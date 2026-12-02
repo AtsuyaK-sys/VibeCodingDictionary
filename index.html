@@ -16,7 +16,7 @@
   .p-hero .glow{ position:absolute; right:-120px; top:-120px; width:420px; height:420px; border-radius:50%; background:radial-gradient(circle, color-mix(in srgb, #6d4cff 22%, transparent), transparent 65%); pointer-events:none; }
   .p-filter{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:6px 0 18px; }
   .p-filter button{ border:1px solid var(--border); background:var(--surface); border-radius:999px; padding:6px 14px; font:500 13px var(--font); color:var(--muted); cursor:pointer; }
-  .p-filter button[aria-selected="true"]{ background:var(--text); color:var(--bg); border-color:var(--text); font-weight:700; }
+  .p-filter button[aria-pressed="true"]{ background:var(--text); color:var(--bg); border-color:var(--text); font-weight:700; }
   .p-filter input{ margin-left:auto; min-width:220px; border:1px solid var(--border); background:var(--surface); border-radius:999px; padding:7px 14px; font:13.5px var(--font); color:var(--text); }
   .p-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:14px; }
   @media (max-width:640px){ .p-grid{ grid-template-columns:1fr; } .p-filter input{ margin-left:0; width:100%; } }
@@ -26,8 +26,8 @@
   .p-card::before{ content:""; position:absolute; left:0; top:0; right:0; height:4px; background:var(--c); }
   .p-card .top{ display:flex; align-items:center; gap:12px; }
   .p-card .ic{ width:42px; height:42px; border-radius:12px; display:grid; place-items:center; font-size:19px; color:#fff; background:var(--c); flex:none; box-shadow:0 6px 16px color-mix(in srgb, var(--c) 35%, transparent); }
-  .p-card h2{ margin:0; font-size:16.5px; line-height:1.35; }
-  .p-card .grp{ font:600 11px var(--mono); color:var(--c); letter-spacing:.06em; }
+  .p-card h4{ margin:0; font-size:16.5px; line-height:1.35; }
+  .p-card .grp{ display:flex; flex-wrap:wrap; gap:2px 6px; align-items:center; font:600 11px var(--font); color:var(--muted); margin-bottom:2px; }
   .p-card p{ margin:0; font-size:13px; color:var(--muted); }
   .p-card .tabs-mini{ display:flex; flex-wrap:wrap; gap:4px; margin-top:auto; }
   .p-card .tabs-mini span{ font-size:11px; padding:1px 8px; border-radius:999px; background:var(--surface-2); border:1px solid var(--border); color:var(--muted); }
@@ -47,6 +47,23 @@
   :root[data-theme="dark"] .p-start b{ color:#4ade80; }
   @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .p-start b{ color:#4ade80; } }
   .p-start span{ color:var(--muted); }
+  /* 3つの区分 */
+  .p-parts{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; margin:0 0 18px; }
+  @media (max-width:820px){ .p-parts{ grid-template-columns:1fr; } }
+  .p-parts > a{ display:flex; flex-direction:column; gap:6px; padding:14px 16px; border-radius:16px; background:var(--surface); border:1.5px solid color-mix(in srgb, var(--c) 40%, var(--border)); border-top:6px solid var(--c); color:var(--text); font-size:13px; line-height:1.65; }
+  .p-parts > a:hover{ text-decoration:none; border-color:var(--c); }
+  .p-parts .t{ display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; font-size:15.5px; font-weight:900; } .p-parts .t em{ margin-left:auto; font:700 12px var(--mono); color:var(--muted); }
+  .p-parts .act{ font-size:12.5px; padding:6px 10px; border-radius:9px; background:color-mix(in srgb, var(--c) 9%, var(--surface)); } .p-parts .act b{ display:block; font-size:11px; color:var(--muted); }
+  .p-parts .who{ margin-top:auto; font-size:12px; color:var(--muted); }
+  .p-flow{ display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; margin:0 0 22px; font-size:13px; color:var(--muted); }
+  .p-flow a{ display:inline-flex; gap:6px; align-items:center; padding:5px 11px; border-radius:999px; background:var(--surface); border:1px solid var(--border); color:var(--text); } .p-flow a:hover{ text-decoration:none; border-color:var(--border-strong); }
+  .p-flow .side{ border-style:dashed; }
+  .p-part{ margin:0 0 34px; scroll-margin-top:calc(var(--topbar-h) + 12px); } .p-part[hidden], .p-area[hidden]{ display:none; }
+  .p-part > .hd{ display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; padding:12px 16px; border-radius:14px; background:color-mix(in srgb, var(--c) 9%, var(--surface)); border-left:6px solid var(--c); margin-bottom:6px; }
+  .p-part > .hd h2{ margin:0; font-size:20px; font-weight:900; } .p-part > .hd p{ flex-basis:100%; margin:0; font-size:13px; color:var(--muted); } .p-part > .hd em{ font:700 12px var(--mono); color:var(--muted); }
+  .p-area > h3{ margin:18px 2px 8px; font-size:14.5px; font-weight:800; color:var(--muted); } .p-area > h3 b{ color:var(--c); margin-right:6px; }
+  .p-card .use{ font-size:13px; line-height:1.6; padding:6px 10px; border-radius:9px; background:color-mix(in srgb, var(--pc) 9%, var(--surface)); } .p-card .use b{ display:block; font-size:11px; color:var(--muted); font-weight:700; }
+  .p-card .rel{ font-size:12px; color:var(--muted); }
   /* 全辞典の横断検索 */
   .p-find{ position:relative; max-width:760px; margin:0 0 14px; }
   .p-find input{ width:100%; border:1.5px solid var(--border-strong); background:var(--surface); border-radius:14px; padding:13px 16px 13px 46px; font:500 15.5px var(--font); color:var(--text); box-shadow:0 6px 20px rgb(0 0 0 / .06); }
@@ -62,6 +79,7 @@
   .p-res .ic{ width:26px; height:26px; border-radius:8px; display:grid; place-items:center; color:#fff; font-size:13px; flex:none; background:var(--c); }
   .p-res .nm{ font-weight:700; min-width:0; overflow-wrap:anywhere; }
   .p-res .en{ color:var(--muted); font:400 12px var(--mono); margin-left:8px; }
+  .p-res .part-badge{ flex:none; font-size:10.5px; padding:0 6px; }
   .p-res .wh{ margin-left:auto; flex:none; font-size:11.5px; color:var(--muted); text-align:right; max-width:44%; }
   @media (max-width:560px){ .p-res a{ flex-wrap:wrap; row-gap:2px; } .p-res .wh{ margin-left:36px; max-width:none; text-align:left; width:calc(100% - 36px); } }
 </style>
@@ -78,22 +96,25 @@
   <div class="glow"></div>
   <p class="eyebrow">✦ Vibe Coding Dictionary</p>
   <h1>AIと作るための、<br><span>名前と見本の辞典。</span></h1>
-  <p class="lead">バイブコーディングでは「何と呼ぶか」を知っているだけで、AIへの指示が一気に正確になります。デザイン・アニメーション・動画・音・ゲーム・API・技術選び・エラー対処まで、<b>実際に動く見本</b>と<b>そのまま使える指示文</b>を用途ごとにまとめました。</p>
-  <a class="p-start" href="start.html"><b>🔰 はじめての方へ</b><span>何から読めばいいか・最初の1時間の進め方はこちら →</span></a>
+  <p class="lead">バイブコーディング（AIに言葉で頼んで作る作り方）では、「何と呼ぶか」を知っているだけで指示が正確になります。<b>中心は「本編」</b>です。ほかに、作ったものを理解・公開するための「支える知識」と、バイブコーディングから離れたテーマの「別冊」があります。</p>
+  <a class="p-start" href="start.html"><b>🔰 はじめての方へ</b><span>3つの区分の使い分け・何から読めばいいかはこちら →</span></a>
   <div class="p-find"><input id="find" type="search" placeholder="全辞典から探す（例：モーダル、イージング、CORS、逆光）" aria-label="全辞典を横断検索" autocomplete="off"><p class="hint">全部の辞典の項目をまとめて検索できます。日本語でも英語でも。<kbd>/</kbd> キーで入力欄へ移動します。</p></div>
   <div class="p-res" id="res" aria-live="polite"></div>
   <div class="stats" id="stats"></div>
 </div></section>
 
 <main><div class="wrap">
-  <div class="p-filter" role="tablist" aria-label="分類" id="filter"></div>
-  <div class="p-grid" id="grid"></div>
+  <div class="p-parts" id="parts" aria-label="3つの区分"></div>
+  <div class="p-flow" id="flow"></div>
+  <div class="p-filter" role="group" aria-label="区分でしぼり込む" id="filter"></div>
+  <div id="grid"></div>
   <div class="p-empty" id="empty">該当する辞典がありません。</div>
 
   <section class="p-sec">
     <h3>使い方</h3>
     <p>どの辞典も同じ操作で使えます。</p>
     <div class="p-steps">
+      <div><i>00</i><b>区分を確かめる</b>各辞典の題名の上に <b>①本編・②支える知識・③別冊</b> の印と「ここですること」があります。作りたいだけなら①から。③は必要なときだけで大丈夫です。</div>
       <div><i>01</i><b>タブで切り替える</b>各辞典は上部のタブでカテゴリを切り替え。デザインスタイル・パレット・カラグレなどは、タブで見本の見た目そのものが切り替わります。</div>
       <div><i>02</i><b>動かして選ぶ</b>アニメーション・カメラワーク・効果音・ゲームの仕組みは、その場で動きます。↻ でもう一度再生。</div>
       <div><i>03</i><b>指示文をコピー</b>「AIへの指示例」の［コピー］で、Claude Code・Cursorなどにそのまま貼れます。【 】は自分の内容に書き換え。</div>
@@ -103,7 +124,7 @@
 
   <section class="p-sec">
     <h3>フォルダの構成（辞典を追加するときに）</h3>
-    <p>新しい辞典は「HTMLを1つ」＋「data/ にデータを1つ」追加し、<code>assets/dict.js</code> の一覧（DICTS）に1行足すだけで、このページとメニューに表示されます。</p>
+    <p>新しい辞典は「HTMLを1つ」＋「data/ にデータを1つ」追加し、<code>assets/dict.js</code> の一覧（DICTS）に1行足すと、このページとメニューに表示されます。どの区分に入るかは、その行の <code>group</code>（分野）で決まります。</p>
     <div class="p-tree">VibeCodingDictionary/
 ├─ index.html              … このページ（辞典の一覧）
 ├─ web-design.html  video.html  free-api.html  ui-components.html …  … 各辞典
@@ -140,7 +161,7 @@
     'web-basics.html':['表示までの旅','DNS','HTTP','HTTPS','Cookieと保存','キャッシュとCDN','通信とCORS','ブラウザの中','調べ方'],
     'spreadsheet.html':['表と参照','集計と条件','表を引く','文字と日付','並べる・しぼる','ピボットと整形','エラーと失敗','自動化','AIと使う・共有'],
     'data-analysis.html':['分析の流れ','平均とばらつき','分布','相関と因果','標本と推定','比べる（A/Bテスト）','データを整える','道具とAIへの頼み方'],
-    'start.html':['バイブコーディングとは','目的別の読む順番','最初の1時間','まず覚える言葉','つまずいたら','辞典の地図'],
+    'start.html':['バイブコーディングとは','3つの区分','目的別の読む順番','最初の1時間','まず覚える言葉','つまずいたら','辞典の地図'],
     'ai-basics.html':['AIの地図','学習のしくみ','分ける・まとめる','評価のしかた','ニューラルネット','文章を作るAI','画像・音声を作るAI','限界と付き合い方'],
     'ai-daily.html':['考え方の全体像','伝え方','文章を書く','読む・要約する','調べる','考える・学ぶ','表・資料・メール','安全とツール選び'],
     'ai-workflow.html':['作るものを決める','要件を書く','画面と流れ','作業を分ける','AIとの開発サイクル','エージェント','確認・テスト','テンプレート'],
@@ -172,22 +193,69 @@
     h('span', { class:'stat' }, h('b', null, String(VD.DICTS.length)), ' 冊の辞典'),
     h('span', { class:'stat' }, h('b', null, String(Object.values(TOC).reduce((a, b) => a + b.length, 0))), ' カテゴリ'),
     h('span', { class:'stat' }, '動く見本・音・その場で叩けるAPI'));
-  const cards = all.map(d => {
-    const c = VD.DICTS.find(x => x.file === d.file) ? (d.accent || '#6d4cff') : '#64748b';
-    const a = h('a', { class:'p-card', href:d.file, style:'--c:' + c, target: d.external ? '_blank' : null },
-      LIVE[d.file] ? h('span', { class:'live' }, LIVE[d.file]) : (d.external ? h('span', { class:'live' }, 'PDF') : null),
-      h('div', { class:'top' }, h('span', { class:'ic' }, d.icon), h('div', null, h('div', { class:'grp' }, d.group), h('h2', null, d.title))),
-      h('p', null, d.desc),
-      h('div', { class:'tabs-mini' }, (TOC[d.file] || []).map(t => h('span', null, t))));
-    a.dataset.g = d.group; a.dataset.s = (d.title + d.desc + (TOC[d.file] || []).join(' ')).toLowerCase();
-    grid.append(a); return a;
+  const count = (p) => all.filter(d => VD.partOf(d) === p).length;
+  // 3つの区分の説明と、進む順番
+  VD.PARTS.forEach(p => document.getElementById('parts').append(
+    h('a', { href:'#' + p.id, style:'--c:' + p.color, onclick:(e) => { e.preventDefault(); go(p.id); } },
+      h('div', { class:'t' }, VD.partBadge(p), h('span', null, p.name), h('em', null, count(p) + '冊')),
+      h('span', { html:p.what }),
+      h('div', { class:'act' }, h('b', null, 'ここですること'), p.act),
+      h('div', { class:'who' }, p.who))));
+  const [MAIN, BASE, EXTRA] = VD.PARTS;
+  document.getElementById('flow').append('進む順番：',
+    h('a', { href:'start.html' }, '🔰 はじめてガイド'), '→',
+    h('a', { href:'#main', onclick:(e) => { e.preventDefault(); go('main'); } }, VD.partBadge(MAIN), '頼んで作る'), '→',
+    h('a', { href:'#base', onclick:(e) => { e.preventDefault(); go('base'); } }, VD.partBadge(BASE), '確かめて公開する'),
+    h('a', { class:'side', href:'#extra', onclick:(e) => { e.preventDefault(); go('extra'); } }, VD.partBadge(EXTRA), '必要なときだけ'));
+  const cards = [], boxes = [];
+  VD.PARTS.forEach(p => {
+    const box = h('section', { class:'p-part', id:p.id, style:'--c:' + p.color, 'aria-label':p.label },
+      h('div', { class:'hd' }, VD.partBadge(p), h('h2', null, p.name), h('em', null, count(p) + '冊'), h('p', { html:p.what + '　<b>すること：</b>' + p.act })));
+    p.groups.forEach(g => {
+      const area = h('div', { class:'p-area' }, h('h3', null, h('b', null, p.mark), g)), list = h('div', { class:'p-grid' });
+      all.filter(d => d.group === g).forEach(d => {
+        const a = h('a', { class:'p-card', href:d.file, style:'--c:' + (d.accent || '#6d4cff') + ';--pc:' + p.color, target: d.external ? '_blank' : null },
+          LIVE[d.file] ? h('span', { class:'live' }, LIVE[d.file]) : (d.external ? h('span', { class:'live' }, 'PDF') : null),
+          h('div', { class:'top' }, h('span', { class:'ic' }, d.icon), h('div', null, h('div', { class:'grp' }, VD.partBadge(p), g), h('h4', null, d.title))),
+          h('div', { class:'use' }, h('b', null, 'ここですること'), d.use),
+          h('p', null, d.desc),
+          d.rel ? h('div', { class:'rel' }, '本編とのつながり：' + d.rel) : null,
+          h('div', { class:'tabs-mini' }, (TOC[d.file] || []).map(t => h('span', null, t))));
+        a.dataset.s = [d.title, d.desc, d.when, d.use, p.label, g].concat(TOC[d.file] || []).join(' ').toLowerCase();
+        list.append(a); cards.push(a);
+      });
+      area.append(list); box.append(area);
+    });
+    grid.append(box); boxes.push(box);
   });
-  let group = 'すべて', q = '';
-  const apply = () => { let n = 0; cards.forEach(c => { const ok = (group === 'すべて' || c.dataset.g === group) && (!q || c.dataset.s.includes(q)); c.hidden = !ok; if (ok) n++; }); empty.style.display = n ? 'none' : 'block'; };
-  ['すべて'].concat(VD.GROUPS).forEach(g => filter.append(h('button', { type:'button', role:'tab', 'aria-selected': String(g === 'すべて'), onclick:(e) => { group = g; [...filter.querySelectorAll('button')].forEach(b => b.setAttribute('aria-selected', String(b === e.currentTarget))); apply(); } }, g)));
+  let part = '', q = '';
+  const apply = () => {
+    let n = 0;
+    cards.forEach(c => { c.hidden = !!q && !c.dataset.s.includes(q); });
+    boxes.forEach(b => {
+      let k = 0;
+      b.querySelectorAll('.p-area').forEach(ar => { const m = ar.querySelectorAll('.p-card:not([hidden])').length; ar.hidden = !m; k += m; });
+      b.hidden = !k || (part && b.id !== part);
+      if (!b.hidden) n += k;
+    });
+    empty.style.display = n ? 'none' : 'block';
+  };
+  const choose = (id) => { part = id; [...filter.querySelectorAll('button')].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === id))); apply(); };
+  filter.append(h('button', { type:'button', 'data-p':'', 'aria-pressed':'true', onclick:() => choose('') }, 'すべて ' + all.length + '冊'));
+  VD.PARTS.forEach(p => filter.append(h('button', { type:'button', 'data-p':p.id, 'aria-pressed':'false', onclick:() => choose(p.id) }, p.mark + ' ' + p.label + ' ' + count(p) + '冊')));
   const input = h('input', { type:'search', placeholder:'辞典を探す（例：アニメーション、API、エラー）', 'aria-label':'辞典を探す' });
   input.addEventListener('input', () => { q = input.value.trim().toLowerCase(); apply(); });
   filter.append(input);
+  // 区分へ移動する（各辞典の区分の印や、メニューからも来る）
+  function go(id){
+    if (part && part !== id) choose('');
+    if (q){ q = input.value = ''; apply(); }
+    const b = document.getElementById(id); if (!b) return;
+    try{ history.replaceState(null, '', '#' + id); }catch(e){}
+    b.scrollIntoView();
+  }
+  const jump = () => { const id = location.hash.slice(1); if (VD.PARTS.some(p => p.id === id)) go(id); };
+  addEventListener('hashchange', jump); jump();
 
   /* 全辞典の横断検索。データ（assets/search-index.js）は、検索欄を使うときに初めて読み込む。
      データは node tools/build-search-index.js で作り直せる。 */
@@ -203,7 +271,7 @@
     hits.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
     res.append(h('div', { class:'cnt' }, hits.length ? `${hits.length} 件見つかりました` + (hits.length > MAX ? `（上の ${MAX} 件を表示。言葉を足すと絞り込めます）` : '') : '見つかりませんでした。別の言い方や英語でも試してみてください。'));
     hits.slice(0, MAX).forEach(([, , i]) => { const e = IDX.e[i], d = IDX.dicts[e[0]], tab = d[4][e[1]];
-      res.append(h('a', { href:`${d[0]}?q=${encodeURIComponent(e[2])}#${encodeURIComponent(tab[0])}`, style:'--c:' + d[3] }, h('span', { class:'ic' }, d[2]), h('span', { class:'nm' }, e[2], e[3] ? h('span', { class:'en' }, e[3]) : null), h('span', { class:'wh' }, d[1] + ' › ' + tab[1]))); });
+      res.append(h('a', { href:`${d[0]}?q=${encodeURIComponent(e[2])}#${encodeURIComponent(tab[0])}`, style:'--c:' + d[3] }, h('span', { class:'ic' }, d[2]), h('span', { class:'nm' }, e[2], e[3] ? h('span', { class:'en' }, e[3]) : null), VD.partBadge(VD.partOf(VD.dictOf(d[0]))), h('span', { class:'wh' }, d[1] + ' › ' + tab[1]))); });
   }
   const failed = () => { res.classList.add('on'); res.textContent = ''; res.append(h('div', { class:'cnt' }, '検索用のデータを読み込めませんでした。各辞典の中の検索欄をお使いください。')); };
   find.addEventListener('input', () => loadIndex().then(show, failed));

@@ -6,6 +6,11 @@ const C = (title, items, note, lg) => ({ title, note, layout:lg ? 'cards lg' : '
 const T = (name, en, desc, prompt, tags, more) => Object.assign({ name, en, desc, prompt, tags }, more || {});
 const CK = (name, en, desc, prompt, tags) => ({ name, en, desc, prompt, tags, check:true });
 const A = (href, text) => `<a href="${href}">${text}</a>`;
+// 区分の印（①本編・②支える知識・③別冊）と、「使う場所」の表示。区分は assets/dict.js の PARTS から取る
+const badge = (p) => p ? `<span class="part-badge" style="--c:${p.color}">${p.mark} ${p.label}</span>` : '';
+const mark = (file) => badge(VD.partOf(VD.dictOf(file)));
+const at = (...files) => `<span class="st-at">使う場所：${files.map(f => mark(f) + ' ' + A(f, VD.dictOf(f).short)).join('　')}</span>`;
+const PART = Object.fromEntries(VD.PARTS.map(p => [p.id, p]));
 
 /* ================= 1. バイブコーディングとは ================= */
 const LEVELS = [
@@ -15,18 +20,18 @@ const LEVELS = [
 ];
 
 TABS.push({ id:'what', label:'バイブコーディングとは', icon:'🔰',
-  intro:'<b>バイブコーディング</b>は、プログラムを自分で1行ずつ書く代わりに、<b>作りたいものをAIに言葉で伝えて作ってもらう</b>作り方です。コードが書けなくても始められますが、うまくいくかどうかは「<b>何を・どう伝えるか</b>」で決まります。この辞典集は、そのための<b>名前と見本</b>を集めたものです。まずは全体の流れをつかみましょう。',
+  intro:'<b>バイブコーディング</b>は、プログラムを自分で1行ずつ書く代わりに、<b>作りたいものをAIに言葉で伝えて作ってもらう</b>作り方です。コードが書けなくても始められますが、うまくいくかどうかは「<b>何を・どう伝えるか</b>」で決まります。この辞典集の中心は、そのための<b>名前と見本</b>を集めた「本編」です。バイブコーディングから離れたテーマの辞典は「別冊」として分けています（くわしくは次のタブ「3つの区分」へ）。まずは全体の流れをつかみましょう。',
   sections:[
     C('触って理解する', [
-      { name:'AIと作る流れ', en:'The build loop', h:420, tags:['基本','最重要'], demo:'<div class="stp"></div>',
+      { name:'AIと作る流れ', en:'The build loop', h:520, tags:['基本','最重要'], demo:'<div class="stp"></div>',
         init:(el) => stepper($(el, '.stp'), [
-          '<b>作りたいものを言葉にする</b>　誰が・何のために・何ができるものかを、短く書きます。',
-          '<b>AIに頼む</b>　AIが数十秒〜数分で、最初の版を作ります。',
-          '<b>動かして見る</b>　必ず自分の目で確かめます。AIの「できました」をそのまま信じません。',
-          '<b>気になる所を伝える</b>　「ここをこうしたい」を<b>1つずつ</b>伝えます。画面の写真（スクリーンショット）を見せるのも効果的です。',
-          '<b>AIが直す → また動かして見る</b>　③〜⑤を何度もくり返して、少しずつ良くします。',
-          '<b>うまくいった所で保存する</b>　あとで壊れても戻れるように、区切りごとに保存（コミット）します。',
-          '<b>公開する</b>　ほかの人に使ってもらえる場所に置きます。公開前のチェックも忘れずに。',
+          '<b>作りたいものを言葉にする</b>　誰が・何のために・何ができるものかを、短く書きます。' + at('ai-workflow.html'),
+          '<b>AIに頼む</b>　AIが数十秒〜数分で、最初の版を作ります。' + at('prompts.html', 'ai-tools.html'),
+          '<b>動かして見る</b>　必ず自分の目で確かめます。AIの「できました」をそのまま信じません。' + at('testing.html'),
+          '<b>気になる所を伝える</b>　「ここをこうしたい」を<b>1つずつ</b>伝えます。画面の写真（スクリーンショット）を見せるのも効果的です。' + at('web-design.html', 'ui-components.html'),
+          '<b>AIが直す → また動かして見る</b>　③〜⑤を何度もくり返して、少しずつ良くします。' + at('errors.html'),
+          '<b>うまくいった所で保存する</b>　あとで壊れても戻れるように、区切りごとに保存（コミット）します。' + at('git-terminal.html'),
+          '<b>公開する</b>　ほかの人に使ってもらえる場所に置きます。公開前のチェックも忘れずに。' + at('release.html', 'deploy.html'),
         ], { title:'「頼む → 動かす → 伝える」のくり返し' }),
         desc:'バイブコーディングは、1回の指示で完成させるものではありません。<b>小さく作って、動かして、直してもらう</b>ことを何度もくり返します。大事なのは③の「自分の目で確かめる」と⑥の「うまくいった所で保存する」。この2つを守るだけで、失敗の多くを防げます。',
         prompt:'これから【作りたいもの】を作りたい。いきなり全部作らず、まず一番小さく動く版を作って。作ったら、私が何を確認すればいいかを箇条書きで教えて。' },
@@ -48,7 +53,37 @@ TABS.push({ id:'what', label:'バイブコーディングとは', icon:'🔰',
     ]),
   ]});
 
-/* ================= 2. 目的別の読む順番 ================= */
+/* ================= 2. 3つの区分 ================= */
+const SCENES = [['作りたいものがあるので、AIに頼みたい', 'prompts.html', 'ai-workflow.html'], ['見た目や動きを、言葉で伝えたい', 'web-design.html', 'motion.html', 'ui-components.html'], ['エラーが出て、止まった', 'errors.html'], ['AIが書いたコードの意味を知りたい', 'code-reading.html', 'html-css.html'], ['秘密のキーやログインが安全か心配', 'security.html'], ['人に見せられるように公開したい', 'release.html', 'deploy.html'], ['素材を使ってよいか、権利が心配', 'licenses.html'], ['アプリは作らず、文章や資料作りにAIを使いたい', 'ai-daily.html'], ['表計算の関数を使いたい', 'spreadsheet.html'], ['AIで画像や動画を作りたい', 'image-prompts.html', 'video.html'], ['友だちや同僚と、チームで進めたい', 'teamwork.html']];
+const NEAR = [['ai-tools.html', 'ai-daily.html', '「AIツール・モデル」は、<b>ソフトを作るAI</b>を選ぶ本編。「AIの使い方」は、<b>文章や調べもの</b>に使う別冊です。'], ['dataviz.html', 'data-analysis.html', '「グラフ・データ可視化」は、<b>画面にグラフを作る</b>本編。「データ分析・統計」は、<b>数字の読み方</b>を学ぶ別冊です。'], ['ai-workflow.html', 'teamwork.html', '「要件定義・AI開発の進め方」は、<b>自分とAI</b>で作る本編。「チーム開発・管理」は、<b>人が2人以上</b>のときの別冊です。'], ['ai-integration.html', 'ai-basics.html', '「AI組み込み」は、<b>アプリにAI機能を付ける</b>本編。「AI・機械学習のしくみ」は、<b>AIそのものを理解する</b>別冊です。'], ['web-design.html', 'html-css.html', '「Webデザイン・アニメ」は、<b>頼むための名前と見本</b>の本編。「HTML・CSSの基本」は、<b>中のしくみを理解する</b>支える知識です。'], ['motion.html', 'motion-math.html', '「モーション・操作感」は、<b>動きを選んで頼む</b>本編。「動きの計算」は、<b>動きの式を理解する</b>支える知識です。'], ['automation.html', 'spreadsheet.html', '「自動化・Bot」は、<b>自動で動くものを作る</b>本編。「スプレッドシート」は、<b>表の使い方そのもの</b>の別冊です。'], ['sound.html', 'video.html', '「サウンド・効果音」は、<b>アプリやゲームに音を付ける</b>本編。「動画制作」は、<b>動画作品を作る</b>別冊です。']];
+TABS.push({ id:'parts', label:'3つの区分', icon:'🧩',
+  intro:`この辞典集には、バイブコーディングそのものの内容と、そこから広がった内容の両方があります。迷わないように、全部の辞典を<b>3つの区分</b>に分けました。印は、一覧・メニュー・各ページの題名の上・検索結果に付いています。<br>${VD.PARTS.map(p => badge(p) + ' ' + p.name).join('　')}`,
+  sections:[
+    { title:'どこで、何をするか', note:'作りたいものがある人は、①から始めます。②は必要になったとき、③は関心のあるときだけで大丈夫です。',
+      table:{ head:['区分', 'ここですること', '入っている辞典'], rows:VD.PARTS.map(p => { const ds = VD.DICTS.filter(d => VD.partOf(d) === p); return [badge(p) + `<br><b>${p.name}</b>（${ds.length}冊）`, p.what + '<br><b>すること：</b>' + p.act + '<br><b>使う人：</b>' + p.who, ds.map(d => A(d.file, d.short)).join('、')]; }) } },
+    C('触って理解する', [
+      { name:'いまの場面は、どの区分？', en:'Which part do I need?', h:420, tags:['体験','最重要'],
+        demo:'<div class="kt"><div class="st-form"><label>いまの場面</label><select class="k" aria-label="いまの場面"></select></div><div class="st-route rt"></div><div class="kt-verdict nt"></div></div>',
+        init:(el) => { const k = $(el, '.k'); k.innerHTML = SCENES.map((x, i) => `<option value="${i}">${x[0]}</option>`).join(''); const draw = () => { const [, ...fs] = SCENES[+k.value], p = VD.partOf(VD.dictOf(fs[0])); $(el, '.rt').innerHTML = `<div class="goal">${badge(p)} ${p.name}</div>` + fs.map(f => { const d = VD.dictOf(f); return `<a href="${f}"><b>${d.short}</b><span>${d.use}</span></a>`; }).join(''); $(el, '.nt').innerHTML = p.what; }; k.onchange = draw; draw(); },
+        desc:'場面を選ぶと、使う区分と辞典が出ます。<b>「頼む」なら①、「理解する・確かめる」なら②、「ソフト作り以外」なら③</b>と覚えておけば十分です。',
+        prompt:'私が今やりたいことは【やりたいこと】です。「AIに作ってもらう」「できたものを理解・点検・公開する」「ソフト作り以外」のどれに当たるかを教えて、最初にやることを1つだけ提案して。' },
+      { name:'はじめての流れ', en:'Your path through the dictionaries', h:560, tags:['基本','最重要'], demo:'<div class="stp"></div>',
+        init:(el) => stepper($(el, '.stp'), [
+          `<b>入口：流れをつかむ</b>　このページの「バイブコーディングとは」を読みます。${at('start.html')}`,
+          `<b>決める</b>　作りたいものを1枚にまとめます。${at('ai-workflow.html')}`,
+          `<b>頼む</b>　型をコピーして、最初の指示を送ります。${at('prompts.html')}`,
+          `<b>名前で伝えて直す</b>　見本を触り、正しい名前で頼み直します。${at('web-design.html', 'ui-components.html')}`,
+          `<b>理解して確かめる</b>　コードと安全を点検し、保存します。${at('code-reading.html', 'security.html')}`,
+          `<b>公開する</b>　チェックしてから、URLで見られるようにします。${at('release.html', 'deploy.html')}`,
+          `<b>必要なときだけ別冊へ</b>　ソフト作りから離れたテーマです。読まなくても公開までできます。${at('ai-daily.html', 'image-prompts.html')}`,
+        ], { title:'①で作り、②で確かめて公開。③は寄り道' }),
+        desc:'<b>①だけで作り始められます</b>。②は、作ったものを人に見せる前に通ります。③は道の途中ではなく、必要な人だけの寄り道です。',
+        prompt:'初心者の私が【作りたいもの】を作って公開するまでの流れを、「決める・頼む・直す・確かめる・公開する」の5段階で書いて。各段階で、AIに任せることと、私がすることを分けて。' },
+    ], null, true),
+    S('まぎらわしい辞典の違い', NEAR.map(([a, b, t]) => T(`${VD.dictOf(a).short}／${VD.dictOf(b).short}`, '', `${mark(a)} ${A(a, VD.dictOf(a).short)}　と　${mark(b)} ${A(b, VD.dictOf(b).short)}<br>${t}`)), '題名が似ていても、することが違います。'),
+  ]});
+
+/* ================= 3. 目的別の読む順番 ================= */
 const ROUTES = [
   { icon:'🌐', label:'Webサイト・紹介ページ', goal:'お店や自分の紹介ページ、イベントの告知ページを作りたい', first:'【お店の名前】の紹介ページを、1つのHTMLファイルで作って。載せたい内容は【メニュー・営業時間・地図・問い合わせ先】。スマホで見やすく、落ち着いた雰囲気で。足りない情報があれば、作る前に質問して。',
     steps:[['prompts.html#create', '指示文テンプレ', '「ランディングページ」の頼み方の型を使う'], ['web-design.html#style', 'Webデザイン・アニメーション', 'デザインスタイルの名前を選んで、雰囲気を伝える'], ['color-typography.html#palette', '配色・タイポグラフィ', '色とフォントを決める'], ['ui-components.html', 'UIコンポーネント', 'ボタン・メニュー・フォームの名前を知る'], ['ux-writing.html#buttons', 'UXライティング', '見出しやボタンの言葉を整える'], ['release.html#final', '公開・品質チェック', '公開前のチェックリストを確認する']] },
@@ -59,31 +94,35 @@ const ROUTES = [
   { icon:'🎮', label:'ゲーム', goal:'ブラウザで遊べるミニゲームを作りたい', first:'ブラウザで遊べる【ブロックをよけるゲーム】を、1つのHTMLファイルで作って。まずは「動く・当たる・点数が出る」だけの一番小さい版にして。スマホのタッチでも遊べるように。',
     steps:[['game-dev.html#genre', 'ゲーム制作', 'ジャンルとしくみの名前を知る'], ['game-dev.html#juice', 'ゲーム制作 › 手触り演出', '気持ちよさを足す'], ['motion-math.html#collision', '動きの計算', '当たり判定・重力・ばねの計算'], ['sound.html#sfx', 'サウンド・効果音', '効果音を付ける'], ['resources.html#game', '無料素材', '絵や音の素材を探す']] },
   { icon:'🤖', label:'AIを使った機能', goal:'チャットボットや文章の要約など、AIを組み込んだものを作りたい', first:'【社内のよくある質問】に答えるチャットボットを作りたい。まず、しくみの全体図と、必要なもの（APIキー・料金の目安・保存するデータ）を説明して。APIキーをブラウザ側に置かない作りにして。',
-    steps:[['ai-basics.html#llm', 'AI・機械学習のしくみ', 'AIが文章を作るしくみと限界を知る'], ['ai-tools.html#llm', 'AIツール・モデル', '使うAIを選ぶ'], ['ai-integration.html#api', 'AI組み込み', 'APIの呼び方・料金・出力の形'], ['security.html#ai-code', 'セキュリティ › AIコードの危険パターン', 'キーの漏れや悪用を防ぐ'], ['ai-integration.html#ux', 'AI組み込み › AI機能のUX', '待ち時間や間違いの見せ方']] },
+    steps:[['ai-tools.html#llm', 'AIツール・モデル', '使うAIを選ぶ'], ['ai-integration.html#api', 'AI組み込み', 'APIの呼び方・料金・出力の形'], ['security.html#ai-code', 'セキュリティ › AIコードの危険パターン', 'キーの漏れや悪用を防ぐ'], ['ai-integration.html#ux', 'AI組み込み › AI機能のUX', '待ち時間や間違いの見せ方'], ['ai-basics.html#llm', 'AI・機械学習のしくみ', '（必要なら）AIが文章を作るしくみと限界を知る']] },
   { icon:'📊', label:'データ分析・グラフ', goal:'表のデータを集計して、グラフやダッシュボードで見せたい', first:'このCSV（【売上データ】）を読み込んで、月ごとの売上の推移と、商品別の割合が分かるダッシュボードを作って。まずデータにおかしな所（空欄・重複・表記ゆれ）がないか確認して、結果を教えて。',
-    steps:[['dataviz.html#choose', 'グラフ・データ可視化', '目的に合うグラフを選ぶ'], ['dataviz.html#data', 'グラフ・データ可視化 › データの準備', 'データを整える'], ['database.html#sql', 'データベース › SQL入門', '集計の書き方を試す'], ['ai-basics.html#eval', 'AI・機械学習のしくみ › 評価のしかた', '数字にだまされない見方'], ['dataviz.html#dashboard', 'グラフ・データ可視化 › ダッシュボード', '1枚にまとめる']] },
+    steps:[['dataviz.html#choose', 'グラフ・データ可視化', '目的に合うグラフを選ぶ'], ['dataviz.html#data', 'グラフ・データ可視化 › データの準備', 'データを整える'], ['database.html#sql', 'データベース › SQL入門', '集計の書き方を試す'], ['dataviz.html#dashboard', 'グラフ・データ可視化 › ダッシュボード', '1枚にまとめる'], ['data-analysis.html', 'データ分析・統計', '（必要なら）数字にだまされない見方']] },
   { icon:'🎬', label:'画像・動画・音', goal:'AIで画像や動画、音を作りたい・編集したい', first:'【商品の紹介】用の画像を画像生成AIで作りたい。被写体・背景・光・カメラ・画風を分けて、英語のプロンプトを3案作って。それぞれ、どんな絵になるかを日本語で説明して。',
     steps:[['image-prompts.html#start', '画像・イラスト表現', '画像生成の言葉と組み立て方'], ['video.html#shot', '動画制作', 'ショット・カメラワークの名前'], ['sound.html#bgm', 'サウンド・効果音', 'BGMと効果音の言葉'], ['ai-tools.html#image', 'AIツール・モデル', '画像・動画・音声の生成AIを選ぶ'], ['ai-basics.html#gen', 'AI・機械学習のしくみ › 画像・音声を作るAI', 'しくみと気をつけること']] },
   { icon:'📱', label:'スマホで使うアプリ', goal:'スマホのホーム画面に置いて使えるものを作りたい', first:'【習慣チェック】のアプリを作りたい。まず、ホーム画面に追加できるWebアプリ（PWA）として作って。オフラインでも記録でき、データはスマホの中に保存する形にして。',
     steps:[['app-distribution.html#choose', 'スマホアプリ・配布形態', 'Web・PWA・アプリのどれにするか選ぶ'], ['app-distribution.html#pwa', 'スマホアプリ・配布形態 › PWA', 'ホーム画面に置けるWebアプリ'], ['ui-components.html#nav', 'UIコンポーネント', 'スマホ向けの部品'], ['motion.html#press', 'モーション・インタラクション', '押したときの気持ちよさ'], ['app-distribution.html#store', 'スマホアプリ・配布形態 › ストア公開', 'ストアに出すとき']] },
+  { icon:'📎', label:'仕事・学びでAIを使う', goal:'アプリは作らず、文章・調べもの・資料・表計算にAIを使いたい', first:'【会議のメモ】を、決まったこと・宿題・保留の3つに分けてまとめて。メモにないことは足さず、分からない所は「不明」と書いて。',
+    steps:[['ai-daily.html#map', 'AIの使い方', '任せ方・伝え方・見極め方を知る'], ['ai-basics.html#llm', 'AI・機械学習のしくみ', 'AIが間違える理由を知る'], ['spreadsheet.html', 'スプレッドシート・Excel', '表の集計を覚える'], ['data-analysis.html', 'データ分析・統計', '数字の読み方を知る'], ['licenses.html#ai', '著作権・ライセンス › AIと著作権', '使ってよい範囲を確かめる']] },
 ];
+const isExtra = (r) => r.steps.filter(s => VD.partOf(VD.dictOf(s[0])) === PART.extra).length * 2 >= r.steps.length;
+ROUTES.sort((a, b) => isExtra(a) - isExtra(b));   // 本編が中心の目的を先に
 
 TABS.push({ id:'route', label:'目的別の読む順番', icon:'🧭',
-  intro:'辞典は30冊以上あるので、<b>全部を順番に読む必要はありません</b>。作りたいものを選ぶと、読む順番と、最初の一言の例が出ます。途中で分からない言葉が出てきたら、一覧ページの検索欄で全辞典から探せます。',
+  intro:`辞典は${VD.DICTS.length}冊ありますが、<b>全部を順番に読む必要はありません</b>。各行の印で、<b>①頼む場所・②確かめる場所・③別冊</b>のどれかが分かります。作りたいものを選ぶと、読む順番と、最初の一言の例が出ます。途中で分からない言葉が出てきたら、一覧ページの検索欄で全辞典から探せます。`,
   sections:[
     C('作りたいものから選ぶ', [
-      { name:'読む順番を調べる', en:'Pick a goal, get a reading route', h:560, tags:['体験','最重要'], wide:true,
+      { name:'読む順番を調べる', en:'Pick a goal, get a reading route', h:640, tags:['体験','最重要'], wide:true,
         demo:'<div class="kt"><div class="st-goals gs"></div><div class="st-route rt"></div></div>',
-        init:(el) => { const gs = $(el, '.gs'); gs.innerHTML = ROUTES.map((r, i) => `<button type="button" data-i="${i}" aria-pressed="false"><b>${r.icon}</b>${r.label}</button>`).join('');
-          const pick = (i) => { const r = ROUTES[i]; $$(gs, 'button').forEach((b, j) => b.setAttribute('aria-pressed', String(i === j))); $(el, '.rt').innerHTML = `<div class="goal">${r.goal} → この順番で読むのがおすすめです（押すとその辞典が開きます）</div>` + r.steps.map(s => `<a href="${s[0]}"><b>${s[1]}</b><span>${s[2]}</span></a>`).join(''); $(el, '.rt').scrollTop = 0; };
+        init:(el) => { const gs = $(el, '.gs'); gs.innerHTML = ROUTES.map((r, i) => `<button type="button" data-i="${i}" aria-pressed="false"><b>${r.icon}</b>${r.label}${isExtra(r) ? '<small>③ 別冊が中心</small>' : ''}</button>`).join('');
+          const pick = (i) => { const r = ROUTES[i]; $$(gs, 'button').forEach((b, j) => b.setAttribute('aria-pressed', String(i === j))); $(el, '.rt').innerHTML = `<div class="goal">${r.goal} → この順番で読むのがおすすめです（押すとその辞典が開きます）</div>` + r.steps.map(s => `<a href="${s[0]}"><b>${mark(s[0])} ${s[1]}</b><span>${s[2]}</span></a>`).join(''); $(el, '.rt').scrollTop = 0; };
           $$(gs, 'button').forEach(b => b.onclick = () => pick(+b.dataset.i)); pick(0); },
-        desc:'8つの目的から選ぶと、その目的に合う辞典を<b>読む順番</b>で並べます。1冊を最初から最後まで読むのではなく、指定のタブだけを見て、必要になったら戻ってくる使い方がおすすめです。下の一覧には、それぞれの「最初の一言」の例も載せています。',
+        desc:ROUTES.length + 'つの目的から選ぶと、その目的に合う辞典を<b>読む順番</b>で並べます。1冊を最初から最後まで読むのではなく、指定のタブだけを見て、必要になったら戻ってくる使い方がおすすめです。下の一覧には、それぞれの「最初の一言」の例も載せています。',
         prompt:'【作りたいもの】を作りたい初心者です。完成までに決めること・作るものを、順番に並べたチェックリストにして。それぞれ、何が分かれば次に進めるかも書いて。' },
     ], null, true),
-    S('目的ごとの「最初の一言」', ROUTES.map(r => T(`${r.icon} ${r.label}`, '', `${r.goal}。<br>読む順番：${r.steps.map(s => A(s[0], s[1])).join(' → ')}`, r.first)), '【 】の中を自分の内容に書き換えて、そのままAIに渡せます。'),
+    S('目的ごとの「最初の一言」', ROUTES.map(r => T(`${r.icon} ${r.label}`, '', `${r.goal}。<br>読む順番：${r.steps.map(s => mark(s[0]) + ' ' + A(s[0], s[1])).join(' → ')}`, r.first)), '【 】の中を自分の内容に書き換えて、そのままAIに渡せます。'),
   ]});
 
-/* ================= 3. 最初の1時間 ================= */
+/* ================= 4. 最初の1時間 ================= */
 const KINDS = { '自己紹介ページ':['名前と一言', '好きなもの3つ', 'SNSへのリンク'], 'お店の紹介ページ':['メニュー', '営業時間と地図', '問い合わせ先'], 'やることリスト':['追加・完了・削除', '閉じても残る（保存）', '終わったものを隠す'], '家計簿':['金額と分類の入力', '月ごとの合計', '分類別の円グラフ'], 'クイズゲーム':['4択の問題を5問', '正解・不正解の表示', '最後に点数'], 'タイマー':['分と秒の設定', '開始・一時停止・リセット', '終わったら音で知らせる'], 'アンケートフォーム':['質問3つ', '入力もれの確認', '送信後のお礼の表示'] };
 const MOODS = ['シンプルで見やすい', 'かわいい・やさしい', 'かっこいい・暗めの配色', '落ち着いた・大人っぽい', 'ポップで元気'];
 
@@ -125,7 +164,7 @@ TABS.push({ id:'first', label:'最初の1時間', icon:'⏱',
     ]),
   ]});
 
-/* ================= 4. まず覚える言葉 ================= */
+/* ================= 5. まず覚える言葉 ================= */
 TABS.push({ id:'words', label:'まず覚える言葉', icon:'📖',
   intro:'AIと話すときに<b>必ず出てくる言葉</b>を24個に絞りました。全部を覚える必要はありません。「聞いたことがある」状態にしておくだけで、AIの返事がぐっと読みやすくなります。くわしくは <a href="glossary.html">開発用語辞典</a> へ。',
   sections:[
@@ -163,7 +202,7 @@ TABS.push({ id:'words', label:'まず覚える言葉', icon:'📖',
     ]),
   ]});
 
-/* ================= 5. つまずいたら ================= */
+/* ================= 6. つまずいたら ================= */
 TABS.push({ id:'stuck', label:'つまずいたら', icon:'🆘',
   intro:'つまずくのは、うまくいっていない証拠ではなく、<b>だれもが通る道</b>です。よくある場面ごとに、最初にやることと、AIへの聞き方をまとめました。困ったら、まずここを開いてください。',
   sections:[
@@ -190,18 +229,12 @@ TABS.push({ id:'stuck', label:'つまずいたら', icon:'🆘',
     ] },
   ]});
 
-/* ================= 6. 辞典の地図 ================= */
-const MAP = [['作りたいものが決まっていない・進め方を知りたい', 'ai-workflow.html', '要件定義・AI開発の進め方'], ['AIへの頼み方の型がほしい', 'prompts.html', '指示文テンプレ'], ['AIのしくみ・限界を知りたい', 'ai-basics.html', 'AI・機械学習のしくみ'], ['どのAIツールを使うか選びたい', 'ai-tools.html', 'AIツール・モデル'], ['分からない言葉が出てきた', 'glossary.html', '開発用語'], ['エラーが出た', 'errors.html', 'エラー・トラブル'],
-  ['デザインの雰囲気を伝えたい', 'web-design.html', 'Webデザイン・アニメーション'], ['色やフォントを決めたい', 'color-typography.html', '配色・タイポグラフィ'], ['画面の部品の名前を知りたい', 'ui-components.html', 'UIコンポーネント'], ['動きを付けたい・気持ちよくしたい', 'motion.html', 'モーション・インタラクション'], ['動きの計算（重力・ばね・当たり判定）', 'motion-math.html', '動きの計算'], ['ボタンやエラーの言葉を整えたい', 'ux-writing.html', 'UXライティング'], ['グラフや表で見せたい', 'dataviz.html', 'グラフ・データ可視化'],
-  ['画像生成AIへの言葉を知りたい', 'image-prompts.html', '画像・イラスト表現'], ['動画を作りたい', 'video.html', '動画制作'], ['音・BGM・効果音', 'sound.html', 'サウンド・効果音'], ['ゲームを作りたい', 'game-dev.html', 'ゲーム制作'], ['3Dを使いたい', '3d.html', '3D・WebGL・シェーダー'],
-  ['外のサービスのデータを使いたい', 'free-api.html', '無料API'], ['どの技術で作るか決めたい', 'tech-stack.html', '技術スタック'], ['データを保存したい', 'database.html', 'データベース'], ['ログイン・APIキー・安全性', 'security.html', 'セキュリティ・認証'], ['保存・元に戻す・コマンド', 'git-terminal.html', 'Git・ターミナル'], ['作業を自動にしたい・Botを作りたい', 'automation.html', '自動化・Bot'], ['AIを自分のアプリに組み込みたい', 'ai-integration.html', 'AI組み込み'], ['お金を受け取りたい', 'payments.html', '決済・収益化'],
-  ['公開の前に確認したい', 'release.html', '公開・品質チェック'], ['壊れていないか確かめたい', 'testing.html', 'テスト・品質'], ['スマホアプリ・拡張機能にしたい', 'app-distribution.html', 'スマホアプリ・配布形態'], ['素材（アイコン・写真・音）を探したい', 'resources.html', '無料素材・リソース']];
-
+/* ================= 7. 辞典の地図 ================= */
 TABS.push({ id:'map', label:'辞典の地図', icon:'🗺',
-  intro:'「こんなとき、どの辞典を開けばいい？」の早見表です。言葉が決まっているときは、<a href="index.html">一覧ページ</a>の検索欄で全辞典から探す方が早いです。',
+  intro:'「こんなとき、どの辞典を開けばいい？」の早見表です。3つの区分に分けて、全部の辞典を載せています。言葉が決まっているときは、<a href="index.html">一覧ページ</a>の検索欄で全辞典から探す方が早いです。',
   sections:[
-    { title:'こんなとき → この辞典', note:'左の「こんなとき」から探して、右の辞典を開きます。',
-      table:{ head:['こんなとき', '開く辞典'], rows:MAP.map(m => [m[0], A(m[1], m[2] + '辞典')]) } },
+    ...VD.PARTS.map(p => ({ title:`${badge(p)} ${p.name}`, note:p.what + '　' + p.who + '。',
+      table:{ head:['こんなとき', '開く辞典', 'ここですること', '分野'], rows:VD.DICTS.filter(d => VD.partOf(d) === p && d.file !== 'start.html').map(d => [d.when, A(d.file, d.short), d.use, d.group]) } })),
     S('辞典の使い方', [
       T('タブで切り替える', 'Tabs', '各辞典は、上のタブで分野を切り替えます。全部読まなくて大丈夫。必要なタブだけ見ます。', null, ['基本']),
       T('見本を触る', 'Live demos', '多くの項目に、その場で動く見本が付いています。右上の ↻ で最初からやり直せます。'),
