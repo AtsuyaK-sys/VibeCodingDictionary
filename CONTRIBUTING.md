@@ -47,6 +47,7 @@ GitHub 上で **Pull Request** を作ると、変更の差分をページ単位�
 | `game-dev.html` | `game.js` `game-b.js` `game-b.css` |
 | `image-prompts.html` | `ig-vocab.js` `ig-a.js` `ig-b.js` `ig-c.js` `ig.css` |
 | `3d.html` | `threed-a.js` `threed-b.js` `threed.css` |
+| `spreadsheet.html` | `ss-core.js`（表計算エンジン） `ss-a.js` `ss-b.js` `ss.css` |
 | `data-analysis.html` | `da-a.js` `da-b.js` `da.css` |
 | `free-api.html` | `free-api-a.js` `-b.js` `-c.js` `-d.js` `free-api-d.css` |
 | `tech-stack.html` | `tech.js` `tech-b.js` `tech-b.css` |
