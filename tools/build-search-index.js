@@ -50,7 +50,7 @@ function loadPage(file){
     try { vm.runInContext(code, ctx, { filename:name }); } catch (e){ console.warn(`  ! ${name}: ${e.message}`); }
     if (src && /assets\/dict\.js$/.test(src[1])) ctx.VD.render = (c) => { cfg = c; return hole; };
   }
-  return { cfg, dicts:ctx.VD && ctx.VD.DICTS };
+  return { cfg, dicts:ctx.VD && ctx.VD.DICTS, partOf:ctx.VD && ctx.VD.partOf };
 }
 
 function entriesOf(cfg){
@@ -70,6 +70,7 @@ function entriesOf(cfg){
 
 const first = loadPage('glossary.html');
 if (!first.dicts){ console.error('assets/dict.js から辞典の一覧（DICTS）を読めませんでした'); process.exit(1); }
+first.dicts.forEach((d) => { if (!first.partOf(d) || !d.when || !d.use) console.warn(`! ${d.file}: 区分（group）・when・use のどれかがありません。一覧に正しく出ません`); });
 const dicts = [], entries = []; let total = 0;
 first.dicts.forEach((d, di) => {
   const { cfg } = loadPage(d.file);
