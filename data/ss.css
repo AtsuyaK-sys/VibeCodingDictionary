@@ -1,0 +1,62 @@
+/* =========================================================
+   スプレッドシート・Excel辞典（ss- 接頭辞）
+   ========================================================= */
+.ss-g{ display:flex; flex-direction:column; gap:5px; min-height:0; min-width:0; }
+.ss-g.fill{ flex:1; }
+.ss-fx{ display:flex; gap:5px; align-items:center; flex-wrap:wrap; }
+.ss-fx .ad{ font:700 11.5px var(--mono); min-width:34px; text-align:center; padding:4px 5px; border-radius:6px; background:var(--surface-2); border:1px solid var(--border); color:var(--text); }
+.ss-fx .fx{ font:italic 700 11.5px var(--mono); color:var(--muted); }
+.ss-fx input{ flex:1 1 150px; min-width:0; font:12.5px var(--mono); padding:4px 8px; border-radius:7px; border:1px solid var(--border-strong); background:var(--surface); color:var(--text); font-variant-ligatures:none; }
+.ss-fx input:focus{ outline:2px solid var(--accent); outline-offset:-1px; }
+.ss-w{ overflow:auto; min-height:0; flex:0 1 auto; border:1px solid var(--border-strong); border-radius:8px; background:var(--surface); }
+.ss-w:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
+.ss-t{ border-collapse:separate; border-spacing:0; font-size:12px; width:100%; color:var(--text); }
+.ss-t th{ position:sticky; top:0; z-index:1; background:var(--surface-2); color:var(--muted); font:700 10.5px var(--mono); padding:2px 6px; border-right:1px solid var(--border); border-bottom:1px solid var(--border); min-width:26px; text-align:center; }
+.ss-t tbody th{ left:0; top:auto; z-index:0; width:26px; }
+.ss-t td{ padding:3px 7px; height:24px; min-width:46px; border-right:1px solid var(--border); border-bottom:1px solid var(--border); white-space:nowrap; cursor:cell; box-sizing:border-box; background:var(--surface); color:var(--text); }
+.ss-t td.n{ text-align:right; font-family:var(--mono); font-size:11.5px; }
+.ss-t td.c{ text-align:center; font-family:var(--mono); font-size:11px; }
+.ss-t td.e{ color:var(--bad); font:700 11px var(--mono); text-align:center; }
+.ss-t td.h{ font-weight:800; background:color-mix(in srgb, var(--accent) 9%, var(--surface)); }
+.ss-t td.sp{ background:color-mix(in srgb, #3b82f6 10%, var(--surface)); }
+.ss-t td.rf0{ background:color-mix(in srgb, #2563eb 20%, var(--surface)); }
+.ss-t td.rf1{ background:color-mix(in srgb, #dc2626 18%, var(--surface)); }
+.ss-t td.rf2{ background:color-mix(in srgb, #9333ea 20%, var(--surface)); }
+.ss-t td.rf3{ background:color-mix(in srgb, #ea580c 20%, var(--surface)); }
+.ss-t td.sel{ box-shadow:inset 0 0 0 2px var(--accent); }
+.ss-t td.hit{ background:color-mix(in srgb, var(--ok) 22%, var(--surface)); font-weight:700; }
+.ss-t td.look{ background:color-mix(in srgb, var(--warn) 24%, var(--surface)); }
+.ss-t td.miss{ background:color-mix(in srgb, var(--bad) 16%, var(--surface)); }
+.ss-t td.dim{ opacity:.35; }
+.ss-t td.lg{ background:color-mix(in srgb, #22c55e 30%, var(--surface)); }
+.ss-t td.lr{ background:color-mix(in srgb, #ef4444 26%, var(--surface)); }
+.ss-f{ margin:0; font:12px/1.6 var(--mono); background:var(--code-bg); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:5px 9px; white-space:pre-wrap; overflow-wrap:anywhere; font-variant-ligatures:none; }
+.ss-f b{ color:var(--accent); }
+.ss-ctl{ display:grid; grid-template-columns:auto 1fr; gap:4px 8px; align-items:center; font-size:11.5px; }
+.ss-ctl b{ font-size:11px; color:var(--muted); white-space:nowrap; }
+.ss-ctl select, .ss-ctl input:not([type=range]):not([type=checkbox]){ font:12px var(--font); padding:3px 6px; border-radius:7px; border:1px solid var(--border-strong); background:var(--surface); color:var(--text); min-width:0; width:100%; box-sizing:border-box; }
+.ss-ctl input[type=range]{ width:100%; accent-color:var(--accent); }
+.ss-ctl.two{ grid-template-columns:auto 1fr auto 1fr; }
+@media (max-width:480px){ .ss-ctl.two{ grid-template-columns:auto 1fr; } }
+.ss-chk{ display:flex; flex-wrap:wrap; gap:3px 12px; font-size:11.5px; color:var(--text); }
+.ss-chk label{ display:inline-flex; gap:4px; align-items:center; cursor:pointer; }
+.ss-split{ display:flex; gap:8px; flex:1; min-height:0; }
+.ss-split > *{ flex:1 1 0; min-width:0; min-height:0; display:flex; flex-direction:column; gap:5px; }
+@media (max-width:640px){ .ss-split{ flex-direction:column; flex:none; } .ss-split > *{ flex:none; } }
+.ss-big{ font:800 22px var(--mono); color:var(--accent); overflow-wrap:anywhere; }
+.ss-kv{ display:grid; grid-template-columns:auto 1fr; gap:3px 10px; font-size:12px; align-items:baseline; }
+.ss-kv code{ font:11.5px var(--mono); overflow-wrap:anywhere; font-variant-ligatures:none; }
+.ss-kv b{ font-family:var(--mono); text-align:right; }
+.ss-cards{ display:flex; flex-direction:column; gap:6px; overflow:auto; min-height:0; }
+.ss-card{ border:1px solid var(--border); border-left:4px solid var(--accent); background:var(--surface); color:var(--text); border-radius:8px; padding:6px 9px; font-size:12px; line-height:1.55; }
+.ss-card.off{ border-left-color:var(--border-strong); opacity:.62; }
+.ss-card h5{ margin:0 0 2px; font-size:12.5px; }
+.ss-card small{ color:var(--muted); }
+.ss-bar{ height:16px; border-radius:5px; background:var(--accent); min-width:2px; }
+.ss-qz{ display:flex; flex-direction:column; gap:5px; }
+.ss-qz button{ text-align:left; border:1px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:8px; padding:5px 9px; font:12px/1.5 var(--mono); cursor:pointer; overflow-wrap:anywhere; font-variant-ligatures:none; }
+.ss-qz button.ok{ border-color:var(--ok); background:color-mix(in srgb, var(--ok) 12%, var(--surface)); }
+.ss-qz button.ng{ border-color:var(--bad); background:color-mix(in srgb, var(--bad) 10%, var(--surface)); }
+.ss-out{ flex:1; min-height:80px; resize:none; width:100%; box-sizing:border-box; font:12px/1.6 var(--font); padding:7px 9px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface); color:var(--text); }
+@media (max-width:420px){ .ss-w{ flex:none; } }
+.kt > .ss-ctl:first-child{ padding-right:34px; } /* 右上の「もう一度」ボタンと重ねない */
