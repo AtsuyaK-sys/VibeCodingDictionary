@@ -1,0 +1,56 @@
+/* =========================================================
+   Webのしくみ辞典（wb- 接頭辞）
+   ========================================================= */
+.wb-ctl{ display:grid; grid-template-columns:auto 1fr; gap:4px 8px; align-items:center; font-size:11.5px; }
+.wb-ctl.two{ grid-template-columns:auto 1fr auto 1fr; }
+@media (max-width:560px){ .wb-ctl.two{ grid-template-columns:auto 1fr; } }
+.kt > .wb-ctl:first-child, .kt > .wb-chk:first-child{ padding-right:34px; }
+.wb-ctl b{ font-size:11px; color:var(--muted); white-space:nowrap; }
+.wb-ctl select, .wb-ctl input[type=text], .wb-ctl textarea{ font:12px var(--mono); padding:4px 7px; border-radius:7px; border:1px solid var(--border-strong); background:var(--surface); color:var(--text); min-width:0; width:100%; box-sizing:border-box; font-variant-ligatures:none; }
+.wb-ctl textarea{ resize:none; height:48px; }
+.wb-ctl input[type=range]{ width:100%; accent-color:var(--accent); }
+.wb-chk{ display:flex; flex-wrap:wrap; gap:3px 12px; font-size:11.5px; color:var(--stage-ink); }
+.wb-chk label{ display:inline-flex; gap:4px; align-items:center; cursor:pointer; }
+.wb-raw{ margin:0; font:11.5px/1.55 var(--mono); background:var(--code-bg); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:6px 9px; white-space:pre-wrap; overflow-wrap:anywhere; overflow:auto; min-height:0; font-variant-ligatures:none; }
+.wb-raw b{ color:color-mix(in srgb, var(--accent) 55%, var(--text)); } .wb-raw i{ font-style:normal; color:var(--muted); }
+.wb-raw .ok{ color:var(--ok); font-weight:700; } .wb-raw .ng{ color:var(--bad); font-weight:700; }
+.wb-2{ display:flex; gap:8px; flex:1; min-height:0; }
+.wb-2 > *{ flex:1 1 0; min-width:0; min-height:0; display:flex; flex-direction:column; gap:4px; }
+@media (max-width:640px){ .wb-2{ flex-direction:column; flex:none; } .wb-2 > *{ flex:none; } }
+/* 棒（時間の流れ） */
+.wb-wf{ display:flex; flex-direction:column; gap:3px; overflow:auto; min-height:0; }
+.wb-wf .r{ display:grid; grid-template-columns:minmax(96px, 34%) 1fr 52px; gap:6px; align-items:center; font-size:11px; color:var(--stage-ink); }
+.wb-wf .r > span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.wb-wf .r > em{ font:700 10.5px var(--mono); text-align:right; color:var(--muted); }
+.wb-wf .tk{ position:relative; height:15px; background:color-mix(in srgb, var(--stage-ink) 6%, transparent); border-radius:4px; overflow:hidden; }
+.wb-wf .tk i{ position:absolute; top:0; bottom:0; border-radius:3px; min-width:2px; background:var(--accent); }
+.wb-wf .tk i.dns{ background:#0d9488; } .wb-wf .tk i.tcp{ background:#ea580c; } .wb-wf .tk i.tls{ background:#9333ea; } .wb-wf .tk i.ttfb{ background:#16a34a; } .wb-wf .tk i.dl{ background:#2563eb; } .wb-wf .tk i.res{ background:#0284c7; } .wb-wf .tk i.paint{ background:#db2777; } .wb-wf .tk i.stall{ background:repeating-linear-gradient(45deg, var(--bad) 0 4px, transparent 4px 8px); }
+.wb-lanes{ display:grid; gap:2px; }
+.wb-lanes .tk{ position:relative; height:9px; border-radius:3px; background:color-mix(in srgb, var(--stage-ink) 5%, transparent); }
+.wb-lanes .tk i{ position:absolute; top:0; bottom:0; border-radius:3px; background:var(--accent); }
+.wb-lanes .tk i.stall{ background:repeating-linear-gradient(45deg, var(--bad) 0 3px, transparent 3px 6px); }
+.wb-big{ font:800 20px var(--mono); color:color-mix(in srgb, var(--accent) 55%, var(--stage-ink)); }
+/* URL の分解 */
+.wb-url{ display:flex; flex-wrap:wrap; font:700 13px/1.9 var(--mono); overflow-wrap:anywhere; font-variant-ligatures:none; }
+.wb-url span{ padding:1px 3px; border-radius:4px; border-bottom:3px solid var(--c); background:color-mix(in srgb, var(--c) 12%, transparent); overflow-wrap:anywhere; color:var(--stage-ink); }
+.wb-kv{ display:grid; grid-template-columns:auto minmax(0, 1fr); gap:3px 10px; font-size:12px; align-items:baseline; color:var(--stage-ink); overflow:auto; min-height:0; }
+.wb-kv > b{ white-space:nowrap; font-size:11.5px; } .wb-kv > span{ overflow-wrap:anywhere; }
+.wb-kv > b i{ display:inline-block; width:9px; height:9px; border-radius:3px; margin-right:4px; background:var(--c); }
+.wb-kv small{ color:var(--muted); }
+/* 判定の一覧 */
+.wb-list{ display:flex; flex-direction:column; gap:4px; overflow:auto; min-height:0; }
+.wb-list > div{ border:1px solid var(--border); border-left:4px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:8px; padding:4px 8px; font-size:11.5px; line-height:1.5; overflow-wrap:anywhere; }
+.wb-list > div.ok{ border-left-color:var(--ok); } .wb-list > div.ng{ border-left-color:var(--bad); } .wb-list > div.wr{ border-left-color:var(--warn); }
+.wb-list small{ color:var(--muted); }
+.wb-res{ display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; }
+.wb-res > div{ border:1.5px solid var(--border-strong); border-radius:9px; background:var(--surface); color:var(--text); padding:6px; text-align:center; font-size:11px; line-height:1.45; }
+.wb-res > div.n{ border-color:var(--ok); background:color-mix(in srgb, var(--ok) 10%, var(--surface)); } .wb-res > div.o{ border-color:var(--warn); background:color-mix(in srgb, var(--warn) 10%, var(--surface)); }
+.wb-res b{ display:block; font-size:12px; }
+/* ブラウザの中 */
+.wb-pipe{ display:flex; flex-wrap:wrap; gap:4px; align-items:center; }
+.wb-pipe > span{ border:1.5px solid var(--border-strong); border-radius:8px; padding:4px 8px; font:700 11.5px var(--font); background:var(--surface); color:var(--muted); opacity:.5; }
+.wb-pipe > span.on{ opacity:1; border-color:var(--accent); color:var(--text); background:color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+.wb-pipe > i{ font-style:normal; color:var(--muted); font-size:11px; }
+.wb-tree{ margin:0; font:11.5px/1.55 var(--mono); white-space:pre-wrap; overflow:auto; min-height:0; background:var(--code-bg); border:1px solid var(--border); border-radius:8px; padding:6px 9px; color:var(--text); }
+.wb-btns{ display:flex; flex-wrap:wrap; gap:4px; }
+@media (max-width:420px){ .wb-raw, .wb-list, .wb-wf, .wb-kv, .wb-tree{ overflow:visible; flex:none; } }
