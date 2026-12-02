@@ -49,6 +49,7 @@ const DICTS = [
   { file:'game-dev.html',         icon:'◆', group:'メディア',   accent:'#2f9e44', title:'ゲーム制作辞典', short:'ゲーム制作', desc:'ジャンル、メカニクス、手触り演出（ジュース）、敵の動き・セーブ・HUD・ステージ作りの実装パターン、物理・当たり判定をCanvasで動かして確認。' },
   { file:'image-prompts.html',    icon:'◩', group:'メディア',   accent:'#0ea5e9', title:'画像・イラスト表現辞典（画像生成プロンプト語彙）', short:'画像・イラスト表現', desc:'旧PDF「Qwen-Image-2.1 プロンプト語彙辞典」をHTML化。人物・背景・光・カメラ・画風・文字・編集など約1,400語＋組み立て機・ライティングや構図の見本。' },
   { file:'3d.html',               icon:'⬢', group:'メディア',   accent:'#7c3aed', title:'3D・WebGL・シェーダー辞典', short:'3D・WebGL・シェーダー', desc:'シーン・カメラ・ライト、PBRの質感、光と影、カメラ操作とクリック判定、シェーダーの遊び場、3Dモデルの軽量化、性能、商品ビューア。three.jsで実際に動かして確認。' },
+  { file:'web-basics.html',       icon:'🌐', group:'開発',       accent:'#1864ab', title:'Webのしくみ辞典', short:'Webのしくみ', desc:'URLを押してから見えるまでの旅、DNS、HTTP、HTTPS、Cookieと保存、キャッシュとCDN、通信とCORS、ブラウザの中の描画、つながらない・遅いときの調べ方。条件を変えるとその場で判定。' },
   { file:'spreadsheet.html',      icon:'🧮', group:'開発',       accent:'#0b7a4b', title:'スプレッドシート・Excel辞典', short:'スプレッドシート', desc:'本当に計算する小さな表で、参照と$、条件つき集計、VLOOKUP・XLOOKUP、文字と日付、FILTER・SORT、ピボット、エラーの直し方、Power Query・GASの自動化、AIへの頼み方と共有まで。' },
   { file:'data-analysis.html',    icon:'∑', group:'開発',       accent:'#a16207', title:'データ分析・統計の基本辞典', short:'データ分析・統計', desc:'分析の流れ、平均と中央値・ばらつき、分布、相関と因果の取り違え、標本と誤差、A/Bテストとp値、データの前処理、スプレッドシート・pandas・SQLの早見表。数字を動かして確かめる。' },
   { file:'free-api.html',         icon:'⇄', group:'開発',       accent:'#1d6fe0', title:'無料API辞典', short:'無料API', desc:'キー不要・無料枠ありのWeb APIと、ブラウザに最初から入っているAPI。その場で呼び出して中身を確認。' },
