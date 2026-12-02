@@ -34,50 +34,64 @@ try{
 }catch(e){}
 
 /* ---- 辞典の一覧（ポータル・メニュー共通） ---- */
-const GROUPS = ['デザイン', 'メディア', '開発', 'AIとの対話', '公開・素材'];
+/* 辞典の3つの区分。どの区分に入るかは、辞典の group（分野）で決まる。
+   main  … AIに作ってもらうとき、その場で使う「名前・見本・頼み方」
+   base  … できたものを理解し、安全に公開するための知識
+   extra … バイブコーディングから離れて、単独で使うテーマ（別冊） */
+const PARTS = [
+  { id:'main', mark:'①', label:'本編', name:'バイブコーディング辞典', color:'#6d4cff', what:'AIに作ってもらうとき、<b>その場で使う名前・見本・頼み方</b>を探す場所です。', act:'見本を触る → 名前を選ぶ → 指示文をコピーして頼む', who:'作りたいものがある人は、まずここ', groups:['入口', '頼み方と進め方', '見た目と言葉', '作るもの・使う部品'] },
+  { id:'base', mark:'②', label:'支える知識', name:'理解して、安全に公開する', color:'#0f766e', what:'AIが作ったものを<b>理解し、確かめ、安全に公開する</b>ための知識を学ぶ場所です。', act:'しくみを試す → できたものを点検する → 公開する', who:'本編で作り始めて、必要になったら', groups:['コードとしくみを理解する', 'データ・環境・安全', '確かめて公開する', 'お金と権利'] },
+  { id:'extra', mark:'③', label:'別冊', name:'バイブコーディング以外のテーマ', color:'#b45309', what:'バイブコーディング（AIにソフトを作ってもらうこと）から<b>離れたテーマ</b>です。それだけで使えます。', act:'仕事・学び・画像や動画作りなど、必要なテーマだけ読む', who:'ソフトを作らない人も使えます。本編を進めるだけなら読まなくてかまいません', groups:['AIを知る・使う', '仕事とチーム', '画像・動画を作る'] },
+];
+const GROUPS = PARTS.flatMap(p => p.groups);
+const partOf = (d) => d && PARTS.find(p => p.groups.includes(d.group));
+const dictOf = (file) => DICTS.find(d => d.file === String(file).split(/[#?]/)[0]);
 const DICTS = [
-  { file:'html-css.html',         icon:'🧱', group:'デザイン',   accent:'#1971c2', title:'HTML・CSSの基本辞典', short:'HTML・CSSの基本', desc:'HTMLとCSSのしくみ、よく使うタグ、セレクタと優先順位、ボックスモデル、Flexbox、Grid、位置と重なり、レスポンシブと文字・色。書き換えるとすぐ結果が出るライブエディタと、値を動かす見本つき。' },
-  { file:'mobile-ui.html',        icon:'📱', group:'デザイン',   accent:'#9a3412', title:'スマホUI・レスポンシブ辞典', short:'スマホUI・レスポンシブ', desc:'画面の数え方、幅に合わせる道具、並べ方の変え方、画像と文字、押せる大きさ、スワイプ、キーボード、画面の端、確かめ方。幅を動かすと本物のページがその場で切り替わる。' },
-  { file:'web-design.html',       icon:'✦', group:'デザイン',   accent:'#6d4cff', title:'Webデザイン・アニメーション辞典', short:'Webデザイン・アニメ', desc:'デザインスタイル、CSSアニメーション、ホバー、スクロール演出、テキスト・背景エフェクト、イージングを実際に動かして確認。' },
-  { file:'motion.html',           icon:'◉', group:'デザイン',   accent:'#c026d3', title:'モーション・インタラクション辞典', short:'モーション・操作感', desc:'押す・切り替える・現れる・スクロールするときの動き。Xで話題の演出、CSS／JSで作る遊び心のあるおもちゃ、気持ちよく見せる調整のコツまで触って確認。' },
-  { file:'ui-components.html',    icon:'▣', group:'デザイン',   accent:'#0f8b8d', title:'UIコンポーネント辞典', short:'UIコンポーネント', desc:'ボタン、フォーム、ナビ、モーダル、トースト、テーブル、スマホのボトムシートやスワイプ、カレンダー・カンバン・チャット…画面部品の正式名称と動く見本。' },
-  { file:'color-typography.html', icon:'◐', group:'デザイン',   accent:'#e2562b', title:'配色・タイポグラフィ辞典', short:'配色・フォント', desc:'配色理論、雰囲気別パレット、グラデーション、日本語/欧文フォント、余白・影・角丸のスケール。' },
-  { file:'ux-writing.html',       icon:'✎', group:'デザイン',   accent:'#db2777', title:'UXライティング辞典', short:'UXライティング', desc:'ボタン・ラベル・エラー・空の状態・通知の文言、トーンと敬語、日本語の表記ゆれチェッカー、多言語化、AIへの文言の頼み方。' },
-  { file:'motion-math.html',      icon:'∿', group:'デザイン',   accent:'#65a30d', title:'動きの計算辞典（数学・物理）', short:'動きの計算', desc:'座標とベクトル、lerpとイージング、重力と積分、ばね、波とノイズ、当たり判定、ベジェ曲線と等速移動、スクロール・FLIP・慣性などUIの計算。点をドラッグして式を確かめる。' },
-  { file:'dataviz.html',          icon:'▥', group:'デザイン',   accent:'#2a78d6', title:'グラフ・データ可視化辞典', short:'グラフ・データ可視化', desc:'目的別のグラフの選び方、基本のグラフ、2軸・虹色などの失敗と直し方、操作できるグラフ、ダッシュボードとKPI、データの準備、ライブラリ、地図。' },
-  { file:'video.html',            icon:'▶', group:'メディア',   accent:'#e0364f', title:'動画制作辞典', short:'動画制作', desc:'ショットサイズ、カメラワーク、トランジション、カラーグレーディング、テロップ、仕様、FFmpeg・AI動画プロンプト。' },
-  { file:'sound.html',            icon:'♪', group:'メディア',   accent:'#c2410c', title:'サウンド・効果音辞典', short:'サウンド・効果音', desc:'その場で鳴らせる効果音・波形・和音・音階・BPM、BGMジャンル語彙、音響用語、Web Audioの実装。' },
-  { file:'game-dev.html',         icon:'◆', group:'メディア',   accent:'#2f9e44', title:'ゲーム制作辞典', short:'ゲーム制作', desc:'ジャンル、メカニクス、手触り演出（ジュース）、敵の動き・セーブ・HUD・ステージ作りの実装パターン、物理・当たり判定をCanvasで動かして確認。' },
-  { file:'image-prompts.html',    icon:'◩', group:'メディア',   accent:'#0ea5e9', title:'画像・イラスト表現辞典（画像生成プロンプト語彙）', short:'画像・イラスト表現', desc:'旧PDF「Qwen-Image-2.1 プロンプト語彙辞典」をHTML化。人物・背景・光・カメラ・画風・文字・編集など約1,400語＋組み立て機・ライティングや構図の見本。' },
-  { file:'3d.html',               icon:'⬢', group:'メディア',   accent:'#7c3aed', title:'3D・WebGL・シェーダー辞典', short:'3D・WebGL・シェーダー', desc:'シーン・カメラ・ライト、PBRの質感、光と影、カメラ操作とクリック判定、シェーダーの遊び場、3Dモデルの軽量化、性能、商品ビューア。three.jsで実際に動かして確認。' },
-  { file:'web-basics.html',       icon:'🌐', group:'開発',       accent:'#1864ab', title:'Webのしくみ辞典', short:'Webのしくみ', desc:'URLを押してから見えるまでの旅、DNS、HTTP、HTTPS、Cookieと保存、キャッシュとCDN、通信とCORS、ブラウザの中の描画、つながらない・遅いときの調べ方。条件を変えるとその場で判定。' },
-  { file:'spreadsheet.html',      icon:'🧮', group:'開発',       accent:'#0b7a4b', title:'スプレッドシート・Excel辞典', short:'スプレッドシート', desc:'本当に計算する小さな表で、参照と$、条件つき集計、VLOOKUP・XLOOKUP、文字と日付、FILTER・SORT、ピボット、エラーの直し方、Power Query・GASの自動化、AIへの頼み方と共有まで。' },
-  { file:'data-analysis.html',    icon:'∑', group:'開発',       accent:'#a16207', title:'データ分析・統計の基本辞典', short:'データ分析・統計', desc:'分析の流れ、平均と中央値・ばらつき、分布、相関と因果の取り違え、標本と誤差、A/Bテストとp値、データの前処理、スプレッドシート・pandas・SQLの早見表。数字を動かして確かめる。' },
-  { file:'free-api.html',         icon:'⇄', group:'開発',       accent:'#1d6fe0', title:'無料API辞典', short:'無料API', desc:'キー不要・無料枠ありのWeb APIと、ブラウザに最初から入っているAPI。その場で呼び出して中身を確認。' },
-  { file:'tech-stack.html',       icon:'⚙', group:'開発',       accent:'#475569', title:'技術スタック・ライブラリ辞典', short:'技術スタック', desc:'フロント・バック・DB・ホスティング・グラフ・3D・便利ライブラリの用途と導入コマンド。' },
-  { file:'ai-tools.html',         icon:'✧', group:'開発',       accent:'#9333ea', title:'AIツール・モデル辞典', short:'AIツール', desc:'コーディングAI、LLM、画像・動画・音声生成AI、ローカルAI、AI機能の組み込み方。' },
-  { file:'security.html',         icon:'⚿', group:'開発',       accent:'#be123c', title:'セキュリティ・認証辞典', short:'セキュリティ・認証', desc:'APIキーの置き場所、ログイン・権限の仕組み、XSS・SQLインジェクションなどの攻撃と対策をその場で再現。AIコードの危険パターンと公開前チェック付き。' },
-  { file:'database.html',         icon:'⛁', group:'開発',       accent:'#4f46e5', title:'データベース・データ設計辞典', short:'データベース・設計', desc:'テーブル設計・ER図、ブラウザで実行できるSQL、インデックスとN+1、トランザクションと同時更新、型・日付・お金の落とし穴。' },
-  { file:'git-terminal.html',     icon:'⑂', group:'開発',       accent:'#e8590c', title:'Git・ターミナル・開発環境辞典', short:'Git・ターミナル', desc:'Gitの仕組みと元に戻す逆引き、ブランチのシミュレーター、練習用ターミナル、パッケージ・環境変数・ポートの仕組み。' },
-  { file:'start.html',            icon:'🔰', group:'AIとの対話', accent:'#16a34a', title:'はじめてガイド', short:'はじめてガイド', desc:'はじめての人の入口。バイブコーディングの流れ、作りたいもの別の読む順番、最初の1時間と指示文メーカー、まず覚える言葉、つまずいたときの対処、辞典の地図。' },
-  { file:'ai-basics.html',        icon:'🧠', group:'AIとの対話', accent:'#0077b6', title:'AI・機械学習のしくみ辞典', short:'AI・機械学習のしくみ', desc:'AIの全体の地図、データから学ぶしくみ、分類とグループ分け、成績の測り方、ニューラルネット、LLMが文章を作るしくみ、画像生成、限界と付き合い方。小さなAIをその場で学習させて確かめる。' },
-  { file:'ai-daily.html',         icon:'🤝', group:'AIとの対話', accent:'#ea580c', title:'AIの使い方辞典', short:'AIの使い方', desc:'AI企業の公式ガイドの共通点から、任せ方・伝え方・見極め方を整理。文章・要約・調べもの・考える・学ぶ・表計算・資料・メール・会議・翻訳・画像を、状況に合わせて選べる複数の道で紹介。安全な使い方とツールの選び方も。' },
-  { file:'ai-workflow.html',      icon:'▤', group:'AIとの対話', accent:'#0d9488', title:'要件定義・AI開発の進め方辞典', short:'要件定義・AI開発の進め方', desc:'1枚企画書・要件・画面設計・タスク分解、AIとの開発サイクル、CLAUDE.md とエージェントの使いこなし、テスト、テンプレート集。' },
-  { file:'teamwork.html',         icon:'👥', group:'AIとの対話',  accent:'#6741d9', title:'チーム開発・プロジェクト管理辞典', short:'チーム開発・管理', desc:'役割と約束、Issueの書き方、見積もりと予定、優先順位、仕事の流れ、ブランチとレビュー、会議と連絡、AIと人の分担、困ったときの立て直し。数字を動かすとその場で計算。' },
-  { file:'automation.html',       icon:'⟳', group:'開発',       accent:'#059669', title:'自動化・Bot辞典', short:'自動化・Bot', desc:'トリガーとアクション、Google Apps Script、ノーコード自動化、Webhookの署名と二重処理、cronとタイムゾーン、LINE・Slack・DiscordのBot、スクレイピングのルール、AI×自動化。' },
-  { file:'payments.html',         icon:'¥', group:'開発',       accent:'#b45309', title:'決済・収益化辞典', short:'決済・収益化', desc:'収益モデルとサブスクの数字、料金表と総額表示、Stripeの決済とWebhook、サブスクの状態管理、特商法・景表法・資金決済法・インボイス、カード情報の非保持化と3Dセキュア、広告。' },
-  { file:'ai-integration.html',   icon:'◈', group:'開発',       accent:'#0891b2', title:'AI組み込み辞典（LLMアプリ開発）', short:'AI組み込み（LLM）', desc:'トークン、APIの呼び方、構造化出力、ツールとエージェント、RAG、料金計算とプロンプトキャッシュ、評価と安全、AI機能のUX。' },
-  { file:'prompts.html',          icon:'❝', group:'AIとの対話', accent:'#d97706', title:'バイブコーディング指示文辞典', short:'指示文テンプレ', desc:'作成依頼・修正依頼・デバッグ・デザイン指示・品質要求の伝え方テンプレート集。' },
-  { file:'code-reading.html',     icon:'📖', group:'AIとの対話', accent:'#5b21b6', title:'コードの読み方辞典', short:'コードの読み方', desc:'AIが書いたコードを自分で読むための辞典。読み方のコツ、変数と型、条件とくり返し、関数とスコープ、配列・JSON、非同期、言語の見分け方、AIのコードの確認ポイント。1行ずつ実行して変数の中身を見る。' },
-  { file:'errors.html',           icon:'⚠', group:'AIとの対話', accent:'#dc2626', title:'エラー・トラブル辞典', short:'エラー対処', desc:'よく出るエラーの意味と原因、AIへの伝え方。HTTPステータスコード一覧付き。' },
-  { file:'glossary.html',         icon:'≡', group:'AIとの対話', accent:'#0369a1', title:'開発用語辞典', short:'開発用語', desc:'非エンジニアがAIと会話するための基本用語。Web・データ・Git・インフラ・AI用語。' },
-  { file:'deploy.html',           icon:'🚀', group:'公開・素材', accent:'#0f766e', title:'公開のしかた辞典', short:'公開のしかた', desc:'公開までの道のり、ホスティングの選び方、GitHub Pages・Vercel・Netlify・Cloudflare、環境変数と秘密の値、独自ドメインとDNS、公開のトラブル、サーバーが必要なものの置き方。パスやDNSの設定をその場で確かめる。' },
-  { file:'release.html',          icon:'✓', group:'公開・素材', accent:'#15803d', title:'公開・品質チェック辞典', short:'公開チェック', desc:'SEO・OGP・パフォーマンス・セキュリティ・アクセシビリティ・法務。チェックを付けながら確認。' },
-  { file:'accessibility.html',    icon:'♿', group:'公開・素材', accent:'#0e7490', title:'アクセシビリティ辞典', short:'アクセシビリティ', desc:'見え方の体験、スクリーンリーダーにどう聞こえるか、alt と見出し、コントラストと色、拡大とリフロー、キーボードとフォーカス、HTMLとARIA、フォームのエラー、動きと字幕、自動チェックとルール。よくない作りと配慮した作りを切り替えて比べる。' },
-  { file:'licenses.html',         icon:'©', group:'公開・素材', accent:'#1e3a8a', title:'著作権・ライセンス・AIのルール辞典', short:'著作権・ライセンス', desc:'著作物と保護期間、引用の条件、OSSライセンスの義務、自分の作品へのライセンスの付け方、素材・フォント・音楽の規約、生成AIと著作権、個人情報・肖像・商標、公開前チェックと困ったときの相談先。' },
-  { file:'testing.html',          icon:'☑', group:'公開・素材', accent:'#4d7c0f', title:'テスト・品質辞典', short:'テスト・品質', desc:'テストの種類と書き方、ページ内で動くミニテストランナー、境界値・モック・カバレッジ、PlaywrightのE2E、アクセシビリティと表示速度、見た目のテスト、CI、AIが書きがちな悪いテスト。' },
-  { file:'app-distribution.html', icon:'▯', group:'公開・素材', accent:'#0284c7', title:'スマホアプリ・配布形態辞典', short:'アプリ・配布形態', desc:'Web・PWA・スマホアプリ・デスクトップ・ブラウザ拡張・LINEミニアプリの選び方、許可の聞き方、ストア審査と日本の手数料、段階的公開と更新。' },
-  { file:'resources.html',        icon:'❖', group:'公開・素材', accent:'#be185d', title:'無料素材・リソース辞典', short:'無料素材', desc:'アイコン、イラスト、写真、動画、音源、フォント、3D、ゲーム素材、デザインツールの入手先。' },
+  /* ===== 本編 ===== */
+  { file:'start.html',            icon:'🔰', group:'入口', accent:'#16a34a', title:'はじめてガイド', short:'はじめてガイド', desc:'はじめての人の入口。バイブコーディングの流れ、作りたいもの別の読む順番、最初の1時間と指示文メーカー、まず覚える言葉、つまずいたときの対処、辞典の地図。', when:'はじめて使う・何から読むか分からない', use:'流れをつかみ、作りたいものに合う読む順番を決める' },
+  { file:'prompts.html',          icon:'❝', group:'頼み方と進め方', accent:'#d97706', title:'バイブコーディング指示文辞典', short:'指示文テンプレ', desc:'作成依頼・修正依頼・デバッグ・デザイン指示・品質要求の伝え方テンプレート集。', when:'AIへの頼み方の型がほしい', use:'作成・修正・デバッグの指示文を選んでコピーする' },
+  { file:'ai-workflow.html',      icon:'▤', group:'頼み方と進め方', accent:'#0d9488', title:'要件定義・AI開発の進め方辞典', short:'要件定義・AI開発の進め方', desc:'1枚企画書・要件・画面設計・タスク分解、AIとの開発サイクル、CLAUDE.md とエージェントの使いこなし、テスト、テンプレート集。', when:'作るものが決まっていない・進め方を知りたい', use:'作るものを1枚にまとめ、AIとの開発の回し方を決める' },
+  { file:'ai-tools.html',         icon:'✧', group:'頼み方と進め方', accent:'#9333ea', title:'AIツール・モデル辞典', short:'AIツール', desc:'コーディングAI、LLM、画像・動画・音声生成AI、ローカルAI、AI機能の組み込み方。', when:'どのAIツールを使うか選びたい', use:'目的に合うコーディングAI・生成AIを選ぶ' },
+  { file:'glossary.html',         icon:'≡', group:'頼み方と進め方', accent:'#0369a1', title:'開発用語辞典', short:'開発用語', desc:'非エンジニアがAIと会話するための基本用語。Web・データ・Git・インフラ・AI用語。', when:'分からない言葉が出てきた', use:'言葉の意味を調べ、AIに正しい名前で伝える' },
+  { file:'errors.html',           icon:'⚠', group:'頼み方と進め方', accent:'#dc2626', title:'エラー・トラブル辞典', short:'エラー対処', desc:'よく出るエラーの意味と原因、AIへの伝え方。HTTPステータスコード一覧付き。', when:'エラーが出た・動かない', use:'エラーの意味を調べ、AIに原因と直しを頼む' },
+  { file:'web-design.html',       icon:'✦', group:'見た目と言葉', accent:'#6d4cff', title:'Webデザイン・アニメーション辞典', short:'Webデザイン・アニメ', desc:'デザインスタイル、CSSアニメーション、ホバー、スクロール演出、テキスト・背景エフェクト、イージングを実際に動かして確認。', when:'デザインの雰囲気を伝えたい', use:'スタイルや演出の見本から、伝える名前を選ぶ' },
+  { file:'ui-components.html',    icon:'▣', group:'見た目と言葉', accent:'#0f8b8d', title:'UIコンポーネント辞典', short:'UIコンポーネント', desc:'ボタン、フォーム、ナビ、モーダル、トースト、テーブル、スマホのボトムシートやスワイプ、カレンダー・カンバン・チャット…画面部品の正式名称と動く見本。', when:'画面の部品の名前を知りたい', use:'動く部品を触って、正式な名前で頼む' },
+  { file:'mobile-ui.html',        icon:'📱', group:'見た目と言葉', accent:'#9a3412', title:'スマホUI・レスポンシブ辞典', short:'スマホUI・レスポンシブ', desc:'画面の数え方、幅に合わせる道具、並べ方の変え方、画像と文字、押せる大きさ、スワイプ、キーボード、画面の端、確かめ方。幅を動かすと本物のページがその場で切り替わる。', when:'スマホで見やすく・押しやすくしたい', use:'幅や大きさを動かして、スマホ向けの直し方を頼む' },
+  { file:'color-typography.html', icon:'◐', group:'見た目と言葉', accent:'#e2562b', title:'配色・タイポグラフィ辞典', short:'配色・フォント', desc:'配色理論、雰囲気別パレット、グラデーション、日本語/欧文フォント、余白・影・角丸のスケール。', when:'色やフォントを決めたい', use:'配色と書体を見比べて選び、値ごと伝える' },
+  { file:'motion.html',           icon:'◉', group:'見た目と言葉', accent:'#c026d3', title:'モーション・インタラクション辞典', short:'モーション・操作感', desc:'押す・切り替える・現れる・スクロールするときの動き。Xで話題の演出、CSS／JSで作る遊び心のあるおもちゃ、気持ちよく見せる調整のコツまで触って確認。', when:'動きを付けたい・気持ちよくしたい', use:'動きを触って選び、名前と秒数で頼む' },
+  { file:'ux-writing.html',       icon:'✎', group:'見た目と言葉', accent:'#db2777', title:'UXライティング辞典', short:'UXライティング', desc:'ボタン・ラベル・エラー・空の状態・通知の文言、トーンと敬語、日本語の表記ゆれチェッカー、多言語化、AIへの文言の頼み方。', when:'ボタンやエラーの言葉を整えたい', use:'画面の文言の型を選び、AIに書き直しを頼む' },
+  { file:'dataviz.html',          icon:'▥', group:'見た目と言葉', accent:'#2a78d6', title:'グラフ・データ可視化辞典', short:'グラフ・データ可視化', desc:'目的別のグラフの選び方、基本のグラフ、2軸・虹色などの失敗と直し方、操作できるグラフ、ダッシュボードとKPI、データの準備、ライブラリ、地図。', when:'グラフや表で見せたい', use:'目的に合うグラフを選び、作り方を頼む' },
+  { file:'game-dev.html',         icon:'◆', group:'作るもの・使う部品', accent:'#2f9e44', title:'ゲーム制作辞典', short:'ゲーム制作', desc:'ジャンル、メカニクス、手触り演出（ジュース）、敵の動き・セーブ・HUD・ステージ作りの実装パターン、物理・当たり判定をCanvasで動かして確認。', when:'ゲームを作りたい', use:'しくみと手触りを動かして選び、ゲームの作成を頼む' },
+  { file:'3d.html',               icon:'⬢', group:'作るもの・使う部品', accent:'#7c3aed', title:'3D・WebGL・シェーダー辞典', short:'3D・WebGL・シェーダー', desc:'シーン・カメラ・ライト、PBRの質感、光と影、カメラ操作とクリック判定、シェーダーの遊び場、3Dモデルの軽量化、性能、商品ビューア。three.jsで実際に動かして確認。', when:'3Dを使いたい', use:'形・光・動きの見本から、3D表現を選んで頼む' },
+  { file:'sound.html',            icon:'♪', group:'作るもの・使う部品', accent:'#c2410c', title:'サウンド・効果音辞典', short:'サウンド・効果音', desc:'その場で鳴らせる効果音・波形・和音・音階・BPM、BGMジャンル語彙、音響用語、Web Audioの実装。', when:'音・BGM・効果音を付けたい', use:'音を鳴らして選び、アプリやゲームへの組み込みを頼む' },
+  { file:'automation.html',       icon:'⟳', group:'作るもの・使う部品', accent:'#059669', title:'自動化・Bot辞典', short:'自動化・Bot', desc:'トリガーとアクション、Google Apps Script、ノーコード自動化、Webhookの署名と二重処理、cronとタイムゾーン、LINE・Slack・DiscordのBot、スクレイピングのルール、AI×自動化。', when:'作業を自動にしたい・Botを作りたい', use:'きっかけと動作を決め、自動化の作成を頼む' },
+  { file:'ai-integration.html',   icon:'◈', group:'作るもの・使う部品', accent:'#0891b2', title:'AI組み込み辞典（LLMアプリ開発）', short:'AI組み込み（LLM）', desc:'トークン、APIの呼び方、構造化出力、ツールとエージェント、RAG、料金計算とプロンプトキャッシュ、評価と安全、AI機能のUX。', when:'AIを自分のアプリに組み込みたい', use:'AI機能のしくみと料金を知り、組み込みを頼む' },
+  { file:'free-api.html',         icon:'⇄', group:'作るもの・使う部品', accent:'#1d6fe0', title:'無料API辞典', short:'無料API', desc:'キー不要・無料枠ありのWeb APIと、ブラウザに最初から入っているAPI。その場で呼び出して中身を確認。', when:'外のサービスのデータを使いたい', use:'その場で呼び出して、使うAPIを選ぶ' },
+  { file:'tech-stack.html',       icon:'⚙', group:'作るもの・使う部品', accent:'#475569', title:'技術スタック・ライブラリ辞典', short:'技術スタック', desc:'フロント・バック・DB・ホスティング・グラフ・3D・便利ライブラリの用途と導入コマンド。', when:'どの技術で作るか決めたい', use:'技術の組み合わせを選び、AIに指定する' },
+  { file:'resources.html',        icon:'❖', group:'作るもの・使う部品', accent:'#be185d', title:'無料素材・リソース辞典', short:'無料素材', desc:'アイコン、イラスト、写真、動画、音源、フォント、3D、ゲーム素材、デザインツールの入手先。', when:'素材（アイコン・写真・音）を探したい', use:'条件を確かめて、使う素材の入手先を選ぶ' },
+  /* ===== 支える知識 ===== */
+  { file:'html-css.html',         icon:'🧱', group:'コードとしくみを理解する', accent:'#1971c2', title:'HTML・CSSの基本辞典', short:'HTML・CSSの基本', desc:'HTMLとCSSのしくみ、よく使うタグ、セレクタと優先順位、ボックスモデル、Flexbox、Grid、位置と重なり、レスポンシブと文字・色。書き換えるとすぐ結果が出るライブエディタと、値を動かす見本つき。', when:'ページが何でできているか知りたい', use:'HTMLとCSSを書き換えて、しくみを学ぶ' },
+  { file:'code-reading.html',     icon:'📖', group:'コードとしくみを理解する', accent:'#5b21b6', title:'コードの読み方辞典', short:'コードの読み方', desc:'AIが書いたコードを自分で読むための辞典。読み方のコツ、変数と型、条件とくり返し、関数とスコープ、配列・JSON、非同期、言語の見分け方、AIのコードの確認ポイント。1行ずつ実行して変数の中身を見る。', when:'AIが書いたコードを読みたい', use:'1行ずつ動かして、コードの読み方を学ぶ' },
+  { file:'web-basics.html',       icon:'🌐', group:'コードとしくみを理解する', accent:'#1864ab', title:'Webのしくみ辞典', short:'Webのしくみ', desc:'URLを押してから見えるまでの旅、DNS、HTTP、HTTPS、Cookieと保存、キャッシュとCDN、通信とCORS、ブラウザの中の描画、つながらない・遅いときの調べ方。条件を変えるとその場で判定。', when:'表示・通信のしくみを知りたい', use:'URLから表示までを追い、不具合の場所を見分ける' },
+  { file:'motion-math.html',      icon:'∿', group:'コードとしくみを理解する', accent:'#65a30d', title:'動きの計算辞典（数学・物理）', short:'動きの計算', desc:'座標とベクトル、lerpとイージング、重力と積分、ばね、波とノイズ、当たり判定、ベジェ曲線と等速移動、スクロール・FLIP・慣性などUIの計算。点をドラッグして式を確かめる。', when:'動きの計算（重力・ばね・当たり判定）を知りたい', use:'点を動かして、動きの式を理解する' },
+  { file:'database.html',         icon:'⛁', group:'データ・環境・安全', accent:'#4f46e5', title:'データベース・データ設計辞典', short:'データベース・設計', desc:'テーブル設計・ER図、ブラウザで実行できるSQL、インデックスとN+1、トランザクションと同時更新、型・日付・お金の落とし穴。', when:'データを保存したい', use:'保存する形を設計し、SQLを試して学ぶ' },
+  { file:'git-terminal.html',     icon:'⑂', group:'データ・環境・安全', accent:'#e8590c', title:'Git・ターミナル・開発環境辞典', short:'Git・ターミナル', desc:'Gitの仕組みと元に戻す逆引き、ブランチのシミュレーター、練習用ターミナル、パッケージ・環境変数・ポートの仕組み。', when:'保存・元に戻す・コマンドを知りたい', use:'練習用の画面で、保存と復元の操作を覚える' },
+  { file:'security.html',         icon:'⚿', group:'データ・環境・安全', accent:'#be123c', title:'セキュリティ・認証辞典', short:'セキュリティ・認証', desc:'APIキーの置き場所、ログイン・権限の仕組み、XSS・SQLインジェクションなどの攻撃と対策をその場で再現。AIコードの危険パターンと公開前チェック付き。', when:'ログイン・APIキー・安全性を確かめたい', use:'攻撃と対策を試し、公開前の危険を点検する' },
+  { file:'testing.html',          icon:'☑', group:'確かめて公開する', accent:'#4d7c0f', title:'テスト・品質辞典', short:'テスト・品質', desc:'テストの種類と書き方、ページ内で動くミニテストランナー、境界値・モック・カバレッジ、PlaywrightのE2E、アクセシビリティと表示速度、見た目のテスト、CI、AIが書きがちな悪いテスト。', when:'壊れていないか確かめたい', use:'テストを動かして、確かめ方を学ぶ' },
+  { file:'accessibility.html',    icon:'♿', group:'確かめて公開する', accent:'#0e7490', title:'アクセシビリティ辞典', short:'アクセシビリティ', desc:'見え方の体験、スクリーンリーダーにどう聞こえるか、alt と見出し、コントラストと色、拡大とリフロー、キーボードとフォーカス、HTMLとARIA、フォームのエラー、動きと字幕、自動チェックとルール。よくない作りと配慮した作りを切り替えて比べる。', when:'だれでも使えるか確かめたい', use:'見え方・読み上げを体験し、直す所を見つける' },
+  { file:'release.html',          icon:'✓', group:'確かめて公開する', accent:'#15803d', title:'公開・品質チェック辞典', short:'公開チェック', desc:'SEO・OGP・パフォーマンス・セキュリティ・アクセシビリティ・法務。チェックを付けながら確認。', when:'公開の前に確認したい', use:'チェックを付けながら、公開前の抜けをなくす' },
+  { file:'deploy.html',           icon:'🚀', group:'確かめて公開する', accent:'#0f766e', title:'公開のしかた辞典', short:'公開のしかた', desc:'公開までの道のり、ホスティングの選び方、GitHub Pages・Vercel・Netlify・Cloudflare、環境変数と秘密の値、独自ドメインとDNS、公開のトラブル、サーバーが必要なものの置き方。パスやDNSの設定をその場で確かめる。', when:'URLで見られるようにしたい', use:'置き場所を選び、公開の手順を進める' },
+  { file:'app-distribution.html', icon:'▯', group:'確かめて公開する', accent:'#0284c7', title:'スマホアプリ・配布形態辞典', short:'アプリ・配布形態', desc:'Web・PWA・スマホアプリ・デスクトップ・ブラウザ拡張・LINEミニアプリの選び方、許可の聞き方、ストア審査と日本の手数料、段階的公開と更新。', when:'スマホアプリ・拡張機能にしたい', use:'配り方を選び、審査や更新の準備をする' },
+  { file:'payments.html',         icon:'¥', group:'お金と権利', accent:'#b45309', title:'決済・収益化辞典', short:'決済・収益化', desc:'収益モデルとサブスクの数字、料金表と総額表示、Stripeの決済とWebhook、サブスクの状態管理、特商法・景表法・資金決済法・インボイス、カード情報の非保持化と3Dセキュア、広告。', when:'お金を受け取りたい', use:'料金と決済のしくみ、守る法律を確かめる' },
+  { file:'licenses.html',         icon:'©', group:'お金と権利', accent:'#1e3a8a', title:'著作権・ライセンス・AIのルール辞典', short:'著作権・ライセンス', desc:'著作物と保護期間、引用の条件、OSSライセンスの義務、自分の作品へのライセンスの付け方、素材・フォント・音楽の規約、生成AIと著作権、個人情報・肖像・商標、公開前チェックと困ったときの相談先。', when:'使ってよいか・権利が心配', use:'著作権とライセンスの条件を確かめる' },
+  /* ===== 別冊 ===== */
+  { file:'ai-daily.html',         icon:'🤝', group:'AIを知る・使う', accent:'#ea580c', title:'AIの使い方辞典', short:'AIの使い方', desc:'AI企業の公式ガイドの共通点から、任せ方・伝え方・見極め方を整理。文章・要約・調べもの・考える・学ぶ・表計算・資料・メール・会議・翻訳・画像を、状況に合わせて選べる複数の道で紹介。安全な使い方とツールの選び方も。', when:'文章・調べもの・資料作りにAIを使いたい', use:'仕事や学びでのAIの使い方を、状況から選ぶ', rel:'作る前の調べもの・説明文・資料作りで使います' },
+  { file:'ai-basics.html',        icon:'🧠', group:'AIを知る・使う', accent:'#0077b6', title:'AI・機械学習のしくみ辞典', short:'AI・機械学習のしくみ', desc:'AIの全体の地図、データから学ぶしくみ、分類とグループ分け、成績の測り方、ニューラルネット、LLMが文章を作るしくみ、画像生成、限界と付き合い方。小さなAIをその場で学習させて確かめる。', when:'AIのしくみ・限界を知りたい', use:'小さなAIを学習させて、しくみを理解する', rel:'AIが間違える理由を知りたいときに使います' },
+  { file:'spreadsheet.html',      icon:'🧮', group:'仕事とチーム', accent:'#0b7a4b', title:'スプレッドシート・Excel辞典', short:'スプレッドシート', desc:'本当に計算する小さな表で、参照と$、条件つき集計、VLOOKUP・XLOOKUP、文字と日付、FILTER・SORT、ピボット、エラーの直し方、Power Query・GASの自動化、AIへの頼み方と共有まで。', when:'表計算の関数・集計を使いたい', use:'本当に計算する表で、関数と集計を試す', rel:'アプリを作らず、表で済ませたいときに使います' },
+  { file:'data-analysis.html',    icon:'∑', group:'仕事とチーム', accent:'#a16207', title:'データ分析・統計の基本辞典', short:'データ分析・統計', desc:'分析の流れ、平均と中央値・ばらつき、分布、相関と因果の取り違え、標本と誤差、A/Bテストとp値、データの前処理、スプレッドシート・pandas・SQLの早見表。数字を動かして確かめる。', when:'数字を正しく読み取りたい', use:'数字を動かして、統計の見方を学ぶ', rel:'グラフやアンケート結果を正しく読みたいときに使います' },
+  { file:'teamwork.html',         icon:'👥', group:'仕事とチーム', accent:'#6741d9', title:'チーム開発・プロジェクト管理辞典', short:'チーム開発・管理', desc:'役割と約束、Issueの書き方、見積もりと予定、優先順位、仕事の流れ、ブランチとレビュー、会議と連絡、AIと人の分担、困ったときの立て直し。数字を動かすとその場で計算。', when:'2人以上で進めたい', use:'役割・予定・レビューの決め方を試し、型をコピーする', rel:'1人とAIの開発から、チームの開発に広げるときに使います' },
+  { file:'image-prompts.html',    icon:'◩', group:'画像・動画を作る', accent:'#0ea5e9', title:'画像・イラスト表現辞典（画像生成プロンプト語彙）', short:'画像・イラスト表現', desc:'旧PDF「Qwen-Image-2.1 プロンプト語彙辞典」をHTML化。人物・背景・光・カメラ・画風・文字・編集など約1,400語＋組み立て機・ライティングや構図の見本。', when:'画像生成AIへの言葉を知りたい', use:'見本と約1,400語から、画像の指示を組み立てる', rel:'サイトやゲームに載せる絵を作るときに使います' },
+  { file:'video.html',            icon:'▶', group:'画像・動画を作る', accent:'#e0364f', title:'動画制作辞典', short:'動画制作', desc:'ショットサイズ、カメラワーク、トランジション、カラーグレーディング、テロップ、仕様、FFmpeg・AI動画プロンプト。', when:'動画を作りたい', use:'撮り方・編集の見本から、言葉と手順を選ぶ', rel:'紹介動画や動く素材を作るときに使います' },
 ];
 const EXTRA = [
 ];
@@ -142,14 +156,19 @@ function toggleTheme(){
   document.documentElement.setAttribute('data-theme', next);
   try{ localStorage.setItem(THEME_KEY, next); }catch(e){}
 }
+// 区分の印（①本編 など）。色だけに頼らず、番号と名前で示す
+function partBadge(p){ return h('span', { class:'part-badge', style:'--c:' + p.color }, p.mark + ' ' + p.label); }
 function topbar(opts){
   const here = location.pathname.split('/').pop() || 'index.html';
   const pop = h('div', { class:'dict-pop', role:'menu' });
   pop.append(h('a', { href:'index.html', class: here === 'index.html' ? 'cur' : null }, h('span', { class:'ic' }, '⌂'), '辞典トップ（ポータル）'));
-  GROUPS.forEach(g => {
-    pop.append(h('div', { class:'grp' }, g));
-    DICTS.concat(EXTRA).filter(d => d.group === g).forEach(d => {
-      pop.append(h('a', { href:d.file, class: d.file === here ? 'cur' : null, target: d.external ? '_blank' : null }, h('span', { class:'ic' }, d.icon), d.short));
+  PARTS.forEach(p => {
+    pop.append(h('a', { class:'part', href:'index.html#' + p.id, style:'--c:' + p.color }, partBadge(p), h('span', null, p.name)));
+    p.groups.forEach(g => {
+      pop.append(h('div', { class:'grp' }, g));
+      DICTS.concat(EXTRA).filter(d => d.group === g).forEach(d => {
+        pop.append(h('a', { href:d.file, class: d.file === here ? 'cur' : null, title:d.use, target: d.external ? '_blank' : null }, h('span', { class:'ic' }, d.icon), d.short));
+      });
     });
   });
   const menu = h('div', { class:'dict-menu' },
@@ -395,9 +414,12 @@ function render(cfg){
   });
   main.append(h('div', { class:'wrap empty-search' }, '該当する項目が見つかりませんでした。別の言い方（英語・ひらがな・カタカナ）でも試してみてください。'));
 
+  const here = dictOf(location.pathname.split('/').pop()), part = partOf(here);
   const hero = h('section', { class:'hero' }, h('div', { class:'wrap' },
+    part ? h('p', { class:'where' }, h('a', { href:'index.html#' + part.id, title:part.label + 'の一覧を見る' }, partBadge(part)), h('span', null, part.name + ' › ' + here.group)) : null,
     h('p', { class:'eyebrow' }, (cfg.icon ? cfg.icon + '  ' : '') + (cfg.en || '')),
     h('h1', null, cfg.title),
+    part ? h('p', { class:'doing', style:'--c:' + part.color }, h('b', null, 'ここですること'), h('span', null, here.use), part.id === 'extra' ? h('small', null, 'この辞典は別冊で、バイブコーディングの本編とは別のテーマです。', here.rel ? 'つながり：' + here.rel + '。' : null) : part.id === 'base' ? h('small', null, '本編で作ったものを、理解・点検・公開するときに使います。') : null) : null,
     cfg.lead ? h('p', { class:'lead', html: cfg.lead }) : null,
     h('div', { class:'stats' },
       h('span', { class:'stat' }, h('b', null, String(total)), ' 項目'),
@@ -508,5 +530,5 @@ function canvas(el, w, hgt){
   return { c, ctx, w, h: hgt };
 }
 
-window.VD = { render, switcher, h, copyText, copyBtn, codeBlock, toast, loop, canvas, DICTS, EXTRA, GROUPS, toggleTheme };
+window.VD = { render, switcher, h, copyText, copyBtn, codeBlock, toast, loop, canvas, DICTS, EXTRA, GROUPS, PARTS, partOf, dictOf, partBadge, toggleTheme };
 })();
