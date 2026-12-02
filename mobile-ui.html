@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>スマホUI・レスポンシブ辞典 | Vibe Coding 辞典</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700;800;900&display=swap">
+<link rel="stylesheet" href="assets/dict.css">
+<link rel="stylesheet" href="assets/kit.css">
+<link rel="stylesheet" href="data/mb.css">
+</head>
+<body>
+<script src="assets/dict.js"></script>
+<script src="assets/kit.js"></script>
+<script src="data/mb-core.js"></script>
+<script>window.TABS = [];</script>
+<script src="data/mb-a.js"></script>
+<script src="data/mb-b.js"></script>
+<script>
+VD.render({
+  id: 'mobile-ui',
+  icon: '📱',
+  en: 'Mobile UI & Responsive',
+  title: 'スマホUI・レスポンシブ辞典',
+  accent: '#9a3412',
+  lead: 'スマホで<b>見やすく・押しやすく・打ちやすい</b>画面を作るための辞典です。画面の数え方、幅に合わせる道具、並べ方の変え方、画像と文字、指で押す大きさ、スワイプ、キーボード、画面の端、確かめ方まで。<b>幅や大きさを動かすと、本物のページがその場で切り替わり、合格かどうかが出ます</b>。',
+  howto: [
+    ['幅を動かす', '「幅に合わせる」「並べ方を変える」で、並びが変わる瞬間を見る'],
+    ['数字を作る', 'clamp()・押せる大きさ・画像の幅を、計算機で決めてコピーする'],
+    ['実機で確かめる', '「確かめ方」の症状とチェックリストで、抜けを見つける'],
+  ],
+  tabs: TABS,
+});
+</script>
+</body>
+</html>
