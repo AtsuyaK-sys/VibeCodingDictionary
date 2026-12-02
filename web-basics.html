@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Webのしくみ辞典 | Vibe Coding 辞典</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700;800;900&display=swap">
+<link rel="stylesheet" href="assets/dict.css">
+<link rel="stylesheet" href="assets/kit.css">
+<link rel="stylesheet" href="data/wb.css">
+</head>
+<body>
+<script src="assets/dict.js"></script>
+<script src="assets/kit.js"></script>
+<script src="data/wb-core.js"></script>
+<script>window.TABS = [];</script>
+<script src="data/wb-a.js"></script>
+<script src="data/wb-b.js"></script>
+<script>
+VD.render({
+  id: 'web-basics',
+  icon: '🌐',
+  en: 'How the Web Works',
+  title: 'Webのしくみ辞典',
+  accent: '#1864ab',
+  lead: 'URL を押してからページが見えるまでに、<b>何が起きているか</b>を図と実験で追う辞典です。DNS、HTTP、HTTPS、Cookie と保存、キャッシュと CDN、通信と CORS、ブラウザの中の描画、そして「つながらない・遅い・古い」ときの調べ方まで。<b>属性や設定を変えると、送られるか・読めるか・覚えられるかが、その場で判定されます</b>。',
+  howto: [
+    ['旅を追う', '「表示までの旅」で、どの段階に時間がかかるかを見る'],
+    ['設定を変える', 'Cookie・CORS・キャッシュの見本で、条件を変えて結果を確かめる'],
+    ['切り分ける', '「調べ方」で症状から、止まっている段階と確かめる順番を出す'],
+  ],
+  tabs: TABS,
+});
+</script>
+</body>
+</html>
