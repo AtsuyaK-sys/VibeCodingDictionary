@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>チーム開発・プロジェクト管理辞典 | Vibe Coding 辞典</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700;800;900&display=swap">
+<link rel="stylesheet" href="assets/dict.css">
+<link rel="stylesheet" href="assets/kit.css">
+<link rel="stylesheet" href="data/tw.css">
+</head>
+<body>
+<script src="assets/dict.js"></script>
+<script src="assets/kit.js"></script>
+<script src="data/tw-core.js"></script>
+<script>window.TABS = [];</script>
+<script src="data/tw-a.js"></script>
+<script src="data/tw-b.js"></script>
+<script>
+VD.render({
+  id: 'teamwork',
+  icon: '👥',
+  en: 'Teamwork & Project Management',
+  title: 'チーム開発・プロジェクト管理辞典',
+  accent: '#6741d9',
+  lead: '2人以上で、または<b>AIと一緒に</b>ものを作るときの進め方の辞典です。役割と約束、仕事の書き方、見積もりと予定、優先順位、仕事の流れ、ブランチとレビュー、会議と連絡、AIと人の分担、困ったときの立て直しまで。<b>数字を動かすと、終わる日・待ち時間・ぶつかる見込みがその場で計算されます</b>。',
+  howto: [
+    ['数字を動かす', '人数・日数・同時に進める数を変えて、何が効くかを確かめる'],
+    ['型をコピーする', 'Issue・プルリクエスト・決定の記録・引き継ぎの型をそのまま使う'],
+    ['困ったら探す', '「困ったとき」で、状況から次の一手を見る'],
+  ],
+  tabs: TABS,
+});
+</script>
+</body>
+</html>
