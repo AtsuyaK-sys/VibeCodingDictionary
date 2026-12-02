@@ -1,0 +1,47 @@
+/* =========================================================
+   チーム開発・プロジェクト管理辞典（tw- 接頭辞）
+   ========================================================= */
+.kt > .tw-ctl:first-child, .kt > .tw-chk:first-child, .kt > .tw-grid:first-child{ padding-right:34px; }
+.tw-ctl{ display:grid; grid-template-columns:auto 1fr auto; gap:4px 8px; align-items:center; font-size:11.5px; color:var(--stage-ink); }
+.tw-ctl b{ font-size:11px; color:var(--muted); white-space:nowrap; }
+.tw-ctl em{ font:700 11px var(--mono); min-width:46px; text-align:right; }
+.tw-ctl input[type=range]{ width:100%; min-width:0; accent-color:var(--accent); }
+.tw-ctl select, .tw-ctl input[type=text], .tw-ctl textarea, .tw-in{ font:12px var(--font); padding:4px 7px; border-radius:7px; border:1px solid var(--border-strong); background:var(--surface); color:var(--text); min-width:0; width:100%; box-sizing:border-box; }
+.tw-ctl select, .tw-ctl input[type=text], .tw-ctl textarea{ grid-column:2 / -1; }
+.tw-ctl textarea{ resize:none; height:46px; }
+.tw-chk{ display:flex; flex-wrap:wrap; gap:3px 12px; font-size:11.5px; color:var(--stage-ink); }
+.tw-chk label{ display:inline-flex; gap:4px; align-items:center; cursor:pointer; }
+.tw-big{ font:800 18px var(--mono); color:color-mix(in srgb, var(--accent) 55%, var(--stage-ink)); }
+.tw-code{ margin:0; font:11.5px/1.6 var(--mono); background:var(--code-bg); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:6px 9px; white-space:pre-wrap; overflow-wrap:anywhere; overflow:auto; min-height:0; font-variant-ligatures:none; }
+.tw-list{ display:flex; flex-direction:column; gap:4px; overflow:auto; min-height:0; }
+.tw-list > div, .tw-list > label{ border:1px solid var(--border); border-left:4px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:8px; padding:4px 8px; font-size:11.5px; line-height:1.5; overflow-wrap:anywhere; }
+.tw-list > label{ display:flex; gap:7px; align-items:flex-start; cursor:pointer; } .tw-list > label:has(:checked), .tw-list > .ok{ border-left-color:var(--ok); } .tw-list > .ng{ border-left-color:var(--bad); } .tw-list > .wr{ border-left-color:var(--warn); }
+.tw-scroll{ overflow:auto; min-height:0; }
+/* 表の入力 */
+.tw-tbl{ border-collapse:collapse; font-size:11.5px; width:100%; background:var(--surface); color:var(--text); }
+.tw-tbl th, .tw-tbl td{ border:1px solid var(--border); padding:3px 5px; text-align:left; }
+.tw-tbl th{ background:var(--surface-2); color:var(--muted); font-size:10.5px; white-space:nowrap; }
+.tw-tbl select, .tw-tbl input{ font:11.5px var(--font); width:100%; min-width:44px; border:1px solid var(--border-strong); border-radius:6px; background:var(--surface); color:var(--text); padding:2px 3px; box-sizing:border-box; }
+.tw-tbl td:first-child{ min-width:84px; }
+.tw-tbl td.num{ text-align:right; font-family:var(--mono); }
+.tw-tbl tr.ng td:first-child{ box-shadow:inset 4px 0 0 var(--bad); } .tw-tbl tr.ok td:first-child{ box-shadow:inset 4px 0 0 var(--ok); }
+/* 棒 */
+.tw-bars{ display:flex; flex-direction:column; gap:3px; overflow:auto; min-height:0; }
+.tw-bars .r{ display:grid; grid-template-columns:minmax(64px, 28%) 1fr 52px; gap:6px; align-items:center; font-size:11px; color:var(--stage-ink); }
+.tw-bars .r > span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .tw-bars .r > em{ font:700 10.5px var(--mono); text-align:right; color:var(--muted); }
+.tw-bars .tk{ position:relative; height:15px; border-radius:4px; background:color-mix(in srgb, var(--stage-ink) 6%, transparent); overflow:hidden; }
+.tw-bars .tk i{ position:absolute; top:0; bottom:0; min-width:2px; border-radius:3px; background:var(--accent); } .tw-bars .tk i.dim{ background:color-mix(in srgb, var(--stage-ink) 30%, transparent); } .tw-bars .tk i.w{ background:var(--warn); }
+.tw-hist{ display:flex; align-items:flex-end; gap:2px; flex:1; min-height:70px; }
+.tw-hist > div{ flex:1 1 0; min-width:0; display:flex; flex-direction:column; justify-content:flex-end; height:100%; text-align:center; font:10px var(--mono); color:var(--muted); }
+.tw-hist i{ display:block; background:color-mix(in srgb, var(--stage-ink) 30%, transparent); border-radius:3px 3px 0 0; } .tw-hist .in i{ background:var(--accent); }
+/* かんばん */
+.tw-kb{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; flex:1; min-height:0; }
+.tw-kb > div{ border-radius:8px; background:color-mix(in srgb, var(--stage-ink) 6%, transparent); padding:5px; display:flex; flex-direction:column; gap:4px; overflow:auto; min-width:0; }
+.tw-kb > div.full{ outline:2px solid var(--warn); outline-offset:-2px; }
+.tw-kb h5{ margin:0; font:700 10.5px var(--font); color:var(--stage-ink); }
+.tw-kb button{ border:1px solid var(--border); border-left:3px solid var(--accent); background:var(--surface); color:var(--text); border-radius:6px; font:600 11px var(--font); padding:4px 5px; text-align:left; cursor:pointer; overflow-wrap:anywhere; }
+/* 人と線 */
+.tw-svg{ width:100%; flex:1; min-height:0; }
+.tw-2{ display:flex; gap:8px; flex:1; min-height:0; } .tw-2 > *{ flex:1 1 0; min-width:0; min-height:0; display:flex; flex-direction:column; gap:5px; }
+@media (max-width:560px){ .tw-2{ flex-direction:column; flex:none; } .tw-2 > *{ flex:none; } }
+@media (max-width:420px){ .tw-list, .tw-bars, .tw-code{ overflow:visible; flex:none; } }

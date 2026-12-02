@@ -64,6 +64,7 @@ GitHub 上で **Pull Request** を作ると、変更の差分をページ単位�
 | `ai-basics.html` | `ab-a.js` `ab-b.js` `ab.css` |
 | `ai-daily.html` | `ad-a.js` `ad-b.js` `ad.css` |
 | `ai-workflow.html` | `wf-a.js` `wf-b.js` `wf.css` |
+| `teamwork.html` | `tw-core.js`（計算のしくみ） `tw-a.js` `tw-b.js` `tw.css` |
 | `prompts.html` | `prompts.js` `prompts-b.js` `prompts-b.css` |
 | `code-reading.html` | `cr-a.js` `cr-b.js` `cr.css` |
 | `accessibility.html` | `a11y-a.js` `a11y-b.js` `a11y.css` |
