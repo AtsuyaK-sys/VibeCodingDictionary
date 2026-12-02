@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>スプレッドシート・Excel辞典 | Vibe Coding 辞典</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700;800;900&display=swap">
+<link rel="stylesheet" href="assets/dict.css">
+<link rel="stylesheet" href="assets/kit.css">
+<link rel="stylesheet" href="data/ss.css">
+</head>
+<body>
+<script src="assets/dict.js"></script>
+<script src="assets/kit.js"></script>
+<script src="data/ss-core.js"></script>
+<script>window.TABS = [];</script>
+<script src="data/ss-a.js"></script>
+<script src="data/ss-b.js"></script>
+<script>
+VD.render({
+  id: 'spreadsheet',
+  icon: '🧮',
+  en: 'Spreadsheets & Excel',
+  title: 'スプレッドシート・Excel辞典',
+  accent: '#0b7a4b',
+  lead: 'Excel と Google スプレッドシートを、<b>本当に計算する小さな表</b>を動かしながら身につける辞典です。セルの参照と $、条件つきの集計、表引き（VLOOKUP・XLOOKUP）、文字と日付、並べる・しぼる、ピボット、エラーの直し方、自動化、AIへの頼み方と安全な共有まで。<b>エラーが出ないのに答えがまちがっている</b>失敗も、実際に起こして確かめられます。',
+  howto: [
+    ['表を動かす', 'セルを押して式を書き換え、Enter。つながったセルがすぐ計算し直される'],
+    ['失敗を見る', '「よくある失敗」の見本で、まちがいが起きる瞬間と直し方を見比べる'],
+    ['AIに頼む', '「AIと使う・共有」の依頼文づくりで、列の例と版を入れて式を頼む'],
+  ],
+  tabs: TABS,
+});
+</script>
+</body>
+</html>
