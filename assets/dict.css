@@ -394,3 +394,14 @@ main:focus{ outline:none; }
   .hero .stats{ display:none; }
   .hero .doing small{ display:none; }
 }
+
+/* ---------- 次の1冊（B-28） ---------- */
+.next-book{ border-top:1px solid var(--border); padding:26px 0 8px; }
+.next-book .nb-lbl{ margin:0 0 6px; font-size:13px; font-weight:700; color:var(--muted); }
+.next-book .wrap > a{ display:flex; flex-direction:column; gap:2px; max-width:560px; padding:12px 16px; border:1px solid var(--border-strong); border-radius:12px; background:var(--surface); color:var(--text); }
+.next-book .wrap > a:hover{ border-color:var(--accent); text-decoration:none; }
+.next-book .wrap > a b{ font-size:16px; }
+.next-book .wrap > a span{ font-size:13.5px; color:var(--muted); }
+.next-book .nb-sub{ display:flex; flex-wrap:wrap; gap:4px 16px; margin:10px 0 0; font-size:13px; }
+.next-book .nb-sub a{ display:inline-flex; align-items:center; gap:4px; min-height:24px; }
+main{ padding-bottom:40px; }
