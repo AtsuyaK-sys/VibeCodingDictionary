@@ -68,6 +68,8 @@ function entriesOf(cfg){
   return { tabs, out };
 }
 
+// ほかの道具（tools/check.js など）から読み込んだときは、作らずに部品だけ渡す
+if (require.main !== module){ module.exports = { loadPage, entriesOf, strip }; return; }
 const first = loadPage('glossary.html');
 if (!first.dicts){ console.error('assets/dict.js から辞典の一覧（DICTS）を読めませんでした'); process.exit(1); }
 first.dicts.forEach((d) => { if (!first.partOf(d) || !d.when || !d.use) console.warn(`! ${d.file}: 区分（group）・when・use のどれかがありません。一覧に正しく出ません`); });

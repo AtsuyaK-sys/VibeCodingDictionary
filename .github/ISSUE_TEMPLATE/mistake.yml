@@ -1,0 +1,42 @@
+name: 誤り・リンク切れを知らせる
+description: 辞典の説明の誤り、古い情報、動かない見本、リンク切れなどを知らせます。
+title: "[誤り] "
+labels: ["誤りの報告"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        知らせてくださり、ありがとうございます。分かる範囲で書いてください（空欄があってもかまいません）。
+        パスワード・APIキー・メールアドレスなどの個人情報は書かないでください。この Issue は公開されます。
+  - type: input
+    id: page
+    attributes:
+      label: どのページ・どの項目ですか
+      description: 例：UIコンポーネント辞典 › ボタン・入力 › トグル（ページの URL でもかまいません）
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 種類
+      options:
+        - 説明がまちがっている
+        - 情報が古い（料金・仕様・法律など）
+        - 見本が動かない・表示が崩れる
+        - リンクが切れている
+        - 読みにくい・使いにくい
+        - その他
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 何がおかしいですか
+      description: 正しいと思う内容や、確かめた資料（公式ページの URL など）があれば書いてください。
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 使っている環境（分かれば）
+      description: 例：Windows の Chrome、iPhone の Safari

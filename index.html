@@ -4,9 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vibe Coding 辞典</title>
+<!-- vd:head -->
+<meta name="description" content="AI初心者が、AIに作りたいものを頼むための「名前・動く見本・指示文」を集めた日本語の辞典集。デザイン・動き・UI・エラー・公開のしかたなど全42冊。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vibe Coding 辞典">
+<meta property="og:title" content="Vibe Coding 辞典">
+<meta property="og:description" content="AI初心者が、AIに作りたいものを頼むための「名前・動く見本・指示文」を集めた日本語の辞典集。デザイン・動き・UI・エラー・公開のしかたなど全42冊。">
+<meta property="og:url" content="https://atsuyak-sys.github.io/VibeCodingDictionary/">
+<meta property="og:image" content="https://atsuyak-sys.github.io/VibeCodingDictionary/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1a1a1e">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<!-- /vd:head -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+JP:wght@400;700;900&display=swap">
 <link rel="stylesheet" href="assets/dict.css">
 <style>
   .p-hero{ padding:56px 0 30px; position:relative; overflow:hidden; }
@@ -85,6 +97,9 @@
 </style>
 </head>
 <body>
+<!-- vd:noscript -->
+<noscript><div class="noscript"><h1>Vibe Coding 辞典</h1><p>AI初心者が、AIに作りたいものを頼むための「名前・動く見本・指示文」を集めた日本語の辞典集。デザイン・動き・UI・エラー・公開のしかたなど全42冊。</p><p>この辞典は、見本や項目を JavaScript で表示しています。ブラウザの設定で JavaScript を有効にしてから、もう一度開いてください。</p><p><a href="index.html">辞典の一覧へ</a>・<a href="about.html">この辞典について</a></p></div></noscript>
+<!-- /vd:noscript -->
 <a class="skip-link" href="#main">本文へ移動</a>
 <script src="assets/dict.js"></script>
 <header class="topbar"><div class="wrap">
@@ -138,11 +153,12 @@
   </section>
 </div></main>
 
-<footer class="foot"><div class="wrap"><span>Vibe Coding 辞典 — 2026年10月版</span><span>ファイルをダブルクリックで開けます（インターネット接続時はフォントとAPIの見本も表示）。</span><span>どなたでも自由に使えます（<a href="https://github.com/AtsuyaK-sys/VibeCodingDictionary/blob/main/LICENSE" target="_blank" rel="noopener">MIT ライセンス</a>）。</span></div></footer>
+<footer class="foot"><div class="wrap"><span id="updated">Vibe Coding 辞典</span><span>ファイルをダブルクリックで開けます（インターネット接続時はフォントとAPIの見本も表示）。</span><span>AIを使って作り、見本はパソコンの Chrome 系ブラウザで動きを確かめています。スマホの実機と読み上げソフトでは確かめていません。</span><span>どなたでも自由に使えます（<a href="https://github.com/AtsuyaK-sys/VibeCodingDictionary/blob/main/LICENSE" target="_blank" rel="noopener">MIT ライセンス</a>）。</span><span class="foot-links"><a href="about.html">この辞典について</a><a href="https://github.com/AtsuyaK-sys/VibeCodingDictionary/issues/new?template=mistake.yml" target="_blank" rel="noopener">誤りを知らせる ↗</a></span></div></footer>
 
 <script>
 (function(){
   const h = VD.h;
+  document.getElementById('updated').textContent = 'Vibe Coding 辞典 — ' + VD.UPDATED + ' 更新';
   const TOC = {
     'html-css.html':['しくみとエディタ','よく使うタグ','セレクタと優先順位','ボックスモデル','Flexbox','Grid','位置と重なり','レスポンシブ・文字・色'],
     'mobile-ui.html':['画面のしくみ','幅に合わせる','並べ方を変える','画像と文字','指で押す','指の動き','入力とキーボード','画面の端と固定','確かめ方'],
