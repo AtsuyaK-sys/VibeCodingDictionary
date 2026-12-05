@@ -364,3 +364,10 @@ main:focus{ outline:none; }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) [style*="--c-l"]{ --c:var(--c-d); --c-ink:var(--c-ink-d); } }
 /* JavaScript が使えないときの案内 */
 .noscript{ max-width:720px; margin:40px auto; padding:16px 20px; border:2px solid var(--border-strong); border-radius:12px; background:var(--surface); font-size:15px; }
+.foot .wrap{ flex-direction:column; gap:4px; }
+.foot-links{ display:flex; flex-wrap:wrap; gap:4px 16px; }
+.foot-links a{ color:var(--muted); text-decoration:underline; text-underline-offset:3px; }
+/* 出典・確認日・確認の程度 */
+.item .checked{ margin:0; font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:2px 12px; }
+.item .checked a{ color:inherit; text-decoration:underline; }
+.item .checked .verify{ color:var(--warn); }

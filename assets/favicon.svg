@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Vibe Coding 辞典のファビコン：開いた辞典と、ページの間の「<>」 -->
+  <rect width="64" height="64" rx="14" fill="#1a1a1e"/>
+  <path d="M10 17c7-3 14-3 21 1v32c-7-4-14-4-21-1z" fill="#ffffff"/>
+  <path d="M54 17c-7-3-14-3-21 1v32c7-4 14-4 21-1z" fill="#d9d6ff"/>
+  <path d="M22 28l-5 5 5 5M42 28l5 5-5 5" fill="none" stroke="#5b4ff5" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

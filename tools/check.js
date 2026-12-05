@@ -1,0 +1,91 @@
+#!/usr/bin/env node
+/* 公開前の自動点検。ネットにつながなくても動く。
+   使い方:  node tools/check.js            … 点検して、問題があれば終了コード 1
+            node tools/check.js --short    … 説明がない・短い項目の一覧も出す
+   確かめること:
+   1. DICTS（assets/dict.js）とページのファイルが対応しているか、区分（PARTS）に入っているか、一覧ページの TOC にあるか
+   2. ページの中のリンク・読み込み（href / src）が、リポジトリの中のファイルを指しているか
+   3. 各ページに説明文（meta description）とファビコンがあるか
+   4. 横断検索のデータ（assets/search-index.js）が、今の項目と合っているか
+   5. 説明がない項目・とても短い項目の数（--short で一覧）
+   6. 学習コース（data/learn/*.js）の形と、課題の答えがそろっているか（tools/check-learn.js） */
+const fs = require('fs'), path = require('path');
+const root = path.join(__dirname, '..');
+const { loadPage, entriesOf, strip } = require('./build-search-index.js');
+let problems = 0;
+const bad = (msg) => { problems++; console.log('  ✗ ' + msg); };
+const ok = (msg) => console.log('  ✓ ' + msg);
+
+const first = loadPage('glossary.html');
+const DICTS = first.dicts;
+const htmls = fs.readdirSync(root).filter(f => f.endsWith('.html'));
+const NOT_DICT = ['index.html', 'about.html', '404.html', 'progress.html'];
+
+console.log('1. 辞典の一覧と区分');
+DICTS.forEach(d => {
+  if (!fs.existsSync(path.join(root, d.file))) bad(`${d.file}: DICTS にあるがファイルが無い`);
+  if (!first.partOf(d)) bad(`${d.file}: group「${d.group}」がどの区分（PARTS）にも入っていない`);
+  if (!d.when || !d.use) bad(`${d.file}: when / use が無い`);
+});
+htmls.filter(f => !NOT_DICT.includes(f)).forEach(f => { if (!DICTS.find(d => d.file === f)) bad(`${f}: ページはあるが DICTS に無い（一覧に出ない）`); });
+const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+DICTS.forEach(d => { if (!index.includes(`'${d.file}':[`)) bad(`${d.file}: index.html の TOC に無い`); });
+if (!problems) ok(`${DICTS.length} 冊すべて、ファイル・区分・TOC がそろっている`);
+
+console.log('2. リポジトリの中へのリンク');
+let links = 0, before = problems;
+const files = htmls.concat(fs.readdirSync(path.join(root, 'data')).filter(f => /\.(js|css)$/.test(f)).map(f => 'data/' + f), ['assets/dict.js']);
+files.forEach(f => {
+  const s = fs.readFileSync(path.join(root, f), 'utf8');
+  for (const m of s.matchAll(/(?:href|src)=["']([\w./-]+\.(?:html|js|css|svg|png|xml|txt))(?:[#?][^"']*)?["']/g)){
+    const target = m[1];
+    // data/*.js には見本のコード（style.css・app.js など）があるので、辞典のページ（.html）へのリンクだけ確かめる
+    if (f.startsWith('data/') && f.endsWith('.js') && !target.endsWith('.html')) continue;
+    if (target.startsWith('/')) continue;
+    links++;
+    if (!fs.existsSync(path.join(root, target))) bad(`${f}: 「${target}」が見つからない`);
+  }
+});
+if (problems === before) ok(`${links} 本のリンク・読み込みがすべて存在する`);
+
+console.log('3. 説明文・ファビコン');
+before = problems;
+htmls.forEach(f => {
+  const s = fs.readFileSync(path.join(root, f), 'utf8');
+  if (!/<meta name="description"/.test(s)) bad(`${f}: meta description が無い（node tools/update-heads.js）`);
+  if (!/rel="icon"/.test(s)) bad(`${f}: ファビコンが無い（node tools/update-heads.js）`);
+});
+if (problems === before) ok(`${htmls.length} ページすべてにある`);
+
+console.log('4. 横断検索のデータ');
+const cur = fs.readFileSync(path.join(root, 'assets/search-index.js'), 'utf8');
+const m = /window\.VD_INDEX=(\{[\s\S]*\});/.exec(cur);
+const idx = m ? JSON.parse(m[1]) : { e:[] };
+let total = 0; const stale = [];
+const shortList = [];
+DICTS.forEach((d, di) => {
+  const { cfg } = loadPage(d.file);
+  if (!cfg){ bad(`${d.file}: VD.render が呼ばれない`); return; }
+  const { out } = entriesOf(cfg);
+  total += out.length;
+  const have = idx.e.filter(e => e[0] === di).length;
+  if (have !== out.length) stale.push(`${d.file}（今 ${out.length}・データ ${have}）`);
+  (cfg.tabs || []).forEach(tab => (tab.sections || []).forEach(sec => (sec.items || []).forEach(it => {
+    const t = strip(it.desc || '');
+    if (t.length < 15) shortList.push([d.file, strip(tab.label), strip(it.name || it.en), t.length ? t : '（説明なし）']);
+  })));
+});
+if (stale.length) bad('検索データが古い：' + stale.join('、') + ' → node tools/build-search-index.js');
+else ok(`${total} 項目と一致`);
+
+console.log('5. 説明がない・短い項目');
+const none = shortList.filter(x => x[3] === '（説明なし）').length;
+console.log(`  ・説明なし ${none} 項目、15字未満 ${shortList.length - none} 項目（見本や表で伝わる項目もあるので、問題としては数えない）`);
+if (process.argv.includes('--short')) shortList.forEach(x => console.log('    ' + x.join(' › ')));
+
+if (fs.existsSync(path.join(__dirname, 'check-learn.js'))){
+  console.log('6. 学習コース');
+  const r = require('./check-learn.js').run(); problems += r;
+}
+console.log(problems ? `\n${problems} 件の問題があります。` : '\n問題はありませんでした。');
+process.exit(problems ? 1 : 0);
