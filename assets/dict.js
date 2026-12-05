@@ -86,7 +86,7 @@ const dictOf = (file) => DICTS.find(d => d.file === String(file).split(/[#?]/)[0
 const DICTS = [
   /* ===== 本編 ===== */
   { file:'start.html',            icon:'🔰', group:'入口', accent:'#16a34a', title:'はじめてガイド', short:'はじめてガイド', desc:'はじめての人の入口。バイブコーディングの流れ、作りたいもの別の読む順番、最初の1時間と指示文メーカー、まず覚える言葉、つまずいたときの対処、辞典の地図。', when:'はじめて使う・何から読むか分からない', use:'流れをつかみ、作りたいものに合う読む順番を決める', learn:5 },
-  { file:'prompts.html',          icon:'❝', group:'頼み方と進め方', accent:'#d97706', title:'バイブコーディング指示文辞典', short:'指示文テンプレ', desc:'作成依頼・修正依頼・デバッグ・デザイン指示・品質要求の伝え方テンプレート集。', when:'AIへの頼み方の型がほしい', use:'作成・修正・デバッグの指示文を選んでコピーする' },
+  { file:'prompts.html',          icon:'❝', group:'頼み方と進め方', accent:'#d97706', title:'バイブコーディング指示文辞典', short:'指示文テンプレ', desc:'作成依頼・修正依頼・デバッグ・デザイン指示・品質要求の伝え方テンプレート集。', when:'AIへの頼み方の型がほしい', use:'作成・修正・デバッグの指示文を選んでコピーする', learn:5 },
   { file:'ai-workflow.html',      icon:'▤', group:'頼み方と進め方', accent:'#0d9488', title:'要件定義・AI開発の進め方辞典', short:'要件定義・AI開発の進め方', desc:'1枚企画書・要件・画面設計・タスク分解、AIとの開発サイクル、CLAUDE.md とエージェントの使いこなし、テスト、テンプレート集。', when:'作るものが決まっていない・進め方を知りたい', use:'作るものを1枚にまとめ、AIとの開発の回し方を決める' },
   { file:'ai-tools.html',         icon:'✧', group:'頼み方と進め方', accent:'#9333ea', title:'AIツール・モデル辞典', short:'AIツール', desc:'コーディングAI、LLM、画像・動画・音声生成AI、ローカルAI、AI機能の組み込み方。', when:'どのAIツールを使うか選びたい', use:'目的に合うコーディングAI・生成AIを選ぶ' },
   { file:'glossary.html',         icon:'≡', group:'頼み方と進め方', accent:'#0369a1', title:'開発用語辞典', short:'開発用語', desc:'非エンジニアがAIと会話するための基本用語。Web・データ・Git・インフラ・AI用語。', when:'分からない言葉が出てきた', use:'言葉の意味を調べ、AIに正しい名前で伝える' },
