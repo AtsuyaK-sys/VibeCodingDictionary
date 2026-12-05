@@ -20,6 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+JP:wght@400;700;900&display=swap">
 <link rel="stylesheet" href="assets/dict.css">
+<link rel="stylesheet" href="assets/learn.css">
 <style>
   .p-hero{ padding:56px 0 30px; position:relative; overflow:hidden; }
   .p-hero h1{ font-size:clamp(30px, 5.5vw, 52px); line-height:1.15; margin:0 0 14px; font-weight:900; letter-spacing:-.02em; }
@@ -94,6 +95,15 @@
   .p-res .part-badge{ flex:none; font-size:12px; padding:0 6px; }
   .p-res .wh{ margin-left:auto; flex:none; font-size:12px; color:var(--muted); text-align:right; max-width:44%; }
   @media (max-width:560px){ .p-res a{ flex-wrap:wrap; row-gap:2px; } .p-res .wh{ margin-left:36px; max-width:none; text-align:left; width:calc(100% - 36px); } }
+  /* 学習コースの進み具合と「続きから」 */
+  .p-cont{ max-width:760px; margin:0 0 14px; padding:10px 14px; border:1px solid var(--border-strong); border-radius:12px; background:var(--surface); font-size:13.5px; }
+  .p-cont h2{ margin:0 0 4px; font-size:14px; font-weight:900; }
+  .p-cont ul{ margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:2px; }
+  .p-cont a{ display:inline-flex; gap:8px; align-items:center; min-height:28px; color:var(--text); text-decoration:underline; text-underline-offset:3px; }
+  .p-cont small{ color:var(--muted); }
+  .p-card .lp{ display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); }
+  .p-card .lp i{ flex:1; max-width:120px; height:6px; border-radius:3px; background:var(--surface-2); border:1px solid var(--border); overflow:hidden; }
+  .p-card .lp i b{ display:block; height:100%; background:var(--c); }
   /* 最初の画面の見本：言葉を選ぶと見た目が変わる */
   .p-try{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:0; max-width:760px; margin:0 0 22px; border:1px solid var(--border); border-radius:14px; background:var(--surface); overflow:hidden; }
   .p-try .pick{ padding:14px 16px; display:flex; flex-direction:column; gap:8px; }
@@ -142,6 +152,7 @@
 <!-- /vd:noscript -->
 <a class="skip-link" href="#main">本文へ移動</a>
 <script src="assets/dict.js"></script>
+<script src="assets/learn.js"></script>
 <header class="topbar"><div class="wrap">
   <a class="brand" href="index.html"><span class="brand-mark">VC</span><span class="brand-text">Vibe Coding 辞典</span></a>
   <div style="flex:1"></div>
@@ -154,6 +165,7 @@
   <h1>AIと作るための、<br><span>名前と見本の辞典。</span></h1>
   <p class="lead">バイブコーディング（AIに言葉で頼んで作る作り方）では、「何と呼ぶか」を知っているだけで指示が正確になります。<b>中心は「本編」</b>です。ほかに、作ったものを理解・公開するための「支える知識」と、バイブコーディングから離れたテーマの「別冊」があります。</p>
   <a class="p-start" href="start.html"><b>🔰 はじめての方へ</b><span>3つの区分の使い分け・何から読めばいいかはこちら →</span></a>
+  <div class="p-cont" id="cont" hidden></div>
   <div class="p-find"><input id="find" type="search" placeholder="全辞典から探す（例：モーダル、イージング、CORS、逆光）" aria-label="全辞典を横断検索" autocomplete="off"><p class="hint">全部の辞典の項目をまとめて検索できます。日本語でも英語でも。<kbd>/</kbd> キーで入力欄へ移動します。</p></div>
   <div class="p-res" id="res" aria-live="polite"></div>
   <section class="p-try" aria-labelledby="try-h">
@@ -269,6 +281,17 @@
   TRY.forEach((t, i) => chips.append(h('button', { type:'button', 'aria-pressed':'false', onclick:() => pickTry(i) }, t[1])));
   document.getElementById('try-copy').addEventListener('click', () => VD.copyText(tryPrompt()));
   pickTry(1);
+  // 学習コースの進み具合（記録はこのブラウザの中だけ。assets/learn.js）
+  const LN = window.LEARN, cid = (d) => d.file.replace('.html', '');
+  const learnMini = (d) => { const n = LN ? LN.doneCount(cid(d)) : 0; return h('div', { class:'lp' }, h('span', null, n ? `学習コース ${n} / ${d.learn}` : `学習コース（${d.learn}段階）`), h('i', { 'aria-hidden':'true' }, h('b', { style:'width:' + Math.round(n / d.learn * 100) + '%' }))); };
+  if (LN){
+    const st = LN.state(), going = VD.DICTS.filter(d => d.learn && LN.doneCount(cid(d)) > 0 && LN.doneCount(cid(d)) < d.learn).sort((a, b) => String(st.c[cid(b)].last).localeCompare(String(st.c[cid(a)].last)));
+    if (going.length){
+      const cont = document.getElementById('cont'); cont.hidden = false;
+      cont.append(h('h2', null, '学習の続きから'), h('ul', null, going.slice(0, 3).map(d => h('li', null, h('a', { href:d.file + '#learn' }, d.title, h('small', null, LN.doneCount(cid(d)) + ' / ' + d.learn + ' 段階'))))),
+        h('small', null, h('a', { href:'progress.html' }, '学習の記録をすべて見る')));
+    }
+  }
   const all = VD.DICTS.concat(VD.EXTRA);
   const grid = document.getElementById('grid'), filter = document.getElementById('filter'), empty = document.getElementById('empty');
   document.getElementById('stats').append(
@@ -300,6 +323,7 @@
           LIVE[d.file] ? h('span', { class:'live' }, LIVE[d.file]) : (d.external ? h('span', { class:'live' }, 'PDF') : null),
           h('div', { class:'top' }, h('span', { class:'ic' }, d.icon), h('div', null, h('div', { class:'grp' }, VD.partBadge(p), g), h('h4', null, d.title))),
           h('div', { class:'use' }, h('b', null, 'ここですること'), d.use),
+          d.learn ? learnMini(d) : null,
           h('p', null, d.desc),
           d.rel ? h('div', { class:'rel' }, '本編とのつながり：' + d.rel) : null,
           h('div', { class:'tabs-mini' }, (TOC[d.file] || []).map(t => h('span', null, t))));

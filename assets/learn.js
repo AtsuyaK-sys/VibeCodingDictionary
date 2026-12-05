@@ -1,0 +1,278 @@
+/* =========================================================
+   Vibe Coding 辞典 — 学習コース（共通のしくみ）
+   使い方: dict.js の後、VD.render の前に、このファイルと data/learn/<辞典名>.js を読み込む。
+     LEARN.course({ id, title, intro, stages:[ ... ], finish })
+   段階（stage）の形:
+     { title, learn, read:[[文字, タブのid], ...], task:{...}, fx:['eyebrow', ...], change, issues:['A-01'] }
+   課題（task）の種類:
+     choice … { type:'choice', q, options:[...], answer:番号, explain }
+     multi  … { type:'multi', q, options:[...], answer:[番号...], explain }
+     order  … { type:'order', q, items:[正しい順], explain }
+     text   … { type:'text', q, placeholder, check:(文字)=> true か ヒントの文字, example:正解の例, explain }
+   見た目は html の属性で切り替える（CSS は assets/learn.css と data/learn/<辞典名>.css）:
+     data-learn-stage="2"      今見ている段階（0＝直す前 … N＝完成）
+     data-learn-upto="1 2"     その段階までの番号（[data-learn-upto~="2"] で「段階2以上」）
+     data-learn-fx="eyebrow …" その段階までに入った改善の名前（共通の改善は learn.css）
+   記録はこのブラウザの中だけ：localStorage（vd-learn-v1）と、http(s) のときはクッキー（vd_learn）にも控え。
+   ========================================================= */
+(function(){
+'use strict';
+const KEY = 'vd-learn-v1', CK = 'vd_learn';
+const root = document.documentElement;
+const isHttp = /^https?:$/.test(location.protocol);
+const nowISO = () => new Date().toISOString();
+const day0 = Date.UTC(2026, 0, 1);
+// 「#learn」で開かれたときは、コースを開いた状態にする（タブの切り替えが URL の # を書きかえる前に覚えておく）
+const START_HASH = location.hash;
+
+/* ---------- 記録の読み書き ---------- */
+function blank(){ return { v:1, opt:{ full:false }, c:{} }; }
+function readLS(){ try{ const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.v === 1 && s.c) return s; }catch(e){} return null; }
+function readCookie(){
+  if (!isHttp) return null;
+  const m = document.cookie.split('; ').find(x => x.startsWith(CK + '='));
+  if (!m) return null;
+  try{ return JSON.parse(decodeURIComponent(m.slice(CK.length + 1))); }catch(e){ return null; }
+}
+// クッキーは小さく：{ 辞典id:[終えた段階の数, 最後の日（2026-01-01 からの日数）], _f:完成版を見るか }
+function writeCookie(st){
+  if (!isHttp) return;
+  const o = {};
+  Object.keys(st.c).forEach(id => { const n = doneCount(st, id); if (n) o[id] = [n, Math.round((Date.parse(st.c[id].last || nowISO()) - day0) / 864e5)]; });
+  if (st.opt.full) o._f = 1;
+  const v = encodeURIComponent(JSON.stringify(o));
+  if (v.length > 3800) return;   // クッキーの大きさの上限を超えないように
+  document.cookie = CK + '=' + v + '; path=/; max-age=31536000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+}
+function load(){
+  const ls = readLS(), st = ls || blank();
+  const ck = readCookie();
+  let restored = false;
+  // どちらかに残っていれば復元する（多く進んでいる方を使う）
+  if (ck) Object.keys(ck).forEach(id => {
+    if (id === '_f'){ st.opt.full = st.opt.full || !!ck._f; return; }
+    const [n, d] = ck[id] || [];
+    const c = st.c[id] || (st.c[id] = { done:{} });
+    const when = new Date(day0 + (d || 0) * 864e5).toISOString();
+    for (let i = 1; i <= n; i++) if (!c.done[i]){ c.done[i] = when; restored = true; }
+    if (!c.last) c.last = when;
+  });
+  // クッキーから戻した分は、localStorage にも書き戻す
+  if (restored){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
+  return st;
+}
+function save(st){
+  try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){}
+  writeCookie(st);
+}
+function doneCount(st, id){ const c = st.c[id]; if (!c) return 0; let n = 0; while (c.done[n + 1]) n++; return n; }
+
+let ST = load();
+const COURSES = {};
+let cur = null;         // この画面のコース
+let preview = null;     // 段階を見比べているとき、その段階（null なら自分の段階）
+
+/* ---------- 見た目の段階を html に付ける ---------- */
+function level(){ if (!cur) return 0; const N = cur.stages.length; if (preview != null) return preview; return ST.opt.full ? N : Math.min(N, doneCount(ST, cur.id)); }
+function applyStage(anim){
+  if (!cur) return;
+  const L = level(), fx = new Set();
+  cur.stages.slice(0, L).forEach(s => (s.fx || []).forEach(x => fx.add(x)));
+  if (anim && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    root.classList.add('learn-anim'); clearTimeout(applyStage.t); applyStage.t = setTimeout(() => root.classList.remove('learn-anim'), 900);
+  }
+  root.setAttribute('data-learn', cur.id);
+  root.setAttribute('data-learn-stage', String(L));
+  root.setAttribute('data-learn-upto', Array.from({ length:L }, (_, i) => i + 1).join(' '));
+  root.setAttribute('data-learn-fx', [...fx].join(' '));
+  if (cur.onStage){ try{ cur.onStage(L); }catch(e){ console.error(e); } }
+  document.dispatchEvent(new CustomEvent('vd-learn-stage', { detail:{ level:L } }));
+  if (ui) ui.refresh();
+}
+
+/* ---------- コースの登録 ---------- */
+function course(def){
+  COURSES[def.id] = def;
+  const here = (location.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '');
+  if (def.id === here){ cur = def; applyStage(false); }
+}
+
+/* ---------- 課題 ---------- */
+const H = (tag, attrs, ...kids) => window.VD.h(tag, attrs, ...kids);
+function shuffled(n, seed){ const a = Array.from({ length:n }, (_, i) => i); let s = seed; for (let i = n - 1; i > 0; i--){ s = (s * 9301 + 49297) % 233280; const j = Math.floor(s / 233280 * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } if (a.every((v, i) => v === i) && n > 1) a.reverse(); return a; }
+// 答えを判定する（node でも試せるように、画面と切り離した関数にしておく）
+function judge(task, value){
+  if (task.type === 'choice') return value === task.answer;
+  if (task.type === 'multi'){ const a = [...task.answer].sort().join(), b = [...(value || [])].sort().join(); return a === b; }
+  if (task.type === 'order') return Array.isArray(value) && value.length === task.items.length && value.every((v, i) => v === i);
+  if (task.type === 'text'){ const r = task.check(String(value || '').trim()); return r === true ? true : (r || false); }
+  return false;
+}
+function taskUI(stage, idx, onPass){
+  const t = stage.task, box = H('div', { class:'lt-task' });
+  const fb = H('p', { class:'lt-fb', role:'status', 'aria-live':'polite' });
+  const name = 'lt-' + cur.id + '-' + idx;
+  box.append(H('p', { class:'lt-q', html:t.q }));
+  let get = () => null;
+  if (t.type === 'choice' || t.type === 'multi'){
+    const list = H('div', { class:'lt-opts', role: t.type === 'choice' ? 'radiogroup' : 'group', 'aria-label':'答えを選ぶ' });
+    t.options.forEach((o, i) => list.append(H('label', { class:'lt-opt' }, H('input', { type: t.type === 'choice' ? 'radio' : 'checkbox', name, value:String(i) }), H('span', { html:o }))));
+    box.append(list);
+    get = () => { const v = [...list.querySelectorAll('input:checked')].map(x => +x.value); return t.type === 'choice' ? (v.length ? v[0] : -1) : v; };
+  } else if (t.type === 'order'){
+    let ord = shuffled(t.items.length, idx + 7);
+    const list = H('ol', { class:'lt-order' });
+    const draw = (focusPos, dir) => {
+      list.textContent = '';
+      ord.forEach((k, pos) => list.append(H('li', null, H('span', { html:t.items[k] }),
+        H('span', { class:'lt-mv' },
+          H('button', { type:'button', 'aria-label':'上へ', disabled: pos === 0, onclick:() => { [ord[pos - 1], ord[pos]] = [ord[pos], ord[pos - 1]]; draw(pos - 1, 'up'); } }, '↑'),
+          H('button', { type:'button', 'aria-label':'下へ', disabled: pos === ord.length - 1, onclick:() => { [ord[pos + 1], ord[pos]] = [ord[pos], ord[pos + 1]]; draw(pos + 1, 'down'); } }, '↓')))));
+      if (focusPos != null){ const b = list.children[focusPos].querySelectorAll('button')[dir === 'up' ? 0 : 1]; (b && !b.disabled ? b : list.children[focusPos].querySelector('button:not([disabled])')).focus(); }
+    };
+    draw();
+    box.append(list);
+    get = () => ord.slice();
+  } else if (t.type === 'text'){
+    const inp = H(t.multiline ? 'textarea' : 'input', { class:'lt-in', type:'text', placeholder:t.placeholder || '', 'aria-label':'答えを入力', rows: t.multiline ? 3 : null });
+    if (t.start) inp.value = t.start;
+    box.append(inp);
+    get = () => inp.value;
+  }
+  const btn = H('button', { type:'button', class:'lt-check', onclick:() => {
+    const r = judge(t, get());
+    if (r === true){
+      fb.className = 'lt-fb ok'; fb.innerHTML = '<b>正解です。</b>' + (t.explain || '');
+      onPass();
+    } else {
+      fb.className = 'lt-fb ng'; fb.innerHTML = '<b>もう一度。</b>' + (typeof r === 'string' ? r : (t.hint || '読む所をもう一度見てから、選び直してみてください。'));
+    }
+  } }, '答え合わせ');
+  box.append(H('div', { class:'lt-row' }, btn), fb);
+  return box;
+}
+
+/* ---------- 画面（辞典ページの題名の下） ---------- */
+let ui = null;
+function fmt(iso){ try{ const d = new Date(iso); return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }catch(e){ return ''; } }
+function stageName(i){ const N = cur.stages.length; return i === 0 ? '直す前' : i === N ? '完成' : '段階' + i; }
+function mount(ctx){
+  if (!cur || !ctx || !ctx.hero) return;
+  const N = cur.stages.length;
+  const bar = H('section', { class:'learn', id:'learn', 'aria-labelledby':'learn-h' });
+  const head = H('div', { class:'learn-head' });
+  const prog = H('span', { class:'learn-prog' });
+  const dots = H('span', { class:'learn-dots', 'aria-hidden':'true' });
+  const openBtn = H('button', { type:'button', class:'learn-open', 'aria-expanded':'false', 'aria-controls':'learn-body' });
+  const vmini = H('button', { type:'button', class:'learn-vmini', onclick:() => { bar.classList.toggle('vopen'); refresh(); } });
+  head.append(H('h2', { id:'learn-h' }, '学習コース'), prog, dots, vmini, openBtn);
+  const view = H('div', { class:'learn-view' });
+  const seg = H('div', { class:'learn-seg', role:'group', 'aria-label':'見た目の段階を選んで見比べる' });
+  for (let i = 0; i <= N; i++) seg.append(H('button', { type:'button', 'data-i':String(i), onclick:() => { preview = i === mine() && !ST.opt.full ? null : i; applyStage(true); } }, stageName(i)));
+  const back = H('button', { type:'button', class:'learn-back', onclick:() => { preview = null; applyStage(true); } }, '自分の段階に戻す');
+  const full = H('input', { type:'checkbox', onchange:() => { ST.opt.full = full.checked; preview = null; save(ST); applyStage(true); } });
+  const info = H('p', { class:'learn-info', 'aria-live':'polite' });
+  view.append(H('div', { class:'learn-row' }, H('span', { class:'learn-lbl' }, 'この辞典の見た目'), seg, back),
+    info, H('label', { class:'learn-full' }, full, 'いつも完成版で見る（学習を進めなくても、完成した見た目で読めます）'));
+  const body = H('div', { class:'learn-body', id:'learn-body', hidden:true });
+  bar.append(head, view, body);
+  // 題名まわり（hero）の最後に置く
+  (ctx.hero.querySelector('.wrap') || ctx.hero).append(bar);
+  openBtn.addEventListener('click', () => toggle(body.hidden));
+  function toggle(on){ body.hidden = !on; bar.classList.toggle('open', on); openBtn.setAttribute('aria-expanded', String(on)); refresh(); if (on) drawBody(); }
+  const mine = () => Math.min(N, doneCount(ST, cur.id));
+
+  function drawBody(){
+    body.textContent = '';
+    if (cur.intro) body.append(H('p', { class:'learn-intro', html:cur.intro }));
+    const ol = H('ol', { class:'learn-steps' });
+    const n = mine();
+    cur.stages.forEach((s, i) => {
+      const k = i + 1, done = ST.c[cur.id] && ST.c[cur.id].done[k], next = k === n + 1;
+      const li = H('li', { class:'learn-step' + (done ? ' done' : '') + (next ? ' next' : ''), id:'learn-s' + k });
+      li.append(H('h3', null, H('span', { class:'no' }, '段階' + k), s.title, done ? H('span', { class:'when' }, '終えた日：' + fmt(done)) : null));
+      if (s.learn) li.append(H('p', { class:'learn-learn', html:s.learn }));
+      if (s.read && s.read.length) li.append(H('p', { class:'learn-read' }, H('b', null, '読む所：'), s.read.map(r => H('a', { href:'#' + r[1], onclick:(e) => { e.preventDefault(); goRead(r[1]); } }, r[0]))));
+      li.append(H('p', { class:'learn-change' }, H('b', null, done ? '変わった所：' : '終えると変わる所：'), s.change || ''));
+      if (done){
+        li.append(H('p', { class:'learn-done' }, 'この段階は終えています。'));
+      } else if (next){
+        li.append(taskUI(s, k, () => pass(k)));
+      } else {
+        li.append(H('p', { class:'learn-lock' }, '前の段階を終えると、課題に答えられます（読むのはいつでもできます）。'));
+      }
+      ol.append(li);
+    });
+    body.append(ol);
+    if (n >= N) body.append(finishBox());
+    body.append(H('p', { class:'learn-note' }, '記録はこのブラウザの中だけに保存します（外には送りません）。', H('a', { href:'progress.html' }, '学習の記録を見る・書き出す・消す')));
+  }
+  function goRead(tabId){
+    if (location.hash !== '#' + tabId) location.hash = tabId;
+    const p = document.getElementById('panel-' + tabId);
+    if (p) setTimeout(() => { p.scrollIntoView({ block:'start' }); p.focus({ preventScroll:true }); }, 60);
+  }
+  function finishBox(){
+    const here = window.VD.dictOf(location.pathname.split('/').pop());
+    const nx = nextBooks(here);
+    return H('div', { class:'learn-finish' }, H('h3', null, 'コースを終えました'), H('p', { html:cur.finish || 'この辞典の見た目は完成の段階になりました。「直す前」を押すと、最初の見た目と見比べられます。' }),
+      nx.length ? H('p', null, H('b', null, '次の1冊：'), nx.map(d => H('a', { href:d.file + '#learn' }, d.short + (COURSES[d.file.replace('.html', '')] || d.learn ? '（コースあり）' : '')))) : null);
+  }
+  function pass(k){
+    const c = ST.c[cur.id] || (ST.c[cur.id] = { done:{} });
+    if (!c.done[k]){ c.done[k] = nowISO(); c.last = c.done[k]; save(ST); }
+    preview = null;
+    applyStage(true);
+    const s = cur.stages[k - 1];
+    window.VD.toast(stageName(k) + 'になりました：' + (s.short || s.title));
+    setTimeout(() => { drawBody(); const nx = document.getElementById('learn-s' + (k + 1)) || body.querySelector('.learn-finish'); if (nx) nx.scrollIntoView({ block:'nearest' }); }, 400);
+  }
+  function refresh(){
+    const n = mine(), L = level();
+    prog.textContent = `${n} / ${N} 段階`;
+    dots.textContent = ''; for (let i = 1; i <= N; i++) dots.append(H('i', { class: i <= n ? 'on' : '' }));
+    openBtn.textContent = body.hidden ? (n === 0 ? 'はじめる' : n >= N ? '見直す' : '続きから') : '閉じる';
+    [...seg.children].forEach((b, i) => { b.setAttribute('aria-pressed', String(i === L)); b.classList.toggle('mine', i === n); });
+    back.hidden = preview == null;
+    vmini.textContent = '見た目：' + stageName(L) + (bar.classList.contains('vopen') ? ' ▴' : ' ▾');
+    vmini.setAttribute('aria-expanded', String(bar.classList.contains('vopen')));
+    full.checked = !!ST.opt.full;
+    const s = L > 0 ? cur.stages[L - 1] : null, nx = cur.stages[L];
+    info.textContent = '';
+    info.append(H('b', null, '今：' + stageName(L) + (s ? '「' + (s.short || s.title) + '」' : '')),
+      s ? H('span', null, '変わった所：' + s.change) : H('span', null, '学習を始める前の見た目です。'),
+      nx ? H('span', null, '次で変わる所：' + nx.change) : H('span', null, 'これが完成の見た目です。'));
+  }
+  ui = { refresh };
+  refresh();
+  if (START_HASH === '#learn'){ toggle(true); setTimeout(() => bar.scrollIntoView({ block:'start' }), 50); }
+}
+
+/* ---------- 次の1冊（同じ区分の中で、DICTS の順に次の辞典） ---------- */
+function nextBooks(d){
+  const VD = window.VD; if (!d) return [];
+  const p = VD.partOf(d), list = VD.DICTS.filter(x => VD.partOf(x) === p), i = list.indexOf(d);
+  const out = [];
+  if (i >= 0 && list[i + 1]) out.push(list[i + 1]);
+  if (p && p.id === 'main' && i === list.length - 1) out.push(VD.DICTS.find(x => VD.partOf(x) && VD.partOf(x).id === 'base'));
+  return out.filter(Boolean);
+}
+
+/* ---------- 記録の書き出し・読み込み・削除（学習の記録の画面で使う） ---------- */
+function exportJSON(){ return JSON.stringify(Object.assign({ app:'vibe-coding-dictionary', exported:nowISO() }, ST), null, 2); }
+function importJSON(text){
+  const o = JSON.parse(text);
+  if (!o || o.v !== 1 || typeof o.c !== 'object') throw new Error('この辞典の学習の記録ではありません');
+  const st = blank(); st.opt.full = !!(o.opt && o.opt.full);
+  Object.keys(o.c).forEach(id => {
+    if (!/^[a-z0-9-]{1,40}$/.test(id)) return;
+    const d = o.c[id] && o.c[id].done || {}, c = st.c[id] = { done:{} };
+    Object.keys(d).forEach(k => { if (/^\d{1,2}$/.test(k) && !isNaN(Date.parse(d[k]))) c.done[k] = new Date(d[k]).toISOString(); });
+    c.last = Object.values(c.done).sort().pop() || null;
+  });
+  ST = st; save(ST); return ST;
+}
+function clearAll(){ ST = blank(); try{ localStorage.removeItem(KEY); }catch(e){} if (isHttp) document.cookie = CK + '=; path=/; max-age=0; SameSite=Lax'; }
+
+window.LEARN = { course, mount, judge, doneCount:(id) => doneCount(ST, id), state:() => ST, COURSES, exportJSON, importJSON, clearAll, nextBooks, reload:() => { ST = load(); applyStage(false); } };
+})();
