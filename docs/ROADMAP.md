@@ -89,7 +89,10 @@
 | ⬜ | 項目に「初心者向け／発展」の目印を付けて、しぼり込めるようにする | `shared/levels` |
 | ⬜ | 項目の「お気に入り」と、お気に入りだけを集めたページ | `shared/favorites` |
 | ⬜ | 各ページに「最終更新日」と「関連する辞典」を表示 | `shared/meta` |
-| ⬜ | GitHub Pages で公開（ダウンロードなしで URL から開ける。リポジトリの設定が必要） | — |
+| 🚧 | GitHub Pages で公開（OGP・sitemap・404 は準備済み。Settings → Pages の設定はユーザーの操作が必要。Issue D-40） | — |
+| ✅ | 学習コース：課題を1つ終えるごとに、その辞典の見た目が1段階ずつ整う（20冊・100段階、2026-12-05）。記録はブラウザの中だけ（progress.html） | `shared/learning`・`page/*` |
+| ⬜ | 学習コースを残りの22冊に広げる（ゲーム・3D・サウンド・自動化・AI組み込み・無料API・技術スタック・素材・Webのしくみ・動きの計算・DB・テスト・公開チェック・配布・決済・AIの使い方・表計算・データ分析・チーム・画像・動画・AIツール） | `page/*` |
+| ✅ | 自動点検（tools/check.js・check-contrast.js・check-learn.js、GitHub Actions）と外部リンクの点検（tools/check-links.js） | `shared/publish` |
 | ⬜ | 変わりやすい情報（料金・モデル名・法律）の定期点検リスト | `docs/checklist` |
 
 ## 5. 進める順番の考え方
