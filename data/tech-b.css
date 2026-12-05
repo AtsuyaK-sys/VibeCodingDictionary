@@ -14,7 +14,7 @@
 .tc-res dd{ margin:0; }
 .tc-res p{ margin:0 0 8px; }
 .tc-cp, .tc-nav button{ border:1px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:8px; padding:4px 10px; font:700 11.5px var(--font); cursor:pointer; }
-.tc-cp{ background:var(--accent); border-color:var(--accent); color:#fff; }
+.tc-cp{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
 .tc-nav{ display:flex; gap:6px; }
 .tc-nav button[disabled]{ opacity:.45; cursor:default; }
 @media (max-width:420px){ .tc-res dl{ grid-template-columns:1fr; } }

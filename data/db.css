@@ -15,7 +15,7 @@
 .db-anat{ position:relative; }
 .db-anat .kt-tbl td, .db-anat .kt-tbl th{ cursor:pointer; transition:background .15s; }
 .db-anat .kt-tbl .sel{ background:color-mix(in srgb, var(--accent) 22%, var(--surface)) !important; }
-.db-anat .tname{ display:inline-block; font:800 12px var(--mono); padding:3px 9px; border-radius:7px 7px 0 0; background:var(--accent); color:#fff; cursor:pointer; }
+.db-anat .tname{ display:inline-block; font:800 12px var(--mono); padding:3px 9px; border-radius:7px 7px 0 0; background:var(--accent); color:var(--accent-ink); cursor:pointer; }
 
 /* DBの種類 */
 .db-doc{ font:11px/1.5 var(--mono); }
@@ -119,7 +119,7 @@
 /* 実行順序 */
 .db-order{ display:flex; flex-wrap:wrap; gap:4px; }
 .db-order span{ font:800 10.5px var(--mono); padding:3px 7px; border-radius:6px; background:var(--surface); border:1px solid var(--border); color:var(--muted); }
-.db-order span.on{ background:var(--accent); border-color:var(--accent); color:#fff; }
+.db-order span.on{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
 .db-order span.done{ color:var(--stage-ink); border-color:var(--accent-line); }
 
 /* ベン図（JOIN） */

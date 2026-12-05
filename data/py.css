@@ -13,7 +13,7 @@
 .py-plans{ display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:8px; flex:1; min-height:0; align-content:start; }
 .py-plan{ position:relative; background:var(--surface); border:1.5px solid var(--border); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:4px; font-size:11.5px; min-width:0; }
 .py-plan.rec{ border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
-.py-plan .rb{ position:absolute; top:-9px; left:50%; transform:translateX(-50%); background:var(--accent); color:#fff; font-size:10px; font-weight:800; padding:1px 8px; border-radius:9px; white-space:nowrap; }
+.py-plan .rb{ position:absolute; top:-9px; left:50%; transform:translateX(-50%); background:var(--accent); color:var(--accent-ink); font-size:10px; font-weight:800; padding:1px 8px; border-radius:9px; white-space:nowrap; }
 .py-plan h5{ margin:0; font-size:13px; }
 .py-plan .pr{ font-size:20px; font-weight:900; font-variant-numeric:tabular-nums; line-height:1.15; }
 .py-plan .pr small{ font-size:10.5px; font-weight:600; color:var(--muted); }
@@ -23,7 +23,7 @@
 /* 状態遷移 */
 .py-sm{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; align-content:center; }
 .py-st{ border-radius:999px; padding:5px 11px; font:700 11.5px var(--mono); border:1.5px solid var(--border-strong); background:var(--surface); transition:all .25s; }
-.py-st.on{ background:var(--accent); border-color:var(--accent); color:#fff; transform:scale(1.08); box-shadow:0 4px 12px color-mix(in srgb, var(--accent) 35%, transparent); }
+.py-st.on{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); transform:scale(1.08); box-shadow:0 4px 12px color-mix(in srgb, var(--accent) 35%, transparent); }
 .py-st.ok.on{ background:var(--ok); border-color:var(--ok); } .py-st.bad.on{ background:var(--bad); border-color:var(--bad); } .py-st.warn.on{ background:var(--warn); border-color:var(--warn); }
 .py-st.was{ border-style:dashed; opacity:.7; }
 /* カード入力 */

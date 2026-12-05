@@ -33,6 +33,38 @@ try{
   if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
 }catch(e){}
 
+/* ---- 文字に使う色（コントラスト 4.5:1 以上） ----
+   辞典の色をそのまま文字に使うと読みにくいことがあるので、明るい画面では暗く、暗い画面では明るく寄せた値を作る。
+   tone(色) → { l, d, inkL, inkD }。l・d は文字にも使える色、inkL・inkD はその色の上に置く文字の色。 */
+const hexRGB = (c) => { c = String(c).replace('#', ''); if (c.length === 3) c = c.replace(/./g, '/* ---- 辞典の一覧（ポータル・メニュー共通） ---- *//* ---- 辞典の一覧（ポータル・メニュー共通） ---- */'); return [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16)); };
+const toHex = (rgb) => '#' + rgb.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
+const luminance = (c) => { const [r, g, b] = hexRGB(c).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+const contrast = (a, b) => { const x = luminance(a), y = luminance(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+const mixHex = (a, b, t) => { const x = hexRGB(a), y = hexRGB(b); return toHex(x.map((v, i) => v + (y[i] - v) * t)); };
+// 明るい画面・暗い画面で使う背景（学習の段階で背景を選び直す分も含める）
+const BG_LIGHT = ['#ffffff', '#f6f5f1', '#f7f8fa', '#fbfaf7'], BG_DARK = ['#16171b', '#0e0f12', '#121417', '#1b1c21'];
+function readable(color, bgs, toward){
+  for (let t = 0; t <= 1.0001; t += .03){
+    const c = mixHex(color, toward, t), soft = bgs.map(b => mixHex(b, color, .12));
+    if (bgs.concat(soft).every(b => contrast(c, b) >= 4.6)) return c;
+  }
+  return toward === '#000000' ? '#000000' : '#ffffff';
+}
+const TONES = {};
+function tone(color){
+  if (TONES[color]) return TONES[color];
+  const l = readable(color, BG_LIGHT, '#000000'), d = readable(color, BG_DARK, '#ffffff');
+  const ink = (bg) => contrast('#ffffff', bg) >= 4.5 ? '#ffffff' : '#111114';
+  return (TONES[color] = { l, d, inkL: ink(l), inkD: ink(d) });
+}
+// style 属性に書く文字列。name が 'c' なら --c-l / --c-d / --c-ink-l / --c-ink-d（dict.css が画面の明暗で --c と --c-ink を選ぶ）
+function toneStyle(color, name){ const t = tone(color), n = name || 'c'; return `--${n}-l:${t.l};--${n}-d:${t.d};--${n}-ink-l:${t.inkL};--${n}-ink-d:${t.inkD}`; }
+function setAccent(color){
+  const t = tone(color), st = document.documentElement.style;
+  st.setProperty('--accent-l', t.l); st.setProperty('--accent-d', t.d);
+  st.setProperty('--accent-ink-l', t.inkL); st.setProperty('--accent-ink-d', t.inkD);
+}
+
 /* ---- 辞典の一覧（ポータル・メニュー共通） ---- */
 /* 辞典の3つの区分。どの区分に入るかは、辞典の group（分野）で決まる。
    main  … AIに作ってもらうとき、その場で使う「名前・見本・頼み方」
@@ -160,7 +192,7 @@ function toggleTheme(){
 function partBadge(p){ return h('span', { class:'part-badge', style:'--c:' + p.color }, p.mark + ' ' + p.label); }
 function topbar(opts){
   const here = location.pathname.split('/').pop() || 'index.html';
-  const pop = h('div', { class:'dict-pop', role:'menu' });
+  const pop = h('nav', { class:'dict-pop', id:'dict-pop', 'aria-label':'辞典の一覧' });
   pop.append(h('a', { href:'index.html', class: here === 'index.html' ? 'cur' : null }, h('span', { class:'ic' }, '⌂'), '辞典トップ（ポータル）'));
   PARTS.forEach(p => {
     pop.append(h('a', { class:'part', href:'index.html#' + p.id, style:'--c:' + p.color }, partBadge(p), h('span', null, p.name)));
@@ -171,9 +203,13 @@ function topbar(opts){
       });
     });
   });
-  const menu = h('div', { class:'dict-menu' },
-    h('button', { type:'button', 'aria-haspopup':'true', onclick:(e) => { e.stopPropagation(); menu.classList.toggle('open'); } }, '辞典一覧 ▾'), pop);
-  document.addEventListener('click', (e) => { if (!menu.contains(e.target)) menu.classList.remove('open'); });
+  // 開いているかどうかを aria-expanded で伝え、Esc で閉じてボタンに戻る
+  const mbtn = h('button', { type:'button', 'aria-expanded':'false', 'aria-controls':'dict-pop', onclick:(e) => { e.stopPropagation(); openMenu(!menu.classList.contains('open')); } }, '辞典一覧 ▾');
+  const menu = h('div', { class:'dict-menu' }, mbtn, pop);
+  function openMenu(on, back){ menu.classList.toggle('open', on); mbtn.setAttribute('aria-expanded', String(on)); if (!on && back) mbtn.focus(); }
+  document.addEventListener('click', (e) => { if (!menu.contains(e.target)) openMenu(false); });
+  menu.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('open')){ e.stopPropagation(); openMenu(false, true); } });
+  menu.addEventListener('focusout', (e) => { if (e.relatedTarget && !menu.contains(e.relatedTarget)) openMenu(false); });
   const input = h('input', { type:'search', placeholder: opts.searchPlaceholder || 'この辞典内を検索（/ キー）', 'aria-label':'辞典内を検索' });
   const bar = h('header', { class:'topbar' },
     h('div', { class:'wrap' },
@@ -323,7 +359,8 @@ function switcher(el, cfg){
   let cleanup = null;
   function select(i){
     const o = cfg.options[i];
-    [...tabs.children].forEach((b, j) => b.setAttribute('aria-selected', String(i === j)));
+    cur = i;
+    [...tabs.children].forEach((b, j) => { b.setAttribute('aria-selected', String(i === j)); b.tabIndex = i === j ? 0 : -1; });
     if (cleanup){ try{ cleanup(); }catch(e){} cleanup = null; }
     if (cfg.rerender) preview.innerHTML = cfg.preview || '';
     preview.className = 'sw-preview ' + (cfg.previewClass || '') + ' ' + (o.cls || '');
@@ -339,7 +376,15 @@ function switcher(el, cfg){
     }
     if (o.code) info.append(codeBlock(o.code, o.codeLabel));
   }
-  cfg.options.forEach((o, i) => tabs.append(h('button', { class:'sw-tab', type:'button', role:'tab', onclick: () => select(i) }, o.label)));
+  cfg.options.forEach((o, i) => tabs.append(h('button', { class:'sw-tab', type:'button', role:'tab', tabindex:'-1', onclick: () => select(i) }, o.label)));
+  let cur = 0;
+  tabs.addEventListener('keydown', (e) => {
+    const k = { ArrowRight:1, ArrowLeft:-1, ArrowDown:1, ArrowUp:-1 }[e.key];
+    if (!k) return;
+    e.preventDefault();
+    const n = cfg.options.length, i = (cur + k + n) % n;
+    select(i); tabs.children[i].focus();
+  });
   box.append(tabs, h('div', { class:'sw-body' }, preview, info));
   el.append(box);
   select(cfg.start || 0);
@@ -347,20 +392,21 @@ function switcher(el, cfg){
 
 /* ---- ページ全体 ---- */
 function render(cfg){
-  if (cfg.accent) document.documentElement.style.setProperty('--accent', cfg.accent);
+  if (cfg.accent) setAccent(cfg.accent);
   document.title = cfg.title + ' | Vibe Coding 辞典';
   const tb = topbar(cfg);
+  document.body.prepend(h('a', { class:'skip-link', href:'#main' }, '本文へ移動'));
   document.body.append(tb.bar);
 
   let total = 0;
   const panels = [];
   const tabBtns = [];
-  const main = h('main');
+  const main = h('main', { id:'main', tabindex:'-1' });
   const tabsInner = h('div', { class:'wrap tabs-inner', role:'tablist' });
   const nav = h('nav', { class:'tabs', 'aria-label':'カテゴリ' }, tabsInner);
 
   cfg.tabs.forEach((tab, ti) => {
-    const panel = h('section', { class:'panel', id:'panel-' + tab.id, role:'tabpanel' });
+    const panel = h('section', { class:'panel', id:'panel-' + tab.id, role:'tabpanel', 'aria-labelledby':'tab-' + tab.id, tabindex:'-1' });
     const wrap = h('div', { class:'wrap' });
     panel.append(wrap);
     wrap.append(h('h2', { class:'panel-title' }, tab.label));
@@ -407,7 +453,7 @@ function render(cfg){
     total += count;
     main.append(panel);
     panels.push({ tab, panel, mounts, mounted:false });
-    const b = h('button', { class:'tab', type:'button', role:'tab', 'aria-selected':'false', 'aria-controls':'panel-' + tab.id, onclick: () => { select(ti, true); } },
+    const b = h('button', { class:'tab', type:'button', role:'tab', id:'tab-' + tab.id, 'aria-selected':'false', tabindex:'-1', 'aria-controls':'panel-' + tab.id, onclick: () => { select(ti, true); } },
       tab.icon ? h('span', null, tab.icon) : null, tab.label, h('span', { class:'n' }, String(count)));
     tabBtns.push(b);
     tabsInner.append(b);
@@ -438,7 +484,7 @@ function render(cfg){
   function select(i, scroll){
     active = i;
     panels.forEach((p, j) => p.panel.classList.toggle('on', i === j));
-    tabBtns.forEach((b, j) => b.setAttribute('aria-selected', String(i === j)));
+    tabBtns.forEach((b, j) => { b.setAttribute('aria-selected', String(i === j)); b.tabIndex = i === j ? 0 : -1; });
     mountPanel(panels[i]);
     try{ history.replaceState(null, '', '#' + panels[i].tab.id); }catch(e){}
     tabBtns[i].scrollIntoView({ block:'nearest', inline:'nearest' });
@@ -447,6 +493,14 @@ function render(cfg){
       if (scrollY > y) scrollTo({ top:y });
     }
   }
+  // タブの標準的なキー操作：← → で隣のタブ、Home / End で最初と最後
+  tabsInner.addEventListener('keydown', (e) => {
+    const k = { ArrowRight:1, ArrowLeft:-1, Home:'first', End:'last' }[e.key];
+    if (k == null) return;
+    e.preventDefault();
+    const n = tabBtns.length, i = k === 'first' ? 0 : k === 'last' ? n - 1 : (active + k + n) % n;
+    select(i, true); tabBtns[i].focus();
+  });
   const startId = decodeURIComponent(location.hash.slice(1));
   const startIdx = Math.max(0, panels.findIndex(p => p.tab.id === startId));
   select(startIdx);
@@ -530,5 +584,5 @@ function canvas(el, w, hgt){
   return { c, ctx, w, h: hgt };
 }
 
-window.VD = { render, switcher, h, copyText, copyBtn, codeBlock, toast, loop, canvas, DICTS, EXTRA, GROUPS, PARTS, partOf, dictOf, partBadge, toggleTheme };
+window.VD = { render, switcher, h, copyText, copyBtn, codeBlock, toast, loop, canvas, DICTS, EXTRA, GROUPS, PARTS, partOf, dictOf, partBadge, toggleTheme, tone, toneStyle, contrast, setAccent };
 })();

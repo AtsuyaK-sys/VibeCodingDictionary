@@ -1,0 +1,29 @@
+#!/usr/bin/env node
+/* 辞典の色（DICTS の accent と PARTS の color）と、共通の文字色が、
+   明るい画面・暗い画面で 4.5:1 以上になっているかを計算で確かめる。
+   使い方:  node tools/check-contrast.js   （問題があると終了コード 1） */
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const root = path.join(__dirname, '..');
+const sb = { console, document:{ documentElement:{ setAttribute(){}, getAttribute(){ return null; }, style:{ setProperty(){} } }, addEventListener(){} }, localStorage:{ getItem:() => null }, addEventListener(){}, matchMedia:() => ({ matches:false }), location:{ pathname:'/x.html', protocol:'file:' } };
+sb.window = sb;
+vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/dict.js'), 'utf8'), sb);
+const VD = sb.VD;
+const LIGHT = ['#ffffff', '#f6f5f1', '#f7f8fa'], DARK = ['#16171b', '#0e0f12', '#121417'];
+let bad = 0;
+const need = (what, fg, bg, min = 4.5) => { const r = VD.contrast(fg, bg); if (r < min){ bad++; console.log(`  ✗ ${what}: ${fg} / ${bg} = ${r.toFixed(2)}`); } };
+VD.DICTS.forEach(d => {
+  const t = VD.tone(d.accent);
+  LIGHT.forEach(b => need(d.file + ' 文字（明）', t.l, b));
+  DARK.forEach(b => need(d.file + ' 文字（暗）', t.d, b));
+  need(d.file + ' 色の上の文字（明）', t.inkL, t.l); need(d.file + ' 色の上の文字（暗）', t.inkD, t.d);
+});
+VD.PARTS.forEach(p => need('区分の印 ' + p.label, '#ffffff', p.color));
+// dict.css の共通の文字色
+const css = fs.readFileSync(path.join(root, 'assets/dict.css'), 'utf8');
+const tok = (name, dark) => { const blk = dark ? css.split(':root[data-theme="dark"]')[1] : css.split('@media')[0]; const m = new RegExp('--' + name + ':(#[0-9a-f]{6})').exec(blk); return m && m[1]; };
+['muted', 'faint', 'ok', 'warn', 'bad'].forEach(n => {
+  LIGHT.forEach(b => need('--' + n + '（明）', tok(n), b));
+  const dk = tok(n, true); if (dk) DARK.forEach(b => need('--' + n + '（暗）', dk, b));
+});
+console.log(bad ? `${bad} 件が 4.5:1 未満です。` : `すべて 4.5:1 以上です（辞典 ${VD.DICTS.length} 冊・区分 ${VD.PARTS.length}・共通の文字色）。`);
+process.exit(bad ? 1 : 0);
