@@ -1,0 +1,15 @@
+/* スマホUI・レスポンシブ辞典の、段階ごとの見た目（共通の fx 以外の分） */
+/* 段階1：押せる大きさ（44px 以上） */
+[data-learn-upto~="1"] .tab{ min-height:44px; }
+[data-learn-upto~="1"] .copy{ min-height:32px; padding:4px 12px; }
+[data-learn-upto~="1"] .sw-tab{ min-height:36px; }
+/* 段階4：題名と見出しを clamp で幅に合わせる */
+[data-learn-upto~="4"] .hero h1{ font-size:clamp(24px, 6vw, 44px); }
+[data-learn-upto~="4"] .panel-title{ font-size:clamp(20px, 4.4vw, 30px); }
+/* 段階5：スマホでは固定の帯を低く、件数を隠す */
+@media (max-width:640px){
+  :root[data-learn-upto~="5"]{ --topbar-h:48px; }
+  [data-learn-upto~="5"] .icon-btn{ width:36px; height:36px; }
+  [data-learn-upto~="5"] .tab .n{ display:none; }
+  [data-learn-upto~="5"] .tab{ padding:6px 10px 8px; }
+}
