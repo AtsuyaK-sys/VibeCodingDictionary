@@ -241,6 +241,13 @@ function toTop(){
   return b;
 }
 
+// 説明文。スマホでは3行までにして「続きを読む」で開く（最初の項目までを近くする）
+function leadBlock(html){
+  const p = h('p', { class:'lead', html });
+  const more = h('button', { class:'lead-more', type:'button', 'aria-expanded':'false', onclick:() => { const on = p.classList.toggle('open'); more.setAttribute('aria-expanded', String(on)); more.textContent = on ? '閉じる' : '続きを読む'; } }, '続きを読む');
+  return h('div', { class:'lead-box' }, p, more);
+}
+
 /* ---- 項目 ---- */
 function renderItem(it, layout){
   const isRow = layout === 'rows';
@@ -418,7 +425,18 @@ function render(cfg){
   const tabBtns = [];
   const main = h('main', { id:'main', tabindex:'-1' });
   const tabsInner = h('div', { class:'wrap tabs-inner', role:'tablist' });
-  const nav = h('nav', { class:'tabs', 'aria-label':'カテゴリ' }, tabsInner);
+  // タブが横にはみ出すときは、端をぼかして ‹ › ボタンを出し、続きがあることを見せる
+  const scrollTabs = (dir) => tabsInner.scrollBy({ left: dir * tabsInner.clientWidth * .7, behavior:'smooth' });
+  const nav = h('nav', { class:'tabs', 'aria-label':'カテゴリ' }, tabsInner,
+    h('button', { class:'tabs-more l', type:'button', tabindex:'-1', 'aria-hidden':'true', onclick:() => scrollTabs(-1) }, '‹'),
+    h('button', { class:'tabs-more r', type:'button', tabindex:'-1', 'aria-hidden':'true', onclick:() => scrollTabs(1) }, '›'));
+  const tabEdges = () => {
+    const max = tabsInner.scrollWidth - tabsInner.clientWidth;
+    nav.classList.toggle('more-l', tabsInner.scrollLeft > 4);
+    nav.classList.toggle('more-r', tabsInner.scrollLeft < max - 4);
+  };
+  tabsInner.addEventListener('scroll', tabEdges, { passive:true });
+  watchResize(tabsInner, tabEdges);
 
   cfg.tabs.forEach((tab, ti) => {
     const panel = h('section', { class:'panel', id:'panel-' + tab.id, role:'tabpanel', 'aria-labelledby':'tab-' + tab.id, tabindex:'-1' });
@@ -481,14 +499,16 @@ function render(cfg){
     h('p', { class:'eyebrow' }, (cfg.icon ? cfg.icon + '  ' : '') + (cfg.en || '')),
     h('h1', null, cfg.title),
     part ? h('p', { class:'doing', style:'--c:' + part.color }, h('b', null, 'ここですること'), h('span', null, here.use), part.id === 'extra' ? h('small', null, 'この辞典は別冊で、バイブコーディングの本編とは別のテーマです。', here.rel ? 'つながり：' + here.rel + '。' : null) : part.id === 'base' ? h('small', null, '本編で作ったものを、理解・点検・公開するときに使います。') : null) : null,
-    cfg.lead ? h('p', { class:'lead', html: cfg.lead }) : null,
+    cfg.lead ? leadBlock(cfg.lead) : null,
     h('div', { class:'stats' },
       h('span', { class:'stat' }, h('b', null, String(total)), ' 項目'),
       h('span', { class:'stat' }, h('b', null, String(cfg.tabs.length)), ' カテゴリ'),
       (cfg.stats || []).map(s => h('span', { class:'stat', html:s }))),
-    cfg.howto ? h('div', { class:'howto' }, cfg.howto.map(x => h('div', null, h('b', null, x[0]), h('span', { html:x[1] })))) : null));
+    cfg.howto ? h('details', { class:'howto-d', open: matchMedia('(min-width: 641px)').matches }, h('summary', null, 'この辞典の使い方'),
+      h('div', { class:'howto' }, cfg.howto.map(x => h('div', null, h('b', null, x[0]), h('span', { html:x[1] }))))) : null));
 
   document.body.append(hero, nav, main, footer(), toTop());
+  tabEdges();
 
   function mountPanel(p){
     if (p.mounted) return;
