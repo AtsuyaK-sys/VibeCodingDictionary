@@ -366,8 +366,31 @@ main:focus{ outline:none; }
 .noscript{ max-width:720px; margin:40px auto; padding:16px 20px; border:2px solid var(--border-strong); border-radius:12px; background:var(--surface); font-size:15px; }
 .foot .wrap{ flex-direction:column; gap:4px; }
 .foot-links{ display:flex; flex-wrap:wrap; gap:4px 16px; }
-.foot-links a{ color:var(--muted); text-decoration:underline; text-underline-offset:3px; }
+.foot-links a{ color:var(--muted); text-decoration:underline; text-underline-offset:3px; min-height:24px; display:inline-flex; align-items:center; }
 /* 出典・確認日・確認の程度 */
 .item .checked{ margin:0; font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:2px 12px; }
 .item .checked a{ color:inherit; text-decoration:underline; }
 .item .checked .verify{ color:var(--warn); }
+
+/* ---------- タブの続き（はみ出すときだけ端をぼかし、‹ › を出す） ---------- */
+.tabs{ position:sticky; }
+.tabs-more{ display:none; position:absolute; top:8px; bottom:2px; width:30px; border:0; cursor:pointer; font-size:20px; line-height:1; color:var(--text); z-index:2; padding:0; }
+.tabs-more.l{ left:0; background:linear-gradient(90deg, var(--bg) 55%, transparent); text-align:left; padding-left:6px; }
+.tabs-more.r{ right:0; background:linear-gradient(270deg, var(--bg) 55%, transparent); text-align:right; padding-right:6px; }
+.tabs.more-l .tabs-more.l, .tabs.more-r .tabs-more.r{ display:block; }
+
+/* ---------- 題名まわり：使い方は開け閉めでき、スマホでは説明を3行まで ---------- */
+.howto-d{ margin-top:14px; }
+.howto-d > summary{ cursor:pointer; font-size:13.5px; font-weight:700; color:var(--muted); width:max-content; max-width:100%; min-height:24px; }
+.howto-d .howto{ margin-top:8px; }
+.lead-box{ max-width:820px; margin:0 0 16px; }
+.lead-box .lead{ margin:0; }
+.lead-more{ display:none; border:0; background:none; padding:2px 0; color:var(--accent); font-size:13.5px; cursor:pointer; text-decoration:underline; text-underline-offset:3px; min-height:24px; }
+@media (max-width:640px){
+  .hero{ padding:22px 0 16px; }
+  .hero h1{ margin-bottom:8px; }
+  .lead-box .lead:not(.open){ display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .lead-more{ display:inline-block; }
+  .hero .stats{ display:none; }
+  .hero .doing small{ display:none; }
+}

@@ -94,6 +94,46 @@
   .p-res .part-badge{ flex:none; font-size:12px; padding:0 6px; }
   .p-res .wh{ margin-left:auto; flex:none; font-size:12px; color:var(--muted); text-align:right; max-width:44%; }
   @media (max-width:560px){ .p-res a{ flex-wrap:wrap; row-gap:2px; } .p-res .wh{ margin-left:36px; max-width:none; text-align:left; width:calc(100% - 36px); } }
+  /* 最初の画面の見本：言葉を選ぶと見た目が変わる */
+  .p-try{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:0; max-width:760px; margin:0 0 22px; border:1px solid var(--border); border-radius:14px; background:var(--surface); overflow:hidden; }
+  .p-try .pick{ padding:14px 16px; display:flex; flex-direction:column; gap:8px; }
+  .p-try h2{ margin:0; font-size:15px; font-weight:900; }
+  .p-try .chips{ display:flex; flex-wrap:wrap; gap:6px; }
+  .p-try .chips button{ border:1px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:8px; padding:4px 10px; font:500 13px var(--font); cursor:pointer; min-height:30px; }
+  .p-try .chips button[aria-pressed="true"]{ background:var(--text); color:var(--bg); border-color:var(--text); font-weight:700; }
+  .p-try .say{ margin:0; font-size:13px; color:var(--muted); }
+  .p-try .say b{ color:var(--text); }
+  .p-try .row{ display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; font-size:13px; }
+  .p-try .view{ display:grid; place-items:center; padding:22px 16px; min-height:190px; transition:background .3s; }
+  .p-try .card{ width:min(220px, 100%); padding:16px; transition:all .35s; font-size:13px; }
+  .p-try .card b{ display:block; font-size:15px; margin-bottom:2px; }
+  .p-try .card span{ display:block; margin-bottom:10px; opacity:.8; }
+  .p-try .card i{ display:inline-block; font-style:normal; font-weight:700; padding:6px 14px; }
+  .p-try .view.flat{ background:#e8eefc; } .p-try .flat .card{ background:#fff; color:#1b2a4a; border-radius:8px; } .p-try .flat .card i{ background:#2f5bd3; color:#fff; border-radius:6px; }
+  .p-try .view.glass{ background:linear-gradient(135deg, #b0174f, #4b3fd1 60%, #0b6e99); } .p-try .glass .card{ background:rgb(255 255 255 / .14); color:#fff; border:1px solid rgb(255 255 255 / .45); border-radius:16px; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); } .p-try .glass .card i{ background:#fff; color:#3b2fb5; border-radius:999px; }
+  .p-try .view.neu{ background:#e4e8ee; } .p-try .neu .card{ background:#e4e8ee; color:#3c4656; border-radius:18px; box-shadow:8px 8px 16px #c2c8d2, -8px -8px 16px #ffffff; } .p-try .neu .card i{ color:#3c4656; border-radius:12px; box-shadow:4px 4px 8px #c2c8d2, -4px -4px 8px #fff; }
+  .p-try .view.brutal{ background:#fff4d6; } .p-try .brutal .card{ background:#fff; color:#000; border:3px solid #000; border-radius:0; box-shadow:6px 6px 0 #000; font-family:var(--mono); } .p-try .brutal .card i{ background:#ffde59; color:#000; border:2px solid #000; }
+  .p-try .view.mini{ background:#fafafa; } .p-try .mini .card{ background:transparent; color:#111; border-top:1px solid #111; border-radius:0; padding-left:0; padding-right:0; } .p-try .mini .card i{ padding:0; border-bottom:1px solid #111; }
+  @media (max-width:640px){ .p-try{ grid-template-columns:1fr; } .p-try .view{ min-height:150px; padding:16px; } }
+  @media (prefers-reduced-motion: reduce){ .p-try .card, .p-try .view{ transition:none; } }
+  /* スマホでは一覧を短くする：カードは題名と「ここですること」だけ。区分の説明も短く */
+  @media (max-width:640px){
+    .p-hero{ padding:28px 0 18px; }
+    .p-hero .glow{ display:none; }
+    .p-card{ padding:12px 14px; gap:6px; }
+    .p-card p, .p-card .tabs-mini, .p-card .rel, .p-card .grp{ display:none; }
+    .p-card .ic{ width:34px; height:34px; font-size:16px; border-radius:10px; }
+    .p-card h4{ font-size:15px; }
+    .p-card .use{ padding:4px 8px; font-size:12.5px; } .p-card .use b{ display:none; }
+    .p-grid{ gap:8px; }
+    .p-parts > a{ padding:10px 12px; } .p-parts .act, .p-parts .who{ display:none; }
+    .p-area > h3{ margin:12px 2px 6px; }
+    .p-sec.dev{ display:none; }
+    .p-find .hint, .p-flow{ display:none; }
+    .p-parts{ gap:6px; } .p-parts > a > span{ display:none; } .p-parts .t{ font-size:14px; }
+    .p-hero .lead{ font-size:14.5px; }
+    .p-try .say:first-of-type{ display:none; }
+  }
 </style>
 </head>
 <body>
@@ -116,6 +156,16 @@
   <a class="p-start" href="start.html"><b>🔰 はじめての方へ</b><span>3つの区分の使い分け・何から読めばいいかはこちら →</span></a>
   <div class="p-find"><input id="find" type="search" placeholder="全辞典から探す（例：モーダル、イージング、CORS、逆光）" aria-label="全辞典を横断検索" autocomplete="off"><p class="hint">全部の辞典の項目をまとめて検索できます。日本語でも英語でも。<kbd>/</kbd> キーで入力欄へ移動します。</p></div>
   <div class="p-res" id="res" aria-live="polite"></div>
+  <section class="p-try" aria-labelledby="try-h">
+    <div class="pick">
+      <h2 id="try-h">言葉ひとつで、見た目が変わる</h2>
+      <p class="say">デザインの名前を選んでみてください。AIにも、この名前で頼めます。</p>
+      <div class="chips" role="group" aria-label="デザインの名前" id="try-chips"></div>
+      <p class="say" id="try-say" aria-live="polite"></p>
+      <div class="row"><button class="copy" type="button" id="try-copy">指示文をコピー</button><a href="web-design.html#style">ほかのスタイルも見る（Webデザイン辞典）</a></div>
+    </div>
+    <div class="view" id="try-view"><div class="card"><b>週末の料理教室</b><span>残り3席・土曜 10:00</span><i>予約する</i></div></div>
+  </section>
   <div class="stats" id="stats"></div>
 </div></section>
 
@@ -138,7 +188,7 @@
     </div>
   </section>
 
-  <section class="p-sec">
+  <section class="p-sec dev">
     <h3>フォルダの構成（辞典を追加するときに）</h3>
     <p>新しい辞典は「HTMLを1つ」＋「data/ にデータを1つ」追加し、<code>assets/dict.js</code> の一覧（DICTS）に1行足すと、このページとメニューに表示されます。どの区分に入るかは、その行の <code>group</code>（分野）で決まります。</p>
     <div class="p-tree">VibeCodingDictionary/
@@ -204,6 +254,21 @@
     'resources.html':['アイコン','イラスト','写真','動画','音','フォント','3D','ゲーム素材','参考サイト','ツール','AI生成素材'],
   };
   const LIVE = { 'teamwork.html':'LIVE', 'mobile-ui.html':'LIVE', 'web-basics.html':'LIVE', 'spreadsheet.html':'LIVE', 'html-css.html':'LIVE', 'deploy.html':'LIVE', 'ai-daily.html':'GUIDE', 'accessibility.html':'LIVE', 'licenses.html':'CHECK', 'code-reading.html':'STEP', 'data-analysis.html':'LIVE', 'start.html':'START', 'ai-basics.html':'LIVE', 'motion-math.html':'LIVE', 'image-prompts.html':'LIVE', 'ux-writing.html':'LIVE','3d.html':'3D', 'dataviz.html':'LIVE', 'automation.html':'LIVE', 'app-distribution.html':'LIVE', 'payments.html':'LIVE', 'testing.html':'TEST', 'ai-workflow.html':'LIVE', 'ai-integration.html':'LIVE', 'security.html':'LIVE', 'database.html':'SQL', 'git-terminal.html':'LIVE', 'motion.html':'LIVE', 'web-design.html':'LIVE', 'ui-components.html':'LIVE', 'color-typography.html':'LIVE', 'video.html':'LIVE', 'sound.html':'SOUND', 'game-dev.html':'LIVE', 'free-api.html':'API', 'release.html':'CHECK' };
+  // 最初の画面の見本
+  const TRY = [
+    ['flat', 'フラットデザイン', '影や立体感を使わず、平らな色の面で見せる'],
+    ['glass', 'グラスモーフィズム', '背景を、すりガラス越しのように透かして見せる'],
+    ['neu', 'ニューモーフィズム', '背景と同じ色の面を、光と影で浮き上がらせる'],
+    ['brutal', 'ブルータリズム', '太い線と影、飾らない文字で、わざと荒く見せる'],
+    ['mini', 'ミニマル', '線と余白だけで、要素を最小限にする'],
+  ];
+  const tryView = document.getElementById('try-view'), traySay = document.getElementById('try-say'), chips = document.getElementById('try-chips');
+  let tryCur = 0;
+  const tryPrompt = () => 'このカードを「' + TRY[tryCur][1] + '」のデザインにしてください。' + TRY[tryCur][2] + '見た目にし、文字は読みやすいコントラストを保ってください。';
+  const pickTry = (i) => { tryCur = i; tryView.className = 'view ' + TRY[i][0]; [...chips.children].forEach((b, j) => b.setAttribute('aria-pressed', String(i === j))); traySay.innerHTML = '<b>' + TRY[i][1] + '</b>：' + TRY[i][2] + '。'; };
+  TRY.forEach((t, i) => chips.append(h('button', { type:'button', 'aria-pressed':'false', onclick:() => pickTry(i) }, t[1])));
+  document.getElementById('try-copy').addEventListener('click', () => VD.copyText(tryPrompt()));
+  pickTry(1);
   const all = VD.DICTS.concat(VD.EXTRA);
   const grid = document.getElementById('grid'), filter = document.getElementById('filter'), empty = document.getElementById('empty');
   document.getElementById('stats').append(
