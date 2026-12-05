@@ -1,0 +1,15 @@
+# push と Pull Request のたびに、公開前の自動点検（ネット不要の分）を動かす
+name: check
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: ページ・リンク・検索データ・学習コースの点検
+        run: node tools/check.js
+      - name: 文字の色のコントラスト
+        run: node tools/check-contrast.js

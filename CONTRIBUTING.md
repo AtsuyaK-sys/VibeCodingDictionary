@@ -85,6 +85,15 @@ GitHub 上で **Pull Request** を作ると、変更の差分をページ単位�
 node tools/build-search-index.js   # assets/search-index.js が更新される
 ```
 
+**辞典を足したとき・説明（DICTS の desc）を変えたとき**は、各ページの説明文と sitemap.xml も作り直します。
+
+```bash
+node tools/update-heads.js   # <head> の説明文・OGP・ファビコンと noscript、sitemap.xml・robots.txt
+node tools/check.js          # まとめて点検（GitHub でも push のたびに自動で動く）
+```
+
+フッターの更新日は `assets/dict.js` の `UPDATED` 1か所で管理しています。内容を更新したら書き換えます。
+
 ## コミットメッセージ
 
 先頭にページ名を付けます。あとから「このページの変更だけ」を探しやすくなります。

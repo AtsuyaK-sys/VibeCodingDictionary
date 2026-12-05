@@ -26,6 +26,11 @@
 (function(){
 'use strict';
 
+/* ---- 更新日（フッターに出す日付は、ここ1か所で管理する） ---- */
+const UPDATED = '2026年12月5日';
+const REPO = 'https://github.com/AtsuyaK-sys/VibeCodingDictionary';
+const REPORT_URL = REPO + '/issues/new?template=mistake.yml';
+
 /* ---- テーマ（ページ描画前に適用してちらつきを防ぐ） ---- */
 const THEME_KEY = 'vd-theme';
 try{
@@ -225,8 +230,10 @@ function topbar(opts){
 }
 function footer(){
   return h('footer', { class:'foot' }, h('div', { class:'wrap' },
-    h('span', null, 'Vibe Coding 辞典 — 2026年10月版'),
-    h('span', null, '料金・無料枠・仕様は変わることがあります。使う前に公式情報を確認してください。')));
+    h('span', null, 'Vibe Coding 辞典 — ' + UPDATED + ' 更新'),
+    h('span', null, '料金・無料枠・仕様は変わることがあります。使う前に公式情報を確認してください。'),
+    h('span', null, 'AIを使って作り、見本はパソコンの Chrome 系ブラウザで動きを確かめています。スマホの実機と読み上げソフトでは確かめていません。'),
+    h('span', { class:'foot-links' }, h('a', { href:'about.html' }, 'この辞典について'), h('a', { href:REPORT_URL, target:'_blank', rel:'noopener' }, '誤りを知らせる ↗'))));
 }
 function toTop(){
   const b = h('button', { class:'to-top', type:'button', title:'ページ上部へ', onclick:() => scrollTo({ top:0, behavior:'smooth' }) }, '↑');
@@ -314,6 +321,14 @@ function renderItem(it, layout){
     const out = h('div', { hidden:true });
     const btn = h('button', { class:'try-btn', type:'button', onclick: () => runTry(it.try, out) }, it.try.label || '▶ 実際に呼び出す');
     body.append(btn, out);
+  }
+  // 出典と確認日（変わりやすい情報に付ける）、確認の程度（未確認のことがあれば書く）
+  if (it.source || it.checked || it.verify){
+    const src = [].concat(it.source || []);
+    body.append(h('p', { class:'checked' },
+      it.checked ? h('span', null, '確認日：' + it.checked) : null,
+      src.length ? h('span', null, '出典：', src.map((x, i) => [i ? '・' : '', Array.isArray(x) ? h('a', { href:x[1], target:'_blank', rel:'noopener' }, x[0]) : x])) : null,
+      it.verify ? h('span', { class:'verify' }, '確認の程度：' + it.verify) : null));
   }
   const links = [];
   if (it.url) links.push(['公式・詳細 ↗', it.url]);
@@ -584,5 +599,5 @@ function canvas(el, w, hgt){
   return { c, ctx, w, h: hgt };
 }
 
-window.VD = { render, switcher, h, copyText, copyBtn, codeBlock, toast, loop, canvas, DICTS, EXTRA, GROUPS, PARTS, partOf, dictOf, partBadge, toggleTheme, tone, toneStyle, contrast, setAccent };
+window.VD = { UPDATED, REPO, REPORT_URL, render, switcher, h, copyText, copyBtn, codeBlock, toast, loop, canvas, DICTS, EXTRA, GROUPS, PARTS, partOf, dictOf, partBadge, toggleTheme, tone, toneStyle, contrast, setAccent };
 })();
