@@ -199,12 +199,16 @@ function topbar(opts){
   const here = location.pathname.split('/').pop() || 'index.html';
   const pop = h('nav', { class:'dict-pop', id:'dict-pop', 'aria-label':'辞典の一覧' });
   pop.append(h('a', { href:'index.html', class: here === 'index.html' ? 'cur' : null }, h('span', { class:'ic' }, '⌂'), '辞典トップ（ポータル）'));
+  pop.append(h('a', { href:'progress.html', class: here === 'progress.html' ? 'cur' : null }, h('span', { class:'ic' }, '✓'), '学習の記録'));
+  // 今いる区分以外には other を付ける（学習コースの段階で「今の区分だけ開く」ときに使う）
+  const herePart = partOf(dictOf(here));
   PARTS.forEach(p => {
+    const other = herePart && herePart !== p ? 'other' : null;
     pop.append(h('a', { class:'part', href:'index.html#' + p.id, style:'--c:' + p.color }, partBadge(p), h('span', null, p.name)));
     p.groups.forEach(g => {
-      pop.append(h('div', { class:'grp' }, g));
+      pop.append(h('div', { class:'grp' + (other ? ' other' : '') }, g));
       DICTS.concat(EXTRA).filter(d => d.group === g).forEach(d => {
-        pop.append(h('a', { href:d.file, class: d.file === here ? 'cur' : null, title:d.use, target: d.external ? '_blank' : null }, h('span', { class:'ic' }, d.icon), d.short));
+        pop.append(h('a', { href:d.file, class: [d.file === here ? 'cur' : '', other || ''].join(' ').trim() || null, title:d.use, target: d.external ? '_blank' : null }, h('span', { class:'ic' }, d.icon), d.short));
       });
     });
   });
@@ -246,6 +250,25 @@ function leadBlock(html){
   const p = h('p', { class:'lead', html });
   const more = h('button', { class:'lead-more', type:'button', 'aria-expanded':'false', onclick:() => { const on = p.classList.toggle('open'); more.setAttribute('aria-expanded', String(on)); more.textContent = on ? '閉じる' : '続きを読む'; } }, '続きを読む');
   return h('div', { class:'lead-box' }, p, more);
+}
+
+// 文中の「→」に印を付ける（学習コースの段階で控えめにするため。見た目は最初は変わらない）
+function markArrows(el){
+  const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode:(n) => n.nodeValue.includes('→') && n.parentElement.closest('.desc, .intro, .sec-note, .lead, .note') && !n.parentElement.closest('code, pre, .stage, .prompt, button') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+  const list = []; while (w.nextNode()) list.push(w.currentNode);
+  list.forEach(n => { const f = document.createDocumentFragment(); n.nodeValue.split('→').forEach((t, i) => { if (i) f.append(h('span', { class:'vd-arrow' }, '→')); if (t) f.append(t); }); n.replaceWith(f); });
+}
+// 読み終えたあとの「次の1冊」（同じ区分の中で次の辞典）
+function nextBook(){
+  const d = dictOf(location.pathname.split('/').pop()), p = partOf(d);
+  if (!d || !p) return null;
+  const list = DICTS.filter(x => partOf(x) === p), i = list.indexOf(d);
+  const nx = list[i + 1] || (p.id === 'main' ? DICTS.find(x => partOf(x) && partOf(x).id === 'base') : list[0]);
+  if (!nx || nx === d) return null;
+  return h('aside', { class:'next-book', 'aria-label':'次の1冊' }, h('div', { class:'wrap' },
+    h('p', { class:'nb-lbl' }, '次の1冊'),
+    h('a', { href:nx.file }, h('b', null, nx.title), h('span', null, nx.use)),
+    h('p', { class:'nb-sub' }, h('a', { href:'index.html#' + p.id }, partBadge(p), ' ' + p.name + 'の一覧へ'), h('a', { href:'progress.html' }, '学習の記録'))));
 }
 
 /* ---- 項目 ---- */
@@ -448,7 +471,12 @@ function render(cfg){
     let count = 0;
     (tab.sections || []).forEach((sec, si) => {
       const s = h('div', { class:'sec' });
-      if (sec.title) s.append(h('h3', { class:'sec-title' }, h('span', { class:'no' }, String(si + 1).padStart(2, '0')), h('span', { html: sec.title })));
+      if (sec.title){
+        // 「触って理解する」のような決まり文句の見出しには、中身の名前の見出しも用意しておく（学習コースの段階で切り替える）
+        const generic = /^(触って|動かして|試して)(理解|確かめ|みる)/.test(strip(sec.title)) && sec.items && sec.items.length;
+        s.append(h('h3', { class:'sec-title' }, h('span', { class:'no' }, String(si + 1).padStart(2, '0')),
+          generic ? [h('span', { class:'vd-generic', html: sec.title }), h('span', { class:'vd-specific' }, '見本：' + sec.items.slice(0, 3).map(it => strip(it.name).trim()).join('・') + (sec.items.length > 3 ? ' ほか' : ''))] : h('span', { html: sec.title })));
+      }
       if (sec.note) s.append(h('p', { class:'sec-note', html: sec.note }));
       if (sec.custom){
         const c = h('div', { class:'custom-block' });
@@ -507,8 +535,10 @@ function render(cfg){
     cfg.howto ? h('details', { class:'howto-d', open: matchMedia('(min-width: 641px)').matches }, h('summary', null, 'この辞典の使い方'),
       h('div', { class:'howto' }, cfg.howto.map(x => h('div', null, h('b', null, x[0]), h('span', { html:x[1] }))))) : null));
 
-  document.body.append(hero, nav, main, footer(), toTop());
+  document.body.append(hero, nav, main, nextBook(), footer(), toTop());
   tabEdges();
+  markArrows(document.body);
+  if (window.LEARN) window.LEARN.mount({ hero });
 
   function mountPanel(p){
     if (p.mounted) return;
