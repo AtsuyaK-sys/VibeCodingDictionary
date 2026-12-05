@@ -120,6 +120,7 @@
 [data-learn-fx~="boxes"] .grid.cards .item:not(:has(.stage)), [data-learn-fx~="boxes"] .grid.rows .item{ border-color:transparent; border-top-color:var(--border); border-radius:0; background:transparent; }
 [data-learn-fx~="boxes"] .grid.cards .item:not(:has(.stage)) .item-body{ padding-left:2px; padding-right:2px; }
 [data-learn-fx~="boxes"] .item.row .term{ background:transparent; }
+[data-learn-fx~="boxes"] .howto div{ border-color:transparent; border-top-color:var(--border); border-radius:0; background:transparent; padding-left:0; }
 
 /* rhythm … A-16 … 余白に強弱を付け、題名と最初の節を見せ場にする */
 [data-learn-fx~="rhythm"] .hero{ padding:60px 0 34px; }
