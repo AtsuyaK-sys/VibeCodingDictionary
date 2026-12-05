@@ -18,7 +18,7 @@
 .mb-ph > div{ position:absolute; left:0; right:0; display:flex; align-items:center; justify-content:center; text-align:center; box-sizing:border-box; transition:top .25s, height .25s; overflow:hidden; }
 .mb-ph .bar{ background:color-mix(in srgb, var(--text) 12%, var(--surface)); color:var(--muted); z-index:3; font-size:9px; }
 .mb-ph .page{ background:color-mix(in srgb, var(--accent) 14%, var(--surface)); border:2px dashed var(--accent); z-index:1; }
-.mb-ph .btn{ background:var(--accent); color:#fff; font-weight:800; z-index:2; }
+.mb-ph .btn{ background:var(--accent); color:var(--accent-ink); font-weight:800; z-index:2; }
 .mb-ph .kb{ background:color-mix(in srgb, var(--text) 24%, var(--surface)); z-index:4; font-weight:700; }
 .mb-side{ flex:1 1 0; min-width:0; max-width:300px; display:flex; flex-direction:column; gap:6px; overflow:auto; }
 @media (max-width:420px){ .mb-phwrap{ flex-direction:column; align-items:center; } .mb-phwrap .mb-ph{ flex:1; min-height:0; height:auto; max-width:100%; } .mb-phwrap .mb-side{ flex:none; width:100%; max-width:none; overflow:visible; } }
@@ -28,7 +28,7 @@
 .mb-code{ margin:0; font:11.5px/1.55 var(--mono); background:var(--code-bg); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:6px 9px; white-space:pre-wrap; overflow-wrap:anywhere; font-variant-ligatures:none; }
 /* 列・コンテナ */
 .mb-grid{ display:grid; background:color-mix(in srgb, var(--accent) 10%, transparent); border-radius:8px; align-content:start; }
-.mb-grid > i{ font:700 11px var(--mono); background:var(--accent); color:#fff; border-radius:6px; height:34px; display:grid; place-items:center; font-style:normal; min-width:0; }
+.mb-grid > i{ font:700 11px var(--mono); background:var(--accent); color:var(--accent-ink); border-radius:6px; height:34px; display:grid; place-items:center; font-style:normal; min-width:0; }
 .mb-box{ margin:0 auto; max-width:100%; box-sizing:border-box; border:1.5px dashed var(--border-strong); border-radius:8px; padding:8px; overflow:hidden; }
 .mb-cq{ container-type:inline-size; }
 .mb-card{ display:flex; flex-direction:column; gap:8px; background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px; font-size:12px; }
@@ -41,7 +41,7 @@
 .mb-tgt i{ position:absolute; border-radius:6px; background:color-mix(in srgb, var(--ok) 75%, #000); color:#fff; display:grid; place-items:center; font:700 10px var(--font); font-style:normal; }
 .mb-tgt i.ng{ background:var(--bad); } .mb-tgt u{ position:absolute; border:1.5px dashed var(--stage-ink); border-radius:50%; width:24px; height:24px; box-sizing:border-box; pointer-events:none; }
 .mb-tap{ position:relative; flex:1; min-height:0; border-radius:8px; background:var(--surface); border:1px solid var(--border); overflow:hidden; user-select:none; touch-action:manipulation; }
-.mb-tap button{ position:absolute; border:0; background:var(--accent); color:#fff; border-radius:6px; padding:0; cursor:pointer; }
+.mb-tap button{ position:absolute; border:0; background:var(--accent); color:var(--accent-ink); border-radius:6px; padding:0; cursor:pointer; }
 .mb-pad{ flex:1; min-height:0; border-radius:10px; border:1.5px dashed var(--border-strong); background:var(--surface); color:var(--text); display:grid; place-items:center; text-align:center; font-size:12px; touch-action:none; user-select:none; cursor:pointer; padding:8px; }
 .mb-swrow{ position:relative; border-radius:10px; overflow:hidden; background:var(--bad); color:#fff; font-weight:800; height:54px; flex:none; display:flex; align-items:center; justify-content:flex-end; padding-right:14px; box-sizing:border-box; }
 .mb-swrow .fg{ position:absolute; inset:0; background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:10px; display:flex; align-items:center; gap:8px; padding:0 8px 0 12px; touch-action:pan-y; cursor:grab; user-select:none; transition:transform .2s; box-sizing:border-box; font-weight:700; }
@@ -52,7 +52,7 @@
 /* 入力 */
 .mb-kb{ display:flex; flex-direction:column; gap:4px; background:color-mix(in srgb, var(--stage-ink) 12%, transparent); padding:6px; border-radius:10px; }
 .mb-kb > div{ display:flex; gap:4px; justify-content:center; } .mb-kb span{ flex:1 1 0; min-width:0; max-width:56px; text-align:center; background:var(--surface); color:var(--text); border-radius:5px; padding:6px 0; font:700 11.5px var(--mono); overflow:hidden; }
-.mb-kb span.w{ flex:2.4 1 0; max-width:none; } .mb-kb span.hl{ background:var(--accent); color:#fff; }
+.mb-kb span.w{ flex:2.4 1 0; max-width:none; } .mb-kb span.hl{ background:var(--accent); color:var(--accent-ink); }
 .mb-form{ display:flex; flex-direction:column; gap:7px; background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:10px; font-size:12px; overflow:auto; min-height:0; }
 .mb-form label{ display:flex; flex-direction:column; gap:2px; font-size:11.5px; font-weight:700; }
 .mb-form input{ font:16px var(--font); padding:8px 9px; border:1px solid var(--border-strong); border-radius:8px; background:var(--surface); color:var(--text); min-width:0; width:100%; box-sizing:border-box; }

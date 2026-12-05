@@ -13,7 +13,7 @@
 /* 次の言葉の確率 */
 .lm-gen{ font:15px/1.7 var(--font); background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px 11px; min-height:44px; }
 .lm-gen .new{ background:var(--accent-soft); color:var(--accent); border-radius:4px; padding:0 2px; animation:lmPop .35s; }
-@keyframes lmPop{ from{ background:var(--accent); color:#fff; } }
+@keyframes lmPop{ from{ background:var(--accent); color:var(--accent-ink); } }
 .lm-probs{ display:flex; flex-direction:column; gap:3px; }
 .lm-probs div{ display:grid; grid-template-columns:70px 1fr 44px; gap:6px; align-items:center; font-size:12px; }
 .lm-probs div i{ display:block; height:14px; border-radius:4px; background:var(--accent); opacity:.75; transition:width .3s; }
@@ -29,7 +29,7 @@
 /* チャットと送られる配列 */
 .lm-chat{ display:flex; flex-direction:column; gap:5px; overflow:auto; min-height:0; }
 .lm-chat .b{ max-width:85%; padding:6px 10px; border-radius:12px; font-size:12px; line-height:1.55; }
-.lm-chat .u{ align-self:flex-end; background:var(--accent); color:#fff; border-bottom-right-radius:4px; }
+.lm-chat .u{ align-self:flex-end; background:var(--accent); color:var(--accent-ink); border-bottom-right-radius:4px; }
 .lm-chat .a{ align-self:flex-start; background:var(--surface); border:1px solid var(--border); border-bottom-left-radius:4px; }
 .lm-chat .sys{ align-self:center; font-size:10.5px; color:var(--muted); background:transparent; }
 .lm-req{ font:10.5px/1.5 var(--mono); background:#0f172a; color:#e2e8f0; border-radius:8px; padding:6px 8px; overflow:auto; min-height:0; white-space:pre-wrap; }
@@ -49,7 +49,7 @@
 /* RAGのパイプライン */
 .lm-pipe{ display:flex; flex-wrap:wrap; gap:4px; align-items:center; }
 .lm-pipe span{ font:800 11px var(--font); padding:5px 8px; border-radius:8px; background:var(--surface); border:1.5px solid var(--border); color:var(--muted); transition:.25s; }
-.lm-pipe span.on{ background:var(--accent); border-color:var(--accent); color:#fff; transform:scale(1.05); }
+.lm-pipe span.on{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); transform:scale(1.05); }
 .lm-pipe span.done{ border-color:var(--accent-line); color:var(--stage-ink); }
 .lm-pipe i{ font-style:normal; color:var(--faint); font-weight:900; }
 
@@ -109,7 +109,7 @@
 /* 3つの作り方（単発・ワークフロー・エージェント） */
 .lm-tier{ display:flex; align-items:center; justify-content:center; gap:5px; flex-wrap:wrap; }
 .lm-tier .n{ padding:6px 9px; border-radius:9px; background:var(--surface); border:1.5px solid var(--border-strong); font:800 11px var(--font); }
-.lm-tier .n.ai{ background:var(--accent); border-color:var(--accent); color:#fff; }
+.lm-tier .n.ai{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
 .lm-tier .n.tool{ border-color:var(--warn); }
 .lm-tier i{ font-style:normal; color:var(--muted); font-weight:900; }
 @media (max-width:420px){ .lm-two{ grid-template-columns:1fr; } .lm-calc{ grid-template-columns:84px 1fr 64px; } .lm-stats div b, .lm-total div b{ font-size:14px; } }

@@ -5,7 +5,7 @@
 .ad-sits{ display:flex; flex-direction:column; gap:4px; }
 .ad-chips{ display:flex; flex-wrap:wrap; gap:4px; }
 .ad-chip{ border:1.5px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:999px; padding:3px 10px; font:700 11.5px var(--font); cursor:pointer; }
-.ad-chip.on{ border-color:var(--accent); background:var(--accent); color:#fff; }
+.ad-chip.on{ border-color:var(--accent); background:var(--accent); color:var(--accent-ink); }
 .ad-rt{ display:flex; gap:8px; flex:1; min-height:0; }
 .ad-list{ flex:0 0 42%; display:flex; flex-direction:column; gap:4px; overflow:auto; min-height:0; }
 .ad-route{ text-align:left; border:1.5px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:10px; padding:6px 9px; font:12px/1.45 var(--font); cursor:pointer; position:relative; transition:opacity .2s, border-color .2s; }

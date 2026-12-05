@@ -2,7 +2,7 @@
 .pb{ position:absolute; inset:0; display:flex; flex-direction:column; gap:7px; padding:10px 12px; font-size:12.5px; color:var(--stage-ink); }
 .pb-seg{ display:flex; flex-wrap:wrap; gap:3px; }
 .pb-seg button{ border:1px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:8px; padding:3px 9px; font:700 11.5px var(--font); cursor:pointer; }
-.pb-seg button.on{ background:var(--accent); border-color:var(--accent); color:#fff; }
+.pb-seg button.on{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
 .pb-two{ display:grid; grid-template-columns:1fr 1fr; gap:8px; flex:1; min-height:0; }
 .pb-two > div{ display:flex; flex-direction:column; gap:4px; min-height:0; }
 .pb-lbl{ font-size:11px; font-weight:800; color:var(--muted); }
@@ -33,5 +33,5 @@
 .pb-steps pre{ margin:4px 0 0; font:11.5px/1.55 var(--mono); background:var(--code-bg); border-radius:7px; padding:5px 8px; white-space:pre-wrap; overflow-wrap:anywhere; }
 .pb-nav{ display:flex; gap:6px; align-items:center; }
 .pb-nav button{ border:1px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:8px; padding:3px 10px; font:700 11.5px var(--font); cursor:pointer; }
-.pb-nav button.pri{ background:var(--accent); border-color:var(--accent); color:#fff; }
+.pb-nav button.pri{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
 .pb-nav span{ margin-left:auto; font:700 11px var(--mono); color:var(--muted); }

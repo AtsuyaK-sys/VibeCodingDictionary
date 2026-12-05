@@ -5,7 +5,7 @@
 .mo-row{ display:flex; gap:12px; align-items:center; justify-content:center; flex-wrap:wrap; }
 .mo-col{ display:flex; flex-direction:column; gap:10px; align-items:center; }
 .mo-lbl{ font-size:11px; color:var(--muted); }
-.mo-btn{ position:relative; border:0; font:700 14px var(--font); color:#fff; background:var(--accent); padding:11px 20px; border-radius:12px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; overflow:hidden; -webkit-tap-highlight-color:transparent; user-select:none; white-space:nowrap; }
+.mo-btn{ position:relative; border:0; font:700 14px var(--font); color:var(--accent-ink); background:var(--accent); padding:11px 20px; border-radius:12px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; overflow:hidden; -webkit-tap-highlight-color:transparent; user-select:none; white-space:nowrap; }
 .mo-btn.sm{ font-size:12.5px; padding:7px 14px; border-radius:10px; }
 .mo-btn.ghost{ background:var(--surface); color:var(--text); box-shadow:inset 0 0 0 1px var(--border-strong); }
 .mo-btn svg, .mo-ic{ width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
@@ -69,7 +69,7 @@
 .mo-cartdemo .cart svg{ width:24px; height:24px; }
 .mo-cartdemo .cart.bump{ animation:moBump .45s cubic-bezier(.3,.7,.4,1); }
 @keyframes moBump{ 30%{ transform:scale(1.18) rotate(-6deg); } 60%{ transform:scale(.95) rotate(3deg); } }
-.mo-cartdemo .badge{ position:absolute; top:-6px; right:-6px; min-width:20px; height:20px; padding:0 5px; border-radius:10px; background:var(--accent); color:#fff; font:700 11px/20px var(--mono); text-align:center; }
+.mo-cartdemo .badge{ position:absolute; top:-6px; right:-6px; min-width:20px; height:20px; padding:0 5px; border-radius:10px; background:var(--accent); color:var(--accent-ink); font:700 11px/20px var(--mono); text-align:center; }
 .mo-fly{ position:absolute; left:0; top:0; z-index:5; pointer-events:none; }
 .mo-fly i{ display:block; width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; background:linear-gradient(135deg, #c026d3, #fb7185); box-shadow:0 4px 10px rgba(0,0,0,.25); }
 
@@ -117,7 +117,7 @@
 .mo-slide{ position:relative; width:min(270px, 92%); height:54px; border-radius:27px; background:var(--surface); border:1px solid var(--border-strong); overflow:hidden; touch-action:none; user-select:none; }
 .mo-slide .fill{ position:absolute; left:0; top:0; bottom:0; width:54px; background:color-mix(in srgb, var(--accent) 22%, var(--surface)); border-radius:27px; }
 .mo-slide .txt{ position:absolute; inset:0; display:grid; place-items:center; font-weight:700; font-size:13.5px; padding-left:30px; background:linear-gradient(110deg, var(--muted) 40%, var(--text) 50%, var(--muted) 60%); background-size:250% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation:moShine 2.4s linear infinite; }
-.mo-slide .knob{ position:absolute; left:5px; top:5px; width:44px; height:44px; border-radius:22px; border:0; background:var(--accent); color:#fff; font-size:18px; cursor:grab; box-shadow:0 3px 8px rgba(0,0,0,.2); }
+.mo-slide .knob{ position:absolute; left:5px; top:5px; width:44px; height:44px; border-radius:22px; border:0; background:var(--accent); color:var(--accent-ink); font-size:18px; cursor:grab; box-shadow:0 3px 8px rgba(0,0,0,.2); }
 .mo-slide.done{ background:#16a34a; border-color:#16a34a; }
 .mo-slide.done .txt{ color:#fff; background:none; -webkit-text-fill-color:#fff; animation:none; padding-left:0; }
 .mo-slide.done .fill{ opacity:0; }
@@ -372,7 +372,7 @@
 .mo-bs i{ height:56px; border-radius:12px; background:var(--accent); opacity:0; filter:blur(10px); transform:translateY(18px) scale(.96); transition:opacity .6s, filter .6s, transform .6s cubic-bezier(.2,.8,.2,1); transition-delay:calc(var(--i) * 70ms); }
 .mo-bs.in i{ opacity:1; filter:blur(0); transform:none; }
 .mo-colsec{ min-height:190px; display:grid; place-items:center; font-size:22px; font-weight:900; }
-.mo-vel .c{ height:70px; margin:12px 16px; border-radius:14px; background:var(--accent); display:grid; place-items:center; color:#fff; font-weight:800; will-change:transform; }
+.mo-vel .c{ height:70px; margin:12px 16px; border-radius:14px; background:var(--accent); display:grid; place-items:center; color:var(--accent-ink); font-weight:800; will-change:transform; }
 .mo-band{ position:sticky; top:0; z-index:2; overflow:hidden; white-space:nowrap; background:var(--text); color:var(--bg); padding:8px 0; font:900 20px var(--font); }
 .mo-band > div{ display:inline-block; will-change:transform; }
 .mo-gather .stick{ position:sticky; top:0; display:flex; flex-direction:column; justify-content:center; align-items:center; overflow:hidden; font-size:28px; font-weight:900; }

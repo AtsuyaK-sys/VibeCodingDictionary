@@ -57,7 +57,7 @@
 .cr-out span.new{ color:var(--accent); font-weight:700; }
 .cr-out span.err{ color:var(--bad); font-weight:700; }
 .cr-note{ font-size:12px; min-height:3.2em; }
-.cr-note .no{ display:inline-grid; place-items:center; min-width:1.6em; height:1.6em; border-radius:999px; background:var(--accent); color:#fff; font:800 10.5px var(--mono); margin-right:6px; padding:0 4px; }
+.cr-note .no{ display:inline-grid; place-items:center; min-width:1.6em; height:1.6em; border-radius:999px; background:var(--accent); color:var(--accent-ink); font:800 10.5px var(--mono); margin-right:6px; padding:0 4px; }
 .cr-note code, .cr-res code{ font-size:11px; padding:0 3px; border-radius:4px; background:var(--code-bg); }
 @container cr (min-width:540px){
   .cr-tw{ grid-template-columns:minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows:minmax(0, 1fr); gap:8px; }
@@ -89,7 +89,7 @@
 .cr-json .key{ color:var(--muted); }
 .cr-json button{ font:inherit; border:0; background:color-mix(in srgb, var(--accent) 9%, transparent); color:var(--text); border-radius:4px; padding:0 4px; cursor:pointer; }
 .cr-json button:hover{ background:color-mix(in srgb, var(--accent) 22%, transparent); }
-.cr-json button.on{ background:var(--accent); color:#fff; }
+.cr-json button.on{ background:var(--accent); color:var(--accent-ink); }
 .cr-json button.s{ color:var(--cr-s); } .cr-json button.n{ color:var(--cr-n); }
 .cr-json button.on.s, .cr-json button.on.n{ color:#fff; }
 .cr-res{ font-size:12px; }
