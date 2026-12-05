@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>この辞典について | Vibe Coding 辞典</title>
+<!-- vd:head -->
+<meta name="description" content="Vibe Coding 辞典の作り方（AIの利用と人の確認の範囲）、確認の程度、誤りの知らせ方、学習の記録の保存のしかた、ライセンス。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vibe Coding 辞典">
+<meta property="og:title" content="この辞典について | Vibe Coding 辞典">
+<meta property="og:description" content="Vibe Coding 辞典の作り方（AIの利用と人の確認の範囲）、確認の程度、誤りの知らせ方、学習の記録の保存のしかた、ライセンス。">
+<meta property="og:url" content="https://atsuyak-sys.github.io/VibeCodingDictionary/about.html">
+<meta property="og:image" content="https://atsuyak-sys.github.io/VibeCodingDictionary/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1a1a1e">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<!-- /vd:head -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="assets/dict.css">
+<style>
+  .ab{ max-width:780px; padding:40px 0 60px; }
+  .ab h1{ font-size:clamp(26px, 4vw, 34px); margin:0 0 10px; font-weight:900; }
+  .ab h2{ font-size:19px; margin:36px 0 8px; font-weight:900; }
+  .ab p, .ab li{ color:var(--text); }
+  .ab .lead{ color:var(--muted); }
+  .ab table{ width:100%; border-collapse:collapse; font-size:14px; margin:8px 0; }
+  .ab th, .ab td{ text-align:left; padding:8px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+  .ab th{ font-size:13px; color:var(--muted); width:32%; }
+  .ab .yes{ color:var(--ok); font-weight:700; } .ab .no{ color:var(--warn); font-weight:700; }
+</style>
+</head>
+<body data-vd-nojs="1">
+<!-- vd:nojs（このページは JavaScript なしでも読める） -->
+<a class="skip-link" href="#main">本文へ移動</a>
+<header class="topbar"><div class="wrap"><a class="brand" href="index.html"><span class="brand-mark">VC</span><span class="brand-text">Vibe Coding 辞典</span></a></div></header>
+<main id="main" tabindex="-1"><div class="wrap ab">
+  <h1>この辞典について</h1>
+  <p class="lead">Vibe Coding 辞典が、どうやって作られ、どこまで確かめてあるかをまとめたページです。使う前に一度読んでおくと、情報との付き合い方が分かります。</p>
+
+  <h2 id="how">作り方：AIを使って作っています</h2>
+  <p>この辞典の文章・見本・指示文の多くは、AI（Claude）と一緒に作りました。人は、何を載せるか・どう分けるかを決め、出来上がりを見て直すよう頼んでいます。</p>
+  <p>AIは、もっともらしい間違いを書くことがあります。料金・法律・サービスの仕様など、<strong>大事なことを決める前には、必ず公式の情報を確かめてください。</strong></p>
+
+  <h2 id="checked">確認の程度</h2>
+  <table>
+    <tr><th>確かめていること</th><td><span class="yes">○</span> パソコンの Chrome 系ブラウザ（Edge）で全ページを開き、エラーが出ないこと・横にはみ出さないこと（幅 320px と 1000px）。<br><span class="yes">○</span> 文字の色のコントラスト（4.5:1 以上）を計算で確認。<br><span class="yes">○</span> 学習コースの課題の答え合わせを、プログラムで確認。</td></tr>
+    <tr><th>確かめていないこと</th><td><span class="no">△</span> スマホの実機（iPhone・Android）での表示と操作。<br><span class="no">△</span> 読み上げソフト（スクリーンリーダー）での読まれ方。<br><span class="no">△</span> Safari・Firefox での表示。<br><span class="no">△</span> 外部リンクがすべて生きているか（点検用の道具 <code>tools/check-links.js</code> はあります）。</td></tr>
+    <tr><th>変わりやすい情報</th><td>料金・無料枠・モデル名・法律は、項目に「○年○月時点」「確認日」を書いています。書いていない項目は、確認日が分からないものとして扱ってください。</td></tr>
+    <tr><th>仮の数字</th><td>計算の見本（料金の計算機・予定の見積もりなど）の数字は、しくみを見せるための例です。実際の請求額や期間の予測には使わないでください。</td></tr>
+  </table>
+
+  <h2 id="report">誤りを見つけたら</h2>
+  <p>説明の誤り・古い情報・動かない見本・リンク切れは、<a href="https://github.com/AtsuyaK-sys/VibeCodingDictionary/issues/new?template=mistake.yml" target="_blank" rel="noopener">GitHub の「誤り・リンク切れを知らせる」</a>から知らせてください（GitHub のアカウントが必要です）。書いた内容は公開されるので、個人情報は書かないでください。どのページの下にも同じ入口があります。</p>
+
+  <h2 id="storage">このブラウザに保存するもの</h2>
+  <p>次のものは、<strong>あなたのブラウザの中だけ</strong>に保存します。どこにも送りません。</p>
+  <ul>
+    <li>明るい画面・暗い画面の切り替え</li>
+    <li>チェックリストのチェック（公開・品質チェック辞典など）</li>
+    <li>学習コースの進み具合（学習の記録の画面で、見る・書き出す・消すことができます）</li>
+  </ul>
+
+  <h2 id="parts">外から読み込む部品</h2>
+  <p>文字の書体（Google Fonts）と、一部の見本の部品（three.js・sql.js・Leaflet など）は、インターネットから読み込みます。ネットにつながっていないと、その見本は動きません。</p>
+
+  <h2 id="license">ライセンス</h2>
+  <p><a href="https://github.com/AtsuyaK-sys/VibeCodingDictionary/blob/main/LICENSE" target="_blank" rel="noopener">MIT ライセンス</a>です。だれでも自由に使え、書き換えて配ることもできます。ほかの人の文章・画像・コードは写して入れていません（外部の部品は同梱せず、読み込んで使っています）。</p>
+</div></main>
+<footer class="foot"><div class="wrap"><span>Vibe Coding 辞典</span><span class="foot-links"><a href="index.html">辞典の一覧へ</a><a href="https://github.com/AtsuyaK-sys/VibeCodingDictionary" target="_blank" rel="noopener">GitHub ↗</a></span></div></footer>
+</body>
+</html>
