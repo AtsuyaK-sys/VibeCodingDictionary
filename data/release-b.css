@@ -10,5 +10,5 @@
 .rb-steps small{ color:var(--muted); }
 .rb-nav{ display:flex; gap:6px; align-items:center; }
 .rb-nav button{ border:1px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:8px; padding:3px 10px; font:700 11.5px var(--font); cursor:pointer; }
-.rb-nav button.pri{ background:var(--accent); border-color:var(--accent); color:#fff; }
+.rb-nav button.pri{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
 .rb-nav span{ margin-left:auto; font:700 11px var(--mono); color:var(--muted); }

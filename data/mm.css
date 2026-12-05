@@ -22,7 +22,7 @@
 .mm-sp p{ margin:6px 0 110px; color:var(--muted); font-size:12px; }
 .mm-sp p:last-child{ margin-bottom:0; }
 .mm-rv{ height:100px; border-radius:12px; margin:0 0 60px; display:grid; place-items:center; color:#fff; font-weight:800; }
-.mm-off{ position:absolute; left:0; top:0; width:32px; height:32px; display:grid; place-items:center; font-size:17px; color:#fff; background:var(--accent); border-radius:8px; offset-anchor:center; animation:mm-fly 3s ease-in-out infinite alternate; }
+.mm-off{ position:absolute; left:0; top:0; width:32px; height:32px; display:grid; place-items:center; font-size:17px; color:var(--accent-ink); background:var(--accent); border-radius:8px; offset-anchor:center; animation:mm-fly 3s ease-in-out infinite alternate; }
 @keyframes mm-fly{ from{ offset-distance:0%; } to{ offset-distance:100%; } }
 @media (prefers-reduced-motion:reduce){ .mm-off{ animation-duration:12s; } }
 .mm-cards div{ aspect-ratio:1; border-radius:10px; display:grid; place-items:center; color:#fff; font:800 15px var(--mono); }

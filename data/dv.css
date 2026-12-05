@@ -84,7 +84,7 @@
 /* ダッシュボードの配置図 */
 .dv-layout{ display:grid; gap:5px; flex:1; min-height:0; }
 .dv-layout > div{ border-radius:7px; background:var(--dv-surface); border:1px solid var(--dv-ring); display:grid; place-items:center; font-size:10.5px; color:var(--dv-ink2); font-weight:700; text-align:center; padding:3px; position:relative; min-height:0; overflow:hidden; }
-.dv-layout > div b{ position:absolute; left:4px; top:3px; width:16px; height:16px; border-radius:50%; background:var(--accent); color:#fff; font-size:9.5px; display:grid; place-items:center; }
+.dv-layout > div b{ position:absolute; left:4px; top:3px; width:16px; height:16px; border-radius:50%; background:var(--accent); color:var(--accent-ink); font-size:9.5px; display:grid; place-items:center; }
 .dv-funnel div{ display:flex; align-items:center; gap:8px; font-size:11.5px; }
 .dv-funnel i{ display:block; height:22px; border-radius:4px; background:var(--dv1); }
 .dv-funnel span{ white-space:nowrap; }

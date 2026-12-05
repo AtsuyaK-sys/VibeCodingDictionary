@@ -18,7 +18,7 @@
 .tg-in button{ margin-left:auto; border:0; border-radius:7px; padding:4px 10px; font:700 11.5px var(--font); }
 .tg-right{ display:flex; flex-direction:column; gap:5px; min-height:0; }
 .tg-code{ margin:0; flex:1; min-height:0; overflow:auto; font:10.5px/1.5 var(--mono); background:var(--code-bg); border:1px solid var(--border); border-radius:8px; padding:6px 8px; white-space:pre; color:var(--text); }
-.tg-btn{ align-self:flex-start; border:0; border-radius:8px; padding:4px 10px; background:var(--accent); color:#fff; font:700 11.5px var(--font); cursor:pointer; }
+.tg-btn{ align-self:flex-start; border:0; border-radius:8px; padding:4px 10px; background:var(--accent); color:var(--accent-ink); font:700 11.5px var(--font); cursor:pointer; }
 .tg-chk{ display:flex; flex-wrap:wrap; gap:4px; }
 .tg-chk span{ font:700 10.5px var(--font); border-radius:999px; padding:1px 8px; }
 .tg-chk .ok{ background:color-mix(in srgb, var(--ok) 14%, var(--surface)); color:var(--ok); }

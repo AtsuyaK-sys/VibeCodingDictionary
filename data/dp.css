@@ -16,7 +16,7 @@
 /* 道の選び方（ルート） */
 .dp-chips{ display:flex; flex-wrap:wrap; gap:4px; }
 .dp-chip{ border:1.5px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:999px; padding:3px 10px; font:700 11.5px var(--font); cursor:pointer; }
-.dp-chip.on{ background:var(--accent); border-color:var(--accent); color:#fff; }
+.dp-chip.on{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
 .dp-cards{ flex:1; min-height:0; overflow:auto; display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:6px; align-content:start; }
 .dp-card{ border:1.5px solid var(--border); background:var(--surface); border-radius:10px; padding:7px 9px; font-size:11.5px; line-height:1.55; color:var(--text); transition:opacity .2s, border-color .2s; }
 .dp-card b{ font-size:13px; display:block; }

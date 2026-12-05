@@ -25,13 +25,13 @@
   .p-card:hover{ text-decoration:none; transform:translateY(-3px); box-shadow:0 14px 34px rgb(0 0 0 / .1); border-color:color-mix(in srgb, var(--c) 45%, var(--border)); }
   .p-card::before{ content:""; position:absolute; left:0; top:0; right:0; height:4px; background:var(--c); }
   .p-card .top{ display:flex; align-items:center; gap:12px; }
-  .p-card .ic{ width:42px; height:42px; border-radius:12px; display:grid; place-items:center; font-size:19px; color:#fff; background:var(--c); flex:none; box-shadow:0 6px 16px color-mix(in srgb, var(--c) 35%, transparent); }
+  .p-card .ic{ width:42px; height:42px; border-radius:12px; display:grid; place-items:center; font-size:19px; color:var(--c-ink, #fff); background:var(--c); flex:none; box-shadow:0 6px 16px color-mix(in srgb, var(--c) 35%, transparent); }
   .p-card h4{ margin:0; font-size:16.5px; line-height:1.35; }
-  .p-card .grp{ display:flex; flex-wrap:wrap; gap:2px 6px; align-items:center; font:600 11px var(--font); color:var(--muted); margin-bottom:2px; }
+  .p-card .grp{ display:flex; flex-wrap:wrap; gap:2px 6px; align-items:center; font:600 12px var(--font); color:var(--muted); margin-bottom:2px; }
   .p-card p{ margin:0; font-size:13px; color:var(--muted); }
   .p-card .tabs-mini{ display:flex; flex-wrap:wrap; gap:4px; margin-top:auto; }
-  .p-card .tabs-mini span{ font-size:11px; padding:1px 8px; border-radius:999px; background:var(--surface-2); border:1px solid var(--border); color:var(--muted); }
-  .p-card .live{ position:absolute; right:14px; top:16px; font:700 10px var(--mono); color:var(--c); border:1px solid color-mix(in srgb, var(--c) 40%, var(--border)); border-radius:999px; padding:1px 8px; }
+  .p-card .tabs-mini span{ font-size:12px; padding:1px 8px; border-radius:999px; background:var(--surface-2); border:1px solid var(--border); color:var(--muted); }
+  .p-card .live{ position:absolute; right:14px; top:16px; font:700 12px var(--mono); color:var(--c); border:1px solid color-mix(in srgb, var(--c) 40%, var(--border)); border-radius:999px; padding:1px 8px; }
   .p-sec{ margin:44px 0 12px; }
   .p-sec h3{ font-size:19px; margin:0 0 4px; font-weight:900; }
   .p-sec p{ color:var(--muted); margin:0 0 14px; font-size:13.5px; }
@@ -53,7 +53,7 @@
   .p-parts > a{ display:flex; flex-direction:column; gap:6px; padding:14px 16px; border-radius:16px; background:var(--surface); border:1.5px solid color-mix(in srgb, var(--c) 40%, var(--border)); border-top:6px solid var(--c); color:var(--text); font-size:13px; line-height:1.65; }
   .p-parts > a:hover{ text-decoration:none; border-color:var(--c); }
   .p-parts .t{ display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; font-size:15.5px; font-weight:900; } .p-parts .t em{ margin-left:auto; font:700 12px var(--mono); color:var(--muted); }
-  .p-parts .act{ font-size:12.5px; padding:6px 10px; border-radius:9px; background:color-mix(in srgb, var(--c) 9%, var(--surface)); } .p-parts .act b{ display:block; font-size:11px; color:var(--muted); }
+  .p-parts .act{ font-size:12.5px; padding:6px 10px; border-radius:9px; background:color-mix(in srgb, var(--c) 9%, var(--surface)); } .p-parts .act b{ display:block; font-size:12px; color:var(--muted); }
   .p-parts .who{ margin-top:auto; font-size:12px; color:var(--muted); }
   .p-flow{ display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; margin:0 0 22px; font-size:13px; color:var(--muted); }
   .p-flow a{ display:inline-flex; gap:6px; align-items:center; padding:5px 11px; border-radius:999px; background:var(--surface); border:1px solid var(--border); color:var(--text); } .p-flow a:hover{ text-decoration:none; border-color:var(--border-strong); }
@@ -62,12 +62,12 @@
   .p-part > .hd{ display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; padding:12px 16px; border-radius:14px; background:color-mix(in srgb, var(--c) 9%, var(--surface)); border-left:6px solid var(--c); margin-bottom:6px; }
   .p-part > .hd h2{ margin:0; font-size:20px; font-weight:900; } .p-part > .hd p{ flex-basis:100%; margin:0; font-size:13px; color:var(--muted); } .p-part > .hd em{ font:700 12px var(--mono); color:var(--muted); }
   .p-area > h3{ margin:18px 2px 8px; font-size:14.5px; font-weight:800; color:var(--muted); } .p-area > h3 b{ color:var(--c); margin-right:6px; }
-  .p-card .use{ font-size:13px; line-height:1.6; padding:6px 10px; border-radius:9px; background:color-mix(in srgb, var(--pc) 9%, var(--surface)); } .p-card .use b{ display:block; font-size:11px; color:var(--muted); font-weight:700; }
+  .p-card .use{ font-size:13px; line-height:1.6; padding:6px 10px; border-radius:9px; background:color-mix(in srgb, var(--pc) 9%, var(--surface)); } .p-card .use b{ display:block; font-size:12px; color:var(--muted); font-weight:700; }
   .p-card .rel{ font-size:12px; color:var(--muted); }
   /* 全辞典の横断検索 */
   .p-find{ position:relative; max-width:760px; margin:0 0 14px; }
   .p-find input{ width:100%; border:1.5px solid var(--border-strong); background:var(--surface); border-radius:14px; padding:13px 16px 13px 46px; font:500 15.5px var(--font); color:var(--text); box-shadow:0 6px 20px rgb(0 0 0 / .06); }
-  .p-find input:focus{ outline:none; border-color:var(--accent); box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); }
+  .p-find input:focus{ border-color:var(--accent); box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); }
   .p-find::before{ content:"⌕"; position:absolute; left:16px; top:8px; font-size:21px; color:var(--muted); pointer-events:none; }
   .p-find .hint{ font-size:12px; color:var(--muted); margin:6px 2px 0; }
   .p-res{ max-width:760px; margin:0 0 18px; display:none; background:var(--surface); border:1px solid var(--border); border-radius:14px; overflow:hidden; position:relative; }
@@ -75,16 +75,17 @@
   .p-res .cnt, .p-res .more{ padding:8px 14px; font-size:12px; color:var(--muted); background:var(--surface-2); }
   .p-res .cnt{ border-bottom:1px solid var(--border); }
   .p-res a{ display:flex; gap:10px; align-items:center; padding:9px 14px; color:var(--text); border-bottom:1px solid var(--border); font-size:13.5px; }
-  .p-res a:hover, .p-res a:focus-visible{ background:var(--surface-2); text-decoration:none; outline:none; }
-  .p-res .ic{ width:26px; height:26px; border-radius:8px; display:grid; place-items:center; color:#fff; font-size:13px; flex:none; background:var(--c); }
+  .p-res a:hover, .p-res a:focus-visible{ background:var(--surface-2); text-decoration:none; }
+  .p-res .ic{ width:26px; height:26px; border-radius:8px; display:grid; place-items:center; color:var(--c-ink, #fff); font-size:13px; flex:none; background:var(--c); }
   .p-res .nm{ font-weight:700; min-width:0; overflow-wrap:anywhere; }
   .p-res .en{ color:var(--muted); font:400 12px var(--mono); margin-left:8px; }
-  .p-res .part-badge{ flex:none; font-size:10.5px; padding:0 6px; }
-  .p-res .wh{ margin-left:auto; flex:none; font-size:11.5px; color:var(--muted); text-align:right; max-width:44%; }
+  .p-res .part-badge{ flex:none; font-size:12px; padding:0 6px; }
+  .p-res .wh{ margin-left:auto; flex:none; font-size:12px; color:var(--muted); text-align:right; max-width:44%; }
   @media (max-width:560px){ .p-res a{ flex-wrap:wrap; row-gap:2px; } .p-res .wh{ margin-left:36px; max-width:none; text-align:left; width:calc(100% - 36px); } }
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">本文へ移動</a>
 <script src="assets/dict.js"></script>
 <header class="topbar"><div class="wrap">
   <a class="brand" href="index.html"><span class="brand-mark">VC</span><span class="brand-text">Vibe Coding 辞典</span></a>
@@ -103,7 +104,7 @@
   <div class="stats" id="stats"></div>
 </div></section>
 
-<main><div class="wrap">
+<main id="main" tabindex="-1"><div class="wrap">
   <div class="p-parts" id="parts" aria-label="3つの区分"></div>
   <div class="p-flow" id="flow"></div>
   <div class="p-filter" role="group" aria-label="区分でしぼり込む" id="filter"></div>
@@ -214,7 +215,7 @@
     p.groups.forEach(g => {
       const area = h('div', { class:'p-area' }, h('h3', null, h('b', null, p.mark), g)), list = h('div', { class:'p-grid' });
       all.filter(d => d.group === g).forEach(d => {
-        const a = h('a', { class:'p-card', href:d.file, style:'--c:' + (d.accent || '#6d4cff') + ';--pc:' + p.color, target: d.external ? '_blank' : null },
+        const a = h('a', { class:'p-card', href:d.file, style:VD.toneStyle(d.accent || '#6d4cff') + ';--pc:' + p.color, target: d.external ? '_blank' : null },
           LIVE[d.file] ? h('span', { class:'live' }, LIVE[d.file]) : (d.external ? h('span', { class:'live' }, 'PDF') : null),
           h('div', { class:'top' }, h('span', { class:'ic' }, d.icon), h('div', null, h('div', { class:'grp' }, VD.partBadge(p), g), h('h4', null, d.title))),
           h('div', { class:'use' }, h('b', null, 'ここですること'), d.use),
@@ -271,7 +272,7 @@
     hits.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
     res.append(h('div', { class:'cnt' }, hits.length ? `${hits.length} 件見つかりました` + (hits.length > MAX ? `（上の ${MAX} 件を表示。言葉を足すと絞り込めます）` : '') : '見つかりませんでした。別の言い方や英語でも試してみてください。'));
     hits.slice(0, MAX).forEach(([, , i]) => { const e = IDX.e[i], d = IDX.dicts[e[0]], tab = d[4][e[1]];
-      res.append(h('a', { href:`${d[0]}?q=${encodeURIComponent(e[2])}#${encodeURIComponent(tab[0])}`, style:'--c:' + d[3] }, h('span', { class:'ic' }, d[2]), h('span', { class:'nm' }, e[2], e[3] ? h('span', { class:'en' }, e[3]) : null), VD.partBadge(VD.partOf(VD.dictOf(d[0]))), h('span', { class:'wh' }, d[1] + ' › ' + tab[1]))); });
+      res.append(h('a', { href:`${d[0]}?q=${encodeURIComponent(e[2])}#${encodeURIComponent(tab[0])}`, style:VD.toneStyle(d[3]) }, h('span', { class:'ic' }, d[2]), h('span', { class:'nm' }, e[2], e[3] ? h('span', { class:'en' }, e[3]) : null), VD.partBadge(VD.partOf(VD.dictOf(d[0]))), h('span', { class:'wh' }, d[1] + ' › ' + tab[1]))); });
   }
   const failed = () => { res.classList.add('on'); res.textContent = ''; res.append(h('div', { class:'cnt' }, '検索用のデータを読み込めませんでした。各辞典の中の検索欄をお使いください。')); };
   find.addEventListener('input', () => loadIndex().then(show, failed));
