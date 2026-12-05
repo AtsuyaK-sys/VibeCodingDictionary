@@ -1,0 +1,176 @@
+/* =========================================================
+   Vibe Coding 辞典 — 学習コースの見た目
+   1. コースの画面（題名の下の「学習コース」）
+   2. 段階で入る共通の改善（html[data-learn-fx~="名前"]）。どの辞典のコースでも使える。
+      読みやすさ・キーボード操作などの直しは dict.css にあり、段階に関係なくいつも有効。
+   ========================================================= */
+
+/* ---------- 1. コースの画面 ---------- */
+.learn{ margin-top:18px; max-width:880px; border:1px solid var(--border-strong); border-radius:12px; background:var(--surface); padding:12px 14px; font-size:14px; }
+.learn-head{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; }
+.learn-head h2{ margin:0; font-size:15px; font-weight:900; }
+.learn-prog{ font-size:13px; color:var(--muted); }
+.learn-dots{ display:inline-flex; gap:4px; }
+.learn-dots i{ width:18px; height:6px; border-radius:3px; background:var(--border-strong); }
+.learn-dots i.on{ background:var(--accent); }
+.learn-open{ margin-left:auto; border:1px solid var(--accent); background:var(--accent); color:var(--accent-ink); border-radius:8px; padding:5px 14px; font-weight:700; font-size:13.5px; cursor:pointer; min-height:32px; }
+.learn-view{ margin-top:10px; padding-top:10px; border-top:1px dashed var(--border); }
+.learn-row{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }
+.learn-lbl{ font-size:12.5px; font-weight:700; color:var(--muted); }
+.learn-seg{ display:flex; flex-wrap:wrap; gap:4px; }
+.learn-seg button{ border:1px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:6px; padding:3px 9px; font-size:12.5px; cursor:pointer; min-height:28px; }
+.learn-seg button.mine{ border-color:var(--accent); }
+.learn-seg button[aria-pressed="true"]{ background:var(--text); color:var(--bg); border-color:var(--text); font-weight:700; }
+.learn-back{ border:0; background:none; color:var(--accent); text-decoration:underline; text-underline-offset:3px; cursor:pointer; font-size:12.5px; min-height:24px; }
+.learn-info{ margin:8px 0 0; display:flex; flex-direction:column; gap:2px; font-size:13px; color:var(--muted); }
+.learn-info b{ color:var(--text); }
+.learn-full{ display:flex; gap:6px; align-items:center; margin-top:6px; font-size:12.5px; color:var(--muted); cursor:pointer; min-height:24px; }
+.learn-full input{ width:18px; height:18px; accent-color:var(--accent); }
+.learn-body{ margin-top:12px; padding-top:12px; border-top:1px solid var(--border); }
+.learn-intro{ margin:0 0 10px; color:var(--muted); }
+.learn-steps{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
+.learn-step{ border:1px solid var(--border); border-radius:10px; padding:10px 12px; background:var(--surface-2); }
+.learn-step.next{ border-color:var(--accent); background:var(--surface); }
+.learn-step h3{ margin:0 0 4px; font-size:14.5px; display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; }
+.learn-step .no{ font-size:12px; color:var(--accent); font-weight:700; }
+.learn-step .when{ font-size:12px; color:var(--ok); font-weight:400; }
+.learn-step p{ margin:4px 0; font-size:13.5px; }
+.learn-read{ display:flex; flex-wrap:wrap; gap:2px 12px; }
+.learn-read a{ text-decoration:underline; text-underline-offset:3px; min-height:24px; display:inline-flex; align-items:center; }
+.learn-change, .learn-lock, .learn-done{ color:var(--muted); }
+.learn-done{ color:var(--ok); }
+.lt-task{ margin-top:8px; padding:10px; border-radius:8px; background:var(--surface-2); border:1px solid var(--border); }
+.lt-q{ font-weight:700; }
+.lt-opts{ display:flex; flex-direction:column; gap:4px; margin:6px 0; }
+.lt-opt{ display:flex; gap:8px; align-items:flex-start; padding:6px 8px; border-radius:6px; border:1px solid var(--border); background:var(--surface); cursor:pointer; font-size:13.5px; min-height:32px; }
+.lt-opt input{ margin-top:4px; flex:none; width:16px; height:16px; accent-color:var(--accent); }
+.lt-order{ margin:6px 0; padding-left:1.6em; display:flex; flex-direction:column; gap:4px; }
+.lt-order li{ padding:4px 6px 4px 8px; border:1px solid var(--border); border-radius:6px; background:var(--surface); font-size:13.5px; }
+.lt-order li{ display:list-item; }
+.lt-order li > span:first-child{ display:inline; }
+.lt-mv{ float:right; display:inline-flex; gap:4px; margin-left:8px; }
+.lt-mv button{ width:30px; height:28px; border:1px solid var(--border-strong); border-radius:6px; background:var(--surface-2); cursor:pointer; }
+.lt-mv button[disabled]{ opacity:.35; cursor:default; }
+.lt-in{ width:100%; font:14px var(--font); padding:8px 10px; border:1px solid var(--border-strong); border-radius:8px; background:var(--surface); color:var(--text); margin:6px 0; }
+.lt-row{ display:flex; gap:8px; margin-top:4px; }
+.lt-check{ border:1px solid var(--text); background:var(--text); color:var(--bg); border-radius:8px; padding:5px 14px; font-weight:700; cursor:pointer; min-height:32px; }
+.lt-fb{ margin:6px 0 0; font-size:13.5px; }
+.lt-fb:empty{ display:none; }
+.lt-fb.ok{ color:var(--ok); } .lt-fb.ng{ color:var(--bad); }
+.lt-fb.ok b, .lt-fb.ng b{ margin-right:6px; }
+.learn-finish{ margin-top:12px; padding:12px; border-radius:10px; border:1px solid var(--ok); }
+.learn-finish h3{ margin:0 0 4px; font-size:15px; }
+.learn-finish a{ margin-right:12px; text-decoration:underline; }
+.learn-note{ margin:10px 0 0; font-size:12.5px; color:var(--muted); display:flex; flex-wrap:wrap; gap:2px 10px; }
+.learn-note a{ text-decoration:underline; }
+@media (max-width:640px){
+  .learn{ padding:10px 12px; }
+  .learn-open{ margin-left:0; }
+}
+
+/* 段階が変わった瞬間だけ、色と余白をゆっくり変える（動きを減らす設定のときは変えない） */
+.learn-anim body, .learn-anim .hero, .learn-anim .topbar, .learn-anim .tabs, .learn-anim .item, .learn-anim .sec, .learn-anim .hero h1, .learn-anim .panel-title{
+  transition:background-color .6s, color .6s, border-color .6s, padding .6s, margin .6s, font-size .6s, letter-spacing .6s, box-shadow .6s;
+}
+@media (prefers-reduced-motion: reduce){ .learn-anim *{ transition:none !important; } }
+
+/* ---------- 2. 段階で入る共通の改善 ----------
+   名前（fx）  … 対応する Issue … 何が変わるか */
+
+/* eyebrow … A-01 … 題名の上の、英大文字・等幅の飾りの小見出しを外す（区分の印は情報なので残す） */
+[data-learn-fx~="eyebrow"] .hero .eyebrow{ display:none; }
+
+/* sec-no … A-08 … 順番でない節の「01・02」を外す */
+[data-learn-fx~="sec-no"] .sec-title .no{ display:none; }
+
+/* bold … A-12 … 1つの説明の中で太字は最初の1か所だけにする */
+[data-learn-fx~="bold"] :is(.desc, .intro, .lead, .sec-note, .sw-info .desc) :is(b, strong) ~ :is(b, strong){ font-weight:inherit; color:inherit; }
+[data-learn-fx~="bold"] .lead b:first-of-type{ color:var(--text); }
+
+/* arrows … A-14 … 文中の「→」を控えめにする（流れの図やコードの中は変えない） */
+[data-learn-fx~="arrows"] .vd-arrow{ color:var(--faint); font-size:.82em; padding:0 .1em; }
+
+/* headings … A-13 … 「触って理解する」などの決まり文句の見出しを、見本の中身の名前に置きかえる（learn.js が用意） */
+[data-learn-fx~="headings"] .sec-title .vd-generic{ display:none; }
+.sec-title .vd-specific{ display:none; }
+[data-learn-fx~="headings"] .sec-title .vd-specific{ display:inline; }
+
+/* en … A-20 … 英語の副題を、等幅の飾りから控えめな注記にする（検索には残る） */
+[data-learn-fx~="en"] .item .en, [data-learn-fx~="en"] .sw-info .en{ font-family:var(--font); font-size:12px; color:var(--faint); letter-spacing:0; }
+
+/* tab-icons … A-10 … タブの絵文字アイコンを外し、文字だけのタブにする */
+[data-learn-fx~="tab-icons"] .tab > span:not(.n){ display:none; }
+
+/* pills … A-04 / A-18 … 意味のない丸い札をやめ、件数は文字で、札は角を小さく */
+[data-learn-fx~="pills"] .hero .stats{ gap:4px 16px; }
+[data-learn-fx~="pills"] .hero .stat{ border:0; background:none; padding:0; border-radius:0; }
+[data-learn-fx~="pills"] .tab .n{ border:0; background:none; padding:0; }
+[data-learn-fx~="pills"] .tag{ border-radius:4px; }
+[data-learn-fx~="pills"] .dict-menu > button, [data-learn-fx~="pills"] .search input{ border-radius:8px; }
+
+/* glass … A-07 … 上の帯とタブのすりガラスをやめ、背景色で区切る */
+[data-learn-fx~="glass"] .topbar, [data-learn-fx~="glass"] .tabs{ backdrop-filter:none; -webkit-backdrop-filter:none; background:var(--bg); }
+
+/* stripe … A-09 … 左だけ色帯の囲みをやめ、種類ごとの形にする */
+[data-learn-fx~="stripe"] .prompt{ border-left-width:1px; border-style:solid; border-radius:8px; background:transparent; }
+[data-learn-fx~="stripe"] .prompt-head span::before{ content:"› "; }
+[data-learn-fx~="stripe"] .hero .doing{ border-left:0; border-radius:0; background:none; padding:0 0 0 0; border-top:2px solid var(--c); padding-top:8px; }
+
+/* boxes … A-03 … 見本の無い項目は箱で囲まず、線と余白で区切る */
+[data-learn-fx~="boxes"] .grid.cards .item:not(:has(.stage)), [data-learn-fx~="boxes"] .grid.rows .item{ border-color:transparent; border-top-color:var(--border); border-radius:0; background:transparent; }
+[data-learn-fx~="boxes"] .grid.cards .item:not(:has(.stage)) .item-body{ padding-left:2px; padding-right:2px; }
+[data-learn-fx~="boxes"] .item.row .term{ background:transparent; }
+
+/* rhythm … A-16 … 余白に強弱を付け、題名と最初の節を見せ場にする */
+[data-learn-fx~="rhythm"] .hero{ padding:60px 0 34px; }
+[data-learn-fx~="rhythm"] .hero h1{ font-size:clamp(30px, 5vw, 50px); letter-spacing:-.02em; margin-bottom:16px; }
+[data-learn-fx~="rhythm"] .panel{ padding-top:40px; }
+[data-learn-fx~="rhythm"] .panel-title{ font-size:30px; }
+[data-learn-fx~="rhythm"] .sec{ margin-top:52px; }
+[data-learn-fx~="rhythm"] .sec:first-of-type{ margin-top:18px; }
+[data-learn-fx~="rhythm"] .grid{ gap:20px; }
+@media (max-width:640px){
+  [data-learn-fx~="rhythm"] .hero{ padding:26px 0 18px; }
+  [data-learn-fx~="rhythm"] .panel-title{ font-size:24px; }
+  [data-learn-fx~="rhythm"] .sec{ margin-top:36px; }
+}
+
+/* type … A-15 … 見出しの字詰め（palt）と行の高さ、文字の大きさの段階をそろえる */
+[data-learn-fx~="type"] :is(h1, h2, h3, h4){ font-feature-settings:"palt"; }
+[data-learn-fx~="type"] .hero h1{ line-height:1.2; }
+[data-learn-fx~="type"] .panel-title{ line-height:1.3; letter-spacing:.01em; }
+[data-learn-fx~="type"] .sec-title{ font-size:19px; letter-spacing:.02em; }
+[data-learn-fx~="type"] .item h4{ font-size:16px; }
+[data-learn-fx~="type"] .desc, [data-learn-fx~="type"] .sec-note{ font-size:14px; line-height:1.8; }
+[data-learn-fx~="type"] .intro, [data-learn-fx~="type"] .lead-box .lead{ max-width:40em; line-height:1.85; }
+
+/* bg … A-05 … 生成り色の背景をやめ、少し青みのある明るい灰色にする（暗い画面も少し青みに） */
+:root[data-learn-fx~="bg"]{ --bg:#f7f8fa; --surface-2:#f2f4f7; --stage:#eceef2; --border:#e2e5ea; --border-strong:#c9ced6; --code-bg:#eff1f4; }
+:root[data-theme="dark"][data-learn-fx~="bg"]{ --bg:#121417; --surface:#181b1f; --surface-2:#1d2025; --stage:#22262c; --border:#2a2e35; --border-strong:#3a3f48; --code-bg:#1d2025; }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"])[data-learn-fx~="bg"]{ --bg:#121417; --surface:#181b1f; --surface-2:#1d2025; --stage:#22262c; --border:#2a2e35; --border-strong:#3a3f48; --code-bg:#1d2025; } }
+
+/* accent-calm … A-11 … 辞典の色を使う場所を、選択中のタブ・リンク・ボタンだけに絞る */
+[data-learn-fx~="accent-calm"] .sec-title .no, [data-learn-fx~="accent-calm"] .prompt-head span, [data-learn-fx~="accent-calm"] .hero .eyebrow{ color:var(--muted); }
+[data-learn-fx~="accent-calm"] .tab[aria-selected="true"] .n{ color:var(--muted); border-color:var(--border); }
+[data-learn-fx~="accent-calm"] .prompt{ border-color:var(--border-strong); background:var(--surface); }
+[data-learn-fx~="accent-calm"] .note.point b:first-child{ background:var(--surface-2); color:var(--text); }
+
+/* menu … B-24 … 辞典メニューで、今いる区分だけを開き、ほかの区分は見出しだけにする */
+[data-learn-fx~="menu"] .dict-pop .other{ display:none; }
+
+/* compact … スマホで項目の並びを短くする（スマホUI辞典のコース） */
+@media (max-width:640px){
+  [data-learn-fx~="compact"] .grid{ gap:10px; }
+  [data-learn-fx~="compact"] .item-body{ padding:10px 12px 12px; gap:6px; }
+  [data-learn-fx~="compact"] .item .en{ display:none; }
+  [data-learn-fx~="compact"] .stage{ height:calc(var(--stage-h) * .85); }
+  [data-learn-fx~="compact"] .panel{ padding-top:18px; }
+  [data-learn-fx~="compact"] .intro{ margin-bottom:12px; }
+}
+/* スマホでは、コースを開くまで「見た目の段階」をたたんでおく（最初の項目を遠ざけないため） */
+.learn-vmini{ display:none; border:1px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:6px; padding:3px 8px; font-size:12.5px; cursor:pointer; min-height:28px; }
+@media (max-width:640px){
+  .learn-vmini{ display:inline-block; }
+  .learn:not(.open):not(.vopen) .learn-view{ display:none; }
+  .learn-dots{ display:none; }
+}

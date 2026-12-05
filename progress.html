@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学習の記録 | Vibe Coding 辞典</title>
+<!-- vd:head -->
+<meta name="description" content="学習コースの進み具合。記録はこのブラウザの中にだけ保存されます。書き出し・読み込み・削除もここでできます。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vibe Coding 辞典">
+<meta property="og:title" content="学習の記録 | Vibe Coding 辞典">
+<meta property="og:description" content="学習コースの進み具合。記録はこのブラウザの中にだけ保存されます。書き出し・読み込み・削除もここでできます。">
+<meta property="og:url" content="https://atsuyak-sys.github.io/VibeCodingDictionary/progress.html">
+<meta property="og:image" content="https://atsuyak-sys.github.io/VibeCodingDictionary/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1a1a1e">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<!-- /vd:head -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="assets/dict.css">
+<link rel="stylesheet" href="assets/learn.css">
+<style>
+  .pg{ max-width:880px; padding:36px 0 40px; }
+  .pg h1{ font-size:clamp(26px, 4vw, 34px); margin:0 0 8px; font-weight:900; }
+  .pg .lead{ color:var(--muted); margin:0 0 18px; }
+  .pg h2{ font-size:18px; margin:30px 0 8px; font-weight:900; }
+  .pg-sum{ display:flex; flex-wrap:wrap; gap:6px 18px; font-size:14px; margin:0 0 14px; }
+  .pg-list{ display:flex; flex-direction:column; gap:8px; }
+  .pg-row{ display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:4px 14px; align-items:center; padding:10px 14px; border:1px solid var(--border); border-radius:10px; background:var(--surface); }
+  .pg-row h3{ margin:0; font-size:15px; display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; }
+  .pg-row .bar{ grid-column:1 / -1; height:8px; border-radius:4px; background:var(--surface-2); border:1px solid var(--border); overflow:hidden; }
+  .pg-row .bar i{ display:block; height:100%; background:var(--c, var(--accent)); }
+  .pg-row .st{ font-size:13px; color:var(--muted); }
+  .pg-row .go{ font-weight:700; text-decoration:underline; text-underline-offset:3px; min-height:24px; display:inline-flex; align-items:center; }
+  .pg-row details{ grid-column:1 / -1; font-size:13px; color:var(--muted); }
+  .pg-row summary{ cursor:pointer; min-height:24px; }
+  .pg-row ul{ margin:4px 0 0; padding-left:1.3em; }
+  .pg-tools{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .pg-tools button, .pg-tools label{ border:1px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:8px; padding:6px 14px; font-size:13.5px; cursor:pointer; min-height:34px; display:inline-flex; align-items:center; }
+  .pg-tools .danger{ border-color:var(--bad); color:var(--bad); }
+  .pg-tools input[type=file]{ position:absolute; width:1px; height:1px; opacity:0; }
+  .pg-tools label:focus-within{ outline:2px solid var(--focus); outline-offset:2px; }
+  .pg-msg{ font-size:13.5px; margin:8px 0 0; min-height:1.5em; }
+  .pg ul.how li{ margin:4px 0; }
+</style>
+</head>
+<body>
+<!-- vd:noscript -->
+<noscript><div class="noscript"><h1>学習の記録</h1><p>学習コースの進み具合。記録はこのブラウザの中にだけ保存されます。書き出し・読み込み・削除もここでできます。</p><p>この辞典は、見本や項目を JavaScript で表示しています。ブラウザの設定で JavaScript を有効にしてから、もう一度開いてください。</p><p><a href="index.html">辞典の一覧へ</a>・<a href="about.html">この辞典について</a></p></div></noscript>
+<!-- /vd:noscript -->
+<a class="skip-link" href="#main">本文へ移動</a>
+<script src="assets/dict.js"></script>
+<script src="assets/learn.js"></script>
+<header class="topbar"><div class="wrap">
+  <a class="brand" href="index.html"><span class="brand-mark">VC</span><span class="brand-text">Vibe Coding 辞典</span></a>
+  <div style="flex:1"></div>
+  <button class="icon-btn" type="button" title="ライト／ダーク切替" aria-label="ライト／ダーク切替" onclick="VD.toggleTheme()">◐</button>
+</div></header>
+<main id="main" tabindex="-1"><div class="wrap pg">
+  <h1>学習の記録</h1>
+  <p class="lead">各辞典の「学習コース」で終えた段階と日時です。課題を1つ終えるごとに、その辞典の見た目が1段階ずつ整っていきます。</p>
+  <div class="pg-sum" id="sum"></div>
+  <div class="pg-list" id="list"></div>
+
+  <h2 id="save">記録の保存のしかた</h2>
+  <ul class="how">
+    <li>記録は<strong>このブラウザの中だけ</strong>に保存します（localStorage）。インターネットの上（GitHub Pages など）で開いたときは、念のためクッキーにも小さな控えを残します。どちらかが残っていれば、次に開いたときに元に戻ります。</li>
+    <li>記録はどこにも送りません。ほかのパソコンやブラウザには引き継がれないので、移すときは下の「書き出す」「読み込む」を使ってください。</li>
+    <li>ファイルをダブルクリックで開いたとき（file://）と、URL で開いたときでは、ブラウザが別の場所として扱うため、記録は別々になります。</li>
+    <li>ブラウザの「閲覧データの削除」をすると、記録も消えます。</li>
+  </ul>
+
+  <h2 id="tools">書き出す・読み込む・消す</h2>
+  <div class="pg-tools">
+    <button type="button" id="exp">記録を書き出す（JSON ファイル）</button>
+    <label>記録を読み込む<input type="file" id="imp" accept="application/json,.json"></label>
+    <button type="button" class="danger" id="clr">記録をすべて消す</button>
+  </div>
+  <p class="pg-msg" id="msg" role="status" aria-live="polite"></p>
+</div></main>
+<footer class="foot"><div class="wrap"><span id="updated">Vibe Coding 辞典</span><span class="foot-links"><a href="index.html">辞典の一覧へ</a><a href="about.html">この辞典について</a></span></div></footer>
+<script>
+(function(){
+  const h = VD.h, L = window.LEARN;
+  document.getElementById('updated').textContent = 'Vibe Coding 辞典 — ' + VD.UPDATED + ' 更新';
+  const fmt = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  const msg = document.getElementById('msg');
+  function draw(){
+    const st = L.state(), list = document.getElementById('list'), sum = document.getElementById('sum');
+    list.textContent = ''; sum.textContent = '';
+    const courses = VD.DICTS.filter(d => d.learn);
+    let started = 0, finished = 0, steps = 0;
+    courses.forEach(d => {
+      const id = d.file.replace('.html', ''), n = L.doneCount(id), N = d.learn, c = st.c[id];
+      if (n) started++; if (n >= N) finished++; steps += n;
+      const p = VD.partOf(d);
+      const done = c ? Object.keys(c.done).map(Number).filter(k => k <= N).sort((a, b) => a - b) : [];
+      list.append(h('div', { class:'pg-row', style:VD.toneStyle(d.accent) },
+        h('h3', null, p ? VD.partBadge(p) : null, d.title),
+        h('a', { class:'go', href:d.file + '#learn' }, n === 0 ? 'はじめる' : n >= N ? '見直す' : '続きから'),
+        h('span', { class:'st' }, `${n} / ${N} 段階` + (c && c.last && n ? '・最後に進めた日：' + fmt(c.last) : '')),
+        h('div', { class:'bar', role:'img', 'aria-label':`${N} 段階中 ${n} 段階` }, h('i', { style:'width:' + Math.round(n / N * 100) + '%' })),
+        done.length ? h('details', null, h('summary', null, '終えた段階と日時'), h('ul', null, done.map(k => h('li', null, `段階${k}：${fmt(c.done[k])}`)))) : null));
+    });
+    sum.append(h('span', null, h('b', null, String(courses.length)), ' 冊にコースがあります'), h('span', null, h('b', null, String(started)), ' 冊を始めた'), h('span', null, h('b', null, String(finished)), ' 冊を終えた'), h('span', null, '終えた段階は合わせて ', h('b', null, String(steps))));
+  }
+  document.getElementById('exp').addEventListener('click', () => {
+    const blob = new Blob([L.exportJSON()], { type:'application/json' });
+    const a = h('a', { href:URL.createObjectURL(blob), download:'vibe-coding-dictionary-learning-' + new Date().toISOString().slice(0, 10) + '.json' });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    msg.textContent = '記録を書き出しました。ファイルは「ダウンロード」フォルダにあります。';
+  });
+  document.getElementById('imp').addEventListener('change', (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { try{ L.importJSON(String(r.result)); draw(); msg.textContent = '記録を読み込みました。今までの記録は、読み込んだ記録に置きかわりました。'; }catch(err){ msg.textContent = '読み込めませんでした：' + err.message; } e.target.value = ''; };
+    r.readAsText(f);
+  });
+  document.getElementById('clr').addEventListener('click', () => {
+    if (!confirm('このブラウザにある学習の記録をすべて消します。元に戻せません（書き出したファイルがあれば読み込めます）。消しますか？')) return;
+    L.clearAll(); draw(); msg.textContent = '記録を消しました。';
+  });
+  draw();
+})();
+</script>
+</body>
+</html>
