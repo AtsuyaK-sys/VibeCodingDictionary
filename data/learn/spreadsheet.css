@@ -1,0 +1,5 @@
+/* スプレッドシート・Excel辞典：段階ごとの見た目（共通の fx 以外の分） */
+/* 段階3：表を読みやすく（1行おきのしま模様・数字の桁そろえ・見出しの下の線） */
+[data-learn-upto~="3"] :is(table.data, .kt-tbl) td{ font-variant-numeric:tabular-nums; }
+[data-learn-upto~="3"] table.data tbody tr:nth-child(even) td{ background:color-mix(in srgb, var(--text) 4%, var(--surface)); }
+[data-learn-upto~="3"] table.data th{ border-bottom:2px solid var(--border-strong); }
