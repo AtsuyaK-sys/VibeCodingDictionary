@@ -1,0 +1,7 @@
+/* 動きの計算辞典：段階ごとの見た目（共通の fx 以外の分） */
+/* 段階5：選んだタブの下線が、ばねのように少し行きすぎて止まる */
+[data-learn-upto~="5"] .tab{ position:relative; }
+[data-learn-upto~="5"] .tab[aria-selected="true"]{ border-bottom-color:transparent; }
+[data-learn-upto~="5"] .tab::after{ content:""; position:absolute; left:10px; right:10px; bottom:-1px; height:3px; border-radius:2px; background:var(--accent); transform:scaleX(0); transition:transform .55s cubic-bezier(.34, 1.56, .64, 1); }
+[data-learn-upto~="5"] .tab[aria-selected="true"]::after{ transform:scaleX(1); }
+@media (prefers-reduced-motion: reduce){ [data-learn-upto~="5"] .tab::after{ transition:none; } }
