@@ -6,7 +6,7 @@
 .ig-en:hover{ background:var(--accent-soft); color:var(--accent); }
 .panel .sec:not(:has(.sec-title)){ margin-top:-14px; }
 .ig-ex{ border:1px solid var(--border); background:var(--surface); border-radius:12px; padding:10px 12px; margin:6px 0; }
-.ig-ex .hd{ display:flex; align-items:center; justify-content:space-between; gap:8px; font:800 11.5px var(--font); color:var(--accent); margin-bottom:4px; }
+.ig-ex .hd{ display:flex; align-items:center; justify-content:space-between; gap:8px; font:800 12px var(--font); color:var(--accent); margin-bottom:4px; }
 .ig-ex pre{ margin:0; font:12px/1.65 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere; background:var(--code-bg); border-radius:8px; padding:8px 10px; }
 .ig-ex p{ margin:6px 0 0; font-size:12.5px; color:var(--muted); }
 .ig-p{ margin:6px 0; font-size:13.5px; line-height:1.8; color:var(--text); }
