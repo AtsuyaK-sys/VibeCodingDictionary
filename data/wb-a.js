@@ -209,4 +209,6 @@ TABS.push({ id:'state', label:'Cookieと保存', icon:'🍪',
       T('保存できない場合も考える', 'Storage may fail', 'プライベートモードや設定で失敗することがあります。<code>try/catch</code> で囲み、使えなくても止まらないようにします。', 'localStorage を使っている所を全部探して、使えない場合でも画面が止まらないように try/catch で囲んで。個人情報やログインの鍵を入れている所があれば指摘して。'),
     ]),
   ]});
+// 出典・確認日・確認の程度
+VD.annotate(TABS, {"証明書の期限はどんどん短くなる": {"source": [["DigiCert", "https://www.digicert.com/blog/tls-certificate-lifetimes-will-officially-reduce-to-47-days"], ["Let's Encrypt", "https://letsencrypt.org/2025/12/02/from-90-to-45"]], "checked": "2026年12月2日", "verify": "業界団体の決定と各社の発表で確認。予定の日付は変わることがあります。"}, "「保護されていない通信」": {"source": [["Google のブログ", "https://blog.google/security/chrome-now-warns-before-insecure-http-connections/"]], "checked": "2026年12月2日"}, "家の中の機器への通信": {"source": [["Chrome for Developers", "https://developer.chrome.com/blog/local-network-access"]], "checked": "2026年12月2日"}, "サードパーティ Cookie": {"source": [["Privacy Sandbox", "https://privacysandbox.google.com/blog/privacy-sandbox-next-steps"]], "checked": "2026年12月2日"}, "URL を押してから見えるまで": {"verify": "数字はしくみを見るための例で、実際に測った値ではありません。"}, "HTTP/1.1・2・3 の違い": {"verify": "数字はしくみを見るための例で、実際に測った値ではありません。"}});
 })();

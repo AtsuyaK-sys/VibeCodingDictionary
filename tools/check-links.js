@@ -17,6 +17,8 @@ files.forEach(f => {
     // 見本の中の架空の URL（.example・〇〇・ユーザー名など）と、読み込み先の入口（preconnect）は確かめない
     if (/\.example\b|example\.(com|org|net)|localhost|127\.0\.0\.1|192\.168\.|\$\{|…|atsuyak-sys\.github\.io|your-|xxx|<|\{|\*|\/you\/|\/user\/repo|1234567890|[^\x00-\x7f]/.test(u)) continue;
     if (/^https:\/\/fonts\.(googleapis|gstatic)\.com\/?$/.test(u)) continue;
+    // 読み込み先のフォルダ（中のファイルを読む）・POST で使う API の入口・見本の中の架空のサイトは、開いて確かめる物ではない
+    if (/^https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/.+\/$|^https:\/\/graphql\.|^https:\/\/ntfy\.sh\/my-|^https:\/\/[ab]\.github\.io/.test(u)) continue;
     if (!where.has(u)) where.set(u, new Set());
     where.get(u).add(f);
   }

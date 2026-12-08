@@ -649,5 +649,7 @@ function canvas(el, w, hgt){
   return { c, ctx, w, h: hgt };
 }
 
-window.VD = { UPDATED, REPO, REPORT_URL, render, switcher, h, copyText, copyBtn, codeBlock, toast, loop, canvas, DICTS, EXTRA, GROUPS, PARTS, partOf, dictOf, partBadge, toggleTheme, tone, toneStyle, contrast, setAccent };
+// 項目に出典・確認日・確認の程度を付ける（辞典のデータの最後で使う）。map は {項目の名前: { source, checked, verify }}
+function annotate(tabs, map){ const strip2 = (s) => String(s || '').replace(/<[^>]+>/g, '').trim(); const left = new Set(Object.keys(map)); tabs.forEach(t => (t.sections || []).forEach(s => (s.items || []).forEach(it => { const k = strip2(it.name); if (map[k]){ Object.assign(it, map[k]); left.delete(k); } }))); left.forEach(k => console.warn('annotate: 項目が見つかりません', k)); }
+window.VD = { UPDATED, REPO, REPORT_URL, render, switcher, h, copyText, copyBtn, codeBlock, toast, loop, canvas, annotate, DICTS, EXTRA, GROUPS, PARTS, partOf, dictOf, partBadge, toggleTheme, tone, toneStyle, contrast, setAccent };
 })();

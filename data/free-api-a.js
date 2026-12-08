@@ -56,7 +56,7 @@ TABS.push({
         desc:'専用チップでオープンモデル（Llama など）を<b>非常に高速</b>に動かすサービス。OpenAI互換のAPIなので、OpenAIのSDKのURLを差し替えるだけで使える。', prompt:'OpenAI SDKのbaseURLをGroqに向けて、オープンモデルでチャットボットを作って。' }),
       API({ name:'OpenRouter', host:'openrouter.ai', key:'必要', free:'「:free」付きの無料モデルあり（1日の回数制限）', cors:'○（ただしキーが漏れるのでサーバー推奨）', tags:['多数のモデルを1つのキーで','OpenAI互換'], url:'https://openrouter.ai/',
         desc:'数百種類のAIモデル（Claude、GPT、Gemini、Llama、Qwen、DeepSeek など）を<b>1つのAPIキー・同じ書き方で切り替えて</b>使える中継サービス。無料モデルで試してから有料モデルへ移行しやすい。' }),
-      API({ name:'GitHub Models', host:'github.com/marketplace/models', key:'GitHubのトークン', free:'試作向けの無料レート制限', cors:false, tags:['GitHubアカウントで使える'], url:'https://github.com/marketplace/models',
+      API({ name:'GitHub Models', host:'github.com/marketplace', key:'GitHubのトークン', free:'試作向けの無料レート制限', cors:false, tags:['GitHubアカウントで使える'], url:'https://github.com/marketplace?type=models',
         desc:'GitHubアカウントだけで主要なAIモデルを<b>試作用に無料で</b>呼べる。プレイグラウンドで比較してからコードに組み込める。' }),
       API({ name:'Cloudflare Workers AI', host:'developers.cloudflare.com/workers-ai', key:'Cloudflareアカウント', free:'1日あたりの無料枠（Neurons単位）', cors:'Workers内から呼ぶ', tags:['エッジで動く','画像生成・翻訳も'], url:'https://developers.cloudflare.com/workers-ai/',
         desc:'Cloudflare Workers（サーバーレス）の中からAIモデル（テキスト・画像生成・音声認識・翻訳・埋め込み）を呼べる。サーバー不要でAI付きAPIを公開できる。' }),

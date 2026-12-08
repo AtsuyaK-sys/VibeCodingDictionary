@@ -250,4 +250,6 @@ TABS.push({ id:'check', label:'確かめ方', icon:'🔍',
       T('画面の写真で比べる', 'Screenshots', '幅ごとに画面の写真を自動で撮り、直す前後を比べます。くわしくは <a href="testing.html">テスト辞典</a> へ。', 'Playwright で、トップ・一覧・詳細・フォームの4画面を、幅 320・375・768・1280px で撮影し、前回と比べるテストを作って。', ['自動化']),
     ]),
   ] });
+// 出典・確認日・確認の程度
+VD.annotate(TABS, {"押せる大きさの判定": {"source": [["W3C（WCAG 2.2 の 2.5.8）", "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum"], ["Android の目安", "https://support.google.com/accessibility/android/answer/7101858"]], "checked": "2026年12月2日", "verify": "Apple の 44pt は、公開されている目安を検索結果で確認しました。"}, "キーボードが出るとボタンが隠れる": {"source": [["Chrome for Developers", "https://developer.chrome.com/blog/viewport-resize-behavior"], ["Can I use", "https://caniuse.com/mdn-html_elements_meta_name_viewport_interactive-widget"]], "checked": "2026年12月2日", "verify": "iPhone の Safari が対応していないのは 26.5 までの情報です。実機では確かめていません。"}, "下に固定したボタンの余白": {"source": [["Chrome for Developers", "https://developer.chrome.com/docs/css-ui/edge-to-edge"]], "checked": "2026年12月2日", "verify": "実機では確かめていません。"}});
 })();
