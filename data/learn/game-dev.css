@@ -1,0 +1,11 @@
+/* ゲーム制作辞典：段階ごとの見た目（共通の fx 以外の分） */
+/* 段階3：押した瞬間に少し縮む手ごたえ（ジュース） */
+[data-learn-upto~="3"] :is(.copy, .kt-btn, .sw-tab, .try-btn, .lt-check, .learn-open, .tab){ transition:transform .08s ease-out; }
+[data-learn-upto~="3"] :is(.copy, .kt-btn, .sw-tab, .try-btn, .lt-check, .learn-open, .tab):active{ transform:scale(.94); }
+/* 段階5：題名が一度だけ弾んで出る */
+@keyframes vd-gd-pop{ 0%{ transform:scale(.94); } 70%{ transform:scale(1.02); } 100%{ transform:none; } }
+[data-learn-upto~="5"] .hero h1{ transform-origin:left center; animation:vd-gd-pop .55s cubic-bezier(.34, 1.56, .64, 1) both; }
+@media (prefers-reduced-motion: reduce){
+  [data-learn-upto~="3"] :is(.copy, .kt-btn, .sw-tab, .try-btn, .lt-check, .learn-open, .tab):active{ transform:none; }
+  [data-learn-upto~="5"] .hero h1{ animation:none; }
+}
