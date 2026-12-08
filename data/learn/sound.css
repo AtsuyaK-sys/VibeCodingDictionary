@@ -1,0 +1,5 @@
+/* サウンド・効果音辞典：段階ごとの見た目（共通の fx 以外の分） */
+/* 段階5：題名の下に、音の波の形の線（色は辞典の色） */
+[data-learn-upto~="5"] .hero h1::after{ content:""; display:block; width:min(280px, 70%); height:14px; margin-top:12px; background:var(--accent);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 14'%3E%3Cpath d='M0 7 Q5 0 10 7 T20 7 T30 7 T40 7' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E") left center / 40px 14px repeat-x;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 14'%3E%3Cpath d='M0 7 Q5 0 10 7 T20 7 T30 7 T40 7' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E") left center / 40px 14px repeat-x; }
