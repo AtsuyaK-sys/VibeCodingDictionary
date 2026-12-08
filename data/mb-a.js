@@ -193,4 +193,6 @@ TABS.push({ id:'media', label:'画像と文字', icon:'🖼',
       T('長い単語と見出しの折り返し', 'Wrapping', '見出しが変な所で折れるときは <code>text-wrap: balance</code>、長い英数字は <code>overflow-wrap: anywhere</code>。', null, ['文字']),
     ]),
   ] });
+// 出典・確認日・確認の程度
+VD.annotate(TABS, {"100vh で下が切れる理由": {"verify": "バーの高さは見本の数字です。実際の高さは機種とブラウザで変わります。"}});
 })();

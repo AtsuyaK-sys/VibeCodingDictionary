@@ -106,7 +106,7 @@ TABS.push({ id:'map', label:'考え方の全体像', icon:'🧭',
         ['Anthropic', 'AI Fluency: Framework & Foundations（無料講座、2025年）', '4D（任せ方・伝える・見極める・責任を持つ）、3つの関わり方'],
         ['OpenAI', '<a href="https://openai.com/academy/prompting/" target="_blank" rel="noopener">OpenAI Academy「Prompting fundamentals」</a>', '欲しい説明の調子と制約（長さ・専門用語の有無など）をはっきり書く'],
         ['OpenAI', 'ChatGPT 利用者向けのプロンプトガイド（2026年7月・報道）', '欲しい結果を先に、止める条件を決める、ルールは必要なときだけ'],
-        ['Google', '<a href="https://services.google.com/fh/files/misc/gemini-for-google-workspace-prompting-guide-101.pdf" target="_blank" rel="noopener">Prompting guide 101</a>（Gemini for Google Workspace）', 'Persona・Task・Context・Format。自然な言葉で具体的に、下書きとして扱う'],
+        ['Google', '<a href="https://workspace.google.com/learning/content/gemini-prompt-guide" target="_blank" rel="noopener">Prompting guide 101</a>（Gemini for Google Workspace）', 'Persona・Task・Context・Format。自然な言葉で具体的に、下書きとして扱う'],
         ['Microsoft', '<a href="https://support.microsoft.com/topic/f6c3b467-f07c-4db1-ae54-ffac96184dd5" target="_blank" rel="noopener">Get started writing prompts in Microsoft Copilot</a>', 'Goal・Context・Source・Expectations。必要なのは目的だけ'],
       ] } },
   ]});

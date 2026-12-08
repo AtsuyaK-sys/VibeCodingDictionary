@@ -34,7 +34,6 @@ TABS.push({ id:'illust', label:'イラスト', icon:'✎', intro:'Webサイト�
     R('いらすとや', 'irasutoya.com', '日本で最も有名なフリーイラスト。あらゆる場面がある。<b>商用利用は1つの制作物に20点まで</b>などの規約あり。', ['日本','規約確認'], 'https://www.irasutoya.com/'),
     R('ちょうどいいイラスト', 'tyoudoii-illust.com', 'シンプルで使いやすい人物などのイラスト。', ['日本'], 'https://tyoudoii-illust.com/'),
     R('Loose Drawing', 'loosedrawing.com', 'ゆるい線画の人物イラスト。色を変えて使える。', ['日本'], 'https://loosedrawing.com/'),
-    R('ソコスト', 'socost.app', 'ゆるくておしゃれなイラスト素材。', ['日本'], 'https://socost.app/'),
   ]),
 ]});
 
