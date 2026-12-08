@@ -1,0 +1,4 @@
+/* 決済・収益化辞典：段階ごとの見た目（共通の fx 以外の分） */
+/* 段階2：金額が比べやすいよう、表の数字の桁をそろえ、1行おきのしま模様を入れる */
+[data-learn-upto~="2"] :is(table.data, .kt-tbl) td{ font-variant-numeric:tabular-nums; }
+[data-learn-upto~="2"] table.data tbody tr:nth-child(even) td{ background:color-mix(in srgb, var(--text) 4%, var(--surface)); }
