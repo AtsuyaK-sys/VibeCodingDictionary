@@ -248,4 +248,6 @@ TABS.push({
     ]},
   ]
 });
+// 元になった作品・製品（由来が確かめられた物だけ。コードはこの辞典で書いた再現）
+VD.annotate(TABS, {"Dock のように拡大": {"origin": ["Apple の macOS の Dock"]}, "ダイナミックアイランド": {"origin": ["Apple の iPhone の Dynamic Island"]}, "リキッドグラス風": {"origin": ["Apple のデザイン Liquid Glass"]}, "ゴムのように引っぱる": {"origin": ["Apple の iOS のスクロール（端で伸びて戻る動き）"]}, "カードスワイプ": {"origin": ["出会い系アプリ Tinder のカードを払う操作"]}, "パタパタ時計（スプリットフラップ）": {"origin": ["駅や空港の反転フラップ式の案内板"]}, "くっついて分かれるボタン（グーイー）": {"origin": [["Lucas Bebber「Creative Gooey Effects」（Codrops、2015年）", "https://tympanus.net/codrops/2015/03/10/creative-gooey-effects/"]]}, "キラキラ光るカード（ホログラム）": {"origin": [["Simon Goellner「Pokémon Cards CSS」", "https://poke-holo.simey.me/"]]}});
 })();
