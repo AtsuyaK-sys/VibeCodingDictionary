@@ -89,7 +89,7 @@
 | ⬜ | 項目に「初心者向け／発展」の目印を付けて、しぼり込めるようにする | `shared/levels` |
 | ⬜ | 項目の「お気に入り」と、お気に入りだけを集めたページ | `shared/favorites` |
 | ⬜ | 各ページに「最終更新日」と「関連する辞典」を表示 | `shared/meta` |
-| 🚧 | GitHub Pages で公開（OGP・sitemap・404 は準備済み。Settings → Pages の設定はユーザーの操作が必要。Issue D-40） | — |
+| ✅ | GitHub Pages で公開（2026-12-09。https://atsuyak-sys.github.io/VibeCodingDictionary/ ） | — |
 | ✅ | 学習コース：課題を1つ終えるごとに、その辞典の見た目が1段階ずつ整う（20冊・100段階、2026-12-05）。記録はブラウザの中だけ（progress.html） | `shared/learning`・`page/*` |
 | ✅ | 学習コースを残りの22冊に広げる（2026-12-08。全42冊・210段階。表計算・DB・データ分析・決済は表が読みやすく、3D は光と影、サウンドは波形、動画は映画の帯、動きの計算はばねの下線、ゲームは押した手ごたえ、のように辞典の内容が見た目に表れる） | `page/<辞典名>` |
 | ✅ | 自動点検（tools/check.js・check-contrast.js・check-learn.js、GitHub Actions）と外部リンクの点検（tools/check-links.js） | `shared/publish` |
