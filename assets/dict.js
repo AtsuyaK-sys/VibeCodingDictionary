@@ -360,6 +360,10 @@ function renderItem(it, layout){
       src.length ? h('span', null, '出典：', src.map((x, i) => [i ? '・' : '', Array.isArray(x) ? h('a', { href:x[1], target:'_blank', rel:'noopener' }, x[0]) : x])) : null,
       it.verify ? h('span', { class:'verify' }, '確認の程度：' + it.verify) : null));
   }
+  // 元になった作品・製品（見本が、だれかの作品や製品の表現を再現しているとき）
+  if (it.origin){
+    body.append(h('p', { class:'checked origin' }, h('span', null, '元になった物：', [].concat(it.origin).map((x, i) => [i ? '・' : '', Array.isArray(x) ? h('a', { href:x[1], target:'_blank', rel:'noopener' }, x[0]) : x]))));
+  }
   const links = [];
   if (it.url) links.push(['公式・詳細 ↗', it.url]);
   (it.links || []).forEach(l => links.push(l));
