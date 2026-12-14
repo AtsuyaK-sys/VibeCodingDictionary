@@ -94,6 +94,12 @@ TABS.push({ id:'schedule', label:'定期実行（cron）', icon:'⏰',
   ]});
 
 /* ================= 6. チャットBot ================= */
+// 不適切な言葉のフィルター（一覧がページやコードにそのまま出ないよう base64 にしてある）
+// カタカナ・全角・空白や記号のはさみ込みは、そろえてから調べる
+const ngNorm = (s) => String(s).normalize('NFKC').toLowerCase().replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/[\s・.,，、。_\-ー〜~*!?！？「」『』()（）\/]/g, '');
+const NG = (() => { try { const j = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('eyJqYSI6WyLjgZvjgaPjgY/jgZkiLCLjgYjjgaPjgaHjgaoiLCLjgYjjgaPjgaHjgZciLCLjgYjjgo3jgYQiLCLjgYjjgo3li5XnlLsiLCLjgYjjgo3nlLvlg48iLCLjgYjjgo3mnKwiLCLjgYjjgo3mvKvnlLsiLCLjgaHjgpPjgZMiLCLjgaHjgpPjgaHjgpMiLCLjgaHjgpPjgb0iLCLjgb7jgpPjgZMiLCLjgYrjgaPjgbHjgYQiLCLjgbHjgYTjgZrjgooiLCLjgbXjgYfjgokiLCLjgYrjgarjgasiLCLmgKfkuqQiLCLmgKfooYzngroiLCLmgKflmagiLCLpmbDojI4iLCLohqMiLCLlsITnsr4iLCLli4PotbciLCLkubPpppYiLCLjgarjgYvjgaDjgZciLCLkuK3lh7rjgZciLCLjgabjgZPjgY0iLCLmiYvjgZPjgY0iLCLjgb3jgovjga4iLCLjgozjgYTjgbciLCLlvLflp6YiLCLmj7TliqnkuqTpmpsiXSwiZW4iOlsic2V4IiwicG9ybiIsInBvcm5vIiwiZnVjayIsInB1c3N5IiwiZGljayIsImNvY2siLCJwZW5pcyIsInZhZ2luYSIsImJvb2JzIiwiaGVudGFpIiwibnNmdyIsImJsb3dqb2IiXX0='), (c) => c.charCodeAt(0))));
+  return { ja:j.ja.map(ngNorm), en:new RegExp('\\b(' + j.en.join('|') + ')\\b', 'i') }; } catch (e){ return { ja:[], en:/(?!)/ }; } })();
+const isNG = (t) => NG.ja.some((w) => ngNorm(t).includes(w)) || NG.en.test(String(t).normalize('NFKC'));
 const RULES0 = 'こんにちは=こんにちは！ご用件をどうぞ😊\n営業時間=営業時間は 10:00〜19:00（水曜定休）です。\n予約=ご予約はこちらから👉 https://example.com/reserve\n場所=〒150-0001 東京都渋谷区…（駅から徒歩5分）';
 const LINE_PLANS = [['コミュニケーション', 0, 200, false], ['ライト', 5000, 5000, false], ['スタンダード', 15000, 30000, true]];
 const PLATS = [['LINE（公式アカウント＋Messaging API）', 'LINE公式アカウント・チャネル', '日本で最も届く。友だち追加が必要。送る通数で料金', 'お店・予約・お知らせ・顧客対応'], ['Slack（アプリ）', 'Slack アプリ・Bot トークン', 'Block Kit で見やすいメッセージ・ボタン・スラッシュコマンド', '社内の通知・承認・日報'], ['Discord（Bot）', 'Developer Portal の Bot', '無料で高機能。スラッシュコマンド・ボタン', 'コミュニティ・ゲーム・趣味の集まり'], ['Microsoft Teams', 'Teams アプリ・Workflows', 'Microsoft 365 の会社向け', '社内通知・承認'], ['Telegram', 'BotFather', 'Bot の作成がとても簡単', '海外向け・個人用ツール']];
@@ -103,16 +109,17 @@ TABS.push({ id:'bots', label:'チャットBot', icon:'🤖',
   sections:[
     C('触って理解する', [
       { name:'キーワードで返事をする Bot（LINE 風）', en:'Keyword auto-reply bot', h:520, tags:['LINE','体験','定番'], wide:true,
-        demo:'<div class="kt"><div class="au-two"><div><span class="kt-lbl">返事のルール（キーワード=返事）</span><textarea class="kt-in rl" spellcheck="false" style="flex:1;font-size:11.5px" aria-label="ルール"></textarea><span class="kt-lbl">サーバーに届いたイベント</span><div class="kt-code ev" style="height:96px;overflow:auto;white-space:pre"></div></div><div><div class="au-line ch" style="flex:1"></div><div class="kt-row"><input class="kt-in ip" value="営業時間を教えて" style="flex:1" aria-label="メッセージ"><button type="button" class="kt-btn pri sd">送信</button></div></div></div></div>',
-        init:(el) => { $(el, '.rl').value = RULES0; const ch = $(el, '.ch'), say = (cls, t) => { ch.insertAdjacentHTML('beforeend', `<div class="m ${cls}">${esc(t)}</div>`); ch.scrollTop = 1e6; };
+        demo:'<div class="kt"><div class="au-two"><div><span class="kt-lbl">返事のルール（キーワード=返事）</span><textarea class="kt-in rl" spellcheck="false" style="flex:1;font-size:11.5px" aria-label="ルール"></textarea><span class="kt-lbl ngw" style="color:var(--bad)" role="status"></span><span class="kt-lbl">サーバーに届いたイベント</span><div class="kt-code ev" style="height:96px;overflow:auto;white-space:pre"></div></div><div><div class="au-line ch" style="flex:1"></div><div class="kt-row"><input class="kt-in ip" value="営業時間を教えて" style="flex:1" aria-label="メッセージ"><button type="button" class="kt-btn pri sd">送信</button></div></div></div></div>',
+        init:(el) => { $(el, '.rl').value = RULES0; const ngw = () => { const n = $(el, '.rl').value.split('\n').filter(isNG).length; $(el, '.ngw').textContent = n ? `不適切な言葉を含むルール（${n}件）は使われません` : ''; }; $(el, '.rl').oninput = ngw; const ch = $(el, '.ch'), say = (cls, t) => { ch.insertAdjacentHTML('beforeend', `<div class="m ${cls}">${esc(t)}</div>`); ch.scrollTop = 1e6; };
           say('sys', '友だち追加ありがとうございます'); say('', 'こんにちは！「営業時間」「予約」「場所」などと送ってください。');
           $(el, '.sd').onclick = async () => { const t = $(el, '.ip').value.trim(); if (!t) return; say('me', t); $(el, '.ip').value = '';
             $(el, '.ev').textContent = JSON.stringify({ events:[{ type:'message', replyToken:'nHuyWiB7yP5Zw52FIkcQobQuGDXCTA', source:{ type:'user', userId:'U4af4980629…' }, message:{ type:'text', text:t } }] }, null, 2);
-            const rules = $(el, '.rl').value.split('\n').map(l => l.split('=')).filter(r => r.length > 1), hit = rules.find(([k]) => k.trim() && t.includes(k.trim())); await sleep(450);
+            if (isNG(t)){ await sleep(450); say('', 'ごめんなさい、そのメッセージにはお返事できません🙇（不適切な言葉はフィルターで止めています）'); return; }
+            const rules = $(el, '.rl').value.split('\n').filter(l => !isNG(l)).map(l => l.split('=')).filter(r => r.length > 1), hit = rules.find(([k]) => k.trim() && t.includes(k.trim())); await sleep(450);
             say('', hit ? hit.slice(1).join('=') : 'すみません、よく分かりませんでした🙇 「営業時間」「予約」「場所」のどれかを送ってください。'); };
           $(el, '.ip').onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) $(el, '.sd').click(); }; },
-        desc:'LINE の Bot は、友だちがメッセージを送ると、LINE のサーバーから<b>自分のサーバーの Webhook URL</b> にイベント（JSON）が届きます。中の <code>replyToken</code> を使って返事を送ります。キーワードで返すだけなら LINE 公式アカウントの管理画面（自動応答）でも作れますが、<b>予約の確認やAIの返事</b>などはプログラムで作ります。',
-        prompt:'LINE の Messaging API で、キーワードに応じて返事をする Bot を Next.js の Route Handler で作って。署名（x-line-signature）を検証し、「予約」と送られたらボタン付きのメッセージ（Flex Message）で予約ページを案内し、分からない言葉には案内メッセージを返して。' },
+        desc:'LINE の Bot は、友だちがメッセージを送ると、LINE のサーバーから<b>自分のサーバーの Webhook URL</b> にイベント（JSON）が届きます。中の <code>replyToken</code> を使って返事を送ります。キーワードで返すだけなら LINE 公式アカウントの管理画面（自動応答）でも作れますが、<b>予約の確認やAIの返事</b>などはプログラムで作ります。だれでも話しかけられる Bot では、<b>不適切な言葉はフィルターで止めて</b>、返事に使わないようにします（この見本でも止めています）。',
+        prompt:'LINE の Messaging API で、キーワードに応じて返事をする Bot を Next.js の Route Handler で作って。署名（x-line-signature）を検証し、「予約」と送られたらボタン付きのメッセージ（Flex Message）で予約ページを案内し、分からない言葉には案内メッセージを返して。不適切な言葉を含むメッセージには、決まった断りの文を返して。' },
       { name:'Slack に見やすく通知（Block Kit）', en:'Slack Block Kit message', h:500, tags:['Slack','体験'],
         demo:'<div class="kt"><div class="fm"></div><div class="au-slack pv"></div><div class="kt-code js" style="max-height:110px;overflow:auto;white-space:pre"></div></div>',
         init:(el) => { form($(el, '.fm'), [['h', '見出し', '🎉 新しい注文が入りました', 'text'], ['who', 'お客さま', '佐藤 花子', 'text'], ['amt', '金額', '¥12,800', 'text'], ['btn', 'ボタン', '注文を確認', 'text']], (st) => {
