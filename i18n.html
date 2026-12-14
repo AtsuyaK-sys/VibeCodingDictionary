@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多言語対応辞典 | Vibe Coding 辞典</title>
+<!-- vd:head -->
+<meta name="description" content="多言語対応辞典。サイトやアプリをほかの言語でも使えるようにする辞典。翻訳の前の準備、言語で変わる長さと疑似翻訳、絵文字の数え方、Intlでの日付・数・お金、ICUの複数形と語順、右から左と論理プロパティ、翻訳ファイルの比べ方、Accept-Languageとhreflang、AIと人での翻訳。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vibe Coding 辞典">
+<meta property="og:title" content="多言語対応辞典 | Vibe Coding 辞典">
+<meta property="og:description" content="多言語対応辞典。サイトやアプリをほかの言語でも使えるようにする辞典。翻訳の前の準備、言語で変わる長さと疑似翻訳、絵文字の数え方、Intlでの日付・数・お金、ICUの複数形と語順、右から左と論理プロパティ、翻訳ファイルの比べ方、Accept-Languageとhreflang、AIと人での翻訳。">
+<meta property="og:url" content="https://atsuyak-sys.github.io/VibeCodingDictionary/i18n.html">
+<meta property="og:image" content="https://atsuyak-sys.github.io/VibeCodingDictionary/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1a1a1e">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<!-- /vd:head -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="assets/dict.css">
+<link rel="stylesheet" href="assets/kit.css">
+<link rel="stylesheet" href="data/ln.css">
+<link rel="stylesheet" href="assets/learn.css">
+</head>
+<body>
+<!-- vd:noscript -->
+<noscript><div class="noscript"><h1>多言語対応辞典</h1><p>多言語対応辞典。サイトやアプリをほかの言語でも使えるようにする辞典。翻訳の前の準備、言語で変わる長さと疑似翻訳、絵文字の数え方、Intlでの日付・数・お金、ICUの複数形と語順、右から左と論理プロパティ、翻訳ファイルの比べ方、Accept-Languageとhreflang、AIと人での翻訳。</p><p>この辞典は、見本や項目を JavaScript で表示しています。ブラウザの設定で JavaScript を有効にしてから、もう一度開いてください。</p><p><a href="index.html">辞典の一覧へ</a>・<a href="about.html">この辞典について</a></p></div></noscript>
+<!-- /vd:noscript -->
+<script src="assets/dict.js"></script>
+<script src="assets/learn.js"></script>
+<script src="data/learn/i18n.js"></script>
+<script src="assets/kit.js"></script>
+<script src="data/ln-core.js"></script>
+<script>window.TABS = [];</script>
+<script src="data/ln-a.js"></script>
+<script src="data/ln-b.js"></script>
+<script>
+VD.render({
+  id: 'i18n',
+  icon: '🌐',
+  en: 'Internationalization (i18n)',
+  title: '多言語対応辞典',
+  accent: '#1098ad',
+  lead: 'サイトやアプリを<b>ほかの言語でも使えるようにする</b>ための辞典です。翻訳の前の準備・文字の長さと数え方・日付と数とお金・複数形と語順（ICU）・右から左の言語・翻訳ファイルの比べ方・言語の選び方と URL・AI と人での翻訳の進め方・AI への頼み方。<b>言語ごとの表示や、翻訳ファイルの抜けを、その場で試せます</b>。（<b>2026年12月時点</b>の仕様と公式の説明で確かめています）',
+  howto: [
+    ['先に準備する', '文字を翻訳ファイルへ移し、日付や数を Intl に任せ、崩れない画面にする'],
+    ['言語を変えて試す', '長さ・複数形・右から左・翻訳ファイルの抜けを、見本で確かめる'],
+    ['そのまま頼む', '「AIへの指示例」をコピーして、決まりを伝えてから作業と下訳を頼む'],
+  ],
+  tabs: TABS,
+});
+</script>
+</body>
+</html>
