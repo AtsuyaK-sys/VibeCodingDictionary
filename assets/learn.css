@@ -216,7 +216,7 @@
 /* ---------- 段階2：扉（見出し） ---------- */
 .hero-mark{ display:none; }
 [data-learn-fx~="masthead"] .hero{ padding:56px 0 36px; }
-[data-learn-fx~="masthead"] .hero h1{ font-size:clamp(32px, 5.4vw, 62px); line-height:1.12; letter-spacing:-.035em; margin:6px 0 22px; font-feature-settings:"palt"; max-width:15em; }
+[data-learn-fx~="masthead"] .hero h1{ font-size:clamp(32px, 5.4vw, 62px); line-height:1.12; letter-spacing:-.035em; margin:6px 0 22px; font-feature-settings:"palt"; max-width:15em; text-wrap:balance; }
 [data-learn-fx~="masthead"] .hero .where{ font-size:13px; margin-bottom:6px; }
 [data-learn-fx~="masthead"] .hero .eyebrow{ display:none; }
 /* 「ここですること」：囲みをやめ、題名の下の大きな1行に */
