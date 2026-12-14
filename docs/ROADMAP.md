@@ -67,7 +67,7 @@
 | 状態 | 案 | ブランチ |
 |---|---|---|
 | ✅ | AIエージェント活用辞典（Claude Code・MCP・スキル・フック・サブエージェント・自動実行・ブラウザ操作） | `new/ai-agents` |
-| ⬜ | 集客・SEO・アクセス解析辞典（検索結果の見え方・Search Console・GA4・UTM・A/Bテスト・メール配信） | |
+| ✅ | 集客・SEO・アクセス解析辞典（検索結果の見え方・Search Console・GA4・UTM・A/Bテスト・メール配信） | `new/marketing` |
 | ⬜ | Python・自動化スクリプト辞典（ファイル整理・CSV/Excel/PDF・正規表現・小さなツール） | |
 | ⬜ | 文書・資料・図解づくり辞典（Markdown・Mermaid・スライド・Word/PDF・数式） | |
 

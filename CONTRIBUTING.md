@@ -73,6 +73,7 @@ GitHub 上で **Pull Request** を作ると、変更の差分をページ単位�
 | `errors.html` | `errors.js` `errors-b.js` `errors-b.css` |
 | `glossary.html` | `glossary.js` `glossary-b.js` |
 | `deploy.html` | `dp-a.js` `dp-b.js` `dp.css` |
+| `marketing.html` | `mk-core.js`（判定と計算のしくみ） `mk-a.js` `mk-b.js` `mk.css` |
 | `release.html` | `release.js` `release-b.js` `release-b.css` |
 | `testing.html` | `ts-a.js` `ts-b.js` `ts.css` |
 | `app-distribution.html` | `ap-a.js` `ap-b.js` `ap.css` |

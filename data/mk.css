@@ -1,0 +1,113 @@
+/* =========================================================
+   集客・SEO・アクセス解析辞典（mk- 接頭辞）
+   ========================================================= */
+.kt > .mk-ctl:first-child, .kt > .kt-row:first-child, .kt > .mk-f:first-child, .kt > .mk-chips:first-child, .kt > .mk-chk:first-child, .kt > .kt-seg:first-child{ padding-right:34px; }
+.mk-k{ font-size:11px; color:var(--muted); font-weight:700; white-space:nowrap; }
+.mk-code{ margin:0; font:11.5px/1.55 var(--mono); background:var(--code-bg); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:6px 9px; white-space:pre-wrap; overflow-wrap:anywhere; overflow:auto; min-height:0; font-variant-ligatures:none; }
+.mk-chips{ display:flex; flex-wrap:wrap; gap:4px; }
+.mk-chips .kt-btn{ font-size:11px; }
+
+/* スライダー */
+.mk-ctl{ display:grid; grid-template-columns:auto 1fr auto; gap:4px 8px; align-items:center; font-size:11.5px; color:var(--stage-ink); }
+.mk-ctl b{ font-size:11px; color:var(--muted); }
+.mk-ctl em{ font:700 11px var(--mono); min-width:58px; text-align:right; font-style:normal; }
+.mk-ctl input{ width:100%; min-width:0; accent-color:var(--accent); }
+@media (max-width:420px){ .mk-ctl{ grid-template-columns:1fr auto; } .mk-ctl b{ grid-column:1 / -1; } }
+
+/* 入力の組 */
+.mk-f{ display:flex; flex-direction:column; gap:3px; min-width:0; overflow:auto; }
+.mk-f > *{ flex:none; }
+.mk-f > b{ font-size:11px; color:var(--muted); }
+.mk-f textarea{ resize:vertical; }
+.mk-chk{ display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; color:var(--stage-ink); }
+.mk-chk.col{ flex-direction:column; flex-wrap:nowrap; overflow:auto; min-height:0; }
+.mk-chk label{ display:inline-flex; gap:6px; align-items:flex-start; cursor:pointer; line-height:1.5; }
+.mk-chk input{ margin-top:3px; accent-color:var(--accent); }
+
+/* 結果の一覧 */
+.mk-list{ display:flex; flex-direction:column; gap:4px; overflow:auto; min-height:0; }
+.mk-list > div{ border:1px solid var(--border); border-left:4px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:8px; padding:4px 8px; font-size:11.5px; line-height:1.55; }
+.mk-list > .ok{ border-left-color:var(--ok); } .mk-list > .warn{ border-left-color:var(--warn); } .mk-list > .bad{ border-left-color:var(--bad); }
+
+/* 横の棒 */
+.mk-fn{ display:flex; flex-direction:column; gap:6px; justify-content:center; min-height:0; overflow:auto; }
+.mk-fn .r{ display:grid; grid-template-columns:minmax(0, 7em) 1fr 5.5em; gap:8px; align-items:center; font-size:11.5px; color:var(--stage-ink); }
+.mk-fn .r span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:var(--mono); font-size:11px; }
+.mk-fn .tk{ height:16px; border-radius:5px; background:var(--surface); border:1px solid var(--border); overflow:hidden; }
+.mk-fn .tk i{ display:block; height:100%; background:color-mix(in srgb, var(--accent) 55%, var(--surface)); transition:width .3s; }
+.mk-fn .r em{ font:700 11px var(--mono); text-align:right; font-style:normal; }
+
+/* 検索結果の見本 */
+.mk-serp{ border:1px solid var(--border); border-radius:10px; background:var(--surface); padding:8px 11px; display:flex; flex-direction:column; gap:2px; flex:none; }
+.mk-serp small{ font-size:11px; color:var(--muted); overflow-wrap:anywhere; }
+.mk-serp b{ font-size:15px; font-weight:500; color:#1a0dab; line-height:1.4; }
+:root[data-theme="dark"] .mk-serp b{ color:#8ab4f8; }
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .mk-serp b{ color:#8ab4f8; } }
+.mk-serp p{ margin:0; font-size:12px; line-height:1.55; color:var(--text); }
+
+/* 共有のカード */
+.mk-card{ border:1px solid var(--border-strong); border-radius:12px; overflow:hidden; background:var(--surface); max-width:340px; flex:none; }
+.mk-card .im{ width:100%; aspect-ratio:1.91 / 1; max-height:200px; background:linear-gradient(135deg, color-mix(in srgb, var(--accent) 70%, #000), color-mix(in srgb, var(--accent) 35%, #fff)); display:grid; place-items:center; color:#fff; font:900 18px var(--font); }
+.mk-card .im::after{ content:'まめ帳'; }
+.mk-card .tx{ padding:6px 10px 8px; display:flex; flex-direction:column; gap:1px; }
+.mk-card .tx small{ font-size:10.5px; color:var(--muted); }
+.mk-card .tx b{ font-size:12.5px; color:var(--text); }
+.mk-card .tx p{ margin:0; font-size:11px; color:var(--muted); }
+.mk-det summary{ font-size:11.5px; cursor:pointer; color:var(--muted); }
+.mk-det .mk-code{ max-height:140px; margin-top:3px; }
+
+/* Core Web Vitals */
+.mk-cwv{ display:flex; flex-direction:column; gap:8px; justify-content:center; min-height:0; }
+.mk-cwv .r{ display:grid; grid-template-columns:minmax(0, 11em) 1fr 6.5em; gap:8px; align-items:center; font-size:11.5px; color:var(--stage-ink); }
+.mk-cwv .r span{ display:flex; flex-direction:column; min-width:0; }
+.mk-cwv .r span small{ font-size:10.5px; color:var(--muted); }
+.mk-cwv .tk{ position:relative; display:flex; height:12px; border-radius:6px; overflow:visible; }
+.mk-cwv .tk i{ display:block; height:100%; }
+.mk-cwv .tk i.g{ background:color-mix(in srgb, var(--ok) 55%, var(--surface)); border-radius:6px 0 0 6px; }
+.mk-cwv .tk i.n{ background:color-mix(in srgb, var(--warn) 55%, var(--surface)); }
+.mk-cwv .tk i.p{ background:color-mix(in srgb, var(--bad) 50%, var(--surface)); border-radius:0 6px 6px 0; }
+.mk-cwv .tk u{ position:absolute; top:-4px; width:4px; height:20px; margin-left:-2px; border-radius:2px; background:var(--text); box-shadow:0 0 0 2px var(--surface); transition:left .25s; }
+.mk-cwv .r em{ font-style:normal; font-weight:700; font-size:11.5px; text-align:right; }
+.mk-cwv .r.ok em{ color:var(--ok); } .mk-cwv .r.warn em{ color:color-mix(in srgb, var(--warn) 70%, var(--text)); } .mk-cwv .r.bad em{ color:var(--bad); }
+@media (max-width:480px){ .mk-cwv .r{ grid-template-columns:1fr 5.5em; } .mk-cwv .r span{ grid-column:1 / -1; } }
+
+/* 点の並び（75パーセンタイル） */
+.mk-dots{ position:relative; min-height:90px; margin:0 8px; border-bottom:2px solid var(--border-strong); }
+.mk-dots i{ position:absolute; bottom:calc(45% - 6px); width:12px; height:12px; margin-left:-6px; border-radius:50%; border:2px solid var(--surface); }
+.mk-dots i:nth-child(odd){ bottom:calc(45% + 10px); }
+.mk-dots i.good{ background:var(--ok); } .mk-dots i.ni{ background:var(--warn); } .mk-dots i.poor{ background:var(--bad); }
+.mk-dots u{ position:absolute; bottom:0; top:0; width:0; border-left:2px dashed var(--muted); text-decoration:none; }
+.mk-dots u.p7{ border-left:2px solid var(--accent); }
+.mk-dots u span{ position:absolute; top:0; left:3px; font:700 10.5px var(--mono); white-space:nowrap; color:var(--stage-ink); }
+.mk-dots u.av span{ top:16px; left:auto; right:3px; color:var(--muted); }
+.mk-dots b{ position:absolute; bottom:-18px; margin-left:-14px; font:10px var(--mono); color:var(--muted); }
+
+/* イベントの記録 */
+.mk-log{ display:flex; flex-direction:column; gap:3px; overflow:auto; min-height:0; }
+.mk-log > div{ border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:8px; padding:3px 8px; font-size:11px; line-height:1.5; overflow-wrap:anywhere; }
+.mk-log > div.key{ border-color:color-mix(in srgb, var(--accent) 55%, var(--border)); background:color-mix(in srgb, var(--accent) 7%, var(--surface)); }
+.mk-log code{ font:700 11.5px var(--mono); }
+.mk-log b{ color:var(--accent); font-size:10.5px; }
+.mk-log small{ color:var(--muted); font-size:10.5px; }
+.mk-log span{ display:block; font:10.5px var(--mono); color:var(--muted); }
+.mk-log p{ margin:auto; font-size:11.5px; color:var(--muted); }
+
+/* 大きな数字 */
+.mk-big{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:center; }
+.mk-big > div{ flex:1 1 90px; text-align:center; border:1px solid var(--border); border-radius:10px; background:var(--surface); padding:6px; }
+.mk-big small{ display:block; font-size:10.5px; color:var(--muted); }
+.mk-big b{ font:800 18px var(--mono); color:var(--text); }
+
+/* クイズ */
+.mk-qs{ display:flex; flex-direction:column; gap:5px; }
+.mk-q{ border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text); padding:5px 8px; font-size:11.5px; line-height:1.5; }
+.mk-q.ok{ border-color:color-mix(in srgb, var(--ok) 50%, var(--border)); }
+.mk-q.bad{ border-color:color-mix(in srgb, var(--bad) 50%, var(--border)); }
+.mk-qb{ display:flex; flex-wrap:wrap; gap:3px; margin-top:3px; }
+.mk-qb button{ font:11px var(--font); padding:2px 8px; border-radius:999px; border:1px solid var(--border-strong); background:var(--bg); color:var(--text); cursor:pointer; }
+.mk-qb button.ok{ background:color-mix(in srgb, var(--ok) 18%, var(--surface)); border-color:var(--ok); }
+.mk-qb button.bad{ background:color-mix(in srgb, var(--bad) 15%, var(--surface)); border-color:var(--bad); }
+.mk-q small{ display:block; font-size:11px; color:var(--muted); margin-top:2px; }
+.mk-q small:empty{ display:none; }
+
+@media (prefers-reduced-motion:reduce){ .mk-fn .tk i, .mk-cwv .tk u{ transition:none; } }
