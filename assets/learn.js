@@ -284,7 +284,19 @@ function nextBooks(d){
 }
 
 /* ---------- 記録の書き出し・読み込み・削除（学習の記録の画面で使う） ---------- */
-function exportJSON(){ return JSON.stringify(Object.assign({ app:'vibe-coding-dictionary', exported:nowISO() }, ST), null, 2); }
+// 書き出したファイルを手で書きかえていないかを確かめる印（チェックサム）。
+// 記録はこのブラウザの中だけのもので、だれかと比べたり送ったりはしないので、暗号化ではなく「書きかえたら読み込めない」ことを目的にしている。
+const SIG_SALT = 'vd-learn-sig-1', SIG_SINCE = Date.parse('2026-12-14T00:00:00+09:00');
+function canon(st){
+  const c = {}; Object.keys(st.c || {}).sort().forEach(id => { const d = (st.c[id] && st.c[id].done) || {}, o = {}; Object.keys(d).sort((x, y) => x - y).forEach(k => { o[k] = new Date(d[k]).toISOString(); }); if (Object.keys(o).length) c[id] = o; });
+  return JSON.stringify({ v:1, full:!!(st.opt && st.opt.full), c });
+}
+function hash(s){ let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++){ const ch = s.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0'); }
+const sign = (st) => hash(SIG_SALT + canon(st));
+function exportJSON(){ return JSON.stringify(Object.assign({ app:'vibe-coding-dictionary', exported:nowISO() }, ST, { sig:sign(ST) }), null, 2); }
 function importJSON(text){
   const o = JSON.parse(text);
   if (!o || o.v !== 1 || typeof o.c !== 'object') throw new Error('この辞典の学習の記録ではありません');
@@ -295,6 +307,9 @@ function importJSON(text){
     Object.keys(d).forEach(k => { if (/^\d{1,2}$/.test(k) && !isNaN(Date.parse(d[k]))) c.done[k] = new Date(d[k]).toISOString(); });
     c.last = Object.values(c.done).sort().pop() || null;
   });
+  if (o.sig){ if (o.sig !== sign(st)) throw new Error('ファイルの中身が書きかえられているため、読み込めません。書き出したままのファイルを選んでください'); }
+  // 確かめる印を付ける前（2026年12月14日より前）に書き出したファイルだけは、印がなくても読み込む
+  else if (!(Date.parse(o.exported) < SIG_SINCE)) throw new Error('書きかえを確かめる印がありません。この辞典で書き出したままのファイルを選んでください');
   ST = st; save(ST); return ST;
 }
 function clearAll(){ ST = blank(); try{ localStorage.removeItem(KEY); }catch(e){} if (isHttp) document.cookie = CK + '=; path=/; max-age=0; SameSite=Lax'; }
