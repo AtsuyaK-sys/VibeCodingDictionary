@@ -145,7 +145,7 @@ TABS.push({
       E("UnicodeEncodeError: 'cp932' codec can't encode character", 'Python（Windows）', '絵文字などをWindowsのコンソールに表示・保存しようとして失敗した。', ['print() で絵文字を出力した', 'ファイルにencoding指定なしで書き込んだ'], '書き込みは <code>encoding="utf-8"</code>。表示は環境変数 <code>PYTHONUTF8=1</code> を設定（UTF-8モード）。', 'UnicodeEncodeErrorが出ます。WindowsでもUTF-8で入出力されるように直して。'),
       E("TypeError: 'NoneType' object is not subscriptable", 'Python', '中身が None（何もない）のものに [ ] でアクセスした。', ['関数がreturnし忘れてNoneを返した', '検索結果が見つからずNoneが返った（BeautifulSoupのfind等）'], 'Noneかどうか確認してから使う：<code>if result is not None:</code>', 'NoneTypeのエラーが出ます。どの値がNoneになっているか調べて、見つからない場合も落ちないように直して。'),
       E("KeyError: 'xxx' / IndexError: list index out of range", 'Python', '辞書に存在しないキー、リストに存在しない番号を指定した。', ['APIの返す形が想定と違う', '空のリストの[0]'], '<code>dict.get("xxx")</code> を使う、長さを確認してから参照する。', 'KeyErrorが出ます。実際のデータの形を確認するprintを入れて、キーがない場合も安全に処理するように直して。'),
-      E('グラフの日本語が □□□（豆腐）になる', 'Python（matplotlib）', 'matplotlibの標準フォントに日本語が含まれていない。', ['日本語フォントを指定していない'], '<code>pip install japanize-matplotlib</code> して <code>import japanize_matplotlib</code>、または日本語フォントを指定する。', 'matplotlibのグラフで日本語が豆腐になります。日本語が表示されるように設定して。'),
+      E('グラフの日本語が □□□（豆腐）になる', 'Python（matplotlib）', 'matplotlibの標準フォントに日本語が含まれていない。', ['日本語フォントを指定していない'], '<code>pip install matplotlib-fontja</code> して <code>import matplotlib_fontja</code>、または日本語フォントを指定する（以前よく使われた japanize-matplotlib は Python 3.12 以降で動かない）。', 'matplotlibのグラフで日本語が豆腐になります。日本語が表示されるように設定して。'),
       E('ssl.SSLCertVerificationError: CERTIFICATE_VERIFY_FAILED', 'Python', 'HTTPS通信の証明書を確認できなかった。', ['Macで証明書がインストールされていない（Install Certificates.command）', '社内ネットワークのプロキシ'], 'Macは同梱の「Install Certificates.command」を実行。<b>verify=False で無効化するのは危険</b>なので避ける。', 'SSL証明書のエラーが出ます。証明書の検証を無効にせずに解決する方法を教えて。'),
     ]},
   ]
