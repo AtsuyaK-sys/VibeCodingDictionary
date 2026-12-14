@@ -69,7 +69,7 @@
 | ✅ | AIエージェント活用辞典（Claude Code・MCP・スキル・フック・サブエージェント・自動実行・ブラウザ操作） | `new/ai-agents` |
 | ✅ | 集客・SEO・アクセス解析辞典（検索結果の見え方・Search Console・GA4・UTM・A/Bテスト・メール配信） | `new/marketing` |
 | ✅ | Python・自動化スクリプト辞典（ファイル整理・CSV/Excel/PDF・正規表現・小さなツール） | `new/python` |
-| ⬜ | 文書・資料・図解づくり辞典（Markdown・Mermaid・スライド・Word/PDF・数式） | |
+| ✅ | 文書・資料・図解づくり辞典（Markdown・Mermaid・スライド・Word/PDF・数式） | `new/documents` |
 | ✅ | ハードウェア・IoT辞典（マイコン・センサー・電子工作・通信・電源と安全） | `new/hardware` |
 | ✅ | リアルタイム通信辞典（WebSocket・SSE・WebRTC・同時編集・プレゼンス） | `new/realtime` |
 | ✅ | 多言語対応辞典（i18n・翻訳ファイル・日付と数の書式・右から左・機械翻訳） | `new/i18n` |
