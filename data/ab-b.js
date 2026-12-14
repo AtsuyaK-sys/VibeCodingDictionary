@@ -106,8 +106,8 @@ TABS.push({ id:'llm', label:'文章を作るAI', icon:'💬',
           const show = () => { const d = dist(); $(el, '.br').innerHTML = d.map(([k, v, keep]) => `<span style="${keep ? '' : 'opacity:.45'}">${k}</span><span class="bar"><i class="${keep ? '' : 'cut'}" style="width:${Math.max(1.5, v * 100)}%"></i></span><span>${keep ? pct(v) : '除外'}</span>`).join(''); $(el, '.tx').innerHTML = `<span style="background:none;border:0;color:var(--muted);font-size:11.5px">${st.t <= .3 ? '温度が低い：いつも一番ありそうな言葉を選ぶ（安定・単調）' : st.t >= 1.6 ? '温度が高い：めずらしい言葉も選ばれやすい（多様・不安定）' : 'ボタンを押すと、今の設定で20回選んだ結果が並びます'}</span>`; };
           $(el, '.go').onclick = () => { const d = dist().filter(o => o[2]).map(o => [o[0], o[3]]), odd = new Set(['宇宙', '冷蔵庫', '過去']); $(el, '.tx').innerHTML = Array.from({ length:20 }, () => sample(d)).map(w => `<span class="${odd.has(w) ? 'new' : ''}">${w}</span>`).join(''); };
           show(); },
-        desc:'<b>温度</b>は確率の差を強めたり弱めたりするつまみです。低いと「公園」ばかり、高いと「冷蔵庫」のような変わった言葉も出てきます。<b>top-p</b> は「確率の高い順に合計が p になるまで」だけを候補に残し、変な言葉を足切りします。正確さが欲しい作業（データの抜き出し・分類）は低め、アイデア出しや創作は高めが目安です。',
-        prompt:'LLM の API を使うとき、temperature と top_p をどう設定すればいいか教えて。「請求書から項目を抜き出す」「キャッチコピーを10案出す」「コードを書く」の3つの場面で、おすすめの値と理由を表にして。' },
+        desc:'<b>温度</b>は確率の差を強めたり弱めたりするつまみです。低いと「公園」ばかり、高いと「冷蔵庫」のような変わった言葉も出てきます。<b>top-p</b> は「確率の高い順に合計が p になるまで」だけを候補に残し、変な言葉を足切りします。正確さが欲しい作業（データの抜き出し・分類）は低め、アイデア出しや創作は高めが目安です。ただし最近のモデルの中には、温度や top-p を<b>自分で変えられない</b>ものもあります（たとえば最新の Claude。考える深さなど別の設定で調整します）。',
+        prompt:'LLM の API を使うとき、temperature と top_p をどう設定すればいいか教えて。「請求書から項目を抜き出す」「キャッチコピーを10案出す」「コードを書く」の3つの場面で、おすすめの値と理由を表にして。使うモデルでこの2つを変えられるかどうかも、公式の資料で確かめて。' },
       { name:'言葉を数の並びにする（埋め込み）', en:'Embeddings', h:500, tags:['体験'],
         demo:'<div class="kt"><div class="ab-cv"><span class="tip">言葉をクリック</span></div><div class="ab-f out"></div></div>',
         init:(el) => { const c = cv(el), g = c.ctx, CL = ['#2563eb', '#ea580c', '#16a34a', '#9333ea']; let sel = 0;
