@@ -64,7 +64,7 @@ TABS.push({
         demo:'<div class="pl"><div class="pl-dw"><svg viewBox="0 0 240 120"><path pathLength="1" d="M10 80 C40 20 70 20 90 60 S140 110 160 60 S210 10 230 50"/></svg><span class="pencil">✏️</span></div></div>',
         desc:'SVGの線を <code>stroke-dashoffset</code> で描き進めながら、鉛筆を <code>offset-path</code> で<b>同じ道筋に沿って</b>動かす。線の先端と鉛筆の先が一致するので「今描いている」ように見える。',
         prompt:'CSSだけで、鉛筆の絵文字が波線をなぞりながら描いていくアニメーションを作って。SVGの線は pathLength="1" と stroke-dashoffset で描き、鉛筆は同じパスを offset-path に指定して、線と同じタイミングで先端が進むようにして。',
-        code:'path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 3.4s ease-in-out infinite; }\n.pencil { offset-path: path("M10 80 C40 20 …"); offset-rotate: 0deg; animation: pen 3.4s ease-in-out infinite; }\n@keyframes pen { 75%,100% { offset-distance: 100%; } }' },
+        code:'path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 3.4s ease-in-out infinite; }\n.pencil { offset-path: path("M10 80 C40 20 70 20 90 60 S140 110 160 60 S210 10 230 50"); offset-rotate: 0deg; animation: pen 3.4s ease-in-out infinite; }\n@keyframes draw { 75%,100% { stroke-dashoffset: 0; } }\n@keyframes pen { 75%,100% { offset-distance: 100%; } }' },
     ]},
     { title:'押して遊ぶおもちゃ（CSSだけ）', note:'見えないチェックボックスを <code>&lt;label&gt;</code> で包むと、クリックでON/OFFを切り替えられます。', items:[
       { name:'レコードプレーヤー', en:'Record player toggle', h:190, tags:['クリック','音楽'],

@@ -398,7 +398,7 @@ TABS.push({
           return L.stop; },
         desc:'<b>↑↑↓↓←→←→BA</b> と入力すると、画面が虹色に変わってキャラが踊り出す。入力の進み具合をマスで見せ、まちがえたら横に震えて最初から。ゲーム会社やエンジニア系サイトの隠し要素の定番。',
         prompt:'コナミコマンド（↑↑↓↓←→←→BA）の隠し要素を作って。入力の進み具合を10個のマスで表示し、正しいキーなら1マスずつ色が付き、まちがえたらマスの列が左右に震えてリセット。全部正しく入力できたら、4秒間 filter: hue-rotate で画面全体を虹色に回し、踊る絵文字と紙吹雪を出して。キーボードの矢印キー（preventDefaultでスクロールを止める）と画面のボタンの両方に対応して。',
-        code:'const SEQ = ["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];\nlet i = 0;\naddEventListener("keydown", (e) => {\n  i = e.key === SEQ[i] ? i + 1 : (e.key === SEQ[0] ? 1 : 0);\n  if (i === SEQ.length) { party(); i = 0; }\n});' },
+        code:'const SEQ = ["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];\nlet i = 0;\naddEventListener("keydown", (e) => {\n  if (e.key === SEQ[i]) i++;\n  else if (e.key === SEQ[0] && i === 2) {}  // ↑↑↑ と押しすぎても、↑↑ まで入力済みのまま\n  else i = e.key === SEQ[0] ? 1 : 0;\n  if (i === SEQ.length) { party(); i = 0; }\n});' },
       { name:'入力がアツくなる（パワーモード）', en:'Power mode typing', h:210, tags:['入力欄','コンボ','話題'],
         demo:'<div class="pl"><div class="pl-power"><b class="pl-combo"></b><input type="text" placeholder="ここに何か入力してみて" aria-label="入力欄"><small style="color:var(--muted);font-size:11px">打つたびに火花・連打でコンボ</small></div></div>',
         init:(el) => { const host = $(el, '.pl'), inp = $(el, 'input'), cb = $(el, '.pl-combo'), { c, ctx, w, h } = cv(host); c.style.pointerEvents = 'none';
