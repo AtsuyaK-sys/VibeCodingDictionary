@@ -24,7 +24,7 @@ TABS.push({
     S('選び方のコツ', [
       L('「有名で枯れた」ものを選ぶ', 'Popular & stable', 'AIは学習データの多い技術ほど正確にコードを書ける。<b>新しすぎる・マイナーな技術は、AIが古い書き方や存在しない機能を出しやすい</b>。', ['AI時代の鉄則']),
       L('最初は少なく', 'Start small', '最初から多くの技術を組み合わせない。まず1ファイルや最小構成で動かし、必要になったら足す。'),
-      L('バージョンを指定する', 'Pin versions', '「Next.js 15のApp Routerで」「Tailwind CSS v4で」のようにバージョンを伝えると、古い書き方が混ざるのを防げる。', [], null, null, 'Next.jsはApp Router、Tailwind CSSはv4、React 19の書き方で統一して。古いPages Routerやv3の書き方は使わないで。'),
+      L('バージョンを指定する', 'Pin versions', '「Next.js 16のApp Routerで」「Tailwind CSS v4で」のようにバージョンを伝えると、古い書き方が混ざるのを防げる。', [], null, null, 'Next.jsはApp Router、Tailwind CSSはv4、React 19の書き方で統一して。古いPages Routerやv3の書き方は使わないで。'),
     ]),
   ]
 });
