@@ -79,7 +79,7 @@ TABS.push({
       { name:'CSSだけの進捗バー・出現', en:'scroll-driven animations', stage:'free', h:210, hint:'枠内をスクロール', tags:['新しいCSS','animation-timeline'],
         demo:`<div class="s-box"><div class="s-cssprog"></div><div class="s-pad"><div class="s-tip" data-support></div>${Array.from({length:8}, (_, i) => `<div class="s-blk s-cssview ${i % 2 ? 'alt' : ''}"></div>`).join('')}</div></div>`,
         init:(el) => { el.querySelector('[data-support]').textContent = CSS.supports('animation-timeline: scroll()') ? '↓ JSなし・CSSだけで動いています' : '※このブラウザは未対応（Chrome/Edge 115+で動作）'; },
-        desc:'<code>animation-timeline: scroll()</code> と <code>view()</code> で、<b>JavaScriptなしで</b>スクロール連動アニメーションが書ける。Chrome/Edgeは対応済み。未対応ブラウザでは普通に表示されるようにしておく。',
+        desc:'<code>animation-timeline: scroll()</code> と <code>view()</code> で、<b>JavaScriptなしで</b>スクロール連動アニメーションが書ける。Chrome/Edge と Safari 26 以降が対応。未対応ブラウザでは普通に表示されるようにしておく。',
         prompt:'CSSのスクロール駆動アニメーション（animation-timeline: scroll() と view()）で、上部の読書進捗バーと、要素のフェードインを実装して。未対応ブラウザでも内容は普通に見えるように@supportsで分けて。',
         code:'@supports (animation-timeline: scroll()) {\n  .progress { transform-origin:left; animation: grow linear both; animation-timeline: scroll(); }\n  .reveal   { animation: fadeUp linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; }\n}\n@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }' },
       { name:'縮むヘッダー', en:'shrinking sticky header', stage:'free', h:200, hint:'枠内をスクロール', tags:['ヘッダー'],
@@ -354,7 +354,7 @@ TABS.push({
       { name:'View Transitions API', en:'view transitions', stage:'free', tags:['新しいAPI','形が変形'],
         demo:'<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px"><div class="vt-box"><div class="vt-item" style="view-transition-name:vt-a">A</div><div class="vt-item" style="view-transition-name:vt-b;background:#ff6b9a">B</div><div class="vt-item" style="view-transition-name:vt-c;background:#ffb703">C</div></div><button class="wd-btn" style="padding:6px 14px;font-size:12px">切り替える</button></div>',
         init:(el) => { const box = el.querySelector('.vt-box'); el.querySelector('button').addEventListener('click', () => { const fn = () => { box.classList.toggle('big'); box.append(box.firstElementChild); }; if (document.startViewTransition) document.startViewTransition(fn); else fn(); }); },
-        desc:'DOMを書き換える前後の状態をブラウザが自動で補間してくれる。<code>view-transition-name</code>を付けた要素は、<b>サムネイルから詳細画像へ形が変形</b>するような遷移も簡単にできる（Chrome/Edge/Safari 18+）。', prompt:'一覧のサムネイルをクリックしたら、その画像が拡大・移動して詳細ページのメイン画像に変形するように、View Transitions APIで実装して。未対応ブラウザでは普通に切り替えて。',
+        desc:'DOMを書き換える前後の状態をブラウザが自動で補間してくれる。<code>view-transition-name</code>を付けた要素は、<b>サムネイルから詳細画像へ形が変形</b>するような遷移も簡単にできる（Chrome/Edge・Safari 18 以降・Firefox 144 以降）。', prompt:'一覧のサムネイルをクリックしたら、その画像が拡大・移動して詳細ページのメイン画像に変形するように、View Transitions APIで実装して。未対応ブラウザでは普通に切り替えて。',
         code:"function update(){ /* DOMを書き換える */ }\nif (document.startViewTransition) document.startViewTransition(update);\nelse update();\n/* CSS: .thumb { view-transition-name: hero; } 遷移先の大きな画像にも同じ名前を付ける */" },
     ]},
   ]
