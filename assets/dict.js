@@ -635,7 +635,7 @@ function loop(el, fn){
   function frame(now){
     if (!alive) return;
     if (el.isConnected) seen = true; else if (seen){ alive = false; return; }
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
     if (el.isConnected && el.offsetParent !== null) fn(dt, now / 1000);
     id = requestAnimationFrame(frame);
   }
