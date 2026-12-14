@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ハードウェア・IoT辞典 | Vibe Coding 辞典</title>
+<!-- vd:head -->
+<meta name="description" content="ハードウェア・IoT辞典。マイコンとセンサーで現実の物を動かし、値をネットワークに送る辞典。ボードの選び方、LEDの抵抗と分圧、PWM・ADC・チャタリング、I2Cの住所、電池の持ちと安全・技適、MQTTのトピック、ならしてから知らせる、動かないときの確かめ方、AIへの頼み方。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vibe Coding 辞典">
+<meta property="og:title" content="ハードウェア・IoT辞典 | Vibe Coding 辞典">
+<meta property="og:description" content="ハードウェア・IoT辞典。マイコンとセンサーで現実の物を動かし、値をネットワークに送る辞典。ボードの選び方、LEDの抵抗と分圧、PWM・ADC・チャタリング、I2Cの住所、電池の持ちと安全・技適、MQTTのトピック、ならしてから知らせる、動かないときの確かめ方、AIへの頼み方。">
+<meta property="og:url" content="https://atsuyak-sys.github.io/VibeCodingDictionary/hardware.html">
+<meta property="og:image" content="https://atsuyak-sys.github.io/VibeCodingDictionary/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1a1a1e">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<!-- /vd:head -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="assets/dict.css">
+<link rel="stylesheet" href="assets/kit.css">
+<link rel="stylesheet" href="data/hw.css">
+<link rel="stylesheet" href="assets/learn.css">
+</head>
+<body>
+<!-- vd:noscript -->
+<noscript><div class="noscript"><h1>ハードウェア・IoT辞典</h1><p>ハードウェア・IoT辞典。マイコンとセンサーで現実の物を動かし、値をネットワークに送る辞典。ボードの選び方、LEDの抵抗と分圧、PWM・ADC・チャタリング、I2Cの住所、電池の持ちと安全・技適、MQTTのトピック、ならしてから知らせる、動かないときの確かめ方、AIへの頼み方。</p><p>この辞典は、見本や項目を JavaScript で表示しています。ブラウザの設定で JavaScript を有効にしてから、もう一度開いてください。</p><p><a href="index.html">辞典の一覧へ</a>・<a href="about.html">この辞典について</a></p></div></noscript>
+<!-- /vd:noscript -->
+<script src="assets/dict.js"></script>
+<script src="assets/learn.js"></script>
+<script src="data/learn/hardware.js"></script>
+<script src="assets/kit.js"></script>
+<script src="data/hw-core.js"></script>
+<script>window.TABS = [];</script>
+<script src="data/hw-a.js"></script>
+<script src="data/hw-b.js"></script>
+<script>
+VD.render({
+  id: 'hardware',
+  icon: '🔌',
+  en: 'Hardware & IoT',
+  title: 'ハードウェア・IoT辞典',
+  accent: '#8b5a00',
+  lead: 'マイコンにセンサーや LED をつないで、<b>現実の物を動かし、値をネットワークに送る</b>ための辞典です。ボードの選び方・回路の基本・入力と出力・センサーとモーター・電源と安全・IoT の通信・データの見せ方・動かないときの確かめ方・AI への頼み方。<b>抵抗の計算や MQTT の条件を、その場で試せます</b>。プログラムは AI に頼めても、<b>配線と電気は自分で確かめる</b>のがこの辞典の約束です。（<b>2026年12月時点</b>の公式の説明とデータシートで確かめています）',
+  howto: [
+    ['ボードを選ぶ', '作りたい物に合うマイコンと、つなぎ方を決める'],
+    ['計算して確かめる', '抵抗・電圧・電池の持ちを、部品を買う前に見本で試す'],
+    ['そのまま頼む', '「AIへの指示例」をコピーして、配線表とプログラムを書いてもらう'],
+  ],
+  tabs: TABS,
+});
+</script>
+</body>
+</html>
