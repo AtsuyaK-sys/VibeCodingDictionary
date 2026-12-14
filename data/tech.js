@@ -188,7 +188,7 @@ TABS.push({ id:'tools', label:'開発ツール', icon:'⌨', intro:'開発をす
   ]),
   S('Pythonのデータ・自動化ライブラリ', [
     L('pandas / Polars', '表データ処理', 'CSV・Excelの集計・加工。Polarsは大きなデータでも高速。'),
-    L('matplotlib / seaborn / Plotly', 'グラフ', 'データ分析のグラフ。日本語表示は japanize-matplotlib。'),
+    L('matplotlib / seaborn / Plotly', 'グラフ', 'データ分析のグラフ。日本語表示は matplotlib-fontja（以前の japanize-matplotlib は Python 3.12 以降で動かない）。'),
     L('Requests / httpx', 'HTTP通信', 'APIを呼ぶ定番。'),
     L('BeautifulSoup / Playwright', 'Webページの解析・自動操作', 'HTMLから情報を取り出す／ブラウザを自動操作する（利用規約を守る）。'),
     L('Pillow / OpenCV', '画像処理', 'リサイズ・変換（Pillow）、顔検出や映像解析（OpenCV）。'),
