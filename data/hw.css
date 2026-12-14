@@ -1,0 +1,132 @@
+/* =========================================================
+   ハードウェア・IoT辞典（hw- 接頭辞）
+   ========================================================= */
+.kt > .kt-row:first-child, .kt > .hw-ctl:first-child, .kt > .hw-chk:first-child, .kt > .hw-qs:first-child, .kt > .hw-i2c:first-child, .kt > .hw-bands:first-child{ padding-right:34px; }
+.kt .kt-seg button{ white-space:normal; text-align:left; line-height:1.35; }
+.hw-k{ font-size:11px; color:var(--muted); font-weight:700; white-space:nowrap; }
+.hw-c{ font:11.5px/1.5 var(--mono); background:var(--code-bg); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:2px 7px; overflow-wrap:anywhere; font-variant-ligatures:none; }
+
+/* スライダーの組 */
+.hw-ctl{ display:grid; grid-template-columns:auto minmax(0,1fr) 4.8em; gap:3px 8px; align-items:center; font-size:11.5px; color:var(--stage-ink); }
+.hw-ctl b{ font-size:11px; color:var(--muted); white-space:nowrap; }
+.hw-ctl input{ width:100%; min-width:0; accent-color:var(--accent); }
+.hw-ctl em{ font:700 11.5px var(--mono); font-style:normal; text-align:right; white-space:nowrap; }
+
+/* クイズ */
+.hw-qs{ display:flex; flex-direction:column; gap:5px; }
+.hw-q{ border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text); padding:5px 8px; font-size:11.5px; line-height:1.5; }
+.hw-q.ok{ border-color:color-mix(in srgb, var(--ok) 50%, var(--border)); }
+.hw-q.bad{ border-color:color-mix(in srgb, var(--bad) 50%, var(--border)); }
+.hw-qb{ display:flex; flex-wrap:wrap; gap:3px; margin-top:3px; }
+.hw-qb button{ font:11px var(--font); padding:2px 8px; border-radius:999px; border:1px solid var(--border-strong); background:var(--bg); color:var(--text); cursor:pointer; }
+.hw-qb button.ok{ background:color-mix(in srgb, var(--ok) 18%, var(--surface)); border-color:var(--ok); }
+.hw-qb button.bad{ background:color-mix(in srgb, var(--bad) 15%, var(--surface)); border-color:var(--bad); }
+.hw-q small{ display:block; font-size:11px; color:var(--muted); margin-top:2px; }
+.hw-q small:empty{ display:none; }
+
+/* チェックの組 */
+.hw-chk{ display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; color:var(--stage-ink); }
+.hw-chk.col{ flex-direction:column; flex-wrap:nowrap; overflow:auto; min-height:0; }
+.hw-chk label{ display:inline-flex; gap:6px; align-items:flex-start; cursor:pointer; line-height:1.5; }
+.hw-chk input{ margin-top:3px; accent-color:var(--accent); }
+
+/* LED と抵抗 */
+.hw-led{ display:flex; gap:10px; align-items:center; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:6px 10px; }
+.hw-led i{ flex:none; width:22px; height:22px; border-radius:50% 50% 4px 4px; background:#e53935; box-shadow:0 0 14px 4px rgb(229 57 53 / .55); }
+.hw-led .eq{ font-size:11.5px; line-height:1.6; color:var(--text); overflow-wrap:anywhere; }
+
+/* 分圧 */
+.hw-div{ display:flex; align-items:center; justify-content:center; min-height:0; }
+.hw-div > div{ display:flex; flex-direction:column; align-items:center; gap:2px; font-size:11.5px; color:var(--text); }
+.hw-div span{ font:700 11px var(--mono); color:var(--muted); }
+.hw-div i.r{ font:11px var(--mono); font-style:normal; padding:3px 12px; border:2px solid var(--border-strong); border-radius:4px; background:var(--surface); position:relative; }
+.hw-div i.r::before, .hw-div i.r::after{ content:''; position:absolute; left:50%; width:2px; height:6px; background:var(--border-strong); }
+.hw-div i.r::before{ top:-8px; } .hw-div i.r::after{ bottom:-8px; }
+.hw-div b{ font:700 12px var(--mono); padding:4px 0; color:var(--accent); }
+
+/* 色の帯 */
+.hw-bands{ display:flex; flex-wrap:wrap; gap:6px 10px; font-size:11px; color:var(--muted); }
+.hw-bands label{ display:flex; flex-direction:column; gap:2px; font-weight:700; }
+.hw-bands select{ font-size:12px; padding:2px 4px; }
+.hw-res{ display:flex; gap:10px; align-items:center; justify-content:center; height:30px; margin:4px auto; padding:0 26px; border-radius:15px; background:#d9c28f; position:relative; width:max-content; }
+.hw-res::before, .hw-res::after{ content:''; position:absolute; top:50%; width:34px; height:2px; background:#9aa0a6; }
+.hw-res::before{ right:100%; } .hw-res::after{ left:100%; }
+.hw-res i{ width:8px; height:100%; }
+.hw-res i.gold{ margin-left:10px; background:linear-gradient(#e6c45a, #b08a2a); }
+
+/* PWM */
+.hw-pwm{ width:100%; height:62px; background:var(--surface); border:1px solid var(--border); border-radius:8px; }
+.hw-pwm .ax{ stroke:var(--border-strong); stroke-width:1; }
+.hw-pwm .wv{ fill:none; stroke:var(--accent); stroke-width:2; vector-effect:non-scaling-stroke; }
+.hw-bulb{ width:26px; height:26px; flex:none; border-radius:50%; background:#ffb300; box-shadow:0 0 16px 6px rgb(255 179 0 / .6); }
+
+/* ADC */
+.hw-adc{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; align-content:center; color:var(--text); }
+.hw-adc .bar{ flex-basis:100%; height:14px; border-radius:7px; background:var(--surface); border:1px solid var(--border); overflow:hidden; }
+.hw-adc .bar i{ display:block; height:100%; background:var(--accent); border-radius:7px; transition:width .15s; }
+.hw-adc b{ font:700 22px var(--mono); }
+.hw-adc small{ font-size:11px; color:var(--muted); }
+
+/* ボタンの信号 */
+.hw-sig{ width:100%; height:118px; background:var(--surface); border:1px solid var(--border); border-radius:8px; }
+.hw-sig path{ fill:none; stroke-width:2; vector-effect:non-scaling-stroke; }
+.hw-sig .raw{ stroke:var(--muted); } .hw-sig .db{ stroke:var(--accent); }
+.hw-sig text{ font:10px var(--font); fill:var(--muted); }
+
+/* I2C */
+.hw-i2c{ display:flex; flex-direction:column; gap:4px; }
+.hw-i2c > div{ display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:11.5px; color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:3px 8px; }
+.hw-i2c label{ display:inline-flex; gap:6px; align-items:center; cursor:pointer; min-width:0; }
+.hw-i2c input{ accent-color:var(--accent); }
+.hw-i2c code{ font:11px var(--mono); }
+.hw-i2c .kt-btn{ font-family:var(--mono); }
+.hw-i2c .bad{ border-color:color-mix(in srgb, var(--bad) 55%, var(--border)); background:color-mix(in srgb, var(--bad) 8%, var(--surface)); }
+.hw-i2c .off{ opacity:.55; }
+
+/* 電池 */
+.hw-big{ display:flex; gap:8px; align-items:stretch; }
+.hw-big > div{ flex:1; display:flex; flex-direction:column; justify-content:center; gap:2px; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:6px 10px; color:var(--text); }
+.hw-big small{ font-size:10.5px; color:var(--muted); }
+.hw-big b{ font:700 20px var(--mono); }
+
+/* MQTT */
+.hw-chips{ flex-wrap:wrap; gap:4px; }
+.hw-chips .kt-btn{ font-family:var(--mono); }
+.hw-topics{ display:flex; flex-direction:column; gap:3px; }
+.hw-topics > div{ display:flex; gap:8px; align-items:center; font-size:11.5px; color:var(--muted); background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:2px 8px; }
+.hw-topics code{ font:11.5px var(--mono); overflow-wrap:anywhere; }
+.hw-topics .on{ color:var(--text); border-color:color-mix(in srgb, var(--ok) 55%, var(--border)); background:color-mix(in srgb, var(--ok) 8%, var(--surface)); }
+.hw-topics .on b{ color:var(--ok); }
+
+/* グラフ */
+.hw-chart{ display:flex; flex-direction:column; gap:3px; min-height:0; }
+.hw-chart svg{ width:100%; height:auto; max-height:100%; min-height:0; flex:1; background:var(--surface); border:1px solid var(--border); border-radius:8px; touch-action:pan-y; }
+.hw-chart .g{ stroke:var(--border); stroke-width:1; }
+.hw-chart .t{ font:9.5px var(--font); fill:var(--muted); }
+.hw-chart .thx{ font-weight:700; fill:var(--text); }
+.hw-chart .thl{ stroke:var(--bad); stroke-width:1.5; stroke-dasharray:5 4; }
+.hw-chart .raw{ fill:none; stroke:var(--muted); stroke-width:1.25; stroke-linejoin:round; opacity:.75; }
+.hw-chart .avg{ fill:none; stroke:var(--accent); stroke-width:2.25; stroke-linejoin:round; stroke-linecap:round; }
+.hw-chart .hit{ stroke:var(--bad); stroke-width:1; opacity:.5; }
+.hw-chart .hitd{ fill:var(--bad); stroke:var(--surface); stroke-width:2; }
+.hw-chart .hov{ fill:transparent; cursor:crosshair; }
+.hw-chart .tip{ pointer-events:none; }
+.hw-chart .cx{ stroke:var(--text); stroke-width:1; opacity:.35; }
+.hw-chart .tb{ fill:var(--bg); stroke:var(--border-strong); }
+.hw-chart .tt, .hw-chart .tt2{ font:9.5px var(--font); fill:var(--text); }
+.hw-lg{ display:flex; flex-wrap:wrap; gap:2px 12px; font-size:11px; color:var(--text); align-items:center; }
+.hw-lg span{ display:inline-flex; gap:5px; align-items:center; }
+.hw-lg i{ display:inline-block; width:16px; height:0; border-top:2.5px solid var(--accent); }
+.hw-lg i.r{ border-top:1.5px solid var(--muted); }
+.hw-lg i.l{ border-top:2px dashed var(--bad); }
+.hw-lg small{ color:var(--muted); font-size:10.5px; }
+
+/* 端末ふう */
+.hw-term{ font:11.5px/1.6 var(--mono); background:#16181d; color:#d7dae0; border-radius:8px; padding:7px 10px; overflow:auto; min-height:0; font-variant-ligatures:none; }
+.hw-term > div{ white-space:pre-wrap; overflow-wrap:anywhere; }
+.hw-term .ok{ color:#b8e8c4; } .hw-term .err{ color:#ffb4ab; }
+
+@media (prefers-reduced-motion:reduce){ .hw-adc .bar i{ transition:none; } }
+@media (max-width:480px){ .hw-ctl{ grid-template-columns:minmax(0,1fr) 4.8em; } .hw-ctl b{ grid-column:1 / -1; margin-top:2px; } }
+.hw-chart svg{ display:block; flex:none; width:100%; height:auto; max-height:none; }
+.hw-chart .thx{ paint-order:stroke; stroke:var(--surface); stroke-width:3px; stroke-linejoin:round; }
