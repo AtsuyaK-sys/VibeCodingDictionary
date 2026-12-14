@@ -17,7 +17,7 @@ function tone(o){
   if (o.vib){ const l = a.createOscillator(), lg = a.createGain(); l.frequency.value = o.vib; lg.gain.value = o.vibDepth || 30; l.connect(lg).connect(osc.frequency); l.start(t); l.stop(t + o.dur + .1); }
   const v = o.vol == null ? .3 : o.vol, A = o.attack || .005, D = o.dur || .2;
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + A);
-  if (o.sustain){ g.gain.setValueAtTime(v, t + D - (o.release || .05)); g.gain.linearRampToValueAtTime(0, t + D); }
+  if (o.sustain){ const R = Math.min(o.release || .05, D / 2); g.gain.setValueAtTime(v, Math.max(t + A, t + D - R)); g.gain.linearRampToValueAtTime(0, t + D); }
   else g.gain.exponentialRampToValueAtTime(.0001, t + D);
   osc.connect(g).connect(o.dest || master); osc.start(t); osc.stop(t + D + .05);
 }
@@ -187,7 +187,7 @@ TABS.push({
 const G = (name, en, desc, prompt) => ({ name, en, desc, prompt });
 TABS.push({
   id:'bgm', label:'BGMジャンル語彙', icon:'♬',
-  intro:'BGMを探すとき・音楽生成AI（Suno・Udio など）に指示するときのジャンルと雰囲気の語彙。<b>ジャンル＋雰囲気＋テンポ＋楽器＋ボーカルの有無</b>を組み合わせて伝えます。「AIへの指示例」は日本語でそのまま使えます。英語の方が安定するサービスでは、下の表の英語の言い方を添えてください。',
+  intro:'BGMを探すとき・音楽生成AI（Suno など）に指示するときのジャンルと雰囲気の語彙。<b>ジャンル＋雰囲気＋テンポ＋楽器＋ボーカルの有無</b>を組み合わせて伝えます。「AIへの指示例」は日本語でそのまま使えます。英語の方が安定するサービスでは、下の表の英語の言い方を添えてください。',
   sections:[
     { title:'プロンプトの組み立て方', layout:'rows', items:[
       { name:'音楽プロンプトの型', en:'Genre + Mood + Tempo + Instruments + Vocals + Use', tags:['まずはこれ'], desc:'例：「ジャンル：Lo-fi hip hop／雰囲気：落ち着いた・少し切ない／テンポ：80BPM／楽器：エレピ・ビニールノイズ・柔らかいドラム／ボーカル：なし／用途：勉強用・ループ可能」。<b>アーティスト名の指定は規約で禁止</b>されていることが多いので、特徴を言葉で説明する。', prompt:'Lo-fiヒップホップ。落ち着いていて少し切ない雰囲気、テンポは80BPM。まろやかなエレクトリックピアノ、レコードのパチパチというノイズ、柔らかいブーンバップのドラム。ボーカルなしで、勉強用に継ぎ目なくループできる曲にして。' },
@@ -260,7 +260,7 @@ TABS.push({
       { name:'Strudel', en:'ライブコーディング', url:'https://strudel.cc/', desc:'コードを書きながら音楽をリアルタイムに演奏するツール。コードで音楽を作る遊び・学習に。' },
     ]},
     { title:'AI音楽・音声生成', layout:'rows', items:[
-      { name:'Suno / Udio', en:'歌・BGM生成', tags:['商用は規約確認'], desc:'テキストから歌詞付きの曲やBGMを生成。商用利用の可否はプランによる。', links:[['Suno', 'https://suno.com/']] },
+      { name:'Suno / Udio', en:'歌・BGM生成', tags:['商用は規約確認'], desc:'テキストから歌詞付きの曲やBGMを生成。商用利用の可否はプランによる。Udio は2025年10月から、作った曲のダウンロードができなくなりました（Universal Music との和解による）。', links:[['Suno', 'https://suno.com/']] },
       { name:'ElevenLabs Sound Effects', en:'効果音生成', desc:'「木のドアがきしむ音」のような説明から効果音を生成。' },
       { name:'Stable Audio / MusicGen', en:'音楽生成', desc:'Stable Audio（Stability AI）や、オープンソースのMusicGen（ローカルで動かせる）でBGMやループを生成。' },
     ]},
