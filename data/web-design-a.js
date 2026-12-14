@@ -181,7 +181,7 @@ TABS.push({
       { name:'バウンス', en:'bounce', demo:'<div class="wd-ball a-bounce" style="width:36px;height:36px"></div>', tags:['弾む'],
         desc:'ボールのように弾む。落ちるときは加速、上がるときは減速させると自然。「下へスクロール」矢印の定番。',
         prompt:'ヒーローの一番下に「下へスクロール」を促す矢印を置いて、ゆっくりバウンスさせて。',
-        code: kf('bounce','  0%,100% { transform: translateY(0);    animation-timing-function: cubic-bezier(.8,0,1,1); }\n  50%     { transform: translateY(-25%); animation-timing-function: cubic-bezier(0,0,.2,1); }') },
+        code: kf('bounce','  0%,100% { transform: translateY(0);    animation-timing-function: cubic-bezier(0,0,.2,1); }\n  50%     { transform: translateY(-25%); animation-timing-function: cubic-bezier(.8,0,1,1); }') },
       { name:'パルス（脈動）', en:'pulse', demo:'<div class="wd-box a-pulse"></div>', tags:['呼吸'],
         desc:'ふわっと大きくなって戻る呼吸のような動き。録音中、ライブ中、重要ボタンの強調に。',
         prompt:'「録音中」の赤い丸を、2秒周期でふわっと拡大縮小（パルス）させて。', code: kf('pulse','  0%,100% { transform: scale(1);    opacity: 1; }\n  50%     { transform: scale(1.12); opacity: .7; }') },

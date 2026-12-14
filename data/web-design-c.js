@@ -16,7 +16,7 @@ function curveSvg(shape){
 function ease(name, en, css, shape, desc, prompt, tags){
   return { name, en, tags, desc, prompt, stage:'free', h:130,
     demo:`<div class="ez">${curveSvg(shape)}<div class="track" style="--ez:${css}"><i></i></div></div>`,
-    code:`transition: transform .6s ${css.length > 60 ? css.slice(0, 60) + ' …)' : css};`, search: css };
+    code: css.startsWith('linear(') ? 'transition: transform .6s linear(\n' + css.slice(7, -1).split(', ').reduce((r, v, i) => r + (i % 10 ? ', ' : (i ? ',\n  ' : '  ')) + v, '') + '\n);' : `transition: transform .6s ${css};`, search: css };
 }
 const BOUNCE = toLinear(easeOutBounce, 60), ELASTIC = toLinear(easeOutElastic, 60), SPRING = toLinear(spring, 60);
 
