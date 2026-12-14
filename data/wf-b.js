@@ -73,7 +73,7 @@ TABS.push({ id:'ai-dev', label:'AIとの開発サイクル', icon:'🔁',
       T('動いたらコミット', 'Commit when it works', 'AIに次を頼む前に必ずコミット。壊れても数秒で戻れる。（Git辞典参照）', null, ['最重要']),
       T('差分を読む', 'Read the diff', '全部を理解できなくても、どのファイルが変わったか・何行変わったか・消えた部分はないかだけでも見る。分からない部分は「この変更を説明して」。'),
       T('完了条件と確認方法を渡す', 'Give a definition of done', '「できました」ではなく「テストが通りました」で終われるようにする。'),
-      T('使っているバージョンを伝える', 'State versions', 'Next.js 15・React 19・Tailwind v4 など。AIの知識が古いと、昔の書き方を出してくる。CLAUDE.md に書いておくと毎回伝えなくて済む。'),
+      T('使っているバージョンを伝える', 'State versions', 'Next.js 16・React 19・Tailwind v4 など。AIの知識が古いと、昔の書き方を出してくる。CLAUDE.md に書いておくと毎回伝えなくて済む。'),
       T('公式ドキュメントを読ませる', 'Ground with docs', 'URLを渡したり、ドキュメント検索ツール（MCP）を使わせたりすると、作り話が大きく減る。'),
       T('新しい依存は確認してから', 'Approve new dependencies', 'AIは気軽にパッケージを追加する。「追加する前に名前・理由を見せて」とルールにしておく。'),
       T('画面はスクリーンショットで伝える', 'Show screenshots', '「ここがずれている」は画像を貼るのが最速。AIがブラウザを操作して自分で確認できるツールもある。'),
@@ -96,7 +96,7 @@ TABS.push({ id:'agents', label:'AIエージェントの使いこなし', icon:'�
     C('触って理解する', [
       { name:'CLAUDE.md をつくる', en:'Project memory file', h:520, wide:true, tags:['体験','最重要'],
         demo:'<div class="kt"><div class="kt-row kt-split" style="align-items:stretch;flex-wrap:nowrap;gap:10px;flex:1;min-height:0"><div class="wf-form fm" style="flex:1;align-content:start;overflow:auto"></div><div class="out" style="flex:1;display:flex;flex-direction:column;gap:4px;min-height:0"></div></div></div>',
-        init:(el) => { const F = [['about', 'アプリの概要', '一人暮らし向けの家計簿Webアプリ（スマホ優先）'], ['stack', '技術', 'Next.js 15（App Router）/ TypeScript / Tailwind CSS v4 / Supabase'], ['cmd', 'コマンド', 'npm run dev（開発）/ npm test / npm run typecheck / npm run lint'], ['dirs', 'フォルダ構成', 'app/（画面）components/（部品）lib/（処理）supabase/migrations/（DB変更）docs/（仕様）'], ['style', '書き方のルール', 'コンポーネントは関数で。サーバーで済む処理はServer Componentで。日付は lib/date.ts を使う'], ['dont', 'やってはいけないこと', '.env を読まない・書かない／依存の追加は事前に確認／main に直接コミットしない／マイグレーションを書き換えない'], ['done', '完了の条件', 'typecheck・lint・test が通る。変更の要約と確認方法を報告する']];
+        init:(el) => { const F = [['about', 'アプリの概要', '一人暮らし向けの家計簿Webアプリ（スマホ優先）'], ['stack', '技術', 'Next.js 16（App Router）/ TypeScript / Tailwind CSS v4 / Supabase'], ['cmd', 'コマンド', 'npm run dev（開発）/ npm test / npm run typecheck / npm run lint'], ['dirs', 'フォルダ構成', 'app/（画面）components/（部品）lib/（処理）supabase/migrations/（DB変更）docs/（仕様）'], ['style', '書き方のルール', 'コンポーネントは関数で。サーバーで済む処理はServer Componentで。日付は lib/date.ts を使う'], ['dont', 'やってはいけないこと', '.env を読まない・書かない／依存の追加は事前に確認／main に直接コミットしない／マイグレーションを書き換えない'], ['done', '完了の条件', 'typecheck・lint・test が通る。変更の要約と確認方法を報告する']];
           $(el, '.fm').innerHTML = F.map(([k, l, v]) => `<b>${l}</b><textarea class="kt-in" rows="2" data-k="${k}" aria-label="${l}">${esc(v)}</textarea>`).join('');
           const run = () => { const v = {}; $$(el, '.fm textarea').forEach(t => v[t.dataset.k] = t.value.trim());
             docOut($(el, '.out'), `# CLAUDE.md\n## このプロジェクト\n${v.about}\n## 技術\n${v.stack}\n## よく使うコマンド\n${v.cmd.split(/\s*\/\s*/).map(x => '- ' + x).join('\n')}\n## フォルダ構成\n${v.dirs}\n## 書き方のルール\n${v.style.split(/。\s*/).filter(Boolean).map(x => '- ' + x).join('\n')}\n## やってはいけないこと\n${v.dont.split(/／/).map(x => '- ' + x).join('\n')}\n## 完了の条件\n${v.done}\n## 詳しい仕様\n- docs/prd.md（要件）\n- docs/screens.md（画面一覧）`, 'CLAUDE.md（プロジェクトのルートに置く）'); };
