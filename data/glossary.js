@@ -14,7 +14,7 @@ TABS.push({ id:'web', label:'Webの仕組み', icon:'🌐', intro:'Webサイト�
     T('CSS', 'Cascading Style Sheets', 'ページの<b>見た目</b>を指定する言語（色・大きさ・配置・アニメーション）。', '内装とペンキ'),
     T('JavaScript（JS）', 'JavaScript', 'ページに<b>動き・処理</b>を付ける言語。ブラウザでもサーバー（Node.js）でも動く。', '電気・水道などの設備'),
     T('URL', 'Uniform Resource Locator', 'Web上の住所。<code>https://example.com/blog?page=2#top</code> は「プロトコル／ドメイン／パス／クエリ／ハッシュ」に分かれる。'),
-    T('ドメイン', 'Domain', '<code>example.com</code> のようなサイトの名前。お金を払って取得・更新する（年数千円程度〜）。'),
+    T('ドメイン', 'Domain', '<code>example.com</code> のようなサイトの名前。お金を払って取得・毎年更新する（.com などで年千円台〜。種類によって高いものもある）。'),
     T('DNS', 'Domain Name System', 'ドメイン名を、実際のサーバーの番号（IPアドレス）に変換する仕組み。独自ドメインを設定するときに触る。', 'インターネットの電話帳'),
     T('HTTP / HTTPS', 'HyperText Transfer Protocol (Secure)', 'ブラウザとサーバーがやり取りする約束事。HTTPSは暗号化されていて安全。今はHTTPSが必須。'),
     T('リクエスト／レスポンス', 'Request / Response', 'ブラウザからの「ちょうだい」がリクエスト、サーバーからの返事がレスポンス。'),
