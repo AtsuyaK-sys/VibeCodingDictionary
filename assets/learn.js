@@ -69,6 +69,28 @@ function doneCount(st, id){ const c = st.c[id]; if (!c) return 0; let n = 0; whi
 
 let ST = load();
 const COURSES = {};
+
+/* ---------- 段階で重なる「大きな変化」（全辞典に共通） ----------
+   コースの段階 k を終えると、各コースの小さな変化（fx）に加えて、LAYERS の k 番目が加わる。
+   見た目は assets/learn.css の「3. 段階で重なる大きな変化」。 */
+const LAYERS = [
+  { fx:'paper',    name:'紙面',       change:'背景が青みのある紙の白になり、題名まわりに方眼が入り、上の帯が無地になる。' },
+  { fx:'masthead', name:'扉',         change:'題名が大きく組み直され、辞典を表す大きな1文字（章の印）が右に入り、使い方が手順の列になる。' },
+  { fx:'toc',      name:'目次',       change:'広い画面では、タブが左の縦の目次になり、右の端に色の「つめ見出し」が付く。' },
+  { fx:'entries',  name:'項目の組版', change:'箱の羅列をやめ、辞書の項目のように組まれる（見出し語・読み・語釈・用例。節は線で区切る）。' },
+  { fx:'cover',    name:'表紙の色',   change:'地の色が辞典の色に変わり、題名・上・下の帯が辞典の色の濃い面になる。' },
+];
+// 段階 k（1〜N）に重なる大きな変化。段階の数が5でなくても、最後の段階で「表紙の色」になるように割り当てる
+const layerOf = (k, N) => LAYERS[Math.min(LAYERS.length, Math.max(1, Math.round(k * LAYERS.length / N))) - 1];
+const layersUpTo = (L, N) => { const s = new Set(); for (let k = 1; k <= L; k++){ const l = layerOf(k, N); if (l) s.add(l.fx); } return s; };
+// 章の印：辞典を表す1文字
+const MARKS = { 'html-css':'組', 'mobile-ui':'掌', 'web-design':'意', 'motion':'動', 'ui-components':'部', 'color-typography':'色', 'ux-writing':'言', 'motion-math':'式', 'dataviz':'図',
+  'video':'映', 'sound':'音', 'game-dev':'遊', 'image-prompts':'絵', '3d':'立', 'web-basics':'網', 'spreadsheet':'表', 'data-analysis':'数', 'free-api':'繋', 'tech-stack':'技', 'ai-tools':'具',
+  'security':'守', 'database':'蔵', 'git-terminal':'歴', 'start':'始', 'ai-basics':'知', 'ai-daily':'使', 'ai-workflow':'進', 'teamwork':'協', 'automation':'自', 'payments':'金',
+  'ai-integration':'込', 'prompts':'頼', 'code-reading':'読', 'errors':'誤', 'glossary':'語', 'deploy':'公', 'release':'検', 'accessibility':'誰', 'licenses':'権', 'testing':'試',
+  'app-distribution':'配', 'resources':'素' };
+// 段階の「変わる所」：コースの小さな変化 ＋ 大きな変化
+function changeText(k){ const s = cur.stages[k - 1], l = layerOf(k, cur.stages.length); return (s.change || '') + (l ? ' あわせて、' + l.name + '：' + l.change : ''); }
 let cur = null;         // この画面のコース
 let preview = null;     // 段階を見比べているとき、その段階（null なら自分の段階）
 
@@ -76,7 +98,7 @@ let preview = null;     // 段階を見比べているとき、その段階（nu
 function level(){ if (!cur) return 0; const N = cur.stages.length; if (preview != null) return preview; return ST.opt.full ? N : Math.min(N, doneCount(ST, cur.id)); }
 function applyStage(anim){
   if (!cur) return;
-  const L = level(), fx = new Set();
+  const L = level(), fx = layersUpTo(L, cur.stages.length);
   cur.stages.slice(0, L).forEach(s => (s.fx || []).forEach(x => fx.add(x)));
   if (anim && !matchMedia('(prefers-reduced-motion: reduce)').matches){
     root.classList.add('learn-anim'); clearTimeout(applyStage.t); applyStage.t = setTimeout(() => root.classList.remove('learn-anim'), 900);
@@ -177,7 +199,10 @@ function mount(ctx){
   const body = H('div', { class:'learn-body', id:'learn-body', hidden:true });
   bar.append(head, view, body);
   // 題名まわり（hero）の最後に置く
-  (ctx.hero.querySelector('.wrap') || ctx.hero).append(bar);
+  const hw = ctx.hero.querySelector('.wrap') || ctx.hero;
+  hw.append(bar);
+  // 章の印（段階2「扉」から見える。読み上げには出さない）
+  if (MARKS[cur.id]) hw.prepend(H('span', { class:'hero-mark', 'aria-hidden':'true' }, MARKS[cur.id]));
   openBtn.addEventListener('click', () => toggle(body.hidden));
   function toggle(on){ body.hidden = !on; bar.classList.toggle('open', on); openBtn.setAttribute('aria-expanded', String(on)); refresh(); if (on) drawBody(); }
   const mine = () => Math.min(N, doneCount(ST, cur.id));
@@ -193,7 +218,7 @@ function mount(ctx){
       li.append(H('h3', null, H('span', { class:'no' }, '段階' + k), s.title, done ? H('span', { class:'when' }, '終えた日：' + fmt(done)) : null));
       if (s.learn) li.append(H('p', { class:'learn-learn', html:s.learn }));
       if (s.read && s.read.length) li.append(H('p', { class:'learn-read' }, H('b', null, '読む所：'), s.read.map(r => H('a', { href:'#' + r[1], onclick:(e) => { e.preventDefault(); goRead(r[1]); } }, r[0]))));
-      li.append(H('p', { class:'learn-change' }, H('b', null, done ? '変わった所：' : '終えると変わる所：'), s.change || ''));
+      li.append(H('p', { class:'learn-change' }, H('b', null, done ? '変わった所：' : '終えると変わる所：'), changeText(k)));
       if (done){
         li.append(H('p', { class:'learn-done' }, 'この段階は終えています。'));
       } else if (next){
@@ -240,8 +265,8 @@ function mount(ctx){
     const s = L > 0 ? cur.stages[L - 1] : null, nx = cur.stages[L];
     info.textContent = '';
     info.append(H('b', null, '今：' + stageName(L) + (s ? '「' + (s.short || s.title) + '」' : '')),
-      s ? H('span', null, '変わった所：' + s.change) : H('span', null, '学習を始める前の見た目です。'),
-      nx ? H('span', null, '次で変わる所：' + nx.change) : H('span', null, 'これが完成の見た目です。'));
+      s ? H('span', null, '変わった所：' + changeText(L)) : H('span', null, '学習を始める前の見た目です。'),
+      nx ? H('span', null, '次で変わる所：' + changeText(L + 1)) : H('span', null, 'これが完成の見た目です。'));
   }
   ui = { refresh };
   refresh();

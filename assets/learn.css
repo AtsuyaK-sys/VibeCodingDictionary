@@ -175,3 +175,185 @@
   .learn:not(.open):not(.vopen) .learn-view{ display:none; }
   .learn-dots{ display:none; }
 }
+
+/* =========================================================
+   3. 段階で重なる「大きな変化」（全辞典に共通。learn.js の LAYERS が段階ごとに1つずつ足す）
+      paper    … 段階1：紙面（背景の色と方眼、上の帯）
+      masthead … 段階2：扉（題名の組み方、章の印、使い方の手順）
+      toc      … 段階3：目次（広い画面ではタブを左の縦の目次に、つめ見出し）
+      entries  … 段階4：項目の組版（箱の羅列をやめ、辞書の項目のように組む）
+      cover    … 段階5：表紙の色（地の色を辞典の色に変え、題名・上・下の帯を濃い色の面に）
+   読みやすさ・キーボード操作の直しは、段階に関係なくいつも有効（dict.css）。
+   ========================================================= */
+
+/* ---------- 段階1：紙面 ---------- */
+:root[data-learn-fx~="paper"]{
+  --bg:#f4f5f7; --surface:#ffffff; --surface-2:#eef0f3; --stage:#e9ecf0; --code-bg:#edf0f3;
+  --border:#dde1e7; --border-strong:#c3c9d3; --text:#14161b; --muted:#4f5562; --faint:#6b7280;
+  --grid:rgb(20 22 27 / .055);
+}
+:root[data-theme="dark"][data-learn-fx~="paper"]{
+  --bg:#0f1114; --surface:#16191d; --surface-2:#1b1e23; --stage:#1f2329; --code-bg:#1b1e23;
+  --border:#262a31; --border-strong:#363c45; --text:#eceef2; --muted:#a6acb8; --faint:#868c98;
+  --grid:rgb(255 255 255 / .05);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"])[data-learn-fx~="paper"]{
+  --bg:#0f1114; --surface:#16191d; --surface-2:#1b1e23; --stage:#1f2329; --code-bg:#1b1e23;
+  --border:#262a31; --border-strong:#363c45; --text:#eceef2; --muted:#a6acb8; --faint:#868c98;
+  --grid:rgb(255 255 255 / .05);
+} }
+/* 題名まわりに方眼（下に向かって薄くなる） */
+[data-learn-fx~="paper"] .hero{ position:relative; isolation:isolate; }
+[data-learn-fx~="paper"] .hero::before{ content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background-image:linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:24px 24px; background-position:-1px -1px;
+  -webkit-mask-image:linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%); mask-image:linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%); }
+/* 上の帯：すりガラスをやめ、紙の色の無地に。下に細い線 */
+[data-learn-fx~="paper"] .topbar{ backdrop-filter:none; -webkit-backdrop-filter:none; background:var(--bg); border-bottom:1px solid var(--border); }
+[data-learn-fx~="paper"] .tabs{ backdrop-filter:none; -webkit-backdrop-filter:none; background:var(--bg); }
+[data-learn-fx~="paper"] .brand-mark{ border-radius:4px; }
+
+/* ---------- 段階2：扉（見出し） ---------- */
+.hero-mark{ display:none; }
+[data-learn-fx~="masthead"] .hero{ padding:56px 0 36px; }
+[data-learn-fx~="masthead"] .hero h1{ font-size:clamp(32px, 5.4vw, 62px); line-height:1.12; letter-spacing:-.035em; margin:6px 0 22px; font-feature-settings:"palt"; max-width:15em; }
+[data-learn-fx~="masthead"] .hero .where{ font-size:13px; margin-bottom:6px; }
+[data-learn-fx~="masthead"] .hero .eyebrow{ display:none; }
+/* 「ここですること」：囲みをやめ、題名の下の大きな1行に */
+[data-learn-fx~="masthead"] .hero .doing{ display:block; border:0; border-radius:0; background:none; padding:0; margin:0 0 18px; max-width:34em; }
+[data-learn-fx~="masthead"] .hero .doing b{ display:block; font-size:12.5px; letter-spacing:.08em; color:var(--muted); margin-bottom:2px; }
+[data-learn-fx~="masthead"] .hero .doing span{ font-size:clamp(17px, 2vw, 21px); font-weight:800; line-height:1.5; }
+[data-learn-fx~="masthead"] .hero .doing small{ display:block; margin-top:4px; }
+[data-learn-fx~="masthead"] .lead-box, [data-learn-fx~="masthead"] .hero .lead{ max-width:38em; }
+[data-learn-fx~="masthead"] .hero .lead{ font-size:15.5px; line-height:1.9; color:var(--text); }
+/* 件数：札をやめて文字に */
+[data-learn-fx~="masthead"] .hero .stats{ gap:4px 18px; margin-top:6px; }
+[data-learn-fx~="masthead"] .hero .stat{ border:0; background:none; padding:0; border-radius:0; font-size:13px; }
+/* 使い方：箱をやめ、上に線を引いた手順の列に */
+[data-learn-fx~="masthead"] .howto-d{ margin-top:26px; }
+[data-learn-fx~="masthead"] .howto{ gap:0 28px; counter-reset:vdstep; }
+[data-learn-fx~="masthead"] .howto div{ border:0; border-top:2px solid var(--text); border-radius:0; background:none; padding:10px 0 0; counter-increment:vdstep; color:var(--muted); font-size:13.5px; line-height:1.7; }
+[data-learn-fx~="masthead"] .howto div b{ font-size:15px; margin-bottom:2px; }
+[data-learn-fx~="masthead"] .howto div b::before{ content:counter(vdstep) "　"; color:var(--accent); font-feature-settings:"tnum"; }
+/* 章の印：辞典を表す大きな1文字。広い画面では右の列に */
+[data-learn-fx~="masthead"] .hero-mark{ display:block; font-weight:900; line-height:.9; color:color-mix(in srgb, var(--accent) 16%, transparent); user-select:none; pointer-events:none; font-feature-settings:"palt"; }
+@media (min-width:900px){
+  [data-learn-fx~="masthead"] .hero > .wrap{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(200px, 300px); column-gap:48px; align-items:start; }
+  [data-learn-fx~="masthead"] .hero > .wrap > *{ grid-column:1; }
+  [data-learn-fx~="masthead"] .hero > .wrap > .hero-mark{ grid-column:2; grid-row:1 / span 5; justify-self:end; font-size:clamp(170px, 19vw, 260px); margin-top:-6px; }
+  [data-learn-fx~="masthead"] .hero > .wrap > .howto-d, [data-learn-fx~="masthead"] .hero > .wrap > .learn{ grid-column:1 / -1; }
+}
+@media (max-width:899px){
+  [data-learn-fx~="masthead"] .hero > .wrap{ position:relative; }
+  [data-learn-fx~="masthead"] .hero-mark{ position:absolute; right:12px; top:-8px; font-size:120px; z-index:-1; }
+}
+@media (max-width:640px){
+  [data-learn-fx~="masthead"] .hero{ padding:26px 0 18px; }
+  [data-learn-fx~="masthead"] .hero h1{ margin-bottom:14px; }
+  [data-learn-fx~="masthead"] .hero-mark{ font-size:92px; right:4px; }
+  [data-learn-fx~="masthead"] .howto{ grid-template-columns:1fr; gap:14px; }
+}
+
+/* ---------- 段階3：目次 ---------- */
+/* 広い画面：タブを左の縦の目次にし、本文を右に。右の端に「つめ見出し」 */
+@media (min-width:1100px){
+  [data-learn-fx~="toc"] body{ display:grid; grid-template-columns:[full-start] minmax(24px, 1fr) [toc-start] 220px [toc-end] 44px [main-start] minmax(0, 980px) [main-end] minmax(24px, 1fr) [full-end]; }
+  [data-learn-fx~="toc"] body > *{ grid-column:full; }
+  [data-learn-fx~="toc"] body > .topbar{ grid-row:1; }
+  [data-learn-fx~="toc"] body > .hero{ grid-row:2; }
+  [data-learn-fx~="toc"] body > nav.tabs{ grid-column:toc; grid-row:3 / span 2; }
+  [data-learn-fx~="toc"] body > main{ grid-column:main; grid-row:3; min-width:0; }
+  [data-learn-fx~="toc"] body > .next-book{ grid-column:main; grid-row:4; }
+  [data-learn-fx~="toc"] body > .foot{ grid-row:5; }
+  [data-learn-fx~="toc"] main .wrap, [data-learn-fx~="toc"] .next-book .wrap{ max-width:none; padding:0; }
+  [data-learn-fx~="toc"] nav.tabs{ position:sticky; top:calc(var(--topbar-h) + 24px); align-self:start; z-index:5; border:0; background:none; backdrop-filter:none; -webkit-backdrop-filter:none; margin-top:30px; max-height:calc(100vh - var(--topbar-h) - 48px); overflow:auto; }
+  [data-learn-fx~="toc"] nav.tabs::before{ content:"目次"; display:block; font-size:12.5px; font-weight:700; letter-spacing:.12em; color:var(--muted); padding:0 0 8px 14px; margin-bottom:6px; border-bottom:1px solid var(--border); }
+  [data-learn-fx~="toc"] .tabs-inner{ flex-direction:column; gap:0; padding:0; margin:0; max-width:none; overflow:visible; }
+  [data-learn-fx~="toc"] .tabs-more{ display:none !important; }
+  [data-learn-fx~="toc"] .tab{ width:100%; justify-content:flex-start; text-align:left; white-space:normal; line-height:1.45; padding:9px 10px 9px 14px; border-bottom:0; border-left:3px solid transparent; font-size:14px; }
+  [data-learn-fx~="toc"] .tab .n{ margin-left:auto; }
+  [data-learn-fx~="toc"] .tab:hover{ background:var(--surface-2); }
+  [data-learn-fx~="toc"] .tab[aria-selected="true"]{ border-left-color:var(--accent); background:color-mix(in srgb, var(--accent) 9%, transparent); }
+  [data-learn-fx~="toc"] .panel{ padding-top:30px; }
+  /* つめ見出し（辞書の小口の色の印） */
+  [data-learn-fx~="toc"] body::after{ content:""; position:fixed; right:0; top:calc(var(--topbar-h) + 96px); width:10px; height:132px; background:var(--accent); border-radius:4px 0 0 4px; pointer-events:none; }
+}
+/* 狭い画面：タブは横のまま、下線を太く、件数を控えめに */
+@media (max-width:1099px){
+  [data-learn-fx~="toc"] .tabs{ border-bottom:1px solid var(--border-strong); }
+  [data-learn-fx~="toc"] .tab[aria-selected="true"]{ border-bottom-width:3px; }
+  [data-learn-fx~="toc"] .tab .n{ border:0; background:none; padding:0; }
+}
+
+/* ---------- 段階4：項目の組版 ---------- */
+:root[data-learn-fx~="entries"] .panel-title{ font-size:clamp(26px, 3.2vw, 36px); letter-spacing:-.02em; margin-bottom:10px; font-feature-settings:"palt"; }
+:root[data-learn-fx~="entries"] .intro{ font-size:15px; line-height:1.9; color:var(--text); max-width:40em; }
+:root[data-learn-fx~="entries"] .sec{ margin-top:60px; }
+:root[data-learn-fx~="entries"] .sec:first-of-type{ margin-top:26px; }
+:root[data-learn-fx~="entries"] .sec-title{ font-size:20px; font-weight:800; padding-top:14px; border-top:2px solid var(--text); margin-bottom:6px; font-feature-settings:"palt"; }
+:root[data-learn-fx~="entries"] .sec-title .no{ display:none; }
+:root[data-learn-fx~="entries"] .sec-note{ font-size:14px; }
+/* カード：枠と背景をやめ、見本を図版として見せる */
+:root[data-learn-fx~="entries"] .grid{ gap:40px 32px; margin-top:20px; }
+:root[data-learn-fx~="entries"] .grid.rows{ gap:0; }
+:root[data-learn-fx~="entries"] .item{ background:transparent; border:0; border-radius:0; overflow:visible; box-shadow:none; }
+:root[data-learn-fx~="entries"] .item .stage{ border:1px solid var(--border); border-radius:10px; }
+:root[data-learn-fx~="entries"] .item-body{ padding:14px 0 0; gap:9px; }
+:root[data-learn-fx~="entries"] .grid.cards .item:not(:has(.stage)){ border-top:1px solid var(--border-strong); }
+:root[data-learn-fx~="entries"] .item h4{ font-size:18px; font-weight:800; line-height:1.4; font-feature-settings:"palt"; }
+:root[data-learn-fx~="entries"] .item .en{ font-family:var(--font); font-size:12.5px; color:var(--faint); letter-spacing:.01em; }
+:root[data-learn-fx~="entries"] .desc{ font-size:14.5px; line-height:1.85; color:var(--text); }
+/* 行の項目：辞書のように、左に見出し語、右に説明 */
+:root[data-learn-fx~="entries"] .item.row{ border-bottom:1px solid var(--border); }
+:root[data-learn-fx~="entries"] .item.row .term{ background:transparent; border-right:0; width:260px; padding:20px 28px 20px 0; }
+:root[data-learn-fx~="entries"] .item.row .item-body{ padding:20px 0; }
+@media (max-width:720px){ :root[data-learn-fx~="entries"] .item.row .term{ width:auto; padding:16px 0 0; } :root[data-learn-fx~="entries"] .item.row .item-body{ padding:6px 0 18px; } }
+/* 用例（AIへの指示例）：囲みをやめ、左の細い線と見出しで */
+:root[data-learn-fx~="entries"] .prompt{ background:transparent; border:0; border-left:2px solid var(--accent); border-radius:0; padding:2px 0 2px 14px; font-size:13.5px; }
+:root[data-learn-fx~="entries"] .prompt-head span{ color:var(--muted); letter-spacing:.06em; }
+:root[data-learn-fx~="entries"] .prompt-head span::before{ content:"用例　"; color:var(--accent); font-weight:800; }
+:root[data-learn-fx~="entries"] .copy{ border:0; background:none; padding:2px 0; text-decoration:underline; text-underline-offset:3px; color:var(--muted); min-height:24px; }
+/* 札は文字に */
+:root[data-learn-fx~="entries"] .tags{ gap:2px 12px; }
+:root[data-learn-fx~="entries"] .tag{ border:0; background:none; padding:0; border-radius:0; font-size:12px; color:var(--muted); }
+:root[data-learn-fx~="entries"] .tag::before{ content:"＃"; color:var(--faint); }
+/* 表：外の枠をやめ、見出しの下に太い線 */
+:root[data-learn-fx~="entries"] .table-wrap{ border:0; border-radius:0; background:transparent; border-top:2px solid var(--text); }
+:root[data-learn-fx~="entries"] table.data th{ background:transparent; border-bottom:1px solid var(--border-strong); color:var(--text); }
+:root[data-learn-fx~="entries"] details.code{ border-radius:6px; }
+:root[data-learn-fx~="entries"] .next-book .wrap > a{ border:0; border-top:2px solid var(--text); border-radius:0; background:none; padding:12px 0; }
+
+/* ---------- 段階5：表紙の色（ベースカラー） ---------- */
+:root[data-learn-fx~="cover"]{
+  --band:color-mix(in oklab, var(--accent-l) 68%, #06070a);
+  --on-band:#ffffff; --on-band-muted:rgb(255 255 255 / .8); --on-band-line:rgb(255 255 255 / .28);
+  --on-band-accent:var(--accent-d);
+  --bg:color-mix(in srgb, var(--accent-l) 5%, #f6f7f9);
+  --stage:color-mix(in srgb, var(--accent-l) 6%, #eaecf0);
+  --grid:rgb(255 255 255 / .07);
+  --text-0:var(--text); --muted-0:var(--muted); --accent-0:var(--accent); --surface-0:var(--surface);
+}
+:root[data-theme="dark"][data-learn-fx~="cover"]{ --band:color-mix(in oklab, var(--accent-l) 52%, #050608); --bg:color-mix(in srgb, var(--accent-l) 7%, #0d0f12); --stage:color-mix(in srgb, var(--accent-l) 6%, #1d2026); }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"])[data-learn-fx~="cover"]{ --band:color-mix(in oklab, var(--accent-l) 52%, #050608); --bg:color-mix(in srgb, var(--accent-l) 7%, #0d0f12); --stage:color-mix(in srgb, var(--accent-l) 6%, #1d2026); } }
+/* 題名の帯：濃い辞典の色の面。中の文字は白に */
+[data-learn-fx~="cover"] .hero{ background:var(--band); color:var(--on-band); --text:var(--on-band); --muted:var(--on-band-muted); --faint:var(--on-band-muted); --accent:var(--on-band-accent); --border:var(--on-band-line); }
+[data-learn-fx~="cover"] .hero a:not(.part-badge-link){ color:var(--on-band); }
+[data-learn-fx~="cover"] .hero .where a{ color:inherit; }
+[data-learn-fx~="cover"] .hero-mark{ color:rgb(255 255 255 / .13); }
+[data-learn-fx~="cover"] .howto-d > summary{ color:var(--on-band-muted); }
+/* 学習コースの囲みは、紙の色のまま（帯の色を受け継がない） */
+[data-learn-fx~="cover"] .hero .learn{ --text:var(--text-0); --muted:var(--muted-0); --faint:var(--muted-0); --accent:var(--accent-0); --border:var(--border-strong); color:var(--text-0); background:var(--surface-0); border-color:transparent; box-shadow:0 18px 40px -24px rgb(0 0 0 / .55); }
+[data-learn-fx~="cover"] .hero .learn a{ color:var(--accent-0); }
+/* 上の帯と下の帯も、同じ色の面に */
+[data-learn-fx~="cover"] .topbar{ background:var(--band); border-bottom-color:transparent; color:var(--on-band); }
+[data-learn-fx~="cover"] .topbar .brand{ color:var(--on-band); }
+[data-learn-fx~="cover"] .topbar .brand-mark{ background:var(--on-band); color:var(--band); }
+[data-learn-fx~="cover"] .foot{ background:var(--band); color:var(--on-band-muted); border-top:0; margin-top:40px; }
+[data-learn-fx~="cover"] .foot a{ color:var(--on-band); }
+/* 章の印が一度だけ現れる（動きを減らす設定では動かない） */
+@keyframes vd-mark-in{ from{ opacity:0; transform:translateY(18px); } to{ opacity:1; transform:none; } }
+[data-learn-fx~="cover"] .hero-mark{ animation:vd-mark-in .9s cubic-bezier(.22, 1, .36, 1) .1s both; }
+@media (prefers-reduced-motion: reduce){ [data-learn-fx~="cover"] .hero-mark{ animation:none; } }
+/* 上の帯の中の、白い地のボタンと入力欄は、紙の文字色のまま */
+[data-learn-fx~="cover"] .topbar :is(.dict-menu > button, .icon-btn, .search input){ color:var(--text-0); }
+[data-learn-fx~="cover"] .topbar .dict-pop{ color:var(--text-0); }
