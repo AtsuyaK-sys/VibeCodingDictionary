@@ -5,12 +5,12 @@ const S = (title, items, note) => ({ title, note, layout:'rows', items });
 const C = (title, items, note, lg) => ({ title, note, layout:lg ? 'cards lg' : 'cards', items });
 const T = (name, en, desc, prompt, tags, more) => Object.assign({ name, en, desc, prompt, tags }, more || {});
 const verdict = (el, cls, html) => { el.classList.remove('ok', 'bad', 'warn'); if (cls) el.classList.add(cls); el.innerHTML = html; };
-// 料金（Anthropic API・2026年10月時点の公式価格。1Mトークンあたりのドル）
+// 料金（Anthropic API・2026年12月時点の公式価格。1Mトークンあたりのドル）
 const MODELS = [
   { id:'claude-opus-5-5', n:'Claude Opus 5.5', inP:4, outP:20, cache:.20, note:'標準のおすすめ。賢さと価格のバランス' },
-  { id:'claude-sonnet-5-5', n:'Claude Sonnet 5.5', inP:2, outP:10, cache:.20, note:'速くて安い。日常的な処理・チャット' },
+  { id:'claude-sonnet-5-5', n:'Claude Sonnet 5.5', inP:2, outP:10, cache:.10, note:'速くて安い。日常的な処理・チャット' },
   { id:'claude-haiku-5-5', n:'Claude Haiku 5.5', inP:.10, outP:.50, cache:.01, note:'とても速く安い。分類・抽出・大量処理（入力10万トークン以下の価格）' },
-  { id:'claude-fable-5-1', n:'Claude Fable 5.1', inP:10, outP:50, cache:.25, note:'最も高性能。難しい推論・長い自律作業' },
+  { id:'claude-fable-5-2', n:'Claude Fable 5.2', inP:8, outP:40, cache:.20, note:'最も高性能。難しい推論・長い自律作業' },
 ];
 // 見た目の目安としてのトークン分割（実際の分け方はモデルごとに違う）
 function roughTokens(text){
@@ -55,7 +55,7 @@ TABS.push({ id:'basics', label:'LLMの基本', icon:'🧠',
         desc:'AIへの1回のリクエストには、<b>システムプロンプト・ツールの定義・資料・これまでの会話・今回の質問</b>が全部入り、そこに<b>返事（出力）</b>が足されます。これを入れられる上限が<b>コンテキストウィンドウ</b>（最新のClaudeは100万トークン）。入れれば入れるほど料金が上がり、注意も散らばるので、必要なものだけを入れるのが基本です。',
         prompt:'このAI機能で毎回送っているもの（システムプロンプト・資料・会話履歴）のトークン数を内訳で出して、減らせる部分（会話の要約・資料の絞り込み・プロンプトキャッシュ）を提案して。' },
     ], null, true),
-    { title:'Claude のモデルの選び方', note:'料金はAnthropic APIの公式価格（1Mトークン＝100万トークンあたり、2026年10月時点）。<b>最新の情報は公式の料金ページで確認</b>してください。迷ったら Opus 5.5 で作り、速さや費用が気になる部分だけ Sonnet・Haiku に切り替えるのがおすすめです。',
+    { title:'Claude のモデルの選び方', note:'料金はAnthropic APIの公式価格（1Mトークン＝100万トークンあたり、2026年12月時点）。<b>最新の情報は公式の料金ページで確認</b>してください。迷ったら Opus 5.5 で作り、速さや費用が気になる部分だけ Sonnet・Haiku に切り替えるのがおすすめです。',
       table:{ head:['モデル', 'モデルID', '入力', '出力', '向いている用途'], rows:MODELS.map(m => [m.n, `<code>${m.id}</code>`, `$${m.inP}`, `$${m.outP}`, m.note]) }},
     S('LLMの基本用語', [
       T('LLM（大規模言語モデル）', 'Large Language Model', '大量の文章から学習し、文章の続きを予測するAI。Claude・GPT・Gemini など。'),
