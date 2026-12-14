@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIエージェント活用辞典 | Vibe Coding 辞典</title>
+<!-- vd:head -->
+<meta name="description" content="AIエージェント活用辞典。Claude Code などのAIエージェントを使いこなす辞典。動くしくみ、CLAUDE.md の置き場所、権限と安全、MCP、スキルとプラグイン、フック、サブエージェントと並行作業、自動で動かす、ブラウザ操作、困ったとき。設定を書くとその場で判定。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vibe Coding 辞典">
+<meta property="og:title" content="AIエージェント活用辞典 | Vibe Coding 辞典">
+<meta property="og:description" content="AIエージェント活用辞典。Claude Code などのAIエージェントを使いこなす辞典。動くしくみ、CLAUDE.md の置き場所、権限と安全、MCP、スキルとプラグイン、フック、サブエージェントと並行作業、自動で動かす、ブラウザ操作、困ったとき。設定を書くとその場で判定。">
+<meta property="og:url" content="https://atsuyak-sys.github.io/VibeCodingDictionary/ai-agents.html">
+<meta property="og:image" content="https://atsuyak-sys.github.io/VibeCodingDictionary/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1a1a1e">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<!-- /vd:head -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="assets/dict.css">
+<link rel="stylesheet" href="assets/kit.css">
+<link rel="stylesheet" href="data/ag.css">
+<link rel="stylesheet" href="assets/learn.css">
+</head>
+<body>
+<!-- vd:noscript -->
+<noscript><div class="noscript"><h1>AIエージェント活用辞典</h1><p>AIエージェント活用辞典。Claude Code などのAIエージェントを使いこなす辞典。動くしくみ、CLAUDE.md の置き場所、権限と安全、MCP、スキルとプラグイン、フック、サブエージェントと並行作業、自動で動かす、ブラウザ操作、困ったとき。設定を書くとその場で判定。</p><p>この辞典は、見本や項目を JavaScript で表示しています。ブラウザの設定で JavaScript を有効にしてから、もう一度開いてください。</p><p><a href="index.html">辞典の一覧へ</a>・<a href="about.html">この辞典について</a></p></div></noscript>
+<!-- /vd:noscript -->
+<script src="assets/dict.js"></script>
+<script src="assets/learn.js"></script>
+<script src="data/learn/ai-agents.js"></script>
+<script src="assets/kit.js"></script>
+<script src="data/ag-core.js"></script>
+<script>window.TABS = [];</script>
+<script src="data/ag-a.js"></script>
+<script src="data/ag-b.js"></script>
+<script>
+VD.render({
+  id: 'ai-agents',
+  icon: '🤖',
+  en: 'AI Agents & Claude Code',
+  title: 'AIエージェント活用辞典',
+  accent: '#a61e4d',
+  lead: 'Claude Code などの<b>AIエージェント</b>を、もっと任せられるようにする辞典です。動くしくみ、CLAUDE.md の置き場所、権限と安全、MCP でのつなぎ方、スキルとプラグイン、フック、サブエージェントと並行作業、自動で動かす方法、ブラウザやパソコンの操作、困ったとき。<b>ルールや設定を書くと、その場で判定や設定ファイルが出ます</b>。（機能の名前と動きは <b>2026年12月時点</b> の公式ドキュメントで確かめています。更新で変わることがあります）',
+  howto: [
+    ['しくみを試す', 'コンテキストの残り・巻き戻し・CLAUDE.md の読まれ方を動かして確かめる'],
+    ['設定を作る', '権限のルール・フック・スキル・サブエージェントを書いて、判定とファイルの中身を見る'],
+    ['そのまま頼む', '「AIへの指示例」をコピーして、Claude Code に設定や作業を頼む'],
+  ],
+  tabs: TABS,
+});
+</script>
+</body>
+</html>
