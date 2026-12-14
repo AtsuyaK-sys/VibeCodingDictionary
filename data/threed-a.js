@@ -506,7 +506,7 @@ TABS.push({ id:'interact', label:'動きと操作', icon:'🖱',
     S('動きと操作の用語', [
       T('アニメーションループ', 'Animation loop', '<code>renderer.setAnimationLoop()</code>（中身は requestAnimationFrame）で、画面の更新ごとに処理を実行。タブが裏にあると自動で止まる。'),
       T('deltaTime（経過時間）', 'Delta time', '前のフレームからの秒数。動きは「速さ × deltaTime」で書くと端末の速さに左右されない。', null, ['最重要']),
-      T('Timer / Clock', 'THREE.Timer', 'three.js の経過時間を測る道具。<code>getDelta()</code> で前のフレームからの秒数。新しい Timer はタブ切り替え後の時間の飛びにも強い。'),
+      T('Timer / Clock', 'THREE.Timer', 'three.js の経過時間を測る道具。<code>getDelta()</code> で前のフレームからの秒数。新しい Timer は <code>timer.connect(document)</code> でページにつなぐと、タブ切り替え後の時間の飛びにも強くなる。'),
       T('lerp（線形補間）', 'Linear interpolation', 'a と b の間の値を割合で取る。<code>a + (b - a) × t</code>。ベクトル・色・角度にも使う。'),
       T('イージング', 'Easing', '動きの加速・減速のしかた。easeInOut（ゆっくり→速く→ゆっくり）が自然。モーション辞典も参照。'),
       T('OrbitControls など', 'Controls', 'カメラ操作の部品。Orbit（回り込む）、Map（地図風）、FirstPerson（一人称）、PointerLock（FPSゲーム）、Trackball など。'),
