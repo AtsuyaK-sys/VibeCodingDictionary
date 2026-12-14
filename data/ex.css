@@ -1,0 +1,55 @@
+/* =========================================================
+   ブラウザ拡張辞典（ex- 接頭辞）
+   ========================================================= */
+.kt > .kt-row:first-child, .kt > .ex-chk:first-child, .kt > .ex-qs:first-child, .kt > .ex-opt:first-child{ padding-right:34px; }
+.kt .kt-seg button{ white-space:normal; text-align:left; line-height:1.35; }
+.ex-k{ font-size:11px; color:var(--muted); font-weight:700; white-space:nowrap; }
+.ex-qs{ display:flex; flex-direction:column; gap:5px; }
+.ex-q{ border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text); padding:5px 8px; font-size:11.5px; line-height:1.5; }
+.ex-q.ok{ border-color:color-mix(in srgb, var(--ok) 50%, var(--border)); }
+.ex-q.bad{ border-color:color-mix(in srgb, var(--bad) 50%, var(--border)); }
+.ex-qb{ display:flex; flex-wrap:wrap; gap:3px; margin-top:3px; }
+.ex-qb button{ font:11px var(--font); padding:2px 8px; border-radius:999px; border:1px solid var(--border-strong); background:var(--bg); color:var(--text); cursor:pointer; }
+.ex-qb button.ok{ background:color-mix(in srgb, var(--ok) 18%, var(--surface)); border-color:var(--ok); }
+.ex-qb button.bad{ background:color-mix(in srgb, var(--bad) 15%, var(--surface)); border-color:var(--bad); }
+.ex-q small{ display:block; font-size:11px; color:var(--muted); margin-top:2px; }
+.ex-q small:empty{ display:none; }
+.ex-chk{ display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; color:var(--stage-ink); }
+.ex-chk.col{ flex-direction:column; flex-wrap:nowrap; overflow:auto; min-height:0; }
+.ex-chk label{ display:inline-flex; gap:6px; align-items:flex-start; cursor:pointer; line-height:1.5; }
+.ex-chk input{ margin-top:3px; accent-color:var(--accent); }
+
+/* 選ぶ欄 */
+.ex-opt{ display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12px; color:var(--stage-ink); }
+.ex-opt label{ display:inline-flex; gap:5px; align-items:center; }
+.ex-opt input{ accent-color:var(--accent); }
+.ex-opt code{ font-size:11px; }
+.ex-code{ margin:0; font:11px/1.55 var(--mono); background:var(--code-bg); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:6px 10px; white-space:pre; overflow:auto; min-height:0; }
+
+/* 権限の警告 */
+.ex-warn{ background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:6px 10px; font-size:12px; color:var(--text); min-height:0; }
+.ex-warn > b{ display:block; font-size:11px; color:var(--muted); margin:2px 0; }
+.ex-warn ul{ margin:0 0 4px; padding-inline-start:18px; }
+.ex-warn li{ margin:1px 0; }
+.ex-warn li.l3{ color:var(--bad); font-weight:700; }
+.ex-warn li.l2{ font-weight:700; }
+.ex-warn .tip li{ color:var(--stage-ink); font-size:11.5px; }
+.ex-warn p{ margin:0; }
+
+/* マッチパターン */
+.ex-chips{ flex-wrap:wrap; gap:4px; }
+.ex-lb{ display:grid; grid-template-columns:5em minmax(0,1fr); gap:8px; align-items:center; }
+.ex-lb b{ font-size:11px; color:var(--muted); }
+
+/* service worker */
+.ex-sw{ display:flex; gap:6px; }
+.ex-sw > div{ flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:1px; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:5px 9px; color:var(--text); }
+.ex-sw small{ font-size:10.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ex-sw b{ font:700 17px var(--mono); }
+.ex-sw .st{ font:700 13px var(--font); }
+.ex-sw .st.on{ color:var(--ok); } .ex-sw .st.off{ color:var(--muted); }
+.ex-log{ margin:0; padding:5px 10px 5px 28px; background:var(--surface); border:1px solid var(--border); border-radius:8px; font-size:11.5px; color:var(--text); min-height:0; }
+.ex-log li{ margin:1px 0; }
+.ex-log code{ font-size:10.5px; color:var(--muted); }
+.ex-log .stop{ color:var(--bad); font-weight:700; }
+.ex-log .wake{ color:var(--stage-ink); font-weight:700; }
