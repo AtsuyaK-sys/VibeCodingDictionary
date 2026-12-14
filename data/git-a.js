@@ -24,15 +24,18 @@ class Repo {
 }
 const LANE = ['#2563eb', '#db2777', '#16a34a', '#d97706', '#7c3aed', '#0891b2'];
 function drawGraph(box, r){
-  const X = (i) => 26 + i * 42, Y = (l) => 44 + l * 38, W = X(r.c.length) + 110, H = Y(r.lanes) + 4;
+  const X = (i) => 26 + i * 42, Y = (l) => 44 + l * 38; let W = X(r.c.length) + 110, H = Y(r.lanes) + 4, top = 0;
   let s = '';
   r.c.forEach(c => c.p.forEach(p => { const a = r.c[p], x1 = X(p), y1 = Y(a.lane), x2 = X(c.id), y2 = Y(c.lane); const col = LANE[(c.merge && a.lane !== c.lane ? a.lane : c.lane) % LANE.length];
     s += `<path class="edge ${c.old ? 'old' : ''}" stroke="${col}" d="${y1 === y2 ? `M${x1} ${y1} L${x2} ${y2}` : `M${x1} ${y1} C${x1 + 24} ${y1}, ${x2 - 24} ${y2}, ${x2} ${y2}`}"/>`; }));
   r.c.forEach(c => { s += `<circle class="node ${c.old ? 'old' : ''}" cx="${X(c.id)}" cy="${Y(c.lane)}" r="${c.merge || c.squash ? 8 : 7}" fill="${c.merge ? 'var(--stage-ink)' : LANE[c.lane % LANE.length]}"><title>${esc(c.msg)}</title></circle><text x="${X(c.id)}" y="${Y(c.lane) + 20}" text-anchor="middle" ${c.old ? 'opacity=".35"' : ''}>${esc(c.label)}</text>`; });
   const tips = {}; Object.entries(r.br).forEach(([b, id]) => (tips[id] = tips[id] || []).push(b));
   Object.entries(tips).forEach(([id, bs]) => bs.forEach((b, k) => { const c = r.c[id], x = X(+id) + 11, y = Y(c.lane) - 15 - k * 17, w = b.length * 6.4 + 12, head = b === r.head;
+    top = Math.min(top, y - 14); W = Math.max(W, x + w + (head ? 34 : 0) + 8);
     s += `<g class="tag"><rect x="${x}" y="${y - 10}" width="${w + (head ? 34 : 0)}" height="15" fill="${LANE[r.lane[b] % LANE.length]}" ${head ? 'stroke="var(--stage-ink)" stroke-width="1.5"' : ''}/><text x="${x + 6}" y="${y + 1}">${head ? 'HEAD→' : ''}${esc(b)}</text></g>`; }));
-  box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${s}</svg>`; box.scrollLeft = box.scrollWidth;
+  // 同じコミットにブランチを重ねると札が上へ積み上がるので、その分だけ図を下げて全部見えるようにする
+  const off = -top; H += off;
+  box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><g transform="translate(0 ${off})">${s}</g></svg>`; box.scrollLeft = box.scrollWidth;
 }
 // LCSで行ごとの差分
 function diffLines(a, b){ const A = a.split('\n'), B = b.split('\n'), n = A.length, m = B.length, L = Array.from({ length:n + 1 }, () => new Array(m + 1).fill(0));
