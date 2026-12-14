@@ -86,7 +86,7 @@ TABS.push({ id:'position', label:'位置と重なり', icon:'📍',
     ], null, true),
     S('位置と重なりの言葉', [
       T('relative ＋ absolute', 'Positioning context', '親に relative、子に absolute を付けて、親の中の好きな位置に子を置く定番の組み合わせ。', null, ['最重要'], { code:'.card { position: relative; }\n.badge {\n  position: absolute;\n  top: 8px;\n  right: 8px;\n}' }),
-      T('z-index', 'z-index', '重なったときの順番。数字が大きいほど手前。<b>position が static 以外の要素</b>に効きます。'),
+      T('z-index', 'z-index', '重なったときの順番。数字が大きいほど手前。<b>position が static 以外の要素</b>と、flex・grid の子要素に効きます。'),
       T('重なりのグループ', 'Stacking context', 'z-index は「同じグループの中」での順番です。親に transform や opacity などがあると新しいグループができ、z-index: 9999 でも親の外には出られません。「z-index が効かない」の多くはこれ。', null, ['注意']),
       T('sticky が効かない', 'sticky not working', '親に <code>overflow: hidden</code> があると sticky は効きません。また、top などの値を指定しないと貼り付きません。'),
       T('固定ヘッダーと重なり', 'Fixed header offset', '固定ヘッダーの下に本文の先頭が隠れるので、本文に上の余白を付けます。ページ内リンクは <code>scroll-margin-top</code> で調整。'),
