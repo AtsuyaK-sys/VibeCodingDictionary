@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>モーション・インタラクション辞典 | Vibe Coding 辞典</title>
 <!-- vd:head -->
-<meta name="description" content="モーション・インタラクション辞典。押す・切り替える・現れる・スクロールするときの動き。Xで話題の演出、CSS／JSで作る遊び心のあるおもちゃ、気持ちよく見せる調整のコツまで触って確認。">
+<meta name="description" content="モーション・インタラクション辞典。押す・切り替える・現れる・画面が移る・スクロールするときの動きと、ずっと動く表示。Xで話題の演出、CSS／JSで作る遊び心のあるおもちゃ、気持ちよく見せる調整のコツまで触って確認。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Vibe Coding 辞典">
 <meta property="og:title" content="モーション・インタラクション辞典 | Vibe Coding 辞典">
-<meta property="og:description" content="モーション・インタラクション辞典。押す・切り替える・現れる・スクロールするときの動き。Xで話題の演出、CSS／JSで作る遊び心のあるおもちゃ、気持ちよく見せる調整のコツまで触って確認。">
+<meta property="og:description" content="モーション・インタラクション辞典。押す・切り替える・現れる・画面が移る・スクロールするときの動きと、ずっと動く表示。Xで話題の演出、CSS／JSで作る遊び心のあるおもちゃ、気持ちよく見せる調整のコツまで触って確認。">
 <meta property="og:url" content="https://atsuyak-sys.github.io/VibeCodingDictionary/motion.html">
 <meta property="og:image" content="https://atsuyak-sys.github.io/VibeCodingDictionary/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -31,7 +31,7 @@
 </head>
 <body>
 <!-- vd:noscript -->
-<noscript><div class="noscript"><h1>モーション・インタラクション辞典</h1><p>モーション・インタラクション辞典。押す・切り替える・現れる・スクロールするときの動き。Xで話題の演出、CSS／JSで作る遊び心のあるおもちゃ、気持ちよく見せる調整のコツまで触って確認。</p><p>この辞典は、見本や項目を JavaScript で表示しています。ブラウザの設定で JavaScript を有効にしてから、もう一度開いてください。</p><p><a href="index.html">辞典の一覧へ</a>・<a href="about.html">この辞典について</a></p></div></noscript>
+<noscript><div class="noscript"><h1>モーション・インタラクション辞典</h1><p>モーション・インタラクション辞典。押す・切り替える・現れる・画面が移る・スクロールするときの動きと、ずっと動く表示。Xで話題の演出、CSS／JSで作る遊び心のあるおもちゃ、気持ちよく見せる調整のコツまで触って確認。</p><p>この辞典は、見本や項目を JavaScript で表示しています。ブラウザの設定で JavaScript を有効にしてから、もう一度開いてください。</p><p><a href="index.html">辞典の一覧へ</a>・<a href="about.html">この辞典について</a></p></div></noscript>
 <!-- /vd:noscript -->
 <script src="assets/dict.js"></script>
 <script src="assets/learn.js"></script>
@@ -42,9 +42,11 @@
 <script src="data/motion-c.js"></script>
 <script src="data/motion-d.js"></script>
 <script src="data/motion-e.js"></script>
+<script src="data/motion-f.js"></script>
 <script>
-  // 「動きの調整・コツ」タブは最後に置く
-  TABS.push(...TABS.splice(TABS.findIndex(t => t.id === 'tune'), 1));
+  // 何が動くかの順に並べる：操作したとき → 画面が入れ替わるとき → スクロール → ずっと動くもの → 遊び心 → 調整のコツ
+  const ORDER = ['press', 'state', 'enter', 'page', 'scroll', 'loop', 'trend', 'play-css', 'play-js', 'tune'];
+  TABS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 </script>
 <script>
 VD.render({
@@ -53,8 +55,9 @@ VD.render({
   en: 'Motion & Micro-interactions',
   title: 'モーション・インタラクション辞典',
   accent: '#c026d3',
-  lead: 'ボタンを押したとき・状態が変わったとき・現れて消えるとき・スクロールしたときの<b>動きの手触り</b>に特化した辞典です。見本はすべて実際に押したり、ドラッグしたり、スクロールしたりできます。X（旧Twitter）などで話題になる定番の演出、CSSだけ／JavaScriptで作る遊び心のある動き、動きを気持ちよくする調整のコツもまとめました。',
+  lead: 'ボタンを押したとき・状態が変わったとき・現れて消えるとき・<b>画面が切り替わるとき</b>・スクロールしたときの<b>動きの手触り</b>と、<b>ずっと動き続ける表示</b>に特化した辞典です。見本はすべて実際に押したり、ドラッグしたり、スクロールしたりできます。X（旧Twitter）などで話題になる定番の演出、CSSだけ／JavaScriptで作る遊び心のある動き、動きを気持ちよくする調整のコツもまとめました。',
   howto: [
+    ['何が動くかで探す', '操作したとき（ボタンを押す・状態が変わる）→ 画面が入れ替わるとき（出現・退場・画面遷移）→ スクロール → ずっと動くもの の順に並んでいます'],
     ['触って選ぶ', '押す・ドラッグ・ホバー・スクロールで実際の手触りを確かめる'],
     ['指示をコピー', '「AIへの指示例」には秒数・イージング・作り方まで入れています'],
     ['遊び心も', '「遊び心・CSS」「遊び心・JS」タブには、触って楽しいおもちゃのような動きを集めました'],
