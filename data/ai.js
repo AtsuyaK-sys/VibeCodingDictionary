@@ -17,7 +17,7 @@ TABS.push({
     ]),
     S('エディタ型（IDE）', [
       A('Cursor', 'AIエディタ', 'VS Codeをベースに、AIでの補完・チャット・複数ファイル編集・エージェントを統合したエディタ。拡張機能もVS Codeのものが使える。', ['人気'], 'https://cursor.com/'),
-      A('GitHub Copilot', 'GitHub / Microsoft', 'VS Code・JetBrainsなど多くのエディタで使える補完・チャット・エージェント。GitHubのIssueから作業を任せることもできる。学生・OSS開発者向けの無料枠あり。', ['定番'], 'https://github.com/features/copilot'),
+      A('GitHub Copilot', 'GitHub / Microsoft', 'VS Code・JetBrainsなど多くのエディタで使える補完・チャット・エージェント。GitHubのIssueから作業を任せることもできる。回数制限付きの無料プラン（Copilot Free）があり、学生などは上位のプランも無料で使える。', ['定番'], 'https://github.com/features/copilot'),
       A('Windsurf', 'AIエディタ', 'エージェント機能を中心にしたAIエディタ。', [], 'https://windsurf.com/'),
       A('Kiro', 'AWS', '仕様（要件・設計・タスク）を先に作ってから実装する「仕様駆動」型のAI IDE。', [], 'https://kiro.dev/'),
       A('Zed / JetBrains AI', 'エディタ', '高速エディタZedや、IntelliJ・PyCharmなどJetBrains製品に組み込まれたAI機能。'),
@@ -40,7 +40,7 @@ TABS.push({
       A('Bolt.new', 'StackBlitz', 'ブラウザ内で開発環境ごと動かし、フルスタックのアプリを生成・実行・公開。', [], 'https://bolt.new/'),
       A('Lovable', 'Lovable', '会話でWebアプリを作り、Supabase連携やGitHub同期、公開までできる。非エンジニア向けの使いやすさ。', [], 'https://lovable.dev/'),
       A('Replit Agent', 'Replit', 'クラウド開発環境Replitの中で、エージェントがアプリを作ってホスティングまで行う。', [], 'https://replit.com/'),
-      A('Google AI Studio / Firebase Studio', 'Google', 'Geminiで試作アプリを生成。Firebase StudioはFirebaseと連携したフルスタック開発環境。', [], 'https://aistudio.google.com/'),
+      A('Google AI Studio', 'Google', 'Geminiで試作アプリを生成。以前の Firebase Studio は終了が決まり（2026年6月に新規作成を停止、2027年3月22日に終了）、AI Studio や Google Antigravity へ移行するよう案内されています。', [], 'https://aistudio.google.com/'),
       A('Claude（アーティファクト）', 'Anthropic', 'Claudeとの会話の中で、HTMLやReactのアプリ・図・文書を生成して、その場で動かしたり共有したりできる。', [], 'https://claude.ai/'),
       A('ChatGPT（Canvas）', 'OpenAI', 'ChatGPTの中でコードや文書を並べて編集できる作業画面。'),
     ]),
@@ -83,12 +83,12 @@ TABS.push({
   intro:'テキストから画像を作るAI。<b>商用利用・著作権・人物の肖像</b>の扱いは各サービスの規約を必ず確認してください。 画像生成の指示に使う言葉（人物・光・カメラ・画風など約1,400語）は <a href="image-prompts.html">画像・イラスト表現辞典</a> へ。',
   sections:[
     S('サービス・モデル', [
-      A('Midjourney', 'Midjourney', '芸術的で美しい画像に定評。Webとアプリで利用（有料）。', ['アート'], 'https://www.midjourney.com/'),
+      A('Midjourney', 'Midjourney', '芸術的で美しい画像に定評。Web版（midjourney.com）と Discord で利用（有料）。', ['アート'], 'https://www.midjourney.com/'),
       A('ChatGPTの画像生成（GPT Image）', 'OpenAI', '会話しながら画像を作り、指示で修正できる。文字の描画や、指示への忠実さが強み。APIでも利用可能。', ['会話で修正'], 'https://chatgpt.com/'),
       A('Gemini / Imagen', 'Google', 'Geminiアプリなどで画像生成・編集。画像の一部を言葉で編集するのが得意（「Nano Banana」の愛称で話題になった画像モデルなど）。', ['画像編集'], 'https://gemini.google.com/'),
       A('Stable Diffusion', 'Stability AI ほか（オープン）', '自分のPCで動かせるオープンな画像生成モデル。追加学習モデル（LoRA）やControlNetで細かく制御できる。', ['ローカル','カスタマイズ'], 'https://stability.ai/'),
       A('FLUX', 'Black Forest Labs', '高品質なオープン／商用の画像生成モデル。指示への忠実さとリアルさ。', [], 'https://bfl.ai/'),
-      A('Qwen-Image', 'Alibaba（オープン）', '文字の描画（日本語・中国語を含む）や画像編集に強いオープンモデル。以前作成した語彙辞典の対象モデル。', ['文字に強い'], null),
+      A('Qwen-Image', 'Alibaba（オープン）', '文字の描画（日本語・中国語を含む）や画像編集に強いオープンモデル。2.1 では背景が透明な画像も作れる。書き方は画像・イラスト表現辞典で。', ['文字に強い'], null),
       A('Ideogram', 'Ideogram', '<b>画像内の文字（ロゴ・ポスター）</b>の描画に強い。', ['文字に強い'], 'https://ideogram.ai/'),
       A('Adobe Firefly', 'Adobe', '権利がクリアな素材で学習しており、商用利用しやすいことを重視。Photoshopの生成塗りつぶしなどにも統合。', ['商用向け'], 'https://firefly.adobe.com/'),
       A('Recraft', 'Recraft', 'ベクター（SVG）・アイコン・ロゴ・イラストのスタイル統一に強い。', ['ベクター'], 'https://www.recraft.ai/'),
@@ -143,7 +143,7 @@ TABS.push({
     ]),
     S('音楽・効果音', [
       A('Suno', 'Suno', '歌詞付きの曲をテキストから生成。ジャンル・雰囲気の指定で。商用利用はプランの条件を確認。', [], 'https://suno.com/'),
-      A('Udio', 'Udio', '高音質な楽曲生成。'),
+      A('Udio', 'Udio', '楽曲生成。2025年10月に Universal Music と和解し、作った曲はダウンロードできなくなった（サービス内で聴く形）。'),
       A('Stable Audio', 'Stability AI', 'BGM・効果音・ループの生成。'),
       A('ElevenLabs Sound Effects', 'ElevenLabs', '説明文から効果音を生成。'),
     ]),
