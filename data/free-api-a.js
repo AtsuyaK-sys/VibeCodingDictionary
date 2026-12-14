@@ -48,10 +48,10 @@ TABS.push({
   intro:'文章生成・要約・翻訳・画像認識などのAIをアプリに組み込むAPI。<b>完全無料は少なく、多くは「回数制限付きの無料枠」</b>です。APIキーはブラウザに置かず、必ずサーバー経由で呼びます。モデル名や無料枠は頻繁に変わるため、利用前に公式ページを確認してください。',
   sections:[
     { title:'無料枠のあるAI API', layout:'rows', items:[
-      API({ name:'Google Gemini API', host:'ai.google.dev（Google AI Studio）', key:'必要（Googleアカウントで即発行）', free:'モデルごとに1分・1日あたりの回数制限付きで無料', cors:false, tags:['無料枠が大きい','画像・音声も可'], url:'https://ai.google.dev/',
-        desc:'GoogleのGeminiモデルを使えるAPI。<b>無料枠が比較的大きく、個人開発の入門に最適</b>。テキスト・画像・音声・PDFの入力に対応。無料枠では入力データがサービス改善に使われる場合がある点に注意。',
+      API({ name:'Google Gemini API', host:'aistudio.google.com（Google AI Studio）', key:'必要（Googleアカウントで即発行）', free:'モデルごとに1分・1日あたりの回数制限付きで無料', cors:false, tags:['無料枠が大きい','画像・音声も可'], url:'https://aistudio.google.com/',
+        desc:'GoogleのGeminiモデルを使えるAPI。<b>無料枠が比較的大きく、個人開発の入門に最適</b>。テキスト・画像・音声・PDFの入力に対応。無料枠では入力データがサービス改善に使われる場合がある点に注意。<b>モデル名の入れ替わりが早い</b>（gemini-2.5-flash は2026年12月1日に終了）ので、使えるモデルと無料枠は公式の料金ページで確認。',
         prompt:'Gemini APIを使って、入力した文章を3行に要約するAPIエンドポイントをNext.jsのRoute Handlerで作って。APIキーは環境変数 GEMINI_API_KEY から読んで。',
-        code:"npm install @google/genai\n\nimport { GoogleGenAI } from '@google/genai';\nconst ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });\nconst res = await ai.models.generateContent({ model: 'gemini-2.5-flash', contents: 'こんにちは' });\nconsole.log(res.text);" }),
+        code:"npm install @google/genai\n\nimport { GoogleGenAI } from '@google/genai';\nconst ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });\nconst res = await ai.models.generateContent({ model: 'gemini-3.8-flash', contents: 'こんにちは' });\nconsole.log(res.text);" }),
       API({ name:'Groq', host:'console.groq.com', key:'必要', free:'レート制限付きの無料枠', cors:false, tags:['超高速','OpenAI互換'], url:'https://console.groq.com/',
         desc:'専用チップでオープンモデル（Llama など）を<b>非常に高速</b>に動かすサービス。OpenAI互換のAPIなので、OpenAIのSDKのURLを差し替えるだけで使える。', prompt:'OpenAI SDKのbaseURLをGroqに向けて、オープンモデルでチャットボットを作って。' }),
       API({ name:'OpenRouter', host:'openrouter.ai', key:'必要', free:'「:free」付きの無料モデルあり（1日の回数制限）', cors:'○（ただしキーが漏れるのでサーバー推奨）', tags:['多数のモデルを1つのキーで','OpenAI互換'], url:'https://openrouter.ai/',
@@ -63,7 +63,7 @@ TABS.push({
       API({ name:'Mistral AI', host:'console.mistral.ai', key:'必要', free:'無料の試用プラン（回数制限）', cors:false, url:'https://console.mistral.ai/', desc:'フランスのMistralのモデルを使えるAPI。軽量で速いモデルが多い。' }),
       API({ name:'Hugging Face Inference', host:'huggingface.co', key:'必要（アクセストークン）', free:'毎月の少額無料クレジット', cors:false, tags:['モデル数が膨大'], url:'https://huggingface.co/docs/inference-providers',
         desc:'オープンソースのAIモデルの集積地。画像分類・感情分析・翻訳・音声認識など専門的なモデルを呼べる。' }),
-      API({ name:'Anthropic Claude API', host:'console.anthropic.com', key:'必要', free:'従量課金（少額から）', cors:false, tags:['有料','高品質'], url:'https://docs.anthropic.com/',
+      API({ name:'Anthropic Claude API', host:'platform.claude.com', key:'必要', free:'従量課金（少額から）', cors:false, tags:['有料','高品質'], url:'https://platform.claude.com/docs/',
         desc:'Claudeモデルを使うAPI。無料枠はないが、使った分だけの従量課金で少額から始められる。長文の読解・コード生成・エージェントに強い。', prompt:'Anthropic SDKで、ユーザーの質問に答えるチャットAPIをNode.jsで作って。ストリーミングで返して。' }),
       API({ name:'OpenAI API', host:'platform.openai.com', key:'必要', free:'従量課金', cors:false, tags:['有料'], url:'https://platform.openai.com/', desc:'GPTシリーズ、画像生成、音声認識（Whisper）、音声合成を提供。業界で最も使われる形式（OpenAI互換）の元祖。' }),
     ]},
