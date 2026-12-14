@@ -191,8 +191,8 @@ function fontItem(f, jp){
   const fam = `'${f[0]}'`;
   return { name:f[0], en:f[1], h:130, stage:'free', search:f[1] + ' ' + f[2], tags:[f[1]],
     demo:`<div class="ff"><div class="big ffs ${jp ? 'jp' : 'en'}" style="font-family:${fam}, sans-serif">${jp ? DEF_JP : DEF_EN}</div>${jp ? `<div class="sm" style="font-family:${fam}, sans-serif">あいうえお アイウエオ 漢字 ABC abc 123</div>` : ''}</div>`,
-    desc:f[2], prompt:`見出しのフォントをGoogle Fontsの「${f[0]}」にして。本文は読みやすさを優先して${jp ? 'Noto Sans JP' : 'Inter'}のままで。`,
-    code:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${f[0].replace(/ /g, '+')}:wght@${f[3]}&display=swap">\n\nh1 { font-family: "${f[0]}", ${/明朝|セリフ|Mincho/.test(f[1]) ? 'serif' : 'sans-serif'}; }`, codeLabel:'読み込み方' };
+    desc:f[2], prompt: f[0] === 'Inter' ? '見出しと本文のフォントを Google Fonts の「Inter」にそろえて。見出しは太さ 700、本文は 400 にして。' : `見出しのフォントをGoogle Fontsの「${f[0]}」にして。本文は読みやすさを優先して${jp ? 'Noto Sans JP' : 'Inter'}のままで。`,
+    code:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${f[0].replace(/ /g, '+')}:wght@${f[3]}&display=swap">\n\nh1 { font-family: "${f[0]}", ${/^等幅/.test(f[1]) ? 'monospace' : /^スクリプト/.test(f[1]) ? 'cursive' : /明朝|^セリフ/.test(f[1]) ? 'serif' : 'sans-serif'}; }`, codeLabel:'読み込み方' };
 }
 function fontControl(el, jp){
   loadFonts();
