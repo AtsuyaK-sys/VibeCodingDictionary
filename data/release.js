@@ -25,7 +25,7 @@ TABS.push({ id:'seo', label:'SEO・基本情報', icon:'⌕', intro:'検索エ�
     C('sitemap.xml', 'Sitemap', 'サイト内のページ一覧。検索エンジンに全ページを伝える。多くのフレームワークで自動生成できる。', 'sitemap.xmlを自動生成するようにして、robots.txtにその場所を書いて。'),
     C('robots.txt', 'robots.txt', 'クロール（巡回）してよい範囲の指定。管理画面など見せたくないパスを除外。', null, 'User-agent: *\nDisallow: /admin/\nSitemap: https://example.com/sitemap.xml'),
     C('canonical（正規URL）', 'rel="canonical"', '同じ内容のページが複数のURLで見られる場合に、正式なURLを指定する。', null, '<link rel="canonical" href="https://example.com/pricing">'),
-    C('構造化データ', 'JSON-LD / schema.org', '記事・商品・FAQ・パンくず・店舗情報などを機械が読める形で書くと、検索結果がリッチに表示されることがある。', 'このFAQページにschema.orgのFAQPageの構造化データ（JSON-LD）を追加して。'),
+    C('構造化データ', 'JSON-LD / schema.org', '記事・商品・パンくず・イベント・店舗情報などを機械が読める形で書くと、検索結果がリッチに表示されることがある。表示される種類は変わる（Google の FAQ と HowTo の表示はすでに終了）ので、Google の「検索ギャラリー」で今の対象を確かめる。くわしくは <a href="marketing.html#seo">集客・SEO辞典</a>。', 'この商品ページに schema.org の Product の構造化データ（JSON-LD）を追加して。価格・在庫・レビューは、ページに表示している内容と一致させて。'),
     C('Google Search Console に登録', 'Search Console', '検索での表示回数・クリック・エラーを確認できる無料ツール。サイトマップの送信もここから。'),
   ]),
 ]});
