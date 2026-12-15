@@ -152,6 +152,71 @@ const DICTS = [
 ];
 const EXTRA = [
 ];
+/* 辞典ごとの最終更新日と関連する辞典。tools/update-meta.js が書き込むので、手で直さない */
+/* vd:meta */
+const META = {
+  'start.html':{ updated:'2026-12-15', related:['glossary.html', 'ai-map.html', 'prompts.html'] },
+  'prompts.html':{ updated:'2026-12-08', related:['errors.html', 'ai-workflow.html', 'ai-tools.html', 'ux-writing.html', 'git-terminal.html', 'deploy.html'] },
+  'ai-workflow.html':{ updated:'2026-12-14', related:['teamwork.html', 'ai-agents.html', 'prompts.html', 'i18n.html', 'testing.html'] },
+  'ai-agents.html':{ updated:'2026-12-15', related:['ai-workflow.html', 'automation.html', 'python.html', 'hardware.html', 'ai-integration.html', 'git-terminal.html'] },
+  'ai-tools.html':{ updated:'2026-12-14', related:['sound.html', 'ai-daily.html', 'video.html', 'prompts.html', 'ai-integration.html', 'free-api.html'] },
+  'glossary.html':{ updated:'2026-12-14', related:['start.html', 'ui-components.html', 'color-typography.html', 'dataviz.html', 'automation.html', 'ai-integration.html'] },
+  'errors.html':{ updated:'2026-12-15', related:['python.html', 'prompts.html', 'web-basics.html', 'hardware.html', 'html-css.html', 'code-reading.html'] },
+  'web-design.html':{ updated:'2026-12-15', related:['motion.html', 'html-css.html', 'tech-stack.html', 'web-basics.html', 'motion-math.html', 'marketing.html'] },
+  'ui-components.html':{ updated:'2026-12-05', related:['ux-writing.html', 'glossary.html', 'mobile-ui.html', 'tech-stack.html', 'database.html', 'accessibility.html'] },
+  'mobile-ui.html':{ updated:'2026-12-08', related:['ux-writing.html', 'app-distribution.html', 'ui-components.html', 'color-typography.html', 'motion.html', 'html-css.html'] },
+  'color-typography.html':{ updated:'2026-12-14', related:['html-css.html', 'glossary.html', 'mobile-ui.html', 'resources.html', 'accessibility.html'] },
+  'motion.html':{ updated:'2026-12-14', related:['web-design.html', 'motion-math.html', 'mobile-ui.html', 'web-basics.html', 'accessibility.html'] },
+  'ux-writing.html':{ updated:'2026-12-05', related:['ui-components.html', 'mobile-ui.html', 'prompts.html', 'i18n.html', 'ai-daily.html', 'documents.html'] },
+  'dataviz.html':{ updated:'2026-12-14', related:['spreadsheet.html', 'data-analysis.html', 'glossary.html', 'python.html', 'hardware.html', 'tech-stack.html'] },
+  'game-dev.html':{ updated:'2026-12-08', related:['motion-math.html', '3d.html', 'resources.html'] },
+  '3d.html':{ updated:'2026-12-14', related:['game-dev.html', 'tech-stack.html', 'resources.html'] },
+  'sound.html':{ updated:'2026-12-14', related:['ai-tools.html', 'video.html', 'resources.html', 'accessibility.html', 'licenses.html'] },
+  'automation.html':{ updated:'2026-12-14', related:['python.html', 'ai-agents.html', 'glossary.html', 'i18n.html', 'tech-stack.html', 'spreadsheet.html'] },
+  'python.html':{ updated:'2026-12-15', related:['errors.html', 'automation.html', 'git-terminal.html', 'ai-agents.html', 'dataviz.html', 'hardware.html'] },
+  'hardware.html':{ updated:'2026-12-15', related:['ai-agents.html', 'errors.html', 'dataviz.html', 'python.html', 'security.html', 'spreadsheet.html'] },
+  'ai-integration.html':{ updated:'2026-12-14', related:['ai-basics.html', 'realtime.html', 'extension.html', 'ai-agents.html', 'ai-tools.html', 'glossary.html'] },
+  'realtime.html':{ updated:'2026-12-15', related:['ai-integration.html', 'security.html', 'database.html', 'deploy.html'] },
+  'i18n.html':{ updated:'2026-12-15', related:['marketing.html', 'ai-workflow.html', 'ux-writing.html', 'automation.html', 'extension.html', 'accessibility.html'] },
+  'extension.html':{ updated:'2026-12-15', related:['ai-integration.html', 'i18n.html', 'security.html'] },
+  'free-api.html':{ updated:'2026-12-15', related:['ai-tools.html', 'python.html', 'tech-stack.html', 'resources.html'] },
+  'tech-stack.html':{ updated:'2026-12-14', related:['app-distribution.html', 'ai-tools.html', 'web-design.html', 'ui-components.html', 'dataviz.html', '3d.html'] },
+  'resources.html':{ updated:'2026-12-08', related:['licenses.html', 'color-typography.html', 'game-dev.html', '3d.html', 'sound.html', 'free-api.html'] },
+  'html-css.html':{ updated:'2026-12-14', related:['accessibility.html', 'web-design.html', 'color-typography.html', 'errors.html', 'mobile-ui.html', 'deploy.html'] },
+  'code-reading.html':{ updated:'2026-12-05', related:['security.html', 'ai-tools.html', 'glossary.html', 'errors.html', 'python.html', 'git-terminal.html'] },
+  'web-basics.html':{ updated:'2026-12-08', related:['deploy.html', 'errors.html', 'security.html', 'glossary.html', 'web-design.html', 'motion.html'] },
+  'motion-math.html':{ updated:'2026-12-08', related:['game-dev.html', 'motion.html', 'glossary.html', 'web-design.html'] },
+  'database.html':{ updated:'2026-12-14', related:['glossary.html', 'ui-components.html', 'realtime.html', 'tech-stack.html', 'spreadsheet.html'] },
+  'git-terminal.html':{ updated:'2026-12-14', related:['python.html', 'teamwork.html', 'prompts.html', 'ai-agents.html', 'glossary.html', 'errors.html'] },
+  'security.html':{ updated:'2026-12-14', related:['code-reading.html', 'realtime.html', 'web-basics.html', 'release.html', 'deploy.html', 'ai-agents.html'] },
+  'testing.html':{ updated:'2026-12-08', related:['accessibility.html', 'release.html', 'ai-workflow.html', 'ai-agents.html', 'mobile-ui.html', 'python.html'] },
+  'accessibility.html':{ updated:'2026-12-05', related:['html-css.html', 'testing.html', 'glossary.html', 'ui-components.html', 'mobile-ui.html', 'color-typography.html'] },
+  'release.html':{ updated:'2026-12-15', related:['marketing.html', 'deploy.html', 'security.html', 'testing.html', 'glossary.html', 'tech-stack.html'] },
+  'deploy.html':{ updated:'2026-12-05', related:['web-basics.html', 'release.html', 'security.html', 'prompts.html', 'glossary.html', 'errors.html'] },
+  'marketing.html':{ updated:'2026-12-15', related:['release.html', 'i18n.html', 'web-design.html', 'dataviz.html', 'web-basics.html', 'payments.html'] },
+  'app-distribution.html':{ updated:'2026-12-08', related:['mobile-ui.html', 'tech-stack.html', 'glossary.html', 'teamwork.html'] },
+  'payments.html':{ updated:'2026-12-08', related:['release.html', 'deploy.html', 'marketing.html', 'licenses.html'] },
+  'licenses.html':{ updated:'2026-12-05', related:['resources.html', 'ai-daily.html', 'prompts.html', 'ai-tools.html', 'glossary.html', 'sound.html'] },
+  'ai-daily.html':{ updated:'2026-12-08', related:['ai-map.html', 'ai-tools.html', 'licenses.html', 'ai-basics.html', 'prompts.html', 'ux-writing.html'] },
+  'documents.html':{ updated:'2026-12-15', related:['ux-writing.html', 'dataviz.html', 'licenses.html', 'ai-daily.html', 'spreadsheet.html', 'image-prompts.html'] },
+  'ai-basics.html':{ updated:'2026-12-14', related:['ai-integration.html', 'ai-daily.html', 'ai-tools.html', 'security.html', 'image-prompts.html', 'research.html'] },
+  'spreadsheet.html':{ updated:'2026-12-08', related:['dataviz.html', 'automation.html', 'python.html', 'hardware.html', 'database.html', 'security.html'] },
+  'data-analysis.html':{ updated:'2026-12-08', related:['dataviz.html', 'glossary.html', 'python.html', 'hardware.html', 'tech-stack.html', 'marketing.html'] },
+  'teamwork.html':{ updated:'2026-12-08', related:['ai-workflow.html', 'git-terminal.html', 'ai-agents.html', 'errors.html', 'code-reading.html', 'testing.html'] },
+  'image-prompts.html':{ updated:'2026-12-14', related:['images.html', 'prompts.html', 'ai-tools.html', 'resources.html', 'licenses.html', 'ai-daily.html'] },
+  'video.html':{ updated:'2026-12-08', related:['ai-tools.html', 'sound.html', 'resources.html', 'ai-map.html'] },
+  'ai-map.html':{ updated:'2026-12-15', related:['ai-daily.html', 'images.html', 'start.html', 'documents.html', 'spreadsheet.html', 'data-analysis.html'] },
+  'meetings.html':{ updated:'2026-12-15', related:['accessibility.html', 'ai-daily.html', 'documents.html', 'teamwork.html', 'ai-map.html', 'learning.html'] },
+  'research.html':{ updated:'2026-12-15', related:['dataviz.html', 'licenses.html', 'documents.html', 'ai-basics.html', 'ai-map.html', 'admin.html'] },
+  'learning.html':{ updated:'2026-12-15', related:['ai-daily.html', 'ai-basics.html', 'ai-map.html', 'meetings.html', 'images.html', 'admin.html'] },
+  'images.html':{ updated:'2026-12-15', related:['image-prompts.html', 'ai-map.html', 'dataviz.html', 'accessibility.html', 'licenses.html', 'ai-daily.html'] },
+  'admin.html':{ updated:'2026-12-15', related:['ai-daily.html', 'documents.html', 'spreadsheet.html', 'ai-map.html', 'meetings.html', 'research.html'] },
+  'ideas.html':{ updated:'2026-12-15', related:['documents.html', 'ai-map.html', 'research.html', 'stories.html'] },
+  'life.html':{ updated:'2026-12-15', related:['spreadsheet.html', 'ai-map.html', 'research.html', 'images.html'] },
+  'stories.html':{ updated:'2026-12-15', related:['ai-map.html', 'research.html', 'ideas.html'] },
+};
+/* /vd:meta */
+const fmtDate = (s) => { const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${+m[1]}年${+m[2]}月${+m[3]}日` : ''; };
 
 /* ---- helpers ---- */
 function h(tag, attrs){
@@ -279,6 +344,16 @@ function markArrows(el){
   list.forEach(n => { const f = document.createDocumentFragment(); n.nodeValue.split('→').forEach((t, i) => { if (i) f.append(h('span', { class:'vd-arrow' }, '→')); if (t) f.append(t); }); n.replaceWith(f); });
 }
 // 読み終えたあとの「次の1冊」（同じ区分の中で次の辞典）
+// 関連する辞典（区分をまたいで、つながりの強い辞典を出す）
+function related(){
+  const d = dictOf(location.pathname.split('/').pop()), m = d && META[d.file];
+  if (!m || !m.related || !m.related.length) return null;
+  const list = m.related.map(dictOf).filter(Boolean);
+  return h('aside', { class:'related', 'aria-labelledby':'related-h' }, h('div', { class:'wrap' },
+    h('h2', { id:'related-h', class:'rel-h' }, '関連する辞典'),
+    h('ul', { class:'rel-list' }, list.map(x => { const p = partOf(x);
+      return h('li', null, h('a', { href:x.file, style:toneStyle(x.accent || '#6d4cff') }, h('span', { class:'ic', 'aria-hidden':'true' }, x.icon), h('span', { class:'rt' }, p ? partBadge(p) : null, h('b', null, x.title), h('small', null, x.use)))); }))));
+}
 function nextBook(){
   const d = dictOf(location.pathname.split('/').pop()), p = partOf(d);
   if (!d || !p) return null;
@@ -555,11 +630,12 @@ function render(cfg){
     h('div', { class:'stats' },
       h('span', { class:'stat' }, h('b', null, String(total)), ' 項目'),
       h('span', { class:'stat' }, h('b', null, String(cfg.tabs.length)), ' カテゴリ'),
+      here && META[here.file] ? h('span', { class:'stat' }, '最終更新 ', h('b', null, h('time', { datetime:META[here.file].updated }, fmtDate(META[here.file].updated)))) : null,
       (cfg.stats || []).map(s => h('span', { class:'stat', html:s }))),
     cfg.howto ? h('details', { class:'howto-d', open: matchMedia('(min-width: 641px)').matches }, h('summary', null, 'この辞典の使い方'),
       h('div', { class:'howto' }, cfg.howto.map(x => h('div', null, h('b', null, x[0]), h('span', { html:x[1] }))))) : null));
 
-  document.body.append(hero, nav, main, nextBook(), footer(), toTop());
+  document.body.append(hero, nav, main, related(), nextBook(), footer(), toTop());
   tabEdges();
   markArrows(document.body);
   if (window.LEARN) window.LEARN.mount({ hero });
@@ -675,5 +751,5 @@ function canvas(el, w, hgt){
 
 // 項目に出典・確認日・確認の程度を付ける（辞典のデータの最後で使う）。map は {項目の名前: { source, checked, verify }}
 function annotate(tabs, map){ const strip2 = (s) => String(s || '').replace(/<[^>]+>/g, '').trim(); const left = new Set(Object.keys(map)); tabs.forEach(t => (t.sections || []).forEach(s => (s.items || []).forEach(it => { const k = strip2(it.name); if (map[k]){ Object.assign(it, map[k]); left.delete(k); } }))); left.forEach(k => console.warn('annotate: 項目が見つかりません', k)); }
-window.VD = { UPDATED, REPO, REPORT_URL, render, switcher, h, copyText, copyBtn, codeBlock, toast, loop, canvas, annotate, DICTS, EXTRA, GROUPS, PARTS, partOf, dictOf, partBadge, toggleTheme, tone, toneStyle, contrast, setAccent };
+window.VD = { UPDATED, META, fmtDate, REPO, REPORT_URL, render, switcher, h, copyText, copyBtn, codeBlock, toast, loop, canvas, annotate, DICTS, EXTRA, GROUPS, PARTS, partOf, dictOf, partBadge, toggleTheme, tone, toneStyle, contrast, setAccent };
 })();
