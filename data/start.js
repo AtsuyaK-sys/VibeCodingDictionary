@@ -20,7 +20,7 @@ const LEVELS = [
 ];
 
 TABS.push({ id:'what', label:'バイブコーディングとは', icon:'🔰',
-  intro:'<b>バイブコーディング</b>は、プログラムを自分で1行ずつ書く代わりに、<b>作りたいものをAIに言葉で伝えて作ってもらう</b>作り方です。コードが書けなくても始められますが、うまくいくかどうかは「<b>何を・どう伝えるか</b>」で決まります。この辞典集の中心は、そのための<b>名前と見本</b>を集めた「本編」です。バイブコーディングから離れたテーマの辞典は「別冊」として分けています（くわしくは次のタブ「3つの区分」へ）。まずは全体の流れをつかみましょう。',
+  intro:'<b>バイブコーディング</b>は、プログラムを自分で1行ずつ書く代わりに、<b>作りたいものをAIに言葉で伝えて作ってもらう</b>作り方です。コードが書けなくても始められますが、うまくいくかどうかは「<b>何を・どう伝えるか</b>」で決まります。この辞典集の中心は、そのための<b>名前と見本</b>を集めた「本編」です。バイブコーディングから離れたテーマの辞典は「別冊」、語彙ではなくAIで用事を進める手順の辞典は「その他」として分けています（くわしくは次のタブ「4つの区分」へ）。まずは全体の流れをつかみましょう。',
   sections:[
     C('触って理解する', [
       { name:'AIと作る流れ', en:'The build loop', h:520, tags:['基本','最重要'], demo:'<div class="stp"></div>',
@@ -53,11 +53,11 @@ TABS.push({ id:'what', label:'バイブコーディングとは', icon:'🔰',
     ]),
   ]});
 
-/* ================= 2. 3つの区分 ================= */
+/* ================= 2. 4つの区分 ================= */
 const SCENES = [['作りたいものがあるので、AIに頼みたい', 'prompts.html', 'ai-workflow.html'], ['見た目や動きを、言葉で伝えたい', 'web-design.html', 'motion.html', 'ui-components.html'], ['エラーが出て、止まった', 'errors.html'], ['AIが書いたコードの意味を知りたい', 'code-reading.html', 'html-css.html'], ['秘密のキーやログインが安全か心配', 'security.html'], ['人に見せられるように公開したい', 'release.html', 'deploy.html'], ['素材を使ってよいか、権利が心配', 'licenses.html'], ['アプリは作らず、文章や資料作りにAIを使いたい', 'ai-daily.html'], ['表計算の関数を使いたい', 'spreadsheet.html'], ['AIで画像や動画を作りたい', 'image-prompts.html', 'video.html'], ['友だちや同僚と、チームで進めたい', 'teamwork.html']];
 const NEAR = [['ai-tools.html', 'ai-daily.html', '「AIツール・モデル」は、<b>ソフトを作るAI</b>を選ぶ本編。「AIの使い方」は、<b>文章や調べもの</b>に使う別冊です。'], ['dataviz.html', 'data-analysis.html', '「グラフ・データ可視化」は、<b>画面にグラフを作る</b>本編。「データ分析・統計」は、<b>数字の読み方</b>を学ぶ別冊です。'], ['ai-workflow.html', 'teamwork.html', '「要件定義・AI開発の進め方」は、<b>自分とAI</b>で作る本編。「チーム開発・管理」は、<b>人が2人以上</b>のときの別冊です。'], ['ai-integration.html', 'ai-basics.html', '「AI組み込み」は、<b>アプリにAI機能を付ける</b>本編。「AI・機械学習のしくみ」は、<b>AIそのものを理解する</b>別冊です。'], ['web-design.html', 'html-css.html', '「Webデザイン・アニメ」は、<b>頼むための名前と見本</b>の本編。「HTML・CSSの基本」は、<b>中のしくみを理解する</b>支える知識です。'], ['motion.html', 'motion-math.html', '「モーション・操作感」は、<b>動きを選んで頼む</b>本編。「動きの計算」は、<b>動きの式を理解する</b>支える知識です。'], ['automation.html', 'spreadsheet.html', '「自動化・Bot」は、<b>自動で動くものを作る</b>本編。「スプレッドシート」は、<b>表の使い方そのもの</b>の別冊です。'], ['sound.html', 'video.html', '「サウンド・効果音」は、<b>アプリやゲームに音を付ける</b>本編。「動画制作」は、<b>動画作品を作る</b>別冊です。']];
-TABS.push({ id:'parts', label:'3つの区分', icon:'🧩',
-  intro:`この辞典集には、バイブコーディングそのものの内容と、そこから広がった内容の両方があります。迷わないように、全部の辞典を<b>3つの区分</b>に分けました。印は、一覧・メニュー・各ページの題名の上・検索結果に付いています。<br>${VD.PARTS.map(p => badge(p) + ' ' + p.name).join('　')}`,
+TABS.push({ id:'parts', label:'4つの区分', icon:'🧩',
+  intro:`この辞典集には、バイブコーディングそのものの内容と、そこから広がった内容の両方があります。迷わないように、全部の辞典を<b>4つの区分</b>に分けました。印は、一覧・メニュー・各ページの題名の上・検索結果に付いています。<br>${VD.PARTS.map(p => badge(p) + ' ' + p.name).join('　')}`,
   sections:[
     { title:'どこで、何をするか', note:'作りたいものがある人は、①から始めます。②は必要になったとき、③は関心のあるときだけで大丈夫です。',
       table:{ head:['区分', 'ここですること', '入っている辞典'], rows:VD.PARTS.map(p => { const ds = VD.DICTS.filter(d => VD.partOf(d) === p); return [badge(p) + `<br><b>${p.name}</b>（${ds.length}冊）`, p.what + '<br><b>すること：</b>' + p.act + '<br><b>使う人：</b>' + p.who, ds.map(d => A(d.file, d.short)).join('、')]; }) } },
@@ -231,7 +231,7 @@ TABS.push({ id:'stuck', label:'つまずいたら', icon:'🆘',
 
 /* ================= 7. 辞典の地図 ================= */
 TABS.push({ id:'map', label:'辞典の地図', icon:'🗺',
-  intro:'「こんなとき、どの辞典を開けばいい？」の早見表です。3つの区分に分けて、全部の辞典を載せています。言葉が決まっているときは、<a href="index.html">一覧ページ</a>の検索欄で全辞典から探す方が早いです。',
+  intro:'「こんなとき、どの辞典を開けばいい？」の早見表です。4つの区分に分けて、全部の辞典を載せています。言葉が決まっているときは、<a href="index.html">一覧ページ</a>の検索欄で全辞典から探す方が早いです。',
   sections:[
     ...VD.PARTS.map(p => ({ title:`${badge(p)} ${p.name}`, note:p.what + '　' + p.who + '。',
       table:{ head:['こんなとき', '開く辞典', 'ここですること', '分野'], rows:VD.DICTS.filter(d => VD.partOf(d) === p && d.file !== 'start.html').map(d => [d.when, A(d.file, d.short), d.use, d.group]) } })),

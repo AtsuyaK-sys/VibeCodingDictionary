@@ -60,8 +60,9 @@
   :root[data-theme="dark"] .p-start b{ color:#4ade80; }
   @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .p-start b{ color:#4ade80; } }
   .p-start span{ color:var(--muted); }
-  /* 3つの区分 */
-  .p-parts{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; margin:0 0 18px; }
+  /* 4つの区分 */
+  .p-parts{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; margin:0 0 18px; }
+  @media (max-width:1100px){ .p-parts{ grid-template-columns:repeat(2, minmax(0, 1fr)); } }
   @media (max-width:820px){ .p-parts{ grid-template-columns:1fr; } }
   .p-parts > a{ display:flex; flex-direction:column; gap:6px; padding:14px 16px; border-radius:16px; background:var(--surface); border:1.5px solid color-mix(in srgb, var(--c) 40%, var(--border)); border-top:6px solid var(--c); color:var(--text); font-size:13px; line-height:1.65; }
   .p-parts > a:hover{ text-decoration:none; border-color:var(--c); }
@@ -164,8 +165,8 @@
   <div class="glow"></div>
   <p class="eyebrow">✦ Vibe Coding Dictionary</p>
   <h1>AIと作るための、<br><span>名前と見本の辞典。</span></h1>
-  <p class="lead">バイブコーディング（AIに言葉で頼んで作る作り方）では、「何と呼ぶか」を知っているだけで指示が正確になります。<b>中心は「本編」</b>です。ほかに、作ったものを理解・公開するための「支える知識」と、バイブコーディングから離れたテーマの「別冊」があります。</p>
-  <a class="p-start" href="start.html"><b>🔰 はじめての方へ</b><span>3つの区分の使い分け・何から読めばいいかはこちら →</span></a>
+  <p class="lead">バイブコーディング（AIに言葉で頼んで作る作り方）では、「何と呼ぶか」を知っているだけで指示が正確になります。<b>中心は「本編」</b>です。ほかに、作ったものを理解・公開するための「支える知識」、バイブコーディングから離れたテーマの「別冊」、AIで用事を進める手順をまとめた「その他」があります。</p>
+  <a class="p-start" href="start.html"><b>🔰 はじめての方へ</b><span>4つの区分の使い分け・何から読めばいいかはこちら →</span></a>
   <div class="p-cont" id="cont" hidden></div>
   <div class="p-find"><input id="find" type="search" placeholder="全辞典から探す（例：モーダル、イージング、CORS、逆光）" aria-label="全辞典を横断検索" autocomplete="off"><p class="hint">全部の辞典の項目をまとめて検索できます。日本語でも英語でも。<kbd>/</kbd> キーで入力欄へ移動します。</p></div>
   <div class="p-res" id="res" aria-live="polite"></div>
@@ -183,7 +184,7 @@
 </div></section>
 
 <main id="main" tabindex="-1"><div class="wrap">
-  <div class="p-parts" id="parts" aria-label="3つの区分"></div>
+  <div class="p-parts" id="parts" aria-label="4つの区分"></div>
   <div class="p-flow" id="flow"></div>
   <div class="p-filter" role="group" aria-label="区分でしぼり込む" id="filter"></div>
   <div id="grid"></div>
@@ -193,7 +194,7 @@
     <h3>使い方</h3>
     <p>どの辞典も同じ操作で使えます。</p>
     <div class="p-steps">
-      <div><i>00</i><b>区分を確かめる</b>各辞典の題名の上に <b>①本編・②支える知識・③別冊</b> の印と「ここですること」があります。作りたいだけなら①から。③は必要なときだけで大丈夫です。</div>
+      <div><i>00</i><b>区分を確かめる</b>各辞典の題名の上に <b>①本編・②支える知識・③別冊・④その他</b> の印と「ここですること」があります。作りたいだけなら①から。③と④は必要なときだけで大丈夫です。</div>
       <div><i>01</i><b>タブで切り替える</b>各辞典は上部のタブでカテゴリを切り替え。デザインスタイル・パレット・カラグレなどは、タブで見本の見た目そのものが切り替わります。</div>
       <div><i>02</i><b>動かして選ぶ</b>アニメーション・カメラワーク・効果音・ゲームの仕組みは、その場で動きます。↻ でもう一度再生。</div>
       <div><i>03</i><b>指示文をコピー</b>「AIへの指示例」の［コピー］で、Claude Code・Cursorなどにそのまま貼れます。【 】は自分の内容に書き換え。</div>
@@ -241,7 +242,7 @@
     'web-basics.html':['表示までの旅','DNS','HTTP','HTTPS','Cookieと保存','キャッシュとCDN','通信とCORS','ブラウザの中','調べ方'],
     'spreadsheet.html':['表と参照','集計と条件','表を引く','文字と日付','並べる・しぼる','ピボットと整形','エラーと失敗','自動化','AIと使う・共有'],
     'data-analysis.html':['分析の流れ','平均とばらつき','分布','相関と因果','標本と推定','比べる（A/Bテスト）','データを整える','道具とAIへの頼み方'],
-    'start.html':['バイブコーディングとは','3つの区分','目的別の読む順番','最初の1時間','まず覚える言葉','つまずいたら','辞典の地図'],
+    'start.html':['バイブコーディングとは','4つの区分','目的別の読む順番','最初の1時間','まず覚える言葉','つまずいたら','辞典の地図'],
     'ai-basics.html':['AIの地図','学習のしくみ','分ける・まとめる','評価のしかた','ニューラルネット','文章を作るAI','画像・音声を作るAI','限界と付き合い方'],
     'ai-map.html':['探す','地図','任せ方','道具','頼み方の型'],
     'stories.html':['はじめる','骨組み','登場人物','歌詞','TRPG','権利と頼み方'],
@@ -317,19 +318,20 @@
     h('span', { class:'stat' }, h('b', null, String(Object.values(TOC).reduce((a, b) => a + b.length, 0))), ' カテゴリ'),
     h('span', { class:'stat' }, '動く見本・音・その場で叩けるAPI'));
   const count = (p) => all.filter(d => VD.partOf(d) === p).length;
-  // 3つの区分の説明と、進む順番
+  // 4つの区分の説明と、進む順番
   VD.PARTS.forEach(p => document.getElementById('parts').append(
     h('a', { href:'#' + p.id, style:'--c:' + p.color, onclick:(e) => { e.preventDefault(); go(p.id); } },
       h('div', { class:'t' }, VD.partBadge(p), h('span', null, p.name), h('em', null, count(p) + '冊')),
       h('span', { html:p.what }),
       h('div', { class:'act' }, h('b', null, 'ここですること'), p.act),
       h('div', { class:'who' }, p.who))));
-  const [MAIN, BASE, EXTRA] = VD.PARTS;
+  const [MAIN, BASE, EXTRA, OTHER] = VD.PARTS;
   document.getElementById('flow').append('進む順番：',
     h('a', { href:'start.html' }, '🔰 はじめてガイド'), '→',
     h('a', { href:'#main', onclick:(e) => { e.preventDefault(); go('main'); } }, VD.partBadge(MAIN), '頼んで作る'), '→',
     h('a', { href:'#base', onclick:(e) => { e.preventDefault(); go('base'); } }, VD.partBadge(BASE), '確かめて公開する'),
-    h('a', { class:'side', href:'#extra', onclick:(e) => { e.preventDefault(); go('extra'); } }, VD.partBadge(EXTRA), '必要なときだけ'));
+    h('a', { class:'side', href:'#extra', onclick:(e) => { e.preventDefault(); go('extra'); } }, VD.partBadge(EXTRA), '必要なときだけ'),
+    h('a', { class:'side', href:'#other', onclick:(e) => { e.preventDefault(); go('other'); } }, VD.partBadge(OTHER), '用事を進めるとき'));
   const cards = [], boxes = [];
   VD.PARTS.forEach(p => {
     const box = h('section', { class:'p-part', id:p.id, style:'--c:' + p.color, 'aria-label':p.label },
