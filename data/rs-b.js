@@ -4,7 +4,7 @@ const { $, $$, esc } = KIT;
 const { S, C, T, verdict, sorter } = RSX;
 
 /* ================= 4. 出典を確かめる ================= */
-const URLS = 'https://www.stat.go.jp/data/jyutaku/2023/\nhttps://ja.wikipedia.org/wiki/空き家問題\nhttps://note.com/someone/n/n1234\nhttps://www.nikkei.com/article/2021/0315\nhttps://x.com/someone/status/123';
+const URLS = 'https://www.stat.go.jp/data/jyutaku/2023/tyousake.html\nhttps://ja.wikipedia.org/wiki/空き家問題\nhttps://note.com/someone/n/nxxx\nhttps://www.nikkei.com/article/2021/xxx\nhttps://x.com/someone/status/xxx';
 const SIFT = [
   '<b>Stop（止まる）</b><br>おどろく話・腹が立つ話ほど、広める前に止まります。自分が何を知りたかったかを思い出します。',
   '<b>Investigate the source（出どころを調べる）</b><br>だれが書いたか、どんな立場の人や団体かを、そのサイトの外で調べます。',
