@@ -1,0 +1,65 @@
+/* =========================================================
+   創作・物語辞典（sy- 接頭辞）
+   ========================================================= */
+.kt > .kt-row:first-child, .kt > .sy-qs:first-child{ margin-right:34px; }
+.kt .kt-seg button{ white-space:normal; text-align:left; line-height:1.35; }
+.sy-qs{ display:flex; flex-direction:column; gap:5px; }
+.sy-q{ border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text); padding:5px 8px; font-size:11.5px; line-height:1.5; }
+.sy-q.ok{ border-color:color-mix(in srgb, var(--ok) 50%, var(--border)); }
+.sy-q.bad{ border-color:color-mix(in srgb, var(--bad) 50%, var(--border)); }
+.sy-qb{ display:flex; flex-wrap:wrap; gap:3px; margin-top:3px; }
+.sy-qb button{ font:11px var(--font); padding:2px 8px; border-radius:999px; border:1px solid var(--border-strong); background:var(--bg); color:var(--text); cursor:pointer; }
+.sy-qb button.ok{ background:color-mix(in srgb, var(--ok) 18%, var(--surface)); border-color:var(--ok); }
+.sy-qb button.bad{ background:color-mix(in srgb, var(--bad) 15%, var(--surface)); border-color:var(--bad); }
+.sy-q small{ display:block; font-size:11px; color:var(--muted); margin-top:2px; }
+.sy-q small:empty{ display:none; }
+
+/* 骨組み */
+.sy-len label{ display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--text); }
+.sy-len input{ width:5em; }
+.sy-bar{ position:relative; display:flex; height:26px; border-radius:6px; overflow:visible; flex:none; margin:6px 0 12px; }
+.sy-bar i{ display:flex; align-items:center; justify-content:center; font:700 11.5px var(--font); font-style:normal; color:var(--text); border:1px solid var(--border); }
+.sy-bar .a1{ background:color-mix(in srgb, var(--accent) 10%, var(--surface)); border-radius:6px 0 0 6px; }
+.sy-bar .a2{ background:color-mix(in srgb, var(--accent) 18%, var(--surface)); }
+.sy-bar .a3{ background:color-mix(in srgb, var(--accent) 10%, var(--surface)); border-radius:0 6px 6px 0; }
+.sy-bar b{ position:absolute; top:100%; margin-top:2px; width:0; height:0; margin-left:-5px; border:5px solid transparent; border-top:0; border-bottom:7px solid var(--accent); }
+.sy-bt{ margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:3px; min-height:0; }
+.sy-bt li{ display:grid; grid-template-columns:5.5em 8.5em minmax(0,1fr); gap:8px; align-items:baseline; background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:4px 10px; font-size:12.5px; color:var(--text); }
+.sy-bt em{ font:700 12px var(--mono); font-style:normal; color:var(--accent); white-space:nowrap; }
+.sy-bt span{ color:var(--muted); }
+@media (max-width:480px){ .sy-bt li{ grid-template-columns:max-content minmax(0,1fr); gap:0 6px; padding:3px 8px; } .sy-bt span{ grid-column:2; font-size:11.5px; } }
+
+/* 登場人物 */
+.sy-set{ gap:10px; flex-wrap:wrap; }
+.sy-set label{ display:flex; align-items:center; gap:5px; font-size:12.5px; color:var(--text); }
+.sy-src{ resize:none; height:62px; flex:none; font:12.5px/1.6 var(--font); }
+.sy-vc{ margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:3px; min-height:0; }
+.sy-vc li{ background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--ok); border-radius:6px; padding:3px 10px; font-size:12.5px; color:var(--text); }
+.sy-vc li.bad{ border-left-color:var(--bad); }
+.sy-vc small{ display:block; font-size:11px; font-weight:700; color:var(--bad); }
+
+/* 歌詞 */
+.sy-tg label{ display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--text); }
+.sy-tg input{ width:4em; }
+.sy-ly{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; min-height:0; }
+.sy-ly textarea{ resize:none; height:100%; min-height:0; font:14px/1.9 var(--font); padding:6px 10px; }
+.sy-ly ol{ margin:0; padding:7px 10px; list-style:none; background:var(--surface); border:1px solid var(--border); border-radius:8px; overflow:auto; font-size:14px; line-height:1.9; }
+.sy-ly li{ display:flex; gap:8px; align-items:baseline; min-height:1.9em; white-space:nowrap; }
+.sy-ly li b{ min-width:1.6em; text-align:end; font:700 14px var(--mono); }
+.sy-ly li.ok b{ color:var(--ok); } .sy-ly li.bad b{ color:var(--bad); } .sy-ly li.warn b{ color:var(--warn); }
+.sy-ly li small{ font-size:11px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; }
+
+/* TRPG */
+.sy-dc{ gap:6px; flex-wrap:wrap; }
+.sy-dc .ex{ width:7em; font-family:var(--mono); }
+.sy-dc .qk{ display:flex; gap:4px; flex-wrap:wrap; }
+.sy-roll{ display:flex; flex-direction:column; gap:4px; min-height:0; overflow:hidden; }
+.sy-roll > div{ display:flex; align-items:center; gap:10px; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:6px 12px; color:var(--text); }
+.sy-roll > div.old{ opacity:.6; padding:2px 12px; }
+.sy-roll code{ min-width:4.5em; font:12px var(--mono); color:var(--muted); }
+.sy-roll span{ display:flex; gap:4px; flex-wrap:wrap; flex:1; align-items:center; }
+.sy-roll i{ display:inline-grid; place-items:center; min-width:26px; height:26px; padding:0 4px; border:1.5px solid var(--accent); border-radius:6px; font:700 13px var(--mono); font-style:normal; color:var(--text); }
+.sy-roll em{ font:700 13px var(--mono); font-style:normal; color:var(--muted); }
+.sy-roll b{ font:700 20px var(--mono); color:var(--accent); }
+.sy-roll .old i{ min-width:20px; height:20px; font-size:11px; }
+.sy-roll .old b{ font-size:14px; }

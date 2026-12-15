@@ -71,6 +71,7 @@ GitHub 上で **Pull Request** を作ると、変更の差分をページ単位�
 | `admin.html` | `of-core.js`（判定と計算のしくみ） `of-a.js` `of-b.js` `of.css` |
 | `ideas.html` | `id-core.js`（判定と計算のしくみ） `id-a.js` `id-b.js` `id.css` |
 | `life.html` | `lf-core.js`（判定と計算のしくみ） `lf-a.js` `lf-b.js` `lf.css` |
+| `stories.html` | `sy-core.js`（判定と計算のしくみ） `sy-a.js` `sy-b.js` `sy.css` |
 | `payments.html` | `py-a.js` `py-b.js` `py.css` |
 | `ai-integration.html` | `llm-a.js` `llm-b.js` `llm.css` |
 | `start.html` | `start.js` `start.css` |
