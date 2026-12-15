@@ -3,8 +3,11 @@
    /* vd:meta *\/ 〜 /* /vd:meta *\/ の間に書き込む。
    使い方:  node tools/update-meta.js
    辞典を足したとき・中身を直したときに、コミットの前に実行する。
-   ・最終更新日 … その辞典の HTML と、読み込む data/*.js（学習コースを含む）の、いちばん新しいコミットの日付。
-                   まだコミットしていない変更があれば、今日の日付。
+   ・最終更新日 … その辞典の HTML と、読み込む data/*.js（学習コースを含む）を、中身として変えた、いちばん新しいコミットの日付。
+                   全ページに共通の変更（HTML の読み込みの行 <script src> / <link>・<meta>、tools/update-heads.js が書く
+                   vd:head / vd:noscript の部分）しか変えていないコミットは数えない。2冊以上が読み込む data/*.js（data/levels.js など）も数えない。
+                   その辞典だけが読み込む data/*.js の変更は、いつも中身の変更として数える。
+                   まだコミットしていない中身の変更があれば、今日の日付。
    ・関連する辞典 … 辞典どうしのリンク（その辞典から張ったリンクと、ほかの辞典から張られたリンク）の数で選ぶ。
                    足りないときは、同じ分野（group）、次に同じ区分の辞典で補う。最大 6 冊。 */
 const fs = require('fs'), path = require('path'), vm = require('vm'), { execFileSync } = require('child_process');
@@ -16,9 +19,34 @@ sb.window = sb;
 vm.runInNewContext(fs.readFileSync(DICT_JS, 'utf8'), sb);
 const VD = sb.VD, DICTS = VD.DICTS, FILES = DICTS.map(d => d.file);
 
-const git = (...a) => execFileSync('git', a, { cwd:root, encoding:'utf8' }).trim();
+const git = (...a) => execFileSync('git', a, { cwd:root, encoding:'utf8', maxBuffer:256 * 1024 * 1024 }).trim();
 const today = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
-const dirty = new Set(git('status', '--porcelain').split('\n').filter(Boolean).map(l => l.slice(3).trim().replace(/^"|"$/g, '')));
+const untracked = new Set(git('status', '--porcelain').split('\n').filter(l => l.startsWith('??')).map(l => l.slice(3).trim().replace(/^"|"$/g, '')));
+
+// 全ページに共通の変更として数えない HTML の行（読み込み・<meta>・自動で書く部分）
+const SHARED_LINE = /^\s*(?:<script\b[^>]*\bsrc=[^>]*><\/script>|<link\b[^>]*>|<meta\b[^>]*>|<!-- \/?vd:(?:head|noscript) -->|<noscript>.*<\/noscript>)?\s*$/;
+// git の -U0 の差分を読み、中身の変更があるか（ファイルごとに見る）
+const hasContent = (diff) => {
+  let file = null;
+  for (const line of diff.split('\n')){
+    if (line.startsWith('diff --git')){ file = null; continue; }
+    if (line.startsWith('+++ ')){ file = line.slice(4).replace(/^b\//, ''); continue; }
+    if (line.startsWith('--- ') || !/^[+-]/.test(line)) continue;
+    if (!file || file === '/dev/null' || !file.endsWith('.html')) return true;   // data/*.js・消したファイルは中身の変更
+    if (!SHARED_LINE.test(line.slice(1))) return true;
+  }
+  return false;
+};
+// 中身として変えた、いちばん新しい日（まだコミットしていない変更も含む）
+const contentDate = (files) => {
+  if (files.some(f => untracked.has(f)) || hasContent(git('diff', '-U0', 'HEAD', '--', ...files))) return today;
+  const log = git('log', '-p', '-U0', '--format=@@commit %cs', '--', ...files);
+  for (const part of log.split('@@commit ').slice(1)){
+    const nl = part.indexOf('\n');
+    if (hasContent(part.slice(nl + 1))) return part.slice(0, nl).trim();
+  }
+  return git('log', '-1', '--format=%cs', '--', ...files) || today;
+};
 
 // 辞典ごとのファイル（HTML ＋ そこから読む data/*.js）
 const filesOf = (file) => {
@@ -27,10 +55,15 @@ const filesOf = (file) => {
   return [file, ...new Set(data)];
 };
 
+// 2冊以上の辞典が読み込む data/*.js（data/levels.js など全ページ共通の物）は、どの辞典の最終更新日にも数えない
+const useCount = {};
+for (const d of DICTS) for (const f of filesOf(d.file).slice(1)) useCount[f] = (useCount[f] || 0) + 1;
+const own = (files) => files.filter(f => f.endsWith('.html') || useCount[f] === 1);
+
 const META = {}, links = {};
 for (const d of DICTS){
   const fs_ = filesOf(d.file);
-  const updated = fs_.some(f => dirty.has(f)) ? today : (git('log', '-1', '--format=%cs', '--', ...fs_) || today);
+  const updated = contentDate(own(fs_));
   META[d.file] = { updated };
   // この辞典からほかの辞典へのリンク（学習コースは除く。本文の中のリンクだけを数える）
   const out = {};
