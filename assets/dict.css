@@ -418,3 +418,29 @@ main:focus{ outline:none; }
 .next-book .nb-sub{ display:flex; flex-wrap:wrap; gap:4px 16px; margin:10px 0 0; font-size:13px; }
 .next-book .nb-sub a{ display:inline-flex; align-items:center; gap:4px; min-height:24px; }
 main{ padding-bottom:40px; }
+
+/* ---- 項目の段階（初心者向け／発展）：dict.js の levelFilter・levelBadge ---- */
+.lv-bar{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; padding-top:18px; }
+.lv-seg{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin:0; padding:0; border:0; min-width:0; }
+.lv-seg legend{ float:left; padding:0; margin:0 10px 0 0; font-size:13px; font-weight:700; color:var(--muted); line-height:36px; }
+.lv-opts{ display:inline-flex; max-width:100%; padding:2px; border:1px solid var(--border-strong); border-radius:999px; background:var(--surface); }
+.lv-opts label{ position:relative; display:flex; }
+.lv-opts input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.lv-opts span{ display:inline-flex; align-items:center; min-height:32px; padding:4px 14px; border-radius:999px; font-size:13px; color:var(--muted); white-space:nowrap; cursor:pointer; }
+.lv-opts input:hover + span{ color:var(--text); }
+.lv-opts input:checked + span{ background:var(--accent); color:var(--accent-ink); font-weight:700; }
+.lv-opts input:focus-visible + span{ outline:2px solid var(--focus); outline-offset:2px; }
+.lv-status{ margin:0; font-size:12.5px; color:var(--muted); }
+.lv-note{ flex-basis:100%; display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin:0; padding:8px 12px; border:1px solid var(--accent-line); border-radius:10px; background:var(--accent-soft); font-size:13px; }
+.lv-note[hidden], .lv-empty[hidden]{ display:none; }
+.lv-all{ min-height:30px; padding:3px 14px; border:1px solid var(--accent); border-radius:999px; background:var(--surface); color:var(--accent); font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+.lv-empty{ margin:0 0 18px; padding:12px 14px; border:1px dashed var(--border-strong); border-radius:12px; color:var(--muted); font-size:13.5px; }
+.lv-tag{ display:inline-flex; align-items:center; align-self:center; padding:2px 7px; border-radius:999px; font-size:11px; font-weight:700; line-height:1.35; letter-spacing:.02em; white-space:nowrap; vertical-align:middle; }
+.lv-tag.lv-basic{ color:var(--ok); background:color-mix(in srgb, var(--ok) 8%, var(--surface)); border:1px solid color-mix(in srgb, var(--ok) 35%, var(--border)); }
+.lv-tag.lv-adv{ color:var(--muted); background:var(--surface-2); border:1px dashed var(--border-strong); }
+/* 表の行では名前の下に置き、列の幅を広げない */
+td > .lv-tag{ display:table; margin-top:4px; }
+main[data-lvf="basic"] .item[data-lv="adv"], main[data-lvf="basic"] tr[data-lv="adv"],
+main[data-lvf="adv"] .item[data-lv="basic"], main[data-lvf="adv"] tr[data-lv="basic"]{ display:none; }
+main:not(.searching) .sec.lvmiss{ display:none; }
+@media (max-width:640px){ .lv-bar{ padding-top:14px; } .lv-seg legend{ float:none; width:100%; line-height:1.5; margin:0 0 4px; } .lv-opts span{ padding:4px 11px; } }

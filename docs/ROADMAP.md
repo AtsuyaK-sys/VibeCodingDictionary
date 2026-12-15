@@ -131,7 +131,7 @@ AI でできる、プログラムを書かない仕事を洗い出し、「実�
 | 状態 | 内容 | ブランチ |
 |---|---|---|
 | ✅ | 一覧ページで全辞典を横断検索（6,033項目） | `shared/cross-search` |
-| ⬜ | 項目に「初心者向け／発展」の目印を付けて、しぼり込めるようにする | `shared/levels` |
+| ✅ | 項目に「初心者向け／発展」の目印を付けて、しぼり込めるようにする | `shared/levels` |
 | ⬜ | 項目の「お気に入り」と、お気に入りだけを集めたページ | `shared/favorites` |
 | ✅ | 各ページに「最終更新日」と「関連する辞典」を表示（題名の下に最終更新、ページの終わりに関連する辞典。`tools/update-meta.js` で作る） | `shared/meta` |
 | ✅ | GitHub Pages で公開（2026-12-09。https://atsuyak-sys.github.io/VibeCodingDictionary/ ） | — |

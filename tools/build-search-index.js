@@ -50,18 +50,21 @@ function loadPage(file){
     try { vm.runInContext(code, ctx, { filename:name }); } catch (e){ console.warn(`  ! ${name}: ${e.message}`); }
     if (src && /assets\/dict\.js$/.test(src[1])) ctx.VD.render = (c) => { cfg = c; return hole; };
   }
-  return { cfg, dicts:ctx.VD && ctx.VD.DICTS, partOf:ctx.VD && ctx.VD.partOf };
+  // 項目の段階（初心者向け／発展）。data/levels.js の決まりを、ページと同じ関数で当てはめる
+  const levels = cfg && ctx.VD && ctx.VD.assignLevels ? ctx.VD.assignLevels(cfg, file) : null;
+  return { cfg, levels, dicts:ctx.VD && ctx.VD.DICTS, partOf:ctx.VD && ctx.VD.partOf };
 }
 
 function entriesOf(cfg){
   const tabs = [], out = [];
   (cfg.tabs || []).forEach((tab) => {
     const ti = tabs.push([tab.id, strip(tab.label)]) - 1; let n = 0;
-    const add = (name, en) => { name = strip(name); en = strip(en); if (!name && !en) return; out.push([ti, cut(name || en), name ? cut(en) : '']); n++; };
+    // 5つめの値は段階：初心者向けなら 1（発展なら付けない）
+    const add = (name, en, lv) => { name = strip(name); en = strip(en); if (!name && !en) return; const e = [ti, cut(name || en), name ? cut(en) : '']; if (lv === 'basic') e.push(1); out.push(e); n++; };
     (tab.sections || []).forEach((sec) => {
-      (sec.items || []).forEach((it) => add(it.name, it.en));
-      if (sec.table && Array.isArray(sec.table.rows)) sec.table.rows.forEach((r) => Array.isArray(r) && add(r[0], r[1]));
-      [sec.html, sec.after].forEach((h) => { if (typeof h !== 'string') return; const tr = /<tr\b[^>]*>([\s\S]*?)<\/tr>/g; let r; while ((r = tr.exec(h))){ const cells = [...r[1].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)].map((c) => c[1]); if (cells.length) add(cells[0], cells[1]); } });
+      (sec.items || []).forEach((it) => add(it.name, it.en, it._lv));
+      if (sec.table && Array.isArray(sec.table.rows)) sec.table.rows.forEach((r, ri) => Array.isArray(r) && add(r[0], r[1], sec._lvRows && sec._lvRows[ri]));
+      [sec.html, sec.after].forEach((h) => { if (typeof h !== 'string') return; const tr = /<tr\b[^>]*>([\s\S]*?)<\/tr>/g; let r; while ((r = tr.exec(h))){ const cells = [...r[1].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)].map((c) => c[1]); if (cells.length) add(cells[0], cells[1], sec._lv); } });
     });
     tabs[ti].push(n);
   });
@@ -73,17 +76,18 @@ if (require.main !== module){ module.exports = { loadPage, entriesOf, strip }; r
 const first = loadPage('glossary.html');
 if (!first.dicts){ console.error('assets/dict.js から辞典の一覧（DICTS）を読めませんでした'); process.exit(1); }
 first.dicts.forEach((d) => { if (!first.partOf(d) || !d.when || !d.use) console.warn(`! ${d.file}: 区分（group）・when・use のどれかがありません。一覧に正しく出ません`); });
-const dicts = [], entries = []; let total = 0;
+const dicts = [], entries = []; let total = 0, basic = 0;
 first.dicts.forEach((d, di) => {
   const { cfg } = loadPage(d.file);
   if (!cfg){ console.warn(`× ${d.file}: VD.render が呼ばれませんでした`); dicts.push([d.file, d.short || d.title, d.icon, d.accent, []]); return; }
   const { tabs, out } = entriesOf(cfg);
   dicts.push([d.file, d.short || d.title, d.icon, d.accent, tabs.map((t) => [t[0], t[1]])]);
-  out.forEach((e) => entries.push([di, e[0], e[1], e[2]]));
+  out.forEach((e) => entries.push([di].concat(e)));
   total += out.length;
-  console.log(`${String(out.length).padStart(5)}  ${d.file.padEnd(24)} ${tabs.map((t) => t[2]).join(' / ')}`);
+  const b = out.filter((e) => e[3] === 1).length; basic += b;
+  console.log(`${String(out.length).padStart(5)}  初${String(b).padStart(4)}  ${d.file.padEnd(24)} ${tabs.map((t) => t[2]).join(' / ')}`);
 });
 const date = new Date().toISOString().slice(0, 10);
 const js = `/* 自動生成（node tools/build-search-index.js）。手で編集しない。 */\nwindow.VD_INDEX=${JSON.stringify({ date, dicts, e:entries })};\n`;
 fs.writeFileSync(path.join(root, 'assets', 'search-index.js'), js);
-console.log(`\n合計 ${total} 項目 → assets/search-index.js（${Math.round(js.length / 1024)} KB）`);
+console.log(`\n合計 ${total} 項目（初心者向け ${basic}・発展 ${total - basic}） → assets/search-index.js（${Math.round(js.length / 1024)} KB）`);

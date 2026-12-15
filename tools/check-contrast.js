@@ -25,5 +25,8 @@ const tok = (name, dark) => { const blk = dark ? css.split(':root[data-theme="da
   LIGHT.forEach(b => need('--' + n + '（明）', tok(n), b));
   const dk = tok(n, true); if (dk) DARK.forEach(b => need('--' + n + '（暗）', dk, b));
 });
+// 項目の段階の札（初心者向け）：--ok の文字を、--ok を 8% まぜた背景に置く（dict.css の .lv-tag.lv-basic）
+const mix = (a, b, t) => '#' + [0, 2, 4].map(i => { const x = parseInt(a.slice(1 + i, 3 + i), 16), y = parseInt(b.slice(1 + i, 3 + i), 16); return Math.round(x + (y - x) * t).toString(16).padStart(2, '0'); }).join('');
+need('段階の札（明）', tok('ok'), mix('#ffffff', tok('ok'), .08)); need('段階の札（暗）', tok('ok', true), mix('#16171b', tok('ok', true), .08));
 console.log(bad ? `${bad} 件が 4.5:1 未満です。` : `すべて 4.5:1 以上です（辞典 ${VD.DICTS.length} 冊・区分 ${VD.PARTS.length}・共通の文字色）。`);
 process.exit(bad ? 1 : 0);

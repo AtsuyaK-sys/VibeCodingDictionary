@@ -18,6 +18,7 @@
            prompt: '文字列' | ['複数'], code: '...', codeLabel,
            meta: [[ラベル, 値], ...], url, links:[[文字, URL]],
            try: { url, image, imageFrom: (json)=>url, label }
+           level: 'basic' | 'adv',               // 任意: 段階（書かなければ data/levels.js の規則で決まる）
          }]
        }]
      }]
@@ -400,7 +401,8 @@ function renderItem(it, layout){
     art.append(stage);
   }
 
-  const head = h('div', { class:'item-head' }, h('h4', { html: it.name }), it.en ? h('span', { class:'en', html: it.en }) : null);
+  if (isLv(it._lv)) art.dataset.lv = it._lv;   // 段階（初心者向け／発展）
+  const head = h('div', { class:'item-head' }, h('h4', { html: it.name }), it.en ? h('span', { class:'en', html: it.en }) : null, levelBadge(it._lv));
   if (it.check){
     // チェックリスト項目：状態はこのブラウザにだけ保存する
     const key = 'vd-chk:' + location.pathname + ':' + (it.id || strip(it.name));
@@ -537,6 +539,7 @@ function switcher(el, cfg){
 /* ---- ページ全体 ---- */
 function render(cfg){
   if (cfg.accent) setAccent(cfg.accent);
+  assignLevels(cfg, location.pathname.split('/').pop() || 'index.html');   // 項目の段階（data/levels.js）
   document.title = cfg.title + ' | Vibe Coding 辞典';
   const tb = topbar(cfg);
   document.body.prepend(h('a', { class:'skip-link', href:'#main' }, '本文へ移動'));
@@ -588,9 +591,11 @@ function render(cfg){
         const tbl = h('table', { class:'data' });
         tbl.append(h('thead', null, h('tr', null, sec.table.head.map(x => h('th', { html:x })))));
         const tb2 = h('tbody');
-        sec.table.rows.forEach(r => {
+        sec.table.rows.forEach((r, ri) => {
           const tr = h('tr', null, r.map(x => h('td', { html: String(x) })));
           tr.dataset.s = norm(r.join(' '));
+          const lv = sec._lvRows && sec._lvRows[ri];
+          if (isLv(lv)){ tr.dataset.lv = lv; if (tr.firstChild) tr.firstChild.append(levelBadge(lv)); }
           tb2.append(tr); count++;
         });
         tbl.append(tb2);
@@ -635,6 +640,8 @@ function render(cfg){
     cfg.howto ? h('details', { class:'howto-d', open: matchMedia('(min-width: 641px)').matches }, h('summary', null, 'この辞典の使い方'),
       h('div', { class:'howto' }, cfg.howto.map(x => h('div', null, h('b', null, x[0]), h('span', { html:x[1] }))))) : null));
 
+  const lvf = levelFilter({ main, panels, tabBtns, rerun:() => runSearch(tb.input.value) });   // 初心者向け／発展のしぼり込み
+  if (lvf) main.prepend(lvf.bar);
   document.body.append(hero, nav, main, related(), nextBook(), footer(), toTop());
   tabEdges();
   markArrows(document.body);
@@ -686,6 +693,7 @@ function render(cfg){
       main.classList.remove('searching', 'allmiss');
       document.querySelectorAll('.nohit').forEach(x => x.classList.remove('nohit'));
       select(active);
+      if (lvf) lvf.searched([]);
       return;
     }
     main.classList.add('searching');
@@ -695,7 +703,7 @@ function render(cfg){
       p.panel.querySelectorAll('.sec').forEach(sec => {
         let sHit = false;
         sec.querySelectorAll('.item, tbody tr').forEach(it => {
-          const ok = terms.every(t => it.dataset.s.includes(t));
+          const ok = terms.every(t => it.dataset.s.includes(t)) && (!lvf || lvf.shows(it));
           it.classList.toggle('nohit', !ok);
           if (ok) sHit = true;
         });
@@ -706,6 +714,7 @@ function render(cfg){
       if (pHit){ any = true; mountPanel(p); }
     });
     main.classList.toggle('allmiss', !any);
+    if (lvf) lvf.searched(terms);
   }
   // 一覧ページの横断検索から来たとき（?q=…）は、その言葉で検索した状態で開く。URL の ?q= は残さない
   try{
@@ -749,7 +758,109 @@ function canvas(el, w, hgt){
   return { c, ctx, w, h: hgt };
 }
 
+/* ---- 項目の段階（初心者向け／発展） ----
+   決め方の規則と辞典ごとの指定は data/levels.js（window.VD_LEVELS）。ここでは、それを項目に当てはめ（assignLevels）、
+   ページの上の「すべて／初心者向け／発展」でしぼり込む（levelFilter）。選んだものは localStorage（vd-level）に覚える。
+   render の中では、①最初に assignLevels、②項目と表の行に data-lv と札、③levelFilter を置く、④検索で shows を使う、の4か所だけ。 */
+const LEVEL_KEY = 'vd-level';
+const LEVEL_NAME = { basic:'初心者向け', adv:'発展' };
+const isLv = (v) => v === 'basic' || v === 'adv';
+const lvKey = (s) => String(s == null ? '' : s).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+// cfg の項目に段階を付ける（項目は it._lv、表の行は sec._lvRows、節の既定は sec._lv）。
+// 戻り値：{ basic, adv, unused }（unused は data/levels.js の指定のうち、どの項目・節・タブにも当たらなかったもの）
+function assignLevels(cfg, file){
+  const L = (typeof window !== 'undefined' && window.VD_LEVELS) || {}, R = L.rules || {}, D = (L.dicts || {})[file] || {};
+  const items = D.items || {}, secs = D.sections || {}, tabs = D.tabs || {};
+  const seen = new Set(), out = { basic:0, adv:0, unused:[] };
+  const basicTag = (tags) => (tags || []).some(t => (R.basicTags || []).includes(lvKey(t)));
+  const pick = (name, tags, base) => {
+    const k = lvKey(name);
+    if (k && isLv(items[k])){ seen.add('items:' + k); return items[k]; }
+    if (basicTag(tags)) return 'basic';
+    return base;
+  };
+  (cfg.tabs || []).forEach((tab, ti) => {
+    if (isLv(tabs[tab.id])) seen.add('tabs:' + tab.id);
+    let first = true;
+    (tab.sections || []).forEach(sec => {
+      const title = lvKey(sec.title), sk = tab.id + '/' + title;
+      if (R.chapterTitle && R.chapterTitle.test(title)) first = true;
+      if (isLv(secs[sk])) seen.add('sections:' + sk);
+      const rows = sec.table && Array.isArray(sec.table.rows) ? sec.table.rows : [];
+      if (!(sec.items || []).length && !rows.length && !sec.html) return;
+      // 節としての段階（項目ごとの指定・札がないときに使う）
+      const base = isLv(sec.level) ? sec.level : isLv(secs[sk]) ? secs[sk] : isLv(tab.level) ? tab.level : isLv(tabs[tab.id]) ? tabs[tab.id] : isLv(D.all) ? D.all
+        : R.advTitle && R.advTitle.test(title) ? 'adv' : R.basicTitle && R.basicTitle.test(title) ? 'basic' : isLv(D.default) ? D.default : (ti === 0 || first) ? 'basic' : 'adv';
+      if ((sec.items || []).length || rows.length) first = false;
+      sec._lv = base;
+      (sec.items || []).forEach(it => { it._lv = isLv(it.level) ? it.level : pick(it.name || it.en, it.tags, base); out[it._lv]++; });
+      sec._lvRows = rows.map(r => { const v = pick(Array.isArray(r) ? r[0] : '', null, base); out[v]++; return v; });
+    });
+  });
+  Object.keys(items).forEach(k => { if (!seen.has('items:' + k)) out.unused.push('items: ' + k); });
+  Object.keys(secs).forEach(k => { if (!seen.has('sections:' + k)) out.unused.push('sections: ' + k); });
+  Object.keys(tabs).forEach(k => { if (!seen.has('tabs:' + k)) out.unused.push('tabs: ' + k); });
+  return out;
+}
+function levelBadge(lv){ return isLv(lv) ? h('span', { class:'lv-tag lv-' + lv }, LEVEL_NAME[lv]) : null; }
+function readLevel(){ try{ const v = localStorage.getItem(LEVEL_KEY); if (isLv(v)) return v; }catch(e){} return 'all'; }
+function saveLevel(v){ try{ isLv(v) ? localStorage.setItem(LEVEL_KEY, v) : localStorage.removeItem(LEVEL_KEY); }catch(e){} }
+// 「すべて／初心者向け／発展」の切り替え。ctx = { main, panels, tabBtns, rerun（検索をやり直す） }
+function levelFilter(ctx){
+  const main = ctx.main, marked = [...main.querySelectorAll('[data-lv]')];
+  // 全部が同じ段階の辞典（はじめてガイドなど）では、しぼり込みを出さない（札だけ付ける）
+  if (new Set(marked.map(x => x.dataset.lv)).size < 2) return null;
+  let cur = 'all', terms = [];
+  const fmt = (n) => n.toLocaleString('ja-JP');
+  const radios = [];
+  const seg = h('fieldset', { class:'lv-seg' }, h('legend', null, '表示する項目'),
+    h('div', { class:'lv-opts' }, [['all', 'すべて'], ['basic', LEVEL_NAME.basic], ['adv', LEVEL_NAME.adv]].map(([v, t]) => {
+      const r = h('input', { type:'radio', name:'vd-level', value:v, onchange:() => { if (r.checked) set(v, true); } });
+      radios.push(r);
+      return h('label', null, r, h('span', null, t));
+    })));
+  const status = h('p', { class:'lv-status', 'aria-live':'polite' });
+  const note = h('p', { class:'lv-note', 'aria-live':'polite' });
+  const bar = h('div', { class:'wrap lv-bar' }, seg, status, note);
+  // タブごとの「この段階の項目はありません」
+  const empties = ctx.panels.map(p => { const e = h('p', { class:'lv-empty', hidden:true }); const t = p.panel.querySelector('.panel-title'); if (t) t.after(e); return e; });
+  const shows = (el) => cur === 'all' || !el.dataset.lv || el.dataset.lv === cur;
+  const other = () => cur === 'basic' ? 'adv' : 'basic';
+  function set(v, save){
+    cur = isLv(v) ? v : 'all';
+    radios.forEach(r => { r.checked = r.value === cur; });
+    if (cur === 'all') delete main.dataset.lvf; else main.dataset.lvf = cur;
+    if (save) saveLevel(cur);
+    let shown = 0;
+    ctx.panels.forEach((p, i) => {
+      const list = [...p.panel.querySelectorAll('[data-lv]')], vis = list.filter(shows).length;
+      shown += vis;
+      const n = ctx.tabBtns[i] && ctx.tabBtns[i].querySelector('.n'); if (n) n.textContent = String(vis);
+      p.panel.querySelectorAll('.sec').forEach(s => { const l = s.querySelectorAll('[data-lv]'); s.classList.toggle('lvmiss', l.length > 0 && ![...l].some(shows)); });
+      const e = empties[i]; e.hidden = !(list.length && !vis);
+      e.textContent = e.hidden ? '' : `このタブには「${LEVEL_NAME[cur]}」の項目がありません。「${LEVEL_NAME[other()]}」の項目が ${fmt(list.length)} 件あります。`;
+    });
+    const b = marked.filter(x => x.dataset.lv === 'basic').length;
+    status.textContent = cur === 'all' ? `全 ${fmt(marked.length)} 項目を表示しています（${LEVEL_NAME.basic} ${fmt(b)}・${LEVEL_NAME.adv} ${fmt(marked.length - b)}）。`
+      : `「${LEVEL_NAME[cur]}」の ${fmt(shown)} 項目を表示しています（全 ${fmt(marked.length)} 項目）。`;
+    if (save && ctx.rerun) ctx.rerun(); else searched(terms);
+  }
+  // 検索の結果のうち、しぼり込みで隠れている数を知らせる
+  function searched(t){
+    terms = t || [];
+    note.textContent = '';
+    if (cur === 'all' || !terms.length){ note.hidden = true; return; }
+    const n = marked.filter(x => !shows(x) && terms.every(w => (x.dataset.s || '').includes(w))).length;
+    note.hidden = !n;
+    if (!n) return;
+    note.append(`「${LEVEL_NAME[cur]}」だけを表示しています。「${LEVEL_NAME[other()]}」の項目にも ${fmt(n)} 件当たっています。`,
+      h('button', { type:'button', class:'lv-all', onclick:() => { set('all', true); radios[0].focus(); } }, 'すべて表示'));
+  }
+  set(readLevel(), false);
+  return { bar, shows, searched, set };
+}
+
 // 項目に出典・確認日・確認の程度を付ける（辞典のデータの最後で使う）。map は {項目の名前: { source, checked, verify }}
 function annotate(tabs, map){ const strip2 = (s) => String(s || '').replace(/<[^>]+>/g, '').trim(); const left = new Set(Object.keys(map)); tabs.forEach(t => (t.sections || []).forEach(s => (s.items || []).forEach(it => { const k = strip2(it.name); if (map[k]){ Object.assign(it, map[k]); left.delete(k); } }))); left.forEach(k => console.warn('annotate: 項目が見つかりません', k)); }
-window.VD = { UPDATED, META, fmtDate, REPO, REPORT_URL, render, switcher, h, copyText, copyBtn, codeBlock, toast, loop, canvas, annotate, DICTS, EXTRA, GROUPS, PARTS, partOf, dictOf, partBadge, toggleTheme, tone, toneStyle, contrast, setAccent };
+window.VD = { UPDATED, META, fmtDate, REPO, REPORT_URL, render, switcher, h, copyText, copyBtn, codeBlock, toast, loop, canvas, annotate, DICTS, EXTRA, GROUPS, PARTS, partOf, dictOf, partBadge, toggleTheme, tone, toneStyle, contrast, setAccent, assignLevels, LEVEL_NAME, levelBadge, readLevel, saveLevel };
 })();

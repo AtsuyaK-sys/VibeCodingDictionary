@@ -86,6 +86,8 @@
   .p-find input:focus{ border-color:var(--accent); box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); }
   .p-find::before{ content:"⌕"; position:absolute; left:16px; top:8px; font-size:21px; color:var(--muted); pointer-events:none; }
   .p-find .hint{ font-size:12px; color:var(--muted); margin:6px 2px 0; }
+  .p-find .p-lv{ margin-top:10px; }
+  .p-res .lvm{ color:var(--text); }
   .p-res{ max-width:760px; margin:0 0 18px; display:none; background:var(--surface); border:1px solid var(--border); border-radius:14px; overflow:hidden; position:relative; }
   .p-res.on{ display:block; }
   .p-res .cnt, .p-res .more{ padding:8px 14px; font-size:12px; color:var(--muted); background:var(--surface-2); }
@@ -391,15 +393,21 @@
   const nrm = (s) => String(s).toLowerCase().normalize('NFKC');
   let IDX = null, loading = null;
   const loadIndex = () => loading || (loading = new Promise((ok, ng) => { const s = document.createElement('script'); s.src = 'assets/search-index.js'; s.onload = () => { IDX = window.VD_INDEX; IDX.n = IDX.e.map(e => nrm(e[2] + ' ' + e[3])); ok(); }; s.onerror = ng; document.head.append(s); }));
+  // 段階（初心者向け／発展）のしぼり込み。各辞典のページと同じ選択（localStorage の vd-level）を使う
+  let lvCur = VD.readLevel();
+  const lvOf = (e) => e[4] === 1 ? 'basic' : 'adv';
+  const lvRadios = [['all', 'すべて'], ['basic', VD.LEVEL_NAME.basic], ['adv', VD.LEVEL_NAME.adv]].map(([v, t]) => { const r = h('input', { type:'radio', name:'vd-level-find', value:v, onchange:() => { if (!r.checked) return; lvCur = v; VD.saveLevel(v); if (IDX && find.value.trim()) show(); } }); r.checked = v === lvCur; return h('label', null, r, h('span', null, t)); });
+  find.parentElement.insertBefore(h('fieldset', { class:'lv-seg p-lv' }, h('legend', null, '表示する項目'), h('div', { class:'lv-opts' }, lvRadios)), find.nextSibling);
   function show(){
     const terms = nrm(find.value).split(/\s+/).filter(Boolean);
     res.textContent = ''; res.classList.toggle('on', terms.length > 0); if (!terms.length) return;
-    const hits = [];
-    IDX.n.forEach((s, i) => { if (!terms.every(t => s.includes(t))) return; const nm = nrm(IDX.e[i][2]); hits.push([nm === terms[0] ? 0 : nm.startsWith(terms[0]) ? 1 : nm.includes(terms[0]) ? 2 : 3, nm.length, i]); });
+    const hits = []; let hidden = 0;
+    IDX.n.forEach((s, i) => { if (!terms.every(t => s.includes(t))) return; if (lvCur !== 'all' && lvOf(IDX.e[i]) !== lvCur){ hidden++; return; } const nm = nrm(IDX.e[i][2]); hits.push([nm === terms[0] ? 0 : nm.startsWith(terms[0]) ? 1 : nm.includes(terms[0]) ? 2 : 3, nm.length, i]); });
     hits.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
-    res.append(h('div', { class:'cnt' }, hits.length ? `${hits.length} 件見つかりました` + (hits.length > MAX ? `（上の ${MAX} 件を表示。言葉を足すと絞り込めます）` : '') : '見つかりませんでした。別の言い方や英語でも試してみてください。'));
+    const lvMsg = hidden ? `「${VD.LEVEL_NAME[lvCur]}」だけを表示しています。「${VD.LEVEL_NAME[lvCur === 'basic' ? 'adv' : 'basic']}」の項目にも ${hidden} 件あります。` : '';
+    res.append(h('div', { class:'cnt' }, hits.length ? `${hits.length} 件見つかりました` + (hits.length > MAX ? `（上の ${MAX} 件を表示。言葉を足すと絞り込めます）` : '') : '見つかりませんでした。別の言い方や英語でも試してみてください。', lvMsg ? h('span', { class:'lvm' }, ' ' + lvMsg) : null));
     hits.slice(0, MAX).forEach(([, , i]) => { const e = IDX.e[i], d = IDX.dicts[e[0]], tab = d[4][e[1]];
-      res.append(h('a', { href:`${d[0]}?q=${encodeURIComponent(e[2])}#${encodeURIComponent(tab[0])}`, style:VD.toneStyle(d[3]) }, h('span', { class:'ic' }, d[2]), h('span', { class:'nm' }, e[2], e[3] ? h('span', { class:'en' }, e[3]) : null), VD.partBadge(VD.partOf(VD.dictOf(d[0]))), h('span', { class:'wh' }, d[1] + ' › ' + tab[1]))); });
+      res.append(h('a', { href:`${d[0]}?q=${encodeURIComponent(e[2])}#${encodeURIComponent(tab[0])}`, style:VD.toneStyle(d[3]) }, h('span', { class:'ic' }, d[2]), h('span', { class:'nm' }, e[2], e[3] ? h('span', { class:'en' }, e[3]) : null, ' ', VD.levelBadge(lvOf(e))), VD.partBadge(VD.partOf(VD.dictOf(d[0]))), h('span', { class:'wh' }, d[1] + ' › ' + tab[1]))); });
   }
   const failed = () => { res.classList.add('on'); res.textContent = ''; res.append(h('div', { class:'cnt' }, '検索用のデータを読み込めませんでした。各辞典の中の検索欄をお使いください。')); };
   find.addEventListener('input', () => loadIndex().then(show, failed));
