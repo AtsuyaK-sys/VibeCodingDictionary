@@ -14,6 +14,13 @@
    見直す間隔は INTERVAL で決める。確認日 ＋ 間隔 ＝ 次に見直す日。 */
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
+// 2冊以上の辞典のページが読み込む data/*.js（全ページ共通の物）
+const SHARED_DATA = (() => {
+  const n = {};
+  for (const h of fs.readdirSync(root).filter(x => x.endsWith('.html')))
+    for (const d of new Set([...fs.readFileSync(path.join(root, h), 'utf8').matchAll(/src="(data\/[\w-]+\.js)"/g)].map(m => m[1]))) n[d] = (n[d] || 0) + 1;
+  return new Set(Object.keys(n).filter(d => n[d] > 1));
+})();
 const { loadPage, strip } = require('./build-search-index.js');
 
 /* ---------- 種類と、見直す間隔（か月） ---------- */
@@ -105,7 +112,8 @@ first.dicts.forEach((d) => {
   const pageAsOf = asOfIn(pageText);
   if (pageAsOf) records.push({ how:'page', dict, page, tab:'（ページ全体の説明）', tabId:'', name:'説明文の「時点」', checked:pageAsOf.date, month:pageAsOf.month, source:[], kind:kindOf(pageText + ' ' + strip(cfg.title), []), note:'辞典全体の日付。中の項目を見直したら、ここの日付も書き換える' });
   // どこにも無いときの最後の手がかり：その辞典のページと data のファイルのどこかにある「〇年〇月時点」（いちばん古い日）
-  const files = [page].concat([...fs.readFileSync(path.join(root, page), 'utf8').matchAll(/src="(data\/[\w-]+\.js)"/g)].map(m => m[1]));
+  // 2冊以上のページが読み込む data/*.js（data/levels.js など全ページ共通の物）は、ほかの辞典の日付が混ざるので見ない
+  const files = [page].concat([...fs.readFileSync(path.join(root, page), 'utf8').matchAll(/src="(data\/[\w-]+\.js)"/g)].map(m => m[1]).filter(f => !SHARED_DATA.has(f)));
   const dictAsOf = asOfIn(files.map(f => strip(fs.readFileSync(path.join(root, f), 'utf8'))).join(' '));
   (cfg.tabs || []).forEach((tab) => {
     const tabLabel = strip(tab.label);
