@@ -3,7 +3,8 @@
    使い方:  node tools/check.js            … 点検して、問題があれば終了コード 1
             node tools/check.js --short    … 説明がない・短い項目の一覧も出す
    確かめること:
-   1. DICTS（assets/dict.js）とページのファイルが対応しているか、区分（PARTS）に入っているか、一覧ページの TOC にあるか
+   1. DICTS（assets/dict.js）とページのファイルが対応しているか、区分（PARTS）に入っているか、一覧ページの TOC にあるか、
+      最終更新日と関連する辞典（META。tools/update-meta.js が書く）がそろっているか
    2. ページの中のリンク・読み込み（href / src）が、リポジトリの中のファイルを指しているか
    3. 各ページに説明文（meta description）とファビコンがあるか
    4. 横断検索のデータ（assets/search-index.js）が、今の項目と合っているか
@@ -31,6 +32,20 @@ htmls.filter(f => !NOT_DICT.includes(f)).forEach(f => { if (!DICTS.find(d => d.f
 const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 DICTS.forEach(d => { if (!index.includes(`'${d.file}':[`)) bad(`${d.file}: index.html の TOC に無い`); });
 if (!problems) ok(`${DICTS.length} 冊すべて、ファイル・区分・TOC がそろっている`);
+// 最終更新日と関連する辞典（tools/update-meta.js が書く META）
+{
+  const before1 = problems, src = fs.readFileSync(path.join(root, 'assets/dict.js'), 'utf8');
+  const m = src.match(/\/\* vd:meta \*\/\s*const META = (\{[\s\S]*?\});\s*\/\* \/vd:meta \*\//);
+  const META = m ? Function('return ' + m[1])() : null;
+  if (!META) bad('assets/dict.js に META（/* vd:meta */）が無い。node tools/update-meta.js を実行する');
+  else DICTS.forEach(d => {
+    const x = META[d.file];
+    if (!x) return bad(`${d.file}: META に無い。node tools/update-meta.js を実行する`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(x.updated || '')) bad(`${d.file}: META の updated の形がおかしい`);
+    (x.related || []).forEach(r => { if (r === d.file || !DICTS.find(y => y.file === r)) bad(`${d.file}: 関連する辞典「${r}」が DICTS に無い`); });
+  });
+  if (problems === before1) ok(`${DICTS.length} 冊すべて、最終更新日と関連する辞典がある`);
+}
 
 console.log('2. リポジトリの中へのリンク');
 let links = 0, before = problems;
