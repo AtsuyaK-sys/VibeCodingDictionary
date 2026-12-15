@@ -9,7 +9,8 @@
    3. 各ページに説明文（meta description）とファビコンがあるか
    4. 横断検索のデータ（assets/search-index.js）が、今の項目と合っているか
    5. 説明がない項目・とても短い項目の数（--short で一覧）
-   6. 学習コース（data/learn/*.js）の形と、課題の答えがそろっているか（tools/check-learn.js） */
+   6. 項目の段階（data/levels.js）の指定が、今の項目・節・タブに当たっているか（--levels で辞典ごとの件数）
+   7. 学習コース（data/learn/*.js）の形と、課題の答えがそろっているか（tools/check-learn.js） */
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 const { loadPage, entriesOf, strip } = require('./build-search-index.js');
@@ -77,10 +78,12 @@ const cur = fs.readFileSync(path.join(root, 'assets/search-index.js'), 'utf8');
 const m = /window\.VD_INDEX=(\{[\s\S]*\});/.exec(cur);
 const idx = m ? JSON.parse(m[1]) : { e:[] };
 let total = 0; const stale = [];
+const lvList = [], lvMissing = [];
 const shortList = [];
 DICTS.forEach((d, di) => {
-  const { cfg } = loadPage(d.file);
+  const { cfg, levels } = loadPage(d.file);
   if (!cfg){ bad(`${d.file}: VD.render が呼ばれない`); return; }
+  if (levels) lvList.push([d.file, levels]); else lvMissing.push(d.file);
   const { out } = entriesOf(cfg);
   total += out.length;
   const have = idx.e.filter(e => e[0] === di).length;
@@ -98,8 +101,16 @@ const none = shortList.filter(x => x[3] === '（説明なし）').length;
 console.log(`  ・説明なし ${none} 項目、15字未満 ${shortList.length - none} 項目（見本や表で伝わる項目もあるので、問題としては数えない）`);
 if (process.argv.includes('--short')) shortList.forEach(x => console.log('    ' + x.join(' › ')));
 
+console.log('6. 項目の段階（初心者向け／発展）');
+before = problems;
+lvMissing.forEach(f => bad(`${f}: 段階を決められない（data/levels.js を読み込んでいない）`));
+lvList.forEach(([f, l]) => l.unused.forEach(k => bad(`${f}: data/levels.js の指定「${k}」に当たる項目・節・タブが無い（名前が変わった？）`)));
+const lvB = lvList.reduce((a, x) => a + x[1].basic, 0), lvA = lvList.reduce((a, x) => a + x[1].adv, 0);
+if (problems === before) ok(`全 ${lvB + lvA} 項目に段階がある（初心者向け ${lvB}・発展 ${lvA}）。data/levels.js の指定はすべて当たっている`);
+if (process.argv.includes('--levels')) lvList.forEach(([f, l]) => console.log(`    ${f.padEnd(24)} 初心者向け ${String(l.basic).padStart(4)} ・発展 ${String(l.adv).padStart(4)}`));
+
 if (fs.existsSync(path.join(__dirname, 'check-learn.js'))){
-  console.log('6. 学習コース');
+  console.log('7. 学習コース');
   const r = require('./check-learn.js').run(); problems += r;
 }
 console.log(problems ? `\n${problems} 件の問題があります。` : '\n問題はありませんでした。');
