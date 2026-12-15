@@ -1,0 +1,52 @@
+/* =========================================================
+   事務・段取り辞典（of- 接頭辞）
+   ========================================================= */
+.kt > .kt-row:first-child, .kt > .of-qs:first-child, .kt > .of-l:first-child, .kt > .of-sch:first-child, .kt > .of-pr:first-child{ margin-right:34px; }
+.kt .kt-seg button{ white-space:normal; text-align:left; line-height:1.35; }
+.of-k{ font-size:11px; color:var(--muted); font-weight:700; white-space:nowrap; }
+.of-qs{ display:flex; flex-direction:column; gap:5px; }
+.of-q{ border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text); padding:5px 8px; font-size:11.5px; line-height:1.5; }
+.of-q.ok{ border-color:color-mix(in srgb, var(--ok) 50%, var(--border)); }
+.of-q.bad{ border-color:color-mix(in srgb, var(--bad) 50%, var(--border)); }
+.of-qb{ display:flex; flex-wrap:wrap; gap:3px; margin-top:3px; }
+.of-qb button{ font:11px var(--font); padding:2px 8px; border-radius:999px; border:1px solid var(--border-strong); background:var(--bg); color:var(--text); cursor:pointer; }
+.of-qb button.ok{ background:color-mix(in srgb, var(--ok) 18%, var(--surface)); border-color:var(--ok); }
+.of-qb button.bad{ background:color-mix(in srgb, var(--bad) 15%, var(--surface)); border-color:var(--bad); }
+.of-q small{ display:block; font-size:11px; color:var(--muted); margin-top:2px; }
+.of-q small:empty{ display:none; }
+
+/* メール */
+.of-l{ display:flex; flex-direction:column; gap:1px; min-height:0; }
+.of-l b{ font-size:11px; color:var(--muted); }
+.of-l input{ font-size:12.5px; }
+.of-body{ resize:none; flex:1; min-height:60px; font:12.5px/1.6 var(--font); }
+.of-at{ display:flex; gap:6px; align-items:center; font-size:12px; color:var(--text); }
+.of-at input{ width:16px; height:16px; accent-color:var(--accent); }
+.of-iss p{ margin:0 0 2px; font-size:12px; font-weight:700; color:var(--warn); }
+.of-iss p.bad{ color:var(--bad); }
+
+/* 日程 */
+.of-sch{ min-height:0; }
+.of-sch table{ width:100%; border-collapse:collapse; font-size:12px; color:var(--text); background:var(--surface); }
+.of-sch th, .of-sch td{ border:1px solid var(--border); padding:1px 6px; text-align:center; white-space:nowrap; }
+.of-sch thead th, .of-sch tbody th{ background:color-mix(in srgb, var(--accent) 8%, var(--surface)); font-weight:700; }
+.of-sch button{ width:100%; min-height:22px; border:0; background:none; font:700 13px var(--mono); color:var(--muted); cursor:pointer; border-radius:4px; }
+.of-sch button.on{ color:var(--ok); }
+.of-sch tr.all td{ background:color-mix(in srgb, var(--ok) 14%, var(--surface)); }
+.of-sch tr.near td{ background:color-mix(in srgb, var(--warn) 10%, var(--surface)); }
+.of-sch td:last-child{ font-size:11px; font-weight:700; }
+@media (max-width:480px){ .of-sch table{ font-size:11px; } .of-sch th, .of-sch td{ padding:1px 3px; } .of-sch thead th{ white-space:normal; } }
+
+/* 急ぎ × 大事 */
+.of-pr{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:10px; min-height:0; }
+.of-pr .ls{ display:flex; flex-direction:column; gap:3px; overflow:auto; }
+.of-pr .ls > div{ display:flex; gap:8px; align-items:center; background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:3px 8px; font-size:12px; color:var(--text); }
+.of-pr .ls span{ flex:1; min-width:0; }
+.of-pr .ls label{ display:flex; gap:3px; align-items:center; font-size:11px; white-space:nowrap; color:var(--muted); }
+.of-pr .ls input{ accent-color:var(--accent); }
+.of-pr .qd{ display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:4px; min-height:0; }
+.of-pr .qd > div{ display:flex; flex-direction:column; gap:2px; background:var(--surface); border:1px solid var(--border); border-top:3px solid var(--ok); border-radius:6px; padding:4px 6px; overflow:auto; min-height:0; }
+.of-pr .qd > div.warn{ border-top-color:var(--warn); } .of-pr .qd > div.bad{ border-top-color:var(--bad); }
+.of-pr .qd b{ font-size:12px; color:var(--text); } .of-pr .qd small{ font-size:10px; color:var(--muted); }
+.of-pr .qd span{ font-size:11px; color:var(--text); background:color-mix(in srgb, var(--accent) 8%, var(--surface)); border-radius:4px; padding:1px 5px; }
+@media (max-width:640px){ .of-pr{ grid-template-columns:minmax(0,1fr); grid-template-rows:auto 1fr; } }
