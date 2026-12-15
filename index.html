@@ -44,6 +44,8 @@
   .p-card p{ margin:0; font-size:13px; color:var(--muted); }
   .p-card .tabs-mini{ display:flex; flex-wrap:wrap; gap:4px; margin-top:auto; }
   .p-card .tabs-mini span{ font-size:12px; padding:1px 8px; border-radius:999px; background:var(--surface-2); border:1px solid var(--border); color:var(--muted); }
+  /* 右上の札（LIVE・PDF）の分だけ、題名の右を空けて重ならないようにする */
+  .p-card:has(> .live) .top{ padding-right:62px; }
   .p-card .live{ position:absolute; right:14px; top:16px; font:700 12px var(--mono); color:var(--c); border:1px solid color-mix(in srgb, var(--c) 40%, var(--border)); border-radius:999px; padding:1px 8px; }
   .p-sec{ margin:44px 0 12px; }
   .p-sec h3{ font-size:19px; margin:0 0 4px; font-weight:900; }

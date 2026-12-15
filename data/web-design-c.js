@@ -157,7 +157,7 @@ TABS.push({
   sections:[
     { title:'形・切り抜き・重なり', items:[
       { name:'clip-path（切り抜き）', en:'clip-path', demo:'<div class="c-shapes"><i></i><i></i><i></i><i></i></div>', tags:['図形'],
-        desc:'要素を円・三角形・六角形・星などの形に切り抜く。アニメーションも可能。<a href="https://bennettfeely.com/clippy/" target="_blank" rel="noopener">Clippy</a>で形を作れる。', prompt:'プロフィール画像を六角形に切り抜いて（clip-path: polygon）。',
+        desc:'要素を円・三角形・六角形・星などの形に切り抜く。アニメーションも可能。<a href="https://github.com/bennettfeely/Clippy" target="_blank" rel="noopener">Clippy</a>（Bennett Feely さんの道具）で形を作れる。', prompt:'プロフィール画像を六角形に切り抜いて（clip-path: polygon）。',
         code:'.circle  { clip-path: circle(50%); }\n.hexagon { clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }' },
       { name:'border-radius（角丸）', en:'border-radius', demo:'<div class="c-radius"><i style="border-radius:6px"></i><i style="border-radius:999px;width:80px"></i><i style="border-radius:50%"></i><i style="border-radius:0 50% 0 50%"></i><i style="border-radius:42% 58% 70% 30% / 45% 45% 55% 55%"></i></div>', tags:['角丸'],
         desc:'角を丸める。<code>999px</code>で錠剤型（ピル）、<code>50%</code>で円、8つの値で有機的な形。角丸の大きさはデザインの印象を大きく左右する（小＝堅実、大＝親しみ）。', prompt:'ボタンは完全な丸角（border-radius: 999px）、カードは16pxの角丸で統一して。',

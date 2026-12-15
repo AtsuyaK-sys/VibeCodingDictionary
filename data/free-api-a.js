@@ -207,7 +207,7 @@ TABS.push({
       API({ name:'ホットペッパー グルメサーチAPI', host:'webservice.recruit.co.jp', key:'必要（登録）', jp:true, url:'https://webservice.recruit.co.jp/', desc:'飲食店を、エリア・ジャンル・予算・緯度経度で検索できる。「近くのお店」アプリに（クレジット表記が必要）。', prompt:'現在地から半径1km以内の居酒屋を、ホットペッパーグルメサーチAPIで検索して地図と一覧で表示して。' }),
       API({ name:'Qiita API v2', host:'qiita.com/api/v2/docs', jp:true, free:'未認証は1時間60回', cors:true, tags:['技術記事'], url:'https://qiita.com/api/v2/docs', ep:'https://qiita.com/api/v2/items?per_page=3&query=tag%3AClaude',
         desc:'Qiitaの技術記事・タグ・ユーザーを取得できる。トークンを使うと回数制限が増え、投稿もできる。' }),
-      API({ name:'connpass API', host:'connpass.com/about/api', key:'必要（申請制・現行v2）', jp:true, url:'https://connpass.com/about/api/', desc:'ITイベントの検索。<b>現在は申請してAPIキーを取得する方式</b>に変わっているため、古い記事のコードはそのまま動かないことがある。' }),
+      API({ name:'connpass API', host:'connpass.com/about/api', key:'必要（申請制・現行v2）', jp:true, url:'https://connpass.com/about/api/v2/', desc:'ITイベントの検索。<b>現在は申請してAPIキーを取得する方式</b>に変わっているため、古い記事のコードはそのまま動かないことがある。' }),
     ]},
     { title:'終了・変更に注意', after:{ type:'caution', label:'注意', text:'AIは学習時点の古い情報で「このAPIを使いましょう」と提案することがあります。終了したAPIを使うコードが出てきたら、公式サイトで現状を確認し、代替サービスへの書き換えを指示してください。' }, layout:'rows', items:[
       { name:'LINE Notify', en:'2025年3月末で提供終了', tags:['× 終了'], desc:'手軽な通知APIとして人気だったが終了。代わりに <b>LINE Messaging API</b>（公式アカウント経由）や、Discord・Slack・メール通知を使う。', prompt:'LINE Notifyを使っている部分を、LINE Messaging APIのプッシュメッセージに置き換えて。' },

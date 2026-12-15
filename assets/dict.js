@@ -27,7 +27,7 @@
 'use strict';
 
 /* ---- 更新日（フッターに出す日付は、ここ1か所で管理する） ---- */
-const UPDATED = '2026年12月5日';
+const UPDATED = '2026年12月15日';
 const REPO = 'https://github.com/AtsuyaK-sys/VibeCodingDictionary';
 const REPORT_URL = REPO + '/issues/new?template=mistake.yml';
 

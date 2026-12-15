@@ -153,7 +153,7 @@ TABS.push({ id:'ai', label:'AI に頼む', icon:'🤖',
   ]});
 
 VD.annotate(TABS, {
-  'MQTT のトピックとワイルドカード': { source:[['MQTT Version 3.1.1（OASIS）4.7 節', 'http://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html'], ['MQTT Version 5.0（OASIS）', 'https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html']], checked:'2026年12月15日' },
+  'MQTT のトピックとワイルドカード': { source:[['MQTT Version 3.1.1（OASIS）4.7 節', 'https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html'], ['MQTT Version 5.0（OASIS）', 'https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html']], checked:'2026年12月15日' },
   'Web Serial': { source:[['MDN Web Serial API', 'https://developer.mozilla.org/en-US/docs/Web/API/Web_Serial_API']], checked:'2026年12月15日', verify:'対応するブラウザは変わります。使う前に MDN の対応表を確かめてください。' },
   'Web Bluetooth': { source:[['MDN Web Bluetooth API', 'https://developer.mozilla.org/en-US/docs/Web/API/Web_Bluetooth_API']], checked:'2026年12月15日' },
   'ならしてから知らせる': { verify:'グラフの値は、説明のために作った見本の値です。' },
