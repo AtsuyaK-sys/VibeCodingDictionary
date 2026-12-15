@@ -13,7 +13,7 @@
 4. `node tools/checklist.js` でこの一覧を作り直し、直した辞典と一緒にコミットします。
 
 - 「出典なし・要確認の候補」は、出典も確認日もない項目の中から、料金・モデル名・法律・規格の版などの書き方を機械的に拾った物です。拾いまちがいもあります。本当に変わりやすい事実なら、`VD.annotate` で出典と確認日を付けると、上の表に移ります。
-- 確認日の無い候補は、いちばん近い説明（節 → タブ → ページ）に「〇年〇月時点」があればその日から数えます。どこにも無ければ「—」です。「〇月時点」のように日が無いときは、その月の1日から数えます。
+- 確認日の無い候補は、日付の手がかりを近い順に探し直します：項目の説明と見本の注記 → 節の題名と説明 → タブの説明 → ページの説明 → 同じ辞典の中の別の所（いちばん古い日）。見つかればその日から数え、それでも無ければ確認日・次に見直す日とも「—」にします（出典を確かめて `VD.annotate` を付けるまで、見直す日は決まりません）。「〇月時点」のように日が無いときは、その月の1日から数えます。
 - `--due --undated` で候補も含めて出せます。`--today 2027-04-01` で「今日」を変えて試せます。
 
 ### 見直す間隔の目安
@@ -30,12 +30,12 @@
 
 | 種類 | 出典・確認日あり | ページ・項目の「時点」 | 出典なし・要確認の候補 | 合計 | 見直す日を過ぎた物 |
 |---|---:|---:|---:|---:|---:|
-| [料金・無料枠](#price) | 1 | 3 | 54 | 58 | 0 |
+| [料金・無料枠](#price) | 1 | 4 | 53 | 58 | 0 |
 | [AIモデル・ツールの機能](#ai) | 25 | 4 | 7 | 36 | 0 |
 | [法律・制度・公的な窓口](#law) | 8 | 4 | 62 | 74 | 0 |
 | [規格・仕様](#std) | 28 | 3 | 27 | 58 | 0 |
-| [その他（サービスの提供状況・画面など）](#other) | 63 | 25 | 0 | 88 | 0 |
-| 合計 | 125 | 39 | 150 | 314 | 0 |
+| [その他（サービスの提供状況・画面など）](#other) | 63 | 27 | 0 | 90 | 0 |
+| 合計 | 125 | 42 | 149 | 316 | 0 |
 
 <a id="price"></a>
 
@@ -43,16 +43,20 @@
 
 | 辞典 | タブ | 項目 | 出典 | 確認日 | 次に見直す日 |
 |---|---|---|---|---|---|
+| 自動化・Bot | [AI × 自動化](https://atsuyak-sys.github.io/VibeCodingDictionary/automation.html#ai) | AI自動化の費用の見積もり | なし | 2026年10月時点 | 2027年1月1日 |
 | 無料API | [（ページ全体の説明）](https://atsuyak-sys.github.io/VibeCodingDictionary/free-api.html) | 説明文の「時点」<br><sub>辞典全体の日付。中の項目を見直したら、ここの日付も書き換える</sub> | なし | 2026年10月時点 | 2027年1月1日 |
 | 公開のしかた | [公開の全体像](https://atsuyak-sys.github.io/VibeCodingDictionary/deploy.html#basics) | （タブの説明） | なし | 2026年11月時点 | 2027年2月1日 |
 | AI組み込み（LLM） | [速さ・コスト・キャッシュ](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#cost) | （タブの説明） | なし | 2026年12月時点 | 2027年3月1日 |
 | AIエージェント活用 | [ブラウザ・パソコンの操作](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-agents.html#browser) | Claude in Chrome | [Claude Code ドキュメント（Chrome）](https://code.claude.com/docs/en/chrome) | 2026年12月14日 | 2027年3月14日 |
 
 <details>
-<summary>出典なし・要確認の候補（54 件）</summary>
+<summary>出典なし・要確認の候補（53 件）</summary>
 
 | 辞典 | タブ | 項目 | 手がかり | 確認日 | 次に見直す日 |
 |---|---|---|---|---|---|
+| 自動化・Bot | [ノーコード自動化](https://atsuyak-sys.github.io/VibeCodingDictionary/automation.html#nocode) | 実行回数（タスク数）の計算 | 「料金がかかるのが普通です。「1」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年1月1日 |
+| 自動化・Bot | [ノーコード自動化](https://atsuyak-sys.github.io/VibeCodingDictionary/automation.html#nocode) | IFTTT | 「無料枠」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年1月1日 |
+| 自動化・Bot | [定期実行（cron）](https://atsuyak-sys.github.io/VibeCodingDictionary/automation.html#schedule) | GitHub Actions（schedule） | 「無料枠」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年1月1日 |
 | 無料API | [APIの基本](https://atsuyak-sys.github.io/VibeCodingDictionary/free-api.html#basics) | 無料枠の落とし穴 | 「無料枠」 | なし（ページの説明に 2026年10月時点） | 2027年1月1日 |
 | 無料API | [AI・LLM](https://atsuyak-sys.github.io/VibeCodingDictionary/free-api.html#ai) | （タブの説明） | 「無料枠」 | なし（ページの説明に 2026年10月時点） | 2027年1月1日 |
 | 無料API | [AI・LLM](https://atsuyak-sys.github.io/VibeCodingDictionary/free-api.html#ai) | Google Gemini API | 「無料枠」 | なし（ページの説明に 2026年10月時点） | 2027年1月1日 |
@@ -63,50 +67,46 @@
 | 無料API | [DB・認証・ストレージ](https://atsuyak-sys.github.io/VibeCodingDictionary/free-api.html#baas) | （タブの説明） | 「無料枠」 | なし（ページの説明に 2026年10月時点） | 2027年1月1日 |
 | 無料API | [音声・画像AI](https://atsuyak-sys.github.io/VibeCodingDictionary/free-api.html#voice) | ElevenLabs | 「有料プラン」 | なし（ページの説明に 2026年10月時点） | 2027年1月1日 |
 | 無料API | [音声・画像AI](https://atsuyak-sys.github.io/VibeCodingDictionary/free-api.html#voice) | Google Cloud Text-to-Speech / Azure AI Speech | 「無料枠」 | なし（ページの説明に 2026年10月時点） | 2027年1月1日 |
+| 決済・収益化 | [収益モデル](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#models) | 無料から有料へ（フリーミアム） | 「有料プラン」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年1月1日 |
 | AIツール | [選び方](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-tools.html#choose) | 料金のかかり方 | 「無料枠」 | なし（タブの説明に 2026年11月時点） | 2027年2月1日 |
+| AIツール | [コーディングAI](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-tools.html#coding) | GitHub Copilot | 「無料プラン」 | なし（辞典の中の別の所に 2026年11月時点） | 2027年2月1日 |
+| AIツール | [対話AI・LLM](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-tools.html#llm) | Gemini | 「無料枠」 | なし（辞典の中の別の所に 2026年11月時点） | 2027年2月1日 |
+| AIツール | [対話AI・LLM](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-tools.html#llm) | データの扱い | 「無料プラン」 | なし（辞典の中の別の所に 2026年11月時点） | 2027年2月1日 |
+| AIツール | [AIを組み込む](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-tools.html#build) | （タブの説明） | 「無料枠」 | なし（辞典の中の別の所に 2026年11月時点） | 2027年2月1日 |
+| 技術スタック | [おすすめ構成](https://atsuyak-sys.github.io/VibeCodingDictionary/tech-stack.html#combo) | （料金の目安（2026年11月時点の一般的な形）の説明） | 「無料枠」 | なし（節の説明に 2026年11月時点） | 2027年2月1日 |
+| 技術スタック | [おすすめ構成](https://atsuyak-sys.github.io/VibeCodingDictionary/tech-stack.html#combo) | 静的サイトのホスティング | 「無料枠」 | なし（節の説明に 2026年11月時点） | 2027年2月1日 |
+| 技術スタック | [おすすめ構成](https://atsuyak-sys.github.io/VibeCodingDictionary/tech-stack.html#combo) | データベース・ログイン（BaaS） | 「無料枠」 | なし（節の説明に 2026年11月時点） | 2027年2月1日 |
+| 技術スタック | [おすすめ構成](https://atsuyak-sys.github.io/VibeCodingDictionary/tech-stack.html#combo) | AI の API | 「無料枠」 | なし（節の説明に 2026年11月時点） | 2027年2月1日 |
+| 技術スタック | [おすすめ構成](https://atsuyak-sys.github.io/VibeCodingDictionary/tech-stack.html#combo) | 地図・メール送信・画像の保存 | 「無料枠」 | なし（節の説明に 2026年11月時点） | 2027年2月1日 |
+| 技術スタック | [ホスティング](https://atsuyak-sys.github.io/VibeCodingDictionary/tech-stack.html#host) | （タブの説明） | 「無料枠」 | なし（辞典の中の別の所に 2026年11月時点） | 2027年2月1日 |
+| 技術スタック | [ホスティング](https://atsuyak-sys.github.io/VibeCodingDictionary/tech-stack.html#host) | Cloudflare Pages / Workers | 「無料枠」 | なし（辞典の中の別の所に 2026年11月時点） | 2027年2月1日 |
+| 技術スタック | [ホスティング](https://atsuyak-sys.github.io/VibeCodingDictionary/tech-stack.html#host) | Render / Railway / Fly.io | 「無料枠」 | なし（辞典の中の別の所に 2026年11月時点） | 2027年2月1日 |
+| 公開のしかた | [置き場所を選ぶ](https://atsuyak-sys.github.io/VibeCodingDictionary/deploy.html#choose) | 状況からホスティングを選ぶ | 「無料プラン」 | なし（辞典の中の別の所に 2026年11月時点） | 2027年2月1日 |
+| 公開のしかた | [置き場所を選ぶ](https://atsuyak-sys.github.io/VibeCodingDictionary/deploy.html#choose) | 商用利用の条件 | 「無料プラン」 | なし（辞典の中の別の所に 2026年11月時点） | 2027年2月1日 |
+| 公開のしかた | [置き場所を選ぶ](https://atsuyak-sys.github.io/VibeCodingDictionary/deploy.html#choose) | 止まる条件 | 「無料枠」 | なし（辞典の中の別の所に 2026年11月時点） | 2027年2月1日 |
 | 公開のしかた | [Vercel・Netlify・Cloudflare](https://atsuyak-sys.github.io/VibeCodingDictionary/deploy.html#platforms) | 無料プランの商用利用 | 「無料プラン」 | なし（節の説明に 2026年11月時点） | 2027年2月1日 |
+| 公開のしかた | [サーバーが必要なもの](https://atsuyak-sys.github.io/VibeCodingDictionary/deploy.html#server) | Node.js や Python の API サーバー | 「無料枠」 | なし（辞典の中の別の所に 2026年11月時点） | 2027年2月1日 |
 | 著作権・ライセンス | [AIと著作権](https://atsuyak-sys.github.io/VibeCodingDictionary/licenses.html#ai) | AIサービスの利用規約 | 「無料プラン」 | なし（タブの説明に 2026年11月時点） | 2027年2月1日 |
+| AI組み込み（LLM） | [APIの呼び方](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#api) | バッチ処理 | 「料金が半額。結果は後で受け取る（数分〜最大24」 | なし（辞典の中の別の所に 2026年12月時点） | 2027年3月1日 |
 | AI組み込み（LLM） | [速さ・コスト・キャッシュ](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#cost) | 利用者ごとの上限 | 「有料プラン」 | なし（タブの説明に 2026年12月時点） | 2027年3月1日 |
 | AI組み込み（LLM） | [速さ・コスト・キャッシュ](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#cost) | 速度優先のモード | 「料金が2」 | なし（タブの説明に 2026年12月時点） | 2027年3月1日 |
+| AI組み込み（LLM） | [AI機能のUX](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#ux) | 回数や費用の見える化 | 「無料枠」 | なし（辞典の中の別の所に 2026年12月時点） | 2027年3月1日 |
 | ブラウザ拡張 | [AI を使う拡張](https://atsuyak-sys.github.io/VibeCodingDictionary/extension.html#ai-ext) | 料金の上限 | 「料金がかかります。中継のサーバーで、1」 | なし（ページの説明に 2026年12月時点） | 2027年3月1日 |
 | 調べもの | [比べて決める](https://atsuyak-sys.github.io/VibeCodingDictionary/research.html#compare) | 事実と意見を分ける | 「1,000 円」 | なし（ページの説明に 2026年12月時点） | 2027年3月1日 |
-| AIツール | [コーディングAI](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-tools.html#coding) | GitHub Copilot | 「無料プラン」 | なし | — |
-| AIツール | [対話AI・LLM](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-tools.html#llm) | Gemini | 「無料枠」 | なし | — |
-| AIツール | [対話AI・LLM](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-tools.html#llm) | データの扱い | 「無料プラン」 | なし | — |
-| AIツール | [AIを組み込む](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-tools.html#build) | （タブの説明） | 「無料枠」 | なし | — |
-| 開発用語 | [バックエンド・データ](https://atsuyak-sys.github.io/VibeCodingDictionary/glossary.html#back) | サーバーレス | 「無料枠」 | なし | — |
-| エラー対処 | [HTTPステータス](https://atsuyak-sys.github.io/VibeCodingDictionary/errors.html#http) | 429 | 「無料枠」 | なし | — |
-| エラー対処 | [公開・サービス連携](https://atsuyak-sys.github.io/VibeCodingDictionary/errors.html#deploy) | データベースに接続できない | 「無料プラン」 | なし | — |
-| エラー対処 | [公開・サービス連携](https://atsuyak-sys.github.io/VibeCodingDictionary/errors.html#deploy) | 429 rate_limit_exceeded / RESOURCE_EXHAUSTED / quota exceeded | 「無料枠」 | なし | — |
-| 3D・WebGL・シェーダー | [モデルと制作](https://atsuyak-sys.github.io/VibeCodingDictionary/3d.html#models) | Spline | 「無料プラン」 | なし | — |
-| 3D・WebGL・シェーダー | [モデルと制作](https://atsuyak-sys.github.io/VibeCodingDictionary/3d.html#models) | Meshy / Tripo など | 「無料枠」 | なし | — |
-| 自動化・Bot | [ノーコード自動化](https://atsuyak-sys.github.io/VibeCodingDictionary/automation.html#nocode) | 実行回数（タスク数）の計算 | 「料金がかかるのが普通です。「1」 | なし | — |
-| 自動化・Bot | [ノーコード自動化](https://atsuyak-sys.github.io/VibeCodingDictionary/automation.html#nocode) | IFTTT | 「無料枠」 | なし | — |
-| 自動化・Bot | [定期実行（cron）](https://atsuyak-sys.github.io/VibeCodingDictionary/automation.html#schedule) | GitHub Actions（schedule） | 「無料枠」 | なし | — |
-| 自動化・Bot | [AI × 自動化](https://atsuyak-sys.github.io/VibeCodingDictionary/automation.html#ai) | AI自動化の費用の見積もり | 「料金は入力と出力のトークン数で決まります。「1」 | なし | — |
-| AI組み込み（LLM） | [APIの呼び方](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#api) | バッチ処理 | 「料金が半額。結果は後で受け取る（数分〜最大24」 | なし | — |
-| AI組み込み（LLM） | [AI機能のUX](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#ux) | 回数や費用の見える化 | 「無料枠」 | なし | — |
-| 技術スタック | [おすすめ構成](https://atsuyak-sys.github.io/VibeCodingDictionary/tech-stack.html#combo) | （料金の目安（2026年11月時点の一般的な形）の説明） | 「無料枠」 | なし | — |
-| 技術スタック | [おすすめ構成](https://atsuyak-sys.github.io/VibeCodingDictionary/tech-stack.html#combo) | 静的サイトのホスティング | 「無料枠」 | なし | — |
-| 技術スタック | [おすすめ構成](https://atsuyak-sys.github.io/VibeCodingDictionary/tech-stack.html#combo) | データベース・ログイン（BaaS） | 「無料枠」 | なし | — |
-| 技術スタック | [おすすめ構成](https://atsuyak-sys.github.io/VibeCodingDictionary/tech-stack.html#combo) | AI の API | 「無料枠」 | なし | — |
-| 技術スタック | [おすすめ構成](https://atsuyak-sys.github.io/VibeCodingDictionary/tech-stack.html#combo) | 地図・メール送信・画像の保存 | 「無料枠」 | なし | — |
-| 技術スタック | [ホスティング](https://atsuyak-sys.github.io/VibeCodingDictionary/tech-stack.html#host) | （タブの説明） | 「無料枠」 | なし | — |
-| 技術スタック | [ホスティング](https://atsuyak-sys.github.io/VibeCodingDictionary/tech-stack.html#host) | Cloudflare Pages / Workers | 「無料枠」 | なし | — |
-| 技術スタック | [ホスティング](https://atsuyak-sys.github.io/VibeCodingDictionary/tech-stack.html#host) | Render / Railway / Fly.io | 「無料枠」 | なし | — |
-| 無料素材 | [便利ツール](https://atsuyak-sys.github.io/VibeCodingDictionary/resources.html#tool) | Figma | 「無料プラン」 | なし | — |
-| データベース・設計 | [サービス・道具](https://atsuyak-sys.github.io/VibeCodingDictionary/database.html#services) | （タブの説明） | 「無料枠」 | なし | — |
-| データベース・設計 | [AIへの頼み方・エラー](https://atsuyak-sys.github.io/VibeCodingDictionary/database.html#ai) | P1001 Can't reach database server | 「無料プラン」 | なし | — |
-| セキュリティ・認証 | [認証（ログイン）](https://atsuyak-sys.github.io/VibeCodingDictionary/security.html#auth) | （認証サービスの説明） | 「無料枠」 | なし | — |
-| テスト・品質 | [CIと自動化](https://atsuyak-sys.github.io/VibeCodingDictionary/testing.html#ci) | GitHub Actions | 「無料枠」 | なし | — |
-| 公開のしかた | [置き場所を選ぶ](https://atsuyak-sys.github.io/VibeCodingDictionary/deploy.html#choose) | 状況からホスティングを選ぶ | 「無料プラン」 | なし | — |
-| 公開のしかた | [置き場所を選ぶ](https://atsuyak-sys.github.io/VibeCodingDictionary/deploy.html#choose) | 商用利用の条件 | 「無料プラン」 | なし | — |
-| 公開のしかた | [置き場所を選ぶ](https://atsuyak-sys.github.io/VibeCodingDictionary/deploy.html#choose) | 止まる条件 | 「無料枠」 | なし | — |
-| 公開のしかた | [サーバーが必要なもの](https://atsuyak-sys.github.io/VibeCodingDictionary/deploy.html#server) | Node.js や Python の API サーバー | 「無料枠」 | なし | — |
-| アプリ・配布形態 | [ストア公開](https://atsuyak-sys.github.io/VibeCodingDictionary/app-distribution.html#store) | App Store に出すまで | 「5ドル」 | なし | — |
-| アプリ・配布形態 | [ストア公開](https://atsuyak-sys.github.io/VibeCodingDictionary/app-distribution.html#store) | 開発者登録 | 「9ドル」 | なし | — |
-| 決済・収益化 | [収益モデル](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#models) | 無料から有料へ（フリーミアム） | 「有料プラン」 | なし | — |
-| 動画制作 | [音・音響](https://atsuyak-sys.github.io/VibeCodingDictionary/video.html#audio) | AI生成音楽の扱い | 「有料プラン」 | なし | — |
+| 開発用語 | [バックエンド・データ](https://atsuyak-sys.github.io/VibeCodingDictionary/glossary.html#back) | サーバーレス | 「無料枠」 | — | — |
+| エラー対処 | [HTTPステータス](https://atsuyak-sys.github.io/VibeCodingDictionary/errors.html#http) | 429 | 「無料枠」 | — | — |
+| エラー対処 | [公開・サービス連携](https://atsuyak-sys.github.io/VibeCodingDictionary/errors.html#deploy) | データベースに接続できない | 「無料プラン」 | — | — |
+| エラー対処 | [公開・サービス連携](https://atsuyak-sys.github.io/VibeCodingDictionary/errors.html#deploy) | 429 rate_limit_exceeded / RESOURCE_EXHAUSTED / quota exceeded | 「無料枠」 | — | — |
+| 3D・WebGL・シェーダー | [モデルと制作](https://atsuyak-sys.github.io/VibeCodingDictionary/3d.html#models) | Spline | 「無料プラン」 | — | — |
+| 3D・WebGL・シェーダー | [モデルと制作](https://atsuyak-sys.github.io/VibeCodingDictionary/3d.html#models) | Meshy / Tripo など | 「無料枠」 | — | — |
+| 無料素材 | [便利ツール](https://atsuyak-sys.github.io/VibeCodingDictionary/resources.html#tool) | Figma | 「無料プラン」 | — | — |
+| データベース・設計 | [サービス・道具](https://atsuyak-sys.github.io/VibeCodingDictionary/database.html#services) | （タブの説明） | 「無料枠」 | — | — |
+| データベース・設計 | [AIへの頼み方・エラー](https://atsuyak-sys.github.io/VibeCodingDictionary/database.html#ai) | P1001 Can't reach database server | 「無料プラン」 | — | — |
+| セキュリティ・認証 | [認証（ログイン）](https://atsuyak-sys.github.io/VibeCodingDictionary/security.html#auth) | （認証サービスの説明） | 「無料枠」 | — | — |
+| テスト・品質 | [CIと自動化](https://atsuyak-sys.github.io/VibeCodingDictionary/testing.html#ci) | GitHub Actions | 「無料枠」 | — | — |
+| アプリ・配布形態 | [ストア公開](https://atsuyak-sys.github.io/VibeCodingDictionary/app-distribution.html#store) | App Store に出すまで | 「25ドル」 | — | — |
+| アプリ・配布形態 | [ストア公開](https://atsuyak-sys.github.io/VibeCodingDictionary/app-distribution.html#store) | 開発者登録 | 「99ドル」 | — | — |
+| 動画制作 | [音・音響](https://atsuyak-sys.github.io/VibeCodingDictionary/video.html#audio) | AI生成音楽の扱い | 「有料プラン」 | — | — |
 
 </details>
 
@@ -151,13 +151,13 @@
 
 | 辞典 | タブ | 項目 | 手がかり | 確認日 | 次に見直す日 |
 |---|---|---|---|---|---|
+| AI組み込み（LLM） | [LLMの基本](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#basics) | 1回のリクエストの中身 | 「100万トークン」 | なし（辞典の中の別の所に 2026年12月時点） | 2027年3月1日 |
 | AI組み込み（LLM） | [LLMの基本](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#basics) | Claude Opus 5.5 | 「Claude Opus 5.5」 | なし（節の説明に 2026年12月時点） | 2027年3月1日 |
 | AI組み込み（LLM） | [LLMの基本](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#basics) | Claude Sonnet 5.5 | 「Claude Sonnet 5.5」 | なし（節の説明に 2026年12月時点） | 2027年3月1日 |
 | AI組み込み（LLM） | [LLMの基本](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#basics) | Claude Haiku 5.5 | 「Claude Haiku 5.5」 | なし（節の説明に 2026年12月時点） | 2027年3月1日 |
 | AI組み込み（LLM） | [LLMの基本](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#basics) | Claude Fable 5.2 | 「Claude Fable 5.2」 | なし（節の説明に 2026年12月時点） | 2027年3月1日 |
-| AI組み込み（LLM） | [LLMの基本](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#basics) | 1回のリクエストの中身 | 「100万トークン」 | なし | — |
-| AI組み込み（LLM） | [LLMの基本](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#basics) | コンテキストウィンドウ | 「100万トークン」 | なし | — |
-| AI組み込み（LLM） | [AI機能のUX](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#ux) | Anthropic（Claude） | 「Claude Opus」 | なし | — |
+| AI組み込み（LLM） | [LLMの基本](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#basics) | コンテキストウィンドウ | 「100万トークン」 | なし（辞典の中の別の所に 2026年12月時点） | 2027年3月1日 |
+| AI組み込み（LLM） | [AI機能のUX](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#ux) | Anthropic（Claude） | 「Claude Opus」 | なし（辞典の中の別の所に 2026年12月時点） | 2027年3月1日 |
 
 </details>
 
@@ -185,7 +185,36 @@
 
 | 辞典 | タブ | 項目 | 手がかり | 確認日 | 次に見直す日 |
 |---|---|---|---|---|---|
+| 自動化・Bot | [データ収集・RPA](https://atsuyak-sys.github.io/VibeCodingDictionary/automation.html#scraping) | 個人情報 | 「個人情報保護法」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年4月1日 |
 | 無料API | [日本の公共データ](https://atsuyak-sys.github.io/VibeCodingDictionary/free-api.html#japan) | gBizINFO API | 「補助金」 | なし（ページの説明に 2026年10月時点） | 2027年4月1日 |
+| 決済・収益化 | [価格の決め方](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#pricing) | 無料トライアルの設計 | 「特商法」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年4月1日 |
+| 決済・収益化 | [価格の決め方](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#pricing) | 消費税・軽減税率 | 「軽減税率」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年4月1日 |
+| 決済・収益化 | [価格の決め方](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#pricing) | インボイス制度 | 「インボイス制度」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年4月1日 |
+| 決済・収益化 | [価格の決め方](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#pricing) | 返金ポリシー | 「特商法」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年4月1日 |
+| 決済・収益化 | [サブスクの管理](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#subscription) | 解約の導線 | 「特定商取引法」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年4月1日 |
+| 決済・収益化 | [サブスクの管理](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#subscription) | 請求書・領収書 | 「適格請求書」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年4月1日 |
+| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | （タブの説明） | 「特定商取引法」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年4月1日 |
+| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | 特定商取引法に基づく表記を作る | 「特定商取引法」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年4月1日 |
+| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | 申込みの最終確認画面 | 「特定商取引法」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年4月1日 |
+| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | その表示、大丈夫？（景品表示法） | 「景品表示法」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年4月1日 |
+| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | ポイント・前払い残高のルール | 「資金決済法」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年4月1日 |
+| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | インボイス（適格請求書）の項目 | 「適格請求書」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年4月1日 |
+| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | 特定商取引法 | 「特定商取引法」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年4月1日 |
+| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | 景品表示法 | 「景品表示法」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年4月1日 |
+| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | 資金決済法 | 「資金決済法」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年4月1日 |
+| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | 割賦販売法 | 「割賦販売法」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年4月1日 |
+| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | 消費税法（インボイス制度） | 「インボイス制度」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年4月1日 |
+| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | 個人情報保護法 | 「個人情報保護法」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年4月1日 |
+| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | 特定商取引法（特商法） | 「特定商取引法」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年4月1日 |
+| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | 景品表示法（景表法） | 「景品表示法」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年4月1日 |
+| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | 前払式支払手段 | 「資金決済法」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年4月1日 |
+| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | 適格請求書（インボイス） | 「適格請求書」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年4月1日 |
+| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | 電子帳簿保存法 | 「電子帳簿保存法」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年4月1日 |
+| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | 消費者契約法 | 「消費者契約法」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年4月1日 |
+| 決済・収益化 | [支払い方法](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#methods) | 加盟店審査 | 「特商法」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年4月1日 |
+| 決済・収益化 | [広告・その他](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#ads) | Cookie の同意 | 「電気通信事業法」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年4月1日 |
+| アクセシビリティ | [基本と体験](https://atsuyak-sys.github.io/VibeCodingDictionary/accessibility.html#basics) | 合理的配慮 | 「障害者差別解消法」 | なし（辞典の中の別の所に 2026年11月時点） | 2027年5月1日 |
+| アクセシビリティ | [確認とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/accessibility.html#check) | 日本 | 「障害者差別解消法」 | なし（節の説明に 2026年11月時点） | 2027年5月1日 |
 | 著作権・ライセンス | [著作権の基本](https://atsuyak-sys.github.io/VibeCodingDictionary/licenses.html#basics) | これは著作物？ | 「第2条」 | なし（タブの説明に 2026年11月時点） | 2027年5月1日 |
 | 著作権・ライセンス | [著作権の基本](https://atsuyak-sys.github.io/VibeCodingDictionary/licenses.html#basics) | 著作物 | 「第10条」 | なし（タブの説明に 2026年11月時点） | 2027年5月1日 |
 | 著作権・ライセンス | [著作権の基本](https://atsuyak-sys.github.io/VibeCodingDictionary/licenses.html#basics) | 著作者人格権 | 「第59条」 | なし（タブの説明に 2026年11月時点） | 2027年5月1日 |
@@ -194,14 +223,15 @@
 | 著作権・ライセンス | [素材・フォント・音楽](https://atsuyak-sys.github.io/VibeCodingDictionary/licenses.html#assets) | 建物・商品の写り込み（プロパティリリース） | 「第46条」 | なし（ページの説明に 2026年11月時点） | 2027年5月1日 |
 | 著作権・ライセンス | [AIと著作権](https://atsuyak-sys.github.io/VibeCodingDictionary/licenses.html#ai) | 著作権法 第30条の4 | 「著作権法」 | なし（タブの説明に 2026年11月時点） | 2027年5月1日 |
 | 著作権・ライセンス | [AIと著作権](https://atsuyak-sys.github.io/VibeCodingDictionary/licenses.html#ai) | 享受目的 | 「第30条」 | なし（タブの説明に 2026年11月時点） | 2027年5月1日 |
-| 著作権・ライセンス | [AIと著作権](https://atsuyak-sys.github.io/VibeCodingDictionary/licenses.html#ai) | 2019年1月 | 「著作権法」 | なし（タブの説明に 2026年11月時点） | 2027年5月1日 |
-| 著作権・ライセンス | [AIと著作権](https://atsuyak-sys.github.io/VibeCodingDictionary/licenses.html#ai) | 2025年 | 「AI推進法」 | なし（タブの説明に 2026年11月時点） | 2027年5月1日 |
-| 著作権・ライセンス | [AIと著作権](https://atsuyak-sys.github.io/VibeCodingDictionary/licenses.html#ai) | 2026年8月2日 | 「EU AI Act」 | なし（タブの説明に 2026年11月時点） | 2027年5月1日 |
+| 著作権・ライセンス | [AIと著作権](https://atsuyak-sys.github.io/VibeCodingDictionary/licenses.html#ai) | 2019年1月 | 「著作権法」 | なし（節の説明に 2026年11月時点） | 2027年5月1日 |
+| 著作権・ライセンス | [AIと著作権](https://atsuyak-sys.github.io/VibeCodingDictionary/licenses.html#ai) | 2025年 | 「AI推進法」 | なし（節の説明に 2026年11月時点） | 2027年5月1日 |
+| 著作権・ライセンス | [AIと著作権](https://atsuyak-sys.github.io/VibeCodingDictionary/licenses.html#ai) | 2026年8月2日 | 「EU AI Act」 | なし（節の説明に 2026年11月時点） | 2027年5月1日 |
 | 著作権・ライセンス | [個人情報・肖像・商標](https://atsuyak-sys.github.io/VibeCodingDictionary/licenses.html#people) | 2026年の改正 | 「改正法」 | なし（ページの説明に 2026年11月時点） | 2027年5月1日 |
 | 著作権・ライセンス | [個人情報・肖像・商標](https://atsuyak-sys.github.io/VibeCodingDictionary/licenses.html#people) | 外部送信規律 | 「電気通信事業法」 | なし（ページの説明に 2026年11月時点） | 2027年5月1日 |
 | 著作権・ライセンス | [個人情報・肖像・商標](https://atsuyak-sys.github.io/VibeCodingDictionary/licenses.html#people) | 不正競争防止法 | 「不正競争防止法」 | なし（ページの説明に 2026年11月時点） | 2027年5月1日 |
 | 著作権・ライセンス | [公開前チェックと困ったとき](https://atsuyak-sys.github.io/VibeCodingDictionary/licenses.html#check) | 指摘・削除依頼が来たら | 「DMCA」 | なし（ページの説明に 2026年11月時点） | 2027年5月1日 |
 | 著作権・ライセンス | [公開前チェックと困ったとき](https://atsuyak-sys.github.io/VibeCodingDictionary/licenses.html#check) | 個人情報保護委員会の相談ダイヤル | 「個人情報保護法」 | なし（ページの説明に 2026年11月時点） | 2027年5月1日 |
+| AIの使い方 | [安全とツール選び](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-daily.html#safe) | AI事業者ガイドライン | 「AI事業者ガイドライン」 | なし（辞典の中の別の所に 2026年11月時点） | 2027年5月1日 |
 | ハードウェア・IoT | [電源と安全](https://atsuyak-sys.github.io/VibeCodingDictionary/hardware.html#power) | 技適 | 「電波法」 | なし（ページの説明に 2026年12月時点） | 2027年6月1日 |
 | 集客・SEO・解析 | [メール・SNS・口コミ](https://atsuyak-sys.github.io/VibeCodingDictionary/marketing.html#mail) | 「広告」とはっきり書く | 「景品表示法」 | なし（ページの説明に 2026年12月時点） | 2027年6月1日 |
 | 暮らしの用事 | [はじめる](https://atsuyak-sys.github.io/VibeCodingDictionary/life.html#start) | AI で決めてよい？ | 「相談窓口」 | なし（ページの説明に 2026年12月時点） | 2027年6月1日 |
@@ -210,43 +240,13 @@
 | 暮らしの用事 | [相談先と頼み方](https://atsuyak-sys.github.io/VibeCodingDictionary/life.html#ai) | 急な病気やけがで、救急車を呼ぶか迷う | 「#7119」 | なし（ページの説明に 2026年12月時点） | 2027年6月1日 |
 | 暮らしの用事 | [相談先と頼み方](https://atsuyak-sys.github.io/VibeCodingDictionary/life.html#ai) | 子どもの急な病気（夜・休日） | 「#8000」 | なし（ページの説明に 2026年12月時点） | 2027年6月1日 |
 | 暮らしの用事 | [相談先と頼み方](https://atsuyak-sys.github.io/VibeCodingDictionary/life.html#ai) | 法律のこと | 「相談窓口」 | なし（ページの説明に 2026年12月時点） | 2027年6月1日 |
-| 要件定義・AI開発の進め方 | [作るものを決める](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-workflow.html#plan) | リスクを先に考える | 「特商法」 | なし | — |
-| UIコンポーネント | [フィードバック・重なり](https://atsuyak-sys.github.io/VibeCodingDictionary/ui-components.html#overlay) | Cookie同意バナー | 「GDPR」 | なし | — |
-| UXライティング | [通知・メール・案内](https://atsuyak-sys.github.io/VibeCodingDictionary/ux-writing.html#notices) | 配信停止 | 「特定電子メール法」 | なし | — |
-| 自動化・Bot | [データ収集・RPA](https://atsuyak-sys.github.io/VibeCodingDictionary/automation.html#scraping) | 個人情報 | 「個人情報保護法」 | なし | — |
-| セキュリティ・認証 | [公開・運用チェック](https://atsuyak-sys.github.io/VibeCodingDictionary/security.html#ops) | 漏えい時の報告義務を知っている | 「個人情報保護法」 | なし | — |
-| アクセシビリティ | [基本と体験](https://atsuyak-sys.github.io/VibeCodingDictionary/accessibility.html#basics) | 合理的配慮 | 「障害者差別解消法」 | なし | — |
-| アクセシビリティ | [確認とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/accessibility.html#check) | 日本 | 「障害者差別解消法」 | なし | — |
-| 公開チェック | [法務・運用](https://atsuyak-sys.github.io/VibeCodingDictionary/release.html#legal) | 特定商取引法に基づく表記 | 「特定商取引法」 | なし | — |
-| アプリ・配布形態 | [ストア公開](https://atsuyak-sys.github.io/VibeCodingDictionary/app-distribution.html#store) | （タブの説明） | 「施行され」 | なし | — |
-| 決済・収益化 | [価格の決め方](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#pricing) | 無料トライアルの設計 | 「特商法」 | なし | — |
-| 決済・収益化 | [価格の決め方](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#pricing) | 消費税・軽減税率 | 「軽減税率」 | なし | — |
-| 決済・収益化 | [価格の決め方](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#pricing) | インボイス制度 | 「インボイス制度」 | なし | — |
-| 決済・収益化 | [価格の決め方](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#pricing) | 返金ポリシー | 「特商法」 | なし | — |
-| 決済・収益化 | [サブスクの管理](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#subscription) | 解約の導線 | 「特定商取引法」 | なし | — |
-| 決済・収益化 | [サブスクの管理](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#subscription) | 請求書・領収書 | 「適格請求書」 | なし | — |
-| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | （タブの説明） | 「特定商取引法」 | なし | — |
-| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | 特定商取引法に基づく表記を作る | 「特定商取引法」 | なし | — |
-| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | 申込みの最終確認画面 | 「特定商取引法」 | なし | — |
-| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | その表示、大丈夫？（景品表示法） | 「景品表示法」 | なし | — |
-| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | ポイント・前払い残高のルール | 「資金決済法」 | なし | — |
-| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | インボイス（適格請求書）の項目 | 「適格請求書」 | なし | — |
-| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | 特定商取引法 | 「特定商取引法」 | なし | — |
-| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | 景品表示法 | 「景品表示法」 | なし | — |
-| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | 資金決済法 | 「資金決済法」 | なし | — |
-| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | 割賦販売法 | 「割賦販売法」 | なし | — |
-| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | 消費税法（インボイス制度） | 「インボイス制度」 | なし | — |
-| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | 個人情報保護法 | 「個人情報保護法」 | なし | — |
-| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | 特定商取引法（特商法） | 「特定商取引法」 | なし | — |
-| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | 景品表示法（景表法） | 「景品表示法」 | なし | — |
-| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | 前払式支払手段 | 「資金決済法」 | なし | — |
-| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | 適格請求書（インボイス） | 「適格請求書」 | なし | — |
-| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | 電子帳簿保存法 | 「電子帳簿保存法」 | なし | — |
-| 決済・収益化 | [日本の法律とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#law) | 消費者契約法 | 「消費者契約法」 | なし | — |
-| 決済・収益化 | [支払い方法](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#methods) | 加盟店審査 | 「特商法」 | なし | — |
-| 決済・収益化 | [広告・その他](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#ads) | Cookie の同意 | 「電気通信事業法」 | なし | — |
-| AIの使い方 | [安全とツール選び](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-daily.html#safe) | AI事業者ガイドライン | 「AI事業者ガイドライン」 | なし | — |
-| 画像・イラスト表現 | [Webで使う・他のAI](https://atsuyak-sys.github.io/VibeCodingDictionary/image-prompts.html#web) | AIの学習に使うこと | 「著作権法」 | なし | — |
+| 要件定義・AI開発の進め方 | [作るものを決める](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-workflow.html#plan) | リスクを先に考える | 「特商法」 | — | — |
+| UIコンポーネント | [フィードバック・重なり](https://atsuyak-sys.github.io/VibeCodingDictionary/ui-components.html#overlay) | Cookie同意バナー | 「GDPR」 | — | — |
+| UXライティング | [通知・メール・案内](https://atsuyak-sys.github.io/VibeCodingDictionary/ux-writing.html#notices) | 配信停止 | 「特定電子メール法」 | — | — |
+| セキュリティ・認証 | [公開・運用チェック](https://atsuyak-sys.github.io/VibeCodingDictionary/security.html#ops) | 漏えい時の報告義務を知っている | 「個人情報保護法」 | — | — |
+| 公開チェック | [法務・運用](https://atsuyak-sys.github.io/VibeCodingDictionary/release.html#legal) | 特定商取引法に基づく表記 | 「特定商取引法」 | — | — |
+| アプリ・配布形態 | [ストア公開](https://atsuyak-sys.github.io/VibeCodingDictionary/app-distribution.html#store) | （タブの説明） | 「施行され」 | — | — |
+| 画像・イラスト表現 | [Webで使う・他のAI](https://atsuyak-sys.github.io/VibeCodingDictionary/image-prompts.html#web) | AIの学習に使うこと | 「著作権法」 | — | — |
 
 </details>
 
@@ -293,33 +293,33 @@
 
 | 辞典 | タブ | 項目 | 手がかり | 確認日 | 次に見直す日 |
 |---|---|---|---|---|---|
-| ハードウェア・IoT | [はじめる](https://atsuyak-sys.github.io/VibeCodingDictionary/hardware.html#start) | Raspberry Pi Pico 2 W | 「Bluetooth 5.2」 | なし（ページの説明に 2026年12月時点） | 2027年12月1日 |
-| ハードウェア・IoT | [はじめる](https://atsuyak-sys.github.io/VibeCodingDictionary/hardware.html#start) | micro:bit V2 | 「Bluetooth 5.1」 | なし（ページの説明に 2026年12月時点） | 2027年12月1日 |
+| 技術スタック | [おすすめ構成](https://atsuyak-sys.github.io/VibeCodingDictionary/tech-stack.html#combo) | Chrome拡張 | 「Manifest V3」 | なし（辞典の中の別の所に 2026年11月時点） | 2027年11月1日 |
+| アクセシビリティ | [基本と体験](https://atsuyak-sys.github.io/VibeCodingDictionary/accessibility.html#basics) | WCAG | 「WCAG 2.2」 | なし（辞典の中の別の所に 2026年11月時点） | 2027年11月1日 |
+| アクセシビリティ | [キーボードとフォーカス](https://atsuyak-sys.github.io/VibeCodingDictionary/accessibility.html#keyboard) | フォーカスが隠れない | 「WCAG 2.2」 | なし（辞典の中の別の所に 2026年11月時点） | 2027年11月1日 |
+| アクセシビリティ | [キーボードとフォーカス](https://atsuyak-sys.github.io/VibeCodingDictionary/accessibility.html#keyboard) | 押せる大きさ（ターゲットサイズ） | 「WCAG 2.2」 | なし（辞典の中の別の所に 2026年11月時点） | 2027年11月1日 |
+| アクセシビリティ | [キーボードとフォーカス](https://atsuyak-sys.github.io/VibeCodingDictionary/accessibility.html#keyboard) | ドラッグの代わり | 「WCAG 2.2」 | なし（辞典の中の別の所に 2026年11月時点） | 2027年11月1日 |
+| アクセシビリティ | [フォームとエラー](https://atsuyak-sys.github.io/VibeCodingDictionary/accessibility.html#forms) | 同じことを2回入れさせない | 「WCAG 2.2」 | なし（辞典の中の別の所に 2026年11月時点） | 2027年11月1日 |
+| アクセシビリティ | [フォームとエラー](https://atsuyak-sys.github.io/VibeCodingDictionary/accessibility.html#forms) | ログインの配慮 | 「WCAG 2.2」 | なし（辞典の中の別の所に 2026年11月時点） | 2027年11月1日 |
+| アクセシビリティ | [確認とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/accessibility.html#check) | 国際 | 「WCAG 2.2」 | なし（節の説明に 2026年11月時点） | 2027年11月1日 |
+| アクセシビリティ | [確認とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/accessibility.html#check) | 米国 | 「WCAG 2.1」 | なし（節の説明に 2026年11月時点） | 2027年11月1日 |
+| アクセシビリティ | [確認とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/accessibility.html#check) | AIにアクセシビリティを頼む | 「WCAG 2.2」 | なし（辞典の中の別の所に 2026年11月時点） | 2027年11月1日 |
+| ハードウェア・IoT | [はじめる](https://atsuyak-sys.github.io/VibeCodingDictionary/hardware.html#start) | Raspberry Pi Pico 2 W | 「Bluetooth 5.2」 | なし（節の説明に 2026年12月時点） | 2027年12月1日 |
+| ハードウェア・IoT | [はじめる](https://atsuyak-sys.github.io/VibeCodingDictionary/hardware.html#start) | micro:bit V2 | 「Bluetooth 5.1」 | なし（節の説明に 2026年12月時点） | 2027年12月1日 |
 | ブラウザ拡張 | [service worker](https://atsuyak-sys.github.io/VibeCodingDictionary/extension.html#worker) | （タブの説明） | 「Manifest V3」 | なし（ページの説明に 2026年12月時点） | 2027年12月1日 |
 | ブラウザ拡張 | [AI に頼む](https://atsuyak-sys.github.io/VibeCodingDictionary/extension.html#ai) | （タブの説明） | 「Manifest V2」 | なし（ページの説明に 2026年12月時点） | 2027年12月1日 |
 | ブラウザ拡張 | [AI に頼む](https://atsuyak-sys.github.io/VibeCodingDictionary/extension.html#ai) | その答え、そのまま使う？ | 「Manifest V3」 | なし（ページの説明に 2026年12月時点） | 2027年12月1日 |
 | ブラウザ拡張 | [AI に頼む](https://atsuyak-sys.github.io/VibeCodingDictionary/extension.html#ai) | V3 と書いて頼む | 「Manifest V3」 | なし（ページの説明に 2026年12月時点） | 2027年12月1日 |
-| はじめてガイド | [辞典の地図](https://atsuyak-sys.github.io/VibeCodingDictionary/start.html#map) | いつものサイトに、自分用の機能を足したい | 「Manifest V3」 | なし | — |
-| エラー対処 | [ブラウザ・JavaScript](https://atsuyak-sys.github.io/VibeCodingDictionary/errors.html#js) | Refused to execute inline script because it violates the following Content Security Policy directive | 「Manifest V3」 | なし | — |
-| UIコンポーネント | [複雑な画面部品](https://atsuyak-sys.github.io/VibeCodingDictionary/ui-components.html#complex) | カンバン | 「WCAG 2.2」 | なし | — |
-| スマホUI・レスポンシブ | [指の動き](https://atsuyak-sys.github.io/VibeCodingDictionary/mobile-ui.html#gesture) | スワイプとボタンを両方 | 「WCAG 2.2」 | なし | — |
-| 技術スタック | [おすすめ構成](https://atsuyak-sys.github.io/VibeCodingDictionary/tech-stack.html#combo) | Chrome拡張 | 「Manifest V3」 | なし | — |
-| Webのしくみ | [表示までの旅](https://atsuyak-sys.github.io/VibeCodingDictionary/web-basics.html#journey) | TCP と UDP | 「HTTP/3」 | なし | — |
-| Webのしくみ | [DNS](https://atsuyak-sys.github.io/VibeCodingDictionary/web-basics.html#dns) | HTTPS（SVCB） | 「HTTP/3」 | なし | — |
-| Webのしくみ | [HTTP](https://atsuyak-sys.github.io/VibeCodingDictionary/web-basics.html#http) | HTTP/1.1・2・3 の違い | 「HTTP/3」 | なし | — |
-| Webのしくみ | [HTTPS](https://atsuyak-sys.github.io/VibeCodingDictionary/web-basics.html#https) | 暗号化が始まるまで（TLS） | 「TLS 1.3」 | なし | — |
-| テスト・品質 | [アクセシビリティ](https://atsuyak-sys.github.io/VibeCodingDictionary/testing.html#a11y) | WCAG | 「JIS X 8341」 | なし | — |
-| アクセシビリティ | [基本と体験](https://atsuyak-sys.github.io/VibeCodingDictionary/accessibility.html#basics) | WCAG | 「WCAG 2.2」 | なし | — |
-| アクセシビリティ | [キーボードとフォーカス](https://atsuyak-sys.github.io/VibeCodingDictionary/accessibility.html#keyboard) | フォーカスが隠れない | 「WCAG 2.2」 | なし | — |
-| アクセシビリティ | [キーボードとフォーカス](https://atsuyak-sys.github.io/VibeCodingDictionary/accessibility.html#keyboard) | 押せる大きさ（ターゲットサイズ） | 「WCAG 2.2」 | なし | — |
-| アクセシビリティ | [キーボードとフォーカス](https://atsuyak-sys.github.io/VibeCodingDictionary/accessibility.html#keyboard) | ドラッグの代わり | 「WCAG 2.2」 | なし | — |
-| アクセシビリティ | [フォームとエラー](https://atsuyak-sys.github.io/VibeCodingDictionary/accessibility.html#forms) | 同じことを2回入れさせない | 「WCAG 2.2」 | なし | — |
-| アクセシビリティ | [フォームとエラー](https://atsuyak-sys.github.io/VibeCodingDictionary/accessibility.html#forms) | ログインの配慮 | 「WCAG 2.2」 | なし | — |
-| アクセシビリティ | [確認とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/accessibility.html#check) | 国際 | 「WCAG 2.2」 | なし | — |
-| アクセシビリティ | [確認とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/accessibility.html#check) | 米国 | 「WCAG 2.1」 | なし | — |
-| アクセシビリティ | [確認とルール](https://atsuyak-sys.github.io/VibeCodingDictionary/accessibility.html#check) | AIにアクセシビリティを頼む | 「WCAG 2.2」 | なし | — |
-| アプリ・配布形態 | [ブラウザ拡張](https://atsuyak-sys.github.io/VibeCodingDictionary/app-distribution.html#extension) | manifest.json（MV3）の中身 | 「MV3」 | なし | — |
-| アプリ・配布形態 | [ブラウザ拡張](https://atsuyak-sys.github.io/VibeCodingDictionary/app-distribution.html#extension) | Manifest V3 | 「Manifest V3」 | なし | — |
+| Webのしくみ | [表示までの旅](https://atsuyak-sys.github.io/VibeCodingDictionary/web-basics.html#journey) | TCP と UDP | 「HTTP/3」 | なし（辞典の中の別の所に 2026年12月時点） | 2027年12月1日 |
+| Webのしくみ | [DNS](https://atsuyak-sys.github.io/VibeCodingDictionary/web-basics.html#dns) | HTTPS（SVCB） | 「HTTP/3」 | なし（辞典の中の別の所に 2026年12月時点） | 2027年12月1日 |
+| Webのしくみ | [HTTP](https://atsuyak-sys.github.io/VibeCodingDictionary/web-basics.html#http) | HTTP/1.1・2・3 の違い | 「HTTP/3」 | なし（辞典の中の別の所に 2026年12月時点） | 2027年12月1日 |
+| Webのしくみ | [HTTPS](https://atsuyak-sys.github.io/VibeCodingDictionary/web-basics.html#https) | 暗号化が始まるまで（TLS） | 「TLS 1.3」 | なし（辞典の中の別の所に 2026年12月時点） | 2027年12月1日 |
+| はじめてガイド | [辞典の地図](https://atsuyak-sys.github.io/VibeCodingDictionary/start.html#map) | いつものサイトに、自分用の機能を足したい | 「Manifest V3」 | — | — |
+| エラー対処 | [ブラウザ・JavaScript](https://atsuyak-sys.github.io/VibeCodingDictionary/errors.html#js) | Refused to execute inline script because it violates the following Content Security Policy directive | 「Manifest V3」 | — | — |
+| UIコンポーネント | [複雑な画面部品](https://atsuyak-sys.github.io/VibeCodingDictionary/ui-components.html#complex) | カンバン | 「WCAG 2.2」 | — | — |
+| スマホUI・レスポンシブ | [指の動き](https://atsuyak-sys.github.io/VibeCodingDictionary/mobile-ui.html#gesture) | スワイプとボタンを両方 | 「WCAG 2.2」 | — | — |
+| テスト・品質 | [アクセシビリティ](https://atsuyak-sys.github.io/VibeCodingDictionary/testing.html#a11y) | WCAG | 「JIS X 8341」 | — | — |
+| アプリ・配布形態 | [ブラウザ拡張](https://atsuyak-sys.github.io/VibeCodingDictionary/app-distribution.html#extension) | manifest.json（MV3）の中身 | 「MV3」 | — | — |
+| アプリ・配布形態 | [ブラウザ拡張](https://atsuyak-sys.github.io/VibeCodingDictionary/app-distribution.html#extension) | Manifest V3 | 「Manifest V3」 | — | — |
 
 </details>
 
@@ -329,6 +329,8 @@
 
 | 辞典 | タブ | 項目 | 出典 | 確認日 | 次に見直す日 |
 |---|---|---|---|---|---|
+| 自動化・Bot | [チャットBot](https://atsuyak-sys.github.io/VibeCodingDictionary/automation.html#bots) | LINE 公式アカウントの通数計算 | なし | 2026年10月時点 | 2027年4月1日 |
+| 決済・収益化 | [決済の仕組み](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#stripe) | 手数料と手取り | なし | 2026年10月時点 | 2027年4月1日 |
 | 公開のしかた | [Vercel・Netlify・Cloudflare](https://atsuyak-sys.github.io/VibeCodingDictionary/deploy.html#platforms) | （3つのサービスの言葉の対応の説明） | なし | 2026年11月時点 | 2027年5月1日 |
 | 公開のしかた | [ドメインとDNS](https://atsuyak-sys.github.io/VibeCodingDictionary/deploy.html#domain) | 設定する DNS レコードを調べる | なし | 2026年11月時点 | 2027年5月1日 |
 | 著作権・ライセンス | [OSSライセンス](https://atsuyak-sys.github.io/VibeCodingDictionary/licenses.html#oss) | （主なライセンスの早見表の説明） | なし | 2026年11月時点 | 2027年5月1日 |

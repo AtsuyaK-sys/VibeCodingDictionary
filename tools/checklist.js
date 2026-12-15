@@ -8,7 +8,7 @@
             node tools/checklist.js --stats         … 種類ごと・集め方ごとの件数だけを出す
    集めるもの:
    1. data/*.js の最後の VD.annotate(TABS, { 項目名: { source, checked, verify } }) で出典・確認日を付けた項目
-   2. 各辞典の lead・howto・項目の説明にある「2026年12月時点」「〜現在」の書き方
+   2. 各辞典の lead・howto・項目の説明や見本の注記にある「2026年12月時点」「〜現在」「〜に確認」の書き方
    3. 出典も確認日もないが、料金（円・$・無料枠）・モデル名（claude-・gpt-・Gemini 2.5 など）・
       法律や制度・窓口の番号・規格の版（RFC・WCAG など）が書かれた項目（＝出典なし・要確認の候補）
    見直す間隔は INTERVAL で決める。確認日 ＋ 間隔 ＝ 次に見直す日。 */
@@ -36,7 +36,7 @@ const URL_RULES = [
 ];
 // 文章で決まる物
 const PRICE_WORD = /料金|無料枠|無料プラン|有料プラン|月額|年額|従量|手数料|登録料|利用料|課金|価格(?:改定|表)|\/\s?(?:月|年)|per (?:month|year)|トークンあたり/;
-const PRICE = /(?:\d[\d,.]*\s*(?:万|千)?\s*円(?!形|周|盤|柱|滑|満|高|安|グラフ)|[¥￥]\s?\d|(?<![A-Za-z$])(?:US)?\$\s?\d|\d\s?ドル|無料枠|無料プラン|無料で使える量|有料プラン|手数料\s*[\d.]+\s*[%％]|[\d.]+\s*[%％]\s*(?:の|が)?\s*手数料|(?:料金|価格|値段)(?:は|が|：|:)\s*\S*\d)/;
+const PRICE = /(?:\d[\d,.]*\s*(?:万|千)?\s*円(?!形|周|盤|柱|滑|満|高|安|グラフ)|[¥￥]\s?\d|(?<![A-Za-z$])(?:US)?\$\s?\d|\d[\d,.]*\s?ドル|無料枠|無料プラン|無料で使える量|有料プラン|手数料\s*[\d.]+\s*[%％]|[\d.]+\s*[%％]\s*(?:の|が)?\s*手数料|(?:料金|価格|値段)(?:は|が|：|:)\s*\S*\d)/;
 const MODEL = /(?:\bclaude-[a-z0-9][\w.-]*|\bgpt-[\w.-]+|\bo[134](?:-mini|-pro)?\b|\bgemini[- ](?:\d[\w.-]*|pro|flash|ultra|nano)|\bGemini \d|Claude (?:Opus|Sonnet|Haiku|Fable)(?: \d[\d.]*)?|\bGPT-\d|\bLlama ?\d|DALL[·・-]?E ?\d|Stable Diffusion ?(?:XL|\d)|\bSora ?\d|Midjourney ?v?\d|Imagen ?\d|Veo ?\d|ChatGPT (?:Plus|Pro|Team|Enterprise|Free)|Claude (?:Pro|Max|Team)|コンテキスト(?:の長さ|長)?(?:は|が)?\s*\d|\d+\s*[kKＫ万]\s*トークン)/;
 const LAW_NAMES = /(?:著作権法|個人情報(?:保護)?法|特定商取引法|特商法|景品表示法|景表法|消費者契約法|電気通信事業法|資金決済法|割賦販売法|下請法|フリーランス(?:新)?法|電波法|薬機法|不正アクセス禁止法|特定電子メール法|迷惑メール(?:防止)?法|電子帳簿保存法|電帳法|インボイス制度|適格請求書|労働基準法|道路交通法|航空法|民法|刑法|会社法|商標法|特許法|意匠法|不正競争防止法|障害者差別解消法|プロバイダ責任制限法|情報流通プラットフォーム対処法|AI ?推進法|AI ?事業者ガイドライン|EU ?AI ?Act|AI ?法(?![人律])|GDPR|CCPA|COPPA|ePrivacy|DMCA|改正法|施行(?:日|され|する)|法改正|第\s*\d+\s*条|確定申告|源泉徴収|消費税率?\s*(?:は|が|の|：)?\s*\d+\s*[%％]|軽減税率|所得税|住民税|マイナ保険証|e-Tax|補助金|助成金|給付金|年金|健康保険|雇用保険|育児休業|児童手当|奨学金|成年年齢|(?:消費者|国民生活|法テラス|警察|労働)(?:ホットライン|相談|センター)|相談窓口|#\s?9110|#\s?7119|#\s?8000|\b188\b|\b189\b|0120-\d|0570-\d)/;
 const LAW_GENERIC = /([一-龥]{1,6})法(?![人則師廷])/g;
@@ -49,7 +49,7 @@ const LAW_WORDS = /法律|法令|法務|著作権|条例|制度|規制|行政|�
 
 /* ---------- 日付 ---------- */
 const DATE = /(\d{4})年\s*(\d{1,2})月\s*(?:(\d{1,2})日)?/;
-const ASOF = /(\d{4})年\s*(\d{1,2})月\s*(?:(\d{1,2})日)?\s*(?:の?時点|現在)/g;
+const ASOF = /(\d{4})年\s*(\d{1,2})月\s*(?:(\d{1,2})日)?\s*(?:の?時点|現在|に確認|に確かめ)/g;
 const ymd = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 function parseJa(s){ const m = DATE.exec(s || ''); return m ? ymd(+m[1], +m[2], m[3] ? +m[3] : 1) : null; }
 function addMonths(iso, n){ const [y, m, d] = iso.split('-').map(Number); const t = new Date(Date.UTC(y, m - 1 + n, 1)); const last = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate(); return ymd(t.getUTCFullYear(), t.getUTCMonth() + 1, Math.min(d, last)); }
@@ -104,9 +104,12 @@ first.dicts.forEach((d) => {
   const pageText = strip(cfg.lead) + ' ' + flat(cfg.howto || '');
   const pageAsOf = asOfIn(pageText);
   if (pageAsOf) records.push({ how:'page', dict, page, tab:'（ページ全体の説明）', tabId:'', name:'説明文の「時点」', checked:pageAsOf.date, month:pageAsOf.month, source:[], kind:kindOf(pageText + ' ' + strip(cfg.title), []), note:'辞典全体の日付。中の項目を見直したら、ここの日付も書き換える' });
+  // どこにも無いときの最後の手がかり：その辞典のページと data のファイルのどこかにある「〇年〇月時点」（いちばん古い日）
+  const files = [page].concat([...fs.readFileSync(path.join(root, page), 'utf8').matchAll(/src="(data\/[\w-]+\.js)"/g)].map(m => m[1]));
+  const dictAsOf = asOfIn(files.map(f => strip(fs.readFileSync(path.join(root, f), 'utf8'))).join(' '));
   (cfg.tabs || []).forEach((tab) => {
     const tabLabel = strip(tab.label);
-    // 確認日のない候補は、いちばん近い「時点」（節の説明 → タブの説明 → ページの説明）を引き継ぐ
+    // 確認日のない候補は、いちばん近い「時点」（節の説明 → タブの説明 → ページの説明 → 辞典の中のどこか）を引き継ぐ
     const tabAsOf = asOfIn(strip(tab.intro || ''));
     let inherit = null;
     const scan = (name, text, it, where) => {
@@ -116,7 +119,8 @@ first.dicts.forEach((d) => {
         records.push({ how:'annotate', dict, page, tab:tabLabel, tabId:tab.id, name, checked:parseJa(it.checked), month:!/日/.test(it.checked || ''), source:it.source || [], verify:it.verify || '', kind:kindOf(name + ' ' + plain + ' ' + (it.source || []).map(s => s[0]).join(' '), urls) });
         return;
       }
-      const asof = asOfIn(plain);
+      // 説明のほか、見本（demo・h・init で作る画面）の注記に「〇年〇月時点」が書いてあることもある
+      const asof = asOfIn(plain + ' ' + (it ? [it.demo, it.h, it.note, typeof it.init === 'function' ? String(it.init) : ''].filter(v => typeof v === 'string').map(strip).join(' ') : ''));
       if (asof){
         records.push({ how:'asof', dict, page, tab:tabLabel, tabId:tab.id, name, checked:asof.date, month:asof.month, source:[], kind:kindOf(name + ' ' + plain, []), where });
         return;
@@ -125,10 +129,10 @@ first.dicts.forEach((d) => {
       if (hit) records.push({ how:'guess', dict, page, tab:tabLabel, tabId:tab.id, name, checked:null, inherit, source:[], hit:hit[1], kind:hit[0], where });
     };
     const from = (a, where) => a ? { date:a.date, month:a.month, where } : null;
-    inherit = from(tabAsOf, 'タブ') || from(pageAsOf, 'ページ');
+    inherit = from(tabAsOf, 'タブ') || from(pageAsOf, 'ページ') || from(dictAsOf, '辞典の中の別の所');
     if (tab.intro) scan('（タブの説明）', tab.intro, null, 'intro');
     (tab.sections || []).forEach((sec) => {
-      inherit = from(asOfIn(strip(sec.note || '')), '節') || from(tabAsOf, 'タブ') || from(pageAsOf, 'ページ');
+      inherit = from(asOfIn(strip(sec.title || '') + ' ' + strip(sec.note || '')), '節') || from(tabAsOf, 'タブ') || from(pageAsOf, 'ページ') || from(dictAsOf, '辞典の中の別の所');
       if (sec.note) scan(`（${strip(sec.title)}の説明）`, sec.note, null, 'note');
       (sec.items || []).forEach((it) => scan(strip(it.name) || strip(it.en), it.desc || '', it, 'item'));
       if (sec.table && Array.isArray(sec.table.rows)) sec.table.rows.forEach((r) => Array.isArray(r) && scan(strip(r[0]), r.slice(1).map(strip).join(' '), null, 'table'));
@@ -164,8 +168,9 @@ const esc = (s) => String(s || '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
 const linkTo = (r) => r.tabId ? `${BASE}${r.page}#${r.tabId}` : `${BASE}${r.page}`;
 const srcCell = (r) => r.source.length ? r.source.map(([n, u]) => u ? `[${esc(n)}](${u})` : esc(n)).join('<br>') : (r.how === 'guess' ? `なし（「${esc(r.hit)}」）` : 'なし');
 const jaMonth = (iso) => { const [y, m] = iso.split('-').map(Number); return `${y}年${m}月`; };
-const dateCell = (r) => r.checked ? (r.month ? `${jaMonth(r.checked)}時点` : jaDate(r.checked)) : (r.inherit ? `なし（${r.inherit.where}の説明に ${r.inherit.month ? jaMonth(r.inherit.date) + '時点' : jaDate(r.inherit.date)}）` : 'なし')
+const dateCell = (r) => r.checked ? (r.month ? `${jaMonth(r.checked)}時点` : jaDate(r.checked)) : (r.inherit ? `なし（${r.inherit.where === '辞典の中の別の所' ? '辞典の中の別の所' : r.inherit.where + 'の説明'}に ${r.inherit.month ? jaMonth(r.inherit.date) + '時点' : jaDate(r.inherit.date)}）` : 'なし')
 const nextCell = (r) => r.next ? (r.due ? `⚠ **${jaDate(r.next)}**` : jaDate(r.next)) : '—';
+const dateCellGuess = (r) => r.inherit ? dateCell(r) : '—';
 const order = (a, b) => (a.next || '9999') < (b.next || '9999') ? -1 : (a.next || '9999') > (b.next || '9999') ? 1 : 0;
 
 if (args.includes('--due')){
@@ -194,7 +199,7 @@ L.push('2. 出典のページを開いて、辞典の文章と見比べます。
 L.push('3. 変わっていなくても、確かめたら `data/*.js` の最後の `VD.annotate` の `checked` を、確かめた日に書き換えます。出典が無い項目なら、`source`（出典の名前と URL）と `checked` を足します。');
 L.push('4. `node tools/checklist.js` でこの一覧を作り直し、直した辞典と一緒にコミットします。');
 L.push('', '- 「出典なし・要確認の候補」は、出典も確認日もない項目の中から、料金・モデル名・法律・規格の版などの書き方を機械的に拾った物です。拾いまちがいもあります。本当に変わりやすい事実なら、`VD.annotate` で出典と確認日を付けると、上の表に移ります。');
-L.push('- 確認日の無い候補は、いちばん近い説明（節 → タブ → ページ）に「〇年〇月時点」があればその日から数えます。どこにも無ければ「—」です。「〇月時点」のように日が無いときは、その月の1日から数えます。');
+L.push('- 確認日の無い候補は、日付の手がかりを近い順に探し直します：項目の説明と見本の注記 → 節の題名と説明 → タブの説明 → ページの説明 → 同じ辞典の中の別の所（いちばん古い日）。見つかればその日から数え、それでも無ければ確認日・次に見直す日とも「—」にします（出典を確かめて `VD.annotate` を付けるまで、見直す日は決まりません）。「〇月時点」のように日が無いときは、その月の1日から数えます。');
 L.push(`- \`--due --undated\` で候補も含めて出せます。\`--today 2027-04-01\` で「今日」を変えて試せます。`, '');
 L.push('### 見直す間隔の目安', '');
 L.push('| 種類 | 間隔 | 理由 |', '|---|---|---|');
@@ -215,7 +220,7 @@ counts.forEach(([k, rs]) => {
   if (guess.length){
     L.push('<details>', `<summary>出典なし・要確認の候補（${guess.length} 件）</summary>`, '');
     L.push('| 辞典 | タブ | 項目 | 手がかり | 確認日 | 次に見直す日 |', '|---|---|---|---|---|---|');
-    guess.forEach(r => L.push(`| ${esc(r.dict)} | [${esc(r.tab)}](${linkTo(r)}) | ${esc(r.name)} | 「${esc(r.hit)}」 | ${dateCell(r)} | ${nextCell(r)} |`));
+    guess.forEach(r => L.push(`| ${esc(r.dict)} | [${esc(r.tab)}](${linkTo(r)}) | ${esc(r.name)} | 「${esc(r.hit)}」 | ${dateCellGuess(r)} | ${nextCell(r)} |`));
     L.push('', '</details>', '');
   }
 });
