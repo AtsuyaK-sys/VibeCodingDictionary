@@ -144,4 +144,8 @@ TABS.push({ id:'tool', label:'便利ツール', icon:'⚒', intro:'素材を加�
   ]),
   { title:'', html:'', after: LIC },
 ]});
+
+VD.annotate(TABS, {
+  'Figma': { source:[['Figma の料金', 'https://www.figma.com/pricing/']], checked:'2026年12月21日' },
+});
 })();
