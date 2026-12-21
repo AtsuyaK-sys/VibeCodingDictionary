@@ -205,11 +205,60 @@ function springDemo(el){
 }
 function staggerDemo(el){ const b = $(el, '.mo-stg'); retrigger(b, 'go'); const iv = setInterval(() => retrigger(b, 'go'), 2600); return () => clearInterval(iv); }
 
+// 2つの動きを並べて調整する：A（元の動き）は固定、B だけ数値を変えて同時に再生する
+const AB_EASE = [['linear', 'linear'], ['ease-in', 'ease-in'], ['ease-out', 'ease-out'], ['ease-in-out', 'ease-in-out'], ['行き過ぎて戻る', 'cubic-bezier(.34, 1.56, .64, 1)']];
+const AB_A = { ms:300, px:16, delay:0, ease:2 }, AB_SPAN = 1300;   // 時間の帯の目盛り（遅れ300＋時間1000）
+const abPane = (k, t) => `<div class="pn ${k}"><div class="lb"><span class="k">${k.toUpperCase()}</span>${t}<small class="v"></small></div><div class="box"><div class="cd"><b aria-hidden="true">✓</b><span>保存しました<small>メモ 3 件</small></span></div></div><div class="tl" aria-hidden="true"><i class="d"></i><i class="m"></i><i class="ph"></i></div></div>`;
+const abRange = (id, t, min, max, step) => `<label for="mo-ab-${id}">${t}</label><input type="range" id="mo-ab-${id}" data-k="${id}" min="${min}" max="${max}" step="${step}"><output for="mo-ab-${id}"></output>`;
+const AB_DEMO = `<div class="mo-ab"><div class="pv">${abPane('a', '元の動き')}${abPane('b', '調整した動き')}</div>`
+  + `<div class="ctl"><p class="hd">B だけ変える</p><div class="rg">${abRange('ms', '時間', 100, 1000, 10)}${abRange('px', '動く量', 0, 60, 2)}${abRange('delay', '遅れ', 0, 300, 10)}</div>`
+  + `<div class="ez" role="group" aria-label="B のイージング"><span class="t" aria-hidden="true">イージング</span>${AB_EASE.map((e, i) => `<button type="button" data-i="${i}">${e[0]}</button>`).join('')}</div></div>`
+  + `<div class="ft"><code class="css" aria-label="B の値（CSS）"></code><div class="bt"><button type="button" class="mo-btn sm ghost ab-copy">コピー</button><button type="button" class="mo-btn sm ghost ab-reset">A に合わせる</button><button type="button" class="mo-btn sm ab-play">▶ 再生</button></div></div></div>`;
+function abLab(el){
+  const root = $(el, '.mo-ab'), B = Object.assign({}, AB_A);
+  const pns = $$(root, '.pn'), cards = pns.map(p => $(p, '.cd')), ins = $$(root, 'input[type=range]'), ezs = $$(root, '.ez button'), code = $(root, '.css');
+  const unit = { ms:(v) => v + 'ms', px:(v) => v + 'px', delay:(v) => v + 'ms' }, said = { ms:(v) => v + 'ミリ秒', px:(v) => v + 'ピクセル', delay:(v) => v + 'ミリ秒' };
+  const ez = (v) => AB_EASE[v.ease][1];
+  const line = (v) => `animation: rise ${v.ms}ms ${ez(v)} ${v.delay}ms both; /* rise: translateY(${v.px}px) → 0、opacity 0 → 1 */`;
+  const vals = (v, mark) => [['ms', v.ms + 'ms'], ['ease', AB_EASE[v.ease][0]], ['px', v.px + 'px'], ['delay', '遅れ ' + v.delay + 'ms']].map(([k, s]) => mark && v[k] !== AB_A[k] ? `<b>${s}</b>` : s).join('・');
+  const bar = (p, v) => { const d = $(p, '.d'), m = $(p, '.m'); d.style.width = (v.delay / AB_SPAN * 100) + '%'; m.style.left = d.style.width; m.style.width = (v.ms / AB_SPAN * 100) + '%'; };
+  const show = () => {
+    ins.forEach(n => { const k = n.dataset.k; n.value = B[k]; n.nextElementSibling.textContent = unit[k](B[k]); n.setAttribute('aria-valuetext', said[k](B[k])); });
+    ezs.forEach((b, i) => b.setAttribute('aria-pressed', i === B.ease));
+    $(pns[0], '.v').innerHTML = vals(AB_A); $(pns[1], '.v').innerHTML = vals(B, true);
+    bar(pns[0], AB_A); bar(pns[1], B); code.textContent = line(B);
+  };
+  const play = () => {
+    [AB_A, B].forEach((v, i) => { cards[i].getAnimations().forEach(a => a.cancel());
+      cards[i].animate([{ transform:`translateY(${v.px}px)`, opacity:0 }, { transform:'none', opacity:1 }], { duration:v.ms, delay:v.delay, easing:ez(v), fill:'both' }); });
+    pns.forEach(p => { const ph = $(p, '.ph'); ph.getAnimations().forEach(a => a.cancel()); ph.animate([{ left:'0%', opacity:1 }, { left:'100%', opacity:1 }], { duration:AB_SPAN, easing:'linear' }); });
+  };
+  ins.forEach(n => { n.oninput = () => { B[n.dataset.k] = +n.value; show(); }; n.onchange = play; });
+  ezs.forEach((b, i) => b.onclick = () => { B.ease = i; show(); play(); });
+  $(root, '.ab-reset').onclick = () => { Object.assign(B, AB_A); show(); play(); };
+  $(root, '.ab-play').onclick = play;
+  $(root, '.ab-copy').onclick = () => VD.copyText(line(B));
+  show();
+  // 画面に入ったら1度だけ見せる（動きを減らす設定のときは、押したときだけ）
+  let io = null;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window){
+    io = new IntersectionObserver((es) => { if (es.some(e => e.isIntersecting)){ io.disconnect(); setTimeout(play, 250); } }, { threshold:.6 });
+    io.observe(root);
+  }
+  return () => { if (io) io.disconnect(); };
+}
+
 TABS.push({
   id:'tune', label:'動きの調整・コツ', icon:'⚖',
   intro:'同じアニメーションでも、<b>大きさ・速さ・起点・カーブ</b>の小さな違いで「気持ちいい」か「うっとうしい」かが分かれます。左右を見比べて、AIに直してもらうときの言葉として使ってください。 ばね・イージング・慣性の<b>中身の計算</b>は <a href="motion-math.html#spring">動きの計算辞典</a> へ。',
   sections:[
     { title:'見比べる', items:[
+      { name:'2つの動きを並べて調整する', en:'A/B tuning', h:340, wide:true, stage:'free', replay:false, resize:false, demo:AB_DEMO, tags:['体験','最重要'],
+        init:(el) => abLab(el),
+        desc:'「もう少しキビキビ」「なんか重い」のような<b>あいまいな注文</b>は、AIに伝わりにくい。左の A（元の動き）と右の B を同時に再生し、B の<b>時間・動く量・遅れ・イージング</b>だけを変えて、しっくりくる値を探す。見つけた数値をそのまま AI に渡せば、思った通りの動きに近づく。',
+        prompt:'このカードが出てくる動きを、時間 240ms・ease-out・下から 12px・遅れ 0ms に変えて。今は 300ms・ease-out・16px なので、それより少しだけ短く、小さくしたい。',
+        recipe:[['時間', '300ms'], ['イージング', 'ease-out'], ['動く量', 'translateY 16px → 0'], ['遅れ', '0ms']],
+        reduce:'移動をなくし、150ms ほどの透明度のフェードだけにする（この見本も、自動では動かさず「再生」を押したときだけ動く）。' },
       { name:'scale(0) から出さない', en:'Don\'t animate from scale(0)', h:180, stage:'free', demo:'<div class="mo-cmp"><div><span class="tag ng">× scale(0) から</span><div class="mo-mini s0"><b>ダイアログ</b>どこからともなく湧く</div></div><div><span class="tag ok">○ 0.95＋フェード</span><div class="mo-mini s95"><b>ダイアログ</b>自然に現れる</div></div></div>', tags:['細部','比較'],
         desc:'何もない点（scale(0)）から膨らむと、大げさで不自然。<b>0.9〜0.97倍＋透明から</b>始めると、そこにあったものがふわっと現れたように見える。', prompt:'モーダルやポップオーバーの出現アニメーションを、scale(0) からではなく scale(0.95)・opacity 0 から始めるように直して。' },
       { name:'登場に ease-in を使わない', en:'Ease-out for entering', h:170, stage:'free', demo:'<div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px"><span class="mo-lbl">× ease-in（もたつく）</span><div class="mo-lane ein"><i></i></div><span class="mo-lbl">○ ease-out（キビキビ）</span><div class="mo-lane eout"><i></i></div></div>', tags:['イージング','比較'],
