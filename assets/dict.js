@@ -648,6 +648,8 @@ function render(cfg){
 
   const lvf = levelFilter({ main, panels, tabBtns, rerun:() => runSearch(tb.input.value) });   // 初心者向け／発展のしぼり込み
   if (lvf) main.prepend(lvf.bar);
+  const fcf = facetFilter({ main, panels, tabBtns, cfg, file:location.pathname.split('/').pop() || 'index.html', lvf, rerun:() => runSearch(tb.input.value) });   // 札（手ざわり・用途など）でしぼり込む
+  if (fcf) (lvf ? lvf.bar.after(fcf.bar) : main.prepend(fcf.bar));
   document.body.append(hero, nav, main, related(), nextBook(), footer(), toTop());
   tabEdges();
   markArrows(document.body);
@@ -701,6 +703,7 @@ function render(cfg){
       document.querySelectorAll('.nohit').forEach(x => x.classList.remove('nohit'));
       select(active);
       if (lvf) lvf.searched([]);
+      if (fcf) fcf.searched([]);
       return;
     }
     main.classList.add('searching');
@@ -710,7 +713,7 @@ function render(cfg){
       p.panel.querySelectorAll('.sec').forEach(sec => {
         let sHit = false;
         sec.querySelectorAll('.item, tbody tr').forEach(it => {
-          const ok = terms.every(t => it.dataset.s.includes(t)) && (!lvf || lvf.shows(it));
+          const ok = terms.every(t => it.dataset.s.includes(t)) && (!lvf || lvf.shows(it)) && (!fcf || fcf.shows(it));
           it.classList.toggle('nohit', !ok);
           if (ok) sHit = true;
         });
@@ -722,6 +725,7 @@ function render(cfg){
     });
     main.classList.toggle('allmiss', !any);
     if (lvf) lvf.searched(terms);
+    if (fcf) fcf.searched(terms);
   }
   // 一覧ページの横断検索から来たとき（?q=…）は、その言葉で検索した状態で開く。URL の ?q= は残さない
   try{
@@ -1106,6 +1110,126 @@ function checkedLine(x){
     x.verify ? h('span', { class:'verify' }, '確認の程度：' + x.verify) : null);
 }
 function annotate(tabs, map){ const strip2 = (s) => String(s || '').replace(/<[^>]+>/g, '').trim(); const left = new Set(Object.keys(map)); tabs.forEach(t => (t.sections || []).forEach(s => { const sk = strip2(s.title); if (s.table && map[sk]){ Object.assign(s, map[sk]); left.delete(sk); } (s.items || []).forEach(it => { const k = strip2(it.name); if (map[k]){ Object.assign(it, map[k]); left.delete(k); } }); })); left.forEach(k => console.warn('annotate: 項目が見つかりません', k)); }
-window.VD = { UPDATED, META, fmtDate, REPO, REPORT_URL, render, switcher, h, copyText, copyBtn, codeBlock, toast, loop, canvas, annotate, DICTS, EXTRA, GROUPS, PARTS, partOf, dictOf, partBadge, toggleTheme, tone, toneStyle, contrast, setAccent, assignLevels, LEVEL_NAME, levelBadge, readLevel, saveLevel,
+/* ---- 札でしぼり込む（手ざわり・用途など） ----
+   辞典ごとの対応表は window.VD_FACETS['ページのファイル名']（または cfg.facets）。書いていない辞典では何も出さない。
+   形：{ title:'しぼり込みの題', groups:[{ id, label, options:[['札の名前', '短い説明'], …] }], items:{ '項目の名前':['札', …] } }
+     項目は名前（見出しの文字。タグを除く）で見分ける。札の名前は、すべての組の中で重ならないようにする。
+   画面：組ごとに「すべて」と札のラジオボタンを並べる。組の中では1つ、組どうしは「かつ」で絞る。選んだものは覚えない。
+     札の言葉は項目の検索用の文字にも足す（「弾む」で検索しても当たる）。
+   段階のしぼり込み（levelFilter）・ページの中の検索と一緒に使える。段階の部品には手を入れず、ctx.lvf.shows を読むだけ。
+   render の中では、①levelFilter のあとに facetFilter を置く、②検索で shows を使い、最後に searched を呼ぶ、の2か所だけ。
+   点検：assignFacets が、名前で当たらない項目と知らない札を返す（node tools/check.js の 8）。 */
+const fcKey = (s) => lvKey(s);
+function facetsOf(cfg, file){
+  const ok = (x) => x && typeof x === 'object' && Array.isArray(x.groups) ? x : null;
+  const F = typeof window !== 'undefined' && window.VD_FACETS && typeof window.VD_FACETS === 'object' ? window.VD_FACETS : {};
+  return ok(cfg && cfg.facets) || ok(F[file]);
+}
+// 対応表を項目に当てはめる。戻り値：{ hit（札の付いた項目の数）, per（札ごとの項目の数）, unused（当たらない項目名）, unknown（知らない札） }
+function assignFacets(cfg, file){
+  const F = facetsOf(cfg, file), out = { hit:0, per:{}, unused:[], unknown:[] };
+  if (!F) return null;
+  const known = new Set();
+  (F.groups || []).forEach(g => (g.options || []).forEach(o => { known.add(o[0]); out.per[o[0]] = 0; }));
+  const map = F.items || {}, seen = new Set();
+  (cfg.tabs || []).forEach(tab => (tab.sections || []).forEach(sec => (sec.items || []).forEach(it => {
+    const k = fcKey(it.name || it.en);
+    if (!k || !map[k]) return;
+    seen.add(k); out.hit++;
+    map[k].forEach(t => { if (known.has(t)) out.per[t]++; });
+  })));
+  Object.keys(map).forEach(k => {
+    if (!seen.has(k)) out.unused.push(k);
+    [].concat(map[k]).forEach(t => { if (!known.has(t)) out.unknown.push(k + ' → ' + t); });
+  });
+  return out;
+}
+// しぼり込みの部品。ctx = { main, panels, tabBtns, cfg, file, lvf（段階のしぼり込み。無ければ null）, rerun（検索をやり直す） }
+function facetFilter(ctx){
+  const F = facetsOf(ctx.cfg, ctx.file);
+  if (!F || !(F.groups || []).length) return null;
+  const map = F.items || {}, groupOf = {};
+  F.groups.forEach(g => (g.options || []).forEach(o => { groupOf[o[0]] = g.id; }));
+  const SEL = '.grid > .item, .table-wrap > table.data > tbody > tr';
+  const fmt = (n) => n.toLocaleString('ja-JP');
+  const all = [...ctx.main.querySelectorAll(SEL)];
+  // 項目の見出しから札を探して、要素に覚える。札の言葉は検索用の文字にも足す
+  all.forEach(el => {
+    const h4 = el.querySelector('.item-head h4'), tags = h4 ? map[fcKey(h4.textContent)] : null;
+    el._fc = new Set(tags || []);
+    if (tags && el.dataset.s != null) el.dataset.s += ' ' + norm(tags.join(' '));
+  });
+  const tagged = all.filter(el => el._fc.size);
+  if (!tagged.length) return null;
+  const cur = {};   // 組の id → 選んだ札（「すべて」なら無し）
+  let terms = [];
+  const lvShows = (el) => !ctx.lvf || ctx.lvf.shows(el);
+  const active = () => Object.keys(cur).length > 0;
+  const shows = (el) => Object.keys(cur).every(g => el._fc && el._fc.has(cur[g]));
+  const radios = [], descs = {};
+  const uid = 'vd-fc-' + Math.random().toString(36).slice(2, 7);
+  const groups = F.groups.map(g => {
+    const d = h('p', { class:'fc-desc', id:uid + '-' + g.id });
+    descs[g.id] = d;
+    // 札の数（その組で項目がある札だけ出す）
+    const opts = (g.options || []).filter(o => tagged.some(el => el._fc.has(o[0])));
+    return h('fieldset', { class:'fc-group', 'aria-describedby':d.id }, h('legend', null, g.label),
+      h('div', { class:'fc-opts' }, [['', 'すべて', '']].concat(opts.map(o => [o[0], o[0], o[1]])).map(([v, t, tip]) => {
+        const r = h('input', { type:'radio', name:uid + '-' + g.id, value:v, onchange:() => { if (r.checked) set(g.id, v); } });
+        r._g = g.id; r._tip = tip || '';
+        radios.push(r);
+        const n = v ? tagged.filter(el => el._fc.has(v)).length : 0;
+        return h('label', null, r, h('span', null, t, n ? h('small', { 'aria-hidden':'true' }, String(n)) : null));
+      })), d);
+  });
+  const summaryNow = h('span', { class:'fc-now' });
+  const status = h('p', { class:'fc-status', 'aria-live':'polite' });
+  const note = h('p', { class:'fc-note', 'aria-live':'polite', hidden:true });
+  const clear = h('button', { type:'button', class:'fc-clear', hidden:true, onclick:() => { Object.keys(cur).forEach(k => delete cur[k]); changed(); const r = radios.find(x => x.checked) || radios[0]; if (r) r.focus(); } }, 'しぼり込みを外す');
+  const box = h('details', { class:'fc-box', open: matchMedia('(min-width: 641px)').matches },
+    h('summary', null, h('span', { class:'fc-title' }, F.title || '札でしぼり込む'), summaryNow),
+    h('div', { class:'fc-body' }, groups, h('div', { class:'fc-foot' }, status, clear), note));
+  const bar = h('div', { class:'wrap fc-bar' }, box);
+  // タブごとの「この組み合わせの項目はありません」
+  const empties = ctx.panels.map(p => { const e = h('div', { class:'fc-empty', hidden:true }); const t = p.panel.querySelector('.panel-title'); if (t) t.after(e); return e; });
+  const label = () => Object.keys(cur).map(g => '「' + cur[g] + '」').join('かつ');
+  function set(g, v){ if (v) cur[g] = v; else delete cur[g]; changed(); }
+  function changed(){ if (ctx.rerun) ctx.rerun(); else paint(); }
+  function paint(){
+    const on = active();
+    radios.forEach(r => { r.checked = (cur[r._g] || '') === r.value; });
+    F.groups.forEach(g => { const r = radios.find(x => x._g === g.id && x.checked); descs[g.id].textContent = r && r._tip ? r.value + '：' + r._tip : ''; descs[g.id].hidden = !descs[g.id].textContent; });
+    if (on) ctx.main.dataset.fcf = '1'; else delete ctx.main.dataset.fcf;
+    all.forEach(el => el.classList.toggle('fc-out', on && !shows(el)));
+    const per = ctx.panels.map((p, i) => {
+      const list = [...p.panel.querySelectorAll(SEL)], vis = list.filter(el => lvShows(el) && (!on || shows(el)));
+      const n = ctx.tabBtns[i] && ctx.tabBtns[i].querySelector('.n'); if (n) n.textContent = String(vis.length);
+      p.panel.querySelectorAll('.sec').forEach(s => s.classList.toggle('fc-out', on && ![...s.querySelectorAll(SEL)].some(el => lvShows(el) && shows(el))));
+      return vis.length;
+    });
+    const total = per.reduce((a, b) => a + b, 0);
+    empties.forEach((e, i) => {
+      e.hidden = !(on && !per[i]);
+      e.textContent = '';
+      if (e.hidden) return;
+      const others = per.map((n, j) => [n, j]).filter(x => x[0]);
+      e.append(h('p', null, `このタブには、${label()}の項目がありません。` + (others.length ? 'ほかのタブにあります：' : '')),
+        others.length ? h('ul', { class:'fc-jump' }, others.map(([n, j]) => h('li', null, h('button', { type:'button', onclick:() => { ctx.tabBtns[j].click(); ctx.tabBtns[j].focus(); } }, strip(ctx.panels[j].tab.label) + ' ' + fmt(n) + ' 件')))) : null);
+    });
+    summaryNow.textContent = on ? '：' + Object.keys(cur).map(g => cur[g]).join(' × ') + '（' + fmt(total) + ' 件）' : '';
+    status.textContent = on ? `${label()}に当たる ${fmt(total)} 項目を表示しています。` : `札の付いた項目は ${fmt(tagged.length)} 件です。`;
+    clear.hidden = !on;
+    // 検索の結果のうち、札のしぼり込みで隠れている数を知らせる
+    note.textContent = '';
+    const miss = on && terms.length ? all.filter(el => lvShows(el) && !shows(el) && terms.every(w => (el.dataset.s || '').includes(w))).length : 0;
+    note.hidden = !miss;
+    if (miss) note.append(`${label()}だけを表示しています。ほかの項目にも ${fmt(miss)} 件当たっています。`,
+      h('button', { type:'button', class:'fc-all', onclick:() => clear.click() }, 'しぼり込みを外す'));
+  }
+  function searched(t){ terms = t || []; paint(); }
+  paint();
+  return { bar, shows:(el) => !active() || shows(el), searched, set };
+}
+window.VD = { UPDATED, META, fmtDate, REPO, REPORT_URL, render, switcher, h, copyText, copyBtn, codeBlock, toast, loop, canvas, annotate, DICTS, EXTRA, GROUPS, PARTS, partOf, dictOf, partBadge, toggleTheme, tone, toneStyle, contrast, setAccent, assignLevels, assignFacets, facetFilter, LEVEL_NAME, levelBadge, readLevel, saveLevel,
   FAV_KEY, favList, favSave, favClean, favKey, favHref, favTopLink };
 })();
