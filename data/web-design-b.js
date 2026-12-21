@@ -114,7 +114,7 @@ TABS.push({
 /* ---------- テキストエフェクト ---------- */
 TABS.push({
   id:'text', label:'テキストエフェクト', icon:'Aa',
-  intro:'見出しやキャッチコピーを印象的に見せる文字の演出。本文には使わず、<b>見出し・数字・キャッチコピーだけ</b>に絞ると効果的です。',
+  intro:'見出しやキャッチコピーを印象的に見せる文字の演出。本文には使わず、<b>見出し・数字・キャッチコピーだけ</b>に絞ると効果的です。 文字を分けて動かすときの<b>作り方と注意</b>（日本語の分け方・読める時間・読み上げ・数字の幅）は <a href="motion.html#enter">モーション辞典の「出現・退場」</a> の「文字を動かすとき」へ。',
   sections:[
     { title:'動く文字', items:[
       { name:'タイプライター', en:'typewriter effect', demo:'<div class="t-type"><span class="tx"></span><span class="caret"></span></div>', tags:['定番','AI・チャット感'],
