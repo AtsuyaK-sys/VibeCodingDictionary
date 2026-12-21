@@ -152,6 +152,22 @@ TABS.push({ id:'interp', label:'補間とイージング', icon:'〰',
         prompt:'このコードで「位置 += (目標 − 位置) × 0.1」としているマウス追従を、フレームレートに依存しない形（係数 = 1 − Math.exp(−速さ × 経過秒数)）に直して。経過秒数は requestAnimationFrame のタイムスタンプから計算して。',
         code:'let last = performance.now();\nfunction tick(now) {\n  const dt = Math.min(0.05, (now - last) / 1000);  // 秒。タブ復帰時の大きな飛びを抑える\n  last = now;\n  const k = 1 - Math.exp(-12 * dt);                 // 12 ＝ 追いかける速さ\n  pos.x += (target.x - pos.x) * k;\n  pos.y += (target.y - pos.y) * k;\n  requestAnimationFrame(tick);\n}\nrequestAnimationFrame(tick);' },
     ], null, true),
+    { title:'名前の付いたイージングの早見', note:'AI には「Material 3 の emphasized decelerate で」のように<b>名前</b>で頼めます。表の M3 は Material 3（Google のデザインの決まり）、Motion は Framer Motion の今の名前です。値も一緒に書くと、確実に同じ動きになります。Material 3 は長さにも名前があり、short1〜4 が 50〜200ms、medium1〜4 が 250〜400ms、long1〜4 が 450〜600ms（どれも 50ms きざみ）、extra-long1〜4 が 700〜1000ms（100ms きざみ）です。「ばね」タブの「名前で選んで比べる」で、選んで動かして比べられます。',
+      table:{ head:['名前', '値', '向いている場面'], rows:[
+        ['<code>ease</code>（CSS）', 'cubic-bezier(0.25, 0.1, 0.25, 1)', 'CSS の transition で何も書かないときの値。途中で速くなり、終わりはゆっくり'],
+        ['<code>ease-in</code>（CSS）', 'cubic-bezier(0.42, 0, 1, 1)', 'ゆっくり始まり、速く終わる。画面の外へ出ていく動き'],
+        ['<code>ease-out</code>（CSS）', 'cubic-bezier(0, 0, 0.58, 1)', '速く始まり、ゆっくり止まる。画面に現れる動き'],
+        ['<code>ease-in-out</code>（CSS）', 'cubic-bezier(0.42, 0, 0.58, 1)', '始めと終わりがゆっくり。画面の中で場所を移る動き'],
+        ['<code>linear</code>（CSS）', 'linear(0, 1)。cubic-bezier(0, 0, 1, 1) と同じ', 'ずっと同じ速さ。回り続ける読み込みの印、色の移り変わり'],
+        ['M3 standard', 'cubic-bezier(0.2, 0, 0, 1)', '画面の中で始まって終わる、ふだんの動き'],
+        ['M3 standard decelerate', 'cubic-bezier(0, 0, 0, 1)', 'ふだんの動きで、画面に入ってくるとき'],
+        ['M3 standard accelerate', 'cubic-bezier(0.3, 0, 1, 1)', 'ふだんの動きで、画面から出ていくとき'],
+        ['M3 emphasized', 'Web の部品（Material Web）：cubic-bezier(0.2, 0, 0, 1)（standard と同じ値）。Android：2つの曲線をつないだ path（M 0,0 C 0.05, 0, 0.133333, 0.06, 0.166666, 0.4 C 0.208333, 0.82, 0.25, 1, 1, 1）', 'Material 3 らしさを出す、目立つ動き（画面の中で始まって終わる）'],
+        ['M3 emphasized decelerate', 'cubic-bezier(0.05, 0.7, 0.1, 1)', '目立つ動きで、画面に入ってくるとき'],
+        ['M3 emphasized accelerate', 'cubic-bezier(0.3, 0, 0.8, 0.15)', '目立つ動きで、画面から出ていくとき'],
+        ['M3 legacy', 'cubic-bezier(0.4, 0, 0.2, 1)', '前からある Material の曲線（legacy は「昔からの」）。古い画面と動きをそろえるとき'],
+        ['Motion の既定', 'ease: [0.25, 0.1, 0.35, 1]・0.3秒', 'transition を書かないとき、透明度や色などに使われる。CSS の ease より少しなだらか'],
+      ] } },
     S('補間とイージングの用語', [
       T('lerp（線形補間）', 'Linear interpolation', 'a + (b − a) × t。2つの値の間を割合で取る。', null, ['基本']),
       T('逆補間', 'Inverse lerp', '(v − a) / (b − a)。値が範囲のどのあたりか（0〜1）を求める。'),
@@ -258,6 +274,59 @@ TABS.push({ id:'spring', label:'ばね', icon:'🌀',
     ], null, true),
     { title:'ばねの設定の目安', note:'ライブラリによって数値の意味（単位）が少しずつ違います。まず<b>プリセット</b>から選び、少しずつ調整するのが近道です。',
       table:{ head:['印象', '硬さ', '減衰', '向いている'], rows:[['ふわっと', '低め（100〜200）', '中（15〜20）', 'モーダル・パネルの出現'], ['キビキビ', '高め（400〜600）', '高め（30〜40）', 'ボタン・トグル・タブ切り替え'], ['弾む', '中（250〜350）', '低め（6〜10）', 'いいね・通知のバッジ・遊び心'], ['どっしり', '中', '中', '重さ（mass）を上げて大きな物に']] } },
+    { title:'名前の付いたばねの早見', note:'硬さ（stiffness・tension）と減衰（damping・friction）は、ライブラリで呼び名が違っても同じ意味です。数値はどれも重さ（mass）1 のとき。SwiftUI は硬さの代わりに<b>長さ（duration）と弾み（bounce）</b>で書きます。react-spring は <code>config.gentle</code> のように書き、Motion は Framer Motion の今の名前です。既定の値はライブラリの版で変わることがあるので、使っている版の文書も見てください。',
+      table:{ head:['名前', '値', '向いている場面'], rows:[
+        ['SwiftUI <code>.spring</code>', '.spring(duration:bounce:)。既定は duration 0.5・bounce 0', '長さ（秒）と弾みの2つで決めたいとき。bounce は 0 で行き過ぎず、1 に近いほど弾み、マイナス（−1 まで）はさらにゆっくり近づく'],
+        ['SwiftUI <code>.smooth</code>', 'duration 0.5・bounce 0', '弾ませずに、なめらかに止めたいとき'],
+        ['SwiftUI <code>.snappy</code>', 'duration 0.5・bounce 0.15', '少しだけ弾む、キビキビした動き'],
+        ['SwiftUI <code>.bouncy</code>', 'duration 0.5・bounce 0.3', 'はっきり弾む。楽しさを出したいとき'],
+        ['SwiftUI の換算の例', 'Spring(duration: 0.5, bounce: 0.3) は mass 1・stiffness 157.9・damping 17.6', '硬さと減衰で書くライブラリに移すとき'],
+        ['react-spring <code>default</code>', 'tension 170・friction 26', '何も書かないときの値。迷ったらこれ'],
+        ['react-spring <code>gentle</code>', 'tension 120・friction 14', 'やわらかく、少し弾む'],
+        ['react-spring <code>wobbly</code>', 'tension 180・friction 12', 'よく揺れる。遊び心を出したいとき'],
+        ['react-spring <code>stiff</code>', 'tension 210・friction 20', '速く動いて、しっかり止まる'],
+        ['react-spring <code>slow</code>', 'tension 280・friction 60', 'ゆっくり近づき、弾まない'],
+        ['react-spring <code>molasses</code>', 'tension 280・friction 120', 'とてもゆっくり（molasses は「糖みつ」）'],
+        ['Motion の既定（x・y・回転）', 'stiffness 500・damping 25', 'transition を書かないときの、位置や回転の動き。少しだけ弾む'],
+        ['Motion の既定（scale）', 'stiffness 550・damping 30。目標が 0 のときは damping 2√550（約 46.9）', 'transition を書かないときの大きさの変化。0 に縮めるときは行き過ぎない'],
+      ] } },
+    C('名前で選んで比べる', [
+      { name:'イージングとばねを名前で比べる', en:'Named easing & spring presets', h:560, tags:['体験','比べる'], wide:true,
+        demo:'<div class="kt"><div class="mm-cv" style="min-height:90px"></div>' + ['a', 'b'].map((k, i) => `<div class="kt-row"><b style="color:var(--${i ? 'bad' : 'accent'})">${k.toUpperCase()}</b><select class="kt-in p${k}" aria-label="${k.toUpperCase()} の動き" style="flex:1;min-width:0"></select></div><div style="position:relative;height:52px;flex:none;border-radius:10px;background:var(--surface-2);border:1px solid var(--border)"><div class="mm-box b${k}" style="position:absolute;left:4px;top:3px${i ? ';background:var(--bad)' : ''}"></div></div>`).join('') + '<div class="kt-row"><button type="button" class="kt-btn pri go">▶ 2つ同時に動かす</button></div><div class="mm-f out"></div></div>',
+        init:(el) => { const c = cv(el), g = c.ctx, RM = matchMedia('(prefers-reduced-motion: reduce)').matches, ED = .5;
+          // 名前・種類（e＝cubic-bezier、a＝SwiftUI の duration と bounce、s＝硬さと減衰）・値
+          const NP = [['ease（CSS）', 'e', [.25, .1, .25, 1]], ['ease-out（CSS）', 'e', [0, 0, .58, 1]], ['ease-in-out（CSS）', 'e', [.42, 0, .58, 1]], ['M3 standard', 'e', [.2, 0, 0, 1]], ['M3 standard decelerate', 'e', [0, 0, 0, 1]], ['M3 emphasized decelerate', 'e', [.05, .7, .1, 1]],
+            ['SwiftUI .smooth', 'a', [.5, 0]], ['SwiftUI .snappy', 'a', [.5, .15]], ['SwiftUI .bouncy', 'a', [.5, .3]],
+            ['react-spring default', 's', [170, 26]], ['react-spring gentle', 's', [120, 14]], ['react-spring wobbly', 's', [180, 12]], ['react-spring stiff', 's', [210, 20]], ['react-spring slow', 's', [280, 60]], ['Motion の既定（x・y）', 's', [500, 25]]];
+          const sel = { a:$(el, '.pa'), b:$(el, '.pb') }; Object.values(sel).forEach(s => { s.innerHTML = NP.map((p, i) => `<option value="${i}">${esc(p[0])}</option>`).join(''); });
+          sel.a.value = 5; sel.b.value = 7;
+          const bez = (p, s) => { const u = 1 - s; return [3 * u * u * s * p[0] + 3 * u * s * s * p[2] + s ** 3, 3 * u * u * s * p[1] + 3 * u * s * s * p[3] + s ** 3]; };
+          // ばね：SwiftUI は 硬さ＝(2π÷duration)²、減衰比＝1−bounce に直す（Apple の例 0.5・0.3 → 157.9・17.6 と同じになる）
+          const kc = (p) => p[1] === 'a' ? [(2 * Math.PI / p[2][0]) ** 2, 4 * Math.PI * (1 - p[2][1]) / p[2][0]] : p[2];
+          const info = (p) => { if (p[1] === 'e') return { T:ED, pts:Array.from({ length:61 }, (_, i) => bez(p[2], i / 60)).map(([x, y]) => [x * ED, y]) };
+            const [k, cc] = kc(p), cur = springCurve(k, cc, 1, 3); let n = cur.length - 1; while (n > 0 && Math.abs(cur[n]) < .002) n--;
+            const T = Math.max(.2, (n + 1) / 240); return { T, pts:cur.slice(0, n + 2).filter((_, i) => i % 4 === 0).map((x, i) => [i * 4 / 240, 1 - x]).concat([[T, 1]]) }; };
+          const txt = (p) => p[1] === 'e' ? `cubic-bezier(${p[2].join(', ')})・${ED * 1000}ms` : p[1] === 'a' ? `duration ${p[2][0]}・bounce ${p[2][1]}` : p[0].startsWith('react') ? `tension ${p[2][0]}・friction ${p[2][1]}・mass 1` : `stiffness ${p[2][0]}・damping ${p[2][1]}・mass 1`;
+          const draw = () => { const A = NP[sel.a.value], B = NP[sel.b.value], IA = info(A), IB = info(B), TM = Math.max(IA.T, IB.T), m = 22, W = c.w - m - 8, H = c.h - 22, X = (t) => m + t / TM * W, Y = (v) => 6 + H - (v + .15) / 1.5 * H;
+            g.clearRect(0, 0, c.w, c.h); g.strokeStyle = c.bd; g.lineWidth = 1; g.setLineDash([4, 4]); [0, 1].forEach(v => { g.beginPath(); g.moveTo(m, Y(v)); g.lineTo(m + W, Y(v)); g.stroke(); }); g.setLineDash([]);
+            g.fillStyle = c.mut; g.font = '10px monospace'; g.fillText('0', 4, Y(0) + 3); g.fillText('1', 4, Y(1) + 3); g.fillText(`${f2(TM)}秒`, m + W - 40, c.h - 4);
+            [[IA, c.acc], [IB, c.bad]].forEach(([I, col]) => { g.strokeStyle = col; g.lineWidth = 2.5; g.beginPath(); I.pts.forEach(([t, v], i) => i ? g.lineTo(X(t), Y(v)) : g.moveTo(X(t), Y(v))); g.stroke(); });
+            $(el, '.out').innerHTML = `A：<b>${esc(A[0])}</b>　${txt(A)}　（止まるまで 約${f2(IA.T, 2)}秒）\nB：<b>${esc(B[0])}</b>　${txt(B)}　（止まるまで 約${f2(IB.T, 2)}秒）`; };
+          const run = () => { ['a', 'b'].forEach(k => { const b = $(el, '.b' + k), dist = b.parentElement.clientWidth - 52, p = NP[sel[k].value]; b.getAnimations().forEach(a => a.cancel());
+            if (RM){ b.style.transform = `translateX(${dist}px)`; return; } b.style.transform = '';
+            if (p[1] === 'e'){ b.animate([{ transform:'translateX(0)' }, { transform:`translateX(${dist}px)` }], { duration:ED * 1000, easing:`cubic-bezier(${p[2].join(',')})`, fill:'forwards' }); return; }
+            // ばねは 1/60 秒ごとの位置を keyframes にして el.animate で動かす（見本の速さの切り替えが効く）
+            const [k2, c2] = kc(p), cur = springCurve(k2, c2, 1, 3), T = info(p).T, N = Math.ceil(T * 60), fr = [];
+            for (let i = 0; i <= N; i++){ const x = i === N ? 0 : cur[Math.min(cur.length - 1, Math.round(i / N * T * 240))]; fr.push({ transform:`translateX(${(1 - x) * dist}px)`, offset:i / N }); }
+            b.animate(fr, { duration:T * 1000, easing:'linear', fill:'forwards' }); }); };
+          Object.values(sel).forEach(s => s.addEventListener('change', () => { draw(); ['a', 'b'].forEach(k => { const b = $(el, '.b' + k); b.getAnimations().forEach(a => a.cancel()); b.style.transform = ''; }); }));
+          $(el, '.go').onclick = run; c.redraw = draw; draw(); },
+        desc:'早見表の名前から2つ選び、同じ箱を同じ距離だけ動かして比べます。上のグラフは、横が時間、縦が進み（0 から 1）です。イージングは長さを 500ms にそろえています。ばねは長さを決めず、硬さと減衰で動くので、名前によって<b>止まるまでの時間</b>が変わります。1 の線より上に出るのは、行き過ぎて戻る（弾む）動きです。',
+        prompt:'このアプリの動きを名前でそろえたい。画面に現れる物は Material 3 の emphasized decelerate（cubic-bezier(0.05, 0.7, 0.1, 1)、500ms）、ボタンの反応は SwiftUI の .snappy（duration 0.5・bounce 0.15）のようなばねにして。値は CSS 変数と1つの設定ファイルにまとめ、動きを減らす設定のときは動かさずに切り替えて。',
+        code:':root {\n  /* CSS の標準 */\n  --ease-out: cubic-bezier(0, 0, 0.58, 1);\n  /* Material 3 */\n  --md-standard: cubic-bezier(0.2, 0, 0, 1);\n  --md-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);\n  --md-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);\n}\n.sheet.open { transition: transform 500ms var(--md-emphasized-decelerate); }\n\n// react-spring の名前付きの設定（tension 120・friction 14）\nimport { useSpring, config } from \'@react-spring/web\';\nconst style = useSpring({ y: open ? 0 : 40, config: config.gentle });',
+        recipe:[['時間', 'イージングは 500ms。ばねは止まるまで（.snappy は約0.6秒）'], ['イージング', 'A：emphasized decelerate <code>cubic-bezier(0.05, 0.7, 0.1, 1)</code>／B：.snappy（duration 0.5・bounce 0.15）'], ['動く量', 'translateX 0 → 枠の幅 − 52px']],
+        reduce:'箱は動かさずに終わりの位置へすぐ置き、違いは上のグラフ（時間と進みの線）だけで見せる。' },
+    ], null, true),
     S('ばねの用語', [
       T('ばね（スプリング）アニメーション', 'Spring animation', '時間ではなく物理（硬さ・減衰・重さ）で決める動き。', null, ['定番']),
       T('硬さ', 'Stiffness (k)', '目標へ引き戻す力の強さ。大きいほど速く動く。'),
@@ -270,4 +339,9 @@ TABS.push({ id:'spring', label:'ばね', icon:'🌀',
       T('Framer Motion / react-spring', 'Spring libraries', 'React でばねのアニメーションを簡単に書けるライブラリ。'),
     ]),
   ]});
+VD.annotate(TABS, {
+  '名前の付いたイージングの早見': { source:[['MDN（<easing-function>）', 'https://developer.mozilla.org/en-US/docs/Web/CSS/easing-function'], ['W3C CSS Easing Functions Level 1', 'https://www.w3.org/TR/css-easing-1/'], ['Material Web のトークン（md-sys-motion）', 'https://github.com/material-components/material-web/blob/main/tokens/versions/v0_192/_md-sys-motion.scss'], ['Material Components for Android（Motion）', 'https://github.com/material-components/material-components-android/blob/master/docs/theming/Motion.md'], ['Motion のソース（default-transitions.ts、v15.0.3）', 'https://github.com/motiondivision/motion/blob/v15.0.3/packages/motion-dom/src/animation/utils/default-transitions.ts']], checked:'2026年12月21日', verify:'Material 3 の値は、m3.material.io のページを道具で読めなかったため、Google が公開している Material 3 の部品（Web・Android）の値で確かめました。' },
+  '名前の付いたばねの早見': { source:[['Apple Developer（Animation.spring）', 'https://developer.apple.com/documentation/swiftui/animation/spring(duration:bounce:blendduration:)'], ['Apple Developer（Animation.snappy）', 'https://developer.apple.com/documentation/swiftui/animation/snappy(duration:extrabounce:)'], ['Apple Developer（Animation.bouncy）', 'https://developer.apple.com/documentation/swiftui/animation/bouncy(duration:extrabounce:)'], ['Apple Developer（Animation.smooth）', 'https://developer.apple.com/documentation/swiftui/animation/smooth(duration:extrabounce:)'], ['Apple Developer（Spring）', 'https://developer.apple.com/documentation/swiftui/spring'], ['react-spring（Config）', 'https://www.react-spring.dev/docs/advanced/config'], ['react-spring のソース（constants.ts）', 'https://github.com/pmndrs/react-spring/blob/main/packages/core/src/constants.ts'], ['Motion のソース（default-transitions.ts、v15.0.3）', 'https://github.com/motiondivision/motion/blob/v15.0.3/packages/motion-dom/src/animation/utils/default-transitions.ts']], checked:'2026年12月21日' },
+  'イージングとばねを名前で比べる': { source:[['Apple Developer（Spring）', 'https://developer.apple.com/documentation/swiftui/spring']], checked:'2026年12月21日', verify:'SwiftUI のばねは、duration と bounce を硬さと減衰に直して動かしています。直し方は Apple の例（0.5・0.3 → 157.9・17.6）と同じ値になることを確かめた物で、Apple が式を示しているわけではありません。' },
+});
 })();
