@@ -1,0 +1,83 @@
+/* モーション辞典：アニメーションの原則を UI に当てはめる（data/motion-c.js の「動きの調整・コツ」タブ）
+   左右に「なし／あり」を並べる枠は motion.css の .mo-cmp を使い、ここでは中身の部品だけを書く。
+   どの見本も CSS の animation なので、見本の速さの切り替え（0.5倍・0.25倍）と一時停止が効く。 */
+.mp-cmp > div{ padding:30px 8px 8px; overflow:hidden; }   /* 入ってくる途中の部品が、となりの列にかからないように */
+.mp-cmp > div > :not(.tag){ max-width:100%; }
+
+/* ステージング：小さな画面の上にダイアログを出す */
+.mp-scr{ position:relative; width:112px; height:84px; border-radius:10px; overflow:hidden; background:var(--surface); border:1px solid var(--border); }
+.mp-scr .ln{ display:block; height:7px; margin:9px 10px 0; border-radius:4px; background:color-mix(in srgb, var(--text) 18%, transparent); }
+.mp-scr .ln.s{ width:50%; }
+.mp-scr .scrim{ position:absolute; inset:0; background:rgb(15 23 42 / .55); opacity:0; animation:mpScrim 3s cubic-bezier(.2,.8,.2,1) infinite; }
+.mp-scr .badge{ position:absolute; right:7px; top:5px; width:10px; height:10px; border-radius:50%; background:#ef4444; animation:mpBadge 3s cubic-bezier(.2,.8,.2,1) infinite; }
+.mp-scr .toast{ position:absolute; left:8px; right:8px; bottom:6px; height:12px; border-radius:6px; background:#f59e0b; opacity:0; animation:mpToast 3s cubic-bezier(.2,.8,.2,1) infinite; }
+.mp-scr .dlg{ position:absolute; left:calc(50% - 34px); top:calc(50% - 20px); width:68px; height:40px; border-radius:8px; background:var(--surface); border:1px solid var(--border); box-shadow:0 8px 20px rgb(0 0 0 / .25); opacity:0; animation:mpDlg 3s cubic-bezier(.2,.8,.2,1) infinite; }
+.mp-scr .dlg::before{ content:""; position:absolute; left:8px; right:8px; top:9px; height:6px; border-radius:3px; background:var(--accent); }
+.mp-scr .dlg::after{ content:""; position:absolute; left:8px; width:50%; top:21px; height:5px; border-radius:3px; background:color-mix(in srgb, var(--text) 25%, transparent); }
+@keyframes mpScrim{ 0%,12%{ opacity:0; } 22%,85%{ opacity:1; } 92%,100%{ opacity:0; } }
+@keyframes mpDlg{ 0%,15%{ opacity:0; transform:scale(.95); } 25%,85%{ opacity:1; transform:none; } 92%,100%{ opacity:0; transform:scale(.95); } }
+@keyframes mpToast{ 0%,15%{ opacity:0; transform:translateY(12px); } 25%,85%{ opacity:1; transform:none; } 92%,100%{ opacity:0; transform:none; } }
+@keyframes mpBadge{ 0%,15%,35%,100%{ transform:none; } 20%,30%{ transform:scale(1.5); } }
+
+/* フォロースルー：カードが止まったあと、中の行が少し遅れて止まる */
+.mp-card{ width:100px; padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); box-shadow:0 8px 20px rgb(0 0 0 / .15); animation:mpCard 2.6s cubic-bezier(.2,.8,.2,1) infinite; }
+.mp-card b{ display:block; height:18px; border-radius:6px; background:var(--accent); }
+.mp-card i{ display:block; height:7px; margin-top:8px; border-radius:4px; background:color-mix(in srgb, var(--text) 22%, transparent); }
+.mp-card i:last-child{ width:65%; }
+.mp-card.ft b, .mp-card.ft i{ animation:mpFollow 2.6s cubic-bezier(.2,.8,.2,1) infinite; animation-delay:calc(var(--i, 0) * 60ms); }
+@keyframes mpCard{ 0%{ opacity:0; transform:translateX(-36px); } 15%,85%{ opacity:1; transform:none; } 95%,100%{ opacity:0; transform:none; } }
+@keyframes mpFollow{ 0%{ transform:translateX(-18px); } 15%{ transform:translateX(-3px); } 22%{ transform:translateX(3px); } 30%,100%{ transform:none; } }
+
+/* スローイン・スローアウト：一定の速さと、だんだん速く・だんだん遅く */
+.mp-lane{ position:relative; width:110px; height:16px; border-radius:8px; background:color-mix(in srgb, var(--stage-ink) 12%, transparent); }
+.mp-lane i{ position:absolute; left:1px; top:1px; width:14px; height:14px; border-radius:50%; background:var(--accent); animation:mpSlide 1.2s infinite alternate; }
+.mp-lane.lin i{ animation-timing-function:linear; }
+.mp-lane.eio i{ animation-timing-function:ease-in-out; }
+@keyframes mpSlide{ to{ transform:translateX(94px); } }
+
+/* アーク：横と縦に別のイージングを付けると、弧を描く */
+.mp-arc{ position:relative; width:110px; height:84px; }
+.mp-arc .goal{ position:absolute; right:0; top:0; box-sizing:border-box; width:24px; height:24px; border-radius:7px; border:2px dashed color-mix(in srgb, var(--stage-ink) 45%, transparent); }
+.mp-arc .x{ position:absolute; left:2px; bottom:2px; width:20px; height:20px; animation:mpArcX 2.4s linear infinite; }
+.mp-arc .x i{ display:block; width:20px; height:20px; border-radius:6px; background:var(--accent); opacity:0; animation:mpArcY 2.4s linear infinite; }
+.mp-arc.ar .x i{ animation-timing-function:cubic-bezier(.2,.8,.4,1); }
+@keyframes mpArcX{ 0%,10%{ transform:none; } 50%,100%{ transform:translateX(86px); } }
+@keyframes mpArcY{ 0%{ opacity:0; transform:none; } 6%,10%{ opacity:1; transform:none; } 50%,62%{ opacity:1; transform:translateY(-60px) scale(.6); } 72%,100%{ opacity:0; transform:translateY(-60px) scale(.6); } }
+
+/* セカンダリーアクション：ハートに、はじける粒と数字の入れかわりを添える */
+.mp-like{ display:flex; align-items:center; gap:8px; padding:6px 12px; border-radius:999px; background:var(--surface); border:1px solid var(--border); color:var(--text); font:700 14px/1 var(--font); }
+.mp-like .hz{ position:relative; display:grid; place-items:center; width:20px; height:20px; font-size:18px; line-height:1; color:#64748b; animation:mpHeart 2.6s cubic-bezier(.2,.8,.2,1) infinite; }
+.mp-like .hz i{ position:absolute; left:calc(50% - 2.5px); top:calc(50% - 2.5px); width:5px; height:5px; border-radius:50%; background:#e11d48; opacity:0; animation:mpBurst 2.6s cubic-bezier(.2,.8,.2,1) infinite; }
+.mp-like .ct{ display:block; height:14px; overflow:hidden; font-variant-numeric:tabular-nums; }
+.mp-like .ct .r{ display:flex; flex-direction:column; animation:mpCountJump 2.6s infinite; }
+.mp-like.sa .ct .r{ animation:mpCountRoll 2.6s cubic-bezier(.2,.8,.2,1) infinite; }
+.mp-like .ct b{ display:block; height:14px; line-height:14px; }
+@keyframes mpHeart{ 0%,20%{ color:#64748b; transform:none; } 27%{ color:#e11d48; transform:scale(1.25); } 35%,85%{ color:#e11d48; transform:none; } 92%,100%{ color:#64748b; transform:none; } }
+@keyframes mpBurst{ 0%,26%{ opacity:0; transform:rotate(var(--a)) translateY(-6px) scale(1); } 27%{ opacity:1; } 40%,100%{ opacity:0; transform:rotate(var(--a)) translateY(-17px) scale(.4); } }
+@keyframes mpCountJump{ 0%,26.9%{ transform:none; } 27%,91.9%{ transform:translateY(-14px); } 92%,100%{ transform:none; } }
+@keyframes mpCountRoll{ 0%,26%{ transform:none; } 33%,91.9%{ transform:translateY(-14px); } 92%,100%{ transform:none; } }
+
+/* 誇張：保存できた印を、一瞬だけ大きくして戻す */
+.mp-save{ display:flex; align-items:center; gap:8px; padding:8px 12px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:var(--text); font:700 13px/1 var(--font); white-space:nowrap; }
+.mp-save .ic{ display:grid; place-items:center; width:24px; height:24px; border-radius:7px; background:#94a3b8; color:#fff; font-size:14px; line-height:1; animation:mpIc 2.6s cubic-bezier(.2,.8,.2,1) infinite; }
+.mp-save .ck{ display:block; opacity:0; animation:mpCk 2.6s cubic-bezier(.2,.8,.2,1) infinite; }
+.mp-save.ex .ic{ animation-name:mpIcX; }
+.mp-save.ex .ck{ animation-name:mpCkX; }
+@keyframes mpIc{ 0%,20%{ background:#94a3b8; } 27%,85%{ background:#15803d; } 92%,100%{ background:#94a3b8; } }
+@keyframes mpCk{ 0%,20%{ opacity:0; } 27%,85%{ opacity:1; } 92%,100%{ opacity:0; } }
+@keyframes mpIcX{ 0%,20%{ background:#94a3b8; transform:none; } 27%{ background:#15803d; transform:scale(1.15); } 36%,85%{ background:#15803d; transform:none; } 92%,100%{ background:#94a3b8; transform:none; } }
+@keyframes mpCkX{ 0%,20%{ opacity:0; transform:scale(.5) rotate(-12deg); } 27%{ opacity:1; transform:scale(1.25); } 36%,85%{ opacity:1; transform:none; } 92%,100%{ opacity:0; transform:none; } }
+
+/* とても狭い画面（幅 320px など）では、部品を少し小さくする */
+@media (max-width:380px){
+  .mp-cmp > div{ padding:30px 4px 6px; }
+  .mp-scr, .mp-arc{ width:100px; }
+  .mp-arc .x{ animation-name:mpArcXs; }
+  .mp-lane{ width:96px; }
+  .mp-lane i{ animation-name:mpSlideS; }
+  .mp-card{ width:90px; }
+  .mp-like{ gap:6px; padding:6px 9px; }
+  .mp-save{ gap:6px; padding:7px 9px; }
+}
+@keyframes mpArcXs{ 0%,10%{ transform:none; } 50%,100%{ transform:translateX(76px); } }
+@keyframes mpSlideS{ to{ transform:translateX(80px); } }
