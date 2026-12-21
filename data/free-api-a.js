@@ -141,7 +141,7 @@ TABS.push({
       API({ name:'MapLibre GL ＋ OpenFreeMap', host:'maplibre.org / openfreemap.org', free:'無料・キー不要', cors:'○', tags:['ベクター地図','おしゃれ'], url:'https://openfreemap.org/', try:false,
         desc:'ベクタータイルで<b>滑らかに拡大・回転・傾けられる</b>モダンな地図。OpenFreeMapはキー不要でスタイル付きの地図を提供。Google Maps風の見た目を無料で作れる。', prompt:'MapLibre GLとOpenFreeMapのlibertyスタイルで、3Dに傾けられる地図を表示して。' }),
       API({ name:'Google Maps Platform', host:'developers.google.com/maps', key:'必要（課金アカウント登録必須）', free:'APIごとに毎月の無料利用枠', cors:'○', tags:['△ 自動課金に注意','日本の情報が豊富'], url:'https://developers.google.com/maps', try:false,
-        desc:'最も情報が豊富な地図。店舗検索（Places）やルート案内も強力。ただし<b>クレジットカード登録が必須</b>で、無料枠を超えると課金される。予算アラートと割り当て上限の設定を忘れずに。' }),
+        desc:'最も情報が豊富な地図。店舗検索（Places）やルート案内も強力。ただし本番で使うには<b>請求先アカウント（Cloud Billing）の登録が必要</b>で、APIごとの毎月の無料枠を超えると課金される（試作だけなら、請求先を登録しない無料のデモ用キーもある）。予算アラートと割り当て上限の設定を忘れずに。' }),
     ]},
     { title:'住所・位置の変換', layout:'cards lg', items:[
       API({ name:'zipcloud（郵便番号→住所）', host:'zipcloud.ibsnet.co.jp', jp:true, free:'無料', cors:true, tags:['フォーム入力に必須'], url:'https://zipcloud.ibsnet.co.jp/doc/api',
@@ -215,5 +215,11 @@ TABS.push({
       { name:'livedoor 天気', en:'Weather Hacks', tags:['× 終了'], desc:'本家は終了。互換APIとして天気予報API（weather.tsukumijima.net）が個人運営で提供されている。' },
     ]},
   ]
+});
+
+VD.annotate(TABS, {
+  'Google Gemini API': { source:[['Gemini API の料金（Google AI Studio）', 'https://aistudio.google.com/docs/pricing'], ['Gemini API の提供終了の予定', 'https://aistudio.google.com/docs/deprecations']], checked:'2026年12月21日' },
+  'Anthropic Claude API': { source:[['Claude 料金（公式ドキュメント）', 'https://platform.claude.com/docs/en/about-claude/pricing']], checked:'2026年12月21日' },
+  'Google Maps Platform': { source:[['Google Maps Platform の料金と請求', 'https://developers.google.com/maps/billing-and-pricing/overview']], checked:'2026年12月21日' },
 });
 })();

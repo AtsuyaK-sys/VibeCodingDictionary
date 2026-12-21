@@ -172,7 +172,7 @@ TABS.push({
     { title:'株価・経済指標', layout:'rows', items:[
       API({ name:'Alpha Vantage', host:'alphavantage.co', key:'必要（無料）', free:'1日25回程度', cors:'○', url:'https://www.alphavantage.co/', desc:'米国株を中心とした株価・為替・暗号資産・経済指標。テクニカル指標の計算済みデータも。' }),
       API({ name:'Finnhub', host:'finnhub.io', key:'必要（無料）', free:'1分60回', cors:'○', url:'https://finnhub.io/', desc:'株価・企業ニュース・決算予定。WebSocketでリアルタイム価格（米国株）。' }),
-      API({ name:'J-Quants API', host:'jpx-jquants.com', key:'必要（登録）', jp:true, free:'無料プランは過去データ（数か月遅延）', url:'https://jpx-jquants.com/', desc:'日本取引所グループ公式の日本株データ（株価・財務・上場銘柄一覧）。無料プランは遅延データで、学習・分析の練習向き。' }),
+      API({ name:'J-Quants API', host:'jpx-jquants.com', key:'必要（登録）', jp:true, free:'無料プランは12週間遅れのデータ（利用は1年間まで）', url:'https://jpx-jquants.com/', desc:'日本取引所グループ公式の日本株データ（株価・財務・上場銘柄一覧）。無料プランは<b>12週間遅れ</b>のデータで、学習・分析の練習向き。' }),
       API({ name:'e-Stat（物価・家計調査など）', host:'e-stat.go.jp', key:'必要（無料）', jp:true, url:'https://www.e-stat.go.jp/api/', desc:'消費者物価指数・家計調査・賃金などの公的統計。家計簿アプリで「全国平均との比較」などに。（「日本の公共データ」タブも参照）' }),
     ]},
     { title:'決済（お金を受け取る）', layout:'rows', items:[
@@ -219,5 +219,9 @@ TABS.push({
         desc:'READMEに貼る「build passing」「version 1.2」などのバッジ画像。', code:'![badge](https://img.shields.io/badge/Vibe-Coding-6d4cff?style=for-the-badge)' }),
     ]},
   ]
+});
+
+VD.annotate(TABS, {
+  'J-Quants API': { source:[['J-Quants API ヘルプ（プラン）', 'https://jpx-jquants.com/ja/help/plan']], checked:'2026年12月21日' },
 });
 })();
