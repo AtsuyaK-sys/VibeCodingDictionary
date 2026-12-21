@@ -186,7 +186,7 @@ const META = {
   'html-css.html':{ updated:'2026-12-14', related:['accessibility.html', 'web-design.html', 'color-typography.html', 'errors.html', 'mobile-ui.html', 'deploy.html'] },
   'code-reading.html':{ updated:'2026-12-05', related:['security.html', 'ai-tools.html', 'glossary.html', 'errors.html', 'python.html', 'git-terminal.html'] },
   'web-basics.html':{ updated:'2026-12-08', related:['deploy.html', 'errors.html', 'security.html', 'glossary.html', 'web-design.html', 'motion.html'] },
-  'motion-math.html':{ updated:'2026-12-08', related:['game-dev.html', 'motion.html', 'glossary.html', 'web-design.html'] },
+  'motion-math.html':{ updated:'2026-12-08', related:['motion.html', 'game-dev.html', 'glossary.html', 'web-design.html'] },
   'database.html':{ updated:'2026-12-14', related:['glossary.html', 'ui-components.html', 'realtime.html', 'tech-stack.html', 'spreadsheet.html'] },
   'git-terminal.html':{ updated:'2026-12-14', related:['python.html', 'teamwork.html', 'prompts.html', 'ai-agents.html', 'glossary.html', 'errors.html'] },
   'security.html':{ updated:'2026-12-14', related:['code-reading.html', 'realtime.html', 'web-basics.html', 'release.html', 'deploy.html', 'ai-agents.html'] },
