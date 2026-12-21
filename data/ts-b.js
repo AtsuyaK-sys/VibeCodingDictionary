@@ -226,4 +226,8 @@ TABS.push({ id:'ai', label:'AIとテスト', icon:'🤖',
       T('テストのレビュー', 'Reviewing tests', 'AIが書いたテストこそ、人が読む。名前と期待値を見れば、仕様と合っているか分かる。'),
     ]),
   ]});
+
+VD.annotate(TABS, {
+  'GitHub Actions': { source:[['GitHub Actions の料金（GitHub Docs）', 'https://docs.github.com/en/billing/concepts/product-billing/github-actions']], checked:'2026年12月21日' },
+});
 })();
