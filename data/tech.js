@@ -196,4 +196,8 @@ TABS.push({ id:'tools', label:'開発ツール', icon:'⌨', intro:'開発をす
     L('schedule / APScheduler', '定期実行', 'Pythonスクリプトを決まった時間に実行。'),
   ]),
 ]});
+
+VD.annotate(TABS, {
+  'Cloudflare Pages / Workers': { source:[['Cloudflare Workers の料金', 'https://developers.cloudflare.com/workers/platform/pricing/'], ['Cloudflare Pages Functions の料金', 'https://developers.cloudflare.com/pages/functions/pricing/']], checked:'2026年12月21日', verify:'確かめたのは無料枠（Workers は1日10万リクエストまで、静的なファイルは無制限）です。商用利用の条件は確かめていません。' },
+});
 })();
