@@ -231,4 +231,14 @@ TABS.push({ id:'ux', label:'AI機能のUX', icon:'✨',
       T('AIらしさを出しすぎない', 'Don\'t over-AI', '「AI」を前面に出すより、利用者の目的（早く探せる・楽に書ける）を前面に。AIは手段。'),
     ]),
   ]});
+
+VD.annotate(TABS, {
+  '料金計算機': { source:[['Claude 料金（公式ドキュメント）', 'https://platform.claude.com/docs/en/about-claude/pricing']], checked:'2026年12月21日', verify:'キャッシュの書き込み料金は省いた目安です。' },
+  'プロンプトキャッシュの仕組み': { source:[['プロンプトキャッシュ（公式ドキュメント）', 'https://platform.claude.com/docs/en/build-with-claude/prompt-caching'], ['Claude 料金（公式ドキュメント）', 'https://platform.claude.com/docs/en/about-claude/pricing']], checked:'2026年12月21日' },
+  '出力を短く': { source:[['Claude 料金（公式ドキュメント）', 'https://platform.claude.com/docs/en/about-claude/pricing']], checked:'2026年12月21日' },
+  'プロンプトキャッシュ': { source:[['プロンプトキャッシュ（公式ドキュメント）', 'https://platform.claude.com/docs/en/build-with-claude/prompt-caching'], ['Claude 料金（公式ドキュメント）', 'https://platform.claude.com/docs/en/about-claude/pricing']], checked:'2026年12月21日' },
+  'バッチで半額': { source:[['バッチ処理（公式ドキュメント）', 'https://platform.claude.com/docs/en/build-with-claude/batch-processing']], checked:'2026年12月21日' },
+  '速度優先のモード': { source:[['Claude 料金（公式ドキュメント）', 'https://platform.claude.com/docs/en/about-claude/pricing']], checked:'2026年12月21日' },
+  'AIを使えるAPI・サービス': { source:[['Claude のモデル一覧（公式ドキュメント）', 'https://platform.claude.com/docs/en/models/overview']], checked:'2026年12月21日', verify:'確かめたのは Anthropic（Claude）の行だけです。ほかの会社の行は、使う前に各社の公式ページで確かめてください。' },
+});
 })();

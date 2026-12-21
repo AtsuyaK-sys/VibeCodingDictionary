@@ -160,7 +160,7 @@ const META = {
   'prompts.html':{ updated:'2026-12-08', related:['errors.html', 'ai-workflow.html', 'ai-tools.html', 'ux-writing.html', 'git-terminal.html', 'deploy.html'] },
   'ai-workflow.html':{ updated:'2026-12-14', related:['teamwork.html', 'ai-agents.html', 'prompts.html', 'i18n.html', 'testing.html'] },
   'ai-agents.html':{ updated:'2026-12-15', related:['ai-workflow.html', 'automation.html', 'python.html', 'hardware.html', 'ai-integration.html', 'git-terminal.html'] },
-  'ai-tools.html':{ updated:'2026-12-14', related:['sound.html', 'ai-daily.html', 'video.html', 'prompts.html', 'ai-integration.html', 'free-api.html'] },
+  'ai-tools.html':{ updated:'2026-12-21', related:['sound.html', 'ai-daily.html', 'video.html', 'prompts.html', 'ai-integration.html', 'free-api.html'] },
   'glossary.html':{ updated:'2026-12-14', related:['start.html', 'ui-components.html', 'color-typography.html', 'dataviz.html', 'automation.html', 'ai-integration.html'] },
   'errors.html':{ updated:'2026-12-15', related:['python.html', 'prompts.html', 'web-basics.html', 'hardware.html', 'html-css.html', 'code-reading.html'] },
   'web-design.html':{ updated:'2026-12-15', related:['motion.html', 'html-css.html', 'tech-stack.html', 'web-basics.html', 'motion-math.html', 'marketing.html'] },
@@ -173,16 +173,16 @@ const META = {
   'game-dev.html':{ updated:'2026-12-08', related:['motion-math.html', '3d.html', 'resources.html'] },
   '3d.html':{ updated:'2026-12-14', related:['game-dev.html', 'tech-stack.html', 'resources.html'] },
   'sound.html':{ updated:'2026-12-14', related:['ai-tools.html', 'video.html', 'resources.html', 'accessibility.html', 'licenses.html'] },
-  'automation.html':{ updated:'2026-12-14', related:['python.html', 'ai-agents.html', 'glossary.html', 'i18n.html', 'tech-stack.html', 'spreadsheet.html'] },
+  'automation.html':{ updated:'2026-12-21', related:['python.html', 'ai-agents.html', 'glossary.html', 'i18n.html', 'tech-stack.html', 'spreadsheet.html'] },
   'python.html':{ updated:'2026-12-15', related:['errors.html', 'automation.html', 'git-terminal.html', 'ai-agents.html', 'dataviz.html', 'hardware.html'] },
   'hardware.html':{ updated:'2026-12-15', related:['ai-agents.html', 'errors.html', 'dataviz.html', 'python.html', 'security.html', 'spreadsheet.html'] },
-  'ai-integration.html':{ updated:'2026-12-14', related:['ai-basics.html', 'realtime.html', 'extension.html', 'ai-agents.html', 'ai-tools.html', 'glossary.html'] },
+  'ai-integration.html':{ updated:'2026-12-21', related:['ai-basics.html', 'realtime.html', 'extension.html', 'ai-agents.html', 'ai-tools.html', 'glossary.html'] },
   'realtime.html':{ updated:'2026-12-15', related:['ai-integration.html', 'security.html', 'database.html', 'deploy.html'] },
   'i18n.html':{ updated:'2026-12-15', related:['marketing.html', 'ai-workflow.html', 'ux-writing.html', 'automation.html', 'extension.html', 'accessibility.html'] },
   'extension.html':{ updated:'2026-12-15', related:['ai-integration.html', 'i18n.html', 'security.html'] },
-  'free-api.html':{ updated:'2026-12-15', related:['ai-tools.html', 'python.html', 'tech-stack.html', 'resources.html'] },
-  'tech-stack.html':{ updated:'2026-12-14', related:['app-distribution.html', 'ai-tools.html', 'web-design.html', 'ui-components.html', 'dataviz.html', '3d.html'] },
-  'resources.html':{ updated:'2026-12-08', related:['licenses.html', 'color-typography.html', 'game-dev.html', '3d.html', 'sound.html', 'free-api.html'] },
+  'free-api.html':{ updated:'2026-12-21', related:['ai-tools.html', 'python.html', 'tech-stack.html', 'resources.html'] },
+  'tech-stack.html':{ updated:'2026-12-21', related:['app-distribution.html', 'ai-tools.html', 'web-design.html', 'ui-components.html', 'dataviz.html', '3d.html'] },
+  'resources.html':{ updated:'2026-12-21', related:['licenses.html', 'color-typography.html', 'game-dev.html', '3d.html', 'sound.html', 'free-api.html'] },
   'html-css.html':{ updated:'2026-12-14', related:['accessibility.html', 'web-design.html', 'color-typography.html', 'errors.html', 'mobile-ui.html', 'deploy.html'] },
   'code-reading.html':{ updated:'2026-12-05', related:['security.html', 'ai-tools.html', 'glossary.html', 'errors.html', 'python.html', 'git-terminal.html'] },
   'web-basics.html':{ updated:'2026-12-08', related:['deploy.html', 'errors.html', 'security.html', 'glossary.html', 'web-design.html', 'motion.html'] },
@@ -190,12 +190,12 @@ const META = {
   'database.html':{ updated:'2026-12-14', related:['glossary.html', 'ui-components.html', 'realtime.html', 'tech-stack.html', 'spreadsheet.html'] },
   'git-terminal.html':{ updated:'2026-12-14', related:['python.html', 'teamwork.html', 'prompts.html', 'ai-agents.html', 'glossary.html', 'errors.html'] },
   'security.html':{ updated:'2026-12-14', related:['code-reading.html', 'realtime.html', 'web-basics.html', 'release.html', 'deploy.html', 'ai-agents.html'] },
-  'testing.html':{ updated:'2026-12-08', related:['accessibility.html', 'release.html', 'ai-workflow.html', 'ai-agents.html', 'mobile-ui.html', 'python.html'] },
+  'testing.html':{ updated:'2026-12-21', related:['accessibility.html', 'release.html', 'ai-workflow.html', 'ai-agents.html', 'mobile-ui.html', 'python.html'] },
   'accessibility.html':{ updated:'2026-12-05', related:['html-css.html', 'testing.html', 'glossary.html', 'ui-components.html', 'mobile-ui.html', 'color-typography.html'] },
   'release.html':{ updated:'2026-12-15', related:['marketing.html', 'deploy.html', 'security.html', 'testing.html', 'glossary.html', 'tech-stack.html'] },
-  'deploy.html':{ updated:'2026-12-05', related:['web-basics.html', 'release.html', 'security.html', 'prompts.html', 'glossary.html', 'errors.html'] },
+  'deploy.html':{ updated:'2026-12-21', related:['web-basics.html', 'release.html', 'security.html', 'prompts.html', 'glossary.html', 'errors.html'] },
   'marketing.html':{ updated:'2026-12-15', related:['release.html', 'i18n.html', 'web-design.html', 'dataviz.html', 'web-basics.html', 'payments.html'] },
-  'app-distribution.html':{ updated:'2026-12-08', related:['mobile-ui.html', 'tech-stack.html', 'glossary.html', 'teamwork.html'] },
+  'app-distribution.html':{ updated:'2026-12-21', related:['mobile-ui.html', 'tech-stack.html', 'glossary.html', 'teamwork.html'] },
   'payments.html':{ updated:'2026-12-08', related:['release.html', 'deploy.html', 'marketing.html', 'licenses.html'] },
   'licenses.html':{ updated:'2026-12-05', related:['resources.html', 'ai-daily.html', 'prompts.html', 'ai-tools.html', 'glossary.html', 'sound.html'] },
   'ai-daily.html':{ updated:'2026-12-08', related:['ai-map.html', 'ai-tools.html', 'licenses.html', 'ai-basics.html', 'prompts.html', 'ux-writing.html'] },
@@ -450,13 +450,7 @@ function renderItem(it, layout){
     body.append(btn, out);
   }
   // 出典と確認日（変わりやすい情報に付ける）、確認の程度（未確認のことがあれば書く）
-  if (it.source || it.checked || it.verify){
-    const src = [].concat(it.source || []);
-    body.append(h('p', { class:'checked' },
-      it.checked ? h('span', null, '確認日：' + it.checked) : null,
-      src.length ? h('span', null, '出典：', src.map((x, i) => [i ? '・' : '', Array.isArray(x) ? h('a', { href:x[1], target:'_blank', rel:'noopener' }, x[0]) : x])) : null,
-      it.verify ? h('span', { class:'verify' }, '確認の程度：' + it.verify) : null));
-  }
+  if (it.source || it.checked || it.verify) body.append(checkedLine(it));
   // 元になった作品・製品（見本が、だれかの作品や製品の表現を再現しているとき）
   if (it.origin){
     body.append(h('p', { class:'checked origin' }, h('span', null, '元になった物：', [].concat(it.origin).map((x, i) => [i ? '・' : '', Array.isArray(x) ? h('a', { href:x[1], target:'_blank', rel:'noopener' }, x[0]) : x]))));
@@ -600,6 +594,8 @@ function render(cfg){
         });
         tbl.append(tb2);
         s.append(h('div', { class:'table-wrap' }, tbl));
+        // 表の出典と確認日（VD.annotate で節の題名に付けた物）
+        if (sec.source || sec.checked || sec.verify) s.append(checkedLine(sec));
       }
       if (sec.items && sec.items.length){
         const layout = sec.layout || 'cards';
@@ -861,6 +857,14 @@ function levelFilter(ctx){
 }
 
 // 項目に出典・確認日・確認の程度を付ける（辞典のデータの最後で使う）。map は {項目の名前: { source, checked, verify }}
-function annotate(tabs, map){ const strip2 = (s) => String(s || '').replace(/<[^>]+>/g, '').trim(); const left = new Set(Object.keys(map)); tabs.forEach(t => (t.sections || []).forEach(s => (s.items || []).forEach(it => { const k = strip2(it.name); if (map[k]){ Object.assign(it, map[k]); left.delete(k); } }))); left.forEach(k => console.warn('annotate: 項目が見つかりません', k)); }
+// 出典と確認日の行（項目と、表のある節で使う）
+function checkedLine(x){
+  const src = [].concat(x.source || []);
+  return h('p', { class:'checked' },
+    x.checked ? h('span', null, '確認日：' + x.checked) : null,
+    src.length ? h('span', null, '出典：', src.map((y, i) => [i ? '・' : '', Array.isArray(y) ? h('a', { href:y[1], target:'_blank', rel:'noopener' }, y[0]) : y])) : null,
+    x.verify ? h('span', { class:'verify' }, '確認の程度：' + x.verify) : null);
+}
+function annotate(tabs, map){ const strip2 = (s) => String(s || '').replace(/<[^>]+>/g, '').trim(); const left = new Set(Object.keys(map)); tabs.forEach(t => (t.sections || []).forEach(s => { const sk = strip2(s.title); if (s.table && map[sk]){ Object.assign(s, map[sk]); left.delete(sk); } (s.items || []).forEach(it => { const k = strip2(it.name); if (map[k]){ Object.assign(it, map[k]); left.delete(k); } }); })); left.forEach(k => console.warn('annotate: 項目が見つかりません', k)); }
 window.VD = { UPDATED, META, fmtDate, REPO, REPORT_URL, render, switcher, h, copyText, copyBtn, codeBlock, toast, loop, canvas, annotate, DICTS, EXTRA, GROUPS, PARTS, partOf, dictOf, partBadge, toggleTheme, tone, toneStyle, contrast, setAccent, assignLevels, LEVEL_NAME, levelBadge, readLevel, saveLevel };
 })();

@@ -226,4 +226,8 @@ TABS.push({ id:'store', label:'ストア公開', icon:'🏪',
       T('段階的公開', 'Phased release', '新しい版を一部の利用者から少しずつ配る。問題があれば止められる。（「配布と更新」タブ）'),
     ]),
   ]});
+
+VD.annotate(TABS, {
+  'App Store に出すまで': { source:[['Google Play Console への登録（ヘルプ）', 'https://support.google.com/googleplay/android-developer/answer/6112435?hl=en']], checked:'2026年12月21日', verify:'確かめたのは Google Play の登録料（1回25ドル）と、個人のアカウントにテストの条件があることです。テストの人数・期間は確かめていません。' },
+});
 })();

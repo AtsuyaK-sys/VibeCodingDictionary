@@ -1,6 +1,6 @@
 # 変わりやすい情報の定期点検リスト
 
-> 自動生成（`node tools/checklist.js`）。手で編集しない。作成日：2026年12月15日
+> 自動生成（`node tools/checklist.js`）。手で編集しない。作成日：2026年12月21日
 
 料金・無料枠・AIモデルの名前や機能・法律や制度・公的な窓口・規格は、書いたあとに変わります。
 この一覧は、辞典の中のそうした所を集めて、**いつ見直すか**を決めたものです。
@@ -30,12 +30,12 @@
 
 | 種類 | 出典・確認日あり | ページ・項目の「時点」 | 出典なし・要確認の候補 | 合計 | 見直す日を過ぎた物 |
 |---|---:|---:|---:|---:|---:|
-| [料金・無料枠](#price) | 1 | 4 | 53 | 58 | 0 |
-| [AIモデル・ツールの機能](#ai) | 25 | 4 | 7 | 36 | 0 |
+| [料金・無料枠](#price) | 23 | 4 | 37 | 64 | 0 |
+| [AIモデル・ツールの機能](#ai) | 29 | 3 | 0 | 32 | 0 |
 | [法律・制度・公的な窓口](#law) | 8 | 4 | 62 | 74 | 0 |
 | [規格・仕様](#std) | 28 | 3 | 27 | 58 | 0 |
 | [その他（サービスの提供状況・画面など）](#other) | 63 | 27 | 0 | 90 | 0 |
-| 合計 | 125 | 42 | 149 | 316 | 0 |
+| 合計 | 151 | 41 | 126 | 318 | 0 |
 
 <a id="price"></a>
 
@@ -48,29 +48,42 @@
 | 公開のしかた | [公開の全体像](https://atsuyak-sys.github.io/VibeCodingDictionary/deploy.html#basics) | （タブの説明） | なし | 2026年11月時点 | 2027年2月1日 |
 | AI組み込み（LLM） | [速さ・コスト・キャッシュ](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#cost) | （タブの説明） | なし | 2026年12月時点 | 2027年3月1日 |
 | AIエージェント活用 | [ブラウザ・パソコンの操作](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-agents.html#browser) | Claude in Chrome | [Claude Code ドキュメント（Chrome）](https://code.claude.com/docs/en/chrome) | 2026年12月14日 | 2027年3月14日 |
+| AIツール | [コーディングAI](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-tools.html#coding) | GitHub Copilot | [GitHub Copilot のプラン（GitHub Docs）](https://docs.github.com/en/copilot/get-started/plans) | 2026年12月21日 | 2027年3月21日 |
+| AIツール | [対話AI・LLM](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-tools.html#llm) | Gemini<br><sub>確かめたのは、API に無料枠があることです。</sub> | [Gemini API の料金（Google AI Studio）](https://aistudio.google.com/docs/pricing) | 2026年12月21日 | 2027年3月21日 |
+| 自動化・Bot | [ノーコード自動化](https://atsuyak-sys.github.io/VibeCodingDictionary/automation.html#nocode) | ノーコード自動化ツールの比較<br><sub>確かめたのは「料金の数え方」の列です（Power Automate は確かめていません）。n8n を自分のサーバーで無料で動かせることは、料金ページには書かれていませんでした。</sub> | [Zapier の料金](https://zapier.com/pricing)<br>[Make の料金](https://www.make.com/en/pricing)<br>[n8n の料金](https://n8n.io/pricing/)<br>[IFTTT のプラン](https://ifttt.ai/plans)<br>[Pipedream の料金](https://pipedream.com/pricing) | 2026年12月21日 | 2027年3月21日 |
+| AI組み込み（LLM） | [LLMの基本](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#basics) | Claude のモデルの選び方 | [Claude のモデル一覧（公式ドキュメント）](https://platform.claude.com/docs/en/models/overview)<br>[Claude 料金（公式ドキュメント）](https://platform.claude.com/docs/en/about-claude/pricing) | 2026年12月21日 | 2027年3月21日 |
+| AI組み込み（LLM） | [LLMの基本](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#basics) | トークン | [Claude 料金（公式ドキュメント）](https://platform.claude.com/docs/en/about-claude/pricing) | 2026年12月21日 | 2027年3月21日 |
+| AI組み込み（LLM） | [APIの呼び方](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#api) | バッチ処理 | [バッチ処理（公式ドキュメント）](https://platform.claude.com/docs/en/build-with-claude/batch-processing)<br>[Claude 料金（公式ドキュメント）](https://platform.claude.com/docs/en/about-claude/pricing) | 2026年12月21日 | 2027年3月21日 |
+| AI組み込み（LLM） | [速さ・コスト・キャッシュ](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#cost) | 料金計算機<br><sub>キャッシュの書き込み料金は省いた目安です。</sub> | [Claude 料金（公式ドキュメント）](https://platform.claude.com/docs/en/about-claude/pricing) | 2026年12月21日 | 2027年3月21日 |
+| AI組み込み（LLM） | [速さ・コスト・キャッシュ](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#cost) | プロンプトキャッシュの仕組み | [プロンプトキャッシュ（公式ドキュメント）](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)<br>[Claude 料金（公式ドキュメント）](https://platform.claude.com/docs/en/about-claude/pricing) | 2026年12月21日 | 2027年3月21日 |
+| AI組み込み（LLM） | [速さ・コスト・キャッシュ](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#cost) | 出力を短く | [Claude 料金（公式ドキュメント）](https://platform.claude.com/docs/en/about-claude/pricing) | 2026年12月21日 | 2027年3月21日 |
+| AI組み込み（LLM） | [速さ・コスト・キャッシュ](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#cost) | プロンプトキャッシュ | [プロンプトキャッシュ（公式ドキュメント）](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)<br>[Claude 料金（公式ドキュメント）](https://platform.claude.com/docs/en/about-claude/pricing) | 2026年12月21日 | 2027年3月21日 |
+| AI組み込み（LLM） | [速さ・コスト・キャッシュ](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#cost) | 速度優先のモード | [Claude 料金（公式ドキュメント）](https://platform.claude.com/docs/en/about-claude/pricing) | 2026年12月21日 | 2027年3月21日 |
+| 無料API | [AI・LLM](https://atsuyak-sys.github.io/VibeCodingDictionary/free-api.html#ai) | Google Gemini API | [Gemini API の料金（Google AI Studio）](https://aistudio.google.com/docs/pricing)<br>[Gemini API の提供終了の予定](https://aistudio.google.com/docs/deprecations) | 2026年12月21日 | 2027年3月21日 |
+| 無料API | [AI・LLM](https://atsuyak-sys.github.io/VibeCodingDictionary/free-api.html#ai) | Anthropic Claude API | [Claude 料金（公式ドキュメント）](https://platform.claude.com/docs/en/about-claude/pricing) | 2026年12月21日 | 2027年3月21日 |
+| 無料API | [地図・位置・住所](https://atsuyak-sys.github.io/VibeCodingDictionary/free-api.html#map) | Google Maps Platform | [Google Maps Platform の料金と請求](https://developers.google.com/maps/billing-and-pricing/overview) | 2026年12月21日 | 2027年3月21日 |
+| 無料API | [お金・経済](https://atsuyak-sys.github.io/VibeCodingDictionary/free-api.html#money) | J-Quants API | [J-Quants API ヘルプ（プラン）](https://jpx-jquants.com/ja/help/plan) | 2026年12月21日 | 2027年3月21日 |
+| 無料API | [音声・画像AI](https://atsuyak-sys.github.io/VibeCodingDictionary/free-api.html#voice) | ElevenLabs<br><sub>無料プランに商用ライセンスが無く、いちばん安い有料プラン（Starter）から付くことを確かめました。「クレジット表記」の条件は確かめていません。</sub> | [ElevenLabs の料金](https://elevenlabs.io/pricing) | 2026年12月21日 | 2027年3月21日 |
+| 無料API | [音声・画像AI](https://atsuyak-sys.github.io/VibeCodingDictionary/free-api.html#voice) | Google Cloud Text-to-Speech / Azure AI Speech | [Google Cloud Text-to-Speech の料金](https://cloud.google.com/text-to-speech/pricing)<br>[Azure AI Speech の料金](https://azure.microsoft.com/en-us/pricing/details/speech/) | 2026年12月21日 | 2027年3月21日 |
+| 技術スタック | [ホスティング](https://atsuyak-sys.github.io/VibeCodingDictionary/tech-stack.html#host) | Cloudflare Pages / Workers<br><sub>確かめたのは無料枠（Workers は1日10万リクエストまで、静的なファイルは無制限）です。商用利用の条件は確かめていません。</sub> | [Cloudflare Workers の料金](https://developers.cloudflare.com/workers/platform/pricing/)<br>[Cloudflare Pages Functions の料金](https://developers.cloudflare.com/pages/functions/pricing/) | 2026年12月21日 | 2027年3月21日 |
+| 無料素材 | [便利ツール](https://atsuyak-sys.github.io/VibeCodingDictionary/resources.html#tool) | Figma | [Figma の料金](https://www.figma.com/pricing/) | 2026年12月21日 | 2027年3月21日 |
+| テスト・品質 | [CIと自動化](https://atsuyak-sys.github.io/VibeCodingDictionary/testing.html#ci) | GitHub Actions | [GitHub Actions の料金（GitHub Docs）](https://docs.github.com/en/billing/concepts/product-billing/github-actions) | 2026年12月21日 | 2027年3月21日 |
+| 公開のしかた | [置き場所を選ぶ](https://atsuyak-sys.github.io/VibeCodingDictionary/deploy.html#choose) | 商用利用の条件 | [Vercel の利用規約（Hobby プラン）](https://vercel.com/legal/terms) | 2026年12月21日 | 2027年3月21日 |
+| アプリ・配布形態 | [ストア公開](https://atsuyak-sys.github.io/VibeCodingDictionary/app-distribution.html#store) | App Store に出すまで<br><sub>確かめたのは Google Play の登録料（1回25ドル）と、個人のアカウントにテストの条件があることです。テストの人数・期間は確かめていません。</sub> | [Google Play Console への登録（ヘルプ）](https://support.google.com/googleplay/android-developer/answer/6112435?hl=en) | 2026年12月21日 | 2027年3月21日 |
 
 <details>
-<summary>出典なし・要確認の候補（53 件）</summary>
+<summary>出典なし・要確認の候補（37 件）</summary>
 
 | 辞典 | タブ | 項目 | 手がかり | 確認日 | 次に見直す日 |
 |---|---|---|---|---|---|
 | 自動化・Bot | [ノーコード自動化](https://atsuyak-sys.github.io/VibeCodingDictionary/automation.html#nocode) | 実行回数（タスク数）の計算 | 「料金がかかるのが普通です。「1」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年1月1日 |
-| 自動化・Bot | [ノーコード自動化](https://atsuyak-sys.github.io/VibeCodingDictionary/automation.html#nocode) | IFTTT | 「無料枠」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年1月1日 |
 | 自動化・Bot | [定期実行（cron）](https://atsuyak-sys.github.io/VibeCodingDictionary/automation.html#schedule) | GitHub Actions（schedule） | 「無料枠」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年1月1日 |
 | 無料API | [APIの基本](https://atsuyak-sys.github.io/VibeCodingDictionary/free-api.html#basics) | 無料枠の落とし穴 | 「無料枠」 | なし（ページの説明に 2026年10月時点） | 2027年1月1日 |
 | 無料API | [AI・LLM](https://atsuyak-sys.github.io/VibeCodingDictionary/free-api.html#ai) | （タブの説明） | 「無料枠」 | なし（ページの説明に 2026年10月時点） | 2027年1月1日 |
-| 無料API | [AI・LLM](https://atsuyak-sys.github.io/VibeCodingDictionary/free-api.html#ai) | Google Gemini API | 「無料枠」 | なし（ページの説明に 2026年10月時点） | 2027年1月1日 |
-| 無料API | [AI・LLM](https://atsuyak-sys.github.io/VibeCodingDictionary/free-api.html#ai) | Anthropic Claude API | 「無料枠」 | なし（ページの説明に 2026年10月時点） | 2027年1月1日 |
-| 無料API | [地図・位置・住所](https://atsuyak-sys.github.io/VibeCodingDictionary/free-api.html#map) | Google Maps Platform | 「無料枠」 | なし（ページの説明に 2026年10月時点） | 2027年1月1日 |
 | 無料API | [知識・言語・本](https://atsuyak-sys.github.io/VibeCodingDictionary/free-api.html#knowledge) | DeepL API Free | 「無料プラン」 | なし（ページの説明に 2026年10月時点） | 2027年1月1日 |
-| 無料API | [お金・経済](https://atsuyak-sys.github.io/VibeCodingDictionary/free-api.html#money) | J-Quants API | 「無料プラン」 | なし（ページの説明に 2026年10月時点） | 2027年1月1日 |
 | 無料API | [DB・認証・ストレージ](https://atsuyak-sys.github.io/VibeCodingDictionary/free-api.html#baas) | （タブの説明） | 「無料枠」 | なし（ページの説明に 2026年10月時点） | 2027年1月1日 |
-| 無料API | [音声・画像AI](https://atsuyak-sys.github.io/VibeCodingDictionary/free-api.html#voice) | ElevenLabs | 「有料プラン」 | なし（ページの説明に 2026年10月時点） | 2027年1月1日 |
-| 無料API | [音声・画像AI](https://atsuyak-sys.github.io/VibeCodingDictionary/free-api.html#voice) | Google Cloud Text-to-Speech / Azure AI Speech | 「無料枠」 | なし（ページの説明に 2026年10月時点） | 2027年1月1日 |
 | 決済・収益化 | [収益モデル](https://atsuyak-sys.github.io/VibeCodingDictionary/payments.html#models) | 無料から有料へ（フリーミアム） | 「有料プラン」 | なし（辞典の中の別の所に 2026年10月時点） | 2027年1月1日 |
 | AIツール | [選び方](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-tools.html#choose) | 料金のかかり方 | 「無料枠」 | なし（タブの説明に 2026年11月時点） | 2027年2月1日 |
-| AIツール | [コーディングAI](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-tools.html#coding) | GitHub Copilot | 「無料プラン」 | なし（辞典の中の別の所に 2026年11月時点） | 2027年2月1日 |
-| AIツール | [対話AI・LLM](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-tools.html#llm) | Gemini | 「無料枠」 | なし（辞典の中の別の所に 2026年11月時点） | 2027年2月1日 |
 | AIツール | [対話AI・LLM](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-tools.html#llm) | データの扱い | 「無料プラン」 | なし（辞典の中の別の所に 2026年11月時点） | 2027年2月1日 |
 | AIツール | [AIを組み込む](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-tools.html#build) | （タブの説明） | 「無料枠」 | なし（辞典の中の別の所に 2026年11月時点） | 2027年2月1日 |
 | 技術スタック | [おすすめ構成](https://atsuyak-sys.github.io/VibeCodingDictionary/tech-stack.html#combo) | （料金の目安（2026年11月時点の一般的な形）の説明） | 「無料枠」 | なし（節の説明に 2026年11月時点） | 2027年2月1日 |
@@ -79,17 +92,13 @@
 | 技術スタック | [おすすめ構成](https://atsuyak-sys.github.io/VibeCodingDictionary/tech-stack.html#combo) | AI の API | 「無料枠」 | なし（節の説明に 2026年11月時点） | 2027年2月1日 |
 | 技術スタック | [おすすめ構成](https://atsuyak-sys.github.io/VibeCodingDictionary/tech-stack.html#combo) | 地図・メール送信・画像の保存 | 「無料枠」 | なし（節の説明に 2026年11月時点） | 2027年2月1日 |
 | 技術スタック | [ホスティング](https://atsuyak-sys.github.io/VibeCodingDictionary/tech-stack.html#host) | （タブの説明） | 「無料枠」 | なし（辞典の中の別の所に 2026年11月時点） | 2027年2月1日 |
-| 技術スタック | [ホスティング](https://atsuyak-sys.github.io/VibeCodingDictionary/tech-stack.html#host) | Cloudflare Pages / Workers | 「無料枠」 | なし（辞典の中の別の所に 2026年11月時点） | 2027年2月1日 |
 | 技術スタック | [ホスティング](https://atsuyak-sys.github.io/VibeCodingDictionary/tech-stack.html#host) | Render / Railway / Fly.io | 「無料枠」 | なし（辞典の中の別の所に 2026年11月時点） | 2027年2月1日 |
 | 公開のしかた | [置き場所を選ぶ](https://atsuyak-sys.github.io/VibeCodingDictionary/deploy.html#choose) | 状況からホスティングを選ぶ | 「無料プラン」 | なし（辞典の中の別の所に 2026年11月時点） | 2027年2月1日 |
-| 公開のしかた | [置き場所を選ぶ](https://atsuyak-sys.github.io/VibeCodingDictionary/deploy.html#choose) | 商用利用の条件 | 「無料プラン」 | なし（辞典の中の別の所に 2026年11月時点） | 2027年2月1日 |
 | 公開のしかた | [置き場所を選ぶ](https://atsuyak-sys.github.io/VibeCodingDictionary/deploy.html#choose) | 止まる条件 | 「無料枠」 | なし（辞典の中の別の所に 2026年11月時点） | 2027年2月1日 |
 | 公開のしかた | [Vercel・Netlify・Cloudflare](https://atsuyak-sys.github.io/VibeCodingDictionary/deploy.html#platforms) | 無料プランの商用利用 | 「無料プラン」 | なし（節の説明に 2026年11月時点） | 2027年2月1日 |
 | 公開のしかた | [サーバーが必要なもの](https://atsuyak-sys.github.io/VibeCodingDictionary/deploy.html#server) | Node.js や Python の API サーバー | 「無料枠」 | なし（辞典の中の別の所に 2026年11月時点） | 2027年2月1日 |
 | 著作権・ライセンス | [AIと著作権](https://atsuyak-sys.github.io/VibeCodingDictionary/licenses.html#ai) | AIサービスの利用規約 | 「無料プラン」 | なし（タブの説明に 2026年11月時点） | 2027年2月1日 |
-| AI組み込み（LLM） | [APIの呼び方](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#api) | バッチ処理 | 「料金が半額。結果は後で受け取る（数分〜最大24」 | なし（辞典の中の別の所に 2026年12月時点） | 2027年3月1日 |
 | AI組み込み（LLM） | [速さ・コスト・キャッシュ](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#cost) | 利用者ごとの上限 | 「有料プラン」 | なし（タブの説明に 2026年12月時点） | 2027年3月1日 |
-| AI組み込み（LLM） | [速さ・コスト・キャッシュ](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#cost) | 速度優先のモード | 「料金が2」 | なし（タブの説明に 2026年12月時点） | 2027年3月1日 |
 | AI組み込み（LLM） | [AI機能のUX](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#ux) | 回数や費用の見える化 | 「無料枠」 | なし（辞典の中の別の所に 2026年12月時点） | 2027年3月1日 |
 | ブラウザ拡張 | [AI を使う拡張](https://atsuyak-sys.github.io/VibeCodingDictionary/extension.html#ai-ext) | 料金の上限 | 「料金がかかります。中継のサーバーで、1」 | なし（ページの説明に 2026年12月時点） | 2027年3月1日 |
 | 調べもの | [比べて決める](https://atsuyak-sys.github.io/VibeCodingDictionary/research.html#compare) | 事実と意見を分ける | 「1,000 円」 | なし（ページの説明に 2026年12月時点） | 2027年3月1日 |
@@ -99,12 +108,9 @@
 | エラー対処 | [公開・サービス連携](https://atsuyak-sys.github.io/VibeCodingDictionary/errors.html#deploy) | 429 rate_limit_exceeded / RESOURCE_EXHAUSTED / quota exceeded | 「無料枠」 | — | — |
 | 3D・WebGL・シェーダー | [モデルと制作](https://atsuyak-sys.github.io/VibeCodingDictionary/3d.html#models) | Spline | 「無料プラン」 | — | — |
 | 3D・WebGL・シェーダー | [モデルと制作](https://atsuyak-sys.github.io/VibeCodingDictionary/3d.html#models) | Meshy / Tripo など | 「無料枠」 | — | — |
-| 無料素材 | [便利ツール](https://atsuyak-sys.github.io/VibeCodingDictionary/resources.html#tool) | Figma | 「無料プラン」 | — | — |
 | データベース・設計 | [サービス・道具](https://atsuyak-sys.github.io/VibeCodingDictionary/database.html#services) | （タブの説明） | 「無料枠」 | — | — |
 | データベース・設計 | [AIへの頼み方・エラー](https://atsuyak-sys.github.io/VibeCodingDictionary/database.html#ai) | P1001 Can't reach database server | 「無料プラン」 | — | — |
 | セキュリティ・認証 | [認証（ログイン）](https://atsuyak-sys.github.io/VibeCodingDictionary/security.html#auth) | （認証サービスの説明） | 「無料枠」 | — | — |
-| テスト・品質 | [CIと自動化](https://atsuyak-sys.github.io/VibeCodingDictionary/testing.html#ci) | GitHub Actions | 「無料枠」 | — | — |
-| アプリ・配布形態 | [ストア公開](https://atsuyak-sys.github.io/VibeCodingDictionary/app-distribution.html#store) | App Store に出すまで | 「25ドル」 | — | — |
 | アプリ・配布形態 | [ストア公開](https://atsuyak-sys.github.io/VibeCodingDictionary/app-distribution.html#store) | 開発者登録 | 「99ドル」 | — | — |
 | 動画制作 | [音・音響](https://atsuyak-sys.github.io/VibeCodingDictionary/video.html#audio) | AI生成音楽の扱い | 「有料プラン」 | — | — |
 
@@ -119,7 +125,6 @@
 | AIツール | [選び方](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-tools.html#choose) | （タブの説明） | なし | 2026年11月時点 | 2027年2月1日 |
 | AIエージェント活用 | [（ページ全体の説明）](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-agents.html) | 説明文の「時点」<br><sub>辞典全体の日付。中の項目を見直したら、ここの日付も書き換える</sub> | なし | 2026年12月時点 | 2027年3月1日 |
 | AIエージェント活用 | [しくみと基本操作](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-agents.html#loop) | （タブの説明） | なし | 2026年12月時点 | 2027年3月1日 |
-| AI組み込み（LLM） | [LLMの基本](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#basics) | （Claude のモデルの選び方の説明） | なし | 2026年12月時点 | 2027年3月1日 |
 | AIエージェント活用 | [しくみと基本操作](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-agents.html#loop) | エージェントループ | [Claude Code ドキュメント（概要）](https://code.claude.com/docs/en/overview) | 2026年12月14日 | 2027年3月14日 |
 | AIエージェント活用 | [しくみと基本操作](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-agents.html#loop) | 止める・巻き戻す | [Claude Code ドキュメント（Checkpointing）](https://code.claude.com/docs/en/checkpointing) | 2026年12月14日 | 2027年3月14日 |
 | AIエージェント活用 | [覚えさせる（CLAUDE.md）](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-agents.html#memory) | どの CLAUDE.md が読まれる？<br><sub>読み込みの判定は、ドキュメントの説明を見本用に小さくした物です。</sub> | [Claude Code ドキュメント（Memory）](https://code.claude.com/docs/en/memory) | 2026年12月14日 | 2027年3月14日 |
@@ -145,21 +150,10 @@
 | 学習・語学 | [教えてもらう](https://atsuyak-sys.github.io/VibeCodingDictionary/learning.html#tutor) | 学習用のモード | [OpenAI：Introducing study mode](https://openai.com/index/chatgpt-study-mode/)<br>[Google：Guided Learning in Gemini](https://blog.google/products/gemini/new-gemini-tools-students-august-2025/) | 2026年12月15日 | 2027年3月15日 |
 | 画像の読み取り | [作る](https://atsuyak-sys.github.io/VibeCodingDictionary/images.html#create) | AI で作ったことの表示 | [C2PA](https://c2pa.org/)<br>[Google DeepMind：SynthID](https://deepmind.google/technologies/synthid/) | 2026年12月15日 | 2027年3月15日 |
 | 事務・段取り | [はじめる](https://atsuyak-sys.github.io/VibeCodingDictionary/admin.html#start) | メールの下書き | [Google：Gmail で Gemini を使ってメールを下書きする](https://support.google.com/mail/answer/13955415)<br>[Microsoft：Outlook で Copilot を使ってメールを下書きする](https://support.microsoft.com/en-us/office/draft-an-email-message-with-copilot-in-outlook-3eb1d053-89b8-491c-8a6e-746015238d9b) | 2026年12月15日 | 2027年3月15日 |
-
-<details>
-<summary>出典なし・要確認の候補（7 件）</summary>
-
-| 辞典 | タブ | 項目 | 手がかり | 確認日 | 次に見直す日 |
-|---|---|---|---|---|---|
-| AI組み込み（LLM） | [LLMの基本](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#basics) | 1回のリクエストの中身 | 「100万トークン」 | なし（辞典の中の別の所に 2026年12月時点） | 2027年3月1日 |
-| AI組み込み（LLM） | [LLMの基本](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#basics) | Claude Opus 5.5 | 「Claude Opus 5.5」 | なし（節の説明に 2026年12月時点） | 2027年3月1日 |
-| AI組み込み（LLM） | [LLMの基本](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#basics) | Claude Sonnet 5.5 | 「Claude Sonnet 5.5」 | なし（節の説明に 2026年12月時点） | 2027年3月1日 |
-| AI組み込み（LLM） | [LLMの基本](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#basics) | Claude Haiku 5.5 | 「Claude Haiku 5.5」 | なし（節の説明に 2026年12月時点） | 2027年3月1日 |
-| AI組み込み（LLM） | [LLMの基本](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#basics) | Claude Fable 5.2 | 「Claude Fable 5.2」 | なし（節の説明に 2026年12月時点） | 2027年3月1日 |
-| AI組み込み（LLM） | [LLMの基本](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#basics) | コンテキストウィンドウ | 「100万トークン」 | なし（辞典の中の別の所に 2026年12月時点） | 2027年3月1日 |
-| AI組み込み（LLM） | [AI機能のUX](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#ux) | Anthropic（Claude） | 「Claude Opus」 | なし（辞典の中の別の所に 2026年12月時点） | 2027年3月1日 |
-
-</details>
+| AI組み込み（LLM） | [LLMの基本](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#basics) | 1回のリクエストの中身<br><sub>料金の目安は Opus 5.5 の入力・出力の単価と、1ドル150円で計算した物です。</sub> | [Claude のモデル一覧（公式ドキュメント）](https://platform.claude.com/docs/en/models/overview) | 2026年12月21日 | 2027年3月21日 |
+| AI組み込み（LLM） | [LLMの基本](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#basics) | コンテキストウィンドウ | [Claude のモデル一覧（公式ドキュメント）](https://platform.claude.com/docs/en/models/overview) | 2026年12月21日 | 2027年3月21日 |
+| AI組み込み（LLM） | [速さ・コスト・キャッシュ](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#cost) | バッチで半額 | [バッチ処理（公式ドキュメント）](https://platform.claude.com/docs/en/build-with-claude/batch-processing) | 2026年12月21日 | 2027年3月21日 |
+| AI組み込み（LLM） | [AI機能のUX](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-integration.html#ux) | AIを使えるAPI・サービス<br><sub>確かめたのは Anthropic（Claude）の行だけです。ほかの会社の行は、使う前に各社の公式ページで確かめてください。</sub> | [Claude のモデル一覧（公式ドキュメント）](https://platform.claude.com/docs/en/models/overview) | 2026年12月21日 | 2027年3月21日 |
 
 <a id="law"></a>
 

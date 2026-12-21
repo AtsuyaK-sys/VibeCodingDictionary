@@ -164,4 +164,8 @@ TABS.push({ id:'platforms', label:'Vercel・Netlify・Cloudflare', icon:'▲',
       T('コマンドで公開', 'CLI deploys', '各サービスのコマンドラインツールで、手元から直接公開することもできます。CI（自動化）に組み込むときに使います。'),
     ]),
   ]});
+
+VD.annotate(TABS, {
+  '商用利用の条件': { source:[['Vercel の利用規約（Hobby プラン）', 'https://vercel.com/legal/terms']], checked:'2026年12月21日' },
+});
 })();

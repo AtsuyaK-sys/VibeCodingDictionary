@@ -201,4 +201,9 @@ TABS.push({
     ]},
   ]
 });
+
+VD.annotate(TABS, {
+  'ElevenLabs': { source:[['ElevenLabs の料金', 'https://elevenlabs.io/pricing']], checked:'2026年12月21日', verify:'無料プランに商用ライセンスが無く、いちばん安い有料プラン（Starter）から付くことを確かめました。「クレジット表記」の条件は確かめていません。' },
+  'Google Cloud Text-to-Speech / Azure AI Speech': { source:[['Google Cloud Text-to-Speech の料金', 'https://cloud.google.com/text-to-speech/pricing'], ['Azure AI Speech の料金', 'https://azure.microsoft.com/en-us/pricing/details/speech/']], checked:'2026年12月21日' },
+});
 })();

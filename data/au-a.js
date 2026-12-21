@@ -143,7 +143,7 @@ TABS.push({ id:'gas', label:'Google Apps Script', icon:'📗',
 const NODES = [{ id:'wh', x:12, y:50, i:'🔗', n:'Webhook', s:'注文が届く' }, { id:'set', x:34, y:50, i:'🧮', n:'データ整形', s:'税込にする' }, { id:'if', x:56, y:50, i:'🔀', n:'IF', s:'1万円以上？' }, { id:'sl', x:82, y:24, i:'💬', n:'Slack', s:'大口注文を通知' }, { id:'sh', x:82, y:76, i:'📊', n:'シート', s:'記録だけ' }];
 const EDGES = [['wh', 'set'], ['set', 'if'], ['if', 'sl', 'true'], ['if', 'sh', 'false']];
 const ORDERS = [{ id:'A-1001', name:'佐藤', price:12000, item:'レザーバッグ' }, { id:'A-1002', name:'鈴木', price:1800, item:'ハンカチ' }];
-const NOCODE = [['Zapier', 'とても簡単。連携できるサービスが最多（数千）', '「タスク」（実行したアクション数）で料金', '英語が中心。単純な連携をすぐ作りたい'], ['Make', '画面で分岐・くり返しを組める。表現力が高い', '「オペレーション」数で料金', '少し複雑な流れ・コスパ重視'], ['n8n', 'ノード型。<b>自分のサーバーで無料で動かせる</b>（公式クラウドは有料）', 'クラウドは実行回数、自前なら自分のサーバー代', 'AI連携・社内データ・コード併用'], ['Power Automate', 'Microsoft 365 との連携が強い。デスクトップ操作（RPA）も', 'Microsoft のライセンス', 'Excel・Teams・Outlook の会社'], ['IFTTT', 'スマホ・家電・SNS の簡単な「もし〜なら」', '無料枠あり・有料プラン', '個人の生活の自動化'], ['Pipedream', 'コード（JS・Python）も書ける開発者向け', '実行回数・時間', 'エンジニアの素早い連携']];
+const NOCODE = [['Zapier', 'とても簡単。連携できるサービスが最多（数千）', '「タスク」（実行したアクション数）で料金', '英語が中心。単純な連携をすぐ作りたい'], ['Make', '画面で分岐・くり返しを組める。表現力が高い', '「クレジット」数で料金（以前は「オペレーション」）', '少し複雑な流れ・コスパ重視'], ['n8n', 'ノード型。<b>自分のサーバーで無料で動かせる</b>（公式クラウドは有料）', 'クラウドは実行回数、自前なら自分のサーバー代', 'AI連携・社内データ・コード併用'], ['Power Automate', 'Microsoft 365 との連携が強い。デスクトップ操作（RPA）も', 'Microsoft のライセンス', 'Excel・Teams・Outlook の会社'], ['IFTTT', 'スマホ・家電・SNS の簡単な「もし〜なら」', '無料枠あり・有料プラン', '個人の生活の自動化'], ['Pipedream', 'コード（JS・Python）も書ける開発者向け', '実行回数・時間', 'エンジニアの素早い連携']];
 
 TABS.push({ id:'nocode', label:'ノーコード自動化', icon:'🧩',
   intro:'<b>Zapier・Make・n8n</b> などのノーコードツールは、サービス同士を<b>画面上でつなぐだけ</b>で自動化できます。データは「前のステップの出力」を次のステップの入力に<b>差し込んで</b>使います。分岐（IF）を入れると、条件で行き先を変えられます。',
@@ -271,4 +271,8 @@ TABS.push({ id:'webhook', label:'Webhook・API連携', icon:'🔗',
       T('APIキーの保管', 'Secret storage', 'コードやスプレッドシートに書かない。環境変数・スクリプトプロパティ・シークレット管理へ。', null, ['セキュリティ']),
     ]),
   ]});
+
+VD.annotate(TABS, {
+  'ノーコード自動化ツールの比較': { source:[['Zapier の料金', 'https://zapier.com/pricing'], ['Make の料金', 'https://www.make.com/en/pricing'], ['n8n の料金', 'https://n8n.io/pricing/'], ['IFTTT のプラン', 'https://ifttt.ai/plans'], ['Pipedream の料金', 'https://pipedream.com/pricing']], checked:'2026年12月21日', verify:'確かめたのは「料金の数え方」の列です（Power Automate は確かめていません）。n8n を自分のサーバーで無料で動かせることは、料金ページには書かれていませんでした。' },
+});
 })();

@@ -270,4 +270,12 @@ TABS.push({ id:'tools', label:'ツールとエージェント', icon:'🛠',
       T('評価してから広げる', 'Evaluate agents', 'エージェントは結果がばらつくので、代表的なタスクで成功率・費用・時間を測ってから本番に出す。（「品質・評価・安全」タブ参照）'),
     ]),
   ]});
+
+VD.annotate(TABS, {
+  'Claude のモデルの選び方': { source:[['Claude のモデル一覧（公式ドキュメント）', 'https://platform.claude.com/docs/en/models/overview'], ['Claude 料金（公式ドキュメント）', 'https://platform.claude.com/docs/en/about-claude/pricing']], checked:'2026年12月21日' },
+  '1回のリクエストの中身': { source:[['Claude のモデル一覧（公式ドキュメント）', 'https://platform.claude.com/docs/en/models/overview']], checked:'2026年12月21日', verify:'料金の目安は Opus 5.5 の入力・出力の単価と、1ドル150円で計算した物です。' },
+  'トークン': { source:[['Claude 料金（公式ドキュメント）', 'https://platform.claude.com/docs/en/about-claude/pricing']], checked:'2026年12月21日' },
+  'コンテキストウィンドウ': { source:[['Claude のモデル一覧（公式ドキュメント）', 'https://platform.claude.com/docs/en/models/overview']], checked:'2026年12月21日' },
+  'バッチ処理': { source:[['バッチ処理（公式ドキュメント）', 'https://platform.claude.com/docs/en/build-with-claude/batch-processing'], ['Claude 料金（公式ドキュメント）', 'https://platform.claude.com/docs/en/about-claude/pricing']], checked:'2026年12月21日' },
+});
 })();
