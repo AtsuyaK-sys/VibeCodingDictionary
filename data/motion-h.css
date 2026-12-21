@@ -1,0 +1,72 @@
+/* =========================================================
+   モーション辞典 — ゲームUIの演出タブ（gu- 接頭辞）
+   ========================================================= */
+
+/* ---- 報酬を受け取る ---- */
+.gu-rw{ position:relative; display:flex; flex-direction:column; align-items:center; min-width:150px; padding:10px 22px 12px; border-radius:16px; background:var(--surface); color:var(--text); border:1px solid var(--border); box-shadow:var(--shadow); }
+.gu-rw small{ font:700 11px var(--font); color:var(--muted); }
+.gu-rw .n{ font:800 30px/1.15 var(--mono); font-variant-numeric:tabular-nums; color:var(--accent); }
+.gu-rw .sp{ position:absolute; left:50%; top:50%; width:0; height:0; pointer-events:none; }
+.gu-rw .sp i{ position:absolute; left:0; top:0; width:7px; height:7px; border-radius:50%; background:var(--accent); opacity:0; transform:translate(-50%, -50%); }
+
+/* ---- 数字が飛び出す ---- */
+.gu-fl{ position:absolute; inset:0; overflow:hidden; cursor:pointer; touch-action:manipulation; }
+.gu-num{ position:absolute; font:800 20px/1 var(--mono); color:var(--stage-ink); pointer-events:none; white-space:nowrap; text-shadow:0 2px 0 color-mix(in srgb, var(--stage) 70%, transparent); }
+.gu-num.big{ color:var(--accent); }
+
+/* ---- レベルアップ ---- */
+.gu-lv{ display:flex; flex-direction:column; align-items:stretch; gap:10px; width:min(260px, calc(100% - 32px)); }
+.gu-lv .top{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; min-height:26px; }
+.gu-lv .lv{ font:700 13px var(--font); }
+.gu-lv .lv b{ display:inline-block; font:800 22px var(--mono); color:var(--accent); }
+.gu-lv .msg{ font:800 15px var(--font); color:var(--accent); white-space:nowrap; }
+.gu-lv .msg span{ display:inline-block; }
+.gu-lv .xp{ position:relative; height:14px; border-radius:7px; overflow:hidden; background:color-mix(in srgb, var(--stage-ink) 14%, transparent); }
+.gu-lv .xp i{ position:absolute; inset:0; transform-origin:0 50%; transform:scaleX(0); }
+.gu-lv .xp .gh{ background:color-mix(in srgb, var(--accent) 35%, transparent); }
+.gu-lv .xp .fl{ background:var(--accent); }
+.gu-lv .xp .fx{ background:#fff; opacity:0; transform:none; }
+.gu-lv .mo-btn{ align-self:center; }
+
+/* ---- 実績のお知らせ ---- */
+.gu-achw{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding:12px 12px 22px; overflow:hidden; }
+.gu-ach{ position:absolute; left:50%; top:14px; width:min(240px, calc(100% - 84px)); margin-left:calc(min(240px, calc(100% - 84px)) / -2); display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:14px; overflow:hidden; background:var(--surface); color:var(--text); border:1px solid var(--border); box-shadow:var(--shadow); transform:translateY(-120%); opacity:0; }
+.gu-ach .ic{ flex:none; display:grid; place-items:center; width:36px; height:36px; border-radius:10px; background:var(--accent); color:var(--accent-ink); }
+.gu-ach .ic svg{ width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.gu-ach .tx{ min-width:0; font:700 13px/1.35 var(--font); }
+.gu-ach .tx small{ display:block; font-weight:400; font-size:11px; color:var(--muted); }
+.gu-ach .sh{ position:absolute; inset:0; pointer-events:none; transform:translateX(-100%); background:linear-gradient(100deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%); }
+
+/* ---- 連続記録（コンボ） ---- */
+.gu-cb{ display:flex; flex-direction:column; align-items:center; gap:6px; width:120px; }
+.gu-cb .cn{ --h:0; display:flex; align-items:baseline; gap:2px; font:800 18px var(--mono); color:var(--accent); filter:hue-rotate(calc(var(--h) * -1deg)); transition:opacity .2s; }
+.gu-cb .cn b{ font-size:34px; line-height:1; font-variant-numeric:tabular-nums; }
+.gu-cb .cn small{ margin-left:4px; font:700 11px var(--font); color:var(--muted); filter:hue-rotate(calc(var(--h) * 1deg)); }
+.gu-cb .tm{ width:100%; height:4px; border-radius:2px; overflow:hidden; background:color-mix(in srgb, var(--stage-ink) 12%, transparent); }
+.gu-cb .tm i{ display:block; height:100%; background:var(--accent); transform-origin:0 50%; transform:scaleX(0); }
+
+/* ---- 警告の点滅 ---- */
+.gu-warn{ display:flex; flex-direction:column; align-items:center; gap:12px; width:min(260px, calc(100% - 32px)); }
+.gu-warn .alert-area{ width:100%; padding:8px 10px; border-radius:12px; box-shadow:inset 0 0 0 2px transparent; transition:box-shadow .2s; }
+.gu-warn .row{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:6px; font:700 13px var(--font); }
+.gu-warn .row b{ font-family:var(--mono); font-variant-numeric:tabular-nums; }
+.gu-warn em{ font-style:normal; font-size:12px; color:var(--bad); visibility:hidden; }
+.gu-warn .hp{ height:12px; border-radius:6px; overflow:hidden; background:color-mix(in srgb, var(--stage-ink) 14%, transparent); }
+.gu-warn .hp i{ display:block; height:100%; background:var(--ok); transform-origin:0 50%; transition:transform .2s ease-out, background-color .2s; }
+.gu-warn.low .alert-area{ box-shadow:inset 0 0 0 2px var(--bad); background:color-mix(in srgb, var(--bad) 8%, transparent); }
+.gu-warn.low em{ visibility:visible; }
+.gu-warn.low .hp i{ background:var(--bad); }
+
+/* ---- 押せると分かる待機の動き ---- */
+.gu-idle{ position:absolute; inset:0; display:grid; place-items:center; }
+.gu-idle .go{ padding:12px 28px; font-size:15px; }
+.gu-idle.still .go{ outline:2px solid var(--accent); outline-offset:4px; }
+
+/* 動きを減らす設定の利用者には、CSS の切り替えの動きも止める（点滅とバネは JS 側で止める） */
+@media (prefers-reduced-motion: reduce){
+  .gu-warn .alert-area, .gu-warn .hp i, .gu-cb .cn{ transition:none; }
+}
+@media (max-width:360px){
+  .gu-rw{ min-width:120px; padding:8px 16px 10px; }
+  .gu-rw .n{ font-size:26px; }
+}
