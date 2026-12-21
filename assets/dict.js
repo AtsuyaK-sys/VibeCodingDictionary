@@ -167,7 +167,7 @@ const META = {
   'ui-components.html':{ updated:'2026-12-05', related:['ux-writing.html', 'glossary.html', 'mobile-ui.html', 'tech-stack.html', 'database.html', 'accessibility.html'] },
   'mobile-ui.html':{ updated:'2026-12-08', related:['ux-writing.html', 'app-distribution.html', 'ui-components.html', 'color-typography.html', 'motion.html', 'html-css.html'] },
   'color-typography.html':{ updated:'2026-12-14', related:['html-css.html', 'glossary.html', 'mobile-ui.html', 'resources.html', 'accessibility.html'] },
-  'motion.html':{ updated:'2026-12-14', related:['web-design.html', 'motion-math.html', 'mobile-ui.html', 'web-basics.html', 'accessibility.html'] },
+  'motion.html':{ updated:'2026-12-21', related:['web-design.html', 'motion-math.html', 'mobile-ui.html', 'web-basics.html', 'accessibility.html'] },
   'ux-writing.html':{ updated:'2026-12-05', related:['ui-components.html', 'mobile-ui.html', 'prompts.html', 'i18n.html', 'ai-daily.html', 'documents.html'] },
   'dataviz.html':{ updated:'2026-12-14', related:['spreadsheet.html', 'data-analysis.html', 'glossary.html', 'python.html', 'hardware.html', 'tech-stack.html'] },
   'game-dev.html':{ updated:'2026-12-08', related:['motion-math.html', '3d.html', 'resources.html'] },
@@ -373,7 +373,7 @@ function nextBook(){
 function renderItem(it, layout){
   const isRow = layout === 'rows';
   const art = h('article', { class:'item' + (isRow ? ' row' : '') + (it.wide ? ' wide' : ''), id: it.id || null });
-  const searchText = [it.name, it.en, it.desc, (it.tags || []).join(' '), [].concat(it.prompt || []).join(' '), it.search || '', (it.meta || []).map(m => m.join(' ')).join(' ')].join(' ');
+  const searchText = [it.name, it.en, it.desc, (it.tags || []).join(' '), [].concat(it.prompt || []).join(' '), it.search || '', (it.meta || []).map(m => m.join(' ')).join(' '), (it.recipe || []).map(m => m.join(' ')).join(' '), it.reduce || ''].join(' ');
   art.dataset.s = norm(searchText);
 
   let mount = null;
@@ -438,6 +438,12 @@ function renderItem(it, layout){
   if (it.meta && it.meta.length){
     body.append(h('dl', { class:'meta' }, it.meta.map(m => h('div', null, h('dt', null, m[0]), h('dd', { html: m[1] })))));
   }
+  // 数値のメモ（時間・イージング・動く量など。見本の中の実際の値）と、動きを減らす設定のときの代わり
+  if (it.recipe && it.recipe.length){
+    body.append(h('div', { class:'recipe' }, h('p', { class:'recipe-h' }, '数値のメモ'),
+      h('dl', null, it.recipe.map(m => h('div', null, h('dt', null, m[0]), h('dd', { html: m[1] }))))));
+  }
+  if (it.reduce) body.append(h('p', { class:'reduce' }, h('b', null, '動きを減らす設定では'), h('span', { html: it.reduce })));
   if (it.prompt){
     const ps = [].concat(it.prompt);
     body.append(h('div', { class:'prompt' },
