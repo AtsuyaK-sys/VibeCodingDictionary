@@ -8,6 +8,7 @@
             node tools/checklist.js --stats         … 種類ごと・集め方ごとの件数だけを出す
    集めるもの:
    1. data/*.js の最後の VD.annotate(TABS, { 項目名: { source, checked, verify } }) で出典・確認日を付けた項目
+      （表のある節は、節の題名を項目名の代わりに書ける）
    2. 各辞典の lead・howto・項目の説明や見本の注記にある「2026年12月時点」「〜現在」「〜に確認」の書き方
    3. 出典も確認日もないが、料金（円・$・無料枠）・モデル名（claude-・gpt-・Gemini 2.5 など）・
       法律や制度・窓口の番号・規格の版（RFC・WCAG など）が書かれた項目（＝出典なし・要確認の候補）
@@ -141,9 +142,12 @@ first.dicts.forEach((d) => {
     if (tab.intro) scan('（タブの説明）', tab.intro, null, 'intro');
     (tab.sections || []).forEach((sec) => {
       inherit = from(asOfIn(strip(sec.title || '') + ' ' + strip(sec.note || '')), '節') || from(tabAsOf, 'タブ') || from(pageAsOf, 'ページ') || from(dictAsOf, '辞典の中の別の所');
-      if (sec.note) scan(`（${strip(sec.title)}の説明）`, sec.note, null, 'note');
+      // 表のある節に VD.annotate で出典・確認日を付けたときは、節の説明と表の行をまとめて1件として数える
+      const tableNoted = !!(sec.table && (sec.source || sec.checked));
+      if (tableNoted) scan(strip(sec.title), strip(sec.note || '') + ' ' + (Array.isArray(sec.table.rows) ? sec.table.rows.map((r) => Array.isArray(r) ? r.map(strip).join(' ') : '').join(' ') : ''), sec, 'table');
+      else if (sec.note) scan(`（${strip(sec.title)}の説明）`, sec.note, null, 'note');
       (sec.items || []).forEach((it) => scan(strip(it.name) || strip(it.en), it.desc || '', it, 'item'));
-      if (sec.table && Array.isArray(sec.table.rows)) sec.table.rows.forEach((r) => Array.isArray(r) && scan(strip(r[0]), r.slice(1).map(strip).join(' '), null, 'table'));
+      if (!tableNoted && sec.table && Array.isArray(sec.table.rows)) sec.table.rows.forEach((r) => Array.isArray(r) && scan(strip(r[0]), r.slice(1).map(strip).join(' '), null, 'table'));
     });
   });
 });

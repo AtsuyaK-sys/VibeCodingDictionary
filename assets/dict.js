@@ -450,13 +450,7 @@ function renderItem(it, layout){
     body.append(btn, out);
   }
   // 出典と確認日（変わりやすい情報に付ける）、確認の程度（未確認のことがあれば書く）
-  if (it.source || it.checked || it.verify){
-    const src = [].concat(it.source || []);
-    body.append(h('p', { class:'checked' },
-      it.checked ? h('span', null, '確認日：' + it.checked) : null,
-      src.length ? h('span', null, '出典：', src.map((x, i) => [i ? '・' : '', Array.isArray(x) ? h('a', { href:x[1], target:'_blank', rel:'noopener' }, x[0]) : x])) : null,
-      it.verify ? h('span', { class:'verify' }, '確認の程度：' + it.verify) : null));
-  }
+  if (it.source || it.checked || it.verify) body.append(checkedLine(it));
   // 元になった作品・製品（見本が、だれかの作品や製品の表現を再現しているとき）
   if (it.origin){
     body.append(h('p', { class:'checked origin' }, h('span', null, '元になった物：', [].concat(it.origin).map((x, i) => [i ? '・' : '', Array.isArray(x) ? h('a', { href:x[1], target:'_blank', rel:'noopener' }, x[0]) : x]))));
@@ -600,6 +594,8 @@ function render(cfg){
         });
         tbl.append(tb2);
         s.append(h('div', { class:'table-wrap' }, tbl));
+        // 表の出典と確認日（VD.annotate で節の題名に付けた物）
+        if (sec.source || sec.checked || sec.verify) s.append(checkedLine(sec));
       }
       if (sec.items && sec.items.length){
         const layout = sec.layout || 'cards';
@@ -861,6 +857,14 @@ function levelFilter(ctx){
 }
 
 // 項目に出典・確認日・確認の程度を付ける（辞典のデータの最後で使う）。map は {項目の名前: { source, checked, verify }}
-function annotate(tabs, map){ const strip2 = (s) => String(s || '').replace(/<[^>]+>/g, '').trim(); const left = new Set(Object.keys(map)); tabs.forEach(t => (t.sections || []).forEach(s => (s.items || []).forEach(it => { const k = strip2(it.name); if (map[k]){ Object.assign(it, map[k]); left.delete(k); } }))); left.forEach(k => console.warn('annotate: 項目が見つかりません', k)); }
+// 出典と確認日の行（項目と、表のある節で使う）
+function checkedLine(x){
+  const src = [].concat(x.source || []);
+  return h('p', { class:'checked' },
+    x.checked ? h('span', null, '確認日：' + x.checked) : null,
+    src.length ? h('span', null, '出典：', src.map((y, i) => [i ? '・' : '', Array.isArray(y) ? h('a', { href:y[1], target:'_blank', rel:'noopener' }, y[0]) : y])) : null,
+    x.verify ? h('span', { class:'verify' }, '確認の程度：' + x.verify) : null);
+}
+function annotate(tabs, map){ const strip2 = (s) => String(s || '').replace(/<[^>]+>/g, '').trim(); const left = new Set(Object.keys(map)); tabs.forEach(t => (t.sections || []).forEach(s => { const sk = strip2(s.title); if (s.table && map[sk]){ Object.assign(s, map[sk]); left.delete(sk); } (s.items || []).forEach(it => { const k = strip2(it.name); if (map[k]){ Object.assign(it, map[k]); left.delete(k); } }); })); left.forEach(k => console.warn('annotate: 項目が見つかりません', k)); }
 window.VD = { UPDATED, META, fmtDate, REPO, REPORT_URL, render, switcher, h, copyText, copyBtn, codeBlock, toast, loop, canvas, annotate, DICTS, EXTRA, GROUPS, PARTS, partOf, dictOf, partBadge, toggleTheme, tone, toneStyle, contrast, setAccent, assignLevels, LEVEL_NAME, levelBadge, readLevel, saveLevel };
 })();
