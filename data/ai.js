@@ -17,7 +17,7 @@ TABS.push({
     ]),
     S('エディタ型（IDE）', [
       A('Cursor', 'AIエディタ', 'VS Codeをベースに、AIでの補完・チャット・複数ファイル編集・エージェントを統合したエディタ。拡張機能もVS Codeのものが使える。', ['人気'], 'https://cursor.com/'),
-      A('GitHub Copilot', 'GitHub / Microsoft', 'VS Code・JetBrainsなど多くのエディタで使える補完・チャット・エージェント。GitHubのIssueから作業を任せることもできる。回数制限付きの無料プラン（Copilot Free）があり、学生などは上位のプランも無料で使える。', ['定番'], 'https://github.com/features/copilot'),
+      A('GitHub Copilot', 'GitHub / Microsoft', 'VS Code・JetBrainsなど多くのエディタで使える補完・チャット・エージェント。GitHubのIssueから作業を任せることもできる。回数制限付きの無料プラン（Copilot Free）がある。認証を受けた学生は学生向けの無料プラン、教員や人気のオープンソースの管理者は上位のプラン（Copilot Pro）を無料で使える場合がある。', ['定番'], 'https://github.com/features/copilot'),
       A('Windsurf', 'AIエディタ', 'エージェント機能を中心にしたAIエディタ。', [], 'https://windsurf.com/'),
       A('Kiro', 'AWS', '仕様（要件・設計・タスク）を先に作ってから実装する「仕様駆動」型のAI IDE。', [], 'https://kiro.dev/'),
       A('Zed / JetBrains AI', 'エディタ', '高速エディタZedや、IntelliJ・PyCharmなどJetBrains製品に組み込まれたAI機能。'),
@@ -197,5 +197,10 @@ TABS.push({
       A('プロンプトインジェクション対策', 'Prompt Injection', 'ユーザー入力やWebページに「今までの指示を無視して…」と書かれていてもAIが従わないよう、システムプロンプトで役割を固定し、AIに与える権限（ツール）を最小限にする。', ['セキュリティ']),
     ]),
   ]
+});
+
+VD.annotate(TABS, {
+  'GitHub Copilot': { source:[['GitHub Copilot のプラン（GitHub Docs）', 'https://docs.github.com/en/copilot/get-started/plans']], checked:'2026年12月21日' },
+  'Gemini': { source:[['Gemini API の料金（Google AI Studio）', 'https://aistudio.google.com/docs/pricing']], checked:'2026年12月21日', verify:'確かめたのは、API に無料枠があることです。' },
 });
 })();
