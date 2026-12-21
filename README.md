@@ -204,12 +204,14 @@ data/<名前>.js       各辞典の中身（タブ・項目・見本・AIへの�
 data/<名前>.css      その辞典だけで使う見た目
 assets/search-index.js       一覧ページの横断検索用データ（自動生成）
 tools/build-search-index.js  上のデータを作り直すスクリプト
-tools/update-heads.js        各ページの説明文・OGP・ファビコン・sitemap.xml を作り直す
+tools/update-heads.js        各ページの説明文・OGP・ファビコン・正式な URL（canonical）と sitemap.xml・manifest.webmanifest を作り直す
 tools/update-meta.js         各ページの「最終更新」と「関連する辞典」（assets/dict.js の META）を作り直す
 tools/check.js               公開前の自動点検（ページ・リンク・検索データ・学習コース）
 tools/check-contrast.js      文字の色のコントラストの点検
 tools/check-links.js         外部リンクの点検（ネットが必要。結果は docs/link-report.md）
 about.html          この辞典について（作り方・確認の範囲・誤りの知らせ方）
+manifest.webmanifest  ホーム画面にアプリのように入れるための設定（tools/update-heads.js が作る）
+assets/icon-*.png・apple-touch-icon.png  ホーム画面のアイコン（assets/favicon.svg を PNG にした物）
 LICENSE             利用条件（MIT ライセンス）
 ```
 

@@ -138,6 +138,7 @@ AI でできる、プログラムを書かない仕事を洗い出し、「実�
 | ✅ | 学習コース：課題を1つ終えるごとに、その辞典の見た目が1段階ずつ整う（20冊・100段階、2026-12-05）。記録はブラウザの中だけ（progress.html） | `shared/learning`・`page/*` |
 | ✅ | 学習コースを残りの22冊に広げる（2026-12-08。全42冊・210段階。表計算・DB・データ分析・決済は表が読みやすく、3D は光と影、サウンドは波形、動画は映画の帯、動きの計算はばねの下線、ゲームは押した手ごたえ、のように辞典の内容が見た目に表れる） | `page/<辞典名>` |
 | ✅ | 自動点検（tools/check.js・check-contrast.js・check-learn.js、GitHub Actions）と外部リンクの点検（tools/check-links.js） | `shared/publish` |
+| ✅ | 検索エンジンに各ページの正式な URL を伝える（`<link rel="canonical">`。404 以外の全ページ）と、ホーム画面にアプリのように入れるための設定（manifest.webmanifest・アイコン。オフライン対応はしない）。どちらも `tools/update-heads.js` で作り、`tools/check.js` の 3 で点検 | `shared/canonical-manifest` |
 | ✅ | 変わりやすい情報（料金・モデル名・法律）の定期点検リスト（2026-12-15。[docs/checklist.md](checklist.md) を `node tools/checklist.js` で作る。料金・AIは3か月、法律は6か月、規格は1年ごと。`--due` で見直す日を過ぎた物だけを出す） | `docs/checklist` |
 | ⬜ | **次の作業**：料金とモデルの表に、出典を確かめて付ける。まず AI組み込み辞典の「Claude のモデルの選び方」（モデル名と料金の表）、次に [点検リスト](checklist.md) の「料金・無料枠」「AIモデル」の出典なしの候補。公式のページで今の値を確かめ、`VD.annotate` に `source`・`checked` を書き、`node tools/checklist.js` で作り直す | `page/ai-integration` ほか `page/<辞典名>` |
 | ✅ | 区分「④ その他」を作り、語彙ではなく用事を進める手順の9冊（会議・調べもの・学習・画像の読み取り・事務・発想・暮らし・創作・できること地図）を③別冊から移す（2026-12-15） | `shared/other-part` |

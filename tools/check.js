@@ -6,7 +6,8 @@
    1. DICTS（assets/dict.js）とページのファイルが対応しているか、区分（PARTS）に入っているか、一覧ページの TOC にあるか、
       最終更新日と関連する辞典（META。tools/update-meta.js が書く）がそろっているか
    2. ページの中のリンク・読み込み（href / src）が、リポジトリの中のファイルを指しているか
-   3. 各ページに説明文（meta description）とファビコンがあるか
+   3. 各ページに説明文（meta description）とファビコンがあるか。404 以外のページに正式な URL（canonical）があり、そのファイルを指しているか。
+      manifest.webmanifest が JSON として読めて、各ページから読み込まれているか
    4. 横断検索のデータ（assets/search-index.js）が、今の項目と合っているか
    5. 説明がない項目・とても短い項目の数（--short で一覧）
    6. 項目の段階（data/levels.js）の指定が、今の項目・節・タブに当たっているか（--levels で辞典ごとの件数）
@@ -53,7 +54,7 @@ let links = 0, before = problems;
 const files = htmls.concat(fs.readdirSync(path.join(root, 'data')).filter(f => /\.(js|css)$/.test(f)).map(f => 'data/' + f), ['assets/dict.js']);
 files.forEach(f => {
   const s = fs.readFileSync(path.join(root, f), 'utf8');
-  for (const m of s.matchAll(/(?:href|src)=["']([\w./-]+\.(?:html|js|css|svg|png|xml|txt))(?:[#?][^"']*)?["']/g)){
+  for (const m of s.matchAll(/(?:href|src)=["']([\w./-]+\.(?:html|js|css|svg|png|xml|txt|webmanifest))(?:[#?][^"']*)?["']/g)){
     const target = m[1];
     // data/*.js には見本のコード（style.css・app.js など）があるので、辞典のページ（.html）へのリンクだけ確かめる
     if (f.startsWith('data/') && f.endsWith('.js') && !target.endsWith('.html')) continue;
@@ -64,14 +65,27 @@ files.forEach(f => {
 });
 if (problems === before) ok(`${links} 本のリンク・読み込みがすべて存在する`);
 
-console.log('3. 説明文・ファビコン');
+console.log('3. 説明文・ファビコン・正式な URL・マニフェスト');
 before = problems;
+const SITE = 'https://atsuyak-sys.github.io/VibeCodingDictionary/';
 htmls.forEach(f => {
   const s = fs.readFileSync(path.join(root, f), 'utf8');
   if (!/<meta name="description"/.test(s)) bad(`${f}: meta description が無い（node tools/update-heads.js）`);
   if (!/rel="icon"/.test(s)) bad(`${f}: ファビコンが無い（node tools/update-heads.js）`);
+  if (!/<link rel="manifest" href="manifest\.webmanifest">/.test(s)) bad(`${f}: manifest の読み込みが無い（node tools/update-heads.js）`);
+  const can = [...s.matchAll(/<link rel="canonical" href="([^"]*)">/g)].map(m => m[1]);
+  if (f === '404.html'){ if (can.length) bad(`${f}: どの URL でも出るページなので canonical を付けない`); return; }
+  const want = SITE + (f === 'index.html' ? '' : f);
+  if (!can.length) bad(`${f}: canonical が無い（node tools/update-heads.js）`);
+  else if (can.length > 1) bad(`${f}: canonical が ${can.length} 個ある`);
+  else if (can[0] !== want) bad(`${f}: canonical が「${can[0]}」になっている（正しくは「${want}」）`);
 });
-if (problems === before) ok(`${htmls.length} ページすべてにある`);
+try {
+  const mf = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
+  if (!mf.name || !mf.start_url || !(mf.icons || []).length) bad('manifest.webmanifest: name・start_url・icons のどれかが無い');
+  (mf.icons || []).forEach(i => { if (!fs.existsSync(path.join(root, i.src))) bad(`manifest.webmanifest: アイコン「${i.src}」が見つからない`); });
+} catch (e) { bad('manifest.webmanifest が無いか、JSON として読めない（' + e.message.split('\n')[0] + '）'); }
+if (problems === before) ok(`${htmls.length} ページすべてにある（canonical は 404 以外の ${htmls.length - 1} ページ）。manifest.webmanifest も読める`);
 
 console.log('4. 横断検索のデータ');
 const cur = fs.readFileSync(path.join(root, 'assets/search-index.js'), 'utf8');

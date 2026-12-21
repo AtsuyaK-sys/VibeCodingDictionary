@@ -1,14 +1,20 @@
 #!/usr/bin/env node
-/* 各ページの <head> に、説明文・SNS共有用の情報（OGP）・ファビコンを書き込み、
+/* 各ページの <head> に、説明文・SNS共有用の情報（OGP）・ファビコン・正式な URL（canonical）・
+   ホーム画面に入れるための設定（manifest.webmanifest への読み込み）を書き込み、
    <body> の最初に JavaScript が使えないときの案内（noscript）を書き込む。
    中身は assets/dict.js の DICTS（title・desc）から作る。
    使い方:  node tools/update-heads.js
    辞典を足したとき・説明を変えたときに実行し、変わったページをコミットする。
+   sitemap.xml・robots.txt・manifest.webmanifest も作り直す。
    書き込む場所は <!-- vd:head --> 〜 <!-- /vd:head --> と <!-- vd:noscript --> 〜 <!-- /vd:noscript --> の間（無ければ作る）。 */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
 // GitHub Pages で公開したときの URL（Settings → Pages を有効にするとこの形になる）
 const SITE = 'https://atsuyak-sys.github.io/VibeCodingDictionary/';
+// ページの正式な URL（index.html はフォルダの URL。sitemap.xml・og:url・canonical で同じ物を使う）
+const urlOf = (file) => SITE + (file === 'index.html' ? '' : file);
+// ブラウザの枠の色（<meta name="theme-color"> と manifest の theme_color）
+const THEME = '#1a1a1e';
 
 const sb = { console, document:{ documentElement:{ setAttribute(){}, getAttribute(){ return null; }, style:{ setProperty(){} } }, addEventListener(){} }, localStorage:{ getItem:() => null }, addEventListener(){}, matchMedia:() => ({ matches:false }), location:{ pathname:'/x.html', protocol:'file:' } };
 sb.window = sb;
@@ -38,11 +44,15 @@ function headBlock(file, info){
     `<meta property="og:site_name" content="Vibe Coding 辞典">`,
     `<meta property="og:title" content="${esc(info.title)}">`,
     `<meta property="og:description" content="${desc}">`,
-    `<meta property="og:url" content="${SITE}${file === 'index.html' ? '' : file}">`,
+    `<meta property="og:url" content="${urlOf(file)}">`,
     `<meta property="og:image" content="${SITE}assets/og.png">`,
     `<meta name="twitter:card" content="summary_large_image">`,
-    `<meta name="theme-color" content="#1a1a1e">`,
+    `<meta name="theme-color" content="${THEME}">`,
     `<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">`,
+    `<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">`,
+    `<link rel="manifest" href="manifest.webmanifest">`,
+    // 404.html はどの URL でも出るページなので、正式な URL を付けない
+    ...(file === '404.html' ? [] : [`<link rel="canonical" href="${urlOf(file)}">`]),
     '<!-- /vd:head -->',
   ].join('\n');
 }
@@ -70,6 +80,28 @@ console.log(`${changed} ページを更新しました。`);
 
 // サイトマップ（検索エンジン向けのページ一覧）と robots.txt も作り直す
 const pages = fs.readdirSync(root).filter(f => f.endsWith('.html') && f !== '404.html').sort((a, b) => (a === 'index.html' ? -1 : b === 'index.html' ? 1 : a.localeCompare(b)));
-fs.writeFileSync(path.join(root, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + pages.map(f => `  <url><loc>${SITE}${f === 'index.html' ? '' : f}</loc></url>`).join('\n') + '\n</urlset>\n');
+fs.writeFileSync(path.join(root, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + pages.map(f => `  <url><loc>${urlOf(f)}</loc></url>`).join('\n') + '\n</urlset>\n');
 fs.writeFileSync(path.join(root, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
 console.log(`sitemap.xml（${pages.length} ページ）と robots.txt を書きました。`);
+
+// ホーム画面にアプリのように入れるための設定（Web アプリのマニフェスト）。オフラインで動かすしくみ（Service Worker）は作らない。
+// start_url・scope は manifest.webmanifest の場所からの相対で書く（公開先では /VibeCodingDictionary/ になる）
+const manifest = {
+  name: 'Vibe Coding 辞典',
+  short_name: 'Vibe辞典',
+  description: EXTRA_PAGES['index.html'].desc,
+  lang: 'ja',
+  id: './',
+  start_url: './',
+  scope: './',
+  display: 'standalone',
+  theme_color: THEME,
+  background_color: '#f6f5f1',
+  icons: [
+    { src: 'assets/favicon.svg', sizes: 'any', type: 'image/svg+xml' },
+    { src: 'assets/icon-192.png', sizes: '192x192', type: 'image/png' },
+    { src: 'assets/icon-512.png', sizes: '512x512', type: 'image/png' },
+  ],
+};
+fs.writeFileSync(path.join(root, 'manifest.webmanifest'), JSON.stringify(manifest, null, 2) + '\n');
+console.log('manifest.webmanifest を書きました。');
