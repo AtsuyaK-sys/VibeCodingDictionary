@@ -56,6 +56,7 @@
 <header class="topbar"><div class="wrap">
   <a class="brand" href="index.html"><span class="brand-mark">VC</span><span class="brand-text">Vibe Coding 辞典</span></a>
   <div style="flex:1"></div>
+  <script>document.currentScript.replaceWith(VD.favTopLink());</script>
   <button class="icon-btn" type="button" title="ライト／ダーク切替" aria-label="ライト／ダーク切替" onclick="VD.toggleTheme()">◐</button>
 </div></header>
 <main id="main" tabindex="-1"><div class="wrap pg">
@@ -72,6 +73,7 @@
     <li>ファイルをダブルクリックで開いたとき（file://）と、URL で開いたときでは、ブラウザが別の場所として扱うため、記録は別々になります。</li>
     <li>ブラウザの「閲覧データの削除」をすると、記録も消えます。</li>
   </ul>
+  <p>項目の <a href="favorites.html">お気に入り</a>（各辞典の項目で ☆ を押した物）も、同じようにこのブラウザの中だけに保存しています。</p>
 
   <h2 id="tools">書き出す・読み込む・消す</h2>
   <div class="pg-tools">
@@ -81,7 +83,7 @@
   </div>
   <p class="pg-msg" id="msg" role="status" aria-live="polite"></p>
 </div></main>
-<footer class="foot"><div class="wrap"><span id="updated">Vibe Coding 辞典</span><span class="foot-links"><a href="index.html">辞典の一覧へ</a><a href="about.html">この辞典について</a></span></div></footer>
+<footer class="foot"><div class="wrap"><span id="updated">Vibe Coding 辞典</span><span class="foot-links"><a href="index.html">辞典の一覧へ</a><a href="favorites.html">お気に入り</a><a href="about.html">この辞典について</a></span></div></footer>
 <script>
 (function(){
   const h = VD.h, L = window.LEARN;
