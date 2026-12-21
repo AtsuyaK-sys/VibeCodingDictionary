@@ -381,6 +381,7 @@ function renderItem(it, layout){
     const stage = h('div', { class:'stage ' + (it.stage || ''), style: it.h ? '--stage-h:' + it.h + 'px' : null });
     let inner = h('div', { class:'stage-inner' }), cleanup = null, mountedW = -1, mountedDpr = 0;
     stage.append(inner);
+    const spd = spdAttach(stage);   // 再生の道具（速さ・一時停止）。動きが見つかったら枠の下の端に出す
     mount = () => {
       if (typeof cleanup === 'function'){ try{ cleanup(); }catch(e){} }
       cleanup = null;
@@ -388,8 +389,9 @@ function renderItem(it, layout){
       const fresh = h('div', { class:'stage-inner' });
       inner.replaceWith(fresh); inner = fresh;
       inner.innerHTML = it.demo || '';
-      if (it.init){ try{ cleanup = it.init(inner) || null; }catch(e){ console.error(it.name, e); } }
+      if (it.init){ try{ cleanup = spd.run(() => it.init(inner)) || null; }catch(e){ console.error(it.name, e); } }
       mountedW = stage.clientWidth; mountedDpr = window.devicePixelRatio || 1;
+      spd.mounted();
     };
     // JSで動くデモは、幅や拡大率が変わったら作り直す（Canvasの解像度・座標を合わせ直すため）
     if (it.init && it.resize !== false) watchResize(stage, () => {
@@ -740,16 +742,20 @@ function watchResize(el, fn){ RESIZE_CHECKS.add(fn); if (resizeObs) resizeObs.ob
 /* ---- ちょっとしたデモ用ユーティリティ ---- */
 // requestAnimationFrame ループ。画面外・非表示中は描画をスキップし、戻り値で停止できる。
 // 要素がページから取り除かれたら（デモの作り直しなど）自動で止まる。
+// 見本の枠の中なら、再生の道具（下の「見本の再生の道具」）の速さと一時停止に合わせて、時間の進み（dt と t）を変える。
 function loop(el, fn){
-  let id, last = performance.now(), alive = true, seen = false;
+  let id, last = SPD_NOW(), alive = true, seen = false;
+  const sp = spdOf(el);
+  if (sp) sp.found('loop');
   function frame(now){
     if (!alive) return;
     if (el.isConnected) seen = true; else if (seen){ alive = false; return; }
-    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
-    if (el.isConnected && el.offsetParent !== null) fn(dt, now / 1000);
-    id = requestAnimationFrame(frame);
+    const real = Math.max(0, (now - last) / 1000); last = now;
+    const rate = sp ? sp.rate() : 1, t = sp ? sp.clock(now) : now;   // 一時停止中は 0。1× のままなら t は今までと同じ値
+    if (rate > 0 && el.isConnected && el.offsetParent !== null) spdIn(sp, () => fn(Math.min(0.05, real) * rate, t / 1000));
+    id = SPD_RAF(frame);
   }
-  id = requestAnimationFrame(frame);
+  id = SPD_RAF(frame);
   return () => { alive = false; cancelAnimationFrame(id); };
 }
 // ステージの実寸に合わせた高解像度キャンバスを作る（拡大表示でもにじまないよう最大3倍）
@@ -761,6 +767,143 @@ function canvas(el, w, hgt){
   const ctx = c.getContext('2d');
   ctx.scale(dpr, dpr);
   return { c, ctx, w, h: hgt };
+}
+
+/* ---- 見本の再生の道具（速さの切り替え・一時停止） ----
+   見本の枠（.stage）の下の端に細い帯を足し、「速さ 1倍 / 0.5倍 / 0.25倍」の切り替えと「一時停止・再開」を出す。保存はしない（開き直すと 1×）。
+   見本の場所（.stage-inner）の大きさは変えない。枠の右上（↻ の横）は、見本の部品と重なることが多いので使わない。
+   - CSS の transition・animation と WAAPI（el.animate）：枠の中の getAnimations() に playbackRate と pause()／play() を当てる。
+     あとから始まる動きにも当てるため、el.animate・animationstart・transitionrun・枠の中の書き換えのたびに当て直す。
+   - VD.loop：時間の進み（dt と t）に倍率をかけ、一時停止中は描かない（上の loop を参照）。
+     枠の中のコード（init・枠の中の操作・VD.loop・そこから続くタイマー）が読む performance.now() も、枠ごとの時計（遅くすると遅く進む）にする。
+     1× のまま変えなければ、時計は本物と同じ値なので、今までと何も変わらない。
+   - それ以外の JS で動く見本（自分で回す requestAnimationFrame、短い setInterval）は速さを変えられないので、道具の代わりに「速さ 1倍（固定）」を出す。
+     見分けるため、下で requestAnimationFrame などを包み、どの枠のコードが呼んだかを数える。
+   - 動き（0.2秒以上）が見つかった枠にだけ出す。動きを減らす設定のときの扱いは変えない。
+   renderItem の中では、①枠を作ったら spdAttach、②init を run の中で呼ぶ、③作り終えたら mounted、の3か所だけ。 */
+const SPD_RATES = [1, .5, .25];
+const SPD_OK = typeof window.requestAnimationFrame === 'function' && typeof performance !== 'undefined';   // 道具（node で読むとき）では包まない
+const SPD_RAF = SPD_OK ? window.requestAnimationFrame.bind(window) : null, SPD_TIMEOUT = SPD_OK ? window.setTimeout.bind(window) : null, SPD_NOW = SPD_OK ? performance.now.bind(performance) : () => 0;
+const SPD_STAGES = new WeakMap();   // 枠 → 道具
+let spdCur = null, spdDepth = 0;    // いまコードを動かしている枠と、requestAnimationFrame が何回続けて呼ばれたか
+function spdOf(node){ const st = node && node.closest ? node.closest('.stage') : null; return st ? SPD_STAGES.get(st) || null : null; }
+function spdIn(sp, fn, depth = 0){ const p = spdCur, pd = spdDepth; spdCur = sp; spdDepth = depth; try{ return fn(); } finally{ spdCur = p; spdDepth = pd; } }
+if (SPD_OK) (function(){
+  const G = window, raf = G.requestAnimationFrame, sto = G.setTimeout, siv = G.setInterval, pn = performance.now, ani = window.Element && Element.prototype.animate;
+  const bind = (cb, sp, d) => typeof cb !== 'function' ? cb : function(){ const a = arguments, t = this; return spdIn(sp, () => cb.apply(t, a), d); };
+  G.requestAnimationFrame = function(cb){ const sp = spdCur, d = sp ? spdDepth + 1 : 0; if (sp && d >= 6) sp.found('raf'); return raf.call(G, bind(cb, sp, d)); };
+  G.setTimeout = function(cb, ms, ...a){ return sto.call(G, bind(cb, spdCur, spdDepth), ms, ...a); };
+  G.setInterval = function(cb, ms, ...a){ const sp = spdCur; if (sp && (+ms || 0) < 200) sp.found('timer'); return siv.call(G, bind(cb, sp, 0), ms, ...a); };
+  try{ performance.now = function(){ const t = pn.call(performance); return spdCur ? spdCur.clock(t) : t; }; }catch(e){}
+  const IO = G.IntersectionObserver;   // 見えたら始まる動きも、作った枠のものとして数える
+  if (IO) G.IntersectionObserver = class extends IO { constructor(cb, o){ super(bind(cb, spdCur, 0), o); } };
+  if (ani) Element.prototype.animate = function(){ const a = ani.apply(this, arguments), sp = spdOf(this); if (sp) sp.adopt(a); return a; };
+})();
+function spdAttach(stage){
+  let ri = 0, paused = false, kind = '', ui = null, rateBtn = null, pauseBtn = null, mo = null, off = 0, mark = 0;
+  const f = {}, applied = new WeakMap(), held = new Set();
+  const active = () => ri > 0 || paused;
+  const anims = () => { try{ return stage.getAnimations({ subtree:true }); }catch(e){ return []; } };
+  const onClock = (a) => !a.timeline || a.timeline === document.timeline;   // スクロールで進む動き（animation-timeline）は時間で動かないので触らない
+  const long = (a) => { try{ const t = a.effect && a.effect.getComputedTiming(); return onClock(a) && (!t || t.endTime >= 200); }catch(e){ return false; } };
+  const secs = (v) => String(v || '').split(',').map(s => parseFloat(s) * (/ms\s*$/.test(s) ? .001 : 1) || 0);
+  const ctl = {
+    rate: () => paused ? 0 : SPD_RATES[ri],
+    // 枠の時計（ミリ秒）。本物の時刻 real に、遅くした・止めた分のずれ off を足す
+    clock(real){ if (real > mark){ if (mark) off += (real - mark) * (ctl.rate() - 1); mark = real; } return real + off; },
+    run: (fn) => spdIn(ctl, fn),
+    found, adopt,
+    // 見本を作り終えたとき（↻・幅の変化での作り直しも）
+    mounted(){
+      if (active()) sync();
+      if (!f.anim) SPD_RAF(() => SPD_RAF(scan));
+    },
+  };
+  SPD_STAGES.set(stage, ctl);
+  // 枠の中の操作から始まったコードを、この枠のものとして数える
+  const enter = () => { spdCur = ctl; spdDepth = 0; SPD_TIMEOUT(() => { if (spdCur === ctl) spdCur = null; }, 0); };
+  const leave = () => { if (spdCur === ctl) spdCur = null; };
+  ['pointerdown', 'pointerup', 'pointermove', 'pointerover', 'pointerout', 'click', 'dblclick', 'input', 'change', 'keydown', 'keyup', 'focusin', 'wheel', 'touchstart', 'touchend'].forEach(t => { stage.addEventListener(t, enter, true); stage.addEventListener(t, leave); });
+  // ↻ でやり直すときは、速さは保ち、一時停止だけ解く
+  stage.addEventListener('click', (e) => { if (paused && e.target.closest && e.target.closest('.replay')) setPaused(false); }, true);
+  const onAnim = () => { if (active()) sync(); else if (!f.anim && anims().some(long)) found('anim'); };
+  stage.addEventListener('animationstart', onAnim);
+  stage.addEventListener('transitionrun', onAnim);
+
+  // 作ったときに動きがあるか（動いている物と、CSS に書かれた transition・animation）を調べる
+  function scan(){
+    if (f.anim) return;
+    if (anims().some(long)){ found('anim'); return; }
+    const inner = stage.querySelector('.stage-inner'); if (!inner) return;
+    const els = [...inner.querySelectorAll('*')].slice(0, 400);
+    for (const el of els){
+      const cs = getComputedStyle(el);
+      const tr = Math.max(...secs(cs.transitionDuration)) + Math.max(0, ...secs(cs.transitionDelay));
+      const an = cs.animationName && cs.animationName !== 'none' ? Math.max(...secs(cs.animationDuration)) : 0;
+      if (tr >= .2 || an >= .2){ found('anim'); return; }
+    }
+  }
+  function found(k){
+    if (f[k]) return;
+    f[k] = 1;
+    const fixed = !!(f.raf || f.timer);
+    const next = fixed ? 'fixed' : (f.anim || f.loop) ? 'ok' : '';
+    if (next === kind) return;
+    if (fixed){ if (active()){ ri = 0; setPaused(false); } off = 0; }   // 途中で JS の動きが見つかったら、元の速さと本物の時計に戻してから「固定」にする
+    kind = next;
+    build();
+  }
+  function adopt(a){
+    if (!f.anim && long(a)) found('anim');
+    if (kind === 'fixed' || !onClock(a)) return;
+    const r = SPD_RATES[ri], was = applied.get(a) || 1;
+    try{
+      if (r !== was){ a.playbackRate = a.playbackRate / was * r; applied.set(a, r); }   // 見本が逆再生（負の値）にしていても向きは保つ
+      if (paused && a.playState === 'running'){ a.pause(); held.add(a); }
+    }catch(e){}
+  }
+  function sync(){ anims().forEach(adopt); }
+  function watch(){
+    if (active() && !mo && 'MutationObserver' in window){ mo = new MutationObserver(() => { if (active()) sync(); }); mo.observe(stage, { subtree:true, childList:true, attributes:true }); }
+    else if (!active() && mo){ mo.disconnect(); mo = null; }
+  }
+  function setRate(i){ ctl.clock(SPD_NOW()); ri = i; sync(); watch(); draw(); }
+  function setPaused(v){
+    ctl.clock(SPD_NOW()); paused = v;
+    if (!v){ held.forEach(a => { try{ if (a.playState === 'paused') a.play(); }catch(e){} }); held.clear(); }
+    sync(); watch(); draw();
+  }
+  function build(){
+    if (ui) ui.remove();
+    ui = rateBtn = pauseBtn = null;
+    if (!kind) return;
+    stage.classList.toggle('has-spd', !!kind);
+    if (!kind) return;
+    if (kind === 'fixed'){
+      ui = h('div', { class:'spd' },
+        h('button', { type:'button', class:'spd-fixed', title:'この見本は速さを変えられません', onclick: () => toast('この見本は JavaScript で時間を数えて動かしているので、速さを変えられません') }, '速さ 1倍（固定）'));
+    } else {
+      rateBtn = h('button', { type:'button', class:'spd-rate', onclick: () => setRate((ri + 1) % SPD_RATES.length) });
+      pauseBtn = h('button', { type:'button', class:'spd-pause', onclick: () => setPaused(!paused) });
+      ui = h('div', { class:'spd', role:'group', 'aria-label':'見本の再生' }, rateBtn, pauseBtn);
+      draw();
+    }
+    stage.append(ui);
+  }
+  function draw(){
+    if (!rateBtn) return;
+    const r = SPD_RATES[ri], nx = SPD_RATES[(ri + 1) % SPD_RATES.length];
+    rateBtn.textContent = `速さ ${r}倍`;
+    rateBtn.setAttribute('aria-label', `速さ ${r}倍（押すと ${nx}倍）`);
+    rateBtn.title = `再生の速さ：今は ${r}倍。押すと ${nx}倍`;
+    rateBtn.classList.toggle('on', ri > 0);
+    pauseBtn.textContent = paused ? '▶' : '❚❚';
+    pauseBtn.setAttribute('aria-label', '一時停止');
+    pauseBtn.setAttribute('aria-pressed', String(paused));
+    pauseBtn.title = paused ? '再開する' : '一時停止する';
+    pauseBtn.classList.toggle('on', paused);
+  }
+  return ctl;
 }
 
 /* ---- 項目の段階（初心者向け／発展） ----
