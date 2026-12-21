@@ -105,7 +105,7 @@ node tools/build-search-index.js   # assets/search-index.js が更新される
 **辞典を足したとき・説明（DICTS の desc）を変えたとき**は、各ページの説明文と sitemap.xml も作り直します。
 
 ```bash
-node tools/update-heads.js   # <head> の説明文・OGP・ファビコンと noscript、sitemap.xml・robots.txt
+node tools/update-heads.js   # <head> の説明文・OGP・ファビコン・canonical と noscript、sitemap.xml・robots.txt・manifest.webmanifest
 node tools/check.js          # まとめて点検（GitHub でも push のたびに自動で動く）
 ```
 

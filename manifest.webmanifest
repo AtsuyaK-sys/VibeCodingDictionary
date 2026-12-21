@@ -1,0 +1,29 @@
+{
+  "name": "Vibe Coding 辞典",
+  "short_name": "Vibe辞典",
+  "description": "AI初心者が、AIに作りたいものを頼むための「名前・動く見本・指示文」を集めた日本語の辞典集。デザイン・動き・UI・エラー・公開のしかたなど全59冊。",
+  "lang": "ja",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#1a1a1e",
+  "background_color": "#f6f5f1",
+  "icons": [
+    {
+      "src": "assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
