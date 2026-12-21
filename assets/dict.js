@@ -42,7 +42,7 @@ try{
 /* ---- 文字に使う色（コントラスト 4.5:1 以上） ----
    辞典の色をそのまま文字に使うと読みにくいことがあるので、明るい画面では暗く、暗い画面では明るく寄せた値を作る。
    tone(色) → { l, d, inkL, inkD }。l・d は文字にも使える色、inkL・inkD はその色の上に置く文字の色。 */
-const hexRGB = (c) => { c = String(c).replace('#', ''); if (c.length === 3) c = c.replace(/./g, '/* ---- 辞典の一覧（ポータル・メニュー共通） ---- *//* ---- 辞典の一覧（ポータル・メニュー共通） ---- */'); return [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16)); };
+const hexRGB = (c) => { c = String(c).replace('#', ''); if (c.length === 3) c = c.replace(/./g, '$&$&'); return [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16)); };
 const toHex = (rgb) => '#' + rgb.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
 const luminance = (c) => { const [r, g, b] = hexRGB(c).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
 const contrast = (a, b) => { const x = luminance(a), y = luminance(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
