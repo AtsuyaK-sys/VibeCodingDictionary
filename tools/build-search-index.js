@@ -52,7 +52,9 @@ function loadPage(file){
   }
   // 項目の段階（初心者向け／発展）。data/levels.js の決まりを、ページと同じ関数で当てはめる
   const levels = cfg && ctx.VD && ctx.VD.assignLevels ? ctx.VD.assignLevels(cfg, file) : null;
-  return { cfg, levels, dicts:ctx.VD && ctx.VD.DICTS, partOf:ctx.VD && ctx.VD.partOf };
+  // 札（手ざわり・用途など。window.VD_FACETS）。対応表のない辞典は null
+  const facets = cfg && ctx.VD && ctx.VD.assignFacets ? ctx.VD.assignFacets(cfg, file) : null;
+  return { cfg, levels, facets, dicts:ctx.VD && ctx.VD.DICTS, partOf:ctx.VD && ctx.VD.partOf };
 }
 
 function entriesOf(cfg){

@@ -11,7 +11,8 @@
    4. 横断検索のデータ（assets/search-index.js）が、今の項目と合っているか
    5. 説明がない項目・とても短い項目の数（--short で一覧）
    6. 項目の段階（data/levels.js）の指定が、今の項目・節・タブに当たっているか（--levels で辞典ごとの件数）
-   7. 学習コース（data/learn/*.js）の形と、課題の答えがそろっているか（tools/check-learn.js） */
+   7. 学習コース（data/learn/*.js）の形と、課題の答えがそろっているか（tools/check-learn.js）
+   8. 札でしぼり込む対応表（window.VD_FACETS。例 data/motion-feel.js）の項目名と札が、今の項目に当たっているか（--facets で札ごとの件数） */
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 const { loadPage, entriesOf, strip } = require('./build-search-index.js');
@@ -92,12 +93,13 @@ const cur = fs.readFileSync(path.join(root, 'assets/search-index.js'), 'utf8');
 const m = /window\.VD_INDEX=(\{[\s\S]*\});/.exec(cur);
 const idx = m ? JSON.parse(m[1]) : { e:[] };
 let total = 0; const stale = [];
-const lvList = [], lvMissing = [];
+const lvList = [], lvMissing = [], fcList = [];
 const shortList = [];
 DICTS.forEach((d, di) => {
-  const { cfg, levels } = loadPage(d.file);
+  const { cfg, levels, facets } = loadPage(d.file);
   if (!cfg){ bad(`${d.file}: VD.render が呼ばれない`); return; }
   if (levels) lvList.push([d.file, levels]); else lvMissing.push(d.file);
+  if (facets) fcList.push([d.file, facets]);
   const { out } = entriesOf(cfg);
   total += out.length;
   const have = idx.e.filter(e => e[0] === di).length;
@@ -127,5 +129,15 @@ if (fs.existsSync(path.join(__dirname, 'check-learn.js'))){
   console.log('7. 学習コース');
   const r = require('./check-learn.js').run(); problems += r;
 }
+console.log('8. 札でしぼり込む（手ざわり・用途など）');
+before = problems;
+fcList.forEach(([f, x]) => {
+  x.unused.forEach(k => bad(`${f}: 札の対応表の項目「${k}」が見つからない（名前が変わった？）`));
+  x.unknown.forEach(k => bad(`${f}: 札の対応表に、組に無い札がある（${k}）`));
+  Object.keys(x.per).forEach(t => { if (!x.per[t]) bad(`${f}: 札「${t}」の項目が 1 件も無い`); });
+});
+if (problems === before) ok(fcList.length ? fcList.map(([f, x]) => `${f} の ${x.hit} 項目に札がある`).join('、') + '。対応表の名前と札はすべて当たっている' : '札の対応表のある辞典はない');
+if (process.argv.includes('--facets')) fcList.forEach(([f, x]) => console.log('    ' + f + '  ' + Object.keys(x.per).map(t => t + ' ' + x.per[t]).join('・')));
+
 console.log(problems ? `\n${problems} 件の問題があります。` : '\n問題はありませんでした。');
 process.exit(problems ? 1 : 0);
