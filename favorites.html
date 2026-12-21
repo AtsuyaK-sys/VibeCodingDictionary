@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>お気に入り | Vibe Coding 辞典</title>
+<!-- vd:head -->
+<meta name="description" content="各辞典の項目で ☆ を押した「お気に入り」を、辞典ごとにまとめたページ。お気に入りはこのブラウザの中にだけ保存されます。書き出し・読み込み・削除もここでできます。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vibe Coding 辞典">
+<meta property="og:title" content="お気に入り | Vibe Coding 辞典">
+<meta property="og:description" content="各辞典の項目で ☆ を押した「お気に入り」を、辞典ごとにまとめたページ。お気に入りはこのブラウザの中にだけ保存されます。書き出し・読み込み・削除もここでできます。">
+<meta property="og:url" content="https://atsuyak-sys.github.io/VibeCodingDictionary/favorites.html">
+<meta property="og:image" content="https://atsuyak-sys.github.io/VibeCodingDictionary/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1a1a1e">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://atsuyak-sys.github.io/VibeCodingDictionary/favorites.html">
+<!-- /vd:head -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="assets/dict.css">
+<style>
+  .pg{ max-width:880px; padding:36px 0 40px; }
+  .pg h1{ font-size:clamp(26px, 4vw, 34px); margin:0 0 8px; font-weight:900; }
+  .pg .lead{ color:var(--muted); margin:0 0 18px; }
+  .pg h2{ font-size:18px; margin:30px 0 8px; font-weight:900; }
+  .fv-sum{ display:flex; flex-wrap:wrap; gap:6px 18px; font-size:14px; margin:0 0 14px; }
+  .fv-list{ display:flex; flex-direction:column; gap:14px; }
+  .fv-group{ border:1px solid var(--border); border-radius:12px; background:var(--surface); padding:12px 14px 6px; }
+  .fv-group h2{ margin:0 0 6px; font-size:16px; display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; }
+  .fv-group h2 a{ color:var(--c, var(--accent)); text-decoration:underline; text-underline-offset:3px; }
+  .fv-group h2 .ic{ font-size:15px; }
+  .fv-group h2 .n{ font-size:12.5px; font-weight:400; color:var(--muted); }
+  .fv-items{ list-style:none; margin:0; padding:0; }
+  .fv-item{ display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:2px 12px; align-items:center; padding:8px 0; border-top:1px solid var(--border); }
+  .fv-item:first-child{ border-top:0; }
+  .fv-item .go{ font-weight:700; color:var(--text); text-decoration:underline; text-decoration-color:var(--border-strong); text-underline-offset:3px; overflow-wrap:anywhere; min-height:24px; }
+  .fv-item .go:hover{ color:var(--c, var(--accent)); text-decoration-color:currentColor; }
+  .fv-item .sub{ grid-column:1; display:flex; flex-wrap:wrap; align-items:center; gap:2px 10px; font-size:12.5px; color:var(--muted); overflow-wrap:anywhere; }
+  .fv-item .sub .en{ font-size:12px; }
+  .fv-item .rm{ grid-column:2; grid-row:1 / span 2; border:1px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:8px; padding:4px 12px; font-size:13px; cursor:pointer; min-height:32px; white-space:nowrap; }
+  .fv-item .rm:hover{ border-color:var(--bad); color:var(--bad); }
+  .fv-item.miss .nm{ font-weight:700; color:var(--muted); overflow-wrap:anywhere; }
+  .fv-item.miss .why{ color:var(--warn); font-weight:700; }
+  .fv-item.miss .sub a{ color:var(--muted); text-decoration:underline; }
+  .fv-empty{ border:1px dashed var(--border-strong); border-radius:12px; padding:14px 18px; background:var(--surface); }
+  .fv-empty p{ margin:0 0 6px; }
+  .fv-empty ol{ margin:0; padding-left:1.4em; }
+  .fv-empty li{ margin:4px 0; }
+  .fv-star{ color:var(--warn); font-weight:700; }
+  .fv-tools{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .fv-tools button, .fv-tools label{ border:1px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:8px; padding:6px 14px; font-size:13.5px; cursor:pointer; min-height:34px; display:inline-flex; align-items:center; }
+  .fv-tools button[disabled]{ opacity:.55; cursor:not-allowed; }
+  .fv-tools .danger{ border-color:var(--bad); color:var(--bad); }
+  .fv-tools input[type=file]{ position:absolute; width:1px; height:1px; opacity:0; }
+  .fv-tools label:focus-within{ outline:2px solid var(--focus); outline-offset:2px; }
+  .fv-msg{ font-size:13.5px; margin:8px 0 0; min-height:1.5em; }
+  .pg ul.how li{ margin:4px 0; }
+  @media (max-width:480px){ .fv-item{ grid-template-columns:minmax(0, 1fr); } .fv-item .rm{ grid-column:1; grid-row:auto; justify-self:start; margin-top:4px; } }
+</style>
+</head>
+<body>
+<!-- vd:noscript -->
+<noscript><div class="noscript"><h1>お気に入り</h1><p>各辞典の項目で ☆ を押した「お気に入り」を、辞典ごとにまとめたページ。お気に入りはこのブラウザの中にだけ保存されます。書き出し・読み込み・削除もここでできます。</p><p>この辞典は、見本や項目を JavaScript で表示しています。ブラウザの設定で JavaScript を有効にしてから、もう一度開いてください。</p><p><a href="index.html">辞典の一覧へ</a>・<a href="about.html">この辞典について</a></p></div></noscript>
+<!-- /vd:noscript -->
+<a class="skip-link" href="#main">本文へ移動</a>
+<script src="assets/dict.js"></script>
+<header class="topbar"><div class="wrap">
+  <a class="brand" href="index.html"><span class="brand-mark">VC</span><span class="brand-text">Vibe Coding 辞典</span></a>
+  <div style="flex:1"></div>
+  <script>document.currentScript.replaceWith(VD.favTopLink());</script>
+  <button class="icon-btn" type="button" title="ライト／ダーク切替" aria-label="ライト／ダーク切替" onclick="VD.toggleTheme()">◐</button>
+</div></header>
+<main id="main" tabindex="-1"><div class="wrap pg">
+  <h1 tabindex="-1" id="top">お気に入り</h1>
+  <p class="lead">各辞典の項目で <span class="fv-star" aria-hidden="true">☆</span>（お気に入り）を押した項目を、辞典ごとにまとめています。名前を押すと、その項目のところへ飛びます。</p>
+  <div class="fv-sum" id="sum" aria-live="polite"></div>
+  <div class="fv-list" id="list"><p>読み込み中…</p></div>
+
+  <h2 id="save">お気に入りの保存のしかた</h2>
+  <ul class="how">
+    <li>お気に入りは<strong>このブラウザの中だけ</strong>に保存します（localStorage）。どこにも送りません。</li>
+    <li>ほかのパソコンやブラウザには引き継がれないので、移すときは下の「書き出す」「読み込む」を使ってください。読み込むと、今のお気に入りに足されます（同じ項目は1つにまとめます）。</li>
+    <li>辞典を直したときに、項目の名前が変わったり、項目がなくなったりすることがあります。そのときは「見つからない項目」として出すので、外してください。</li>
+    <li>ファイルをダブルクリックで開いたとき（file://）と、URL で開いたときでは、ブラウザが別の場所として扱うため、お気に入りは別々になります。</li>
+    <li>ブラウザの「閲覧データの削除」をすると、お気に入りも消えます。</li>
+  </ul>
+  <p><a href="progress.html">学習の記録</a>（学習コースの進み具合）も、同じようにこのブラウザの中だけに保存しています。</p>
+
+  <h2 id="tools">書き出す・読み込む・消す</h2>
+  <div class="fv-tools">
+    <button type="button" id="exp">お気に入りを書き出す（JSON ファイル）</button>
+    <label>お気に入りを読み込む<input type="file" id="imp" accept="application/json,.json"></label>
+    <button type="button" class="danger" id="clr">お気に入りをすべて消す</button>
+  </div>
+  <p class="fv-msg" id="msg" role="status" aria-live="polite"></p>
+</div></main>
+<footer class="foot"><div class="wrap"><span id="updated">Vibe Coding 辞典</span><span class="foot-links"><a href="index.html">辞典の一覧へ</a><a href="progress.html">学習の記録</a><a href="about.html">この辞典について</a></span></div></footer>
+<script>
+(function(){
+  const h = VD.h, $ = (id) => document.getElementById(id), msg = $('msg');
+  $('updated').textContent = 'Vibe Coding 辞典 — ' + VD.UPDATED + ' 更新';
+  const cut = (s) => (s.length > 70 ? s.slice(0, 69) + '…' : s);
+  // 横断検索のデータの名前を、ページの見出しの文字と同じ形にそろえる（&rarr; のような文字の書き方を文字に戻す）
+  const dec = h('textarea');
+  const plain = (s) => { s = String(s || ''); if (s.includes('&')){ dec.innerHTML = s; s = dec.value; } return s.replace(/\s+/g, ' ').trim(); };
+
+  /* 横断検索のデータ（assets/search-index.js）で、お気に入りの項目が今もあるかを確かめる。
+     IDX[辞典のファイル] = { tabs:[[id, 名前]], names: Map(名前 → [{ ti, lv, pos }]) } */
+  let IDX = null;
+  function prep(V){
+    const out = {};
+    V.dicts.forEach((d, di) => { out[d[0]] = { tabs:d[4], names:new Map() }; });
+    V.e.forEach((e, pos) => { const d = V.dicts[e[0]]; if (!d) return; const k = plain(e[2]), m = out[d[0]].names; if (!m.has(k)) m.set(k, []); m.get(k).push({ ti:e[1], lv:e[4] === 1 ? 'basic' : 'adv', pos }); });
+    return out;
+  }
+  // 見つかれば { tab:[id, 名前], lv, pos }。同じ名前がほかのタブに移っていたら、そちらを使う。見つからなければ null
+  function locate(x){
+    if (!IDX) return { tab:[x.t, ''], lv:null, pos:0 };
+    const d = IDX[x.f]; if (!d) return null;
+    const list = d.names.get(cut(x.n)) || []; if (!list.length) return null;
+    const hit = list.find(c => d.tabs[c.ti] && d.tabs[c.ti][0] === x.t) || list[0];
+    return { tab:d.tabs[hit.ti] || [x.t, ''], lv:hit.lv, pos:hit.pos };
+  }
+
+  function remove(x, after){
+    const k = VD.favKey(x);
+    VD.favSave(VD.favList().filter(y => VD.favKey(y) !== k));
+    draw();
+    msg.textContent = `「${x.n}」をお気に入りから外しました。`;
+    // 次の「外す」ボタンへ（なければ見出しへ）
+    const btns = [...document.querySelectorAll('.fv-item .rm')];
+    (btns[Math.min(after, btns.length - 1)] || $('top')).focus();
+  }
+
+  function draw(){
+    const favs = VD.favList(), list = $('list'), sum = $('sum');
+    list.textContent = ''; sum.textContent = '';
+    $('exp').disabled = $('clr').disabled = !favs.length;
+    if (!favs.length){
+      list.append(h('div', { class:'fv-empty' },
+        h('p', null, h('b', null, 'まだお気に入りはありません。')),
+        h('ol', null,
+          h('li', null, '辞典のページを開きます（', h('a', { href:'index.html' }, '辞典の一覧'), 'から選べます）。'),
+          h('li', null, 'あとで見返したい項目の、名前の右にある ', h('span', { class:'fv-star', 'aria-hidden':'true' }, '☆'), '（お気に入り）を押します。押すと ', h('span', { class:'fv-star', 'aria-hidden':'true' }, '★'), ' になり、もう一度押すと外れます。'),
+          h('li', null, 'このページに、辞典ごとにまとまって出ます。ページの上の「', h('span', { class:'fv-star', 'aria-hidden':'true' }, '★'), ' お気に入り」からいつでも開けます。')),
+        h('p', { style:'margin:8px 0 0' }, '書き出したファイルがあれば、下の「お気に入りを読み込む」で戻せます。')));
+      return;
+    }
+    // 辞典ごとに分ける（辞典の一覧の順）。今はない辞典の物は最後にまとめる
+    const groups = new Map();
+    favs.forEach((x, i) => { if (!groups.has(x.f)) groups.set(x.f, []); groups.get(x.f).push({ x, i, at:locate(x) }); });
+    const order = VD.DICTS.map(d => d.file).filter(f => groups.has(f)).concat([...groups.keys()].filter(f => !VD.dictOf(f)));
+    let missing = 0, ri = 0;
+    order.forEach(f => {
+      const d = VD.dictOf(f), rows = groups.get(f);
+      rows.sort((a, b) => (!a.at - !b.at) || (a.at && b.at ? a.at.pos - b.at.pos : a.i - b.i));
+      const p = d && VD.partOf(d);
+      const ul = h('ul', { class:'fv-items' });
+      rows.forEach(({ x, at }) => {
+        const myIndex = ri++;
+        const rm = h('button', { type:'button', class:'rm', 'aria-label':'外す：' + x.n, onclick:() => remove(x, myIndex) }, '外す');
+        if (d && at){
+          ul.append(h('li', { class:'fv-item' },
+            h('a', { class:'go', href:VD.favHref(x, at.tab[0]) }, x.n),
+            h('span', { class:'sub' }, x.e ? h('span', { class:'en' }, x.e) : null, at.tab[1] ? h('span', null, '› ' + at.tab[1]) : null, VD.levelBadge(at.lv)),
+            rm));
+        } else {
+          missing++;
+          ul.append(h('li', { class:'fv-item miss' },
+            h('span', { class:'nm' }, x.n),
+            h('span', { class:'sub' }, h('span', { class:'why' }, '見つからない項目'),
+              h('span', null, d ? '名前が変わったか、なくなりました。' : 'この辞典は今はありません。'),
+              d ? h('a', { href:x.f + '?q=' + encodeURIComponent(x.n) }, 'この辞典の中を探す') : null),
+            rm));
+        }
+      });
+      list.append(h('section', { class:'fv-group', style:d ? VD.toneStyle(d.accent) : null, 'aria-label':(d ? d.title : f) + 'のお気に入り' },
+        h('h2', null, d ? h('span', { class:'ic', 'aria-hidden':'true' }, d.icon) : null, d ? h('a', { href:d.file }, d.title) : h('span', null, f), p ? VD.partBadge(p) : null, h('span', { class:'n' }, rows.length + ' 件')),
+        ul));
+    });
+    sum.append(...[h('span', null, h('b', null, String(favs.length)), ' 件'), h('span', null, h('b', null, String(order.length)), ' 冊から'),
+      missing ? h('span', { style:'color:var(--warn);font-weight:700' }, `見つからない項目が ${missing} 件あります`) : null,
+      IDX === false ? h('span', null, '（項目が今もあるかどうかは、確かめられませんでした）') : null].filter(Boolean));
+  }
+
+  // 書き出す
+  $('exp').addEventListener('click', () => {
+    const data = { app:'vibe-coding-dictionary', kind:'favorites', v:1, exported:new Date().toISOString(), items:VD.favList() };
+    const blob = new Blob([JSON.stringify(data, null, 1)], { type:'application/json' });
+    const a = h('a', { href:URL.createObjectURL(blob), download:'vibe-coding-dictionary-favorites-' + new Date().toISOString().slice(0, 10) + '.json' });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    msg.textContent = `お気に入り ${data.items.length} 件を書き出しました。ファイルは「ダウンロード」フォルダにあります。`;
+  });
+  // 読み込む（今のお気に入りに足す）
+  function importText(text){
+    let o; try{ o = JSON.parse(text); }catch(e){ throw new Error('JSON の形になっていません。'); }
+    if (o && !Array.isArray(o) && o.kind && o.kind !== 'favorites') throw new Error('お気に入りのファイルではありません（学習の記録のファイルは、学習の記録のページで読み込みます）。');
+    const items = Array.isArray(o) ? o : o && Array.isArray(o.items) ? o.items : null;
+    if (!items) throw new Error('お気に入りの一覧（items）が入っていません。');
+    const list = VD.favList(), have = new Set(list.map(VD.favKey));
+    let add = 0, same = 0, bad = 0;
+    items.forEach(x => { const c = VD.favClean(x); if (!c){ bad++; return; } if (have.has(VD.favKey(c))){ same++; return; } have.add(VD.favKey(c)); list.push(c); add++; });
+    if (!add && !same) throw new Error('読み込める項目がありませんでした。');
+    if (add && !VD.favSave(list)) throw new Error('このブラウザに保存できませんでした。');
+    return `${add} 件を足しました。` + (same ? `${same} 件は、すでにありました。` : '') + (bad ? `${bad} 件は形がおかしいので、飛ばしました。` : '');
+  }
+  $('imp').addEventListener('change', (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { try{ const m = importText(String(r.result)); draw(); msg.textContent = 'お気に入りを読み込みました。' + m; }catch(err){ msg.textContent = '読み込めませんでした：' + err.message; } e.target.value = ''; };
+    r.readAsText(f);
+  });
+  // すべて消す
+  $('clr').addEventListener('click', () => {
+    const n = VD.favList().length;
+    if (!confirm(`このブラウザにあるお気に入り ${n} 件を、すべて消します。元に戻せません（書き出したファイルがあれば読み込めます）。消しますか？`)) return;
+    VD.favSave([]); draw(); msg.textContent = 'お気に入りをすべて消しました。'; $('top').focus();
+  });
+  // ほかのタブで ☆ を押したときも、表示を合わせる
+  document.addEventListener('vd-fav', () => { if (IDX !== null) draw(); });
+
+  // 横断検索のデータを読んでから描く（読めなくても、確かめずに描く）
+  const s = document.createElement('script');
+  s.src = 'assets/search-index.js';
+  s.onload = () => { try{ IDX = prep(window.VD_INDEX); }catch(e){ IDX = false; } draw(); };
+  s.onerror = () => { IDX = false; draw(); };
+  document.head.append(s);
+})();
+</script>
+</body>
+</html>

@@ -27,6 +27,7 @@ const EXTRA_PAGES = {
   'index.html': { title:'Vibe Coding 辞典', desc:'AI初心者が、AIに作りたいものを頼むための「名前・動く見本・指示文」を集めた日本語の辞典集。デザイン・動き・UI・エラー・公開のしかたなど全' + VD.DICTS.length + '冊。' },
   'about.html': { title:'この辞典について | Vibe Coding 辞典', desc:'Vibe Coding 辞典の作り方（AIの利用と人の確認の範囲）、確認の程度、誤りの知らせ方、学習の記録の保存のしかた、ライセンス。' },
   'progress.html': { title:'学習の記録 | Vibe Coding 辞典', desc:'学習コースの進み具合。記録はこのブラウザの中にだけ保存されます。書き出し・読み込み・削除もここでできます。' },
+  'favorites.html': { title:'お気に入り | Vibe Coding 辞典', desc:'各辞典の項目で ☆ を押した「お気に入り」を、辞典ごとにまとめたページ。お気に入りはこのブラウザの中にだけ保存されます。書き出し・読み込み・削除もここでできます。' },
   '404.html': { title:'ページが見つかりません | Vibe Coding 辞典', desc:'お探しのページは見つかりませんでした。' },
 };
 function infoOf(file){

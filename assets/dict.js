@@ -286,6 +286,7 @@ function topbar(opts){
   const pop = h('nav', { class:'dict-pop', id:'dict-pop', 'aria-label':'辞典の一覧' });
   pop.append(h('a', { href:'index.html', class: here === 'index.html' ? 'cur' : null }, h('span', { class:'ic' }, '⌂'), '辞典トップ（ポータル）'));
   pop.append(h('a', { href:'progress.html', class: here === 'progress.html' ? 'cur' : null }, h('span', { class:'ic' }, '✓'), '学習の記録'));
+  pop.append(h('a', { href:'favorites.html' }, h('span', { class:'ic' }, '★'), 'お気に入り'));
   // 今いる区分以外には other を付ける（学習コースの段階で「今の区分だけ開く」ときに使う）
   const herePart = partOf(dictOf(here));
   PARTS.forEach(p => {
@@ -311,6 +312,7 @@ function topbar(opts){
       h('a', { class:'brand', href:'index.html' }, h('span', { class:'brand-mark' }, 'VC'), h('span', { class:'brand-text' }, 'Vibe Coding 辞典')),
       menu,
       h('div', { class:'search' }, input),
+      favTopLink(),
       h('button', { class:'icon-btn', type:'button', title:'ライト／ダーク切替', 'aria-label':'ライト／ダーク切替', onclick:toggleTheme }, '◐')));
   document.addEventListener('keydown', (e) => {
     if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA'){ e.preventDefault(); input.focus(); }
@@ -641,6 +643,7 @@ function render(cfg){
   document.body.append(hero, nav, main, related(), nextBook(), footer(), toTop());
   tabEdges();
   markArrows(document.body);
+  favMount(panels);   // 項目と表の行に「お気に入り」の ☆
   if (window.LEARN) window.LEARN.mount({ hero });
 
   function mountPanel(p){
@@ -856,6 +859,94 @@ function levelFilter(ctx){
   return { bar, shows, searched, set };
 }
 
+/* ---- お気に入り ----
+   項目の ☆ を押すと、このブラウザの中（localStorage の vd-fav）にだけ保存する。集めたページは favorites.html。
+   保存の形：{ v:1, items:[{ f:'glossary.html', t:'タブの id', n:'項目の名前', e:'英語名など（無ければ省く）', at:'足した日時（ISO）' }] }
+   項目には id が無いので、f・t・n の3つで見分ける。n は見出しの文字（タグを除く）で、横断検索のデータ（assets/search-index.js）の名前と同じ取り方。
+   項目へ飛ぶときは、横断検索と同じ「辞典.html?q=名前#タブ」を使う（favHref）。
+   render の中では、①topbar に入口（favTopLink）、②描画のあとに favMount で項目と表の行に ☆ を付ける、の2か所だけ。 */
+const FAV_KEY = 'vd-fav';
+const favText = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+const favKey = (x) => x.f + '\n' + x.t + '\n' + x.n;
+const favCut = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
+// 1件を正しい形にそろえる（読み込んだファイルの中身もここを通す）。形がおかしければ null
+function favClean(x){
+  if (!x || typeof x !== 'object') return null;
+  const f = String(x.f || ''), t = favText(x.t), n = favText(x.n);
+  if (!/^[a-z0-9][a-z0-9-]*\.html$/.test(f) || !t || t.length > 100 || !n || n.length > 300) return null;
+  const o = { f, t, n }, e = favText(x.e), at = Date.parse(x.at);
+  if (e) o.e = favCut(e, 70);
+  if (!isNaN(at)) o.at = new Date(at).toISOString();
+  return o;
+}
+function favList(){
+  let raw = null;
+  try{ raw = JSON.parse(localStorage.getItem(FAV_KEY) || 'null'); }catch(e){}
+  const seen = new Set(), out = [];
+  (raw && Array.isArray(raw.items) ? raw.items : []).forEach(x => { const c = favClean(x); if (c && !seen.has(favKey(c))){ seen.add(favKey(c)); out.push(c); } });
+  return out;
+}
+// 保存して、ページの中の ☆ と件数を合わせ直す。保存できなかったら false
+function favSave(list){
+  try{ list.length ? localStorage.setItem(FAV_KEY, JSON.stringify({ v:1, items:list })) : localStorage.removeItem(FAV_KEY); }
+  catch(e){ return false; }
+  favSync();
+  return true;
+}
+const favHref = (x, tab) => x.f + '?q=' + encodeURIComponent(x.n) + '#' + encodeURIComponent(tab || x.t);
+function favPaint(b, on){ b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '★' : '☆'; b.title = on ? 'お気に入りから外す' : 'お気に入りに足す'; }
+// ページの中の ☆ と、上の帯の件数を、保存した中身に合わせる（ほかのタブで変えたときも）
+function favSync(){
+  if (typeof document === 'undefined' || !document.querySelectorAll) return;
+  const list = favList(), have = new Set(list.map(favKey));
+  document.querySelectorAll('.fav-btn').forEach(b => { if (b._fav) favPaint(b, have.has(favKey(b._fav))); });
+  document.querySelectorAll('.fav-top-n').forEach(n => { n.textContent = String(list.length); });
+  document.querySelectorAll('.fav-top').forEach(a => { a.setAttribute('aria-label', `お気に入り（${list.length} 件）`); });
+  document.dispatchEvent(new CustomEvent('vd-fav'));
+}
+addEventListener('storage', (e) => { if (e.key === FAV_KEY || e.key === null) favSync(); });
+function favButton(x, on){
+  const b = h('button', { type:'button', class:'fav-btn', 'aria-label':'お気に入り：' + x.n });
+  b._fav = x; favPaint(b, on);
+  b.addEventListener('click', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const list = favList(), i = list.findIndex(y => favKey(y) === favKey(x));
+    if (i >= 0) list.splice(i, 1); else list.push(Object.assign({}, x, { at:new Date().toISOString() }));
+    if (!favSave(list)){ toast('保存できませんでした（ブラウザの設定で保存が止められています）'); return; }
+    toast(i >= 0 ? 'お気に入りから外しました' : 'お気に入りに足しました');
+  });
+  return b;
+}
+// 上の帯の「お気に入り（件数）」。項目のページは topbar が、ほかのページは <script> で置く
+function favTopLink(){
+  const here = location.pathname.split('/').pop(), n = favList().length;
+  return h('a', { class:'fav-top', href:'favorites.html', title:'お気に入りを集めたページ', 'aria-label':`お気に入り（${n} 件）`, 'aria-current': here === 'favorites.html' ? 'page' : null },
+    h('span', { class:'fav-top-i', 'aria-hidden':'true' }, '★'), h('span', { class:'fav-top-t' }, 'お気に入り'), h('span', { class:'fav-top-n' }, String(n)));
+}
+// 項目（カード・行）の見出しと、表の行の最初のマスに ☆ を付ける。panels は render の { tab, panel } の並び
+function favMount(panels){
+  const file = location.pathname.split('/').pop();
+  if (!dictOf(file)) return;
+  const have = new Set(favList().map(favKey));
+  const make = (t, n, e) => { const x = { f:file, t, n }; if (e && e !== n) x.e = favCut(e, 70); return favButton(x, have.has(favKey(x))); };
+  panels.forEach(({ tab, panel }) => {
+    panel.querySelectorAll('.grid > .item').forEach(art => {
+      const head = art.querySelector('.item-head'), h4 = head && head.querySelector('h4'), en = head && head.querySelector('.en');
+      const name = favText(h4 && h4.textContent), enT = favText(en && en.textContent);
+      if (!head || !(name || enT)) return;
+      head.classList.add('has-fav');
+      head.append(make(tab.id, name || enT, name ? enT : ''));
+    });
+    panel.querySelectorAll('.table-wrap > table.data > tbody > tr').forEach(tr => {
+      const td = tr.cells[0]; if (!td) return;
+      const badge = [...td.children].find(c => c.classList.contains('lv-tag'));
+      const name = favText([...td.childNodes].filter(c => c !== badge).map(c => c.textContent).join(''));
+      if (!name) return;
+      td.insertBefore(make(tab.id, name, tr.cells[1] ? favText(tr.cells[1].textContent) : ''), badge || null);
+    });
+  });
+}
+
 // 項目に出典・確認日・確認の程度を付ける（辞典のデータの最後で使う）。map は {項目の名前: { source, checked, verify }}
 // 出典と確認日の行（項目と、表のある節で使う）
 function checkedLine(x){
@@ -866,5 +957,6 @@ function checkedLine(x){
     x.verify ? h('span', { class:'verify' }, '確認の程度：' + x.verify) : null);
 }
 function annotate(tabs, map){ const strip2 = (s) => String(s || '').replace(/<[^>]+>/g, '').trim(); const left = new Set(Object.keys(map)); tabs.forEach(t => (t.sections || []).forEach(s => { const sk = strip2(s.title); if (s.table && map[sk]){ Object.assign(s, map[sk]); left.delete(sk); } (s.items || []).forEach(it => { const k = strip2(it.name); if (map[k]){ Object.assign(it, map[k]); left.delete(k); } }); })); left.forEach(k => console.warn('annotate: 項目が見つかりません', k)); }
-window.VD = { UPDATED, META, fmtDate, REPO, REPORT_URL, render, switcher, h, copyText, copyBtn, codeBlock, toast, loop, canvas, annotate, DICTS, EXTRA, GROUPS, PARTS, partOf, dictOf, partBadge, toggleTheme, tone, toneStyle, contrast, setAccent, assignLevels, LEVEL_NAME, levelBadge, readLevel, saveLevel };
+window.VD = { UPDATED, META, fmtDate, REPO, REPORT_URL, render, switcher, h, copyText, copyBtn, codeBlock, toast, loop, canvas, annotate, DICTS, EXTRA, GROUPS, PARTS, partOf, dictOf, partBadge, toggleTheme, tone, toneStyle, contrast, setAccent, assignLevels, LEVEL_NAME, levelBadge, readLevel, saveLevel,
+  FAV_KEY, favList, favSave, favClean, favKey, favHref, favTopLink };
 })();

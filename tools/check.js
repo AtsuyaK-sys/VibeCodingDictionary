@@ -22,7 +22,7 @@ const ok = (msg) => console.log('  ✓ ' + msg);
 const first = loadPage('glossary.html');
 const DICTS = first.dicts;
 const htmls = fs.readdirSync(root).filter(f => f.endsWith('.html'));
-const NOT_DICT = ['index.html', 'about.html', '404.html', 'progress.html'];
+const NOT_DICT = ['index.html', 'about.html', '404.html', 'progress.html', 'favorites.html'];
 
 console.log('1. 辞典の一覧と区分');
 DICTS.forEach(d => {

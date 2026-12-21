@@ -445,3 +445,22 @@ main[data-lvf="basic"] .item[data-lv="adv"], main[data-lvf="basic"] tr[data-lv="
 main[data-lvf="adv"] .item[data-lv="basic"], main[data-lvf="adv"] tr[data-lv="basic"]{ display:none; }
 main:not(.searching) .sec.lvmiss{ display:none; }
 @media (max-width:640px){ .lv-bar{ padding-top:14px; } .lv-seg legend{ float:none; width:100%; line-height:1.5; margin:0 0 4px; } .lv-opts span{ padding:4px 11px; } }
+
+/* ---------- お気に入り（dict.js の favMount・favTopLink、favorites.html） ---------- */
+/* 上の帯の入口。狭い画面では「★ 件数」だけにする（読み上げでは「お気に入り（n 件）」） */
+.fav-top{ flex:none; display:inline-flex; align-items:center; gap:0; min-height:36px; padding:4px 11px; border:1px solid var(--border); border-radius:999px; background:var(--surface); color:var(--text); font-size:13px; white-space:nowrap; }
+.fav-top:hover{ border-color:var(--border-strong); text-decoration:none; }
+.fav-top[aria-current="page"]{ border-color:var(--accent); color:var(--accent); font-weight:700; }
+.fav-top-i{ color:var(--warn); margin-right:4px; }
+.fav-top-n::before{ content:"（"; } .fav-top-n::after{ content:"）"; }
+@media (max-width:560px){ .fav-top{ padding:4px 9px; } .fav-top-t{ display:none; } .fav-top-n::before, .fav-top-n::after{ content:none; } }
+@media (max-width:380px){ .fav-top{ padding:4px 6px; } .fav-top-i{ margin-right:1px; } }
+/* 項目の ☆。見出しの右上に置き、見出しの文字はその手前で折り返す（題名や札と重ならない） */
+.fav-btn{ flex:none; width:28px; height:28px; padding:0; display:inline-grid; place-items:center; border:1px solid transparent; border-radius:8px; background:transparent; color:var(--faint); font-size:17px; line-height:1; cursor:pointer; }
+.fav-btn:hover{ color:var(--warn); border-color:var(--border); background:var(--surface-2); }
+.fav-btn[aria-pressed="true"]{ color:var(--warn); }
+.fav-btn:focus-visible{ outline:2px solid var(--focus); outline-offset:1px; }
+.item-head.has-fav{ position:relative; padding-right:32px; }
+.item-head > .fav-btn{ position:absolute; top:-3px; right:-5px; }
+/* 表の行では名前のすぐ後ろに小さく置く */
+td > .fav-btn{ width:24px; height:24px; font-size:15px; vertical-align:-5px; margin-left:2px; }
