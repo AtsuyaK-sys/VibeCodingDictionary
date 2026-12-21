@@ -155,6 +155,7 @@ node tools/update-meta.js    # assets/dict.js の META（各辞典の最終更�
 - 料金・モデル名・法律・窓口・規格の版などの事実を新しく書いたら、`VD.annotate` で `source` と `checked` を付け、`node tools/checklist.js` で定期点検リスト（[docs/checklist.md](docs/checklist.md)）を作り直して一緒にコミットします。見直す日を過ぎた物は `node tools/checklist.js --due` で出せます。
 - 本物のAPIキー・パスワード・個人情報は絶対に入れません。見本のキーは架空の値にし、**本物と同じ形のまま1つの文字列で書かない**ようにします（GitHub の自動検知で push が止まります）。
 - 公開前に、幅の狭い画面（スマホ幅）と広い画面の両方で、はみ出しやエラーがないか確認します。
+- 動く見本は、**CSS の transition・animation、`el.animate()`（Web Animations）、`VD.loop`** のどれかで動かします。これなら、見本の下の「速さ」（1倍・0.5倍・0.25倍）と一時停止が効きます。`VD.loop` の中で時間がいるときは、引数の `dt`・`t` か `performance.now()` を使います。自分で回す `requestAnimationFrame` や、間の短い `setInterval` で動かすと、速さを変えられず「速さ 1倍（固定）」と出ます。
 - このリポジトリは [MIT ライセンス](LICENSE) です。追加・修正した内容も同じライセンスで公開されます。他の人の文章・画像・コードを写して入れないでください（外部のライブラリは同梱せず、CDN から読み込みます）。
 
 ## 項目の段階（初心者向け／発展）の決め方
