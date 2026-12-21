@@ -236,7 +236,7 @@ TABS.push({
         desc:'中心の周りを衛星のように回る。親要素を回転させ、子要素を外側に置くだけで作れる。', prompt:'ロゴの周りを小さな丸が3秒で1周する軌道アニメーションを付けて。',
         code:'.ring { position:absolute; inset:0; animation: spin 3s linear infinite; }\n.ring::after { content:""; position:absolute; top:-8px; left:calc(50% - 8px); width:16px; height:16px; border-radius:50%; }' },
     ]},
-    { title:'アニメーションの原則（動きを自然にするコツ）', note:'ディズニーの「アニメーションの12原則」はUIにも応用できます。とくに下の2つは効果が大きい。', items:[
+    { title:'アニメーションの原則（動きを自然にするコツ）', note:'ディズニーの「アニメーションの12原則」はUIにも応用できます。とくに下の2つは効果が大きい。ほかの原則（ステージング・フォロースルー・アークなど）は <a href="motion.html#tune">モーション辞典の「動きの調整・コツ」</a> で、なし／ありを見比べられます。', items:[
       { name:'スクワッシュ＆ストレッチ', en:'squash and stretch', demo:'<div class="a-squash"><i></i></div>', tags:['12原則'],
         desc:'着地でつぶれ（squash）、飛び上がるときに伸びる（stretch）。<b>柔らかさと重さ</b>が伝わる。ゲームキャラやボタンの押下に。',
         prompt:'ボールが跳ねるアニメーションに、着地時は横につぶれ、上昇時は縦に伸びる「スクワッシュ＆ストレッチ」を入れて。',

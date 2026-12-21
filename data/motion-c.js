@@ -287,6 +287,45 @@ function abLab(el){
   return () => { if (io) io.disconnect(); };
 }
 
+// アニメーションの原則：「なし」と「あり」を左右に並べる（見た目は data/motion-principles.css）
+const PCMP = (a, b) => `<div class="mo-cmp mp-cmp"><div><span class="tag ng">なし</span>${a}</div><div><span class="tag ok">あり</span>${b}</div></div>`;
+const mpScr = (yes) => `<div class="mp-scr ${yes ? 'yes' : 'no'}"><i class="ln"></i><i class="ln"></i><i class="ln s"></i><i class="ln"></i>${yes ? '<i class="scrim"></i>' : '<i class="badge"></i><i class="toast"></i>'}<i class="dlg"></i></div>`;
+const mpCard = (cls) => `<div class="mp-card ${cls}"><b style="--i:0"></b><i style="--i:1"></i><i style="--i:2"></i></div>`;
+const mpLike = (cls) => `<div class="mp-like ${cls}"><span class="hz" aria-hidden="true">♥${cls ? [0, 60, 120, 180, 240, 300].map(a => `<i style="--a:${a}deg"></i>`).join('') : ''}</span><span class="ct"><span class="r"><b>12</b><b>13</b></span></span></div>`;
+const mpSave = (cls) => `<div class="mp-save ${cls}"><span class="ic"><span class="ck" aria-hidden="true">✓</span></span>保存</div>`;
+const PRINCIPLES = [
+  { name:'ステージング（見せたい物を目立たせる）', en:'Staging', h:180, stage:'free', demo:PCMP(mpScr(false), mpScr(true)), tags:['12原則','比較'],
+    desc:'見てほしい物が<b>ひと目で分かるように</b>舞台を整える考え方。UI では、ダイアログを出すときに<b>後ろを暗くする</b>、<b>同じ時に動かすのは1つだけ</b>にする、が基本。左は通知の点やお知らせの帯も一緒に動くので、目がどこを見ればよいか迷う。',
+    prompt:'ダイアログを開くときは、後ろの画面を半透明の黒（rgb(15 23 42 / .55)）で 300ms かけて暗くしてから、ダイアログを scale(.95)・opacity 0 から 300ms で出して。ダイアログが出ている間は、ほかのバッジやお知らせを動かさないで。',
+    recipe:[['時間','暗くする 300ms・ダイアログ 300ms（90ms 遅れて始める。3s ごとにくり返す）'], ['イージング','cubic-bezier(.2,.8,.2,1)'], ['動く量','後ろ：黒 55% を opacity 0 → 1 ／ ダイアログ：scale .95 → 1・opacity 0 → 1']],
+    reduce:'ダイアログは大きさを変えず、後ろを暗くするのとダイアログを出すのを、短いフェードだけで行う。' },
+  { name:'フォロースルー（遅れて止まる部分）', en:'Follow through and overlapping action', h:180, stage:'free', demo:PCMP(mpCard(''), mpCard('ft')), tags:['12原則','比較'],
+    desc:'本体が止まっても、<b>ついている部分は少し遅れて止まる</b>。部分ごとに少しずつずれて動く（重なり合う動き）と、重さや柔らかさが出る。UI では、パネルが入ってきたあと<b>中の行が少し遅れて追いつく</b>ように使う。ずれは数十ミリ秒で十分。行が並んで出てくる「ずらし」は 上の「スタッガーの間隔」も見てください。',
+    prompt:'カードが左から入ってくる動きに、フォロースルーを足して。カードの中の見出しと行は、カードより少し遅れて動き、カードが止まったあとに 3px だけ行き過ぎてから戻るようにして。行ごとに 60ms ずつ遅らせて。',
+    recipe:[['時間','カード 390ms・中の行は 780ms で止まる（2.6s ごとにくり返す）'], ['遅れ・ずらし','中の行を 60ms ずつ'], ['イージング','cubic-bezier(.2,.8,.2,1)'], ['動く量','カード：translateX -36px → 0 ／ 中の行：カードから -18px 遅れ → +3px 行き過ぎ → 0']],
+    reduce:'カードも中の行も動かさず、まとめてフェードで出す。' },
+  { name:'スローイン・スローアウト（ゆっくり始めてゆっくり止める）', en:'Slow in and slow out', h:150, stage:'free', demo:PCMP('<div class="mp-lane lin"><i></i></div>', '<div class="mp-lane eio"><i></i></div>'), tags:['12原則','イージング','比較'],
+    desc:'物は急に最高の速さにならず、<b>だんだん速くなり、だんだん遅くなって止まる</b>。左のように一定の速さ（linear）だと機械のように見える。UI ではイージングを付けることがこの原則に当たる。出てくる動き・去る動きでの使い分けは <a href="web-design.html#easing">Webデザイン辞典のイージング</a>、カーブの中身の計算は <a href="motion-math.html#interp">動きの計算辞典</a> へ。',
+    prompt:'画面の中を行き来する動きは linear をやめて ease-in-out にして。画面に入ってくる動きは ease-out、出ていく動きは ease-in にして。',
+    recipe:[['時間','片道 1.2s（行って戻るをくり返す）'], ['イージング','なし linear ／ あり ease-in-out'], ['動く量','translateX 0 → 94px（幅の狭い画面では 80px）']],
+    reduce:'行き来をやめ、その場で表示を切り替える。' },
+  { name:'アーク（弧を描く動き）', en:'Arc', h:180, stage:'free', demo:PCMP('<div class="mp-arc st"><i class="goal"></i><div class="x"><i></i></div></div>', '<div class="mp-arc ar"><i class="goal"></i><div class="x"><i></i></div></div>'), tags:['12原則','比較'],
+    desc:'生き物や投げた物は、まっすぐではなく<b>ゆるい弧を描いて</b>動く。UI では、商品をかごへ飛ばす・ボタンから小さな印が飛ぶ、のように<b>離れた所へ移る動き</b>で使う。作り方は、横の動きと縦の動きに<b>別のイージング</b>を付けるだけ（左は両方とも同じなので直線になる）。曲線の計算は <a href="motion-math.html#curves">動きの計算辞典の「曲線と経路」</a> へ。',
+    prompt:'「かごに入れる」を押したら、商品の小さな画像が右上のかごのアイコンへ弧を描いて飛ぶようにして。外側の要素で横（translateX）を linear、内側の要素で縦（translateY）を cubic-bezier(.2,.8,.4,1) にして、どちらも 960ms で。着いたら少し小さくして消して。',
+    recipe:[['時間','移動 960ms・着いてから 240ms で消える（2.4s ごとにくり返す）'], ['イージング','横は linear ／ 縦は なし linear・あり cubic-bezier(.2,.8,.4,1)'], ['動く量','translateX 0 → 86px（幅の狭い画面では 76px）・translateY 0 → -60px・scale 1 → .6']],
+    reduce:'飛ばさずに、かごの数字だけを切り替える。' },
+  { name:'セカンダリーアクション（添える小さな動き）', en:'Secondary action', h:150, stage:'free', demo:PCMP(mpLike(''), mpLike('sa')), tags:['12原則','比較'],
+    desc:'主な動きに<b>小さな動きを添えて</b>、気持ちを伝わりやすくする。ただし、主な動きより<b>目立ってはいけない</b>。UI では、ハートが赤くなる（主）のに合わせて、小さな粒がはじける・数字が下から入れかわる（添え）、のように使う。',
+    prompt:'いいねボタンを押したら、ハートが赤くなって 1.25 倍にふくらむ動きに加えて、ハートの周りに小さな丸を6つ、外へ 11px はじけて消えるように足して。数字は下から上へ入れかわるようにして。添える動きはハートより小さく、400ms 以内に終わらせて。',
+    recipe:[['時間','ハート 180ms で 1.25 倍 → 210ms で戻る ／ 粒 360ms ／ 数字 180ms（2.6s ごとにくり返す）'], ['イージング','cubic-bezier(.2,.8,.2,1)'], ['動く量','粒：中心から 6px → 17px・scale 1 → .4・opacity 1 → 0 ／ 数字：translateY 0 → -14px']],
+    reduce:'粒は出さず、数字を動かさずに切り替える。ハートは色だけを変える。' },
+  { name:'誇張（少しだけ大げさに）', en:'Exaggeration', h:150, stage:'free', demo:PCMP(mpSave(''), mpSave('ex')), tags:['12原則','比較'],
+    desc:'本当の動きより<b>少しだけ大げさに</b>すると、変化に気づきやすく、生き生きして見える。UI では、保存できた印が<b>一瞬だけ大きくなって戻る</b>くらいがちょうどよい。大げさにしすぎると、うるさく安っぽくなる（下の「動きは小さく」）。入力の間違いを知らせる震えは <a href="#state">状態が変わるの「入力エラー」</a> にあります。',
+    prompt:'保存できたら、チェックの印を scale(.5) から 1.25 倍まで 180ms でふくらませ、230ms で 1 倍に戻して。印の背景の四角も 1.15 倍まで少しだけ大きくして戻して。',
+    recipe:[['時間','大きくなる 180ms → 戻る 230ms（2.6s ごとにくり返す）'], ['イージング','cubic-bezier(.2,.8,.2,1)'], ['動く量','なし：印の opacity 0 → 1 だけ ／ あり：印は scale .5 → 1.25 → 1・rotate -12deg → 0、四角は scale 1 → 1.15 → 1']],
+    reduce:'大きさを変えず、印をフェードで出すだけにする。' },
+];
+
 TABS.push({
   id:'tune', label:'動きの調整・コツ', icon:'⚖',
   intro:'同じアニメーションでも、<b>大きさ・速さ・起点・カーブ</b>の小さな違いで「気持ちいい」か「うっとうしい」かが分かれます。左右を見比べて、AIに直してもらうときの言葉として使ってください。 ばね・イージング・慣性の<b>中身の計算</b>は <a href="motion-math.html#spring">動きの計算辞典</a> へ。',
@@ -322,6 +361,7 @@ TABS.push({
         recipe:[['時間','1本 450ms（2.6s ごとにくり返す）'], ['遅れ・ずらし','stagger 15ms ／ 50ms ／ 150ms'], ['イージング','cubic-bezier(.2,.8,.2,1)'], ['動く量','translateY -6px → 0・opacity 0 → 1']],
         reduce:'ずらすのをやめ、全部をまとめてフェードで出す。' },
     ]},
+    { title:'アニメーションの原則を UI に当てはめる', note:'ディズニーのアニメーター2人が本『The Illusion of Life』（1981年）にまとめた「アニメーションの12の原則」のうち、UI でよく使う物を、なし／ありで見比べます。「スクワッシュ＆ストレッチ（つぶれて伸びる）」と「予備動作（動く前のタメ）」は <a href="web-design.html#anim">Webデザイン辞典の「CSSアニメーション」</a> にあります。', items: PRINCIPLES },
     { title:'気持ちいい動きのルール', layout:'rows', items:[
       { name:'すべてに目的を', en:'Purpose', desc:'アニメーションの役割は「<b>つながりを示す・状態の変化を伝える・注意を向ける・手応えを返す</b>」のどれか。目的のない動きは、ただ時間を奪う。', prompt:'このページのアニメーションを見直して、目的（つながり・状態変化・注意・手応え）のないものは削除するか短くして。' },
       { name:'よく使う操作ほど動かさない', en:'Frequency matters', desc:'1日に何十回も使う操作（キーボードショートカット、リストの移動、タブ切替）は、<b>アニメーションなし〜100ms程度</b>に。最初は楽しくても、毎回待たされると苛立ちになる。', tags:['大事'] },
@@ -346,6 +386,9 @@ TABS.push({
     ]},
   ]
 });
+// アニメーションの12の原則：名前と意味を確かめた資料
+{ const src = { source:[['Wikipedia「Twelve basic principles of animation」', 'https://en.wikipedia.org/wiki/Twelve_basic_principles_of_animation']], checked:'2026年12月21日' };
+  VD.annotate(TABS, Object.fromEntries(PRINCIPLES.map(it => [it.name, src]))); }
 // 元になった作品・製品（由来が確かめられた物だけ。コードはこの辞典で書いた再現）
 VD.annotate(TABS, {"Dock のように拡大": {"origin": ["Apple の macOS の Dock"]}, "ダイナミックアイランド": {"origin": ["Apple の iPhone の Dynamic Island"]}, "リキッドグラス風": {"origin": ["Apple のデザイン Liquid Glass"]}, "ゴムのように引っぱる": {"origin": ["Apple の iOS のスクロール（端で伸びて戻る動き）"]}, "カードスワイプ": {"origin": ["出会い系アプリ Tinder のカードを払う操作"]}, "パタパタ時計（スプリットフラップ）": {"origin": ["駅や空港の反転フラップ式の案内板"]}, "くっついて分かれるボタン（グーイー）": {"origin": [["Lucas Bebber「Creative Gooey Effects」（Codrops、2015年）", "https://tympanus.net/codrops/2015/03/10/creative-gooey-effects/"]]}, "キラキラ光るカード（ホログラム）": {"origin": [["Simon Goellner「Pokémon Cards CSS」", "https://poke-holo.simey.me/"]]}});
 })();
