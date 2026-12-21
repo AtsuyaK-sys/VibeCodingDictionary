@@ -1,0 +1,59 @@
+/* =========================================================
+   モーション辞典 — 「文字を動かすとき」（data/motion-text.js）の見本の見た目（mo-tx- 接頭辞）
+   ========================================================= */
+/* 見本の場所の幅で並べ方を変える（カードの幅は画面の幅と一致しないため） */
+.stage-inner:has(> .mo-tx-read), .stage-inner:has(> .mo-tx-num){ container-type:inline-size; }
+.mo-tx-cmp .pc, .mo-tx-seg .pc, .mo-tx-read .pc, .mo-tx-sr .pc{ display:inline-block; }
+
+/* 1. 分ける単位を比べる */
+.mo-tx-cmp{ position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; gap:10px; padding:12px 40px 12px 16px; }
+.mo-tx-cmp .r{ display:flex; flex-direction:column; gap:1px; }
+.mo-tx-cmp .k{ display:flex; flex-wrap:wrap; align-items:baseline; gap:0 10px; font-size:12px; color:var(--text); }
+.mo-tx-cmp .k small{ font-size:11px; color:var(--muted); }
+.mo-tx-cmp .tx{ min-width:0; margin:0; font:700 15px/1.5 var(--font); color:var(--text); }
+.mo-tx-cmp .ln{ display:block; }
+
+/* 2. 日本語は文節で分ける */
+.mo-tx-seg{ position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; gap:10px; padding:12px 40px 12px 16px; }
+.mo-tx-seg .r{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; }
+.mo-tx-seg .r > b{ flex:0 0 100%; font-size:11.5px; color:var(--muted); font-weight:700; }
+.mo-tx-seg .cs{ display:flex; flex-wrap:wrap; gap:3px; }
+.mo-tx-seg .pc{ font:700 15px/1.4 var(--font); color:var(--text); padding:2px 5px; border-radius:6px; background:color-mix(in srgb, var(--accent) 12%, var(--surface)); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent); }
+.mo-tx-seg small{ font-size:11px; color:var(--muted); }
+
+/* 3. 読み終わるまでの時間を残す */
+.mo-tx-read{ position:absolute; inset:0; display:grid; grid-template-columns:1fr 1fr; gap:14px; padding:14px 40px 14px 16px; align-content:center; }
+.mo-tx-read .pn{ display:flex; flex-direction:column; gap:8px; min-width:0; }
+.mo-tx-read .k{ font-size:12px; color:var(--text); }
+.mo-tx-read .ph{ margin:0; min-height:2.9em; font:700 17px/1.45 var(--font); color:var(--text); }
+.mo-tx-read .bar{ position:relative; height:8px; border-radius:4px; background:linear-gradient(90deg, color-mix(in srgb, var(--muted) 40%, transparent) 0 var(--mv, 30%), #16a34a var(--mv, 30%) var(--rd, 70%), color-mix(in srgb, var(--muted) 40%, transparent) var(--rd, 70%)); }
+.mo-tx-read .bar i{ position:absolute; top:-3px; width:2px; height:14px; margin-left:-1px; background:var(--text); border-radius:1px; }
+.mo-tx-read .lg{ display:flex; flex-wrap:wrap; gap:2px 10px; font-size:11px; color:var(--muted); }
+.mo-tx-read .lg span::before{ content:""; display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:4px; vertical-align:-1px; }
+.mo-tx-read .lg .a::before{ background:color-mix(in srgb, var(--muted) 40%, transparent); }
+.mo-tx-read .lg .b::before{ background:#16a34a; }
+@container (max-width:400px){ .mo-tx-read{ grid-template-columns:1fr; gap:10px; } .mo-tx-read .ph{ min-height:1.45em; font-size:15px; } }
+
+/* 4. 読み上げを1つの文のままにする */
+.mo-tx-sr{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:10px; padding:14px 40px 14px 16px; }
+.mo-tx-sr .mo-seg2{ display:inline-flex; gap:0; border-radius:10px; box-shadow:inset 0 0 0 1px var(--border-strong); overflow:hidden; }
+.mo-tx-sr .mo-seg2 button{ border:0; background:transparent; color:var(--text); font:700 12.5px var(--font); padding:7px 14px; min-height:32px; cursor:pointer; }
+.mo-tx-sr .mo-seg2 button[aria-pressed="true"]{ background:var(--accent); color:var(--accent-ink); }
+.mo-tx-sr .h{ margin:0; font:800 18px/1.45 var(--font); color:var(--text); }
+.mo-tx-sr .cnt{ font-size:12px; font-weight:700; color:var(--text); }
+.mo-tx-sr .chunks{ display:flex; flex-wrap:wrap; gap:3px; max-width:100%; }
+.mo-tx-sr .chunks span{ font-size:11.5px; line-height:1.5; padding:0 5px; border-radius:4px; color:var(--text); background:color-mix(in srgb, var(--muted) 16%, var(--surface)); box-shadow:inset 0 0 0 1px var(--border); }
+.mo-tx-sr .chunks.one span{ background:color-mix(in srgb, #16a34a 14%, var(--surface)); box-shadow:inset 0 0 0 1px color-mix(in srgb, #16a34a 50%, transparent); }
+
+/* 5. カウントアップは桁の幅をそろえる */
+.mo-tx-num{ position:absolute; inset:0; display:grid; grid-template-columns:1fr 1fr; gap:14px; padding:14px 40px 14px 16px; align-content:center; }
+.mo-tx-num .pn{ display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0; }
+.mo-tx-num b{ font-size:12px; color:var(--text); }
+.mo-tx-num .box{ display:flex; align-items:baseline; justify-content:center; gap:3px; }
+.mo-tx-num .num{ font:800 30px/1.1 Arial, "Helvetica Neue", Helvetica, Roboto, sans-serif; color:var(--text); }   /* Noto Sans JP は数字の幅が最初からそろっていて違いが見えないので、ここだけ数字の幅を切り替えられる文字にする */
+.mo-tx-num .num.p{ font-variant-numeric:proportional-nums; }
+.mo-tx-num .num.t{ font-variant-numeric:tabular-nums; }
+.mo-tx-num small{ font-size:13px; color:var(--muted); }
+.mo-tx-num code{ font-size:10.5px; color:var(--muted); }
+.mo-tx-num .same{ grid-column:1 / -1; text-align:center; font-size:11px; color:var(--muted); }
+@container (max-width:340px){ .mo-tx-num .num{ font-size:24px; } }
