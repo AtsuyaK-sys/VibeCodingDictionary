@@ -74,7 +74,9 @@ TABS.push({
     { title:'押した手応え', items:[
       { name:'押し込み（縮む）', en:'Press scale', h:150, demo:'<button class="mo-btn mo-press">押してみて</button>', tags:['基本','CSSのみ'],
         desc:'押している間だけ<b>少し縮める</b>（0.94〜0.97倍）。最も簡単で効果の大きい手応え。影も小さくすると「沈んだ」感じが出る。', prompt:'すべてのボタンに、押している間だけ0.96倍に縮む押し込みアニメーションを付けて（:active と transition 0.15秒）。',
-        code:'.btn { transition: transform .16s cubic-bezier(.3,.7,.4,1); }\n.btn:active { transform: scale(.95); }' },
+        code:'.btn { transition: transform .16s cubic-bezier(.3,.7,.4,1); }\n.btn:active { transform: scale(.95); }',
+        recipe:[['時間','160ms'], ['イージング','cubic-bezier(.3,.7,.4,1)'], ['動く量','scale 1 → .94・影 16px → 6px']],
+        reduce:'縮めるのをやめ、押している間だけ背景の色を少し濃くする。' },
       { name:'バネで戻る', en:'Spring back', h:150, demo:'<button class="mo-btn mo-spring">ぽよん</button>', tags:['弾む'],
         init:(el) => { const b = $(el, 'button'); b.onclick = () => retrigger(b, 'go'); },
         desc:'押したあと、少し<b>行き過ぎてから戻る</b>。元気でポジティブな操作（いいね・追加・決定）に。', prompt:'ボタンを押したら、0.86倍に縮んでから1.08倍に膨らみ、元の大きさに落ち着くバネのような動きを付けて。',
