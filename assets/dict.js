@@ -191,7 +191,7 @@ const META = {
   'git-terminal.html':{ updated:'2026-12-14', related:['python.html', 'teamwork.html', 'prompts.html', 'ai-agents.html', 'glossary.html', 'errors.html'] },
   'security.html':{ updated:'2026-12-14', related:['code-reading.html', 'realtime.html', 'web-basics.html', 'release.html', 'deploy.html', 'ai-agents.html'] },
   'testing.html':{ updated:'2026-12-21', related:['accessibility.html', 'release.html', 'ai-workflow.html', 'ai-agents.html', 'mobile-ui.html', 'python.html'] },
-  'accessibility.html':{ updated:'2026-12-05', related:['html-css.html', 'motion.html', 'testing.html', 'glossary.html', 'ui-components.html', 'mobile-ui.html'] },
+  'accessibility.html':{ updated:'2026-12-21', related:['motion.html', 'html-css.html', 'testing.html', 'glossary.html', 'ui-components.html', 'mobile-ui.html'] },
   'release.html':{ updated:'2026-12-15', related:['marketing.html', 'deploy.html', 'security.html', 'testing.html', 'glossary.html', 'tech-stack.html'] },
   'deploy.html':{ updated:'2026-12-21', related:['web-basics.html', 'release.html', 'security.html', 'prompts.html', 'glossary.html', 'errors.html'] },
   'marketing.html':{ updated:'2026-12-15', related:['release.html', 'i18n.html', 'web-design.html', 'dataviz.html', 'web-basics.html', 'payments.html'] },
