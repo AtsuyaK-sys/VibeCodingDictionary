@@ -5,8 +5,8 @@
 .pl input[type=checkbox]{ position:absolute; opacity:0; width:0; height:0; }
 label.pl{ cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .pl-hint{ position:absolute; left:0; right:0; bottom:8px; text-align:center; font-size:11px; color:color-mix(in srgb, var(--stage-ink) 55%, transparent); pointer-events:none; }
-.pl-dark{ background:#17142a; }
-.pl-dark .pl-hint{ color:#a5a3c4; }
+.pl-dark{ background:#1b1b20; }
+.pl-dark .pl-hint{ color:#a3a3ad; }
 @keyframes plSpin{ to{ transform:rotate(360deg); } }
 
 /* ---- まばたきするキャラ ---- */
@@ -58,7 +58,7 @@ label.pl{ cursor:pointer; -webkit-tap-highlight-color:transparent; }
 @keyframes plSteam{ 0%{ opacity:0; transform:translateY(10px) scaleY(.6); } 30%{ opacity:1; } 50%{ transform:translate(4px, -14px); } 75%{ transform:translate(-4px, -30px); } 100%{ opacity:0; transform:translate(3px, -46px) scaleY(1.2); } }
 
 /* ---- 招き猫 ---- */
-.pl-neko-bg{ background:linear-gradient(#fff1f2, #fee2e2); }
+.pl-neko-bg{ background:none; }   /* 見本の外側は辞典の舞台の色（--stage）のまま */
 .pl-neko{ position:relative; width:130px; height:150px; margin-top:6px; }
 .pl-neko .body{ position:absolute; bottom:0; left:20px; width:92px; height:82px; border-radius:46% 46% 40% 40%; background:#fff; box-shadow:inset -6px -6px 0 #f1f5f9, 0 6px 14px rgba(0,0,0,.12); }
 .pl-neko .head{ position:absolute; top:20px; left:24px; width:84px; height:68px; border-radius:50%; background:#fff; box-shadow:inset -5px -5px 0 #f1f5f9; z-index:2; }
@@ -78,7 +78,7 @@ label.pl{ cursor:pointer; -webkit-tap-highlight-color:transparent; }
 @keyframes plBell{ 0%,100%{ transform:rotate(8deg); } 50%{ transform:rotate(-8deg); } }
 
 /* ---- 回転寿司 ---- */
-.pl-sushi{ background:linear-gradient(#f5ede0, #ead9bf); }
+.pl-sushi{ background:#efe5d4; }
 .pl-sushi .lane{ position:absolute; left:0; right:0; top:50%; height:76px; margin-top:-30px; background:repeating-linear-gradient(90deg, #a8a29e 0 3px, #d6d3d1 3px 34px); border-top:5px solid #78716c; border-bottom:5px solid #78716c; overflow:hidden; animation:plLane 1.4s linear infinite; }
 @keyframes plLane{ to{ background-position:34px 0; } }
 .pl-sushi .belt{ position:absolute; top:3px; left:0; display:flex; width:max-content; animation:plBelt 12s linear infinite; }
@@ -209,7 +209,7 @@ label.pl{ cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .pl-night .moon{ position:absolute; right:30px; top:24px; width:40px; height:40px; border-radius:50%; box-shadow:-10px 6px 0 0 #fde68a; }
 
 /* ---- シャボン玉 ---- */
-.pl-bub{ background:linear-gradient(#e0f2fe, #f0f9ff); }
+.pl-bub{ background:#e2edf3; }
 .pl-bub .b{ position:absolute; bottom:-70px; left:var(--x); width:var(--s); height:var(--s); border-radius:50%;
   background:radial-gradient(circle at 30% 28%, rgba(255,255,255,.95) 0 8%, transparent 13%), conic-gradient(from 30deg, rgba(255,0,150,.28), rgba(0,200,255,.28), rgba(255,230,0,.28), rgba(0,255,150,.25), rgba(255,0,150,.28));
   box-shadow:inset 0 0 12px rgba(255,255,255,.75), 0 0 0 1px rgba(255,255,255,.5);
@@ -312,7 +312,7 @@ label.pl{ cursor:pointer; -webkit-tap-highlight-color:transparent; }
 /* =========================================================
    JS の遊び心デモ用
    ========================================================= */
-.pl-eyesbg{ background:linear-gradient(#fef3c7, #fde68a); }
+.pl-eyesbg{ background:none; }   /* 見本の外側は辞典の舞台の色（--stage）のまま */
 .pl-faces{ display:flex; gap:22px; }
 .pl-f{ position:relative; width:78px; height:78px; border-radius:50%; background:var(--c); box-shadow:inset -6px -6px 0 rgba(0,0,0,.08); }
 .pl-f .eye{ position:absolute; top:22px; width:26px; height:26px; border-radius:50%; background:#fff; box-shadow:inset 0 -2px 0 rgba(0,0,0,.08); overflow:hidden; transition:transform .08s; }
