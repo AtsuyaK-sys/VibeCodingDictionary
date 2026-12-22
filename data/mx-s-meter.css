@@ -3,4 +3,5 @@
   .stage:has(> .stage-inner > .mx-s-meter-sun){ --stage-h:500px !important; }
   .stage:has(> .stage-inner > .mx-s-meter-quake){ --stage-h:460px !important; }
   .stage:has(> .stage-inner > .mx-s-meter-crt){ --stage-h:560px !important; }
+  .stage:has(> .stage-inner > .mx-s-meter-tide){ --stage-h:640px !important; }
 }
