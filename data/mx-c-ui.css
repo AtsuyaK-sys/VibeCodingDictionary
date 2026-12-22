@@ -157,7 +157,8 @@
 
 /* 9. 森の宿の案内：夜明け前の深い緑に、若葉色のシダと細い明朝 */
 .mx-c-ui-fern .mx-c-ui-app{ background:#12241d; color:#f3efdc; font-family:var(--mi); }
-.mx-c-ui-fern canvas{ position:absolute; inset:0; }
+.mx-c-ui-fern .mx-c-ui-app{ isolation:isolate; } .mx-c-ui-fern canvas{ position:absolute; inset:0; } .mx-c-ui-fern .bg{ z-index:-1; }
+.mx-c-ui-fern li:focus-within{ opacity:1 !important; }
 .mx-c-ui-fern .inn{ position:absolute; right:64px; top:14px; font-size:15px; letter-spacing:.06em; }
 .mx-c-ui-fern .page{ position:absolute; left:380px; right:60px; top:50%; transform:translateY(-50%); } .mx-c-ui-fern .page .hd{ margin:0 0 18px; word-break:normal; font:400 50px/1.36 var(--mi); color:#fbf8ea; letter-spacing:0; } .mx-c-ui-fern .page .tx{ max-width:25em; font-size:17px; line-height:1.9; }
 .mx-c-ui-fern .tg{ position:absolute; left:92px; top:118px; width:196px; height:248px; border-radius:12px; } .mx-c-ui-fern .tg span{ position:absolute; left:46px; bottom:8px; min-width:134px; padding:9px 0; text-align:center; font-size:17px; border:1px solid #cfd8a0; border-radius:22px; background:#14281f; } .mx-c-ui-fern .tg:hover span{ background:#2c4a37; }

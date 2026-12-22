@@ -81,9 +81,9 @@ function trap(el){ return app(el, 'trap', '宿の予約を取り消す画面', '
   const edge = (y) => { const a = Math.abs(y) - (HH / 2 - R); return a <= 0 ? L : L - R + Math.sqrt(Math.max(0, R * R - a * a)); };   // 高さ y での葉の幅（角は大きな丸み）
   const half = (x) => x < L - R ? HH / 2 : HH / 2 - R + Math.sqrt(Math.max(0, R * R - (x - L + R) ** 2));
   const shape = (q, s) => { q.beginPath(); q.moveTo(0, -HH / 2); q.lineTo(s * (L - R), -HH / 2); q.arc(s * (L - R), -HH / 2 + R, R, -Math.PI / 2, s > 0 ? 0 : Math.PI, s < 0); q.lineTo(s * L, HH / 2 - R); q.arc(s * (L - R), HH / 2 - R, R, s > 0 ? 0 : Math.PI, Math.PI / 2, s < 0); q.lineTo(0, HH / 2); q.closePath(); };
-  let tex, tag;
+  let tex, tag, sig = '';
   const f = (px) => small ? Math.round(px < 40 ? Math.max(12, px * .62) : px * .46) : Math.round(px * L / 262);
-  S.refont = () => { tex = [-1, 1].map(s => ({ in:layer(L, HH, (q) => { if (s < 0) q.translate(L, 0); q.translate(0, HH / 2); shape(q, s); q.clip();
+  S.refont = () => { sig = ''; tex = [-1, 1].map(s => ({ in:layer(L, HH, (q) => { if (s < 0) q.translate(L, 0); q.translate(0, HH / 2); shape(q, s); q.clip();
       const G = q.createLinearGradient(0, 0, s * L, 0); G.addColorStop(0, '#8f1734'); G.addColorStop(.55, '#b3213f'); G.addColorStop(.86, '#c8433f'); G.addColorStop(1, '#a9a23f'); q.fillStyle = G; q.fillRect(-L, -HH, L * 2, HH * 2);
       const r = rng(s + 5); for (let i = 0; i < 620; i++){ const x = r() * L, y = (r() - .5) * HH; q.fillStyle = r() < .5 ? 'rgba(255,190,170,.17)' : 'rgba(70,0,20,.2)'; q.beginPath(); q.arc(s * x, y, .8 + r() * 1.1, 0, TAU); q.fill(); }
       q.strokeStyle = 'rgba(255,205,190,.13)'; q.lineWidth = 1.2; for (let i = -7; i <= 7; i++){ q.beginPath(); q.moveTo(0, i * HH * .062); q.quadraticCurveTo(s * L * .5, i * HH * .066, s * L, i * HH * .094); q.stroke(); }
@@ -96,7 +96,7 @@ function trap(el){ return app(el, 'trap', '宿の予約を取り消す画面', '
   S.refont();
   const bg = layer(W, H, (q) => { const G = q.createRadialGradient(cx, cy + HH * .56, 4, cx, cy + HH * .56, L * 1.15); G.addColorStop(0, 'rgba(60,50,20,.3)'); G.addColorStop(1, 'rgba(60,50,20,0)'); q.save(); q.translate(0, cy + HH * .56); q.scale(1, .1); q.translate(0, -(cy + HH * .56)); q.fillStyle = G; q.fillRect(0, -H * 4, W, H * 12); q.restore(); });
   // 葉の面の1点。v は蝶番からの長さ
-  const prof = () => { const n = small ? 80 : 120, a = [], h = L / n; let x = 0, z = 0; for (let i = 0; i <= n; i++){ const ph = (st.f0 + st.k * i / n) * RAD; a.push([x, z, ph]); const pm = (st.f0 + st.k * (i + .5) / n) * RAD; x += Math.cos(pm) * h; z += Math.sin(pm) * h; } return a; };
+  const prof = () => { const n = small ? 72 : 84, a = [], h = L / n; let x = 0, z = 0; for (let i = 0; i <= n; i++){ const ph = (st.f0 + st.k * i / n) * RAD; a.push([x, z, ph]); const pm = (st.f0 + st.k * (i + .5) / n) * RAD; x += Math.cos(pm) * h; z += Math.sin(pm) * h; } return a; };
   const pj = (x, y, z) => { const s = D / (D - z); return [cx + x * s, cy + y * s - z * .1, s]; };
   const at = (A, v) => { const u = clamp(v / L) * (A.length - 1), i = Math.min(A.length - 2, u | 0), k = u - i; return [lerp(A[i][0], A[i + 1][0], k), lerp(A[i][1], A[i + 1][1], k), lerp(A[i][2], A[i + 1][2], k)]; };
   function leaf(A, s, T){
@@ -125,7 +125,8 @@ function trap(el){ return app(el, 'trap', '宿の予約を取り消す画面', '
   const tick = (dt) => { if (st.state !== 'prim') return; st.left = Math.max(0, st.left - dt); const n = Math.ceil(st.left); if (n !== shown){ shown = n; say(); } if (st.left <= 0){ calm(); S.say('時間が過ぎたので、取り消しませんでした。'); } };
   S.rmTick = () => tick(1);
   S.sim = (dt) => { if (!S.rm) tick(dt); st.hv += (-520 * st.hair - 9 * st.hv) * dt; st.hair += st.hv * dt; return Math.abs(st.hair) + Math.abs(st.hv) * .05 > .01; };
-  S.draw = () => { g.clearRect(0, 0, W, H); const A = prof(), sh = st.jolt * L * .018; g.save(); g.translate(0, sh); g.drawImage(bg, 0, 0, W, H);
+  S.draw = () => { const s0 = [st.f0, st.k, st.prim, st.hair, st.jolt, st.tag].map(v => v.toFixed(3)).join() + (st.prim > 0 ? Math.ceil(st.left / HOLD * NT * 4) : ''); if (s0 === sig) return; sig = s0;   // 形が変わった時だけ描き直す
+    g.clearRect(0, 0, W, H); const A = prof(), sh = st.jolt * L * .018; g.save(); g.translate(0, sh); g.drawImage(bg, 0, 0, W, H);
     // 茎と、葉のつなぎ目
     g.fillStyle = '#6d8a34'; g.beginPath(); g.moveTo(cx - 6, cy + HH / 2 - 8); g.quadraticCurveTo(cx - 15, cy + HH * .56, cx - 11, H + 6); g.lineTo(cx + 11, H + 6); g.quadraticCurveTo(cx + 15, cy + HH * .56, cx + 6, cy + HH / 2 - 8); g.fill();
     const shut = st.f0 + st.k > 90; if (!shut){ teeth(A, -1); teeth(A, 1); } leaf(A, -1, tex[0]); leaf(A, 1, tex[1]); if (shut){ teeth(A, -1); teeth(A, 1); } else { hairs(A, -1); hairs(A, 1); }
@@ -138,9 +139,9 @@ IT.trap = { name:'二度目で閉じる取り消しカード', en:'Two-touch sna
   desc:'1回目では閉じず、縁の歯が赤くなって「あと何秒覚えているか」を示します。20秒のうちにもう一度押すと、外へ反っていた2枚の葉が一気に内へくぼみ、歯がかみ合って閉じます。もとはハエトリソウで、葉の中の毛に続けて2回ふれた時だけ閉じ、むだな動きをしません。押しまちがいと本気を分けたい、取り消し・削除・退会のような場面に合います。閉じた後も「元に戻す」を残します。',
   recipe:[['1回目', '葉が0.42秒でぴくりと起き、毛がゆれる。縁の歯26本が赤くなる'], ['覚えている時間', '20秒。赤い歯が上から1本ずつ緑に戻り、0になると何もせず元へ'], ['2回目', '0.3秒で起き上がり、そのあと0.11秒で反りが裏返る（−16度 → ＋152度）'], ['閉じた後', '小さくゆれ、0.42秒後に「取り消し済み」の札が付く。1.5秒かけて、もう少し締まる'], ['元に戻す', '1.9秒。閉じる時よりずっと遅い'], ['色', '生成り #f2eedd・赤桃 #b3213f・葉の緑 #7c9a3a']],
   reduce:'葉は動かず、開いた形・閉じた形にすぐ替わります。残り時間は1秒ごとに数字と歯の数で示します。',
-  prompt:'宿の予約を取り消す確認の画面を作ってください。左に、予約票を兼ねた大きな葉（幅520×高さ320px、角の丸みは葉の幅の半分）、右に見出し・泊まる日・部屋・取り消し料の表と、丸いボタンを置きます。色は生成り #f2eedd、葉の内側は赤桃 #b3213f（縁へ向かって黄緑）、外側は緑 #7c9a3a、文字は太いゴシック。葉はまん中の縦線を蝶番にした左右2枚で、左に「10/24」、右に「2名」を大きく書きます。縁には左右13本ずつの細い歯を、互いちがいに生やします。葉の断面は、蝶番からの長さ v での向きを φ(v)=φ0+κv とし、x=∫cosφ、手前への出 z=∫sinφ で求め、縦の細い帯120本に分けて、遠近を付けて描きます。開いている時は φ0=9度・κ=−30度（少し外へ反る）。順番：①ボタンの1回目では閉じません。葉が0.42秒でぴくりと起き、歯が全部赤くなり、20秒かけて1本ずつ緑に戻ります。ボタンの文字は「もう一度押して、取り消す」、文でも残り秒数を出し、「やめる」も置きます。②20秒のうちに2回目を押すと、0.3秒で φ0=43度まで起き上がり、続く0.11秒で φ0=14度・κ=+152度へ一気に裏返して、歯がかみ合って閉じます。③少しゆれて止まり、朱の枠の白い札「取り消し済み」が付きます。右の表は取り消し線にし、ボタンは緑の「元に戻す」に替えます。④元に戻す時は1.9秒かけてゆっくり開きます。時間切れなら何も起こさず元に戻します。どの段階も aria-live で読み上げ、動きを減らす設定では形だけをすぐ替えてください。',
+  prompt:'宿の予約を取り消す確認の画面を作ってください。左に、予約票を兼ねた大きな葉（幅520×高さ320px、角の丸みは葉の幅の半分）、右に見出し・泊まる日・部屋・取り消し料の表と、丸いボタンを置きます。色は生成り #f2eedd、葉の内側は赤桃 #b3213f（縁へ向かって黄緑）、外側は緑 #7c9a3a、文字は太いゴシック。葉はまん中の縦線を蝶番にした左右2枚で、左に「10/24」、右に「2名」を大きく書きます。縁には左右13本ずつの細い歯を、互いちがいに生やします。葉の断面は、蝶番からの長さ v での向きを φ(v)=φ0+κv とし、x=∫cosφ、手前への出 z=∫sinφ で求め、縦の細い帯84本に分けて、遠近を付けて描きます。開いている時は φ0=9度・κ=−30度（少し外へ反る）。順番：①ボタンの1回目では閉じません。葉が0.42秒でぴくりと起き、歯が全部赤くなり、20秒かけて1本ずつ緑に戻ります。ボタンの文字は「もう一度押して、取り消す」、文でも残り秒数を出し、「やめる」も置きます。②20秒のうちに2回目を押すと、0.3秒で φ0=43度まで起き上がり、続く0.11秒で φ0=14度・κ=+152度へ一気に裏返して、歯がかみ合って閉じます。③少しゆれて止まり、朱の枠の白い札「取り消し済み」が付きます。右の表は取り消し線にし、ボタンは緑の「元に戻す」に替えます。④元に戻す時は1.9秒かけてゆっくり開きます。時間切れなら何も起こさず元に戻します。どの段階も aria-live で読み上げ、動きを減らす設定では形だけをすぐ替えてください。',
   code:`// 葉の断面：向き φ(v) = f0 + k·v を足し合わせて、横 x と手前 z を出す
-function profile(f0, k, L, n = 120){
+function profile(f0, k, L, n = 84){
   const out = []; let x = 0, z = 0;
   for (let i = 0; i <= n; i++){
     const phi = (f0 + k * i / n) * Math.PI / 180;
@@ -167,7 +168,7 @@ function vine(el){ return app(el, 'vine', 'からだの記録に機器をつな�
   const X0 = small ? 26 : W * .372, PULL = small ? 22 : 104, INK = '#2a2c78', LIT = '#8c93f2', b0 = S.box.getBoundingClientRect(), pos = li.map(e => { const r = e.getBoundingClientRect(); return [r.left - b0.left, r.top - b0.top + r.height / 2, r.height]; }), pw = small ? 13 : 20, TN = small ? 3 : 4.5, CR = small ? 11 : 23;
   const V = GEAR.map((_, i) => ({ on:false, g:i ? 0 : 1, r:0, w:0, c:0, sp:Object.assign(new MX.Spring(0, 1.5, .42), {}), ph:i * 1.9, sag:0, base:[X0, pos[i][1] + (small ? 26 : 34) * (i === 2 ? -1 : i ? .2 : 1)] })); let act = 0;
   const seg = (P, w0, w1, col, dep) => { g.lineCap = 'round'; for (let i = 1; i < P.length; i++){ const k = i / P.length; g.strokeStyle = typeof col === 'function' ? col(P[i], k) : col; g.lineWidth = lerp(w0, w1, k); g.beginPath(); g.moveTo(P[i - 1][0], P[i - 1][1]); g.lineTo(P[i][0], P[i][1]); g.stroke(); } };
-  const words = () => { const n = V.filter(v => v.done).length, b = V.findIndex(v => v.on && !v.done); btn.forEach((e, i) => { $(e, '.off').textContent = V[i].on && !V[i].done ? 'つないでいます' : 'つなぐ'; }); if (b >= 0){ ttl.innerHTML = `${GEAR[b][0]}を<br>つないで<br>います`; txt.textContent = 'ひげが柱に巻き付いたら、記録が届きます。'; return; } ttl.innerHTML = n === 0 ? 'まだ、何も<br>つながって<br>いません' : n === 3 ? '3つとも<br>つながり<br>ました' : `${n}つ<br>つながり<br>ました`; txt.textContent = n === 0 ? '使う機器を選ぶと、記録がここへ集まります。' : n === 3 ? '測ると、ひとりでにここへ届きます。' : 'ほかの機器も、選ぶだけでつながります。'; };
+  const words = () => { const n = V.filter(v => v.done).length, b = V.findIndex(v => v.on && !v.done); btn.forEach((e, i) => { $(e, '.off').textContent = V[i].on && !V[i].done ? 'つないでいます' : 'つなぐ'; e.setAttribute('aria-label', `${GEAR[i][0]}、${GEAR[i][1]}。` + (V[i].done ? `${GEAR[i][2]}${GEAR[i][3]}、${GEAR[i][4]}。つなぐ` : V[i].on ? 'つないでいます' : 'つなぐ')); }); if (b >= 0){ ttl.innerHTML = `${GEAR[b][0]}を<br>つないで<br>います`; txt.textContent = 'ひげが柱に巻き付いたら、記録が届きます。'; return; } ttl.innerHTML = n === 0 ? 'まだ、何も<br>つながって<br>いません' : n === 3 ? '3つとも<br>つながり<br>ました' : `${n}つ<br>つながり<br>ました`; txt.textContent = n === 0 ? '使う機器を選ぶと、記録がここへ集まります。' : n === 3 ? '測ると、ひとりでにここへ届きます。' : 'ほかの機器も、選ぶだけでつながります。'; };
   const next = () => { if (V[act].on){ const j = V.findIndex(v => !v.on); if (j >= 0) act = j; } };
   function toggle(i){
     const v = V[i], q = (k) => k + i; v.on = !v.on; if (!v.on) v.done = false; btn[i].setAttribute('aria-pressed', v.on); words();
@@ -427,7 +428,7 @@ function dune(el){ return app(el, 'dune', '今週の仕事の量を見る画面'
   undo.onclick = () => { if (!hist.length) return; const h = hist.pop(); fly.length = 0; on = false; was = null; cols.forEach((c, i) => { c.length = 0; h[i].forEach(j => put(i, j)); }); words(); note('ひとつ前に戻しました。'); S.say(msg.textContent); if (S.rm) S.paint(); };
   const rb = $$(S.box, '[role=radio]'), mark = rove(rb, 'aria-checked', (i) => { job = i; mark(i); });
   const back = layer(W, H, (q) => { for (let d = 0; d < 6; d++){ q.fillStyle = d === 0 ? '#fbe6b4' : d % 2 ? '#d7e8ec' : '#e4f0f2'; q.fillRect(d * PD * D, 0, PD * D + 1, H); } });
-  S.draw = () => { g.drawImage(back, 0, 0, W, H); const w = pad * 2, one = (p) => { g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.drawImage(sp[p.j], -pad, -pad, w, w); g.restore(); };
+  let sig = null; S.draw = () => { const s0 = on ? null : cols.map(c => c.map(p => p.j).join('')).join(); if (s0 !== null && s0 === sig) return; sig = s0; g.drawImage(back, 0, 0, W, H); const w = pad * 2, one = (p) => { g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.drawImage(sp[p.j], -pad, -pad, w, w); g.restore(); };
     for (const c of cols) for (const p of c) one(p); for (const f of fly) if (f.t >= 0) one(f); };
   mark(0); seed(); note(HINT);
   S.reset = () => { seed(); note(HINT); job = 0; mark(0); };
@@ -591,6 +592,7 @@ function seeds(el){ return app(el, 'seeds', '糸の色見本帳', '色のなか�
     const r = SP / 2 - 1, R1 = rng(i + 9), dk = mix(c.hex, '#000000', .3), lt = mix(c.hex, '#ffffff', .3); q.translate(SP / 2, SP / 2); q.beginPath(); q.arc(0, 0, r, 0, TAU); q.fillStyle = mix(c.hex, '#000000', .16); q.fill(); q.clip(); const a0 = R1() * TAU;
     for (let p = 0; p < 3; p++){ q.save(); q.rotate(a0 + p * 1.15); q.beginPath(); q.ellipse(0, (p - 1) * r * .32, r * 1.05, r * (p === 1 ? .62 : .72), 0, 0, TAU); q.clip(); q.fillStyle = c.hex; q.fillRect(-r, -r, r * 2, r * 2); for (let y = -r; y < r; y += SP * .062){ q.strokeStyle = (Math.round(y / (SP * .062)) & 1) ? dk : lt; q.globalAlpha = .55; q.lineWidth = SP * .02; q.beginPath(); q.moveTo(-r, y); q.quadraticCurveTo(0, y + r * .5, r, y); q.stroke(); } q.restore(); }
     const G = q.createRadialGradient(-r * .35, -r * .4, r * .1, 0, 0, r); G.addColorStop(0, 'rgba(255,255,255,.24)'); G.addColorStop(.55, 'rgba(255,255,255,0)'); G.addColorStop(1, 'rgba(0,0,0,.34)'); q.fillStyle = G; q.fillRect(-r, -r, r * 2, r * 2); }));
+  const S2 = 26, dot = ball.map(b => layer(S2, S2, (q) => q.drawImage(b, 0, 0, S2, S2)));   // 小さい糸玉の絵
   const P = YARN.map(() => ({ r:0, a:0, s:0, r0:0, a0:0, s0:0, r1:0, a1:0, s1:0, d:0, ds:0 })); let fam = 0, only = false, hit = [], cur = 0, tick = 0;
   const fits = (c) => (fam === 0 || c.g === FAM[fam]) && (!only || c.stock);
   function plan(first){
@@ -604,7 +606,7 @@ function seeds(el){ return app(el, 'seeds', '糸の色見本帳', '色のなか�
   const pick = (id) => { cur = id; show(); S.go('ring', 320, () => {}); S.say(`${YARN[id].no}番、${YARN[id].name}。${YARN[id].stock ? 'すぐ送れます。' : '10日で染めます。'}`); if (S.rm) S.paint(); }, step = (d) => { if (!hit.length) return; const i = hit.findIndex(c => c.id === cur); pick(hit[(i + d + hit.length) % hit.length].id); };
   const rb = $$(S.box, '[role=radio]'), mark = rove(rb, 'aria-checked', (i) => { fam = i; mark(i); run(); }); stk.onchange = () => { only = stk.checked; run(); }; $(sel, '.pv').onclick = () => step(-1); $(sel, '.nx').onclick = () => step(1);
   cv.onclick = (e) => { const b = cv.getBoundingClientRect(), x = (e.clientX - b.left) * W / b.width - W / 2, y = (e.clientY - b.top) * W / b.height - W / 2; let best = -1, bd = 1e9; P.forEach((p, i) => { const d = Math.hypot(Math.cos(p.a) * p.r - x, Math.sin(p.a) * p.r - y) - p.s; if (d < bd){ bd = d; best = i; } }); if (bd < 5) pick(best); };
-  S.draw = () => { g.clearRect(0, 0, W, W); g.save(); g.translate(W / 2, W / 2); const one = (p, i) => { const s = Math.max(.5, p.s), x = Math.cos(p.a) * p.r, y = Math.sin(p.a) * p.r; g.drawImage(ball[i], x - s, y - s, s * 2, s * 2); };
+  let sig = null; S.draw = () => { const s0 = S.busy('mv') ? null : [cur, fam, only].join(); if (s0 !== null && s0 === sig) return; sig = s0; g.clearRect(0, 0, W, W); g.save(); g.translate(W / 2, W / 2); const one = (p, i) => { const s = Math.max(.5, p.s), x = Math.cos(p.a) * p.r, y = Math.sin(p.a) * p.r; g.drawImage(s * 2 <= S2 ? dot[i] : ball[i], x - s, y - s, s * 2, s * 2); };
     g.globalAlpha = .72; P.forEach((p, i) => { if (!p.hit) one(p, i); }); g.globalAlpha = 1; P.forEach((p, i) => { if (p.hit) one(p, i); }); const p = P[cur], x = Math.cos(p.a) * p.r, y = Math.sin(p.a) * p.r; if (p.hit){ g.lineWidth = 5; g.strokeStyle = '#fff'; g.beginPath(); g.arc(x, y, p.s + 1.5, 0, TAU); g.stroke(); g.lineWidth = 2.5; g.strokeStyle = '#161616'; g.beginPath(); g.arc(x, y, p.s + 3.5, 0, TAU); g.stroke(); } g.restore(); };
   mark(0); cur = 70; plan(true); S.reset = () => { fam = 0; only = stk.checked = false; mark(0); run(); };
   const tapF = (i) => () => S.tap(rb[i], () => rb[i].onclick());
@@ -638,7 +640,7 @@ const INN = [['朝', '', '朝の光は、<br>六時半に届く。', '谷の東�
   ['客室', '五部屋', '五部屋だけ、<br>窓は東向き。', '寝台は二つ。机は、窓の前に一つ置いています。'], ['食堂', '朝は七時から', '七時の鐘で、<br>かまどを開ける。', '山の麦のパンと、畑の汁物。夜は六時半に始めます。'], ['湯', '薪でわかす', '薪の湯は、<br>四時から。', '窓の外は沢です。夜は十時まで入れます。'],
   ['森の道', '一時間の輪', '沢ぞいを、<br>一時間で一周。', '長ぐつは玄関にあります。雨の後は、橋がすべります。'], ['道のり', '送迎あり', '駅まで、<br>迎えに行きます。', '三時と五時の二回。乗る日の前の晩までに知らせてください。'], ['予約', '来月の空き', '来月は、<br>あと四晩。', '六日、十三日、十九日、二十七日が空いています。']];
 const FERN = `
-<canvas aria-hidden="true"></canvas>
+<canvas aria-hidden="true"></canvas><canvas class="bg" aria-hidden="true"></canvas>
 <p class="inn">森の宿　わらび野</p>
 <div class="page"><p class="hd" role="heading" aria-level="4"></p><p class="tx"></p></div>
 <nav aria-label="宿の案内"><button type="button" class="tg" aria-expanded="false"><span>案内をひらく</span></button><ul>${INN.slice(1).map(([a, b]) => `<li><button type="button"><b>${a}</b><span>${b}</span></button></li>`).join('')}</ul></nav>`;
@@ -652,11 +654,15 @@ function fern(el){ return app(el, 'fern', '森の宿 わらび野の案内', '�
   const bg = layer(W, H, (q) => { const G = q.createLinearGradient(W * .1, 0, W * .9, H); G.addColorStop(0, '#0d1b17'); G.addColorStop(.55, '#1a352c'); G.addColorStop(1, '#2b4d3d'); q.fillStyle = G; q.fillRect(0, 0, W, H); const r = rng(5);
     for (let d = 0; d < 3; d++){ q.fillStyle = ['rgba(120,158,128,.10)', 'rgba(10,26,21,.32)', 'rgba(7,18,15,.62)'][d]; for (let i = 0; i < (small ? 5 : 11); i++){ const x = r() * W, w = 5 + d * 7 + r() * 9, l = (r() - .5) * 16; q.beginPath(); q.moveTo(x, 0); q.lineTo(x + w, 0); q.lineTo(x + w * 1.25 + l, H); q.lineTo(x - w * .25 + l, H); q.fill(); } }
     const F = q.createLinearGradient(0, H * .5, 0, H); F.addColorStop(0, 'rgba(13,27,23,0)'); F.addColorStop(1, 'rgba(9,20,17,.75)'); q.fillStyle = F; q.fillRect(0, 0, W, H); });
+  canvas($(S.box, '.bg'), W, H).drawImage(bg, 0, 0, W, H);
   let f = C.f0, open = false, page = 0, pk = 1;
   // 羽片：1枚ごとにも小さく巻いていて、軸がのびた後から、付け根の順にほどける
   const PN = Math.floor(C.L * .86 / C.gap), tone = [...Array(12)].map((_, i) => [mix('#5c8a45', '#c6da7c', i / 11), mix('#3f6b3a', '#9dbb5c', i / 11)]);
-  function pinna(i, sd){ const u = .13 + .86 * (i + (sd > 0 ? .5 : 0)) / PN, s = u * C.L, q = clamp((f * C.L - s - 20) / (small ? 120 : 170)), k = q * q * (3 - 2 * q), prof = Math.pow(sm(.1, .36, u), .8) * Math.pow(1 - u, .62) * 1.36 + .07, len = C.pin * prof * lerp(.6, 1, k), M = len > 26 ? 11 : 7, n = Math.min(N, Math.round(u * N)); let x = X[n], y = Y[n], th = A[n] + sd * lerp(.9, 1.12, k); const st = len / M; g.beginPath();
-    for (let j = 1; j <= M; j++){ const v = j / M; th -= sd * ((1 - k) * 9.5 * v / M + k * .045); x += Math.cos(th) * st; y += Math.sin(th) * st; const w = len * .19 * Math.pow(1 - v, .55) * Math.min(1, v * 5) * lerp(.8, 1, k) + .3; for (const e of [-1, 1]){ g.moveTo(x, y); g.lineTo(x + Math.cos(th + e * 1.05) * w, y + Math.sin(th + e * 1.05) * w); } } g.lineWidth = Math.max(1.1, st * .74); g.strokeStyle = tone[Math.min(11, Math.floor(u * 12))][sd > 0 ? 1 : 0]; g.stroke(); }
+  function pinna(i, sd){ const u = .13 + .86 * (i + (sd > 0 ? .5 : 0)) / PN, s = u * C.L, q = clamp((f * C.L - s - 20) / (small ? 120 : 170)), k = q * q * (3 - 2 * q), prof = Math.pow(sm(.1, .36, u), .8) * Math.pow(1 - u, .62) * 1.36 + .07, len = C.pin * prof * lerp(.6, 1, k), M = len > 26 ? 11 : 7, n = Math.min(N, Math.round(u * N)), ink = tone[Math.min(11, Math.floor(u * 12))][sd > 0 ? 1 : 0];
+    if (k > 0 && k < 1) return leaf(g, X[n], Y[n], A[n], len, M, k, sd, ink); const key = i * 4 + (sd > 0 ? 2 : 0) + k, z = k ? len * 1.2 + 3 : len * .8 + 3, s2 = pic[key] || (pic[key] = layer(z * 2, z * 2, (q) => { q.lineCap = 'round'; leaf(q, z, z, 0, len, M, k, sd, ink); })); g.save(); g.translate(X[n], Y[n]); g.rotate(A[n]); g.drawImage(s2, -z, -z, s2.width / DPR(), s2.height / DPR()); g.restore(); }
+  // ほどけている途中の羽片だけを毎回えがき、巻いたまま・開ききった物は、先に描いた絵を回して置く
+  const pic = {}; function leaf(g, x, y, a0, len, M, k, sd, ink){ let th = a0 + sd * lerp(.9, 1.12, k); const st = len / M; g.beginPath();
+    for (let j = 1; j <= M; j++){ const v = j / M; th -= sd * ((1 - k) * 9.5 * v / M + k * .045); x += Math.cos(th) * st; y += Math.sin(th) * st; const w = len * .19 * Math.pow(1 - v, .55) * Math.min(1, v * 5) * lerp(.8, 1, k) + .3; for (const e of [-1, 1]){ g.moveTo(x, y); g.lineTo(x + Math.cos(th + e * 1.05) * w, y + Math.sin(th + e * 1.05) * w); } } g.lineWidth = Math.max(1.1, st * .74); g.strokeStyle = ink; g.stroke(); }
   // 項目の場所は、開ききった時の軸から決める
   curve(1.05, 0); const spot = li.map((_, i) => { const u = lerp(C.i0, C.i1, i / (li.length - 1)), n = Math.round(u * N), o = C.pin * Math.pow(1 - u, .62) * 1.3 + (small ? 14 : 18) + (small ? 14 : 32) * Math.pow(u, 6); return { u, x:X[n] + Math.sin(A[n]) * o, y:Y[n] - Math.cos(A[n]) * o - (small && !i ? 10 : 0) }; });
   li.forEach((l, i) => { l.style.left = spot[i].x + 'px'; l.style.top = spot[i].y + 'px'; });
@@ -665,9 +671,10 @@ function fern(el){ return app(el, 'fern', '森の宿 わらび野の案内', '�
   const choose = (i) => { show(i); set(false, S.byUser); S.say(`${INN[i][0]}。${INN[i][2].replace('<br>', '')}${INN[i][3]}`); };
   tg.onclick = () => { set(!open); S.say(open ? '案内を開きました。項目は6つです。' : '案内を閉じました。'); }; li.forEach((l, i) => { l.firstChild.onclick = () => choose(i + 1); });
   S.box.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open){ e.stopPropagation(); set(false, true); S.say('案内を閉じました。'); } });
-  S.draw = () => { curve(f, S.rm ? 0 : S.t); g.drawImage(bg, 0, 0, W, H); g.lineCap = 'round'; for (let i = PN - 1; i >= 0; i--){ pinna(i, 1); pinna(i, -1); }
+  let tick = 0, fd = -1; S.draw = () => { if (!S.rm && fd === f && !S.busy('f') && ++tick % 2) return; fd = f;   // 止まっている間のゆれは、1コマおきで足りる
+    curve(f, S.rm ? 0 : S.t); g.clearRect(0, 0, W, H); g.lineCap = 'round'; for (let i = PN - 1; i >= 0; i--){ pinna(i, 1); pinna(i, -1); }
     const w = (i) => C.w * .5 * Math.pow(1 - i / N, .75) + .7; g.beginPath(); for (let i = 0; i <= N; i++) g.lineTo(X[i] + Math.sin(A[i]) * w(i), Y[i] - Math.cos(A[i]) * w(i)); for (let i = N; i >= 0; i--) g.lineTo(X[i] - Math.sin(A[i]) * w(i), Y[i] + Math.cos(A[i]) * w(i)); const G = g.createLinearGradient(0, H, 0, H * .3); G.addColorStop(0, '#8a7a4e'); G.addColorStop(1, '#e8ebbd'); g.fillStyle = G; g.fill();
-    li.forEach((l, i) => { const k = clamp((f - spot[i].u - .03) / .1); l.style.opacity = k; l.style.transform = `translate(${(1 - k) * -12}px, -50%)`; l.style.visibility = k > 0 ? 'visible' : 'hidden'; }); pg.style.opacity = pk; pg.style.visibility = pk > 0 ? 'visible' : 'hidden'; tg.dataset.open = open ? 1 : 0; };
+    li.forEach((l, i) => { const k = clamp((f - spot[i].u - .03) / .1); l.style.opacity = k; l.style.transform = `translate(${(1 - k) * -12}px, -50%)`; l.style.visibility = open || k > 0 ? 'visible' : 'hidden'; }); pg.style.opacity = pk; pg.style.visibility = pk > 0 ? 'visible' : 'hidden'; tg.dataset.open = open ? 1 : 0; };
   show(0); ul.inert = true; S.reset = () => { show(0); set(false); };
   S.auto = [[1, () => S.tap(tg, () => set(true), { y:.4 })], [5.4, () => S.tap(li[3].firstChild, () => choose(4), { x:.3 })], [9.9, () => S.tap(tg, () => set(true), { y:.4 })], [12.6, () => S.tap(tg, () => { show(0); set(false); })]]; S.period = 14.6;
 }); }
