@@ -1,0 +1,2 @@
+/* 機械の動き表現集 — 乗り物（mx-m-vehicle 接頭辞） */
+.mx-m-vehicle-bus{ position:absolute; inset:0; width:100%; height:100%; display:block; }

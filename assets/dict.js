@@ -78,7 +78,7 @@ function setAccent(color){
    extra … バイブコーディングから離れて、単独で使うテーマの語彙（別冊）
    other … 語彙の辞典ではなく、AIで仕事や暮らしの用事を進める手順（その他） */
 const PARTS = [
-  { id:'main', mark:'①', label:'本編', name:'バイブコーディング辞典', color:'#6d4cff', what:'AIに作ってもらうとき、<b>その場で使う名前・見本・頼み方</b>を探す場所です。', act:'見本を触る → 名前を選ぶ → 指示文をコピーして頼む', who:'作りたいものがある人は、まずここ', groups:['入口', '頼み方と進め方', '見た目と言葉', '作るもの・使う部品'] },
+  { id:'main', mark:'①', label:'本編', name:'バイブコーディング辞典', color:'#6d4cff', what:'AIに作ってもらうとき、<b>その場で使う名前・見本・頼み方</b>を探す場所です。', act:'見本を触る → 名前を選ぶ → 指示文をコピーして頼む', who:'作りたいものがある人は、まずここ', groups:['入口', '頼み方と進め方', '見た目と言葉', '作るもの・使う部品', '動きと3Dの表現集'] },
   { id:'base', mark:'②', label:'支える知識', name:'理解して、安全に公開する', color:'#0f766e', what:'AIが作ったものを<b>理解し、確かめ、安全に公開する</b>ための知識を学ぶ場所です。', act:'しくみを試す → できたものを点検する → 公開する', who:'本編で作り始めて、必要になったら', groups:['コードとしくみを理解する', 'データ・環境・安全', '確かめて公開する', 'お金と権利'] },
   { id:'extra', mark:'③', label:'別冊', name:'バイブコーディング以外のテーマ', color:'#b45309', what:'バイブコーディング（AIにソフトを作ってもらうこと）から<b>離れたテーマ</b>です。それだけで使えます。', act:'仕事・学び・画像や動画作りなど、必要なテーマだけ読む', who:'ソフトを作らない人も使えます。本編を進めるだけなら読まなくてかまいません', groups:['AIを知る・使う', '仕事とチーム', '画像・動画を作る'] },
   { id:'other', mark:'④', label:'その他', name:'AIで用事を進める手順', color:'#475569', what:'言葉（語彙）を調べる辞典ではなく、AIで<b>仕事・学び・暮らしの用事を実際に進める手順</b>をまとめた場所です。', act:'やりたい用事を探す → 手順と見本を試す → 頼み方をコピーする', who:'ソフトを作らない人も使えます。語彙を調べるだけなら読まなくてかまいません', groups:['AIで用事を進める'] },
@@ -115,6 +115,7 @@ const DICTS = [
   { file:'free-api.html',         icon:'⇄', group:'作るもの・使う部品', accent:'#1d6fe0', title:'無料API辞典', short:'無料API', desc:'キー不要・無料枠ありのWeb APIと、ブラウザに最初から入っているAPI。その場で呼び出して中身を確認。', when:'外のサービスのデータを使いたい', use:'その場で呼び出して、使うAPIを選ぶ', learn:5 },
   { file:'tech-stack.html',       icon:'⚙', group:'作るもの・使う部品', accent:'#475569', title:'技術スタック・ライブラリ辞典', short:'技術スタック', desc:'フロント・バック・DB・ホスティング・グラフ・3D・便利ライブラリの用途と導入コマンド。', when:'どの技術で作るか決めたい', use:'技術の組み合わせを選び、AIに指定する', learn:5 },
   { file:'resources.html',        icon:'❖', group:'作るもの・使う部品', accent:'#be185d', title:'無料素材・リソース辞典', short:'無料素材', desc:'アイコン、イラスト、写真、動画、音源、フォント、3D、ゲーム素材、デザインツールの入手先。', when:'素材（アイコン・写真・音）を探したい', use:'条件を確かめて、使う素材の入手先を選ぶ', learn:5 },
+  { file:'motion-machines.html', icon:'⚙', group:'動きと3Dの表現集', accent:'#9a5b00', title:'機械の動き表現集', short:'機械の動き', desc:'油圧ショベル、列車、クランクとカム、歯車と時計、工場のロボット、傘や錠前。しくみから計算して動く見本で、重さ・タメ・力の伝わる順番を確かめ、画面の部品へ移した例まで。', when:'重さや手応えのある動きがほしい', use:'似た動きの機械を見つけ、名前と数値で頼む' },
   /* ===== 支える知識 ===== */
   { file:'html-css.html',         icon:'🧱', group:'コードとしくみを理解する', accent:'#1971c2', title:'HTML・CSSの基本辞典', short:'HTML・CSSの基本', desc:'HTMLとCSSのしくみ、よく使うタグ、セレクタと優先順位、ボックスモデル、Flexbox、Grid、位置と重なり、レスポンシブと文字・色。書き換えるとすぐ結果が出るライブエディタと、値を動かす見本つき。', when:'ページが何でできているか知りたい', use:'HTMLとCSSを書き換えて、しくみを学ぶ', learn:5 },
   { file:'code-reading.html',     icon:'📖', group:'コードとしくみを理解する', accent:'#5b21b6', title:'コードの読み方辞典', short:'コードの読み方', desc:'AIが書いたコードを自分で読むための辞典。読み方のコツ、変数と型、条件とくり返し、関数とスコープ、配列・JSON、非同期、言語の見分け方、AIのコードの確認ポイント。1行ずつ実行して変数の中身を見る。', when:'AIが書いたコードを読みたい', use:'1行ずつ動かして、コードの読み方を学ぶ', learn:5 },
@@ -183,6 +184,7 @@ const META = {
   'free-api.html':{ updated:'2026-12-21', related:['ai-tools.html', 'python.html', 'tech-stack.html', 'resources.html'] },
   'tech-stack.html':{ updated:'2026-12-21', related:['app-distribution.html', 'ai-tools.html', 'web-design.html', 'ui-components.html', 'dataviz.html', '3d.html'] },
   'resources.html':{ updated:'2026-12-21', related:['licenses.html', 'color-typography.html', 'game-dev.html', '3d.html', 'sound.html', 'free-api.html'] },
+  'motion-machines.html':{ updated:'2026-12-23', related:['start.html', 'prompts.html', 'ai-workflow.html'] },
   'html-css.html':{ updated:'2026-12-14', related:['accessibility.html', 'web-design.html', 'color-typography.html', 'errors.html', 'mobile-ui.html', 'deploy.html'] },
   'code-reading.html':{ updated:'2026-12-05', related:['security.html', 'ai-tools.html', 'glossary.html', 'errors.html', 'python.html', 'git-terminal.html'] },
   'web-basics.html':{ updated:'2026-12-08', related:['deploy.html', 'errors.html', 'security.html', 'glossary.html', 'web-design.html', 'motion.html'] },

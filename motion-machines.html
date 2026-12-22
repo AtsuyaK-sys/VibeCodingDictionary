@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>機械の動き表現集 | Vibe Coding 辞典</title>
+<!-- vd:head -->
+<meta name="description" content="機械の動き表現集。油圧ショベル、列車、クランクとカム、歯車と時計、工場のロボット、傘や錠前。しくみから計算して動く見本で、重さ・タメ・力の伝わる順番を確かめ、画面の部品へ移した例まで。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vibe Coding 辞典">
+<meta property="og:title" content="機械の動き表現集 | Vibe Coding 辞典">
+<meta property="og:description" content="機械の動き表現集。油圧ショベル、列車、クランクとカム、歯車と時計、工場のロボット、傘や錠前。しくみから計算して動く見本で、重さ・タメ・力の伝わる順番を確かめ、画面の部品へ移した例まで。">
+<meta property="og:url" content="https://atsuyak-sys.github.io/VibeCodingDictionary/motion-machines.html">
+<meta property="og:image" content="https://atsuyak-sys.github.io/VibeCodingDictionary/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1a1a1e">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://atsuyak-sys.github.io/VibeCodingDictionary/motion-machines.html">
+<!-- /vd:head -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="assets/dict.css">
+<link rel="stylesheet" href="data/mx.css">
+<link rel="stylesheet" href="data/mx-m-build.css">
+<link rel="stylesheet" href="data/mx-m-vehicle.css">
+<link rel="stylesheet" href="data/mx-m-linkage.css">
+<link rel="stylesheet" href="data/mx-m-gear.css">
+<link rel="stylesheet" href="data/mx-m-factory.css">
+<link rel="stylesheet" href="data/mx-m-everyday.css">
+<link rel="stylesheet" href="data/mx-m-ui.css">
+<!-- three.js は必要になったときに読み込む（import map で場所を指定） -->
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+},
+  "integrity": {
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js": "sha384-GY5FqjttLCFRt/McQbyaVdCk2O1IQtOeX8Py6NfD89BIAsIyJFRl4UgSXrk2vXAk"
+} }
+</script>
+</head>
+<body>
+<!-- vd:noscript -->
+<noscript><div class="noscript"><h1>機械の動き表現集</h1><p>機械の動き表現集。油圧ショベル、列車、クランクとカム、歯車と時計、工場のロボット、傘や錠前。しくみから計算して動く見本で、重さ・タメ・力の伝わる順番を確かめ、画面の部品へ移した例まで。</p><p>この辞典は、見本や項目を JavaScript で表示しています。ブラウザの設定で JavaScript を有効にしてから、もう一度開いてください。</p><p><a href="index.html">辞典の一覧へ</a>・<a href="about.html">この辞典について</a></p></div></noscript>
+<!-- /vd:noscript -->
+<script src="assets/dict.js"></script>
+<script src="data/levels.js"></script>
+<script src="data/mx-core.js"></script>
+<script>window.TABS = [];</script>
+<script src="data/mx-m-build.js"></script>
+<script src="data/mx-m-vehicle.js"></script>
+<script src="data/mx-m-linkage.js"></script>
+<script src="data/mx-m-gear.js"></script>
+<script src="data/mx-m-factory.js"></script>
+<script src="data/mx-m-everyday.js"></script>
+<script src="data/mx-m-ui.js"></script>
+<script src="data/mx-facets.js"></script>
+<script>
+VD.render({
+  id: 'motion-machines',
+  icon: '⚙',
+  en: 'Machines in motion',
+  title: '機械の動き表現集',
+  accent: '#9a5b00',
+  lead: '建設機械・乗り物・リンクとカム・歯車・工場・身近な機械の動きを、<b>しくみから計算して動かした見本</b>で集めました。重さやタメ、力の伝わる順番がそのまま見えるので、「油圧の脚のようにゆっくり伸びて」のように、機械の言葉で動きを頼めるようになります。',
+  howto: [
+    ['動きを探す', '似た重さ・リズムの機械を見つけて、名前と数値のメモを読む'],
+    ['言葉で頼む', '「AIへの指示例」を写し、色や大きさを自分の物に変える'],
+    ['画面に移す', '最後の「UIに生かす」で、ボタンや読み込み中に置き換えた例を見る'],
+  ],
+  tabs: TABS,
+});
+</script>
+</body>
+</html>

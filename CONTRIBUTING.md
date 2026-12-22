@@ -48,6 +48,7 @@ GitHub 上で **Pull Request** を作ると、変更の差分をページ単位�
 | `game-dev.html` | `game.js` `game-b.js` `game-b.css` |
 | `image-prompts.html` | `ig-vocab.js` `ig-a.js` `ig-b.js` `ig-c.js` `ig.css` |
 | `3d.html` | `threed-a.js` `threed-b.js` `threed.css` |
+| `motion-machines.html` | `mx-core.js`（共通の舞台） `mx-facets.js`（しぼり込みの札） `mx.css` `mx-m-*.js` `mx-m-*.css`（1タブ1ファイル。作り方：`docs/design/motion-cycles.md`） |
 | `web-basics.html` | `wb-core.js`（判定のしくみ） `wb-a.js` `wb-b.js` `wb.css` |
 | `spreadsheet.html` | `ss-core.js`（表計算エンジン） `ss-a.js` `ss-b.js` `ss.css` |
 | `data-analysis.html` | `da-a.js` `da-b.js` `da.css` |
