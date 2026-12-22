@@ -13,3 +13,5 @@
 @media (max-width:640px){ .mx-s-wave-film{ left:10px; top:10px; right:auto; padding:7px 10px 8px; } }
 .mx-s-wave-soap .mx-s-wave-cap{ top:12px; }
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-wave-soap){ --stage-h:470px !important; } }
+.mx-s-wave-dead{ color:#1c2d35; }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-wave-sea){ --stage-h:440px !important; } }

@@ -421,6 +421,78 @@ for (let L = 385; L <= 720; L += 5){
 vy[k] += dt * (thickness[k] - rowMean[y]) * lift;
 thickness[k] += (target(y, age) - thickness[k]) * rate;` });
 
+/* ---------- 死水：見えない大波（2D・切り紙） ---------- 長さの1は、真水の層の厚さ。船の速さは表で決め、境目の波は力の式で解く */
+items.push({ name:'死水：水面は平ら、下では大波', en:'Dead Water', h:460, wide:true, tags:['2D', '切り紙', '見えない波', '重さ'],
+  desc:'氷のとけた真水が、重い塩水の上に薄く乗っている海があります。船がそこへ入ると、<b>2つの水の境目にだけ大きな波が立ち、力を取られて、船が急に進まなくなります</b>。水面はほとんど平らなままなので、乗っている人には理由が見えません。昔の船乗りは、これを「死水（しにみず）」と呼びました。煙の向きも見てください。速い時は横へ流れ、つかまると真上へ昇ります。静かな表と、大きく動く裏を1枚で見せる組み立ては、しくみの説明や、かくれた原因を伝える図に使えます。',
+  init:(el) => MX.view2(el, (S) => {
+    const { g, w, h, dpr } = S, nar = w < 600, PX = nar ? 29 : 46, VY = nar ? 58 : 60, SY = Math.round(h * (nar ? .45 : .43)), SX = w * (nar ? .7 : .68), say = caption(S.box, 'mx-s-wave-dead');
+    /* 境目の波：いろいろな長さの波に分けて、それぞれを「押されると揺れるばね」として進める。長い波ほど速い */
+    const NM = 100, LX = 64, G = 3.07, W0 = .5, A = .8, K = [], W2 = [], P = [], ar = new Float64Array(NM), ai = new Float64Array(NM), br = new Float64Array(NM), bi = new Float64Array(NM);
+    for (let n = 1; n <= NM; n++){ const k = TAU * n / LX; K.push(k); W2.push(G * k / (1 / Math.tanh(k) + 1 / Math.tanh(k * 4))); P.push(Math.exp(-k * k * W0 * W0 / 2) * W0 * Math.sqrt(TAU) * 2 / LX); }
+    const CYC = 23, U0 = 3.6, U1 = .9, spd = (t) => track([[0, U0], [1, U0], [3.2, U1 * 1.1], [15.5, U1], [18.4, U0], [CYC, U0]], t, ease.inOutSine) + (t > 3.2 && t < 15.5 ? .14 * Math.sin((t - 3.2) * 2.2) * Math.exp(-(t - 3.2) * .16) : 0);
+    const tab = [0]; for (let i = 1; i <= CYC * 60; i++) tab.push(tab[i - 1] + spd(i / 60) / 60); const DC = tab[CYC * 60], at = (t) => tab[Math.min(tab.length - 1, Math.round(t * 60))], B0 = at(.2), B1 = at(16.2);
+    const lens = (x) => { const m = mod(x, DC); return sm(B0, B0 + 2.4, m) * (1 - sm(B1 - 2.4, B1, m)); };
+    let X = 0, U = U0, T0 = 0; const puffs = []; let em = 0; const R = rng(21);
+    const eta = (x) => { let s = 0; const c = Math.cos(K[0] * x), q = Math.sin(K[0] * x); let a = c, b = q; for (let i = 0; i < NM; i++){ s += ar[i] * a - ai[i] * b; const z = a * c - b * q; b = a * q + b * c; a = z; } return s; };
+    const sim = (dt) => { T0 += dt; if (T0 >= CYC) T0 -= CYC; const u = spd(T0); U = u; X += u * dt; const f0 = A * lens(X); for (let i = 0; i < NM; i++){ const f = f0 * P[i], c = Math.cos(K[i] * X), q = Math.sin(K[i] * X); br[i] = (br[i] - W2[i] * (ar[i] + f * c) * dt) * .9994; bi[i] = (bi[i] - W2[i] * (ai[i] - f * q) * dt) * .9994; ar[i] += br[i] * dt; ai[i] += bi[i] * dt; }
+      em -= dt; if (em <= 0){ em = .26 + R() * .06; puffs.push({ x:X - .42, y:2.62, a:0, r:.13 + R() * .05, s:R() }); if (puffs.length > 26) puffs.shift(); } for (const p of puffs){ p.a += dt; p.y += dt * (.62 * Math.exp(-p.a * .22)); p.x += dt * .72; p.r += dt * .075; } };
+    T0 = CYC - 1.8; X = at(T0) - DC; for (let i = 0; i < 60 * 3; i++) sim(1 / 60);
+    S.sim = sim;
+    /* 紙：繊維のむらを1枚だけ作り、全体に重ねる */
+    const grain = sprite(w, h, dpr, (c) => { const r = rng(8); for (let i = 0; i < w * h / 34; i++){ const x = r() * w, y = r() * h, a = r() * TAU, l = 2 + r() * 7; c.strokeStyle = r() < .5 ? 'rgba(255,255,255,.055)' : 'rgba(20,16,10,.05)'; c.lineWidth = .6 + r() * .5; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + Math.cos(a) * l * .5 + r() * 2, y + Math.sin(a) * l * .5, x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); } });
+    // 紙1枚：下に影を3段、上のふちに白い切り口
+    const sheet = (path, col, sh = 1, dy = -1) => { g.fillStyle = `rgba(12,20,28,${.085 * sh})`; for (const o of [7, 4, 2]){ g.save(); g.translate(o * .35, dy * o); path(); g.fill(); g.restore(); } g.fillStyle = col; path(); g.fill(); };
+    const scene = (xs) => SX + (xs - X) * PX;
+    const hill = (par, seed, base, amp, st) => () => { const o = X * PX * par; g.beginPath(); g.moveTo(-10, h); for (let x = -10; x <= w + st; x += st){ const q = Math.floor((x + o) / st), xx = q * st - o, v = Math.abs(noise(q * .37 + seed, seed)) * .7 + (hs(q, seed)) * .5; g.lineTo(xx, base - amp * v); } g.lineTo(w + 40, h); g.closePath(); }, hs = (q, s) => { const v = Math.sin(q * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
+    const COL = ['#2c6c7b', '#215767', '#184454', '#113341'], NX = Math.ceil(w / 6) + 2;
+    const ship = () => { const q = PX, y = SY; g.save(); g.translate(SX, y); g.scale(q, q);
+      const hull = () => { g.beginPath(); g.moveTo(-2.0, -.78); g.bezierCurveTo(-1.2, -.5, .9, -.5, 1.9, -.86); g.bezierCurveTo(1.86, -.4, 1.66, .3, 1.24, .62); g.lineTo(-1.42, .62); g.bezierCurveTo(-1.76, .5, -1.86, .1, -1.8, -.2); g.closePath(); };
+      g.fillStyle = 'rgba(12,20,28,.12)'; for (const o of [.12, .07]){ g.save(); g.translate(o * .5, -o); hull(); g.fill(); g.restore(); }
+      // 帆柱と綱
+      g.strokeStyle = '#4a3526'; g.lineCap = 'round'; for (const [x, H, r] of [[-1.15, 2.5, .05], [.05, 3.2, .06], [1.1, 2.8, .055]]){ g.lineWidth = r; g.beginPath(); g.moveTo(x, -.55); g.lineTo(x - .06, -H); g.stroke(); g.lineWidth = r * .8; for (const [a, b] of [[.62, .5], [.82, .36]]){ g.beginPath(); g.moveTo(x - b, -H * a - .02); g.lineTo(x + b, -H * a + .02); g.stroke(); g.fillStyle = '#efe4cc'; g.beginPath(); g.ellipse(x, -H * a + .05, b * .92, .065, .03, 0, TAU); g.fill(); } }
+      g.lineWidth = .016; g.strokeStyle = 'rgba(60,44,32,.75)'; g.beginPath(); for (const [a, b, c, e] of [[1.9, -.86, 1.04, -2.75], [2.5, -1.08, 1.04, -2.1], [1.04, -2.75, 0, -3.1], [0, -3.1, -1.2, -2.4], [-1.2, -2.4, -2, -.78], [-.55, -.55, 0, -2.6], [.6, -.55, 0, -2.6]]){ g.moveTo(a, b); g.lineTo(c, e); } g.stroke();
+      g.lineWidth = .06; g.strokeStyle = '#4a3526'; g.beginPath(); g.moveTo(1.7, -.8); g.lineTo(2.5, -1.08); g.stroke();
+      // 煙突と甲板の家
+      g.fillStyle = '#c4452b'; g.beginPath(); g.moveTo(-.56, -.5); g.lineTo(-.53, -1.55); g.lineTo(-.31, -1.55); g.lineTo(-.28, -.5); g.fill(); g.fillStyle = '#1b2a33'; g.fillRect(-.55, -1.62, .26, .17); g.fillStyle = '#e9dcc0'; g.beginPath(); g.roundRect(-1.02, -.98, .4, .45, .04); g.roundRect(.36, -.94, .52, .42, .04); g.fill(); g.fillStyle = '#1b2a33'; for (const x of [-.9, .46, .66]) g.fillRect(x, -.85, .12, .13);
+      g.fillStyle = '#1f3038'; hull(); g.fill(); g.save(); hull(); g.clip(); g.fillStyle = '#c4452b'; g.fillRect(-2.2, .02, 5, 1); g.fillStyle = '#efe4cc'; g.fillRect(-2.2, -.04, 5, .06); g.fillStyle = 'rgba(255,255,255,.1)'; g.beginPath(); g.moveTo(-2, -.8); g.bezierCurveTo(-1.2, -.52, .9, -.52, 1.9, -.88); g.lineTo(1.9, -.8); g.bezierCurveTo(.9, -.44, -1.2, -.44, -2, -.72); g.fill(); g.restore(); g.fillStyle = '#efe4cc'; for (let i = 0; i < 6; i++){ g.beginPath(); g.arc(-1.2 + i * .44, -.3, .045, 0, TAU); g.fill(); } g.restore(); };
+    S.frame = () => {
+      g.fillStyle = '#eadfc8'; g.fillRect(0, 0, w, h); g.fillStyle = '#d9653f'; g.beginPath(); g.arc(w * (nar ? .24 : .3), SY - (nar ? 62 : 70), nar ? 26 : 34, 0, TAU); g.fill();
+      sheet(hill(.06, 3, SY + 6, nar ? 74 : 92, nar ? 34 : 52), '#cdd2cb', .8); sheet(hill(.14, 7, SY + 8, nar ? 44 : 54, nar ? 24 : 38), '#a9b9b7', .9);
+      // 煙：丸い紙を重ねる
+      for (const p of puffs){ const x = scene(p.x), y = SY - p.y * PX * .9 - 0; if (x < -60) continue; const r = p.r * PX * 1.2, f = 1 - sm(4.2, 6.4, p.a); if (f <= 0) continue; g.fillStyle = 'rgba(12,20,28,.07)'; g.beginPath(); g.arc(x + 2, y - 3, r * f, 0, TAU); g.fill(); g.fillStyle = p.s < .5 ? '#f7f0df' : '#efe6d1'; g.beginPath(); g.arc(x, y, r * f, 0, TAU); g.arc(x + r * .6 * f, y + r * .25, r * .7 * f, 0, TAU); g.fill(); }
+      // 境目の高さを、画面の横に並んだ点で求める
+      const Y = [], Lz = []; for (let i = 0; i < NX; i++){ const xs = X + (i * 6 - 6 - SX) / PX, l = lens(xs); Lz.push(l); const e = eta(xs); Y.push((e > 0 ? .82 * Math.tanh(e / .82) : 1.7 * Math.tanh(e / 1.7)) * l); } const below = [0, 1, 2, 3].map(j => Y.map((_, i) => { const s = Math.max(0, i - j * 2), y = Y[Math.min(NX - 1, s)]; return SY + VY * lerp(.02, 1, Lz[i]) - y * VY * Math.pow(.74, j) + j * (h - SY - VY) * (nar ? .2 : .215); }));
+      // 塩水のいちばん上の面は、真水が無い所では水面まで上がる
+      const wave = (a) => () => { g.beginPath(); g.moveTo(-6, h + 10); for (let i = 0; i < NX; i++) g.lineTo(i * 6 - 6, Math.max(SY, a[i])); g.lineTo(w + 6, h + 10); g.closePath(); };
+      const flat = () => { g.beginPath(); g.rect(-10, SY, w + 20, h - SY + 10); };
+      sheet(flat, '#a5cfc6', 1.1); ship(); // 真水の紙を、船の手前にも半分だけ透かして重ねる
+      g.fillStyle = 'rgba(165,207,198,.42)'; g.fillRect(0, SY, w, h - SY); 
+      below.forEach((a, j) => { sheet(wave(a), COL[j], 1.25); g.strokeStyle = j ? 'rgba(210,232,226,.28)' : 'rgba(244,240,222,.95)'; g.lineWidth = j ? 1 : 2.2; g.beginPath(); for (let i = 0; i < NX; i++){ const y = Math.max(SY, a[i]); i ? g.lineTo(i * 6 - 6, y) : g.moveTo(-6, y); } g.stroke(); });
+      // 流氷：水面に浮いて、船の速さの目安になる
+      for (let q = Math.floor((X - 18) / 3.1); q < (X + 9) / 3.1; q++){ const x = scene(q * 3.1 + hs(q, 2) * 1.8), W = (.35 + hs(q, 5) * .5) * PX, H = (.12 + hs(q, 9) * .16) * PX; const pth = () => { g.beginPath(); g.moveTo(x - W, SY + 3); g.lineTo(x - W * .8, SY - H * .7); g.lineTo(x - W * .1, SY - H); g.lineTo(x + W * .55, SY - H * .62); g.lineTo(x + W, SY + 3); g.lineTo(x + W * .5, SY + H * .9); g.lineTo(x - W * .6, SY + H * .8); g.closePath(); }; sheet(pth, '#f8f5ea', .8); }
+      g.fillStyle = 'rgba(248,245,234,.9)'; g.fillRect(0, SY - .8, w, 1.8); 
+      { const lx = nar ? 12 : 24; g.font = `700 ${nar ? 12 : 13}px ${FONT}`; const xs = X + (lx + 30 - SX) / PX, k = lens(xs); if (k > .9){ g.globalAlpha = sm(.9, 1, k); g.fillStyle = '#143b45'; g.fillText('真水', lx, SY + 18); g.globalAlpha = 1; } g.fillStyle = '#e4efe9'; g.fillText('重い塩水', lx, h - (nar ? 12 : 16)); }
+      g.drawImage(grain, 0, 0, w, h);
+      const kn = U * 1.667, slow = U < 1.5, big = Math.max(...Y.slice(0, Math.ceil(SX / 6))) - Math.min(...Y); say((lens(X) < .5 ? (U > 2.6 ? 'いつもの速さで進む' : '真水を抜けて、ふりほどく') : !slow ? (T0 > 10 ? '真水を抜けて、ふりほどく' : '下で、波が立ちはじめる') : big < 1.1 ? '下で、波が立ちはじめる' : '水面は平ら。下は大波') + `<small>速さ ${kn.toFixed(1)}ノット</small>`); };
+  }, { still:9, cls:'mx-s-wave-sea', bg:'#eadfc8', label:'切り紙の海。平らな水面を行く船の下で、真水と塩水の境目にだけ大きな波が立ち、船の速さが落ちる' }),
+  recipe:[['船の速さ', '毎秒3.6（真水の厚さの3.6倍）→ 2.2秒かけて 0.9 → 12秒つかまる → 3秒で元へ（数字の表示は 6.0 → 1.5ノット）。1周23秒'], ['境目の波', '100種類の長さの波を、1つずつばねとして解く。長い波ほど速く、真水と塩水の厚さは 1：4'], ['波の長さ', 'つかまった時で約3.4（真水の厚さが1）。画面では約155px'], ['下の紙', '境目から下へ4枚。1枚下がるごとに、波の高さを0.74倍、12pxうしろへずらす'], ['紙の影', '同じ形を 2・4・7px 上へずらし、薄い黒で3回重ねる'], ['色', '空 #eadfc8、真水 #a5cfc6、塩水 #2c6c7b〜#113341、赤 #c4452b']],
+  reduce:'水面が平らなまま、下の波が大きく立った1枚で止めます。',
+  prompt:`「水面は平らなのに、下の見えない波につかまって船が進まなくなる」場面を、切り紙の絵で作ってください。Canvas 2D、横から見た断面、1周23秒。
+・紙を重ねた絵にする。空は #eadfc8 と朱色の丸い太陽、遠くの氷の山は灰色の紙2枚。海は、上に薄い真水の紙 #a5cfc6、下に重い塩水の紙4枚（#2c6c7b から #113341 へ暗く）。どの紙も、ふちに白い切り口と、薄い影を付ける。
+・3本の帆柱と赤い煙突のある黒い船を、画面の右寄り3分の2に置く。船は動かさず、海と山の方を左へ流す（遠いほど遅く）。
+・主役は、真水と塩水の「境目」の波。水面は最後まで平らな1本の線にする。境目だけに、船の真下のくぼみと、そのうしろへ続く大きな波を立てる。波は、真水の厚さの約3.4倍の長さで、高さは真水の厚さと同じくらい。船と一緒について来る。
+・時間：速く進んでいる（6ノット）→ 真水の層に入って1秒ほどで境目がくぼみ、2.2秒かけて1.5ノットまで落ちる。少し行きつ戻りつしながら12秒つかまる → 真水の層が終わると、波を置いて3秒で元の速さに戻る。
+・速さは、煙と氷で見せる。速い時は煙が横へ流れ、つかまると真上へ昇る。水面の小さな氷は、水と一緒に流れる。
+・左上に、今の段階を1行と、速さ（ノット）を出す。文は、時刻ではなく速さと、真水の上にいるかどうかで決める。`,
+  code:`// 境目を、いろいろな長さの波に分けて解く（真水の厚さ1、塩水の厚さ4）
+modes.forEach(m => {
+  const w2 = 3.07 * m.k / (1 / Math.tanh(m.k) + 1 / Math.tanh(4 * m.k));
+  const push = weight * m.shape * Math.cos(m.k * shipX);   // 船が真下を押し下げる
+  m.v -= w2 * (m.a + push) * dt; m.a += m.v * dt;
+});
+const interfaceY = x => modes.reduce((s, m) => s + m.a * Math.cos(m.k * x) /* ＋sinの組 */, 0);
+const surfaceY = x => 0;    // 水面は平らなまま` });
+
 TABS.push({ id:'wave', label:'波と干渉', icon:'◎',
   intro:'広がる波、重なる波、追いつく波。<b>動いている物の中に、動かない形が現れる</b>のが、波のおもしろさです。模様をまねたのではなく、波を足したり解いたりした計算から描いています。紙・水・金属・布・写真と、描き方は1件ごとに変えました。',
   sections:[{ title:'波と干渉', layout:'cards lg', items }] });
@@ -433,5 +505,6 @@ VD.annotate(TABS, {
   '波の束を織る：山は束の2倍の速さで抜ける':{ source:[['Dispersion (water waves)（Wikipedia。深い水では束の速さが山の半分になり、新しい山が束のうしろで生まれて前で消える。英語）', 'https://en.wikipedia.org/wiki/Dispersion_(water_waves)']], checked:day, verify:'2倍という比と、山がうしろで生まれて前で消えることは、深い水の波についての資料のとおりです。音のように、束と山が同じ速さの波もあります。本物の水の束は進むうちに少しずつ広がりますが、見本では形を変えずに進めています。速さと色は見本用です。' },
   '音の壁：輪が詰まって、円すいになる':{ source:[['Mach Angle（NASA グレン研究センター。sin μ＝1÷M。英語）', 'https://www.grc.nasa.gov/WWW/k-12/airplane/machang.html'], ['超音速機の衝撃波を空から写した写真（NASA。英語）', 'https://www.nasa.gov/centers-and-facilities/armstrong/nasa-captures-first-air-to-air-images-of-supersonic-shockwave-interaction-in-flight/']], checked:day, verify:'円すいの角度の式と、影響が円すいの中だけに伝わることは NASA の説明のとおりです。輪は弱い音として足し算しただけで、本物の強い衝撃波（少し速く進み、鼻先で曲がる）や、空気の流れは計算していません。速さの変え方は見本用です。' },
   'シャボン膜：色の帯が下り、上から黒くなる':{ source:[['Soap films（ニューサウスウェールズ大学 Physclips。たてに張った膜の色の順番と、黒くなる理由。英語）', 'https://www.animations.physics.unsw.edu.au/jw/light/soap-bubbles.htm'], ['Soap film（Wikipedia。黒い膜の厚さ。英語）', 'https://en.wikipedia.org/wiki/Soap_film']], checked:day, verify:'黒 → 白 → 黄 → 赤紫 → 青緑 という順番と、上から薄くなって黒が広がることは資料のとおりです。資料では、黒い膜の厚さは約50nm（条件によっては約4nm）、色の帯は約150nm から上です。見本は30nm より薄い所を「黒い膜」と数えています。薄くなる速さは決まった表で、流れは小さな格子の計算です。割れる早さは、見えるように遅くしました。' },
+  '死水：水面は平ら、下では大波':{ source:[['Dead water（Wikipedia。ナンセンのフラム号が、6〜7ノット出せる船で1.5ノットも出せなかった記録。英語）', 'https://en.wikipedia.org/wiki/Dead_water'], ['The dual nature of the dead-water phenomenology（PNAS 2020。船の下のくぼみと、行きつ戻りつの実験。英語）', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7382212']], checked:day, verify:'境目に波が立って力を取られること、船の下がくぼむこと、水面が目立って乱れないこと、速さがゆれることは資料のとおりです。速さは 6 → 1.5ノットと、記録に合わせて決めた表で動かしています（波から力を計算して遅くしたのではありません）。波は小さい波の式で解き、高さは見やすく大きくしました。実験の波は、もっとずっと低い物です。船は実在の船の形ではありません。' },
 });
 })();
