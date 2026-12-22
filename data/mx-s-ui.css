@@ -41,3 +41,15 @@
 .mx-s-ui-breaker button:focus-visible{ outline:3px solid #d8321f; outline-offset:2px; } .mx-s-ui-breaker .seg button:focus-visible{ outline-offset:-5px; }
 @media (max-width:640px){ .mx-s-ui-breaker .tag{ width:29px; height:112px; padding:9px 0 7px; border-radius:4px 4px 9px 9px; } .mx-s-ui-breaker .tag b{ font-size:14px; } .mx-s-ui-breaker .tag i{ font-size:12px; letter-spacing:-.04em; } .mx-s-ui-breaker .tag i small{ display:none; }
   .mx-s-ui-breaker .side{ left:16px; right:16px; top:auto; bottom:12px; width:auto; height:212px; display:grid; grid-template-columns:auto 1fr; align-content:start; align-items:end; gap:0 10px; } .mx-s-ui-breaker .num{ grid-column:2; grid-row:1; font-size:42px; text-align:right; } .mx-s-ui-breaker .num small{ font-size:20px; } .mx-s-ui-breaker .cap{ font-size:14px; padding-bottom:4px; } .mx-s-ui-breaker .msg{ grid-column:1 / -1; font-size:14px; height:66px; margin-top:6px; } .mx-s-ui-breaker .pl, .mx-s-ui-breaker .seg{ grid-column:1 / -1; } }
+
+/* 8. 水門で切り取る待ち時間：石の白・青緑の水・だいだいの水門 */
+.mx-s-ui-gate .mx-s-ui-app{ background:#ece7dc; color:#17302f; }
+.mx-s-ui-gate canvas{ position:absolute; left:0; top:0; }
+.mx-s-ui-gate .cap{ position:absolute; left:32px; top:20px; font-weight:700; font-size:15px; }
+.mx-s-ui-gate .num{ position:absolute; left:32px; top:42px; font:900 44px/1.1 var(--fs); letter-spacing:-.02em; white-space:nowrap; } .mx-s-ui-gate .num span{ font-size:24px; letter-spacing:0; margin-right:14px; } .mx-s-ui-gate .num small{ font-size:22px; }
+.mx-s-ui-gate .best{ position:absolute; right:58px; top:34px; height:52px; padding:0 22px; font-weight:900; font-size:16px; color:#fff; background:#17302f; border-radius:8px; }
+.mx-s-ui-gate .msg{ position:absolute; left:32px; right:32px; bottom:14px; height:24px; font-size:14px; }
+.mx-s-ui-gate input{ position:absolute; margin:0; background:none; -webkit-appearance:none; appearance:none; pointer-events:none; outline:0; touch-action:pan-y; } .mx-s-ui-gate input::-webkit-slider-runnable-track{ height:100%; background:none; } .mx-s-ui-gate input::-moz-range-track{ background:none; }
+.mx-s-ui-gate input::-webkit-slider-thumb{ -webkit-appearance:none; width:32px; height:100%; pointer-events:auto; background:none; border:0; cursor:ew-resize; } .mx-s-ui-gate input::-moz-range-thumb{ width:32px; height:100%; pointer-events:auto; background:none; border:0; cursor:ew-resize; }
+.mx-s-ui-gate button:focus-visible{ outline:3px solid #d9501f; outline-offset:3px; }
+@media (max-width:640px){ .mx-s-ui-gate .cap{ left:16px; top:14px; font-size:14px; } .mx-s-ui-gate .num{ left:16px; right:16px; top:36px; font-size:40px; } .mx-s-ui-gate .num span{ display:block; font-size:19px; margin:0; } .mx-s-ui-gate .num small{ font-size:20px; } .mx-s-ui-gate .best{ left:16px; right:16px; top:auto; bottom:14px; text-align:center; padding:0; } .mx-s-ui-gate .msg{ left:16px; right:16px; bottom:76px; height:44px; } }
