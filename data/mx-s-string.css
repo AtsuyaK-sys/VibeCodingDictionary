@@ -1,1 +1,14 @@
 /* 波・弦・信号の動き表現集 — 弦と振動（mx-s-string 接頭辞） */
+@media (max-width:640px){
+  .stage:has(> .stage-inner > .mx-s-string-tall){ --stage-h:520px !important; }
+  .stage:has(> .stage-inner > .mx-s-string-pend){ --stage-h:520px !important; }
+  .stage:has(> .stage-inner > .mx-s-string-harm){ --stage-h:580px !important; }
+  .stage:has(> .stage-inner > .mx-s-string-slink){ --stage-h:460px !important; }
+  .stage:has(> .stage-inner > .mx-s-string-chain){ --stage-h:520px !important; }
+}
+.mx-s-string-snd{ min-height:32px; padding:4px 14px; font:700 12px var(--font); color:var(--text); background:transparent; border:1px solid var(--border-strong); border-radius:7px; cursor:pointer; }
+.mx-s-string-snd[aria-pressed=true]{ background:var(--text); color:var(--surface); border-color:var(--text); }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-string-bell){ --stage-h:600px !important; } }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-string-drum){ --stage-h:500px !important; } }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-string-wil){ --stage-h:600px !important; } }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-string-bridge){ --stage-h:520px !important; } }
