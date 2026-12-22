@@ -167,7 +167,7 @@ const META = {
   'ui-components.html':{ updated:'2026-12-05', related:['ux-writing.html', 'glossary.html', 'mobile-ui.html', 'tech-stack.html', 'database.html', 'accessibility.html'] },
   'mobile-ui.html':{ updated:'2026-12-08', related:['ux-writing.html', 'app-distribution.html', 'ui-components.html', 'color-typography.html', 'motion.html', 'html-css.html'] },
   'color-typography.html':{ updated:'2026-12-14', related:['html-css.html', 'glossary.html', 'mobile-ui.html', 'resources.html', 'accessibility.html'] },
-  'motion.html':{ updated:'2026-12-21', related:['web-design.html', 'motion-math.html', 'accessibility.html', 'game-dev.html', 'mobile-ui.html', 'web-basics.html'] },
+  'motion.html':{ updated:'2026-12-22', related:['web-design.html', 'motion-math.html', 'accessibility.html', 'game-dev.html', 'mobile-ui.html', 'web-basics.html'] },
   'ux-writing.html':{ updated:'2026-12-05', related:['ui-components.html', 'mobile-ui.html', 'prompts.html', 'i18n.html', 'ai-daily.html', 'documents.html'] },
   'dataviz.html':{ updated:'2026-12-14', related:['spreadsheet.html', 'data-analysis.html', 'glossary.html', 'python.html', 'hardware.html', 'tech-stack.html'] },
   'game-dev.html':{ updated:'2026-12-08', related:['motion.html', 'motion-math.html', '3d.html', 'resources.html'] },
