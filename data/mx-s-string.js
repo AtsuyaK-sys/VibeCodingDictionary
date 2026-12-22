@@ -7,7 +7,7 @@ const items = [];
 const sm = (a, b, v) => { let t = (v - a) / (b - a); t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); };
 const sprite = (w, h, d, draw) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w * d)); c.height = Math.max(1, Math.ceil(h * d)); const g = c.getContext('2d'); g.scale(d, d); draw(g, c); return c; };
 // 左上の1行の字幕。nar はスマホ幅。やり直しボタンにかかる長さなら、字を少し小さくする
-const say = (c, nar, s, color, x, y) => { let z = nar ? 16 : 20; c.font = `900 ${z}px ${FONT}`; if (nar){ const room = c.canvas.width / c.getTransform().a - (x ?? 14) - (y == null ? 54 : 20), m = c.measureText(s).width; if (m > room) c.font = `900 ${Math.max(12, Math.floor(z * room / m * 10) / 10)}px ${FONT}`; } c.textAlign = 'left'; c.textBaseline = 'top'; c.fillStyle = color; c.fillText(s, x ?? (nar ? 14 : 24), y ?? (nar ? 13 : 20)); };
+const say = (c, nar, s, color, x, y) => { let z = nar ? 16 : 20; c.font = `900 ${z}px ${FONT}`; if (nar){ const room = c.canvas.width / c.getTransform().a - (x ?? 14) - (y == null && c.canvas.width / c.getTransform().a > 446 ? 54 : 14), m = c.measureText(s).width; if (m > room) c.font = `900 ${Math.max(12, Math.floor(z * room / m * 10) / 10)}px ${FONT}`; } c.textAlign = 'left'; c.textBaseline = 'top'; c.fillStyle = color; c.fillText(s, x ?? (nar ? 14 : 24), y ?? (nar ? 13 : 20)); };
 // 線に太さを付けた管。形が毎コマ変わる弦・ケーブル・ばね用。put(i, x, y, z) で中心の点を入れ、done() で面を作る
 function tube(S, n, r, mat, ring = 6, parent){
   const { T } = S, P = new Float32Array(n * 3), pos = new Float32Array(n * ring * 3), nor = new Float32Array(n * ring * 3), idx = [], R = typeof r === 'function' ? r : () => r;
@@ -96,56 +96,64 @@ for (let n = 1; n <= 60; n++){
   }
 }` });
 
-/* ---------- 2. 振り子の列（3D・白い展示室） ---------- 長さだけがちがう15個。見える模様は、となりとのずれだけで決まる */
-items.push({ name:'振り子の列：波になり、分かれ、またそろう', en:'Pendulum Wave', h:440, wide:true, tags:['3D', '振り子', 'ずれ', 'くり返し'],
-  desc:'長さが少しずつちがう15個の振り子を、同時に放します。つながっていないのに、<b>ずれが広がるにつれて1本の波になり、まん中の時刻で2列に分かれ、30秒でまたぴたりとそろいます</b>。床の影は、同じ波を真上から見た形です。1つ1つは単純な往復なのに、全体がずっと変わり続けるので、待ち時間や背景のくり返しに向いています。',
+/* ---------- 2. 振り子の列（3D・白い工房） ---------- 長さだけがちがう15個。1.2秒ごとの並び方が、流れる紙に残る */
+items.push({ name:'振り子の列：波になり、分かれ、またそろう', en:'Pendulum Wave', h:460, wide:true, tags:['3D', '振り子', 'ずれ', '跡が残る'],
+  desc:'長さが少しずつちがう15個の振り子を、同時に放します。その並び方を、<b>1.2秒ごとに下の紙へ写し取り、紙をゆっくり手前へ流しました</b>。まっすぐだった列に波が1つ、2つと増え、やがて2列に分かれ、30秒でまたまっすぐに戻ります。いまの形と、そこまでの道すじが1枚に並ぶので、時間とともに変わる数を見せる画面の参考になります。',
   init:(el) => { let st; const off = MX.view3(el, (S) => {
-    const { T, w, h } = S, nar = w < 600, N = 15, LP = 30, K0 = 25, SC = 6.6, A = .6, DX = .5, LOW = .55, x0 = -(N - 1) / 2 * DX, lenOf = (u) => 9.81 * (LP / (K0 + u) / TAU) ** 2 * SC, topOf = (u) => LOW + lenOf(u), xOf = (u) => -x0 - u * DX;
-    S.sun.shadow.mapSize.set(1024, 1024); S.sun.shadow.radius = 4;
-    if (nar){ S.cam.position.set(-7.7, 7.7, 0); S.cam.fov = 48; S.cam.updateProjectionMatrix(); S.controls.target.set(.0, 1.3, 0); }
-    const bg = new T.Color('#dfe3e3'); S.scene.background = bg; S.scene.fog = new T.Fog(bg, 14, 30);
-    const fl = S.add(new T.PlaneGeometry(80, 80), S.mat('#e8ecec', .95)); fl.rotation.x = -PI / 2; fl.castShadow = false;
-    const R = rng(4), stops = ['#3d0f2c', '#ae1a35', '#ee5a28', '#f8bd3c'].map(c => new T.Color(c)), colAt = (u) => { const s = u * 3, i = Math.min(2, Math.floor(s)); return stops[i].clone().lerp(stops[i + 1], s - i); };
+    const { T, w, h } = S, nar = w < 600, N = 15, LP = 30, K0 = 25, SC = 6.6, Z0 = .52, DX = .54, LOW = .5, BR = .2, FL = 1.02, NR = 25, PZ = nar ? 14 : 9.4, x0 = -(N - 1) / 2 * DX, lenOf = (u) => 9.81 * (LP / (K0 + u) / TAU) ** 2 * SC, topOf = (u) => LOW + lenOf(u), xOf = (u) => -x0 - u * DX;
+    S.sun.shadow.mapSize.set(1024, 1024); S.sun.shadow.radius = 3;
+    if (nar){ S.cam.position.set(1.2, 10.6, 11.6); S.cam.fov = clamp(2 * Math.atan(.375 * h / w) * 180 / PI, 40, 78); S.cam.updateProjectionMatrix(); S.controls.target.set(-.1, 0, 3.9); }
+    const bg = new T.Color('#cdd6d6'); S.scene.background = bg; S.scene.fog = new T.Fog(bg, 16, 34);
+    const fl = S.add(new T.PlaneGeometry(80, 80), S.mat('#8d9ea1', .95)); fl.rotation.x = -PI / 2; fl.castShadow = false;
+    const stops = ['#3d0f2c', '#ae1a35', '#ee5a28', '#f0a91c'].map(c => new T.Color(c)), colAt = (u) => { const s = u * 3, i = Math.min(2, Math.floor(s)); return stops[i].clone().lerp(stops[i + 1], s - i); };
     const steel = S.mat('#3b3a38', .45, .5), E1 = .95;
+    // 流れる紙と、奥の巻き紙
+    const pc = sprite(256, 256, 1, (c) => { c.fillStyle = '#f8f3e6'; c.fillRect(0, 0, 256, 256); const R = rng(5); for (let i = 0; i < 500; i++){ c.fillStyle = `rgba(130,100,50,${R() * .07})`; c.fillRect(R() * 256, R() * 256, 3 + R() * 9, 1); } }), pt = new T.CanvasTexture(pc); pt.colorSpace = T.SRGBColorSpace; pt.wrapS = pt.wrapT = T.RepeatWrapping; pt.repeat.set(4, 5); pt.anisotropy = 8;
+    const PW = 8.5, pm = new T.MeshStandardMaterial({ map:pt, roughness:.95 }), paper = S.add(new T.PlaneGeometry(PW, PZ + 1.3), pm); paper.rotation.x = -PI / 2; paper.position.set(0, .02, (PZ - 1.3) / 2); paper.castShadow = false; const roll = S.cyl(.26, PW, S.mat('#efe7d3', .9), 40); roll.rotation.z = PI / 2; roll.position.set(0, .27, -1.35); for (const s of [-1, 1]){ const c = S.cyl(.1, .3, steel, 20); c.rotation.z = PI / 2; c.position.set(s * (PW / 2 + .12), .27, -1.35); }
+    // 写し取った列：25枚。m 枚目は、いちばん長い振り子が m 回もどった時の並び
+    const rowM = new T.MeshStandardMaterial({ vertexColors:true, roughness:.9, side:T.DoubleSide }), LS = 85, rows = [...Array(NR)].map((_, m) => { const pos = [], col = [], idx = [], mm = m > NR / 2 ? m - NR : m, zs = (u) => Z0 * Math.cos(TAU * u * mm / NR), ink = new T.Color('#a99b86'); for (let i = 0; i < LS; i++){ const u = i / (LS - 1) * (N - 1), d = .02, sl = -(zs(u + d) - zs(u - d)) / (2 * d * DX), q = 1 / Math.hypot(1, sl), wd = .017; for (const s of [-1, 1]){ pos.push(xOf(u) - s * sl * q * wd, 0, zs(u) + s * q * wd); col.push(ink.r, ink.g, ink.b); } if (i){ const a = i * 2; idx.push(a - 2, a - 1, a, a - 1, a + 1, a); } }
+      for (let i = 0; i < N; i++){ const b = pos.length / 3, c = colAt(i / (N - 1)); pos.push(xOf(i), .006, zs(i)); col.push(c.r, c.g, c.b); for (let j = 0; j < 22; j++){ const a = j / 22 * TAU; pos.push(xOf(i) + Math.cos(a) * .15, .006, zs(i) + Math.sin(a) * .15); col.push(c.r, c.g, c.b); idx.push(b, b + 1 + (j + 1) % 22, b + 1 + j); } }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(pos.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(idx); const o = S.add(g, rowM); o.castShadow = false; o.frustumCulled = false; o.position.y = .028; return o; });
     // 梁は曲がった1本の棒。糸の長さに合わせて高さを変えるので、玉はどれも同じ高さで休む
-    const beam = tube(S, 60, nar ? .035 : .055, steel, 12); for (let i = 0; i < 60; i++){ const u = lerp(-E1, N - 1 + E1, i / 59); beam.put(i, xOf(u), topOf(u) + .05, 0); } beam.done();
-    for (const s of [-E1, N - 1 + E1]) for (const z of [-1, 1]){ const a = new T.Vector3(xOf(s), topOf(s) + .05, 0), b = new T.Vector3(xOf(s) - Math.sign(s) * .1, 0, z * (.5 + topOf(s) * .24)), d = b.clone().sub(a), l = d.length(), c = S.cyl(.035, l, steel, 14); c.position.copy(a).add(b).multiplyScalar(.5); c.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()); }
-    const geo = new T.SphereGeometry(.2, 40, 28), P = [...Array(N)].map((_, i) => { const k = K0 + i, len = lenOf(i), m = S.add(geo, new T.MeshPhysicalMaterial({ color:colAt(i / (N - 1)), roughness:.32, clearcoat:.8, clearcoatRoughness:.15 })), cap = S.cyl(.045, .07, steel, 12); return { k, len, m, cap, top:topOf(i), x:xOf(i) }; });
+    const beam = tube(S, 60, .05, steel, 12); for (let i = 0; i < 60; i++){ const u = lerp(-E1, N - 1 + E1, i / 59); beam.put(i, xOf(u), topOf(u) + .05, 0); } beam.done();
+    for (const s of [-E1, N - 1 + E1]) for (const z of [-1, 1]){ const a = new T.Vector3(xOf(s), topOf(s) + .05, 0), b = new T.Vector3(xOf(s) - Math.sign(s) * .05, 0, z * .75), d = b.clone().sub(a), l = d.length(), c = S.cyl(.035, l, steel, 14); c.position.copy(a).add(b).multiplyScalar(.5); c.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()); }
+    const geo = new T.SphereGeometry(BR, 32, 22), P = [...Array(N)].map((_, i) => { const m = S.add(geo, new T.MeshPhysicalMaterial({ color:colAt(i / (N - 1)), roughness:.32, clearcoat:.8, clearcoatRoughness:.15 })); return { k:K0 + i, len:lenOf(i), m, top:topOf(i), x:xOf(i) }; });
     const lp = new Float32Array(N * 12), lg = new T.BufferGeometry(); lg.setAttribute('position', new T.BufferAttribute(lp, 3)); const ln = new T.LineSegments(lg, new T.LineBasicMaterial({ color:0x55504a })); ln.frustumCulled = false; S.scene.add(ln);
     const CN = 281, cur = tube(S, CN, .028, S.mat('#26231f', .6), 6); cur.mesh.visible = false;
-    const at = (len, k, t) => { const a = A * Math.cos(TAU * k * t / LP); return [LOW + (1 - Math.cos(a)) * len, Math.sin(a) * len]; };
+    const at = (len, k, t) => { const z = Z0 * Math.cos(TAU * k * t / LP); return [LOW + len - Math.sqrt(len * len - z * z), z]; };
     let f = 0;
-    S.frame = (dt, t0) => { const t = mod(t0 + 1.15, LP); f = t / LP;
-      P.forEach((p, i) => { const [y, z] = at(p.len, p.k, t); p.m.position.set(p.x, y, z); const q = .22 / p.len; p.cap.position.set(p.x, lerp(y, p.top, q), lerp(z, 0, q)); p.cap.rotation.x = Math.atan2(-z, p.top - y); for (const s of [0, 1]){ const o = (i * 2 + s) * 6; lp[o] = p.x + (s ? .13 : -.13); lp[o + 1] = p.top + .03; lp[o + 2] = 0; lp[o + 3] = p.x; lp[o + 4] = lerp(y, p.top, q); lp[o + 5] = lerp(z, 0, q); } });
-      lg.attributes.position.needsUpdate = true;
+    S.frame = (dt, t0) => { const t = mod(t0 + 4.6, LP); f = t / LP;
+      P.forEach((p, i) => { const [y, z] = at(p.len, p.k, t), q = BR / p.len; p.m.position.set(p.x, y, z); for (const s of [0, 1]){ const o = (i * 2 + s) * 6; lp[o] = p.x + (s ? .13 : -.13); lp[o + 1] = p.top + .03; lp[o + 2] = 0; lp[o + 3] = p.x; lp[o + 4] = lerp(y, p.top, q); lp[o + 5] = lerp(z, 0, q); } }); lg.attributes.position.needsUpdate = true;
+      rows.forEach((o, m) => { const z = mod(t - m * LP / NR, LP) * FL; o.visible = z < PZ + Z0; o.position.z = z; }); pt.offset.y = mod(t * FL * 5 / (PZ + 1.3), 1); roll.rotation.x = t * FL / .26;
       const on = st && st.c === 1; cur.mesh.visible = on; if (on){ for (let i = 0; i < CN; i++){ const u = i / (CN - 1) * (N - 1), [y, z] = at(lenOf(u), K0 + u, t); cur.put(i, xOf(u), y, z); } cur.done(1, 0, .001); } };
     const near = (a, d) => Math.abs(f - a) < d;
     S.after = (c, pw) => { const k = pw / w; c.save(); c.scale(k, k); const waves = 14 * Math.min(f, 1 - f);
-      const s = near(0, .014) || near(1, .014) ? '15個が、そろって動く' : near(.5, .022) ? '1つおきに、2列に分かれる' : near(1 / 3, .014) || near(2 / 3, .014) ? '2つおきに、3本の波が並ぶ' : near(.25, .011) || near(.75, .011) ? '3つおきに、4本の波が並ぶ' : waves < 2.6 ? (f < .5 ? 'ずれが広がり、1本の波になる' : '波がほどけて、そろっていく') : waves < 3.35 ? '波が細かくなる' : '入り乱れて見える';
-      say(c, nar, s, '#26231f'); c.font = `700 12px ${FONT}`; c.fillStyle = '#5b544b'; c.fillText('となりとのずれ ' + Math.round(360 * (f > .5 ? 1 - f : f)) + '°', nar ? 14 : 24, nar ? 36 : 50); c.restore(); };
-  }, { cam:[0, 6.8, 8.2], target:[0, .98, .2], fov:25, env:.42, sun:3.1, sunColor:0xfff4e6, sunAt:[-1.6, 9, 2.4], shadow:6, fit:1.95, still:3.2, bg:'#dfe3e3', label:'白い部屋につるした15個の色つきの玉が、1本の波の形になってゆれる', cls:'mx-s-string-pend' });
+      const s = near(0, .014) || near(1, .014) ? '15個が、そろって動く' : near(.5, .022) ? '1つおきに、2列に分かれる' : near(1 / 3, .014) || near(2 / 3, .014) ? '2つおきに、3本の波が並ぶ' : near(.25, .011) || near(.75, .011) ? '3つおきに、4本の波が並ぶ' : f < .5 ? `ずれが広がり、波が${waves < 1.5 ? 1 : Math.round(waves)}つ` : `ずれが戻り、波が${waves < 1.5 ? 1 : Math.round(waves)}つ`;
+      say(c, nar, s, '#26231f'); c.font = `700 12px ${FONT}`; c.fillStyle = '#4a443c'; c.fillText('となりとのずれ ' + Math.round(360 * (f > .5 ? 1 - f : f)) + '°', nar ? 14 : 24, nar ? 36 : 50); c.restore(); };
+  }, { cam:[2.4, 7.0, 9.8], target:[.1, .5, 2.0], fov:33, env:.42, sun:2.9, sunColor:0xfff4e6, sunAt:[-.6, 12, .4], shadow:6.5, fit:1.95, still:3.2, bg:'#cdd6d6', label:'15個の色つきの玉が波の形にゆれ、その下の流れる紙に、これまでの並び方が点の列で残っていく', cls:'mx-s-string-pend' });
     st = MX.panel(el, [['c', '線', ['玉だけ見る', '玉をつなぐ線を出す'], 0]]); return off; },
-  recipe:[['くり返し', '30秒で1周。いちばん長い振り子が25往復、となりは26往復…、いちばん短い物が39往復'], ['1往復の時間', '1.20秒〜0.77秒。本物の重さなら、長さ 約36cm〜15cm にあたる'], ['ゆれの角度', '手前と奥へ約34°ずつ。玉どうしの間かくは 0.5（玉の直径 0.4）'], ['見え方', 'となりとのずれが 180°で2列、120°で3本、90°で4本の波に見える'], ['色', '床 #e8ecec・背景 #dfe3e3・玉は長い順に 黒紫 #3d0f2c → 紅 #ae1a35 → 朱 #ee5a28 → 山吹 #f8bd3c']],
-  reduce:'1本の波が2つほど並んだ瞬間の1枚で止めます。',
-  prompt:`長さのちがう15個の振り子が、波になったり分かれたりして、30秒でまたそろう「振り子の列」を three.js で作ってください。
-・場所は白い展示室。床 #e8ecec と背景 #dfe3e3 をぼかして、つなぎ目を見せない。玉はつやのある陶器の質感で、長い方から 黒紫 #3d0f2c → 紅 #ae1a35 → 朱 #ee5a28 → 山吹 #f8bd3c へ少しずつ変える。
-・梁は黒い鉄の丸棒1本。糸の長さに合わせてゆるく曲げ、どの玉も同じ高さで休むようにする。これで、ずれだけがきれいな波に見える。
-・玉は梁に沿って左右に並べ、手前と奥へゆらす。ななめ上（約40°）から見下ろし、上からの光で床に影を落とす。影の列が、真上から見た波の形になる。
-・動き：i番目（0〜14）は30秒でちょうど (25+i) 往復する。角度 = 約34°×cos(2π(25+i)t÷30)。全部を同じ側から同時に放し、個別の動きは加えない。糸の長さは 1往復の時間の2乗に比例させる。
-・糸は1個につき2本のV字にして、ねじれずにゆれる形にする。
-・左上に、今の見え方を1行で出す。時刻の表ではなく、となりとのずれの角度から決める：0°＝そろう、180°＝2列、120°＝3本、90°＝4本。
-・「玉をつなぐ線を出す」を押すと、玉のあいだも同じ式で計算した1本の線を重ね、分かれて見える時も1本の細かい波だと分かるようにする。
-・スマホの幅では、列の短い方の端から見る向きに変え、奥へ並んだ玉がヘビのようにうねる構図にする。`,
-  code:`const LOOP = 30, COUNT = 15;
+  recipe:[['くり返し', '30秒で1周。いちばん長い振り子が25往復、となりは26往復…、いちばん短い物が39往復'], ['1往復の時間', '1.20秒〜0.77秒。本物の重さなら、長さ 約36cm〜15cm にあたる'], ['ゆれの幅', 'どの玉も手前と奥へ同じ幅（玉の直径の1.3倍ずつ）。玉どうしの間かくは直径の1.35倍'], ['紙に残る列', '1.2秒ごとに1列、30秒で25列。1列ごとに波が 14÷25＝0.56 個ずつ増え、半分をすぎると減る'], ['色', '床 #8d9ea1・紙 #f8f3e6・玉は長い順に 黒紫 #3d0f2c → 紅 #ae1a35 → 朱 #ee5a28 → 山吹 #f0a91c']],
+  reduce:'波が3つほどに増えた瞬間の1枚で止めます。',
+  prompt:`長さのちがう15個の振り子が波になる「振り子の列」と、その並び方が流れる紙に残っていく様子を、three.js で作ってください。
+・場面：灰色がかった明るい工房。黒い鉄の梁に玉を左右に15個つるし、手前と奥へゆらす。玉は長い方から 黒紫 #3d0f2c → 紅 #ae1a35 → 朱 #ee5a28 → 山吹 #f0a91c。梁は糸の長さに合わせてゆるく曲げ、どの玉も同じ高さで休む。
+・動き：i番目（0〜14）は30秒でちょうど (25+i) 往復する。前後の位置 z = 幅×cos(2π(25+i)t÷30)。全部を同じ幅だけ引いて、同時に放す。糸の長さは、1往復の時間の2乗に比例させる。
+・紙：玉の下に生成りの長い紙 #f8f3e6 を敷き、奥の巻き紙から手前へゆっくり流す。1.2秒ごと（いちばん長い振り子が1往復するたび）に、そのときの玉の真下へ、玉と同じ色の丸を15個写す。丸は細い線でつなぐ。写した列は紙と一緒に手前へ流れる。
+・写した列だけを順に見ると、まっすぐ → 波1つ → 波が増える → 2列 → 波が減る → まっすぐ、になる。30秒で最初と同じ絵に戻るので、つなぎ目がない。
+・斜め上の少し横から見下ろす。スマホの幅では、列を画面の上、流れてくる紙を縦に長く見せる。
+・左上に今の見え方を1行で出す。となりとのずれの角度から決める：0°＝そろう、180°＝2列、120°＝3本、90°＝4本。
+・「玉をつなぐ線を出す」を押すと、玉のあいだも同じ式で計算した1本の線を重ねる。`,
+  code:`const LOOP = 30, COUNT = 15, ROWS = 25, flow = 1.02;
 balls.forEach((ball, i) => {
   const swings = 25 + i;                     // 30秒の往復の数。となりは1回だけ多い
-  const period = LOOP / swings;
-  const len = 9.81 * (period / (2 * Math.PI)) ** 2 * scale;  // 長さは時間の2乗
-  const a = .6 * Math.cos(2 * Math.PI * swings * t / LOOP);
-  // つるす高さは low + len。どの玉も、休む高さは low でそろう
-  ball.position.set(i * gap, low + (1 - Math.cos(a)) * len, Math.sin(a) * len);
+  const len = 9.81 * (LOOP / swings / (2 * Math.PI)) ** 2 * scale;
+  const z = width * Math.cos(2 * Math.PI * swings * t / LOOP);
+  ball.position.set(i * gap, low + len - Math.sqrt(len * len - z * z), z);
 });
-const shift = 360 * (t % LOOP) / LOOP;       // となりとのずれ。180°なら2列に見える` });
+// 紙に残る m 列目：写した時の並びのまま、紙と一緒に手前へ流れる
+rows.forEach((row, m) => {
+  const age = (t - m * LOOP / ROWS + LOOP) % LOOP;   // 写してからの秒数
+  row.position.z = age * flow;                       // 丸の並びは width·cos(2π·i·m/25)
+});` });
 
 /* ---------- 3. 振り子が描く花（2D・緑の机と真ちゅう） ---------- 紙もペンもゆれる。線は、紙から見たペンの道すじ */
 items.push({ name:'ハーモノグラフ：振り子が描く花の線', en:'Harmonograph', h:480, wide:true, tags:['2D', '振り子', '線が重なる', '減っていく'],
@@ -544,15 +552,15 @@ const share = turn / (up + turn);                       // 0＝上下だけ、1�
 
 /* ---------- 9. つり橋のねじれ（3D） ---------- 上下の波とねじれ、2つのゆれの大きさを別々に育てる */
 items.push({ name:'つり橋のねじれ：波打つ道が、ねじれに変わる', en:'Bridge Torsional Flutter', h:480, wide:true, tags:['3D', 'つり橋', 'ゆれが育つ', '状態の切り替え'],
-  desc:'1940年に強い風で落ちた、アメリカのつり橋の記録をもとにした動きです。はじめは道が上下に波打つだけ。ところが<b>まん中でケーブルを止めていた金具がずれると、ゆれ方が変わり、道が左右に大きくねじれはじめます</b>。橋の手前と奥は反対に傾き、まん中の黄色い線の高さはほとんど変わりません。小さなきっかけで動き方がまるごと変わる場面の、参考になります。本物はこのあと落ちましたが、見本では風が弱まり、もとに戻ります。',
+  desc:'1940年に強い風で落ちた、アメリカのつり橋の記録をもとにした動きです。見本は、いちばん大きくねじれた所から始まります。<b>左半分と右半分が反対に傾き、道がリボンのようにねじれます</b>。風が弱まるといったん静まり、次は上下の波だけ。そして、まん中でケーブルを止めている朱色の金具がずれると、またねじれに変わります。小さなきっかけで動き方がまるごと変わる場面の、参考になります。本物はねじれたあとに落ちましたが、見本では風が弱まり、もとに戻ります。',
   init:(el) => { let st; const off = MX.view3(el, (S) => {
-    const { T, w, h } = S, nar = w < 600, L = 30, BW = 1.5, NS = 110, X0 = -9, X1 = 41, PV = 1.7, PT = 2.6, TMAX = .66, VMAX = .34, HT = 4.6, HM = .34; S.sun.shadow.mapSize.set(1024, 1024);
+    const { T, w, h } = S, nar = w < 600, L = 30, BW = 1.9, NS = 110, X0 = -9, X1 = 41, PV = 1.7, PT = 2.6, TMAX = .74, VMAX = .4, HT = 4.6, HM = .34; S.sun.shadow.mapSize.set(1024, 1024);
     const fog = new T.Color('#a9b8b1'); S.scene.background = fog; S.scene.fog = new T.Fog(fog, 12, 62);
     // 海峡の水と、霧の向こうの岸
     const wv = sprite(512, 512, 1, (g) => { g.fillStyle = '#6f857f'; g.fillRect(0, 0, 512, 512); const R = rng(9); for (let i = 0; i < 1500; i++){ const x = R() * 512, y = R() * 512, l = 8 + R() * 34; g.strokeStyle = R() < .5 ? `rgba(200,216,208,${.05 + R() * .2})` : `rgba(38,60,58,${.06 + R() * .2})`; g.lineWidth = .8 + R() * 1.8; for (const ox of [-512, 0, 512]){ g.beginPath(); g.moveTo(x + ox, y); g.quadraticCurveTo(x + ox + l / 2, y - 3 - R() * 3, x + ox + l, y); g.stroke(); } } }), wt = new T.CanvasTexture(wv); wt.colorSpace = T.SRGBColorSpace; wt.wrapS = wt.wrapT = T.RepeatWrapping; wt.repeat.set(16, 16); wt.anisotropy = 8; const sea = S.add(new T.PlaneGeometry(150, 150), new T.MeshStandardMaterial({ map:wt, roughness:.55 })); sea.rotation.x = -PI / 2; sea.rotation.z = PI / 2; sea.position.set(20, -7, 0); sea.castShadow = sea.receiveShadow = false;
     const hills = [], hill = (x, col, sd, top) => { const c = sprite(1024, 160, 1, (g) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, 160); for (let i = 0; i <= 256; i++) g.lineTo(i * 4, 160 - top * (60 + 70 * fbm(i / 60 + sd, sd)) - 5 * noise(i / 2.2, sd)); g.lineTo(1024, 160); g.fill(); }), t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const m = S.add(new T.PlaneGeometry(300, 16), new T.MeshBasicMaterial({ map:t, transparent:true, fog:false })); m.rotation.y = -PI / 2; m.castShadow = m.receiveShadow = false; hills.push([m, x]); }; hill(80, '#9aaca5', 3, 1.05); hill(72, '#8b9f98', 11, .7);
     // 塔
-    const steel = S.mat('#5f7a6c', .6, .25); for (const x of [0, L]) for (const z of [-1, 1]){ const g = S.group(); g.position.x = x; const leg = S.box3(.42, 13.4, .34, steel, .04, g); leg.position.set(0, -1.0, z * 1.95); if (z > 0) for (const [y, hh] of [[5.2, .5], [3.6, .34], [-1.3, .5], [-4.6, .4]]) S.box3(.3, hh, 3.9, steel, .03, g).position.set(0, y, 0); S.box3(.6, .24, .5, steel, .04, g).position.set(0, 5.72, z * 1.8); }
+    const steel = S.mat('#5f7a6c', .6, .25); for (const x of [0, L]) for (const z of [-1, 1]){ const g = S.group(); g.position.x = x; const leg = S.box3(.42, 13.4, .34, steel, .04, g); leg.position.set(0, -1.0, z * 2.3); if (z > 0) for (const [y, hh] of [[5.2, .5], [3.6, .34], [-1.3, .5], [-4.6, .4]]) S.box3(.3, hh, 4.6, steel, .03, g).position.set(0, y, 0); S.box3(.6, .24, .5, steel, .04, g).position.set(0, 5.72, z * 2.15); }
     // 道：断面の角ごとに面を分けた帯。路面だけ絵を張る
     const rd = sprite(256, 256, 1, (g) => { g.fillStyle = '#4b4f50'; g.fillRect(0, 0, 256, 256); const R = rng(4); for (let i = 0; i < 2600; i++){ g.fillStyle = R() < .5 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.09)'; g.fillRect(R() * 256, R() * 256, 3, 2); } g.fillStyle = '#c9c7ba'; g.fillRect(0, 0, 256, 30); g.fillRect(0, 226, 256, 30); g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(0, 30, 256, 3); g.fillRect(0, 223, 256, 3); g.fillRect(0, 0, 3, 30); g.fillRect(0, 226, 3, 30); g.fillStyle = '#f0b429'; g.fillRect(0, 122, 256, 12); }), rt = new T.CanvasTexture(rd); rt.colorSpace = T.SRGBColorSpace; rt.wrapS = T.RepeatWrapping; rt.anisotropy = 8;
     const mk = (prof, mat) => { const n = prof.length - 1, pos = new Float32Array(NS * n * 6), nor = new Float32Array(NS * n * 6), uv = new Float32Array(NS * n * 4), idx = []; for (let k = 0; k < n; k++) for (let i = 0; i < NS; i++){ const o = (k * NS + i) * 2; uv[o * 2] = uv[o * 2 + 2] = (X0 + (X1 - X0) * i / (NS - 1)) / 1.1; uv[o * 2 + 1] = 0; uv[o * 2 + 3] = 1; if (i < NS - 1) idx.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setAttribute('uv', new T.BufferAttribute(uv, 2)); g.setIndex(idx); const m = S.add(g, mat); m.frustumCulled = false; return () => { for (let k = 0; k < n; k++){ const [az, ay] = prof[k], [bz, by] = prof[k + 1], l = Math.hypot(bz - az, by - ay), nz = (by - ay) / l * -1, ny = (bz - az) / l; for (let i = 0; i < NS; i++){ const o = (k * NS + i) * 6, x = X0 + (X1 - X0) * i / (NS - 1), y = DY[i], c = CO[i], s = SI[i]; pos[o] = pos[o + 3] = x; pos[o + 1] = y + ay * c + az * s; pos[o + 2] = az * c - ay * s; pos[o + 4] = y + by * c + bz * s; pos[o + 5] = bz * c - by * s; nor[o] = nor[o + 3] = -SL[i]; nor[o + 1] = nor[o + 4] = ny * c + nz * s; nor[o + 2] = nor[o + 5] = nz * c - ny * s; } } g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true; }; };
@@ -563,41 +571,41 @@ items.push({ name:'つり橋のねじれ：波打つ道が、ねじれに変わ�
     // まん中の止め具（朱）。ずれると、ケーブルにそって前後に動く
     const band = [-1, 1].map(z => { const g = S.group(), c = S.cyl(.13, .5, S.mat(z < 0 ? '#d8432b' : '#42564c', .5, .2), 24, g); c.rotation.z = PI / 2; for (const x of [-.15, .15]){ const r = S.cyl(.17, .07, S.mat(z < 0 ? '#a82d18' : '#2e3d37', .5, .2), 24, g); r.rotation.z = PI / 2; r.position.x = x; } return g; });
     // 状態：aV 上下の波、aT ねじれ（どちらも0〜1）、slip 止め具のずれ、wind 風
-    let aV = 1, aT = 0, slip = 0, wind = 1, clock = 0, pv = .8, pt = 0; const LOOP = 26, SLIP = 1.1, CALM = 17.5, FIX = 21.4;
+    let aV = .05, aT = .85, slip = 1, wind = 1, clock = 3.4, pv = .8, pt = 1.1; const LOOP = 21, SLIP = 1.1, CALM = 11.4, FIX = 14.6;   // はじめの画面から、ねじれている
     S.sim = (dt) => { clock = (clock + dt) % LOOP; const broke = clock > SLIP && clock < FIX; wind += ((clock > CALM && clock < FIX ? 0 : 1) - wind) * Math.min(1, dt * 1.5); slip += ((broke ? 1 : 0) - slip) * Math.min(1, dt * (broke ? 9 : 2.2));
       const gT = wind * slip * 2.6 - .95, gV = wind * (1 - slip) * 2.4 - .8; if (aT < .03 && slip > .5 && wind > .5) aT = .03; if (aV < .03 && slip < .3 && wind > .5) aV = .03; aT += aT * (gT > 0 ? gT * (1 - aT * aT) : gT) * dt; aV += aV * (gV > 0 ? gV * (1 - aV * aV) : gV) * dt; pv += TAU / PV * dt; pt += TAU / PT * dt; };
     const V = (x) => x < 0 || x > L ? .1 * aV * Math.sin(pv) * Math.sin((x < 0 ? x / X0 : (x - L) / (X1 - L)) * PI) : VMAX * aV * Math.sin(5 * PI * x / L) * Math.sin(pv), Th = (x) => x < 0 || x > L ? 0 : TMAX * aT * Math.sin(TAU * x / L) * Math.sin(pt), M = new T.Matrix4(), Q = new T.Quaternion(), P = new T.Vector3(), D = new T.Vector3(), U = new T.Vector3(0, 1, 0), Z = new T.Vector3(1, 1, 1), AX = new T.Vector3(1, 0, 0), hgt = (x) => HM + HT * (2 * x / L - 1) ** 2 + (x < L ? 0 : 0), camy = (x) => .5 * Math.sin(clamp(x / L) * PI);
-    const views = nar ? [[[.9, 5.0, .9], [9.2, 1.15, 0], 66], [[-3.5, 7.2, 8.2], [10.5, -.6, 0], 62]] : [[[.9, 3.7, 1.1], [10, .75, 0], 50], [[1.5, 5.0, 15.5], [14.6, -.3, 0], 46]]; let vw = -1;
-    S.frame = (dt, t) => { const v = st ? st.v : 0; if (v !== vw){ vw = v; const [p, q, f] = views[v]; S.cam.position.set(...p); S.cam.fov = f; S.cam.lookAt(...q); S.cam.updateProjectionMatrix(); const l = Math.hypot(q[0] - p[0], q[2] - p[2]), dx = v ? (q[0] - p[0]) / l : 1, dz = v ? (q[2] - p[2]) / l : 0; for (const [m, d] of hills){ m.position.set(dx * d, 1, dz * d); m.rotation.y = Math.atan2(-dx, -dz); } }
+    const views = nar ? [[[-11.5, 12.5, 12.5], [11.5, -2.4, 0], 50], [[.9, 6.4, .9], [9.2, .2, 0], 66]] : [[[6.5, 7, 20.5], [13.3, .5, 0], 41], [[.9, 4.9, 1.1], [10, .35, 0], 52]]; let vw = -1;
+    S.frame = (dt, t) => { const v = st ? st.v : 0; if (v !== vw){ vw = v; const [p, q, f] = views[v]; S.cam.position.set(...p); S.cam.fov = f; S.cam.lookAt(...q); S.cam.updateProjectionMatrix(); const l = Math.hypot(q[0] - p[0], q[2] - p[2]), dx = v ? 1 : (q[0] - p[0]) / l, dz = v ? 0 : (q[2] - p[2]) / l; for (const [m, d] of hills){ m.position.set(dx * d, 1, dz * d); m.rotation.y = Math.atan2(-dx, -dz); } }
       wt.offset.x = -t * .012; for (let i = 0; i < NS; i++){ const x = X0 + (X1 - X0) * i / (NS - 1), a = Th(x); DY[i] = V(x) + camy(x); CO[i] = Math.cos(a); SI[i] = Math.sin(a); SL[i] = (V(x + .05) + camy(x + .05) - DY[i]) / .05; } road(); girder.forEach(f => f());
       const edge = (x, s) => V(x) + camy(x) + s * BW * Math.sin(Th(x)), E = BW + .1, shift = slip * (.35 + .75 * aT * Math.sin(pt)) * 1.0; [-1, 1].forEach((s, k) => { for (let i = 0; i < NC; i++){ const x = L * i / (NC - 1); cab[k].put(i, x, edge(x, s) + hgt(x) + .02 * 0, s * E); } cab[k].done();
         for (let i = 0; i < NH; i++){ const x = L * (i + 1) / (NH + 1), a = Th(x), y0 = edge(x, s) + .1, z0 = s * E * Math.cos(a), y1 = edge(x, s) + hgt(x), z1 = s * E; D.set(0, y1 - y0, z1 - z0); const l = D.length(); D.divideScalar(l); hang.setMatrixAt(k * NH + i, M.compose(P.set(x, (y0 + y1) / 2, (z0 + z1) / 2), Q.setFromUnitVectors(U, D), new T.Vector3(1, l, 1))); }
         for (let i = 0; i < LP; i++){ const x = 1.6 + (L - 3.2) * i / (LP - 1), a = Th(x), z = s * (BW - .16); M.compose(P.set(x, V(x) + camy(x) + z * Math.sin(a), z * Math.cos(a)), Q.setFromAxisAngle(AX, -a), Z); pole.setMatrixAt(k * LP + i, M); lamp.setMatrixAt(k * LP + i, M); }
         const bx = L / 2 + (s < 0 ? shift : 0); band[k].position.set(bx, edge(bx, s) + hgt(bx), s * E); }); hang.instanceMatrix.needsUpdate = pole.instanceMatrix.needsUpdate = lamp.instanceMatrix.needsUpdate = true; };
-    S.after = (c, pw) => { const k = pw / w; c.save(); c.scale(k, k); const s = wind < .5 && aT + aV > .12 ? '風が弱まり、ゆれがおさまる' : wind < .5 ? '橋が静まる' : aT > .8 ? '手前と奥が、反対にねじれる' : aT > .12 ? 'ねじれが、どんどん育つ' : slip > .4 ? 'まん中の止め具がずれた' : aV < .5 ? '風が吹き、道が波打ちはじめる' : '道が上下に波打つ'; say(c, nar, s, '#14261f');
+    const v0 = () => st && st.v; S.after = (c, pw) => { const k = pw / w; c.save(); c.scale(k, k); const s = wind < .5 && aT + aV > .12 ? '風が弱まり、ゆれがおさまる' : wind < .5 ? '橋が静まる' : aT > .8 ? (nar || v0() ? '手前と奥が、反対にねじれる' : '左と右が、反対にねじれる') : aT > .12 ? 'ねじれが、どんどん育つ' : slip > .4 ? 'まん中の止め具がずれた' : aV < .5 ? '風が吹き、道が波打ちはじめる' : '道が上下に波打つ'; say(c, nar, s, '#14261f');
       // 切り口の図：手前の4分の1の所を、橋の向きに見る
       const R = nar ? 46 : 58, cx = nar ? w - R - 22 : w - R - 34, cy = h - R * .72 - (nar ? 36 : 44), a = Th(L / 4), dy = V(L / 4) * 34; c.fillStyle = 'rgba(238,243,238,.93)'; c.beginPath(); c.roundRect(cx - R - 12, cy - R * .72 - 26, R * 2 + 24, R * 1.44 + 52, 6); c.fill(); c.font = `700 12px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#14261f'; c.fillText('道の切り口', cx, cy - R * .72 - 11); c.strokeStyle = 'rgba(20,38,31,.35)'; c.lineWidth = 1; c.setLineDash([4, 3]); c.beginPath(); c.moveTo(cx - R, cy); c.lineTo(cx + R, cy); c.stroke(); c.setLineDash([]); c.save(); c.translate(cx, cy - dy); c.rotate(-a); c.strokeStyle = '#3f5e50'; c.lineWidth = 5; c.beginPath(); const q = R * .86; c.moveTo(-q, -9); c.lineTo(-q, 13); c.moveTo(q, -9); c.lineTo(q, 13); c.moveTo(-q, 0); c.lineTo(q, 0); c.stroke(); c.restore(); c.fillStyle = '#d98f00'; c.beginPath(); c.arc(cx, cy - dy, 4.5, 0, TAU); c.fill(); c.fillStyle = '#14261f'; c.fillText(`傾き ${Math.round(Math.abs(a) * 180 / PI)}°`, cx, cy + R * .72 + 13); c.restore(); };
-  }, { cam:[.9, 3.7, 1.1], target:[10, .75, 0], fov:50, env:.75, sun:1.7, sunColor:0xfff4df, sunAt:[-6, 14, 9], shadow:16, orbit:false, fit:1, still:5.2, bg:'#a9b8b1', label:'霧の海峡にかかるつり橋を道の上から見た3D。道が波打ち、やがて左右に大きくねじれる', cls:'mx-s-string-bridge' });
-    st = MX.panel(el, [['v', '見る所', ['道の上から', '横から'], 0]]); return off; },
-  recipe:[['上下の波', '1.7秒で1往復。橋の長さに山と谷が合わせて5つ'], ['ねじれ', '2.6秒で1往復、最大 約38°（記録では5秒ごと、最大45°。約2倍の速さで見せている）'], ['育ち方', '風から勢いをもらう分が、弱まる分より多い間だけ大きくなる。小さいほど増え方もゆっくりで、上限で止まる'], ['切り替わり', '止め具がずれると、上下は弱まり、ねじれが育つ側になる。約3秒で最大近くまで育つ'], ['1周', '26秒。17.5秒で風が弱まり、21.4秒で止め具が戻る（戻るのは、くり返して見せるための作り話）'], ['色', '霧 #a9b8b1・鉄 #5f7a6c・道の線 #f0b429・ずれる止め具 #d8432b']],
+  }, { cam:[6.5, 7, 20.5], target:[13.3, .5, 0], fov:41, env:.75, sun:1.7, sunColor:0xfff4df, sunAt:[-6, 14, 9], shadow:16, orbit:false, fit:1, still:5.2, bg:'#a9b8b1', label:'霧の海峡にかかるつり橋を道の上から見た3D。道が波打ち、やがて左右に大きくねじれる', cls:'mx-s-string-bridge' });
+    st = MX.panel(el, [['v', '見る所', ['横から', '道の上から'], 0]]); return off; },
+  recipe:[['上下の波', '1.7秒で1往復。橋の長さに山と谷が合わせて5つ'], ['ねじれ', '2.6秒で1往復、最大 約42°（記録では5秒ごと、最大45°。約2倍の速さで見せている）'], ['育ち方', '風から勢いをもらう分が、弱まる分より多い間だけ大きくなる。小さいほど増え方もゆっくりで、上限で止まる'], ['切り替わり', '止め具がずれると、上下は弱まり、ねじれが育つ側になる。約3秒で最大近くまで育つ'], ['1周', '21秒。ねじれ 約8秒 → 風が弱まり静まる 約3秒 → 上下の波 約7秒 → 止め具がずれる（戻るのは、くり返して見せるための作り話）'], ['色', '霧 #a9b8b1・鉄 #5f7a6c・道の線 #f0b429・ずれる止め具 #d8432b']],
   reduce:'ねじれが最大に近い1枚で止めます。',
-  prompt:`霧の海峡にかかるつり橋の道が、上下の波から左右のねじれへ移る動きを、three.js の3Dで作ってください。
-・場面：灰緑の霧 #a9b8b1、暗い水面、向こう岸のうすい影。鉄の塔が2本、ケーブル2本、つり材、低い外灯の列。道はまん中に黄色い線 #f0b429。カメラは手前の塔から道の上を見下ろす。「横から」のボタンで、横からの見え方に変えられる。
+  prompt:`霧の海峡にかかるつり橋の道が、上下の波から左右のねじれへ移る動きを、three.js の の3Dで作ってください。
+・場面：灰緑の霧 #a9b8b1、暗い水面、向こう岸のうすい影。鉄の塔が2本、ケーブル2本、つり材、低い外灯の列。道はまん中に黄色い線 #f0b429。カメラは斜め横の少し上から、2本の塔と橋の全体を入れる。「道の上から」のボタンで、塔から道を見下ろす向きに変えられる。
 ・道の形：x を橋の長さ L の中の位置として、
-　上下 = 0.34·aV·sin(5πx/L)·sin(2πt/1.7)、傾き = 38°·aT·sin(2πx/L)·sin(2πt/2.6)。
+　上下 = 0.4·aV·sin(5πx/L)·sin(2πt/1.7)、傾き = 42°·aT·sin(2πx/L)·sin(2πt/2.6)。
 　傾きは手前と奥で反対になり、まん中（x = L/2）はいつも0。外灯・つり材・ケーブルも、同じ値から動かす。
 ・aV と aT（0〜1）は時間で決めず、少しずつ育てる：a += a·(もらう勢い − 弱まる分)·(1 − a²)·dt。止め具がずれる前は aV だけが育ち、ずれた後は aV が弱まって aT が育つ。
 ・きっかけ：まん中の朱色の止め具がずれて、ケーブルにそって前後に動く。
-・見せ場は、手前が右下がり、奥が左下がりに、道がリボンのようにねじれる瞬間。右下に「道の切り口」の図と、いまの傾きの角度を出す。
-・最後は風が弱まり、ゆれが小さくなって、また上下の波に戻る。26秒で1周。字幕は aV・aT・止め具のずれ・風の値から決める。スマホの幅では、カメラを高くして道を縦に長く見せる。`,
+・はじめの1枚から、いちばん大きくねじれた所を見せる。片側は路面、もう片側は裏が見え、道がリボンのようになる。右下に「道の切り口」の図と、いまの傾きの角度を出す。
+・最後は風が弱まり、ゆれが小さくなって、また上下の波に戻る。21秒で1周。字幕は aV・aT・止め具のずれ・風の値から決める。スマホの幅では、塔の外の高い所から見て、橋を斜めに長く入れる。`,
   code:`// 0〜1の「ゆれの大きさ」を、勢いの差で育てる
 const gainV = wind * (1 - slip) * 2.4 - .8;    // 止め具が無事な間は、上下が育つ
 const gainT = wind * slip * 2.6 - .95;         // ずれると、ねじれが育つ
 const grow = (a, g) => a + a * (g > 0 ? g * (1 - a * a) : g) * dt;
 aV = grow(aV, gainV);  aT = grow(aT, gainT);
 // 道の1点（x：橋の長さの方向、z：幅の方向）の高さ
-const lift = .34 * aV * Math.sin(5 * Math.PI * x / L) * Math.sin(2 * Math.PI * t / 1.7);
-const roll = .66 * aT * Math.sin(2 * Math.PI * x / L) * Math.sin(2 * Math.PI * t / 2.6);
+const lift = .4 * aV * Math.sin(5 * Math.PI * x / L) * Math.sin(2 * Math.PI * t / 1.7);
+const roll = .74 * aT * Math.sin(2 * Math.PI * x / L) * Math.sin(2 * Math.PI * t / 2.6);
 const y = lift + z * Math.sin(roll);           // z = 0（まん中の線）は、ねじれても動かない` });
 
 TABS.push({ id:'string', label:'弦と振動', icon:'〰', intro:'弦・振り子・ばね・鐘・太鼓・つり橋。ゆれが<b>走る、入れ替わる、うつる、育つ</b>瞬間を、9つの見本で見られます。形は、どれも式か小さな計算で出しています。目で追えるように、本物より遅く、ゆれを大きくした物があります（ちがいは各見本の「数値のメモ」と出典に書きました）。',
@@ -607,13 +615,13 @@ TABS.push({ id:'string', label:'弦と振動', icon:'〰', intro:'弦・振り�
 const CK = '2026年12月23日';
 VD.annotate(TABS, {
   'はじいた弦：角が2つに分かれて走る':{ source:[['Penn State：はじいた弦の動き（英語）', 'https://www.acs.psu.edu/drussell/Demos/Pluck-Fourier/Pluck-Fourier.html']], checked:CK, verify:'角が2つに分かれて走ること、はじく所で倍音の強さが変わることを、ページの本文で確かめました。速さ・ゆれの大きさ・弱まり方は、見やすさのために決めた値です。' },
-  '振り子の列：波になり、分かれ、またそろう':{ source:[['The American Ceramic Society：振り子の波（英語）', 'https://ceramics.org/ceramic-tech-today/video-friday-physics-fun-with-pendulums/']], checked:CK, verify:'「15個、60秒で51〜65回」という例を本文で読みました。この見本は30秒で25〜39回にした、自作の割りふりです。' },
+  '振り子の列：波になり、分かれ、またそろう':{ source:[['The American Ceramic Society：振り子の波（英語）', 'https://ceramics.org/ceramic-tech-today/video-friday-physics-fun-with-pendulums/']], checked:CK, verify:'「15個、60秒で51〜65回」という例を本文で読みました。この見本は30秒で25〜39回にした、自作の割りふりです。並び方を流れる紙に写す見せ方も自作で、実演の道具にはありません。' },
   'ハーモノグラフ：振り子が描く花の線':{ source:[['Wikipedia：Harmonograph（英語）', 'https://en.wikipedia.org/wiki/Harmonograph']], checked:CK, verify:'振り子の組み合わせで線を描く仕組みと式の形を確かめました。台の作り、花びらの数の選び方、弱まる速さは自作です。' },
   '階段を下りるばね：輪が上から下へ流れる':{ source:[['arXiv：階段を下りるばねの研究（英語）', 'https://arxiv.org/abs/1403.6809']], checked:CK, verify:'論文の本文で、1段が約0.5秒という過去の測定（段の高さ5〜10cm）を読みました。見本は1段1.8秒に遅くしています。輪の形は、研究の計算をそのまま使わず、絵に合わせて作りました。' },
   '鎖の噴水：引かれた鎖が、ふちより高く跳ぶ':{ source:[['arXiv：鎖の噴水の研究（英語）', 'https://arxiv.org/abs/1310.4056']], checked:CK, verify:'跳ぶ高さが落ちる高さの約0.14倍になる測定と、山の形を本文で確かめました。鎖の速さを決める係数は、本文の式をもとにした自分の見積もりです。玉は見えるように大きくしています。' },
   '梵鐘のうなり：ゆれの向きが入れ替わる':{ source:[['帝塚山大学：梵鐘の音の調査（PDF）', 'https://tezukayama.repo.nii.ac.jp/record/1281/files/jinkanken27-2_sakurai.pdf'], ['John Hibbert：鐘の二重の音とうなり（英語）', 'https://www.hibberts.co.uk/doublets-or-warble-in-bells/'], ['J-STAGE：梵鐘のうなりの研究（要旨・英語）', 'https://www.jstage.jst.go.jp/article/ast/25/5/25_5_340/_article']], checked:CK, verify:'近い2つの高さの音が重なってうなること、動かない所が4つあることを本文で確かめました。J-STAGE は要旨だけ読みました。うなりの0.42回・余韻の長さ・口がゆがむ大きさは、見本のために決めた値で、特定の鐘のものではありません。' },
   '太鼓の皮：へこみが広がり、反対側に集まる':{ source:[['Penn State：丸い膜のゆれ方（英語）', 'https://www.acs.psu.edu/drussell/Demos/MembraneCircle/Circle.html']], checked:CK, verify:'まん中を打つと短い音、ふちとの間を打つと長く残る音になることを本文で確かめました。波は、ふちを止めた膜の計算で出しています。弱まり方の係数、「1000分の数秒」という本物の速さは、自分の目安です。' },
   '上下がねじれに変わる、ばねの振り子':{ source:[['Wikipedia：Wilberforce pendulum（英語）', 'https://en.wikipedia.org/wiki/Wilberforce_pendulum']], checked:CK, verify:'上下とねじれが交互に入れ替わること、腕の重りで速さを合わせることを本文で確かめました。0.92回と9秒は自作の値です。本物はだんだん弱まりますが、見本は続くようにしています。' },
-  'つり橋のねじれ：波打つ道が、ねじれに変わる':{ source:[['ワシントン州交通局：落橋の日の記録（英語）', 'https://www.wsdot.wa.gov/TNBHistory/Collapse.htm'], ['ワシントン州交通局：落ちた理由（英語）', 'https://wsdot.wa.gov/tnbhistory/bridges-failure.htm']], checked:CK, verify:'上下の波のあと止め具がずれてねじれに変わったこと、約5秒ごと・最大45°という記録を本文で読みました。見本は約2倍の速さ、最大約38°で、橋を短く、道を広く描いています。育ち方の式は、風の計算ではなく簡単な作り物です。' },
+  'つり橋のねじれ：波打つ道が、ねじれに変わる':{ source:[['ワシントン州交通局：落橋の日の記録（英語）', 'https://www.wsdot.wa.gov/TNBHistory/Collapse.htm'], ['ワシントン州交通局：落ちた理由（英語）', 'https://wsdot.wa.gov/tnbhistory/bridges-failure.htm']], checked:CK, verify:'上下の波のあと止め具がずれてねじれに変わったこと、約5秒ごと・最大45°という記録を本文で読みました。見本は約2倍の速さ、最大約42°で、橋を短く、道を広く描いています。育ち方の式は、風の計算ではなく簡単な作り物です。' },
 });
 })();
