@@ -4,3 +4,4 @@
 .mx-c-swim-t{ paint-order:stroke; stroke:#dde2d0; stroke-width:5px; stroke-linejoin:round; }
 /* 狭い幅では、体を縦に泳がせるので、舞台を高くする */
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-c-swim-tall){ --stage-h:460px !important; } }
+.mx-c-swim-tg{ stroke:#1d463a; }
