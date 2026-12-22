@@ -30,7 +30,7 @@ const helix = (T, r, turns, wire, seg = 160) => { class H extends T.Curve { getP
 /* ---- 傘 ---- */
 function umbrella(S){
   const { T } = S, N = 8, M = 22, K = 12, L = 2.15, sJ = .98, cS = 1.02, HA = PI / N;
-  const cloth = new T.MeshStandardMaterial({ color:0xdb9526, roughness:.82, side:T.DoubleSide, emissive:0xb8700c, emissiveIntensity:.1 }), steel = S.mat(0xc9ccd0, .25, .95), dark = S.mat(0x3a332d, .5, .3), wood = S.mat(0x7a4a2a, .48);
+  const cloth = new T.MeshStandardMaterial({ color:0xdb9526, roughness:.82, side:T.DoubleSide, emissive:0xb8700c, emissiveIntensity:.3 }), steel = S.mat(0xc9ccd0, .25, .95), dark = S.mat(0x3a332d, .5, .3), wood = S.mat(0x7a4a2a, .48);
   const wall = new T.Mesh(new T.PlaneGeometry(40, 24), S.mat(0xe6ddd0, .95)); wall.position.set(0, 0, -2.6); wall.receiveShadow = true; S.scene.add(wall);
   const tilt = S.group(); tilt.position.set(-.15, 1.28, 0); tilt.rotation.set(-.62, 0, .3, 'ZXY'); const G = S.group(tilt);
   const cy = (r, y0, y1, m, r2) => { const c = S.cyl(r, y1 - y0, m, 24, G, r2); c.position.y = (y0 + y1) / 2; return c; };
@@ -233,7 +233,7 @@ function escalator(S){
     spk.forEach(({ q, cx, cy }) => q.setAttribute('transform', `translate(${X(cx)} ${Y(cy)}) rotate(${(go / RT * 180 / PI) % 360})`)); dash.setAttribute('stroke-dashoffset', -(go * K % (K * .6)));
     people.forEach(m => { const u = mod(m.o.k * P + go, LEN), wk = 1.0, on = .35; let x, y, walk = 0;
       if (u > S1 && u < LEN - 2.2 / wk * V){ const e = (u - S1) / V * wk; x = at(S1)[0] - .17 + e; y = rise + .11; walk = 1; } else if (u >= LEN - 2.2 / wk * V){ const e = (u - LEN) / V * wk; x = at(on)[0] - .17 - on / V * wk + e + on / V * wk - (on) + .0 + on * 0; x = (at(on)[0] - .17) + (u - LEN - on) / V * wk; y = .11; walk = 1; } else if (u < on){ x = (at(on)[0] - .17) + (u - on) / V * wk; y = .11; walk = 1; } else { const [px, py] = at(u); x = px - .17; y = py + .11; }
-      const ph = x * 5.2 / m.o.h, sw = walk ? .34 : 0; m.sw = lerp(m.sw, sw, .14); const L = m.s * .46, leg = (p, q0) => { const sn = Math.sin(p) * m.sw, lift = Math.max(0, Math.cos(p)) * m.sw * .28, fx = sn * L * 1.05 + (walk ? 0 : q0 * m.s), fy = -lift * L, k = MX.ik2(0, -L, fx, fy - m.s * .035, L * .49, L * .5, -1); return `M0 ${-L}L${k.ax} ${k.ay}L${k.x} ${k.y}l${m.s * .06} 0`; };
+      const ph = x * 5.2 / m.o.h, sw = walk ? .34 : 0; m.sw = lerp(m.sw, sw, .14); const L = m.s * .46, leg = (p, q0) => { const sn = Math.sin(p) * m.sw, lift = Math.max(0, Math.cos(p)) * m.sw * .28, fx = sn * L * 1.05 + (walk ? 0 : q0 * m.s), fy = -lift * L, k = MX.ik2(0, -L, fx, fy - m.s * .035, L * .465, L * .47, -1); return `M0 ${-L}L${k.ax} ${k.ay}L${k.x} ${k.y}l${m.s * .06} 0`; };
       m.l1.setAttribute('d', leg(ph, .035)); m.l2.setAttribute('d', leg(ph + PI, -.045)); m.q.setAttribute('transform', `translate(${X(x).toFixed(2)} ${Y(y).toFixed(2)})`); m.t.setAttribute('transform', `translate(0 ${(-Math.abs(Math.cos(ph)) * m.sw * m.s * .03).toFixed(2)}) rotate(${(m.sw * 8).toFixed(2)} 0 ${-m.s * .45})`);
       if (m.bl){ const lg = walk ? -.3 : -.05, sway = Math.sin(t * 1.7) * .05, hx = m.s * .17, hy = -m.s * .57, bx = hx + (lg + sway) * m.s * .6, by = -m.s * 1.27; m.bl.lg = lerp(m.bl.lg ?? bx, bx, .06); m.bl.b.setAttribute('cx', m.bl.lg); m.bl.b.setAttribute('cy', by); m.bl.l.setAttribute('d', `M${hx} ${hy}Q${hx} ${(hy + by) / 2} ${m.bl.lg} ${by + m.s * .17}`); } });
   };
@@ -248,6 +248,7 @@ function zipper(S){
   let x = w * .3, v = 0, open = 0, tab = 1, tv = 0, tt = 0, user = 0, gx = 0; const op = new Spring(1, 1.7, .5); dragX(S); S.box.addEventListener('pointerdown', () => { gx = S.ptr.px - x; });
   const lo = w * (w < 560 ? .2 : .12), hi = w * (w < 560 ? .84 : .9);
   S.sim = (dt) => {
+    if (!(dt > 0)) return;                                  // 最初のこまは dt が 0 のことがある（0 で割らない）
     let to; if (S.ptr.down){ user = 1.6; to = clamp(S.ptr.px - gx, lo, hi); } else { user -= dt; if (user > 0) to = x; else { tt += dt; } }
     const px = x; if (user > 0){ x += (to - x) * Math.min(1, dt * 18); tt = -1; } else { const T = 6.4, u = mod(tt, T); const go = track([[0, .2], [.3, .2], [1.0, .52, ease.inOutQuad], [1.35, .5, ease.linear], [2.1, 1, ease.inOutQuad], [3.1, 1], [3.9, .62, ease.inOutQuad], [4.2, .63, ease.linear], [5.2, 0, ease.inOutCubic], [5.7, 0], [6.4, .2, ease.inOutQuad]], u); const goal = lerp(lo, hi, go); x += (goal - x) * Math.min(1, dt * 14); }
     v = lerp(v, (x - px) / dt, .3); op.to = clamp(v / (900 * k), -.5, .5); op.step(dt); const want = clamp(v / (260 * k), -1, 1); tv += ((Math.abs(v) > 14 * k ? Math.sign(v) - tab : Math.sign(tab || 1) - tab) * 130 - tv * 15) * dt; tab = clamp(tab + tv * dt, -1.05, 1.05);
@@ -352,6 +353,7 @@ function piano(S){
   btn(S, '和音をひく', () => { user = 4; const c = [[0, 4, 7], [5, 9, 0], [7, 11, 2]][Math.floor(tt * 7) % 3]; c.forEach(i => press(i, 1.2, 1.2)); });
   S.box.style.touchAction = 'pan-y'; S.box.addEventListener('pointercancel', () => { S.ptr.down = false; });
   S.sim = (dt, t) => {
+    if (!(dt > 0)) return;
     user -= dt; if (S.ptr.down){ const i = pick(); if (i >= 0){ user = 3; press(i, .14, 1.1); } }
     const a = tt; tt += dt; if (user <= 0) for (const [s, i, h, p] of score) if (a % DUR <= s && s < a % DUR + dt) press(i, h, p);
     for (const k of keys){ k.hold -= dt; const to = k.hold > 0 ? 1 : 0; if (to){ k.v += (34 * k.pw * (1.02 - k.u) + 7) * dt; k.v = Math.min(k.v, 4.6 * k.pw); } else k.v += (-26 - k.v * 5) * dt; k.u += k.v * dt; if (k.u > 1){ k.u = 1; k.v = 0; } if (k.u < 0){ k.u = 0; k.v = 0; }
