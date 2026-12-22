@@ -4,4 +4,6 @@
   .stage:has(> .stage-inner > .mx-s-meter-quake){ --stage-h:460px !important; }
   .stage:has(> .stage-inner > .mx-s-meter-crt){ --stage-h:560px !important; }
   .stage:has(> .stage-inner > .mx-s-meter-tide){ --stage-h:640px !important; }
+  .stage:has(> .stage-inner > .mx-s-meter-ball){ --stage-h:430px !important; }
+  .stage:has(> .stage-inner > .mx-s-meter-baro){ --stage-h:560px !important; }
 }
