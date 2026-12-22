@@ -312,7 +312,7 @@ items.geese = (el) => {
     const tipAt = (b, side, q) => wing(b, side, q)(GEESE.b - .02, .06);
     // 翼の先が通った線。空気の中に残り、後ろへ流れていく
     const trail = (b, side, len, draw) => { const pts = []; for (let i = 0; i <= 36; i++){ const tau = i / 36 * len, p = tipAt(b, side, b.ph - tau / GEESE.T); pts.push(P(p[0] + vv * tau, p[1], lerp(p[2], b.Z + side * GEESE.b * .965, smooth(0, .22, tau)))); } draw(pts); };
-    const stroke = (pts, col, lw, dy = 0, a = 1) => { g.strokeStyle = col; g.lineCap = 'butt'; g.lineJoin = 'round'; for (let j = 0; j < 9; j++){ const s = Math.floor(j * (pts.length - 1) / 9), e = Math.floor((j + 1) * (pts.length - 1) / 9); g.globalAlpha = a * (1 - j * .1); g.lineWidth = lw * (1 - j * .075) * pts[s][2] / 90; g.beginPath(); for (let i = s; i <= e; i++) g.lineTo(pts[i][0], pts[i][1] - dy * pts[i][2]); g.stroke(); } g.globalAlpha = 1; };
+    const stroke = (pts, col, lw, dy = 0, a = 1) => { g.strokeStyle = col; g.lineCap = 'butt'; g.lineJoin = 'round'; for (let j = 0; j < 6; j++){ const s = j * 6, e = s + 6; g.globalAlpha = a * (1 - j * .15); g.lineWidth = lw * (1 - j * .11) * pts[s][2] / 90; g.beginPath(); for (let i = s; i <= e; i++) g.lineTo(pts[i][0], pts[i][1] - dy * pts[i][2]); g.stroke(); } g.globalAlpha = 1; };
     let fit = 1;
     S.sim = (dt, t) => { const on = st.m === 0; birds.forEach(b => { const to = on ? lag(b) : b.rnd; b.off = damp(b.off, to, 1.6, dt); b.ph = t / GEESE.T - b.off + .3; }); fit = damp(fit, on ? 1 : 0, 1.6, dt); };
     S.frame = (dt, t) => {
@@ -439,7 +439,7 @@ items.dragon = (el) => {
 /* ---------- 8. チョウゲンボウ：風の中で、頭だけが動かない（SVG・切り絵） ---------- */
 items.kestrel = (el) => {
   let st; const stop = MX.view2(el, (S) => {
-    const { w, h } = S, narrow = N(S), say = caption(S, '#3b2010'), NS = 'http://www.w3.org/2000/svg', k = narrow ? w / 640 : Math.min(w / 1000, h / 600), OX = narrow ? w * .335 : w * .39, OY = narrow ? h * .455 : h * .49, r = rng(17);
+    const { w, h } = S, narrow = N(S), say = caption(S, '#3b2010'), NS = 'http://www.w3.org/2000/svg', k = narrow ? w / 640 : Math.min(w / 1000, h / 600), OX = narrow ? w * .335 : w * .43, OY = narrow ? h * .455 : h * .49, r = rng(17);
     const F = (v) => v.toFixed(1), rot = (x, y, a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)], pol = (p, a, L) => [p[0] + Math.cos(a * D2R) * L, p[1] + Math.sin(a * D2R) * L];
     // 風景：重ねた色紙。いちばん下に、記録の紙
     const SH = narrow ? 92 : 84, gy = h - SH, hill = (y0, a, f, s) => { let d = `M-10 ${h}`; for (let x = -10; x <= w + 10; x += 10) d += `L${x} ${F(y0 - a * (.5 + .5 * noise(x / w * f, s)))}`; return d + `L${w + 10} ${h}Z`; }, blades = (n, y0, L, s) => { let d = ''; const q = rng(s); for (let i = 0; i < n; i++){ const x = q() * (w + 20) - 10, l = L * (.5 + q() * .6), b = 8 + q() * 16; d += `M${F(x - 2.5)} ${y0}Q${F(x)} ${F(y0 - l * .6)} ${F(x + b)} ${F(y0 - l)}Q${F(x + 4)} ${F(y0 - l * .5)} ${F(x + 2.5)} ${y0}Z`; } return d; };
@@ -553,7 +553,7 @@ items.owl = (el) => MX.view2(el, (S) => {
       for (const i of [5, -5, 4, -4, 3, -3, 2, -2, 1, -1, 0]) put(TAIL[Math.abs(i) % 2], i * 2.4, 52 * bh, 90 - i * lerp(1.4, 11.5, tf), lerp(104, 122, tf), 34, lerp(.12, 1, smooth(.1, 1, p)));
       const lag = Math.cos(T * 9) * e * .5; wing(-1, e, arm, p, lag); wing(1, e, arm, p, lag); g.drawImage(bodyS, -BW / 2 * bw, -82 * lerp(.62, 1, bh), BW * bw, BH * bh); g.restore(); }
     // 枝：たての細い切れに分けて、たわませる
-    const n = narrow ? 40 : 84, W = w + 60, cw = W / n, dp = brS.width / W; for (let i = 0; i < n; i++){ const X = i * cw - 30, y1 = q * bend(X), y2 = q * bend(X + cw); g.save(); g.transform(1, (y2 - y1) / cw, 0, 1, X, by - BA + y1); g.drawImage(brS, i * cw * dp, 0, (cw + .8) * dp, brS.height, 0, 0, cw + .8, BA * 2); g.restore(); }
+    const n = narrow ? 24 : 44, W = w + 60, cw = W / n, dp = brS.width / W; for (let i = 0; i < n; i++){ const X = i * cw - 30, y1 = q * bend(X), y2 = q * bend(X + cw); g.save(); g.transform(1, (y2 - y1) / cw, 0, 1, X, by - BA + y1); g.drawImage(brS, i * cw * dp, 0, (cw + .8) * dp, brS.height, 0, 0, cw + .8, BA * 2); g.restore(); }
     if (y > -400 * U){ g.save(); g.translate(x, y); g.rotate(roll2); g.scale(U, U);
       // 脚：前へ振り出し、とまったら枝をつかむ
       if (lg > .02) for (const s of [-1, 1]){ const fx = s * lerp(20, 31, lg * (fly ? 1 : .3)), fy = fly ? lerp(70, LEG, smooth(0, .9, lg)) : stand, y0 = 96 * bh; g.strokeStyle = '#efe4d0'; g.lineCap = 'round'; g.lineWidth = 24; g.beginPath(); g.moveTo(s * 20, Math.min(y0, fy - 12) - 14); g.lineTo(fx, fy - 13); g.stroke(); g.strokeStyle = '#b7a68f'; g.lineWidth = 1.2; for (let i = 0; i < 5; i++){ g.beginPath(); g.moveTo(fx - 9 + i * 4.5, fy - 22); g.lineTo(fx - 9 + i * 4.5 + s, fy - 11 + (i % 2) * 3); g.stroke(); } foot(fx, fy - 4, fly ? lg : .15, fly ? lerp(.9, 1.22, lg) : 1); }
@@ -604,7 +604,7 @@ TABS.push({ id:'fly', label:'飛ぶ', icon:'≺',
   code:'const wind = (y) => 3 + 5.2 * Math.log(1 + 1.4 * y);   // 高いほど強い\nconst a = t / 9 * Math.PI * 2;\npos.set(7.2 * t, 0.95 + 6.6 * Math.pow((1 - Math.cos(a)) / 2, 1.15), 6.4 * Math.cos(a));\n// 傾き：通り道の加速度に、重さの分を足した向きが「背中」\nup.copy(accel).add(new THREE.Vector3(0, 2.05, 0));\nup.addScaledVector(forward, -up.dot(forward)).normalize();\nright.crossVectors(forward, up);' },
 { name:'頭だけ動かないチョウゲンボウ', en:'Windhover Head Lock', wide:true, h:480, init:items.kestrel, tags:['SVG', '切り絵', '止まる'],
   desc:'向かい風の中で空中に止まるチョウゲンボウは、体・翼・尾が風にゆれても、<b>頭だけは印の上から動きません</b>。突風が来ると翼をすぼめ、弱まると広げ、首ののび縮みでゆれを吸い取ります。下の2本の線で、頭のずれと体のゆれを比べられます。追いかけるカメラや、ゆれる画面の中で読ませたい物を固定する時の手本です。',
-  recipe:[['頭のずれ', 'ほぼ0（見本では、描く大きさで 2 ほど）'], ['体のゆれ', '約0.7Hz のばね。突風に押されて、ゆっくり戻る'], ['翼の広さ', '突風で 10% まですぼめ、弱い風で 100%（約0.14秒遅れ）'], ['尾', '9枚の扇。約0.17秒遅れて開閉'], ['色', 'からし色 #e6ac33・さび色 #c8602a・墨茶 #3b2010']],
+  recipe:[['頭のずれ', 'ほぼ0（見本では、描く大きさで 2 ほど）'], ['体のゆれ', '約0.7Hz のばね。突風に押されて、ゆっくり戻る'], ['翼の開き具合', '突風で 0.1 まで畳み、弱い風で 1（いっぱい）。約0.14秒遅れ'], ['尾', '9枚の扇。約0.17秒遅れて開閉'], ['色', 'からし色 #e6ac33・さび色 #c8602a・墨茶 #3b2010']],
   reduce:'翼と尾が大きく開き、頭が十字の印に重なっている1枚で止まります。',
   prompt:'からし色の空を背にした、切り絵風のチョウゲンボウ（空中に止まる小さなタカのなかま）を SVG で作ってください。\n・色：空 #e6ac33、丘と草は茶の重ね、鳥の背はさび色 #c8602a、腹はクリーム色に茶の斑点、頭は青灰色。羽は1枚ずつの細長い形を重ね、少しずらした茶色い影で紙の重なりを出します。紙のざらつきは1回だけ描きます。\n・頭を、画面に固定した十字の点線と丸の中心に置きます。頭は動かしません（ごく小さな揺れだけ）。\n・風の強さは、なめらかな乱数で作ります。体は「押されるばね」（約0.7Hz・弱い減衰）で、横・縦・傾きがゆれます。首は、固定した頭と、ゆれる胸をなめらかな曲線でつなぎ、のび縮みさせます。\n・翼は、突風の時に手首から先を後ろへ畳んで面積を減らし、風が弱い時に広げます（約0.14秒遅れて追う）。尾は9枚の扇で、同じように少し遅れて開閉します。羽ばたきはしません。\n・風は、薄い色の細長い線を左から右へ。突風の時は速く長く。手前の草も一緒に傾けます。\n・下に記録用紙を置き、「頭のずれ」（黒い線・ほぼまっすぐ）と「体のゆれ」（朱の線・波）を同時に描きます。\n・ボタンで「首で吸収する（本物）／もし首が固まっていたら」を切り替え、後のほうでは頭も体と一緒にゆらします。',
   code:'// 体：突風に押されて、ばねで戻る\nv += (gust * 560 - 21 * x - 5 * v) * dt;\nx += v * dt;\n// 翼の広さ：突風ですぼめ、弱い風で広げる（少し遅れて）\nspread = damp(spread, clamp(0.66 - gust * 0.75, 0.1, 1), 7, dt);\n// 頭は画面に固定。首の線だけが、動く胸までのび縮みする\nneck = curveThrough(HEAD_FIXED, chest(x, y, tilt));' },
