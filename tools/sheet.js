@@ -31,12 +31,13 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   await send('Page.enable', {}, S); await send('Runtime.enable', {}, S);
   await send('Emulation.setDeviceMetricsOverride', { width:W, height:900, deviceScaleFactor:1, mobile:W < 600 }, S);
   await send('Emulation.setEmulatedMedia', { features:[{ name:'prefers-color-scheme', value:flag('dark') ? 'dark' : 'light' }, { name:'prefers-reduced-motion', value:flag('reduce') ? 'reduce' : 'no-preference' }] }, S);
-  await send('Page.navigate', { url:base + page + '#' + tab }, S); await sleep(1200);
+  await send('Page.navigate', { url:base + page + '#' + tab }, S); await sleep(400);
+  for (let i = 0; i < 100; i++){ if (await js('return document.readyState==="complete" && !!document.querySelector(".panel.on article")').catch(() => 0)) break; await sleep(200); }   // 項目が並ぶまで待つ（遅いPC・遅い通信のため）
   const L = await js(`await document.fonts.ready; return [...document.querySelectorAll('.panel.on article')].map((a,i)=>({i,n:a.querySelector('h4')?.textContent||'',st:!!a.querySelector('.stage')})).filter(x=>x.st)`);
   const cells = [];
   for (const it of L){ if (only && !it.n.includes(only)) continue;
     const sel = `const a=document.querySelectorAll('.panel.on article')[${it.i}],st=a.querySelector('.stage'),bx=st.querySelector('.mx-box');`;
-    await js(`${sel} st.scrollIntoView({block:'center',behavior:'instant'}); if(window.MX) MX._freeze(true); if(bx) for(let k=0;k<100&&!bx.dataset.ready;k++) await new Promise(r=>setTimeout(r,100)); st.querySelector('.replay')?.click(); await new Promise(r=>setTimeout(r,250)); const b2=st.querySelector('.mx-box'); if(b2) for(let k=0;k<100&&!b2.dataset.ready;k++) await new Promise(r=>setTimeout(r,100)); st.getAnimations({subtree:true}).forEach(x=>{x.pause()});`);
+    await js(`${sel} st.scrollIntoView({block:'center',behavior:'instant'}); if(window.MX) MX._freeze(true); if(bx) for(let k=0;k<200&&!bx.dataset.ready;k++) await new Promise(r=>setTimeout(r,100)); st.querySelector('.replay')?.click(); await new Promise(r=>setTimeout(r,250)); const b2=st.querySelector('.mx-box'); if(b2) for(let k=0;k<200&&!b2.dataset.ready;k++) await new Promise(r=>setTimeout(r,100)); st.getAnimations({subtree:true}).forEach(x=>{x.pause()});`);
     const shots = []; let prev = 0; const t0 = Date.now();
     for (const t of T){
       const r = await js(`${sel} for(const m of (window.MX?MX._live:[])) if(m.box.isConnected&&st.contains(m.box)) m.adv(${t - prev}); st.getAnimations({subtree:true}).forEach(x=>{try{x.pause();x.currentTime=${t * 1000}}catch(e){}}); await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,20))); const b=st.getBoundingClientRect(); return {x:b.left+scrollX,y:b.top+scrollY,width:b.width,height:b.height,over:document.documentElement.scrollWidth-innerWidth}`);
