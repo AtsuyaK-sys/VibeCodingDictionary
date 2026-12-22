@@ -25,3 +25,5 @@
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-field-wind){ --stage-h:470px !important; } }
 .mx-s-field-cloud .mx-s-field-cap{ text-shadow:0 1px 6px rgba(0,12,24,.9), 0 0 2px rgba(0,12,24,.7); }
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-field-cloud){ --stage-h:500px !important; } }
+.mx-s-field-bz{ cursor:pointer; }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-field-bz){ --stage-h:430px !important; } }
