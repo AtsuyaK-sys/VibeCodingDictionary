@@ -1,1 +1,12 @@
 /* 波・弦・信号の動き表現集 — 計器（mx-s-meter 接頭辞） */
+@media (max-width:640px){
+  .stage:has(> .stage-inner > .mx-s-meter-sun){ --stage-h:500px !important; }
+  .stage:has(> .stage-inner > .mx-s-meter-quake){ --stage-h:460px !important; }
+  .stage:has(> .stage-inner > .mx-s-meter-crt){ --stage-h:560px !important; }
+  .stage:has(> .stage-inner > .mx-s-meter-tide){ --stage-h:640px !important; }
+  .stage:has(> .stage-inner > .mx-s-meter-ball){ --stage-h:430px !important; }
+  .stage:has(> .stage-inner > .mx-s-meter-baro){ --stage-h:560px !important; }
+  .stage:has(> .stage-inner > .mx-s-meter-ecg){ --stage-h:560px !important; }
+  .stage:has(> .stage-inner > .mx-s-meter-ppi){ --stage-h:530px !important; }
+  .stage:has(> .stage-inner > .mx-s-meter-reed){ --stage-h:560px !important; }
+}
