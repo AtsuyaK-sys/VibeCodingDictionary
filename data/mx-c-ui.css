@@ -1,1 +1,171 @@
 /* 生き物と自然の動き表現集 — UIに生かす（mx-c-ui 接頭辞） */
+.stage-inner:has(> .mx-c-ui){ display:block; }
+.mx-c-ui{ position:absolute; inset:0; display:flex; flex-direction:column; text-align:left; --fs:"Noto Sans JP","Yu Gothic UI","Hiragino Sans",sans-serif; --mo:"JetBrains Mono",Consolas,monospace; --mi:"Yu Mincho","Hiragino Mincho ProN","YuMincho",serif; }
+.mx-c-ui-app{ position:relative; flex:1; min-height:0; overflow:hidden; font-family:var(--fs); font-size:14px; line-height:1.5; font-variant-numeric:tabular-nums; }
+.mx-c-ui-app p, .mx-c-ui-app ul, .mx-c-ui-app ol, .mx-c-ui-app dl, .mx-c-ui-app dd{ margin:0; padding:0; list-style:none; word-break:auto-phrase; }
+.mx-c-ui-app button{ font:inherit; color:inherit; background:none; border:0; border-radius:0; padding:0; margin:0; cursor:pointer; text-align:inherit; touch-action:manipulation; }
+.mx-c-ui-app canvas{ display:block; }
+.mx-c-ui-bar{ display:flex; align-items:center; justify-content:space-between; gap:10px; height:34px; padding:0 12px; font:500 12px/1.3 var(--font); color:var(--muted); background:var(--surface); border-top:1px solid var(--border); }
+.mx-c-ui-bar span{ min-width:0; word-break:auto-phrase; }
+.mx-c-ui-bar button{ flex:none; min-height:26px; padding:2px 10px; font:600 12px var(--font); color:var(--text); background:none; border:1px solid var(--border-strong); border-radius:6px; cursor:pointer; }
+.mx-c-ui-ghost{ position:absolute; left:-13px; top:-13px; width:26px; height:26px; border-radius:50%; background:rgba(255,255,255,.55); border:2px solid rgba(20,22,28,.8); opacity:0; pointer-events:none; z-index:20; }
+.mx-c-ui-live, .mx-c-ui-app .vh{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-c-ui){ height:620px; } .mx-c-ui-bar{ height:44px; } }
+
+/* 1. 二度目で閉じる取り消し：生成り・赤桃・葉の緑 */
+.mx-c-ui-trap .mx-c-ui-app{ display:grid; grid-template-columns:minmax(0,1fr) 316px; background:#f2eedd; color:#2c2a1c; }
+.mx-c-ui-trap canvas{ width:100%; height:100%; min-height:0; }
+.mx-c-ui-trap .side{ display:flex; flex-direction:column; justify-content:center; padding:18px 34px 18px 0; }
+.mx-c-ui-trap .org{ font-size:13px; color:#5d5a42; }
+.mx-c-ui-trap .ttl{ font-size:27px; font-weight:900; line-height:1.3; margin:0 0 10px; }
+.mx-c-ui-trap dl div{ display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-top:1px solid #cfc9ad; } .mx-c-ui-trap dl div:last-child{ border-bottom:1px solid #cfc9ad; }
+.mx-c-ui-trap dl[data-s=shut] div:not(:last-child) dd{ text-decoration:line-through; color:#5d5a42; font-weight:500; }
+.mx-c-ui-trap dt{ color:#5d5a42; } .mx-c-ui-trap dd{ font-weight:700; }
+.mx-c-ui-trap .msg{ min-height:42px; margin:12px 0 10px; font-size:14px; } .mx-c-ui-trap .msg[data-s=prim]{ color:#a3142f; font-weight:700; }
+.mx-c-ui-trap .go{ min-height:48px; padding:6px 16px; text-align:center; font-weight:700; font-size:16px; color:#fff; background:#b3213f; border-radius:24px; } .mx-c-ui-trap .go[data-s=prim]{ background:#7d0f28; } .mx-c-ui-trap .go[data-s=shut]{ background:#47611f; }
+.mx-c-ui-trap .no{ align-self:center; min-height:36px; padding:6px 14px; margin-top:4px; font-size:14px; text-decoration:underline; text-underline-offset:4px; }
+.mx-c-ui-trap button:focus-visible{ outline:3px solid #2c2a1c; outline-offset:3px; }
+@media (max-width:640px){ .mx-c-ui-trap .mx-c-ui-app{ grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; } .mx-c-ui-trap .side{ padding:4px 18px 8px; } .mx-c-ui-trap .org{ display:none; } .mx-c-ui-trap .ttl{ font-size:21px; margin-bottom:4px; } .mx-c-ui-trap dl div{ padding:4px 0; } .mx-c-ui-trap .msg{ margin:8px 0 6px; } }
+
+/* 2. 支えをさがす空の状態：レモン色の紙・藍・朱 */
+.mx-c-ui-vine .mx-c-ui-app{ background:#fbf1b8; color:#20225c; }
+.mx-c-ui-vine canvas{ position:absolute; left:0; top:0; }
+.mx-c-ui-vine .say{ position:absolute; left:36px; top:50%; width:270px; transform:translateY(-50%); }
+.mx-c-ui-vine .org{ font-size:14px; font-weight:700; }
+.mx-c-ui-vine .ttl{ font-size:38px; font-weight:900; line-height:1.24; letter-spacing:.01em; margin:8px 0 12px; }
+.mx-c-ui-vine .txt{ max-width:15em; font-size:15px; }
+.mx-c-ui-vine .gear{ position:absolute; right:28px; top:0; bottom:0; width:292px; display:flex; flex-direction:column; justify-content:center; gap:16px; }
+.mx-c-ui-vine li button{ position:relative; display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:0 10px; width:100%; height:100px; padding:0 22px; background:#fffdf0; border-radius:4px 14px 14px 4px; }
+.mx-c-ui-vine li b{ font-size:21px; font-weight:900; } .mx-c-ui-vine li small{ font-size:13px; }
+.mx-c-ui-vine .off{ padding:7px 14px; font-weight:700; color:#fff; background:#20225c; border-radius:18px; }
+.mx-c-ui-vine .val{ display:none; text-align:right; line-height:1.2; font-weight:700; } .mx-c-ui-vine .val em{ font:900 30px/1 var(--fs); font-style:normal; margin-right:3px; letter-spacing:-.02em; } .mx-c-ui-vine .val i{ display:block; font-style:normal; font-weight:500; font-size:12px; margin-top:4px; }
+.mx-c-ui-vine li button[data-on]{ background:#20225c; color:#fffdf0; } .mx-c-ui-vine li button[data-on] .off{ display:none; } .mx-c-ui-vine li button[data-on] .val{ display:block; }
+.mx-c-ui-vine li button:focus-visible{ outline:3px solid #d63d24; outline-offset:3px; }
+@media (max-width:640px){ .mx-c-ui-vine .say{ left:20px; right:20px; top:18px; width:auto; transform:none; } .mx-c-ui-vine .ttl{ font-size:26px; margin:2px 0 4px; } .mx-c-ui-vine .ttl br:last-of-type{ display:none; } .mx-c-ui-vine .txt{ font-size:14px; max-width:none; }
+  .mx-c-ui-vine .gear{ right:-24px; width:196px; top:142px; gap:18px; } .mx-c-ui-vine li button{ height:112px; grid-template-columns:auto 1fr; gap:4px 8px; align-content:center; padding:0 14px; border-radius:4px 0 0 4px; } .mx-c-ui-vine .off, .mx-c-ui-vine .val{ grid-column:1 / -1; justify-self:start; text-align:left; } .mx-c-ui-vine .val em{ font-size:28px; } .mx-c-ui-vine li b{ font-size:18px; } }
+
+/* 3. 接続コードの見比べ：青みの灰・紺・だいだい */
+.mx-c-ui-flake .mx-c-ui-app{ display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); gap:0 30px; padding:12px 44px 12px 24px; background:#d9e2e7; color:#13202d; }
+.mx-c-ui-flake .lens{ position:relative; min-width:0; min-height:0; display:grid; place-items:center; }
+.mx-c-ui-flake .lens span{ position:absolute; bottom:4px; font-size:14px; font-weight:700; } .mx-c-ui-flake .la{ left:12px; } .mx-c-ui-flake .lb{ right:12px; }
+.mx-c-ui-flake .side{ display:flex; flex-direction:column; justify-content:center; min-width:0; }
+.mx-c-ui-flake .ttl{ font-size:26px; font-weight:900; margin-bottom:10px; }
+.mx-c-ui-flake .k{ font-size:14px; }
+.mx-c-ui-flake .code{ font:700 34px/1.2 var(--mo); letter-spacing:.06em; margin:0 0 12px; }
+.mx-c-ui-flake input{ width:100%; height:58px; box-sizing:border-box; margin-top:4px; padding:0 14px; font:700 34px/1 var(--mo); letter-spacing:.06em; color:#13202d; background:#fff; border:2px solid #13202d; border-radius:0; text-transform:uppercase; }
+.mx-c-ui-flake input[aria-invalid=true]{ border-color:#a93a0c; box-shadow:inset 0 -5px 0 #a93a0c; }
+.mx-c-ui-flake input:focus-visible, .mx-c-ui-flake button:focus-visible{ outline:3px solid #1d6fa5; outline-offset:2px; }
+.mx-c-ui-flake .cells{ display:flex; gap:0; padding-left:16px; height:22px; margin-top:4px; } .mx-c-ui-flake .cells i{ width:22.4px; text-align:center; font:700 14px/22px var(--fs); color:#1b5a3c; } .mx-c-ui-flake .cells i:nth-child(5){ margin-left:22.4px; } .mx-c-ui-flake .cells i[data-s=ng]{ color:#a93a0c; }
+.mx-c-ui-flake .msg{ min-height:42px; margin:4px 0 8px; } .mx-c-ui-flake .msg[data-s=ng]{ color:#93300a; font-weight:700; } .mx-c-ui-flake .msg[data-s=ok]{ font-weight:700; }
+.mx-c-ui-flake .row{ display:flex; align-items:center; gap:18px; }
+.mx-c-ui-flake .go{ min-width:148px; min-height:46px; text-align:center; font-weight:700; font-size:16px; color:#fff; background:#13202d; } .mx-c-ui-flake .go[aria-disabled=true]{ color:#4a5a66; background:#c1ced5; cursor:not-allowed; }
+.mx-c-ui-flake .new{ min-height:44px; text-decoration:underline; text-underline-offset:4px; }
+@media (max-width:640px){ .mx-c-ui-flake .mx-c-ui-app{ grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; gap:2px; padding:8px 16px 10px; } .mx-c-ui-flake .ttl, .mx-c-ui-flake .side > p.k{ display:none; } .mx-c-ui-flake .code{ font-size:27px; margin:0 0 2px 16px; } .mx-c-ui-flake input{ height:48px; font-size:27px; } .mx-c-ui-flake .cells i{ width:17.8px; } .mx-c-ui-flake .cells i:nth-child(5){ margin-left:17.8px; } .mx-c-ui-flake .lens span{ font-size:13px; } .mx-c-ui-flake .lb{ right:0; } .mx-c-ui-flake .go{ min-width:124px; } .mx-c-ui-flake .row{ gap:14px; } .mx-c-ui-flake .new{ white-space:nowrap; font-size:13.5px; } .mx-c-ui-flake .la{ left:0; } }
+
+/* 4. 送信の進み具合：桃色の紙に、墨青と朱の二色刷り */
+.mx-c-ui-legs .mx-c-ui-app{ display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto; background:#f7d8cd; color:#1f3a4d; }
+.mx-c-ui-legs .top{ display:grid; grid-template-columns:1fr auto; align-items:end; column-gap:20px; padding:12px 60px 8px 30px; }
+.mx-c-ui-legs .ttl{ min-height:1.25em; font-size:28px; font-weight:900; line-height:1.25; }
+.mx-c-ui-legs .st{ grid-column:1; font-size:15px; font-weight:500; min-height:23px; } .mx-c-ui-legs .st[data-s=ng]{ color:#9c2208; font-weight:700; }
+.mx-c-ui-legs .pc{ grid-column:2; grid-row:1 / 3; font-weight:900; line-height:.9; } .mx-c-ui-legs .pc b{ font-size:76px; letter-spacing:-.04em; } .mx-c-ui-legs .pc span{ font-size:26px; margin-left:4px; }
+.mx-c-ui-legs .road{ position:relative; min-height:0; }
+.mx-c-ui-legs .road p{ position:absolute; top:0; bottom:0; width:118px; display:flex; flex-direction:column; justify-content:center; align-items:center; color:#fff3ec; font-size:14px; } .mx-c-ui-legs .ga{ left:0; } .mx-c-ui-legs .gb{ right:0; }
+.mx-c-ui-legs .road p b{ font-size:22px; font-weight:900; white-space:nowrap; }
+.mx-c-ui-legs .ctl{ display:flex; align-items:center; justify-content:space-between; gap:16px; padding:10px 30px; }
+.mx-c-ui-legs .go{ min-width:150px; min-height:44px; text-align:center; font-weight:700; font-size:15px; color:#fff; background:#1f3a4d; }
+.mx-c-ui-legs .line{ display:flex; align-items:center; gap:0; } .mx-c-ui-legs .line span{ font-size:13px; margin-right:10px; }
+.mx-c-ui-legs .line button{ min-height:44px; padding:0 18px; font-weight:700; border:2px solid #1f3a4d; margin-left:-2px; } .mx-c-ui-legs .line button[aria-checked=true]{ background:#1f3a4d; color:#fff3ec; }
+.mx-c-ui-legs button:focus-visible{ outline:3px solid #9c2208; outline-offset:2px; position:relative; }
+@media (max-width:640px){ .mx-c-ui-legs .top{ padding:16px 16px 14px; } .mx-c-ui-legs .ttl{ font-size:20px; padding-right:34px; grid-column:1 / -1; } .mx-c-ui-legs .st{ font-size:14px; height:63px; margin-top:4px; align-self:start; } .mx-c-ui-legs .pc{ align-self:center; } .mx-c-ui-legs .pc{ grid-row:2; } .mx-c-ui-legs .pc b{ font-size:52px; } .mx-c-ui-legs .road p{ width:62px; font-size:12px; } .mx-c-ui-legs .road p b{ font-size:15px; } .mx-c-ui-legs .ctl{ flex-direction:column; align-items:stretch; padding:14px 16px; gap:10px; } .mx-c-ui-legs .line button{ flex:1; padding:0; text-align:center; } }
+
+/* 5. 積みすぎがくずれる予定：空色と砂色、明朝の手帳 */
+.mx-c-ui-dune .mx-c-ui-app{ display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto auto; background:#eef5f5; color:#263238; }
+.mx-c-ui-dune .top{ display:flex; align-items:baseline; gap:26px; padding:14px 60px 10px 28px; }
+.mx-c-ui-dune .ttl{ flex:none; font:700 28px/1.3 var(--mi); }
+.mx-c-ui-dune .msg{ font-size:15px; min-height:1.5em; } .mx-c-ui-dune .msg[data-s=mv]{ font-weight:700; color:#9a3412; }
+.mx-c-ui-dune .yard{ min-height:0; border-top:1px solid #263238; border-bottom:2px solid #263238; }
+.mx-c-ui-dune .days{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); }
+.mx-c-ui-dune .days li{ display:flex; align-items:baseline; gap:7px; padding:5px 10px 6px; min-width:0; } .mx-c-ui-dune .days li:first-child{ background:#263238; color:#fff6df; }
+.mx-c-ui-dune .days b{ font:700 22px/1.3 var(--mi); } .mx-c-ui-dune .days span{ font-size:13px; } .mx-c-ui-dune .days em{ margin-left:auto; font-style:normal; font-weight:700; font-size:15px; white-space:nowrap; min-height:1.5em; } .mx-c-ui-dune .days li[data-up="1"] em{ color:#fff; background:#9a3412; padding:0 6px; border-radius:3px; }
+.mx-c-ui-dune .ctl{ display:flex; align-items:center; gap:14px; padding:12px 28px; border-top:1px solid rgba(38,50,56,.3); }
+.mx-c-ui-dune .job{ display:flex; margin-right:auto; } .mx-c-ui-dune .job button{ display:flex; align-items:center; gap:8px; min-height:44px; padding:0 14px; border-bottom:3px solid transparent; } .mx-c-ui-dune .job i{ width:16px; height:16px; border-radius:50%; } .mx-c-ui-dune .job button[aria-checked=true]{ font-weight:700; border-color:#263238; }
+.mx-c-ui-dune .add{ min-height:46px; padding:0 20px; font-weight:700; font-size:15px; color:#fff6df; background:#263238; border-radius:4px; } .mx-c-ui-dune .undo{ min-height:44px; text-decoration:underline; text-underline-offset:4px; } .mx-c-ui-dune .undo[aria-disabled=true]{ color:#5d6b71; text-decoration:none; cursor:default; }
+.mx-c-ui-dune button:focus-visible{ outline:3px solid #9a3412; outline-offset:2px; }
+@media (max-width:640px){ .mx-c-ui-dune .top{ display:block; padding:14px 16px 8px; } .mx-c-ui-dune .ttl{ font-size:23px; } .mx-c-ui-dune .msg{ font-size:14px; height:42px; } .mx-c-ui-dune .days li{ display:block; padding:4px 0 6px; text-align:center; } .mx-c-ui-dune .days b{ font-size:19px; } .mx-c-ui-dune .days span{ display:none; } .mx-c-ui-dune .days em{ display:block; font-size:12px; letter-spacing:-.04em; }
+  .mx-c-ui-dune .ctl{ flex-wrap:wrap; gap:8px 16px; padding:8px 16px 12px; } .mx-c-ui-dune .job{ width:100%; display:grid; grid-template-columns:1fr 1fr; } .mx-c-ui-dune .job button{ min-height:40px; padding:0 6px; } .mx-c-ui-dune .add{ flex:1; padding:0; text-align:center; } }
+
+/* 6. 読んでいる行が動かない連絡板：白・黒・信号の黄 */
+.mx-c-ui-hover .mx-c-ui-app{ --sz:1; display:grid; grid-template-columns:minmax(0,1fr) 300px; background:#fff; color:#111; }
+.mx-c-ui-hover .view{ position:relative; overflow:hidden; border-right:3px solid #111; }
+.mx-c-ui-hover ol{ position:absolute; inset:0; }
+.mx-c-ui-hover li{ position:absolute; left:0; right:0; top:0; border-bottom:1px solid #c9c9c9; background:#fff; will-change:transform; }
+.mx-c-ui-hover li button{ display:grid; grid-template-columns:62px 104px minmax(0,1fr); align-items:center; gap:0 10px; width:100%; height:100%; padding:0 26px 0 30px; font-size:calc(15px * var(--sz)); }
+.mx-c-ui-hover li time{ font-family:var(--mo); font-size:.93em; } .mx-c-ui-hover li b{ font-weight:700; white-space:nowrap; } .mx-c-ui-hover li span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.mx-c-ui-hover li[data-new]{ background:#ededed; } .mx-c-ui-hover li[data-new]::before{ content:""; position:absolute; left:0; top:0; bottom:0; width:10px; background:#111; }
+.mx-c-ui-hover li[data-cur]{ background:#ffd400; border:0; z-index:2; } .mx-c-ui-hover li[data-cur] button{ grid-template-columns:62px minmax(0,1fr); align-content:center; gap:2px 10px; } .mx-c-ui-hover li[data-cur] span{ grid-column:1 / -1; white-space:normal; font-size:1.5em; font-weight:900; line-height:1.35; }
+.mx-c-ui-hover li button:focus-visible{ outline:4px solid #111; outline-offset:-8px; }
+.mx-c-ui-hover .eye{ position:absolute; left:0; right:0; top:0; z-index:3; pointer-events:none; } .mx-c-ui-hover .eye::before, .mx-c-ui-hover .eye::after{ content:""; position:absolute; top:50%; margin-top:-11px; border:11px solid transparent; } .mx-c-ui-hover .eye::before{ left:0; border-left:16px solid #111; } .mx-c-ui-hover .eye::after{ right:0; border-right:16px solid #111; }
+.mx-c-ui-hover .side{ display:flex; flex-direction:column; justify-content:center; gap:15px; padding:16px 24px; }
+.mx-c-ui-hover .ttl{ font-size:21px; font-weight:900; padding-right:24px; }
+.mx-c-ui-hover .ttl small{ display:block; font-size:13px; font-weight:500; }
+.mx-c-ui-hover .sw{ position:relative; display:flex; align-items:center; gap:12px; min-height:44px; font-weight:700; font-size:15px; cursor:pointer; } .mx-c-ui-hover .sw input{ position:absolute; opacity:0; width:58px; height:32px; margin:0; cursor:pointer; }
+.mx-c-ui-hover .sw i{ position:relative; flex:none; width:58px; height:32px; box-sizing:border-box; border:3px solid #111; border-radius:16px; background:#fff; } .mx-c-ui-hover .sw i::after{ content:""; position:absolute; left:4px; top:4px; width:18px; height:18px; border-radius:50%; background:#111; transition:transform .18s; } .mx-c-ui-hover .sw input:checked + i{ background:#ffd400; } .mx-c-ui-hover .sw input:checked + i::after{ transform:translateX(26px); } .mx-c-ui-hover .sw input:focus-visible + i{ outline:3px solid #0b57d0; outline-offset:3px; }
+.mx-c-ui-hover .plot canvas{ width:100%; height:74px; border-top:1px solid #111; border-bottom:1px solid #111; } .mx-c-ui-hover .plot p{ display:flex; flex-direction:row-reverse; justify-content:space-between; align-items:baseline; margin-top:4px; font-size:14px; } .mx-c-ui-hover .plot b{ font:700 24px/1.2 var(--mo); } .mx-c-ui-hover .plot b[data-s=ng]{ color:#b3170a; }
+.mx-c-ui-hover .size{ display:grid; grid-template-columns:auto minmax(0,1fr) 44px; align-items:center; gap:10px; font-size:14px; } .mx-c-ui-hover .size input{ width:100%; min-height:28px; accent-color:#111; } .mx-c-ui-hover .size output{ text-align:right; font-family:var(--mo); }
+.mx-c-ui-hover .add{ min-height:46px; text-align:center; font-weight:700; font-size:15px; color:#fff; background:#111; } .mx-c-ui-hover .add:focus-visible, .mx-c-ui-hover .size input:focus-visible{ outline:3px solid #0b57d0; outline-offset:3px; }
+@media (max-width:640px){ .mx-c-ui-hover .mx-c-ui-app{ grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; } .mx-c-ui-hover .view{ border-right:0; border-bottom:3px solid #111; } .mx-c-ui-hover li button{ grid-template-columns:48px minmax(0,1fr); padding:0 16px 0 20px; font-size:calc(14px * var(--sz)); } .mx-c-ui-hover li:not([data-cur]) b{ display:none; } .mx-c-ui-hover li[data-cur] button{ grid-template-columns:48px minmax(0,1fr); } .mx-c-ui-hover li[data-cur] span{ font-size:1.26em; }
+  .mx-c-ui-hover .side{ gap:7px; padding:8px 16px 10px; } .mx-c-ui-hover .ttl{ display:none; } .mx-c-ui-hover .plot canvas{ height:44px; } .mx-c-ui-hover .plot p{ margin-top:0; } .mx-c-ui-hover .plot b{ font-size:19px; } .mx-c-ui-hover .add{ min-height:44px; } }
+
+/* 8. 連絡帳：うす水色の地に、縦書きの紙が葉のように並ぶ */
+.mx-c-ui-mimosa .mx-c-ui-app{ display:grid; grid-template-columns:206px minmax(0,1fr); background:#e6eff4; color:#17313a; }
+.mx-c-ui-mimosa .side{ display:flex; flex-direction:column; justify-content:center; gap:14px; padding:0 0 0 26px; z-index:2; }
+.mx-c-ui-mimosa .ttl{ font-size:20px; font-weight:900; white-space:nowrap; }
+.mx-c-ui-mimosa .cnt span{ display:block; font-size:14px; } .mx-c-ui-mimosa .cnt b{ font-size:64px; font-weight:900; line-height:1; color:#0f6156; } .mx-c-ui-mimosa .cnt i{ font-style:normal; margin-left:4px; font-weight:700; }
+.mx-c-ui-mimosa .act{ display:grid; gap:8px; } .mx-c-ui-mimosa .act button{ min-height:46px; text-align:center; font-weight:700; font-size:15px; border-radius:23px; background:#0f6156; color:#fff; } .mx-c-ui-mimosa .act .undo{ background:#fff; color:#0f6156; box-shadow:inset 0 0 0 2px #0f6156; } .mx-c-ui-mimosa .act button:disabled{ background:#d3dfe4; color:#4c636b; box-shadow:none; cursor:default; }
+.mx-c-ui-mimosa .nt{ font-size:12px; color:#3f5a63; }
+.mx-c-ui-mimosa button:focus-visible{ outline:3px solid #b3400e; outline-offset:2px; }
+.mx-c-ui-mimosa .leafbox{ position:relative; min-width:0; }
+.mx-c-ui-mimosa .leaf{ position:absolute; left:34px; right:54px; top:14px; bottom:14px; transform-origin:-20px 50%; }
+.mx-c-ui-mimosa .stem{ position:absolute; left:-30px; right:14px; top:50%; height:7px; margin-top:-3.5px; border-radius:2px 6px 6px 2px; background:#1f7a6d; clip-path:polygon(0 0,100% 28%,100% 72%,0 100%); }
+.mx-c-ui-mimosa .sig{ position:absolute; z-index:3; left:-26px; top:50%; width:52px; height:12px; margin-top:-6px; border-radius:6px; background:#ffb31a; box-shadow:0 0 0 3px #fff6d8; opacity:0; }
+.mx-c-ui-mimosa .leaf ul{ position:absolute; inset:0; }
+.mx-c-ui-mimosa .leaf li{ position:absolute; left:calc(100% / 6 * var(--p) + 4px); width:calc(100% / 6 - 8px); top:0; height:calc(50% - 7px); } .mx-c-ui-mimosa .leaf li[data-u="1"]{ top:calc(50% + 7px); }
+.mx-c-ui-mimosa .leaf li button{ position:relative; width:100%; height:100%; border-radius:8px; }
+.mx-c-ui-mimosa .card{ position:absolute; inset:0; overflow:hidden; transform-origin:50% calc(100% + 5px); padding:12px 10px 10px; writing-mode:vertical-rl; border-radius:26px 26px 5px 5px; background:repeating-linear-gradient(270deg,transparent 0 34px,transparent 34px 60px,#c5dbe4 60px 61px,transparent 61px 87px),linear-gradient(270deg,transparent 34px,#d8705a 34px 35.5px,transparent 35.5px),#fff; box-shadow:0 1px 0 #b9ced7; } .mx-c-ui-mimosa li[data-u="1"] .card{ transform-origin:50% -5px; border-radius:5px 5px 26px 26px; }
+.mx-c-ui-mimosa .card b{ display:block; width:24px; line-height:20px; font-size:14px; color:#0f6156; } .mx-c-ui-mimosa .card span{ display:block; margin-right:3px; font-size:16px; line-height:26px; font-weight:500; } .mx-c-ui-mimosa .card i{ position:absolute; inset:0; background:#1f7a6d; opacity:0; }
+.mx-c-ui-mimosa li em{ position:absolute; left:0; right:0; bottom:20px; text-align:center; font-style:normal; font-size:13px; color:#3f5a63; opacity:0; } .mx-c-ui-mimosa li[data-u="1"] em{ bottom:auto; top:20px; }
+.mx-c-ui-mimosa .done{ position:absolute; right:56px; top:46px; font-size:26px; font-weight:900; line-height:1.45; color:#0f6156; opacity:0; }
+@media (max-width:640px){ .mx-c-ui-mimosa .mx-c-ui-app{ grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); }
+  .mx-c-ui-mimosa .side{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; padding:12px 14px 4px; align-items:end; } .mx-c-ui-mimosa .ttl{ grid-column:1 / -1; font-size:19px; } .mx-c-ui-mimosa .cnt b{ font-size:40px; } .mx-c-ui-mimosa .cnt span{ font-size:12px; white-space:nowrap; } .mx-c-ui-mimosa .act{ grid-template-columns:auto auto; gap:6px; } .mx-c-ui-mimosa .act button{ min-height:44px; padding:0 11px; font-size:13px; } .mx-c-ui-mimosa .nt{ display:none; }
+  .mx-c-ui-mimosa .leaf{ left:10px; right:10px; top:14px; bottom:20px; transform-origin:50% -10px; } .mx-c-ui-mimosa .stem{ left:50%; right:auto; top:-14px; bottom:10px; width:7px; height:auto; margin:0 0 0 -3.5px; clip-path:polygon(0 0,100% 0,72% 100%,28% 100%); } .mx-c-ui-mimosa .sig{ left:50%; top:-20px; width:12px; height:40px; margin:0 0 0 -6px; }
+  .mx-c-ui-mimosa .leaf li, .mx-c-ui-mimosa .leaf li[data-u="1"]{ left:0; width:calc(50% - 7px); top:calc(100% / 6 * var(--p) + 3px); height:calc(100% / 6 - 6px); } .mx-c-ui-mimosa .leaf li[data-u="1"]{ left:calc(50% + 7px); }
+  .mx-c-ui-mimosa .card{ writing-mode:horizontal-tb; padding:5px 8px 4px 14px; transform-origin:calc(100% + 5px) 50%; border-radius:20px 5px 5px 20px; background:linear-gradient(180deg,transparent 24px,#d8705a 24px 25px,transparent 25px),#fff; } .mx-c-ui-mimosa li[data-u="1"] .card{ padding:5px 12px 4px 10px; transform-origin:-5px 50%; border-radius:5px 20px 20px 5px; } .mx-c-ui-mimosa .card b{ width:auto; font-size:12px; line-height:18px; } .mx-c-ui-mimosa .card span{ margin:4px 0 0; font-size:13px; line-height:17px; }
+  .mx-c-ui-mimosa li em, .mx-c-ui-mimosa li[data-u="1"] em{ top:50%; bottom:auto; margin-top:-10px; font-size:12px; left:0; right:24px; text-align:right; } .mx-c-ui-mimosa li[data-u="1"] em{ left:24px; right:0; text-align:left; } .mx-c-ui-mimosa .done{ display:none; } }
+
+/* 7. 糸の色見本：灰白の台に、144色の糸玉 */
+.mx-c-ui-seeds .mx-c-ui-app{ display:grid; grid-template-columns:minmax(0,1.02fr) minmax(0,1fr); gap:0 26px; padding:6px 40px 6px 20px; background:#eceae5; color:#161616; }
+.mx-c-ui-seeds .disc{ min-width:0; min-height:0; display:grid; place-items:center; } .mx-c-ui-seeds .disc canvas{ cursor:pointer; }
+.mx-c-ui-seeds .side{ display:grid; grid-template-columns:minmax(0,1fr) auto; align-content:center; min-width:0; }
+.mx-c-ui-seeds .ttl{ align-self:end; font:700 30px/1.3 var(--mi); padding-bottom:8px; }
+.mx-c-ui-seeds .cnt{ font-size:17px; font-weight:700; line-height:1; } .mx-c-ui-seeds .cnt b{ display:inline-block; min-width:1.75em; text-align:right; font:400 68px/1 Bahnschrift,"DIN Alternate","Noto Sans JP",sans-serif; margin-right:6px; }
+.mx-c-ui-seeds .fam{ grid-column:1 / -1; display:grid; grid-template-columns:repeat(7,minmax(0,auto)); justify-content:space-between; margin-top:14px; border-top:2px solid #161616; border-bottom:1px solid #161616; }
+.mx-c-ui-seeds .fam button{ min-height:46px; padding:0 12px; font-size:15px; text-align:center; white-space:nowrap; } .mx-c-ui-seeds .fam button[aria-checked=true]{ color:#fff; background:#161616; font-weight:700; }
+.mx-c-ui-seeds .stk{ grid-column:1 / -1; display:flex; align-items:center; gap:10px; min-height:46px; font-size:15px; cursor:pointer; } .mx-c-ui-seeds .stk input{ width:20px; height:20px; margin:0; accent-color:#161616; }
+.mx-c-ui-seeds .sel{ grid-column:1 / -1; display:grid; grid-template-columns:84px minmax(0,1fr) 48px 48px; align-items:stretch; height:84px; margin-top:8px; background:#fff; } .mx-c-ui-seeds .sel p{ align-self:center; padding:0 14px; } .mx-c-ui-seeds .sel b{ display:block; font-size:19px; } .mx-c-ui-seeds .sel span{ font-size:14px; } .mx-c-ui-seeds .sel button{ text-align:center; font-weight:700; border-left:1px solid #cfccc4; }
+.mx-c-ui-seeds button:focus-visible, .mx-c-ui-seeds input:focus-visible{ outline:3px solid #0b57d0; outline-offset:-3px; }
+@media (max-width:640px){ .mx-c-ui-seeds .mx-c-ui-app{ grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; padding:8px 14px 12px; gap:4px; } .mx-c-ui-seeds .ttl{ font-size:21px; padding-bottom:3px; } .mx-c-ui-seeds .cnt b{ font-size:40px; } .mx-c-ui-seeds .fam{ grid-template-columns:repeat(4,minmax(0,1fr)); justify-content:stretch; margin-top:4px; } .mx-c-ui-seeds .fam button{ min-height:36px; padding:0; font-size:14px; } .mx-c-ui-seeds .stk{ min-height:36px; } .mx-c-ui-seeds .sel{ height:64px; margin-top:0; grid-template-columns:48px minmax(0,1fr) 44px 44px; } .mx-c-ui-seeds .sel p{ padding:0 10px; } .mx-c-ui-seeds .sel b{ font-size:16px; } .mx-c-ui-seeds .sel span{ font-size:12px; white-space:nowrap; letter-spacing:-.06em; } }
+
+/* 9. 森の宿の案内：夜明け前の深い緑に、若葉色のシダと細い明朝 */
+.mx-c-ui-fern .mx-c-ui-app{ background:#12241d; color:#f3efdc; font-family:var(--mi); }
+.mx-c-ui-fern .mx-c-ui-app{ isolation:isolate; } .mx-c-ui-fern canvas{ position:absolute; inset:0; } .mx-c-ui-fern .bg{ z-index:-1; }
+.mx-c-ui-fern li:focus-within{ opacity:1 !important; }
+.mx-c-ui-fern .inn{ position:absolute; right:64px; top:14px; font-size:15px; letter-spacing:.06em; }
+.mx-c-ui-fern .page{ position:absolute; left:380px; right:60px; top:50%; transform:translateY(-50%); } .mx-c-ui-fern .page .hd{ margin:0 0 18px; word-break:normal; font:400 50px/1.36 var(--mi); color:#fbf8ea; letter-spacing:0; } .mx-c-ui-fern .page .tx{ max-width:25em; font-size:17px; line-height:1.9; }
+.mx-c-ui-fern .tg{ position:absolute; left:92px; top:118px; width:196px; height:248px; border-radius:12px; } .mx-c-ui-fern .tg span{ position:absolute; left:46px; bottom:8px; min-width:134px; padding:9px 0; text-align:center; font-size:17px; border:1px solid #cfd8a0; border-radius:22px; background:#14281f; } .mx-c-ui-fern .tg:hover span{ background:#2c4a37; }
+.mx-c-ui-fern .tg[data-open="1"]{ left:170px; top:304px; width:130px; height:62px; } .mx-c-ui-fern .tg[data-open="1"] span{ left:8px; min-width:112px; }
+.mx-c-ui-fern li{ position:absolute; white-space:nowrap; } .mx-c-ui-fern li button{ display:flex; align-items:baseline; gap:14px; min-height:44px; padding:0 10px; } .mx-c-ui-fern li b{ font-weight:400; font-size:28px; line-height:44px; color:#fbf8ea; border-bottom:1px solid transparent; } .mx-c-ui-fern li span{ font-size:14px; color:#d5dcb8; } .mx-c-ui-fern li button:hover b, .mx-c-ui-fern li [aria-current] b{ border-color:#cfd8a0; }
+.mx-c-ui-fern button:focus-visible{ outline:2px solid #ffe9a0; outline-offset:2px; }
+@media (max-width:640px){ .mx-c-ui-fern .inn{ left:20px; right:auto; top:16px; font-size:14px; } .mx-c-ui-fern .page{ left:20px; right:16px; top:52px; transform:none; } .mx-c-ui-fern .page .hd{ font-size:33px; margin-bottom:10px; } .mx-c-ui-fern .page .tx{ font-size:15px; line-height:1.75; }
+  .mx-c-ui-fern .tg{ left:12px; top:290px; width:160px; height:256px; } .mx-c-ui-fern .tg[data-open="1"]{ left:44px; top:500px; width:104px; height:60px; } .mx-c-ui-fern .tg span{ left:44px; font-size:16px; } .mx-c-ui-fern .tg[data-open="1"] span{ left:6px; min-width:84px; }
+  .mx-c-ui-fern li button{ display:block; padding:0 4px; } .mx-c-ui-fern li b{ display:inline-block; font-size:23px; line-height:32px; } .mx-c-ui-fern li span{ display:block; font-size:12px; line-height:16px; } }
+
