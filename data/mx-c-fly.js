@@ -212,6 +212,65 @@ items.bat = (S) => {
     wings.forEach((w, i) => { pose(w, p - i * .008); }); patches.forEach(o => patch(o, p)); bones.forEach(f => f.forEach(x => x())); for (const z of [1, -1]) S['ear' + z].rotation.x = z * (.38 + .05 * Math.sin(p * TAU + 1));
     if (q < .5) say('打ち下ろし：指を広げ、膜がぱんと張る'); else if (q < .8) say('打ち上げ：ひじと指を畳み、膜がゆるむ'); else say('ぱっと広げて、次の一打ちへ'); };
 };
+/* ---------- 4. アホウドリ：羽ばたかずに、風の濃さの差で飛び続ける（3D） ---------- */
+const ALB_T = 9, ALB = { A:6.4, H:6.6, V:7.2 };
+// 進む向き +x、風は奥から手前（+z）。位相0＝いちばん低く、いちばん風下（手前）
+const albPath = (t, o = {}) => { const a = t / ALB_T * TAU, s = Math.sin(a), c = Math.cos(a); o.x = ALB.V * t - 2.1 * Math.sin(a * 2) * .5; o.z = ALB.A * c; o.y = .95 + ALB.H * Math.pow((1 - c) / 2, 1.15); return o; };
+const wave = (x, z, t) => { let y = 0; for (const [kx, kz, w, a] of ALB_W) y += a * Math.sin(x * kx + z * kz - w * t); return y; };
+const ALB_W = [[.1, .3, 1.05, .34], [-.12, .52, 1.5, .17], [.34, .62, 2.0, .09], [.9, 1.1, 2.9, .035]];
+items.albatross = (S) => {
+  const { T, scene, cam } = S, narrow = N(S), say = caption(S, '#1d3a3c'), bird = S.group();
+  // 海：頂点を波の式で動かし、空の色をうつし、とがった所を白くする
+  const U = { t:{ value:0 }, c:{ value:new T.Vector3() }, sd:{ value:new T.Vector4() }, sr:{ value:new T.Vector2(1, 0) } }, seaG = new T.PlaneGeometry(150, 120, 190, 150); seaG.rotateX(-PI / 2);
+  const W = ALB_W.map(([kx, kz, w, a]) => `q = p.x*${kx.toFixed(3)} + p.z*${kz.toFixed(3)} - ${w.toFixed(3)}*t; h += ${a.toFixed(3)}*sin(q); g += vec2(${kx.toFixed(3)}, ${kz.toFixed(3)})*${a.toFixed(3)}*cos(q);`).join('\n');
+  const seaM = new T.ShaderMaterial({ uniforms:U, vertexShader:`uniform float t; uniform vec3 c; varying vec3 vp; varying vec2 vg; varying float vh; void main(){ vec3 p = position + vec3(c.x, 0., 0.); float h = 0., q; vec2 g = vec2(0.); ${W} p.y = h; vp = p; vg = g; vh = h; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`,
+    fragmentShader:`uniform float t; uniform vec4 sd; uniform vec2 sr; varying vec3 vp; varying vec2 vg; varying float vh;
+    float hs(vec2 p){ p = mod(floor(p + .5), 512.); vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); } float no(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(hs(i), hs(i+vec2(1,0)), f.x), mix(hs(i+vec2(0,1)), hs(i+vec2(1,1)), f.x), f.y); }
+    void main(){ vec2 r = vec2(0.), wp = vp.xz + vec2(no(vp.xz*.35), no(vp.xz*.35 + 9.))*2.6; float am = .10, fq = 1.5; for (int i = 0; i < 7; i++){ float an = 1.57 + sin(float(i)*2.4)*.95; vec2 k = vec2(cos(an), sin(an))*fq; r += k/fq*am*cos(dot(wp, k) - t*sqrt(fq)*2.1 + float(i)*1.7); fq *= 1.55; am *= .82; } r *= .55 + .9*no(vp.xz*vec2(.22,.4) + 3.);  r *= 1. - .75*smoothstep(8., 40., length(vp - cameraPosition)); vec3 n = normalize(vec3(-vg.x*1.5 - r.x, 1., -vg.y*1.5 - r.y)), v = normalize(cameraPosition - vp); float f = pow(1. - max(0., dot(n, v)), 4.); vec3 rf = reflect(-v, n);
+      vec3 sky = mix(vec3(.93,.90,.78), vec3(.55,.70,.68), clamp(rf.y*1.7, 0., 1.)), deep = vec3(.055,.20,.20), mid = vec3(.17,.40,.37); vec3 col = mix(mix(deep, mid, clamp(vh*1.3 + .45, 0., 1.)), sky, .1 + .8*f); vec3 L = normalize(vec3(-.9, .34, -.75)); col += vec3(1.,.95,.78) * pow(max(0., dot(rf, L)), 60.) * .55;
+      float cr = smoothstep(.26, .56, vh + (no(vp.xz*vec2(.5,1.6) + vec2(0., -t*.5)) - .5)*.55), fo = cr * smoothstep(.42, .75, no(vp.xz*vec2(1.6,4.) + vec2(t*.2, -t*.9))); col = mix(col, vec3(.95,.96,.92), fo*.85); vec2 sp = vp.xz - sd.xy; sp = vec2(dot(sp, sr), dot(sp, vec2(-sr.y, sr.x))); col *= 1. - sd.z*exp(-sp.x*sp.x*.55 - sp.y*sp.y*5.); float D = length(vp - cameraPosition); col = mix(col, vec3(.86,.86,.76), smoothstep(22., 62., D)); gl_FragColor = vec4(col, 1.); }` });
+  const sea = new T.Mesh(seaG, seaM); sea.frustumCulled = false; scene.add(sea);
+  // 体：太い紡錘形。大きなくちばし
+  const wht = lin('#f7f5ee'), gry = lin('#aeb6b4'), pk = lin('#e8a878'), blk = lin('#1c2022');
+  loft(S, [[0, .98, .05, .02, .02], [.05, .93, .1, .04, .035], [.13, .76, .13, .045, .04], [.17, .7, .13, .1, .085], [.24, .56, .13, .125, .11], [.34, .36, .08, .13, .13], [.52, 0, 0, .2, .2], [.7, -.36, .01, .16, .16], [.86, -.68, .05, .07, .1], [1, -.98, .06, .012, .13]], 60, 28, (u, c, s) => u < .165 ? mix(pk, lin('#f3cfa8'), noise(u * 40) * .3 + .3) : mix(wht, gry, smooth(.86, 1, u) * .6 + smooth(.2, 1, -c) * 0), new T.MeshStandardMaterial({ vertexColors:true, roughness:.7 }), bird);
+  for (const z of [1, -1]){ const e = S.add(new T.SphereGeometry(.024, 14, 10), S.mat('#15100e', .1), bird); e.position.set(.63, .16, z * .098); const br = S.add(new T.SphereGeometry(.04, 14, 10), S.mat('#8d9694', .8), bird); br.scale.set(1.5, .5, .35); br.position.set(.645, .19, z * .094); }
+  // 翼：細長い（翼幅は体の長さの約3倍）。ひじと手首で折れ、上から見ると浅いM。先は黒い
+  const wt = (und) => tex(T, 1024, 128, (g, w, h) => { g.fillStyle = und ? '#f6f4ec' : '#f3f1e9'; g.fillRect(0, 0, w, h); const r = rng(7); for (let i = 0; i < 64; i++){ const x = i / 63 * w, pr = i > 44; g.save(); g.beginPath(); g.moveTo(x - (pr ? 60 : 16), h * .3); g.quadraticCurveTo(x - 8, h * .5, x + (pr ? 6 : 0), h * 1.02); g.lineTo(x + 16, h * 1.02); g.lineTo(x + 4, h * .3); g.closePath(); g.fillStyle = und ? (pr ? `rgba(70,72,72,${inv(44, 62, i) * .9})` : 'rgba(170,172,166,.2)') : (pr ? '#26292b' : `rgba(44,48,50,${.55 + r() * .3})`); g.fill(); g.strokeStyle = 'rgba(240,240,232,.35)'; g.lineWidth = 1.5; g.stroke(); g.restore(); }
+    if (!und){ const q = g.createLinearGradient(0, 0, w, 0); q.addColorStop(0, 'rgba(40,44,46,0)'); q.addColorStop(.35, 'rgba(40,44,46,.55)'); q.addColorStop(1, 'rgba(24,27,29,1)'); g.fillStyle = q; g.fillRect(0, 0, w, h * .5); } else { g.fillStyle = '#26292b'; g.fillRect(w * .2, 0, w * .8, h * .07); const q = g.createLinearGradient(w * .84, 0, w, 0); q.addColorStop(0, 'rgba(30,33,35,0)'); q.addColorStop(.5, 'rgba(30,33,35,.95)'); g.fillStyle = q; g.fillRect(0, 0, w, h); } });
+  const mT = wt(false), mB = wt(true), wings = [1, -1].map(z => ({ z, m:sheet(S, 40, 7, new T.MeshStandardMaterial({ map:mT, roughness:.75, side:z > 0 ? T.FrontSide : T.BackSide }), new T.MeshStandardMaterial({ map:mB, roughness:.75, side:z > 0 ? T.BackSide : T.FrontSide }), bird) }));
+  const chord = curve([[0, .4], [.2, .37], [.45, .32], [.7, .25], [.9, .15], [1, .015]]), LW = 2.05;
+  const wpt = (z, u, v, load, tuck, o) => { const r = u * LW, sweep = u < .42 ? u * .32 : .134 - (u - .42) * (.42 + tuck * .5), up = .05 + Math.sin(u * PI * .52) * (.16 + load * .1) + load * .34 * u * u * u - .1 * u, c = chord(u)[0]; o[0] = .2 + sweep * 1.1 - v * c; o[1] = .1 + up + Math.sin(v * PI) * c * .13 - v * c * .1; o[2] = z * (.1 + r * (1 - tuck * .06 * u) * (1 - load * .05 * u)); return o; };
+  // 通った跡：高い所は明るい橙、低い所は濃い青緑
+  const RN = 200, rg = new T.BufferGeometry(), RP = new Float32Array((RN + 1) * 6), RC = new Float32Array((RN + 1) * 8), RI = []; for (let i = 0; i < RN; i++) RI.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 2, i * 2 + 1, i * 2 + 3); rg.setAttribute('position', new T.BufferAttribute(RP, 3)); rg.setAttribute('color', new T.BufferAttribute(RC, 4)); rg.setIndex(RI); const rib = new T.Mesh(rg, new T.MeshBasicMaterial({ vertexColors:true, transparent:true, side:T.DoubleSide, depthWrite:false, toneMapped:false })); rib.frustumCulled = false; scene.add(rib);
+  // 風：高いほど速く、長い線。海面の近くは短く遅い
+  const WN = narrow ? 90 : 150, wm = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ color:'#fffdf4', transparent:true, opacity:.8, depthWrite:false, toneMapped:false }), WN), r = rng(21), ws = [...Array(WN)].map(() => ({ x:r() * 46, y:.5 + Math.pow(r(), .8) * 8.6, z:r() * 40 })), M = new T.Matrix4(); wm.frustumCulled = false; scene.add(wm);
+  const windAt = (y) => 3 + 5.2 * Math.log(1 + y * 1.4);
+
+  const P0 = {}, P1 = {}, P2 = {}, f = new T.Vector3(), upv = new T.Vector3(), rt = new T.Vector3(), acc = new T.Vector3(), Q = new T.Matrix4(), o3 = [0, 0, 0], hi = lin('#f08a2c'), lo = lin('#0f5e63');
+  const at = (t) => t + ALB_T * .8, look = new T.Vector3();
+  // 翼の先が水をかすめた所に残る、白い筋としぶき
+  const FN = 420, fp = new Float32Array(FN * 3), fc = new Float32Array(FN * 4), fs = [...Array(FN)].map(() => ({ life:9, x:0, y:0, z:0 })), fg = new T.BufferGeometry(); let fi = 0; fg.setAttribute('position', new T.BufferAttribute(fp, 3)); fg.setAttribute('color', new T.BufferAttribute(fc, 4));
+  const spray = new T.Points(fg, new T.PointsMaterial({ size:.17, vertexColors:true, transparent:true, depthWrite:false, toneMapped:false, map:tex(T, 32, 32, (g) => { const q = g.createRadialGradient(16, 16, 0, 16, 16, 16); q.addColorStop(0, '#fff'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 32, 32); }) })); spray.frustumCulled = false; scene.add(spray);
+  let load = 0, y = 0;
+  S.sim = (dt, t) => { pose(t); const s = Math.sign(-rt.y) || 1, tx = P0.x + rt.x * s * LW * .98, tz = P0.z + rt.z * s * LW * .98, ty = y - Math.abs(rt.y) * LW * .95, sea = wave(tx, tz, t);
+    if (ty - sea < .32 && Math.abs(rt.y) > .3) for (let i = 0; i < 4; i++){ const o = fs[fi++ % FN]; Object.assign(o, { life:0, max:1 + r() * 1.1, x:tx + (r() - .5) * .12, y:sea + .05, z:tz + (r() - .5) * .08, vx:1.6 * r(), vy:i ? .9 + r() * 1.5 : 0, vz:(r() - .5) * .6 }); }
+    for (const o of fs){ if (o.life > 5) continue; o.life += dt; o.vy -= 4.6 * dt; o.x += o.vx * dt; o.z += o.vz * dt; o.vx *= .97; o.y = Math.max(wave(o.x, o.z, t) + .05, o.y + o.vy * dt); } };
+  const pose = (t) => { const tt = at(t), e = .12; albPath(tt, P0); albPath(tt - e, P1); albPath(tt + e, P2); const ph = mod(tt / ALB_T, 1);
+    f.set(P2.x - P1.x, P2.y - P1.y, P2.z - P1.z).multiplyScalar(1 / (2 * e)); const sp = f.length(); acc.set(P2.x + P1.x - 2 * P0.x, P2.y + P1.y - 2 * P0.y, P2.z + P1.z - 2 * P0.z).multiplyScalar(1 / (e * e)); f.normalize();
+    // 傾き：曲がる力と重さの合力の向きに、背中を向ける
+    upv.set(acc.x, acc.y + 2.05, acc.z); upv.addScaledVector(f, -upv.dot(f)); load = clamp(upv.length() / 2.05 - .8, 0, 1.6); upv.normalize(); rt.crossVectors(f, upv).normalize(); Q.makeBasis(f, upv, rt); bird.quaternion.setFromRotationMatrix(Q);
+    y = P0.y; const tipY = -Math.abs(rt.y) * LW * .96; const low = wave(P0.x + rt.x * Math.sign(-rt.y) * LW, P0.z + rt.z * Math.sign(-rt.y) * LW, t); y = Math.max(y, low - tipY + .1); return ph; };
+  S.frame = (dt, t) => { const ph = pose(t), tt = at(t); bird.position.set(P0.x, y, P0.z);
+    fs.forEach((o, i) => { fp[i * 3] = o.x; fp[i * 3 + 1] = o.y; fp[i * 3 + 2] = o.z; fc.set([1, 1, .96, o.life > 5 ? 0 : clamp(1 - o.life / o.max)], i * 4); }); fg.attributes.position.needsUpdate = fg.attributes.color.needsUpdate = true;
+    const tuck = smooth(.62, .85, ph) * (1 - smooth(.93, 1, ph)); wings.forEach(w => w.m.put((u, v, o) => wpt(w.z, u, v, load + .04 * Math.sin(t * 7 + u * 4), tuck, o)));
+    for (let i = 0; i <= RN; i++){ const q = tt - i / RN * ALB_T * 1.02 - .06; albPath(q, P1); const h = clamp((P1.y - .9) / ALB.H), c = mix(lo, hi, h), a = Math.pow(1 - i / RN, .7) * .85, wd = .05 + .05 * h; RP.set([P1.x - .3, P1.y + wd, P1.z, P1.x - .3, P1.y - wd, P1.z], i * 6); RC.set([...c, a, ...c, a], i * 8); } rg.attributes.position.needsUpdate = rg.attributes.color.needsUpdate = true;
+    ws.forEach((k, i) => { const v = windAt(k.y), z = mod(k.z + v * t, 33) - 29, x = P0.x + mod(k.x - P0.x, 46) - 23, L = v * .16; near = Math.hypot(x - cam.position.x, k.y - cam.position.y, z - cam.position.z) > 7.5 ? 1 : 0; M.makeScale(.018 * near, .018 * near, L * near); M.setPosition(x, k.y, z); wm.setMatrixAt(i, M); }); wm.instanceMatrix.needsUpdate = true;
+    U.t.value = t; U.c.value.set(Math.round(P0.x / 2) * 2, 0, 0); U.sd.value.set(P0.x, P0.z - .2, clamp(1 - (y - .8) / 3.5) * .62, 0); { const l = Math.hypot(rt.x, rt.z) || 1; U.sr.value.set(rt.x / l, rt.z / l); }
+    // カメラ：手前の低い所から追う。低い切り返しは、いちばん近くを通る
+    const cz = narrow ? 13.5 : 11.4; cam.position.set(P0.x + (narrow ? 6.6 : 5.8), 2.7 + y * .3, P0.z * .62 + cz * .46); look.set(P0.x - (narrow ? .3 : 1), lerp(1.3, y, .78), P0.z * .9 - .5); cam.lookAt(look);
+    if (S.sun){ S.sun.position.set(P0.x - 5, 9, P0.z + 5); S.sun.target.position.set(P0.x, y, P0.z); }
+    if (ph > .9 || ph < .14) say('海面すれすれ：弱い風の中で向きを変える'); else if (ph < .42) say('風上へ上がる：上ほど強い風を受け取る'); else if (ph < .62) say('てっぺんで、風下へ曲がる'); else say('風下へ下りる：高さを速さに変える'); };
+};
 /*ITEMS*/
 TABS.push({ id:'fly', label:'飛ぶ', icon:'≺',
   intro:'鳥・虫・コウモリの飛び方を、<b>翼の向き・膜の張り・風の濃さ・仲間との間合い</b>から計算して動かします。羽ばたきは「上下にぱたぱた」ではありません。どこで裏返り、どこで畳み、どこが遅れて付いてくるかを見てください。',
@@ -225,6 +284,9 @@ TABS.push({ id:'fly', label:'飛ぶ', icon:'≺',
   desc:'', recipe:[], reduce:'', prompt:'', code:'' },
 { name:'コウモリの膜が張る・ゆるむ', en:'Bat Wing Membrane', wide:true, h:430, tags:['3D', '膜', '骨組み'],
   init:(el) => MX.view3(el, items.bat, { cls:'mx-c-fly-tall', cam:N(el) ? [6.4, -1.6, 5.4] : [6.6, -1.5, 4.5], target:N(el) ? [-.1, .55, 0] : [-.1, .36, 0], fov:30, fit:N(el) ? 1.2 : 1.5, orbit:false, sun:2.4, sunColor:0xfff0d0, sunAt:[5, 5, 2], env:.5, still:.45, bg:'radial-gradient(circle at 60% 38%, #fbeecb 0, #f7e2b4 21%, rgba(247,226,180,.25) 21.6%, rgba(247,226,180,0) 46%), linear-gradient(180deg, #17474c, #2e6d6a 60%, #6f9a86)', label:'月を背に飛ぶオオコウモリ。打ち下ろしで膜が張って明るく透け、打ち上げで指を畳む' }),
+  desc:'', recipe:[], reduce:'', prompt:'', code:'' },
+{ name:'アホウドリの風の乗り方', en:'Dynamic Soaring', wide:true, h:430, tags:['3D', '滑空', '風'],
+  init:(el) => MX.view3(el, items.albatross, { cls:'mx-c-fly-tall', cam:[0, 3, 12], target:[0, 2, 0], fov:40, fit:N(el) ? .95 : 1.3, orbit:false, sun:2.7, sunColor:0xfff2d6, sunAt:[-5, 9, 5], shadow:3, env:.7, still:1.8, bg:'linear-gradient(180deg, #86a8a0 0, #b9c6b2 34%, #e2dbbb 54%, #dbdabf 100%)', label:'灰緑の海の上を、翼を広げたまま、上がっては下りるアホウドリ。通った跡がS字の帯で残る' }),
   desc:'', recipe:[], reduce:'', prompt:'', code:'' },
 ] },
 ] });
