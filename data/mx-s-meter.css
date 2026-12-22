@@ -7,4 +7,5 @@
   .stage:has(> .stage-inner > .mx-s-meter-ball){ --stage-h:430px !important; }
   .stage:has(> .stage-inner > .mx-s-meter-baro){ --stage-h:560px !important; }
   .stage:has(> .stage-inner > .mx-s-meter-ecg){ --stage-h:560px !important; }
+  .stage:has(> .stage-inner > .mx-s-meter-ppi){ --stage-h:530px !important; }
 }
