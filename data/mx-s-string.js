@@ -204,6 +204,76 @@ ink.lineTo(cx + pen[0] - paper[0], cy + pen[1] - paper[1]);
 // 画面には、紙の Canvas を paper の分だけずらして貼る
 screen.drawImage(inkCanvas, paper[0], paper[1]);` });
 
+/* ---------- 4. 階段を下りるばね（2D・2色刷り） ---------- 両はしの位置と、輪の数の移り変わりから、1本のらせんを毎コマ引く */
+items.push({ name:'階段を下りるばね：輪が上から下へ流れる', en:'Slinky on Stairs', h:440, wide:true, tags:['2D', '2色刷り', 'ばね', '連なる'],
+  desc:'おもちゃのばねが階段を下ります。押す力はもういりません。<b>先の輪が次の段に着くと、残りの輪が弧の中を流れて移り、最後の輪が勢いで跳ね上がって、次の先頭になります</b>。40巻きがいまどこにあるかを、下の帯に出しました。「片方が減った分だけ、もう片方が増える」動きは、荷物やデータの引っこしを見せる場面に合います。',
+  init:(el) => MX.view2(el, (S) => {
+    const { g, w, h, dpr } = S, nar = w < 600, N = 40, R = nar ? w * .15 : h * .158, RUN = R * 2.75, RISE = R * 1.42, HS = R * .98, DX = R * .16, DY = -R * .34, T = 1.8, K = { paper:'#f4eddd', o:'#ff5a3c', b:'#22439a' };
+    const LAND = .5, OFF = .74, SPAN = 1 + LAND - OFF, QM = (1 - OFF) / SPAN;
+    // 飛んでいる端の道：前の段 → いまの段の真上 → 次の段。(0,0) はいまの段の面
+    const her = (a, va, b, vb, u) => { const u2 = u * u, u3 = u2 * u; return [0, 1].map(i => (2 * u3 - 3 * u2 + 1) * a[i] + (u3 - 2 * u2 + u) * va[i] + (3 * u2 - 2 * u3) * b[i] + (u3 - u2) * vb[i]); };
+    const P0 = [-RUN, -RISE], PM = [-R * .1, -HS - R * 1.3], P1 = [RUN, RISE], VM = [R * 3.1, -R * .25];
+    const fly = (q) => q < QM ? her(P0, [0, -R * 2.6], PM, VM.map(v => v * QM / (1 - QM) * 1.2), q / QM) : her(PM, VM, P1, [R * .2, R * 5.4], (q - QM) / (1 - QM));
+    const dirA = (q) => PI / 2 + TAU * (q < QM ? .5 * ease.inOutSine(q / QM) : .5 + .5 * ease.inOutSine((q - QM) / (1 - QM)));
+    const up = -PI / 2;
+    const state = (p) => { // p：0〜1。いまの段に積もっている輪 n0、次の段の輪 n1、飛んでいる端
+      const n0 = p < OFF ? N * .78 * (1 - ease.inOutSine(inv(.02, OFF, p))) : 0, n1 = N * .78 * ease.inOutSine(inv(LAND, 1.02, p)); return { n0, n1, air:N - n0 - n1 }; };
+    const curve = (p) => { const s = state(p), k = R * (.35 + 2.15 * Math.pow(s.air / N, .9)); let a, b, tb;
+      if (p < LAND){ a = [0, -HS * s.n0 / N]; const q = (p + 1 - OFF) / SPAN; b = fly(q); tb = dirA(q); }
+      else if (p < OFF){ a = [0, -HS * s.n0 / N]; b = [RUN, RISE - HS * s.n1 / N]; tb = PI / 2; }
+      else { a = [RUN, RISE - HS * s.n1 / N]; const q = (p - OFF) / SPAN, f = fly(q); b = [f[0] + RUN, f[1] + RISE]; tb = dirA(q); }
+      return { ...s, a, c1:[a[0], a[1] - k], c2:[b[0] - Math.cos(tb) * k, b[1] - Math.sin(tb) * k], b }; };
+    const bez = (c, u) => { const v = 1 - u, A = v * v * v, B = 3 * v * v * u, C = 3 * v * u * u, D = u * u * u, x = A * c.a[0] + B * c.c1[0] + C * c.c2[0] + D * c.b[0], y = A * c.a[1] + B * c.c1[1] + C * c.c2[1] + D * c.b[1], tx = 3 * (v * v * (c.c1[0] - c.a[0]) + 2 * v * u * (c.c2[0] - c.c1[0]) + u * u * (c.b[0] - c.c2[0])), ty = 3 * (v * v * (c.c1[1] - c.a[1]) + 2 * v * u * (c.c2[1] - c.c1[1]) + u * u * (c.b[1] - c.c2[1])), l = Math.hypot(tx, ty) || 1; return [x, y, tx / l, ty / l]; };
+    // 階段：(RUN, RISE) だけずらすと同じ絵になるので、1枚を使い回す
+    const hx = nar ? w * .42 : w * .47, hy = h * (nar ? .56 : .56), pad = RUN + 4, SW = w + pad * 2, SH = h + (RISE + 4) * 2;
+    const dots = (c, x0, y0, x1, y1, f, col, st) => { c.fillStyle = col; const a = .6, ca = Math.cos(a), sa = Math.sin(a), L = Math.hypot(x1 - x0, y1 - y0); for (let i = -L / st; i < L / st; i++) for (let j = -L / st; j < L / st; j++){ const x = (x0 + x1) / 2 + (i * ca - j * sa) * st, y = (y0 + y1) / 2 + (i * sa + j * ca) * st; if (x < x0 - st || x > x1 + st || y < y0 - st || y > y1 + st) continue; const r = f(x, y) * st * .72; if (r > .25){ c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); } } };
+    const steps = sprite(SW, SH, dpr, (c) => { c.globalCompositeOperation = 'multiply'; const WD = 5.2;
+      for (let k = -9; k < 12; k++){ const x = pad + hx - RUN * .5 + k * RUN, y = RISE + 4 + hy + k * RISE; if (x > SW + RUN || x < -RUN * 2 || y > SH + 200) continue; const ox = DX * WD, oy = DY * WD, fx = -DX * 1.7, fy = -DY * 1.7;
+        const q = (a) => { c.beginPath(); a.forEach(([X, Y], i) => i ? c.lineTo(X, Y) : c.moveTo(X, Y)); c.closePath(); };
+        q([[x + fx, y + fy], [x + RUN + fx, y + fy], [x + RUN + ox, y + oy], [x + ox, y + oy]]); c.fillStyle = 'rgba(255,90,60,.3)'; c.fill();                         // 踏む面
+        q([[x + RUN + fx, y + fy], [x + RUN + ox, y + oy], [x + RUN + ox, y + oy + RISE], [x + RUN + fx, y + fy + RISE]]); c.fillStyle = K.o; c.fill();                 // 立ち上がり
+        c.save(); q([[x + RUN + fx, y + fy], [x + RUN + ox, y + oy], [x + RUN + ox, y + oy + RISE], [x + RUN + fx, y + fy + RISE]]); c.clip(); dots(c, x + RUN + fx, y + oy, x + RUN + ox, y + fy + RISE, (X, Y) => .1 + .5 * clamp((Y - y - oy) / (RISE - oy)), K.b, nar ? 4.4 : 5.4); c.restore();
+      }
+      c.beginPath(); c.moveTo(-9, SH + 9); for (let k = -9; k < 12; k++){ const x = pad + hx - RUN * .5 + k * RUN - DX * 1.7, y = RISE + 4 + hy + k * RISE - DY * 1.7; c.lineTo(x, y); c.lineTo(x + RUN, y); } c.lineTo(SW + RUN * 9, SH * 9); c.lineTo(-9, SH * 9); c.fillStyle = K.o; c.fill();       // 手前の面は1つながり
+    });
+    const paper = sprite(w, h, dpr, (c) => { c.fillStyle = K.paper; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'multiply'; const X = nar ? w * .74 : w * .845, Y = h * (nar ? .2 : .3), Q = nar ? w * .18 : h * .22; dots(c, X - Q, Y - Q, X + Q, Y + Q, (x, y) => Math.hypot(x - X, y - Y) > Q ? 0 : .28 + .42 * clamp((y - Y + Q) / (2 * Q)), K.b, nar ? 5 : 6.5); });
+    const grain = sprite(w, h, dpr, (c) => { const R0 = rng(6); for (let i = 0; i < w * h / 34; i++){ c.fillStyle = `rgba(244,237,221,${.25 + R0() * .55})`; c.fillRect(R0() * w, R0() * h, .6 + R0() * 1.3, .6 + R0() * 1.1); } });
+    let lastP = 0;
+    S.frame = (dt, t) => {
+      const p = mod(t / T + .1, 1), c = curve(p), ox = hx - p * RUN, oy = hy - p * RISE; g.drawImage(paper, 0, 0, w, h); g.globalCompositeOperation = 'multiply'; g.drawImage(steps, -pad - p * RUN, -RISE - 4 - p * RISE, SW, SH);
+      // 影：着いている束の下は濃く、飛んでくる端の下はだんだん濃くなる
+      const shade = (x, y, k, a) => { g.globalAlpha = a; g.fillStyle = K.b; g.beginPath(); g.ellipse(ox + x + R * .18, oy + y + 2, R * k, R * k * .36, 0, 0, TAU); g.fill(); g.globalAlpha = 1; };
+      if (p < OFF) shade(0, 0, 1.12, .34); if (p > LAND) shade(RUN, RISE, 1.12, .34); else { const d = clamp(1 - (RISE - c.b[1]) / (R * 4.6)); shade(lerp(c.b[0], RUN, .6), RISE, 1.5 - .38 * d, .3 * d * d * sm(-.2 * RUN, .7 * RUN, c.b[0])); }
+      // らせん1本：下の束 → 弧 → 上の束。奥の半分は朱、手前の半分は青
+      const PT = 22, back = new Path2D(), front = new Path2D(); let bOn = false, fOn = false; const nS = p < OFF ? c.n0 : c.n1, nE = p < OFF ? c.n1 : 0, base = p < OFF ? [0, 0] : [RUN, RISE], spin = 0;
+      for (let i = 0; i <= N * PT; i++){ const n = i / PT, a = n * TAU + spin; let x, y, tx, ty; if (n < nS){ x = base[0]; y = base[1] - HS * n / N; tx = 0; ty = -1; } else if (n > N - nE){ x = RUN; y = RISE - HS * (N - n) / N; tx = 0; ty = 1; } else { const u = (n - nS) / Math.max(.001, c.air); [x, y, tx, ty] = bez(c, u); }
+        const ca = Math.cos(a) * R, sa = Math.sin(a) * R, X = ox + x - ty * ca + sa / R * DX, Y = oy + y + tx * ca + sa / R * DY - 2; if (sa >= 0){ if (bOn) back.lineTo(X, Y); else back.moveTo(X, Y); bOn = true; if (fOn){ front.lineTo(X, Y); fOn = false; } } else { if (fOn) front.lineTo(X, Y); else front.moveTo(X, Y); fOn = true; if (bOn){ back.lineTo(X, Y); bOn = false; } } }
+      g.lineCap = g.lineJoin = 'round'; g.strokeStyle = K.o; g.lineWidth = nar ? 1.5 : 2; g.stroke(back); g.save(); g.translate(1.6, -1); g.strokeStyle = K.b; g.lineWidth = nar ? 1.8 : 2.5; g.stroke(front); g.restore();
+      g.globalCompositeOperation = 'source-over'; g.drawImage(grain, 0, 0, w, h);
+      // 輪40本の居場所
+      const bw = nar ? w - 40 : 330, x0 = nar ? 20 : 32, y0 = h - (nar ? 34 : 44), st = bw / N, up0 = p < OFF ? c.n0 : 0, dn = p < OFF ? c.n1 : c.n1; g.fillStyle = K.paper; g.fillRect(x0 - 12, y0 - (nar ? 52 : 60), bw + 24, nar ? 80 : 94); for (let i = 0; i < N; i++){ const z = i < up0 ? 0 : i >= N - dn ? 2 : 1; g.fillStyle = z === 1 ? K.o : K.b; const H = z === 1 ? 10 : 18; g.fillRect(x0 + i * st, y0 + 18 - H, st * .62, H); }
+      g.font = `700 12px ${FONT}`; g.fillStyle = '#16295f'; g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.fillText(`上の段 ${Math.round(up0)}`, x0, y0 - 8); g.textAlign = 'center'; g.fillStyle = '#b52a12'; g.fillText(`空中 ${N - Math.round(up0) - Math.round(dn)}`, x0 + bw / 2, y0 - 8); g.textAlign = 'right'; g.fillStyle = '#16295f'; g.fillText(`下の段 ${Math.round(dn)}`, x0 + bw, y0 - 8);
+      say(g, nar, p < LAND - .1 ? '先の輪が、次の段へ' : p < OFF ? '残りの輪が、弧の中を流れる' : '最後の輪が、跳ね上がる', '#16295f', x0, y0 - (nar ? 44 : 50)); };
+  }, { bg:'#f4eddd', still:.95, label:'2色刷りの絵。らせんのばねが弓なりに曲がり、階段の上の段から下の段へ輪を移していく', cls:'mx-s-string-slink' }),
+  recipe:[['時間', '1段 1.8秒（本物は約0.5秒なので、約3.6倍ゆっくり）。先の輪が着く：0.9秒、最後の輪が離れる：1.33秒'], ['大きさ', '輪の半径を1として、段の奥行き 2.75・高さ 1.42、40巻きが縮んだ高さ 約1'], ['輪の数', '上の段 31 → 0、空中は最大で34、下の段 0 → 31。足すといつも40'], ['弧', '両はしの向きと、空中の輪の数で決まる曲線。輪が多いほど大きくふくらむ'], ['色', '紙 #f4eddd・朱 #ff5a3c・青 #22439a の2色。重なった所は掛け合わせで濃くなる']],
+  reduce:'弧が2つの段にかかった、いちばん大きな形の1枚で止めます。',
+  prompt:`ばねのおもちゃが階段を1段ずつ下りつづける動きを、Canvas 2D で作ってください。見た目は2色刷りの印刷物：生成りの紙 #f4eddd に、朱 #ff5a3c と青 #22439a だけを重ね塗り（multiply）で刷り、青の版を1〜2pxずらし、紙の粒をちらす。階段は少し上から見た斜めの絵で、段の面はうすい朱、立ち上がりには青い網点を重ねる。
+・ばねは40巻きのらせんを1本の線で引く。奥の半分は朱、手前の半分は青にすると、輪の立体感が出る。
+・1段は1.8秒。順番：①先の輪が弧をえがいて次の段へ飛ぶ（0〜0.9秒）②着いたら、上の段に積もった輪が1つずつほどけ、弧の中を流れて下の段に積もる ③上の段の最後の輪が離れ（1.33秒）、勢いで大きく跳ね上がる ④その輪が、止まらずに次の先頭になって飛ぶ。
+・形の決め方：毎コマ「上の段の数・空中の数・下の段の数」を決める（合計はいつも40）。上の束の上はしと、下の束の上はし（または飛んでいる端）を、出口の向きに沿った3次ベジェ曲線で結び、空中の輪をその線に直角に並べる。空中の輪が多いほど弧を大きくする。
+・飛ぶ端は、1回の飛びで1回転する。前の段から上へ離れ、いまの段の真上を通り、次の段へ上から着く。
+・画面は、ばねを追って一定の速さで斜めに動かし、階段は1段分ずらした同じ絵を使い回す。つなぎ目を見せない。
+・下に、40本の短い棒で「上の段・空中・下の段」の数を出し、輪と同じ計算で動かす。`,
+  code:`const onUpper = p < .74 ? 31 * (1 - ease(p / .74)) : 0;        // 上の段の束
+const onLower = 31 * ease(clamp((p - .5) / .52));             // 先の輪が着いてから増える
+const inAir = 40 - onUpper - onLower;                         // 合計はいつも40
+const k = R * (.35 + 2.15 * (inAir / 40) ** .9);              // 弧のふくらみ
+const arch = [a, add(a, UP, k), sub(b, endDir, k), b];        // 束の上はし a → 端 b
+for (let i = 0; i <= 40 * 22; i++){                           // らせんは1本の線
+  const n = i / 22, turn = n * 2 * Math.PI, at = coilCenter(n);  // 束の中か、弧の上
+  (Math.sin(turn) >= 0 ? back : front).lineTo(...ringPoint(at, turn));
+}` });
+
 TABS.push({ id:'string', label:'弦と振動', icon:'〰',
   intro:'張った物、つるした物、たたいた物のゆれを集めました。',
   sections:[{ title:'ゆれを見る', layout:'cards lg', items }] });
