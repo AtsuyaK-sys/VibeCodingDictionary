@@ -1,1 +1,42 @@
 /* 波・弦・信号の動き表現集 — 模様と場（mx-s-field 接頭辞） */
+.mx-s-field-cap{ position:absolute; left:24px; top:20px; margin:0; font:900 20px/1.35 "Noto Sans JP", system-ui, sans-serif; word-break:auto-phrase; text-wrap:balance; pointer-events:none; }
+.mx-s-field-lines{ touch-action:pan-y; cursor:grab; }
+.mx-s-field-lines .mx-s-field-cap{ background:#f5f2ea; padding:1px 7px 2px; margin:-1px 0 0 -7px; }
+@media (max-width:640px){
+  .mx-s-field-cap{ left:14px; top:14px; right:56px; font-size:16px; }
+  .stage:has(> .stage-inner > .mx-s-field-lines){ --stage-h:470px !important; }
+  .stage:has(> .stage-inner > .mx-s-field-moire){ --stage-h:490px !important; }
+}
+.mx-s-field-deg{ position:absolute; margin:0; transform:translate(-50%,-50%); font:700 16px/1.2 "JetBrains Mono", monospace; font-variant-numeric:tabular-nums; color:#14375e; pointer-events:none; }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-field-tile){ --stage-h:490px !important; } }
+.mx-s-field-tile .mx-s-field-cap{ background:#14375e; padding:2px 9px 3px; margin:-2px 0 0 -9px; border-radius:3px; }
+.mx-s-field-paper .mx-s-field-cap{ text-shadow:0 1px 5px rgba(4,20,36,.8); }
+.mx-s-field-marks{ position:absolute; inset:0; pointer-events:none; }
+.mx-s-field-marks svg{ position:absolute; inset:0; width:100%; height:100%; }
+.mx-s-field-marks svg > *{ opacity:0; transition:opacity .4s; }
+.mx-s-field-marks svg > .on{ opacity:1; }
+.mx-s-field-marks svg > path{ fill:#fff8e8; stroke:#5a2418; stroke-width:1.2; }
+.mx-s-field-marks svg g path{ fill:none; stroke:#7a2f1e; stroke-width:2.2; stroke-linecap:round; }
+.mx-s-field-sum{ position:absolute; left:24px; bottom:18px; margin:0; padding:4px 16px 6px; display:flex; align-items:baseline; gap:10px; font:700 14px/1.2 "Noto Sans JP", system-ui, sans-serif; color:#3b1d14; background:#fff6e2; box-shadow:2px 4px 0 rgba(4,16,30,.35); }
+.mx-s-field-sum b{ font-size:27px; font-variant-numeric:tabular-nums; }
+.mx-s-field-sum i{ font-style:normal; font-size:18px; }
+.mx-s-field-sum span:last-child b{ color:#b3361d; }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-field-paper){ --stage-h:510px !important; } .mx-s-field-sum{ left:12px; bottom:12px; padding:2px 12px 4px; gap:8px; } .mx-s-field-sum b{ font-size:22px; } }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-field-wind){ --stage-h:470px !important; } }
+.mx-s-field-cloud .mx-s-field-cap{ text-shadow:0 1px 6px rgba(0,12,24,.9), 0 0 2px rgba(0,12,24,.7); }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-field-cloud){ --stage-h:500px !important; } }
+.mx-s-field-bz{ cursor:pointer; }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-field-bz){ --stage-h:430px !important; } }
+.mx-s-field-hz{ position:absolute; left:24px; bottom:18px; margin:0; font:700 16px/1 "Noto Sans JP", system-ui, sans-serif; color:#fff4e4; pointer-events:none; }
+.mx-s-field-hz b{ font:700 46px/1 "JetBrains Mono", monospace; font-variant-numeric:tabular-nums; }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-field-sand){ --stage-h:500px !important; } .mx-s-field-hz{ left:14px; bottom:auto; top:58px; } .mx-s-field-hz b{ font-size:30px; } }
+@media (max-width:640px){ .stage-inner:has(> .mx-s-field-sand) .mx-seg button{ padding:3px 6px; font-size:12px; } }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-field-ferro){ --stage-h:520px !important; } }
+.mx-s-field-wind .mx-s-field-cap{ background:#ecb93f; padding:1px 7px 2px; margin:-1px 0 0 -7px; }
+.mx-s-field-deg{ background:#e9e1cf; padding:0 4px; border-radius:3px; }
+/* 動きを減らす設定で出る「動かす」ボタンを、左下の数字・式・物差し・拡大図に重ねない */
+.mx-s-field-paper .mx-play, .mx-s-field-sand .mx-play, .mx-s-field-cloud .mx-play, .mx-s-field-moire .mx-play, .mx-s-field-tile .mx-play{ left:auto; right:12px; }
+.mx-s-field-sand .mx-play{ bottom:126px; }
+@media (max-width:640px){ .mx-s-field-moire .mx-play, .mx-s-field-tile .mx-play{ right:auto; left:12px; } .mx-s-field-sand .mx-play{ bottom:94px; } .mx-s-field-ferro .mx-play{ bottom:136px; } }
+@media (max-width:640px){ .mx-s-field-paper .mx-play{ bottom:64px; } }
+.mx-s-field-dot{ position:absolute; left:-6px; top:-6px; width:12px; height:12px; border-radius:50%; background:#fff; box-shadow:0 0 0 2.5px #16224a; pointer-events:none; }
