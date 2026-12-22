@@ -380,6 +380,44 @@ items.whale = (el) => MX.view2(el, (S) => {
     g.restore();
   };
 }, { cls:'mx-c-swim-tall', still:2.1, label:'夕日を背に、ザトウクジラが海から跳び出す。空中で体をひねって白い腹を見せ、背中から落ちて、大きな水柱を上げる' });
+/* ---------- 9. 魚の身のかわし：Cの字に曲げ、反対へ尾を打って飛び出す（2D・高速度カメラの連続写真風） ---------- */
+items.cstart = (el) => MX.view2(el, (S) => {
+  const { g, w, h } = S, narrow = w < 600, dpr = S.dpr, TT = 7.4, SLOW = 20, T0 = .6, MS1 = 108, NC = 36, k = narrow ? 168 : h * .64, X0 = narrow ? w * .45 : w * .28, Y0 = narrow ? h * .58 : h * .5, UP = narrow ? 170 : 0, BASE = (narrow ? 118 : 46) * PI / 180, INK = [44, 50, 53], YEL = [245, 184, 0], css = (c, a = 1) => `rgba(${c.map(Math.round).join(',')},${a})`;
+  // 背骨の曲がり方（ms = 千分の1秒）。片側をいっせいに縮めてC字、つぎに反対側を頭から尾へ順に縮める
+  const io = (x) => ease.inOutSine(clamp(x)), bend = (s, ms) => { const a = ms - 7 - s * 4, b = ms - 27 - s * 18, m = clamp((s - .12) / .2) * (s > .9 ? .6 : 1); return m * (-4.6 * io(a / 17) * (1 - io(b / 11)) + 1.3 * io(b / 12) * (1 - io((b - 13) / 14)) - 1.7 * io((b - 15) / 11) * (1 - io((b - 26) / 14)) * (.4 + s) + 1.2 * io((b - 29) / 12) * (1 - io((b - 41) / 16)) * (.3 + s) - .8 * io((b - 44) / 14) * (1 - io((b - 58) / 16)) * (.3 + s)); };
+  const FW = (s) => HW(s) * .82, ms_ = [...Array(NC + 1)].map((_, i) => FW(i / NC) ** 2 + .0002), Mt = ms_.reduce((a, v) => a + v, 0), m = ms_.map(v => v / Mt);
+  const shape = (ms) => { const p = []; let th = 0, x = 0, y = 0, cx = 0, cy = 0; for (let i = 0; i <= NC; i++){ if (i){ th += bend((i - .5) / NC, ms) / NC; x -= Math.cos(th) / NC; y -= Math.sin(th) / NC; } p.push([x, y, th]); cx += m[i] * x; cy += m[i] * y; } p.forEach(q => { q[0] -= cx; q[1] -= cy; }); return p; };
+  // 体の各部が水を押した力（横向きは強く、前後は弱い）を足して、体全体の進み方と回り方を出す
+  const REC = []; { let X = 0, Y = 0, Q = 0, Px = 0, Py = 0, H = 0, s0 = shape(0); const dt = .1; for (let j = 0; j <= MS1 * 10; j++){ const s1 = shape((j + 1) * dt); let I = 0, Hs = 0; const V = s0.map((q, i) => { const vx = (s1[i][0] - q[0]) / dt, vy = (s1[i][1] - q[1]) / dt; I += m[i] * (q[0] ** 2 + q[1] ** 2); Hs += m[i] * (q[0] * vy - q[1] * vx); return [vx, vy]; }), W = (H - Hs) / I, c = Math.cos(Q), s = Math.sin(Q); let Fx = 0, Fy = 0, Tq = 0; if (j % 5 === 0) REC.push([X, Y, Q]);
+    s0.forEach((q, i) => { const bx = V[i][0] - W * q[1], by = V[i][1] + W * q[0], vx = c * bx - s * by + Px, vy = s * bx + c * by + Py, a = q[2] + Q, tx = Math.cos(a), ty = Math.sin(a), vt = vx * tx + vy * ty, vn = -vx * ty + vy * tx, ds = (i > NC * .88 ? 1.9 : 1) / NC, fn = -(18 * vn * Math.abs(vn) + .04 * vn) * ds, ft = -.08 * vt * Math.abs(vt) * ds, fx = ft * tx - fn * ty, fy = ft * ty + fn * tx; Fx += fx; Fy += fy; Tq += (c * q[0] - s * q[1]) * fy - (s * q[0] + c * q[1]) * fx; }); Px += Fx * dt; Py += Fy * dt; H += Tq * dt; X += Px * dt; Y += Py * dt; Q += W * dt; s0 = s1; } }
+  const pose = (ms) => { const q = clamp(ms, 0, MS1 - 1) * 2, i = Math.min(REC.length - 2, Math.floor(q)), [X, Y, Q] = REC[i].map((v, j) => lerp(v, REC[i + 1][j], q - i)), c = Math.cos(Q), s = Math.sin(Q), cb = Math.cos(BASE), sb = Math.sin(BASE); return shape(ms).map(p => { const x = c * p[0] - s * p[1] + X, y = -(s * p[0] + c * p[1] + Y); return [X0 + (x * cb - y * sb) * k, Y0 - (x * sb + y * cb) * k]; }); }; // 上下を返して、右へ曲がるようにする
+  const nrm = (p, i) => { const a = p[Math.max(0, i - 1)], b = p[Math.min(NC, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [-dy / l, dx / l]; }, outline = (p) => { const L = [], R = []; for (let i = 0; i <= NC; i++){ const n = nrm(p, i), W = FW(i / NC) * k; L.push([p[i][0] + n[0] * W, p[i][1] + n[1] * W]); R.push([p[i][0] - n[0] * W, p[i][1] - n[1] * W]); } return [L, R]; };
+  const bg = layer(w, h + UP, dpr, (q) => { q.translate(0, UP); const s = q.createRadialGradient(w * .5, h * .46, 20, w * .5, h * .5, Math.max(w, h) * .62); s.addColorStop(0, '#eceeea'); s.addColorStop(.6, '#dcdfda'); s.addColorStop(1, '#b9beb9'); q.fillStyle = s; q.fillRect(0, -UP, w, h + UP); q.strokeStyle = 'rgba(70,80,80,.13)'; q.lineWidth = 1; const e = k / 4; for (let x = X0 % e; x < w; x += e){ q.beginPath(); q.moveTo(x, -UP); q.lineTo(x, h); q.stroke(); } for (let y = Y0 % e - Math.ceil(UP / e) * e; y < h; y += e){ q.beginPath(); q.moveTo(0, y); q.lineTo(w, y); q.stroke(); } });
+  const GH = [0, 12, 18, 24, 34, 40, 46, 54, 64, 74, 84, 94, 104], ghosts = GH.map(ms => { const [L, R] = outline(pose(ms)); return { ms, o:[...L, ...[...R].reverse()], p:pose(ms) }; });
+  const PH = [[0, '横から水がゆれる'], [7, 'Cの字に曲がる'], [31, '尾を反対へ打つ'], [58, '泳いで離れる']], phase = (ms) => PH.reduce((a, p, i) => ms >= p[0] ? i : a, 0), RX = narrow ? 16 : 40, RW = w - RX * 2, RY = h - 28, rx = (ms) => RX + ms / 100 * RW;
+  S.frame = (dt, t) => {
+    const u = mod(t, TT), raw = (u - T0) * SLOW, ms = clamp(raw, 0, 100), out = inv(TT, TT - .5, u), inn = inv(0, .3, u), p = pose(raw > 0 ? Math.min(raw, MS1 - 1) : 0); g.save(); if (narrow) g.translate(0, clamp(h * .3 - p[Math.round(NC * .4)][1], 0, UP)); g.drawImage(bg, 0, -UP, w, h + UP); g.lineJoin = g.lineCap = 'round';
+    // 左からとどく水のゆれ
+    if (raw > -6 && raw < 26){ const h0 = pose(0)[8], sx = h0[0] - k * .95, sy = h0[1] + k * .28; for (let i = 0; i < 3; i++){ const q = (raw + 6 - i * 2.6) / 14; if (q <= 0 || q > 1) continue; g.strokeStyle = css(INK, .55 * (1 - q)); g.lineWidth = 3 * (1 - q) + .6; g.beginPath(); g.arc(sx, sy, k * 1.05 * q, -1.0, .55); g.stroke(); } }
+    // 通ってきた形を、その場に残す
+    for (const G of ghosts){ if (raw < G.ms + 2) continue; const a = out * clamp((raw - G.ms - 2) / 4); smooth(g, G.o, true); g.fillStyle = css(INK, .13 * a); g.fill(); g.strokeStyle = css(INK, .42 * a); g.lineWidth = 1; g.stroke(); smooth(g, G.p, false); g.strokeStyle = css([196, 140, 0], .75 * a); g.lineWidth = 1.4; g.stroke(); }
+    g.globalAlpha = Math.min(out, inn); const [L, R] = outline(p), o = [...L, ...[...R].reverse()];
+    // 胸びれ：かわす間は体にたたむ
+    { const fold = track([[0, .95], [7, .95], [16, .16, ease.inOutSine], [88, .16], [104, .7]], Math.max(0, raw)), i = 9; for (const e of [1, -1]){ const n = nrm(p, i), b = [p[i][0] + n[0] * e * FW(i / NC) * k * .9, p[i][1] + n[1] * e * FW(i / NC) * k * .9], tx = -n[1], ty = n[0], bx = p[i + 1][0] - p[i][0], by = p[i + 1][1] - p[i][1], sg = Math.sign(tx * bx + ty * by) || 1, vx = n[0] * e * Math.sin(fold) + tx * sg * Math.cos(fold), vy = n[1] * e * Math.sin(fold) + ty * sg * Math.cos(fold), l = k * .13; g.beginPath(); g.moveTo(...b); g.quadraticCurveTo(b[0] + vx * l * .7 - vy * l * .32, b[1] + vy * l * .7 + vx * l * .32, b[0] + vx * l, b[1] + vy * l); g.quadraticCurveTo(b[0] + vx * l * .7 + vy * l * .32, b[1] + vy * l * .7 - vx * l * .32, ...b); g.fillStyle = css(INK, .34); g.fill(); g.strokeStyle = css(INK, .7); g.lineWidth = 1; g.stroke(); } }
+    smooth(g, o, true); g.fillStyle = css(INK); g.fill();
+    // 縮んでいる側の筋肉を黄色く。力の強さは、背骨の曲がりの強さ
+    for (let i = 6; i < NC - 4; i++){ const s = (i + .5) / NC, v = bend(s, Math.max(0, raw)), a = clamp(Math.abs(v) / (v < 0 && raw < 45 ? 3.6 : 1.3)); if (a < .06) continue; const E = v > 0 ? L : R, q = (j, f) => [lerp(p[j][0], E[j][0], f), lerp(p[j][1], E[j][1], f)], c = (i + 1) / NC > .8 ? inv(NC - 4, NC - 8, i) : 1; g.beginPath(); g.moveTo(...q(i, .16)); g.lineTo(...q(i + 1, .16)); g.lineTo(...q(Math.min(NC, i + 2), .52)); g.lineTo(...q(i + 1, .88)); g.lineTo(...q(i, .88)); g.lineTo(...q(i + 1, .52)); g.closePath(); g.fillStyle = css(mix(INK, YEL, a * c)); g.fill(); }
+    // うろこの節・背すじ・目
+    g.strokeStyle = 'rgba(16,20,22,.55)'; g.lineWidth = 1; g.beginPath(); for (let i = 7; i < NC - 4; i++) for (const E of [L, R]){ const q = (j, f) => [lerp(p[j][0], E[j][0], f), lerp(p[j][1], E[j][1], f)]; g.moveTo(...q(i, .1)); g.lineTo(...q(i + 1, .52)); g.lineTo(...q(i, .92)); } g.stroke(); smooth(g, p.slice(2), false); g.strokeStyle = '#12171a'; g.lineWidth = Math.max(2.4, k * .016); g.stroke();
+    for (const E of [L, R]){ const i = 3, c = [lerp(p[i][0], E[i][0], .78), lerp(p[i][1], E[i][1], .78)]; g.beginPath(); g.arc(...c, k * .022, 0, TAU); g.fillStyle = '#0d1113'; g.fill(); g.strokeStyle = '#cfd3cd'; g.lineWidth = 1.2; g.stroke(); }
+    // 背骨を走る合図
+    if (raw > 3 && raw < 10){ const q = clamp((raw - 3) / 6) * (NC - 6) + 3, i = Math.floor(q), a = p[i], b = p[Math.min(NC, i + 1)]; smooth(g, p.slice(3, Math.max(5, i + 1)), false); g.strokeStyle = css(YEL); g.lineWidth = 3; g.stroke(); g.beginPath(); g.arc(lerp(a[0], b[0], q - i), lerp(a[1], b[1], q - i), 5.5, 0, TAU); g.fillStyle = css(YEL); g.fill(); g.strokeStyle = css(INK); g.lineWidth = 1.4; g.stroke(); }
+    g.restore();
+    // 時間の目盛り
+    g.fillStyle = 'rgb(38,43,46)'; g.fillRect(0, h - 66, w, 66); const cur = phase(ms), segE = (i) => PH[i + 1]?.[0] ?? 100; PH.forEach((q, i) => { g.fillStyle = i === cur ? '#f5b800' : '#6d777a'; g.fillRect(rx(q[0]) + 1, RY - 3, rx(segE(i)) - rx(q[0]) - 2, 5); }); g.strokeStyle = '#aab2b2'; g.lineWidth = 1; g.beginPath(); for (let i = 0; i <= 100; i += 5){ g.moveTo(rx(i), RY + 5); g.lineTo(rx(i), RY + (i % 20 ? 9 : 13)); } g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(rx(ms), RY + 3); g.lineTo(rx(ms) - 6, RY - 9); g.lineTo(rx(ms) + 6, RY - 9); g.closePath(); g.fill();
+    say(g, PH[cur][1], RX, h - 49, '#f8d45a', null, 14); const s = `${Math.round(ms)} / 1000秒`; g.font = `700 14px ${FONT}`; g.fillStyle = '#f2f4f1'; g.textAlign = 'right'; g.fillText(s, w - RX, h - 48.5); g.textAlign = 'left';
+  };
+}, { cls:'mx-c-swim-tall', still:1.9, label:'真上から見た小さな魚。横から水のゆれがとどくと、体をCの字に曲げ、尾を反対へ打って飛び出す。通った形が、連続写真のように残る' });
 /*NEXT*/
 
 TABS.push({ id:'swim', label:'泳ぐ', title:'泳ぐ：水を後ろへ送る、体の使い方', lead:'x', sections:[
@@ -392,5 +430,6 @@ TABS.push({ id:'swim', label:'泳ぐ', title:'泳ぐ：水を後ろへ送る、�
 { name:'タツノオトシゴの、背びれの波', en:'Seahorse Dorsal Fin', wide:true, h:400, init:items.seahorse, tags:['3D'], desc:'x', recipe:[], reduce:'x', prompt:'x', code:'x' },
 { name:'群れが裂けて、後ろで閉じる', en:'Fountain Effect', wide:true, h:420, init:items.school, tags:['3D'], desc:'x', recipe:[], reduce:'x', prompt:'x', code:'x' },
 { name:'ザトウクジラの、跳んで落ちる重さ', en:'Whale Breach', wide:true, h:420, init:items.whale, tags:['3D'], desc:'x', recipe:[], reduce:'x', prompt:'x', code:'x' },
+{ name:'魚の身のかわし、Cの字の跳ね', en:'C-start Escape', wide:true, h:420, init:items.cstart, tags:['3D'], desc:'x', recipe:[], reduce:'x', prompt:'x', code:'x' },
 ] } ] });
 })();
