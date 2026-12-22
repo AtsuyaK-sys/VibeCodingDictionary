@@ -92,9 +92,9 @@ I.push({ sec:0, name:'2台のロボットの受け渡し', en:'Robot-to-robot ha
       [['A', '#b5371f', [[.35, 2.9], [3.45, 6.35]]], ['B', '#5b5647', [[0, 1.1], [2.3, 6.5], [6.75, 7.2]]]].forEach(([n, col, r], i) => { const y = 20 + i * 18; c.fillStyle = col; c.fillText(n, x, y); c.globalAlpha = .22; c.fillRect(x + 16, y - 5, w, 10); c.globalAlpha = 1; r.forEach(([a, b]) => c.fillRect(x + 16 + a / X * w, y - 5, (b - a) / X * w, 10)); });
       c.fillStyle = '#20302c'; c.fillRect(x + 16 + 3.45 / X * w, 49, 1.55 / X * w, 2); c.fillText('同じ速さで動く', x + 16 + 3.45 / X * w, 62); c.fillRect(x + 15 + u * w, 11, 2, 36); c.restore(); };
   }, { cam:[.7, 2.3, 6.4], target:[0, 1.02, .25], fov:25, floor:.26, shadow:5, sunAt:[-3, 7, 5], bg:'linear-gradient(#c3d0ca, #e7ebe2 58%, #cfd6cb)', still:4.1, label:'赤いロボットが金色の部品を差し出し、白いロボットと並んで動きながら受け渡す' }),
-  recipe:[['時間','1回 7.2秒。A が中央で待つ 0.55秒・並んで動く 1.55秒'], ['順番','並んで動く間に B が閉じ、0.15秒あけて A が開く'], ['加減速','どの移動も S字（0.6〜1.7秒）。前の移動が終わる 0.15〜0.7秒前に次を重ね、角を丸くする'], ['持つ位置','部品の中心から上下に 17cm ずつ']],
+  recipe:[['時間','1回 7.2秒。A が中央で待つ 0.55秒・並んで動く 1.55秒'], ['順番','並んで動く間に B が閉じ、0.15秒あけて A が開く'], ['加減速','どの移動も S字（0.6〜1.7秒）。前の移動が終わる 0.15〜0.55秒前に次を重ね、角を丸くする'], ['持つ位置','部品の中心から上下に 17cm ずつ']],
   reduce:'2台が同じ部品を持っている、受け渡しの瞬間の1枚で止めます。',
-  prompt:'three.js で、2台の6軸ロボットが部品を受け渡す3D見本を作ってください。\n・左は朱色（#d2452a）、右は生成り色（#f0ebdf）。関節は黒に近い灰、部品は真ちゅう色（#d9a441・金属）。背景は明るい灰緑で、床にやわらかい影。\n・逆運動学は2段で解く。①手先の位置から手首の中心を求め、腰の回転＋2本の骨の余弦定理で腕の3軸、②残りの向きを手首の3軸（ひねり・曲げ・ひねり）に分ける。手首の答えは2つあるので、前の姿勢に近い方を選ぶ。\n・1回 7.2秒。①Aが上からつかむ → 部品を縦に起こしながら中央へ → 0.55秒待つ。②Bが横から近づき、直前で減速して止まる。③2台がまったく同じ速さで、上・奥へ 1.55秒並んで動く。その間にBの指が閉じ、0.15秒後にAの指が開く。④Aはまっすぐ後ろへ抜けてから戻る。Bは右の台に寝かせて置く。\n・どの移動もS字の加減速（加速度も急に変えない）。1つの移動が終わる 0.15〜0.3秒前に次の移動を足し合わせて始め、角を丸くつなぐ。待っている間は完全に止める。\n・左上に、2台の「動く・待つ」を2段の帯で見せ、今の時刻に縦線を出す。動きを減らす設定では、2台とも部品を持っている瞬間で止める。',
+  prompt:'three.js で、2台の6軸ロボットが部品を受け渡す3D見本を作ってください。\n・左は朱色（#d2452a）、右は生成り色（#f0ebdf）。関節は黒に近い灰、部品は真ちゅう色（#d9a441・金属）。背景は明るい灰緑で、床にやわらかい影。\n・逆運動学は2段で解く。①手先の位置から手首の中心を求め、腰の回転＋2本の骨の余弦定理で腕の3軸、②残りの向きを手首の3軸（ひねり・曲げ・ひねり）に分ける。手首の答えは2つあるので、前の姿勢に近い方を選ぶ。\n・1回 7.2秒。①Aが上からつかむ → 部品を縦に起こしながら中央へ → 0.55秒待つ。②Bが横から近づき、直前で減速して止まる。③2台がまったく同じ速さで、上・奥へ 1.55秒並んで動く。その間にBの指が閉じ、0.15秒後にAの指が開く。④Aはまっすぐ後ろへ抜けてから戻る。Bは右の台に寝かせて置く。\n・どの移動もS字の加減速（加速度も急に変えない）。1つの移動が終わる 0.15〜0.55秒前に次の移動を足し合わせて始め、角を丸くつなぐ。待っている間は完全に止める。\n・左上に、2台の「動く・待つ」を2段の帯で見せ、今の時刻に縦線を出す。動きを減らす設定では、2台とも部品を持っている瞬間で止める。',
   code:'// 移動の足し算：時間が重なった所が、丸い角になる\nconst pos = (t) => moves.reduce((p, [t0, t1, d]) => p.add(d.clone().multiplyScalar(sCurve((t - t0) / (t1 - t0)))), start.clone());\n\n// 手首の中心 = 手先 − 手先の向き × 手の長さ\nconst wc = tcp.clone().addScaledVector(toolDir, -D6);\nconst q1 = Math.atan2(-wc.z, wc.x);                 // 腰\nconst { a, b } = ik2(0, 0, r - A1, wc.y - H, L1, L2);  // 肩・ひじ\nconst R = quat(q1, b).invert().multiply(toolQuat);     // 残り → 手首の3軸' });
 
 /* ---- 2. デルタロボット ---- */
@@ -167,7 +167,7 @@ I.push({ sec:0, name:'コンベヤの合流と間隔の調整', en:'Conveyor mer
     const slots = L.map(l => mk('rect', { x:-l / 2 - 4, y:-TH / 2 - 4, width:l + 8, height:TH + 8, rx:3, fill:'none', stroke:'#ffd98a', 'stroke-width':2, 'stroke-dasharray':'7 5' }, svg));
     const cargo = L.map((l, i) => { const g = mk('g', {}, svg), c = lane[i]; mk('rect', { x:-l / 2 + 4, y:-TH / 2 + 6, width:l, height:TH, fill:'#000', opacity:.28 }, g); mk('rect', { x:-l / 2, y:-TH / 2, width:l, height:TH, rx:2, fill:COL[c] }, g); mk('rect', { x:-l / 2, y:-4.5 * k, width:l, height:9 * k, fill:TAPE[c], opacity:.85 }, g); mk('rect', { x:l / 2 - 17 * k, y:-TH / 2 + 4 * k, width:12 * k, height:9 * k, fill:'#fff', opacity:.9 }, g); mk('path', { d:`M${-l / 2} ${TH / 2 - 1.5}H${l / 2}`, stroke:'#000', 'stroke-opacity':.18, 'stroke-width':3 }, g); return g; });
     // 凡例
-    const lg = mk('g', { 'font-size':12.5, 'font-weight':700, 'font-family':'"Noto Sans JP", sans-serif', fill:'#3a3227' }, svg), ly = h - 12; [['#c8472d', '速める'], ['#2f6690', '遅らせる']].forEach(([c, s], i) => { mk('rect', { x:12 + i * 72, y:ly - 11, width:13, height:13, fill:c }, lg); mk('text', { x:30 + i * 72, y:ly }, lg).textContent = s; }); mk('rect', { x:166, y:ly - 11, width:18, height:12, rx:2, fill:'none', stroke:'#8a5a00', 'stroke-width':2, 'stroke-dasharray':'4 3' }, lg); mk('text', { x:190, y:ly }, lg).textContent = '予約した枠';
+    const lg = mk('g', { 'font-size':12.5, 'font-weight':700, 'font-family':'"Noto Sans JP", sans-serif', fill:'#3a3227' }, svg), ly = h - 12, st = MX.still(), lx = st ? (w < 400 ? 122 : w - 268) : 12, up2 = st && w < 400; [['#c8472d', '速める'], ['#2f6690', '遅らせる']].forEach(([c, s], i) => { mk('rect', { x:lx + i * 72, y:ly - 11 - (up2 ? 18 : 0), width:13, height:13, fill:c }, lg); mk('text', { x:lx + 18 + i * 72, y:ly - (up2 ? 18 : 0) }, lg).textContent = s; }); mk('rect', { x:lx + (up2 ? 0 : 154), y:ly - 11, width:18, height:12, rx:2, fill:'none', stroke:'#8a5a00', 'stroke-width':2, 'stroke-dasharray':'4 3' }, lg); mk('text', { x:lx + (up2 ? 24 : 178), y:ly }, lg).textContent = '予約した枠';
     const chev = (x0, x1, sp, ph, s) => { let d = ''; for (let x = x0 + mod(ph, sp) - sp; x < x1; x += sp) if (x > x0 + 2 && x < x1 - s) d += `M${x.toFixed(1)} ${-s}l${s} ${s}l${-s} ${s}`; return d; };
     const mix = (v) => { const c = v > 0 ? [200, 71, 45] : [47, 102, 144], q = clamp((Math.abs(v) - .1) * 3), b = [47, 54, 58]; return `rgb(${b.map((n, i) => Math.round(lerp(n, c[i], q)))})`; };
     const T0 = LOOP * 1; 
@@ -194,7 +194,7 @@ I.push({ sec:1, name:'立体自動倉庫のクレーン', en:'Storage & retrieva
   desc:'走行と昇降を同時に始めて同時に着き、止まってから腕を伸ばします。<b>「急加速」に切り替えると、背の高い柱が揺れ残り、揺れが収まるまで腕を出せません</b>。速い動きより、静かに止まる動きの方が早く終わることが、その場で比べられます。',
   tags:['2D', 'Canvas', 'S字の加減速', '比べる'], wide:true, h:380,
   init:(el) => { let st = null; const stop = MX.view2(el, (S) => {
-    const { g, w, h } = S, nar = w < 520, CW = nar ? 36 : 50, rows = nar ? 6 : 6, x0 = nar ? 46 : 92, foot = 34, topY = 30, CH = (h - foot - topY - 12) / rows, cols = Math.floor((w - x0 - 14) / CW), RH = CH * rows, by = h - foot, R = MX.rng(5);
+    const { g, w, h } = S, nar = w < 520, CW = nar ? 36 : 50, rows = nar ? 6 : 6, x0 = nar ? 72 : 92, foot = 34, topY = 30, CH = (h - foot - topY - 12) / rows, cols = Math.floor((w - x0 - 14) / CW), RH = CH * rows, by = h - foot, R = MX.rng(5);
     const NAVY = '#1d3140', COL = ['#e3a535', '#c84f2c', '#f4ecd9', '#5e938c'], DK = ['#b98426', '#9c3b1f', '#cfc5ae', '#44716b'];
     const cx = (c) => x0 + (c + .5) * CW, cy = (r) => by - (r + .5) * CH, bw = CW * .8, bh = CH * .7;
     const cell = [...Array(cols * rows)].map((_, i) => R() < .66 ? Math.floor(R() * 4) : -1), at = (c, r) => c + r * cols;
@@ -227,7 +227,7 @@ I.push({ sec:1, name:'立体自動倉庫のクレーン', en:'Storage & retrieva
       // クレーン：柱は根元が台車に固定され、上ほど大きくしなる
       const X = q.x, Yt = topY - 16, Yb = by + 2, H = Yb - Yt, bend = (y) => { const z = clamp((Yb - y) / H); return q.e * 1.0 * (3 * z * z - z * z * z) / 2; }, mw = nar ? 7 : 11, off = CW * .7;
       const mast = (dx) => { g.beginPath(); for (let i = 0; i <= 16; i++){ const y = lerp(Yb, Yt, i / 16); g.lineTo(X + dx - mw / 2 + bend(y), y); } for (let i = 16; i >= 0; i--){ const y = lerp(Yb, Yt, i / 16); g.lineTo(X + dx + mw / 2 + bend(y), y); } g.closePath(); };
-      g.fillStyle = 'rgba(14,26,34,.55)'; g.beginPath(); for (let i = 0; i <= 16; i++){ const y = lerp(by - 3, by - RH - 5, i / 16); g.lineTo(X - off + bend(y), y); } for (let i = 16; i >= 0; i--){ const y = lerp(by - 3, by - RH - 5, i / 16); g.lineTo(X + off + bend(y), y); } g.fill();
+      g.save(); g.beginPath(); g.rect(x0 - 5, 0, cols * CW + 10, h); g.clip(); g.fillStyle = 'rgba(14,26,34,.55)'; g.beginPath(); for (let i = 0; i <= 16; i++){ const y = lerp(by - 3, by - RH - 5, i / 16); g.lineTo(X - off + bend(y), y); } for (let i = 16; i >= 0; i--){ const y = lerp(by - 3, by - RH - 5, i / 16); g.lineTo(X + off + bend(y), y); } g.fill(); g.restore();
       if (isR && q.d <= .5 && s === 'getB'){ const c = cell[at(...J)]; if (c >= 0) box(cx(J[0]), cy(J[1]) + CH * .06, c, .92, false); }
       g.fillStyle = '#0004'; g.save(); g.translate(7, 5); mast(-off); g.fill(); mast(off); g.fill(); g.restore();
       for (const d of [-off, off]){ mast(d); g.fillStyle = '#f7f0df'; g.fill(); mast(d); g.save(); g.clip(); g.fillStyle = '#d9ceb5'; for (let i = 0; i <= 16; i++){ const y = lerp(Yb, Yt, i / 16); g.fillRect(X + d + bend(y) + mw * .12, y - H / 16 - 1, mw * .5, H / 16 + 2); } g.restore(); }
@@ -239,8 +239,7 @@ I.push({ sec:1, name:'立体自動倉庫のクレーン', en:'Storage & retrieva
       if (q.hold){ const tx = clamp(X + bt + (X > w * .6 ? -off - 100 : off + 16), 6, w - 100); g.fillStyle = '#fff8e6'; g.fillRect(tx, Yt + 8, 90, 24); g.fillStyle = '#a3371a'; g.font = '700 13px "Noto Sans JP", sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText('揺れ待ち', tx + 45, Yt + 20); }
       g.fillStyle = '#3b3223'; g.font = '700 13px "Noto Sans JP", sans-serif'; g.textAlign = 'right'; g.textBaseline = 'alphabetic'; g.fillText(q.lap ? `前の1往復 ${q.lap.toFixed(1)}秒` : '入庫 → 出庫 を1往復で', w - 12, h - 5);
     };
-    S.reset = () => {};
-  }, { bg:'#e9dfc6', still:2.6, label:'棚の前を走るクレーンが、箱を棚に入れ、別の箱を取り出して戻る' }); st = MX.panel(el, [['k', '加減速', ['S字でなめらかに', '急に加速・急に停止'], 0]]); return stop; },
+      }, { bg:'#e9dfc6', still:2.6, label:'棚の前を走るクレーンが、箱を棚に入れ、別の箱を取り出して戻る' }); st = MX.panel(el, [['k', '加減速', ['S字でなめらかに', '急に加速・急に停止'], 0]]); return stop; },
   recipe:[['加減速','S字：加速 1.24秒のうち、立ち上がり .62秒＝柱の揺れの周期と同じ。急：加速 .93秒・いきなり最大'], ['柱の揺れ','周期 .62秒・減衰比 .055。しなりは根元 0、上ほど大きい'], ['腕','伸ばす .4秒 → 受け渡し → 縮める .4秒。揺れが 1.1px 未満になってから出す'], ['道筋','走行と昇降は同時に始め、長くかかる方に合わせて同時に着く']],
   reduce:'箱を持って移動している途中の1枚で止めます。加減速の比較は「▶ 動かす」で見られます。',
   prompt:'Canvas 2D で、立体自動倉庫のクレーンを正面から見た見本を作ってください。\n・昔のポスターのような平らな絵。背景は砂色（#e9dfc6）、棚は紺（#1d3140）、箱は からし・れんが・生成り・青緑の4色。クレーンは白い2本の柱と、れんが色の台車・昇降台。\n・1往復で2つの仕事をする：左下の入口で箱を受け取る → 空いている棚へ入れる → 別の棚の箱を取る → 入口へ戻る。行き先のマスは白い枠で先に示す。\n・走行と昇降は同時に始め、時間のかかる方に合わせて同時に着く（道が斜めの1本の線になる）。止まってから腕を 0.4秒で伸ばし、0.4秒で縮める。箱は奥へ入るほど少し小さく・暗くする。\n・柱は「根元の加速で振られるばね」として計算する（周期 0.62秒、減衰比 0.055）。しなりは根元で 0、上ほど大きい。昇降台も柱と一緒に揺れる。\n・ボタンで加減速を切り替える。①S字：加速の立ち上がりを柱の周期と同じ 0.62秒にして、揺れを残さない。②急：いきなり最大の加速。揺れが 1px ほどに収まるまで腕を出さず、「揺れ待ち」と出す。\n・右下に前の1往復の秒数を出し、2つを比べられるようにする。',
@@ -445,7 +444,7 @@ I.push({ sec:2, name:'4色が重なる輪転印刷', en:'Web press & colour regi
       const cu = d / L - uAt(XE) - (.1 * PI / 2 + Y - .1 - .72) / L, cf = mod(cu, 1); cut.forEach((g, i) => { g.rotation.z = (i ? 1 : -1) * cf * TAU; });
       sheets.forEach((s, i) => { const a = cf + i, tm = a * L / V, k = go(tm, 0, .55, .5, .4), x = XE + .25 + L * .34 + bv * tm + .3 * k; s.visible = x < XE + 3.6; const f = 1 - k; s.position.set(x - f * .55, .29 + .012 * 0 + L / 2 * Math.sin(.075) + f * .22, 0); s.rotation.z = .075 - f * .62; });
     };
-    if (S.w < 520){ S.cam.position.set(6.2, 6.6, 5.4); S.cam.fov *= .8; S.cam.updateProjectionMatrix(); }
+    if (S.w < 520){ S.cam.position.set(6.0, 6.6, 5.6); S.cam.fov *= .7; S.cam.updateProjectionMatrix(); }
   }, { cam:[1.5, 6.3, 6.4], target:[.42, 1.1, .1], fov:31, fit:2.4, floor:.24, shadow:6.4, sunAt:[3, 9, 5], bg:'linear-gradient(#e9ddc7, #f6efe1 60%, #ddd0b8)', still:1.2, label:'白い紙が4つの印刷機を通り、藍・紅・黄・墨の順に色が重なって、新聞の絵になる' }); st = MX.panel(el, [['e', '見当のずれ', 0, 16, 1, 0, v => v ? v + ' 画素' : 'ぴったり']], (s) => { if (api) api(s.e); }); return stop; },
   recipe:[['速さ','紙 毎秒 1.25・1枚の絵の長さ 1.72。1.38秒で1枚'], ['胴の大きさ','半径 ＝ 絵の長さ ÷ 6.28 ＝ 0.274。1回転でちょうど1枚'], ['順番','藍 → 紅 → 黄 → 墨。間隔 1.95'], ['断裁','絵の切れ目が来た瞬間に刃が合う。受けのベルトは紙の 1/4.2 の速さで、うろこのように重なる']],
   reduce:'4色が左から右へ重なっていく1枚で止めます。ずれのつまみは使えます。',
@@ -455,7 +454,7 @@ I.push({ sec:2, name:'4色が重なる輪転印刷', en:'Web press & colour regi
 /* ---- 9. 四足ロボットの踏みとどまり ---- */
 I.push({ sec:2, name:'四足ロボットが踏みとどまる', en:'Quadruped push recovery',
   desc:'横から玉がぶつかると、体が先に傾き、<b>このままでは止まれない場所（赤い輪）へ足を出し直して</b>、2〜4歩で踏みとどまります。落ち着いてから、元の場所へ小さな歩幅で戻ります。失敗からの立て直し・エラーのあとの復帰・キャラクターの「おっとっと」に。',
-  tags:['3D', 'WebGL', '物理', '逆運動学', '押せる'], wide:true, h:380, hint:'押すと、横へ軽く突く',
+  tags:['3D', 'WebGL', '物理', '逆運動学', '押せる'], wide:true, h:380, hint:MX.still() ? null : '押すと、横へ軽く突く',
   init:(el) => MX.view3(el, (S) => {
     const { T } = S, HB = .55, G = 9.8, l0 = .075, l1 = .32, l2 = .33, HX = .34, HZ = .13, SHELL = S.mat(0x2c4a58, .42, .08), CR = S.mat(0xf1eadb, .5), DK = S.mat(0x1c2327, .6, .2), ST = S.mat(0xaeb6b9, .3, .9), RB = S.mat(0x14181a, .95), CO = S.mat(0xe4573d, .62), GL = S.mat(0x0c1418, .12, .3);
     // 床：元の位置の丸と、間隔の線
