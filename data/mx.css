@@ -1,0 +1,14 @@
+/* 動きの表現集に共通の見た目（mx- 接頭辞）。舞台の絵の色は、各見本が自分で決める */
+.stage-inner:has(> .mx-box){ padding:0; display:flex; flex-direction:column; align-items:stretch; justify-content:stretch; gap:0; }
+.mx-box{ position:relative; flex:1; min-height:0; width:100%; overflow:hidden; }
+.mx-box canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+.mx-play{ position:absolute; left:10px; bottom:10px; min-height:32px; padding:4px 12px; font:700 12px var(--font); color:var(--text); background:var(--surface); border:1px solid var(--border-strong); border-radius:8px; cursor:pointer; }
+.mx-err{ position:absolute; inset:0; margin:0; display:grid; place-items:center; padding:16px; text-align:center; font-size:12px; color:var(--text); background:var(--surface); }
+.mx-ctl{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; padding:9px 12px; background:var(--surface); border-top:1px solid var(--border); }
+.mx-seg{ display:flex; flex-wrap:wrap; gap:4px; }
+.mx-seg button{ min-height:30px; padding:3px 11px; font:600 12px var(--font); color:var(--text); background:transparent; border:1px solid var(--border-strong); border-radius:7px; cursor:pointer; }
+.mx-seg button[aria-pressed=true]{ background:var(--text); color:var(--surface); border-color:var(--text); }
+.mx-sl{ display:flex; align-items:center; gap:8px; flex:1 1 190px; min-width:0; font-size:12px; }
+.mx-sl label{ white-space:nowrap; color:var(--muted); }
+.mx-sl input{ flex:1; min-width:60px; accent-color:var(--text); }
+.mx-sl output{ font:700 11.5px var(--mono); min-width:44px; text-align:right; font-variant-numeric:tabular-nums; }
