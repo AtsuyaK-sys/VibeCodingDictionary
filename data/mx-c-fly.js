@@ -271,6 +271,67 @@ items.albatross = (S) => {
     if (S.sun){ S.sun.position.set(P0.x - 5, 9, P0.z + 5); S.sun.target.position.set(P0.x, y, P0.z); }
     if (ph > .9 || ph < .14) say('海面すれすれ：弱い風の中で向きを変える'); else if (ph < .42) say('風上へ上がる：上ほど強い風を受け取る'); else if (ph < .62) say('てっぺんで、風下へ曲がる'); else say('風下へ下りる：高さを速さに変える'); };
 };
+/* ---------- 5. 雁のV字：前の鳥の翼が通った所を、翼の先でなぞる（2D・木版画） ---------- */
+const layer = (w, h, d, draw) => { const c = document.createElement('canvas'); c.width = Math.round(w * d); c.height = Math.round(h * d); const g = c.getContext('2d'); g.scale(d, d); draw(g, w, h); return c; };
+const GEESE = { T:1.6, L:4.2, dx:1.42, b:1.12, w:.5 };
+// 翼の動き。q：0＝いちばん上。返り値は 腕の角度・手の角度・手首の折れ（0〜1）
+const gooseBeat = (q) => { const c = Math.cos(q * TAU), s2 = Math.cos((q - .1) * TAU), up = Math.max(0, Math.sin((q - .5) * TAU)); return [(.1 + .48 * c) - up * .05, .02 + .66 * s2 - up * .4, up]; };
+items.geese = (el) => {
+  let st; const stop = MX.view2(el, (S) => {
+    const { g, w, h } = S, narrow = N(S), say = caption(S, '#f4ead0'), INK = '#1c2430';
+    const Zc = 11, F = narrow ? 690 : 1000, Cx = narrow ? .75 : 1.1, Cy = narrow ? 4.1 : 1.95, hy = narrow ? -h * .3 : h * .02, cx = narrow ? w * .5 : w * .43;
+    const P = (X, Y, Z) => { const d = F / (Zc - Z); return [cx + (X - Cx) * d, hy - (Y - Cy) * d, d]; };
+    // 背景：和紙・ぼかし・山・湖
+    const r = rng(12), bg = layer(w, h, S.dpr, (g) => {
+      const q = g.createLinearGradient(0, 0, 0, h); [[0, '#17325a'], [.13, '#33587f'], [.3, '#b9c2b4'], [.42, '#efe2c2'], [.62, '#efd3a6'], [.76, '#dd8a5f'], [.8, '#c96a4a']].forEach(([a, c]) => q.addColorStop(a, c)); g.fillStyle = q; g.fillRect(0, 0, w, h);
+      const ridge = (base, amp, f, seed, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w + 6; x += 6) g.lineTo(x, h * base - amp * h * Math.abs(noise(x / w * f, seed)) - amp * h * .25 * noise(x / w * f * 4, seed + 3)); g.lineTo(w, h); g.fill(); };
+      ridge(.8, .16, 5, 3, '#54718a'); ridge(.83, .1, 8, 9, '#2c4a68'); g.fillStyle = '#e8c79a'; g.fillRect(0, h * .83, w, h); const l = g.createLinearGradient(0, h * .83, 0, h); l.addColorStop(0, '#f0dcb4'); l.addColorStop(.35, '#a9b7ae'); l.addColorStop(1, '#1f3f63'); g.fillStyle = l; g.fillRect(0, h * .83, w, h * .17);
+      g.strokeStyle = 'rgba(244,234,208,.5)'; g.lineWidth = 1.2; for (let i = 0; i < 26; i++){ const y = h * (.845 + r() * .13), x = r() * w, L = 20 + r() * 80; g.beginPath(); g.moveTo(x, y); g.lineTo(x + L, y); g.stroke(); } });
+    // 木目と紙のざらつき（最後に重ねる）
+    const grain = layer(w, h, 1, (g) => { for (let y = 0; y < h; y += 2.2){ g.strokeStyle = `rgba(${r() > .5 ? '255,248,226' : '30,30,40'},${.02 + r() * .055})`; g.lineWidth = .6 + r(); g.beginPath(); for (let x = 0; x <= w; x += 24) g.lineTo(x, y + noise(x / 190, y / 26) * 7); g.stroke(); } for (let i = 0; i < w * h / 160; i++){ g.fillStyle = `rgba(255,250,232,${r() * .16})`; g.fillRect(r() * w, r() * h, 1.3, 1.3); } });
+    const reed = layer(w * 2, h * .26, S.dpr, (g, W, H) => { for (const [c, n, a] of [['#2c4a68', 60, .7], ['#16273d', 70, 1]]) for (let i = 0; i < n; i++){ const x = r() * W, L = H * a * (.4 + r() * .55), b = (r() - .3) * 26; g.strokeStyle = g.fillStyle = c; g.lineWidth = 1.4 + r() * 1.6; for (const o of [0, -W, W]){ g.beginPath(); g.moveTo(x + o, H); g.quadraticCurveTo(x + o, H - L * .6, x + o + b, H - L); g.stroke(); if (r() > .35){ g.save(); g.translate(x + o + b, H - L); g.rotate(b * .03 + .2); g.beginPath(); g.ellipse(0, -6, 2.6, 11, 0, 0, TAU); g.fill(); g.restore(); } } } });
+    const mist = layer(w * 2, 40, S.dpr, (g, W) => { g.fillStyle = '#f4ead0'; for (let i = 0; i < 7; i++){ const x = r() * W, L = 160 + r() * 240, y = r() * 20; for (const o of [0, -W]){ g.beginPath(); g.roundRect(x + o, y, L, 8, 4); g.roundRect(x + o + 50, y + 8, L * .7, 7, 3.5); g.fill(); } } });
+    // 鳥の並び：0が先頭、+が手前の列、-が奥の列
+    const ids = narrow ? [-1, 0, 1] : [-2, -1, 0, 1, 2], birds = ids.map(i => ({ i, X:Math.abs(i) * GEESE.dx, Z:i * GEESE.b * 1.93, Y:(noise(i * 3.3) * .06), off:0, rnd:[.62, .1, .4, 0, .78, .31, .55][i + 3], ph:0 }));
+    const lag = (b) => Math.abs(b.i) * GEESE.dx / GEESE.L; birds.forEach(b => { b.off = lag(b); b.ph = .3 - b.off; });
+    const vv = GEESE.L / GEESE.T;
+    // 翼の面の上の点（s：付け根からの長さ、c：後ろ向きの長さ）を、折れた骨にそって空間へ
+    const wing = (b, side, q) => { const [a1, a2, fl] = gooseBeat(q), W = GEESE.w, tw = .28 * Math.sin(q * TAU), bob = .05 * Math.cos((q + .25) * TAU); return (s, c) => { let y, z, x = c; if (s <= W){ y = Math.sin(a1) * s; z = Math.cos(a1) * s; x += -s * .22; } else { const k = s - W, e = lerp(a1, a2, Math.min(1, k * 5)); y = Math.sin(a1) * W + Math.sin(e) * k; z = Math.cos(a1) * W + Math.cos(e) * k * (1 - fl * .25); x += -W * .22 + k * (.16 + fl * .5); } return [b.X - .12 + x, b.Y + .1 + bob + y - c * tw * .5, b.Z + side * (.07 + z)]; }; };
+    const poly = (pts, fill, line, lw) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fillStyle = fill; g.fill(); if (line){ g.strokeStyle = line; g.lineWidth = lw; g.stroke(); } };
+    const drawWing = (b, side, q) => { const f = wing(b, side, q), pr = (s, c) => { const p = f(s, c); return P(p[0], p[1], p[2]); }, k = P(b.X, 0, b.Z)[2], fl = gooseBeat(q)[2], near = side > 0, W = GEESE.w, B = GEESE.b, lw = Math.max(.6, k * .006), under = (gooseBeat(q)[0] > .12) === near ? 1 : 0;
+      const c1 = under ? '#7d7166' : '#4a3c33', c2 = under ? '#a89a86' : '#8a725b', c3 = under ? '#c9bca2' : '#a58d70', ln = '#efe2c2';
+      // 次列風切（後ろのふち）→ 初列風切（手から扇に開く）→ 雨おおい → 前のふち
+      for (let i = 0; i < 9; i++){ const s = lerp(.02, W + .04, i / 8), L = lerp(.36, .4, i / 8), e = .038; poly([pr(s - e, .06), pr(s + e, .06), pr(s + e * 1.1, L * .86), pr(s, L), pr(s - e * 1.1, L * .88)], c1, ln, lw); }
+      for (let i = 0; i < 9; i++){ const u = i / 8, a = lerp(.02, 1.18 - fl * .5, Math.pow(u, 1.1)), L = lerp(.4, B - W + .02, Math.pow(u, .7)), s0 = W + u * .12, sx = Math.sin(a), cx1 = Math.cos(a), e = .034 * (1 - u * .25), nx = cx1, nc = -sx; const pt = (d, o) => pr(s0 + sx * d + nx * o, .05 + cx1 * d + nc * o); poly([pt(0, -e), pt(L * .55, -e * 1.25), pt(L * .93, -e * .8), pt(L, 0), pt(L * .9, e), pt(0, e)], u > .4 ? '#2a2422' : c1, ln, lw); }
+      const cov = (d0, d1, col, n) => { for (let i = 0; i < n; i++){ const s = lerp(.0, W + .1, i / (n - 1)), e = (W + .1) / n * .62; poly([pr(s - e, d0), pr(s + e, d0), pr(s + e, d1 * .85), pr(s, d1), pr(s - e, d1 * .85)], col, ln, lw * .8); } }; cov(.03, .2, c2, 9); cov(.0, .1, c3, 8);
+      poly([pr(0, -.02), pr(W * .5, -.035), pr(W, -.03), pr(W + .22, .0), pr(B - .06, .03), pr(W + .2, .05), pr(W, .05), pr(0, .06)], c2, null); };
+    const body = (b, q) => { const [x, y, k] = P(b.X, b.Y + .05 * Math.cos((q + .25) * TAU), b.Z); g.save(); g.translate(x, y); g.scale(k, -k); g.lineWidth = .012; g.lineJoin = 'round';
+      const out = () => { g.beginPath(); g.moveTo(-.79, .055); g.bezierCurveTo(-.74, .12, -.68, .135, -.62, .11); g.bezierCurveTo(-.5, .075, -.42, .085, -.3, .1); g.bezierCurveTo(-.12, .15, .12, .14, .3, .07); g.lineTo(.56, .045); g.lineTo(.56, .0); g.lineTo(.36, -.045); g.bezierCurveTo(.16, -.17, -.14, -.18, -.3, -.06); g.bezierCurveTo(-.42, .0, -.52, .0, -.62, .02); g.bezierCurveTo(-.68, .012, -.74, .015, -.79, .055); g.closePath(); };
+      g.fillStyle = '#5d483a'; g.beginPath(); g.moveTo(.2, .02); g.lineTo(.62, .075); g.lineTo(.64, -.01); g.lineTo(.2, -.05); g.fill(); g.strokeStyle = '#efe2c2'; g.stroke(); out(); g.fillStyle = '#8b715a'; g.fill(); g.save(); g.clip(); g.fillStyle = '#cbb896'; g.beginPath(); g.ellipse(-.04, -.15, .34, .12, 0, 0, TAU); g.fill(); g.fillStyle = '#f4ead0'; g.beginPath(); g.ellipse(.4, -.06, .17, .07, -.2, 0, TAU); g.fill(); g.fillStyle = '#5d4637'; g.beginPath(); g.ellipse(-.62, .08, .3, .12, .06, 0, TAU); g.fill(); g.fillStyle = INK; for (const [X, a] of [[-.16, .05], [-.06, .07], [.05, .06], [.14, .05]]){ g.save(); g.translate(X, -.12); g.rotate(.3); g.fillRect(-.012, -a, .026, a * 1.6); g.restore(); } g.restore();
+      g.fillStyle = '#f4ead0'; g.beginPath(); g.ellipse(-.735, .068, .022, .042, .2, 0, TAU); g.fill(); g.fillStyle = '#e2702f'; g.beginPath(); g.moveTo(-.745, .1); g.quadraticCurveTo(-.82, .075, -.865, .035); g.quadraticCurveTo(-.8, .015, -.745, .03); g.closePath(); g.fill(); g.fillStyle = INK; g.beginPath(); g.arc(-.69, .088, .013, 0, TAU); g.fill(); out(); g.strokeStyle = INK; g.lineWidth = .013; g.stroke(); g.restore(); };
+    const tipAt = (b, side, q) => wing(b, side, q)(GEESE.b - .02, .06);
+    // 翼の先が通った線。空気の中に残り、後ろへ流れていく
+    const trail = (b, side, len, draw) => { const pts = []; for (let i = 0; i <= 46; i++){ const tau = i / 46 * len, p = tipAt(b, side, b.ph - tau / GEESE.T); pts.push(P(p[0] + vv * tau, p[1], lerp(p[2], b.Z + side * GEESE.b * .965, smooth(0, .22, tau)))); } draw(pts); };
+    const stroke = (pts, col, lw, dy = 0, a = 1) => { g.strokeStyle = col; g.lineCap = 'butt'; g.lineJoin = 'round'; for (let j = 0; j < 9; j++){ const s = Math.floor(j * (pts.length - 1) / 9), e = Math.floor((j + 1) * (pts.length - 1) / 9); g.globalAlpha = a * (1 - j * .1); g.lineWidth = lw * (1 - j * .075) * pts[s][2] / 90; g.beginPath(); for (let i = s; i <= e; i++) g.lineTo(pts[i][0], pts[i][1] - dy * pts[i][2]); g.stroke(); } g.globalAlpha = 1; };
+    let fit = 1;
+    S.sim = (dt, t) => { const on = st.m === 0; birds.forEach(b => { const to = on ? lag(b) : b.rnd; b.off = damp(b.off, to, 1.6, dt); b.ph = t / GEESE.T - b.off + .3; }); fit = damp(fit, on ? 1 : 0, 1.6, dt); };
+    S.frame = (dt, t) => {
+      g.drawImage(bg, 0, 0, w, h); const mx = -mod(-t * 9, w * 2); g.globalAlpha = .55; for (const o of [0, w * 2]) g.drawImage(mist, mx + o, h * .69, w * 2, 40); g.globalAlpha = 1;
+      const order = [...birds].sort((a, b) => a.Z - b.Z);
+      // 奥から手前へ。前の鳥の線（白）→ 後ろの鳥が通った線（朱）の順に重ねる
+      for (const b of order){ const has = birds.some(o => Math.abs(o.i) === Math.abs(b.i) + 1 && (o.i > 0) === (b.i >= 0 ? true : false)); const far = b.i > 0, q = b.ph;
+        if (b.i !== 0) trail(b, -Math.sign(b.i), .95, (p) => stroke(p, '#e23f1e', 5, 0, far ? 1 : .75));
+        drawWing(b, -1, q); body(b, q); drawWing(b, 1, q);
+        for (const s of b.i === 0 ? [-1, 1] : [Math.sign(b.i)]) if (birds.some(o => o.i === b.i + s)) trail(b, s, .98, (p) => { const a = s < 0 ? .7 : 1; stroke(p, '#17325a', 11, 0, .5 * a); stroke(p, '#fff8e4', 8, 0, a); stroke(p, '#fff8e4', 1.5, .1, .85 * a); stroke(p, '#fff8e4', 1.1, .17, .6 * a); }); }
+      // 翼の先が線に重なる所
+      for (const b of birds){ if (b.i === 0) continue; const a = birds.find(o => o.i === b.i - Math.sign(b.i)), s = -Math.sign(b.i), p = tipAt(b, s, b.ph), y0 = tipAt(a, -s, a.ph - (b.X - a.X) / GEESE.L)[1], ok = Math.abs(p[1] - y0) < .13, [x, y, k] = P(...p); g.fillStyle = ok ? '#e23f1e' : '#17325a'; g.beginPath(); g.arc(x, y, k * .05, 0, TAU); g.fill(); g.strokeStyle = '#fff8e4'; g.lineWidth = k * .016; g.stroke(); if (ok){ g.strokeStyle = '#e23f1e'; g.lineWidth = k * .014; g.beginPath(); g.arc(x, y, k * .1, 0, TAU); g.stroke(); } }
+      const rx = -mod(-t * 46, w * 2); for (const o of [0, w * 2]) if (rx + o < w) g.drawImage(reed, rx + o, h * .84, w * 2, h * .2);
+      g.drawImage(grain, 0, 0, w, h);
+      if (fit > .5) say('朱い点（翼の先）が、前の鳥の白い通り道をなぞる'); else say('ばらばら：通り道の上向きの風を受け取れない'); };
+  }, { cls:'mx-c-fly-tall', still:1.2, bg:'#33587f', label:'夕暮れの湖の上をV字で飛ぶ雁の木版画。後ろの鳥の翼の先が、前の鳥の翼が通った白い線をなぞる' });
+  st = MX.panel(el, [['m', '羽ばたきのそろえ方', ['通り道に合わせる', 'ばらばらに羽ばたく'], 0]]);
+  return stop;
+};
 /*ITEMS*/
 TABS.push({ id:'fly', label:'飛ぶ', icon:'≺',
   intro:'鳥・虫・コウモリの飛び方を、<b>翼の向き・膜の張り・風の濃さ・仲間との間合い</b>から計算して動かします。羽ばたきは「上下にぱたぱた」ではありません。どこで裏返り、どこで畳み、どこが遅れて付いてくるかを見てください。',
@@ -287,6 +348,8 @@ TABS.push({ id:'fly', label:'飛ぶ', icon:'≺',
   desc:'', recipe:[], reduce:'', prompt:'', code:'' },
 { name:'アホウドリの風の乗り方', en:'Dynamic Soaring', wide:true, h:430, tags:['3D', '滑空', '風'],
   init:(el) => MX.view3(el, items.albatross, { cls:'mx-c-fly-tall', cam:[0, 3, 12], target:[0, 2, 0], fov:40, fit:N(el) ? .95 : 1.3, orbit:false, sun:2.7, sunColor:0xfff2d6, sunAt:[-5, 9, 5], shadow:3, env:.7, still:1.8, bg:'linear-gradient(180deg, #86a8a0 0, #b9c6b2 34%, #e2dbbb 54%, #dbdabf 100%)', label:'灰緑の海の上を、翼を広げたまま、上がっては下りるアホウドリ。通った跡がS字の帯で残る' }),
+  desc:'', recipe:[], reduce:'', prompt:'', code:'' },
+{ name:'雁のV字と翼の通り道', en:'V Formation', wide:true, h:450, init:items.geese, tags:['2D', '木版画', 'そろう'],
   desc:'', recipe:[], reduce:'', prompt:'', code:'' },
 ] },
 ] });
