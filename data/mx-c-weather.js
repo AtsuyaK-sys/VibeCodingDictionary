@@ -72,6 +72,7 @@ items.push({ name:'雨粒の冠：へこみが水柱に変わる', en:'Drop Spla
     // 横の図：同じ線を、断面で見せる
     S.after = (c, pw, ph) => { const k = pw / w, m = ms - HIT; c.save(); c.scale(k, k);
       const bw = nar ? w - 24 : Math.min(300, w * .31), bh = nar ? 136 : 250, x = nar ? 12 : w - bw - 26, y = nar ? h - bh - 12 : (h - bh) / 2 + 6, u = nar ? 31 : 52, ox = x + bw / 2, oy = y + bh * (nar ? .56 : .55);
+      if (nar){ const v = c.createLinearGradient(0, y - 34, 0, y); v.addColorStop(0, 'rgba(74,132,146,0)'); v.addColorStop(1, '#4a8492'); c.fillStyle = v; c.fillRect(0, y - 34, w, h - y + 34); }
       c.fillStyle = '#fbf3e6'; c.fillRect(x, y, bw, bh); c.save(); c.beginPath(); c.rect(x, y, bw, bh); c.clip();
       c.beginPath(); for (let j = NP - 1; j >= 0; j--) c.lineTo(ox - P[j][0] * u, oy - P[j][1] * u); for (let j = 0; j < NP; j++) c.lineTo(ox + P[j][0] * u, oy - P[j][1] * u); c.lineTo(x + bw + 40, y + bh + 9); c.lineTo(x - 40, y + bh + 9); c.closePath(); c.fillStyle = '#2b8d95'; c.fill(); c.strokeStyle = '#0b3f49'; c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
       c.fillStyle = '#d9502e'; if (m > 38 && m <= CUT){ c.beginPath(); c.arc(ox, oy - (jet(m) - .2) * u, .185 * u, 0, TAU); c.fill(); } if (m < 1.2){ c.beginPath(); c.arc(ox, oy - (.2 - m / 1000 * 720) * u, .205 * u, 0, TAU); c.fill(); } if (m > CUT){ const s = (m - CUT) / 1000 * SLOW, yy = JC - .2 + .5 * s - GB * s * s / 2; if (yy > -.2){ c.beginPath(); c.arc(ox, oy - yy * u, .2 * u, 0, TAU); c.fill(); } }
@@ -241,7 +242,7 @@ items.push({ name:'くだける波：ひさしが飛び、筒になる', en:'Plu
       for (let i = 0; i < NS; i++){ const o = V[i]; if (o.l > 0){ sp[i * 3] = o.x; sp[i * 3 + 1] = o.y; sp[i * 3 + 2] = o.z; sa[i * 2] = o.s * (o.m ? 2.2 - o.l : 1); sa[i * 2 + 1] = o.a * Math.min(1, o.l * 2.5); } else { sp[i * 3 + 1] = -50; sa[i * 2 + 1] = 0; } } pg.attributes.position.needsUpdate = pg.attributes.sa.needsUpdate = true;
       const pm = ph(zm, t); label = ''; for (const [a, b] of word) if (pm >= a) label = b; };
     S.after = (c, pw) => { const k = pw / w; c.save(); c.scale(k, k); c.font = `900 ${nar ? 16 : 20}px ${FONT}`; c.textBaseline = 'middle'; const X = nar ? 14 : 24, Y = nar ? 26 : 34; c.fillStyle = '#e2471f'; c.fillRect(X, Y - 11, 5, 22); c.fillStyle = '#12302f'; c.fillText(label, X + 14, Y + 1); c.restore(); };
-  }, { cam:[3.35, .92, 4.7], target:[.15, .5, -.35], fov:30, fit:1.25, sun:false, env:0, still:3.6, label:'逆光の海で、波の頂が前へ飛び出してひさしになり、落ちて筒ができ、奥から順に白い泡へくずれていく3Dの図', cls:'mx-c-weather-wave' }),
+  }, { cam:[3.35, .92, 4.7], target:[.15, .5, -.35], fov:30, fit:1.25, sun:false, env:0, still:2.78, label:'逆光の海で、波の頂が前へ飛び出してひさしになり、落ちて筒ができ、奥から順に白い泡へくずれていく3Dの図', cls:'mx-c-weather-wave' }),
   recipe:[['時間', '1つの場所では、立ち上がり 約2.6秒 → 飛び出しから落ちるまで 約1.05秒 → 筒のまま 約1秒 → 泡へ約1.5秒'], ['割れ目の速さ', '波の高さの1.35倍を1秒で進む。カメラも同じ速さで付いていく'], ['ひさし', '前へ 1.12・下へ 1.02×秒²（波の高さを1とした長さ）。先へ行くほどうすい'], ['光', '太陽は波の後ろ。うすいひさしほど光を通して、明るい緑 #99ed8c 寄りになる'], ['しぶき', '落ちた所から1秒に約780粒。頂からは、細かい霧が後ろへ飛ぶ']],
   reduce:'ひさしが落ちて筒になっている1枚で止めます。',
   prompt:`岸に近い所でくだける「巻き波」を、three.js の3Dで作ってください。夕方の逆光：空はうすい黄 #fad694、海は深いびんの緑 #082a2b、光が通るうすい水だけ明るい緑。カメラは波の前の低い所（波の高さと同じくらい）から、筒の口をななめにのぞく。
@@ -325,7 +326,7 @@ items.push({ name:'砂丘：ためて崩れて、前へ進む', en:'Marching Dun
       const s = slide > .2 ? '越えた砂が、どっと崩れる' : '風が、頂の先に砂をためる'; g.font = `900 ${nar ? 15 : 20}px ${FONT}`; g.fillStyle = '#fff3d8'; if (nar){ g.fillText(s.slice(0, s.indexOf('、') + 1), 14, 26); g.fillText(s.slice(s.indexOf('、') + 1), 14, 48); } else g.fillText(s, 24, 32); };
   }, { label:'風が砂丘の頂の先に砂をため、斜面が34度を越えると朱色の砂がなだれ落ち、砂丘全体が右へ進む切り絵ふうの断面図', still:9, cls:'mx-c-weather-dune' }),
   recipe:[['角度', '34度を越えると崩れはじめ、31度のまっすぐな坂に落ち着く'], ['時間', 'ためる 約1〜1.5秒 → 崩れる 1秒。先頭は0.6秒でふもとまで走る'], ['速さ', '砂丘は1秒に約9px進む。本物は年単位のゆっくりした動きで、見本はとても早回し'], ['砂の量', 'けずった分だけ、頂の先に積む。足したり消したりしない'], ['色', '砂 #e9b765・#d9944a・#f0cc8b・#c97a3b、夜の空 #2f5673。動いている砂だけ朱 #e2472a']],
-  reduce:'砂が崩れたあとの1枚で止めます。',
+  reduce:'砂が崩れている途中の1枚で止めます。',
   prompt:`砂丘が風で前へ進むしくみを、Canvas 2D の「切り絵の断面図」で作ってください。空は平らな紺 #2f5673 に月、砂は黄土の4色 #e9b765 #d9944a #f0cc8b #c97a3b、地面は赤茶 #8d4f2b。左から右へ風が吹く。
 ・計算：横1.5pxごとの柱に、砂の高さと「下から積んだ層（上の高さと色）」を覚える。
 ・風上のゆるい坂（長さ約500px、高さ約160px）を、坂の急さに比べてけずる。けずった分と同じ量を、頂の先の斜面に、頂に近いほど厚く積む。
@@ -346,7 +347,7 @@ if (slide > 0){                                          // 31度のまっすぐ
 
 /* ---------- 4. 雪の結晶（2D・顕微鏡写真ふう） ---------- 1本分の枝だけを育て、60度ずつ6回描く。だから6本はいつも同じ時に同じ形になる */
 items.push({ name:'雪の結晶：6本が同時に形を変える', en:'Growing Snow Crystal', h:420, wide:true, tags:['2D', '顕微鏡写真', '育つ', '対称'],
-  desc:'雪の結晶は、雲の中を落ちながら育ちます。<b>乾いた所では先が六角の板に広がり、湿った所では角から枝がのびます</b>。6本の枝は同じ旅をするので、いつも同時に同じ形へ変わります。右の図の点が、いまいる場所の気温と湿り気です。橙色の所だけが、いま育っています。「1つの状態の変化が、同じ形の部品全部に同時に出る」動きは、テーマの切り替えや、まとめて変わる設定の見せ方に合います。',
+  desc:'雪の結晶は、雲の中を落ちながら育ちます。<b>乾いた所では先が六角の板に広がり、湿った所では角から枝がのびます</b>。6本の枝は同じ旅をするので、いつも同時に同じ形へ変わります。図の点が、いまいる場所の気温と湿り気です。橙色の所だけが、いま育っています。「1つの状態の変化が、同じ形の部品全部に同時に出る」動きは、テーマの切り替えや、まとめて変わる設定の見せ方に合います。',
   init:(el) => MX.view2(el, (S) => {
     const { g, w, h, dpr } = S, nar = w < 600, Rm = nar ? Math.min(w * .47, 150) : h * .45, cx = nar ? w / 2 : w * .35, cy = nar ? 34 + Rm : h / 2, S3 = Math.sqrt(3) / 2, LOOP = 17, HOLD = 13.6;
     const K = { bg0:'#4a3247', bg1:'#231722', ice:'#a9c6d2', lit:'#f7fdff', dark:'#4b6b80', hot:'#ffab4a', ink:'#f3e9ee' };
