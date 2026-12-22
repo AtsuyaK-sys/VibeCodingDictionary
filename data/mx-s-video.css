@@ -9,3 +9,5 @@
 .mx-s-video-stu{ left:16px; top:14px; padding:8px 14px 9px; color:#fff6e4; background:#3d2013; }
 @media (max-width:640px){ .mx-s-video-stu{ left:0; top:0; right:auto; padding:10px 14px 10px; } }
 @media (max-width:360px){ .mx-s-video-stu{ right:46px; width:fit-content; } }
+.mx-s-video-ht{ left:16px; top:14px; padding:8px 14px 9px; color:#1d1a16; background:#f6f1e4; }
+@media (max-width:640px){ .mx-s-video-ht{ left:0; top:0; right:auto; padding:10px 14px; } }

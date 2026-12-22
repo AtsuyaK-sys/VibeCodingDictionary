@@ -11,6 +11,8 @@ const sm = (a, b, v) => { let t = (v - a) / (b - a); t = t < 0 ? 0 : t > 1 ? 1 :
 const caption = (box, cls = '') => { const p = document.createElement('p'); p.className = 'mx-s-video-cap ' + cls; box.append(p); let old = ''; return (s) => { if (s !== old) p.innerHTML = old = s; }; };
 // 自動で動いている間、つまみの位置と数字を今の値に合わせる（さわった後は、つまみが主）
 const follow = (el, i, v, txt) => { const r = el.querySelectorAll('.mx-sl')[i]; if (!r) return; const a = r.children[1], b = r.children[2]; if (Math.abs(a.value - v) >= +a.step * .5) a.value = v; if (b.textContent !== txt) b.textContent = txt; };
+// MX.shade に、終わる時の片付け（S.offs）を足したもの
+const shade = (el, frag, o) => { const offs = [], set = o.setup, stop = MX.shade(el, frag, { ...o, setup:(S) => { S.offs = offs; set(S); } }); return () => { stop(); offs.forEach(f => f()); }; };
 const hex = (h) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 
 const SRC = {};
@@ -212,6 +214,63 @@ renderer.render(roomScene, camera);
 renderer.setRenderTarget(null);
 i = (i + 1) % frames.length;` });
 SRC['カメラとモニターの合わせ鏡：奥ほど昔が映る'] = { source:[['Video feedback（Wikipedia。カメラを自分のモニターへ向けると起こること、1周に最低1コマの遅れがあること。英語）', 'https://en.wikipedia.org/wiki/Video_feedback'], ['Space-Time Dynamics in Video Feedback（J. P. Crutchfield、1984年の論文の紹介ページ。英語）', 'https://csc.ucdavis.edu/~chaos/chaos/pubs/stdvf-title.html']], checked:'2026年12月23日', verify:'カメラを自分のモニターへ向けて作ること、1周するたびに最低1コマ遅れることは、1つ目の資料のとおりです。2つ目は論文のあらましだけを読みました。角度と大きさがくり返し掛かって巻くことは、このしくみから計算で出した物です。遅れは、見えるように約0.12秒と長めにしました。奥ほど青緑へ寄る色は見本用です。本物で画面を大きく写しすぎると、明るさが強まって、ちがう模様や明滅が出ることがあります。' };
+/* ---------- 4色の網点（シェーダー） ---------- 元の絵を4色の量に分け、版ごとに傾けた網目の、点の大きさにする。
+   近すぎると点しか見えず、離れると絵になる。刷る順は 黄 → 赤 → 青 → 黒。 */
+items.push({ name:'4色の点：近づくと模様、離れるとみかん', en:'Four-Color Halftone', h:460, wide:true, tags:['シェーダー', '網点', '印刷', 'ズーム'],
+  desc:'色の付いた写真も、印刷物では<b>青・赤・黄・黒の4色の点</b>だけでできています。点の色はどれも同じ濃さで、ちがうのは大きさだけです。虫めがねで見る近さから始めると、丸い模様にしか見えません。離れていくと、点が目の中でまざり、ある所で急に、みかんの皮のつやや葉の緑に変わります。細かい物を集めて1つの絵にする見せ方は、参加した人の写真を集めた表紙や、紙の本らしさを出したい画面に使えます。',
+  init:(el) => { let st = null, touched = false; const V = shade(el, `uniform sampler2D uTex;
+      vec2 rot(vec2 p, float a){ float c = cos(a), s = sin(a); return vec2(c * p.x - s * p.y, s * p.x + c * p.y); }
+      float h1(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); } float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h1(i), h1(i + vec2(1., 0.)), f.x), mix(h1(i + vec2(0., 1.)), h1(i + 1.), f.x), f.y); } float gr(vec2 q){ return .4 * ns(q) + .35 * ns(rot(q, .7) * 2.7 + 5.) + .25 * ns(rot(q, 1.9) * 6.1); }
+      vec4 sep(vec2 q){ vec3 c = texture2D(uTex, clamp(q / vec2(uAs, 1.), .001, .999)).rgb; float k = 1. - max(c.r, max(c.g, c.b)); vec3 w = (1. - c - k) / max(1. - k, .001); return vec4(clamp(w * (1. - k * .25), 0., 1.), smoothstep(.12, 1., k)); }
+      // 1色の版。網目の真ん中で元の絵の量を読み、同じ広さの丸にする
+      float plate(vec2 q, float a, vec4 pick, float aa, vec2 off){ vec2 g = rot(q + off, a) * uN, id = floor(g) + .5; float m = 0.; for (int i = 0; i < 4; i++){ vec2 o = vec2(i == 1 || i == 3 ? sign(g.x - id.x) : 0., i > 1 ? sign(g.y - id.y) : 0.); vec2 ce = id + (o.x == 0. && i == 1 ? vec2(1., 0.) : o); float v = dot(sep(rot(ce / uN, -a)), pick); float r = v < .72 ? sqrt(v / 3.14159) : mix(.479, .72, (v - .72) / .28); float d = length(g - ce) + (ns(g * 5. + a * 9.) - .5) * .035; m = max(m, smoothstep(r + aa, r - aa, d) * step(.012, v)); } return m; }
+      void mainImage(out vec4 o, in vec2 px){ vec2 p = (px / uRes - .5) * vec2(uRes.x / uRes.y, 1.) * uZ, q = uC + p; float aa = clamp(uZ / uRes.y * uN * .75, .015, .7), far = smoothstep(.55, 1.05, uZ / uRes.y * uN * 2.2);
+        vec3 paper = vec3(.965, .945, .895) * (1. - .06 * gr(q * uN * 2.) * (1. - far) - .02 * ns(q * 40.)); vec3 c = paper; float e = uOff / uN;
+        float y = plate(q, 0., vec4(0., 0., 1., 0.), aa, vec2(0.)), m = plate(q, 1.309, vec4(0., 1., 0., 0.), aa, vec2(e, -.6 * e)), cy = plate(q, .2618, vec4(1., 0., 0., 0.), aa, vec2(-e, -.3 * e)), k = plate(q, .7854, vec4(0., 0., 0., 1.), aa, vec2(.3 * e, e));
+        float g = .92 + .12 * gr(q * uN * 1.7); c *= mix(vec3(1.), vec3(1., .885, .07) * g, y * uI.x); c *= mix(vec3(1.), vec3(.905, .13, .43) * g, m * uI.y); c *= mix(vec3(1.), vec3(.02, .60, .85) * g, cy * uI.z); c *= mix(vec3(1.), vec3(.13, .12, .13), k * uI.w);
+        o = vec4(c, 1.); }`,
+    { dpr:2, uniforms:{ uZ:.1, uC:[.8, .5], uN:150, uOff:.0, uAs:1.6, uI:[1, 1, 1, 1] }, still:9.5, cls:'mx-s-video-tall', label:'青・赤・黄・黒の丸い点の模様から離れていくと、葉の付いたみかんと切り口の絵になる',
+      setup:(S) => { const { T, U, box } = S, w = box.clientWidth, h = box.clientHeight, nar = w < 600, say = caption(box, 'mx-s-video-ht'), asp = w / h;
+        // 元の絵：みかん2つと、半分に切った物。光と影の付いた、ふつうの色の絵
+        const TW = nar ? 960 : 1760, TH = nar ? 1280 : 800, AS = TW / TH, src = sprite(TW, TH, 1, (g) => { const Q = rng(8), bg = g.createLinearGradient(0, 0, TW, TH); bg.addColorStop(0, '#bfe0df'); bg.addColorStop(.6, '#86c3cb'); bg.addColorStop(1, '#4e98ab'); g.fillStyle = bg; g.fillRect(0, 0, TW, TH);
+          const shadow = (x, y, rx, ry) => { g.save(); g.filter = 'blur(22px)'; g.fillStyle = 'rgba(12,58,86,.62)'; g.beginPath(); g.ellipse(x, y, rx, ry, -.12, 0, TAU); g.fill(); g.restore(); };
+          const fruit = (x, y, r) => { shadow(x + r * .42, y + r * .62, r * 1.08, r * .6); g.save(); g.beginPath(); g.ellipse(x, y, r * 1.06, r * .95, 0, 0, TAU); g.clip(); const k = g.createRadialGradient(x - r * .38, y - r * .42, r * .05, x - r * .1, y - r * .08, r * 1.2); k.addColorStop(0, '#ffc04a'); k.addColorStop(.35, '#fb8a12'); k.addColorStop(.7, '#e2590a'); k.addColorStop(.92, '#a8300a'); k.addColorStop(1, '#7a2010'); g.fillStyle = k; g.fillRect(x - r * 1.1, y - r * 1.1, r * 2.2, r * 2.2);
+            for (let i = 0; i < 900; i++){ const a = Q() * TAU, q = Math.sqrt(Q()) * r, X = x + Math.cos(a) * q, Y = y + Math.sin(a) * q; g.fillStyle = Q() < .5 ? 'rgba(150,50,0,.28)' : 'rgba(255,215,120,.3)'; g.beginPath(); g.arc(X, Y, r * (.006 + Q() * .009), 0, TAU); g.fill(); } g.filter = 'blur(9px)'; g.fillStyle = 'rgba(255,250,232,.95)'; g.beginPath(); g.ellipse(x - r * .4, y - r * .45, r * .17, r * .1, -.7, 0, TAU); g.fill(); g.fillStyle = 'rgba(120,220,220,.35)'; g.beginPath(); g.ellipse(x + r * .72, y + r * .55, r * .5, r * .12, -.85, 0, TAU); g.fill(); g.restore(); };
+          const leaf = (x, y, L, a, c1, c2) => { g.save(); g.translate(x, y); g.rotate(a); const shp = () => { g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(L * .25, -L * .3, L * .7, -L * .3, L, 0); g.bezierCurveTo(L * .7, L * .22, L * .25, L * .24, 0, 0); g.closePath(); }; g.save(); g.translate(18, 26); g.filter = 'blur(12px)'; g.fillStyle = 'rgba(30,40,20,.5)'; shp(); g.fill(); g.restore(); const k = g.createLinearGradient(0, -L * .25, 0, L * .22); k.addColorStop(0, c1); k.addColorStop(.52, c2); k.addColorStop(.55, c1); k.addColorStop(1, c2); g.fillStyle = k; shp(); g.fill(); g.save(); shp(); g.clip(); g.strokeStyle = 'rgba(214,236,150,.75)'; g.lineWidth = L * .012; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(L * .5, -L * .04, L, 0); g.stroke(); g.lineWidth = L * .006; for (let i = 1; i < 8; i++){ const X = L * i / 8.4; for (const s of [-1, 1]){ g.beginPath(); g.moveTo(X, -L * .015); g.quadraticCurveTo(X + L * .08, s * L * .1, X + L * .17, s * L * .24); g.stroke(); } } g.restore(); g.restore(); };
+          const M = nar ? { f:[540, 520, 285], s:[400, 900, 290] } : { f:[1010, 415, 236], s:[560, 440, 268], b:[1440, 520, 205] }; if (M.b) fruit(...M.b); fruit(...M.f); g.save(); g.translate(M.f[0], M.f[1]); g.scale(M.f[2] / 262, M.f[2] / 262); g.translate(-1010, -400); g.strokeStyle = '#6b4a1e'; g.lineWidth = 20; g.lineCap = 'round'; g.beginPath(); g.moveTo(985, 215); g.quadraticCurveTo(985, 160, 1020, 120); g.stroke(); leaf(1000, 190, 330, -.42, '#7fb52e', '#1f6b2c'); leaf(985, 200, 270, -2.75, '#4c9436', '#12502c'); g.restore();
+          // 切り口
+          const [X, Y, R] = M.s; shadow(X + 90, Y + 150, R * 1.05, R * .75); const pe = g.createRadialGradient(X, Y, R * .8, X, Y, R); pe.addColorStop(0, '#fff0cc'); pe.addColorStop(.55, '#ffe3a6'); pe.addColorStop(.72, '#ff9a1c'); pe.addColorStop(1, '#d4560a'); g.fillStyle = pe; g.beginPath(); g.arc(X, Y, R, 0, TAU); g.fill(); g.fillStyle = '#fff3d6'; g.beginPath(); g.arc(X, Y, R * .885, 0, TAU); g.fill();
+          for (let i = 0; i < 10; i++){ const a = i * TAU / 10 + .1, b = TAU / 10 - .075; g.save(); g.beginPath(); const p = (r, t) => [X + Math.cos(t) * r, Y + Math.sin(t) * r]; g.moveTo(...p(R * .1, a + b / 2)); g.lineTo(...p(R * .76, a)); g.quadraticCurveTo(...p(R * .86, a + .02), ...p(R * .845, a + .12)); g.arc(X, Y, R * .845, a + .12, a + b - .12); g.quadraticCurveTo(...p(R * .86, a + b - .02), ...p(R * .76, a + b)); g.closePath(); g.clip(); const k = g.createRadialGradient(X, Y, R * .1, X, Y, R * .86); k.addColorStop(0, '#ffc23c'); k.addColorStop(.5, '#ff9416'); k.addColorStop(1, '#f06a08'); g.fillStyle = k; g.fillRect(X - R, Y - R, R * 2, R * 2); for (let j = 0; j < 46; j++){ const t = a + b * Q(), r0 = R * (.15 + Q() * .5), r1 = r0 + R * (.12 + Q() * .16); g.strokeStyle = Q() < .5 ? 'rgba(255,226,130,.65)' : 'rgba(214,78,0,.45)'; g.lineWidth = 3 + Q() * 8; g.beginPath(); g.moveTo(...p(r0, t)); g.lineTo(...p(r1, t + (Q() - .5) * .03)); g.stroke(); } g.restore(); }
+          g.fillStyle = 'rgba(255,255,250,.85)'; for (const [a, r, s] of [[-2.3, .6, 15], [-2.0, .5, 9], [-1.2, .66, 11], [2.6, .55, 8]]){ g.beginPath(); g.ellipse(X + Math.cos(a) * R * r, Y + Math.sin(a) * R * r, s * 1.6, s * .8, a, 0, TAU); g.fill(); } });
+        const tex = new T.CanvasTexture(src); tex.minFilter = tex.magFilter = T.LinearFilter; tex.generateMipmaps = false; U.uTex = { value:tex }; S.offs.push(() => tex.dispose());
+        const full = Math.min(1, AS / asp) * .995, N = nar ? 96 : 124; U.uN.value = N; U.uAs.value = AS; const F = nar ? [[.52, .79], [.36, .36], [.24, .55]] : [[1.02, .72], [1.42, .2], [1.62, .56]], LOOP = 15, near = nar ? .055 : .05; let z = near, ink = [1, 1, 1, 1];
+        S.sim = (dt, t) => { const n = Math.floor(t / LOOP), u = t % LOOP, a = F[n % 3], b = F[(n + 1) % 3], lz = track([[0, Math.log(near)], [2.4, Math.log(near * 1.25)], [7.2, Math.log(full)], [10.4, Math.log(full)], [15, Math.log(near)]], u, ease.inOutSine); z = touched ? damp(z, near * Math.pow(full / near, st.z / 100), 5, dt) : Math.exp(lz);
+          const f = u < 8.8 ? a : b, mid = [AS / 2, .5], k = clamp((z - near) / (full - near)); U.uZ.value = z; U.uC.value.set(lerp(f[0], mid[0], k), lerp(1 - f[1], mid[1], k)); U.uOff.value = .05;
+          // 近くにいるはじめだけ、1色ずつ刷り重ねる
+          const s = (i) => touched ? 1 : sm(-.3 + i * .5, .1 + i * .5, u); ink = [s(0), s(1), s(2), s(3)]; if (!touched && u > 2.4) ink = [0, 1, 2, 3].map(i => 1 - (i ? 1 : .2) * sm(14.6 - i * .4, 15 - i * .4, u));   // 近づき切る前に、黒から順にはがれて、はじめに戻る
+          U.uI.value.set(...ink);
+          const dot = h / z / N, cnt = ink.filter(x => x > .4).length; if (!touched) follow(el, 0, Math.round(100 * Math.log(z / near) / Math.log(full / near)), Math.round(100 * Math.log(z / near) / Math.log(full / near)) + '%');
+          say((cnt < 4 ? ['紙に、点を刷り重ねる', '黄の点', '赤の点を重ねる', '青の点を重ねる'][cnt] : dot > 24 ? '大きさのちがう、4色の点' : dot > 7 ? '離れると、点がまざりだす' : 'みかんに見えた') + `<small>${dot > 7 ? `点と点の間 ${Math.round(dot)}px` : 'インクは4色だけ'}</small>`); }; S.sim(0, 0); } });
+    st = MX.panel(el, [['z', '離れる', 0, 100, 1, 0, v => v + '%']], () => { touched = true; }); return V; },
+  recipe:[['網目', '横に見て、絵の高さに124個（スマホ96個）。傾きは 黄0度・青15度・黒45度・赤75度'], ['点の大きさ', '広さが、その色の量に比例。72%をこえると、となりとつながる'], ['離れ方', '15秒で1周。絵の高さの5%だけが見える所から、4.8秒で全体へ。3.2秒見せて、別の場所へ近づく。毎秒同じ割合で大きさを変える'], ['刷る順', '近づいている間に 黄 → 赤 → 青 → 黒 と、0.5秒おきに重ねる'], ['重ね方', '掛け算。黄の上の赤は朱、黄の上の青は緑になる'], ['インク', '黄 #ffe212、赤 #e7216e、青 #0599d9、黒 #211f21、紙 #f6f1e4']], reduce:'離れて、みかんに見えた1枚で止めます。つまみは使えます。', prompt:`印刷物の「4色の点」が、離れるとみかんの絵に変わる見本を、WebGL のシェーダーで作ってください。
+・はじめに、ふつうの色の絵を1枚、Canvas で用意する。青緑の台の上に、半分に切ったみかん、葉の付いたみかん、奥にもう1つ。左上からの光、つや、青い影を付ける。
+・この絵を4色の量に分ける。黒＝1−（赤・緑・青のいちばん大きい値）。残りを 青・赤・黄 に分ける。
+・色ごとに、傾けた網目を作る（黄0度、青15度、黒45度、赤75度）。網目の真ん中で元の絵の量を読み、広さがその量と同じになる丸を描く。インクの濃さは変えない。大きさだけで濃さを表す。
+・インクは 黄 #ffe212、赤 #e7216e、青 #0599d9、黒 #211f21。紙は #f6f1e4。重なりは掛け算にし、黄と赤で朱、黄と青で緑になるようにする。丸のふちは少しだけ、でこぼこさせる。
+・主役は、点が絵に変わる瞬間。点の間が68pxに見える近さから始め、0.5秒おきに 黄 → 赤 → 青 → 黒 を刷り重ねる。2.4秒から7.2秒まで、毎秒同じ割合で離れ、絵の全体を見せる。3.2秒見せたら、別の場所へ近づいて、点に戻る。15秒で1周。
+・点は、離れても元の大きさのまま小さくなるだけにする。途中で絵とすりかえない。
+・「離れる」のつまみ（0〜100%）を付ける。左上の1文は、画面での点の間の大きさから決める（24pxより大きい・7pxより大きい・それ以下）。
+・スマホでは、みかんを上下に置いた縦長の絵を使う。`, code:`// 1色の版：傾けた網目のますごとに、元の絵の量を読んで、丸の大きさにする
+float plate(vec2 p, float angle, int ink){
+  vec2 g = rotate(p, angle) * cells;            // cells：網目の細かさ
+  vec2 mid = floor(g) + .5;                     // ますの真ん中（となりのますも調べる）
+  float amount = inks(rotate(mid / cells, -angle))[ink];
+  float r = sqrt(amount / 3.14159);             // 広さ＝量
+  return smoothstep(r + soft, r - soft, distance(g, mid));
+}
+color *= mix(vec3(1.), yellow,  plate(p, 0.,    2));   // 掛け算で重ねる
+color *= mix(vec3(1.), magenta, plate(p, 1.309, 1));` });
+SRC['4色の点：近づくと模様、離れるとみかん'] = { source:[['Moiré and other Pattern Interference（Wasatch。青・赤・黒を30度ずつ離し、黄は残りの角度にする理由。英語）', 'https://www.wasatch.com/htmlHelp/en/color_separations/moire.html'], ['Halftone（Wikipedia。点の大きさで濃さを表すこと、角度をずらすと小さな輪の模様になること、1インチの線の数。英語）', 'https://en.wikipedia.org/wiki/Halftone']], checked:'2026年12月23日', verify:'青・赤・黒の網目を30度ずつ離し、黄はその間に入れることは1つ目の資料のとおりです。どの色を何度にするかは印刷所や機械でちがい、見本は「青15・赤75・黄0・黒45」にしました。青はシアン、赤はマゼンタと呼ぶインクです。4色の量の分け方と、インクの色は、かんたんにした見本用の計算です。刷る順番も、機械によってちがいます。' };
 TABS.push({ id:'video', label:'映像信号', icon:'▤',
   intro:'1本の線、1つの穴、1粒の点。<b>小さな物を順番に並べるだけで、絵が現れる</b>のが、映像のしくみのおもしろさです。乱れやずれも、飾りで足したのではなく、送り方・写し方をそのまま計算して出しています。',
   sections:[{ title:'映像信号', layout:'cards lg', items }] });
