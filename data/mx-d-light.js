@@ -11,7 +11,7 @@ const sm = (a, b, v) => { let t = (v - a) / (b - a); t = t < 0 ? 0 : t > 1 ? 1 :
 const caption = (S, color) => { const p = document.createElement('p'); p.className = 'mx-d-light-cap'; p.style.color = color; p.setAttribute('aria-hidden', 'true'); S.box.append(p); let was = null; return (s) => { if (s !== was){ was = s; p.textContent = s; } }; };
 const NOISE = `
 float h1(vec3 p){ p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
-float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(h1(i), h1(i + vec3(1,0,0)), f.x), mix(h1(i + vec3(0,1,0)), h1(i + vec3(1,1,0)), f.x), f.y), mix(mix(h1(i + vec3(0,0,1)), h1(i + vec3(1,0,1)), f.x), mix(h1(i + vec3(0,1,1)), h1(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float vn(vec3 p){ p = mat3(.36, .48, -.8, -.8, .6, 0., .48, .64, .6) * p; vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(h1(i), h1(i + vec3(1,0,0)), f.x), mix(h1(i + vec3(0,1,0)), h1(i + vec3(1,1,0)), f.x), f.y), mix(mix(h1(i + vec3(0,0,1)), h1(i + vec3(1,0,1)), f.x), mix(h1(i + vec3(0,1,1)), h1(i + vec3(1,1,1)), f.x), f.y), f.z); }
 float fb(vec3 p){ return vn(p) * .5 + vn(p * 2.03 + 7.1) * .27 + vn(p * 4.1 + 3.7) * .15 + vn(p * 8.3 + 1.3) * .08; }
 `;
 // 影のぼかしを、さえぎる物までの距離で変える関数。uPen.x＝光の大きさ、uPen.y＝調べる広さの上限、uPen.z＝ずらし。SPOT のときは奥行きを距離に直す
@@ -60,15 +60,15 @@ function lab(S, o = {}){
 // 回りこむ光の下焼き：いろいろな向きから影つきで照らし、足し合わせる。col(向き) が、その向きの空の色（[r, g, b]）
 function bakeSky(S, o){
   const { T, G, scene, cam } = S, r = G.r, W = S.cv.width, H = S.cv.height, n = o.n || 48, R = o.R || 5, C = new T.Vector3(...(o.at || [0, 0, 0]));
-  const hid = []; scene.traverse(x => { if (x.isLight || x.userData.noBake){ if (x.visible){ hid.push(x); x.visible = false; } } });
+  const hid = [], nc = []; (o.noCast || []).forEach(x => { if (x.castShadow){ x.castShadow = false; nc.push(x); } }); scene.traverse(x => { if (x.isLight || x.userData.noBake){ if (x.visible){ hid.push(x); x.visible = false; } } });
   const env = scene.environment, bgd = scene.background, L = new T.DirectionalLight(0xffffff, 1); scene.environment = null; scene.background = null; L.castShadow = true; L.shadow.mapSize.set(1024, 1024); Object.assign(L.shadow.camera, { left:-R, right:R, top:R, bottom:-R, near:.1, far:R * 6 }); L.shadow.bias = -.001; L.shadow.normalBias = o.nb ?? .03; scene.add(L, L.target); L.target.position.copy(C);
   const half = { type:T.HalfFloatType, format:T.RGBAFormat }, one = new T.WebGLRenderTarget(W, H, { ...half, samples:4 }), acc = new T.WebGLRenderTarget(W, H, { ...half, depthBuffer:false });
   const qm = new T.ShaderMaterial({ uniforms:{ t:{ value:one.texture } }, depthTest:false, depthWrite:false, transparent:true, blending:T.CustomBlending, blendSrc:T.OneFactor, blendDst:T.OneFactor, blendEquation:T.AddEquation, vertexShader:'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader:'uniform sampler2D t; varying vec2 v; void main(){ gl_FragColor = vec4(texture2D(t, v).rgb, 1.); }' }), q = new T.Mesh(new T.PlaneGeometry(2, 2), qm); q.frustumCulled = false; const qs = new T.Scene(), qc = new T.Camera(); qs.add(q);
-  const white = new T.MeshLambertMaterial({ color:0xffffff, side:T.DoubleSide }), cc = r.getClearColor(new T.Color()), ca = r.getClearAlpha(), auto = r.autoClear, vp = r.getScissorTest(); r.setScissorTest(false); r.setClearColor(0, 0); r.setRenderTarget(acc); r.clear(); scene.overrideMaterial = white; cam.updateMatrixWorld();
+  const white = new T.MeshLambertMaterial({ color:0xffffff, side:o.front ? T.FrontSide : T.DoubleSide }), cc = r.getClearColor(new T.Color()), ca = r.getClearAlpha(), auto = r.autoClear, vp = r.getScissorTest(); r.setScissorTest(false); r.setClearColor(0, 0); r.setRenderTarget(acc); r.clear(); scene.overrideMaterial = white; cam.updateMatrixWorld();
   for (let i = 0; i < n; i++){ const y = o.low != null ? lerp(o.low, 1, (i + .5) / n) : (i + .5) / n, a = i * 2.399963, k = Math.sqrt(1 - y * y), d = [k * Math.cos(a), y, k * Math.sin(a)], c = o.col ? o.col(d) : [1, 1, 1]; if (c[0] + c[1] + c[2] <= 0) continue;
     L.color.setRGB(...c); L.intensity = PI * 2 / n; L.position.set(C.x + d[0] * R * 2.5, C.y + d[1] * R * 2.5, C.z + d[2] * R * 2.5);
     r.autoClear = true; r.setRenderTarget(one); r.render(scene, cam); r.autoClear = false; r.setRenderTarget(acc); r.render(qs, qc); }
-  scene.overrideMaterial = null; r.setRenderTarget(null); r.autoClear = auto; r.setClearColor(cc, ca); r.setScissorTest(vp); scene.remove(L, L.target); L.dispose(); one.dispose(); white.dispose(); qm.dispose(); q.geometry.dispose(); scene.environment = env; scene.background = bgd; hid.forEach(x => { x.visible = true; });
+  scene.overrideMaterial = null; r.setRenderTarget(null); r.autoClear = auto; r.setClearColor(cc, ca); r.setScissorTest(vp); scene.remove(L, L.target); L.dispose(); one.dispose(); white.dispose(); qm.dispose(); q.geometry.dispose(); scene.environment = env; scene.background = bgd; hid.forEach(x => { x.visible = true; }); nc.forEach(x => { x.castShadow = true; });
   S.lx.uSky.value = acc.texture; S.trash.push(acc); return acc;
 }
 // まわりを写す絵：list = [[中心の向き [x,y,z], 広さ(横, 縦), 色, 強さ], …] の面の光と、上下の地の色
@@ -87,6 +87,94 @@ function finish(S, o = {}){
 const lathe = (T, pts, seg = 64, div = 6, sharp) => { const v = pts.map(p => new T.Vector2(p[0], p[1])); return new T.LatheGeometry(sharp ? v : new T.SplineCurve(v).getPoints(pts.length * div), seg); };
 const each = (geo, f) => { const p = geo.attributes.position; for (let i = 0; i < p.count; i++){ const q = f(p.getX(i), p.getY(i), p.getZ(i), i); p.setXYZ(i, q[0], q[1], q[2]); } p.needsUpdate = true; geo.computeVertexNormals(); return geo; };
 const aim = (S, at, pen, far, R) => { const s = S.sun; s.position.set(...at); if (R) Object.assign(s.shadow.camera, { left:-R, right:R, top:R, bottom:-R }); if (far) s.shadow.camera.far = far; s.shadow.camera.updateProjectionMatrix(); return s; };
+// 太さの変わる枝・棒を1つの形にまとめる。list = [{ p:[[x, y, z], …], r:[半径, …] }, …]
+function tubes(T, list, seg = 8){
+  const P = [], N = [], I = [], a = new T.Vector3(), t = new T.Vector3(), u = new T.Vector3(), w = new T.Vector3();
+  for (const { p, r } of list){ const b0 = P.length / 3, n = p.length; let pu = null;
+    for (let i = 0; i < n; i++){ const A = p[Math.max(0, i - 1)], B = p[Math.min(n - 1, i + 1)]; t.set(B[0] - A[0], B[1] - A[1], B[2] - A[2]).normalize(); if (!pu){ u.set(Math.abs(t.y) > .9 ? 1 : 0, Math.abs(t.y) > .9 ? 0 : 1, 0); } else u.copy(pu); u.addScaledVector(t, -u.dot(t)).normalize(); pu = u.clone(); w.crossVectors(t, u);
+      for (let k = 0; k <= seg; k++){ const q = k / seg * TAU, c = Math.cos(q), s = Math.sin(q); a.set(u.x * c + w.x * s, u.y * c + w.y * s, u.z * c + w.z * s); P.push(p[i][0] + a.x * r[i], p[i][1] + a.y * r[i], p[i][2] + a.z * r[i]); N.push(a.x, a.y, a.z); } }
+    for (let i = 0; i < n - 1; i++) for (let k = 0; k < seg; k++){ const q = b0 + i * (seg + 1) + k, e = q + seg + 1; I.push(q, q + 1, e, e, q + 1, e + 1); }
+    for (const i of [0, n - 1]){ const c = P.length / 3, A = p[i], B = p[i ? n - 2 : 1]; t.set(A[0] - B[0], A[1] - B[1], A[2] - B[2]).normalize(); P.push(...A); N.push(t.x, t.y, t.z); for (let k = 0; k <= seg; k++){ const o = (b0 + i * (seg + 1) + k) * 3; P.push(P[o], P[o + 1], P[o + 2]); N.push(t.x, t.y, t.z); } for (let k = 0; k < seg; k++) i ? I.push(c, c + 1 + k, c + 2 + k) : I.push(c, c + 2 + k, c + 1 + k); } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setIndex(I); return g;
+}
+// 枝ぶり：根元から、曲がりながら分かれる。tips には枝先の場所と向きが入る
+function branch(R, at, dir, len, rad, depth, out = [], tips = [], o = {}){
+  const p = [at.slice()], r = [rad], n = 7; let d = dir.slice(); const kids = [];
+  for (let i = 1; i <= n; i++){ d = d.map((v, k) => v + (R() - .5) * (o.wild ?? .42) + (k === 1 ? (o.up ?? .05) : 0)); const L = Math.hypot(...d); d = d.map(v => v / L); const q = p[i - 1]; p.push(q.map((v, k) => v + d[k] * len / n)); r.push(rad * (1 - i / n * (o.taper ?? .5))); if (depth > 0 && i > 1 && i < n && R() < (o.fork ?? .5)) kids.push([p[i], d.slice(), i / n]); if (o.nodes && depth <= 1) tips.push([p[i], d.slice(), depth]); }
+  out.push({ p, r }); tips.push([p[n], d.slice(), depth]);
+  if (depth > 0) for (const [q, e, k] of [...kids, [p[n], d, 1]]){ const s = (o.spread ?? .8), f = e.map(v => v + (R() - .5) * 2 * s), L = Math.hypot(...f); branch(R, q, f.map(v => v / L), len * (.5 + .25 * R()), rad * (1 - k * (o.taper ?? .5)) * .62, depth - 1, out, tips, o); }
+  return { out, tips };
+}
+
+/* ---------- 部屋を渡る日ざし ---------- 冬至のころの太陽の向きを式で出し、窓を抜けた光の四角を床・壁に落とす。はね返りは、その四角を「面の光」として計算する */
+items.push({ id:'room', name:'窓の日ざしが、いすを日時計にする', en:'A Day Crosses the Room', h:480, wide:true, tags:['3D', '日ざし', '照り返し', '建築'],
+  desc:'だれもいない部屋を、窓の光だけが1日かけて通りすぎます。朝は床の左へ、昼は短く明るく、夕方は赤くなって右の壁をのぼり、<b>壁にいすの影絵</b>が立ちます。物は1つも動きません。光が落ちた床は、まわりの壁と天井もほんのり照らし返します。宿・住まい・家具の紹介や、1日の予定を見せる画面の背景に向きます。',
+  init:(el) => { const nar = el.clientWidth < 600; return MX.view3(el, (S) => {
+    const { T } = S, X = 3.2, Z = 2.6, H = 3.1, W0 = -1.75, W1 = 1.75, Y0 = .34, Y1 = 2.62; lab(S, { ao:.25 }); S.exposure = 1.12; const say = caption(S, '#fff7ea');
+    envOf(S, '#8f9db0', '#6a5645', [[[0, .3, 1], [6, 4], '#dbe8f5', 2]]); S.scene.environmentIntensity = .22;
+    // 光の四角（多角形）からのはね返り。頂点は毎コマ JavaScript で出す
+    const MAXV = 7, V = Array.from({ length:5 * MAXV }, () => new T.Vector3()), U = { uV:{ value:V }, uL:{ value:[0, 1, 2, 3, 4].map(() => new T.Vector3()) }, uBack:{ value:new T.Vector3() }, uDir:{ value:new T.Vector3(0, 1, 1) } };
+    const pars = `uniform vec3 uV[${5 * MAXV}]; uniform vec3 uL[5]; uniform vec3 uBack, uDir;
+      float winIn(vec3 p){ if (p.z > 2.58) return 0.; vec3 q = p + uDir * (2.62 - p.z) / uDir.z; return step(-1.85, q.x) * step(q.x, 1.85) * step(.24, q.y) * step(q.y, 2.72); }
+      float edge(vec3 a, vec3 b, vec3 n){ float x = dot(a, b), y = abs(x), v = (.8543985 + (.4965155 + .0145206 * y) * y) / (3.4175940 + (4.1616724 + y) * y); return dot(cross(a, b), n) * (x > 0. ? v : .5 * inversesqrt(max(1. - x * x, 1e-7)) - v); }
+      vec3 patchLight(vec3 p, vec3 n){ vec3 sum = vec3(0.); for (int k = 0; k < 5; k++){ vec3 f = normalize(uV[k * ${MAXV}] - p), a = f; float e = 0.; for (int i = 1; i < ${MAXV}; i++){ vec3 b = normalize(uV[k * ${MAXV} + i] - p); e += edge(a, b, n); a = b; } e += edge(a, f, n); sum += uL[k] * max(0., -e); } return sum; }`;
+    const sky = (occ) => `(patchLight(vWp, normalize(vWn)) + uBack) * max(vec3(step(vWn.y, -.5)), min(vec3(1.), lxS * (2. - max(0., vWn.y)))) * ${occ}`;
+    const corner = `(.45 + .55 * smoothstep(0., .9, min(vWp.y, ${H} - vWp.y) + .1)) * (.55 + .45 * smoothstep(0., .9, min(${X} - abs(vWp.x), vWp.z + ${Z}) + .1))`;
+    const wall = S.lit({ color:'#e9dccb', roughness:.94 }, { pars, u:U, gate:'winIn(vWp) < .5', cookie:'vec3(winIn(vWp))', sky:sky(corner), col:'diffuseColor.rgb *= .92 + .12 * vn(vWp * 1.4) + .05 * vn(vWp * 5.);', bump:'return vn(p * 4.) * .6 + vn(p * 17.) * .2;', amp:.018, eps:.01 });
+    const oak = S.lit({ color:'#b98a5c', roughness:.42, clearcoat:.25, clearcoatRoughness:.35 }, { pars, u:U, gate:'winIn(vWp) < .5', cookie:'vec3(winIn(vWp))', sky:sky(corner), col:`{ float w = .19, k = floor(vWp.x / w), z = vWp.z + h1(vec3(k, 3., 1.)) * 3.; float b = floor(z / 1.9), r = h1(vec3(k, b, 5.)); float gx = abs(fract(vWp.x / w) - .5), gz = abs(fract(z / 1.9) - .5); float gap = smoothstep(.492, .480, gx) * smoothstep(.4992, .4965, gz); float gr = vn(vec3(vWp.x * 46. + r * 40., vWp.z * 2.2, r * 9.)) * .6 + vn(vec3(vWp.x * 120., vWp.z * 5., r * 3.)) * .4; diffuseColor.rgb *= (.76 + .34 * r) * (.78 + .38 * gr) * mix(.35, 1., gap); }`, rough:'roughnessFactor = .36 + .22 * vn(vWp * vec3(30., 1., 3.));' });
+    const pl = (w, h, m, x, y, z, rx, ry) => { const o = S.add(new T.PlaneGeometry(w, h), m); o.position.set(x, y, z); o.rotation.set(rx, ry, 0, 'YXZ'); return o; };
+    pl(2 * X, 2 * Z + 3, oak, 0, 0, 1.5, -PI / 2, 0); pl(2 * X, H, wall, 0, H / 2, -Z, 0, 0); pl(2 * Z, H, wall, -X, H / 2, 0, 0, PI / 2); pl(2 * Z + 3, H, wall, X, H / 2, 1.5, 0, -PI / 2); pl(2 * X, 2 * Z, wall, 0, H, 0, PI / 2, 0);
+    { const sk = S.lit({ color:'#f3ebdf', roughness:.6 }, { pars, u:U, gate:'winIn(vWp) < .5', cookie:'vec3(winIn(vWp))', sky:sky('.8') }); for (const [x, y, z, a, b] of [[0, .06, -Z + .012, 2 * X, .024], [-X + .012, .06, 0, .024, 2 * Z], [X - .012, .06, 0, .024, 2 * Z]]) S.box3(a, .12, b, sk, .006).position.set(x, y, z); }
+    const win0 = [[W0, Y1, Z], [W1, Y1, Z], [W1, Y0, Z], [W0, Y0, Z]];
+    // 手前の壁と窓。内側からだけ見える面にして、影だけは落とす（カメラは壁の外から、壁を通して見る）
+    const front = new T.MeshStandardMaterial({ color:'#e9dccb', shadowSide:T.DoubleSide }); { const sh = new T.Shape([[-X - 3, -1], [X + 3, -1], [X + 3, H + 2.5], [-X - 3, H + 2.5]].map(p => new T.Vector2(...p))), ho = new T.Path([[W0, Y0], [W0, Y1], [W1, Y1], [W1, Y0]].map(p => new T.Vector2(...p))); sh.holes.push(ho); const g = new T.ShapeGeometry(sh); const m = S.add(g, front); m.position.z = Z + .02; m.rotation.y = PI; }
+    const bar = (w, h, x, y) => { const g = new T.PlaneGeometry(w, h), m = S.add(g, front); m.position.set(x, y, Z + .05); m.rotation.y = PI; }; const mx = 4; for (let i = 1; i < mx; i++) bar(.05, Y1 - Y0, lerp(W0, W1, i / mx), (Y0 + Y1) / 2); for (const k of [.36, .68]) bar(W1 - W0, .045, 0, lerp(Y0, Y1, k)); for (const s of [-1, 1]) bar(.07, Y1 - Y0, s * (W1 - .03), (Y0 + Y1) / 2);
+    for (const s of [-1, 1]){ const o = S.add(new T.BoxGeometry(.6, H + 2, 2 * Z + .1), front); o.position.set(s * (X + .32), H / 2, 0); } { const o = S.add(new T.BoxGeometry(2 * X + 2, H + 2, .6), front); o.position.set(0, H / 2, -Z - .32); }
+    const cap = S.add(new T.PlaneGeometry(14, 14), front); cap.rotation.x = -PI / 2; cap.position.set(0, H + .05, -2); cap.rotation.x = PI / 2;
+    // いす
+    const ink = S.lit({ color:'#33443d', roughness:.4, clearcoat:.5, clearcoatRoughness:.25 }, { pars, u:U, gate:'winIn(vWp) < .5', cookie:'vec3(winIn(vWp))', sky:sky('.8') }), ch = S.group(); { const B = [], leg = (a, b, r0, r1) => B.push({ p:[0, .25, .5, .75, 1].map(k => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)]), r:[r0, lerp(r0, r1, .3), lerp(r0, r1, .5), lerp(r0, r1, .8), r1] });
+      for (const s of [-1, 1]){ leg([s * .19, .46, .19], [s * .225, 0, .225], .019, .012); B.push({ p:[[s * .205, 0, -.27], [s * .19, .25, -.215], [s * .185, .46, -.2], [s * .188, .72, -.235], [s * .195, .98, -.3], [s * .196, 1.03, -.315]], r:[.012, .017, .019, .017, .013, .008] }); leg([s * .205, .2, .205], [s * .2, .2, -.225], .009, .009); leg([s * .2, .31, .2], [s * .195, .31, -.21], .009, .009); }
+      leg([-.205, .24, .207], [.205, .24, .207], .01, .01); leg([-.2, .16, -.236], [.2, .16, -.236], .01, .01); S.add(tubes(T, B, 12), ink, ch);
+      for (const [y, z, h] of [[.6, -.217, .055], [.76, -.246, .06], [.92, -.284, .075]]){ const g = new T.BoxGeometry(.375, h, .013, 20, 6, 1); each(g, (x, yy, zz) => [x, y + yy * (1 - .5 * (x / .19) ** 2) + (yy > 0 ? .012 * (1 - (x / .19) ** 2) : 0), z + zz - .03 * (1 - (x / .19) ** 2)]); S.add(g, ink, ch); }
+      const seat = S.add(each(new S.G.RBox(.44, .035, .42, 5, .014), (x, y, z) => [x * (1 - .06 * (z < 0 ? 1 : 0)), y - .012 * Math.exp(-(x * x + z * z) * 18), z]), S.lit({ color:'#caa872', roughness:.85 }, { pars, u:U, gate:'winIn(vWp) < .5', cookie:'vec3(winIn(vWp))', sky:sky('.8'), col:'{ vec2 q = vOp.xz; float d = step(abs(q.x), abs(q.y)), s = d > .5 ? q.y : q.x; diffuseColor.rgb *= .62 + .5 * abs(sin(s * 260.)); }' }), ch); seat.position.y = .468; ch.position.set(1.2, 0, 1.02); ch.rotation.y = -.75; }
+    // つぼと、はだかの枝
+    const vs = S.group(); vs.position.set(-1.35, 0, -.55); S.add(lathe(T, [[0, .01], [.13, .0], [.17, .03], [.25, .2], [.275, .38], [.22, .56], [.11, .67], [.085, .73], [.105, .775], [.09, .775], [.07, .72], [.07, .6]], 72), S.lit({ color:'#3f5f8c', roughness:.5, clearcoat:.4, clearcoatRoughness:.3 }, { pars, u:U, gate:'winIn(vWp) < .5', cookie:'vec3(winIn(vWp))', sky:sky('.75'), col:'diffuseColor.rgb *= .8 + .4 * fb(vWp * 7.);' }), vs);
+    { const R = rng(23), L = []; for (const d of [[-.35, 1, .05], [.3, 1, .12], [.02, 1, -.1]]) branch(R, [0, .66, 0], d.map(v => v / Math.hypot(...d)), .95, .013, 2, L, [], { wild:.3, spread:.62, fork:.42, taper:.45 }); S.add(tubes(T, L, 6), S.lit({ color:'#4a3527', roughness:.8 }, { pars, u:U, gate:'winIn(vWp) < .5', cookie:'vec3(winIn(vWp))', sky:sky('.8') }), vs); }
+    { const big = []; S.scene.traverse(x => { if (x.isMesh && (x.material === wall || x.material === front || x.material.color.getHexString() === 'f3ebdf')) big.push(x); }); bakeSky(S, { n:72, R:3.4, at:[0, .9, 0], front:true, nb:.02, low:.05, noCast:big }); }
+    for (let i = 0; i < MAXV; i++) V[4 * MAXV + i].set(...win0[Math.min(3, i)]);
+    { const c = S.sun.shadow.camera; c.near = 4; c.far = 21; c.updateProjectionMatrix(); S.sun.shadow.normalBias = .012; } S.lx.uPen.value.set(.0165, .006, .001, .6); finish(S, { vig:'rgba(18,10,12,.45)' });
+    // 冬至のころ・北緯35度の太陽。h は太陽時
+    const lat = 35 * PI / 180, dec = -23.4 * PI / 180, D = new T.Vector3(), c0 = new T.Color(), warm = new T.Color('#ff6a1e'), mid = new T.Color('#ffd9a0'), noon = new T.Color('#fff0d8');
+    const sunAt = (h) => { const w = (h - 12) * 15 * PI / 180, sinE = Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(w), E = Math.asin(sinE), sx = Math.cos(dec) * Math.sin(w), sz = (sinE * Math.sin(lat) - Math.sin(dec)) / Math.cos(lat); return { E, d:[-sx, sinE, Math.max(.02, sz)] }; };    // x：東が＋…カメラは北を向くので、東は右
+    const clip = (poly, f) => { const o = []; for (let i = 0; i < poly.length; i++){ const a = poly[i], b = poly[(i + 1) % poly.length], fa = f(a), fb2 = f(b); if (fa >= 0) o.push(a); if (fa * fb2 < 0){ const k = fa / (fa - fb2); o.push(a.map((v, j) => lerp(v, b[j], k))); } } return o; };
+    const win = [[W0, Y0, Z], [W1, Y0, Z], [W1, Y1, Z], [W0, Y1, Z]], faces = [[p => p[1], [p => X - Math.abs(p[0]), p => p[2] + Z, p => Z - p[2]], [.54, .30, .15]], [p => p[2] + Z, [p => p[1], p => H - p[1], p => X - p[0], p => X + p[0]], [.8, .68, .55]], [p => p[0] + X, [p => p[1], p => H - p[1], p => p[2] + Z], [.8, .68, .55]], [p => X - p[0], [p => p[1], p => H - p[1], p => p[2] + Z], [.8, .68, .55]]], ax = [[0, 1, 0], [0, 0, 1], [1, 0, 0], [-1, 0, 0]];
+    S.frame = (dt, t0) => { const t = t0 % 16, h = track([[0, 9.05], [4.2, 11.2, ease.inQuad], [8.4, 14.4, ease.linear], [11.6, 16.05, ease.outQuad], [14.2, 16.5, ease.linear], [16, 17.05, ease.inQuad]], t), { E, d } = sunAt(h), sinE = d[1];
+      D.set(...d).normalize(); S.sun.position.set(D.x * 11, 1.2 + D.y * 11, .6 + D.z * 11); S.sun.target.position.set(0, 1.2, .6); const lo = sm(.06, .40, E); c0.copy(warm).lerp(mid, sm(0, .55, lo)).lerp(noon, sm(.5, 1, lo)); const up = sm(-.03, .06, E) * (t0 < 16 ? 1 : sm(0, 1.1, t)) * (1 - sm(14.7, 15.7, t)), I = lerp(2.7, 9.2, Math.pow(lo, .8)) * up; S.sun.color.copy(c0); S.sun.intensity = I;
+      let flux = 0; faces.forEach(([dist, lim, alb], k) => { const n = ax[k], nd = n[0] * D.x + n[1] * D.y + n[2] * D.z; let poly = []; if (nd > .001 && I > 0){ poly = win.map(p => { const s = dist(p) / nd; return [p[0] - D.x * s, p[1] - D.y * s, p[2] - D.z * s]; }); for (const f of lim) if (poly.length) poly = clip(poly, f); } const m = Math.min(MAXV, poly.length); U.uDir.value.copy(D); for (let i = 0; i < MAXV; i++) m > 2 ? V[k * MAXV + i].set(...poly[Math.min(i, m - 1)]) : V[k * MAXV + i].set(0, 9, 0); let ar = 0; for (let i = 1; i < m - 1; i++){ const a = poly[0], b = poly[i], c = poly[i + 1], u = b.map((v, j) => v - a[j]), w = c.map((v, j) => v - a[j]); ar += Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) / 2; } const e = I * Math.max(0, nd) / PI * .72; U.uL.value[k].set(c0.r * alb[0] * e, c0.g * alb[1] * e, c0.b * alb[2] * e); flux += ar * e; });
+      const day = lerp(.25, 1, lo) * lerp(.35, 1, up); U.uBack.value.set(c0.r * .5, c0.g * .4, c0.b * .3).multiplyScalar(flux * .017).add(new T.Vector3(.016, .022, .036)); U.uL.value[4].set(lerp(.8, 1.7, lo) * (.6 + .4 * day), lerp(.95, 1.95, lo) * (.6 + .4 * day), lerp(1.6, 2.3, lo) * (.6 + .4 * day)); S.exposure = lerp(1.7, 1.42, lo);
+      const hh = Math.floor(h); say(t > 14.9 || up < .4 ? '日がしずむ' : h < 10.6 ? '朝。光は左の奥へ、長くのびる' : h < 13.2 ? '昼。光は短くなり、床の上を右へ動く' : h < 15.5 ? '午後。いすの影が、右へ回っていく' : '夕方。赤い光といすの影が、壁をのぼる'); };
+  }, { orbit:false, sun:8, shadow:5.2, cam:nar ? [-2.3, 1.4, 5.2] : [-1.9, 1.4, 5.9], target:nar ? [1.72, .98, -.3] : [.62, 1.04, -.4], fov:nar ? 38 : 31, fit:nar ? .72 : 1.6, env:.3, still:11.9, bg:'#3a2c26', cls:'mx-d-light-room', label:'だれもいない部屋。窓の日ざしが朝から夕方まで床を渡り、いすの影が日時計のように回って、赤く壁をのぼる' }); },
+  recipe:[['時間', '1周16秒で、9時3分から17時3分ごろまで。0〜4.2秒 朝、〜8.4秒 昼から午後、8.4〜11.6秒 夕方へ、11.6〜14.2秒 ほとんど止めて見せる、14.7〜15.7秒 日がしずむ'], ['太陽', '北緯35度・冬至のころ。1時間に15度ずつ回す式で、向きと高さを出す'], ['光の色', '低い時 #ff6a1e、中ほど #ffd9a0、高い時 #fff0d8。強さは2.7から9.2'], ['照り返し', '床と壁に落ちた四角そのものを、面の光として計算する。明るさは、光が当たった面の色で決まる'], ['部屋', '幅6.4m・奥行き5.2m・高さ3.1m。窓は幅3.5m・高さ2.28mで、たて4列・よこ3段に分かれる'], ['素材', 'しっくいの壁 #e9dccb 粗さ0.94、かしの床 #b98a5c 粗さ0.36〜0.58、いす #33443d 粗さ0.4、つぼ #3f5f8c 粗さ0.5'], ['カメラ', '目の高さ1.4m、画角31度。スマホの幅では右へ向け、いすと右の壁を画面に入れる']],
+  reduce:'赤い光といすの影が右の壁に映る、11.9秒の1枚で止めます。',
+  prompt:`three.js で、だれもいない部屋を窓の日ざしが1日かけて横切る場面を作ってください。1周16秒。カメラも物も動かさず、太陽だけを動かします。
+・部屋：幅6.4m・奥行き5.2m・高さ3.1m。壁と天井は生成り色のしっくい（#e9dccb、粗さ0.94、ごく浅いむら）、床は幅19cmのかしの板（#b98a5c、粗さ0.36〜0.58、板ごとに色を変え、すき間は濃く）。窓はカメラの背中側の壁にあり、画面には出さない。幅3.5m・高さ2.28m、たて4列・よこ3段の細い桟。
+・物は2つだけ：右手前に、背もたれが横板3枚の木のいす（#33443d、編んだ座面 #caa872）。左奥に、はだかの枝をさした青いつぼ（#3f5f8c）。
+・太陽：北緯35度・冬至のころの式で、時刻から高さと向きを出す（1時間に15度）。0〜4.2秒は9時から11時すぎ、〜8.4秒で14時すぎ、〜11.6秒で16時すぎ、14.2秒までほとんど止め、15.7秒までに消す。色は低いほど赤く（#ff6a1e → #ffd9a0 → #fff0d8）、強さは低いほど弱くする。
+・見せ場：夕方の赤い四角が右の壁をのぼり、その中にいすの影が立つ。いすは、その時刻の太陽と右の壁を結ぶ線の上に置く。
+・影：太陽の見かけの大きさ（約0.5度）でぼかす。いすの足もとはくっきり、遠い桟の影はやわらかく。
+・照り返し（いちばん大事）：床や壁に落ちた光の四角を毎コマ計算し、それを大きな面の光として、壁・天井・物をもう一度照らす。窓そのものも、青白い面の光にする。まっ黒な所を作らない。
+・カメラ：左よりの手前、高さ1.4m、画角31度。右の壁と奥の壁の角が見える向き。
+・スマホ：右へ向けて、いすと右の壁を画面に入れる。
+・動きを減らす設定：夕方の1枚で止める。`,
+  code:`// 太陽の向き（h は太陽時、lat は緯度、dec は季節で決まる角度）
+const w = (h - 12) * 15 * Math.PI / 180;
+const up = Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(w);
+const west = Math.cos(dec) * Math.sin(w);
+const south = (up * Math.sin(lat) - Math.sin(dec)) / Math.cos(lat);
+// 窓の四すみを、光の向きへ床まで進めると「光の四角」になる
+const patch = windowCorners.map(p => { const s = p.y / up; return [p.x + west * s, 0, p.z - south * s]; });
+// その四角を、面の光としてもう一度使う（明るさ＝太陽の強さ × 床の色）`,
+});
 
 /* ---------- 日食の木もれ日 ---------- 葉のすき間1つ＝太陽の像1つ。像を512枚、光の側の画面に描き、机と床へ映写する */
 items.push({ id:'eclipse', name:'日食の木もれ日：丸い光が、いっせいに三日月になる', en:'Eclipse Through the Leaves', h:460, wide:true, tags:['3D', '木もれ日', '日食', '映写'],
