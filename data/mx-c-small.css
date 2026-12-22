@@ -14,3 +14,8 @@
 .mx-c-small-btn{ min-height:30px; padding:3px 13px; font:600 12px var(--font); color:var(--text); background:transparent; border:1px solid var(--border-strong); border-radius:7px; cursor:pointer; }
 .mx-c-small-btn:hover{ background:var(--border); }
 .mx-c-small-btn:focus-visible{ outline:3px solid var(--text); outline-offset:2px; }
+
+/* 動きを減らす設定の「▶ 動かす」を、下の記録の文字に重ねない */
+.mx-c-small-ant .mx-play{ bottom:102px; }
+.mx-c-small-fire .mx-play{ bottom:128px; }
+@media (max-width:640px){ .mx-c-small-ant .mx-play{ bottom:122px; } .mx-c-small-fire .mx-play{ bottom:138px; } }
