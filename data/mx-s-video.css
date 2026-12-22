@@ -20,3 +20,4 @@
 @media (max-width:360px){ .mx-s-video-vt{ font-size:14px; } }
 .mx-s-video-cy{ color:#0d3468; left:auto; right:60px; width:calc(36% - 90px); min-width:250px; }
 @media (max-width:640px){ .mx-s-video-cy{ left:14px; right:50px; width:auto; min-width:0; } .stage:has(> .stage-inner > .mx-s-video-cyb){ --stage-h:500px !important; } }
+.mx-s-video-zo{ color:#fff8ea; }

@@ -62,9 +62,9 @@ items.push({ name:'穴の円板テレビ：光の点が、速くなると顔に�
       S.sim = (dt, t) => { sp = damp(sp, touched ? st.sp : auto(t), touched ? 3 : 30, dt); tp += dt * (.05 + .07 * sm(.5, 4, sp)); const f = NIP.get(Math.floor(tp * NIP.F) % NIP.F), k = Math.exp(-dt / TE), gain = Math.max(.12, 1 - Math.exp(-1 / sp / TE)); for (let i = 0; i < E.length; i++) E[i] *= k;
         const a = ph * N, b = (ph + sp * dt) * N; ph += sp * dt;   // 通った分だけ、明るさを足す。1の位が「何本目か」、小数が横の位置
         for (let q = Math.floor(a); q <= Math.floor(b); q++){ const n = mod(q, N), x0 = Math.max(0, a - q) * LW, x1 = Math.min(1, b - q) * LW; for (let x = Math.floor(x0); x < x1 && x < LW; x++){ const c = Math.min(x + 1, x1) - Math.max(x, x0), i = n * LW + x, late = Math.exp(-(b - q - (x + .5) / LW) / N / sp / TE); E[i] += f[i] * gain * c * clamp(late); } } };
-      S.frame = () => { g.drawImage(back, 0, 0, w, h); const fast = sm(1.2, 5, sp);
+      S.frame = () => { g.drawImage(back, 0, 0, w, h); const fast = sm(1.2, 5, sp), calm = .82 * sm(1.4, 2.8, sp), full = calm > 0 ? NIP.get(Math.floor(tp * NIP.F) % NIP.F) : null;   // calm：1秒に3回をこえる明滅を、画面に出さない
         // 窓：目に残っている光
-        for (let i = 0; i < E.length; i++){ const c = LUT[Math.min(255, E[i] * 262 | 0)], j = i * 4; im.data[j] = c[0]; im.data[j + 1] = c[1]; im.data[j + 2] = c[2]; im.data[j + 3] = 255; } pg.putImageData(im, 0, 0);
+        for (let i = 0; i < E.length; i++){ const c = LUT[Math.min(255, (calm > 0 ? E[i] + (full[i] * .86 - E[i]) * calm : E[i]) * 262 | 0)], j = i * 4; im.data[j] = c[0]; im.data[j + 1] = c[1]; im.data[j + 2] = c[2]; im.data[j + 3] = 255; } pg.putImageData(im, 0, 0);
         fg.imageSmoothingEnabled = true; const LP = flat.height / N; for (let n = 0; n < N; n++) fg.drawImage(pic, 0, n, LW, 1, 0, n * LP, flat.width, LP + .6); fg.fillStyle = 'rgba(14,4,2,.42)'; for (let n = 0; n < N; n++) fg.fillRect(0, (n + 1) * LP - LP * .16, flat.width, LP * .16);
         g.save(); win(); g.clip(); g.fillStyle = '#170805'; g.fillRect(px - PW, py - PH, PW * 2, PH * 2); const cut = 12, sw = PW / Math.ceil(PW / cut); for (let x = 0; x < PW - .1; x += sw){ const u = x + sw / 2 - PW / 2, dy = R - Math.sqrt(R * R - u * u); g.drawImage(flat, x * d, 0, sw * d, flat.height, px - PW / 2 + x, py - PH / 2 + dy, sw + .5, PH); } g.restore();
         win(); g.lineWidth = nar ? 3 : 4; g.strokeStyle = '#c4934a'; g.stroke(); g.lineWidth = 1; g.strokeStyle = 'rgba(255,232,180,.7)'; g.stroke();
@@ -76,7 +76,7 @@ items.push({ name:'穴の円板テレビ：光の点が、速くなると顔に�
         g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(ix + 3, iy + 6, r2 + 5, r2 + 4, 0, 0, TAU); g.fill(); g.save(); g.translate(ix, iy); g.rotate(ph * TAU + STEP / 2 - PI * 0); g.globalAlpha = 1; g.drawImage(mini, -r2 - 4, -r2 - 4, r2 * 2 + 8, r2 * 2 + 8); g.restore();
         g.beginPath(); g.arc(ix, iy, r2 * .945, -PI / 2 - STEP / 2, -PI / 2 + STEP / 2); g.arc(ix, iy, r2 * .70, -PI / 2 + STEP / 2, -PI / 2 - STEP / 2, true); g.closePath(); g.fillStyle = 'rgba(255,106,40,.55)'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#ffd9a0'; g.stroke();
         if (!touched) follow(el, 0, Math.round(sp * 10) / 10, sp.toFixed(1) + '回');
-        const left = mod(Math.floor(ph * N), N) + 1; say((sp < .45 ? '1つの穴が、横に1本だけ照らす' : sp < 2.2 ? '30本たまると、1枚になる' : sp < 8 ? '光がつながってきた' : '点のまま、顔に見える') + `<small>${sp < .45 ? `いま ${left}本目／30本` : `1秒に ${sp.toFixed(1)}回転`}</small>`); };
+        const left = mod(Math.floor(ph * N), N) + 1; say((sp < .45 ? '1つの穴が、横に1本だけ照らす' : sp < 2.2 ? '線が増えて、帯になる' : sp < 8 ? '光がつながってきた' : '点のまま、顔に見える') + `<small>${sp < .45 ? `いま ${left}本目／30本` : `1秒に ${sp.toFixed(1)}回転`}</small>`); };
     }, { still:1, cls:'mx-s-video-nip', label:'木の箱に入った黒い円板。小さな穴が窓を横切るたびに、だいだい色の光の線が1本ずつ増え、速く回すと人の顔になる' });
     st = MX.panel(el, [['sp', '回す速さ', .1, 12.5, .1, 1, v => v.toFixed(1) + '回']], () => { touched = true; }); return V; },
   recipe:[['円板', '穴は30。12度ずつ、1本分ずつ内側へ'], ['窓', '横476 × 縦357px（スマホは幅いっぱい）。幅は、となりの穴までの間と同じ'], ['目に残る光', '0.2秒で約3分の1に減る。これだけで、点が線に、線が面になる'], ['速さ', '15秒で1周。1秒に12.5回転 → 2.4秒で0.16回転まで落とす → 約2.6秒ゆっくり → 4.2秒で12.5回転へ → 約4.6秒見せる'], ['絵', '横72 × 縦30本。顔の形に左上から光を当てて、明るさを計算'], ['色', 'ネオン #ff5a1a〜#ffe9c0、円板 #1d1c21、真ちゅう #c4934a、木 #5a341c']],
@@ -88,7 +88,7 @@ items.push({ name:'穴の円板テレビ：光の点が、速くなると顔に�
 ・窓の中は、横72×縦30のますで「目に残る光」を持つ。穴が通ったますに光を足し、毎回 exp(−経過秒÷0.2) を掛けて減らす。絵を直接はることは、しない。
 ・元の絵は、左右にふり向きながら口を動かす人の顔（立体の形に左上から光を当てて計算）。
 ・時間（15秒で1周）：1秒12.5回転で、顔が見えている所から始める。1.2秒後から2.4秒かけて1秒0.16回転まで遅くすると、顔が消え、光る点が1つ、横に走って短い尾を引くだけになる。約2.6秒見せたら、4.2秒かけて速くする。線が増えて帯になり、また顔が現れる。
-・速い時は、窓の中が1秒に何度も明滅しないよう、1回に足す光を弱くしてならす。
+・1秒に3回より速く回る時は、目に悪い明滅を出さないよう、光のむらを8割以上ならす（1回に足す光を弱くし、1枚全体の明るさに近づける）。
 ・左下に、円板全体の小さな図を置き、同じ角度で回す。窓の場所をだいだい色で示す。
 ・「回す速さ」のつまみ（0.1〜12.5回）を付ける。左上の1文は、今の速さから決める。`,
   code:`// 円板が進んだ分だけ、穴の通り道に光を足す。整数が「何本目」、小数が横の位置
@@ -99,7 +99,7 @@ for (let q = Math.floor(from); q <= to; q++){
   for (let x = Math.floor(x0 * 72); x < x1 * 72; x++)
     glow[line * 72 + x] += picture[line * 72 + x] * gain;       // gain：速いほど小さくして、ならす
 }` });
-SRC['穴の円板テレビ：光の点が、速くなると顔になる'] = { source:[['Le Televisor de John Logie Baird（Google Arts & Culture。円板は約50cm・30の穴・1分750回転・1秒12.5枚）', 'https://artsandculture.google.com/story/yAVRJNaRciGXKA'], ['Nipkow disk（Wikipedia。うずの穴が、1つずつ絵を切り取るしくみ。英語）', 'https://en.wikipedia.org/wiki/Nipkow_disk'], ['Prototype 30 lignes（Early Television。左から右・上から下に30本、ネオン灯の赤だいだい色。フランス語）', 'https://www.earlytelevision.org/dupouy/la-radiovision.fr/a-proto_30_lignes.html']], checked:'2026年12月23日', verify:'30の穴、1分750回転（1秒12.5回転）、絵が赤だいだい色になることは資料のとおりです。横に読む向きは3つ目の資料の試作機に合わせました（ベアードの受像機は、縦に読みます）。本物の絵は切手ほどの大きさで、見本では窓を大きく見せています。目に残る時間0.2秒は見本用の値です。速い時のちらつきは、目が疲れないようにならしました。' };
+SRC['穴の円板テレビ：光の点が、速くなると顔になる'] = { source:[['Le Televisor de John Logie Baird（Google Arts & Culture。円板は約50cm・30の穴・1分750回転・1秒12.5枚）', 'https://artsandculture.google.com/story/yAVRJNaRciGXKA'], ['Nipkow disk（Wikipedia。うずの穴が、1つずつ絵を切り取るしくみ。英語）', 'https://en.wikipedia.org/wiki/Nipkow_disk'], ['Prototype 30 lignes（Early Television。左から右・上から下に30本、ネオン灯の赤だいだい色。フランス語）', 'https://www.earlytelevision.org/dupouy/la-radiovision.fr/a-proto_30_lignes.html']], checked:'2026年12月23日', verify:'30の穴、1分750回転（1秒12.5回転）、絵が赤だいだい色になることは資料のとおりです。横に読む向きは3つ目の資料の試作機に合わせました（ベアードの受像機は、縦に読みます）。本物の絵は切手ほどの大きさで、見本では窓を大きく見せています。目に残る時間0.2秒は見本用の値です。1秒に約1.4〜2.8回転から上では、目に悪い明滅を出さないように、光のむらを8割ほど、計算でならしています。' };
 /* ---------- 帯を巻いた円筒（3D） ---------- 1本の長い帯に、絵を横に1本ずつ続けて刷ってある。
    1周の長さ C が、絵の1本の長さと同じ時だけ、上下の段がそろう。段ごとのずれ＝（C−1本の長さ）×段の数。 */
 items.push({ name:'帯を巻いた円筒：太さが合うと、絵が立つ', en:'Line Sync on a Wound Tape', h:460, wide:true, tags:['three.js', '同期', 'ずれ', '陶器の色'],
@@ -137,7 +137,7 @@ items.push({ name:'帯を巻いた円筒：太さが合うと、絵が立つ', e
       let c = 1.016; const LOOP = 16, auto = (t) => track([[0, 1.016], [3.4, 1], [8.6, 1], [11.4, .988], [13, .988], [16, 1.016]], t % LOOP, ease.inOutSine);
       S.sim = (dt, t) => { c = touched ? damp(c, 1 + st.c / 100, 5, dt) : auto(t); U.uC.value = c; all.rotation.y = -.35 + t * .16; const k = 1 + (c - 1) * 2.2; cyl.scale.set(k, 1, k); core.forEach(m => m.scale.set(k, 1, k)); tail.position.z = 0; tail.scale.set(k, 1, k); };
       S.frame = () => { const e = (c - 1) * 100, off = Math.abs(c - 1) * N; if (!touched) follow(el, 0, Math.round(e * 100) / 100, (e > .005 ? '＋' : e < -.005 ? '−' : '') + Math.abs(e).toFixed(2) + '%');
-        say((off < .06 ? 'ぴったり。絵が立った' : off < .45 ? (e > 0 ? 'もう少しで、まっすぐ' : '細くなると、逆にかたむく') : e > 0 ? '1周が長い。絵が流れる' : '1周が短い。逆へ流れる') + `<small>1周の長さのちがい ${Math.abs(e).toFixed(2)}%</small>`); };
+        say((off < .06 ? 'ぴったり。絵が立った' : off < .45 ? (e > 0 ? 'もう少しで、まっすぐ' : '1周が少し短い。逆にかたむく') : e > 0 ? '1周が長い。絵が流れる' : '1周が短い。逆へ流れる') + `<small>1周の長さのちがい ${Math.abs(e).toFixed(2)}%</small>`); };
     }, { cam:nar0 ? [0, .9, 11.2] : [0, .8, 9.9], target:[nar0 ? 0 : -.0, nar0 ? .12 : 0, 0], fov:nar0 ? 27 : 25, fit:nar0 ? .62 : 1.5, env:.5, sun:2.9, sunAt:[-5, 5, 6], sunColor:0xfff0dc, shadow:4, exposure:1.02, bg:'linear-gradient(100deg, #dcd6c9, #b9b3a6)', still:5, cls:'mx-s-video-tall', label:'赤茶色の帯を巻いた円筒。段がずれて斜めのしまになっていた絵が、太さが合うとまっすぐなイルカと波になる' });
     st = MX.panel(el, [['c', '1周の長さ', -3, 3, .02, 1.6, v => (v > 0 ? '＋' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2) + '%']], () => { touched = true; }); return V; },
   recipe:[['帯', '円筒に78段。段の幅0.039、すき間は暗い線。1周で1段のぼる'], ['ずれ', '段ごとに（1周の長さ − 絵の1本の長さ）ずつ。真ん中の段で合わせる'], ['1周の長さ', '16秒で1周。＋1.6% → 3.4秒で0% → 5.2秒そのまま → −1.2% → はじめへ。芯の太さの見た目は2.2倍に強めた'], ['回り方', '1秒に0.16ラジアン（約9度）'], ['絵', 'イルカ6頭（スマホ4頭）、上に回る角の模様、下に波の模様'], ['色', '土 #c9693c、墨 #1c1412、白 #f0dcc0、背景 #dcd6c9〜#b9b3a6']], reduce:'絵がまっすぐ立った1枚で止めます。つまみは使えます。', prompt:`「1本の長さが合わないと、絵が斜めにくずれる」という映像の同期のしくみを、帯を巻いた円筒で見せる three.js の見本を作ってください。
@@ -160,7 +160,7 @@ SRC['帯を巻いた円筒：太さが合うと、絵が立つ'] = { source:[['S
 items.push({ name:'カメラとモニターの合わせ鏡：奥ほど昔が映る', en:'Video Feedback', h:470, wide:true, tags:['シェーダー', 'くり返し', '遅れ', 'スタジオ'],
   desc:'カメラで、そのカメラの絵が映っているモニターを写します。すると、モニターの中にモニターが、奥へ奥へと続きます。カメラを少し傾けると、<b>1まい奥へ行くごとに同じ角度ずつ回るので、廊下が巻き貝のように巻きます</b>。つり下げた赤い輪は、奥の画面ほど少し前の姿です。1回映すたびに、わずかに遅れるからです。はじまりのない、くり返しの世界なので、音楽の映像や、待ち時間の画面に向いています。',
   init:(el) => { let st = null, touched = false; const V = MX.view3(el, (S) => {
-      const { T, G, box, scene, cam, w, h, dpr, offs } = S, nar = w < 600, say = caption(box, 'mx-s-video-stu'), AS = 16 / 9, RW = nar ? 800 : 1200, RH = Math.round(RW / AS), D = 7, rts = Array.from({ length:D + 1 }, () => new T.WebGLRenderTarget(RW, RH, { minFilter:T.LinearFilter, magFilter:T.LinearFilter, depthBuffer:false })); offs.push(() => rts.forEach(r => r.dispose()));
+      const { T, G, box, scene, cam, w, h, dpr, offs } = S, nar = w < 600, say = caption(box, 'mx-s-video-stu'), AS = 16 / 9, RW = nar ? 760 : 1100, RH = Math.round(RW / AS), D = 11, rts = Array.from({ length:D + 1 }, () => new T.WebGLRenderTarget(RW, RH, { minFilter:T.LinearFilter, magFilter:T.LinearFilter, depthBuffer:false })); offs.push(() => rts.forEach(r => r.dispose()));
       S.tone = T.NoToneMapping;
       const U = { uOld:{ value:null }, uA:{ value:.1 }, uS:{ value:.7 }, uP:{ value:new T.Vector4() }, uV:{ value:new T.Vector2(1, 1) } };
       const frag = `precision highp float; varying vec2 vU; uniform sampler2D uOld; uniform float uA, uS; uniform vec4 uP; uniform vec2 uV;
@@ -193,13 +193,13 @@ items.push({ name:'カメラとモニターの合わせ鏡：奥ほど昔が映�
         U.uOld.value = rts[mod(i + 1, D + 1)].texture; U.uV.value.copy(full); const r = G.r; r.toneMapping = T.NoToneMapping; r.setRenderTarget(rts[i]); r.render(s2, cam); r.setRenderTarget(null); U.uOld.value = rts[mod(i + 1, D + 1)].texture; i = (i + 1) % (D + 1); };
       for (let k = 0; k < 130; k++) step(1 / 60, k / 60 - 130 / 60 + LOOP);
       S.sim = step; S.frame = () => { U.uOld.value = rts[mod(i, D + 1)].texture; U.uV.value.copy(crop); if (!touched){ follow(el, 0, Math.round(a), Math.round(a) + '°'); follow(el, 1, Math.round(sc * 100), Math.round(sc * 100) + '%'); }
-        const q = Math.abs(a); say((q < 1.5 ? 'まっすぐ写すと、長い廊下' : q < 7 ? '傾けると、廊下が巻きはじめる' : '巻き貝のように、奥へ巻いていく') + `<small>1まい奥へ行くごとに ${q.toFixed(0)}°回る</small>`); };
+        const q = Math.abs(a); say((q < 1.5 ? 'まっすぐ写すと、長い廊下' : q < 7 ? '傾けると、廊下が巻きはじめる' : '巻き貝のように、奥へ巻いていく') + `<small>${q < 1.5 ? '奥の輪ほど、少し前の姿' : `1まい奥へ行くごとに ${q.toFixed(0)}°回る`}</small>`); };
     }, { orbit:false, sun:false, env:0, still:3.4, cls:'mx-s-video-tall', label:'黄土色の部屋に置いたモニターの中に、同じモニターが何重にも映り、傾きながら奥へ巻いていく。手前の赤い輪も奥まで並ぶ' });
     st = MX.panel(el, [['a', 'カメラの傾き', -30, 30, 1, 9, v => v + '°'], ['s', '画面の大きさ', 50, 90, 1, 70, v => v + '%']], () => { touched = true; }); return V; },
-  recipe:[['絵のくり返し', 'カメラの絵（16:9、横1200点。スマホ800点）を8枚取っておき、7枚前（約0.12秒前）の絵をモニターの画面にはる'], ['傾き', '20秒で1周。9° → 15° → 0° → −13° → 9°。奥へ1まい行くごとに、この角度ずつ回る'], ['画面の大きさ', 'カメラの絵の幅の 65.5〜74.5%。奥の画面は、この割合ずつ小さくなる'], ['輪と玉', '振り子のように左右へ24°と17°（スマホの輪は17°）。3.3秒と2.4秒で1往復'], ['色の変わり方', '1回映すたびに、赤を3.5%、緑を1.5%、青を1%弱くする。奥ほど青緑へ寄る'], ['色', '壁 #e69e33〜#b3691a、床 #54291a、箱 #f0e3c7、輪 #db2412、玉 #1a3375']], reduce:'廊下が巻いた1枚で止めます。つまみは使えます。', prompt:`カメラが、自分の絵の映ったモニターを写す「合わせ鏡」の映像を、WebGL で作ってください。奥へ巻いていく廊下が主役です。
+  recipe:[['絵のくり返し', 'カメラの絵（16:9、横1100点。スマホ760点）を12枚取っておき、11枚前（約0.18秒前）の絵をモニターの画面にはる'], ['傾き', '20秒で1周。9° → 15° → 0° → −13° → 9°。奥へ1まい行くごとに、この角度ずつ回る'], ['画面の大きさ', 'カメラの絵の幅の 65.5〜74.5%。奥の画面は、この割合ずつ小さくなる'], ['輪と玉', '振り子のように左右へ24°と17°（スマホの輪は17°）。3.3秒と2.4秒で1往復'], ['色の変わり方', '1回映すたびに、赤を3.5%、緑を1.5%、青を1%弱くする。奥ほど青緑へ寄る'], ['色', '壁 #e69e33〜#b3691a、床 #54291a、箱 #f0e3c7、輪 #db2412、玉 #1a3375']], reduce:'廊下が巻いた1枚で止めます。つまみは使えます。', prompt:`カメラが、自分の絵の映ったモニターを写す「合わせ鏡」の映像を、WebGL で作ってください。奥へ巻いていく廊下が主役です。
 ・黄土色の壁 #e69e33〜#b3691a と、こげ茶の床 #54291a の撮影スタジオ。真ん中に、クリーム色 #f0e3c7 の細いふちのモニター（画面は16:9）を置く。左上から暖かい光、壁に影。
 ・手前に、細いひもでつるした赤い輪 #db2412 と、紺の玉 #1a3375。振り子のように、別々の速さで左右にゆれる（3.3秒と2.4秒で1往復）。
-・しくみ：毎コマ、この部屋の絵を、画面に出さない絵（横1200点）に描いて、8枚まで順番に取っておく。モニターの画面には、7枚前の絵をはる。はった絵をまた写すので、モニターの中にモニターが続く。何枚も手で描いて並べる方法は使わない。
+・しくみ：毎コマ、この部屋の絵を、画面に出さない絵（横1100点）に描いて、12枚まで順番に取っておく。モニターの画面には、11枚前（約0.18秒前）の絵をはる。はった絵をまた写すので、モニターの中にモニターが続く。何枚も手で描いて並べる方法は使わない。
 ・カメラを角度 a だけ傾けると、部屋全体が a だけ回って写る。1まい奥へ行くごとに a ずつ回り、廊下は巻き貝の形になる。
 ・画面の大きさは、カメラの絵の幅の約70%。小さくすると廊下が早く縮み、大きくすると長く続く。
 ・1回映すたびに、赤を3.5%、緑を1.5%、青を1%弱くし、奥ほど青緑へ寄せる。白くとんだり、明滅したりしないようにする。
@@ -213,7 +213,7 @@ renderer.setRenderTarget(frames[i]);            // 画面には出さず、次�
 renderer.render(roomScene, camera);
 renderer.setRenderTarget(null);
 i = (i + 1) % frames.length;` });
-SRC['カメラとモニターの合わせ鏡：奥ほど昔が映る'] = { source:[['Video feedback（Wikipedia。カメラを自分のモニターへ向けると起こること、1周に最低1コマの遅れがあること。英語）', 'https://en.wikipedia.org/wiki/Video_feedback'], ['Space-Time Dynamics in Video Feedback（J. P. Crutchfield、1984年の論文の紹介ページ。英語）', 'https://csc.ucdavis.edu/~chaos/chaos/pubs/stdvf-title.html']], checked:'2026年12月23日', verify:'カメラを自分のモニターへ向けて作ること、1周するたびに最低1コマ遅れることは、1つ目の資料のとおりです。2つ目は論文のあらましだけを読みました。角度と大きさがくり返し掛かって巻くことは、このしくみから計算で出した物です。遅れは、見えるように約0.12秒と長めにしました。奥ほど青緑へ寄る色は見本用です。本物で画面を大きく写しすぎると、明るさが強まって、ちがう模様や明滅が出ることがあります。' };
+SRC['カメラとモニターの合わせ鏡：奥ほど昔が映る'] = { source:[['Video feedback（Wikipedia。カメラを自分のモニターへ向けると起こること、1周に最低1コマの遅れがあること。英語）', 'https://en.wikipedia.org/wiki/Video_feedback'], ['Space-Time Dynamics in Video Feedback（J. P. Crutchfield、1984年の論文の紹介ページ。英語）', 'https://csc.ucdavis.edu/~chaos/chaos/pubs/stdvf-title.html']], checked:'2026年12月23日', verify:'カメラを自分のモニターへ向けて作ること、1周するたびに最低1コマ遅れることは、1つ目の資料のとおりです。2つ目は論文のあらましだけを読みました。角度と大きさがくり返し掛かって巻くことは、このしくみから計算で出した物です。遅れは、見えるように約0.18秒と長めにしました。奥ほど青緑へ寄る色は見本用です。本物で画面を大きく写しすぎると、明るさが強まって、ちがう模様や明滅が出ることがあります。' };
 /* ---------- 4色の網点（シェーダー） ---------- 元の絵を4色の量に分け、版ごとに傾けた網目の、点の大きさにする。
    近すぎると点しか見えず、離れると絵になる。刷る順は 黄 → 赤 → 青 → 黒。 */
 items.push({ name:'4色の点：近づくと模様、離れるとみかん', en:'Four-Color Halftone', h:460, wide:true, tags:['シェーダー', '網点', '印刷', 'ズーム'],
@@ -491,6 +491,55 @@ const group = (u, v) => Math.floor(29 * Math.log(Math.hypot(u / 1.5, v) / 1.6) /
 const settle = a => a <= 0 ? 0 : 1 - Math.exp(-2.6 * a) * Math.cos(4.6 * a);
 image[i] = done[i] + newest.reduce((s, k) => s + groups[k][i] * settle(progress - k), 0);` });
 SRC['しまを足すと絵になる：トンボの青写真'] = { source:[['Discrete cosine transform（Wikipedia。絵をコサインの波の足し算で表すこと、少ない波に絵の大事な所が集まること、JPEG が 8×8 点ごとに64のしまで使うこと。英語）', 'https://en.wikipedia.org/wiki/Discrete_cosine_transform']], checked:'2026年12月23日', verify:'絵をコサインの波の足し算で表せることと、太いしまに大事な所が集まることは資料のとおりです。JPEG は、絵を8×8点の小さなますに切って、ますごとに64枚のしまで表します。見本は、変わり方が見やすいように、絵の全体を1つのますとして分けました。しまがゆれて落ち着く動きは、見せるための演出です。足す枚数は300×200点の絵の場合で、絵によって、見え始める枚数は変わります。' };
+/* ---------- 回る彫刻（3D・立体ゾートロープ） ---------- 羽の形が少しずつちがう鳥が12羽。円盤は止まらずに回る。
+   カメラが1秒に12こま写すので、1こまに「ちょうど1羽ぶん」回ると、同じ席に次の形の鳥が来て、羽ばたいて見える。 */
+items.push({ name:'回る彫刻：1こまに1羽ぶんで、羽ばたきだす', en:'3D Zoetrope Sync', h:480, wide:true, tags:['three.js', 'こま撮り', '彫刻', '目の錯覚'],
+  desc:'円盤の上に、羽の形が少しずつちがう焼き物の鳥が12羽ならんでいます。鳥は1羽も動きません。それなのに、1秒に12こま写すカメラで見て、円盤が<b>1こまに、ちょうど1羽ぶん</b>回ると、どの鳥もその場で羽ばたきだします。同じ席に、次の形の鳥が入れ替わるからです。赤い鳥だけを目で追うと、となりの席へ飛び移っていくのが見えます。速さが少しずれると、鳥の列はゆっくり進んだり、もどったりします。商品をぐるりと見せる映像や、止まった物が動きだす表紙に使えます。',
+  init:(el) => { let st = null, touched = false; const nar0 = el.clientWidth < 600, V = MX.view3(el, (S) => {
+      const { T, box, scene } = S, say = caption(box, 'mx-s-video-zo'), N = 12, SEC = TAU / N, FPS = 12, disc = S.group();
+      const white = S.mat('#f3eee4', .42), red = S.mat('#dd4326', .4), gold = S.mat('#c79a4b', .3, .85), sea = S.mat('#9fc9bd', .22), base = S.mat('#efe8da', .6);
+      // 台：2段の円盤
+      const lathe = (pts, m, p = disc) => S.add(new T.LatheGeometry(pts.map(a => new T.Vector2(...a)).reverse(), 96), m, p);
+      lathe([[0, 0], [4.02, 0], [4.08, -.06], [4.08, -.26], [4.0, -.32], [0, -.32]], base); lathe([[0, .72], [1.62, .72], [1.68, .66], [1.68, 0]], S.mat('#285549', .5)); lathe([[4.09, -.07], [4.13, -.1], [4.13, -.2], [4.09, -.23]], gold); lathe([[1.69, .67], [1.72, .64], [1.72, .56], [1.69, .53]], gold);
+      const foot = S.add(new T.CylinderGeometry(.7, 1.3, .7, 64), S.mat('#22463d', .6)); foot.position.y = -.68;
+      // 鳥：体は1つながりの回転体を曲げた物。羽は2つに折れ、先が遅れて動く
+      const bodyG = (() => { const n = 26, m = 14, p = [], ix = []; for (let i = 0; i <= n; i++){ const u = i / n, x = lerp(-.62, .62, u), r = .148 * Math.pow(Math.sin(PI * Math.pow(u, .9)), .8) * (u < .3 ? .55 + 1.5 * u : 1) * (u > .74 ? 1 - .32 * sm(.74, .84, u) + .16 * sm(.84, .92, u) : 1), y = .05 * Math.sin(PI * u) + (u > .7 ? .09 * sm(.7, 1, u) - .10 * sm(.93, 1, u) : 0), fl = u < .22 ? lerp(.28, 1, u / .22) : 1, wd = u < .22 ? lerp(1.9, 1, u / .22) : 1; for (let j = 0; j < m; j++){ const a = j / m * TAU, q = Math.max(.004, r + (u < .1 ? .035 * (1 - u * 10) : 0)); p.push(x, y + Math.sin(a) * q * fl, Math.cos(a) * q * wd); if (i < n){ const A = i * m + j, B = i * m + (j + 1) % m; ix.push(A, B, A + m, B, B + m, A + m); } } } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); return g; })();
+      const wingG = (a1, a2, s) => { const ns = 14, nc = 6, p = [], ix = []; for (const sd of [1, -1]) for (let i = 0; i <= ns; i++){ const u = i / ns, L = 1.14, l = u * L, e = .46, ang = a1 + (a2 - a1) * sm(.3, .62, u), k = Math.min(l, e), m1 = clamp(l - e, 0, .16), m2 = Math.max(0, l - e - .16), am = (a1 + ang) / 2, y = Math.sin(a1) * k + Math.sin(am) * m1 + Math.sin(ang) * m2, z = .07 + Math.cos(a1) * k + Math.cos(am) * m1 + Math.cos(ang) * m2, ch = .40 * (1 - .22 * u) * Math.pow(Math.max(0, 1 - Math.pow(u, 5)), .55) + .015, x0 = .24 + .12 * Math.sin(u * PI * .9) - .34 * u * u; for (let j = 0; j <= nc; j++){ const c = j / nc, th = .032 * (1 - u * .7) * Math.sin(PI * Math.sqrt(c)) + .004; p.push(x0 - c * ch, y + .055 + .04 * Math.sin(PI * c) + sd * th * .5, s * z); } } const row = nc + 1, off = (ns + 1) * row; for (let q = 0; q < 2; q++) for (let i = 0; i < ns; i++) for (let j = 0; j < nc; j++){ const A = q * off + i * row + j, B = A + row; if ((q === 0) === (s > 0)) ix.push(A, B, A + 1, B, B + 1, A + 1); else ix.push(A, A + 1, B, B, A + 1, B + 1); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); return g; };
+      // しずく：落ちる → くぼむ → 冠 → 柱が立つ → 平らにもどる
+      const splash = (f) => { const pt = [], n = 34, RR = .66, cr = f < .3 ? 0 : (f - .3) / .7, dep = f < .3 ? 0 : Math.sin(clamp((f - .3) / .22) * PI) * .16, rim = f < .3 ? 0 : Math.sin(clamp((f - .32) / .34) * PI) * .3, rr = .1 + .42 * Math.sqrt(clamp((f - .3) / .4)), jet = Math.sin(clamp((f - .52) / .4) * PI) * .62, wv = f < .3 ? 0 : (1 - cr) * .035; for (let i = 0; i <= n; i++){ const r = RR * i / n; pt.push(new T.Vector2(Math.max(.0001, r), .1 - dep * Math.exp(-r * r / .025) + rim * Math.exp(-Math.pow((r - rr) / .045, 2)) + jet * Math.exp(-Math.pow(r / (.052 + .05 * (1 - jet)), 2)) + wv * Math.cos((r - rr) * 26) * sm(RR, .4, r))); } pt.push(new T.Vector2(RR + .02, .09), new T.Vector2(RR + .02, 0)); return new T.LatheGeometry(pt.reverse(), 40); };
+      for (let i = 0; i < N; i++){ const f = mod(-i / N, 1), a = f * TAU, m = i ? white : red, g = S.group(disc); g.rotation.y = i * SEC;   // となりの席ほど、1こまずつ形が進んでいる
+        const b = S.group(g); b.position.set(0, 2.2 - .13 * Math.sin(a + .5), 2.32); b.rotation.z = .1 + .08 * Math.cos(a); b.scale.setScalar(.9); S.add(bodyG, m, b); const a1 = .12 + .66 * Math.sin(a), a2 = .02 + .98 * Math.sin(a - .95); for (const s of [-1, 1]) S.add(wingG(a1, a2, s), m, b); const beak = S.add(new T.ConeGeometry(.03, .13, 12), gold, b); beak.rotation.z = -PI / 2 - .15; beak.position.set(.665, .02, 0);
+        const y0 = b.position.y - .06, rod = S.add(new T.CylinderGeometry(.016, .016, 1, 8), gold, g); rod.scale.y = y0; rod.position.set(0, y0 / 2, 2.32);
+        const w = S.group(g); w.position.set(0, 0, 3.26); S.add(splash(f), sea, w); if (f < .3 || f > .74){ const dy = f < .3 ? lerp(1.0, .16, Math.pow(f / .3, 1.6)) : lerp(.72, 1.0, ease.outQuad((f - .74) / .26)), d = S.add(new T.SphereGeometry(.105, 24, 18), sea, w); d.position.y = dy; } }
+      // 描く回数を減らすため、同じ素材の物を1つの形にまとめる
+      { disc.rotation.y = 0; disc.updateMatrixWorld(true); const by = new Map(); disc.traverse(o => { if (o.isMesh){ if (!by.has(o.material)) by.set(o.material, []); by.get(o.material).push(o); } });
+        for (const [m, L] of by){ const P = [], Nm = [], I = []; for (const o of L){ const q = o.geometry.clone().applyMatrix4(o.matrixWorld), b = P.length / 3, a = q.attributes, id = q.index.array; for (let i = 0; i < a.position.array.length; i++){ P.push(a.position.array[i]); Nm.push(a.normal.array[i]); } for (let i = 0; i < id.length; i++) I.push(id[i] + b); q.dispose(); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(Nm, 3)); g.setIndex(I); by.set(m, g); for (const o of L) if (o.geometry !== bodyG) o.geometry.dispose(); }
+        bodyG.dispose(); disc.clear(); for (const [m, g] of by) S.add(g, m, disc); }
+      let rot = .4, tick = 0, sp = 1; disc.rotation.y = rot; const LOOP = 19, auto = (t) => track([[0, 1], [4.6, 1], [5.2, 1.045], [7.8, 1.045], [9.4, .07], [12.6, .07], [14.2, .955], [16.4, .955], [17, 1], [19, 1]], t % LOOP, ease.inOutSine);
+      S.sim = (dt, t) => { sp = touched ? damp(sp, st.v, 6, dt) : auto(t); if (Math.abs(sp - 1) < .002) sp = 1; tick += dt * FPS; while (tick >= 1){ tick -= 1; rot += sp * TAU / FPS; disc.rotation.y = rot; } };
+      S.frame = () => { if (!touched) follow(el, 0, Math.round(sp * 100) / 100, sp.toFixed(2) + '回転'); const e = sp * N / FPS, d = e - 1; say((Math.abs(d) < .004 ? 'その場で、羽ばたいて見える' : e < .3 ? '鳥は、1羽も動いていない' : Math.abs(d) < .12 ? (d > 0 ? '少し速いと、列が前へ飛ぶ' : '少しおそいと、列がうしろへ') : e < 1 ? '1羽ぶんに、まだ足りない' : '1羽ぶんを、こえている') + `<small>1こまに ${e.toFixed(2)}羽ぶん回る</small>`); };
+      if (S.controls){ S.controls.minPolarAngle = .5; S.controls.maxPolarAngle = 1.4; }
+    }, { cam:nar0 ? [0, 9.6, 12.2] : [0, 4.7, 11.6], target:nar0 ? [0, 1.0, 0] : [0, .92, 0], fov:nar0 ? 34 : 25, fit:nar0 ? .9 : 2, env:.6, sun:3, sunAt:[-5, 8, 5], sunColor:0xfff0d6, shadow:6, exposure:.98, bg:'radial-gradient(circle at 42% 40%, #3f7565, #1f4238 75%)', still:2, cls:'mx-s-video-tall', label:'2段の丸い台に、羽の形が少しずつちがう白い鳥が12羽と、しずくの彫刻がならんで回る。速さが合うと、鳥がその場で羽ばたいて見える' });
+    st = MX.panel(el, [['v', '1秒に回る数', 0, 1.2, .01, 1, v => v.toFixed(2) + '回転']], () => { touched = true; }); return V; },
+  recipe:[['鳥', '12羽。羽ばたき1回を12の形に分け、となりへ1つずつ形をずらして置く。1羽は赤'], ['カメラ', '1秒に12こま。こまの間は、前の絵のまま止める'], ['回る速さ', '19秒で1周。1秒に1回転（1こまに1羽ぶん）を4.6秒 → 1.045回転を2.6秒 → 0.07回転を3.2秒 → 0.955回転を2.2秒 → 1回転へ'], ['羽', '付け根は中心から約38度ずつ、先は約56度ずつ上下。先は約54度ぶん遅れる'], ['しずく', '下の段に12個。落ちる → くぼむ → 冠 → 柱 の順に、同じように1つずつずらす'], ['色', '白い焼き物 #f3eee4、赤 #dd4326、水 #9fc9bd、金 #c79a4b、背景 #3f7565〜#1f4238']], reduce:'鳥がならんだ1枚で止めます。', prompt:`回る円盤の上の、動かない鳥の彫刻が、羽ばたいて見えだす「立体ゾートロープ」を three.js で作ってください。
+・深い緑の背景 #3f7565〜#1f4238。生成り色の丸い台（半径4.1、金のふち）の真ん中に、緑の低い段。左上から暖かい光。
+・台の上に、白い焼き物 #f3eee4 の鳥を12羽、30度ずつ並べる。金の細い棒で支え、頭は回る向き。体は1つながりのなめらかな形、羽は途中で折れて、先が付け根より遅れて上下する。
+・12羽の羽の形は、羽ばたき1回を12に分けた物。同じ席に、次のこまで「次の形」が来るように、1羽ずつ形をずらす。鳥そのものは動かさない。1羽だけ赤 #dd4326 にする。
+・台の外側には、しずくの彫刻 #9fc9bd を12個。落ちる玉 → くぼみ → 冠 → 柱 → 玉 と、同じように1つずつ形をずらす。
+・主役のしくみ：円盤は連続して回るが、画面に出す角度は1秒に12回だけ新しくする（12こまのカメラ）。1秒に1回転なら、1こまにちょうど1羽ぶん回り、どの席の鳥も、その場で羽ばたいて見える。羽の形を時間で変えることは、しない。
+・時間（19秒で1周）：はじめから羽ばたいて見える（1回転を4.6秒）→ 1.045回転にすると、鳥の列がゆっくり前へ進む → 0.07回転まで遅くして、1羽も動いていないことを3.2秒見せる → 0.955回転で、列がゆっくりうしろへ流れる → また1回転へ。
+・明るさを点滅させて止める方法は使わない（目に悪いため）。
+・「1秒に回る数」のつまみ（0〜1.2）を付ける。左上に「1こまに何羽ぶん回ったか」と、それで決まる1文を出す。ドラッグで見る向きを変えられる。`, code:`// 形は、作る時に1羽ずつずらすだけ。あとは変えない
+for (let i = 0; i < 12; i++){
+  const phase = ((12 - i) % 12) / 12;                 // となりの席ほど、1こま分ちがう
+  const bird = makeBird({ wing: .66 * Math.sin(phase * Math.PI * 2) });
+  bird.rotation.y = i * Math.PI * 2 / 12;
+  disc.add(bird);
+}
+// 角度は、1秒に12回だけ新しくする（12こまのカメラで見た絵）
+tick += dt * 12;
+while (tick >= 1){ tick--; angle += turnsPerSecond * Math.PI * 2 / 12; disc.rotation.y = angle; }` });
+SRC['回る彫刻：1こまに1羽ぶんで、羽ばたきだす'] = { source:[['Zoetrope（Wikipedia。立体の模型をならべた物、1887年にカモメの羽ばたきの石こう模型10個を使った例、回る速さと光の合わせ方がずれると進む・もどること。英語）', 'https://en.wikipedia.org/wiki/Zoetrope']], checked:'2026年12月23日', verify:'少しずつ形のちがう模型を円に並べ、1つぶん回るごとに見せると動いて見えること、速さが少しずれると前後へゆっくり流れることは資料のとおりです。本物は、一瞬だけ光る照明や、細いすき間を使います。見本は、目に負担をかけないように、点滅させずに「1秒12こまのカメラ」で見た絵にしました。鳥の形、しずく、速さは見本用です。羽の形は、鳥の種類を表した物ではありません。' };
 TABS.push({ id:'video', label:'映像信号', icon:'▤',
   intro:'1本の線、1つの穴、1粒の点。<b>小さな物を順番に並べるだけで、絵が現れる</b>のが、映像のしくみのおもしろさです。乱れやずれも、飾りで足したのではなく、送り方・写し方をそのまま計算して出しています。',
   sections:[{ title:'映像信号', layout:'cards lg', items }] });
