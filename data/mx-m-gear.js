@@ -286,10 +286,10 @@ function partner(r1, turns){           // turns = 相手が回る周の数
 }` });
 
 /* ---------- 直進脱進機（青焼きの図面・Canvas） ---------- */
-items.push({ name:'振り子の刻み：止まる・押す・落ちる', en:'Deadbeat Escapement', h:340, tags:['2D', '図面', '間欠'],
-  desc:'振り子が1往復するあいだに、がんぎ車（歯が30枚）がちょうど1枚分進みます。歯先は<b>止め面</b>の上ではぴたりと止まり、振り子が真ん中を通るときだけ<b>斜面</b>をすべって振り子を軽く押し、すぐ反対の爪に落ちます。黄色が「止まる」、朱色が「押す」です。時計らしい「コッ、コッ」という動きの元になります。',
+items.push({ name:'振り子の刻み：止まる・押す・落ちる', en:'Deadbeat Escapement', h:430, tags:['2D', '図面', '間欠'],
+  desc:'<b>おもりの付いた振り子</b>が1往復するあいだに、がんぎ車（歯が30枚）がちょうど1枚分進みます。歯先は<b>止め面</b>の上ではぴたりと止まり、振り子が真ん中を通るときだけ<b>斜面</b>をすべって振り子を軽く押し、すぐ反対の爪に落ちます。黄色が「止まる」、朱色が「押す」です。時計らしい「コッ、コッ」という動きの元になります。',
   init:(el) => MX.view2(el, (S) => {
-    const { g, w, h, dpr } = S, D = PI / 180, ch = 74, Hm = h - ch, R = Math.min(w * .42, 172), ax = w / 2, ay = 36, K = { bg:'#14406b', line:'#e4eef4', dim:'rgba(214,230,240,.5)', y:'#ffd257', r:'#ff9168' };
+    const { g, w, h, dpr } = S, D = PI / 180, ch = 58, Hm = h - ch, R = Math.min(w * .39, 114), ax = w / 2, ay = 34, LP = Hm - 38 - ay, K = { bg:'#14406b', line:'#e4eef4', dim:'rgba(214,230,240,.5)', y:'#ffd257', r:'#ff9168' };
     // 寸法（がんぎ車の半径を1とする）。支点から爪までの角度は左右45度、歯7枚半をまたぐ
     const N = 30, wd = 4.8 * D, ro = 1 + wd / 2, ri = 1 - wd / 2, a = 1.9, b = 3.1, AMP = 6, bE = (r) => 225 + lerp(-a, b, inv(ro, ri, r)), bX = (r) => 315 + lerp(a, -b, inv(ri, ro, r));
     const tip = (p, j) => { const t = p - j * 12 * D, x = Math.cos(t), y = Math.sin(t) - Math.SQRT2; return [Math.hypot(x, y), mod(Math.atan2(y, x) / D, 360)]; };
@@ -300,7 +300,7 @@ items.push({ name:'振り子の刻み：止まる・押す・落ちる', en:'Dea
     for (let i = 1; i <= 360; i++) S.sim(1 / 60, i / 60);   // 記録紙に、先に6秒ぶん書いておく
     // 図面の下地（1回だけ描く）
     const back = sprite(w, h, dpr, (c) => { c.fillStyle = K.bg; c.fillRect(0, 0, w, h); const nz = rng(3); for (let i = 0; i < 900; i++){ c.fillStyle = `rgba(255,255,255,${nz() * .035})`; c.fillRect(nz() * w, nz() * h, 1 + nz() * 26, 1); } c.strokeStyle = 'rgba(214,230,240,.09)'; c.lineWidth = 1; for (let x = .5 + (w / 2) % 18; x < w; x += 18){ c.beginPath(); c.moveTo(x, 0); c.lineTo(x, Hm); c.stroke(); } for (let y = .5; y < Hm; y += 18){ c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
-      c.strokeStyle = K.dim; c.setLineDash([14, 4, 3, 4]); c.beginPath(); c.moveTo(ax, 6); c.lineTo(ax, Hm); const q = 1.18 * R * Math.SQRT1_2; for (const s of [-1, 1]){ c.moveTo(ax, ay); c.lineTo(ax + s * q, ay + q); } c.stroke(); c.beginPath(); c.arc(ax, ay + R * Math.SQRT2, R, PI * 1.02, PI * 1.98); c.stroke(); c.setLineDash([]);
+      c.strokeStyle = K.dim; c.setLineDash([14, 4, 3, 4]); c.beginPath(); c.moveTo(ax, 6); c.lineTo(ax, Hm); const q = 1.18 * R * Math.SQRT1_2; for (const s of [-1, 1]){ c.moveTo(ax, ay); c.lineTo(ax + s * q, ay + q); } c.stroke(); c.beginPath(); c.arc(ax, ay + R * Math.SQRT2, R, PI * 1.02, PI * 1.98); c.stroke(); c.beginPath(); c.arc(ax, ay, LP + 31, PI * (.5 - .055), PI * (.5 + .055)); c.stroke(); c.setLineDash([]);
       c.beginPath(); c.arc(ax, ay, R * .42, PI * .25, PI * .75); c.stroke(); for (const s of [.25, .75]){ const x = ax + Math.cos(PI * s) * R * .42, y = ay + Math.sin(PI * s) * R * .42, m = s < .5 ? 1 : -1; c.beginPath(); c.moveTo(x, y); c.lineTo(x - m * 9, y + 3); c.lineTo(x - m * 4, y + 9); c.closePath(); c.fillStyle = K.dim; c.fill(); } });
     const cy = ay + R * Math.SQRT2, wheel = new Path2D(), pol = (r, d) => [r * Math.cos(d * D), -r * Math.sin(d * D)];
     for (let i = 0; i < N; i++){ const c = i * 12, L = [[1, c], [.995, c + .8], [.93, c + 2.8], [.872, c + 6.2], [.86, c + 9.6], [.862, c + 12.6], [.885, c + 13.7]]; if (i === 0) wheel.moveTo(...pol(R, 0)); L.slice(i ? 0 : 1).forEach(([r, d]) => wheel.lineTo(...pol(r * R, d))); } wheel.closePath();
@@ -318,19 +318,21 @@ items.push({ name:'振り子の刻み：止まる・押す・落ちる', en:'Dea
     S.frame = () => {
       g.drawImage(back, 0, 0, w, h); g.save(); g.beginPath(); g.rect(0, 0, w, Hm); g.clip(); g.lineJoin = 'round';
       const col = S.st === 1 ? K.y : S.st === 2 ? K.r : K.line;
-      // 振り子の棒（二重線）。車の後ろ
-      g.save(); g.translate(ax, ay); g.rotate(-th * D); g.fillStyle = K.bg; g.fillRect(-3.5, 0, 7, h); g.strokeStyle = K.line; g.lineWidth = 1.1; g.strokeRect(-3.5, 0, 7, h); g.restore();
-      g.save(); g.translate(ax, cy); g.rotate(-p); g.fillStyle = 'rgba(78,132,176,.62)'; g.fill(wheel, 'evenodd'); g.strokeStyle = K.line; g.lineWidth = 1.35; g.stroke(wheel);
+      // 振り子：棒とおもり。車の後ろを通る。おもりの中の丸は、いまの状態の色
+      g.save(); g.translate(ax, ay); g.rotate(-th * D); g.fillStyle = '#dce9f1'; g.fillRect(-4.5, 0, 9, LP); g.fillStyle = K.bg; g.fillRect(-.6, 0, 1.2, LP - 26);
+      g.fillStyle = '#dce9f1'; g.beginPath(); g.arc(0, LP, 30, 0, TAU); g.fill(); g.fillStyle = '#1c5082'; g.beginPath(); g.arc(0, LP, 23, 0, TAU); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(0, LP, 14, 0, TAU); g.fill(); g.restore();
+      g.save(); g.translate(ax, cy); g.rotate(-p); g.fillStyle = 'rgba(62,112,156,.78)'; g.fill(wheel, 'evenodd'); g.strokeStyle = K.line; g.lineWidth = 1.35; g.stroke(wheel);
       // いま爪に触れている歯を塗る
       if (side){ let bj = 0, bd = 9; for (let j = 0; j < N; j++){ const [r, q] = tip(p, j), d = Math.abs(q - (side === 1 ? 225 : 315)) + Math.abs(r - 1) * 60; if (d < bd){ bd = d; bj = j; } } g.rotate(bj * 12 * D); g.beginPath(); [[1, 0], [.995, .8], [.93, 2.8], [.872, 6.2], [.79, 6.2], [.79, 1.2], [.885, 1.7]].forEach(([r, d], i) => g[i ? 'lineTo' : 'moveTo'](...pol(r * R, d))); g.closePath(); g.fillStyle = col; g.fill(); }
       g.restore();
       g.save(); g.translate(ax, ay); g.rotate(-th * D); g.fillStyle = 'rgba(38,92,140,.93)'; g.fill(anchor, 'evenodd'); nib.forEach((n, i) => { g.fillStyle = side === i + 1 && S.st ? col : g.createPattern(hatch, 'repeat'); g.fill(n); }); g.strokeStyle = K.line; g.lineWidth = 1.7; g.stroke(anchor); g.restore();
-      const big = w > 400; txt('90°', ax - R * .2, ay + R * .36, K.line); if (big){ txt(S.st === 1 ? '止まる' : S.st === 2 ? '押す' : '落ちる', side === 1 ? 22 : w - 22, ay + R * .84, col, side === 1 ? 'left' : 'right', '900 17px '); txt('歯 30枚', 10, ay + R * 1.03); txt('1周 60秒', 10, ay + R * 1.03 + 18); }
-      else txt(S.st === 1 ? '止まる' : S.st === 2 ? '押す' : '落ちる', 12, 22, col, 'left', '900 15px ');
+      const big = w > 400; txt('90°', ax - R * .2 - 11, ay + R * .36, K.line); if (big){ txt(S.st === 1 ? '止まる' : S.st === 2 ? '押す' : '落ちる', ax + (side === 1 ? -1 : 1) * (R * 1.3), ay + R * 1.02, col, side === 1 ? 'right' : 'left', '900 24px '); }
+      else txt(S.st === 1 ? '止まる' : S.st === 2 ? '押す' : '落ちる', 12, Hm - 54, col, 'left', '900 20px ');
+      txt('歯 30枚', 12, Hm - 30); txt('1周 60秒', 12, Hm - 12); txt('振り子', w - 12, Hm - 30, K.line, 'right'); txt('1往復 2秒', w - 12, Hm - 12, K.line, 'right');
       g.restore();
       // 記録紙：上が振り子の角度、下が車の進み
       const y0 = Hm, xs = 12, xe = w - 16, n = 360, X = (i) => xe - (log.length - 1 - i) / n * (xe - xs); g.fillStyle = '#0f3357'; g.fillRect(0, y0, w, ch); g.strokeStyle = K.dim; g.lineWidth = 1; g.beginPath(); g.moveTo(0, y0 + .5); g.lineTo(w, y0 + .5); g.stroke();
-      if (log.length > 1){ g.strokeStyle = K.line; g.lineWidth = 1.5; g.beginPath(); log.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](X(i), y0 + 21 - q[0] * 2)); g.stroke(); const last = log[log.length - 1][1], yy = (q) => y0 + ch - 12 - (q - last + 24) * 1.05; g.lineWidth = 2.4; g.strokeStyle = K.y; g.save(); g.beginPath(); g.rect(0, y0 + 1, w, ch); g.clip(); g.beginPath(); log.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](X(i), yy(q[1]))); g.stroke(); g.restore(); g.fillStyle = col; g.beginPath(); g.arc(xe, y0 + 21 - th * 2, 4, 0, TAU); g.arc(xe, yy(last), 4, 0, TAU); g.fill(); }
+      if (log.length > 1){ g.strokeStyle = K.line; g.lineWidth = 1.5; g.beginPath(); log.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](X(i), y0 + 16 - q[0] * 1.6)); g.stroke(); const last = log[log.length - 1][1], yy = (q) => y0 + ch - 8 - (q - last + 24) * .8; g.lineWidth = 2.4; g.strokeStyle = K.y; g.save(); g.beginPath(); g.rect(0, y0 + 1, w, ch); g.clip(); g.beginPath(); log.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](X(i), yy(q[1]))); g.stroke(); g.restore(); g.fillStyle = col; g.beginPath(); g.arc(xe, y0 + 16 - th * 1.6, 4, 0, TAU); g.arc(xe, yy(last), 4, 0, TAU); g.fill(); }
     };
   }, { label:'振り子の時計のしくみ。がんぎ車の歯が、左右の爪に交代で止められながら進む図面', still:1.52 }),
   recipe:[['時間', '振り子の1往復 2秒（1拍1秒）。がんぎ車は60秒で1周'], ['角度', '歯30枚（12度おき）、1拍で6度進む。爪は歯7枚半（90度）をまたぐ'], ['振れ幅', '±6度（本物の約2〜3倍に広げて描いている）。押す斜面は5度ぶん'], ['色', '青 #14406b・線 #e4eef4・止まる #ffd257・押す #ff9168']],
@@ -340,7 +342,8 @@ items.push({ name:'振り子の刻み：止まる・押す・落ちる', en:'Dea
 ・爪の側面は支点を中心にした円弧（止め面）、先端は斜めの面（押す面）にする。幅は車の角度で4.8度ぶん。
 ・動き：振り子は角度 = 6度 × cos(π×秒) で振れ続ける。車は「進もうとするが、歯先が爪の中に入る手前で止まる」を毎フレーム細かく刻んで計算する。決め打ちのアニメーションにしない。
 ・見え方：①歯先が止め面に乗ると完全に静止（黄 #ffd257）②振り子が中央を通るとき斜面をすべって押す（朱 #ff9168）③外れてすぐ反対の爪に落ちる。1拍1秒、1拍で6度。
-・下に高さ74pxの記録紙を付け、振り子の角度（なめらかな波）と車の進み（階段）を右から左へ流す。`,
+・支点から、おもりの付いた太い振り子を下げる。棒は車の後ろを通り、おもり（半径30px）は車の下にはっきり見せる。題名の主役なので、車より目立たせる。おもりの中の丸を、いまの状態の色に変える。
+・下に高さ58pxの記録紙を付け、振り子の角度（なめらかな波）と車の進み（階段）を右から左へ流す。`,
   code:`// 歯先が爪の中に入るまで、車を細かく進める
 let go = speed * dt;
 while (go > 0){
@@ -487,9 +490,9 @@ cage.rotation.z    = -n * 12 * D * 18 / 72;                  // 止まった歯�
 
 /* ---------- 水車の時計（木版画・Canvas） ---------- */
 items.push({ name:'水車の時計：満ちて、外れて、1つ進む', en:'Water-wheel Clock', h:390, wide:true, tags:['2D', '木版画', '水', '間欠'],
-  desc:'水が桶に少しずつたまり、重さがつり合いを越えると<b>掛け金が外れて</b>、大きな車が桶1つ分だけ進みます。すぐに上の止め木が下りて、次の桶が満ちるまで待ちます。約930年前の中国の天文時計台で使われた考え方です。「静かにたまる→一気に進む→また静か」というリズムは、読み込みの区切りや貯金の演出にも合います。',
+  desc:'水が桶に少しずつたまり（丸窓は、その桶の拡大）、重さがつり合いを越えると<b>掛け金が外れて</b>、大きな車が桶1つ分だけ進みます。すぐに上の止め木が下りて、次の桶が満ちるまで待ちます。約930年前の中国の天文時計台で使われた考え方です。「静かにたまる→一気に進む→また静か」というリズムは、読み込みの区切りや貯金の演出にも合います。',
   init:(el) => MX.view2(el, (S) => {
-    const { g, w, h, dpr } = S, nar = w < 400, N = 36, R = nar ? 118 : h * .425, B = R * .18, cx = nar ? w * .27 : Math.max(R * 1.02, w * .45), cy = h * .655, st = 10 * PI / 180, sx = cx + R + B * .5, K = { paper:'#efe5cf', ink:'#1f2c3a', wood:'#c79a5b', wood2:'#a97a3f', ind:'#264a75', wat:'#5f93b4', red:'#c8432c' };
+    const { g, w, h, dpr } = S, nar = w < 760, ox = nar ? Math.max(0, (w - 312) / 2) : Math.min(40, (w - 760) / 6), N = 36, R = nar ? 76 : 138, B = R * .2, cx = ox + (nar ? 98 : 184), cy = h - R * 1.26 - 8, st = 10 * PI / 180, sx = cx + R + B * .5, K = { paper:'#efe5cf', ink:'#1f2c3a', wood:'#c79a5b', wood2:'#a97a3f', ind:'#264a75', wat:'#5f93b4', red:'#c8432c' };
     // 桶の形（車の中心から見た向き。x:外向き, y:回る向き）。口は回る向きと反対（右の端では上）を向く
     const BK = [[R + 1, -B * .34], [R + 2, B * .3], [R + B * .25, B * .42], [R + B * .92, B * .42], [R + B * 1.1, -B * .34]], area = (P) => Math.abs(P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2, FULL = area(BK);
     const world = (a) => BK.map(([x, y]) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]), below = (P, y) => { const o = []; P.forEach((p, i) => { const q = P[(i + 1) % P.length], a = p[1] >= y, b = q[1] >= y; if (a) o.push(p); if (a !== b){ const k = (y - p[1]) / (q[1] - p[1]); o.push([lerp(p[0], q[0], k), y]); } }); return o; };
@@ -508,46 +511,56 @@ items.push({ name:'水車の時計：満ちて、外れて、1つ進む', en:'Wa
       for (let i = drops.length; i--;){ const d = drops[i]; d.vy += 620 * dt; d.x += d.vx * dt; d.y += d.vy * dt; if (d.y > h + 20) drops.splice(i, 1); }
     };
     const grain = (c, x, y, ww, hh, n, seed, al = .2) => { const r = rng(seed); c.strokeStyle = `rgba(70,42,14,${al})`; c.lineWidth = 1; for (let i = 0; i < n; i++){ const yy = y + r() * hh; c.beginPath(); c.moveTo(x, yy); c.bezierCurveTo(x + ww * .3, yy + (r() - .5) * 5, x + ww * .7, yy + (r() - .5) * 5, x + ww, yy + (r() - .5) * 3); c.stroke(); } };
-    const xl = cx + R + B * 1.34, tx = nar ? w - 66 : Math.min(w - 122, xl + 34), ty = nar ? 66 : 68, tw = nar ? 62 : Math.min(230, w - tx - 18), spy = cy - B * .62;
-    const back = sprite(w, h, dpr, (c) => { c.fillStyle = K.paper; c.fillRect(0, 0, w, h); const q = c.createLinearGradient(0, 0, 0, h * .5); q.addColorStop(0, '#4d7698'); q.addColorStop(.42, 'rgba(110,150,175,.5)'); q.addColorStop(1, 'rgba(239,229,207,0)'); c.fillStyle = q; c.fillRect(0, 0, w, h); c.fillStyle = '#d9593c'; c.beginPath(); c.arc(cx - R * (nar ? .62 : 1.12), h * (nar ? .3 : .34), R * (nar ? .36 : .46), 0, TAU); c.fill();
+    const xl = cx + R + B * 1.34, tx = nar ? Math.min(xl + 40, w - ox - 72) : xl + 34, ty = nar ? 116 : 46, tw = nar ? 66 : 170, spy = cy - B * .62;
+    // 拡大の丸窓：満ちていく桶を、大きく見せる
+    const mg = nar ? { x:ox + 82, y:84, r:74, z:4.4 } : { x:w - 40 - ox - 165, y:h / 2, r:165, z:4.6 }, mx = cx + R + B * .78, my = cy + B * .12;
+    const back = sprite(w, h, dpr, (c) => { c.fillStyle = K.paper; c.fillRect(0, 0, w, h); const q = c.createLinearGradient(0, 0, 0, h * .5); q.addColorStop(0, '#4d7698'); q.addColorStop(.42, 'rgba(110,150,175,.5)'); q.addColorStop(1, 'rgba(239,229,207,0)'); c.fillStyle = q; c.fillRect(0, 0, w, h); 
       c.fillStyle = 'rgba(38,74,117,.24)'; c.beginPath(); c.moveTo(0, h); c.lineTo(0, h * .74); c.bezierCurveTo(w * .12, h * .6, w * .2, h * .68, w * .3, h * .76); c.bezierCurveTo(w * .5, h * .9, w * .62, h * .58, w * .78, h * .66); c.bezierCurveTo(w * .9, h * .72, w * .96, h * .8, w, h * .78); c.lineTo(w, h); c.fill();
       const r = rng(11); for (let i = 0; i < 1700; i++){ c.fillStyle = r() < .5 ? 'rgba(255,255,255,.12)' : 'rgba(80,60,30,.07)'; c.fillRect(r() * w, r() * h, 1 + r() * 9, .7); }
       // 水の台：柱・台・水槽
       c.lineWidth = 2; c.strokeStyle = K.ink; const plank = (x, y, ww, hh, s, col = K.wood) => { c.fillStyle = col; c.fillRect(x, y, ww, hh); c.save(); c.beginPath(); c.rect(x, y, ww, hh); c.clip(); grain(c, x - 5, y, ww + 10, hh, Math.max(3, hh / 6), s); c.restore(); c.lineWidth = 2; c.strokeStyle = K.ink; c.strokeRect(x, y, ww, hh); };
-      for (const x of nar ? [.72] : [.62, .88]) plank(tx + tw * x, ty + 40, 13, h, 3 + x * 10, K.wood2); if (!nar){ plank(tx + tw * .57, h * .74, tw * .41, 10, 8); plank(tx - 12, ty - 6, tw + 24, 12, 9, K.wood2); } plank(tx, ty + 6, tw, 64, 5); c.fillStyle = K.wat; c.fillRect(tx + 5, ty + 17, tw - 10, 47); c.strokeStyle = K.ink; c.strokeRect(tx + 5, ty + 17, tw - 10, 47); });
+      for (const x of nar ? [.72] : [.62, .88]) plank(tx + tw * x, ty + 40, 13, h, 3 + x * 10, K.wood2); if (!nar){ plank(tx + tw * .57, h * .8, tw * .41, 10, 8); plank(tx - 12, ty - 6, tw + 24, 12, 9, K.wood2); } plank(tx, ty + 6, tw, 64, 5); c.fillStyle = K.wat; c.fillRect(tx + 5, ty + 17, tw - 10, 47); c.strokeStyle = K.ink; c.strokeRect(tx + 5, ty + 17, tw - 10, 47); });
     const wood = new Path2D(); { wood.arc(0, 0, R, 0, TAU); wood.closePath(); wood.moveTo(R * .88, 0); wood.arc(0, 0, R * .88, 0, TAU); }
-    const line = (x0, y0, x1, y1, ww, col) => { g.strokeStyle = K.ink; g.lineWidth = ww + 3.4; g.lineCap = 'butt'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.strokeStyle = col; g.lineWidth = ww; const L = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / L * 1.7, uy = (y1 - y0) / L * 1.7; g.beginPath(); g.moveTo(x0 + ux, y0 + uy); g.lineTo(x1 - ux, y1 - uy); g.stroke(); };
+    let q = 1;                                                                                   // 線の太さの倍率（丸窓の中では細くして、拡大しても同じ版画の線に見せる）
+    const line = (x0, y0, x1, y1, ww, col) => { g.strokeStyle = K.ink; g.lineWidth = ww + 3.4 * q; g.lineCap = 'butt'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.strokeStyle = col; g.lineWidth = ww; const L = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / L * 1.7 * q, uy = (y1 - y0) / L * 1.7 * q; g.beginPath(); g.moveTo(x0 + ux, y0 + uy); g.lineTo(x1 - ux, y1 - uy); g.stroke(); };
+    const pw = nar ? 6.5 : 8.6, pxx = tx + (nar ? 10 : 20), fx = xl + (nar ? 30 : 52), fy = cy + (nar ? 9.5 : 13), Ll = fx - xl + (nar ? 0 : 2), Lr = nar ? 26 : 62;
+    const spout = () => { g.lineCap = 'butt'; g.lineJoin = 'round'; for (const [ww, c] of [[pw + 4 * q, K.ink], [pw, K.wood]]){ g.strokeStyle = c; g.lineWidth = ww; g.beginPath(); g.moveTo(pxx, ty + 70); g.lineTo(pxx, spy - 14); g.quadraticCurveTo(pxx, spy - 2, pxx - 12, spy - 2); g.lineTo(xl + (c === K.ink ? -1 : 1) * q, spy - 2); g.stroke(); } };
+    const jet = (t) => { let cur = 0, best = 9; for (let k = 0; k < N; k++){ const d = Math.abs(slot(k)); if (d < best){ best = d; cur = k; } } const ly = cy + level(world(slot(cur)), Math.max(.5, vol[cur])), jw = nar ? 2.6 : 3.8, fall = () => { g.beginPath(); g.moveTo(xl, spy - 2); g.quadraticCurveTo(sx + 1, spy - 1, sx - 1, ly + q); }; g.lineCap = 'round'; g.strokeStyle = K.ind; g.lineWidth = jw + 2.6 * q; fall(); g.stroke(); g.strokeStyle = K.wat; g.lineWidth = jw; fall(); g.stroke(); g.strokeStyle = '#f6f1e2'; g.lineWidth = jw * .36; g.setLineDash([jw * 1.8, jw * 2.8]); g.lineDashOffset = -t * 34 * jw; fall(); g.stroke(); g.setLineDash([]);
+      g.strokeStyle = 'rgba(246,241,226,.9)'; g.lineWidth = 1.2 * q; const u = t * 2.2 % 1; g.beginPath(); g.ellipse(sx - 1, ly + 1.5 * q, B * (.08 + u * .22), B * .035, 0, 0, TAU); g.globalAlpha = 1 - u; g.stroke(); g.globalAlpha = 1; };
+    // 桶と水。水面はいつも水平。lim：丸窓の中では、近くの桶だけを描く
+    const buckets = (lim) => { for (let k = 0; k < N; k++){ const a = slot(k); if (Math.abs(a) > lim) continue; const P = world(a).map(([x, y]) => [x + cx, y + cy]); g.strokeStyle = K.ink; g.lineWidth = 3.4 * q; g.beginPath(); g.moveTo(cx + (R + B) * Math.cos(a + .012), cy + (R + B) * Math.sin(a + .012)); g.lineTo(cx + (R + B * 1.3) * Math.cos(a + .012), cy + (R + B * 1.3) * Math.sin(a + .012)); g.stroke(); g.fillStyle = '#ecd6a6'; poly(g, P); g.fill(); if (vol[k] > 1){ g.fillStyle = K.ind; poly(g, below(P, level(P, vol[k]))); g.fill(); } g.strokeStyle = K.ink; g.lineWidth = 2.1 * q; g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); } };
+    const spill = () => { g.lineCap = 'round'; for (const d of drops){ g.strokeStyle = d.r > 1.9 ? K.ind : K.wat; g.lineWidth = d.r * (nar ? 1 : 1.5); g.beginPath(); g.moveTo(d.x, d.y); g.lineTo(d.x - d.vx * .018, d.y - d.vy * .018); g.stroke(); } };
+    // 下のてこ（桶の重さを受ける）と、朱色の掛け金
+    const lever = () => { const a0 = low.x * .2, e1 = [fx - Math.cos(a0) * Ll, fy + Math.sin(a0) * Ll], e2 = [fx + Math.cos(a0) * Lr, fy - Math.sin(a0) * Lr], z = nar ? .7 : 1;
+      g.fillStyle = K.wood2; g.strokeStyle = K.ink; g.lineWidth = 2 * q; g.beginPath(); g.moveTo(fx - 9 * z, h + 4); g.lineTo(fx - 5 * z, fy); g.lineTo(fx + 5 * z, fy); g.lineTo(fx + 9 * z, h + 4); g.closePath(); g.fill(); g.stroke();
+      g.lineWidth = 1.6 * q; g.beginPath(); g.moveTo(e2[0] - 6, e2[1]); g.lineTo(e2[0] - 6, e2[1] + 16); g.stroke(); g.fillStyle = '#6f7d84'; g.beginPath(); g.ellipse(e2[0] - 6, e2[1] + 30, 15 * z, 15, 0, 0, TAU); g.fill(); g.lineWidth = 2 * q; g.stroke(); line(...e1, ...e2, 6.5 * z, K.wood);
+      g.save(); g.translate(...e1); g.scale(-z, z); g.fillStyle = K.red; g.beginPath(); g.moveTo(-7, 4); g.lineTo(8, 4); g.lineTo(8, -9); g.lineTo(3, -9); g.lineTo(2, -4); g.lineTo(-7, -4); g.closePath(); g.fill(); g.strokeStyle = K.ink; g.lineWidth = 1.8 * q / z; g.stroke(); g.restore(); g.fillStyle = K.ink; g.beginPath(); g.arc(fx, fy, 3.4 * z, 0, TAU); g.fill(); return e1; };
+    const spokes = sprite(R * 2 + 8, R * 2 + 8, dpr, (c) => { c.translate(R + 4, R + 4); c.strokeStyle = K.ink; for (let i = 0; i < 18; i++){ c.save(); c.rotate(i * TAU / 18); c.fillStyle = K.wood; const b = nar ? 1.7 : 2.6; c.fillRect(R * .1, -b, R * .8, b * 2); c.lineWidth = nar ? 1 : 1.3; c.strokeRect(R * .1, -b, R * .8, b * 2); c.restore(); } c.lineWidth = 2; c.fillStyle = K.wood2; c.beginPath(); c.arc(0, 0, R * .56, 0, TAU); c.arc(0, 0, R * .5, 0, TAU, true); c.fill(); for (const r of [.56, .5]){ c.beginPath(); c.arc(0, 0, R * r, 0, TAU); c.stroke(); } c.fillStyle = K.wood; c.fill(wood, 'evenodd'); for (const r of [1, .88]){ c.beginPath(); c.arc(0, 0, R * r, 0, TAU); c.stroke(); } c.lineWidth = 1; for (let i = 0; i < 12; i++){ c.save(); c.rotate(i * TAU / 12 + .09); c.beginPath(); c.moveTo(R * .885, 0); c.lineTo(R * .995, 0); c.stroke(); c.restore(); }
+      c.fillStyle = K.ink; c.beginPath(); c.arc(0, 0, R * .13, 0, TAU); c.fill(); c.fillStyle = K.red; c.beginPath(); c.arc(0, 0, R * .07, 0, TAU); c.fill(); });
     S.frame = (dt, t) => {
-      g.drawImage(back, 0, 0, w, h); g.lineJoin = 'round';
-      // 注ぎ口と水の筋
-      const pxx = tx + (nar ? 14 : 20); g.lineCap = 'butt'; g.lineJoin = 'round'; for (const [ww, c] of [[13, K.ink], [8.6, K.wood]]){ g.strokeStyle = c; g.lineWidth = ww; g.beginPath(); g.moveTo(pxx, ty + 70); g.lineTo(pxx, spy - 14); g.quadraticCurveTo(pxx, spy - 2, pxx - 12, spy - 2); g.lineTo(xl + (c === K.ink ? -1 : 1), spy - 2); g.stroke(); }
-      let cur = 0, best = 9; for (let k = 0; k < N; k++){ const d = Math.abs(slot(k)); if (d < best){ best = d; cur = k; } } const Pc = world(slot(cur)), ly = cy + level(Pc, Math.max(.5, vol[cur])); const fall = () => { g.beginPath(); g.moveTo(xl, spy - 2); g.quadraticCurveTo(sx + 1, spy - 1, sx - 1, ly + 1); }; S.jet = () => { g.lineCap = 'round'; g.strokeStyle = K.ind; g.lineWidth = 6.4; fall(); g.stroke(); g.strokeStyle = K.wat; g.lineWidth = 3.8; fall(); g.stroke(); g.strokeStyle = '#f6f1e2'; g.lineWidth = 1.5; g.setLineDash([7, 11]); g.lineDashOffset = -t * 130; fall(); g.stroke(); g.setLineDash([]); };
-      // 車
-      g.strokeStyle = K.ink; g.save(); g.translate(cx, cy); g.rotate(ang); for (let i = 0; i < 18; i++){ g.save(); g.rotate(i * TAU / 18); g.fillStyle = K.wood; g.fillRect(R * .1, -2.6, R * .8, 5.2); g.strokeStyle = K.ink; g.lineWidth = 1.3; g.strokeRect(R * .1, -2.6, R * .8, 5.2); g.restore(); } g.lineWidth = 2; g.fillStyle = K.wood2; g.beginPath(); g.arc(0, 0, R * .56, 0, TAU); g.arc(0, 0, R * .5, 0, TAU, true); g.fill(); g.beginPath(); g.arc(0, 0, R * .56, 0, TAU); g.stroke(); g.beginPath(); g.arc(0, 0, R * .5, 0, TAU); g.stroke(); g.fillStyle = K.wood; g.fill(wood, 'evenodd'); g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke(); g.beginPath(); g.arc(0, 0, R * .88, 0, TAU); g.stroke(); g.lineWidth = 1; for (let i = 0; i < 12; i++){ g.save(); g.rotate(i * TAU / 12 + .09); g.beginPath(); g.moveTo(R * .885, 0); g.lineTo(R * .995, 0); g.stroke(); g.restore(); }
-      g.fillStyle = K.ink; g.beginPath(); g.arc(0, 0, R * .13, 0, TAU); g.fill(); g.fillStyle = K.red; g.beginPath(); g.arc(0, 0, R * .07, 0, TAU); g.fill(); g.restore();
-      // 桶と水。水面はいつも水平
-      for (let k = 0; k < N; k++){ const a = slot(k), P = world(a).map(([x, y]) => [x + cx, y + cy]); if (P[0][1] > h + 30) continue; g.strokeStyle = K.ink; g.lineWidth = 3.4; g.beginPath(); const pg = [R + B * 1.0, R + B * 1.3].map(r => [cx + r * Math.cos(a + .012), cy + r * Math.sin(a + .012)]); g.moveTo(...pg[0]); g.lineTo(...pg[1]); g.stroke(); g.fillStyle = '#ecd6a6'; poly(g, P); g.fill(); if (vol[k] > 2){ const q = level(P, vol[k]); g.fillStyle = K.ind; poly(g, below(P, q)); g.fill(); } g.strokeStyle = K.ink; g.lineWidth = 2.1; g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
-      S.jet();
-      // こぼれる水
-      g.lineCap = 'round'; for (const d of drops){ g.strokeStyle = d.r > 1.9 ? K.ind : K.wat; g.lineWidth = d.r * 1.5; g.beginPath(); g.moveTo(d.x, d.y); g.lineTo(d.x - d.vx * .018, d.y - d.vy * .018); g.stroke(); }
-      // 下のてこ（桶の重さを受ける）
-      const fx = xl + (nar ? 34 : 52), fy = cy + B * .62, a0 = low.x * .2, Ll = fx - xl + 3, Lr = nar ? 26 : 62; const e1 = [fx - Math.cos(a0) * Ll, fy + Math.sin(a0) * Ll], e2 = [fx + Math.cos(a0) * Lr, fy - Math.sin(a0) * Lr];
-      g.fillStyle = K.wood2; g.strokeStyle = K.ink; g.lineWidth = 2; g.beginPath(); g.moveTo(fx - 9, h + 4); g.lineTo(fx - 5, fy); g.lineTo(fx + 5, fy); g.lineTo(fx + 9, h + 4); g.closePath(); g.fill(); g.stroke();
-      g.strokeStyle = K.ink; g.lineWidth = 1.6; g.beginPath(); g.moveTo(e2[0] - 6, e2[1]); g.lineTo(e2[0] - 6, e2[1] + 16); g.stroke(); g.fillStyle = '#6f7d84'; g.beginPath(); g.ellipse(e2[0] - 6, e2[1] + 30, nar ? 11 : 15, 15, 0, 0, TAU); g.fill(); g.lineWidth = 2; g.stroke(); line(...e1, ...e2, 6.5, K.wood); g.fillStyle = K.red; g.beginPath(); g.moveTo(e1[0] - 7, e1[1] + 4); g.lineTo(e1[0] + 8, e1[1] + 4); g.lineTo(e1[0] + 8, e1[1] - 9); g.lineTo(e1[0] + 3, e1[1] - 9); g.lineTo(e1[0] + 2, e1[1] - 4); g.lineTo(e1[0] - 7, e1[1] - 4); g.closePath(); g.fill(); g.strokeStyle = K.ink; g.lineWidth = 1.8; g.stroke(); g.fillStyle = K.ink; g.beginPath(); g.arc(fx, fy, 3.4, 0, TAU); g.fill();
+      q = 1; g.drawImage(back, 0, 0, w, h); g.lineJoin = 'round'; spout();
+      g.save(); g.translate(cx, cy); g.rotate(ang); g.drawImage(spokes, -R - 4, -R - 4, R * 2 + 8, R * 2 + 8); g.restore();
+      buckets(9); jet(t); spill(); const e1 = lever();
       // くさりと上のてこ・止め木
-      const cxn = xl + (nar ? 13 : 20), kx = (cxn - (fx - Ll)) / Ll, c1 = [cxn, lerp(e1[1], fy, kx)], uy = cy - R - B - 27, uf = cx + R * .52, a1 = up.x * .1, U = (x) => [uf + (x - uf) * Math.cos(a1), uy + (x - uf) * Math.sin(a1)], u0 = U(cx - 10), u1 = U(cxn + 6), ch0 = U(cxn);
+      const cxn = xl + (nar ? 13 : 20), kx = (cxn - (fx - Ll)) / Ll, c1 = [cxn, lerp(e1[1], fy, kx)], uy = cy - R - B - 25, uf = cx + R * .52, a1 = up.x * (nar ? .13 : .1), U = (x) => [uf + (x - uf) * Math.cos(a1), uy + (x - uf) * Math.sin(a1)], u0 = U(cx - 10), u1 = U(cxn + 6), ch0 = U(cxn);
       g.strokeStyle = K.ink; g.lineWidth = 1.5; const n = Math.round((c1[1] - ch0[1]) / 7); for (let i = 0; i < n; i++){ const y = lerp(ch0[1] + 4, c1[1] - 3, (i + .5) / n); g.beginPath(); g.ellipse(cxn, y, i % 2 ? 1.1 : 2.6, 4.3, 0, 0, TAU); g.stroke(); }
-      line(uf, uy, uf, -6, 5, K.wood2); line(...u0, ...u1, 7, K.wood); g.fillStyle = K.ink; g.beginPath(); g.arc(uf, uy, 3.6, 0, TAU); g.fill();
-      const lx = U(cx + 2), tipy = lx[1] + 27 + B * .6; g.fillStyle = K.red; g.beginPath(); g.moveTo(lx[0] - 7, lx[1] + 3); g.lineTo(lx[0] + 7, lx[1] + 3); g.lineTo(lx[0] + 5, tipy - 8); g.lineTo(lx[0], tipy); g.lineTo(lx[0] - 5, tipy - 8); g.closePath(); g.fill(); g.strokeStyle = K.ink; g.lineWidth = 1.8; g.stroke();
+      line(uf, uy, uf, -6, 5, K.wood2); line(...u0, ...u1, nar ? 5 : 7, K.wood); g.fillStyle = K.ink; g.beginPath(); g.arc(uf, uy, 3.6, 0, TAU); g.fill();
+      const lx = U(cx + 2), tipy = lx[1] + 25 + B * .6; g.fillStyle = K.red; g.beginPath(); g.moveTo(lx[0] - 7, lx[1] + 3); g.lineTo(lx[0] + 7, lx[1] + 3); g.lineTo(lx[0] + 5, tipy - 8); g.lineTo(lx[0], tipy); g.lineTo(lx[0] - 5, tipy - 8); g.closePath(); g.fill(); g.strokeStyle = K.ink; g.lineWidth = 1.8; g.stroke();
+      // 拡大の丸窓
+      const rr = mg.r / mg.z, dx = mg.x - mx, dy = mg.y - my, d = Math.hypot(dx, dy), ba = Math.atan2(dy, dx), off = Math.acos((rr - mg.r) / d); g.strokeStyle = K.ink; g.lineWidth = 1.4; g.beginPath(); for (const s of [-1, 1]){ const e = ba + s * off; g.moveTo(mx + rr * Math.cos(e), my + rr * Math.sin(e)); g.lineTo(mg.x + mg.r * Math.cos(e), mg.y + mg.r * Math.sin(e)); } g.moveTo(mx + rr, my); g.arc(mx, my, rr, 0, TAU); g.stroke();
+      g.save(); g.beginPath(); g.arc(mg.x, mg.y, mg.r, 0, TAU); g.clip(); g.fillStyle = '#f6eedb'; g.fillRect(mg.x - mg.r, mg.y - mg.r, mg.r * 2, mg.r * 2); g.translate(mg.x, mg.y); g.scale(mg.z, mg.z); g.translate(-mx, -my); q = 1.7 / mg.z; spout();
+      g.fillStyle = K.wood; g.strokeStyle = K.ink; g.lineWidth = 2 * q; g.beginPath(); g.arc(cx, cy, R, -.6, .6); g.arc(cx, cy, R * .88, .6, -.6, true); g.closePath(); g.fill(); g.stroke(); buckets(.45); jet(t); spill(); lever(); g.restore(); q = 1;
+      g.strokeStyle = K.ink; g.lineWidth = nar ? 7 : 10; g.beginPath(); g.arc(mg.x, mg.y, mg.r, 0, TAU); g.stroke(); g.strokeStyle = K.wood; g.lineWidth = nar ? 3.6 : 6; g.stroke();
     };
   }, { label:'水が桶にたまると掛け金が外れ、大きな水車が桶1つ分だけ進む木版画風の絵', still:3.9 }),
-  recipe:[['時間', '桶が満ちるまで約1.75秒 → てこが傾く → 0.16秒遅れて車が動く。1回 約2.3秒（見本の速さ）'], ['角度', '桶36個、1回に10度。止まるとき、速さの22%だけ戻ってから落ち着く'], ['水', '水面はいつも水平。桶が傾いて入りきらない分だけ、口からこぼれる'], ['色', '和紙 #efe5cf・藍 #264a75・木 #c79a5b・掛け金だけ朱 #c8432c']],
+  recipe:[['時間', '桶が満ちるまで約1.75秒 → てこが傾く → 0.16秒遅れて車が動く。1回 約2.3秒（見本の速さ）'], ['丸窓', '桶のまわりを約4.5倍に拡大。線の太さは拡大しない'], ['角度', '桶36個、1回に10度。止まるとき、速さの22%だけ戻ってから落ち着く'], ['水', '水面はいつも水平。桶が傾いて入りきらない分だけ、口からこぼれる'], ['色', '和紙 #efe5cf・藍 #264a75・木 #c79a5b・掛け金だけ朱 #c8432c']],
   reduce:'桶に水がたまっている途中の1枚で止めます。',
   prompt:`水が桶にたまる重さで1つずつ進む、古い水車の時計を Canvas 2D で作ってください。藍と朱の木版画風：和紙 #efe5cf、藍 #264a75、木 #c79a5b、太さ2pxの墨の線 #1f2c3a。上の空は藍から紙色へぼかす。
-・大きな車のふちに桶を36個（10度おき）付ける。右端（3時の位置）の桶に、上から細い水の筋が落ちて、約1.75秒で満ちる。水面は桶の傾きに関係なく水平に描く。
+・大きな車のふちに桶を36個（10度おき）付ける。右端（3時の位置）の桶に、上から細い水の筋が落ちて、約1.75秒で満ちる。水面は桶の傾きに関係なく水平に描く。車は全体を画面に収める。
+・満ちる桶が小さくて見えないので、丸い拡大窓（約4.5倍、木の色の枠）を横に置き、水位が上がる様子と、桶のくぎを支える朱色の掛け金を大きく見せる。元の場所と細い線で結ぶ。スマホ幅では、丸窓を左上、車を下に並べ替えて、どちらも切らない。
 ・順番：①満ちる直前に下のてこが少し沈む ②重さがつり合いを越えると、てこが傾き、くさりが上のてこを引く ③0.16秒遅れて、上の朱色の止め木が上がる ④車が重そうに加速して10度だけ回る ⑤止め木が下り、車は小さくはね返って止まる ⑥次の桶にたまり始める。
 ・桶は下へ回るほど傾き、入りきらない水だけが口からこぼれて、重力で落ちる。
-・朱色は、力が切り替わる2つの掛け金と夕日だけに使う。ずっと回り続けさせず、止まっている時間を長くする。`,
+・朱色は、力が切り替わる2つの掛け金と車の中心だけに使う。ずっと回り続けさせず、止まっている時間を長くする。`,
   code:`if (!open && water >= limit){ open = true; delay = .16; goal += Math.PI / 18; } // 満ちたら10度先まで
 if (open && delay < 0) speed += 2.6 * dt;      // 重い車なので、ゆっくり加速
 angle += speed * dt;
