@@ -82,7 +82,7 @@ function trap(el){ return app(el, 'trap', '宿の予約を取り消す画面', '
   const half = (x) => x < L - R ? HH / 2 : HH / 2 - R + Math.sqrt(Math.max(0, R * R - (x - L + R) ** 2));
   const shape = (q, s) => { q.beginPath(); q.moveTo(0, -HH / 2); q.lineTo(s * (L - R), -HH / 2); q.arc(s * (L - R), -HH / 2 + R, R, -Math.PI / 2, s > 0 ? 0 : Math.PI, s < 0); q.lineTo(s * L, HH / 2 - R); q.arc(s * (L - R), HH / 2 - R, R, s > 0 ? 0 : Math.PI, Math.PI / 2, s < 0); q.lineTo(0, HH / 2); q.closePath(); };
   let tex, tag, sig = '';
-  const f = (px) => small ? Math.round(px < 40 ? Math.max(12, px * .62) : px * .46) : Math.round(px * L / 262);
+  const f = (px) => small ? Math.round(px < 40 ? Math.max(12, px * .62) : px * .46 * Math.min(1, L / 126)) : Math.round(px * L / 262);
   S.refont = () => { sig = ''; tex = [-1, 1].map(s => ({ in:layer(L, HH, (q) => { if (s < 0) q.translate(L, 0); q.translate(0, HH / 2); shape(q, s); q.clip();
       const G = q.createLinearGradient(0, 0, s * L, 0); G.addColorStop(0, '#8f1734'); G.addColorStop(.55, '#b3213f'); G.addColorStop(.86, '#c8433f'); G.addColorStop(1, '#a9a23f'); q.fillStyle = G; q.fillRect(-L, -HH, L * 2, HH * 2);
       const r = rng(s + 5); for (let i = 0; i < 620; i++){ const x = r() * L, y = (r() - .5) * HH; q.fillStyle = r() < .5 ? 'rgba(255,190,170,.17)' : 'rgba(70,0,20,.2)'; q.beginPath(); q.arc(s * x, y, .8 + r() * 1.1, 0, TAU); q.fill(); }
@@ -170,7 +170,7 @@ const VINE = `
 <ul class="gear">${GEAR.map(([a, b, v, u, t]) => `<li><button type="button" aria-pressed="false"><b>${a}</b><small>${b}</small><span class="off">つなぐ</span><span class="val"><em>${v}</em>${u}<i>${t}</i></span></button></li>`).join('')}</ul>`;
 function vine(el){ return app(el, 'vine', 'からだの記録に機器をつなぐ画面', '機器のボタンを押すとつながり、もう一度押すと外れます。', VINE, (S) => {
   const cv = $(S.box, 'canvas'), W = S.box.clientWidth, H = S.box.clientHeight, g = canvas(cv, W, H), small = W < 640, li = $$(S.box, 'li'), btn = $$(S.box, 'li button'), ttl = $(S.box, '.ttl'), txt = $(S.box, '.txt'); S.size(S.box, li[0]);
-  const X0 = small ? 26 : W * .372, PULL = small ? 22 : 104, INK = '#2a2c78', LIT = '#8c93f2', b0 = S.box.getBoundingClientRect(), pos = li.map(e => { const r = e.getBoundingClientRect(); return [r.left - b0.left, r.top - b0.top + r.height / 2, r.height]; }), pw = small ? 13 : 20, TN = small ? 3 : 4.5, CR = small ? 11 : 23;
+  const X0 = small ? 26 : W * .372, PULL = small ? 14 : 104, INK = '#2a2c78', LIT = '#8c93f2', b0 = S.box.getBoundingClientRect(), pos = li.map(e => { const r = e.getBoundingClientRect(); return [r.left - b0.left, r.top - b0.top + r.height / 2, r.height]; }), pw = small ? 13 : 20, TN = small ? 2 : 4.5, CR = small ? 11 : 23;
   const V = GEAR.map((_, i) => ({ on:false, g:i ? 0 : 1, r:0, w:0, c:0, sp:Object.assign(new MX.Spring(0, 1.5, .42), {}), ph:i * 1.9, sag:0, base:[X0, pos[i][1] + (small ? 26 : 34) * (i === 2 ? -1 : i ? .2 : 1)] })); let act = 0;
   const seg = (P, w0, w1, col, dep) => { g.lineCap = 'round'; for (let i = 1; i < P.length; i++){ const k = i / P.length; g.strokeStyle = typeof col === 'function' ? col(P[i], k) : col; g.lineWidth = lerp(w0, w1, k); g.beginPath(); g.moveTo(P[i - 1][0], P[i - 1][1]); g.lineTo(P[i][0], P[i][1]); g.stroke(); } };
   const words = () => { const n = V.filter(v => v.done).length, b = V.findIndex(v => v.on && !v.done); btn.forEach((e, i) => { $(e, '.off').textContent = V[i].on && !V[i].done ? 'つないでいます' : 'つなぐ'; e.setAttribute('aria-label', `${GEAR[i][0]}、${GEAR[i][1]}。` + (V[i].done ? `${GEAR[i][2]}${GEAR[i][3]}、${GEAR[i][4]}。つなぐ` : V[i].on ? 'つないでいます' : 'つなぐ')); }); if (b >= 0){ ttl.innerHTML = `${GEAR[b][0]}を<br>つないで<br>います`; txt.textContent = 'ひげが柱に巻き付いたら、記録が届きます。'; return; } ttl.innerHTML = n === 0 ? 'まだ、何も<br>つながって<br>いません' : n === 3 ? '3つとも<br>つながり<br>ました' : `${n}つ<br>つながり<br>ました`; txt.textContent = n === 0 ? '使う機器を選ぶと、記録がここへ集まります。' : n === 3 ? '測ると、ひとりでにここへ届きます。' : 'ほかの機器も、選ぶだけでつながります。'; };
@@ -182,7 +182,8 @@ function vine(el){ return app(el, 'vine', 'からだの記録に機器をつな�
     else { const r0 = v.r, w0 = v.w, c0 = v.c; S.say(`${GEAR[i][0]}を外しました。`); delete btn[i].dataset.on; v.sp.to = 0; S.stop(q('r')); S.stop(q('w')); act = i; S.go(q('c'), 520, (k) => { v.c = c0 * (1 - k); }, { done(){ S.go(q('w'), 380, (k) => { v.w = w0 * (1 - k); }, { done(){ S.go(q('r'), 600, (k) => { v.r = r0 * (1 - k); }); } }); } }); }
     S.kick(); }
   btn.forEach((b, i) => { b.onclick = () => toggle(i); const near = () => { if (!V[i].on) act = i; }; b.addEventListener('pointerenter', near); b.addEventListener('focus', near); });
-  const peg = (i) => [pos[i][0] - V[i].sp.x * PULL - pw * 1.2, pos[i][1]];
+  const pull = (i) => Math.max(-.12, V[i].sp.x) * PULL;   // 外した時の行き過ぎで、右のふちに当たらないように
+  const peg = (i) => [pos[i][0] - pull(i) - pw * 1.2, pos[i][1]];
   const R0 = small ? 44 : 150;
   function tip(v, i, lag){ const p = v.ph - lag, G = v.g, c = [v.base[0] + R0 * .78 * G, v.base[1] - (small ? 6 : 8)]; return [c[0] + Math.cos(p) * R0 * .42 * G + 9 * (1 - G), c[1] + Math.sin(p) * R0 * .66 * G]; }
   function curve(i){   // ひげの中心線。さがす間は、先が輪をえがき、根元寄りほど遅れて曲がる
@@ -202,7 +203,7 @@ function vine(el){ return app(el, 'vine', 'からだの記録に機器をつな�
   S.draw = () => { g.clearRect(0, 0, W, H);
     // さがしている先の通り道
     const a = V[act]; if (!a.on && a.r < .02 && a.g > .6){ g.fillStyle = 'rgba(42,44,120,.38)'; for (let j = 1; j < 26; j++){ const p = tip(a, act, j * .19); g.globalAlpha = (1 - j / 26); g.beginPath(); g.arc(p[0], p[1], small ? 1.4 : 2.4, 0, TAU); g.fill(); } g.globalAlpha = 1; }
-    V.forEach((v, i) => { li[i].style.transform = `translateX(${-v.sp.x * PULL}px)`; });
+    V.forEach((v, i) => { li[i].style.transform = `translateX(${-pull(i)}px)`; });
     V.forEach((v, i) => { wrap(i, false); const [x, y, w, h] = pegs(i); g.fillStyle = v.w > .9 ? '#d63d24' : '#f0573d'; g.beginPath(); g.roundRect(x, y, w, h, w / 2); g.fill(); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x + w * .24, y + w * .6, w * .15, h - w * 1.2); wrap(i, true); });
     g.drawImage(stem, 0, 0, W, H);
     V.forEach((v, i) => { if (v.g < .03){ g.strokeStyle = INK; g.lineWidth = small ? 3 : 5; g.beginPath(); for (let j = 0; j < 40; j++){ const q = j / 39, an = q * 9, r = (small ? 7 : 13) * (1 - q * .8); g.lineTo(v.base[0] + (small ? 8 : 15) - Math.cos(an) * r, v.base[1] + Math.sin(an) * r); } g.stroke(); return; }
@@ -213,7 +214,7 @@ function vine(el){ return app(el, 'vine', 'からだの記録に機器をつな�
 }); }
 IT.vine = { name:'ひげが支えをさがす空の画面', en:'Searching tendril empty state', wide:true, h:430, init:vine, tags:['空の状態', '接続', 'はじめの案内', '巻きひげ'],
   desc:'まだ何もない画面で、つるのひげが輪をえがいて支えをさがしています。機器を選ぶと、ひげが朱の柱へとどいて巻き付き、中ほどが左右で逆巻きの2つのばねになって、カードを手もとへ引き寄せます。もとはキュウリなどの巻きひげです。「待っている・つながる・手もとに来た」が1本の線で続くので、空の状態から最初の1つを足す場面、機器やサービスの接続に合います。',
-  recipe:[['さがす', '先が4.2秒で1周。根元は先より遅れて曲がり、通り道を点で残す'], ['とどく', '0.62秒'], ['巻く', '0.62秒で柱に3周半。ここで初めて「つながりました」と出す'], ['縮む', '1.15秒。4.5巻きずつの、逆向きの2つのばねになる'], ['カード', 'ばね（1秒に1.5回・減衰0.42）で104px近づく。少し行き過ぎて戻る'], ['色', 'レモン #fbf1b8・藍 #2a2c78・朱 #f0573d']],
+  recipe:[['さがす', '先が4.2秒で1周。根元は先より遅れて曲がり、通り道を点で残す'], ['とどく', '0.62秒'], ['巻く', '0.62秒で柱に3周半。ここで初めて「つながりました」と出す'], ['縮む', '1.15秒。4.5巻き（せまい画面は2巻き）ずつの、逆向きの2つのばねになる'], ['カード', 'ばね（1秒に1.5回・減衰0.42）で104px（せまい画面は14px）近づく。少し行き過ぎて戻る'], ['色', 'レモン #fbf1b8・藍 #2a2c78・朱 #f0573d']],
   reduce:'ひげは動かず、外れた形か、つながった形にすぐ替わります。',
   prompt:'からだの記録アプリの、まだ機器が1つもつながっていない画面を作ってください。地はレモン色 #fbf1b8、線と文字は藍 #2a2c78、強い色は朱 #f0573d だけ。左に太いゴシック38pxで「まだ、何もつながっていません」、中央に藍のつるの茎（太さ11px、葉を3枚）、右に体重計・血圧計・歩数計の3枚のカード（292×100px）を縦に並べ、それぞれの左に朱の丸い柱を立てます。カード全体を aria-pressed 付きのボタンにします。何もつないでいない間、茎から出た1本のひげの先が、4.2秒で1周の楕円をえがいて支えをさがします。根元に近い所は先より少し遅れて曲がり、先は小さく巻き、通った道に薄い点を残します。まだ使わないひげは、茎に小さなうずで付けておきます。カードを選んだら：①0.62秒でひげの先が柱へとどく ②0.62秒で柱に3周半巻き付く（柱の後ろへ回る線は隠す）。この間の見出しは「体重計をつないでいます」。③巻き終わったら「1つつながりました」に替え、カードを藍に塗って数値（62.4kg）を出し、1.15秒かけて、ひげの中ほどを4.5巻きずつの2つのばねにします。両端が留まっているので、まん中を境に巻く向きを逆にします。同時に、カードと柱をばね（1秒1.5回、減衰0.42）で約100px引き寄せます。手前の線は明るい藍、奥の線は濃い藍で描き分けます。もう一度押すと、逆の順でほどけて外れます。幅が狭い時は、文を上、つるを左端、カードを右に置いてください。',
   code:`// 両端が留まったまま巻く：まん中 s = .5 を境に、巻く向きを逆にする
@@ -326,7 +327,7 @@ NOTE.flake = { source:[['雪の結晶の育ち方（6本が同じ条件を通る
 const FILES = [['海_朝_01', 24], ['海_朝_02', 16], ['市場_手もと', 31], ['市場_音', 14], ['船_引き', 27], ['夕景_長回し', 36]], LINE = [['速い', 20], ['おそい', 5], ['切れた', 0]];
 const LEGS = `
 <div class="top"><p class="ttl"></p><p class="pc"><b>0</b><span>%</span></p><p class="st"></p></div>
-<div class="road" role="progressbar" aria-label="編集室への送信" aria-valuemin="0" aria-valuemax="100"><canvas aria-hidden="true"></canvas><p class="ga"><span>この端末</span><b></b></p><p class="gb"><span>編集室</span><b></b></p><p class="wv"><b></b><span>波の山1つ＝毎秒5MB</span></p></div>
+<div class="road" role="progressbar" aria-label="編集室への送信" aria-valuemin="0" aria-valuemax="100"><canvas aria-hidden="true"></canvas><p class="ga"><span>この端末</span><b></b></p><p class="gb"><span>編集室</span><b></b></p><p class="wv"><b></b><span>山1つ＝毎秒5MB</span></p></div>
 <ol class="list" aria-label="送る動画">${FILES.map((f, i) => `<li><i>${i + 1}</i><b>${f[0]}</b><span>${f[1]}MB</span></li>`).join('')}</ol>
 <div class="ctl"><button type="button" class="go"></button><div class="line" role="radiogroup" aria-label="回線のようす（見本用）"><span>回線</span>${LINE.map(l => `<button type="button" role="radio">${l[0]}</button>`).join('')}</div></div>`;
 function legs(el){ return app(el, 'legs', '動画を編集室へ送る画面', '一時停止のボタンと、矢印キーで変えられる回線の切り替えがあります。', LEGS, (S) => {
@@ -369,7 +370,7 @@ IT.legs = { name:'足の波が箱を運ぶ送信の画面', en:'Leg-wave upload 
   desc:'ずらりと並んだ足が、順に少しずつ遅れて動き、動画の入った箱を右へ運びます。箱が門に入った分だけ数字が増えるので、「どこまで進んだか」は箱で分かります。足の波は、いまの速さを表します。波の山1つが毎秒5MBで、速い時は4つ、おそい時は1つ、切れると0になって、足をたたみ、箱を下ろします。もとはヤスデの足並みです。くるくる回るだけの印とちがい、止まっていることを隠さないので、長い送信や書き出しに合います。',
   recipe:[['足', '1000px幅で31本（23px間隔）。箱の下に来た足だけが起き上がる。着いている時間は62％（おそい時は80％）'], ['着いている足', '箱と同じ速さで40px右へ動く。すべらない'], ['戻る足', '最大25px下がりながら左へ戻る。下がるほど朱色 #dc3d20 になる'], ['波の山の数', '毎秒のMB ÷ 5。速い＝4つ、おそい＝1つ、切れた＝0。数字と文でも書く'], ['速さ', '速い 毎秒20MB（160px）／おそい 5MB（40px）／切れた 0。箱の長さは1MB＝8px'], ['止まった時', '0.5秒ほどで止まり、足をたたんで、箱が36px下がる'], ['数字', '門を通った箱の長さ ÷ 全部の長さ。せまい画面では、箱に番号と容量だけを書き、名前は下の一覧で全部見せる']],
   reduce:'足は止まったままで、箱の位置・数字・残り時間だけが1秒ごとに変わります。',
-  prompt:'動画6本を編集室へ送る、アップロードの画面を作ってください。桃色の紙 #f7d8cd に、墨青 #1f3a4d と朱 #dc3d20 の二色刷り風。上に「編集室へ送っています」と残り時間、右上に大きな％。中央は幅いっぱいの帯で、左はしに「この端末」、右はしに「編集室」の墨青の門（幅118px、残りの件数・届いた件数）、その間を、ファイル名と容量を書いた箱（高さ92px、長さは1MB＝8px。すき間なくつなぐ）が右へ進みます。箱の下には、23px間隔で31本の足を並べ、箱を下から支えて運びます。足1本の1周：62％の時間は足先が箱の底に着き、箱と同じ速さで右へ40px動く（すべらせない）。残り38％は、25px下がりながら左へ戻る。着いている足は墨青、戻る足は下げた量に合わせて朱色にします。箱のない所の足は、たたんで休ませます。波には意味を持たせます。足の列の中に見える波の山の数＝毎秒のMB÷5（毎秒20MBなら4つ、5MBなら1つ、切れたら0）。となりの足は、山の数÷31 周ずつ遅らせます。足の下に「毎秒20MB（山4つ）」「波の山1つ＝毎秒5MB」と文字でも書きます。足は2本の骨の逆運動学で曲げ、ひざに小さな点を打ち、付け根を太く、先を細く。％は、右の門を通った箱の長さから出します。速さが変わったら、箱と足の両方を同じ値から計算し、波だけが元気に動き続けることがないようにします。回線が切れたら0.5秒ほどで両方止め、足を全部たたんで箱を36px下ろし、「回線が切れました。つながると、続きから送ります。」と文でも出します。「一時停止／続きから送る」のボタンと、見本用の回線の切り替え（速い・おそい・切れた。ラジオボタン）を付け、帯には role=progressbar と aria-valuenow を付け、1件届くたびに読み上げてください。せまい画面では、門を14pxの細い柱にし、箱には番号と容量だけを書いて、番号・ファイル名・容量の一覧（届いた物は墨青で塗る）を下に置きます。動きを減らす設定では、足を止めて、箱の位置と数字を1秒ごとに替えてください。',
+  prompt:'動画6本を編集室へ送る、アップロードの画面を作ってください。桃色の紙 #f7d8cd に、墨青 #1f3a4d と朱 #dc3d20 の二色刷り風。上に「編集室へ送っています」と残り時間、右上に大きな％。中央は幅いっぱいの帯で、左はしに「この端末」、右はしに「編集室」の墨青の門（幅118px、残りの件数・届いた件数）、その間を、ファイル名と容量を書いた箱（高さ92px、長さは1MB＝8px。すき間なくつなぐ）が右へ進みます。箱の下には、23px間隔で31本の足を並べ、箱を下から支えて運びます。足1本の1周：62％の時間は足先が箱の底に着き、箱と同じ速さで右へ40px動く（すべらせない）。残り38％は、25px下がりながら左へ戻る。着いている足は墨青、戻る足は下げた量に合わせて朱色にします。箱のない所の足は、たたんで休ませます。波には意味を持たせます。足の列の中に見える波の山の数＝毎秒のMB÷5（毎秒20MBなら4つ、5MBなら1つ、切れたら0）。となりの足は、山の数÷31 周ずつ遅らせます。足の下に「毎秒20MB（山4つ）」「山1つ＝毎秒5MB」と文字でも書きます。足は2本の骨の逆運動学で曲げ、ひざに小さな点を打ち、付け根を太く、先を細く。％は、右の門を通った箱の長さから出します。速さが変わったら、箱と足の両方を同じ値から計算し、波だけが元気に動き続けることがないようにします。回線が切れたら0.5秒ほどで両方止め、足を全部たたんで箱を36px下ろし、「回線が切れました。つながると、続きから送ります。」と文でも出します。「一時停止／続きから送る」のボタンと、見本用の回線の切り替え（速い・おそい・切れた。ラジオボタン）を付け、帯には role=progressbar と aria-valuenow を付け、1件届くたびに読み上げてください。せまい画面では、門を14pxの細い柱にし、箱には番号と容量だけを書いて、番号・ファイル名・容量の一覧（届いた物は墨青で塗る）を下に置きます。動きを減らす設定では、足を止めて、箱の位置と数字を1秒ごとに替えてください。',
   code:`// 足先：p は 0〜1 の1周。着いている間は箱と同じ速さで動く
 const STRIDE = 40, DUTY = .62, LEGS = 31, MB_PER_CREST = 5;
 function toe(p){
@@ -396,12 +397,12 @@ const DUNE = `
 <div class="top"><p class="ttl">今週の仕事</p><p class="msg"></p></div>
 <div class="yard"><canvas aria-hidden="true"></canvas><ol class="days">${DAYS.map(([d, n]) => `<li><b>${d}</b><span>${n}日</span><em>1時間</em></li>`).join('')}</ol></div>
 <div class="ctl"><div class="job" role="radiogroup" aria-label="入れる仕事">${JOB.map(j => `<button type="button" role="radio"><i style="background:${j[1]}"></i>${j[0]}</button>`).join('')}</div><button type="button" class="add">きょうに2時間入れる</button><button type="button" class="undo">元に戻す</button></div>`;
-function dune(el){ return app(el, 'dune', '今週の仕事の量を見る画面', '仕事を選んで「きょうに2時間入れる」を押すと、粒が落ちます。白い輪は、日をまたいで動いた粒です。', DUNE, (S) => {
+function dune(el){ return app(el, 'dune', '今週の仕事の量を見る画面', '「きょうに2時間入れる」で粒が落ちます。白い輪は、日をまたいだ粒です。', DUNE, (S) => {
   const yard = $(S.box, '.yard'), cv = $(yard, 'canvas'), W = yard.clientWidth, H = yard.clientHeight, g = canvas(cv, W, H), msg = $(S.box, '.msg'), li = $$(S.box, '.days li'), undo = $(S.box, '.undo'), addB = $(S.box, '.add'); S.size(yard);
   const PD = 5, NC = PD * 6, MIN = 30, D = 32, d0 = D * 2 / Math.sqrt(3), r = d0 / 2, STEEP = 1.6, REST = .6, POUR = 1, RT = .17, STEP = 1 / 120;   // 粒は、となりの列と半分ずらして、すき間なく積む
   // 写し方：広い画面は1段（6日）、せまい画面は2段（月火水／木金土）。同じ世界を、段ごとの窓からのぞく
   const rows = W < 500 ? 2 : 1, WW = NC * D / rows, sc = W / WW, strip = Array.from({ length:rows }, (_, i) => { const a = li[i * 6 / rows], b = i ? li[(i - 1) * 6 / rows] : null; return { x:i * WW, y0:b ? b.offsetTop + b.offsetHeight : 0, base:a.offsetTop }; });
-  const HINT = 'きょうが8時間をこえると、次の日へくずれます。';
+  const HINT = '8時間をこえると、次の日へくずれます。';
   const cols = Array.from({ length:NC }, () => []), fly = [], hist = []; let job = 0, was = null, on = false, slide = false, gap = 0, acc = 0;
   const rp = r * sc, pad = Math.ceil(rp + 2), sp = JOB.map(([, c], k) => layer(pad * 2, pad * 2, (q) => { const r = rp; q.translate(pad, pad); q.fillStyle = c; q.beginPath(); q.arc(0, 0, r * 1.02, 0, TAU); q.fill(); q.save(); q.clip(); q.fillStyle = 'rgba(30,15,0,.16)'; q.fillRect(-r, -r, r * 2, r * 2); q.fillStyle = c; q.beginPath(); q.arc(-r * .16, -r * .2, r * .92, 0, TAU); q.fill(); const R = rng(k + 3); for (let i = 0; i < 16; i++){ q.fillStyle = R() < .5 ? 'rgba(255,245,220,.42)' : 'rgba(40,20,0,.2)'; q.beginPath(); q.arc((R() - .5) * r * 2, (R() - .5) * r * 2, .6 + R() * .7, 0, TAU); q.fill(); } q.restore(); }));
   const at = (c, k) => [D * (c + .5), -r - k * d0 - (c % 2 ? r : 0)], top = (c) => cols[c].length + (c % 2 ? .5 : 0) + fly.reduce((n, f) => n + (f.c === c && f.m === 'roll' ? 1 : 0), 0), day = (c) => Math.floor(c / PD);
@@ -423,7 +424,7 @@ function dune(el){ return app(el, 'dune', '今週の仕事の量を見る画面'
   // ふえた日も、押されてへった日も、両方を伝える
   function fin(){
     on = false; words(); const A = [], B = []; for (let d = 0; d < 6; d++){ const z = mins(d) - was[d]; if (d && z > 0) A.push(`${DAYS[d][0]}が${say(z)}`); if (z < 0) B.push(`${DAYS[d][0]}が${say(-z)}`); }
-    note(A.length ? `入りきらず、${A.join('、')}ふえ${B.length ? `、${B.join('、')}へり` : ''}ました。` : 'きょうの中に入りました。', A.length ? 'mv' : ''); S.say(msg.textContent + `きょうは${say(mins(0))}です。`); }
+    note((A.length ? `入りきらず、${A.join('、')}ふえ${B.length ? `、${B.join('、')}へり` : ''}ました。` : 'きょうの中に入りました。') + (mins(0) > 480 ? `きょうも${say(mins(0))}あります。` : ''), A.length ? 'mv' : ''); S.say(msg.textContent + (mins(0) > 480 ? '' : `きょうは${say(mins(0))}です。`)); }
   // ふだんは急な坂（約60度）までこらえる。きょうが8時間をこえるか、次の日へこぼれた時だけ、全体がゆるい坂（約30度）になるまで流れる
   function topple(){
     let bc = -1, dir = 1, bd = slide ? REST : STEEP; const T = cols.map((_, c) => top(c));
@@ -488,13 +489,13 @@ const COMING = [[2, '東口', '東口に、案内の人を2人たのみます'],
 const HOVER = `
 <div class="view"><ol></ol><i class="eye" aria-hidden="true"></i></div>
 <div class="side">
-  <p class="ttl">花火大会の連絡板<small>急ぐ順。同じなら、届いた順</small></p>
+  <p class="ttl">花火大会の連絡板<small>急ぐ順に並びます</small></p>
   <label class="sw"><input type="checkbox" role="switch" checked><i aria-hidden="true"></i><span>読んでいる行を止める</span></label>
   <div class="plot"><canvas aria-hidden="true"></canvas><p><b></b><span><i class="y"></i>読んでいる行のずれ<br><i></i>まわりの行のゆれ</span></p></div>
   <label class="size"><span>文字の大きさ</span><input type="range" min="90" max="140" step="5" value="100"><output>100%</output></label>
   <button type="button" class="add">連絡を1件とどける</button>
 </div>`;
-function hover(el){ return app(el, 'hover', '花火大会の連絡板', '行を選んで上下の矢印キーで移れます。連絡が増えても、選んだ行は動きません。', HOVER, (S) => {
+function hover(el){ return app(el, 'hover', '花火大会の連絡板', '上下の矢印キーで行を移れます。連絡が増えても、選んだ行は動きません。', HOVER, (S) => {
   const view = $(S.box, '.view'), ol = $(view, 'ol'), eye = $(view, '.eye'), sw = $(S.box, '.sw input'), rg = $(S.box, '.size input'), out = $(S.box, '.size output'), cv = $(S.box, '.plot canvas'), num = $(S.box, '.plot b'), addB = $(S.box, '.add'), H = view.clientHeight, small = S.box.clientWidth < 640; S.size(view, cv);
   const PW = cv.clientWidth, PH = cv.clientHeight, g = canvas(cv, PW, PH), Y0 = H * (small ? .47 : .5), H1 = small ? 58 : 46, HA = small ? 122 : 116;
   let rows = [], cur = null, size = 1, lock = true, ci = 0, tr = [], tick = 0, sway = 0; const offS = new MX.Spring(0, 2.4, .75);
@@ -609,7 +610,7 @@ const SEEDS = `
   <label class="stk"><input type="checkbox"><span>すぐ送れる色だけ</span></label>
   <div class="sel"><i></i><p><b></b><span></span></p><button type="button" class="pv" aria-label="前の色">前</button><button type="button" class="nx" aria-label="次の色">次</button></div>
 </div>`;
-function seeds(el){ return app(el, 'seeds', '糸の色見本帳', '色のなかまは矢印キー、1色ずつは「前」「次」で見られます。糸を押しても選べます。', SEEDS, (S) => {
+function seeds(el){ return app(el, 'seeds', '糸の色見本帳', '矢印キーで色のなかま、「前」「次」か糸で1色ずつ選べます。', SEEDS, (S) => {
   const disc = $(S.box, '.disc'), cv = $(disc, 'canvas'), W = Math.min(disc.clientWidth, disc.clientHeight), g = canvas(cv, W, W), dp = DPR(), R = W / 2 - 5, GA = 137.50776 * RAD, cnt = $(S.box, '.cnt b'), stk = $(S.box, '.stk input'), sel = $(S.box, '.sel'); S.size(disc);
   const SP = Math.min(64, Math.ceil(W * .17)), ball = YARN.map((c, i) => layer(SP, SP, (q) => {   // 糸玉：同じ向きの糸の束を、向きを変えて3回重ねる
     const r = SP / 2 - 1, R1 = rng(i + 9), dk = mix(c.hex, '#000000', .3), lt = mix(c.hex, '#ffffff', .3); q.translate(SP / 2, SP / 2); q.beginPath(); q.arc(0, 0, r, 0, TAU); q.fillStyle = mix(c.hex, '#000000', .16); q.fill(); q.clip(); const a0 = R1() * TAU;
@@ -670,7 +671,7 @@ const FERN = `
 function fern(el){ return app(el, 'fern', '森の宿 わらび野の案内', 'うずを押すと開き、Escape キーで閉じます。', FERN, (S) => {
   const cv = $(S.box, 'canvas'), W = S.box.clientWidth, H = S.box.clientHeight, g = canvas(cv, W, H), small = W < 640, tg = $(S.box, '.tg'), ul = $(S.box, 'ul'), li = $$(ul, 'li'), pg = $(S.box, '.page'); S.size(S.box);
   const sm = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
-  const C = small ? { L:H * 1.64, x:40, y:H + 6, t0:-92, t1:83, a:.4, b:.68, p:19, f0:.24, pin:32, gap:15, w:7, i0:.565, i1:.94 } : { L:940, x:112, y:H + 6, t0:-94, t1:33, a:.05, b:.6, p:25, f0:.2, pin:56, gap:19, w:10, i0:.43, i1:.955 };
+  const C = small ? { L:H * 1.64, x:W < 300 ? 22 : 34, y:H + 6, t0:-92, t1:89, a:.4, b:.68, p:19, f0:.24, pin:W < 300 ? 26 : 32, gap:15, w:7, i0:.565, i1:.94 } : { L:940, x:112, y:H + 6, t0:-94, t1:33, a:.05, b:.6, p:25, f0:.2, pin:56, gap:19, w:10, i0:.43, i1:.955 };
   const N = 300, ds = C.L / N, X = new Float32Array(N + 1), Y = new Float32Array(N + 1), A = new Float32Array(N + 1), thO = (u) => (C.t0 + (C.t1 - C.t0) * sm(C.a, C.b, u)) * RAD;
   function curve(f, t){ let x = C.x, y = C.y, th = thO(0); for (let i = 0; i <= N; i++){ const u = i / N, s = u * C.L; X[i] = x; Y[i] = y; A[i] = th; const m = sm(f * C.L - 26, f * C.L + 26, s), ko = (thO(Math.min(1, u + 1 / N)) - thO(u)) / ds + .00006 * Math.sin(t * .9 + u * 3), kc = 1 / Math.sqrt((C.L - s) * C.p / Math.PI + 9); th += lerp(ko, kc, m) * ds; x += Math.cos(th) * ds; y += Math.sin(th) * ds; } }
   // 夜明け前の森（1回だけ描く）
@@ -687,7 +688,7 @@ function fern(el){ return app(el, 'fern', '森の宿 わらび野の案内', '�
   const pic = {}; function leaf(g, x, y, a0, len, M, k, sd, ink){ let th = a0 + sd * lerp(.9, 1.12, k); const st = len / M; g.beginPath();
     for (let j = 1; j <= M; j++){ const v = j / M; th -= sd * ((1 - k) * 9.5 * v / M + k * .045); x += Math.cos(th) * st; y += Math.sin(th) * st; const w = len * .19 * Math.pow(1 - v, .55) * Math.min(1, v * 5) * lerp(.8, 1, k) + .3; for (const e of [-1, 1]){ g.moveTo(x, y); g.lineTo(x + Math.cos(th + e * 1.05) * w, y + Math.sin(th + e * 1.05) * w); } } g.lineWidth = Math.max(1.1, st * .74); g.strokeStyle = ink; g.stroke(); }
   // 項目の場所は、開ききった時の軸から決める
-  curve(1.05, 0); const spot = li.map((_, i) => { const u = lerp(C.i0, C.i1, i / (li.length - 1)), n = Math.round(u * N), o = C.pin * Math.pow(1 - u, .62) * 1.3 + (small ? 14 : 18) + (small ? 14 : 32) * Math.pow(u, 6); return { u, x:X[n] + Math.sin(A[n]) * o, y:Y[n] - Math.cos(A[n]) * o - (small && !i ? 10 : 0) }; });
+  curve(1.05, 0); const spot = li.map((_, i) => { const u = lerp(C.i0, C.i1, i / (li.length - 1)), n = Math.round(u * N), o = C.pin * Math.pow(1 - u, .62) * 1.3 + (small ? 17 : 18) + (small ? 14 : 32) * Math.pow(u, 6); return { u, x:X[n] + Math.sin(A[n]) * o, y:Y[n] - Math.cos(A[n]) * o - (small && !i ? 10 : 0) }; });
   li.forEach((l, i) => { l.style.left = spot[i].x + 'px'; l.style.top = spot[i].y + 'px'; });
   function set(v, back){ if (open === v) return; open = v; tg.setAttribute('aria-expanded', v); $(tg, 'span').textContent = v ? 'とじる' : '案内をひらく'; const a = f, z = v ? 1.24 : C.f0; pg.inert = v; ul.inert = !v; S.go('f', v ? 1900 : 620, (k) => { f = lerp(a, z, k); }, { ease:v ? (u) => u < .5 ? 2 * u * u * .92 + .08 * u * 2 * .5 : 1 - Math.pow(1 - u, 2) * 2 * .92 - .08 * (1 - u) : ease.inOutCubic }); const p0 = pk; S.go('pg', v ? 320 : 480, (k) => { pk = lerp(p0, v ? 0 : 1, k); }, { delay:v ? 0 : 420 }); if (back) tg.focus(); S.kick(); }
   function show(i){ page = i; $(pg, '.hd').innerHTML = INN[i][2]; $(pg, '.tx').textContent = INN[i][3]; li.forEach((l, j) => { if (j === i - 1) l.firstChild.setAttribute('aria-current', 'page'); else l.firstChild.removeAttribute('aria-current'); }); }

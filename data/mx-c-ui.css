@@ -10,7 +10,7 @@
 .mx-c-ui-bar button{ flex:none; min-height:26px; padding:2px 10px; font:600 12px var(--font); color:var(--text); background:none; border:1px solid var(--border-strong); border-radius:6px; cursor:pointer; }
 .mx-c-ui-ghost{ position:absolute; left:-13px; top:-13px; width:26px; height:26px; border-radius:50%; background:rgba(255,255,255,.55); border:2px solid rgba(20,22,28,.8); opacity:0; pointer-events:none; z-index:20; }
 .mx-c-ui-live, .mx-c-ui-app .vh{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
-@media (max-width:640px){ .stage:has(> .stage-inner > .mx-c-ui){ height:620px; } .mx-c-ui-bar{ height:44px; } }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-c-ui){ height:640px; } .mx-c-ui-bar{ height:64px; } }
 
 /* 1. 二度目で閉じる取り消し：生成り・赤桃・葉の緑 */
 .mx-c-ui-trap .mx-c-ui-app{ display:grid; grid-template-columns:minmax(0,1fr) 316px; background:#f2eedd; color:#2c2a1c; }
@@ -43,7 +43,7 @@
 .mx-c-ui-vine li button[data-on]{ background:#20225c; color:#fffdf0; } .mx-c-ui-vine li button[data-on] .off{ display:none; } .mx-c-ui-vine li button[data-on] .val{ display:block; }
 .mx-c-ui-vine li button:focus-visible{ outline:3px solid #d63d24; outline-offset:3px; }
 @media (max-width:640px){ .mx-c-ui-vine .say{ left:20px; right:20px; top:18px; width:auto; transform:none; } .mx-c-ui-vine .ttl{ font-size:26px; margin:2px 0 4px; } .mx-c-ui-vine .ttl br:last-of-type{ display:none; } .mx-c-ui-vine .txt{ font-size:14px; max-width:none; }
-  .mx-c-ui-vine .gear{ right:-24px; width:196px; top:142px; gap:18px; } .mx-c-ui-vine li button{ height:112px; grid-template-columns:auto 1fr; gap:4px 8px; align-content:center; padding:0 14px; border-radius:4px 0 0 4px; } .mx-c-ui-vine .off, .mx-c-ui-vine .val{ grid-column:1 / -1; justify-self:start; text-align:left; } .mx-c-ui-vine .val em{ font-size:28px; } .mx-c-ui-vine li b{ font-size:18px; } }
+  .mx-c-ui-vine .gear{ right:14px; width:172px; top:142px; gap:18px; } .mx-c-ui-vine li button{ height:112px; grid-template-columns:auto 1fr; gap:4px 8px; align-content:center; padding:0 14px; } .mx-c-ui-vine .off, .mx-c-ui-vine .val{ grid-column:1 / -1; justify-self:start; text-align:left; } .mx-c-ui-vine .val em{ font-size:28px; } .mx-c-ui-vine li b{ font-size:18px; } }
 
 /* 3. 接続コードの見比べ：青みの灰・紺・だいだい */
 .mx-c-ui-flake .mx-c-ui-app{ display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); gap:0 30px; padding:12px 44px 12px 24px; background:#d9e2e7; color:#13202d; }
@@ -63,6 +63,7 @@
 .mx-c-ui-flake .new{ min-height:44px; text-decoration:underline; text-underline-offset:4px; }
 @media (max-width:640px){ .mx-c-ui-flake .mx-c-ui-app{ grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; gap:2px; padding:8px 16px 10px; } .mx-c-ui-flake .ttl{ font-size:19px; line-height:1.3; margin:0; } .mx-c-ui-flake .k{ font-size:13px; line-height:1.4; } .mx-c-ui-flake .code{ font-size:27px; line-height:1.1; margin:0 0 2px 16px; } .mx-c-ui-flake input{ height:44px; margin-top:2px; font-size:27px; } .mx-c-ui-flake .cells i{ width:17.8px; } .mx-c-ui-flake .cells i:nth-child(5){ margin-left:17.8px; } .mx-c-ui-flake .lens span{ font-size:13px; } .mx-c-ui-flake .lb{ right:0; } .mx-c-ui-flake .go{ min-width:124px; } .mx-c-ui-flake .row{ gap:14px; } .mx-c-ui-flake .new{ white-space:nowrap; font-size:13.5px; } .mx-c-ui-flake .la{ left:0; } }
 
+@media (max-width:360px){ .mx-c-ui-flake .row{ gap:8px; } .mx-c-ui-flake .go{ min-width:112px; } }
 /* 4. 送信の進み具合：桃色の紙に、墨青と朱の二色刷り */
 .mx-c-ui-legs .mx-c-ui-app{ display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto; background:#f7d8cd; color:#1f3a4d; }
 .mx-c-ui-legs .top{ display:grid; grid-template-columns:1fr auto; align-items:end; column-gap:20px; padding:12px 60px 8px 30px; }
@@ -82,6 +83,7 @@
 @media (max-width:640px){ .mx-c-ui-legs .top{ padding:12px 16px 4px; } .mx-c-ui-legs .ttl{ font-size:20px; padding-right:34px; grid-column:1 / -1; } .mx-c-ui-legs .st{ font-size:14px; min-height:63px; margin-top:2px; align-self:start; } .mx-c-ui-legs .pc{ align-self:center; } .mx-c-ui-legs .pc{ grid-row:2; } .mx-c-ui-legs .pc b{ font-size:46px; } .mx-c-ui-legs .road .ga, .mx-c-ui-legs .road .gb{ width:auto; bottom:auto; flex-direction:row; gap:6px; align-items:baseline; color:#1f3a4d; font-size:13px; } .mx-c-ui-legs .road .ga{ left:16px; } .mx-c-ui-legs .road .gb{ right:16px; } .mx-c-ui-legs .road p b{ font-size:16px; } .mx-c-ui-legs .road .wv{ left:16px; right:16px; font-size:12px; } .mx-c-ui-legs .road .wv b{ font-size:14px; }
   .mx-c-ui-legs .mx-c-ui-app{ grid-template-rows:auto minmax(0,1fr) auto auto; } .mx-c-ui-legs .list{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px 6px; padding:4px 10px 0; font-size:13px; } .mx-c-ui-legs .list li{ display:flex; align-items:baseline; gap:4px; height:29px; line-height:26px; padding:0 6px; box-sizing:border-box; white-space:nowrap; background:linear-gradient(#1f3a4d,#1f3a4d) 0 100% / var(--f,0%) 3px no-repeat,#fffaf3; } .mx-c-ui-legs .list i{ font-style:normal; font-weight:900; } .mx-c-ui-legs .list b{ letter-spacing:-.03em; } .mx-c-ui-legs .list span{ margin-left:auto; font-size:12px; letter-spacing:-.03em; } .mx-c-ui-legs .list li[data-s=now]{ box-shadow:inset 0 0 0 2px #1f3a4d; } .mx-c-ui-legs .list li[data-s=ok]{ color:#fffaf3; background:#1f3a4d; } .mx-c-ui-legs .ctl{ flex-direction:column; align-items:stretch; padding:10px 16px 12px; gap:8px; } .mx-c-ui-legs .line button{ flex:1; padding:0; text-align:center; } }
 
+.mx-c-ui-legs .road .wv{ white-space:nowrap; } @media (max-width:360px){ .mx-c-ui-legs .list{ font-size:12px; } .mx-c-ui-legs .list li{ padding:0 5px; } }
 /* 5. 積みすぎがくずれる予定：空色と砂色、明朝の手帳 */
 .mx-c-ui-dune .mx-c-ui-app{ display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto; background:#eef5f5; color:#263238; }
 .mx-c-ui-dune .top{ display:flex; align-items:baseline; gap:26px; padding:14px 60px 10px 28px; }
@@ -98,6 +100,8 @@
 @media (max-width:640px){ .mx-c-ui-dune .top{ display:block; padding:14px 16px 8px; } .mx-c-ui-dune .ttl{ font-size:23px; } .mx-c-ui-dune .msg{ font-size:14px; height:42px; } .mx-c-ui-dune .days{ grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:minmax(0,1.5fr) auto minmax(0,1fr) auto; } .mx-c-ui-dune .days li{ padding:1px 8px 3px; } .mx-c-ui-dune .days li:nth-child(n+4){ grid-row:4; } .mx-c-ui-dune .days b{ font-size:19px; } .mx-c-ui-dune .days span{ display:none; } .mx-c-ui-dune .days em{ font-size:14px; }
   .mx-c-ui-dune .ctl{ flex-wrap:wrap; gap:8px 16px; padding:8px 16px 12px; } .mx-c-ui-dune .job{ width:100%; display:grid; grid-template-columns:1fr 1fr; } .mx-c-ui-dune .job button{ min-height:40px; padding:0 6px; } .mx-c-ui-dune .add{ flex:1; padding:0; text-align:center; } }
 
+.mx-c-ui-dune .msg{ word-break:auto-phrase; }
+@media (max-width:360px){ .mx-c-ui-dune .days li{ padding:1px 5px 3px; } .mx-c-ui-dune .days li[data-up] em{ letter-spacing:-.03em; } }
 /* 6. 読んでいる行が動かない連絡板：白・黒・信号の黄 */
 .mx-c-ui-hover .mx-c-ui-app{ --sz:1; display:grid; grid-template-columns:minmax(0,1fr) 300px; background:#fff; color:#111; }
 .mx-c-ui-hover .view{ position:relative; overflow:hidden; border-right:3px solid #111; }
@@ -143,7 +147,7 @@
 .mx-c-ui-mimosa .done{ position:absolute; right:56px; top:46px; font-size:26px; font-weight:900; line-height:1.45; color:#0f6156; opacity:0; }
 @media (max-width:640px){ .mx-c-ui-mimosa .mx-c-ui-app{ grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); }
   .mx-c-ui-mimosa .side{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; padding:12px 14px 4px; align-items:end; } .mx-c-ui-mimosa .ttl{ grid-column:1 / -1; font-size:19px; } .mx-c-ui-mimosa .cnt b{ font-size:40px; } .mx-c-ui-mimosa .cnt span{ font-size:12px; white-space:nowrap; } .mx-c-ui-mimosa .act{ grid-template-columns:auto auto; gap:6px; } .mx-c-ui-mimosa .act button{ min-height:44px; padding:0 11px; font-size:13px; } .mx-c-ui-mimosa .nt{ display:none; }
-  .mx-c-ui-mimosa .leaf{ left:10px; right:10px; top:14px; bottom:20px; transform-origin:50% -10px; } .mx-c-ui-mimosa .stem{ left:50%; right:auto; top:-14px; bottom:10px; width:7px; height:auto; margin:0 0 0 -3.5px; clip-path:polygon(0 0,100% 0,72% 100%,28% 100%); } .mx-c-ui-mimosa .sig{ left:50%; top:-20px; width:12px; height:40px; margin:0 0 0 -6px; }
+  .mx-c-ui-mimosa .leaf{ left:10px; right:10px; top:14px; bottom:48px; transform-origin:50% -10px; } .mx-c-ui-mimosa .stem{ left:50%; right:auto; top:-14px; bottom:10px; width:7px; height:auto; margin:0 0 0 -3.5px; clip-path:polygon(0 0,100% 0,72% 100%,28% 100%); } .mx-c-ui-mimosa .sig{ left:50%; top:-20px; width:12px; height:40px; margin:0 0 0 -6px; }
   .mx-c-ui-mimosa .leaf li, .mx-c-ui-mimosa .leaf li[data-u="1"]{ left:0; width:calc(50% - 7px); top:calc(100% / 6 * var(--p) + 3px); height:calc(100% / 6 - 6px); } .mx-c-ui-mimosa .leaf li[data-u="1"]{ left:calc(50% + 7px); }
   .mx-c-ui-mimosa .card{ writing-mode:horizontal-tb; padding:5px 8px 4px 14px; transform-origin:calc(100% + 5px) 50%; border-radius:20px 5px 5px 20px; background:linear-gradient(180deg,transparent 24px,#d8705a 24px 25px,transparent 25px),#fff; } .mx-c-ui-mimosa li[data-u="1"] .card{ padding:5px 12px 4px 10px; transform-origin:-5px 50%; border-radius:5px 20px 20px 5px; } .mx-c-ui-mimosa .card b{ width:auto; font-size:12px; line-height:18px; } .mx-c-ui-mimosa .card span{ margin:4px 0 0; font-size:13px; line-height:17px; }
   .mx-c-ui-mimosa li em, .mx-c-ui-mimosa li[data-u="1"] em{ top:50%; bottom:auto; margin-top:-10px; font-size:12px; left:0; right:24px; text-align:right; } .mx-c-ui-mimosa li[data-u="1"] em{ left:24px; right:0; text-align:left; } .mx-c-ui-mimosa .done{ display:none; } }
@@ -161,6 +165,7 @@
 .mx-c-ui-seeds button:focus-visible, .mx-c-ui-seeds input:focus-visible{ outline:3px solid #0b57d0; outline-offset:-3px; }
 @media (max-width:640px){ .mx-c-ui-seeds .mx-c-ui-app{ grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; padding:8px 14px 12px; gap:4px; } .mx-c-ui-seeds .ttl{ font-size:21px; padding-bottom:3px; } .mx-c-ui-seeds .cnt b{ font-size:40px; } .mx-c-ui-seeds .fam{ grid-template-columns:repeat(4,minmax(0,1fr)); justify-content:stretch; margin-top:4px; } .mx-c-ui-seeds .fam button{ min-height:36px; padding:0; font-size:14px; } .mx-c-ui-seeds .stk{ min-height:36px; } .mx-c-ui-seeds .sel{ height:64px; margin-top:0; grid-template-columns:48px minmax(0,1fr) 44px 44px; } .mx-c-ui-seeds .sel p{ padding:0 10px; } .mx-c-ui-seeds .sel b{ font-size:16px; } .mx-c-ui-seeds .sel span{ font-size:12px; white-space:nowrap; letter-spacing:-.06em; } }
 
+@media (max-width:360px){ .mx-c-ui-seeds .sel{ grid-template-columns:28px minmax(0,1fr) 40px 40px; } .mx-c-ui-seeds .sel p{ padding:0 7px; } .mx-c-ui-seeds .sel b{ font-size:15px; white-space:nowrap; } }
 /* 9. 森の宿の案内：夜明け前の深い緑に、若葉色のシダと細い明朝 */
 .mx-c-ui-fern .mx-c-ui-app{ background:#12241d; color:#f3efdc; font-family:var(--mi); }
 .mx-c-ui-fern .mx-c-ui-app{ isolation:isolate; } .mx-c-ui-fern canvas{ position:absolute; inset:0; } .mx-c-ui-fern .bg{ z-index:-1; }
@@ -173,5 +178,5 @@
 .mx-c-ui-fern button:focus-visible{ outline:2px solid #ffe9a0; outline-offset:2px; }
 @media (max-width:640px){ .mx-c-ui-fern .inn{ left:20px; right:auto; top:16px; font-size:14px; } .mx-c-ui-fern .page{ left:20px; right:16px; top:52px; transform:none; } .mx-c-ui-fern .page .hd{ font-size:33px; margin-bottom:10px; } .mx-c-ui-fern .page .tx{ font-size:15px; line-height:1.75; }
   .mx-c-ui-fern .tg{ left:12px; top:290px; width:160px; height:256px; } .mx-c-ui-fern .tg[data-open="1"]{ left:44px; top:500px; width:104px; height:60px; } .mx-c-ui-fern .tg span{ left:44px; font-size:16px; } .mx-c-ui-fern .tg[data-open="1"] span{ left:6px; min-width:84px; }
-  .mx-c-ui-fern li button{ display:block; padding:0 4px; } .mx-c-ui-fern li b{ display:inline-block; font-size:23px; line-height:32px; } .mx-c-ui-fern li span{ display:block; font-size:12px; line-height:16px; } }
+  .mx-c-ui-fern li button{ display:block; padding:0 4px; } .mx-c-ui-fern li b{ display:inline-block; font-size:23px; line-height:32px; } .mx-c-ui-fern li span{ display:block; font-size:13.5px; line-height:18px; } }
 
