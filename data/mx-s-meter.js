@@ -182,7 +182,7 @@ items.push({ name:'地震計：動かない針が、ゆれを描く', en:'Smoked
     S.after = (g, pw) => { const k = pw / w, u = mod(S.t, LOOP), p = eP(u), s = eS(u), a = Math.abs(gx - mx); g.save(); g.scale(k, k); const ink = '#2b211a';
       // 動かない基準の線
       const A = pr(0, 4.7, .62), D = pr(0, tip.y + .5, .62); g.setLineDash([5, 6]); g.strokeStyle = '#b3260f'; g.lineWidth = 2; for (const [c1, l1] of [['rgba(255,248,232,.75)', 4], ['#c8321c', 2]]){ g.strokeStyle = c1; g.lineWidth = l1; g.beginPath(); g.moveTo(A[0], nar ? 96 : 0); g.lineTo(D[0], D[1]); g.stroke(); } g.setLineDash([]);
-      const say = s > .1 && u < AS + 3.2 ? 'S波が着いた。大きくゆれる' : s > .02 ? 'ゆれが弱まっていく' : p > .06 ? 'P波が着いた。小さく、速い' : '静か。線はまっすぐ'; g.fillStyle = ink; g.textBaseline = 'alphabetic'; fitF(g, say, nar ? 17 : 21, w - 66); g.fillText(say, nar ? 14 : 24, nar ? 32 : 40);
+      const say = s > .1 && u < AS + 3.2 ? 'S波：大きくゆれる' : s > .02 ? 'ゆれが弱まっていく' : p > .06 ? 'P波：小さく、速い' : '静か。線はまっすぐ'; g.fillStyle = ink; g.textBaseline = 'alphabetic'; fitF(g, say, nar ? 17 : 21, w - 66); g.fillText(say, nar ? 14 : 24, nar ? 32 : 40);
       // 地面のずれを、横の目もりで見せる
       const y = nar ? 58 : 66, x0 = nar ? 14 : 24, ww = nar ? 150 : 190, cx = x0 + ww / 2, sc = ww / 1.5; g.font = `700 13px ${FONT}`;
       [['地面', gx, '#1d5a50'], ['おもり', mx, '#b3260f']].forEach(([n, q, col], i) => { const yy = y + i * 22; g.fillStyle = 'rgba(43,33,26,.16)'; g.fillRect(x0, yy - 5, ww, 10); g.fillStyle = col; const X1 = cx + clamp(q * sc, -ww / 2 + 5, ww / 2 - 5); g.fillRect(Math.min(cx, X1) , yy - 5, Math.abs(X1 - cx), 10); g.fillRect(X1 - 2.5, yy - 8, 5, 16); g.fillStyle = ink; g.fillText(n, x0 + ww + 10, yy + 5); }); g.restore(); };
