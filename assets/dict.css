@@ -203,6 +203,8 @@ main{ padding-bottom:80px; }
 .stage.has-spd{ box-sizing:content-box; padding-bottom:32px; }
 .stage.has-spd > .stage-inner{ bottom:32px; overflow:clip; }   /* 前は枠の下の端で切れていた物を、同じ所で切る */
 .stage.has-spd > .hint{ bottom:40px; }
+/* スマホでは枠がせまく、右上の ↻ が見本の見出しに重なるので、下の帯の左へ移す */
+@media (max-width:480px){ .stage.has-spd > .replay{ top:auto; bottom:3px; left:8px; right:auto; } }
 .stage .spd{
   position:absolute; z-index:5; left:0; right:0; bottom:0; height:32px; padding:0 8px;
   display:flex; align-items:center; justify-content:flex-end; gap:4px; border-top:1px solid var(--border);
