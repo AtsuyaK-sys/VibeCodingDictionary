@@ -10,7 +10,9 @@
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-sound-ug){ --stage-h:460px !important; } }
 .mx-s-sound-mouth{ left:auto; right:64px; top:18px; color:#33121b; text-align:right; }
 @media (max-width:640px){ .mx-s-sound-mouth{ right:12px; left:12px; top:8px; text-align:left; font-size:14px; } .stage:has(> .stage-inner > .mx-s-sound-kuchi){ --stage-h:560px !important; } }
-.mx-s-sound-band{ left:0; top:0; padding:14px 22px 10px 24px; background:#d8d0c2; }
-@media (max-width:640px){ .mx-s-sound-band{ left:0; right:0; top:0; padding:10px 14px 8px; min-height:44px; } .stage:has(> .stage-inner > .mx-s-sound-pleat){ --stage-h:540px !important; } }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-sound-pleat){ --stage-h:440px !important; } }
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-sound-hall){ --stage-h:520px !important; } }
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-sound-wd){ --stage-h:440px !important; } }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-sound-paint){ --stage-h:390px !important; } .stage:has(> .stage-inner > .mx-s-sound-chord){ --stage-h:375px !important; } .stage:has(> .stage-inner > .mx-s-sound-ear){ --stage-h:385px !important; } }
+.mx-s-sound-three .mx-sl{ visibility:hidden; }
+@media (max-width:360px){ .mx-ctl:has(> .mx-s-sound-btn) .mx-seg button{ padding:3px 8px; } }
