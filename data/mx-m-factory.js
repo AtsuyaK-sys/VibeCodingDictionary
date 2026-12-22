@@ -60,23 +60,23 @@ I.push({ sec:0, name:'2台のロボットの受け渡し', en:'Robot-to-robot ha
   desc:'片方が差し出して<b>待ち</b>、もう片方が直前で減速して近づき、<b>2台が同じ速さで並んで動く間に</b>持ち手が入れ替わります。閉じてから開くので、部品は一瞬も宙に浮きません。担当の引き継ぎ・決済の受け渡し・データの同期など、「確かに渡った」を見せたい場面に向きます。',
   tags:['3D', 'WebGL', '逆運動学', '同期'], wide:true, h:380,
   init:(el) => MX.view3(el, (S) => {
-    const { T } = S, X = 7.2, brass = S.mat(0xd9a441, .24, .95), belt = S.mat(0x3a4245, .85), fr = S.mat(0xd7dbd6, .5, .1), V = (x, y, z) => new T.Vector3(x, y, z);
-    const A = arm6(S, -1.6, -.15, 0xd2452a), B = arm6(S, 1.6, -.15, 0xf0ebdf), QA = [new T.Quaternion().setFromAxisAngle(V(0, 0, 1), -PI / 2), new T.Quaternion()], half = new T.Quaternion().setFromAxisAngle(V(0, 1, 0), PI), QB = [new T.Quaternion().setFromAxisAngle(V(0, 0, 1), PI / 2).multiply(half), half];
+    const { T } = S, nar = S.w < 520, BX = nar ? 1.36 : 1.6, PX = nar ? 1.2 : 1.45, X = 7.2, brass = S.mat(0xd9a441, .24, .95), belt = S.mat(0x3a4245, .85), fr = S.mat(0xd7dbd6, .5, .1), V = (x, y, z) => new T.Vector3(x, y, z);
+    const A = arm6(S, -BX, -.15, 0xd2452a), B = arm6(S, BX, -.15, 0xf0ebdf), QA = [new T.Quaternion().setFromAxisAngle(V(0, 0, 1), -PI / 2), new T.Quaternion()], half = new T.Quaternion().setFromAxisAngle(V(0, 1, 0), PI), QB = [new T.Quaternion().setFromAxisAngle(V(0, 0, 1), PI / 2).multiply(half), half];
     const partG = lathe(S, [[0, -.31], [.125, -.31], [.135, -.3], [.135, -.262], [.125, -.25], [.088, -.24], [.082, -.2], [.082, -.13], [.1, -.1], [.118, -.05], [.122, 0], [.118, .05], [.1, .1], [.082, .13], [.082, .2], [.088, .24], [.125, .25], [.135, .262], [.135, .3], [.125, .31], [.05, .31], [.05, .2]], 48);
     // コンベヤ2本と受け台
-    const BZ = 1.12, TOP = .6, cr = []; for (const s of [-1, 1]){ S.box3(3, .1, .52, belt, .05).position.set(s * 2.42, TOP - .05, BZ); for (const z of [-.29, .29]) S.box3(3.04, .14, .05, fr, .02).position.set(s * 2.42, TOP - .06, BZ + z); for (const x of [1.15, 2.4]) for (const z of [-.24, .24]) S.box3(.07, TOP - .1, .07, fr, .015).position.set(s * x, (TOP - .1) / 2, BZ + z); }
-    { const z = S.mat(0xa9bab1, .9); for (const s of [-1, 1]){ const d = S.add(new T.CylinderGeometry(1.02, 1.02, .012, 64), z); d.position.set(s * 1.6, .006, -.15); const r = S.add(new T.TorusGeometry(1.02, .018, 6, 80), S.mat(0xe8b33a, .8)); r.rotation.x = PI / 2; r.position.set(s * 1.6, .008, -.15); r.scale.z = .3; } }
+    const BZ = 1.12, TOP = .6, cr = []; const BE = PX - .53, BL = 3; for (const s of [-1, 1]){ S.box3(BL, .1, .52, belt, .05).position.set(s * (BE + BL / 2), TOP - .05, BZ); for (const z of [-.29, .29]) S.box3(BL + .04, .14, .05, fr, .02).position.set(s * (BE + BL / 2), TOP - .06, BZ + z); for (const x of [BE + .23, BE + 1.48]) for (const z of [-.24, .24]) S.box3(.07, TOP - .1, .07, fr, .015).position.set(s * x, (TOP - .1) / 2, BZ + z); }
+    { const z = S.mat(0xa9bab1, .9); for (const s of [-1, 1]){ const d = S.add(new T.CylinderGeometry(1.02, 1.02, .012, 64), z); d.position.set(s * BX, .006, -.15); const r = S.add(new T.TorusGeometry(1.02, .018, 6, 80), S.mat(0xe8b33a, .8)); r.rotation.x = PI / 2; r.position.set(s * BX, .008, -.15); r.scale.z = .3; } }
     const cradle = (x) => { const g = S.group(); for (const d of [-.17, .17]) for (const z of [-1, 1]){ const b = S.box3(.05, .12, .05, belt, .008, g); b.position.set(d, .05, z * .075); b.rotation.x = z * .6; } cr.push(g); return g; };
     const inP = [0, 1, 2].map(i => ({ c:cradle(), m:S.add(partG, brass) })), outP = [0, 1, 2].map(i => ({ c:cradle(), m:S.add(partG, brass) })); [...inP, ...outP].forEach(o => o.m.rotation.z = PI / 2); const part = S.add(partG, brass);
     // 動き＝短い移動の足し算。時間を少し重ねると、角が丸くつながる（止まらずに向きを変える）
-    const pk = V(-1.45, TOP + .13, BZ), M0 = V(-.02, 1.52, .12), W = V(0, .3, -.28), g = .17, sum = (mv, t) => { const p = V(0, 0, 0); for (const [a, b, d] of mv) p.addScaledVector(d, go(t, a, b) + (b > X ? go(t + X, a, b) - 1 : 0)); return p; };
+    const pk = V(-PX, TOP + .13, BZ), M0 = V(-.02, 1.52, .12), W = V(0, .3, -.28), g = .17, sum = (mv, t) => { const p = V(0, 0, 0); for (const [a, b, d] of mv) p.addScaledVector(d, go(t, a, b) + (b > X ? go(t + X, a, b) - 1 : 0)); return p; };
     const home = (from, mv, a, b) => { const p = V(0, 0, 0); mv.forEach(m => p.add(m[2])); mv.push([a, b, p.negate()]); return mv; };
     const a0 = pk.clone().add(V(-g, .4, 0)), a1 = M0.clone().add(V(0, -g, 0)), mA = home(a0, [[.35, .95, V(0, -.4, 0)], [1.2, 1.9, V(0, .4, 0)], [1.6, 2.9, a1.clone().sub(a0)], [1.35, 2.1, V(.1, .05, .22)], [2, 2.85, V(-.1, -.05, -.22)], [3.45, 5.0, W], [4.45, 5.15, V(-.45, 0, 0)]], 4.85, 6.35);
-    const pl = V(1.45, TOP + .13, BZ), b0 = M0.clone().add(V(.62, g, 0)), b1 = M0.clone().add(V(0, g, 0)), bp = pl.clone().add(V(-g, .4, 0)), mB = home(b0, [[2.3, 3.4, V(-.62, 0, 0)], [3.45, 5.0, W], [4.75, 6.1, bp.clone().sub(b1).sub(W)], [4.75, 5.5, V(-.12, .1, .34)], [5.3, 6.15, V(.12, -.1, -.34)], [5.85, 6.5, V(0, -.4, 0)], [6.75, 7.35, V(0, .4, 0)]], 7.1, 8.3);
+    const pl = V(PX, TOP + .13, BZ), b0 = M0.clone().add(V(.62, g, 0)), b1 = M0.clone().add(V(0, g, 0)), bp = pl.clone().add(V(-g, .4, 0)), mB = home(b0, [[2.3, 3.4, V(-.62, 0, 0)], [3.45, 5.0, W], [4.75, 6.1, bp.clone().sub(b1).sub(W)], [4.75, 5.5, V(-.12, .1, .34)], [5.3, 6.15, V(.12, -.1, -.34)], [5.85, 6.5, V(0, -.4, 0)], [6.75, 7.35, V(0, .4, 0)]], 7.1, 8.3);
     const qa = new T.Quaternion(), qb = new T.Quaternion(), rot = new T.Quaternion(), P = {}; let pa = V(0, 9, 0), pb = V(0, 9, 0);
     const pose = (t) => { P.a = a0.clone().add(sum(mA, t)); P.b = b0.clone().add(sum(mB, t)); qa.slerpQuaternions(QA[0], QA[1], go(t, 1.6, 2.8) - go(t, 4.95, 6.2)); qb.slerpQuaternions(QB[0], QB[1], t < 1.2 ? go(t + X, 7.1, 8.2) : 1 - go(t, 4.8, 6) + go(t, 7.1, 8.2)); P.oa = 1 - go(t, .95, 1.15) + go(t, 4.1, 4.35); P.ob = 1 - go(t, 3.7, 3.95) + go(t, 6.5, 6.7); };
     S.sim = (dt, t) => { pose(t % X); const ma = pa.distanceTo(P.a) > .0012, mb = pb.distanceTo(P.b) > .0012; pa = P.a; pb = P.b; A.set(P.a, qa, P.oa, ma); B.set(P.b, qb, P.ob, mb); };
-    S.sim(0, 0); if (S.w < 520){ S.cam.position.set(1.2, 3.4, 7.4); }
+    S.sim(0, 0); if (nar){ S.target.set(.05, .98, .3); S.cam.position.set(.6, 5.0, 6.7); S.cam.lookAt(S.target); if (S.controls){ S.controls.target.copy(S.target); S.controls.update(); } S.cam.fov = 36.5; S.cam.updateProjectionMatrix(); }
     S.frame = (dt, t) => {
       const u = t % X, v = V(0, 1, 0); A.hose(); B.hose();
       if (u < 1.1){ part.position.copy(pk); part.rotation.set(0, 0, PI / 2); part.quaternion.setFromAxisAngle(V(0, 0, 1), -PI / 2); }
@@ -84,17 +84,17 @@ I.push({ sec:0, name:'2台のロボットの受け渡し', en:'Robot-to-robot ha
       else if (u < 6.6){ part.quaternion.copy(qb); part.position.copy(P.b).addScaledVector(v.applyQuaternion(qb), -g); }
       else { part.position.copy(pl); part.quaternion.setFromAxisAngle(V(0, 0, 1), PI / 2); }
       const fi = go(u, 2.2, 3.6), fo = go(u, .3, 1.7), PT = .84;
-      inP.forEach((o, i) => { const x = pk.x - (i + (i === 0 ? 0 : 0)) * PT + fi * PT; o.c.position.set(x, TOP, BZ); o.c.visible = x < -1.12; o.m.position.set(x, pk.y, BZ); o.m.visible = i > 0; });
-      outP.forEach((o, i) => { const x = pl.x + i * PT + fo * PT - (i === 0 ? PT : PT); o.c.position.set(x, TOP, BZ); o.c.visible = x > 1.12; o.m.position.set(x, pl.y, BZ); o.m.visible = i > 0 && x > 1.4; });
+      inP.forEach((o, i) => { const x = pk.x - (i + (i === 0 ? 0 : 0)) * PT + fi * PT; o.c.position.set(x, TOP, BZ); o.c.visible = x < -(PX - .33); o.m.position.set(x, pk.y, BZ); o.m.visible = i > 0; });
+      outP.forEach((o, i) => { const x = pl.x + i * PT + fo * PT - (i === 0 ? PT : PT); o.c.position.set(x, TOP, BZ); o.c.visible = x > PX - .33; o.m.position.set(x, pl.y, BZ); o.m.visible = i > 0 && x > PX - .05; });
     };
     // 左上の2段の表：待つ時間（うすい）と動く時間（こい）
-    S.after = (c, pw) => { const d = S.dpr2 = pw / S.w, w = Math.min(250, S.w * .62), x = 14, u = S.t % X / X; c.save(); c.scale(d, d); c.font = '700 12px "Noto Sans JP", sans-serif'; c.textBaseline = 'middle';
-      [['A', '#b5371f', [[.35, 2.9], [3.45, 6.35]]], ['B', '#5b5647', [[0, 1.1], [2.3, 6.5], [6.75, 7.2]]]].forEach(([n, col, r], i) => { const y = 20 + i * 18; c.fillStyle = col; c.fillText(n, x, y); c.globalAlpha = .22; c.fillRect(x + 16, y - 5, w, 10); c.globalAlpha = 1; r.forEach(([a, b]) => c.fillRect(x + 16 + a / X * w, y - 5, (b - a) / X * w, 10)); });
-      c.fillStyle = '#20302c'; c.fillRect(x + 16 + 3.45 / X * w, 49, 1.55 / X * w, 2); c.fillText('同じ速さで動く', x + 16 + 3.45 / X * w, 62); c.fillRect(x + 15 + u * w, 11, 2, 36); c.restore(); };
-  }, { cam:[.7, 2.3, 6.4], target:[0, 1.02, .25], fov:25, floor:.26, shadow:5, sunAt:[-3, 7, 5], bg:'linear-gradient(#c3d0ca, #e7ebe2 58%, #cfd6cb)', still:4.1, label:'赤いロボットが金色の部品を差し出し、白いロボットと並んで動きながら受け渡す' }),
+    S.after = (c, pw) => { const d = S.dpr2 = pw / S.w, w = Math.min(320, S.w - 92), x = 14, f1 = nar ? 12 : 14, u = S.t % X / X; c.save(); c.scale(d, d); c.font = '700 ' + f1 + 'px "Noto Sans JP", sans-serif'; c.textBaseline = 'middle';
+      [['A', '#b5371f', [[.35, 2.9], [3.45, 6.35]]], ['B', '#5b5647', [[0, 1.1], [2.3, 6.5], [6.75, 7.2]]]].forEach(([n, col, r], i) => { const y = 22 + i * 19; c.fillStyle = col; c.fillText(n, x, y); c.globalAlpha = .22; c.fillRect(x + 16, y - 6, w, 12); c.globalAlpha = 1; r.forEach(([a, b]) => c.fillRect(x + 16 + a / X * w, y - 6, (b - a) / X * w, 12)); });
+      c.fillStyle = c.strokeStyle = '#20302c'; c.lineWidth = 1.5; const sx = x + 16 + 3.45 / X * w; c.strokeRect(sx, 13, 1.55 / X * w, 37); if (nar) c.fillText('同じ速さで動く', sx - 16, 63); else { c.strokeRect(x + 30 + w, 25, 16, 13); c.fillText('同じ速さで動く', x + 53 + w, 32); } c.fillRect(x + 15 + u * w, 12, 2, 38); c.restore(); };
+  }, { cam:[.7, 2.3, 6.4], target:[0, 1.08, .25], fov:26, floor:.1, shadow:5, sunAt:[-1.4, 9, 2.2], bg:'linear-gradient(#c3d0ca, #e7ebe2 58%, #cfd6cb)', still:4.1, label:'赤いロボットが金色の部品を差し出し、白いロボットと並んで動きながら受け渡す' }),
   recipe:[['時間','1回 7.2秒。A が中央で待つ 0.55秒・並んで動く 1.55秒'], ['順番','並んで動く間に B が閉じ、0.15秒あけて A が開く'], ['加減速','どの移動も S字（0.6〜1.7秒）。前の移動が終わる 0.15〜0.55秒前に次を重ね、角を丸くする'], ['持つ位置','部品の中心から上下に 17cm ずつ']],
   reduce:'2台が同じ部品を持っている、受け渡しの瞬間の1枚で止めます。',
-  prompt:'three.js で、2台の6軸ロボットが部品を受け渡す3D見本を作ってください。\n・左は朱色（#d2452a）、右は生成り色（#f0ebdf）。関節は黒に近い灰、部品は真ちゅう色（#d9a441・金属）。背景は明るい灰緑で、床にやわらかい影。\n・逆運動学は2段で解く。①手先の位置から手首の中心を求め、腰の回転＋2本の骨の余弦定理で腕の3軸、②残りの向きを手首の3軸（ひねり・曲げ・ひねり）に分ける。手首の答えは2つあるので、前の姿勢に近い方を選ぶ。\n・1回 7.2秒。①Aが上からつかむ → 部品を縦に起こしながら中央へ → 0.55秒待つ。②Bが横から近づき、直前で減速して止まる。③2台がまったく同じ速さで、上・奥へ 1.55秒並んで動く。その間にBの指が閉じ、0.15秒後にAの指が開く。④Aはまっすぐ後ろへ抜けてから戻る。Bは右の台に寝かせて置く。\n・どの移動もS字の加減速（加速度も急に変えない）。1つの移動が終わる 0.15〜0.55秒前に次の移動を足し合わせて始め、角を丸くつなぐ。待っている間は完全に止める。\n・左上に、2台の「動く・待つ」を2段の帯で見せ、今の時刻に縦線を出す。動きを減らす設定では、2台とも部品を持っている瞬間で止める。',
+  prompt:'three.js で、2台の6軸ロボットが部品を受け渡す3D見本を作ってください。\n・左は朱色（#d2452a）、右は生成り色（#f0ebdf）。関節は黒に近い灰、部品は真ちゅう色（#d9a441・金属）。背景は明るい灰緑で、床にやわらかい影。\n・逆運動学は2段で解く。①手先の位置から手首の中心を求め、腰の回転＋2本の骨の余弦定理で腕の3軸、②残りの向きを手首の3軸（ひねり・曲げ・ひねり）に分ける。手首の答えは2つあるので、前の姿勢に近い方を選ぶ。\n・1回 7.2秒。①Aが上からつかむ → 部品を縦に起こしながら中央へ → 0.55秒待つ。②Bが横から近づき、直前で減速して止まる。③2台がまったく同じ速さで、上・奥へ 1.55秒並んで動く。その間にBの指が閉じ、0.15秒後にAの指が開く。④Aはまっすぐ後ろへ抜けてから戻る。Bは右の台に寝かせて置く。\n・どの移動もS字の加減速（加速度も急に変えない）。1つの移動が終わる 0.15〜0.55秒前に次の移動を足し合わせて始め、角を丸くつなぐ。待っている間は完全に止める。\n・左上に、2台の「動く・待つ」を2段の帯で見せ、今の時刻に縦線を出す。\n・光は真上に近い所から当て、床の影をうすく小さくする。細い画面では2台の間を少しつめ、少し高い所から見下ろして、縦に長い枠いっぱいに入れる。動きを減らす設定では、2台とも部品を持っている瞬間で止める。',
   code:'// 移動の足し算：時間が重なった所が、丸い角になる\nconst pos = (t) => moves.reduce((p, [t0, t1, d]) => p.add(d.clone().multiplyScalar(sCurve((t - t0) / (t1 - t0)))), start.clone());\n\n// 手首の中心 = 手先 − 手先の向き × 手の長さ\nconst wc = tcp.clone().addScaledVector(toolDir, -D6);\nconst q1 = Math.atan2(-wc.z, wc.x);                 // 腰\nconst { a, b } = ik2(0, 0, r - A1, wc.y - H, L1, L2);  // 肩・ひじ\nconst R = quat(q1, b).invert().multiply(toolQuat);     // 残り → 手首の3軸' });
 
 /* ---- 2. デルタロボット ---- */
@@ -191,22 +191,22 @@ I.push({ sec:0, name:'コンベヤの合流と間隔の調整', en:'Conveyor mer
 
 /* ---- 4. 立体自動倉庫 ---- */
 I.push({ sec:1, name:'立体自動倉庫のクレーン', en:'Storage & retrieval crane',
-  desc:'走行と昇降を同時に始めて同時に着き、止まってから腕を伸ばします。<b>「急加速」に切り替えると、背の高い柱が揺れ残り、揺れが収まるまで腕を出せません</b>。速い動きより、静かに止まる動きの方が早く終わることが、その場で比べられます。',
+  desc:'走行と昇降を同時に始めて同時に着き、止まってから腕を伸ばします。1往復目はS字、2往復目は同じ棚を急な加速で回ります。<b>急に動くと背の高い柱が揺れ残り、揺れが収まるまで腕を出せません</b>。速い動きより、静かに止まる動きの方が早く終わることが、その場で比べられます。',
   tags:['2D', 'Canvas', 'S字の加減速', '比べる'], wide:true, h:380,
   init:(el) => { let st = null; const stop = MX.view2(el, (S) => {
-    const { g, w, h } = S, nar = w < 520, CW = nar ? 36 : 50, rows = nar ? 6 : 6, x0 = nar ? 72 : 92, foot = 34, topY = 30, CH = (h - foot - topY - 12) / rows, cols = Math.floor((w - x0 - 14) / CW), RH = CH * rows, by = h - foot, R = MX.rng(5);
+    const { g, w, h } = S, nar = w < 520, CW = nar ? 36 : 50, rows = nar ? 6 : 6, off = CW * .7, mw = nar ? 7 : 11, edge = off + mw / 2 + 24, x0 = nar ? 62 : Math.round(edge + CW * .98), foot = 34, topY = 34, CH = (h - foot - topY - 12) / rows, cols = Math.floor((w - x0 - 14) / CW), RH = CH * rows, by = h - foot, R = MX.rng(5);
     const NAVY = '#1d3140', COL = ['#e3a535', '#c84f2c', '#f4ecd9', '#5e938c'], DK = ['#b98426', '#9c3b1f', '#cfc5ae', '#44716b'];
     const cx = (c) => x0 + (c + .5) * CW, cy = (r) => by - (r + .5) * CH, bw = CW * .8, bh = CH * .7;
     const cell = [...Array(cols * rows)].map((_, i) => R() < .66 ? Math.floor(R() * 4) : -1), at = (c, r) => c + r * cols;
-    const IO = { x:x0 - CW * .72, y:by - CH * .5 };       // 入口（左下の台）
-    const q = { x:IO.x, y:IO.y, ax:0, e:0, ve:0, load:-1, d:0, ph:0, t:0, T:0, from:null, to:null, n:0, lap:0, best:[0, 0], start:0, wait:0, hold:false }; let job = null, inbox = 1;
+    const IO = { x:nar ? edge - 6 : x0 - CW * .98, y:by - CH * .5 };       // 入口（左下の台）
+    const q = { x:IO.x, y:IO.y, ax:0, e:0, ve:0, load:-1, d:0, ph:0, t:0, T:0, from:null, to:null, n:0, m:0, laps:[0, 0], start:0, wait:0, hold:false }; let job = null, inbox = 1;
     // 揺れ：柱を、根元の加速で振られる1つのばねとして解く（周期 .62秒）
     const PER = .62, om = TAU / PER, zt = .055;
-    const plan = (x, y) => { const s = st.k === 0, ta = s ? PER * 2 : PER * 1.5, vx = w * .42 * (s ? 1 : 1.12), vy = h * .55, tm = (D, v) => { D = Math.abs(D); return D < 1 ? 0 : Math.max(2 * ta, D / v + ta); }; q.from = [q.x, q.y]; q.to = [x, y]; q.T = Math.max(tm(x - q.x, vx), tm(y - q.y, vy), .01); q.a = Math.min(.5, ta / q.T); q.q = s ? .5 : .002; q.t = 0; };
+    const plan = (x, y) => { const s = q.m === 0, ta = s ? PER * 2 : PER * 1.5, vx = w * .42 * (s ? 1 : 1.12), vy = h * .55, tm = (D, v) => { D = Math.abs(D); return D < 1 ? 0 : Math.max(2 * ta, D / v + ta); }; q.from = [q.x, q.y]; q.to = [x, y]; q.T = Math.max(tm(x - q.x, vx), tm(y - q.y, vy), .01); q.a = Math.min(.5, ta / q.T); q.q = s ? .5 : .002; q.t = 0; };
     const pick = (full) => { const l = []; for (let i = 0; i < cell.length; i++) if ((cell[i] >= 0) === full){ const c = i % cols, r = Math.floor(i / cols); if (c >= cols * .35 || r > 2) l.push([c, r]); } return l[Math.floor(R() * l.length)]; };
     const STEP = ['take', 'goA', 'calm', 'putA', 'goB', 'calm', 'getB', 'home', 'calm', 'drop'];
-    const enter = () => { const s = STEP[q.ph]; q.t = 0; if (s === 'take'){ q.start = S.t; job = [pick(false), pick(true)]; if (!job[0] || !job[1]) job = [[cols - 1, 0], [cols - 2, 0]]; } else if (s === 'goA') plan(cx(job[0][0]), cy(job[0][1])); else if (s === 'goB') plan(cx(job[1][0]), cy(job[1][1])); else if (s === 'home') plan(IO.x, IO.y); else if (s === 'calm') q.wait = 0; };
-    const next = () => { q.ph = (q.ph + 1) % STEP.length; if (q.ph === 0){ q.lap = S.t - q.start; q.n++; } enter(); };
+    const enter = () => { const s = STEP[q.ph]; q.t = 0; if (s === 'take'){ q.start = S.t; const auto = st.k === 0, m = auto ? q.n % 2 : st.k - 1; if (auto && m && job) job = [job[1], job[0]]; else { job = [pick(false), pick(true)]; if (!job[0] || !job[1]) job = [[cols - 1, 0], [cols - 2, 0]]; } q.m = m; } else if (s === 'goA') plan(cx(job[0][0]), cy(job[0][1])); else if (s === 'goB') plan(cx(job[1][0]), cy(job[1][1])); else if (s === 'home') plan(IO.x, IO.y); else if (s === 'calm') q.wait = 0; };
+    const next = () => { q.ph = (q.ph + 1) % STEP.length; if (q.ph === 0){ q.laps[q.m] = S.t - q.start; q.n++; } enter(); };
     S.sim = (dt) => { if (!job) enter(); const s = STEP[q.ph]; q.t += dt; let acc = 0; q.hold = false;
       if (s === 'goA' || s === 'goB' || s === 'home'){ const f = (t) => sc(clamp(t / q.T), q.a, q.q), hh = 1 / 60; acc = (f(q.t + hh) - 2 * f(q.t) + f(q.t - hh)) / (hh * hh) * (q.to[0] - q.from[0]); const k = f(q.t); q.x = lerp(q.from[0], q.to[0], k); q.y = lerp(q.from[1], q.to[1], k); if (q.t >= q.T) next(); }
       else if (s === 'calm'){ q.wait += dt; q.hold = q.wait > .12; const amp = Math.hypot(q.e, q.ve / om); if (amp < 1.1 || q.wait > 3) next(); }
@@ -225,9 +225,9 @@ I.push({ sec:1, name:'立体自動倉庫のクレーン', en:'Storage & retrieva
       // 床とレール、入口の台
       g.fillStyle = '#b9ab8b'; g.fillRect(0, by + 8, w, 3); g.fillStyle = '#5a5140'; g.fillRect(0, by + 11, w, 3); g.fillStyle = '#7b6f57'; g.fillRect(0, by - CH * .5 + bh / 2 + 3, IO.x + bw * .62, 5); g.fillRect(4, by - CH * .5 + bh / 2 + 8, 4, CH * .5 - bh / 2); if (S.t > 0) box(IO.x - (s === 'take' ? 0 : lerp(CW * 1.4, 0, go(S.t % 100 - q.start % 100, 1.2, 3.4))), IO.y, inbox, 1, false);
       // クレーン：柱は根元が台車に固定され、上ほど大きくしなる
-      const X = q.x, Yt = topY - 16, Yb = by + 2, H = Yb - Yt, bend = (y) => { const z = clamp((Yb - y) / H); return q.e * 1.0 * (3 * z * z - z * z * z) / 2; }, mw = nar ? 7 : 11, off = CW * .7;
+      const X = q.x, Yt = topY - 16, Yb = by + 2, H = Yb - Yt, bend = (y) => { const z = clamp((Yb - y) / H); return q.e * 1.0 * (3 * z * z - z * z * z) / 2; };
       const mast = (dx) => { g.beginPath(); for (let i = 0; i <= 16; i++){ const y = lerp(Yb, Yt, i / 16); g.lineTo(X + dx - mw / 2 + bend(y), y); } for (let i = 16; i >= 0; i--){ const y = lerp(Yb, Yt, i / 16); g.lineTo(X + dx + mw / 2 + bend(y), y); } g.closePath(); };
-      g.save(); g.beginPath(); g.rect(x0 - 5, 0, cols * CW + 10, h); g.clip(); g.fillStyle = 'rgba(14,26,34,.55)'; g.beginPath(); for (let i = 0; i <= 16; i++){ const y = lerp(by - 3, by - RH - 5, i / 16); g.lineTo(X - off + bend(y), y); } for (let i = 16; i >= 0; i--){ const y = lerp(by - 3, by - RH - 5, i / 16); g.lineTo(X + off + bend(y), y); } g.fill(); g.restore();
+      g.save(); g.beginPath(); g.rect(x0 - 5, 0, cols * CW + 10, h); g.clip(); g.fillStyle = 'rgba(14,26,34,.14)'; g.beginPath(); for (let i = 0; i <= 16; i++){ const y = lerp(by - 3, by - RH - 5, i / 16); g.lineTo(X - off + bend(y), y); } for (let i = 16; i >= 0; i--){ const y = lerp(by - 3, by - RH - 5, i / 16); g.lineTo(X + off + bend(y), y); } g.fill(); g.restore();
       if (isR && q.d <= .5 && s === 'getB'){ const c = cell[at(...J)]; if (c >= 0) box(cx(J[0]), cy(J[1]) + CH * .06, c, .92, false); }
       g.fillStyle = '#0004'; g.save(); g.translate(7, 5); mast(-off); g.fill(); mast(off); g.fill(); g.restore();
       for (const d of [-off, off]){ mast(d); g.fillStyle = '#f7f0df'; g.fill(); mast(d); g.save(); g.clip(); g.fillStyle = '#d9ceb5'; for (let i = 0; i <= 16; i++){ const y = lerp(Yb, Yt, i / 16); g.fillRect(X + d + bend(y) + mw * .12, y - H / 16 - 1, mw * .5, H / 16 + 2); } g.restore(); }
@@ -237,12 +237,12 @@ I.push({ sec:1, name:'立体自動倉庫のクレーン', en:'Storage & retrieva
       const inRack = isR && q.d > .5; if (q.d > 0 && !(s === 'take' || s === 'drop')){ g.fillStyle = '#efe6d0'; g.fillRect(X + b - bw * .4 * lerp(1, .85, q.d), py - 3 - q.d * 1, bw * .8 * lerp(1, .85, q.d), 4); }
       if (q.load >= 0 && !inRack) box(X + b, Y + (isR ? q.d * CH * .06 : 0), q.load, lerp(1, .95, q.d), false);
       if (q.hold){ const tx = clamp(X + bt + (X > w * .6 ? -off - 100 : off + 16), 6, w - 100); g.fillStyle = '#fff8e6'; g.fillRect(tx, Yt + 8, 90, 24); g.fillStyle = '#a3371a'; g.font = '700 13px "Noto Sans JP", sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText('揺れ待ち', tx + 45, Yt + 20); }
-      g.fillStyle = '#3b3223'; g.font = '700 13px "Noto Sans JP", sans-serif'; g.textAlign = 'right'; g.textBaseline = 'alphabetic'; g.fillText(q.lap ? `前の1往復 ${q.lap.toFixed(1)}秒` : '入庫 → 出庫 を1往復で', w - 12, h - 5);
+      g.fillStyle = '#3b3223'; g.font = '700 13px "Noto Sans JP", sans-serif'; g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.fillStyle = q.m ? '#a3371a' : '#1f5a55'; g.fillText(q.m ? '今：急に加速' : '今：S字', 12, h - 5); g.textAlign = 'right'; g.fillStyle = '#3b3223'; const L = q.laps, f1 = (v) => v ? v.toFixed(1) + '秒' : '—'; g.fillText(`1往復　S字 ${f1(L[0])}・急 ${f1(L[1])}`, w - 12, h - 5);
     };
-      }, { bg:'#e9dfc6', still:2.6, label:'棚の前を走るクレーンが、箱を棚に入れ、別の箱を取り出して戻る' }); st = MX.panel(el, [['k', '加減速', ['S字でなめらかに', '急に加速・急に停止'], 0]]); return stop; },
+      }, { bg:'#e9dfc6', still:2.6, label:'棚の前を走るクレーンが、箱を棚に入れ、別の箱を取り出して戻る' }); st = MX.panel(el, [['k', '加減速', ['交互に比べる', 'S字', '急'], 0]]); return stop; },
   recipe:[['加減速','S字：加速 1.24秒のうち、立ち上がり .62秒＝柱の揺れの周期と同じ。急：加速 .93秒・いきなり最大'], ['柱の揺れ','周期 .62秒・減衰比 .055。しなりは根元 0、上ほど大きい'], ['腕','伸ばす .4秒 → 受け渡し → 縮める .4秒。揺れが 1.1px 未満になってから出す'], ['道筋','走行と昇降は同時に始め、長くかかる方に合わせて同時に着く']],
-  reduce:'箱を持って移動している途中の1枚で止めます。加減速の比較は「▶ 動かす」で見られます。',
-  prompt:'Canvas 2D で、立体自動倉庫のクレーンを正面から見た見本を作ってください。\n・昔のポスターのような平らな絵。背景は砂色（#e9dfc6）、棚は紺（#1d3140）、箱は からし・れんが・生成り・青緑の4色。クレーンは白い2本の柱と、れんが色の台車・昇降台。\n・1往復で2つの仕事をする：左下の入口で箱を受け取る → 空いている棚へ入れる → 別の棚の箱を取る → 入口へ戻る。行き先のマスは白い枠で先に示す。\n・走行と昇降は同時に始め、時間のかかる方に合わせて同時に着く（道が斜めの1本の線になる）。止まってから腕を 0.4秒で伸ばし、0.4秒で縮める。箱は奥へ入るほど少し小さく・暗くする。\n・柱は「根元の加速で振られるばね」として計算する（周期 0.62秒、減衰比 0.055）。しなりは根元で 0、上ほど大きい。昇降台も柱と一緒に揺れる。\n・ボタンで加減速を切り替える。①S字：加速の立ち上がりを柱の周期と同じ 0.62秒にして、揺れを残さない。②急：いきなり最大の加速。揺れが 1px ほどに収まるまで腕を出さず、「揺れ待ち」と出す。\n・右下に前の1往復の秒数を出し、2つを比べられるようにする。',
+  reduce:'箱を持って移動している途中の1枚で止めます。「▶ 動かす」で、2つの加減速の比較が見られます。',
+  prompt:'Canvas 2D で、立体自動倉庫のクレーンを正面から見た見本を作ってください。\n・昔のポスターのような平らな絵。背景は砂色（#e9dfc6）、棚は紺（#1d3140）、箱は からし・れんが・生成り・青緑の4色。クレーンは白い2本の柱と、れんが色の台車・昇降台。\n・1往復で2つの仕事をする：左下の入口で箱を受け取る → 空いている棚へ入れる → 別の棚の箱を取る → 入口へ戻る。行き先のマスは白い枠で先に示す。\n・走行と昇降は同時に始め、時間のかかる方に合わせて同時に着く（道が斜めの1本の線になる）。止まってから腕を 0.4秒で伸ばし、0.4秒で縮める。箱は奥へ入るほど少し小さく・暗くする。\n・柱は「根元の加速で振られるばね」として計算する（周期 0.62秒、減衰比 0.055）。しなりは根元で 0、上ほど大きい。昇降台も柱と一緒に揺れる。\n・加減速は2種類。1往復目をS字、2往復目を急にして、自動で交互にくり返す（2往復目は、同じ2つの棚を逆の順で回るので、道のりが同じになる）。ボタンでどちらかに固定もできる。①S字：加速の立ち上がりを柱の周期と同じ 0.62秒にして、揺れを残さない。②急：いきなり最大の加速。揺れが 1px ほどに収まるまで腕を出さず、「揺れ待ち」と出す。\n・左下に今の加減速、右下に2つの1往復の秒数を並べて出す。入口の台は、クレーン全体が画面に収まる位置まで内側に寄せる。',
   code:'// 柱の先の揺れ。acc は台車の加速度\nve += (-w*w*e - 2*z*w*ve - acc) * dt;   // w = 2π / 0.62\ne  += ve * dt;\nconst bend = (y) => e * (3*y*y - y*y*y) / 2;   // y：0=根元, 1=先\n\n// 走行と昇降を同時に着かせる\nconst T = Math.max(time(dx, vx), time(dy, vy));\nx = lerp(x0, x1, sCurve(t / T)); y = lerp(y0, y1, sCurve(t / T));' });
 
 /* ---- 5. レーザー切断 ---- */
