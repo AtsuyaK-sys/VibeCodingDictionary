@@ -2,8 +2,13 @@
 .mx-m-build-night{ background:#0d1a3a; }
 .mx-m-build-night svg{ position:absolute; inset:0; display:block; }
 .mx-m-build-night svg *{ transform-box:view-box; }
-/* 横長の見本は、スマホの幅では高さを詰めて、主役のまわりの空きを減らす */
+.mx-m-build-night .mx-play{ left:auto; right:12px; }   /* 左下の拡大窓に重ねない */
+/* スマホの幅では、見本ごとに枠の高さを詰めて、主役のまわりの空きを減らす */
 @media (max-width:600px){
-  .stage:has(> .stage-inner > .mx-m-build-wide){ --stage-h:310px !important; }
-  .stage:has(> .stage-inner > .mx-m-build-wide + .mx-ctl){ --stage-h:440px !important; }
+  .stage:has(> .stage-inner > .mx-m-build-wide){ --stage-h:300px !important; }
+  .stage:has(> .stage-inner > .mx-m-build-h24){ --stage-h:246px !important; }
+  .stage:has(> .stage-inner > .mx-m-build-h27){ --stage-h:276px !important; }
+  .stage:has(> .stage-inner > .mx-m-build-h30){ --stage-h:300px !important; }
+  .stage:has(> .stage-inner > .mx-m-build-h34){ --stage-h:344px !important; }
+  .stage:has(> .stage-inner > .mx-m-build-wide + .mx-ctl){ --stage-h:372px !important; }
 }
