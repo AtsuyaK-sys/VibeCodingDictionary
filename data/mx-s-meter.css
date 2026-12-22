@@ -1,4 +1,6 @@
 /* 波・弦・信号の動き表現集 — 計器（mx-s-meter 接頭辞） */
 @media (max-width:640px){
   .stage:has(> .stage-inner > .mx-s-meter-sun){ --stage-h:500px !important; }
+  .stage:has(> .stage-inner > .mx-s-meter-quake){ --stage-h:460px !important; }
+  .stage:has(> .stage-inner > .mx-s-meter-crt){ --stage-h:560px !important; }
 }
