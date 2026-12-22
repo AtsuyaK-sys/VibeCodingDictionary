@@ -1,3 +1,4 @@
 /* 3Dの動き表現集 — 空間とカメラ（mx-d-space 接頭辞） */
 .mx-d-space-cap{ position:absolute; left:14px; top:12px; margin:0; max-width:calc(100% - 28px); font:700 13px/1.5 var(--font); letter-spacing:.02em; pointer-events:none; }
 .mx-d-space-lt{ text-shadow:0 1px 5px rgba(0,0,0,.6), 0 0 2px rgba(0,0,0,.45); }
+.mx-d-space-dk{ text-shadow:0 0 3px rgba(255,255,255,.95), 0 0 6px rgba(255,255,255,.85), 0 0 12px rgba(255,255,255,.7); }
