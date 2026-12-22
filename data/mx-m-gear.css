@@ -1,2 +1,13 @@
-/* 機械の動き表現集 — 歯車と時計（mx-m-gear- 接頭辞） */
+/* 機械の動き表現集 — 歯車と時計 */
 .mx-m-gear-svg{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+/* 差動装置：左右の速さの分け前（棒の全体の長さは、いつも同じ） */
+.mx-m-gear-share{ position:absolute; left:20px; top:16px; width:min(270px, calc(100% - 78px)); color:#20272b; font-weight:700; font-size:13px; line-height:1.5; pointer-events:none; }
+.mx-m-gear-share b{ display:block; font-size:18px; font-weight:900; }
+.mx-m-gear-share i{ display:flex; height:16px; margin:6px 0 3px; border-radius:3px; overflow:hidden; background:#c33d22; }
+.mx-m-gear-share i::before{ content:''; width:var(--l, 50%); background:#1f5fa8; border-right:3px solid #fff; }
+.mx-m-gear-share span{ display:flex; justify-content:space-between; font-variant-numeric:tabular-nums; }
+.mx-m-gear-share span em{ font-style:normal; color:#174b87; }
+.mx-m-gear-share span em + em{ color:#a02c14; }
+/* 円でない歯車：紙と影の絵を重ね、transform で回す */
+.mx-m-gear-paper{ position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+.mx-m-gear-paper canvas{ position:absolute; max-width:none; will-change:transform; }
