@@ -13,3 +13,5 @@
 @media (max-width:640px){ .mx-s-video-ht{ left:0; top:0; right:auto; padding:10px 14px; } }
 .mx-s-video-fd{ left:16px; top:14px; padding:8px 14px 9px; color:#17181b; background:#ffd80f; }
 @media (max-width:640px){ .mx-s-video-fd{ left:0; top:0; right:auto; padding:10px 14px; } }
+.mx-s-video-rs{ color:#1f2a44; left:16px; top:14px; padding:8px 14px 9px; background:#fbfaf0; }
+@media (max-width:640px){ .mx-s-video-rs{ left:0; top:0; right:auto; padding:10px 14px; } }
