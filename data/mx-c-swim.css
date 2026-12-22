@@ -1,1 +1,4 @@
 /* 生き物と自然の動き表現集 — 泳ぐ（mx-c-swim 接頭辞） */
+.mx-c-swim-svg{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+.mx-c-swim-t{ font-family:var(--font); }
+.mx-c-swim-t{ paint-order:stroke; stroke:#dde2d0; stroke-width:5px; stroke-linejoin:round; }
