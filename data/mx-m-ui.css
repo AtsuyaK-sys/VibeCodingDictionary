@@ -98,7 +98,8 @@
 .mx-m-ui-ratchet .rack path{ fill:#0f2a3f; } .mx-m-ui-ratchet .rack circle{ fill:#dde4e6; } .mx-m-ui-ratchet .body{ fill:#b4c1c7; } .mx-m-ui-ratchet .rod{ fill:#7d919d; }
 .mx-m-ui-ratchet .rack .face{ fill:none; stroke:#9fc0d4; stroke-width:2; } .mx-m-ui-ratchet .hit{ fill:none; stroke:#fff; stroke-width:5; opacity:0; }
 .mx-m-ui-ratchet .pw path{ fill:#f0742a; stroke:#0f2a3f; stroke-width:1.5; stroke-linejoin:round; } .mx-m-ui-ratchet .pw circle{ fill:#0f2a3f; } .mx-m-ui-ratchet .push path{ fill:#f7f9f9; }
-.mx-m-ui-ratchet .view{ overflow:hidden; background:#f8fafa; min-width:0; } .mx-m-ui-ratchet ol{ will-change:transform; }
+.mx-m-ui-ratchet .view{ overflow:hidden; background:#f8fafa; min-width:0; } .mx-m-ui-ratchet ol{ position:relative; will-change:transform; }
+.mx-m-ui-ratchet ol::before{ content:'点検表\A 全8項目・上から順に'; white-space:pre; position:absolute; left:0; right:0; bottom:100%; height:var(--top); display:flex; align-items:flex-end; padding:0 28px 16px; background:#cfdade; color:#2b4454; font-size:15px; font-weight:700; line-height:1.6; }
 .mx-m-ui-ratchet li{ height:62px; display:grid; grid-template-columns:34px 1fr auto; align-items:center; gap:10px; padding:0 34px 0 22px; border-bottom:1px solid #c5d0d5; color:#465c6b; }
 .mx-m-ui-ratchet li i{ font:700 14px var(--mo); font-style:normal; } .mx-m-ui-ratchet li b{ font-weight:700; font-size:15px; } .mx-m-ui-ratchet li span{ font:400 14px var(--mo); }
 .mx-m-ui-ratchet li[aria-current]{ color:#0f2a3f; background:#fff; } .mx-m-ui-ratchet li[aria-current] b{ font-size:21px; font-weight:900; } .mx-m-ui-ratchet li[aria-current] span{ font-weight:700; font-size:16px; }

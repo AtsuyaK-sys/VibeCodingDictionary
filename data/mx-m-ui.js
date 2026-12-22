@@ -229,7 +229,7 @@ const RATCHET = `
 <div class="view"><ol>${CHK.map(([a, b], i) => `<li><i>${i + 1}</i><b>${a}</b><span>${b}</span></li>`).join('')}<li class="end"><p class="e1"></p><p class="e2">出航できます</p><dl><div><dt>出航</dt><dd>14:30</dd></div><div><dt>確認者</dt><dd>当直航海士</dd></div></dl><button type="button" class="again">次の便の点検をはじめる</button></li></ol></div>`;
 function ratchet(el){ return app(el, 'ratchet', '船の出航前点検の画面', '「確認した」は Enter、戻すときは Space を長押し。', RATCHET, (S) => {
   const ol = $(S.box, 'ol'), li = $$(ol, 'li'), cnt = $(S.box, '.cnt b'), go = $(S.box, '.go'), un = $(S.box, '.undo'), again = $(S.box, '.again'), bar = $(un, 'i'), sv = $(S.box, '.mech'), H = sv.clientHeight, W = sv.clientWidth, p = li[0].offsetHeight, L = Math.round(H * .42), N = CHK.length, D = 28, X = W - 26;
-  $(ol, '.end').style.height = H - L + p / 2 + 'px';
+  $(ol, '.end').style.height = H - L + p / 2 + 'px'; ol.style.setProperty('--top', L - p / 2 + 'px');
   // s：棚（ラック）が上がった段数　a：止め爪が押しのけられた量　r：送り棒の高さ　b：送り爪の押しのけ　fl：歯に掛かった瞬間の光
   const st = { n:5, s:5, a:0, va:0, r:0, b:0, vb:0, hold:0, lift:0, thud:0, tv:0, fl:0, free:0 }, fr = (x) => x - Math.floor(x + 1e-6), K = [...Array(N + 13)].map((_, k) => k - 3);
   let teeth = `M${X + 26} ${-3 * p} H${X}`; K.forEach(k => { teeth += ` L${X - D} ${(k + 1) * p - 4} V${(k + 1) * p} H${X}`; }); teeth += ` H${X + 26}Z`;
