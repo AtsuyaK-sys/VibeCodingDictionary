@@ -506,6 +506,66 @@ function step(dt){
 // シェーダー：熱さを段に切って色にする
 color = mix(color, orange, step(.36, heat));` });
 
+/* ---------- 入道雲（水彩ふうの絵） ---------- 1粒ずつの雲のかたまりに、寿命と道を持たせて重ねる */
+items.push({ name:'入道雲：天井に当たって、横へ広がる', en:'Cumulonimbus', h:430, wide:true, tags:['Canvas 2D', '空', '積み重なる', '広がる'],
+  desc:'入道雲は、1つの大きな雲がふくらむのではありません。<b>あたたかい空気のかたまりが次々に昇って、前のかたまりの上へ出ていきます</b>。高さ約12kmの所には「見えない天井」があり、そこから上へは昇りにくいので、当たった雲は横へ流れて平らに広がります。最後は、下から先に消えて、上の平らな雲だけが残ります。「小さな物を積み重ねて大きく見せる」「限界に当たって向きが変わる」動きは、数が増える様子や、容量がいっぱいになった知らせの絵に合います。',
+  init:(el) => MX.view2(el, (S) => { const { g, w, h, dpr } = S, nar = w < 600, LOOP = 24, R = rng(21);
+    const gy = h * .9, top = h * (nar ? .27 : .2), H = gy - top, cx = w * (nar ? .5 : .47), base = gy - H * .1, U = nar ? w * .0021 : 1, Y = (k) => gy - H * k;   // k：0 が地面、1 が天井（約12km）
+    // 空・山・田んぼは最初に1回だけ
+    const sky = sprite(w, h, dpr, (c) => { const a = c.createLinearGradient(0, 0, 0, gy); a.addColorStop(0, '#2f6fa8'); a.addColorStop(.55, '#7fb2d1'); a.addColorStop(1, '#f1dfc0'); c.fillStyle = a; c.fillRect(0, 0, w, h); const Q = rng(2); for (let i = 0; i < 900; i++){ c.fillStyle = `rgba(${Q() < .5 ? '255,255,255' : '30,70,110'},${.02 * Q()})`; c.beginPath(); c.ellipse(Q() * w, Q() * h, 10 + Q() * 40, 3 + Q() * 9, 0, 0, TAU); c.fill(); } });
+    const land = sprite(w, h, dpr, (c) => { for (const [k, col, y, a, f] of [[1, '#7d9db0', -.055, .035, 2.2], [2, '#567c86', -.02, .028, 3.4], [3, '#3c6a52', .012, .014, 6]]){ c.fillStyle = col; c.beginPath(); c.moveTo(0, h); for (let x = 0; x <= w + 4; x += 4) c.lineTo(x, gy + h * y - h * a * (1 + noise(x / h * f, k * 7)) ); c.lineTo(w, h); c.fill(); }
+      c.fillStyle = '#5d9a4c'; c.fillRect(0, gy + h * .022, w, h); c.strokeStyle = '#8fc065'; c.lineWidth = 2; for (let i = -14; i < 15; i++){ c.beginPath(); c.moveTo(cx + i * w * .025, gy + h * .022); c.lineTo(cx + i * w * .13, h); c.stroke(); } c.strokeStyle = '#3f7a40'; c.lineWidth = 1.5; for (const q of [.034, .055]){ c.beginPath(); c.moveTo(0, gy + h * q); c.lineTo(w, gy + h * q); c.stroke(); }
+      c.fillStyle = '#7b4a35'; const hx = w * (nar ? .12 : .16), hy = gy + h * .026; c.fillStyle = '#f3e9d6'; c.fillRect(hx, hy - 9, 22, 9); c.fillStyle = '#8c4a38'; c.beginPath(); c.moveTo(hx - 4, hy - 8); c.lineTo(hx + 11, hy - 18); c.lineTo(hx + 26, hy - 8); c.fill(); });
+    // かたまりの絵は2枚組：①かげの色の、やわらかい体 ②左上の日が当たる面だけ。右下へ向かって消えるので、重ねると1つの山に見える
+    const tint = (c, a) => `rgba(${hex(c).join()},${a})`, lobes = (seed) => { const Q = rng(seed), a = [[64, 66, 38]], n = 9; for (let i = 0; i < n; i++){ const t = i / n * TAU + Q() * .5, r = 12 + Q() * 11; a.push([64 + Math.cos(t) * (31 + Q() * 7), 66 + Math.sin(t) * (29 + Q() * 7), r]); } return a; };
+    const body = ['#7089ab', '#86a0be', '#a9c0d6'].map((col, i) => [0, 1, 2, 3].map((q) => sprite(128, 128, 1, (c) => { for (const [x, y, r] of lobes(i * 9 + q + 1)){ const b = c.createRadialGradient(x, y, r * .55, x, y, r * 1.12); b.addColorStop(0, col); b.addColorStop(1, tint(col, 0)); c.fillStyle = b; c.fillRect(0, 0, 128, 128); } })));
+    const light = ['#f7dfbd', '#fff3df', '#ffffff'].map((col, i) => [0, 1, 2, 3].map((q) => sprite(128, 128, 1, (c) => { for (const [x, y, r] of lobes(i * 9 + q + 1).sort((m, n) => (n[0] + n[1]) - (m[0] + m[1]))){ const b = c.createRadialGradient(x - r * .3, y - r * .38, 0, x - r * .12, y - r * .16, r * 1.05); b.addColorStop(0, tint(col, .95)); b.addColorStop(.55, tint(col, .9)); b.addColorStop(.86, tint(col, .3)); b.addColorStop(1, tint(col, 0)); c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip(); c.fillStyle = b; c.fillRect(0, 0, 128, 128); c.restore(); } })));
+    const shaft = sprite(200, 80, 1, (c) => { const Q = rng(12), m = c.createLinearGradient(0, 0, 0, 80); m.addColorStop(0, 'rgba(66,90,122,.5)'); m.addColorStop(1, 'rgba(96,126,150,.16)'); c.strokeStyle = m; for (let i = 0; i < 170; i++){ const e = (Q() + Q() + Q()) / 1.5 - 1, x = 112 + e * 78; c.lineWidth = 1 + Q() * 3; c.globalAlpha = .75 * (1 - Math.abs(e)); c.beginPath(); c.moveTo(x, 0); c.lineTo(x - 20, 80); c.stroke(); } });
+    const veil = sprite(256, 64, 1, (c) => { const Q = rng(5); for (let i = 0; i < 60; i++){ const x = 128 + (Q() - .5) * 190, y = 32 + (Q() - .5) * 26, r = 10 + Q() * 20, b = c.createRadialGradient(x, y, 0, x, y, r); b.addColorStop(0, 'rgba(255,255,255,.22)'); b.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = b; c.fillRect(0, 0, 256, 64); } });
+    // かたまりの一生：底で生まれ → 自分の高さまで昇ってふくらむ。天井まで来た物だけが横へ流れる。すべて時刻から直接決めるので、くり返してもずれない
+    const K0 = nar ? .225 : .2, roof = (t) => track([[0, .3], [3, .52], [5, .68], [7, .86], [8.6, 1], [LOOP, 1]], t, ease.inOutSine), girth = (k) => .3 - .15 * k + .034 * Math.sin(k * 10 + .6) + .018 * Math.sin(k * 23);
+    const N = nar ? 460 : 560, ps = [...Array(N)].map((_, i) => { const born = -.8 + 13.8 * Math.pow(i / N, .95), rf = roof(born + 1.6), an = born > 6.6 && R() < .56, q = an ? 1 : 1 - Math.pow(R(), 1.5) * .75, big = R() < .3, top1 = clamp(K0 + (rf - K0) * q, K0, .92), dome = Math.sqrt(Math.max(0, 1 - Math.pow(clamp((top1 - K0) / (rf - K0)), 5))) * .8 + .2, off = (R() + R() - 1) * 1.15;
+      return { born, an, h1:top1, x:off * girth(top1) * dome, out:Math.sign(off) || 1, r:(big ? .092 : .046) * (.8 + R() * .5), k:(R() * 4) | 0, dep:R(), reach:R(), over:an && born < 9.4 && R() < .4, side:R() < .42 ? -1 : 1, rise:1.9 + R() * .9 }; });
+    const st = { t:0 }; S.sim = (dt, t) => { st.t = mod(t, LOOP); }; const list = [];
+    S.frame = () => { const t = st.t; g.drawImage(sky, 0, 0, w, h);
+      const lim = sm(5.5, 8, t) * sm(20.5, 17, t); g.strokeStyle = `rgba(255,255,255,${.75 * lim})`; g.lineWidth = 1.5; g.setLineDash([7, 7]); g.beginPath(); g.moveTo(nar ? 12 : 24, top - 2); g.lineTo(w - 12, top - 2); g.stroke(); g.setLineDash([]);
+      const low = K0 - .25 + 1.45 * sm(14.6, 20.4, t), HW = nar ? Math.min(H, w * .8) : H * 1.22, sun = 1 - .25 * sm(10, 14, t); list.length = 0;
+      for (const p of ps){ const a = t - p.born; if (a < 0) continue; const u = a / p.rise, e = 1 - Math.exp(-u * 2.1), swell = .55 + .45 * Math.min(1, u) + .16 * Math.min(1, a / 9); let y = lerp(K0 + .02, p.h1, e), x = p.x * lerp(.75, 1, e) + p.out * .022 * Math.sin(Math.min(1.6, u) * 1.9), r = p.r * swell, al = Math.min(1, a * 2.2), fl = .95, f = 0;
+        if (p.an){ const b = Math.max(0, a - p.rise * .75), go = 1 - Math.exp(-b * .21), far = p.side > 0 ? 1.12 : .74; f = go * p.reach; x = lerp(x, p.side * far * f + p.x * .6, Math.min(1, b)); y = lerp(y, 1 - .012 - (.02 + .115 * p.dep) * (1 - .72 * p.reach * go) - r * lerp(1, .6, go), Math.min(1, b)); if (p.over) y += .085 * Math.sin(Math.PI * clamp(b / 2.6)); r *= lerp(1.05, 1.3 - .35 * p.reach, go); fl = lerp(.95, .52, go); }
+        if (y - r * .8 < K0) y = K0 + r * .8; al *= p.an ? 1 : sm(low - .16, low + .1, y); if (p.an) al *= 1 - sm(19.6, 23.4, t); if (al <= .01) continue; list.push([p.an ? 1 + (1 - p.reach * .5) + p.dep * .3 : p.dep, x, y, r, al, fl, f, p.k]); }
+      list.sort((m, n) => m[0] - n[0]);
+      const band = (y) => y < .45 ? 0 : y < .74 ? 1 : 2, put = (im, x, y, r, fl, a) => { const D = r * H * 2.7; g.globalAlpha = a; g.drawImage(im, cx + x * HW - D / 2, Y(y) - D * fl / 2, D, D * fl); };
+      const spread = clamp((t - 8.8) / 9); if (spread > 0){ g.globalAlpha = Math.min(1, spread * 3) * (1 - sm(20.6, 23.8, t)) * .85; g.drawImage(veil, cx - HW * (.2 + .72 * spread), top - H * .01, HW * (.4 + 1.9 * spread), H * .15); }
+      // 雨の柱（底から地面まで）
+      const rain = sm(10.5, 13.5, t) * sm(17.6, 15.2, t); if (rain > 0){ g.globalAlpha = rain; const y0 = Y(K0 + .05), hh = gy - y0; g.drawImage(shaft, cx - HW * .3, y0, HW * .56, hh); }
+      for (const [, x, y, r, al, fl, f, k] of list){ const b = band(y), side = clamp((x + .2) / .42), up = clamp((y - K0) / .16); put(body[b][k], x, y, r, fl, al * (1 - .25 * f)); put(light[b][k], x, y, r, fl, al * sun * lerp(.35, 1, up) * lerp(1, lerp(.3, .85, Math.min(1, f * 4)), side)); } g.globalAlpha = 1;
+      g.drawImage(land, 0, 0, w, h);
+      // 高さのめもり
+      g.fillStyle = '#fff'; g.font = `700 ${nar ? 12 : 13}px ${FONT}`; g.textBaseline = 'alphabetic'; g.globalAlpha = lim; g.fillText(nar ? '見えない天井（約12km）' : '見えない天井（高さ 約12km）', nar ? 12 : 24, top - 10); g.globalAlpha = 1;
+      const s = t < 8.2 ? 'かたまりが、次々に昇る' : t < 10.6 ? '天井に当たる' : t < 15.5 ? '横へ広がる' : '下から消えていく'; g.font = `900 ${nar ? 16 : 20}px ${FONT}`; g.fillStyle = '#fff'; g.fillText(s, nar ? 14 : 24, nar ? 30 : 40); }; },
+    { still:13.2, cls:'mx-c-weather-cb', label:'夏の空で雲のかたまりが次々に昇り、見えない天井に当たって横へ広がり、やがて下から消えていく入道雲' }),
+  recipe:[['時間', '1周24秒。昇る 0〜8.2秒、天井に当たる 8.2〜10.6秒、横へ 10.6〜15.5秒、下から消える 15.5秒〜。本物は約30分〜1時間'], ['かたまり', '560個（スマホの幅では460個）。1個ずつ、生まれる時刻と止まる高さが決まっている'], ['1個の動き', '約2〜3秒で自分の高さまで昇る。最初速く、だんだんゆっくり。着くまでに大きさが0.55→1倍'], ['天井', '6.6秒より後に生まれた物の約半分が天井へ行き、平たくつぶれて左右へ。右へ長く、左へ短く流れる'], ['絵', '①かげ色のぼけた体 ②左上の日なただけの絵、の2枚を順に重ねる'], ['色', '空 #2f6fa8〜#f1dfc0、日なた #f7dfbd（下）〜#ffffff（上）、かげ #7089ab（下）〜#a9c0d6（上）']],
+  reduce:'横へ広がっている途中の1枚で止めます。',
+  prompt:`夏の空に育つ入道雲を、Canvas 2D で水彩画のように作ってください。1周24秒。
+・いちばん大事なこと：1つの絵を大きくしない。小さな雲のかたまりを約560個（スマホの幅では460個）、時刻をずらして雲の底から次々に昇らせる。あとから来た物が、前の物の上へ出て、頭がもこもこ押し上がる。
+・1個の動き：生まれてから2〜3秒で自分の高さに着く。最初は速く、だんだんゆっくり。昇りながら大きさを0.55倍から1倍にふくらませ、外側へ少しふくらんで出る。
+・高さ約12kmの所に、白い点線で「見えない天井」を引く。約8秒でそこに着く。真ん中は少しだけ突き抜けて、すぐ戻る。天井まで来たかたまりは、平たくつぶれながら左右へ流れる（右へ長く、左へ短く）。上の面は平らにそろえる。
+・10.5秒ごろから雲の底に雨の柱を出す。15秒ごろから、下のかたまりから順に薄くして消し、上の平らな雲だけを最後まで残す。
+・かたまりの絵は最初に作っておく。①かげ色で、ふちがぼけた体 ②丸を10個くらい集めた形で、左上の日が当たる面だけを塗り、右下へ向かって透明にした絵。この2枚を1個ごとに続けて重ねる。輪郭線は描かない。
+・色：下は日なた #f7dfbd とかげ #7089ab、上へ行くほど日なた #ffffff とかげ #a9c0d6。雲全体の右側は日なたの絵を薄くして、大きなかげを作る。
+・空は上 #2f6fa8 から下 #f1dfc0。手前に青い山を3重、緑の田んぼ、赤い屋根の小さな家。
+・左上に、いま何が起きているかを1行で出す。`,
+  code:`// 1個ずつ：生まれる時刻 born と、止まる高さ goal だけを決めておく
+const age = t - p.born, e = 1 - Math.exp(-age / p.rise * 2.1);
+let y = lerp(base, p.goal, e), size = p.size * lerp(.55, 1, Math.min(1, age / p.rise));
+if (p.reachesCeiling){                       // 天井まで来た物だけ、横へ
+  const go = 1 - Math.exp(-(age - p.rise * .75) * .21);
+  x = p.side * go * p.reach;                 // 左右へ流れる
+  flat = lerp(.95, .52, go);                 // 平たくつぶれる
+}
+draw(shadowBody, x, y, size, flat);          // かげの体
+draw(sunnySide, x, y, size, flat);           // 日なたの面だけ重ねる` });
+
 /* ---------- オーロラ（シェーダー・夜の湖） ---------- 高さごとに輪切りにした光を、下から上へ足していく。長さの1は約100km */
 items.push({ name:'オーロラ：静かな弧が巻きこんで、ほどける', en:'Auroral Breakup', h:430, wide:true, tags:['シェーダー', '夜空', 'ゆらぎ', '巻きこむ'],
   desc:'オーロラは、ふわふわ漂うだけの光ではありません。<b>静かな1本の弧が明るくなり、たてのすじが走り、ひだが巻きこんで、ちぎれてほどける</b>、という順番があります。下のふちは鋭く、上はぼけます。高い所の赤い光は、光るまでに時間がかかるので、緑の形にあとからぼんやり付いてきます。「静か → 急に細かくなる → ほどける」の長い波は、ページの一番上の背景や、音楽の場面に合います。',
@@ -570,6 +630,70 @@ for (int i = 0; i < 52; i++){
   light += green * exp(-y * y / .005) * smoothstep(.98, 1.05, h) * exp(-(h - 1.) * 1.8);
 }` });
 
+/* ---------- 竜巻（SVG の図面） ---------- 高さごとの輪と、らせんの線を、毎コマ引き直す */
+items.push({ name:'竜巻：地面が先に巻き、縄になって消える', en:'Tornado Life Cycle', h:430, wide:true, tags:['SVG', '図面', '回転', '細くなる'],
+  desc:'竜巻は、雲から下りてきた漏斗が地面に着いてから始まる、と思われがちです。でも、目に見える漏斗は水のつぶで、風の渦はその外側にもあります。だから<b>漏斗が届く前に、地面の砂が先に巻き上がる</b>ことがよくあります。最後は細くなり、縄のように曲がって切れます。「見えている物より先に、影響が届く」という順番は、読み込みの前ぶれや、近づいてくる物の知らせ方に使えます。',
+  init:(el) => MX.view2(el, (S) => { const { w, h, box } = S, nar = w < 600, LOOP = 22, NS = 'http://www.w3.org/2000/svg', INK = '#23314f', RED = '#c23b22', R = rng(5);
+    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('class', 'mx-c-weather-svg'); box.append(svg);
+    const add = (tag, o, p = svg) => { const e = document.createElementNS(NS, tag); for (const k in o) e.setAttribute(k, o[k]); p.append(e); return e; }, F = (v) => v.toFixed(1);
+    const gy = h * (nar ? .8 : .84), cy = h * (nar ? .25 : .22), H = gy - cy, cx = w * (nar ? .43 : .46);
+    // 紙・方眼・地面・雲の底（動かない線）
+    let grid = ''; for (let x = (cx % 24); x < w; x += 24) grid += `M${F(x)} 0V${h}`; for (let y = gy % 24; y < h; y += 24) grid += `M0 ${F(y)}H${w}`; add('path', { d:grid, stroke:'#b9c8cf', 'stroke-width':.6, opacity:.55 });
+    const ell = (y, rx, ry) => `M${F(cx - rx)} ${F(y)}a${F(rx)} ${F(ry)} 0 1 0 ${F(rx * 2)} 0a${F(rx)} ${F(ry)} 0 1 0 ${F(-rx * 2)} 0`; for (const r of [.35, .7, 1.05]) add('path', { d:ell(gy, H * r, H * r * .16), fill:'none', stroke:INK, 'stroke-width':.8, opacity:.28 });
+    const cloud = add('g', {}), NB = 9, bands = [...Array(NB)].map((_, i) => add('path', { fill:'none', stroke:INK, 'stroke-width':i ? 1 : 1.8, 'stroke-linecap':'round' }, cloud));
+    // 奥の線・手前の線を分けて、漏斗の中を透かして見せる
+    const back = add('g', { fill:'none', stroke:INK, opacity:.3 }), skin = add('path', { fill:'#dfe7e6', opacity:.72 }), front = add('g', { fill:'none', stroke:INK }), NR = 26, NSP = 5;
+    const ringB = add('path', { 'stroke-width':.9 }, back), ringF = add('path', { 'stroke-width':.9, opacity:.55 }, front), spB = add('path', { 'stroke-width':1.2 }, back), spF = add('path', { 'stroke-width':1.7, 'stroke-linecap':'round' }, front), rim = add('path', { 'stroke-width':2.4, 'stroke-linejoin':'round', 'stroke-linecap':'round' }, front);
+    const dustB = add('path', { fill:'none', stroke:RED, 'stroke-linecap':'round', opacity:.45 }), dustF = add('path', { fill:'none', stroke:RED, 'stroke-linecap':'round' }), swirl = add('path', { fill:'none', stroke:RED, 'stroke-width':1.4, 'stroke-linecap':'round' });
+    const axis = add('path', { fill:'none', stroke:INK, 'stroke-width':1, 'stroke-dasharray':'9 4 2 4', opacity:.5 }), txt = (x, y, s, o = {}) => { const e = add('text', { x, y, fill:INK, 'font-family':FONT, 'font-weight':700, 'font-size':nar ? 12 : 13, stroke:'#f3f1e7', 'stroke-width':5, 'stroke-linejoin':'round', 'paint-order':'stroke', ...o }); e.textContent = s; return e; };
+    const head = txt(nar ? 14 : 24, nar ? 30 : 40, '', { 'font-size':nar ? 16 : 20, 'font-weight':900 }), n1 = add('g', {}), n2 = add('g', {}); add('path', { fill:'none', stroke:RED, 'stroke-width':1.2, d:'' }, n1); add('path', { fill:'none', stroke:INK, 'stroke-width':1.2, d:'' }, n2); const t1 = txt(0, 0, '風の渦（砂ぼこり）', { fill:'#a83019' }), t2 = txt(0, 0, '漏斗（水のつぶ）'); n1.append(t1); n2.append(t2);
+    const dust = [...Array(nar ? 90 : 150)].map(() => ({ a:R() * TAU, r:R(), z:Math.pow(R(), 1.7), v:.8 + R() * .7, s:R() })), st = { t:0, spin:0 }, word = [[0, '雲の底が回りはじめる'], [3, '地面の砂が、先に巻く'], [6.6, '漏斗が下りて、つながる'], [12.5, '細くなり、縄のように曲がる'], [18.2, '切れて、消える']];
+    const reach = (t) => track([[0, 0], [2.4, .04], [4.6, .3], [6.6, .62], [8, 1], [LOOP, 1]], t, ease.inOutSine);
+    // u：0 が雲の底、1 が地面。中心線と太さ
+    const mid = (u, t) => { const rope = sm(11.5, 17.5, t), lean = .16 * sm(8, 17, t); return [cx + H * (lean * Math.pow(u, 1.3) * 1.6 + rope * (.13 * Math.sin(u * 5.2 + t * 1.1) + .055 * Math.sin(u * 11 - t * 1.7)) * Math.sin(Math.PI * Math.min(1, u * 1.02)) + .012 * Math.sin(t * 2 + u * 4)), cy + H * u]; };
+    const rad = (u, t) => { const fat = track([[0, .5], [5, .8], [9, 1.25], [11.5, 1.2], [17.5, .2], [LOOP, .12]], t, ease.inOutSine), rope = sm(11.5, 17.5, t); return H * fat * lerp(.085 + .31 * Math.pow(1 - u, 3.1), .07 + .09 * Math.pow(1 - u, 6), rope); };
+    S.sim = (dt, time) => { const t = st.t = mod(time, LOOP); st.spin += dt * track([[0, 1.2], [6, 4], [9, 5.5], [13, 6], [18, 9], [LOOP, 1.2]], t, ease.linear || ((x) => x)); };
+    const arc = (x, y, rx, ry, a0, a1) => { let s = ''; const n = Math.max(3, Math.ceil(Math.abs(a1 - a0) / (rx > 90 ? .12 : .35))); for (let i = 0; i <= n; i++){ const a = lerp(a0, a1, i / n); s += (i ? 'L' : 'M') + F(x + Math.cos(a) * rx) + ' ' + F(y + Math.sin(a) * ry); } return s; };
+    S.frame = () => { const t = st.t, sp = st.spin, L = reach(t), cut = sm(18, 21, t), fade = 1 - sm(18.4, 21.4, t);
+      // 雲の底：回る弧
+      bands.forEach((b, i) => { const rx = H * (.42 + i * .135) * (nar ? .8 : 1.12), y = cy - i * H * .026, a = -sp * .16 / (1 + i * .22) + i * 1.9; b.setAttribute('d', arc(cx, y, rx, rx * .11, a, a + 2.4) + arc(cx, y, rx, rx * .11, a + 3.3, a + 5)); b.setAttribute('opacity', (.85 - i * .075).toFixed(2)); });
+      const u0 = cut * .55, u1 = L * (1 - cut * .15), RY = .2; let rb = '', rf = '', left = [], right = [];
+      const gone = (u) => cut > 0 ? Math.abs(u - .55) < cut * .6 : false;
+      if (L > .02){ for (let i = 0; i <= NR; i++){ const u = L * i / NR, [x, y] = mid(u, t), tip = L < 1 ? Math.sqrt(Math.max(0, 1 - Math.pow(i / NR, 4))) : 1, r = rad(u, t) * tip; left.push([x - r, y, u]); right.push([x + r, y, u]); if (i % 2 || gone(u)) continue; rb += arc(x, y, r, r * RY, Math.PI, TAU); rf += arc(x, y, r, r * RY, 0, Math.PI); }
+        const line = (p) => { let s = '', on = false; for (const [x, y, u] of p){ if (gone(u)){ on = false; continue; } s += (on ? 'L' : 'M') + F(x) + ' ' + F(y); on = true; } return s; }; rim.setAttribute('d', line(left) + line(right)); skin.setAttribute('d', cut > 0 ? '' : line(left) + line(right.reverse()).replace('M', 'L') + 'Z');
+        // らせん：上から見て反時計回りに、昇っていく線
+        let sb = '', sf = ''; for (let q = 0; q < NSP; q++){ let was = null; for (let i = 0; i <= 64; i++){ const u = L * i / 64, a = -sp + u * 9.5 + q / NSP * TAU, tip = L < 1 ? Math.sqrt(Math.max(0, 1 - Math.pow(i / 64, 4))) : 1, [x, y] = mid(u, t), r = rad(u, t) * tip, s = Math.sin(a), P = F(x + Math.cos(a) * r) + ' ' + F(y + s * r * RY); if (gone(u)){ was = null; continue; } const f = s >= 0; if (f) sf += (was === true ? 'L' : 'M') + P; else sb += (was === false ? 'L' : 'M') + P; was = f; } } spB.setAttribute('d', sb); spF.setAttribute('d', sf); }
+      else for (const e of [rim, skin, spB, spF]) e.setAttribute('d', ''); ringB.setAttribute('d', rb); ringF.setAttribute('d', rf); back.setAttribute('opacity', (.3 * fade).toFixed(2)); front.setAttribute('opacity', fade.toFixed(2));
+      // 砂ぼこり：漏斗が届く前から、地面で輪になって巻き上がる
+      const D = sm(2.4, 5.2, t) * (1 - sm(18, 20.8, t)), [gx] = mid(1, t), rg = H * track([[0, .3], [3, .26], [9, .24], [17.5, .1], [LOOP, .1]], t, ease.inOutSine); let db = '', df = ''; for (const p of dust){ if (p.s > D) continue; const z = mod(p.z + t * .22 * p.v, 1) * D, r = rg * (.55 + p.r * .75) * (.75 + z * .8), a = p.a - sp * p.v * .9 / (.7 + p.r * .6), y = gy - z * H * .3, len = .1 + .16 * p.s, s = arc(gx, y, r, r * RY, a, a + len); Math.sin(a) < 0 ? db += s : df += s; } dustB.setAttribute('d', db); dustF.setAttribute('d', df); dustB.setAttribute('stroke-width', nar ? 1.8 : 2.4); dustF.setAttribute('stroke-width', nar ? 2.4 : 3.2);
+      let sw = ''; for (let i = 0; i < 4; i++){ const r = rg * (1.25 + i * .32), a = -sp * .55 / (1 + i * .3) + i * 1.7; sw += arc(gx, gy, r, r * RY, a, a + 1.5); } swirl.setAttribute('d', sw); swirl.setAttribute('opacity', (.7 * D).toFixed(2));
+      let ax = ''; for (let i = 0; i <= 20; i++){ const [x, y] = mid(i / 20, t); ax += (i ? 'L' : 'M') + F(x) + ' ' + F(y); } axis.setAttribute('d', ax); axis.setAttribute('opacity', (.5 * sm(2.4, 4, t) * fade).toFixed(2));
+      // 引き出し線
+      const la = sm(3.4, 4.4, t) * (1 - sm(17.6, 18.4, t)), lb = sm(4.4, 5.4, t) * (1 - sm(17.6, 18.4, t)); n1.setAttribute('opacity', la.toFixed(2)); n2.setAttribute('opacity', lb.toFixed(2)); const ex = gx + rg * 1.1, ey = gy - H * .1, lx = nar ? w - 110 : cx + H * 1.0, ub = Math.min(.42, L * .6), [mx, my] = mid(ub, t), mr = rad(ub, t); n1.firstChild.setAttribute('d', `M${F(ex)} ${F(ey)}L${F(lx - 6)} ${F(nar ? gy + 34 : gy - H * .24)}${nar ? '' : 'h' + 116}`); t1.setAttribute('x', F(nar ? lx - 22 : lx)); t1.setAttribute('y', F(nar ? gy + 50 : gy - H * .24 - 7)); n2.firstChild.setAttribute('d', `M${F(mx + mr)} ${F(my)}L${F(lx - 6)} ${F(cy + H * (nar ? .56 : .3))}h${nar ? 104 : 116}`); t2.setAttribute('x', F(lx)); t2.setAttribute('y', F(cy + H * (nar ? .56 : .3) - 7));
+      let s = ''; for (const [a, b] of word) if (t >= a) s = b; if (head.textContent !== s) head.textContent = s; }; },
+    { still:6, cls:'mx-c-weather-tw', label:'方眼紙の図面の上で、地面の砂が先に巻き、雲から漏斗が下りてつながり、縄のように細く曲がって切れる竜巻' }),
+  recipe:[['時間', '1周22秒。雲の底が回る 0〜3秒、砂が巻く 3〜6.6秒、つながる 6.6〜12.5秒、縄になる 12.5〜18.2秒、切れる 18.2秒〜'], ['先に出る物', '砂ぼこりは2.4秒から出て、5.2秒で全部そろう。漏斗が地面に着くのは8秒'], ['漏斗の線', '高さごとの輪14本と、らせん5本。手前の線は濃く、奥の線は30%'], ['回る向き', '上から見て反時計回り。細くなるほど速い（はじめ1.2 → 最後9 ラジアン/秒）'], ['縄', '太さを約6分の1にして、中心線を2つの波で曲げる'], ['色', '紙 #f3f1e7、線 #23314f、砂 #c23b22']],
+  reduce:'漏斗が届く前に、砂が巻いている1枚で止めます。',
+  prompt:`竜巻の一生を、方眼紙にペンで描いた図面のように SVG で作ってください。紙は #f3f1e7、線は紺 #23314f、砂ぼこりだけ赤茶 #c23b22。1周22秒。
+・いちばん大事なこと：順番。①雲の底が大きな輪で回る（0〜3秒）②漏斗がまだ途中なのに、地面で赤茶の砂が先に輪になって巻く（3〜6.6秒）③漏斗が下りて、8秒で地面とつながる ④細くなり、縄のようにくねる（12.5〜18.2秒）⑤真ん中から切れて、上と下へ縮んで消える。
+・漏斗は「高さごとの輪」と「らせんの線」で描く。高さごとに中心の位置と太さを決める関数を1つずつ作り、輪・らせん・左右のふちは全部そこから計算する。こうすると、曲がっても形がくずれない。
+・輪は横長のだ円（たてが横の0.2倍）。手前半分は濃く、奥半分は30%の濃さにして、中が透けた立体に見せる。
+・回る向きは上から見て反時計回り（手前の線が左から右へ動く）。細くなるほど速く回す。
+・漏斗の先は、地面に着くまでは丸くとがらせる。上は広く、下は細いラッパの形。
+・砂ぼこりは150本（スマホの幅では90本）の短い弧。地面から巻き上がりながら回る。地面にも大きめの赤茶の弧を4本回す。
+・引き出し線で「漏斗（水のつぶ）」「風の渦（砂ぼこり）」と名前を付ける。左上に、いまの段階を1行で出す。
+・線は毎コマ引き直すが、SVG の path は種類ごとに1本にまとめて、数を増やさない。`,
+  code:`// 高さ u（0=雲、1=地面）から、中心と太さを決める。全部の線がこれを使う
+const center = (u, t) => [cx + bend(t) * Math.sin(u * 5.2 + t * 1.1), top + H * u];
+const radius = (u, t) => H * fat(t) * (.085 + .31 * (1 - u) ** 3.1);
+let front = '', back = '';
+for (let i = 0; i <= 64; i++){
+  const u = reach * i / 64, a = -spin + u * 9.5;       // − で、上から見て反時計回り
+  const [x, y] = center(u, t), r = radius(u, t);
+  const p = (x + Math.cos(a) * r) + ' ' + (y + Math.sin(a) * r * .2);
+  if (Math.sin(a) >= 0) front += 'L' + p; else back += 'L' + p; // 手前と奥を分ける
+}` });
+
 TABS.push({ id:'weather', label:'天気・水・火', icon:'☂',
   intro:'水・風・火・氷・電気が動くときの、<b>起きる順番</b>を集めました。冠が立ってから水柱が上がる、ためてから崩れる、下から先に迎える。形をなぞった模様ではなく、流れや重さの計算から動かしています。遅くしたり早めたりした物は、その倍率を数値のメモに書きました。',
   sections:[{ title:'一瞬の出来事を追う', layout:'cards lg', items:items.slice(0, 3) }, { title:'育つ・積もる・ほどける', layout:'cards lg', items:items.slice(3) }] });
@@ -579,7 +703,9 @@ VD.annotate(TABS, {
   '稲妻：下りる枝と、上る光':{ source:[['How Lightning is Created（アメリカ海洋大気庁 NOAA、英語）', 'https://www.noaa.gov/node/10764'], ['Lightning Science（アメリカ国立気象局、英語）', 'https://www.weather.gov/safety/lightning-science-negative-charged-flash']], checked:day, verify:'順番と、1歩 約50m・休み 約50マイクロ秒・下りきるまで約50ミリ秒は資料のとおりです。見える速さは、枝を約60倍、上る光をそれよりずっと大きく引きのばしています。枝の形は乱数で作った物です。' },
   'くだける波：ひさしが飛び、筒になる':{ source:[['Breaking wave（Wikipedia。急に浅くなる所で頂が前へ巻き、空気を閉じこめて落ちる。英語）', 'https://en.wikipedia.org/wiki/Breaking_wave'], ['Iribarren number（Wikipedia。海底の傾きと波の形で、割れ方が変わる。英語）', 'https://en.wikipedia.org/wiki/Iribarren_number']], checked:day, verify:'割れる順番は資料のとおりです。速さと形は、波の高さを1として見本用に決めました。水の流れを解いた計算ではなく、放物線で近づけた形です。' },
   '雪の結晶：6本が同時に形を変える':{ source:[['雪の結晶の形と、気温・湿り気の関係（Libbrecht、英語）', 'https://arxiv.org/pdf/1211.5555'], ['Snow and ice crystals（Physics Today、英語）', 'https://physicstoday.aip.org/quick-study/snow-and-ice-crystals']], checked:day, verify:'−2℃くらいは板、−5℃くらいは柱、−15℃くらいは板や枝、湿り気が多いほどこみ入った形、という関係に合わせました。右の図の境目はおおよそです。育つ速さと、落ちる道のりは見本用です。' },
+  '入道雲：天井に当たって、横へ広がる':{ source:[['積乱雲のしくみ（気象庁）', 'https://www.jma.go.jp/jma/kishou/know/tenki_chuui/tenki_chuui_p2.html'], ['Life Cycle of a Thunderstorm（NOAA JetStream、英語）', 'https://www.noaa.gov/jetstream/thunderstorms/life-cycle-of-thunderstorm']], checked:day, verify:'昇る→天井で横へ広がる→上だけが残る、という順番と、約30分〜1時間という長さは資料のとおりです。天井の高さは季節や場所で変わります（資料では雲のてっぺんが12〜18km）。見本の約12kmは目安です。雲のかたまりの動きは、空気の流れの計算ではなく、1個ずつ決めた道です。' },
   'たき火：炎がくびれて、ちぎれる':{ source:[['火の直径と、くびれる回数の関係（Cetegen と Ahmed の式を引いた論文、英語）', 'https://arxiv.org/pdf/1803.10400']], checked:day, verify:'拍は、論文にある「1秒に 1.5÷√直径(m) 回」に合わせました。炎の形は小さな格子の計算で、くびれのきっかけは決まった拍で押しています。押すたびに必ず先がちぎれるわけではありません。色は本物の明るさではなく、熱さを段に分けた物です。' },
+  '竜巻：地面が先に巻き、縄になって消える':{ source:[['漏斗が見えなくても竜巻のことがある（NOAA 暴風雨予測センター、英語）', 'https://spc.noaa.gov/faq/tornado/nofunnel.htm'], ['Tornadoes（NOAA 国立シビアストーム研究所 NSSL、英語）', 'https://www.nssl.noaa.gov/education/svrwx101/tornadoes/']], checked:day, verify:'漏斗が届く前に地面で砂が巻くこと、漏斗が水のつぶであること、終わりに縄のように細くなることは資料のとおりです。反時計回りは北半球で多い向きです。時間・太さ・回る速さは、見やすいように決めました。実際の竜巻は形も長さもさまざまです。身を守る方法は、気象庁の案内を見てください。' },
   'オーロラ：静かな弧が巻きこんで、ほどける':{ source:[['オーロラの色と高さ（アメリカ国立公園局、英語）', 'https://www.nps.gov/articles/-articles-aps-v8-i1-c9.htm'], ['Auroral substorm（アラスカ大学、英語）', 'https://www.gi.alaska.edu/alaska-science-forum/auroral-substorm']], checked:day, verify:'順番と、緑の下のふちが鋭いこと、赤が高い所で遅れて光ることは資料のとおりです。本物の赤は約100秒遅れますが、見本では2.5秒に縮めました。巻きこむ形は渦を並べて作った物で、電気や磁石の計算はしていません。' },
   '砂丘：ためて崩れて、前へ進む':{ source:[['Great Sand Dunes 国立公園：斜面が崩れて34度に戻る（英語）', 'https://www.flickr.com/photos/greatsanddunesnpp/39428290505'], ['砂丘の斜面の角度の測定をまとめた論文（Pelletier ほか 2015、英語）', 'https://openaccess.city.ac.uk/id/eprint/12538/9/Pelletier_et_al-2015-Journal_of_Geophysical_Research-_Earth_Surface_(published)-2-25.pdf']], checked:day, verify:'論文では、崩れはじめる角度の平均が34度、落ち着く角度の平均が32度です。見本は、差が見えるように落ち着く角度を31度にしました。風上の坂の急さと進む速さは見本用です。' },
 });
