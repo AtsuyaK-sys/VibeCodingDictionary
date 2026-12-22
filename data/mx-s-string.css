@@ -11,3 +11,4 @@
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-string-bell){ --stage-h:600px !important; } }
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-string-drum){ --stage-h:500px !important; } }
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-string-wil){ --stage-h:600px !important; } }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-string-bridge){ --stage-h:520px !important; } }
