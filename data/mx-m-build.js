@@ -19,7 +19,7 @@ const ram = (S, r, len, tube, rod, parent) => { const { T } = S, o = S.group(par
 /* 2D の小道具 */
 // 幅 W・高さ H の絵を、下端と中心 cx を合わせて舞台に入れる。返り値は見えている範囲（左・右・上）
 const SMALL = 'mx-m-build-wide';   // 横長の見本は、スマホの幅では高さを詰める（mx-m-build.css）
-const fit2 = (S, W, H, cx) => { const k = Math.min(S.w / W, S.h / H), g = S.g; g.translate(S.w / 2 - cx * k, S.h - H * k); g.scale(k, k); return { k, l:cx - S.w / 2 / k, r:cx + S.w / 2 / k, t:H - S.h / k, b:H }; };
+const fit2 = (S, W, H, cx, lift = 0) => { const k = Math.min(S.w / W, S.h / H), g = S.g, up = Math.max(0, S.h / k - H) * lift; g.translate(S.w / 2 - cx * k, S.h - (H + up) * k); g.scale(k, k); return { k, l:cx - S.w / 2 / k, r:cx + S.w / 2 / k, t:H + up - S.h / k, b:H + up }; };
 const poly = (g, pts, close = true) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); if (close) g.closePath(); };
 const fillP = (g, c, pts) => { g.fillStyle = c; poly(g, pts); g.fill(); };
 const line = (g, c, w, ...pts) => { g.strokeStyle = c; g.lineWidth = w; poly(g, pts, false); g.stroke(); };
@@ -128,12 +128,12 @@ function crane(el){
     const g = S.g, INK = '#14262e', RED = '#e2543a', W = 800, HH = 420, GY = 352, JY = 92, MX0 = 214, XA = 330, XB = 640, G = 24, PXM = 20;
     let trip = 0; const two = () => st.how === 2 || !st.how && trip % 2 === 1;
     let X = XA, V = 0, A = 0, th = 0, om = 0, clock = 0, dir = 1, tm = 0, jib = new Spring(0, .9, .16); const hist = [], ghosts = []; let hT = 0, gT = 0;
-    const per = () => TAU * Math.sqrt(st.len / G), MOVE = 3, SEG = 8.6;
+    const per = () => TAU * Math.sqrt(st.len / G), MOVE = 3, SEG = 9.6;
     // 台車の速さ：なめらかな台形。2回に分けるときは、同じ形の半分ずつを、荷の半周期だけずらして足す
     const bell = (t) => { const a = .42; return t < 0 || t > MOVE ? 0 : ease.inOutSine(Math.min(1, Math.min(t, MOVE - t) / a)) / (MOVE - a); }, vel = (t) => two() ? (bell(t) + bell(t - per() / 2)) / 2 : bell(t);
     S.sim = (dt) => {
       tm += dt; if (tm >= SEG){ tm = 0; dir = -dir; trip++; }
-      const n = 4, h = dt / n; for (let i = 0; i < n; i++){ const v = dir * vel(tm - .7 + i * h) * (XB - XA) / PXM; A = (v - V) / h; V = v; X += V * h * PXM; om += (-G / st.len * th - A / st.len - .05 * om) * h; th += om * h; }
+      const n = 4, h = dt / n; for (let i = 0; i < n; i++){ const v = dir * vel(tm - .7 + i * h) * (XB - XA) / PXM; A = (v - V) / h; V = v; X += V * h * PXM; om += (-G / st.len * th - A / st.len - (tm > 7.4 && !two() ? 3 : .05) * om) * h; th += om * h; }
       if (tm < .7 && Math.abs(V) < .001) X = damp(X, dir > 0 ? XA : XB, 6, dt);
       jib.to = (X - MX0) / 5200 + om * om * .0006 + th * th * .01; jib.step(dt);
       hT += dt; if (hT > 1 / 30){ hT = 0; hist.push([V, th]); if (hist.length > 252) hist.shift(); } gT += dt; if (gT > .13){ gT = 0; ghosts.push([X, th]); if (ghosts.length > 9) ghosts.shift(); }
@@ -164,7 +164,7 @@ function crane(el){
       person(596, GY, 1.15, Math.sin(t * 5) * (Math.abs(V) > .1 ? 1 : 0)); person(668, GY, 1.15, .2);
       // 地面の帯に、台車の速さと荷のゆれの記録
       const x0 = Math.max(F.l + 16, 150), x1 = Math.min(F.r - 16, 754), wd = x1 - x0, gp = fs * 5 + 53, plot = (k, y, s, c, w) => line(g, c, w, ...hist.map((h, i) => [x0 + gp + (wd - gp) * (i + 252 - hist.length) / 252, y - clamp(h[k] * s, -yr, yr)]));
-      const yr = nr ? 26 : 13, gs = nr ? 2 : 1; g.font = `700 ${fs}px system-ui, sans-serif`; g.textBaseline = 'middle'; g.fillStyle = '#ffb59f'; g.fillText('台車の速さ', x0, ya); g.fillStyle = '#ffe7bd'; g.fillText('荷のゆれ', x0, yb); g.fillStyle = '#ffffff30'; g.fillRect(x0 + gp, ya, wd - gp, 1); g.fillRect(x0 + gp, yb, wd - gp, 1); if (hist.length > 1){ plot(0, ya, 1.7 * gs, '#ff7d60', 2.4); plot(1, yb, 40 * gs, '#ffe7bd', 2.4); disc(g, '#ffe7bd', x1, yb - clamp(th * 40 * gs, -yr, yr), 3.4); }
+      const yr = nr ? 26 : 13, gs = nr ? 2 : 1; g.font = `700 ${fs}px system-ui, sans-serif`; g.textBaseline = 'middle'; g.fillStyle = '#ffb59f'; g.fillText('台車の速さ', x0, ya); g.fillStyle = '#ffe7bd'; g.fillText('荷のゆれ', x0, yb); g.fillStyle = '#ffffff30'; g.fillRect(x0 + gp, ya, wd - gp, 1); g.fillRect(x0 + gp, yb, wd - gp, 1); if (hist.length > 1){ plot(0, ya, 1.7 * gs, '#ff7d60', 2.4); plot(1, yb, 21 * gs, '#ffe7bd', 2.4); disc(g, '#ffe7bd', x1, yb - clamp(th * 21 * gs, -yr, yr), 3.4); }
     };
   }, { label:'タワークレーンの台車が荷を運び、止まったあとの揺れ方を比べる', still:2.1, cls:SMALL });
   Object.assign(st, {}); const p = MX.panel(el, [['how', '止め方', ['交互に比べる', '一気に動かす', '2回に分ける'], 0], ['len', 'ロープ', 4, 9, .5, 7, v => v + ' m']]); st = p; return off;
@@ -482,7 +482,7 @@ function pump(el){ return MX.view2(el, (S) => {
   const seg = (a, b, w0, w1) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); g.save(); g.translate(a[0], a[1]); g.rotate(Math.atan2(dy, dx)); g.beginPath(); g.moveTo(0, -w0 / 2); g.lineTo(L * .28, -w0 * .62); g.lineTo(L, -w1 / 2); g.lineTo(L, w1 / 2); g.lineTo(L * .28, w0 * .5); g.lineTo(0, w0 / 2); g.closePath(); g.fillStyle = WH; g.fill(); fillP(g, SH, [[0, w0 * .12], [L, w1 * .12], [L, w1 / 2], [L * .28, w0 * .5], [0, w0 / 2]]); line(g, DK, w0 * .3, [L * .12, w0 * .55], [L * .4, w0 * .72]); line(g, WH, w0 * .15, [L * .4, w0 * .72], [L * .62, w0 * .35]); g.restore(); };
   const man = (x, y, act, t) => { const s = Math.sin(t * 6) * act; line(g, DK, 5, [x, y - 13], [x - 4 - s * 3, y]); line(g, DK, 5, [x, y - 13], [x + 4 + s * 3, y]); rr(g, YE, x - 5.5, y - 28, 11, 17, 4); disc(g, '#f0b58f', x, y - 32, 4.6); g.fillStyle = WH; g.beginPath(); g.arc(x, y - 33, 5.6, PI, 0); g.fill(); };
   S.frame = (dt, t) => {
-    const u = t % DUR; g.fillStyle = SKY; g.fillRect(0, 0, S.w, S.h); const F = fit2(S, 660, HH, 366), P = chain(sp.map(s => s.x));
+    const u = t % DUR; g.fillStyle = SKY; g.fillRect(0, 0, S.w, S.h); const F = fit2(S, 660, HH, 366, .36), P = chain(sp.map(s => s.x));
     // 空の一色に、雲を3本の帯だけ
     g.fillStyle = '#4287d6'; for (const [x, y, w] of [[90, 60, 210], [180, 78, 260], [620, 44, 240], [560, 62, 150], [-160, 120, 180], [860, 110, 200]]) rr(g, '#4287d6', x, y, w, 18, 9);
     // ビル：1周に1階ずつ沈み、いちばん上の型枠は動かない
@@ -493,7 +493,7 @@ function pump(el){ return MX.view2(el, (S) => {
     // 型枠と、流し込んだ生コン
     if (k === 0){ g.fillStyle = GR; g.beginPath(); g.moveTo(X0, DY + 1); fill.forEach((h, i) => g.lineTo(lerp(X0, X1, i / 59), DY + 1 - h)); g.lineTo(X1, DY + 1); g.fill(); }
     g.fillStyle = YE; g.fillRect(X0 - 8, DY - 15, 7, 25); g.fillRect(X1 + 1, DY - 15, 7, 25); g.fillStyle = DK; g.fillRect(X0 - 8, DY, X1 - X0 + 16, 4); for (let i = 0; i < 12; i++) g.fillRect(X0 + 10 + i * 23.5, DY - 9 , 2, 9);
-    g.fillStyle = DK; g.fillRect(F.l - 2, GY, F.r - F.l + 4, 60);
+    g.fillStyle = DK; g.fillRect(F.l - 2, GY, F.r - F.l + 4, 400);
     // 車：張り出した脚で地面に踏んばる
     const lean = clamp((P[5][0] - BX) / 600, 0, 1) * 1.6; g.save(); g.translate(0, lean * .5);
     line(g, DK, 7, [104, 322], [70, 336]); for (const x of [66, 238]){ g.fillStyle = YE; g.fillRect(x - 5, 318, 10, 30); rr(g, WH, x - 15, 346, 30, 6, 2); } g.fillStyle = YE; g.fillRect(66, 314, 176, 9);
@@ -718,7 +718,7 @@ drumY += Math.cos(phase) * 1.7 * amp;              // 震えるのは、ころ�
 { name:'タワークレーンの荷振れと止め方', en:'Crane payload sway', wide:true, h:460, init:crane,
   desc:'台車を一気に動かすと、荷が遅れて揺れ、止まったあとも揺れ続けます。同じ距離でも、<b>力を半分ずつ、揺れの半分の時間だけずらして2回に分ける</b>と、2つの揺れが打ち消し合ってぴたりと止まります。下の線で、台車の速さと荷の揺れを見比べてください。',
   tags:['振り子', '遅れ', '打ち消す', '比べる', '2D', '切り絵風'],
-  recipe:[['台車の動き', '3秒で横へ310。8.6秒ごとに向きを変える'], ['荷の周期', '約3.4秒（ロープ7mのとき。見本では重力を 24 にして、本物の約1.6倍の速さで見せている）'], ['2回に分ける', '半分の強さ＋半周期（約1.7秒）あとに残り半分'], ['腕のたわみ', '荷が先へ行くほど大きい。ばね 1秒に0.9回・減衰 0.16'], ['残像', '0.13秒おきに9枚、濃さ 3〜15%']],
+  recipe:[['台車の動き', '3秒で横へ310。9.6秒ごとに向きを変える。一気に動かしたときは、次に動く前の約2秒だけ揺れを強く止めて、条件をそろえている'], ['荷の周期', '約3.4秒（ロープ7mのとき。見本では重力を 24 にして、本物の約1.6倍の速さで見せている）'], ['2回に分ける', '半分の強さ＋半周期（約1.7秒）あとに残り半分'], ['腕のたわみ', '荷が先へ行くほど大きい。ばね 1秒に0.9回・減衰 0.16'], ['残像', '0.13秒おきに9枚、濃さ 3〜15%']],
   reduce:'荷が遅れて傾いている場面（2.1秒）で止まります。',
   prompt:`2Dキャンバスで、タワークレーンの荷の揺れを見せる見本を作ってください。
 【絵】夕方の空（深い青緑から、うすい橙へ）。クレーンは紺に近い黒の切り絵で、腕と塔は三角の骨組み。台車とフックだけ朱色 #e2543a。荷は窓の付いた大きな白いパネル。地面の黒い帯に「台車の速さ」「荷のゆれ」の2本の線を描き続ける。
@@ -794,11 +794,11 @@ shell.material.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 0, -1), 0)
 
 VD.annotate(TABS, {
   '油圧ショベルの掘る・回す・落とす':{ source:'「掘る→積んで旋回→落とす→空で旋回」の4つに分ける考え方：<a href="https://publikationen.bibliothek.kit.edu/1000162647/151409180" target="_blank" rel="noopener">カールスルーエ工科大学の論文</a>。秒数と角度は、見本用に決めた値です。', checked:'2026-12-23' },
-  'シールド掘進機の掘る・組む':{ source:'ジャッキで壁の輪を押して進むしくみ：<a href="https://patents.google.com/patent/JP2002201893A/ja" target="_blank" rel="noopener">特許 JP2002201893A</a>。本物の面板はもっと遅く、大きな機械では毎分0.12〜1.8回転の例があります（<a href="https://jcmanet.or.jp/bunken/kikanshi/2014/09/054.pdf" target="_blank" rel="noopener">日本建設機械施工協会の機関誌</a>など）。', checked:'2026-12-23' },
+  'シールド掘進機の掘る・組む':{ source:'ジャッキで壁の輪を押して進むしくみ：<a href="https://patents.google.com/patent/JP2002201893A/ja" target="_blank" rel="noopener">特許 JP2002201893A</a>。本物の面板はもっと遅く、外径10.8mの機械で毎分0.6回転の例があります（<a href="https://jcmanet.or.jp/bunken/kikanshi/2014/09/054.pdf" target="_blank" rel="noopener">日本建設機械施工協会の機関誌</a>）。', checked:'2026-12-23' },
   'ダンプの荷台から土が滑る':{ source:'荷台の角度は50〜53度が目安：<a href="https://www.trailer-bodybuilders.com/trailers/hydraulic-systems-trucks-trailers" target="_blank" rel="noopener">Trailer/Body Builders</a>。乾いた砂が崩れずにいられる角度は約35度：<a href="https://www.engineeringtoolbox.com/dumping-angles-d_1531.html" target="_blank" rel="noopener">Engineering ToolBox</a>。', checked:'2026-12-23' },
-  '杭打ちの一撃と地層の波':{ source:'落ちる→押し縮める→当たる→燃えてはね上がる→排気の順：<a href="https://patents.google.com/patent/US3679005A/en" target="_blank" rel="noopener">特許 US3679005A</a>。本物の例では毎分34〜53回（<a href="https://vulcanhammer.info/diesel/" target="_blank" rel="noopener">vulcanhammer.info</a> などのディーゼルハンマーの資料）。', checked:'2026-12-23' },
-  '圧砕機がかみ砕く':{ source:'空の間は速く、当たると強くなる弁のしくみと、閉じる時間（1.2〜1.6秒の例）：<a href="https://www.cat.com/en_US/products/new/attachments/multi-processors/multi-processor-with-concrete-cutter-jaws/18564895.html" target="_blank" rel="noopener">メーカーの公式資料</a>。', checked:'2026-12-23' },
-  '振動ローラーで締め固める':{ source:'中の偏った重りが回って震えるしくみ：<a href="https://www.volvoce.com/canada/en-ca/resources/blog/2025/10-fundamentals-of-compaction-in-construction-and-roadbuilding/" target="_blank" rel="noopener">メーカーの解説</a>。本物の震えは0.3〜0.9mmほど、毎分2000〜3000回の例があり、目では見えない細かさです。', checked:'2026-12-23' },
+  '杭打ちの一撃と地層の波':{ source:'落ちる→押し縮める→当たる→燃えてはね上がる→排気の順：<a href="https://patents.google.com/patent/US3679005A/en" target="_blank" rel="noopener">特許 US3679005A</a>。本物の例では毎分40〜60回くらい（<a href="https://vulcanhammer.info/diesel/" target="_blank" rel="noopener">vulcanhammer.info</a> のディーゼルハンマーの資料）。', checked:'2026-12-23' },
+  '圧砕機がかみ砕く':{ source:'空の間は速く、当たると強くなる弁のしくみと、閉じる時間（1.2秒の例）：<a href="https://www.cat.com/en_US/products/new/attachments/multi-processors/multi-processor-with-concrete-cutter-jaws/18564895.html" target="_blank" rel="noopener">メーカーの公式資料</a>。', checked:'2026-12-23' },
+  '振動ローラーで締め固める':{ source:'中の偏った重りが回って震えるしくみ：<a href="https://www.txdot.gov/manuals/mnt/pdm/flexible_pavement_construction/compaction-i1023495/compaction_equipment-i1051687.html" target="_blank" rel="noopener">テキサス州交通局の手引き</a>。本物の震えは幅が約0.25〜1mm、毎分1600〜3600回が目安で、目では見えない細かさです。', checked:'2026-12-23' },
   'タワークレーンの荷振れと止め方':{ source:'指令を半周期ずらして2回に分け、揺れを打ち消す方法（ZV入力整形）：<a href="https://code.eng.buffalo.edu/tdf/papers/acc_tut.pdf" target="_blank" rel="noopener">ニューヨーク州立大学バッファロー校の解説</a>。', checked:'2026-12-23' },
   'ポンプ車の腕が順にほどける':{ source:'押し出しの回数は最大で毎分21〜31回の例：<a href="https://www.conconow.com/services/concrete-pumping/pumps-belts/concos-putzmeister-56z-pump-specifications/" target="_blank" rel="noopener">ポンプ車の諸元表</a>。見本は毎分約52回に速めています。', checked:'2026-12-23' },
   '跳ね橋が開いて船が通る':{ source:'おもりとつり合わせ、歯車で動かすしくみ：<a href="https://www.towerbridge.org.uk/stories/how-does-tower-bridge-work" target="_blank" rel="noopener">タワーブリッジの公式解説</a>。見本の橋は架空の形です。', checked:'2026-12-23' },
