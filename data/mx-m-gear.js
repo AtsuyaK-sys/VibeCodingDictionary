@@ -208,7 +208,7 @@ spider.rotation.z = diff * 18 / 12; // 直進中は自転しない` });
 
 /* ---------- 円でない歯車（切り紙） ---------- */
 // 基準ラックの歯を、閉じた曲線に沿って転がして歯を作る。curve:{ at(t):[r], N 等分 } t0 の順に反時計回り
-function rollGear(rs, teeth, off, { ha = .85, hf = 1.12, pa = 20, bl = .05 } = {}){
+function rollGear(rs, teeth, off, { ha = .8, hf = 1.15, pa = 24, bl = .1 } = {}){
   const M = rs.length, P = rs.map((r, i) => [r * Math.cos(i / M * TAU), r * Math.sin(i / M * TAU)]), s = [0]; for (let i = 1; i <= M; i++) s.push(s[i - 1] + Math.hypot(P[i % M][0] - P[i - 1][0], P[i % M][1] - P[i - 1][1]));
   const L = s[M], p = L / teeth, md = p / PI, a = pa * PI / 180, cs = Math.cos(a), sn = Math.sin(a), out = [];
   const at = (x) => { x = mod(x, L); let lo = 0, hi = M; while (hi - lo > 1){ const c = lo + hi >> 1; s[c] <= x ? lo = c : hi = c; } const k = (x - s[lo]) / (s[hi] - s[lo]), A = P[lo], B = P[hi % M], A0 = P[mod(lo - 1, M)], B1 = P[(hi + 1) % M], t0 = [B[0] - A0[0], B[1] - A0[1]], t1 = [B1[0] - A[0], B1[1] - A[1]]; let tx = lerp(t0[0], t1[0], k), ty = lerp(t0[1], t1[1], k), l = Math.hypot(tx, ty); tx /= l; ty /= l; return { x:lerp(A[0], B[0], k), y:lerp(A[1], B[1], k), tx, ty, nx:ty, ny:-tx }; };
@@ -259,7 +259,7 @@ items.push({ name:'円でない歯車：切り紙の列', en:'Non-circular Gears
   prompt:`円でない歯車が7枚（真ん中の大きな1枚から左右へ3枚ずつ）つながって回る絵を、切り紙の質感で Canvas 2D に作ってください。背景は深い青緑 #2c7472→#1b5456、紙は生成り #e8dcc0・からし #e3a63a・朱 #c8492f・#d9694a、濃い青緑 #17484b。
 ・1枚目は3つの山を持つ丸い三角：半径 r(θ) = 3 + 0.43cos(3θ)。一定の速さ（1周およそ12秒）で回す。
 ・相手の形は計算で決める：軸の間の長さ d を一定とし、相手の半径 = d − r(θ)、相手の回転角 = ∫ r/(d − r) dθ。相手が山2個・1個で閉じるように d を二分法で求める。これを左右それぞれ3回くり返して、だ円→たまご形→たまご形と並べる。
-・歯は、圧力角20度のまっすぐな基準ラックを曲線の長さに沿って転がして作り、めり込まないようにする。歯数は 39・26・13・13。
+・歯は、圧力角24度・歯先の高さ0.8モジュールのまっすぐな基準ラックを曲線の長さに沿って転がして作り、めり込まないようにする。歯数は 39・26・13・13。
 ・大きな1枚は一定、小さいほど速さのむらが大きく「ためて、すっと走る」ように見えること。
 ・紙は2枚重ね（歯のある台紙と、しずく形の窓を抜いた上の紙）。影は回転させず、いつも右下（横5px・下9px、ぼかし5px）に落とす。中心は真鍮の割りピン。`,
   code:`// 相手の歯車：半径の和 d は一定、回転は半径の比をためていく
@@ -310,7 +310,7 @@ items.push({ name:'振り子の刻み：止まる・押す・落ちる', en:'Dea
       if (side){ let bj = 0, bd = 9; for (let j = 0; j < N; j++){ const [r, q] = tip(p, j), d = Math.abs(q - (side === 1 ? 225 : 315)) + Math.abs(r - 1) * 60; if (d < bd){ bd = d; bj = j; } } g.rotate(bj * 12 * D); g.beginPath(); [[1, 0], [.995, .8], [.93, 2.8], [.872, 6.2], [.79, 6.2], [.79, 1.2], [.885, 1.7]].forEach(([r, d], i) => g[i ? 'lineTo' : 'moveTo'](...pol(r * R, d))); g.closePath(); g.fillStyle = col; g.fill(); }
       g.restore();
       g.save(); g.translate(ax, ay); g.rotate(-th * D); g.fillStyle = 'rgba(38,92,140,.93)'; g.fill(anchor, 'evenodd'); nib.forEach((n, i) => { g.fillStyle = side === i + 1 && S.st ? col : g.createPattern(hatch, 'repeat'); g.fill(n); }); g.strokeStyle = K.line; g.lineWidth = 1.7; g.stroke(anchor); g.restore();
-      const big = w > 400; txt('90°', ax - R * .2, ay + R * .36, K.line); if (big){ txt(S.st === 1 ? '止まる' : S.st === 2 ? '押す' : '落ちる', side === 1 ? 22 : w - 22, ay + R * .84, col, side === 1 ? 'left' : 'right', '900 17px '); txt('歯 30枚', 14, 22); txt('1周 60秒', 14, 40); }
+      const big = w > 400; txt('90°', ax - R * .2, ay + R * .36, K.line); if (big){ txt(S.st === 1 ? '止まる' : S.st === 2 ? '押す' : '落ちる', side === 1 ? 22 : w - 22, ay + R * .84, col, side === 1 ? 'left' : 'right', '900 17px '); txt('歯 30枚', 10, ay + R * 1.03); txt('1周 60秒', 10, ay + R * 1.03 + 18); }
       else txt(S.st === 1 ? '止まる' : S.st === 2 ? '押す' : '落ちる', 12, 22, col, 'left', '900 15px ');
       g.restore();
       // 記録紙：上が振り子の角度、下が車の進み
@@ -575,7 +575,7 @@ items.push({ name:'オルゴール：ピンが歯をはじく', en:'Cylinder Mus
   }, { cam:[1.75, 2.75, 5.2], target:[.1, .7, .5], fov:26.5, fit:1.95, floor:.26, env:.55, sun:3, sunAt:[-4, 6.5, 4.5], shadow:4.5, bg:'radial-gradient(circle at 34% 20%, #f3e7d0, #d3b88f 88%)', label:'オルゴールの筒が回り、ピンがくしの歯を持ち上げてはじく', still:3.42 });
     st = MX.panel(el, [['m', '音', ['音なし', '音あり'], 0]], (s) => { if (s.m && !ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac) s.m ? ac.resume() : ac.suspend(); });
     return () => { stop(); if (ac) ac.close(); }; },
-  recipe:[['時間', '筒は15秒で1周（48の刻み、1つ約0.31秒）'], ['はじく', 'ピンが歯先を約12度ぶん押し上げ、外れると毎秒8〜15回ふるえて約1秒で消える（見えるように遅くしてある）'], ['くし', '歯22本。長さ1.12（低い音）→ 0.56（高い音）、低い9本は裏におもり'], ['羽根', '歯車 60対15 → 24枚とウォームで、筒の96倍の速さ'], ['色', '真鍮 #d8a748・鋼 #cfd4d6・木 #7a4526・布 #21473e']],
+  recipe:[['時間', '筒は15秒で1周（48の刻み、1つ約0.31秒）'], ['はじく', 'ピンが歯先を約12度ぶん押し上げ、外れると毎秒8〜15回ふるえて約1秒で消える（見えるように遅くしてある）'], ['くし', '歯22本。長さ1.12（低い音）→ 0.56（高い音）、低い9本は裏におもり'], ['羽根', '歯車 60対15 → 24枚とウォームで、筒の96倍の速さ'], ['色', '真鍮 #d8a748・鋼 #dfe3e4・木 #7a4526・布 #21473e']],
   reduce:'歯が持ち上がった瞬間の1枚で止めます。音は鳴りません。',
   prompt:`古いオルゴールの中身を three.js で作ってください。くるみの木箱（深い緑の布張り）の中に真鍮の機械があり、左上からの暖かい光。背景は明るいベージュ。
 ・真鍮の筒（15秒で1周）に細い鋼のピンを植える。1周を48の刻みに分け、曲の音の位置に置く。音に使わないピンを、歯と歯のすき間を通る位置にも520本ほど足して、本物らしい密度にする。
