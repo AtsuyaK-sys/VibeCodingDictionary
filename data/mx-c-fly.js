@@ -445,7 +445,7 @@ items.dragon = (el) => {
 /* ---------- 8. チョウゲンボウ：風の中で、頭だけが動かない（SVG・切り絵） ---------- */
 items.kestrel = (el) => {
   let st; const stop = MX.view2(el, (S) => {
-    const { w, h } = S, narrow = N(S), say = caption(S, '#3b2010'), NS = 'http://www.w3.org/2000/svg', k = narrow ? w / 680 : Math.min(w / 1000, h / 590), OX = narrow ? w * .215 : w * .31, OY = narrow ? h * .405 : h * .56, r = rng(17);
+    const { w, h } = S, narrow = N(S), say = caption(S, '#3b2010'), NS = 'http://www.w3.org/2000/svg', k = narrow ? w / 680 : Math.min(w / 1000, h / 625), OX = narrow ? w * .215 : w * .31, OY = narrow ? h * .405 : h * .575, r = rng(17);
     const F = (v) => v.toFixed(1), rot = (x, y, a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)], pol = (p, a, L) => [p[0] + Math.cos(a * D2R) * L, p[1] + Math.sin(a * D2R) * L];
     // 風景：重ねた色紙。いちばん下に、記録の紙
     // 記録の紙：頭のペンと体のペンが、同じ時間に描いた跡。広い画面は右、狭い画面は下
