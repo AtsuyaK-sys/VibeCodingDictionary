@@ -11,7 +11,7 @@
 .mx-c-ui-ghost{ position:absolute; left:-13px; top:-13px; width:26px; height:26px; border-radius:50%; background:rgba(255,255,255,.55); border:2px solid rgba(20,22,28,.8); opacity:0; pointer-events:none; z-index:20; }
 .mx-c-ui-live, .mx-c-ui-app .vh{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-c-ui){ height:640px; } .mx-c-ui-bar{ height:64px; } }
-@media (max-width:360px){ .mx-c-ui-bar{ height:72px; padding:0 10px; gap:8px; line-height:16px; } .mx-c-ui-bar:has(button:not([hidden])) span{ word-break:normal; } .mx-c-ui-bar button{ width:64px; padding:4px 0; word-break:auto-phrase; line-height:16px; } }
+@media (max-width:360px){ .mx-c-ui-bar{ height:72px; padding:0 10px; gap:8px; line-height:16px; } .mx-c-ui-bar:has(button:not([hidden])) span{ word-break:normal; } .mx-c-ui-bar button{ width:64px; padding:4px 0; word-break:keep-all; line-height:16px; } }
 @media (max-width:300px){ .mx-c-ui-bar{ height:84px; } }
 /* 1. 二度目で閉じる取り消し：生成り・赤桃・葉の緑 */
 .mx-c-ui-trap .mx-c-ui-app{ display:grid; grid-template-columns:minmax(0,1fr) 316px; background:#f2eedd; color:#2c2a1c; }
