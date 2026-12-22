@@ -396,7 +396,7 @@ VD.annotate(TABS, {
   'コンベヤの合流と間隔の調整':{ source:[['複数の列から間隔をそろえて送り込む方法（米国特許 5,038,911）', 'https://patents.google.com/patent/US5038911A/en']], checked:D0, verify:'しくみの考え方だけを確認。速さと間隔は見本のための値' },
   '立体自動倉庫のクレーン':{ source:[['スタッカークレーンの速度制御方法（特開平8-324716）', 'https://patents.google.com/patent/JPH08324716A/ja'], ['S字の加減速と残る揺れの論文（Robotica）', 'https://www.cambridge.org/core/product/0963736A0B2738179735FFDE4E7D1EFB/core-reader']], checked:D0, verify:'検索結果の要約で確認。揺れの周期と減衰は見本のための値' },
   'レーザーで切り抜く':{ source:[['ファイバーレーザー切断の手順の解説（Bodor）', 'https://www.bodor.com/en/blogs/fiber-laser-cutting-machine-operation-guide-yq.html']], checked:D0, verify:'内側の穴を先に切ること・切り込みの役目を確認。速さは見本のための値' },
-  '杼が走って布が織れる織機':{ source:[['米国国立公園局「How Does Weaving Work?」', 'https://www.nps.gov/articles/000/how-does-weaving-work.htm'], ['トヨタ産業技術記念館の展示資料（織機の動き）', 'https://www.tcmit.org/360virtual/archive-12/app/document/7.pdf']], checked:D0, verify:'開く → 通す → 打つ の順は国立公園局のページで確認（記念館の資料は検索結果の要約まで）。時間は見やすいように遅くした値' },
+  '杼が走って布が織れる織機':{ source:[['米国国立公園局「How Does Weaving Work?」', 'https://www.nps.gov/articles/000/how-does-weaving-work.htm']], checked:D0, verify:'開く → 通す → 打つ の順は国立公園局のページで確認。時間は見やすいように遅くした値' },
   '四足ロボットが踏みとどまる':{ source:[['四足ロボットの踏みとどまり（arXiv 2201.11928）', 'https://arxiv.org/abs/2201.11928']], checked:D0, verify:'止まれる点の式を確認。重さや押す強さは見本のための値' },
 });
 })();

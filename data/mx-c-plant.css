@@ -1,0 +1,10 @@
+/* 生き物と自然の動き表現集 — 植物と成長（mx-c-plant 接頭辞） */
+.mx-c-plant-cap{ position:absolute; left:16px; top:13px; margin:0; max-width:calc(100% - 70px); font:700 14px/1.45 var(--font); letter-spacing:.02em; pointer-events:none; }
+.mx-c-plant-cap small{ display:block; font-weight:500; font-size:12px; }
+.mx-c-plant-svg{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+@media (max-width:640px){
+  .stage:has(> .stage-inner > .mx-c-plant-tall){ --stage-h:430px !important; }
+  .stage:has(> .stage-inner > .mx-c-plant-taller){ --stage-h:500px !important; }
+  .stage:has(> .stage-inner > .mx-c-plant-sun){ --stage-h:630px !important; }
+  .mx-c-plant-cap{ left:12px; top:10px; font-size:13px; }
+}

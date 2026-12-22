@@ -1,0 +1,7 @@
+/* 生き物と自然の動き表現集 — 泳ぐ（mx-c-swim 接頭辞） */
+.mx-c-swim-svg{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+.mx-c-swim-t{ font-family:var(--font); }
+.mx-c-swim-t{ paint-order:stroke; stroke:#dde2d0; stroke-width:5px; stroke-linejoin:round; }
+/* 狭い幅では、体を縦に泳がせるので、舞台を高くする */
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-c-swim-tall){ --stage-h:460px !important; } }
+.mx-c-swim-tg{ stroke:#1d463a; }

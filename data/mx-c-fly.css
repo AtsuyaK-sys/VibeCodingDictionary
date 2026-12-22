@@ -1,0 +1,9 @@
+/* 生き物と自然の動き表現集 — 飛ぶ（mx-c-fly 接頭辞） */
+.mx-c-fly-cap{ position:absolute; z-index:1; left:14px; top:12px; max-width:calc(100% - 70px); font:700 14px/1.45 var(--font); letter-spacing:.02em; pointer-events:none; }
+.mx-c-fly-cap small{ display:block; font-weight:500; font-size:12px; }
+@media (max-width:640px){
+  .stage:has(> .stage-inner > .mx-c-fly-tall){ --stage-h:400px !important; }
+  .stage:has(> .stage-inner > .mx-c-fly-taller){ --stage-h:470px !important; }
+  .mx-c-fly-cap{ left:12px; top:10px; font-size:13px; }
+}
+.mx-c-fly-svg{ position:absolute; inset:0; width:100%; height:100%; display:block; }
