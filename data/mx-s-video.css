@@ -6,3 +6,6 @@
   .stage:has(> .stage-inner > .mx-s-video-tall){ --stage-h:440px !important; } }
 @media (max-width:360px){ .mx-s-video-cap{ font-size:14px; } .mx-s-video-cap small{ font-size:12px; } }
 .mx-s-video-gk{ color:#2a1c14; }
+.mx-s-video-stu{ left:16px; top:14px; padding:8px 14px 9px; color:#fff6e4; background:#3d2013; }
+@media (max-width:640px){ .mx-s-video-stu{ left:0; top:0; right:auto; padding:10px 14px 10px; } }
+@media (max-width:360px){ .mx-s-video-stu{ right:46px; width:fit-content; } }
