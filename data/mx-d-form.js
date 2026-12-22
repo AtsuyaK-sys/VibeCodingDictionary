@@ -83,7 +83,7 @@ vec3 half(float phi, float h, float t){
 // 緯度 θ を h = 2 sinθ / cos²θ に置きかえ、最後に遠くを1点へ集めると、閉じた球になる
 diffuse = gl_FrontFacing ? red : celadon;   // 表と裏で色を変える`,
   init:(el) => { let man = -99, now = 0, want = 0, inp = null; const off = MX.view3(el, (S) => {
-    const { T, w, h } = S, nar = w < 600, say = caption(S, '#2b211b');
+    const { T, w, h } = S, nar = w < 600, say = caption(S, '#1d1510');
     studio(S, ['#8f8378', '#4a3a30'], [[-6, 5, 3, 5, 7, '#fff6e8', 9], [7, 3, 1, 2, 7, '#dfe9f2', 5], [0, 8, -3, 8, 3, '#ffffff', 4], [2, 2, -8, 9, 1.2, '#ffe9d0', 3]], .015, .75);
     sunAt(S, [-5, 8, 5], .5, 2.6, '#fff1dc', 4); const floor = sweep(S, '#c9b8a3', { pool:[-.5, .5, nar ? 9 : 7, nar ? .62 : .3], back:-7 });
     const U = { t0:{ value:0 }, q0:{ value:0 }, xi0:{ value:1 }, al0:{ value:1 }, be0:{ value:.04 }, la0:{ value:1 }, sc:{ value:1 }, ctr:{ value:new T.Vector3() } };
@@ -250,7 +250,7 @@ triangles.forEach(t => {
   init:(el) => MX.view3(el, (S) => {
     const { T, w, h } = S, nar = w < 600, say = caption(S, '#fff0d6'), RD = 2.05, NA = nar ? 8 : 10, a = RD / NA, R3 = Math.sqrt(3);
     studio(S, ['#d9e0e6', '#b8a890'], [[-6, 5, -3, 5, 4, '#ffe9c4', 12], [6, 4, 4, 3, 6, '#dfeaff', 5], [0, 8, 2, 7, 2, '#ffffff', 5], [-4, 2, 8, 4, 3, '#fff0dc', 4]], .02, .5);
-    sunAt(S, [-7.2, 6.6, -3.6], .022, 5.6, '#ffdca8', 4.6); const floor = sweep(S, '#3e7472', { pool:[1, .4, 8, .3], back:-9, r:6, taps:32, env:.55 });
+    sunAt(S, [-7.2, 6.6, -3.6], .022, 5.6, '#ffdca8', 4.6); veil(S, 'linear-gradient(180deg, rgba(8,30,28,.58), rgba(8,30,28,0) 27%)'); const floor = sweep(S, '#3e7472', { pool:nar ? [1, .4, 13, .5] : [1, .4, 8, .3], back:-9, r:6, taps:32, env:.55 });
     // 3つの角の板。角を少し落とし、上のふちを面取りする
     const plate = (() => { const P = [], N = [], c = .035, C = [0, 1, 2].map(k => k * TAU / 3 + PI / 2), ring = (sc, y) => { const L = []; for (let k = 0; k < 3; k++){ const p = [Math.cos(C[k]) / R3 * sc, Math.sin(C[k]) / R3 * sc], q = [Math.cos(C[(k + 1) % 3]) / R3 * sc, Math.sin(C[(k + 1) % 3]) / R3 * sc]; L.push([lerp(p[0], q[0], c), y, -lerp(p[1], q[1], c)], [lerp(q[0], p[0], c), y, -lerp(q[1], p[1], c)]); } return L; }, tri = (A, B, D) => { const u = B.map((v, i) => v - A[i]), v = D.map((q, i) => q - A[i]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n); P.push(...A, ...B, ...D); for (let i = 0; i < 3; i++) N.push(...n.map(q => q / l)); };
       const t = ring(.91, .5), m = ring(.992, .3), b = ring(.992, -.5); for (let i = 1; i < 5; i++){ tri(t[0], t[i], t[i + 1]); tri(b[0], b[i + 1], b[i]); } for (const [U, V] of [[t, m], [m, b]]) for (let i = 0; i < 6; i++){ const j = (i + 1) % 6; tri(U[i], V[i], V[j]); tri(U[i], V[j], U[j]); }
@@ -305,7 +305,7 @@ for (let n = 0; n < 9; n++) for (const [a, b, rest] of links){
 }
 material = { metalness: 1, roughness: .1 }; // 黒い板も映して、銀に見せる`,
   init:(el) => MX.view3(el, (S) => {
-    const { T, w, h } = S, nar = w < 600, say = caption(S, '#3a2a00'), V3 = T.Vector3;
+    const { T, w, h } = S, nar = w < 600, say = caption(S, '#241900'), V3 = T.Vector3;
     studio(S, ['#83878d', '#8e5703'], [[0, 8, 3, 9, 4, '#ffffff', 5], [-7, 3, 5, 2.4, 7, '#ffffff', 6], [7, 2.5, 3, .7, 7, '#ffffff', 8], [3.4, 2.4, 8, 1.6, 6, '#15120c', 1], [-2.6, 2, 9, 1, 6, '#15120c', 1], [0, 5, 9, 8, .5, '#ffffff', 5], [0, -3.2, 7, 16, 3.4, '#f0ae1c', 1], [0, -.6, -10, 24, 4, '#f0ae1c', 1.1]], .006, 1);
     sunAt(S, [-3.6, 8, 5], .45, 2.5, '#fff6dc', 5); const floor = sweep(S, '#eda70a', { pool:[0, .5, 8, .5], back:-6.6, r:5, env:.8 });
     // 字の中心線。ひと筆で書ける「フ」と「ワ」
@@ -369,6 +369,7 @@ q     += speed * dt;      // 山を越えると、ひとりでに次の形へ落
     const L = (nar ? [[-.38, 0, .74, 8, 4, 0], [.98, 1.05, .46, 6, 3, .8]] : [[-2.9, -.5, .72, 6, 3, .9], [0, 0, .8, 8, 4, 0], [2.75, .35, .56, 8, 3, .45]]).map(([x, z, R, n, m, late]) => {
       const al = TAU / n, D = PI / 6, t1 = PI / 2 - al / 2 - D, t2 = t1 + 2 * D, h1 = 1.4, b2 = h1 * h1 + 4 * Math.sin(t1 / 2) ** 2, H = (q) => Math.sqrt(Math.max(.02, b2 - 4 * Math.sin(q / 2) ** 2)), c = (q) => Math.sqrt(b2 + 4 * Math.sin(al / 2) * Math.sin(q + al / 2)), c0 = c(t1);
       return { x, z, R, n, m, late, al, t1, t2, H, c, c0, q:new Float64Array(m).fill(t1), v:new Float64Array(m), top:0, F:0 }; });
+    veil(S, 'linear-gradient(180deg, rgba(14,8,7,.6), rgba(14,8,7,0) 27%)');
     // 部屋を照らす灯り：ちょうちんを、たての3つの点として数える
     const U = { lamp:{ value:L.map(() => new T.Vector4()) } }, GLOW = `uniform vec4 lamp[${L.length}]; vec3 glow(vec3 p, vec3 n){ float e = 0.; for (int i = 0; i < ${L.length}; i++) for (int k = 0; k < 3; k++){ vec3 v = vec3(lamp[i].x, .12 + lamp[i].y * (.2 + .3 * float(k)), lamp[i].z) - p; float d = dot(v, v); e += lamp[i].w * max(0., dot(n, v)) / sqrt(d) / (d + .5); } return vec3(1., .56, .31) * e; }`;
     const NOISE = 'float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1., 0.)), f.x), mix(h2(i + vec2(0., 1.)), h2(i + vec2(1., 1.)), f.x), f.y); }';
