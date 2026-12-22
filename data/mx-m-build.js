@@ -403,7 +403,7 @@ vec3 c = y > 1.75 ? vec3(.105, .062, .035) : y > 1.05 ? vec3(.34, .185, .08) : y
 
 /* ------------------------------------------------ 7. 解体の圧砕機：かむ・ひびが走る・ぶら下がる */
 function crusher(el){ return MX.view2(el, (S) => {
-  const g = S.g, BG = '#dfe5dc', INK = '#20302f', STEEL = '#2f4a49', EDGE = '#5f807b', RUST = '#c4502b', PALE = '#f3f1e6', HH = 440, PW = 118, Y0 = 214, H = 92, DUR = 6.4;
+  const g = S.g, BG = '#efc3b4', INK = '#1d2733', STEEL = '#2f4256', EDGE = '#6a8398', RUST = '#a5341c', PALE = '#fbf4e8', HH = 440, PW = 118, Y0 = 214, H = 92, DUR = 6.4;
   // 割れ方：横にくり返すボロノイ分割。かけらの形・大きさは毎回ちがって見えるが、くり返しの継ぎ目は合う
   const R = rng(12), NS = 17, sites = [...Array(NS)].map((_, i) => [(i + .5) / NS * PW + (R() - .5) * 10, R() * H]); for (let k = 0; k < 6; k++) sites.forEach((s, i) => { let fx = 0, fy = 0; sites.forEach((q, j) => { for (const o of [-PW, 0, PW]){ if (i === j && !o) continue; const dx = s[0] - q[0] - o, dy = s[1] - q[1], d = Math.hypot(dx, dy); if (d < 30){ fx += dx / d * (30 - d) * .16; fy += dy / d * (30 - d) * .16; } } }); s[0] += fx; s[1] = clamp(s[1] + fy, 5, H - 5); });
   const clipHalf = (P, nx, ny, c) => { const o = []; for (let i = 0; i < P.length; i++){ const a = P[i], b = P[(i + 1) % P.length], da = a[0] * nx + a[1] * ny - c, db = b[0] * nx + b[1] * ny - c; if (da <= 0) o.push(a); if (da < 0 !== db < 0){ const k = da / (da - db); o.push([lerp(a[0], b[0], k), lerp(a[1], b[1], k)]); } } return o; };
@@ -417,7 +417,7 @@ function crusher(el){ return MX.view2(el, (S) => {
   S.sim = (dt, t) => {
     const c = Math.floor(t / DUR), u = t % DUR; if (c !== n){ n = c; snapped = false; crack = 0; base = c * PW; }
     // 空のときは速く閉じ、当たると遅く強く（1.3秒→1.9秒かけてつぶす）
-    open = track([[0, .12], [.9, 1, ease.inOutSine], [1.5, 1], [2.05, .46, ease.inQuad], [3.75, .2, (k) => k * .55 + ease.inQuad(k) * .45], [3.86, .0, ease.outQuad], [4.7, .05], [5.3, .3, ease.inOutSine], [6.4, .12, ease.inOutSine]], u);
+    open = track([[0, .3], [.95, .66, ease.inOutSine], [1.45, .66], [2.05, .3, ease.inQuad], [3.75, .13, (k) => k * .55 + ease.inQuad(k) * .45], [3.86, -.02, ease.outQuad], [4.6, 0], [5.4, .24, ease.inOutSine], [6.4, .3, ease.inOutSine]], u);
     const px = track([[0, -120], [1.5, 0, heavy], [4.1, 0], [5.3, -92, heavy], [6.4, -2, heavy]], u); armX = u > 5.3 ? -92 - 28 * ease.inOutSine((u - 5.3) / 1.1) : px; armY = track([[0, 26], [1.2, 0, ease.inOutSine], [3.7, 0], [3.95, 9, ease.outQuad], [5.2, 20, ease.inOutSine], [6.4, 26]], u);
     crack = u < 2.02 ? 0 : clamp((u - 2.02) / 1.65); shake = u > 2.05 && u < 3.8 ? 1 : 0;
     if (u > 2.05 && u < 2.05 + dt * 1.5) hit.v += 26; if (!snapped && u > 3.8){ snapped = true; hit.v += 90; sag.v += 34;
@@ -427,33 +427,141 @@ function crusher(el){ return MX.view2(el, (S) => {
     for (const b of bars) b.step(dt); for (const f of fallen){ if (f.hang){ const p = bars[f.hang[0]].p, q = p[f.hang[1]], r = p[f.hang[1] - 1], a = Math.atan2(r.y - q.y, r.x - q.x); f.a = damp(f.a, a, 14, dt); f.x = q.x - Math.sin(f.a) * f.hang[2]; f.y = q.y + Math.cos(f.a) * f.hang[2]; } else if ((f.del -= dt) < 0){ f.vy += 620 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.a += f.w * dt; } }
     for (const d of dust){ d.t += dt; if (d.chip) d.vy += 500 * dt; else { d.vx *= Math.exp(-2.6 * dt); d.vy = d.vy * Math.exp(-2.6 * dt) - 3 * dt; d.r += 11 * dt; } d.x += d.vx * dt; d.y += d.vy * dt; } dust = dust.filter(d => d.t < d.l); hit.step(dt); sag.to = 0; sag.step(dt);
   };
-  const conc = (P, x, y, a, k, s = 1) => { g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s); fillP(g, '#aab0a7', P); g.save(); poly(g, P); g.clip(); g.fillStyle = '#c3c7bc'; g.beginPath(); P.forEach(([a, b], i) => i ? g.lineTo(a - 3, b - 3.4) : g.moveTo(a - 3, b - 3.4)); g.fill(); for (const [a, b, r, q] of k.ag) disc(g, q < .5 ? '#8d958d' : '#dfe0d5', a, b, r); g.restore(); g.restore(); };
+  const cg = g.createLinearGradient(0, 0, 0, H); [[0, '#d9dad2'], [.07, '#c4c7bf'], [.8, '#aeb3ad'], [.94, '#8f9693'], [1, '#7d8584']].forEach(([a, c]) => cg.addColorStop(a, c));
+  const conc = (P, x, y, a, k, s = 1, sol = 0) => { if (sol){ g.save(); g.translate(x, y - k.cy); g.fillStyle = cg; poly(g, P.map(([a, b]) => [a * 1.03, b * 1.03 + k.cy])); g.fill(); for (const [a, b, r, q] of k.ag) disc(g, q < .5 ? '#949b98' : '#dcddd4', a * .7, b * .7 + k.cy, r); g.restore(); return; } g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s); fillP(g, '#868e8c', P); g.save(); poly(g, P); g.clip(); g.fillStyle = '#c0c4bc'; g.beginPath(); P.forEach(([a, b], i) => i ? g.lineTo(a - 3, b - 3.4) : g.moveTo(a - 3, b - 3.4)); g.fill(); for (const [a, b, r, q] of k.ag) disc(g, q < .5 ? '#8d958d' : '#dfe0d5', a, b, r); g.restore(); g.restore(); };
   // 圧砕機の上あごと下あご。どちらも同じ支点で回る
   const jawP = (s) => { const pts = [[-6, 8 * s], [28, 34 * s], [70, 52 * s], [128, 40 * s], [150, 14 * s], [142, 2 * s], [128, 12 * s], [112, 4 * s], [100, 14 * s], [84, 7 * s], [70, 16 * s], [44, 6 * s], [20, -4 * s], [-4, -8 * s]]; fillP(g, INK, pts.map(([x, y]) => [x + 3, y + 4])); fillP(g, STEEL, pts); fillP(g, EDGE, [[30, 30 * s], [70, 46 * s], [122, 36 * s], [118, 31 * s], [72, 40 * s], [34, 25 * s]]); for (const x of [128, 100, 70]) fillP(g, PALE, x === 128 ? [[150, 14 * s], [142, 2 * s], [133, 9 * s], [141, 18 * s]] : [[x - 11, 10 * s], [x + (x === 100 ? 12 : 0) - 0, 5 * s], [x + 5, 16 * s], [x - 5, 18 * s]]); for (const [x, y] of [[46, 22], [66, 30], [90, 30]]) disc(g, INK, x, y * s, 2.4); fillP(g, RUST, [[2, 0], [26, 4 * s], [44, 10 * s], [40, 15 * s], [20, 11 * s], [0, 6 * s]]); };
   S.frame = (dt, t) => {
-    const u = t % DUR; g.fillStyle = BG; g.fillRect(0, 0, S.w, S.h); const F = fit2(S, 400, HH, 176), pan = PW * track([[4.5, 0], [6.35, 1, heavy]], u); g.save();
+    const u = t % DUR; g.fillStyle = BG; g.fillRect(0, 0, S.w, S.h); const F = fit2(S, 350, HH, 92), pan = PW * track([[4.5, 0], [6.35, 1, heavy]], u); g.save();
     // 奥：半分こわれたビルの影（同じ幅でくり返す）
-    g.save(); g.translate(-mod((n * PW + pan) * .5, 118), 0); for (let i = -4; i < 9; i++){ const x = i * 118; g.fillStyle = '#c5cfc6'; g.fillRect(x, 60, 118, 400); g.fillStyle = '#dfe5dc'; for (let j = 0; j < 4; j++) for (const k of [12, 68]) g.fillRect(x + k, 84 + j * 92, 38, 54); g.fillStyle = '#b3c0b6'; for (let j = 0; j < 4; j++) g.fillRect(x, 146 + j * 92, 118, 5); } g.restore();
+    g.save(); g.translate(-mod((n * PW + pan) * .5, 118), 0); for (let i = -4; i < 9; i++){ const x = i * 118; g.fillStyle = '#e3a898'; g.fillRect(x, 60, 118, 400); g.fillStyle = '#efc3b4'; for (let j = 0; j < 4; j++) for (const k of [12, 68]) g.fillRect(x + k, 84 + j * 92, 38, 54); g.fillStyle = '#d3917f'; for (let j = 0; j < 4; j++) g.fillRect(x, 146 + j * 92, 118, 5); } g.restore();
     const jig = shake * (Math.sin(t * 61) * .9 + Math.sin(t * 97) * .6) * (.3 + crack), X = -(base + pan), dy = hit.x * .55 + sag.x * .4;
     g.translate(0, dy); g.save(); g.translate(X, 0);
     // 残っている梁：かみ砕く前の区間は、かけらに分かれて少しずつ開く
-    const last = snapped ? 1 : 0, x1 = F.r - X + 40; for (let m = n + last; m * PW < x1 + PW; m++) cells.forEach((k) => { const q = m === n && !last ? crack : 0, op = q ? inv(k.d / 78, k.d / 78 + .35, q * 1.35) : 0, ox = (k.cx - BITE[0]) / 60 * op * 3.4 + (op ? Math.sin(t * 60 + k.rnd * 9) * .35 : 0), oy = (k.cy - H / 2) / 50 * op * -2.2; conc(k.P, m * PW + k.cx + ox, Y0 + k.cy + oy, (k.rnd - .5) * op * .09, k, op ? 1 - op * .035 : 1.012); });
+    const last = snapped ? 1 : 0, x1 = F.r - X + 40; for (let m = n + last; m * PW < x1 + PW; m++) cells.forEach((k) => { const q = m === n && !last ? crack : 0, op = q ? inv(k.d / 78, k.d / 78 + .35, q * 1.35) : 0, ox = (k.cx - BITE[0]) / 60 * op * 5 + (op ? Math.sin(t * 60 + k.rnd * 9) * .35 : 0), oy = (k.cy - H / 2) / 50 * op * -2.2; if (op){ g.save(); g.translate(m * PW + k.cx, Y0 + k.cy); fillP(g, INK, k.P); g.restore(); } conc(k.P, m * PW + k.cx + ox, Y0 + k.cy + oy, (k.rnd - .5) * op * .12, k, 1 - op * .06, op < .02); });
     // 梁の中の鉄筋（ひびが開くと見える）と、ちぎれた端から垂れる鉄筋
-    const rb = (b, k = 1) => { for (const [c, w] of [[INK, 6], [RUST, 3.6]]){ g.strokeStyle = c; g.lineWidth = w * k; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); b.p.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.stroke(); } };
+    const rb = (b, k = 1) => { for (const [c, w] of [[INK, 6], [RUST, 3.6]]){ g.strokeStyle = c; g.lineWidth = w * k; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); b.p.forEach((p, i) => { const q = b.p[i + 1]; if (!i) g.moveTo(p.x, p.y); else if (q) g.quadraticCurveTo(p.x, p.y, (p.x + q.x) / 2, (p.y + q.y) / 2); else g.lineTo(p.x, p.y); }); g.stroke(); } };
     if (snapped) bars.forEach(b => rb(b)); else if (crack > .25) for (const y of BARS){ g.save(); g.globalAlpha = inv(.25, .8, crack); g.setLineDash([5, 7, 9, 6]); line(g, RUST, 2.4, [base + 12, Y0 + y], [base + 100, Y0 + y]); g.restore(); }
     for (const f of fallen) if (f.y < 640) conc(cells[f.i].P, f.x, f.y, f.a, cells[f.i], .95);
-    // 前の回で垂れたままの鉄筋は、fallen と bars に残っているので、そのまま横へ流れていく
-    // 歯の先から走るひび
-    if (crack > 0 && !snapped) for (const s of [0, 1]) for (let i = 0; i < 5; i++){ const r = rng(i * 7 + s * 31 + 2), L = 56 * ease.outCubic(clamp(crack * 1.5 - i * .13)); if (L <= 1) continue; let a = (s ? -1 : 1) * (PI / 2) + (i - 2) * .42, x = base + BITE[0] + (i - 2) * 5, y = Y0 + s * H; g.lineWidth = 2.3 * crack + .6; g.strokeStyle = INK; g.beginPath(); g.moveTo(x, y); for (let d = 0; d < L; d += 9){ a += (r() - .5) * .9; x += Math.cos(a) * 9; y += Math.sin(a) * 9; g.lineTo(x, clamp(y, Y0 + 1, Y0 + H - 1)); } g.stroke(); }
     g.restore();
     // 圧砕機（画面に対して動く）。支点は左、口は右向き
-    g.save(); g.translate(-82 + armX * 1.0 + BITE[0] + (u > 4.5 ? 0 : 0) + jig, Y0 + H / 2 + armY); const A = .13 + open * .4;
+    g.save(); g.translate(-114 + armX * 1.0 + BITE[0] + (u > 4.5 ? 0 : 0) + jig, Y0 + H / 2 + armY); const A = open;
     fillP(g, INK, [[-300, -46], [-60, -34], [-60, 40], [-300, 52]]); fillP(g, STEEL, [[-300, -50], [-58, -38], [-58, 32], [-300, 44]]); fillP(g, EDGE, [[-300, -50], [-58, -38], [-58, -32], [-300, -43]]);
     for (const s of [-1, 1]){ const c = Math.cos(A * s), d = Math.sin(A * s), hx = 40 * c - 26 * s * d, hy = 40 * d + 26 * s * c; line(g, INK, 19, [-74, 22 * s], [lerp(-74, hx, .55), lerp(22 * s, hy, .55)]); line(g, PALE, 8, [lerp(-74, hx, .5), lerp(22 * s, hy, .5)], [hx, hy]); disc(g, INK, hx, hy, 7); }
     for (const s of [1, -1]){ g.save(); g.rotate(A * s); jawP(s); g.restore(); } rr(g, INK, -84, -40, 34, 80, 8); disc(g, INK, 0, 0, 21); disc(g, EDGE, 0, 0, 14); disc(g, INK, 0, 0, 6); g.restore();
-    g.save(); g.translate(X, 0); for (const d of dust){ g.globalAlpha = d.chip ? 1 : .5 * (1 - d.t / d.l); disc(g, d.chip ? '#8d958d' : '#f7f6ee', d.x, d.y, d.r); } g.restore(); g.restore();
+    g.save(); g.translate(X, 0); for (const d of dust){ g.globalAlpha = d.chip ? 1 : .34 * (1 - d.t / d.l); disc(g, d.chip ? '#8d958d' : '#f7f6ee', d.x, d.y, d.r); } g.restore(); g.restore();
   };
 }, { label:'圧砕機が梁をかみ、ひびが走って割れ、かけらが鉄筋にぶら下がる', still:4.15 }); }
+
+/* ------------------------------------------------ 8. コンクリートポンプ車：根元から順にほどける長い腕 */
+function pump(el){ return MX.view2(el, (S) => {
+  const g = S.g, SKY = '#2c74c9', DK = '#12305c', WH = '#ffffff', SH = '#c9d8ee', YE = '#ffc93a', GR = '#aeb7c2', HH = 400, GY = 352, BX = 168, BY = 292, LN = [112, 104, 96, 88, 66], WD = [19, 16.5, 14, 11.5, 9], DUR = 19, DY = 170, FH = 61, XA = 512, XB = 726;
+  const FOLD = [.02, PI, PI, -PI, PI], ARCH = [-1.36, .78, .62, .52, .36], AIR = DY - 52;
+  const chain = (q) => { let a = 0, x = BX, y = BY; const p = [[x, y]]; q.forEach((r, i) => { a += r; x += Math.cos(a) * LN[i]; y += Math.sin(a) * LN[i]; p.push([x, y]); }); return p; };
+  // 先端を目標へ持っていく姿勢を、弓なりの形から少しずつ解く（FABRIK）。先に表にしておく
+  const solve = (tx, ty) => { let p = chain(ARCH); for (let k = 0; k < 60; k++){ p[5] = [tx, ty]; for (let i = 4; i >= 0; i--){ const dx = p[i][0] - p[i + 1][0], dy = p[i][1] - p[i + 1][1], d = Math.hypot(dx, dy); p[i] = [p[i + 1][0] + dx / d * LN[i], p[i + 1][1] + dy / d * LN[i]]; } p[0] = [BX, BY]; for (let i = 0; i < 5; i++){ const dx = p[i + 1][0] - p[i][0], dy = p[i + 1][1] - p[i][1], d = Math.hypot(dx, dy); p[i + 1] = [p[i][0] + dx / d * LN[i], p[i][1] + dy / d * LN[i]]; } } let a = 0; return p.slice(1).map(([x, y], i) => { const b = Math.atan2(y - p[i][1], x - p[i][0]), r = mod(b - a + PI, TAU) - PI; a = b; return r; }); };
+  const TAB = [...Array(33)].map((_, i) => solve(lerp(XA, XB, i / 32), AIR)), pose = (k) => { const f = clamp(k) * 32, i = Math.min(31, Math.floor(f)); return TAB[i].map((v, j) => lerp(v, TAB[i + 1][j], f - i)); };
+  // 節ごとの始まりと終わりの時刻（根元が先。前の節が動き終わる前に、次の節が動き出す）
+  const OUT = [[.5, 3.0], [1.9, 4.1], [2.9, 4.9], [3.8, 5.6], [4.7, 6.2]], IN = [[15.4, 18.0], [14.5, 16.6], [13.8, 15.8], [13.3, 15.1], [12.9, 14.3]], POUR = [6.7, 12.5];
+  const sp = LN.map((_, i) => new Spring(FOLD[i], [1.0, 1.25, 1.6, 2.0, 2.6][i], [.3, .26, .24, .22, .2][i])), kick = []; let stroke = 0, tip = [0, 0], wx = XA, hose = null, drops = [], slugs = [], fill = new Float32Array(60), emit = 0;
+  const X0 = 486, X1 = 760, col = (x) => clamp(Math.round((x - X0) / (X1 - X0) * 59), 0, 59);
+  S.sim = (dt, t) => {
+    const u = t % DUR, along = track([[POUR[0], 0], [POUR[1], 1, ease.inOutSine]], u), P = pose(along);
+    sp.forEach((s, i) => { const k = heavy(inv(...OUT[i], u)) * (1 - heavy(inv(...IN[i], u))); s.to = lerp(FOLD[i], P[i], k); });
+    // ポンプの1往復ごとに、押し出しの反動が根元から先へ少しずつ遅れて伝わる
+    stroke += dt; if (u > 6.2 && u < 12.3 && stroke > 1.15){ stroke = 0; slugs.push({ d:0 }); LN.forEach((_, i) => kick.push([t + i * .055, i])); } for (let k = kick.length - 1; k >= 0; k--) if (t >= kick[k][0]){ sp[kick[k][1]].v += [-.05, -.08, -.12, -.17, -.24][kick[k][1]]; kick.splice(k, 1); }
+    sp.forEach(s => s.step(dt)); const p = chain(sp.map(s => s.x)); tip = p[5]; slugs.forEach(s => { s.d += dt * 330; }); slugs = slugs.filter(s => s.d < 480);
+    if (!hose){ const n = 7, h = [], l = []; for (let i = 0; i < n; i++){ h.push({ x:tip[0], y:tip[1] + i * 7, fix:!i }); if (i) l.push([i - 1, i, 7]); } hose = new Verlet(h, l, { g:[0, 520, 0], drag:.985, it:14 }); }
+    hose.p[0].x = tip[0]; hose.p[0].y = tip[1]; const work = u > POUR[0] - .5 && u < POUR[1] + .3; wx = lerp(XA, XB, along); hose.step(dt, (q) => work && q === hose.p[6] ? [(tip[0] + 5 - q.x) * 40, 0, 0] : [0, 0, 0]);
+    const e = hose.p[6]; if (u > POUR[0] && u < POUR[1]){ emit += dt * (34 + 46 * Math.max(0, Math.sin((stroke / 1.15) * PI))); while (emit > 1){ emit--; drops.push({ x:e.x + (Math.random() - .5) * 4, y:e.y, vy:90 + Math.random() * 40, r:1.8 + Math.random() * 2.2 }); } }
+    for (const d of drops){ d.vy += 500 * dt; d.y += d.vy * dt; if (d.y > DY - fill[col(d.x)]){ d.dead = 1; const c = col(d.x); for (let i = -4; i <= 4; i++) if (fill[c + i] !== undefined) fill[c + i] = Math.min(15, fill[c + i] + .62 * Math.exp(-i * i / 6)); } } drops = drops.filter(d => !d.dead);
+    // 山がならされて平らになる。片づけのあいだに1階ぶん沈み、上に新しい床の型枠が残る
+    const f2 = fill.slice(); for (let i = 1; i < 59; i++) fill[i] += (f2[i - 1] + f2[i + 1] - 2 * f2[i]) * Math.min(.45, dt * 2.2) + (f2[i] > 1 ? (11 - f2[i]) * dt * .5 : 0); if (u > 18.8 || u < .1) fill.fill(0);
+  };
+  const seg = (a, b, w0, w1) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); g.save(); g.translate(a[0], a[1]); g.rotate(Math.atan2(dy, dx)); g.beginPath(); g.moveTo(0, -w0 / 2); g.lineTo(L * .28, -w0 * .62); g.lineTo(L, -w1 / 2); g.lineTo(L, w1 / 2); g.lineTo(L * .28, w0 * .5); g.lineTo(0, w0 / 2); g.closePath(); g.fillStyle = WH; g.fill(); fillP(g, SH, [[0, w0 * .12], [L, w1 * .12], [L, w1 / 2], [L * .28, w0 * .5], [0, w0 / 2]]); line(g, DK, w0 * .3, [L * .12, w0 * .55], [L * .4, w0 * .72]); line(g, WH, w0 * .15, [L * .4, w0 * .72], [L * .62, w0 * .35]); g.restore(); };
+  const man = (x, y, act, t) => { const s = Math.sin(t * 6) * act; line(g, DK, 5, [x, y - 13], [x - 4 - s * 3, y]); line(g, DK, 5, [x, y - 13], [x + 4 + s * 3, y]); rr(g, YE, x - 5.5, y - 28, 11, 17, 4); disc(g, '#f0b58f', x, y - 32, 4.6); g.fillStyle = WH; g.beginPath(); g.arc(x, y - 33, 5.6, PI, 0); g.fill(); };
+  S.frame = (dt, t) => {
+    const u = t % DUR; g.fillStyle = SKY; g.fillRect(0, 0, S.w, S.h); const F = fit2(S, 720, HH, 440), P = chain(sp.map(s => s.x));
+    // 空の一色に、雲を3本の帯だけ
+    g.fillStyle = '#4287d6'; for (const [x, y, w] of [[90, 60, 210], [180, 78, 260], [620, 44, 240], [560, 62, 150], [-160, 120, 180], [860, 110, 200]]) rr(g, '#4287d6', x, y, w, 18, 9);
+    // ビル：1周に1階ずつ沈み、いちばん上の型枠は動かない
+    const k = heavy(inv(14.2, 17.4, u)), dy = FH * k; g.save(); g.beginPath(); g.rect(F.l, F.t, F.r - F.l, GY - F.t); g.clip();
+    for (let i = -1; i < 5; i++){ const y = DY + i * FH + dy; if (i >= 0 || k > 0){ if (i >= 0 || k > 0) for (let j = 0; j < 5; j++){ const x = X0 + 8 + j * 62; g.fillStyle = i < 0 ? '#dfe7f2' : SH; const y0 = Math.max(DY + 10, y + 8); if (y + FH > y0) g.fillRect(x, y0, 11, y + FH - y0); } if (i >= 0){ g.fillStyle = WH; g.fillRect(X0 - 8, y, X1 - X0 + 16, 10); g.fillStyle = SH; g.fillRect(X0 - 8, y + 10, X1 - X0 + 16, 3); } } }
+    if (k > 0){ g.fillStyle = GR; g.fillRect(X0, DY + dy - 11, X1 - X0, 12); }
+    g.restore();
+    // 型枠と、流し込んだ生コン
+    if (k === 0){ g.fillStyle = GR; g.beginPath(); g.moveTo(X0, DY + 1); fill.forEach((h, i) => g.lineTo(lerp(X0, X1, i / 59), DY + 1 - h)); g.lineTo(X1, DY + 1); g.fill(); }
+    g.fillStyle = YE; g.fillRect(X0 - 8, DY - 15, 7, 25); g.fillRect(X1 + 1, DY - 15, 7, 25); g.fillStyle = DK; g.fillRect(X0 - 8, DY, X1 - X0 + 16, 4); for (let i = 0; i < 12; i++) g.fillRect(X0 + 10 + i * 23.5, DY - 9 , 2, 9);
+    g.fillStyle = DK; g.fillRect(F.l - 2, GY, F.r - F.l + 4, 60);
+    // 車：張り出した脚で地面に踏んばる
+    const lean = clamp((P[5][0] - BX) / 600, 0, 1) * 1.6; g.save(); g.translate(0, lean * .5);
+    line(g, DK, 7, [104, 322], [70, 336]); for (const x of [66, 238]){ g.fillStyle = YE; g.fillRect(x - 5, 318, 10, 30); rr(g, WH, x - 15, 346, 30, 6, 2); } g.fillStyle = YE; g.fillRect(66, 314, 176, 9);
+    rr(g, WH, 52, 300, 250, 16, 3); g.fillStyle = SH; g.fillRect(52, 311, 250, 6); g.beginPath(); g.moveTo(38, 330); g.lineTo(38, 288); g.lineTo(50, 256); g.quadraticCurveTo(52, 250, 60, 250); g.lineTo(94, 250); g.quadraticCurveTo(100, 250, 100, 257); g.lineTo(100, 330); g.closePath(); g.fillStyle = WH; g.fill(); fillP(g, DK, [[54, 260], [80, 260], [80, 286], [45, 286]]); g.fillStyle = YE; g.fillRect(38, 300, 62, 5);
+    for (const x of [72, 212, 252]){ disc(g, '#0b2145', x, 334, 17.5); disc(g, SH, x, 334, 8.5); disc(g, DK, x, 334, 3); } fillP(g, YE, [[272, 296], [318, 288], [310, 322], [284, 322]]); rr(g, SH, 226, 296, 50, 7, 3); rr(g, SH, 226, 306, 50, 7, 3); const pk = inv(0, 1.15, stroke) ; g.fillStyle = DK; g.fillRect(230 + 34 * Math.abs(1 - 2 * pk), 296, 5, 7); g.fillRect(264 - 34 * Math.abs(1 - 2 * pk), 306, 5, 7);
+    rr(g, WH, BX - 15, BY - 4, 30, 26, 3); g.fillStyle = SH; g.fillRect(BX + 4, BY - 4, 11, 26);
+    // 腕：先の節から描き、根元を手前に
+    for (let i = 4; i >= 0; i--) seg(P[i], P[i + 1], WD[i], WD[i] * .74);
+    // 腕に沿う輸送管と、中を進む生コンのふくらみ
+    const pipe = []; for (let i = 0; i < 5; i++){ const a = P[i], b = P[i + 1], n = Math.atan2(b[1] - a[1], b[0] - a[0]) - PI / 2, o = WD[i] * .5 + 3; pipe.push([a[0] + Math.cos(n) * o, a[1] + Math.sin(n) * o], [b[0] + Math.cos(n) * (WD[i] * .37 + 3), b[1] + Math.sin(n) * (WD[i] * .37 + 3)]); } pipe.push(P[5]); g.lineJoin = 'round'; line(g, YE, 4.2, ...pipe);
+    for (const s of slugs){ let d = s.d; for (let i = 1; i < pipe.length; i++){ const [x0, y0] = pipe[i - 1], [x1, y1] = pipe[i], L = Math.hypot(x1 - x0, y1 - y0); if (d < L){ const q0 = Math.max(0, d - 13) / L, q1 = Math.min(1, (d + 13) / L); g.lineCap = 'round'; line(g, YE, 9, [lerp(x0, x1, q0), lerp(y0, y1, q0)], [lerp(x0, x1, q1), lerp(y0, y1, q1)]); g.lineCap = 'butt'; break; } d -= L; } }
+    P.forEach(([x, y], i) => { if (i < 5){ disc(g, DK, x, y, WD[i] * .5); disc(g, YE, x, y, WD[i] * .24); } }); g.restore();
+    if (hose){ g.lineCap = 'round'; g.strokeStyle = DK; g.lineWidth = 7; g.beginPath(); hose.p.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.stroke(); g.lineCap = 'butt'; } for (const d of drops) disc(g, GR, d.x, d.y, d.r);
+    const w = u > POUR[0] - .4 && u < POUR[1] + .4, mx = w && hose ? hose.p[6].x + 17 : lerp(XA, XB, u < 7 ? 0 : 1) + 22; man(mx, DY - Math.min(6, fill[col(mx)] * .5), w ? .7 : 0, t); if (w && hose){ line(g, YE, 3.4, [mx - 3, DY - 24], [hose.p[5].x + 2, hose.p[5].y]); }
+    { const x = Math.max(X0 + 16, mx - 118), on = w && mx > 640; if (on || u >= POUR[1]) { } }
+  };
+}, { label:'ポンプ車の5つの節が根元から順にほどけ、脈打ちながら床にコンクリートを流す', still:9.6 }); }
+
+/* ------------------------------------------------ 9. 跳ね橋（SVG と Web Animations） */
+function bascule(el){
+  const NS = 'http://www.w3.org/2000/svg', id = 'mxb' + Math.random().toString(36).slice(2, 7), box = document.createElement('div'); box.className = 'mx-box mx-m-build-night'; box.setAttribute('role', 'img'); box.setAttribute('aria-label', '夜の跳ね橋。遮断機が下り、おもりが沈んで道が上がり、船が沖へ出ていく');
+  const D = 22, RY = 214, HZ = 262, A = 74, all = [];
+  const mk = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.append(e); return e; };
+  // 秒で書いた表を、1本の時間軸のキーフレームに直す
+  const go = (e, prop, keys, o) => { if (o) e.style.transformOrigin = o; const k = keys.map(([s, v, z]) => ({ offset:s / D, [prop]:v, easing:z || 'linear' })); if (k[0].offset > 0) k.unshift({ ...k[0], offset:0, easing:'linear' }); if (k[k.length - 1].offset < 1) k.push({ ...k[k.length - 1], offset:1 }); all.push(e.animate(k, { duration:D * 1000, iterations:Infinity })); };
+  const IO = 'cubic-bezier(.5,0,.2,1)', HV = 'cubic-bezier(.65,.02,.25,1)', svg = mk('svg', { viewBox:'0 0 900 400', preserveAspectRatio:'xMidYMax slice', width:'100%', height:'100%' });
+  const df = mk('defs', {}, svg); df.innerHTML = `<linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1a3a"/><stop offset=".62" stop-color="#27406f"/><stop offset="1" stop-color="#7a6a86"/></linearGradient><linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#56557a"/><stop offset=".3" stop-color="#1d3059"/><stop offset="1" stop-color="#0a1530"/></linearGradient><radialGradient id="${id}g"><stop offset="0" stop-color="#ffd998" stop-opacity=".62"/><stop offset="1" stop-color="#ffd998" stop-opacity="0"/></radialGradient><linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient><mask id="${id}m"><rect x="0" y="${HZ}" width="900" height="140" fill="url(#${id}f)"/><g class="rip" fill="#000"></g></mask><clipPath id="${id}c"><rect x="0" y="${HZ}" width="900" height="140"/></clipPath>`;
+  const R = rng(6); mk('rect', { width:900, height:HZ + 2, fill:`url(#${id}s)` }, svg);
+  for (let i = 0; i < 60; i++) mk('circle', { cx:(R() * 900).toFixed(1), cy:(R() * 120).toFixed(1), r:(.4 + R() * .8).toFixed(2), fill:'#fff', opacity:(.3 + R() * .5).toFixed(2) }, svg);
+  mk('circle', { cx:450, cy:84, r:26, fill:'#fbeccb' }, svg); mk('circle', { cx:450, cy:84, r:64, fill:`url(#${id}g)`, opacity:.5 }, svg);
+  const shore = (p) => { const g = mk('g', {}, p), r = rng(9); let x = -10; while (x < 910){ const w = 18 + r() * 34, h = 10 + r() * 30 * (Math.abs(x - 450) < 90 ? .25 : 1); mk('rect', { x:x.toFixed(1), y:(HZ - h).toFixed(1), width:w.toFixed(1), height:(h + 1).toFixed(1), fill:'#1b2c52' }, g); for (let k = 0; k < 3; k++) if (r() < .6) mk('rect', { x:(x + 3 + r() * (w - 8)).toFixed(1), y:(HZ - 4 - r() * (h - 6)).toFixed(1), width:2.2, height:2.2, fill:'#ffcf87' }, g); x += w; } };
+  shore(svg); mk('rect', { y:HZ, width:900, height:140, fill:`url(#${id}w)` }, svg);
+  const rip = df.querySelector('.rip'); for (let i = 0; i < 26; i++){ const y = HZ + 4 + i * i * .21 + i * 1.3, r = mk('rect', { x:-60, y:y.toFixed(1), width:1020, height:(1 + i * .13).toFixed(2), rx:1, opacity:.75 }, rip); all.push(r.animate([{ transform:'translateY(0)' }, { transform:`translateY(${(1.5 + i * .16).toFixed(2)}px)` }, { transform:'translateY(0)' }], { duration:2200 + (i % 5) * 340, iterations:Infinity, easing:'ease-in-out', delay:-i * 170 })); }
+  // ---- 時刻の表：警報 → 遮断機 → 止め金 → 橋が開く → 船 → 逆の順
+  const T = { red:1.0, bar:1.9, lock:3.4, up:4.1, open:8.6, ship:6.2, cross:10.6, down:12.6, shut:17.2, free:18.8 };
+  const leafK = (s) => [[T.up - .5, 'rotate(0deg)', 'ease-out'], [T.up, `rotate(${-1.6 * s}deg)`, 'cubic-bezier(.6,0,.3,1)'], [T.open, `rotate(${-A * s}deg)`, 'ease-out'], [T.open + .45, `rotate(${-(A - 1.2) * s}deg)`, 'ease-in-out'], [T.down, `rotate(${-(A - 1.2) * s}deg)`, 'cubic-bezier(.55,0,.35,1)'], [T.shut - .9, `rotate(${-3 * s}deg)`, 'cubic-bezier(.4,0,.8,.6)'], [T.shut, 'rotate(0deg)', 'ease-out'], [T.shut + .14, `rotate(${-.7 * s}deg)`, 'ease-in'], [T.shut + .3, 'rotate(0deg)']];
+  const bridge = (root, live) => {
+    for (const s of [1, -1]){ const px = s > 0 ? 284 : 616, side = mk('g', { transform:s > 0 ? `translate(${px} ${RY})` : `translate(${px} ${RY}) scale(-1 1)` }, root);   // 右側は鏡写し。中では、どちらも左の橋として描く
+      // 陸の道と橋脚。橋脚の窓から、沈むおもりと歯車が見える
+      mk('rect', { x:-300, y:-3, width:236, height:15, fill:'#c9bfa8' }, side); mk('rect', { x:-300, y:9, width:236, height:5, fill:'#7f7a80' }, side); for (let i = 0; i < 3; i++) mk('path', { d:`M${-290 + i * 76} 14 h64 q-32 -2 -32 40 q0 -42 -32 -40`, fill:'#3a4568' }, side);
+      mk('path', { d:'M-88 -4 H26 V60 L32 66 V130 H-94 V66 L-88 60 Z', fill:'#4a5376' }, side); mk('path', { d:'M8 -4 H26 V60 L32 66 V130 H14 V66 L8 60 Z', fill:'#384163' }, side); mk('path', { d:'M-78 6 H10 V44 A62 62 0 0 1 -78 62 Z', fill:'#f0c27a' }, side); mk('path', { d:'M-78 6 H10 V44 A62 62 0 0 1 -78 62 Z', fill:'none', stroke:'#2a3254', 'stroke-width':4 }, side); for (let i = 0; i < 5; i++) mk('rect', { x:-88 + (i % 2) * 14, y:76 + i * 10, width:100, height:1.6, fill:'#3a4467' }, side);
+      const lf = mk('g', {}, side); go(lf, 'transform', leafK(1), '0px 0px');
+      // 動く橋：道・下の桁・骨組み・街灯、うしろ側に歯のついた弧とおもり
+      mk('path', { d:'M-66 2 L-8 -4 L0 40 A40 40 0 0 1 -38 13 L-66 26 Z', fill:'#8c3b36' }, lf); mk('rect', { x:-76, y:0, width:34, height:32, rx:3, fill:'#262c49' }, lf); mk('rect', { x:-70, y:6, width:22, height:20, rx:1, fill:'#39426a' }, lf);
+      let teeth = ''; for (let i = 0; i <= 17; i++){ const a = (88 + i * 5.6) * PI / 180; teeth += `M${(Math.cos(a) * 38).toFixed(1)} ${(Math.sin(a) * 38).toFixed(1)}L${(Math.cos(a) * 43).toFixed(1)} ${(Math.sin(a) * 43).toFixed(1)}`; } mk('path', { d:teeth, stroke:'#8c3b36', 'stroke-width':2.4 }, lf);
+      mk('path', { d:'M-8 -3 H166 V7 L40 24 L0 26 Z', fill:'#d84b3c' }, lf); mk('path', { d:'M-60 -4 H166 V2 H-60 Z', fill:'#f3e6c8' }, lf); let tr = 'M8 21'; for (let i = 1; i < 11; i++) tr += `L${8 + i * 15} ${i % 2 ? 5 : (23 - i * 1.35).toFixed(1)}`; mk('path', { d:tr, fill:'none', stroke:'#8c2f2a', 'stroke-width':2.2 }, lf);
+      mk('path', { d:'M-4 -15 H164 M10 -15 V-3 M36 -15 V-3 M62 -15 V-3 M88 -15 V-3 M114 -15 V-3 M140 -15 V-3 M163 -15 V-3', stroke:'#f3e6c8', 'stroke-width':1.3, fill:'none' }, lf); for (const x of [36, 88, 140]){ mk('circle', { cx:x, cy:-30, r:19, fill:`url(#${id}g)` }, lf); mk('path', { d:`M${x} -4 V-28`, stroke:'#f3e6c8', 'stroke-width':1.8 }, lf); mk('circle', { cx:x, cy:-30, r:3.1, fill:'#ffe9b8' }, lf); }
+      const pin = mk('rect', { x:s > 0 ? 156 : 170, y:1, width:s > 0 ? 18 : 1, height:4.5, rx:1, fill:'#ffe9b8' }, lf); if (s > 0) go(pin, 'transform', [[T.lock, 'translateX(0px)', IO], [T.lock + .6, 'translateX(-20px)'], [T.shut + .5, 'translateX(-20px)', IO], [T.shut + 1.1, 'translateX(0px)']]);
+      mk('circle', { r:8.5, fill:'#262c49' }, side); mk('circle', { r:3.4, fill:'#f3e6c8' }, side);
+      // 小歯車：弧の歯車との半径の比（40:9）だけ速く、逆に回る
+      const wh = mk('g', { transform:'translate(-34.5 35.4)' }, side), gw = mk('g', {}, wh), ra = 40 / 9; mk('circle', { r:9, fill:'#262c49' }, gw); for (let i = 0; i < 9; i++) mk('rect', { x:-1.5, y:-11.5, width:3, height:5, fill:'#262c49', transform:`rotate(${i * 40})` }, gw); mk('circle', { r:3, fill:'#f0c27a' }, gw); mk('rect', { x:-1, y:-7, width:2, height:5, fill:'#f0c27a' }, gw); go(gw, 'transform', leafK(1).map(([a, v, z]) => [a, `rotate(${(-parseFloat(v.slice(7)) * ra).toFixed(1)}deg)`, z]), '0px 0px');
+      // 塔・信号・遮断機
+      mk('path', { d:'M-84 -4 V-86 L-74 -98 L-64 -86 V-4 Z', fill:'#5b658b' }, side); mk('path', { d:'M-70 -4 V-91 L-64 -86 V-4 Z', fill:'#454f75' }, side); mk('path', { d:'M-90 -84 H-58 L-74 -116 Z', fill:'#d84b3c' }, side); for (const y of [-72, -52]) mk('rect', { x:-79, y, width:7, height:11, rx:3.5, fill:'#ffd58a' }, side); const sg = mk('g', { transform:'translate(-112 -4)' }, side); mk('path', { d:'M0 0 V-34', stroke:'#f3e6c8', 'stroke-width':2.4 }, sg); mk('rect', { x:-7, y:-46, width:14, height:15, rx:4, fill:'#141c36' }, sg);
+      const lamp = mk('circle', { cx:0, cy:-38.5, r:4.6, fill:'#64d2a0' }, sg), lampR = mk('circle', { cx:0, cy:-38.5, r:4.6, fill:'#ff4a3a' }, sg), hal = mk('circle', { cx:0, cy:-38.5, r:20, fill:'#ff4a3a' }, sg), bl = []; for (let i = 0; i < 40; i++){ const q = T.red + i * .5; if (q < T.bar + 2.2) bl.push([q, i % 2 ? .25 : 1, 'steps(1,end)']); } bl.push([T.bar + 2.4, 1], [T.free, 1, 'steps(1,end)'], [T.free + .01, 0]); go(lampR, 'opacity', [[0, 0, 'steps(1,end)'], ...bl]); go(hal, 'opacity', [[0, 0, 'steps(1,end)'], ...bl.map(([a, v, z]) => [a, v * .2, z])]);
+      const bar = mk('g', { transform:'translate(-104 -8)' }, side), arm = mk('g', {}, bar); for (let i = 0; i < 5; i++) mk('rect', { x:i * 9, y:-2, width:9, height:4, fill:i % 2 ? '#f3e6c8' : '#d84b3c' }, arm); mk('rect', { x:-10, y:-4, width:10, height:8, fill:'#262c49' }, arm); mk('rect', { x:-3, y:-3, width:6, height:12, fill:'#262c49' }, bar);
+      go(arm, 'transform', [[0, 'rotate(-82deg)'], [T.bar, 'rotate(-82deg)', 'cubic-bezier(.5,0,.6,1)'], [T.bar + 1.2, 'rotate(2deg)', 'ease-out'], [T.bar + 1.4, 'rotate(-3deg)', 'ease-in-out'], [T.bar + 1.65, 'rotate(0deg)'], [T.free - .9, 'rotate(0deg)', IO], [T.free + .3, 'rotate(-84deg)', 'ease-in-out'], [T.free + .6, 'rotate(-82deg)']], '0px 0px'); }
+  };
+  // 車のあかり：渡り切る→止まって待つ→渡る
+  const cars = (p) => { for (const [dir, x0, c] of [[1, -20, '#e8d9b5'], [-1, 920, '#9fb6d8']]) for (let i = 0; i < 2; i++){ const g = mk('g', {}, p), s = dir, stop = dir > 0 ? 146 - i * 44 : 754 + i * 44, y = RY - 4; mk('path', { d:`M${-16 * s} 0 V-8 L${-10 * s} -9 L${-6 * s} -15 H${6 * s} L${11 * s} -9 L${16 * s} -7 V0 Z`, fill:c }, g); mk('path', { d:`M${-4 * s} -13 H${5 * s} L${8 * s} -9 H${-7 * s} Z`, fill:'#141c36' }, g); mk('path', { d:`M${16 * s} -6 L${58 * s} -11 V1 Z`, fill:'#ffe9b8', opacity:.3 }, g); mk('circle', { cx:-9, cy:0, r:3.6, fill:'#0b1226' }, g); mk('circle', { cx:9, cy:0, r:3.6, fill:'#0b1226' }, g); const br = mk('circle', { cx:-15 * s, cy:-5, r:2.6, fill:'#ff4a3a' }, g); go(br, 'opacity', [[0, .3], [1.6 + i * .3, 1], [T.free + .4 + i * .3, 1], [T.free + .5 + i * .3, .3]]); const X = (x) => `translate(${x}px,${y}px)`, far = dir > 0 ? 960 + i * 60 : -60 - i * 60; go(g, 'transform', [[0, X(x0 - i * 60 * s), 'cubic-bezier(.2,.6,.4,1)'], [2.5 + i * .4, X(stop)], [T.free + .5 + i * .35, X(stop), 'cubic-bezier(.45,0,.8,.8)'], [D - .05, X(far)]]); } };
+  // 船（うしろ姿）。水平線の1点へ向かって小さくなる
+  const ship = (p, front) => { const g = mk('g', {}, p), b = mk('g', {}, g); mk('path', { d:'M-56 4 Q-60 -22 -58 -36 H58 Q60 -22 56 4 Q30 14 0 14 Q-30 14 -56 4 Z', fill:'#e9eef2' }, b); mk('path', { d:'M-57.6 -10 Q-58 0 -56 4 Q-30 14 0 14 Q30 14 56 4 Q58 0 57.6 -10 Z', fill:'#c23b30' }, b); mk('path', { d:'M20 -36 H58 Q60 -22 56 4 Q40 11 20 13 Z', fill:'#0d1a3a', opacity:.18 }, b); mk('rect', { x:-40, y:-62, width:80, height:27, rx:3, fill:'#f7f1e2' }, b); mk('rect', { x:-27, y:-84, width:54, height:23, rx:3, fill:'#dfe4ea' }, b); mk('rect', { x:-13, y:-108, width:26, height:25, rx:3, fill:'#d84b3c' }, b); mk('rect', { x:-13, y:-98, width:26, height:5, fill:'#f7f1e2' }, b); for (let i = 0; i < 6; i++) mk('rect', { x:-35 + i * 12.2, y:-54, width:8, height:9, rx:1.5, fill:'#ffcf7d' }, b); for (let i = 0; i < 3; i++) mk('rect', { x:-20 + i * 14.6, y:-78, width:11, height:9, rx:1.5, fill:'#ffcf7d' }, b); mk('path', { d:'M0 -108 V-146 M-12 -128 H12', stroke:'#f3e6c8', 'stroke-width':2.4 }, b); mk('circle', { cx:0, cy:-147, r:3.4, fill:'#fff' }, b); mk('circle', { cx:0, cy:-147, r:17, fill:`url(#${id}g)` }, b); for (let i = 0; i < 7; i++) mk('circle', { cx:-42 + i * 14, cy:-24, r:2.7, fill:'#27406f' }, b); mk('path', { d:'M-70 13 Q-34 4 0 16 Q34 4 70 13 Q38 27 0 21 Q-38 27 -70 13 Z', fill:'#cfdbe8', opacity:.75 }, b);
+    all.push(b.animate([{ transform:'rotate(-.9deg) translateY(0)' }, { transform:'rotate(.9deg) translateY(1.5px)' }, { transform:'rotate(-.9deg) translateY(0)' }], { duration:3600, iterations:Infinity, easing:'ease-in-out' }));
+    const at = (k) => `translate(450px,${(HZ + 62 * k).toFixed(1)}px) scale(${k.toFixed(3)})`, ks = [[T.ship, 5.4], [7.4, 3.5], [8.6, 2.3], [9.6, 1.52], [T.cross, 1.06], [12, .72], [13.6, .47], [15.6, .29], [18.4, .16], [20.4, .11]]; go(g, 'transform', ks.map(([t, k]) => [t, at(k)])); g.style.transformOrigin = '0 0'; go(g, 'opacity', front ? [[0, 0, 'steps(1,end)'], [T.ship, 1, 'steps(1,end)'], [T.cross, 0]] : [[0, 0, 'steps(1,end)'], [T.cross, 1], [18.4, 1], [20.4, 0]]); };
+  const refl = mk('g', { 'clip-path':`url(#${id}c)` }, svg), rm = mk('g', { mask:`url(#${id}m)` }, refl), rf = mk('g', { transform:`translate(0 ${HZ * 2 + 34}) scale(1 -1)` }, rm); bridge(rf); mk('ellipse', { cx:450, cy:HZ + 40, rx:16, ry:70, fill:'#fbeccb', opacity:.16 }, svg);
+  const wake = mk('path', { d:`M450 ${HZ + 2} L395 400 H505 Z`, fill:'#cfdbe8' }, svg); go(wake, 'opacity', [[8, 0], [11, .2], [16, .12], [20, 0]]);
+  ship(svg, false); bridge(svg); cars(svg); ship(svg, true); box.append(svg); el.append(box);
+  if (MX.still()){ let on = false; all.forEach(a => { a.pause(); a.currentTime = 11400; }); const b = document.createElement('button'); b.type = 'button'; b.className = 'mx-play'; b.textContent = '▶ 動かす'; b.onclick = () => { on = !on; all.forEach(a => on ? a.play() : a.pause()); b.textContent = on ? '❚❚ 止める' : '▶ 動かす'; }; box.append(b); }
+  return () => all.forEach(a => a.cancel());
+}
 
 TABS.push({ id:'build', label:'建設機械', icon:'⚙', intro:'試作', sections:[{ title:'試作', layout:'cards lg', items:[
 { name:'油圧ショベルの掘る動き', en:'Excavator', desc:'試作', wide:true, h:400, init:excavator },
@@ -463,5 +571,7 @@ TABS.push({ id:'build', label:'建設機械', icon:'⚙', intro:'試作', sectio
 { name:'ミキサー車', en:'x', desc:'試作', wide:true, h:400, init:mixer },
 { name:'シールド', en:'x', desc:'試作', wide:true, h:440, init:shield },
 { name:'圧砕機', en:'x', desc:'試作', h:420, init:crusher },
+{ name:'ポンプ車', en:'x', desc:'試作', wide:true, h:420, init:pump },
+{ name:'跳ね橋', en:'x', desc:'試作', wide:true, h:420, init:bascule },
 ] }] });
 })();
