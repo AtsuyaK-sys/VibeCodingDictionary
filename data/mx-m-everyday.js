@@ -92,7 +92,7 @@ function pen(S){
     tt += dt; user = Math.max(0, user - dt); if (!user && tt > 2.5) press();
     pl = track([[0, -.15], [.55, .95, ease.inOutQuad], [.78, .95], [1.2, -.15, ease.inOutCubic]], tt);
     // しくみ：回転子は、筒のふちとノック棒の歯のうち高い方に押し返される。斜面の下り側が空いていれば、すべって回る
-    const sup = (a) => Math.max(E(a), pl + Tm(a)); for (let i = 0; i < 8; i++){ const n = ps + 430 * dt / 8; const lim = Math.ceil((ps + 1e-4) / 30) * 30; const q = Math.min(n, lim); if (sup(ps + .01) <= Math.max(d, sup(ps)) + 1e-3 && (q === lim ? true : true)) ps = q; else break; if (Math.abs(ps - Math.round(ps / 30) * 30) < 1e-5) ps = Math.round(ps / 30) * 30; }
+    const sup = (a) => Math.max(E(a), pl + Tm(a)); for (let i = 0; i < 8; i++){ const n = ps + 430 * dt / 8; const lim = Math.ceil((ps + 1e-4) / 30) * 30; const q = Math.min(n, lim); if (sup(ps + .01) <= Math.max(d, sup(ps)) + 1e-3) ps = q; else break; if (Math.abs(ps - Math.round(ps / 30) * 30) < 1e-5) ps = Math.round(ps / 30) * 30; }
     d = Math.max(sup(ps), d - 9 * dt);
   };
   S.frame = () => { knock.position.x = pl; rot.position.x = d; rot.rotation.x = ps * D; ref.position.x = d; const x0 = .52 + d; spring.position.x = x0; spring.scale.y = 2.9 - x0; };
@@ -140,7 +140,7 @@ function lock(S, ctl){
 const STOPS = ['1.4', '2', '2.8', '4', '5.6', '8', '11', '16'];
 function iris(S, ctl, setSlider){
   const { g, w, h } = S, nar = w < 560, N = 9, ri = .8, ww = .42, RP = 1.0, SPAN = 2.75;
-  const R = nar ? Math.min(w * .3, h * .235) : Math.min(h * .36, w * .19), lx = nar ? w * .5 : w * .235, ly = nar ? h * .725 : h * .5;
+  const R = nar ? Math.min(w * .3, h * .192) : Math.min(h * .36, w * .19), lx = nar ? w * .5 : w * .235, ly = nar ? h * .722 : h * .5;
   const pr = nar ? { x:w * .06, y:h * .05, w:w * .88, h:h * .4 } : { x:w * .47, y:h * .085, w:w * .485, h:h * .83 };
   // 開きの半径 a（0.8 が開放）から、羽根の回る角度を求める。穴は「9つの円の重なり」
   const angOf = (a) => 2 * Math.asin(clamp((ri - a) / (2 * RP), 0, 1)), ctr = (i, al) => { const p = i / N * TAU, px = Math.cos(p), py = Math.sin(p), c = Math.cos(al), s = Math.sin(al); return [px - (px * c - py * s), py - (px * s + py * c)]; };
@@ -151,7 +151,7 @@ function iris(S, ctl, setSlider){
     for (let i = 0, x = -10; x < pw + 20; i++){ const bw = ph * (.1 + rd() * .16), bh = ph * (.1 + rd() * .3); q.fillStyle = ['#20232b', '#292731', '#181c24'][i % 3]; q.fillRect(x, ph * .61 - bh, bw, bh); q.beginPath(); q.moveTo(x - 4, ph * .61 - bh); q.lineTo(x + bw / 2, ph * .61 - bh - ph * .05); q.lineTo(x + bw + 4, ph * .61 - bh); q.fill(); for (let a = x + 5; a < x + bw - 5; a += ph * .042) for (let b = ph * .61 - bh + 6; b < ph * .59; b += ph * .06) if (rd() < .42){ q.fillStyle = rd() < .7 ? '#e8a95c' : '#f3d59a'; q.fillRect(a, b, ph * .017, ph * .026); } x += bw + 3; } }
   const lv = [base]; for (let i = 1; i < 6; i++){ const c = mk(pw >> i, ph >> i), k = c.getContext('2d'); k.imageSmoothingQuality = 'high'; k.drawImage(lv[i - 1], 0, 0, c.width, c.height); lv.push(c); }
   const lamps = []; for (let i = 0; i < 15; i++){ const u = i / 14; lamps.push({ x:u, y:.2 + .16 * Math.sin(PI * mod(u * 2, 1)), c:'255,196,104', d:.8, s:1.1 }); } for (let i = 0; i < 20; i++) lamps.push({ x:rd(), y:.42 + rd() * .2, c:['255,138,72', '255,214,150', '196,222,214', '232,92,66'][i % 4], d:1, s:.75 + rd() * .4 });
-  const auto = [[0, 0], [1, 0]]; let sp = new Spring(0, 7, .42), idx = 0, tt = .3, dir = 1, user = 0; sp.x = 0;
+  let sp = new Spring(0, 7, .42), idx = 0, tt = .3, dir = 1, user = 0; sp.x = 0;
   S.set = (v) => { user = 4; sp.to = v; idx = Math.round(v); };
   S.box.style.touchAction = 'pan-y'; let d0 = null; S.box.addEventListener('pointerdown', () => { d0 = [S.ptr.px, sp.to]; });
   S.sim = (dt) => {
@@ -223,7 +223,8 @@ function escalator(S){
   const steps = [...Array(n)].map((_, i) => { const q = E('g'), c = i === 0 ? OR : INK, k = K; E('path', { d:`M${-.385 * k} ${-.11 * k}H${.02 * k}V${-.055 * k}H${.0 * k}Q${.012 * k} ${.03 * k} ${-.03 * k} ${.1 * k}L${-.06 * k} ${.1 * k}L${-.05 * k} ${-.04 * k}H${-.31 * k}L${-.3 * k} ${.2 * k}H${-.36 * k}Z`, fill:c }, q); E('path', { d:`M${-.05 * k} ${.02 * k}L${-.33 * k} ${.19 * k}`, stroke:c, 'stroke-width':k * .035 }, q); E('circle', { cx:0, cy:0, r:k * .058, fill:PAPER, stroke:OR, 'stroke-width':k * .03 }, q); E('circle', { cx:-bz[0] * k, cy:-bz[1] * k, r:k * .048, fill:PAPER, stroke:MID, 'stroke-width':k * .03 }, q); return q; });
   // 手すりと人
   const rail = pts.slice(0, 32).map(p => [p[0], p[1] + .98]); for (let i = 1; i <= 10; i++){ const a = i / 10 * PI * .92; rail.unshift([x0 - .12 - Math.sin(a) * .3, .68 + Math.cos(a) * .3]); rail.push([xb + flat + .12 + Math.sin(a) * .3, rise + .68 + Math.cos(a) * .3]); } const RD = path(rail), glass = path([[x0 - .1, .1], ...pts.slice(0, 32).map(p => [p[0], p[1] + .12]), [xb + flat + .1, rise + .12]]) + 'L' + [...rail].reverse().map(p => X(p[0]) + ' ' + Y(p[1])).join('L') + 'Z';
-  E('path', { d:glass, fill:'#ffffff', opacity:.34 }); const folk = E('g'); E('path', { d:RD, fill:'none', stroke:INK, 'stroke-width':K * .085, 'stroke-linecap':'round' }); const dash = E('path', { d:RD, fill:'none', stroke:MID, 'stroke-width':K * .022, 'stroke-dasharray':`${K * .1} ${K * .5}` });
+  const E0 = (n, a) => { const e = E(n, a); svg.insertBefore(e, steps[0]); return e; }; E0('path', { d:glass, fill:'#ffffff', opacity:.34 }); E0('path', { d:RD, fill:'none', stroke:INK, 'stroke-width':K * .085, 'stroke-linecap':'round' }); const dash = E0('path', { d:RD, fill:'none', stroke:MID, 'stroke-width':K * .022, 'stroke-dasharray':`${K * .1} ${K * .5}` });
+  for (const [a, b, y] of [[-.1, x0 + .1, 0], [xb + flat - .22, W + .1, rise]]) E('rect', { x:X(a), y:Y(y + .125), width:(b - a) * K, height:K * .05, fill:INK }); const folk = E('g');
   const man = (o) => { const q = E('g', {}, folk), s = K * o.h, leg = () => E('path', { fill:'none', stroke:o.leg, 'stroke-width':s * .085, 'stroke-linecap':'round', 'stroke-linejoin':'round' }, q), l2 = leg(), l1 = leg(), t = E('g', {}, q); if (o.bag) E('path', { d:`M${s * .16} ${-s * .52}h${s * .17}v${s * .2}h${-s * .17}z`, fill:OR }, t); E('path', { d:o.coat ? `M${-s * .1} ${-s * .8}Q${s * .02} ${-s * .86} ${s * .1} ${-s * .8}L${s * .16} ${-s * .34}H${-s * .16}Z` : `M${-s * .11} ${-s * .8}Q0 ${-s * .85} ${s * .1} ${-s * .8}L${s * .1} ${-s * .44}H${-s * .11}Z`, fill:o.c }, t); E('circle', { cx:s * .015, cy:-s * .92, r:s * .075, fill:'#e9b48c' }, t); E('path', { d:`M${-s * .075} ${-s * .9}A${s * .085} ${s * .085} 0 0 1 ${s * .08} ${-s * .965}Q${s * .02} ${-s * .94} ${-s * .02} ${-s * .9}Q${-s * .05} ${-s * .86} ${-s * .075} ${-s * .9}`, fill:o.hair }, t); E('path', { d:`M${-s * .01} ${-s * .75}L${s * .05} ${-s * .6}L${s * .17} ${-s * .57}`, fill:'none', stroke:o.arm, 'stroke-width':s * .065, 'stroke-linecap':'round', 'stroke-linejoin':'round' }, t); let bl; if (o.bal){ bl = { l:E('path', { fill:'none', stroke:INK, 'stroke-width':1 }, t), b:E('ellipse', { rx:s * .14, ry:s * .17, fill:OR }, t) }; } return { q, l1, l2, t, s, o, bl, sw:0 }; };
   const V = .5, people = [{ k:3, h:1.12, c:INK, arm:'#2c6365', leg:'#33302e', hair:'#33302e', coat:true, bag:true }, { k:Math.round(n * .27) + 1, h:.86, c:'#e9b44c', arm:'#d79c2f', leg:INK, hair:'#6b3d22', bal:true }, { k:Math.round(n * .8), h:1.02, c:'#7fa79b', arm:'#6a9387', leg:'#6b3d22', hair:'#33302e', coat:true }, { k:Math.round(n * .9), h:1.16, c:'#c9573a', arm:'#b04a30', leg:INK, hair:'#d8b06a', bag:true }, { k:Math.round(n * .55), h:1.2, c:'#9a5a3c', arm:'#83482e', leg:'#33302e', hair:'#55504a', coat:false }].map(o => man(o));
   const onS = .55 / P, S1 = sTop - .28;
@@ -248,7 +249,7 @@ function zipper(S){
   const lo = w * (w < 560 ? .2 : .12), hi = w * (w < 560 ? .84 : .9);
   S.sim = (dt) => {
     let to; if (S.ptr.down){ user = 1.6; to = clamp(S.ptr.px - gx, lo, hi); } else { user -= dt; if (user > 0) to = x; else { tt += dt; } }
-    const px = x; if (user > 0){ x += (to - x) * Math.min(1, dt * 18); tt = -1; } else { if (tt < 0 && tt > -1.01 && S._r === undefined) S._r = 1; const T = 6.4, u = mod(tt, T); const go = track([[0, .2], [.3, .2], [1.0, .52, ease.inOutQuad], [1.35, .5, ease.linear], [2.1, 1, ease.inOutQuad], [3.1, 1], [3.9, .62, ease.inOutQuad], [4.2, .63, ease.linear], [5.2, 0, ease.inOutCubic], [5.7, 0], [6.4, .2, ease.inOutQuad]], u); const goal = lerp(lo, hi, go); x += (goal - x) * Math.min(1, dt * 14); }
+    const px = x; if (user > 0){ x += (to - x) * Math.min(1, dt * 18); tt = -1; } else { const T = 6.4, u = mod(tt, T); const go = track([[0, .2], [.3, .2], [1.0, .52, ease.inOutQuad], [1.35, .5, ease.linear], [2.1, 1, ease.inOutQuad], [3.1, 1], [3.9, .62, ease.inOutQuad], [4.2, .63, ease.linear], [5.2, 0, ease.inOutCubic], [5.7, 0], [6.4, .2, ease.inOutQuad]], u); const goal = lerp(lo, hi, go); x += (goal - x) * Math.min(1, dt * 14); }
     v = lerp(v, (x - px) / dt, .3); op.to = clamp(v / (900 * k), -.5, .5); op.step(dt); const want = clamp(v / (260 * k), -1, 1); tv += ((Math.abs(v) > 14 * k ? Math.sign(v) - tab : Math.sign(tab || 1) - tab) * 130 - tv * 15) * dt; tab = clamp(tab + tv * dt, -1.05, 1.05);
   };
   // 歯の列の開き。スライダーの前（右）では離れ、通り道の中で寄って、後ろ（左）ではかみ合う
@@ -336,7 +337,7 @@ function piano(S){
   const slab = (pts, d, mat, p) => { const s = new T.Shape(); pts.forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); const g = new T.ExtrudeGeometry(s, { depth:d, bevelEnabled:true, bevelSize:.008, bevelThickness:.008, bevelSegments:2 }); g.translate(0, 0, -d / 2); return S.add(g, mat, p); };
   const keys = [...Array(N)].map((_, i) => { const b = isB[i], z = Z(i), k = S.group(G), hits = []; k.position.z = z; S.box3(4.0 - (b ? .1 : 0), .2, D * .84, spruce, .015, k).position.set(.52, 0, 0);
     if (b) hits.push(S.box3(.98, .27, D * .72, ebony, .05, k)), hits[0].position.set(-1.0, .2, 0); else { const zc = (3 - wi) * W - z, f = S.box3(.98, .16, W * .93, ivory, .025, k); f.position.set(-2.04, .06, zc); const r = S.box3(1.12, .16, D * .9, ivory, .02, k); r.position.set(-1.0, .06, 0); hits.push(f, r); wi++; }
-    const cap = S.cyl(.05, .14, brass, 16, k); cap.position.set(1.25, .16, 0); const bc = S.box3(.05, .62, D * .5, steel, .01, k); bc.position.set(2.36, .36, 0); bc.rotation.z = -.12; const bf = S.box3(.1, .3, D * .7, red, .03, k); bf.position.set(2.33, .72, 0); bf.rotation.z = -.12;
+    const cap = S.cyl(.045, .44, brass, 16, k); cap.position.set(1.25, .31, 0); const bc = S.box3(.05, .62, D * .5, steel, .01, k); bc.position.set(2.36, .36, 0); bc.rotation.z = -.12; const bf = S.box3(.1, .3, D * .7, red, .03, k); bf.position.set(2.33, .72, 0); bf.rotation.z = -.12;
     const wp = S.group(G); wp.position.set(...WP, z); S.box3(1.5, .13, D * .6, maple, .02, wp).position.set(-.72, 0, 0); S.box3(.18, .14, D * .55, red, .02, wp).position.set(-.88, -.1, 0); const jk = S.group(wp); jk.position.set(-1.38, .06, 0); slab([[-.05, 0], [.06, 0], [.045, .5], [-.035, .5]], D * .4, brass, jk); slab([[0, -.02], [0, .07], [-.28, .07], [-.28, -.0]], D * .34, brass, jk);
     const hm = S.group(G); hm.position.set(...PH, z); const sh = S.cyl(.034, SH, maple, 12, hm); sh.rotation.z = PI / 2; sh.position.x = SH / 2; const kn = S.cyl(.075, D * .55, red, 18, hm); kn.rotation.x = PI / 2; kn.position.set(KN, -.075, 0); slab([[SH - .07, -.2], [SH + .09, -.26], [SH + .07, .16], [SH - .05, .16]], D * .5, maple, hm);
     { const s = new T.Shape(); s.moveTo(-.085, 0); s.bezierCurveTo(-.2, .12, -.13, .36, 0, .4); s.bezierCurveTo(.13, .36, .2, .12, .085, 0); s.closePath(); const a = new T.ExtrudeGeometry(s, { depth:D * .52, bevelEnabled:true, bevelSize:.012, bevelThickness:.012, bevelSegments:2, curveSegments:16 }); a.translate(SH, .1, -D * .26); S.add(a, felt, hm); const s2 = new T.Shape(); s2.moveTo(-.055, 0); s2.quadraticCurveTo(-.08, .13, 0, .2); s2.quadraticCurveTo(.08, .13, .055, 0); const c = new T.ExtrudeGeometry(s2, { depth:D * .56, bevelEnabled:false }); c.translate(SH, .11, -D * .28); S.add(c, red, hm); }
@@ -370,7 +371,7 @@ function piano(S){
 function washer(S, ctl){
   const { g, w, h } = S, Q = Math.min(w, h) * .47, cx0 = w / 2, cy0 = h / 2, R = Q * .66, GAP = Q * .105, rd = rng(12), F0 = 1.35, Z0 = .085;
   const cols = [['#d9563f', '#f5e9d8'], ['#2f4f6f', '#dfe8ea'], ['#e8b13f', null], ['#f6f1e6', '#7fa8b4'], ['#5f8f7b', null], ['#d9563f', null], ['#f6f1e6', null], ['#2f4f6f', null]];
-  const items = cols.map(([c, st], i) => { const n = 9, sz = .9 + rd() * .35; return { c, st, m:sz * sz, a:0, home:i / 8 * TAU + (rd() - .5) * .3, clump:.35 + (i - 3.5) * .27, r:.62, sz, rot:rd() * TAU, pts:[...Array(n)].map((_, j) => .78 + rd() * .42), fold:rd() * TAU }; });
+  const items = cols.map(([c, st], i) => { const n = 9, sz = .9 + rd() * .35; return { c, st, m:sz * sz, home:i / 8 * TAU + (rd() - .5) * .3, clump:.35 + (i - 3.5) * .27, a:.35 + (i - 3.5) * .27, r:.5 + .1 * Math.sin(i * 2.4), sz, rot:rd() * TAU, pts:[...Array(n)].map((_, j) => .78 + rd() * .42), fold:rd() * TAU }; });
   let ang = 0, om = 0, x = 0, y = 0, vx = 0, vy = 0, tt = 0, ph = 'load', hits = 0, con = 0, spread = 0, shake = 0, sv = 0, stir = 0, dry = 0, pmode = 0; const drops = [...Array(90)].map(() => ({ on:false }));
   const go = (p) => { ph = p; tt = 0; hits = 0; con = 0; };
   S.sim = (dt) => {
@@ -415,15 +416,85 @@ function washer(S, ctl){
   };
 }
 
-TABS.push({ id:'everyday', label:'身近な機械', icon:'☂', intro:'毎日さわっているのに、中を見たことがない道具の動き。', sections:[{ title:'手で動かす道具', layout:'cards lg', items:[
-{ name:'傘', en:'Umbrella', desc:'x', wide:true, h:390, init:(el) => MX.view3(el, umbrella, { cam:[.3, -.6, 11.5], target:[-.05, .16, 0], fov:22.5, fit:1.05, orbit:false, sun:2.7, sunAt:[-3.5, 5.5, 8], shadow:5, env:.5, still:3, bg:'#e6ddd0', label:'傘' }) },
-{ name:'ペン', en:'Pen', desc:'x', wide:true, h:340, init:(el) => MX.view3(el, pen, { cam:[-1.6, 3.4, 11], target:[.38, .02, 0], fov:15.5, fit:2.25, orbit:true, floor:.16, sunAt:[-3, 8, 5], env:.6, still:1.4, bg:'linear-gradient(#dfe6df,#cfd9d2)', label:'pen' }) },
-{ name:'錠前', en:'Lock', desc:'x', wide:true, h:350, init:(el) => { let c; const off = MX.view3(el, (S) => lock(S, () => c), { cam:[-1.9, 2.6, 8.8], target:[-.5, 1.3, 0], fov:20, fit:1.9, orbit:false, sunAt:[-3, 6, 6], env:.6, floor:.3, still:3.6, bg:'linear-gradient(#3f5a4b,#2f463a)', label:'lock' }); c = MX.panel(el, [['k', 'かぎ', ['交互に', '合うかぎ', 'ちがうかぎ'], 0]]); return off; } },
-{ name:'絞り羽根', en:'Iris', desc:'x', wide:true, h:400, init:(el) => { let c, st; const off = MX.view2(el, (S) => { st = S; iris(S, () => c, (v) => { const i = el.querySelector('.mx-ctl input'); i.value = v; c.v = v; el.querySelector('.mx-ctl output').textContent = 'f/' + STOPS[v]; }); }, { still:2.6, bg:'#2c2622', label:'絞り' }); c = MX.panel(el, [['v', 'しぼり', 0, 7, 1, 0, v => 'f/' + STOPS[v]]], (x) => st && st.set(x.v)); return off; } },
-{ name:'エスカレーター', en:'Escalator', desc:'x', wide:true, h:400, init:(el) => MX.view2(el, escalator, { still:3, bg:'#f4ead6', label:'esc' }) },
-{ name:'ファスナー', en:'Zipper', desc:'x', wide:true, h:300, init:(el) => MX.view2(el, zipper, { still:1.2, bg:'#e0705a', label:'zip' }) },
-{ name:'ミシン', en:'Sew', desc:'x', h:400, init:(el) => MX.view2(el, sewing, { still:1.35, bg:'#efe6d6', label:'sew' }) },
-{ name:'洗濯機', en:'Washer', desc:'x', h:400, init:(el) => { let c = { k:0 }; const off = MX.view2(el, (S) => washer(S, () => c), { still:3.4, bg:'#c3d4d3', label:'wash' }); c = MX.panel(el, [['k', '洗濯物の入れ方', ['おまかせ', '片寄ったまま', '広げて入れる'], 0]]); return off; } },
-{ name:'ピアノ', en:'Piano', desc:'x', wide:true, h:400, init:(el) => MX.view3(el, piano, { cam:[-2.6, 3.7, 10.2], target:[1.02, .98, 0], fov:24, fit:1.55, orbit:false, shadow:5, sunAt:[-4, 7, 5], env:.5, still:1.1, bg:'linear-gradient(#8d7a6c,#4d4039)', label:'piano' }) },
+TABS.push({ id:'everyday', label:'身近な機械', icon:'☂', intro:'毎日さわっているのに、中を見たことがない道具の動きです。どれも、しくみを計算して動かしています。押す・引く・回すと、手ごたえの変わる所が分かります。', sections:[
+{ title:'手で押す・引く道具', layout:'cards lg', items:[
+{ name:'傘がぱんと開く骨組み', en:'Umbrella opening', wide:true, h:390, tags:['3D', '布', '張る', '触れる'],
+  desc:'柄にそって輪を押し上げると、支えの棒が8本の骨を外へ押し広げます。途中まではふわりと軽く、最後に布が張る所で重くなり、そこを越えると「ぱん」と開き切って骨がしなります。力をためてから一気に広がる登場や、メニューを開く動きの手本になります。',
+  init:(el) => MX.view3(el, umbrella, { cam:[.3, -.6, 11.5], target:[-.05, .16, 0], fov:22.5, fit:1.05, orbit:false, sun:2.7, sunAt:[-3.5, 5.5, 8], shadow:5, env:.5, still:3, bg:'#e6ddd0', label:'からし色の傘を下から見上げた図。柄の輪が上がると、骨と布が広がる' }),
+  recipe:[['押し上げる', '0.95秒で8割まで・ease-in-out（2乗）'], ['開き切る', 'ばね 2.9Hz・減衰比 0.24（少し行き過ぎて揺れる）'], ['骨のしなり', '開きの66%から始まり、先端で約47度'], ['閉じる', '0.22秒の引っかかり → 1.28秒で下ろす'], ['しずく', '30個・開き切った瞬間に外へ飛ぶ']],
+  reduce:'開き切った1枚の絵で止まります。',
+  prompt:'three.js で、傘が開く動きを作ってください。生成り（#e6ddd0）の壁の前に、からし色（#db9526）の布・銀の骨8本・木の持ち手の傘を、下から見上げる角度で置きます。柄の上の輪が上がると、長さの決まった支えの棒が骨を外へ押す、というつながりを計算し、輪の位置は骨の角度から逆算してください。骨はほぼ真下（3度）から水平近く（86度）まで開き、開きの66%を過ぎたら布に引かれて先が下へしなります。布は8枚に分け、骨の間が狭いときは余った布が外へたるみ、閉じると柄に巻きつくようにします。時間は、0.95秒かけて8割までゆっくり開き、残りはばね（2.9Hz・減衰比0.24）で「ぱん」と行き過ぎて止まります。その瞬間に水のしずくを30粒、ふちから外へ飛ばします。3秒ほど開いたあと、1.5秒で閉じて繰り返します。ボタンでも開閉でき、動きを減らす設定では開いた絵で止めてください。',
+  code:"// 骨の角度から、柄の輪の高さを逆算する（棒の長さ c は変わらない）\nconst J = pointOnRib(open, 0.98);            // 骨と支え棒のつなぎ目 [外へ, 高さ]\nrunner.y = J.y - Math.sqrt(c*c - (J.x - 0.08)**2);\n// 8割までは手で押す。残りは布の張りでひとりでに開く\nif (t < 0.95) open = 0.8 * easeInOut(t / 0.95);\nelse open = spring.step(dt);                 // 目標 1・2.9Hz・減衰比 0.24" },
+{ name:'端から順にかみ合うファスナー', en:'Zipper meshing', wide:true, h:300, tags:['2D', 'ドラッグ', '布', '順番'],
+  desc:'スライダーの中のY字の通り道が、左右の歯を寄せて1つずつ半分ずらしてはめていきます。戻すと、中のくさびが同じ道で歯を分けます。左右にドラッグして動かせます。端から順につながる進み具合の表示や、画面を左右に開く場面転換に使えます。',
+  init:(el) => MX.view2(el, zipper, { still:1.2, bg:'#e0705a', label:'サーモン色の布のファスナー。スライダーが動くと、銀の歯が端から順にかみ合う' }),
+  recipe:[['往復', '6.4秒で1回・途中で1度止まって持ち直す'], ['歯の間かく', '約19px・左右で半分ずれる'], ['寄せる道', 'スライダーの長さの中で、左右15 → 0 へ smoothstep'], ['引き手', '動く向きへ倒れる・ばね（ばね定数130・減衰15）'], ['布の開き', 'スライダーの速さに合わせて、1.7Hz のばねで少し遅れて揺れる']],
+  reduce:'半分ほど閉じた1枚の絵で止まります。',
+  prompt:'Canvas 2D で、横向きのファスナーを大きく描いてください。サーモン色（#e0705a）の帆布に生成りのステッチ2本、紺のテープ、銀の歯、開いた所からは生成りとくすんだ緑のしま模様の裏地が見えます。歯は左右とも同じ間かく（約19px）で、下の列だけ半分ずらします。スライダーの位置 x から、歯1つごとの開きを計算してください。x より左は開き0、スライダーの中（長さ約85px）では smoothstep で開き、右では指数でゆるく広がります。歯は列の傾きに合わせて回します。スライダーは銀で、右側が2またに広い形。革の引き手（生成り・約115px）は、動く向きへ少し遅れて倒れます。自動で6.4秒に1往復し、途中で1度止まってから持ち直します。左右のドラッグでも動かせて、離して1.6秒たつと自動に戻ります。布は速さに引かれて少し遅れて揺れます。',
+  code:"// 歯ごとの開き。スライダーの通り道の中でだけ、左右が寄る\nconst gap = (q) => {\n  const u = (q - (x - L * 0.42)) / L;\n  if (u <= 0) return 0;                                  // 後ろ：かみ合っている\n  const inside = smoothstep(Math.min(1, u)) * 15;        // 中：Y字の道で寄せる\n  const after = Math.max(0, q - (x + L * 0.58));         // 前：布が自然に開く\n  return inside + maxOpen * (1 - Math.exp(-after / soft));\n};" },
+{ name:'押すたびに一段回るノック式ペン', en:'Click pen cam', wide:true, h:340, tags:['3D', '断面', 'カチッ', '触れる'],
+  desc:'同じボタンを押しているのに、1回目は出て、2回目は戻る。その中身です。黄色のつめが溝の端を抜けた瞬間、斜面をすべって少し回り、浅い段に止まるか深い溝に落ちるかが入れ替わります。オンとオフを1つのボタンで切り替える、手ごたえのある動きに使えます。',
+  init:(el) => MX.view3(el, pen, { cam:[-1.6, 3.4, 11], target:[.38, .02, 0], fov:15.5, fit:2.25, orbit:true, floor:.16, sunAt:[-3, 8, 5], env:.6, still:2.2, bg:'linear-gradient(#dfe6df,#cfd9d2)', label:'ペンの断面。赤いノックを押すと、紺の回転子が一段回ってペン先が出たり戻ったりする' }),
+  recipe:[['押す', '0.55秒・ease-in-out（ゆっくり見せるための速さ）'], ['離す', '0.42秒で戻る'], ['回る角度', '1回押すと60度（押した底で30度＋戻りで30度）'], ['溝', '深い溝3つと浅い段3つが交互（つめは3つ・120度おき）'], ['すべる速さ', '1秒に430度まで']],
+  reduce:'ペン先が出ている途中の1枚の絵で止まります。',
+  prompt:'three.js で、ノック式ボールペンの中身を横向きの断面で見せてください。背景は淡い灰緑（#dfe6df）。部品は、赤いノック（#e2573f）、半透明の緑の筒、紺の回転子と黄色のつめ3つ、銀のばねと先端です。手前の軸は切り取り、しくみが見えるようにします。筒の端には、深い溝3つと浅い段3つを60度おきに交互に作り、間は斜面でつなぎます。ノックの先は、30度ずれた6つの斜めの歯。回転子は、筒の端とノックの歯の「高い方」に押し返され、下り坂が空いていれば回る、という決まりで動かします。角度のアニメーションを直接書かないでください。0.55秒で押し込み、0.42秒で離すと、60度回って、ペン先が出る・戻るが交互に起こります。ペン先と芯は回転子と一緒に動き、ばねはその分だけ縮みます。2.5秒ごとに自動で押し、「カチッと押す」ボタンも付けます。',
+  code:"// a = 回転子の角度（度）。筒のふち edge と、ノックの歯 teeth の高い方に乗る\nconst saw   = a => 1 - (a % 60) / 60;\nconst edge  = a => a % 120 === 0 ? 0 : 0.6 + 0.3 * saw(a); // 0 = 深い溝\nconst teeth = a => press + 0.3 * saw(a + 30);\nconst sit   = a => Math.max(edge(a), teeth(a));\nif (sit(a + 0.01) <= sit(a)) a += 430 * dt;                // 下り坂ならすべって回る\nz = Math.max(sit(a), z - 9 * dt);                          // ばねが押し戻す" },
+{ name:'かぎで一直線にそろうピン錠', en:'Pin tumbler lock', wide:true, h:350, tags:['3D', '断面', 'ドラッグ', '判定'],
+  desc:'かぎの山と谷に乗って、5本のピンがばらばらに上下します。奥まで入ると切れ目が一直線にそろい、内側の筒が回ります。ちがうかぎでは1〜2本がはみ出して、数度で「がたっ」と止まります。右へドラッグすると、入れて回せます。条件が全部そろったときだけ進む、という場面を伝えるのに向いています。',
+  init:(el) => { let c = { k:0 }; const off = MX.view3(el, (S) => lock(S, () => c), { cam:[-1.9, 2.6, 8.8], target:[-.5, 1.3, 0], fov:20, fit:2.15, orbit:false, sunAt:[-3, 6, 6], env:.6, floor:.3, still:3.6, bg:'linear-gradient(#3f5a4b,#2f463a)', label:'真ちゅうの錠前の断面。かぎを入れると5本のピンの切れ目がそろい、筒が回る' }); c = MX.panel(el, [['k', 'かぎ', ['交互に', '合うかぎ', 'ちがうかぎ'], 0]]); return off; },
+  recipe:[['入れる', '1.85秒・sin の ease-in-out'], ['回す', '0.8秒で約81度・ease-in-out（3乗）'], ['ちがうかぎ', '約4度で止まり、3回押し直す'], ['抜く', '戻してから 1.55秒'], ['ピン', '5本・下のピンの長さ＝境目の高さ − かぎの谷の高さ']],
+  reduce:'かぎが回り、ピンの切れ目がそろった1枚の絵で止まります。',
+  prompt:'three.js で、かぎと錠前の断面模型を作ってください。背景は深い緑（#3f5a4b）、本体は真ちゅうで奥の半分だけ残し、切った面を朱色（#c8402e）に塗ります。5本の穴に、下から金色のピン・銀のピン・ばねを入れます。かぎの上の線を「谷の位置と深さ」の関数で作り、毎フレーム、ピンの下端をかぎの線の高さに乗せてください。下のピンの長さは「境目の高さ − その谷の高さ」にすると、合うかぎのときだけ5本の切れ目が一直線にそろいます。左から1.85秒で入れ、ひと呼吸（0.35秒）おいて、内側の筒・かぎ・下のピンだけを0.8秒で約81度回します。ちがうかぎでは4度で止まり、がたがたと3回だけ押し直してから抜きます。合うかぎとちがうかぎを交互に見せ、下のボタンで選べるようにします。右へのドラッグでも、入れて回せるようにしてください。',
+  code:"// ピンは、かぎの上の線に乗って上下するだけ\npins.forEach((p, i) => {\n  const y = Math.max(rest, keyTop(tip - p.x));   // keyTop：先端からの距離 → 高さ\n  p.low.y  = y;\n  p.high.y = y + p.length;                       // 下のピンの頭＝切れ目\n});\nconst aligned = pins.every(p => Math.abs(p.high.y - SHEAR) < 0.01);\nplug.rotation.x = aligned ? turn : Math.min(turn, 0.07);" },
+] },
+{ title:'中で起きていること', layout:'cards lg', items:[
+{ name:'絞り羽根とボケの大きさ', en:'Iris diaphragm', wide:true, h:400, tags:['2D', '重なり', 'カメラ', '触れる'],
+  desc:'9枚の薄い羽根が、外の環に押されて少しずつ回り、真ん中の穴を縮めます。右の写真では、穴と同じ形の光のボケが同時に小さくなり、奥の街が見えてきます。つまみか横のドラッグで動かせます。1か所をしぼって注目させる切り替えに使えます。',
+  init:(el) => { let c = { v:0 }, st; const off = MX.view2(el, (S) => { st = S; iris(S, () => c, (v) => { const i = el.querySelector('.mx-ctl input'); i.value = v; c.v = v; el.querySelector('.mx-ctl output').textContent = 'f/' + STOPS[v]; }); }, { still:1.3, bg:'#2c2622', label:'9枚の絞り羽根が穴を縮めると、右の夜景の写真の丸いボケが小さくなる' }); c = MX.panel(el, [['v', 'しぼり', 0, 7, 1, 0, v => 'f/' + STOPS[v]]], (x) => st && st.set(x.v)); return off; },
+  recipe:[['1段', '0.52秒ごと・ばね 7Hz・減衰比 0.42'], ['段の数', 'f/1.4 から f/16 まで8つ'], ['1段の変化', '穴の直径 1/√2・面積は半分'], ['開く', 'ばね 1.5Hz・減衰比 0.95 で一気に戻す'], ['羽根', '9枚・内側の円弧の半径は開放の穴と同じ']],
+  reduce:'f/4 くらいまで絞った1枚の絵で止まります。',
+  prompt:'Canvas 2D で、左にカメラの絞り、右に写真を並べてください。机はこげ茶、左は真ちゅうの環の中に黒い羽根9枚、右は生成りのふちの写真で、夜の川辺の明かりと、手前にピントの合ったガラスびんと枝を描きます。羽根は、開いたときの穴と同じ半径の円弧を持つ三日月形で、それぞれ輪の上の支点で回します。開きの半径 a から角度を「2×asin((開放の半径−a)÷(2×支点の半径))」で求め、9枚の重なりは扇形に分けて描き、最後の1枚が最初の1枚の下に入るようにします。f値を f/1.4 から f/16 まで8段にし、1段で直径を1/√2にします。0.52秒ごとに、ばね（7Hz・減衰比0.42）でカチッと1段ずつ絞り、最後は一気に開きます。写真の明かりのボケは、穴と同じ形・同じ割合で小さくし、背景のぼけも一緒に消してください。明るさは変えません。つまみでも動かせます。',
+  code:"const D = stop => 0.8 * Math.pow(Math.SQRT1_2, stop);      // 1段で面積が半分\nconst turn = 2 * Math.asin((0.8 - D(stop)) / 2);           // 支点の半径 1\n// 穴の形＝9つの円の重なり。写真のボケにも同じ形を使う\nconst r = dir => Math.min(...blades.map(c => {\n  const b = dot(dir, c);\n  return b + Math.sqrt(b*b - dot(c, c) + 0.8*0.8);\n}));" },
+{ name:'鍵盤が投げるピアノのハンマー', en:'Piano hammer let-off', wide:true, h:400, tags:['3D', '勢い', '連なり', '触れる'],
+  desc:'鍵盤を押すと、突き上げ棒がハンマーを持ち上げ、弦に触れる直前で外れます。残りのわずかな距離は勢いだけで飛び、弦を打ってすぐ離れ、下で受け止められます。鍵盤を直接押して鳴らす様子を見られます（音は出ません）。押した力が、別の物の勢いに変わる動きの見本です。',
+  init:(el) => MX.view3(el, piano, { cam:[-2.6, 3.7, 10.2], target:[1.02, .98, 0], fov:24, fit:1.64, orbit:false, shadow:5, sunAt:[-4, 7, 5], env:.5, still:1.15, bg:'linear-gradient(#8d7a6c,#4d4039)', label:'ピアノの中の模型。鍵盤を押すとハンマーが上がって弦を打ち、弦がふるえる' }),
+  recipe:[['押し込み', '約0.25秒（本物よりゆっくり）'], ['手を放す所', '弦の手前・振り上げの約9割'], ['速さの比', 'ハンマーの先は鍵盤の約5倍動く'], ['受け止め', '打ったあと、振り上げの半分の高さ'], ['弦', '1秒に11回のふるえ・減り方は押している間 0.75/秒、離すと 13/秒']],
+  reduce:'ハンマーが順に上がっている途中の1枚の絵で止まります。',
+  prompt:'three.js で、グランドピアノの中を横から見た模型を作ってください。1オクターブ12鍵（白7・黒5）、こげ茶の木の箱、白木の鍵盤、赤いフェルト、白いハンマー、銀の弦です。背景は茶色のグラデーション（#8d7a6c → #4d4039）。鍵盤の奥が上がる → 横木が上がる → 突き上げ棒がハンマーの根元を押す、の順につなぎ、ハンマーの先が鍵盤の約5倍の速さで動くようにします。弦の少し手前で棒を外し、そこから先は速さと重力だけで飛ばしてください。弦に当たったら半分ほどの速さで跳ね返り、鍵盤を押している間は途中の高さで受け止め、離したら元へ戻します。弦の上の黒い消音具は押している間だけ上がり、弦は当たった強さでふるえて、消音具が下りるとすぐ止まります。0.15秒ずつずらして左から順に12鍵を弾き、そのあと和音を弾きます。鍵盤のクリックと「和音をひく」ボタンでも動かせます。',
+  code:"if (!flying) {\n  speed = (lift(key) - hammer) / dt;            // 鍵盤とつながっている間\n  hammer = lift(key);\n  if (hammer >= letOff) flying = true;          // 弦の手前で手を放す\n} else {\n  speed -= 7 * dt;  hammer += speed * dt;       // あとは勢いだけ\n  if (hammer >= string) { string.amp = power; speed = -2.6; }\n  if (speed < 0 && hammer <= check && key > .75) hold();   // 受け止める\n}" },
+{ name:'平らから階段に変わるエスカレーター', en:'Escalator in section', wide:true, h:400, tags:['SVG', '断面', '一周', '人'],
+  desc:'段には前と後ろに車輪があり、別々のレールを走ります。乗り口では段がそろって平らになり、斜面では階段になり、裏側では逆さになって戻ってきます。だいだい色の1段を目で追うと、一周が分かります。並んだ物の形を変えながら流す、手順やタイムラインの見せ方に使えます。',
+  init:(el) => MX.view2(el, escalator, { still:3, bg:'#f4ead6', label:'エスカレーターの断面図。段が平ら、階段、裏返しと形を変えながら一周する' }),
+  recipe:[['速さ', '1秒に0.5m（見本の縮尺で）'], ['角度', '30度'], ['段の間かく', '約0.4m・道のりの上で同じ長さ'], ['曲がり', '平らから斜面へ、半径 0.78m の円弧'], ['乗る人', '立つと足が止まり、0.35m 進むあいだだけ歩く']],
+  reduce:'人が斜面を上っている1枚の絵で止まります。',
+  prompt:'SVG で、エスカレーターの断面図を版画風に描いてください。色は生成り（#f4ead6）・深い青緑（#17484a）・淡い緑（#cfdccb）・だいだい（#ee6c3a）の4色だけ。左が下の乗り口、右が上で、勾配30度です。前の車輪の道を「平ら → 円弧 → 30度 → 円弧 → 平ら → 半円の折り返し → 裏側」の一周の線にし、段を同じ道のり（約0.4m）おきに並べて、毎秒0.5mで動かします。段は表側ではいつも水平のまま。だから、平らな所では1枚の床に、斜面では自然に階段になります。折り返しで180度回り、裏側では道にそって寝かせます。前の車輪の道はだいだい、後ろの車輪の道は緑の線で見せ、1段だけだいだいに塗って目で追えるようにします。買い物袋の人や風船を持った子を5人、段に乗せて運び、乗るまでと降りてからは歩かせます。手すりも同じ速さで流してください。',
+  code:"steps.forEach((el, i) => {\n  const s = (i * PITCH + t * 0.5) % LENGTH;      // 道のり上の位置\n  const { x, y, dir } = pointOnPath(s);\n  const a = s < topEnd ? 0                       // 表側：いつも水平\n          : s < turnEnd ? -Math.PI * ease((s - topEnd) / (turnEnd - topEnd))\n          : dir - 2 * Math.PI;                   // 裏側：道にそって寝る\n  place(el, x, y, a);\n});" },
+{ name:'糸の輪がくぐるミシンの縫い目', en:'Lockstitch', h:400, tags:['2D', '糸', '断面', '順番'],
+  desc:'針が下がり切って少し上がると、赤い糸がゆるんで輪になります。回るかまの先がその輪をすくい、黄色い下糸のまわりをくぐらせ、引き上げると布の中で結ばれます。ゆっくり2針、そのあとふつうの速さで6針ほど動きます。複雑な手順を、1周の中の順番で見せる手本です。',
+  init:(el) => MX.view2(el, sewing, { still:1.7, bg:'#efe6d6', label:'ミシンの断面。赤い上糸の輪が、下糸の入れもののまわりを回って縫い目になる' }),
+  recipe:[['ゆっくり', '1針 約3.1秒を2針'], ['ふつう', '1秒に1.7針を6針ほど'], ['かま', '針1往復で2回転'], ['輪をすくう', '1周の56%（針がいちばん下のすぐ後）'], ['布送り', '87%から次の13%まで・針が抜けている間だけ']],
+  reduce:'輪が下糸を回り込んでいる1枚の絵で止まります。',
+  prompt:'Canvas 2D で、ミシンの縫い目ができる断面を大きく描いてください。上半分は生成り、布は生成りと水色の2枚で織り目の断面を描き、下半分は深い緑です。上糸は赤、下糸は黄色で、太いより糸に見せます。針の1往復を0〜1とし、次の順で動かします。0.15 針が布に入る。0.5 いちばん下。0.50〜0.56 少し上がって糸がふくらむ。0.56 かまの先が輪をすくう。かまは針の2倍の速さで回り、輪の片方は下糸の入れものの後ろ、もう片方は前を通る。0.84〜1.0 糸を引く腕が上がり、輪が縮んで布の真ん中で下糸と結ばれる。0.87〜1.13 針が抜けている間に、送り歯が布を1目ぶん左へ送る。できた縫い目は左へ流れて残ります。ゆっくり2針（1針3.1秒）見せてから、1秒に1.7針の速さで6針動かし、またゆっくりに戻してください。',
+  code:"const needle = 165 - 63 * Math.cos(2 * Math.PI * p);       // p：1針の中の進み 0〜1\nconst hook   = 4 * Math.PI * (p - 0.56);                    // 針の2倍の速さ\nif (p > 0.56 && p < 0.84) loop = aroundBobbin(hook);        // 輪が入れものを回り込む\nelse if (p >= 0.84) loop = shrinkTo(holeInCloth, easeInOut((p - 0.84) / 0.17));\nfeed = smoothstep(0.87, 1.13, p) * STITCH;                  // 針が抜けている間だけ" },
+{ name:'片寄って暴れる洗濯機の脱水', en:'Spin-cycle imbalance', h:400, tags:['2D', '揺れ', '共振', '選べる'],
+  desc:'服が片側に固まったまま回すと、ある速さで槽が大きく振れて箱に当たります。止めてほぐし、もう一度回すと、同じ速さを静かに通りすぎます。揺れは絵で付けたのではなく、服の重さの片寄りとばねから計算しています。うまくいかない → 直す → うまくいく、という流れを見せるのに使えます。',
+  init:(el) => { let c = { k:0 }; const off = MX.view2(el, (S) => washer(S, () => c), { still:3.4, bg:'#c3d4d3', label:'上から見た洗濯機。服が片寄ると槽が大きく揺れ、ほぐすと静かに回る' }); c = MX.panel(el, [['k', '洗濯物の入れ方', ['おまかせ', '片寄ったまま', '広げて入れる'], 0]]); return off; },
+  recipe:[['揺れやすい速さ', '1秒に1.35回転（槽とばねの固有の速さ）'], ['減衰比', '0.085'], ['最高の速さ', '1秒に3.3回転'], ['止まる条件', '箱に当たっている時間の合計が約0.4秒'], ['ほぐす', '2.3秒・左右に交互に回しながら広げる']],
+  reduce:'片寄って揺れ始めた1枚の絵で止まります。',
+  prompt:'Canvas 2D で、真上から見た洗濯機の脱水を作ってください。水色のタイルの床に、白いほうろうの四角い箱。中に、4本の黄色いばねでつるした丸い槽と、穴のあいたステンレスの内槽、底の白い羽根があります。赤・紺・からし・緑・しま模様の服8枚を入れます。槽の位置は「固有の速さ1.35回転/秒・減衰比0.085のばね」とし、服の重さの中心のずれ × 回る速さの2乗の力で、回りながら引っぱって計算してください。はじめは服が片側に固まっていて、回転を上げると1.35回転/秒の近くで大きく振れ、箱に当たって箱ごとがたつきます。当たり続けたら止め、2.3秒かけて左右に回して服を均等に広げ、もう一度回すと、小さな揺れだけで3.3回転/秒まで上がります。速いときは服と穴を回転方向にぶらし、穴から水の筋を飛ばします。「おまかせ・片寄ったまま・広げて入れる」を選べるボタンも付けてください。',
+  code:"// 片寄り：服の重さの中心\nconst cx = sum(c => Math.cos(c.a + drum) * c.m) / total;\nconst cy = sum(c => Math.sin(c.a + drum) * c.m) / total;\n// つるした槽を、回る片寄りが引っぱる（速さの2乗で強くなる）\nvx += (-w0*w0*x - 2*0.085*w0*vx + e * speed*speed * cx) * dt;\nvy += (-w0*w0*y - 2*0.085*w0*vy + e * speed*speed * cy) * dt;\nif (Math.hypot(x, y) > gap) bounce();                       // 箱に当たる" },
 ] }] });
+
+const DAY = '2026年12月23日', G = (n) => 'https://patents.google.com/patent/' + n, U = (n) => 'https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/' + n;
+VD.annotate(TABS, {
+  '傘がぱんと開く骨組み': { source:[['傘の骨組みの特許（US 256,774）', G('US256774')], ['傘の特許（US 636,936）', G('US636936')]], checked:DAY, verify:'支え棒が水平を越えると骨の弾力で開いたままになる、という説明を確かめました。長さ・角度・速さは見本用に決めた値です。' },
+  '端から順にかみ合うファスナー': { source:[['Wikipedia（Zipper）', 'https://en.wikipedia.org/wiki/Zipper'], ['ファスナーの特許（US 9,149,092）', U('9149092')]], checked:DAY, verify:'Y字の通り道が歯を合わせる・分けることを確かめました。寸法は見本用です。' },
+  '押すたびに一段回るノック式ペン': { source:[['MONOist（ノック式ボールペンの仕組み）', 'https://monoist.itmedia.co.jp/mn/articles/2410/15/news013_2.html']], checked:DAY, verify:'つめが3つ・120度おきで、深い溝と浅い溝に交互に入ることを確かめました。歯の数や角度は製品によって違います。' },
+  'かぎで一直線にそろうピン錠': { source:[['ピン錠の特許（US 8,082,766）', U('8082766')]], checked:DAY, verify:'切れ目が境目にそろうと筒が回ることを確かめました。ピンの本数・長さは見本用です。' },
+  '絞り羽根とボケの大きさ': { source:[['キヤノン（F値）', 'https://personal.canon.jp/articles/beginner/glossary/f-chi'], ['絞り装置の特許（US 6,867,932）', U('6867932')]], checked:DAY, verify:'F値と穴の直径の関係、ピンと環で羽根が回ることを確かめました。写真は計算で描いた絵で、ぼけの量は見本用です。' },
+  '鍵盤が投げるピアノのハンマー': { source:[['スウェーデン王立工科大学（ピアノの打鍵の講義）', 'https://www.speech.kth.se/music/5_lectures/askenflt/timing.html'], ['Mechanical Music Digest（調整の目安）', 'https://www.mmdigest.com/archives/Digests/201002/2010.02.15.07.html']], checked:DAY, verify:'本物は、ハンマーが動く距離が約45〜47mm、手を放すのが弦の手前1〜3mm、鍵盤の沈みが約10mmです。見本は動きを見せるため、本物よりゆっくりにしています。' },
+  '平らから階段に変わるエスカレーター': { source:[['南カリフォルニア大学 Illumin（エスカレーター）', 'https://illumin.usc.edu/?p=4426']], checked:DAY, verify:'前後の車輪が別のレールを走ること、30度・毎秒0.5mの例を確かめました。人の大きさや段の形は見本用です。' },
+  '糸の輪がくぐるミシンの縫い目': { source:[['名古屋市科学館（ミシンの解説）', 'https://www.ncsm.city.nagoya.jp/exhibit_files/pdf/S316.pdf'], ['ミシンの特許（US 4,669,401）', U('4669401')]], checked:DAY, verify:'かまが針の2倍の速さで回ることを確かめました。動き出しの割合（%）は見本用に決めた値で、機種によって違います。' },
+  '片寄って暴れる洗濯機の脱水': { source:[['洗濯機の制御の特許（US 5,325,677）', U('5325677')], ['洗濯機の振動検知の特許（US 8,918,936）', U('8918936')]], checked:DAY, verify:'つるした槽が、ある速さの近くで大きく揺れること（例では1分に約120回転）を確かめました。見本の速さは見やすく決めた値です。' },
+});
 })();
