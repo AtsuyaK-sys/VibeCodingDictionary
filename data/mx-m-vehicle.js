@@ -216,7 +216,7 @@ items.train = (el) => MX.view2(el, (S) => {
       for (let i = 0; i < N - 1; i++){ const a = car[i], b = car[i + 1], d = a.s - b.s - LEN - GAP, e = d > SL ? d - SL : d < -SL ? d + SL : 0; let F = 0; if (e) F = clamp(e * 900 + (a.v - b.v) * 26, -400, 400); if (e > 0 && F < 0 || e < 0 && F > 0) F = 0; b.F = F; b.d = d; }
       for (let i = 1; i < N; i++){ const c = car[i], nx = car[i + 1]; const f = c.F - (nx ? nx.F : 0); const v0 = c.v; c.v += f * H; c.v -= Math.sign(c.v) * Math.min(Math.abs(c.v), .55 * H); if (Math.abs(c.v - v0) > .32){ c.hv += Math.min(.9, Math.abs(c.v - v0)) * .5; } }
       for (const c of car) c.s += c.v * H; }
-    car.forEach((c, i) => { const m = Math.abs(c.v) > .7 ? 1 : 0; if (m !== c.m){ c.m = m; if (i) { c.hit = 1; c.hv += 2.2; } } c.lit = damp(c.lit, m, m ? 16 : 7, dt); c.hit = Math.max(0, c.hit - dt * 2.6); c.hv += (-420 * c.hop - 12 * c.hv) * dt; c.hop += c.hv * dt; });
+    car.forEach((c, i) => { const m = Math.abs(c.v) > (c.m ? .35 : 1.1) ? 1 : 0; if (m !== c.m){ c.m = m; if (i) { c.hit = 1; c.hv += 2.2; } } c.lit = damp(c.lit, m, m ? 16 : 7, dt); c.hit = Math.max(0, c.hit - dt * 2.6); c.hv += (-420 * c.hop - 12 * c.hv) * dt; c.hop += c.hv * dt; });
     cam.x = damp(cam.x, midX() + (narrow ? 2.5 : 0), 2, dt);
   };
   const X0 = w * .5, Y0 = h * .52, sx = (x) => X0 + (x - cam.x) * k, sy = (y, z = 0) => Y0 + (y * KY - z * KZ) * k;
@@ -472,6 +472,57 @@ items.ship = (el) => { let st; const stop = MX.view2(el, (S) => {
 }, { still:8.2, label:'波を横から受けて揺れる漁船を、正面から見た版画風の絵。沈んだ側へ浮力の中心が動き、船を起こす' });
   st = MX.panel(el, [['g', '重心の高さ', ['重心が低い', 'ふつう', '高い'], 1]]); return stop; };
 
+/* ---------- 9. 自動運転の車が見ている世界：まわる光が当たった所だけが点になる（3Dの点の集まり） ---------- */
+items.lidar = (el) => MX.view3(el, (S) => {
+  const { T } = S, D = 56, TT = 16, REV = 1.1, AZ = 760, CH = 52, LIFE = 2, MAX = 74, SH = 2.05, r = rng(17);
+  const EL = [...Array(CH)].map((_, i) => { const u = i / (CH - 1); return (12 - 37 * (u < .55 ? u * .82 : .451 + (u - .55) * 1.22)) * Math.PI / 180; });
+  // 車の進み方：走る → 横断する人を見つけて止まる → 待つ → 走り出す
+  const EV = [[0, 6.2], [3.6, 6.2], [6.4, 0, ease.inOutSine], [10.6, 0], [13.2, 6.2, ease.inOutSine], [TT, 6.2]], LUT = [0]; for (let i = 0; i < TT * 60; i++) LUT.push(LUT[i] + track(EV, i / 60) / 60); const VS = D / LUT[TT * 60], ego = (t) => { const n = Math.floor(t / TT), u = (t - n * TT) * 60, i = Math.floor(u); return (n + 0) * D + lerp(LUT[i], LUT[Math.min(i + 1, TT * 60)], u - i) * VS; };
+  const STOP = ego(8) + 7.4;       // 横断歩道の位置
+  // 街（56m で一周。置く物はどれも、箱・円柱・球のどれか）
+  const st = []; for (const s of [-1, 1]){ let x = 0; while (x < D - 5){ const w1 = 7 + r() * 6, W = Math.min(w1, D - x); if (Math.abs(x + W / 2 - mod(STOP, D)) > 5) st.push({ k:0, x:x + W / 2, z:s * (13 + r() * 1.6), hx:W / 2 - .35, hz:3, y0:0, y1:5 + r() * 7, c:1 }); x += W; } }
+  for (let i = 0; i < 6; i++) for (const s of [-1, 1]){ const x = 4.5 + i * 9.4 + (s > 0 ? 3 : 0); if (Math.abs(x - mod(STOP, D)) < 3.4 || s > 0 && (i % 2 || Math.abs(mod(x - mod(STOP, D) + 7, D)) < 9 || mod(x - mod(STOP, D) + 7, D) > D - 8)) continue; st.push({ k:1, x, z:s < 0 ? -9.2 : 7.6, r:.14, y0:0, y1:2.6, c:1 }, { k:2, x, z:s < 0 ? -9.2 : 7.6, y:3.7, r:1.45, c:1 }); }
+  const carBox = (x, z) => [{ k:0, x, z, hx:2.1, hz:.88, y0:.32, y1:.92, c:2 }, { k:0, x:x - .15, z, hx:1.15, hz:.76, y0:.92, y1:1.46, c:2 }], parked = [[9, 4.2], [15, 4.2], [26.5, -6.9], [45, 4.2], [51, -6.9]].filter(([x]) => Math.abs(x - mod(STOP, D)) > 4.4), tracks = [];
+  parked.forEach(([x, z]) => { st.push(...carBox(x, z)); tracks.push({ x:() => x, z:() => z, s:[4.3, 1.5, 1.8], c:2 }); });
+  const mv = [ // 動く物：対向車と、横断する人
+    { x:(t) => 30 - t / TT * D * 2, z:() => -3.5, s:[4.3, 1.5, 1.8], c:2, car:1 }, { x:(t) => 2 - t / TT * D * 2, z:() => -3.5, s:[4.3, 1.5, 1.8], c:2, car:1 },
+    { x:() => STOP, z:(t) => track([[0, 6.8], [3.6, 6.8], [11, -8.4], [TT, -8.4]], mod(t, TT), ease.linear), s:[.7, 1.75, .7], c:3 }, { x:() => STOP + 1.1, z:(t) => track([[0, 6.8], [4.1, 6.8], [11.6, -8.4], [TT, -8.4]], mod(t, TT), ease.linear), s:[.6, 1.15, .6], c:3 }, { x:() => STOP - .9, z:(t) => track([[0, -8.4], [3.1, -8.4], [10.2, 6.6], [TT, 6.6]], mod(t, TT), ease.linear), s:[.7, 1.7, .7], c:3 },
+    { x:(t) => 12 + t / TT * D * .28, z:() => 6.3, s:[.7, 1.7, .7], c:3, w:.28 }];
+  tracks.push(...mv);
+  const N = AZ * CH * 2, pos = new Float32Array(N * 3).fill(0), inf = new Float32Array(N * 2).fill(-99); let head = 0, az = 0, ex = 0, now = 0; const g = new T.BufferGeometry(), aP = new T.BufferAttribute(pos, 3).setUsage(T.DynamicDrawUsage), aI = new T.BufferAttribute(inf, 2).setUsage(T.DynamicDrawUsage); g.setAttribute('position', aP); g.setAttribute('inf', aI);
+  const mat = new T.ShaderMaterial({ transparent:true, depthWrite:false, uniforms:{ uT:{ value:0 }, uK:{ value:S.cv.height * 5.2 / 340 } }, vertexShader:`attribute vec2 inf; uniform float uT, uK; varying vec4 vC;
+    void main(){ float a = (uT - inf.x) / (inf.y > 1.5 ? 1.25 : ${LIFE.toFixed(1)}); vec4 q = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * q; float f = exp(-a * 9.);
+      vec3 c = inf.y < .1 ? vec3(.60, .66, .69) : inf.y < .5 ? vec3(.12, .22, .28) : inf.y < 1.5 ? mix(vec3(.20, .42, .47), vec3(.09, .16, .27), clamp(position.y / 7., 0., 1.)) : inf.y < 2.5 ? vec3(.10, .27, .55) : vec3(.86, .22, .11);
+      c = mix(c, vec3(.98, .50, .10), f * (inf.y < 2.5 ? .9 : .2)); float al = a > 1. ? 0. : smoothstep(1., inf.y > 1.5 ? .85 : .45, a) * (inf.y < .5 ? .8 : 1.); vC = vec4(c, al); gl_PointSize = al <= 0. ? 0. : uK * (inf.y < .1 ? 7.6 : 10.5) * (1. + f * .7) / -q.z; }`, fragmentShader:'varying vec4 vC; void main(){ vec2 p = gl_PointCoord - .5; float d = length(p); if (d > .5) discard; gl_FragColor = vec4(vC.rgb, vC.a * smoothstep(.5, .36, d)); }' });
+  const pts = new T.Points(g, mat); pts.frustumCulled = false; const world = S.group(); world.add(pts);
+  // 今まさに出ている光の線
+  const ray = new T.BufferGeometry(), rp = new Float32Array(CH * 6); ray.setAttribute('position', new T.BufferAttribute(rp, 3).setUsage(T.DynamicDrawUsage)); const rays = new T.LineSegments(ray, new T.LineBasicMaterial({ color:'#f07a18', transparent:true, opacity:.42, toneMapped:false })); rays.frustumCulled = false; S.scene.add(rays);
+  const fan = new T.Mesh(new T.CircleGeometry(30, 40, 0, .5), new T.ShaderMaterial({ transparent:true, depthWrite:false, side:T.DoubleSide, vertexShader:'varying vec2 v; void main(){ v = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader:'varying vec2 v; void main(){ float a = atan(v.y, v.x) / .5, d = length(v) / 30.; gl_FragColor = vec4(.96, .52, .12, .3 * (1. - a) * (1. - a) * (1. - d)); }' })); fan.rotation.x = -Math.PI / 2; S.scene.add(fan);
+  // 見つけた物を囲む枠
+  const edge = new T.EdgesGeometry(new T.BoxGeometry(1, 1, 1)), boxes = []; tracks.forEach(q => { for (const n of [-1, 0, 1, 2, 3]) { const m = new T.LineSegments(edge, new T.LineBasicMaterial({ color:q.c === 3 ? '#d9381c' : '#1a468c', transparent:true, opacity:0, toneMapped:false })); m.scale.set(...q.s); world.add(m); boxes.push({ q, n, m, hit:-9, on:0 }); } });
+  // 自分の車（この車だけは実物の形）
+  const me = S.group(), W = S.mat('#f7f7f4', .28, .1), GL = S.mat('#18242c', .08, .5), BK = S.mat('#1c1f22', .8), OR = S.mat('#ef7a1a', .4); slab(S, [[-2.15, .34], [-2.2, .78], [-1.95, .98], [1.35, .98], [2.05, .78], [2.2, .5], [2.12, .34]], 1.62, W, me, .09); slab(S, [[-1.72, .98], [-1.4, 1.5], [.35, 1.52], [1.2, .98]], 1.34, GL, me, .09); slab(S, [[-1.42, 1.5], [-1.3, 1.58], [.2, 1.6], [.42, 1.5]], 1.3, W, me, .06); for (const x of [-1.32, 1.36]) for (const z of [-.84, .84]){ const w = S.cyl(.36, .24, BK, 32, me); w.rotation.x = Math.PI / 2; w.position.set(x, .36, z); const h = S.cyl(.21, .26, S.mat('#c9cdd0', .3, .8), 24, me); h.rotation.x = Math.PI / 2; h.position.set(x, .36, z); } const tail = S.box3(.05, .12, 1.5, new T.MeshStandardMaterial({ color:'#7c1a10', emissive:'#ff2a10', emissiveIntensity:0 }), .02, me); tail.position.set(-2.28, .76, 0); S.box3(.05, .1, 1.4, S.mat('#fff3d6', .3), .02, me).position.set(2.18, .7, 0);
+  for (const [x, z] of [[-.9, 0], [-.1, 0]]) S.box3(.06, .16, .9, BK, .02, me).position.set(x, 1.66, z); S.cyl(.2, .1, BK, 32, me).position.set(-.5, 1.72, 0); const dome = S.group(me); dome.position.set(-.5, 1.9, 0); S.cyl(.19, .28, S.mat('#2c3338', .25, .6), 36, dome); S.box3(.03, .2, .2, OR, .01, dome).position.x = .185; S.cyl(.2, .05, W, 36, me).position.set(-.5, 2.07, 0); const OX = -.5;
+  const dip = new Spring(0, 1.3, .3);
+  const cast = (ca, sa, x0, t, list) => { // 1列分の光を飛ばして、いちばん近い物に当てる
+    for (let i = 0; i < CH; i++){ const e = EL[i], ce = Math.cos(e), dy = Math.sin(e), dx = ca * ce, dz = sa * ce; let b = dy < 0 ? -SH / dy : MAX, c = 0;
+      for (const q of list){ let d = 1e9; if (q.k === 0){ let a = -1e9, z1 = 1e9; for (const [o, v, lo, hi] of [[x0, dx, q.wx - q.hx, q.wx + q.hx], [0, dz, q.z - q.hz, q.z + q.hz], [SH, dy, q.y0, q.y1]]){ const u = (lo - o) / v, w = (hi - o) / v; a = Math.max(a, Math.min(u, w)); z1 = Math.min(z1, Math.max(u, w)); } if (a > 0 && a < z1) d = a; }
+        else if (q.k === 1){ const ox = x0 - q.wx, oz = -q.z, A = dx * dx + dz * dz, B = ox * dx + oz * dz, C = ox * ox + oz * oz - q.r * q.r, G = B * B - A * C; if (G > 0){ const u = (-B - Math.sqrt(G)) / A, y = SH + dy * u; if (u > 0 && y > q.y0 && y < q.y1) d = u; } }
+        else { const ox = x0 - q.wx, oy = SH - q.y, oz = -q.z, B = ox * dx + oy * dy + oz * dz, C = ox * ox + oy * oy + oz * oz - q.r * q.r, G = B * B - C; if (G > 0){ const u = -B - Math.sqrt(G); if (u > 0) d = u * (1 + noise(dx * 40, dy * 40, dz * 40) * .05); } }
+        if (d < b){ b = d; c = q.c; } }
+      const j = i * 6; rp[j] = OX; rp[j + 1] = SH; rp[j + 2] = 0; const L = Math.min(b, 40); rp[j + 3] = OX + dx * L; rp[j + 4] = SH + dy * L; rp[j + 5] = dz * L; if (b >= MAX || (c === 0 && b > 46)) continue; const jj = 1 + (r() - .5) * .006; pos[head * 3] = x0 + dx * b * jj; pos[head * 3 + 1] = Math.max(.01, SH + dy * b * jj); pos[head * 3 + 2] = dz * b * jj; inf[head * 2] = t; if (c === 0){ const X = mod(x0 + dx * b, D), zz = dz * b, cw = X - mod(STOP, D); if (Math.abs(cw) < 1.7 && Math.abs(zz + .6) < 5.2 && mod(zz, 1.1) < .55 || Math.abs(zz + 1.7) < .15 && mod(X, 7) < 4 || Math.abs(Math.abs(zz + .5) - 5.4) < .13) c = .3; } inf[head * 2 + 1] = c; head = (head + 1) % N; } };
+  let list = [], seg = null; const build = (t) => { list = []; const n = Math.floor(ex / D); for (let k = -1; k <= 2; k++) for (const q of st){ const wx = q.x + (n + k) * D; if (Math.abs(wx - ex) < 58) list.push({ ...q, wx }); }
+    for (const q of mv){ const base = q.w ? q.x(mod(t, TT)) + 0 : q.car ? q.x(mod(t, TT)) : q.x(t); for (let k = -3; k <= 4; k++){ const wx = base + (n + k) * D; if (Math.abs(wx - ex) > 50) continue; const z = q.z(t); if (q.c === 2) for (const b of carBox(wx, z)) list.push({ ...b, wx:b.x }); else { const H = q.s[1], sw = Math.sin(t * 7 + q.s[1] * 9) * .16; list.push({ k:1, wx, z, r:.2, y0:H * .46, y1:H * .84, c:3 }, { k:2, wx, z, y:H * .92, r:.13, c:3 }, { k:1, wx:wx + (q.w ? sw : .06), z:z + (q.w ? 0 : sw), r:.085, y0:0, y1:H * .48, c:3 }, { k:1, wx:wx - (q.w ? sw : .06), z:z - (q.w ? 0 : sw), r:.085, y0:0, y1:H * .48, c:3 }); } } } };
+  const scan = (dt, t) => { const v0 = ex; ex = ego(t); now = t; const vn = (ex - v0) / dt; build(t); const from = az; az += dt / REV * AZ; for (let i = Math.ceil(from); i < az; i++){ const a = -i / AZ * TAU, ca = Math.cos(a) || 1e-6, sa = Math.sin(a) || 1e-6, near = list.filter(q => { const dx = q.wx - ex - OX, dz = q.z, p = dx * ca + dz * sa, R = q.k === 0 ? Math.hypot(q.hx, q.hz) : q.r; return p > -R && Math.abs(-dx * sa + dz * ca) < R; }); cast(ca, sa, ex + OX, t, near); } return vn; };
+  const mark = (dt) => { const n = Math.floor(ex / D), A = mod(-az / AZ * TAU, TAU); boxes.forEach(b => { const q = b.q, x = (q.w || q.car ? q.x(mod(now, TT)) : q.x(now)) + (n + b.n) * D, z = q.z(now), dx = x - ex - OX, R = Math.hypot(dx, z), ang = mod(Math.atan2(z, dx), TAU), near = R < (q.c === 3 ? 22 : 27); if (near && Math.abs(Math.atan2(Math.sin(ang - A), Math.cos(ang - A))) < .12){ b.hit = now; b.x = x; b.z = z; if (b.on < .02){ b.px = x; b.pz = z; } } b.px = damp(b.px ?? x, b.x ?? x, 16, dt); b.pz = damp(b.pz ?? z, b.z ?? z, 16, dt); const on = near && now - b.hit < REV * 1.4 ? 1 : 0; b.on = damp(b.on, on, on ? 14 : 5, dt); const p = b.p = Math.exp(-Math.max(0, now - b.hit) * 2.4), k = 1.08 + (q.c === 3 ? .5 : .12) * p; b.m.position.set(b.px, q.s[1] / 2 + .02, b.pz); b.m.scale.set(q.s[0] * k, q.s[1] * (1 + (k - 1) * .4), q.s[2] * k); }); };
+  let pv = 0; S.sim = (dt, t) => { const v = scan(dt, t); dip.to = clamp(-(v - pv) / dt * .012, -.06, .06); pv = v; dip.step(dt); mark(dt); };
+  ex = ego(-2.6); for (let i = 0; i < 156; i++) S.sim(1 / 60, -2.6 + i / 60);
+  S.frame = (dt, t) => {
+    aP.needsUpdate = aI.needsUpdate = ray.attributes.position.needsUpdate = true; mat.uniforms.uT.value = now; world.position.x = -ex; const a = -az / AZ * TAU; fan.position.set(OX, .02, 0); fan.rotation.z = -a; dome.rotation.y = -a; me.rotation.z = -dip.x; me.position.y = -Math.abs(dip.x) * .3; tail.material.emissiveIntensity = dip.to > .008 || pv < .3 ? 1.1 : .12;
+    boxes.forEach(b => { b.m.visible = b.on > .02; const p = b.p || 0; b.m.material.opacity = b.on * (.55 + .45 * p); });
+  };
+}, { cam:[-10.2, 8, 8.8], target:[4.2, .3, -.6], fov:33, fit:1.35, floor:.16, sun:2.4, shadow:5, env:.75, bg:'linear-gradient(#e9e6dd, #f7f4ec 45%, #efebe1)', still:6.6, label:'自動運転の車の屋根で光がまわり、建物・車・人の形が点で浮かび上がる。横断する人を見つけて車が止まる' });
+
 TABS.push({ id:'vehicle', label:'乗り物', icon:'▷',
   intro:'走る・引く・飛ぶ・浮かぶ乗り物を、<b>重さ・ばね・慣性の遅れ</b>から計算して動かします。どの見本も「力の元が先に動き、つながった物があとから付いてくる」順番が主役です。画面の部品に重さを感じさせたいときの手本にもなります。',
   sections:[
@@ -492,17 +543,50 @@ TABS.push({ id:'vehicle', label:'乗り物', icon:'▷',
 { title:'引く・連なる：遅れが後ろへ伝わる', layout:'cards lg', items:[
 { name:'トレーラーの内輪差', en:'Trailer Off-tracking', wide:true, h:390, init:items.trailer, tags:['2D', '真上から', '追いかける'],
   desc:'引く車が先に曲がり、荷台は<b>連結点を追いかけるだけ</b>なので、後ろの車輪は必ず内側を通ります。朱色が前輪、水色が荷台の車輪の跡、黄色がその差です。前輪がよけた円すいを、荷台が倒していきます。安全の説明や、物が列になって付いてくる動きに使えます。',
-  recipe:[['引く車の軸の間', '3.8m'], ['連結点から後ろの軸', '9.6m'], ['曲がる半径', '12m（前輪の中心）'], ['速さ', '直線 7.6m/秒・角 4.6m/秒'], ['見える差', '見本では最大 約3.7m']],
+  recipe:[['引く車の軸の間', '3.8m'], ['連結点から後ろの軸', '9.6m'], ['曲がる半径', '12m（前輪の中心）'], ['速さ', '直線 7.6m/秒・角 4.6m/秒'], ['見える差', '見本では最大 約4.2m']],
   reduce:'角の途中、内輪差が大きく開いた1枚で止まります。',
   prompt:'トレーラーが角を曲がる様子を、真上から追いかける見本を Canvas 2D で作ってください。\n・しくみ：引く車の前の軸だけを、半径12mの角がある道の上で動かします。引く車の向き a1 は a1′ = v·sin(進む向き−a1)/3.8、荷台の向き a2 は a2′ = v1·sin(a1−a2)/9.6（v1 = v·cos(進む向き−a1)）。荷台の動きを手で付けず、この式だけで付いてこさせます。直線 7.6m/秒、角の手前で 4.6m/秒 に落とします。\n・4本の跡を地面に残します：前輪は朱色 #ff8a3c、荷台の車輪は水色 #a9e0f2、幅20cm。前輪と荷台の内側の跡の間を、半透明の黄色で塗ります。\n・荷台の車輪から前輪の跡までの距離を毎回測り、白い線と黄色い札で「2.8 m」のように出します。0.35m より小さいときは出しません。\n・角の内側、白線の外に円すいを4つ。荷台の横腹や車輪が触れたら、外へすべりながら倒れます。\n・カメラは荷台と引く車の向きの中ほどを、1/2.6秒くらい遅れて追いかけて回ります。車はいつも横長に見え、道のほうが曲がります。\n・見た目：粒のあるアスファルト #595a57、白線、朱色の運転台、筋の入った生成りの荷台。夕方の長い影を1方向に落とし、重なっても濃くしません。荷台の屋根に、下の車輪と連結点を青い破線で透かして描きます。',
   code:'const cd = Math.atan2(Math.sin(path.a - a1), Math.cos(path.a - a1)); // 前輪の切れ角\na1 += v * Math.sin(cd) / 3.8 * dt;                    // 引く車\na2 += v * Math.cos(cd) * Math.sin(a1 - a2) / 9.6 * dt; // 荷台は連結点を追う' },
-{ name:'貨物列車の連結の遊び', wide:true, h:390, init:items.train },
-{ name:'蒸気機関車のロッドと動輪', wide:true, h:400, init:items.loco },
+{ name:'貨物列車の連結の遊び', en:'Slack Action Wave', wide:true, h:390, init:items.train, tags:['2D', '波が伝わる', '順番'],
+  desc:'機関車が引くと、連結のすき間が<b>1両ずつ「ガタン」と詰まり</b>、動き出しが後ろへ走っていきます。止まるときは、詰まる波が同じように後ろへ伝わります。動いている車両だけに色が付くので、波の先頭が見えます。一覧の並びが順に動く演出や、処理が順に伝わる図に使えます。',
+  recipe:[['車両', '機関車1＋貨車20（スマホは13）'], ['すき間', '車両の長さの 1/13 ほど（見やすいよう大きくした値）'], ['機関車', '0.7〜1.3秒で動き出し、5.3〜5.75秒で止まる'], ['伝わる速さ', '動き出しは1両 約0.15〜0.2秒'], ['一周', '11秒']],
+  reduce:'動き出しの波が列車の中ほどまで来た1枚で止まります。',
+  prompt:'雪の森を曲がりくねって走る長い貨物列車を、斜め上から見下ろした見本を Canvas 2D で作ってください。\n・線路：向きが正弦で変わる曲線（向き = 1.86ラジアン × sin(2π·長さ/62)）にすると、川の曲がりのように大きく折り返します。まくら木と2本のレールを描き、画面の外まで続けます。\n・しくみ：線路の上の1次元の計算です。車両ごとに位置と速さを持ち、となりとの間に「遊び」（±0.3）を置きます。遊びの中では力が0、越えた分だけ強いばねと減衰で引く・押す。動かすのは先頭の機関車だけです。\n・機関車：0.7秒待つ → 0.6秒で動き出す → 4秒引く → 0.45秒で急に止まる → 約5秒そのまま（この間に、詰まる波がいちばん後ろへ届く）。11秒でくり返し、カメラは列車の中ほどをゆっくり追います。\n・見せ方：止まっている車両は青みの灰色 #93a5b1、動き出した瞬間に赤〜橙 #e0452b へ 0.1秒ほどで変わり、車体が小さく跳ね、連結部から短い線が7本はじけます。止まるときも同じ順で灰色へ戻ります。\n・形：箱の貨車・丸太を積んだ貨車・コンテナの3種類。向きのある箱を、見える面だけ、光の向きで明るさを変えて描き、手前の物ほど後に描きます。濃い緑の針葉樹と、右下へのびる長い影を置きます。',
+  code:'// d：前の車両とのすき間のずれ。遊び（±SL）の中では力が 0\nconst over = d > SL ? d - SL : d < -SL ? d + SL : 0;\nconst F = over ? over * 900 + (front.v - car.v) * 26 : 0;\ncar.v   += F * h;    // 引かれて動き出す\nfront.v -= F * h;    // 前の車両は、その分だけ引き戻される' },
+{ name:'蒸気機関車のロッドと動輪', en:'Steam Locomotive Rods', wide:true, h:400, init:items.loco, tags:['3D', '往復と回転', '重い動き出し'],
+  desc:'ピストンの<b>往復が棒を通って回転になり</b>、3つの動輪がそろって回ります。止まった所から動き出すので、はじめは「ドッ……ドッ……」と間のあく煙が、速くなるほど詰まっていきます。重い物が動き出す場面や、進み具合を見せる絵に使えます。ドラッグで向きを変えられます。',
+  recipe:[['動輪', '半径 0.82・棒が付く所は中心から 0.34'], ['左右のずれ', '90度（どちらかが必ず力を出せる）'], ['煙', '動輪1回転に4回'], ['速さ', '1.2秒から6.4秒かけて最高（約0.95回転/秒）、10.6秒から止まり始める'], ['一周', '16秒']],
+  reduce:'動き出して煙が出ている途中の1枚で止まります。',
+  prompt:'蒸気機関車が止まった所から動き出す見本を three.js で作ってください。横から少し前、低い位置のカメラで、足まわりがよく見えるようにします。実在の車種はまねません。\n・棒のしくみは計算で：動輪の回転角 θ（進んだ長さ ÷ 半径）から、棒が付くピンの位置 (0.34cosθ, 0.34sinθ) を出します。主連棒の長さは 2.62 で一定なので、ピストン側の位置は x = ピンx + √(2.62² − 高さの差²)。3つの動輪のピンを連結棒でつなぎ、棒は水平のまま円を描きます。反対側は 90度 ずらします。弁を動かす細い棒は、2本の骨の逆運動学で付いてこさせます。\n・動き：1.2秒止まる → 6.4秒かけて加速（inOutSine）→ 走る → 4.4秒で止まる。力が1回転に4回強まるので、動き出しの速さを少し波打たせ、車体は前後にわずかに揺れ、炭水車は遅れて付いてきます。\n・煙：動輪が90度まわるごとに、煙突から白い煙のかたまりを10個出します。上へ勢いよく出てから急に遅くなり、走る速さの分だけ後ろへ流れ、ふくらみながら 2.8秒で消えます。動き出しの間は、足もとからも横へ白い蒸気を出します。\n・見た目：深緑 #25493a の丸い胴、真ちゅうの帯、赤い動輪 #b5281a（輻14本とおもり付き）、みがいた鋼の棒。朝の斜めの光、うすい霧、流れるまくら木と砂利、奥に電柱と丸い茂み。',
+  code:'const a = -distance / R;                        // すべらずに転がる\nconst px = Math.cos(a) * 0.34, py = R + Math.sin(a) * 0.34;\nconst xh = px + Math.sqrt(L * L - (py - hy) ** 2); // ピストン側（往復）\nconst q = Math.floor(distance / R / (Math.PI / 2));\nif (q !== last) { last = q; puff(); }           // 90度ごとに煙' },
 ] },
 { title:'空と海：支える力が傾く', layout:'cards lg', items:[
-{ name:'旅客機の脚の引き込み', h:400, wide:true, init:items.gear },
-{ name:'ヘリコプターのつり荷', h:400, wide:true, init:items.heli },
-{ name:'船の横揺れと復元力', h:420, wide:true, init:items.ship },
+{ name:'旅客機の脚の引き込み', en:'Landing Gear Retraction', wide:true, h:400, init:items.gear, tags:['3D', '順番', '折りたたみ'],
+  desc:'とびらが開く → 車輪の台が水平になる → 支えの棒が折れて脚が内側へ上がる → とびらが閉じる、という<b>順番そのものが見どころ</b>です。最後は継ぎ目だけが残ります。引き出し・格納・片づく動きの手本になり、パネルを開け閉めする画面にも応用できます。',
+  recipe:[['上げる', 'とびら 1.2秒 → 脚 2.55秒 → とびら 1.2秒'], ['下ろす', '脚は重さで落ち、2秒で止まる'], ['脚の回転', '90度（とびらは約86度）'], ['車輪の台', '空中では約21度傾き、しまう前に水平へ'], ['一周', '13秒']],
+  reduce:'脚が半分ほど上がった途中の1枚で止まります。',
+  prompt:'飛び立った旅客機の車輪がしまわれる様子を、斜め下から見上げた three.js の見本にしてください。実在の機種はまねません。\n・形：白い翼の付け根の下面に、車輪が入る四角い穴と、脚が入る細い溝がつながった穴をあけます。穴の内側は黄緑の下塗り #a9ab5a。脚は太い筒と、みがいた細い筒、下に4つの車輪が付いた台。脚の外側には細い板のとびらが付いていて、しまうと下面とぴったり平らになります。\n・順番（13秒で一周）：0.7〜1.9秒 大きいとびらが下へ開く／1.2〜2.1秒 傾いていた車輪の台が水平になる／2.15〜4.7秒 脚が内側へ90度上がる（inOutSine）／4.75〜5.95秒 とびらが閉じる／7.3秒から逆の順。下ろすときは重さで落ちるので、だんだん速くなって終わりだけ止まります。前の動きが終わるまで、次を始めません。\n・横の支え：長さの同じ2本の棒をひざでつなぎ、両端の位置から逆運動学で曲げます。伸び切ると突っ張り、折れると脚が上がる形です。引き込む筒ととびらの筒も、両端の点を結んで伸び縮みさせます。\n・脚がしまい切った時と下り切った時に、機体をほんの少し揺らして「ゴトン」を感じさせます。\n・光：夕方の低い太陽を下のほうから当て、脚の影を翼の下面に落とします。空は青から桃色、雲がゆっくり流れます。',
+  code:'// 同じ時計から、部品ごとに時間をずらして読む\ndoor.rotation.x = 1.5 * track(DOOR, u, inOutCubic);  // 0.7→1.9 秒で開く\nleg.rotation.x  = Math.PI / 2 * track(LEG, u);         // 2.15→4.7 秒で上がる\n// 支えの棒は手で付けず、両端の位置から曲がり方を出す\nconst knee = ik2(root.z, root.y, lug.z, lug.y, L, L, 1);' },
+{ name:'ヘリコプターのつり荷', en:'Helicopter Sling Load', wide:true, h:400, init:items.heli, tags:['3D', '振り子', '連なる遅れ'],
+  desc:'進むために、まず<b>回転する羽の面</b>が傾き、少し遅れて<b>機体</b>が傾き、さらに遅れて<b>つり下げた山小屋</b>が振れます。止まるときは、荷物だけが先へ行こうとします。1つの合図が、近い所から順に伝わる動きの手本です。ドラッグで向きを変えられます。',
+  recipe:[['行き来', '15m を 5.2秒（ゆっくり出てゆっくり止まる）'], ['羽の面の傾き', '加速度から計算。最大 約16度'], ['機体', '0.62Hz・減衰の比 0.42 のばねで追う'], ['つり綱', '1.75m＋4本の綱、120回/秒で計算'], ['一周', '18秒']],
+  reduce:'止まろうとして機体が上を向いた1枚で止まります。',
+  prompt:'ヘリコプターが小さな山小屋をつり下げて運ぶ three.js の見本を作ってください。\n・動きの元は1つ：機体の位置を 15m の間で行き来させます（1秒待つ → 5.2秒で進む inOutSine → 止まって揺れが落ち着く → 向きを180度変える → 戻る。18秒で一周）。位置から加速度 a を計算し、羽の面の傾き = atan(a / 9.8) を 0.3秒 先取りして決めます。加速は前へ、減速は後ろへ傾きます。\n・機体の傾きは、羽の面の傾きを目標にした、ばね（0.62Hz・減衰の比 0.42）で遅れて追わせます。\n・荷物はベルレ法で：つり点 → 1.75m の綱 → 輪 → 4本の綱 → 屋根の四すみ。四すみを棒でつないで形を保ち、4点の向きから山小屋の姿勢を出します。手で揺らしません。\n・羽は4枚、毎秒5.3回転。外側ほど少し上へ反らせ、うすい円盤と先端の黄色い輪で速さを見せます。\n・下の木は、真下から4mほどの輪の所で、風に押されて外へ傾きます。\n・見た目：黄色 #f0b21a と白の丸い機体、黒いガラス、赤い屋根の丸太小屋。なだらかな緑の丘、ところどころ橙の木、霧にかすむ山。カメラは少し遅れて横に追いかけます。',
+  code:'const tilt = Math.atan(accel(t + 0.3) / 9.8);  // 羽の面：いちばん先に傾く\ndisc = damp(disc, tilt, 9, dt);\nbody.to = disc; body.step(dt);                 // 機体：ばねで遅れて付いてくる\nrope.p[0] = hookPosition();                    // 荷物：つり点を動かすだけ\nrope.step(dt);' },
+{ name:'船の横揺れと復元力', en:'Ship Roll & Righting', wide:true, h:420, init:items.ship, tags:['2D', '版画風', '浮力'],
+  desc:'船が傾くと、水に沈んだ形が変わり、<b>浮力の中心が沈んだ側へ動いて</b>船を押し起こします。朱色の斜線が沈んだ部分、赤い点がその真ん中です。重心を高くすると、突風で大きく傾き、ゆっくりしか戻りません。重さのある揺れや、しくみの図に使えます。',
+  recipe:[['揺れの周期', '重心が低い 5.7秒／ふつう 7.5秒／高い 13.1秒（静かな水で計った値）'], ['うねり', '高さ 1.7m・6.4秒（ほかに小さい波2つ）'], ['突風', '13秒に1回'], ['船の幅', '9.4m'], ['傾き', '「ふつう」で最大 約25度']],
+  reduce:'船が傾き、浮力の中心がずれた1枚で止まります。',
+  prompt:'波を横から受けて揺れる小さな漁船を、正面から見た版画風の Canvas 2D の見本にしてください。\n・揺れは計算で：船体の断面を多角形で持ち、毎回、波の面で切って、水に沈んだ部分の面積と中心（浮力の中心）を出します。浮力は面積に比例し、水面に直角の向き。重心とのずれが船を回す力になります。上下は水面の速さに合わせて強く減衰させ、傾きは弱く減衰させます。\n・波は 6.4秒・4.1秒・2.2秒 の3つを重ね、13秒に1回、横から突風を当てます。重心の高さを「低い・ふつう・高い」で切り替えると、揺れの速さが変わります。\n・海の彫り跡：両端のとがった短い白い線をたくさん置き、水の粒と同じように、その場で円を描かせます。深いほど小さく動かします。\n・しくみの表示：沈んだ部分に朱色の斜線、重心に黄色い点と上から押す矢印、浮力の中心に赤い点と下から押す矢印。\n・遅れて動く物：帆柱の明かり、船べりの輪、旗。船べりが水をたたいたら、しぶきを上げます。\n・色：紙の色 #f3ead6、藍 #1d3148、海 #2b5a70、空 #a9c3c4、強い色は朱 #d5472b だけ。空にも横の彫り跡を入れ、白い太陽のまわりに短い放射の線を置きます。',
+  code:'const under = clip(hull, waveLine);         // 水面より下の形\nconst B = centroid(under);                  // 浮力の中心と面積\nconst q = B.area / restArea * 9.8;          // 沈むほど強く押される\nconst turn = (B.x * n.y - (B.y - G.y) * n.x) * q; // n：水面に直角の向き\nrollV += (turn / inertia - 0.09 * rollV) * h;' },
+] },
+{ title:'車の目：見えている世界', layout:'cards lg', items:[
+{ name:'自動運転の車が見ている点の世界', en:'LiDAR Point Cloud', wide:true, h:420, init:items.lidar, tags:['3D', '点の集まり', '走査'],
+  desc:'屋根の上で光がぐるりとまわり、<b>当たった所だけが点になって</b>、建物・車・人の形が浮かび上がります。物の裏には光が届かず、白い影が残ります。横断する人を赤い枠でとらえると、車は前へ沈みながら止まります。データが集まって形になる場面や、読み取り中の表現に使えます。',
+  recipe:[['光の向き', '縦に52本（下25度〜上12度。水平に近いほど細かい）'], ['1回転', '1.1秒（実物は毎秒5〜20回。見えるように遅くした）'], ['点の数', '1回転に最大 約39,500'], ['点の寿命', '街 2秒・車と人 1.25秒'], ['一周', '16秒（56m）']],
+  reduce:'横断する人を見つけて止まる時の1枚で止まります。',
+  prompt:'自動運転の車のセンサーが見ている世界を、three.js の点の集まりで作ってください。黒い背景は使わず、明るい紙の色 #f7f4ec にインクの点を打ったようにします。\n・点は飾りでなく計算で：車の屋根（高さ2m）から、縦に52本（下25度〜上12度、水平に近いほど細かく）の光を出し、1.1秒で1回転させます。1列ごとに、箱（建物・車）・円柱（幹・人）・球（葉）・地面のうち、いちばん近い物に当たった所へ点を1つ置きます。物の裏には点が出ないので、自然に影ができます。1回転760列。\n・点の色：当たった瞬間は橙 #f07a18、約0.2秒で落ち着いた色へ。地面はうすい灰青、道の白線と横断歩道は濃い灰、建物と木は高さで青緑から紺、車は青 #1a468c、人は赤 #d9381c。街は2秒、車と人は1.25秒でうすく消えます。\n・光の線：今出ている列の52本をうすい橙で描き、その後ろに扇形の残りを付けます。\n・枠：車と人は、光が当たった瞬間に細い線の箱で囲み、少し大きい所から縮んで合わせます。次に当たるまで場所は変えません。\n・話の流れ（16秒で一周）：走る → 3人が横断歩道に出る → 2.8秒かけて前へ沈みながら止まる → 待つ → 走り出す。\n・自分の車だけは、白い小さな立体として影付きで置きます。カメラは斜め後ろの上から。',
+  code:'for (const el of elevations) {            // 縦に並んだ光を1列分\n  const dir = [cos(az) * cos(el), sin(el), sin(az) * cos(el)];\n  let near = dir[1] < 0 ? -HEIGHT / dir[1] : FAR;   // まず地面\n  for (const o of objects) near = Math.min(near, hit(o, dir));\n  if (near < FAR) points.put(origin, dir, near, now); // 古い点から上書き\n}' },
 ] },
 ] });
 
@@ -510,5 +594,11 @@ VD.annotate(TABS, {
   'でこぼこ道のサスペンション': { source:[['車両の乗り心地の講義ノート（B. Mason、英語）', 'https://bamason2.github.io/ttc066-module/notes/Section_5.html']], checked:'2026年12月23日', verify:'減衰の比 0.2〜0.4、車輪の揺れ 11〜13Hz という目安に合わせました。道の形と車の寸法は見本用です。' },
   '急ブレーキのバスと、つり革': { source:[['関東運輸局：乗合バスの車内事故の事例（PDF）', 'https://wwwtb.mlit.go.jp/kanto/content/000290485.pdf']], checked:'2026年12月23日', verify:'制動のときに立っている人が前へ振られる、という事例を参考にしました。加速度と揺れの値は見本用に決めた物です。' },
   'トレーラーの内輪差': { source:[['米国運輸省 FHWA：トラックの大きさと重さの調査 第6章（英語）', 'https://www.fhwa.dot.gov/policy/otps/truck/wusr/chap06.cfm']], checked:'2026年12月23日', verify:'タイヤが横すべりしない低速の式です。寸法は見本用で、実際の車とは差が出ます。' },
+  '貨物列車の連結の遊び': { source:[['Slack action（Wikipedia、英語）', 'https://en.wikipedia.org/wiki/Slack_action'], ['米国特許 6446820（連結の遊びの大きさの記述、英語）', 'https://patents.google.com/patent/US6446820']], checked:'2026年12月23日', verify:'本物の遊びは1か所で約5cm（資料により幅がある）です。見本は波が見えるように大きくしています。' },
+  '蒸気機関車のロッドと動輪': { source:[['Quartering（DCCWiki、英語）', 'https://dccwiki.com/Quartering'], ['Walschaerts valve gear（Wikipedia、英語）', 'https://en.wikipedia.org/wiki/Walschaerts_valve_gear']], checked:'2026年12月23日', verify:'左右90度のずれと、1回転4回の排気は資料のとおりです。弁の動きは形をそろえた近似で、寸法は見本用です。' },
+  '旅客機の脚の引き込み': { source:[['米国特許 7475849（とびらと脚の動く順番、英語）', 'https://patents.google.com/patent/US7475849'], ['Landing gear（Wikipedia、英語）', 'https://en.wikipedia.org/wiki/Landing_gear']], checked:'2026年12月23日', verify:'順番は資料に合わせました。秒数と形は見本用で、機種によってちがいます。' },
+  'ヘリコプターのつり荷': { source:[['香港理工大学：ヘリコプターの操縦のしくみ（英語）', 'https://www.polyu.edu.hk/aae/AAEVirtualLab/modules/rotorcraft/controls.html']], checked:'2026年12月23日', verify:'羽の回る速さと揺れの値は見本用です。荷物が機体を引き戻す力は省いています。' },
+  '船の横揺れと復元力': { source:[['Metacentric height（Wikipedia、英語）', 'https://en.wikipedia.org/wiki/Metacentric_height']], checked:'2026年12月23日', verify:'船の断面だけの計算です。資料では、貨物船は6〜8秒、客船は12秒ほどで揺れるとされています。' },
+  '自動運転の車が見ている点の世界': { source:[['64本のレーザーを使うセンサーの仕様書（PDF、英語）', 'https://platformselect.autonomoustuff.com/wp-content/uploads/2019/05/HDL-64E_S3_whitelabel.pdf']], checked:'2026年12月23日', verify:'仕様書の機種は64本・毎秒5〜20回転・縦26.9度です。見本は本数・角度・回転を変えています。人や車の見分けは、答えを先に渡した作り物です。' },
 });
 })();
