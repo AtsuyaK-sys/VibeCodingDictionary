@@ -1,1 +1,321 @@
-/* 生き物と自然の動き表現集 — UIに生かす */
+/* 生き物と自然の動き表現集 — UIに生かす
+   ほかのタブで調べた動き（二度ふれて閉じる葉・支えを探すひげ・足の波・砂のなだれ など）を、画面の用事に合わせて作り直した見本。
+   どれも本物の button・input で操作でき（マウス・指・キーボード）、結果を読み上げにも伝える。触るまでは自動で実演する。 */
+(function(){
+const { clamp, lerp, inv, ease, TAU, rng, fbm, noise } = MX;
+const $ = (r, s) => r.querySelector(s), $$ = (r, s) => [...r.querySelectorAll(s)];
+const P = 'mx-c-ui';
+let frozen = false; { const f0 = MX._freeze; MX._freeze = (v) => { frozen = v; f0(v); }; }   // 点検の道具（sheet.js）が時計を止めたことを知る
+
+/* ---- 製品画面の土台 ----（サイクル1の「UIに生かす」と同じ約束）
+   時計は1つ（VD.loop の dt の合計）。見本の速さの切り替え・一時停止が効き、同じ時刻なら同じ絵になる。
+   S.go(名前, ミリ秒, (0〜1)=>{}, {ease, delay, done}) … 同じ名前で呼び直すと、前の動きは捨てて今の位置から始める
+   S.sim(dt) … ばねなどの計算。まだ動いているなら true を返す　S.draw() … 描く　S.refont() … 書体が後から届いた時に、文字の絵を作り直す
+   S.kick() … 操作のあとに呼ぶ。動きを減らす設定では、その場で終わりまで計算して結果だけを見せる
+   S.auto = [[秒, 関数], …], S.period … 触るまでくり返す実演　S.tap(要素, 関数) … 丸い印が動いて押す */
+function app(el, ...a){
+  let stop = make(el, ...a); const F = document.fonts, again = () => requestAnimationFrame(() => { const S = stop.S; if (!el.isConnected) return; if (!S.touched && S.t < 3 && S.fit.some(([x, w, h]) => Math.abs(x.clientWidth - w) > 1 || Math.abs(x.clientHeight - h) > 1)){ stop(); el.textContent = ''; stop = make(el, ...a); } else if (S.refont){ S.refont(); S.paint(); } });
+  if (F && F.addEventListener) F.addEventListener('loadingdone', again);
+  return () => { if (F && F.removeEventListener) F.removeEventListener('loadingdone', again); stop(); };
+}
+function make(el, name, label, keys, html, build){
+  const root = document.createElement('div'); root.className = `${P} ${P}-${name}`; root.setAttribute('role', 'group'); root.setAttribute('aria-label', label);
+  root.innerHTML = `<div class="${P}-app">${html}<i class="${P}-ghost" aria-hidden="true"></i><p class="${P}-live" aria-live="polite"></p></div><div class="${P}-bar"><span></span><button type="button">実演をもう一度</button></div>`;
+  el.append(root);
+  const box = root.firstElementChild, bar = root.lastElementChild, ghost = $(box, `.${P}-ghost`), live = $(box, `.${P}-live`), rm = MX.still(), tw = new Map();
+  const S = { box, t:0, rm, sim:null, draw:null, auto:null, period:12, byUser:rm, touched:false, fit:[], paint, size:(...x) => x.forEach(e => S.fit.push([e, e.clientWidth, e.clientHeight])),
+    go(k, ms, fn, o = {}){ tw.set(k, { t:-(o.delay || 0) / 1000, d:Math.max(ms, 1) / 1000, fn, e:o.ease || ease.inOutCubic, done:o.done }); },
+    after(k, ms, fn){ S.go(k, 1, () => {}, { delay:ms, done:fn }); }, stop(k){ tw.delete(k); }, busy:(k) => tw.has(k),
+    say(s){ if (S.byUser) live.textContent = s; },
+    kick(){ if (!rm) return; for (let i = 0; i < 1800; i++) if (!step(1 / 60) && !tw.size) break; paint(); },
+    tap(target, fn, o = {}){ const a = { x:ghost._x ?? box.clientWidth * .6, y:ghost._y ?? box.clientHeight * .9 }, el = () => typeof target === 'function' ? target() : target, at = () => { const q = el(); if (Array.isArray(q)) return q; const r = q.getBoundingClientRect(), b = box.getBoundingClientRect(); return [r.left - b.left + r.width * (o.x ?? .5), r.top - b.top + r.height * (o.y ?? .5)]; };
+      S.go('ghost', 420, (k) => { const [x, y] = at(); place(lerp(a.x, x, k), lerp(a.y, y, k), Math.min(1, k * 4), 1); }, { done(){ S.go('press', o.hold || 200, (k) => { const [x, y] = at(); place(x, y, 1, 1 - .3 * Math.sin(Math.PI * Math.pow(k, .6))); }, { ease:ease.linear, done(){ S.go('ghost', 500, (k) => place(ghost._x, ghost._y, 1 - k, 1), { delay:400 }); } }); if (fn) fn(); } }); } };
+  function place(x, y, o, s){ ghost._x = x; ghost._y = y; ghost.style.opacity = o; ghost.style.transform = `translate(${x}px, ${y}px) scale(${s})`; }
+  let at = 0, ai = 0;
+  function step(dt){
+    S.t += dt;
+    if (S.auto && !S.byUser){ at += dt; while (ai < S.auto.length && at >= S.auto[ai][0]) S.auto[ai++][1](); if (at >= S.period){ at = 0; ai = 0; } }
+    for (const [k, w] of [...tw]){ w.t += dt; if (w.t < 0) continue; const u = Math.min(1, w.t / w.d); w.fn(w.e(u), u); if (u >= 1 && tw.get(k) === w){ tw.delete(k); if (w.done) w.done(); } }
+    return S.sim ? S.sim(dt) : false;
+  }
+  function paint(){ if (S.draw) S.draw(); }
+  const msg = () => { $(bar, 'span').textContent = rm ? '動きを減らす設定です。操作すると、結果だけがすぐ変わります。' + keys : S.byUser ? keys : '自動で実演中。触ると止まり、自分で動かせます。'; $(bar, 'button').hidden = rm || !S.byUser; };
+  const take = (e) => { if (e.type !== 'keydown' || e.key !== 'Tab') S.touched = true; if (S.byUser || (e.type === 'keydown' && e.key === 'Tab')) return; S.byUser = true; ['ghost', 'press'].forEach(k => tw.delete(k)); ghost.style.opacity = 0; if (S.taken) S.taken(); msg(); };
+  ['pointerdown', 'keydown', 'focusin', 'wheel'].forEach(t => box.addEventListener(t, take, { capture:true, passive:true }));
+  $(bar, 'button').onclick = () => { S.byUser = false; at = 0; ai = 0; if (S.reset) S.reset(); msg(); };
+  build(S); msg(); if (rm) S.kick(); paint();
+  let seen = true; const io = new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; }, { rootMargin:'80px' }); io.observe(root);
+  let sec = 0; const stop = VD.loop(root, (dt) => { if (frozen || !seen) return; if (rm){ if (S.rmTick && (sec += dt) >= 1){ sec = 0; S.rmTick(); paint(); } return; } step(dt); paint(); });   // 残り時間のように止められない物は、動きを減らす設定では1秒ごとに置き直す（S.rmTick）
+  const me = { box:root, start(){}, ready:() => true, S:() => S, adv(sec){ if (rm) return; let n = Math.max(0, Math.round(sec * 60)); while (n-- > 0) step(1 / 60); paint(); } }; MX._live.add(me);
+  const off = () => { stop(); io.disconnect(); MX._live.delete(me); if (S.free) S.free(); }; off.S = S; return off;
+}
+// 矢印キーで選ぶ並び（ラジオ）。選ばれた1つだけが Tab キーで止まる
+function rove(btns, attr, on){
+  const mark = (i) => btns.forEach((b, j) => { b.setAttribute(attr, j === i); b.tabIndex = j === i ? 0 : -1; });
+  btns.forEach((b, i) => { b.onclick = () => on(i); b.onkeydown = (e) => { const d = { ArrowDown:1, ArrowRight:1, ArrowUp:-1, ArrowLeft:-1 }[e.key], j = e.key === 'Home' ? 0 : e.key === 'End' ? btns.length - 1 : d ? (i + d + btns.length) % btns.length : -1; if (j < 0) return; e.preventDefault(); btns[j].focus(); on(j); }; });
+  return mark;
+}
+const DPR = () => Math.min(2, devicePixelRatio || 1);
+const canvas = (cv, w, h) => { const d = DPR(); cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.width = w + 'px'; cv.style.height = h + 'px'; const g = cv.getContext('2d'); g.scale(d, d); return g; };
+const layer = (w, h, f, d = DPR()) => { const c = document.createElement('canvas'); c.width = Math.ceil(w * d); c.height = Math.ceil(h * d); const g = c.getContext('2d'); g.scale(d, d); f(g, w, h); return c; };   // 先に描いておく絵
+const mix = (a, b, t) => { const h = (s) => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), x = h(a), y = h(b); return `rgb(${x.map((v, i) => Math.round(lerp(v, y[i], t))).join(',')})`; };
+const RAD = Math.PI / 180;
+const IT = {}, NOTE = {}, CK = '2026年12月23日';   // 項目の文章（部品のすぐ下に書き、最後にまとめて登録する）
+
+/* ================= 1. ハエトリソウ → 二度目で閉じる取り消し =================
+   予約票の左右が、1枚ずつの葉。蝶番（まん中）からの向き φ(v) = φ0 + κv を積分して、横の位置 x と手前への出 z を決める。κ が負なら外へ反り、正なら内へくぼむ */
+const TRAP = `
+<canvas aria-hidden="true"></canvas>
+<div class="side">
+  <p class="org">山あいの宿　さわらび荘</p>
+  <p class="ttl">予約の取り消し</p>
+  <dl><div><dt>泊まる日</dt><dd>10月24日（土）</dd></div><div><dt>部屋</dt><dd>ききょうの間・2名</dd></div><div><dt>取り消し料</dt><dd>22日まで 0円</dd></div></dl>
+  <p class="msg"></p>
+  <button type="button" class="go"></button>
+  <button type="button" class="no"></button>
+</div>`;
+function trap(el){ return app(el, 'trap', '宿の予約を取り消す画面', 'ボタンを2回押すと閉じます。1回だけなら、20秒で元に戻ります。', TRAP, (S) => {
+  const cv = $(S.box, 'canvas'), W = cv.clientWidth, H = cv.clientHeight, g = canvas(cv, W, H), small = W < 420, go = $(S.box, '.go'), no = $(S.box, '.no'), msg = $(S.box, '.msg'), dl = $(S.box, 'dl'), ttl = $(S.box, '.ttl'); S.size(cv);
+  const L = Math.min(W * .4, 262), HH = Math.min(H * .74, L * (small ? 1.62 : 1.24)), cx = W / 2, cy = H * (small ? .53 : .53), D = 1100 * L / 262, NT = 13, HOLD = 20, R = L * .5;
+  const st = { f0:9, k:-30, prim:0, left:0, state:'open', hair:0, hv:0, jolt:0, tag:0 };   // f0・k は度。prim：1回目を覚えている強さ
+  const edge = (y) => { const a = Math.abs(y) - (HH / 2 - R); return a <= 0 ? L : L - R + Math.sqrt(Math.max(0, R * R - a * a)); };   // 高さ y での葉の幅（角は大きな丸み）
+  const half = (x) => x < L - R ? HH / 2 : HH / 2 - R + Math.sqrt(Math.max(0, R * R - (x - L + R) ** 2));
+  const shape = (q, s) => { q.beginPath(); q.moveTo(0, -HH / 2); q.lineTo(s * (L - R), -HH / 2); q.arc(s * (L - R), -HH / 2 + R, R, -Math.PI / 2, s > 0 ? 0 : Math.PI, s < 0); q.lineTo(s * L, HH / 2 - R); q.arc(s * (L - R), HH / 2 - R, R, s > 0 ? 0 : Math.PI, Math.PI / 2, s < 0); q.lineTo(0, HH / 2); q.closePath(); };
+  let tex, tag;
+  const f = (px) => small ? Math.round(px < 40 ? Math.max(12, px * .62) : px * .46) : Math.round(px * L / 262);
+  S.refont = () => { tex = [-1, 1].map(s => ({ in:layer(L, HH, (q) => { if (s < 0) q.translate(L, 0); q.translate(0, HH / 2); shape(q, s); q.clip();
+      const G = q.createLinearGradient(0, 0, s * L, 0); G.addColorStop(0, '#8f1734'); G.addColorStop(.55, '#b3213f'); G.addColorStop(.86, '#c8433f'); G.addColorStop(1, '#a9a23f'); q.fillStyle = G; q.fillRect(-L, -HH, L * 2, HH * 2);
+      const r = rng(s + 5); for (let i = 0; i < 620; i++){ const x = r() * L, y = (r() - .5) * HH; q.fillStyle = r() < .5 ? 'rgba(255,190,170,.17)' : 'rgba(70,0,20,.2)'; q.beginPath(); q.arc(s * x, y, .8 + r() * 1.1, 0, TAU); q.fill(); }
+      q.strokeStyle = 'rgba(255,205,190,.13)'; q.lineWidth = 1.2; for (let i = -7; i <= 7; i++){ q.beginPath(); q.moveTo(0, i * HH * .062); q.quadraticCurveTo(s * L * .5, i * HH * .066, s * L, i * HH * .094); q.stroke(); }
+      q.fillStyle = '#fff6ea'; q.textBaseline = 'alphabetic'; const T = (t, x, y, w, px) => { q.font = `${w} ${f(px)}px "Noto Sans JP",sans-serif`; q.fillText(t, x, y); };
+      if (s < 0){ q.textAlign = 'left'; const x = -L * .86; T('泊まる日', x, -HH * .2, 700, 17); T('10/24', x, HH * .06, 900, 74); T('土曜　1泊2日', x, HH * .19, 700, 19); }
+      else { q.textAlign = 'left'; const x = L * .15; T('ききょうの間', x, -HH * .2, 700, 17); T('2名', x, HH * .06, 900, 74); T('夕食 18:30', x, HH * .2, 700, 20); }
+    }), out:layer(L, HH, (q) => { s = -s; if (s < 0) q.translate(L, 0); q.translate(0, HH / 2); shape(q, s); q.clip(); const G = q.createLinearGradient(0, 0, s * L, 0); G.addColorStop(0, '#54702c'); G.addColorStop(.6, '#7c9a3a'); G.addColorStop(1, '#b5bf55'); q.fillStyle = G; q.fillRect(-L, -HH, L * 2, HH * 2);
+      q.strokeStyle = 'rgba(48,74,20,.32)'; q.lineWidth = 1.4; for (let i = -8; i <= 8; i++){ q.beginPath(); q.moveTo(0, i * HH * .056); q.quadraticCurveTo(s * L * .5, i * HH * .062, s * L, i * HH * .09); q.stroke(); } }) }));
+    const w = L * .3, h = HH * .66; tag = layer(w + 8, h + 8, (q) => { q.translate(4, 4); q.shadowColor = 'rgba(30,20,0,.45)'; q.shadowBlur = 6; q.shadowOffsetY = 2; q.fillStyle = '#fffaf0'; q.fillRect(0, 0, w, h); q.shadowColor = 'transparent'; q.strokeStyle = '#a3142f'; q.lineWidth = 1.5; q.strokeRect(4, 4, w - 8, h - 8); q.fillStyle = '#a3142f'; q.textAlign = 'center'; q.textBaseline = 'middle'; const n = Math.min(w * .56, h / 7.2); q.font = `900 ${n}px "Noto Sans JP",sans-serif`; [...'取り消し済み'].forEach((c, i) => q.fillText(c, w / 2, h / 2 + (i - 2.5) * n * 1.1)); }); };
+  S.refont();
+  const bg = layer(W, H, (q) => { const G = q.createRadialGradient(cx, cy + HH * .56, 4, cx, cy + HH * .56, L * 1.15); G.addColorStop(0, 'rgba(60,50,20,.3)'); G.addColorStop(1, 'rgba(60,50,20,0)'); q.save(); q.translate(0, cy + HH * .56); q.scale(1, .1); q.translate(0, -(cy + HH * .56)); q.fillStyle = G; q.fillRect(0, -H * 4, W, H * 12); q.restore(); });
+  // 葉の面の1点。v は蝶番からの長さ
+  const prof = () => { const n = small ? 80 : 120, a = [], h = L / n; let x = 0, z = 0; for (let i = 0; i <= n; i++){ const ph = (st.f0 + st.k * i / n) * RAD; a.push([x, z, ph]); const pm = (st.f0 + st.k * (i + .5) / n) * RAD; x += Math.cos(pm) * h; z += Math.sin(pm) * h; } return a; };
+  const pj = (x, y, z) => { const s = D / (D - z); return [cx + x * s, cy + y * s - z * .1, s]; };
+  const at = (A, v) => { const u = clamp(v / L) * (A.length - 1), i = Math.min(A.length - 2, u | 0), k = u - i; return [lerp(A[i][0], A[i + 1][0], k), lerp(A[i][1], A[i + 1][1], k), lerp(A[i][2], A[i + 1][2], k)]; };
+  function leaf(A, s, T){
+    const n = A.length - 1, w = T.in.width / n, idx = [...Array(n).keys()].sort((a, b) => A[a][1] - A[b][1]);
+    for (const i of idx){ const [x0, z0, ph] = A[i], [x1, z1] = A[i + 1], a = pj(s * x0, 0, z0), b = pj(s * x1, 0, z1), sc = (a[2] + b[2]) / 2, back = ph > Math.PI / 2, X = Math.min(a[0], b[0]), wd = Math.abs(b[0] - a[0]) + .8, Y = (a[1] + b[1]) / 2, sx = (s > 0) !== back ? i * w : T.in.width - (i + 1) * w;
+      g.drawImage(back ? T.out : T.in, sx, 0, w, T.in.height, X - .4, Y - HH / 2 * sc, wd, HH * sc);
+      const nx = -Math.sin(ph) * s, nz = Math.cos(ph), li = back ? .5 - .5 * (-nx * -.55 + -nz * .8) : .5 + .5 * (nx * -.45 + nz * .85), dk = back ? .3 * (1 - li) + .5 * Math.pow(inv(140, 92, ph / RAD), 2) : .62 * (1 - li) + .3 * inv(40, 88, ph / RAD), hh = half(L * (i + .5) / n) * sc; if (dk > .01){ g.fillStyle = `rgba(38,8,18,${dk})`; g.fillRect(X - .4, Y - hh, wd, hh * 2); } }
+  }
+  function teeth(A, s, n0){   // 縁の歯。1回目を覚えている間は赤くなり、残り時間の分だけ残る
+    for (let i = 0; i < NT; i++){ const y = ((i + .5 + (s > 0 ? .25 : -.25)) / NT - .5) * HH * .93, v = edge(y) - 1, [x, z, ph] = at(A, v), len = L * .25 * (1 - .36 * Math.abs(y) / HH * 2), q = ph + .1, fl = y / HH * .5 * (1 - inv(60, 120, ph / RAD)), P3 = (k, c) => pj(s * (x + Math.cos(q + c) * len * k), y + fl * len * k, z + Math.sin(q + c) * len * k), a = pj(s * x, y - L * .021, z), b = pj(s * x, y + L * .021, z), m = P3(.55, .02), e = P3(1, .34), on = st.prim > 0 && (i + (s > 0 ? .5 : 0)) / NT >= 1 - st.left / HOLD;
+      g.fillStyle = on ? mix('#93a243', '#d3213f', st.prim) : (ph > Math.PI / 2 ? '#a5b04c' : '#8a9a3d'); g.beginPath(); g.moveTo(a[0], a[1]); g.quadraticCurveTo(m[0], m[1] - L * .017, e[0], e[1] - 1); g.lineTo(e[0], e[1] + 1); g.quadraticCurveTo(m[0], m[1] + L * .009, b[0], b[1]); g.closePath(); g.fill(); if (ph > Math.PI / 2){ g.strokeStyle = 'rgba(40,56,14,.55)'; g.lineWidth = 1; g.stroke(); } }
+  }
+  function hairs(A, s){ const [x, z] = at(A, L * .66), len = L * .13; for (const y of [-.36, .32]){ const p = pj(s * x, y * HH, z), b = st.hair * (y < 0 ? 1 : .55) * s, e = [p[0] + s * len * .16 + b * len * .9, p[1] - len * (1 - Math.abs(b) * .35)]; g.strokeStyle = 'rgba(50,0,16,.45)'; g.lineWidth = 3; g.beginPath(); g.moveTo(p[0] + 2, p[1] + 1); g.quadraticCurveTo(p[0] + 4, p[1] - len * .5, e[0] + 5, e[1] + 4); g.stroke(); g.strokeStyle = '#ffe9c9'; g.lineWidth = 2.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(p[0], p[1]); g.quadraticCurveTo(p[0] + s * 1, p[1] - len * .55, e[0], e[1]); g.stroke(); } }
+  function say(){ const o = st.state; msg.textContent = o === 'open' ? 'まちがえて押しても、1回では取り消しません。' : o === 'prim' ? `1回目を受け取りました。あと${Math.ceil(st.left)}秒の間に、もう一度押してください。` : '宿へも知らせました。まちがいなら、元に戻せます。'; msg.dataset.s = o;
+    go.textContent = o === 'open' ? 'この予約を取り消す' : o === 'prim' ? 'もう一度押して、取り消す' : '元に戻す'; go.dataset.s = o; dl.dataset.s = o; ttl.textContent = o === 'shut' ? '取り消しました' : '予約の取り消し'; no.textContent = o === 'prim' ? 'やめる' : '予約の一覧へ'; }
+  let shown = -1;
+  const calm = () => { st.state = 'open'; S.go('pr', 500, (k) => { st.prim = Math.min(st.prim, 1 - k); }); const a = st.f0, b = st.k; S.go('leaf', 700, (k) => { st.f0 = lerp(a, 9, k); st.k = lerp(b, -30, k); }); say(); };
+  function touch(){
+    if (st.state === 'open'){ st.state = 'prim'; st.left = HOLD; st.hv = 26; S.go('pr', 260, (k) => { st.prim = k; }, { ease:ease.outCubic }); const a = st.f0, b = st.k; S.go('leaf', 420, (k) => { st.f0 = lerp(a, 17, k); st.k = lerp(b, -36, k); }, { ease:(t) => ease.outBack(t, 2.4) }); say(); S.say('1回目を受け取りました。20秒の間に、もう一度押すと取り消します。'); }
+    else if (st.state === 'prim'){ st.state = 'shut'; st.hv = 30; say(); S.say('予約を取り消しました。元に戻すボタンがあります。'); const a = st.f0, b = st.k;
+      S.go('leaf', 300, (k) => { st.f0 = lerp(a, 43, k); st.k = lerp(b, -16, k); }, { ease:ease.inQuad, done(){ S.go('leaf', 110, (k) => { st.f0 = lerp(43, 14, k); st.k = lerp(-16, 152, k); }, { ease:ease.inQuad, done(){ st.jolt = 1; S.go('jolt', 420, (k, u) => { st.jolt = Math.exp(-u * 5) * Math.cos(u * 26); }, { ease:ease.linear, done(){ st.jolt = 0; } }); S.go('leaf', 1500, (k) => { st.f0 = lerp(14, 21, k); st.k = lerp(152, 138, k); }, { delay:260 }); S.go('pr', 700, (k) => { st.prim = 1 - k; }, { delay:200 }); S.go('tag', 360, (k) => { st.tag = k; }, { delay:420, ease:(t) => ease.outBack(t, 1.2) }); } }); } }); }
+    else { say.back = 1; st.state = 'open'; st.left = 0; say(); S.say('予約を元に戻しました。'); const t0 = st.tag; S.go('tag', 220, (k) => { st.tag = t0 * (1 - k); }); const a = st.f0, b = st.k; S.go('leaf', 1900, (k) => { st.f0 = lerp(a, 9, k); st.k = lerp(b, -30, k); }); S.go('pr', 200, (k) => { st.prim = Math.min(st.prim, 1 - k); }); }
+    S.kick();
+  }
+  go.onclick = touch; no.onclick = () => { if (st.state === 'prim'){ calm(); S.say('取り消しをやめました。'); S.kick(); } else { msg.textContent = '見本のため、一覧の画面はありません。'; S.say(msg.textContent); } };
+  const tick = (dt) => { if (st.state !== 'prim') return; st.left = Math.max(0, st.left - dt); const n = Math.ceil(st.left); if (n !== shown){ shown = n; say(); } if (st.left <= 0){ calm(); S.say('時間が過ぎたので、取り消しませんでした。'); } };
+  S.rmTick = () => tick(1);
+  S.sim = (dt) => { if (!S.rm) tick(dt); st.hv += (-520 * st.hair - 9 * st.hv) * dt; st.hair += st.hv * dt; return Math.abs(st.hair) + Math.abs(st.hv) * .05 > .01; };
+  S.draw = () => { g.clearRect(0, 0, W, H); const A = prof(), sh = st.jolt * L * .018; g.save(); g.translate(0, sh); g.drawImage(bg, 0, 0, W, H);
+    // 茎と、葉のつなぎ目
+    g.fillStyle = '#6d8a34'; g.beginPath(); g.moveTo(cx - 6, cy + HH / 2 - 8); g.quadraticCurveTo(cx - 15, cy + HH * .56, cx - 11, H + 6); g.lineTo(cx + 11, H + 6); g.quadraticCurveTo(cx + 15, cy + HH * .56, cx + 6, cy + HH / 2 - 8); g.fill();
+    const shut = st.f0 + st.k > 90; if (!shut){ teeth(A, -1); teeth(A, 1); } leaf(A, -1, tex[0]); leaf(A, 1, tex[1]); if (shut){ teeth(A, -1); teeth(A, 1); } else { hairs(A, -1); hairs(A, 1); }
+    if (st.tag > .01){ const w = tag.width / DPR(), h = tag.height / DPR(), s = lerp(1.35, 1, st.tag); g.save(); g.globalAlpha = clamp(st.tag * 1.6); g.translate(cx, cy - L * .05); g.scale(s, s); g.drawImage(tag, -w / 2, -h / 2, w, h); g.restore(); }
+    if (st.f0 + st.k * .5 < 80){ g.fillStyle = '#6a1028'; g.fillRect(cx - 1.5, cy - HH / 2, 3, HH); } g.restore(); };
+  say(); S.reset = () => { Object.assign(st, { state:'open', left:0, tag:0 }); S.stop('tag'); calm(); };
+  S.auto = [[.7, () => S.tap(go, touch)], [4.4, () => S.tap(go, touch)], [9.4, () => S.tap(go, touch)]]; S.period = 13;
+}); }
+IT.trap = { name:'二度目で閉じる取り消しカード', en:'Two-touch snap confirm', wide:true, h:430, init:trap, tags:['確認', '取り消し', '元に戻す', 'ハエトリソウ'],
+  desc:'1回目では閉じず、縁の歯が赤くなって「あと何秒覚えているか」を示します。20秒のうちにもう一度押すと、外へ反っていた2枚の葉が一気に内へくぼみ、歯がかみ合って閉じます。もとはハエトリソウで、葉の中の毛に続けて2回ふれた時だけ閉じ、むだな動きをしません。押しまちがいと本気を分けたい、取り消し・削除・退会のような場面に合います。閉じた後も「元に戻す」を残します。',
+  recipe:[['1回目', '葉が0.42秒でぴくりと起き、毛がゆれる。縁の歯26本が赤くなる'], ['覚えている時間', '20秒。赤い歯が上から1本ずつ緑に戻り、0になると何もせず元へ'], ['2回目', '0.3秒で起き上がり、そのあと0.11秒で反りが裏返る（−16度 → ＋152度）'], ['閉じた後', '小さくゆれ、0.42秒後に「取り消し済み」の札が付く。1.5秒かけて、もう少し締まる'], ['元に戻す', '1.9秒。閉じる時よりずっと遅い'], ['色', '生成り #f2eedd・赤桃 #b3213f・葉の緑 #7c9a3a']],
+  reduce:'葉は動かず、開いた形・閉じた形にすぐ替わります。残り時間は1秒ごとに数字と歯の数で示します。',
+  prompt:'宿の予約を取り消す確認の画面を作ってください。左に、予約票を兼ねた大きな葉（幅520×高さ320px、角の丸みは葉の幅の半分）、右に見出し・泊まる日・部屋・取り消し料の表と、丸いボタンを置きます。色は生成り #f2eedd、葉の内側は赤桃 #b3213f（縁へ向かって黄緑）、外側は緑 #7c9a3a、文字は太いゴシック。葉はまん中の縦線を蝶番にした左右2枚で、左に「10/24」、右に「2名」を大きく書きます。縁には左右13本ずつの細い歯を、互いちがいに生やします。葉の断面は、蝶番からの長さ v での向きを φ(v)=φ0+κv とし、x=∫cosφ、手前への出 z=∫sinφ で求め、縦の細い帯120本に分けて、遠近を付けて描きます。開いている時は φ0=9度・κ=−30度（少し外へ反る）。順番：①ボタンの1回目では閉じません。葉が0.42秒でぴくりと起き、歯が全部赤くなり、20秒かけて1本ずつ緑に戻ります。ボタンの文字は「もう一度押して、取り消す」、文でも残り秒数を出し、「やめる」も置きます。②20秒のうちに2回目を押すと、0.3秒で φ0=43度まで起き上がり、続く0.11秒で φ0=14度・κ=+152度へ一気に裏返して、歯がかみ合って閉じます。③少しゆれて止まり、朱の枠の白い札「取り消し済み」が付きます。右の表は取り消し線にし、ボタンは緑の「元に戻す」に替えます。④元に戻す時は1.9秒かけてゆっくり開きます。時間切れなら何も起こさず元に戻します。どの段階も aria-live で読み上げ、動きを減らす設定では形だけをすぐ替えてください。',
+  code:`// 葉の断面：向き φ(v) = f0 + k·v を足し合わせて、横 x と手前 z を出す
+function profile(f0, k, L, n = 120){
+  const out = []; let x = 0, z = 0;
+  for (let i = 0; i <= n; i++){
+    const phi = (f0 + k * i / n) * Math.PI / 180;
+    out.push({ x, z, back: phi > Math.PI / 2 });   // 90度を越えたら外側（緑）が見える
+    x += Math.cos(phi) * L / n; z += Math.sin(phi) * L / n;
+  }
+  return out;
+}
+button.onclick = () => {
+  if (state === 'open'){ state = 'primed'; left = 20; twitch(); }      // 1回目は覚えるだけ
+  else if (state === 'primed'){ state = 'shut'; rise(300).then(() => snap(110)); }
+};` };
+NOTE.trap = { source:[['How the Venus flytrap snaps（Nature 2005 の要旨）：反った葉が裏返って閉じる', 'https://ideas.repec.org/a/nat/nature/v433y2005i7024d10.1038_nature03185.html'], ['ハエトリソウが閉じるまでの刺激と時間（PMC3115172）', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3115172']], checked:CK, verify:'2回ふれると閉じること、反りが裏返ることを借りました。閉じる速さは画面用に決めた値です。本物が元のように開くまでには、半日以上かかります。宿と予約は架空です。' };
+
+/* ================= 2. 巻きひげ → 空の状態から、最初の1つをつなぐ =================
+   ひげは「さがす → とどく → 柱に巻く → 中ほどがばねになって縮む」の順。両端が留まったまま巻くので、まん中を境に巻く向きが逆になる */
+const GEAR = [['体重計', '洗面所', '62.4', 'kg', 'けさ 6:40'], ['血圧計', '居間', '118/74', '', 'けさ 6:52'], ['歩数計', '玄関', '6,420', '歩', 'きょう']];
+const VINE = `
+<canvas aria-hidden="true"></canvas>
+<div class="say"><p class="org">からだの記録</p><p class="ttl"></p><p class="txt"></p></div>
+<ul class="gear">${GEAR.map(([a, b, v, u, t]) => `<li><button type="button" aria-pressed="false"><b>${a}</b><small>${b}</small><span class="off">つなぐ</span><span class="val"><em>${v}</em>${u}<i>${t}</i></span></button></li>`).join('')}</ul>`;
+function vine(el){ return app(el, 'vine', 'からだの記録に機器をつなぐ画面', '機器のボタンを押すとつながり、もう一度押すと外れます。', VINE, (S) => {
+  const cv = $(S.box, 'canvas'), W = S.box.clientWidth, H = S.box.clientHeight, g = canvas(cv, W, H), small = W < 640, li = $$(S.box, 'li'), btn = $$(S.box, 'li button'), ttl = $(S.box, '.ttl'), txt = $(S.box, '.txt'); S.size(S.box, li[0]);
+  const X0 = small ? 26 : W * .372, PULL = small ? 22 : 104, INK = '#2a2c78', LIT = '#8c93f2', b0 = S.box.getBoundingClientRect(), pos = li.map(e => { const r = e.getBoundingClientRect(); return [r.left - b0.left, r.top - b0.top + r.height / 2, r.height]; }), pw = small ? 13 : 20, TN = small ? 3 : 4.5, CR = small ? 11 : 23;
+  const V = GEAR.map((_, i) => ({ on:false, g:i ? 0 : 1, r:0, w:0, c:0, sp:Object.assign(new MX.Spring(0, 1.5, .42), {}), ph:i * 1.9, sag:0, base:[X0, pos[i][1] + (small ? 26 : 34) * (i === 2 ? -1 : i ? .2 : 1)] })); let act = 0;
+  const seg = (P, w0, w1, col, dep) => { g.lineCap = 'round'; for (let i = 1; i < P.length; i++){ const k = i / P.length; g.strokeStyle = typeof col === 'function' ? col(P[i], k) : col; g.lineWidth = lerp(w0, w1, k); g.beginPath(); g.moveTo(P[i - 1][0], P[i - 1][1]); g.lineTo(P[i][0], P[i][1]); g.stroke(); } };
+  const words = () => { const n = V.filter(v => v.done).length, b = V.findIndex(v => v.on && !v.done); btn.forEach((e, i) => { $(e, '.off').textContent = V[i].on && !V[i].done ? 'つないでいます' : 'つなぐ'; }); if (b >= 0){ ttl.innerHTML = `${GEAR[b][0]}を<br>つないで<br>います`; txt.textContent = 'ひげが柱に巻き付いたら、記録が届きます。'; return; } ttl.innerHTML = n === 0 ? 'まだ、何も<br>つながって<br>いません' : n === 3 ? '3つとも<br>つながり<br>ました' : `${n}つ<br>つながり<br>ました`; txt.textContent = n === 0 ? '使う機器を選ぶと、記録がここへ集まります。' : n === 3 ? '測ると、ひとりでにここへ届きます。' : 'ほかの機器も、選ぶだけでつながります。'; };
+  const next = () => { if (V[act].on){ const j = V.findIndex(v => !v.on); if (j >= 0) act = j; } };
+  function toggle(i){
+    const v = V[i], q = (k) => k + i; v.on = !v.on; if (!v.on) v.done = false; btn[i].setAttribute('aria-pressed', v.on); words();
+    if (v.on){ act = i; const r0 = v.r, w0 = v.w, c0 = v.c; 
+      S.go(q('r'), 620, (k) => { v.r = lerp(r0, 1, k); }, { ease:ease.inOutCubic, done(){ S.go(q('w'), 620, (k) => { v.w = lerp(w0, 1, k); }, { ease:ease.inOutSine, done(){ v.done = true; words(); S.say(`${GEAR[i][0]}がつながりました。${GEAR[i][2]}${GEAR[i][3]}`); next(); v.sp.to = 1; btn[i].dataset.on = 1; S.go(q('c'), 1150, (k) => { v.c = lerp(c0, 1, k); }, { ease:ease.inOutSine }); } }); } }); }
+    else { const r0 = v.r, w0 = v.w, c0 = v.c; S.say(`${GEAR[i][0]}を外しました。`); delete btn[i].dataset.on; v.sp.to = 0; S.stop(q('r')); S.stop(q('w')); act = i; S.go(q('c'), 520, (k) => { v.c = c0 * (1 - k); }, { done(){ S.go(q('w'), 380, (k) => { v.w = w0 * (1 - k); }, { done(){ S.go(q('r'), 600, (k) => { v.r = r0 * (1 - k); }); } }); } }); }
+    S.kick(); }
+  btn.forEach((b, i) => { b.onclick = () => toggle(i); const near = () => { if (!V[i].on) act = i; }; b.addEventListener('pointerenter', near); b.addEventListener('focus', near); });
+  const peg = (i) => [pos[i][0] - V[i].sp.x * PULL - pw * 1.2, pos[i][1]];
+  const R0 = small ? 44 : 150;
+  function tip(v, i, lag){ const p = v.ph - lag, G = v.g, c = [v.base[0] + R0 * .78 * G, v.base[1] - (small ? 6 : 8)]; return [c[0] + Math.cos(p) * R0 * .42 * G + 9 * (1 - G), c[1] + Math.sin(p) * R0 * .66 * G]; }
+  function curve(i){   // ひげの中心線。さがす間は、先が輪をえがき、根元寄りほど遅れて曲がる
+    const v = V[i], A = v.base, T0 = tip(v, i, 0), p = peg(i), T = [lerp(T0[0], p[0] - pw * .5, v.r), lerp(T0[1], p[1] + (small ? 9 : 13), v.r)], m = tip(v, i, .9), d = T[0] - A[0], C1 = [lerp(A[0] + (m[0] - A[0]) * .35, A[0] + d * .3, v.r), lerp(A[1] - R0 * .2 * v.g, A[1] - 12 * (1 - v.c), v.r)], C2 = [lerp(m[0], A[0] + d * .7, v.r), lerp(m[1], T[1] + 26 * (1 - v.c), v.r)], P = [], n = 220, r = CR * v.c, M = .5;
+    for (let j = 0; j <= n; j++){ const s = j / n, a = (1 - s) ** 3, b = 3 * s * (1 - s) ** 2, c = 3 * s * s * (1 - s), e = s ** 3; let x = a * A[0] + b * C1[0] + c * C2[0] + e * T[0], y = a * A[1] + b * C1[1] + c * C2[1] + e * T[1], z = 1;
+      if (r > .05){ const lv = L2(A, T), nx = -lv[1], ny = lv[0], q = Math.min(s, 1 - s) * 2, th = TAU * TN * q, env = clamp(Math.min(s, 1 - s) * 14) * (1 - .8 * Math.exp(-(((s - M) * 11) ** 2))), sg = s < M ? 1 : -1; x += nx * Math.sin(th) * r * env * sg + lv[0] * (1 - Math.cos(th)) * r * .42 * env * -sg * .9; y += ny * Math.sin(th) * r * env * sg; z = Math.cos(th) * v.c + (1 - v.c); }
+      P.push([x, y, z]); }
+    return P; }
+  const L2 = (a, b) => { const x = b[0] - a[0], y = b[1] - a[1], d = Math.hypot(x, y) || 1; return [x / d, y / d]; };
+  const pegs = (i) => { const [x, y] = peg(i), h = pos[i][2] * .84; return [x - pw / 2, y - h / 2, pw, h]; };
+  function wrap(i, front){ const v = V[i]; if (v.w <= 0) return; const [x, y] = peg(i), n = 3.5, st = small ? 5.5 : 8, tot = Math.floor(n * 40 * v.w); g.lineCap = 'round'; for (let j = 1; j <= tot; j++){ const f = (q) => { const a = Math.PI + q / 40 * TAU; return [x + Math.cos(a) * pw * .74, y + (small ? 9 : 13) - q / 40 * st + Math.sin(a) * pw * .2, Math.sin(a)]; }, a = f(j - 1), b = f(j); if ((b[2] >= 0) !== front) continue; g.strokeStyle = front ? LIT : INK; g.lineWidth = small ? 3 : 5; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); } }
+  const stem = layer(W, H, (q) => { q.strokeStyle = INK; q.lineCap = 'round'; q.lineWidth = small ? 6 : 11; q.beginPath(); const top = small ? pos[0][1] - 44 : -10; q.moveTo(X0 + (small ? 0 : -6), H + 10); q.bezierCurveTo(X0 + (small ? 4 : 22), H * .7, X0 - (small ? 5 : 20), H * .45, X0, top); q.stroke();
+    const leafy = (x, y, s, a) => { q.save(); q.translate(x, y); q.rotate(a); q.scale(s, s); q.fillStyle = INK; q.beginPath(); q.moveTo(0, 0); q.bezierCurveTo(8, -20, 26, -40, 20, -62); q.bezierCurveTo(44, -58, 52, -34, 50, -20); q.bezierCurveTo(74, -26, 92, -12, 102, 4); q.bezierCurveTo(84, 14, 66, 22, 50, 16); q.bezierCurveTo(48, 34, 34, 50, 14, 50); q.bezierCurveTo(20, 30, 6, 16, 0, 0); q.fill(); q.strokeStyle = '#fbf1b8'; q.lineWidth = 2; q.beginPath(); q.moveTo(2, 0); q.quadraticCurveTo(50, -6, 90, 3); q.moveTo(24, -3); q.quadraticCurveTo(28, -30, 24, -50); q.moveTo(24, 0); q.quadraticCurveTo(32, 20, 22, 40); q.stroke(); q.restore(); };
+    if (small){ leafy(X0, top + 4, .34, -2.2); leafy(X0 + 1, H - 34, .34, 2.5); } else { leafy(X0 + 3, H * .86, .78, 2.75); leafy(X0 - 2, H * .18, .7, -2.7); leafy(X0 + 4, H * .965, .5, -.35); } });
+  S.sim = (dt) => { let mv = false; V.forEach((v, i) => { v.ph += dt * TAU / 4.2 * (1 - v.r); v.g = MX.damp(v.g, v.on || v.r > .01 || i === act ? 1 : .0, 3.2, dt); v.sp.step(dt); if (Math.abs(v.sp.v) + Math.abs(v.sp.x - v.sp.to) > .004) mv = true; }); return mv; };
+  const trail = [];
+  S.draw = () => { g.clearRect(0, 0, W, H);
+    // さがしている先の通り道
+    const a = V[act]; if (!a.on && a.r < .02 && a.g > .6){ g.fillStyle = 'rgba(42,44,120,.38)'; for (let j = 1; j < 26; j++){ const p = tip(a, act, j * .19); g.globalAlpha = (1 - j / 26); g.beginPath(); g.arc(p[0], p[1], small ? 1.4 : 2.4, 0, TAU); g.fill(); } g.globalAlpha = 1; }
+    V.forEach((v, i) => { li[i].style.transform = `translateX(${-v.sp.x * PULL}px)`; });
+    V.forEach((v, i) => { wrap(i, false); const [x, y, w, h] = pegs(i); g.fillStyle = v.w > .9 ? '#d63d24' : '#f0573d'; g.beginPath(); g.roundRect(x, y, w, h, w / 2); g.fill(); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x + w * .24, y + w * .6, w * .15, h - w * 1.2); wrap(i, true); });
+    g.drawImage(stem, 0, 0, W, H);
+    V.forEach((v, i) => { if (v.g < .03){ g.strokeStyle = INK; g.lineWidth = small ? 3 : 5; g.beginPath(); for (let j = 0; j < 40; j++){ const q = j / 39, an = q * 9, r = (small ? 7 : 13) * (1 - q * .8); g.lineTo(v.base[0] + (small ? 8 : 15) - Math.cos(an) * r, v.base[1] + Math.sin(an) * r); } g.stroke(); return; }
+      const P = curve(i), w0 = small ? 4 : 8, w1 = small ? 2.6 : 5; if (v.c > .02){ const back = P.map(p => p[2] < .05), run = (b) => { g.lineCap = 'round'; for (let j = 1; j < P.length; j++) if (back[j] === b){ g.strokeStyle = b ? INK : mix('#2a2c78', '#8c93f2', clamp(.25 + P[j][2]) * v.c); g.lineWidth = lerp(w0, w1, j / P.length) * (b ? .9 : 1.05); g.beginPath(); g.moveTo(P[j - 1][0], P[j - 1][1]); g.lineTo(P[j][0], P[j][1]); g.stroke(); } }; run(true); run(false); } else seg(P, w0, w1, INK);
+      if (v.r < .5 && v.w === 0){ const e = P[P.length - 1], d = L2(P[P.length - 9], e), rr = small ? 5 : 9, a0 = Math.atan2(d[1], d[0]); g.strokeStyle = INK; g.lineWidth = w1; g.beginPath(); for (let j = 0; j <= 20; j++){ const q = j / 20, an = a0 - Math.PI / 2 + q * 4.2 * (1 - v.r * 2), r = rr * (1 - q * .35); g.lineTo(e[0] - Math.cos(a0 - Math.PI / 2) * rr + Math.cos(an) * r, e[1] - Math.sin(a0 - Math.PI / 2) * rr + Math.sin(an) * r); } g.stroke(); } }); };
+  words(); S.reset = () => { V.forEach((v, i) => { if (v.on) toggle(i); }); act = 0; };
+  S.auto = [[2.6, () => S.tap(btn[0], () => toggle(0))], [7.6, () => S.tap(btn[2], () => toggle(2))], [14.2, () => S.tap(btn[0], () => toggle(0))], [15.4, () => S.tap(btn[2], () => toggle(2))], [16.6, () => { act = 0; }]]; S.period = 17.5;
+}); }
+IT.vine = { name:'ひげが支えをさがす空の画面', en:'Searching tendril empty state', wide:true, h:430, init:vine, tags:['空の状態', '接続', 'はじめの案内', '巻きひげ'],
+  desc:'まだ何もない画面で、つるのひげが輪をえがいて支えをさがしています。機器を選ぶと、ひげが朱の柱へとどいて巻き付き、中ほどが左右で逆巻きの2つのばねになって、カードを手もとへ引き寄せます。もとはキュウリなどの巻きひげです。「待っている・つながる・手もとに来た」が1本の線で続くので、空の状態から最初の1つを足す場面、機器やサービスの接続に合います。',
+  recipe:[['さがす', '先が4.2秒で1周。根元は先より遅れて曲がり、通り道を点で残す'], ['とどく', '0.62秒'], ['巻く', '0.62秒で柱に3周半。ここで初めて「つながりました」と出す'], ['縮む', '1.15秒。4.5巻きずつの、逆向きの2つのばねになる'], ['カード', 'ばね（1秒に1.5回・減衰0.42）で104px近づく。少し行き過ぎて戻る'], ['色', 'レモン #fbf1b8・藍 #2a2c78・朱 #f0573d']],
+  reduce:'ひげは動かず、外れた形か、つながった形にすぐ替わります。',
+  prompt:'からだの記録アプリの、まだ機器が1つもつながっていない画面を作ってください。地はレモン色 #fbf1b8、線と文字は藍 #2a2c78、強い色は朱 #f0573d だけ。左に太いゴシック38pxで「まだ、何もつながっていません」、中央に藍のつるの茎（太さ11px、葉を3枚）、右に体重計・血圧計・歩数計の3枚のカード（292×100px）を縦に並べ、それぞれの左に朱の丸い柱を立てます。カード全体を aria-pressed 付きのボタンにします。何もつないでいない間、茎から出た1本のひげの先が、4.2秒で1周の楕円をえがいて支えをさがします。根元に近い所は先より少し遅れて曲がり、先は小さく巻き、通った道に薄い点を残します。まだ使わないひげは、茎に小さなうずで付けておきます。カードを選んだら：①0.62秒でひげの先が柱へとどく ②0.62秒で柱に3周半巻き付く（柱の後ろへ回る線は隠す）。この間の見出しは「体重計をつないでいます」。③巻き終わったら「1つつながりました」に替え、カードを藍に塗って数値（62.4kg）を出し、1.15秒かけて、ひげの中ほどを4.5巻きずつの2つのばねにします。両端が留まっているので、まん中を境に巻く向きを逆にします。同時に、カードと柱をばね（1秒1.5回、減衰0.42）で約100px引き寄せます。手前の線は明るい藍、奥の線は濃い藍で描き分けます。もう一度押すと、逆の順でほどけて外れます。幅が狭い時は、文を上、つるを左端、カードを右に置いてください。',
+  code:`// 両端が留まったまま巻く：まん中 s = .5 を境に、巻く向きを逆にする
+for (let j = 0; j <= 220; j++){
+  const s = j / 220, half = Math.min(s, 1 - s) * 2;
+  const th  = 2 * Math.PI * turns * half;                 // 端から数えた回転
+  const dir = s < .5 ? 1 : -1;
+  const env = Math.min(1, Math.min(s, 1 - s) * 14)        // 端は細く
+            * (1 - .8 * Math.exp(-(((s - .5) * 11) ** 2))); // 逆になる所は、まっすぐ
+  const p = bezier(s);
+  p.x += n.x * Math.sin(th) * r * env * dir;
+  p.y += n.y * Math.sin(th) * r * env * dir;
+  p.front = Math.cos(th) > 0;                             // 手前と奥で色を変える
+}` };
+NOTE.vine = { source:[['巻きひげが巻くしくみ（両端が留まり、まん中で向きが逆になる）', 'https://softmath.seas.harvard.edu/publication/how-the-cucumber-tendril-coils-and-overwinds/']], checked:CK, verify:'さがす・巻く・逆向きの2つのばねになる、という順番を借りました。本物は数時間かかる動きです。秒数・巻き数・力の大きさは、見本のために決めた値です。機器と数値は架空です。' };
+
+/* ================= 3. 雪の結晶 → 接続コードの見比べ =================
+   1文字 = 結晶が通りぬける空気の1つ分。6本の枝は同じ空気の中にいるので、同時に同じ形へ育つ。左半分は機械のコード、右半分は入力したコード */
+const FCH = 'ACDEFGHJKLMNPQRTUVWXY2346789';
+const FLAKE = `
+<div class="lens"><canvas aria-hidden="true"></canvas><span class="la">中継機</span><span class="lb">入力</span></div>
+<div class="side">
+  <p class="ttl">2台をつなぐ</p>
+  <p class="k">中継機の画面に出ているコード</p>
+  <p class="code"></p>
+  <label class="k" for="ID">同じコードを入れてください</label>
+  <input id="ID" type="text" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="IDm">
+  <div class="cells" aria-hidden="true">${'<i></i>'.repeat(8)}</div>
+  <p class="msg" id="IDm"></p>
+  <div class="row"><button type="button" class="go">つなぐ</button><button type="button" class="new">コードを出し直す</button></div>
+</div>`;
+let fid = 0;
+function flake(el){ const id = 'mx-c-ui-f' + (++fid); return app(el, 'flake', '接続コードを確かめる画面', '入力欄に8文字を入れると、右半分の結晶が育ちます。', FLAKE.replace(/ID/g, id), (S) => {
+  const box = $(S.box, '.lens'), cv = $(box, 'canvas'), W = Math.min(box.clientWidth, box.clientHeight), g = canvas(cv, W, W), dp = DPR(), Rd = W / 2 - 3, R = Rd * .9, inp = $(S.box, 'input'), msg = $(S.box, '.msg'), cells = $$(S.box, '.cells i'), go = $(S.box, '.go'), codeP = $(S.box, '.code'), la = $(S.box, '.la'), lb = $(S.box, '.lb'); S.size(box);
+  const CODES = ['K7QM2XFD', 'H4RWC9TE', 'P2GX6NJV']; let ci = 0, code = CODES[0], val = '', bad = -1, linked = false;
+  const st = { A:Array(8).fill(1), B:Array(8).fill(0), one:0, rot:0, red:0 }, show = Array(8).fill('');   // show：右半分にいま育っている文字
+  const rk = (k) => .15 + .098 * k, hex = (q, x, y, r, a = 0) => { q.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); for (let i = 1; i < 7; i++) q.lineTo(x + Math.cos(a + i * TAU / 6) * r, y + Math.sin(a + i * TAU / 6) * r); };
+  // 1文字分の形。枝は上（−y）へ伸びる。type：0 長い枝・1 先に板・2 羽のような枝・3 広い板・4 輪の板
+  function part(q, c, k, u, pass){
+    if (!c || u <= 0) return; const n = Math.max(0, FCH.indexOf(c)); const ty = n % 5, m = .35 + .65 * ((n * 5) % 9) / 8, r0 = rk(k), s = 60 * RAD, ln = Math.min(.82 * r0, .98 - .8 * r0) * m, w = lerp(.034, .02, k / 7), a = ease.outCubic(clamp(u * 1.7)), b = ease.outCubic(clamp(u * 1.7 - .7));
+    const line = (x0, y0, x1, y1, w) => { q.lineWidth = Math.max(.6 / R, pass === 0 ? w + 5 / R : pass === 1 ? w + 1.2 / R : w * .3); q.beginPath(); q.moveTo(x0, y0); q.lineTo(x1, y1); q.stroke(); }, plate = (x, y, r, a = 0) => { if (r < .004) return; q.beginPath(); hex(q, x, y, r + (pass === 0 ? 2.2 / R : 0), a); if (pass === 2){ q.lineWidth = 1.1 / R; q.stroke(); q.beginPath(); hex(q, x, y, r * .55, a); q.stroke(); } else q.fill(); };
+    line(0, -r0 + .004, 0, -r0 - .1 * a, w); if (!b) return;
+    for (const d of [-1, 1]){ const X = (t) => d * Math.sin(s) * ln * t, Y = (t) => -r0 - Math.cos(s) * ln * t;
+      if (ty === 3){ const e = ln * .72 * b; q.beginPath(); q.moveTo(0, -r0 + w); q.lineTo(d * Math.sin(s) * e, -r0 - Math.cos(s) * e + w); q.lineTo(d * Math.sin(s) * e * .92, -r0 - Math.cos(s) * e - ln * .4 * b); q.lineTo(0, -r0 - ln * .62 * b); q.closePath(); if (pass === 0){ q.lineWidth = 4.4 / R; q.stroke(); } else if (pass === 1) q.fill(); else { q.lineWidth = 1.1 / R; q.stroke(); q.beginPath(); q.moveTo(0, -r0); q.lineTo(X(.62 * b), Y(.62 * b) - ln * .12); q.stroke(); } continue; }
+      if (ty === 4){ const e = r0 * Math.tan(30 * RAD) * 1.0, y1 = -r0; q.lineWidth = pass === 0 ? .03 + 5 / R : pass === 1 ? .03 + 1 / R : .008; q.beginPath(); q.moveTo(0, y1); q.lineTo(d * r0 * Math.sin(30 * RAD) * b, y1 + r0 * (1 - Math.cos(30 * RAD)) * b + (r0 * .0) * e); q.stroke(); line(0, -r0 - .045, X(.42 * m * b), Y(.42 * m * b) - .045, w * .8); continue; }
+      line(0, -r0, X(b), Y(b), w * .92);
+      if (ty === 1) plate(X(b), Y(b), ln * .24 * b, 30 * RAD);
+      if (ty === 2) for (const t of [.36, .6, .82]) if (b > t){ const v = ln * .34 * (1 - t * .55) * clamp((b - t) * 4), x = X(t), y = Y(t); line(x, y, x, y - v, w * .6); line(x, y, x + d * Math.sin(2 * s) * v, y - Math.cos(2 * s) * v, w * .6); }
+      if (ty === 0 && b > .5){ const v = ln * .2 * clamp(b * 2 - 1); line(X(.55), Y(.55), X(.55), Y(.55) - v, w * .6); } } }
+  const N = Math.ceil(R * dp), offs = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = N * 1.3; c.height = N * 1.1; return c; }), keys = ['', ''];   // 枝1本の絵。育っていない間は描き直さない
+  function crystal(cs, us, from, half, turn, al){   // half：-1 左だけ・1 右だけ・0 全部
+    const id = half > 0 ? 1 : 0, off = offs[id], key = cs + '|' + us.map(x => x.toFixed(3)) + from + (from >= 0 ? st.red.toFixed(2) : ''); const q = off.getContext('2d'), cool = [['#eef8ff', '#5d87a6', '#d9eefb'], ['#ffd9bf', '#b2491c', '#ffc39c']];
+    if (key !== keys[id]){ keys[id] = key; q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, off.width, off.height); q.setTransform(N, 0, 0, N, off.width / 2, N * 1.05); q.lineCap = 'butt'; q.lineJoin = 'round';
+    for (let pass = 0; pass < 3; pass++){ const c0 = cool[0][pass]; q.strokeStyle = q.fillStyle = c0; q.lineWidth = pass === 0 ? .05 + 4 / R : pass === 1 ? .05 : .01; q.beginPath(); q.moveTo(0, 0); q.lineTo(0, -rk(0) - .004); q.stroke(); for (let k = 0; k < 8; k++){ const h = from >= 0 && cs[k] !== code[k] ? 1 : 0; q.strokeStyle = q.fillStyle = h ? mixA(cool[0][pass], cool[1][pass], st.red) : c0; if (pass === 1) q.globalAlpha = .96; part(q, cs[k], k, us[k], pass); q.globalAlpha = 1; } } }
+    g.save(); g.globalAlpha = al; g.translate(W / 2, W / 2); if (half){ g.beginPath(); g.rect(half < 0 ? -W : 0, -W, W, W * 2); g.clip(); } g.rotate(turn);
+    for (let i = 0; i < 6; i++){ g.save(); g.rotate(i * TAU / 6); g.drawImage(off, -off.width / 2 / dp, -N * 1.05 / dp, off.width / dp, off.height / dp); g.restore(); }
+    // まん中の六角の板
+    const r = R * .15; for (const [f, c] of [[1.12, '#eef8ff'], [1, '#6d97b4'], [.62, '#a9cbe0'], [.52, '#5d87a6']]){ g.fillStyle = c; g.beginPath(); hex(g, 0, 0, r * f, Math.PI / 6); g.fill(); } g.restore(); }
+  const mixA = (a, b, t) => t <= 0 ? a : t >= 1 ? b : mix(a, b, t);
+  const field = layer(W, W, (q) => { q.beginPath(); q.arc(W / 2, W / 2, Rd, 0, TAU); q.clip(); const G = q.createRadialGradient(W * .42, W * .36, W * .05, W / 2, W / 2, Rd); G.addColorStop(0, '#2d4a62'); G.addColorStop(.6, '#1a3044'); G.addColorStop(1, '#0c1824'); q.fillStyle = G; q.fillRect(0, 0, W, W); const r = rng(4); for (let i = 0; i < 46; i++){ const x = r() * W, y = r() * W, a = 1 + r() ** 3 * 13; q.fillStyle = `rgba(190,220,240,${.03 + r() * .06})`; q.beginPath(); q.arc(x, y, a, 0, TAU); q.fill(); } });
+  const fmt = (s) => s.slice(0, 4) + (s.length > 4 ? ' ' + s.slice(4) : '');
+  function set(v){ v = v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); const old = val; val = v; if (inp.value !== fmt(v)) inp.value = fmt(v); linked = false;
+    for (let k = 0; k < 8; k++){ const c = v[k] || '', q = 'b' + k; if (c === show[k] && c) continue; if (c){ show[k] = c; st.B[k] = 0; S.go(q, 620, (e, u) => { st.B[k] = u; }, { ease:ease.linear }); } else if (show[k]){ const b = st.B[k]; S.go(q, 200, (e, u) => { st.B[k] = b * (1 - u); }, { ease:ease.linear, done(){ show[k] = ''; } }); } }
+    const b0 = bad; bad = -1; for (let k = 0; k < v.length; k++) if (v[k] !== code[k]){ bad = k; break; }
+    if (bad >= 0) S.go('red', b0 >= 0 ? 1 : 420, (k) => { st.red = Math.max(st.red, k); }, { delay:b0 >= 0 ? 0 : 160 }); else { const r = st.red; S.go('red', 200, (k) => { st.red = r * (1 - k); }); }
+    const ok = v === code; if (ok) S.go('one', 700, (k) => { st.one = k; }, { delay:620 }); else { const o = st.one; S.go('one', 200, (k) => { st.one = o * (1 - k); }); }
+    face(); if (v !== old) S.say(msg.textContent); S.kick(); }
+  function face(){ const n = val.length, ok = val === code; cells.forEach((e, k) => { e.dataset.s = k >= n ? '' : val[k] === code[k] ? 'ok' : 'ng'; e.textContent = k >= n ? '' : val[k] === code[k] ? '○' : '×'; });
+    msg.dataset.s = bad >= 0 ? 'ng' : ok ? 'ok' : ''; msg.textContent = linked ? 'つながりました。' : bad >= 0 ? `${[...val].map((c, k) => c !== code[k] ? k + 1 : 0).filter(Boolean).join('・')}文字目がちがいます。だいだい色の枝が、左とそろいません。` : ok ? '8文字とも同じです。1つの結晶になりました。' : n ? `${n}文字目まで合っています。` : '1文字ごとに、右半分の枝が育ちます。';
+    inp.setAttribute('aria-invalid', bad >= 0); go.setAttribute('aria-disabled', !ok); go.textContent = linked ? 'つながりました' : 'つなぐ'; la.style.opacity = lb.style.opacity = ok ? 0 : 1; }
+  function fresh(){ ci = (ci + 1) % CODES.length; S.go('mA', 380, (k) => { st.A.fill(1 - k); }, { done(){ code = CODES[ci]; codeP.textContent = fmt(code); set(''); for (let k = 0; k < 8; k++) S.go('a' + k, 420, (e, u) => { st.A[k] = u; }, { delay:k * 130, ease:ease.linear }); S.say('新しいコードは ' + [...code].join(' ') + ' です。'); } }); S.kick(); }
+  inp.oninput = () => set(inp.value); $(S.box, '.new').onclick = fresh;
+  go.onclick = () => { if (val !== code){ S.say(msg.textContent); inp.focus(); return; } linked = true; face(); S.say('つながりました。'); S.go('rot', 1400, (k) => { st.rot = k * TAU / 6; }, { ease:ease.inOutCubic, done(){ st.rot = 0; } }); S.kick(); };
+  S.draw = () => { g.clearRect(0, 0, W, W); g.drawImage(field, 0, 0, W, W); const whole = st.one >= 1;
+    if (whole) crystal(code, st.A, -1, 0, st.rot, 1); else { crystal(code, st.A, -1, -1, 0, 1); crystal(show, st.B, bad, 1, 0, 1); }
+    const a = 1 - st.one; if (a > 0){ g.strokeStyle = `rgba(255,255,255,${.75 * a})`; g.lineWidth = 1.2; g.setLineDash([5, 5]); g.beginPath(); g.moveTo(W / 2, W / 2 - Rd); g.lineTo(W / 2, W / 2 + Rd); g.stroke(); g.setLineDash([]); }
+    if (st.red > .02) for (let k = 0; k < val.length; k++) if (val[k] !== code[k]){ g.strokeStyle = `rgba(255,150,90,${st.red})`; g.lineWidth = 2; g.beginPath(); g.arc(W / 2, W / 2, R * (rk(k) + .02), 0, TAU); g.stroke(); }
+    if (st.one > 0 && st.one < 1){ g.strokeStyle = `rgba(238,248,255,${1 - st.one})`; g.lineWidth = 3; g.beginPath(); g.arc(W / 2, W / 2, R * (.2 + st.one * .85), 0, TAU); g.stroke(); }
+    g.strokeStyle = '#13202d'; g.lineWidth = 5; g.beginPath(); g.arc(W / 2, W / 2, Rd - .5, 0, TAU); g.stroke(); };
+  codeP.textContent = fmt(code); face();
+  const ty = (s) => () => set(s), W1 = 'K7QN2X'; S.reset = () => { set(''); };
+  S.auto = [...[1, 2, 3, 4, 5, 6].map((n, i) => [.8 + i * .5, ty(W1.slice(0, n))]), [6.2, ty('K7QN2')], [6.4, ty('K7QN')], [6.6, ty('K7Q')], ...[4, 5, 6, 7, 8].map((n, i) => [7.2 + i * .5, ty(code.slice(0, n))]), [11, () => S.tap(go, () => go.onclick())], [15, () => set('')]]; S.period = 16; if (S.rm) set('K7QN2X');
+}); }
+IT.flake = { name:'雪の結晶で見比べる接続コード', en:'Snow crystal code check', wide:true, h:430, init:flake, tags:['入力', '見比べ', '接続コード', '雪の結晶'],
+  desc:'円い窓の左半分は中継機のコード、右半分は入力したコードから育つ雪の結晶です。1文字入れるたびに、枝が1段ずつ同時に伸びます。文字がちがうと、その段だけ形が左とそろわず、だいだい色になります。雪の結晶の6本の枝は、同じ空気の中を通るので、同時に同じ形へ育ちます。長い文字列を「形」で見比べさせたい、機器の接続や受付番号の確認に合います。',
+  recipe:[['1文字', '枝の1段（内から外へ8段）。0.62秒で、先に軸、あとから横の枝が育つ'], ['形の決め方', '28種の文字を、横の枝の形5種類 × 長さで描き分ける'], ['ちがう文字', '0.42秒でだいだい #b2491c に変わり、細い輪で段を示す。欄の下にも ○ と ×、文でも「4文字目」と出す'], ['8文字そろう', '0.62秒待って、まん中の点線が消え、輪が1回広がる'], ['つなぐ', '1.4秒で60度回る。六角形なので、止まると元と同じ絵']],
+  reduce:'育つところを見せず、入れた文字の分の形がすぐ出ます。',
+  prompt:'2台の機器をつなぐ時の、コード確認の画面を作ってください。地は青みの灰 #d9e2e7、文字は紺 #13202d、まちがいだけ、だいだい。左に直径370pxの円い顕微鏡の窓（中は濃紺 #1a3044 から黒に近い紺）、右に「中継機の画面に出ているコード」K7QM 2XFD（等幅34px）、その下に本物の入力欄（label 付き）、○×の印、文、「つなぐ」ボタン、「コードを出し直す」を置きます。窓の中は雪の結晶で、まん中の縦の点線から左半分が機械のコード、右半分が入力です。結晶は6回対称で、枝1本を描いて60度ずつ回して写します。枝は8段に分け、1文字が内側から1段を受け持ちます。横の枝は60度の向きに出し、文字の番号÷5の余りで形を変えます（0 長い枝、1 先に六角の板、2 小枝の付いた羽、3 広い板、4 となりの枝とつながる輪）。長さも文字ごとに変え、となりの枝にぶつからない長さまでにします。氷らしく見せるため、同じ線を「太い白 #eef8ff → 少し細い青灰 #5d87a6 → 細い白」の3回重ねます。1文字入れると0.62秒で、先に軸、少し遅れて横の枝が育ちます。ちがう文字の段は、だいだい（線 #ffd9bf・面 #b2491c）にし、その段の半径に細い輪を出し、「4文字目がちがいます」と文でも知らせ、読み上げにも伝えます（aria-invalid、aria-live）。8文字がそろったら点線を消して1つの結晶にし、「つなぐ」を押せるようにします。押すと1.4秒で60度だけ回って止まります。パスワードには使わず、画面に見えてよいコードだけに使ってください。',
+  code:`// 枝1本だけを描き、60度ずつ回して6本にする（6本は必ず同時に、同じ形になる）
+function crystal(chars, grow, clipSide){
+  drawArm(arm, chars, grow);                      // 1文字 = 内側から1段
+  g.save(); g.translate(cx, cy);
+  g.beginPath(); g.rect(clipSide < 0 ? -W : 0, -W, W, 2 * W); g.clip();
+  for (let i = 0; i < 6; i++){ g.rotate(Math.PI / 3); g.drawImage(arm, -aw / 2, -ah); }
+  g.restore();
+}
+crystal(code,  full,  -1);    // 左半分：機械のコード
+crystal(typed, grown, +1);    // 右半分：入力した文字
+// 氷の線は、同じ形を3回：太い白 → 細めの青灰 → 細い白` };
+NOTE.flake = { source:[['雪の結晶の育ち方（6本が同じ条件を通る）', 'https://physicstoday.aip.org/quick-study/snow-and-ice-crystals']], checked:CK, verify:'6本が同じ空気を通って同じ形に育つ、という考え方を借りました。文字と形の対応・秒数は、見本のために決めた物で、本物の温度や湿り気との関係ではありません。暗号の強さを確かめる物でもありません。' };
+
+/* ---- 登録 ---- */
+const pick = (...k) => k.filter(x => IT[x]).map(x => IT[x]);
+TABS.push({ id:'ui', label:'UIに生かす', icon:'▣', intro:'ほかのタブで見た動きを、待つ・確かめる・並べる・知らせるなどの<b>画面の用事</b>に合わせて作り直しました。それぞれの説明に、もとの生き物や自然と、なぜその場面に合うかを書いています。どれも、触ると自動の実演が止まり、マウス・指・キーボードで操作できます。店・施設の名前や数値は、すべて架空です。', sections:[
+{ title:'確かめる・見比べる', note:'押しまちがいや入れまちがいに、動きで気づけるようにします。', layout:'cards lg', items:pick('trap', 'flake') },
+{ title:'待つ・知らせる', note:'「生きて動いている」「読んだ」「増えた」を、読むじゃまをせずに伝えます。', layout:'cards lg', items:pick('legs', 'hover', 'mimosa') },
+{ title:'始める・開く・並べる', note:'何もない所から始め、必要な物を手もとへ集めます。', layout:'cards lg', items:pick('vine', 'fern', 'dune', 'seeds') },
+].filter(s => s.items.length) });
+const notes = {}; for (const k in NOTE) if (IT[k]) notes[IT[k].name] = NOTE[k];
+VD.annotate(TABS, notes);
+})();
