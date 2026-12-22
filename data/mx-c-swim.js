@@ -52,7 +52,7 @@ items.koi = (el) => MX.view2(el, (S) => {
     drawKoi(g, TAU * F * t0, X, skin, k, t0); g.restore();
     say(g, narrow ? '尾が折り返すたび、渦が1つ' : '尾が折り返すたびに、渦が1つ離れる', 18, 24, '#24405a', 'rgba(239,230,210,.92)');
   };
-}, { still:1.2, label:'真上から見た鯉が泳ぐ。体の波が尾へ走り、尾が折り返すたびに、墨の線が渦に巻かれて左右交互に残る' });
+}, { cls:'mx-c-swim-tall', still:1.2, label:'真上から見た鯉が泳ぐ。体の波が尾へ走り、尾が折り返すたびに、墨の線が渦に巻かれて左右交互に残る' });
 // 背骨に沿って、まっすぐに描いた魚の絵を薄く切って並べる
 function drawKoi(g, ph, X, skin, k, t){
   const P = spine(ph), n = P.length - 1, W = skin.width, H = skin.height, N = (i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(n, i + 1)], dx = a[0] - b[0], dy = a[1] - b[1], d = Math.hypot(dx, dy); return [dx / d, dy / d]; };
@@ -197,6 +197,46 @@ items.dolphin = (el) => MX.view2(el, (S) => {
     const o1 = up > 0 ? 1 : .38, o2 = up > 0 ? .38 : 1; lab[0].style.opacity = o1; lab[1].style.opacity = o2; if (!narrow){ lab[2].style.opacity = o1; lab[3].style.opacity = o2; }
   };
 }, { bg:'#dde2d0', still:.55, label:'イルカを横から見た解剖図。背中の筋肉と腹の筋肉が交代で縮み、背骨が上下にしなって、尾びれが上がり下がりする' });
+/* ---------- 5. タコ：吸ってふくらみ、噴いて飛び出し、腕をたばねて滑る（2D・壺の絵） ---------- */
+items.octopus = (el) => MX.view2(el, (S) => {
+  const { g, w, h } = S, narrow = w < 600, dpr = S.dpr, LONG = narrow ? h : w, WIDE = narrow ? w : h, k = narrow ? Math.min(w / 400, .9) : h / 400 * 1.04, TT = 3.6, J0 = 1.45, J1 = 1.9;
+  const SLIP = '#241712', CUT = '#f3d9a8', CLAY = '#d58a49', RED = '#8c2d1a', BAND = 24;
+  // 速さ：噴いた時だけ押され、あとは水の抵抗で落ちる
+  const N = 720, V = new Float32Array(N + 1), D = new Float32Array(N + 1); { let v = 0, x = 0; for (let r = 0; r < 5; r++){ x = 0; for (let i = 0; i <= N; i++){ V[i] = v; D[i] = x; const u = i / N * TT, a = u > J0 && u < J1 ? 3300 * Math.sin(PI * (u - J0) / (J1 - J0)) ** 2 : 0; if (i < N){ v += (a - 1.35 * v) * TT / N; x += v * TT / N; } } } } const STEP = D[N], VM = Math.max(...V), at = (A, t) => { const q = mod(t, TT) / TT * N, i = Math.min(N - 1, Math.floor(q)); return lerp(A[i], A[i + 1], q - i); }, dist = (t) => Math.floor(t / TT) * STEP + at(D, t);
+  const open = (t) => track([[0, .12], [1.2, 1, ease.inOutSine], [J0, 1.06, ease.outQuad], [J0 + .34, 0, ease.inQuad], [2.6, 0], [TT, .12, ease.inOutSine]], mod(t, TT)), swell = (t) => track([[0, .25], [1.2, 1, ease.inOutSine], [J0, 1.08, ease.outQuad], [J1, -.12, ease.inOutQuad], [2.4, 0, ease.outQuad], [TT, .25, ease.inOutSine]], mod(t, TT));
+  // 腕：8本 × 節。先の節ほど、向きを変えるのが遅い（ばねが弱い）
+  const NA = 8, NS = 22, LEN = 312, arms = [...Array(NA)].map((_, i) => { const u = (i + .5) / NA * 2 - 1; return { u, len:LEN * (1 - .1 * Math.abs(u) + .05 * Math.sin(i * 2.4)), seg:[...Array(NS)].map((_, j) => ({ a:0, v:0, hz:lerp(2.5, .62, Math.pow(j / NS, .7)) })) }; }), order = [0, 7, 2, 5, 1, 6, 3, 4];
+  const goal = (A, j, t, op) => { const s = j / NS, sg = Math.sign(A.u), m = Math.abs(A.u), base = A.u * lerp(.3, 1.75, op), curl = op * sg * (s < .3 ? .2 * s / .3 : .2 - (s - .3) * lerp(3.2, 6.4, m * m)), wave = (1 - op * .6) * .34 * s * Math.sin(t * 3.1 - s * 5.2 + A.u * 2.2); return base * lerp(1, .55 + .45 * op, s) - (1 - op) * A.u * .62 * s + curl + wave; };
+  S.sim = (dt, t) => { const op = open(t); for (const A of arms) A.seg.forEach((q, j) => { const W = TAU * q.hz; q.v += (W * W * (goal(A, j, t, op) - q.a) - 1.25 * W * q.v) * dt; q.a += q.v * dt; }); };
+  for (let i = 0; i < 120; i++) S.sim(1 / 60, -2 + i / 60);
+  // 焼き物の地：むらと、細かなひび
+  const clay = layer(w, h, dpr, (q) => { const im = pixels(200, Math.round(200 * h / w), (x, y) => { const n = fbm(x * .035, y * .035, 2, 4) * .5 + fbm(x * .3, y * .3, 9, 2) * .22; return mix(hex('#c9793a'), hex('#e3a465'), clamp(.55 + n)); }); q.imageSmoothingQuality = 'high'; q.drawImage(im, 0, 0, w, h); const r = rng(12); q.strokeStyle = 'rgba(80,36,14,.2)'; q.lineWidth = .7; for (let i = 0; i < 26; i++){ let x = r() * w, y = r() * h, a = r() * TAU; q.beginPath(); q.moveTo(x, y); for (let j = 0; j < 9; j++){ a += (r() - .5) * 1.1; x += Math.cos(a) * 13; y += Math.sin(a) * 13; q.lineTo(x, y); } q.stroke(); } const s = q.createLinearGradient(0, 0, narrow ? w : 0, narrow ? 0 : h); s.addColorStop(0, 'rgba(70,26,8,.34)'); s.addColorStop(.28, 'rgba(70,26,8,0)'); s.addColorStop(.7, 'rgba(70,26,8,0)'); s.addColorStop(1, 'rgba(70,26,8,.4)'); q.fillStyle = s; q.fillRect(0, 0, w, h); });
+  // ふちの帯：流れる波の模様。進んだ分だけ動く
+  const PW = 40, BL = Math.ceil(LONG / PW + 2) * PW, band = layer(BL, BAND, dpr, (q) => { q.fillStyle = SLIP; q.fillRect(0, 0, BL, BAND); q.strokeStyle = CUT; q.lineCap = 'round'; q.lineWidth = 2.4; for (let x = -PW; x < BL + PW; x += PW){ q.beginPath(); for (let i = 0; i <= 30; i++){ const a = i / 30 * TAU * 1.35 + PI * .5, r = 1.2 + i / 30 * 7.2; q.lineTo(x + 20 + Math.cos(a) * r, 12.5 - Math.sin(a) * r); } q.quadraticCurveTo(x + 32, 21.5, x + 20 + PW - 6, 20); q.stroke(); } });
+  // すき間をうめる飾り：海草・ウニ・花の形
+  const decoR = rng(31), deco = [...Array(13)].map((_, i) => ({ x:i * 128 + decoR() * 60, y:(decoR() < .5 ? -1 : 1) * lerp(WIDE * .2, WIDE / 2 - BAND - 30, decoR()), t:i % 3, a:decoR() * TAU, s:.8 + decoR() * .5 })), DW = 13 * 128, dimg = [0, 1, 2].map(ty => layer(90, 90, dpr, (q) => { q.translate(45, 45); q.fillStyle = q.strokeStyle = '#5b2a17'; q.lineCap = 'round'; if (ty === 0){ q.lineWidth = 3; for (const e of [-1, 0, 1]){ q.beginPath(); q.moveTo(-30, 0); q.quadraticCurveTo(0, e * 5, 32, e * 24); q.stroke(); for (let i = 1; i < 6; i++){ const x = -30 + i * 10.5, y = e * 24 * (i / 6) ** 2; q.beginPath(); q.ellipse(x, y + 5, 6, 2.6, .6, 0, TAU); q.ellipse(x, y - 5, 6, 2.6, -.6, 0, TAU); q.fill(); } } } else if (ty === 1){ for (let i = 0; i < 16; i++){ const a = i / 16 * TAU; q.lineWidth = 2.2; q.beginPath(); q.moveTo(Math.cos(a) * 9, Math.sin(a) * 9); q.lineTo(Math.cos(a) * 24, Math.sin(a) * 24); q.stroke(); } q.beginPath(); q.arc(0, 0, 11, 0, TAU); q.fill(); } else { for (let i = 0; i < 8; i++){ q.save(); q.rotate(i / 8 * TAU); q.beginPath(); q.ellipse(13, 0, 8, 3.8, 0, 0, TAU); q.fill(); q.restore(); } q.beginPath(); q.arc(0, 0, 3.2, 0, TAU); q.fill(); } }));
+  const chain = (A) => { const l = A.len / NS, p = [[58 + 10 * (1 - A.u * A.u), A.u * 25]]; let x = p[0][0], y = p[0][1]; for (const q of A.seg){ x += Math.cos(q.a) * l; y += Math.sin(q.a) * l; p.push([x, y]); } return p; }, R = (j) => lerp(13.5, 1.6, Math.pow(j / NS, .8));
+  const SAY = [[0, '水を吸って、ふくらむ'], [J0, '噴いて、飛び出す'], [2.15, '腕をたばねて、滑る']];
+  S.frame = (dt, t) => {
+    g.drawImage(clay, 0, 0, w, h); g.save(); if (narrow){ g.translate(w / 2, h * .36); g.rotate(PI / 2); } else g.translate(w * .36, h / 2); const back = narrow ? -h * .36 : -w * .36, X = dist(t), avg = STEP * t / TT, lead = (X - avg) * .62; // 進むほど前へ出て、また戻る
+    for (const d of deco){ const x = mod(d.x + X * k * .8, DW) + back - 90; if (x > LONG + back + 90) continue; g.save(); g.translate(x, d.y); g.rotate(d.a); g.scale(d.s, d.s); g.drawImage(dimg[d.t], -45, -45, 90, 90); g.restore(); }
+    for (const e of [-1, 1]){ g.save(); g.scale(1, e); g.drawImage(band, back - PW + mod(X * k * .8, PW), -WIDE / 2, BL, BAND); g.restore(); }
+    g.scale(k, k); g.lineJoin = g.lineCap = 'round';
+    // 噴いた水：向かい合う2つのうず巻き。その場に残って広がる
+    for (const n of [0, 1]){ const b = mod(t, TT) - J0 + n * TT - .06; if (b < 0 || b > 3.2) continue; const t0 = t - b, bx = 92 - (dist(t0) - STEP * t0 / TT) * .62 + (X - dist(t0)) * .8 + 40 * (1 - Math.exp(-b * 3)), al = Math.pow(1 - inv(.9, 3, b), 1.2), sz = 12 + 46 * (1 - Math.exp(-b * 2.4)), tw = 9 * (1 - Math.exp(-b * 1.1)); g.globalAlpha = al; for (const [lw, c] of [[10, SLIP], [5, CUT]]) for (const e of [-1, 1]){ g.lineWidth = lw; g.strokeStyle = c; g.beginPath(); for (let i = 0; i <= 46; i++){ const u = i / 46, a = u * TAU * 1.75 + tw, r = sz * (.12 + .88 * u); g.lineTo(bx + Math.cos(a) * r, 30 + e * (sz * 1.08 + Math.sin(-a) * r)); } g.stroke(); } const q = inv(.5, 0, b); if (q > 0){ g.globalAlpha = q; g.lineWidth = 4; for (const e of [-1, 0, 1]){ g.beginPath(); g.moveTo(70 - lead, 36 + e * 4); g.quadraticCurveTo(110, 33 + e * 8, bx, 30 + e * 13); g.stroke(); } } g.globalAlpha = 1; }
+    g.translate(-lead, Math.sin(t * 1.3) * 4);
+    const C = arms.map(chain), sw = swell(t);
+    // 腕の間の膜（傘）
+    for (let i = 0; i < NA - 1; i++){ const a = C[i], b = C[i + 1], m = 8, p = a[m], q = b[m]; g.beginPath(); g.moveTo(...a[0]); for (let j = 1; j <= m; j++) g.lineTo(...a[j]); const c = [lerp(p[0], q[0], .5) * .82 + 14, lerp(p[1], q[1], .5) * .86]; g.quadraticCurveTo(c[0], c[1], q[0], q[1]); for (let j = m; j >= 0; j--) g.lineTo(...b[j]); g.closePath(); g.fillStyle = i % 2 ? '#7d2616' : RED; g.fill(); g.strokeStyle = CUT; g.lineWidth = 1.3; g.beginPath(); g.moveTo((a[2][0] + b[2][0]) / 2, (a[2][1] + b[2][1]) / 2); g.lineTo(c[0] - 8, c[1] * .97); g.stroke(); }
+    for (const i of order){ const p = C[i], A = arms[i], sg = Math.sign(A.u) || 1, L = [], Q = [], SU = []; for (let j = 0; j <= NS; j++){ const a = p[Math.max(0, j - 1)], b = p[Math.min(NS, j + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, r = R(j); L.push([p[j][0] + nx * r, p[j][1] + ny * r]); Q.push([p[j][0] - nx * r, p[j][1] - ny * r]); if (j > 1) for (const f of j < 13 ? [0, .5] : [0]){ const r1 = R(j + f), o = -sg * .42 * r1, n = p[Math.min(NS, j + 1)]; SU.push([lerp(p[j][0], n[0], f) + nx * o, lerp(p[j][1], n[1], f) + ny * o, Math.max(.9, r1 * .3)]); } } const sh = [...L, ...Q.reverse()]; smooth(g, sh, true); g.lineWidth = 3.4; g.strokeStyle = CUT; g.stroke(); g.fillStyle = SLIP; g.fill(); g.beginPath(); for (const [x, y, r] of SU){ g.moveTo(x + r, y); g.arc(x, y, r, 0, TAU); } g.fillStyle = CUT; g.fill(); }
+    // 胴：吸うとふくらみ、噴くと細く長くなる
+    const wx = lerp(142, 128, clamp(sw, 0, 1)) , wy = lerp(47, 83, sw), M = [[66, -29], [40, -33], [22, -wy * .5], [-14, -wy * .86], [-wx * .52, -wy], [-wx * .98, -wy * .6], [-wx * 1.16, 0], [-wx * .98, wy * .6], [-wx * .52, wy], [-14, wy * .86], [22, wy * .5], [40, 33], [66, 29], [80, 0]]; const fun = clamp(1 - sw) * 8;
+    g.beginPath(); g.moveTo(10, 30); g.quadraticCurveTo(44, 40 + fun, 82, 30 + fun * .4); g.lineTo(86, 44 + fun * .4); g.quadraticCurveTo(44, 62 + fun, 4, 48); g.closePath(); g.lineWidth = 3.4; g.strokeStyle = CUT; g.stroke(); g.fillStyle = SLIP; g.fill();
+    smooth(g, M, true); g.stroke(); g.fill(); g.save(); smooth(g, M, true); g.clip(); g.strokeStyle = CUT; g.lineWidth = 1.7; for (let i = -7; i <= 7; i++) for (const e of [-1, 1]){ g.beginPath(); for (let j = 0; j <= 10; j++){ const u = j / 10, x = lerp(4, -wx * 1.16, u), v = Math.sin(PI * Math.pow(u, .85)); g.lineTo(x + i * 17 * .9, e * (lerp(-1, 1, u)) * wy * .96); } g.stroke(); } g.fillStyle = SLIP; g.beginPath(); g.ellipse(34, 0, 46, 60, 0, 0, TAU); g.fill(); g.restore(); g.beginPath(); g.moveTo(-10, -wy * .74); g.quadraticCurveTo(-22, 0, -10, wy * .74); g.lineWidth = 3; g.strokeStyle = CUT; g.stroke();
+    for (const [r, c] of [[19, CUT], [15.5, SLIP], [11.5, CUT], [7, RED], [3.6, SLIP]]){ g.beginPath(); g.ellipse(36, -13, r * 1.08, r, 0, 0, TAU); g.fillStyle = c; g.fill(); }
+    g.restore(); const u = mod(t, TT); say(g, SAY.filter(q => q[0] <= u).pop()[1], narrow ? BAND + 14 : 24, narrow ? 24 : BAND + 24, SLIP, 'rgba(236,178,116,.94)', narrow ? 13 : 15);
+  };
+}, { cls:'mx-c-swim-tall', still:1.5, label:'壺の絵のように描いたタコ。水を吸って胴と腕の傘をひろげ、水を噴いて飛び出し、8本の腕を後ろへたばねて滑る' });
 /*NEXT*/
 
 TABS.push({ id:'swim', label:'泳ぐ', title:'泳ぐ：水を後ろへ送る、体の使い方', lead:'x', sections:[
@@ -205,5 +245,6 @@ TABS.push({ id:'swim', label:'泳ぐ', title:'泳ぐ：水を後ろへ送る、�
 { name:'マンタの、遅れてしなる翼', en:'Manta Wing', wide:true, h:400, init:items.manta, tags:['3D'], desc:'x', recipe:[], reduce:'x', prompt:'x', code:'x' },
 { name:'クラゲの拍動と、二度目のひと押し', en:'Jellyfish Pulse', wide:true, h:420, init:items.jelly, tags:['3D'], desc:'x', recipe:[], reduce:'x', prompt:'x', code:'x' },
 { name:'イルカの背骨と、交代で縮む筋肉', en:'Dolphin Kick', wide:true, h:400, init:items.dolphin, tags:['3D'], desc:'x', recipe:[], reduce:'x', prompt:'x', code:'x' },
+{ name:'タコの、ためて噴く泳ぎ', en:'Octopus Jet', wide:true, h:400, init:items.octopus, tags:['3D'], desc:'x', recipe:[], reduce:'x', prompt:'x', code:'x' },
 ] } ] });
 })();
