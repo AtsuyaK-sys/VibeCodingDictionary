@@ -1,6 +1,6 @@
 (function(){
 const { TAU, track, ease, ik2, lerp, damp, clamp } = MX;
-TABS.push({ id:'pilot', label:'試作', icon:'⚙', intro:'試作', sections:[{ title:'試作', layout:'cards lg', items:[
+TABS.push({ id:'build', label:'建設機械', icon:'⚙', intro:'試作', sections:[{ title:'試作', layout:'cards lg', items:[
 { name:'油圧ショベルの掘る動き', en:'Excavator', desc:'試作', wide:true, h:380, init:(el) => MX.view3(el, (S) => {
   const { T } = S, Y = S.mat(0xe0a11b, .42, .1), D = S.mat(0x2b2d2f, .7, .2), K = S.mat(0x17181a, .85), M = S.mat(0xb9bcc0, .22, .95), G = S.mat(0x27343b, .08, .3, { transparent:true, opacity:.75 }), soil = S.mat(0x6d5540, 1);
   // 履帯
