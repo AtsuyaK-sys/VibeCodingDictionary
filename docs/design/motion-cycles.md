@@ -7,12 +7,14 @@
 
 | サイクル | 辞典 | ブランチ | 調査・制作 | 点検 | 別のAIの評価 | 直し | main へ統合 | 件数 |
 |---|---|---|---|---|---|---|---|---:|
-| 1 | 機械の動き `motion-machines.html` | `new/motion-machines` | ✅ | ✅ | 🚧 2回目 | ✅ | ⬜ | 64 |
+| 1 | 機械の動き `motion-machines.html` | `new/motion-machines` | ✅ | ✅ | ✅ 3回 | ✅ | ✅ | 57 |
 | 2 | 生き物と自然の動き `motion-creatures.html` | `new/motion-creatures` | 🚧 | ⬜ | ⬜ | ⬜ | ⬜ | 0 |
 | 3 | 波・弦・映像信号 `motion-signals.html` | `new/motion-signals` | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | 0 |
 | 4 | 3Dの表現 `motion-3d.html` | `new/motion-3d` | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | 0 |
 | 5 | 画面の演出 `motion-design.html` | `new/motion-design` | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | 0 |
 | 仕上げ | 実践例集 `showcase.html` | `new/showcase` | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | 0 |
+
+サイクル1は64件を作り、別のAIの採点で平均3.5に届かなかった7件（ミキサー車・跳ね橋・オルゴール・ノック式ペン・びんの充填・デルタロボット・輪転印刷）を外しました。コードは作業ブランチの履歴（`6bd44bd`）に残っています。作り直す時の直し所：跳ね橋は歯の弧の向き（開くと小歯車から外れる）、ミキサー車は羽根がらせんに見えること、ほかの5件は主役を大きくして画面の端で切らないこと。
 
 ### 続きの始め方（電源が切れた・別のPCに移ったとき）
 

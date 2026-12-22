@@ -1,3 +1,3 @@
 /* 機械の動き表現集 — リンクとカム（mx-m-linkage 接頭辞） */
 /* スマホ幅では、グラフや機械を上下に並べるので、舞台を少し高くする */
-@media (max-width:640px){ .stage.mx-m-linkage-low{ --stage-h:340px !important; } .stage.mx-m-linkage-tall{ --stage-h:470px !important; } .stage.mx-m-linkage-taller{ --stage-h:520px !important; } }
+@media (max-width:640px){ .stage.mx-m-linkage-mid{ --stage-h:420px !important; } .stage.mx-m-linkage-low{ --stage-h:340px !important; } .stage.mx-m-linkage-tall{ --stage-h:470px !important; } .stage.mx-m-linkage-taller{ --stage-h:520px !important; } }
