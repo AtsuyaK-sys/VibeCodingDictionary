@@ -17,3 +17,5 @@
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-wave-sea){ --stage-h:440px !important; } }
 .mx-s-wave-gap{ color:#fff6ea; }
 @media (max-width:640px){ .mx-s-wave-low{ left:auto; right:14px; top:auto; bottom:12px; text-align:right; } .mx-s-wave-tag{ font-size:14px; } }
+/* 幅320pxのスマホ：見本の枠は約271px。1行に収め、右上の↻に重ねない */
+@media (max-width:360px){ .mx-s-wave-cap{ font-size:14px; word-break:auto-phrase; text-wrap:balance; } .mx-s-wave-cap small{ font-size:11px; } .mx-s-wave-tag{ font-size:13px; } .mx-s-wave-tag, .mx-s-wave-film{ right:44px; width:fit-content; } }

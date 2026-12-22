@@ -428,7 +428,7 @@ thickness[k] += (target(y, age) - thickness[k]) * rate;` });
 items.push({ name:'死水：水面は平ら、下では大波', en:'Dead Water', h:460, wide:true, tags:['2D', '切り紙', '見えない波', '重さ'],
   desc:'氷のとけた真水が、重い塩水の上に薄く乗っている海があります。船がそこへ入ると、<b>2つの水の境目にだけ大きな波が立ち、力を取られて、船が急に進まなくなります</b>。水面はほとんど平らなままなので、乗っている人には理由が見えません。昔の船乗りは、これを「死水（しにみず）」と呼びました。煙の向きも見てください。速い時は横へ流れ、つかまると、ほぼ真上へ昇ります。静かな表と、大きく動く裏を1枚で見せる組み立ては、しくみの説明や、かくれた原因を伝える図に使えます。',
   init:(el) => MX.view2(el, (S) => {
-    const { g, w, h, dpr } = S, nar = w < 600, PX = nar ? 29 : 46, VY = nar ? 58 : 60, SY = Math.round(h * (nar ? .45 : .43)), SX = w * (nar ? .7 : .68), say = caption(S.box, 'mx-s-wave-dead');
+    const { g, w, h, dpr } = S, nar = w < 600, PX = nar ? 29 : 46, VY = nar ? 58 : 60, SY = Math.round(h * (nar ? .45 : .43)), SX = w * (w < 300 ? .64 : nar ? .7 : .68), say = caption(S.box, 'mx-s-wave-dead');
     /* 境目の波：いろいろな長さの波に分けて、それぞれを「押されると揺れるばね」として進める。長い波ほど速い */
     const NM = 72, LX = 64, G = 3.07, W0 = .5, A = .8, K = [], W2 = [], P = [], ar = new Float64Array(NM), ai = new Float64Array(NM), br = new Float64Array(NM), bi = new Float64Array(NM);
     for (let n = 1; n <= NM; n++){ const k = TAU * n / LX; K.push(k); W2.push(G * k / (1 / Math.tanh(k) + 1 / Math.tanh(k * 4))); P.push(Math.exp(-k * k * W0 * W0 / 2) * W0 * Math.sqrt(TAU) * 2 / LX); }
@@ -449,7 +449,7 @@ items.push({ name:'死水：水面は平ら、下では大波', en:'Dead Water',
     const wide = (path, col, sh = 1) => { path(); g.lineJoin = 'round'; g.strokeStyle = `rgba(12,20,28,${.1 * sh})`; for (const o of [12, 6]){ g.lineWidth = o; g.stroke(); } g.fillStyle = col; g.fill(); };
     const scene = (xs) => SX + (xs - X) * PX;
     const hill = (par, seed, base, amp, st) => () => { const o = X * PX * par; g.beginPath(); g.moveTo(-10, h); for (let x = -10; x <= w + st; x += st){ const q = Math.floor((x + o) / st), xx = q * st - o, v = Math.abs(noise(q * .37 + seed, seed)) * .7 + (hs(q, seed)) * .5; g.lineTo(xx, base - amp * v); } g.lineTo(w + 40, h); g.closePath(); }, hs = (q, s) => { const v = Math.sin(q * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
-    const COL = ['#2c6c7b', '#215767', '#184454', '#113341'], DXP = 8, NX = Math.ceil(w / DXP) + 2;
+    const COL = ['#2c6c7b', '#215767', '#184454', '#113341'], DXP = nar ? 4 : 8, NX = Math.ceil(w / DXP) + 2;
     const ship = () => { const q = PX, y = SY; g.save(); g.translate(SX, y); g.scale(q, q);
       const hull = () => { g.beginPath(); g.moveTo(-2.0, -.78); g.bezierCurveTo(-1.2, -.5, .9, -.5, 1.9, -.86); g.bezierCurveTo(1.86, -.4, 1.66, .3, 1.24, .62); g.lineTo(-1.42, .62); g.bezierCurveTo(-1.76, .5, -1.86, .1, -1.8, -.2); g.closePath(); };
       g.fillStyle = 'rgba(12,20,28,.12)'; for (const o of [.12, .07]){ g.save(); g.translate(o * .5, -o); hull(); g.fill(); g.restore(); }
