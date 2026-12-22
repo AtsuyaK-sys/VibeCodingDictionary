@@ -1,1 +1,8 @@
 /* 波・弦・信号の動き表現集 — 模様と場（mx-s-field 接頭辞） */
+.mx-s-field-cap{ position:absolute; left:24px; top:20px; margin:0; font:900 20px/1.35 "Noto Sans JP", system-ui, sans-serif; word-break:auto-phrase; text-wrap:balance; pointer-events:none; }
+.mx-s-field-lines{ touch-action:pan-y; cursor:grab; }
+.mx-s-field-lines .mx-s-field-cap{ background:#f5f2ea; padding:1px 7px 2px; margin:-1px 0 0 -7px; }
+@media (max-width:640px){
+  .mx-s-field-cap{ left:14px; top:14px; right:56px; font-size:16px; }
+  .stage:has(> .stage-inner > .mx-s-field-lines){ --stage-h:470px !important; }
+}
