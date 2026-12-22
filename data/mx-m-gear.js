@@ -628,8 +628,8 @@ items.push({ name:'オルゴール：ピンが歯をはじく', en:'Cylinder Mus
         for (const o of q.gh){ o.visible = q.env > .012; if (!o.visible) continue; o.material.opacity = clamp(q.env / .13) * .42; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++){ const s = clamp(-q.y0[i * 3 + 2] / q.L); p.array[i * 3 + 1] = q.y0[i * 3 + 1] + o.s * q.env * s * s * (3 - s) / 2; } p.needsUpdate = true; }
         if (q.d === q.last) continue; q.last = q.d; const p = q.g.attributes.position, y0 = q.y0; for (let i = 0; i < p.count; i++){ const s = clamp(-y0[i * 3 + 2] / q.L); p.array[i * 3 + 1] = y0[i * 3 + 1] + q.d * s * s * (3 - s) / 2; } p.needsUpdate = true; if (q.w){ q.w.position.y = -.06 + q.d * .82; } } };
   }, { cam:[-2.75, 1.72, 2.45], target:[-.28, .8, .5], fov:27, fit:1.95, floor:.26, env:.55, sun:3, sunAt:[-4, 6.5, 4.5], shadow:4.5, bg:'radial-gradient(circle at 34% 20%, #f3e7d0, #d3b88f 88%)', label:'オルゴールの筒が回り、ピンがくしの歯を持ち上げてはじく', still:3.42 });
-    st = MX.panel(el, [['m', '音', ['音なし', '音あり'], 0]], (s) => { if (s.m && !ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac) s.m ? ac.resume() : ac.suspend(); });
-    return () => { stop(); if (ac) ac.close(); }; },
+    st = MX.panel(el, [['m', '音', ['音なし', '音あり'], 0]], (s) => { if (s.m && !ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac) (s.m ? ac.resume() : ac.suspend()).catch(() => {}); });   // 切り替えの途中で見本を閉じると失敗が返るので、受け止める
+    return () => { stop(); if (ac) ac.close().catch(() => {}); ac = null; }; },
   recipe:[['時間', '筒は15秒で1周（48の刻み、1つ約0.31秒）'], ['はじく', 'ピンが歯先を約22度ぶん（約0.9秒）押し上げ、外れると毎秒6〜11回ふるえて約1秒で消える（見えるように大きく・遅くしてある）'], ['色の合図', '持ち上がるほど金 #ffb43c、はじいた瞬間に朱 #e8421f。ふれ幅の上と下に、うすい残像'], ['くし', '歯15本。長さ1.25（低い音）→ 0.72（高い音）、低い6本は裏におもり'], ['羽根', '歯車 60対15 → 24枚とウォームで、筒の96倍の速さ'], ['色', '真鍮 #d8a748・鋼 #dfe3e4・木 #7a4526・布 #21473e']],
   reduce:'歯が持ち上がった瞬間の1枚で止めます。音は鳴りません。',
   prompt:`古いオルゴールの中身を three.js で作ってください。くるみの木箱（深い緑の布張り）の中に真鍮の機械があり、左上からの暖かい光。背景は明るいベージュ。
