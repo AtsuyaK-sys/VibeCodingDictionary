@@ -41,7 +41,7 @@ function app(el, name, label, keys, html, build){
   $(bar, 'button').onclick = () => { S.byUser = false; at = 0; ai = 0; msg(); };
   build(S); msg(); if (rm) S.kick(); else paint();
   let seen = true; const io = new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; }, { rootMargin:'80px' }); io.observe(root);
-  const stop = VD.loop(root, (dt) => { if (frozen || rm || !seen) return; step(dt); paint(); });
+  let sec = 0; const stop = VD.loop(root, (dt) => { if (frozen || !seen) return; if (rm){ if (S.rmTick && (sec += dt) >= 1){ sec = 0; S.rmTick(); paint(); } return; } step(dt); paint(); });   // 進み具合のように止められない物は、動きを減らす設定では1秒ごとに置き直す（S.rmTick）
   const me = { box:root, start(){}, ready:() => true, S:() => S, adv(sec){ if (rm) return; let n = Math.max(0, Math.round(sec * 60)); while (n-- > 0) step(1 / 60); paint(); } }; MX._live.add(me);
   return () => { stop(); io.disconnect(); MX._live.delete(me); if (S.free) S.free(); };
 }
@@ -232,7 +232,7 @@ function ratchet(el){ return app(el, 'ratchet', '船の出航前点検の画面'
   S.sim = (dt) => { const c = Math.max(fr(st.s) * D, st.lift * (D + 5)); [st.a, st.va] = claw(st.a, st.va, c, dt); [st.b, st.vb] = claw(st.b, st.vb, fr(st.s - st.r + .0005 + (st.r > .02 && S.busy('up') && st.s < st.n ? .02 : 0)) * D * (st.r > .01 ? 1 : 0), dt); const w = TAU * 9; st.tv += (-w * w * st.thud - 2 * .28 * w * st.tv) * dt; st.thud += st.tv * dt; return Math.abs(st.tv) > .5 || st.a > c + .05 || st.vb !== 0; };
   S.draw = () => { const y = st.s * p - st.thud; ol.style.transform = `translateY(${L - p * .5 - y}px)`; rack.setAttribute('transform', `translate(0 ${L - y})`);
     const set = (g, yy, o) => { const len = Math.hypot(51, 36); g.setAttribute('transform', `translate(${X - 51} ${yy + 36}) rotate(${-Math.atan2(o, 36) * 57.3 * .82})`); }; set(keep, L, st.a); const ry = st.r * p; set(push, b0 - ry, st.b); rod.setAttribute('y', b0 + 24 - ry); rod.setAttribute('height', H + p * 1.4);
-    const k = clamp(st.r / 1.1), by = go.offsetTop + go.offsetHeight / 2; go.style.transform = `translateY(${k * 5}px)`; const ey = b0 + 78 - ry; arm.setAttribute('d', `M0 ${by + k * 5} L${X - 57} ${ey}`);
+    const k = clamp(st.r / 1.1), by = go.offsetTop + go.offsetHeight / 2; go.style.transform = `translateY(${k * 5}px)`; const ey = b0 + 78 - ry; arm.setAttribute('d', W > 100 ? `M0 ${by + k * 5} L${X - 57} ${ey}` : '');
     bar.style.transform = `scaleX(${st.lift})`; };
   refresh(); S.period = 10.4; S.auto = [[.4, () => S.tap(go, next, { x:.85, y:.7 })], [2.5, () => S.tap(go, next, { x:.85, y:.7 })], [4.8, () => S.tap(un, press, { x:.85, y:.6, hold:760 })], [7.4, () => S.tap(un, press, { x:.85, y:.6, hold:760 })]];
 }); }
@@ -331,6 +331,83 @@ function latch(el){ return app(el, 'latch', '標本館の展示順を決める�
   S.period = 7.6; S.auto = [[.3, demo(1, 3)], [4.1, demo(1, 1)]];
 }); }
 
+/* ================= 8. 転てつ機で分かれる経路 ================= */
+const WAY = [['鉄道便', '翌々日', '12月25日 9:00', '18,400円', '3.1 kg', ['汐見港', '中原操車場', '北口貨物駅']], ['トラック便', '翌日', '12月24日 14:00', '26,900円', '11.8 kg', ['汐見港', '中原の配送所', '北口3丁目']], ['内航船便', '5日後', '12月28日 11:00', '9,700円', '4.4 kg', ['汐見港', '岬の沖', '北浜ふ頭']]];
+const POINTS = `
+<div class="hd2"><p class="org">汐見港 貨物窓口</p><p class="ttl">北口まで、どの道で送りますか</p></div>
+<div class="yard"><svg aria-hidden="true"></svg><div class="dest" role="tablist" aria-orientation="vertical" aria-label="送り方">${WAY.map((w, i) => `<button type="button" role="tab" id="${P}-pt-${i}" aria-controls="${P}-pp"><b>${w[0]}</b><span>${w[1]}</span></button>`).join('')}</div></div>
+<div class="pan" role="tabpanel" id="${P}-pp"><div class="in"><dl><div><dt>届く日時</dt><dd class="v0"></dd></div><div><dt>運賃</dt><dd class="v1"></dd></div><div><dt>CO₂</dt><dd class="v2"></dd></div></dl><p class="via"></p></div><div class="ok"><p class="st"><i></i><span></span></p><button type="button" class="send"></button></div></div>`;
+function points(el){ return app(el, 'points', '貨物の送り方を選ぶ画面', '送り方は上下キーで選べます。', POINTS, (S) => {
+  const sv = $(S.box, '.yard svg'), W = sv.clientWidth, H = sv.clientHeight, tabs = $$(S.box, '[role=tab]'), pan = $(S.box, '.pan'), inn = $(pan, '.in'), v = [0, 1, 2].map(i => $(pan, '.v' + i)), via = $(pan, '.via'), stt = $(pan, '.st span'), lamp = $(pan, '.st i'), send = $(pan, '.send');
+  const nar = W < 420, yy = [H / 6, H / 2, H * 5 / 6], dy = yy[1] - yy[0], x0 = nar ? 24 : 56, xA = W * (nar ? .4 : .27), xB = W * (nar ? .64 : .5), G = nar ? 28 : 60, sl = nar ? dy / (W * .3) : 1.05, dx = dy / sl, Lw = nar ? 11 : 17, xS = W * .8;
+  // 分かれ道は2つ。[x, 向き（-1 上へ・+1 下へ）]。閉じている側にはすき間があり、動くレール（舌）が開いた側へ渡る
+  const PT = [[xA, -1], [xB, 1]], al = Math.atan(sl), end = (i) => [PT[i][0] + G * Math.cos(al), yy[1] + PT[i][1] * G * Math.sin(al)];
+  const route = (k) => k === 0 ? `M${x0} ${yy[1]}H${xA}L${xA + dx} ${yy[0]}H${W}` : k === 1 ? `M${x0} ${yy[1]}H${W}` : `M${x0} ${yy[1]}H${xB}L${xB + dx} ${yy[2]}H${W}`;
+  const e0 = end(0), e1 = end(1), bed = `M${x0} ${yy[1]}H${xA} M${xA + G} ${yy[1]}H${xB} M${xB + G} ${yy[1]}H${W} M${e0} L${xA + dx} ${yy[0]}H${W} M${e1} L${xB + dx} ${yy[2]}H${W}`;
+  sv.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  sv.innerHTML = `<g fill="none" stroke-width="${Lw}" stroke-linejoin="round"><path class="bed" d="${bed}"/><path class="lit"/></g>${PT.map(([x, s], i) => `<g class="pt" transform="translate(${x} ${yy[1]})"><path class="ghost" d="M0 0H${G - 6} M0 0L${(G - 6) * Math.cos(al)} ${s * (G - 6) * Math.sin(al)}"/><g class="tg"><rect x="0" y="${-Lw / 2}" width="${G - 5}" height="${Lw}"/><circle cx="${G - 14}" r="3"/></g><circle class="pv" r="${Lw * .82}"/><g transform="translate(0 ${-s * (nar ? 21 : 32)})"><rect class="box" x="-13" y="-9" width="26" height="18" rx="2"/><rect class="pin" x="-4" y="${s > 0 ? 5 : -13}" width="8" height="8"/><circle class="lp" r="4.4"/></g></g>`).join('')}${nar ? '' : WAY.map((w, i) => `<circle class="mid" cx="${xS}" cy="${yy[i]}" r="4.6"/><text class="mn" x="${xS}" y="${yy[i] + 27}">${w[5][1]}</text>`).join('')}<g class="wag"><rect x="-15" y="-7.5" width="30" height="15" rx="2"/><path d="M-5 -7.5V7.5M5 -7.5V7.5"/></g><rect class="sta" x="${x0 - (nar ? 20 : 46)}" y="${yy[1] - (nar ? 26 : 34)}" width="${nar ? 40 : 70}" height="${nar ? 52 : 68}"/><text x="${x0 - (nar ? 0 : 11)}" y="${yy[1] - 3}">汐見</text><text x="${x0 - (nar ? 0 : 11)}" y="${yy[1] + 15}">港</text>`;
+  const wag = $(sv, '.wag'), lit = $(sv, '.lit'), tg = $$(sv, '.tg'), pin = $$(sv, '.pin'), lp = $$(sv, '.lp');
+  const st = { cur:1, a:[0, 0], lock:[1, 1], flow:1, T:1, ok:true, sent:-1 }, want = (k) => [k === 0 ? 1 : 0, k === 2 ? 1 : st.a[1] > .5 && k === 0 ? 1 : 0];
+  const mark = rove(tabs, 'aria-selected', (i) => pick(i)), D180 = 180 / Math.PI;
+  const text = (k) => { const w = WAY[k]; v[0].textContent = w[2]; v[1].textContent = w[3]; v[2].textContent = w[4]; via.textContent = w[5].join(' → '); pan.setAttribute('aria-labelledby', `${P}-pt-${k}`); };
+  const ready = (on, s) => { st.ok = on; stt.textContent = s; lamp.classList.toggle('on', on); send.setAttribute('aria-disabled', !on); send.textContent = st.sent === st.cur ? `${WAY[st.cur][0]}で受け付けました` : `${WAY[st.cur][0]}で送る`; send.classList.toggle('sent', st.sent === st.cur); };
+  function pick(k){ if (k === st.cur) return; st.cur = k; mark(k); text(k); S.go('in', 260, (q) => { inn.style.transform = `translateX(${(1 - q) * -26}px)`; inn.style.opacity = .25 + .75 * q; }, { ease:ease.outCubic });
+    const w = want(k), mv = [0, 1].filter(i => Math.abs(st.a[i] - w[i]) > .001), f0 = st.flow; ready(false, '道を開いています');
+    ['mv0', 'mv1', 'lk', 'fl'].forEach(n => S.stop(n)); st.flow = 0;
+    // ①照査が消える・鍵が抜ける → ②レールが動く → ③鍵がかかる → ④照査がつく → ⑤道に色が通る
+    const l0 = [...st.lock]; S.go('lk', 150, (q) => mv.forEach(i => { st.lock[i] = l0[i] * (1 - q); }), { ease:ease.inQuad, done(){
+      mv.forEach((i, n) => { const a = st.a[i]; S.go('mv' + i, 430, (q) => { st.a[i] = lerp(a, w[i], q); }, { delay:n * 120, ease:ease.inOutCubic }); });
+      S.go('lk', 130, (q) => mv.forEach(i => { st.lock[i] = q; }), { delay:mv.length ? 440 + (mv.length - 1) * 120 : 0, ease:ease.inQuad, done(){ lit.setAttribute('d', route(k)); st.T = lit.getTotalLength(); lit.style.strokeDasharray = `${st.T} ${st.T}`;
+        S.go('fl', 700, (q) => { st.flow = q; }, { delay:60, ease:ease.inOutQuad, done(){ ready(true, '道が開きました'); S.say(WAY[k][0] + '。' + WAY[k][2] + 'に届きます'); } }); } }); } });
+    S.kick(); }
+  send.onclick = () => { if (!st.ok) return; st.sent = st.sent === st.cur ? -1 : st.cur; ready(true, '道が開きました'); S.say(send.textContent); };
+  lit.setAttribute('d', route(1)); st.T = lit.getTotalLength(); lit.style.strokeDasharray = `${st.T} ${st.T}`; mark(1); text(1); ready(true, '道が開きました');
+  S.draw = () => { lit.style.strokeDashoffset = st.T * (1 - st.flow); lit.style.opacity = st.flow > .001 ? 1 : 0; const s = st.T * st.flow, p = lit.getPointAtLength(s), p0 = lit.getPointAtLength(Math.max(0, s - 12)); wag.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${Math.atan2(p.y - p0.y, p.x - p0.x || 1e-3) * D180})`); wag.style.opacity = st.flow > .001 && st.flow < .999 ? 1 : 0; tg.forEach((g, i) => { const act = (i === 0 || st.cur !== 0) && st.flow > (i ? .5 : .28); g.setAttribute('transform', `rotate(${PT[i][1] * al * D180 * st.a[i]})`); g.classList.toggle('on', act); pin[i].setAttribute('transform', `translate(0 ${PT[i][1] * 8 * st.lock[i]})`); lp[i].classList.toggle('on', st.lock[i] > .98); }); tabs.forEach((t, i) => t.classList.toggle('lit', i === st.cur && st.flow > .97)); };
+  S.period = 9.6; S.auto = [[.3, () => S.tap(tabs[0], () => pick(0), { x:.86, y:.7 })], [3.4, () => S.tap(tabs[2], () => pick(2), { x:.86, y:.7 })], [6.6, () => S.tap(tabs[1], () => pick(1), { x:.86, y:.7 })]];
+}); }
+
+/* ================= 9. 計器の針で見る焙煎 ================= */
+const ROAST = `
+<div class="dial"><canvas aria-hidden="true"></canvas></div>
+<div class="desk"><p class="org">丘の上焙煎所　3号釜</p><p class="now" ><b></b></p>
+<div class="bar" role="progressbar" aria-label="焙煎の進み" aria-valuemin="0" aria-valuemax="100"><i></i><i></i><i></i><i></i></div>
+<dl><div><dt>経過</dt><dd class="tm"></dd></div><div><dt>上がり方</dt><dd class="ror"></dd></div></dl>
+<div class="fire" role="radiogroup" aria-label="火力">${['弱火', '中火', '強火'].map(x => `<button type="button" role="radio">${x}</button>`).join('')}</div>
+<button type="button" class="act"></button></div>`;
+function roast(el){ return app(el, 'roast', 'コーヒー焙煎の進み具合の画面', '火力は左右キー、豆の投入と排出は Enter。', ROAST, (S) => {
+  const dl = $(S.box, '.dial'), cv = $(dl, 'canvas'), W = Math.min(dl.clientWidth, dl.clientHeight), g = canvas(cv, W, W), R = W / 2 - 4, now = $(S.box, '.now b'), seg = $$(S.box, '.bar i'), pb = $(S.box, '.bar'), tm = $(S.box, '.tm'), ror = $(S.box, '.ror'), fire = $$(S.box, '.fire button'), act = $(S.box, '.act');
+  const TE = [262, 286, 316], K = .0021, SP = 45, st = { on:false, t:0, Tb:25, Tp:200, Te:TE[1], lv:1, x:200, v:0, dots:[], nd:0, ror:0, ck:0, ph:-1, drop:0 }, R0 = rng(11), mark = rove(fire, 'aria-checked', (i) => { st.lv = i; mark(i); S.say('火力 ' + fire[i].textContent); });
+  const A = (T) => (-225 + clamp(T, -4, 256) / 250 * 270) * Math.PI / 180, STG = [['水分をとばす', 150], ['色づく', 196], ['1ハゼ', 206], ['仕上げ', 216]];
+  const go = () => { if (!st.on){ Object.assign(st, { on:true, t:0, Tb:25, dots:[], nd:0, ph:-1 }); S.say('豆を投入しました'); } else { st.on = false; st.drop = 1; S.say(`${st.Tp.toFixed(0)}度で排出しました`); } label(); if (S.rm) S.draw(); };
+  const label = () => { act.textContent = st.on ? '釜から出す' : '豆を入れる'; act.classList.toggle('hot', st.on && st.Tp > 206 && st.t > 200); };
+  act.onclick = go;
+  const model = (dt) => {   // 1秒で45秒ぶん進む。豆は釜の熱で温まり（差が小さいほど遅い）、温度計は豆の温度に遅れて付いていく
+    if (st.on){ const n = 6, h = dt * SP / n; for (let i = 0; i < n; i++){ st.Te += (TE[st.lv] - st.Te) * h / 40; const d = K * (st.Te - st.Tb); st.Tb += d * h; const q = (st.Tb - st.Tp) / 26; st.Tp += q * h; st.ror = lerp(st.ror, q * 60, h / 30); st.t += h; } if (st.t > st.nd){ st.nd += 30; if (st.t > 75) st.dots.push(st.Tp); }
+      const p = st.t < 75 ? 0 : st.Tp < 150 ? 0 : st.Tp < 196 ? 1 : st.Tp < 206 ? 2 : 3; if (p !== st.ph){ st.ph = p; S.say(STG[p][0] + 'に入りました'); } if (st.Tp > 226) go(); }
+    else st.Tp += (200 - st.Tp) * dt * 1.6; };
+  S.sim = (dt) => { model(dt); const w = TAU * 2.14, z = .81, n = 4, h = dt / n;   // 針：段の入力で0.30秒で99%、行き過ぎ1.3%
+    if (st.on && st.ph === 2 && (st.ck -= dt) < 0){ st.ck = .1 + R0() * .32; st.v += (R0() - .4) * 46; }   // はぜる音ごとに、針が小さくふるえる
+    for (let i = 0; i < n; i++){ st.v += (w * w * (st.Tp - st.x) - 2 * z * w * st.v) * h; st.x += st.v * h; } return false; };
+  S.rmTick = () => { model(1); st.x = st.Tp; };
+  const mmss = (s) => `${s / 60 | 0}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  S.draw = () => {
+    const t = st.t > 75 && st.on; now.textContent = !st.on ? 'あたため完了' : st.t < 75 ? '豆を投入' : STG[st.ph][0]; tm.textContent = mmss(st.on ? st.t : 0); ror.textContent = (st.on && t ? '+' + Math.max(0, st.ror).toFixed(1) : '--') + ' ℃/分'; label();
+    const B = [[60, 150], [150, 196], [196, 206], [206, 216]]; let tot = 0; seg.forEach((s, i) => { const k = t ? inv(B[i][0], B[i][1], st.Tp) : 0; tot += k * 25; s.style.setProperty('--k', k.toFixed(3)); }); pb.setAttribute('aria-valuenow', Math.round(tot)); pb.setAttribute('aria-valuetext', now.textContent + ' ' + st.Tp.toFixed(0) + '度');
+    g.clearRect(0, 0, W, W); g.save(); g.translate(W / 2, W / 2);
+    let q = g.createLinearGradient(-R, -R, R, R); q.addColorStop(0, '#f0b98c'); q.addColorStop(.35, '#a85a30'); q.addColorStop(.6, '#6d3417'); q.addColorStop(1, '#d08c5c'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.fill(); g.fillStyle = '#3a1d10'; g.beginPath(); g.arc(0, 0, R * .925, 0, TAU); g.fill();
+    q = g.createRadialGradient(-R * .2, -R * .3, R * .1, 0, 0, R * .9); q.addColorStop(0, '#fdf4e0'); q.addColorStop(1, '#ecd9b6'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, R * .9, 0, TAU); g.fill();
+    const r1 = R * .8, arc = (a, b, r, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, A(a), A(b)); g.stroke(); }; arc(150, 196, r1 - R * .035, R * .07, '#d9a75c'); arc(196, 206, r1 - R * .035, R * .07, '#b4481f'); arc(206, 226, r1 - R * .035, R * .07, '#54291a');
+    g.fillStyle = g.strokeStyle = '#2b1710'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (let v = 0; v <= 250; v += 5){ const a = A(v), m = v % 50 === 0, h = v % 10 === 0, l = m ? .13 : h ? .08 : .045; g.lineWidth = m ? 2.6 : 1; g.beginPath(); g.moveTo(Math.cos(a) * r1, Math.sin(a) * r1); g.lineTo(Math.cos(a) * (r1 - R * l), Math.sin(a) * (r1 - R * l)); g.stroke(); if (m){ g.font = `400 ${R * .125}px "Palatino Linotype",Palatino,serif`; g.fillText(v, Math.cos(a) * r1 * .73, Math.sin(a) * r1 * .73); } }
+    // 30秒ごとの点。間が広いほど速く上がっている
+    st.dots.forEach((T, i) => { const a = A(T); g.globalAlpha = .35 + .65 * (i + 1) / st.dots.length; g.fillStyle = '#b4481f'; g.beginPath(); g.arc(Math.cos(a) * R * .845, Math.sin(a) * R * .845, R * .0135, 0, TAU); g.fill(); }); g.globalAlpha = 1;
+    g.fillStyle = '#2b1710'; g.font = `700 ${Math.max(12, R * .07)}px "Noto Sans JP",sans-serif`; g.fillText('豆の温度 ℃', 0, R * .33); g.font = `400 ${R * .24}px "Palatino Linotype",Palatino,serif`; g.fillText(Math.round(st.x), 0, R * .57);
+    const nd = (dx, dy, c) => { g.save(); g.translate(dx, dy); g.rotate(A(st.x)); g.fillStyle = c; g.beginPath(); g.moveTo(R * .765, 0); g.lineTo(R * .1, -R * .026); g.lineTo(-R * .1, -R * .02); g.arc(-R * .17, 0, R * .055, -.6, .6, true); g.lineTo(-R * .1, R * .02); g.lineTo(R * .1, R * .026); g.closePath(); g.fill(); g.restore(); }; nd(R * .018, R * .032, 'rgba(70,35,10,.28)'); nd(0, 0, '#1d0f0a');
+    q = g.createRadialGradient(-R * .02, -R * .03, 0, 0, 0, R * .085); q.addColorStop(0, '#f3c39b'); q.addColorStop(1, '#8a4522'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, R * .08, 0, TAU); g.fill();
+    g.globalCompositeOperation = 'source-atop'; q = g.createLinearGradient(-R * .6, -R, R * .1, R * .2); q.addColorStop(0, 'rgba(255,255,255,.4)'); q.addColorStop(.5, 'rgba(255,255,255,.06)'); q.addColorStop(.51, 'rgba(255,255,255,0)'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, R * .9, 0, TAU); g.fill(); g.restore();
+  };
+  mark(1); label(); S.period = 17.5; S.auto = [[.3, () => S.tap(act, () => { if (!st.on) go(); }, { x:.88, y:.7 })], [15.2, () => S.tap(act, () => { if (st.on) go(); }, { x:.88, y:.7 })]];
+}); }
+
 /*ITEMS*/
 TABS.push({ id:'ui', label:'UIに生かす', icon:'▣', intro:'機械の<b>重さ・刻み・順番・手応え</b>だけを取り出して、画面の部品に移しました。機械の絵は最小限にして、実際の製品に載せるつもりで作っています。', sections:[
 { title:'機械の性格を持った部品', layout:'cards lg', items:[
@@ -341,5 +418,7 @@ TABS.push({ id:'ui', label:'UIに生かす', icon:'▣', intro:'機械の<b>重�
 { name:'油圧で押し開くアコーディオン', en:'Hydraulic accordion', wide:true, h:430, init:hydro },
 { name:'輪転機で刷り出される速報一覧', en:'Rotary press feed', wide:true, h:430, init:press },
 { name:'掛け金がはまる並べ替え', en:'Latching reorder', wide:true, h:430, init:latch },
+{ name:'転てつ機のように道が開く送り方タブ', en:'Railway points tabs', wide:true, h:430, init:points },
+{ name:'計器の針で追う焙煎の進み', en:'Needle gauge progress', wide:true, h:430, init:roast },
 ] }] });
 })();
