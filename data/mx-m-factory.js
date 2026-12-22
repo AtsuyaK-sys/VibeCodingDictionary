@@ -108,55 +108,6 @@ I.push({ sec:0, name:'2台のロボットの受け渡し', en:'Robot-to-robot ha
   prompt:'three.js で、2台の6軸ロボットが部品を受け渡す3D見本を作ってください。\n・左は朱色（#d2452a）、右は生成り色（#f0ebdf）。関節は黒に近い灰、部品は真ちゅう色（#d9a441・金属）。背景は明るい灰緑で、床にやわらかい影。\n・逆運動学は2段で解く。①手先の位置から手首の中心を求め、腰の回転＋2本の骨の余弦定理で腕の3軸、②残りの向きを手首の3軸（ひねり・曲げ・ひねり）に分ける。手首の答えは2つあるので、前の姿勢に近い方を選ぶ。\n・1回 7.2秒。①Aが上からつかむ → 部品を縦に起こしながら中央へ → 0.55秒待つ。②Bが横から近づき、直前で減速して止まる。③2台がまったく同じ速さで、上・奥へ 1.55秒並んで動く。その間にBの指が閉じ、0.15秒後にAの指が開く。④Aはまっすぐ後ろへ抜けてから戻る。Bは右の台に寝かせて置く。\n・どの移動もS字の加減速（加速度も急に変えない）。1つの移動が終わる 0.15〜0.55秒前に次の移動を足し合わせて始め、角を丸くつなぐ。待っている間は完全に止める。\n・下の中央に丸窓を置き、部品を追いかける2台目のカメラで、指と部品を大きく写す。丸窓の輪は持ち主の色にする：Aが持つ間は朱色、Bの指が閉じると右半分が生成り色、Aの指が開くと全部が生成り色。変わる瞬間だけ輪を太くし、「A が持つ → 2台で持つ → B が持つ」と文字でも出す。\n・左上に、2台の「動く・待つ」を2段の帯で見せ、今の時刻に縦線を出す。\n・床の影は、足もとの丸い台の上だけに薄く出す（床全体に出すと腕の影が帯に見えて、じゃまになる）。細い画面では2台の間を少しつめ、少し高い所から見下ろして、縦に長い枠いっぱいに入れる。動きを減らす設定では、2台とも部品を持っている瞬間で止める。',
   code:'// 移動の足し算：時間が重なった所が、丸い角になる\nconst pos = (t) => moves.reduce((p, [t0, t1, d]) => p.add(d.clone().multiplyScalar(sCurve((t - t0) / (t1 - t0)))), start.clone());\n\n// 手首の中心 = 手先 − 手先の向き × 手の長さ\nconst wc = tcp.clone().addScaledVector(toolDir, -D6);\nconst q1 = Math.atan2(-wc.z, wc.x);                 // 腰\nconst { a, b } = ik2(0, 0, r - A1, wc.y - H, L1, L2);  // 肩・ひじ\nconst R = quat(q1, b).invert().multiply(toolQuat);     // 残り → 手首の3軸' });
 
-/* ---- 2. デルタロボット ---- */
-// 腕 i（向き φ）の角度。台の半径 R、手先の半径 r、上の腕 a、下の棒 b。手先が (x, y（下向きが負）, z) のとき、腕の面に回して「円と球の交わり」を解く
-function deltaAngle(x, y, z, phi, R, r, a, b){ const u = x * Math.cos(phi) + z * Math.sin(phi) + r - R, w = -x * Math.sin(phi) + z * Math.cos(phi), d = -y, K = (u * u + w * w + d * d + a * a - b * b) / (2 * a); return Math.atan2(d, u) - Math.acos(clamp(K / Math.hypot(u, d), -1, 1)); }
-I.push({ sec:1, name:'デルタロボットの高速仕分け', en:'Delta robot pick & place',
-  desc:'3本の腕が同時に働き、流れてくる菓子を<b>追いかけながらつかんで</b>、色ごとの箱へ入れます。上がり切る前に横へ動き始める「角の丸い門形」の道なので、速いのにガクガクしません。箱に4つそろうと、小さく跳ねて帯がかかります。本物には1分に300回近くつかむ機種もあります。並べ替え・自動の分類・次々に片づく気持ちよさを見せるときに。',
-  tags:['3D', 'WebGL', '逆運動学', 'くり返し'], wide:true, h:400,
-  init:(el) => MX.view3(el, (S) => {
-    const { T } = S, R = .3, r = .085, La = .46, Lb = 1.08, Y0 = 2.02, BY = .72, V = .42, W = S.mat(0xf6f3ec, .32, .05), K = S.mat(0x27303a, .6, .2), M = S.mat(0xc4c9cc, .22, .95), BL = S.mat(0x1f6f78, .72), FR = S.mat(0xe9e4da, .5), PINK = S.mat(0xe0607e, .55), GRN = S.mat(0x9fb65a, .55), CRM = S.mat(0xfff3dc, .7), BOX = S.mat(0xfdfbf6, .8);
-    // 門形の台
-    for (const x of [-1.42, 1.42]) for (const z of [-1.05, .0]) if (z < 0) S.box3(.13, 2.32, .13, FR, .02).position.set(x, 1.16, z); S.box3(3.0, .16, .16, FR, .03).position.set(0, 2.25, -1.05); S.box3(.5, .14, 1.35, FR, .03).position.set(0, 2.26, -.5);
-    const top = S.group(); top.position.y = Y0; S.cyl(.34, .1, W, 6, top).position.y = .1; S.cyl(.2, .2, W, 48, top, .15).position.y = .22;
-    // ベルト：中央が流れてくる菓子、左右が箱
-    const lanes = [[0, .62, BL], [-.68, .5, K], [.68, .5, K]]; for (const [z, w, m] of lanes){ S.box3(8, .08, w, m, .035).position.set(0, BY - .04, z); for (const s of [-1, 1]) S.box3(8, .13, .035, FR, .01).position.set(0, BY - .055, z + s * (w / 2 + .02)); } for (const x of [-1.9, -.2, 1.5]) S.box3(.1, BY - .1, 1.8, FR, .02).position.set(x, (BY - .1) / 2, 0);
-    const seam = many(S, new T.BoxGeometry(.012, .002, .6), S.mat(0x3b8d95, .7), 18), TR = [S.mat(0xe0607e, .6, 0, { emissive:0xe0607e, emissiveIntensity:.35 }), S.mat(0x8fae3e, .6, 0, { emissive:0x8fae3e, emissiveIntensity:.3 })], dots = many(S, new T.CylinderGeometry(.02, .02, 1, 10), TR[0], 16); dots.castShadow = false;
-    // 腕
-    const arms = [PI / 2, PI / 2 + TAU / 3, PI / 2 + 2 * TAU / 3].map(phi => { const g = S.group(top); g.rotation.y = -phi; const m = S.cyl(.085, .3, K, 28, g); m.rotation.x = PI / 2; m.position.x = R - .03; const h = S.cyl(.055, .22, W, 24, g); h.rotation.x = PI / 2; h.position.x = R; const u = S.group(g); u.position.x = R; const bar = S.cyl(.03, La, W, 20, u, .042); bar.rotation.z = -PI / 2; bar.rotation.z = PI / 2; bar.position.x = La / 2; const c = S.cyl(.018, .2, M, 14, u); c.rotation.x = PI / 2; c.position.x = La; return { phi, u }; });
-    const rods = many(S, new T.CylinderGeometry(.0105, .0105, 1, 10), S.mat(0x20262c, .35, .1), 6), balls = many(S, new T.SphereGeometry(.022, 16, 12), M, 12), eff = S.group(); S.cyl(.075, .03, W, 6, eff).position.y = .0; S.cyl(.03, .1, M, 20, eff).position.y = -.06; const cup = S.cyl(.055, .035, S.mat(0x2a3138, .8), 24, eff, .03); cup.position.y = -.125; for (let i = 0; i < 3; i++){ const c = S.cyl(.013, .19, M, 12, eff), a = PI / 2 + i * TAU / 3; c.rotation.set(PI / 2, 0, a, 'YXZ'); c.rotation.set(PI / 2, -a, 0, 'YXZ'); c.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); }
-    const shaft = many(S, new T.CylinderGeometry(.014, .014, 1, 14), M, 2);
-    // 菓子（マカロン）
-    const N = 44, sh = lathe(S, [[0, -.012], [.09, -.012], [.1, -.007], [.094, 0], [.099, .008], [.09, .028], [.06, .044], [.03, .05], [0, .051]].map(p => p.map(v => v * 1.5)), 40), fl = new T.CylinderGeometry(.129, .129, .036, 32); fl.translate(0, 0, 0);
-    const mk = () => [PINK, GRN].map(m => ({ a:many(S, sh, m, N), b:many(S, sh, m, N), c:many(S, fl, CRM, N) })), cakes = mk(), rnd = MX.rng(12), info = [...Array(64)].map((_, i) => ({ z:(rnd() - .5) * .28, a:rnd() * TAU, k:i % 2 }));
-    // 箱：4つ入り。箱どうしの間隔 1.72、中の間隔 .37。4つそろうと、ぴょんと跳ねて色の帯がかかる
-    const trays = []; for (let i = 0; i < 14; i++){ const g = S.group(), rb = S.group(g), rm = [PINK, GRN][i % 2]; S.box3(1.52, .02, .38, BOX, .008, g).position.y = .01; for (const z of [-.19, .19]) S.box3(1.52, .08, .016, BOX, .005, g).position.set(0, .04, z); for (const x of [-.76, -.375, 0, .375, .76]) S.box3(.014, .08, .38, BOX, .004, g).position.set(x, .04, 0); S.box3(.09, .012, .42, rm, .004, rb).position.y = .2; for (const z of [-1, 1]){ S.box3(.09, .2, .012, rm, .004, rb).position.set(0, .1, z * .205); const b = S.add(new T.TorusGeometry(.062, .017, 10, 28), rm, rb); b.scale.set(1.25, .8, 1.6); b.position.set(z * .075, .235, 0); b.rotation.z = z * .35; } g.rb = rb; trays.push(g); }
-    const C = .84, PX = -.42, TP = 1.72, TV = TP / (8 * C), slot = (j) => (j % 4 - 1.5) * .375;
-    // i 番目の菓子は、時刻 i*C に x=PX へ来る。箱の列は、4個ごとに1箱進む
-    const cakeX = (i, t) => PX + V * (t - i * C), trayX = (j, t) => .12 - TV * (t - j * 2 * C) * 0 + TV * (t - (Math.floor(j / 4) * 4 + 1.5) * 2 * C), placeX = (i, t) => { const j = Math.floor(i / 2); return trayX(j, t) + slot(3 - j % 4); };
-    const zl = (k) => k ? .68 : -.68, LIFT = .24, up = BY + .134, full = (q, k, t) => t - (((q * 4 + 3) * 2 + k) * C + .47), hop = (a) => a > 0 && a < 1 ? .1 * Math.abs(Math.sin(a * 11)) * Math.exp(-a * 5.5) : 0;
-    const hand = (t) => { const i = Math.floor(t / C), u = t - i * C, a = info[i % 64], tp = .05, t1 = .4, t2 = .46;      // つかむ .05秒 → 運ぶ → 放す .06秒 → 戻る
-      const A = (tt) => [cakeX(i, tt), up, a.z], B = (tt) => [placeX(i, tt), up + .012, zl(a.k)], nx = (tt) => [cakeX(i + 1, tt), up, info[(i + 1) % 64].z]; let p, q, s, l;
-      if (u < tp){ p = A(t); return { p, hold:i }; } if (u < t1){ s = (u - tp) / (t1 - tp); p = A(t); q = B(t); } else if (u < t2) return { p:B(t), hold:u < t1 + .02 ? i : -1 }; else { s = (u - t2) / (C - t2); p = B(t); q = nx(t); }
-      const h = go(s, .14, .86, .5, .4); l = LIFT * Math.min(go(s, 0, .42, .5, .4), go(1 - s, 0, .42, .5, .4)); return { p:p.map((v, k) => lerp(v, q[k], h) + (k === 1 ? l : 0)), hold:u < t1 ? i : -1, s:u < t1 ? h : -1 }; };
-    const t00 = 24 * C;     // 箱がもう並んでいる所から始める
-    S.frame = (dt, tt) => {
-      const t = tt + t00, H = hand(t), [x, y, z] = H.p, ey = y + .2; eff.position.set(x, ey, z); eff.rotation.y = 0;
-      arms.forEach((o, i) => { const th = deltaAngle(x, ey - Y0, z, o.phi, R, r, La, Lb); o.u.rotation.z = -th; const c = Math.cos(o.phi), s = Math.sin(o.phi), kx = R + La * Math.cos(th), ky = Y0 - La * Math.sin(th); for (const [j, d] of [[0, -.085], [1, .085]]){ const a = [kx * c - d * s, ky, kx * s + d * c], b = [x + r * c - d * s, ey, z + r * s + d * c]; rods.rod(i * 2 + j, a, b); balls.put(i * 4 + j * 2, ...a); balls.put(i * 4 + j * 2 + 1, ...b); } });
-      { const a = [0, Y0 + .1, 0], b = [x, ey, z], m = [lerp(0, x, .55), lerp(a[1], ey, .55), lerp(0, z, .55)]; shaft.rod(0, a, m, 1.5); shaft.rod(1, [0, 0, 0].map((_, k) => lerp(a[k], b[k], .3)), b); }
-      { const k = Math.floor(t / C), a = k * C + .06, b = Math.min(t, k * C + .4), m = b - a, fd = 1 - clamp((t - k * C - .42) / .2); dots.material = TR[info[k % 64].k]; for (let i = 0; i < 16; i++){ if (m <= .01 || fd <= 0){ dots.put(i, 0, -9, 0); continue; } const q = hand(a + m * i / 16).p, q2 = hand(a + m * (i + 1) / 16).p; dots.rod(i, q, q2, fd * (.35 + .65 * (i + 1) / 16)); } }
-      for (let i = 0; i < 18; i++) seam.put(i, mod(i * .46 + V * t, 8.28) - 4.14, BY + .001, 0);
-      const n = Math.floor(t / C), cnt = [0, 0]; for (let i = Math.max(0, n - 34); i < n + 10; i++){ const o = info[i % 64], done = i < n || (i === n && H.hold !== n && t - n * C > .2); let p, a = o.a; if (i === H.hold){ p = [x, y, z]; a = lerp(o.a, 0, H.s > 0 ? H.s : 0); } else if (done){ p = [placeX(i, t), up + .012 + hop(full(Math.floor(i / 8), o.k, t)), zl(o.k)]; a = 0; } else p = [cakeX(i, t), up, o.z]; if (Math.abs(p[0]) > 3.4) continue;
-        const c = cakes[o.k], j = cnt[o.k]++; if (j < N){ c.a.put(j, p[0], p[1] - .02, p[2], 0, a); c.b.put(j, p[0], p[1] - .056, p[2], PI, a); c.c.put(j, p[0], p[1] - .038, p[2]); } }
-      cakes.forEach((c, k) => { c.a.count = c.b.count = c.c.count = cnt[k]; });
-      const b0 = Math.floor(n / 8); trays.forEach((g, i) => { const k = i % 2, q = b0 - 3 + (i >> 1), x = trayX(q * 4, t); const fa = full(q, k, t), rs = fa > 0 ? 1 + .35 * Math.exp(-fa * 9) * Math.cos(fa * 20) - Math.exp(-fa * 26) * 1.3 : 0; g.position.set(x, BY + hop(fa), zl(k)); g.rb.visible = fa > 0; g.rb.scale.set(1, Math.max(.01, rs), 1); g.visible = q >= 0 && Math.abs(x) < 3.4; });
-    };
-  }, { cam:[1.35, 2.95, 3.75], target:[.06, 1.15, .06], fov:27.5, fit:1.3, floor:.2, shadow:4, sunAt:[3, 8, 4], bg:'linear-gradient(#f0c9a4, #f8e3cc 55%, #eccfb1)', still:.24, label:'白いデルタロボットが、流れてくる桃色と緑色の菓子を色ごとの箱に入れていく' }),
-  recipe:[['時間','1個 0.84秒（つかむ .05・運ぶ .35・放す .06・戻る .38）。1分に約71個'], ['道筋','上へ 24cm の門形。上がる途中 14% で横移動を始め、角を丸くする'], ['追いかけ','菓子のベルト 毎秒 42cm。手先はつかむ間、同じ速さで一緒に動く'], ['腕','上の腕 46cm・下の棒 108cm・台の半径 30cm'], ['大きさ','菓子の直径 30cm・箱の中の間隔 37.5cm。4つそろうと 10cm 跳ね、0.5秒で静まる']],
-  reduce:'菓子を1つ運んでいる途中の1枚で止めます。',
-  prompt:'three.js で、天井づりのデルタロボットが菓子を仕分ける3D見本を作ってください。\n・背景は淡いあんず色、機械は白、中央のベルトは青緑（#1f6f78）、菓子は桃色（#e0607e）と抹茶色（#9fb65a）のマカロン。色はこれだけにする。\n・ロボットは120度ずつ3本の腕。上の腕 0.46、下は平行な2本の細い棒 1.08、台の半径 0.3、手先の半径 0.085。手先の位置を腕ごとの面に回し、「上の腕の先は円の上、そこから手先までは棒の長さ」の式で3つの角度を解く。手先の板は傾けない。\n・菓子は中央のベルトを毎秒 0.42 で流れ、横の位置はばらばら。菓子は直径 0.3 と大きめにし、画面の主役にする。左右のゆっくり動くベルトに4つ入りの白い箱が並ぶ。桃色は奥、抹茶色は手前の箱へ。\n・1個 0.84秒：つかむ0.05秒（菓子と同じ速さで動きながら）→ 運ぶ0.35秒 → 放す0.06秒（箱と同じ速さで動きながら）→ 戻る0.38秒。運ぶ道は高さ0.24の門形で、上がり切る前に横移動を始めて角を丸くする。上下も横もS字の加減速。運んだ道すじは、その菓子の色の太い線で残し、放したら0.2秒で消す。\n・箱に4つそろった瞬間に、箱ごと0.1だけ跳ね、菓子と同じ色の帯とリボンがかかる（少し行きすぎて戻る）。\n・つかむ・放す相手は動いているので、毎フレーム「その時刻の菓子の位置」と「その時刻の箱のマスの位置」を求め、その2点の間を補間する。\n・動きを減らす設定では、菓子を運んでいる途中の1枚で止める。',
-  code:'// 腕1本の角度（φ は腕の向き）\nconst u = x*cos(φ) + z*sin(φ) + r - R, w = -x*sin(φ) + z*cos(φ), d = -y;\nconst K = (u*u + w*w + d*d + a*a - b*b) / (2*a);\nconst θ = Math.atan2(d, u) - Math.acos(K / Math.hypot(u, d));\n\n// 動いている相手から、動いている相手へ\nconst from = cakeAt(t), to = trayAt(t);          // どちらも「今」の位置\nconst s = sCurve((k - .14) / .72);               // 横は少し遅れて始まる\nconst lift = .24 * Math.min(sCurve(k/.42), sCurve((1-k)/.42));' });
-
 /* ---- 3. コンベヤの合流 ---- */
 I.push({ sec:0, name:'コンベヤの合流と間隔の調整', en:'Conveyor merge & gapping',
   desc:'3本の支線から来る荷物が、本線を先に流れる<b>「予約した枠」にぴたりと入ります</b>。荷物と枠は同じ色・同じ番号で、点線が2つを結びます。早く来た荷物は少し遅らせ、遅れた荷物は少し速め、本線は一度も止めません。順番待ちの処理・複数のデータの統合・列の割り込みを、ぶつからずに見せたいときに。',
@@ -320,63 +271,6 @@ I.push({ sec:1, name:'レーザーで切り抜く', en:'Laser cutting path',
   prompt:'Canvas 2D で、レーザーが鋼板から形を切り抜く様子を真上から見た見本を作ってください。\n・鋼板は暗い青灰（#46525a → #232b30）で、横に細かいはけ目。その下に、あんず色の明かり（#ffe3b0）がある。切れた線と穴から、この明かりが見える。\n・切る形は、うろこの穴がある魚、葉脈の穴があるいちょう、羽の穴がある鳥の3つ。どの形も、内側の穴を全部切ってから外形を切る。切り込みは、捨てる側の少し離れた点から入る。\n・速さは一定にしない。線を1.6pxごとの点に分け、曲がりのきつい所ほど上限を下げ（最大 毎秒 430px、角 85px）、前からと後ろからの2回、加速の限り（3600px/秒²）でならす。\n・切り口は 1.4秒かけて 白 → 橙 → 赤 と冷める。火花は進む向きの反対へ、0.1〜0.4秒で消える短い線で出す。\n・外形が切れた瞬間、0.15秒だけためて、その形だけ 0.27秒でコトンと沈む（5px 下がり、45%暗くなり、板のふちの濃い影が落ちる）。頭は 0.5秒動かずに待ち、沈むところを見せる。同時に、外形の線の内側に同じ幅（3px）のすき間が開き、下の明かりが見える。形を縮めて作ると、くぼんだ所のすき間が消えるので、線を内側へ太らせて描く。穴のくずは下へ落ちて消える。\n・次の場所へは、頭を持ち上げて弧で跳ぶ（影が離れる）。頭は白と朱色、幅8pxの細い横げたが一緒に動く（切っている形を隠さない）。\n・全部切れたら 1.7秒見せ、鋼板が左へすべって次の板に替わる。',
   code:'// 角で遅くなる速さ：曲がりの半径 r から上限を決め、前後からならす\nv[i] = Math.min(vMax, Math.sqrt(accel * r[i]) * .62);\nfor (let i = 1; i < n; i++)      v[i] = Math.min(v[i], Math.sqrt(v[i-1]**2 + 2*accel*ds));\nfor (let i = n - 2; i >= 0; i--) v[i] = Math.min(v[i], Math.sqrt(v[i+1]**2 + 2*accel*ds));\n\n// 通った線だけ鋼板を消す（下の明かりが見える）\nplate.globalCompositeOperation = "destination-out";\nplate.stroke(newSegment);' });
 
-/* ---- 6. びんの充填とふた締め ---- */
-I.push({ sec:0, name:'びんの充填とふた締めの回転台', en:'Rotary filler & capper',
-  desc:'びんは一度も止まりません。<b>5つの回転台のふちの速さが全部同じ</b>なので、くぼみからくぼみへ、すれ違うように渡っていきます。手前を回る間に中身が増え、次の台でふたが降りて締まるまでが1つの流れです。本物は8〜100以上の口で、1分に20〜1000本以上を詰めます。止まらない処理・段階が進む様子・たくさんの物の行列に向きます。',
-  tags:['3D', 'WebGL', '同期', 'くり返し'], wide:true, h:380,
-  init:(el) => MX.view3(el, (S) => {
-    const { T } = S, P = .34, nF = 12, nS = 6, nC = 6, RF = nF * P / TAU, RS = nS * P / TAU, RC = nC * P / TAU, V = .46, G = RF + RS, Q = RC + RS, D = PI / 180, TOP = .5;
-    // 回転台の中心：となりどうしは、間隔の円が1点で接する。角度は奥まわりに測るので、充填とふた締めの円は手前側を回る（いちばん見せたい所を、いちばん近くに）
-    const at = (c, r, a) => [c[0] + r * Math.cos(a * D), c[1] - r * Math.sin(a * D)], nar = S.w < 520, [A1, A2, A3, A4] = nar ? [128, 62, 30, 78] : [152, 28, -30, 30], F = nar ? [-.12, .6] : [-.72, .2], S1 = at(F, G, A1), S2 = at(F, G, A2), C = at(S2, Q, A3), S3 = at(C, Q, A4);      // 細い画面では、ふた締めを充填の奥へ回して、縦に積む
-    const segs = [], line = (x0, z0, x1, z1) => segs.push({ L:Math.hypot(x1 - x0, z1 - z0), f:(u) => [lerp(x0, x1, u), lerp(z0, z1, u)] }), arc = (c, r, a0, a1) => segs.push({ L:Math.abs(a1 - a0) * D * r, a0, a1, f:(u) => at(c, r, lerp(a0, a1, u)) });
-    line(-5.2, S1[1] - RS, S1[0], S1[1] - RS); arc(S1, RS, 90, A1 - 180); arc(F, RF, A1, A2 + 360); arc(S2, RS, A2 + 180, A3); arc(C, RC, A3 + 180, A4 + 360); arc(S3, RS, A4 + 180, 90); line(S3[0], S3[1] - RS, 6.2, S3[1] - RS);
-    let acc = 0; segs.forEach(s => { s.s = acc; acc += s.L; }); const LEN = acc, N = Math.floor(LEN / P), pos = (s) => { for (let i = 0; i < segs.length; i++){ const g = segs[i]; if (s <= g.s + g.L || i === segs.length - 1) return [...g.f((s - g.s) / g.L), i, (s - g.s) / g.L]; } };
-    const ST = S.mat(0xc9ced0, .26, .92), SD = S.mat(0x7f898d, .35, .85), WH = S.mat(0xf4f1ea, .4, .05), NV = S.mat(0x1f3b36, .55, .1), YL = S.mat(0xf0b429, .5, .02), GR = S.mat(0x2e5b52, .5, .1);
-    // びん（ガラス）・中身・ふた
-    const glass = new T.MeshStandardMaterial({ color:0xcfe9df, roughness:.12, transparent:true, side:T.FrontSide, depthWrite:false });
-    // ガラスらしさ：正面はすき通り、ふちほど濃い緑になる。縦に1本、白い映り込みを入れる
-    glass.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', `vec3 vn = normalize(vNormal), vv = normalize(vViewPosition); float rim = pow(1. - abs(dot(vn, vv)), 1.6), hi = smoothstep(.13, .05, abs(vn.x + .52)) * step(abs(vn.y), .5); gl_FragColor = vec4(mix(vec3(.72, .9, .84), vec3(.03, .22, .17), rim), .1 + .85 * rim); gl_FragColor = mix(gl_FragColor, vec4(1.), hi * .8); #include <dithering_fragment>`.replace('; #include', ';\n#include')); };
-    const juice = S.mat(0xe85208, .3, 0, { emissive:0xb03400, emissiveIntensity:.32 });
-    const BR = .118, bot = many(S, lathe(S, [[0, 0], [.09, 0], [.112, .012], [BR, .035], [BR, .3], [.112, .335], [.085, .375], [.055, .41], [.046, .44], [.046, .49], [.053, .494], [.053, .508], [.046, .512]], 26), glass, N), liq = many(S, new T.CylinderGeometry(.106, .106, 1, 24), juice, N), neck = many(S, lathe(S, [[.106, 0], [.1, .025], [.076, .062], [.047, .095], [.038, .11], [0, .11]], 22), juice, N), jet = many(S, new T.CylinderGeometry(.017, .017, 1, 10), juice, N), band1 = many(S, new T.CylinderGeometry(BR + .003, BR + .003, .07, 26, 1, true), S.mat(0x2458c9, .5), N), cap = many(S, lathe(S, [[.058, 0], [.061, .004], [.061, .05], [.055, .058], [0, .058]], 24), YL, N + nC); bot.renderOrder = 2; bot.castShadow = jet.castShadow = false;
-    // 台・床
-    for (const [c, r] of [[F, RF + .2], [C, RC + .2], [S1, RS + .16], [S2, RS + .16], [S3, RS + .16]]){ const b = S.cyl(r, TOP - .08, WH, 72); b.position.set(c[0], (TOP - .08) / 2, c[1]); const e = S.cyl(r + .012, .07, GR, 72); e.position.set(c[0], .1, c[1]); const f = S.cyl(r + .012, .025, ST, 72); f.position.set(c[0], TOP - .085, c[1]); }
-    const conv = (x0, x1, z) => { const b = S.box3(x1 - x0, .06, .3, SD, .02); b.position.set((x0 + x1) / 2, TOP - .03, z); for (const s of [-1, 1]){ const r = S.cyl(.012, x1 - x0, ST, 10); r.rotation.z = PI / 2; r.position.set((x0 + x1) / 2, TOP + .2, z + s * .165); } for (let x = x0 + .4; x < x1; x += 1.3) for (const s of [-1, 1]) S.cyl(.025, TOP - .06, ST, 12).position.set(x, (TOP - .06) / 2, z + s * .11); }; conv(-6, S1[0], S1[1] - RS); conv(S3[0], 7, S3[1] - RS);
-    const spin = [], disc = (c, r, dir) => { const g = S.group(); g.position.set(c[0], 0, c[1]); spin.push({ g, r, dir }); return g; };
-    // 星形の車：くぼみの数だけ、ふちをびんの丸みに合わせてえぐる
-    const star = (c, n, r, dir, a0) => { const g = disc(c, r, dir), sh = new T.Shape(), pr = BR + .014, h = Math.asin(pr / r) * 1.0, st = 10; let first = true; const pt = (x, y) => { first ? sh.moveTo(x, y) : sh.lineTo(x, y); first = false; }; const ro = r + .035; for (let i = 0; i < n; i++){ const a = i / n * TAU, cx = Math.cos(a) * r, cy = Math.sin(a) * r; for (let k = 0; k <= st; k++){ const b = a + PI + (1 - 2 * k / st) * -1.5; pt(cx + Math.cos(b) * pr, cy + Math.sin(b) * pr); } const e = a + h * 1.12, f = (i + 1) / n * TAU - h * 1.12; for (let k = 0; k <= 4; k++) pt(Math.cos(lerp(e, f, k / 4)) * ro, Math.sin(lerp(e, f, k / 4)) * ro); }
-      const ho = new T.Path(); ho.absarc(0, 0, r * .3, 0, TAU, true); sh.holes.push(ho); const ge = new T.ExtrudeGeometry(sh, { depth:.035, bevelEnabled:true, bevelSize:.006, bevelThickness:.006, bevelSegments:2 }); ge.rotateX(PI / 2); for (const y of [.12, .31]) S.add(ge, y > .2 ? GR : ST, g).position.y = TOP + y; S.cyl(r * .3, .34, ST, 32, g).position.y = TOP + .15; S.cyl(r * .34, .05, NV, 32, g).position.y = TOP + .33; S.cyl(r + .15, .03, ST, 48, g).position.y = TOP - .02; g.userData.a0 = a0; for (let i = 0; i < 3; i++){ const b = S.cyl(.022, .02, ST, 6, g); b.position.set(Math.cos(i * TAU / 3) * r * .2, TOP + .365, Math.sin(i * TAU / 3) * r * .2); } return g; };
-    star(S1, nS, RS, -1); star(S2, nS, RS, -1); star(S3, nS, RS, -1);
-    // 充填の円：台・柱・液の輪・管
-    const gf = disc(F, RF, 1), DR = S.mat(0xe9efe6, .7), CY = 1.52; S.cyl(RF + .15, .05, ST, 72, gf).position.y = TOP - .035; S.cyl(RF - .2, CY - TOP, DR, 64, gf).position.y = (CY + TOP) / 2; for (let i = 0; i < nF; i++){ const a = (i + .5) / nF * TAU, b = S.box3(.02, .84, .05, GR, .006, gf); b.position.set(Math.cos(a) * (RF - .2), TOP + .5, Math.sin(a) * (RF - .2)); b.rotation.y = -a; } S.cyl(RF + .12, .17, WH, 72, gf).position.y = CY + .06; S.cyl(RF + .13, .045, YL, 72, gf).position.y = CY + .02; S.cyl(RF * .5, .1, NV, 40, gf).position.y = CY + .19;
-    const M4 = many(S, new T.CylinderGeometry(1, 1, 1, 14), ST, nF * 2, gf), vb = many(S, new T.CylinderGeometry(.062, .046, .15, 18), NV, nF, gf);
-    const lifts = many(S, new T.CylinderGeometry(.125, .125, .025, 24), SD, nF), stem = many(S, new T.CylinderGeometry(.03, .03, 1, 12), ST, nF);
-    for (let i = 0; i < nF; i++){ const a = i / nF * TAU, c = Math.cos(a), s = Math.sin(a); M4.rod(i, [c * RF, CY, s * RF], [c * RF, 1.24, s * RF], .026); vb.put(i, c * RF, 1.19, s * RF); M4.rod(nF + i, [c * RF, 1.13, s * RF], [c * RF, 1.075, s * RF], .022); }
-    // ふた締めの円
-    const gc = disc(C, RC, 1); S.cyl(RC + .17, .05, ST, 56, gc).position.y = TOP - .035; S.cyl(.12, 1.1, DR, 32, gc).position.y = TOP + .5; S.cyl(RC + .12, .17, WH, 56, gc).position.y = 1.66; S.cyl(RC + .13, .045, YL, 56, gc).position.y = 1.62; S.cyl(RC * .55, .1, NV, 40, gc).position.y = 1.79;
-    const hs = many(S, new T.CylinderGeometry(.03, .03, 1, 12), ST, nC), hh = many(S, new T.CylinderGeometry(.085, .075, .13, 8), NV, nC);
-    for (const s of spin) s.g.traverse(o => { if (o.isInstancedMesh) o.frustumCulled = false; });
-    const camF = (u) => Math.min(go(u, .02, .1), 1 - go(u, .9, .98)) * .068, camC = (u) => u < .5 ? 1 - go(u, .16, .4) : go(u, .66, .86);        // 持ち上げ台・締める頭の上下（回る角度で決まる）
-    const dir0 = (c, a) => a; 
-    S.frame = (dt, tt) => {
-      const t = tt + 40, sh = mod(V * t, P); let nc = 0;
-      // 各台の角度：その台のくぼみが、受け取る点でびんと重なるように合わせる
-      const ph = (seg, r, dir) => { const g = segs[seg], k = Math.ceil((g.s - sh) / P), s = sh + k * P - g.s; return (g.a0 * D) + dir * s / r; };
-      const set = (i, seg) => { const o = spin[i], a = ph(seg, o.r, o.dir); o.g.rotation.y = a; return a; }; set(0, 1); set(1, 3); set(2, 5); const aF = set(3, 2), aC = set(4, 4);
-      for (let i = 0; i < N; i++){ const s = sh + i * P, [x, z, sg, u] = pos(Math.min(s, LEN)); let y = TOP, f = sg < 2 ? 0 : 1; if (sg === 2){ y += camF(u); f = go(u, .12, .84, .12, .5); }
-        bot.put(i, x, y, z); band1.put(i, x, y + .1, z, 0, 0, 0, mod(i - Math.floor(V * t / P), 7) === 0 ? 1 : .0001); const lv = Math.min(1, f / .82), nk = clamp((f - .82) / .18); liq.put(i, x, y + .012 + .3 * lv / 2, z, 0, 0, 0, lv > .002 ? [1, .3 * lv, 1] : .0001); neck.put(i, x, y + .305, z, 0, 0, 0, nk > 0 ? [1, Math.max(.001, nk), 1] : .0001);
-        const pour = f > .001 && f < .985, lvl = y + .012 + .3 * lv, topY = y + .5; jet.put(i, x, (lvl + topY) / 2, z, 0, 0, 0, pour ? [1, topY - lvl, 1] : .0001);
-        const on = sg > 4 || (sg === 4 && u > .38); if (on) cap.put(nc++, x, y + .466, z, 0, sg === 4 && u < .7 ? -t * 13 : 0); }
-      for (let i = 0; i < nF; i++){ const a = aF + i / nF * TAU, d = mod(a - A1 * D, TAU) / ((A2 + 360 - A1) * D), l = d < 1 ? camF(d) : 0, x = F[0] + Math.cos(a) * RF, z = F[1] - Math.sin(a) * RF; lifts.put(i, x, TOP - .013 + l, z); stem.rod(i, [x, .36, z], [x, TOP + l - .01, z]); }
-      for (let i = 0; i < nC; i++){ const a = aC + i / nC * TAU, u = mod(a - (A3 + 180) * D, TAU) / ((A4 + 180 - A3) * D), k = u < 1 ? camC(u) : 1, x = C[0] + Math.cos(a) * RC, z = C[1] - Math.sin(a) * RC, y = TOP + .53 + .3 * k; hs.rod(i, [x, y + .05, z], [x, 1.58, z]); hh.put(i, x, y + .06, z, 0, u < .72 ? -t * 13 : 0); if (u < 1 ? u <= .38 : u > 1.2) cap.put(nc++, x, y - .064, z, 0, -t * 13); }
-      cap.count = nc;
-    };
-    if (nar){ S.cam.position.set(.5, 3.7, 6.9); S.target.set(.12, .8, -.1); S.cam.lookAt(S.target); if (S.controls){ S.controls.target.copy(S.target); S.controls.update(); } S.cam.fov = 24; S.cam.updateProjectionMatrix(); }
-  }, { cam:[.35, 2.45, 6.2], target:[.12, .93, 0], fov:15.4, fit:1.7, floor:.2, shadow:4, sunAt:[-4, 8, 3], env:.6, bg:'linear-gradient(#d7e5dc, #f2f4ea 60%, #dfe7d9)', still:1, label:'びんが星形の車と回転台を渡り歩き、回りながら中身が入り、ふたが締まる' }),
-  recipe:[['速さ','びんの中心は、どこでも 毎秒 46cm。1分に約81本'], ['間隔','どの回転台も くぼみの間隔 34cm。直径 ＝ 間隔 × 数 ÷ 3.14（数は 充填12・ふた6・星形6）'], ['充填','回り始めて 12% から 84% の間に入る。前後でびんを 6.8cm 持ち上げて下ろす'], ['ふた','頭が 16〜40% で降り、回りながら締め、66〜86% で上がる'], ['見分け','ガラスは、ふちほど濃い緑にして縦に白い映り込みを1本。7本に1本だけ青い帯を巻き、目で追えるようにする']],
-  reduce:'びんが各台に並び、中身の量が少しずつ違う1枚で止めます。',
-  prompt:'three.js で、びんに中身を入れてふたを締める回転式の機械を、斜め上から見た3D見本を作ってください。主役は充填の台です。手前に大きく置き、入口と出口のベルトは短く見えるだけにします。\n・背景はうすい緑がかった白、機械は白とステンレスと深緑、中身はみかん色（#f06a1c）、ふたは黄色（#f0b429）。びんはガラスで、正面はすき通り、ふちほど濃い緑にして形をはっきり見せ、縦に白い映り込みを1本入れる。7本に1本だけ青い帯（#2458c9）を巻き、同じびんを目で追えるようにする。\n・道は「まっすぐ → 星形の車（くぼみ6）→ 充填の円（12）→ 星形（6）→ ふた締めの円（6）→ 星形（6）→ まっすぐ」。全部のくぼみの間隔を同じ 0.34 にし、円の直径＝間隔×数÷π で決める。となりの円は1点で接し、回る向きは交互に逆。星形とベルトは奥に、充填とふた締めの円は手前側を回るように置く（中身の増える所がいちばん近くに見える）。\n・びんの位置は、道のり s だけの関数にする（s = 速さ×時刻 ＋ 番号×0.34）。直線と円弧をつないだ道をたどるだけなので、受け渡しで絶対にずれない。各円の角度も、びんがくぼみに重なるように s から逆算する。\n・充填の円では、入ってすぐ台が 0.068 持ち上がって管に口が付き、円の 12〜84% を回る間に中身が増える。口から液面まで、みかん色の細い筋を落とす。管は上の丸い傘から真下へ下ろし、びんの前には何も置かない。下ろしてから次へ渡す。\n・ふた締めの円では、頭が回りながら降り、ふたを付けて上がる。\n・細い画面では、ふた締めの台を充填の台の奥へ回し、充填の台を画面いっぱいに見せる。ほかの台は、一部だけ見えればよい。\n・全部が止まらずに動き続け、つなぎ目が分からないようにくり返す。',
-  code:'// びんは「道のり s」だけで決まる\nconst s = speed * t + i * PITCH;\nconst [x, z] = path(s);                 // 直線・円弧・円弧・…・直線\n\n// 回転台の大きさと角度も、同じ間隔から出す\nconst radius = PITCH * pockets / (2 * Math.PI);\nwheel.rotation.y = -(startAngle + dir * (s0 / radius));\n\n// 充填の量・ふたの高さは、円の中での進み具合 u（0〜1）の関数\nconst fill = sCurve((u - .12) / .72);' });
-
 /* ---- 7. 織機 ---- */
 I.push({ sec:2, name:'杼が走って布が織れる織機', en:'Shuttle loom',
   desc:'<b>口が開く → 杼（ひ）が走る → 筬（おさ）が打つ</b>。この3拍子だけで、1段ずつ模様が現れます。口が開き切るまで杼は横の箱で待ち、杼が抜けてから筬が打ちます。順番に意味がある動き・一段ずつ積み上がる進み具合の見せ方に向きます。',
@@ -422,64 +316,6 @@ I.push({ sec:2, name:'杼が走って布が織れる織機', en:'Shuttle loom',
   reduce:'杼が口の中を通っている途中の1枚で止めます。',
   prompt:'three.js で、手織り機の「口が開く → 杼（ひ）が走る → 筬（おさ）が打つ」が見える3D見本を作ってください。機械の全部ではなく、織り口のまわりを大きく写します。カメラは織る人の席から、約30度見下ろす位置。左右の杼の箱まで、必ず画面に入れます。\n・機械は木、杼は大きめの朱色（#c8402a）。背景は土壁のような黄土色。たて糸は太めに30本（細い画面では18本）。上がった糸は明るい生成り、下がった糸はこげ茶にして、口の開きを読みやすくする。\n・たて糸は、手前の織り端から、4枚の綜絖（そうこう：糸を上下させる枠）の輪を通って、奥の棒まで張る。綜絖の位置で折れ曲がる2本の線として毎フレーム引き直す。\n・1段 2秒の順番：①綜絖が2枚ずつ上下に分かれて口が開く。②開き切ってから、杼が 0.72秒で反対側の箱まで走る（後ろに、よこ糸を引く）。③杼が箱に入ってから、くしの形の筬が手前へ傾いて糸を織り端に打ち込む。④打つころに、次の組の糸へ上下が入れ替わる。布が1段分だけ手前へ進む。\n・よこ糸は6段ごとに藍（#27549a）と黄（#d08a1a）を替える。打ったばかりの1段は太く光らせ、3秒ほどで布の色へなじませる（1段増えたことが分かるように）。\n・糸を通す順番は 1-2-3-4-3-2 のくり返し、上げる組は {1,2}{2,3}{3,4}{4,1}{3,4}{2,3}。布の模様は、この表から「上に出るのが、たて糸か、よこ糸か」を1マスずつ描いて作る。\n・布は手前の丸い棒で折れて、下の巻き取り棒へ向かう。12段でぴったりくり返す。',
   code:'// 模様は、機械の動きの表からそのまま決まる\nconst threading = [0,1,2,3,2,1];                       // たて糸 → 何枚目の綜絖か\nconst lift = [[0,1],[1,2],[2,3],[3,0],[2,3],[1,2]];    // 何段目に、どの2枚を上げるか\nconst warpOnTop = (row, i) => lift[row % 6].includes(threading[i % 6]);\n\n// たて糸は、織り端 → 綜絖の穴 → 奥の棒 の折れ線\nthread(i).from(x, y0, zFell).via(x, shaft[threading[i % 6]].y, zShaft).to(x, y0, zBack);' });
-
-/* ---- 8. 輪転印刷 ---- */
-I.push({ sec:2, name:'4色が重なる輪転印刷', en:'Web press & colour register',
-  desc:'上は機械の断面、下は同じ紙を真上から見た図です。<b>版の胴の絵がゴムの胴へ、ゴムの胴から紙へ移り</b>、藍・紅・黄・墨の順に色が重なります。胴の1周と絵1枚の長さが同じなので、回るだけで4色が合います。新聞用の大きな機械は、1時間に約16万部を刷ります。つまみで版をずらすと、合っていることの気持ちよさが分かります。仕上げの工程・少しずつ完成する様子に。',
-  tags:['2D', 'Canvas', '同期', '重ねる'], wide:true, h:470,
-  init:(el) => { let api = null; const stop = MX.view2(el, (S) => {
-    const { w } = S, nar = w < 520, h = S.h - 46 /* つまみの段の高さ */, INK = ['#0097c9', '#d9246c', '#f7cf17', '#22201f'], NAME = ['藍', '紅', '黄', '墨'], PAPER = '#fffdf6', LINE = '#2b3436';
-    // 絵を4枚の版に分けて描く（各版は、その色だけ。重ねると、海・夕日・畑・気球になる）
-    const pw = 520, ph = 452, sep = INK.map(() => { const c = document.createElement('canvas'); c.width = pw; c.height = ph; return [c, c.getContext('2d')]; }), P4 = (k, a, f) => { const g = sep[k][1]; g.globalAlpha = a; g.fillStyle = INK[k]; g.strokeStyle = INK[k]; f(g); g.globalAlpha = 1; };
-    const M = 26, IX = M, IY = 104, IW = pw - 2 * M, IH = ph - IY - 52, clip = (f) => (g) => { g.save(); g.beginPath(); g.rect(IX, IY, IW, IH); g.clip(); f(g); g.restore(); }, hill = (h0, a, f, ph0) => (g) => { g.beginPath(); g.moveTo(IX, ph); for (let x = IX; x <= IX + IW; x += 4) g.lineTo(x, IY + IH * h0 - Math.sin(x * f + ph0) * a - Math.sin(x * f * 2.3 + ph0 * 2) * a * .4); g.lineTo(IX + IW, ph); g.fill(); }, sun = (g) => { g.beginPath(); g.arc(IX + IW * .74, IY + IH * .5, IW * .19, 0, TAU); g.fill(); }, ball = (x, y, R0, sx = 1) => (g) => { g.beginPath(); g.ellipse(x, y, R0 * sx, R0 * 1.06, 0, 0, TAU); g.fill(); };
-    const bx = IX + IW * .32, by = IY + IH * .3, br = IW * .23;
-    P4(1, .32, clip(g => g.fillRect(IX, IY, IW, IH))); P4(2, .55, clip(g => g.fillRect(IX, IY, IW, IH))); P4(0, .16, clip(g => g.fillRect(IX, IY, IW, IH * .3)));
-    for (const [k, a] of [[1, .95], [2, .9]]) P4(k, a, clip(sun));
-    P4(0, .5, clip(hill(.7, 26, .016, 1))); P4(1, .38, clip(hill(.7, 26, .016, 1))); P4(0, .85, clip(hill(.84, 16, .021, 3))); P4(2, .85, clip(hill(.84, 16, .021, 3)));
-    { const g = sep[0][1]; g.globalCompositeOperation = 'destination-out'; ball(bx, by, br)(g); g.globalCompositeOperation = 'source-over'; } for (const k of [1, 2]){ const g = sep[k][1]; g.globalCompositeOperation = 'destination-out'; ball(bx, by, br)(g); g.globalCompositeOperation = 'source-over'; } P4(0, .9, ball(bx, by, br)); { const g = sep[0][1]; g.globalCompositeOperation = 'destination-out'; ball(bx, by, br, .72)(g); g.globalCompositeOperation = 'source-over'; } P4(1, .95, ball(bx, by, br, .72)); { const g = sep[1][1]; g.globalCompositeOperation = 'destination-out'; ball(bx, by, br, .4)(g); g.globalCompositeOperation = 'source-over'; } P4(2, 1, ball(bx, by, br, .4)); 
-    P4(3, 1, g => { g.lineWidth = 2.4; g.strokeRect(IX, IY, IW, IH); g.beginPath(); g.ellipse(bx, by, br, br * 1.06, 0, 0, TAU); for (const s of [.4, .72]){ g.moveTo(bx + br * s, by); g.ellipse(bx, by, br * s, br * 1.06, 0, 0, TAU); } g.stroke(); g.beginPath(); g.moveTo(bx - br * .4, by + br * .98); g.lineTo(bx - 9, by + br * 1.45); g.moveTo(bx + br * .4, by + br * .98); g.lineTo(bx + 9, by + br * 1.45); g.stroke(); g.fillRect(bx - 12, by + br * 1.45, 24, 17); g.font = '900 64px "Noto Sans JP", sans-serif'; g.textBaseline = 'middle'; g.fillText('朝の空だより', IX - 2, 58); g.fillRect(IX, 94, IW, 2.5); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) g.fillRect(IX + i * (IW / 3 + 4), IY + IH + 13 + j * 11, IW / 3 - 10 - (j === 2 ? 34 : 0), 3.6); });
-    // 胴の断面のふちに出す色：版を縦に見て、インキの多い列ほど濃くする
-    const NB = 60, cov = sep.map(([c]) => { const s = document.createElement('canvas'); s.width = NB; s.height = 1; const x = s.getContext('2d', { willReadFrequently:true }); x.drawImage(c, 0, 0, NB, 1); const d = x.getImageData(0, 0, NB, 1).data, a = [...Array(NB)].map((_, i) => d[i * 4 + 3]), hi = Math.max(...a), lo = Math.min(...a); return a.map(v => .12 + .88 * Math.pow((v - lo) / (hi - lo || 1), .8)); });
-    // 刷り重ねの5段階：白い紙 → 藍 → 藍紅 → 藍紅黄 → 4色
-    const OFF = [[0, 0], [1, .45], [-.7, -.8], [.35, -.2]], stage = [0, 1, 2, 3, 4].map(() => { const c = document.createElement('canvas'); c.width = pw; c.height = ph; return [c, c.getContext('2d')]; }); let miss = 0;
-    api = (e) => { miss = e; stage.forEach(([, g], k) => { g.globalCompositeOperation = 'source-over'; g.fillStyle = PAPER; g.fillRect(0, 0, pw, ph); g.globalCompositeOperation = 'multiply'; for (let i = 0; i < k; i++) for (const m of [-pw, 0, pw]) g.drawImage(sep[i][0], OFF[i][0] * e + m, OFF[i][1] * e); }); }; api(0);
-    // 胴の半径 ＝ 絵の長さ ÷ 2π。細い画面では、流れを2段に折り返す
-    const r = nar ? Math.min(w / 17, (h / 2 - 39) / 12.4) : Math.min(w / 31, (h - 53) / 12.4), L = r * TAU, Wp = L * ph / pw, V = L / 1.7, sp = nar ? w * .42 : w / 4.7, rows = nar ? [[0, 1], [2, 3]] : [[0, 1, 2, 3]], RH = h / rows.length, cx = (i) => w * (nar ? .2 : .11) + i * sp;
-    const top = nar ? 8 : 12, yPl = top + r * .95 + r, yBl = yPl + 2 * r, yPp = yBl + r + 3, yIm = yPp + r + 5, yPlan = yIm + r + (nar ? 9 : 22);
-    const frac = (x) => mod(x, 1), bin = (k, u) => cov[k][Math.floor(frac(u) * NB) % NB];
-    S.frame = (dt, tt) => { const g = S.g, d = V * (tt + 40);
-      g.fillStyle = '#efe3cb'; g.fillRect(0, 0, w, h);
-      rows.forEach((U, q) => { g.save(); g.translate(0, q * RH); const off = q * (sp * 2);        // 2段目は、1段目の右端の続き
-        const X = U.map((_, i) => cx(i)), ud = (x, k) => (x + off - d - OFF[k][0] * miss / pw * L) / L;
-        // 真上から見た紙：境目は、紙が胴にふれる線
-        g.save(); g.beginPath(); g.rect(0, yPlan, w, Wp); g.clip(); const edge = [0, ...X, w]; for (let i = 0; i < edge.length - 1; i++){ const a = edge[i], b = edge[i + 1]; g.save(); g.beginPath(); g.rect(a, yPlan, b - a, Wp); g.clip(); for (let x = a - mod(a + off - d, L); x < b; x += L) g.drawImage(stage[U[0] + i][0], x, yPlan, L + .5, Wp); g.restore(); } g.restore();
-        g.fillStyle = LINE; g.fillRect(0, yPlan - 1.5, w, 1.5); g.fillRect(0, yPlan + Wp, w, 1.5);
-        // 断面の紙：上にのったインキの層
-        g.fillStyle = LINE; g.fillRect(0, yPp - 4, w, 8); g.fillStyle = PAPER; g.fillRect(0, yPp - 2.5, w, 5);
-        X.forEach((x, i) => { const k = U[i];
-          // 境目の線と、紙に移る向き
-          g.strokeStyle = INK[k]; g.lineWidth = nar ? 2.5 : 3.5; g.beginPath(); g.moveTo(x, yPp + 2); g.lineTo(x, yPlan + Wp + (nar ? 3 : 7)); g.globalAlpha = .9; g.stroke(); g.globalAlpha = 1;
-          const cyl = (y, fill, dir, rot) => { g.fillStyle = LINE; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.fillStyle = fill; g.beginPath(); g.arc(x, y, r - (nar ? 5 : 8), 0, TAU); g.fill(); g.strokeStyle = LINE; g.lineWidth = 1.6; g.beginPath(); for (let j = 0; j < 3; j++){ const a = rot * dir + j * TAU / 3; g.moveTo(x + Math.cos(a) * r * .2, y + Math.sin(a) * r * .2); g.lineTo(x + Math.cos(a) * (r - (nar ? 6 : 10)), y + Math.sin(a) * (r - (nar ? 6 : 10))); } g.stroke(); g.fillStyle = LINE; g.beginPath(); g.arc(x, y, r * .16, 0, TAU); g.fill(); };
-          const rim = (y, f, a0, a1, al) => { const n = Math.ceil((a1 - a0) / TAU * NB), st = (a1 - a0) / n; for (let j = 0; j < n; j++){ const a = a0 + (j + .5) * st, v = f(a); g.globalAlpha = 1; g.strokeStyle = PAPER; g.lineWidth = nar ? 4 : 6.4; g.beginPath(); g.arc(x, y, r - g.lineWidth / 2 - .8, a - st * .53, a + st * .53); g.stroke(); g.globalAlpha = v * al; g.strokeStyle = INK[k]; g.stroke(); } g.globalAlpha = 1; };
-          const rot = d / r, u0 = ud(x, k);
-          cyl(yIm, '#b9c2bf', -1, rot); cyl(yBl, '#e7c9a6', -1, rot); cyl(yPl, '#c3d0d2', 1, rot);
-          // 版の胴：いつもインキが付いている。ゴムの胴：上（版）で受け取り、左を回って、下（紙）で渡す。渡した後はうすい跡だけ
-          rim(yPl, (a) => bin(k, u0 - .5 - mod(PI / 2 - a, TAU) / TAU), -PI / 2, PI * 1.5, 1);
-          rim(yBl, (a) => bin(k, u0 - mod(a - PI / 2, TAU) / TAU), PI / 2, PI * 1.5, 1); rim(yBl, (a) => bin(k, u0 - mod(a - PI / 2, TAU) / TAU), -PI / 2, PI / 2, .16);
-          // インキのローラー
-          for (const [dx, dy, R0] of [[-.42, -1.22, .28], [.42, -1.22, .28], [0, -1.62, .2]]){ g.fillStyle = LINE; g.beginPath(); g.arc(x + dx * r, yPl + dy * r, R0 * r + 1.4, 0, TAU); g.fill(); g.fillStyle = INK[k]; g.beginPath(); g.arc(x + dx * r, yPl + dy * r, R0 * r, 0, TAU); g.fill(); }
-          // 紙の上の層：ここから右は、この色が足される
-          const xe = i < X.length - 1 ? X[i + 1] : w; for (let c = 0; c <= k; c++) for (let z = x; z < xe; z += 3){ g.globalAlpha = bin(c, ud(z, c)); g.fillStyle = INK[c]; g.fillRect(z, yPp - 4.5 - (k - c >= 0 ? c * 2 : 0), 3.2, 2); } if (i === 0) for (let c = 0; c < k; c++) for (let z = 0; z < x; z += 3){ g.globalAlpha = bin(c, ud(z, c)); g.fillStyle = INK[c]; g.fillRect(z, yPp - 4.5 - c * 2, 3.2, 2); } g.globalAlpha = 1;
-          // 色の札
-          const lx = x + r * 1.28, ly = yPl - r * .25; g.fillStyle = INK[k]; g.beginPath(); g.arc(lx + 11, ly, 12, 0, TAU); g.fill(); g.fillStyle = k === 2 ? '#22201f' : '#fff'; g.font = '800 13px "Noto Sans JP", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(NAME[k], lx + 11, ly + .5);
-          if (i === 0 && q === 0){ g.fillStyle = LINE; g.font = `700 ${nar ? 12 : 13}px "Noto Sans JP", sans-serif`; g.textAlign = 'right'; for (const [t, y] of [['版', yPl], ['ゴム', yBl], [nar ? '下の胴' : '下の胴', yIm]]) g.fillText(t, x - r - 7, y); } });
-        if (nar && q === 0){ g.fillStyle = LINE; g.beginPath(); g.moveTo(w - 16, yPlan + Wp + 4); g.lineTo(w - 4, yPlan + Wp + 4); g.lineTo(w - 10, yPlan + Wp + 11); g.fill(); }
-        g.restore(); }); };
-  }, { bg:'#efe3cb', still:1.2, label:'4組の胴の断面と、その下の紙。版の絵がゴムの胴を通って紙へ移り、藍・紅・黄・墨の順に色が重なる' }); MX.panel(el, [['e', '見当のずれ', 0, 36, 3, 0, v => v ? v + ' 画素' : 'ぴったり']], (s) => { if (api) api(s.e); }); return stop; },
-  recipe:[['速さ','絵1枚を 1.7秒で刷る。胴も 1.7秒で1周'], ['胴の大きさ','半径 ＝ 絵の長さ ÷ 6.28。版・ゴム・下の胴とも同じ'], ['移る道','版（下）→ ゴム（上で受け、左を半周）→ 紙（下で渡す）。渡した後のゴムは濃さ16%'], ['順番','藍 → 紅 → 黄 → 墨。印刷部の間は絵1枚より広く、色が増えた絵がまるごと見える']],
-  reduce:'4色が左から右へ重なっていく1枚で止めます。ずれのつまみは使えます。',
-  prompt:'Canvas 2D で、4色の輪転印刷のしくみを見せる見本を作ってください。画面の上半分は機械を横から見た断面、下半分は同じ紙を真上から見た図にし、左右の位置をそろえます。\n・背景は生成り色（#efe3cb）、線は墨色、胴は灰と薄い茶の平らな円。インキは 藍#0097c9・紅#d9246c・黄#f7cf17・墨#22201f。\n・印刷部は4つ。上から、小さなインキのローラー3個 → 版の胴 → ゴムの胴 → 紙 → 下の胴。となり合う胴は逆に回る。3本の腕を描いて、回転が見えるようにする。\n・胴の半径は「絵1枚の長さ ÷ 2π」。版の胴のふちには、その色の版の濃淡をぐるりと巻く。ゴムの胴は、上で版から受け取り、左側を半周する間だけ濃く、紙に渡した後はうすい跡（16%）にする。ふれ合う点で絵の位置が必ず合うように、角度は紙の進んだ距離から求める。\n・絵（気球・夕日・山・題字）は4色の版に分けて描き、「白」「藍」「藍＋紅」「藍＋紅＋黄」「4色」の5枚を乗算で作る。下の紙は、胴にふれる線を境に、1段ずつ次の絵へ替わる。境目に、その色の縦線を引く。\n・細い画面では、上の段に藍と紅、下の段に黄と墨の2段に折り返す。\n・つまみで、紅・黄・墨の版を 0〜36画素（絵の幅の約7%）ずらせるようにする。胴のふち・断面の層・紙の絵が一緒にずれる。',
-  code:'// 1回転 ＝ 絵1枚\nconst radius = imageLength / (2 * Math.PI);\n// 紙が胴にふれる点の、絵の中での位置\nconst u0 = (nipX - distance) / imageLength;\n// ゴムの胴：下（紙）から左まわりに a だけ戻った所\nconst blanket = (a) => plate[(u0 - a / (2 * Math.PI)) % 1];\n// 版の胴：ゴムの胴の半周分だけ、さらに手前\nconst onPlate = (a) => plate[(u0 - .5 - a / (2 * Math.PI)) % 1];\n\n// 刷り重ね：紙の色に、版を1枚ずつ乗算する\nctx.globalCompositeOperation = "multiply";\nplates.slice(0, stage).forEach((p, i) => ctx.drawImage(p, shift[i].x * e, shift[i].y * e));' });
 
 /* ---- 9. 四足ロボットの踏みとどまり ---- */
 I.push({ sec:2, name:'四足ロボットが踏みとどまる', en:'Quadruped push recovery',
@@ -548,7 +384,7 @@ I.push({ sec:2, name:'四足ロボットが踏みとどまる', en:'Quadruped pu
 const head = [
   ['待つ・合わせる・受け渡す', '1台だけが速くても、工場は速くなりません。<b>相手の時刻に合わせて、待つか、少し速さを変える</b>。その「間」が見える見本です。'],
   ['速くて、ぴたりと止まる', '急に動いて急に止まると、先端が揺れ残ります。<b>加速そのものをなだらかに変える「S字」</b>にすると、速いのに静かに止まります。'],
-  ['重ねて作る・踏みとどまる', '同じ動作を少しずつずらして重ねると、布や絵になります。最後は、くずれた動きを元に戻すロボットです。'],
+  ['重ねて作る・踏みとどまる', '同じ動作を少しずつずらして重ねると、布になります。最後は、くずれた動きを元に戻すロボットです。'],
 ];
 TABS.push({ id:'factory', label:'工場とロボット', icon:'🦾', intro:'<b>正確さ・くり返し・同期</b>の動きを集めました。どの見本も、逆運動学やベルトの速さから計算しています。「待つ → 合わせる → 渡す」の順番と、S字の加減速を見てください。',
   sections:head.map(([title, desc], k) => ({ title, note:desc, layout:'cards lg', items:I.filter(x => x.sec === k).map(({ sec, ...x }) => x) })).filter(s => s.items.length) });
@@ -558,12 +394,9 @@ const D0 = '2026年12月23日';
 VD.annotate(TABS, {
   '2台のロボットの受け渡し':{ source:[['手首の3軸が1点で交わるロボットの解き方（NIST 技術報告 4928）', 'https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nistir4928.pdf']], checked:D0, verify:'手首の解き方は資料の要約で確認。時間と大きさは見本のための値' },
   'コンベヤの合流と間隔の調整':{ source:[['複数の列から間隔をそろえて送り込む方法（米国特許 5,038,911）', 'https://patents.google.com/patent/US5038911A/en']], checked:D0, verify:'しくみの考え方だけを確認。速さと間隔は見本のための値' },
-  'びんの充填とふた締めの回転台':{ source:[['Beer Brewing：びんの充填（弁の数と1分の本数）', 'https://beer-brewing.com/beer_brewing/beer_brewing_bottling/bottle_filling.htm'], ['びんの充填機のくぼみの間隔 p＝πD/n（米国特許 12,269,726）', 'https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/12269726']], checked:D0, verify:'弁の数と速さはページで、間隔の式は検索結果の要約で確認' },
-  'デルタロボットの高速仕分け':{ source:[['Wikipedia「Delta robot」', 'https://en.wikipedia.org/wiki/Delta_robot'], ['オハイオ大学：デルタロボットの運動学', 'https://people.ohio.edu/williams/html/PDF/DeltaKin.pdf']], checked:D0, verify:'速さと平行四辺形の役目は Wikipedia のページで確認（大学の資料は検索結果の要約まで）。角度の式は、手先までの棒の長さが変わらないことで確かめた' },
   '立体自動倉庫のクレーン':{ source:[['スタッカークレーンの速度制御方法（特開平8-324716）', 'https://patents.google.com/patent/JPH08324716A/ja'], ['S字の加減速と残る揺れの論文（Robotica）', 'https://www.cambridge.org/core/product/0963736A0B2738179735FFDE4E7D1EFB/core-reader']], checked:D0, verify:'検索結果の要約で確認。揺れの周期と減衰は見本のための値' },
   'レーザーで切り抜く':{ source:[['ファイバーレーザー切断の手順の解説（Bodor）', 'https://www.bodor.com/en/blogs/fiber-laser-cutting-machine-operation-guide-yq.html']], checked:D0, verify:'内側の穴を先に切ること・切り込みの役目を確認。速さは見本のための値' },
   '杼が走って布が織れる織機':{ source:[['米国国立公園局「How Does Weaving Work?」', 'https://www.nps.gov/articles/000/how-does-weaving-work.htm'], ['トヨタ産業技術記念館の展示資料（織機の動き）', 'https://www.tcmit.org/360virtual/archive-12/app/document/7.pdf']], checked:D0, verify:'開く → 通す → 打つ の順は国立公園局のページで確認（記念館の資料は検索結果の要約まで）。時間は見やすいように遅くした値' },
-  '4色が重なる輪転印刷':{ source:[['三菱重工機械システム：新聞輪転機の解説', 'https://www.mhi.com/jp/group/mhims/research/site/innovators/column_0002.html'], ['imaging.org「How a Printing Press Works」', 'https://www.imaging.org/IST/IST/Resources/Tutorials/Printing_Press.aspx']], checked:D0, verify:'1時間の部数はページで、胴の並びは検索結果の要約で確認' },
   '四足ロボットが踏みとどまる':{ source:[['四足ロボットの踏みとどまり（arXiv 2201.11928）', 'https://arxiv.org/abs/2201.11928']], checked:D0, verify:'止まれる点の式を確認。重さや押す強さは見本のための値' },
 });
 })();

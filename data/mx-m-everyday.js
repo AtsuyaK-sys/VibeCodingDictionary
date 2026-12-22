@@ -81,62 +81,6 @@ function umbrella(S){
   S.after = (c, pw) => { const al = open && flung ? smooth(1.5, 1.7, tt) : 0; if (al <= 0) return; const k = pw / S.w, nar = S.w < 560, fs = nar ? 12 : 15; V.set(0, yL, .1).applyMatrix4(G.matrixWorld).project(S.cam); const x = (V.x + 1) / 2 * S.w, y = (1 - V.y) / 2 * S.h, tx = x + (nar ? 66 : 94), ty = y + (nar ? 76 : 96); c.save(); c.scale(k, k); c.globalAlpha = al; c.font = `700 ${fs}px system-ui, sans-serif`; const t = nar ? 'はじき' : 'はじきが輪を止める', tw = c.measureText(t).width; c.strokeStyle = '#fffaf0'; c.lineWidth = 4; c.lineCap = 'round'; const ln = () => { c.beginPath(); c.moveTo(x + 6, y + 4); c.lineTo(tx + 14, ty - 10); c.stroke(); }; ln(); c.strokeStyle = '#176a73'; c.lineWidth = 2; ln(); c.fillStyle = '#fffaf0'; c.beginPath(); c.roundRect(tx, ty - fs * .95, tw + 18, fs * 1.9, 6); c.fill(); c.stroke(); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = '#0f4b52'; c.fillText(t, tx + 9, ty + .5); c.restore(); };
 }
 
-/* ---- ノック式ボールペン ---- */
-function pen(S){
-  const { T, w, h } = S, D = PI / 180, X0 = -.9, narrow = S.asp < 1.3, F = -.55;
-  // 左に本物の形、右に「筒を平らに開いた図」。狭い画面ではペンを立てて、どちらも切らずに並べる
-  const PN = narrow ? { x:118, y:10, w:w - 126, h:h - 64 } : { x:w - 330, y:16, w:314, h:h - 74 };
-  const G = S.group(); if (narrow){ G.rotation.z = -PI / 2; G.scale.setScalar(1.2); G.position.set(.38, .22, 0); S.cam.setViewOffset(w, h, w / 2 - 52, 0, w, h); } else { G.rotation.z = -.4; G.scale.setScalar(clamp((w - 340) / 860, .4, .64)); G.position.set(.2, .22, 0); S.cam.setViewOffset(w, h, 158, 0, w, h); } S.cam.updateProjectionMatrix();
-  const saw = (a) => { const m = mod(a, 60); return 1 - (m === 0 ? 1 : m / 60); };
-  const E = (a) => mod(a, 120) < 1e-6 ? 0 : .6 + .3 * saw(a), Tm = (a) => .3 * saw(a + 30);           // 外の筒のふち・ノック棒の歯（角度→前後の位置）
-  const rim = (d) => mod(d - 13, 120) > 94 ? 0 : .6 + .3 * saw(d - 13);                               // つめの幅（±13度）を考えた、筒のふちの形
-  const ivory = S.mat(0xf6efe2, .5, 0, { emissive:0xf6efe2, emissiveIntensity:.28 }), coral = S.mat(0xe2573f, .38), navy = S.mat(0x24405e, .36), steel = S.mat(0xd2d5d8, .2, .95), gold = S.mat(0xffc21f, .35, 0, { emissive:0xffb000, emissiveIntensity:.25 }), pale = S.mat(0xc3ccd2, .45), clear = new T.MeshStandardMaterial({ color:0x4fa79c, roughness:.12, metalness:0, transparent:true, opacity:.3, side:T.DoubleSide, depthWrite:false });
-  const fix = (x) => () => x;
-  S.add(shell(T, .55, .68, fix(-1.75), fix(2.9 + F), { a0:125 * D, a1:318 * D, seg:90 }), ivory, G); S.add(shell(T, .5, .7, fix(-1.95), fix(-1.75)), steel, G); S.add(shell(T, .3, .69, fix(2.9 + F), fix(3.02 + F)), steel, G);
-  { const c = S.add(new T.CylinderGeometry(.13, .66, 1.05, 48, 1, true), steel, G); c.rotation.z = -PI / 2; c.position.x = 3.545 + F; c.material = new T.MeshStandardMaterial({ color:0xd2d5d8, roughness:.22, metalness:.95, side:T.DoubleSide }); }
-  // クリップは、後ろの環から伸ばす
-  { const j = S.box3(.2, .34, .26, steel, .04, G); j.position.set(-1.85, .8, -.12); const k = S.box3(2.2, .07, .26, steel, .03, G); k.position.set(-.85, .94, -.12); const e = S.add(new T.SphereGeometry(.09, 18, 12), steel, G); e.position.set(.2, .89, -.12); }
-  const sleeve = S.add(shell(T, .43, .5, fix(-1.8), (a) => X0 + rim(a / D), { seg:360 }), clear, G); sleeve.castShadow = false; sleeve.renderOrder = 2;
-  { const p = []; for (let i = 0; i < 720; i++) p.push(new T.Vector3(X0 + rim(i / 2 + .001), Math.cos(i / 2 * D) * .5, Math.sin(i / 2 * D) * .5)); class Edge extends T.Curve { getPoint(t, v = new T.Vector3()){ const f = mod(t, 1) * 720, i = Math.floor(f) % 720; return v.lerpVectors(p[i], p[(i + 1) % 720], f % 1); } } S.add(new T.TubeGeometry(new Edge(), 480, .018, 5, true), S.mat(0x1f5f58, .5), G); }
-  const knock = S.group(G); S.add(shell(T, .16, .4, fix(-3.04), (a) => X0 + Tm(a / D), { seg:240 }), coral, knock); { const b = S.add(new T.SphereGeometry(.4, 32, 16, 0, TAU, 0, PI / 2), coral, knock); b.rotation.z = PI / 2; b.scale.y = .45; b.position.x = -3.04; }
-  const rot = S.group(G); S.add(shell(T, .16, .4, (a) => X0 + .3 * saw(a / D), fix(.42), { seg:240 }), navy, rot);
-  const claw = (a) => (13 - a) * .005; for (let i = 0; i < 3; i++) S.add(shell(T, .39, .505, (a) => X0 + claw(a / D - i * 120), fix(.3), { a0:(i * 120 - 13) * D, a1:(i * 120 + 13) * D, seg:14 }), i ? pale : gold, rot);
-  const ref = S.group(G); { const a = S.cyl(.2, 2.4, S.mat(0xe9f0ef, .3), 28, ref); a.rotation.z = PI / 2; a.position.x = 1.475; const f = S.cyl(.42, .09, steel, 32, ref); f.rotation.z = PI / 2; f.position.x = .47; const b = S.cyl(.19, .7, steel, 28, ref, .1); b.rotation.z = -PI / 2; b.position.x = 3.5 + F; const c = S.cyl(.1, .3, steel, 20, ref, .035); c.rotation.z = -PI / 2; c.position.x = 3.98 + F; const k = S.cyl(.205, 1.3, navy, 28, ref); k.rotation.z = PI / 2; k.position.x = 1.85; }
-  const spring = S.add(helix(T, .34, 7, .026), steel, G); spring.rotation.z = -PI / 2; if (S.floor){ S.floor.visible = !narrow; S.floor.position.y = -1.7; }
-  let ps = 0, d = 0, pl = -.15, tt = .9, user = 0, from = 0; const press = () => { tt = 0; from = Math.round(ps / 60) * 60; }; btn(S, 'カチッと押す', () => { user = 5; press(); });
-  S.sim = (dt) => {
-    tt += dt; user = Math.max(0, user - dt); if (!user && tt > 3) press();
-    pl = track([[0, -.15], [.7, .95, ease.inOutQuad], [1.15, .95], [1.85, -.15, ease.inOutCubic]], tt);
-    // しくみ：回転子は、筒のふちとノック棒の歯のうち高い方に押し返される。斜面の下り側が空いていれば、すべって回る
-    const sup = (a) => Math.max(E(a), pl + Tm(a)); for (let i = 0; i < 8; i++){ const n = ps + 150 * dt / 8; const lim = Math.ceil((ps + 1e-4) / 30) * 30; const q = Math.min(n, lim); if (sup(ps + .01) <= Math.max(d, sup(ps)) + 1e-3) ps = q; else break; if (Math.abs(ps - Math.round(ps / 30) * 30) < 1e-5) ps = Math.round(ps / 30) * 30; }
-    d = Math.max(sup(ps), d - 9 * dt);
-  };
-  S.frame = () => { knock.position.x = pl; rot.position.x = d; rot.rotation.x = ps * D; ref.position.x = d; const x0 = .52 + d; spring.position.x = x0; spring.scale.y = 2.9 + F - x0; };
-  // 平らに開いた図：横＝角度（1周）、縦＝前後の位置。上の3Dと同じ式を、そのまま線にする
-  S.after = (c, pw) => {
-    const k = pw / w, P = PN, fs = narrow ? 12 : 14; c.save(); c.scale(k, k); c.beginPath(); c.roundRect(P.x, P.y, P.w, P.h, 10); c.fillStyle = '#fbf7ec'; c.fill(); c.strokeStyle = '#8fa79d'; c.lineWidth = 1; c.stroke();
-    c.font = `700 ${fs}px system-ui, sans-serif`; c.fillStyle = '#24312c'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(narrow ? '筒を平らに開いた図' : '筒を切って、平らに開いた図（横が1周）', P.x + 10, P.y + 17);
-    const px = P.x + 8, W = P.w - 16, y0 = P.y + (narrow ? 66 : 56), y1 = P.y + P.h - 44, ax = (a) => px + (a + 30) / 360 * W, ky = (y1 - y0) / 2.15, ay = (v) => y0 + (v + .32) * ky;
-    // 色と名前の対応。左の立体と同じ色にする
-    { let x = P.x + 10, y = P.y + (narrow ? 36 : 41); for (const [col, nm] of [['#ffc21f', '回るつめ'], ['#a5cdc4', '筒の溝'], ['#e2573f', 'ノックの歯']]){ const tw = 17 + c.measureText(nm).width; if (x + tw > P.x + P.w - 6){ x = P.x + 10; y += 18; } c.fillStyle = col; c.strokeStyle = '#24312c'; c.lineWidth = 1.2; c.beginPath(); c.rect(x, y - 6, 12, 12); c.fill(); c.stroke(); c.fillStyle = '#24312c'; c.fillText(nm, x + 16, y + .5); x += tw + (narrow ? 8 : 14); } }
-    c.save(); c.beginPath(); c.rect(px, y0, W, y1 - y0); c.clip();
-    const edge = (f, a0, a1, st = 1) => { for (let a = a0; a <= a1 + .001; a += st) c.lineTo(ax(a), ay(f(a))); };
-    // 回転子（紺）とノックの歯（赤）
-    c.beginPath(); edge((a) => d + .3 * saw(a - ps), -30, 330); c.lineTo(ax(330), y1 + 9); c.lineTo(ax(-30), y1 + 9); c.closePath(); c.fillStyle = '#24405e'; c.fill();
-    c.beginPath(); edge((a) => pl + Tm(a), -30, 330); c.lineTo(ax(330), y0 - 9); c.lineTo(ax(-30), y0 - 9); c.closePath(); c.fillStyle = '#e2573f'; c.fill();
-    // 筒（緑・動かない）
-    c.beginPath(); edge(rim, -30, 330, .5); c.lineTo(ax(330), y0 - 9); c.lineTo(ax(-30), y0 - 9); c.closePath(); c.fillStyle = '#a5cdc4'; c.fill(); c.strokeStyle = '#174f49'; c.lineWidth = 2.2; c.stroke();
-    // ノックは筒の内側にいるので、筒に隠れた所も薄く重ねて、いつも見えるようにする
-    c.beginPath(); edge((a) => pl + Tm(a), -30, 330); c.strokeStyle = '#b23a26'; c.lineWidth = 2; c.stroke(); c.lineTo(ax(330), y0 - 9); c.lineTo(ax(-30), y0 - 9); c.closePath(); c.fillStyle = 'rgba(226,87,63,.34)'; c.fill();
-    // つめ3つ。黄色の1つを目で追う
-    for (let i = 2; i >= 0; i--) for (const o of [-360, 0, 360]){ const m = mod(ps + i * 120 + 30, 360) - 30 + o; if (m < -50 || m > 350) continue; c.beginPath(); c.moveTo(ax(m - 13), ay(d + claw(-13))); c.lineTo(ax(m + 13), ay(d + claw(13))); c.lineTo(ax(m + 13), ay(d + .62)); c.lineTo(ax(m - 13), ay(d + .62)); c.closePath(); c.fillStyle = i ? '#c3ccd2' : '#ffc21f'; c.fill(); c.strokeStyle = '#1c2a33'; c.lineWidth = i ? 1.2 : 2.2; c.stroke(); }
-    c.restore();
-    // 下の目盛り：押す前の場所から、いま何度回ったか
-    const yb = y1 + 12, f0 = mod(from + 30, 360) - 30, dg = ps - from; c.strokeStyle = '#6d7f77'; c.lineWidth = 1.5; c.beginPath(); for (let a = 0; a <= 300; a += 60){ c.moveTo(ax(a), yb - 5); c.lineTo(ax(a), yb + 5); } c.stroke(); if (dg > .5){ const x0 = ax(f0), x1 = ax(Math.min(330, f0 + dg)); c.strokeStyle = '#c98700'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(x0, yb); c.lineTo(x1 - 3, yb); c.stroke(); c.fillStyle = '#c98700'; c.beginPath(); c.moveTo(x1 + 4, yb); c.lineTo(x1 - 6, yb - 7); c.lineTo(x1 - 6, yb + 7); c.fill(); }
-    c.fillStyle = '#24312c'; c.font = `700 ${fs}px system-ui, sans-serif`; const st = tt > 1.6 || dg < .5 ? (narrow || dg < .5 ? '' : '60度 回って、') + (d > .45 ? 'ペン先が出た' : 'ペン先が戻った') : `${Math.round(dg)}度 回った`; c.fillText(st, P.x + 10, y1 + 31); c.restore();
-  };
-}
-
 /* ---- 錠前 ---- */
 function lock(S, ctl){
   const { T } = S, brass = S.mat(0xb98a3e, .32, .85), cut = S.mat(0xc8402e, .62), plugM = S.mat(0xd9b25f, .28, .8), pinK = S.mat(0xf0c56a, .25, .9), pinD = S.mat(0xeef1f3, .25, .5), nickel = S.mat(0xe3e6e6, .34, .55), bad = S.mat(0x3d74a8, .4, .25), steel = S.mat(0xd9dee2, .35, .5), nar = S.asp < 1.3;
@@ -566,13 +510,6 @@ TABS.push({ id:'everyday', label:'身近な機械', icon:'☂', intro:'毎日さ
   reduce:'半分ほど閉じた1枚の絵で止まります。',
   prompt:'Canvas 2D で、横向きのファスナーを大きく描いてください。サーモン色（#e0705a）の帆布に生成りのステッチ2本、紺のテープ、銀の歯、開いた所からは生成りとくすんだ緑のしま模様の裏地が見えます。歯は左右とも同じ間かく（約31px）で、下の列だけ半分ずらします。歯の1つ1つは、右の横に丸いこぶ、左の横に同じ大きさのくぼみを持つ形にし、閉じたとき、こぶがとなりの歯のくぼみにぴったり入るようにします。上の列は銀、下の列は薄い金にして見分けます。スライダーの位置 x から、歯1つごとの開きを計算してください。x より左は開き0、スライダーの中（長さ約140px）では smoothstep で開き、右では指数でゆるく広がります。歯は列の傾きに合わせて回します。スライダーは右が広い形で、銀のふちだけを残して上の板を透かします。中には、歯の列が通る2本の道を青緑（#1f9a92）、歯を分けるくさびを黄色（#ffc531）で描き、その上に歯を通します。引き手は、針金の輪の先に生成りの革。輪はスライダーの上の細い橋をすべり、引く側の端へ移ってから外へ倒れるので、くさびと道を隠しません。左右の端で折り返すとき、スライダーと引き手が画面からはみ出さないようにします。自動で6.4秒に1往復し、途中で1度止まってから持ち直します。左右のドラッグでも動かせて、離して1.6秒たつと自動に戻ります。布は速さに引かれて少し遅れて揺れます。',
   code:"// 歯ごとの開き。スライダーの通り道の中でだけ、左右が寄る\nconst gap = (q) => {\n  const u = (q - (x - L * 0.42)) / L;\n  if (u <= 0) return 0;                                  // 後ろ：かみ合っている\n  const inside = smoothstep(Math.min(1, u)) * 19;        // 中：Y字の道で寄せる\n  const after = Math.max(0, q - (x + L * 0.58));         // 前：布が自然に開く\n  return inside + maxOpen * (1 - Math.exp(-after / soft));\n};" },
-{ name:'押すたびに一段回るノック式ペン', en:'Click pen cam', wide:true, h:390, tags:['3D', '断面', 'カチッ', '触れる'],
-  desc:'同じボタンを押しているのに、1回目は出て、2回目は戻る。その中身です。黄色のつめが溝の端を抜けた瞬間、斜面をすべって回り、浅い段に止まるか深い溝に落ちるかが入れ替わります。横に、筒を平らに開いた図を並べました。黄色が回るつめ、緑が筒の溝、赤がノックの歯です。1回で60度進む様子を目で追えます。オンとオフを1つのボタンで切り替える、手ごたえのある動きに使えます。',
-  init:(el) => MX.view3(el, pen, { cam:[-1.6, 3.4, 11], target:[.38, .02, 0], fov:15.5, fit:2.25, orbit:false, floor:.16, sunAt:[-3, 8, 5], env:.6, still:2.95, bg:'linear-gradient(#dfe6df,#cfd9d2)', label:'ペンの断面と、筒を平らに開いた図。赤いノックを押すと、黄色のつめが60度ずつ進み、ペン先が出たり戻ったりする' }),
-  recipe:[['押す', '0.7秒・ease-in-out（ゆっくり見せるための速さ）'], ['押したまま', '0.45秒。ここで30度回る'], ['離す', '0.7秒で戻り、残りの30度を回る'], ['溝', '深い溝3つと浅い段3つが交互（つめは3つ・120度おき）'], ['すべる速さ', '1秒に150度まで'], ['くり返し', '3秒ごとに1回押す'], ['ノックの歯', '筒に隠れる所も34%の濃さで重ね、いつも見せる']],
-  reduce:'つめが斜面をすべっている途中の1枚の絵で止まります。',
-  prompt:'three.js で、ノック式ボールペンの中身を断面で見せ、その横に「筒を平らに開いた図」を Canvas 2D で並べてください。背景は淡い灰緑（#dfe6df）。部品は、赤いノック（#e2573f）、半透明の緑の筒、紺の回転子とつめ3つ、銀のばねと先端です。つめは1つだけ黄色、残り2つは灰色にして、黄色を目で追えるようにします。筒の端には、深い溝3つと浅い段3つを60度おきに交互に作り、間は斜面でつなぎます。ノックの先は、30度ずれた6つの斜めの歯。回転子は、筒の端とノックの歯の「高い方」に押し返され、下り坂が空いていれば1秒150度までの速さで回る、という決まりで動かします。角度のアニメーションを直接書かないでください。平らな図は横が1周360度、縦が前後の位置で、3Dと同じ式から線を引き、図の上に、色の四角と「回るつめ・筒の溝・ノックの歯」の名前を並べ、色は3Dと同じにします。ノックの歯は、筒に隠れる所も薄い赤（34%）と線で重ねて、離れている時も見せます。図の下に「何度回ったか」を矢印と文字で出します。0.7秒で押し（押し切っても、ボタンの頭は少し外に残す）、0.45秒そのまま、0.7秒で離すと60度回り、ペン先の「出る・戻る」が交互に起こります。3秒ごとに自動で押し、「カチッと押す」ボタンも付けます。幅が狭いときは、ペンを縦に立てて左に細く置き、右に平らな図を置いてください。',
-  code:"// a = 回転子の角度（度）。筒のふち edge と、ノックの歯 teeth の高い方に乗る\nconst saw   = a => 1 - (a % 60) / 60;\nconst edge  = a => a % 120 === 0 ? 0 : 0.6 + 0.3 * saw(a); // 0 = 深い溝\nconst teeth = a => press + 0.3 * saw(a + 30);\nconst sit   = a => Math.max(edge(a), teeth(a));\nif (sit(a + 0.01) <= sit(a)) a += 150 * dt;                // 下り坂ならすべって回る\nz = Math.max(sit(a), z - 9 * dt);                          // ばねが押し戻す\n// 平らな図も同じ式：横 = 角度、縦 = edge(角度)\nfor (let d = 0; d <= 360; d++) line(d * W / 360, edge(d) * H);" },
 { name:'かぎで一直線にそろうピン錠', en:'Pin tumbler lock', wide:true, h:350, tags:['3D', '断面', 'ドラッグ', '判定'],
   desc:'かぎの山と谷に乗って、5本のピンがばらばらに上下します。合うかぎ（銀）なら、切れ目が境目の線に一直線にそろい、内側の筒が回ります。ちがうかぎ（青）では2本が線をまたぎ、数度で「がたっ」と止まります。またいだピンは白い輪で囲み、引っかかった瞬間に黄色の短い線を出します。右へドラッグすると、入れて回せます。条件が全部そろったときだけ進む、という場面を伝えるのに向いています。',
   init:(el) => { let c = { k:0 }; const off = MX.view3(el, (S) => lock(S, () => c), { cam:[-1.9, 2.6, 8.8], target:[-.5, 1.3, 0], fov:20, fit:2.3, orbit:false, sunAt:[-3, 6, 6], env:.6, floor:.3, still:3.6, bg:'linear-gradient(#3f5a4b,#2f463a)', label:'真ちゅうの錠前の断面。銀のかぎでは5本のピンの切れ目がそろって筒が回り、青いかぎでは2本がまたいで回らない' }); c = MX.panel(el, [['k', 'かぎ', ['交互に', '合うかぎ', 'ちがうかぎ'], 0]]); return off; },
@@ -623,7 +560,6 @@ const DAY = '2026年12月23日', G = (n) => 'https://patents.google.com/patent/'
 VD.annotate(TABS, {
   '傘がぱんと開く骨組み': { source:[['傘の特許（特開2010-51607）', G('JP2010051607A/ja')], ['小宮商店（傘の部品の名前）', 'https://www.komiyakasa.jp/en/pages/encyclopedia-parts'], ['傘の特許（US 343,079）', G('US343079')]], checked:DAY, verify:'見本は、柄の「上はじき」が輪に引っかかって、開いた状態を止める型です。この働きと、閉じるときははじきを引っこめることを、特許の本文で確かめました。はじきを使わず、骨の弾力だけで開いたままにする型もあります（US 343,079）。長さ・角度・速さと、はじきの色・大きさは見本用です。' },
   '端から順にかみ合うファスナー': { source:[['Wikipedia（Zipper）', WK('Zipper')]], checked:DAY, verify:'スライダーの中のY字の道が、動かす向きによって歯を合わせたり分けたりすることを本文で確かめました。くさびの形・寸法・速さは見本用です。' },
-  '押すたびに一段回るノック式ペン': { source:[['MONOist（ノック式ボールペンの仕組み）', 'https://monoist.itmedia.co.jp/mn/articles/2410/15/news013_2.html'], ['MONOist（外カムと回転子の動き）', 'https://monoist.itmedia.co.jp/mn/articles/2003/16/news007_2.html']], checked:DAY, verify:'つめが3つ・120度おきであること、回転子が外側の筒の「高さの違う溝」に交互に収まることを本文で確かめました。1回60度・斜面の形・速さは、その形から見本用に決めた値で、製品によって違います。' },
   'かぎで一直線にそろうピン錠': { source:[['Wikipedia（Pin tumbler lock）', WK('Pin_tumbler_lock')]], checked:DAY, verify:'合うかぎではピンの切れ目が境目にそろって筒が回り、ちがうかぎではピンが境目をまたいで回らないことを本文で確かめました。ピンの本数・長さは見本用です。' },
   '絞り羽根とボケの大きさ': { source:[['キヤノン（F値）', 'https://personal.canon.jp/articles/beginner/glossary/f-chi'], ['絞り装置の特許（US 6,867,932）', G('US6867932')], ['Wikipedia（Diffraction spike）', WK('Diffraction_spike')]], checked:DAY, verify:'F値が口径と焦点距離で決まること、回る環のピンで羽根が動くこと、羽根が奇数なら光の筋は2倍の本数になることを本文で確かめました。特許ではピンが環の側・溝が羽根の側にあり、見本とは逆です。写真は計算で描いた絵で、ぼけの量は見本用です。' },
   '鍵盤が投げるピアノのハンマー': { source:[['スウェーデン王立工科大学（ピアノの打鍵の講義）', 'https://www.speech.kth.se/music/5_lectures/askenflt/timing.html'], ['Mechanical Music Digest（調整の目安）', 'https://www.mmdigest.com/archives/Digests/201002/2010.02.15.07.html']], checked:DAY, verify:'本物は、ハンマーが動く距離が約45〜47mm、手を放すのが弦の手前1〜3mmです。鍵盤の沈みは約10mm（たて型ピアノの目安）。見本は、くり返し打つための部品を省き、手を放す距離とてこの比（本物は、上の数字から約5倍）を見やすく変えています。' },
