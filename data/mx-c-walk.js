@@ -146,7 +146,7 @@ const catPose = (t) => {
 items.cat = (el) => MX.view3(el, (S) => {
   const { T, scene, w, h } = S, narrow = w < 600, r = rng(9);
   const rest = { F:fr([-.32, .56, 0]), sp:[0, 0, 0, 0], nk:.5, nk2:0, hd:-.5, tail:Array(6).fill([0, 0]), feet:[[-.36, -1], [.27, -1], [-.36, 1], [.27, 1]].map(([x, z]) => ({ p:[x, .032, z * .07], h:0, w:0, fwd:[1, 0, 0] })) }, R = quad(CATD, rest), H0 = R.J.head, G3 = (p) => `vec3(${p.map(v => v.toFixed(4)).join(',')})`;
-  const cat = beast(S, R.B, { key:'cat', k:.02, rim:[.28, .2, .14], bump:true, fur:narrow ? 4000 : 8000, furLen:'.026', hairW:.004, furOn:(i) => i !== 7, coat:`
+  const cat = beast(S, R.B, { key:'cat', k:.02, rim:[.28, .2, .14], bump:true, fur:narrow ? 3500 : 6000, furLen:'.026', hairW:.004, furOn:(i) => i !== 7, coat:`
 float bump(vec3 r){ return vn(r * vec3(90., 220., 220.)) * .0012; }
 vec3 coat(vec3 r, inout float ro, inout vec3 gl){ vec3 org = vec3(.80,.33,.075), dk = vec3(.42,.13,.025), cr = vec3(.96,.88,.76); float w = vn(r * 9.) * 1.6 + vn(r * 26.) * .5; float body = smoothstep(.66, .52, r.x) * smoothstep(-.42, -.36, r.x);
  float st = sin(r.x * 46. + w * 2.2 + abs(r.z) * 9.); float legS = sin(r.y * 62. + w * 1.6); float leg = smoothstep(.42, .34, r.y); float s = mix(st, legS, leg); s = smoothstep(.05, .75, s); if (r.x < -.4 && r.y > .42) s = smoothstep(-.1, .5, sin(r.x * 52.)); vec3 c = mix(org, dk, s * .85); c = mix(c, dk, smoothstep(.645, .672, r.y) * step(r.x, .3) * step(-.42, r.x) * .8);
@@ -158,6 +158,7 @@ vec3 coat(vec3 r, inout float ro, inout vec3 gl){ vec3 org = vec3(.80,.33,.075),
   const wall = S.add(new T.PlaneGeometry(14, 9), S.mat('#2c6464', .95)); wall.position.set(0, 3.2, -1.15); wall.castShadow = false; const fl = S.add(new T.BoxGeometry(14, .1, 6), S.mat('#a9764a', .7)); fl.position.set(0, -.05, 1.6); const base = S.box3(14, .16, .04, S.mat('#e9ddc4', .7), .01); base.position.set(0, .08, -1.12); const rug = S.cyl(1.05, .016, S.mat('#e7d8b8', 1), 64); rug.position.y = .008; rug.scale.z = .62; const rug2 = S.cyl(.93, .018, S.mat('#c2492f', 1), 64); rug2.position.y = .009; rug2.scale.z = .6; const rug3 = S.cyl(.84, .02, S.mat('#e7d8b8', 1), 64); rug3.position.y = .01; rug3.scale.z = .58;
   const shelf = S.box3(2.1, .06, .42, S.mat('#b98552', .6), .012); shelf.position.set(-.1, 2.52, -.94); const BC = ['#e9ddc4', '#c2492f', '#e0a63a', '#173f42', '#8db4a4', '#d98a5a']; let bx = -1.08; for (let i = 0; i < 12; i++){ const bw = .06 + r() * .07, bh = .32 + r() * .2; const b = S.box3(bw, bh, .28, S.mat(BC[i % 6], .8), .008); b.position.set(bx + bw / 2, 2.55 + bh / 2, -.96); bx += bw + .006; } const pot = S.cyl(.1, .17, S.mat('#c2492f', .8), 32, null, .13); pot.position.set(.62, 2.64, -.92); for (let i = 0; i < 13; i++){ const a = r() * TAU, l = S.add(new T.SphereGeometry(1, 10, 8), S.mat('#4f8a53', .7)); l.scale.set(.018, .16 + r() * .08, .045); l.position.set(.62 + Math.cos(a) * .09, 2.85, -.92 + Math.sin(a) * .09); l.rotation.set(Math.sin(a) * .6, 0, -Math.cos(a) * .6); }
   const frm = S.box3(.72, .92, .04, S.mat('#e9ddc4', .7), .01); frm.position.set(.72, 1.35, -1.12); const pic = S.add(new T.PlaneGeometry(.58, .78), S.mat('#e0a63a', .9)); pic.position.set(.72, 1.35, -1.095); const sun = S.add(new T.CircleGeometry(.16, 32), S.mat('#c2492f', .9)); sun.position.set(.72, 1.46, -1.09); const frm2 = S.box3(.5, .62, .04, S.mat('#e9ddc4', .7), .01); frm2.position.set(-1.25, 1.5, -1.12); const pic2 = S.add(new T.PlaneGeometry(.38, .5), S.mat('#8db4a4', .9)); pic2.position.set(-1.25, 1.5, -1.095);
+  scene.traverse(o => { if (o.isMesh && o.position.z < -.9 && o !== shelf) o.castShadow = false; });
   // 回り方を見せる輪：胸（橙）と腰（水色）
   const mkRing = (c) => { const g = S.group(), m = new T.MeshBasicMaterial({ color:c }), a = new T.Mesh(new T.TorusGeometry(.25, .012, 8, 48, PI * 1.25), m), k = new T.Mesh(new T.ConeGeometry(.042, .1, 16), m), k2 = k.clone(); k.position.set(Math.cos(PI * 1.25) * .25, Math.sin(PI * 1.25) * .25, 0); k.rotation.z = PI * 1.25; k2.position.set(.25, 0, 0); k2.rotation.z = PI; g.add(a, k, k2); g.userData = { k, k2, m }; return g; }, ringF = mkRing('#ffb327'), ringR = mkRing('#9fe3ee');
   let P = null, J = null, t0 = 0; const m4 = new T.Matrix4(), V = (a) => new T.Vector3(a[0], a[1], a[2]); const lookY = new Spring(.56 + CAT_H, 1.1, 1);
@@ -226,9 +227,9 @@ const eleBones = (p) => { const Q = quad(ELED, p), B = Q.B, H = Q.J.head, u = p.
   let T = pitch(move(H, .25, -.12), -.62); T = { ...T }; const R = [.105, .094, .083, .073, .063, .055, .048, .044], cur = [-.36, -.3, -.14, .0, .12, .26, .42, .4]; R.forEach((r, i) => { T = yaw(pitch(T, cur[i] + .05 * s2(.5 + i * .09) * (i > 1 ? 1 : .3)), .05 * sw(.35 + i * .06) * (i > 1 ? 1 : .3)); const e = move(T, .125); B.push(bone(T.o, e.o, r, R[i + 1] ?? .042, T.u, 1)); T = e; }); Q.J.foot = p.feet.map(f => f.p); return Q; };
 items.elephant = (el) => MX.view3(el, (S) => {
   const { T, scene, w, h } = S, narrow = w < 600, r = rng(4), R = eleBones(elePose(0, true)), HO = R.J.head.o, FT = elePose(0, true).feet.map(f => f.p);
-  const ele = beast(S, R.B, { key:'ele', k:.026, seg:20, step:.05, scale:2, rim:[.2, .16, .16], bump:true, coat:`
-float bump(vec3 r){ vec2 e = cell(r * vec3(17., 24., 17.)); float cr = smoothstep(.0, .22, e.y - e.x); float fold = sin(r.y * 95. + vn(r * 14.) * 9.) * smoothstep(.62, .3, r.y); if (r.x > ${(HO[0] + .2).toFixed(3)}) fold = sin(length(r.xy - vec2(${(HO[0] + .05).toFixed(3)}, ${(HO[1] + .1).toFixed(3)})) * 150.); return cr * .0006 + fold * .0009 + vn(r * 9.) * .014 + vn(r * 24.) * .004; }
-vec3 coat(vec3 r, inout float ro, inout vec3 gl){ vec3 c = mix(vec3(.30,.265,.255), vec3(.43,.385,.365), fb(r * 5.) * 1.3); vec2 e = cell(r * vec3(17., 24., 17.)); c *= .88 + .12 * smoothstep(0., .16, e.y - e.x); vec3 q = r - vec3(${HO.map(v => v.toFixed(3)).join(',')}); float pk = smoothstep(.45, .62, vn(r * 38.)) * smoothstep(.1, .25, q.x); pk = max(pk, smoothstep(.17, .3, abs(q.z)) * step(-.5, q.x) * step(.8, r.y) * smoothstep(.4, .62, vn(r * 34.)) * .8); c = mix(c, vec3(.62,.41,.35), pk * .55);
+  const ele = beast(S, R.B, { key:'ele', k:.026, seg:18, step:.06, scale:2, rim:[.2, .16, .16], bump:true, coat:`
+vec2 gE; float bump(vec3 r){ vec2 e = gE; float cr = smoothstep(.0, .22, e.y - e.x); float fold = sin(r.y * 95. + vn(r * 14.) * 9.) * smoothstep(.62, .3, r.y); if (r.x > ${(HO[0] + .2).toFixed(3)}) fold = sin(length(r.xy - vec2(${(HO[0] + .05).toFixed(3)}, ${(HO[1] + .1).toFixed(3)})) * 150.); return cr * .0006 + fold * .0009 + vn(r * 9.) * .014 + vn(r * 24.) * .004; }
+vec3 coat(vec3 r, inout float ro, inout vec3 gl){ vec3 c = mix(vec3(.30,.265,.255), vec3(.43,.385,.365), fb(r * 5.) * 1.3); vec2 e = cell(r * vec3(17., 24., 17.)); gE = e; c *= .88 + .12 * smoothstep(0., .16, e.y - e.x); vec3 q = r - vec3(${HO.map(v => v.toFixed(3)).join(',')}); float pk = smoothstep(.45, .62, vn(r * 38.)) * smoothstep(.1, .25, q.x); pk = max(pk, smoothstep(.17, .3, abs(q.z)) * step(-.5, q.x) * step(.8, r.y) * smoothstep(.4, .62, vn(r * 34.)) * .8); c = mix(c, vec3(.62,.41,.35), pk * .55);
  c = mix(c, vec3(.52,.30,.20), smoothstep(.55, .05, r.y + vn(r * 8.) * .2) * .62); c = mix(c, vec3(.55,.34,.24), smoothstep(1.38, 1.5, r.y + vn(r * 6.) * .1) * .45);
  vec3 fc[4] = vec3[4](${FT.map(p => `vec3(${p.map(v => v.toFixed(3)).join(',')})`).join(',')}); for (int i = 0; i < 4; i++){ vec2 d = r.xz - fc[i].xz - vec2(.03, 0.); float L = length(d), a = atan(d.y, d.x); if (L < .3 && r.y < .16 && abs(a) < 1.25){ float cel = abs(fract(a / .5 + .5) - .5) * .5; float nl = smoothstep(.16, .11, cel) * smoothstep(.135, .115, r.y + cel * .25) * smoothstep(.1, .12, L); c = mix(c, vec3(.80,.70,.58), nl); ro = mix(ro, .45, nl); } } ro = max(ro - .0, .4); return c; }`, rough:.86 });
   const eye = [-1, 1].map(() => { const e = S.add(new T.SphereGeometry(.021, 14, 10), S.mat('#140c08', .12)); e.castShadow = false; return e; });
@@ -244,19 +245,19 @@ vec3 coat(vec3 r, inout float ro, inout vec3 gl){ vec3 c = mix(vec3(.30,.265,.25
     dp.forEach((d, i) => { const k = d.l < 1 ? Math.sin(PI * Math.pow(d.l, .45)) : 0; ro.rotation.set(0, .5, 0); ro.position.set(d.x, d.y, d.z); ro.scale.setScalar(Math.max(1e-4, d.s * (1 + d.l * 1.6) * k)); ro.updateMatrix(); dust.setMatrixAt(i, ro.matrix); }); dust.instanceMatrix.needsUpdate = true; };
   if (narrow){ S.cam.lookAt(.32, .42, 0); }
   // 丸い拡大窓：手前の前足だけを、地面すれすれの別のカメラで写す
-  const c2 = new T.PerspectiveCamera(11.5, 1, .1, 40), D0 = narrow ? Math.min(180, w * .58) : Math.min(230, h * .58), cx = narrow ? w - D0 / 2 - 14 : w - D0 / 2 - 24, cy = narrow ? h - D0 / 2 - 14 : h - D0 / 2 - 22;
-  S.after = (ctx, pw, ph) => { const k = S.cv.width / S.w, D = Math.round(D0 * k), rr = S.G.r, fx = P.feet[3].p; c2.position.set(fx[0] + 1.15, .34, 3.2); c2.lookAt(fx[0] + .04, .13, .18); rr.shadowMap.autoUpdate = false; rr.setViewport(0, 0, D, D); rr.setScissor(0, 0, D, D); rr.setClearColor('#ecd6cb', 1); rr.render(scene, c2); rr.shadowMap.autoUpdate = true; const x = cx * k, y = cy * k; ctx.save(); ctx.beginPath(); ctx.arc(x, y, D / 2, 0, TAU); ctx.clip(); ctx.drawImage(rr.domElement, 0, rr.domElement.height - D, D, D, x - D / 2, y - D / 2, D, D); ctx.restore(); ctx.save(); ctx.scale(k, k); const L = P.load[3]; ctx.lineWidth = 5; ctx.strokeStyle = '#fff6ec'; ctx.beginPath(); ctx.arc(cx, cy, D0 / 2, 0, TAU); ctx.stroke(); ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.strokeStyle = '#c2372a'; if (L > .02){ ctx.beginPath(); ctx.arc(cx, cy, D0 / 2, PI * .5 - PI * L * .98, PI * .5 + PI * L * .98); ctx.stroke(); }
+  const lens = document.createElement('canvas'), lx = lens.getContext('2d'); let ln = 0; const c2 = new T.PerspectiveCamera(11.5, 1, .1, 40), D0 = narrow ? Math.min(180, w * .58) : Math.min(230, h * .58), cx = narrow ? w - D0 / 2 - 14 : w - D0 / 2 - 24, cy = narrow ? h - D0 / 2 - 14 : h - D0 / 2 - 22;
+  S.after = (ctx, pw, ph) => { const k = S.cv.width / S.w, D = Math.round(D0 * k), rr = S.G.r, fx = P.feet[3].p; c2.position.set(fx[0] + 1.15, .34, 3.2); c2.lookAt(fx[0] + .04, .13, .18); c2.updateMatrixWorld(); if (lens.width !== D) lens.width = lens.height = D; if (ln++ % 2 === 0 || S.t < .05 || MX.still()){ rr.shadowMap.autoUpdate = false; rr.setViewport(0, 0, D, D); rr.setScissor(0, 0, D, D); rr.setClearColor('#ecd6cb', 1); rr.render(scene, c2); rr.shadowMap.autoUpdate = true; lx.drawImage(rr.domElement, 0, rr.domElement.height - D, D, D, 0, 0, D, D); } const x = cx * k, y = cy * k; ctx.save(); ctx.beginPath(); ctx.arc(x, y, D / 2, 0, TAU); ctx.clip(); ctx.drawImage(lens, x - D / 2, y - D / 2); ctx.restore(); ctx.save(); ctx.scale(k, k); const L = P.load[3]; ctx.lineWidth = 5; ctx.strokeStyle = '#fff6ec'; ctx.beginPath(); ctx.arc(cx, cy, D0 / 2, 0, TAU); ctx.stroke(); ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.strokeStyle = '#c2372a'; if (L > .02){ ctx.beginPath(); ctx.arc(cx, cy, D0 / 2, PI * .5 - PI * L * .98, PI * .5 + PI * L * .98); ctx.stroke(); }
     // 足の幅を測る矢印。白い点線は、重さがのっていない時の幅
     const fb = Q.B[16 + 15 + 4], pr = (a) => { const v = new T.Vector3(...a).project(c2); return cx + v.x * D0 / 2; }, rt = v3.norm([3.2, 0, -1.15]), mid = v3.mix(fb.a, fb.b, .5), wd = (r0) => [pr(v3.add(mid, v3.mul(rt, -r0))), pr(v3.add(mid, v3.mul(rt, r0)))], a = wd(fb.ra * 1.13), b = wd(.132 * .8 * 1.13), yy = cy + D0 * .33; ctx.lineWidth = 1.5; ctx.strokeStyle = '#7a4030'; ctx.setLineDash([3, 3]); for (const x of b){ ctx.beginPath(); ctx.moveTo(x, yy - D0 * .13); ctx.lineTo(x, yy + 9); ctx.stroke(); } ctx.setLineDash([]); ctx.strokeStyle = ctx.fillStyle = '#c2372a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(a[0], yy); ctx.lineTo(a[1], yy); ctx.stroke(); for (const [x, s] of [[a[0], -1], [a[1], 1]]){ ctx.beginPath(); ctx.moveTo(x + s * 7, yy); ctx.lineTo(x - s * 2, yy - 6); ctx.lineTo(x - s * 2, yy + 6); ctx.fill(); }
     say(ctx, S, L > .5 ? '重さがのる：足の裏が広がる' : '足が上がる：細くなって、ぬける', narrow ? '' : '丸い窓は手前の前足。赤い輪は、のっている重さ', '#3c211a'); ctx.restore(); };
-}, { cam:[3.0, .72, 5.6], target:[.32, .83, 0], fov:20, fit:1.7, env:.5, sun:2.7, sunColor:0xffdcc0, sunAt:[-1.5, 4, 3.6], shadow:2.6, orbit:false, cls:'mx-c-walk-t', bg:'linear-gradient(#b9c4d2 0%, #ecd6cb 52%)', still:1.35, label:'赤い土の上をゆっくり歩くゾウ。丸い窓の中で、足の裏が重さで広がり、上がると細くなる' });
+}, { cam:[3.0, .72, 5.6], target:[.32, .83, 0], fov:20, fit:1.7, env:.5, sun:2.7, sunColor:0xffdcc0, sunAt:[-1.5, 4, 3.6], shadow:2.6, orbit:false, cls:'mx-c-walk-t', bg:'linear-gradient(#b9c4d2 0%, #ecd6cb 52%)', still:2.2, label:'赤い土の上をゆっくり歩くゾウ。丸い窓の中で、足の裏が重さで広がり、上がると細くなる' });
 
 /* ---------- 2D：太さの変わる曲線の肉付け ----------
    pts:[[x, y, 左の太さ, 右の太さ], …] をなめらかな曲線でつなぎ、両側へふくらませた形を返す。関節で折れない */
 const flesh = (pts, n = 7) => { const o = [], N = pts.length, P = (i) => pts[clamp(i, 0, N - 1)], cr = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t); for (let i = 0; i < N - 1; i++) for (let j = 0; j < n + (i === N - 2 ? 1 : 0); j++){ const t = j / n, a = P(i - 1), b = P(i), c = P(i + 1), d = P(i + 2); o.push([cr(a[0], b[0], c[0], d[0], t), cr(a[1], b[1], c[1], d[1], t), Math.max(0, cr(a[2], b[2], c[2], d[2], t)), Math.max(0, cr(a[3] ?? a[2], b[3] ?? b[2], c[3] ?? c[2], d[3] ?? d[2], t))]); }
   o.forEach((q, i) => { const a = o[Math.max(0, i - 1)], b = o[Math.min(o.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; q.push(-(b[1] - a[1]) / l, (b[0] - a[0]) / l); }); return o; };
 // 肉付けの輪かくを path に足す（端は丸い）
-const outline = (g, o) => { const n = o.length, a = o[0], b = o[n - 1]; g.moveTo(a[0] + a[4] * a[2], a[1] + a[5] * a[2]); for (let i = 1; i < n; i++) g.lineTo(o[i][0] + o[i][4] * o[i][2], o[i][1] + o[i][5] * o[i][2]); const cap = (q, s, r1, r2) => { const r = (r1 + r2) / 2, ang = Math.atan2(q[5] * s, q[4] * s); for (let k = 1; k < 10; k++){ const c = ang - k / 10 * PI, rr = lerp(r1, r2, k / 10); g.lineTo(q[0] + Math.cos(c) * rr, q[1] + Math.sin(c) * rr); } }; cap(b, 1, b[2], b[3]); for (let i = n - 1; i >= 0; i--) g.lineTo(o[i][0] - o[i][4] * o[i][3], o[i][1] - o[i][5] * o[i][3]); cap(a, -1, a[3], a[2]); g.closePath(); };
+const outline = (g, o, f = 1) => { const n = o.length, a = o[0], b = o[n - 1], cap = (q, s, r1, r2) => { const ang = Math.atan2(q[5] * s, q[4] * s), m = r1 + r2 < 14 ? 5 : 10; for (let k = 1; k < m; k++){ const c = ang - k / m * PI, rr = lerp(r1, r2, k / m); g.lineTo(q[0] + Math.cos(c) * rr, q[1] + Math.sin(c) * rr); } }; g.moveTo(a[0] + a[4] * a[2] * f, a[1] + a[5] * a[2] * f); for (let i = 1; i < n; i++){ const q = o[i], r = q[2] * f; g.lineTo(q[0] + q[4] * r, q[1] + q[5] * r); } cap(b, 1, b[2] * f, b[3] * f); for (let i = n - 1; i >= 0; i--){ const q = o[i], r = q[3] * f; g.lineTo(q[0] - q[4] * r, q[1] - q[5] * r); } cap(a, -1, a[3] * f, a[2] * f); g.closePath(); };
 // 肉の流れに沿った彫り跡。off：-1〜1（太さに対する位置）、t0〜t1：長さの範囲
 const carve = (g, o, off, t0, t1, w) => { const n = o.length - 1, i0 = Math.round(t0 * n), i1 = Math.round(t1 * n), L = [], R = []; for (let i = i0; i <= i1; i++){ const q = o[i], u = (i - i0) / Math.max(1, i1 - i0), r = off > 0 ? q[2] : q[3], x = q[0] + q[4] * r * off, y = q[1] + q[5] * r * off, k = w * Math.pow(Math.sin(PI * Math.min(1, u * .96 + .02)), .7); L.push([x + q[4] * k, y + q[5] * k]); R.push([x - q[4] * k, y - q[5] * k]); } g.beginPath(); L.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); R.reverse().forEach(p => g.lineTo(...p)); g.fill(); };
 
@@ -341,20 +342,20 @@ items.gecko = (el) => MX.view2(el, (S) => {
   const TL = 640, dr = document.createElement('canvas'); dr.width = dr.height = TL; { const c = dr.getContext('2d'); for (let i = 0; i < 260; i++){ const x = r() * TL, y = r() * TL, q = 1 + Math.pow(r(), 5) * 11, sx = .85 + r() * .3; for (const dx of [-TL, 0, TL]) for (const dy of [-TL, 0, TL]){ const X = x + dx, Y = y + dy; if (X < -20 || Y < -20 || X > TL + 20 || Y > TL + 20) continue; const k = c.createLinearGradient(X, Y - q, X, Y + q); k.addColorStop(0, 'rgba(38,84,74,.5)'); k.addColorStop(.6, 'rgba(210,236,226,.35)'); k.addColorStop(1, 'rgba(255,255,255,.85)'); c.fillStyle = k; c.beginPath(); c.ellipse(X, Y, q * sx, q, 0, 0, TAU); c.fill(); if (q > 3){ c.fillStyle = 'rgba(255,255,255,.95)'; c.beginPath(); c.arc(X - q * .3, Y - q * .42, q * .17, 0, TAU); c.fill(); } } } }
   let u = .1, X = 0; S.sim = (dt) => { u += dt / GK.T; X += dt / GK.T * GK.st; };
   // 立体に見せる：同じ形を少しずつ細くしながら、ふちの色から腹の色へ重ねる
-  const round = (pts, c0, c1, n = 7, m = 6, sh = [0, 0]) => { for (let k = 0; k < m; k++){ const f = 1 - Math.pow(k / m, 1.35) * .95, o = flesh(pts.map(p => [p[0] + sh[0] * k * p[2], p[1] + sh[1] * k * p[2], p[2] * f, (p[3] ?? p[2]) * f]), n); g.fillStyle = mixc(c0, c1, k / (m - 1)); g.beginPath(); outline(g, o); g.fill(); } };
+  const cols = new Map(), shades = (c0, c1, m) => { const k = c0 + c1 + m; if (!cols.has(k)) cols.set(k, [...Array(m)].map((_, i) => mixHex(c0, c1, i / (m - 1)))); return cols.get(k); }, round = (pts, c0, c1, n = 7, m = 6) => { const o = flesh(pts, n), C = shades(c0, c1, m); for (let k = 0; k < m; k++){ g.fillStyle = C[k]; g.beginPath(); outline(g, o, 1 - Math.pow(k / m, 1.35) * .95); g.fill(); } };
   const PH = [0, .5, .5, 0], TOE = [[-1.95, .8], [-.95, .98], [-.1, 1.06], [.72, 1], [1.6, .84]];   // 左後・左前・右後・右前
   const spine = (s, a) => { const k = a * 1.05, y = .5 * k * s * s - k * .03, A = k * s; return [s * (1 - .1 * k * k), y, A]; };
   const pose = () => { const a = .62 * Math.cos((u - .03) * TAU), L = []; for (let i = 0; i < 4; i++){ const hind = i % 2 === 0, sd = i < 2 ? -1 : 1, w0 = mod(u - PH[i], 1), f = geckoFoot(w0), [jx, jy, ja] = spine(hind ? -.27 : .21, a), c0 = hind ? -.25 : .32, tr = GK.st * GK.du; let q, lift = 0; if (w0 < GK.du) q = lerp(.5, -.5, w0 / GK.du); else { const v = (w0 - GK.du) / (1 - GK.du); q = lerp(-.5, .5, ease.inOutSine(v)); lift = Math.sin(PI * v); }
       const fx = c0 + q * tr, fy = sd * (.285 - (hind ? 0 : .01) - lift * .035), J = [jx + Math.cos(ja + PI / 2) * sd * .07, jy + Math.sin(ja + PI / 2) * sd * .07], ang = hind ? sd * 1.35 : sd * .62, wr = [fx - Math.cos(ang) * .045, fy - Math.sin(ang) * .045], k = ik2(J[0], J[1], wr[0], wr[1], hind ? .165 : .14, hind ? .165 : .145, hind ? sd : -sd); L.push({ hind, sd, w:w0, ...f, lift, J, E:[k.ax, k.ay], W:[k.x, k.y], P:[fx, fy], ang:ang + (f.on ? 0 : sd * -lift * .35) }); } return { a, L }; };
-  const px = (p) => [p[0] * K, p[1] * K], foot = (l) => { const [x, y] = px(l.P), R = K * (l.hind ? .1 : .094) * (1 + l.lift * .1), glueC = '#fff8ea'; for (const [da, len] of TOE){ const a = l.ang + da * l.sd * (l.hind ? 1 : .92), pl = l.c, n = 9, L = R * len, pts = []; // めくれた所は、向こうへ反るので、短く・暗く見える
+  const px = (p) => [p[0] * K, p[1] * K], foot = (l) => { const [x, y] = px(l.P), R = K * (l.hind ? .1 : .094) * (1 + l.lift * .1), glueC = '#fff8ea'; for (const [da, len] of TOE){ const a = l.ang + da * l.sd * (l.hind ? 1 : .92), pl = l.c, n = 6, L = R * len, pts = []; // めくれた所は、向こうへ反るので、短く・暗く見える
       const vis = L * (1 - pl * .52), ca = Math.cos(a), sa = Math.sin(a); for (let i = 0; i <= n; i++){ const t = i / n, d = R * .12 + vis * t, rad = R * lerp(.085, t > .42 ? .165 : .1, Math.sin(PI * clamp((t - .3) / .75))) * (1 - pl * .18); pts.push([x + ca * d, y + sa * d, Math.max(rad, R * .05)]); }
-      round(pts, mixH('#8a5a44', '#6d5148', pl), mixH('#efcdb0', '#b08f7e', pl * .8), 2, 4); if (pl < .98 || l.on){ const cut = 1 - pl; g.lineCap = 'round'; for (let i = 0; i < 9; i++){ const t = .36 + i / 8 * .58, on = t < .36 + .6 * cut && l.on, d = R * .12 + vis * t, q = R * .135 * Math.sin(PI * clamp((t - .27) / .8)); g.strokeStyle = on ? glueC : 'rgba(90,60,50,.35)'; g.lineWidth = on ? R * .044 : 1; g.beginPath(); g.moveTo(x + ca * d - sa * q, y + sa * d + ca * q); g.quadraticCurveTo(x + ca * (d + R * .03), y + sa * (d + R * .03), x + ca * d + sa * q, y + sa * d - ca * q); g.stroke(); } if (l.on && pl > .02 && pl < .98){ const d = R * .12 + vis * (.36 + .6 * cut), q = R * .2; g.strokeStyle = '#e2502b'; g.lineWidth = Math.max(2.2, R * .06); g.beginPath(); g.moveTo(x + ca * d - sa * q, y + sa * d + ca * q); g.lineTo(x + ca * d + sa * q, y + sa * d - ca * q); g.stroke(); } } }
+      { const z = Math.round(pl * 8) / 8; round(pts, mixH('#8a5a44', '#6d5148', z), mixH('#efcdb0', '#b08f7e', z * .8), 1, 3); } if (pl < .98 || l.on){ const cut = 1 - pl; g.lineCap = 'round'; for (const pass of [0, 1]){ g.strokeStyle = pass ? glueC : 'rgba(90,60,50,.35)'; g.lineWidth = pass ? R * .044 : 1; g.beginPath(); let any = 0; for (let i = 0; i < 9; i++){ const t = .36 + i / 8 * .58, on = t < .36 + .6 * cut && l.on; if (on !== !!pass) continue; any = 1; const d = R * .12 + vis * t, q = R * .135 * Math.sin(PI * clamp((t - .27) / .8)); g.moveTo(x + ca * d - sa * q, y + sa * d + ca * q); g.quadraticCurveTo(x + ca * (d + R * .03), y + sa * (d + R * .03), x + ca * d + sa * q, y + sa * d - ca * q); } if (any) g.stroke(); } if (l.on && pl > .02 && pl < .98){ const d = R * .12 + vis * (.36 + .6 * cut), q = R * .2; g.strokeStyle = '#e2502b'; g.lineWidth = Math.max(2.2, R * .06); g.beginPath(); g.moveTo(x + ca * d - sa * q, y + sa * d + ca * q); g.lineTo(x + ca * d + sa * q, y + sa * d - ca * q); g.stroke(); } } }
     round([[x - Math.cos(l.ang) * R * .3, y - Math.sin(l.ang) * R * .3, R * .2], [x, y, R * .25], [x + Math.cos(l.ang) * R * .16, y + Math.sin(l.ang) * R * .16, R * .2]], '#8a5a44', '#f2d6bd', 4, 5); }, mixH = (a, b, t) => { const p = (c) => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(lerp(v, B[i], clamp(t))).toString(16).padStart(2, '0')).join(''); };
   // 横から見た指。先からそり返り、毛と面の角度が30度をこえた所で、はずれる
   const side = (cx, cy, R, l) => { const c = l.on ? l.c : 1, by = cy + R * .42, x0 = cx - R * .78, L = R * 1.36, hair = R * .15, gone = l.on ? 0 : Math.min(1, l.lift * 1.6); g.save(); g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.clip(); g.fillStyle = '#f7f1e4'; g.fillRect(cx - R, cy - R, R * 2, R * 2); g.fillStyle = '#a9cfc2'; g.fillRect(cx - R, by, R * 2, R); g.fillStyle = '#d8ece3'; g.fillRect(cx - R, by, R * 2, R * .05); g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 2; for (let i = 0; i < 4; i++){ g.beginPath(); g.moveTo(cx - R * .7 + i * R * .42, by + R * .46); g.lineTo(cx - R * .55 + i * R * .42, by + R * .16); g.stroke(); }
     const n = 46, P = [], lift = gone * R * .3, sF = 1 - c * .66; let x = x0 - R * .3, y = by - hair * .62 - lift, a = 0; const d = (L + R * .3) / n, bend = 1.02 + c * .35; for (let i = 0; i <= n; i++){ const s = (i * d - R * .3) / L; P.push([x, y, a, s]); if (s > sF * .98) a = Math.min(a + d / (R * .34) * bend, 2.75); x += Math.cos(a) * d; y -= Math.sin(a) * d; }
     // 毛
-    let fr0 = null; for (let i = 6; i <= n; i++){ const [X0, Y0, A, s] = P[i]; if (s < .06) continue; for (const o of [0, .5]){ const X1 = X0 + d * o * Math.cos(A), Y1 = Y0 - d * o * Math.sin(A), touch = l.on && s <= sF + .03, bx = touch ? X1 - hair * .72 : X1 + Math.sin(A) * hair * .7 - Math.cos(A) * hair * .45, byy = touch ? by : Y1 + Math.cos(A) * hair * .7 + Math.sin(A) * hair * .45; g.strokeStyle = touch ? '#e2502b' : '#b58d74'; g.lineWidth = touch ? 2 : 1.4; g.beginPath(); g.moveTo(X1, Y1); g.quadraticCurveTo(lerp(X1, bx, .35), lerp(Y1, byy, .7), bx, byy); g.stroke(); if (touch) fr0 = [bx, by]; } }
+    let fr0 = null; for (const pass of [0, 1]){ g.strokeStyle = pass ? '#e2502b' : '#b58d74'; g.lineWidth = pass ? 3 : 2; g.beginPath(); for (let i = 6; i <= n; i++){ const [X0, Y0, A, s] = P[i]; if (s < .06) continue; const touch = l.on && s <= sF + .03; if (touch !== !!pass) continue; for (const o of [0]){ const X1 = X0 + d * o * Math.cos(A), Y1 = Y0 - d * o * Math.sin(A), bx = touch ? X1 - hair * .72 : X1 + Math.sin(A) * hair * .7 - Math.cos(A) * hair * .45, byy = touch ? by : Y1 + Math.cos(A) * hair * .7 + Math.sin(A) * hair * .45; g.moveTo(X1, Y1); g.quadraticCurveTo(lerp(X1, bx, .35), lerp(Y1, byy, .7), bx, byy); if (touch) fr0 = [bx, by]; } } g.stroke(); }
     round(P.filter((_, i) => i % 3 === 0 || i === n).map(([X, Y, A, s]) => { const t = R * lerp(.15, .075, clamp(s)); return [X - Math.sin(A) * t, Y - Math.cos(A) * t, t, t]; }), '#8a5a44', '#f0cfb3', 3, 6);
     { const e = P[n], t = R * .07, ex = e[0] - Math.sin(e[2]) * t, ey = e[1] - Math.cos(e[2]) * t; g.strokeStyle = '#4a342b'; g.lineWidth = 3.2; g.lineCap = 'round'; g.beginPath(); g.moveTo(ex, ey); g.quadraticCurveTo(ex + Math.cos(e[2] + .5) * R * .08, ey - Math.sin(e[2] + .5) * R * .08, ex + Math.cos(e[2] - .1) * R * .15, ey - Math.sin(e[2] - .1) * R * .15); g.stroke(); }
     if (fr0 && c > .04){ const q = R * .42; g.fillStyle = 'rgba(37,86,78,.22)'; g.beginPath(); g.moveTo(...fr0); g.arc(fr0[0], fr0[1], q, -PI / 6, 0); g.closePath(); g.fill(); g.strokeStyle = '#1f4f47'; g.lineWidth = 2; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(...fr0); g.lineTo(fr0[0] + Math.cos(PI / 6) * q * 1.15, fr0[1] - Math.sin(PI / 6) * q * 1.15); g.stroke(); g.setLineDash([]); } g.restore(); g.strokeStyle = '#fffaf0'; g.lineWidth = 5; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.stroke();
@@ -362,13 +363,13 @@ items.gecko = (el) => MX.view2(el, (S) => {
   S.frame = () => { g.imageSmoothingEnabled = true; g.drawImage(bg, 0, 0, w, h); const dx = -X * K * Math.cos(TH), dy = X * K * Math.sin(TH), sx = mod(dx, TL) - TL, sy = mod(dy, TL) - TL; for (let x = sx; x < w; x += TL) for (let y = sy; y < h; y += TL) g.drawImage(dr, Math.round(x), Math.round(y));
     const { a, L } = pose(); g.save(); g.translate(ox, oy); g.rotate(-TH); const D = ['#7d5242', '#f4dcc4'];
     // 尾
-    const tl = []; let q = spine(-.27, a), A = q[2] + PI, x = q[0], y = q[1]; for (let i = 0; i < 9; i++){ const t = i / 8; tl.push([x * K, y * K, K * (i === 0 ? .062 : lerp(.06, .006, Math.pow(t, .8)))]); const d = .1; x += Math.cos(A) * d; y += Math.sin(A) * d; A += .26 * Math.cos((u - .16 - i * .055) * TAU) * (narrow ? .8 : 1); } round(tl, ...D, 6, 7); g.strokeStyle = 'rgba(125,82,66,.4)'; g.lineWidth = 1.4; for (let i = 1; i < 26; i++){ const f = i / 26 * 8, j = Math.min(7, f | 0), v = f - j, p0 = tl[j], p1 = tl[j + 1], X0 = lerp(p0[0], p1[0], v), Y0 = lerp(p0[1], p1[1], v), rr = lerp(p0[2], p1[2], v) * .8, an = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]); g.beginPath(); g.moveTo(X0 - Math.sin(an) * rr, Y0 + Math.cos(an) * rr); g.lineTo(X0 + Math.sin(an) * rr, Y0 - Math.cos(an) * rr); g.stroke(); }
+    const tl = []; let q = spine(-.27, a), A = q[2] + PI, x = q[0], y = q[1]; for (let i = 0; i < 9; i++){ const t = i / 8; tl.push([x * K, y * K, K * (i === 0 ? .062 : lerp(.06, .006, Math.pow(t, .8)))]); const d = .1; x += Math.cos(A) * d; y += Math.sin(A) * d; A += .26 * Math.cos((u - .16 - i * .055) * TAU) * (narrow ? .8 : 1); } round(tl, ...D, 5, 5); g.strokeStyle = 'rgba(125,82,66,.4)'; g.lineWidth = 1.4; g.beginPath(); for (let i = 1; i < 26; i++){ const f = i / 26 * 8, j = Math.min(7, f | 0), v = f - j, p0 = tl[j], p1 = tl[j + 1], X0 = lerp(p0[0], p1[0], v), Y0 = lerp(p0[1], p1[1], v), rr = lerp(p0[2], p1[2], v) * .8, an = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]); g.moveTo(X0 - Math.sin(an) * rr, Y0 + Math.cos(an) * rr); g.lineTo(X0 + Math.sin(an) * rr, Y0 - Math.cos(an) * rr); } g.stroke();
     // 脚と足
-    L.forEach(l => { foot(l); const J = px(l.J), E = px(l.E), W = px(l.W), P = px(l.P), t = l.hind ? 1.12 : 1; round([[J[0], J[1], K * .056 * t], [lerp(J[0], E[0], .55), lerp(J[1], E[1], .55), K * .05 * t], [E[0], E[1], K * .037 * t], [lerp(E[0], W[0], .5), lerp(E[1], W[1], .5), K * .035 * t], [W[0], W[1], K * .022], [P[0], P[1], K * .02]], ...D, 6, 6); });
+    L.forEach(l => { foot(l); const J = px(l.J), E = px(l.E), W = px(l.W), P = px(l.P), t = l.hind ? 1.12 : 1; round([[J[0], J[1], K * .056 * t], [lerp(J[0], E[0], .55), lerp(J[1], E[1], .55), K * .05 * t], [E[0], E[1], K * .037 * t], [lerp(E[0], W[0], .5), lerp(E[1], W[1], .5), K * .035 * t], [W[0], W[1], K * .022], [P[0], P[1], K * .02]], ...D, 5, 5); });
     // 胴・首・頭
     const at2 = (s, wd) => { const [bx, by] = spine(s, a); return [bx * K, by * K, wd * K]; }, body = [[-.33, .05], [-.27, .078], [-.16, .098], [-.02, .112], [.11, .102], [.2, .083]].map(v => at2(...v)); const [nx, ny, nA] = spine(.2, a), hA = nA * .35, hp = (d, wd) => [(nx + Math.cos(hA) * d) * K, (ny + Math.sin(hA) * d) * K, wd * K]; const all = [...body, hp(.075, .066), hp(.135, .083), hp(.19, .092), hp(.25, .075), hp(.305, .047), hp(.335, .026)];
     for (const s of [-1, 1]){ const e = hp(.225, 0), ex = e[0] - Math.sin(hA) * s * K * .076, ey = e[1] + Math.cos(hA) * s * K * .076; g.fillStyle = '#7d5242'; g.beginPath(); g.arc(ex, ey, K * .034, 0, TAU); g.fill(); g.fillStyle = '#d99a3a'; g.beginPath(); g.arc(ex, ey, K * .026, 0, TAU); g.fill(); g.fillStyle = '#1d120d'; g.beginPath(); g.ellipse(ex, ey, K * .02, K * .007, hA, 0, TAU); g.fill(); }
-    round(all, ...D, 8, 9); const o = flesh(all, 8); g.lineCap = 'round'; for (let i = 4; i < o.length - 26; i += 2){ const p = o[i], k = .72, bow = K * .012; g.strokeStyle = 'rgba(150,102,80,.26)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(p[0] + p[4] * p[2] * k, p[1] + p[5] * p[2] * k); g.quadraticCurveTo(p[0] + p[5] * bow, p[1] - p[4] * bow, p[0] - p[4] * p[2] * k, p[1] - p[5] * p[2] * k); g.stroke(); } g.fillStyle = 'rgba(214,112,52,.55)'; for (let i = 2; i < o.length - 12; i++) for (const s of [-1, 1]){ const n = Math.sin(i * 12.9 + s * 4) * .5 + .5; if (n < .35) continue; const p = o[i], k = .6 + n * .3; g.beginPath(); g.arc(p[0] + p[4] * p[2] * k * s, p[1] + p[5] * p[2] * k * s, K * (.004 + n * .006), 0, TAU); g.fill(); }
+    round(all, ...D, 7, 7); const o = flesh(all, 8); g.lineCap = 'round'; g.strokeStyle = 'rgba(150,102,80,.26)'; g.lineWidth = 1.2; g.beginPath(); for (let i = 4; i < o.length - 26; i += 2){ const p = o[i], k = .72, bow = K * .012; g.moveTo(p[0] + p[4] * p[2] * k, p[1] + p[5] * p[2] * k); g.quadraticCurveTo(p[0] + p[5] * bow, p[1] - p[4] * bow, p[0] - p[4] * p[2] * k, p[1] - p[5] * p[2] * k); } g.stroke(); g.fillStyle = 'rgba(214,112,52,.55)'; g.beginPath(); for (let i = 2; i < o.length - 12; i++) for (const s of [-1, 1]){ const n = Math.sin(i * 12.9 + s * 4) * .5 + .5; if (n < .35) continue; const p = o[i], k = .6 + n * .3, x = p[0] + p[4] * p[2] * k * s, y = p[1] + p[5] * p[2] * k * s, q = K * (.004 + n * .006); g.moveTo(x + q, y); g.arc(x, y, q, 0, TAU); } g.fill();
     // 口もとの線
     g.strokeStyle = 'rgba(125,82,66,.75)'; g.lineWidth = 2; const jw = (d, k) => { const c = hp(d, 0); return [c[0] - Math.sin(hA) * k * K, c[1] + Math.cos(hA) * k * K]; }; g.beginPath(); g.moveTo(...jw(.17, -.07)); g.quadraticCurveTo(...jw(.27, -.05), ...jw(.318, 0)); g.quadraticCurveTo(...jw(.27, .05), ...jw(.17, .07)); g.stroke(); g.restore();
     // 拡大窓は、右の前足の指
@@ -502,16 +503,189 @@ items.dove = (el) => { let st = null; const stop = MX.view2(el, (S) => {
 }, { cls:'mx-c-walk-t', bg:'#f3b9a6', still:2.0, label:'ハトが歩く。頭は1か所に止まり、体が追いつくと前へ飛び出す。下の図で、頭の跡が階段になる' });
 st = MX.panel(el, [['m', '頭', ['止めて歩く（本物）', '止めずに歩く'], 0]], () => {}); return stop; };
 
-TABS.push({ id:'walk', label:'歩く・走る', icon:'◠', lead:'', sections:[
-{ title:'仮', layout:'cards lg', items:[
-{ name:'チーターの背骨', en:'Cheetah', wide:true, h:400, init:items.cheetah, tags:['3D'], desc:'', recipe:[], reduce:'', prompt:'', code:'' },
-{ name:'猫の空中ひねり', en:'Cat', wide:true, h:440, init:items.cat, tags:['3D'], desc:'', recipe:[], reduce:'', prompt:'', code:'' },
-{ name:'犬の身ぶるい', en:'Dog', wide:true, h:420, init:items.dog, tags:['3D'], desc:'', recipe:[], reduce:'', prompt:'', code:'' },
-{ name:'ゾウの重さ', en:'Elephant', wide:true, h:440, init:items.elephant, tags:['3D'], desc:'', recipe:[], reduce:'', prompt:'', code:'' },
-{ name:'馬の足並み', en:'Horse', wide:true, h:480, init:items.horse, tags:['2D'], desc:'', recipe:[], reduce:'', prompt:'', code:'' },
-{ name:'ヤモリの指', en:'Gecko', wide:true, h:430, init:items.gecko, tags:['2D'], desc:'', recipe:[], reduce:'', prompt:'', code:'' },
-{ name:'カンガルーの腱', en:'Kangaroo', wide:true, h:460, init:items.roo, tags:['SVG'], desc:'', recipe:[], reduce:'', prompt:'', code:'' },
-{ name:'人の歩き：逆さの振り子', en:'Walking', wide:true, h:460, init:items.man, tags:['SVG'], desc:'', recipe:[], reduce:'', prompt:'', code:'' },
-{ name:'ハトの首', en:'Pigeon', wide:true, h:450, init:items.dove, tags:['SVG'], desc:'', recipe:[], reduce:'', prompt:'', code:'' },
-] }] });
+const K = (name, en, key, h, tags, x) => ({ name, en, wide:true, h, init:items[key], tags, ...x });
+const run = [
+K('馬の足並み', 'Horse gaits', 'horse', 480, ['2D', '版画', '歩き方', '音あり'], {
+  desc:'馬が、歩く → 速歩（はやあし） → 駆け足 → 襲歩（しゅうほ）と、足の順番を切りかえます。下の譜面には、どの足がいつ着いているかが帯で流れ、4本とも浮いた間は黄色になります。足の多い生き物や、行進・リズムの表現に使えます。',
+  recipe:[['歩く', '左後 → 左前 → 右後 → 右前の4拍。着いている割合 62%'], ['速歩', 'ななめの2本が同時の2拍。着いている割合 38%'], ['駆け足', '後ろ1本 → ななめ2本 → 前1本の3拍。33%'], ['襲歩', '4拍で、長く浮く。23%'], ['見本の速さ', '1秒に0.52〜0.78周（実際の約2分の1〜3分の1）'], ['切りかえ', '6秒ごと、0.9秒かけて混ぜる'], ['色', '紙 #f0e6d0・墨 #25313a・朱 #cf432a・黄土 #e2a93b']],
+  reduce:'速歩に変わった直後の1枚で止めます。足音は、ボタンを押したときだけ鳴ります。',
+  prompt:`横から見た馬が、その場で歩き続ける動画を canvas 2D で作ってください。版画のような見た目です。
+・紙の色 #f0e6d0、馬は墨色 #25313a の1つながりの影絵。筋肉の流れに沿って、紙の色の細い彫り跡を入れる。向こう側の足は灰色 #8b8f86。後ろに朱の丸い日と、彫り跡のある丘。丘は足元の22%の速さで流す。
+・足は、着いている間は地面と同じ速さで後ろへまっすぐ動かす（すべらせない）。離れたら、手首と足首を折りたたみながら前へ戻す。ひざ・足首の位置は、足先の位置から逆算する。
+・1周の中で足が着く時刻（左後・左前・右後・右前）と、着いている割合：歩く 0 / .25 / .5 / .75 で62%、速歩 0 / .5 / .5 / 0 で38%、駆け足 .27 / .52 / 0 / .27 で33%、襲歩 .13 / .5 / 0 / .36 で23%。
+・速さは1秒に0.52、0.78、0.66、0.72周。6秒ごとに次の足並みへ、0.9秒かけて数値を混ぜて切りかえる。
+・着いた瞬間、ひづめを朱 #cf432a にして、足元に短い線を左右3本ずつ散らす。
+・下に4段の譜面を置く。右端が今で、着いている間だけ朱の帯がのびて左へ流れる。4本とも浮いた間は、黄土色 #e2a93b の縦の帯を通し、地面のすぐ下も同じ色に光らせる。
+・歩くときは首が大きくうなずき、襲歩では首を前へ倒す。尾は付け根だけを体に付けて、風で後ろへなびかせる。`,
+  code:`// 足 i が、1周 u（0〜1）のどこにいるか
+const w = (u - gait.land[i] + 1) % 1;
+if (w < gait.duty) {                       // 着いている：地面と同じ速さで後ろへ
+  foot.x = front - gait.stride * w;
+  foot.y = 0;
+} else {                                   // 浮いている：弧をえがいて前へ
+  const q = (w - gait.duty) / (1 - gait.duty);
+  foot.x = back + (front - back) * easeInOut(q);
+  foot.y = gait.lift * Math.sin(Math.PI * q);
+}` }),
+K('チーターの背骨', 'Cheetah spine', 'cheetah', 400, ['3D', '走る', 'スローモーション'], {
+  desc:'足の速さのひみつは、背骨です。丸めると4本の足が体の下に集まり、反らすと前と後ろへ大きく開きます。背中の線が、丸い時は赤、反った時は青に変わります。勢いのある走り、ばねのある動きの手本になります。',
+  recipe:[['1周', 'ゆっくり 0.24周／秒 → 速く 2.6周／秒'], ['繰り返し', '10秒（0〜5.4秒はゆっくり、6.4〜8.6秒は速い）'], ['足の順', '左前 → 左後 → 右後 → 右前'], ['着いている割合', '1本につき17%'], ['背中の線', '丸い時 赤 #d8311c・反った時 青緑 #0f6f86'], ['画面', '望遠（画角16.5度）で、真横に近い向き']],
+  reduce:'背骨の形がよく分かる1枚で止めます。',
+  prompt:`three.js で、草原を真横へ走るチーターを作ってください。
+・体は、骨を1枚の皮で包んだ、なめらかな1つの形にする（丸や棒をつないだ形にしない）。黄土色の毛に黒い点の模様、腹は白、長い尾。空は #f6d79c から #e9b46c への夕方の色。望遠レンズ（画角16.5度）で体を大きく写す。
+・主役は背骨。1周の中で「丸める → 反る」を2回くり返す。丸めた時は4本の足が体の下で交差し、反った時は前足と後ろ足が前後へいちばん遠くへのびる。頭の高さと向きは、できるだけ変えない。
+・足が着くのは1周の17%だけ。着く時刻は、左前 0.1、左後 0.475、右後 0.565、右前 0。着いている足は地面と同じ速さで動かし、すべらせない。
+・背中に沿って線を引き、丸いほど赤 #d8311c、反るほど青緑 #0f6f86 にする。
+・10秒の繰り返し。はじめの5.4秒は1秒に0.24周のスローモーション、1秒かけて加速し、2.2秒間は1秒に2.6周、また遅くする。
+・足が着くたびに、うすい土ぼこりを後ろへ飛ばす。尾は体の動きに少し遅れて揺れる。`,
+  code:`// 背骨の曲がり：1周で2回、丸まって反る
+const bend = Math.sin(2 * 2 * Math.PI * u);   // ＋で丸い、−で反る
+spine.forEach((joint, i) => joint.angle = bend * weight[i]);
+// 丸いほど赤、反るほど青
+line.color.lerpColors(blue, red, (bend + 1) / 2);` }),
+K('カンガルーの腱', 'Kangaroo tendon', 'roo', 460, ['SVG', '切り絵', '跳ぶ', 'ばね'], {
+  desc:'着地すると足首が曲がり、かかとの後ろの腱（けん）がのびて力をためます。その力が戻って、次の一歩を押し出します。速さを変えても、1秒の回数は同じで、1回で進む長さだけが変わります。ためて放す動きの手本です。',
+  recipe:[['1回', '1.1秒（実際は1秒に約2.5回。約2.7分の1の速さ）'], ['1回で進む長さ', '1.2m ／ 2.0m ／ 3.1m'], ['着いている割合', 'ゆっくり 48%・ふつう 38%・はやい 30%'], ['腱', 'ゆるむと細い波 #e0a23c、のびると太い直線 #ffe14d'], ['尾', 'けり出しで低く、着地の少し前で高い'], ['色', '夜空 #3a2346・砂丘3枚・地面 #ee8a4a']],
+  reduce:'腱がのびきった瞬間の1枚で止めます。',
+  prompt:`切り絵のような SVG で、横へ跳び続けるカンガルーを作ってください。
+・夜空 #3a2346、月 #f4e3b8、紫から赤への砂丘3枚（#5e2b52、#8c3350、#bf4646）、地面 #ee8a4a。どの紙も、こい紫の影を右下に5px ずらして重ね、紙の厚みを出す。
+・カンガルーはクリーム色 #f8dfbb の1つながりの形。尾・胴・首・頭は1本の曲線に太さを付けて作る。手前の足は別の紙 #efc296。
+・1回跳ぶのに1.1秒。そのうち38%が着いている時間、残りは放物線で浮く。着いている間、腰は沈んで戻る。足先は地面から動かさない。
+・かかとからふくらはぎに、腱を1本引く。着いている間に、足首が曲がるほど、波打つ細い線（#e0a23c、約6px）から、まっすぐで太い線（#ffe14d、約15px）に変える。のびきった時に短い光の線を6本出す。けり出しに合わせて元へ戻す。
+・尾は、けり出しの時にいちばん低く、着地の少し前にいちばん高い。先のほうほど遅れて動かす。耳と前足は、体の上下に遅れて揺れる。
+・足あとを地面に残し、前の足あとまでの長さを線と「1回で 2.0m」の文字で示す。
+・「ゆっくり・ふつう・はやい」のボタンで、1回の長さを 1.2 / 2.0 / 3.1m に変える。1.1秒の拍は変えない。`,
+  code:`const T = 1.1;                         // 拍は変えない
+const u = (time / T) % 1;
+if (u < duty) {                         // 着いている：沈んで、戻る
+  const q = u / duty;
+  hip.y = y0 - dip * Math.sin(Math.PI * q);
+  stretch = Math.sin(Math.PI * q);      // 腱ののび 0〜1
+} else {                                // 浮いている：放物線
+  const v = (u - duty) / (1 - duty);
+  hip.y = y0 + 4 * height * v * (1 - v);
+  stretch = 0;
+}
+tendon.setAttribute('stroke-width', 6 + 9 * stretch);` }),
+];
+const walk = [
+K('ゾウの重さ', 'Elephant weight', 'elephant', 440, ['3D', '歩く', '重さ'], {
+  desc:'ゾウは、いつもどれかの足を着けたまま、ゆっくり歩きます。丸い窓の中では、重さがのった足の裏が横へ広がり、上がると細くなってぬけます。大きな物や重い物を、重く見せるための手本です。',
+  recipe:[['1周', '2.9秒'], ['着いている割合', '1本につき70%（4本とも浮く時間はない）'], ['足の順', '左後 → 左前 → 右後 → 右前'], ['足の広がり', '重さがのると約1.18倍、浮くと約0.8倍'], ['丸い窓', '前足だけを追う2台目のカメラ'], ['色', '空 #b9c4d2 → #ecd6cb、赤い土']],
+  reduce:'足に重さがのって、広がった1枚で止めます。',
+  prompt:`three.js で、赤い土の上をゆっくり横へ歩くゾウを作ってください。
+・体は1枚の皮で包んだ1つの形。灰色の肌に細かいひび、鼻に横じわ、耳は大きなうすい板、牙は #eadbbd。空は上 #b9c4d2 から地平線 #ecd6cb。朝のやわらかい光。
+・1周2.9秒。左後 → 左前 → 右後 → 右前の順に、4分の1周ずつずらす。1本が着いている時間は1周の70%。4本とも浮く瞬間は作らない。
+・重さの出し方：①足はゆっくり上げ、低い弧で運ぶ ②着く直前に少し速くして、着いたら止める ③足の裏の太さを、のっている重さに合わせて 0.8倍〜1.18倍に変える ④体の上下はごく小さく、頭と鼻が少し遅れて揺れる ⑤着いた所から、低い土ぼこりが丸く広がり、足あとが残る。
+・右下に丸い窓を置き、地面すれすれの2台目のカメラで手前の前足だけを追って写す。窓のふちに、重さに合わせてのびる赤い輪 #c2372a。足の下に、今の幅を赤い矢印、重さがない時の幅を点線で示す。`,
+  code:`// 重さ：着いてすぐ増え、離れる前に減る
+const load = inStance ? smoothstep(0, .15, q) * (1 - smoothstep(.85, 1, q)) : 0;
+// 足の裏は、重さで広がり、浮くと細くなる
+foot.radius = base * (1 + 0.4 * (load - 0.55));` }),
+K('人の歩き：逆さの振り子', 'Inverted pendulum walk', 'man', 460, ['SVG', '線画', '歩く', '図解'], {
+  desc:'着いている脚を1本の棒と見ると、体はその上を弧をえがいて乗り越えます。真上でいちばん高く、いちばんおそい。次の脚へ渡す所で低く、速くなります。人やロボットを自然に歩かせたいとき、体の上下と速さを合わせる手がかりになります。',
+  recipe:[['1周（2歩）', '2.7秒（実際の2分の1よりおそい）'], ['着いている割合', '60%（両足が着く時間が10%ずつ2回）'], ['体の高さ', '脚の長さの ±3.6%。1歩に1回、上下する'], ['体の速さ', '平均から ±18%。高い時におそい'], ['腕', '反対の足と一緒に前へ'], ['色', '紙 #f5efe1・紺 #1d2f57・赤 #d23a24・青 #3f6fa8']],
+  reduce:'脚が真上に来る少し前の1枚で止めます。',
+  prompt:`方眼紙に線で描いたような SVG で、横へ歩く人の図を作ってください。人は画面の右寄りに置いたまま、紙と跡が左へ流れます。
+・紙 #f5efe1 にうすい方眼。人は紺 #1d2f57 の外側の線だけで、中は白に近い色。向こう側の手足は、うすい灰青。服や顔は、ごくかんたんに。
+・2歩で1周、2.7秒。1本の脚が着いているのは60%で、そのうち両足が着く時間が10%ずつ2回ある。かかとから着く → 足の裏全体 → つま先で離れる。着いた足はすべらせない。ひざの位置は、腰と足首から逆算する。腕は反対の足と一緒に振る。
+・腰に赤い丸 #d23a24 を置き、着いている足と赤い棒で結ぶ。これが逆さの振り子。腰は、脚が真上に来た時にいちばん高く、足を渡す時にいちばん低い（脚の長さの ±3.6%）。
+・前へ進む速さは、高い時に18%おそく、低い時に18%速くする。
+・腰の通った跡を赤い線で残し、棒の途中の向きを細い線で扇のように残す。
+・地面の下に、体の速さの青い線を、上の跡と横の位置をそろえて描く。山の所に「高い」、その真下の谷に「おそい」と書く。`,
+  code:`// 1周 u の中で、上下と速さは 1歩に1回ずつ変わる
+const a = 2 * 2 * Math.PI * (u - 0.3);     // 0.3 で脚が真上に来る
+hip.y = height + 0.036 * Math.cos(a);        // 真上で高い
+hip.x = stride * u - 0.0195 * Math.sin(a);   // 真上でおそい
+const knee = solveKnee(hip, ankle, thigh, shin);` }),
+K('ハトの首', 'Pigeon head-bobbing', 'dove', 450, ['SVG', 'ポスター', '歩く', '止める'], {
+  desc:'ハトは首を振っているのではなく、頭を1か所に止めています。体が追いつくと、ひと息で頭を前へ出し、また止めます。下の図では、体の線はまっすぐ、頭の線は階段になります。「止める」と「進む」を分けるだけで、動きに表情が出ます。',
+  recipe:[['1歩', '0.8秒'], ['頭を止める時間', '1歩の62%'], ['頭を出す時間', '1歩の38%。足は、出し終わる少し前（90%）に着く'], ['体', 'ずっと同じ速さ'], ['印', '止まった所に赤い点。止めている間だけ赤い輪と点線'], ['色', '壁 #f3b9a6・体 #8ea3bf・首 #2f8b78 と #7a4f8f・赤 #c93a34']],
+  reduce:'頭を止めている1枚で止めます。',
+  prompt:`平らな色だけのポスターのような SVG で、広場を左から右へ歩くハトを作ってください。カメラと背景は動かしません。
+・壁 #f3b9a6 に、アーチの形を同じ間かくで並べる（止まっている物がないと、頭が止まって見えない）。ハトは体 #8ea3bf、つばさ #b3c3d6 に紺の帯2本、首は緑 #2f8b78 と紫 #7a4f8f、足は赤 #d8483e。
+・体は一定の速さで進む。1歩0.8秒。
+・頭は、1歩のうち62%は画面の同じ場所に完全に止める。高さも変えない。残りの38%で、次の場所までなめらかに速く出す。足は、頭を出し終わる少し前（1歩の90%の所）に着く。
+・首は、付け根を体に、先を頭に付け、間をなめらかな曲線でつなぐ。体が前へ出ると首が後ろへたおれ、頭が出るとまっすぐのびる。
+・頭が止まっている間だけ、目のまわりに赤い輪を出し、下の図まで点線をのばす。止まった場所には赤い点を残す。
+・下の図は、横が場所、縦が時間。体の線はななめにまっすぐ、頭の線は階段になる。
+・「止めずに歩く」ボタンを押すと、頭も体と同じ速さで進み、階段が消えて比べられる。`,
+  code:`const n = time / 0.8;                      // 何歩目か
+const i = Math.floor(n), p = n - i;
+const go = p < 0.62 ? 0 : easeInOut((p - 0.62) / 0.38);
+body.x = n * step;                          // 体は、ずっと同じ速さ
+head.x = (i + go) * step + offset;          // 頭は、止まる → 出す
+neck.d = curve(bodyTop(body.x), head.x);    // 間を曲線でつなぐ` }),
+K('ヤモリの指', 'Gecko toes', 'gecko', 430, ['2D', '写実', '登る', 'はがす'], {
+  desc:'ガラスの内側から、登っていくヤモリのおなかと足の裏を見ています。ヤモリの足は、のりではなく細かい毛で付きます。引っぱるのではなく、指の先からそらせて、めくるようにはがします。シールやページをはがす動きにも使えます。',
+  recipe:[['1周', '2.6秒（実際は、速い時で1秒に15回）'], ['足の組', 'ななめの2本ずつ。着いている割合 62%'], ['付ける', '1周の9%。根元から先へ'], ['はがす', '1周の13%（約0.34秒）。先から根元へ'], ['はずれる角度', '毛と面の角度が約30度をこえた所'], ['背骨と尾', '左右にくねり、尾の先ほど遅れる']],
+  reduce:'指がめくれている途中の1枚で止めます。',
+  prompt:`ガラスの向こう側を登るヤモリを、内側（腹の側）から見た絵を canvas 2D で作ってください。雨上がりの庭がぼけて見える、緑がかった明るい背景。ガラスには水のつぶ。
+・ヤモリは体の真ん中に固定し、水のつぶを体と反対の向きへ流して、進んで見せる。
+・体はクリーム色の腹、ふちは茶色 #7d5242。同じ形を少しずつ細くしながら色を明るくして5〜7回重ね、丸みを出す。腹に細い横線、脇に橙の点。
+・1周2.6秒。左前と右後、右前と左後の2本ずつを組にして、半周ずらす。着いた足は水のつぶと同じ速さで後ろへ動く。背骨は左右にくねり、尾は先ほど遅れてくねる。
+・1本の足に指が5本。足の裏の横線は、付いている所だけ白く見せる。離れる前の、1周の13%の時間で、5本の指を先から根元へ順にめくり、めくれた所は短く暗くする。はがれる境目に赤い線を1本。
+・右に丸い拡大窓。1本の指を横から見せる。下はガラス。指の下に細い毛が並び、付いている毛は赤 #e2502b。指が先からくるりとそり返り、ガラスとの角度が30度をこえた毛から順に、赤が消えて離れる。30度の点線も添える。
+・窓の下の言葉を「ぴたっと付いている」「30度をこえた毛から、はずれる」「指先をそらせて運ぶ」「根元から先へ、置いていく」と切りかえる。`,
+  code:`// peel：0＝ぴったり、1＝めくれきった
+let angle = 0, x = root.x, y = root.y;
+for (let i = 0; i <= n; i++) {
+  points.push([x, y]);
+  if (i / n > 1 - peel) angle += curl;      // 先のほうだけ、そり返る
+  x += Math.cos(angle) * step;
+  y -= Math.sin(angle) * step;
+}
+hairs.forEach(h => h.on = h.pos < 1 - peel); // 境目より先の毛は、はずれる` }),
+];
+const twist = [
+K('猫の空中ひねり', 'Cat righting reflex', 'cat', 440, ['3D', '落ちる', 'ひねる', '順番'], {
+  desc:'あおむけに落ちた猫が、回る勢いなしで足を下に向けます。腰で「く」の字に曲がり、足をたたんだ側だけがくるりと回り、伸ばした側はほとんど回りません。前、後ろ、前、後ろと順に回して着地します。体を2つに分けて、順番に動かす手本です。',
+  recipe:[['繰り返し', '9秒（5.6秒で着地。実際は1秒もかからない）'], ['順番', '前半分 0.95〜2.05秒 → 後ろ半分 2.15〜3.2秒 → 前 3.3〜4.25秒 → 後ろ 4.32〜5.2秒'], ['腰の曲がり', '約29度'], ['回る量の決め方', '前と後ろの「回りにくさ × 回る速さ」の合計が、いつも0'], ['輪の色', '前 #ffb327・後ろ #9fe3ee'], ['右の2つの丸', '正面から見た、前半分と後ろ半分の向き']],
+  reduce:'前半分が回り、後ろ半分がまだ残っている1枚で止めます。',
+  prompt:`three.js で、本棚の前をあおむけで落ちる茶トラの猫が、空中で向きを変えて着地する動画を作ってください。スローモーションで、9秒の繰り返し。
+・部屋は、青緑の壁 #2c6464、木の棚に本と鉢植え、床に丸い敷物。猫は骨を1枚の皮で包んだ形に、短い毛を生やす。カメラは猫と一緒に下がる。
+・動きの順番：①0.95秒まで、あおむけで4本の足が上。腰で約30度、「く」の字に曲げる ②0.95〜2.05秒、前足をたたみ、後ろ足を伸ばして、前半分だけを回す ③2.15〜3.2秒、前足を伸ばし、後ろ足をたたんで、後ろ半分が追いつく ④4.25秒まで前半分、5.2秒まで後ろ半分で、もう一度くり返す ⑤足を下へ出し、5.6秒に着地。ひざと背中で受け止めて、少し沈んでから立つ。
+・大切な決まり：回り始める勢いは0。だから、片方が回ると、もう片方は反対へ少しだけ回る。足をたたむと回りやすく、伸ばすと回りにくい。全体が一度に回って見えてはいけない。
+・回っている側の体に、向きの矢印が付いた輪を出す（前は #ffb327、後ろは #9fe3ee）。画面の右に、前半分と後ろ半分を正面から見た小さな図を2つ置き、足をたたむと図の足も短くする。`,
+  code:`// 足をたたむと回りにくさ I が小さくなり、大きく回る
+const If = lerp(0.35, 2.6, frontLegOut);
+const Ir = lerp(0.4, 3.0, rearLegOut);
+// 体のねじり twist を筋肉で作る。合計の勢いは 0 のまま
+const dTwist = twistSpeed * dt;
+rollFront += dTwist * Ir / (If + Ir);
+rollRear  -= dTwist * If / (If + Ir);` }),
+K('犬の身ぶるい', 'Dog shake', 'dog', 420, ['3D', 'ふるえる', '水しぶき', '伝わる'], {
+  desc:'ぬれた犬が、頭から尾へと順にねじれを伝えて、水をはじき飛ばします。骨よりも、ゆるい皮がずっと大きく回ります。水が飛ぶのは、向きが変わる瞬間です。速い動きを見せてから、同じ動きをゆっくり見せる構成も使えます。',
+  recipe:[['速い時', '1秒に4.5往復（1.0〜2.5秒）'], ['ゆっくりの時', '1秒に0.42往復（3.1〜8.2秒）'], ['皮の回り', '左右に最大90度'], ['背骨の回り', '左右に約30度。皮はその3倍'], ['伝わり方', '頭 → 肩 → 腰 → 尾へ、少しずつ遅れる'], ['水のつぶ', '1300個（スマホは600個）'], ['3本の線', '頭 #ffd98f・肩 #ff8f5c・腰 #7fd6dc']],
+  reduce:'皮と耳が大きく回った1枚で止めます。',
+  prompt:`three.js で、ぬれた犬の身ぶるいを作ってください。11秒の繰り返し。
+・犬は骨を1枚の皮で包み、短い毛を生やした、耳のたれた大きめの犬。暗めの背景に横から光を当て、水のつぶが光って見えるようにする。
+・はじめ1秒は、じっと立つ。1.0〜2.5秒は、1秒に4.5往復の速さでふるえる。3.1〜8.2秒は、同じ動きを1秒に0.42往復まで遅くして見せる。最後に短くもう一度ふるえて止まる。
+・ねじれは頭から始まり、肩、腰、尾へ、少しずつ遅れて伝わる。全身を同時に回さない。足は地面から動かさない。
+・背骨は左右に約30度、皮はその3倍の約90度まで回す。皮と毛と耳は、骨より遅れてついてくる。
+・水のつぶは、皮の回る速さがいちばん大きい所から向きが変わる所で、皮の向きに沿って外へ飛ばす。細長い形にして、重さで弧をえがいて落とす。1300個くらい。
+・下に、頭・肩・腰の回り具合を3本の波線で描き、山がずれていくことを見せる。`,
+  code:`const delay = [2.35, 1.5, 0.6, 0];        // 頭・肩・腰・尾（ずれ）
+parts.forEach((part, i) => {
+  const s = Math.sin(phase - (delay[0] - delay[i]));
+  part.bone = 0.52 * s;                     // 骨は約30度
+  part.skin = Math.PI / 2 * s;              // 皮は90度
+});
+if (Math.abs(skinSpeed) > limit) throwDrops(part);` }),
+];
+TABS.push({ id:'walk', label:'歩く・走る', icon:'◠',
+  intro:'足の順番、ためて放すばね、重さのかけ方など、体を運ぶ動きを集めました。本物を測った研究をもとに、足がすべらないように計算しています。速い動きは、しくみが見えるようにゆっくりにしました。',
+  sections:[{ title:'走る・跳ぶ', layout:'cards lg', items:run }, { title:'歩く・登る', layout:'cards lg', items:walk }, { title:'ひねる・ふるう', layout:'cards lg', items:twist }] });
+const day = '2026年12月23日';
+VD.annotate(TABS, {
+  '馬の足並み':{ source:[['Vincelette 2021, Fossil Record（馬の足並みと、着いている割合の表）', 'https://fr.copernicus.org/articles/24/151/2021/']], checked:day, verify:'足の順番と着いている割合は論文の範囲に合わせました。速さは見やすいように遅くしています。' },
+  'チーターの背骨':{ source:[['Kamimura ほか 2022, Frontiers in Bioengineering and Biotechnology（チーターの走りと背骨）', 'https://www.frontiersin.org/articles/10.3389/fbioe.2022.825638/full']], checked:day, verify:'背骨の曲がりは、見えやすいように測った値より大きくしています。' },
+  'カンガルーの腱':{ source:[['Kangaroo hopping（1秒の回数と、1回で進む長さ）', 'https://austhrutime.com/kangaroos_hopping.htm'], ['eLife の解説（速く跳ぶ時の姿勢と腱）', 'https://elifesciences.org/for-the-press/4ffacae7/kangaroos-fix-their-posture-to-save-energy-at-high-hopping-speeds'], ['CSIRO Publishing（尾が低い時と高い時）', 'https://publish.csiro.au/zo/Fulltext/zo13085']], checked:day, verify:'跳ぶ高さと腱の太さの変わり方は、見えやすいように大きくしています。着いている割合は見本のために決めた値です。' },
+  'ゾウの重さ':{ source:[['Hutchinson ほか（足の順番と、浮く時間がないこと）', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2705974'], ['University of Notre Dame（足の裏のクッション）', 'https://sites.nd.edu/biomechanics-in-the-wild/2025/10/29/the-21000-lb-question-how-elephants-defy-logic-through-locomotion/']], checked:day, verify:'足の裏の広がりは、見えやすいように実際より大きくしています。' },
+  '人の歩き：逆さの振り子':{ source:[['UC Berkeley（歩きで使い回される力の割合）', 'https://newsarchive.berkeley.edu/news/media/releases/2000/12/20_wadl.html'], ['AAPM&R（着いている時間と、両足が着く時間）', 'https://now.aapmr.org/biomechanics-normal-gait/']], checked:day, verify:'体の上下と速さの差は、見えやすいように実際より大きくしています。' },
+  'ハトの首':{ source:[['Theunissen・Troje 2017, Frontiers in Neuroscience（頭を止める段階と、出す段階）', 'https://www.frontiersin.org/journals/neuroscience/articles/10.3389/fnins.2017.00551/full']], checked:day, verify:'止める時間と出す時間の割合は、見本のために決めた値です。' },
+  'ヤモリの指':{ source:[['Scientific American（はずれる角度と、指のめくり方）', 'https://www.scientificamerican.com/article/how-do-gecko-lizards-unst/']], checked:day, verify:'毛は、本物よりずっと太く、少なく描いています。' },
+  '猫の空中ひねり':{ source:[['Cat righting reflex（Wikipedia。腰で曲がり、前と後ろを順に回すしくみ）', 'https://en.wikipedia.org/wiki/Cat_righting_reflex']], checked:day, verify:'回る量は、合計の勢いが0になるように計算しています。落ちる速さは、見やすいように遅くしています。' },
+  '犬の身ぶるい':{ source:[['Dickerson・Mills・Hu 2012, J. R. Soc. Interface（1秒の回数、背骨と皮の回る角度）', 'https://hoogle.gatech.edu/Publications/Hu12-dog.pdf']], checked:day, verify:'水のつぶの数と大きさは、見本のために決めた値です。' },
+});
 })();
