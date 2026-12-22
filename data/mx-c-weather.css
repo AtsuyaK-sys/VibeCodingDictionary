@@ -2,4 +2,6 @@
 @media (max-width:640px){
   .stage:has(> .stage-inner > .mx-c-weather-tall){ --stage-h:480px !important; }
   .stage:has(> .stage-inner > .mx-c-weather-dune){ --stage-h:400px !important; }
+  .stage:has(> .stage-inner > .mx-c-weather-snow){ --stage-h:500px !important; }
+  .stage:has(> .stage-inner > .mx-c-weather-wave){ --stage-h:340px !important; }
 }
