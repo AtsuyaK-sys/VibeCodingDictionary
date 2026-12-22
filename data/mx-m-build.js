@@ -250,19 +250,18 @@ function pile(el){ return MX.view2(el, (S) => {
       if (h <= 0){ h = 0; const d = tip, set = d < 46 ? 15 : d < 88 ? 11 : d < 118 ? 7.5 : 3.2; tip = Math.min(END, tip + set); pos.to = tip; pos.v += 60; blow++; flash = 1; stroke = d < 88 ? 36 : d < 118 ? 42 : 50; v = Math.sqrt(2 * GR * stroke); waves.push({ x:gx, y:tip, t:0, a:d < 118 ? 12 : 17 }); if (waves.length > 5) waves.shift(); hv = 34 + stroke * .5; hop = Math.max(hop, .01);
         for (const s of [-1, 1]) for (let i = 0; i < 5; i++) puffs.push({ x:s * 22, y:0, vx:s * (40 + R() * 60), vy:-8 - R() * 26, r:3 + R() * 4, t:0 }); for (let i = 0; i < 9; i++) chips.push({ x:gx + (R() - .5) * 46, y:0, vx:(R() - .5) * 60, vy:-30 - R() * 60, r:1 + R() * 2 });
         if (tip >= END){ mode = 'up'; mt = 0; } }
-    } else if (mode === 'up'){ v -= GR * dt; h = Math.max(0, h + v * dt); lift = track([[.7, 0], [1.9, 1, heavy]], mt); if (mt > 1.9){ mode = 'pan'; mt = 0; nb = gx; } }
+    } else if (mode === 'up'){ v -= GR * dt; h = Math.max(0, h + v * dt); lift = track([[.4, 0], [1.9, 1, ease.inOutCubic]], mt); if (mt > 1.9){ mode = 'pan'; mt = 0; nb = gx; } }
     else if (mode === 'pan'){ gx = nb + SP * track([[0, 0], [2.1, 1, heavy]], mt); if (mt > 2.1){ gx = nb + SP; tip = -10; pos.x = pos.to = -10; pos.v = 0; mode = 'down'; mt = 0; } }
     else { tip = track([[0, -10], [1.1, START, ease.inOutCubic]], mt); pos.to = tip; pos.x = tip; lift = track([[.5, 1], [1.6, 0, heavy]], mt); h = track([[1.5, 0], [2.3, 40, ease.inOutSine]], mt); v = 0; if (mt > 2.35){ mode = 'drive'; mt = 0; } }
     pos.step(dt); if (hop > 0){ hv -= 330 * dt; hop += hv * dt; if (hop <= 0){ hop = 0; hv = 0; } }
     for (const w of waves) w.t += dt; for (const p of puffs){ p.t += dt; p.vx *= Math.exp(-3.4 * dt); p.x += p.vx * dt; p.y += p.vy * dt; p.r += 9 * dt; } while (puffs.length && puffs[0].t > 1.1) puffs.shift(); for (const c of chips){ c.vy += 300 * dt; c.x += c.vx * dt; c.y += c.vy * dt; } while (chips.length && chips[0].y > 6) chips.shift();
   };
   // 地中の点がどれだけずれるか：先端から広がる波（先頭が押され、後ろが戻る）と、杭が引きずる分
-  const piles = () => { const a = []; for (let i = 1; i <= 7; i++) a.push([gx0 - i * SP + SP, END]); return a; }; let gx0 = 0;
   const shift = (x, y, out) => { let dx = 0, dy = 0; for (const w of waves){ const ex = x - w.x, ey = y - w.y, r = Math.hypot(ex, ey) + 6, q = (r - w.t * 170) / 15; if (q > -4 && q < 3){ const k = w.a * (1 - 2 * q * q * .5) * Math.exp(-q * q * .5) * Math.exp(-r / 120); dx += ex / r * k; dy += ey / r * k; } } out[0] = dx; out[1] = dy; return out; };
-  const o = [0, 0];
+  const o = [0, 0], newTip = () => track([[0, -150], [2.1, -10, ease.outCubic]], mt);
   S.frame = (dt, t) => {
     g.fillStyle = CREAM; g.fillRect(0, 0, S.w, S.h); const F = fit2(S, 330, HH, 26); g.save();
-    const L = F.l - 6, RR = F.r + 6, X = (x) => x - gx, sx = L + gx, ex = RR + gx, step = 5, busy = mode !== 'drive'; gx0 = mode === 'pan' ? nb + SP : gx; const done = busy && mode !== 'down' ? null : null;
+    const L = F.l - 6, RR = F.r + 6, X = (x) => x - gx, sx = L + gx, ex = RR + gx, step = 5;
     const tipY = mode === 'pan' ? -10 : mode === 'up' ? END : pos.x, set = []; for (let i = 0; i < 9; i++){ const x = Math.round((mode === 'pan' ? nb : gx) / SP) * SP - (i + (mode === 'pan' ? 0 : 1)) * SP; set.push(x); }
     const drag = (x, y) => { let d = 0; const add = (px, dep) => { const q = Math.abs(x - px); if (q < 40 && y < dep + 14) d += 9 * Math.exp(-Math.max(0, q - 9) / 9) * clamp((dep + 14 - y) / 30); }; for (const p of set) add(p, END); if (mode !== 'pan') add(gx, tipY); return d; };
     // 層を塗り、その上に細い線。どちらも同じずれを使う
@@ -273,13 +272,13 @@ function pile(el){ return MX.view2(el, (S) => {
     // 打ち終わった杭と、いま打つ杭
     const conc = (x, dep) => { const y1 = GY + dep; fillP(g, '#efe3cf', [[x - 8, y1 - PL], [x + 8, y1 - PL], [x + 8, y1 - 13], [x, y1], [x - 8, y1 - 13]]); fillP(g, '#cdb89d', [[x + 3, y1 - PL], [x + 8, y1 - PL], [x + 8, y1 - 13], [x + 3, y1 - 8]]); line(g, INK, 1.5, [x - 8, y1 - PL], [x + 8, y1 - PL], [x + 8, y1 - 13], [x, y1], [x - 8, y1 - 13], [x - 8, y1 - PL]); for (let i = 0; i < 8; i++){ g.fillStyle = INK; g.fillRect(x - 8, y1 - PL + 14 + i * 18, 4, 1.2); } };
     set.forEach(x => conc(X(x), END)); for (let i = 1; i < 5; i++){ const x = X(Math.round((mode === 'pan' ? nb + SP : gx) / SP) * SP + i * SP); line(g, INK, 1.5, [x, GY], [x, GY - 18]); fillP(g, HOT, [[x, GY - 18], [x + 11, GY - 14], [x, GY - 10]]); }
-    const bx = X(set[0]), by = GY + END - PL - hop; g.save(); g.translate(bx, by); g.fillStyle = INK; g.beginPath(); g.ellipse(0, -5.5, 7, 4.6, -.2, 0, TAU); g.fill(); disc(g, INK, 6, -10, 3.3); fillP(g, HOT, [[9, -10.6], [13.5, -9.4], [9, -8.6]]); fillP(g, INK, [[-5, -6], [-14, -3], [-5, -3]]); if (hop > 1.5) fillP(g, INK, [[-2, -7], [-9, -18], [4, -8]]); g.restore();
-    if (mode === 'pan'){ conc(CX, -10); } else conc(X(gx), tipY);
+    const fq = mode === 'up' ? inv(.9, 1.85, mt) : 0, fly = Math.sin(fq * PI), bx = X(set[0]) + SP * ease.inOutSine(fq), by = GY + END - PL - hop - fly * 34; g.save(); g.translate(bx, by); g.fillStyle = INK; g.beginPath(); g.ellipse(0, -5.5, 7, 4.6, -.2, 0, TAU); g.fill(); disc(g, INK, 6, -10, 3.3); fillP(g, HOT, [[9, -10.6], [13.5, -9.4], [9, -8.6]]); fillP(g, INK, [[-5, -6], [-14, -3], [-5, -3]]); if (hop > 1.5 || fly > .02) fillP(g, INK, [[-3, -7], [-9, -7 - 11 * (fly > .02 ? Math.cos(t * 34) : 1)], [5, -7]]); g.restore();
+    if (mode === 'pan'){ conc(CX, newTip()); } else conc(X(gx), tipY);
     // 三点支持の柱（右）と、すべり台になるレール
     g.fillStyle = INK; g.fillRect(34, F.t - 6, 7, GY - F.t + 6); g.fillRect(48, F.t - 6, 4, GY - F.t + 6); for (let y = F.t; y < GY - 8; y += 16) line(g, INK, 1.6, [37, y], [50, y + 8], [37, y + 16]); fillP(g, INK, [[28, GY], [28, GY - 10], [150, GY - 10], [150, GY]]); line(g, INK, 5, [52, GY - 150], [128, GY - 12]);
     rr(g, HOT, 92, GY - 62, 74, 44, 5); rr(g, CREAM, 100, GY - 55, 22, 20, 2); rr(g, INK, 84, GY - 20, 110, 20, 10); for (let i = 0; i < 6; i++) disc(g, '#8a6a5e', 95 + i * 17, GY - 10, 5);
     // ハンマー（中が見える断面）。筒は杭の頭に乗って一緒に下がる
-    const top = GY + (mode === 'pan' ? -10 : tipY) - PL - lift * 13, HT = 98; g.save(); g.translate(0, top);
+    const top = GY + (mode === 'pan' ? newTip() : tipY) - PL - lift * (mode === 'up' ? END + 163 : 13), HT = 98; g.save(); g.translate(0, top);
     rr(g, INK, -17, -13, 34, 14, 2); for (const y of [-86, -34]) rr(g, INK, 14, y, 24, 7, 1);
     rr(g, INK, -19, -13 - HT, 38, HT, 4); g.fillStyle = '#f3dfc0'; g.fillRect(-13, -13 - HT + 6, 26, HT - 8); if (flash > .02){ g.globalAlpha = Math.min(1, flash * 1.6); g.fillStyle = HOT; g.fillRect(-13, -30 - h * .5, 26, 17 + h * .5); fillP(g, '#ffd9a0', [[-13, -13], [-7, -24 - flash * 8], [0, -15], [7, -26 - flash * 8], [13, -13]]); g.globalAlpha = 1; }
     const ry = -18 - h; rr(g, '#5b4542', -12, ry - 40, 24, 40, 2); g.fillStyle = '#8a6a5e'; g.fillRect(-12, ry - 40, 6, 40); g.fillStyle = INK; g.fillRect(-12, ry - 8, 24, 2); g.fillRect(-12, ry - 14, 24, 2); rr(g, INK, -12, -18, 24, 6, 1); for (const s of [-1, 1]) rr(g, INK, s * 19 - (s < 0 ? 6 : 0), -46, 6, 8, 1);
@@ -354,7 +353,7 @@ varying vec3 vWp; uniform float uOff;
 float hh(vec3 p){ p = fract(p * .3183 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float nn(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(mix(mix(hh(i), hh(i + vec3(1,0,0)), f.x), mix(hh(i + vec3(0,1,0)), hh(i + vec3(1,1,0)), f.x), f.y), mix(mix(hh(i + vec3(0,0,1)), hh(i + vec3(1,0,1)), f.x), mix(hh(i + vec3(0,1,1)), hh(i + vec3(1,1,1)), f.x), f.y), f.z); }`).replace('#include <color_fragment>', `vec3 q = vWp + vec3(uOff + 40., 20., 20.); float y = vWp.y + (nn(q * vec3(.5, .8, .5)) - .5) * .8, n = nn(q * 7.) * .55 + nn(q * 19.) * .45;
 vec3 c = y > 1.75 ? vec3(.105, .062, .035) : y > 1.05 ? vec3(.34, .185, .08) : y > .05 ? vec3(.22, .125, .075) : y > -.95 ? vec3(.17, .125, .11) : vec3(.105, .1, .11); float pe = smoothstep(.74, .8, nn(q * 8.5 + 7.)) * step(y, .9); c = mix(c * (.62 + n * .8), vec3(.34, .31, .27) * (.7 + n * .5), pe); diffuseColor.rgb = c;`); };
-  { const s = new T.Shape(), Z = 2.5, B = -2.0, U = 2.15, r = R + .07; s.moveTo(-Z, B); s.lineTo(Z, B); s.lineTo(Z, 0); s.lineTo(r, 0); for (let i = 1; i <= 60; i++){ const a = -i / 60 * PI * 1.5; s.lineTo(Math.cos(a) * r, Math.sin(a) * r); } s.lineTo(0, U); s.lineTo(-Z, U); s.closePath(); const g = new T.ExtrudeGeometry(s, { depth:6.6, bevelEnabled:false }); g.rotateY(-PI / 2); g.translate(.06, 0, 0); g.scale(1, 1, 1); S.add(g, soilM); }
+  { const s = new T.Shape(), Z = 2.5, B = -1.85, U = 2.15, r = R + .07; s.moveTo(-Z, B); s.lineTo(Z, B); s.lineTo(Z, 0); s.lineTo(r, 0); for (let i = 1; i <= 60; i++){ const a = -i / 60 * PI * 1.5; s.lineTo(Math.cos(a) * r, Math.sin(a) * r); } s.lineTo(0, U); s.lineTo(-Z, U); s.closePath(); const g = new T.ExtrudeGeometry(s, { depth:6.6, bevelEnabled:false }); g.rotateY(-PI / 2); g.translate(.06, 0, 0); g.scale(1, 1, 1); S.add(g, soilM); }
   // ---- 地上の街（掘った分だけ後ろへ流れる）
   const town = S.group(), tl = 7.2, r0 = rng(17), blocks = []; for (let i = 0; i < 24; i++){ const x = i % 12 * .6, z = i < 12 ? -.62 : -1.85, h = .22 + r0() * (i < 12 ? .3 : .62), w = .3 + r0() * .16, b = S.group(town); if (r0() < .2){ for (let j = 0; j < 2; j++){ S.cyl(.02, .16, D, 8, b).position.set(j * .22, .08, 0); const c = S.add(new T.IcosahedronGeometry(.12, 1), S.mat(0x5f7d4f, .9), b); c.position.set(j * .22, .23, 0); } } else { S.box3(w, h, .34, S.mat([0xefe6d6, 0xd98f6a, 0x9fb4b8, 0xf6f1e6][i * 7 % 4], .8), .012, b).position.y = h / 2; S.box3(w + .03, .025, .37, NV, .005, b).position.y = h; for (let k = 0; k < Math.floor(h / .14); k++) for (let j = -1; j < 2; j++) S.box3(.055, .06, .01, NV, 0, b).position.set(j * w * .3, .1 + k * .14, .172); } blocks.push({ b, x, z }); }
   const road = S.box3(6.6, .02, .42, S.mat(0x565c60, .9), 0); road.position.set(-3.24, 2.16, -1.24); const dash = [...Array(14)].map(() => S.box3(.24, .006, .03, WH, 0));
@@ -367,7 +366,7 @@ vec3 c = y > 1.75 ? vec3(.105, .062, .035) : y > 1.05 ? vec3(.34, .185, .08) : y
     for (let i = 0; i < 8; i++){ const g = S.group(head); g.rotation.x = (i + .5) / 8 * TAU; const p = slab(S, [[-.17, .9], [.17, .9], [.26, 1.36], [-.26, 1.36]], .05, S.mat(0x3d5a6e, .5, .3), g, .015); p.rotation.y = PI / 2; p.position.x = -.0; }
     const b = new T.InstancedMesh(tb, S.mat(0x59646c, .35, .8), bits.length), dm = new T.Object3D(); bits.forEach(([a, r, z], i) => { dm.position.set(.09, Math.cos(a) * r - Math.sin(a) * z, Math.sin(a) * r + Math.cos(a) * z); dm.rotation.set(a, 0, 0); dm.updateMatrix(); b.setMatrixAt(i, dm.matrix); }); b.castShadow = true; head.add(b); for (let i = 0; i < 16; i++){ const a = (i + .5) / 16 * TAU, c = S.box3(.13, .13, .1, OR, .015, head); c.position.set(.03, Math.cos(a) * (R - .05), Math.sin(a) * (R - .05)); c.rotation.x = a; } const nose = S.add(new T.ConeGeometry(.24, .3, 32), OR, head); nose.rotation.z = -PI / 2; nose.position.x = .16; const hub = S.cyl(.32, .14, WH, 40, head); hub.rotation.z = PI / 2; hub.position.x = .03; }
   // ---- セグメント：5枚＋最後のくさび形1枚
-  const ro = R - .06, ri = ro - .17, KA = .34, big = (TAU - KA) / 5, parts = []; { let a = -KA / 2 - .9; const start = a; parts.push({ a0:a, a1:a + KA, k:1 }); a += KA; for (let i = 0; i < 5; i++){ parts.push({ a0:a, a1:a + big, k:0 }); a += big; } parts.push(parts.shift()); }
+  const ro = R - .06, ri = ro - .17, KA = .34, big = (TAU - KA) / 5, parts = []; { let a = .62; parts.push({ a0:a, a1:a + KA, k:1 }); a += KA; for (let i = 0; i < 5; i++){ parts.push({ a0:a, a1:a + big, k:0 }); a += big; } parts.push(parts.shift()); }
   const order = [2, 1, 3, 0, 4, 5], segG = parts.map(({ a0, a1 }) => { const g = .012, s = new T.Shape(), n = 14; for (let i = 0; i <= n; i++){ const a = lerp(a0 + g, a1 - g, i / n); s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * ro, Math.sin(a) * ro); } for (let i = n; i >= 0; i--){ const a = lerp(a0 + g, a1 - g, i / n); s.lineTo(Math.cos(a) * ri, Math.sin(a) * ri); } s.closePath(); const e = new T.ExtrudeGeometry(s, { depth:W - .05, bevelEnabled:true, bevelSize:.012, bevelThickness:.012, bevelSegments:1 }); e.translate(0, 0, .025); e.rotateY(-PI / 2); return e; });   // 角度 a は z→y の向き
   const c3 = { clippingPlanes:[...cuts, new T.Plane(new T.Vector3(1, 0, 0), -(XR - W))] }, cA = cm(0xd3cdc0, .8, 0, c3), cB = cm(0xbfb8aa, .8, 0, c3), cK = cm(0xf08a24, .6, 0, c3), rings = []; for (let j = 0; j < 6; j++){ const g = S.group(); segG.forEach((e, i) => { S.add(e, i === 5 ? cK : i % 2 ? cA : cB, g); }); for (let i = 0; i < 20; i++){ const a = i / 20 * TAU, b = S.box3(.07, .05, .05, D, .01, g); if (Math.cos(a) > 0 && Math.sin(a) > 0){ b.visible = false; } b.position.set(-.06, Math.sin(a) * ri, Math.cos(a) * ri); } rings.push(g); }
   const fresh = segG.map((e, i) => { const g = S.group(), m = S.add(e, i === 5 ? cK.clone() : (i % 2 ? cA : cB).clone(), g); m.material.clippingPlanes = null; return { g, m }; });
@@ -399,7 +398,7 @@ vec3 c = y > 1.75 ? vec3(.105, .062, .035) : y > 1.05 ? vec3(.34, .185, .08) : y
     jacks.forEach(j => { j.q.scale.y = Math.max(.02, j.len); j.q.position.x = -.1 - j.len / 2; j.f.position.x = -.0 - j.len; });
     cs.forEach((c, i) => { dm.position.set(c.x || 0, c.y, c.z || 0); dm.rotation.set(c.a, c.a, 0); dm.scale.setScalar(c.on ? c.r * inv(-2.6, -1.9, c.y) + 1e-5 : 1e-5); dm.updateMatrix(); cl.setMatrixAt(i, dm.matrix); }); cl.instanceMatrix.needsUpdate = true;
   };
-}, { cam:[5.4, 3.1, 7.4], target:[-1.7, .3, .1], fov:32, fit:1.5, shadow:6, sunAt:[5, 8, 7], sun:3, env:.5, still:11.2, bg:'linear-gradient(#d9e2dc, #f0e9da)', label:'シールド掘進機が面板を回して進み、後ろでセグメントを1枚ずつ組む' }); }
+}, { cam:[5.4, 3.1, 7.4], target:[-1.7, .2, .1], fov:32, fit:1.5, shadow:6, sunAt:[5, 8, 7], sun:3, env:.5, still:11.2, bg:'linear-gradient(#d9e2dc, #f0e9da)', label:'シールド掘進機が面板を回して進み、後ろでセグメントを1枚ずつ組む' }); }
 
 /* ------------------------------------------------ 7. 解体の圧砕機：かむ・ひびが走る・ぶら下がる */
 function crusher(el){ return MX.view2(el, (S) => {
@@ -432,9 +431,9 @@ function crusher(el){ return MX.view2(el, (S) => {
   // 圧砕機の上あごと下あご。どちらも同じ支点で回る
   const jawP = (s) => { const pts = [[-6, 8 * s], [28, 34 * s], [70, 52 * s], [128, 40 * s], [150, 14 * s], [142, 2 * s], [128, 12 * s], [112, 4 * s], [100, 14 * s], [84, 7 * s], [70, 16 * s], [44, 6 * s], [20, -4 * s], [-4, -8 * s]]; fillP(g, INK, pts.map(([x, y]) => [x + 3, y + 4])); fillP(g, STEEL, pts); fillP(g, EDGE, [[30, 30 * s], [70, 46 * s], [122, 36 * s], [118, 31 * s], [72, 40 * s], [34, 25 * s]]); for (const x of [128, 100, 70]) fillP(g, PALE, x === 128 ? [[150, 14 * s], [142, 2 * s], [133, 9 * s], [141, 18 * s]] : [[x - 11, 10 * s], [x + (x === 100 ? 12 : 0) - 0, 5 * s], [x + 5, 16 * s], [x - 5, 18 * s]]); for (const [x, y] of [[46, 22], [66, 30], [90, 30]]) disc(g, INK, x, y * s, 2.4); fillP(g, RUST, [[2, 0], [26, 4 * s], [44, 10 * s], [40, 15 * s], [20, 11 * s], [0, 6 * s]]); };
   S.frame = (dt, t) => {
-    const u = t % DUR; g.fillStyle = BG; g.fillRect(0, 0, S.w, S.h); const F = fit2(S, 350, HH, 92), pan = PW * track([[4.5, 0], [6.35, 1, heavy]], u); g.save();
+    const u = t % DUR; g.fillStyle = BG; g.fillRect(0, 0, S.w, S.h); const F = fit2(S, 300, 330, 78), pan = PW * track([[4.5, 0], [6.35, 1, heavy]], u); g.save(); g.translate(0, -86);
     // 奥：半分こわれたビルの影（同じ幅でくり返す）
-    g.save(); g.translate(-mod((n * PW + pan) * .5, 118), 0); for (let i = -4; i < 9; i++){ const x = i * 118; g.fillStyle = '#e3a898'; g.fillRect(x, 60, 118, 400); g.fillStyle = '#efc3b4'; for (let j = 0; j < 4; j++) for (const k of [12, 68]) g.fillRect(x + k, 84 + j * 92, 38, 54); g.fillStyle = '#d3917f'; for (let j = 0; j < 4; j++) g.fillRect(x, 146 + j * 92, 118, 5); } g.restore();
+    g.save(); g.translate(-mod((n * PW + pan) * .5, 118), 0); for (let i = -4; i < 9; i++){ const x = i * 118; g.fillStyle = '#e3a898'; g.fillRect(x, 110, 118, 400); g.fillStyle = '#efc3b4'; for (let j = 0; j < 4; j++) for (const k of [12, 68]) g.fillRect(x + k, 40 + j * 92, 38, 54); g.fillStyle = '#d3917f'; for (let j = 0; j < 4; j++) g.fillRect(x, 102 + j * 92, 118, 5); } g.restore();
     const jig = shake * (Math.sin(t * 61) * .9 + Math.sin(t * 97) * .6) * (.3 + crack), X = -(base + pan), dy = hit.x * .55 + sag.x * .4;
     g.translate(0, dy); g.save(); g.translate(X, 0);
     // 残っている梁：かみ砕く前の区間は、かけらに分かれて少しずつ開く
@@ -455,37 +454,38 @@ function crusher(el){ return MX.view2(el, (S) => {
 
 /* ------------------------------------------------ 8. コンクリートポンプ車：根元から順にほどける長い腕 */
 function pump(el){ return MX.view2(el, (S) => {
-  const g = S.g, SKY = '#2c74c9', DK = '#12305c', WH = '#ffffff', SH = '#c9d8ee', YE = '#ffc93a', GR = '#aeb7c2', HH = 400, GY = 352, BX = 168, BY = 292, LN = [112, 104, 96, 88, 66], WD = [19, 16.5, 14, 11.5, 9], DUR = 19, DY = 170, FH = 61, XA = 512, XB = 726;
-  const FOLD = [.02, PI, PI, -PI, PI], ARCH = [-1.36, .78, .62, .52, .36], AIR = DY - 52;
+  const g = S.g, SKY = '#2c74c9', DK = '#12305c', WH = '#ffffff', SH = '#c9d8ee', YE = '#ffc93a', GR = '#aeb7c2', HH = 400, GY = 352, BX = 168, BY = 292, LN = [138, 126, 114, 104, 72], WD = [19, 16.5, 14, 11.5, 9], DUR = 20.5, DY = 170, FH = 61, XA = 436, XB = 634;
+  const FOLD = [.02, PI, PI, PI, PI], AIR = DY - 52;
   const chain = (q) => { let a = 0, x = BX, y = BY; const p = [[x, y]]; q.forEach((r, i) => { a += r; x += Math.cos(a) * LN[i]; y += Math.sin(a) * LN[i]; p.push([x, y]); }); return p; };
-  // 先端を目標へ持っていく姿勢を、弓なりの形から少しずつ解く（FABRIK）。先に表にしておく
-  const solve = (tx, ty) => { let p = chain(ARCH); for (let k = 0; k < 60; k++){ p[5] = [tx, ty]; for (let i = 4; i >= 0; i--){ const dx = p[i][0] - p[i + 1][0], dy = p[i][1] - p[i + 1][1], d = Math.hypot(dx, dy); p[i] = [p[i + 1][0] + dx / d * LN[i], p[i + 1][1] + dy / d * LN[i]]; } p[0] = [BX, BY]; for (let i = 0; i < 5; i++){ const dx = p[i + 1][0] - p[i][0], dy = p[i + 1][1] - p[i][1], d = Math.hypot(dx, dy); p[i + 1] = [p[i][0] + dx / d * LN[i], p[i][1] + dy / d * LN[i]]; } } let a = 0; return p.slice(1).map(([x, y], i) => { const b = Math.atan2(y - p[i][1], x - p[i][0]), r = mod(b - a + PI, TAU) - PI; a = b; return r; }); };
+  // 先端を目標へ持っていく姿勢：最後の節は下向き55°に決め、残り4節は「同じ割合で曲がる弓」として、弦の長さが合う曲がり方を二分法で探す
+  const bow = (c) => { let a = 0, x = 0, y = 0; const q = []; for (let i = 0; i < 4; i++){ if (i) a += c * [0, 1.1, 1, .9][i]; q.push(a); x += Math.cos(a) * LN[i]; y += Math.sin(a) * LN[i]; } return [Math.hypot(x, y), Math.atan2(y, x), q]; };
+  const solve = (tx, ty) => { const e = .96, dx = tx - Math.cos(e) * LN[4] - BX, dy = ty - Math.sin(e) * LN[4] - BY, D = Math.hypot(dx, dy); let lo = 0, hi = 1.4; for (let k = 0; k < 40; k++){ const m = (lo + hi) / 2; if (bow(m)[0] > D) lo = m; else hi = m; } const [, b, q] = bow(lo), r = Math.atan2(dy, dx) - b; return [r, ...q.slice(1).map((v, i) => v - q[i]), e - (r + q[3])]; };
   const TAB = [...Array(33)].map((_, i) => solve(lerp(XA, XB, i / 32), AIR)), pose = (k) => { const f = clamp(k) * 32, i = Math.min(31, Math.floor(f)); return TAB[i].map((v, j) => lerp(v, TAB[i + 1][j], f - i)); };
   // 節ごとの始まりと終わりの時刻（根元が先。前の節が動き終わる前に、次の節が動き出す）
-  const OUT = [[.5, 3.0], [1.9, 4.1], [2.9, 4.9], [3.8, 5.6], [4.7, 6.2]], IN = [[15.4, 18.0], [14.5, 16.6], [13.8, 15.8], [13.3, 15.1], [12.9, 14.3]], POUR = [6.7, 12.5];
-  const sp = LN.map((_, i) => new Spring(FOLD[i], [1.0, 1.25, 1.6, 2.0, 2.6][i], [.3, .26, .24, .22, .2][i])), kick = []; let stroke = 0, tip = [0, 0], wx = XA, hose = null, drops = [], slugs = [], fill = new Float32Array(60), emit = 0;
-  const X0 = 486, X1 = 760, col = (x) => clamp(Math.round((x - X0) / (X1 - X0) * 59), 0, 59);
+  const OUT = [[.5, 3.0], [1.9, 4.1], [2.9, 4.9], [3.8, 5.6], [4.7, 6.2]], IN = [[16.8, 19.6], [15.7, 18.1], [14.9, 17.1], [14.2, 16.3], [13.6, 15.4]], POUR = [6.7, 12.5];
+  const sp = LN.map((_, i) => new Spring(FOLD[i], [1.0, 1.25, 1.6, 2.0, 2.6][i], [.3, .26, .24, .22, .2][i])), kick = []; let stroke = 0, tip = [0, 0], hose = null, drops = [], slugs = [], fill = new Float32Array(60), emit = 0;
+  const X0 = 404, X1 = 678, col = (x) => clamp(Math.round((x - X0) / (X1 - X0) * 59), 0, 59);
   S.sim = (dt, t) => {
-    const u = t % DUR, along = track([[POUR[0], 0], [POUR[1], 1, ease.inOutSine]], u), P = pose(along);
+    const u = t % DUR, along = track([[POUR[0], 0], [POUR[1], 1, ease.inOutSine], [12.9, 1], [14.8, 0, heavy]], u), P = pose(along);
     sp.forEach((s, i) => { const k = heavy(inv(...OUT[i], u)) * (1 - heavy(inv(...IN[i], u))); s.to = lerp(FOLD[i], P[i], k); });
     // ポンプの1往復ごとに、押し出しの反動が根元から先へ少しずつ遅れて伝わる
     stroke += dt; if (u > 6.2 && u < 12.3 && stroke > 1.15){ stroke = 0; slugs.push({ d:0 }); LN.forEach((_, i) => kick.push([t + i * .055, i])); } for (let k = kick.length - 1; k >= 0; k--) if (t >= kick[k][0]){ sp[kick[k][1]].v += [-.05, -.08, -.12, -.17, -.24][kick[k][1]]; kick.splice(k, 1); }
     sp.forEach(s => s.step(dt)); const p = chain(sp.map(s => s.x)); tip = p[5]; slugs.forEach(s => { s.d += dt * 330; }); slugs = slugs.filter(s => s.d < 480);
     if (!hose){ const n = 7, h = [], l = []; for (let i = 0; i < n; i++){ h.push({ x:tip[0], y:tip[1] + i * 7, fix:!i }); if (i) l.push([i - 1, i, 7]); } hose = new Verlet(h, l, { g:[0, 520, 0], drag:.985, it:14 }); }
-    hose.p[0].x = tip[0]; hose.p[0].y = tip[1]; const work = u > POUR[0] - .5 && u < POUR[1] + .3; wx = lerp(XA, XB, along); hose.step(dt, (q) => work && q === hose.p[6] ? [(tip[0] + 5 - q.x) * 40, 0, 0] : [0, 0, 0]);
+    hose.p[0].x = tip[0]; hose.p[0].y = tip[1]; const work = u > POUR[0] - .5 && u < POUR[1] + .3; hose.step(dt, (q) => work && q === hose.p[6] ? [(tip[0] + 5 - q.x) * 40, 0, 0] : [0, 0, 0]);
     const e = hose.p[6]; if (u > POUR[0] && u < POUR[1]){ emit += dt * (34 + 46 * Math.max(0, Math.sin((stroke / 1.15) * PI))); while (emit > 1){ emit--; drops.push({ x:e.x + (Math.random() - .5) * 4, y:e.y, vy:90 + Math.random() * 40, r:1.8 + Math.random() * 2.2 }); } }
     for (const d of drops){ d.vy += 500 * dt; d.y += d.vy * dt; if (d.y > DY - fill[col(d.x)]){ d.dead = 1; const c = col(d.x); for (let i = -4; i <= 4; i++) if (fill[c + i] !== undefined) fill[c + i] = Math.min(15, fill[c + i] + .62 * Math.exp(-i * i / 6)); } } drops = drops.filter(d => !d.dead);
     // 山がならされて平らになる。片づけのあいだに1階ぶん沈み、上に新しい床の型枠が残る
-    const f2 = fill.slice(); for (let i = 1; i < 59; i++) fill[i] += (f2[i - 1] + f2[i + 1] - 2 * f2[i]) * Math.min(.45, dt * 2.2) + (f2[i] > 1 ? (11 - f2[i]) * dt * .5 : 0); if (u > 18.8 || u < .1) fill.fill(0);
+    const f2 = fill.slice(); for (let i = 1; i < 59; i++) fill[i] += (f2[i - 1] + f2[i + 1] - 2 * f2[i]) * Math.min(.45, dt * 2.2) + (f2[i] > 1 ? (11 - f2[i]) * dt * .5 : 0); if (u > 20.2 || u < .1) fill.fill(0);
   };
   const seg = (a, b, w0, w1) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); g.save(); g.translate(a[0], a[1]); g.rotate(Math.atan2(dy, dx)); g.beginPath(); g.moveTo(0, -w0 / 2); g.lineTo(L * .28, -w0 * .62); g.lineTo(L, -w1 / 2); g.lineTo(L, w1 / 2); g.lineTo(L * .28, w0 * .5); g.lineTo(0, w0 / 2); g.closePath(); g.fillStyle = WH; g.fill(); fillP(g, SH, [[0, w0 * .12], [L, w1 * .12], [L, w1 / 2], [L * .28, w0 * .5], [0, w0 / 2]]); line(g, DK, w0 * .3, [L * .12, w0 * .55], [L * .4, w0 * .72]); line(g, WH, w0 * .15, [L * .4, w0 * .72], [L * .62, w0 * .35]); g.restore(); };
   const man = (x, y, act, t) => { const s = Math.sin(t * 6) * act; line(g, DK, 5, [x, y - 13], [x - 4 - s * 3, y]); line(g, DK, 5, [x, y - 13], [x + 4 + s * 3, y]); rr(g, YE, x - 5.5, y - 28, 11, 17, 4); disc(g, '#f0b58f', x, y - 32, 4.6); g.fillStyle = WH; g.beginPath(); g.arc(x, y - 33, 5.6, PI, 0); g.fill(); };
   S.frame = (dt, t) => {
-    const u = t % DUR; g.fillStyle = SKY; g.fillRect(0, 0, S.w, S.h); const F = fit2(S, 720, HH, 440), P = chain(sp.map(s => s.x));
+    const u = t % DUR; g.fillStyle = SKY; g.fillRect(0, 0, S.w, S.h); const F = fit2(S, 660, HH, 366), P = chain(sp.map(s => s.x));
     // 空の一色に、雲を3本の帯だけ
     g.fillStyle = '#4287d6'; for (const [x, y, w] of [[90, 60, 210], [180, 78, 260], [620, 44, 240], [560, 62, 150], [-160, 120, 180], [860, 110, 200]]) rr(g, '#4287d6', x, y, w, 18, 9);
     // ビル：1周に1階ずつ沈み、いちばん上の型枠は動かない
-    const k = heavy(inv(14.2, 17.4, u)), dy = FH * k; g.save(); g.beginPath(); g.rect(F.l, F.t, F.r - F.l, GY - F.t); g.clip();
+    const k = heavy(inv(15.4, 18.9, u)), dy = FH * k; g.save(); g.beginPath(); g.rect(F.l, F.t, F.r - F.l, GY - F.t); g.clip();
     for (let i = -1; i < 5; i++){ const y = DY + i * FH + dy; if (i >= 0 || k > 0){ if (i >= 0 || k > 0) for (let j = 0; j < 5; j++){ const x = X0 + 8 + j * 62; g.fillStyle = i < 0 ? '#dfe7f2' : SH; const y0 = Math.max(DY + 10, y + 8); if (y + FH > y0) g.fillRect(x, y0, 11, y + FH - y0); } if (i >= 0){ g.fillStyle = WH; g.fillRect(X0 - 8, y, X1 - X0 + 16, 10); g.fillStyle = SH; g.fillRect(X0 - 8, y + 10, X1 - X0 + 16, 3); } } }
     if (k > 0){ g.fillStyle = GR; g.fillRect(X0, DY + dy - 11, X1 - X0, 12); }
     g.restore();
@@ -507,7 +507,6 @@ function pump(el){ return MX.view2(el, (S) => {
     P.forEach(([x, y], i) => { if (i < 5){ disc(g, DK, x, y, WD[i] * .5); disc(g, YE, x, y, WD[i] * .24); } }); g.restore();
     if (hose){ g.lineCap = 'round'; g.strokeStyle = DK; g.lineWidth = 7; g.beginPath(); hose.p.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.stroke(); g.lineCap = 'butt'; } for (const d of drops) disc(g, GR, d.x, d.y, d.r);
     const w = u > POUR[0] - .4 && u < POUR[1] + .4, mx = w && hose ? hose.p[6].x + 17 : lerp(XA, XB, u < 7 ? 0 : 1) + 22; man(mx, DY - Math.min(6, fill[col(mx)] * .5), w ? .7 : 0, t); if (w && hose){ line(g, YE, 3.4, [mx - 3, DY - 24], [hose.p[5].x + 2, hose.p[5].y]); }
-    { const x = Math.max(X0 + 16, mx - 118), on = w && mx > 640; if (on || u >= POUR[1]) { } }
   };
 }, { label:'ポンプ車の5つの節が根元から順にほどけ、脈打ちながら床にコンクリートを流す', still:9.6 }); }
 
@@ -533,7 +532,7 @@ function bascule(el){
     for (const s of [1, -1]){ const px = s > 0 ? 284 : 616, side = mk('g', { transform:s > 0 ? `translate(${px} ${RY})` : `translate(${px} ${RY}) scale(-1 1)` }, root);   // 右側は鏡写し。中では、どちらも左の橋として描く
       // 陸の道と橋脚。橋脚の窓から、沈むおもりと歯車が見える
       mk('rect', { x:-300, y:-3, width:236, height:15, fill:'#c9bfa8' }, side); mk('rect', { x:-300, y:9, width:236, height:5, fill:'#7f7a80' }, side); for (let i = 0; i < 3; i++) mk('path', { d:`M${-290 + i * 76} 14 h64 q-32 -2 -32 40 q0 -42 -32 -40`, fill:'#3a4568' }, side);
-      mk('path', { d:'M-88 -4 H26 V60 L32 66 V130 H-94 V66 L-88 60 Z', fill:'#4a5376' }, side); mk('path', { d:'M8 -4 H26 V60 L32 66 V130 H14 V66 L8 60 Z', fill:'#384163' }, side); mk('path', { d:'M-78 6 H10 V44 A62 62 0 0 1 -78 62 Z', fill:'#f0c27a' }, side); mk('path', { d:'M-78 6 H10 V44 A62 62 0 0 1 -78 62 Z', fill:'none', stroke:'#2a3254', 'stroke-width':4 }, side); for (let i = 0; i < 5; i++) mk('rect', { x:-88 + (i % 2) * 14, y:76 + i * 10, width:100, height:1.6, fill:'#3a4467' }, side);
+      mk('path', { d:'M-88 -4 H26 V60 L32 66 V130 H-94 V66 L-88 60 Z', fill:'#4a5376' }, side); mk('path', { d:'M8 -4 H26 V60 L32 66 V130 H14 V66 L8 60 Z', fill:'#384163' }, side); mk('path', { d:'M-84 6 H12 V52 A90 90 0 0 1 -84 50 Z', fill:'#f0c27a' }, side); mk('path', { d:'M-84 6 H12 V52 A90 90 0 0 1 -84 50 Z', fill:'none', stroke:'#2a3254', 'stroke-width':4 }, side); for (let i = 0; i < 5; i++) mk('rect', { x:-88 + (i % 2) * 14, y:96 + i * 8, width:100, height:1.6, fill:'#3a4467' }, side);
       const lf = mk('g', {}, side); go(lf, 'transform', leafK(1), '0px 0px');
       // 動く橋：道・下の桁・骨組み・街灯、うしろ側に歯のついた弧とおもり
       mk('path', { d:'M-66 2 L-8 -4 L0 40 A40 40 0 0 1 -38 13 L-66 26 Z', fill:'#8c3b36' }, lf); mk('rect', { x:-76, y:0, width:34, height:32, rx:3, fill:'#262c49' }, lf); mk('rect', { x:-70, y:6, width:22, height:20, rx:1, fill:'#39426a' }, lf);
@@ -556,22 +555,252 @@ function bascule(el){
   const ship = (p, front) => { const g = mk('g', {}, p), b = mk('g', {}, g); mk('path', { d:'M-56 4 Q-60 -22 -58 -36 H58 Q60 -22 56 4 Q30 14 0 14 Q-30 14 -56 4 Z', fill:'#e9eef2' }, b); mk('path', { d:'M-57.6 -10 Q-58 0 -56 4 Q-30 14 0 14 Q30 14 56 4 Q58 0 57.6 -10 Z', fill:'#c23b30' }, b); mk('path', { d:'M20 -36 H58 Q60 -22 56 4 Q40 11 20 13 Z', fill:'#0d1a3a', opacity:.18 }, b); mk('rect', { x:-40, y:-62, width:80, height:27, rx:3, fill:'#f7f1e2' }, b); mk('rect', { x:-27, y:-84, width:54, height:23, rx:3, fill:'#dfe4ea' }, b); mk('rect', { x:-13, y:-108, width:26, height:25, rx:3, fill:'#d84b3c' }, b); mk('rect', { x:-13, y:-98, width:26, height:5, fill:'#f7f1e2' }, b); for (let i = 0; i < 6; i++) mk('rect', { x:-35 + i * 12.2, y:-54, width:8, height:9, rx:1.5, fill:'#ffcf7d' }, b); for (let i = 0; i < 3; i++) mk('rect', { x:-20 + i * 14.6, y:-78, width:11, height:9, rx:1.5, fill:'#ffcf7d' }, b); mk('path', { d:'M0 -108 V-146 M-12 -128 H12', stroke:'#f3e6c8', 'stroke-width':2.4 }, b); mk('circle', { cx:0, cy:-147, r:3.4, fill:'#fff' }, b); mk('circle', { cx:0, cy:-147, r:17, fill:`url(#${id}g)` }, b); for (let i = 0; i < 7; i++) mk('circle', { cx:-42 + i * 14, cy:-24, r:2.7, fill:'#27406f' }, b); mk('path', { d:'M-70 13 Q-34 4 0 16 Q34 4 70 13 Q38 27 0 21 Q-38 27 -70 13 Z', fill:'#cfdbe8', opacity:.75 }, b);
     all.push(b.animate([{ transform:'rotate(-.9deg) translateY(0)' }, { transform:'rotate(.9deg) translateY(1.5px)' }, { transform:'rotate(-.9deg) translateY(0)' }], { duration:3600, iterations:Infinity, easing:'ease-in-out' }));
     const at = (k) => `translate(450px,${(HZ + 62 * k).toFixed(1)}px) scale(${k.toFixed(3)})`, ks = [[T.ship, 5.4], [7.4, 3.5], [8.6, 2.3], [9.6, 1.52], [T.cross, 1.06], [12, .72], [13.6, .47], [15.6, .29], [18.4, .16], [20.4, .11]]; go(g, 'transform', ks.map(([t, k]) => [t, at(k)])); g.style.transformOrigin = '0 0'; go(g, 'opacity', front ? [[0, 0, 'steps(1,end)'], [T.ship, 1, 'steps(1,end)'], [T.cross, 0]] : [[0, 0, 'steps(1,end)'], [T.cross, 1], [18.4, 1], [20.4, 0]]); };
-  const refl = mk('g', { 'clip-path':`url(#${id}c)` }, svg), rm = mk('g', { mask:`url(#${id}m)` }, refl), rf = mk('g', { transform:`translate(0 ${HZ * 2 + 34}) scale(1 -1)` }, rm); bridge(rf); mk('ellipse', { cx:450, cy:HZ + 40, rx:16, ry:70, fill:'#fbeccb', opacity:.16 }, svg);
+  const refl = mk('g', { 'clip-path':`url(#${id}c)` }, svg), rm = mk('g', { mask:`url(#${id}m)` }, refl), rf = mk('g', { transform:`translate(0 ${HZ * 2 + 34}) scale(1 -1)` }, rm); bridge(rf); mk('path', { d:`M438 ${HZ} H462 L474 400 H426 Z`, fill:'#fbeccb', opacity:.7 }, rm);
   const wake = mk('path', { d:`M450 ${HZ + 2} L395 400 H505 Z`, fill:'#cfdbe8' }, svg); go(wake, 'opacity', [[8, 0], [11, .2], [16, .12], [20, 0]]);
   ship(svg, false); bridge(svg); cars(svg); ship(svg, true); box.append(svg); el.append(box);
   if (MX.still()){ let on = false; all.forEach(a => { a.pause(); a.currentTime = 11400; }); const b = document.createElement('button'); b.type = 'button'; b.className = 'mx-play'; b.textContent = '▶ 動かす'; b.onclick = () => { on = !on; all.forEach(a => on ? a.play() : a.pause()); b.textContent = on ? '❚❚ 止める' : '▶ 動かす'; }; box.append(b); }
   return () => all.forEach(a => a.cancel());
 }
 
-TABS.push({ id:'build', label:'建設機械', icon:'⚙', intro:'試作', sections:[{ title:'試作', layout:'cards lg', items:[
-{ name:'油圧ショベルの掘る動き', en:'Excavator', desc:'試作', wide:true, h:400, init:excavator },
-{ name:'クレーンの荷振れ', en:'x', desc:'試作', wide:true, h:460, init:crane },
-{ name:'ダンプの土すべり', en:'x', desc:'試作', h:420, init:dump },
-{ name:'杭打ち', en:'x', desc:'試作', h:420, init:pile },
-{ name:'ミキサー車', en:'x', desc:'試作', wide:true, h:400, init:mixer },
-{ name:'シールド', en:'x', desc:'試作', wide:true, h:440, init:shield },
-{ name:'圧砕機', en:'x', desc:'試作', h:420, init:crusher },
-{ name:'ポンプ車', en:'x', desc:'試作', wide:true, h:420, init:pump },
-{ name:'跳ね橋', en:'x', desc:'試作', wide:true, h:420, init:bascule },
-] }] });
+/* ------------------------------------------------ 10. 振動ローラー：点の集まりが、通るたびに締まる */
+function roller(el){ return MX.view2(el, (S) => {
+  const g = S.g, BG = '#e4e2d6', INK = '#1c1f1d', LIME = '#c8e23c', HH = 400, BOT = 330, LO = 92, HI = 66, R = 57, WB = 184, DUR = 17.2, X0 = -190, X1 = 610, NX = 100, r = rng(3);
+  const K = new Float32Array(NX + 1), kx = (x) => clamp((x - X0) / (X1 - X0)) * NX, at = (x) => { const f = kx(x), i = Math.min(NX - 1, Math.floor(f)); return lerp(K[i], K[i + 1], f - i); }, hgt = (k) => lerp(LO, HI, k);
+  // 点：横位置・層の中の高さ(0〜1)・ばらつき。締まると、ばらつきが減って整列に近づく
+  const dots = []; for (let j = 0; j < 10; j++) for (let i = 0; i < 74; i++) dots.push({ x:X0 + (i + (j % 2) * .5) * 10.9, v:(j + .5) / 10, jx:(r() - .5) * 11, jy:(r() - .5) * 13, s:1.9 + r() * 1.9, d:r() });
+  let x = -260, v = 0, spin = 0, ph = 0, amp = 0, yA = 0, yB = 0; const body = new Spring(0, 1.1, .3), sink = new Spring(0, 2.4, .5);
+  // 4回通る：1回目は振動なし、2〜3回目は振動あり、4回目は仕上げ。その後、上に次の層をまく
+  const path = [[0, -230], [3.4, 392, ease.inOutSine], [3.7, 392], [6.9, 30, ease.inOutSine], [7.2, 30], [10.4, 392, ease.inOutSine], [10.7, 392], [14.2, -230, ease.inOutSine], [DUR, -230]], vib = [[3.7, 0], [4.3, 1], [6.5, 1], [6.9, 0], [7.2, 0], [7.8, 1], [10, 1], [10.4, 0]];
+  S.sim = (dt, t) => { const u = t % DUR; if (u < dt * 1.5) K.fill(0); const x0 = x; x = track(path, u); v = clamp((x - x0) / dt, -400, 400); if (Math.abs(x - x0) > 50) v = 0; spin += v * dt / R; amp = track(vib, u, ease.linear); ph += dt * TAU * 11 * amp; body.to = clamp(-v * .006, -1.2, 1.2); body.step(dt);
+    for (const c of [x - WB / 2, x + WB / 2]) for (let i = 0; i <= NX; i++){ const px = lerp(X0, X1, i / NX), d = Math.abs(px - c); if (d < 15) K[i] = Math.min(1, K[i] + dt * Math.abs(v) / 100 * (amp > .3 ? 1.15 : .5) * (1 - K[i] * .72)); } };
+  const drum = (cx, cy, s) => { disc(g, INK, cx, cy, R); disc(g, '#6f756c', cx, cy, R - 5); disc(g, '#a9aea2', cx, cy, R - 9); g.save(); g.translate(cx, cy); g.save(); g.rotate(spin * s); for (let i = 0; i < 6; i++){ g.rotate(TAU / 6); rr(g, '#6f756c', -4, -R + 12, 8, 17, 2); } g.restore();
+    disc(g, BG, 0, 0, 25); g.save(); g.rotate(ph); for (let i = 3; i > 0; i--){ g.save(); g.rotate(-i * .5 * amp); g.globalAlpha = .16; g.fillStyle = INK; g.beginPath(); g.arc(0, 0, 21, -.95, .95); g.lineTo(0, 0); g.fill(); g.restore(); } g.fillStyle = amp > .3 ? LIME : INK; g.beginPath(); g.arc(0, 0, 21, -.95, .95); g.lineTo(0, 0); g.fill(); g.strokeStyle = INK; g.lineWidth = 2.4; g.stroke(); g.restore(); disc(g, INK, 0, 0, 6); g.restore(); };
+  S.frame = (dt, t) => {
+    const u = t % DUR; g.fillStyle = BG; g.fillRect(0, 0, S.w, S.h); const F = fit2(S, 420, HH, 210), next = heavy(inv(14.4, 16.9, u)), down = HI * next;
+    // 空：点の大きさだけで描いた、低い太陽
+    for (let i = -14; i < 34; i++) for (let j = 0; j < 12; j++){ const X = i * 15 + (j % 2) * 7.5 + 20, Y = 30 + j * 15, d = Math.hypot(X - 300, Y - 112), q = clamp(1 - Math.abs(d) / 92); if (X > F.l - 9 && X < F.r + 9) disc(g, q > 0 ? '#c9c7b8' : '#d6d4c7', X, Y, q > 0 ? 1.4 + q * 5.6 : 1.3); }
+    // 締め終わった下の層（沈んでいく）
+    const cs = [x - WB / 2, x + WB / 2], vibY = Math.cos(ph) * 1.7 * amp;
+    g.fillStyle = INK; g.fillRect(F.l - 4, BOT + down, F.r - F.l + 8, 200); for (let L = 0; L < 3; L++) for (const p of dots){ const y = BOT + down + 8 + L * HI + (1 - p.v) * (HI - 8); if (y < HH + 4 && p.x > F.l - 6 && p.x < F.r + 6) disc(g, L ? '#474d47' : '#5d645c', p.x + p.jx * .3, y + p.jy * .16, p.s * 1.12); }
+    // いまの層。ころの真下ほど強く押され、明るくなる（押す力は、離れるほど弱い）
+    for (const p of dots){ if (p.x < F.l - 12 || p.x > F.r + 12) continue; const k = at(p.x), h = hgt(k), X = p.x + p.jx * (1 - k * .72), y0 = BOT - p.v * (h - 6) - 3 + p.jy * (.62 - k * .46); let pr = 0; for (const c of cs){ const dx = (X - c) / (20 + (BOT - hgt(at(c)) - y0 < 0 ? (y0 - BOT + hgt(at(c))) * .55 : 0)), dy = Math.max(0, y0 - BOT + h) / 70; pr += Math.exp(-dx * dx) * Math.exp(-dy * dy * 1.3); } pr = Math.min(1, pr); const wob = amp * pr * Math.sin(ph - (1 - p.v) * 3) * 1.5; const on = pr > .3, a = lerp(.35, 1, k); if (on) disc(g, INK, X, y0 + wob + down, p.s + 1.5); disc(g, on ? (amp > .3 ? LIME : '#ffffff') : `rgb(${Math.round(lerp(150, 28, a))},${Math.round(lerp(146, 31, a))},${Math.round(lerp(128, 29, a))})`, X, y0 + wob + down, p.s * (on ? 1.05 + pr * .3 : 1)); }
+    // 次の層が左から右へまかれる
+    if (u > 14.3){ const q = u - 14.4; for (const p of dots){ const d = q - (p.x - F.l) / (F.r - F.l) * 1.35 - (1 - p.v) * -.35 - .1; if (d <= 0 || p.x < F.l - 9 || p.x > F.r + 9) continue; const f = Math.min(1, d / .55), y = BOT + down - HI - p.v * (LO - 6) - 3 + p.jy * .62; disc(g, '#9d9984', p.x + p.jx, y - (1 - f * f) * 240 + (f < 1 ? 0 : 0), p.s); } }
+    // ローラー本体。ころは細かくふるえ、ゴムで支えた車体はほとんどふるえない
+    if (x < -229) return; const yc = cs.map(c => BOT - hgt(at(c - Math.sign(v || 1) * 6)) - R + 1), my = (yc[0] + yc[1]) / 2, tl = Math.atan2(yc[1] - yc[0], WB) + body.x * .012;
+    for (const [i, c] of cs.entries()) drum(c, yc[i] + vibY, 1);
+    g.save(); g.translate(x, my); g.rotate(tl); fillP(g, INK, [[-WB / 2 - 9, -5], [-WB / 2 + 9, -5], [-WB / 2 + 18, -62], [-WB / 2 - 14, -62]]); fillP(g, INK, [[WB / 2 - 9, -5], [WB / 2 + 9, -5], [WB / 2 + 14, -62], [WB / 2 - 18, -62]]);
+    rr(g, INK, -WB / 2 - 40, -88, WB + 80, 32, 7); rr(g, LIME, -WB / 2 - 36, -84, WB + 72, 20, 4); g.fillStyle = INK; for (let i = 0; i < 5; i++) g.fillRect(WB / 2 - 22 + i * 9, -80, 4, 12); rr(g, INK, -28, -58, 56, 46, 5); rr(g, BG, -20, -50, 40, 7, 2); rr(g, BG, -20, -38, 40, 7, 2);
+    g.lineWidth = 6; g.strokeStyle = INK; g.strokeRect(-34, -148, 70, 62); rr(g, INK, -46, -154, 94, 10, 4); rr(g, INK, -14, -112, 30, 8, 3); rr(g, INK, -18, -128, 8, 24, 3); disc(g, INK, 0, -136, 7.5); rr(g, INK, -8, -128, 17, 22, 6); line(g, INK, 4.5, [4, -122], [18, -112], [24, -114]); line(g, INK, 3, [28, -88], [23, -118]); g.restore();
+  };
+}, { label:'ローラーが往復するたびに、ばらばらの点が締まって薄い層になる', still:9 }); }
+
+TABS.push({ id:'build', label:'建設機械', icon:'⚙',
+  intro:'重い物を動かす機械の動きです。どれも<b>ゆっくり動き出し、止まるときに反動が出て、土や荷があとから付いてきます</b>。「重みのある動きにして」と頼みたいときは、ここの機械の名前と数値をそのまま使ってください。',
+  sections:[
+{ title:'掘る', layout:'cards lg', note:'3Dの見本はドラッグで向きを変えられます。', items:[
+{ name:'油圧ショベルの掘る・回す・落とす', en:'Excavator dig cycle', wide:true, h:400, init:excavator,
+  desc:'刃先が地面を引っかき、すくった土を抱えて旋回し、横の山へ落とします。<b>先に決めるのは刃先の通り道</b>で、太い腕・細い腕・油圧の筒の長さは、そこから逆算しています。段階のある操作や、「取る→運ぶ→置く」を見せる場面に向きます。',
+  tags:['重さ', '油圧', '逆運動学', '3D', 'くり返し', '断面'],
+  recipe:[['1周', '10秒（掘る 1〜3.9秒／持ち上げて旋回 4.3〜6.25秒／落とす 6.3〜7.15秒／戻る 7.35〜9.35秒）'], ['旋回', '約70度。動き出しと止まりは 6t⁵−15t⁴+10t³ で、どちらもゆっくり'], ['腕の長さの比', '太い腕 2.5：細い腕 1.45：バケット 0.95'], ['車体の反動', 'ばね（1秒に1.15回、減衰 0.22）。旋回の加速と逆向きに揺れる'], ['土', '落ちる土は190粒まで。重力 9.8 で落ち、山の斜面を転がる']],
+  reduce:'刃先が土に入った瞬間（2.6秒）の1枚で止まります。',
+  prompt:`three.js で、油圧ショベルが土を掘って横に積む、10秒でくり返す3D見本を作ってください。
+【舞台】模型のように四角く切り取った地面（表面はこげ茶、下は黄土色、いちばん下は灰茶）。手前の面は断面にして、掘った穴が見えるようにする。背景は淡い青灰から生成り。車体は黄色 #e2a01c、足まわりは黒に近い灰、油圧の棒は磨いた銀色。
+【動きの順】0〜1秒 バケットを下ろす → 1〜3.4秒 刃先を深さ0.6まで入れて手前へ引く → 3.4〜4.3秒 バケットを抱え込んで持ち上げる → 4.3〜6.25秒 約70度旋回 → 6.3〜7.2秒 バケットを開いて土を落とす → 7.4〜9.4秒 空で戻る。
+【しくみ】刃先の通過点とバケットの角度を先に決め、点と点はなめらかな曲線でつなぐ（点ごとに止めない）。太い腕と細い腕の角度は2本の骨の逆運動学で求める。油圧シリンダーは両端の点を結んで長さを変える。地面は高さの表を持ち、刃先が通った所だけ低くする。
+【重さ】旋回は 6t⁵−15t⁴+10t³ で動き出しも止まりもゆっくり。車体は旋回の加速と逆向きに、弱いばねで少し揺らす。土の粒は本物の重力で落とし、山の斜面を転がす。
+動きを減らす設定では、刃先が土に入った場面で止めてください。`,
+  code:`// 刃先(tx,ty)とバケットの向き c を先に決め、腕の角度は逆算する
+const [tx, ty, c] = loopPath(path, 10, t);
+const px = tx - Math.sin(c) * 0.95, py = ty + Math.cos(c) * 0.95;   // バケットの付け根
+const D = Math.hypot(px - bx, py - by), base = Math.atan2(py - by, px - bx);
+const a = base + Math.acos((L1*L1 + D*D - L2*L2) / (2 * L1 * D));   // 太い腕の角度
+const jx = bx + Math.cos(a) * L1, jy = by + Math.sin(a) * L1;       // ひじ
+const b = Math.atan2(py - jy, px - jx);                             // 細い腕の角度
+boom.rotation.z = a; arm.rotation.z = b; bucket.rotation.z = c;` },
+{ name:'シールド掘進機の掘る・組む', en:'Tunnel boring shield', wide:true, h:440, init:shield,
+  desc:'街の下で、大きな円い面板がゆっくり回って進みます。1輪ぶん進むと止まり、後ろで<b>壁の板を1枚ずつ回してはめ、最後にオレンジの細い1枚を差し込んで輪を閉じます</b>。「進む→組み立てる」を交互にくり返す処理や、長い作業の進み具合を見せる絵に向きます。',
+  tags:['重さ', '断面', '3D', '組み立て', '順番', 'くり返し'],
+  recipe:[['1周', '16秒（掘る 0.2〜7秒／組む 7.9〜15.2秒）'], ['面板', '毎秒 0.95 ラジアン（1周 約6.6秒）。1.4秒かけて回り始め、1.5秒かけて止まる'], ['1輪', '大きい板5枚＋くさび形1枚。1枚 1.18秒'], ['板のはめ方', '角度を合わせてから外へ押し付け、少しだけ行き過ぎて戻る'], ['ジャッキ', '16本。はめる所の分だけ先に縮める']],
+  reduce:'壁の板を組んでいる途中（11.2秒）の1枚で止まります。',
+  prompt:`three.js で、地下鉄のトンネルを掘るシールド掘進機の断面を、16秒でくり返す3D見本にしてください。
+【舞台】四角く切り取った地面を斜め前から見る。手前の上4分の1を切り取って中を見せる。地面はこげ茶・黄土・赤茶・灰の層で、小石が混じる。上には小さな家が並ぶ。機械は生成りと濃紺、動く所だけオレンジ #f08a24。
+【掘る 0〜7秒】直径いっぱいの円い面板（8本の腕と、小さな刃）が1.4秒かけて回り始め、1周6.6秒で回る。機械は画面の同じ所に置き、地面・家・組み終わったトンネルのほうを後ろへ流す。ぐるりと並んだ16本のジャッキが、輪を後ろへ押して伸びる。
+【組む 8〜15秒】面板が止まる。壁の板の所のジャッキだけを縮め、中の腕が板を1枚運んで角度を合わせ、外へ押し付ける。下から左右交互に5枚、最後にオレンジの細いくさび形を、奥行き方向に差し込んで輪を閉じる。1枚1.2秒。
+【重さ】進む速さは 6t⁵−15t⁴+10t³。はめる瞬間だけ、少し行き過ぎて戻す。掘った土の粒を面板の前から少しこぼす。
+1周の終わりと始まりで、輪1つ分ずれた同じ絵になるようにして、つなぎ目を見せないでください。`,
+  code:`const u = t % 16, A = heavy(inv(0.2, 7, u));      // 1輪ぶん進んだ割合
+ground.offset = (Math.floor(t / 16) + A) * ringWidth;   // 機械ではなく地面を流す
+rings.forEach((r, j) => r.position.x = x0 - A * ringWidth - j * ringWidth);
+order.forEach((piece, n) => {                      // 下から左右交互、最後にくさび
+  const k = inv(8 + n * 1.18, 8 + (n + 1) * 1.18, u);
+  piece.angle  = k < 0.62 ? armAngle : piece.slot;       // まず角度を合わせて
+  piece.radius = R - 0.42 * (1 - outBack(inv(0.62, 1, k)));  // 外へ押し付ける
+});` },
+] },
+{ title:'落とす・打つ・砕く・締める', layout:'cards lg', note:'重さそのものを仕事に使う機械です。', items:[
+{ name:'ダンプの荷台から土が滑る', en:'Dump truck avalanche', h:420, init:dump,
+  desc:'荷台が上がっても、はじめ土は動きません。<b>ある角度をこえた所で、まとめて崩れ落ちます</b>。262個の粒が押し合い、こすれ合う力を計算しているので、崩れ方は毎回少し違います。軽くなった後ろのばねが戻る所まで見てください。',
+  tags:['重さ', '粒', '物理', '雪崩', '2D', '版画風'],
+  recipe:[['1周', '15秒（積む 0.3〜3.6秒／上げる 5〜10.2秒／下ろす 10.6〜13.8秒）'], ['荷台の角度', '最大 約53度（0.93ラジアン）。はじめの1.4秒は圧がたまるまで、ほとんど動かない'], ['摩擦', '粒どうし 1.1、荷台と粒 0.62'], ['車体のばね', '後ろ 1秒に1.5回・減衰 0.2。荷の重さの分だけ沈む'], ['色', '紙 #f4ecd9・藍 #21406b・朱 #ea5440・砂 #e2a63a の重ね刷り']],
+  reduce:'土が滑り出したところ（8.6秒）の1枚で止まります。',
+  prompt:`2Dキャンバスで、ダンプカーの荷台から土が滑り落ちる見本を作ってください。15秒でくり返します。
+【絵】真横から見た断面。生成りの紙に、藍・朱・砂色の3色だけで刷った版画風。網点の丘と、朱の丸い太陽。
+【動きの順】上の落とし口が首をふって土を積む（3秒）→ 荷台を0度から53度まで上げる。最初の1.4秒はほとんど動かず、そのあと一定の速さ → 後ろの扉が自分の重さで開き、土が受け口へ滑る → 空の荷台を下ろす。
+【しくみ】土は半径3〜6の円を262個。毎コマ4回に分けて、重力→円どうしの重なりを押し戻す→荷台と地面から押し戻す→すべりを摩擦で止める、の順に計算する。摩擦は「押し戻した量×摩擦の強さ」まで。これで、浅い角度では動かず、急になると一度に崩れる。
+【重さ】後ろと前のばねを別々に持ち、荷台に残っている粒の数だけ沈ませる。土が落ちると、後ろが持ち上がって1〜2回揺れる。荷台を押す筒は、太い段から順に伸ばす。
+受け口の下は狭くして、山がゆっくり沈むようにしてください。`,
+  code:`// 1つの接触：重なり o を押し戻し、すべりを摩擦で止める
+p.x += nx * o; p.y += ny * o; q.x -= nx * o; q.y -= ny * o;
+const slip = ((p.x - p.px) - (q.x - q.px)) * -ny + ((p.y - p.py) - (q.y - q.py)) * nx;
+const max = 1.1 * o;                                  // 摩擦が耐えられる量
+const k = Math.abs(slip) < max ? slip : Math.sign(slip) * max;
+p.x += ny * k / 2; p.y -= nx * k / 2;                 // 耐えられる間は、びくともしない
+q.x -= ny * k / 2; q.y += nx * k / 2;` },
+{ name:'杭打ちの一撃と地層の波', en:'Pile driver', h:420, init:pile,
+  desc:'重りが落ちて杭の頭に当たり、<b>衝撃が地面の線を波打たせながら広がります</b>。やわらかい層では大きく沈み、固い層に届くと少ししか沈まず、重りが高くはね返ります。通知・決定・節目など「1回の手ごたえ」を伝えたいときの手本です。',
+  tags:['衝撃', '重さ', '波が広がる', 'リズム', '断面', '2D'],
+  recipe:[['打つ間隔', '約1.1〜1.3秒（重りの落ちる高さから決まる）'], ['1回の沈み', '15 → 11 → 7.5 → 3.2（層が固くなるほど小さい）'], ['はね返る高さ', '36 → 42 → 50（固いほど高い）'], ['波', '毎秒170の速さで広がり、離れるほど弱くなる'], ['次の杭へ', '1.9秒で重りを上げ、2.1秒かけて右へ移る']],
+  reduce:'打った直後、波が広がっている場面（5.2秒）で止まります。',
+  prompt:`2Dキャンバスで、杭打ち機の見本を作ってください。画面の下半分を地面の断面にします。
+【絵】空は生成り1色。地面は上から、だいだい・赤茶・こげ茶・紫がかった黒の4層で、それぞれに細い横線を9ピクセルおきに引く。機械は黒、車体と炎だけ朱色 #ff5a2c。打ち終わった杭の上に小鳥が1羽。
+【打つ】重りは重力だけで落ちる（毎秒毎秒236）。当たった瞬間に：杭を1段沈める／筒の中を一瞬だけ朱色に光らせる／左右の穴から煙を出す／重りを上向きの速さではね上げる／小鳥を少し跳ばせる。沈みは浅い層で15、次が11、7.5、固い層で3.2。固い層ほど重りを高くはね返す。
+【波】当たるたびに、杭の先から丸い波を出す。地面の横線の各点を、杭の先から遠ざかる向きに押して戻す。波の速さは毎秒170、離れるほど弱く、最大のずれは12〜17。
+【くり返し】決まった深さまで打ったら、重りを画面の上へ抜き、地面全体を杭の間隔ぶん左へ流して、次の杭を同じように打つ。打ち終わった杭が左に並んでいく。`,
+  code:`v -= g * dt; h += v * dt;                    // 重りはただ落ちるだけ
+if (h <= 0) {                                // 当たった瞬間に、全部をここから起こす
+  h = 0; depth += layer.set;                 // 固い層ほど小さい
+  v = Math.sqrt(2 * g * layer.bounce);       // 固い層ほど高くはね返る
+  waves.push({ x: pileX, y: depth, t: 0 });
+}
+// 地面の線の1点が、波でどれだけずれるか（r は杭の先からの距離）
+const q = (r - wave.t * 170) / 15;
+const push = 12 * (1 - q * q) * Math.exp(-q * q / 2) * Math.exp(-r / 120);` },
+{ name:'圧砕機がかみ砕く', en:'Demolition crusher', h:420, init:crusher,
+  desc:'大きなあごが、何もない間は速く閉じ、<b>当たった所から遅く、強くなります</b>。ひびが歯の近くから広がり、限界で一度に割れ、かけらが鉄筋にぶら下がって揺れます。削除や取り消しなど「壊す・片づける」場面の、こらえてから割れる間合いの手本です。',
+  tags:['力をためる', '割れる', 'ひび', 'ひも', '2D', '平らな絵'],
+  recipe:[['1周', '6.4秒'], ['閉じる速さ', '空の間 0.6秒 → 当たってから 1.7秒かけてつぶす → 0.11秒で割れる'], ['ひび', '歯に近いかけらから順に、1.65秒かけて開く'], ['かけら', '1回に17個。重力 620。約半分は鉄筋に残る'], ['ふるえ', 'つぶしている間だけ、最大1.5ピクセル']],
+  reduce:'割れてかけらが落ち始めた場面（4.15秒）で止まります。',
+  prompt:`2Dキャンバスで、解体用の圧砕機（大きなはさみ）がコンクリートの梁をかみ砕く見本を、6.4秒のくり返しで作ってください。
+【絵】背景は桃色 #efc3b4 と、その濃い色で描いたビルの窓だけ。はさみは紺 #2f4256、歯は生成り。梁は明るい灰色で小石入り、割れ目の奥は黒に近い紺、鉄筋はさび色 #a5341c。
+【間合い】0〜0.95秒 口を開く → 1.45〜2.05秒 速く閉じる → 2.05秒 歯が当たり、画面が一度だけ小さく揺れる → 3.75秒まで、細かくふるえながらゆっくりつぶす → 3.86秒 一気に閉じて割れる → 梁を1かみ分左へ流して、次へ。
+【割れ方】梁を、横にくり返せるボロノイ図（不ぞろいな多角形）で分けておく。つぶす間、歯に近い多角形から順にすき間を開く。割れた瞬間、それぞれに少しずつ違う速さと回転を付けて落とす。
+【残り】上下2本の鉄筋は、点をつないだひもとして計算し、かけらの半分をぶら下げて揺らす。白い土ぼこりは、出た瞬間に広がってすぐ薄くする。
+動きを減らす設定では、割れた直後の1枚で止めてください。`,
+  code:`// 空のときは速く、当たったら遅く強く、限界で一気に
+const jaw = track([[0, .30], [.95, .66], [1.45, .66],
+  [2.05, .30, inQuad],                 // 0.6秒で閉じて、当たる
+  [3.75, .13, slowPush],               // 1.7秒こらえる
+  [3.86, -.02, outQuad]], u);          // 0.11秒で割れる
+// ひびは、歯に近いかけらから順に開く
+const open = inv(cell.dist / 78, cell.dist / 78 + 0.35, crack * 1.35);
+cell.x += (cell.cx - bite.x) / 60 * open * 5;` },
+{ name:'振動ローラーで締め固める', en:'Vibratory roller', h:420, init:roller,
+  desc:'同じ所を4回通るたびに、ばらばらの点が詰まって、層が薄く濃くなります。<b>1回目と4回目は重さだけ、2回目と3回目は中の重りを回して震わせます</b>。黄緑の点が、いま力が届いている範囲です。保存・圧縮・整理など「くり返すほど整う」ことを見せる絵に向きます。',
+  tags:['締まる', '振動', '点描', 'くり返し', '密度', '2D'],
+  recipe:[['1周', '17.2秒（4回通る 14.2秒＋次の層をまく 約2.5秒）'], ['層の厚さ', '92 → いちばん締まって 66'], ['振動', '1秒に11回、上下 ±1.7ピクセル（本物より遅く、大きくしている）'], ['締まり方', '通るたびに増えるが、締まるほど増えにくくなる'], ['車体', '別のばねで支え、ほとんど震えない']],
+  reduce:'3回目に通っている場面（9秒）で止まります。',
+  prompt:`2Dキャンバスで、振動ローラーが土の層を締め固める見本を、点描だけで作ってください。17秒でくり返します。
+【絵】地は明るい灰みの生成り #e4e2d6。土も太陽も、大きさの違う丸い点で描く。機械は黒、車体の帯と「力が届いている点」だけ黄緑 #c8e23c。前後に同じ大きさの鉄のころが2つ付いた機械を真横から見る。
+【動き】左から右へ、右から左へと4回通る。向きを変える前は、ゆっくり減速して止まる。1回目と4回目は振動なし、2回目と3回目は振動あり。
+【しくみ】層を横100区間に分け、それぞれに締まり具合 0〜1 を持たせる。ころが真上を通る間だけ増やし、増え方は「1−今の締まり×0.72」倍にして、だんだん増えにくくする。締まるほど、点のばらつきを減らし、層を92から66まで薄くし、色を濃くする。
+【振動】ころの中に扇形の重りを描いて回し、ころだけを1秒に11回、上下に1.7ピクセル震わせる。車体は震わせない。ころの真下の点は黄緑にして、深いほど弱く、少し遅れて震わせる。
+【くり返し】最後に、新しい明るい点が左から順に降って次の層になり、締まった層は下へ沈む。`,
+  code:`// ころの真下だけ締まる。締まるほど、増えにくくなる
+if (Math.abs(x - drumX) < 15)
+  k[i] += dt * speed / 100 * (vibrating ? 1.15 : 0.5) * (1 - k[i] * 0.72);
+const height = lerp(92, 66, k[i]);                 // 層が薄くなり
+dot.x = dot.home + dot.jitter * (1 - k[i] * 0.72); // ばらつきが減る
+drumY += Math.cos(phase) * 1.7 * amp;              // 震えるのは、ころだけ` },
+] },
+{ title:'つる・伸ばす・渡す・混ぜる', layout:'cards lg', note:'長い物・ぶら下がった物・回る物は、先のほうが遅れて動きます。', items:[
+{ name:'タワークレーンの荷振れと止め方', en:'Crane payload sway', wide:true, h:460, init:crane,
+  desc:'台車を一気に動かすと、荷が遅れて揺れ、止まったあとも揺れ続けます。同じ距離でも、<b>力を半分ずつ、揺れの半分の時間だけずらして2回に分ける</b>と、2つの揺れが打ち消し合ってぴたりと止まります。下の線で、台車の速さと荷の揺れを見比べてください。',
+  tags:['振り子', '遅れ', '打ち消す', '比べる', '2D', '切り絵風'],
+  recipe:[['台車の動き', '3秒で横へ310。8.6秒ごとに向きを変える'], ['荷の周期', '約3.4秒（ロープ7mのとき。見本では重力を 24 にして、本物の約1.6倍の速さで見せている）'], ['2回に分ける', '半分の強さ＋半周期（約1.7秒）あとに残り半分'], ['腕のたわみ', '荷が先へ行くほど大きい。ばね 1秒に0.9回・減衰 0.16'], ['残像', '0.13秒おきに9枚、濃さ 3〜15%']],
+  reduce:'荷が遅れて傾いている場面（2.1秒）で止まります。',
+  prompt:`2Dキャンバスで、タワークレーンの荷の揺れを見せる見本を作ってください。
+【絵】夕方の空（深い青緑から、うすい橙へ）。クレーンは紺に近い黒の切り絵で、腕と塔は三角の骨組み。台車とフックだけ朱色 #e2543a。荷は窓の付いた大きな白いパネル。地面の黒い帯に「台車の速さ」「荷のゆれ」の2本の線を描き続ける。
+【しくみ】荷は、動く台車からぶら下がる振り子として計算する：角加速度 = −(g/L)×角度 −(台車の加速度/L) − 0.05×角速度。荷の位置を時間の表で決めない。
+【比べる】ボタンで切り替え：①一気に動かす（なめらかな台形の速さで3秒）。止まったあとも揺れが残る。②2回に分ける（同じ形の半分の強さと、荷の周期の半分だけ遅らせた残り半分を足す）。止まると揺れも消える。周期は 2π√(L/g)。ロープの長さをつまみで4〜9mに変えられ、②の遅らせ方も一緒に変わる。
+【重さ】荷が先へ行くほど、腕の先を下へたわませる。荷の残像を薄く9枚重ねる。`,
+  code:`const T = 2 * Math.PI * Math.sqrt(L / g);          // 荷が1往復する時間
+const speed = (t) => twoSteps
+  ? (move(t) + move(t - T / 2)) / 2                // 半分ずつ、半周期ずらす
+  : move(t);                                       // 一気に動かす
+const acc = (speed(t) - v) / dt;  v = speed(t);  x += v * dt;
+w += (-g / L * angle - acc / L - 0.05 * w) * dt;   // 荷は振り子
+angle += w * dt;` },
+{ name:'ポンプ車の腕が順にほどける', en:'Concrete pump boom', wide:true, h:420, init:pump,
+  desc:'5つに折りたたんだ腕が、<b>根元から1節ずつ、前の節が終わる前に次が動き出して</b>ほどけます。流している間は、1回押すたびに腕が根元から先へ脈打ちます。メニューや道具箱が開く動き、長い物が伸びていく動きの手本です。',
+  tags:['順番', '多関節', '脈打つ', '遅れ', '2D', '平らな絵'],
+  recipe:[['1周', '20.5秒（ほどく 0.5〜6.2秒／流す 6.7〜12.5秒／たたむ 13.6〜19.6秒）'], ['節の始まり', '0.5／1.9／2.9／3.8／4.7秒。1節 1.5〜2.5秒、先ほど速い'], ['節のばね', '根元 1秒に1.0回 → 先 2.6回。減衰 0.3〜0.2'], ['押す間隔', '1.15秒。節ごとに 0.055秒ずつ遅れて伝わる'], ['色', '空 #2c74c9・紺 #12305c・白・黄 #ffc93a']],
+  reduce:'腕を伸ばしてコンクリートを流している場面（9.6秒）で止まります。',
+  prompt:`2Dキャンバスで、コンクリートポンプ車の見本を作ってください。20秒でくり返します。
+【絵】空は青 #2c74c9 の1色、地面は紺、車と腕は白、管と安全の色は黄 #ffc93a。影は薄い水色だけ。左に車、右に建てかけの4階建て。
+【ほどく】5節の腕（長さの比 138:126:114:104:72）は、車の上でぴったり重なっている。根元の節から順に、0.5・1.9・2.9・3.8・4.7秒に動き出し、それぞれ1.5〜2.5秒かけて開く。前の節が止まる前に次を始める。動き出しと止まりは 6t⁵−15t⁴+10t³。
+【流す】腕を大きな弓の形にして、先から垂れたホースを屋上に届かせる。人がホースを持って右へ歩く。先端の高さは変えず、腕の曲がり方を計算し直す。1.15秒ごとに、管の中を黄色いふくらみが根元から先へ走り、各節が0.055秒ずつ遅れて小さく揺れる。先の節ほど大きく揺らす。コンクリートは落ちた所に盛り上がり、ゆっくり平らになる。
+【たたむ】腕を高い弓に戻してから、先の節から順にたたむ。その間に、建物が1階ぶん下がり、上に新しい床が残る（くり返すたびに1階ずつ建つ）。`,
+  code:`const start = [0.5, 1.9, 2.9, 3.8, 4.7], end = [3.0, 4.1, 4.9, 5.6, 6.2];
+joints.forEach((j, i) => {
+  const k = heavy(inv(start[i], end[i], t));       // 前が終わる前に、次が動き出す
+  j.target = lerp(foldAngle[i], reachAngle[i], k);
+  j.v += (w2[i] * (j.target - j.x) - damp[i] * j.v) * dt;  // 節ごとのばね
+  j.x += j.v * dt;
+});
+// 1回押すごとに、反動が根元から先へ遅れて伝わる
+if (stroke) joints.forEach((j, i) => after(i * 0.055, () => j.v -= kick[i]));` },
+{ name:'跳ね橋が開いて船が通る', en:'Bascule bridge', wide:true, h:420, init:bascule,
+  desc:'信号が赤になり、遮断機が下り、止め金が抜けて、ようやく橋が動きます。橋脚の中で<b>短い側のおもりが沈むと、長い側の道が軽々と上がる</b>しくみが見えます。切り替えの前に「準備の順番」を見せたいとき、画面の幕開けに使えます。SVG と Web Animations だけで作っています。',
+  tags:['つり合い', '順番', '左右対称', 'SVG', '夜景', '幕開け'],
+  recipe:[['1周', '22秒'], ['順番', '1.0秒 赤信号 → 1.9秒 遮断機 → 3.4秒 止め金 → 4.1〜8.6秒 開く → 船 → 12.6〜17.2秒 閉じる → 18.8秒 青信号'], ['開く角度', '74度。はじめに1.6度だけ動いてから、本番の動き'], ['小さい歯車', '橋の 40÷9 ＝ 約4.4倍の角度だけ回る'], ['閉じる最後', '3度手前で遅くなり、着いたあと0.7度だけはねる']],
+  reduce:'橋が開き、船が沖へ出ていく場面（11.4秒）で止まります。',
+  prompt:`SVG と el.animate()（Web Animations）で、夜の跳ね橋の見本を作ってください。22秒でくり返します。左右対称のポスターのような正面の絵です。
+【絵】空は濃紺から、水平線の近くだけ薄紫。真ん中に丸い月。橋の動く部分は朱色 #d84b3c、道と手すりは生成り、街灯は暖かい黄色。橋脚に窓を開け、中のおもりと歯車を見せる。水面に、橋をさかさにして薄く映し、横じまのマスクで揺らす。
+【順番】1秒 信号が赤（点滅は1秒に1回） → 1.9秒 遮断機が下りて少しはねる → 車が並んで止まる → 3.4秒 中央の止め金が抜ける → 4.1〜8.6秒 左右の橋が74度まで上がる → 手前から大きな船が入り、開いた間を通って、水平線へ小さくなる → 12.6〜17.2秒 橋が閉じる → 止め金・遮断機・信号の順に戻る → 車が動き出す。
+【重さ】橋は支点を中心に回し、反対側に重いおもりを付ける。先に1.6度だけ動かして間を置き、cubic-bezier(.6,0,.3,1) で開く。閉じるときは3度手前で遅くし、着いたら0.7度だけはねる。小さい歯車は、橋の角度の4.4倍だけ逆に回す。
+動きを減らす設定では、橋が開いた場面で止め、「動かす」ボタンを置いてください。`,
+  code:`// 1本の時間軸（22秒）に、秒で書いた表を割り当てる
+const go = (el, prop, keys) => el.animate(
+  keys.map(([sec, value, easing]) => ({ offset: sec / 22, [prop]: value, easing })),
+  { duration: 22000, iterations: Infinity });
+go(leaf, 'transform', [[0, 'rotate(0deg)'], [3.6, 'rotate(0deg)', 'ease-out'],
+  [4.1, 'rotate(-1.6deg)', 'cubic-bezier(.6,0,.3,1)'],   // まず少しだけ浮く
+  [8.6, 'rotate(-74deg)'], [12.6, 'rotate(-72.8deg)', 'cubic-bezier(.55,0,.35,1)'],
+  [16.3, 'rotate(-3deg)', 'cubic-bezier(.4,0,.8,.6)'],   // 着く手前で絞る
+  [17.2, 'rotate(0deg)'], [22, 'rotate(0deg)']]);` },
+{ name:'ミキサー車のらせん羽根', en:'Mixer drum spiral', wide:true, h:400, init:mixer,
+  desc:'回るドラムを縦に切って、中を見せています。<b>同じらせんの羽根が、右に回れば生コンを奥へ送り、逆に回れば後ろの口へ押し出します</b>。向きを変える前に必ず一度止まるのが、重さの出る所です。読み込みと書き出し、進むと戻るなど、逆向きの2つの動きを1つの形で見せられます。',
+  tags:['らせん', '逆回転', '粒', '断面', '3D', '模型風'],
+  recipe:[['1周', '17秒（混ぜる 0〜4.4秒／止まる／出す 7.2〜11.2秒／止まる／入れる 13.2〜16秒）'], ['回る速さ', '混ぜる 1.1、出す −3.0、入れる 3.0 ラジアン毎秒'], ['向きの切り替え', '1.4秒かけて止まり、0.3秒待ってから、1.1秒かけて逆へ'], ['羽根', '2枚。軸の方向 1.18 ごとに1回転、高さ 最大0.5'], ['粒', '1500個。30%はドラムに残る']],
+  reduce:'生コンを後ろから出している場面（9.4秒）で止まります。',
+  prompt:`three.js で、コンクリートミキサー車のドラムの中が見える3D見本を、17秒のくり返しで作ってください。
+【絵】白い模型のような車を、白い台に置く。背景は落ち着いた緑みの灰色。らせんの羽根と投入口だけ朱色 #e8603c。生コンは灰色の粒1500個。ドラムは手前半分を切り取り（回っても、切り口の場所は動かさない）、中の羽根と生コンを見せる。ドラムの軸は、後ろが高くなるように約14度傾ける。
+【動きの順】ゆっくり回って混ぜる（4秒）→ 1.4秒かけて止まる → 逆向きに回り、羽根の溝に沿って粒が後ろの口まで登り、といを滑って台の穴へ落ちる（4秒）→ 止まる → 正しい向きに速く回り、上から入れた粒が奥へ送られる（3秒）。
+【しくみ】羽根の角度は「軸の位置×一定の数＋回転角」。粒は重さで底にとどまるので、回る向きだけで進む向きが決まる。生コンの表面は、ドラムが傾いていても水平に保ち、量が減ると下がって前に寄る。回っている間は、表面を回る向きに少し傾ける。
+【重さ】向きを変えるときは必ず一度止め、0.3秒待つ。`,
+  code:`// 羽根の角度 = 軸の位置 * K + 回転角。底にいる粒は、羽根に押されて軸方向へ進む
+const K = 2 * Math.PI / 1.18;                 // 1.18 進むと羽根が1回転
+const speed = track([[0, 1.1], [4.4, 1.1], [5.8, 0], [6.1, 0],   // 止まって
+  [7.2, -3], [11.2, -3], [12.2, 0], [12.4, 0],                   // 逆回転で出す
+  [13.2, 3], [16, 3], [17, 1.1]], t % 17);
+drum.rotation.y += speed * dt;
+grain.s += -speed / K * dt;                   // 正の回転で奥へ、負の回転で口へ
+// 切り口は、回転する前の世界の座標で切る
+shell.material.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 0, -1), 0)];` },
+] },
+] });
+
+VD.annotate(TABS, {
+  '油圧ショベルの掘る・回す・落とす':{ source:'「掘る→積んで旋回→落とす→空で旋回」の4つに分ける考え方：<a href="https://publikationen.bibliothek.kit.edu/1000162647/151409180" target="_blank" rel="noopener">カールスルーエ工科大学の論文</a>。秒数と角度は、見本用に決めた値です。', checked:'2026-12-23' },
+  'シールド掘進機の掘る・組む':{ source:'ジャッキで壁の輪を押して進むしくみ：<a href="https://patents.google.com/patent/JP2002201893A/ja" target="_blank" rel="noopener">特許 JP2002201893A</a>。本物の面板はもっと遅く、大きな機械では毎分0.12〜1.8回転の例があります（<a href="https://jcmanet.or.jp/bunken/kikanshi/2014/09/054.pdf" target="_blank" rel="noopener">日本建設機械施工協会の機関誌</a>など）。', checked:'2026-12-23' },
+  'ダンプの荷台から土が滑る':{ source:'荷台の角度は50〜53度が目安：<a href="https://www.trailer-bodybuilders.com/trailers/hydraulic-systems-trucks-trailers" target="_blank" rel="noopener">Trailer/Body Builders</a>。乾いた砂が崩れずにいられる角度は約35度：<a href="https://www.engineeringtoolbox.com/dumping-angles-d_1531.html" target="_blank" rel="noopener">Engineering ToolBox</a>。', checked:'2026-12-23' },
+  '杭打ちの一撃と地層の波':{ source:'落ちる→押し縮める→当たる→燃えてはね上がる→排気の順：<a href="https://patents.google.com/patent/US3679005A/en" target="_blank" rel="noopener">特許 US3679005A</a>。本物の例では毎分34〜53回（<a href="https://vulcanhammer.info/diesel/" target="_blank" rel="noopener">vulcanhammer.info</a> などのディーゼルハンマーの資料）。', checked:'2026-12-23' },
+  '圧砕機がかみ砕く':{ source:'空の間は速く、当たると強くなる弁のしくみと、閉じる時間（1.2〜1.6秒の例）：<a href="https://www.cat.com/en_US/products/new/attachments/multi-processors/multi-processor-with-concrete-cutter-jaws/18564895.html" target="_blank" rel="noopener">メーカーの公式資料</a>。', checked:'2026-12-23' },
+  '振動ローラーで締め固める':{ source:'中の偏った重りが回って震えるしくみ：<a href="https://www.volvoce.com/canada/en-ca/resources/blog/2025/10-fundamentals-of-compaction-in-construction-and-roadbuilding/" target="_blank" rel="noopener">メーカーの解説</a>。本物の震えは0.3〜0.9mmほど、毎分2000〜3000回の例があり、目では見えない細かさです。', checked:'2026-12-23' },
+  'タワークレーンの荷振れと止め方':{ source:'指令を半周期ずらして2回に分け、揺れを打ち消す方法（ZV入力整形）：<a href="https://code.eng.buffalo.edu/tdf/papers/acc_tut.pdf" target="_blank" rel="noopener">ニューヨーク州立大学バッファロー校の解説</a>。', checked:'2026-12-23' },
+  'ポンプ車の腕が順にほどける':{ source:'押し出しの回数は最大で毎分21〜31回の例：<a href="https://www.conconow.com/services/concrete-pumping/pumps-belts/concos-putzmeister-56z-pump-specifications/" target="_blank" rel="noopener">ポンプ車の諸元表</a>。見本は毎分約52回に速めています。', checked:'2026-12-23' },
+  '跳ね橋が開いて船が通る':{ source:'おもりとつり合わせ、歯車で動かすしくみ：<a href="https://www.towerbridge.org.uk/stories/how-does-tower-bridge-work" target="_blank" rel="noopener">タワーブリッジの公式解説</a>。見本の橋は架空の形です。', checked:'2026-12-23' },
+  'ミキサー車のらせん羽根':{ source:'ふだんは毎分約1.5回転、速いときは毎分13回転。出すときは逆に回す：<a href="https://trafficnews.jp/post/95202/2" target="_blank" rel="noopener">乗りものニュース</a>。見本は速めて見せています。', checked:'2026-12-23' },
+});
 })();

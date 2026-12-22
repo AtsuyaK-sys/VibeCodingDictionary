@@ -1,1 +1,4 @@
 /* 機械の動き表現集 — 建設機械（mx-m-build 接頭辞） */
+.mx-m-build-night{ background:#0d1a3a; }
+.mx-m-build-night svg{ position:absolute; inset:0; display:block; }
+.mx-m-build-night svg *{ transform-box:view-box; }
