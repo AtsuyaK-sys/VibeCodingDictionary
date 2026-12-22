@@ -1,1 +1,27 @@
 /* 波・弦・信号の動き表現集 — UIに生かす（mx-s-ui 接頭辞） */
+.stage-inner:has(> .mx-s-ui){ display:block; }
+.mx-s-ui{ position:absolute; inset:0; display:flex; flex-direction:column; text-align:left; --fs:"Noto Sans JP","Yu Gothic UI","Hiragino Sans",sans-serif; --mo:"JetBrains Mono",Consolas,monospace; --mi:"Yu Mincho","Hiragino Mincho ProN","YuMincho",serif; }
+.mx-s-ui-app{ position:relative; flex:1; min-height:0; overflow:hidden; font-family:var(--fs); font-size:14px; line-height:1.5; font-variant-numeric:tabular-nums; }
+.mx-s-ui-app p, .mx-s-ui-app ul, .mx-s-ui-app ol, .mx-s-ui-app dl, .mx-s-ui-app dd{ margin:0; padding:0; list-style:none; word-break:auto-phrase; }
+.mx-s-ui-app button{ font:inherit; color:inherit; background:none; border:0; border-radius:0; padding:0; margin:0; cursor:pointer; text-align:inherit; touch-action:manipulation; }
+.mx-s-ui-app canvas{ display:block; }
+.mx-s-ui-bar{ display:flex; align-items:center; justify-content:space-between; gap:10px; height:34px; padding:0 12px; font:500 12px/1.3 var(--font); color:var(--muted); background:var(--surface); border-top:1px solid var(--border); }
+.mx-s-ui-bar span{ min-width:0; word-break:auto-phrase; }
+.mx-s-ui-bar button{ flex:none; min-height:26px; padding:2px 10px; font:600 12px var(--font); color:var(--text); background:none; border:1px solid var(--border-strong); border-radius:6px; cursor:pointer; }
+.mx-s-ui-ghost{ position:absolute; left:-13px; top:-13px; width:26px; height:26px; border-radius:50%; background:rgba(255,255,255,.55); border:2px solid rgba(20,22,28,.8); opacity:0; pointer-events:none; z-index:20; }
+.mx-s-ui-live, .mx-s-ui-app .vh{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-ui){ height:640px; } .mx-s-ui-bar{ height:64px; } }
+
+/* 1. 雷までの距離：雨雲の墨・紙・いなずまの黄 */
+.mx-s-ui-thunder .mx-s-ui-app{ background:#232834; color:#f1ede2; }
+.mx-s-ui-thunder canvas{ position:absolute; left:0; top:0; }
+.mx-s-ui-thunder .side{ position:absolute; left:32px; top:0; bottom:0; width:268px; display:flex; flex-direction:column; justify-content:center; }
+.mx-s-ui-thunder .cap{ font-weight:700; font-size:15px; }
+.mx-s-ui-thunder .num{ font:900 64px/1 var(--fs); letter-spacing:-.03em; white-space:nowrap; margin:6px 0 2px; height:66px; } .mx-s-ui-thunder .num small{ font-size:22px; font-weight:700; letter-spacing:0; margin-left:6px; }
+.mx-s-ui-thunder .msg{ height:88px; font-size:14px; line-height:1.55; }
+.mx-s-ui-thunder .go{ height:64px; font-size:22px; font-weight:900; text-align:center; color:#1b1f29; background:#ffd21f; border-radius:32px; }
+.mx-s-ui-thunder .go[data-s=count]{ background:#f1ede2; }
+.mx-s-ui-thunder .go[aria-disabled]{ background:#8f94a3; cursor:default; }
+.mx-s-ui-thunder .no{ align-self:center; min-height:34px; margin-top:6px; padding:4px 12px; font-size:13px; text-decoration:underline; text-underline-offset:4px; }
+.mx-s-ui-thunder button:focus-visible{ outline:3px solid #fff; outline-offset:3px; }
+@media (max-width:640px){ .mx-s-ui-thunder .side{ left:16px; right:16px; top:auto; bottom:0; width:auto; height:262px; justify-content:flex-start; } .mx-s-ui-thunder .cap{ font-size:14px; } .mx-s-ui-thunder .num{ font-size:46px; height:48px; margin:2px 0; } .mx-s-ui-thunder .num small{ font-size:18px; } .mx-s-ui-thunder .msg{ height:84px; font-size:13px; } .mx-s-ui-thunder .go{ height:52px; font-size:19px; flex:none; } .mx-s-ui-thunder .no{ min-height:32px; margin-top:2px; } }
