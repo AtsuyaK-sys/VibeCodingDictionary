@@ -147,6 +147,63 @@ balls.forEach((ball, i) => {
 });
 const shift = 360 * (t % LOOP) / LOOP;       // となりとのずれ。180°なら2列に見える` });
 
+/* ---------- 3. 振り子が描く花（2D・緑の机と真ちゅう） ---------- 紙もペンもゆれる。線は、紙から見たペンの道すじ */
+items.push({ name:'ハーモノグラフ：振り子が描く花の線', en:'Harmonograph', h:480, wide:true, tags:['2D', '振り子', '線が重なる', '減っていく'],
+  desc:'3本の振り子のうち、2本がペンを、1本が紙をゆらす作図の機械です。どれも同じ動きをくり返しているだけなのに、<b>1周ごとにわずかにずれて線が重なり、花や編み目が現れます</b>。ゆれが弱まるにつれて線は内側へ巻き、最後は自然に止まります。毎回ちがう絵になるので、背景の飾りや、処理が進むあいだの見せ場に向いています。',
+  init:(el) => { let st; const off = MX.view2(el, (S) => {
+    const { g, w, h, dpr } = S, nar = w < 600, K = { cloth:'#1d4438', dark:'#12302a', brass:'#cfa455', brass2:'#7d5a22', paper:'#f4ecd9', ink:['#1c2e6b', '#a02a1c', '#0f5a4e', '#5a2354'] };
+    const U = nar ? Math.min(w * 1.12, h * .66) : h, cx = nar ? w / 2 : w * .325, cy = nar ? U * .57 : h * .53, ang = nar ? [PI / 4, PI * .75] : [-PI / 4, PI / 4], E1 = [Math.cos(ang[0]), Math.sin(ang[0])], E2 = [Math.cos(ang[1]), Math.sin(ang[1])], D = U * .585, PR = U * .33;
+    // 図：ペンの2本 [大きさ, 速さ, 位相]、紙の1本 [大きさ, 速さ, 位相]。速さの半端が「わずかなずれ」
+    const FIG = [{ a:[.152, 2, PI / 2], b:[.152, 2, 0], c:[.142, -3.022, 0] }, { a:[.165, 1, PI / 2], b:[.165, 1, 0], c:[.128, -2.018, .4] }, { a:[.15, 3, PI / 2], b:[.15, 3, 0], c:[.14, -4.03, 0] }];
+    const LAP = 2.3, DR = 26, HOLD = 3.4, SW = 1.4, DEC = .042; let fig = 0, ink = 0, tt = 0, mode = 0, wait = 0, last = null, seen = 0, n = 0;
+    const amp = (t) => Math.exp(-DEC * t), osc = (o, t) => o[0] * U * Math.sin(TAU * o[1] * t / LAP + o[2]);
+    const pen = (f, t) => { const k = amp(t), u = osc(f.a, t) * k, v = osc(f.b, t) * k; return [u * E1[0] + v * E2[0], u * E1[1] + v * E2[1], u, v]; }, desk = (f, t) => { const k = amp(t) * U * f.c[0], a = TAU * f.c[1] * t / LAP + f.c[2]; return [k * Math.cos(a), k * Math.sin(a)]; };
+    const PS = Math.ceil(PR * 2 * dpr), mk = () => { const c = document.createElement('canvas'); c.width = c.height = PS; const q = c.getContext('2d'); q.scale(dpr, dpr); q.beginPath(); q.arc(PR, PR, PR - .5, 0, TAU); q.fillStyle = K.paper; q.fill(); q.clip(); const R = rng(8); for (let i = 0; i < 900; i++){ q.fillStyle = R() < .5 ? 'rgba(120,90,40,.05)' : 'rgba(255,255,255,.3)'; q.fillRect(R() * PR * 2, R() * PR * 2, 1 + R() * 3, 1); } q.strokeStyle = 'rgba(120,90,40,.28)'; q.lineWidth = 1; q.beginPath(); q.arc(PR, PR, PR - 7, 0, TAU); q.stroke(); q.lineCap = q.lineJoin = 'round'; return { c, q }; };
+    let cur = mk(), old = null;
+    const draw = (f, a, b) => { const q = cur.q; let [x0, y0] = last || [null]; const m = Math.max(1, Math.round((b - a) * 260)); q.strokeStyle = K.ink[ink]; for (let i = 1; i <= m; i++){ const t = lerp(a, b, i / m), p = pen(f, t), d = desk(f, t), x = PR + p[0] - d[0], y = PR + p[1] - d[1]; if (x0 != null){ const v = Math.hypot(x - x0, y - y0) * m / (b - a) / U; q.globalAlpha = clamp(1 - v * .12, .62, .95); q.lineWidth = (nar ? .65 : .85) + .6 * Math.exp(-v * 1.1); q.beginPath(); q.moveTo(x0, y0); q.lineTo(x, y); q.stroke(); } x0 = x; y0 = y; } last = [x0, y0]; };
+    const PRE = 7; draw(FIG[0], 0, PRE); tt = PRE;
+    const next = () => { old = cur; cur = mk(); last = null; mode = 2; wait = 0; n++; ink = (ink + 1) % K.ink.length; fig = st && st.f ? st.f - 1 : (fig + 1) % FIG.length; tt = 0; };
+    S.sim = (dt) => { if (st && st.f !== seen){ seen = st.f; if (!seen || seen - 1 !== fig || tt > 3) next(); }
+      if (mode === 0){ const a = tt; tt += dt; draw(FIG[fig], a, Math.min(tt, DR)); if (tt >= DR){ mode = 1; wait = 0; } } else { wait += dt; if (mode === 1 && wait > HOLD) next(); else if (mode === 2 && wait > SW){ mode = 0; old = null; } } };
+    const cloth = sprite(w, h, dpr, (c) => { c.fillStyle = K.cloth; c.fillRect(0, 0, w, h); const R = rng(2); for (let i = 0; i < w * h / 26; i++){ c.fillStyle = R() < .5 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.07)'; c.fillRect(R() * w, R() * h, R() < .5 ? 3 : 1, 1.2); } const v = c.createRadialGradient(cx, cy, U * .2, cx, cy, U * (nar ? 1.1 : 1.5)); v.addColorStop(0, 'rgba(120,190,150,.22)'); v.addColorStop(1, 'rgba(0,20,16,.42)'); c.fillStyle = v; c.fillRect(0, 0, w, h); });
+    const rod = (x0, y0, x1, y1, wd) => { g.lineCap = 'round'; g.strokeStyle = K.brass2; g.lineWidth = wd; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.strokeStyle = K.brass; g.lineWidth = wd * .62; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.strokeStyle = 'rgba(255,240,200,.75)'; g.lineWidth = wd * .16; g.beginPath(); g.moveTo(x0 - 1, y0 - 1); g.lineTo(x1 - 1, y1 - 1); g.stroke(); };
+    const knob = (x, y, r) => { g.fillStyle = K.brass2; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.fillStyle = K.brass; g.beginPath(); g.arc(x - r * .08, y - r * .1, r * .8, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,242,208,.85)'; g.beginPath(); g.arc(x - r * .3, y - r * .34, r * .22, 0, TAU); g.fill(); };
+    const PB = nar ? { x:12, y:h - 112, w:w - 24, h:100 } : { x:w * .63, y:h * .2, w:w * .34, h:h * .6 };
+    S.frame = () => { const f = FIG[fig], t = Math.min(tt, DR), P = pen(f, t), Q = desk(f, t), lift = mode === 0 ? 0 : mode === 1 ? sm(0, .5, wait) : 1 - sm(SW - .35, SW, wait); g.drawImage(cloth, 0, 0, w, h);
+      // 紙（紙をゆらす台ごと、小さく回る）
+      const big = Math.min(1.4, h * .455 / PR, w * .47 / PR), rise = mode === 1 ? ease.inOutCubic(inv(.4, 1.3, wait)) : 0;
+      const sheet = (s, x, y, r, e = 0) => { g.save(); g.translate(lerp(x, nar ? w / 2 : cx, e), lerp(y, nar ? cy : h * .51, e)); g.rotate(r); g.scale(lerp(1, big, e), lerp(1, big, e)); g.fillStyle = 'rgba(4,22,18,.34)'; g.beginPath(); g.arc(5 + e * 9, 8 + e * 16, PR + 1, 0, TAU); g.fill(); g.drawImage(s.c, -PR, -PR, PR * 2, PR * 2); g.restore(); };
+      const px = cx + Q[0], py = cy + Q[1]; if (mode === 2){ const b = ease.outCubic(inv(.35, SW - .1, wait)); g.fillStyle = K.dark; g.beginPath(); g.arc(px, py, PR * .9, 0, TAU); g.fill(); if (b > 0) sheet(cur, px, py - (1 - b) * U * 1.3, (1 - b) * .4); } else if (!rise) sheet(cur, px, py, 0); else { g.fillStyle = K.dark; g.beginPath(); g.arc(px, py, PR * .9, 0, TAU); g.fill(); }
+      // 腕：柱からペンへ。柱の先が動くので、腕の長さは変わらない
+      const X = cx + P[0], Y = cy + P[1], post = (E, u) => [cx + E[0] * (D + u), cy + E[1] * (D + u)], A = post(E1, P[2]), B = post(E2, P[3]), up = 5 + lift * 12;
+      g.globalAlpha = .3; g.strokeStyle = '#04160f'; g.lineWidth = 6; g.lineCap = 'round'; for (const p of [A, B]){ g.beginPath(); g.moveTo(X + up * .7, Y + up); g.lineTo(p[0] + 7, p[1] + 10); g.stroke(); } g.globalAlpha = 1;
+      for (const [E, p] of [[E1, A], [E2, B]]){ g.save(); g.translate(cx + E[0] * D, cy + E[1] * D); g.rotate(Math.atan2(E[1], E[0])); g.fillStyle = '#0a211c'; const L = U * .2; g.beginPath(); g.roundRect(-L - 9, -7, L * 2 + 18, 14, 7); g.fill(); g.restore(); }
+      rod(X, Y, A[0], A[1], 7); rod(X, Y, B[0], B[1], 7); knob(A[0], A[1], 13); knob(B[0], B[1], 13); knob(X, Y, 9 + lift * 1.5); g.fillStyle = K.ink[ink]; g.beginPath(); g.arc(X, Y, 3, 0, TAU); g.fill();
+      if (rise) sheet(cur, px, py, 0, rise); else if (mode === 2){ const a = ease.inCubic(inv(0, .7, wait)); if (a < 1){ g.save(); g.translate(-a * w * .95, a * U * .12); sheet(old, px, py, -a * .5, 1); g.restore(); } }
+      // 机の下：同じ3本の振り子を横から見た図
+      const tw = PB.w / 3, L = PB.h - (nar ? 36 : 62), y0 = PB.y + (nar ? 8 : 14); g.fillStyle = K.dark; g.beginPath(); g.roundRect(PB.x, PB.y - 6, PB.w, PB.h + 6, 6); g.fill(); rod(PB.x + 6, y0, PB.x + PB.w - 6, y0, 6);
+      const kk = 1 / (.165 * U), an = [P[2] * kk, P[3] * kk, Q[0] * kk * 1.15]; [['ペン', f.a[1]], ['ペン', f.b[1]], ['紙', Math.abs(f.c[1])]].forEach(([lb, sp], i) => { const x = PB.x + tw * (i + .5), a = an[i] * .34, bx = x + Math.sin(a) * L, by = y0 + Math.cos(a) * L * .84, dz = i === 2 ? Q[1] * kk * L * .06 : 0; g.strokeStyle = '#d9d3bf'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y0); g.lineTo(bx, by + dz); g.stroke(); const r = nar ? 11 : 22 + dz * .16; g.fillStyle = K.brass2; g.beginPath(); g.roundRect(bx - r, by + dz - r * .7, r * 2, r * 1.5, 4); g.fill(); g.fillStyle = K.brass; g.beginPath(); g.roundRect(bx - r, by + dz - r * .7, r * 1.55, r * 1.5, 4); g.fill(); g.fillStyle = 'rgba(255,242,208,.7)'; g.fillRect(bx - r * .7, by + dz - r * .6, r * .22, r * 1.3); g.fillStyle = '#f1e8cf'; g.font = `700 12px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(`${lb}　速さ ${Math.round(sp)}`, x, PB.y + PB.h - (nar ? 7 : 12)); });
+      const k = amp(t), laps = t / LAP, s = mode === 2 ? '紙を替える' : mode === 1 ? `花びらは ${f.a[1]}＋${Math.round(-f.c[1])} で${Math.round(f.a[1] - f.c[1])}枚` : laps < 1.02 ? 'ペンも紙も、いっしょにゆれる' : k > .6 ? '少しずつずれて、線が重なる' : 'ゆれが弱まり、内側へ寄る'; g.textAlign = 'left'; say(g, nar, s, '#f6eed6'); };
+  }, { bg:'#1d4438', still:14, label:'緑の机の上で、真ちゅうの腕につながったペンが、ゆれる丸い紙に花の形の線を重ねて描く', cls:'mx-s-string-harm' });
+    st = MX.panel(el, [['f', '花びらの数', ['おまかせ', '5枚', '3枚', '7枚'], 0]]); return off; },
+  recipe:[['速さの比', '5枚＝ペン2：紙3、3枚＝1：2、7枚＝3：4。紙は逆まわり。2つの数を足すと花びらの数になる'], ['1周', '2.3秒で最初の形にもどる。そのとき紙だけ、1周の0.018〜0.03だけ先に進む（線がずれる元）'], ['減り方', '1秒に約4%ずつ小さくなる（e の −0.042t 乗）。26秒描いて、終わりは最初の約34%'], ['線', '太さ 0.85〜1.45px。遅い所ほど太く濃い。4色のインクを1枚ごとに替える'], ['色', '布 #1d4438・真ちゅう #cfa455・紙 #f4ecd9・インク #1c2e6b／#a02a1c／#0f5a4e／#5a2354']],
+  reduce:'線が十分に重なった、描いている途中の1枚で止めます。',
+  prompt:`振り子の力だけで模様を描く機械「ハーモノグラフ」を、Canvas 2D で真上から見た絵として作ってください。
+・場面：深い緑の布 #1d4438 を張った机。まん中に生成りの丸い紙 #f4ecd9。右上と右下の柱から真ちゅう #cfa455 の腕が2本のび、直角に交わる所にペンが付く。横に、机の下の3本の振り子を横から見た図を並べる。
+・動き：2本の腕はそれぞれ振り子につながり、ペンを直角の2方向へゆらす。紙の台は3本目の振り子で小さく円をえがく。紙に残る線は「ペンの位置 − 紙の位置」で計算し、紙と一緒に動く別の Canvas に描き足す。
+  ペン = A·(sin(2πf1·t/T+π/2), sin(2πf1·t/T))·k、紙 = C·(cos, sin)(−2π·f2·t/T)·k、k = e^(−0.042t)、T = 2.3秒。A は紙の半径の約46%、C は約43%。
+・f1：f2 を 2：3.022（花びら5枚）、1：2.018（3枚）、3：4.03（7枚）にする。足した数が花びらの数になる。小数の半端が、1周ごとのわずかなずれを作り、線が少しずつ重なる。半端を0にすると、同じ線をなぞるだけになる。
+・線は速い所ほど細く薄く、遅い所ほど太く濃く（0.85〜1.45px）。インクは紺・赤茶・青緑・紫を1枚ごとに替える。
+・26秒描いたら、ペンを上げ、紙を手前へ1.4倍に持ち上げて2秒見せ、左へ流して、新しい紙を上からすべり込ませる。
+・左上の字幕は、ゆれの大きさから決める。スマホの幅では、紙を上、腕を下向き、振り子の図をいちばん下に置く。`,
+  code:`const T = 2.3, k = Math.exp(-.042 * t), w = 2 * Math.PI / T;
+const pen   = [A * k * Math.cos(f1 * w * t), A * k * Math.sin(f1 * w * t)];
+const paper = [C * k * Math.cos(-f2 * w * t), C * k * Math.sin(-f2 * w * t)]; // 逆まわり
+// 紙の上に残るのは、紙から見たペンの位置。f1=2, f2=3.022 なら 2+3 で花びら5枚
+ink.lineTo(cx + pen[0] - paper[0], cy + pen[1] - paper[1]);
+// 画面には、紙の Canvas を paper の分だけずらして貼る
+screen.drawImage(inkCanvas, paper[0], paper[1]);` });
+
 TABS.push({ id:'string', label:'弦と振動', icon:'〰',
   intro:'張った物、つるした物、たたいた物のゆれを集めました。',
   sections:[{ title:'ゆれを見る', layout:'cards lg', items }] });
