@@ -32,3 +32,5 @@
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-field-sand){ --stage-h:500px !important; } .mx-s-field-hz{ left:14px; bottom:auto; top:58px; } .mx-s-field-hz b{ font-size:30px; } }
 @media (max-width:640px){ .stage-inner:has(> .mx-s-field-sand) .mx-seg button{ padding:3px 6px; font-size:12px; } }
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-field-ferro){ --stage-h:520px !important; } }
+.mx-s-field-wind .mx-s-field-cap{ background:#ecb93f; padding:1px 7px 2px; margin:-1px 0 0 -7px; }
+.mx-s-field-deg{ background:#e9e1cf; padding:0 4px; border-radius:3px; }
