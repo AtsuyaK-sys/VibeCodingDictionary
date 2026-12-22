@@ -18,20 +18,20 @@
 .mx-s-ui-thunder .side{ position:absolute; left:32px; top:0; bottom:0; width:268px; display:flex; flex-direction:column; justify-content:center; }
 .mx-s-ui-thunder .cap{ font-weight:700; font-size:15px; }
 .mx-s-ui-thunder .num{ font:900 64px/1 var(--fs); letter-spacing:-.03em; white-space:nowrap; margin:6px 0 2px; height:66px; } .mx-s-ui-thunder .num small{ font-size:22px; font-weight:700; letter-spacing:0; margin-left:6px; }
-.mx-s-ui-thunder .msg{ height:88px; font-size:14px; line-height:1.55; }
+.mx-s-ui-thunder .msg{ height:70px; font-size:14px; line-height:1.55; } .mx-s-ui-thunder .safe{ height:34px; font-size:14px; line-height:1.5; font-weight:900; color:#ffd21f; } .mx-s-ui-thunder .safe span{ display:inline-block; }
 .mx-s-ui-thunder .go{ height:64px; font-size:22px; font-weight:900; text-align:center; color:#1b1f29; background:#ffd21f; border-radius:32px; }
 .mx-s-ui-thunder .go[data-s=count]{ background:#f1ede2; }
 .mx-s-ui-thunder .go[aria-disabled]{ background:#8f94a3; cursor:default; }
 .mx-s-ui-thunder .no{ align-self:center; min-height:34px; margin-top:6px; padding:4px 12px; font-size:13px; text-decoration:underline; text-underline-offset:4px; }
 .mx-s-ui-thunder button:focus-visible{ outline:3px solid #fff; outline-offset:3px; }
-@media (max-width:640px){ .mx-s-ui-thunder .side{ left:16px; right:16px; top:auto; bottom:0; width:auto; height:262px; justify-content:flex-start; } .mx-s-ui-thunder .cap{ font-size:14px; } .mx-s-ui-thunder .num{ font-size:46px; height:48px; margin:2px 0; } .mx-s-ui-thunder .num small{ font-size:18px; } .mx-s-ui-thunder .msg{ height:84px; font-size:13px; } .mx-s-ui-thunder .go{ height:52px; font-size:19px; flex:none; } .mx-s-ui-thunder .no{ min-height:32px; margin-top:2px; } }
+@media (max-width:640px){ .mx-s-ui-thunder .side{ left:16px; right:16px; top:auto; bottom:0; width:auto; height:262px; justify-content:flex-start; } .mx-s-ui-thunder .cap{ font-size:14px; } .mx-s-ui-thunder .num{ font-size:46px; height:48px; margin:2px 0; } .mx-s-ui-thunder .num small{ font-size:18px; } .mx-s-ui-thunder .msg{ height:62px; font-size:13px; } .mx-s-ui-thunder .safe{ height:42px; font-size:13px; } .mx-s-ui-thunder .go{ height:52px; font-size:19px; flex:none; } .mx-s-ui-thunder .no{ min-height:32px; margin-top:2px; } }
 
 /* 2. 1本のひもで足す家電：台所の白いタイル・紺・赤いひも */
 .mx-s-ui-breaker .mx-s-ui-app{ background:#dfe8e6; color:#16264d; }
 .mx-s-ui-breaker canvas{ position:absolute; left:0; top:0; }
-.mx-s-ui-breaker .tag{ position:absolute; left:0; top:0; display:flex; flex-direction:column; align-items:center; justify-content:space-between; width:62px; height:150px; padding:12px 0 8px; font-weight:700; background:#fffefa; border-radius:6px 6px 14px 14px; box-shadow:0 2px 0 #9fb0b3, 0 7px 12px rgba(22,38,77,.18); will-change:transform; }
+.mx-s-ui-breaker .tag{ position:absolute; left:0; top:0; display:flex; flex-direction:column; align-items:center; justify-content:space-between; width:62px; height:150px; padding:12px 0 8px; font-weight:700; background:#fffefa; border-radius:6px 6px 14px 14px; box-shadow:0 2px 0 #9fb0b3, 0 7px 12px rgba(22,38,77,.18); will-change:transform; transform-origin:50% 0; }
 .mx-s-ui-breaker .tag b{ writing-mode:vertical-rl; font-size:19px; font-weight:900; line-height:1; letter-spacing:.02em; } .mx-s-ui-breaker .tag i{ font:700 15px/1 var(--fs); font-style:normal; } .mx-s-ui-breaker .tag i small{ font-size:12px; }
-.mx-s-ui-breaker .tag[data-on]{ background:#16264d; color:#fffefa; box-shadow:0 2px 0 #0a1430, 0 9px 14px rgba(22,38,77,.3); }
+.mx-s-ui-breaker .tag[data-on]{ z-index:1; background:#16264d; color:#fffefa; box-shadow:0 2px 0 #0a1430, 0 9px 14px rgba(22,38,77,.3); }
 .mx-s-ui-breaker .side{ position:absolute; right:28px; top:0; bottom:0; width:242px; display:flex; flex-direction:column; justify-content:center; }
 .mx-s-ui-breaker .cap{ font-weight:700; font-size:14px; }
 .mx-s-ui-breaker .num{ font:900 62px/1 var(--fs); letter-spacing:-.03em; white-space:nowrap; } .mx-s-ui-breaker .num small{ font-size:26px; letter-spacing:0; margin-left:4px; }
@@ -39,7 +39,7 @@
 .mx-s-ui-breaker .pl{ font-size:13px; font-weight:700; margin-bottom:5px; }
 .mx-s-ui-breaker .seg{ display:grid; grid-template-columns:repeat(3,1fr); border:2px solid #16264d; border-radius:8px; overflow:hidden; } .mx-s-ui-breaker .seg button{ min-height:42px; text-align:center; font-weight:900; font-size:16px; } .mx-s-ui-breaker .seg button + button{ border-left:2px solid #16264d; } .mx-s-ui-breaker .seg button[aria-pressed=true]{ background:#16264d; color:#fffefa; }
 .mx-s-ui-breaker button:focus-visible{ outline:3px solid #d8321f; outline-offset:2px; } .mx-s-ui-breaker .seg button:focus-visible{ outline-offset:-5px; }
-@media (max-width:640px){ .mx-s-ui-breaker .tag{ width:29px; height:112px; padding:9px 0 7px; border-radius:4px 4px 9px 9px; } .mx-s-ui-breaker .tag b{ font-size:14px; } .mx-s-ui-breaker .tag i{ font-size:12px; letter-spacing:-.04em; } .mx-s-ui-breaker .tag i small{ display:none; }
+@media (max-width:640px){ .mx-s-ui-breaker .tag{ width:29px; transform-origin:50% 45%; height:112px; padding:9px 0 7px; border-radius:4px 4px 9px 9px; } .mx-s-ui-breaker .tag b{ font-size:14px; } .mx-s-ui-breaker .tag i{ font-size:12px; letter-spacing:-.04em; } .mx-s-ui-breaker .tag i small{ letter-spacing:0; }
   .mx-s-ui-breaker .side{ left:16px; right:16px; top:auto; bottom:12px; width:auto; height:212px; display:grid; grid-template-columns:auto 1fr; align-content:start; align-items:end; gap:0 10px; } .mx-s-ui-breaker .num{ grid-column:2; grid-row:1; font-size:42px; text-align:right; } .mx-s-ui-breaker .num small{ font-size:20px; } .mx-s-ui-breaker .cap{ font-size:14px; padding-bottom:4px; } .mx-s-ui-breaker .msg{ grid-column:1 / -1; font-size:14px; height:66px; margin-top:6px; } .mx-s-ui-breaker .pl, .mx-s-ui-breaker .seg{ grid-column:1 / -1; } }
 
 /* 3. 無線の置き場所：青焼きの図面・生成り・戸の黄 */
@@ -65,7 +65,7 @@
 .mx-s-ui-split input::-webkit-slider-thumb{ -webkit-appearance:none; width:44px; height:100%; background:none; border:0; } .mx-s-ui-split input::-moz-range-thumb{ width:44px; height:100%; background:none; border:0; }
 .mx-s-ui-split .page{ position:absolute; top:226px; bottom:16px; display:flex; background:#fbf6ea; color:#2a211a; overflow:hidden; box-shadow:0 10px 22px rgba(20,8,2,.45); }
 .mx-s-ui-split .pic{ flex:none; height:100%; overflow:hidden; border-right:2px solid #fff8e6; }
-.mx-s-ui-split .tx{ flex:1; min-width:0; padding:16px 20px; font-family:var(--mi); font-size:15px; line-height:1.75; overflow:hidden; } .mx-s-ui-split .tx .hd{ font-size:22px; font-weight:700; line-height:1.4; margin-bottom:6px; } .mx-s-ui-split .tx p{ word-break:normal; line-break:strict; }
+.mx-s-ui-split .tx{ flex:1; min-width:0; padding:16px 20px; font-family:var(--mi); font-size:15px; line-height:1.75; overflow:hidden; } .mx-s-ui-split .tx .hd{ font-size:22px; font-weight:700; line-height:1.4; margin-bottom:6px; } .mx-s-ui-split .tx p{ word-break:normal; line-break:strict; } .mx-s-ui-split .tx .hd{ word-break:auto-phrase; } .mx-s-ui-split .tx .hd + p{ display:-webkit-box; -webkit-box-orient:vertical; overflow:hidden; }
 @media (max-width:640px){ .mx-s-ui-split .cap{ left:16px; top:14px; } .mx-s-ui-split .num{ left:16px; top:32px; font-size:46px; } .mx-s-ui-split .msg{ left:16px; right:16px; top:92px; height:46px; font-size:14px; } .mx-s-ui-split .page{ top:300px; bottom:16px; } .mx-s-ui-split .tx{ padding:12px 10px; font-size:13px; line-height:1.65; } .mx-s-ui-split .tx .hd{ font-size:17px; } }
 
 /* 5. しまで合わせる字幕：青と桃の2色刷り */
@@ -103,6 +103,7 @@
 .mx-s-ui-chart canvas{ position:absolute; left:0; top:0; }
 .mx-s-ui-chart .top{ position:absolute; left:540px; top:22px; } .mx-s-ui-chart .cap{ font-size:15px; font-weight:700; }
 .mx-s-ui-chart .num{ font:900 76px/1.08 var(--fs); letter-spacing:-.03em; white-space:nowrap; } .mx-s-ui-chart .num small{ font-size:28px; letter-spacing:0; margin-left:6px; }
+.mx-s-ui-chart .all{ position:absolute; left:264px; bottom:9px; font-size:13px; font-weight:700; line-height:1.5; white-space:nowrap; } .mx-s-ui-chart .all b{ display:block; font-size:22px; font-weight:900; line-height:1.25; }
 .mx-s-ui-chart .msg{ position:absolute; left:540px; right:34px; top:136px; height:52px; font-size:15px; line-height:1.65; font-weight:700; }
 .mx-s-ui-chart .ctl{ position:absolute; left:540px; right:34px; top:206px; height:76px; } .mx-s-ui-chart .two{ top:294px; }
 .mx-s-ui-chart label{ position:absolute; left:0; top:0; font-size:15px; font-weight:700; line-height:28px; } .mx-s-ui-chart label i{ display:inline-block; width:22px; height:0; border-top:4px solid #ff7d70; margin-right:8px; vertical-align:middle; } .mx-s-ui-chart .two label i{ border-top:4px dashed #6fd0da; }
@@ -111,7 +112,7 @@
 .mx-s-ui-chart input::-webkit-slider-runnable-track{ height:8px; background:#1f3227; border-radius:4px; } .mx-s-ui-chart input::-moz-range-track{ height:8px; background:#1f3227; border-radius:4px; }
 .mx-s-ui-chart input::-webkit-slider-thumb{ -webkit-appearance:none; width:26px; height:26px; margin-top:-9px; border-radius:50%; background:#eef3df; border:5px solid #d42a1f; } .mx-s-ui-chart input.b::-webkit-slider-thumb{ border-color:#2a97a4; } .mx-s-ui-chart input::-moz-range-thumb{ width:16px; height:16px; border-radius:50%; background:#eef3df; border:5px solid #d42a1f; } .mx-s-ui-chart input.b::-moz-range-thumb{ border-color:#2a97a4; }
 .mx-s-ui-chart input:focus-visible::-webkit-slider-thumb{ outline:3px solid #ffd98a; outline-offset:2px; } .mx-s-ui-chart input:focus-visible::-moz-range-thumb{ outline:3px solid #ffd98a; outline-offset:2px; }
-@media (max-width:640px){ .mx-s-ui-chart .top{ left:16px; top:10px; } .mx-s-ui-chart .cap{ font-size:13px; } .mx-s-ui-chart .num{ font-size:52px; } .mx-s-ui-chart .num small{ font-size:20px; } .mx-s-ui-chart .msg{ left:16px; right:12px; top:352px; height:62px; font-size:13px; line-height:1.55; } .mx-s-ui-chart .ctl{ left:16px; right:16px; top:418px; height:70px; } .mx-s-ui-chart .two{ top:494px; } .mx-s-ui-chart label{ font-size:14px; } .mx-s-ui-chart output{ font-size:18px; } }
+@media (max-width:640px){ .mx-s-ui-chart .top{ left:16px; top:10px; } .mx-s-ui-chart .cap{ font-size:13px; } .mx-s-ui-chart .all{ display:none; } .mx-s-ui-chart .num{ font-size:52px; } .mx-s-ui-chart .num small{ font-size:20px; } .mx-s-ui-chart .msg{ left:16px; right:12px; top:352px; height:62px; font-size:13px; line-height:1.55; } .mx-s-ui-chart .ctl{ left:16px; right:16px; top:418px; height:70px; } .mx-s-ui-chart .two{ top:494px; } .mx-s-ui-chart label{ font-size:14px; } .mx-s-ui-chart output{ font-size:18px; } }
 
 /* 8. 水門で切り取る待ち時間：石の白・青緑の水・だいだいの水門 */
 .mx-s-ui-gate .mx-s-ui-app{ background:#ece7dc; color:#17302f; }
