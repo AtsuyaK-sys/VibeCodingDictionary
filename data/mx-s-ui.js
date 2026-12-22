@@ -66,12 +66,12 @@ const IT = {}, NOTE = {}, CK = '2026年12月23日';   // 項目の文章（部�
 const THUNDER = `
 <canvas aria-hidden="true"></canvas>
 <div class="side">
-  <p class="cap"></p><p class="num"></p><p class="msg"></p><p class="safe"><span>鳴ったら、もう危ない。</span><span>建物か車の中へ</span></p>
+  <p class="cap"></p><p class="num"></p><p class="msg"></p><p class="safe"><span>光るか鳴るかしたら、もう危ない。</span><span>測るのは建物か車の中で</span></p>
   <button type="button" class="go"></button>
   <button type="button" class="no"></button>
 </div>`;
-function thunder(el){ return app(el, 'thunder', '雷までの距離を測る画面', '光ったら押し、鳴ったらもう一度押します。輪は本当の音の速さで広がります。', THUNDER, (S) => {
-  const cv = $(S.box, 'canvas'), W = S.box.clientWidth, H = S.box.clientHeight, small = W < 600, MH = small ? H - 270 : H, g = canvas(cv, W, H), go = $(S.box, '.go'), no = $(S.box, '.no'), cap = $(S.box, '.cap'), num = $(S.box, '.num'), msg = $(S.box, '.msg'); S.size(S.box);
+function thunder(el){ return app(el, 'thunder', '雷までの距離を測る画面', '光ったら押し、鳴ったらもう一度押します。', THUNDER, (S) => {
+  const cv = $(S.box, 'canvas'), W = S.box.clientWidth, H = S.box.clientHeight, small = W < 600, MH = small ? H - 290 : H, g = canvas(cv, W, H), go = $(S.box, '.go'), no = $(S.box, '.no'), cap = $(S.box, '.cap'), num = $(S.box, '.num'), msg = $(S.box, '.msg'); S.size(S.box);
   const cx = small ? W / 2 : 326 + (W - 326) / 2, cy = MH / 2, V = .34, MAXT = 30, GAP = .3, K0 = small ? Math.min(W, MH) * .5 / 2.95 : 64, lim = Math.min(small ? W / 2 : (W - 326) / 2, MH / 2) - 16;
   const st = { mode:'idle', t:0, t0:0, user:false, R:0, k:K0, ring:0, ph:0, hist:[] }, seed = () => [{ at:'14:02', d:3.5 }, { at:'14:06', d:2.7 }]; st.hist = seed();
   // 地図（1=1km）。架空の川べりの町
@@ -95,16 +95,16 @@ function thunder(el){ return app(el, 'thunder', '雷までの距離を測る画�
   let shown = '';
   function say(){ const m = st.mode, d = st.R, lock = m === 'count' && st.t < GAP, key = m + (m === 'count' ? lock + km(d) : st.hist.length + (st.lost ? 'x' : '')); if (key === shown) return; shown = key;
     const p = st.hist[st.hist.length - 2], q = last();
-    cap.textContent = m === 'count' ? 'まだ鳴らない。輪より遠い' : m === 'done' ? st.lost ? '聞こえませんでした' : '雷までの距離' : '雷までの距離を測る';
-    num.innerHTML = m === 'idle' ? '光ったら' : st.lost ? '10<small>kmより遠い</small>' : `${km(d)}<small>km${m === 'count' ? '以上' : ''}</small>`;
-    msg.textContent = m === 'idle' ? 'ボタンを押すと、音の輪が本当の速さで広がります。鳴ったら、もう一度押してください。' : m === 'count' ? '色の変わった所は、音が通った所です。次の雷は、輪の中に落ちることもあります。' : st.lost ? '30秒待っても鳴らないので止めました。鳴らなくても、雷が無いとは限りません。' : (p && Math.abs(p.d - q.d) >= .05 ? `前より${km(Math.abs(p.d - q.d))}km${small ? p.d > q.d ? '近い所です' : '遠い所です' : p.d > q.d ? '近づきました' : '遠ざかりました'}。` : '') + '黄色い線のあたりで光りました。鳴りやんで20分は、中にいます。';
+    cap.textContent = m === 'count' ? 'まだ鳴らないなら、輪より遠い' : m === 'done' ? st.lost ? '30秒で止めました' : '雷までの距離' : '雷までの距離を測る';
+    num.innerHTML = m === 'idle' ? '光ったら' : st.lost ? '距離不明' : `${km(d)}<small>km${m === 'count' ? '以上' : ''}</small>`;
+    msg.textContent = m === 'idle' ? 'ボタンを押すと、音の輪が本当の速さで広がります。鳴ったら、もう一度押してください。' : m === 'count' ? '色の変わった所は、音が通った所です。次の雷は、輪の中に落ちることもあります。' : st.lost ? '「鳴った」が押されていません。距離は分かりません。音が聞こえたら、すぐ中へ。' : `黄色い線のあたりで光りました。${p && Math.abs(p.d - q.d) >= .05 ? p.d > q.d ? `前より${km(p.d - q.d)}km近い所です。` : '前より遠い所ですが、まだ外へ出ない。' : ''}鳴りやんでから20分以上たつまで、中で待つ。`;
     go.textContent = m === 'count' ? '鳴った' : m === 'done' ? 'また光った' : '光った'; go.dataset.s = m; if (lock) go.setAttribute('aria-disabled', 'true'); else go.removeAttribute('aria-disabled'); no.textContent = m === 'count' ? '測るのをやめる' : '記録を消す'; }
-  function flash(user){ Object.assign(st, { mode:'count', t:0, t0:Date.now(), user, R:0, lost:false, ring:0, bolt:1 }); S.go('zoom', 300, ((a) => (k) => { st.k = lerp(a, K0, k); })(st.k)); S.go('bolt', 700, (k) => { st.bolt = 1 - k; }); say(); S.say('測り始めました。鳴ったら、もう一度押してください。鳴ったら、もう危ない。建物か車の中へ。'); if (S.rm) S.paint(); }
+  function flash(user){ Object.assign(st, { mode:'count', t:0, t0:Date.now(), user, R:0, lost:false, ring:0, bolt:1 }); S.go('zoom', 300, ((a) => (k) => { st.k = lerp(a, K0, k); })(st.k)); S.go('bolt', 700, (k) => { st.bolt = 1 - k; }); say(); S.say('測り始めました。鳴ったら、もう一度押してください。光るか鳴るかしたら、もう危ない。測るのは建物か車の中で。'); if (S.rm) S.paint(); }
   function boom(){ if (st.t < GAP) return; st.mode = 'done'; st.R = st.t * V; const n = 14 * 60 + 6 + 4 * (st.hist.length - 1); st.hist.push({ at:`${n / 60 | 0}:${String(n % 60).padStart(2, '0')}`, d:st.R }); if (st.hist.length > 4) st.hist.shift(); S.go('ring', 1100, (k, u) => { st.ring = Math.exp(-u * 4.5) * (1 - u); st.ph = u * 1.1; }, { ease:ease.linear }); say(); S.say(`約${km(st.R)}キロメートル先です。${msg.textContent}`); S.kick(); }
   function press(user){ if (st.mode === 'count'){ if (user) st.t = (Date.now() - st.t0) / 1000; boom(); } else flash(user); }
   go.onclick = () => press(true); once(go);
   no.onclick = () => { if (st.mode === 'count') st.mode = 'idle', st.R = 0; else { st.hist = []; st.mode = 'idle'; st.R = 0; st.lost = false; S.go('zoom', 300, ((a) => (k) => { st.k = lerp(a, K0, k); })(st.k)); } shown = ''; say(); S.say(st.hist.length ? '測るのをやめました。' : '記録を消しました。'); S.kick(); };
-  function tick(dt){ if (st.mode !== 'count') return; st.t = st.user ? (Date.now() - st.t0) / 1000 : st.t + dt; if (st.t >= MAXT){ st.t = MAXT; st.R = MAXT * V; st.mode = 'done'; st.lost = true; S.say('30秒たったので止めました。'); } st.R = st.t * V; if (st.R * K0 > lim) st.k = Math.min(st.k, lim / st.R); say(); }
+  function tick(dt){ if (st.mode !== 'count') return; st.t = st.user ? (Date.now() - st.t0) / 1000 : st.t + dt; if (st.t >= MAXT){ st.t = MAXT; st.mode = 'done'; st.lost = true; st.R = 0; st.k = K0; say(); S.say(`30秒たったので止めました。${msg.textContent}`); return; } st.R = st.t * V; if (st.R * K0 > lim) st.k = Math.min(st.k, lim / st.R); say(); }
   S.rmTick = () => tick(1); S.sim = (dt) => { if (!S.rm) for (const q of rain){ q[1] += dt * q[2] * 1.3; if (q[1] > 1){ q[1] -= 1; q[0] = (q[0] + .37) % 1; } } if (!S.rm) tick(dt); return false; };
   S.draw = () => { const R = st.R * st.k; g.fillStyle = DARK.bg; g.fillRect(0, 0, W, H); g.save(); g.beginPath(); g.rect(0, 0, W, MH); g.clip(); map(DARK);
     g.strokeStyle = 'rgba(176,186,206,.3)'; g.lineWidth = 1; g.beginPath(); for (const [x, y, s] of rain){ const X = x * (W + 60) - 30, Y = y * (MH + 40) - 20; g.moveTo(X, Y); g.lineTo(X - 5 * s, Y + 17 * s); } g.stroke();
@@ -117,7 +117,7 @@ function thunder(el){ return app(el, 'thunder', '雷までの距離を測る画�
     if (R > .5){ g.beginPath(); if (st.ring > .004) for (let i = 0; i <= 240; i++){ const a = i / 240 * TAU, q = R + 9 * st.ring * Math.cos(a * 20) * Math.cos(st.ph * TAU * 7); g[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * q, cy + Math.sin(a) * q); } else g.arc(cx, cy, R, 0, TAU); const done = st.mode === 'done' && !st.lost; g.lineJoin = 'round'; g.strokeStyle = done ? '#1b1f29' : '#fffdf6'; g.lineWidth = done ? 10 : 4; g.stroke(); if (done){ g.strokeStyle = '#ffd21f'; g.lineWidth = 6; g.stroke(); chip(`いま　${km(st.R)}km`, 1.57, R, '#ffd21f', '#1b1f29', 14); } }
     tags.forEach(q => chip(...q));
     // 輪の中の名札：安全な場所に見えないように、いつも書く
-    if (R > 26 && !st.lost) chip('音が通った所（安全ではない）', -Math.PI / 2, clamp(R * .5, 26, small ? 44 : 70), '#fff3dc', '#5a2c06', small ? 12 : 13);
+    if (R > 26 && !st.lost) chip('音が通った所（安全ではない）', -Math.PI / 2, clamp(R * .5, 26, small ? 32 : 70), '#fff3dc', '#5a2c06', small ? 12 : 13);
     // 自分の場所
     g.fillStyle = '#d6402b'; g.strokeStyle = '#fffdf6'; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, 7, 0, TAU); g.stroke(); g.fill();
     if (st.mode === 'count' && st.bolt > 0){ g.save(); g.globalAlpha = st.bolt; g.translate(cx, cy - 46); g.scale(1.5, 1.5); g.fillStyle = '#ffd21f'; g.strokeStyle = '#1b1f29'; g.lineWidth = 2; const b = new Path2D('M4-20L-11 3H-2L-6 20L11-5H1L8-20Z'); g.stroke(b); g.fill(b); g.restore(); }
@@ -127,10 +127,10 @@ function thunder(el){ return app(el, 'thunder', '雷までの距離を測る画�
   S.auto = [[.15, () => S.tap(go, () => flash(false))], [6, () => S.tap(go, boom)], [11.4, S.reset]]; S.period = 11.8;
 }); }
 IT.thunder = { name:'音の輪で測る、雷までの距離', en:'Thunder range ring', wide:true, h:430, init:thunder, tags:['距離', '地図', '記録', '広がる輪'],
-  desc:'「光った」を押すと、自分の場所から音の輪が、本当の音の速さ（1秒に340m）で地図の上に広がります。まだ鳴らないなら、いまの雷は輪より遠くで光っています。「鳴った」を押すと、輪は弦のようにふるえて止まり、その線のあたりで光ったと分かります。輪の中は「音が通った所」というだけで、安全な場所ではありません。次の雷は中に落ちることもあるので、注意の色でぬり、「建物か車の中へ」をいつも出しておきます。前に測った輪と比べれば、近づいているかも見えます。もとは広がる波の輪です。待っている時間がそのまま距離になる場面（音・返事・配達の範囲など）に合います。',
-  recipe:[['輪の速さ', '1秒に340m。画面では1kmが64px（せまい画面は小さめ）なので、1秒に約22px'], ['輪の中の色', '同じ地図を、注意の茶だいだい #7d4314 で描き直す。明るい色や緑は、安全に見えるので使わない。外は雨雲の色 #232834'], ['いつも出す文', '「鳴ったら、もう危ない。建物か車の中へ」。測る前・測っている間・測った後の全部で出す'], ['鳴った時', '輪が20こぶでふるえ、1.1秒で止まる。線は3倍太い黄 #ffd21f'], ['はみ出す時', '輪が枠に近づいたら、地図のほうを縮めて、輪を枠の中に残す'], ['押しまちがい', '「光った」から0.3秒は「鳴った」を受け付けない。Enter の押しっぱなしも1回'], ['止める時間', '30秒（約10km）で自動で止まる']],
+  desc:'「光った」を押すと、自分の場所から音の輪が、本当の音の速さ（1秒に340m）で地図の上に広がります。まだ鳴らないなら、いまの雷は輪より遠くで光っています。「鳴った」を押すと、輪は弦のようにふるえて止まり、その線のあたりで光ったと分かります。輪の中は「音が通った所」というだけで、安全な場所ではありません。次の雷は中に落ちることもあるので、注意の色でぬり、「測るのは建物か車の中で」をいつも出しておきます。30秒たっても「鳴った」が押されない時は、聞き逃しや押し忘れかもしれないので、「遠い」とは言わず、「距離不明」と出します。前に測った輪と比べれば、近づいているかも見えます。もとは広がる波の輪です。待っている時間がそのまま距離になる場面（音・返事・配達の範囲など）に合います。',
+  recipe:[['輪の速さ', '1秒に340m。画面では1kmが64px（せまい画面は小さめ）なので、1秒に約22px'], ['輪の中の色', '同じ地図を、注意の茶だいだい #7d4314 で描き直す。明るい色や緑は、安全に見えるので使わない。外は雨雲の色 #232834'], ['いつも出す文', '「光るか鳴るかしたら、もう危ない。測るのは建物か車の中で」。測る前・測っている間・測った後の全部で出す'], ['鳴った時', '輪が20こぶでふるえ、1.1秒で止まる。線は3倍太い黄 #ffd21f'], ['はみ出す時', '輪が枠に近づいたら、地図のほうを縮めて、輪を枠の中に残す'], ['押しまちがい', '「光った」から0.3秒は「鳴った」を受け付けない。Enter の押しっぱなしも1回'], ['止める時間', '30秒で自動で止まる。距離は出さず、「距離不明」とする']],
   reduce:'輪は1秒ごとに置き直します。鳴った時のふるえは見せず、止まった輪だけを出します。',
-  prompt:'雷までの距離を測るスマホ対応の画面を作ってください。全面を、自分の場所がまん中にある架空の町の地図にします（川・道・線路・建物。1km＝64px）。はじめの地図は雨雲の色 #232834 で、細い斜めの雨を降らせます。黄色 #ffd21f の大きな丸いボタン「光った」を押すと、自分の場所から輪を、半径＝経過秒×0.34km で広げます。輪の内側だけ、同じ地図を注意の茶だいだい #7d4314 で描き直し、「音が通った所（安全ではない）」と名札を付けます。安全な場所に見える明るい色や緑は使いません。「鳴ったら、もう危ない。建物か車の中へ」という文は、測る前も、測っている間も、測った後も、いつも出しておきます。ふちの内側に、音の波として細い輪を6本、うすくしながら続けます。数字は「1.4km以上」と増やします。輪が枠に近づいたら、地図のほうを縮めます。ボタンは「鳴った」に替わり、押すと輪が止まって太い黄色の線になり、20こぶの波で1.1秒だけふるえて静まります。線の上に「いま 2.0km」の札を付け、「黄色い線のあたりで光りました」と書き（雲の中の雷もあるので「落ちた」とは書きません）、前に測った輪は点線と時刻で残し、「前より0.7km近づきました」と知らせます。続けて2度押しても測り終わらないよう、押した後0.3秒は受け付けません。30秒で自動で止めます。時間は、画面のコマ数ではなく時計（Date.now）で測ってください。',
+  prompt:'雷までの距離を測るスマホ対応の画面を作ってください。全面を、自分の場所がまん中にある架空の町の地図にします（川・道・線路・建物。1km＝64px）。はじめの地図は雨雲の色 #232834 で、細い斜めの雨を降らせます。黄色 #ffd21f の大きな丸いボタン「光った」を押すと、自分の場所から輪を、半径＝経過秒×0.34km で広げます。輪の内側だけ、同じ地図を注意の茶だいだい #7d4314 で描き直し、「音が通った所（安全ではない）」と名札を付けます。安全な場所に見える明るい色や緑は使いません。「光るか鳴るかしたら、もう危ない。測るのは建物か車の中で」という文は、測る前も、測っている間も、測った後も、いつも出しておきます。ふちの内側に、音の波として細い輪を6本、うすくしながら続けます。数字は「1.4km以上」と増やします。輪が枠に近づいたら、地図のほうを縮めます。ボタンは「鳴った」に替わり、押すと輪が止まって太い黄色の線になり、20こぶの波で1.1秒だけふるえて静まります。線の上に「いま 2.0km」の札を付け、「黄色い線のあたりで光りました」と書き（雲の中の雷もあるので「落ちた」とは書きません）、前に測った輪は点線と時刻で残し、近い時は「前より0.7km近い所です」、遠い時は「前より遠い所ですが、まだ外へ出ない」と書きます（嵐が去ったように読める「遠ざかりました」は使いません）。「鳴りやんでから20分以上たつまで、中で待つ」も書きます。続けて2度押しても測り終わらないよう、押した後0.3秒は受け付けません。30秒で自動で止め、その時は距離を出さず、「『鳴った』が押されていません。距離は分かりません」と書きます（聞き逃しもあるので「遠い」とは書きません）。時間は、画面のコマ数ではなく時計（Date.now）で測ってください。',
   code:`const SPEED = .34;                       // 音の速さ（km/秒）
 let t0, state = 'idle';
 button.onclick = () => {
@@ -147,7 +147,7 @@ function draw(){
   drawMap(WARNING);
   ctx.restore();
 }` };
-NOTE.thunder = { source:[['気象庁：雷から身を守るには', 'https://www.jma.go.jp/jma/kishou/know/toppuu/thunder4-3.html'], ['米国気象局：雷の音のしくみ（英語）', 'https://www.weather.gov/safety/lightning-science-thunder']], checked:CK, verify:'音がおよそ5秒で1マイル（約1.6km）進むこと、雷鳴が聞こえたらすぐ安全な場所へ入ること、やんでから20分以上待つことは資料で読みました。340m は気温15度ほどの時の値で、気温や風で変わります。測った距離は、稲妻のいちばん近い所までの目安です。雲の中だけの雷もあり、落ちた場所は分かりません。安全かどうかの判断には使えません。町は架空です。' };
+NOTE.thunder = { source:[['気象庁：雷から身を守るには', 'https://www.jma.go.jp/jma/kishou/know/toppuu/thunder4-3.html'], ['米国気象局：雷の音のしくみ（英語）', 'https://www.weather.gov/safety/lightning-science-thunder']], checked:CK, verify:'音がおよそ5秒で1マイル（約1.6km）進むこと、雷鳴が聞こえるなど雷雲が近づく様子があればすぐ避難すること、鉄筋の建物や車の中が比較的安全なこと、やんでから20分以上たつまで動かないことは資料で読みました（20分は、外で身を低くして避けた人が安全な場所へ移る時の目安として書かれています）。340m は気温15度ほどの時の値で、気温や風で変わります。測った距離は、稲妻のいちばん近い所までの目安です。雲の中だけの雷もあり、落ちた場所は分かりません。安全かどうかの判断には使えません。町は架空です。' };
 
 /* ================= 2. 潮の予測機（1本の糸が足す） → 家電の合計 =================
    ひもは左の端で止めてあり、固定の滑車と動く滑車を交互にぬう。滑車が d 下がると、ひもは 2d 引きこまれ、右の端の赤い重りが 2d 上がる。だから重りの高さは、いつも合計 */
@@ -160,7 +160,7 @@ ${LOADS.map(([n, a], i) => i ? `<button type="button" class="tag" role="switch">
   <p class="pl" id="PID">契約の大きさ</p>
   <div class="seg" role="group" aria-label="契約の大きさ"><button type="button">20A</button><button type="button">30A</button><button type="button">40A</button></div>
 </div>`;
-function breaker(el){ return app(el, 'breaker', '同時に使える家電を確かめる画面', '札を押すと、その家電を使うことになります。契約の大きさも変えられます。', BREAKER.replace(' id="PID"', ''), (S) => {
+function breaker(el){ return app(el, 'breaker', '同時に使える家電を確かめる画面', '使う家電の札を押します。契約も変えられます。', BREAKER.replace(' id="PID"', ''), (S) => {
   const cv = $(S.box, 'canvas'), W = S.box.clientWidth, H = S.box.clientHeight, small = W < 600, CH = small ? H - 226 : H, g = canvas(cv, W, CH), tags = $$(S.box, '.tag'), segs = $$(S.box, '.seg button'), num = $(S.box, '.num'), msg = $(S.box, '.msg'); S.size(S.box);
   const n = LOADS.length, X0 = small ? 6 : 26, XE = small ? W - 66 : 560, r = (XE - X0) / (n * 4 + 1), px = (i) => X0 + r * (2 + i * 4), fx = (i) => X0 + r * (4 + i * 4), TOP = small ? 34 : 58, SC = small ? 4.7 : 6, D = SC / 2, Y0 = CH - (small ? 24 : 26), base = TOP + r + (small ? 26 : 38), BH = small ? 22 : 30, seat = Math.max(r, small ? 9 : 12), WW = small ? W : XE + 110;
   const st = { on:[1, 1, 1, 0, 0, 0], cap:30, lim:30, y:[], v:[], lev:0, lv:0, dark:0 };
@@ -255,7 +255,7 @@ const WIFI = `
   <div class="seg" role="group" aria-label="親機の置き場所">${ROOM.spots.map(([n]) => `<button type="button">${n}</button>`).join('')}</div>
   <button type="button" class="door" role="switch" aria-checked="true"><i></i><span></span></button>
 </div>`;
-function wifi(el){ return app(el, 'wifi', '無線の親機の置き場所を選ぶ画面', '置き場所を選ぶか、間取りの丸い印を押します。居間の戸も開け閉めできます。', WIFI, (S) => {
+function wifi(el){ return app(el, 'wifi', '無線の親機の置き場所を選ぶ画面', '丸い印で場所を選びます。戸も動かせます。', WIFI, (S) => {
   const cv = $(S.box, 'canvas'), W = S.box.clientWidth, H = S.box.clientHeight, small = W < 600, g = canvas(cv, W, H), segs = $$(S.box, '.seg button'), door = $(S.box, '.door'), num = $(S.box, '.num'), msg = $(S.box, '.msg'); S.size(S.box);
   const sc = small ? (W - 20) / ROOM.W : Math.min((H - 28) / ROOM.H, 4.6), ox = small ? 10 : 26, oy = small ? 12 : (H - ROOM.H * sc) / 2, F = field(), st = { s:0, open:1, ang:1, wait:0, lag:0, lv:[0, 0, 0, 0], x:0, y:0, hop:0, vis:1 }, sp = (i) => [ox + ROOM.spots[i][1] * sc, oy + ROOM.spots[i][2] * sc]; [st.x, st.y] = sp(0); F.plan(1);
   const bars = (d) => d > -24 ? 4 : d > -34 ? 3 : d > -42 ? 2 : d > -56 ? 1 : 0, off = document.createElement('canvas'); off.width = ROOM.W; off.height = ROOM.H; const oc = off.getContext('2d'), im = oc.createImageData(ROOM.W, ROOM.H);
@@ -316,7 +316,7 @@ const SPLIT = `
 <p class="cap">写真と文章の割合</p><p class="num"></p><p class="msg"></p>
 <input type="range" min="200" max="667" step="1" aria-label="写真の幅">
 <div class="page"><div class="pic"><canvas aria-hidden="true"></canvas></div><div class="tx"><p class="hd">湖の朝は、音から始まる</p><p>舟をこぐ音が三つ、向こう岸へ遠ざかる。先に見えるのは、いつも水の輪のほうだ。わたしたちは桟橋で湯をわかし、輪が岸にとどくのを待つ。</p></div></div>`;
-function split(el){ return app(el, 'split', '写真と文章の割合を決める画面', 'つまみを左右に動かします。左右の矢印キーは次のきれいな割合へ、上下の矢印キーは1%ずつ。', SPLIT, (S) => {
+function split(el){ return app(el, 'split', '写真と文章の割合を決める画面', '矢印キーは、左右で次の割合、上下で1%。', SPLIT, (S) => {
   const cv = $(S.box, 'canvas'), W = S.box.clientWidth, H = S.box.clientHeight, small = W < 600, g = canvas(cv, W, H), inp = $(S.box, 'input'), num = $(S.box, '.num'), msg = $(S.box, '.msg'), page = $(S.box, '.page'), pic = $(S.box, '.pic'), pc = $(pic, 'canvas'), hd = $(S.box, '.hd'), body = $(S.box, '.hd + p'); S.size(S.box);
   // 文章は、紙面に入る行数までにして、続きを「…」で示す（字が途中で切れない）
   const LH = parseFloat(getComputedStyle(body).lineHeight), ROOM_H = page.clientHeight - (small ? 24 : 32) - 6, fit = () => { if (st.lp === st.p) return; st.lp = st.p; const n = Math.max(1, Math.floor((ROOM_H - hd.offsetHeight) / LH)); if (n !== st.ln) body.style.webkitLineClamp = st.ln = n; }; S.refont = () => { st.lp = -1; };
@@ -379,11 +379,13 @@ const stringY = (x) => {                 // x は 0〜1
 slider.oninput = () => { p = snap(slider.value / 1000); pluck(); };` };
 NOTE.split = { source:[['String harmonic（Wikipedia。弦を何等分かした所の節と、軽くふれて出す音。英語）', 'https://en.wikipedia.org/wiki/String_harmonic']], checked:CK, verify:'n等分の所に節があること、軽くふれると、その節をもつ音だけが取り出せることは資料のとおりです。弱まる速さの式は、「ふれた所が動くゆれほど止まる」という考えを簡単にした自作の式です。本物の弦は、1秒に何百回もゆれます。見本は、見えるようにとても遅くしています。' };
 
-/* ================= 5. しまの重なり → 字幕のずれを合わせる =================
-   下に、声の1秒ごとの青い目もり。上に、字幕の1秒ごとに窓をあけた桃色の帯。窓から青が見えれば、その所は合っている。
-   進む速さがちがうと、青い窓と白い窓が大きなしまになる。しまの本数 ＝ 60秒の間に変わるずれ（秒）
-   1秒ちょうどのずれでも窓は青くなるので、となりの秒の目もりが見えている窓は、青をとぎれさせて見分ける */
+/* ================= 5. しまのずれ → 字幕のずれを合わせる =================
+   上に声の波形、下に字幕の札。1つの話ごとに、「話し始め」と「字幕の出始め」を太い線で結び、話している長さを帯にする。
+   帯のならびが、しまになる。合っていれば縦にまっすぐ、おそければ右へかたむく。進む速さがちがうと、かたむきが場所で変わる。
+   使う目印は、波形から分かる話し始めと、字幕に書いてある時刻だけ。話し始めの間かくはふぞろいなので、「1秒ずれて、たまたま合う」ことも起きない */
 const BAD = { off:1.2, rate:.042 }, SEC = 60;   // もとの字幕：1.2秒おそく始まり、進み方も4.2%おそい
+// 話した所 [話し始め, 話し終わり]（秒）。間かくは、ふぞろい
+const SPOKE = [[.6, 2.1], [2.9, 3.8], [5.6, 7.9], [8.8, 9.9], [12.3, 14.6], [15.2, 16.1], [18.4, 19.9], [20.6, 22.9], [24.9, 25.9], [26.7, 28.8], [31.2, 32.4], [33.1, 35.2], [36.9, 37.8], [39.9, 42.1], [42.9, 43.9], [45.7, 47.8], [48.6, 49.4], [51.6, 53.7], [54.4, 55.4], [57.1, 58.9]];
 const SUBS = `
 <canvas aria-hidden="true"></canvas>
 <p class="cap">いちばん大きいずれ</p><p class="num"></p><p class="msg"></p>
@@ -393,51 +395,67 @@ const SUBS = `
 let subsId = 0;
 function subs(el){ return app(el, 'subs', '字幕を声に合わせる画面', '2つのつまみを動かすか、「声に合わせる」を押します。', SUBS.replace(/ID/g, P + '-sub' + (++subsId)), (S) => {
   const cv = $(S.box, 'canvas'), W = S.box.clientWidth, H = S.box.clientHeight, small = W < 600, g = canvas(cv, W, H), num = $(S.box, '.num'), msg = $(S.box, '.msg'), [ib, ia] = $$(S.box, 'input'), [ob, oa] = $$(S.box, 'output'), fit = $(S.box, '.fit'); S.size(S.box);
-  const X0 = small ? 16 : 32, L = W - X0 * 2, ROWS = small ? 2 : 1, PS = L / (SEC / ROWS), SY = small ? 144 : 120, SH = small ? 28 : 66, RG = 77, PAPER = '#f6f0e1', BLUE = '#173f96', PINK = '#fb8ba2', INK = '#1c2440';
-  const st = { a:0, b:0 }, off = () => BAD.off + st.a, rate = () => BAD.rate + st.b, gap = (t) => off() + t * rate(), fmt = (v) => (Math.abs(v) < .05 ? '±0.0' : (v > 0 ? '＋' : '−') + Math.abs(v).toFixed(1));
-  function say(){ const m = Math.max(Math.abs(gap(0)), Math.abs(gap(SEC))), n = Math.abs(rate()) * SEC; num.innerHTML = `${m.toFixed(1)}<small>秒</small>`; ob.textContent = `${st.b > .0004 ? '＋' : st.b < -.0004 ? '−' : ''}${Math.abs(st.b * 100).toFixed(1)}%`; oa.textContent = `${st.a > .04 ? '＋' : st.a < -.04 ? '−' : ''}${Math.abs(st.a).toFixed(1)}秒`; ib.value = Math.round(st.b * 1000); ia.value = Math.round(st.a * 10); ib.setAttribute('aria-valuetext', ob.textContent + `。1分で${n.toFixed(1)}秒ずれる`); ia.setAttribute('aria-valuetext', oa.textContent + `。始めのずれは${gap(0).toFixed(1)}秒`);
-    msg.textContent = m < .1 ? 'どの窓も、とぎれない青です。合いました。' : n < .05 ? m > .5 ? `${small ? '' : 'しまは消えました。'}とぎれた青は、${Math.round(m)}秒となりの声。全体が${m.toFixed(1)}秒ずれています。` : `とぎれは消えました。全体のずれは、あと${m.toFixed(1)}秒です。` : `窓の青が、しまに見えます。ずれは60秒で${n.toFixed(1)}秒変わります。`; }
+  // X0〜X0+L：60秒の帯（せまい画面は30秒ずつ2段）。WH：波形の高さ　BH：しまの高さ　TH：字幕の札の高さ
+  const X0 = small ? 36 : 64, L = W - X0 - (small ? 10 : 32), ROWS = small ? 2 : 1, PS = L / (SEC / ROWS), SY = small ? 131 : 112, WH = small ? 14 : 24, BH = small ? 36 : 60, TH = small ? 9 : 16, RG = 83, PAPER = '#f6f0e1', BLUE = '#173f96', PINK = '#fb8ba2', INK = '#1c2440';
+  const st = { a:0, b:0 }, off = () => BAD.off + st.a, rate = () => BAD.rate + st.b, gap = (t) => off() + t * rate(), side = (d) => Math.abs(d) < .05 ? 'ぴったり' : d > 0 ? 'おそい' : 'はやい';
+  function say(){ const m = Math.max(Math.abs(gap(SPOKE[0][0])), Math.abs(gap(SPOKE[19][0]))), n = Math.abs(rate()) * SEC; num.innerHTML = `${m.toFixed(1)}<small>秒</small>`; ob.textContent = `${st.b > .0004 ? '＋' : st.b < -.0004 ? '−' : ''}${Math.abs(st.b * 100).toFixed(1)}%`; oa.textContent = `${st.a > .04 ? '＋' : st.a < -.04 ? '−' : ''}${Math.abs(st.a).toFixed(1)}秒`; ib.value = Math.round(st.b * 1000); ia.value = Math.round(st.a * 10); ib.setAttribute('aria-valuetext', ob.textContent + `。1分で${n.toFixed(1)}秒ずれる`); ia.setAttribute('aria-valuetext', oa.textContent + `。始めの字幕は${Math.abs(gap(0)).toFixed(1)}秒${side(gap(0))}`);
+    msg.textContent = m < .05 ? 'しまが、どこもまっすぐです。合いました。' : n < .05 ? `しまのかたむきが、そろいました。全体が${m.toFixed(1)}秒${side(off())}だけです。` : small ? `かたむきが場所でちがいます。ずれは60秒で${n.toFixed(1)}秒変わります。` : `しまのかたむきが、場所でちがいます。ずれは60秒で${n.toFixed(1)}秒変わります。`; }
   ib.oninput = () => { S.stop('b'); S.stop('a'); st.b = +ib.value / 1000; say(); S.kick(); }; ia.oninput = () => { S.stop('b'); S.stop('a'); st.a = +ia.value / 10; say(); S.kick(); };
-  // 先に伸び縮みを直して、しまを広げ、消えてから、全体をずらす
+  // 先に伸び縮みを直して、かたむきをそろえてから、全体をずらす
   function align(){ const b0 = st.b, a0 = st.a, tb = Math.abs(b0 + BAD.rate) < 5e-4 ? 1 : 2400; S.go('b', tb, (k) => { st.b = lerp(b0, -BAD.rate, k); say(); }, { ease:ease.inOutSine }); S.go('a', Math.abs(a0 + BAD.off) < .05 ? 1 : 1500, (k) => { st.a = lerp(a0, -BAD.off, k); say(); }, { delay:tb + (tb > 1 ? 500 : 0), ease:ease.inOutSine, done(){ S.say('声に合いました。ずれは0秒です。'); } }); S.kick(); }
   fit.onclick = () => { if (!S.busy('a')) align(); }; once(fit);
-  // 3つの場面：同じ人が、朝・昼・夜に話している
-  const FW = small ? (L - 16) / 3 : 172, FH = small ? 50 : 84, FY = small ? 274 : 228, FG = small ? 8 : 12, AT = [[0, '始め'], [30, 'まん中'], [60, '終わり']];
-  const scenes = AT.map((_, i) => layer(FW, FH, (q) => { q.fillStyle = i === 2 ? BLUE : i ? '#cfe0f2' : '#fbd3cf'; q.fillRect(0, 0, FW, FH); q.fillStyle = i === 2 ? '#f6f0e1' : PINK; q.beginPath(); q.arc(FW * (i === 0 ? .8 : i === 1 ? .7 : .82), FH * (i === 0 ? .62 : .28), FH * (i === 2 ? .12 : .17), 0, TAU); q.fill(); const back = i === 2 ? '#0e2b6b' : '#7ea6d8'; q.fillStyle = back; q.beginPath(); q.moveTo(0, FH); q.lineTo(0, FH * .78); for (let x = 0; x <= FW; x += 4) q.lineTo(x, FH * (.76 - .08 * Math.sin(x / FW * 5 + i * 2))); q.lineTo(FW, FH); q.fill();
-    q.translate(FW * .36, FH * .52); const k = FH / 74; q.scale(k, k); q.fillStyle = INK; q.beginPath(); q.moveTo(-30, 36); q.quadraticCurveTo(-26, 14, -6, 12); q.lineTo(8, 12); q.quadraticCurveTo(24, 16, 27, 36); q.fill(); q.beginPath(); q.ellipse(0, -6, 14, 17, 0, 0, TAU); q.fill(); q.beginPath(); q.moveTo(10, -10); q.lineTo(18, -3); q.lineTo(12, -1); q.lineTo(16, 3); q.lineTo(10, 4); q.lineTo(14, 9); q.lineTo(4, 12); q.fill(); q.beginPath(); q.ellipse(-9, -12, 12, 13, .5, 0, TAU); q.fill(); q.strokeStyle = i === 2 ? '#f6f0e1' : INK; q.lineWidth = 2; for (const r of [9, 15]){ q.beginPath(); q.arc(18, 4, r, -.55, .55); q.stroke(); } }));
-  S.draw = () => { g.fillStyle = PAPER; g.fillRect(0, 0, W, H);
-    for (let row = 0; row < ROWS; row++){ const t0 = row * SEC / ROWS, t1 = t0 + SEC / ROWS, y = SY + row * RG, X = (t) => X0 + (t - t0) * PS; g.save(); g.beginPath(); g.rect(X0 - (small ? 4 : 6), y - 34, L + (small ? 8 : 12), SH + 60); g.clip();
-      // 声の目もり（青）。帯の上へ、少しはみ出させる
-      g.fillStyle = BLUE; for (let n = Math.floor(t0) - 1; n <= t1 + 1; n++) g.fillRect(X(n) - PS * .25, y - (n % 10 ? 7 : 14), PS * .5, SH + (n % 10 ? 7 : 14));
-      // 字幕の帯（桃）。1秒ごとの窓をあける
-      g.fillStyle = PINK; g.beginPath(); g.rect(X0 - 8, y, L + 16, SH); const k = 1 + rate(), n0 = Math.floor((t0 - off()) / k) - 1, n1 = Math.ceil((t1 - off()) / k) + 1; for (let n = n0; n <= n1; n++){ const x = X(off() + n * k), w = PS * .5, m = small ? 3 : 5; g.moveTo(x - w / 2, y + m); g.lineTo(x - w / 2, y + SH - m); g.lineTo(x + w / 2, y + SH - m); g.lineTo(x + w / 2, y + m); g.closePath(); } g.fill('evenodd');
-      // ずれが0.5秒をこえた窓：見えているのは、となりの秒の目もり。横に切れ目を入れて、とぎれた青にする
-      g.fillStyle = PAPER; g.beginPath(); for (let n = n0; n <= n1; n++) if (Math.abs(off() + n * rate()) > .5){ const x = X(off() + n * k), w = PS * .5, m = small ? 3 : 5, q = small ? 5 : 8; for (let v = y + m + q * .5; v < y + SH - m; v += q) g.rect(x - w / 2, v, w, q * .5); } g.fill(); g.fillStyle = PINK; for (let n = Math.max(0, Math.ceil(n0 / 10) * 10); n <= n1; n += 10) if (n <= SEC) g.fillRect(X(off() + n * k) - PS * .25, y + SH, PS * .5, 7); g.restore();
-      // 10秒ごとの数字：上は声、下は字幕
-      g.font = `700 ${small ? 12 : 13}px ${SANS}`; g.textAlign = 'center'; g.textBaseline = 'middle'; for (let n = Math.ceil(t0 / 10) * 10; n <= t1; n += 10){ const x = clamp(X(n), X0 + 6, X0 + L - 6); g.fillStyle = BLUE; g.fillText(n, x, y - (small ? 21 : 23)); } g.fillStyle = '#b51e45'; for (let n = 0; n <= SEC; n += 10){ const x = X(off() + n * k); if (x >= X0 - 2 && x <= X0 + L + 2) g.fillText(n, clamp(x, X0 + 6, X0 + L - 6), y + SH + (small ? 14 : 17)); } }
-    // 3つの場面：青＝声の時刻、桃＝字幕が出る時刻
-    AT.forEach(([t, name], i) => { const x = X0 + i * (FW + FG), d = gap(t), cx = x + FW / 2, sc = (FW / 2 - (small ? 14 : 30)) / 4, by = FY + FH + (small ? 7 : 8); g.drawImage(scenes[i], x, FY, FW, FH); g.fillStyle = BLUE; g.fillRect(cx - 2, by - 3, 4, small ? 20 : 22); g.strokeStyle = PINK; g.lineWidth = 3; const px = cx + clamp(d, -4, 4) * sc, w = small ? 22 : 50; g.beginPath(); g.moveTo(cx, by + 8); g.lineTo(px, by + 8); g.stroke(); g.fillStyle = PINK; g.fillRect(px - w / 2, by + 3, w, 11); g.fillStyle = INK; g.textBaseline = 'middle'; if (small){ g.font = `700 12px ${SANS}`; g.textAlign = 'center'; g.fillText(name, cx, by + 29); g.font = `900 14px ${SANS}`; g.fillText(`${fmt(d)}秒`, cx, by + 47); } else { g.font = `700 14px ${SANS}`; g.textAlign = 'left'; g.fillText(name, x, by + 34); g.font = `900 18px ${SANS}`; g.textAlign = 'right'; g.fillText(`${fmt(d)}秒`, x + FW, by + 34); } }); };
+  // 波形：話している所だけ大きい。話し始めは、静かな所から急に大きくなる
+  const r = rng(8), dt = small ? .3 : .2, wave = []; for (let t = 0; t < SEC; t += dt){ const s = SPOKE.find(q => t + dt / 2 >= q[0] && t + dt / 2 < q[1]); wave.push([t, s ? .45 + .55 * Math.abs(Math.sin((t - s[0]) * 6.1 + 1.1)) * (.7 + r() * .3) : .06 + r() * .05]); }
+  // 3つの場面：始め・まん中・終わりのせりふ。字幕の字は、絵の下に出す
+  const SX = small ? 16 : 32, FW = small ? (W - 48) / 3 : 172, FH = small ? 46 : 84, FY = small ? 292 : 228, FG = small ? 8 : 12, AT = [[SPOKE[0][0], '始め', 'おはよう'], [SPOKE[10][0], 'まん中', 'いい風だね'], [SPOKE[19][0], '終わり', 'また明日']];
+  const mk = () => AT.map(([, name, line], i) => layer(FW, FH, (q) => { q.fillStyle = i === 2 ? BLUE : i ? '#cfe0f2' : '#fbd3cf'; q.fillRect(0, 0, FW, FH); q.fillStyle = i === 2 ? '#f6f0e1' : PINK; q.beginPath(); q.arc(FW * (i === 0 ? .84 : i === 1 ? .74 : .85), FH * (i === 0 ? .5 : .24), FH * (i === 2 ? .11 : .15), 0, TAU); q.fill(); const back = i === 2 ? '#0e2b6b' : '#7ea6d8'; q.fillStyle = back; q.beginPath(); q.moveTo(0, FH); q.lineTo(0, FH * .78); for (let x = 0; x <= FW; x += 4) q.lineTo(x, FH * (.76 - .08 * Math.sin(x / FW * 5 + i * 2))); q.lineTo(FW, FH); q.fill();
+    q.save(); q.translate(FW * (small ? .5 : .42), FH * .42); const k = FH / 84; q.scale(i === 1 ? -k : k, k); q.fillStyle = INK; q.beginPath(); q.moveTo(-30, 50); q.quadraticCurveTo(-26, 14, -6, 12); q.lineTo(8, 12); q.quadraticCurveTo(24, 16, 27, 50); q.fill(); q.beginPath(); q.ellipse(0, -6, 14, 17, 0, 0, TAU); q.fill(); q.beginPath(); q.moveTo(10, -10); q.lineTo(18, -3); q.lineTo(12, -1); q.lineTo(16, 3); q.lineTo(10, 4); q.lineTo(14, 9); q.lineTo(4, 12); q.fill(); q.beginPath(); q.ellipse(-9, -12, 12, 13, .5, 0, TAU); q.fill(); q.strokeStyle = i === 2 ? '#f6f0e1' : INK; q.lineWidth = 2; for (const a of [9, 15]){ q.beginPath(); q.arc(18, 4, a, -.55, .55); q.stroke(); } q.restore();
+    // 字幕の字
+    q.font = `700 ${small ? 12 : 15}px ${SANS}`; q.textAlign = 'center'; q.textBaseline = 'middle'; const h = small ? 16 : 22; q.fillStyle = 'rgba(20,26,48,.86)'; q.fillRect(0, FH - h, FW, h); q.fillStyle = '#fff'; q.fillText(line, FW / 2, FH - h / 2 + .5); if (!small){ q.textAlign = 'left'; q.font = `700 13px ${SANS}`; q.fillStyle = i === 2 ? '#fff' : INK; q.fillText(name, 8, 14); } }));
+  let scenes = mk(); S.refont = () => { scenes = mk(); };
+  S.draw = () => { g.fillStyle = PAPER; g.fillRect(0, 0, W, H); const k = 1 + rate(), at = (t) => off() + t * k;
+    for (let row = 0; row < ROWS; row++){ const t0 = row * SEC / ROWS, t1 = t0 + SEC / ROWS, y0 = SY + row * RG, y1 = y0 + WH, y2 = y1 + BH, X = (t) => X0 + (t - t0) * PS;
+      // 時刻（声の時刻。10秒ごと）
+      g.font = `700 12px ${SANS}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = BLUE; for (let n = t0; n <= t1; n += 10){ g.fillRect(X(n) - .5, y0 - 4, 1, 4); g.fillText(small ? n : `${n}秒`, clamp(X(n), 0, W - (small ? 9 : 16)), y0 - 11); }
+      g.textAlign = 'right'; g.font = `900 ${small ? 12 : 14}px ${SANS}`; g.fillStyle = BLUE; g.fillText('声', X0 - (small ? 9 : 14), y0 + WH - (small ? 6 : 9)); g.fillStyle = '#b51e45'; g.fillText('字幕', X0 - (small ? 6 : 14), y2 + TH / 2 - (small ? 1 : 0));
+      g.save(); g.beginPath(); g.rect(X0 - 2, y0 - 2, L + 4, WH + BH + TH + 4); g.clip();
+      // 声の波形
+      g.fillStyle = BLUE; g.beginPath(); for (const [t, a] of wave) if (t >= t0 - 1 && t < t1) g.rect(X(t) + .4, y1 - a * WH, dt * PS - .8, a * WH); g.fill();
+      // しま：話している長さを、字幕の札までつなぐ。上は声の青、下は字幕の桃
+      const G = g.createLinearGradient(0, y1, 0, y2); G.addColorStop(0, BLUE); G.addColorStop(.42, BLUE); G.addColorStop(.58, PINK); G.addColorStop(1, PINK); g.fillStyle = G; g.beginPath(); for (const [a, b] of SPOKE){ g.moveTo(X(a), y1); g.lineTo(X(b), y1); g.lineTo(X(at(b)), y2); g.lineTo(X(at(a)), y2); g.closePath(); } g.fill();
+      // 字幕の札
+      g.fillStyle = PINK; g.beginPath(); for (const [a, b] of SPOKE) g.rect(X(at(a)), y2, X(at(b)) - X(at(a)), TH); g.fill();
+      // 目印：話し始め → 字幕の出始め
+      g.strokeStyle = INK; g.lineWidth = small ? 2 : 2.6; g.lineJoin = 'round'; g.beginPath(); for (const [a] of SPOKE){ g.moveTo(X(a), y0); g.lineTo(X(a), y1); g.lineTo(X(at(a)), y2); g.lineTo(X(at(a)), y2 + TH); } g.stroke(); g.restore(); }
+    // 3つの場面：青＝話し始め、桃＝字幕が出る時刻
+    AT.forEach(([t, name], i) => { const x = SX + i * (FW + FG), d = gap(t), cx = x + FW / 2, sc = (FW / 2 - (small ? 20 : 50)) / 4, by = FY + FH + (small ? 5 : 8); g.drawImage(scenes[i], x, FY, FW, FH); g.fillStyle = BLUE; g.fillRect(cx - 2, by - 3, 4, small ? 16 : 22); g.strokeStyle = PINK; g.lineWidth = 3; const px = cx + clamp(d, -4, 4) * sc, w = small ? 20 : 50; g.beginPath(); g.moveTo(cx, by + (small ? 5 : 8)); g.lineTo(px, by + (small ? 5 : 8)); g.stroke(); g.fillStyle = PINK; g.fillRect(px, by + (small ? 1 : 3), w, small ? 8 : 11); g.fillStyle = INK; g.fillRect(px - 1, by + (small ? 0 : 2), 2, small ? 10 : 13); g.textBaseline = 'middle'; const z = Math.abs(d) < .05; if (small){ g.textAlign = 'center'; g.font = `700 12px ${SANS}`; g.fillText(name, cx, by + 21); g.font = `900 12px ${SANS}`; g.fillText(z ? 'ぴったり' : `${Math.abs(d).toFixed(1)}秒${side(d)}`, cx, by + 36); } else { g.font = `900 18px ${SANS}`; g.textAlign = 'center'; g.fillText(z ? 'ぴったり' : `${Math.abs(d).toFixed(1)}秒${side(d)}`, cx, by + 35); } }); };
   say(); S.reset = () => { st.a = st.b = 0; S.stop('a'); S.stop('b'); say(); };
   const slide = (k, to, ms, q) => { let f = null; return { ms, drag:(u) => { if (f === null) f = st[k]; st[k] = Math.round(lerp(f, to, u) * q) / q; say(); } }; }, knob = (inp, lo, hi) => () => { const a = inp.getBoundingClientRect(), b = S.box.getBoundingClientRect(); return [a.left - b.left + 13 + (a.width - 26) * inv(lo, hi, +inp.value), a.top - b.top + a.height / 2]; };
   S.auto = [[2.2, () => S.tap(knob(ib, -60, 60), null, slide('b', -.042, 3600, 1e4))], [8, () => S.tap(knob(ia, -30, 30), null, slide('a', -1.2, 2200, 100))], [15.4, S.reset]]; S.period = 15.5;
 }); }
-IT.subs = { name:'字幕のずれを、しまで合わせる', en:'Moiré subtitle aligner', wide:true, h:440, init:subs, tags:['ずれ', '合わせる', 'つまみ', 'しま'],
-  desc:'桃色の帯は字幕で、1秒ごとに窓があいています。窓の下に、声の青い目もりが見えます。ずれが0.5秒をこえると、窓から見えるのは、となりの秒の目もりです。その窓は、青が横にとぎれます。字幕の進む速さがちがうと、青い窓と白い窓が大きなしまになって並びます。「伸び縮み」を直すと、しまが広がって消え、「前後にずらす」と、全部の窓がとぎれない青になって、3つの場面のずれも0秒になります。本物の声には、1秒ごとの目もりがありません。実際に使う時は、話し始めと、その字幕が出る時刻の組を、始めと終わりの近くで1つずつ選び、2つの差からずれと伸び縮みを計算します。もとは、細かい目もりを2枚重ねると出る大きなしま（モアレ）です。小さなずれが大きなしまになるので、字幕・音・写真・時刻表のように、長い物を端から端まで合わせる場面に合います。',
-  recipe:[['もとのずれ', '1.2秒おそく始まり、進み方も4.2%おそい。終わりでは3.7秒おそい'], ['しまの本数', '60秒 × 4.2% ＝ 約2.5本。1本は、ずれが1秒変わること'], ['窓と目もり', 'どちらも幅0.5秒。ずれが0なら窓は全部青、0.5秒なら全部白、1秒ならまた全部青'], ['合わせる順', '伸び縮みを2.4秒で直す → 0.5秒待つ → 全体を1.5秒でずらす'], ['1秒ずれの見分け', 'ずれが±0.5秒をこえた窓は、青を横に切ってとぎれさせる。10秒ごとの数字と、3つの場面の秒数にも出る'], ['実際に使う時', '話し始めの時刻と字幕の時刻の組を2つ、始めと終わりの近くで選ぶ。ずれが a秒・b秒、組の間が T秒なら、速さのちがいは (b−a)÷T'], ['色', '紙 #f6f0e1・声 #173f96・字幕 #fb8ba2・文字 #1c2440']],
+IT.subs = { name:'字幕のずれを、しまで合わせる', en:'Stripe subtitle aligner', wide:true, h:440, init:subs, tags:['ずれ', '合わせる', 'つまみ', 'しま'],
+  desc:'上は声の波形、下は字幕の札です。1つの話ごとに、話し始めと字幕の出始めを太い線で結ぶと、話の帯がしまになって並びます。字幕がおそいと、しまは右へかたむきます。字幕の進む速さもちがうと、右へ行くほど、かたむきが大きくなります。「伸び縮み」を直すと、かたむきがそろい、「前後にずらす」と、全部のしまがまっすぐ立って、3つの場面も「ぴったり」になります。もとは、2組の線を重ねると、小さなずれが大きなしまになって見える動き（モアレ）です。目印は、波形で分かる話し始めと、字幕の時刻だけです。字幕・音・写真・時刻表のように、長い物を端から端まで合わせる場面に合います。',
+  recipe:[['もとのずれ', '1.2秒おそく始まり、進み方も4.2%おそい。60秒の所では3.7秒おそい'], ['目印', '話し始め（静かな所から急に大きくなる所）と、字幕の出始めの時刻。見本は20組'], ['しまの形', '上の辺＝話した時刻、下の辺＝字幕が出ている時刻。かたむき＝その場所のずれ。1秒は約14px（せまい画面は約7px）'], ['読み方', 'かたむきが場所でちがう→伸び縮みを直す。同じ向き・同じかたむき→全体をずらす。まっすぐ→合った'], ['合わせる順', '伸び縮みを2.4秒で直す → 0.5秒待つ → 全体を1.5秒でずらす'], ['色', '紙 #f6f0e1・声 #173f96・字幕 #fb8ba2・線と文字 #1c2440']],
   reduce:'つまみを動かした分だけ、しまがすぐ変わります。ボタンは、合った形だけを見せます。',
-  prompt:'字幕を声に合わせる画面を、2色刷りの印刷物のような見た目（紙 #f6f0e1・青 #173f96・桃 #fb8ba2）で作ってください。横いっぱいに60秒分の帯を置きます。いちばん下に、声の1秒ごとの青い目もり（幅0.5秒）。その上に、桃色の帯を重ね、字幕の1秒ごとに幅0.5秒の窓をあけ、下の青が見えるようにします。字幕の n 秒目の位置は「始めのずれ＋n×（1＋速さのちがい）」で計算し、もとのずれは1.2秒、速さのちがいは4.2%にします。すると窓の青が約2.5本のしまになります。1秒ちょうどのずれでも窓は青くなるので、ずれが±0.5秒をこえた窓は、青に横の切れ目を入れて「とぎれた青」にし、合った窓と見分けられるようにします。本物の音に使う時は、1秒ごとの目もりの代わりに、話し始めの時刻と字幕の時刻の組を、始めと終わりの近くで1つずつ利用者に選んでもらい、2つの差からずれと速さのちがいを計算してください。青の目もりは帯の上に少しはみ出させ、10秒ごとに、上に声の数字、下に字幕の数字を書きます。その下に、始め・まん中・終わりの3つの場面を小さな絵で並べ、声の青い印と字幕の桃色の印の間を線でつなぎ、「＋3.7秒」とずれを書きます。つまみは「字幕の伸び縮み」（±6%）と「字幕を前後にずらす」（±3秒）の2つ。「声に合わせる」のボタンでは、先に伸び縮みを2.4秒かけて直してしまを消し、0.5秒待ってから、全体を1.5秒かけてずらして、窓を全部とぎれない青にします。いちばん大きいずれを、上に大きく出します。スマホでは帯を30秒ずつ2段に分けてください。',
-  code:`// 字幕の n 秒目が、声の時刻で何秒に来るか
-const subAt = (n) => offset + n * (1 + drift);      // 1.2 と 0.042 から始まる
-for (let n = 0; n <= 60; n++) fill(x(n) - w / 2, w, BLUE);          // 声の目もり
-ctx.beginPath();
-ctx.rect(0, y, width, h);                                           // 字幕の帯
-for (let n = 0; n <= 60; n++) ctx.rect(x(subAt(n)) - w / 2, y + 7, w, h - 14);   // 窓
-ctx.fillStyle = PINK;
-ctx.fill('evenodd');                                                // 窓の所だけ、下が見える
-const neighbor = (n) => Math.abs(subAt(n) - n) > .5;                 // となりの秒が見えている窓は、青をとぎれさせる
-const stripes = Math.abs(drift) * 60;                               // しまの本数
-const worst = Math.max(Math.abs(offset), Math.abs(offset + 60 * drift));` };
-NOTE.subs = { source:[['Moiré pattern（Wikipedia。2つの細かいしまを重ねると出る、大きなしま。英語）', 'https://en.wikipedia.org/wiki/Moir%C3%A9_pattern'], ['576i（Wikipedia。1秒24コマの映画を25コマで流すと、約4%速くなること。英語）', 'https://en.wikipedia.org/wiki/576i']], checked:CK, verify:'速さがわずかにちがう2つの目もりから大きなしまが出ることは、資料のとおりです。4.2%というずれは、24コマと25コマの差（25÷24＝1.0417）から選びました。字幕と声の時刻は、見本用に作った物です。声の側の1秒ごとの目もりも見本用で、本物の録音には、話し始めや手をたたいた音などの目印が2か所いります。' };
+  prompt:'字幕を声に合わせる画面を、2色刷りの印刷物のような見た目（紙 #f6f0e1・青 #173f96・桃 #fb8ba2・墨 #1c2440）で作ってください。横いっぱいに60秒分の帯を置きます。上に声の波形（青）、下に字幕の札（桃）、間に高さ60pxのしまを置きます。しまは、1つの話ごとの四角です。上の辺は、波形の話し始めから話し終わりまで、下の辺は、その話の字幕が出ている間にします。上半分は青、下半分は桃でぬり、話し始めと字幕の出始めを墨の太い線で結びます。字幕の時刻は「始めのずれ＋声の時刻×（1＋速さのちがい）」で、もとのずれは1.2秒、速さのちがいは4.2%にします。すると、しまは右へかたむき、右へ行くほどかたむきが大きくなります。その下に、始め・まん中・終わりの3つの場面を、字幕の字を入れた小さな絵で並べ、「3.6秒おそい」のように、おそい・はやいを言葉で書きます。つまみは「字幕の伸び縮み」（±6%）と「字幕を前後にずらす」（±3秒）の2つ。「声に合わせる」のボタンでは、先に伸び縮みを2.4秒かけて直してかたむきをそろえ、0.5秒待ってから、全体を1.5秒かけてずらして、しまを全部まっすぐにします。いちばん大きいずれを、上に大きく出します。スマホでは帯を30秒ずつ2段に分けてください。本物の音で使う時は、音の大きさから話し始めを見つけて候補として出し、どの字幕と組にするかを利用者が2組以上たしかめてから、差を計算してください。',
+  code:`// pairs：[話し始め（秒）, その字幕の時刻（秒）] を2組以上
+function solve(pairs){                     // ずれ＝off＋rate×声の時刻、になる off と rate
+  const n = pairs.length;
+  const mx = pairs.reduce((s, p) => s + p[0], 0) / n;
+  const my = pairs.reduce((s, p) => s + p[1] - p[0], 0) / n;
+  let a = 0, b = 0;
+  for (const [voice, sub] of pairs){
+    a += (voice - mx) * (sub - voice - my);
+    b += (voice - mx) ** 2;
+  }
+  const rate = a / b;                      // 伸び縮み（0.042 なら 4.2%おそい）
+  return { rate, off:my - rate * mx };     // 始めのずれ
+}
+// 直した時刻 ＝（字幕の時刻 − off）÷（1 ＋ rate）
+// しま1本：上の辺は声、下の辺は字幕
+ctx.moveTo(x(start), top); ctx.lineTo(x(end), top);
+ctx.lineTo(x(subEnd), bottom); ctx.lineTo(x(subStart), bottom);` };
+NOTE.subs = { source:[['Moiré pattern（Wikipedia。2つの細かいしまを重ねると出る、大きなしま。英語）', 'https://en.wikipedia.org/wiki/Moir%C3%A9_pattern'], ['576i（Wikipedia。1秒24コマの映画を25コマで流すと、約4%速くなること。英語）', 'https://en.wikipedia.org/wiki/576i']], checked:CK, verify:'4.2%というずれは、24コマと25コマの差（25÷24＝1.0417）から選びました。声と字幕は見本用に作った物で、1つの話に字幕が1つずつあります。本物では、1つの話が2枚の字幕に分かれたり、音楽を話し始めとまちがえたりするので、組にする所は人がたしかめてください。' };
 
 /* ================= 6. 記録紙の帯 → 録音の、話していない間を折りたたむ =================
    録音を1本の紙の帯にする。残す間より長い所だけを、じゃばらに折る。折っても紙の長さは変わらず、机の上の長さ（＝聞く時間）だけが短くなる */
@@ -450,7 +468,7 @@ const PLEAT = `
 <div class="ctl"><label for="ID">残す間</label><input id="ID" type="range" min="3" max="34" step="1"><output for="ID"></output></div>
 <button type="button" class="raw" aria-pressed="false">もとの長さを見る</button>`;
 let pleatId = 0;
-function pleat(el){ return app(el, 'pleat', '録音の、話していない間を縮める画面', '「残す間」を短くすると、それより長い間が折りたたまれます。', PLEAT.replace(/ID/g, P + '-tape' + (++pleatId)), (S) => {
+function pleat(el){ return app(el, 'pleat', '録音の、話していない間を縮める画面', '「残す間」より長い間が、折りたたまれます。', PLEAT.replace(/ID/g, P + '-tape' + (++pleatId)), (S) => {
   const cv = $(S.box, 'canvas'), W = S.box.clientWidth, H = S.box.clientHeight, small = W < 600, main = canvas(cv, W, H), inp = $(S.box, 'input'), out = $(S.box, 'output'), num = $(S.box, '.num'), msg = $(S.box, '.msg'), raw = $(S.box, '.raw'); S.size(S.box);
   // 帯の上の点（u＝時間の向き・v＝帯の幅・z＝机からの高さ）を画面へ。広い画面は横、せまい画面は縦に流す
   const PX = small ? (H - 276) / TAPE : (W - 96) / TAPE, D = small ? W - 92 : 118, OX = small ? 58 : 32, OY = small ? 138 : 268, SK = small ? .13 : .26, Q = small ? (u, v, z) => [OX + v - z * .8, OY + u - v * SK - z * .2] : (u, v, z) => [OX + u + v * SK, OY - v - z * 1.55];
@@ -532,10 +550,10 @@ const CHART = `
 let chartId = 0;
 function chart(el){ return app(el, 'chart', '冷蔵庫の知らせが鳴る回数を、記録紙で決める画面', '「幅」を広げると、鳴り直しが減ります。', CHART.replace(/ID/g, P + '-temp' + (++chartId)), (S) => {
   const cv = $(S.box, 'canvas'), W = S.box.clientWidth, H = S.box.clientHeight, small = W < 600, g = canvas(cv, W, H), num = $(S.box, '.num'), msg = $(S.box, '.msg'), all = $(S.box, '.all'), [ia, ib] = $$(S.box, 'input'), [oa, ob] = $$(S.box, 'output'); S.size(S.box);
-  const R = small ? Math.min(W / 2 - 12, 128) : 182, CX = small ? W / 2 : 206, CY = small ? 92 + R : H / 2, rad = (t) => R * lerp(.23, .77, inv(2, 11, t)), ang = (m) => m / 1440 * TAU - Math.PI / 2, BX = small ? W - 40 : 462, BY = small ? 22 : 44, BS = small ? .72 : 1;
+  const R = small ? Math.min(W / 2 - 12, 128) : 182, CX = small ? W / 2 : 206, CY = small ? 92 + R : H / 2, rad = (t) => R * lerp(.23, .77, inv(2, 11, t)), ang = (m) => m / 1440 * TAU - Math.PI / 2, BX = small ? W - 34 : 462, BY = small ? 14 : 44, BS = small ? .62 : 1;
   const st = { hi:8, gap:0, hs:8, gs:0, now:6 * 60, amp:0, ph:0 };
-  function say(){ const A = alarms(st.hi, st.gap), len = A.reduce((s, a) => s + a[1] - a[0], 0), lo = (st.hi - st.gap).toFixed(1), long = `${len >= 60 ? Math.floor(len / 60) + '時間' : ''}${len % 60}分`; num.innerHTML = `${A.length}<small>回鳴る</small>`; all.innerHTML = `鳴っている合計<b>${long}</b>`; oa.textContent = `${st.hi.toFixed(1)}℃`; ob.textContent = `${st.gap.toFixed(1)}℃`; ia.value = Math.round(st.hi * 10); ib.value = Math.round(st.gap * 10); ia.setAttribute('aria-valuetext', `${st.hi.toFixed(1)}度`); ib.setAttribute('aria-valuetext', `幅${st.gap.toFixed(1)}度。${A.length}回鳴る`);
-    msg.textContent = !A.length ? `きのうは、${st.hi.toFixed(1)}℃まで上がりませんでした。` : st.gap < .05 ? `${st.hi.toFixed(1)}℃の線をまたぐたびに、鳴り直します。${small ? `鳴っている合計は${long}。` : ''}` : `${lo}℃を下回るまで、鳴りつづけて1回です。${small ? `鳴っている合計は${long}。` : '幅を広げるほど、鳴っている合計は延びます。'}`; }
+  function say(){ const A = alarms(st.hi, st.gap), len = A.reduce((s, a) => s + a[1] - a[0], 0), lo = (st.hi - st.gap).toFixed(1), long = `${len >= 60 ? Math.floor(len / 60) + '時間' : ''}${len % 60}分`; num.innerHTML = `${A.length}<small>${small ? '回' : '回鳴る'}</small>`; all.innerHTML = `${small ? '合計' : '鳴っている合計'}<b>${long}</b>`; oa.textContent = `${st.hi.toFixed(1)}℃`; ob.textContent = `${st.gap.toFixed(1)}℃`; ia.value = Math.round(st.hi * 10); ib.value = Math.round(st.gap * 10); ia.setAttribute('aria-valuetext', `${st.hi.toFixed(1)}度`); ib.setAttribute('aria-valuetext', `幅${st.gap.toFixed(1)}度。${A.length}回鳴る`);
+    msg.textContent = !A.length ? `きのうは、${st.hi.toFixed(1)}℃まで上がりませんでした。` : st.gap < .05 ? `${st.hi.toFixed(1)}℃の線をまたぐたびに、鳴り直します。` : `${lo}℃を下回るまで、鳴りつづけて1回です。幅を広げるほど、鳴っている合計は延びます。`; }
   ia.oninput = () => { st.hi = +ia.value / 10; say(); S.kick(); }; ib.oninput = () => { st.gap = +ib.value / 10; say(); S.kick(); };
   // 鳴っている時間の印は、決まりが変わった時だけ作り直す
   let key = '', kept = [], rim, red; const cur = () => { const k = st.hs + '|' + st.gs; if (k !== key){ key = k; kept = alarms(st.hs, st.gs); rim = new Path2D(); red = new Path2D(); for (const [a, b] of kept){ const p = new Path2D(); p.arc(0, 0, R * .82, ang(a), ang(Math.max(b, a + 5))); rim.addPath(p); for (let m = a; m <= b && m < 1440; m++) red[m === a ? 'moveTo' : 'lineTo'](XY[m][0], XY[m][1]); } } return kept; }, XY = COOL.map((t, m) => [rad(t) * Math.cos(ang(m)), rad(t) * Math.sin(ang(m))]);
@@ -562,7 +580,7 @@ function chart(el){ return app(el, 'chart', '冷蔵庫の知らせが鳴る回�
   S.auto = [[3.4, () => S.tap(knob, null, slide(1.6, 3000))], [16.4, () => S.tap(knob, null, slide(0, 900))], [19.9, S.reset]]; S.period = 20;
 }); }
 IT.chart = { name:'鳴りすぎない知らせの、幅決め', en:'Alarm band on a circular chart', wide:true, h:440, init:chart, tags:['知らせ', '設定', '記録紙', 'つまみ'],
-  desc:'花屋の冷蔵庫の温度を書いた、丸い記録紙です。「静まる温度までの幅」を広げると、ちぎれていた赤い印がつながり、鳴る回数がその場で減ります。針が赤い印の上を通る間だけ、ベルがゆれます。ただし、幅を広げると、1回が長くなり、鳴っている合計の時間は延びます。だから、回数の近くに合計の時間も出します。もとは、紙が1日で1周する温度の記録計です。見本では、時刻の字が逆さにならないように、紙を止めて針を回しています。同じ記録のまま決まりだけを変えられるので、「この設定なら、きのうは何回鳴ったか」を、実際に鳴らす前に確かめられます。温度・残量・混みぐあいの知らせの設定に合います。',
+  desc:'冷蔵庫の温度を書いた、丸い記録紙です。「静まる温度までの幅」を広げると、ちぎれていた赤い印がつながり、鳴る回数がその場で減ります。針が赤い印の上を通る間だけ、ベルがゆれます。ただし、幅を広げると、1回が長くなり、鳴っている合計の時間は延びます。だから、回数の近くに合計の時間も出します。もとは、紙が1日で1周する温度の記録計です。見本では、時刻の字が逆さにならないように、紙を止めて針を回しています。同じ記録のまま決まりだけを変えられるので、「この設定なら、きのうは何回鳴ったか」を、実際に鳴らす前に確かめられます。温度・残量・混みぐあいの知らせの設定に合います。',
   recipe:[['鳴る決まり', '鳴らす温度に届いたら鳴る。「鳴らす温度−幅」を下回るまで、1回と数える'], ['見本の回数', '鳴らす温度8.0℃で、幅0なら11回（合計3時間30分）、幅1.6℃なら3回（合計6時間18分）'], ['記録紙', '1周＝24時間。0時が上。温度は1分ごと・1440個。外ほど高く、6・8・10℃の目もりを0時の線の上に書く'], ['針', '20秒で1周。向きが時刻、白い丸がその時の温度'], ['つまみの反応', '線の位置が約0.4秒で追いつき、その間も赤い印を毎コマ数え直す'], ['ベル', '針が赤い印の上にある間だけ、1秒に2.6往復'], ['色', '台 #35503f・紙 #eef3df・赤 #d42a1f・静まる線 #1d7a86']],
   reduce:'針は6時で止まり、ベルもゆれません。赤い印と回数だけが、つまみに合わせて変わります。',
   prompt:'冷蔵庫の温度の知らせを決める画面を作ってください。左に、丸い記録紙（うすい緑 #eef3df）を置きます。1周が24時間で、外へ行くほど温度が高く、1分ごと1440個の温度を紺の線で描きます。0時を上にし、時刻の字は逆さにせず、いつも正立で書きます。0時の線の上に「6℃・8℃・10℃」の目もりを置きます。紙は止めておき、針を20秒で1周させ、針の上の白い丸で、その時刻の温度を指します。題は「冷蔵庫の温度（きのう）」とします。右に「鳴らす温度」（6〜9℃）と「静まる温度までの幅」（0〜3℃）のつまみを置きます。決まりは、温度が「鳴らす温度」に届いたら鳴り、「鳴らす温度−幅」を下回るまで鳴りつづけて1回、です。鳴らす温度は赤い円、静まる温度は青緑の点線の円で紙に重ね、間をうすいだいだい色でぬります。鳴っている時間は、紙の外がわに太い赤い印で描き、温度の線も赤くします。つまみを動かしている間も、1440個を毎回数え直して、赤い印と「11回」のような大きい数字を変えてください。幅を広げると、ちぎれた印がつながって回数が減ります。鳴っている長さの合計も回数の近くに書き、幅を広げると長くなることが分かるようにします。針が赤い印の上にある間だけ、真ちゅうのベルをゆらします。画面を光らせて点滅させないでください。',
@@ -581,7 +599,7 @@ function alarms(hi, gap){
   return out;                                   // out.length が、鳴る回数
 }
 slider.oninput = () => { gap = +slider.value; drawMarks(alarms(hi, gap)); };` };
-NOTE.chart = { source:[['Hysteresis（Wikipedia。オンとオフの境目をずらして、何度も切り替わるのを防ぐ考え方。英語）', 'https://en.wikipedia.org/wiki/Hysteresis']], checked:CK, verify:'オンの温度とオフの温度をずらすと、切り替えのくり返しを防げることは資料のとおりです。花屋と温度の記録は、見本用に作った架空の値です。本当に使う時は、鳴らす温度を下げすぎない・幅を広げすぎない範囲を、扱う品物に合わせて決めてください。' };
+NOTE.chart = { source:[['Hysteresis（Wikipedia。オンとオフの境目をずらして、何度も切り替わるのを防ぐ考え方。英語）', 'https://en.wikipedia.org/wiki/Hysteresis']], checked:CK, verify:'オンの温度とオフの温度をずらすと、切り替えのくり返しを防げることは資料のとおりです。温度の記録は、見本用に作った架空の値です。本当に使う時は、鳴らす温度を下げすぎない・幅を広げすぎない範囲を、扱う品物に合わせて決めてください。' };
 
 /* ================= 8. 船の波・水面の波 → 選んだ時間の平均 =================
    待ち時間のグラフを、仕切りのある水そうにする。選んだ時間の仕切りを上げると水が行き来し、静まった水面の高さが、そのまま平均になる（水の量は変わらない） */
@@ -591,7 +609,7 @@ const GATE = `
 <p class="cap">くじら池　待ち時間の見こみ</p><p class="num"></p>
 <input type="range" min="0" max="16" step="1" class="a" aria-label="行く時間のはじめ"><input type="range" min="0" max="16" step="1" class="b" aria-label="行く時間の終わり">
 <p class="msg"></p><button type="button" class="best">すいている時間をさがす</button>`;
-function gate(el){ return app(el, 'gate', '行く時間を選んで、平均の待ち時間を見る画面', 'だいだい色の水門を左右に動かします。矢印キーでも30分ずつ動きます。', GATE, (S) => {
+function gate(el){ return app(el, 'gate', '行く時間を選んで、平均の待ち時間を見る画面', '水門を左右に動かします。矢印キーは30分ずつ。', GATE, (S) => {
   const cv = $(S.box, 'canvas'), W = S.box.clientWidth, H = S.box.clientHeight, small = W < 600, g = canvas(cv, W, H), A = $(S.box, '.a'), B = $(S.box, '.b'), num = $(S.box, '.num'), msg = $(S.box, '.msg'), best = $(S.box, '.best'); S.size(S.box);
   const n = WAITS.length, m = 12, N = n * m, X0 = small ? 26 : 60, X1 = W - (small ? 22 : 50), T0 = small ? 158 : 124, FL = H - (small ? 172 : 68), PX = (FL - T0) / 66, u = (X1 - X0) / N, dx = small ? 7 : 16, dy = small ? -5 : -10, TH = 32;
   const h = Float64Array.from({ length:N }, (_, i) => WAITS[i / m | 0]), q = new Float64Array(N + 1), lift = new Float64Array(n + 1).fill(-1.4), st = { a:2 * m, b:10 * m, ga:2 * m, gb:10 * m, calm:99 };
@@ -648,56 +666,58 @@ for (let i = a; i < b; i++) h[i] += (want - now) * Math.min(1, dt * 7);
 NOTE.gate = { checked:CK, verify:'仕切りを外した水が平らになった時の高さは、幅が同じ柱なら平均と同じになる、という関係を計算に使っています。水の動きは、浅い水の波を簡単にした式で、しぶきや渦は入れていません。弱まり方は見やすさのために決めました。待ち時間と施設は架空です。' };
 
 /* ================= 9. 振り子の列 → くり返しの用事が重なる日を分ける =================
-   用事1つが振り子1つ。「3日ごと」なら、3日で1往復する。球がいちばん手前に来た日が、その用事の日。
+   用事1つが振り子1つ。「4日ごと」なら、4日で1往復する。間かくは28の約数だけなので、28日で全部が元にそろい、その先も同じ並びがつづく。球がいちばん手前に来た日が、その用事の日。
    始める日をずらすと、球の足なみがずれて、同じ日に手前へ来る球が減る。分け方は、始める日の全部の組み合わせから選ぶ */
-const JOBS = [['水やり', 2, '#2f86d6'], ['洗濯', 3, '#f0a81e'], ['掃除', 4, '#d8432f'], ['買い物', 5, '#2f9a5c'], ['寝具', 7, '#e86a9e'], ['肥料', 14, '#5a3fb0']], DAYS = 28;
+const JOBS = [['水やり', 2, '#2f86d6'], ['洗濯', 4, '#f0a81e'], ['掃除', 4, '#d8432f'], ['買い物', 7, '#2f9a5c'], ['寝具', 7, '#e86a9e'], ['肥料', 14, '#5a3fb0']], DAYS = 28;
 const perDay = (s) => { const c = Array(DAYS).fill(0); JOBS.forEach((j, i) => { for (let d = s[i]; d < DAYS; d += j[1]) c[d]++; }); return c; };
-// 11760通りを全部数えて、いちばん多い日が最も少ない始め方を選ぶ（同じなら、その多い日が少ない方・用事の無い日が少ない方）
+// 21952通りを全部数えて、いちばん多い日が最も少ない始め方を選ぶ（同じなら、その多い日が少ない方・用事の無い日が少ない方）
 let bestStart = null;
 function spread(){ if (bestStart) return bestStart; let top = Infinity; const s = [], c = Array(DAYS).fill(0); (function rec(i){ if (i === JOBS.length){ const m = Math.max(...c), k = m * 1e4 + c.filter(x => x === m).length * 100 + c.filter(x => !x).length; if (k < top){ top = k; bestStart = [...s]; } return; } const p = JOBS[i][1]; for (let v = 0; v < p; v++){ s[i] = v; for (let d = v; d < DAYS; d += p) c[d]++; rec(i + 1); for (let d = v; d < DAYS; d += p) c[d]--; } })(0); return bestStart; }
 const CHORES = `
 <canvas aria-hidden="true"></canvas>
-<p class="cap">この28日で、いちばん重なる日</p><p class="num"></p><p class="msg"></p><p class="day"></p>
+<p class="cap">いちばん重なる日</p><p class="num"></p><p class="msg"></p><p class="day"></p>
 <input type="range" min="1" max="28" step="1" aria-label="見る日">
-<button type="button" class="mix" aria-pressed="false">ずらして分ける</button><button type="button" class="run">日を進める</button>`;
-function chores(el){ return app(el, 'chores', 'くり返しの用事が重なる日を分ける画面', 'つまみで日を選びます。「ずらして分ける」で、始める日を変えます。', CHORES, (S) => {
+<button type="button" class="big mix" aria-pressed="false">ずらして分ける</button><button type="button" class="big run">日を進める</button>`;
+function chores(el){ return app(el, 'chores', 'くり返しの用事が重なる日を分ける画面', '「ずらして分ける」で、始める日が変わります。', CHORES, (S) => {
   const cv = $(S.box, 'canvas'), W = S.box.clientWidth, H = S.box.clientHeight, small = W < 600, g = canvas(cv, W, H), num = $(S.box, '.num'), msg = $(S.box, '.msg'), day = $(S.box, '.day'), inp = $(S.box, 'input'), mix = $(S.box, '.mix'), run = $(S.box, '.run'); S.size(S.box);
   const N = JOBS.length, zero = Array(N).fill(0), st = { t:0, run:false, s:[...zero], from:[...zero], to:[...zero], k:1, lit:Array(N).fill(1) };
   // 舞台：手前（z＋）ほど下に・大きく映る、斜め上からの見え方
   const PX = small ? 8 : 262, PW = W - PX - (small ? 8 : 26), CX = PX + PW / 2, FY = small ? 250 : 162, LEN = small ? 116 : 134, SW = .62, A = LEN * Math.sin(SW), GAP = PW / (N + .25), BR = small ? 12 : 19, SP = .57, CP = .82, TOP = LEN + BR + 4, per = (z) => 1 + z * .0011, at = (x, y, z) => [CX + x * per(z), FY + z * SP - y * CP * per(z)];
   const X = JOBS.map((_, i) => (i - (N - 1) / 2) * GAP / per(A));
-  const CAL = { x:small ? 16 : 32, w:small ? W - 32 : W - 262, y:small ? 392 : 342, c:small ? 9 : 10 }, CW = CAL.w / DAYS, now = () => clamp(Math.round(st.t), 0, DAYS - 1), due = (i, d) => d >= st.to[i] && (d - st.to[i]) % JOBS[i][1] === 0;
-  let told = ''; function say(){ const d = now(), key = d + '|' + st.to + st.run; if (key === told) return; told = key; const c = perDay(st.to), m = Math.max(...c), n = c.filter(x => x >= 3).length, names = JOBS.filter((_, i) => due(i, d)).map(j => j[0]), mixed = st.to.some(x => x), next = JOBS.filter((_, i) => due(i, DAYS)).length; num.innerHTML = `${m}<small>件</small>`; msg.textContent = mixed ? small ? `3件以上は${DAYS}日のうち${n}日。ただし29日目は${next}件です。` : `3件以上の日は、${DAYS}日のうち${n}日だけです。ただし、次の日（29日目）は${next}件重なります。` : small ? `全部1日目に始めて、3件以上が${DAYS}日のうち${n}日です。` : `全部を1日目に始めました。3件以上の日が、${DAYS}日のうち${n}日あります。`; day.innerHTML = `<b>${d + 1}日目</b>${names.length === N ? '6つ全部' : small && names.length > 2 ? `${names[0]}・ほか${names.length - 1}件` : names.length ? names.join('・') : '用事なし'}`; inp.value = d + 1; inp.setAttribute('aria-valuetext', `${d + 1}日目。${names.length ? names.join('、') : '用事なし'}`); mix.setAttribute('aria-pressed', mixed); mix.textContent = mixed ? '同じ日に始める' : 'ずらして分ける'; run.textContent = S.rm ? '次の日へ' : st.run ? '日を止める' : '日を進める'; }
-  function shift(to){ st.from = [...st.s]; st.old = [...st.to]; st.to = [...to]; st.k = 0; S.go('mix', 1500, (k) => { st.k = k; st.s = st.from.map((a, i) => lerp(a, st.to[i], k)); }, { ease:ease.inOutCubic }); say(); S.say(`いちばん多い日は${num.textContent}。${msg.textContent}`); S.kick(); }
-  mix.onclick = (e) => e.detail < 2 && shift(st.to.some(x => x) ? zero : spread()); run.onclick = () => { st.run = !st.run; if (st.run && st.t > DAYS - 1.01) st.t = 0; if (S.rm){ st.run = false; st.t = Math.min(DAYS - 1, now() + 1); } say(); S.kick(); }; once(mix, run);
-  inp.oninput = () => { st.run = false; const to = +inp.value - 1, a = st.t; S.go('day', 260, (k) => { st.t = lerp(a, to, k); }, { ease:ease.outCubic }); S.kick(); say(); };
-  S.sim = (dt) => { if (st.run && !S.rm){ st.t += dt / .52; if (st.t >= DAYS - 1){ st.t = DAYS - 1; st.run = false; } } JOBS.forEach((j, i) => { const on = due(i, now()) && Math.abs(st.t - now()) < .3 && st.k > .98 ? 1 : 0; st.lit[i] += (on - st.lit[i]) * (S.rm ? 1 : 1 - Math.exp(-(on ? 26 : 7) * dt)); }); say(); return st.run && !S.rm; };
+  const CAL = { x:small ? 16 : 32, w:small ? W - 32 : W - 262, y:small ? 408 : 343, c:small ? 9 : 10 }, CW = CAL.w / DAYS, now = () => Math.round(st.t) % DAYS, due = (i, d) => d >= st.to[i] && (d - st.to[i]) % JOBS[i][1] === 0;
+  let told = ''; function say(){ const d = now(), key = d + '|' + st.to + st.run; if (key === told) return; told = key; const c = perDay(st.to), m = Math.max(...c), n = c.filter(x => x >= 3).length, names = JOBS.filter((_, i) => due(i, d)).map(j => j[0]), mixed = st.to.some(x => x); num.innerHTML = `${m}<small>件</small>`; msg.textContent = mixed ? small ? `28日で一回り。この先も${m}件まで。\n白い札が、始める日です。` : `どの日も${m}件までになりました。28日で一回りするので、この先も同じです。` : small ? `全部1日目に始めると、3件以上の日が28日のうち${n}日。` : `全部を1日目に始めました。3件以上の日が、${DAYS}日のうち${n}日あります。`; day.innerHTML = `<b>${d + 1}日目</b>${names.length === N ? '6つ全部' : small && names.length > 2 ? `${names[0]}・ほか${names.length - 1}件` : names.length ? names.join('・') : '用事なし'}`; inp.value = d + 1; inp.setAttribute('aria-valuetext', `${d + 1}日目。${names.length ? names.join('、') : '用事なし'}`); mix.setAttribute('aria-pressed', mixed); mix.textContent = mixed ? '同じ日に始める' : 'ずらして分ける'; run.textContent = S.rm ? '次の日へ' : st.run ? '日を止める' : '日を進める'; }
+  function shift(to){ st.from = [...st.s]; st.old = [...st.to]; st.to = [...to]; st.k = 0; S.go('mix', 1500, (k) => { st.k = k; st.s = st.from.map((a, i) => lerp(a, st.to[i], k)); }, { ease:ease.inOutCubic }); say(); S.say(`いちばん多い日は${num.textContent}。${msg.textContent}始める日は、${JOBS.map((j, i) => `${j[0]}が${st.to[i] + 1}日目`).join('、')}。`); S.kick(); }
+  mix.onclick = (e) => e.detail < 2 && shift(st.to.some(x => x) ? zero : spread()); run.onclick = () => { st.run = !st.run; if (S.rm){ st.run = false; st.t = (now() + 1) % DAYS; } say(); S.kick(); }; once(mix, run);
+  inp.oninput = () => { st.run = false; const to = +inp.value - 1, a = st.t % DAYS; S.go('day', 260, (k) => { st.t = lerp(a, to, k); }, { ease:ease.outCubic }); S.kick(); say(); };
+  // 28日の次は、そのまま1日目へつながる
+  S.sim = (dt) => { if (st.run && !S.rm){ st.t += dt / .52; if (st.t >= DAYS) st.t -= DAYS; } JOBS.forEach((j, i) => { const on = due(i, now()) && Math.abs(st.t - Math.round(st.t)) < .3 && st.k > .98 ? 1 : 0; st.lit[i] += (on - st.lit[i]) * (S.rm ? 1 : 1 - Math.exp(-(on ? 26 : 7) * dt)); }); say(); return st.run && !S.rm; };
   const ball = JOBS.map(j => layer(BR * 3, BR * 3, (q) => { const c = BR * 1.5, G = q.createRadialGradient(c - BR * .38, c - BR * .45, BR * .08, c, c, BR); G.addColorStop(0, '#fff'); G.addColorStop(.16, j[2]); G.addColorStop(.62, j[2]); G.addColorStop(1, '#1d1036'); q.fillStyle = j[2]; q.beginPath(); q.arc(c, c, BR, 0, TAU); q.fill(); q.fillStyle = G; q.globalAlpha = .85; q.fill(); }, DPR() * 1.3));
   const shade = layer(BR * 4, BR * 4, (q) => { const c = BR * 2, G = q.createRadialGradient(c, c, 0, c, c, c); G.addColorStop(0, 'rgba(52,30,96,.5)'); G.addColorStop(.45, 'rgba(52,30,96,.26)'); G.addColorStop(1, 'rgba(52,30,96,0)'); q.fillStyle = G; q.fillRect(0, 0, c * 2, c * 2); });
   const poly = (...p) => { g.beginPath(); p.forEach(q => g.lineTo(...q)); g.closePath(); };
   S.draw = () => { g.fillStyle = '#c9bce6'; g.fillRect(0, 0, W, H); const hx = GAP * N / 2 / per(A), zb = -A - BR, zf = A + BR * 1.35;
-    g.fillStyle = '#dcd2f1'; poly(at(-hx, 0, zb), at(hx, 0, zb), at(hx, 0, zf), at(-hx, 0, zf)); g.fill(); g.fillStyle = '#a694cd'; const e0 = at(-hx, 0, zf), e1 = at(hx, 0, zf), th = small ? 34 : 40; g.fillRect(e0[0], e0[1], e1[0] - e0[0], th);
+    g.fillStyle = '#dcd2f1'; poly(at(-hx, 0, zb), at(hx, 0, zb), at(hx, 0, zf), at(-hx, 0, zf)); g.fill(); g.fillStyle = '#a694cd'; const e0 = at(-hx, 0, zf), e1 = at(hx, 0, zf), th = small ? 51 : 57; g.fillRect(e0[0], e0[1], e1[0] - e0[0], th);
     // 手前の受け皿：やる日だけ、用事の色でぬる
-    JOBS.forEach((j, i) => { const [x, y] = at(X[i], 0, A), r = BR * 1.25; g.fillStyle = '#b8a8dc'; g.beginPath(); g.ellipse(x, y, r, r * SP, 0, 0, TAU); g.fill(); g.fillStyle = '#231642'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 ${small ? 12 : 15}px ${SANS}`; g.fillText(j[0], x, e0[1] + (small ? 11 : 13)); g.font = `700 12px ${SANS}`; g.fillText(`${j[1]}日ごと`.replace(small ? 'ごと' : '\0', ''), x, e0[1] + (small ? 25 : 30)); });
+    JOBS.forEach((j, i) => { const [x, y] = at(X[i], 0, A), r = BR * 1.25; g.fillStyle = '#b8a8dc'; g.beginPath(); g.ellipse(x, y, r, r * SP, 0, 0, TAU); g.fill(); g.fillStyle = '#231642'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 ${small ? 12 : 15}px ${SANS}`; g.fillText(j[0], x, e0[1] + (small ? 11 : 13)); g.font = `700 12px ${SANS}`; g.fillText(small ? `${j[1]}日毎` : `${j[1]}日ごと`, x, e0[1] + (small ? 25 : 30));
+      // 始める日（白い札）。ずらすと、その場で新しい日に変わる
+      const w = small ? 33 : 74, y1 = e0[1] + (small ? 40 : 46); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x - w / 2, y1 - (small ? 8 : 9), w, small ? 16 : 18, 4); g.fill(); g.fillStyle = '#231642'; g.font = `900 ${small ? 12 : 13}px ${SANS}`; g.fillText(`${st.to[i] + 1}日目${small ? '' : 'から'}`, x, y1 + .5); });
     // 柱と横木
     g.lineCap = 'round'; g.strokeStyle = '#4a3480'; g.lineWidth = small ? 4 : 6; for (const s of [-1, 1]){ g.beginPath(); g.moveTo(...at(s * hx * .985, 0, 0)); g.lineTo(...at(s * hx * .985, TOP, 0)); g.stroke(); } g.beginPath(); g.moveTo(...at(-hx * .985, TOP, 0)); g.lineTo(...at(hx * .985, TOP, 0)); g.stroke();
     const B = JOBS.map((j, i) => { const a = SW * Math.cos(TAU * (st.t - st.s[i]) / j[1]); return [X[i], TOP - LEN * Math.cos(a), LEN * Math.sin(a), i]; }); for (const [x, , z] of B){ const [sx, sy] = at(x, 0, z), k = per(z); g.save(); g.translate(sx, sy); g.scale(k, k * SP); g.drawImage(shade, -BR * 2, -BR * 2, BR * 4, BR * 4); g.restore(); }
     JOBS.forEach((j, i) => { if (st.lit[i] < .01) return; const [x, y] = at(X[i], 0, A), r = BR * 1.4; g.globalAlpha = st.lit[i]; g.fillStyle = j[2]; g.beginPath(); g.ellipse(x, y, r, r * SP, 0, 0, TAU); g.fill(); g.globalAlpha = 1; });
-    for (const [x, y, z, i] of B){ const [sx, sy] = at(x, y, z), k = per(z), d = BR * 3 * k; g.strokeStyle = 'rgba(42,24,84,.75)'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(...at(x, TOP, 0)); g.lineTo(sx, sy - BR * k * .9); g.stroke(); g.drawImage(ball[i], sx - d / 2, sy - d / 2, d, d); }
+    for (const [x, y, z, i] of B){ const [sx, sy] = at(x, y, z), k = per(z), d = BR * 3 * k; g.strokeStyle = 'rgba(42,24,84,.75)'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(...at(x, TOP, 0)); g.lineTo(sx, sy - BR * k * .9); g.stroke(); if (st.lit[i] > .02){ g.globalAlpha = st.lit[i]; g.fillStyle = '#fff'; g.beginPath(); g.arc(sx, sy, BR * k + 3.5, 0, TAU); g.fill(); g.globalAlpha = 1; } g.drawImage(ball[i], sx - d / 2, sy - d / 2, d, d); }
     // 28日の表：用事の日に、色の札を積む。ずらすと、札が新しい日へ動く
-    const cy = CAL.y, d0 = now(); g.fillStyle = 'rgba(255,255,255,.34)'; for (let d = 0; d < DAYS; d++) if (d % 2) g.fillRect(CAL.x + d * CW, cy - CAL.c * 6 - 3, CW, CAL.c * 6 + 3); g.fillStyle = '#fff'; g.fillRect(CAL.x + d0 * CW, cy - CAL.c * 6 - 3, CW, CAL.c * 6 + 3); const NX = CAL.x + CAL.w + 3, NW = Math.min(CW - 2, 17); g.strokeStyle = '#4a3480'; g.lineWidth = 2; g.beginPath(); g.moveTo(CAL.x, cy); g.lineTo(CAL.x + CAL.w, cy); g.stroke();
-    // 29日目は、28日の外。点線の枠に、うすく積む
-    g.lineWidth = 1; g.setLineDash([2, 2]); g.strokeRect(NX - .5, cy - CAL.c * 6 - 2.5, NW + 1, CAL.c * 6 + 3); g.setLineDash([]);
-    const row = (s, i, d) => { let n = 0; for (let q = 0; q < i; q++) if (d >= s[q] && (d - s[q]) % JOBS[q][1] === 0) n++; return n; }, old = st.old || st.to; JOBS.forEach((j, i) => { g.fillStyle = j[2]; for (let k = 0; k * j[1] < DAYS + 1; k++){ const a = old[i] + k * j[1], b = st.to[i] + k * j[1], d = lerp(a, b, st.k); if (d > DAYS + .01) continue; const r = lerp(row(old, i, a), row(st.to, i, b), st.k); const o = clamp(d - (DAYS - 1)); g.globalAlpha = 1 - .35 * o; g.fillRect(lerp(CAL.x + d * CW + 1, NX, o), cy - (r + 1) * CAL.c, lerp(CW - 2, NW, o), CAL.c - 1.5); } g.globalAlpha = 1; }); };
-  inp.style.left = CAL.x + CW / 2 - 13 + 'px'; inp.style.width = CAL.w - CW + 26 + 'px'; inp.style.top = CAL.y + 'px';
+    const cy = CAL.y, d0 = now(); g.fillStyle = 'rgba(255,255,255,.34)'; for (let d = 0; d < DAYS; d++) if (d % 2) g.fillRect(CAL.x + d * CW, cy - CAL.c * 6 - 3, CW, CAL.c * 6 + 3); g.fillStyle = '#fff'; g.fillRect(CAL.x + d0 * CW, cy - CAL.c * 6 - 3, CW, CAL.c * 6 + 3); g.strokeStyle = '#4a3480'; g.lineWidth = 2; g.beginPath(); g.moveTo(CAL.x, cy); g.lineTo(CAL.x + CAL.w, cy); g.stroke();
+    g.fillStyle = '#231642'; g.font = `700 12px ${SANS}`; g.textBaseline = 'middle'; for (const d of [0, 7, 14, 21, 27]){ g.textAlign = 'center'; g.fillText(d + 1, CAL.x + (d + .5) * CW, cy + 9); }
+    const row = (s, i, d) => { let n = 0; for (let q = 0; q < i; q++) if (d >= s[q] && (d - s[q]) % JOBS[q][1] === 0) n++; return n; }, old = st.old || st.to; JOBS.forEach((j, i) => { g.fillStyle = j[2]; for (let k = 0; k * j[1] < DAYS; k++){ const a = old[i] + k * j[1], b = st.to[i] + k * j[1], d = lerp(a, b, st.k); const r = lerp(row(old, i, a), row(st.to, i, b), st.k); g.fillRect(CAL.x + d * CW + 1, cy - (r + 1) * CAL.c, CW - 2, CAL.c - 1.5); } }); };
+  inp.style.left = CAL.x + CW / 2 - 13 + 'px'; inp.style.width = CAL.w - CW + 26 + 'px'; inp.style.top = CAL.y + (small ? 5 : 8) + 'px';
   say(); S.reset = () => { S.stop('mix'); S.stop('day'); Object.assign(st, { t:0, lit:Array(N).fill(1), run:false, s:[...zero], from:[...zero], to:[...zero], old:null, k:1 }); say(); };
-  S.auto = [[1.6, () => { st.run = true; }], [7.84, () => { st.run = false; st.t = Math.round(st.t); S.tap(mix, () => shift(spread())); }], [11, () => { st.t = Math.round(st.t); st.run = true; }], [19.6, S.reset]]; S.period = 19.7; S.taken = () => { if (st.run) st.run = false; S.go('day', 200, ((a) => (k) => { st.t = lerp(a, Math.round(a), k); })(st.t)); say(); };
+  S.auto = [[1.6, () => { st.run = true; }], [7.84, () => { st.run = false; st.t = Math.round(st.t); S.tap(mix, () => shift(spread())); }], [11, () => { st.t = Math.round(st.t); st.run = true; }], [22.4, S.reset]]; S.period = 22.5; S.taken = () => { if (st.run) st.run = false; S.go('day', 200, ((a) => (k) => { st.t = lerp(a, Math.round(a), k); if (k === 1) st.t %= DAYS; })(st.t)); say(); };
 }); }
 IT.chores = { name:'用事が重なる日を、振り子で分ける', en:'Pendulum chore spreader', wide:true, h:440, init:chores, tags:['くり返し', '予定', '振り子', '分ける'],
-  desc:'「3日ごと」の用事は、3日で1往復する振り子です。球が手前の受け皿に来ると、皿がその色になり、下の表にも札が積まれています。全部を同じ日に始めると、1日目に6つの球がそろって手前に来ます。「ずらして分ける」を押すと、球の足なみがずれ、札が空いた日へ動いて、28日の間は、いちばん多い日でも3件になります。ただし、3・4・5・7日ごとの4つは、どうずらしても420日に1日は必ずそろいます。見本でも、表の右の点線の枠（29日目）は4件です。先まで守りたい時は、28日ごとに選び直します。もとは、1往復の時間がちがう振り子の列です。家事・当番・点検・自動の処理のように、くり返す間かくがちがう物の重なりを減らしたい場面に合います。',
-  recipe:[['球の位置', '振れる角度＝0.62×cos(2π×(日−始める日)÷間かく)。1で手前、−1で奥'], ['日の速さ', '1日を0.52秒で進める。つまみで選ぶ時は0.26秒でその日へ'], ['分け方', '始める日の11760通りを全部数え、いちばん多い日が最も少ない物を選ぶ'], ['見本の結果', '28日の間は、6件→3件。3件以上の日は、28日のうち5日→1日'], ['29日目より後', 'そのまま続けると、29・74・134・239日目が4件（420日で同じ並びにもどる）。28日ごとに選び直す'], ['札の動き', '1.5秒で新しい日・新しい段へ、まっすぐ動く'], ['色', '部屋 #c9bce6・床 #dcd2f1・文字 #231642。用事は6色']],
+  desc:'「4日ごと」の用事は、4日で1往復する振り子です。球が手前の受け皿に来ると、皿がその色になり、下の表にも札が積まれています。全部を同じ日に始めると、1日目に6つの球がそろって手前に来ます。「ずらして分ける」を押すと、球の足なみがずれ、札が空いた日へ動いて、いちばん多い日でも2件になります。それぞれを何日目に始めるかは、名前の下の白い札に出ます。間かくを2・4・7・14日のような28の約数にそろえてあるので、球は28日で全部元の足なみにもどり、「2件まで」はその先もずっとつづきます。もとは、1往復の時間がちがう振り子の列です。家事・当番・点検・自動の処理のように、くり返す間かくがちがう物の重なりを減らしたい場面に合います。',
+  recipe:[['球の位置', '振れる角度＝0.62×cos(2π×(日−始める日)÷間かく)。1で手前、−1で奥'], ['日の速さ', '1日を0.52秒で進める。つまみで選ぶ時は0.26秒でその日へ'], ['分け方', '始める日の21952通りを全部数え、いちばん多い日が最も少ない物を選ぶ'], ['見本の結果', '6件→2件。3件以上の日は、28日のうち8日→0日'], ['始める日', '水やり1・洗濯2・掃除4・買い物1・寝具2・肥料3日目。名前の下の白い札に出す'], ['一回り', '間かくは28の約数だけ（1・2・4・7・14・28）。28日で同じ並びにもどるので、数えるのは28日ぶんでよい'], ['札の動き', '1.5秒で新しい日・新しい段へ、まっすぐ動く'], ['色', '部屋 #c9bce6・床 #dcd2f1・文字 #231642。用事は6色']],
   reduce:'球はゆれず、選んだ日の位置に止まって見えます。札も、分けた後の形にすぐ替わります。',
-  prompt:'くり返しの用事が重なる日を減らす画面を作ってください。うす紫の部屋（#c9bce6）に、横木からつるした6つの振り子を、斜め上から見た形で並べます。用事は、水やり2日・洗濯3日・掃除4日・買い物5日・寝具7日・肥料14日ごと。球の角度は 0.62×cos(2π×(日−始める日)÷間かく) で、手前と奥にふります。球がいちばん手前に来た日が、その用事の日です。手前の床に丸い受け皿を置き、その日だけ用事の色にします。床に落ちる影も、球といっしょに動かしてください。下に28日の表を置き、用事の日に色の札を積みます。表の真下に、日を選ぶつまみを、表の列と同じ位置にそろえて置きます。「ずらして分ける」を押すと、始める日の組み合わせ（2×3×4×5×7×14＝11760通り）を全部数え、いちばん多い日の件数が最も少ない物を選び、1.5秒で球の足なみと札を動かします。上に「6件」→「3件」と大きく書き、見出しは「この28日で、いちばん重なる日」、文は「3件以上の日は、28日のうち1日だけです。ただし、次の日（29日目）は4件重なります」とし、数えた日数をいつも書いてください。29日目の札も、表の右に点線の枠で見せます。先まで使う時は、28日ごとに、前の回からの間があきすぎない始め方だけの中から選び直します。日は1日0.52秒で進め、止めることもできるようにします。',
+  prompt:'くり返しの用事が重なる日を減らす画面を作ってください。うす紫の部屋（#c9bce6）に、横木からつるした6つの振り子を、斜め上から見た形で並べます。用事は、水やり2日・洗濯4日・掃除4日・買い物7日・寝具7日・肥料14日ごと。間かくは28の約数だけにします（28日で全部が元にそろい、その先も同じ並びになります）。球の角度は 0.62×cos(2π×(日−始める日)÷間かく) で、手前と奥にふります。球がいちばん手前に来た日が、その用事の日です。手前の床に丸い受け皿を置き、その日だけ用事の色にします。床に落ちる影も、球といっしょに動かしてください。下に28日の表を置き、用事の日に色の札を積みます。表の真下に、日を選ぶつまみを、表の列と同じ位置にそろえて置きます。「ずらして分ける」を押すと、始める日の組み合わせ（2×4×4×7×7×14＝21952通り）を全部数え、いちばん多い日の件数が最も少ない物を選び、1.5秒で球の足なみと札を動かします。上に「6件」→「2件」と大きく書き、「どの日も2件までになりました。28日で一回りするので、この先も同じです」と添えます。それぞれの名前の下に、「2日目から」のように始める日を白い札で出します。28日目の次は、止まらずに1日目へつなげます。日は1日0.52秒で進め、止めることもできるようにします。',
   code:`// jobs：[名前, 何日ごと]。start：始める日（0＝1日目）
 const angle = (i, day) => .62 * Math.cos(2 * Math.PI * (day - start[i]) / jobs[i][1]);
 const count = Array(28).fill(0);
@@ -715,7 +735,7 @@ let best = null, bestMax = Infinity;
     for (let d = v; d < 28; d += every) count[d]--;
   }
 })(0, []);` };
-NOTE.chores = { source:[], checked:CK, verify:'振り子の列は、1往復の時間がちがう物を並べる、よく知られた実演をもとにしています。本物の振り子は、ひもが長いほどゆっくりですが、見本では見やすいように長さをそろえ、日数に合わせて動かしています。6件と3件は、見本の6つの用事を28日ぶん数えた値です。420日ぶん数えると、4件の日が4日（29・74・134・239日目）あります。始め方を11760通り全部ためしても、420日の間ずっと3件までにする物はありませんでした。用事や日数が変わると、減らせる件数も変わります。' };
+NOTE.chores = { source:[], checked:CK, verify:'振り子の列は、1往復の時間がちがう物を並べる、よく知られた実演をもとにしています。本物の振り子は、ひもが長いほどゆっくりですが、見本では見やすいように長さをそろえ、日数に合わせて動かしています。6件と2件は、見本の6つの用事を28日ぶん数えた値で、2800日ぶん数えても同じでした。3日や5日のように28を割り切れない間かくを混ぜると、28日で一回りしないので、いつかは重なる日が増えます。' };
 
 /* ---- 登録 ---- */
 const pick = (...k) => k.filter(x => IT[x]).map(x => IT[x]);
