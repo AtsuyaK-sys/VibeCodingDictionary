@@ -25,3 +25,19 @@
 .mx-s-ui-thunder .no{ align-self:center; min-height:34px; margin-top:6px; padding:4px 12px; font-size:13px; text-decoration:underline; text-underline-offset:4px; }
 .mx-s-ui-thunder button:focus-visible{ outline:3px solid #fff; outline-offset:3px; }
 @media (max-width:640px){ .mx-s-ui-thunder .side{ left:16px; right:16px; top:auto; bottom:0; width:auto; height:262px; justify-content:flex-start; } .mx-s-ui-thunder .cap{ font-size:14px; } .mx-s-ui-thunder .num{ font-size:46px; height:48px; margin:2px 0; } .mx-s-ui-thunder .num small{ font-size:18px; } .mx-s-ui-thunder .msg{ height:84px; font-size:13px; } .mx-s-ui-thunder .go{ height:52px; font-size:19px; flex:none; } .mx-s-ui-thunder .no{ min-height:32px; margin-top:2px; } }
+
+/* 2. 1本のひもで足す家電：台所の白いタイル・紺・赤いひも */
+.mx-s-ui-breaker .mx-s-ui-app{ background:#dfe8e6; color:#16264d; }
+.mx-s-ui-breaker canvas{ position:absolute; left:0; top:0; }
+.mx-s-ui-breaker .tag{ position:absolute; left:0; top:0; display:flex; flex-direction:column; align-items:center; justify-content:space-between; width:62px; height:150px; padding:12px 0 8px; font-weight:700; background:#fffefa; border-radius:6px 6px 14px 14px; box-shadow:0 2px 0 #9fb0b3, 0 7px 12px rgba(22,38,77,.18); will-change:transform; }
+.mx-s-ui-breaker .tag b{ writing-mode:vertical-rl; font-size:19px; font-weight:900; line-height:1; letter-spacing:.02em; } .mx-s-ui-breaker .tag i{ font:700 15px/1 var(--fs); font-style:normal; } .mx-s-ui-breaker .tag i small{ font-size:12px; }
+.mx-s-ui-breaker .tag[data-on]{ background:#16264d; color:#fffefa; box-shadow:0 2px 0 #0a1430, 0 9px 14px rgba(22,38,77,.3); }
+.mx-s-ui-breaker .side{ position:absolute; right:28px; top:0; bottom:0; width:242px; display:flex; flex-direction:column; justify-content:center; }
+.mx-s-ui-breaker .cap{ font-weight:700; font-size:14px; }
+.mx-s-ui-breaker .num{ font:900 62px/1 var(--fs); letter-spacing:-.03em; white-space:nowrap; } .mx-s-ui-breaker .num small{ font-size:26px; letter-spacing:0; margin-left:4px; }
+.mx-s-ui-breaker .msg{ height:88px; margin-top:8px; font-size:15px; font-weight:700; } .mx-s-ui-breaker .side [data-over]{ color:#b01e17; }
+.mx-s-ui-breaker .pl{ font-size:13px; font-weight:700; margin-bottom:5px; }
+.mx-s-ui-breaker .seg{ display:grid; grid-template-columns:repeat(3,1fr); border:2px solid #16264d; border-radius:8px; overflow:hidden; } .mx-s-ui-breaker .seg button{ min-height:42px; text-align:center; font-weight:900; font-size:16px; } .mx-s-ui-breaker .seg button + button{ border-left:2px solid #16264d; } .mx-s-ui-breaker .seg button[aria-pressed=true]{ background:#16264d; color:#fffefa; }
+.mx-s-ui-breaker button:focus-visible{ outline:3px solid #d8321f; outline-offset:2px; } .mx-s-ui-breaker .seg button:focus-visible{ outline-offset:-5px; }
+@media (max-width:640px){ .mx-s-ui-breaker .tag{ width:29px; height:112px; padding:9px 0 7px; border-radius:4px 4px 9px 9px; } .mx-s-ui-breaker .tag b{ font-size:14px; } .mx-s-ui-breaker .tag i{ font-size:12px; letter-spacing:-.04em; } .mx-s-ui-breaker .tag i small{ display:none; }
+  .mx-s-ui-breaker .side{ left:16px; right:16px; top:auto; bottom:12px; width:auto; height:212px; display:grid; grid-template-columns:auto 1fr; align-content:start; align-items:end; gap:0 10px; } .mx-s-ui-breaker .num{ grid-column:2; grid-row:1; font-size:42px; text-align:right; } .mx-s-ui-breaker .num small{ font-size:20px; } .mx-s-ui-breaker .cap{ font-size:14px; padding-bottom:4px; } .mx-s-ui-breaker .msg{ grid-column:1 / -1; font-size:14px; height:66px; margin-top:6px; } .mx-s-ui-breaker .pl, .mx-s-ui-breaker .seg{ grid-column:1 / -1; } }
