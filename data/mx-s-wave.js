@@ -92,7 +92,7 @@ items.push({ name:'船の波のくさび：速さがちがっても同じ角度'
       float ln = max(ray(p, uB1, 2.2 * m), max(ray(p, uB2, 2.2 * m), ray(p, uB3, 2.2 * m))) * uLine; c = mix(c, vec3(1., .86, .3), ln);
       vec2 v = (px / uRes - .5); c *= 1. - .5 * dot(v, v); o = vec4(pow(c, vec3(.94)), 1.); }`.replace(/XM/g, '13.').replace(/YM/g, '4.9'),
     { dpr:1.5, uniforms:{ uW0:1000, uPx:8.8, uRot:0, uCam:[0, 0], uTS:1, uB1:[0, 0, 0, 6], uB2:[0, 0, 0, 30], uB3:[0, 0, 0, 30], uLen:60, uLine:1 }, still:3.2, label:'真上から見た海。大きさのちがう2せきの船が、同じ角度のくさび形の波を引いて進み、波が重なって網目になる',
-      setup:(S) => { const { T, U, box } = S, w = box.clientWidth, h = box.clientHeight, nar = w < 600, say = caption(box, 'mx-s-wave-lt'), G = 9.8, V1 = 3.4, V2 = 6.8, L1 = TAU * V1 * V1 / G, L2 = TAU * V2 * V2 / G, XM = 13, YM = 4.9, NX = 768, NY = 256;
+      setup:(S) => { const { T, U, box } = S, w = box.clientWidth, h = box.clientHeight, nar = w < 600, say = caption(box, 'mx-s-wave-lt mx-s-wave-low'), G = 9.8, V1 = 3.4, V2 = 6.8, L1 = TAU * V1 * V1 / G, L2 = TAU * V2 * V2 / G, XM = 13, YM = 4.9, NX = 768, NY = 256;
         // いろいろな向きの波を足す。船と一緒に進める波だけなので、向き th の波は、長さが cos²th 倍に決まる
         const A = new Float32Array(NX * NY), B = new Float32Array(NX * NY), C = new Float32Array(NX * NY), NT = 300, tm = 1.24;
         for (let n = 0; n < NT; n++){ const u = (n + .5) / NT * 2 - 1, th = u * tm, c = Math.cos(th), k = TAU / (c * c), kx = k * c, ky = k * Math.sin(th), am = Math.exp(-Math.pow(k / TAU, 2) * .016) * (1 - Math.pow(Math.abs(u), 6)) * .16 * (1 + .25 * Math.sin(th) ** 2), dx = XM / NX, cr = Math.cos(kx * dx), sr = Math.sin(kx * dx), dth = 2 * tm / NT;
@@ -167,7 +167,7 @@ items.push({ name:'水の底の光の網：波が虫めがねになる', en:'Cau
         fragmentShader:HG + `varying vec2 vP; float bx(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b; return 1. - smoothstep(-r, r, length(max(q, 0.)) + min(max(q.x, q.y), 0.)); } void main(){ float a = bx(vP - vec2(.35, -.22), BX.xz, .42), k = bx(vP, BX.xz + .02, .16); gl_FragColor = vec4(mix(vec3(.12, .36, .4), vec3(.16, .2, .21), k), a * .4 + k * .3); }` })); scene.add(fl);
       const auto = (t) => .07 + .105 * (.5 - .5 * Math.cos((t + 1.4) * TAU / 15)); let A = auto(0);
       S.frame = (dt, t) => { A = damp(A, touched ? st.a / 1000 : auto(t), 4, dt); if (!touched) follow(el, 0, A * 1000, Math.round(A * 1000) + 'mm'); U.uT.value = t; U.uA.value = A; const r = G.r; r.setClearColor(0, 0); r.setRenderTarget(net); r.clear(); r.render(sc1, one); r.setRenderTarget(cut); r.clear(); r.render(sc2, one); r.setRenderTarget(null);
-        say(A < .095 ? '波が低い：光は、まだぼんやり' : A < .135 ? '底でちょうど、細い線になる' : '波が高い：線がほどけて、重なる'); };
+        say(A < .095 ? '波が低いと、ぼんやり' : A < .135 ? '底でちょうど、細い線になる' : '波が高い：線がほどけて、重なる'); };
       S.offs.push(() => { [g1, g2].forEach(g => g.dispose()); m1.material.dispose(); m2.material.dispose(); });
       if (S.controls){ S.controls.minAzimuthAngle = -.7; S.controls.maxAzimuthAngle = .7; S.controls.minPolarAngle = .5; S.controls.maxPolarAngle = 1.42; }
     }, { cam:nar ? [.9, 5.2, 8.6] : [1.1, 4.5, 8.6], target:[0, nar ? .85 : .78, 0], fov:nar ? 31 : 27, fit:nar ? .9 : 1.9, sun:false, env:0, bg:'linear-gradient(#e9e8e3, #f6f5f1 45%, #dedcd5)', still:4, label:'白い部屋に置いた四角い水のかたまり。水面の波で光が曲がり、切り口には光のすじ、底には明るい網がゆれる' });
@@ -222,7 +222,7 @@ items.push({ name:'楕円の皿：散った輪が、もう一点に集まる', e
       const ring = (a0, b0, a1, b1, dep, bev) => { const s = new T.Shape(); s.absellipse(0, 0, a0, b0, 0, TAU); if (a1){ const o = new T.Path(); o.absellipse(0, 0, a1, b1, 0, TAU, true); s.holes.push(o); } const g = new T.ExtrudeGeometry(s, { depth:dep, bevelEnabled:true, bevelThickness:bev, bevelSize:bev, bevelSegments:5, curveSegments:96 }); g.rotateX(-PI / 2); return g; };
       const st = new T.MeshPhysicalMaterial({ map:mt, roughness:.2, metalness:0, clearcoat:.7, clearcoatRoughness:.08 }), rim = S.add(ring(A + .3, B + .3, A + .03, B + .03, .4, .06), st, dish); rim.position.y = -.36;
       const brass = S.mat('#c79a4b', .24, 1), lip = S.add(ring(A + .045, B + .045, A - .005, B - .005, .02, .008), brass, dish); lip.position.y = .09;
-      const arm = S.group(dish), bead = S.add(new T.SphereGeometry(.115, 32, 24), S.mat('#d23420', .28, 0), dish), drop = S.add(new T.SphereGeometry(.068, 24, 18), S.mat('#dfe4e8', .06, 1), dish), pipe = S.cyl(.035, 3, S.mat('#b9bec2', .25, 1), 20, arm, .055), tip = S.cyl(.018, .3, S.mat('#b9bec2', .25, 1), 16, arm, .035); arm.position.set(-E, 1.45, 0); arm.rotation[nar ? 'x' : 'z'] = -.42; pipe.position.y = 1.8; tip.position.y = .15;
+      const arm = S.group(dish), bead = S.add(new T.SphereGeometry(.115, 32, 24), S.mat('#d23420', .28, 0), dish), drop = S.add(new T.SphereGeometry(.068, 24, 18), S.mat('#dfe4e8', .06, 1), dish), pipe = S.cyl(.035, 3, S.mat('#b9bec2', .25, 1), 20, arm, .055), tip = S.cyl(.018, .3, S.mat('#b9bec2', .25, 1), 16, arm, .035); arm.position.set(-E, 1.45, 0); arm.rotation[nar ? 'x' : 'z'] = nar ? -1.15 : -.42; pipe.position.y = 1.8; tip.position.y = .15;
       let y = 0, vy = 0, tl = -.0, last = 0, big = 0; const GR = 11, FALL = Math.sqrt(2 * 1.38 / GR);
       hit(-E, 0, .15, -.026); tl = 0; for (let i = 0; i < 5; i++) step(); const P = 2 * TR; let clock = 5 / 60;
       S.sim = (dt) => { clock += dt; if (clock >= P){ clock -= P; hit(-E, 0, .15, -.023); } step();
@@ -423,7 +423,7 @@ thickness[k] += (target(y, age) - thickness[k]) * rate;` });
 
 /* ---------- 死水：見えない大波（2D・切り紙） ---------- 長さの1は、真水の層の厚さ。船の速さは表で決め、境目の波は力の式で解く */
 items.push({ name:'死水：水面は平ら、下では大波', en:'Dead Water', h:460, wide:true, tags:['2D', '切り紙', '見えない波', '重さ'],
-  desc:'氷のとけた真水が、重い塩水の上に薄く乗っている海があります。船がそこへ入ると、<b>2つの水の境目にだけ大きな波が立ち、力を取られて、船が急に進まなくなります</b>。水面はほとんど平らなままなので、乗っている人には理由が見えません。昔の船乗りは、これを「死水（しにみず）」と呼びました。煙の向きも見てください。速い時は横へ流れ、つかまると真上へ昇ります。静かな表と、大きく動く裏を1枚で見せる組み立ては、しくみの説明や、かくれた原因を伝える図に使えます。',
+  desc:'氷のとけた真水が、重い塩水の上に薄く乗っている海があります。船がそこへ入ると、<b>2つの水の境目にだけ大きな波が立ち、力を取られて、船が急に進まなくなります</b>。水面はほとんど平らなままなので、乗っている人には理由が見えません。昔の船乗りは、これを「死水（しにみず）」と呼びました。煙の向きも見てください。速い時は横へ流れ、つかまると、ほぼ真上へ昇ります。静かな表と、大きく動く裏を1枚で見せる組み立ては、しくみの説明や、かくれた原因を伝える図に使えます。',
   init:(el) => MX.view2(el, (S) => {
     const { g, w, h, dpr } = S, nar = w < 600, PX = nar ? 29 : 46, VY = nar ? 58 : 60, SY = Math.round(h * (nar ? .45 : .43)), SX = w * (nar ? .7 : .68), say = caption(S.box, 'mx-s-wave-dead');
     /* 境目の波：いろいろな長さの波に分けて、それぞれを「押されると揺れるばね」として進める。長い波ほど速い */
@@ -482,7 +482,7 @@ items.push({ name:'死水：水面は平ら、下では大波', en:'Dead Water',
 ・3本の帆柱と赤い煙突のある黒い船を、画面の右寄り3分の2に置く。船は動かさず、海と山の方を左へ流す（遠いほど遅く）。
 ・主役は、真水と塩水の「境目」の波。水面は最後まで平らな1本の線にする。境目だけに、船の真下のくぼみと、そのうしろへ続く大きな波を立てる。波は、真水の厚さの約3.4倍の長さで、高さは真水の厚さと同じくらい。船と一緒について来る。
 ・時間：速く進んでいる（6ノット）→ 真水の層に入って1秒ほどで境目がくぼみ、2.2秒かけて1.5ノットまで落ちる。少し行きつ戻りつしながら12秒つかまる → 真水の層が終わると、波を置いて3秒で元の速さに戻る。
-・速さは、煙と氷で見せる。速い時は煙が横へ流れ、つかまると真上へ昇る。水面の小さな氷は、水と一緒に流れる。
+・速さは、煙と氷で見せる。速い時は煙が横へ流れ、つかまると、ほぼ真上へ昇る。水面の小さな氷は、水と一緒に流れる。
 ・左上に、今の段階を1行と、速さ（ノット）を出す。文は、時刻ではなく速さと、真水の上にいるかどうかで決める。`,
   code:`// 境目を、いろいろな長さの波に分けて解く（真水の厚さ1、塩水の厚さ4）
 modes.forEach(m => {
