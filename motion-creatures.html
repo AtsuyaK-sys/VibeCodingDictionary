@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生き物と自然の動き表現集 | Vibe Coding 辞典</title>
+<!-- vd:head -->
+<meta name="description" content="生き物と自然の動き表現集。馬の足並み、クラゲの拍動、鳥の群れ、つるの巻き付き、雷や波。生き物と自然の動きをしくみから計算した見本で、しなり・そろい方・ゆらぎを確かめ、画面の部品へ移した例まで。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vibe Coding 辞典">
+<meta property="og:title" content="生き物と自然の動き表現集 | Vibe Coding 辞典">
+<meta property="og:description" content="生き物と自然の動き表現集。馬の足並み、クラゲの拍動、鳥の群れ、つるの巻き付き、雷や波。生き物と自然の動きをしくみから計算した見本で、しなり・そろい方・ゆらぎを確かめ、画面の部品へ移した例まで。">
+<meta property="og:url" content="https://atsuyak-sys.github.io/VibeCodingDictionary/motion-creatures.html">
+<meta property="og:image" content="https://atsuyak-sys.github.io/VibeCodingDictionary/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1a1a1e">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://atsuyak-sys.github.io/VibeCodingDictionary/motion-creatures.html">
+<!-- /vd:head -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="assets/dict.css">
+<link rel="stylesheet" href="data/mx.css">
+<link rel="stylesheet" href="data/mx-c-walk.css">
+<link rel="stylesheet" href="data/mx-c-swim.css">
+<link rel="stylesheet" href="data/mx-c-fly.css">
+<link rel="stylesheet" href="data/mx-c-small.css">
+<link rel="stylesheet" href="data/mx-c-plant.css">
+<link rel="stylesheet" href="data/mx-c-weather.css">
+<link rel="stylesheet" href="data/mx-c-ui.css">
+<!-- three.js は必要になったときに読み込む（import map で場所を指定） -->
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+},
+  "integrity": {
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js": "sha384-GY5FqjttLCFRt/McQbyaVdCk2O1IQtOeX8Py6NfD89BIAsIyJFRl4UgSXrk2vXAk"
+} }
+</script>
+</head>
+<body>
+<!-- vd:noscript -->
+<noscript><div class="noscript"><h1>生き物と自然の動き表現集</h1><p>生き物と自然の動き表現集。馬の足並み、クラゲの拍動、鳥の群れ、つるの巻き付き、雷や波。生き物と自然の動きをしくみから計算した見本で、しなり・そろい方・ゆらぎを確かめ、画面の部品へ移した例まで。</p><p>この辞典は、見本や項目を JavaScript で表示しています。ブラウザの設定で JavaScript を有効にしてから、もう一度開いてください。</p><p><a href="index.html">辞典の一覧へ</a>・<a href="about.html">この辞典について</a></p></div></noscript>
+<!-- /vd:noscript -->
+<script src="assets/dict.js"></script>
+<script src="data/levels.js"></script>
+<script src="data/mx-facets.js"></script>
+<script src="data/mx-core.js"></script>
+<script>window.TABS = [];</script>
+<script src="data/mx-c-walk.js"></script>
+<script src="data/mx-c-swim.js"></script>
+<script src="data/mx-c-fly.js"></script>
+<script src="data/mx-c-small.js"></script>
+<script src="data/mx-c-plant.js"></script>
+<script src="data/mx-c-weather.js"></script>
+<script src="data/mx-c-ui.js"></script>
+<script>
+VD.render({
+  id: 'motion-creatures',
+  icon: '❦',
+  en: 'MOTION: CREATURES & NATURE',
+  title: '生き物と自然の動き表現集',
+  accent: '#2f6b3c',
+  lead: '馬の足並み、クラゲの拍動、鳥の群れ、つるの巻き付き、雷や波。生き物と自然の動きを、しくみから計算した見本で集めました。形をまねるのではなく、力の入り方・遅れて付いてくる所・そろい方とずれ方を、AIに伝えられる言葉と数値にしてあります。',
+  howto: ["見たい動きに近い見本を探す","数値のメモで、時間・角度・ずれを確かめる","「AIへの指示例」を貼り、題材と色を自分の物に変える"],
+  tabs: TABS,
+});
+</script>
+</body>
+</html>
