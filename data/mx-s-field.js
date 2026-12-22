@@ -208,19 +208,23 @@ items.push({ name:'星の敷きつめ：角度1つで、星が花に変わる', 
       // 地の色は動かないので、先に1枚描いておく
       const base = sprite(w, h, S.dpr, (c) => { c.fillStyle = COL.ground[0]; c.fillRect(0, 0, w, h); for (const { n, f, a, x, y, r, kv } of V){ const ci = 1 / Math.cos(f), pt = (rad, ang) => [x + Math.cos(r + ang) * rad, y + Math.sin(r + ang) * rad]; for (let i = 0; i < n; i++){ c.fillStyle = COL.ground[kv[i]]; c.beginPath(); c.moveTo(...pt(a, i * 2 * f)); c.lineTo(...pt(a * ci + .6, (i * 2 + 1) * f)); c.lineTo(...pt(a, (i * 2 + 2) * f)); c.lineTo(x, y); c.fill(); } } });
       const deg = document.createElement('p'); deg.className = 'mx-s-field-deg'; deg.setAttribute('aria-hidden', 'true'); S.box.append(deg);
-      S.frame = (dt, t) => {
+      // 敷きつめの絵は別の1枚に描き、角度が変わった時だけ、1秒に30回まで描き直す
+      const lay = document.createElement('canvas'); lay.width = Math.round(w * S.dpr); lay.height = Math.round(h * S.dpr); const lg = lay.getContext('2d'); lg.scale(S.dpr, S.dpr); let ld = -9, sig = '';
+      const tiles = (g) => {
         const P = {}; for (const k in COL) P[k] = COL[k].map(() => new Path2D()); const net = new Path2D();
-        for (const p of V){ const { n, f, a, x, y, r } = p, tt = at(p.d), r1 = rk(a, f, tt), { cs, sn } = p, pt = (rad, k) => [x + cs[k] * rad, y + sn[k] * rad], big = n === 12, r2 = big ? Math.min(r1 - .5, rk(a, 2 * f, tt)) : 0, r3 = big ? rk(a, 3 * f, tt) : 0, in3 = big && r3 < r2 - 1;
-          const M = [], A = [], B = [], C = []; for (let i = 0; i < n; i++){ M.push(pt(a, i * 2)); A.push(pt(r1, i * 2 + 1)); if (big){ B.push(pt(r2, i * 2)); C.push(pt(in3 ? r3 : r2, i * 2 + 1)); } }
-          const ring = (z, U, W) => { for (let i = 0; i < n; i++){ i ? z.lineTo(...U[i]) : z.moveTo(...U[i]); z.lineTo(...W[i]); } z.closePath(); };
-          if (!big){ ring(P[n === 6 ? 'six' : 'four'][p.k[n]], M, A); ring(net, M, A); if (n === 6){ const q = r1 * .34, z = P.petal[p.k[1]]; for (let i = 0; i < 12; i++){ const b = pt(i % 2 ? q : q * .52, i); i ? z.lineTo(...b) : z.moveTo(...b); } z.closePath(); } continue; }
-          for (let i = 0; i < n; i++){ const z = P.petal[p.k[n + i]], j = (i + n - 1) % n; z.moveTo(...M[i]); z.lineTo(...A[i]); z.lineTo(...B[i]); z.lineTo(...A[j]); z.closePath(); net.moveTo(...M[i]); net.lineTo(...A[i]); net.lineTo(...B[(i + 1) % n]); net.moveTo(...M[i]); net.lineTo(...A[j]); net.lineTo(...B[j]); }
-          for (let i = 0; i < n; i++){ const z = P.mid[p.k[n * 2 + i]], b2 = B[(i + 1) % n]; z.moveTo(...B[i]); z.lineTo(...A[i]); z.lineTo(...b2); z.lineTo(...C[i]); z.closePath(); }
-          ring(P.core[p.k[n * 3]], B, C); if (in3) ring(net, B, C); const q = Math.min(r2, r3) * .42, z = P.four[p.k[n * 3 + 1]]; for (let i = 0; i < 24; i++){ const b = pt(i % 2 ? q * .62 : q, i); i ? z.lineTo(...b) : z.moveTo(...b); } z.closePath(); }
+        for (const p of V){ const { n, f, a, x, y, cs, sn } = p, tt = at(p.d), r1 = rk(a, f, tt), big = n === 12, r2 = big ? Math.min(r1 - .5, rk(a, 2 * f, tt)) : 0, r3 = big ? rk(a, 3 * f, tt) : 0, in3 = big && r3 < r2 - 1, m = n * 2;
+          const star = (z, u, v, c) => { for (let i = 0; i < c; i++){ const q = i % 2 ? v : u; i ? z.lineTo(x + cs[i] * q, y + sn[i] * q) : z.moveTo(x + cs[i] * q, y + sn[i] * q); } z.closePath(); };      // 中心から u と v の距離を、かわりばんこに結ぶ
+          if (!big){ star(P[n === 6 ? 'six' : 'four'][p.k[n]], a, r1, m); star(net, a, r1, m); if (n === 6) star(P.petal[p.k[1]], r1 * .34 * .52, r1 * .34, m); continue; }
+          const rc = in3 ? r3 : r2; for (let i = 0; i < n; i++){ const e = i * 2, l = (e + m - 1) % m, d = e + 1, u = (e + 2) % m, mx = x + cs[e] * a, my = y + sn[e] * a, ax = x + cs[d] * r1, ay = y + sn[d] * r1, lx = x + cs[l] * r1, ly = y + sn[l] * r1, bx = x + cs[e] * r2, by = y + sn[e] * r2, ux = x + cs[u] * r2, uy = y + sn[u] * r2;
+            let z = P.petal[p.k[n + i]]; z.moveTo(mx, my); z.lineTo(ax, ay); z.lineTo(bx, by); z.lineTo(lx, ly); z = P.mid[p.k[n * 2 + i]]; z.moveTo(bx, by); z.lineTo(ax, ay); z.lineTo(ux, uy); z.lineTo(x + cs[d] * rc, y + sn[d] * rc);
+            net.moveTo(bx, by); net.lineTo(lx, ly); net.lineTo(mx, my); net.lineTo(ax, ay); net.lineTo(ux, uy); }
+          star(P.core[p.k[n * 3]], r2, rc, m); if (in3) star(net, r2, rc, m); const q = Math.min(r2, r3) * .42; star(P.four[p.k[n * 3 + 1]], q, q * .62, m); }
         g.drawImage(base, 0, 0, w, h); for (const k of ['six', 'petal', 'mid', 'core', 'four']) P[k].forEach((z, i) => { g.fillStyle = COL[k][i]; g.fill(z); });
         // 目地：右下に影、上に白い線
         g.lineJoin = 'miter'; g.miterLimit = 3; g.save(); g.translate(1.1, 1.4); g.strokeStyle = 'rgba(4,14,30,.42)'; g.lineWidth = nar ? 2.6 : 3.6; g.stroke(net); g.restore(); g.strokeStyle = '#f7f1e2'; g.lineWidth = nar ? 1.7 : 2.4; g.stroke(net);
-        g.drawImage(glaze, 0, 0, w, h);
+        g.drawImage(glaze, 0, 0, w, h); };
+      S.frame = (dt, t) => {
+        const q = [0, .2, .4, .6, .8, 1].map(k => Math.round(at(FAR * k) / D2 * 12)).join(); if (q !== sig && Math.abs(t - ld) > .03){ sig = q; ld = t; tiles(lg); } g.drawImage(lay, 0, 0, w, h);
         // 交わる角度の拡大
         const r = nar ? 62 : 86, x = nar ? w - r - 16 : r + 30, y = h - r - (nar ? 16 : 26), t0 = at(0), len = r * .86; g.fillStyle = 'rgba(4,14,30,.35)'; g.beginPath(); g.arc(x + 2, y + 5, r + 5, 0, TAU); g.fill(); g.fillStyle = '#f7f1e2'; g.beginPath(); g.arc(x, y, r + 4, 0, TAU); g.fill();
         g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip(); g.fillStyle = '#e9e1cf'; g.fillRect(x - r, y - r, r * 2, r * 2); g.setLineDash([5, 5]); g.strokeStyle = '#14375e'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x - r, y); g.lineTo(x + r, y); g.stroke(); g.setLineDash([]);
@@ -350,7 +354,7 @@ items.push({ name:'台風の風：右と左で、風の回る向きが逆', en:'
     const out = [0, 0], C = [[0, 0], [0, 0], [0, 0]], wind = (x, y) => { let u = 0, v = 0, near = 1e9; for (const c of C){ const dx = x - c[0], dy = y - c[1], r = Math.sqrt(dx * dx + dy * dy) + .01; if (r < near) near = r; if (r >= 480) continue;
         const i = (r * 2 + .5) | 0, vt = TT[i] / r, vn = TNR[i] / r, V = Math.sqrt(TT[i] * TT[i] + TNR[i] * TNR[i]);      // 反時計回り（画面は下が＋）
         u += vt * dy - vn * dx; v += -vt * dx - vn * dy - SPD * .66 * V / VM; } out[0] = u; out[1] = v; return near; };
-    const N = nar ? 380 : 760, TL = 10, px = new Float32Array(N * TL), py = new Float32Array(N * TL), age = new Float32Array(N), life = new Float32Array(N), sp = new Float32Array(N); let hd = 0, tick = 0;
+    const N = nar ? 380 : 680, TL = 10, px = new Float32Array(N * TL), py = new Float32Array(N * TL), age = new Float32Array(N), life = new Float32Array(N), sp = new Float32Array(N); let hd = 0, tick = 0;
     const born = (i) => { const x = R() * (w + 80) - 40, y = R() * (h + 80) - 40; for (let k = 0; k < TL; k++){ px[i * TL + k] = x; py[i * TL + k] = y; } age[i] = 0; life[i] = 1.2 + R() * 2.2; };
     for (let i = 0; i < N; i++){ born(i); age[i] = R() * 2; }
     const dy0 = nar ? h * .53 : h * .52, st = [{ x:nar ? Math.max(w * .17, 56) : w * .345, y:dy0, col:'#1f5fa8', side:'左' }, { x:nar ? w - Math.max(w * .17, 56) : w * .655, y:dy0, col:'#c8321f', side:'右' }]; for (const s of st){ s.a = null; s.a0 = 0; s.v = 0; }
@@ -368,7 +372,7 @@ items.push({ name:'台風の風：右と左で、風の回る向きが逆', en:'
     S.frame = (dt, t) => {
       g.drawImage(bg, 0, 0, w, h);
       const B = [new Path2D(), new Path2D(), new Path2D(), new Path2D()]; for (let i = 0; i < N; i++){ const s = sp[i] / VM, b = B[s > .82 ? 3 : s > .55 ? 2 : s > .28 ? 1 : 0], o = i * TL, fade = Math.min(1, age[i] * 3, (life[i] - age[i]) * 3), n = Math.max(2, Math.round(TL * fade)); for (let k = 0; k < n; k++){ const j = o + (hd - k + TL) % TL; k ? b.lineTo(px[j], py[j]) : b.moveTo(px[j], py[j]); } }
-      g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = INK; [.7, 1.1, 1.9].forEach((lw, i) => { g.globalAlpha = [.45, .72, .95][i]; g.lineWidth = lw * (nar ? .85 : 1); g.stroke(B[i]); }); g.globalAlpha = 1; g.strokeStyle = '#fff7dd'; g.lineWidth = nar ? 2 : 2.7; g.stroke(B[3]);
+      g.lineJoin = 'bevel'; g.lineCap = 'butt'; g.strokeStyle = INK; [.7, 1.1, 1.9].forEach((lw, i) => { g.globalAlpha = [.45, .72, .95][i]; g.lineWidth = lw * (nar ? .85 : 1); g.stroke(B[i]); }); g.globalAlpha = 1; g.strokeStyle = '#fff7dd'; g.lineWidth = nar ? 2 : 2.7; g.stroke(B[3]);
       // 通り道と目
       g.setLineDash([2, 9]); g.lineWidth = 3; g.strokeStyle = 'rgba(34,48,44,.55)'; g.beginPath(); for (let y = h + 10; y > -10; y -= 10) y > h ? g.moveTo(bend(y), y) : g.lineTo(bend(y), y); g.stroke(); g.setLineDash([]);
       for (const c of C) if (c[1] > -80 && c[1] < h + 80){ g.fillStyle = INK; g.beginPath(); g.arc(c[0], c[1], R0 * .36, 0, TAU); g.fill(); g.fillStyle = BG; g.beginPath(); g.arc(c[0], c[1], R0 * .17, 0, TAU); g.fill(); }
@@ -384,11 +388,11 @@ items.push({ name:'台風の風：右と左で、風の回る向きが逆', en:'
       say(L.v < 7 && Q.v < 8 ? '台風が遠ざかって、風が弱まる' : dr > 1.9 && dl < -1.9 ? '同じ台風なのに、回る向きは逆' : Math.abs(cy - dy0) < 46 ? '真横を通る時、右の風がいちばん強い' : dr > .5 && dl < -.5 ? '右は時計回り、左は反時計回り' : '台風が、2つの点のあいだを北へ進む');
     }; },
     { still:4.4, cls:'mx-s-field-wind', bg:'#ecb93f', label:'黄色い地図の上を台風が北へ通りぬける。右の観測点では風の来る向きが時計回りに、左では反時計回りに変わる' }),
-  recipe:[['台風の速さ', '毎秒80pxで北へ。約10秒ごとに次が来る（スマホの幅では66px）'], ['風の形', '目の壁（中心から44px）でいちばん強く、外へ行くほど弱い。480pxより外は無風'], ['吸いこみ', '回る向きより約20度だけ内がわへ。目の近くでは0度'], ['左右の差', '台風を運ぶ風を足すので、真横を通る時に右26m/s・左17m/s（見本用の値）'], ['風の線', '760本（スマホの幅では380本）。1本は過去0.5秒の道すじ。寿命は1.2〜3.4秒'], ['色', '地 #ecb93f、線 #22302c、いちばん強い風だけ #fff7dd、右 #c8321f、左 #1f5fa8']],
+  recipe:[['台風の速さ', '毎秒80pxで北へ。約10秒ごとに次が来る（スマホの幅では66px）'], ['風の形', '目の壁（中心から44px）でいちばん強く、外へ行くほど弱い。480pxより外は無風'], ['吸いこみ', '回る向きより約20度だけ内がわへ。目の近くでは0度'], ['左右の差', '台風を運ぶ風を足すので、真横を通る時に右25m/s・左17m/s（見本用の値）'], ['風の線', '680本（スマホの幅では380本）。1本は過去0.5秒の道すじ。寿命は1.2〜3.4秒'], ['色', '地 #ecb93f、線 #22302c、いちばん強い風だけ #fff7dd、右 #c8321f、左 #1f5fa8']],
   reduce:'台風が真横を通りすぎた直後、2つの弧が反対へのびている1枚で止めます。',
   prompt:`台風が2つの観測点のあいだを通りぬける「風の地図」を、Canvas 2D で作ってください。1960年代の印刷ポスターのような、黄色い地 #ecb93f に濃い緑黒 #22302c の線。北が上。
 ・風の計算：中心からの距離 r、目の壁の半径を44pxとして、s = r÷44。強さは s ÷ (1+s²)^0.84 に比例。向きは「反時計回り」に、内がわへ約20度かたむける。これに、台風の進む向き（北）の風を、強さに応じて少し足す。
-・風の線：760個の点を風に流し、それぞれ過去0.5秒の道すじを1本の線で描く。弱い所は細く薄く（0.7px）、強い所は太く（1.9px）、いちばん強い所だけクリーム色 #fff7dd の2.7px。寿命は1.2〜3.4秒で、消えたら別の場所から生まれる。
+・風の線：680個の点を風に流し、それぞれ過去0.5秒の道すじを1本の線で描く。弱い所は細く薄く（0.7px）、強い所は太く（1.9px）、いちばん強い所だけクリーム色 #fff7dd の2.7px。寿命は1.2〜3.4秒で、消えたら別の場所から生まれる。
 ・台風は真ん中を下から上へ、毎秒80px。目は小さな輪で描き、通り道は点線。0秒から画面に入っていること。
 ・いちばん見せたい物：左右150pxずつ離した、2つの丸い風向計（半径62px）。中の矢印は風の吹いていく向き、強いほど太く長い。外の輪には、風の「吹いてくる向き」が変わってきた道すじを太い弧でのこす。右（赤 #c8321f）は時計回り、左（青 #1f5fa8）は反時計回りにのびる。
 ・風向計の下に「右：南の風 26m/s」のように、16方位ではなく8方位の言葉と強さを出す。右のほうが強くなる。
@@ -560,9 +564,9 @@ items.push({ name:'砂の模様：ゆれない線だけに、砂が残る', en:'
     const steel = S.mat('#8b9296', .3, .9), dark = S.mat('#672a1c', .95); S.cyl(.09, 1, steel, 24).position.y = -.6; const drv = S.cyl(.62, .5, S.mat('#2a2422', .5, .4), 48); drv.position.y = -1.15; const lip = S.cyl(.66, .06, steel, 48); lip.position.y = -.92; const fl = S.add(new T.PlaneGeometry(40, 40), dark); fl.rotation.x = -PI / 2; fl.position.y = -1.4;
     S.sun.shadow.camera.left = S.sun.shadow.camera.bottom = -4; S.sun.shadow.camera.right = S.sun.shadow.camera.top = 4;
     // 砂
-    const N = nar ? 8000 : 12000, X = new Float32Array(N), Z = new Float32Array(N), Y = new Float32Array(N), VX = new Float32Array(N), VY = new Float32Array(N), VZ = new Float32Array(N), pos = new Float32Array(N * 3), col = new Float32Array(N * 3); for (let i = 0; i < N; i++){ X[i] = R() * 3.96 - 1.98; Z[i] = R() * 3.96 - 1.98; const k = .9 + R() * .1; col[i * 3] = k; col[i * 3 + 1] = k * .975; col[i * 3 + 2] = k * .92; }
+    const N = nar ? 7500 : 10000, X = new Float32Array(N), Z = new Float32Array(N), Y = new Float32Array(N), VX = new Float32Array(N), VY = new Float32Array(N), VZ = new Float32Array(N), pos = new Float32Array(N * 3), col = new Float32Array(N * 3); for (let i = 0; i < N; i++){ X[i] = R() * 3.96 - 1.98; Z[i] = R() * 3.96 - 1.98; const k = .9 + R() * .1; col[i * 3] = k; col[i * 3 + 1] = k * .975; col[i * 3 + 2] = k * .92; }
     const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('color', new T.BufferAttribute(col, 3)); const dot = new T.CanvasTexture(sprite(32, 32, 1, (c) => { c.fillStyle = '#fff'; c.beginPath(); c.arc(16, 16, 14, 0, TAU); c.fill(); }));
-    const size = nar ? .058 : .052, grain = new T.Points(geo, new T.PointsMaterial({ size, map:dot, alphaTest:.5, vertexColors:true, sizeAttenuation:true })), shade = new T.Points(geo, new T.PointsMaterial({ size:size * 1.12, map:dot, alphaTest:.5, color:0x050607, sizeAttenuation:true })); grain.frustumCulled = shade.frustumCulled = false; shade.position.set(.02, -.006, .012); S.scene.add(shade, grain);
+    const size = nar ? .06 : .056, grain = new T.Points(geo, new T.PointsMaterial({ size, map:dot, alphaTest:.5, vertexColors:true, sizeAttenuation:true })), shade = new T.Points(geo, new T.PointsMaterial({ size:size * 1.12, map:dot, alphaTest:.5, color:0x050607, sizeAttenuation:true })); grain.frustumCulled = shade.frustumCulled = false; shade.position.set(.02, -.006, .012); S.scene.add(shade, grain);
     const cur = new Float32Array(TB * TB); cur.set(tab[0]); let from = tab[0], to = tab[0], mix = 1, idx = 0, amp = 1, ph = 0, calm = 0, tm = 0, man = -99, auto = 0, kick = 0, since = 9;
     const at = (x, z) => { return (((z + 2) * 40 + .5) | 0) * TB + (((x + 2) * 40 + .5) | 0); };
     const sand = (dt) => { let far = 0, air = 0; for (let i = 0; i < N; i++){ if (Y[i] > 0 || VY[i] > 0){ air++; VY[i] -= 9 * dt; Y[i] += VY[i] * dt; X[i] += VX[i] * dt; Z[i] += VZ[i] * dt; if (X[i] < -1.98){ X[i] = -1.98; VX[i] *= -1; } if (X[i] > 1.98){ X[i] = 1.98; VX[i] *= -1; } if (Z[i] < -1.98){ Z[i] = -1.98; VZ[i] *= -1; } if (Z[i] > 1.98){ Z[i] = 1.98; VZ[i] *= -1; } if (Y[i] <= 0){ Y[i] = 0; VY[i] = 0; } continue; }
@@ -586,16 +590,16 @@ items.push({ name:'砂の模様：ゆれない線だけに、砂が残る', en:'
     const f = [795, 137, 712, 466, 932], ord = [1, 3, 2, 0, 4]; MX.panel(el, [['f', '音の高さ（Hz）', ord.map(i => '' + f[i]), 3]], (st) => { if (pick) pick(ord[st.f]); }); const btn = [...el.querySelectorAll('.mx-ctl button')];
     const tick = setInterval(() => { if (pick){ clearInterval(tick); let was = -1; pick.sync = (k) => { if (k !== was){ was = k; btn.forEach((b, i) => b.setAttribute('aria-pressed', ord[i] === k)); } }; } }, 200);
     return () => { clearInterval(tick); off(); }; },
-  recipe:[['音の高さ', '795 → 137 → 712 → 466 → 932Hz。4.4秒ごとに変わる。ボタンで選ぶと6秒はそのまま'], ['模様の式', 'cos(mπx)cos(nπz) ± cos(nπx)cos(mπz)。(m,n) は 3と7・1と3・4と6・3と5・2と8'], ['砂', '12000粒（スマホの幅では8000粒）。ゆれが大きい所ほど、よく・高く・遠くへ跳ねる'], ['変わり目', '0.5秒で次のゆれ方に移り、約1秒は全部の砂が跳ねる。3秒ほどで並び直す'], ['板のゆれ', '見えるように、1秒3.2回まで遅くし、大きさも広げた'], ['色', '台 赤茶、板 #2b2f36、砂 白、横の図の線 #f3a06b']],
+  recipe:[['音の高さ', '795 → 137 → 712 → 466 → 932Hz。4.4秒ごとに変わる。ボタンで選ぶと6秒はそのまま'], ['模様の式', 'cos(mπx)cos(nπz) ± cos(nπx)cos(mπz)。(m,n) は 3と7・1と3・4と6・3と5・2と8'], ['砂', '10000粒（スマホの幅では7500粒）。ゆれが大きい所ほど、よく・高く・遠くへ跳ねる'], ['変わり目', '0.5秒で次のゆれ方に移り、約1秒は全部の砂が跳ねる。3秒ほどで並び直す'], ['板のゆれ', '見えるように、1秒3.2回まで遅くし、大きさも広げた'], ['色', '台 赤茶、板 #2b2f36、砂 白、横の図の線 #f3a06b']],
   reduce:'795Hzの、放射と輪の模様ができあがった1枚で止めます。',
   prompt:`音でふるえる鉄の板の上で、砂がひとりでに模様を作る様子（クラドニ図形）を、three.js で作ってください。赤茶の台の上に、黒くみがいた四角い板。ななめ上から見る。
 ・ゆれの大きさの式：板の上の場所を x, z（0〜1）として W = cos(mπx)cos(nπz) ± cos(nπx)cos(mπz)。最大が1になるよう割って、160×160の表にしておく。(m, n, 符号) は (3,7,−) 795Hz、(1,3,＋) 137Hz、(4,6,＋) 712Hz、(3,5,＋) 466Hz、(2,8,＋) 932Hz。
-・砂：白い粒を12000個。1粒ごとに、その場所のゆれ |W| を表から読む。|W| が大きいほど、よく跳ね、高く、横へも遠く飛ぶ。横の向きはでたらめで、ゆれの小さい側へ少しだけかたよらせる。|W| がほとんど0の所では動かない。
+・砂：白い粒を10000個。1粒ごとに、その場所のゆれ |W| を表から読む。|W| が大きいほど、よく跳ね、高く、横へも遠く飛ぶ。横の向きはでたらめで、ゆれの小さい側へ少しだけかたよらせる。|W| がほとんど0の所では動かない。
 ・いちばん見せたいこと：音が変わった瞬間に砂がいっせいにはじけ、約3秒かけて、新しい「ゆれない線」の上に並び直す。並び方を直接動かして見せてはいけない。粒の跳ね方だけで模様が出てくるようにする。
 ・板は W の形にうねらせる（高さは板の幅の1%くらい、1秒に3回ほどに遅くする）。
 ・4.4秒ごとに音を変える。左下に「795 Hz」を大きく。下に5つのボタン。
 ・右下に「横から見ると」の図：板の一部を切った線と、ゆれのはばをうすい面で描き、動かない点に白い丸を置く。
-・左上に、いま起きていることを1行。跳ねている砂の割合で文を決める。スマホの幅では砂を8000粒にし、横の図は板の下に置く。`,
+・左上に、いま起きていることを1行。跳ねている砂の割合で文を決める。スマホの幅では砂を7500粒にし、横の図は板の下に置く。`,
   code:`// 砂1粒。ゆれの表 W から、跳ね方を決める
 const A = Math.abs(W[cell(x, z)]);              // その場所のゆれ 0〜1
 if (onPlate && A > .008 && Math.random() < .05 + A * .75){

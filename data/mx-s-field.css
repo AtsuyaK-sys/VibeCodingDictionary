@@ -34,3 +34,8 @@
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-field-ferro){ --stage-h:520px !important; } }
 .mx-s-field-wind .mx-s-field-cap{ background:#ecb93f; padding:1px 7px 2px; margin:-1px 0 0 -7px; }
 .mx-s-field-deg{ background:#e9e1cf; padding:0 4px; border-radius:3px; }
+/* 動きを減らす設定で出る「動かす」ボタンを、左下の数字・式・物差し・拡大図に重ねない */
+.mx-s-field-paper .mx-play, .mx-s-field-sand .mx-play, .mx-s-field-cloud .mx-play, .mx-s-field-moire .mx-play, .mx-s-field-tile .mx-play{ left:auto; right:12px; }
+.mx-s-field-sand .mx-play{ bottom:126px; }
+@media (max-width:640px){ .mx-s-field-moire .mx-play, .mx-s-field-tile .mx-play{ right:auto; left:12px; } .mx-s-field-sand .mx-play{ bottom:94px; } .mx-s-field-ferro .mx-play{ bottom:136px; } }
+@media (max-width:640px){ .mx-s-field-paper .mx-play{ bottom:64px; } }
