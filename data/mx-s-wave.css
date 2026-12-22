@@ -6,3 +6,5 @@
 @media (max-width:640px){ .mx-s-wave-ink{ left:0; top:0; right:auto; padding:10px 14px; } .stage:has(> .stage-inner > .mx-s-wave-riso){ --stage-h:470px !important; } }
 .mx-s-wave-lt{ color:#fff; text-shadow:0 1px 5px rgba(0,20,28,.75); }
 .mx-s-wave-dk{ color:#241c12; }
+.mx-s-wave-tag{ left:18px; top:0; padding:14px 14px 8px; background:#f1e9d6; color:#22385f; font-size:18px; }
+@media (max-width:640px){ .mx-s-wave-tag{ left:10px; right:auto; padding:10px 10px 6px; font-size:15px; } }

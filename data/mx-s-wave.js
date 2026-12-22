@@ -222,7 +222,7 @@ items.push({ name:'楕円の皿：散った輪が、もう一点に集まる', e
       const ring = (a0, b0, a1, b1, dep, bev) => { const s = new T.Shape(); s.absellipse(0, 0, a0, b0, 0, TAU); if (a1){ const o = new T.Path(); o.absellipse(0, 0, a1, b1, 0, TAU, true); s.holes.push(o); } const g = new T.ExtrudeGeometry(s, { depth:dep, bevelEnabled:true, bevelThickness:bev, bevelSize:bev, bevelSegments:5, curveSegments:96 }); g.rotateX(-PI / 2); return g; };
       const st = new T.MeshPhysicalMaterial({ map:mt, roughness:.2, metalness:0, clearcoat:.7, clearcoatRoughness:.08 }), rim = S.add(ring(A + .3, B + .3, A + .03, B + .03, .4, .06), st, dish); rim.position.y = -.36;
       const brass = S.mat('#c79a4b', .24, 1), lip = S.add(ring(A + .045, B + .045, A - .005, B - .005, .02, .008), brass, dish); lip.position.y = .09;
-      const arm = S.group(dish), bead = S.add(new T.SphereGeometry(.115, 32, 24), S.mat('#d23420', .28, 0), dish), drop = S.add(new T.SphereGeometry(.068, 24, 18), S.mat('#dfe4e8', .06, 1), dish), pipe = S.cyl(.035, 3, S.mat('#b9bec2', .25, 1), 20, arm, .055), tip = S.cyl(.018, .3, S.mat('#b9bec2', .25, 1), 16, arm, .035); arm.position.set(-E, 1.45, 0); arm.rotation[nar ? 'x' : 'z'] = nar ? .42 : -.42; pipe.position.y = 1.8; tip.position.y = .15;
+      const arm = S.group(dish), bead = S.add(new T.SphereGeometry(.115, 32, 24), S.mat('#d23420', .28, 0), dish), drop = S.add(new T.SphereGeometry(.068, 24, 18), S.mat('#dfe4e8', .06, 1), dish), pipe = S.cyl(.035, 3, S.mat('#b9bec2', .25, 1), 20, arm, .055), tip = S.cyl(.018, .3, S.mat('#b9bec2', .25, 1), 16, arm, .035); arm.position.set(-E, 1.45, 0); arm.rotation[nar ? 'x' : 'z'] = -.42; pipe.position.y = 1.8; tip.position.y = .15;
       let y = 0, vy = 0, tl = -.0, last = 0, big = 0; const GR = 11, FALL = Math.sqrt(2 * 1.38 / GR);
       hit(-E, 0, .15, -.026); tl = 0; for (let i = 0; i < 5; i++) step(); const P = 2 * TR; let clock = 5 / 60;
       S.sim = (dt) => { clock += dt; if (clock >= P){ clock -= P; hit(-E, 0, .15, -.023); } step();
@@ -256,6 +256,58 @@ for (const k of inside) h[k] += v[k];
 bead.vy -= g * dt; bead.y += bead.vy * dt;
 if (bead.y <= water){ bead.y = water; bead.vy = Math.max(0, waterSpeed * 2.6); }` });
 
+/* ---------- 波の束と山の速さ（2D・絣の布） ---------- よこ糸1本が、その時刻の波の形。布のたてが時間になる */
+items.push({ name:'波の束を織る：山は束の2倍の速さで抜ける', en:'Group and Phase Velocity', h:460, wide:true, tags:['2D', '波の束', '布', '時間の図'],
+  desc:'いちばん上の糸が「今の波」です。1本ずつ押し下げて布に織ると、<b>たてが時間の、動きの記録</b>になります。太い帯は波の束の道、細かいしまは1つずつの山の道。しまの方がねているのは、山が束の2倍の速さで進むからです。赤く染めた山を追うと、束のうしろのはしで生まれ、真ん中で高くなり、前のはしで消えます。山の線が、束の帯をななめに横切っているのが、その証拠です。時間を形にして残す見せ方は、記録の画面や、音楽・心拍の見せ方の手本になります。',
+  init:(el) => MX.view2(el, (S) => {
+    const { g, w, h, dpr } = S, nar = w < 600, CW = 4, RH = 4, CG = nar ? 24 : 34, CP = CG * 2, LAM = nar ? 40 : 50, SIG = nar ? 46 : 74, GAP = nar ? 262 : 430, K = TAU / LAM, OM = K * CP, RATE = 12, EV = 6, FELL = nar ? 158 : 150, YB = nar ? 100 : 84, AMP = nar ? 26 : 34, NC = Math.ceil(w / CW) + 1, NR = Math.ceil((h - FELL) / RH) + 3, say = caption(S.box, 'mx-s-wave-tag');
+    const env = (x, t) => { const d = mod(x - CG * t - w * .46 + GAP / 2, GAP) - GAP / 2; return Math.exp(-d * d / (2 * SIG * SIG)); }, ph = (x, t) => K * x - OM * t, wave = (x, t) => env(x, t) * Math.cos(ph(x, t)), red = (x, t) => mod(Math.round(ph(x, t) / TAU), EV) === 2;
+    const COL = { base:[34, 56, 98], pale:[238, 229, 207], deep:[15, 27, 54], red:[205, 63, 40], gold:[219, 168, 66] }, mix = (a, b, k) => [0, 1, 2].map(i => a[i] + (b[i] - a[i]) * k), R = rng(5);
+    // 1本の糸の染め。山は白、谷は濃い藍。境目は、糸1本ごとにずらしてかすれさせる
+    const dye = (x, t, j) => { const u = wave(x + j, t); let c = u > 0 ? mix(COL.base, red(x + j, t) && u > .1 ? COL.red : COL.pale, sm(.1, .5, u)) : mix(COL.base, COL.deep, sm(.1, .6, -u)); const d = mod(x - CG * t - w * .46 + GAP / 2, GAP) - GAP / 2; if (Math.abs(d + j * .5) < 3.4) c = mix(c, COL.gold, .85); return c; };
+    // 布：1本＝1画素の小さな絵に、輪の順で書きこむ
+    const cl = document.createElement('canvas'); cl.width = NC; cl.height = NR; const cg = cl.getContext('2d'), row = cg.createImageData(NC, 1); let head = 0, count = 0, tm = 0, done = 0, cur = null;
+    const weave = (t) => { const jr = (R() - .5) * 5; for (let i = 0; i < NC; i++){ const c = dye(i * CW, t, jr + (R() - .5) * 3), n = (R() - .5) * 16; row.data[i * 4] = c[0] + n; row.data[i * 4 + 1] = c[1] + n; row.data[i * 4 + 2] = c[2] + n; row.data[i * 4 + 3] = 255; } head = mod(head - 1, NR); cg.putImageData(row, 0, head); count++; };
+    const YN = 9; for (let i = NR; i > 0; i--) weave(-(i - 1 + YN) / RATE);
+    // 織り目：たて糸が上に出る所と、よこ糸が上に出る所が、市松に入れかわる
+    const wv = sprite(CW * 2, RH * 2, dpr, (c) => { for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++){ const x = a * CW, y = b * RH; if ((a + b) % 2){ c.fillStyle = 'rgba(20,34,64,.62)'; c.fillRect(x + .4, y, CW - .8, RH); c.fillStyle = 'rgba(150,175,215,.22)'; c.fillRect(x + 1, y + .4, 1, RH - .8); } else { c.fillStyle = 'rgba(255,255,255,.13)'; c.fillRect(x, y + .5, CW, 1); c.fillStyle = 'rgba(0,6,24,.3)'; c.fillRect(x, y + RH - 1, CW, 1); } } });
+    const pat = g.createPattern(wv, 'repeat'); 
+    // 明るさ：下のはしは、木の棒に巻き取られて向こうへ回りこむ
+    const light = sprite(w, h, 1, (c) => { let q = c.createLinearGradient(0, FELL, 0, h); q.addColorStop(0, 'rgba(6,12,30,.34)'); q.addColorStop(.07, 'rgba(6,12,30,0)'); q.addColorStop(.74, 'rgba(255,250,235,.04)'); q.addColorStop(.84, 'rgba(255,250,235,.12)'); q.addColorStop(1, 'rgba(4,8,22,.78)'); c.fillStyle = q; c.fillRect(0, FELL, w, h - FELL); q = c.createLinearGradient(0, 0, w, 0); q.addColorStop(0, 'rgba(4,8,22,.2)'); q.addColorStop(.3, 'rgba(4,8,22,0)'); q.addColorStop(1, 'rgba(4,8,22,.16)'); c.fillStyle = q; c.fillRect(0, FELL, w, h - FELL); });
+    const warp = sprite(w, FELL + 2, dpr, (c) => { c.fillStyle = '#e4dac4'; c.fillRect(0, 0, w, FELL + 2); const q = c.createLinearGradient(0, 0, 0, FELL); q.addColorStop(0, 'rgba(90,70,40,.3)'); q.addColorStop(.4, 'rgba(90,70,40,0)'); q.addColorStop(1, 'rgba(50,40,30,.3)'); c.fillStyle = q; c.fillRect(0, 0, w, FELL + 2); const r = rng(3); for (let i = 0; i < NC; i++){ const x = i * CW + 1; c.strokeStyle = i % 2 ? 'rgba(33,54,96,.92)' : 'rgba(58,84,132,.85)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x + (r() - .5) * .6, 0); c.lineTo(x, FELL + 2); c.stroke(); } });
+    const up = sprite(w, FELL + 2, dpr, (c) => { for (let i = 0; i < NC; i += 2){ c.fillStyle = 'rgba(33,54,96,.95)'; c.fillRect(i * CW + .2, 0, 1.6, FELL + 2); } });
+    // 押し下げられていく糸。k=0 が今の波、k=1 で平らになって布に入る
+    const keys = ['base', 'pale', 'deep', 'red'];
+    const yarn = (t, k, wd) => { const a = AMP * Math.pow(1 - k, 1.6), y = lerp(YB, FELL, Math.pow(k, .8)), P = { base:[], pale:[], deep:[], red:[] }; let last = '', px = 0, py = 0; for (let x = -4; x <= w + 4; x += 4){ const u = wave(x, t), yy = y - u * a, key = u > .26 ? (red(x, t) ? 'red' : 'pale') : u < -.3 ? 'deep' : 'base'; if (x > -4) P[key].push(px, py, x, yy); px = x; py = yy; }
+      const go = (dy, lw, col) => { g.lineWidth = lw; for (const q of keys){ if (!P[q].length) continue; g.strokeStyle = col ? col : `rgb(${COL[q]})`; g.beginPath(); const L = P[q]; for (let i = 0; i < L.length; i += 4){ if (i === 0 || L[i] !== L[i - 2]) g.moveTo(L[i], L[i + 1] + dy); g.lineTo(L[i + 2], L[i + 3] + dy); } g.stroke(); } };
+      g.lineCap = 'round'; g.lineJoin = 'round'; go(wd * .45, wd, 'rgba(20,18,30,.28)'); go(0, wd); go(-wd * .22, wd * .28, 'rgba(255,255,255,.3)'); };
+    S.sim = (dt) => { tm += dt; const n = Math.floor(tm * RATE); while (done < n){ done++; weave(done / RATE - YN / RATE); } };
+    S.frame = () => { const f = tm * RATE - done, t0 = tm;
+      g.imageSmoothingEnabled = false; const y0 = FELL - RH + f * RH, a = NR - head; g.drawImage(cl, 0, head, NC, a, 0, y0, NC * CW, a * RH); if (head) g.drawImage(cl, 0, 0, NC, head, 0, y0 + a * RH, NC * CW, head * RH); g.imageSmoothingEnabled = true;
+      g.save(); g.beginPath(); g.rect(0, FELL, w, h - FELL); g.clip(); g.translate(0, y0 + (count % 2) * RH); g.fillStyle = pat; g.fillRect(0, -RH * 2, w, h - FELL + RH * 4); g.restore(); g.drawImage(light, 0, 0, w, h);
+      g.drawImage(warp, 0, 0, w, FELL + 2); for (let i = YN - 1; i > 0; i--) yarn((done - i) / RATE, (i + f) / YN > 1 ? 1 : (i + f) / YN, 3.4); g.globalAlpha = .55; g.drawImage(up, 0, 0, w, FELL + 2); g.globalAlpha = 1; yarn(t0, 0, 7);
+      // 赤い山のうち、画面の真ん中に近い1つに しるしを付け、束の中のどこにいるかで文を決める
+      let best = null; const n0 = Math.floor(ph(0, t0) / TAU), n1 = Math.ceil(ph(w, t0) / TAU); for (let n = n0; n <= n1; n++) if (mod(n, EV) === 2){ const x = (n * TAU + OM * t0) / K, e = env(x, t0); if (e > .1 && x > 20 && x < w - 20){ const sc = n === cur ? -999 : Math.abs(x - w * .5) + (x - CG * t0 > 0 && mod(x - CG * t0 - w * .46 + GAP / 2, GAP) > GAP / 2 ? 260 : 0); if (!best || sc < best.sc) best = { n, x, e, sc }; } }
+      cur = best ? best.n : null; if (!best) say('山は、束の2倍の速さで進む'); if (best){ const d = mod(best.x - CG * t0 - w * .46 + GAP / 2, GAP) - GAP / 2, y = YB - best.e * AMP - 13; g.fillStyle = '#b5311d'; g.beginPath(); g.moveTo(best.x, y + 5); g.lineTo(best.x - 7, y - 7); g.lineTo(best.x + 7, y - 7); g.fill(); say(d < -SIG * .55 ? '赤い山が、束のうしろで生まれる' : d < SIG * .55 ? '真ん中で高くなり、前へ追いこす' : '束の前のはしで、消えていく'); } };
+  }, { still:4, cls:'mx-s-wave-cloth', bg:'#22385f', label:'波の形の糸が上から1本ずつ織られ、太い帯と細かいしまがななめに走る藍色の布になる' }),
+  recipe:[['速さ', '束は毎秒34px、山は毎秒68px（ちょうど2倍）'], ['波', '山の間隔50px。束の太さは74px（釣り鐘の形）。束は430pxおき'], ['織る速さ', '1秒に12本。糸1本は4px。布に見えているのは、約6秒前まで'], ['染め', '山は白 #eee5cf、谷は濃い藍 #0f1b36、地は藍 #223862。6つに1つの山を赤 #cd3f28 に染める'], ['金の線', '束の真ん中の道'], ['かすれ', '糸ごとに、染める場所を±4pxずらす']],
+  reduce:'帯としまが見える布の1枚で止めます。',
+  prompt:`波の「束」と「山」の速さのちがいを、藍色の絣（かすり）の布が織られていく絵で見せてください。Canvas 2D で作ります。
+・波は、山の間隔50px、束の太さ74px（釣り鐘の形）。高さは 釣り鐘(x − 34t) × cos(2π(x − 68t)/50)。束は毎秒34px、山はその2倍の毎秒68pxで右へ進む。束を430pxおきに並べる。
+・いちばん上に、今の波の形をした太さ7pxの糸を1本置く。1秒に12回、その時刻の波を1本のよこ糸に染めて、下へ押しつけ、平らにしながら布に足す。布は下へ送られ、下のはしで棒に巻き取られて暗くなる。
+・染めの色：波の高い所は生成り #eee5cf、低い所は濃い藍 #0f1b36、波のない所は藍 #223862。境目は糸ごとに±4pxずらして、絣のようにかすれさせる。糸1本は4pxで、たて糸とよこ糸が市松に上へ出る織り目を重ねる。
+・6つに1つの山だけを赤 #cd3f28 に染める。赤い線は、束の帯のうしろから入り、真ん中を通って、前へ抜ける。束の真ん中の道は、細い金色の線で織る。
+・今の糸の上で、赤い山に小さな三角のしるしを付ける。左上の文は、その山が束のどこにいるか（うしろ・真ん中・前）で変える。
+・グラフの軸や数字は出さない。布の美しさを主役にする。`,
+  code:`const packet = (x, t) => Math.exp(-((x - 34 * t) ** 2) / (2 * 74 ** 2));
+const height = (x, t) => packet(x, t) * Math.cos(2 * PI * (x - 68 * t) / 50);
+// 1秒に12回、今の波を1本の糸にして織りこむ
+function weave(t){
+  for (let i = 0; i < threads; i++) row[i] = dye(height(i * 4 + fray(), t));
+  top = (top - 1 + rows) % rows;      // いちばん古い糸の場所へ上書きする
+  cloth.putImageData(row, 0, top);
+}` });
+
 TABS.push({ id:'wave', label:'波と干渉', icon:'◎',
   intro:'広がる波、重なる波、追いつく波。<b>動いている物の中に、動かない形が現れる</b>のが、波のおもしろさです。模様をまねたのではなく、波を足したり解いたりした計算から描いています。紙・水・金属・布・写真と、描き方は1件ごとに変えました。',
   sections:[{ title:'波と干渉', layout:'cards lg', items }] });
@@ -265,5 +317,6 @@ VD.annotate(TABS, {
   '船の波のくさび：速さがちがっても同じ角度':{ source:[['Ship Wakes（テキサス大学 Fitzpatrick の流体力学の講義。くさびの角度と、波の形の式。英語）', 'https://farside.ph.utexas.edu/teaching/336L/Fluid/node152.html'], ['Kelvin wake pattern（Wikipedia。19.47度と、速い船での例外。英語）', 'https://en.wikipedia.org/wiki/Kelvin_wake_pattern']], checked:day, verify:'片側19.47度で、角度が船の速さで変わらないことは資料のとおりです。成り立つのは、水が深く、船の大きさに対して速すぎない時です。とても速い船では、もっと細いVに見えることがあります。船は1つの点として計算し、波の高さと色は見本用に強くしました。' },
   '水の底の光の網：波が虫めがねになる':{ source:[['Caustic (optics)（Wikipedia。曲がった面で曲げられた光が集まってできる線。英語）', 'https://en.wikipedia.org/wiki/Caustic_(optics)'], ['Light Patterns: Caustics（Atmospheric Optics。ふくらんだ所で光が集まるしくみ。英語）', 'https://atoptics.co.uk/blog/light-patterns-caustics/']], checked:day, verify:'ふくらんだ面を通った光が集まり、集まった所のふちが明るい線になることは資料のとおりです。水の曲げる強さは 1.33 として計算しました。水面の波は6つの波を足した物で、波どうしの影響や、底からはね返った光は入れていません。' },
   '楕円の皿：散った輪が、もう一点に集まる':{ source:[['Reflection in Ellipse（Cut-the-Knot。片方の焦点から出た線が、もう一方へはね返る証明。英語）', 'https://www.cut-the-knot.org/Curriculum/Geometry/ReflectionInEllipse.shtml']], checked:day, verify:'2つの焦点までの距離の合計がどこでも同じで、片方から出た線がもう一方へ向かうことは資料のとおりです。「同時に着く」は、そこから導けることです（道のりと速さが同じなので）。波は、速さが長さで変わらない、かんたんな式で解いています。本物の水銀では細かい波ほど速く、輪の形は少し変わります。玉のはね上がりは強めました。本物の水銀は毒なので、まねをしないでください。' },
+  '波の束を織る：山は束の2倍の速さで抜ける':{ source:[['Dispersion (water waves)（Wikipedia。深い水では束の速さが山の半分になり、新しい山が束のうしろで生まれて前で消える。英語）', 'https://en.wikipedia.org/wiki/Dispersion_(water_waves)']], checked:day, verify:'2倍という比と、山がうしろで生まれて前で消えることは、深い水の波についての資料のとおりです。音のように、束と山が同じ速さの波もあります。本物の水の束は進むうちに少しずつ広がりますが、見本では形を変えずに進めています。速さと色は見本用です。' },
 });
 })();
