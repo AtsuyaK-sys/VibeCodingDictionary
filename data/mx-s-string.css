@@ -9,3 +9,4 @@
 .mx-s-string-snd{ min-height:32px; padding:4px 14px; font:700 12px var(--font); color:var(--text); background:transparent; border:1px solid var(--border-strong); border-radius:7px; cursor:pointer; }
 .mx-s-string-snd[aria-pressed=true]{ background:var(--text); color:var(--surface); border-color:var(--text); }
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-string-bell){ --stage-h:600px !important; } }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-string-drum){ --stage-h:500px !important; } }

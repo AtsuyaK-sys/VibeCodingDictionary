@@ -414,6 +414,76 @@ const rim = (a, t) => .72 * Math.exp(-t / 8.5) *
 const loud = (a, t) => .72 * Math.exp(-t / 8.5) * Math.sqrt(p(a) ** 2 + r(a) ** 2
   + 2 * p(a) * r(a) * Math.cos(2 * Math.PI * (f2 - f1) * t));` });
 
+/* ---------- 7. 太鼓の皮（3D） ---------- 皮を84×84のます目に分け、となりに引かれる力だけで波を解く */
+items.push({ name:'太鼓の皮：へこみが広がり、反対側に集まる', en:'Drum Skin Wave', h:460, wide:true, tags:['3D', '膜', '波がはね返る', '触って鳴らす'],
+  desc:'太鼓を打った直後の皮を、大きく引きのばしました。打った所のへこみは輪になって広がり、<b>ふちで裏返り、打った所の反対側に集まってもう一度ふくらみます</b>。まん中を打つと、皮全体がいっしょに空気を押すので早く止まり、ふちの近くを打つと長く残ります。皮を押すと、その場所を打てます。1点の操作が全体へ伝わって返ってくる、手ごたえの表現に使えます。',
+  init:(el) => { let st, api = null; const off = MX.view3(el, (S) => {
+    const { T, w, h } = S, nar = w < 600, n = 84, C = 1.3, DX = 2.04 / (n - 1), R0 = 1.5; S.sun.shadow.mapSize.set(1024, 1024);
+    if (nar){ S.cam.position.set(0, 6.6, 6.0); S.cam.fov = 36; S.cam.lookAt(0, -.95, 0); S.cam.updateProjectionMatrix(); }
+    let u = new Float32Array(n * n), p = new Float32Array(n * n); const vel = new Float32Array(n * n), mask = new Uint8Array(n * n), inside = []; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++){ const x = -1.02 + i * DX, y = -1.02 + j * DX; if (x * x + y * y < .995){ mask[j * n + i] = 1; inside.push(j * n + i); } }
+    const smp = (a, x, y) => { const X = clamp((x + 1.02) / DX, 0, n - 1.001), Y = clamp((y + 1.02) / DX, 0, n - 1.001), i = X | 0, j = Y | 0, fx = X - i, fy = Y - j, o = j * n + i; return (a[o] * (1 - fx) + a[o + 1] * fx) * (1 - fy) + (a[o + n] * (1 - fx) + a[o + n + 1] * fx) * fy; };
+    // 台と胴
+    const bg = new T.Color('#33232d'); S.scene.background = bg; S.scene.fog = new T.Fog(bg, 9, 20); const fl = S.add(new T.PlaneGeometry(50, 50), S.mat('#3b2833', .85)); fl.rotation.x = -PI / 2; fl.position.y = -2.1; fl.castShadow = false;
+    const body = [[1.52, -.02], [1.6, -.12], [1.68, -.45], [1.76, -.95], [1.74, -1.45], [1.6, -2.1]].map(([x, y]) => new T.Vector2(x, y)), lac = new T.MeshPhysicalMaterial({ color:0xa3201a, roughness:.34, clearcoat:.9, clearcoatRoughness:.18 }), curve = new T.SplineCurve(body); S.add(new T.LatheGeometry(curve.getPoints(40).reverse(), 96), lac);
+    const hide = S.mat('#e8d6b2', .8), skirt = S.add(new T.LatheGeometry([[1.5, .03], [1.56, .02], [1.61, -.05], [1.665, -.32], [1.672, -.34]].reverse().map(([x, y]) => new T.Vector2(x, y)), 96), hide); skirt.material = new T.MeshStandardMaterial({ color:0xe8d6b2, roughness:.8, side:T.DoubleSide });
+    const NR = 44, stud = new T.InstancedMesh(new T.SphereGeometry(.062, 16, 10), new T.MeshStandardMaterial({ color:0x17120f, roughness:.32, metalness:.7 }), NR * 2), M = new T.Matrix4(); for (let i = 0; i < NR * 2; i++){ const a = (i % NR + (i >= NR ? .5 : 0)) / NR * TAU, r = i >= NR ? 1.665 : 1.635, y = i >= NR ? -.24 : -.12; stud.setMatrixAt(i, M.makeTranslation(Math.cos(a) * r, y, Math.sin(a) * r)); } stud.castShadow = true; S.scene.add(stud);
+    for (const s of [-1, 1]){ const k = S.add(new T.TorusGeometry(.2, .035, 12, 40), S.mat('#17120f', .35, .7)); k.position.set(s * 1.86, -1.0, .1); k.rotation.y = PI / 2 - s * .15; }
+    // 皮：円の網。高さで色が変わり、等しい高さに細い線が出る
+    const RI = 46, SE = 132, NV = RI * SE + 1, pos = new Float32Array(NV * 3), nor = new Float32Array(NV * 3), hh = new Float32Array(NV), idx = [], xy = new Float32Array(NV * 2); for (let r = 0; r < RI; r++) for (let s = 0; s < SE; s++){ const o = 1 + r * SE + s, q = (r + 1) / RI, a = s / SE * TAU; xy[o * 2] = Math.cos(a) * q; xy[o * 2 + 1] = Math.sin(a) * q; const s1 = (s + 1) % SE; if (r === 0) idx.push(0, 1 + s1, 1 + s); else { const A = 1 + (r - 1) * SE + s, B = 1 + (r - 1) * SE + s1, D = 1 + r * SE + s, E = 1 + r * SE + s1; idx.push(A, B, D, B, E, D); } }
+    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.BufferAttribute(nor, 3)); geo.setAttribute('aH', new T.BufferAttribute(hh, 1)); geo.setIndex(idx);
+    const skinM = new T.MeshStandardMaterial({ color:0xffffff, roughness:.62, side:T.DoubleSide }); skinM.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aH; varying float vH;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvH = aH;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vH;').replace('#include <color_fragment>', `#include <color_fragment>
+      vec3 base = vec3(.86, .73, .5), up = vec3(.86, .13, .035), dn = vec3(.02, .13, .36); float a = clamp(abs(vH) * 1.8, 0., 1.); a = a * (2. - a);
+      diffuseColor.rgb = mix(base, vH > 0. ? up : dn, a); float k = vH * 9. + .5, fw = fwidth(k), l = 1. - smoothstep(.6, 1.5, abs(fract(k - .5) - .5) / max(fw, 1e-4)); diffuseColor.rgb *= 1. - .5 * l * smoothstep(.004, .02, fw) * step(.05, abs(vH));`); };
+    const skin = S.add(geo, skinM); skin.frustumCulled = false; skin.position.y = .03;
+    const ring = S.add(new T.TorusGeometry(R0 + .005, .035, 10, 96), hide); ring.rotation.x = PI / 2; ring.position.y = .02;
+    // ばち
+    const bachi = S.group(), stick = new T.LatheGeometry([[0, 0], [.05, .012], [.085, .05], [.1, .12], [.105, 1.2], [.1, 2.45], [.07, 2.55], [0, 2.57]].map(([x, y]) => new T.Vector2(x, y)), 32), bm = S.add(stick, new T.MeshStandardMaterial({ color:0xd9b27c, roughness:.5 }), bachi); bm.rotation.set(.62, 0, -.66);
+    const spots = [[.52, .12], [0, 0], [-.34, .5]], MAX = .3; let hit = { x:.52, y:.12, t:-9 }, plan = null, age = 9, idxS = 0, e0 = 1, energy = 0, peak = [0, 0, 0], prev = [], log = [], bx = .52, by = .12, lift = 1;
+    const queue = (x, y, d) => { plan = { x, y, t:d }; }; const strike = (x, y) => { if (log.length > 12) prev = [log, ...prev].slice(0, 1); log = []; hit = { x, y }; age = 0; };
+    const step = (dt) => { const sub = 2, hs = dt / sub, k = (C * hs / DX) ** 2; for (let q = 0; q < sub; q++){
+        if (age < .11){ const f = Math.sin(age / .11 * PI) * hs; for (const o of inside){ const x = -1.02 + (o % n) * DX - hit.x, y = -1.02 + ((o / n) | 0) * DX - hit.y, d = (x * x + y * y) / .024; if (d < 7) vel[o] -= 440 * f * Math.exp(-d); } }
+        let mean = 0; for (const o of inside) mean += vel[o]; mean /= inside.length;
+        for (const o of inside){ const L = u[o - 1] + u[o + 1] + u[o - n] + u[o + n] - 4 * u[o]; vel[o] += C * C / (DX * DX) * L * hs - (vel[o] * .55 + mean * 3.4) * hs; }  // 平均の速さ＝空気を押す分。皮全体がそろうほど早く弱る
+        for (const o of inside) u[o] += vel[o] * hs;
+        if (q === 0) for (const o of inside){ const L = vel[o - 1] + vel[o + 1] + vel[o - n] + vel[o + n] - 4 * vel[o]; p[o] = L; } if (q === 0) for (const o of inside) vel[o] += p[o] * .018; age += hs; }
+      let E = 0, m = 0, mo = 0; for (const o of inside){ const a = Math.abs(u[o]); E += vel[o] * vel[o]; if (a > m){ m = a; mo = o; } } energy = Math.sqrt(E / inside.length); peak = [m * Math.sign(u[mo]), -1.02 + (mo % n) * DX, -1.02 + ((mo / n) | 0) * DX]; };
+    let clock = 0, wait = 6.2, tick = 0;
+    S.sim = (dt) => { wait -= dt; if (plan){ plan.t -= dt; if (plan.t <= 0){ strike(plan.x, plan.y); plan = null; wait = 6.6; } } else if (wait <= .42){ const m = st ? st.m : 0; idxS = m === 0 ? (idxS + 1) % 3 : m === 1 ? 1 : 2; const [x, y] = m === 2 ? [.62 * Math.cos(tick * 2.1), .62 * Math.sin(tick * 2.1)] : spots[idxS]; tick++; queue(x, y, .4); }
+      step(dt); if (age < 6.4 && (log.length === 0 || age > log.length * .06)) log.push(energy); };
+    api = { hit:(m) => { const [x, y] = m === 1 ? [0, 0] : m === 2 ? [.62, 0] : spots[0]; queue(x, y, .2); } };
+    S.box.style.cursor = 'pointer'; const ray = new T.Raycaster(), pl = new T.Plane(new T.Vector3(0, 1, 0), -.03), hp = new T.Vector3(); let hits = 0;
+    strike(.52, .12); for (let i = 0; i < 26; i++) S.sim(1 / 60);
+    S.frame = (dt, t) => {
+      if (S.ptr.hit !== hits){ hits = S.ptr.hit; ray.setFromCamera(new T.Vector2(S.ptr.x, S.ptr.y), S.cam); if (ray.ray.intersectPlane(pl, hp)){ const x = hp.x / R0, y = hp.z / R0; if (x * x + y * y < .9) queue(x, y, .16); } }
+      const amp = MAX * R0 * 1.0, e = 1 / RI; for (let o = 0; o < NV; o++){ const x = xy[o * 2], y = xy[o * 2 + 1], H = smp(u, x, y), gx = (smp(u, x + e, y) - smp(u, x - e, y)) / (2 * e) * amp / R0, gy = (smp(u, x, y + e) - smp(u, x, y - e)) / (2 * e) * amp / R0, l = 1 / Math.hypot(gx, 1, gy), q = o * 3; pos[q] = x * R0; pos[q + 1] = H * amp; pos[q + 2] = y * R0; nor[q] = -gx * l; nor[q + 1] = l; nor[q + 2] = -gy * l; hh[o] = H; }
+      geo.attributes.position.needsUpdate = geo.attributes.normal.needsUpdate = geo.attributes.aH.needsUpdate = true;
+      // ばちの高さ：打つ前は落ちてきて、当たると皮に押し返される
+      const tx = plan ? plan.x : hit.x, ty = plan ? plan.y : hit.y, up = plan ? Math.pow(clamp(plan.t / .4), .8) * 1.25 : age < .11 ? 0 : 1.25 * ease.outCubic(inv(.11, .75, age)), sink = age < .16 && !plan ? smp(u, hit.x, hit.y) * amp : 0; bx = plan ? lerp(tx, bx, clamp(plan.t / .4) > .75 ? .86 : .3) : tx; by = plan ? lerp(ty, by, clamp(plan.t / .4) > .75 ? .86 : .3) : ty;
+      bachi.position.set(bx * R0 + up * .55, .06 + sink + up, by * R0 + up * .45); };
+    S.after = (c, pw) => { const k = pw / w; c.save(); c.scale(k, k); const r = Math.hypot(hit.x, hit.y), dot = r > .05 ? (peak[1] * hit.x + peak[2] * hit.y) / r : 0, edge = (1 - r) / C + .06;
+      const s = age < .12 ? 'ばちが当たる' : age < edge ? 'へこみが、輪になって広がる' : r < .05 ? (energy > .9 ? '全体が、いっしょに上下する' : 'まん中打ちは、早く止まる') : dot < -.2 && age < 2.8 && Math.abs(peak[0]) > .34 ? (peak[0] > 0 ? '反対側に集まって、ふくらむ' : '反対側が、深く沈む') : age < 1.5 ? 'ふちで裏返って、戻る' : energy > .6 ? 'ふちの近くは、長く残る' : 'ゆれが消えていく';
+      say(c, nar, s, '#f8ead0'); const gw = nar ? w - 28 : 214, gh = nar ? 46 : 74, x0 = nar ? 14 : w - gw - 26, y0 = h - gh - (nar ? 14 : 24); c.font = `700 12px ${FONT}`; c.textBaseline = 'alphabetic'; c.fillStyle = '#f0dcc0'; c.fillText('ゆれの強さ（打ってから6秒）', x0, y0 - 8); c.strokeStyle = 'rgba(248,234,208,.45)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x0, y0 + gh); c.lineTo(x0 + gw, y0 + gh); c.stroke();
+      const line = (L, col, wd) => { c.strokeStyle = col; c.lineWidth = wd; c.lineJoin = 'round'; c.beginPath(); L.forEach((v, i) => c.lineTo(x0 + gw * i / 106, y0 + gh - gh * Math.min(1, v / 4.4))); c.stroke(); }; prev.forEach(L => line(L, 'rgba(248,234,208,.4)', 1.5)); line(log, '#ff7a4a', 2.6); c.restore(); };
+  }, { cam:[0, 5.0, 4.8], target:[0, -.3, 0], fov:28, env:.5, sun:3.2, sunColor:0xffe9cc, sunAt:[-4.5, 5, -2], shadow:4.5, orbit:false, fit:1, still:1.2, bg:'#33232d', label:'赤い太鼓を上から見た3D。打たれた皮のへこみが輪になって広がり、反対側でふくらむ', cls:'mx-s-string-drum' });
+    st = MX.panel(el, [['m', '打つ所', ['おまかせ', 'まん中', 'ふちの近く'], 0]], (s) => api && api.hit(s.m)); return off; },
+  recipe:[['波の速さ', '皮のさしわたしを約1.5秒で渡る（本物の太鼓では1000分の数秒。目で追える遅さにした）'], ['皮の計算', '84×84のます目。1ますごとに「上下左右の高さの合計 − 自分×4」で引っぱる力を出し、1/120秒ずつ進める'], ['弱まり方', '全体の速さの平均が大きいほど強くブレーキをかける（空気を押す分）。だから、まん中打ちは早く止まる'], ['打つ時間', '0.11秒。次の一打まで6.6秒。ばちは0.75秒で元の高さへ戻る'], ['色', '平らな皮 生成り・へこみ 藍・ふくらみ 朱。高さ9分の1ごとに細い線。胴 #a3201a・背景 #33232d']],
+  reduce:'反対側に集まりはじめた、模様のはっきりした1枚で止めます。',
+  prompt:`太鼓を打った直後の皮の波を、three.js の3Dのスローモーションで作ってください。
+・場面：濃い小豆色 #33232d の部屋。赤い漆の胴 #a3201a、黒い鉄のびょうが2列、生成りの皮の太鼓を、斜め上（約45°）から見る。左奥からの光で皮の起伏に陰を付ける。木のばちが右上から打ち、すぐにはね返る。
+・皮の動きは、形を決め打ちせずに波の計算で出す：84×84のます目に高さ u と速さ v を持ち、円の外は0に固定する。毎回 v += c²・(上下左右の u の合計 − 4u)÷ます目² ・dt、u += v・dt。速さ c は、皮のさしわたしを約1.5秒で渡る値。1/120秒ずつ進める。
+・打つ：打った所を中心に、直径の約15%の範囲へ、0.11秒だけ下向きの力を加える。
+・弱まり：v に 0.55 のブレーキ、さらに「皮全体の v の平均」に 3.4 のブレーキをかける。まん中打ちは早く止まり、ふちの近くを打つと長く残る。
+・見せ方：高さを皮の半径の約0.3倍に大きくして、円形の網（46×132）に写す。へこみは藍、ふくらみは朱、平らな所は生成り。同じ高さの所に細い線を引き、地図のように見せる。
+・見せ場は、へこみが輪で広がる → ふちで裏返る → 反対側に集まってふくらむ、の順。字幕は、いちばん高い（低い）所の位置から決める。
+・皮を押すと、その場所を打てる。「まん中」「ふちの近く」のボタンも付ける。下に、打ってからのゆれの強さの線を出し、前の一打をうすく残して比べる。`,
+  code:`for (const o of inside){                       // 皮の内側のます目だけ
+  const pull = u[o - 1] + u[o + 1] + u[o - n] + u[o + n] - 4 * u[o];
+  v[o] += (c * c / (dx * dx) * pull - .55 * v[o] - 3.4 * mean) * dt;
+}                                               // mean：皮全体の速さの平均（空気を押す分）
+for (const o of inside) u[o] += v[o] * dt;      // ふちの外はいつも0 → 波は裏返って戻る
+// 打つ：0.11秒だけ、打った所のまわりを下へ押す
+v[o] -= force * Math.exp(-dist2 / .024) * dt;` });
+
 TABS.push({ id:'string', label:'弦と振動', icon:'〰',
   intro:'張った物、つるした物、たたいた物のゆれを集めました。',
   sections:[{ title:'ゆれを見る', layout:'cards lg', items }] });
