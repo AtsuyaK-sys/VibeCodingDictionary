@@ -2,10 +2,10 @@
 .stage-inner:has(> .mx-m-ui){ display:block; }
 .mx-m-ui{ position:absolute; inset:0; display:flex; flex-direction:column; text-align:left; --fs:"Noto Sans JP","Yu Gothic UI","Hiragino Sans",sans-serif; --mo:"JetBrains Mono",Consolas,monospace; --mi:"Yu Mincho","Hiragino Mincho ProN","YuMincho",serif; }
 .mx-m-ui-app{ position:relative; flex:1; min-height:0; overflow:hidden; font-family:var(--fs); font-size:14px; line-height:1.5; font-variant-numeric:tabular-nums; }
-.mx-m-ui-app p, .mx-m-ui-app ul, .mx-m-ui-app ol{ margin:0; padding:0; list-style:none; }
+.mx-m-ui-app p, .mx-m-ui-app ul, .mx-m-ui-app ol{ margin:0; padding:0; list-style:none; word-break:auto-phrase; }
 .mx-m-ui-app button{ font:inherit; color:inherit; background:none; border:0; border-radius:0; padding:0; margin:0; cursor:pointer; text-align:inherit; touch-action:manipulation; }
 .mx-m-ui-bar{ display:flex; align-items:center; justify-content:space-between; gap:10px; height:34px; padding:0 12px; font:500 12px/1.3 var(--font); color:var(--muted); background:var(--surface); border-top:1px solid var(--border); }
-.mx-m-ui-bar span{ min-width:0; }
+.mx-m-ui-bar span{ min-width:0; word-break:auto-phrase; }
 .mx-m-ui-bar button{ flex:none; min-height:26px; padding:2px 10px; font:600 12px var(--font); color:var(--text); background:none; border:1px solid var(--border-strong); border-radius:6px; cursor:pointer; }
 .mx-m-ui-ghost{ position:absolute; left:-13px; top:-13px; width:26px; height:26px; border-radius:50%; background:rgba(255,255,255,.55); border:2px solid rgba(20,22,28,.8); opacity:0; pointer-events:none; z-index:20; }
 .mx-m-ui-live{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
@@ -143,8 +143,8 @@
 
 /* 7. 掛け金：黄土の壁・青緑のほうろう・真ちゅう */
 .mx-m-ui-latch .mx-m-ui-app{ display:grid; grid-template-columns:minmax(0,1fr) 340px; background:#d9a441; color:#13313a; }
-.mx-m-ui-latch .cab{ position:relative; margin:22px 0 22px 34px; padding:8px 44px 8px 10px; background:#0f2b33; box-shadow:0 16px 24px rgba(70,42,0,.38); }
-.mx-m-ui-latch .cab ul{ position:relative; height:100%; } .mx-m-ui-latch .cab li{ position:absolute; left:0; right:0; top:0; height:20%; padding:3px 0; }
+.mx-m-ui-latch .cab{ position:relative; margin:22px 0 22px 34px; background:#0f2b33; box-shadow:0 16px 24px rgba(70,42,0,.38); }
+.mx-m-ui-latch .cab ul{ position:absolute; inset:8px 44px 8px 10px; } .mx-m-ui-latch .cab li{ position:absolute; left:0; right:0; top:0; height:20%; padding:3px 0; }
 .mx-m-ui-latch .cab button{ position:relative; display:grid; grid-template-columns:minmax(0,1fr) 34px 66px; align-items:center; gap:12px; width:100%; height:100%; padding:0 0 0 20px; background:linear-gradient(#2f6673,#24535f); box-shadow:inset 0 1px 0 #5b929e, inset 0 -2px 0 #163e48, 0 calc(var(--z,0)*16px) calc(var(--z,0)*22px) rgba(0,0,0,.55); cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; }
 .mx-m-ui-latch .cab button:active{ cursor:grabbing; }
 .mx-m-ui-latch .card{ justify-self:start; display:flex; align-items:baseline; gap:12px; min-width:0; padding:5px 14px 6px; color:#2b2416; background:#f6ecd4; border:3px solid #b98a33; border-color:#e0b662 #a87a28 #8f661e #cfa24c; box-shadow:0 1px 2px rgba(0,0,0,.5), inset 0 1px 3px rgba(80,50,0,.35); }
@@ -194,14 +194,14 @@
   .mx-m-ui-hydro dl{ padding:12px 30px; } .mx-m-ui-hydro dl > div{ grid-template-columns:62px 1fr 74px; gap:8px; } .mx-m-ui-hydro dt{ font-size:12px; } .mx-m-ui-hydro dd.v{ font-size:12px; } .mx-m-ui-hydro .rod{ width:9px; } .mx-m-ui-hydro .rod.l{ left:10px; } .mx-m-ui-hydro .rod.r{ right:10px; } .mx-m-ui-hydro .rod::before{ left:-4px; right:-4px; } .mx-m-ui-hydro .rod::after{ left:-5px; right:-5px; }
   .mx-m-ui-hydro .tr{ position:relative; } .mx-m-ui-hydro .p{ position:absolute; right:0; top:-9px; } .mx-m-ui-hydro .p b{ font-size:28px; } .mx-m-ui-hydro canvas{ margin-top:12px; } .mx-m-ui-hydro .sq{ margin-top:6px; }
 
-  .mx-m-ui-press .mx-m-ui-app{ grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; } .mx-m-ui-press .paper{ margin:0 20px; } .mx-m-ui-press .rl{ left:6px; right:6px; } .mx-m-ui-press .sto{ padding:0 10px; } .mx-m-ui-press .gut{ padding:0 10px; } .mx-m-ui-press .sto a{ grid-template-columns:28px minmax(0,1fr); gap:8px; } .mx-m-ui-press .sto b{ font-size:15px; }
+  .mx-m-ui-press .mx-m-ui-app{ grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; } .mx-m-ui-press .paper{ margin:0 20px; } .mx-m-ui-press .rl{ left:6px; right:6px; } .mx-m-ui-press .sto{ padding:0 10px; } .mx-m-ui-press .gut{ padding:0 48px 0 10px; } .mx-m-ui-press .sto a{ grid-template-columns:28px minmax(0,1fr); gap:8px; } .mx-m-ui-press .sto b{ font-size:15px; }
   .mx-m-ui-press .desk{ grid-area:2/1; padding:12px 18px 14px; display:grid; grid-template-columns:1fr 84px; background:#f7cf1d; z-index:1; } .mx-m-ui-press .ttl{ font-size:20px; } .mx-m-ui-press .ttl b{ font-size:36px; } .mx-m-ui-press .reg{ grid-area:1/2/4/3; width:84px; margin:0; } .mx-m-ui-press .rs{ margin:0 0 10px; } .mx-m-ui-press .run{ grid-column:1/-1; }
 
-  .mx-m-ui-latch .mx-m-ui-app{ grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; } .mx-m-ui-latch .cab{ margin:14px 12px 0 18px; padding:6px 34px 6px 6px; } .mx-m-ui-latch .cab button{ grid-template-columns:minmax(0,1fr) 20px 50px; gap:6px; padding-left:8px; } .mx-m-ui-latch .card{ flex-direction:column; gap:0; padding:2px 8px 3px; } .mx-m-ui-latch .card b{ font-size:14px; line-height:1.3; } .mx-m-ui-latch .card em{ font-size:12px; line-height:1.2; } .mx-m-ui-latch .no{ font-size:21px; } .mx-m-ui-latch .plate{ width:48px; } .mx-m-ui-latch .turn{ left:10px; } .mx-m-ui-latch .post{ width:32px; }
+  .mx-m-ui-latch .mx-m-ui-app{ grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; } .mx-m-ui-latch .cab{ margin:14px 12px 0 18px; } .mx-m-ui-latch .cab ul{ inset:6px 34px 6px 6px; } .mx-m-ui-latch .cab button{ grid-template-columns:minmax(0,1fr) 20px 50px; gap:6px; padding-left:8px; } .mx-m-ui-latch .card{ flex-direction:column; gap:0; padding:2px 8px 3px; } .mx-m-ui-latch .card b{ font-size:14px; line-height:1.3; } .mx-m-ui-latch .card em{ font-size:12px; line-height:1.2; } .mx-m-ui-latch .no{ font-size:21px; } .mx-m-ui-latch .plate{ width:48px; } .mx-m-ui-latch .turn{ left:10px; } .mx-m-ui-latch .post{ width:32px; }
   .mx-m-ui-latch .map{ padding:12px 18px; display:grid; grid-template-columns:1fr 160px; } .mx-m-ui-latch .ttl{ font-size:20px; } .mx-m-ui-latch svg{ grid-area:1/2/4/3; margin:0; } .mx-m-ui-latch .len b{ font-size:30px; }
 
   .mx-m-ui-points .hd2{ padding:14px 44px 4px 16px; } .mx-m-ui-points .ttl{ font-size:18px; } .mx-m-ui-points .yard{ grid-template-columns:minmax(0,1fr) 122px; padding-right:12px; } .mx-m-ui-points text{ font-size:12px; } .mx-m-ui-points .dest button{ flex-direction:column; gap:0; padding:7px 9px; border-width:2px; } .mx-m-ui-points .dest b{ font-size:15px; line-height:1.35; } .mx-m-ui-points .dest span{ font-size:12px; }
-  .mx-m-ui-points .pan{ grid-template-columns:minmax(0,1fr); gap:10px; padding:12px 16px 14px; } .mx-m-ui-points dl{ gap:16px; } .mx-m-ui-points dd{ font-size:15px; } .mx-m-ui-points .via{ font-size:12px; }
+  .mx-m-ui-points .pan{ grid-template-columns:minmax(0,1fr); gap:10px; padding:12px 16px 14px; } .mx-m-ui-points dl{ gap:11px; } .mx-m-ui-points dd{ font-size:15px; } .mx-m-ui-points .via{ font-size:12px; }
 
   .mx-m-ui-roast .mx-m-ui-app{ grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; padding:14px 18px; gap:10px; } .mx-m-ui-roast .now b{ font-size:25px; } .mx-m-ui-roast .bar{ margin:4px 0 8px; } .mx-m-ui-roast dl{ margin-bottom:8px; } .mx-m-ui-roast dd{ font-size:20px; } .mx-m-ui-roast .fire button{ min-height:44px; } .mx-m-ui-roast .act{ margin-top:8px; }
 }

@@ -111,7 +111,7 @@ function iris(el){ return app(el, 'iris', '天文台の観望会の予約画面'
     const th = st.th, d = 2 * Rp * Math.sin(clamp(th, 0, thMax * .9995) / 2); g.clearRect(0, 0, W, W); g.save(); g.translate(c0, c0);
     // 鏡筒と、絞りの角度に合わせて回る目盛りの輪
     let q = g.createLinearGradient(-Ro, -Ro, Ro, Ro); q.addColorStop(0, '#3a4152'); q.addColorStop(.45, '#1c2230'); q.addColorStop(1, '#0f131c'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, Ro, 0, TAU); g.fill();
-    g.save(); g.rotate(-.62 + th * 1.35); for (let i = 0; i < 120; i++){ g.rotate(TAU / 120); g.fillStyle = i % 5 ? 'rgba(236,230,216,.38)' : 'rgba(236,230,216,.8)'; g.fillRect(-.5, -Ro * .985, 1, i % 5 ? Ro * .035 : Ro * .06); } g.fillStyle = '#ece6d8'; g.font = `700 ${Math.max(11, W * .033)}px "JetBrains Mono",monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; ['10', '11', '14', '18', '25', '40'].forEach((s) => { const t = thOf(10 / +s); g.save(); g.rotate(.62 - t * 1.35); g.fillText(s, 0, -Ro * .885); g.restore(); }); g.restore();
+    g.save(); g.rotate(-.62 + th * 1.35); for (let i = 0; i < 120; i++){ g.rotate(TAU / 120); g.fillStyle = i % 5 ? 'rgba(236,230,216,.38)' : 'rgba(236,230,216,.8)'; g.fillRect(-.5, -Ro * .985, 1, i % 5 ? Ro * .035 : Ro * .06); } g.fillStyle = '#ece6d8'; g.font = `700 ${Math.max(11, W * .033)}px "JetBrains Mono",monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; ['10', '14', '18', '25', '40'].forEach((s) => { const t = thOf(10 / +s); g.save(); g.rotate(.62 - t * 1.35); g.fillText(s, 0, -Ro * .885); g.restore(); }); g.restore();
     // 像
     g.beginPath(); g.arc(0, 0, Rv, 0, TAU); g.fillStyle = '#05070b'; g.fill(); g.save(); g.clip(); const z = Rv * 2 * (1.09 - .06 * st.foc); if (st.foc < .98 && 'filter' in g) g.filter = `blur(${(1 - st.foc) * 7}px)`; g.globalAlpha = .55 + .45 * st.foc; g.drawImage(sky(st.show), -z / 2, -z / 2, z, z); g.filter = 'none'; g.globalAlpha = 1;
     // 羽根：となりどうしの縁の交点から外へ、となりの縁に沿って区切ると、互い違いに重なって見える
@@ -224,8 +224,8 @@ function ratchet(el){ return app(el, 'ratchet', '船の出航前点検の画面'
   const next = () => { if (st.n >= N || S.busy('up') || st.hold) return; const a = st.n; st.n++; S.say(CHK[a][0] + 'を確認しました。' + (st.n < N ? '次は' + CHK[st.n][0] : '出航できます'));
     S.go('up', 300, (k) => { st.r = 1.1 * k; st.s = Math.max(st.s, a + Math.max(0, st.r - .02)); }, { ease:ease.inOutQuad, done(){ refresh();
       S.go('back', 90, (k) => { st.s = a + 1 + .08 * (1 - k); }, { ease:ease.inQuad, done(){ st.s = a + 1; st.tv = 46; } }); S.go('up', 260, (k) => { st.r = 1.1 * (1 - k); }, { delay:60, ease:ease.inOutQuad }); } }); S.kick(); };
-  const press = () => { if (st.n <= 0 || S.busy('up') || S.busy('fall') || st.hold) return; st.hold = 1; const a = st.lift; S.go('lift', 650 * (1 - a), (k) => { st.lift = lerp(a, 1, k); }, { ease:ease.linear, done(){ const n = st.n; st.n--; S.say(CHK[st.n][0] + 'まで戻しました'); refresh(); S.go('fall', 230, (k) => { st.s = n - k; if (k > .45) st.lift = 0; }, { ease:ease.inQuad, done(){ st.tv = 90; st.hold = 0; } }); } }); if (S.rm) S.kick(); };
-  const rel = () => { if (S.busy('lift')){ S.stop('lift'); st.hold = 0; const a = st.lift; S.go('drop', 120, (k) => { st.lift = a * (1 - k); }, { ease:ease.inQuad }); S.kick(); } };
+  let wait = 0; const press = () => { if (st.n <= 0 || S.busy('up') || S.busy('fall') || st.hold) return; st.hold = 1; const a = st.lift; S.go('lift', 650 * (1 - a), (k) => { st.lift = lerp(a, 1, k); }, { ease:ease.linear, done(){ const n = st.n; st.n--; S.say(CHK[st.n][0] + 'まで戻しました'); refresh(); S.go('fall', 230, (k) => { st.s = n - k; if (k > .45) st.lift = 0; }, { ease:ease.inQuad, done(){ st.tv = 90; st.hold = 0; } }); } }); if (S.rm) wait = setTimeout(() => S.kick(), 650); };
+  const rel = () => { clearTimeout(wait); if (S.busy('lift')){ S.stop('lift'); st.hold = 0; const a = st.lift; S.go('drop', 120, (k) => { st.lift = a * (1 - k); }, { ease:ease.inQuad }); S.kick(); } };
   go.onclick = next; un.onpointerdown = (e) => { un.setPointerCapture(e.pointerId); press(); }; un.onpointerup = un.onpointercancel = rel; un.oncontextmenu = (e) => e.preventDefault();
   un.onkeydown = (e) => { if ((e.key === ' ' || e.key === 'Enter')){ e.preventDefault(); if (!e.repeat) press(); } }; un.onkeyup = (e) => { if (e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); rel(); } }; un.onblur = rel;
   const claw = (x, v, min, dt) => { if (x < min) return [min, Math.max(v, 0)]; v -= 900 * dt; x += v * dt; return x <= min ? [min, v < -40 ? -v * .3 : 0] : [x, v]; };   // 爪はばねで歯に押し付けられ、歯を越えると落ちて小さく跳ねる
@@ -243,7 +243,8 @@ const HYD = `
 <div class="acc"><p class="org">第2工場　プレス監視</p>${HMI.map(([a, b, c, r], i) => `<div class="unit"><button type="button" class="hd" id="${P}-hh-${i}" aria-expanded="false" aria-controls="${P}-hp-${i}"><i></i><b>${a}</b><span class="${c}">${b}</span></button><div class="gap" id="${P}-hp-${i}" role="region" aria-labelledby="${P}-hh-${i}"><i class="rod l"></i><i class="rod r"></i><dl>${r.map(([n, v, lo, hi, t]) => `<div class="${v > hi ? 'hi' : ''}"><dt>${n}</dt><dd><i class="band" style="left:${lo}%;width:${hi - lo}%"></i><i class="pt" style="left:${v}%"></i></dd><dd class="v">${t}</dd></div>`).join('')}</dl></div></div>`).join('')}<i class="base"></i></div>
 <div class="tr"><p class="org">送り側の圧力</p><p class="p"><b></b><span>MPa</span></p><canvas aria-hidden="true"></canvas><p class="sq" aria-hidden="true"><span>圧が立つ</span><span>送る</span><span>絞る</span><span>保持</span></p></div>`;
 function hydro(el){ return app(el, 'hydro', 'プレス工場の監視画面', '見出しは Tab で移り、Enter で開閉できます。', HYD, (S) => {
-  const hd = $$(S.box, '.hd'), gap = $$(S.box, '.gap'), rods = gap.map(x => $$(x, '.rod')), cv = $(S.box, 'canvas'), W = cv.clientWidth, H = cv.clientHeight, g = canvas(cv, W, H), pn = $(S.box, '.p b'), sq = $$(S.box, '.sq span'), HH = $(gap[0], 'dl').offsetHeight;
+  const hd = $$(S.box, '.hd'), gap = $$(S.box, '.gap'), rods = gap.map(x => $$(x, '.rod')), cv = $(S.box, 'canvas'), pn = $(S.box, '.p b'), sq = $$(S.box, '.sq span'), HH = $(gap[0], 'dl').offsetHeight; gap[0].style.height = HH + 'px';
+  { const a = $(S.box, '.acc'); a.style.minHeight = a.scrollHeight + 'px'; } const W = cv.clientWidth, H = cv.clientHeight, g = canvas(cv, W, H);
   const st = { h:[HH, 0, 0], u:[0, 0, 0], wait:[0, 0, 0], open:0, p:7.6, pv:0, log:[], ph:3, tl:0 };
   const aria = () => hd.forEach((b, i) => { b.setAttribute('aria-expanded', i === st.open); gap[i].inert = i !== st.open; });
   const set = (i) => { st.open = st.open === i ? -1 : i; hd.forEach((_, j) => { st.u[j] = 0; st.wait[j] = j === st.open ? .16 : .06; }); aria(); S.kick(); };
@@ -298,7 +299,7 @@ const LATCH = `
 <div class="map"><p class="org">北の森 標本館</p><p class="ttl">見てまわる順</p>
 <svg viewBox="0 0 300 200" aria-hidden="true"><path class="wall" d="M14 180 V14 H286 V186 H70 M44 186 H14 V180"/><path class="way"/>${DRW.map((d) => `<g transform="translate(${d[2]} ${d[3]})"><rect x="-17" y="-12" width="34" height="24"/><text y="6"></text></g>`).join('')}</svg>
 <p class="len">ひと回り <b></b> m</p></div>`;
-function latch(el){ return app(el, 'latch', '標本館の展示順を決める画面', 'Space でつかむ・はめる、上下キーで動かす、Esc で戻す。', LATCH, (S) => {
+function latch(el){ return app(el, 'latch', '標本館の展示順を決める画面', 'ドラッグか、押してつかんで入れたい段を押す。キーは Space・上下・Esc。', LATCH, (S) => {
   const lis = $$(S.box, '.cab li'), bts = lis.map(l => $(l, 'button')), ul = $(S.box, '.cab ul'), post = $(S.box, '.post'), way = $(S.box, '.way'), tx = $$(S.box, '.map text'), len = $(S.box, '.len b'), P0 = ul.clientHeight / 5, n = 5;
   post.innerHTML = [...Array(n)].map((_, i) => `<i style="top:${(i + .5) * P0}px"></i>`).join('');
   const st = { ord:[0, 1, 2, 3, 4], held:-1, from:null, drag:null, L:0, L1:0 }, it = lis.map((_, i) => ({ y:i * P0, v:0, z:0, b:1, bv:0, ins:true, kick:0, kv:0 }));
@@ -320,9 +321,9 @@ function latch(el){ return app(el, 'latch', '標本館の展示順を決める�
       if (Math.abs(o.v) > 1 || Math.abs(o.kv) > 1 || Math.abs(o.bv) > .05 || (o.z > .01 && !held)) mv = true; }); return mv; };
   S.draw = () => it.forEach((o, id) => { const l = lis[id], z = o.z; l.style.transform = `translate(${-14 * z + o.kick}px, ${o.y}px) scale(${1 + .018 * z})`; l.style.zIndex = z > .03 ? 3 : 1; l.style.setProperty('--z', z.toFixed(3)); const b = l._b || (l._b = $(l, '.bolt')), t = l._t || (l._t = $(l, '.turn')); b.style.transform = `translateX(${(o.b - 1) * 20}px)`; t.style.transform = `rotate(${(1 - o.b) * 90}deg)`; });
   bts.forEach((b, id) => { let y0 = 0, s0 = 0, on = false;
-    b.onpointerdown = (e) => { if (e.button) return; b.setPointerCapture(e.pointerId); on = true; y0 = e.clientY; pick(id); s0 = it[id].y; st.drag = s0; };
-    b.onpointermove = (e) => { if (!on) return; st.drag = clamp(s0 + e.clientY - y0, -P0 * .3, P0 * (n - .7)); move(id, Math.round(st.drag / P0)); if (S.rm){ S.kick(); } };
-    b.onpointerup = b.onpointercancel = () => { if (on){ on = false; drop(); } };
+    let y1 = 0; b.onpointerdown = (e) => { if (e.button) return; if (st.held >= 0){ if (st.held !== id) move(st.held, st.ord.indexOf(id)); drop(); return; } y1 = 0; b.setPointerCapture(e.pointerId); on = true; y0 = e.clientY; pick(id); s0 = it[id].y; st.drag = s0; };
+    b.onpointermove = (e) => { if (!on) return; y1 = Math.max(y1, Math.abs(e.clientY - y0)); st.drag = clamp(s0 + e.clientY - y0, -P0 * .3, P0 * (n - .7)); move(id, Math.round(st.drag / P0)); if (S.rm){ S.kick(); } };
+    b.onpointerup = b.onpointercancel = () => { if (on){ on = false; if (y1 < 5) st.drag = null; else drop(); } };   // 動かさずに離したら、つかんだまま（次に押した段へはめる）
     b.onkeydown = (e) => { const i = st.ord.indexOf(id), h = st.held === id; if (e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); if (!e.repeat) h ? drop() : pick(id); } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); const d = e.key === 'ArrowDown' ? 1 : -1; if (h){ move(id, i + d); S.kick(); } else { const j = st.ord[clamp(i + d, 0, n - 1)]; bts[j].focus(); } } else if (e.key === 'Escape' && h){ st.ord = st.from; names(); mapUp(); drop(); } };
     b.onblur = () => { if (st.held === id && !on) drop(); }; });
   names(); mapUp(true);
@@ -408,17 +409,147 @@ function roast(el){ return app(el, 'roast', 'コーヒー焙煎の進み具合�
   mark(1); label(); S.period = 17.5; S.auto = [[.3, () => S.tap(act, () => { if (!st.on) go(); }, { x:.88, y:.7 })], [15.2, () => S.tap(act, () => { if (st.on) go(); }, { x:.88, y:.7 })]];
 }); }
 
-/*ITEMS*/
-TABS.push({ id:'ui', label:'UIに生かす', icon:'▣', intro:'機械の<b>重さ・刻み・順番・手応え</b>だけを取り出して、画面の部品に移しました。機械の絵は最小限にして、実際の製品に載せるつもりで作っています。', sections:[
-{ title:'機械の性格を持った部品', layout:'cards lg', items:[
-{ name:'絞り羽根で開く接眼窓', en:'Iris viewer', wide:true, h:430, init:iris },
-{ name:'つり合いおもりで入れ替わる時刻カード', en:'Counterweight cards', wide:true, h:430, init:cable },
-{ name:'はずみ車つきの選局つまみ', en:'Flywheel tuner', wide:true, h:430, init:tuner },
-{ name:'つめ車で1段ずつ進む点検表', en:'Ratchet checklist', wide:true, h:430, init:ratchet },
-{ name:'油圧で押し開くアコーディオン', en:'Hydraulic accordion', wide:true, h:430, init:hydro },
-{ name:'輪転機で刷り出される速報一覧', en:'Rotary press feed', wide:true, h:430, init:press },
-{ name:'掛け金がはまる並べ替え', en:'Latching reorder', wide:true, h:430, init:latch },
-{ name:'転てつ機のように道が開く送り方タブ', en:'Railway points tabs', wide:true, h:430, init:points },
-{ name:'計器の針で追う焙煎の進み', en:'Needle gauge progress', wide:true, h:430, init:roast },
-] }] });
+TABS.push({ id:'ui', label:'UIに生かす', icon:'▣', intro:'機械の<b>重さ・刻み・順番・手応え</b>だけを取り出して、本当に使える画面の部品に移しました。機械の絵は最小限です。どれも、触ると自動の実演が止まり、マウス・指・キーボードで操作できます。画面の会社名や数値は、すべて架空です。', sections:[
+{ title:'切り替える・入れ替える', note:'前の画面がどこへ行ったかを、しくみのつながりで伝えます。', layout:'cards lg', items:[
+{ name:'絞り羽根で開く接眼窓', en:'Iris viewer', wide:true, h:430, init:iris, tags:['切り替え', '画像', '絞り', 'ラジオボタン'],
+  desc:'選んだ物を変えると、9枚の羽根が同時に倒れて窓を閉じ、裏で絵を替えてから開きます。絵が入れ替わる瞬間は見せません。写真の拡大表示・商品の切り替え・予約画面の見出しに向きます。',
+  recipe:[['羽根', '9枚。支点は窓の半径×1.08 の輪の上。全部が同じ角度で倒れる'], ['閉じる', '0.46秒。だんだん速く（ease-in）'], ['閉じたまま', '0.11秒。ここで絵を替える'], ['開く', '0.98秒。わずかに開きすぎて戻る'], ['ピント', '開き始めて0.31秒後から0.9秒で、ぼかし 7px → 0']],
+  reduce:'羽根の開け閉めをせず、選んだ絵にすぐ替わります。絞りのつまみは、そのまま使えます。',
+  prompt:'天文台の予約画面を作ってください。左に直径340pxほどの円い接眼窓、右に天体4つの選択肢（ラジオボタン）・絞りのスライダー・予約ボタンを置きます。色は紙色 #ece6d8、墨 #1d2433、朱 #a63d2a、見出しは明朝。天体を選ぶと、カメラの絞りのように切り替えます。canvas に羽根を9枚描き、支点を窓の半径 R の1.08倍（Rp）の輪に等間隔で置きます。羽根の縁は半径 R の円弧で、全部を同じ角度 θ だけ支点のまわりに倒すと、縁の円の中心が 2·Rp·sin(θ/2) だけ中心からずれ、残った穴が絞りになります。となりの縁との交点を穴の角にし、その先は、となりの縁に沿って区切ると、互い違いに重なって見えます。羽根ごとに明るさを変え、重なりの下に影、縁に細い光を付けてください。順番は、0.46秒でだんだん速く閉じる → 0.11秒閉じたままの間に絵を替える → 0.98秒で開き、最後にわずかに開きすぎて戻る → ぼかし7pxから0.9秒でピントが合う。外の輪の f 値の目盛りも θ に合わせて回します。矢印キーで選べるようにし、動きを減らす設定では絵だけをすぐ替えてください。',
+  code:`// θ だけ倒した羽根の縁（円）の中心
+const d = 2 * Rp * Math.sin(th / 2);
+const C = Array.from({ length:9 }, (_, i) => {
+  const a = i / 9 * 2 * Math.PI + th / 2 - Math.PI / 2;
+  return [Math.cos(a) * d, Math.sin(a) * d];
+});
+// 穴 = 9つの円（半径R）が全部重なった所。となりどうしの交点が穴の角
+const corner = (c, e) => {
+  const mx = (c[0] + e[0]) / 2, my = (c[1] + e[1]) / 2;
+  const h = Math.sqrt(R * R - Math.hypot(e[0] - c[0], e[1] - c[1]) ** 2 / 4);
+  const a = Math.atan2(my, mx);
+  return [mx - Math.cos(a) * h, my - Math.sin(a) * h];
+};` },
+{ name:'つり合いおもりで入れ替わる時刻カード', en:'Counterweight cards', wide:true, h:430, init:cable, tags:['タブ', 'カード', 'つり合い', '時刻表'],
+  desc:'2枚のカードが1本の綱でつながり、片方が下りると、同じ長さだけもう片方が上がります。選ばなかった方も下の帯だけ残るので、いつでも呼び戻せます。上り・下り、行き・帰り、昼・夜のような「対」の切り替えに向きます。',
+  recipe:[['動く時間', '1.6秒。始まりの前に0.11秒のため（ブレーキがゆるむ間）'], ['速さの形', 'サイクロイド曲線 u − sin(2πu)/2π（出だしも止まり際も加速度が0）'], ['綱の長さ', '左右のカードの高さの合計はいつも同じ'], ['車輪', '回る角度 ＝ カードが動いた距離 ÷ 車輪の半径'], ['止まった後', '2.6Hz の小さな上下。だんだん消える']],
+  reduce:'カードは動かず、選んだ方が下、もう片方が上の位置にすぐ替わります。',
+  prompt:'高原のケーブルカーの時刻案内を作ってください。左に見出し・「上り／下り」の切り替え・小さな路線図、右に2枚の時刻カードを置きます。色は雪 #e6ebe8、もみの木 #12362c、鉄道の赤 #cb3524。右の上端に、半径がカード1枚の幅の半分ほどの大きな赤い滑車（輻8本）を半分だけ見せ、左右の端から綱でカードをつるします。選んだ方のカードは下の読む位置、もう片方は上に引き上がり、下の帯（向きと次の時刻、高さ62px）だけが見えています。切り替えると、左右の高さの合計を一定に保ったまま、1.6秒でサイクロイド曲線 u − sin(2πu)/2π に沿って入れ替え、真ん中ですれ違わせます。動き出す前に0.11秒待ち、滑車は「動いた距離 ÷ 半径」の角度だけ回します。止まったら、綱が伸びたように2.6Hzで数回だけ小さく上下。左の路線図の2つの点も、同じ進み具合で動かしてください。切り替えは role=tablist にして、左右キーでも動くようにします。',
+  code:`const cycloid = (u) => u - Math.sin(2 * Math.PI * u) / (2 * Math.PI);
+// p: -1（左が下）〜 +1（右が下）
+function draw(p, bob){
+  left.style.transform  = \`translateY(\${mid - half * p + bob}px)\`;
+  right.style.transform = \`translateY(\${mid + half * p - bob}px)\`;
+  wheel.style.transform = \`rotate(\${half * p / radius}rad)\`; // 綱がすべらない
+}` },
+{ name:'転てつ機のように道が開く送り方タブ', en:'Railway points tabs', wide:true, h:430, init:points, tags:['タブ', '経路', '順番', '確認'],
+  desc:'選んだ送り方まで、線路の分かれ目が順に切り替わり、道に色が通ります。説明の文はすぐ替わりますが、送るボタンが押せるのは「鍵がかかった」と確かめた後です。確認の順番が大事な手続き（配送・承認・接続先の切り替え）に向きます。',
+  recipe:[['① 鍵が抜ける', '0.15秒。表示灯が消える'], ['② レールが動く', '0.43秒。ゆっくり出てゆっくり止まる'], ['③ 鍵がかかる', '0.13秒。表示灯がつく'], ['④ 道に色が通る', '0.7秒。先頭を貨車が走り、着くとタブが塗られる'], ['内容の文', '選んだ瞬間に替わる（0.26秒で横から）'], ['動く分かれ目', '必要な所だけ。もう合っている所は動かさない']],
+  reduce:'レールや色の流れを見せず、道が開いた状態にすぐ替わります。',
+  prompt:'貨物の送り方を選ぶ画面を作ってください。白地に墨 #14171c、線は灰 #c4cad1、選んだ道は青 #1450e6、表示灯は黄 #ffd21f。左に「汐見港」の黒い四角、そこから太さ17pxの線が右へ伸び、2つの分かれ目で上（鉄道便）・まっすぐ（トラック便）・下（内航船便）に分かれ、それぞれの右端が大きなタブにつながります。分かれ目には、黒い丸を軸に回る短いレール（長さ55px）を置き、つながっていない側は60pxのすき間を空けて点線にします。タブを選ぶと、①表示灯が消えて鍵の四角が抜ける（0.15秒）→ ②必要な分かれ目だけレールが回る（0.43秒、ease-in-out）→ ③鍵が入って表示灯がつく（0.13秒）→ ④左端から青い色が0.7秒で道を通り、先頭を小さな黒い貨車が走る → 着いたらタブが青く塗られる、の順に動かします。届く日時・運賃の文は、選んだ瞬間に替えます。「この便で送る」ボタンは①〜④の間は aria-disabled にし、下に「道を開いています／道が開きました」と文字でも出してください。タブは上下キーで選べるようにします。',
+  code:`async function openRoute(k){
+  showText(k);                       // 読む内容は待たせない
+  send.setAttribute('aria-disabled', true);
+  await unlock(150);                 // ① 照査が消え、鍵が抜ける
+  await throwPoints(needed(k), 430); // ② 必要な分かれ目だけ動かす
+  await lock(130);                   // ③ 鍵がかかり、照査がつく
+  path.setAttribute('d', route[k]);
+  const L = path.getTotalLength();
+  await path.animate([{ strokeDashoffset:L }, { strokeDashoffset:0 }],
+    { duration:700, easing:'ease-in-out', fill:'both' }).finished; // ④
+  send.setAttribute('aria-disabled', false);
+}` },
+] },
+{ title:'選ぶ・並べる・1つずつ進める', note:'「合った」「はまった」「戻らない」を、動きの手応えで伝えます。', layout:'cards lg', items:[
+{ name:'はずみ車つきの選局つまみ', en:'Flywheel tuner', wide:true, h:430, init:tuner, tags:['つまみ', 'スライダー', '慣性', '刻み'],
+  desc:'つまみをはじくと重りの勢いで回り続け、放送局の近くに来ると、くぼみに落ちるように止まります。雑音の線が、局に合うほどきれいな波に変わります。広い範囲から「いい所」を選ぶ設定（周波数・日付・色温度）に向きます。',
+  recipe:[['つまみ1回転', '2.0 MHz'], ['はずみ', '軸の摩擦は毎秒0.85（1秒ほうっておくと、速さは約43％になる）'], ['くぼみ', '局から±0.26 MHz あたりで引き込み、摩擦も増える'], ['局のない所', '0.1 MHz の目盛りで止まる'], ['キー', '矢印 0.1／PageUp・PageDown 1.0／Home・End で端']],
+  reduce:'はずみをつけず、離した所か、いちばん近い目盛りにすぐ止まります。波形も動きません。',
+  prompt:'ラジオの選局画面を作ってください。温かい灰 #dedad0 の本体に、象牙色の目盛り板（中央に朱 #d8401b の針を固定し、目盛りの帯が後ろを流れる。両端は円筒を回り込むように縮む）、大きな周波数の数字、黒い登録ボタン5つ、右に直径260pxのアルミのつまみを置きます。つまみは、放射状の光沢は動かさず、指のくぼみとふちの刻みだけを回します。動きは物理で計算してください：1回転で2MHz、離すと勢いで回り続け、毎秒0.85の割合の摩擦で遅くなる。放送局から0.26MHzより近づくと、−95×(ずれ)×exp(−(ずれ/0.26)²) ほどの力で引き込み、摩擦も13足して、小さく揺れて止める。局のない所では0.1MHzの目盛りに止める。放送局に合うほど、上の波形を雑音からなめらかな波へ混ぜ替え、局名を出します。role="slider" にして、矢印0.1・PageUp/Down 1.0・Home/End に対応し、aria-valuetext で周波数と局名を読ませてください。',
+  code:`// 1コマの計算（f:周波数, v:速さ, s:いちばん近い局）
+const u = (f - s) / 0.26, near = Math.exp(-u * u);
+const a = -(0.85 + 13 * near) * v     // 軸の摩擦。くぼみの中では強い
+          - 95 * (f - s) * near;      // くぼみへ引き込む力
+v += a * dt;  f += v * dt;
+knob.style.transform = \`rotate(\${(f - 76) / 2 * 360}deg)\`;` },
+{ name:'掛け金がはまる並べ替え', en:'Latching reorder', wide:true, h:430, init:latch, tags:['並べ替え', 'ドラッグ', '掛け金', 'リスト'],
+  desc:'つかむと掛け金が引っ込んで引き出しが手前に浮き、入れる段の近くで吸い寄せられ、離すとボルトが受け金に飛び出して「はまり」ます。はまった衝撃は、となりの段にも少し伝わります。順番を決める画面（展示・行程・曲順）に向きます。',
+  recipe:[['つかむ', 'ボルトが20px引っ込み、つまみが90度回る。引き出しは14px左・1.018倍'], ['吸い寄せ', '段からのずれ f を f×(0.35＋1.3|f|) にして、段の近くで重くする'], ['ほかの段', 'ばね（角速度34・減衰0.82）で空いた所へ動く'], ['はまる', '奥に入るまでボルトは3割で待ち、入った瞬間に飛び出す（行き過ぎあり）'], ['衝撃', '自分130・となり60・その次30 の割合で横に揺れる']],
+  reduce:'浮き上がりや揺れを見せず、順番と道のりがすぐ替わります。',
+  prompt:'標本館の展示順を決める画面を作ってください。黄土 #d9a441 の壁に、青緑のほうろう #2f6673 の引き出しが5段。各段に、真ちゅうの枠に入った紙の札（和名は明朝、学名は斜体）、順番の数字、右端に真ちゅうの掛け金（回るつまみと、右の柱の受け金に刺さるボルト）を付けます。引き出しをつかむと、つまみが90度回ってボルトが20px引っ込み、引き出しは左へ14px・1.018倍に浮いて影が濃くなります。縦に動かす間は、段の近くで重くなるように、ずれ f（−0.5〜0.5段）を f×(0.35＋1.3×|f|) に直して表示し、半分を越えたらほかの段をばねで動かします。離すと段へ戻り、ボルトは3割だけ出て待ち、引き出しが奥に入った瞬間に、ばねで一気に飛び出して少し行き過ぎます。同時に、となりの段も横に小さく揺らしてください。右には館内の見取り図を置き、順番が変わるたびに、回る道の線を0.62秒で引き直し、道のりの数字を数え直します。キーは Space でつかむ・はめる、上下で移動、Esc で元に戻す。ドラッグの代わりに「押してつかみ、入れたい段を押す」操作も付け、結果は aria-live で知らせてください。',
+  code:`// 段の近くでは吸い寄せ、離れるには少し力がいる
+const u = dragY / rowH, slot = Math.round(u), f = u - slot;
+const showY = (slot + f * (0.35 + 1.3 * Math.abs(f))) * rowH;
+
+// ボルト：奥に入るまでは3割で待ち、入った瞬間にばねで飛び出す
+const goal = held ? 0 : depth > 0.14 ? 0.3 : 1;
+const w = goal > bolt ? 95 : 40, z = goal === 1 ? 0.34 : 0.9;
+vel += (w * w * (goal - bolt) - 2 * z * w * vel) * dt;
+bolt += vel * dt;` },
+{ name:'つめ車で1段ずつ進む点検表', en:'Ratchet checklist', wide:true, h:430, init:ratchet, tags:['手順', '進み具合', '長押し', '点検'],
+  desc:'「確認した」を押すと、つめが歯を1つ押し上げ、少し行き過ぎてから止め爪に「カチッ」と落ち着きます。進むのは1回押すだけ、戻すのは長押し。勝手に戻らないことが、動きだけで伝わります。点検・作業手順・本人確認に向きます。',
+  recipe:[['進む', '0.3秒で1.08段まで押し上げ、0.09秒で1.00段に落ちる'], ['歯の形', '1段62px。なだらかな面と、つめが掛かる平らな面'], ['止め爪', '歯の面に押されて最大17px逃げ、越えると落ちて小さく跳ねる'], ['戻す', '0.65秒の長押しで爪が外れ、0.23秒で1段落ちる。途中で離すと戻らない']],
+  reduce:'棚や爪は動かず、次の項目にすぐ替わります。戻すときの長押し（0.65秒）は残します。',
+  prompt:'船の出航前点検の画面を作ってください。色は薄い青灰 #dde4e6、紺 #0f2a3f、救命具のだいだい #f0742a。左に見出し・大きな「済み」の数・「確認した」ボタン・「長押しで1つ戻す」ボタン、右に点検項目の一覧（1段62px）、その間に、一覧と一緒に動く紺色のぎざぎざの棚（1項目に歯1つ。なだらかな面と、下向きの平らな面）を置きます。だいだいの止め爪は、ばねで棚に押し付けられています。「確認した」を押すと、てこの先の白い爪が棚を0.3秒で1.08段押し上げ、止め爪は歯の面に押されて外へ逃げ、歯を越えた瞬間に落ちて小さく跳ね、棚は0.09秒で1.00段に落ちて止まります。いまの項目だけ、白地・大きな太字にします。戻すのは0.65秒の長押しだけ：ボタンが左から塗られ、終わると止め爪が外れて棚が0.23秒で1段落ちます。途中で離したら元のまま。キーボードは Enter で進み、Space の長押しで戻せるようにし、いまの項目に aria-current="step" を付けてください。',
+  code:`// 棚の位置 s（段）から、止め爪が押しのけられる量を出す
+const phase = s - Math.floor(s);       // 歯1つの中のどこか（0〜1）
+const ramp  = phase * 17;              // なだらかな面の高さ（px）
+if (pawl <= ramp){ pawl = ramp; vp = vp < -40 ? -vp * 0.3 : Math.max(vp, 0); }
+else { vp -= 900 * dt; pawl += vp * dt; }   // 歯を越えると、ばねで落ちる
+
+// 押したとき：1.08段まで上げてから、爪に落ち着く
+await tween(300, k => s = n + 1.08 * k, 'inOutQuad');
+await tween(90,  k => s = n + 1 + 0.08 * (1 - k), 'inQuad');` },
+] },
+{ title:'開く・届く・待つ', note:'待ち時間や量の多さを、重い機械の動きで納得できる物にします。', layout:'cards lg', items:[
+{ name:'輪転機で刷り出される速報一覧', en:'Rotary press feed', wide:true, h:430, init:press, tags:['一覧', '更新', '3D', 'ニュース'],
+  desc:'新着が、胴を回り込んだ紙に刷られて上から出てきます。はじめは青・赤・黄の版がずれ、紙が止まるのに合わせて、ぴったり重なります。ニュース・受注・投稿など、まとめて届く物の更新に向きます。',
+  recipe:[['1回に送る長さ', '232px（記事66px×3＋区切り34px）'], ['時間', '1.9秒。3割で加速し、後ろ5割をかけて止まる'], ['胴', '半径46px。記事を8pxほどの帯に切り、曲面に沿わせて傾ける'], ['版のずれ', '最大6px から0へ。止まる前に合う'], ['古い記事', '下の胴に巻かれて消える']],
+  reduce:'紙は流れず、新着3本が一番上に入った状態にすぐ替わります。',
+  prompt:'新聞社の速報デスクの画面を作ってください。地は印刷インキの黄 #f7cf1d、文字は墨 #17161a、紙は #faf7ef、見出しは明朝の太字。左に上から下へ流れる長い紙、右に「第11刷」の数字・見当合わせの丸い印（青・赤・黄・黒の十字）・「新着3本を刷る」ボタンを置きます。紙の上下の端は、半径46pxの金属の胴に巻き付いています：端にかかった記事を高さ8pxほどの帯に切り、CSS 3D で translateY → translateZ(−46px) → rotateX(角度) → translateZ(46px) と置き、奥ほど暗くします。角度は「端からの距離 ÷ 46」ラジアン。ボタンを押すと、新しい記事3本と、4色の小さな四角が並ぶ区切りの分（232px）だけ、1.9秒で紙を送ります。速さは、初めの3割でなめらかに上がり、後ろの5割をかけて止まる形。新しい記事の文字は、青と赤の影が最大6pxずれて始まり、止まる前に0になって墨1色に見えます。右の見当の印も、同じずれで重なります。画面の中の平らな所にある記事だけを本物のリンクにし、曲がった部分の写しは aria-hidden にしてください。終わったら新着の見出しを aria-live で知らせます。',
+  code:`// 紙の上の位置 m（px）を、胴の角度に直す
+const th = m < R ? (R - m) / R : m > bottom ? -(m - bottom) / R : 0;
+strip.style.transform =
+  \`translateY(\${clamp(m, R, bottom)}px) translateZ(\${-R}px)
+   rotateX(\${th}rad) translateZ(\${R}px)\`;
+strip.style.setProperty('--shade', 1 - Math.cos(th));
+
+/* 版のずれ（--e を 6 → 0 にする） */
+.fresh{ text-shadow:
+  calc(var(--e)*1px)   calc(var(--e)*-.45px) 0 rgb(0 160 214 / .8),
+  calc(var(--e)*-.8px) calc(var(--e)*.7px)   0 rgb(222 0 112 / .7); }` },
+{ name:'計器の針で追う焙煎の進み', en:'Needle gauge progress', wide:true, h:430, init:roast, tags:['進み具合', '計器', '温度', 'プログレスバー'],
+  desc:'長い処理の進みを、ただの棒ではなく1本の針で見せます。豆を入れると針が大きく落ち、底を打ってから、だんだんゆっくり上がります。30秒ごとの赤い点の間隔で、速いか遅いかも分かります。焙煎・充電・書き出しなど、途中の様子に意味がある待ち時間に向きます。',
+  recipe:[['針の動き', 'ばね（2.14Hz・減衰0.81）。段の変化に0.30秒で99％、行き過ぎ1.3％'], ['時間', '画面の1秒＝焙煎の45秒（中火で、216℃まで約15秒）'], ['豆の温まり方', '毎秒 0.0021 ×（釜の熱 − 豆）。差が小さいほど遅い'], ['温度計の遅れ', '26秒かけて豆の温度に近づく'], ['1ハゼ（196℃から）', '0.1〜0.42秒おきに針が小さくふるえる']],
+  reduce:'針の行き過ぎやふるえをなくし、1秒ごとに今の値へ置き直します。',
+  prompt:'コーヒー焙煎の進み具合の画面を作ってください。地は深いこげ茶 #2c1912、文字はクリーム #f6e7cd、差し色は銅 #c96a37。左に直径370pxの丸い温度計：銅のふち、クリーム色の文字盤、0〜250℃を270度に割り振った目盛り、150〜196・196〜206・206〜226℃の色帯、反対側に丸いおもりの付いた黒い針、針の少し右下にずれた影、ガラスの映り込み。右に段階の名前（水分をとばす→色づく→1ハゼ→仕上げ）、4つに分かれた進みの棒、経過時間、1分あたりの上がり方、火力の3択、「豆を入れる／釜から出す」ボタンを置きます。温度は計算します：豆は25℃から始まり、毎秒 0.0021×(釜の熱−豆の温度) で温まる（釜の熱は弱火262・中火286・強火316）。温度計は200℃から始まり、26秒の遅れで豆の温度に近づくので、投入直後に大きく落ちて、底を打ってから上がります。画面の1秒を45秒として進めてください。針は固有振動数2.14Hz・減衰比0.81のばねで追わせ（0.3秒で99%、行き過ぎ1.3%）、196℃を越えた間だけ、不規則な小さなふるえを足します。30秒ごとに、その温度の位置に赤い点を残します。role="progressbar" を付け、段階が変わった時だけ aria-live で知らせてください。',
+  code:`// 段の変化に 0.30秒で99%・行き過ぎ1.3% の針
+const w = 2 * Math.PI * 2.14, z = 0.81;
+v += (w * w * (reading - needle) - 2 * z * w * v) * dt;
+needle += v * dt;
+
+// 豆と温度計（dt は焙煎の秒）
+bean  += 0.0021 * (heat - bean) * dt;   // 差が小さいほど、ゆっくり
+probe += (bean - probe) / 26 * dt;      // 温度計は遅れて付いていく` },
+{ name:'油圧で押し開くアコーディオン', en:'Hydraulic accordion', wide:true, h:430, init:hydro, tags:['アコーディオン', '監視画面', '油圧', '灰色'],
+  desc:'見出しを押すと、まず圧力が上がり、ひと呼吸おいて左右の棒が下の段を押し下げます。終わりは流れを絞って、そっと着きます。急がない重さが、扱う物の大きさを伝えます。設備の監視・業務の管理画面など、落ち着いた画面に向きます。',
+  recipe:[['圧が立つ', '0.16秒。まだ動かない'], ['動き出し', '0.26秒かけて全速（1秒に405px）へ'], ['絞る', '残り34％から減速し、最後は全速の10％'], ['開き切るまで', '約0.8秒（高さ150px）'], ['閉じる段', '0.06秒後から同時に下がり、全体の高さはほぼ変わらない'], ['色', '地と部品は灰色だけ。だいだい #f0a81c は異常にだけ使う']],
+  reduce:'段の高さがすぐ替わり、圧力の数字も落ち着いた値になります。',
+  prompt:'プレス工場の監視画面を作ってください。地と部品は灰色（#c6cacb・#d9dcdc・#8d9597）だけ、文字は #1b2022、だいだい #f0a81c は異常の項目にだけ使います。左は3段のアコーディオン（同時に開くのは1段）、右は圧力の大きな数字・6秒ほどの折れ線・「圧が立つ／送る／絞る／保持」の段階表示。各段の中身は、正常な範囲を明るい帯で示した横の目盛りに、黒い印で今の値を置きます。見出しを押すと油圧のように開きます：①0.16秒は圧力だけが 7.6 から 13 MPa 台へ上がり、段は動かない → ②0.26秒かけて全速（1秒に高さの2.7倍）になる → ③残り34%から流れを絞り、最後は全速の10%の速さで着く。前に開いていた段は0.06秒後から同じ速さで閉じます。開いた段の左右には、見出しの下から次の段まで伸びる幅13pxの銀色の棒（上に太い口金、下に足）を付け、段の高さと一緒に伸ばしてください。見出しは button にして aria-expanded を切り替え、閉じた段の中は inert にします。',
+  code:`// 1コマごとの高さ h。d は残りの距離、H は開いたときの高さ
+if ((wait -= dt) > 0) return;             // 0.16秒：圧が立つだけ
+valve = Math.min(1, valve + dt / 0.26);   // 弁をじわりと開く
+const cushion = lerp(0.1, 1, easeOutQuad(clamp(d / (H * 0.34))));
+h += Math.min(d, 2.7 * H * easeInOutSine(valve) * cushion * dt);` },
+] },
+] });
+const CK = '2026年12月23日';
+VD.annotate(TABS, {
+  '絞り羽根で開く接眼窓': { source:[['US3055282A Iris diaphragm（Google Patents）', 'https://patents.google.com/patent/US3055282A/en']], checked:CK },
+  'つり合いおもりで入れ替わる時刻カード': { source:[['Funicular（Wikipedia）', 'https://en.wikipedia.org/wiki/Funicular']], checked:CK },
+  '転てつ機のように道が開く送り方タブ': { source:[['EN 13232-4 の解説（Railway News）', 'https://railwaynews.net/?p=253853']], checked:CK, verify:'動かす・鍵をかける・確かめる、の考え方を借りました。秒数は画面用に短くしています。' },
+  'はずみ車つきの選局つまみ': { source:[['Slider Pattern（W3C ARIA APG）', 'https://www.w3.org/WAI/ARIA/apg/patterns/slider/']], checked:CK },
+  'つめ車で1段ずつ進む点検表': { source:[['Ratchet (device)（Wikipedia）', 'https://en.wikipedia.org/wiki/Ratchet_(device)']], checked:CK },
+  '計器の針で追う焙煎の進み': { source:[['VU meter（Wikipedia）：300ミリ秒で99％・行き過ぎ1〜1.5％', 'https://en.wikipedia.org/wiki/VU_meter'], ['How Coffee Is Roasted（Seattle Coffee Gear）：1ハゼは華氏385〜400度ごろ', 'https://www.seattlecoffeegear.com/blogs/learning-center/how-coffee-is-roasted']], checked:CK, verify:'温度の計算は、見本のための簡単なモデルです。実際の焙煎の目安には使わないでください。' },
+  '油圧で押し開くアコーディオン': { source:[['Progressive cushioning for hydraulic cylinders（Power & Motion）：終わりは約10％の速さまで絞る', 'https://www.powermotiontech.com/cylinders-actuators/progressive-cushioning-hydraulic-cylinders'], ['Is Going Gray Good for HMIs?（Automation World）：灰色の地と、異常だけの色', 'https://www.automationworld.com/article/technologies/hmi-software/great-graphics-debate-going-gray-good-hmis']], checked:CK },
+});
 })();
