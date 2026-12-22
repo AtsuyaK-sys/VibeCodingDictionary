@@ -82,6 +82,21 @@
 .mx-s-ui-pleat button:focus-visible{ outline:3px solid #ffe08a; outline-offset:3px; }
 @media (max-width:640px){ .mx-s-ui-pleat .cap{ left:16px; top:12px; } .mx-s-ui-pleat .num{ left:16px; top:30px; font-size:38px; } .mx-s-ui-pleat .num s{ font-size:22px; margin-right:10px; } .mx-s-ui-pleat .msg{ left:16px; right:12px; top:78px; height:40px; font-size:13px; line-height:1.45; align-items:flex-start; } .mx-s-ui-pleat .ctl{ left:16px; right:16px; bottom:70px; gap:10px; } .mx-s-ui-pleat label{ font-size:14px; } .mx-s-ui-pleat output{ font-size:17px; } .mx-s-ui-pleat .raw{ left:16px; right:16px; width:auto; bottom:16px; } }
 
+/* 7. 丸い記録紙：くすんだ緑の台・うすい緑の紙・赤いペン */
+.mx-s-ui-chart .mx-s-ui-app{ background:#35503f; color:#f3f6e6; }
+.mx-s-ui-chart canvas{ position:absolute; left:0; top:0; }
+.mx-s-ui-chart .top{ position:absolute; left:540px; top:22px; } .mx-s-ui-chart .cap{ font-size:15px; font-weight:700; }
+.mx-s-ui-chart .num{ font:900 76px/1.08 var(--fs); letter-spacing:-.03em; white-space:nowrap; } .mx-s-ui-chart .num small{ font-size:28px; letter-spacing:0; margin-left:6px; }
+.mx-s-ui-chart .msg{ position:absolute; left:540px; right:34px; top:136px; height:52px; font-size:15px; line-height:1.65; font-weight:700; }
+.mx-s-ui-chart .ctl{ position:absolute; left:540px; right:34px; top:206px; height:76px; } .mx-s-ui-chart .two{ top:294px; }
+.mx-s-ui-chart label{ position:absolute; left:0; top:0; font-size:15px; font-weight:700; line-height:28px; } .mx-s-ui-chart label i{ display:inline-block; width:22px; height:0; border-top:4px solid #ff7d70; margin-right:8px; vertical-align:middle; } .mx-s-ui-chart .two label i{ border-top:4px dashed #6fd0da; }
+.mx-s-ui-chart output{ position:absolute; right:0; top:0; font-size:20px; font-weight:900; line-height:28px; }
+.mx-s-ui-chart input{ position:absolute; left:0; bottom:0; width:100%; height:44px; margin:0; background:none; -webkit-appearance:none; appearance:none; outline:0; cursor:ew-resize; touch-action:pan-y; }
+.mx-s-ui-chart input::-webkit-slider-runnable-track{ height:8px; background:#1f3227; border-radius:4px; } .mx-s-ui-chart input::-moz-range-track{ height:8px; background:#1f3227; border-radius:4px; }
+.mx-s-ui-chart input::-webkit-slider-thumb{ -webkit-appearance:none; width:26px; height:26px; margin-top:-9px; border-radius:50%; background:#eef3df; border:5px solid #d42a1f; } .mx-s-ui-chart input.b::-webkit-slider-thumb{ border-color:#2a97a4; } .mx-s-ui-chart input::-moz-range-thumb{ width:16px; height:16px; border-radius:50%; background:#eef3df; border:5px solid #d42a1f; } .mx-s-ui-chart input.b::-moz-range-thumb{ border-color:#2a97a4; }
+.mx-s-ui-chart input:focus-visible::-webkit-slider-thumb{ outline:3px solid #ffd98a; outline-offset:2px; } .mx-s-ui-chart input:focus-visible::-moz-range-thumb{ outline:3px solid #ffd98a; outline-offset:2px; }
+@media (max-width:640px){ .mx-s-ui-chart .top{ left:16px; top:10px; } .mx-s-ui-chart .cap{ font-size:13px; } .mx-s-ui-chart .num{ font-size:52px; } .mx-s-ui-chart .num small{ font-size:20px; } .mx-s-ui-chart .msg{ left:16px; right:12px; top:352px; height:62px; font-size:13px; line-height:1.55; } .mx-s-ui-chart .ctl{ left:16px; right:16px; top:418px; height:70px; } .mx-s-ui-chart .two{ top:494px; } .mx-s-ui-chart label{ font-size:14px; } .mx-s-ui-chart output{ font-size:18px; } }
+
 /* 8. 水門で切り取る待ち時間：石の白・青緑の水・だいだいの水門 */
 .mx-s-ui-gate .mx-s-ui-app{ background:#ece7dc; color:#17302f; }
 .mx-s-ui-gate canvas{ position:absolute; left:0; top:0; }
