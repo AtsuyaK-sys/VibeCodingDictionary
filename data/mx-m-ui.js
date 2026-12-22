@@ -208,7 +208,7 @@ function tuner(el){ return app(el, 'tuner', 'ラジオの選局画面', 'つま�
 /* ================= 4. つめ車の点検手順 ================= */
 const CHK = [['係船索のすり切れ', '目視'], ['消火ホースの圧', '0.7 MPa'], ['救命胴衣の数', '48 着'], ['船底弁を閉じる', '2 か所'], ['無線の送受信', '3 回'], ['かじを左右いっぱいに', '各 35°'], ['主機の油圧', '0.4 MPa'], ['乗船人数の照合', '名簿']];
 const RATCHET = `
-<div class="lead"><p class="org">定期船 ちどり丸</p><p class="ttl">出航前の点検</p><p class="cnt"><b>0</b><span>／ ${CHK.length} 済み</span></p>
+<div class="desk"><p class="org">定期船 ちどり丸</p><p class="ttl">出航前の点検</p><p class="cnt"><b>0</b><span>／ ${CHK.length} 済み</span></p>
   <button type="button" class="go"><span>確認した</span></button><button type="button" class="undo"><i></i><span>長押しで1つ戻す</span></button></div>
 <svg class="mech" aria-hidden="true"></svg>
 <div class="view"><ol>${CHK.map(([a, b], i) => `<li><i>${i + 1}</i><b>${a}</b><span>${b}</span></li>`).join('')}<li class="end"><b>出航できます</b></li></ol></div>`;
@@ -240,7 +240,7 @@ function ratchet(el){ return app(el, 'ratchet', '船の出航前点検の画面'
 /* ================= 5. 油圧で開くアコーディオン ================= */
 const HMI = [['1号プレス', '加圧中', '', [['加圧力', 62, 45, 75, '620 kN'], ['型の温度', 48, 35, 60, '184 ℃'], ['1分あたり', 70, 55, 85, '14 回']]], ['2号プレス', '型を交換中', '', [['加圧力', 2, 45, 75, '0 kN'], ['型の温度', 21, 35, 60, '62 ℃'], ['1分あたり', 2, 55, 85, '0 回']]], ['油圧ユニット', '油温が高い', 'al', [['吐出圧', 58, 40, 70, '14.2 MPa'], ['油温', 84, 35, 65, '61 ℃'], ['油面', 64, 40, 90, '78 %']]]];
 const HYD = `
-<div class="acc"><p class="org">第2工場　プレス監視</p>${HMI.map(([a, b, c, r], i) => `<div class="unit"><button type="button" class="hd" id="${P}-hh-${i}" aria-expanded="false" aria-controls="${P}-hp-${i}"><i></i><b>${a}</b><span class="${c}">${b}</span></button><div class="gap" id="${P}-hp-${i}" role="region" aria-labelledby="${P}-hh-${i}"><i class="rod l"></i><i class="rod r"></i><dl>${r.map(([n, v, lo, hi, t]) => `<div class="${v > hi ? 'hi' : ''}"><dt>${n}</dt><dd><i class="band" style="left:${lo}%;width:${hi - lo}%"></i><i class="pt" style="left:${v}%"></i></dd><dd class="v">${t}</dd></div>`).join('')}</dl></div></div>`).join('')}<i class="foot"></i></div>
+<div class="acc"><p class="org">第2工場　プレス監視</p>${HMI.map(([a, b, c, r], i) => `<div class="unit"><button type="button" class="hd" id="${P}-hh-${i}" aria-expanded="false" aria-controls="${P}-hp-${i}"><i></i><b>${a}</b><span class="${c}">${b}</span></button><div class="gap" id="${P}-hp-${i}" role="region" aria-labelledby="${P}-hh-${i}"><i class="rod l"></i><i class="rod r"></i><dl>${r.map(([n, v, lo, hi, t]) => `<div class="${v > hi ? 'hi' : ''}"><dt>${n}</dt><dd><i class="band" style="left:${lo}%;width:${hi - lo}%"></i><i class="pt" style="left:${v}%"></i></dd><dd class="v">${t}</dd></div>`).join('')}</dl></div></div>`).join('')}<i class="base"></i></div>
 <div class="tr"><p class="org">送り側の圧力</p><p class="p"><b></b><span>MPa</span></p><canvas aria-hidden="true"></canvas><p class="sq" aria-hidden="true"><span>圧が立つ</span><span>送る</span><span>絞る</span><span>保持</span></p></div>`;
 function hydro(el){ return app(el, 'hydro', 'プレス工場の監視画面', '見出しは Tab で移り、Enter で開閉できます。', HYD, (S) => {
   const hd = $$(S.box, '.hd'), gap = $$(S.box, '.gap'), rods = gap.map(x => $$(x, '.rod')), cv = $(S.box, 'canvas'), W = cv.clientWidth, H = cv.clientHeight, g = canvas(cv, W, H), pn = $(S.box, '.p b'), sq = $$(S.box, '.sq span'), HH = $(gap[0], 'dl').offsetHeight;
@@ -259,6 +259,78 @@ function hydro(el){ return app(el, 'hydro', 'プレス工場の監視画面', '�
   aria(); S.period = 9; S.auto = [[.4, () => S.tap(hd[2], () => set(2), { x:.6 })], [3.4, () => S.tap(hd[1], () => set(1), { x:.6 })], [6.4, () => S.tap(hd[0], () => set(0), { x:.6 })]];
 }); }
 
+/* ================= 6. 輪転機で送られる速報 ================= */
+const NEWS = [['港の跳ね橋、40年ぶりに塗り替えへ', '地域'], ['市民オーケストラ、新しい本拠地で初の公演', '文化'], ['早場米の検査はじまる　一等米が9割', '農業'], ['灯台の一般公開、来月から夜も', '観光'], ['中学生が作った時刻表、駅に掲示', '学校'], ['冬の味覚市、朝6時から整理券', '催し'], ['路面電車の新型車両、試運転はじまる', '交通'], ['古い活版の活字、図書館に寄贈', '文化'], ['川の水位計を12か所に増設', '防災']];
+const PRESS = `
+<div class="web" aria-hidden="true"><i class="rl t"><b></b></i><i class="rl b"><b></b></i></div><div class="paper"><div class="bend" aria-hidden="true"></div><ul aria-label="速報の一覧"></ul></div>
+<div class="desk"><p class="org">潮見日報　速報デスク</p><p class="ttl">第<b></b>刷</p>
+<svg class="reg" viewBox="-70 -70 140 140" aria-hidden="true"><circle r="66" fill="#fff"/><g class="y"><path d="M-54 0H54M0 -54V54"/><circle r="28"/></g><g class="m"><path d="M-54 0H54M0 -54V54"/><circle r="28"/></g><g class="c"><path d="M-54 0H54M0 -54V54"/><circle r="28"/></g><g class="k"><path d="M-54 0H54M0 -54V54"/><circle r="28"/></g><circle r="66" class="rim"/></svg>
+<p class="rs"><b></b></p><button type="button" class="run">新着3本を刷る</button></div>`;
+function press(el){ return app(el, 'press', '新聞社の速報デスクの画面', '「新着3本を刷る」は Enter。記事は Tab で移れます。', PRESS, (S) => {
+  const pp = $(S.box, '.paper'), ul = $(pp, 'ul'), bend = $(pp, '.bend'), W = pp.clientWidth, H = pp.clientHeight, R = 46, RH = 66, GH = 34, BH = RH * 3 + GH, SL = 8, reg = ['c', 'm', 'y'].map(k => $(S.box, '.reg .' + k)), no = $(S.box, '.ttl b'), rs = $(S.box, '.rs b'), marks = $$(S.box, '.rl b'), run = $(S.box, '.run');
+  const st = { d:0, e:0, n:11, rows:[], top:0, next:0, v:0 };   // d：送った長さ　e：版のずれ（画素）
+  // 紙に並ぶ物は、紙の上の位置 q（大きいほど新しい）で覚える
+  const mk = (html, h, cls) => { const li = document.createElement('li'); li.className = cls; li.style.height = h + 'px'; li.innerHTML = html; ul.append(li); const r = { li, h, q:st.top, sl:null, cls }; st.top += h; st.rows.push(r); return r; };
+  const gutter = (n) => mk(`<span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>第${n}刷</span>`, GH, 'gut'), story = (i, fresh) => { const [a, b] = NEWS[i % NEWS.length]; return mk(`<a href="#ui"><small>${b}</small><b>${a}</b></a>`, RH, 'sto' + (fresh ? ' fresh' : '')); };
+  ul.addEventListener('click', (e) => e.preventDefault());
+  gutter(10); for (let i = 0; i < 3; i++) story(st.next++); gutter(11); for (let i = 0; i < 3; i++) story(st.next++); st.d = st.top; gutter(12);
+  const prof = (() => { const N = 200, a = [0]; for (let i = 0; i < N; i++){ const u = (i + .5) / N, v = u < .3 ? ease.inOutSine(u / .3) : u < .5 ? 1 : 1 - ease.inOutSine((u - .5) / .5); a.push(a[i] + v); } return (u) => { const x = u * N, i = Math.min(N - 1, x | 0); return lerp(a[i], a[i + 1], x - i) / a[N]; }; })();   // 重い胴：回り出し0.3、止まり際0.5の割合で、なめらかに
+  const go = () => { if (S.busy('feed')) return; st.rows.forEach(r => r.li.classList.remove('fresh')); const old = st.rows.length; for (let i = 0; i < 3; i++) story(st.next++, true); st.n++; gutter(st.n + 1); st.fresh = st.rows.slice(old, old + 3); const a = st.d; run.setAttribute('aria-disabled', 'true'); rs.textContent = '見当を合わせています';
+    S.go('feed', 1900, (k, u) => { st.d = a + BH * prof(u); st.e = 6 * Math.pow(1 - ease.inOutSine(inv(.12, .92, u)), 1.3); }, { ease:ease.linear, done(){ st.e = 0; no.textContent = st.n; rs.textContent = '見当 ±0.00 mm'; run.removeAttribute('aria-disabled'); S.say('新着3本。' + st.fresh.map(r => $(r.li, 'b').textContent).reverse().join('。')); while (st.rows.length > 14){ const r = st.rows.shift(); r.li.remove(); if (r.sl) r.sl.forEach(x => x.remove()); } } }); S.kick(); };
+  run.onclick = go;
+  const slices = (r) => { const n = Math.ceil(r.h / SL), a = []; for (let i = 0; i < n; i++){ const s = document.createElement('div'); s.className = 'sl'; s.style.height = r.h / n + .6 + 'px'; const c = r.li.cloneNode(true); c.style.cssText = `height:${r.h}px;transform:translateY(${-i * r.h / n}px)`; c.querySelectorAll('a').forEach(x => x.removeAttribute('href')); s.append(c); bend.append(s); a.push(s); } return a; };
+  S.draw = () => {
+    pp.style.setProperty('--e', st.e.toFixed(2)); const bot = H - R;
+    for (const r of st.rows){ const y = R + (st.d - r.q - r.h), flat = y >= R - .5 && y + r.h <= bot + .5, off = y + r.h < R - R * 1.6 || y > bot + R * 1.6; r.li.style.visibility = flat ? '' : 'hidden'; if (flat) r.li.style.transform = `translateY(${y}px)`;
+      if (flat || off){ if (r.sl){ r.sl.forEach(s => s.remove()); r.sl = null; } continue; }
+      if (!r.sl) r.sl = slices(r); const n = r.sl.length, h = r.h / n;
+      r.sl.forEach((s, i) => { const m = y + (i + .5) * h; let th = m < R ? (R - m) / R : m > bot ? -(m - bot) / R : 0; if (Math.abs(th) > 1.62){ s.style.display = 'none'; return; } s.style.display = ''; const c = m < R ? R : m > bot ? bot : m; s.style.transform = `translateY(${c - h / 2}px) translateZ(${-R}px) rotateX(${th * 57.2958}deg) translateZ(${R}px)`; s.style.setProperty('--s', (th > 0 ? .5 * (1 - Math.cos(th)) : .92 * (1 - Math.cos(th))).toFixed(3)); }); }
+    marks.forEach((b, i) => { b.style.backgroundPositionY = 0; const a = (st.d / R) % (TAU / 6); let bg = []; for (let k = -2; k < 4; k++){ const t = a + k * TAU / 6 - TAU / 4; if (Math.cos(t) > .05) bg.push(`linear-gradient(#17161a,#17161a) 0 ${R + Math.sin(t) * R}px / 100% ${3 * Math.cos(t)}px no-repeat`); } b.style.background = bg.join(',') || 'none'; });
+    const e = st.e * 3.2; reg[0].setAttribute('transform', `translate(${e} ${-e * .45})`); reg[1].setAttribute('transform', `translate(${-e * .8} ${e * .7})`); reg[2].setAttribute('transform', `translate(${e * .3} ${e})`);
+  };
+  no.textContent = st.n; rs.textContent = '見当 ±0.00 mm'; S.period = 6.4; S.auto = [[.4, () => S.tap(run, go, { x:.88, y:.7 })], [3.6, () => S.tap(run, go, { x:.88, y:.7 })]];
+}); }
+
+/* ================= 7. 掛け金がはまる並べ替え ================= */
+const DRW = [['ヤマボウシ', 'Cornus kousa', 60, 150], ['ホオノキ', 'Magnolia obovata', 210, 52], ['トチノキ', 'Aesculus turbinata', 96, 48], ['ブナ', 'Fagus crenata', 238, 150], ['イタヤカエデ', 'Acer pictum', 152, 104]];
+const LATCH = `
+<div class="cab"><div class="post" aria-hidden="true"></div><ul aria-label="標本の引き出し。並べ替えできます">${DRW.map(([a, b]) => `<li><button type="button" aria-pressed="false"><span class="card"><b>${a}</b><em lang="la">${b}</em></span><span class="no" aria-hidden="true"></span><span class="plate" aria-hidden="true"><i class="bolt"></i><i class="turn"></i></span></button></li>`).join('')}</ul></div>
+<div class="map"><p class="org">北の森 標本館</p><p class="ttl">見てまわる順</p>
+<svg viewBox="0 0 300 200" aria-hidden="true"><path class="wall" d="M14 180 V14 H286 V186 H70 M44 186 H14 V180"/><path class="way"/>${DRW.map((d) => `<g transform="translate(${d[2]} ${d[3]})"><rect x="-17" y="-12" width="34" height="24"/><text y="6"></text></g>`).join('')}</svg>
+<p class="len">ひと回り <b></b> m</p></div>`;
+function latch(el){ return app(el, 'latch', '標本館の展示順を決める画面', 'Space でつかむ・はめる、上下キーで動かす、Esc で戻す。', LATCH, (S) => {
+  const lis = $$(S.box, '.cab li'), bts = lis.map(l => $(l, 'button')), ul = $(S.box, '.cab ul'), post = $(S.box, '.post'), way = $(S.box, '.way'), tx = $$(S.box, '.map text'), len = $(S.box, '.len b'), P0 = ul.clientHeight / 5, n = 5;
+  post.innerHTML = [...Array(n)].map((_, i) => `<i style="top:${(i + .5) * P0}px"></i>`).join('');
+  const st = { ord:[0, 1, 2, 3, 4], held:-1, from:null, drag:null, L:0, L1:0 }, it = lis.map((_, i) => ({ y:i * P0, v:0, z:0, b:1, bv:0, ins:true, kick:0, kv:0 }));
+  const route = () => { const pts = [[57, 196], ...st.ord.map(i => [DRW[i][2], DRW[i][3]]), [57, 196]]; let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return [pts, L * .12]; };
+  const mapUp = (first) => { const [pts, L] = route(); way.setAttribute('d', 'M' + pts.map(p => p.join(' ')).join('L')); const T = way.getTotalLength(), a = st.L; way.style.strokeDasharray = `${T} ${T}`; if (first){ st.L = L; len.textContent = L.toFixed(0); } else S.go('way', 620, (k) => { way.style.strokeDashoffset = T * (1 - k); st.L = lerp(a, L, k); len.textContent = st.L.toFixed(0); }, { ease:ease.inOutCubic }); };
+  const names = () => st.ord.forEach((id, i) => { $(lis[id], '.no').textContent = i + 1; tx[id].textContent = i + 1; bts[id].setAttribute('aria-label', `${DRW[id][0]}、${i + 1}番目`); });
+  const pick = (id) => { if (st.held >= 0) drop(); st.held = id; st.from = [...st.ord]; it[id].ins = false; bts[id].setAttribute('aria-pressed', 'true'); S.say(DRW[id][0] + 'をつかみました。上下キーで動かします'); S.kick(); };
+  const move = (id, to) => { to = clamp(to, 0, n - 1); const a = st.ord.indexOf(id); if (a === to) return; st.ord.splice(a, 1); st.ord.splice(to, 0, id); names(); mapUp(); S.say(`${to + 1}番目`); };
+  const drop = () => { const id = st.held; if (id < 0) return; st.held = -1; st.drag = null; it[id].ins = true; bts[id].setAttribute('aria-pressed', 'false'); S.say(`${DRW[id][0]}を${st.ord.indexOf(id) + 1}番目にはめました`); S.kick(); };
+  S.sim = (dt) => { let mv = false; const m = 4, h = dt / m;
+    it.forEach((o, id) => { const slot = st.ord.indexOf(id) * P0, held = st.held === id, open = o.b < .5;
+      for (let q = 0; q < m; q++){
+        let to = slot; if (held && st.drag != null){ const u = st.drag / P0, r = Math.round(u), f = u - r; to = (r + f * (.35 + 1.3 * Math.abs(f))) * P0; }   // 受け金の近くでは吸い寄せられ、離れるには少し力がいる
+        const w = held && st.drag != null ? 60 : o.ins && !open ? 34 : 24, z = held && st.drag != null ? 1 : .82; o.v += (w * w * (to - o.y) - 2 * z * w * o.v) * h; o.y += o.v * h;
+        const dep = held ? 1 : o.ins && Math.abs(o.y - slot) < 9 ? 0 : o.ins && open ? 1 : 0; o.z += (dep - o.z) * (1 - Math.exp(-h * (dep ? 22 : 15)));
+        // ボルト：枠に当たっている間は半分引っ込んだまま。奥まで入った瞬間に、ばねで一気に飛び出す
+        const go = held ? 0 : o.z > .14 ? Math.min(o.b, .3) : 1, k = go > o.b && !held ? 95 : 40; o.bv += (k * k * (go - o.b) - 2 * (go === 1 ? .34 : .9) * k * o.bv) * h; const was = o.b; o.b += o.bv * h; if (was < .97 && o.b >= .97 && go === 1 && o.wasOut !== 1){ o.wasOut = 1; it.forEach((e, j) => { const s = Math.abs(st.ord.indexOf(j) - st.ord.indexOf(id)); e.kv += (s ? 60 / s : 130); }); } if (o.b < .4) o.wasOut = 0;
+        o.kv += (-90 * 90 * o.kick - 2 * .25 * 90 * o.kv) * h; o.kick += o.kv * h; }
+      if (Math.abs(o.v) > 1 || Math.abs(o.kv) > 1 || Math.abs(o.bv) > .05 || (o.z > .01 && !held)) mv = true; }); return mv; };
+  S.draw = () => it.forEach((o, id) => { const l = lis[id], z = o.z; l.style.transform = `translate(${-14 * z + o.kick}px, ${o.y}px) scale(${1 + .018 * z})`; l.style.zIndex = z > .03 ? 3 : 1; l.style.setProperty('--z', z.toFixed(3)); const b = l._b || (l._b = $(l, '.bolt')), t = l._t || (l._t = $(l, '.turn')); b.style.transform = `translateX(${(o.b - 1) * 20}px)`; t.style.transform = `rotate(${(1 - o.b) * 90}deg)`; });
+  bts.forEach((b, id) => { let y0 = 0, s0 = 0, on = false;
+    b.onpointerdown = (e) => { if (e.button) return; b.setPointerCapture(e.pointerId); on = true; y0 = e.clientY; pick(id); s0 = it[id].y; st.drag = s0; };
+    b.onpointermove = (e) => { if (!on) return; st.drag = clamp(s0 + e.clientY - y0, -P0 * .3, P0 * (n - .7)); move(id, Math.round(st.drag / P0)); if (S.rm){ S.kick(); } };
+    b.onpointerup = b.onpointercancel = () => { if (on){ on = false; drop(); } };
+    b.onkeydown = (e) => { const i = st.ord.indexOf(id), h = st.held === id; if (e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); if (!e.repeat) h ? drop() : pick(id); } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); const d = e.key === 'ArrowDown' ? 1 : -1; if (h){ move(id, i + d); S.kick(); } else { const j = st.ord[clamp(i + d, 0, n - 1)]; bts[j].focus(); } } else if (e.key === 'Escape' && h){ st.ord = st.from; names(); mapUp(); drop(); } };
+    b.onblur = () => { if (st.held === id && !on) drop(); }; });
+  names(); mapUp(true);
+  const demo = (id, to) => () => S.tap($(lis[id], '.no'), () => { pick(id); const y = it[id].y, y1 = to * P0, gx = 0; st.drag = y; S.stop('press'); const r = $(lis[id], '.no').getBoundingClientRect(), b = S.box.getBoundingClientRect(), x = r.left - b.left + r.width / 2, yy = r.top - b.top + r.height / 2; S.go('drag', 1150, (k) => { st.drag = lerp(y, y1, k); S.ghost(x, yy + st.drag - y, 1, .8); move(id, Math.round(st.drag / P0)); }, { delay:260, ease:ease.inOutQuad, done(){ S.after('rel', 160, () => { drop(); S.go('ghost', 400, (k) => S.ghost(x, yy + y1 - y, 1 - k, 1)); }); } }); });
+  S.taken = () => { ['drag', 'rel'].forEach(k => S.stop(k)); if (st.held >= 0) drop(); };
+  S.period = 7.6; S.auto = [[.3, demo(1, 3)], [4.1, demo(1, 1)]];
+}); }
+
 /*ITEMS*/
 TABS.push({ id:'ui', label:'UIに生かす', icon:'▣', intro:'機械の<b>重さ・刻み・順番・手応え</b>だけを取り出して、画面の部品に移しました。機械の絵は最小限にして、実際の製品に載せるつもりで作っています。', sections:[
 { title:'機械の性格を持った部品', layout:'cards lg', items:[
@@ -267,5 +339,7 @@ TABS.push({ id:'ui', label:'UIに生かす', icon:'▣', intro:'機械の<b>重�
 { name:'はずみ車つきの選局つまみ', en:'Flywheel tuner', wide:true, h:430, init:tuner },
 { name:'つめ車で1段ずつ進む点検表', en:'Ratchet checklist', wide:true, h:430, init:ratchet },
 { name:'油圧で押し開くアコーディオン', en:'Hydraulic accordion', wide:true, h:430, init:hydro },
+{ name:'輪転機で刷り出される速報一覧', en:'Rotary press feed', wide:true, h:430, init:press },
+{ name:'掛け金がはまる並べ替え', en:'Latching reorder', wide:true, h:430, init:latch },
 ] }] });
 })();
