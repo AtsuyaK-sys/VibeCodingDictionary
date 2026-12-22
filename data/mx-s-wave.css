@@ -15,3 +15,4 @@
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-wave-soap){ --stage-h:470px !important; } }
 .mx-s-wave-dead{ color:#1c2d35; }
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-wave-sea){ --stage-h:440px !important; } }
+.mx-s-wave-gap{ color:#fff6ea; }
