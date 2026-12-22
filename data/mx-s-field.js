@@ -90,6 +90,89 @@ for (const a of angles){                    // 48本
   ctx.stroke();
 }` });
 
+/* ---------- 2. しまの重なり（シェーダー・2色刷り） ---------- 刷った絵のしまを場所ごとに少しずつずらしておくと、まっすぐなしま板との差が大きな絵になる */
+items.push({ name:'しまの重なり：1本分のずれが、大きな波になる', en:'Moiré Magnification', h:430, wide:true, tags:['シェーダー', 'モアレ', '2色刷り', '錯覚'],
+  desc:'青いしまを刷った紙に、朱色のまっすぐなしまを刷った透明な板を重ねました。板が横へ動くのは、しま<b>わずか1本分</b>（5.5px）。それだけで、日の輪が広がり、光のすじが回り、波が寄せてきます。板を上へ抜くと、紙の絵は少しも動いていなかったと分かります。大きく動いて見えるのは、2枚のしまの重なり方だけです。静かな表紙の背景や、少しの操作に大きく応える画面に使えます。',
+  init:(el) => { let man = -9, now = 0, val = 0;
+    const off = MX.shade(el, `
+
+      float tri(float x){ return abs(fract(x) - .5) * 2.; }                       // 0（しまの真ん中）〜1
+      float line(float ph, float w){ float f = max(fwidth(ph) * 2., 1e-4); return 1. - smoothstep(w - f, w + f, 1. - tri(ph)); }
+      // 刷った絵：しまを何本分ずらしておくか
+      float pic(vec2 q){
+        vec2 s = q - uSun.xy; float r = length(s), a = atan(s.y, s.x), hz = uSun.w;
+        float sky = 18. * a / 6.2831853 + .5, sun = -r / uSun.z * 4.2;
+        float d = max(q.y - hz, 0.) / uPit, wob = .42 * sin(q.x * .118 / uPit + d * .16) + .2 * sin(q.x * .27 / uPit - d * .3 + 1.);
+        float sea = -3.4 * log(1. + d * .1) + wob * smoothstep(0., 9., d);       // 手前ほど波の幅が広い
+        return q.y > hz ? sea : r < uSun.z ? sun : sky;
+      }
+      vec3 look(vec2 q, float zoom){
+        vec3 paper = vec3(.957, .937, .886);
+        float g = fract(sin(dot(floor(q * 1.3), vec2(12.99, 78.23))) * 43758.5); paper *= 1. - .035 * g;
+        vec3 c = paper; vec2 m = min(q - uCard.xy, uCard.zw - q); float in1 = smoothstep(-.6, .6, min(m.x, m.y));
+        float ph = q.x / uPit + pic(q);
+        float e = 0.; { float hz = uSun.w, r = length(q - uSun.xy); e = max(smoothstep(1.6, .8, abs(q.y - hz)), smoothstep(1.6, .8, abs(r - uSun.z)) * step(q.y, hz)); }
+        // 位相が急に変わる境目（日のふち・水平線）では、しまの太さを直接計算し直す
+        float A = 1. - smoothstep(.5 - uAA / zoom, .5 + uAA / zoom, 1. - tri(ph)); A = mix(1. - A, 1., e * .85) ; A = clamp(A, 0., 1.);
+        c *= mix(vec3(1.), vec3(.13, .24, .60), A * in1 * (.95 + .05 * g));
+        // しま板
+        vec2 f = q - vec2(uOff, uUp), n = min(f - uFilm.xy, uFilm.zw - f); float in2 = smoothstep(-.6, .6, min(n.x, n.y));
+        float B = smoothstep(.5 - uAA / zoom, .5 + uAA / zoom, 1. - tri(f.x / uPit)), inn = smoothstep(-.6, .6, min(min(n.x - 0., n.y), uFilm.w - f.y - uFoot));
+        c *= mix(vec3(1.), vec3(.98, .29, .2), B * inn);
+        c *= mix(vec3(1.), vec3(.985, .985, .97), in2);
+        float edge = in2 * (1. - smoothstep(.8, 1.8, min(n.x, n.y))); c = mix(c, vec3(1.), edge * .75);
+        float sh = smoothstep(9., 0., max(max(-n.x, -n.y - 2.), 0.) ) * (1. - in2); c *= 1. - .16 * sh * step(-9., min(n.x, n.y));
+        // 板の下の目もり：しま1本ごとの印
+        float tk = in2 * step(uFilm.w - f.y, uFoot); c = mix(c, vec3(.99, .97, .93), tk * .82);
+        return c;
+      }
+      void mainImage(out vec4 o, in vec2 p){
+        float k = uRes.x / uW; vec2 q = vec2(p.x, uRes.y - p.y) / k; vec3 c = look(q, 1.);
+        // 虫めがね
+        vec2 l = q - uLens.xy; float r = length(l), R = uLens.z;
+        c *= 1. - .3 * smoothstep(R + 14., R, length(l - vec2(3., 6.)));
+        if (r < R + 5.){ vec3 z = look(uAt + l / uLens.w, uLens.w); z *= 1. - .22 * smoothstep(R * .7, R, r); vec3 rim = mix(vec3(.10, .11, .16), vec3(.42, .43, .48), smoothstep(-R, R, -l.x - l.y)); c = mix(c, mix(z, rim, smoothstep(R - .7, R + .7, r)), smoothstep(R + 5., R + 4., r)); }
+        o = vec4(c, 1.);
+      }`,
+      { dpr:2, uniforms:{ uW:1000, uPit:7, uAA:.16, uOff:0, uUp:0, uFoot:0, uSun:[0, 0, 0, 0], uCard:[0, 0, 0, 0], uFilm:[0, 0, 0, 0], uLens:[0, 0, 0, 0], uAt:[0, 0] }, still:2.2, cls:'mx-s-field-moire', label:'青いしまを刷った紙に朱色のしまの板を重ねると、太陽の輪と光のすじと波が大きく動いて見える',
+        setup:(S) => { const w = S.box.clientWidth, h = S.box.clientHeight, nar = w < 600, U = S.U, pit = nar ? 5 : 5.5, say = caption(S, '#16224a');
+          U.uW.value = w; U.uPit.value = pit; U.uAA.value = 1 / pit / Math.min(2, devicePixelRatio || 1) * 1.1;
+          const T = nar ? 62 : 58, m = nar ? 12 : 24; U.uCard.value.set(m, T, w - m, h - (nar ? 14 : 22)); const ch = h - T - 22;
+          nar ? U.uSun.value.set(w * .5, h * .38, 86, h * .62) : U.uSun.value.set(w * .57, T + ch * .43, 114, T + ch * .66);
+          U.uFilm.value.set(m + 14, T + 10, w - m - 14, h - (nar ? 26 : 34));
+          const R = nar ? 52 : 74; U.uLens.value.set(nar ? w - R - 22 : 122, nar ? h - R - 24 : h - R - 40, R, nar ? 5 : 5.6); U.uAt.value.set(nar ? w * .3 : w * .3, nar ? h * .5 : h * .5);
+          const LOOP = 18, up = (t) => track([[0, 0], [9.2, 0], [10.6, -h - 30, ease.inOutCubic], [12.6, -h - 30], [14.2, 0, ease.inOutCubic], [LOOP, 0]], t);
+          // 板の動き：1.6秒で1本分。抜く前にゆっくり止まる
+          const xs = (() => { const n = LOOP * 60, a = [0]; let s = 0; for (let i = 0; i < n; i++){ const t = i / 60; s += (1 - sm(7.8, 8.8, t) + sm(14.2, 15, t)) / 60 / 1.6; a.push(s); } const e = Math.round(a[n]); return a.map(v => v * e / a[n]); })();
+          let shown = 0;
+          S.sim = (dt, t) => { now = t; const u = mod(t, LOOP), hand = t - man < 6; const y = hand ? 0 : up(u), x = hand ? val : xs[Math.floor(u * 60)]; U.uUp.value = hand ? damp(U.uUp.value, 0, 6, dt) : S.back ? damp(U.uUp.value, y, 6, dt) : y; if (hand) S.back = true; else if (Math.abs(U.uUp.value - y) < .5) S.back = false;
+            let d = x - shown; if (hand || Math.abs(d) < .1 || Math.abs(d) > 2) d = d - Math.round(d) * (hand ? 0 : 1); shown += hand ? d * (1 - Math.exp(-12 * dt)) : S.back ? d * (1 - Math.exp(-4 * dt)) : d; U.uOff.value = (mod(shown + 3, 6) - 3) * pit;
+            const Y = U.uUp.value; say(Y < -h * .8 ? '板が無いと、絵は止まったまま' : Y < -4 ? (u < 12 ? '板をまっすぐ上へ抜く' : '板を戻す') : hand ? '板を動かした分だけ、絵が大きく動く' : u > 7.8 && u < 9.4 ? '板を止めると、絵も止まる' : 'しま板が1本分ずれるたび、波が1つ進む'); };
+          S.sim(0, 0);
+        } });
+    const st = MX.panel(el, [['x', '板を横へ', -3, 3, .05, 0, v => (v > 0 ? '+' : '') + v.toFixed(1) + '本']], (s) => { val = s.x; man = now; });
+    return off; },
+  recipe:[['しまの間隔', '5.5px（スマホの幅では5px）。線とすき間は半分ずつ'], ['板の速さ', '1.6秒で1本分。横へ5.5px動く間に、日の輪は約27px外へ進む（約5倍）'], ['時間', '1周18秒。0〜7.8秒 横へ動く、9.2〜10.6秒 上へ抜く、12.6〜14.2秒 戻る'], ['しまのずらし方', '日の中は中心から遠いほど（4.2本分）、空は角度で（1周18本分）、海は手前ほどゆるく'], ['虫めがね', '5.6倍（スマホの幅では5倍）。本当の動きの小ささを見せる'], ['色', '紙 #f4efe2、青いインク #213d99、朱色のインク #fa4a33。重なりは掛け算']],
+  reduce:'日の輪と波がはっきり見える1枚で止めます。',
+  prompt:`2枚のしまを重ねて、小さなずれが大きな動きに見える「モアレ」の絵を、WebGL のシェーダー1枚で作ってください。2色刷りの版画のような見た目。紙 #f4efe2、青 #213d99、朱色 #fa4a33。
+・1枚目（紙の絵・止まったまま）：間隔5.5pxのたてじま。ただし場所ごとに、しまを pic(x,y) 本分だけずらして刷る。
+　- 丸い日の中：pic = −4.2 × 中心からの距離 ÷ 半径（114px）
+　- 空：pic = 18 × 中心から見た角度 ÷ 1周
+　- 海：pic = −3.4 × log(1 + 0.1 × 水平線からの距離 ÷ 5.5) ＋ 横に波うつ小さなゆれ
+・2枚目（透明な板）：同じ5.5pxの、まっすぐなたてじま。朱色。1枚目と掛け算で重ねる。
+・板を横へ、1.6秒で5.5px（しま1本分）だけ動かす。すると、しまがそろう所が、日では輪になって広がり、空では回るすじになり、海では寄せる波になる。絵のほうは動かさない。
+・ずらす量の変わり方は、ゆるくする（しま1本が進む間に4本以上のしまが入るくらい）。急だと、ただの細かい模様に見える。
+・8秒たったら板を止め、しまと同じ向き（上）へまっすぐ抜く。紙の絵が止まっていたと分かるようにし、2秒見せてから戻す。
+・左下に虫めがね（半径74px・5.6倍）を置き、本物のしまの小さな動きを見せる。線のふちは、画面の細かさに合わせてなめらかにする。
+・下に「板を横へ」のつまみ（−3〜＋3本）。左上に、いま起きていることを1行。
+・スマホの幅では、日を上、海を下、虫めがねを右下に置く。`,
+  code:`// 紙のしま：場所ごとに pic() 本分ずらして刷る（動かない）
+float ink = step(.5, fract(p.x / pitch + pic(p)));
+// 板のしま：まっすぐ。offset だけを 0 → pitch へ動かす
+float film = step(.5, fract((p.x - offset) / pitch));
+color = paper * mix(vec3(1.), blue, ink) * mix(vec3(1.), coral, film);
+// 2つがそろう所は pic() + offset / pitch が整数の所。だから pic() の等高線が動いて見える` });
+
 TABS.push({ id:'field', label:'模様と場', icon:'❖',
   intro:'x', sections:[{ title:'x', layout:'cards lg', items }] });
 })();

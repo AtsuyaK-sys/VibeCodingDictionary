@@ -5,4 +5,5 @@
 @media (max-width:640px){
   .mx-s-field-cap{ left:14px; top:14px; right:56px; font-size:16px; }
   .stage:has(> .stage-inner > .mx-s-field-lines){ --stage-h:470px !important; }
+  .stage:has(> .stage-inner > .mx-s-field-moire){ --stage-h:490px !important; }
 }
