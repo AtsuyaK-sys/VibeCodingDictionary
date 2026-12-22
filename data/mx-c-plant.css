@@ -5,5 +5,6 @@
 @media (max-width:640px){
   .stage:has(> .stage-inner > .mx-c-plant-tall){ --stage-h:430px !important; }
   .stage:has(> .stage-inner > .mx-c-plant-taller){ --stage-h:500px !important; }
+  .stage:has(> .stage-inner > .mx-c-plant-sun){ --stage-h:630px !important; }
   .mx-c-plant-cap{ left:12px; top:10px; font-size:13px; }
 }
