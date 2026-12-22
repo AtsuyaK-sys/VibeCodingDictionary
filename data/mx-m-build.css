@@ -2,3 +2,8 @@
 .mx-m-build-night{ background:#0d1a3a; }
 .mx-m-build-night svg{ position:absolute; inset:0; display:block; }
 .mx-m-build-night svg *{ transform-box:view-box; }
+/* 横長の見本は、スマホの幅では高さを詰めて、主役のまわりの空きを減らす */
+@media (max-width:600px){
+  .stage:has(> .stage-inner > .mx-m-build-wide){ --stage-h:310px !important; }
+  .stage:has(> .stage-inner > .mx-m-build-wide + .mx-ctl){ --stage-h:440px !important; }
+}

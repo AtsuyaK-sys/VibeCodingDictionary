@@ -18,6 +18,7 @@ const ram = (S, r, len, tube, rod, parent) => { const { T } = S, o = S.group(par
 
 /* 2D の小道具 */
 // 幅 W・高さ H の絵を、下端と中心 cx を合わせて舞台に入れる。返り値は見えている範囲（左・右・上）
+const SMALL = 'mx-m-build-wide';   // 横長の見本は、スマホの幅では高さを詰める（mx-m-build.css）
 const fit2 = (S, W, H, cx) => { const k = Math.min(S.w / W, S.h / H), g = S.g; g.translate(S.w / 2 - cx * k, S.h - H * k); g.scale(k, k); return { k, l:cx - S.w / 2 / k, r:cx + S.w / 2 / k, t:H - S.h / k, b:H }; };
 const poly = (g, pts, close = true) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); if (close) g.closePath(); };
 const fillP = (g, c, pts) => { g.fillStyle = c; poly(g, pts); g.fill(); };
@@ -118,7 +119,7 @@ function excavator(el){ return MX.view3(el, (S) => {
     last = V(bk, .0, -.6, 0); const work = u > 1 && u < 5 ? 1 : .35; flap.rotation.z = .25 + work * .5 + Math.sin(t * 31) * .12 * work;
     cs.forEach((c, i) => { dm.position.set(c.x, c.y, c.z); dm.rotation.set(c.a, c.a * .7, 0); dm.scale.setScalar(c.on ? c.r * (1 - inv(2.0, 2.4, c.life)) + 1e-4 : 1e-4); dm.updateMatrix(); cl.setMatrixAt(i, dm.matrix); }); cl.instanceMatrix.needsUpdate = true;
   };
-}, { cam:[4.9, 3.1, 8.4], target:[1.2, 1.08, -.35], fov:30, fit:1.62, shadow:5.5, sunAt:[5, 8, 6], sun:3.1, env:.42, still:2.6, bg:'linear-gradient(#b9c9d1, #dfe3df 70%, #e9e2d3)', label:'油圧ショベルが土を掘り、旋回して、横の山に積む' }); }
+}, { cam:[4.9, 3.1, 8.4], target:[1.2, 1.08, -.35], fov:30, fit:1.62, shadow:5.5, sunAt:[5, 8, 6], sun:3.1, env:.42, still:2.6, cls:SMALL, bg:'linear-gradient(#b9c9d1, #dfe3df 70%, #e9e2d3)', label:'油圧ショベルが土を掘り、旋回して、横の山に積む' }); }
 
 /* ------------------------------------------------ 2. タワークレーンの荷振れ */
 function crane(el){
@@ -144,12 +145,12 @@ function crane(el){
     const far = [...Array(26)].map((_, i) => { const r = rng(i + 3); return [i * 74 - 560, 60 + r() * 120, 44 + r() * 46]; });
     S.frame = (dt, t) => {
       const sky = g.createLinearGradient(0, 0, 0, S.h); [[0, '#1f4a56'], [.38, '#6f9a94'], [.62, '#f0c48f'], [.84, '#f09a69']].forEach(([a, c]) => sky.addColorStop(a, c)); g.fillStyle = sky; g.fillRect(0, 0, S.w, S.h);
-      const F = fit2(S, 640, HH, 452);
+      const nr = S.w / 640 < .75, F = fit2(S, 640, nr ? 500 : HH, 452), fs = Math.max(13, 12 / F.k), ya = nr ? 398 : 372, yb = nr ? 460 : 401;
       disc(g, '#ffe7bd', 560, 262, 46);
       g.fillStyle = '#c98566'; far.forEach(([x, h, w]) => g.fillRect(x, GY - h * .62, w, h)); g.fillStyle = '#8b6a62'; far.forEach(([x, h, w], i) => g.fillRect(x + 40, GY - h * .36, w * .7, h));
       // 建てかけのビル（右奥）と地面
       g.fillStyle = '#37505a'; for (let i = 0; i < 3; i++){ g.fillRect(704, 226 + i * 46, 520, 7); for (let j = 0; j < 9; j++) g.fillRect(712 + j * 56, 226 + i * 46, 6, 46); } for (let j = 0; j < 9; j++) g.fillRect(713 + j * 56, 206, 3, 22);
-      g.fillStyle = INK; g.fillRect(F.l - 2, GY, F.r - F.l + 4, 90);
+      g.fillStyle = INK; g.fillRect(F.l - 2, GY, F.r - F.l + 4, 170);
       // 塔・運転席・腕。荷が先へ行くほど、腕の先がたわむ
       const b = jib.x; lattice(MX0, GY, MX0, JY + 4, 30, 30, 13, INK, 2.2); rr(g, INK, MX0 - 34, GY - 14, 68, 16, 2);
       g.save(); g.translate(MX0, JY); g.rotate(b * .5); lattice(-4, -4, -128, -4, 14, 12, 7, INK, 2); rr(g, INK, -132, -6, 44, 44, 2); g.fillStyle = '#31505a'; for (let i = 0; i < 3; i++) g.fillRect(-128 + i * 13, -2, 10, 36); lattice(0, 0, 0, -66, 24, 5, 5, INK, 2);
@@ -159,13 +160,13 @@ function crane(el){
       const jy = ((X - MX0) / 480) ** 2 * b * 210 + (X - MX0) * b * .5; g.save(); g.translate(0, jy);
       ghosts.forEach(([x, a], i) => { if (Math.abs(x - X) + Math.abs(a - th) * 300 > 16) load(x, a, .035 + i / ghosts.length * .11); });
       rr(g, RED, X - 17, JY + 8, 34, 9, 2); for (const d of [-11, 11]) disc(g, INK, X + d, JY + 7, 4.2); load(X, th, 1); g.restore();
-      g.font = '700 15px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; { const s = two() ? '2回に分けて動かす' : '一気に動かす'; rr(g, INK, X - 74, 40, 148, 27, 4); fillP(g, INK, [[X - 6, 66], [X + 6, 66], [X, 74]]); g.fillStyle = '#ffe7bd'; g.fillText(s, X, 59); } g.textAlign = 'left';
+      const f2 = Math.max(15, 12.5 / F.k), bw = f2 * 9.9, bh = f2 * 1.8; g.font = `700 ${f2}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; { const s = two() ? '2回に分けて動かす' : '一気に動かす'; const bx = Math.min(X, F.r - bw / 2 - 8); rr(g, INK, bx - bw / 2, 67 - bh, bw, bh, 4); fillP(g, INK, [[X - 6, 66], [X + 6, 66], [X, 74]]); g.fillStyle = '#ffe7bd'; g.fillText(s, bx, 67 - bh * .31); } g.textAlign = 'left';
       person(596, GY, 1.15, Math.sin(t * 5) * (Math.abs(V) > .1 ? 1 : 0)); person(668, GY, 1.15, .2);
       // 地面の帯に、台車の速さと荷のゆれの記録
-      const x0 = Math.max(F.l + 16, 150), x1 = Math.min(F.r - 16, 754), wd = x1 - x0, plot = (k, y, s, c, w) => line(g, c, w, ...hist.map((h, i) => [x0 + 118 + (wd - 118) * (i + 252 - hist.length) / 252, y - clamp(h[k] * s, -13, 13)]));
-      g.font = '700 13px system-ui, sans-serif'; g.textBaseline = 'middle'; g.fillStyle = '#ffb59f'; g.fillText('台車の速さ', x0, 372); g.fillStyle = '#ffe7bd'; g.fillText('荷のゆれ', x0, 401); g.fillStyle = '#ffffff30'; g.fillRect(x0 + 118, 372, wd - 118, 1); g.fillRect(x0 + 118, 401, wd - 118, 1); if (hist.length > 1){ plot(0, 372, 1.7, '#ff7d60', 2.4); plot(1, 401, 40, '#ffe7bd', 2.4); disc(g, '#ffe7bd', x1, 401 - clamp(th * 40, -13, 13), 3.4); }
+      const x0 = Math.max(F.l + 16, 150), x1 = Math.min(F.r - 16, 754), wd = x1 - x0, gp = fs * 5 + 53, plot = (k, y, s, c, w) => line(g, c, w, ...hist.map((h, i) => [x0 + gp + (wd - gp) * (i + 252 - hist.length) / 252, y - clamp(h[k] * s, -yr, yr)]));
+      const yr = nr ? 26 : 13, gs = nr ? 2 : 1; g.font = `700 ${fs}px system-ui, sans-serif`; g.textBaseline = 'middle'; g.fillStyle = '#ffb59f'; g.fillText('台車の速さ', x0, ya); g.fillStyle = '#ffe7bd'; g.fillText('荷のゆれ', x0, yb); g.fillStyle = '#ffffff30'; g.fillRect(x0 + gp, ya, wd - gp, 1); g.fillRect(x0 + gp, yb, wd - gp, 1); if (hist.length > 1){ plot(0, ya, 1.7 * gs, '#ff7d60', 2.4); plot(1, yb, 40 * gs, '#ffe7bd', 2.4); disc(g, '#ffe7bd', x1, yb - clamp(th * 40 * gs, -yr, yr), 3.4); }
     };
-  }, { label:'タワークレーンの台車が荷を運び、止まったあとの揺れ方を比べる', still:2.1 });
+  }, { label:'タワークレーンの台車が荷を運び、止まったあとの揺れ方を比べる', still:2.1, cls:SMALL });
   Object.assign(st, {}); const p = MX.panel(el, [['how', '止め方', ['交互に比べる', '一気に動かす', '2回に分ける'], 0], ['len', 'ロープ', 4, 9, .5, 7, v => v + ' m']]); st = p; return off;
 }
 
@@ -195,7 +196,7 @@ function dump(el){ return MX.view2(el, (S) => {
   let slot = 0, yR = 0, yF = 0;
   S.sim = (dt, t) => {
     const u = t % DUR; ang0 = ang; const target = pressure(u), n = 4;
-    if (u < 3.6 && u > .3){ pour += dt * 100; while (pour > 1){ pour--; slot = (slot + 1) % 3; const p = P.find(p => !p.on); if (!p) break; const s = Math.sin(u * 1.9); p.on = 1; p.x = 312 + s * 14 + (slot - 1) * 11.5; p.y = 26; p.py = p.y - 1.25; p.px = p.x - s * .27; } }
+    if (u < 3.6 && u > .3){ pour += dt * 82; while (pour > 1){ pour--; slot = (slot + 1) % 3; const p = P.find(p => !p.on); if (!p) break; const s = Math.sin(u * 1.9); p.on = 1; p.x = 312 + s * 14 + (slot - 1) * 12; p.y = 26; p.py = p.y - 1.65; p.px = p.x - s * .27; } }
     const a0 = ang; for (let i = 0; i < n; i++){ ang0 = ang; ang = lerp(a0, target, (i + 1) / n); sub(dt / n, yR); }
     // 受け口の出口は少しずつしか通さない → 山ができて、ゆっくり沈む
     exitT += dt * 62; for (const p of P) if (p.on && p.y > 408){ if (p.y > 446) p.on = 0; else if (exitT > 1){ exitT--; p.out = 1; } }
@@ -216,7 +217,7 @@ function dump(el){ return MX.view2(el, (S) => {
     g.fillStyle = SAND; g.fillRect(L, GY, WW, 110); g.fillStyle = dots; g.fillRect(L, GY + 12, WW, 110); g.globalCompositeOperation = 'source-over'; fillP(g, PAPER, [[443, GY - 1], [475, 403], [475, 430], [523, 430], [523, 403], [595, GY - 1]]);
     line(g, NAVY, 5, [430, GY], [444, GY], [476, 403], [476, 430]); line(g, NAVY, 5, [608, GY], [594, GY], [522, 403], [522, 430]); line(g, NAVY, 3, [L, GY], [430, GY]); line(g, NAVY, 3, [608, GY], [F.r + 6, GY]);
     // 上の落とし口：首をふって、荷台にまんべんなく落とす
-    const sw = u < 3.8 ? Math.sin(u * 1.9) : damp(0, 0, 1, dt); g.save(); g.translate(312, -6); g.fillStyle = NAVY; g.fillRect(-60, -80, 120, 80); g.rotate(-sw * .28); fillP(g, NAVY, [[-30, -4], [30, -4], [19, 28], [-19, 28]]); fillP(g, RED, [[-19, 22], [19, 22], [19, 28], [-19, 28]]); g.restore();
+    const sw = u < 3.8 ? Math.sin(u * 1.9) : damp(0, 0, 1, dt); g.save(); g.translate(312, -6); g.fillStyle = NAVY; g.fillRect(-60, -900, 120, 900); g.rotate(-sw * .28); fillP(g, NAVY, [[-30, -4], [30, -4], [19, 28], [-19, 28]]); fillP(g, RED, [[-19, 22], [19, 22], [19, 28], [-19, 28]]); g.restore();
     // 粒
     for (const p of P) if (p.on){ disc(g, p.c < .16 ? NAVY : p.c < .34 ? '#c9772b' : SAND, p.x, p.y, p.r + .25); if (p.c > .8) disc(g, '#f6d58d', p.x - p.r * .25, p.y - p.r * .25, p.r * .45); }
     // 車体（後ろの板ばねと前のばねで、別々に沈む）
@@ -339,7 +340,7 @@ function mixer(el){ return MX.view3(el, (S) => {
     }); im.instanceMatrix.needsUpdate = true;
     const sh = Math.sin(t * 26) * .003 * (Math.abs(om(u)) > 2 ? 1 : .4); car.position.y = sh;
   };
-}, { cam:[2.6, 3.4, 9.2], target:[.25, 1.4, 0], fov:24, fit:1.75, shadow:5, sunAt:[-3, 8, 6], sun:2.7, env:.6, still:9.4, bg:'linear-gradient(#a9c0b4, #cfdacb 75%, #dde3d3)', label:'ミキサー車のドラムを切って中を見せる。正回転で奥へ送り、逆回転でらせんの羽根が生コンを後ろへ押し出す' }); }
+}, { cam:[2.6, 3.4, 9.2], target:[.25, 1.4, 0], fov:24, fit:1.98, shadow:5, sunAt:[-3, 8, 6], sun:2.7, env:.6, still:9.4, cls:SMALL, bg:'linear-gradient(#a9c0b4, #cfdacb 75%, #dde3d3)', label:'ミキサー車のドラムを切って中を見せる。正回転で奥へ送り、逆回転でらせんの羽根が生コンを後ろへ押し出す' }); }
 
 /* ------------------------------------------------ 6. シールド掘進機 */
 function shield(el){ return MX.view3(el, (S) => {
@@ -398,7 +399,7 @@ vec3 c = y > 1.75 ? vec3(.105, .062, .035) : y > 1.05 ? vec3(.34, .185, .08) : y
     jacks.forEach(j => { j.q.scale.y = Math.max(.02, j.len); j.q.position.x = -.1 - j.len / 2; j.f.position.x = -.0 - j.len; });
     cs.forEach((c, i) => { dm.position.set(c.x || 0, c.y, c.z || 0); dm.rotation.set(c.a, c.a, 0); dm.scale.setScalar(c.on ? c.r * inv(-2.6, -1.9, c.y) + 1e-5 : 1e-5); dm.updateMatrix(); cl.setMatrixAt(i, dm.matrix); }); cl.instanceMatrix.needsUpdate = true;
   };
-}, { cam:[5.4, 3.1, 7.4], target:[-1.7, .2, .1], fov:32, fit:1.5, shadow:6, sunAt:[5, 8, 7], sun:3, env:.5, still:11.2, bg:'linear-gradient(#d9e2dc, #f0e9da)', label:'シールド掘進機が面板を回して進み、後ろでセグメントを1枚ずつ組む' }); }
+}, { cam:[5.4, 3.1, 7.4], target:[-1.7, .2, .1], fov:32, fit:1.5, shadow:6, sunAt:[5, 8, 7], sun:3, env:.5, still:11.2, cls:SMALL, bg:'linear-gradient(#d9e2dc, #f0e9da)', label:'シールド掘進機が面板を回して進み、後ろでセグメントを1枚ずつ組む' }); }
 
 /* ------------------------------------------------ 7. 解体の圧砕機：かむ・ひびが走る・ぶら下がる */
 function crusher(el){ return MX.view2(el, (S) => {
@@ -508,22 +509,22 @@ function pump(el){ return MX.view2(el, (S) => {
     if (hose){ g.lineCap = 'round'; g.strokeStyle = DK; g.lineWidth = 7; g.beginPath(); hose.p.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.stroke(); g.lineCap = 'butt'; } for (const d of drops) disc(g, GR, d.x, d.y, d.r);
     const w = u > POUR[0] - .4 && u < POUR[1] + .4, mx = w && hose ? hose.p[6].x + 17 : lerp(XA, XB, u < 7 ? 0 : 1) + 22; man(mx, DY - Math.min(6, fill[col(mx)] * .5), w ? .7 : 0, t); if (w && hose){ line(g, YE, 3.4, [mx - 3, DY - 24], [hose.p[5].x + 2, hose.p[5].y]); }
   };
-}, { label:'ポンプ車の5つの節が根元から順にほどけ、脈打ちながら床にコンクリートを流す', still:9.6 }); }
+}, { label:'ポンプ車の5つの節が根元から順にほどけ、脈打ちながら床にコンクリートを流す', still:9.6, cls:SMALL }); }
 
 /* ------------------------------------------------ 9. 跳ね橋（SVG と Web Animations） */
 function bascule(el){
-  const NS = 'http://www.w3.org/2000/svg', id = 'mxb' + Math.random().toString(36).slice(2, 7), box = document.createElement('div'); box.className = 'mx-box mx-m-build-night'; box.setAttribute('role', 'img'); box.setAttribute('aria-label', '夜の跳ね橋。遮断機が下り、おもりが沈んで道が上がり、船が沖へ出ていく');
+  const NS = 'http://www.w3.org/2000/svg', id = 'mxb' + Math.random().toString(36).slice(2, 7), box = document.createElement('div'); box.className = 'mx-box mx-m-build-night ' + SMALL; box.setAttribute('role', 'img'); box.setAttribute('aria-label', '夜の跳ね橋。遮断機が下り、おもりが沈んで道が上がり、船が沖へ出ていく');
   const D = 22, RY = 214, HZ = 262, A = 74, all = [];
   const mk = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.append(e); return e; };
   // 秒で書いた表を、1本の時間軸のキーフレームに直す
   const go = (e, prop, keys, o) => { if (o) e.style.transformOrigin = o; const k = keys.map(([s, v, z]) => ({ offset:s / D, [prop]:v, easing:z || 'linear' })); if (k[0].offset > 0) k.unshift({ ...k[0], offset:0, easing:'linear' }); if (k[k.length - 1].offset < 1) k.push({ ...k[k.length - 1], offset:1 }); all.push(e.animate(k, { duration:D * 1000, iterations:Infinity })); };
-  const IO = 'cubic-bezier(.5,0,.2,1)', HV = 'cubic-bezier(.65,.02,.25,1)', svg = mk('svg', { viewBox:'0 0 900 400', preserveAspectRatio:'xMidYMax slice', width:'100%', height:'100%' });
-  const df = mk('defs', {}, svg); df.innerHTML = `<linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1a3a"/><stop offset=".62" stop-color="#27406f"/><stop offset="1" stop-color="#7a6a86"/></linearGradient><linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#56557a"/><stop offset=".3" stop-color="#1d3059"/><stop offset="1" stop-color="#0a1530"/></linearGradient><radialGradient id="${id}g"><stop offset="0" stop-color="#ffd998" stop-opacity=".62"/><stop offset="1" stop-color="#ffd998" stop-opacity="0"/></radialGradient><linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient><mask id="${id}m"><rect x="0" y="${HZ}" width="900" height="140" fill="url(#${id}f)"/><g class="rip" fill="#000"></g></mask><clipPath id="${id}c"><rect x="0" y="${HZ}" width="900" height="140"/></clipPath>`;
-  const R = rng(6); mk('rect', { width:900, height:HZ + 2, fill:`url(#${id}s)` }, svg);
+  const IO = 'cubic-bezier(.5,0,.2,1)', HV = 'cubic-bezier(.65,.02,.25,1)', nar = el.clientWidth && el.clientWidth < 600, svg = mk('svg', { viewBox:nar ? '176 -66 548 500' : '0 0 900 400', preserveAspectRatio:'xMidYMax slice', width:'100%', height:'100%' });
+  const df = mk('defs', {}, svg); df.innerHTML = `<linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1a3a"/><stop offset=".62" stop-color="#27406f"/><stop offset="1" stop-color="#7a6a86"/></linearGradient><linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#56557a"/><stop offset=".3" stop-color="#1d3059"/><stop offset="1" stop-color="#0a1530"/></linearGradient><radialGradient id="${id}g"><stop offset="0" stop-color="#ffd998" stop-opacity=".62"/><stop offset="1" stop-color="#ffd998" stop-opacity="0"/></radialGradient><linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient><mask id="${id}m"><rect x="0" y="${HZ}" width="900" height="240" fill="url(#${id}f)"/><g class="rip" fill="#000"></g></mask><clipPath id="${id}c"><rect x="0" y="${HZ}" width="900" height="240"/></clipPath>`;
+  const R = rng(6); mk('rect', { y:-300, width:900, height:310, fill:'#0d1a3a' }, svg); mk('rect', { width:900, height:HZ + 2, fill:`url(#${id}s)` }, svg);
   for (let i = 0; i < 60; i++) mk('circle', { cx:(R() * 900).toFixed(1), cy:(R() * 120).toFixed(1), r:(.4 + R() * .8).toFixed(2), fill:'#fff', opacity:(.3 + R() * .5).toFixed(2) }, svg);
   mk('circle', { cx:450, cy:84, r:26, fill:'#fbeccb' }, svg); mk('circle', { cx:450, cy:84, r:64, fill:`url(#${id}g)`, opacity:.5 }, svg);
   const shore = (p) => { const g = mk('g', {}, p), r = rng(9); let x = -10; while (x < 910){ const w = 18 + r() * 34, h = 10 + r() * 30 * (Math.abs(x - 450) < 90 ? .25 : 1); mk('rect', { x:x.toFixed(1), y:(HZ - h).toFixed(1), width:w.toFixed(1), height:(h + 1).toFixed(1), fill:'#1b2c52' }, g); for (let k = 0; k < 3; k++) if (r() < .6) mk('rect', { x:(x + 3 + r() * (w - 8)).toFixed(1), y:(HZ - 4 - r() * (h - 6)).toFixed(1), width:2.2, height:2.2, fill:'#ffcf87' }, g); x += w; } };
-  shore(svg); mk('rect', { y:HZ, width:900, height:140, fill:`url(#${id}w)` }, svg);
+  shore(svg); mk('rect', { y:HZ, width:900, height:300, fill:`url(#${id}w)` }, svg);
   const rip = df.querySelector('.rip'); for (let i = 0; i < 26; i++){ const y = HZ + 4 + i * i * .21 + i * 1.3, r = mk('rect', { x:-60, y:y.toFixed(1), width:1020, height:(1 + i * .13).toFixed(2), rx:1, opacity:.75 }, rip); all.push(r.animate([{ transform:'translateY(0)' }, { transform:`translateY(${(1.5 + i * .16).toFixed(2)}px)` }, { transform:'translateY(0)' }], { duration:2200 + (i % 5) * 340, iterations:Infinity, easing:'ease-in-out', delay:-i * 170 })); }
   // ---- 時刻の表：警報 → 遮断機 → 止め金 → 橋が開く → 船 → 逆の順
   const T = { red:1.0, bar:1.9, lock:3.4, up:4.1, open:8.6, ship:6.2, cross:10.6, down:12.6, shut:17.2, free:18.8 };
@@ -555,8 +556,8 @@ function bascule(el){
   const ship = (p, front) => { const g = mk('g', {}, p), b = mk('g', {}, g); mk('path', { d:'M-56 4 Q-60 -22 -58 -36 H58 Q60 -22 56 4 Q30 14 0 14 Q-30 14 -56 4 Z', fill:'#e9eef2' }, b); mk('path', { d:'M-57.6 -10 Q-58 0 -56 4 Q-30 14 0 14 Q30 14 56 4 Q58 0 57.6 -10 Z', fill:'#c23b30' }, b); mk('path', { d:'M20 -36 H58 Q60 -22 56 4 Q40 11 20 13 Z', fill:'#0d1a3a', opacity:.18 }, b); mk('rect', { x:-40, y:-62, width:80, height:27, rx:3, fill:'#f7f1e2' }, b); mk('rect', { x:-27, y:-84, width:54, height:23, rx:3, fill:'#dfe4ea' }, b); mk('rect', { x:-13, y:-108, width:26, height:25, rx:3, fill:'#d84b3c' }, b); mk('rect', { x:-13, y:-98, width:26, height:5, fill:'#f7f1e2' }, b); for (let i = 0; i < 6; i++) mk('rect', { x:-35 + i * 12.2, y:-54, width:8, height:9, rx:1.5, fill:'#ffcf7d' }, b); for (let i = 0; i < 3; i++) mk('rect', { x:-20 + i * 14.6, y:-78, width:11, height:9, rx:1.5, fill:'#ffcf7d' }, b); mk('path', { d:'M0 -108 V-146 M-12 -128 H12', stroke:'#f3e6c8', 'stroke-width':2.4 }, b); mk('circle', { cx:0, cy:-147, r:3.4, fill:'#fff' }, b); mk('circle', { cx:0, cy:-147, r:17, fill:`url(#${id}g)` }, b); for (let i = 0; i < 7; i++) mk('circle', { cx:-42 + i * 14, cy:-24, r:2.7, fill:'#27406f' }, b); mk('path', { d:'M-70 13 Q-34 4 0 16 Q34 4 70 13 Q38 27 0 21 Q-38 27 -70 13 Z', fill:'#cfdbe8', opacity:.75 }, b);
     all.push(b.animate([{ transform:'rotate(-.9deg) translateY(0)' }, { transform:'rotate(.9deg) translateY(1.5px)' }, { transform:'rotate(-.9deg) translateY(0)' }], { duration:3600, iterations:Infinity, easing:'ease-in-out' }));
     const at = (k) => `translate(450px,${(HZ + 62 * k).toFixed(1)}px) scale(${k.toFixed(3)})`, ks = [[T.ship, 5.4], [7.4, 3.5], [8.6, 2.3], [9.6, 1.52], [T.cross, 1.06], [12, .72], [13.6, .47], [15.6, .29], [18.4, .16], [20.4, .11]]; go(g, 'transform', ks.map(([t, k]) => [t, at(k)])); g.style.transformOrigin = '0 0'; go(g, 'opacity', front ? [[0, 0, 'steps(1,end)'], [T.ship, 1, 'steps(1,end)'], [T.cross, 0]] : [[0, 0, 'steps(1,end)'], [T.cross, 1], [18.4, 1], [20.4, 0]]); };
-  const refl = mk('g', { 'clip-path':`url(#${id}c)` }, svg), rm = mk('g', { mask:`url(#${id}m)` }, refl), rf = mk('g', { transform:`translate(0 ${HZ * 2 + 34}) scale(1 -1)` }, rm); bridge(rf); mk('path', { d:`M438 ${HZ} H462 L474 400 H426 Z`, fill:'#fbeccb', opacity:.7 }, rm);
-  const wake = mk('path', { d:`M450 ${HZ + 2} L395 400 H505 Z`, fill:'#cfdbe8' }, svg); go(wake, 'opacity', [[8, 0], [11, .2], [16, .12], [20, 0]]);
+  const refl = mk('g', { 'clip-path':`url(#${id}c)` }, svg), rm = mk('g', { mask:`url(#${id}m)` }, refl), rf = mk('g', { transform:`translate(0 ${HZ * 2 + 34}) scale(1 -1)` }, rm); bridge(rf); mk('path', { d:`M438 ${HZ} H462 L480 440 H420 Z`, fill:'#fbeccb', opacity:.7 }, rm);
+  const wake = mk('path', { d:`M450 ${HZ + 2} L388 420 H512 Z`, fill:'#cfdbe8' }, svg); go(wake, 'opacity', [[8, 0], [11, .2], [16, .12], [20, 0]]);
   ship(svg, false); bridge(svg); cars(svg); ship(svg, true); box.append(svg); el.append(box);
   if (MX.still()){ let on = false; all.forEach(a => { a.pause(); a.currentTime = 11400; }); const b = document.createElement('button'); b.type = 'button'; b.className = 'mx-play'; b.textContent = '▶ 動かす'; b.onclick = () => { on = !on; all.forEach(a => on ? a.play() : a.pause()); b.textContent = on ? '❚❚ 止める' : '▶ 動かす'; }; box.append(b); }
   return () => all.forEach(a => a.cancel());
