@@ -8,7 +8,7 @@
 | サイクル | 辞典 | ブランチ | 調査・制作 | 点検 | 別のAIの評価 | 直し | main へ統合 | 件数 |
 |---|---|---|---|---|---|---|---|---:|
 | 1 | 機械の動き `motion-machines.html` | `new/motion-machines` | ✅ | ✅ | ✅ 3回 | ✅ | ✅ | 57 |
-| 2 | 生き物と自然の動き `motion-creatures.html` | `new/motion-creatures` | ✅ | 🚧 | ✅ 4回 | ✅ | ⬜ | 61 |
+| 2 | 生き物と自然の動き `motion-creatures.html` | `new/motion-creatures` | ✅ | ✅ | ✅ 4回 | ✅ | ✅ | 61 |
 | 3 | 波・弦・映像信号 `motion-signals.html` | `new/motion-signals` | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | 0 |
 | 4 | 3Dの表現 `motion-3d.html` | `new/motion-3d` | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | 0 |
 | 5 | 画面の演出 `motion-design.html` | `new/motion-design` | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | 0 |
