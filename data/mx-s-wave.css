@@ -11,3 +11,5 @@
 .mx-s-wave-film{ color:#f5f7ea; background:rgba(16,20,19,.82); left:18px; top:16px; padding:8px 14px 9px; }
 .mx-s-wave-film small{ font-variant-numeric:tabular-nums; }
 @media (max-width:640px){ .mx-s-wave-film{ left:10px; top:10px; right:auto; padding:7px 10px 8px; } }
+.mx-s-wave-soap .mx-s-wave-cap{ top:12px; }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-wave-soap){ --stage-h:470px !important; } }
