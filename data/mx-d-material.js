@@ -22,6 +22,14 @@ vec3 tone(vec3 c){ c = max(c, 0.); c = (c * (2.51 * c + .03)) / (c * (2.43 * c +
 const SOFTBOX = `
 float softbox(vec3 p, vec3 d, vec3 c, vec3 n, vec3 u, vec2 s, float f){ float k = dot(d, n); if (k > -1e-3) return 0.; float t = dot(c - p, n) / k; if (t < 0.) return 0.; vec3 q = p + d * t - c, v = cross(n, u); vec2 a = abs(vec2(dot(q, u), dot(q, v))) - s; return smoothstep(f, -f, a.x) * smoothstep(f, -f, a.y); }
 `;
+// 画面いっぱいの1枚の絵（背景）。frag には varying vec2 u（-1〜1）が使える
+const backdrop = (S, frag, U = {}) => { const { T } = S, m = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ depthTest:false, depthWrite:false, uniforms:{ uA:{ value:S.asp }, ...U }, vertexShader:'varying vec2 u; void main(){ u = position.xy; gl_Position = vec4(position.xy, .999, 1.); }', fragmentShader:'varying vec2 u; uniform float uA;' + frag })); m.frustumCulled = false; m.renderOrder = -10; S.scene.add(m); return m; };
+// 透ける物のための2枚の下絵：背景だけの絵（B）と、光が通る厚さ（K：裏面までの距離 − 表面までの距離 の合計）
+const seeThrough = (S, meshes, mid) => { const { T, G, cam, cv } = S, w = cv.width, h = cv.height, B = new T.WebGLRenderTarget(w, h, { type:T.HalfFloatType, generateMipmaps:true, minFilter:T.LinearMipmapLinearFilter, samples:0 }), K = new T.WebGLRenderTarget(w, h, { type:T.HalfFloatType, depthBuffer:false });
+  const thick = new T.ShaderMaterial({ side:T.DoubleSide, transparent:true, depthTest:false, depthWrite:false, blending:T.CustomBlending, blendEquation:T.AddEquation, blendSrc:T.OneFactor, blendDst:T.OneFactor, vertexShader:'varying vec3 v; void main(){ vec4 q = modelViewMatrix * vec4(position, 1.); v = q.xyz; gl_Position = projectionMatrix * q; }', fragmentShader:`varying vec3 v; void main(){ float d = length(v) - ${mid.toFixed(3)}; gl_FragColor = vec4(gl_FrontFacing ? -d : d, 0., 0., 1.); }` });
+  S.offs.push(() => { B.dispose(); K.dispose(); thick.dispose(); });
+  const pass = () => { const r = G.r, hid = S.scene.children.filter(o => o.visible && !meshes.includes(o)), tm = r.toneMapping; r.toneMapping = T.NoToneMapping; r.setScissorTest(false); r.setClearColor(0, 0); meshes.forEach(m => m.visible = false); r.setRenderTarget(B); r.clear(); r.render(S.scene, cam); hid.forEach(o => o.visible = false); meshes.forEach(m => m.visible = true); S.scene.overrideMaterial = thick; r.setRenderTarget(K); r.clear(); r.render(S.scene, cam); S.scene.overrideMaterial = null; hid.forEach(o => o.visible = true); r.setRenderTarget(null); r.toneMapping = tm; };
+  return { B, K, pass, res:new T.Vector2(w, h) }; };
 /* ---------- シンバル（溝の向きと光の扇） ---------- 単位は、シンバルの半径を1とする */
 items.push({ name:'シンバル：ゆれる円盤の上を、光の扇が走る', en:'Anisotropic Cymbal', h:460, wide:true, tags:['3D', '金属', '筋のある反射', 'ゆれて止まる'],
   desc:'灯りは動いていません。<b>光の扇を走らせているのは、円盤のかたむきだけ</b>です。シンバルの表面には、輪の形の細い溝がびっしり並んでいます。光は溝と直角の向きにだけ広がるので、丸い点にはならず、中心からふちへのびる扇になります。下のボタンで溝をまっすぐにすると光もまっすぐな帯に、溝をなくすと灯りの四角い形がそのまま映ります。円盤を押すと、その場所をたたけます。金属のつまみ・時計・調理器具を、本物の金属に見せたいときの手本です。',
@@ -109,11 +117,87 @@ for (int i = 0; i < 22; i++){
   sum += room(reflect(view, n)) * g;  w += g;             // room() は灯りのある部屋の色
 }
 vec3 color = brass * sum / w;` });
+/* ---------- はちみつ（折り重なる糸） ---------- 光を後ろから通し、厚さで色を決める */
+items.push({ name:'はちみつ：細い糸が、輪になって積み上がる', en:'Honey Coil', h:460, wide:true, tags:['3D', '液体', '透ける色', '積もる'],
+  desc:'細く落ちたはちみつは、まっすぐには積もりません。下がつかえると糸が曲がり、<b>くるくると輪を描きながら積み重なって</b>、高くなりすぎると横へくずれ、また巻きはじめます。甘そうに見えるのは、光を後ろから通しているからです。糸のように薄い所は淡い黄色、輪が重なった厚い所は濃いこはく色。色はぬっておらず、光が通ってきた厚さだけで決めています。食品・化粧品・飲み物の見せ場や、「たまっていく」進み具合の絵に使えます。',
+  init:(el) => MX.view3(el, (S) => {
+    const { T, w, cam } = S, nar = w < 600, say = caption(S, '#5a2f08'); if (nar){ cam.position.multiplyScalar(1.1); cam.lookAt(0, .40, 0); cam.updateMatrixWorld(); }
+    const L = [-.22, .60, -.77];
+    // 朝の窓。はちみつの真後ろに置く
+    const SKY = NOISE + TONE + SOFTBOX + `
+      vec3 sky(vec3 p, vec3 d){ vec3 c = mix(vec3(.46, .27, .12), vec3(.86, .66, .38), smoothstep(-.25, .55, d.y - .35 * d.z)); vec3 W = vec3(1., .90, .70) * 1.75, C = vec3(-.35, 1.15, -4.6), N = vec3(0., 0., 1.), X = vec3(1., 0., 0.);
+        float a = softbox(p, d, C + vec3(-.98, 0., 0.), N, X, vec2(.86, 1.75), .28) + softbox(p, d, C + vec3(.98, 0., 0.), N, X, vec2(.86, 1.75), .28); c = mix(c, W, clamp(a, 0., 1.));
+        c += vec3(1., .97, .92) * 4. * softbox(p, d, vec3(-3.4, 2.4, 1.8), normalize(vec3(1., -.6, -.45)), normalize(vec3(.45, 0., 1.)), vec2(.42, 1.3), .05); return c * mix(.42, 1., smoothstep(.9, -.3, d.z)); }
+      const vec3 SG = vec3(1.1, 7.2, 23.); const vec3 LD = vec3(${L.map(v => v.toFixed(3)).join(',')}); uniform vec4 uPile; uniform vec2 uLean;      // uPile: 上の高さ, 下の高さ, たまりのふくらみ
+      float chord(vec3 p, vec3 d, vec3 c, vec3 e){ vec3 o = (p - c) / e, q = d / e; float A = dot(q, q), b = dot(o, q), k = dot(o, o) - 1., D = b * b - A * k; if (D < 0.) return 0.; D = sqrt(D); return max(0., (-b + D) / A) - max(0., (-b - D) / A); }
+      float toLight(vec3 p){ float m = (uPile.x + uPile.y) * .5; return chord(p, LD, vec3(0., -.02, 0.), vec3(.86, .20 + uPile.z, .78)) + chord(p, LD, vec3(uLean.x * .4, m, uLean.y * .4), vec3(.19, max(.1, (uPile.x - uPile.y) * .62), .19)) * .55; }`;
+    const V = 'varying vec3 vP, vN; void main(){ vec4 q = modelMatrix * vec4(position, 1.); vP = q.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * q; }';
+    const U = { uPile:{ value:new T.Vector4(.5, .2, 0, 0) }, uLean:{ value:new T.Vector2() } }, back = { value:1 };      // back=1：下絵用（明るさのまま）
+    const cdir = 'uniform vec3 uX, uY, uZ;', cu = { uX:{ value:new T.Vector3() }, uY:{ value:new T.Vector3() }, uZ:{ value:new T.Vector3() } }; cam.updateMatrixWorld(); { const k = Math.tan(cam.fov * PI / 360); cu.uX.value.setFromMatrixColumn(cam.matrixWorld, 0).multiplyScalar(k * S.asp); cu.uY.value.setFromMatrixColumn(cam.matrixWorld, 1).multiplyScalar(k); cu.uZ.value.setFromMatrixColumn(cam.matrixWorld, 2).multiplyScalar(-1); }
+    backdrop(S, cdir + 'uniform float uRaw;' + SKY + 'void main(){ vec3 d = normalize(uZ + uX * u.x + uY * u.y), c = sky(cameraPosition, d); c *= 1. - .16 * dot(u, u); gl_FragColor = vec4(uRaw > .5 ? c : tone(c), 1.); }', { ...U, ...cu, uRaw:back });
+    // 皿と机
+    const plP = [[0, 0], [1.0, 0], [1.12, .008], [1.3, .055], [1.5, .13], [1.6, .155], [1.635, .152], [1.63, .135], [1.5, .10], [1.3, .02], [1.0, -.05], [0, -.05]].map(([a, b]) => new T.Vector2(a, b)), curve = [...Array(61)].map((_, i) => { const r = i / 60 * 1.6; return new T.Vector2(r, .155 * sm(1.0, 1.62, r)); }).concat(plP.slice(5));
+    const gm = new T.ShaderMaterial({ side:T.DoubleSide, uniforms:{ ...U, uRaw:back, uTab:{ value:0 } }, vertexShader:V, fragmentShader:'varying vec3 vP, vN; uniform float uRaw;' + SKY + `void main(){ vec3 p = vP, n = normalize(vN), v = normalize(p - cameraPosition); if (dot(n, v) > 0.) n = -n; float r = length(p.xz); bool tab = p.y < -.045;
+      vec3 al = tab ? mix(vec3(.55, .33, .17), vec3(.66, .42, .23), fb2(vec2(p.x * 2., p.z * 26.))) : vec3(.95, .93, .89); if (!tab) al = mix(al, vec3(.07, .19, .40), .9 * (smoothstep(.016, .010, abs(r - 1.47)) + smoothstep(.007, .003, abs(r - 1.415))));
+      float s = tab ? 0. : toLight(p); vec3 tr = exp(-SG * s * .75); float k = max(dot(n, LD), 0.);
+      vec3 c = al * (vec3(.34, .27, .20) + vec3(1., .93, .80) * 1.25 * k * tr); c += al * vec3(1., .47, .03) * .55 * smoothstep(.02, .2, s) * exp(-s * 1.4);      // 透けた光が、こはく色になって手前の皿へ落ちる
+      if (tab) c *= mix(.25, 1., smoothstep(1.55, 2.15, length(p.xz - vec2(.06, .28)))); else { c *= mix(.55, 1., smoothstep(.0, .10, length(p.xz / vec2(.86, .78)) - 1. + .02)); vec3 R = reflect(v, n); c += sky(p, R) * (.03 + .4 * pow(1. - max(dot(-v, n), 0.), 5.)); }
+      c = mix(c, sky(cameraPosition, v), smoothstep(5., 11., length(p - cameraPosition)) * .8); gl_FragColor = vec4(uRaw > .5 ? c : tone(c), 1.); }` });
+    const pl = new T.Mesh(new T.LatheGeometry(curve, 128), gm); S.scene.add(pl); const tb = new T.Mesh(new T.CircleGeometry(12, 40), gm); tb.rotation.x = -PI / 2; tb.position.y = -.055; S.scene.add(tb);
+    // たまり（下に広がった分）
+    const MR = 40, MS = 96, mg = new T.LatheGeometry([...Array(MR + 1)].map((_, i) => new T.Vector2(.9 * i / MR, 0)), MS); { const a = mg.index.array; for (let i = 0; i < a.length; i += 3){ const q = a[i]; a[i] = a[i + 1]; a[i + 1] = q; } } const mound = new T.Mesh(mg);
+    const bg = new T.CircleGeometry(.9, 96); bg.rotateX(PI / 2); { const a = bg.attributes.position; for (let i = 0; i < a.count; i++){ const x = a.getX(i), z = a.getZ(i), s = Math.atan2(x, z), q = 1 + .035 * Math.sin(s * 3 + 1) + .02 * Math.sin(s * 5); a.setXYZ(i, x * q, -.003, z * .92 * q); } } const under = new T.Mesh(bg);
+    // 糸：下の古い輪から、落ちてくる所まで1本でつなぐ
+    const N = 560, RS = 14, tg = new T.BufferGeometry(), tp = new Float32Array((N + 1) * (RS + 1) * 3), tn = new Float32Array(tp.length), ix = []; for (let i = 0; i < N; i++) for (let j = 0; j < RS; j++){ const a = i * (RS + 1) + j, b = a + RS + 1; ix.push(a, a + 1, b, b, a + 1, b + 1); } tg.setIndex(ix); tg.setAttribute('position', new T.BufferAttribute(tp, 3).setUsage(T.DynamicDrawUsage)); tg.setAttribute('normal', new T.BufferAttribute(tn, 3).setUsage(T.DynamicDrawUsage)); const rope = new T.Mesh(tg); rope.frustumCulled = mound.frustumCulled = false; S.scene.add(mound, rope, under);
+    const Q = seeThrough(S, [mound, rope, under], 3.4);
+    under.material = rope.material = mound.material = new T.ShaderMaterial({ uniforms:{ ...U, uB:{ value:Q.B.texture }, uK:{ value:Q.K.texture }, uRes:{ value:Q.res } }, vertexShader:V, fragmentShader:'varying vec3 vP, vN; uniform sampler2D uB, uK; uniform vec2 uRes;' + SKY + `void main(){ vec3 n = normalize(vN), v = normalize(vP - cameraPosition); vec2 uv = gl_FragCoord.xy / uRes; float K = max(texture2D(uK, uv).r, 0.), nv = max(dot(-v, n), 0.), F = .035 + .965 * pow(1. - nv, 5.);
+      // 曲がって見える背景。ふちほど大きくずらす
+      vec3 vn = mat3(viewMatrix) * n; vec2 off = -vn.xy * (.05 + .22 * (1. - nv)) * clamp(K * 3., .25, 1.); off.x *= uRes.y / uRes.x; vec3 bg = textureLod(uB, uv + off, 1.5 + 3. * smoothstep(.1, .6, K)).rgb;
+      float s = toLight(vP - n * .02); vec3 c = bg * exp(-SG * K) * 1.15;
+      vec3 glow = vec3(1., .36, .025) * exp(-vec3(.6, 2.4, 6.) * s) * (1. - exp(-K * 6.)) * .95; float rim = pow(1. - nv, 2.); c += glow * (.55 + .7 * rim) + vec3(1., .5, .05) * .10 * smoothstep(0., .4, K); c *= mix(1., .55, smoothstep(.45, 1., 1. - nv) * smoothstep(.02, .12, K));
+      vec3 R = reflect(v, n); c = mix(c, sky(vP, R), F * .9); c += vec3(1.) * smoothstep(.985, .999, dot(R, normalize(vec3(-.55, .62, .55)))) * 1.2; gl_FragColor = vec4(tone(c), 1.); }` });
+    const mp = mg.attributes.position, mn = mg.attributes.normal, RC = .135, RT = .046, BASE = .20, LOW = .30, HIGH = .70, RATE = 1.0, PIT = .080; let turn = 3.2, top = .46, fall = 0, ld = .6, lean = 0, state = 0, n = 0, skirt = 0; const bulge = new Spring(0, 1.0, .4);
+    const mh = (r) => { const q = clamp(1 - Math.pow(r / .9, 2)); return Math.pow(q, .62) * (.145 + bulge.x) + (.11 + skirt * .06) * Math.exp(-r * r / (.045 + skirt * .03)) + .010 * Math.sin(r * 40 - turn * .8) * Math.exp(-Math.pow((r - .33) / .16, 2)) - .004; };
+    S.sim = (dt) => { turn += RATE * dt; if (state === 0){ top += dt * .072; skirt = damp(skirt, 0, .8, dt); lean = damp(lean, inv(.5, HIGH, top) * .03, 3, dt); if (top > HIGH){ state = 1; fall = 0; n++; ld = [.35, 2.7, -.3, 3.5][n % 4]; } } else { fall += dt * (.26 + fall * 2.7); top = lerp(HIGH, LOW, sm(0, 1, fall)); lean = .03 + .20 * Math.sin(PI * sm(0, 1, fall)) ; skirt = sm(.2, 1, fall); if (fall >= 1){ state = 0; bulge.v += .22; lean = 0; } } bulge.step(dt); };
+    const cx = new Float32Array(N + 1), cy = new Float32Array(N + 1), cz = new Float32Array(N + 1), cr = new Float32Array(N + 1), H = 3.0, A = new T.Vector3(), B1 = new T.Vector3(), C1 = new T.Vector3(), UPV = new T.Vector3(0, 1, 0), Lx = () => Math.cos(ld) * lean, Lz = () => Math.sin(ld) * lean;
+    S.frame = () => { const th = turn * TAU, lx = Lx(), lz = Lz(), KT = 8.6, NS = 440; const sag = state ? sm(0, 1, fall) : 0;
+      for (let i = 0; i <= N; i++){ let x, y, z, r = RT; if (i <= NS){ const age = KT * (1 - i / NS), a = th - age * TAU, R = RC + .0016 * age * age + .05 * sag * Math.sin(clamp(age / 5) * PI), k = clamp(1 - age / 6.5), kk = k * k; y = top - PIT * age + .0016 * age * age; x = Math.cos(a) * R + lx * kk * 2.2; z = Math.sin(a) * R + lz * kk * 2.2; y += (Math.cos(a) * Math.cos(ld) + Math.sin(a) * Math.sin(ld)) * -lean * .55 * k; r = RT * (1 + .022 * age); }
+        else { const s = (i - NS) / (N - NS), q = s * 1.0, dy = (H - top) * (.02 * s + .98 * Math.pow(s, 2.1)), a = th + 1.5 * (1 - Math.exp(-s * 9)), k = Math.exp(-dy / .17); y = top + dy; x = Math.cos(a) * RC * k + lx * 2.2 * k; z = Math.sin(a) * RC * k + lz * 2.2 * k; y += (Math.cos(a) * Math.cos(ld) + Math.sin(a) * Math.sin(ld)) * -lean * .55 * k; r = RT * lerp(1, .92, sm(0, .25, s)) * (1 + .22 * s * s); } cx[i] = x; cy[i] = y; cz[i] = z; cr[i] = r; }
+      for (let i = 0; i <= N; i++){ const a = Math.max(0, i - 1), b = Math.min(N, i + 1); A.set(cx[b] - cx[a], cy[b] - cy[a], cz[b] - cz[a]).normalize(); B1.set(cx[i] - lx * .5, 0, cz[i] - lz * .5); if (B1.lengthSq() < 1e-6) B1.set(1, 0, 0); B1.set(Math.cos((i <= NS ? th - KT * (1 - i / NS) * TAU : th + 1.5 * (1 - Math.exp(-(i - NS) / (N - NS) * 9)))), 0, Math.sin((i <= NS ? th - KT * (1 - i / NS) * TAU : th + 1.5 * (1 - Math.exp(-(i - NS) / (N - NS) * 9))))); B1.addScaledVector(A, -B1.dot(A)).normalize(); C1.crossVectors(A, B1); const rr = i === 0 || i === N ? 0 : cr[i];
+        for (let j = 0; j <= RS; j++){ const q = j / RS * TAU, c = Math.cos(q), s = Math.sin(q), o = (i * (RS + 1) + j) * 3, X = B1.x * c + C1.x * s, Y = B1.y * c + C1.y * s, Z = B1.z * c + C1.z * s; tn[o] = X; tn[o + 1] = Y; tn[o + 2] = Z; tp[o] = cx[i] + X * rr; tp[o + 1] = cy[i] + Y * rr; tp[o + 2] = cz[i] + Z * rr; } }
+      tg.attributes.position.needsUpdate = tg.attributes.normal.needsUpdate = true;
+      for (let k = 0; k < mp.count; k++){ const i = k % (MR + 1), s = Math.floor(k / (MR + 1)) / MS * TAU, r = .9 * Math.pow(i / MR, .9), c1 = Math.sin(s), s1 = Math.cos(s), wob = 1 + .035 * Math.sin(s * 3 + 1) + .02 * Math.sin(s * 5), e = .008, d = (mh(r + e) - mh(Math.max(0, r - e))) / (r < e ? r + e : 2 * e); mp.setXYZ(k, c1 * r * wob, mh(r), s1 * r * .92 * wob); const l = Math.hypot(d, 1); mn.setXYZ(k, -d * c1 / l, 1 / l, -d * s1 / l); } mp.needsUpdate = mn.needsUpdate = true;
+      U.uPile.value.set(top, BASE, bulge.x, 0); U.uLean.value.set(lx * 2, lz * 2); back.value = 1; Q.pass(); back.value = 0;
+      say(state ? '高くなりすぎて、輪がくずれる' : top < LOW + .12 && n ? 'くずれた所から、また巻きはじめる' : '糸が輪を描き、1周ごとに積み重なる'); };
+  }, { cam:[0, 1.12, 3.35], target:[0, .345, 0], fov:23.5, fit:.95, still:3.4, sun:false, orbit:false, cls:'mx-d-material-honey', bg:'#f0ddb0', label:'白い皿の上へ、透けるこはく色のはちみつが細い糸で落ち、輪になって積み重なる' }),
+  recipe:[['糸', '太さ（半径）.046、輪の半径 .135。1秒に1周'], ['積み重なり', '1周ごとに .080 下がる。古い輪ほど少しふくらみ、広がり、すき間がつまる'], ['くずれる高さ', '皿から .70。約0.9秒で横へすべって .30 まで下がり、下のたまりが1回ゆれる。次にくずれるまで約5.6秒'], ['厚さの色', '厚さ1あたりの吸う強さを、赤1.1・緑7.2・青23にする。赤は通り、青はすぐ消えるので、薄いと黄、厚いとこはく色'], ['光', '真後ろに朝の大きな窓（2枚に分かれた四角、少し黄色い白）、手前左に細長い灯り。輪の1本ずつに、短い白い映りこみを1つ付ける'], ['レンズ', '画角23.5度。皿から見て、上へ約13度の低い位置'], ['色', '皿 #f2ede4、皿の線 #7e93ad、机 #d8b57c、窓 #f3efe6']],
+  reduce:'輪が6段ほど積み重なった1枚で止めます。',
+  prompt:`three.js で、白い皿に細いはちみつの糸が落ち、輪になって積み重なる場面を作ってください。主役は「光が通った厚さで決まる色」です。
+・構図：皿のすぐ上の低い位置（見下ろす角度は約13度）、画角23.5度の近い写真。画面のまん中に輪の塔、下に平たく広がったたまり。皿は白い磁器で、ふちに青灰色の細い線を2本。机は明るい木。
+・光：真後ろに朝の大きな窓を置く（ぼけた白い四角を2枚、少し黄色）。手前左の上に細長い灯りを1つ置き、はちみつの表面に短い白い映りこみを出す。皿には、はちみつを通ったこはく色の光が落ちる。
+・糸の形：落ちてくる糸と積もった輪を、1本の長い管で作る。糸の先は半径0.135の輪を1秒に1周で回り、管の半径は0.046。1周前の輪は0.080下、2周前はさらに下…と続き、古い輪ほど少し太く、広がり、すき間がつまる。落ちてくる部分は上ではまん中にまっすぐ、下に近づくほど輪の先へ寝て、なめらかにつながる。
+・色の出し方：1回目に背景だけを絵に描く。2回目に、はちみつの形だけを「裏面までの距離 − 表面までの距離」を足し合わせる描き方で描き、光が通る厚さ K を求める。最後に「背景の色 × exp(−吸う強さ × K)」。吸う強さは赤1.1・緑7.2・青23。背景を読む場所は、面の向きに合わせてずらし、曲がって見せる。ふちにだけ、まわりの映りこみを強くのせる。
+・中で散った光として、後ろからの光が届く所にこはく色（赤1・緑.36・青.03）を少し足す。
+・動き：塔が0.70の高さになったら、上の輪ほど大きく横へすべり、約0.9秒でくずれて0.30まで下がる。下のたまりが1回ふくらんで静まり、そのまま次の輪を巻きはじめる。糸は止めない。くずれる向きは毎回変える。
+・スマホではカメラを1割下げ、塔と糸を画面のまん中に置く。動きを減らす設定では、6段ほど積み重なった1枚で止める。`,
+  code:`// 光が通る厚さを、形をけずらずに求める（表も裏も描いて、足し合わせる）
+const thickness = new THREE.ShaderMaterial({
+  side: THREE.DoubleSide, transparent: true, depthTest: false, depthWrite: false,
+  blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
+  vertexShader: \`varying vec3 v;
+    void main(){ vec4 q = modelViewMatrix * vec4(position, 1.); v = q.xyz; gl_Position = projectionMatrix * q; }\`,
+  fragmentShader: \`varying vec3 v;      // 裏面は +、表面は −。合計が「中を通った長さ」になる
+    void main(){ gl_FragColor = vec4(gl_FrontFacing ? -length(v) : length(v), 0., 0., 1.); }\`
+});
+// 本番の素材（フラグメントシェーダー）
+// float K = texture2D(thicknessMap, uv).r;
+// vec3 color = texture2D(backMap, uv + bend).rgb * exp(-vec3(1.1, 7.2, 23.) * K);` });
 TABS.push({ id:'material', label:'素材', icon:'◍',
   intro:'布・金属・ガラス・液体。素材の手ざわりが主役の動きです。',
   sections:[ { title:'素材', layout:'cards lg', items } ] });
 const D = '2026年12月23日';
 VD.annotate(TABS, {
+  'はちみつ：細い糸が、輪になって積み上がる': { source:[['台所で見られる糸の巻き（arXiv、英語）', 'https://arxiv.org/html/2501.08307v1']], checked:D, verify:'ねばる液が落ちると輪を描いて巻くことと、落ちる高さ・ねばりで輪の大きさと速さが変わることを、資料の本文で確かめました。1秒に1周という速さ、くずれる高さと時間は、見やすさで決めた見本用の値です。' },
   'シンバル：ゆれる円盤の上を、光の扇が走る': { source:[['シンバルの作り方（Wikipedia、英語）', 'https://en.wikipedia.org/wiki/Cymbal_making'], ['みがいた金属の筋の光（Wikibooks、英語）', 'https://en.wikibooks.org/wiki/GLSL_Programming/Unity/Brushed_Metal']], checked:D, verify:'ろくろで表面をけずって溝を付けること、筋のある金属では光が丸くならないことを資料で確かめました。扇の形は、その2つから見本の計算で出した物です。ゆれの速さ・灯りの置き方は見本用の値です。' },
 });
 })();
