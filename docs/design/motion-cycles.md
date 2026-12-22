@@ -9,7 +9,7 @@
 |---|---|---|---|---|---|---|---|---:|
 | 1 | 機械の動き `motion-machines.html` | `new/motion-machines` | ✅ | ✅ | ✅ 3回 | ✅ | ✅ | 57 |
 | 2 | 生き物と自然の動き `motion-creatures.html` | `new/motion-creatures` | ✅ | ✅ | ✅ 4回 | ✅ | ✅ | 61 |
-| 3 | 波・弦・映像信号 `motion-signals.html` | `new/motion-signals` | 🚧 5/7タブ（残り sound・ui） | ⬜ | 🚧 4タブ | 🚧 | ⬜ | 45 |
+| 3 | 波・弦・映像信号 `motion-signals.html` | `new/motion-signals` | 🚧 6/7タブ（残り ui） | ⬜ | 🚧 5タブ | 🚧 | ⬜ | 54 |
 | 4 | 3Dの表現 `motion-3d.html` | `new/motion-3d` | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | 0 |
 | 5 | 画面の演出 `motion-design.html` | `new/motion-design` | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | 0 |
 | 仕上げ | 実践例集 `showcase.html` | `new/showcase` | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | 0 |
