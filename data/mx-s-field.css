@@ -7,3 +7,6 @@
   .stage:has(> .stage-inner > .mx-s-field-lines){ --stage-h:470px !important; }
   .stage:has(> .stage-inner > .mx-s-field-moire){ --stage-h:490px !important; }
 }
+.mx-s-field-deg{ position:absolute; margin:0; transform:translate(-50%,-50%); font:700 16px/1.2 "JetBrains Mono", monospace; font-variant-numeric:tabular-nums; color:#14375e; pointer-events:none; }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-field-tile){ --stage-h:490px !important; } }
+.mx-s-field-tile .mx-s-field-cap{ background:#14375e; padding:2px 9px 3px; margin:-2px 0 0 -9px; border-radius:3px; }
