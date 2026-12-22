@@ -40,3 +40,4 @@
 @media (max-width:640px){ .mx-s-field-moire .mx-play, .mx-s-field-tile .mx-play{ right:auto; left:12px; } .mx-s-field-sand .mx-play{ bottom:94px; } .mx-s-field-ferro .mx-play{ bottom:136px; } }
 @media (max-width:640px){ .mx-s-field-paper .mx-play{ bottom:64px; } }
 .mx-s-field-dot{ position:absolute; left:-6px; top:-6px; width:12px; height:12px; border-radius:50%; background:#fff; box-shadow:0 0 0 2.5px #16224a; pointer-events:none; }
+@media (max-width:640px){ .mx-s-field-wind .mx-play{ bottom:44px; } }
