@@ -1,1 +1,4 @@
 /* 3Dの動き表現集 — 物を見せる（mx-d-product 接頭辞） */
+.mx-d-product-cap{ position:absolute; left:26px; top:22px; margin:0; max-width:min(44%,340px); font:700 16px/1.55 "Noto Sans JP", system-ui, sans-serif; letter-spacing:.04em; word-break:auto-phrase; text-wrap:balance; pointer-events:none; }
+.mx-d-product-grab{ cursor:grab; touch-action:pan-y; } .mx-d-product-grab:active{ cursor:grabbing; }
+@media (max-width:640px){ .mx-d-product-cap{ left:14px; top:12px; right:14px; max-width:none; font-size:14px; } }
