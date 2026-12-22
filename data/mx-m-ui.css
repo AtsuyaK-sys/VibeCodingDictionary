@@ -1,1 +1,124 @@
 /* 機械の動き表現集 — UIに生かす（mx-m-ui 接頭辞） */
+.stage-inner:has(> .mx-m-ui){ display:block; }
+.mx-m-ui{ position:absolute; inset:0; display:flex; flex-direction:column; text-align:left; --fs:"Noto Sans JP","Yu Gothic UI","Hiragino Sans",sans-serif; --mo:"JetBrains Mono",Consolas,monospace; --mi:"Yu Mincho","Hiragino Mincho ProN","YuMincho",serif; }
+.mx-m-ui-app{ position:relative; flex:1; min-height:0; overflow:hidden; font-family:var(--fs); font-size:14px; line-height:1.5; font-variant-numeric:tabular-nums; }
+.mx-m-ui-app p, .mx-m-ui-app ul, .mx-m-ui-app ol{ margin:0; padding:0; list-style:none; }
+.mx-m-ui-app button{ font:inherit; color:inherit; background:none; border:0; border-radius:0; padding:0; margin:0; cursor:pointer; text-align:inherit; touch-action:manipulation; }
+.mx-m-ui-bar{ display:flex; align-items:center; justify-content:space-between; gap:10px; height:34px; padding:0 12px; font:500 12px/1.3 var(--font); color:var(--muted); background:var(--surface); border-top:1px solid var(--border); }
+.mx-m-ui-bar span{ min-width:0; }
+.mx-m-ui-bar button{ flex:none; min-height:26px; padding:2px 10px; font:600 12px var(--font); color:var(--text); background:none; border:1px solid var(--border-strong); border-radius:6px; cursor:pointer; }
+.mx-m-ui-ghost{ position:absolute; left:-13px; top:-13px; width:26px; height:26px; border-radius:50%; background:rgba(255,255,255,.55); border:2px solid rgba(20,22,28,.8); opacity:0; pointer-events:none; z-index:20; }
+.mx-m-ui-live{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+/* 1. 絞り羽根：星図の紙・墨・赤鉛筆 */
+.mx-m-ui-iris .mx-m-ui-app{ display:grid; grid-template-columns:minmax(0,1.02fr) minmax(0,1fr); gap:0 34px; padding:20px 40px 20px 34px; background:#ece6d8; color:#1d2433; }
+.mx-m-ui-iris .scope{ min-height:0; min-width:0; display:grid; place-items:center; }
+.mx-m-ui-iris canvas{ display:block; filter:drop-shadow(0 14px 16px rgba(52,42,20,.32)); }
+.mx-m-ui-iris .side{ align-self:center; min-width:0; }
+.mx-m-ui-iris .org{ font-size:12px; color:#5a5848; letter-spacing:.04em; }
+.mx-m-ui-iris .ttl{ font:600 31px/1.25 var(--mi); letter-spacing:.02em; margin:2px 0 12px; }
+.mx-m-ui-iris .list button{ display:grid; grid-template-columns:1fr auto 52px; align-items:baseline; gap:10px; width:100%; padding:9px 0 8px 16px; border-top:1px solid #bcb49f; position:relative; }
+.mx-m-ui-iris .list button:last-child{ border-bottom:1px solid #bcb49f; }
+.mx-m-ui-iris .list b{ font:600 16px/1.4 var(--mi); }
+.mx-m-ui-iris .list small{ font-size:12px; color:#5a5848; }
+.mx-m-ui-iris .list time{ font:700 14px var(--mo); text-align:right; }
+.mx-m-ui-iris .list button::before{ content:""; position:absolute; left:0; top:50%; width:7px; height:7px; margin-top:-3.5px; border-radius:50%; border:1.5px solid #1d2433; }
+.mx-m-ui-iris .list [aria-checked=true]::before{ background:#a63d2a; border-color:#a63d2a; }
+.mx-m-ui-iris .list [aria-checked=true] b, .mx-m-ui-iris .list [aria-checked=true] time{ color:#99351f; }
+.mx-m-ui-iris .stop{ display:grid; grid-template-columns:auto 1fr 44px; align-items:center; gap:12px; margin:14px 0; font-size:13px; }
+.mx-m-ui-iris input{ width:100%; min-width:0; accent-color:#1d2433; height:24px; }
+.mx-m-ui-iris output{ font:700 13px var(--mo); text-align:right; }
+.mx-m-ui-iris .book{ width:100%; min-height:44px; background:#1d2433; color:#f4efe3; font-weight:700; text-align:center; border-radius:3px; }
+.mx-m-ui-iris .book[aria-pressed=true]{ background:none; color:#99351f; box-shadow:inset 0 0 0 1.5px #99351f; }
+
+/* 2. つり合いおもり：雪・もみの木・鉄道の赤 */
+.mx-m-ui-cable .mx-m-ui-app{ display:grid; grid-template-columns:minmax(0,.62fr) minmax(0,1fr); background:#e6ebe8; color:#12362c; }
+.mx-m-ui-cable .info{ padding:30px 10px 24px 38px; display:flex; flex-direction:column; align-items:flex-start; }
+.mx-m-ui-cable .org{ font-weight:700; font-size:13px; }
+.mx-m-ui-cable .ttl{ font-weight:900; font-size:30px; line-height:1.28; letter-spacing:-.01em; margin:6px 0 18px; }
+.mx-m-ui-cable .seg{ display:flex; border:2px solid #12362c; }
+.mx-m-ui-cable .seg button{ min-width:76px; min-height:42px; text-align:center; font-weight:700; font-size:15px; }
+.mx-m-ui-cable .seg [aria-selected=true]{ background:#12362c; color:#fff; }
+.mx-m-ui-cable .slope{ width:100%; max-width:270px; margin-top:auto; overflow:visible; }
+.mx-m-ui-cable .mt{ fill:#c9d5cf; } .mx-m-ui-cable .rail{ fill:none; stroke:#12362c; stroke-width:2; }
+.mx-m-ui-cable .c{ stroke:#e6ebe8; stroke-width:2; } .mx-m-ui-cable .c.a{ fill:#cb3524; } .mx-m-ui-cable .c.b{ fill:#12362c; }
+.mx-m-ui-cable .rig{ position:relative; min-width:0; overflow:hidden; background:#d3ddd8; }
+.mx-m-ui-cable .whl{ position:absolute; overflow:visible; }
+.mx-m-ui-cable .r1{ fill:none; stroke:#12362c; stroke-width:5; } .mx-m-ui-cable .r2{ fill:none; stroke:#cb3524; stroke-width:12; }
+.mx-m-ui-cable .sp, .mx-m-ui-cable .hub{ fill:#cb3524; } .mx-m-ui-cable .pin{ fill:#d3ddd8; } .mx-m-ui-cable .mk{ fill:#fff; }
+.mx-m-ui-cable .rope{ position:absolute; top:0; width:4px; background:repeating-linear-gradient(115deg,#12362c 0 3px,#4d6a60 3px 5px); }
+.mx-m-ui-cable .car{ position:absolute; top:0; height:262px; display:flex; flex-direction:column; background:#fff; box-shadow:0 12px 22px rgba(18,54,44,.24); cursor:pointer; }
+.mx-m-ui-cable .hook{ position:absolute; left:50%; top:-9px; width:26px; height:12px; margin-left:-13px; background:#12362c; border-radius:3px 3px 0 0; }
+.mx-m-ui-cable .in{ flex:1; padding:14px 18px 0; }
+.mx-m-ui-cable .to{ font-size:13px; } .mx-m-ui-cable .to b{ font-size:15px; margin-right:8px; }
+.mx-m-ui-cable li{ display:flex; justify-content:space-between; align-items:baseline; border-top:1px solid #cfdad5; padding:3px 0; font-size:13px; }
+.mx-m-ui-cable li:first-child{ border:0; } .mx-m-ui-cable li time{ font-size:21px; font-weight:900; line-height:1.35; }
+.mx-m-ui-cable .wt{ height:62px; padding:0 18px; display:flex; align-items:center; justify-content:space-between; color:#fff; background:#cb3524; font-size:14px; }
+.mx-m-ui-cable .car[data-k="1"] .wt{ background:#12362c; }
+.mx-m-ui-cable .wt b{ font-size:22px; font-weight:900; } .mx-m-ui-cable .wt time{ font-weight:900; font-size:17px; }
+
+@media (max-width:640px){
+  .stage:has(> .stage-inner > .mx-m-ui){ height:620px; }
+  .mx-m-ui-bar{ height:44px; }
+  .mx-m-ui-iris .mx-m-ui-app{ grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; padding:14px 18px; gap:8px; }
+  .mx-m-ui-iris .ttl{ font-size:23px; margin-bottom:6px; } .mx-m-ui-iris .list button{ padding:6px 0 6px 16px; grid-template-columns:1fr auto 46px; gap:8px; } .mx-m-ui-iris .list b{ font-size:15px; } .mx-m-ui-iris .stop{ margin:8px 0; }
+  .mx-m-ui-cable .mx-m-ui-app{ grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); }
+  .mx-m-ui-cable .info{ padding:16px 18px 14px; } .mx-m-ui-cable .slope{ display:none; } .mx-m-ui-cable .ttl{ font-size:22px; margin:2px 0 10px; } .mx-m-ui-cable .ttl br{ display:none; }
+  .mx-m-ui-cable .in{ padding:12px 11px 0; } .mx-m-ui-cable li{ font-size:12px; } .mx-m-ui-cable li time{ font-size:17px; } .mx-m-ui-cable .wt{ padding:0 11px; font-size:12px; } .mx-m-ui-cable .wt b{ font-size:16px; } .mx-m-ui-cable .wt time{ font-size:14px; }
+}
+
+/* 3. 選局つまみ：象牙色の目盛り板・朱の針 */
+.mx-m-ui-tuner .mx-m-ui-app{ --dn:Bahnschrift,"DIN Alternate","Noto Sans JP",sans-serif; display:grid; grid-template-columns:minmax(0,1fr) 296px; grid-template-rows:minmax(0,1fr) 128px 66px; gap:0 36px; padding:24px 38px 24px; background:linear-gradient(#dedad0,#cfcabf); color:#2a251c; }
+.mx-m-ui-tuner .top{ display:flex; align-items:center; gap:26px; min-width:0; }
+.mx-m-ui-tuner .read{ flex:none; width:226px; }
+.mx-m-ui-tuner .mhz{ font-family:var(--dn); line-height:1; } .mx-m-ui-tuner .mhz b{ font-size:78px; font-weight:400; letter-spacing:-.02em; } .mx-m-ui-tuner .mhz span{ font-size:16px; margin-left:8px; }
+.mx-m-ui-tuner .nm{ font-size:14px; font-weight:700; margin-top:6px; white-space:nowrap; } .mx-m-ui-tuner .nm.off{ font-weight:400; color:#5e584a; }
+.mx-m-ui-tuner .wave{ flex:1; min-width:0; height:74px; }
+.mx-m-ui-tuner .scale{ width:100%; height:128px; min-width:0; background:linear-gradient(90deg,#d9c89d 0,#f6ecd0 22%,#fbf3dc 50%,#f6ecd0 78%,#d9c89d 100%); box-shadow:inset 0 3px 7px rgba(60,40,10,.42), 0 1px 0 #f4f1ea; }
+.mx-m-ui-tuner .keys{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; align-self:end; }
+.mx-m-ui-tuner .keys button{ min-height:50px; padding:5px 4px 5px 10px; font-size:12px; font-weight:700; line-height:1.3; color:#f3eee2; background:linear-gradient(#47433b,#35322b); box-shadow:0 5px 0 #1f1d18, 0 8px 9px rgba(40,30,10,.35); border-radius:2px; transition:transform .09s, box-shadow .09s, background .09s; }
+.mx-m-ui-tuner .keys small{ display:block; font:400 12px var(--dn); color:#c9c1ae; }
+.mx-m-ui-tuner .keys [aria-pressed=true]{ transform:translateY(4px); box-shadow:0 1px 0 #1f1d18, 0 2px 3px rgba(40,30,10,.4); background:#2a2721; } .mx-m-ui-tuner .keys [aria-pressed=true] small{ color:#ff8a5c; }
+.mx-m-ui-tuner .well{ grid-column:2; grid-row:1 / 4; align-self:center; justify-self:center; width:290px; height:290px; border-radius:50%; background:linear-gradient(160deg,#b5afa2,#e8e4da); display:grid; place-items:center; }
+.mx-m-ui-tuner .knob{ position:relative; width:262px; height:262px; border-radius:50%; cursor:grab; touch-action:none; box-shadow:0 26px 30px -6px rgba(50,40,20,.5), 0 6px 8px rgba(50,40,20,.35); } .mx-m-ui-tuner .knob:active{ cursor:grabbing; }
+.mx-m-ui-tuner .knob i{ position:absolute; inset:0; border-radius:50%; }
+.mx-m-ui-tuner .grip{ background:repeating-conic-gradient(#8f8b82 0 1.5deg,#e6e3dc 1.5deg 3deg); }
+.mx-m-ui-tuner .knob .cap{ inset:11px; background:conic-gradient(from 20deg,#f6f4ef,#bdb9b0 12%,#efece6 24%,#c4c0b7 38%,#fbfaf7 52%,#b9b5ab 64%,#ece9e3 76%,#c6c2b9 88%,#f6f4ef); box-shadow:inset 0 0 0 1px rgba(255,255,255,.7), 0 1px 3px rgba(0,0,0,.4); }
+.mx-m-ui-tuner .dim::before{ content:""; position:absolute; left:50%; top:30px; width:50px; height:50px; margin-left:-25px; border-radius:50%; background:radial-gradient(circle at 50% 50%,#d8d4cb 0 40%,#a9a59b 100%); box-shadow:inset 0 0 6px rgba(50,40,20,.5), 0 0 0 1px rgba(255,255,255,.55); }
+
+/* 4. つめ車：船の白・紺・救命具のだいだい */
+.mx-m-ui-ratchet .mx-m-ui-app{ display:grid; grid-template-columns:276px 150px minmax(0,1fr); background:#dde4e6; color:#0f2a3f; }
+.mx-m-ui-ratchet .lead{ padding:28px 0 26px 36px; display:flex; flex-direction:column; min-width:0; }
+.mx-m-ui-ratchet .org{ font-size:13px; font-weight:700; } .mx-m-ui-ratchet .ttl{ font-size:30px; font-weight:900; line-height:1.3; }
+.mx-m-ui-ratchet .cnt{ margin:auto 0 14px; display:flex; align-items:baseline; gap:8px; } .mx-m-ui-ratchet .cnt b{ font:700 92px/.86 var(--mo); letter-spacing:-.06em; } .mx-m-ui-ratchet .cnt span{ font-weight:700; }
+.mx-m-ui-ratchet .go{ position:relative; z-index:2; min-height:60px; background:#f0742a; font-weight:900; font-size:18px; text-align:center; border-radius:4px; } .mx-m-ui-ratchet .go:disabled{ background:#c3cdd1; color:#4b5f6c; cursor:default; }
+.mx-m-ui-ratchet .undo{ position:relative; overflow:hidden; min-height:40px; margin-top:12px; font-size:13px; font-weight:700; text-align:center; border-radius:4px; box-shadow:inset 0 0 0 1.5px #0f2a3f; touch-action:none; user-select:none; -webkit-user-select:none; } .mx-m-ui-ratchet .undo:disabled{ opacity:.45; cursor:default; }
+.mx-m-ui-ratchet .undo i{ position:absolute; inset:0; background:#f5b48c; transform:scaleX(0); transform-origin:0 50%; } .mx-m-ui-ratchet .undo span{ position:relative; }
+.mx-m-ui-ratchet .mech{ width:100%; height:100%; display:block; overflow:hidden; }
+.mx-m-ui-ratchet .rack path{ fill:#0f2a3f; } .mx-m-ui-ratchet .rack circle{ fill:#dde4e6; } .mx-m-ui-ratchet .body{ fill:#b4c1c7; } .mx-m-ui-ratchet .rod{ fill:#7d919d; }
+.mx-m-ui-ratchet .arm{ stroke:#7d919d; stroke-width:12; stroke-linecap:round; fill:none; }
+.mx-m-ui-ratchet .pw path{ fill:#f0742a; stroke:#0f2a3f; stroke-width:1.5; stroke-linejoin:round; } .mx-m-ui-ratchet .pw circle{ fill:#0f2a3f; } .mx-m-ui-ratchet .push path{ fill:#f7f9f9; }
+.mx-m-ui-ratchet .view{ overflow:hidden; background:#f8fafa; min-width:0; } .mx-m-ui-ratchet ol{ will-change:transform; }
+.mx-m-ui-ratchet li{ height:62px; display:grid; grid-template-columns:34px 1fr auto; align-items:center; gap:10px; padding:0 34px 0 22px; border-bottom:1px solid #c5d0d5; color:#465c6b; }
+.mx-m-ui-ratchet li i{ font:700 14px var(--mo); font-style:normal; } .mx-m-ui-ratchet li b{ font-weight:700; font-size:15px; } .mx-m-ui-ratchet li span{ font:400 14px var(--mo); }
+.mx-m-ui-ratchet li[aria-current]{ color:#0f2a3f; background:#fff; } .mx-m-ui-ratchet li[aria-current] b{ font-size:21px; font-weight:900; } .mx-m-ui-ratchet li[aria-current] span{ font-weight:700; font-size:16px; }
+.mx-m-ui-ratchet li.done b{ text-decoration:line-through; text-decoration-thickness:1.5px; font-weight:400; } .mx-m-ui-ratchet .end{ grid-template-columns:1fr; border:0; } .mx-m-ui-ratchet .end b{ padding-left:44px; }
+
+/* 5. 油圧：灰色の監視画面。色は異常だけに使う */
+.mx-m-ui-hydro .mx-m-ui-app{ display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:0 30px; padding:20px 38px 20px 30px; background:#c6cacb; color:#1b2022; font-family:"Segoe UI","Noto Sans JP",sans-serif; }
+.mx-m-ui-hydro .org{ font-size:13px; font-weight:600; margin-bottom:10px; }
+.mx-m-ui-hydro .hd{ position:relative; z-index:1; display:grid; grid-template-columns:20px auto 1fr; align-items:center; gap:10px; width:100%; height:50px; padding:0 18px; background:linear-gradient(#eceeee,#d9dcdc); box-shadow:0 1px 0 #fff inset, 0 2px 0 #8f9798; }
+.mx-m-ui-hydro .hd i{ width:9px; height:9px; border:solid #1b2022; border-width:0 2px 2px 0; transform:rotate(-45deg); transition:transform .18s; } .mx-m-ui-hydro .hd[aria-expanded=true] i{ transform:rotate(45deg); }
+.mx-m-ui-hydro .hd b{ font-size:16px; font-weight:700; } .mx-m-ui-hydro .hd span{ justify-self:end; font-size:13px; } .mx-m-ui-hydro .hd .al{ background:#f0a81c; font-weight:700; padding:2px 9px; }
+.mx-m-ui-hydro .gap{ position:relative; overflow:hidden; background:#aeb4b5; box-shadow:inset 0 9px 9px -6px rgba(20,28,30,.5); }
+.mx-m-ui-hydro .rod{ position:absolute; top:0; bottom:0; width:13px; background:linear-gradient(90deg,#6d7577,#f7f8f8 34%,#c9cecf 52%,#7c8486); } .mx-m-ui-hydro .rod.l{ left:18px; } .mx-m-ui-hydro .rod.r{ right:18px; }
+.mx-m-ui-hydro .rod::before{ content:""; position:absolute; left:-6px; right:-6px; top:0; height:12px; background:linear-gradient(90deg,#3c4547,#7d8688 40%,#333b3d); } .mx-m-ui-hydro .rod::after{ content:""; position:absolute; left:-8px; right:-8px; bottom:0; height:6px; background:#3c4547; }
+.mx-m-ui-hydro dl{ position:absolute; left:0; right:0; top:0; height:150px; margin:0; padding:14px 56px; display:grid; align-content:space-evenly; }
+.mx-m-ui-hydro dl > div{ display:grid; grid-template-columns:74px 1fr 84px; align-items:center; gap:14px; } .mx-m-ui-hydro dt{ font-size:13px; font-weight:600; } .mx-m-ui-hydro dd{ position:relative; margin:0; height:14px; background:#8d9597; }
+.mx-m-ui-hydro .band{ position:absolute; top:0; bottom:0; background:#dde1e1; } .mx-m-ui-hydro .pt{ position:absolute; top:-5px; width:4px; height:24px; margin-left:-2px; background:#1b2022; }
+.mx-m-ui-hydro dd.v{ background:none; height:auto; text-align:right; font:700 14px var(--mo); } .mx-m-ui-hydro .hi .v{ background:#f0a81c; padding:1px 6px; } .mx-m-ui-hydro .hi .pt{ background:#1b2022; box-shadow:0 0 0 2px #f0a81c; }
+.mx-m-ui-hydro .foot{ display:block; height:10px; background:#7f888a; }
+.mx-m-ui-hydro .tr{ display:flex; flex-direction:column; min-width:0; padding-top:0; } .mx-m-ui-hydro .tr .org{ margin-bottom:0; }
+.mx-m-ui-hydro .p b{ font:400 60px/1.15 var(--mo); letter-spacing:-.05em; } .mx-m-ui-hydro .p span{ margin-left:8px; font-weight:600; }
+.mx-m-ui-hydro canvas{ width:100%; flex:1; min-height:0; }
+.mx-m-ui-hydro .sq{ display:grid; grid-template-columns:repeat(4,1fr); gap:3px; margin-top:12px; font-size:12px; text-align:center; } .mx-m-ui-hydro .sq span{ padding:5px 0; background:#b7bdbe; } .mx-m-ui-hydro .sq .on{ background:#1b2022; color:#fff; font-weight:700; }
