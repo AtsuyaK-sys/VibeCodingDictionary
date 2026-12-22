@@ -64,7 +64,7 @@ function stage(el, o, build){
   const box = document.createElement('div'); box.className = 'mx-box' + (o.cls ? ' ' + o.cls : ''); if (o.bg) box.style.background = o.bg;
   if (o.label){ box.setAttribute('role', 'img'); box.setAttribute('aria-label', o.label); }
   el.append(box);
-  let dead = false, stop = null, R = null, vis = false, playing = !still(), btn = null; const offs = [];
+  let dead = false, skip = 0, every = 1, cost = 0, stop = null, R = null, vis = false, playing = !still(), btn = null; const offs = [];
   const seen = () => { const b = box.getBoundingClientRect(); return b.bottom > -60 && b.top < innerHeight + 60 && b.width > 0; };
   const adv = (sec) => { if (!R) return; const h = 1 / 60; let n = Math.max(0, Math.round(sec / h)); while (n-- > 0){ R.S.t += h; R.step(h); } R.draw(); };
   const start = () => {
@@ -73,7 +73,9 @@ function stage(el, o, build){
       if (dead || !r) return; R = r; R.S.t = 0; box.dataset.ready = '1';
       if (!playing){ adv(o.still ?? 1.5); btn = document.createElement('button'); btn.type = 'button'; btn.className = 'mx-play'; btn.textContent = '▶ 動かす'; btn.onclick = () => { playing = !playing; btn.textContent = playing ? '❚❚ 止める' : '▶ 動かす'; }; box.append(btn); }
       else R.draw();
-      stop = VD.loop(box, (dt) => { if (frozen || !playing || !seen()) return; R.S.t += dt; R.step(dt); R.draw(); });
+      stop = VD.loop(box, (dt) => { if (frozen || !playing || !seen()) return; R.S.t += dt; const a = performance.now(); R.step(dt); if (++skip < every) return; skip = 0; R.draw();
+        // 描くのに時間がかかる端末では、計算はそのまま、描く回数だけを 2回に1回・3回に1回へ減らす
+        cost += (performance.now() - a - cost) * .08; every = cost > 26 ? 3 : cost > 13 ? 2 : cost < 9 ? 1 : every; });
     }).catch(e => { console.error(e); box.insertAdjacentHTML('beforeend', '<p class="mx-err">見本を読み込めませんでした。ネット接続を確かめて、右上の ↻ を押してください。</p>'); });
   };
   const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)){ io.disconnect(); start(); } }, { rootMargin:'400px' }); io.observe(box);
@@ -97,7 +99,7 @@ function view2(el, setup, o = {}){
     const g = cv.getContext('2d'); g.scale(d, d);
     const S = { g, cv, box, w, h, t:0, dpr:d, offs, ptr:pointer(box, offs), frame:null, keep:false, clear(){ g.clearRect(0, 0, w, h); } };
     setup(S); let last = 0;
-    return { S, step:(dt) => { last = dt; if (S.sim) S.sim(dt, S.t); }, draw:() => { if (!S.keep) S.clear(); g.save(); if (S.frame) S.frame(last || 1 / 60, S.t); g.restore(); } };
+    return { S, step:(dt) => { last = Math.min(.1, last + dt); if (S.sim) S.sim(dt, S.t); }, draw:() => { if (!S.keep) S.clear(); g.save(); if (S.frame) S.frame(last || 1 / 60, S.t); last = 0; g.restore(); } };
   });
 }
 /* 注意：S.sim(dt, t) は計算だけ（1/60秒ごと）、S.frame(dt, t) は描くだけ。物理は sim に書く（遅い端末や点検でも同じ動きになる） */
@@ -139,8 +141,8 @@ function view3(el, setup, o = {}){
     }
     if (o.floor){ const f = S.floor = new T.Mesh(new T.CircleGeometry(60, 48), new T.ShadowMaterial({ opacity:o.floor === true ? .22 : o.floor })); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; scene.add(f); }
     if (o.orbit !== false){ const c = S.controls = new G.Orbit(cam, cv); c.target.copy(tgt); c.enableDamping = true; c.enablePan = false; c.enableZoom = false; c.minPolarAngle = .25; c.maxPolarAngle = Math.PI / 2 - .03; cv.style.touchAction = 'pan-y'; c.update(); offs.push(() => c.dispose()); }
-    setup(S); let last = 1 / 60;
-    return { S, step:(dt) => { last = dt; if (S.sim) S.sim(dt, S.t); }, draw:() => { if (S.frame) S.frame(last, S.t); if (S.controls && S.controls.enabled) S.controls.update(); blit(G, scene, cam, ctx, pw, ph, S.tone, S.exposure, S.bg); if (S.after) S.after(ctx, pw, ph); },
+    setup(S); let last = 0;
+    return { S, step:(dt) => { last = Math.min(.1, last + dt); if (S.sim) S.sim(dt, S.t); }, draw:() => { if (S.frame) S.frame(last || 1 / 60, S.t); last = 0; if (S.controls && S.controls.enabled) S.controls.update(); blit(G, scene, cam, ctx, pw, ph, S.tone, S.exposure, S.bg); if (S.after) S.after(ctx, pw, ph); },
       free(){ scene.traverse(x => { if (x.geometry) x.geometry.dispose(); [].concat(x.material || []).forEach(m => { for (const k in m) if (m[k] && m[k].isTexture) m[k].dispose(); m.dispose(); }); if (x.isLight && x.dispose) x.dispose(); }); } };
   }));
 }
