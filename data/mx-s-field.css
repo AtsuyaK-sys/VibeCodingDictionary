@@ -22,3 +22,4 @@
 .mx-s-field-sum i{ font-style:normal; font-size:18px; }
 .mx-s-field-sum span:last-child b{ color:#b3361d; }
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-field-paper){ --stage-h:510px !important; } .mx-s-field-sum{ left:12px; bottom:12px; padding:2px 12px 4px; gap:8px; } .mx-s-field-sum b{ font-size:22px; } }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-field-wind){ --stage-h:470px !important; } }
