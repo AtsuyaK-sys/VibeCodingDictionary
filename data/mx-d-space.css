@@ -2,3 +2,11 @@
 .mx-d-space-cap{ position:absolute; left:14px; top:12px; margin:0; max-width:calc(100% - 28px); font:700 13px/1.5 var(--font); letter-spacing:.02em; pointer-events:none; }
 .mx-d-space-lt{ text-shadow:0 1px 5px rgba(0,0,0,.6), 0 0 2px rgba(0,0,0,.45); }
 .mx-d-space-dk{ text-shadow:0 0 3px rgba(255,255,255,.95), 0 0 6px rgba(255,255,255,.85), 0 0 12px rgba(255,255,255,.7); }
+.mx-d-space-plan{ position:absolute; left:0; right:0; bottom:0; height:58px; background:#f3ece1; pointer-events:none; }
+.mx-d-space-plan svg{ display:block; }
+.mx-d-space-plan .w{ fill:#e7a21c; fill-opacity:.30; stroke:#8a5a08; stroke-width:1.2; }
+.mx-d-space-plan .b{ stroke:#1f2a38; stroke-width:4; }
+.mx-d-space-plan .m{ fill:#5b7391; }
+.mx-d-space-plan .c{ fill:#1f2a38; }
+.mx-d-space-plan text{ font:700 12px var(--font); fill:#1f2a38; }
+.mx-d-space-dolly .mx-play{ bottom:68px; }
