@@ -4,5 +4,6 @@
 @media (max-width:640px){
   .stage:has(> .stage-inner > .mx-c-walk-s){ --stage-h:300px !important; }
   .stage:has(> .stage-inner > .mx-c-walk-m){ --stage-h:400px !important; }
+  .stage:has(> .stage-inner > .mx-c-walk-h){ --stage-h:620px !important; }
   .stage:has(> .stage-inner > .mx-c-walk-t){ --stage-h:500px !important; }
 }
