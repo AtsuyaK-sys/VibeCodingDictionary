@@ -159,7 +159,7 @@ items.push({ name:'稲妻：下りる枝と、上る光', en:'Leader and Return 
       if (lens > .01){ const { x, y, z } = mg, r = mg.r * lens, [cx, cy] = fo, rr = r / z, a = Math.atan2(y - cy, x - cx), d = Math.hypot(x - cx, y - cy), o = Math.acos((rr - r) / d); g.strokeStyle = 'rgba(35,33,31,.55)'; g.lineWidth = 1; g.beginPath(); for (const s of [-1, 1]){ g.moveTo(cx + rr * Math.cos(a + s * o), cy + rr * Math.sin(a + s * o)); g.lineTo(x + r * Math.cos(a + s * o), y + r * Math.sin(a + s * o)); } g.moveTo(cx + rr, cy); g.arc(cx, cy, rr, 0, TAU); g.stroke();
       g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip(); g.fillStyle = '#f7f1e3'; g.fillRect(x - r, y - r, r * 2, r * 2); g.translate(x, y); g.scale(z, z); g.translate(-cx, -cy); scene(t, .62); g.restore(); g.strokeStyle = K.ink; g.lineWidth = 3; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); }
       const s = t < .5 ? '' : t < TU ? '暗い枝が、探りながら下りる' : t < T1 + .05 ? '地面から、細い線が迎えに出る' : t < T2 ? 'つながった' : t < T2 + RUN + .35 ? '光は、地面から雲へ上る' : t < T3 ? '' : t < T4 ? '同じ道を、もう一度下りる' : t < T4 + RUN + .3 ? '2回目の光も、上へ' : '';
-      if (s){ g.font = `900 ${nar ? 16 : 20}px ${FONT}`; g.textBaseline = 'middle'; const W = g.measureText(s).width, X = nar ? 12 : 22, Y = nar ? 26 : 32; g.fillStyle = K.paper; g.fillRect(X - 6, Y - 16, W + 18, 32); g.fillStyle = K.ink; g.fillText(s, X + 3, Y + 1); } };
+      if (s){ g.font = `900 ${w < 300 ? 14 : nar ? 16 : 20}px ${FONT}`; g.textBaseline = 'middle'; const W = g.measureText(s).width, X = nar ? 12 : 22, Y = nar ? 26 : 32; g.fillStyle = K.paper; g.fillRect(X - 6, Y - 16, W + 18, 32); g.fillStyle = K.ink; g.fillText(s, X + 3, Y + 1); } };
   }, { label:'雲から枝分かれしながら下りる暗い線と、塔から迎える線がつながり、朱色の光が地面から雲へ上る墨絵ふうの図', still:4.15, cls:'mx-c-weather-tall' }),
   recipe:[['時間', '下りる枝 3.1秒（18歩。1歩ずつ進んで休む）→ 迎えの線 0.42秒 → 上る光 0.95秒 → 1.05秒おいて、同じ道を2回目'], ['本物の時間', '枝は1歩 約50m・約50マイクロ秒の休み、下りきるまで約50ミリ秒。上る光はその数百分の1'], ['枝', '分かれる角度 約32〜60度。下向きから69度より外へは曲げない。近い枝どうしは離れる'], ['線の太さ', '下りる枝 1.5px（進んだばかりは3.7px）→ 上る光 最大14px、外側が朱・内側が生成り'], ['色', '紙 #ebe4d4・墨 #23211f・朱 #d3341b。背景の明るさは変えない']],
   reduce:'光が雲へ上っている途中の1枚で止めます。',
@@ -329,7 +329,7 @@ items.push({ name:'砂丘：ためて崩れて、前へ進む', en:'Marching Dun
       const ridge = (y, a, col, s, f) => { c.save(); c.shadowColor = 'rgba(8,22,38,.45)'; c.shadowBlur = 9; c.shadowOffsetY = -2; c.fillStyle = col; c.beginPath(); c.moveTo(-20, h + 20); for (let x = -20; x <= w + 20; x += 3){ const u = mod(x / w * f + s, 1); c.lineTo(x, y - a * (u < .7 ? Math.pow(u / .7, 1.6) : 1 - sm(0, 1, (u - .7) / .3))); } c.lineTo(w + 20, h + 20); c.fill(); c.restore(); }; const b = base;
       ridge(b - h * .1, h * .15, '#456f88', .1, 1.9); ridge(b - h * .035, h * .12, '#6b8b93', .55, 1.5); for (let i = 0; i < 1500; i++){ c.fillStyle = r() < .5 ? 'rgba(255,255,255,.05)' : 'rgba(0,10,30,.05)'; c.fillRect(r() * w, r() * h, 2 + r() * 5, 1); } });
     const TW = w * (nar ? 1.35 : 1.02), tree = (x, a) => { const s = nar ? .5 : 1; g.save(); g.translate(x, base); g.scale(s, s); g.globalAlpha = a; g.strokeStyle = '#15202b'; g.lineCap = 'round'; for (const [ww, ...p] of [[8, 0, 14, -3, -30, 2, -62], [5, 2, -60, 6, -84, 22, -108], [4.5, -1, -46, -14, -66, -30, -78], [3, -14, -64, -18, -84, -12, -98], [3, 10, -88, 8, -104, 0, -122], [2.4, 14, -97, 28, -100, 38, -94]]){ g.lineWidth = ww; g.beginPath(); g.moveTo(p[0], p[1]); g.quadraticCurveTo(...p.slice(2)); g.stroke(); } g.restore(); };
-    const mg = nar ? { x:w - 82, y:120, r:72, z:2.6 } : { x:w - 128, y:122, r:104, z:2.6 };
+    const mg = w < 300 ? { x:w - 74, y:130, r:64, z:2.6 } : nar ? { x:w - 82, y:120, r:72, z:2.6 } : { x:w - 128, y:122, r:104, z:2.6 };
     const scene = () => { const o = -cam, trees = []; for (let k = Math.floor((cam - w * .2) / TW); k <= Math.ceil((cam + w * 1.2) / TW); k++) trees.push(k * TW + w * .93 - (nar ? 0 : 20)); trees.forEach(x => tree(x + o, 1));
       g.imageSmoothingEnabled = true; g.drawImage(buf, bl * dx + o, base - bh / sc, bw * dx, bh / sc); trees.forEach(x => tree(x + o, .2));
       g.fillStyle = '#8d4f2b'; g.fillRect(-900, base - .5, w + 1800, h); g.fillStyle = '#74401f'; for (const y of [.35, .72]) g.fillRect(-900, base + (h - base) * y, w + 1800, 3);
@@ -564,14 +564,17 @@ items.push({ name:'入道雲：天井に当たって、横へ広がる', en:'Cum
     // まず平らな底の雲を横に広く置き、その真ん中から塔を立てる。塔の頭は、大きいこぶ→小さいこぶの順に重ねる
     const N = nar ? 440 : 540, ps = [...Array(N)].map((_, i) => { const foot = i % 9 === 0, born = foot ? -1.4 + 2.6 * (i / N) : -.8 + 13.8 * Math.pow(i / N, .95), rf = roof(born + 1.6), an = !foot && born > 6.6 && R() < .56, q = an ? 1 : 1 - Math.pow(R(), 1.5) * .8, z = R(), top1 = foot ? K0 + .015 + .05 * R() : clamp(K0 + (rf - K0) * q, K0, .92), up = clamp((top1 - K0) / (rf - K0)), dome = Math.sqrt(Math.max(0, 1 - Math.pow(up, 6))) * .8 + .2, off = (R() + R() - 1) * 1.15;
       return { born, an, foot, h1:top1, x:foot ? (R() * 2 - 1) * .34 : off * girth(top1) * (nar ? .72 : 1) * dome + (an ? 0 : .05 * Math.sin(born * 2.3) * up), out:Math.sign(off) || 1, r:foot ? .05 + .035 * z : (z < .16 ? .115 : z < .5 ? .066 : .034) * (.85 + R() * .35), k:(R() * 4) | 0, dep:R(), over:an && born < 8 && R() < .5, rise:1.9 + R() * .9 }; });
+    // 1個の高さと大きさ（天井＝1）。天井より上へは行けない。勢いのある物だけ、少し突き抜けて戻る
+    const rise = (p, a) => { const u = a / p.rise, r = p.r * (.55 + .45 * Math.min(1, u) + .16 * Math.min(1, a / 9)), y = lerp(K0 + .02, p.h1, 1 - Math.exp(-u * 2.1)); return p.foot ? [y, r] : [Math.min(y, .985 - r * 1.25) + (p.over ? .075 * Math.sin(Math.PI * clamp((a - p.rise * .75) / 2.8)) : 0), r]; };
+    // 天井に届いた物と、届いた時刻。かなとこの広さは、時計ではなく「届いた分」の足し算で決める
+    const hits = []; for (const p of ps) if (!p.foot) for (let a = .3; a < 5; a += .04){ const [y, r] = rise(p, a); if (y + r * 1.25 >= .98){ hits.push([p.born + a, r * r, p.x]); break; } } hits.sort((a, b) => a[0] - b[0]); const T0 = hits[0][0], X0 = hits[0][2], HT = hits.reduce((a, q) => a + q[1], 0), spread = (t) => 1 - Math.exp(-4.5 / HT * hits.reduce((a, q) => a + (t > q[0] ? q[1] * (1 - Math.exp((q[0] - t) * 1.2)) : 0), 0));
     const lay = document.createElement('canvas'); lay.width = w * dpr; lay.height = h * dpr; const L = lay.getContext('2d'); L.scale(dpr, dpr); const baseShade = L.createLinearGradient(0, Y(K0 + .15), 0, Y(K0)); baseShade.addColorStop(0, 'rgba(72,92,122,0)'); baseShade.addColorStop(.6, 'rgba(72,92,122,.4)'); baseShade.addColorStop(1, 'rgba(62,80,110,.92)');
     const castShade = L.createLinearGradient(0, Y(.92), 0, Y(.6)); castShade.addColorStop(0, 'rgba(120,145,182,.6)'); castShade.addColorStop(.35, 'rgba(120,145,182,.5)'); castShade.addColorStop(1, 'rgba(120,145,182,0)');
     const st = { t:0, k:-1 }; S.sim = (dt, t) => { st.t = mod(t, LOOP); }; const list = [];
     S.frame = () => { const t = st.t; g.drawImage(sky, 0, 0, w, h);
       const lim = sm(5.5, 8, t) * sm(20.5, 17, t); g.strokeStyle = `rgba(255,255,255,${.75 * lim})`; g.lineWidth = 1.5; g.setLineDash([7, 7]); g.beginPath(); g.moveTo(nar ? 12 : 24, top - 2); g.lineTo(w - 12, top - 2); g.stroke(); g.setLineDash([]);
       const low = K0 - .25 + 1.45 * sm(14.6, 20.4, t) , sun = 1 - .25 * sm(10, 14, t); list.length = 0;
-      for (const p of ps){ const a = t - p.born; if (a < 0) continue; const u = a / p.rise, e = 1 - Math.exp(-u * 2.1), swell = .55 + .45 * Math.min(1, u) + .16 * Math.min(1, a / 9); let y = lerp(K0 + .02, p.h1, e), x = p.x * lerp(.75, 1, e) + p.out * .022 * Math.sin(Math.min(1.6, u) * 1.9), r = p.r * swell, al = Math.min(1, a * 2.2), fl = .95, f = 0;
-        if (!p.foot) y = Math.min(y, .975 - r * 1.35) + (p.over ? .075 * Math.sin(Math.PI * clamp((a - p.rise * .75) / 2.8)) : 0);          // 天井より上へは行けない。勢いのある物だけ、少し突き抜けて戻る
+      for (const p of ps){ const a = t - p.born; if (a < 0) continue; const u = a / p.rise, e = 1 - Math.exp(-u * 2.1), [y, r] = rise(p, a); let x = p.x * lerp(.75, 1, e) + p.out * .022 * Math.sin(Math.min(1.6, u) * 1.9), al = Math.min(1, a * 2.2), fl = .95, f = 0;
         if (p.foot) x *= lerp(.55, 1, sm(0, 3, t)); al *= sm(low - .16, low + .1, y); if (al <= .01) continue; list.push([p.an ? 1 + p.dep * .3 : p.foot ? .75 + p.dep * .2 : p.dep * .7 + .3 * sm(.08, .04, p.r), x, y, r, al, fl, f, p.k]); }
       list.sort((m, n) => m[0] - n[0]);
       const band = (y) => y < .45 ? 0 : y < .74 ? 1 : 2, put = (im, x, y, r, fl, a) => { const D = r * H * 2.7; L.globalAlpha = a; L.drawImage(im, cx + x * HW - D / 2, Y(y) - D * fl / 2, D, D * fl); };
@@ -583,22 +586,22 @@ items.push({ name:'入道雲：天井に当たって、横へ広がる', en:'Cum
       for (const [, x, y, r, al, fl, f, k] of list){ const b = band(y), side = clamp((x + .2) / .42), up = clamp((y - K0) / .16); put(both[b][k][Math.round(LV * sun * lerp(.35, 1, up) * lerp(1, lerp(.3, .85, Math.min(1, f * 4)), side))], x, y, r, fl, al * (1 - .1 * f)); }
       L.restore(); L.globalAlpha = 1; L.globalCompositeOperation = 'source-atop'; L.fillStyle = baseShade; L.fillRect(0, Y(K0 + .15), w, H * .16);
         // 板のかげが、柱の頭に落ちる
-        const cast = sm(9.4, 12, t); if (cast > 0){ L.globalAlpha = cast; L.fillStyle = castShade; L.fillRect(0, Y(.92), w, H * .32); L.globalAlpha = 1; } } g.globalAlpha = 1; g.drawImage(lay, 0, 0, w, h);
+        const cast = sm(.1, .7, spread(t)); if (cast > 0){ L.globalAlpha = cast; L.fillStyle = castShade; L.fillRect(0, Y(.92), w, H * .32); L.globalAlpha = 1; } } g.globalAlpha = 1; g.drawImage(lay, 0, 0, w, h);
       // かなとこを、当たった所から左右へ引きのばす。風下（右）へ長く
-      const pa = sm(8.5, 9.8, t) * (1 - sm(20, 23.7, t)); if (pa > 0){ const s0 = nar ? .5 : .3, s = s0 + (1 - s0) * (1 - Math.exp(-Math.max(0, t - 8.7) * .27)), hs = PH * lerp(.5, 1, sm(8.6, 11.5, t)) * lerp(1, .72, sm(15.5, 20.5, t)); g.globalAlpha = pa; g.drawImage(anvil, cx - AL * s, top, (AL + AR) * s, hs); g.globalAlpha = 1; }
+      const got = spread(t), wd = lerp(.1, .94, got), pa = sm(0, .16, got) * (1 - sm(20, 23.7, t)); if (pa > 0){ const hs = PH * lerp(.3, 1, sm(0, .6, got)) * lerp(1, .72, sm(15.5, 20.5, t)); g.globalAlpha = pa; g.drawImage(anvil, cx + X0 * HW * (1 - sm(0, .3, got)) - AL * wd, top, (AL + AR) * wd, hs); g.globalAlpha = 1; }
       g.drawImage(land, 0, 0, w, h);
       // 高さのめもり
       g.fillStyle = '#fff'; g.font = `700 ${nar ? 12 : 13}px ${FONT}`; g.textBaseline = 'alphabetic'; g.globalAlpha = lim; g.fillText(nar ? '見えない天井（約12km）' : '見えない天井（高さ 約12km）', nar ? 12 : 24, top - 10); g.globalAlpha = 1;
-      const s = t < 8.2 ? 'かたまりが、次々に昇る' : t < 10.6 ? '天井に当たる' : t < 15.5 ? '横へ広がる' : '下から消えていく'; g.font = `900 ${nar ? 16 : 20}px ${FONT}`; g.fillStyle = '#fff'; g.fillText(s, nar ? 14 : 24, nar ? 30 : 40); }; },
+      const s = t < T0 ? 'かたまりが、次々に昇る' : t < 10.6 ? '天井に当たる' : t < 15.5 ? '横へ広がる' : '下から消えていく'; g.font = `900 ${nar ? 16 : 20}px ${FONT}`; g.fillStyle = '#fff'; g.fillText(s, nar ? 14 : 24, nar ? 30 : 40); }; },
     { still:13.2, cls:'mx-c-weather-cb', label:'夏の空で雲のかたまりが次々に昇り、見えない天井に当たって横へ広がり、やがて下から消えていく入道雲' }),
-  recipe:[['時間', '1周24秒。昇る 0〜8.2秒、天井に当たる 8.2〜10.6秒、横へ 10.6〜15.5秒、下から消える 15.5秒〜。本物は約30分〜1時間'], ['かたまり', '540個（スマホの幅では440個）。大・中・小の3つの大きさを混ぜる。1個ずつ、生まれる時刻と止まる高さが決まっている'], ['1個の動き', '約2〜3秒で自分の高さまで昇る。最初速く、だんだんゆっくり。着くまでに大きさが0.55→1倍'], ['形', '平らで横に広い底 → もこもこした柱 → 上が平らでなめらかな板（かなとこ雲）。丸いかたまりは底と柱だけ'], ['かなとこ', '1枚の板の絵を、当たった所から左右へ引きのばす。右は左の約1.9倍（スマホの幅では約1.3倍）。上の面は一直線、端は横すじにほつれ、下の面はうすい灰紫 #a6b2ce'], ['絵', '①かげ色のぼけた体 ②左上の日なただけの絵、を重ねておき、日の当たり方で9段階に分けて使う'], ['色', '空 #2f6fa8〜#f1dfc0、日なた #f7dfbd（下）〜#ffffff（上）、かげ #7089ab（下）〜#a9c0d6（上）、底 #3e506e']],
+  recipe:[['時間', '1周24秒。昇る 0〜約9秒、天井に当たる 約9〜10.6秒、横へ 10.6〜15.5秒、下から消える 15.5秒〜。本物は約30分〜1時間'], ['かたまり', '540個（スマホの幅では440個）。大・中・小の3つの大きさを混ぜる。1個ずつ、生まれる時刻と止まる高さが決まっている'], ['1個の動き', '約2〜3秒で自分の高さまで昇る。最初速く、だんだんゆっくり。着くまでに大きさが0.55→1倍'], ['形', '平らで横に広い底 → もこもこした柱 → 上が平らでなめらかな板（かなとこ雲）。丸いかたまりは底と柱だけ'], ['かなとこ', '1枚の板の絵を、柱の頭が天井に届いた所から、届いた分だけ左右へ引きのばす。右は左の約1.9倍（スマホの幅では約1.3倍）。上の面は一直線、端は横すじにほつれ、下の面はうすい灰紫 #a6b2ce'], ['絵', '①かげ色のぼけた体 ②左上の日なただけの絵、を重ねておき、日の当たり方で9段階に分けて使う'], ['色', '空 #2f6fa8〜#f1dfc0、日なた #f7dfbd（下）〜#ffffff（上）、かげ #7089ab（下）〜#a9c0d6（上）、底 #3e506e']],
   reduce:'横へ広がっている途中の1枚で止めます。',
   prompt:`夏の空に育つ入道雲を、Canvas 2D で水彩画のように作ってください。1周24秒。
 ・いちばん大事なこと：1つの絵を大きくしない。小さな雲のかたまりを約540個（スマホの幅では440個）、時刻をずらして雲の底から次々に昇らせる。あとから来た物が、前の物の上へ出て、頭がもこもこ押し上がる。
 ・輪郭：①底は1本の水平な線でまっすぐ切り、横に広くする。底に近いほど暗い青灰 #3e506e ②真ん中から、太さのそろった柱を立てる ③天井で左右へ広がる、上が一直線で平らな板（かなとこ雲）。丸いかたまりは底と柱だけに使う。かたまりは大・中・小をはっきり分け、大きい物の上に小さい物を重ねる。
 ・1個の動き：生まれてから2〜3秒で自分の高さに着く。最初は速く、だんだんゆっくり。昇りながら大きさを0.55倍から1倍にふくらませ、外側へ少しふくらんで出る。
-・高さ約12kmの所に、白い点線で「見えない天井」を引く。約8秒でそこに着く。真ん中は少しだけ突き抜けて、すぐ戻る。柱のかたまりは、天井より上へ行かせない。
-・かなとこ：丸いかたまりを並べない。なめらかな1枚の板の絵を最初に作り、天井に当たった所から左右へ引きのばす（右の風下へ長く、左へ短く）。上の面は一直線。真ん中は厚く、端ほどうすい。端は、横に細長いむらで切って、氷の粒のすじのようにほつれさせる。上は白、下の面はうすい灰紫 #a6b2ce。板の真ん中の下側はゆっくり透明にして、柱の頭へなじませる。
+・高さ約12kmの所に、白い点線で「見えない天井」を引く。約9秒でそこに着く。真ん中は少しだけ突き抜けて、すぐ戻る。柱のかたまりは、天井より上へ行かせない。
+・かなとこ：丸いかたまりを並べない。なめらかな1枚の板の絵を最初に作り、天井に当たった所から左右へ引きのばす（右の風下へ長く、左へ短く）。広がり始める時刻は決め打ちにしない。かたまりが天井に届くたびに、その大きさのぶんだけ広げる。1つも届いていない間は、板を出さない。上の面は一直線。真ん中は厚く、端ほどうすい。端は、横に細長いむらで切って、氷の粒のすじのようにほつれさせる。上は白、下の面はうすい灰紫 #a6b2ce。板の真ん中の下側はゆっくり透明にして、柱の頭へなじませる。
 ・10.5秒ごろから雲の底に雨の柱を出す。15秒ごろから、下のかたまりから順に薄くして消し、上の平らな雲だけを最後まで残す。
 ・かたまりの絵は最初に作っておく。①かげ色で、ふちがぼけた体 ②丸を10個くらい集めた形で、左上の日が当たる面だけを塗り、右下へ向かって透明にした絵。この2枚を先に重ねておき、1個ごとに1枚だけ描く。輪郭線は描かない。
 ・色：下は日なた #f7dfbd とかげ #7089ab、上へ行くほど日なた #ffffff とかげ #a9c0d6。雲全体の右側は日なたの絵を薄くして、大きなかげを作る。
@@ -609,8 +612,10 @@ const age = t - p.born, e = 1 - Math.exp(-age / p.rise * 2.1);
 let y = lerp(base, p.goal, e), size = p.size * lerp(.55, 1, Math.min(1, age / p.rise));
 y = Math.min(y, ceiling - size);             // 天井より上へは行けない
 draw(puff[light], x, y, size);               // 丸いかたまりは、底と柱だけ
-// かなとこ：最初に作った1枚の板を、当たった所から左右へ引きのばす
-const s = .3 + .7 * (1 - Math.exp(-(t - 8.7) * .27));
+// かなとこ：天井に届いたかたまりの「量」だけ、1枚の板を左右へ引きのばす（0個なら出さない）
+let sum = 0;
+for (const q of arrived) if (t > q.time) sum += q.share * (1 - Math.exp(-(t - q.time) * 1.2));  // share：全体を1とした大きさ
+const s = 1 - Math.exp(-4.5 * sum);
 g.drawImage(anvil, cx - left * s, top, (left + right) * s, thick);  // right は left の約1.9倍
 // 板の絵を作る時：端は、横に細長いむら streak で切る
 alpha = 1 - smoothstep(.5, .99, distance + .36 * streak(x * 2, y * 34));` });
