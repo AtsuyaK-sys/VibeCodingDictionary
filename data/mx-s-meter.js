@@ -148,7 +148,7 @@ items.push({ name:'地震計：動かない針が、ゆれを描く', en:'Smoked
     for (const s of [-1, 1]){ const x = s * BX; B(.2, 4.35, .34, iron, x, 2.15, -.1, .05); B(.34, .16, 1.7, iron, x, .08, 0, .05); B(.2, .2, 1.1, iron, x, CY, 0, .04); X(.17, .34, brass, x, CY, 0); }
     B(BX * 2 + .7, .26, .36, iron, 0, 4.36, -.1, .06); { const q = S.cyl(.13, .22, brass, 28, G); q.position.set(0, 4.15, -.1); }
     // ドラム
-    const cv = document.createElement('canvas'); cv.width = PX; cv.height = PY; const c = cv.getContext('2d'), R = rng(9), soot = () => { c.fillStyle = '#17110d'; c.fillRect(0, 0, PX, PY);
+    const cv = document.createElement('canvas'); cv.width = PX; cv.height = PY; const c = cv.getContext('2d', { willReadFrequently:true }), R = rng(9), soot = () => { c.fillStyle = '#17110d'; c.fillRect(0, 0, PX, PY);
       for (let i = 0; i < 900; i++){ const y = R() * PY, x = R() * PX, r = 12 + R() * 60, q = c.createRadialGradient(x, y, 0, x, y, r), a = .05 * R(); q.addColorStop(0, R() < .6 ? `rgba(120,78,42,${a})` : `rgba(0,0,0,${a * 3})`); q.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = q; c.fillRect(x - r, y - r, r * 2, r * 2); }
       const m = PX * .022; for (const s of [0, 1]){ c.fillStyle = '#e9dfc8'; c.beginPath(); c.moveTo(s * PX, 0); for (let y = 0; y <= PY; y += 8) c.lineTo(s ? PX - m - 3 * noise(y * .05, 3) : m + 3 * noise(y * .05, 7), y); c.lineTo(s * PX, PY); c.fill(); }
       c.fillStyle = 'rgba(210,190,150,.4)'; c.fillRect(0, PY * .5, PX, 2); };
