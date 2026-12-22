@@ -10,3 +10,15 @@
 .mx-s-field-deg{ position:absolute; margin:0; transform:translate(-50%,-50%); font:700 16px/1.2 "JetBrains Mono", monospace; font-variant-numeric:tabular-nums; color:#14375e; pointer-events:none; }
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-field-tile){ --stage-h:490px !important; } }
 .mx-s-field-tile .mx-s-field-cap{ background:#14375e; padding:2px 9px 3px; margin:-2px 0 0 -9px; border-radius:3px; }
+.mx-s-field-paper .mx-s-field-cap{ text-shadow:0 1px 5px rgba(4,20,36,.8); }
+.mx-s-field-marks{ position:absolute; inset:0; pointer-events:none; }
+.mx-s-field-marks svg{ position:absolute; inset:0; width:100%; height:100%; }
+.mx-s-field-marks svg > *{ opacity:0; transition:opacity .4s; }
+.mx-s-field-marks svg > .on{ opacity:1; }
+.mx-s-field-marks svg > path{ fill:#fff8e8; stroke:#5a2418; stroke-width:1.2; }
+.mx-s-field-marks svg g path{ fill:none; stroke:#7a2f1e; stroke-width:2.2; stroke-linecap:round; }
+.mx-s-field-sum{ position:absolute; left:24px; bottom:18px; margin:0; padding:4px 16px 6px; display:flex; align-items:baseline; gap:10px; font:700 14px/1.2 "Noto Sans JP", system-ui, sans-serif; color:#3b1d14; background:#fff6e2; box-shadow:2px 4px 0 rgba(4,16,30,.35); }
+.mx-s-field-sum b{ font-size:27px; font-variant-numeric:tabular-nums; }
+.mx-s-field-sum i{ font-style:normal; font-size:18px; }
+.mx-s-field-sum span:last-child b{ color:#b3361d; }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-field-paper){ --stage-h:510px !important; } .mx-s-field-sum{ left:12px; bottom:12px; padding:2px 12px 4px; gap:8px; } .mx-s-field-sum b{ font-size:22px; } }
