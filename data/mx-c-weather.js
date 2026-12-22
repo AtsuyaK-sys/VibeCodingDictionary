@@ -178,7 +178,7 @@ for (const s of segments){
 items.push({ name:'くだける波：ひさしが飛び、筒になる', en:'Plunging Breaker', h:420, wide:true, tags:['3D', '海', '連続する変化', '逆光'],
   desc:'海の波が急に浅い所へ来ると、頂が前へ飛び出します。飛び出した水は、投げたボールと同じ<b>放物線をえがいて落ち、中に空気の筒ができます</b>。朱色の線は、岸の「同じ場所」の目印です。立ち上がる → 飛び出す → 筒になる → 泡になる、と変わっていくのを追いかけられます。奥はもう泡、手前はまだなめらかな壁。1つの変化を、場所ごとに時刻をずらして並べる見せ方は、一覧の現れ方や、めくれる見出しの手本になります。',
   init:(el) => MX.view3(el, (S) => {
-    const { T, w, h } = S, nar = w < 600, VP = 1.35, Z0 = 1.35, NZ = nar ? 92 : 120, NB = 26, NL = 20, NU = 18, NF = 26, NG = 20, NP = NB + NL + NU + NF + NG;
+    const { T, w, h } = S, nar = w < 600, VP = 1.35, Z0 = 1.35, NZ = nar ? 84 : 100, NB = 26, NL = 20, NU = 18, NF = 26, NG = 20, NP = NB + NL + NU + NF + NG;
     // 列（岸と平行な向き）の並び。割れる所を細かくする
     const zs = [...Array(NZ + 1)].map((_, i) => { const u = i / NZ; return u < .1 ? lerp(-26, -6.4, Math.pow(u / .1, .6)) : u < .92 ? lerp(-6.4, 4.4, (u - .1) / .82) : lerp(4.4, 18, Math.pow((u - .92) / .08, 1.6)); });
     const n = (NZ + 1) * NP, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), dat = new Float32Array(n * 4), idx = []; for (let i = 0; i < NZ; i++) for (let j = 0; j < NP - 1; j++){ const a = i * NP + j, b = a + NP; idx.push(a, a + 1, b, b, a + 1, b + 1); }
@@ -246,7 +246,7 @@ items.push({ name:'くだける波：ひさしが飛び、筒になる', en:'Plu
   recipe:[['時間', '1つの場所では、立ち上がり 約2.6秒 → 飛び出しから落ちるまで 約1.05秒 → 筒のまま 約1秒 → 泡へ約1.5秒'], ['割れ目の速さ', '波の高さの1.35倍を1秒で進む。カメラも同じ速さで付いていく'], ['ひさし', '前へ 1.12・下へ 1.02×秒²（波の高さを1とした長さ）。先へ行くほどうすい'], ['光', '太陽は波の後ろ。うすいひさしほど光を通して、明るい緑 #99ed8c 寄りになる'], ['しぶき', '落ちた所から1秒に約780粒。頂からは、細かい霧が後ろへ飛ぶ']],
   reduce:'ひさしが落ちて筒になっている1枚で止めます。',
   prompt:`岸に近い所でくだける「巻き波」を、three.js の3Dで作ってください。夕方の逆光：空はうすい黄 #fad694、海は深いびんの緑 #082a2b、光が通るうすい水だけ明るい緑。カメラは波の前の低い所（波の高さと同じくらい）から、筒の口をななめにのぞく。
-・形：岸に直角な横顔を1本の線で計算し、岸と平行に120列並べて1枚の面にする。横顔は「後ろのなだらかな坂 → 頂 → ひさしの上 → ひさしの下 → えぐれた前の面 → 平らな海」。
+・形：岸に直角な横顔を1本の線で計算し、岸と平行に100列並べて1枚の面にする。横顔は「後ろのなだらかな坂 → 頂 → ひさしの上 → ひさしの下 → えぐれた前の面 → 平らな海」。
 ・ひさしの計算：頂から次々に水が前へ飛び出すと考える。飛び出して q 秒たった水は、前へ 1.12×q、下へ 1.02×q²（波の高さを1とする）の所にある。割れてからの秒数が増えるほど、放物線が先へのびて、約1秒で前の水面に届く。先ほどうすくする。
 ・場所ごとに時刻をずらす：割れ目が、岸と平行に「波の高さ×1.35／秒」で手前へ進む。だから、奥は白い泡、真ん中は筒、手前はまだ割れていない壁に見える。割れ始めは少しゆらす。カメラは割れ目と同じ速さで動く。
 ・見せる順番：立ち上がる → 頂が飛び出す → 落ちて筒になる → くずれて泡になる。岸の「同じ場所」を示す細い朱の線を面の上に引き、奥へ流れていくあいだに形が変わるのを見せる。左上に、今の段階を短い言葉で出す。
@@ -432,9 +432,9 @@ items.push({ name:'たき火：炎がくびれて、ちぎれる', en:'Puffing C
     const sam = (f, x, y) => { x = x < .5 ? .5 : x > NX + .5 ? NX + .5 : x; y = y < .5 ? .5 : y > NY + .5 ? NY + .5 : y; const a = x | 0, b = y | 0, s = x - a, t = y - b, o = b * W + a; return (f[o] * (1 - s) + f[o + 1] * s) * (1 - t) + (f[o + W] * (1 - s) + f[o + W + 1] * s) * t; };
     const F0 = 2.1, CX0 = (NX + 1) / 2; let st = 0;                                            // F0：この格子での、くびれの回数（1秒あたり）
     const step = () => { const dt = DT; st += dt; const beat = Math.sin(st * TAU * F0);
-      for (let y = 1; y <= NY; y++) for (let x = 1; x <= NX; x++){ const o = y * W + x, X = x - u[o] * dt, Y = y - v[o] * dt; u1[o] = sam(u, X, Y); v1[o] = sam(v, X, Y); q1[o] = sam(q, X, Y); }
+      for (let y = 1; y <= NY; y++) for (let x = 1; x <= NX; x++){ const o = y * W + x; let X = x - u[o] * dt, Y = y - v[o] * dt; X = X < .5 ? .5 : X > NX + .5 ? NX + .5 : X; Y = Y < .5 ? .5 : Y > NY + .5 ? NY + .5 : Y; const a = X | 0, b = Y | 0, s = X - a, t = Y - b, i = b * W + a, k0 = (1 - s) * (1 - t), k1 = s * (1 - t), k2 = (1 - s) * t, k3 = s * t; u1[o] = u[i] * k0 + u[i + 1] * k1 + u[i + W] * k2 + u[i + W + 1] * k3; v1[o] = v[i] * k0 + v[i + 1] * k1 + v[i + W] * k2 + v[i + W + 1] * k3; q1[o] = q[i] * k0 + q[i + 1] * k1 + q[i + W] * k2 + q[i + W + 1] * k3; }
       [u, u1] = [u1, u]; [v, v1] = [v1, v]; [q, q1] = [q1, q];
-      const sway = noise(st * .35) * 5; for (let y = 1; y <= NY; y++) for (let x = 1; x <= NX; x++){ const o = y * W + x, T = q[o]; let c = T - dt * (.3 + .7 * T * T + .5 * (y / NY)); if (c < 0) c = 0; q[o] = c; v[o] = (v[o] + dt * 260 * c) * (1 - dt * .25); u[o] = (u[o] + dt * (sway + 300 * noise(x * .16, y * .13 - st * 5, st * 1.3)) * c) * (1 - dt * .25); if (y > NY - 14){ v[o] *= .985; } }
+      const sway = noise(st * .35) * 5; for (let y = 1; y <= NY; y++) for (let x = 1; x <= NX; x++){ const o = y * W + x, T = q[o]; let c = T - dt * (.3 + .7 * T * T + .5 * (y / NY)); if (c < 0) c = 0; q[o] = c; v[o] = (v[o] + dt * 260 * c) * (1 - dt * .25); u[o] = (u[o] + dt * (sway + (c > .02 ? 300 * noise(x * .16, y * .13 - st * 5, st * 1.3) : 0)) * c) * (1 - dt * .25); if (y > NY - 14){ v[o] *= .985; } }
       for (let y = 5; y <= 9; y++) for (let x = 1; x <= NX; x++){ const d = (x - CX0) / 14, k = Math.exp(-(d ** 4)), o = y * W + x; if (k > .05){ const a = k * (1.02 + .1 * noise(x * .35, st * 3) + .16 * beat); if (q[o] < a) q[o] = lerp(q[o], a, .35); } }
       // くびれの拍で、根元から上へ動きながら、左右から軽く押す（きっかけだけ。あとは流れにまかせる）
       const ph = (st * F0) % 1, yc = 18 + 50 * ph, f = 450 * (1 - ph) * Math.min(1, ph * 6); for (let y = Math.round(yc - 6); y <= yc + 6; y++) for (const s of [-1, 1]) for (let d = 5; d < 18; d++) u[y * W + Math.round(CX0 + s * d)] -= s * dt * f;
@@ -466,6 +466,7 @@ items.push({ name:'たき火：炎がくびれて、ちぎれる', en:'Puffing C
           c.fillStyle = '#0f1a17'; c.beginPath(); c.moveTo(0, h); c.lineTo(0, base + 9); c.bezierCurveTo(w * .2, base - 3, w * .5, base + 9, w, base + 2); c.lineTo(w, h); c.fill(); const r = bh * .021; log(fx + L * .95, base + r * .4, fx - L * .5, base - r * 2.6, r, '#6d4128'); log(fx - L * .95, base + r * .6, fx + L * .52, base - r * 2.4, r, '#7d4b2c'); log(fx - L * .42, base + r * 1.5, fx + L * .5, base + r * 1.1, r * 1.15, '#8a5532');
           const Q = rng(8); for (let i = 0; i < 9; i++){ const x = fx + (i / 8 - .5) * L * 3, R0 = bh * (.022 + Q() * .014), y = base + r * 2.2 + Math.abs(i - 4) * -1.2 + R0 * .5; c.fillStyle = ['#4d5a55', '#5e6b64', '#3e4a46'][i % 3]; c.beginPath(); c.moveTo(x - R0 * 1.3, y + R0 * .7); c.quadraticCurveTo(x - R0 * 1.2, y - R0, x - R0 * .1, y - R0); c.quadraticCurveTo(x + R0 * 1.2, y - R0 * .9, x + R0 * 1.3, y + R0 * .7); c.closePath(); c.fill(); c.strokeStyle = '#0c0f0d'; c.lineWidth = 2; c.stroke(); } });
         const forest = sprite(w, h, d, (c) => { const Q = rng(3), base = gy(5); for (const [x, ww] of nar ? [[.02, .05], [.62, .035], [.95, .06]] : [[.02, .03], [.1, .018], [.155, .036], [.58, .02], [.66, .034], [.8, .022], [.9, .04], [.985, .024]]){ const X = x * w, W2 = ww * w; c.fillStyle = 'rgba(9,18,16,.62)'; c.beginPath(); c.moveTo(X - W2 * .8, base + 8); c.quadraticCurveTo(X - W2 * .4, base - 20, X - W2 * .42, 0); c.lineTo(X + W2 * .42, 0); c.quadraticCurveTo(X + W2 * .4, base - 20, X + W2 * .8, base + 8); c.fill(); } });
+        cv.before(forest); cv.after(wood);
         const air = [...Array(nar ? 90 : 170)].map(() => ({ l:0 })), emb = [], hist = []; let tip = 0, acc = 0, ea = 0, puffs = 0, hi = false, last = 0; cap = null;
         S.sim = (dt, t) => { const f = 1.5 / Math.sqrt(sizes[sel][1]); acc += dt * f / F0; let c = 0; while (acc > DT && c++ < 4){ acc -= DT; step(); }
           for (let i = 0; i < n; i++) half[i * 4] = q[i] >= 1 ? 255 : q[i] * 255; t8.needsUpdate = true;
@@ -474,9 +475,9 @@ items.push({ name:'たき火：炎がくびれて、ちぎれる', en:'Puffing C
           const r = f / F0; for (const a of air){ if (a.l <= 0){ const s = R() < .5 ? -1 : 1; a.x = CX0 + s * (13 + R() * 24); a.y = 5 + Math.pow(R(), 1.4) * 88; a.l = 1 + R() * 1.6; a.t = []; } a.l -= dt * r; const U1 = sam(u, a.x, a.y), V1 = sam(v, a.x, a.y); a.x += U1 * dt * r; a.y += V1 * dt * r; a.t.push(a.x, a.y); if (a.t.length > 26) a.t.splice(0, 2); if (a.x < 2 || a.x > NX - 1 || a.y > NY - 4 || a.y < 4 || sam(q, a.x, a.y) > .12) a.l = 0; }
           ea += dt * 7; if (ea > 1){ ea--; emb.push({ x:CX0 + (R() - .5) * 14, y:14 + R() * 8, l:1.4 + R() * 1.6, s:.8 + R() * 1.5 }); } for (let i = emb.length; i--;){ const e = emb[i]; e.l -= dt; e.x += (sam(u, e.x, e.y) * r + noise(t * 2, i) * 5) * dt; e.y += (sam(v, e.x, e.y) * r * .9 + 8) * dt; if (e.l < 0 || e.y > NY) emb.splice(i, 1); }
           if (!S.paint) S.paint = paint; paint(t); };
-        const paint = (t) => { g.clearRect(0, 0, w, h); g.drawImage(forest, 0, 0, w, h); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#d8e4d2'; g.lineWidth = nar ? 1 : 1.3;
+        const paint = (t) => { g.clearRect(0, 0, w, h); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#d8e4d2'; g.lineWidth = nar ? 1 : 1.3;
           for (const b of [0, 1, 2]){ g.globalAlpha = [.16, .34, .6][b]; g.beginPath(); for (const a of air){ const e = Math.min(1, a.l * 2) * Math.min(1, a.t ? a.t.length / 26 : 0); if (e <= 0 || Math.min(2, Math.floor(e * 3)) !== b || a.t.length < 6) continue; g.moveTo(gx(a.t[0]), gy(a.t[1])); for (let i = 2; i < a.t.length; i += 2) g.lineTo(gx(a.t[i]), gy(a.t[i + 1])); } g.stroke(); } g.globalAlpha = 1;
-          g.fillStyle = '#ffb347'; for (const e of emb){ g.globalAlpha = clamp(e.l); g.beginPath(); g.arc(gx(e.x), gy(e.y), e.s, 0, TAU); g.fill(); } g.globalAlpha = 1; g.drawImage(wood, 0, 0, w, h);
+          g.fillStyle = '#ffb347'; for (const e of emb){ g.globalAlpha = clamp(e.l); g.beginPath(); g.arc(gx(e.x), gy(e.y), e.s, 0, TAU); g.fill(); } g.globalAlpha = 1;
           // 右の帯：炎の高さを、同じ高さのまま横へ流す
           const x0 = nar ? w * .6 : w * .565, x1 = w - (nar ? 10 : 34), Y = gy(tip), pps = (x1 - x0) / 6.2; g.strokeStyle = 'rgba(255,236,200,.75)'; g.lineWidth = 1.2; g.setLineDash([4, 5]); g.beginPath(); g.moveTo(fx + 6, Y); g.lineTo(x0, Y); g.stroke(); g.setLineDash([]);
           g.beginPath(); let on = false; const lx = x0; for (let i = hist.length - 1; i >= 0; i--){ const X = x0 + (t - hist[i][0]) * pps; if (X > x1) break; on ? g.lineTo(X, gy(hist[i][1])) : g.moveTo(X, gy(hist[i][1])); on = true; } g.strokeStyle = '#f08a3c'; g.lineWidth = nar ? 2 : 3; g.stroke(); g.strokeStyle = 'rgba(255,236,200,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, gy(6)); g.lineTo(x1, gy(6)); g.stroke(); g.fillStyle = '#ffd98a'; g.beginPath(); g.arc(x0, Y, nar ? 4 : 5.5, 0, TAU); g.fill();
