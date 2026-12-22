@@ -336,44 +336,49 @@ while (go > 0){
 anchorAngle = 6 * Math.cos(Math.PI * t); // 振り子：1拍1秒` });
 
 /* ---------- 繰り上がり（ほうろうの計算機・Canvas） ---------- */
-items.push({ name:'繰り上がりの連鎖：おもりが落ちる', en:'Falling-weight Carry', h:340, tags:['2D', 'ためて放す', '連鎖'],
-  desc:'数字が増えるほど、その位のおもりが少しずつ持ち上がります。9から0に変わる瞬間に<b>おもりが外れて落ち</b>、その勢いが下のてこを打って、左どなりの位を1つだけ送ります。99999の次は、右から左へドミノのように落ちていきます。達成の演出や、桁が変わる特別な瞬間の見せ方に使えます。',
+items.push({ name:'繰り上がりの連鎖：おもりが落ちる', en:'Falling-weight Carry', h:370, tags:['2D', 'ためて放す', '連鎖'],
+  desc:'数字が増えるほど、その位のおもりが少しずつ持ち上がります。9から0に変わる瞬間に<b>おもりが外れて落ち</b>、その勢いが<b>下のてこを押し下げ</b>、反対の端の棒が上がって、左どなりの位を1つだけ送ります。99999の次は、右から左へドミノのように落ちていきます。達成の演出や、桁が変わる特別な瞬間の見せ方に使えます。',
   init:(el) => MX.view2(el, (S) => {
-    const { g, w, h, dpr } = S, n = 6, c = Math.min(82, (w - 10) / 6.35), x0 = w / 2 - c * 2.5 - c * .06, dy = 30 + c * .55, dh = c * 1.02, dw = c * .66, floor = h - 40, top = dy + dh / 2 + 34, wh = c * .52, Hs = floor - 10 - wh - top, X = (i) => x0 + i * c;
+    const { g, w, h, dpr } = S, n = 6, c = Math.min(82, (w - 10) / 6.35), x0 = w / 2 - c * 2.5 - c * .06, dy = 30 + c * .55, dh = c * 1.02, dw = c * .66, floor = h - 56, top = dy + dh / 2 + 32, wh = c * .52, Hs = floor - wh - top, X = (i) => x0 + i * c, arm = c * .3, pvY = floor + 11, dip = arm * Math.sin(.62), G = 15, W = .7 * Math.sqrt(2 * G) / (dip / Hs);   // floor：おもりの下端＝てこの受けの上面。dip：てこが下がりきる深さ
     const K = { red:'#7c2024', deep:'#541317', ivory:'#f5ecd8', ink:'#2b1a16', brass:'#dca544', steel:'#c3beb4' }, CYC = 11.6;
-    const col = Array.from({ length:n }, () => ({ d:0, v:new MX.Spring(0, 5.2, .5), y:0, vy:0, free:false, hit:0, see:new MX.Spring(0, 7, .3), wind:0 }));
-    let beat = -1, cyc = -1, key = new MX.Spring(0, 5, .6), shake = new MX.Spring(0, 13, .28); const put = (i, d) => { const q = col[i]; q.d = d; q.v.x = q.v.to = d; q.v.v = 0; q.y = d % 10 / 9; q.vy = 0; q.free = false; };
+    const col = Array.from({ length:n }, () => ({ d:0, v:new MX.Spring(0, 5.2, .5), y:0, vy:0, free:false, hit:0, push:0, a:new MX.Spring(0, 8, .3) }));
+    let beat = -1, cyc = -1, key = new MX.Spring(0, 5, .6), shake = new MX.Spring(0, 13, .28); const put = (i, d) => { const q = col[i]; q.d = d; q.v.x = q.v.to = d; q.v.v = 0; q.y = d % 10 / 9; q.vy = 0; q.free = false; q.push = 0; };
     const start = () => [0, 9, 9, 9, 9, 0].forEach((d, i) => put(i, d)); start();
     const add = (i) => { if (i < 0) return; const q = col[i]; q.d++; q.v.to = q.d; };
     S.sim = (dt, t) => {
       const u = t % CYC, k = Math.floor(t / CYC); if (k !== cyc){ cyc = k; beat = 0; start(); }
       const T = [.5, .98, 1.46, 1.94, 2.42, 2.9, 3.38, 3.86, 4.34, 5.75]; while (beat < 10 && u > T[beat]){ add(5); key.v += 26; beat++; }
-      // 巻き直し：左の位から順に、0→9 へ巻き上げる
-      if (u > 8.7){ for (let i = 1; i < 5; i++){ const q = col[i], e = ease.inOutCubic(inv(8.8 + (i - 1) * .16, 10.3 + (i - 1) * .16, u)); q.d = 9; q.v.x = q.v.to = e * 9; q.v.v = 0; q.y = e; q.free = false; q.vy = 0; } const e = ease.inOutCubic(inv(9, 9.8, u)); if (u > 9){ col[0].v.x = col[0].v.to = 1 - e; col[0].y = (1 - e) / 9; col[5].v.x = col[5].v.to = 10; } }
+      // 巻き直し：数字は1つだけ戻し（100000 → 099990）、おもりを左から順に巻き上げる
+      if (u > 9.2) for (let i = 0; i < 6; i++){ const q = col[i], e = ease.inOutCubic(inv(9.3 + i * .1, 10.5 + i * .1, u)); q.free = false; q.vy = 0; q.v.v = 0; if (i === 0){ q.v.x = q.v.to = 1 - e; q.y = (1 - e) / 9; } else if (i < 5){ q.v.x = q.v.to = 10 - e; q.y = e; } else { q.v.x = q.v.to = 10; q.y = 0; } }
       key.step(dt); shake.step(dt);
-      col.forEach((q, i) => { const old = q.v.x; if (u <= 8.7) q.v.step(dt); q.see.step(dt); q.hit = Math.max(0, q.hit - dt * 3.4);
-        if (!q.free && old < 9.45 && q.v.x >= 9.45 && u < 8.7){ q.free = true; q.vy = 0; }                                  // 9を過ぎたら、つめが外れる
-        if (q.free){ q.vy += 11 * dt; q.y -= q.vy * dt; if (q.y <= -.03){ const s = q.vy; q.y = -.03; q.vy = s > .8 ? -s * .24 : 0; if (s > .8){ q.see.v += s * 9; } if (s > 2){ q.hit = 1; shake.v += 34; add(i - 1); } if (s <= .8){ q.free = false; q.y = 0; } } }
-        else if (u <= 8.7){ const z = mod(q.v.x, 10); q.y = damp(q.y, q.d >= 10 ? 0 : clamp(z / 9, 0, 1), 26, dt); } });
+      col.forEach((q, i) => { const old = q.v.x; if (u <= 9.2) q.v.step(dt); q.hit = Math.max(0, q.hit - dt * 3.4);
+        if (!q.free && old < 9.45 && q.v.x >= 9.45 && u < 9.2){ q.free = true; q.vy = 0; }                                  // 9を過ぎたら、つめが外れる
+        if (q.free){ for (let k = 0; k < 6; k++){ const e = dt / 6, was = q.vy; q.vy += (q.y < 0 ? W * W * q.y - 2 * .3 * W * q.vy : 0) * e + G * e;     // 受けに乗っているあいだは、てこのばねが押し返す
+            const y0 = q.y; q.y -= q.vy * e; if (y0 >= 0 && q.y < 0 && q.vy > 2){ q.hit = 1; q.push = 1; shake.v += 34; } if (q.push && was > 0 && q.vy <= 0){ q.push = 0; add(i - 1); } }     // てこが下がりきった時に、左どなりを1つ送る
+          if (!q.push && Math.abs(q.y) < dip / Hs * .25 && Math.abs(q.vy) < .5){ q.free = false; q.vy = 0; } }
+        else if (u <= 9.2){ const z = mod(q.v.x, 10); q.y = damp(q.y, q.d >= 10 ? 0 : clamp(z / 9, 0, 1), 26, dt); }
+        if (q.y < 0){ const a = Math.asin(clamp(-q.y * Hs / arm, 0, .8)); q.a.v = 0; q.a.x = a; } else { q.a.step(dt); q.a.x = clamp(q.a.x, -.06, .7); } });
     };
     const rr = (x, y, ww, hh, r) => { g.beginPath(); g.roundRect(x, y, ww, hh, r); }, grad = (x0, y0, x1, y1, st) => { const q = g.createLinearGradient(x0, y0, x1, y1); st.forEach(([a, b]) => q.addColorStop(a, b)); return q; };
     const metal = (x, ww, a, b, d) => grad(x, 0, x + ww, 0, [[0, d], [.22, a], [.34, '#fff6dc'], [.5, a], [1, b]]);
     const back = sprite(w, h, dpr, (b) => { b.fillStyle = K.red; b.fillRect(0, 0, w, h); const l = b.createRadialGradient(w * .3, 0, 10, w * .4, h * .3, w * .9); l.addColorStop(0, 'rgba(255,190,150,.26)'); l.addColorStop(1, 'rgba(40,0,8,.34)'); b.fillStyle = l; b.fillRect(0, 0, w, h); b.strokeStyle = 'rgba(245,214,150,.5)'; b.lineWidth = 1.5; b.strokeRect(5.5, 5.5, w - 11, h - 11);
-      for (let i = 0; i < n; i++){ const x = X(i) - c * .33; b.fillStyle = K.deep; b.beginPath(); b.roundRect(x, top - 14, c * .52, floor - top + 16, 5); b.fill(); b.strokeStyle = 'rgba(0,0,0,.35)'; b.lineWidth = 2; b.beginPath(); b.moveTo(x + 2, floor); b.lineTo(x + 2, top - 10); b.lineTo(x + c * .5, top - 10); b.stroke(); b.strokeStyle = 'rgba(245,214,150,.38)'; b.lineWidth = 1; for (let k = 0; k <= 9; k++){ const y = floor - 10 - wh / 2 - Hs * k / 9; b.beginPath(); b.moveTo(x + c * .52 + 3, y); b.lineTo(x + c * .52 + (k % 9 ? 7 : 12), y); b.stroke(); } } });
+      for (let i = 0; i < n; i++){ const x = X(i) - c * .33; b.fillStyle = K.deep; b.beginPath(); b.roundRect(x, top - 14, c * .52, h - 12 - top + 14, 5); b.fill(); b.strokeStyle = 'rgba(0,0,0,.35)'; b.lineWidth = 2; b.beginPath(); b.moveTo(x + 2, h - 14); b.lineTo(x + 2, top - 10); b.lineTo(x + c * .5, top - 10); b.stroke(); b.strokeStyle = 'rgba(245,214,150,.38)'; b.lineWidth = 1; for (let k = 0; k <= 9; k++){ const y = floor - wh / 2 - Hs * k / 9; b.beginPath(); b.moveTo(x + c * .52 + 3, y); b.lineTo(x + c * .52 + (k % 9 ? 7 : 12), y); b.stroke(); } } });
     S.frame = () => {
       g.drawImage(back, 0, 0, w, h); g.translate(0, shake.x * .5);
       // 軸
       g.fillStyle = grad(0, dy - 5, 0, dy + 5, [[0, '#7d7870'], [.35, '#f2eee4'], [1, '#6a655e']]); g.fillRect(8, dy - 5, w - 16, 10);
       for (let i = n - 1; i >= 0; i--){ const q = col[i], x = X(i), v = q.v.x;
         // てこ：右の端をおもりが打ち、左の端が押し棒を上げる
-        const pv = x - c * .34, a = clamp(q.see.x, -.14, .6) * .85; if (i > 0){ const L = c * .27, up = Math.sin(a) * L, rx = pv - L * .93, ry = floor + 12 - up, rt = dy + dh * .5 - 1 - up;
-          g.strokeStyle = '#4a4540'; g.lineWidth = 4.6; g.lineCap = 'round'; g.beginPath(); g.moveTo(rx, ry); g.lineTo(rx, rt); g.stroke(); g.strokeStyle = K.steel; g.lineWidth = 2.6; g.beginPath(); g.moveTo(rx, ry); g.lineTo(rx, rt); g.stroke(); g.fillStyle = K.brass; g.beginPath(); g.moveTo(rx - 4, rt + 3); g.lineTo(rx + 4, rt + 3); g.lineTo(rx, rt - 6); g.fill();
-          g.save(); g.translate(pv, floor + 12); g.rotate(a); g.fillStyle = K.steel; rr(-L - 3, -3, L * 2 + 8, 6, 3); g.fill(); g.fillStyle = K.brass; rr(L * .55, -6, L * .62, 5, 2); g.fill(); g.restore(); g.fillStyle = '#e8c06a'; g.beginPath(); g.moveTo(pv - 8, floor + 25); g.lineTo(pv + 8, floor + 25); g.lineTo(pv, floor + 11); g.fill(); g.fillStyle = K.deep; g.beginPath(); g.arc(pv, floor + 13, 2, 0, TAU); g.fill(); }
+        const pv = x - c * .37, a = q.a.x; if (i > 0){ const L = c * .24, up = Math.sin(a) * L, rx = pv - L, ry = pvY - up, rt = dy + dh * .5 + 7 - up, hot = clamp(a * 2.2);
+          g.strokeStyle = '#3a1210'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(rx, ry); g.lineTo(rx, rt); g.stroke(); g.strokeStyle = hot > .1 ? '#ffe7ae' : K.steel; g.lineWidth = 4; g.beginPath(); g.moveTo(rx, ry); g.lineTo(rx, rt); g.stroke(); g.fillStyle = hot > .1 ? '#ffe7ae' : K.brass; g.beginPath(); g.moveTo(rx - 6, rt + 3); g.lineTo(rx + 6, rt + 3); g.lineTo(rx, rt - 8); g.fill();
+          g.fillStyle = '#e8c06a'; g.beginPath(); g.moveTo(pv - c * .12, h - 12); g.lineTo(pv + c * .12, h - 12); g.lineTo(pv + 3, pvY); g.lineTo(pv - 3, pvY); g.fill();
+          g.save(); g.translate(pv, pvY); g.rotate(a); g.fillStyle = '#3a1210'; rr(-L - 5, -4, L + arm + c * .16 + 6, 10, 5); g.fill(); g.fillStyle = K.steel; rr(-L - 5, -4.5, L + arm + c * .16 + 5, 8, 4); g.fill(); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(-L, -3.5, L + arm, 1.6); g.fillStyle = K.brass; rr(arm - c * .15, -11, c * .3, 7, 2.5); g.fill(); g.restore(); g.fillStyle = K.deep; g.beginPath(); g.arc(pv, pvY, 2.6, 0, TAU); g.fill(); }
+        else { g.fillStyle = K.brass; rr(x - c * .07 - c * .15, floor, c * .3, 7, 2.5); g.fill(); g.fillStyle = K.steel; g.fillRect(x - c * .07 - 3, floor + 7, 6, h - 19 - floor); }
         // ひもとおもり
-        const wx = x - c * .07, wy = floor - 10 - wh - Hs * q.y, ww = c * .36, sag = q.free ? 5 : 0; g.strokeStyle = '#f0dcae'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(wx, dy + dh / 2 - 4); g.quadraticCurveTo(wx + sag, (dy + wy) / 2, wx, wy); g.stroke();
+        const wx = x - c * .07, wy = floor - wh - Hs * q.y, ww = c * .36, sag = q.free ? 5 : 0; g.strokeStyle = '#f0dcae'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(wx, dy + dh / 2 - 4); g.quadraticCurveTo(wx + sag, (dy + wy) / 2, wx, wy); g.stroke();
         if (q.vy > 1.4 && q.free){ g.fillStyle = grad(0, wy - 46, 0, wy, [[0, 'rgba(255,214,140,0)'], [1, 'rgba(255,214,140,.4)']]); g.fillRect(wx - ww / 2 + 2, wy - 46, ww - 4, 46); }
         g.fillStyle = 'rgba(0,0,0,.3)'; rr(wx - ww / 2 + 3, wy + 4, ww, wh, 5); g.fill(); g.fillStyle = metal(wx - ww / 2, ww, K.brass, '#7f5316', '#a87424'); rr(wx - ww / 2, wy, ww, wh, 5); g.fill(); g.fillStyle = 'rgba(80,44,6,.42)'; g.fillRect(wx - ww / 2, wy + wh * .2, ww, 2); g.fillRect(wx - ww / 2, wy + wh * .78, ww, 2); g.strokeStyle = K.brass; g.lineWidth = 2; g.beginPath(); g.arc(wx, wy - 3, 3.4, 0, TAU); g.stroke();
-        if (q.hit > 0){ g.strokeStyle = `rgba(255,226,160,${q.hit})`; g.lineWidth = 2; for (const s of [-1, 1]) for (const e of [.25, .7]){ const r = 8 + (1 - q.hit) * 13; g.beginPath(); g.moveTo(wx + s * (ww / 2 + r * .5), floor - 4 - e * r); g.lineTo(wx + s * (ww / 2 + r * 1.1), floor - 6 - e * r * 1.9); g.stroke(); } }
+        if (q.hit > 0){ g.strokeStyle = `rgba(255,226,160,${q.hit})`; g.lineWidth = 2; for (const s of [-1, 1]) for (const e of [.25, .7]){ const r = 8 + (1 - q.hit) * 13; g.beginPath(); g.moveTo(wx + s * (ww / 2 + r * .5), floor - 2 - e * r); g.lineTo(wx + s * (ww / 2 + r * 1.1), floor - 4 - e * r * 1.9); g.stroke(); } }
         // 送りの歯車（横から見た形）
         const gx = x + dw / 2 + 1, gw = c * .13; g.fillStyle = metal(gx, gw, '#c99a44', '#7a531c', '#8d6323'); rr(gx, dy - dh * .5, gw, dh, 2); g.fill(); g.fillStyle = 'rgba(60,30,4,.6)'; for (let k = 0; k < 10; k++){ const f = mod(k * 36 - v * 36, 360) - 180; if (Math.abs(f) < 88) g.fillRect(gx, dy + Math.sin(f * PI / 180) * dh * .5 - 1.6 * Math.cos(f * PI / 180), gw, 3.2 * Math.cos(f * PI / 180)); }
         // 数字の筒
@@ -383,21 +388,23 @@ items.push({ name:'繰り上がりの連鎖：おもりが落ちる', en:'Fallin
       // 足すボタン
       const kx = X(5) + c * .33 + (w - X(5) - c * .33) / 2 + c * .06, ky = dy - dh * .36 + clamp(key.x, -.2, 1) * 11; if (w - kx > 12){ g.fillStyle = '#a9a296'; g.fillRect(kx - 2, ky, 4, dy - ky); g.fillStyle = '#f0e6cf'; g.beginPath(); g.ellipse(kx, ky, Math.min(9, c * .13), 5, 0, 0, TAU); g.fill(); g.fillStyle = '#c33a24'; g.beginPath(); g.ellipse(kx, ky - 1.5, Math.min(7, c * .1), 3.4, 0, 0, TAU); g.fill(); }
     };
-  }, { label:'計算機の数字が099999から100000に変わり、5つのおもりが右から左へ順に落ちる', still:6.12 }),
-  recipe:[['時間', '1を足す間隔 0.48秒。099999で1.4秒ためてから、5つが約0.35秒おきに落ちる'], ['落ち方', '自由落下（高さいっぱいを約0.43秒）、床で速さの24%だけはね返る'], ['数字の筒', 'ばね（毎秒5.2回・減衰比0.5）で、少し行き過ぎて止まる'], ['色', 'えんじ #7c2024・ほうろう #f5ecd8・真鍮 #dca544・強調の1だけ #c33a24']],
-  reduce:'おもりが半分まで落ちた、いちばん勢いのある1枚で止めます。',
+  }, { label:'計算機の数字が099999から100000に変わり、5つのおもりが右から左へ順に落ちる', still:6.05 }),
+  recipe:[['時間', '1を足す間隔 0.48秒。099999で1.4秒ためてから、5つが約0.33秒おきに落ちる'], ['落ち方', '自由落下（高さいっぱいを約0.37秒）→ てこを約35度まで押し下げる → 小さくはねて、受けの上に乗る'], ['数字の筒', 'ばね（毎秒5.2回・減衰比0.5）で、少し行き過ぎて止まる'], ['色', 'えんじ #7c2024・ほうろう #f5ecd8・真鍮 #dca544・強調の1だけ #c33a24']],
+  reduce:'おもりがてこを押し下げ、棒が上がった瞬間の1枚で止めます。',
   prompt:`数字の筒が6つ並んだ古い計算機で、099999に1を足すと繰り上がりが右から左へ連鎖する動きを、Canvas 2D で作ってください。えんじ色のほうろう #7c2024 の板、生成り #f5ecd8 の筒、真鍮 #dca544 のおもり。
 ・各位の筒の下に、ひもでつったおもりを置く。高さは数字に比例させる（0で一番下、9で一番上）。数字が上がるほど、力がたまって見える。
-・筒が9を過ぎたら、つめが外れておもりが自由落下する（加速する。等速にしない）。下のてこの右端を打ち、左端の細い棒が上がって、左どなりの筒を1つだけ送る。その位も9なら、続けて落ちる。
-・順番：0.48秒おきに9回足す → 099999で1.4秒止めてためる → 1を足す → 5つのおもりが約0.35秒おきに右から左へ落ちる → 100000で1.5秒見せる → 左から順に巻き上げて戻す。
+・筒が9を過ぎたら、つめが外れておもりが自由落下する（加速する。等速にしない）。真下には、てこの右端の受けがある。おもりは受けにぴったり当たり、そのまま約35度まで押し下げる（すき間を空けない・突き抜けない）。てこの左端に立てた棒が同じだけ上がり、左どなりの筒の歯を突いて1つ送る。このとき棒を明るい #ffe7ae に変える。
+・てこはばねで元に戻り、おもりは小さくはねて受けの上に乗る。送られた位も9なら、続けて落ちる。
+・順番：0.48秒おきに9回足す → 099999で1.4秒止めてためる → 1を足す → 5つのおもりが約0.33秒おきに右から左へ落ちる → 100000で1.5秒見せる → 数字を1つだけ戻しながら、おもりを巻き上げる。
 ・筒の回転はばね（少し行き過ぎて戻る）、着地で画面全体を1〜2pxだけゆらす。一番左の「1」だけ朱色。`,
-  code:`if (!w.free && drum.x >= 9.45){ w.free = true; w.v = 0; }   // 9を過ぎたら外れる
+  code:`if (!w.free && drum.x >= 9.45){ w.free = true; w.v = 0; w.push = true; } // 9を過ぎたら外れる
 if (w.free){
-  w.v += 11 * dt; w.y -= w.v * dt;                         // 自由落下
-  if (w.y <= 0){                                           // 着地
-    if (w.v > 2) carry(i - 1);                             // 左の位を1つ送る（そこも9なら続く）
-    lever.v += w.v * 9; w.y = 0; w.v *= -.24;              // てこを打って、少しはねる
-  }
+  const was = w.v;
+  w.v += 15 * dt;                                          // 自由落下（y は下向きに減る）
+  if (w.y < 0) w.v += (K * w.y - C * w.v) * dt;            // 受けに乗ったら、てこのばねが押し返す
+  w.y -= w.v * dt;
+  if (w.y < 0) lever.angle = Math.asin(-w.y / armLength);  // おもりとてこは、いっしょに動く
+  if (w.push && was > 0 && w.v <= 0){ w.push = false; carry(i - 1); } // 下がりきったら左を送る
 } else w.y = digit / 9;                                    // 数字に合わせて持ち上がる` });
 
 /* ---------- トゥールビヨン（3D・接写） ---------- */
@@ -536,56 +543,59 @@ low.to = open ? 1 : Math.pow(water / limit, 5) * .22; // 下のてこは、満�
 
 /* ---------- オルゴール（3D） ---------- */
 items.push({ name:'オルゴール：ピンが歯をはじく', en:'Cylinder Music Box', h:380, wide:true, tags:['3D', 'はじく', '減って止まる', '音'],
-  desc:'筒に植えたピンが、くしの歯の先を<b>ゆっくり持ち上げ、外れた瞬間に</b>歯が細かくふるえて消えていきます。ピンの場所がそのまま楽譜です。右の羽根が空気の抵抗を受けて、筒の速さを一定に保ちます。「音あり」を押すと、見本のために作った短い曲が鳴ります。',
+  desc:'筒に植えたピンが、くしの歯の先を<b>ゆっくり持ち上げ、外れた瞬間に</b>歯が細かくふるえて消えていきます。持ち上がる歯は金色、はじいた歯は朱色に変えて、いつ鳴るかを目でも追えます。ピンの場所がそのまま楽譜です。奥の羽根が空気の抵抗を受けて、筒の速さを一定に保ちます。「音あり」を押すと、見本のために作った短い曲が鳴ります。',
   init:(el) => { let st, ac = null; const pluck = (k, big) => { if (!st || !st.m || !ac) return; const f = 261.63 * Math.pow(2, [0, 2, 4, 5, 7, 9, 11][k % 7] / 12 + Math.floor(k / 7)), t = ac.currentTime; for (const [mu, a, d] of [[1, .13, 1.5], [2.01, .035, .7], [5.4, .018, .16]]){ const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f * mu; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .05); } };
     const stop = MX.view3(el, (S) => {
     const { T } = S, H = PI / 2, brass = S.mat(0xd8a748, .3, .95), brass2 = S.mat(0xb9842f, .42, .9), steel = S.mat(0xdfe3e4, .3, .9), dark = S.mat(0x4b5256, .5, .8), wood = S.mat(0x7a4526, .62, .0), felt = S.mat(0x21473e, .98), lead = S.mat(0x5e6468, .7, .5), blue = S.mat(0x2846a0, .25, .9);
-    const CY = .74, RC = .5, LEN = 3.0, K = 22, pitch = 2.72 / (K - 1), X = (k) => -1.36 + k * pitch, RP = RC + .062, ZT = .55, PH = Math.acos(ZT / RP), REV = 15, N = 48;
+    const CY = .74, RC = .5, LEN = 3.0, K = 15, pitch = 2.72 / (K - 1), X = (k) => -1.36 + k * pitch, RP = RC + .1, ZT = .555, PH = Math.acos(ZT / RP), REV = 15, N = 48;
     // 曲（6/8拍子・8小節。1周で1回）。[刻み, 歯]
-    const score = []; [[0, 4, 7], [5, 9, 12], [3, 7, 10], [4, 8, 11], [0, 4, 7], [2, 6, 9], [3, 7, 10], [4, 8, 11]].forEach((c, b) => c.forEach((k, i) => score.push([b * 6 + i * 2, k])));
-    [[0, 16], [3, 18], [5, 16], [6, 19], [8, 18], [10, 16], [12, 17], [15, 19], [18, 18], [21, 15], [23, 16], [24, 16], [27, 21], [29, 20], [30, 20], [33, 18], [36, 19], [38, 17], [40, 15], [42, 14], [45, 13]].forEach(q => score.push(q));
+    const score = []; [[0, 2, 4], [3, 5, 7], [1, 3, 6], [4, 6, 8], [0, 2, 4], [5, 7, 9], [3, 5, 7], [1, 4, 6]].forEach((c, b) => c.forEach((k, i) => score.push([b * 6 + i * 2, k])));
+    [[0, 9], [3, 11], [6, 12], [8, 11], [10, 9], [12, 10], [15, 12], [18, 11], [21, 8], [24, 9], [27, 14], [30, 13], [33, 11], [36, 12], [38, 10], [40, 8], [42, 7], [45, 10]].forEach(q => { if (!score.some(p => p[1] === q[1] && Math.min(mod(p[0] - q[0], N), mod(q[0] - p[0], N)) < 4)) score.push(q); });   // 同じ歯を続けてはじかない（前のピンが外れるまで約3刻み）
     // 箱
-    const box = S.group(), W = 4.5, DP = 3.15, wl = (a, b, c, x, y, z) => { const m = S.box3(a, b, c, wood, .05, box); m.position.set(x, y, z); return m; };
+    const box = S.group(), W = 4.5, DP = 3.7, BZ = .625, wl = (a, b, c, x, y, z) => { const m = S.box3(a, b, c, wood, .05, box); m.position.set(x, y, z); return m; };
     const gc = document.createElement('canvas'); gc.width = 1024; gc.height = 256; { const c = gc.getContext('2d'), r = rng(9); c.fillStyle = '#7b472a'; c.fillRect(0, 0, 1024, 256); for (let i = 0; i < 260; i++){ const y = r() * 256; c.strokeStyle = r() < .6 ? `rgba(48,22,8,${.08 + r() * .2})` : `rgba(210,140,86,${.05 + r() * .1})`; c.lineWidth = .6 + r() * 2.4; c.beginPath(); for (let x = 0; x <= 1024; x += 64) c.lineTo(x, y + MX.noise(x * .004, y * .02) * 26); c.stroke(); } } const gt = new T.CanvasTexture(gc); gt.colorSpace = T.SRGBColorSpace; wood.map = gt; wood.color.set(0xc79d84); wood.needsUpdate = true;
-    wl(W, .14, DP, 0, -.07, .35); wl(W, .5, .14, 0, .2, .35 + DP / 2 - .07); wl(W, 1.0, .14, 0, .43, .35 - DP / 2 + .07); wl(.14, .95, DP - .1, -W / 2 + .07, .41, .35); wl(.14, .95, DP - .1, W / 2 - .07, .41, .35); const fl = S.box3(W - .26, .03, DP - .26, felt, 0, box); fl.position.set(0, .015, .35);
-    { const lid = S.group(box); lid.position.set(0, .95, .35 - DP / 2 + .05); lid.rotation.x = -.32; const l = S.box3(W, 2.1, .12, wood, .05, lid); l.position.y = 1.05; const p = S.box3(W - .5, 1.7, .02, felt, .01, lid); p.position.set(0, 1.05, .062); for (const x of [-1.5, 1.5]){ const h = S.box3(.3, .22, .02, brass, .01, lid); h.position.set(x, .1, .07); } }
+    wl(W, .14, DP, 0, -.07, BZ); wl(W, .5, .14, 0, .2, BZ + DP / 2 - .07); wl(W, 1.0, .14, 0, .43, BZ - DP / 2 + .07); wl(.14, .95, DP - .1, -W / 2 + .07, .41, BZ); wl(.14, .95, DP - .1, W / 2 - .07, .41, BZ); const fl = S.box3(W - .26, .03, DP - .26, felt, 0, box); fl.position.set(0, .015, BZ);
+    { const lid = S.group(box); lid.position.set(0, .95, BZ - DP / 2 + .05); lid.rotation.x = -.32; const l = S.box3(W, 2.1, .12, wood, .05, lid); l.position.y = 1.05; const p = S.box3(W - .5, 1.7, .02, felt, .01, lid); p.position.set(0, 1.05, .062); for (const x of [-1.5, 1.5]){ const h = S.box3(.3, .22, .02, brass, .01, lid); h.position.set(x, .1, .07); } }
     // 台板と受け
     const bed = S.box3(4.05, .09, 1.0, brass2, .02); bed.position.set(0, .1, .02); const lay = (o, x, y, z) => { o.rotation.z = H; o.position.set(x, y, z); return o; };
     for (const x of [-1.62, 1.62]){ const p = S.add(plate(T, [[-.36, -.6], [.36, -.6], [.36, -.1], [.2, .14], [-.2, .14], [-.36, -.1]], null, .08, .012), brass2); p.rotation.y = H; p.position.set(x, CY, 0); const b = lay(S.cyl(.09, .14, steel, 28), x, CY, 0); b.position.x = x; }
     // 筒とピン
     const drum = S.group(); drum.position.y = CY; const c0 = S.cyl(RC, LEN, brass, 96, drum); c0.rotation.z = H; for (const s of [-1, 1]){ const e = S.cyl(RC + .03, .05, brass2, 72, drum); e.rotation.z = H; e.position.x = s * LEN / 2; } const sh = S.cyl(.05, 3.9, steel, 24, drum); sh.rotation.z = H;
-    const pins = []; score.forEach(([s, k]) => pins.push([s * TAU / N, X(k)])); { const r = rng(21); for (let i = 0; i < 520; i++) pins.push([Math.floor(r() * N * 2) * TAU / N / 2, X(Math.floor(r() * (K - 1))) + pitch * .5]); }
-    const pm = new T.InstancedMesh(new T.CylinderGeometry(.011, .015, .075, 8), steel, pins.length), Q = new T.Matrix4(), Q2 = new T.Matrix4(); pins.forEach(([a, x], i) => { Q.makeRotationX(H + a).multiply(Q2.makeTranslation(x, RC + .03, 0)); pm.setMatrixAt(i, Q); }); pm.castShadow = true; drum.add(pm);
+    const pins = []; score.forEach(([s, k]) => pins.push([s * TAU / N, X(k)])); { const r = rng(21); for (let i = 0; i < 130; i++) pins.push([Math.floor(r() * N * 2) * TAU / N / 2, X(Math.floor(r() * (K - 1))) + pitch * .5]); }
+    const pm = new T.InstancedMesh(new T.CylinderGeometry(.016, .02, .12, 10), steel, pins.length), Q = new T.Matrix4(), Q2 = new T.Matrix4(); pins.forEach(([a, x], i) => { Q.makeRotationX(H + a).multiply(Q2.makeTranslation(x, RC + .04, 0)); pm.setMatrixAt(i, Q); }); pm.castShadow = true; drum.add(pm);
     // くし：低い音ほど長い歯。先は筒の手前にそろえる
-    const Ln = (k) => lerp(1.12, .56, k / (K - 1)), teeth = Array.from({ length:K }, (_, k) => { const L = Ln(k), g = new T.BoxGeometry(pitch * .72, .032, L, 1, 1, 10); g.translate(0, 0, -L / 2); const mt = S.add(g, steel); mt.position.set(X(k), CY, ZT + L); const w = k < 9 ? S.box3(pitch * .66, .1 - k * .006, .2, lead, .01, mt) : null; if (w) w.position.set(0, -.06, -L + .16); return { g, L, mt, w, y0:g.attributes.position.array.slice(), a:0, v:0, held:false, t0:-9, amp:0, d:0, last:NaN, f:lerp(8, 15, k / (K - 1)), ang:score.filter(q => q[1] === k).map(q => q[0] * TAU / N) }; });
-    { const P = []; for (let k = 0; k <= 1; k++) P.push([lerp(-1.36 - .1, 1.36 + .1, k), ZT + lerp(1.12, .56, k) - .01]); const pl = S.add(plate(T, [[P[0][0], -P[0][1]], [P[0][0], -1.86], [P[1][0], -1.86], [P[1][0], -P[1][1]]], null, .07, .01), steel); pl.rotation.x = -H; pl.position.y = CY; const ft = S.box3(2.9, .56, .34, brass2, .03); ft.position.set(0, CY - .31, 1.68); for (let i = 0; i < 5; i++){ const b = S.cyl(.065, .05, blue, 24); b.position.set(-1.2 + i * .6, CY + .055, 1.68); const s = S.box3(.1, .012, .02, S.mat(0x0c1330, .6), 0); s.position.set(-1.2 + i * .6, CY + .082, 1.68); s.rotation.y = i; } }
+    const L0 = 1.25, L1 = .72, Ln = (k) => lerp(L0, L1, k / (K - 1)), cS = new T.Color(0xdfe3e4), cA = new T.Color(0xffb43c), cR = new T.Color(0xe8421f), ghost = S.mat(0xff8a4a, .6, 0, { transparent:true, opacity:.3, depthWrite:false }), teeth = Array.from({ length:K }, (_, k) => { const L = Ln(k), g = new T.BoxGeometry(pitch * .72, .044, L, 1, 1, 12); g.translate(0, 0, -L / 2); const mt = S.add(g, S.mat(0xdfe3e4, .3, .85, { emissive:0x000000, name:'t' + k })); mt.position.set(X(k), CY, ZT + L); const gh = [1, -1].map(s => { const q = S.add(g.clone(), S.mat(0xff8a4a, .6, 0, { transparent:true, opacity:0, depthWrite:false, name:'g' + k })); q.position.copy(mt.position); q.castShadow = q.receiveShadow = false; q.visible = false; q.s = s; return q; });
+      const w = k < 6 ? S.box3(pitch * .66, .1 - k * .008, .2, lead, .01, mt) : null; if (w) w.position.set(0, -.06, -L + .16); return { g, L, mt, w, gh, glow:0, red:0, y0:g.attributes.position.array.slice(), a:0, v:0, held:false, t0:-9, amp:0, d:0, last:NaN, f:lerp(6, 11, k / (K - 1)), ang:score.filter(q => q[1] === k).map(q => q[0] * TAU / N) }; });
+    { const P = []; for (let k = 0; k <= 1; k++) P.push([lerp(-1.36 - .1, 1.36 + .1, k), ZT + lerp(L0, L1, k) - .01]); const pl = S.add(plate(T, [[P[0][0], -P[0][1]], [P[0][0], -2.02], [P[1][0], -2.02], [P[1][0], -P[1][1]]], null, .07, .01), steel); pl.rotation.x = -H; pl.position.y = CY; const ft = S.box3(2.9, .56, .34, brass2, .03); ft.position.set(0, CY - .31, 1.86); for (let i = 0; i < 5; i++){ const b = S.cyl(.065, .05, blue, 24); b.position.set(-1.2 + i * .6, CY + .055, 1.88); const s = S.box3(.1, .012, .02, S.mat(0x0c1330, .6), 0); s.position.set(-1.2 + i * .6, CY + .082, 1.88); s.rotation.y = i; } }
     // 左：ぜんまいの箱　右：歯車と羽根
-    { const b = S.cyl(.46, .24, brass, 64, drum); b.rotation.z = H; b.position.x = -1.84; }
+    { const b = S.cyl(.3, .2, brass2, 64, drum); b.rotation.z = H; b.position.x = -1.86; }
     const g1 = S.add(plate(T, gearPts(60, .0155, { bl:.1, steps:3 }), windows(5, .12, .36, .07), .06, .005), brass, drum); g1.rotation.y = H; g1.position.x = 1.76; const ga = 2.42, dc = 75 * .0155 / 2, s2 = S.group(); s2.position.set(1.76, CY + Math.sin(ga) * dc, -Math.cos(ga) * dc); s2.rotation.y = H; S.add(plate(T, gearPts(15, .0155, { bl:.1, steps:3 }), null, .08, .003), steel, s2); const g2 = S.add(plate(T, gearPts(24, .021, { bl:.1, steps:3 }), windows(4, .06, .17, .045), .05, .004), brass, s2); g2.position.z = .13; const a2 = S.cyl(.022, .4, steel, 16, s2); a2.rotation.x = H; a2.position.z = .1;
-    const fan = S.group(); fan.position.set(1.89, s2.position.y - .03, s2.position.z - .34); { const q = S.cyl(.02, 1.0, steel, 16, fan); q.position.y = .1; const wm = S.cyl(.055, .2, steel, 20, fan); wm.position.y = 0; for (let i = 0; i < 7; i++){ const r = S.add(new T.TorusGeometry(.058, .009, 8, 24), steel, fan); r.rotation.x = H + .1; r.position.y = -.09 + i * .03; } for (const s of [-1, 1]){ const b = S.box3(.27, .28, .014, brass, .006, fan); b.position.set(s * .15, .47, 0); } }
-    { const br = S.box3(.1, 1.1, .1, brass2, .02); br.position.set(1.89, .62, fan.position.z - .16); const t = S.box3(.1, .05, .24, brass2, .01); t.position.set(1.89, CY + .3 + s2.position.y - CY - .1, fan.position.z - .08); t.visible = false; }
+    const fan = S.group(); fan.position.set(1.89, s2.position.y - .03, s2.position.z - .34); { const q = S.cyl(.02, .86, steel, 16, fan); q.position.y = .1; const wm = S.cyl(.055, .2, steel, 20, fan); wm.position.y = 0; for (let i = 0; i < 7; i++){ const r = S.add(new T.TorusGeometry(.058, .009, 8, 24), steel, fan); r.rotation.x = H + .1; r.position.y = -.09 + i * .03; } for (const s of [-1, 1]){ const b = S.box3(.27, .28, .014, brass, .006, fan); b.position.set(s * .15, .4, 0); } }
+    { const br = S.box3(.1, 1.1, .1, brass2, .02); br.position.set(1.89, .62, fan.position.z - .16); }
     let th = 0; const W0 = TAU / REV;
     S.sim = (dt) => { const p0 = th; th += W0 * dt;
-      teeth.forEach((q, k) => { let hold = null; for (const a of q.ang){ const f = mod(th - a + PI, TAU) - PI, f0 = mod(p0 - a + PI, TAU) - PI; if (f >= 0 && f < PH) hold = RP * Math.sin(f); if (f0 < PH && f >= PH && f0 > 0){ q.amp = RP * Math.sin(PH); q.t0 = 0; pluck(k); } }
-        q.t0 += dt; if (hold != null){ q.d = hold; q.held = true; } else { q.held = false; q.d = q.amp * .55 * Math.exp(-q.t0 * 3.1) * Math.cos(TAU * q.f * q.t0); if (Math.abs(q.d) < 2e-4 && q.t0 > .5) q.d = 0; } }); };
-    S.frame = () => { drum.rotation.x = -th; const A1 = -th; s2.rotation.z = mesh(60, A1, 15, 0); 
-      // 歯車は、筒の軸から見た向き ga でかみ合う
-      s2.rotation.z = -(mesh(60, 0, 15, ga) - PI) + 0; s2.rotation.z = mesh(60, -th * -1, 15, ga); fan.rotation.y = th * 4 * 24;
-      for (const q of teeth){ if (q.d === q.last) continue; q.last = q.d; const p = q.g.attributes.position, y0 = q.y0; for (let i = 0; i < p.count; i++){ const s = clamp(-y0[i * 3 + 2] / q.L); p.array[i * 3 + 1] = y0[i * 3 + 1] + q.d * s * s * (3 - s) / 2; } p.needsUpdate = true; if (q.w){ q.w.position.y = -.06 + q.d * .82; } } };
-  }, { cam:[1.75, 2.75, 5.2], target:[.1, .7, .5], fov:26.5, fit:1.95, floor:.26, env:.55, sun:3, sunAt:[-4, 6.5, 4.5], shadow:4.5, bg:'radial-gradient(circle at 34% 20%, #f3e7d0, #d3b88f 88%)', label:'オルゴールの筒が回り、ピンがくしの歯を持ち上げてはじく', still:3.42 });
+      teeth.forEach((q, k) => { let hold = null; for (const a of q.ang){ const f = mod(th - a + PI, TAU) - PI, f0 = mod(p0 - a + PI, TAU) - PI; if (f >= -.03 && f < PH) hold = Math.max(0, RP * Math.sin(f) + .02); if (f0 < PH && f >= PH && f0 > 0){ q.amp = RP * Math.sin(PH); q.t0 = 0; q.red = 1; pluck(k); } }
+        q.t0 += dt; q.red *= Math.exp(-dt * 2.2); q.glow = hold != null ? clamp(hold / .2) : 0; q.env = hold != null ? 0 : q.amp * .62 * Math.exp(-q.t0 * 2.6); if (hold != null){ q.d = hold; q.held = true; } else { q.held = false; q.d = q.env * Math.cos(TAU * q.f * q.t0); if (Math.abs(q.d) < 2e-4 && q.t0 > .5) q.d = 0; } }); };
+    S.frame = () => { drum.rotation.x = -th; s2.rotation.z = mesh(60, th, 15, ga); /* 歯車は、筒の軸から見た向き ga でかみ合う */ fan.rotation.y = th * 4 * 24;
+      for (const q of teeth){ const c = q.mt.material; c.color.copy(cS).lerp(cA, q.glow).lerp(cR, q.held ? 0 : q.red); c.emissive.copy(c.color).multiplyScalar(.28 * Math.max(q.glow, q.held ? 0 : q.red));
+        for (const o of q.gh){ o.visible = q.env > .012; if (!o.visible) continue; o.material.opacity = clamp(q.env / .13) * .42; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++){ const s = clamp(-q.y0[i * 3 + 2] / q.L); p.array[i * 3 + 1] = q.y0[i * 3 + 1] + o.s * q.env * s * s * (3 - s) / 2; } p.needsUpdate = true; }
+        if (q.d === q.last) continue; q.last = q.d; const p = q.g.attributes.position, y0 = q.y0; for (let i = 0; i < p.count; i++){ const s = clamp(-y0[i * 3 + 2] / q.L); p.array[i * 3 + 1] = y0[i * 3 + 1] + q.d * s * s * (3 - s) / 2; } p.needsUpdate = true; if (q.w){ q.w.position.y = -.06 + q.d * .82; } } };
+  }, { cam:[-2.75, 1.72, 2.45], target:[-.28, .8, .5], fov:27, fit:1.95, floor:.26, env:.55, sun:3, sunAt:[-4, 6.5, 4.5], shadow:4.5, bg:'radial-gradient(circle at 34% 20%, #f3e7d0, #d3b88f 88%)', label:'オルゴールの筒が回り、ピンがくしの歯を持ち上げてはじく', still:3.42 });
     st = MX.panel(el, [['m', '音', ['音なし', '音あり'], 0]], (s) => { if (s.m && !ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac) s.m ? ac.resume() : ac.suspend(); });
     return () => { stop(); if (ac) ac.close(); }; },
-  recipe:[['時間', '筒は15秒で1周（48の刻み、1つ約0.31秒）'], ['はじく', 'ピンが歯先を約12度ぶん押し上げ、外れると毎秒8〜15回ふるえて約1秒で消える（見えるように遅くしてある）'], ['くし', '歯22本。長さ1.12（低い音）→ 0.56（高い音）、低い9本は裏におもり'], ['羽根', '歯車 60対15 → 24枚とウォームで、筒の96倍の速さ'], ['色', '真鍮 #d8a748・鋼 #dfe3e4・木 #7a4526・布 #21473e']],
+  recipe:[['時間', '筒は15秒で1周（48の刻み、1つ約0.31秒）'], ['はじく', 'ピンが歯先を約22度ぶん（約0.9秒）押し上げ、外れると毎秒6〜11回ふるえて約1秒で消える（見えるように大きく・遅くしてある）'], ['色の合図', '持ち上がるほど金 #ffb43c、はじいた瞬間に朱 #e8421f。ふれ幅の上と下に、うすい残像'], ['くし', '歯15本。長さ1.25（低い音）→ 0.72（高い音）、低い6本は裏におもり'], ['羽根', '歯車 60対15 → 24枚とウォームで、筒の96倍の速さ'], ['色', '真鍮 #d8a748・鋼 #dfe3e4・木 #7a4526・布 #21473e']],
   reduce:'歯が持ち上がった瞬間の1枚で止めます。音は鳴りません。',
   prompt:`古いオルゴールの中身を three.js で作ってください。くるみの木箱（深い緑の布張り）の中に真鍮の機械があり、左上からの暖かい光。背景は明るいベージュ。
-・真鍮の筒（15秒で1周）に細い鋼のピンを植える。1周を48の刻みに分け、曲の音の位置に置く。音に使わないピンを、歯と歯のすき間を通る位置にも520本ほど足して、本物らしい密度にする。
-・手前に鋼のくし。歯は22本、左ほど長い（低い音）。歯の先だけを筒のすぐ手前にそろえる。
-・動きの順番：①ピンが下から歯先に触れる ②約12度ぶん、ゆっくり押し上げる（歯は根元から先へ、しなって曲がる）③外れた瞬間に放し、ばねのようにふるえる。ふるえは毎秒8回（低い音）〜15回（高い音）、約1秒で消える。拡大縮小や点滅で表さない。
-・右の端に、歯車とウォームで筒の96倍に速めた2枚の羽根を付け、空気の抵抗で速さを保っているように見せる。
+・真鍮の筒（15秒で1周）に細い鋼のピンを植える。1周を48の刻みに分け、曲の音の位置に置く。音に使わないピンを、歯と歯のすき間を通る位置にも130本ほど足す。
+・カメラは筒の左の端から、歯先と筒が触れる所を低めの斜めから大きく写す。箱の全体は写さなくてよい。主役は歯先。
+・手前に鋼のくし。歯は15本、左（手前）ほど長い（低い音）。歯の先だけを筒のすぐ手前にそろえる。
+・動きの順番：①ピンが下から歯先に触れる ②約22度ぶん、約0.9秒かけてゆっくり押し上げる。歯は根元から先へしなって曲がり、先は歯の長さの約5分の1まで上がる。上がるほど鋼の色から金 #ffb43c に変える ③外れた瞬間に朱 #e8421f にして放し、ばねのようにふるえる。ふるえは毎秒6回（低い音）〜11回（高い音）、約1秒で消える ④ふれ幅の上の端と下の端に、うすい残像を重ねる。色も約1秒で鋼に戻す。拡大縮小や点滅で表さない。
+・同じ歯を続けてはじくときは、前のピンが外れるまで3刻み以上あける。
+・奥の端に、歯車とウォームで筒の96倍に速めた2枚の羽根を付け、空気の抵抗で速さを保っているように見せる。
 ・「音あり」を押したときだけ、はじいた瞬間に Web Audio の短い音（基音＋2倍＋5.4倍、約1.5秒で減衰）を鳴らす。`,
   code:`const f = angle(theta - pin.angle);          // ピンがくしの高さを過ぎてからの角度
 if (f >= 0 && f < release) tooth.lift = R * Math.sin(f);          // 押し上げている
-else tooth.lift = A * Math.exp(-3.1 * s) * Math.cos(2 * Math.PI * hz * s); // 放してから s 秒
+else tooth.lift = A * Math.exp(-2.6 * s) * Math.cos(2 * Math.PI * hz * s); // 放してから s 秒
 for (const p of tooth.points){                // 根元0、先1の割合 u でしならせる
   const u = -p.z / length;
   p.y = p.y0 + tooth.lift * u * u * (3 - u) / 2;
