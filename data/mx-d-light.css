@@ -3,3 +3,5 @@
 @media (max-width:640px){ .mx-d-light-cap{ left:14px; top:12px; right:14px; max-width:none; font-size:14px; } }
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-light-room){ --stage-h:450px !important; } }
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-light-ecl){ --stage-h:440px !important; } }
+.mx-d-light-crane{ cursor:grab; touch-action:pan-y; }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-light-crane){ --stage-h:500px !important; } }
