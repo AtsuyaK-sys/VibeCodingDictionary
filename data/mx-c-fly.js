@@ -277,20 +277,22 @@ items.albatross = (S) => {
 };
 /* ---------- 5. 雁のV字：前の鳥の翼が通った所を、翼の先でなぞる（2D・木版画） ---------- */
 const layer = (w, h, d, draw) => { const c = document.createElement('canvas'); c.width = Math.round(w * d); c.height = Math.round(h * d); const g = c.getContext('2d'); g.scale(d, d); draw(g, w, h); return c; };
-const GEESE = { T:1.6, L:4.2, dx:1.42, b:1.12, w:.5 };
+const GEESE = { T:1.6, L:5.6, dx:1.9, b:1.12, w:.5 };
 // 翼の動き。q：0＝いちばん上。返り値は 腕の角度・手の角度・手首の折れ（0〜1）
 const gooseBeat = (q) => { const c = Math.cos(q * TAU), s2 = Math.cos((q - .1) * TAU), up = Math.max(0, Math.sin((q - .5) * TAU)); return [(.1 + .48 * c) - up * .05, .02 + .66 * s2 - up * .4, up]; };
 items.geese = (el) => {
   let st; const stop = MX.view2(el, (S) => {
     const { g, w, h } = S, narrow = N(S), say = caption(S, '#f4ead0'), INK = '#1c2430';
-    const Zc = 11, F = narrow ? 690 : 1000, Cx = narrow ? .75 : 1.1, Cy = narrow ? 4.1 : 1.95, hy = narrow ? -h * .3 : h * .02, cx = narrow ? w * .5 : w * .43;
-    const P = (X, Y, Z) => { const d = F / (Zc - Z); return [cx + (X - Cx) * d, hy - (Y - Cy) * d, d]; };
+    // カメラは斜め上（広い画面 27度・狭い画面 39度）から見下ろす。奥の列は上へ、手前の列は下へ開いて、V字に見える
+    const Zc = 15, F = narrow ? Math.min(w * 3.2, 1150) : Math.min(h * 2.5, w * 1.2), Cx = narrow ? 1.15 : 1.9, hy = h * (narrow ? .53 : .45), cx = narrow ? w * .5 : w * .47, PH = (narrow ? 39 : 27) * D2R, cp = Math.cos(PH), sp = Math.sin(PH);
+    const P = (X, Y, Z) => { const d = F / (Zc - Z * cp - Y * sp); return [cx + (X - Cx) * d, hy - (Y * cp - Z * sp) * d, d]; };
     // 背景：和紙・ぼかし・山・湖
     const r = rng(12), bg = layer(w, h, S.dpr, (g) => {
-      const q = g.createLinearGradient(0, 0, 0, h); [[0, '#17325a'], [.13, '#33587f'], [.3, '#b9c2b4'], [.42, '#efe2c2'], [.62, '#efd3a6'], [.76, '#dd8a5f'], [.8, '#c96a4a']].forEach(([a, c]) => q.addColorStop(a, c)); g.fillStyle = q; g.fillRect(0, 0, w, h);
+      const q = g.createLinearGradient(0, 0, 0, h); [[0, '#17325a'], [.07, '#33587f'], [.12, '#dd8a5f'], [.17, '#efd3a6'], [.45, '#efe2c2'], [.7, '#d9d6bd'], [.88, '#7f9ba0'], [1, '#2c4a68']].forEach(([a, c]) => q.addColorStop(a, c)); g.fillStyle = q; g.fillRect(0, 0, w, h);
       const ridge = (base, amp, f, seed, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w + 6; x += 6) g.lineTo(x, h * base - amp * h * Math.abs(noise(x / w * f, seed)) - amp * h * .25 * noise(x / w * f * 4, seed + 3)); g.lineTo(w, h); g.fill(); };
-      ridge(.8, .16, 5, 3, '#54718a'); ridge(.83, .1, 8, 9, '#2c4a68'); g.fillStyle = '#e8c79a'; g.fillRect(0, h * .83, w, h); const l = g.createLinearGradient(0, h * .83, 0, h); l.addColorStop(0, '#f0dcb4'); l.addColorStop(.35, '#a9b7ae'); l.addColorStop(1, '#1f3f63'); g.fillStyle = l; g.fillRect(0, h * .83, w, h * .17);
-      g.strokeStyle = 'rgba(244,234,208,.5)'; g.lineWidth = 1.2; for (let i = 0; i < 26; i++){ const y = h * (.845 + r() * .13), x = r() * w, L = 20 + r() * 80; g.beginPath(); g.moveTo(x, y); g.lineTo(x + L, y); g.stroke(); } });
+      // 岸の山は上のはし。その下は、見下ろした湖
+      ridge(.17, .07, 5, 3, '#54718a'); ridge(.18, .045, 8, 9, '#2c4a68'); const l = g.createLinearGradient(0, h * .18, 0, h); [[0, '#e7a878'], [.1, '#efd3a6'], [.38, '#efe2c2'], [.66, '#dcdac0'], [.86, '#8aa5a6'], [1, '#2c4a68']].forEach(([a, c]) => l.addColorStop(a, c)); g.fillStyle = l; g.fillRect(0, h * .18, w, h);
+      for (let i = 0; i < 70; i++){ const v = r(), y = h * (.2 + v * .78), x = r() * w, L = (14 + r() * 50) * (.4 + v), e = 1.2 + v * 2.4; g.strokeStyle = r() < .5 ? 'rgba(255,248,226,.6)' : 'rgba(84,113,138,.28)'; g.lineWidth = .8 + v; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + L * .25, y - e, x + L * .5, y); g.quadraticCurveTo(x + L * .75, y + e, x + L, y); g.stroke(); } });
     // 木目と紙のざらつき（最後に重ねる）
     const grain = layer(w, h, 1, (g) => { for (let y = 0; y < h; y += 2.2){ g.strokeStyle = `rgba(${r() > .5 ? '255,248,226' : '30,30,40'},${.02 + r() * .055})`; g.lineWidth = .6 + r(); g.beginPath(); for (let x = 0; x <= w; x += 24) g.lineTo(x, y + noise(x / 190, y / 26) * 7); g.stroke(); } for (let i = 0; i < w * h / 160; i++){ g.fillStyle = `rgba(255,250,232,${r() * .16})`; g.fillRect(r() * w, r() * h, 1.3, 1.3); } });
     const reed = layer(w * 2, h * .26, S.dpr, (g, W, H) => { for (const [c, n, a] of [['#2c4a68', 60, .7], ['#16273d', 70, 1]]) for (let i = 0; i < n; i++){ const x = r() * W, L = H * a * (.4 + r() * .55), b = (r() - .3) * 26; g.strokeStyle = g.fillStyle = c; g.lineWidth = 1.4 + r() * 1.6; for (const o of [0, -W, W]){ g.beginPath(); g.moveTo(x + o, H); g.quadraticCurveTo(x + o, H - L * .6, x + o + b, H - L); g.stroke(); if (r() > .35){ g.save(); g.translate(x + o + b, H - L); g.rotate(b * .03 + .2); g.beginPath(); g.ellipse(0, -6, 2.6, 11, 0, 0, TAU); g.fill(); g.restore(); } } } });
@@ -302,7 +304,7 @@ items.geese = (el) => {
     // 翼の面の上の点（s：付け根からの長さ、c：後ろ向きの長さ）を、折れた骨にそって空間へ
     const wing = (b, side, q) => { const [a1, a2, fl] = gooseBeat(q), W = GEESE.w, tw = .28 * Math.sin(q * TAU), bob = .05 * Math.cos((q + .25) * TAU); return (s, c) => { let y, z, x = c; if (s <= W){ y = Math.sin(a1) * s; z = Math.cos(a1) * s; x += -s * .22; } else { const k = s - W, e = lerp(a1, a2, Math.min(1, k * 5)); y = Math.sin(a1) * W + Math.sin(e) * k; z = Math.cos(a1) * W + Math.cos(e) * k * (1 - fl * .25); x += -W * .22 + k * (.16 + fl * .5); } return [b.X - .12 + x, b.Y + .1 + bob + y - c * tw * .5, b.Z + side * (.07 + z)]; }; };
     const poly = (pts, fill, line, lw) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fillStyle = fill; g.fill(); if (line){ g.strokeStyle = line; g.lineWidth = lw; g.stroke(); } };
-    const drawWing = (b, side, q) => { const f = wing(b, side, q), pr = (s, c) => { const p = f(s, c); return P(p[0], p[1], p[2]); }, k = P(b.X, 0, b.Z)[2], fl = gooseBeat(q)[2], near = side > 0, W = GEESE.w, B = GEESE.b, lw = Math.max(.6, k * .006), under = (gooseBeat(q)[0] > .12) === near ? 1 : 0;
+    const drawWing = (b, side, q) => { const f = wing(b, side, q), pr = (s, c) => { const p = f(s, c); return P(p[0], p[1], p[2]); }, k = P(b.X, 0, b.Z)[2], fl = gooseBeat(q)[2], near = side > 0, W = GEESE.w, B = GEESE.b, lw = Math.max(.6, k * .006), under = near ? (gooseBeat(q)[0] > PH - .1 ? 1 : 0) : 0;
       const c1 = under ? '#7d7166' : '#4a3c33', c2 = under ? '#a89a86' : '#8a725b', c3 = under ? '#c9bca2' : '#a58d70', ln = '#efe2c2';
       // 次列風切（後ろのふち）→ 初列風切（手から扇に開く）→ 雨おおい → 前のふち
       for (let i = 0; i < 7; i++){ const s = lerp(.02, W + .04, i / 6), L = lerp(.36, .4, i / 6), e = .05; poly([pr(s - e, .06), pr(s + e, .06), pr(s + e * 1.1, L * .86), pr(s, L), pr(s - e * 1.1, L * .88)], c1, ln, lw); }
@@ -320,16 +322,16 @@ items.geese = (el) => {
     let fit = 1;
     S.sim = (dt, t) => { const on = st.m === 0; birds.forEach(b => { const to = on ? lag(b) : b.rnd; b.off = damp(b.off, to, 1.6, dt); b.ph = t / GEESE.T - b.off + .3; }); fit = damp(fit, on ? 1 : 0, 1.6, dt); };
     S.frame = (dt, t) => {
-      g.drawImage(bg, 0, 0, w, h); const mx = -mod(-t * 9, w * 2); g.globalAlpha = .55; for (const o of [0, w * 2]) g.drawImage(mist, mx + o, h * .69, w * 2, 40); g.globalAlpha = 1;
+      g.drawImage(bg, 0, 0, w, h); const mx = -mod(-t * 9, w * 2); g.globalAlpha = .55; for (const o of [0, w * 2]) g.drawImage(mist, mx + o, h * .2, w * 2, 26); g.globalAlpha = 1;
       const order = [...birds].sort((a, b) => a.Z - b.Z);
       // 奥から手前へ。前の鳥の線（白）→ 後ろの鳥が通った線（朱）の順に重ねる
       for (const b of order){ const has = birds.some(o => Math.abs(o.i) === Math.abs(b.i) + 1 && (o.i > 0) === (b.i >= 0 ? true : false)); const far = b.i > 0, q = b.ph;
-        if (b.i !== 0) trail(b, -Math.sign(b.i), .95, (p) => stroke(p, '#e23f1e', 5, 0, far ? 1 : .75));
+        if (b.i !== 0){ const main = b.i === 1; trail(b, -Math.sign(b.i), main ? .8 : .5, (p) => stroke(p, '#e23f1e', main ? 5 : 1.6, 0, main ? 1 : .45)); }
         drawWing(b, -1, q); body(b, q); drawWing(b, 1, q);
-        for (const s of b.i === 0 ? [-1, 1] : [Math.sign(b.i)]) if (birds.some(o => o.i === b.i + s)) trail(b, s, .98, (p) => { const a = s < 0 ? .7 : 1; stroke(p, '#17325a', 11, 0, .5 * a); stroke(p, '#fff8e4', 8, 0, a); stroke(p, '#fff8e4', 1.5, .1, .85 * a); stroke(p, '#fff8e4', 1.1, .17, .6 * a); }); }
+        for (const s of b.i === 0 ? [-1, 1] : [Math.sign(b.i)]) if (birds.some(o => o.i === b.i + s)) { const main = b.i === 0 && s > 0; trail(b, s, main ? .62 : .46, (p) => { if (main){ stroke(p, '#17325a', 13, 0, .75); stroke(p, '#fffdf2', 9, 0, 1); } else stroke(p, '#17325a', 1.6, 0, .4); }); } }
       // 翼の先が線に重なる所
-      for (const b of birds){ if (b.i === 0) continue; const a = birds.find(o => o.i === b.i - Math.sign(b.i)), s = -Math.sign(b.i), p = tipAt(b, s, b.ph), y0 = tipAt(a, -s, a.ph - (b.X - a.X) / GEESE.L)[1], ok = Math.abs(p[1] - y0) < .13, [x, y, k] = P(...p); g.fillStyle = ok ? '#e23f1e' : '#17325a'; g.beginPath(); g.arc(x, y, k * .05, 0, TAU); g.fill(); g.strokeStyle = '#fff8e4'; g.lineWidth = k * .016; g.stroke(); if (ok){ g.strokeStyle = '#e23f1e'; g.lineWidth = k * .014; g.beginPath(); g.arc(x, y, k * .1, 0, TAU); g.stroke(); } }
-      const rx = -mod(-t * 46, w * 2); for (const o of [0, w * 2]) if (rx + o < w) g.drawImage(reed, rx + o, h * .84, w * 2, h * .2);
+      for (const b of birds){ if (b.i === 0) continue; const a = birds.find(o => o.i === b.i - Math.sign(b.i)), s = -Math.sign(b.i), p = tipAt(b, s, b.ph), y0 = tipAt(a, -s, a.ph - (b.X - a.X) / GEESE.L)[1], ok = Math.abs(p[1] - y0) < .13, [x, y, k] = P(...p); if (b.i !== 1){ g.fillStyle = ok ? '#e23f1e' : '#17325a'; g.beginPath(); g.arc(x, y, k * .035, 0, TAU); g.fill(); continue; } g.fillStyle = ok ? '#e23f1e' : '#17325a'; g.beginPath(); g.arc(x, y, k * .07, 0, TAU); g.fill(); g.strokeStyle = '#fff8e4'; g.lineWidth = k * .016; g.stroke(); if (ok){ g.strokeStyle = '#e23f1e'; g.lineWidth = k * .014; g.beginPath(); g.arc(x, y, k * .15, 0, TAU); g.stroke(); } }
+      const rx = -mod(-t * 46, w * 2); for (const o of [0, w * 2]) if (rx + o < w) g.drawImage(reed, rx + o, h * (narrow ? .91 : .93), w * 2, h * .16);
       g.drawImage(grain, 0, 0, w, h);
       if (fit > .5) say('朱い点（翼の先）が、前の鳥の白い通り道をなぞる'); else say('ばらばら：通り道の上向きの風を受け取れない'); };
   }, { cls:'mx-c-fly-tall', still:1.2, bg:'#33587f', label:'夕暮れの湖の上をV字で飛ぶ雁の木版画。後ろの鳥の翼の先が、前の鳥の翼が通った白い線をなぞる' });
@@ -443,18 +445,19 @@ items.dragon = (el) => {
 /* ---------- 8. チョウゲンボウ：風の中で、頭だけが動かない（SVG・切り絵） ---------- */
 items.kestrel = (el) => {
   let st; const stop = MX.view2(el, (S) => {
-    const { w, h } = S, narrow = N(S), say = caption(S, '#3b2010'), NS = 'http://www.w3.org/2000/svg', k = narrow ? w / 640 : Math.min(w / 1000, h / 600), OX = narrow ? w * .335 : w * .43, OY = narrow ? h * .455 : h * .49, r = rng(17);
+    const { w, h } = S, narrow = N(S), say = caption(S, '#3b2010'), NS = 'http://www.w3.org/2000/svg', k = narrow ? w / 680 : Math.min(w / 1000, h / 590), OX = narrow ? w * .215 : w * .31, OY = narrow ? h * .405 : h * .56, r = rng(17);
     const F = (v) => v.toFixed(1), rot = (x, y, a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)], pol = (p, a, L) => [p[0] + Math.cos(a * D2R) * L, p[1] + Math.sin(a * D2R) * L];
     // 風景：重ねた色紙。いちばん下に、記録の紙
-    const SH = narrow ? 92 : 84, gy = h - SH, hill = (y0, a, f, s) => { let d = `M-10 ${h}`; for (let x = -10; x <= w + 10; x += 10) d += `L${x} ${F(y0 - a * (.5 + .5 * noise(x / w * f, s)))}`; return d + `L${w + 10} ${h}Z`; }, blades = (n, y0, L, s) => { let d = ''; const q = rng(s); for (let i = 0; i < n; i++){ const x = q() * (w + 20) - 10, l = L * (.5 + q() * .6), b = 8 + q() * 16; d += `M${F(x - 2.5)} ${y0}Q${F(x)} ${F(y0 - l * .6)} ${F(x + b)} ${F(y0 - l)}Q${F(x + 4)} ${F(y0 - l * .5)} ${F(x + 2.5)} ${y0}Z`; } return d; };
+    // 記録の紙：頭のペンと体のペンが、同じ時間に描いた跡。広い画面は右、狭い画面は下
+    const SH = narrow ? 142 : 10, gy = h - SH, CD = narrow ? { x:8, y:h - 134, w:w - 16, h:126 } : { x:w - 262, y:h * .3, w:244, h:h * .56 }, PQ = narrow ? [[CD.w * .26, 71], [CD.w * .74, 71]] : [[CD.w * .5, CD.h * .27], [CD.w * .5, CD.h * .76]], PS = narrow ? .66 : .85, hill = (y0, a, f, s) => { let d = `M-10 ${h}`; for (let x = -10; x <= w + 10; x += 10) d += `L${x} ${F(y0 - a * (.5 + .5 * noise(x / w * f, s)))}`; return d + `L${w + 10} ${h}Z`; }, blades = (n, y0, L, s) => { let d = ''; const q = rng(s); for (let i = 0; i < n; i++){ const x = q() * (w + 20) - 10, l = L * (.5 + q() * .6), b = 8 + q() * 16; d += `M${F(x - 2.5)} ${y0}Q${F(x)} ${F(y0 - l * .6)} ${F(x + b)} ${F(y0 - l)}Q${F(x + 4)} ${F(y0 - l * .5)} ${F(x + 2.5)} ${y0}Z`; } return d; };
     S.box.insertAdjacentHTML('beforeend', `<svg class="mx-c-fly-svg" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><filter id="cfk-p" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .2  0 0 0 0 .05  0 0 0 .5 -.2"/></filter></defs>
-      <rect width="${w}" height="${h}" fill="#e6ac33"/><circle cx="${F(w * (narrow ? .8 : .84))}" cy="${F(h * .24)}" r="${F(h * (narrow ? .11 : .15))}" fill="#f3cc6b"/><g data-wind fill="#f8e0a0"></g>
+      <rect width="${w}" height="${h}" fill="#e6ac33"/><circle cx="${F(w * (narrow ? .8 : .12))}" cy="${F(h * .2)}" r="${F(h * (narrow ? .09 : .12))}" fill="#f3cc6b"/><g data-wind fill="#f8e0a0"></g>
       <path d="${hill(gy - h * .03, h * .16, 3, 2)}" fill="#cf8a26"/><path d="${hill(gy + 6, h * .1, 5, 7)}" fill="#a9651f"/>
       <g transform="translate(${F(OX)} ${F(OY)}) scale(${k.toFixed(4)})"><g data-bird></g></g>
       <path data-look fill="none" stroke="#3b2010" stroke-width="1.6" stroke-dasharray="2 6" stroke-linecap="round"/><g data-g1 fill="#7c4316"><path d="${blades(narrow ? 46 : 110, gy + 10, 46, 3)}"/></g><g data-g2 fill="#4d2912"><path d="${blades(narrow ? 40 : 90, gy + 12, 34, 9)}"/></g>
-      <g data-x stroke="#3b2010" stroke-width="1.4"><path d="M${F(OX)} ${narrow ? 60 : 44}V${gy - 6}M8 ${F(OY)}H${w - 8}" stroke-dasharray="7 5" opacity=".75"/><circle cx="${F(OX)}" cy="${F(OY)}" r="${narrow ? 27 : 34}" fill="none" stroke-width="2"/></g>
-      <path d="M0 ${gy}H${w}V${h}H0Z" fill="#5a3010" opacity=".35" transform="translate(0 -4)"/><rect y="${gy}" width="${w}" height="${SH}" fill="#f6ecd2"/><path d="M0 ${gy + SH * .29}H${w}M0 ${gy + SH * .72}H${w}" stroke="#c9b48a" stroke-width="1"/><path data-t2 fill="none" stroke="#a83a1a" stroke-width="2.4" stroke-linejoin="round"/><path data-t1 fill="none" stroke="#1f2a2c" stroke-width="2.8" stroke-linejoin="round"/>
-      <g font-family="${FONT.replace(/"/g, "'")}" font-size="12.5" font-weight="700"><rect x="6" y="${gy + 4}" width="66" height="17" fill="#f6ecd2"/><text x="10" y="${gy + 17}" fill="#1f2a2c">頭のずれ</text><rect x="6" y="${gy + SH * .44}" width="66" height="17" fill="#f6ecd2"/><text x="10" y="${gy + SH * .44 + 13}" fill="#a83a1a">体のゆれ</text></g>
+      <g data-x fill="none" stroke="#3b2010" stroke-width="${narrow ? 2.4 : 3}" stroke-linecap="round">${[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const R = 78 * k, x = OX - 8 * k + a * R, y = OY + b * R, l = 20 * k; return `<path d="M${F(x - a * l)} ${F(y)}H${F(x)}V${F(y - b * l)}"/>`; }).join('')}</g>
+      <path d="M0 ${gy}H${w}V${h}H0Z" fill="#4d2912"/><g transform="translate(${F(CD.x)} ${F(CD.y)})"><path d="M5 7H${F(CD.w + 5)}V${F(CD.h + 7)}H5Z" fill="#3b2010" opacity=".3"/><path d="M0 0H${F(CD.w)}V${F(CD.h)}H0Z" fill="#f6ecd2"/>${PQ.map(([x, y], i) => [22, 44].map(R => `<circle cx="${F(x)}" cy="${F(y)}" r="${narrow ? R * .95 : R * 1.15}" fill="none" stroke="#cdb98e" stroke-width="1"/>`).join('') + `<path d="M${F(x - 58)} ${F(y)}h116M${F(x)} ${F(y - (narrow ? 44 : 56))}v${narrow ? 88 : 112}" stroke="#cdb98e" stroke-width="1"/>`).join('')}<path data-t2 fill="none" stroke="#a83a1a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle data-p2 r="4.5" fill="#a83a1a"/><path data-t1 fill="none" stroke="#1f2a2c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle data-p1 r="4.5" fill="#1f2a2c"/>
+      <g font-family="${FONT.replace(/"/g, "'")}" font-size="${narrow ? 12.5 : 14}" font-weight="700"><text x="12" y="${narrow ? 19 : 24}" fill="#1f2a2c">頭がかいた跡</text><text x="${F(narrow ? CD.w * .5 + 12 : 12)}" y="${F(narrow ? 19 : CD.h * .5 + 20)}" fill="#a83a1a">体がかいた跡</text></g></g>
       <rect width="${w}" height="${h}" filter="url(#cfk-p)" opacity=".32"/></svg>`);
     const q = (s) => S.box.querySelector(s), mk = (p, a, t = 'path') => { const e = document.createElementNS(NS, t); for (const n in a) e.setAttribute(n, a[n]); p.append(e); return e; }, B = q('[data-bird]');
     const SHD = { fill:'#6b3a0c', 'fill-opacity':.34, transform:'translate(5 8)' };
@@ -466,12 +469,13 @@ items.kestrel = (el) => {
     const body = { sh:mk(B, SHD), b:mk(B, { fill:'#edcf9b' }), back:mk(B, { fill:'#bf5a26' }), sp:mk(B, { fill:'#4a2413' }) }, leg = mk(B, { fill:'none', stroke:'#d98a1e', 'stroke-width':8, 'stroke-linecap':'round', 'stroke-linejoin':'round' });
     const near = lay(); near.f = [...Array(19)].map((_, i) => mk(B, { fill:i % 2 ? '#f2dfb6' : '#ead4a4', stroke:'#b88c4c', 'stroke-width':1 })); near.b = mk(B, { fill:'#6b4326' }); near.c = mk(B, { fill:'#f7e8c6' }); near.d = mk(B, { fill:'#7a4a28' });
     // 頭は1つの組にして、最後に置く
-    const hd = mk(B, {}, 'g'); hd.innerHTML = `<path d="M38 -8C36 -34 12 -46 -10 -40C-32 -34 -40 -14 -37 4C-35 22 -18 34 2 34C24 34 40 16 38 -8Z" fill="#6b3a0c" fill-opacity=".3" transform="translate(4 7)"/><path d="M38 -8C36 -34 12 -46 -10 -40C-32 -34 -40 -14 -37 4C-35 22 -18 34 2 34C24 34 40 16 38 -8Z" fill="#8d969b"/><path d="M-36 0C-30 26 -14 36 4 34C20 32 26 20 18 12C6 2 -18 -8 -36 0Z" fill="#f4e6c6"/><path d="M-20 2C-24 16 -22 28 -14 36L-6 34C-12 24 -10 12 -8 4Z" fill="#33302e"/><path d="M-32 -10C-46 -10 -56 2 -52 20C-46 12 -40 10 -32 10Z" fill="#4b5258"/><path d="M-30 -13C-38 -13 -43 -8 -43 -2C-38 2 -34 2 -29 1Z" fill="#efb52c"/><circle cx="-9" cy="-9" r="11.5" fill="#efb52c"/><circle cx="-9.500" cy="-9" r="9" fill="#17100c"/><circle cx="-12.500" cy="-12.500" r="2.600" fill="#fff"/>`;
+    const hd = mk(B, {}, 'g'); hd.innerHTML = `<path d="M38 -8C36 -34 12 -46 -10 -40C-32 -34 -40 -14 -37 4C-35 22 -18 34 2 34C24 34 40 16 38 -8Z" fill="#6b3a0c" fill-opacity=".3" transform="translate(4 7)"/><path d="M38 -8C36 -34 12 -46 -10 -40C-32 -34 -40 -14 -37 4C-35 22 -18 34 2 34C24 34 40 16 38 -8Z" fill="#c9d3d6" stroke="#3b2010" stroke-width="2.2"/><path d="M-36 0C-30 26 -14 36 4 34C20 32 26 20 18 12C6 2 -18 -8 -36 0Z" fill="#f4e6c6"/><path d="M-20 2C-24 16 -22 28 -14 36L-6 34C-12 24 -10 12 -8 4Z" fill="#33302e"/><path d="M-32 -10C-46 -10 -56 2 -52 20C-46 12 -40 10 -32 10Z" fill="#4b5258"/><path d="M-30 -13C-38 -13 -43 -8 -43 -2C-38 2 -34 2 -29 1Z" fill="#efb52c"/><circle cx="-9" cy="-9" r="11.5" fill="#efb52c"/><circle cx="-9.500" cy="-9" r="9" fill="#17100c"/><circle cx="-12.500" cy="-12.500" r="2.600" fill="#fff"/>`;
     // 体の動き：突風に押され、ばねで戻る。翼と尾は少し遅れて広さを変え、押し戻す
     const X = { x:0, y:0, a:0, vx:0, vy:0, va:0 }, HX = [0, 0]; let e = .7, tl = .5, u = 0, stiff = 0; const hist = [], wsp = [...Array(narrow ? 9 : 16)].map(() => ({ x:r() * w, y:h * (.1 + r() * .62), l:.5 + r() })), wp = mk(q('[data-wind]'), {});
     const gust = (t) => clamp(.5 + 1.5 * noise(t * .95, 3) + .6 * noise(t * 2.3, 9), 0, 1.25);
-    const stepK = (dt, t) => { u = gust(t) - .5; const g2 = noise(t * 1.35, 21) * 1.2; X.vx += (u * 560 - 21 * X.x - 5 * X.vx) * dt; X.vy += (-u * 420 - g2 * 560 - 19 * X.y - 4.6 * X.vy) * dt; X.va += (u * 4.6 + g2 * 3 - 24 * X.a - 5.2 * X.va) * dt; X.x += X.vx * dt; X.y += X.vy * dt; X.a += X.va * dt; e = damp(e, clamp(.66 - u * .75 + X.y * .006, .1, 1), 7, dt); tl = damp(tl, clamp(.5 - u * .5 + X.y * .012, .06, 1), 6, dt);
-      stiff = damp(stiff, st.m, 5, dt); const b = rot(-92, -58, X.a), rx = X.x + b[0] + 92, ry = X.y + b[1] + 58; HX[0] = lerp(noise(t * 1.7, 40) * 2.2, rx, stiff); HX[1] = lerp(noise(t * 1.9, 50) * 2.2, ry, stiff); hist.push([HX[1], X.y]); if (hist.length > 330) hist.shift(); };
+    const stepK = (dt, t) => { u = gust(t) - .5; const g2 = noise(t * 1.35, 21) * 1.2; X.vx += (u * 760 - 21 * X.x - 4.4 * X.vx) * dt; X.vy += (-u * 520 - g2 * 720 - 19 * X.y - 4.2 * X.vy) * dt; X.va += (u * 4.6 + g2 * 3 - 24 * X.a - 5.2 * X.va) * dt; X.x += X.vx * dt; X.y += X.vy * dt; X.a += X.va * dt; e = damp(e, clamp(.66 - u * .75 + X.y * .006, .1, 1), 7, dt); tl = damp(tl, clamp(.5 - u * .5 + X.y * .012, .06, 1), 6, dt);
+      stiff = damp(stiff, st ? st.m : 0, 5, dt); const b = rot(-92, -58, X.a), rx = X.x + b[0] + 92, ry = X.y + b[1] + 58; HX[0] = lerp(noise(t * 1.7, 40) * 2.2, rx, stiff); HX[1] = lerp(noise(t * 1.9, 50) * 2.2, ry, stiff); hist.push([HX[0], HX[1], X.x, X.y]); if (hist.length > 300) hist.shift(); };
+    for (let i = -300; i < 0; i++) stepK(1 / 60, i / 60); // 始まる前の5秒を計算しておき、最初から跡を見せる
     S.sim = stepK; let warm = false;
     const spine = (P, R) => { const n = P.length, U = [], V = []; for (let i = 0; i < n; i++){ const a = P[Math.max(0, i - 1)], b = P[Math.min(n - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (b[1] - a[1]) / L, ny = -(b[0] - a[0]) / L; U.push([P[i][0] + nx * R[i], P[i][1] + ny * R[i]]); V.push([P[i][0] - nx * R[i], P[i][1] - ny * R[i]]); } return [U, V]; };
     const L = (A) => A.map(p => F(p[0]) + ' ' + F(p[1])).join('L');
@@ -482,7 +486,7 @@ items.kestrel = (el) => {
       o.sh.setAttribute('d', all); if (o.b) o.b.setAttribute('d', bars); // 雨おおい：骨にそった、丸い鱗の帯
       let cov = '', dots = ''; for (let i = 0; i < 13; i++){ const s = i / 12, p = s < .35 ? [lerp(S0[0], el2[0], s / .35), lerp(S0[1], el2[1], s / .35)] : s < .75 ? [lerp(el2[0], wr[0], (s - .35) / .4), lerp(el2[1], wr[1], (s - .35) / .4)] : pol(wr, ha, (s - .75) / .25 * D.l[2] * .34), a = lerp(D.s[0], ha + (face ? 22 : -10), s), ln = lerp(62, 40, s); cov += feather(p, a, ln, 34, 3); const c = pol(p, a, ln * .62); dots += `M${F(c[0] - 4)} ${F(c[1])}a4 4 0 1 0 8 0a4 4 0 1 0 -8 0`; const c2 = pol(p, a + 14, ln * .3); dots += `M${F(c2[0] - 3)} ${F(c2[1])}a3 3 0 1 0 6 0a3 3 0 1 0 -6 0`; }
       o.c.setAttribute('d', cov); o.d.setAttribute('d', dots); };
-    S.frame = (dt, t) => { if (!warm){ warm = true; if (!hist.length) for (let i = 0; i < 330; i++) hist.push([noise(i / 60 * 1.9, 50) * 2.2, noise(i / 60 * 1.1, 60) * 15]); }
+    S.frame = (dt, t) => { if (!warm){ warm = true; if (!hist.length) hist.push([HX[0], HX[1], X.x, X.y]); }
       const at = (x, y) => { const p = rot(x - 92, y - 58, X.a); return [92 + X.x + p[0], 58 + X.y + p[1]]; }, H0 = [HX[0], HX[1]];
       // 背骨：頭（止まっている）→ 首 → 胸 → 腹 → 尾の付け根（風で動く）。首だけが伸び縮みする
       const c = curve([[0, H0[0] + 4, H0[1] + 2, 27], [.2, lerp(H0[0] + 34, at(40, 22)[0], .45), lerp(H0[1] + 22, at(40, 22)[1], .45), 32], [.45, ...at(96, 58), 50], [.72, ...at(174, 98), 40], [1, ...at(256, 134), 14]]), P = [], R = []; for (let i = 0; i <= 26; i++){ const v = c(i / 26); P.push([v[0], v[1]]); R.push(v[2]); } const [U, V] = spine(P, R), od = 'M' + L(U) + 'L' + L([...V].reverse()) + 'Z'; body.sh.setAttribute('d', od); body.b.setAttribute('d', od); body.back.setAttribute('d', 'M' + L(U) + 'L' + L(P.map((p, i) => [lerp(p[0], U[i][0], .1), lerp(p[1], U[i][1], .1)]).reverse()) + 'Z');
@@ -490,14 +494,15 @@ items.kestrel = (el) => {
       const lg = at(168, 134); leg.setAttribute('d', `M${F(lg[0])} ${F(lg[1])}q-4 14 8 20`);
       // 尾：扇
       const tr = at(244, 128), ta = 25 + X.a / D2R, sw = lerp(9, 62, tl); let td = '', bd = '', wd = ''; tail.f.forEach((f, i) => { const s = i / 8 - .5, a = ta + s * sw * 1.3, ln = 172 - Math.abs(s) * 34, d = feather(tr, a, ln, 27, s * 12); f.setAttribute('d', d); td += d; bd += bar(tr, a, ln, 26, .85, s * 12, .06); wd += bar(tr, a, ln, 17, .955, s * 12, .025); }); tail.sh.setAttribute('d', td); tail.b.setAttribute('d', bd); tail.w.setAttribute('d', wd);
-      const ad = X.a / D2R, sF = at(66, 24), sN = at(112, 44);
-      wing(far, sF, { a:[-132 + ad, -114 + ad, -148 + ad], l:[62, 88, 214], f:[0, -4, 8], s:[-30 + ad, -78 + ad], sl:[90, 118], ns:8, np:9, b:-10 }, e, 0); wing(near, sN, { a:[-36 + ad, -64 + ad, -26 + ad], l:[74, 112, 262], f:[12, -14, 30], s:[22 + ad, 8 + ad], sl:[104, 138], ns:9, np:10, b:9 }, e, 1);
-      hd.setAttribute('transform', `translate(${F(H0[0])} ${F(H0[1])}) rotate(${F(stiff * ad)})`);
-      const ex = OX + (H0[0] - 9) * k, ey = OY + (H0[1] - 9) * k; q('[data-look]').setAttribute('d', `M${F(ex - 46 * k)} ${F(ey + 34 * k)}L${F(OX * .3 + (stiff > .5 ? H0[0] * 3 : 0))} ${F(gy - 8)}`);
+      const ad = X.a / D2R, sF = at(104, 16), sN = at(122, 46);
+      wing(far, sF, { a:[-70 + ad, -98 + ad, -112 + ad], l:[54, 74, 162], f:[4, 6, 26], s:[-10 + ad, -62 + ad], sl:[84, 104], ns:8, np:9, b:-10 }, e, 0); wing(near, sN, { a:[-20 + ad, -46 + ad, -14 + ad], l:[70, 98, 226], f:[12, -14, 30], s:[34 + ad, 20 + ad], sl:[98, 128], ns:9, np:10, b:9 }, e, 1);
+      hd.setAttribute('transform', `translate(${F(H0[0])} ${F(H0[1])}) rotate(${F(stiff * ad)}) scale(1.36)`);
+      const ex = OX + (H0[0] - 9) * k, ey = OY + (H0[1] - 9) * k; q('[data-look]').setAttribute('d', `M${F(ex - 84 * k)} ${F(ey + 62 * k)}L${F(OX * .3 + (stiff > .5 ? H0[0] * 3 : 0))} ${F(gy - 8)}`);
       const v = 260 + 620 * Math.max(0, u + .5); let wd2 = ''; for (const o of wsp){ o.x += v * o.l * dt; const l = (60 + v * .16) * o.l; if (o.x > w + 20){ o.x = -l - r() * 200; o.y = h * (.1 + r() * .62); } wd2 += `M${F(o.x)} ${F(o.y)}q${F(l * .5)} ${F(-3 - 3 * o.l)} ${F(l)} 0q${F(-l * .5)} ${F(1 - o.l)} ${F(-l)} 0Z`; } wp.setAttribute('d', wd2);
       q('[data-g1]').setAttribute('transform', `translate(0 ${gy + 10}) skewX(${F(-10 - 16 * (u + .5))}) translate(0 ${-gy - 10})`); q('[data-g2]').setAttribute('transform', `translate(0 ${gy + 12}) skewX(${F(-6 - 20 * (gust(t - .15)))}) translate(0 ${-gy - 12})`);
-      const n = hist.length, xo = (i) => (i / (n - 1)) * (w - 14), Y1 = gy + SH * .29, Y2 = gy + SH * .72, g = narrow ? .5 : .52; q('[data-t1]').setAttribute('d', 'M' + hist.map((v, i) => F(xo(i)) + ' ' + F(Y1 + clamp(v[0], -46, 46) * g)).join('L')); q('[data-t2]').setAttribute('d', 'M' + hist.map((v, i) => F(xo(i)) + ' ' + F(Y2 + clamp(v[1], -46, 46) * g)).join('L'));
-      say(st.m ? 'もし首が固まっていたら：見ている先もゆれる' : '体は風でゆれる。頭は、印の上から動かない'); };
+      // 2本のペンの跡（直前の5秒分）。頭は点のまま、体はもつれた線になる
+      [[0, '1'], [2, '2']].forEach(([o, n], i) => { const [cx, cy] = PQ[i], pts = hist.map(v => F(cx + v[o] * PS) + ' ' + F(cy + v[o + 1] * PS)), l = hist[hist.length - 1]; q('[data-t' + n + ']').setAttribute('d', 'M' + pts.join('L')); const c = q('[data-p' + n + ']'); c.setAttribute('cx', F(cx + l[o] * PS)); c.setAttribute('cy', F(cy + l[o + 1] * PS)); });
+      say(st.m ? '首が固まっていたら、頭もゆれる' : '体はゆれても、頭は動かない'); };
   }, { cls:'mx-c-fly-taller', still:3, bg:'#e6ac33', label:'風の中で空中に止まるチョウゲンボウの切り絵。体と翼と尾は動くが、頭は十字の印の上に止まっている' });
   st = MX.panel(el, [['m', '首', ['首で吸収する（本物）', 'もし首が固まっていたら'], 0]]);
   return stop;
@@ -620,7 +625,7 @@ TABS.push({ id:'fly', label:'飛ぶ', icon:'≺',
   code:'if (t >= 2.3 && !landed) { branchV += 215; landed = true; }  // 残りの勢いを枝へ\nconst rest = landed ? 15 : 0;                // 重さの分だけ、下で落ち着く\nbranchV += (-(branchY - rest) * 95 - branchV * 3.1) * dt;\nbranchY += branchV * dt;\nbranchAt = (x) => branchY * Math.pow((root - x) / (root - perch), 1.7); // 先ほど大きく\n// 羽の見え方：体を起こすほど、羽が正面を向いて長く見える\nfeatherHeight = length * Math.sin(angle) * lerp(0.16, 1, pitchUp);' },
 ] },
 { title:'仲間と間合いをとる', layout:'cards lg', items:[
-{ name:'雁のV字と翼の通り道', en:'V Formation', wide:true, h:450, init:items.geese, tags:['2D', '木版画', 'そろう'],
+{ name:'雁のV字と翼の通り道', en:'V Formation', wide:true, h:500, init:items.geese, tags:['2D', '木版画', 'そろう'],
   desc:'V字で飛ぶ鳥は、ならび方だけでなく<b>羽ばたきの時間もずらして</b>います。白い線は、前の鳥の翼の先が空気に残した通り道。後ろの鳥は、同じ道をなぞるように朱の翼の先を動かします。「ばらばらに羽ばたく」を押すと、2本の線が合わなくなります。一覧や波のような、順番に動く画面の手本です。',
   recipe:[['1回の羽ばたき', '1.6秒（見やすくするため、ゆっくり）'], ['前の鳥との間', '1.42（1回の羽ばたきで 4.2 進む）'], ['ずらす時間', '1.42 ÷ 4.2 ＝ 約0.34回分（約0.54秒）'], ['数', '広い画面 5羽・狭い画面 3羽'], ['色', '藍 #17325a・和紙 #efe2c2・茜 #dd8a5f']],
   reduce:'前の鳥の白い通り道に、後ろの鳥の朱の翼の先が重なった1枚で止まります。',
