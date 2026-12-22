@@ -9,3 +9,4 @@
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-light-candle){ --stage-h:480px !important; } }
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-light-rgb){ --stage-h:410px !important; } }
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-light-relief){ --stage-h:430px !important; } }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-light-cry){ --stage-h:450px !important; } }
