@@ -3,7 +3,6 @@
   .stage:has(> .stage-inner > .mx-c-small-ant){ --stage-h:560px !important; }
   .stage:has(> .stage-inner > .mx-c-small-web){ --stage-h:560px !important; }
   .stage:has(> .stage-inner > .mx-c-small-milli){ --stage-h:420px !important; }
-  .stage:has(> .stage-inner > .mx-c-small-lady){ --stage-h:380px !important; }
   .stage:has(> .stage-inner > .mx-c-small-snail){ --stage-h:560px !important; }
   .stage:has(> .stage-inner > .mx-c-small-fire){ --stage-h:600px !important; }
   .stage:has(> .stage-inner > .mx-c-small-hopper){ --stage-h:600px !important; }
