@@ -288,7 +288,7 @@ items.push({ name:'箔の風船の字：のびない膜だから、ふちにし�
   reduce:'2つの字がふくらみきって浮いている1枚で止めます。',
   prompt:`three.js で、平らな銀の箔の文字「フワ」に空気が入って、しわの寄った風船になり、起き上がって浮く見本を作ってください。
 ・字の形：1画で書ける太い線（幅 .7、高さ約2）にして、線に沿った網を作る。表と裏の2枚をふちでつなぐ。画像や外部のモデルは使わない。
-・ふくらませ方：1/60秒ごとに、①面に直角な向きへ空気の力を加える ②となりの点との長さを、もとの平らな時の長さへもどす（7回くり返す）。長さは、のびる方は完全に、ちぢむ方は弱く直す。これで、のびない膜がふちからしわになる。③輪切りごとの中心を、もとの字の線へ少しもどして、字の形を守る。
+・ふくらませ方：1/60秒ごとに、①面に直角な向きへ空気の力を加える ②となりの点との長さを、もとの平らな時の長さへもどす（9回くり返す）。長さは、のびる方は完全に、ちぢむ方は弱く直す。これで、のびない膜がふちからしわになる。③輪切りごとの中心を、もとの字の線へ少しもどして、字の形を守る。
 ・しわ：ふちに近いほど強い、線に直角な細かい波を、面の向き（法線）に足す。強さは空気の量に合わせる。貼り合わせのふちに、薄い平らな耳を付ける。
 ・素材：銀 #f1f2f4、金属1、粗さ .10。写り込み用の部屋に、上の大きな白い灯り、左の太い灯り、右の細い灯り、そして黒い細長い板を2枚置く。銀は、黒い筋が映らないと灰色に見えるので必ず入れる。床の側は黄色。
 ・背景：黄色 #eda70a の紙を床から壁へ丸くつなぐ。影の光は左上から1つ、ふちはやわらかく。
@@ -296,8 +296,8 @@ items.push({ name:'箔の風船の字：のびない膜だから、ふちにし�
 ・カメラ：画角23度。上から見下ろす位置から始め、字が起き上がるのに合わせて低くなる。
 ・スマホの幅では、網の点を減らし、2文字とも入れる。動きを減らす設定では、浮いている1枚で止める。`,
   code:`// のびない膜を、空気で押す
-for (const p of points) p.addForce(p.normal, air * 9000);
-for (let n = 0; n < 7; n++) for (const [a, b, rest] of links){
+for (const p of points) p.addForce(p.normal, air * 900);
+for (let n = 0; n < 9; n++) for (const [a, b, rest] of links){
   const d = b.clone().sub(a), len = d.length();
   const k = len > rest ? .5 : .12;          // のびは許さない、ちぢみは少し許す
   d.multiplyScalar(k * (len - rest) / len);
@@ -327,10 +327,10 @@ material = { metalness: 1, roughness: .1 }; // 黒い板も映して、銀に見
       return { seam, ring, n, x:pos.array, o:new Float32Array(X), flat:new Float32Array(flat), A:new Uint16Array(A), L:new Float32Array(L), F:new Uint16Array(F), N:new Float32Array(X.length), g, pos, m, p:0 }; };
     const step = (b, p, dt) => { const { n, x, o, flat, A, L, F, N } = b, h2 = dt * dt; N.fill(0);
       for (let i = 0; i < F.length; i += 3){ const a = F[i] * 3, c = F[i + 1] * 3, d = F[i + 2] * 3, ux = x[c] - x[a], uy = x[c + 1] - x[a + 1], uz = x[c + 2] - x[a + 2], vx = x[d] - x[a], vy = x[d + 1] - x[a + 1], vz = x[d + 2] - x[a + 2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; N[a] += nx; N[a + 1] += ny; N[a + 2] += nz; N[c] += nx; N[c + 1] += ny; N[c + 2] += nz; N[d] += nx; N[d + 1] += ny; N[d + 2] += nz; }
-      const kf = (1 - p) * 30 + .25, P = p * 9000; for (let i = 0; i < n * 3; i++){ const v = (x[i] - o[i]) * .955, q = x[i]; o[i] = q; x[i] = q + v + (N[i] * P + (flat[i] - q) * kf) * h2; }
-      for (let it = 0; it < 7; it++) for (let c = 0, k = 0; c < A.length; c += 2, k++){ const a = A[c] * 3, d = A[c + 1] * 3, dx = x[d] - x[a], dy = x[d + 1] - x[a + 1], dz = x[d + 2] - x[a + 2], l = Math.sqrt(dx * dx + dy * dy + dz * dz) + 1e-9, e = l - L[k], f = (e > 0 ? .5 : .12) * e / l; x[a] += dx * f; x[a + 1] += dy * f; x[a + 2] += dz * f; x[d] -= dx * f; x[d + 1] -= dy * f; x[d + 2] -= dz * f; }
+      const kf = (1 - p) * 30 + .25, P = p * 900; for (let i = 0; i < n * 3; i++){ const v = (x[i] - o[i]) * .955, q = x[i]; o[i] = q; x[i] = q + v + (N[i] * P + (flat[i] - q) * kf) * h2; }
+      for (let it = 0; it < 9; it++) for (let c = 0, k = 0; c < A.length; c += 2, k++){ const a = A[c] * 3, d = A[c + 1] * 3, dx = x[d] - x[a], dy = x[d + 1] - x[a + 1], dz = x[d + 2] - x[a + 2], l = Math.sqrt(dx * dx + dy * dy + dz * dz) + 1e-9, e = l - L[k], f = (e > 0 ? .5 : .12) * e / l; x[a] += dx * f; x[a + 1] += dy * f; x[a + 2] += dz * f; x[d] -= dx * f; x[d + 1] -= dy * f; x[d + 2] -= dz * f; }
       // 輪切りごとの中心を、もとの字の線へもどす（空気でまっすぐに伸びようとするのを、字の形にとどめる）
-      for (const r of b.ring){ let cx = 0, cy = 0, cz = 0; for (const i of r.id){ cx += x[i * 3]; cy += x[i * 3 + 1]; cz += x[i * 3 + 2]; } const n1 = r.id.length; cx = (r.x - cx / n1) * .5; cy = (r.y - cy / n1) * .5; cz = -cz / n1 * .5; for (const i of r.id){ x[i * 3] += cx; x[i * 3 + 1] += cy; x[i * 3 + 2] += cz; o[i * 3] += cx; o[i * 3 + 1] += cy; o[i * 3 + 2] += cz; } } };
+      for (const r of b.ring){ let cx = 0, cy = 0, cz = 0; for (const i of r.id){ cx += x[i * 3]; cy += x[i * 3 + 1]; cz += x[i * 3 + 2]; } const n1 = r.id.length; cx = (r.x - cx / n1) * .3; cy = (r.y - cy / n1) * .3; cz = -cz / n1 * .3; for (const i of r.id){ x[i * 3] += cx; x[i * 3 + 1] += cy; x[i * 3 + 2] += cz; o[i * 3] += cx; o[i * 3 + 1] += cy; o[i * 3 + 2] += cz; } } };
     const LT = [make(FU, 3), make(WA, 8)], G = LT.map((b, i) => { const g = S.group(); g.add(b.m); return g; }), SX = nar ? 1.2 : 1.42;
     // ひもと、床のおもり
     const cord = LT.map((b, i) => { const g = new T.CylinderGeometry(.009, .009, 1, 6, 24), m = S.add(g, S.mat('#fbf7ea', .7)), wt = S.add(new T.LatheGeometry([[0, 0], [.15, 0], [.165, .02], [.165, .09], [.15, .11], [.035, .125], [.03, .16], [0, .165]].map(q => new T.Vector2(q[0], q[1])), 48), S.mat('#1f1a12', .35, .3)); m.frustumCulled = false; wt.position.set((i ? 1 : -1) * SX - .02, 0, 1.3); return { g, m, wt, base:new Float32Array(g.attributes.position.array), end:b.ring[NU] }; });
@@ -476,7 +476,7 @@ const reef = (R, DS, X0, FLOOR) => { const make = (g) => { const P = []; for (le
     if (st >= 24 && st % 10 === 4) FR.push(Float32Array.from(x)); st++; };
   return { FR, N, upTo(k){ while (FR.length <= k && held < 60 && st < 1500) step(); return FR; } }; };
 items.push({ name:'本結びが締まる：ひもの太さが、形を決める', en:'Tightening Reef Knot', h:440, wide:true, tags:['3D', '組みひも', '結び目', '締まる', '計算の動き'],
-  desc:'赤と生成り、2本の組みひもの<b>本結び</b>が、4本の端を引かれて締まります。結び目の形は手で描かず、「ひもは通りぬけない」「長さは変わらない」という決まりだけで計算しています。だから、引くほど輪がたがいを締め、最後は左右のそろった結び目に落ち着きます。約束・縁・ていねいな包装を伝える場面や、結び方の説明に使えます。',
+  desc:'赤と生成り、2本の組みひもの<b>本結び</b>が、4本の端を引かれて締まります。結び目の形は手で描かず、「ひもは通りぬけない」「長さは変わらない」という決まりだけで計算しています。だから、引くほど輪がたがいを締め、最後は左右のそろった結び目に落ち着きます。約束・縁・ていねいな包装を伝える場面に使えます。飾りや包みの結び方なので、人や重い荷物を支えるロープの説明には使わないでください。',
   recipe:[['計算', '1本を97個の点の列にする。となりの点との間は .12、ひもの半径は .17。点どうしが半径の2倍より近づいたら、押し離す'], ['交わり', '6か所。上下の重なり方は、締まるまで入れかわらない（全部の形で数えて確かめた）'], ['時間', '1周13秒。0.3〜4.2秒 締まる、8.6秒まで見せる、12.2秒までにゆるむ（締まった道すじを逆にたどる）'], ['ひも', '12本の糸束を交互にくぐらせた編み目。糸の丸みと細いすじを、面の向きで付ける。12本に1本だけ金糸（金属 .7）'], ['素材', 'ひもは粗さ .50 に、絹のような弱い照り。布は紺 #27406b、粗さ .95 の平織り'], ['光', '左の奥から暖かい日ざし1つ。影のふちは少しやわらかい'], ['カメラ', '画角24度、斜め上約50度から。締まるにつれて、約0.6倍の距離まで近よる']],
   reduce:'締まりきった結び目の1枚で止めます。',
   prompt:`three.js で、2本の組みひもの本結びが、端を引かれて締まる見本を作ってください。上から見た、大きく写した絵にします。
@@ -577,7 +577,24 @@ const point = (i, j) =>
     const LOOP = 15, D2 = PI / 180; S.frame = (dt, t) => { const u = mod(t, LOOP), d = track([[0, 86], [.3, 86], [3.6, 9, ease.inOutCubic], [6.4, 9], [8.6, 56, ease.inOutCubic], [10.6, 56], [13.2, 86, ease.inOutCubic], [LOOP, 86]], u); put(d * D2); const z = inv(12, 84, d), e = lerp(1.12, .72, ease.inOutSine(z)), D = lerp(nar ? 11.4 : 9.4, nar ? 7.4 : 6.2, ease.inQuad(z)); S.cam.position.set(0, Math.sin(e) * D, Math.cos(e) * D + .1); S.cam.lookAt(0, .1 * z, lerp(.02, .12, z)); const pc = Math.round(S.size[0] * S.size[1] / (W * (HH + B * Math.cos(GA))) * 100);
       say(d > 85.8 ? `たたむと、広さは ${pc}%` : d < 9.2 ? 'ひらくと、1枚の地図' : u < 5 ? '全部の折り目が、いっせいにひらく' : Math.abs(d - 56) < .3 ? '1ますずつは、平らなまま' : '全部の折り目が、いっせいに曲がる'); };
   }, { cam:[0, 7.6, 6.4], target:[0, 0, .1], fov:30, fit:1, bg:'#dcd8cb', still:5, orbit:false, label:'小さくたたまれた紙が、ジグザグの折り目からいっせいにひらいて、1枚の色つきの地図になる' }) });
+const pickItems = (...k) => k.map(i => items[i]);
 TABS.push({ id:'form', label:'形の変化', icon:'◩',
-  intro:'形そのものが、別の形へ移っていく動きです。',
-  sections:[ { title:'形の変化', layout:'cards lg', items } ] });
+  intro:'形そのものが、別の形へ移っていく動きです。ただとけて入れかわるのではなく、<b>「やぶらない」「のばさない」「通りぬけない」のような決まりを1つ守ったまま</b>変わるので、目が形を追いつづけられます。陶器・石・木・真ちゅう・箔・和紙・七宝・ひも・紙と、素材と光は1件ごとに変えました。',
+  sections:[
+    { title:'平らな物が、立体になる', layout:'cards lg', items:pickItems(4, 3, 8) },
+    { title:'曲げる・ねじる・締める', layout:'cards lg', items:pickItems(6, 5, 7) },
+    { title:'裏返す・切る・向きを変える', layout:'cards lg', items:pickItems(0, 1, 2) },
+  ] });
+const day = '2026年12月23日';
+VD.annotate(TABS, {
+  '球の裏返し：穴をあけずに、中の色が外へ出る':{ source:[['Analytic sphere eversion using ruled surfaces（Bednorz・Bednorz。裏返しの式と数値の表。英語）', 'https://arxiv.org/abs/1711.10466'], ['Sphere eversion（Wikipedia。歴史と「折り目を作らない」という決まり。英語）', 'https://en.wikipedia.org/wiki/Sphere_eversion']], checked:day, verify:'面のすりぬけは許し、穴と、とがった折り目は作らない、という決まりは資料のとおりです。形は論文の式から計算しました。色と陶器の質感、時間、見る向きは、見やすいように決めた物です。本物の陶器では、面がすりぬけないので、この動きはできません。' },
+  '石の立方体の輪切り：三角が六角になり、また三角にもどる':{ source:[['Cube（Wikipedia。対角線に直角な面の、正六角形。英語）', 'https://en.wikipedia.org/wiki/Cube']], checked:day, verify:'真ん中の切り口が正六角形になることは資料のとおりです。ほかの切り口は、多角形を面で切る計算から出しています。石の模様はノイズで作った物で、実在の石の種類ではありません。' },
+  '月の彫刻：影は「日」、ななめに見ると「明」':{ source:[['Ambigram（Wikipedia。見る向きで別の字に見える立体。英語）', 'https://en.wikipedia.org/wiki/Ambigram']], checked:day, verify:'見る向きで別の字に見える立体があることは資料のとおりです。「月」と「日」を組み合わせて「明」に見せる形は、この見本のために作りました。実在の作品をまねた物ではありません。字の形は、直線だけでできた略した形です。' },
+  '切り込みの板がドームになる：のばさず、回して広げる':{ source:[['Beyond Developable（Konaković ほか、2016年。三角の板をつないだ、広がる素材の設計。英語・PDF）', 'https://adg.csail.mit.edu/wp-content/uploads/2022/12/2016SIGGRAPH_RegularAuxetics.pdf']], checked:day, verify:'三角の板が角でつながって回り、長さが1〜2倍に広がること、半球まで作れることは資料のとおりです。見本は、曲面の上で角どうしが少しずれるので、つなぎ目を真ん中へ寄せています（三角の1辺の約3〜6％）。本物では、板がわずかに曲がってこのずれを受け持ちます。' },
+  '箔の風船の字：のびない膜だから、ふちにしわが寄る':{ source:[['Mylar balloon（Wikipedia。のびない2枚の膜をふくらませた形と、ふちのしわ。英語）', 'https://en.wikipedia.org/wiki/Mylar_balloon_(geometry)']], checked:day, verify:'のびない膜をふくらませると、ふちに近いほどしわが強くなることは資料のとおりです。形は点と点の長さを保つ計算で、計算の誤差で平均2％ほどのびています。細かいしわは、面の向きに波を足して描いた物です。字が起き上がる動きと、ゆれは、決めた動きです。' },
+  'ねじれて縮むちょうちん：1段ずつ、ぱちんと飛び移る':{ source:[['Harnessing the multi-stability of Kresling origami（Kaufmann・Li、2020年。縮みとねじれが同時に起き、落ち着く形が2つある。英語・PDF）', 'https://arxiv.org/pdf/2008.07421'], ['The delicate memory structure of origami switches（Jules ほか、2021年。段を重ねたクレスリング折りの飛び移り方。英語・PDF）', 'https://arxiv.org/pdf/2106.08243']], checked:day, verify:'縮むと同時にねじれること、伸びた形と縮んだ形の2つで落ち着くことは資料のとおりです。折り目が2.7〜3.3％のびるという数字は、見本の寸法から計算した物です。段ごとのかたさ、力の大きさ、紙のゆれは、1段ずつ見えるように決めました。実在のちょうちんの作り方ではありません。' },
+  'らせんの帯が花器になる：のばさず、曲げるだけ':{ source:[['Catenoid（Wikipedia。らせんの面との間を、のばさずに移る式。英語）', 'https://en.wikipedia.org/wiki/Catenoid'], ['Helicoid（Wikipedia。英語）', 'https://en.wikipedia.org/wiki/Helicoid']], checked:day, verify:'のびも縮みもしないで移れることと、その式は資料のとおりです。見本の式でも、2万か所で長さと角度を調べ、変わらないことを確かめました。動く途中で、帯の端どうしがすれちがう所があります。本物の七宝は固いので、このようには曲がりません。' },
+  '本結びが締まる：ひもの太さが、形を決める':{ source:[['Reef knot（Wikipedia。本結びの形と使い道。英語）', 'https://en.wikipedia.org/wiki/Reef_knot']], checked:day, verify:'左右の向きがちがう半結びを2つ重ねた形であることは資料のとおりです。見本は、締まるまでの84枚の形すべてで、交わりが6か所、上下の順番も変わらないことを数えて確かめました。ひもどうしのまさつは計算していません。資料には、2本のロープを本結びでつなぐと、ほどけて事故になることがあるので、支える用途には使わないようにとあります。' },
+  '地図がひらくミウラ折り：全部の折り目が、いっせいに動く':{ source:[['Miura fold（Wikipedia。平行四辺形が平らなまま動くことと、宇宙の太陽電池パネルでの利用。英語）', 'https://en.wikipedia.org/wiki/Miura_fold']], checked:day, verify:'1つ1つの平行四辺形が平らなまま、続けて折れることと、日本の人工衛星の太陽電池パネルに使われたことは資料のとおりです。点の場所の式は、辺の長さと角度が変わらないことを1度ごとに計算して確かめました。地図の地形・道は、計算で作った架空の物です。本物の紙には厚みがあるので、見本ほど小さくはたためません。' },
+});
 })();
