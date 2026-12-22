@@ -8,3 +8,4 @@
   .stage:has(> .stage-inner > .mx-c-walk-h){ --stage-h:620px !important; }
   .stage:has(> .stage-inner > .mx-c-walk-t){ --stage-h:500px !important; }
 }
+.mx-c-walk-svg{ position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; }
