@@ -484,6 +484,64 @@ for (const o of inside) u[o] += v[o] * dt;      // ふちの外はいつも0 →
 // 打つ：0.11秒だけ、打った所のまわりを下へ押す
 v[o] -= force * Math.exp(-dist2 / .024) * dt;` });
 
+/* ---------- 8. 上下とねじれが入れ替わるばね（2D・方眼紙の図面） ---------- 2つのゆれを、弱くつないで解く */
+items.push({ name:'上下がねじれに変わる、ばねの振り子', en:'Wilberforce Pendulum', h:460, wide:true, tags:['2D', '図面', 'ばね', 'やり取り'],
+  desc:'長いばねにつるした重りを、上下にゆらします。ねじってはいないのに、<b>上下のゆれがだんだん小さくなって止まり、その場で左右に回るゆれだけが残ります</b>。しばらくすると、回るゆれが消えて上下が戻ります。ばねは伸びるときに少しねじれるので、勢いが行き来するのです。下のつまみで腕の重りをずらすと、うまく受け渡せなくなります。2つの状態が入れ替わる表現の、良いお手本です。',
+  init:(el) => { let st; const off = MX.view2(el, (S) => {
+    const { g, w, h, dpr } = S, nar = w < 600, K = { paper:'#eef1e4', ink:'#1c2c55', red:'#c5321d', soft:'#7f8cab' }, FZ = .92, W = TAU * FZ, SWAP = 9, C = TAU / SWAP * W;
+    let z = 1, vz = 0, q = 0, vq = 0; const HZ = []; let clock = 0, nextLog = 0; const SEC = nar ? 11 : 13;
+    const nutR = () => 1 + .03 * (st ? st.d : 0), w2 = () => W / nutR();   // 腕の重りが外にあるほど、ゆっくりねじれる
+    const step = (dt) => { for (let i = 0; i < 4; i++){ const k = dt / 4, b = w2(); vz += (-(W * W) * z - C * q) * k; vq += (-(b * b) * q - C * z) * k; z += vz * k; q += vq * k; } const e = (vz * vz + W * W * z * z + vq * vq + w2() ** 2 * q * q) / (W * W + 1e-9), f = 1 / Math.sqrt(Math.max(.2, e)); const m = 1 + (f - 1) * dt * .6; z *= m; vz *= m; q *= m; vq *= m; clock += dt; if (clock >= nextLog){ nextLog += 1 / 30; HZ.push([clock, z, q]); if (HZ.length > SEC * 30 + 8) HZ.shift(); } };
+    const share = () => { const a = vz * vz + W * W * z * z, b = vq * vq + w2() ** 2 * q * q; return b / (a + b + 1e-9); };
+    let last = 0, trend = 0; S.sim = (dt) => { step(dt); const s = share(); trend = lerp(trend, (s - last) / dt, 1 - Math.exp(-dt * 1.6)); last = s; };
+    for (let i = 0; i < 60 * 11.2; i++) S.sim(1 / 60);
+    const DXc = nar ? w * .3 : w * .19, TOP = nar ? 62 : 74, L0 = nar ? h * .24 : h * .43, AZ = nar ? h * .052 : h * .105, SR = nar ? 17 : 24, BRR = nar ? 21 : 29, BHH = nar ? 30 : 42, ARM = nar ? 58 : 88, TILT = .3, TW = 2.7, TURN = nar ? 15 : 17;
+    const PX = nar ? w * .77 : w * .445, PY = nar ? h * .24 : h * .53, PR = nar ? w * .165 : w * .083;
+    const paper = sprite(w, h, dpr, (c) => { c.fillStyle = K.paper; c.fillRect(0, 0, w, h); for (let i = 0; i <= w / 8; i++){ c.strokeStyle = i % 5 ? 'rgba(96,146,112,.17)' : 'rgba(96,146,112,.4)'; c.lineWidth = 1; c.beginPath(); c.moveTo(i * 8 + .5, 0); c.lineTo(i * 8 + .5, h); c.stroke(); } for (let i = 0; i <= h / 8; i++){ c.strokeStyle = i % 5 ? 'rgba(96,146,112,.17)' : 'rgba(96,146,112,.4)'; c.beginPath(); c.moveTo(0, i * 8 + .5); c.lineTo(w, i * 8 + .5); c.stroke(); }
+      // 固定された受け：斜めの線で「動かない」を表す
+      c.strokeStyle = K.ink; c.lineWidth = 2.4; c.beginPath(); c.moveTo(DXc - SR * 2.6, TOP - 16); c.lineTo(DXc + SR * 2.6, TOP - 16); c.stroke(); c.lineWidth = 1; for (let i = 0; i < 12; i++){ const x = DXc - SR * 2.6 + i * SR * 5.2 / 12 + 4; c.beginPath(); c.moveTo(x, TOP - 16); c.lineTo(x + 9, TOP - 26); c.stroke(); } c.lineWidth = 2; c.strokeRect(DXc - 7, TOP - 16, 14, 11); });
+    const text = (s, x, y, col, al = 'left', sz = 12) => { g.font = `700 ${sz}px ${FONT}`; g.textAlign = al; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(s, x, y); };
+    const dash = (x0, y0, x1, y1, col, d = [7, 3, 2, 3]) => { g.setLineDash(d); g.strokeStyle = col; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.setLineDash([]); };
+    S.frame = () => {
+      g.drawImage(paper, 0, 0, w, h); g.lineCap = g.lineJoin = 'round'; const th = q * TW, y1 = TOP + L0 + z * AZ, nut = nutR(), E = share();
+      dash(DXc, TOP - 34, DXc, TOP + L0 + AZ + BHH + (nar ? 22 : 38), K.soft); 
+      // ばね：上は固定、下は重りと一緒に回る。巻き数が、ねじれの分だけ増減する
+      const N = TURN * 22, tot = TURN * TAU + th, sr = SR * (1 - .05 * q), B = new Path2D(), F = new Path2D(); let bo = false, fo = false; for (let i = 0; i <= N; i++){ const u = i / N, a = u * tot, e = Math.min(1, u * TURN * .8, (1 - u) * TURN * .8), x = DXc + Math.sin(a) * sr * e, y = lerp(TOP - 5, y1 - 7, u) + Math.cos(a) * sr * .16 * e; if (Math.cos(a) < 0){ bo ? B.lineTo(x, y) : B.moveTo(x, y); bo = true; if (fo){ F.lineTo(x, y); fo = false; } } else { fo ? F.lineTo(x, y) : F.moveTo(x, y); fo = true; if (bo){ B.lineTo(x, y); bo = false; } } }
+      const wr = nar ? 4.4 : 5.4; g.strokeStyle = K.soft; g.lineWidth = wr; g.stroke(B); g.strokeStyle = '#dfe4da'; g.lineWidth = wr - 2.4; g.stroke(B); g.strokeStyle = K.ink; g.lineWidth = wr; g.stroke(F); g.strokeStyle = '#fbfcf6'; g.lineWidth = wr - 2.6; g.stroke(F);
+      // 重りと4本の腕。奥の腕 → 胴 → 手前の腕の順に描く
+      const cy = y1 + BHH * .5, arms = [0, 1, 2, 3].map(i => { const a = th + i * PI / 2 + .5; return { a, i, x:Math.sin(a), d:Math.cos(a) }; }).sort((a, b) => a.d - b.d);
+      const arm = (m) => { const red = m.i === 0, x0 = DXc + m.x * BRR * .96, y0 = cy + m.d * BRR * TILT, X = DXc + m.x * ARM, Y = cy + m.d * ARM * TILT, n = .72 * nut, nx = DXc + m.x * ARM * n, ny = cy + m.d * ARM * n * TILT, r = (nar ? 7 : 10) * (1 + m.d * .16); g.strokeStyle = red ? K.red : K.ink; g.lineWidth = 3; g.beginPath(); g.moveTo(x0, y0); g.lineTo(X, Y); g.stroke(); g.fillStyle = red ? '#f3b7a4' : '#fbfcf6'; g.lineWidth = 1.8; const wd = r * (.62 + .5 * Math.abs(m.x)); g.beginPath(); g.roundRect(nx - wd, ny - r, wd * 2, r * 2, 2.5); g.fill(); g.stroke(); g.lineWidth = 1; g.beginPath(); for (const k of [-.33, .33]){ g.moveTo(nx + wd * k, ny - r); g.lineTo(nx + wd * k, ny + r); } g.stroke(); };
+      arms.filter(m => m.d < 0).forEach(arm); g.fillStyle = '#fbfcf6'; g.strokeStyle = K.ink; g.lineWidth = 2.2; g.beginPath(); g.moveTo(DXc - BRR, y1); g.lineTo(DXc - BRR, y1 + BHH); g.ellipse(DXc, y1 + BHH, BRR, BRR * TILT, 0, PI, 0, true); g.lineTo(DXc + BRR, y1); g.fill(); g.stroke();
+      g.lineWidth = 1; g.strokeStyle = K.ink; g.beginPath(); for (let i = 0; i < 28; i++){ const a = th + i / 28 * TAU; if (Math.cos(a) <= 0) continue; const x = DXc + Math.sin(a) * BRR, y = Math.cos(a) * BRR * TILT; g.moveTo(x, y1 + y + 2); g.lineTo(x, y1 + BHH + y - 1); } g.stroke(); g.lineWidth = 2.2; g.fillStyle = '#e6eadc'; g.beginPath(); g.ellipse(DXc, y1, BRR, BRR * TILT, 0, 0, TAU); g.fill(); g.stroke(); g.fillStyle = K.ink; g.beginPath(); g.ellipse(DXc, y1 - 2, 6, 3, 0, 0, TAU); g.fill(); g.fillRect(DXc - 2, y1 - 9, 4, 8); arms.filter(m => m.d >= 0).forEach(arm);
+      // 上下の幅（いまのゆれの大きさ）
+      const az = Math.sqrt(z * z + vz * vz / W / W), aq = Math.sqrt(q * q + vq * vq / W / W), xl = DXc - ARM - (nar ? 14 : 26), c0 = TOP + L0 + BHH / 2; g.strokeStyle = K.ink; g.lineWidth = 2; g.beginPath(); for (const s of [-1, 1]){ g.moveTo(xl - 6, c0 + s * az * AZ); g.lineTo(xl + 6, c0 + s * az * AZ); } g.moveTo(xl, c0 - az * AZ); g.lineTo(xl, c0 + az * AZ); g.stroke(); g.fillStyle = K.ink; g.beginPath(); g.arc(xl, c0 + z * AZ, 4.5, 0, TAU); g.fill();
+      // 上から見た図：回る幅
+      dash(PX - PR * 1.25, PY, PX + PR * 1.25, PY, K.soft); dash(PX, PY - PR * 1.25, PX, PY + PR * 1.25, K.soft); const sw = aq * TW, a0 = PI / 2 - .5; g.fillStyle = 'rgba(197,50,29,.15)'; g.beginPath(); g.moveTo(PX, PY); g.arc(PX, PY, PR * 1.12, a0 - sw, a0 + sw); g.closePath(); if (sw > .02) g.fill();
+      for (let i = 0; i < 4; i++){ const a = a0 - th - i * PI / 2, red = i === 0, ca = Math.cos(a), sa = Math.sin(a), n = PR * .72 * nut; g.strokeStyle = red ? K.red : K.ink; g.lineWidth = 3; g.beginPath(); g.moveTo(PX, PY); g.lineTo(PX + ca * PR, PY + sa * PR); g.stroke(); g.save(); g.translate(PX + ca * n, PY + sa * n); g.rotate(a); g.fillStyle = red ? '#f3b7a4' : '#fbfcf6'; g.lineWidth = 1.8; const r = PR * .115; g.beginPath(); g.roundRect(-r * .8, -r, r * 1.6, r * 2, 2); g.fill(); g.stroke(); g.restore(); } g.fillStyle = '#fbfcf6'; g.strokeStyle = K.ink; g.lineWidth = 2.2; g.beginPath(); g.arc(PX, PY, PR * .34, 0, TAU); g.fill(); g.stroke(); g.beginPath(); g.arc(PX, PY, PR * .22, 0, TAU); g.lineWidth = 1; g.stroke(); text('上から見た図', PX, PY + PR * 1.25 + 14, K.ink, 'center');
+      // 記録：上下（藍）と、ねじれ（朱）
+      const gx = nar ? 14 : w * .59, gw = nar ? w - 28 : w * .375, gh = nar ? h * .068 : h * .135, ys = nar ? [h * .665, h * .845] : [h * .33, h * .69]; [[1, '上下のゆれ', K.ink], [2, 'ねじれのゆれ', K.red]].forEach(([k, lb, col], i) => { const y = ys[i]; g.strokeStyle = 'rgba(28,44,85,.55)'; g.lineWidth = 1; g.beginPath(); g.moveTo(gx, y); g.lineTo(gx + gw, y); g.stroke(); text(lb, gx, y - gh - 11, col); g.strokeStyle = col; g.lineWidth = nar ? 1.8 : 2.2; g.beginPath(); let f = false; for (const p of HZ){ const x = gx + gw * (1 - (clock - p[0]) / SEC); if (x < gx) continue; f ? g.lineTo(x, y - p[k] * gh * (k === 1 ? -1 : 1)) : g.moveTo(x, y - p[k] * gh * (k === 1 ? -1 : 1)); f = true; } g.stroke(); const v = i ? q : -z; g.fillStyle = col; g.beginPath(); g.arc(gx + gw, y - v * gh, 4, 0, TAU); g.fill(); });
+      const by = nar ? h - 15 : h - 28; g.fillStyle = K.ink; g.fillRect(gx, by - 5, gw * (1 - E), 10); g.fillStyle = K.red; g.fillRect(gx + gw * (1 - E), by - 5, gw * E, 10); text('勢いの分け前', gx, by - (nar ? 14 : 17), K.ink);
+      const off = st && Math.abs(st.d) >= 5; say(g, nar, E > .86 ? '上下が消え、ねじれだけが残る' : E < .14 && !off ? '上下にゆれる' : off ? '速さが合わず、一部しか移らない' : trend > 0 ? '上下の勢いが、ねじれへ移る' : 'ねじれの勢いが、上下へ戻る', K.ink); };
+  }, { bg:'#eef1e4', still:1.6, label:'方眼紙の図面。ばねにつるした4本腕の重りが、上下のゆれとねじれのゆれを交互にくり返す', cls:'mx-s-string-wil' });
+    st = MX.panel(el, [['d', '腕の重りの位置', -10, 10, 1, 0, v => v === 0 ? 'ちょうど' : v > 0 ? `外へ ${v}` : `内へ ${-v}`]]); return off; },
+  recipe:[['ゆれの速さ', '上下もねじれも、1秒に0.92回。2つをぴったり同じにする'], ['入れ替わり', '上下 → ねじれ → 上下 と戻るまで約9秒'], ['大きさ', '上下は最大で高さの約1割。ねじれは左右に約155°ずつ'], ['つなぎ方', '上下の位置がねじれを、ねじれの角度が上下を、おたがいに少しだけ押す'], ['腕の重り', '外へ動かすと、ねじれがゆっくりになる。2つの速さが合わず、勢いの一部しか移らない'], ['色', '方眼紙 #eef1e4・藍 #1c2c55（上下）・朱 #c5321d（ねじれ）']],
+  reduce:'上下がほとんど消え、ねじれだけが大きい瞬間の1枚で止めます。',
+  prompt:`ばねにつるした重りの「上下のゆれ」と「ねじれのゆれ」が入れ替わる動きを、方眼紙に描いた図面のような Canvas 2D の絵で作ってください。
+・左：天井から長いばね（17巻き）、その下に円柱の重り。重りからは腕が4本出て、先に小さな重りが付く。1本だけ朱色にして、回転が見えるようにする。線は藍 #1c2c55、紙は #eef1e4 に緑の細い方眼。
+・中央：同じ重りを上から見た図。いまの回る幅を、うすい朱の扇で示す。
+・右：上下のゆれ（藍）とねじれのゆれ（朱）の記録の線。右端がいま。その下に「勢いの分け前」の帯を置き、藍と朱の割合で見せる。
+・計算：上下 z とねじれ q を、z'' = −W²z − C·q、q'' = −b²q − C·z で進める。W は1秒に0.92回、C は約9秒で行って戻る強さ（C = 2π÷9×W）。形を時間で決め打ちしない。
+・見せ場は、上下が止まり、その場で左右に約155°ずつ回るだけになる瞬間。ばねの巻きも、回った分だけ増減させる。
+・つまみで腕の重りの位置を変えると b = W÷位置の倍率 になり、速さが合わなくなって、一部しか入れ替わらない。
+・字幕は、2つの勢いの割合から決める。実物はだんだん弱まるが、この絵では勢いを一定に保って続ける。スマホの幅では、ばねと上から見た図を上に、記録を下に並べる。`,
+  code:`const W = 2 * Math.PI * .92, C = 2 * Math.PI / 9 * W;   // 速さと、つなぐ強さ
+const b = W / armPos;                                   // 腕の重りの位置（1でちょうど同じ速さ）
+vz += (-W * W * z - C * q) * dt;                        // 上下：ねじれに少し押される
+vq += (-b * b * q - C * z) * dt;                        // ねじれ：上下に少し押される
+z += vz * dt;  q += vq * dt;
+const up = vz * vz + W * W * z * z, turn = vq * vq + b * b * q * q;
+const share = turn / (up + turn);                       // 0＝上下だけ、1＝ねじれだけ` });
+
 TABS.push({ id:'string', label:'弦と振動', icon:'〰',
   intro:'張った物、つるした物、たたいた物のゆれを集めました。',
   sections:[{ title:'ゆれを見る', layout:'cards lg', items }] });
