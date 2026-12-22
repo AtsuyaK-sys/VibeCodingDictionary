@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /* 動く見本を、時刻をずらした連続写真（コンタクトシート）にして、目で確かめる道具。画面なしの Edge / Chrome を使う。
-   使い方:  node tools/sheet.js <ページ.html> <タブのid> [--out フォルダ] [--w 幅] [--t 0,.4,.8,…] [--only 名前の一部] [--port 9600] [--dark] [--reduce]
+   使い方:  node tools/sheet.js <ページ.html> <タブのid> [--out フォルダ] [--w 幅] [--t 0,.4,.8,…] [--only 名前の一部] [--port 9600] [--dark] [--reduce] [--perf]
    - 1項目 = 1行。data/mx-core.js の見本は時刻を直接進めるので、遅いPCでも毎回同じ絵になる。CSS・WAAPI の動きも同じ時刻に合わせる
    - あわせて、エラー・はみ出し（横）・動いていない見本（全部のコマが同じ）を文字で出す。--only なしで動かし、最後に「問題 0 件」になることを確かめる
+   - --perf：写真の代わりに、1コマの計算と描画にかかる時間を測る（CPU を4倍遅くして、弱いスマホに近づける）。16ms を超える物に印を付ける。ほかの重い作業をしていないときに測る
    ブラウザの場所は環境変数 VD_BROWSER で変えられる */
 const fs = require('fs'), path = require('path'), http = require('http'), cp = require('child_process'), os = require('os'), crypto = require('crypto');
 const root = path.join(__dirname, '..'), A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf('--' + k); return i < 0 ? d : A[i + 1]; }, flag = (k) => A.includes('--' + k);
@@ -16,7 +17,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const srv = http.createServer((q, s) => { const f = path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (!f.startsWith(root) || !fs.existsSync(f) || !fs.statSync(f).isFile()){ s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type':(MIME[path.extname(f)] || 'application/octet-stream') + ';charset=utf-8', 'Cache-Control':'no-store' }); fs.createReadStream(f).pipe(s); });
   await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = 'http://127.0.0.1:' + srv.address().port + '/';
   const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-sheet-prof-'));
-  const br = cp.spawn(BR, ['--headless=new', '--remote-debugging-port=' + PORT, '--user-data-dir=' + prof, '--no-first-run', '--mute-audio', '--hide-scrollbars', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', 'about:blank'], { stdio:'ignore' });
+  const br = cp.spawn(BR, ['--headless=new', '--remote-debugging-port=' + PORT, '--user-data-dir=' + prof, '--no-first-run', '--mute-audio', '--hide-scrollbars', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(flag('perf') ? ['--use-angle=d3d11'] : []), 'about:blank'], { stdio:'ignore' });
   let bad = 0; const done = async (c) => { try{ await send('Browser.close'); }catch(e){} await sleep(400); br.kill(); srv.close(); try{ fs.rmSync(prof, { recursive:true, force:true, maxRetries:5 }); }catch(e){} process.exit(c); };
   let ver; for (let i = 0; i < 60 && !ver; i++){ try{ ver = await (await fetch(`http://127.0.0.1:${PORT}/json/version`)).json(); }catch(e){ await sleep(200); } }
   if (!ver){ console.error('ブラウザが起動しませんでした（ポート ' + PORT + ' が使われていないか確かめる）'); br.kill(); process.exit(1); }
@@ -38,6 +39,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   for (const it of L){ if (only && !it.n.includes(only)) continue;
     const sel = `const a=document.querySelectorAll('.panel.on article')[${it.i}],st=a.querySelector('.stage'),bx=st.querySelector('.mx-box');`;
     const rdy = await js(`${sel} st.scrollIntoView({block:'center',behavior:'instant'}); if(window.MX) MX._freeze(true); if(bx) for(let k=0;k<200&&!bx.dataset.ready;k++) await new Promise(r=>setTimeout(r,100)); st.querySelector('.replay')?.click(); await new Promise(r=>setTimeout(r,250)); const b2=st.querySelector('.mx-box'); if(b2) for(let k=0;k<200&&!b2.dataset.ready;k++) await new Promise(r=>setTimeout(r,100)); st.getAnimations({subtree:true}).forEach(x=>{x.pause()}); return !b2||!!b2.dataset.ready||!(window.MX&&[...MX._live].some(m=>m.box===b2));`); if (!rdy){ console.log('✗ 舞台が用意できていない（three.js の読み込みが間に合わない。撮り直す）：' + it.n); bad++; }
+    if (flag("perf")){ await send("Emulation.setCPUThrottlingRate", { rate:4 }, S); const m = await js(`${sel} const g=[...(window.MX?MX._live:[])].filter(m=>m.box.isConnected&&st.contains(m.box)); if(!g.length) return null; const px=document.createElement("canvas").getContext("2d"); const ms=[]; for(let i=0;i<70;i++){ const t=performance.now(); g.forEach(m=>m.adv(1/60)); const c=st.querySelector("canvas"); if(c){ px.drawImage(c,0,0,1,1); px.getImageData(0,0,1,1); } ms.push(performance.now()-t); if(i%10===9) await new Promise(r=>setTimeout(r,0)); } ms.splice(0,10); ms.sort((x,y)=>x-y); return [ms[30],ms[54]]`); await send("Emulation.setCPUThrottlingRate", { rate:1 }, S); console.log(m ? `${m[0] > 16 ? "△" : "✓"} ${m[0].toFixed(1)}ms（遅いとき ${m[1].toFixed(1)}ms） ${it.n}` : "－ 測れない（CSS・WAAPI の見本） " + it.n); continue; }
     const shots = []; let prev = 0; const t0 = Date.now();
     for (const t of T){
       const r = await js(`${sel} for(const m of (window.MX?MX._live:[])) if(m.box.isConnected&&st.contains(m.box)) m.adv(${t - prev}); if(${!flag("reduce")}) st.getAnimations({subtree:true}).forEach(x=>{try{x.pause();x.currentTime=${t * 1000}}catch(e){}}); await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,20))); const b=st.getBoundingClientRect(); return {x:b.left+scrollX,y:b.top+scrollY,width:b.width,height:b.height,over:document.documentElement.scrollWidth-innerWidth}`);
