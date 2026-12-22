@@ -96,6 +96,57 @@ for (let n = 1; n <= 60; n++){
   }
 }` });
 
+/* ---------- 2. 振り子の列（3D・白い展示室） ---------- 長さだけがちがう15個。見える模様は、となりとのずれだけで決まる */
+items.push({ name:'振り子の列：波になり、分かれ、またそろう', en:'Pendulum Wave', h:440, wide:true, tags:['3D', '振り子', 'ずれ', 'くり返し'],
+  desc:'長さが少しずつちがう15個の振り子を、同時に放します。つながっていないのに、<b>ずれが広がるにつれて1本の波になり、まん中の時刻で2列に分かれ、30秒でまたぴたりとそろいます</b>。床の影は、同じ波を真上から見た形です。1つ1つは単純な往復なのに、全体がずっと変わり続けるので、待ち時間や背景のくり返しに向いています。',
+  init:(el) => { let st; const off = MX.view3(el, (S) => {
+    const { T, w, h } = S, nar = w < 600, N = 15, LP = 30, K0 = 25, SC = 6.6, A = .6, DX = .5, LOW = .55, x0 = -(N - 1) / 2 * DX, lenOf = (u) => 9.81 * (LP / (K0 + u) / TAU) ** 2 * SC, topOf = (u) => LOW + lenOf(u), xOf = (u) => -x0 - u * DX;
+    S.sun.shadow.mapSize.set(1024, 1024); S.sun.shadow.radius = 4;
+    if (nar){ S.cam.position.set(-7.3, 7.4, 0); S.cam.fov = 46; S.cam.updateProjectionMatrix(); S.controls.target.set(.25, 1.42, 0); }
+    const bg = new T.Color('#dfe3e3'); S.scene.background = bg; S.scene.fog = new T.Fog(bg, 14, 30);
+    const fl = S.add(new T.PlaneGeometry(80, 80), S.mat('#e8ecec', .95)); fl.rotation.x = -PI / 2; fl.castShadow = false;
+    const R = rng(4), stops = ['#3d0f2c', '#ae1a35', '#ee5a28', '#f8bd3c'].map(c => new T.Color(c)), colAt = (u) => { const s = u * 3, i = Math.min(2, Math.floor(s)); return stops[i].clone().lerp(stops[i + 1], s - i); };
+    const steel = S.mat('#3b3a38', .45, .5), E1 = .95;
+    // 梁は曲がった1本の棒。糸の長さに合わせて高さを変えるので、玉はどれも同じ高さで休む
+    const beam = tube(S, 60, nar ? .035 : .055, steel, 12); for (let i = 0; i < 60; i++){ const u = lerp(-E1, N - 1 + E1, i / 59); beam.put(i, xOf(u), topOf(u) + .05, 0); } beam.done();
+    for (const s of [-E1, N - 1 + E1]) for (const z of [-1, 1]){ const a = new T.Vector3(xOf(s), topOf(s) + .05, 0), b = new T.Vector3(xOf(s) - Math.sign(s) * .1, 0, z * (.5 + topOf(s) * .24)), d = b.clone().sub(a), l = d.length(), c = S.cyl(.035, l, steel, 14); c.position.copy(a).add(b).multiplyScalar(.5); c.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()); }
+    const geo = new T.SphereGeometry(.2, 40, 28), P = [...Array(N)].map((_, i) => { const k = K0 + i, len = lenOf(i), m = S.add(geo, new T.MeshPhysicalMaterial({ color:colAt(i / (N - 1)), roughness:.32, clearcoat:.8, clearcoatRoughness:.15 })), cap = S.cyl(.045, .07, steel, 12); return { k, len, m, cap, top:topOf(i), x:xOf(i) }; });
+    const lp = new Float32Array(N * 12), lg = new T.BufferGeometry(); lg.setAttribute('position', new T.BufferAttribute(lp, 3)); const ln = new T.LineSegments(lg, new T.LineBasicMaterial({ color:0x55504a })); ln.frustumCulled = false; S.scene.add(ln);
+    const CN = 281, cur = tube(S, CN, .028, S.mat('#26231f', .6), 6); cur.mesh.visible = false;
+    const at = (len, k, t) => { const a = A * Math.cos(TAU * k * t / LP); return [LOW + (1 - Math.cos(a)) * len, Math.sin(a) * len]; };
+    let f = 0;
+    S.frame = (dt, t0) => { const t = mod(t0 + 1.15, LP); f = t / LP;
+      P.forEach((p, i) => { const [y, z] = at(p.len, p.k, t); p.m.position.set(p.x, y, z); const q = .22 / p.len; p.cap.position.set(p.x, lerp(y, p.top, q), lerp(z, 0, q)); p.cap.rotation.x = Math.atan2(-z, p.top - y); for (const s of [0, 1]){ const o = (i * 2 + s) * 6; lp[o] = p.x + (s ? .13 : -.13); lp[o + 1] = p.top + .03; lp[o + 2] = 0; lp[o + 3] = p.x; lp[o + 4] = lerp(y, p.top, q); lp[o + 5] = lerp(z, 0, q); } });
+      lg.attributes.position.needsUpdate = true;
+      const on = st && st.c === 1; cur.mesh.visible = on; if (on){ for (let i = 0; i < CN; i++){ const u = i / (CN - 1) * (N - 1), [y, z] = at(lenOf(u), K0 + u, t); cur.put(i, xOf(u), y, z); } cur.done(1, 0, .001); } };
+    const near = (a, d) => Math.abs(f - a) < d;
+    S.after = (c, pw) => { const k = pw / w; c.save(); c.scale(k, k); const waves = 14 * Math.min(f, 1 - f);
+      const s = near(0, .014) || near(1, .014) ? '15個が、そろって動く' : near(.5, .022) ? '1つおきに、2列に分かれる' : near(1 / 3, .014) || near(2 / 3, .014) ? '2つおきに、3本の波が並ぶ' : near(.25, .011) || near(.75, .011) ? '3つおきに、4本の波が並ぶ' : waves < 2.6 ? (f < .5 ? 'ずれが広がり、1本の波になる' : '波がほどけて、そろっていく') : waves < 3.35 ? '波が細かくなる' : '入り乱れて見える';
+      say(c, nar, s, '#26231f'); c.font = `700 12px ${FONT}`; c.fillStyle = '#5b544b'; c.fillText('となりとのずれ ' + Math.round(360 * (f > .5 ? 1 - f : f)) + '°', nar ? 14 : 24, nar ? 36 : 50); c.restore(); };
+  }, { cam:[0, 6.8, 8.2], target:[0, .98, .2], fov:25, env:.42, sun:3.1, sunColor:0xfff4e6, sunAt:[-1.6, 9, 2.4], shadow:6, fit:1.95, still:3.2, bg:'#dfe3e3', label:'白い部屋につるした15個の色つきの玉が、1本の波の形になってゆれる', cls:'mx-s-string-pend' });
+    st = MX.panel(el, [['c', '線', ['玉だけ見る', '玉をつなぐ線を出す'], 0]]); return off; },
+  recipe:[['くり返し', '30秒で1周。いちばん長い振り子が25往復、となりは26往復…、いちばん短い物が39往復'], ['1往復の時間', '1.20秒〜0.77秒。本物の重さなら、長さ 約36cm〜15cm にあたる'], ['ゆれの角度', '手前と奥へ約34°ずつ。玉どうしの間かくは 0.5（玉の直径 0.4）'], ['見え方', 'となりとのずれが 180°で2列、120°で3本、90°で4本の波に見える'], ['色', '床 #e8ecec・背景 #dfe3e3・玉は長い順に 黒紫 #3d0f2c → 紅 #ae1a35 → 朱 #ee5a28 → 山吹 #f8bd3c']],
+  reduce:'1本の波が2つほど並んだ瞬間の1枚で止めます。',
+  prompt:`長さのちがう15個の振り子が、波になったり分かれたりして、30秒でまたそろう「振り子の列」を three.js で作ってください。
+・場所は白い展示室。床 #e8ecec と背景 #dfe3e3 をぼかして、つなぎ目を見せない。玉はつやのある陶器の質感で、長い方から 黒紫 #3d0f2c → 紅 #ae1a35 → 朱 #ee5a28 → 山吹 #f8bd3c へ少しずつ変える。
+・梁は黒い鉄の丸棒1本。糸の長さに合わせてゆるく曲げ、どの玉も同じ高さで休むようにする。これで、ずれだけがきれいな波に見える。
+・玉は梁に沿って左右に並べ、手前と奥へゆらす。ななめ上（約40°）から見下ろし、上からの光で床に影を落とす。影の列が、真上から見た波の形になる。
+・動き：i番目（0〜14）は30秒でちょうど (25+i) 往復する。角度 = 約34°×cos(2π(25+i)t÷30)。全部を同じ側から同時に放し、個別の動きは加えない。糸の長さは 1往復の時間の2乗に比例させる。
+・糸は1個につき2本のV字にして、ねじれずにゆれる形にする。
+・左上に、今の見え方を1行で出す。時刻の表ではなく、となりとのずれの角度から決める：0°＝そろう、180°＝2列、120°＝3本、90°＝4本。
+・「玉をつなぐ線を出す」を押すと、玉のあいだも同じ式で計算した1本の線を重ね、分かれて見える時も1本の細かい波だと分かるようにする。
+・スマホの幅では、列の短い方の端から見る向きに変え、奥へ並んだ玉がヘビのようにうねる構図にする。`,
+  code:`const LOOP = 30, COUNT = 15;
+balls.forEach((ball, i) => {
+  const swings = 25 + i;                     // 30秒の往復の数。となりは1回だけ多い
+  const period = LOOP / swings;
+  const len = 9.81 * (period / (2 * Math.PI)) ** 2 * scale;  // 長さは時間の2乗
+  const a = .6 * Math.cos(2 * Math.PI * swings * t / LOOP);
+  // つるす高さは low + len。どの玉も、休む高さは low でそろう
+  ball.position.set(i * gap, low + (1 - Math.cos(a)) * len, Math.sin(a) * len);
+});
+const shift = 360 * (t % LOOP) / LOOP;       // となりとのずれ。180°なら2列に見える` });
+
 TABS.push({ id:'string', label:'弦と振動', icon:'〰',
   intro:'張った物、つるした物、たたいた物のゆれを集めました。',
   sections:[{ title:'ゆれを見る', layout:'cards lg', items }] });

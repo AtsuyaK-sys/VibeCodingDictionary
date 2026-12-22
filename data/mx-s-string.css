@@ -1,4 +1,5 @@
 /* 波・弦・信号の動き表現集 — 弦と振動（mx-s-string 接頭辞） */
 @media (max-width:640px){
   .stage:has(> .stage-inner > .mx-s-string-tall){ --stage-h:520px !important; }
+  .stage:has(> .stage-inner > .mx-s-string-pend){ --stage-h:520px !important; }
 }
