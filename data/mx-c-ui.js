@@ -455,6 +455,133 @@ const limit = hours(today) > 8 ? .6 : 1.6;
 const timer = setInterval(() => { if (!toppleOne(limit)) clearInterval(timer); }, 50);` };
 NOTE.dune = { source:[['砂丘のなだれの角度（約34度で崩れ、約32度で落ち着く。Pelletier ほか 2015）', 'https://openaccess.city.ac.uk/id/eprint/12538/9/Pelletier_et_al-2015-Journal_of_Geophysical_Research-_Earth_Surface_(published)-2-25.pdf']], checked:CK, verify:'急な坂までためて、ゆるい坂で止まる、という性質を借りました。角度の差は、見分けやすいように本物より大きく（約60度と約30度）しています。1日8時間は、見本のための仮の上限です。' };
 
+/* ================= 6. チョウゲンボウの頭 → 読んでいる行が動かない一覧 =================
+   風に向かって止まるチョウゲンボウは、翼と尾を動かし続けて、頭だけを空間の1点に置く。
+   ここでは「読んでいる行」を頭とみなす。行が増えても文字の大きさが変わっても、読んでいる行の位置を先に決め、ほかの行をそこから上と下へ並べる */
+const BOARD = [['19:12', '南門', '南門の案内板、あかりを付けました'], ['19:03', '本部', '迷子の子は、家の人と会えました'], ['19:14', '屋台', '3番の屋台、発電機の燃料を足しています'], ['19:07', '橋', '橋の上は、立ち止まらないよう声かけ中'],
+  ['19:10', '打ち上げ船', '19時25分に安全灯を赤に替えます。船の見張りは、2人から3人に増やしてください'],
+  ['19:11', '救護', '救護テントに、氷を10袋たのみます'], ['19:05', 'バス', 'シャトルバスは5分おくれています'], ['19:15', '東口', '東口の列が、駐輪場まで伸びました'], ['19:09', '本部', '風は毎秒4メートル。予定どおりです'], ['19:01', '西口', '西口のゴミ箱を2つ増やしました']];
+const COMING = [['19:16', '東口', '東口に、案内の人を2人回しました'], ['19:17', '橋', '橋の北がわ、流れが戻りました'], ['19:17', 'バス', 'バスの次の便は19時40分です'], ['19:18', '救護', '氷が届きました。ありがとうございます'], ['19:19', '屋台', '5番の屋台、飲み物が売り切れました'], ['19:20', '南門', '南門の列を2つに分けました'], ['19:21', '本部', '放送を、19時22分に入れます'], ['19:22', '西口', '西口は、落ち着いています']];
+const HOVER = `
+<div class="view"><ol></ol><i class="eye" aria-hidden="true"></i></div>
+<div class="side">
+  <p class="ttl">花火大会の連絡板<small>急ぐ順に並びます</small></p>
+  <label class="sw"><input type="checkbox" role="switch" checked><i aria-hidden="true"></i><span>読んでいる行を止める</span></label>
+  <div class="plot"><canvas aria-hidden="true"></canvas><p><b></b><span>読んでいる行のずれ</span></p></div>
+  <label class="size"><span>文字の大きさ</span><input type="range" min="90" max="140" step="5" value="100"><output>100%</output></label>
+  <button type="button" class="add">連絡を1件とどける</button>
+</div>`;
+function hover(el){ return app(el, 'hover', '花火大会の連絡板', '行を選んで上下の矢印キーで移れます。連絡が増えても、選んだ行は動きません。', HOVER, (S) => {
+  const view = $(S.box, '.view'), ol = $(view, 'ol'), eye = $(view, '.eye'), sw = $(S.box, '.sw input'), rg = $(S.box, '.size input'), out = $(S.box, '.size output'), cv = $(S.box, '.plot canvas'), num = $(S.box, '.plot b'), addB = $(S.box, '.add'), H = view.clientHeight, small = S.box.clientWidth < 640; S.size(view, cv);
+  const PW = cv.clientWidth, PH = cv.clientHeight, g = canvas(cv, PW, PH), Y0 = H * (small ? .47 : .5), H1 = small ? 44 : 46, HA = small ? 122 : 116;
+  let rows = [], cur = null, size = 1, lock = true, ci = 0, off = 0, side = 0, tr = [], tick = 0, sway = 0; const offS = new MX.Spring(0, 2.4, .75);
+  function mk([t, w, s], isNew){ const li = document.createElement('li'); li.innerHTML = `<button type="button"><time>${t}</time><b>${w}</b><span>${s}</span></button>`; const r = { li, b:li.firstChild, sp:new MX.Spring(0, 3, .6), o:isNew ? 0 : 1, big:0, isNew, gone:false }; if (isNew) li.dataset.new = 1; r.b.onclick = () => choose(r); r.b.onkeydown = (e) => { const d = { ArrowDown:1, ArrowUp:-1 }[e.key]; if (!d) return; e.preventDefault(); const j = rows[rows.indexOf(r) + d]; if (j){ choose(j); j.b.focus({ preventScroll:true }); } }; return r; }
+  const tall = (r) => (H1 + (HA * (small ? 1 + Math.max(0, size - 1.2) * 1.2 : 1) - H1) * r.big) * size, hOf = (r) => tall(r) * r.o;
+  function choose(r, quiet){ if (cur === r) return; const y = r.sp.x; cur = r; rows.forEach(q => { q.b.tabIndex = q === r ? 0 : -1; if (q === r) q.b.setAttribute('aria-current', 'true'); else q.b.removeAttribute('aria-current'); const a = q.big, z = q === r ? 1 : 0; if (a !== z) S.go('big' + q.b.textContent, 260, (k) => { q.big = lerp(a, z, k); }, { ease:ease.outCubic }); });
+    if (!quiet){ offS.x = y - Y0; offS.v = 0; offS.to = 0; S.kick(); } }
+  function fill(){ rows.forEach(r => r.li.remove()); rows = BOARD.map(d => mk(d)); rows.forEach(r => ol.append(r.li)); ci = 0; cur = null; offS.x = offS.to = offS.v = 0; tr = []; sway = 0; choose(rows[4], true); rows.forEach(r => { r.big = r === cur ? 1 : 0; S.stop('big' + r.b.textContent); }); place(true); }
+  // 読んでいる行の中心を先に決め、上の行は下から上へ、下の行は上から下へ積む
+  function place(hard){ const i = rows.indexOf(cur); let y = Y0 + offS.x - hOf(cur) / 2; const set = (r, v, d) => { r.sp.to = v; r.sp.hz = Math.max(1.5, 4.4 - d * .75); if (hard){ r.sp.x = v; r.sp.v = 0; } }; for (let j = i - 1; j >= 0; j--){ const h = hOf(rows[j]); set(rows[j], y - h / 2, i - j); y -= h; } y = Y0 + offS.x + hOf(cur) / 2; for (let j = i + 1; j < rows.length; j++){ const h = hOf(rows[j]); set(rows[j], y + h / 2, j - i); y += h; } cur.sp.x = cur.sp.to = Y0 + offS.x; cur.sp.v = 0; }
+  function arrive(){ const d = COMING[ci++ % COMING.length], r = mk(d, true), i = rows.indexOf(cur), up = !lock || (side++ % 3 !== 2), at = up ? Math.max(0, i - (side % 2)) : i + 1, ref = rows[at] || rows[rows.length - 1]; r.b.tabIndex = -1; r.sp.x = up ? (rows[at] === cur ? cur.sp.x - hOf(cur) / 2 : ref.sp.x) : cur.sp.x + hOf(cur) / 2; ol.insertBefore(r.li, rows[at] ? rows[at].li : null); rows.splice(at, 0, r); const grow = H1 * size;
+    const o0 = offS.to; S.go('in' + ci, 420, (k) => { r.o = k; if (!lock && up){ offS.x = offS.to = o0 + grow * k; } }, { ease:ease.outCubic, done(){ S.after('old' + ci, 4200, () => { delete r.li.dataset.new; }); } }); sway += up ? -1 : 1;
+    while (rows.length > 15){ const z = rows.indexOf(cur) > rows.length / 2 ? rows.shift() : rows.pop(); if (z === cur){ rows.push(z); break; } z.li.remove(); }
+    S.say(`${d[1]}から新しい連絡です。${d[2]}`); S.kick(); }
+  sw.onchange = () => { lock = sw.checked; if (lock){ const v = offS.x; offS.to = 0; offS.x = v; } S.say(lock ? '読んでいる行を止めます。' : 'ふつうの一覧にしました。上に連絡が増えると、読んでいる行が下がります。'); S.kick(); };
+  rg.oninput = () => { const s0 = size, s1 = rg.value / 100, i = rows.indexOf(cur); out.textContent = rg.value + '%'; size = s1; if (!lock) offS.x = offS.to = offS.to + i * H1 * (s1 - s0) + HA * (s1 - s0) / 2; sway += (s1 - s0) * 6; S.box.style.setProperty('--sz', s1); if (S.rm){ place(true); S.paint(); } };
+  addB.onclick = arrive;
+  let near = 0;
+  S.sim = (dt) => { offS.step(dt); place(S.rm); let mv = Math.abs(offS.v) + Math.abs(offS.x - offS.to) > .3; near = 0; const i = rows.indexOf(cur); rows.forEach((r, j) => { if (r === cur) return; r.sp.step(dt); if (Math.abs(j - i) <= 3) near += r.sp.x - r.sp.to; if (Math.abs(r.sp.v) > .6) mv = true; }); if ((tick += dt) >= 1 / 30){ tick = 0; tr.push([near / 6, cur.sp.x - Y0]); if (tr.length > 150) tr.shift(); } return mv; };
+  S.draw = () => { rows.forEach(r => { const h = tall(r); r.li.style.height = h + 'px'; r.li.style.transform = `translateY(${r.sp.x - h / 2}px)`; r.li.style.opacity = clamp(r.o * 2 - .8); r.li.style.visibility = r.sp.x < -h || r.sp.x > H + h ? 'hidden' : ''; if (r === cur) r.li.dataset.cur = 1; else delete r.li.dataset.cur; }); eye.style.transform = `translateY(${Y0}px)`; eye.style.height = HA * size + 'px'; eye.style.marginTop = -HA * size / 2 + 'px';
+    const d = Math.round(cur.sp.x - Y0); num.textContent = `${d > 0 ? '+' : ''}${d} px`; num.dataset.s = Math.abs(d) > 2 ? 'ng' : '';
+    g.clearRect(0, 0, PW, PH); const m = PH * .5, X = (i) => PW - 6 - (tr.length - 1 - i) * (PW - 6) / 150, ln = (f, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.lineJoin = 'round'; g.beginPath(); tr.forEach((q, i) => g.lineTo(X(i), clamp(f(q), 4, PH - 4))); g.stroke(); }; g.strokeStyle = 'rgba(20,20,20,.25)'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, m); g.lineTo(PW, m); g.stroke(); ln(q => m + q[0] * 1.5, 1.6, '#555'); ln(q => m + q[1] * .3, 7, '#111'); ln(q => m + q[1] * .3, 4, '#ffd400'); };
+  fill(); S.reset = () => { sw.checked = lock = true; size = 1; rg.value = 100; out.textContent = '100%'; S.box.style.setProperty('--sz', 1); fill(); };
+  const zoom = (a, b) => () => S.go('zoom', 700, (k) => { rg.value = lerp(a, b, k); rg.oninput(); });
+  S.auto = [[.01, S.reset], [.5, () => S.tap(addB, arrive)], [1.7, arrive], [2.6, arrive], [3.5, arrive], [4.7, zoom(100, 125)], [6.2, zoom(125, 100)], [7.4, () => S.tap($(S.box, '.sw i'), () => { sw.checked = false; sw.onchange(); })], [8.6, arrive], [9.6, arrive], [10.6, arrive], [13, () => S.tap($(S.box, '.sw i'), () => { sw.checked = true; sw.onchange(); })], [14.6, arrive]]; S.period = 16.5;
+}); }
+IT.hover = { name:'読んでいる行だけ動かない連絡板', en:'Head-still live board', wide:true, h:430, init:hover, tags:['一覧', '更新', '新着', 'チョウゲンボウ'],
+  desc:'新しい連絡が次々に割りこんでも、文字の大きさを変えても、黄色の「読んでいる行」だけは画面の同じ所から動きません。ほかの行が、近い行から順に上と下へよけます。もとは、風の中で羽ばたきもせずに浮かび、体を動かし続けて頭だけを1点に止めるチョウゲンボウです。スイッチを切ると、ふつうの一覧のように読んでいる行が押し下げられ、ずれが赤い数字で出ます。会話・速報・共同編集の画面のように、読む間に中身が増える所に合います。',
+  recipe:[['決める順番', '読んでいる行の中心を先に置き、上の行は下から上へ、下の行は上から下へ積む'], ['すき間が開く', '0.42秒'], ['ほかの行', 'ばね。となりの行は1秒3.7回、遠い行ほどゆっくり（最低1.5回）。減衰0.6'], ['新しい行', '左に黒い帯と灰色の地を4.2秒だけ付ける'], ['グラフ', '太い黄色＝読んでいる行、細い灰色＝まわりの行のゆれ。5秒ぶん'], ['止めない時', '1件ごとに46px（せまい画面は44px）下がる。もう一度入れると、行き過ぎずに元の位置へ戻る']],
+  reduce:'ほかの行も、よける動きなしで新しい並びにすぐ替わります。読んでいる行が動かないことは同じです。',
+  prompt:'花火大会の運営が見る、連絡の一覧を作ってください。白地に黒の太いゴシックと罫線、強い色は信号の黄 #ffd400 だけ。左に一覧、右に幅300pxの操作（見出し、「読んでいる行を止める」のスイッチ、小さなグラフ、ずれの数字、文字の大きさのつまみ、「連絡を1件とどける」ボタン）を置きます。一覧の行は本物のボタンで、高さ46px。選んだ1行だけは高さ116pxで黄色に塗り、文を1.5倍の太字で全部見せ、aria-current を付けます。左右のふちに、目の高さを示す黒い三角を固定します。並べ方：①読んでいる行の中心を、いつも画面のまん中（三角の高さ）に置く。②その上の行は、読んでいる行の上はしから上へ順に積む。③下の行は、下はしから下へ順に積む。④新しい連絡が割りこむ時は、その行の高さを0.42秒で0から46pxへ増やし、②③を計算し直す。ほかの行はばね（減衰0.6、近い行は速く、遠い行ほどゆっくり）で新しい位置へよける。読んでいる行にはばねを使わず、1pxも動かさない。⑤文字を90〜140%に変えた時も、同じ計算をする。スイッチを切ったら、上に増えた分だけ読んでいる行を下げ、「+46 px」のように赤で出します。グラフには、読んでいる行の位置を太い黄色の線、まわりの行のゆれを細い灰色の線でえがきます。上下の矢印キーでとなりの行へ移れるようにし、新しい連絡は aria-live で控えめに読み上げてください。',
+  code:`// 読んでいる行（頭）を先に決めて、ほかの行（体）を上下へ積む
+function layout(){
+  const i = rows.indexOf(reading);
+  let y = eyeY - reading.height / 2;
+  for (let j = i - 1; j >= 0; j--){ y -= rows[j].height; rows[j].target = y; }
+  y = eyeY + reading.height / 2;
+  for (let j = i + 1; j < rows.length; j++){ rows[j].target = y; y += rows[j].height; }
+  reading.y = reading.target = eyeY - reading.height / 2;   // ばねを通さない
+}
+// 本物のスクロールする一覧なら、増えた高さの分だけ、同じ瞬間に巻く
+const before = reading.offsetTop;
+list.insertBefore(newRow, target);
+list.scrollTop += reading.offsetTop - before;` };
+NOTE.hover = { source:[['風の中のチョウゲンボウの研究（RMIT大学、2024年）：頭のずれは5mm未満', 'https://rmit.edu.au/news/all-news/2024/august/kestrel-flight'], ['overflow-anchor（MDN）：スクロール位置を保つブラウザの機能', 'https://developer.mozilla.org/ja/docs/Web/CSS/overflow-anchor']], checked:CK, verify:'体を動かして頭を止める、という考え方を借りました。時間・ばねの強さは、見本のために決めた値です。連絡の内容は架空です。' };
+
+/* ================= 7. ひまわりの種の並び → 合う色が中心へ集まるしぼり込み =================
+   n番目を 137.5度 × n の向き、中心から √(それまでの面積の合計) の所に置く。大きさがまざっても、個数が変わっても、すき間なく円に収まる */
+const YARN = (() => {
+  const GA = 137.50776 * RAD, L = [], hues = [[2, '赤'], [22, '赤'], [40, '黄'], [54, '黄'], [82, '緑'], [130, '緑'], [165, '緑'], [195, '青'], [214, '青'], [236, '青'], [276, '紫'], [325, '紫']], tone = ['生成り', 'ごく淡い', '淡い', 'やわらかい', '明るい', 'あざやかな', '濃い', 'くすんだ', '深い', '沈んだ', '暗い', '墨の'];
+  const li = [92, 87, 80, 72, 63, 54, 47, 42, 36, 30, 24, 17], sa = [14, 46, 56, 60, 66, 74, 68, 36, 52, 34, 40, 14];
+  const hex = (h, s, l) => { s /= 100; l /= 100; const f = (n) => { const k = (n + h / 30) % 12; return Math.round(255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); }; return '#' + [f(0), f(8), f(4)].map(v => v.toString(16).padStart(2, '0')).join(''); };
+  for (let k = 0; k < 12; k++){ const ring = [...Array(12).keys()].map(i => ({ n:k * 12 + i, a:MX.mod((k * 12 + i) * GA, TAU) })).sort((a, b) => a.a - b.a); ring.forEach((q, h) => { const [H, g] = hues[h], y = h === 2 || h === 3; L[q.n] = { hex:hex(H, sa[k], Math.min(95, li[k] + (y ? 5 : 0))), g:k === 0 || k === 11 ? '白・墨' : g, name:`${tone[k]}${['赤', '朱', '橙', '黄', '若草', '緑', '青緑', '水色', '青', '藍', '紫', '赤紫'][h]}`, k }; }); }
+  const r = rng(12); L.forEach((c, i) => { c.id = i; c.no = String(101 + i); c.stock = r() > .3; }); return L; })();
+const FAM = ['すべて', '赤', '黄', '緑', '青', '紫', '白・墨'];
+const SEEDS = `
+<div class="disc"><canvas aria-hidden="true"></canvas></div>
+<div class="side">
+  <p class="ttl">糸の色見本</p>
+  <p class="cnt"><b></b>色</p>
+  <div class="fam" role="radiogroup" aria-label="色のなかま">${FAM.map(f => `<button type="button" role="radio">${f}</button>`).join('')}</div>
+  <label class="stk"><input type="checkbox"><span>すぐ送れる色だけ</span></label>
+  <div class="sel"><i></i><p><b></b><span></span></p><button type="button" class="pv" aria-label="前の色">前</button><button type="button" class="nx" aria-label="次の色">次</button></div>
+</div>`;
+function seeds(el){ return app(el, 'seeds', '糸の色見本帳', '色のなかまは矢印キー、1色ずつは「前」「次」で見られます。糸を押しても選べます。', SEEDS, (S) => {
+  const disc = $(S.box, '.disc'), cv = $(disc, 'canvas'), W = Math.min(disc.clientWidth, disc.clientHeight), g = canvas(cv, W, W), dp = DPR(), R = W / 2 - 5, GA = 137.50776 * RAD, cnt = $(S.box, '.cnt b'), stk = $(S.box, '.stk input'), sel = $(S.box, '.sel'); S.size(disc);
+  const SP = Math.min(64, Math.ceil(W * .17)), ball = YARN.map((c, i) => layer(SP, SP, (q) => {   // 糸玉：同じ向きの糸の束を、向きを変えて3回重ねる
+    const r = SP / 2 - 1, R1 = rng(i + 9), dk = mix(c.hex, '#000000', .3), lt = mix(c.hex, '#ffffff', .3); q.translate(SP / 2, SP / 2); q.beginPath(); q.arc(0, 0, r, 0, TAU); q.fillStyle = mix(c.hex, '#000000', .16); q.fill(); q.clip(); const a0 = R1() * TAU;
+    for (let p = 0; p < 3; p++){ q.save(); q.rotate(a0 + p * 1.15); q.beginPath(); q.ellipse(0, (p - 1) * r * .32, r * 1.05, r * (p === 1 ? .62 : .72), 0, 0, TAU); q.clip(); q.fillStyle = c.hex; q.fillRect(-r, -r, r * 2, r * 2); for (let y = -r; y < r; y += SP * .062){ q.strokeStyle = (Math.round(y / (SP * .062)) & 1) ? dk : lt; q.globalAlpha = .55; q.lineWidth = SP * .02; q.beginPath(); q.moveTo(-r, y); q.quadraticCurveTo(0, y + r * .5, r, y); q.stroke(); } q.restore(); }
+    const G = q.createRadialGradient(-r * .35, -r * .4, r * .1, 0, 0, r); G.addColorStop(0, 'rgba(255,255,255,.24)'); G.addColorStop(.55, 'rgba(255,255,255,0)'); G.addColorStop(1, 'rgba(0,0,0,.34)'); q.fillStyle = G; q.fillRect(-r, -r, r * 2, r * 2); }));
+  const P = YARN.map(() => ({ r:0, a:0, s:0, r0:0, a0:0, s0:0, r1:0, a1:0, s1:0, d:0, ds:0 })); let fam = 0, only = false, hit = [], cur = 0, tick = 0;
+  const fits = (c) => (fam === 0 || c.g === FAM[fam]) && (!only || c.stock);
+  function plan(first){
+    hit = YARN.filter(fits); const rest = YARN.filter(c => !fits(c)), w = (c) => fits(c) ? 1 : .4, all = hit.concat(rest), sum = all.reduce((a, c) => a + w(c) ** 2, 0), k = R / (Math.sqrt(sum) + (rest.length ? .38 : .9)), nH = hit.length, rH = k * Math.sqrt(Math.max(1, nH)); let A = 0;
+    all.forEach((c, n) => { const s = w(c), p = P[c.id]; A += s * s; const r1 = k * Math.sqrt(A - s * s * .5), a1 = n * GA; Object.assign(p, { r0:p.r, a0:p.a, s0:p.s, r1, s1:k * s * .93 }); let da = MX.mod(a1 - p.a + Math.PI, TAU) - Math.PI; p.a1 = p.a + da; if (first){ p.r = r1; p.a = p.a1; p.s = p.s1; }
+      if (n < nH){ p.d = .16 + .3 * r1 / rH; p.ds = .72 + .62 * (1 - r1 / rH); } else { p.d = .16 * (1 - (n - nH) / rest.length); p.ds = 0; } p.hit = n < nH; });
+    cnt.textContent = hit.length; if (!hit.some(c => c.id === cur) && hit.length) cur = hit[0].id; show(); }
+  const T = 2;
+  function run(){ plan(); S.go('mv', T * 1000, (_, u) => { const t = u * T; P.forEach(p => { const k = ease.inOutCubic(clamp((t - p.d) / .75)); p.r = lerp(p.r0, p.r1, k); p.a = lerp(p.a0, p.a1, k); if (p.hit){ const small = Math.min(p.s0, p.s1), g1 = clamp((t - p.ds) / .42); p.s = g1 > 0 ? lerp(small, p.s1, ease.outBack(g1, 1.4)) : lerp(p.s0, small, clamp(t / .3)); } else p.s = lerp(p.s0, p.s1, ease.outCubic(clamp(t / .5))); }); }, { ease:ease.linear }); S.say(`${FAM[fam] === 'すべて' ? 'すべての色' : FAM[fam] + 'のなかま'}${only ? 'で、すぐ送れる色' : ''}は、${hit.length}色です。`); S.kick(); }
+  function show(){ const c = YARN[cur]; $(sel, 'i').style.background = c.hex; $(sel, 'b').textContent = c.name; $(sel, 'span').textContent = `${c.no}番　${c.stock ? 'すぐ送れます' : '10日で染めます'}`; }
+  const pick = (id) => { cur = id; show(); S.go('ring', 320, () => {}); S.say(`${YARN[id].no}番、${YARN[id].name}。${YARN[id].stock ? 'すぐ送れます。' : '10日で染めます。'}`); if (S.rm) S.paint(); }, step = (d) => { if (!hit.length) return; const i = hit.findIndex(c => c.id === cur); pick(hit[(i + d + hit.length) % hit.length].id); };
+  const rb = $$(S.box, '[role=radio]'), mark = rove(rb, 'aria-checked', (i) => { fam = i; mark(i); run(); }); stk.onchange = () => { only = stk.checked; run(); }; $(sel, '.pv').onclick = () => step(-1); $(sel, '.nx').onclick = () => step(1);
+  cv.onclick = (e) => { const b = cv.getBoundingClientRect(), x = (e.clientX - b.left) * W / b.width - W / 2, y = (e.clientY - b.top) * W / b.height - W / 2; let best = -1, bd = 1e9; P.forEach((p, i) => { const d = Math.hypot(Math.cos(p.a) * p.r - x, Math.sin(p.a) * p.r - y) - p.s; if (d < bd){ bd = d; best = i; } }); if (bd < 5) pick(best); };
+  S.draw = () => { g.clearRect(0, 0, W, W); g.save(); g.translate(W / 2, W / 2); const one = (p, i) => { const s = Math.max(.5, p.s), x = Math.cos(p.a) * p.r, y = Math.sin(p.a) * p.r; g.drawImage(ball[i], x - s, y - s, s * 2, s * 2); };
+    g.globalAlpha = .72; P.forEach((p, i) => { if (!p.hit) one(p, i); }); g.globalAlpha = 1; P.forEach((p, i) => { if (p.hit) one(p, i); }); const p = P[cur], x = Math.cos(p.a) * p.r, y = Math.sin(p.a) * p.r; if (p.hit){ g.lineWidth = 5; g.strokeStyle = '#fff'; g.beginPath(); g.arc(x, y, p.s + 1.5, 0, TAU); g.stroke(); g.lineWidth = 2.5; g.strokeStyle = '#161616'; g.beginPath(); g.arc(x, y, p.s + 3.5, 0, TAU); g.stroke(); } g.restore(); };
+  mark(0); cur = 70; plan(true); S.reset = () => { fam = 0; only = stk.checked = false; mark(0); run(); };
+  const tapF = (i) => () => S.tap(rb[i], () => rb[i].onclick());
+  S.auto = [[.7, tapF(4)], [4.6, () => S.tap($(S.box, '.stk span'), () => { stk.checked = true; stk.onchange(); }, { x:.1 })], [8, () => S.tap($(sel, '.nx'), () => step(1))], [9, () => S.tap($(sel, '.nx'), () => step(1))], [10.4, tapF(2)], [14, () => { stk.checked = false; only = false; }], [14.01, tapF(0)]]; S.period = 18;
+}); }
+IT.seeds = { name:'合う色が中心へ集まる糸の見本帳', en:'Sunflower filter palette', wide:true, h:430, init:seeds, tags:['しぼり込み', '並べる', '色見本', 'ひまわり'],
+  desc:'144色の糸玉が、ひまわりの種と同じ並びで円に収まっています。条件を選ぶと、合わない糸は外のふちへ小さくよけ、合う糸だけが中心へ集まって大きくなります。何個残っても、すき間のない円に並び直すのが見どころです。ひまわりの種は、137.5度ずつ向きを変えて並ぶので、数が増えてもかたよりません。色・写真・商品のように、一覧の全体を見せたまま、しぼり込みたい場面に合います。',
+  recipe:[['並び', 'n番目の向き ＝ 137.5度 × n、中心からの距離 ＝ √（それまでの大きさの2乗の合計）'], ['大きさ', '合う糸を1とすると、合わない糸は0.4'], ['よける', '0.5秒で小さくなり、0.75秒で外のふちへ'], ['集まる', '0.16〜0.46秒おくれて中心へ。向きと距離で動かすので、弧をえがく'], ['ふくらむ', '着いた後、外の輪から中心へ順に、0.42秒ずつ。少し大きくなりすぎて戻る'], ['はじめの色', '向きが色あい（12色）、中心からの距離がこさ（12段）']],
+  reduce:'糸は動かず、しぼり込んだ後の並びにすぐ替わります。',
+  prompt:'手芸店の、糸144色の見本帳を作ってください。地は灰白 #eceae5、文字は墨 #161616、見出しは明朝、残りの色数は大きな数字。左に直径380pxの円、右に「すべて・赤・黄・緑・青・紫・白と墨」の選択（ラジオボタン）、「すぐ送れる色だけ」のチェック、選んだ1色の見本・名前・番号と「前」「次」のボタンを置きます。糸は、同じ向きの細い筋を3つの向きに重ねた糸玉で、1色ずつ先に別の Canvas へ描いておきます。並べ方：順番 n の糸を、向き 137.50776度×n、中心からの距離 k×√(それまでの糸の大きさの2乗の合計) に置き、いちばん外の糸が円のふちに届くように k を決めます。はじめは、中心が淡い色、外が濃い色、向きに沿って赤→黄→緑→青→紫と回るように色を割り当てます。条件を選んだら、合う糸を先、合わない糸を後にして番号を付け直し、大きさは合う糸を1、合わない糸を0.4（72%の濃さ）にして、同じ式で並べ直します。動きの順は、①合わない糸が0.5秒で小さくなりながら外へ ②合う糸が0.16〜0.46秒おくれて、0.75秒で中心へ（まっすぐではなく、向きと距離を別々に動かして弧をえがく）③着いた糸を、外の輪から中心へ順に0.42秒でふくらませ、少し行き過ぎて戻す。全部で2秒以内。色数の数字はすぐ替え、「青のなかまは、30色です」と読み上げます。糸を押しても、前・次のボタンでも1色を選べ、選んだ糸に白と黒の二重の輪を付けます。動きを減らす設定では、並びだけをすぐ替えてください。',
+  code:`const GOLDEN = 137.50776 * Math.PI / 180;
+function place(list, R){                       // list は「合う物 → 合わない物」の順
+  const size = (c) => c.match ? 1 : .4;
+  const total = list.reduce((a, c) => a + size(c) ** 2, 0);
+  const k = R / (Math.sqrt(total) + .4);       // 最後の1つが、円のふちに届く
+  let area = 0;
+  list.forEach((c, n) => {
+    const s = size(c); area += s * s;
+    c.angle  = n * GOLDEN;
+    c.radius = k * Math.sqrt(area - s * s / 2);  // 面積の分だけ外へ
+    c.draw   = k * s * .93;
+  });
+}
+place([...all.filter(ok), ...all.filter(c => !ok(c))], 185);` };
+NOTE.seeds = { source:[['ひまわりの頭花の並び（137.5度と √n。The Algorithmic Beauty of Plants 第4章）', 'https://www.algorithmicbotany.org/papers/abop/abop-ch4.pdf'], ['ひまわりの小花は外の輪から咲く（Marshall ほか 2023）', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9977281']], checked:CK, verify:'137.5度の並べ方と、外の輪から順に開くことを借りました。大きさのちがう物をまぜる計算は、見本のために足した物です。糸の色・番号・在庫は架空です。' };
+
 /* ---- 登録 ---- */
 const pick = (...k) => k.filter(x => IT[x]).map(x => IT[x]);
 TABS.push({ id:'ui', label:'UIに生かす', icon:'▣', intro:'ほかのタブで見た動きを、待つ・確かめる・並べる・知らせるなどの<b>画面の用事</b>に合わせて作り直しました。それぞれの説明に、もとの生き物や自然と、なぜその場面に合うかを書いています。どれも、触ると自動の実演が止まり、マウス・指・キーボードで操作できます。店・施設の名前や数値は、すべて架空です。', sections:[
