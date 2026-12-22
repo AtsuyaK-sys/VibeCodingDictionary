@@ -274,6 +274,70 @@ for (let i = 0; i <= 40 * 22; i++){                           // らせんは1�
   (Math.sin(turn) >= 0 ? back : front).lineTo(...ringPoint(at, turn));
 }` });
 
+/* ---------- 5. 鎖の噴水（3D・土壁と真ちゅう） ---------- 1単位 = 10cm。鎖の1粒ずつを、弧の長さで並べて流す */
+items.push({ name:'鎖の噴水：引かれた鎖が、ふちより高く跳ぶ', en:'Chain Fountain', h:460, wide:true, tags:['3D', '鎖', '流れる形', 'なめらか'],
+  desc:'コップに入れた玉の鎖を外へたらすと、鎖は自分の重さで流れ出し、<b>ふちをこえるのではなく、空中へ弧をえがいて跳び上がります</b>。粒は流れていくのに、弧の形はほとんどその場に残ります。台を高くするほど弧も高くなり、その高さは落ちる距離の約14%です。「中身は入れ替わるのに、形は保たれる」動きは、流れつづけるデータや列の見せ方に使えます。',
+  init:(el) => { let st; const off = MX.view3(el, (S) => {
+    const { T, w, h } = S, nar = w < 600, SP = .165, BR = .058, RIM = 1.32, PILE = .72, SLOW = 12, NMAX = 330, HEAP = 250, YB = -2.6;
+    S.sun.shadow.mapSize.set(2048, 2048); S.sun.shadow.radius = 3; if (nar){ S.cam.position.set(.5, 2.0, 12.4); S.cam.lookAt(.5, 2.2, 0); S.cam.fov = 33; S.cam.updateProjectionMatrix(); }
+    const wallC = sprite(512, 512, 1, (c) => { c.fillStyle = '#d79c86'; c.fillRect(0, 0, 512, 512); const R = rng(9); for (let i = 0; i < 5200; i++){ c.fillStyle = R() < .5 ? `rgba(255,226,206,${R() * .05})` : `rgba(120,56,38,${R() * .045})`; const r = 2 + R() * 12, x = R() * 512, y = R() * 512, a = .1 + R() * .5; for (const X of [x - 512, x, x + 512]) for (const Y of [y - 512, y, y + 512]){ if (X < -14 || X > 526 || Y < -14 || Y > 526) continue; c.beginPath(); c.ellipse(X, Y, r, r * .28, a, 0, TAU); c.fill(); } } });
+    const wt = new T.CanvasTexture(wallC); wt.colorSpace = T.SRGBColorSpace; wt.wrapS = wt.wrapT = T.RepeatWrapping; wt.repeat.set(6, 4); const wall = S.add(new T.PlaneGeometry(48, 32), new T.MeshStandardMaterial({ map:wt, roughness:.95 })); wall.position.set(0, 0, -1.15); wall.castShadow = false;
+    // 壁の物差し：台が上がると、下へ流れる
+    const RL = sprite(150, 3000, 1, (c) => { c.fillStyle = '#6d2f1f'; c.font = `900 44px ${FONT}`; c.textBaseline = 'middle'; for (let i = 0; i <= 60; i++){ const y = 3000 - i * 50; c.fillRect(0, y - 2, i % 10 ? (i % 2 ? 16 : 28) : 54, 4); if (i % 10 === 0 && i) c.fillText((i / 20).toFixed(1), 64, y); } });
+    const rt = new T.CanvasTexture(RL); rt.colorSpace = T.SRGBColorSpace; const RX = nar ? 1.4 : 2.35, rul = S.add(new T.PlaneGeometry(1.5, 30), new T.MeshStandardMaterial({ map:rt, transparent:true, roughness:.95 })); rul.castShadow = false;
+    const railM = S.mat('#3c2a26', .5, .4), rails = S.group(), slots = new T.InstancedMesh(new T.BoxGeometry(.07, .22, .02), S.mat('#120a08', .9), 160), M = new T.Matrix4(); for (const s of [0, 1]){ const r = S.box3(.24, 40, .1, railM, .03, rails); r.position.set(s ? .35 : -1.85, 0, -1.08); } for (let i = 0; i < 160; i++) slots.setMatrixAt(i, M.makeTranslation(i % 2 ? .35 : -1.85, (i >> 1) * .5 - 20, -1.02)); rails.add(slots);
+    // 台：厚い板と受け金具
+    const sh = S.box3(3.5, .2, 2.0, S.mat('#5b3626', .6), .05); sh.position.set(-.85, -.1, -.1); for (const x of [-1.85, .35]){ const b = S.box3(.1, .7, .1, railM, .02); b.position.set(x, -.52, -.95); const c = S.box3(.08, .1, 1.3, railM, .02); c.position.set(x, -.3, -.42); c.rotation.x = -.36; }
+    // ガラスのコップ
+    const gl = new T.MeshPhysicalMaterial({ color:0xf4fbf6, transparent:true, opacity:.2, roughness:.04, clearcoat:1, side:T.DoubleSide, depthWrite:false }), prof = [[0, .06], [.5, .06], [.56, .12], [.58, RIM - .06], [.63, RIM]].map(([x, y]) => new T.Vector2(x, y)), cup = S.add(new T.LatheGeometry(prof, 64), gl); cup.castShadow = false; cup.renderOrder = 3; const lip = S.add(new T.TorusGeometry(.62, .022, 10, 64), new T.MeshPhysicalMaterial({ color:0xffffff, transparent:true, opacity:.62, roughness:.05, clearcoat:1 })); lip.rotation.x = PI / 2; lip.position.y = RIM; lip.renderOrder = 4; lip.castShadow = false; const base = S.cyl(.55, .1, new T.MeshPhysicalMaterial({ color:0xeaf7f0, transparent:true, opacity:.42, roughness:.05, clearcoat:1 }), 48); base.position.y = .06; base.renderOrder = 2;
+    const brass = new T.MeshStandardMaterial({ color:0xe2a83c, roughness:.24, metalness:.92 }), ball = new T.InstancedMesh(new T.SphereGeometry(BR, 14, 10), brass, NMAX + HEAP), rod = new T.InstancedMesh(new T.CylinderGeometry(.017, .017, 1, 6), brass, NMAX); for (const m of [ball, rod]){ m.castShadow = m.receiveShadow = true; m.frustumCulled = false; S.scene.add(m); }
+    const R = rng(12), hp = []; for (let i = 0; i < HEAP; i++){ const a = i * .42 + noise(i * .05) * 3, r = .2 + .28 * Math.abs(noise(i * .09, 3)) + .06 * R(); hp.push([Math.cos(a) * r * 1.02, .16 + (PILE - .2) * i / HEAP, Math.sin(a) * r * 1.02]); }
+    let H1 = 1.35, h2 = .14 * 13.5, lp = 40, flow = 4, time = 0, vH = 0; const LOOP = 15;
+    const target = (t) => !st || !st.m ? lerp(.8, 2.1, .5 - .5 * Math.cos(TAU * (t / LOOP + .16))) : st.m === 1 ? .8 : 2.1;
+    S.sim = (dt, t) => { const a = target(t), H0 = H1; H1 += clamp((a - H1) * 2.4, -.75, .75) * dt; vH = (H1 - H0) / dt; const want = .14 * H1 * 10; h2 += (want - h2) * (1 - Math.exp(-dt * 2.2)); flow = Math.sqrt(9.8 * H1 / .86) * 10 / SLOW; lp += flow * dt; };
+    const q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), v = new T.Vector3(), p0 = new T.Vector3(), one = new T.Vector3(1, 1, 1), sc = new T.Vector3(), pt = [0, 0, 0];
+    hp.forEach((p, i) => ball.setMatrixAt(NMAX + i, M.makeTranslation(p[0], p[1], p[2])));
+    const rest = (l, below) => { const a = l / .31 + 1.2 * noise(l * .11), r = .3 + .13 * noise(l * .23, 7); return [Math.cos(a) * r, PILE - below * .02 + .03 * noise(l * .7, 2), Math.sin(a) * r]; };
+    S.frame = (dt, t) => {
+      const yT = RIM + h2, Hl = yT - PILE, xl = .46 + .085 * h2; let a = .01, b = 6; for (let i = 0; i < 26; i++){ const d = (a + b) / 2; if (d * (Math.cosh(Math.min(60, xl / d)) - 1) > Hl) a = d; else b = d; } const d = b, sL = d * Math.sinh(xl / d), sR = Math.sqrt((yT - YB + d) ** 2 - d * d), pk = rest(lp, 0);
+      let n = 0, k0 = Math.floor((lp - sL - sR) / SP), first = true; const kE = Math.floor(lp / SP) + 44; k0 = Math.max(k0, kE - NMAX + 1);
+      for (let k = k0; k <= kE; k++){ const l = k * SP, e = lp - l; let x, y, z; if (e < 0) [x, y, z] = rest(l, -e); else { const s = e - sL, m = sm(0, 1.6, e) * (.35 + .65 * Math.exp(-Math.max(0, s) * .16)); x = xl + d * Math.asinh(s / d); y = yT + d - Math.sqrt(d * d + s * s); z = 0;
+          const near = Math.exp(-e * 1.15); x += pk[0] * near; z += pk[2] * near; // つまみ上げる所は、山の上をぐるぐる動く
+          x += m * (.13 * h2 * .4 * noise(s * .42, t * .5) + .06 * noise(s * 1.5, t * .8, 3)); z += m * (.34 * noise(s * .36, t * .45, 8) + .1 * noise(s * 1.3, t * .7, 5)); y += m * .07 * noise(s * 1.2, t * .7, 11); }
+        M.makeTranslation(x, y, z); ball.setMatrixAt(n, M); if (!first){ v.set(x - p0.x, y - p0.y, z - p0.z); const L = v.length() || .001; q.setFromUnitVectors(up, v.clone().divideScalar(L)); M.compose(v.set((x + p0.x) / 2, (y + p0.y) / 2, (z + p0.z) / 2), q, sc.set(1, L, 1)); rod.setMatrixAt(n - 1, M); } p0.set(x, y, z); first = false; n++; }
+      M.makeScale(0, 0, 0); for (let i = n; i < NMAX; i++) ball.setMatrixAt(i, M); rod.count = Math.max(0, n - 1); ball.instanceMatrix.needsUpdate = rod.instanceMatrix.needsUpdate = true;
+      const dy = -H1 * 10; rul.position.set(RX + .75, dy + 15, -1.13); rails.position.y = mod(dy, .5); wt.offset.y = mod(-dy / 8, 1); };
+    S.after = (c, pw) => { const k = pw / w; c.save(); c.scale(k, k); c.fillStyle = 'rgba(243,214,196,.95)'; if (nar) c.fillRect(0, 0, w, 96); else c.fillRect(12, 12, 292, 66);
+      const br = (x0, y0, x1, y1, s) => { c.lineWidth = 2; c.beginPath(); if (x0 === x1){ c.moveTo(x0 - 5, y0); c.lineTo(x0 + 5, y0); c.moveTo(x0, y0); c.lineTo(x1, y1); c.moveTo(x1 - 5, y1); c.lineTo(x1 + 5, y1); } c.stroke(); c.fillText(s, x0 + 12, (y0 + y1) / 2 + 5); };
+      if (!nar){ // 壁に描いた全体の図：床から台まで（落ちる距離）と、ふちから弧の上まで
+        const m = (h - 66) / 2.62, X = w * .79, Y = h - 30, ys = Y - H1 * m, yr = ys - .13 * m, ya = yr - h2 / 10 * m; c.strokeStyle = c.fillStyle = '#6d2f1f'; c.textBaseline = 'alphabetic'; c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = 3; c.beginPath(); c.moveTo(X - 95, Y); c.lineTo(X + 150, Y); c.stroke(); c.fillRect(X - 74, ys, 70, 6); c.fillRect(X - 62, ys, 5, Y - ys); c.lineWidth = 2; c.strokeRect(X - 33, yr, 19, .13 * m);
+        c.strokeStyle = '#b5761a'; c.lineWidth = 4; c.beginPath(); c.moveTo(X - 23, ys - 4); c.bezierCurveTo(X - 23, ya - (ys - ya) * .28, X + 8, ya - (ys - ya) * .3, X + 9, ys); c.lineTo(X + 10, Y - 3); c.moveTo(X, Y - 4); c.lineTo(X + 21, Y - 4); c.stroke(); c.strokeStyle = '#6d2f1f'; c.font = `700 14px ${FONT}`; c.textAlign = 'left'; br(X + 40, ys, X + 40, Y, `落ちる ${H1.toFixed(2)}m`); br(X + 40, ya, X + 40, yr, `弧 ${Math.round(h2 * 10)}cm（約14%）`); }
+      else { const L = (w - 28) / 2.1; c.fillStyle = '#6d2f1f'; c.fillRect(14, 74, L * H1, 5); c.fillStyle = '#b5761a'; c.fillRect(14, 83, L * h2 / 10, 7); }
+      const up1 = vH > .05, dn = vH < -.05; say(c, nar, up1 ? '台が上がると、弧も高くなる' : dn ? '台が下がると、弧も低くなる' : '粒は流れ、形は残る', '#4a1a10'); c.font = `700 ${nar ? 12 : 14}px ${FONT}`; c.fillStyle = '#5d2414'; const x = nar ? 14 : 24, y = nar ? 38 : 52; c.textBaseline = 'top'; if (nar) c.fillText(`落ちる ${H1.toFixed(2)}m　弧 ${Math.round(h2 * 10)}cm（約14%）`, x, 46); else c.fillText('本物の12分の1の速さ', x, y); c.restore(); };
+  }, { cam:[1.75, 1.85, 13.6], target:[1.75, 1.78, 0], fov:24, env:.55, sun:3.4, sunColor:0xffeccf, sunAt:[-4.5, 6.5, 8], shadow:7, orbit:false, fit:.7, still:4, bg:'#d79c86', label:'土壁の前のコップから、真ちゅうの玉の鎖が高い弧をえがいて跳び出し、台の下へ流れ落ちる', cls:'mx-s-string-chain' });
+    st = MX.panel(el, [['m', '台', ['上げ下げする', '低いまま', '高いまま'], 0]]); return off; },
+  recipe:[['高さ', '弧の高さ＝落ちる距離の14%。台が0.8mなら約11cm、2.1mなら約29cm'], ['流れる速さ', '√(9.8×落ちる距離÷0.86)。1.35mで秒速約3.9m。見本はその12分の1の遅さ'], ['弧の形', '逆さにした「たるみの線」（カテナリー）。左右の幅は 0.92＋0.17×弧の高さ（単位10cm）'], ['台の上げ下げ', '15秒で1往復（0.8m〜2.1m）。弧の高さは約0.5秒遅れて付いてくる'], ['色', '土壁 #d79c86・真ちゅう #e2a83c・木の台 #5b3626・文字 #6d2f1f']],
+  reduce:'弧が高く上がっている途中の1枚で止めます。',
+  prompt:`コップに入れた玉の鎖が、ふちより高い弧をえがいて跳び出し、下へ流れ落ちる「鎖の噴水」を three.js で作ってください。
+・場面：夕方の光が斜めに当たる、淡い土壁 #d79c86 の前。木の棚板の上に透明なガラスのコップを置き、中に真ちゅう #e2a83c の玉の鎖を山にする。鎖の影を壁に落とす。壁には台の高さを示す物差しを描く。
+・鎖は、丸い玉と細い棒をくり返した物。全部の玉を「鎖に沿った長さ」で並べ、毎コマ同じだけ先へ送る。玉は流れるが、弧の形はその場に残る。
+・弧の形：逆さのカテナリー。頂点からの弧の長さ s に対し、x = d·asinh(s/d)、y = 頂点 − (√(d²+s²) − d)。d は、左の足がコップの山の高さに届くように、二分法で毎コマ求める。
+・弧の高さ（コップのふちから）は、落ちる距離の14%。流れる速さは √(9.8×落ちる距離÷0.86) の12分の1。台を15秒かけて0.8m〜2.1mのあいだで上げ下げし、弧は約0.5秒遅れて高さを変える。カメラは台に付いていくので、背景の物差しが上下に流れる。
+・弧には、場所に固定したゆるいゆがみを足し、少しずつ形を変える。鎖をつまみ上げる点は、山の上を輪をえがいて動く。
+・横に、床から台まで全部を入れた小さな図を壁に描き、「落ちる距離」と「弧の高さ」を同じ縮尺で比べる。スマホの幅では、2本の横棒にして上に置く。`,
+  code:`const arc = .14 * drop;                          // 弧の高さは、落ちる距離の14%
+const top = rim + arc;
+// 左の足が山の高さ pile に届く d を、二分法で探す
+let lo = .01, hi = 6;
+for (let i = 0; i < 26; i++){ const d = (lo + hi) / 2;
+  d * (Math.cosh(half / d) - 1) > top - pile ? lo = d : hi = d; }
+const d = hi, sLeft = d * Math.sinh(half / d);
+for (const l of beads){                          // l：鎖に沿った位置（変わらない）
+  const s = (fed - l) - sLeft;                   // fed：これまでに流れ出た長さ
+  place(l, half + d * Math.asinh(s / d), top + d - Math.sqrt(d * d + s * s));
+}
+fed += speed * dt;                               // 形はそのまま、玉だけが進む` });
+
 TABS.push({ id:'string', label:'弦と振動', icon:'〰',
   intro:'張った物、つるした物、たたいた物のゆれを集めました。',
   sections:[{ title:'ゆれを見る', layout:'cards lg', items }] });

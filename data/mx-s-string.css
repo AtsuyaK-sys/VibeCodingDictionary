@@ -4,4 +4,5 @@
   .stage:has(> .stage-inner > .mx-s-string-pend){ --stage-h:520px !important; }
   .stage:has(> .stage-inner > .mx-s-string-harm){ --stage-h:580px !important; }
   .stage:has(> .stage-inner > .mx-s-string-slink){ --stage-h:460px !important; }
+  .stage:has(> .stage-inner > .mx-s-string-chain){ --stage-h:520px !important; }
 }
