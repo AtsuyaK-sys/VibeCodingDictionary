@@ -73,51 +73,51 @@ function walker(el){ return MX.view2(el, (S) => {
 
 /* ---------- 早戻り ---------- */
 function quick(el){ return MX.view2(el, (S) => {
-  const { g, w, h, dpr } = S, wide = w > 620, INK = '#23262b', BL = '#2a5f92', RED = '#c8341f', PAPER = '#f3ecda', WOOD = '#e3d9bf';
-  const s = wide ? Math.min(h / 338, w / 905) : Math.min(h / 440, w / 476), D = 116 * s, R = D / 2, L = 214 * s, EX = (wide ? 250 : 215) * s, ends = L * .5, cx = wide ? w / 2 - 62 * s : 341 * s + (w - 476 * s) / 2, fl = h - 12 * s, ay = fl - 26 * s, oy = ay - D, ry = ay - L - 8 * s, W = Math.max(1.6, 2.4 * s);
-  // 記録紙：広い画面では右に置いて下へ送る。せまい画面では、機械の上に置いて上へ送る
-  const px = wide ? cx + 262 * s + ends : cx, PER = 3.6, dir = wide ? 1 : -1, y0 = wide ? ry + 9 * s : ry - 16 * s, pw = ends + 24 * s, py = wide ? y0 : -6, pH = (wide ? h : y0) - py + (wide ? 6 : 0), speed = (wide ? h - y0 : y0) / (PER * (wide ? 2.05 : 1.6));
-  let a = 0; const T0 = -TAU / 3, M = 180;
+  const { g, w, h, dpr } = S, wide = w > 620, INK = '#23262b', BL = '#2a5f92', RED = '#c8341f', PAPER = '#f3ecda', WOOD = '#e3d9bf', NAVY = '#182c45', LB = '#a9d0f0', LR = '#ff8f74';
+  // 広い画面：左に機械、右に残像の写真。せまい画面：上に写真、下に機械
+  const s = wide ? Math.min(h / 306, w / 850) : (w - 6) / 480, D = 116 * s, R = D / 2, L = 222 * s, EX = 215 * s, ends = L * .5, cx = 342 * s + (wide ? 6 : 3), fl = h - 12 * s, ay = fl - 26 * s, oy = ay - D, ry = ay - L - 8 * s, W = Math.max(1.6, 2.4 * s), PER = 3.6;
+  let a = 0; const T0 = -TAU / 3;
   // 軸の角度 a → ピン → 腕の角度 → 上の棒の位置
   const solve = (a) => { const p = [cx + R * Math.sin(a), oy - R * Math.cos(a)], q = Math.atan2(p[0] - cx, ay - p[1]); return { p, q, b:[cx + L * Math.sin(q), ay - L * Math.cos(q)], x:L * Math.sin(q) }; };
-  const xs = Array.from({ length:M }, (_, i) => solve(T0 + i / M * TAU).x);
   S.sim = (dt) => { a += TAU / PER * dt; };
   const plate = (g, x, y, bw, bh, fill) => { g.fillStyle = fill; g.fillRect(x, y, bw, bh); g.strokeStyle = INK; g.lineWidth = W * .7; g.strokeRect(x, y, bw, bh); };
   const pin = (g, x, y, r) => { dot(g, x, y, r, PAPER); g.strokeStyle = INK; g.lineWidth = W * .75; g.stroke(); dot(g, x, y, r * .3, INK); };
+  // 残像の写真：1周を24等分（0.15秒ごと）した時刻の刃の位置。行き16コマ・戻り8コマ
+  const qx = wide ? cx + ends + 50 * s : 10, qy = wide ? 16 : 10, qw = w - qx - (wide ? 16 : 10), qh = (wide ? fl : ry - 30 * s) - qy, lane = qh / 2, zoom = (qw - (wide ? 64 : 44)) / 2 / ends, lab = wide ? 15 : 13, tw = wide ? 9.5 : 6.6, th = Math.min(lane - lab - (wide ? 46 : 32), tw * 8.5), base = (m) => qy + lane * (m + 1) - (wide ? 20 : 12);
+  const shots = Array.from({ length:24 }, (_, i) => ({ X:qx + qw / 2 + solve(T0 + i / 24 * TAU + 1e-6).x * zoom, m:i < 16 ? 0 : 1 }));
+  const knife = (g, X, m, c, al) => { const y = base(m) - (m ? 9 : 0); g.globalAlpha = al; g.fillStyle = c; g.beginPath(); g.moveTo(X - tw * .8, y - th); g.lineTo(X + tw * .55, y - th); g.lineTo(X + tw * .55, y - tw); g.lineTo(X, y); g.lineTo(X - tw * .8, y - tw); g.closePath(); g.fill(); g.globalAlpha = 1; g.strokeStyle = NAVY; g.lineWidth = 1.5; g.stroke(); };
   // 材料と台の大きさ
   const m0 = cx - EX - ends + 14 * s, m1 = cx - EX + ends - 2 * s, ty = ry + 62 * s, n = 6 * s, mh = 46 * s;
   const block = layer(m1 - m0, mh, dpr, (q) => { q.fillStyle = '#b9c4c9'; q.fillRect(0, 0, m1 - m0, mh); q.beginPath(); for (let x = -60 * s; x < m1 - m0; x += 9 * s){ q.moveTo(x, mh); q.lineTo(x + mh, 0); } q.strokeStyle = 'rgba(35,38,43,.34)'; q.lineWidth = 1; q.stroke(); q.strokeStyle = INK; q.lineWidth = W * 1.4; q.strokeRect(0, 0, m1 - m0, mh); });
-  // 動かない所：方眼・角度の色分け・等しい時間ごとの位置・台・床
+  // 動かない所：方眼・角度の色分け・写真の台紙・台・床・上のレール
   const bg = layer(w, h, dpr, (g) => {
     g.fillStyle = PAPER; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(42,95,146,.12)'; g.lineWidth = 1; g.beginPath(); const gs = Math.max(13, 20 * s); for (let x = (w % gs) / 2; x < w; x += gs){ g.moveTo(x, 0); g.lineTo(x, h); } for (let y = gs / 2; y < h; y += gs){ g.moveTo(0, y); g.lineTo(w, y); } g.stroke();
-    const base = -Math.PI / 2 + T0; for (const [f, e, c] of [[0, TAU * 2 / 3, 'rgba(42,95,146,.2)'], [TAU * 2 / 3, TAU, 'rgba(200,52,31,.26)']]){ g.beginPath(); g.moveTo(cx, oy); g.arc(cx, oy, R + 16 * s, base + f, base + e); g.fillStyle = c; g.fill(); }
+    const b0 = -Math.PI / 2 + T0; for (const [f, e, c] of [[0, TAU * 2 / 3, 'rgba(42,95,146,.2)'], [TAU * 2 / 3, TAU, 'rgba(200,52,31,.26)']]){ g.beginPath(); g.moveTo(cx, oy); g.arc(cx, oy, R + 16 * s, b0 + f, b0 + e); g.fillStyle = c; g.fill(); }
     g.setLineDash([9 * s, 4 * s, 2 * s, 4 * s]); line(g, [[cx, ay], [cx, ry]], 'rgba(35,38,43,.45)', 1); for (const d of [-1, 1]) line(g, [[cx, ay], [cx + d * ends, ay - L * Math.cos(30 * rad)]], 'rgba(35,38,43,.35)', 1); g.setLineDash([]);
-    for (let i = 0; i < 24; i++){ const b = solve(T0 + i * TAU / 24 + 1e-6), c = i < 16 ? BL : RED, y = ry - 21 * s; dot(g, ...b.p, 2 * s, c); if (wide) line(g, [[cx + b.x, y - (i < 16 ? 13 : 0) * s], [cx + b.x, y + (i < 16 ? 0 : 12) * s]], c, 2.2); }
-    g.fillStyle = INK; g.font = F(Math.max(12, 12.5 * s)); if (wide){ g.textAlign = 'center'; g.fillText('同じ時間ごとの位置', cx, ry - 42 * s); }
     plate(g, m0 - 12 * s, ty + n + mh, m1 - m0 + 24 * s, 9 * s, INK); for (const x of [m0 + 16 * s, m1 - 16 * s]) plate(g, x - 6 * s, ty + n + mh + 9 * s, 12 * s, fl - (ty + n + mh + 9 * s), '#cfc3a4');
-    line(g, [[0, fl], [w, fl]], INK, W * .8); g.beginPath(); for (let x = 4; x < w; x += 9 * s){ g.moveTo(x, fl); g.lineTo(x - 6 * s, fl + 8 * s); } g.strokeStyle = 'rgba(35,38,43,.45)'; g.lineWidth = 1; g.stroke();
-    g.beginPath(); g.moveTo(cx - 17 * s, fl); g.lineTo(cx - 7 * s, ay); g.lineTo(cx + 7 * s, ay); g.lineTo(cx + 17 * s, fl); g.closePath(); g.fillStyle = '#cfc3a4'; g.fill(); g.stroke();
-    g.fillStyle = '#fffdf6'; g.fillRect(px - pw, py, pw * 2, pH);
-    if (!wide){ const lx = 12, ly = 34; [['行き', '240°・2.4秒', BL, 1], ['戻り', '120°・1.2秒', RED, .5]].forEach(([n, v, c, k], i) => { const y = ly + i * 62; g.fillStyle = c; g.textAlign = 'left'; g.font = F(16, 900); g.fillText(n, lx, y); g.font = F(12, 700); g.fillText(v, lx, y + 18); g.fillRect(lx, y + 25, 84 * k, 6); }); }
+    line(g, [[0, fl], [w, fl]], INK, W * .8); const r0 = m0 - 12 * s, r1 = cx + ends + 24 * s; g.beginPath(); for (let x = 4; x < w; x += 9 * s){ g.moveTo(x, fl); g.lineTo(x - 6 * s, fl + 8 * s); } for (let x = r0 + 6 * s; x < r1; x += 9 * s){ g.moveTo(x, ry - 17 * s); g.lineTo(x + 6 * s, ry - 25 * s); } g.strokeStyle = 'rgba(35,38,43,.45)'; g.lineWidth = 1; g.stroke(); g.fillStyle = INK; g.fillRect(r0, ry - 17 * s, r1 - r0, 8 * s);
+    g.beginPath(); g.moveTo(cx - 17 * s, fl); g.lineTo(cx - 7 * s, ay); g.lineTo(cx + 7 * s, ay); g.lineTo(cx + 17 * s, fl); g.closePath(); g.fillStyle = '#cfc3a4'; g.fill(); g.strokeStyle = INK; g.lineWidth = W * .7; g.stroke();
+    g.fillStyle = NAVY; g.fillRect(qx, qy, qw, qh); line(g, [[qx, qy + lane], [qx + qw, qy + lane]], 'rgba(255,255,255,.2)', 1);
+    [['行き → 2.4秒・16コマ', LB], ['← 戻り 1.2秒・8コマ', LR]].forEach(([t, c], m) => { g.fillStyle = c; g.font = F(lab, 900); g.textAlign = 'left'; g.fillText(t, qx + 12, qy + lane * m + lab + 9); g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(qx, base(m), qw, qy + lane * (m + 1) - base(m)); });
+    shots.forEach(o => knife(g, o.X, o.m, o.m ? LR : LB, .2));
   });
   S.frame = () => {
-    g.drawImage(bg, 0, 0, w, h); const k = solve(T0 + a), u = mod(a, TAU) / TAU, back = u >= 2 / 3, x0 = cx + k.x; g.lineCap = g.lineJoin = 'round';
-    // 記録紙の色の帯と線。線は、1周の表をさかのぼって読む
-    for (let i = 0; i < 3; i++) for (const [f, e, c] of [[0, 2 / 3, 'rgba(42,95,146,.11)'], [2 / 3, 1, 'rgba(200,52,31,.15)']]){ const p = (q) => (u - q + i) * PER * speed, ya = Math.max(0, p(e)), yb = Math.min(p(f), pH); if (yb <= ya) continue; g.fillStyle = c; g.fillRect(px - pw, dir > 0 ? y0 + ya : y0 - yb, pw * 2, yb - ya); if (wide && yb - ya > 34){ g.fillStyle = f ? RED : BL; g.font = F(Math.max(12, 12.5 * s)); g.textAlign = f ? 'left' : 'right'; g.fillText(f ? '戻り 120°' : '行き 240°', px + (f ? -pw + 7 : pw - 7), y0 + (ya + yb) / 2 + 5); } }
-    for (const m of [0, 1]){ g.beginPath(); let on = false, pt = null; for (let d = 0; d < pH; d += 3){ const ph = mod(u - d / speed / PER, 1), b = ph < 2 / 3 ? 0 : 1, z = ph * M, i = Math.floor(z), X = px + lerp(xs[i % M], xs[(i + 1) % M], z - i), Y = y0 + dir * d; if (b === m){ if (!on && pt) g.moveTo(...pt); g[on || pt ? 'lineTo' : 'moveTo'](X, Y); on = true; } else on = false; pt = [X, Y]; } g.strokeStyle = m ? RED : BL; g.lineWidth = Math.max(2.4, 3.4 * s); g.stroke(); }
+    g.drawImage(bg, 0, 0, w, h); const k = solve(T0 + a), u = mod(a, TAU) / TAU, back = u >= 2 / 3, x0 = cx + k.x, X = qx + qw / 2 + k.x * zoom; g.lineCap = g.lineJoin = 'round';
+    // 残像：写した時刻を過ぎた分だけ明るい。いまの刃は白
+    shots.forEach((o, i) => { const age = (u - i / 24) * PER; if (age >= 0) knife(g, o.X, o.m, o.m ? LR : LB, .62 + .38 * Math.exp(-age * 5)); });
+    if (!back){ g.fillStyle = '#e6ecee'; g.fillRect(X, base(0) - 4, qx + qw - X, 4); } knife(g, X, +back, '#fff', 1);
+    for (let i = 0; i < 24; i++){ const b = T0 + i * TAU / 24, on = u >= i / 24; dot(g, cx + (R + 1 * s) * Math.sin(b), oy - (R + 1 * s) * Math.cos(b), (on ? 3 : 1.8) * s, i < 16 ? BL : RED); }
     // みぞ付きの腕・円板・ピン
     const v = [Math.sin(k.q), -Math.cos(k.q)], at = (d) => [cx + v[0] * d, ay + v[1] * d], arm = [at(0), k.b], slot = [at(D - R - 12 * s), at(D + R + 14 * s)]; line(g, arm, INK, 22 * s + W * 1.3); line(g, arm, WOOD, 22 * s); line(g, slot, INK, 10 * s + W); line(g, slot, '#fffaf0', 10 * s);
     g.beginPath(); g.arc(cx, oy, R + 9 * s, 0, TAU); g.strokeStyle = INK; g.lineWidth = W; g.stroke(); line(g, [[cx, oy], k.p], INK, 6 * s); pin(g, cx, oy, 6.5 * s); g.save(); g.translate(...k.p); g.rotate(k.q); plate(g, -5.5 * s, -10 * s, 11 * s, 20 * s, back ? RED : BL); g.restore(); pin(g, ...k.p, 3.8 * s); pin(g, cx, ay, 8 * s);
-    // 上の棒（ラム）と、ペン
-    const l0 = x0 - EX, tip = wide ? px + k.x + 14 * s : x0 + 22 * s; plate(g, l0, ry - 8 * s, tip - l0, 16 * s, WOOD); plate(g, x0 - 13 * s, ry - 13 * s, 26 * s, 40 * s, '#cfc3a4'); line(g, [[x0, ry - 5 * s], [x0, ry + 21 * s]], INK, 9 * s); line(g, [[x0, ry - 5 * s], [x0, ry + 21 * s]], '#fffaf0', 6 * s); pin(g, ...k.b, 6 * s);
-    for (const x of wide ? [cx - 134 * s, cx + 150 * s] : [cx - 134 * s]) for (const d of [-1, 1]) plate(g, x - 13 * s, ry + d * 14 * s - 5 * s, 26 * s, 10 * s, INK);
-    const pn = px + k.x; g.fillStyle = back ? RED : BL; g.beginPath(); g.moveTo(pn - 7 * s, ry - dir * 9 * s); g.lineTo(pn + 7 * s, ry - dir * 9 * s); g.lineTo(pn, y0 + dir * 7 * s); g.fill(); g.strokeStyle = INK; g.lineWidth = 1.2; g.stroke();
+    // 上の棒（ラム）。レールの下を横にすべる
+    const l0 = x0 - EX; plate(g, l0, ry - 8 * s, x0 + 22 * s - l0, 16 * s, back ? '#eec3b4' : '#bcd2e4'); plate(g, x0 - 13 * s, ry - 8 * s, 26 * s, 55 * s, '#cfc3a4'); line(g, [[x0, ry + 7 * s], [x0, ry + 38 * s]], INK, 9 * s); line(g, [[x0, ry + 7 * s], [x0, ry + 38 * s]], '#fffaf0', 6 * s); pin(g, ...k.b, 6 * s);
     // けずられる材料と刃。戻る間に、材料が次の一皮ぶん上がる
     const up = back ? ease.inOutSine(inv(.72, .94, u)) * n : 0, tx = l0 + 11 * s, cs = back ? m1 : Math.max(m0, tx); g.drawImage(block, m0, ty + n - up, m1 - m0, mh); if (!back && cs < m1) plate(g, cs, ty, m1 - cs, n, '#e6ecee');
-    const lift = back ? 9 * s * Math.sin(Math.PI * inv(.667, 1, u)) : 0; g.fillStyle = INK; g.beginPath(); g.moveTo(tx - 13 * s, ry + 8 * s); g.lineTo(tx + 8 * s, ry + 8 * s); g.lineTo(tx + 8 * s, ty - 9 * s - lift); g.lineTo(tx + 1 * s, ty + n - lift); g.lineTo(tx - 13 * s, ty - 9 * s - lift); g.fill();
+    const lift = back ? 9 * s * Math.sin(Math.PI * inv(.667, 1, u)) : 0; g.fillStyle = back ? RED : BL; g.beginPath(); g.moveTo(tx - 13 * s, ry + 8 * s); g.lineTo(tx + 8 * s, ry + 8 * s); g.lineTo(tx + 8 * s, ty - 9 * s - lift); g.lineTo(tx + 1 * s, ty + n - lift); g.lineTo(tx - 13 * s, ty - 9 * s - lift); g.closePath(); g.fill(); g.strokeStyle = INK; g.lineWidth = W * .7; g.stroke();
     const len = back ? 1 : clamp((tx - m0) / (m1 - m0)), fall = back ? inv(.667, .85, u) : 0; if (len > .02 && fall < 1){ g.save(); g.globalAlpha = 1 - fall * fall; g.translate((back ? m1 : tx) + 10 * s + fall * 14 * s, ty - 8 * s + fall * fall * 90 * s); g.rotate(-len * 5 + fall * 2); g.beginPath(); for (let i = 0; i <= 60 * len; i++){ const q = i * .21, r = (3 + i * .3) * s; g.lineTo(r * Math.cos(q), r * Math.sin(q)); } g.strokeStyle = '#6b7a82'; g.lineWidth = Math.max(2, 3.4 * s); g.stroke(); g.restore(); }
   };
-}, { still:2.0, label:'みぞ付きの腕の早戻り機構。行きは240°で材料をけずり、戻りは120°ですばやく戻る' }); }
+}, { still:3.3, label:'みぞ付きの腕の早戻り機構。0.15秒ごとの刃の残像が、行きは16コマで細かく、戻りは8コマで粗く並ぶ' }); }
 
 /* ---------- 板の上の点がえがく曲線 ---------- */
 function curves(el){ return MX.view2(el, (S) => {
@@ -166,12 +166,14 @@ function camrec(el){ let pick = 0, auto = true; const off = MX.view2(el, (S) => 
   // 盤（みぞと赤い坂）は1回だけかいて、回して貼る
   const disc = (E, T) => layer(RM * 2, RM * 2, dpr, (q) => { q.translate(RM, RM); ring(q, E, 1); q.fillStyle = INK; q.fill(); q.strokeStyle = 'rgba(255,240,210,.2)'; q.lineWidth = 1; for (let f = .1; f < .97; f += .068){ ring(q, E, f); q.stroke(); } q.beginPath(); let on = false; for (let j = 0; j <= N; j++){ if (T[(j + 1) % N] - T[mod(j - 1, N)] > .0012){ q[on ? 'lineTo' : 'moveTo'](...pt(j, E[j % N] - 2.5 * s)); on = true; } else on = false; } q.strokeStyle = RED; q.lineWidth = 6.5 * s; q.lineCap = 'round'; q.stroke(); });
   const discs = edges.map((E, i) => disc(E, tabs[i])), shine = layer(RM * 2, RM * 2, dpr, (q) => { const c = q.createConicGradient(-.5, RM, RM); for (const [z, o] of [[0, .28], [.1, 0], [.4, 0], [.5, .22], [.6, 0], [.9, 0], [1, .28]]) c.addColorStop(z, 'rgba(255,240,210,' + o + ')'); q.fillStyle = c; q.fillRect(0, 0, RM * 2, RM * 2); });
-  let from = 0, to = 0, k = 1, a = 0, y = 0, vy = 0, next = 2.6; const hist = [];
+  let from = 0, to = 0, k = 1, a = 0, y = 0, vy = 0, next = 2.6, pen = true; const hist = [];
   const val = (T, u) => { const x = mod(u, 1) * N, i = Math.floor(x); return lerp(T[i % N], T[(i + 1) % N], x - i); }, now = (u) => lerp(val(tabs[from], u), val(tabs[to], u), ease.inOutCubic(k));
   S.sim = (dt) => {
     a += dt / PER; if (auto && a > next){ next += 2.6; pick = (pick + 1) % 4; if (st) sync(pick); } if (k >= 1 && pick !== to){ from = to; to = pick; k = 0; } k = Math.min(1, k + dt / .7);
     const c1 = now(a), c0 = now(a - dt / PER), up = (c1 - c0) / dt, n = 4; for (let i = 1; i <= n; i++){ const c = lerp(c0, c1, i / n); vy -= 34 * dt / n; y += vy * dt / n; if (y <= c){ y = c; const hit = up - vy; vy = up + (hit > 1.2 ? hit * .28 : 0); } }
-    hist.push([y, up > .06, a]); if (hist.length > PL) hist.shift();
+    // 形を切り替えている間と、棒が新しい形に着くまでは、ペンを上げて何も記録しない
+    if (k < 1) pen = false; else if (!pen && y - c1 < .003) pen = true;
+    hist.push([y, up > .06, a, pen]); if (hist.length > PL) hist.shift();
   };
   auto = false; a = -PL / 60 / PER; for (let i = 0; i < PL; i++) S.sim(1 / 60); auto = true; next = 2.6;
   const put = (img, X, Y, turn, z) => { g.save(); g.translate(X, Y); g.rotate(turn * TAU); g.drawImage(img, -RM * z, -RM * z, RM * 2 * z, RM * 2 * z); g.restore(); dot(g, X, Y, 30 * s * z, CR); dot(g, X + Math.cos(turn * TAU - 1.57) * 21 * s * z, Y + Math.sin(turn * TAU - 1.57) * 21 * s * z, 3.4 * s * z, INK); dot(g, X, Y, 5 * s * z, INK); };
@@ -180,14 +182,16 @@ function camrec(el){ let pick = 0, auto = true; const off = MX.view2(el, (S) => 
     // 記録紙
     g.fillStyle = 'rgba(80,48,0,.2)'; g.fillRect(0, top + 7 * s, pe + 4 * s, ph); g.fillStyle = CR; g.fillRect(0, top, pe, ph); line(g, [[0, zero], [pe, zero]], 'rgba(32,29,26,.28)', 1);
     const X = (i) => px - (hist.length - 1 - i) / 60 * V; g.setLineDash([3, 5]); for (let n = Math.floor(a); px - (a - n) * PER * V > -40; n--){ const x = px - (a - n) * PER * V; line(g, [[x, top + 6 * s], [x, top + ph - 6 * s]], 'rgba(32,29,26,.5)', 1.2); } g.setLineDash([]);
-    const L = hist.length - 1; g.beginPath(); for (let i = 0; i <= L; i += i + 2 > L && i < L ? 1 : 2) g[i ? 'lineTo' : 'moveTo'](X(i), zero - H * hist[i][0]); g.lineTo(px, zero); g.lineTo(X(0), zero); g.fillStyle = 'rgba(32,29,26,.07)'; g.fill();
-    for (const up of [false, true]){ g.beginPath(); let on = false; for (let i = 0; i <= L; i++){ if (hist[i][1] !== up && !(hist[i + 1] && hist[i + 1][1] === up)){ on = false; continue; } g[on ? 'lineTo' : 'moveTo'](X(i), zero - H * hist[i][0]); on = true; } g.strokeStyle = up ? RED : INK; g.lineWidth = (wide ? 4 : 5) * s; g.stroke(); }
+    const L = hist.length - 1, runs = []; for (let i = 0; i <= L; i++){ const r = runs[runs.length - 1]; if (r && r.on === hist[i][3]) r.b = i; else runs.push({ on:hist[i][3], a:i, b:i }); }
+    // ペンを上げていた所は、色の帯にして区切る
+    for (const r of runs) if (r.on){ g.beginPath(); g.moveTo(X(r.a), zero); for (let i = r.a; i < r.b; i += 2) g.lineTo(X(i), zero - H * hist[i][0]); g.lineTo(X(r.b), zero - H * hist[r.b][0]); g.lineTo(X(r.b), zero); g.fillStyle = 'rgba(32,29,26,.07)'; g.fill(); } else { g.fillStyle = 'rgba(230,173,46,.5)'; g.fillRect(X(r.a), top, X(r.b) - X(r.a), ph); }
+    for (const up of [false, true]){ g.beginPath(); for (const r of runs) if (r.on){ let on = false; for (let i = r.a; i <= r.b; i++){ if (hist[i][1] !== up && !(i < r.b && hist[i + 1][1] === up)){ on = false; continue; } g[on ? 'lineTo' : 'moveTo'](X(i), zero - H * hist[i][0]); on = true; } } g.strokeStyle = up ? RED : INK; g.lineWidth = (wide ? 4 : 5) * s; g.stroke(); }
     // カム。上がる坂は赤
     const path = (dx, dy) => { g.beginPath(); for (let j = 0; j < N; j += 3){ const q = -Math.PI / 2 + (a - j / N) * TAU; g[j ? 'lineTo' : 'moveTo'](cx + dx + Math.cos(q) * E[j], cy + dy + Math.sin(q) * E[j]); } g.closePath(); };
     path(5 * s, 9 * s); g.fillStyle = 'rgba(80,48,0,.25)'; g.fill(); const img = k < 1 ? disc(E, tabs[to]) : discs[to]; put(img, cx, cy, a, 1); g.save(); path(0, 0); g.clip(); g.drawImage(shine, cx - RM, cy - RM, RM * 2, RM * 2); g.restore(); dot(g, cx, cy, 30 * s, CR); dot(g, cx + Math.cos(a * TAU - 1.57) * 21 * s, cy + Math.sin(a * TAU - 1.57) * 21 * s, 3.4 * s, INK); dot(g, cx, cy, 5 * s, INK);
     // 押し棒：ころ → 棒 → ペン
     const tipY = ry - UP, gy = wide ? 30 * s : top + ph + 5 * s; line(g, [[cx, ry], [cx, wide ? ry - 130 * s : tipY + 16 * s]], INK, 9 * s); g.fillStyle = INK; for (const d of [-24, 10]) g.fillRect(cx + d * s, wide ? Math.min(gy, top - 6 * s) : gy, 14 * s, (wide ? 18 : 13) * s);
-    if (wide) line(g, [[cx, ry], [px + 10 * s, ry]], INK, 7 * s); g.fillStyle = INK; g.beginPath(); if (wide){ g.moveTo(px + 24 * s, ry - 9 * s); g.lineTo(px - 1.5 * s, ry); g.lineTo(px + 24 * s, ry + 9 * s); } else { g.moveTo(cx - 9 * s, tipY + 22 * s); g.lineTo(cx, tipY); g.lineTo(cx + 9 * s, tipY + 22 * s); } g.fill();
+    if (wide) line(g, [[cx, ry], [px + 10 * s, ry]], INK, 7 * s); g.fillStyle = INK; g.beginPath(); if (wide){ g.moveTo(px + 24 * s, ry - 9 * s); g.lineTo(px - 1.5 * s, ry); g.lineTo(px + 24 * s, ry + 9 * s); } else { g.moveTo(cx - 9 * s, tipY + 22 * s); g.lineTo(cx, tipY); g.lineTo(cx + 9 * s, tipY + 22 * s); } g.closePath(); if (pen) g.fill(); else { g.fillStyle = CR; g.fill(); g.strokeStyle = INK; g.lineWidth = 2 * s; g.stroke(); }
     dot(g, cx, ry, rr, CR); g.strokeStyle = INK; g.lineWidth = 3 * s; g.stroke(); dot(g, cx, ry, 3 * s, INK);
     if (wide){ const x0 = matchMedia('(prefers-reduced-motion: reduce)').matches ? 104 : 16 * s /* 左下の「動かす」ボタンをよける */, st = (px + 10 * s - x0) / 4; CAMS.forEach(([n], i) => { const X = x0 + st * (i + .5), sel = i === to; g.globalAlpha = sel ? 1 : .55; put(discs[i], X, h - 80 * s, sel ? a : 0, .36); g.globalAlpha = 1; g.fillStyle = INK; g.font = F(Math.max(12, 13 * s), sel ? 900 : 500); g.textAlign = 'center'; g.fillText(n, X, h - 14 * s); }); }
   };
@@ -404,12 +408,12 @@ TABS.push({ id:'linkage', label:'リンクとカム', icon:'⚯', intro:'棒と�
   reduce:'足がそろって見える瞬間の1枚で止めます。',
   prompt:'Canvasで、12本のリンクの脚で朝の砂浜を右へ歩く、小さな小屋を作ってください。空はうすい桃色からクリーム色、砂はぬれたベージュ、小屋は濃い紺のシルエット、旗とドアだけ朱色です。脚はテオ・ヤンセンの比率（軸15、棒50・61.9、支点は軸から左38・下7.8、41.5・40.1・55.8の三角、39.3、39.4、36.7・49・65.7の三角）で、節の位置は2つの円の交点で求めます。手前6本（左右に3本ずつ、120°ずらす）と、奥に6本置きます。追いかける1本だけを濃い紺で太くかき、手前の残りは灰青の細い線、奥はもっとうすい色にします。毎フレーム、いちばん低い足が地面に着いて動かないように、体の高さと進む量を決めてください。着いた所に足あとを残し、小屋のランプは体の加速でゆらします。1本の足先の通り道を赤い点線で見せてください。',
   code:'// 2つの円の交点で、節を1つずつ決める（s は 1 か -1。どちら側に曲がるか）\nfunction meet(ax, ay, ra, bx, by, rb, s){\n  const dx = bx-ax, dy = by-ay, d = Math.hypot(dx, dy);\n  const a = (ra*ra - rb*rb + d*d) / (2*d), h = Math.sqrt(Math.max(0, ra*ra - a*a));\n  return [ax + (a*dx - s*h*dy)/d, ay + (a*dy + s*h*dx)/d];\n}\n// 足がすべらないように：着いている足が後ろへ動いた分だけ、体を前へ進める\nbodyX -= footNow.x - footBefore.x;' },
-{ name:'早戻り（ゆっくり行って、すばやく戻る）', en:'Quick-return mechanism', wide:true, h:380, init:quick, stage:'mx-m-linkage-tall',
-  desc:'軸は同じ速さで回っているのに、上の棒は<b>行きに240°、戻りに120°</b>を使います。金属をけずる機械で、仕事をする行きはゆっくり力強く、空で戻る時間は短くするためのしくみです。ペンが紙にかく線が、そのまま時間のグラフです（青が行き、赤が戻り）。「開くときはていねいに、閉じるときはさっと」という画面の動きの考え方にもなります。',
+{ name:'早戻り（ゆっくり行って、すばやく戻る）', en:'Quick-return mechanism', wide:true, h:380, init:quick, stage:'mx-m-linkage-mid',
+  desc:'軸は同じ速さで回っているのに、上の棒は<b>行きに240°、戻りに120°</b>を使います。金属をけずる機械で、仕事をする行きはゆっくり力強く、空で戻る時間は短くするためのしくみです。紺色の写真は、<b>同じ時間（0.15秒）ごとに写した刃の残像</b>です。行きは16コマで細かく、戻りは8コマで粗く並び、間が広いほど速いと分かります。「開くときはていねいに、閉じるときはさっと」という画面の動きの考え方にもなります。',
   tags:['2D', '図面', '行きと戻りの差', 'タメ'],
-  recipe:[['時間', '1周 3.6秒（行き 2.4秒・戻り 1.2秒）'], ['長さの比', 'ピンの半径：軸と支点の間＝1：2。腕の振れは左右30°ずつ'], ['イージング', '付けていない。軸の等速の回転から、腕の角度を計算した結果だけ']],
-  reduce:'行きの終わりに近い所で止め、紙には前の2周分の線を残します。',
-  prompt:'Canvasで、早戻り機構の動く図面を作ってください。紙はアイボリーに薄い方眼、線は黒インク、行きは青、戻りは赤の3色です。下の支点から長い腕を立て、支点から116px上に円板の軸を置き、半径58pxのピンを3.6秒で1周、等速で時計回りに回します。ピンは腕のみぞの中をすべり、腕の角度は「支点からピンへの向き」です。腕の先（長さ214px）が、横にだけ動く棒を押します。円板には、行きに使う240°を青、戻りの120°を赤でうすく塗ります。1周を24等分した時刻ごとの棒の位置を短い線で並べ、間の広さで速さのちがいを見せます。棒の右端のペンで、下へ流れる紙に動きの線をかき（せまい画面では、紙を機械の上に置いて上へ流す）、左端の刃は行きの間だけ材料をけずって、くずを巻きます。戻る間は刃を少し持ち上げ、材料を一皮分せり上げてください。動かない方眼や台は、別のCanvasに1回だけかいて使い回します。',
+  recipe:[['時間', '1周 3.6秒（行き 2.4秒・戻り 1.2秒）'], ['長さの比', 'ピンの半径：軸と支点の間＝1：2。腕の振れは左右30°ずつ'], ['残像', '0.15秒ごとに24コマ（行き16・戻り8）。前の周の残像は濃さ20%で残す'], ['イージング', '付けていない。軸の等速の回転から、腕の角度を計算した結果だけ']],
+  reduce:'戻りの途中で止め、行き16コマと戻りの残像を並べて見せます。',
+  prompt:'Canvasで、早戻り機構の動く図面を作ってください。紙はアイボリーに薄い方眼、線は黒インク、行きは青、戻りは赤の3色です。下の支点から長い腕を立て、支点から116px上に円板の軸を置き、半径58pxのピンを3.6秒で1周、等速で時計回りに回します。ピンは腕のみぞの中をすべり、腕の角度は「支点からピンへの向き」です。腕の先（長さ222px）が、横にだけ動く棒を押します。円板には、行きに使う240°を青、戻りの120°を赤でうすく塗ります。機械の右（せまい画面では上）に紺色の写真の枠を置き、上下2段に分けます。1周を24等分した0.15秒ごとに、その時の刃の位置へ刃の形の残像を1つずつ残します。上の段は行きの16コマ（うすい青）、下の段は戻りの8コマ（朱色）で、いまの刃は白、前の周の残像は20%の濃さです。間の広さだけで速さのちがいが読めるようにします。機械の左端の刃は、行きの間だけ材料をけずって、くずを巻きます。戻る間は刃を少し持ち上げ、材料を一皮分せり上げてください。動かない方眼や台は、別のCanvasに1回だけかいて使い回します。',
   code:'// 等速の角度 a → 腕の角度 → 棒の位置。イージングは使わない\nconst pin = [cx + R*Math.sin(a), oy - R*Math.cos(a)];\nconst arm = Math.atan2(pin[0] - cx, pivotY - pin[1]);\nconst x = L * Math.sin(arm);\n// 行きに使う角度 = 360 - 2*acos(R/D)。R:D = 1:2 なら 240°' },
 { name:'円を直線に変えるリンク', en:'Straight-line linkage', wide:true, h:400, init:straight, stage:'mx-m-linkage-low',
   desc:'赤いうでの先は<b>赤い円の弧</b>の上を動いているだけなのに、ひし形の反対の角は<b>完全な直線</b>を行き来します。支点から2つの角までの距離をかけた数が、いつも同じになるためです。みぞもレールも使わずに、まっすぐな動きが生まれる驚きがあります。ていねいに作られた道具の質感を見せたいときの参考にもなります。',
@@ -429,9 +433,9 @@ TABS.push({ id:'linkage', label:'リンクとカム', icon:'⚯', intro:'棒と�
 { name:'カムの形が動きの楽譜になる', en:'Cam and follower', wide:true, h:420, init:camrec, stage:'mx-m-linkage-taller',
   desc:'回る円板のふちを、ころの付いた棒がなぞります。<b>ふくらむ坂では上がり、丸い所では止まる</b>ので、円板の形がそのまま時間のグラフになります。赤い坂と、紙の赤い線を見くらべてください。「かたつむり」は急に落ちて、重さで少しはねます。下のボタンで形を選べます。アニメーションのキーフレームを、手でさわれる形にした物とも言えます。',
   tags:['2D', '操作できる', '休みと動き', 'レコード'],
-  recipe:[['時間', '1周 3.4秒。操作しないと2.6周ごとに次の形へ（形の変化は .7秒）'], ['休んで上がる', '16%休む→26%上がる→18%休む→26%下がる→14%休む'], ['イージング', '上がり方はサイクロイド t − sin(2πt)/2π（動き始めと止まりで力が0になる）'], ['落ちたとき', '自由に落ちて、速さの28%ではね返る']],
+  recipe:[['時間', '1周 3.4秒。操作しないと2.6周ごとに次の形へ（形の変化は .7秒。その間はペンを上げ、紙に色の帯を残す）'], ['休んで上がる', '16%休む→26%上がる→18%休む→26%下がる→14%休む'], ['イージング', '上がり方はサイクロイド t − sin(2πt)/2π（動き始めと止まりで力が0になる）'], ['落ちたとき', '自由に落ちて、速さの28%ではね返る']],
   reduce:'坂を上がった所の1枚で止めます。形はボタンで選べます。',
-  prompt:'Canvasで、カムと押し棒のしくみをレコードのような絵で作ってください。背景はからし色、カムは黒いレコード盤（細いみぞと光の筋）、紙はクリーム色、強調は赤です。1周分の高さの表から、カムの形を作ります。形は「ころの中心の道」から、ころの半径12pxだけ内側にした線です。カムを3.4秒で1周、時計回りに回し、真上のころが上下します。高さは「16%休む→26%で上がる→18%休む→26%で下がる→14%休む」、上がり方は t − sin(2πt)/2π です。棒から横に腕を出してペンを付け、左へ流れる紙に高さの線をかきます。せまい画面では紙を上に全幅で置き、押し棒の先をそのままペンにしてください。上がる坂は、カムのふちも紙の線も赤くします。ハート・かたつむり・三つ葉の形もボタンで選べ、かたつむりは段で自由に落ちて1〜2回小さくはねるようにしてください。',
+  prompt:'Canvasで、カムと押し棒のしくみをレコードのような絵で作ってください。背景はからし色、カムは黒いレコード盤（細いみぞと光の筋）、紙はクリーム色、強調は赤です。1周分の高さの表から、カムの形を作ります。形は「ころの中心の道」から、ころの半径12pxだけ内側にした線です。カムを3.4秒で1周、時計回りに回し、真上のころが上下します。高さは「16%休む→26%で上がる→18%休む→26%で下がる→14%休む」、上がり方は t − sin(2πt)/2π です。棒から横に腕を出してペンを付け、左へ流れる紙に高さの線をかきます。せまい画面では紙を上に全幅で置き、押し棒の先をそのままペンにしてください。上がる坂は、カムのふちも紙の線も赤くします。形を切り替える0.7秒の間と、棒が新しい形に着くまではペンを上げ（白ぬきにする）、紙にはからし色の帯だけを残して、途中の動きを線に混ぜません。ハート・かたつむり・三つ葉の形もボタンで選べ、かたつむりは段で自由に落ちて1〜2回小さくはねるようにしてください。',
   code:'// 1周 u（0〜1）→ 高さ。休む・上がる・休む・下がる・休む\nconst cyc = t => t - Math.sin(2*Math.PI*t) / (2*Math.PI);\nconst lift = u => u < .16 ? 0 : u < .42 ? cyc((u-.16)/.26) : u < .6 ? 1\n                : u < .86 ? 1 - cyc((u-.6)/.26) : 0;\n// 押し棒は、カムより上なら自由に落ちる。着いたら少しはねる\nvy -= g*dt; y += vy*dt;\nif (y <= lift(u)){ y = lift(u); vy = Math.max(rise, -vy * .28); }' },
 { name:'1本の軸で動く紙の舞台', en:'Cam-driven paper theatre', wide:true, h:420, init:theatre, stage:'mx-m-linkage-tall',
   desc:'取っ手を回すと、軸に並んだ25枚の円板（せまい画面は13枚）が、紙の波を順番に持ち上げます。となりの円板を<b>少しずつずらして</b>付けてあるので、上下しているだけの紙が、横へ進む波に見えます。赤い2枚が舟を、水色の1枚がくじらの尾を動かします。たくさんの物を1つの時計で動かす、少しずつ遅らせる演出（ずらし）の元の形です。',
