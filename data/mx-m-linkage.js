@@ -91,7 +91,7 @@ function quick(el){ return MX.view2(el, (S) => {
     const base = -Math.PI / 2 + T0; for (const [f, e, c] of [[0, TAU * 2 / 3, 'rgba(42,95,146,.17)'], [TAU * 2 / 3, TAU, 'rgba(200,52,31,.2)']]){ g.beginPath(); g.moveTo(cx, oy); g.arc(cx, oy, R + 15 * s, base + f, base + e); g.fillStyle = c; g.fill(); }
     g.setLineDash([9, 4, 2, 4]); line(g, [[cx, ay + 16 * s], [cx, ry - 22 * s]], 'rgba(35,38,43,.45)', 1); for (const d of [-1, 1]) line(g, [[cx, ay], [cx + d * ends, ay - L * Math.cos(30 * rad)]], 'rgba(35,38,43,.35)', 1); g.setLineDash([]);
     // 等しい時間ごとの、ピンの位置と、上の棒の位置
-    beats.forEach((b, i) => { const c = i < 16 ? BL : RED; dot(g, ...b.p, 1.7 * s, c); const y = ry - 20 * s; line(g, [[cx + b.x, y - (i < 16 ? 11 : 0) * s], [cx + b.x, y + (i < 16 ? 0 : 11) * s]], c, 1.8); });
+    beats.forEach((b, i) => { const c = i < 16 ? BL : RED; dot(g, ...b.p, 1.7 * s, c); const y = ry - 20 * s; if (wide) line(g, [[cx + b.x, y - (i < 16 ? 11 : 0) * s], [cx + b.x, y + (i < 16 ? 0 : 11) * s]], c, 1.8); });
     if (wide){ g.fillStyle = INK; g.font = F(Math.max(12, 12.5 * s)); g.textAlign = 'center'; g.fillText('同じ時間ごとの位置', cx, ry - 38 * s); }
     // みぞ付きの腕
     const A = [cx, ay], B = k.b, dir = [Math.sin(k.q), -Math.cos(k.q)], at = (d) => [cx + dir[0] * d, ay + dir[1] * d]; slotBar(A, B, 11 * s, '#e3d9bf'); g.lineCap = 'round'; line(g, [at(D - R - 12 * s), at(D + R + 14 * s)], INK, 13 * s); line(g, [at(D - R - 12 * s), at(D + R + 14 * s)], '#fffaf0', 10 * s);
@@ -139,8 +139,8 @@ function curves(el){ return MX.view2(el, (S) => {
     // 板そのもの（つなぐ棒と、並んだ点を結んだ面）
     g.fillStyle = 'rgba(241,230,200,.09)'; g.strokeStyle = 'rgba(241,230,200,.28)'; g.lineWidth = 1; g.beginPath(); hull([f(rot(now.A)), ...tips, f(rot(now.B))]).forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.fill(); g.stroke();
     // 動かしている3本の棒と、板に並んだ点
-    const [O, A, B, D] = [[0, 0], now.A, now.B, [q.d, 0]].map(p => f(rot(p))), bars = [[O, A], [D, B], [A, B]]; for (const b of bars) line(g, b, BG, 11); for (const b of bars) line(g, b, CR, 5); line(g, tips, BG, 6); line(g, tips, CR, 1.4); tips.forEach((p, i) => i === HOT || dot(g, ...p, w < 500 ? 1.5 : 2.2, CR));
-    for (const p of [A, B]){ dot(g, ...p, 5.5, BG); g.strokeStyle = CR; g.lineWidth = 2.2; g.stroke(); } for (const p of [O, D]){ dot(g, ...p, 9, CR); dot(g, ...p, 3.4, BG); } dot(g, ...tips[HOT], 8, BG); dot(g, ...tips[HOT], 6, RED);
+    const [O, A, B, D] = [[0, 0], now.A, now.B, [q.d, 0]].map(p => f(rot(p))), bars = [[O, A], [D, B], [A, B]]; const z = w < 500 ? .6 : 1; for (const b of bars) line(g, b, BG, 11 * z); for (const b of bars) line(g, b, CR, 5 * z); line(g, tips, BG, 6); line(g, tips, CR, 1.4); tips.forEach((p, i) => i === HOT || dot(g, ...p, w < 500 ? 1.5 : 2.2, CR));
+    for (const p of [A, B]){ dot(g, ...p, 5.5 * z, BG); g.strokeStyle = CR; g.lineWidth = 2.2 * z; g.stroke(); } for (const p of [O, D]){ dot(g, ...p, 9 * z, CR); dot(g, ...p, 3.4 * z, BG); } dot(g, ...tips[HOT], 8 * z, BG); dot(g, ...tips[HOT], 6 * z, RED);
   };
 }, { still:5, label:'四節リンクの板の上に並べた点が、1つずつちがう輪をえがき、網のような模様になる' }); }
 
@@ -228,7 +228,7 @@ function theatre(el){ return MX.view2(el, (S) => {
     // 手回しの取っ手
     const hx = w - (wide ? 34 : 20), ax = Math.sin(th) * h * .095 * .4, ay = -Math.cos(th) * h * .095; dot(g, hx, sh, 9, DK); line(g, [[hx, sh], [hx + ax, sh + ay]], DK, 8); g.fillStyle = RED; g.beginPath(); g.roundRect(hx + ax - 5, sh + ay - 7, wide ? 26 : 18, 14, 6); g.fill();
   };
-}, { still:3.05, label:'1本の軸に並んだカムが、紙の波と舟とくじらを動かす' }); }
+}, { still:1.3, label:'1本の軸に並んだカムが、紙の波と舟とくじらを動かす' }); }
 
 /* ---------- ジェネバ機構の映写機 ---------- */
 function geneva(el){ return MX.view2(el, (S) => {
@@ -251,10 +251,10 @@ function geneva(el){ return MX.view2(el, (S) => {
     // 光の帯：コマが止まっている間だけ通る
     const fy = cy - pitch / 2, x1 = fx + fw * .82; g.globalAlpha = (1 - dark) * .95; g.fillStyle = '#f7c948'; g.beginPath(); (wide ? [[x1, fy + pitch * .1], [sx, sy], [sx, sy + SH], [x1, fy + pitch * .9]] : [[fx + 9 * s, fy + pitch * .1], [sx + SW, sy + SH], [sx, sy + SH], [fx + 9 * s, fy + pitch * .6]]).forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.fill(); g.globalAlpha = 1;
     // 映写幕
-    g.fillStyle = INK; g.fillRect(sx - 9 * s, sy - 9 * s, SW + 18 * s, SH + 18 * s); pic(sx, sy, SW, SH, o.p > .5 ? o.k + 1 : o.k); if (dark){ g.fillStyle = 'rgba(29,26,24,' + .78 * dark + ')'; g.fillRect(sx, sy, SW, SH); }
+    g.fillStyle = INK; g.fillRect(sx - 9 * s, sy - 9 * s, SW + 18 * s, SH + 18 * s); pic(sx, sy, SW, SH, o.p > .5 ? o.k + 1 : o.k); if (dark){ g.fillStyle = 'rgba(29,26,24,' + .88 * dark + ')'; g.fillRect(sx, sy, SW, SH); }
     // フィルム（上から下へ、1コマずつ）
     g.fillStyle = INK; g.fillRect(fx, 0, fw, h); const hole = pitch / 4; for (let y = mod(n * pitch, hole) - hole + mod(cy, hole); y < h + hole; y += hole) for (const x of [fx + 6 * s, fx + fw - 17 * s]){ g.fillStyle = CR; g.beginPath(); g.roundRect(x, y - 6 * s, 11 * s, 12 * s, 3 * s); g.fill(); }
-    for (let i = -2; i <= 2; i++){ const y = fy + (n - Math.floor(n) + i) * pitch, id = Math.floor(n) - i; if (y > h || y < -pitch) continue; pic(fx + 24 * s, y + 5 * s, fw - 48 * s, pitch - 10 * s, id); }
+    for (let i = -4; i <= 2; i++){ const y = fy + (n - Math.floor(n) + i) * pitch, id = Math.floor(n) - i; if (y > h || y < -pitch) continue; pic(fx + 24 * s, y + 5 * s, fw - 48 * s, pitch - 10 * s, id); }
     g.strokeStyle = RED; g.lineWidth = 5 * s; g.strokeRect(fx + 19 * s, fy, fw - 38 * s, pitch);
     // 歯の付いた車（フィルムの穴を送る）→ 赤い円板 → 十字 → 止めの円板 → ピン
     g.save(); g.translate(gx, cy); g.rotate(n * Math.PI / 2 + Math.PI / 16); for (let i = 0; i < 16; i++){ g.rotate(Math.PI / 8); g.fillStyle = INK; g.beginPath(); g.roundRect(rs - 8 * s, -4.5 * s, 14 * s, 9 * s, 3 * s); g.fill(); } dot(g, 0, 0, rs - 2 * s, INK); dot(g, 0, 0, rs - 7 * s, MID); g.restore();
@@ -264,7 +264,7 @@ function geneva(el){ return MX.view2(el, (S) => {
     g.save(); g.translate(dx, cy); g.rotate(-o.q); g.beginPath(); { const cut = R + 5 * s, th = Math.acos((lock * lock + C * C - cut * cut) / (2 * lock * C)), ph = Math.acos((cut * cut + C * C - lock * lock) / (2 * cut * C)); g.arc(0, 0, lock, th, TAU - th); g.arc(C, 0, cut, Math.PI + ph, Math.PI - ph, true); g.closePath(); } g.fillStyle = CR; g.fill(); dot(g, 0, 0, 12 * s, RED); dot(g, 0, 0, 5 * s, INK); g.restore();
     for (let i = blur - 1; i >= 0; i--){ const q = o.q - i * rate * TAU / 60 / blur * .9; g.globalAlpha = i ? .28 : 1; dot(g, dx + a * Math.cos(q), cy - a * Math.sin(q), 8 * s, i ? CR : INK); if (!i) dot(g, dx + a * Math.cos(q), cy - a * Math.sin(q), 5 * s, CR); } g.globalAlpha = 1;
   };
-}, { still:1.2, label:'ジェネバ機構がフィルムを1コマずつ送り、なわとびの絵が動いて見える' }); }
+}, { still:.98, label:'ジェネバ機構がフィルムを1コマずつ送り、なわとびの絵が動いて見える' }); }
 
 /* ---------- 星型エンジン ---------- */
 function radial(el){ return MX.view3(el, (S) => {
@@ -314,7 +314,7 @@ function straight(el){ return MX.view3(el, (S) => {
   const { T } = S, BR = S.mat(0xd8a446, .26, .95), BR2 = S.mat(0xb98232, .3, .95), ST = S.mat(0x2f3a44, .35, .8), RED = S.mat(0x9e2b20, .38, .2), INK = S.mat(0x23407a, .8), CR = S.mat(0xf2e7cd, .95), FELT = S.mat(0x27354d, 1);
   // 長い棒2本（LA）と、ひし形の4本（LB）。支点 O から B・D までの距離の積は、いつも LA²−LB²
   const LA = 2.6, LB = 1.12, K = LA * LA - LB * LB, e = .98, LX = K / (2 * e), PH = 37.5 * rad, root = S.group(); 
-  const table = S.add(new T.PlaneGeometry(40, 40), FELT); table.rotation.x = -Math.PI / 2; table.position.y = -.24; table.castShadow = false;
+  const table = S.add(new T.PlaneGeometry(120, 120), FELT); table.rotation.x = -Math.PI / 2; table.position.y = -.24; table.castShadow = false;
   const wood = (() => { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#6b4127'; g.fillRect(0, 0, 1024, 512); for (let i = 0; i < 260; i++){ const y = i * 2; g.strokeStyle = 'rgba(' + (i % 7 < 3 ? '38,18,8' : '150,96,56') + ',' + (.08 + .16 * Math.abs(noise(i * .23))) + ')'; g.lineWidth = 1 + 2 * Math.abs(noise(i * .7)); g.beginPath(); for (let x = 0; x <= 1024; x += 16) g.lineTo(x, y + 16 * noise(x * .0035, i * .02) + 5 * noise(x * .012, i * .05)); g.stroke(); } const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(.17, .3); return S.mat(0xffffff, .42, 0, { map:t }); })();
   { const b = S.box3(3.2, .2, 6.2, wood, .06, root); b.position.set(.86, -.1, 0); }
   // 棒：両端が丸く、軸の穴のまわりに輪がある
@@ -334,7 +334,7 @@ function straight(el){ return MX.view3(el, (S) => {
     put(oa, [0, 0], A); put(oc, [0, 0], C); put(ab, A, B); put(cb, C, B); put(ad, A, D); put(cd, C, D); put(eb, E, B); for (const [g, p] of [[pO, [0, 0]], [pE, E], [pA, A], [pB, B], [pC, C], [pD, D], [knob, B]]) g.position.set(p[0], 0, -p[1]); nib.position.set(D[0], .07, -D[1]);
     const yE = LX * Math.tan(PH); lines.forEach((m, i) => { const n = o.n - i, x = LX + (o.feed - n) * GAP; m.visible = n >= 0 && x < px + PW; if (!m.visible) return; const s0 = n % 2 ? yE : -yE, y1 = i ? -s0 : D[1], len = Math.max(.001, Math.abs(y1 - s0)); m.scale.z = len; m.position.set(x, -.008, -(s0 + y1) / 2); });
   };
-}, { cam:[8.0, 5.3, .95], target:[2.08, 0, 0], fov:28.5, fit:1.78, shadow:5.5, sunAt:[-2.5, 6.5, -5.2], sunColor:0xffe2b8, sun:3.6, env:.42, still:1.0, bg:'#1c2638', label:'しんちゅうの棒のリンクが、円の動きを完全な直線に変えて紙に線をひく' }); }
+}, { cam:[8.0, 5.3, .95], target:[2.08, 0, 0], fov:28.5, fit:1.9, shadow:5.5, sunAt:[-2.5, 6.5, -5.2], sunColor:0xffe2b8, sun:3.6, env:.42, still:1.0, bg:'#1c2638', label:'しんちゅうの棒のリンクが、円の動きを完全な直線に変えて紙に線をひく' }); }
 
 /* ---------- ひらくランプ ---------- */
 function lamp(el){ return MX.view3(el, (S) => {
@@ -409,14 +409,14 @@ TABS.push({ id:'linkage', label:'リンクとカム', icon:'⚯', intro:'棒と�
   desc:'取っ手を回すと、軸に並んだ25枚の円板が、紙の波を順番に持ち上げます。となりの円板を<b>少しずつずらして</b>付けてあるので、上下しているだけの紙が、横へ進む波に見えます。赤い2枚が舟を、水色の1枚がくじらの尾を動かします。たくさんの物を1つの時計で動かす、少しずつ遅らせる演出（ずらし）の元の形です。',
   tags:['2D', '切り絵', '少しずつ遅らせる', '物語'],
   recipe:[['時間', '1周 約3.6秒。手で回すように、速さが約±22%変わる'], ['ずれ', 'となりの円板と 28.8°（1周の12.5分の1）'], ['波の高さ', '円板の中心のずれ＝見本の高さの4.6%。波の紙の動きと同じ'], ['くじら', '1周のうち、12%で上がり、18%とどまり、12%でもぐる']],
-  reduce:'舟がかたむいた瞬間の1枚で止めます。',
+  reduce:'舟がかたむき、くじらの尾が出た1枚で止めます。',
   prompt:'Canvasで、紙のからくり舞台を作ってください。上は紺色の夜空にクリーム色の満月、糸でつった星、青の切り紙の波を前後2列、赤い舟。下は茶色の厚紙の箱に窓を開け、軸に並んだ25枚の円板を見せます。円板は中心をずらして軸に付け、となりと28.8°ずつずらします。軸を1周3.6秒で回すと、円板のいちばん高い所に乗った棒が上下し、同じ高さだけ波の紙が動きます。舟は2本の棒の高さの平均で上下し、2本の差でかたむきます。別の1枚だけふくらみのあるカムにして、1周に1回、くじらの尾を波の間から起こします。紙には1枚ずつ、ぼけた影を付けて重なりを見せてください。右端の赤い取っ手を手で回すように、速さを少しゆらします。',
   code:'// i 番目の円板の高さ。となりと step ずつ遅れるので、波が横へ進んで見える\nconst lift = i => e * Math.cos(turn - i * step);\nwaves.forEach((w, i) => w.y = base - lift(i));\n// 舟：2本の棒の平均で上下、差でかたむく\nconst a = lift(b - 1), c = lift(b + 1);\nboat.y = sea - (a + c) / 2;  boat.rotation = Math.atan2(a - c, dx * 2);' },
 { name:'ジェネバ機構の映写機（止まる・送る）', en:'Geneva drive', wide:true, h:380, init:geneva,
   desc:'赤い円板はずっと回っているのに、黒い十字の車は<b>4分の1周だけ動いて、4分の3は止まる</b>をくり返します。この休みの間だけ光を通すと、フィルムのコマが止まって見えます。初めはゆっくり、途中から速くなり、同じ動きのまま、なわとびの絵が動き出します。コマ送りの切り替えや、カチッと止まる目盛りの動きに向いています。',
   tags:['2D', 'ポスター調', '間欠', 'コマ送り'],
   recipe:[['動く・止まる', '円板の1周のうち 90°で送り、270°は止まる'], ['時間', '毎秒 .5コマ → 6.5秒から4.5秒かけて 8コマ → 17秒から遅くなる（22秒でくり返す）'], ['形', 'ピンの半径＝十字の半径＝軸の間 × 1/√2（みぞに、まっすぐ入る条件）'], ['点滅', 'ゆっくりのときだけ幕を暗くする。速いときは暗くしない']],
-  reduce:'コマを送っている途中で、ピンがみぞに入った1枚で止めます。',
+  reduce:'ピンがみぞに入る直前の、幕に絵がうつっている1枚で止めます。',
   prompt:'Canvasで、ジェネバ機構でフィルムを送る映写機を、赤・黒・クリーム・黄色のポスター調で作ってください。左に赤い円板、その右に4本みぞの黒い十字の車を置き、軸の間を132px、ピンの半径と十字の半径をどちらも93px（132÷√2）にします。円板は等速で回し、ピンがみぞにある90°の間だけ、十字の角度をピンの位置から atan2 で計算して90°進めます。残りの270°は止めます。十字の車がフィルムを1回に1コマ下へ送り、止まっている間だけ黄色い光が右の幕に届きます。コマには、なわとびをする子どもの8枚の絵をかきます。初めは毎秒0.5コマ、そこから毎秒8コマまでゆっくり速くして、止まった絵が動いて見える変化を見せてください。速いときは画面を点滅させないでください。',
   code:'// q：円板の角度（-π〜π）。ピンがみぞにあるのは ±45° の間だけ\nconst R = C * Math.SQRT1_2, px = R*Math.cos(q), py = R*Math.sin(q);\nconst p = Math.abs(q) < Math.PI/4\n  ? (Math.atan2(py, C - px) + Math.PI/4) / (Math.PI/2)   // 0→1（送る）\n  : q > 0 ? 1 : 0;                                       // 止まる\ncross.rotation = (turns + p) * Math.PI/2;' } ] },
 { title:'つながりで、全体が同時に開く', layout:'cards lg', items:[
