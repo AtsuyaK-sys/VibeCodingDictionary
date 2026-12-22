@@ -1,1 +1,7 @@
 /* 波・弦・信号の動き表現集 — 波と干渉（mx-s-wave 接頭辞） */
+.mx-s-wave-cap{ position:absolute; left:24px; top:18px; margin:0; font:900 20px/1.35 "Noto Sans JP", system-ui, sans-serif; color:#16202a; pointer-events:none; }
+.mx-s-wave-cap small{ display:block; font-size:13px; font-weight:700; }
+@media (max-width:640px){ .mx-s-wave-cap{ left:14px; top:12px; right:52px; font-size:16px; } .mx-s-wave-cap small{ font-size:12px; } }
+.mx-s-wave-ink{ color:#173a6b; left:0; top:0; padding:14px 20px 12px 24px; background:#f3ead6; }
+@media (max-width:640px){ .mx-s-wave-ink{ left:0; top:0; right:auto; padding:10px 14px; } .stage:has(> .stage-inner > .mx-s-wave-riso){ --stage-h:470px !important; } }
+.mx-s-wave-lt{ color:#fff; text-shadow:0 1px 5px rgba(0,20,28,.75); }
