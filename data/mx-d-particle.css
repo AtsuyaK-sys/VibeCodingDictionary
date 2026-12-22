@@ -1,1 +1,4 @@
 /* 3Dの動き表現集 — 粒と群れ（mx-d-particle 接頭辞） */
+.mx-d-particle-cap{ position:absolute; left:16px; top:13px; margin:0; max-width:calc(100% - 32px); font:700 13.5px/1.55 var(--font); pointer-events:none; }
+@media (max-width:640px){ .mx-d-particle-cap{ left:12px; top:10px; max-width:calc(100% - 24px); font-size:12.5px; } }
+.mx-d-particle-cap.sh{ text-shadow:0 1px 3px rgba(0,0,0,.75), 0 0 14px rgba(0,0,0,.55); }
