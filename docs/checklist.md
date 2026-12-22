@@ -34,8 +34,8 @@
 | [AIモデル・ツールの機能](#ai) | 29 | 3 | 0 | 32 | 0 |
 | [法律・制度・公的な窓口](#law) | 10 | 4 | 62 | 76 | 0 |
 | [規格・仕様](#std) | 36 | 3 | 27 | 66 | 0 |
-| [その他（サービスの提供状況・画面など）](#other) | 188 | 27 | 0 | 215 | 0 |
-| 合計 | 287 | 41 | 126 | 454 | 0 |
+| [その他（サービスの提供状況・画面など）](#other) | 187 | 27 | 0 | 214 | 0 |
+| 合計 | 286 | 41 | 126 | 453 | 0 |
 
 <a id="price"></a>
 
@@ -547,5 +547,4 @@
 | 生き物の動き | [UIに生かす](https://atsuyak-sys.github.io/VibeCodingDictionary/motion-creatures.html#ui) | 軸から順に閉じる連絡帳<br><sub>その場だけ閉じる／合図が伝わって順に閉じる／ゆっくり戻る、の3つを借りました。本物の草が元へ戻るには15〜30分ほどかかります。見本では、待たせないように1.7秒にしています。連絡の内容は架空です。</sub> | [おじぎ草の合図と動きの研究（2022）](https://pmc.ncbi.nlm.nih.gov/articles/PMC9663552)<br>[ふれると動く植物（Wikipedia 英語版 Thigmonasty）](https://en.wikipedia.org/wiki/Thigmonasty) | 2026年12月23日 | 2027年6月23日 |
 | 生き物の動き | [UIに生かす](https://atsuyak-sys.github.io/VibeCodingDictionary/motion-creatures.html#ui) | ひげが支えをさがす空の画面<br><sub>さがす・巻く・逆向きの2つのばねになる、という順番を借りました。本物はもっとずっとゆっくりで、カードではなく茎のほうが支えへ引き寄せられます。秒数・巻き数・力の大きさは、見本のために決めた値です。機器と数値は架空です。</sub> | [巻きひげが巻くしくみ（両端が留まり、まん中で向きが逆になる）](https://softmath.seas.harvard.edu/publication/how-the-cucumber-tendril-coils-and-overwinds/) | 2026年12月23日 | 2027年6月23日 |
 | 生き物の動き | [UIに生かす](https://atsuyak-sys.github.io/VibeCodingDictionary/motion-creatures.html#ui) | うずがほどけて開く宿の案内<br><sub>付け根から先へほどけることと、羽片も小さく巻いていることを借りました。本物は何日もかけてのびます。軸の曲がりの式と時間は、見本のために決めたものです。宿は架空です。</sub> | [うず巻きの芽（Wikipedia 英語版 Circinate vernation）：のびる先をうずの中で守り、下の側から広がる](https://en.wikipedia.org/wiki/Circinate_vernation)<br>[シダの葉の進化・形・育ち方（PMC、英語）](https://pmc.ncbi.nlm.nih.gov/articles/PMC3761161) | 2026年12月23日 | 2027年6月23日 |
-| 生き物の動き | [UIに生かす](https://atsuyak-sys.github.io/VibeCodingDictionary/motion-creatures.html#ui) | 積みすぎがくずれる1週間<br><sub>急な坂までためて、ゆるい坂で止まる、という性質を借りました。こらえる坂は、見分けやすいように本物より急（約60度）です。1日8時間で止めて次の日へ送るのは、予定のために決めた約束で、本物の砂の動きではありません。</sub> | [砂丘のなだれの角度（約34度で崩れ、約32度で落ち着く。Pelletier ほか 2015）](https://openaccess.city.ac.uk/id/eprint/12538/9/Pelletier_et_al-2015-Journal_of_Geophysical_Research-_Earth_Surface_(published)-2-25.pdf) | 2026年12月23日 | 2027年6月23日 |
 | 生き物の動き | [UIに生かす](https://atsuyak-sys.github.io/VibeCodingDictionary/motion-creatures.html#ui) | 合う色が中心へ集まる糸の見本帳<br><sub>137.5度の並べ方と、外の輪から順に開くことを借りました。大きさのちがう物をまぜる計算は、見本のために足した物です。糸の色・番号・在庫は架空です。</sub> | [ひまわりの頭花の並び（137.5度と √n。The Algorithmic Beauty of Plants 第4章）](https://www.algorithmicbotany.org/papers/abop/abop-ch4.pdf)<br>[ひまわりの小花は外の輪から咲く（Marshall ほか 2023）](https://pmc.ncbi.nlm.nih.gov/articles/PMC9977281) | 2026年12月23日 | 2027年6月23日 |

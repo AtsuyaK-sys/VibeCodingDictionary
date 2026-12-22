@@ -89,26 +89,6 @@
 
 .mx-c-ui-legs .road .wv{ white-space:nowrap; } @media (max-width:360px){ .mx-c-ui-legs .list{ font-size:12px; } .mx-c-ui-legs .list li{ padding:0 5px; } }
 @media (max-width:360px){ .mx-c-ui-legs .st{ font-size:13px; } } @media (max-width:310px){ .mx-c-ui-legs .road .wv{ left:10px; right:10px; letter-spacing:-.03em; } .mx-c-ui-legs .list li{ flex-wrap:wrap; align-content:center; gap:0 4px; height:36px; line-height:16px; } .mx-c-ui-legs .list li b{ flex:1; } .mx-c-ui-legs .list li span{ width:100%; margin:0; padding-left:12px; } }
-/* 5. 積みすぎがくずれる予定：空色と砂色、明朝の手帳 */
-.mx-c-ui-dune .mx-c-ui-app{ display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto; background:#eef5f5; color:#263238; }
-.mx-c-ui-dune .top{ display:flex; align-items:baseline; gap:26px; padding:14px 60px 10px 28px; }
-.mx-c-ui-dune .ttl{ flex:none; font:700 28px/1.3 var(--mi); }
-.mx-c-ui-dune .msg{ font-size:15px; min-height:1.5em; } .mx-c-ui-dune .msg[data-s=mv]{ font-weight:700; color:#9a3412; }
-.mx-c-ui-dune .yard{ position:relative; min-height:0; border-top:1px solid #263238; } .mx-c-ui-dune .yard canvas{ position:absolute; left:0; top:0; }
-.mx-c-ui-dune .days{ position:absolute; inset:0; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); grid-template-rows:minmax(0,1fr) auto; }
-.mx-c-ui-dune .days li{ grid-row:2; display:flex; align-items:baseline; border-top:2px solid #263238; background:#eef5f5; gap:7px; padding:5px 10px 6px; min-width:0; } .mx-c-ui-dune .days li:first-child{ background:#263238; color:#fff6df; }
-.mx-c-ui-dune .days b{ font:700 22px/1.3 var(--mi); } .mx-c-ui-dune .days span{ font-size:13px; } .mx-c-ui-dune .days em{ margin-left:auto; font-style:normal; font-weight:700; font-size:15px; white-space:nowrap; min-height:1.5em; } .mx-c-ui-dune .days li[data-up="1"] em{ color:#fff; background:#9a3412; padding:0 6px; border-radius:3px; }
-.mx-c-ui-dune .ctl{ display:flex; align-items:center; gap:14px; padding:12px 28px; border-top:1px solid rgba(38,50,56,.3); }
-.mx-c-ui-dune .job{ display:flex; margin-right:auto; } .mx-c-ui-dune .job button{ display:flex; align-items:center; gap:8px; min-height:44px; padding:0 14px; border-bottom:3px solid transparent; } .mx-c-ui-dune .job i{ width:16px; height:16px; border-radius:50%; } .mx-c-ui-dune .job button[aria-checked=true]{ font-weight:700; border-color:#263238; }
-.mx-c-ui-dune .add{ min-height:46px; padding:0 20px; font-weight:700; font-size:15px; color:#fff6df; background:#263238; border-radius:4px; } .mx-c-ui-dune .undo{ min-height:44px; text-decoration:underline; text-underline-offset:4px; } .mx-c-ui-dune .undo[aria-disabled=true]{ color:#5d6b71; text-decoration:none; cursor:default; }
-.mx-c-ui-dune button:focus-visible{ outline:3px solid #9a3412; outline-offset:2px; }
-@media (max-width:640px){ .mx-c-ui-dune .top{ display:block; padding:14px 16px 8px; } .mx-c-ui-dune .ttl{ font-size:23px; } .mx-c-ui-dune .msg{ font-size:14px; height:42px; } .mx-c-ui-dune .days{ grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:minmax(0,1.5fr) auto minmax(0,1fr) auto; } .mx-c-ui-dune .days li{ padding:1px 8px 3px; } .mx-c-ui-dune .days li:nth-child(n+4){ grid-row:4; } .mx-c-ui-dune .days b{ font-size:19px; } .mx-c-ui-dune .days span{ display:none; } .mx-c-ui-dune .days em{ font-size:14px; }
-  .mx-c-ui-dune .ctl{ flex-wrap:wrap; gap:8px 16px; padding:8px 16px 12px; } .mx-c-ui-dune .job{ width:100%; display:grid; grid-template-columns:1fr 1fr; } .mx-c-ui-dune .job button{ min-height:40px; padding:0 6px; } .mx-c-ui-dune .add{ flex:1; padding:0; text-align:center; } }
-
-.mx-c-ui-dune .msg{ word-break:auto-phrase; }
-@media (max-width:360px){ .mx-c-ui-dune .days li{ padding:1px 5px 3px; } .mx-c-ui-dune .days li[data-up] em{ letter-spacing:-.03em; } }
-@media (max-width:360px){ .mx-c-ui-dune .msg{ font-size:13px; line-height:20px; height:40px; } } @media (max-width:310px){ .mx-c-ui-dune .ctl{ padding:8px 12px 10px; gap:8px; } .mx-c-ui-dune .job button{ gap:6px; font-size:14px; white-space:nowrap; } .mx-c-ui-dune .add{ font-size:14px; white-space:nowrap; } .mx-c-ui-dune .undo{ font-size:13px; white-space:nowrap; } .mx-c-ui-dune .days li:nth-child(n){ padding:1px 3px 3px; gap:2px; } .mx-c-ui-dune .days b{ font-size:16px; } .mx-c-ui-dune .days em, .mx-c-ui-dune .days li[data-up="1"] em{ font-size:12.5px; letter-spacing:-.05em; } .mx-c-ui-dune .days li[data-up="1"] em{ padding:0 3px; } }
-.mx-c-ui-dune .msg{ word-break:keep-all; overflow-wrap:anywhere; }
 /* 6. 読んでいる行が動かない連絡板：白・黒・信号の黄 */
 .mx-c-ui-hover .mx-c-ui-app{ --sz:1; display:grid; grid-template-columns:minmax(0,1fr) 300px; background:#fff; color:#111; }
 .mx-c-ui-hover .view{ position:relative; overflow:hidden; border-right:3px solid #111; }
