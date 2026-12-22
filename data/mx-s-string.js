@@ -100,9 +100,9 @@ for (let n = 1; n <= 60; n++){
 items.push({ name:'振り子の列：波になり、分かれ、またそろう', en:'Pendulum Wave', h:460, wide:true, tags:['3D', '振り子', 'ずれ', '跡が残る'],
   desc:'長さが少しずつちがう15個の振り子を、同時に放します。その並び方を、<b>1.2秒ごとに下の紙へ写し取り、紙をゆっくり手前へ流しました</b>。まっすぐだった列に波が1つ、2つと増え、やがて2列に分かれ、30秒でまたまっすぐに戻ります。いまの形と、そこまでの道すじが1枚に並ぶので、時間とともに変わる数を見せる画面の参考になります。',
   init:(el) => { let st; const off = MX.view3(el, (S) => {
-    const { T, w, h } = S, nar = w < 600, N = 15, LP = 30, K0 = 25, SC = 6.6, Z0 = .52, DX = .54, LOW = .5, BR = .2, FL = 1.02, NR = 25, PZ = nar ? 14 : 9.4, x0 = -(N - 1) / 2 * DX, lenOf = (u) => 9.81 * (LP / (K0 + u) / TAU) ** 2 * SC, topOf = (u) => LOW + lenOf(u), xOf = (u) => -x0 - u * DX;
+    const { T, w, h } = S, nar = w < 600, N = 15, LP = 30, K0 = 25, SC = 6.6, Z0 = .52, DX = .54, LOW = .5, BR = nar ? .255 : .2, FL = 1.02, NR = 25, PZ = nar ? 14 : 9.4, x0 = -(N - 1) / 2 * DX, lenOf = (u) => 9.81 * (LP / (K0 + u) / TAU) ** 2 * SC, topOf = (u) => LOW + lenOf(u), xOf = (u) => -x0 - u * DX;
     S.sun.shadow.mapSize.set(1024, 1024); S.sun.shadow.radius = 3;
-    if (nar){ S.cam.position.set(1.2, 10.6, 11.6); S.cam.fov = clamp(2 * Math.atan(.375 * h / w) * 180 / PI, 40, 78); S.cam.updateProjectionMatrix(); S.controls.target.set(-.1, 0, 3.9); }
+    if (nar){ S.cam.position.set(.8, 9.0, 11.6); S.cam.fov = clamp(2 * Math.atan(.385 * h / w) * 180 / PI, 40, 78); S.cam.updateProjectionMatrix(); S.controls.target.set(.05, 0, 4.9); }
     const bg = new T.Color('#cdd6d6'); S.scene.background = bg; S.scene.fog = new T.Fog(bg, 16, 34);
     const fl = S.add(new T.PlaneGeometry(80, 80), S.mat('#8d9ea1', .95)); fl.rotation.x = -PI / 2; fl.castShadow = false;
     const stops = ['#3d0f2c', '#ae1a35', '#ee5a28', '#f0a91c'].map(c => new T.Color(c)), colAt = (u) => { const s = u * 3, i = Math.min(2, Math.floor(s)); return stops[i].clone().lerp(stops[i + 1], s - i); };
@@ -329,7 +329,8 @@ items.push({ name:'鎖の噴水：引かれた鎖が、ふちより高く跳ぶ'
       let n = 0, nr = 0; cx3.length = cy3.length = 0; let k0 = Math.floor((lp - sL - sR) / SP), first = true; const kE = Math.floor(lp / SP) + 44; k0 = Math.max(k0, kE - NMAX + 1);
       for (let k = k0; k <= kE; k++){ const l = k * SP, e = lp - l; let x, y, z; if (e < 0) [x, y, z] = rest(l, -e); else { const s = e - sL, m = sm(0, 1.6, e) * (.35 + .65 * Math.exp(-Math.max(0, s) * .16)); x = xl + d * Math.asinh(s / d); y = yT + d - Math.sqrt(d * d + s * s); z = 0;
           const near = Math.exp(-e * 1.15); x += pk[0] * near; z += pk[2] * near; // つまみ上げる所は、山の上をぐるぐる動く
-          x += m * (.13 * h2 * .4 * noise(s * .42, t * .5) + .06 * noise(s * 1.5, t * .8, 3)); z += m * (.34 * noise(s * .36, t * .45, 8) + .1 * noise(s * 1.3, t * .7, 5)); y += m * .07 * noise(s * 1.2, t * .7, 11); }
+          x += m * (.13 * h2 * .4 * noise(s * .42, t * .5) + .06 * noise(s * 1.5, t * .8, 3)); z += m * (.34 * noise(s * .36, t * .45, 8) + .1 * noise(s * 1.3, t * .7, 5)); y += m * .07 * noise(s * 1.2, t * .7, 11);
+          const j = sm(.25, 1.3, e); x += j * (.2 * noise(l * 1.25, 21) + .09 * noise(l * 2.9, 23)); y += j * .15 * noise(l * 1.4, 27); z += j * .2 * noise(l * 1.3, 29); }   // 玉と一緒に流れる、小さなたわみ
         M.makeTranslation(x, y, z); if (mod(k, MK) === 0 && nr < 40) red.setMatrixAt(nr++, M); if (e > -.4){ cx3.push(x + (z + 1) * .56); cy3.push(y - (z + 1) * .81); } ball.setMatrixAt(n, M); if (!first){ v.set(x - p0.x, y - p0.y, z - p0.z); const L = v.length() || .001; q.setFromUnitVectors(up, v.divideScalar(L)); M.compose(v.set((x + p0.x) / 2, (y + p0.y) / 2, (z + p0.z) / 2), q, sc.set(1, L, 1)); rod.setMatrixAt(n - 1, M); } p0.set(x, y, z); first = false; n++; }
       M.makeScale(0, 0, 0); for (let i = n; i < NMAX; i++) ball.setMatrixAt(i, M); red.count = nr; red.instanceMatrix.needsUpdate = true;
       { const L = cx3.length - 1; for (let i = 0; i < SN; i++){ const u = i / (SN - 1) * L, j = Math.min(L - 1, u | 0), f = u - j, X = lerp(cx3[j], cx3[j + 1], f), Y = lerp(cy3[j], cy3[j + 1], f), a = Math.max(0, j - 2), b = Math.min(L, j + 3), tx = cx3[b] - cx3[a], ty = cy3[b] - cy3[a], l = Math.hypot(tx, ty) || 1, wd = .15; sP.set([X - ty / l * wd, Y + tx / l * wd, -.985, X + ty / l * wd, Y - tx / l * wd, -.985], i * 6); } sg.attributes.position.needsUpdate = true; }
@@ -350,7 +351,7 @@ items.push({ name:'鎖の噴水：引かれた鎖が、ふちより高く跳ぶ'
 ・場面：夕方の光が斜めに当たる、淡い土壁 #d79c86 の前。木の棚板の上に透明なガラスのコップを置き、中に真ちゅう #e2a83c の玉の鎖を山にする。鎖の影を壁に落とす。壁には台の高さを示す物差しを描く。
 ・鎖は、丸い玉と細い棒をくり返した物。全部の玉を「鎖に沿った長さ」で並べ、毎コマ同じだけ先へ送る。玉は流れるが、弧の形はその場に残る。
 ・弧の形：逆さのカテナリー。頂点からの弧の長さ s に対し、x = d·asinh(s/d)、y = 頂点 − (√(d²+s²) − d)。d は、左の足がコップの山の高さに届くように、二分法で毎コマ求める。
-・弧の高さ（コップのふちから）は、落ちる距離の14%。流れる速さは √(9.8×落ちる距離÷0.86) の24分の1（速すぎると、コマ送りで逆に流れて見える）。10個に1個は大きな朱色の玉にして、流れを目で追えるようにする。壁の影は、ふちをぼかした1本の帯にする。台を15秒かけて0.8m〜2.1mのあいだで上げ下げし、弧は約0.5秒遅れて高さを変える。カメラは台に付いていくので、背景の物差しが上下に流れる。
+・弧の高さ（コップのふちから）は、落ちる距離の14%。流れる速さは √(9.8×落ちる距離÷0.86) の24分の1（速すぎると、コマ送りで逆に流れて見える）。10個に1個は大きな朱色の玉にして、流れを目で追えるようにする。玉の番号で決めた小さなたわみを足し、玉と一緒に流す（弧が針金に見えないように）。壁の影は、ふちをぼかした1本の帯にする。台を15秒かけて0.8m〜2.1mのあいだで上げ下げし、弧は約0.5秒遅れて高さを変える。カメラは台に付いていくので、背景の物差しが上下に流れる。
 ・弧には、場所に固定したゆるいゆがみを足し、少しずつ形を変える。鎖をつまみ上げる点は、山の上を輪をえがいて動く。
 ・横に、床から台まで全部を入れた小さな図を壁に描き、「落ちる距離」と「弧の高さ」を同じ縮尺で比べる。スマホの幅では、2本の横棒にして上に置く。`,
   code:`const arc = .14 * drop;                          // 弧の高さは、落ちる距離の14%
@@ -444,7 +445,7 @@ const loud = (a, t) => .72 * Math.exp(-t / 8.5) * Math.sqrt(p(a) ** 2 + r(a) ** 
 
 /* ---------- 7. 太鼓の皮（3D） ---------- 皮を84×84のます目に分け、となりに引かれる力だけで波を解く */
 items.push({ name:'太鼓の皮：へこみが広がり、反対側に集まる', en:'Drum Skin Wave', h:460, wide:true, tags:['3D', '膜', '波がはね返る', '触って鳴らす'],
-  desc:'太鼓を打った直後の皮を、高さを大きくして、ゆっくり見せます。打った所のへこみは輪になって広がり、<b>ふちで裏返り、打った所の反対側に集まって、山のように盛り上がります</b>。下の2本の線は、ゆれの残り方です。まん中を打つと、皮全体がいっしょに空気を押すので、ふちの近くを打ったときより早く消えます。皮を押すと、その場所を打てます。1点の操作が全体へ伝わって返ってくる、手ごたえの表現に使えます。',
+  desc:'太鼓を打った直後の皮を、高さを大きくして、ゆっくり見せます。打った所のへこみは輪になって広がり、<b>ふちで裏返り、打った所の反対側に集まって、山のように盛り上がります</b>。図の2本の線は、ゆれの残り方です。まん中を打つと、皮全体がいっしょに空気を押すので、ふちの近くを打ったときより早く消えます。皮を押すと、その場所を打てます。1点の操作が全体へ伝わって返ってくる、手ごたえの表現に使えます。',
   init:(el) => { let st, api = null; const off = MX.view3(el, (S) => {
     const { T, w, h } = S, nar = w < 600, n = 84, C = 1.3, DX = 2.04 / (n - 1), R0 = 1.5; S.sun.shadow.mapSize.set(1024, 1024);
     if (nar){ S.cam.position.set(0, 4.9, 7.6); S.cam.fov = 36.5 * Math.max(1, 288 / w); S.cam.lookAt(0, -.5, 0); S.cam.updateProjectionMatrix(); }
@@ -491,9 +492,9 @@ items.push({ name:'太鼓の皮：へこみが広がり、反対側に集まる'
       const out = plan ? clamp(plan.t / .4) : ease.inOutCubic(inv(.12, .9, age)); bachi.position.set(lerp(bx * R0 + up * .3, RP[0], out), lerp(.06 + sink + up, RP[1], out), lerp(by * R0, RP[2], out)); };
     S.after = (c, pw) => { const k = pw / w; c.save(); c.scale(k, k); const r = Math.hypot(hit.x, hit.y), dot = r > .05 ? (peak[1] * hit.x + peak[2] * hit.y) / r : 0, edge = (1 - r) / C + .06;
       const s = age < .12 ? 'ばちが当たる' : age < edge ? 'へこみが、輪になって広がる' : r < .05 ? (energy > .9 ? '全体が、いっしょに上下する' : 'まん中打ちは、早く止まる') : dot < -.2 && age < 2.8 && (peak[0] > .34 || peak[0] < -.5) ? (peak[0] > 0 ? '反対側に集まって、ふくらむ' : '反対側が、深く沈む') : age < 1.5 ? 'ふちで裏返って、戻る' : energy > .6 ? 'ふちの近くは、長く残る' : 'ゆれが消えていく';
-      say(c, nar, s, '#f8ead0'); const gw = nar ? w - 28 : 214, gh = nar ? 46 : 74, x0 = nar ? 14 : w - gw - 26, y0 = h - gh - (nar ? 14 : 24); c.fillStyle = 'rgba(48,30,40,.93)'; c.fillRect(x0 - (nar ? 14 : 12), y0 - 42, gw + (nar ? 28 : 24), gh + (nar ? 56 : 54)); c.font = `700 12px ${FONT}`; c.textBaseline = 'alphabetic'; c.fillStyle = '#f0dcc0'; c.fillText('ゆれの残り方（6秒）', x0, y0 - 24); c.fillStyle = '#ff8a5c'; c.fillText('━ ふちの近く', x0, y0 - 8); c.fillStyle = '#9cc3f0'; c.fillText('━ まん中', x0 + 92, y0 - 8); c.strokeStyle = 'rgba(248,234,208,.45)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x0, y0 + gh); c.lineTo(x0 + gw, y0 + gh); c.stroke();
+      say(c, nar, s, '#f8ead0'); const gw = nar ? w - 28 : 200, gh = nar ? 46 : 74, x0 = nar ? 14 : w - gw - 26, y0 = h - gh - (nar ? 14 : 24); c.fillStyle = 'rgba(48,30,40,.93)'; c.fillRect(x0 - (nar ? 14 : 12), y0 - 42, gw + (nar ? 28 : 24), gh + (nar ? 56 : 54)); c.font = `700 12px ${FONT}`; c.textBaseline = 'alphabetic'; c.fillStyle = '#f0dcc0'; c.fillText('ゆれの残り方（6秒）', x0, y0 - 24); c.fillStyle = '#ff8a5c'; c.fillText('━ ふちの近く', x0, y0 - 8); c.fillStyle = '#9cc3f0'; c.fillText('━ まん中', x0 + 92, y0 - 8); c.strokeStyle = 'rgba(248,234,208,.45)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x0, y0 + gh); c.lineTo(x0 + gw, y0 + gh); c.stroke();
       const line = (L, col, wd) => { c.strokeStyle = col; c.lineWidth = wd; c.lineJoin = 'round'; c.beginPath(); const m = (i) => { let a = 0, n = 0; for (let j = Math.max(0, i - 4); j <= Math.min(L.length - 1, i + 4); j++){ a += L[j]; n++; } return a / n; }; L.forEach((_, i) => c.lineTo(x0 + gw * i / 106, y0 + gh - gh * Math.min(1, m(i) / m(0)))); c.stroke(); }; line(lanes[1], '#9cc3f0', lane ? 3 : 1.8); line(lanes[0], '#ff8a5c', lane ? 1.8 : 3); c.restore(); };
-  }, { cam:[0, 3.9, 6.1], target:[0, -.12, 0], fov:26, env:.5, sun:3.2, sunColor:0xffe9cc, sunAt:[-5.5, 3.6, -1.6], shadow:4.5, orbit:false, fit:1, still:1.2, bg:'#33232d', label:'赤い太鼓を上から見た3D。打たれた皮のへこみが輪になって広がり、反対側でふくらむ', cls:'mx-s-string-drum' });
+  }, { cam:[.42, 3.9, 6.1], target:[.42, -.12, 0], fov:26, env:.5, sun:3.2, sunColor:0xffe9cc, sunAt:[-5.5, 3.6, -1.6], shadow:4.5, orbit:false, fit:1, still:1.2, bg:'#33232d', label:'赤い太鼓を上から見た3D。打たれた皮のへこみが輪になって広がり、反対側でふくらむ', cls:'mx-s-string-drum' });
     st = MX.panel(el, [['m', '打つ所', ['おまかせ', 'まん中', 'ふちの近く'], 0]], (s) => api && api.hit(s.m)); return off; },
   recipe:[['波の速さ', '皮のさしわたしを約1.5秒で渡る（本物の太鼓では1000分の数秒。目で追える遅さにした）'], ['皮の計算', '84×84のます目。1ますごとに「上下左右の高さの合計 − 自分×4」で引っぱる力を出し、1/120秒ずつ進める'], ['弱まり方', '全体の速さの平均が大きいほど強くブレーキをかける（空気を押す分）。だから、まん中打ちは早く止まる'], ['打つ時間', '0.11秒。次の一打まで6.6秒。ばちは0.75秒で元の高さへ戻る'], ['色', '平らな皮 生成り・へこみ 藍・ふくらみ 朱。高さ9分の1ごとに細い線。胴 #a3201a・背景 #33232d']],
   reduce:'反対側に集まりはじめた、模様のはっきりした1枚で止めます。',
@@ -504,7 +505,7 @@ items.push({ name:'太鼓の皮：へこみが広がり、反対側に集まる'
 ・弱まり：v に 0.5 のブレーキ、さらに「皮全体の v の平均」に 6 のブレーキをかける。まん中打ちは早く止まり、ふちの近くを打つと長く残る。
 ・見せ方：高さ1を皮の半径の約半分まで大きくして、円形の網（38×108）に写す。へこみは藍、ふくらみは朱、平らな所は生成り。同じ高さの所に細い線を引き、地図のように見せる。
 ・見せ場は、へこみが輪で広がる → ふちで裏返る → 反対側に集まってふくらむ、の順。字幕は、いちばん高い（低い）所の位置から決める。
-・皮を押すと、その場所を打てる。「まん中」「ふちの近く」のボタンも付ける。下に「ゆれの残り方」の図を置き、ふちの近く（朱）とまん中（水色）の線を重ねて、まん中のほうが早く消えるのを見せる。`,
+・皮を押すと、その場所を打てる。「まん中」「ふちの近く」のボタンも付ける。太鼓に重ならない所に「ゆれの残り方」の図を置き、ふちの近く（朱）とまん中（水色）の線を重ねて、まん中のほうが早く消えるのを見せる。`,
   code:`for (const o of inside){                       // 皮の内側のます目だけ
   const pull = u[o - 1] + u[o + 1] + u[o - n] + u[o + n] - 4 * u[o];
   v[o] += (c * c / (dx * dx) * pull - .5 * v[o] - 6 * mean) * dt;
