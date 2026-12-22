@@ -8,3 +8,6 @@
 .mx-m-gear-share span{ display:flex; justify-content:space-between; font-variant-numeric:tabular-nums; }
 .mx-m-gear-share span em{ font-style:normal; color:#174b87; }
 .mx-m-gear-share span em + em{ color:#a02c14; }
+/* 円でない歯車：紙と影の絵を重ね、transform で回す */
+.mx-m-gear-paper{ position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+.mx-m-gear-paper canvas{ position:absolute; max-width:none; will-change:transform; }

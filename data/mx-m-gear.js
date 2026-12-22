@@ -45,7 +45,7 @@ const items = [];
 items.push({ name:'遊星歯車：止める輪で変わる', en:'Planetary Gear Set', h:460, tags:['SVG', '基本', '回転の比'],
   desc:'真ん中の太陽歯車、まわりを回る3枚の遊星歯車、外の内歯車。このうち<b>1つを止める</b>と、残りの2つの速さと向きが決まります。止めた部品が黒く変わるので、同じ歯車が3通りの変速機になる様子が見えます。切り替えのつまみや、親と子で速さの違う読み込み中の絵に使えます。',
   init:(el) => { let st; const stop = MX.view2(el, (S) => {
-    const { box, w, h } = S, NS = 18, NP = 21, NR = 60, wide = w > 640, fs = wide ? Math.min(92, w * .11) : w > 420 ? 60 : 46, R0 = wide ? Math.min(h * .455, w * .27) : Math.min(w * .435, (h - fs - 78) / 1.97), m = R0 / 35.4, cx = wide ? R0 * 1.12 + Math.max(18, w * .07) : w / 2, cy = wide ? h / 2 : 40 + R0 * .986;
+    const { box, w, h } = S, NS = 18, NP = 21, NR = 60, wide = w > 640, fs = wide ? Math.min(92, w * .11) : w > 420 ? 60 : 46, R0 = wide ? Math.min(h * .455, w * .27) : Math.min(w * .435, (h - fs * .92 - 74) / 1.97), m = R0 / 35.4, cx = wide ? R0 * 1.12 + Math.max(18, w * .07) : w / 2, cy = wide ? h / 2 : h - 12 - R0 * .986;
     const C = { paper:'#f4ecd9', red:'#e24a2c', yel:'#efb52e', teal:'#1f7a80', blue:'#2c5fb3', ink:'#1c1a1e' }, rs = NS * m / 2, rp = NP * m / 2, rr = NR * m / 2, ro = rr + m * 4.9;
     const planet = (i) => `<g data-p="${i}"><path d="${dOf(gearPts(NP, m, { bl:.12 }))}${circ(rp * .2)}${[0, 1, 2].map(k => circ(rp * .17, rp * .56 * Math.cos(k * TAU / 3 + .5), rp * .56 * Math.sin(k * TAU / 3 + .5))).join('')}" fill="${C.yel}" fill-rule="evenodd"/></g>`;
     const shoe = (a) => `<path transform="rotate(${a})" d="M${ro + 1} ${-ro * .2}Q${ro * 1.035} 0 ${ro + 1} ${ro * .2}L${ro * 1.1} ${ro * .2}L${ro * 1.1} ${-ro * .2}Z" />`;
@@ -57,11 +57,11 @@ items.push({ name:'遊星歯車：止める輪で変わる', en:'Planetary Gear 
       <g data-k="sun"><path d="${dOf(gearPts(NS, m, { bl:.12 }))}"/><circle r="${rs * .3}" fill="${C.paper}"/><circle cx="${rs * .6}" r="${rs * .13}" fill="${C.paper}"/></g>
       <path data-t fill="none" stroke="${C.ink}" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><circle data-pen r="${m * .95}" fill="${C.ink}" stroke="${C.paper}" stroke-width="1.5"/>
       <g data-shoe fill="${C.ink}">${shoe(0)}${shoe(180)}</g></g>
-      ${(() => { // 数字と凡例：広い画面は右、狭い画面は凡例を上・数字を下に置く（どちらも全部見せる）
-        const x = wide ? cx + ro * 1.1 + w * .04 : Math.max(14, (w - fs * 3.05 - 130) / 2), y = wide ? h * .43 : h - 20, tx = wide ? x : x + fs * 3.05, k = wide ? 17 : 13;
+      ${(() => { // 数字と凡例：広い画面は右、狭い画面は歯車の上に積む（どちらも全部見せる）
+        const x = wide ? cx + ro * 1.1 + w * .04 : Math.max(14, (w - fs * 3.05 - 130) / 2), y = wide ? h * .43 : 20 + fs * .92, ly = wide ? h * .78 : y + 24, tx = wide ? x : x + fs * 3.05, k = wide ? 17 : 13;
         return `<g fill="${C.ink}" font-family='${FONT}' font-weight="700"><text data-c x="${x}" y="${y - fs * .92}" font-size="${k}"></text><text data-n x="${x - 2}" y="${y}" font-size="${fs}" font-weight="900" letter-spacing="-2"></text><text data-a x="${tx}" y="${wide ? y + 34 : y - 20}" font-size="${k}"></text><text data-b x="${tx}" y="${wide ? y + 60 : y}" font-size="${wide ? 15 : 12}" font-weight="500"></text>
-        ${[['sun', '中央', 0], ['arm', '腕', 58], ['ring', '外の輪', 102]].map(([n, t, d], i) => `<g transform="translate(${wide ? x + 7 + d * 1.25 : 20 + d} ${wide ? h * .78 : 22})"><circle r="7" data-l="${n}"/><text x="13" y="4.5" font-size="${wide ? 14 : 12.5}">${t}</text></g>`).join('')}
-        <g transform="translate(${wide ? x + 7 : 20 + 168} ${wide ? h * .78 + 27 : 22})"><circle r="7" fill="${C.ink}"/><text x="13" y="4.5" font-size="${wide ? 14 : 12.5}">${wide ? '黒は、いま止めている部品' : '停止'}</text></g></g>`; })()}</svg>`);
+        ${[['sun', '中央', 0], ['arm', '腕', 58], ['ring', '外の輪', 102]].map(([n, t, d], i) => `<g transform="translate(${wide ? x + 7 + d * 1.25 : x + 6 + d} ${ly})"><circle r="7" data-l="${n}"/><text x="13" y="4.5" font-size="${wide ? 14 : 12.5}">${t}</text></g>`).join('')}
+        <g transform="translate(${wide ? x + 7 : x + 6 + 168} ${wide ? ly + 27 : ly})"><circle r="7" fill="${C.ink}"/><text x="13" y="4.5" font-size="${wide ? 14 : 12.5}">${wide ? '黒は、いま止めている部品' : '停止'}</text></g></g>`; })()}</svg>`);
     const svg = box.querySelector('svg.mx-m-gear-svg'), q = (s) => svg.querySelector(s), P = [0, 1, 2].map(i => q(`[data-p="${i}"]`)), arm = q('[data-k=arm]'), sun = q('[data-k=sun]'), ring = q('[data-k=ring]'), tr = q('[data-t]'), pen = q('[data-pen]'), sh = [...q('[data-shoe]').children];
     const base = { sun:C.red, arm:C.blue, ring:C.teal }, lum = { sun:0, arm:0, ring:0 }, mix = (a, b, k) => { const f = (x) => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), A = f(a), B = f(b); return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], k)))})`; };
     let s = .1, c = -PI / 2, ws = 0, wc = 0, mode = -1, pts = [], gap = 0;
@@ -89,7 +89,7 @@ items.push({ name:'遊星歯車：止める輪で変わる', en:'Planetary Gear 
 ・モード3つ：外の輪を止める（中央4.33回で腕1回）／中央を止める（外の輪1.3回で腕1回）／腕を止める（中央3.33回で外の輪1回、逆向き）。6秒ごとに交代し、替わり目は0.55秒止まってから、ゆっくり加速する。
 ・止まっている部品だけを墨色 #1c1a1e に変え、外の輪には左右からブレーキの板を当てる。
 ・遊星の中心から半径の半分だけ離れた1点の通り道を、細い墨の線で残す（点は1/60秒ごとの計算の中で足し、画面が遅れても角ばらせない）。
-・「中央が 4.33回 まわると、腕が1回」のように、比を大きな数字で添える。幅の狭い画面では、凡例を上・数字を下に並べ替えて、全部見せる。`,
+・「中央が 4.33回 まわると、腕が1回」のように、比を大きな数字で添える。幅の狭い画面では、数字と凡例を歯車の上に積むように並べ替えて、全部見せる。`,
   code:`const mesh = (Na, a, Nb, f) => f + Math.PI - Math.PI / Nb + (f - a) * Na / Nb; // かみ合う相手の角度
 planets.forEach((g, i) => {
   const f = arm + i * Math.PI * 2 / 3;            // 腕の先の向き
@@ -260,24 +260,24 @@ items.push({ name:'円でない歯車：切り紙の列', en:'Non-circular Gears
       const M = 1440, rs = Array.from({ length:M }, (_, j) => q.r(j / M * TAU) * u), mx = Math.max(...rs), sz = (mx + u * .4) * 2, c0 = sz / 2, { pts } = rollGear(rs, n1 * q.k, q.off), inner = (k) => rs.filter((_, j) => j % 6 === 0).map((r, j, a) => [r * k * Math.cos(j / a.length * TAU), r * k * Math.sin(j / a.length * TAU)]);
       // 窓：山の数だけ、しずく形に切り抜く
       const cut = (c) => { const n = q.k > 1 ? q.k * 2 : 3, p = q.k < 3 ? .3 : .2, z = q.k < 3 ? .26 : .17; for (let j = 0; j < n; j++){ const a = (j + .5) / n * TAU, R = q.r(a) * u, V = (...v) => { const o = []; for (let i = 0; i < v.length; i += 2) o.push(R * (v[i] * Math.cos(a) - v[i + 1] * Math.sin(a)), R * (v[i] * Math.sin(a) + v[i + 1] * Math.cos(a))); return o; }; c.moveTo(...V(.3, 0)); c.bezierCurveTo(...V(.4, -p, .64, -z, .66, 0)); c.bezierCurveTo(...V(.64, z, .4, p, .3, 0)); c.closePath(); } };
-      const layer = (path, col, grain) => { const im = sprite(sz, sz, dpr, (c) => { c.translate(c0, c0); c.beginPath(); path(c); c.fillStyle = col; c.fill('evenodd'); if (grain){ c.globalCompositeOperation = 'source-atop'; c.fillStyle = c.createPattern(noise, 'repeat'); c.fillRect(-c0, -c0, sz, sz); } }); return im; };
+      const layer = (path, col, grain) => { const im = sprite(sz, sz, dpr, (c) => { c.translate(c0, c0); c.beginPath(); path(c); c.fillStyle = col; c.fill('evenodd'); if (grain){ c.globalCompositeOperation = 'source-atop'; c.fillStyle = c.createPattern(noise, 'repeat'); c.fillRect(-c0, -c0, sz, sz); } c.lineWidth = 1.8; c.lineJoin = 'round'; c.strokeStyle = 'rgba(255,250,240,.7)'; c.globalCompositeOperation = 'source-atop'; c.stroke(); }); return im; };
       const L = (P) => (c) => { P.forEach(([x, y], j) => j ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); };
       const A = L(pts), B = (c) => { L(inner(.8))(c); cut(c); }, blur = (path, b) => sprite(sz, sz, .5, (c) => { c.translate(c0, c0); c.filter = `blur(${b / 2}px)`; c.beginPath(); path(c); c.fillStyle = '#06201f'; c.fill('evenodd'); });
-      const path2 = (f) => { const p = new Path2D(); f(p); return p; };
-      Object.assign(q, { sz, c0, a:layer(A, pal[i][0], 1), b:layer(B, pal[i][1], 1), pa:path2(A), pb:path2(B), as:blur(A, 5), bs:blur(B, 2.5) });
+      Object.assign(q, { sz, c0, a:layer(A, pal[i][0], 1), b:layer(B, pal[i][1], 1), as:blur(A, 5), bs:blur(B, 2.5) });
     });
-    // 背景・割りピンは最初に1回だけ描いて使い回す
+    // 絵は最初に1回だけ描き、毎コマは CSS の transform で回すだけ（合成は GPU の仕事になる）
     const back = sprite(w, h, dpr, (c) => { const bg = c.createLinearGradient(0, 0, w, h); bg.addColorStop(0, '#2c7472'); bg.addColorStop(1, '#1b5456'); c.fillStyle = bg; c.fillRect(0, 0, w, h); c.fillStyle = c.createPattern(noise, 'repeat'); c.fillRect(0, 0, w, h); }), pr = u * .2, ps = pr * 3, pinS = sprite(ps, ps, dpr, (c) => { const r = pr; c.translate(ps / 2, ps / 2); c.fillStyle = 'rgba(6,32,31,.4)'; c.beginPath(); c.arc(2, 3, r, 0, TAU); c.fill(); const m = c.createRadialGradient(-r * .4, -r * .5, r * .1, 0, 0, r); m.addColorStop(0, '#fff3c4'); m.addColorStop(.5, '#d4a43c'); m.addColorStop(1, '#8a6218'); c.fillStyle = m; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill(); });
-    const rim = (p, q, a) => { g.save(); g.translate(q.x - .7, q.y - .9); g.rotate(a); g.stroke(p); g.restore(); };
-    const put = (im, q, a, dx, dy, al = 1) => { g.save(); g.globalAlpha = al; g.translate(q.x + dx, q.y + dy); g.rotate(a); g.drawImage(im, -q.c0, -q.c0, q.sz, q.sz); g.restore(); };
+    const lay = document.createElement('div'); lay.className = 'mx-m-gear-paper'; S.box.appendChild(lay); back.style.cssText = `width:${w}px;height:${h}px;left:0;top:0`; lay.appendChild(back);
+    const add = (im, q, dx, dy, al = 1) => { im.style.cssText = `width:${im.width / im.k}px;height:${im.height / im.k}px;left:${q.x + dx - q.c0}px;top:${q.y + dy - q.c0}px;opacity:${al};transform-origin:${q.c0}px ${q.c0}px`; lay.appendChild(im); q.el.push(im); };
+    G.forEach(q => { q.el = []; q.as.k = q.bs.k = .5; q.a.k = q.b.k = dpr; });
+    for (const q of G) add(q.as, q, 5, 9, .5); for (const q of G) add(q.a, q, 0, 0); for (const q of G) add(q.bs, q, 2.5, 4.5, .45); for (const q of G) add(q.b, q, 0, 0);
+    const pins = sprite(w, h, dpr, (c) => { for (const q of G) c.drawImage(pinS, q.x - ps / 2, q.y - ps / 2, ps, ps); }); pins.style.cssText = `width:${w}px;height:${h}px;left:0;top:0`; lay.appendChild(pins);
     S.frame = (dt, t) => {
-      g.drawImage(back, 0, 0, w, h); g.strokeStyle = '#fffaf0'; g.lineWidth = 1.4; g.lineJoin = 'round';
       G[0].a0 = t * .52 + .35; for (let i = 1; i < G.length; i++){ const q = G[i]; q.a0 = q.f + PI + q.link.psi(q.f - G[q.up].a0); }
-      for (const q of G) put(q.as, q, q.a0, 5, 9, .5); for (const q of G){ rim(q.pa, q, q.a0); put(q.a, q, q.a0, 0, 0); }
-      for (const q of G){ put(q.bs, q, q.a0, 2.5, 4.5, .45); rim(q.pb, q, q.a0); put(q.b, q, q.a0, 0, 0); g.drawImage(pinS, q.x - ps / 2, q.y - ps / 2, ps, ps); }
+      for (const q of G) for (const e of q.el) e.style.transform = `rotate(${q.a0}rad)`;
     };
   }, { label:'切り紙で作った、円でない歯車の列がかみ合って回る', still:2.2 }),
-  recipe:[['山と歯の数', '真ん中から外へ 山 3・2・1・1、歯 39・26・13・13（左右に3枚ずつ。狭い画面は片側）'], ['元の曲線', '大きな1枚が r = 3 + 0.58cos3θ'], ['時間', '大きな1枚は毎秒0.52ラジアンで一定（1周 約12秒）'], ['影', 'いつも右下（横5px・下9px、ぼかし5px）'], ['軽くする工夫', '紙・影・背景・割りピンは最初に1回だけ描いて絵として持ち、毎コマは回して貼るだけ']],
+  recipe:[['山と歯の数', '真ん中から外へ 山 3・2・1・1、歯 39・26・13・13（左右に3枚ずつ。狭い画面は片側）'], ['元の曲線', '大きな1枚が r = 3 + 0.58cos3θ'], ['時間', '大きな1枚は毎秒0.52ラジアンで一定（1周 約12秒）'], ['影', 'いつも右下（横5px・下9px、ぼかし5px）'], ['軽くする工夫', '紙・影・背景・割りピンは最初に1回だけ描き、毎コマは CSS の transform で回すだけ']],
   reduce:'かみ合った状態の1枚で止めます。「▶ 動かす」で動きます。',
   prompt:`円でない歯車が7枚（真ん中の大きな1枚から左右へ3枚ずつ）つながって回る絵を、切り紙の質感で Canvas 2D に作ってください。背景は深い青緑 #2c7472→#1b5456、紙は生成り #e8dcc0・からし #e3a63a・朱 #c8492f・#d9694a、濃い青緑 #17484b。
 ・1枚目は3つの山を持つ丸い三角：半径 r(θ) = 3 + 0.58cos(3θ)。一定の速さ（1周およそ12秒）で回す。
@@ -285,7 +285,7 @@ items.push({ name:'円でない歯車：切り紙の列', en:'Non-circular Gears
 ・歯は、圧力角24度・歯先の高さ0.8モジュールのまっすぐな基準ラックを曲線の長さに沿って転がして作り、めり込まないようにする。歯数は 39・26・13・13。
 ・大きな1枚は一定、小さいほど速さのむらが大きく「ためて、すっと走る」ように見えること。
 ・紙は2枚重ね（歯のある台紙と、しずく形の窓を抜いた上の紙）。影は回転させず、いつも右下（横5px・下9px、ぼかし5px）に落とす。中心は真鍮の割りピン。
-・影のぼかしと紙のざらつきは最初に1回だけ別の canvas に描き、毎コマは回して貼るだけにする（ぼかしを毎コマ計算すると重い）。`,
+・影のぼかしと紙のざらつきは最初に1回だけ歯車ごとの canvas に描き、毎コマは CSS の transform: rotate() で回すだけにする（毎コマ描き直すと重い）。影は紙とは別の canvas にし、右下へずらして同じ角度で回す。`,
   code:`// 相手の歯車：半径の和 d は一定、回転は半径の比をためていく
 function partner(r1, turns){           // turns = 相手が回る周の数
   const sum = d => { let a = 0; for (let i = 0; i < 2880; i++){ const r = r1(i / 2880 * 6.2832); a += r / (d - r); } return a / 2880; };
@@ -474,12 +474,13 @@ items.push({ name:'トゥールビヨン：時計の心臓ごと回る', en:'Tou
     // 丸窓：かごといっしょに回る2台目のカメラで、爪とがんぎ車だけを真上から写す。上にかぶさる部品は、このカメラには見せない
     const wide = S.w > 640, k0 = S.cv.width / S.w, L = wide ? { x:Math.max(178, S.w * .2), y:S.h / 2, r:158 } : { x:84, y:86, r:76 }, eye = new T.PerspectiveCamera(17.5, 1, .1, 20), see = new T.Vector3(); cage.add(eye); eye.position.set(off - .13, 0, 4.2); S.cam.layers.enable(1); cage.children.forEach(o => { if (o !== eye && o.position.z > .6) o.traverse(x => x.layers.set(1)); });
     S.cam.setViewOffset(S.w, S.h, wide ? -S.w * .165 : 0, wide ? 0 : -S.h * .17, S.w, S.h);
-    const lens = document.createElement('canvas'), lc = lens.getContext('2d'), s = lens.width = lens.height = Math.round(L.r * 2 * k0); let seen = NaN;
-    S.after = (c, pw, ph) => { const r = S.G.r, x = L.x * k0, y = L.y * k0, R1 = L.r * k0;
-      if (seen !== cage.rotation.z){ seen = cage.rotation.z; r.shadowMap.autoUpdate = false; r.setViewport(0, 0, s, s); r.setScissor(0, 0, s, s); r.toneMappingExposure = .5; r.render(S.scene, eye); r.shadowMap.autoUpdate = true; lc.drawImage(r.domElement, 0, r.domElement.height - s, s, s, 0, 0, s, s); }     // 刻みの間は丸窓の中が止まっているので、動いた時だけ描き直す
+    const over = S.box.appendChild(document.createElement('canvas')), c = over.getContext('2d'), pw = over.width = S.cv.width, ph = over.height = S.cv.height, s = Math.round(L.r * 2 * k0); let seen = NaN; over.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+    S.after = () => { if (seen === cage.rotation.z) return; seen = cage.rotation.z;     // 刻みの間は丸窓も線も止まっているので、動いた時だけ描き直す
+      const r = S.G.r, x = L.x * k0, y = L.y * k0, R1 = L.r * k0;
+      c.clearRect(0, 0, pw, ph); r.shadowMap.autoUpdate = false; r.setViewport(0, 0, s, s); r.setScissor(0, 0, s, s); r.toneMappingExposure = .5; r.render(S.scene, eye); r.shadowMap.autoUpdate = true;
       see.set(off - .13, 0, .23); cage.localToWorld(see).project(S.cam); const u = (see.x + 1) / 2 * pw, v = (1 - see.y) / 2 * ph, q = R1 * (wide ? .27 : .3), d = Math.hypot(x - u, y - v), b = Math.atan2(y - v, x - u), o = Math.acos((q - R1) / d);
       c.save(); c.beginPath(); c.arc(u, v, q, 0, TAU); for (const e of [-1, 1]){ const a = b + e * o; c.moveTo(u + q * Math.cos(a), v + q * Math.sin(a)); c.lineTo(x + R1 * Math.cos(a), y + R1 * Math.sin(a)); } c.strokeStyle = 'rgba(20,24,34,.38)'; c.lineWidth = 4 * k0; c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 1.6 * k0; c.stroke(); c.restore();
-      c.save(); c.beginPath(); c.arc(x, y, R1, 0, TAU); c.clip(); c.drawImage(lens, x - R1, y - R1, R1 * 2, R1 * 2); c.restore(); c.lineWidth = 7 * k0; c.strokeStyle = '#1b2a52'; c.beginPath(); c.arc(x, y, R1, 0, TAU); c.stroke(); c.lineWidth = 2 * k0; c.strokeStyle = '#c9d2e6'; c.beginPath(); c.arc(x, y, R1 - 3 * k0, 0, TAU); c.stroke(); };
+      c.save(); c.beginPath(); c.arc(x, y, R1, 0, TAU); c.clip(); c.drawImage(r.domElement, 0, r.domElement.height - s, s, s, x - R1, y - R1, R1 * 2, R1 * 2); c.restore(); c.lineWidth = 7 * k0; c.strokeStyle = '#1b2a52'; c.beginPath(); c.arc(x, y, R1, 0, TAU); c.stroke(); c.lineWidth = 2 * k0; c.strokeStyle = '#c9d2e6'; c.beginPath(); c.arc(x, y, R1 - 3 * k0, 0, TAU); c.stroke(); };
     const BEAT = .5, AMP = 205 * D, LIFT = 26 * D;
     S.frame = (dt, t) => {
       const b = AMP * Math.sin(PI * t / BEAT), k = Math.floor(t / BEAT + .5), q = ease.inOutQuad(inv(-.018, .05, t - k * BEAT)), n = k - 1 + q;                    // n：これまでに進んだ拍
