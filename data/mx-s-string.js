@@ -338,6 +338,82 @@ for (const l of beads){                          // l：鎖に沿った位置（
 }
 fed += speed * dt;                               // 形はそのまま、玉だけが進む` });
 
+/* ---------- 6. 梵鐘のうなり（2D・木版画） ---------- 口のふちの2つのゆれを足し、その値から、絵・音の帯・線の太さを全部決める */
+items.push({ name:'梵鐘のうなり：ゆれの向きが入れ替わる', en:'Temple Bell Beating', h:460, wide:true, tags:['2D', '木版画', '鐘', '余韻'],
+  desc:'お寺の鐘を撞くと、余韻が「ワァン、ワァン」と大きくなったり小さくなったりします。鐘の口は、<b>だ円につぶれるゆれを、向きちがいで2つ</b>持っていて、速さがほんの少しだけちがいます。2つがずれていくと、つぶれる向きが撞いた所から離れ、また戻る。そのくり返しが、うなりです。空を渡る線の太さが、聞こえる強さです。押したときだけ、合成した音が鳴ります。',
+  init:(el) => { const A = { ctx:null, on:false }; let S0 = null, st, btn;
+    const quiet = () => { if (A.ctx){ const c = A.ctx, g = A.g; A.ctx = null; try{ g.gain.cancelScheduledValues(c.currentTime); g.gain.setTargetAtTime(0, c.currentTime, .06); setTimeout(() => c.close(), 350); }catch(e){} } A.on = false; if (btn){ btn.textContent = '♪ 音を鳴らす'; btn.setAttribute('aria-pressed', 'false'); } };
+    const off = MX.view2(el, (S) => { S0 = S;
+      const { g, w, h, dpr } = S, nar = w < 600, K = { sky:'#1f3a5c', mid:'#7f9bab', glow:'#f1c79c', sumi:'#1a1c22', verd:'#4c7a68', cream:'#f5ecd8', red:'#c8371f' };
+      const LOOP = 17, HIT = .62, F0 = 1.55, DF = .42, W1 = TAU * F0, W2 = TAU * (F0 + DF), TAUD = 8.5, V = nar ? 62 : 96;
+      const PW = nar ? w : w * .6, PH = nar ? h * .5 : h, BX = PW * (nar ? .4 : .42), BT = PH * (nar ? .24 : .27), BH = PH * (nar ? .56 : .52), BR = BH * .335, RX = nar ? w * .3 : w * .8, RY = nar ? h * .74 : h * .45, RR = nar ? w * .19 : h * .235;
+      const q = PI / 8, dec = (s) => s < 0 ? 0 : Math.exp(-s / TAUD) * inv(0, .04, s) * (1 - sm(LOOP - HIT - 1.2, LOOP - HIT - .3, s));
+      // 口のふちの角度 a（撞いた所が 0）での、2つのゆれの足し算
+      const u1 = (a) => Math.cos(2 * (a - q)), u2 = (a) => Math.cos(2 * (a + q)), rim = (a, s) => .72 * dec(s) * (u1(a) * Math.cos(W1 * s) + u2(a) * Math.cos(W2 * s));
+      const env = (a, s) => { const p = u1(a), r = u2(a); return .72 * dec(s) * Math.sqrt(p * p + r * r + 2 * p * r * Math.cos((W2 - W1) * s)); };
+      const ear = () => st && st.e ? PI - q : PI;
+      const pic = sprite(PW, PH, dpr, (c) => { const v = c.createLinearGradient(0, 0, 0, PH); [[0, '#17304f'], [.34, K.sky], [.62, K.mid], [.8, K.glow], [1, '#f4d9b4']].forEach(a => v.addColorStop(...a)); c.fillStyle = v; c.fillRect(0, 0, PW, PH);
+        const R = rng(3); for (let i = 0; i < 95; i++){ const y0 = R() * PH; c.strokeStyle = `rgba(255,246,226,${.03 + R() * .06})`; c.lineWidth = .7 + R() * 1.2; c.beginPath(); for (let x = 0; x <= PW + 12; x += 12) c.lineTo(x, y0 + PH * .05 * noise(x / PW * 2.2, y0 / PH * 3) + 1.4 * noise(x / 30, y0 / 9)); c.stroke(); }     // 版木の木目
+        const hill = (y, a, k, col, s) => { c.fillStyle = col; c.beginPath(); c.moveTo(0, PH); for (let x = 0; x <= PW; x += 3) c.lineTo(x, y - a * (.5 + .5 * noise(x / PW * k, s)) - 2 * Math.abs(noise(x / 5, s))); c.lineTo(PW, PH); c.fill(); }; hill(PH * .82, PH * .16, 3, '#5d7f8c', 2); hill(PH * .9, PH * .14, 4.4, '#33566a', 7); hill(PH * .99, PH * .1, 6, '#1d3346', 11); });
+      const frame = sprite(PW, PH, dpr, (c) => { // 鐘楼：屋根の下の梁と柱
+        c.fillStyle = K.sumi; c.fillRect(0, 0, PW * (nar ? .84 : .82), PH * .075); c.fillRect(PW * .02, PH * .1, PW * .78, PH * .05); for (let i = 0; i < 9; i++) c.fillRect(PW * (.03 + i * .092), PH * .07, PW * .035, PH * .035); for (const x of [.055, .725]){ c.fillRect(PW * x, PH * .06, PW * .04, PH); } c.fillStyle = 'rgba(245,236,216,.3)'; c.fillRect(PW * .02, PH * .1, PW * .78, 1.4); for (const x of [.055, .725]) c.fillRect(PW * x + 1.5, PH * .16, 1.3, PH); c.fillStyle = K.sumi; c.fillRect(0, PH * .955, PW * .84, PH * .05); });
+      const bell = (c) => { const y = (u) => BT + BH * u, r = (u) => BR * (u < .06 ? .72 + .2 * Math.sin(u / .06 * PI / 2) : .92 + .02 * (u - .06) + .07 * Math.pow(clamp((u - .55) / .45), 2.2)), side = (s, b) => { for (let i = 0; i <= 40; i++){ const u = b ? 1 - i / 40 : i / 40; c.lineTo(BX + s * r(u), y(u)); } };
+        c.beginPath(); side(-1); c.quadraticCurveTo(BX, y(1.075), BX + r(1), y(1)); side(1, true); c.quadraticCurveTo(BX, y(-.05), BX - r(0), y(0)); c.closePath(); const v = c.createLinearGradient(BX - BR, 0, BX + BR, 0); [[0, '#26493f'], [.22, K.verd], [.45, '#7fae95'], [.62, K.verd], [1, '#1f3b35']].forEach(a => v.addColorStop(...a)); c.fillStyle = v; c.fill(); c.lineWidth = 2.6; c.strokeStyle = K.sumi; c.stroke(); c.save(); c.clip();
+        const band = (u, wd) => { c.lineWidth = wd; c.beginPath(); c.moveTo(BX - BR * 1.1, y(u)); c.quadraticCurveTo(BX, y(u) + BH * .055, BX + BR * 1.1, y(u)); c.stroke(); }; band(.09, 1.6); band(.34, 1.6); band(.37, 1.6); band(.66, 1.4); band(.7, 2.4); band(.76, 1.4); band(.92, 3); 
+        for (const s of [-.06, .06]){ c.lineWidth = 1.5; c.beginPath(); c.moveTo(BX + s * BR, y(.1)); c.lineTo(BX + s * BR, y(.95)); c.stroke(); }
+        c.fillStyle = K.sumi; for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) for (const s of [-1, 1]){ const a = (.2 + i * .28), X = BX + s * Math.sin(a) * BR * .95, Y = y(.13 + j * .052) + BH * .028 * Math.cos(a); c.beginPath(); c.arc(X, Y, BR * .042, 0, TAU); c.fill(); c.fillStyle = '#a5cbb2'; c.beginPath(); c.arc(X - BR * .012, Y - BR * .014, BR * .016, 0, TAU); c.fill(); c.fillStyle = K.sumi; }
+        c.restore(); // 撞座
+        c.save(); c.translate(BX - BR * .86, y(.735)); c.scale(.42, 1); c.fillStyle = K.red; c.beginPath(); for (let i = 0; i <= 96; i++){ const a = i / 96 * TAU, rr = BR * (.17 + .025 * Math.cos(a * 8)); c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } c.fill(); c.strokeStyle = K.sumi; c.lineWidth = 1.6; c.stroke(); c.restore();
+        // 竜頭
+        c.strokeStyle = K.sumi; c.lineCap = 'round'; c.lineWidth = BR * .15; c.beginPath(); c.moveTo(BX - BR * .3, y(-.01)); c.bezierCurveTo(BX - BR * .34, y(-.15), BX + BR * .34, y(-.15), BX + BR * .3, y(-.01)); c.stroke(); c.lineWidth = BR * .1; c.beginPath(); c.moveTo(BX, y(-.1)); c.lineTo(BX, PH * .1); c.stroke(); };
+      const bellS = sprite(PW, PH, dpr, bell), LOGY = BT + BH * .735, LL = PW * (nar ? .27 : .25), LR = BR * .15, tip0 = BX - BR * .965;
+      // 撞木：引く → 当たる → はね返って小さくゆれる
+      const pull = (T) => { const s = T - HIT; if (s >= 0) return .34 * Math.exp(-s * .42) * Math.abs(Math.sin(s * 1.75)) * (1 - sm(9, 13, s)) + sm(13.4, LOOP - HIT, s) * .75; return .5 + .5 * (T < .2 ? sm(-.2, .2, T) : 1 - Math.pow((T - .2) / (HIT - .2), 2)) - .5 * sm(.2, HIT, T); };
+      let T = 0; S.restart = () => { S.t = LOOP * Math.ceil(S.t / LOOP) + HIT - .02; };
+      S.frame = (dt, t) => { T = mod(t, LOOP); const s = T - HIT, e = ear();
+        g.fillStyle = K.cream; g.fillRect(0, 0, w, h); g.save(); g.beginPath(); g.rect(0, 0, PW, PH); g.clip(); g.drawImage(pic, 0, 0, PW, PH);
+        // 空を渡る音：1回のゆれ＝1本の線。太さは、出たときの強さ
+        const ox = BX, oy = BT + BH * .86, sp = V / F0 / 2, far = PW * 1.05; g.strokeStyle = K.cream; g.lineCap = 'butt'; for (let k = 0; k < 70; k++){ const s0 = (k + .25) / F0 / 2, d = (s - s0) * V + BR * 1.02; if (s < s0 || d > far) continue; const m = env(e, s0); if (m < .02) continue; g.globalAlpha = clamp(.35 + m) * (1 - .45 * d / far); g.lineWidth = Math.max(.6, sp * .56 * m); g.beginPath(); g.arc(ox, oy, d, -1.25, .42); g.stroke(); } g.globalAlpha = 1;
+        g.drawImage(frame, 0, 0, PW, PH); const wob = rim(PI, s) * .02; g.save(); g.translate(BX, 0); g.scale(1 + wob, 1); g.translate(-BX, 0); g.drawImage(bellS, 0, 0, PW, PH); g.restore();
+        const tip = tip0 - pull(T) * LL * .62; g.strokeStyle = K.cream; g.lineWidth = 1.6; for (const f of [.24, .78]){ g.beginPath(); g.moveTo(tip0 - LL * f, PH * .15); g.lineTo(tip - LL * f, LOGY); g.stroke(); } g.fillStyle = '#b98b52'; g.strokeStyle = K.sumi; g.lineWidth = 2.2; g.beginPath(); g.roundRect(tip - LL, LOGY - LR, LL, LR * 2, 3); g.fill(); g.stroke(); g.lineWidth = 1; g.beginPath(); for (const j of [-.4, .1, .5]){ g.moveTo(tip - LL + 6, LOGY + LR * j); g.lineTo(tip - 8, LOGY + LR * (j + .12)); } g.stroke(); g.fillStyle = '#e4c48e'; g.beginPath(); g.ellipse(tip - 1, LOGY, LR * .34, LR, 0, 0, TAU); g.fill(); g.stroke();
+        if (s > 0 && s < .16){ g.strokeStyle = K.red; g.lineWidth = 3; for (let i = 0; i < 7; i++){ const a = PI / 2 + i / 6 * PI, r0 = 8 + s * 120, r1 = r0 + 16; g.beginPath(); g.moveTo(tip0 + Math.cos(a) * r0, LOGY + Math.sin(a) * r0); g.lineTo(tip0 + Math.cos(a) * r1, LOGY + Math.sin(a) * r1); g.stroke(); } } g.restore();
+        // 右：下から見た鐘の口。撞いた所は左
+        const pt = (a, k) => { const r = RR * (1 + k); return [RX - Math.cos(a) * r, RY - Math.sin(a) * r]; }; g.strokeStyle = 'rgba(26,28,34,.42)'; g.lineWidth = 1.3; g.setLineDash([4, 5]); g.beginPath(); g.arc(RX, RY, RR, 0, TAU); g.stroke(); g.setLineDash([]);
+        const lv = env(0, s), AM = .27; g.beginPath(); for (let i = 0; i <= 120; i++){ const a = i / 120 * TAU; g.lineTo(...pt(a, AM * rim(a, s))); } g.closePath(); g.fillStyle = 'rgba(76,122,104,.2)'; g.fill(); g.strokeStyle = '#2d5a4c'; g.lineWidth = nar ? 7 : 11; g.lineJoin = 'round'; g.stroke(); g.strokeStyle = K.sumi; g.lineWidth = 1.2; for (const o of [.024, -.024].map(v => v * (nar ? 1.5 : 1.15) * 2)){ g.beginPath(); for (let i = 0; i <= 120; i++){ const a = i / 120 * TAU; g.lineTo(...pt(a, AM * rim(a, s) + o)); } g.stroke(); }
+        // つぶれる向き：2つのゆれの重なりから出す
+        if (s > 0 && dec(s) > .05){ const ph = mod((W2 - W1) * s, TAU), c2 = Math.cos(ph), ax = c2 >= 0 ? 0 : PI / 4, k = Math.abs(c2); g.globalAlpha = k * clamp(dec(s) * 2.2); g.fillStyle = K.red; for (let i = 0; i < 4; i++){ const a = ax + i * PI / 2, [x, y] = pt(a, .36), th = Math.atan2(RY - y, RX - x) + PI, z = nar ? 6 : 9; g.save(); g.translate(x, y); g.rotate(th); g.beginPath(); g.moveTo(z, 0); g.lineTo(-z * .6, z * .75); g.lineTo(-z * .6, -z * .75); g.fill(); g.rotate(PI); g.translate(z * 2.1, 0); g.beginPath(); g.moveTo(z, 0); g.lineTo(-z * .6, z * .75); g.lineTo(-z * .6, -z * .75); g.fill(); g.restore(); } g.globalAlpha = 1; }
+        const [hx, hy] = pt(0, AM * rim(0, s)), [lx, ly] = pt(e, AM * rim(e, s)); g.fillStyle = K.red; g.beginPath(); g.arc(hx, hy, nar ? 6 : 8, 0, TAU); g.fill(); g.fillStyle = K.sky; g.beginPath(); g.arc(lx, ly, nar ? 6 : 8, 0, TAU); g.fill(); g.font = `700 12px ${FONT}`; g.textBaseline = 'middle'; g.textAlign = 'center'; if (nar){ g.textAlign = 'left'; const y = RY + RR * 1.62; for (const [x, s1, col] of [[w * .1, '撞いた所', '#a92a14'], [w * .37, '聞く所', K.sky]]){ g.fillStyle = col; g.beginPath(); g.arc(x, y, 5, 0, TAU); g.fill(); g.fillText(s1, x + 9, y + .5); } } else { g.fillStyle = '#a92a14'; g.fillText('撞いた所', RX - RR * .56, RY); g.fillStyle = K.sky; g.fillText('聞く所', RX + RR * .56, RY + (e < PI ? -RR * .3 : 0)); }
+        // 音の帯：聞く所のゆれ
+        const X0 = nar ? w * .56 : RX - RR * 1.6, X1 = nar ? w - 14 : RX + RR * 1.6, Y0 = nar ? h * .74 : h * .885, HH = nar ? h * .085 : h * .07, SEC = nar ? 5 : 8, n = Math.round((X1 - X0) / 1.5); g.strokeStyle = 'rgba(26,28,34,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(X0, Y0); g.lineTo(X1, Y0); g.stroke(); g.fillStyle = K.sky; g.beginPath(); for (let i = 0; i <= n; i++){ const z = s - SEC * (1 - i / n); g.lineTo(X0 + (X1 - X0) * i / n, Y0 - HH * env(e, z)); } for (let i = n; i >= 0; i--){ const z = s - SEC * (1 - i / n); g.lineTo(X0 + (X1 - X0) * i / n, Y0 + HH * env(e, z)); } g.fill(); g.textAlign = 'left'; g.fillStyle = K.sumi; g.fillText(nar ? '聞こえる強さ' : `聞こえる強さ（直前の${SEC}秒）`, X0, Y0 - HH - 12);
+        const c2 = Math.cos((W2 - W1) * s), cap = s < 0 ? '鐘を撞く' : dec(s) < .16 ? '余韻が消えていく' : e < PI ? '片方のゆれだけが届く。うなりは無い' : s < .5 ? '口が、だ円につぶれてゆれる' : c2 > .35 ? '向きが戻る。音が大きくなる' : c2 < -.35 ? '向きが45°移る。音が小さくなる' : Math.sin((W2 - W1) * s) > 0 ? 'ゆれの向きが、離れていく' : 'ゆれの向きが、戻ってくる';
+        if (nar) say(g, true, cap, K.sumi, 14, PH + 12); else { g.font = `900 18px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillStyle = K.sumi; g.fillText(cap, (PW + w) / 2, 26); } };
+    }, { bg:'#f5ecd8', still:4.2, label:'木版画の夕空に梵鐘がかかり、太さの変わる音の線が空を渡る。右に、だ円につぶれる鐘の口の図', cls:'mx-s-string-bell' });
+    st = MX.panel(el, [['e', '聞く所', ['撞いた所の反対', '22.5°ずらす'], 0]], () => { if (A.on) quiet(); });
+    btn = document.createElement('button'); btn.type = 'button'; btn.className = 'mx-s-string-snd'; btn.textContent = '♪ 音を鳴らす'; btn.setAttribute('aria-pressed', 'false'); el.lastElementChild.append(btn);
+    btn.onclick = () => { if (A.on) return quiet(); const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const c = new C(), out = c.createGain(), now = c.currentTime + .04; out.gain.value = .16; out.connect(c.destination); A.ctx = c; A.g = out; A.on = true; btn.textContent = '■ 音を止める'; btn.setAttribute('aria-pressed', 'true');
+      const two = !st.e, part = (f, a, d) => { const o = c.createOscillator(), v = c.createGain(); o.frequency.value = f; v.gain.setValueAtTime(0, now); v.gain.linearRampToValueAtTime(a, now + .012); v.gain.setTargetAtTime(0, now + .012, d); o.connect(v).connect(out); o.start(now); o.stop(now + 15); };
+      part(109, .5, 6); if (two) part(109.42, .5, 6); part(216, .16, 3.4); part(253, .14, 2.2); part(320, .09, 1.6); part(350, .07, 1); part(567, .05, .5); part(912, .03, .22);
+      if (S0 && S0.restart) S0.restart(); setTimeout(() => { if (A.ctx === c) quiet(); }, 15200); };
+    return () => { quiet(); off(); }; },
+  recipe:[['ゆれの速さ', '口のゆれは1秒に1.55回と1.97回の2つ（本物は約109回。見えるように遅くした）。差の0.42回が、うなりの回数'], ['うなり', '約2.4秒ごとに大きくなる。余韻は8.5秒で約3分の1になり、17秒で次の1回'], ['ゆれの形', 'だ円につぶれる形。向きは撞いた所から＋22.5°と−22.5°。動かない所が4つある'], ['大きさ', '口のゆがみは半径の最大 約27%（見えるように、とても大きくした）'], ['音', '109Hz と109.42Hz を重ね、216・253・320・350・567・912Hz を小さく足す。音量は小さめ・押したときだけ']],
+  reduce:'うなりが小さくなり、だ円の向きが移った瞬間の1枚で止めます。',
+  prompt:`梵鐘を撞いたあとの「うなり」を、木版画のような Canvas 2D の絵で見せてください。
+・左6割：濃い藍 #1f3a5c から桃色 #f1c79c へぼかした夕空に、版木の木目を薄く入れる。墨色の鐘楼の梁と柱、緑青色 #4c7a68 の鐘、横から撞く丸太。太い墨の輪郭で描く。
+・右4割：生成りの紙に、鐘を下から見た「口」の輪を大きく描く。赤い点は撞いた所（左）、藍の点は聞く所（右）。
+・計算：口のふちの角度を a（撞いた所が0）として、ゆれ = 0.72·e^(−t/8.5)·{cos(2(a−22.5°))·cos(2π·1.55t) + cos(2(a+22.5°))·cos(2π·1.97t)}。輪の半径をこの値の27%だけ変える。2つの速さが少しちがうので、つぶれる向きが45°はなれ、また戻る。
+・聞く所の強さは √(p²+r²+2pr·cos(2π·0.42t))（p, r は、その角度での2つのゆれの大きさ）。この値を、空を渡る弧の線の太さと、右下の「聞こえる強さ」の帯の両方に使う。線は出たときの太さのまま外へ進む。
+・赤い矢じりを、いまつぶれている4方向に出す。字幕も同じ値から決める（向きが離れる＝小さく、戻る＝大きく）。
+・「22.5°ずらす」を押すと、聞く所が、片方のゆれが0になる角度へ移り、うなりが消える。
+・「音を鳴らす」を押したときだけ、109Hz と109.42Hz を重ねた音を小さく鳴らす。もう一度押すと止まり、画面を閉じる時は音を片づける。17秒で1周。スマホの幅では絵を上、輪と帯を下に並べる。`,
+  code:`const f1 = 1.55, f2 = 1.97;                       // 差 0.42回/秒が、うなりの回数
+const p = a => Math.cos(2 * (a - Math.PI / 8));   // 向きが +22.5° のゆれ
+const r = a => Math.cos(2 * (a + Math.PI / 8));   // 向きが −22.5° のゆれ
+const rim = (a, t) => .72 * Math.exp(-t / 8.5) *
+  (p(a) * Math.cos(2 * Math.PI * f1 * t) + r(a) * Math.cos(2 * Math.PI * f2 * t));
+// 聞こえる強さ：角度 a にいる人には、これだけ大きく聞こえる
+const loud = (a, t) => .72 * Math.exp(-t / 8.5) * Math.sqrt(p(a) ** 2 + r(a) ** 2
+  + 2 * p(a) * r(a) * Math.cos(2 * Math.PI * (f2 - f1) * t));` });
+
 TABS.push({ id:'string', label:'弦と振動', icon:'〰',
   intro:'張った物、つるした物、たたいた物のゆれを集めました。',
   sections:[{ title:'ゆれを見る', layout:'cards lg', items }] });
