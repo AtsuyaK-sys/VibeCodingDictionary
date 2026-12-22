@@ -1,1 +1,8 @@
 /* 生き物と自然の動き表現集 — 歩く・走る（mx-c-walk 接頭辞） */
+
+/* スマホ幅では、図を上下に並べるので舞台を高くする */
+@media (max-width:640px){
+  .stage:has(> .stage-inner > .mx-c-walk-s){ --stage-h:300px !important; }
+  .stage:has(> .stage-inner > .mx-c-walk-m){ --stage-h:400px !important; }
+  .stage:has(> .stage-inner > .mx-c-walk-t){ --stage-h:500px !important; }
+}
