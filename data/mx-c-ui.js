@@ -153,7 +153,7 @@ button.onclick = () => {
   if (state === 'open'){ state = 'primed'; left = 20; twitch(); }      // 1回目は覚えるだけ
   else if (state === 'primed'){ state = 'shut'; rise(300).then(() => snap(110)); }
 };` };
-NOTE.trap = { source:[['How the Venus flytrap snaps（Nature 2005 の要旨）：反った葉が裏返って閉じる', 'https://ideas.repec.org/a/nat/nature/v433y2005i7024d10.1038_nature03185.html'], ['ハエトリソウが閉じるまでの刺激と時間（PMC3115172）', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3115172']], checked:CK, verify:'2回ふれると閉じること、反りが裏返ることを借りました。閉じる速さは画面用に決めた値です。本物が元のように開くまでには、半日以上かかります。宿と予約は架空です。' };
+NOTE.trap = { source:[['How the Venus flytrap snaps（Nature 2005 の要旨）：反った葉が裏返って閉じる', 'https://ideas.repec.org/a/nat/nature/v433y2005i7024d10.1038_nature03185.html'], ['ハエトリソウが閉じるまでの刺激と時間（PMC3115172）', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3115172']], checked:CK, verify:'2回ふれると閉じること、反りが裏返ることを借りました。閉じる速さは画面用に決めた値です。本物が開き直すには、約1日かかります。宿と予約は架空です。' };
 
 /* ================= 2. 巻きひげ → 空の状態から、最初の1つをつなぐ =================
    ひげは「さがす → とどく → 柱に巻く → 中ほどがばねになって縮む」の順。両端が留まったまま巻くので、まん中を境に巻く向きが逆になる */
@@ -222,7 +222,7 @@ for (let j = 0; j <= 220; j++){
   p.y += n.y * Math.sin(th) * r * env * dir;
   p.front = Math.cos(th) > 0;                             // 手前と奥で色を変える
 }` };
-NOTE.vine = { source:[['巻きひげが巻くしくみ（両端が留まり、まん中で向きが逆になる）', 'https://softmath.seas.harvard.edu/publication/how-the-cucumber-tendril-coils-and-overwinds/']], checked:CK, verify:'さがす・巻く・逆向きの2つのばねになる、という順番を借りました。本物は数時間かかる動きです。秒数・巻き数・力の大きさは、見本のために決めた値です。機器と数値は架空です。' };
+NOTE.vine = { source:[['巻きひげが巻くしくみ（両端が留まり、まん中で向きが逆になる）', 'https://softmath.seas.harvard.edu/publication/how-the-cucumber-tendril-coils-and-overwinds/']], checked:CK, verify:'さがす・巻く・逆向きの2つのばねになる、という順番を借りました。本物はもっとずっとゆっくりで、カードではなく茎のほうが支えへ引き寄せられます。秒数・巻き数・力の大きさは、見本のために決めた値です。機器と数値は架空です。' };
 
 /* ================= 3. 雪の結晶 → 接続コードの見比べ =================
    1文字 = 結晶が通りぬける空気の1つ分。6本の枝は同じ空気の中にいるので、同時に同じ形へ育つ。左半分は機械のコード、右半分は入力したコード */
@@ -308,6 +308,152 @@ crystal(code,  full,  -1);    // 左半分：機械のコード
 crystal(typed, grown, +1);    // 右半分：入力した文字
 // 氷の線は、同じ形を3回：太い白 → 細めの青灰 → 細い白` };
 NOTE.flake = { source:[['雪の結晶の育ち方（6本が同じ条件を通る）', 'https://physicstoday.aip.org/quick-study/snow-and-ice-crystals']], checked:CK, verify:'6本が同じ空気を通って同じ形に育つ、という考え方を借りました。文字と形の対応・秒数は、見本のために決めた物で、本物の温度や湿り気との関係ではありません。暗号の強さを確かめる物でもありません。' };
+
+/* ================= 4. ヤスデの足の波 → 送信の進み具合 =================
+   足先は、着いている間だけ箱と同じ速さで動き（すべらない）、戻る間は下がって速く引き返す。となりの足は少しずつ遅れて動くので、波が走って見える。
+   箱の位置 = 送れた量、波 = 今も動いている合図。回線が切れたら、どちらも止まる */
+const FILES = [['海_朝_01', 2.4], ['海_朝_02', 1.6], ['市場_手もと', 3.1], ['市場_音', .9], ['船_引き', 2.7], ['夕景_長回し', 3.6]], LINE = [['速い', 150], ['おそい', 38], ['切れた', 0]];
+const LEGS = `
+<div class="top"><p class="ttl"></p><p class="pc"><b>0</b><span>%</span></p><p class="st"></p></div>
+<div class="road" role="progressbar" aria-label="編集室への送信" aria-valuemin="0" aria-valuemax="100"><canvas aria-hidden="true"></canvas><p class="ga"><span>この端末</span><b></b></p><p class="gb"><span>編集室</span><b></b></p></div>
+<div class="ctl"><button type="button" class="go"></button><div class="line" role="radiogroup" aria-label="回線のようす（見本用）"><span>回線</span>${LINE.map(l => `<button type="button" role="radio">${l[0]}</button>`).join('')}</div></div>`;
+function legs(el){ return app(el, 'legs', '動画を編集室へ送る画面', '一時停止のボタンと、矢印キーで変えられる回線の切り替えがあります。', LEGS, (S) => {
+  const road = $(S.box, '.road'), cv = $(road, 'canvas'), W = road.clientWidth, H = road.clientHeight, g = canvas(cv, W, H), small = W < 500, go = $(S.box, '.go'), ttl = $(S.box, '.ttl'), pc = $(S.box, '.pc b'), stx = $(S.box, '.st'), ga = $(S.box, '.ga b'), gb = $(S.box, '.gb b'); S.size(road);
+  const INK = '#1f3a4d', RED = '#dc3d20', PINK = '#f7d8cd', GW = small ? 62 : 118, X0 = GW, X1 = W - GW, SP = small ? 12.4 : 17.2, NL = Math.floor((W - GW * 2 + 20) / SP), BH = small ? 128 : 100, YT = small ? H * .6 : H * .515, YB = H - (small ? 34 : 34), STR = small ? 34 : 50, DUTY = .62, WAVE = NL / (small ? 1.6 : 2.93), K = small ? 46 : 74, GAP = small ? 10 : 16;
+  const tot = FILES.reduce((a, f) => a + f[1], 0), len = FILES.map(f => Math.max(small ? 92 : 128, f[1] * K)), pos = []; { let x = 0; FILES.forEach((f, i) => { pos.push(x); x += len[i] + GAP; }); } const TRAIN = pos[5] + len[5];
+  const st = { off:0, v:LINE[0][1], line:0, pause:false, ph:0, droop:0, n:0, bump:new MX.Spring(0, 3, .35), done:false }, START = (X1 - X0) - len[0] * .55;
+  const sent = () => { const front = START + st.off - (X1 - X0); let s = 0; FILES.forEach((f, i) => { s += f[1] * clamp((front - pos[i]) / len[i]); }); return s; };   // 1つ目の箱の右はしが門をこえた長さから、届いた量を出す
+  const box = FILES.map((f, i) => layer(len[i], BH, (q, w, h) => { q.fillStyle = '#fffaf3'; q.fillRect(0, 0, w, h); q.fillStyle = i % 3 === 2 ? 'rgba(220,61,32,.85)' : 'rgba(31,58,77,.9)'; for (let y = 0, r = 0; y < 30; y += 4, r++) for (let x = (r % 2) * 2; x < w; x += 4){ q.beginPath(); q.arc(x, h - y, 1.9 * (1 - y / 30), 0, TAU); q.fill(); } q.strokeStyle = INK; q.lineWidth = 3; q.strokeRect(1.5, 1.5, w - 3, h - 3); q.fillStyle = INK; const fs = small ? 16 : 17; q.font = `900 ${fs}px "Noto Sans JP",sans-serif`; q.fillText(f[0], 10, fs + 11, w - 18); q.font = `700 ${small ? 13 : 15}px "JetBrains Mono",monospace`; q.fillText(f[1].toFixed(1) + ' GB', 10, fs * 2 + 17); }));
+  const body = layer(W, H, (q) => { q.fillStyle = PINK; q.fillRect(0, 0, W, H); const h = small ? 26 : 26; q.fillStyle = INK; for (let i = -1; i <= NL + 1; i++){ q.beginPath(); q.roundRect(X0 - 4 + i * SP, YB, SP - 1.5, h, [6, 6, 3, 3]); q.fill(); } q.fillStyle = 'rgba(247,216,205,.28)'; for (let i = -1; i <= NL + 1; i++) q.fillRect(X0 - 1 + i * SP, YB + 6, SP - 8, 2.5); });
+  const speed = () => st.pause || st.done ? 0 : LINE[st.line][1] * (small ? .62 : 1);
+  const mark = rove($$(S.box, '[role=radio]'), 'aria-checked', (i) => setLine(i));
+  function setLine(i){ st.line = i; mark(i); words(); S.say(stx.textContent); S.kick(); }
+  function words(){ const s = sent(), p = Math.floor(s / tot * 100 + .001), v = speed(), n = st.n; pc.textContent = p; road.setAttribute('aria-valuenow', p); ttl.textContent = st.done ? '編集室へ届きました' : '編集室へ送っています';
+    const rest = LINE[st.line][1] ? Math.ceil((TRAIN + (X1 - X0) - START - st.off) / (LINE[st.line][1] * (small ? .62 : 1))) : 0; stx.textContent = st.done ? '6件とも届きました。' : st.pause ? '止めています。続きから送れます。' : st.line === 2 ? '回線が切れました。つながると、続きから送ります。' : `あと約${rest}秒${st.line === 1 ? '。回線がおそくなっています。' : ''}`; stx.dataset.s = !st.done && (st.line === 2 && !st.pause) ? 'ng' : '';
+    road.setAttribute('aria-valuetext', `${p}パーセント、${n}件届きました`); ga.textContent = `残り${6 - n}件`; gb.textContent = `${n}件`; go.textContent = st.done ? 'もう一度送る' : st.pause ? '続きから送る' : '一時停止'; }
+  go.onclick = () => { if (st.done){ Object.assign(st, { off:0, n:0, done:false, pause:false }); } else st.pause = !st.pause; words(); S.say(st.pause ? '一時停止しました。' : '送っています。'); if (!S.rm) return; S.paint(); };
+  // 足先の位置。p は 0〜1 の1周：0〜DUTY は着いて箱と一緒に右へ、残りは下がって左へ戻る
+  function toe(p){ if (p < DUTY) return [STR * (p / DUTY - .5), 0]; const u = (p - DUTY) / (1 - DUTY), e = u - Math.sin(TAU * u) / TAU * .55; return [STR * (.5 - e), Math.sin(Math.PI * u)]; }
+  const advance = (dt) => { const v = speed(); st.v = MX.damp(st.v, v, v > st.v ? 3 : 5, dt); if (v === 0 && st.v < .6) st.v = 0; st.off += st.v * dt; st.ph += st.v * dt / (STR / DUTY); st.droop = MX.damp(st.droop, st.v === 0 ? 1 : 0, st.v === 0 ? 1.4 : 7, dt); st.bump.step(dt);
+    const front = START + st.off - (X1 - X0); let n = 0; FILES.forEach((f, i) => { if (front - pos[i] >= len[i]) n++; }); if (n !== st.n){ st.n = n; st.bump.v = 90; if (n >= 6) st.done = true; words(); S.say(n >= 6 ? '6件とも届きました。' : `${FILES[n - 1][0]}が届きました。残り${6 - n}件です。`); } };
+  let sec = 0;
+  S.sim = (dt) => { if (S.rm) return false; advance(dt); if ((sec += dt) > .25){ sec = 0; words(); } return false; };
+  S.rmTick = () => { if (speed() > 0){ for (let i = 0; i < 60; i++){ st.v = speed(); advance(1 / 60); } words(); } };
+  S.draw = () => { g.drawImage(body, 0, 0, W, H);
+    g.save(); g.beginPath(); g.rect(X0, 0, X1 - X0, H); g.clip();
+    FILES.forEach((f, i) => { const x = X0 + START + st.off - pos[i] - len[i]; if (x < X1 && x + len[i] > X0) g.drawImage(box[i], x, YT - BH, len[i], BH); }); g.restore();
+    const lift = small ? 34 : 42, L1 = (YB - YT) * .62, L2 = (YB - YT) * .66; g.lineCap = 'round'; g.lineJoin = 'round';
+    for (let i = 0; i < NL; i++){ const p = MX.mod(st.ph - i / WAVE, 1), [dx, up] = toe(p), bx = X0 + 4 + i * SP, d = up > 0 ? up : 0, x = bx + dx + 3, y = YT + 2.5 + d * lift + (up > 0 ? st.droop * (1 - up) * lift * .7 : 0), k = MX.ik2(bx, YB + 5, x, y, L1, L2, 1), c = up > 0 ? mix(INK, RED, clamp(up * 2.2)) : INK;
+      g.strokeStyle = c; g.lineWidth = small ? 4 : 5.4; g.beginPath(); g.moveTo(bx, YB + 5); g.quadraticCurveTo(k.ax, k.ay, (k.ax + x) / 2, (k.ay + y) / 2); g.stroke(); g.lineWidth = small ? 2.8 : 3.6; g.beginPath(); g.moveTo((k.ax + x) / 2, (k.ay + y) / 2); g.lineTo(x, y); g.stroke(); g.fillStyle = c; g.beginPath(); g.ellipse(x, y, small ? 3.4 : 4.6, 2.6, 0, 0, TAU); g.fill(); }
+    // 両はしの門
+    g.fillStyle = INK; g.fillRect(0, 0, X0, H); const b = st.bump.x; g.fillRect(X1 + b, 0, GW + 20, H); g.fillStyle = RED; g.fillRect(X0 - 5, YT - BH - 10, 5, BH + 14); g.fillRect(X1 + b, YT - BH - 10, 5, BH + 14); };
+  mark(0); words(); if (S.rm){ st.v = 0; }
+  S.reset = () => { Object.assign(st, { off:0, n:0, done:false, pause:false, line:0 }); mark(0); words(); };
+  const rb = $$(S.box, '[role=radio]'); S.auto = [[.01, () => S.reset()], [3.6, () => S.tap(rb[1], () => setLine(1))], [7.4, () => S.tap(rb[2], () => setLine(2))], [10.6, () => S.tap(rb[0], () => setLine(0))]]; S.period = 22;
+}); }
+IT.legs = { name:'足の波が箱を運ぶ送信の画面', en:'Leg-wave upload progress', wide:true, h:430, init:legs, tags:['進み具合', '待つ', 'アップロード', 'ヤスデ'],
+  desc:'ずらりと並んだ足が、順に少しずつ遅れて動き、動画の入った箱を右へ運びます。箱が門に入った分だけ数字が増えるので、「どこまで進んだか」は箱、「今も動いているか」は足の波で分かります。もとはヤスデの足並みです。回線がおそくなると波もおそくなり、切れると足が止まって下がります。くるくる回るだけの印とちがい、止まっていることを隠さないので、長い送信や書き出しに合います。',
+  recipe:[['足', '1000px幅で約43本。着いている時間62％、戻る時間38％'], ['着いている足', '箱と同じ速さで50px右へ動く。すべらない'], ['戻る足', '最大42px下がりながら左へ戻る。上がるほど朱色 #dc3d20 になる'], ['波', '足の列の中に約3つ。箱より速く、同じ右向きに走る'], ['速さ', '速い 毎秒150px／おそい 38px／切れた 0'], ['止まった時', '0.5秒ほどで止まり、浮いている足がゆっくり下がる'], ['数字', '門を通った箱の幅 ÷ 全部の幅（容量で重み付け）']],
+  reduce:'足は止まったままで、箱の位置・数字・残り時間だけが1秒ごとに変わります。',
+  prompt:'動画6本を編集室へ送る、アップロードの画面を作ってください。桃色の紙 #f7d8cd に、墨青 #1f3a4d と朱 #dc3d20 の二色刷り風。上に「編集室へ送っています」と残り時間、右上に大きな％。中央は幅いっぱいの帯で、左はしに「この端末」、右はしに「編集室」の墨青の門（幅118px、残りの件数・届いた件数）、その間を、ファイル名と容量を書いた箱（高さ100px、幅は容量に合わせる）が右へ進みます。箱の下には、17px間隔で足を並べ、箱を下から支えて運びます。足1本の1周：62％の時間は足先が箱の底に着き、箱と同じ速さで右へ50px動く（すべらせない）。残り38％は、42px下がりながら左へ戻る。着いている足は墨青、戻る足は上げた量に合わせて朱色にします。となりの足は 1/15 周ずつ遅らせ、列の中に波が約3つ見えるようにします。足は2本の骨の逆運動学で曲げ、付け根を太く、先を細く。％は、右の門を通った箱の長さから出します。速さが変わったら、箱と足の両方を同じ値から計算し、波だけが元気に動き続けることがないようにします。回線が切れたら0.5秒ほどで両方止め、浮いた足をゆっくり下げ、「回線が切れました。つながると、続きから送ります。」と文でも出します。「一時停止／続きから送る」のボタンと、見本用の回線の切り替え（速い・おそい・切れた。ラジオボタン）を付け、帯には role=progressbar と aria-valuenow を付け、1件届くたびに読み上げてください。動きを減らす設定では、足を止めて、箱の位置と数字を1秒ごとに替えてください。',
+  code:`// 足先：p は 0〜1 の1周。着いている間は箱と同じ速さで動く
+const STRIDE = 50, DUTY = .62;
+function toe(p){
+  if (p < DUTY) return { x: STRIDE * (p / DUTY - .5), down: 0 };
+  const u = (p - DUTY) / (1 - DUTY);
+  return { x: STRIDE * (.5 - u), down: 42 * Math.sin(Math.PI * u) };
+}
+// 箱と足を、同じ速さ v から動かす。v が 0 なら両方止まる
+offset += v * dt;
+phase  += v * dt / (STRIDE / DUTY);
+legs.forEach((leg, i) => {
+  const t = toe((((phase - i / legsPerWave) % 1) + 1) % 1);   // となりは少し遅れる
+  leg.reach(leg.baseX + t.x, boxBottom + t.down);             // 2本の骨の逆運動学
+});` };
+NOTE.legs = { source:[['ヤスデの足並みの波（キシャヤスデの実測。体の中に波が約3つ）', 'https://arxiv.org/pdf/2504.04173']], checked:CK, verify:'足が少しずつ遅れて動き、体の中に波が約3つできることを借りました。本物は、足が地面を後ろへ押して体が進み、波は尾から頭へ走ります。見本では足を上へ向け、波を箱の進む向きに合わせました。ファイルと回線の速さは架空です。' };
+
+/* ================= 5. 砂丘のなだれ → 積みすぎた予定が次の日へくずれる =================
+   30分 = 1粒。1日は5列（せまい画面では3列）。となりの列との高さの差が決まりをこえると、いちばん上の粒が次の列へころがる。きのうへは動かない（時間は戻らない） */
+const DAYS = [['月', 12], ['火', 13], ['水', 14], ['木', 15], ['金', 16], ['土', 17]], JOB = [['原稿', '#c4532d'], ['打ち合わせ', '#2f6f73'], ['電話', '#5b4a72'], ['手入れ', '#d39a2c']];
+const DUNE = `
+<div class="top"><p class="ttl">今週の仕事</p><p class="msg"></p></div>
+<div class="yard"><canvas aria-hidden="true"></canvas></div>
+<ol class="days">${DAYS.map(([d, n], i) => `<li><b>${d}</b><span>${n}日</span><em></em></li>`).join('')}</ol>
+<div class="ctl"><div class="job" role="radiogroup" aria-label="入れる仕事">${JOB.map(j => `<button type="button" role="radio"><i style="background:${j[1]}"></i>${j[0]}</button>`).join('')}</div><button type="button" class="add">きょうに2時間入れる</button><button type="button" class="undo">元に戻す</button></div>`;
+function dune(el){ return app(el, 'dune', '今週の仕事の量を見る画面', '仕事を選んで「きょうに2時間入れる」を押すと、粒が落ちます。', DUNE, (S) => {
+  const yard = $(S.box, '.yard'), cv = $(yard, 'canvas'), W = yard.clientWidth, H = yard.clientHeight, g = canvas(cv, W, H), small = W < 500, msg = $(S.box, '.msg'), li = $$(S.box, '.days li'), undo = $(S.box, '.undo'), addB = $(S.box, '.add'); S.size(yard);
+  const PD = small ? 3 : 5, NC = PD * 6, MIN = 30, D = W / NC, d0 = D * 2 / Math.sqrt(3), r = d0 / 2, base = H - 1, STEEP = 1.6, REST = .6, POUR = small ? 0 : 1;   // 粒は、となりの列と半分ずらして、すき間なく積む
+  const HINT = 'きょうが8時間をこえると、次の日へくずれます。';
+  const cols = Array.from({ length:NC }, () => []), fly = [], hist = []; let job = 0, was = null, on = false, slide = false, gap = 0;
+  const pad = Math.ceil(r + 2), sp = JOB.map(([, c], k) => layer(pad * 2, pad * 2, (q) => { q.translate(pad, pad); q.fillStyle = c; q.beginPath(); q.arc(0, 0, r * 1.02, 0, TAU); q.fill(); q.save(); q.clip(); q.fillStyle = 'rgba(30,15,0,.16)'; q.fillRect(-r, -r, r * 2, r * 2); q.fillStyle = c; q.beginPath(); q.arc(-r * .16, -r * .2, r * .92, 0, TAU); q.fill(); const R = rng(k + 3); for (let i = 0; i < 16; i++){ q.fillStyle = R() < .5 ? 'rgba(255,245,220,.42)' : 'rgba(40,20,0,.2)'; q.beginPath(); q.arc((R() - .5) * r * 2, (R() - .5) * r * 2, .6 + R() * .7, 0, TAU); q.fill(); } q.restore(); }));
+  const at = (c, k) => [D * (c + .5), base - r - k * d0 - (c % 2 ? r : 0)], top = (c) => cols[c].length + (c % 2 ? .5 : 0) + fly.reduce((n, f) => n + (f.c === c && f.m === 'roll' ? 1 : 0), 0);
+  const put = (c, j) => { const [x, y] = at(c, cols[c].length); cols[c].push({ j, x, y, a:(c * 7 + cols[c].length * 3) % 6 }); };
+  const mins = (d) => { let n = 0; for (let i = 0; i < PD; i++) n += cols[d * PD + i].length; return n * MIN; };
+  const say = (m) => { const h = Math.floor(m / 60), q = m % 60; return ((h ? `${h}時間` : '') + (q ? (q === 30 && h ? '半' : `${q}分`) : '')) || 'なし'; };
+  const snap = () => cols.map(c => c.map(p => p.j)), total = () => cols.reduce((n, c) => n + c.length, 0) + fly.length;
+  function words(){ li.forEach((e, d) => { const m = mins(d); e.dataset.up = was && !on && d && m > was[d] ? 1 : ''; $(e, 'em').textContent = small ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}` : say(m); }); undo.setAttribute('aria-disabled', !hist.length); }
+  const note = (t, s = '') => { msg.dataset.s = s; msg.textContent = t; };
+  function seed(){
+    const R = rng(8), F = small ? [4, 4, 3, 3, 3, 2, 3, 2, 2, 2, 1, 2, 1, 1, 1, 1, 0, 0] : [3, 3, 2, 2, 2, 2, 2, 1, 2, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0];
+    cols.forEach(c => { c.length = 0; }); fly.length = 0; hist.length = 0; on = false;
+    was = null; F.forEach((n, c) => { for (let k = 0; k < n; k++) put(c, [0, 1, 2, 3, 0, 1][Math.floor(clamp(.5 + noise(c * .3 + 5, k * .6) * .9 + R() * .22, 0, .99) * 6)]); }); words(); }
+  function add(){
+    flush(); if (total() * MIN > 47 * 60){ note('今週はもういっぱいです。どれかを来週へ移してください。', 'mv'); S.say(msg.textContent); return; }
+    hist.push(snap()); if (hist.length > 20) hist.shift(); was = DAYS.map((_, d) => mins(d)); slide = false; on = true; words();
+    const n = 120 / MIN; for (let i = 0; i < n; i++) fly.push({ j:job, c:POUR, t:-i * .16, x:D * (POUR + .5) + (i % 3 - 1) * 3, y:-r * 2, v:260, m:'fall', a:i });
+    note(`きょうに「${JOB[job][0]}」を2時間入れています。`); S.kick(); if (S.rm) S.paint(); }
+  function fin(){
+    on = false; words(); const L = []; for (let d = 1; d < 6; d++) if (mins(d) > was[d]) L.push(`${DAYS[d][0]}へ${say(mins(d) - was[d])}`);
+    note(L.length ? `入りきらない分が、${L.join('、')}くずれました。` : 'きょうの中に入りました。', L.length ? 'mv' : ''); S.say(msg.textContent + `きょうは${say(mins(0))}です。`); }
+  // ふだんは急な坂（約60度）までこらえる。きょうが8時間をこえるか、次の日へこぼれた時だけ、全体がゆるい坂（約30度）になるまで流れる
+  function topple(){
+    let bc = -1, dir = 1, bd = slide ? REST : STEEP; const T = cols.map((_, c) => top(c));
+    for (let c = 0; c < NC; c++){ if (!cols[c].length) continue;
+      if (c < NC - 1 && T[c] - T[c + 1] > bd + .001){ bd = T[c] - T[c + 1]; bc = c; dir = 1; }
+      if (!slide && c > 0 && c < PD && T[c] - T[c - 1] > bd + .001){ bd = T[c] - T[c - 1]; bc = c; dir = -1; } }
+    if (bc < 0 && slide) for (let d = 0; d < 5; d++){ const e = d * PD + PD - 1; if (mins(d) > 480 && cols[e].length && T[e] - T[e + 1] > -.6){ bc = e; dir = 1; break; } }   // 8時間をこえた日は、山に押されて、いちばん右の列からもこぼれる
+    if (bc < 0) return false; if (bc === PD - 1 && dir > 0) slide = true;
+    const p = cols[bc].pop(); fly.push({ j:p.j, c:bc + dir, t:0, x0:p.x, y0:p.y, x:p.x, y:p.y, a:p.a, m:'roll', v:0, d:dir }); return true; }
+  const RT = .17;
+  S.sim = (dt) => { if (!on) return false;
+    for (let i = fly.length - 1; i >= 0; i--){ const f = fly[i]; f.t += dt; if (f.t < 0) continue; const [x1, y1] = at(f.c, cols[f.c].length);
+      if (f.m === 'fall'){ f.v += 1700 * dt; f.y += f.v * dt; }
+      else { const k = Math.min(1, f.t / RT); f.x = lerp(f.x0, x1, k); f.a += f.d * dt * D / r / RT * .8; if (k < 1){ f.y = lerp(f.y0, clamp(y1, f.y0 - d0, f.y0 + d0), k * k) - Math.sin(k * Math.PI) * r * .3; continue; } f.v += 2200 * dt; f.y += f.v * dt; }
+      if (f.y >= y1){ cols[f.c].push({ j:f.j, x:x1, y:y1, a:f.a || 0 }); fly.splice(i, 1); } }
+    gap -= dt; for (let n = 0; gap <= 0 && n < 3; n++){ if (!topple()) break; gap += slide ? .05 : .075; } if (gap < 0) gap = 0;
+    if (!fly.length && !topple()){ if (!slide && mins(0) > 480){ slide = true; gap = .22; } else fin(); } return on; };
+  function flush(){ for (let i = 0; i < 6000 && on; i++) S.sim(1 / 60); }
+  addB.onclick = add;
+  undo.onclick = () => { if (!hist.length) return; const h = hist.pop(); fly.length = 0; on = false; was = null; cols.forEach((c, i) => { c.length = 0; h[i].forEach(j => put(i, j)); }); words(); note('ひとつ前に戻しました。'); S.say(msg.textContent); if (S.rm) S.paint(); };
+  const rb = $$(S.box, '[role=radio]'), mark = rove(rb, 'aria-checked', (i) => { job = i; mark(i); });
+  const back = layer(W, H, (q) => { for (let d = 0; d < 6; d++){ q.fillStyle = d === 0 ? '#fbe6b4' : d % 2 ? '#d7e8ec' : '#e4f0f2'; q.fillRect(d * PD * D, 0, PD * D + 1, H); } });
+  S.draw = () => { g.drawImage(back, 0, 0, W, H); const w = pad * 2, one = (p) => { g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.drawImage(sp[p.j], -pad, -pad, w, w); g.restore(); };
+    for (const c of cols) for (const p of c) one(p); for (const f of fly) if (f.t >= 0) one(f); };
+  mark(0); seed(); note(HINT);
+  S.reset = () => { seed(); note(HINT); job = 0; mark(0); };
+  S.auto = [[.01, S.reset], [.8, () => S.tap(addB, add)], [5, () => S.tap(rb[2], () => rb[2].onclick())], [6, () => S.tap(addB, add)], [10.6, () => S.tap(rb[3], () => rb[3].onclick())], [11.6, () => S.tap(addB, add)]]; S.period = 18;
+}); }
+IT.dune = { name:'積みすぎがくずれる1週間', en:'Avalanche workload planner', wide:true, h:430, init:dune, tags:['予定', '量の見える化', '超過の知らせ', '砂丘'],
+  desc:'仕事30分を1粒にして、きょうの所へ落とします。8時間までは山の中に収まりますが、こえると坂がこらえきれずにくずれ、粒が火曜・水曜へころがって落ち着きます。もとは砂丘のなだれで、砂は急な坂になるまでためてから、まとめて崩れ、少しゆるい坂で止まります。「入れすぎると、どこへしわ寄せが行くか」が目で分かるので、予定・予算・置き場所のような、上限のある物の割り当てに合います。',
+  recipe:[['1粒', '30分。1日は5列（せまい画面では3列）で、となりの列と半分ずらして積む'], ['くずれる前', '高さの差 1.5粒まで（約60度）こらえる'], ['くずれ始め', 'きょうが8時間をこえるか、火曜へこぼれた時。0.22秒ためてから流れる'], ['くずれた後', '高さの差 0.5粒まで（約30度）、どの日も8時間までになるまで、0.05秒おきに1粒ずつ'], ['1粒の動き', '0.17秒で次の列へ、ころがってから落ちる。右（先の日）へだけ動く'], ['結果', '増えた日だけ、時間が赤茶 #9a3412 の札になる']],
+  reduce:'落ちる・くずれる途中は見せず、くずれた後の山と、増えた日の札をすぐ出します。',
+  prompt:'1週間の仕事の量を見る画面を作ってください。上に明朝の見出し「今週の仕事」と結果の1文、中央に月〜土の6つの縦の帯（きょうの月曜は淡い砂色 #fbe6b4、ほかは空色 #d7e8ec と #e4f0f2 を交互）、その下に曜日・日付・合計の時間、いちばん下に仕事の種類（原稿 #c4532d、打ち合わせ #2f6f73、電話 #5b4a72、手入れ #d39a2c。ラジオボタン）と「きょうに2時間入れる」「元に戻す」のボタンを置きます。仕事は30分を1つの丸い粒で表し、1日を5列に分け、となりの列と半粒ずつ高さをずらして、すき間なく積みます。ボタンを押すと、4粒が0.16秒おきに上から重力で落ちます。ふだんは、となりの列との高さの差が1.5粒までなら止まっています。きょうが8時間（16粒）をこえたら0.22秒ためて、くずします。差が0.5粒をこえる所のいちばん上の粒を、右の列へ1粒ずつ（0.05秒おき、1列を0.17秒で）ころがし、どこも0.5粒以内、どの日も8時間以内になるまで続けます。左（過ぎた日）へは動かしません。落ち着いたら、「入りきらない分が、火へ1時間半、水へ30分くずれました。」のように、前と比べて増えた日と時間を文で出し、その日の合計を赤茶 #9a3412 の札にします。文は aria-live でも読み上げます。「元に戻す」は1回ごとに前の並びへ戻します。動きを減らす設定では、途中を見せずに結果の山だけを出してください。',
+  code:`// 高さは、奇数の列だけ半粒ぶん上げて数える（互いちがいの積み方）
+const height = (c) => cols[c].length + (c % 2 ? .5 : 0);
+function toppleOne(limit){                // 1粒だけ、右の列へ
+  let from = -1, worst = limit;
+  for (let c = 0; c < cols.length - 1; c++){
+    const d = height(c) - height(c + 1);
+    if (cols[c].length && d > worst){ worst = d; from = c; }
+  }
+  if (from < 0) return false;             // どこも、決まりの坂に収まった
+  cols[from + 1].push(cols[from].pop());
+  return true;
+}
+// ふだんは急な坂（1.6）までこらえ、こえたらゆるい坂（0.6）まで流す
+const limit = hours(today) > 8 ? .6 : 1.6;
+const timer = setInterval(() => { if (!toppleOne(limit)) clearInterval(timer); }, 50);` };
+NOTE.dune = { source:[['砂丘のなだれの角度（約34度で崩れ、約32度で落ち着く。Pelletier ほか 2015）', 'https://openaccess.city.ac.uk/id/eprint/12538/9/Pelletier_et_al-2015-Journal_of_Geophysical_Research-_Earth_Surface_(published)-2-25.pdf']], checked:CK, verify:'急な坂までためて、ゆるい坂で止まる、という性質を借りました。角度の差は、見分けやすいように本物より大きく（約60度と約30度）しています。1日8時間は、見本のための仮の上限です。' };
 
 /* ---- 登録 ---- */
 const pick = (...k) => k.filter(x => IT[x]).map(x => IT[x]);
