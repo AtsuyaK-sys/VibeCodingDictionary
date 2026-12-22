@@ -1,1 +1,21 @@
 /* 生き物と自然の動き表現集 — 小さな生き物（mx-c-small 接頭辞） */
+@media (max-width:640px){
+  .stage:has(> .stage-inner > .mx-c-small-ant){ --stage-h:560px !important; }
+  .stage:has(> .stage-inner > .mx-c-small-web){ --stage-h:560px !important; }
+  .stage:has(> .stage-inner > .mx-c-small-milli){ --stage-h:420px !important; }
+  .stage:has(> .stage-inner > .mx-c-small-lady){ --stage-h:380px !important; }
+  .stage:has(> .stage-inner > .mx-c-small-snail){ --stage-h:560px !important; }
+  .stage:has(> .stage-inner > .mx-c-small-fire){ --stage-h:600px !important; }
+  .stage:has(> .stage-inner > .mx-c-small-hopper){ --stage-h:600px !important; }
+  .stage:has(> .stage-inner > .mx-c-small-bee){ --stage-h:660px !important; }
+  .stage:has(> .stage-inner > .mx-c-small-coli){ --stage-h:520px !important; }
+}
+.mx-c-small-svg{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+.mx-c-small-btn{ min-height:30px; padding:3px 13px; font:600 12px var(--font); color:var(--text); background:transparent; border:1px solid var(--border-strong); border-radius:7px; cursor:pointer; }
+.mx-c-small-btn:hover{ background:var(--border); }
+.mx-c-small-btn:focus-visible{ outline:3px solid var(--text); outline-offset:2px; }
+
+/* 動きを減らす設定の「▶ 動かす」を、下の記録の文字に重ねない */
+.mx-c-small-ant .mx-play{ bottom:102px; }
+.mx-c-small-fire .mx-play{ bottom:128px; }
+@media (max-width:640px){ .mx-c-small-ant .mx-play{ bottom:122px; } .mx-c-small-fire .mx-play{ bottom:138px; } }
