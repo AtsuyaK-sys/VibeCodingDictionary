@@ -5,3 +5,4 @@
 .mx-s-wave-ink{ color:#173a6b; left:0; top:0; padding:14px 20px 12px 24px; background:#f3ead6; }
 @media (max-width:640px){ .mx-s-wave-ink{ left:0; top:0; right:auto; padding:10px 14px; } .stage:has(> .stage-inner > .mx-s-wave-riso){ --stage-h:470px !important; } }
 .mx-s-wave-lt{ color:#fff; text-shadow:0 1px 5px rgba(0,20,28,.75); }
+.mx-s-wave-dk{ color:#241c12; }
