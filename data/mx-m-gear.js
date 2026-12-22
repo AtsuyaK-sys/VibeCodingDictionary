@@ -60,10 +60,9 @@ items.push({ name:'遊星歯車：止める輪で変わる', en:'Planetary Gear 
       ${(() => { // 数字と凡例：広い画面は右、狭い画面は歯車の上に積む（どちらも全部見せる）
         const x = wide ? cx + ro * 1.1 + w * .04 : Math.max(14, (w - fs * 3.05 - 130) / 2), y = wide ? h * .43 : 20 + fs * .92, ly = wide ? h * .78 : y + 24, tx = wide ? x : x + fs * 3.05, k = wide ? 17 : 13;
         return `<g fill="${C.ink}" font-family='${FONT}' font-weight="700"><text data-c x="${x}" y="${y - fs * .92}" font-size="${k}"></text><text data-n x="${x - 2}" y="${y}" font-size="${fs}" font-weight="900" letter-spacing="-2"></text><text data-a x="${tx}" y="${wide ? y + 34 : y - 20}" font-size="${k}"></text><text data-b x="${tx}" y="${wide ? y + 60 : y}" font-size="${wide ? 15 : 12}" font-weight="500"></text>
-        ${[['sun', '中央', 0], ['arm', '腕', 58], ['ring', '外の輪', 102]].map(([n, t, d], i) => `<g transform="translate(${wide ? x + 7 + d * 1.25 : x + 6 + d} ${ly})"><circle r="7" data-l="${n}"/><text x="13" y="4.5" font-size="${wide ? 14 : 12.5}">${t}</text></g>`).join('')}
-        <g transform="translate(${wide ? x + 7 : x + 6 + 168} ${wide ? ly + 27 : ly})"><circle r="7" fill="${C.ink}"/><text x="13" y="4.5" font-size="${wide ? 14 : 12.5}">${wide ? '黒は、いま止めている部品' : '停止'}</text></g></g>`; })()}</svg>`);
+        ${[['sun', '中央', 0], ['arm', '腕', 84], ['ring', '外の輪', 152]].map(([n, t, d], i) => `<g transform="translate(${wide ? x + 7 + d * 1.25 : x + 6 + d} ${ly})"><circle r="7" data-l="${n}"/><text x="13" y="4.5" font-size="${wide ? 14 : 12.5}">${t}<tspan data-s="${n}" font-weight="900"></tspan></text></g>`).join('')}</g>`; })()}</svg>`);
     const svg = box.querySelector('svg.mx-m-gear-svg'), q = (s) => svg.querySelector(s), P = [0, 1, 2].map(i => q(`[data-p="${i}"]`)), arm = q('[data-k=arm]'), sun = q('[data-k=sun]'), ring = q('[data-k=ring]'), tr = q('[data-t]'), pen = q('[data-pen]'), sh = [...q('[data-shoe]').children];
-    const base = { sun:C.red, arm:C.blue, ring:C.teal }, lum = { sun:0, arm:0, ring:0 }, mix = (a, b, k) => { const f = (x) => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), A = f(a), B = f(b); return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], k)))})`; };
+    const base = { sun:C.red, arm:C.blue, ring:C.teal }, lum = { sun:0, arm:0, ring:1 }, mix = (a, b, k) => { const f = (x) => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), A = f(a), B = f(b); return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], k)))})`; };
     let s = .1, c = -PI / 2, ws = 0, wc = 0, mode = -1, pts = [], gap = 0;
     const M = [['ring', 3.1, 3.1 * NS / (NS + NR), 1 + NR / NS, '中央', '腕', '同じ向きにゆっくり'], ['sun', 0, 1.15, (NS + NR) / NR, '外の輪', '腕', '同じ向きに少し遅く'], ['arm', 3.1, 0, NR / NS, '中央', '外の輪', '向きは逆になる']];
     S.sim = (dt, t) => {
@@ -72,10 +71,11 @@ items.push({ name:'遊星歯車：止める輪で変わる', en:'Planetary Gear 
       for (const k in lum) lum[k] = damp(lum[k], M[mode][0] === k ? 1 : 0, 9, dt);
       const p0 = mesh(NS, s, NP, c), X = (rs + rp) * Math.cos(c) + rp * .5 * Math.cos(p0), Y = (rs + rp) * Math.sin(c) + rp * .5 * Math.sin(p0); if (gap > 0 && gap < .1) pts = []; if (gap <= 0) pts.push([X, Y]); if (pts.length > 700) pts.shift(); S.pen = [X, Y];
     };
+    S.sim(0, 0);     // 最初の1コマから数字を出す
     S.frame = () => {
       const D = 180 / PI; let r = 0; P.forEach((g, i) => { const f = c + i * TAU / 3, p = mesh(NS, s, NP, f); if (!i) r = f - (f - p) * NP / NR; g.setAttribute('transform', `translate(${(rs + rp) * Math.cos(f)} ${(rs + rp) * Math.sin(f)}) rotate(${p * D})`); });
       sun.setAttribute('transform', `rotate(${s * D})`); arm.setAttribute('transform', `rotate(${c * D})`); ring.setAttribute('transform', `rotate(${r * D})`);
-      for (const [k, g] of [['sun', sun], ['arm', arm], ['ring', ring]]) g.firstElementChild.setAttribute('fill', mix(base[k], C.ink, lum[k])), q(`[data-l=${k}]`).setAttribute('fill', mix(base[k], C.ink, lum[k]));
+      for (const [k, g] of [['sun', sun], ['arm', arm], ['ring', ring]]) g.firstElementChild.setAttribute('fill', mix(base[k], C.ink, lum[k])), q(`[data-l=${k}]`).setAttribute('fill', base[k]), q(`[data-s=${k}]`).textContent = mode >= 0 && M[mode][0] === k ? ' 停止' : '';
       sh.forEach((e, i) => { e.setAttribute('transform', `translate(${(i ? -1 : 1) * lerp(m * 3, 0, ease.outBack(clamp(lum.ring)))} 0) rotate(${i * 180})`); e.setAttribute('opacity', clamp(lum.ring * 3)); });
       if (S.pen){ pen.setAttribute('cx', S.pen[0]); pen.setAttribute('cy', S.pen[1]); } tr.setAttribute('d', pts.length > 1 ? 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') : '');
       if (mode >= 0){ const o = M[mode]; q('[data-c]').textContent = o[4] + 'が'; q('[data-n]').textContent = o[3].toFixed(2) + '回'; q('[data-a]').textContent = (wide ? 'まわると、' : '→ ') + o[5] + 'が1回'; q('[data-b]').textContent = wide ? '（' + o[6] + '）' : o[6]; }
@@ -87,7 +87,7 @@ items.push({ name:'遊星歯車：止める輪で変わる', en:'Planetary Gear 
 ・歯数は 太陽18、遊星21を3枚（120度おき）、外の内歯車60。モジュールは共通で、歯の形は圧力角20度のインボリュート。
 ・位置の計算：太陽の角度 s と腕の角度 c を持ち、遊星の角度は「歯と溝が向かい合う」条件 f + π − π/21 + (f − s)×18/21（f は腕の向き）から毎フレーム求める。内歯車も遊星から逆算し、別々に回さない。
 ・モード3つ：外の輪を止める（中央4.33回で腕1回）／中央を止める（外の輪1.3回で腕1回）／腕を止める（中央3.33回で外の輪1回、逆向き）。6秒ごとに交代し、替わり目は0.55秒止まってから、ゆっくり加速する。
-・止まっている部品だけを墨色 #1c1a1e に変え、外の輪には左右からブレーキの板を当てる。
+・止まっている部品だけを墨色 #1c1a1e に変え、外の輪には左右からブレーキの板を当てる。凡例の丸は元の色のままにし、止まっている部品の名前の横に「停止」と書く。
 ・遊星の中心から半径の半分だけ離れた1点の通り道を、細い墨の線で残す（点は1/60秒ごとの計算の中で足し、画面が遅れても角ばらせない）。
 ・「中央が 4.33回 まわると、腕が1回」のように、比を大きな数字で添える。幅の狭い画面では、数字と凡例を歯車の上に積むように並べ替えて、全部見せる。`,
   code:`const mesh = (Na, a, Nb, f) => f + Math.PI - Math.PI / Nb + (f - a) * Na / Nb; // かみ合う相手の角度
@@ -111,7 +111,7 @@ items.push({ name:'波動歯車：たわんで減速する', en:'Strain Wave Gea
     const P = gearPts(Nf, m, { ...TH, steps:4 }), M = P.length, TI = .062, zs = [D / 2 + .03, D / 2 + .03, -D / 2 - .02, -D / 2 - .06, -1.0, -1.55, -1.62], pol = P.map(([x, y]) => [Math.hypot(x, y), Math.atan2(y, x)]), rin = rf - .95 * m - TI, rows = [];
     // 行：[輪郭の種類, z, たわみの割合]。t=歯のある外側 / i=内側 / o=歯のない外側
     const zf = (z) => clamp((z + 1.62) / (1.62 + D / 2)); rows.push(['i', -1.55], ['i', -D / 2], ['i', D / 2 + .03], ['t', D / 2 + .03], ['t', -D / 2 - .02], ['o', -D / 2 - .02], ['o', -1.62], ['c', -1.62]);
-    const geo = new T.BufferGeometry(), nV = rows.length - 1, pos = new Float32Array(nV * M * 6 * 3); geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.BufferAttribute(new Float32Array(pos.length), 3)); { const c0 = new T.Color(0xe4531f), c1 = new T.Color(0x1f2a2c), col = new Float32Array(pos.length), per = M / Nf; for (let i = 0; i < pos.length / 3; i++){ const row = Math.floor(i / 6 / M), j = Math.floor(i / 6) % M, c = j < per && row >= 2 && row < 5 ? c1 : c0; col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; } geo.setAttribute('color', new T.BufferAttribute(col, 3)); } const fx = S.add(geo, flex, root); fx.frustumCulled = false; const ro = rin + TI, X = new Float32Array(rows.length * M), Yy = new Float32Array(rows.length * M), nor = geo.attributes.normal.array;
+    const geo = new T.BufferGeometry(), nV = rows.length - 1, pos = new Float32Array(nV * M * 6 * 3); geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.BufferAttribute(new Float32Array(pos.length), 3)); { const c0 = new T.Color(0xe4531f), c1 = new T.Color(0x1f6fff), col = new Float32Array(pos.length), per = M / Nf; for (let i = 0; i < pos.length / 3; i++){ const row = Math.floor(i / 6 / M), j = Math.floor(i / 6) % M, c = j < per && row >= 2 && row < 5 ? c1 : c0; col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; } geo.setAttribute('color', new T.BufferAttribute(col, 3)); } const fx = S.add(geo, flex, root); fx.frustumCulled = false; const ro = rin + TI, X = new Float32Array(rows.length * M), Yy = new Float32Array(rows.length * M), nor = geo.attributes.normal.array;
     const deform = (r, a, th, k) => { const q = a + th.f, dr = w0 * k * Math.cos(2 * (q - th.g)), v = -w0 / (2 * rf) * k * Math.sin(2 * (q - th.g)), R = r + dr, A = q + v; return [R * Math.cos(A), R * Math.sin(A)]; };
     { const k = S.add(plate(T, [[-.09, -.13], [.09, -.13], [0, .05]].map(([x, y]) => [-y, x]), null, .03, 0), S.mat(0xfff3d6, .5), root); k.position.set(1.7, 0, D / 2 + .02); k.rotation.z = PI; }
     // たわむ前の真円（点線）と、かみ合う2か所の印
@@ -121,18 +121,18 @@ items.push({ name:'波動歯車：たわんで減速する', en:'Strain Wave Gea
     const cam = S.group(root), rc = rin - .2, el2 = (k) => Array.from({ length:96 }, (_, i) => { const a = i / 96 * TAU, R = k + w0 * Math.cos(2 * a), A = a - w0 / (2 * k) * Math.sin(2 * a); return [R * Math.cos(A), R * Math.sin(A)]; });
     S.add(plate(T, el2(rc), [ringPts(.17, 32), ringPts(.13, 24, 0, .52), ringPts(.13, 24, 0, -.52)], .34, .03), ivory, cam); for (const s of [-1, 1]){ const a = S.box3(rc + w0 - .42, .075, .02, dark, 0, cam); a.position.set(s * (.3 + (rc + w0 - .42) / 2), 0, .2); } const ax = S.cyl(.165, 2.6, ball, 32, cam); ax.rotation.x = H; ax.position.z = -.95; { const k = S.box3(.08, .07, .5, dark, .01, cam); k.position.set(0, .17, .05); }
     const NB = 24, balls = new T.InstancedMesh(new T.SphereGeometry(.088, 24, 16), ball, NB), M4 = new T.Matrix4(); balls.castShadow = true; root.add(balls);
-    const TURN = 5, cO = new T.Color(0xe4531f), cW = new T.Color(0x1f2a2c), cY = new T.Color(0xffc83a), cc = geo.attributes.color.array, per = M / Nf, tmp = new T.Color(); S.frame = (dt, t) => {
+    const TURN = 5, cO = new T.Color(0xe4531f), cW = new T.Color(0x1f6fff), cY = new T.Color(0xffc83a), cc = geo.attributes.color.array, per = M / Nf, tmp = new T.Color(); S.frame = (dt, t) => {
       const g = -t * TAU / TURN + .5, th = { g, f:-g * (Nc - Nf) / Nf }; cam.rotation.z = g; mark.rotation.z = g;                       // 芯1周で、逆向きに歯2枚分
       rows.forEach(([k, z], i) => { const kk = k === 'c' ? 0 : zf(z); for (let j = 0; j < M; j++){ const r = k === 't' ? pol[j][0] : k === 'i' ? rin : k === 'o' ? ro : .16, [x, y] = deform(r, pol[j][1], th, kk); X[i * M + j] = x; Yy[i * M + j] = y; } });
       let o = 0; const put = (i, j, nx, ny, nz) => { pos[o] = X[i * M + j]; pos[o + 1] = Yy[i * M + j]; pos[o + 2] = rows[i][1]; nor[o] = nx; nor[o + 1] = ny; nor[o + 2] = nz; o += 3; };
       for (let i = 0; i < nV; i++){ const A = rows[i], B = rows[i + 1], flat = Math.abs(A[1] - B[1]) < 1e-6, smooth = !flat && A[0] !== 't', sg = A[0] === 'i' ? -1 : 1; for (let j = 0; j < M; j++){ const j1 = (j + 1) % M; let n0, n1; if (flat){ const z = i === 2 ? 1 : -1; n0 = n1 = [0, 0, z]; } else if (smooth){ const q = (u) => { const l = Math.hypot(X[i * M + u], Yy[i * M + u]) || 1; return [sg * X[i * M + u] / l, sg * Yy[i * M + u] / l, 0]; }; n0 = q(j); n1 = q(j1); } else { const dx = X[i * M + j1] - X[i * M + j], dy = Yy[i * M + j1] - Yy[i * M + j], l = Math.hypot(dx, dy) || 1; n0 = n1 = [dy / l, -dx / l, 0]; }
         put(i, j, ...n0); put(i + 1, j, ...n0); put(i, j1, ...n1); put(i, j1, ...n1); put(i + 1, j, ...n0); put(i + 1, j1, ...n1); } }
-      // かみ合っている歯だけ、黄色に光らせる（1枚目の歯は、逆回りの目印として墨色）
-      const hot = Array.from({ length:M }, (_, j) => clamp((Math.cos(2 * (pol[j][1] + th.f - g)) - .72) / .2)); for (let i = 1; i < 4; i++) for (let j = 0; j < M; j++){ const kk = i === 1 ? 0 : 1; for (let v = 0; v < 6; v++){ const J = v === 2 || v === 3 || v === 5 ? (j + 1) % M : j, inner = i === 2 && (v === 0 || v === 2 || v === 3); tmp.copy(j < per && i >= 2 ? cW : cO).lerp(cY, inner ? 0 : hot[J] * kk); const p = ((i * M + j) * 6 + v) * 3; cc[p] = tmp.r; cc[p + 1] = tmp.g; cc[p + 2] = tmp.b; } } geo.attributes.color.needsUpdate = true;
+      // かみ合っている歯だけ、黄色に光らせる（1枚目の歯は、逆回りの目印として青）
+      const hot = Array.from({ length:M }, (_, j) => clamp((Math.cos(2 * (pol[j][1] + th.f - g)) - .72) / .2)); for (let i = 1; i < 4; i++) for (let j = 0; j < M; j++){ const kk = i === 1 ? 0 : 1; for (let v = 0; v < 6; v++){ const J = v === 2 || v === 3 || v === 5 ? (j + 1) % M : j, inner = i === 2 && (v === 0 || v === 2 || v === 3); tmp.copy(j < per && i >= 2 ? cW : cO).lerp(cY, inner || j < per ? 0 : hot[J] * kk); const p = ((i * M + j) * 6 + v) * 3; cc[p] = tmp.r; cc[p + 1] = tmp.g; cc[p + 2] = tmp.b; } } geo.attributes.color.needsUpdate = true;
       geo.attributes.position.needsUpdate = geo.attributes.normal.needsUpdate = true;
       for (let i = 0; i < NB; i++){ const a = i * TAU / NB + g * .5, [x, y] = (() => { const q = a, r = rin - .1, dr = w0 * Math.cos(2 * (q - g)), v = -w0 / (2 * rf) * Math.sin(2 * (q - g)); return [(r + dr) * Math.cos(q + v), (r + dr) * Math.sin(q + v)]; })(); M4.makeTranslation(x, y, .06); balls.setMatrixAt(i, M4); } balls.instanceMatrix.needsUpdate = true;
     };
-  }, { cam:[.75, 2.45, 7.9], target:[0, 1.95, 0], fov:30, fit:1.12, floor:.2, env:.5, sun:2.5, sunAt:[-4, 6, 5], shadow:4, bg:'radial-gradient(circle at 42% 38%, #eef1ec, #c5d3cf 78%)', label:'だ円の芯が、うすい歯車を押し広げながら回り、両はしの2か所だけがかみ合う', still:1.3 }),
+  }, { cam:[.75, 2.45, 7.9], target:[0, 1.95, 0], fov:32, fit:1.12, floor:.2, env:.5, sun:2.5, sunAt:[-4, 6, 5], shadow:4, bg:'radial-gradient(circle at 42% 38%, #eef1ec, #c5d3cf 78%)', label:'だ円の芯が、うすい歯車を押し広げながら回り、両はしの2か所だけがかみ合う', still:1.3 }),
   recipe:[['歯数', '外の輪22・たわむ歯車20（2枚少ない）。本物の歯はもっと細かい。少なくすると、たわみが大きく見える'], ['時間', '芯は5秒で1周。たわむ歯車は逆向きに10分の1（1周50秒）'], ['変形', '半径 + 歯1モジュール分 × cos2θ。長さが変わらないよう、横にも半分ずらす。長い方は短い方の約1.2倍'], ['玉', '24個。芯の半分の速さで回る'], ['色', 'たわむ歯車 #e4531f・外の輪 #59646b・芯 #f3ecdc・かみ合い #ffc83a']],
   reduce:'だ円の長い方が斜めを向いた1枚で止めます。',
   prompt:`産業用ロボットの関節などに使われる「波動歯車」の動きを three.js で作ってください。背景は明るい灰緑、ほぼ正面のカメラ（形の変化が主役なので、斜めにしすぎない）。
@@ -140,7 +140,7 @@ items.push({ name:'波動歯車：たわんで減速する', en:'Strain Wave Gea
 ・歯は大きめ（22枚と20枚）にする。たわみの大きさは歯の大きさで決まるので、歯が細かいと、ただの円に見えてしまう。
 ・芯は5秒で1周の一定の速さ。朱色の歯車は芯に押されて毎フレーム形が変わる：半径 = 元の半径 + m×cos(2(θ−芯の角度))、横のずれ = −m/2×sin(2(θ−芯の角度))（m は歯の大きさ=モジュール）。こうすると周の長さが変わらない。
 ・歯がかみ合うのは、だ円の長い方の両はしだけ。短い方では歯が完全に離れて見えること。
-・芯が1周すると、朱色の歯車は逆向きに 2/20 周だけ回る。歯を1枚だけ墨色に塗り、外の輪にも三角の印を付けて、ゆっくりした逆回りが分かるようにする。
+・芯が1周すると、朱色の歯車は逆向きに 2/20 周だけ回る。歯を1枚だけ青 #1f6fff に塗り、外の輪にも三角の印を付けて、ゆっくりした逆回りが分かるようにする。
 ・たわむ前の真円を黒い点線で重ねる。かみ合っている歯は黄色 #ffc83a に光らせ、外の輪のふちにも、だ円の長い方といっしょに回る黄色い印を2つ付ける。芯には長い方に沿って黒い線を引く。
 ・カップの奥の底は変形させず、口へ近づくほどたわみを大きくする。`,
   code:`const g = -t * Math.PI * 2 / 5;              // 芯の角度
@@ -162,11 +162,11 @@ function bevelGeo(T, N, rp, delta, face, { back = .1, bore = 0, bl = .06, ha = .
     quad(I[i], I[j], O[j], O[i]); quad(O[i], O[j], c(rb, a1, zb), c(rb, a0, zb)); const ri = Math.max(bore, .001); quad(c(rb, a0, zb), c(rb, a1, zb), c(ri, a1, zb), c(ri, a0, zb)); const rj = Math.max(ri, rp * (1 - face) * .8); quad(I[j], I[i], c(rj, a0, zi), c(rj, a1, zi)); if (rj > ri) quad(c(rj, a1, zi), c(rj, a0, zi), c(ri, a0, zi), c(ri, a1, zi)); if (bore) quad(c(ri, a0, zi), c(ri, a0, zb), c(ri, a1, zb), c(ri, a1, zi)); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); return crease(T, g, 30);
 }
-items.push({ name:'差動装置：曲がると左右がずれる', en:'Differential Gear', h:380, wide:true, tags:['3D', '回転の比', '力を分ける'],
-  desc:'エンジンの力は、まず真ん中の<b>かご</b>を回します。まっすぐ進む間は中の小さな真鍮の歯車は自転せず、左右の車輪は同じ速さ。曲がり始めると小さな歯車が自転して、内側が遅れた分だけ外側が速く回ります。上の棒は左右の速さの分け前で、<b>全体の長さはいつも同じ</b>。「合計はそのまま、配り方だけ変わる」動きの手本です。',
+items.push({ name:'差動装置：曲がると左右がずれる', en:'Differential Gear', h:420, wide:true, tags:['3D', '回転の比', '力を分ける'],
+  desc:'エンジンの力は、まず真ん中の<b>かご</b>を回します。まっすぐ進む間は中の小さな真鍮の歯車は自転せず、左右の車輪は同じ速さ。曲がり始めると小さな歯車が自転して、内側が遅れた分だけ外側が速く回ります。車輪の太い帯（左は青、右は朱、1本だけ白）を見比べると、曲がる間だけ左右の回り方がずれていきます。上の棒は左右の速さの分け前で、<b>全体の長さはいつも同じ</b>。「合計はそのまま、配り方だけ変わる」動きの手本です。',
   init:(el) => { let st; const stop = MX.view3(el, (S) => {
     const { T } = S, H = PI / 2, steel = S.mat(0x8f979c, .32, .85), dark = S.mat(0x3a4045, .5, .6), brass = S.mat(0xd29a3a, .28, .9), blue = S.mat(0x1f5fa8, .38, .25), red = S.mat(0xd8452a, .38, .25), rub = S.mat(0x26282a, .92), wht = S.mat(0xf6f1e6, .5);
-    { const wide = S.w > 560; S.cam.setViewOffset(S.w, S.h, wide ? -S.w * .15 : 0, wide ? S.h * .045 : -S.h * .1, S.w, S.h); }     // 文字の場所を空けるため、模型を右（狭い画面では下）へ寄せる
+    { const wide = S.w > 560; S.cam.setViewOffset(S.w, S.h, wide ? -S.w * .15 : 0, wide ? S.h * .02 : -S.h * .1, S.w, S.h); }     // 文字の場所を空けるため、模型を右（狭い画面では下）へ寄せる
     const Y = 1.12, root = S.group(); root.position.y = Y;
     // 歯数と円すいの角度
     const Ns = 18, Np = 12, rs = .5, ds = Math.atan2(Ns, Np), Nr = 36, Nq = 18, rr = 1.0, dr = Math.atan2(Nr, Nq), rq = rr * Nq / Nr;
@@ -174,18 +174,19 @@ items.push({ name:'差動装置：曲がると左右がずれる', en:'Different
     // かご（大きなかさ歯車と、開いた枠）
     const cage = S.group(root), crown = onX(bevelGeo(T, Nr, rr, dr, .3, { back:.06, bore:.6 }), steel, 1, cage); 
     const xr = rr / Math.tan(dr), xf = xr + .13; { const f = S.add(plate(T, ringPts(.74, 72), [ringPts(.2, 32), ...windows(6, .34, .62, .11)], .09, .012), dark, cage); f.rotation.y = H; f.position.x = xf + .16; const b = S.cyl(.24, .4, dark, 36, cage); b.rotation.z = H; b.position.x = xf + .34; const f2 = S.add(plate(T, ringPts(.62, 72), [ringPts(.2, 32), ...windows(4, .29, .54, .08)], .09, .012), dark, cage); f2.rotation.y = H; f2.position.x = -.74; const b2 = S.cyl(.24, .34, dark, 36, cage); b2.rotation.z = H; b2.position.x = -.92; }
-    for (const s of [-1, 1]){ const a = S.box3(1.52, .08, .2, dark, .03, cage); a.position.set(.03, s * .72, 0); const c = S.cyl(.13, .16, steel, 24, cage); c.position.y = s * .76; for (const x of [-.74, xf + .16]){ const p = S.box3(.1, .24, .2, dark, .03, cage); p.position.set(x, s * .62, 0); } }
+    const armM = [-1, 1].map(s => S.mat(0x3a4045, .5, .6, { transparent:true, name:'arm' + s })); for (const s of [-1, 1]){ const dark = armM[(s + 1) / 2], a = S.box3(1.52, .08, .2, dark, .03, cage); a.position.set(.03, s * .72, 0); const c = S.cyl(.13, .16, steel, 24, cage); c.position.y = s * .76; for (const x of [-.74, xf + .16]){ const p = S.box3(.1, .24, .2, dark, .03, cage); p.position.set(x, s * .62, 0); } }
     for (let i = 0; i < 10; i++){ const b = S.cyl(.035, .05, steel, 6, cage), a = (i + .5) * TAU / 10; b.rotation.z = H; b.position.set(xf + .22, Math.cos(a) * .68, Math.sin(a) * .68); }
     const pin = S.cyl(.07, 1.6, steel, 24, cage);
     // 小さな歯車2つ（自転）と、左右の歯車
     const gp = bevelGeo(T, Np, rs * Np / Ns, H - ds, .4, { back:.2 }), spi = [1, -1].map(s => { const o = S.group(cage), m = S.add(gp, brass, o); o.rotation.x = s > 0 ? -H : H; return m; });
     const gs = bevelGeo(T, Ns, rs, ds, .4, { back:.14 }), side = [[-1, blue], [1, red]].map(([s, m]) => onX(gs, m, s, root));
     // 入力の小さなかさ歯車（奥から）
-    const inpO = S.group(root), inp = S.group(inpO); inpO.rotation.y = PI; const gold = S.mat(0xf1e4c4, .42, .1); S.add(bevelGeo(T, Nq, rq, H - dr, .3, { back:.12, bore:.12 }), gold, inp); const sh = S.cyl(.12, 1.7, gold, 28, inp); { const k = S.box3(.05, .05, 1.5, dark, .01, inp); k.position.set(0, .115, rr + 1.15); } sh.rotation.x = H; sh.position.z = rr + 1.1; for (let i = 0; i < 2; i++){ const c = S.cyl(.2, .1, dark, 28, inp); c.rotation.x = H; c.position.z = rr + .62 + i * .9; }
+    const inpO = S.group(root), inp = S.group(inpO); inpO.rotation.y = PI; const gold = S.mat(0xf1e4c4, .42, .1); S.add(bevelGeo(T, Nq, rq, H - dr, .3, { back:.12, bore:.12 }), gold, inp); const sh = S.cyl(.12, 1.15, gold, 28, inp); { const k = S.box3(.05, .05, 1.0, dark, .01, inp); k.position.set(0, .115, rr + .85); } sh.rotation.x = H; sh.position.z = rr + .8; for (let i = 0; i < 1; i++){ const c = S.cyl(.2, .1, dark, 28, inp); c.rotation.x = H; c.position.z = rr + .62 + i * .9; }
     // 軸と車輪
-    const wheel = [[-1, blue], [1, red]].map(([s, m]) => { const o = S.group(root), a = S.cyl(.095, 1.6, steel, 28, o); a.rotation.z = H; a.position.x = s * 1.2; const W = S.group(o); W.position.x = s * 1.98; const prof = [[.62, -.2], [.98, -.24], [1.08, -.19], [1.12, -.1], [1.12, .1], [1.08, .19], [.98, .24], [.62, .2]].map(([r, y]) => new T.Vector2(r, y)); const ty = S.add(new T.LatheGeometry(prof, 72), rub, W); ty.rotation.z = H;
-      const tread = new T.InstancedMesh(new T.BoxGeometry(.225, .03, .062), rub, 80), M4 = new T.Matrix4(); for (let i = 0; i < 80; i++){ const q = i * TAU / 80; M4.makeRotationX(q).multiply(new T.Matrix4().makeTranslation(i % 2 ? .108 : -.108, 1.112, 0)); tread.setMatrixAt(i, M4); } tread.castShadow = true; W.add(tread);
-      const rim = S.add(plate(T, ringPts(.68, 80), windows(5, .2, .56, .16), .16, .025), m, W); rim.rotation.y = H; const ring = S.add(new T.TorusGeometry(.655, .045, 12, 72), m, W); ring.rotation.y = H; for (const q of [-1, 1]){ const hub = S.cyl(.17, .1, steel, 30, W); hub.rotation.z = H; hub.position.x = q * .1; for (let i = 0; i < 5; i++){ const b = S.cyl(.026, .06, steel, 6, W), a = i * TAU / 5 + .6; b.rotation.z = H; b.position.set(q * .1, Math.cos(a) * .125, Math.sin(a) * .125); } const mk = S.box3(.03, .2, .13, wht, .01, W); mk.position.set(q * .215, .84, 0); }
+    const band = [S.mat(0x4a93ea, .7), S.mat(0xff6a45, .7)], wheel = [[-1, blue], [1, red]].map(([s, m]) => { const o = S.group(root), a = S.cyl(.095, 1.6, steel, 28, o); a.rotation.z = H; a.position.x = s * 1.2; const W = S.group(o); W.position.x = s * 1.98; const prof = [[.62, -.2], [.98, -.24], [1.08, -.19], [1.12, -.1], [1.12, .1], [1.08, .19], [.98, .24], [.62, .2]].map(([r, y]) => new T.Vector2(r, y)); const ty = S.add(new T.LatheGeometry(prof, 72), rub, W); ty.rotation.z = H;
+      for (let k = 0; k < 4; k++){ const b = S.add(new T.LatheGeometry(prof.map(v => new T.Vector2(v.x < .7 ? v.x : v.x + .012, v.y * 1.04)), 14, H - (k * 20 + 9.5) * TAU / 80, 10 * TAU / 80), k ? (s < 0 ? band[0] : band[1]) : wht, W); b.rotation.z = H; }     // 太い帯：1周に4本。1本だけ白
+      const tread = new T.InstancedMesh(new T.BoxGeometry(.225, .03, .062), S.mat(0xffffff, .85), 80), M4 = new T.Matrix4(); for (let i = 0; i < 80; i++){ const q = i * TAU / 80; M4.makeRotationX(q).multiply(new T.Matrix4().makeTranslation(i % 2 ? .108 : -.108, 1.112, 0)); tread.setMatrixAt(i, M4); tread.setColorAt(i, new T.Color(mod(i, 20) < 10 ? (i < 10 ? 0xffffff : s < 0 ? 0x4a93ea : 0xff6a45) : 0x26282a)); } tread.castShadow = true; W.add(tread);
+      const rim = S.add(plate(T, ringPts(.68, 80), windows(5, .2, .56, .16), .16, .025), m, W); rim.rotation.y = H; const ring = S.add(new T.TorusGeometry(.655, .045, 12, 72), m, W); ring.rotation.y = H; for (const q of [-1, 1]){ const hub = S.cyl(.17, .1, steel, 30, W); hub.rotation.z = H; hub.position.x = q * .1; for (let i = 0; i < 5; i++){ const b = S.cyl(.026, .06, steel, 6, W), a = i * TAU / 5 + .6; b.rotation.z = H; b.position.set(q * .1, Math.cos(a) * .125, Math.sin(a) * .125); } }
       return o; });
     // 支える台
     for (const s of [-1, 1]){ const b = S.box3(.16, .3, .42, dark, .04, root); b.position.set(s * 1.5, -.05, 0); const c = S.box3(.13, Y - .1, .2, dark, .03, root); c.position.set(s * 1.5, -Y / 2 - .05, 0); }
@@ -203,21 +204,24 @@ items.push({ name:'差動装置：曲がると左右がずれる', en:'Different
     const m3 = new T.Matrix3();
     S.frame = () => {
       // 前（奥 -z）へ進む。左 = cg - d、右 = cg + d、かごは平均
-      const L = cg - d, R = cg + d; cage.rotation.x = -cg; side[0].rotation.x = wheel[0].rotation.x = -L; side[1].rotation.x = wheel[1].rotation.x = -R; 
+      const L = cg - d, R = cg + d; cage.rotation.x = -cg; armM.forEach((m, i) => { const s = i * 2 - 1, f = (s * Math.cos(cg) * S.cam.position.y - s * Math.sin(cg) * S.cam.position.z) / Math.hypot(S.cam.position.y, S.cam.position.z); m.opacity = lerp(1, .22, clamp((f - .35) / .35)); m.depthWrite = m.opacity > .9; });     // カメラ側へ来た腕は透かす
+      side[0].rotation.x = wheel[0].rotation.x = -L; side[1].rotation.x = wheel[1].rotation.x = -R; 
       spi[0].rotation.z = spi[1].rotation.z = d * Ns / Np; inp.rotation.z = cg * Nr / Nq + PI / Nq;
       const c = Math.cos(head), s = Math.sin(head), k = 1 / 2.6; m3.set(c * k, s * -k, px * k, s * k, c * k, -pz * k, 0, 0, 1); tex.matrix.copy(m3);
       for (const b of bands){ for (let i = 0; i <= NT; i++){ const q = hist[Math.min(hist.length - 1, i * 2)], X = q[0] + b.s * TR * Math.cos(q[2]) - px, Z = q[1] - b.s * TR * Math.sin(q[2]) - pz; for (const e of [-1, 1]){ const x = X + e * .17 * Math.cos(q[2]), z = Z - e * .17 * Math.sin(q[2]), o = (i * 2 + (e > 0 ? 1 : 0)) * 3; b.p[o] = x * c - z * s; b.p[o + 1] = 0; b.p[o + 2] = x * s + z * c; } } b.g.attributes.position.needsUpdate = true; }
       const y = S.y || 0, l = 1 - y * .46 / W; hb.textContent = y > .12 ? '左へ曲がっています' : y < -.12 ? '右へ曲がっています' : 'まっすぐ進んでいます'; hi.style.setProperty('--l', (l * 50).toFixed(1) + '%'); hs.children[0].textContent = '左の車輪 ' + l.toFixed(2) + '倍'; hs.children[1].textContent = '右の車輪 ' + (2 - l).toFixed(2) + '倍';
     };
-  }, { cam:[-1.5, 5.3, 5.1], target:[.05, .8, -.1], fov:30, fit:1.62, env:.6, sun:2.7, sunAt:[-4, 8, 5], shadow:5, exposure:1.02, bg:'linear-gradient(#d3dadb, #dfe3e2)', label:'左右の車輪をつなぐ差動装置。曲がると中の小さな歯車が自転し、外側の車輪だけ速く回る', still:4.4 }); st = MX.panel(el, [['m', '進む向き', ['自動', '左へ曲がる', 'まっすぐ', '右へ曲がる'], 0]]); return stop; },
-  recipe:[['歯数', '左右の歯車18・小さな歯車12・大きなかさ歯車36・入力18'], ['速さの関係', '左 = かご − 差、右 = かご + 差。合計はいつもかごの2倍'], ['時間', '直進2秒 → 1.2秒かけて曲がる → 2.4秒 → 直進 → 反対へ。1周12.8秒'], ['差の大きさ', '曲がるとき、左右の速さはかごの ±31%'], ['色', '左 #1f5fa8・右 #d8452a・自転する歯車 #d29a3a・枠 #3a4045・入力の軸 #f1e4c4']],
+  }, { cam:[0, 4.75, 4.2], target:[0, .78, -.12], fov:36, fit:1.62, env:.6, sun:2.7, sunAt:[-4, 8, 5], shadow:5, exposure:1.02, bg:'linear-gradient(#d3dadb, #dfe3e2)', label:'左右の車輪をつなぐ差動装置。曲がると中の小さな歯車が自転し、外側の車輪だけ速く回る', still:4.4 }); st = MX.panel(el, [['m', '進む向き', ['自動', '左へ曲がる', 'まっすぐ', '右へ曲がる'], 0]]); return stop; },
+  recipe:[['歯数', '左右の歯車18・小さな歯車12・大きなかさ歯車36・入力18'], ['速さの関係', '左 = かご − 差、右 = かご + 差。合計はいつもかごの2倍'], ['時間', '直進2秒 → 1.2秒かけて曲がる → 2.4秒 → 直進 → 反対へ。1周12.8秒'], ['差の大きさ', '曲がるとき、左右の速さはかごの ±31%'], ['車輪の目印', 'タイヤを8等分し、1つおきに色の帯。4本のうち1本だけ白（1周に1回だけ通る）'], ['色', '左 #1f5fa8・右 #d8452a（タイヤの帯は明るい #4a93ea・#ff6a45）・自転する歯車 #d29a3a・枠 #3a4045・入力の軸 #f1e4c4']],
   reduce:'左へ曲がっている途中の1枚で止めます。',
-  prompt:`車の差動装置（デフ）が働く様子を three.js で作ってください。カバーのない模型を、明るい灰色の床の上で、45度くらいの高い斜め上から見せます（奥から入る軸まで見えるように）。
+  prompt:`車の差動装置（デフ）が働く様子を three.js で作ってください。カバーのない模型を、明るい灰色の床の上で、車の真後ろ、45度くらいの高い所から見せます。画角を広めにして、左右の車輪を同じ大きさで並べ、両方の内側の面と接地面が見えるようにします。
 ・部品：奥から入る生成りの軸 #f1e4c4 のかさ歯車（18枚。軸に黒い筋を1本入れて、回転が見えるようにする）→ 大きなかさ歯車（36枚）とそれに固定した黒い枠（かご）→ かごの中の真鍮の小さなかさ歯車2つ（12枚）→ 左右のかさ歯車（18枚）→ 左右の車輪。左の車輪と歯車は青 #1f5fa8、右は朱 #d8452a。
 ・かさ歯車は、歯の輪郭を円すいの頂点へ向けて縮めながら結んで作り、2つの円すいの頂点を1点に合わせる。
 ・計算：左の回転 = かご − 差、右の回転 = かご + 差。小さな歯車の自転 = 差 × 18/12。直進では差が増えないので自転は0。
 ・動き：直進2秒 → 1.2秒かけてなめらかに左へ → 2.4秒 → 直進 → 右へ。床の模様も同じ計算で流し、曲がるときは回りながら流れて、車輪がすべって見えないようにする。
-・車輪に白い印を1つ付け、左右のずれが見えるようにする。床には、2つの車輪が通ってきた道すじを青と朱の帯で残す（曲がると帯も弧になる）。
+・両方のタイヤに太い色の帯を付ける：1周を8等分し、1つおきに左は青 #4a93ea、右は朱 #ff6a45。4本のうち1本だけ白にする。接地面にも側面にも塗り、数字を見なくても左右の回る速さの違いが分かるようにする。
+・かごの腕がカメラ側へ回ってきたら、不透明度を1→0.22へ下げて、中の小さな歯車を隠さない。
+・床には、2つの車輪が通ってきた道すじを青と朱の帯で残す（曲がると帯も弧になる）。
 ・画面の左上に「左へ曲がっています」などの今の状態と、長さの変わらない1本の棒を置く。棒の中の境目を動かして、左右の速さの分け前（直進は 1.00倍と 1.00倍、左折は 0.69倍と 1.31倍）を青と朱で見せる。スマホ幅では、模型を下へ寄せて文字と重ねない。`,
   code:`cage += speed * dt;              // かご：いつも一定
 diff += steer * .46 * dt;        // 曲がった分だけ差がたまる
@@ -260,10 +264,11 @@ items.push({ name:'円でない歯車：切り紙の列', en:'Non-circular Gears
       const M = 1440, rs = Array.from({ length:M }, (_, j) => q.r(j / M * TAU) * u), mx = Math.max(...rs), sz = (mx + u * .4) * 2, c0 = sz / 2, { pts } = rollGear(rs, n1 * q.k, q.off), inner = (k) => rs.filter((_, j) => j % 6 === 0).map((r, j, a) => [r * k * Math.cos(j / a.length * TAU), r * k * Math.sin(j / a.length * TAU)]);
       // 窓：山の数だけ、しずく形に切り抜く
       const cut = (c) => { const n = q.k > 1 ? q.k * 2 : 3, p = q.k < 3 ? .3 : .2, z = q.k < 3 ? .26 : .17; for (let j = 0; j < n; j++){ const a = (j + .5) / n * TAU, R = q.r(a) * u, V = (...v) => { const o = []; for (let i = 0; i < v.length; i += 2) o.push(R * (v[i] * Math.cos(a) - v[i + 1] * Math.sin(a)), R * (v[i] * Math.sin(a) + v[i + 1] * Math.cos(a))); return o; }; c.moveTo(...V(.3, 0)); c.bezierCurveTo(...V(.4, -p, .64, -z, .66, 0)); c.bezierCurveTo(...V(.64, z, .4, p, .3, 0)); c.closePath(); } };
-      const layer = (path, col, grain) => { const im = sprite(sz, sz, dpr, (c) => { c.translate(c0, c0); c.beginPath(); path(c); c.fillStyle = col; c.fill('evenodd'); if (grain){ c.globalCompositeOperation = 'source-atop'; c.fillStyle = c.createPattern(noise, 'repeat'); c.fillRect(-c0, -c0, sz, sz); } c.lineWidth = 1.8; c.lineJoin = 'round'; c.strokeStyle = 'rgba(255,250,240,.7)'; c.globalCompositeOperation = 'source-atop'; c.stroke(); }); return im; };
+      const layer = (path, col, grain, mark) => { const im = sprite(sz, sz, dpr, (c) => { c.translate(c0, c0); c.beginPath(); path(c); c.fillStyle = col; c.fill('evenodd'); if (grain){ c.globalCompositeOperation = 'source-atop'; c.fillStyle = c.createPattern(noise, 'repeat'); c.fillRect(-c0, -c0, sz, sz); } if (mark){ const far = q.r(0) > q.r(PI) ? 0 : PI, e = q.r(far) * u * .8; c.save(); c.globalCompositeOperation = 'source-atop'; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, e * 1.1, far - .2, far + .2); c.closePath(); c.fillStyle = mark; c.fill(); c.restore(); c.beginPath(); path(c); }     // 端の小さな歯車：軸から出る針で、速さのむらを見せる
+          c.lineWidth = 1.8; c.lineJoin = 'round'; c.strokeStyle = 'rgba(255,250,240,.7)'; c.globalCompositeOperation = 'source-atop'; c.stroke(); }); return im; };
       const L = (P) => (c) => { P.forEach(([x, y], j) => j ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); };
       const A = L(pts), B = (c) => { L(inner(.8))(c); cut(c); }, blur = (path, b) => sprite(sz, sz, .5, (c) => { c.translate(c0, c0); c.filter = `blur(${b / 2}px)`; c.beginPath(); path(c); c.fillStyle = '#06201f'; c.fill('evenodd'); });
-      Object.assign(q, { sz, c0, a:layer(A, pal[i][0], 1), b:layer(B, pal[i][1], 1), as:blur(A, 5), bs:blur(B, 2.5) });
+      Object.assign(q, { sz, c0, a:layer(A, pal[i][0], 1), b:layer(B, pal[i][1], 1, q.k === 1 && (pal[i][1] === '#17484b' ? '#e3a63a' : '#c8492f')), as:blur(A, 5), bs:blur(B, 2.5) });
     });
     // 絵は最初に1回だけ描き、毎コマは CSS の transform で回すだけ（合成は GPU の仕事になる）
     const back = sprite(w, h, dpr, (c) => { const bg = c.createLinearGradient(0, 0, w, h); bg.addColorStop(0, '#2c7472'); bg.addColorStop(1, '#1b5456'); c.fillStyle = bg; c.fillRect(0, 0, w, h); c.fillStyle = c.createPattern(noise, 'repeat'); c.fillRect(0, 0, w, h); }), pr = u * .2, ps = pr * 3, pinS = sprite(ps, ps, dpr, (c) => { const r = pr; c.translate(ps / 2, ps / 2); c.fillStyle = 'rgba(6,32,31,.4)'; c.beginPath(); c.arc(2, 3, r, 0, TAU); c.fill(); const m = c.createRadialGradient(-r * .4, -r * .5, r * .1, 0, 0, r); m.addColorStop(0, '#fff3c4'); m.addColorStop(.5, '#d4a43c'); m.addColorStop(1, '#8a6218'); c.fillStyle = m; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill(); });
@@ -284,7 +289,7 @@ items.push({ name:'円でない歯車：切り紙の列', en:'Non-circular Gears
 ・相手の形は計算で決める：軸の間の長さ d を一定とし、相手の半径 = d − r(θ)、相手の回転角 = ∫ r/(d − r) dθ。相手が山2個・1個で閉じるように d を二分法で求める。これを左右それぞれ3回くり返して、だ円→たまご形→たまご形と並べる。
 ・歯は、圧力角24度・歯先の高さ0.8モジュールのまっすぐな基準ラックを曲線の長さに沿って転がして作り、めり込まないようにする。歯数は 39・26・13・13。
 ・大きな1枚は一定、小さいほど速さのむらが大きく「ためて、すっと走る」ように見えること。
-・紙は2枚重ね（歯のある台紙と、しずく形の窓を抜いた上の紙）。影は回転させず、いつも右下（横5px・下9px、ぼかし5px）に落とす。中心は真鍮の割りピン。
+・紙は2枚重ね（歯のある台紙と、しずく形の窓を抜いた上の紙）。影は回転させず、いつも右下（横5px・下9px、ぼかし5px）に落とす。中心は真鍮の割りピン。小さな歯車には、軸から外へ広がる細い扇を1つ塗り、時計の針のように速さのむらが読めるようにする。
 ・影のぼかしと紙のざらつきは最初に1回だけ歯車ごとの canvas に描き、毎コマは CSS の transform: rotate() で回すだけにする（毎コマ描き直すと重い）。影は紙とは別の canvas にし、右下へずらして同じ角度で回す。`,
   code:`// 相手の歯車：半径の和 d は一定、回転は半径の比をためていく
 function partner(r1, turns){           // turns = 相手が回る周の数
@@ -304,8 +309,9 @@ items.push({ name:'振り子の刻み：止まる・押す・落ちる', en:'Dea
     const tip = (p, j) => { const t = p - j * 12 * D, x = Math.cos(t), y = Math.sin(t) - Math.SQRT2; return [Math.hypot(x, y), mod(Math.atan2(y, x) / D, 360)]; };
     // 歯先が、角度 th の爪の中に入っているか。0:なし 1:左 2:右
     const hit = (p, th) => { for (let j = 0; j < N; j++){ const [r, q] = tip(p, j); if (r < ri || r > ro) continue; if (q > 195 && q < bE(r) + th) return 1; if (q < 345 && q > bX(r) + th) return 2; } return 0; };
-    let p = 0, v = 0, th = AMP, side = 0, face = 0, p0 = 0; const log = []; for (let i = 0; i < 900 && !hit(p - .0005, th); i++) p -= .0005;
-    S.sim = (dt, t) => { const n = 4; for (let k = 0; k < n; k++){ th = AMP * Math.cos(PI * (t - dt + dt * (k + 1) / n)); v = Math.min(3.2, v + 60 * dt / n); let go = v * dt / n; const s0 = p; while (go > 0){ const q = Math.min(go, .0006), x = hit(p - q, th); if (x){ side = x; v = 0; break; } p -= q; go -= q; } const moved = s0 - p; face = moved < 1e-5 ? 1 : (v === 0 ? 2 : 0); } S.st = face; log.push([th, (p0 - p) / D, S.st]); if (log.length > 361) log.shift(); };
+    let p = 0, v = 0, th = AMP, side = 0, face = 0, p0 = 0, drop = 0; const log = []; for (let i = 0; i < 900 && !hit(p - .0005, th); i++) p -= .0005;
+    S.sim = (dt, t) => { const n = 4; for (let k = 0; k < n; k++){ th = AMP * Math.cos(PI * (t - dt + dt * (k + 1) / n)); v = Math.min(3.2, v + 60 * dt / n); let go = v * dt / n; const s0 = p; let hitNow = 0; while (go > 0){ const q = Math.min(go, .0006), x = hit(p - q, th); if (x){ side = x; hitNow = 1; v = .5; break; } p -= q; go -= q; } const moved = s0 - p; face = moved < 1e-5 ? 1 : hitNow ? 2 : 0;  if (!face) drop = .14; } drop -= dt; S.st = drop > 0 ? 0 : face;     // 「落ちる」は一瞬なので、表示だけ0.14秒残す
+      log.push([th, (p0 - p) / D, S.st]); if (log.length > 361) log.shift(); };
     for (let i = 1; i <= 360; i++) S.sim(1 / 60, i / 60);   // 記録紙に、先に6秒ぶん書いておく
     // 図面の下地（1回だけ描く）
     const back = sprite(w, h, dpr, (c) => { c.fillStyle = K.bg; c.fillRect(0, 0, w, h); const nz = rng(3); for (let i = 0; i < 900; i++){ c.fillStyle = `rgba(255,255,255,${nz() * .035})`; c.fillRect(nz() * w, nz() * h, 1 + nz() * 26, 1); } c.strokeStyle = 'rgba(214,230,240,.09)'; c.lineWidth = 1; for (let x = .5 + (w / 2) % 18; x < w; x += 18){ c.beginPath(); c.moveTo(x, 0); c.lineTo(x, Hm); c.stroke(); } for (let y = .5; y < Hm; y += 18){ c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
@@ -350,14 +356,15 @@ items.push({ name:'振り子の刻み：止まる・押す・落ちる', en:'Dea
 ・がんぎ車は歯30枚。半径を1として、アンクル（いかり形の部品）の支点は車の中心から √2 上に置く。左右の爪は支点から45度ずつ下、距離1の所。
 ・爪の側面は支点を中心にした円弧（止め面）、先端は斜めの面（押す面）にする。幅は車の角度で4.8度ぶん。
 ・動き：振り子は角度 = 6度 × cos(π×秒) で振れ続ける。車は「進もうとするが、歯先が爪の中に入る手前で止まる」を毎フレーム細かく刻んで計算する。決め打ちのアニメーションにしない。
-・見え方：①歯先が止め面に乗ると完全に静止（黄 #ffd257）②振り子が中央を通るとき斜面をすべって押す（朱 #ff9168）③外れてすぐ反対の爪に落ちる。1拍1秒、1拍で6度。
+・爪に触れている間は、車に「斜面が逃げるより速い」最低の速さ（毎秒0.5ラジアン）を持たせ、押している途中で歯が斜面から離れないようにする。
+・見え方：①歯先が止め面に乗ると完全に静止（黄 #ffd257）②振り子が中央を通るとき斜面をすべって押す（朱 #ff9168）③斜面を外れて、すぐ反対の爪に落ちる（一瞬なので、「落ちる」の表示は0.14秒残す）。必ず 止まる→押す→落ちる の順。1拍1秒、1拍で6度。
 ・支点から、おもりの付いた太い振り子を下げる。棒は車の後ろを通り、おもり（半径30px）は車の下にはっきり見せる。題名の主役なので、車より目立たせる。おもりの中の丸を、いまの状態の色に変える。
 ・下に高さ58pxの記録紙を付け、振り子の角度（なめらかな波）と車の進み（階段）を右から左へ流す。`,
   code:`// 歯先が爪の中に入るまで、車を細かく進める
 let go = speed * dt;
 while (go > 0){
   const step = Math.min(go, .0006);
-  if (inPallet(wheel - step, anchorAngle)){ speed = 0; break; } // 爪に当たったら止まる
+  if (inPallet(wheel - step, anchorAngle)){ speed = .5; break; } // 爪に当たったら、そこで止める（.5：斜面について行く速さ）
   wheel -= step; go -= step;
 }
 anchorAngle = 6 * Math.cos(Math.PI * t); // 振り子：1拍1秒` });
@@ -435,83 +442,100 @@ if (w.free){
 } else w.y = digit / 9;                                    // 数字に合わせて持ち上がる` });
 
 /* ---------- トゥールビヨン（3D・接写） ---------- */
-items.push({ name:'トゥールビヨン：時計の心臓ごと回る', en:'Tourbillon', h:400, wide:true, tags:['3D', '接写', '入れ子の回転', '主役級'],
-  desc:'腕時計の速さを決める部品（行ったり来たりする<b>てんぷ</b>、青い<b>ひげぜんまい</b>、赤い石の付いた爪、がんぎ車）を、丸ごと1つのかごに入れて回すしくみです。てんぷが半秒ごとに真ん中を通るたび、かごがカチッと3度進み、1分で1周します。<b>丸窓</b>には、爪ががんぎ車を1歯ずつ通す瞬間を大きく写しています。速い往復・細かい刻み・ゆっくりした回転が、1つの中で重なります。',
+items.push({ name:'トゥールビヨン：時計の心臓ごと回る', en:'Tourbillon', h:440, wide:true, tags:['3D', '接写', '入れ子の回転', '主役級'],
+  desc:'腕時計の速さを決める部品（行ったり来たりする<b>てんぷ</b>、青い<b>ひげぜんまい</b>、赤い石の付いた爪、がんぎ車）を、丸ごと1つのかごに入れて回すしくみです。てんぷが半秒ごとに真ん中を通るたび、かごがカチッと3度進み、1分で1周します。朱色の印がてんぷの往復です。<b>丸窓</b>は同じ物を真上から拡大した所で、赤い石が歯先を受け止め（黄）、離して1歯の半分だけ通す（朱）様子が見えます。速い往復・細かい刻み・ゆっくりした回転が、1つの中で重なります。',
   init:(el) => MX.view3(el, (S) => {
-    const { T } = S, H = PI / 2, D = PI / 180, gold = S.mat(0xd99a35, .24, 1), rose = S.mat(0xc9794c, .22, 1), steel = S.mat(0xc6ccd0, .13, 1), dsteel = S.mat(0x7f878d, .28, 1), blue = S.mat(0x1238b8, .34, .35, { side:T.DoubleSide }), screw = S.mat(0x16307f, .2, .9), ruby = S.mat(0xa30a2c, .1, .1, { emissive:0x3a000c, emissiveIntensity:.5 });
+    const { T } = S, H = PI / 2, D = PI / 180, gold = S.mat(0xd99a35, .24, 1), rose = S.mat(0xc9794c, .22, 1), steel = S.mat(0xc6ccd0, .13, 1), dsteel = S.mat(0x7f878d, .28, 1), blue = S.mat(0x3f86ff, .4, .1, { side:T.DoubleSide, emissive:0x0b3a9c, emissiveIntensity:.7 }), screw = S.mat(0x16307f, .2, .9), ruby = S.mat(0xe01f47, .18, 0, { emissive:0x7a0018, emissiveIntensity:.6 }), flag = S.mat(0xff5a2b, .5, 0, { emissive:0x9c2400, emissiveIntensity:.5 });
     const M = S.group(); M.rotation.x = -H;                                            // この中では xy が時計の面、z が高さ
     const at = (o, x, y, z) => { o.position.set(x, y, z); return o; }, cyl = (r, len, mat, p, seg = 32, r2) => { const o = S.cyl(r, len, mat, seg, p, r2); o.rotation.x = H; return o; };
     const tex = (n, draw, rep) => { const c = document.createElement('canvas'); c.width = c.height = n; draw(c.getContext('2d'), n); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; if (rep){ t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep, rep); } return t; };
-    // 地板（波形の縞）と、井戸の底（うろこ模様）
-    const wave = tex(512, (c, n) => { for (let i = 0; i < 4; i++){ const g = c.createLinearGradient(i * n / 4, 0, (i + 1) * n / 4, 0); g.addColorStop(0, '#9b9c9d'); g.addColorStop(.6, '#b4b4b2'); g.addColorStop(1, '#a5a6a7'); c.fillStyle = g; c.fillRect(i * n / 4, 0, n / 4 + 1, n); } const r = rng(2); for (let i = 0; i < 500; i++){ c.fillStyle = r() < .5 ? 'rgba(255,255,255,.07)' : 'rgba(40,36,28,.05)'; c.fillRect(r() * n, 0, 1, n); } }, 1);
-    const pearl = tex(512, (c, n) => { c.fillStyle = '#6b6a67'; c.fillRect(0, 0, n, n); const s = n / 12; for (let y = -1; y < 14; y++) for (let x = -1; x < 14; x++){ const X = x * s, Y = y * s * .86, g = c.createConicGradient((x * 7 + y * 3) % 6, X, Y); for (let k = 0; k <= 8; k++) g.addColorStop(k / 8, k % 2 ? '#a3a19b' : '#5a5854'); c.fillStyle = g; c.beginPath(); c.arc(X, Y, s * .72, 0, TAU); c.fill(); c.strokeStyle = 'rgba(40,38,34,.35)'; c.stroke(); } });
-    { const R0 = 1.86, s = new T.Shape(); s.moveTo(-15, -9); s.lineTo(15, -9); s.lineTo(15, 16); s.lineTo(-15, 16); s.closePath(); s.holes.push(new T.Path(ringPts(R0, 120).map(([x, y]) => new T.Vector2(x, y)))); const g = new T.ShapeGeometry(s, 48), p = g.attributes.position; for (let i = 0; i < p.count; i++) g.attributes.uv.setXY(i, (p.getX(i) * .8 + p.getY(i) * .6) / 1.5, (p.getY(i) * .8 - p.getX(i) * .6) / 1.5); const m = S.add(g, new T.MeshStandardMaterial({ map:wave, roughness:.4, metalness:.7 }), M); m.position.z = .42;
-      const wall = S.add(new T.CylinderGeometry(R0, R0, .75, 96, 1, true), S.mat(0x8d857a, .3, .9, { side:T.BackSide }), M); wall.rotation.x = H; wall.position.z = .045; const f = S.add(new T.CircleGeometry(R0, 72), new T.MeshStandardMaterial({ map:pearl, roughness:.4, metalness:.6 }), M); f.position.z = -.33;
+    // 地板（紺のつや消し）と、井戸の底（ほとんど黒）。本体の金と鋼を浮かせるため、模様は付けない
+    { const R0 = 1.86, s = new T.Shape(); s.moveTo(-15, -9); s.lineTo(15, -9); s.lineTo(15, 16); s.lineTo(-15, 16); s.closePath(); s.holes.push(new T.Path(ringPts(R0, 120).map(([x, y]) => new T.Vector2(x, y)))); const g = new T.ShapeGeometry(s, 48); const m = S.add(g, S.mat(0x24375c, .62, .25), M); m.position.z = .42;
+      const wall = S.add(new T.CylinderGeometry(R0, R0, .75, 96, 1, true), S.mat(0x1a2233, .7, .2, { side:T.BackSide }), M); wall.rotation.x = H; wall.position.z = .045; const f = S.add(new T.CircleGeometry(R0, 72), S.mat(0x0d1118, .9, .1), M); f.position.z = -.33;
       const bez = S.add(new T.TorusGeometry(R0 + .02, .045, 16, 120), rose, M); bez.position.z = .43; }
     // 秒の目盛り：白い輪に60の刻み
-    { const n = 1024, t = tex(n, (c) => { c.fillStyle = '#f7f3ea'; c.fillRect(0, 0, n, n); c.translate(n / 2, n / 2); for (let i = 0; i < 60; i++){ c.save(); c.rotate(i * 6 * D); c.fillStyle = i % 15 ? '#2a2d36' : '#b8202f'; const b = i % 5 === 0; c.fillRect(-(b ? 5 : 1.8), -n / 2 + 16, b ? 10 : 3.6, b ? 62 : 40); c.restore(); } }), g = new T.RingGeometry(1.93, 2.42, 120), m = S.add(g, new T.MeshStandardMaterial({ map:t, roughness:.35 }), M); m.position.z = .435; for (const r of [1.925, 2.43]) at(S.add(new T.TorusGeometry(r, .014, 10, 120), rose, M), 0, 0, .44); }
-    for (const [x, y] of [[2.9, -1.35], [3.3, 1.5]]){ at(cyl(.2, .05, screw, M, 36), x, y, .44); const s = S.box3(.36, .045, .02, S.mat(0x0c1330, .5, .5), 0, M); at(s, x, y, .462); s.rotation.z = x; at(S.add(new T.TorusGeometry(.225, .02, 10, 40), dsteel, M), x, y, .425); }
+    { const n = 1024, t = tex(n, (c) => { c.fillStyle = '#f7f3ea'; c.fillRect(0, 0, n, n); c.translate(n / 2, n / 2); for (let i = 0; i < 60; i++){ c.save(); c.rotate(i * 6 * D); c.fillStyle = i % 15 ? '#2a2d36' : '#b8202f'; const b = i % 5 === 0; c.fillRect(-(b ? 5 : 1.8), -n / 2 + 8, b ? 10 : 3.6, b ? 46 : 26); c.restore(); } }), g = new T.RingGeometry(1.93, 2.2, 120), m = S.add(g, new T.MeshStandardMaterial({ map:t, roughness:.35 }), M); m.position.z = .435; for (const r of [1.925, 2.205]) at(S.add(new T.TorusGeometry(r, .014, 10, 120), rose, M), 0, 0, .44); }
     // 止まっている四番車（72枚）
-    const NF = 72, NP = 18, m = .0239, off = (NF + NP) * m / 2, fix = S.add(plate(T, gearPts(NF, m, { bl:.1, steps:3 }), windows(4, .28, .68, .09), .05, .004), S.mat(0x596066, .36, .9), M); fix.position.z = -.16; at(cyl(.14, .12, dsteel, M), 0, 0, -.2);
+    const NF = 72, NP = 18, m = .0239, off = (NF + NP) * m / 2, fix = S.add(plate(T, gearPts(NF, m, { bl:.1, steps:3 }), windows(4, .28, .68, .09), .05, .004), S.mat(0x4c5a72, .5, .6), M); fix.position.z = -.16; at(cyl(.14, .12, dsteel, M), 0, 0, -.2);
     // かご
     const cage = S.group(M), arms = (z, n, r0, r1, bow, w0, w1, th, mat, a0) => { for (let i = 0; i < n; i++){ const L = [], R = []; for (let k = 0; k <= 16; k++){ const q = k / 16, r = lerp(r0, r1, q), a = a0 + i * TAU / n + bow * Math.sin(PI * q) * (1 - q * .35), w = lerp(w0, w1, ease.inOutSine(q)) * (1 - .35 * Math.sin(PI * q)); L.push([r * Math.cos(a) - w * Math.sin(a), r * Math.sin(a) + w * Math.cos(a)]); R.push([r * Math.cos(a) + w * Math.sin(a), r * Math.sin(a) - w * Math.cos(a)]); } at(S.add(plate(T, R.concat(L.reverse()), null, th, .012), mat, cage), 0, 0, z); } };
     const A0 = PI / 3; arms(0, 3, .1, 1.5, 0, .07, .06, .05, dsteel, A0); at(S.add(plate(T, ringPts(1.6, 96), [ringPts(1.5, 96)], .05, .01), steel, cage), 0, 0, 0); at(cyl(.17, .06, dsteel, cage), 0, 0, 0);
     arms(1.0, 3, .1, 1.5, .34, .085, .05, .055, steel, A0); at(cyl(.2, .07, steel, cage, 48), 0, 0, 1.0); at(cyl(.12, .05, gold, cage, 40), 0, 0, 1.03); at(cyl(.072, .06, ruby, cage, 32), 0, 0, 1.037);
     for (let i = 0; i < 3; i++){ const a = A0 + i * TAU / 3, x = 1.5 * Math.cos(a), y = 1.5 * Math.sin(a); at(cyl(.052, 1.0, steel, cage, 24), x, y, .5); at(cyl(.09, .07, screw, cage, 28), x, y, 1.03); const s = S.box3(.15, .022, .02, S.mat(0x0c1330, .5, .5), 0, cage); at(s, x, y, 1.062); s.rotation.z = a; }
-    { const post = at(cyl(.03, .5, screw, cage), 1.62 * Math.cos(PI * .8), 1.62 * Math.sin(PI * .8), .24), h2 = S.add(plate(T, [[1.56, -.055], [2.16, 0], [1.56, .055]], null, .025, .004), screw, cage); h2.rotation.z = PI * .8; h2.position.z = .5; }
+    { const post = at(cyl(.03, .5, screw, cage), 1.62 * Math.cos(PI * .8), 1.62 * Math.sin(PI * .8), .24), h2 = S.add(plate(T, [[1.56, -.055], [2.1, 0], [1.56, .055]], null, .025, .004), flag, cage); h2.rotation.z = PI * .8; h2.position.z = .5; }
     // がんぎ車とかな
     const R = .4, esc = S.group(cage); esc.position.set(off, 0, 0); at(S.add(plate(T, gearPts(NP, m, { bl:.1, steps:3 }), null, .1, .003), steel, esc), 0, 0, -.16); at(cyl(.035, .72, steel, esc, 20), 0, 0, .1);
     { const o = [], P = (r, a) => o.push([r * R * Math.cos(a * D), r * R * Math.sin(a * D)]); for (let i = 0; i < 15; i++){ const c = i * 24; P(.72, c + 4.5); P(.8, c + 3.2); P(.985, c); P(1.0, c + 4.4); P(.9, c + 7.4); P(.745, c + 11); P(.71, c + 17); } S.esc = at(S.add(plate(T, o, windows(5, .1, .255, .035), .035, .004, 24), rose, esc), 0, 0, .23); }
     { const c = at(S.group(cage), off, 0, 0), b = S.add(plate(T, ringPts(.09, 32), null, .04, .006), steel, c); b.position.z = .47; at(cyl(.05, .05, ruby, c, 24), 0, 0, .48); const br = S.box3(.4, .09, .04, steel, .01, c); at(br, .21, 0, .47); at(cyl(.045, .48, steel, c, 18), .41, 0, .235); }
-    // アンクル：爪の石2つと、先のさすまた
-    const dv = R / Math.cos(30 * D), px = off - dv, rj = .179, lf = .452, lev = S.group(cage); lev.position.set(px, 0, .23); at(cyl(.025, .5, steel, lev, 16), 0, 0, 0); at(cyl(.045, .05, ruby, lev, 20), 0, 0, .2);
+    // アンクル：爪の石2つと、先のさすまた。石は、軸を中心とする輪を細く切った形（止め面は円弧なので、受けている間は車が動かない）
+    const dv = R / Math.cos(30 * D), px = off - dv, rj = .12, lf = .5, rc = R * Math.tan(30 * D), sw = .045, dep = .031, imp = .03, lev = S.group(cage); lev.position.set(px, 0, .23); at(cyl(.025, .5, steel, lev, 16), 0, 0, 0); at(cyl(.045, .05, ruby, lev, 20), 0, 0, .2);
+    const mid = rc * 10 * D, endA = (s, u) => 60 * D - (dep - mid + imp * (s > 0 ? u : 1 - u)) / rc, stone = (s) => { const o = []; for (let i = 0; i <= 6; i++){ const u = i / 6, a = s * endA(s, u), q = rc - sw / 2 + sw * u; o.push([q * Math.cos(a), q * Math.sin(a)]); } for (let i = 6; i >= 0; i--){ const a = s * 98 * D, q = rc - sw / 2 + sw * i / 6; o.push([q * Math.cos(a), q * Math.sin(a)]); } return s > 0 ? o : o.reverse(); };
     S.add(plate(T, [[.06, .05], [.02, .075], [-.05, .04], [-lf + .1, .02], [-lf + .06, .06], [-lf - .035, .065], [-lf - .035, .035], [-lf + .035, .028], [-lf + .035, -.028], [-lf - .035, -.035], [-lf - .035, -.065], [-lf + .06, -.06], [-lf + .1, -.02], [-.05, -.04], [.02, -.075], [.06, -.05]], null, .035, .004), steel, lev).position.z = .065;
-    for (const s of [-1, 1]){ const cx = dv - R * Math.cos(30 * D), cy = s * R * Math.sin(30 * D), ux = Math.cos(30 * D), uy = -s * Math.sin(30 * D), arm = S.add(plate(T, [[-.02, s * .02], [cx - ux * .05 - .055, cy - uy * .05 - s * .005], [cx - ux * .12 - .02, cy - uy * .12 + s * .045], [cx - ux * .12 + .045, cy - uy * .12 + s * .02], [.075, s * .01]].slice()[s > 0 ? 'reverse' : 'slice'](), null, .035, .004), steel, lev); arm.position.z = .065; const st = S.box3(.17, .05, .12, ruby, .004, lev); st.position.set(cx - ux * .078, cy - uy * .078, .02); st.rotation.z = Math.atan2(uy, ux); }
+    for (const s of [-1, 1]){ const arm = S.add(plate(T, [[.05, 0], [.035, s * .1], [.02, s * .19], [.0, s * (rc + .05)], [-.06, s * (rc + .05)], [-.055, s * .17], [-.05, 0]][s > 0 ? 'slice' : 'reverse'](), null, .035, .004), steel, lev); arm.position.z = .065; S.add(plate(T, stone(s), null, .12, 0), ruby, lev).position.z = .02; }
+    // 歯と石の当たりを、1往復（1秒）ぶん先に計算して表にする
+    const toothP = [[.985, 0], [.9887, 1.1], [.9925, 2.2], [.9962, 3.3], [1, 4.4]].map(([r, a]) => [r * R, a * D]), BEAT = .5, AMP = 120 * D, LIFT = 46 * D, NT = 1920, lamAt = (b) => -Math.asin(clamp(rj * Math.sin(clamp(b, -LIFT, LIFT)) / lf, -.1736, .1736)), balAt = (t) => AMP * Math.sin(PI * t / BEAT);
+    const hit = (e, lam) => { for (let i = 0; i < 15; i++) for (const [r, a] of toothP){ const q = e + i * 24 * D + a, x = dv + r * Math.cos(q), y = r * Math.sin(q), d = Math.hypot(x, y); if (d < rc - sw / 2 || d > rc + sw / 2) continue; const w = Math.atan2(y, x) - lam, u = inv(rc - sw / 2, rc + sw / 2, d); if (w > endA(1, u) && w < 98 * D) return [1, i]; if (w < -endA(-1, u) && w > -98 * D) return [-1, i]; } return null; };
+    const eT = new Float32Array(NT + 1), sT = []; { let e = 0, v = 0, base = 0; for (let j = 0; j < 400 && !hit(e, lamAt(balAt(0) - .001)); j++) e -= .002; for (let n = -NT * 2; n <= NT; n++){ const lam = lamAt(balAt(n / NT)); v = Math.min(9, v + 260 / NT); let go = v / NT, h = null, moved = 0; while (go > 0){ const q = Math.min(go, .0008); h = hit(e - q, lam); if (h){ v = 5; break; } e -= q; moved += q; go -= q; } if (n === 0) base = e; if (n >= 0){ eT[n] = e - base; sT.push([h ? h[0] : 0, h ? h[1] : -1, h && moved < 1e-6 ? 1 : h ? 2 : 0]); } } S.e0 = base; }
     // てんぷ：輪・腕・ねじ・振り石
-    const bal = S.group(cage); bal.position.z = .62; S.add(plate(T, ringPts(1.02, 120), [ringPts(.925, 120)], .075, .012), gold, bal); { for (let i = 0; i < 2; i++){ const a = S.box3(.96, .075, .04, gold, .012, bal); a.position.x = (i ? -1 : 1) * .47; } at(cyl(.11, .06, gold, bal, 40), 0, 0, 0); for (let i = 0; i < 14; i++){ const a = (i + .5) * TAU / 14, s = S.cyl(.032, .075, i % 7 === 3 ? steel : gold, 16, bal); s.position.set(1.055 * Math.cos(a), 1.055 * Math.sin(a), 0); s.rotation.z = a - H; } at(cyl(.028, .95, steel, bal, 20), 0, 0, -.05); at(cyl(.215, .03, steel, bal, 40), 0, 0, -.25); const j = at(cyl(.024, .16, ruby, bal, 16), rj, 0, -.33); j.position.z = -.34; at(cyl(.075, .09, steel, bal, 32), 0, 0, .19); }
+    const bal = S.group(cage); bal.position.z = .62; S.add(plate(T, ringPts(1.02, 120), [ringPts(.925, 120)], .075, .012), gold, bal); { for (let i = 0; i < 2; i++){ const a = S.box3(.96, i ? .075 : .13, i ? .04 : .06, i ? gold : flag, .012, bal); a.position.x = (i ? -1 : 1) * .47; } at(cyl(.11, .06, gold, bal, 40), 0, 0, 0); for (let i = 0; i < 14; i++){ const a = (i + .5) * TAU / 14, s = S.cyl(.032, .075, i % 7 === 3 ? steel : gold, 16, bal); s.position.set(1.055 * Math.cos(a), 1.055 * Math.sin(a), 0); s.rotation.z = a - H; } at(cyl(.028, .95, steel, bal, 20), 0, 0, -.05); at(cyl(.215, .03, steel, bal, 40), 0, 0, -.25); const j = at(cyl(.024, .16, ruby, bal, 16), rj, 0, -.33); j.position.z = -.34; at(cyl(.075, .09, steel, bal, 32), 0, 0, .19); }
+    // てんぷの目印：輪の一部と腕1本を朱に塗り、通った跡をうすく残す
+    const wedge = (a) => { const o = [], n = 12; for (let i = 0; i <= n; i++){ const q = lerp(-a, a, i / n); o.push([1.075 * Math.cos(q), 1.075 * Math.sin(q)]); } for (let i = n; i >= 0; i--){ const q = lerp(-a, a, i / n); o.push([.87 * Math.cos(q), .87 * Math.sin(q)]); } return o; }; S.add(plate(T, wedge(.24), null, .1, .008), flag, bal);
+    const ghosts = Array.from({ length:7 }, (_, i) => { const m = S.add(new T.ShapeGeometry(new T.Shape(wedge(.2).map(([x, y]) => new T.Vector2(x, y)))), new T.MeshBasicMaterial({ color:0xff7a45, transparent:true, opacity:.34 * (1 - i / 7), depthWrite:false, side:T.DoubleSide }), cage); m.castShadow = m.receiveShadow = false; m.position.z = .69 + i * .001; return m; });
     // ひげぜんまい：長さを変えずに、巻き数が増えた分だけ縮む
     const SN = 420, TURN = 8.5, r0 = .085, r1 = .5, hsG = new T.BufferGeometry(), hp = new Float32Array((SN + 1) * 4 * 3), hn = new Float32Array(hp.length), ix = []; for (let i = 0; i < SN; i++) for (const o of [0, 2]) ix.push(i * 4 + o, i * 4 + o + 1, i * 4 + o + 4, i * 4 + o + 1, i * 4 + o + 5, i * 4 + o + 4); hsG.setAttribute('position', new T.BufferAttribute(hp, 3)); hsG.setAttribute('normal', new T.BufferAttribute(hn, 3)); hsG.setIndex(ix); const hs = S.add(hsG, blue, cage); hs.frustumCulled = false; hs.position.z = .81; at(S.box3(.06, .09, .2, steel, .01, cage), r1 * Math.cos(.35) + .02, r1 * Math.sin(.35), .87);
     // 丸窓：かごといっしょに回る2台目のカメラで、爪とがんぎ車だけを真上から写す。上にかぶさる部品は、このカメラには見せない
-    const wide = S.w > 640, k0 = S.cv.width / S.w, L = wide ? { x:Math.max(178, S.w * .2), y:S.h / 2, r:158 } : { x:84, y:86, r:76 }, eye = new T.PerspectiveCamera(17.5, 1, .1, 20), see = new T.Vector3(); cage.add(eye); eye.position.set(off - .13, 0, 4.2); S.cam.layers.enable(1); cage.children.forEach(o => { if (o !== eye && o.position.z > .6) o.traverse(x => x.layers.set(1)); });
+    const wide = S.w > 640, toothM = S.add(plate(T, [[.72, 4.5], [.8, 3.2], [.985, 0], [1.0, 4.4], [.9, 7.4], [.745, 11]].map(([r, a]) => [r * (R + .004) * Math.cos(a * D), r * (R + .004) * Math.sin(a * D)]), null, .05, .003), new T.MeshBasicMaterial({ color:0xffd257 }), S.esc), k0 = S.cv.width / S.w, L = wide ? { x:Math.max(196, S.w * .215), y:S.h / 2, r:Math.min(186, S.h * .44) } : { x:92, y:92, r:84 }, eye = new T.PerspectiveCamera(12.6, 1, .1, 20), see = new T.Vector3(); cage.add(eye); eye.position.set(off - .235, 0, 4.2); S.cam.layers.enable(1); cage.children.forEach(o => { if (o !== eye && o.position.z > .6) o.traverse(x => x.layers.set(1)); });
     S.cam.setViewOffset(S.w, S.h, wide ? -S.w * .165 : 0, wide ? 0 : -S.h * .17, S.w, S.h);
     const over = S.box.appendChild(document.createElement('canvas')), c = over.getContext('2d'), pw = over.width = S.cv.width, ph = over.height = S.cv.height, s = Math.round(L.r * 2 * k0); let seen = NaN; over.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
-    S.after = () => { if (seen === cage.rotation.z) return; seen = cage.rotation.z;     // 刻みの間は丸窓も線も止まっているので、動いた時だけ描き直す
-      const r = S.G.r, x = L.x * k0, y = L.y * k0, R1 = L.r * k0;
-      c.clearRect(0, 0, pw, ph); r.shadowMap.autoUpdate = false; r.setViewport(0, 0, s, s); r.setScissor(0, 0, s, s); r.toneMappingExposure = .5; r.render(S.scene, eye); r.shadowMap.autoUpdate = true;
-      see.set(off - .13, 0, .23); cage.localToWorld(see).project(S.cam); const u = (see.x + 1) / 2 * pw, v = (1 - see.y) / 2 * ph, q = R1 * (wide ? .27 : .3), d = Math.hypot(x - u, y - v), b = Math.atan2(y - v, x - u), o = Math.acos((q - R1) / d);
-      c.save(); c.beginPath(); c.arc(u, v, q, 0, TAU); for (const e of [-1, 1]){ const a = b + e * o; c.moveTo(u + q * Math.cos(a), v + q * Math.sin(a)); c.lineTo(x + R1 * Math.cos(a), y + R1 * Math.sin(a)); } c.strokeStyle = 'rgba(20,24,34,.38)'; c.lineWidth = 4 * k0; c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 1.6 * k0; c.stroke(); c.restore();
-      c.save(); c.beginPath(); c.arc(x, y, R1, 0, TAU); c.clip(); c.drawImage(r.domElement, 0, r.domElement.height - s, s, s, x - R1, y - R1, R1 * 2, R1 * 2); c.restore(); c.lineWidth = 7 * k0; c.strokeStyle = '#1b2a52'; c.beginPath(); c.arc(x, y, R1, 0, TAU); c.stroke(); c.lineWidth = 2 * k0; c.strokeStyle = '#c9d2e6'; c.beginPath(); c.arc(x, y, R1 - 3 * k0, 0, TAU); c.stroke(); };
-    const BEAT = .5, AMP = 205 * D, LIFT = 26 * D;
+    S.after = () => { const key = lev.rotation.z + cage.rotation.z * 9 + S.show * 50; if (seen === key) return; seen = key;     // 刻みの間は丸窓の中も止まっているので、動いた時だけ描き直す
+      const r = S.G.r, x = L.x * k0, y = L.y * k0, R1 = L.r * k0, st = S.show;
+      c.clearRect(0, 0, pw, ph); r.shadowMap.autoUpdate = false; r.setViewport(0, 0, s, s); r.setScissor(0, 0, s, s); r.toneMappingExposure = .4; r.render(S.scene, eye); r.shadowMap.autoUpdate = true;
+      see.set(off - .235, 0, .23); cage.localToWorld(see).project(S.cam); const u = (see.x + 1) / 2 * pw, v = (1 - see.y) / 2 * ph;
+      c.lineWidth = 5 * k0; c.strokeStyle = 'rgba(8,12,22,.6)'; c.beginPath(); c.arc(u, v, R1 * .24, 0, TAU); c.stroke(); c.lineWidth = 2.4 * k0; c.strokeStyle = '#ffd257'; c.stroke();                // 元の場所の輪と丸窓のふちを同じ黄色にして、対応を示す
+      c.save(); c.beginPath(); c.arc(x, y, R1, 0, TAU); c.clip(); c.drawImage(r.domElement, 0, r.domElement.height - s, s, s, x - R1, y - R1, R1 * 2, R1 * 2);
+      const fs = (wide ? 17 : 13) * k0, hh = fs * 1.9; c.fillStyle = 'rgba(10,15,26,.86)'; c.fillRect(x - R1, y + R1 - hh * 1.35, R1 * 2, hh * 1.35); c.fillStyle = st === 1 ? '#ffd257' : '#ff9a72'; c.font = `900 ${fs}px ${FONT}`; c.textAlign = 'center'; c.fillText(st === 1 ? '受け止める' : '離す', x, y + R1 - hh * .62); c.restore();
+      c.lineWidth = 7 * k0; c.strokeStyle = '#0b1120'; c.beginPath(); c.arc(x, y, R1, 0, TAU); c.stroke(); c.lineWidth = 2.4 * k0; c.strokeStyle = '#ffd257'; c.stroke(); };
     S.frame = (dt, t) => {
-      const b = AMP * Math.sin(PI * t / BEAT), k = Math.floor(t / BEAT + .5), q = ease.inOutQuad(inv(-.018, .05, t - k * BEAT)), n = k - 1 + q;                    // n：これまでに進んだ拍
-      const lam = -Math.asin(clamp(rj * Math.sin(clamp(b, -LIFT, LIFT)) / lf, -.1736, .1736)); lev.rotation.z = lam; bal.rotation.z = b;
-      const E = -n * 12 * D, C = E * NP / NF; cage.rotation.z = C; esc.rotation.z = mesh(NF, -C, NP, 0); S.esc.rotation.z = E + 213.8 * D - esc.rotation.z;
+      const b = balAt(t), q = mod(t, 1) * NT, k = Math.floor(q); lev.rotation.z = lamAt(b); bal.rotation.z = b; ghosts.forEach((m, i) => { m.rotation.z = balAt(Math.max(0, t - (i + 1) * .016)); });
+      const E = S.e0 - Math.floor(t) * 24 * D + lerp(eT[k], k + 1 > NT ? eT[NT] : eT[k + 1], q - k), C = (E - S.e0) * NP / NF; S.st = sT[k]; { const f = mod(t, .5); S.show = f > .477 || f < .08 ? 2 : 1; } cage.rotation.z = C; esc.rotation.z = mesh(NF, -C, NP, 0); S.esc.rotation.z = E - esc.rotation.z;     // がんぎ車の角度は、当たりの表から
+      toothM.visible = S.st[1] >= 0; if (toothM.visible) toothM.rotation.z = (S.st[1] + Math.floor(t)) * 24 * D; toothM.material.color.set(S.st[2] === 1 ? 0xffd257 : 0xff7a45);
       const F = TURN * TAU, sc = b / F; for (let i = 0; i <= SN; i++){ const s = i / SN, a = .35 - F * (1 - s) + b * Math.pow(1 - s, 1.0), r = lerp(r0, r1, s) * (1 + sc * 1.45 * Math.sin(PI * Math.pow(s, .8))), x = Math.cos(a), y = Math.sin(a); for (let j = 0; j < 4; j++){ const o = (i * 4 + j) * 3, q = r + (j === 3 ? .009 : -.009); hp[o] = q * x; hp[o + 1] = q * y; hp[o + 2] = j ? .02 : -.02; hn[o] = j < 2 ? x : 0; hn[o + 1] = j < 2 ? y : 0; hn[o + 2] = j < 2 ? 0 : 1; } }
       hsG.attributes.position.needsUpdate = hsG.attributes.normal.needsUpdate = true;
     };
-  }, { cam:[.9, 6.7, 4.2], target:[0, .25, .05], fov:36, fit:1.02, env:.62, sun:3.1, sunAt:[-5, 6, 1.0], shadow:4, exposure:.98, bg:'#a9a9a8', label:'腕時計のトゥールビヨン。てんぷが往復し、かご全体が1拍ごとに3度ずつ回る', still:2.12 }),
-  recipe:[['見せ方', '左の丸窓は、かごといっしょに回る2台目のカメラ。上の部品を外して、爪とがんぎ車だけを真上から写す'], ['時間', 'てんぷは1秒で1往復（見やすいよう、本物の約3分の1の速さ）。かごは60秒で1周'], ['角度', '1拍ごとに、がんぎ車がかごの中で12度、かごが3度。てんぷは左右に205度ずつ'], ['歯数', '止まった四番車72・がんぎのかな18（4対1）・がんぎ車15'], ['刻み', '動くのは1拍0.5秒のうち約0.07秒だけ。残りはぴたりと止まる'], ['色', '金 #d99a35・鋼 #c6ccd0・石 #a30a2c・ひげ #1238b8・止まった四番車 #596066']],
-  reduce:'てんぷが真ん中を通った直後の1枚で止めます。',
-  prompt:`腕時計の「トゥールビヨン」の接写を three.js で作ってください。明るい銀色の地板（ごく薄いヘアライン）に丸い穴があり、その中でかごが回ります。斜め上から、まわりの白い輪まで全部入れて見せます。
-・左に大きな丸窓を置き、赤い爪とがんぎ車だけを真上から拡大して写す（かごといっしょに回る2台目のカメラ。てんぷ・ひげ・上枠は写さない）。元の場所には白い輪を描き、2本の線で丸窓とつなぐ。狭い画面では丸窓を上、時計を下に置く。
-・下から順に：止まった暗い鋼色の歯車（72枚。金のてんぷと見分けるため）→ かごの下枠 → がんぎ車（15枚）と、それを止める赤い石つきの爪 → 金色のてんぷ（小さなねじ14本）→ 青いひげぜんまい（8.5巻き）→ 鋼の上枠（ゆるく曲がった腕3本）と中央の赤い石。
-・てんぷは角度 = 205度 × sin(2π×秒)。1秒で1往復。
-・てんぷが真ん中を通る瞬間（0.5秒ごと）だけ、爪が左右に10度ずつ切り替わり、がんぎ車が12度進む。約0.07秒で動き、あとは完全に止まる。
+  }, { cam:[.7, 6.2, 3.7], target:[0, .25, .12], fov:36, fit:1.02, env:.62, sun:3.1, sunAt:[-5, 6, 1.0], shadow:4, exposure:.98, bg:'#24375c', label:'腕時計のトゥールビヨン。てんぷが往復し、かご全体が1拍ごとに3度ずつ回る', still:2.12 }),
+  recipe:[['見せ方', '地は暗い紺、井戸の底はほとんど黒にして、金のてんぷ・青いひげ・鋼のかごを浮かせる。丸窓は、かごといっしょに回る2台目のカメラ（上の部品は写さない）。元の場所の輪と丸窓のふちは同じ黄色'], ['時間', 'てんぷは1秒で1往復（見やすいよう、本物の約3分の1の速さ）。かごは60秒で1周'], ['角度', '1拍ごとに、がんぎ車がかごの中で12度、かごが3度。てんぷは左右に120度ずつ（本物は270度前後。目で追えるように減らした）'], ['受け止める・離す', '石の止め面で歯先が止まるのは1拍0.5秒のうち約0.44秒。残りの約0.06秒で、歯先が石の斜めの端を押して外れ、反対の石に落ちる'], ['歯数', '止まった四番車72・がんぎのかな18（4対1）・がんぎ車15'], ['色', '地 #24375c・底 #0d1118・金 #d99a35・鋼 #c6ccd0・石 #e01f47・ひげ #3f86ff・目印 #ff5a2b・受け止めた歯 #ffd257']],
+  reduce:'てんぷが真ん中を通ったあとの1枚で止めます。',
+  prompt:`腕時計の「トゥールビヨン」の接写を three.js で作ってください。つや消しの暗い紺の地板 #24375c に丸い穴があり、底はほとんど黒 #0d1118。その中でかごが回ります。地には模様を付けず、金のてんぷと青いひげぜんまいがいちばん目立つようにします。斜め上から、まわりの白い輪まで全部入れて見せます。
+・左に大きな丸窓を置き、赤い爪の石とがんぎ車だけを真上から拡大して写す（かごといっしょに回る2台目のカメラ。てんぷ・ひげ・上枠は写さない）。元の場所の小さな輪と丸窓のふちを同じ黄色 #ffd257 にして対応を示し、引き出し線は引かない。狭い画面では丸窓を上、時計を下に置く。
+・丸窓の下に今の状態を出す：「受け止める」（黄）／「離す」（朱）。石に触れている歯1本も同じ色に塗る。
+・下から順に：止まった青灰色の歯車（72枚）→ かごの下枠 → がんぎ車（15枚）と、それを止める赤い石つきの爪 → 金色のてんぷ（小さなねじ14本）→ 青いひげぜんまい（8.5巻き）→ 鋼の上枠（ゆるく曲がった腕3本）と中央の赤い石。
+・てんぷは角度 = 120度 × sin(2π×秒)。1秒で1往復。輪の一部と腕1本を朱 #ff5a2b に塗って目印にし、通った跡をうすい残像で残す。
+・てんぷが真ん中の前後46度を通る間だけ、爪が左右に10度ずつ切り替わる。石は爪の軸を中心とする輪を切った形で、横の面（止め面）が歯先を受け止め、斜めの端を歯先がすべって押す。
+・がんぎ車の角度は決め打ちにせず、「進もうとするが、歯先が石に入る手前で止まる」を細かく刻んで計算する。1往復ぶんを先に計算して表にしておく。1拍で12度進み、約0.06秒で動いて、あとは完全に止まる。
 ・かごは、がんぎ車の軸の小さな歯車（18枚）が止まった歯車（72枚）の外を歩く分だけ回る。12度 ÷ 4 = 3度。なめらかに回さず、必ずカチカチ刻む。60秒で1周。
 ・ひげぜんまいは毎フレーム形を計算する：内側の端はてんぷと一緒に回り、外側の端は固定。巻きが締まると縮み、ゆるむと広がる（息をするように見える）。
-・まわりに60の刻みの白い輪を置き、かごに付けた青い針が秒を指す。`,
-  code:`const beat = Math.floor(t / .5 + .5);                       // 真ん中を通った回数
-const snap = easeInOut(clamp((t - beat * .5 + .018) / .068)); // 0.07秒だけ動く
-const n = beat - 1 + snap;
-balance.rotation.z = 205 * D * Math.sin(2 * Math.PI * t);
-escape.rotation.z  = -n * 12 * D;                            // かごの中での回転
-cage.rotation.z    = -n * 12 * D * 18 / 72;                  // 止まった歯車の外を歩く`});
+・まわりに60の刻みの白い輪を置き、かごに付けた朱の針が秒を指す。`,
+  code:`// 先に1往復（1秒）ぶんを計算：歯先が石に入る手前で止める
+let e = 0, v = 0; const table = [];
+for (let n = 0; n <= 1920; n++){
+  const lever = leverAngle(120 * D * Math.sin(2 * Math.PI * n / 1920));
+  v = Math.min(9, v + .135); let go = v / 1920;
+  while (go > 0){
+    if (inStone(e - .0008, lever)){ v = 5; break; }   // 石に当たった。斜めの端について行く速さだけ残す
+    e -= .0008; go -= .0008;
+  }
+  table.push(e);
+}
+// 描くとき：1秒ごとに24度ずつ足して、表をくり返す
+const E = at(table, t % 1) - Math.floor(t) * 24 * D;
+escape.rotation.z = E;                 // かごの中での回転
+cage.rotation.z   = E * 18 / 72;       // 止まった歯車の外を歩く` });
 
 /* ---------- 水車の時計（木版画・Canvas） ---------- */
 items.push({ name:'水車の時計：満ちて、外れて、1つ進む', en:'Water-wheel Clock', h:390, wide:true, tags:['2D', '木版画', '水', '間欠'],
   desc:'水が桶に少しずつたまり（丸窓は、その桶の拡大）、重さがつり合いを越えると<b>掛け金が外れて</b>、大きな車が桶1つ分だけ進みます。すぐに上の止め木が下りて、次の桶が満ちるまで待ちます。約930年前の中国の天文時計台で使われた考え方です。「静かにたまる→一気に進む→また静か」というリズムは、読み込みの区切りや貯金の演出にも合います。',
   init:(el) => MX.view2(el, (S) => {
-    const { g, w, h, dpr } = S, nar = w < 760, ox = nar ? Math.max(0, (w - 312) / 2) : Math.min(40, (w - 760) / 6), N = 36, R = nar ? 76 : 138, B = R * .2, cx = ox + (nar ? 98 : 184), cy = h - R * 1.26 - 8, st = 10 * PI / 180, sx = cx + R + B * .5, K = { paper:'#efe5cf', ink:'#1f2c3a', wood:'#c79a5b', wood2:'#a97a3f', ind:'#264a75', wat:'#5f93b4', red:'#c8432c' };
+    const { g, w, h, dpr } = S, nar = w < 760, ox = nar ? Math.max(0, (w - 312) / 2) : Math.min(40, (w - 760) / 6), N = 36, R = nar ? 73 : 138, B = R * .2, cx = ox + (nar ? 98 : 184), cy = h - R * 1.26 - 8, st = 10 * PI / 180, sx = cx + R + B * .5, K = { paper:'#efe5cf', ink:'#1f2c3a', wood:'#c79a5b', wood2:'#a97a3f', ind:'#264a75', wat:'#5f93b4', red:'#c8432c' };
     // 桶の形（車の中心から見た向き。x:外向き, y:回る向き）。口は回る向きと反対（右の端では上）を向く
     const BK = [[R + 1, -B * .34], [R + 2, B * .3], [R + B * .25, B * .42], [R + B * .92, B * .42], [R + B * 1.1, -B * .34]], area = (P) => Math.abs(P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2, FULL = area(BK);
     const world = (a) => BK.map(([x, y]) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]), below = (P, y) => { const o = []; P.forEach((p, i) => { const q = P[(i + 1) % P.length], a = p[1] >= y, b = q[1] >= y; if (a) o.push(p); if (a !== b){ const k = (y - p[1]) / (q[1] - p[1]); o.push([lerp(p[0], q[0], k), y]); } }); return o; };
@@ -547,14 +571,14 @@ items.push({ name:'水車の時計：満ちて、外れて、1つ進む', en:'Wa
     const jet = (t) => { let cur = 0, best = 9; for (let k = 0; k < N; k++){ const d = Math.abs(slot(k)); if (d < best){ best = d; cur = k; } } const ly = cy + level(world(slot(cur)), Math.max(.5, vol[cur])), jw = nar ? 2.6 : 3.8, fall = () => { g.beginPath(); g.moveTo(xl, spy - 2); g.quadraticCurveTo(sx + 1, spy - 1, sx - 1, ly + q); }; g.lineCap = 'round'; g.strokeStyle = K.ind; g.lineWidth = jw + 2.6 * q; fall(); g.stroke(); g.strokeStyle = K.wat; g.lineWidth = jw; fall(); g.stroke(); g.strokeStyle = '#f6f1e2'; g.lineWidth = jw * .36; g.setLineDash([jw * 1.8, jw * 2.8]); g.lineDashOffset = -t * 34 * jw; fall(); g.stroke(); g.setLineDash([]);
       g.strokeStyle = 'rgba(246,241,226,.9)'; g.lineWidth = 1.2 * q; const u = t * 2.2 % 1; g.beginPath(); g.ellipse(sx - 1, ly + 1.5 * q, B * (.08 + u * .22), B * .035, 0, 0, TAU); g.globalAlpha = 1 - u; g.stroke(); g.globalAlpha = 1; };
     // 桶と水。水面はいつも水平。lim：丸窓の中では、近くの桶だけを描く
-    const buckets = (lim) => { for (let k = 0; k < N; k++){ const a = slot(k); if (Math.abs(a) > lim) continue; const P = world(a).map(([x, y]) => [x + cx, y + cy]); g.strokeStyle = K.ink; g.lineWidth = 3.4 * q; g.beginPath(); g.moveTo(cx + (R + B) * Math.cos(a + .012), cy + (R + B) * Math.sin(a + .012)); g.lineTo(cx + (R + B * 1.3) * Math.cos(a + .012), cy + (R + B * 1.3) * Math.sin(a + .012)); g.stroke(); g.fillStyle = '#ecd6a6'; poly(g, P); g.fill(); if (vol[k] > 1){ g.fillStyle = K.ind; poly(g, below(P, level(P, vol[k]))); g.fill(); } g.strokeStyle = K.ink; g.lineWidth = 2.1 * q; g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); } };
+    const buckets = (lim) => { for (let k = 0; k < N; k++){ const a = slot(k); if (Math.abs(a) > lim) continue; const P = world(a).map(([x, y]) => [x + cx, y + cy]); g.strokeStyle = K.ink; g.lineWidth = 3.4 * q; g.beginPath(); g.moveTo(cx + (R + B) * Math.cos(a + .012), cy + (R + B) * Math.sin(a + .012)); g.lineTo(cx + (R + B * 1.3) * Math.cos(a + .012), cy + (R + B * 1.3) * Math.sin(a + .012)); g.stroke(); g.fillStyle = k ? '#ecd6a6' : '#8fb0cb'; poly(g, P); g.fill(); if (vol[k] > 1){ g.fillStyle = K.ind; poly(g, below(P, level(P, vol[k]))); g.fill(); } g.strokeStyle = K.ink; g.lineWidth = 2.1 * q; g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); } };
     const spill = () => { g.lineCap = 'round'; for (const d of drops){ g.strokeStyle = d.r > 1.9 ? K.ind : K.wat; g.lineWidth = d.r * (nar ? 1 : 1.5); g.beginPath(); g.moveTo(d.x, d.y); g.lineTo(d.x - d.vx * .018, d.y - d.vy * .018); g.stroke(); } };
     // 下のてこ（桶の重さを受ける）と、朱色の掛け金
     const lever = () => { const a0 = low.x * .2, e1 = [fx - Math.cos(a0) * Ll, fy + Math.sin(a0) * Ll], e2 = [fx + Math.cos(a0) * Lr, fy - Math.sin(a0) * Lr], z = nar ? .7 : 1;
       g.fillStyle = K.wood2; g.strokeStyle = K.ink; g.lineWidth = 2 * q; g.beginPath(); g.moveTo(fx - 9 * z, h + 4); g.lineTo(fx - 5 * z, fy); g.lineTo(fx + 5 * z, fy); g.lineTo(fx + 9 * z, h + 4); g.closePath(); g.fill(); g.stroke();
       g.lineWidth = 1.6 * q; g.beginPath(); g.moveTo(e2[0] - 6, e2[1]); g.lineTo(e2[0] - 6, e2[1] + 16); g.stroke(); g.fillStyle = '#6f7d84'; g.beginPath(); g.ellipse(e2[0] - 6, e2[1] + 30, 15 * z, 15, 0, 0, TAU); g.fill(); g.lineWidth = 2 * q; g.stroke(); line(...e1, ...e2, 6.5 * z, K.wood);
       g.save(); g.translate(...e1); g.scale(-z, z); g.fillStyle = K.red; g.beginPath(); g.moveTo(-7, 4); g.lineTo(8, 4); g.lineTo(8, -9); g.lineTo(3, -9); g.lineTo(2, -4); g.lineTo(-7, -4); g.closePath(); g.fill(); g.strokeStyle = K.ink; g.lineWidth = 1.8 * q / z; g.stroke(); g.restore(); g.fillStyle = K.ink; g.beginPath(); g.arc(fx, fy, 3.4 * z, 0, TAU); g.fill(); return e1; };
-    const spokes = sprite(R * 2 + 8, R * 2 + 8, dpr, (c) => { c.translate(R + 4, R + 4); c.strokeStyle = K.ink; for (let i = 0; i < 18; i++){ c.save(); c.rotate(i * TAU / 18); c.fillStyle = K.wood; const b = nar ? 1.7 : 2.6; c.fillRect(R * .1, -b, R * .8, b * 2); c.lineWidth = nar ? 1 : 1.3; c.strokeRect(R * .1, -b, R * .8, b * 2); c.restore(); } c.lineWidth = 2; c.fillStyle = K.wood2; c.beginPath(); c.arc(0, 0, R * .56, 0, TAU); c.arc(0, 0, R * .5, 0, TAU, true); c.fill(); for (const r of [.56, .5]){ c.beginPath(); c.arc(0, 0, R * r, 0, TAU); c.stroke(); } c.fillStyle = K.wood; c.fill(wood, 'evenodd'); for (const r of [1, .88]){ c.beginPath(); c.arc(0, 0, R * r, 0, TAU); c.stroke(); } c.lineWidth = 1; for (let i = 0; i < 12; i++){ c.save(); c.rotate(i * TAU / 12 + .09); c.beginPath(); c.moveTo(R * .885, 0); c.lineTo(R * .995, 0); c.stroke(); c.restore(); }
+    const spokes = sprite(R * 2 + 8, R * 2 + 8, dpr, (c) => { c.translate(R + 4, R + 4); c.strokeStyle = K.ink; for (let i = 0; i < 18; i++){ c.save(); c.rotate(i * TAU / 18); c.fillStyle = i ? K.wood : K.ind; const b = (nar ? 1.7 : 2.6) * (i ? 1 : 2.2); c.fillRect(R * .1, -b, R * .8, b * 2); c.lineWidth = nar ? 1 : 1.3; c.strokeRect(R * .1, -b, R * .8, b * 2); c.restore(); } c.lineWidth = 2; c.fillStyle = K.wood2; c.beginPath(); c.arc(0, 0, R * .56, 0, TAU); c.arc(0, 0, R * .5, 0, TAU, true); c.fill(); for (const r of [.56, .5]){ c.beginPath(); c.arc(0, 0, R * r, 0, TAU); c.stroke(); } c.fillStyle = K.wood; c.fill(wood, 'evenodd'); for (const r of [1, .88]){ c.beginPath(); c.arc(0, 0, R * r, 0, TAU); c.stroke(); } c.lineWidth = 1; for (let i = 0; i < 12; i++){ c.save(); c.rotate(i * TAU / 12 + .09); c.beginPath(); c.moveTo(R * .885, 0); c.lineTo(R * .995, 0); c.stroke(); c.restore(); }
       c.fillStyle = K.ink; c.beginPath(); c.arc(0, 0, R * .13, 0, TAU); c.fill(); c.fillStyle = K.red; c.beginPath(); c.arc(0, 0, R * .07, 0, TAU); c.fill(); });
     S.frame = (dt, t) => {
       q = 1; g.drawImage(back, 0, 0, w, h); g.lineJoin = 'round'; spout();
@@ -572,10 +596,10 @@ items.push({ name:'水車の時計：満ちて、外れて、1つ進む', en:'Wa
       g.strokeStyle = K.ink; g.lineWidth = nar ? 7 : 10; g.beginPath(); g.arc(mg.x, mg.y, mg.r, 0, TAU); g.stroke(); g.strokeStyle = K.wood; g.lineWidth = nar ? 3.6 : 6; g.stroke();
     };
   }, { label:'水が桶にたまると掛け金が外れ、大きな水車が桶1つ分だけ進む木版画風の絵', still:3.9 }),
-  recipe:[['時間', '桶が満ちるまで約1.75秒 → てこが傾く → 0.16秒遅れて車が動く。1回 約2.3秒（見本の速さ）'], ['丸窓', '桶のまわりを約4.5倍に拡大。線の太さは拡大しない'], ['角度', '桶36個、1回に10度。止まるとき、速さの22%だけ戻ってから落ち着く'], ['水', '水面はいつも水平。桶が傾いて入りきらない分だけ、口からこぼれる'], ['色', '和紙 #efe5cf・藍 #264a75・木 #c79a5b・掛け金だけ朱 #c8432c']],
+  recipe:[['時間', '桶が満ちるまで約1.75秒 → てこが傾く → 0.16秒遅れて車が動く。1回 約2.3秒（見本の速さ）'], ['丸窓', '桶のまわりを約4.5倍に拡大。線の太さは拡大しない'], ['角度', '桶36個、1回に10度。1つ進んだことが車全体でも分かるように、腕1本と桶1つだけ藍。止まるとき、速さの22%だけ戻ってから落ち着く'], ['水', '水面はいつも水平。桶が傾いて入りきらない分だけ、口からこぼれる'], ['色', '和紙 #efe5cf・藍 #264a75・木 #c79a5b・掛け金だけ朱 #c8432c']],
   reduce:'桶に水がたまっている途中の1枚で止めます。',
   prompt:`水が桶にたまる重さで1つずつ進む、古い水車の時計を Canvas 2D で作ってください。藍と朱の木版画風：和紙 #efe5cf、藍 #264a75、木 #c79a5b、太さ2pxの墨の線 #1f2c3a。上の空は藍から紙色へぼかす。
-・大きな車のふちに桶を36個（10度おき）付ける。右端（3時の位置）の桶に、上から細い水の筋が落ちて、約1.75秒で満ちる。水面は桶の傾きに関係なく水平に描く。車は全体を画面に収める。
+・大きな車のふちに桶を36個（10度おき）付ける。右端（3時の位置）の桶に、上から細い水の筋が落ちて、約1.75秒で満ちる。水面は桶の傾きに関係なく水平に描く。車は全体を画面に収める。腕の1本（太めの藍 #264a75）と桶の1つ（うすい藍）に色を付け、10度進んだことが車全体でも分かるようにする。
 ・満ちる桶が小さくて見えないので、丸い拡大窓（約4.5倍、木の色の枠）を横に置き、水位が上がる様子と、桶のくぎを支える朱色の掛け金を大きく見せる。元の場所と細い線で結ぶ。スマホ幅では、丸窓を左上、車を下に並べ替えて、どちらも切らない。
 ・順番：①満ちる直前に下のてこが少し沈む ②重さがつり合いを越えると、てこが傾き、くさりが上のてこを引く ③0.16秒遅れて、上の朱色の止め木が上がる ④車が重そうに加速して10度だけ回る ⑤止め木が下り、車は小さくはね返って止まる ⑥次の桶にたまり始める。
 ・桶は下へ回るほど傾き、入りきらない水だけが口からこぼれて、重力で落ちる。
@@ -587,66 +611,6 @@ if (angle > goal){                             // 上の止め木に当たる
   angle = goal; speed *= -.22; open = false;   // 少しだけはね返る
 }
 low.to = open ? 1 : Math.pow(water / limit, 5) * .22; // 下のてこは、満ちる直前に沈み始める` });
-
-/* ---------- オルゴール（3D） ---------- */
-items.push({ name:'オルゴール：ピンが歯をはじく', en:'Cylinder Music Box', h:380, wide:true, tags:['3D', 'はじく', '減って止まる', '音'],
-  desc:'筒に植えたピンが、くしの歯の先を<b>ゆっくり持ち上げ、外れた瞬間に</b>歯が細かくふるえて消えていきます。持ち上がる歯は金色、はじいた歯は朱色に変えて、いつ鳴るかを目でも追えます。ピンの場所がそのまま楽譜です。奥の羽根が空気の抵抗を受けて、筒の速さを一定に保ちます。「音あり」を押すと、見本のために作った短い曲が鳴ります。',
-  init:(el) => { let st, ac = null; const pluck = (k, big) => { if (!st || !st.m || !ac) return; const f = 261.63 * Math.pow(2, [0, 2, 4, 5, 7, 9, 11][k % 7] / 12 + Math.floor(k / 7)), t = ac.currentTime; for (const [mu, a, d] of [[1, .13, 1.5], [2.01, .035, .7], [5.4, .018, .16]]){ const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f * mu; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .05); } };
-    const stop = MX.view3(el, (S) => {
-    const { T } = S, H = PI / 2, brass = S.mat(0xd8a748, .3, .95), brass2 = S.mat(0xb9842f, .42, .9), steel = S.mat(0xdfe3e4, .3, .9), dark = S.mat(0x4b5256, .5, .8), wood = S.mat(0x7a4526, .62, .0), felt = S.mat(0x21473e, .98), lead = S.mat(0x5e6468, .7, .5), blue = S.mat(0x2846a0, .25, .9);
-    const CY = .74, RC = .5, LEN = 3.0, K = 15, pitch = 2.72 / (K - 1), X = (k) => -1.36 + k * pitch, RP = RC + .1, ZT = .555, PH = Math.acos(ZT / RP), REV = 15, N = 48;
-    // 曲（6/8拍子・8小節。1周で1回）。[刻み, 歯]
-    const score = []; [[0, 2, 4], [3, 5, 7], [1, 3, 6], [4, 6, 8], [0, 2, 4], [5, 7, 9], [3, 5, 7], [1, 4, 6]].forEach((c, b) => c.forEach((k, i) => score.push([b * 6 + i * 2, k])));
-    [[0, 9], [3, 11], [6, 12], [8, 11], [10, 9], [12, 10], [15, 12], [18, 11], [21, 8], [24, 9], [27, 14], [30, 13], [33, 11], [36, 12], [38, 10], [40, 8], [42, 7], [45, 10]].forEach(q => { if (!score.some(p => p[1] === q[1] && Math.min(mod(p[0] - q[0], N), mod(q[0] - p[0], N)) < 4)) score.push(q); });   // 同じ歯を続けてはじかない（前のピンが外れるまで約3刻み）
-    // 箱
-    const box = S.group(), W = 4.5, DP = 3.7, BZ = .625, wl = (a, b, c, x, y, z) => { const m = S.box3(a, b, c, wood, .05, box); m.position.set(x, y, z); return m; };
-    const gc = document.createElement('canvas'); gc.width = 1024; gc.height = 256; { const c = gc.getContext('2d'), r = rng(9); c.fillStyle = '#7b472a'; c.fillRect(0, 0, 1024, 256); for (let i = 0; i < 260; i++){ const y = r() * 256; c.strokeStyle = r() < .6 ? `rgba(48,22,8,${.08 + r() * .2})` : `rgba(210,140,86,${.05 + r() * .1})`; c.lineWidth = .6 + r() * 2.4; c.beginPath(); for (let x = 0; x <= 1024; x += 64) c.lineTo(x, y + MX.noise(x * .004, y * .02) * 26); c.stroke(); } } const gt = new T.CanvasTexture(gc); gt.colorSpace = T.SRGBColorSpace; wood.map = gt; wood.color.set(0xc79d84); wood.needsUpdate = true;
-    wl(W, .14, DP, 0, -.07, BZ); wl(W, .5, .14, 0, .2, BZ + DP / 2 - .07); wl(W, 1.0, .14, 0, .43, BZ - DP / 2 + .07); wl(.14, .95, DP - .1, -W / 2 + .07, .41, BZ); wl(.14, .95, DP - .1, W / 2 - .07, .41, BZ); const fl = S.box3(W - .26, .03, DP - .26, felt, 0, box); fl.position.set(0, .015, BZ);
-    { const lid = S.group(box); lid.position.set(0, .95, BZ - DP / 2 + .05); lid.rotation.x = -.32; const l = S.box3(W, 2.1, .12, wood, .05, lid); l.position.y = 1.05; const p = S.box3(W - .5, 1.7, .02, felt, .01, lid); p.position.set(0, 1.05, .062); for (const x of [-1.5, 1.5]){ const h = S.box3(.3, .22, .02, brass, .01, lid); h.position.set(x, .1, .07); } }
-    // 台板と受け
-    const bed = S.box3(4.05, .09, 1.0, brass2, .02); bed.position.set(0, .1, .02); const lay = (o, x, y, z) => { o.rotation.z = H; o.position.set(x, y, z); return o; };
-    for (const x of [-1.62, 1.62]){ const p = S.add(plate(T, [[-.36, -.6], [.36, -.6], [.36, -.1], [.2, .14], [-.2, .14], [-.36, -.1]], null, .08, .012), brass2); p.rotation.y = H; p.position.set(x, CY, 0); const b = lay(S.cyl(.09, .14, steel, 28), x, CY, 0); b.position.x = x; }
-    // 筒とピン
-    const drum = S.group(); drum.position.y = CY; const c0 = S.cyl(RC, LEN, brass, 96, drum); c0.rotation.z = H; for (const s of [-1, 1]){ const e = S.cyl(RC + .03, .05, brass2, 72, drum); e.rotation.z = H; e.position.x = s * LEN / 2; } const sh = S.cyl(.05, 3.9, steel, 24, drum); sh.rotation.z = H;
-    const pins = []; score.forEach(([s, k]) => pins.push([s * TAU / N, X(k)])); { const r = rng(21); for (let i = 0; i < 130; i++) pins.push([Math.floor(r() * N * 2) * TAU / N / 2, X(Math.floor(r() * (K - 1))) + pitch * .5]); }
-    const pm = new T.InstancedMesh(new T.CylinderGeometry(.016, .02, .12, 10), steel, pins.length), Q = new T.Matrix4(), Q2 = new T.Matrix4(); pins.forEach(([a, x], i) => { Q.makeRotationX(H + a).multiply(Q2.makeTranslation(x, RC + .04, 0)); pm.setMatrixAt(i, Q); }); pm.castShadow = true; drum.add(pm);
-    // くし：低い音ほど長い歯。先は筒の手前にそろえる
-    const L0 = 1.25, L1 = .72, Ln = (k) => lerp(L0, L1, k / (K - 1)), cS = new T.Color(0xdfe3e4), cA = new T.Color(0xffb43c), cR = new T.Color(0xe8421f), ghost = S.mat(0xff8a4a, .6, 0, { transparent:true, opacity:.3, depthWrite:false }), teeth = Array.from({ length:K }, (_, k) => { const L = Ln(k), g = new T.BoxGeometry(pitch * .72, .044, L, 1, 1, 12); g.translate(0, 0, -L / 2); const mt = S.add(g, S.mat(0xdfe3e4, .3, .85, { emissive:0x000000, name:'t' + k })); mt.position.set(X(k), CY, ZT + L); const gh = [1, -1].map(s => { const q = S.add(g.clone(), S.mat(0xff8a4a, .6, 0, { transparent:true, opacity:0, depthWrite:false, name:'g' + k })); q.position.copy(mt.position); q.castShadow = q.receiveShadow = false; q.visible = false; q.s = s; return q; });
-      const w = k < 6 ? S.box3(pitch * .66, .1 - k * .008, .2, lead, .01, mt) : null; if (w) w.position.set(0, -.06, -L + .16); return { g, L, mt, w, gh, glow:0, red:0, y0:g.attributes.position.array.slice(), a:0, v:0, held:false, t0:-9, amp:0, d:0, last:NaN, f:lerp(6, 11, k / (K - 1)), ang:score.filter(q => q[1] === k).map(q => q[0] * TAU / N) }; });
-    { const P = []; for (let k = 0; k <= 1; k++) P.push([lerp(-1.36 - .1, 1.36 + .1, k), ZT + lerp(L0, L1, k) - .01]); const pl = S.add(plate(T, [[P[0][0], -P[0][1]], [P[0][0], -2.02], [P[1][0], -2.02], [P[1][0], -P[1][1]]], null, .07, .01), steel); pl.rotation.x = -H; pl.position.y = CY; const ft = S.box3(2.9, .56, .34, brass2, .03); ft.position.set(0, CY - .31, 1.86); for (let i = 0; i < 5; i++){ const b = S.cyl(.065, .05, blue, 24); b.position.set(-1.2 + i * .6, CY + .055, 1.88); const s = S.box3(.1, .012, .02, S.mat(0x0c1330, .6), 0); s.position.set(-1.2 + i * .6, CY + .082, 1.88); s.rotation.y = i; } }
-    // 左：ぜんまいの箱　右：歯車と羽根
-    { const b = S.cyl(.3, .2, brass2, 64, drum); b.rotation.z = H; b.position.x = -1.86; }
-    const g1 = S.add(plate(T, gearPts(60, .0155, { bl:.1, steps:3 }), windows(5, .12, .36, .07), .06, .005), brass, drum); g1.rotation.y = H; g1.position.x = 1.76; const ga = 2.42, dc = 75 * .0155 / 2, s2 = S.group(); s2.position.set(1.76, CY + Math.sin(ga) * dc, -Math.cos(ga) * dc); s2.rotation.y = H; S.add(plate(T, gearPts(15, .0155, { bl:.1, steps:3 }), null, .08, .003), steel, s2); const g2 = S.add(plate(T, gearPts(24, .021, { bl:.1, steps:3 }), windows(4, .06, .17, .045), .05, .004), brass, s2); g2.position.z = .13; const a2 = S.cyl(.022, .4, steel, 16, s2); a2.rotation.x = H; a2.position.z = .1;
-    const fan = S.group(); fan.position.set(1.89, s2.position.y - .03, s2.position.z - .34); { const q = S.cyl(.02, .86, steel, 16, fan); q.position.y = .1; const wm = S.cyl(.055, .2, steel, 20, fan); wm.position.y = 0; for (let i = 0; i < 7; i++){ const r = S.add(new T.TorusGeometry(.058, .009, 8, 24), steel, fan); r.rotation.x = H + .1; r.position.y = -.09 + i * .03; } for (const s of [-1, 1]){ const b = S.box3(.27, .28, .014, brass, .006, fan); b.position.set(s * .15, .4, 0); } }
-    { const br = S.box3(.1, 1.1, .1, brass2, .02); br.position.set(1.89, .62, fan.position.z - .16); }
-    let th = 0; const W0 = TAU / REV;
-    S.sim = (dt) => { const p0 = th; th += W0 * dt;
-      teeth.forEach((q, k) => { let hold = null; for (const a of q.ang){ const f = mod(th - a + PI, TAU) - PI, f0 = mod(p0 - a + PI, TAU) - PI; if (f >= -.03 && f < PH) hold = Math.max(0, RP * Math.sin(f) + .02); if (f0 < PH && f >= PH && f0 > 0){ q.amp = RP * Math.sin(PH); q.t0 = 0; q.red = 1; pluck(k); } }
-        q.t0 += dt; q.red *= Math.exp(-dt * 2.2); q.glow = hold != null ? clamp(hold / .2) : 0; q.env = hold != null ? 0 : q.amp * .62 * Math.exp(-q.t0 * 2.6); if (hold != null){ q.d = hold; q.held = true; } else { q.held = false; q.d = q.env * Math.cos(TAU * q.f * q.t0); if (Math.abs(q.d) < 2e-4 && q.t0 > .5) q.d = 0; } }); };
-    S.frame = () => { drum.rotation.x = -th; s2.rotation.z = mesh(60, th, 15, ga); /* 歯車は、筒の軸から見た向き ga でかみ合う */ fan.rotation.y = th * 4 * 24;
-      for (const q of teeth){ const c = q.mt.material; c.color.copy(cS).lerp(cA, q.glow).lerp(cR, q.held ? 0 : q.red); c.emissive.copy(c.color).multiplyScalar(.28 * Math.max(q.glow, q.held ? 0 : q.red));
-        for (const o of q.gh){ o.visible = q.env > .012; if (!o.visible) continue; o.material.opacity = clamp(q.env / .13) * .42; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++){ const s = clamp(-q.y0[i * 3 + 2] / q.L); p.array[i * 3 + 1] = q.y0[i * 3 + 1] + o.s * q.env * s * s * (3 - s) / 2; } p.needsUpdate = true; }
-        if (q.d === q.last) continue; q.last = q.d; const p = q.g.attributes.position, y0 = q.y0; for (let i = 0; i < p.count; i++){ const s = clamp(-y0[i * 3 + 2] / q.L); p.array[i * 3 + 1] = y0[i * 3 + 1] + q.d * s * s * (3 - s) / 2; } p.needsUpdate = true; if (q.w){ q.w.position.y = -.06 + q.d * .82; } } };
-  }, { cam:[-2.75, 1.72, 2.45], target:[-.28, .8, .5], fov:27, fit:1.95, floor:.26, env:.55, sun:3, sunAt:[-4, 6.5, 4.5], shadow:4.5, bg:'radial-gradient(circle at 34% 20%, #f3e7d0, #d3b88f 88%)', label:'オルゴールの筒が回り、ピンがくしの歯を持ち上げてはじく', still:3.42 });
-    st = MX.panel(el, [['m', '音', ['音なし', '音あり'], 0]], (s) => { if (s.m && !ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac) (s.m ? ac.resume() : ac.suspend()).catch(() => {}); });   // 切り替えの途中で見本を閉じると失敗が返るので、受け止める
-    return () => { stop(); if (ac) ac.close().catch(() => {}); ac = null; }; },
-  recipe:[['時間', '筒は15秒で1周（48の刻み、1つ約0.31秒）'], ['はじく', 'ピンが歯先を約22度ぶん（約0.9秒）押し上げ、外れると毎秒6〜11回ふるえて約1秒で消える（見えるように大きく・遅くしてある）'], ['色の合図', '持ち上がるほど金 #ffb43c、はじいた瞬間に朱 #e8421f。ふれ幅の上と下に、うすい残像'], ['くし', '歯15本。長さ1.25（低い音）→ 0.72（高い音）、低い6本は裏におもり'], ['羽根', '歯車 60対15 → 24枚とウォームで、筒の96倍の速さ'], ['色', '真鍮 #d8a748・鋼 #dfe3e4・木 #7a4526・布 #21473e']],
-  reduce:'歯が持ち上がった瞬間の1枚で止めます。音は鳴りません。',
-  prompt:`古いオルゴールの中身を three.js で作ってください。くるみの木箱（深い緑の布張り）の中に真鍮の機械があり、左上からの暖かい光。背景は明るいベージュ。
-・真鍮の筒（15秒で1周）に細い鋼のピンを植える。1周を48の刻みに分け、曲の音の位置に置く。音に使わないピンを、歯と歯のすき間を通る位置にも130本ほど足す。
-・カメラは筒の左の端から、歯先と筒が触れる所を低めの斜めから大きく写す。箱の全体は写さなくてよい。主役は歯先。
-・手前に鋼のくし。歯は15本、左（手前）ほど長い（低い音）。歯の先だけを筒のすぐ手前にそろえる。
-・動きの順番：①ピンが下から歯先に触れる ②約22度ぶん、約0.9秒かけてゆっくり押し上げる。歯は根元から先へしなって曲がり、先は歯の長さの約5分の1まで上がる。上がるほど鋼の色から金 #ffb43c に変える ③外れた瞬間に朱 #e8421f にして放し、ばねのようにふるえる。ふるえは毎秒6回（低い音）〜11回（高い音）、約1秒で消える ④ふれ幅の上の端と下の端に、うすい残像を重ねる。色も約1秒で鋼に戻す。拡大縮小や点滅で表さない。
-・同じ歯を続けてはじくときは、前のピンが外れるまで3刻み以上あける。
-・奥の端に、歯車とウォームで筒の96倍に速めた2枚の羽根を付け、空気の抵抗で速さを保っているように見せる。
-・「音あり」を押したときだけ、はじいた瞬間に Web Audio の短い音（基音＋2倍＋5.4倍、約1.5秒で減衰）を鳴らす。`,
-  code:`const f = angle(theta - pin.angle);          // ピンがくしの高さを過ぎてからの角度
-if (f >= 0 && f < release) tooth.lift = R * Math.sin(f);          // 押し上げている
-else tooth.lift = A * Math.exp(-2.6 * s) * Math.cos(2 * Math.PI * hz * s); // 放してから s 秒
-for (const p of tooth.points){                // 根元0、先1の割合 u でしならせる
-  const u = -p.z / length;
-  p.y = p.y0 + tooth.lift * u * u * (3 - u) / 2;
-}` });
 
 TABS.push({ id:'gear', label:'歯車と時計', icon:'◴',
   intro:'かみ合い・刻み・繰り上がりなど、力を分けたり、ためて放したりするしくみです。歯の形と歯数の比から計算しているので、歯はめり込まず、止まる所はぴたりと止まります。3Dの見本はドラッグで見る向きを変えられます。',
@@ -661,6 +625,5 @@ VD.annotate(TABS, {
   '波動歯車：たわんで減速する':{ source:[['Strain wave gearing（Wikipedia。歯数の差2枚と減速比）', wiki + 'Strain_wave_gearing']], checked:day },
   '円でない歯車：切り紙の列':{ source:[['Non-circular gear（Wikipedia。軸の間が一定なら、半径の和も一定）', wiki + 'Non-circular_gear']], checked:day },
   '水車の時計：満ちて、外れて、1つ進む':{ source:[['Su Song（Wikipedia。1088年の時計台、桶36個、下のてこ・くさり・上の止め）', wiki + 'Su_Song'], ['Science Museum Group（水車の脱進の模型）', 'https://collection.sciencemuseumgroup.org.uk/objects/co894/scale-model-of-su-songs-water-balance-escapement']], checked:day },
-  'オルゴール：ピンが歯をはじく':{ source:[['Music box（Wikipedia。筒のピンとくしの歯）', wiki + 'Music_box'], ['How a Mechanical Music Box Works（羽根の調速器）', 'https://musicboxattic.com/blog/how-a-mechanical-music-box-works']], checked:day },
 });
 })();
