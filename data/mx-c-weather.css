@@ -1,1 +1,5 @@
 /* 生き物と自然の動き表現集 — 天気・水・火（mx-c-weather 接頭辞） */
+@media (max-width:640px){
+  .stage:has(> .stage-inner > .mx-c-weather-tall){ --stage-h:480px !important; }
+  .stage:has(> .stage-inner > .mx-c-weather-dune){ --stage-h:400px !important; }
+}
