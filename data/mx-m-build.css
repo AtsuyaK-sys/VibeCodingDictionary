@@ -9,5 +9,5 @@
   .stage:has(> .stage-inner > .mx-m-build-h27){ --stage-h:276px !important; }
   .stage:has(> .stage-inner > .mx-m-build-h30){ --stage-h:300px !important; }
   .stage:has(> .stage-inner > .mx-m-build-h34){ --stage-h:344px !important; }
-  .stage:has(> .stage-inner > .mx-m-build-wide + .mx-ctl){ --stage-h:400px !important; }
+  .stage:has(> .stage-inner > .mx-m-build-wide + .mx-ctl){ --stage-h:372px !important; }
 }
