@@ -5,3 +5,4 @@
 @media (max-width:640px){ .mx-s-video-cap{ left:14px; top:12px; right:50px; font-size:16px; } .mx-s-video-cap small{ font-size:12px; }
   .stage:has(> .stage-inner > .mx-s-video-tall){ --stage-h:440px !important; } }
 @media (max-width:360px){ .mx-s-video-cap{ font-size:14px; } .mx-s-video-cap small{ font-size:12px; } }
+.mx-s-video-gk{ color:#2a1c14; }
