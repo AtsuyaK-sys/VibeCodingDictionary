@@ -311,7 +311,7 @@ items.geese = (el) => {
       g.fillStyle = '#f4ead0'; g.beginPath(); g.ellipse(-.735, .068, .022, .042, .2, 0, TAU); g.fill(); g.fillStyle = '#e2702f'; g.beginPath(); g.moveTo(-.745, .1); g.quadraticCurveTo(-.82, .075, -.865, .035); g.quadraticCurveTo(-.8, .015, -.745, .03); g.closePath(); g.fill(); g.fillStyle = INK; g.beginPath(); g.arc(-.69, .088, .013, 0, TAU); g.fill(); out(); g.strokeStyle = INK; g.lineWidth = .013; g.stroke(); g.restore(); };
     const tipAt = (b, side, q) => wing(b, side, q)(GEESE.b - .02, .06);
     // 翼の先が通った線。空気の中に残り、後ろへ流れていく
-    const trail = (b, side, len, draw) => { const pts = []; for (let i = 0; i <= 46; i++){ const tau = i / 46 * len, p = tipAt(b, side, b.ph - tau / GEESE.T); pts.push(P(p[0] + vv * tau, p[1], lerp(p[2], b.Z + side * GEESE.b * .965, smooth(0, .22, tau)))); } draw(pts); };
+    const trail = (b, side, len, draw) => { const pts = []; for (let i = 0; i <= 36; i++){ const tau = i / 36 * len, p = tipAt(b, side, b.ph - tau / GEESE.T); pts.push(P(p[0] + vv * tau, p[1], lerp(p[2], b.Z + side * GEESE.b * .965, smooth(0, .22, tau)))); } draw(pts); };
     const stroke = (pts, col, lw, dy = 0, a = 1) => { g.strokeStyle = col; g.lineCap = 'butt'; g.lineJoin = 'round'; for (let j = 0; j < 9; j++){ const s = Math.floor(j * (pts.length - 1) / 9), e = Math.floor((j + 1) * (pts.length - 1) / 9); g.globalAlpha = a * (1 - j * .1); g.lineWidth = lw * (1 - j * .075) * pts[s][2] / 90; g.beginPath(); for (let i = s; i <= e; i++) g.lineTo(pts[i][0], pts[i][1] - dy * pts[i][2]); g.stroke(); } g.globalAlpha = 1; };
     let fit = 1;
     S.sim = (dt, t) => { const on = st.m === 0; birds.forEach(b => { const to = on ? lag(b) : b.rnd; b.off = damp(b.off, to, 1.6, dt); b.ph = t / GEESE.T - b.off + .3; }); fit = damp(fit, on ? 1 : 0, 1.6, dt); };
@@ -332,6 +332,53 @@ items.geese = (el) => {
   st = MX.panel(el, [['m', '羽ばたきのそろえ方', ['通り道に合わせる', 'ばらばらに羽ばたく'], 0]]);
   return stop;
 };
+/* ---------- 6. ムクドリの群れ：近い7羽だけを見て、暗い帯が走る（2D・点描） ---------- */
+items.murmur = (el) => MX.view2(el, (S) => {
+  const { g, w, h } = S, narrow = N(S), say = caption(S, '#3c2230'), NB = narrow ? 1000 : 2000, K = 7, r = rng(31);
+  // 位置・速度・体の傾き（0〜1）。x 横、y 縦、z 奥行き（m のつもり）
+  const X = new Float32Array(NB), Y = new Float32Array(NB), Z = new Float32Array(NB), VX = new Float32Array(NB), VY = new Float32Array(NB), VZ = new Float32Array(NB), roll = new Float32Array(NB), rest = new Float32Array(NB), wait = new Float32Array(NB), sgn = new Float32Array(NB), nb = new Int16Array(NB * K).fill(-1), fl = new Float32Array(NB);
+  const RX = narrow ? 15 : 25, RY = narrow ? 9.5 : 7.8, RZ = 9; for (let i = 0; i < NB; i++){ let a, b, c; do { a = r() * 2 - 1; b = r() * 2 - 1; c = r() * 2 - 1; } while (a * a + b * b + c * c > 1); X[i] = a * RX; Y[i] = b * RY; Z[i] = c * RZ; VX[i] = 8 + r(); VY[i] = r() - .5; VZ[i] = r() - .5; fl[i] = r(); }
+  // 近くの鳥を探すための升目。升ごとに、入っている鳥を数珠つなぎにしておく
+  const CS = 3.4, GX = 32, GY = 16, GZ = 16, head = new Int16Array(GX * GY * GZ), link = new Int16Array(NB), cell = (v, n) => { const c = Math.floor(v / CS) + (n >> 1); return c < 1 ? 1 : c > n - 2 ? n - 2 : c; }; let step = 0; const bd = new Float32Array(K), bi = new Int16Array(K);
+  const regrid = () => { head.fill(-1); for (let i = 0; i < NB; i++){ const k = cell(X[i], GX) + GX * (cell(Y[i], GY) + GY * cell(Z[i], GZ)); link[i] = head[k]; head[k] = i; } };
+  const find = (i) => { for (let m = 0; m < K; m++){ bd[m] = 1e9; bi[m] = -1; } const a = cell(X[i], GX), b = cell(Y[i], GY), c = cell(Z[i], GZ), x = X[i], y = Y[i], z = Z[i]; let far = 1e9;
+    for (let s = c - 1; s <= c + 1; s++) for (let q = b - 1; q <= b + 1; q++) for (let p = a - 1; p <= a + 1; p++){ let n = 0; for (let j = head[p + GX * (q + GY * s)]; j >= 0 && n < 24; j = link[j], n++){ if (j === i) continue; const dx = X[j] - x, dy = Y[j] - y, dz = Z[j] - z, d = dx * dx + dy * dy + dz * dz; if (d >= far) continue; let m = K - 1; while (m > 0 && bd[m - 1] > d){ bd[m] = bd[m - 1]; bi[m] = bi[m - 1]; m--; } bd[m] = d; bi[m] = j; far = bd[K - 1]; } }
+    for (let m = 0; m < K; m++) nb[i * K + m] = bi[m]; };
+  // 群れが向かう先（ゆっくり動く1点）と、ハヤブサ
+  const goal = (t) => [Math.sin(t * .42) * (narrow ? 6 : 12), Math.sin(t * .63 + 1) * 2.6, Math.cos(t * .42) * 8]; const F = { x:60, y:-14, z:0, vx:0, vy:0, t:-1, on:false }, CY = 6.5; let hit = 0, seen = -9, shake = 0;
+  const attack = (t, sx, sy) => { let bestI = 0, bd2 = 1e9; for (let i = 0; i < NB; i++){ const d = (X[i] - sx) ** 2 + (Y[i] - sy) ** 2; if (d < bd2){ bd2 = d; bestI = i; } } F.on = true; F.t = 0; F.x = sx; F.y = sy; F.tx = X[bestI]; F.ty = Y[bestI]; F.to = bestI; };
+  const cam = (t) => { let a = 0, b = 0; for (let i = 0; i < NB; i += 9){ a += X[i]; b += Y[i]; } const n = Math.ceil(NB / 9); return [a / n, b / n]; }; let C = [0, 0], next = 1.1;
+  const H = 1 / 60; S.sim = (dt, t) => {
+    step++; if (step % 3 === 1) regrid(); for (let i = step % 9; i < NB; i += 9) find(i); if (step === 1) for (let i = 0; i < NB; i++) find(i);
+    const [gx, gy, gz] = goal(t), c = cam(t), yaw = Math.sin(t * .31) * .7, ca = Math.cos(yaw), sa = Math.sin(yaw), bend = narrow ? 2.2 : 3.4, gvx = (goal(t + .1)[0] - gx) * 1; C[0] = damp(C[0], c[0], 1.2, dt); C[1] = damp(C[1], c[1], 1.2, dt);
+    if (S.ptr.hit !== hit){ hit = S.ptr.hit; const s = w / VW; attack(t, C[0] + (S.ptr.px - w * .5) / s, C[1] + (S.ptr.py - h * MY) / s); F.x += (F.x > C[0] ? 1 : -1) * 6; F.y -= 5; }
+    if (t > next){ next = t + 5.4; const s = (Math.floor(t / 5.4) % 2) ? -1 : 1; attack(t, C[0] * .55 + s * VW * .5, C[1] * .55 - 13); }
+    if (F.on){ F.t += dt; const j = F.to, q = clamp(F.t / .75); if (q < 1){ F.px = F.x; F.py = F.y; const k = dt / Math.max(.02, .75 - F.t + dt); F.vx = (X[j] - F.x) * k / dt; F.vy = (Y[j] - F.y) * k / dt; F.x += F.vx * dt; F.y += F.vy * dt; if (q > .72 && !roll[j] && rest[j] <= 0){ wait[j] = .001; seen = t; shake = 1; F.dx = F.vx; F.dy = F.vy; } } else { F.vy -= (F.vy > 0 ? 105 : 30) * dt; F.vx *= 1 - .5 * dt; F.x += F.vx * .8 * dt; F.y += F.vy * .8 * dt; if (F.t > 3) F.on = false; } }
+    for (let i = 0; i < NB; i++){
+      // 群れの入れ物：ゆっくり向きを変え、くねる楕円体。外へ出た鳥だけを、そっと引き戻す
+      let dx0 = X[i] - gx, dz0 = Z[i] - gz; const lx = dx0 * ca + dz0 * sa, lz = -dx0 * sa + dz0 * ca, wy = Math.sin(lx * .13 - t * .9) * bend, ly = Y[i] - gy - wy, tp = 1 - .35 * lx / RX, ex = lx / RX, ey = ly / (RY * tp), ez = lz / (RZ * tp), er = Math.sqrt(ex * ex + ey * ey + ez * ez), pull = Math.max(0, er - .8) * 34, px = -ex / (er + .01) * pull, pz = -ez / (er + .01) * pull;
+      let ax = px * ca - pz * sa + gvx * .5, ay = -ey / (er + .01) * pull + 0, az = px * sa + pz * ca, mx = 0, my = 0, mz = 0, n = 0, al = 0;
+      for (let m = 0; m < K; m++){ const j = nb[i * K + m]; if (j < 0) continue; n++; const dx = X[j] - X[i], dy = Y[j] - Y[i], dz = Z[j] - Z[i], d2 = dx * dx + dy * dy + dz * dz + .02; mx += VX[j]; my += VY[j]; mz += VZ[j]; const s = 9 / (d2 * Math.sqrt(d2) + .5) - .07; ax -= dx * s; ay -= dy * s; az -= dz * s; if (roll[j] > .14 && roll[j] < .6) al++; }
+      if (n){ ax += (mx / n - VX[i]) * 2; ay += (my / n - VY[i]) * 2; az += (mz / n - VZ[i]) * 2; }
+      // となりが身をかわすのを見たら、少し遅れて自分もかわす（1度かわしたら、しばらく休む）
+      if (rest[i] > 0) rest[i] -= dt; if (roll[i] === 0 && wait[i] === 0 && rest[i] <= 0 && al > 0) wait[i] = .03 + r() * .03;
+      if (wait[i] > 0){ wait[i] -= dt; if (wait[i] <= 0){ wait[i] = 0; roll[i] = .01; sgn[i] = VZ[i] > 0 ? 1 : -1; } }
+      if (roll[i] > 0){ roll[i] += dt / .4; const k = Math.cos(roll[i] * TAU) * 16 * sgn[i]; ay += k * .55; az += k * .6; if (roll[i] >= 1){ roll[i] = 0; rest[i] = 3; } }
+      if (F.on && F.t > .4 && F.t < 1.4){ const dx = X[i] - F.x, dy = Y[i] - F.y, d2 = dx * dx + dy * dy; if (d2 < 20){ const k = 130 / (d2 + 2); ax += dx * k; ay += dy * k; } }
+      VX[i] += ax * dt; VY[i] += ay * dt; VZ[i] += az * dt; const v = Math.sqrt(VX[i] * VX[i] + VY[i] * VY[i] + VZ[i] * VZ[i]) || 1, to = clamp(v, 5, 12), f = 1 + (to / v - 1) * .2; VX[i] *= f; VY[i] *= f; VZ[i] *= f; }
+    for (let i = 0; i < NB; i++){ X[i] += VX[i] * dt; Y[i] += VY[i] * dt; Z[i] += VZ[i] * dt; } };
+  const VW = narrow ? 36 : 62, MY = narrow ? .42 : .43, sc = w / VW;
+  const bg = layer(w, h, S.dpr, (g) => { const q = g.createLinearGradient(0, 0, 0, h); [[0, '#b9a9b4'], [.4, '#e6b9ae'], [.72, '#f6cfa8'], [.9, '#f9e2b8']].forEach(([a, c]) => q.addColorStop(a, c)); g.fillStyle = q; g.fillRect(0, 0, w, h); const r = rng(8); for (let i = 0; i < w * h / 26; i++){ const x = r() * w, y = r() * h, n = noise(x / 170, y / 34, 2), up = n > .12; if (Math.abs(n) < .1) continue; g.fillStyle = up ? `rgba(255,236,214,${.18 + r() * .3})` : `rgba(140,96,122,${.05 + r() * .12})`; g.beginPath(); g.ellipse(x, y, 1.5 + r() * 3, .8 + r() * .9, 0, 0, TAU); g.fill(); }
+    // 冬の木立と葦の岸
+    const gy = h * .93; for (let i = 0; i < w * 1.4; i++){ const x = r() * w, y = gy + Math.pow(r(), 2) * h * .08; g.fillStyle = `rgba(${74 + r() * 30 | 0},${44 + r() * 20 | 0},${58 + r() * 20 | 0},.8)`; g.fillRect(x, y - 4 - r() * 9, 1.4, 14); } g.fillStyle = '#5a3a48'; g.fillRect(0, gy + 6, w, h); const br = (x, y, a, L, d) => { if (d > 6 || L < 2) return; const X1 = x + Math.cos(a) * L, Y1 = y + Math.sin(a) * L; g.strokeStyle = '#4c2f3e'; g.lineWidth = Math.max(.5, 5 * Math.pow(.62, d)); g.beginPath(); g.moveTo(x, y); g.lineTo(X1, Y1); g.stroke(); const n = d < 1 ? 3 : 2; for (let i = 0; i < n; i++) br(X1, Y1, a + (i - (n - 1) / 2) * (.55 + r() * .3) + (r() - .5) * .3, L * (.66 + r() * .16), d + 1); }; for (const x of narrow ? [.12, .9] : [.06, .11, .83, .9, .955]) br(w * x, gy + 8, -PI / 2 + (r() - .5) * .12, h * (.055 + r() * .035), 0); });
+  const col = ['rgba(110,72,98,.6)', 'rgba(92,56,82,.8)', '#2c1526', '#1a0a16'], P = [[], [], [], []];
+  S.frame = (dt, t) => { g.drawImage(bg, 0, 0, w, h); for (const L of P) L.length = 0; for (let i = 0; i < NB; i++){ const a = roll[i] > 0 ? Math.sin(roll[i] * PI) : 0, dep = clamp((Z[i] + 14) / 28), k = a > .55 ? 3 : a > .15 ? 2 : dep > .5 ? 1 : 0; P[k].push(i); }
+    const cx = w * .5, cy = h * MY; P.forEach((L, k) => { g.fillStyle = col[k]; g.beginPath(); for (const i of L){ const x = cx + (X[i] - C[0] * .55) * sc, y = cy + (Y[i] - C[1] * .55) * sc, a = roll[i] > 0 ? Math.sin(roll[i] * PI) : 0, v = Math.sqrt(VX[i] * VX[i] + VY[i] * VY[i]) || 1, ux = VX[i] / v, uy = VY[i] / v, s = sc * (.92 + Z[i] * .016), L1 = s * .24, W1 = s * (.07 + .05 * Math.abs(Math.sin(t * 34 + fl[i] * 40)) + a * .23);
+        // 1羽は、ひし形の翼と細い体
+        g.moveTo(x + ux * L1, y + uy * L1); g.lineTo(x - uy * W1 - ux * L1 * .3, y + ux * W1 - uy * L1 * .3); g.lineTo(x - ux * L1, y - uy * L1); g.lineTo(x + uy * W1 - ux * L1 * .3, y - ux * W1 - uy * L1 * .3); g.closePath(); g.fill(); g.beginPath(); } });   // 1羽ずつ塗る（全部を1つの道にまとめると、かえって重い）
+    if (F.on){ const x = cx + (F.x - C[0] * .55) * sc, y = cy + (F.y - C[1] * .55) * sc, a = Math.atan2(F.vy, F.vx), s = sc * (narrow ? 1.25 : 1.35), k = clamp(F.t / .75), o = lerp(1, .28, k) + smooth(.8, 1.5, F.t) * .6; g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = '#c23a1c'; g.beginPath(); g.moveTo(s, 0); g.quadraticCurveTo(s * .5, -s * .28, s * .1, -s * .22); g.quadraticCurveTo(-s * .1, -s * 1.3 * o, -s * .75, -s * 1.25 * o); g.quadraticCurveTo(-s * .4, -s * .5 * o, -s * .45, -s * .14); g.lineTo(-s * 1.15, -s * .16); g.lineTo(-s * 1.15, s * .16); g.lineTo(-s * .45, s * .14); g.quadraticCurveTo(-s * .4, s * .5 * o, -s * .75, s * 1.25 * o); g.quadraticCurveTo(-s * .1, s * 1.3 * o, s * .1, s * .22); g.quadraticCurveTo(s * .5, s * .28, s, 0); g.fill(); g.restore(); }
+    let on = 0; for (let i = 0; i < NB; i += 5) if (roll[i] > 0) on++; if (F.on && F.t < .6) say('ハヤブサが来る'); else if (on > NB / 260) say('身をかわす動きが、となりへ、となりへ：暗い帯が走る'); else say('1羽は、近い7羽だけに合わせている'); };
+}, { cls:'mx-c-fly-tall', still:2.35, bg:'#e6b9ae', label:'夕空のムクドリの群れ。赤いハヤブサが近づくと、身をかわす動きが暗い帯になって群れの中を走る' });
 /*ITEMS*/
 TABS.push({ id:'fly', label:'飛ぶ', icon:'≺',
   intro:'鳥・虫・コウモリの飛び方を、<b>翼の向き・膜の張り・風の濃さ・仲間との間合い</b>から計算して動かします。羽ばたきは「上下にぱたぱた」ではありません。どこで裏返り、どこで畳み、どこが遅れて付いてくるかを見てください。',
@@ -350,6 +397,8 @@ TABS.push({ id:'fly', label:'飛ぶ', icon:'≺',
   init:(el) => MX.view3(el, items.albatross, { cls:'mx-c-fly-tall', cam:[0, 3, 12], target:[0, 2, 0], fov:40, fit:N(el) ? .95 : 1.3, orbit:false, sun:2.7, sunColor:0xfff2d6, sunAt:[-5, 9, 5], shadow:3, env:.7, still:1.8, bg:'linear-gradient(180deg, #86a8a0 0, #b9c6b2 34%, #e2dbbb 54%, #dbdabf 100%)', label:'灰緑の海の上を、翼を広げたまま、上がっては下りるアホウドリ。通った跡がS字の帯で残る' }),
   desc:'', recipe:[], reduce:'', prompt:'', code:'' },
 { name:'雁のV字と翼の通り道', en:'V Formation', wide:true, h:450, init:items.geese, tags:['2D', '木版画', 'そろう'],
+  desc:'', recipe:[], reduce:'', prompt:'', code:'' },
+{ name:'ムクドリの群れを走る暗い帯', en:'Murmuration Wave', wide:true, h:430, init:items.murmur, tags:['2D', '群れ', '波', '触れる'],
   desc:'', recipe:[], reduce:'', prompt:'', code:'' },
 ] },
 ] });
