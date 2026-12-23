@@ -234,6 +234,7 @@
   .mx-u-layout-table .fl b{ font-size:16.5px; letter-spacing:-.04em; }
   .mx-u-layout-table .tx em{ letter-spacing:-.04em; }
 }
+.mx-u-layout-table .tx p{ text-wrap:pretty; }
 
 /* 黒板 */
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-layout-board){ --stage-h:610px !important; } }
