@@ -104,3 +104,32 @@
   .mx-u-mark-kyaku .cr span{ display:block; }
   .mx-u-mark-kyaku .mx-play{ right:auto; left:16px; top:58px; }
 }
+
+.mx-u-mark-okojo{ background:#e9eaeb; color:#15181c; }
+.mx-u-mark-okojo .bg{ font-size:37px; font-weight:500; line-height:1.5; letter-spacing:.06em; word-break:keep-all; }
+.mx-u-mark-okojo .sb{ font-size:15px; font-weight:500; line-height:1.9; letter-spacing:.04em; word-break:keep-all; }
+.mx-u-mark-okojo .bg span, .mx-u-mark-okojo .sb span{ position:absolute; left:46px; width:215px; }
+.mx-u-mark-okojo .bg span:first-child{ top:186px; }
+.mx-u-mark-okojo .bg span + span{ left:686px; width:230px; top:130px; }
+.mx-u-mark-okojo .sb span{ top:252px; width:160px; }
+.mx-u-mark-okojo .sb span + span{ left:688px; }
+.mx-u-mark-okojo .lk{ position:absolute; left:46px; top:36px; display:flex; align-items:center; gap:14px; font-size:14px; font-weight:500; line-height:1.7; letter-spacing:.04em; white-space:nowrap; }
+.mx-u-mark-okojo .lk b{ display:block; font-size:21px; font-weight:700; line-height:1.4; }
+.mx-u-mark-okojo .lk svg{ width:50px; height:62px; display:block; }
+.mx-u-mark-okojo label{ position:absolute; left:46px; right:46px; bottom:20px; display:flex; align-items:center; gap:16px; font-size:14px; font-weight:700; white-space:nowrap; }
+.mx-u-mark-okojo input{ flex:1; min-width:0; height:28px; margin:0; -webkit-appearance:none; appearance:none; background:transparent; cursor:pointer; }
+.mx-u-mark-okojo input::-webkit-slider-runnable-track{ height:2px; background:#15181c; }
+.mx-u-mark-okojo input::-moz-range-track{ height:2px; background:#15181c; }
+.mx-u-mark-okojo input::-webkit-slider-thumb{ -webkit-appearance:none; width:18px; height:18px; margin-top:-8px; border-radius:50%; background:#15181c; border:0; }
+.mx-u-mark-okojo input::-moz-range-thumb{ width:18px; height:18px; border-radius:50%; background:#15181c; border:0; }
+.mx-u-mark-okojo .mx-play{ left:auto; right:46px; top:60px; bottom:auto; }
+@media (max-width:640px){
+  .mx-u-mark-okojo .bg{ position:absolute; left:18px; top:14px; font-size:min(24px, 7.1vw); letter-spacing:.03em; }
+  .mx-u-mark-okojo .sb{ position:absolute; left:18px; top:90px; font-size:12.5px; line-height:1.6; letter-spacing:.02em; }
+  .mx-u-mark-okojo .bg span, .mx-u-mark-okojo .bg span + span, .mx-u-mark-okojo .sb span, .mx-u-mark-okojo .sb span + span{ position:static; display:block; width:auto; white-space:nowrap; }
+  .mx-u-mark-okojo .lk{ left:18px; top:auto; bottom:52px; gap:10px; font-size:12.5px; letter-spacing:.02em; }
+  .mx-u-mark-okojo .lk b{ font-size:17px; }
+  .mx-u-mark-okojo .lk svg{ width:36px; height:45px; }
+  .mx-u-mark-okojo label{ left:18px; right:18px; bottom:10px; gap:12px; }
+  .mx-u-mark-okojo .mx-play{ right:auto; left:18px; top:146px; }
+}

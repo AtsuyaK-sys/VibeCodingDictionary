@@ -258,11 +258,11 @@ IT.shio = { name:'渡し場のしるし：潮が引いて道が出ると、2つ�
         switch (m){ case 1: go(l(), t()); break; case 2: go(t(), r()); break; case 3: go(l(), r()); break; case 4: go(r(), b()); break; case 5: go(l(), t()); go(r(), b()); break; case 6: go(t(), b()); break; case 7: go(l(), b()); break; case 8: go(b(), l()); break; case 9: go(b(), t()); break; case 10: go(t(), r()); go(b(), l()); break; case 11: go(b(), r()); break; case 12: go(r(), l()); break; case 13: go(r(), t()); break; case 14: go(t(), l()); break; } }
       const loops = []; while (next.size){ const s0 = next.keys().next().value, L = []; let k = s0; while (next.has(k)){ L.push(pt.get(k)); const n = next.get(k); next.delete(k); k = n; } if (L.length > 4) loops.push(L); } return loops; };
     const fill = (g, L, c, ox = 0, oy = 0) => { g.fillStyle = c; g.beginPath(); for (const p of L){ p.forEach(([x, y], i) => i ? g.lineTo(x + ox, y + oy) : g.moveTo(x + ox, y + oy)); g.closePath(); } g.fill(); };
-    const OX = nar ? w * .06 : 0, OY = nar ? 16 : 16, EX = 40, F = field(w + EX * 2, H + EX * 2, nar ? 5 : 8, s, OX + EX, OY + EX), at = (p) => [p[0] * s + OX, p[1] * s + OY];
+    const OX = nar ? w * .06 : 0, OY = nar ? 46 : 16, EX = 40, F = field(w + EX * 2, H + EX * 2, nar ? 5 : 8, s, OX + EX, OY + EX), at = (p) => [p[0] * s + OX, p[1] * s + OY];
     const LOW = 700, tide = (m) => -.9 * cos(TAU * (m - LOW) / 745), open = 745 / TAU * acos(-SAD / .9) , O1 = LOW - open, O2 = LOW + open, hm = (m) => { const q = round(m / 10) * 10; return `${floor(q / 60)}時${String(q % 60).padStart(2, '0')}分`; };
-    /* 下の列：1時間ごとの、小さなしるし */
-    const hrs = nar ? [6, 8, 10, 12, 14, 16, 18] : [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18], IN = nar ? 30 : 50, hx = (m) => IN + (m - 360) / 720 * (w - IN * 2), mw = nar ? 32 : 56, ms = nar ? mw / 1.0 : mw / 1.98, mini = field(mw + 6, ms * (nar ? 1.12 : 1.24) + 4, .75, ms, 3, 1), row = sheet(w, FT, S.dpr, (g) => { g.fillStyle = C.dry; g.fillRect(0, 0, w, FT); for (const q of hrs){ const x = hx(q * 60) - mw / 2 - 3; g.save(); g.translate(x, nar ? 48 : 42); fill(g, contour(mini, tide(q * 60)), C.ink); g.restore(); } });
-    hrs.forEach((q) => { const e = document.createElement('span'); e.className = 'hr'; e.textContent = nar ? q : q + '時'; e.style.left = hx(q * 60) - (nar ? 15 : 22) + 'px'; S.ui.append(e); });
+    /* 下の列：2時間ごとの、小さなしるし */
+    const hrs = [6, 8, 10, 12, 14, 16, 18], IN = nar ? 30 : 64, hx = (m) => IN + (m - 360) / 720 * (w - IN * 2), mw = nar ? 25 : 84, ms = nar ? mw / 1.0 : mw / 1.98, mini = field(mw + 6, ms * (nar ? 1.12 : 1.24) + 4, nar ? .75 : 1.1, ms, 3, 1), row = sheet(w, FT, S.dpr, (g) => { g.fillStyle = C.dry; g.fillRect(0, 0, w, FT); for (const q of hrs){ const x = hx(q * 60) - mw / 2 - 3; g.save(); g.translate(x, nar ? 52 : 35); fill(g, contour(mini, tide(q * 60)), C.ink); g.restore(); } });
+    hrs.forEach((q) => { const e = document.createElement('span'); e.className = 'hr'; e.textContent = q + '時'; e.style.left = hx(q * 60) - 22 + 'px'; S.ui.append(e); });
     const inp = $('input'), ck = $('.ck'), bg = $('.bg'), sb = $('.sb'), il = $$('.il'); Object.assign(inp.style, { left:IN - 10 + 'px', width:w - IN * 2 + 20 + 'px', bottom:FT - 32 + 'px' }); let man = null; inp.oninput = () => { man = +inp.value; S.skip(); }; S.reset = () => { man = null; };
     [[A, .02], [B, .0]].forEach(([p, d], i) => { const [x, y] = at(p); il[i].style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`; });
     const walker = (g, x, y, ph, k) => { g.save(); g.translate(x, y); g.scale(k, k); g.fillStyle = g.strokeStyle = C.ink; g.lineCap = 'round'; g.beginPath(); g.arc(0, -15, 3, 0, TAU); g.fill(); g.lineWidth = 5; g.beginPath(); g.moveTo(0, -9.5); g.lineTo(0, -5); g.stroke(); g.lineWidth = 2.4; const a = sin(ph) * 3; g.beginPath(); g.moveTo(0, -4); g.lineTo(a, 1); g.moveTo(0, -4); g.lineTo(-a, 1); g.stroke(); g.restore(); };
@@ -280,18 +280,18 @@ IT.shio = { name:'渡し場のしるし：潮が引いて道が出ると、2つ�
   }) };
 
 Object.assign(IT.shio, {
-  desc:'いつも同じ形ではなく、今の様子に合わせて形が変わるロゴの見本です。大きい丸が渡し場、小さい丸が島。朝は海にはなれている2つの丸が、潮が引くと、海の底から出た砂の道で1つにつながります。人が歩いて渡れるのは、しるしがつながっている間だけです。下の帯には1時間ごとの小さなしるしが13個並び、そのまま「今日の時刻表」になっています。つまみを動かすと、好きな時刻の海を見られます。渡し船・直売所・天文台など、「今どうなっているか」を伝えたい場所に向きます。',
-  recipe:[['形の決め方', '島と海の底の高さを1枚の地図で持ち、「今の海より高い所」だけをぬる。大きさも、つながり方も、ここから決まる'], ['丸の大きさの比', '大きい丸：小さい丸＝およそ1.7：1。中心を結ぶ道は、下へゆるく曲げる'], ['つながる時間', '9時20分〜14時00分。いちばん引くのは11時40分（海の高さは、約12時間25分で1回りする波の形）'], ['色の帯', '乾いた砂 #fbebc3、ぬれた砂 #e2c787、浅い海 #4aa7a3・#2a8d90、深い海 #17767d'], ['文字の比', '縦書きの題字49px（明朝）、説明17px、時刻12px。およそ4：1.4：1'], ['時間', '0〜2.3秒で7時から9時すぎ／2.3〜3.3秒 つながる所だけゆっくり／5.2秒で11時30分に止まる'], ['下の帯', '高さ112px。1時間に1個、幅56pxのしるしを墨 #12343b の1色で13個。スマホは2時間ごとに7個'], ['赤', '#e0492f は、今の時刻と舟だけ']],
+  desc:'いつも同じ形ではなく、今の様子に合わせて形が変わるロゴの見本です。大きい丸が渡し場、小さい丸が島。朝は海にはなれている2つの丸が、潮が引くと、海の底から出た砂の道で1つにつながります。人が歩いて渡れるのは、しるしがつながっている間だけです。下の帯には2時間ごとの小さなしるしが7個並び、そのまま「今日の時刻表」になっています。つまみを動かすと、好きな時刻の海を見られます。渡し船・直売所・天文台など、「今どうなっているか」を伝えたい場所に向きます。',
+  recipe:[['形の決め方', '島と海の底の高さを1枚の地図で持ち、「今の海より高い所」だけをぬる。大きさも、つながり方も、ここから決まる'], ['丸の大きさの比', '大きい丸：小さい丸＝およそ1.7：1。中心を結ぶ道は、下へゆるく曲げる'], ['つながる時間', '9時20分〜14時00分。いちばん引くのは11時40分（海の高さは、約12時間25分で1回りする波の形）'], ['色の帯', '乾いた砂 #fbebc3、ぬれた砂 #e2c787、浅い海 #4aa7a3・#2a8d90、深い海 #17767d'], ['文字の比', '縦書きの題字49px（明朝）、説明17px、時刻12px。およそ4：1.4：1'], ['時間', '0〜2.3秒で7時から9時すぎ／2.3〜3.3秒 つながる所だけゆっくり／5.2秒で11時30分に止まる'], ['下の帯', '高さ112px。2時間に1個、幅84pxのしるしを墨 #12343b の1色で7個。つながっているのは10時と12時'], ['赤', '#e0492f は、今の時刻と舟だけ']],
   reduce:'道がつながった11時30分の1枚で止めます。つまみを動かすと、その時刻の形に変わります。',
   prompt:`潮が引いた時だけ歩いて渡れる、架空の島「とどき島」の渡し場のロゴと、そのロゴが時刻で変わる画面を作ってください。ロゴは「大小2つの丸が、道でつながったり、はなれたりする形」です。Canvas で描きます。
 
 ・形の作り方：2つの島と、その間の浅い海の底の高さを、1つの式で決める（大きい島、小さい島、2つを結ぶ低い尾根。なめらかに混ぜる）。今の海の高さより高い所の輪かくをたどって、面でぬる。海の高さを変えるだけで、丸の大きさと、道のつながり方が変わるようにする。形を2つ用意して切り替えるやり方にはしない。
 ・海の高さ：約12時間25分で1回りする波の形。いちばん低いのは11時40分。道が出るのは9時20分〜14時00分になるよう、尾根の高さを決める。
-・画面の組み方：真上から見た地図。左の約3分の2に、大きい丸（左下）と小さい丸（右上）。右はしに縦書きの明朝49pxで「いまは、舟で。」、横に17pxの説明を2行。いちばん下に高さ112pxの砂色の帯を敷き、6時から18時まで、1時間ごとの小さなロゴを墨1色で13個並べて、時刻表にする。
+・画面の組み方：真上から見た地図。左の約3分の2に、大きい丸（左下）と小さい丸（右上）。右はしに縦書きの明朝49pxで「いまは、舟で。」、横に17pxの説明を2行。いちばん下に高さ112pxの砂色の帯を敷き、6時から18時まで、2時間ごとの小さなロゴを墨1色で7個並べて、時刻表にする。
 ・色：深い海 #17767d、浅い海 #2a8d90 と #4aa7a3、ぬれた砂 #e2c787、乾いた砂 #fbebc3、墨 #12343b。赤 #e0492f は今の時刻と舟だけ。
 ・動き：7時から始める。小さな舟が2つの島の間を通う。9時すぎ、道がつながる所だけ、時間の進みをゆっくりにする。つながったら題字を「いまは、歩いて。」に変え、小さな人を1列に渡らせる。5.2秒で11時30分に止める。
 ・帯の上に、時刻のつまみ（本物の input range、10分きざみ）を置く。動かすと、地図・題字・説明・舟と人がその時刻に合う。
-・スマホ：島を斜めに置き直して上半分に、題字は横書き、下の小さなロゴは2時間ごとに7個。
+・スマホ：島を斜めに置き直して上半分に、題字は横書きにする。下の小さなロゴは、数を変えずに小さくする。
 ・動きを減らす設定では、11時30分の1枚で止め、つまみはそのまま使えるようにする。
 ・入れない物：波の写真、光の反射、ロゴを回す動き。`,
   code:`// 「高さの地図」と「今の海の高さ」だけで、しるしの形が決まる
@@ -303,7 +303,7 @@ const height = (x, y) => smoothMax(
 const sea = (minute) => -.9 * Math.cos(2 * Math.PI * (minute - 700) / 745);
 
 fillContour(height, sea(now));                // 海より高い所だけをぬる
-for (let h = 6; h <= 18; h++)
+for (let h = 6; h <= 18; h += 2)
   drawSmallMark(h, contour(height, sea(h * 60)));   // 時刻表も同じ式で描く` });
 NOTE.shio = { source:[['江の島のトンボロの解説（神奈川県）', 'https://www.pref.kanagawa.jp/docs/ph7/cnt/f7631/2024shokuin-memo-enoshimatonboro.html'], ['潮汐の解説（気象庁）', 'https://www.data.jma.go.jp/kaiyou/db/tide/knowledge/tide/choseki.html']], checked:CK, verify:'潮が大きく引くと島が陸続きになる地形があること、多くの場所で満潮と干潮が1日に2回ずつあることは、上の資料で確かめました。島の名前・形・時刻は架空です。本物の海では、日によって時刻も高さも変わります。渡る時は、必ずその場所の案内を見てください。' };
 
@@ -449,6 +449,86 @@ for (const letter of letters) {
 ctx.fillStyle = lit(x) ? '#b8402a' : '#0a1110';   // 照らされるまで、壁は夜と同じ色
 ctx.fill(letter.walls);                   // 壁が、窓の形を切り出す` });
 NOTE.kyaku = { verify:'映画・題名・劇場・公開日は架空です。同じ題名の作品が無いか、2026年12月23日に検索で確かめ、見つかりませんでした（全部の作品を調べたわけではありません）。' };
+
+/* ---------- 雪山の小屋の刺しゅう：白い布に、白い糸のオコジョ ---------- 色ではなく糸の向きで描く。正面の光では目・鼻・尾の先だけ、横の光で姿が出る */
+const OK = [   // [形, 糸の向き（度）, ふくらみ]。400×520 の中に描く。後の物ほど手前
+  ['M236 196 C262 192 286 200 296 218 C302 234 302 250 295 257 C287 262 279 256 279 246 C277 234 266 228 250 230 Z', 20, 8],
+  ['M126 446 C92 470 50 456 30 410 C14 370 20 330 40 300 L64 313 C50 342 48 372 62 398 C78 428 104 432 128 410 Z', 62, 12],
+  ['M166 104 C150 160 132 210 126 270 C119 330 110 380 116 432 C122 474 150 494 190 494 L236 494 C242 470 246 440 241 400 C245 340 251 290 249 240 C247 200 237 165 228 128 Z', 96, 20],
+  ['M226 132 C237 165 247 200 249 240 C251 290 245 340 241 400 C244 424 243 440 240 458 C222 440 206 402 205 350 C204 290 216 220 206 142 Z', 28, 14],
+  ['M124 428 C130 380 178 358 212 386 C238 410 236 452 214 476 C194 494 150 494 134 472 C126 458 122 444 124 428Z', 150, 18],
+  ['M172 480 C200 468 252 473 278 484 C290 491 287 503 272 503 L168 503 C156 499 160 485 172 480Z', 8, 8],
+  ['M206 206 C232 206 262 222 272 244 C278 262 281 282 274 291 C266 297 257 291 256 280 C254 264 246 254 230 252 C212 250 200 240 198 226Z', 160, 10],
+  ['M214 62 C212 46 220 35 231 36 C242 39 242 54 234 66Z', 100, 7],
+  ['M168 122 C148 84 162 46 204 44 C232 43 250 60 262 75 C276 83 288 90 285 100 C282 111 262 117 246 123 C234 130 224 138 212 142 C196 144 178 138 168 122Z', 172, 18],
+  ['M212 142 C226 137 234 130 246 123 C262 117 282 111 285 100 C268 104 246 102 230 108 C214 114 204 128 212 142Z', 40, 8],
+  ['M165 72 C153 61 154 43 168 39 C183 37 193 49 190 62 C187 75 175 80 165 72Z', 118, 9]];
+const OKT = 'M40 300 C44 270 58 246 80 230 C90 238 88 272 64 313 Z', OKB = OK.map(q => q[0]);
+IT.okojo = { name:'山小屋の刺しゅうのしるし：白い布に白い糸、光で現れるオコジョ', en:'White Thread on White Cloth', h:540, wide:true, tags:['しるし', '刺しゅう', '光', '素材'],
+  init:(el) => mark(el, 'okojo', 6.4, `
+    <h3 class="bg"><span>雪の日は、</span><span>光の向きで<wbr>見つかる。</span></h3><p class="sb"><span>冬のオコジョは、<wbr>全身が白い。</span><span>黒いのは、<wbr>尾の先だけ。</span></p>
+    <div class="lk"><svg viewBox="0 0 310 510" aria-hidden="true"><g fill="#15181c" stroke="#e9eaeb" stroke-width="0">${OKB.map(d => `<path d="${d}"/>`).join('')}</g><path fill="#15181c" d="${OKT}" transform="translate(5 -13)"/><path d="M204 392 C228 414 226 446 210 468 M212 146 C218 190 212 222 236 250" fill="none" stroke="#e9eaeb" stroke-width="9" stroke-linecap="round"/><circle cx="234" cy="80" r="9" fill="#e9eaeb"/></svg><p><b>しらつき小屋</b>冬の営業は、3月21日まで。</p></div>
+    <label>光の向き<input type="range" min="0" max="360" step="1" value="215" aria-label="光の向き（度）"></label>`, (S) => {
+    const { w, h, nar, $, dpr } = S, inp = $('input'), k = nar ? min((h - 272) / 515, w / 330) : .885, ox = (w - 310 * k) / 2, oy = nar ? 134 : 6, q = k * min(dpr, 2), W = ceil(330 * q), H = ceil(530 * q);
+    /* どの部分かを番号で塗り分ける → ふちからの距離 → 糸の盛り上がり */
+    const lab = sheet(W, H, 1, (g) => { g.scale(q, q); [...OKB, OKT].forEach((d, i) => { g.fillStyle = `rgb(${(i + 1) * 18},0,0)`; g.fill(new Path2D(d)); }); }).getContext('2d').getImageData(0, 0, W, H).data;
+    const N = W * H, id = new Uint8Array(N), D = new Float32Array(N).fill(99); for (let i = 0; i < N; i++) { const r = lab[i * 4], n = round(r / 18); id[i] = lab[i * 4 + 3] < 24 ? 0 : (abs(r - n * 18) > 2 || lab[i * 4 + 3] < 250) && id[i - 1] ? id[i - 1] : n; }
+    const st = (i, j, c) => { D[i] = min(D[i], id[i] === id[j] ? D[j] + c : .5); };
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++){ const i = y * W + x; st(i, i - 1, 1); st(i, i - W, 1); st(i, i - W - 1, 1.414); st(i, i - W + 1, 1.414); }
+    for (let y = H - 2; y > 0; y--) for (let x = W - 2; x > 0; x--){ const i = y * W + x; st(i, i + 1, 1); st(i, i + W, 1); st(i, i + W + 1, 1.414); st(i, i + W - 1, 1.414); }
+    const hh = new Float32Array(N); for (let i = 0; i < N; i++) if (id[i]){ const R = (id[i] > OK.length ? 9 : OK[id[i] - 1][2]) * q, u = min(1, D[i] / R); hh[i] = sqrt(1 - (1 - u) * (1 - u)) * R * .5; }
+    const px = []; for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) if (id[y * W + x]) px.push(y * W + x);
+    const M = px.length, V = new Float32Array(M * 6), blk = new Uint8Array(M), PD = max(3, 2.6 / q);   // V：面の向き3つと、糸の向き3つ
+    for (let m = 0; m < M; m++){ const i = px[m], x = (i % W) / q, y = floor(i / W) / q, j = id[i] - 1, b = j >= OK.length, gx = (hh[i + 2] - hh[i - 2]) / 4, gy = (hh[i + 2 * W] - hh[i - 2 * W]) / 4;
+      const th = (b ? 118 : OK[j][1]) * PI / 180, c = cos(th), s = sin(th), v = (-s * x + c * y) / PD + noise(x / 90, y / 90, j + 9) * 2, n = floor(v), f = v - n - .5, len = 34 + mod(n * 7, 5), a = mod((c * x + s * y) / len + mod(sin(n * 12.99) * 437.58, 1), 1), e = min(a, 1 - a) * len, dip = e < 1.6 ? (a < .5 ? 1 : -1) * (1 - e / 1.6) * .35 : 0;
+      let nx = -gx + -s * f * 1.25 - c * dip, ny = -gy + c * f * 1.25 - s * dip, nz = 1, l = 1 / hypot(nx, ny, nz); V[m * 6] = nx * l; V[m * 6 + 1] = ny * l; V[m * 6 + 2] = nz * l;
+      const tz = gx * c + gy * s + dip; l = 1 / hypot(c, s, tz); V[m * 6 + 3] = c * l; V[m * 6 + 4] = s * l; V[m * 6 + 5] = tz * l; blk[m] = b ? 1 : 0; }
+    const LUT = new Float32Array(512); for (let i = 0; i < 512; i++) LUT[i] = pow(max(0, 1 - (i / 511) ** 2), 7);
+    const img = new ImageData(W, H), pix = new Uint32Array(img.data.buffer), out = sheet(W, H, 1, () => {}), og = out.getContext('2d');
+    /* 布：平織りの細かい目 */
+    const tile = sheet(4, 4, 1, (g) => { g.fillStyle = 'rgba(40,52,70,.050)'; g.fillRect(0, 0, 2, 1); g.fillRect(2, 2, 2, 1); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(0, 1, 1, 2); g.fillRect(2, 3, 1, 1); g.fillRect(2, 0, 1, 1); }), cloth = sheet(w, h, dpr, (g) => { g.fillStyle = '#e9eaeb'; g.fillRect(0, 0, w, h); g.fillStyle = g.createPattern(tile, 'repeat'); g.fillRect(0, 0, w, h); });
+    const TAIL = new Path2D(OKT), shade = sheet(330 * k + 80, 530 * k + 80, 1, (g) => { g.shadowColor = '#33415a'; g.shadowBlur = 9; g.shadowOffsetX = 2000; g.translate(40 - 2000, 40); g.scale(k, k); [...OKB, OKT].forEach(d => g.fill(new Path2D(d))); });
+    let man = null, la = -1, lg = -1; inp.oninput = () => { man = +inp.value; S.skip(); }; S.reset = () => { man = null; };
+    const light = (A, G) => { const a = A * PI / 180, E = lerp(1.45, .46, G), lx = cos(a) * cos(E), ly = sin(a) * cos(E), lz = sin(E), l = 1 / hypot(lx, ly, lz + 1), hx = lx * l, hy = ly * l, hz = (lz + 1) * l;
+      for (let m = 0, p = 0; m < M; m++, p += 6){ const d = max(0, V[p] * lx + V[p + 1] * ly + V[p + 2] * lz), t = abs(V[p + 3] * hx + V[p + 4] * hy + V[p + 5] * hz), s = LUT[t * 511 | 0]; let r, g, b;
+        if (blk[m]){ r = 20 + (d * 26 + s * 62) * G; g = r + 2; b = r + 6; } else { const I = (d * .62 + s * .62 - .66) * G, u = I < 0 ? I : I * .55; r = 236 + u * 236; g = 237 + u * 214; b = 238 + u * 176; }
+        pix[px[m]] = lab[px[m] * 4 + 3] << 24 | (b > 255 ? 255 : b) << 16 | (g > 255 ? 255 : g) << 8 | (r > 255 ? 255 : r); }
+      og.putImageData(img, 0, 0); };
+    S.draw = (t) => { const g = S.g, G = pr(t, .9, 1.5, ease.inOutCubic), A = man ?? lerp(168, 318, ease.inOutSine(clamp((t - 1.6) / 2.9))) - 96 * pr(t, 4.5, 1.7, ease.inOutSine) + (t > 6.4 && !S.rm ? 7 * sin((t - 6.4) * .6) : 0);
+      if (abs(A - la) > .35 || abs(G - lg) > .002){ light(A, G); la = A; lg = G; } if (man === null) inp.value = round(A);
+      g.drawImage(cloth, 0, 0, w, h); const a = A * PI / 180, cx = w / 2, cy = h / 2, r = w * .55, lin = g.createLinearGradient(cx + cos(a) * r, cy + sin(a) * r, cx - cos(a) * r, cy - sin(a) * r); lin.addColorStop(0, `rgba(255,255,255,${.5 * G})`); lin.addColorStop(.45, 'rgba(235,238,242,0)'); lin.addColorStop(1, `rgba(96,112,140,${.26 * G})`); g.fillStyle = lin; g.fillRect(0, 0, w, h);
+      g.globalAlpha = .62 * G; g.drawImage(shade, ox - 40 - cos(a) * 8, oy - 40 - sin(a) * 8); g.globalAlpha = 1; if (G < .3){ g.save(); g.translate(ox, oy); g.scale(k, k); g.fillStyle = '#14161a'; g.fill(TAIL); g.restore(); } g.globalAlpha = min(1, G * 5); g.drawImage(out, ox, oy, W / q * k, H / q * k); g.globalAlpha = 1;
+      const dot = (x, y, rx, ry) => { g.fillStyle = '#14171b'; g.beginPath(); g.ellipse(ox + x * k, oy + y * k, rx * k, ry * k, 0, 0, TAU); g.fill(); if (G > 0){ g.fillStyle = `rgba(255,255,255,${.85 * G})`; g.beginPath(); g.arc(ox + (x + cos(a) * rx * .45) * k, oy + (y + sin(a) * ry * .45) * k, 1.7 * k, 0, TAU); g.fill(); } }; dot(234, 80, 7, 7.6); dot(282, 95, 7, 6); };
+  }) };
+
+Object.assign(IT.okojo, {
+  desc:'白い布に白い糸でぬった刺しゅうを、光の向きだけで見せる見本です。はじめは、目と鼻と尾の先の黒い所しか見えません。光が横から当たって回ると、背中・腹・足の明るさが入れ替わりながら、立ち上がったオコジョの姿が出てきます。体の部分ごとに糸の向きを変えてあるので、同じ白でも、光の返し方がちがうからです。冬のオコジョが雪にまぎれる様子を、作り方でそのまま伝えています。下のつまみで、光を1周させられます。帽子やタオルの刺しゅう、白い箱の型押しなど、色を使わないしるしの確かめに向きます。',
+  recipe:[['糸の向き', '背中96度、腹28度、もも150度、頭172度、あご40度、手前の前足160度。となり合う部分は、20度以上ちがえる'], ['糸', '太さ約3px、1針の長さ34〜38px。針の終わりは、糸ごとにずらす'], ['ふくらみ', '部分ごとに、ふちから7〜20pxの間を丸く盛り上げる'], ['画面の割合', 'オコジョを真ん中に1つ、高さは画面の約9割。文を左右に分け、つまみを下の幅いっぱいに置く'], ['文字の比', '題字37px、小屋の名前21px、説明15px。およそ2.5：1.4：1'], ['小さなしるし', '高さ62px。糸は描かず、黒1色の形と、白いすき間だけ'], ['時間', '0.9〜2.4秒 正面の光が横へたおれる／1.6〜4.5秒 光が150度回る／4.5〜6.2秒 左上へ戻る'], ['色', '布と糸 #e9eaeb、かげは青みの灰色、黒 #15181c だけ']],
+  reduce:'左上から光が当たった1枚で止めます。つまみを動かすと、光の向きが変わります。',
+  prompt:`架空の山小屋「しらつき小屋」のしるしとして、白い布に白い糸でぬった、立ち上がったオコジョの刺しゅうを、画面いっぱいに作ってください。色ではなく、糸の向きと光で形を見せるのが主役です。Canvas で描きます。
+
+・形：横を向いて後ろ足で立つオコジョ。細長い胴、小さな丸い耳、胸の前に下げた前足2本、左へのびて上に曲がる尾。黒いのは、目・鼻・尾の先だけ。画面の真ん中に、高さの約9割で1つ置く。
+・部分：背中、腹、頭、あご、耳2つ、前足2本、もも、後ろ足、尾、尾の先に分ける。となり合う部分は、糸の向きを20度以上ちがえる。輪かくの線は描かない。
+・糸：太さ約3px、1針34〜38px。針の終わりを糸ごとにずらす。部分のふちは丸く盛り上げる。
+・光の計算：画素ごとに「面の向き」と「糸の向き」を先に用意しておく。糸は、光に対して直角の時に明るく、平行の時に暗くする。変わるのは光の向きだけなので、明るさだけを計算し直す。
+・色：布も糸も同じ白 #e9eaeb。明るい所は白、かげは青みの灰色。黒 #15181c。ほかの色は使わない。
+・文字：ゴシックの題字37pxを、オコジョの左に「雪の日は、」、右に「光の向きで見つかる。」と分けて置く。それぞれの下に15pxで「冬のオコジョは、全身が白い。」「黒いのは、尾の先だけ。」。左上に、黒1色の小さなしるし（高さ62px）と、小屋の名前21px、営業の期間14px。
+・動き：はじめは正面からの光で、黒い所しか見えない。0.9秒から光を横へたおし、姿を出す。光をゆっくり150度回し、6.2秒までに左上へ戻す。その後は、ごくゆっくり左右に7度ずつゆらす。
+・操作：光の向きを変えるつまみ（0〜360度）を、画面の下に幅いっぱいで置く。
+・スマホ：上から、題字と説明、オコジョ、小屋の名前、つまみの順。文は減らさない。
+・動きを減らす設定では、左上からの光の1枚で止め、つまみは使えるようにする。
+・入れない物：雪の粒、山の絵、毛の細かい描きこみ、色の付いた光。`,
+  code:`// 糸は、光と直角なら明るく、平行なら暗い。部分ごとに向きがちがうので、白だけで形が分かれる
+const L = lightDirection(angle);                       // つまみの角度から
+const H = normalize([L[0], L[1], L[2] + 1]);           // 光と、見る人の真ん中の向き
+for (const p of pixels) {
+  const along = dot(p.thread, H);                      // p.thread は先に計算した糸の向き
+  const shine = Math.pow(1 - along * along, 7);        // 糸のつや
+  const face  = Math.max(0, dot(p.normal, L));         // 盛り上がりの明るい側
+  const v = (face * .62 + shine * .62 - .66) * side;   // side：正面の光 0 → 横の光 1
+  setPixel(p, 236 + v * (v < 0 ? 236 : 130));
+}` });
+NOTE.okojo = { source:[['オコジョの解説（岐阜県）', 'https://www.pref.gifu.lg.jp/kurashi/kankyo/shizenhogo/c11265/okojo.html']], checked:CK, verify:'冬に全身が白くなり、尾の先は黒いことを、上の資料で確かめました。小屋の名前と営業の期間は架空です。本物の刺しゅうでは、使える糸の太さや針の長さに限りがあるので、作る所に小さな見本をぬってもらって確かめます。' };
 
 const pick = (...k) => k.filter(x => IT[x]).map(x => IT[x]);
 TABS.push({ id:'mark', label:'しるし・題字', icon:'印',
