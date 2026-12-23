@@ -81,3 +81,11 @@
 .mx-d-ui-parcel .mk{ position:absolute; left:0; top:0; font-size:13px; line-height:19px; padding:0 3px; border-radius:3px; pointer-events:none; } .mx-d-ui-parcel .mk.on{ background:#ffc93c; color:#101c5c; font-size:15px; } .mx-d-ui-parcel .mk.sum{ background:#fff; color:#101c5c; padding:1px 7px; font-size:14px; }
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-ui-parcel){ height:616px; } .mx-d-ui-parcel .mx-d-ui-gl{ bottom:auto; height:232px; } .mx-d-ui-parcel .side{ left:0; right:0; bottom:0; width:auto; top:232px; padding:10px 14px 0; } .mx-d-ui-parcel .num{ font-size:42px; } .mx-d-ui-parcel .mk{ font-size:12px; } .mx-d-ui-parcel .mk.on{ font-size:13px; } }
 @media (max-width:300px){ .stage:has(> .stage-inner > .mx-d-ui-parcel){ height:636px; } }
+/* ケーキ：ピスタチオの布・白い器・いちご */
+.mx-d-ui-cake .mx-d-ui-app{ --ink:#1f3a1c; --knob:#fff; --pan:#e6eed3; background:#a3b27f; color:#16290f; }
+.mx-d-ui-cake .side{ position:absolute; right:0; top:0; bottom:0; width:300px; padding:0 24px 0 22px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; background:#e6eed3; }
+.mx-d-ui-cake .num{ font-size:58px; line-height:1.1; margin:6px 0 4px; } .mx-d-ui-cake .num small:first-child{ display:block; font-size:15px; margin:0; } .mx-d-ui-cake .msg{ min-height:63px; margin-bottom:8px; }
+.mx-d-ui-cake .rd{ margin-bottom:12px; } .mx-d-ui-cake .rd span{ flex-direction:column; line-height:1.25; padding:5px 0; } .mx-d-ui-cake .rd small{ display:block; font-size:12px; font-weight:500; }
+.mx-d-ui-cake .tag{ position:absolute; left:0; top:0; padding:1px 9px; border-radius:4px; background:#1f3a1c; color:#fff; font-size:14px; pointer-events:none; }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-ui-cake){ height:634px; } .mx-d-ui-cake .mx-d-ui-gl{ bottom:auto; height:260px; } .mx-d-ui-cake .side{ left:0; width:auto; top:260px; padding:10px 14px 0; justify-content:flex-start; } .mx-d-ui-cake .num{ font-size:44px; } .mx-d-ui-cake .msg{ min-height:42px; } }
+@media (max-width:300px){ .stage:has(> .stage-inner > .mx-d-ui-cake){ height:660px; } }
