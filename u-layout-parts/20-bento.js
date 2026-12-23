@@ -8,8 +8,8 @@ IT.bento = { name:'折詰の仕切りがすべり、選んだおかずに場所�
     ${seg('主役にするおかず', ['六品', 'ごはん', '黒豆', '鮭', '卵焼き', '煮しめ', 'いんげん'])}
     <div class="hits" aria-hidden="true">${[1, 2, 3, 4, 5, 6].map(i => `<div data-i="${i}"></div>`).join('')}</div>`, (S) => {
     const { g, w, h, nar, dpr } = S, D = max(1.25, dpr), r = rng(21), kan = S.$('.kan'), txt = S.$('.txt'), hit = S.$$('.hits div');
-    const BX = nar ? 14 : 336, BY = nar ? 262 : 38, BW = nar ? w - 28 : w - 336 - 32, BH = nar ? h - 262 - 16 : h - 76, RIM = nar ? 9 : 14, WALL = nar ? 6 : 9, IX = BX + RIM, IY = BY + RIM, IW = BW - RIM * 2, IH = BH - RIM * 2;
-    const TX = [['折詰', '六つの品を、ひと箱に。\n見たい品を、選んでください。'], ['飯', '梅ごはん\n固めに炊いて、まん中に梅干し。'], ['豆', '黒豆\n三日かけて、つやよく煮ました。'], ['鮭', '塩鮭の焼きもの\n皮はぱりっと、身はしっとり。'], ['卵', '卵焼き\nだしを多めに、七回巻きます。'], ['煮', '煮しめ\n五つの野菜を、別々の鍋で。'], ['菜', 'いんげんのごま和え\n歯ごたえが残る、一分半ゆで。']];
+    const BX = nar ? 14 : 336, BY = nar ? 276 : 38, BW = nar ? w - 28 : w - 336 - 32, BH = nar ? h - 276 - 16 : h - 76, RIM = nar ? 9 : 14, WALL = nar ? 6 : 9, IX = BX + RIM, IY = BY + RIM, IW = BW - RIM * 2, IH = BH - RIM * 2;
+    const TX = [['折詰', '六つの品を、ひと箱に。\n見たい品を、選んでください。'], ['ごはん', '梅ごはん\n固めに炊いて、まん中に梅干し。'], ['黒豆', '丹念に煮た黒豆\n三日かけて、つやよく煮ました。'], ['鮭', '塩鮭の焼きもの\n皮はぱりっと、身はしっとり。'], ['卵焼き', 'だし巻きの卵焼き\nだしを多めに、七回巻きます。'], ['煮しめ', '根菜としいたけの煮しめ\n五つの具を、別々の鍋で。'], ['いんげん', 'いんげんのごま和え\n歯ごたえが残る、一分半ゆで。']];
     /* ---- 食べ物の絵（1つずつ、影つきで先に描いておく） ---- */
     const U = nar ? .62 : 1, spr = (sw, sh, f, sd = 1) => { const p = 12, c = sheet((sw + p * 2) * U, (sh + p * 2) * U, D, (q) => { q.scale(U, U); q.translate(p + sw / 2, p + sh / 2); f(q); }), o = sheet((sw + p * 2) * U, (sh + p * 2) * U, D, (q) => { q.shadowColor = `rgba(30,4,0,${.6 * sd})`; q.shadowBlur = 7 * D * U; q.shadowOffsetX = 2 * D * U; q.shadowOffsetY = 4 * D * U; q.drawImage(c, 0, 0, (sw + p * 2) * U, (sh + p * 2) * U); }); return { c:o, w:(sw + p * 2) * U, h:(sh + p * 2) * U }; };
     const rr = (q, x, y, a, b, R) => { q.beginPath(); q.roundRect(x, y, a, b, R); }, lin = (q, x0, y0, x1, y1, ...s) => { const l = q.createLinearGradient(x0, y0, x1, y1); s.forEach(([a, c]) => l.addColorStop(a, c)); return l; }, rad = (q, x, y, a, b, ...s) => { const l = q.createRadialGradient(x, y, a, x, y, b); s.forEach(([k, c]) => l.addColorStop(k, c)); return l; };
@@ -45,11 +45,11 @@ IT.bento = { name:'折詰の仕切りがすべり、選んだおかずに場所�
     const EV = [.36, .33, .31, .7, .52, .6], want = (i) => { if (!i) return EV; const c = (i - 1) >> 1, top = (i - 1) & 1 ^ 1, o = [.225, .225, .225, .66, .5, .58]; o[c] = .55; o[3 + c] = top ? .76 : .25; if (i === 2) o[3] = .32; return o; };
     const M = new Mv(EV), big = CELL.map((_, i) => new Mv([0]));
     const rect = (i) => { const v = M.v, c = i >> 1, x0 = IX + (IW + WALL) * v.slice(0, c).reduce((a, b) => a + b, 0), cw = (IW + WALL) * v[c] - WALL, top = (IH + WALL) * v[3 + c] - WALL; return i & 1 ? [x0, IY + top + WALL, cw, IH - top - WALL] : [x0, IY, cw, top]; };
-    let p = 9, from = 0; const show = (i) => { kan.textContent = TX[i][0]; kan.classList.toggle('two', !i); const [a, b] = TX[i][1].split('\n'); txt.innerHTML = `<b>${a}</b>${b}`; }; show(0);
+    let p = 9, from = 0; const show = (i) => { kan.textContent = TX[i][0]; kan.dataset.n = TX[i][0].length; const [a, b] = TX[i][1].split('\n'); txt.innerHTML = `<b>${a}</b>` + b.split(/(?<=、)/).map(s => `<span>${s}</span>`).join(''); }; show(0);
     S.go = (i, q) => { p = 0; from = q; M.go(want(i), .12, 1.15, ease.inOutCubic); big.forEach((b, k) => b.go([k + 1 === i ? 1 : 0], .12, 1.15, ease.inOutCubic)); S.sw = false; };
     S.tick = (dt) => { p += dt; if (!S.sw && p > .42 && p < 5){ S.sw = true; show(S.cur); } M.step(dt); big.forEach(b => b.step(dt));
       CELL.forEach((c, i) => { const [, , cw, ch] = c.R = rect(i), b = big[i].v[0]; wide = sm(1.35, 2.1, cw / ch), long = i === 2 || i === 5; c.s = clamp(sqrt(cw * ch) / (c.ref * U), .66, 1.3); if (long) c.s = max(.46, min(c.s, lerp(cw, i === 5 ? ch : cw, wide) * 1.04 / c.it[0].s.w));
-        if (i === 3) c.s = min(c.s, cw / (c.it[0].s.w * 1.42));
+        if (i === 3) c.s = min(c.s, cw / (c.it[0].s.w * 1.3));
         // 横に広く低い場所では、縦に並んだ物を横1列に寝かせる
         for (const t of c.it){ let u = lerp(t.A[0], t.B[0], b), v = lerp(t.A[1], t.B[1], b), a = lerp(t.A[2], t.B[2], b); const q = i ? wide : 0; [u, v] = [lerp(u, v * (i === 2 ? .92 : 1), q), lerp(v, u, q)]; if (long) a += q * (i === 5 ? PI / 2 : -.35); const x = u * cw, y = v * ch; if (t.x == null){ t.x = x; t.y = y; t.a = a; } t.x = damp(t.x, x, t.k, dt); t.y = damp(t.y, y, t.k, dt); t.a = damp(t.a, a, t.k * .7, dt); } }); };
     S.tick(0); p = 9;
