@@ -138,7 +138,7 @@
 @media (min-width:641px){ .mx-u-type-echo .d i{ display:none; } .mx-u-type-echo .d b{ display:block; } }
 
 /* 点字 */
-@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-type-tenji){ --stage-h:560px !important; } }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-type-tenji){ --stage-h:520px !important; } }
 .mx-u-type-tenji{ color:#33322f; }
 .mx-u-type-tenji .top{ position:absolute; left:4.6%; right:4.6%; top:26px; display:flex; justify-content:space-between; align-items:baseline; gap:4px 24px; padding-right:34px; }
 .mx-u-type-tenji .top b{ font-size:26px; font-weight:700; letter-spacing:.1em; line-height:1.4; }
