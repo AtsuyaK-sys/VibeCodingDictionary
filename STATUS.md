@@ -8,4 +8,5 @@
 
 ## サイクル5（画面の演出）
 - 骨組みずみ：`new/motion-design`（C:\Myapp\VCD-motion-design。元は new/motion-3d）。指示は brief-c5.md。
+- **サイクル5は公開ずみ（2026-12-23、main bcc0436、59件。CI・Pages・公開ファイル23本の一致を確認）。次は実践例集 showcase.html（new/showcase）。**
 - 担当の順番（2026-12-23 夜の時点。合格59件）：hero（9件で決まり・統合ずみ）・type（9件で決まり・統合ずみ）・layout（9件で決まり・統合ずみ）・mark（9件で決まり・最後の手直しも統合ずみ）・data（8件で決まり。輪ゴム3.4は外す→dropped\data-rubber。最後の手直しも統合ずみ）・story（8件で決まり。青い1本の線2.8は外す→dropped\story-line。最後の手直しも統合ずみ）・cut（7件で決まり。犬3.4・天ぷら3.4は外す→dropped\cut-dog・cut-tempura。最後の手直しも統合ずみ）。索引・絞りこみ・記録もコミットずみ（check.js 問題0）。残り：7つの表示の点検・重さ・ページ上部の確認→main。採点の指示は eval-brief-c5.md、統合は scripts\mgu.sh、写真は WT と PG を付けて shoot.sh。
