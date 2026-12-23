@@ -482,17 +482,17 @@ const 橋の場所 = 点[Math.round(km / 31 * 数)];`,
 });
 
 /* ---------- 記録表が手紙になる ---------- 表のます目と、文の中の同じ言葉は、同じ1つの部品。2つの組み方で置き場所を測っておき、その間を運ぶ。罫線は、その言葉の下線になる */
-const LOG = { head:['日付', '朝の気温', '雪の深さ', '来たもの'],
+const LOG = { head:['日付', '気温', '雪の深さ', '来たもの'],
   row:[['12月3日', '−4℃', '18cm', '郵便屋さん'], ['12月19日', '−11℃', '96cm', 'だれも来ない'], ['1月8日', '−17℃', '2m10cm', 'きつね'], ['2月2日', '−9℃', '1m74cm', 'あなた']],
-  text:['[0]、[h]は[1]。庭の雪はまだ[2]で、[3]が、今年さいごの手紙を届けてくれました。', '[0]は[1]。雪は[2]になり、[3]ので、窓の霜に字を書いて遊びました。', '[0]、いちばん寒い[1]。[2]まで積もった雪を登って、[3]が、二階の窓をのぞきました。', '[0]、[1]。雪が[2]に減った朝、ふもとの道に、[3]の姿が見えたのです。'] };
+  text:['[0]、朝の[h]は[1]。庭の雪はまだ[2]で、[3]が、今年さいごの手紙を届けてくれました。', '[0]は[1]。雪は[2]になり、[3]ので、窓の霜に字を書いて遊びました。', '[0]、いちばん寒い[1]。[2]まで積もった雪を登って、[3]が、二階の窓をのぞきました。', '[0]、[1]。雪が[2]に減った朝、ふもとの道に、[3]の姿が見えたのです。'] };
 IT.table = { name:'記録表のます目がほどけて、冬の手紙になる', en:'A Table Turns into a Letter', h:580, wide:true, tags:['表と文章', '明朝とゴシック', '数字', '物語'],
   desc:'山小屋の冬番がつけた、4行4列の記録表。「手紙」にすると、日付・気温・雪の深さ・来たものが、表のます目から文の中へ1つずつ移り、間に言葉が書き足されます。罫線は、その言葉の下線になります。数字は1つも変わらないのに、だれも来なかった日や、うれしかった朝が伝わります。活動の報告、旅の記録、成績や健康の記録を、数字だけで終わらせたくない画面に。',
   init:(el) => lay(el, 'table', `
-    <div class="mx-u-layout-sr"><table><caption>山小屋の冬番の記録</caption><tr>${LOG.head.map(t => `<th scope="col">${t}</th>`).join('')}</tr>${LOG.row.map(q => `<tr>${q.map(t => `<td>${t}</td>`).join('')}</tr>`).join('')}</table>${LOG.text.map((s, i) => `<p>${s.replace('[h]', '朝の気温').replace(/\[(\d)\]/g, (_, k) => LOG.row[i][k])}</p>`).join('')}</div>
+    <div class="mx-u-layout-sr"><table><caption>山小屋の冬番の記録</caption><tr>${LOG.head.map(t => `<th scope="col">${t}</th>`).join('')}</tr>${LOG.row.map(q => `<tr>${q.map(t => `<td>${t}</td>`).join('')}</tr>`).join('')}</table>${LOG.text.map((s, i) => `<p>${s.replace('[h]', '気温').replace(/\[(\d)\]/g, (_, k) => LOG.row[i][k])}</p>`).join('')}</div>
     <p class="mx-u-layout-sr" aria-live="polite"></p>
     <div aria-hidden="true"><p class="ttl"><b>山小屋の冬番</b><span>標高1,640m　ひと冬の記録</span></p>
       <div class="tb">${LOG.head.map(t => `<i class="hd">${t}</i>`).join('')}${LOG.row.flat().map(t => `<i>${t}</i>`).join('')}</div>
-      <div class="tx">${LOG.text.map((s, i) => `<p>${s.split(/(\[.\])/).map(t => t === '[h]' ? '<em class="h">朝の気温</em>' : /^\[/.test(t) ? `<em class="k${t[1]}">${LOG.row[i][+t[1]]}</em>` : [...t].map(c => `<i>${c}</i>`).join('')).join('')}</p>`).join('')}</div>
+      <div class="tx">${LOG.text.map((s, i) => `<p>${s.split(/(\[.\])/).map(t => t === '[h]' ? '<em class="h">気温</em>' : /^\[/.test(t) ? `<em class="k${t[1]}">${LOG.row[i][+t[1]]}</em>` : [...t].map(c => `<i>${c}</i>`).join('')).join('')}</p>`).join('')}</div>
       <div class="fl">${LOG.row.map((q, i) => q.map((t, k) => `<b class="${i === 3 && k === 3 ? 'you' : ''}">${t}</b>`).join('')).join('')}</div></div>
     ${seg('見せ方', ['記録表', '手紙'])}`, (S) => {
     const { g, w, h, nar, dpr } = S, NV = '#17324a', RD = [193, 30, 56], IN = [23, 50, 74], sr = S.$('[aria-live]'), tb = S.$('.tb'), tx = S.$('.tx'), cells = S.$$('.tb > i:not(.hd)'), hd = S.$$('.tb > .hd'), ems = S.$$('.tx p').map(q => [0, 1, 2, 3].map(k => q.querySelector('.k' + k))).flat(), hw = S.$('.tx .h'), fly = S.$$('.fl b'), words = S.$$('.tx p').map(q => [...q.querySelectorAll('i')]), r = rng(14);
@@ -501,9 +501,9 @@ IT.table = { name:'記録表のます目がほどけて、冬の手紙になる'
     const measure = () => { const o = S.ui.getBoundingClientRect(), q = o.width / S.ui.clientWidth || 1, R = (e) => { const b = e.getBoundingClientRect(); return [(b.left - o.left) / q, (b.top - o.top) / q, b.width / q, b.height / q]; }; const base = parseFloat(getComputedStyle(fly[0]).fontSize);
       A = cells.map((e) => { const s = document.createRange(); s.selectNodeContents(e); const a = R(e), t = R(s), f = parseFloat(getComputedStyle(e).fontSize); return [t[0], t[1] + t[3] / 2, f / base, a[0], a[2], a[1] + a[3], 0]; });
       B = ems.map((e) => { const t = R(e), f = parseFloat(getComputedStyle(e).fontSize); return [t[0], t[1] + t[3] / 2, f / base, t[0], t[2], t[1] + t[3] / 2 + f * .68, 1]; });
-      HA = R(hd[1]); HB = R(hw); if (!M.length) M = A.map(a => new Mv(a)); else M.forEach((m, i) => { m.v = [...(S.cur ? B : A)[i]]; m.a = [...m.v]; m.b = [...m.v]; m.k = 1; }); };
+      hw.style.transform = 'none'; HA = R(hd[1]); HB = R(hw); { const s = document.createRange(); s.selectNodeContents(hd[1]); const a = R(s); HA[1] = a[1]; HA[3] = a[3]; } if (!M.length) M = A.map(a => new Mv(a)); else M.forEach((m, i) => { m.v = [...(S.cur ? B : A)[i]]; m.a = [...m.v]; m.b = [...m.v]; m.k = 1; }); };
     measure(); document.fonts.ready.then(() => { if (S.box.isConnected && M.every(m => m.k >= 1)){ measure(); S.redraw(); } });
-    let p = 99, snow = 0; const from = { s:0 }; const TS = (i) => .35 + (i >> 2) * .6 + (i & 3) * .1;
+    let p = 99, snow = 0; const from = { s:0 }; const TS = (i) => nar ? .35 + (3 - (i >> 2)) * .24 + (3 - (i & 3)) * .07 : .35 + (i >> 2) * .6 + (i & 3) * .1;   // スマホは手紙のほうが長いので、下の行から先に動かし、道をあける
     S.go = (i) => { p = 0; from.s = snow; M.forEach((m, k) => { const row = k >> 2, wait = i ? TS(k) : .35 + (3 - row) * .22 + (k & 3) * .06; m.go(i ? B[k] : A[k], wait, .95, ease.inOutCubic); }); };
     S.say = (i) => { sr.textContent = i ? '手紙の文章にしました。' : '記録の表にしました。'; };
     S.tick = (dt) => { p += dt; snow = lerp(from.s, S.cur, ease.inOutSine(clamp((p - .1) / 2.8))); M.forEach(m => m.step(dt)); };
@@ -527,13 +527,45 @@ IT.table = { name:'記録表のます目がほどけて、冬の手紙になる'
       // 罫線：言葉の下線になる
       const lit = nar ? 1.2 : 1.6; M.forEach((m) => { const v = m.v, c = v[6]; g.fillStyle = `rgb(${IN.map((a, i) => round(lerp(a, RD[i], c))).join()})`; g.globalAlpha = lerp(.55, 1, c); g.fillRect(v[3], v[5], v[4], lerp(lit, lit + .6, c)); }); g.globalAlpha = 1;
       M.forEach((m, i) => { const v = m.v, up = m.k > 0 && m.k < 1 ? sin(PI * m.k) : 0; fly[i].style.transform = `translate(${v[0].toFixed(2)}px, ${(v[1] - up * 16).toFixed(2)}px) scale(${(v[2] * (1 + up * .12)).toFixed(4)}) translate(0, -50%)`; fly[i].style.color = `rgb(${IN.map((a, k) => round(lerp(a, RD[k], v[6]))).join()})`; });
-      // 「朝の気温」は、見出しから最初の文へ
-      { const k = S.cur ? pr(p, .35, .95, ease.inOutCubic) : 1 - pr(p, .5, .95, ease.inOutCubic), kk = p > 20 ? S.cur : k, s0 = HA[3] / HB[3]; hw.style.transform = `translate(${((HA[0] - HB[0]) * (1 - kk)).toFixed(2)}px, ${((HA[1] - HB[1]) * (1 - kk)).toFixed(2)}px) scale(${lerp(s0, 1, kk).toFixed(3)})`; }
+      // 「気温」は、見出しから最初の文へ
+      { const k = S.cur ? pr(p, .35, .95, ease.inOutCubic) : 1 - pr(p, .5, .95, ease.inOutCubic), kk = p > 20 ? S.cur : k, s0 = nar ? .8 : 14 / 23; hw.style.transform = `translate(${((HA[0] - HB[0]) * (1 - kk)).toFixed(2)}px, ${((HA[1] + HA[3] / 2 - HB[1] - HB[3] / 2) * (1 - kk)).toFixed(2)}px) scale(${lerp(s0, 1, kk).toFixed(3)})`; }
       // つなぎの言葉：その行の言葉が着いたら、1字ずつ書かれる
-      words.forEach((l, i) => { const t0 = .35 + i * .6 + 1.05; l.forEach((e, k) => { e.style.opacity = p > 20 ? S.cur : S.cur ? pr(p, t0 + k * .026, .22) : 1 - pr(p, 0, .3); }); });
+      words.forEach((l, i) => { const t0 = nar ? 2.1 + i * .5 : .35 + i * .6 + 1.05; l.forEach((e, k) => { e.style.opacity = p > 20 ? S.cur : S.cur ? pr(p, t0 + k * .026, .22) : 1 - pr(p, 0, .3); }); });
     };
   }, { seq:[[3, 1]], still:12 }),
 };
+
+Object.assign(IT.table, {
+  recipe:[['画面', '左に題（50px）と表、右に雪をかぶった山小屋。手紙では、下から積もった雪がそのまま白い便箋になる'], ['記録表', '4行4列。左から610pxの幅に、日付・気温・雪の深さ・来たものを並べ、各ますの下に線を1本引く'], ['手紙', '同じ16の言葉を、4つの文の中に置く。文は23px、行の高さは1.95倍'], ['書体', '記録はゴシックの太字26px、つなぎの言葉は明朝23px。どれが記録で、どれが後から足した言葉かが分かる'], ['色', '空 #bfdbe8、雪 #f8fbfc、文字は紺 #17324a。手紙の中の記録だけ、椿の赤 #c11e38'], ['移る', '3秒から、1行目の4つ、2行目の4つの順。1行0.6秒ずつ遅らせ、1つを0.95秒で運ぶ'], ['罫線', 'ますの下の線が、言葉と一緒に動いて短くなり、赤い下線になる'], ['言葉を足す', '記録が着いた行から、つなぎの言葉を1字0.026秒ずつ出す'], ['雪', '2.8秒かけて、小屋の足もとから屋根の近くまで積もる。煙突と煙だけが残る']],
+  reduce:'手紙になった1枚で止めます。「記録表」を押すと、動きなしで表にもどります。',
+  prompt:`山小屋で冬を越した人の記録表が、そのまま手紙に変わる画面を作ってください。HTML・CSS・JavaScript・Canvas だけで作ります。
+・主役：4行4列の記録の、16の言葉。表の中の言葉と、手紙の中の言葉は、同じ1つの部品として動かす。
+・記録：12月3日／−4℃／18cm／郵便屋さん、12月19日／−11℃／96cm／だれも来ない、1月8日／−17℃／2m10cm／きつね、2月2日／−9℃／1m74cm／あなた。見出しは、日付・気温・雪の深さ・来たもの。
+・記録表の画面：左上に題「山小屋の冬番」を明朝50px。その下に幅610pxの表を置き、ますの下だけに細い線を引く（縦の線は引かない）。右に、丸太の壁と、明かりのついた窓と、雪をのせた屋根の小屋を立てる。
+・手紙の画面：雪が画面の上から3割の高さまで積もり、その白い面が便箋になる。小屋は煙突と煙だけが見える。16の言葉を、4つの文の中に置く（例「12月3日、朝の気温は −4℃。庭の雪はまだ 18cm で、郵便屋さん が、今年さいごの手紙を届けてくれました。」）。
+・文字：記録はゴシックの太字26px、つなぎの言葉は明朝23px、行の高さ1.95倍。
+・色：空 #bfdbe8、雪 #f8fbfc、文字は紺 #17324a、手紙の中の記録だけ赤 #c11e38。
+・動き：3秒で始める。1行目の4つの言葉から、行ごとに0.6秒ずつ遅らせ、1つを0.95秒で、表のますから文の中へ運ぶ。ますの下の線は、言葉と一緒に動いて、赤い下線になる。
+・言葉が着いた行から、つなぎの言葉を1字ずつ（0.026秒おき）出す。同時に、雪が2.8秒かけて積もる。
+・場所は、表と手紙の2つの組み方を見えない所に作って測る。画面の幅が変わっても、測り直す。
+・操作：右上の「記録表／手紙」のボタンで、いつでも行き来できる。
+・スマホ：手紙のほうが長くなるので、下の行から先に動かして、道をあける。小屋は表の下に置く。
+・読み上げ用に、本物の table と p を置く。ボタンは button と aria-pressed。動きを減らす設定では、手紙で止める。
+・入れない物：表と手紙を別々に作って、すっと入れかえること。記録に無い数字を手紙に足すこと。`,
+  code:`// 同じ言葉を、表と手紙の2つの組み方で置いて、場所を測る（見えない所で）
+const 場所 = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+const 表 = [...document.querySelectorAll('.表 td')].map(場所);
+const 文 = [...document.querySelectorAll('.手紙 em')].map(場所);
+
+// 見せるのは、1つずつの言葉だけ。測った2つの場所の間を運ぶ
+言葉.forEach((e, i) => {
+  const 行 = Math.floor(i / 4), 比 = 文[i].height / 表[i].height;
+  e.animate([
+    { transform:\`translate(\${表[i].x}px, \${表[i].y}px)\`, color:'#17324a' },
+    { transform:\`translate(\${文[i].x}px, \${文[i].y}px) scale(\${比})\`, color:'#c11e38' },
+  ], { duration:950, delay:行 * 600 + (i % 4) * 100, easing:'cubic-bezier(.65, 0, .35, 1)', fill:'both' });
+});`,
+});
 
 /* ---------- 黒板 ---------- 「水・雲・雨・川」の4字だけを消さずに残す。理科では横の行の頭、国語では縦の行の頭になる */
 IT.board = { name:'消さずに残した4字が、理科の横書きから、国語の縦書きへ移る', en:'Same Four Words, Two Lessons', h:580, wide:true, tags:['横書きと縦書き', 'チョーク', '手書き', '同じ言葉'],
