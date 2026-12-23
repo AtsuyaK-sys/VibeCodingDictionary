@@ -573,21 +573,21 @@ IT.shoe = { name:'靴工房：6枚の部品が1足になり、縫い糸がボタ
     <div class="tx"><p class="nm">よこいと靴店</p><p class="ld">足を測って、革を裁って、縫う。<br>できあがりまで、およそ九十日。</p><p class="sl"><label>部品<input type="range" min="0" max="1" step="0.005" value="0" aria-label="部品から一足まで、組み立てを動かす">一足</label></p></div>
     ${['甲', '舌', 'つま先', '羽根', 'かかと側', '底'].map(s => `<i class="lb" aria-hidden="true">${s}</i>`).join('')}
     <button type="button" aria-expanded="false"><span>足を測りに行く</span></button>`, (S) => {
-    const { w, h, dpr:D, nar, $, $$, ui } = S, K = nar ? w / 288 * .435 : min(w / 950, 1.12), O = nar ? [w * .5, h * .655] : [w * .635, h * .80], C = { mat:'#1d4a41', line:'#3a6a5f', hi:'#f3e4c8', red:'#ff6a45' };
+    const { w, h, dpr:D, nar, $, $$ } = S, K = nar ? w / 288 * .435 : min(w / 950, 1.12), O = nar ? [w * .5, h * .655] : [w * .635, h * .775], C = { mat:'#1d4a41', line:'#3a6a5f', hi:'#f3e4c8', red:'#ff6a45' };
     /* 部品の形（つま先が左。地面が y＝0）。seam：前もって入っている縫い目 */
     const PT = [
-      { k:'甲', c:'#b8652f', at:nar ? [.27, .385] : [.485, .30], r:.14, m:[-84, -100], d:'M-190 -116C-134 -124 -92 -146 -46 -184C-14 -150 24 -90 44 -38L-166 -38C-158 -70 -166 -96 -190 -116Z', seam:[] },
-      { k:'舌', c:'#7b3b1e', at:nar ? [.50, .555] : [.655, .545], r:1.0, m:[2, -206], d:'M-66 -166L20 -262C36 -276 62 -270 66 -250L58 -196L-18 -140Z', seam:['M-46 -164L26 -248C36 -258 52 -256 54 -246L47 -200'] },
-      { k:'つま先', c:'#8f441f', at:nar ? [.17, .565] : [.375, .655], r:-.42, m:[-236, -76], d:'M-300 -38C-308 -78 -280 -102 -226 -111C-208 -114 -194 -116 -182 -118C-158 -98 -148 -68 -156 -38Z', seam:['M-190 -110C-170 -92 -160 -66 -166 -42', 'M-197 -109C-177 -90 -168 -66 -174 -42'] },
-      { k:'羽根', c:'#a85527', at:nar ? [.70, .345] : [.715, .225], r:-.2, m:[18, -136], d:'M-88 -152L38 -246C58 -250 80 -244 98 -236C118 -170 124 -100 118 -38L22 -38C2 -84 -42 -110 -88 -124C-98 -132 -98 -144 -88 -152Z', seam:['M-80 -146L42 -236C58 -240 74 -236 90 -229', 'M-84 -132C-36 -114 10 -86 30 -42'], eye:true },
-      { k:'かかと側', c:'#b8652f', at:nar ? [.76, .56] : [.905, .54], r:.26, m:[186, -134], d:'M80 -240C130 -220 204 -214 258 -230C268 -232 274 -222 272 -210C264 -150 272 -90 292 -38L92 -38C106 -100 102 -176 80 -240Z', seam:['M92 -228C140 -210 204 -204 262 -218', 'M218 -214C200 -160 206 -92 222 -40', 'M104 -196C112 -140 110 -84 104 -42'] },
-      { k:'底', c:'#3b2116', at:nar ? [.5, .705] : [.60, .87], r:.05, m:[0, -22], d:'M-308 -42C-310 -20 -284 -13 -240 -13C-120 -13 -30 -20 60 -27C110 -31 150 -31 168 -31L168 0L294 0L300 -42C200 -48 -200 -46 -308 -42Z', seam:[], sole:true } ];
-    const ORD = [1, 2, 3, 4, 5], Z = [1, 0, 2, 3, 4, 5].map(i => i);           // 合わせる順と、重ねる順（舌がいちばん奥）
-    const LZ = [1, 0, 2, 4, 3, 5]; void Z;
+      { k:'甲', c:'#b8652f', at:nar ? [.27, .385] : [.415, .27], r:.14, m:[-84, -100], d:'M-190 -116C-134 -124 -92 -146 -46 -184C-14 -150 24 -90 44 -38L-166 -38C-158 -70 -166 -96 -190 -116Z', seam:[] },
+      { k:'舌', c:'#7b3b1e', at:nar ? [.47, .535] : [.605, .555], r:1.0, m:[2, -206], d:'M-66 -166L20 -262C36 -276 62 -270 66 -250L58 -196L-18 -140Z', seam:['M-46 -164L26 -248C36 -258 52 -256 54 -246L47 -200'] },
+      { k:'つま先', c:'#8f441f', at:nar ? [.17, .565] : [.375, .60], r:-.42, m:[-236, -76], d:'M-300 -38C-308 -78 -280 -102 -226 -111C-208 -114 -194 -116 -182 -118C-158 -98 -148 -68 -156 -38Z', seam:['M-190 -110C-170 -92 -160 -66 -166 -42', 'M-197 -109C-177 -90 -168 -66 -174 -42'] },
+      { k:'羽根', c:'#a85527', at:nar ? [.70, .345] : [.645, .235], r:-.2, m:[18, -136], d:'M-88 -152L38 -246C58 -250 80 -244 98 -236C118 -170 124 -100 118 -38L22 -38C2 -84 -42 -110 -88 -124C-98 -132 -98 -144 -88 -152Z', seam:['M-80 -146L42 -236C58 -240 74 -236 90 -229', 'M-84 -132C-36 -114 10 -86 30 -42'], eye:true },
+      { k:'かかと側', c:'#b8652f', at:nar ? [.78, .565] : [.877, .54], r:.12, m:[186, -134], d:'M80 -240C130 -220 204 -214 258 -230C268 -232 274 -222 272 -210C264 -150 272 -90 292 -38L92 -38C106 -100 102 -176 80 -240Z', seam:['M92 -228C140 -210 204 -204 262 -218', 'M218 -214C200 -160 206 -92 222 -40', 'M104 -196C112 -140 110 -84 104 -42'] },
+      { k:'底', c:'#3b2116', at:nar ? [.5, .725] : [.56, .885], r:.04, m:[0, -22], d:'M-308 -42C-310 -20 -284 -13 -240 -13C-120 -13 -30 -20 60 -27C110 -31 150 -31 168 -31L168 0L294 0L300 -42C200 -48 -200 -46 -308 -42Z', seam:[], sole:true } ];
+    const ORD = [1, 2, 3, 4, 5];           // 合わせる順。下の LZ は重ねる順（舌がいちばん奥）
+    const LZ = [1, 0, 2, 4, 3, 5];
     /* 革：地の色に、しぼ（細かいでこぼこ）と、切り口の明るい線 */
     const PAD = 16, art = PT.map((p, i) => { const W = p.sole ? 640 : 300, H = p.sole ? 90 : 300, P2 = new Path2D(p.d), spr = (glow) => sheet((W + PAD * 2) * K, (H + PAD * 2) * K, D, (g) => { g.scale(K, K); g.translate(W / 2 + PAD - p.m[0], H / 2 + PAD - p.m[1]);
         if (glow){ g.shadowColor = 'rgba(4,20,16,.62)'; g.shadowBlur = 13 * D * K; g.shadowOffsetX = 5 * D * K; g.shadowOffsetY = 9 * D * K; g.fillStyle = '#000'; g.fill(P2); g.globalCompositeOperation = 'destination-out'; g.shadowColor = 'transparent'; g.fill(P2); return; }
-        g.fillStyle = p.c; g.fill(P2); g.save(); g.clip(P2); const r = rng(40 + i), x0 = p.m[0] - W / 2, y0 = p.m[1] - H / 2; for (let n = 0; n < W * H / 9; n++){ const x = x0 + r() * W, y = y0 + r() * H, a = .6 + r() * 1.7; g.fillStyle = r() < .55 ? `rgba(40,12,0,${.16 * r()})` : `rgba(255,214,160,${.17 * r()})`; g.beginPath(); g.ellipse(x, y, a * 1.5, a, r() * 3, 0, TAU); g.fill(); }
+        g.fillStyle = p.c; g.fill(P2); g.save(); g.clip(P2); const r = rng(40 + i), x0 = p.m[0] - W / 2, y0 = p.m[1] - H / 2; for (let n = 0; n < W * H / 7; n++){ const x = x0 + r() * W, y = y0 + r() * H, a = .4 + r() * .9; g.fillStyle = r() < .55 ? `rgba(40,12,0,${.13 * r()})` : `rgba(255,214,160,${.12 * r()})`; g.beginPath(); g.ellipse(x, y, a * 1.5, a, r() * 3, 0, TAU); g.fill(); }
         for (let n = 0; n < 5; n++){ const x = x0 + r() * W, y = y0 + r() * H, G = g.createRadialGradient(x, y, 0, x, y, 90); G.addColorStop(0, `rgba(${n % 2 ? '255,200,140' : '40,10,0'},.13)`); G.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = G; g.fillRect(x0, y0, W, H); }
         if (p.sole){ g.fillStyle = '#9a6a42'; g.beginPath(); g.moveTo(-310, -44); g.bezierCurveTo(-200, -48, 200, -50, 302, -44); g.lineTo(302, -35); g.bezierCurveTo(200, -40, -200, -38, -310, -34); g.fill(); g.strokeStyle = 'rgba(210,150,100,.35)'; g.lineWidth = 1.2; for (const y of [-21, -11]){ g.beginPath(); g.moveTo(168, y); g.lineTo(297, y); g.stroke(); } }
         g.strokeStyle = 'rgba(255,214,160,.55)'; g.lineWidth = 3; g.stroke(P2); g.restore(); g.strokeStyle = 'rgba(30,8,0,.5)'; g.lineWidth = 1; g.stroke(P2);
@@ -595,16 +595,16 @@ IT.shoe = { name:'靴工房：6枚の部品が1足になり、縫い糸がボタ
         if (p.eye) for (let n = 0; n < 5; n++){ const x = lerp(-66, 34, n / 4), y = lerp(-146, -222, n / 4); g.fillStyle = '#d9b26a'; g.beginPath(); g.arc(x, y, 6.4, 0, TAU); g.fill(); g.fillStyle = '#1b0c06'; g.beginPath(); g.arc(x, y, 3.4, 0, TAU); g.fill(); } });
       return { img:spr(false), sh:spr(true), W, H }; });
     /* 組み上がった時だけの立体感：上から光が当たり、下がかげる */
-    const upper = new Path2D(PT[0].d), vol = sheet(660 * K, 320 * K, D, (g) => { g.scale(K, K); g.translate(330, 290); g.save(); const all = new Path2D(); [0, 2, 3, 4].forEach(i => all.addPath(new Path2D(PT[i].d))); g.clip(all); const G = g.createLinearGradient(0, -240, 0, -38); G.addColorStop(0, 'rgba(255,226,180,.20)'); G.addColorStop(.45, 'rgba(255,226,180,0)'); G.addColorStop(.62, 'rgba(30,6,0,0)'); G.addColorStop(1, 'rgba(24,4,0,.62)'); g.fillStyle = G; g.fillRect(-330, -290, 660, 320);
-      for (const [x, y, a, b, r, k] of [[-248, -92, 46, 13, -.42, .75], [-112, -128, 60, 12, -.40, .5], [166, -186, 80, 14, .06, .38], [246, -134, 12, 60, .06, .42], [66, -190, 12, 44, -.1, .3]]){ g.save(); g.translate(x, y); g.rotate(r); g.scale(a, b); const R = g.createRadialGradient(0, 0, 0, 0, 0, 1); R.addColorStop(0, `rgba(255,236,206,${k})`); R.addColorStop(1, 'rgba(255,236,206,0)'); g.fillStyle = R; g.fillRect(-1, -1, 2, 2); g.restore(); } g.restore(); }); void upper;
+    const vol = sheet(660 * K, 320 * K, D, (g) => { g.scale(K, K); g.translate(330, 290); g.save(); const all = new Path2D(); [0, 2, 3, 4].forEach(i => all.addPath(new Path2D(PT[i].d))); g.clip(all); const G = g.createLinearGradient(0, -240, 0, -38); G.addColorStop(0, 'rgba(255,226,180,.20)'); G.addColorStop(.45, 'rgba(255,226,180,0)'); G.addColorStop(.62, 'rgba(30,6,0,0)'); G.addColorStop(1, 'rgba(24,4,0,.62)'); g.fillStyle = G; g.fillRect(-330, -290, 660, 320);
+      for (const [x, y, a, b, r, k] of [[-248, -92, 46, 13, -.42, .75], [-112, -128, 60, 12, -.40, .5], [166, -186, 80, 14, .06, .38], [246, -134, 12, 60, .06, .42], [66, -190, 12, 44, -.1, .3]]){ g.save(); g.translate(x, y); g.rotate(r); g.scale(a, b); const R = g.createRadialGradient(0, 0, 0, 0, 0, 1); R.addColorStop(0, `rgba(255,236,206,${k})`); R.addColorStop(1, 'rgba(255,236,206,0)'); g.fillStyle = R; g.fillRect(-1, -1, 2, 2); g.restore(); } g.restore(); });
     /* 作業台：カッティングマット */
     const bg = sheet(w, h, D, (g) => { g.fillStyle = C.mat; g.fillRect(0, 0, w, h); const q = nar ? 24 : 38; for (let i = 0; i * q < max(w, h); i++){ g.strokeStyle = i % 5 ? 'rgba(130,190,170,.13)' : 'rgba(150,205,185,.30)'; g.lineWidth = 1; g.beginPath(); g.moveTo(i * q + .5, 0); g.lineTo(i * q + .5, h); g.moveTo(0, i * q + .5); g.lineTo(w, i * q + .5); g.stroke(); } const r = rng(3); for (let i = 0; i < 26; i++){ const x = r() * w, y = r() * h, a = r() * 3, l = 20 + r() * 120; g.strokeStyle = `rgba(8,34,28,${.25 * r()})`; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + cos(a) * l, y + sin(a) * l); g.stroke(); } });
     /* 走る糸：靴のふちを左から右へ縫い、宙をわたって、ボタンの枠を1周する */
     const btn = $('button'), num = $('.big b'), un = $('.big span'), sl = $('input'), lbs = $$('.lb'), tx = $('.tx');
     const TR = []; let L1 = 0, L2 = 0, LEN = 0; const lay = () => { TR.length = 0; const add = (x, y) => { const p = TR[TR.length - 1], l = p ? p[2] + hypot(x - p[0], y - p[1]) : 0; TR.push([x, y, l]); }, sx = (x) => O[0] + x * K, sy = (y) => O[1] + y * K; for (let i = 0; i <= 60; i++){ const u = i / 60; add(sx(lerp(-298, 296, u)), sy(-41 - 5.4 * sin(PI * u))); } L1 = TR[TR.length - 1][2];
-      const bx = btn.offsetLeft, by = btn.offsetTop, bw = btn.offsetWidth, bh = btn.offsetHeight, m = 6, a = TR[TR.length - 1], e = [bx + bw - m, by + m]; const c1 = nar ? [a[0] + 30, a[1] + 6] : [a[0] + 70, a[1] - 10], c2 = nar ? [e[0] + 14, e[1] - 34] : [e[0] + 46, e[1] - 26]; for (let i = 1; i <= 26; i++){ const u = i / 26, v = 1 - u; add(v * v * v * a[0] + 3 * v * v * u * c1[0] + 3 * v * u * u * c2[0] + u * u * u * e[0], v * v * v * a[1] + 3 * v * v * u * c1[1] + 3 * v * u * u * c2[1] + u * u * u * e[1]); } L2 = TR[TR.length - 1][2]; for (const [x, y] of [[bx + m, by + m], [bx + m, by + bh - m], [bx + bw - m, by + bh - m], [bx + bw - m, by + m]]){ const p = TR[TR.length - 1], n = 10; for (let i = 1; i <= n; i++) add(lerp(p[0], x, i / n), lerp(p[1], y, i / n)); } LEN = TR[TR.length - 1][2]; }; lay();
+      const bx = btn.offsetLeft, by = btn.offsetTop, bw = btn.offsetWidth, bh = btn.offsetHeight, m = 6, a = TR[TR.length - 1], e = [bx + bw - m, by + m]; const c1 = nar ? [a[0] + 12, a[1] + 6] : [a[0] + 70, a[1] - 10], c2 = nar ? [e[0] + 8, e[1] - 34] : [e[0] + 46, e[1] - 26]; for (let i = 1; i <= 26; i++){ const u = i / 26, v = 1 - u; add(v * v * v * a[0] + 3 * v * v * u * c1[0] + 3 * v * u * u * c2[0] + u * u * u * e[0], v * v * v * a[1] + 3 * v * v * u * c1[1] + 3 * v * u * u * c2[1] + u * u * u * e[1]); } L2 = TR[TR.length - 1][2]; for (const [x, y] of [[bx + m, by + m], [bx + m, by + bh - m], [bx + bw - m, by + bh - m], [bx + bw - m, by + m]]){ const p = TR[TR.length - 1], n = 10; for (let i = 1; i <= n; i++) add(lerp(p[0], x, i / n), lerp(p[1], y, i / n)); } LEN = TR[TR.length - 1][2]; }; lay();
     const thread = (g, l) => { if (l <= 0) return; const run = (a, b, dash) => { if (l <= a) return; const e = min(b, l); g.beginPath(); let on = false, q = null; for (const p of TR){ if (p[2] < a - .01) continue; if (p[2] > e){ if (q){ const f = (e - q[2]) / (p[2] - q[2] || 1); g.lineTo(lerp(q[0], p[0], f), lerp(q[1], p[1], f)); } break; } on ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); on = true; q = p; } g.setLineDash(dash); g.stroke(); g.setLineDash([]); }; const ds = nar ? [5, 3.5] : [9, 5]; g.lineCap = 'round'; g.save(); g.strokeStyle = 'rgba(0,16,10,.45)'; g.lineWidth = nar ? 2 : 3; g.translate(1, 2); run(0, L1, ds); run(L1, L2, []); run(L2, LEN, ds); g.restore(); g.strokeStyle = C.red; g.lineWidth = nar ? 1.8 : 2.8; run(0, L1, ds); run(L1, L2, []); run(L2, LEN, ds);
-      if (l < LEN - .5){ let i = 1; while (i < TR.length - 1 && TR[i][2] < l) i++; const a = TR[i - 1], b = TR[i], f = (l - a[2]) / (b[2] - a[2] || 1), x = lerp(a[0], b[0], f), y = lerp(a[1], b[1], f), th = atan2(b[1] - a[1], b[0] - a[0]) - (l < L1 ? .18 * abs(sin(l * .12)) : 0), n = nar ? 26 : 46; g.save(); g.translate(x, y); g.rotate(th); g.strokeStyle = 'rgba(0,16,10,.4)'; g.lineWidth = 4; g.beginPath(); g.moveTo(2, 5); g.lineTo(n, 5); g.stroke(); g.fillStyle = '#eef2ee'; g.beginPath(); g.moveTo(-3, -2.4); g.lineTo(n * .5, -2); g.lineTo(n, 0); g.lineTo(n * .5, 2); g.lineTo(-3, 2.4); g.fill(); g.fillStyle = '#51605a'; g.fillRect(0, -.8, 7, 1.6); g.restore(); } };
+      if (l < LEN - .5){ let i = 1; while (i < TR.length - 1 && TR[i][2] < l) i++; const a = TR[i - 1], b = TR[i], f = (l - a[2]) / (b[2] - a[2] || 1), x = lerp(a[0], b[0], f), y = lerp(a[1], b[1], f), th = atan2(b[1] - a[1], b[0] - a[0]) - (l < L1 ? .18 * abs(sin(l * .12)) : 0), n = nar ? 34 : 66; g.save(); g.translate(x, y); g.rotate(th); g.strokeStyle = 'rgba(0,16,10,.4)'; g.lineWidth = 4; g.beginPath(); g.moveTo(2, 5); g.lineTo(n, 5); g.stroke(); g.fillStyle = '#eef2ee'; g.beginPath(); g.moveTo(-3, -2.4); g.lineTo(n * .5, -2); g.lineTo(n, 0); g.lineTo(n * .5, 2); g.lineTo(-3, 2.4); g.fill(); g.fillStyle = '#51605a'; g.fillRect(0, -.8, 7, 1.6); g.restore(); } };
     const Mt = (t) => track([[.7, 0], [3.9, .7, ease.linear], [4.05, .7], [6.1, 1, ease.inOutSine]], t); let man = false, M = 0, was = -1, hit = -9, opn = false;
     sl.oninput = () => { S.skip(); man = true; M = +sl.value; if (S.rm) hit = -9; S.redraw(); };
     btn.onclick = () => { S.skip(); opn = !opn; btn.setAttribute('aria-expanded', opn); btn.firstElementChild.textContent = opn ? '採寸 土・日 10–16時' : '足を測りに行く'; };
@@ -618,8 +618,40 @@ IT.shoe = { name:'靴工房：6枚の部品が1足になり、縫い糸がボタ
       if (fin > 0){ g.save(); g.globalAlpha = fin; g.drawImage(vol, O[0] - 330 * K, O[1] - 290 * K, 660 * K, 320 * K); g.translate(O[0], O[1]); g.scale(K, K); g.lineCap = 'round'; for (const [c, lw] of [['#160a05', 7.4], ['#f3e0bd', 4.6]]){ g.strokeStyle = c; g.lineWidth = lw; for (let n = 0; n < 5; n++){ const x = lerp(-66, 34, n / 4), y = lerp(-146, -222, n / 4); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x - 10, y - 14, x - 28, y - 12); g.stroke(); } g.beginPath(); g.moveTo(24, -230); g.bezierCurveTo(-20, -290, -66, -262, 20, -232); g.moveTo(24, -230); g.bezierCurveTo(60, -286, 104, -262, 28, -230); g.moveTo(22, -230); g.quadraticCurveTo(-4, -214, -20, -188); g.moveTo(26, -230); g.quadraticCurveTo(44, -206, 40, -182); g.stroke(); } g.restore(); }
       thread(g, LEN * clamp((M - .7) / .3));
       lbs.forEach((e, i) => { const p = pos[i], o = 1 - sm(0, .1, p.k); e.style.opacity = o; const dy = (i === 5 ? 34 : [80, 70, 72, 116, 118][i]) * K + 4; put(e, p.x, p.y + dy, o, 'translate(-50%, 0)'); });
-      const b = clamp((M - .7) / .3 * LEN - L2) / 1; btn.style.color = b > 0 ? '' : 'transparent'; const c = pr(t, 4.2, .7); tx.style.opacity = c; tx.style.visibility = c > 0 ? 'visible' : 'hidden'; }; void ui;
+      const b = clamp((M - .7) / .3 * LEN - L2) / 1; btn.classList.toggle('on', b > 0); const c = pr(t, 4.2, .7); tx.style.opacity = c; tx.style.visibility = c > 0 ? 'visible' : 'hidden'; };
   }) };
+
+Object.assign(IT.shoe, {
+  desc:'作業台に、靴の部品が6枚ばらばらに置かれています。1枚合わさるたびに左の大きな数字が 6、5、4 とへり、全部そろうと「6枚」が「1足」に変わります。ひもが結ばれると、朱色の糸が靴のふちを縫い、そのまま宙をわたってボタンの枠を縫い上げます。目は、数字から靴へ、靴から糸へ、糸から押す所へ運ばれます。つまみを動かすと、組み立てを自分の手で行き来できます。注文靴・かばん・家具など、部品から作る店に向きます。',
+  recipe:[['画面の割合', '左の約3割に数字と文、右の約7割に靴。靴の長さは画面の幅の約64%'], ['文字の比', '数字は約320px（欧文の斜体）、「枚」58px、店の名前24px、本文14px（どれも明朝の仲間）。数字は本文の約23倍'], ['合わせる時間', '0.7〜3.9秒に5回。1回0.64秒で、はじめと終わりがゆっくり'], ['合わせる順', '甲と舌 → つま先 → 羽根 → かかと側 → 底'], ['糸', '4.05〜6.1秒。靴のふち → 宙 → ボタンの枠1周を、1本の線でつなぐ。太さ2.8px、縫い目9px・すき間5px'], ['つまみ', '0〜0.7が部品の合わさり、0.7〜1が糸。時間の動きも、同じ1つの数で動かす'], ['色', '作業台 #1d4a41、革 #b8652f・#8f441f、文字 #f3e4c8、糸 #ff6a45']],
+  reduce:'靴とボタンの枠を縫い終わった1枚で止めます。つまみで、部品までもどせます。',
+  prompt:`注文靴の工房のサイトの、最初の画面を作ってください。靴の部品6枚が合わさって1足になり、最後に縫い糸がボタンの枠を縫う演出です。靴は Canvas の図形で、真横から見た形に描きます。
+
+・画面の組み方：背景は深い緑のカッティングマット（うすい方眼の線）。左の約3割に、とても大きな数字と短い文。右の約7割に靴。右下に、枠だけのボタン「足を測りに行く」。
+・文字：数字は欧文の明朝の斜体で約320px。横に「枚」58px。店の名前24px、本文14pxは明朝。数字と本文の差を20倍以上にして、数字を絵の一部にする。
+・色：台 #1d4a41、革 #b8652f と #8f441f、文字 #f3e4c8。朱色 #ff6a45 は、走る糸とつまみだけに使う。
+・部品：甲・舌・つま先・羽根（ひもの穴5つ）・かかと側・底。革には細かいしぼと明るい切り口、白い縫い目を付ける。はじめは平らに並べ、少しずつ回しておく。1枚ずつ小さな名前を添える。
+・動き：0.7秒から0.64秒ごとに、甲と舌 → つま先 → 羽根 → かかと側 → 底の順に合わせる。動く間は少し持ち上げ、影を遠くする。1枚合わさるたびに数字を1つへらし、最後に「6枚」が「1足」になる。
+・そろったら、上からの光と下のかげりを重ねて、平らな絵を立体に見せ、ひもを結ぶ。
+・4秒から、針の付いた朱色の糸が、靴のふちを左から右へ縫う。かかとから宙をわたり、右下のボタンの枠を1周して6.1秒で止まる。糸は最後まで1本の線でつなげる。
+・「部品 ― 一足」のつまみ（本物の input range）を置き、組み立てを行き来できるようにする。数字もいっしょに変える。
+・スマホ：数字を左上、店の名前を右上に縦書き、靴を中央、ボタンをいちばん下に幅いっぱいで置く。
+・動きを減らす設定では、縫い終わった1枚を最初から出す。
+・入れない物：光る枠のボタン、部品がくるくる回りながら飛ぶ動き、実在の靴の形や商品名。`,
+  code:`// 動きを全部、1つの数 m（0〜1）で決めておくと、時間でも、つまみでも動かせる
+function draw(m) {
+  let left = 6;
+  parts.forEach((p, i) => {
+    const k = ease(clamp((m - p.order * .14) / .126));   // 0〜0.7 で順に合わさる
+    if (p.order >= 0 && k > .99) left--;
+    drawPart(p, lerp(p.from, p.to, k), p.turn * (1 - k));
+  });
+  number.textContent = left;
+  unit.textContent = left === 1 ? '足' : '枚';
+  drawThread(total * clamp((m - .7) / .3));              // 靴のふち→宙→ボタンの枠
+}
+slider.oninput = () => draw(+slider.value);` });
+NOTE.shoe = { verify:'店の名前・日数・採寸の時間は架空です。部品の分け方と合わせる順は、見て分かるように少なくした物で、本物の靴はもっと多くの部品と手順で作ります。' };
 
 const pick = (...k) => k.filter(x => IT[x]).map(x => IT[x]);
 TABS.push({ id:'hero', label:'最初の画面', icon:'▣',
