@@ -24,6 +24,12 @@ float softbox(vec3 p, vec3 d, vec3 c, vec3 n, vec3 u, vec2 s, float f){ float k 
 `;
 // 画面いっぱいの1枚の絵（背景）。frag には varying vec2 u（-1〜1）が使える
 const backdrop = (S, frag, U = {}) => { const { T } = S, m = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ depthTest:false, depthWrite:false, uniforms:{ uA:{ value:S.asp }, ...U }, vertexShader:'varying vec2 u; void main(){ u = position.xy; gl_Position = vec4(position.xy, .999, 1.); }', fragmentShader:'varying vec2 u; uniform float uA;' + frag })); m.frustumCulled = false; m.renderOrder = -10; S.scene.add(m); return m; };
+// 透ける物のための2枚の下絵：背景だけの絵（B）と、光が通る厚さ（K：裏面までの距離 − 表面までの距離 の合計）
+const seeThrough = (S, meshes, mid) => { const { T, G, cam, cv } = S, w = cv.width, h = cv.height, B = new T.WebGLRenderTarget(w, h, { type:T.HalfFloatType, generateMipmaps:true, minFilter:T.LinearMipmapLinearFilter, samples:0 }), K = new T.WebGLRenderTarget(w, h, { type:T.HalfFloatType, depthBuffer:false });
+  const thick = new T.ShaderMaterial({ side:T.DoubleSide, transparent:true, depthTest:false, depthWrite:false, blending:T.CustomBlending, blendEquation:T.AddEquation, blendSrc:T.OneFactor, blendDst:T.OneFactor, vertexShader:'varying vec3 v; void main(){ vec4 q = modelViewMatrix * vec4(position, 1.); v = q.xyz; gl_Position = projectionMatrix * q; }', fragmentShader:`varying vec3 v; void main(){ float d = length(v) - ${mid.toFixed(3)}; gl_FragColor = vec4(gl_FrontFacing ? -d : d, 0., 0., 1.); }` });
+  S.offs.push(() => { B.dispose(); K.dispose(); thick.dispose(); });
+  const pass = () => { const r = G.r, hid = S.scene.children.filter(o => o.visible && !meshes.includes(o)), tm = r.toneMapping; r.toneMapping = T.NoToneMapping; r.setScissorTest(false); r.setClearColor(0, 0); meshes.forEach(m => m.visible = false); r.setRenderTarget(B); r.clear(); r.render(S.scene, cam); hid.forEach(o => o.visible = false); meshes.forEach(m => m.visible = true); S.scene.overrideMaterial = thick; r.setRenderTarget(K); r.clear(); r.render(S.scene, cam); S.scene.overrideMaterial = null; hid.forEach(o => o.visible = true); r.setRenderTarget(null); r.toneMapping = tm; };
+  return { B, K, pass, res:new T.Vector2(w, h) }; };
 // 布の計算（ベルレ法）。W×H の点を、縦横・ななめ・1つ飛ばしの長さで保つ。描く側は、点の場所を絵に入れ、なめらかな曲面（B スプライン）として読む
 class Cloth {
   constructor(T, W, H, sx, sy, at){ this.W = W; this.H = H; const n = W * H; this.n = n; this.p = new Float32Array(n * 3); this.q = new Float32Array(n * 3); this.m = new Float32Array(n).fill(1); this.nr = new Float32Array(n * 3); const dx = sx / (W - 1), dy = sy / (H - 1);
