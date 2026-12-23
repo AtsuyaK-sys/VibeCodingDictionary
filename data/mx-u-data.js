@@ -229,6 +229,115 @@ costs.forEach((yen, i) => {
 const gap = (i) => easeOut((t - cutAt(i)) / .5) * (i === 4 ? 62 : 27);` });
 NOTE.bread = { verify:'店・値段・内訳は、この見本のために作った架空の数字です。本当の食パンの原価ではありません。6つの厚さの合計が360円分の長さと同じになることを、計算で確かめました。' };
 
+/* ---------- 輪ゴム ---------- 予定の杭から、本当の時刻の杭まで、輪ゴムがのびる。のびた長さが、おくれた分 */
+IT.band = { name:'二度寝の輪ゴム：4分のおくれが、教室で31分にのびる', en:'Stretched Morning', h:540, wide:true, tags:['時間', '予定と実際', 'おくれ', '架空の数字'],
+  init:(el) => data(el, 'band', 6.6, `
+    <h3><span>四分の二度寝が、</span><span>教室で三十一分。</span></h3>
+    <p class="${P}-sr">予定とのずれは、起きた時に4分、家を出た時に6分、バスに乗った時に18分、電車に乗った時に27分、教室に着いた時に31分。始業は8時25分なので、予定なら間に合い、本当は20分おくれました。架空の朝です。</p>
+    <div class="ev" aria-hidden="true">${[['起きる', '二度寝した'], ['家を出る', 'くつ下がない'], ['バス', '目の前で出た'], ['電車', 'これも次を待つ'], ['教室', '遅刻の届け']].map(([a, b]) => `<p class="n">${a}</p><p class="r"><b></b><span>${b}</span></p>`).join('')}</div>
+    <p class="big" aria-hidden="true"><b>31</b>分<small>おくれ</small></p>
+    <p class="ky" aria-hidden="true"><i class="p"></i>予定<i class="q"></i>本当</p>
+    <p class="ft">長さが、おくれた分。<span class="nb">架空の朝です。</span></p>`, (S) => {
+    const { g, w, h, nar, dpr, $, $$ } = S, hm = (a, b) => a * 60 + b, C = { bg:'#f4c5c6', ink:'#2c1518', gum:'#a80f2c' };
+    const PL = [hm(6, 50), hm(7, 25), hm(7, 34), hm(7, 53), hm(8, 14)], RE = [hm(6, 54), hm(7, 31), hm(7, 52), hm(8, 20), hm(8, 45)], DL = RE.map((v, i) => v - PL[i]), T0 = hm(6, 45);
+    const m0 = nar ? 44 : 44, k = nar ? min(3.15, (h - 262) / 124) : (w - 118) / 124, R = nar ? 7 : 14, at = (m) => m0 + (m - T0) * k, row = (i) => nar ? 14 + (w - 28) * (i + .5) / 5 : 100 + i * 78;
+    const XY = (m, i) => nar ? [row(i), at(m)] : [at(m), row(i)];
+    S.chk = { '1分の画素':k, おくれ:DL, のびた長さ:DL.map(d => d * k) };
+    const ev = $$('.ev p'), h3 = $$('h3 span'), big = $('.big'), num = $$('.r b');
+    /* 板・時刻の目もり・始業の線は、動かないので先に描く */
+    const bg = sheet(w, h, dpr, (c) => { c.fillStyle = C.bg; c.fillRect(0, 0, w, h); c.fillStyle = '#e99aa1'; { const p = at(hm(8, 25)); nar ? c.fillRect(0, p, w, h) : c.fillRect(p, 0, w, h); } c.font = `700 12px "JetBrains Mono", monospace`; c.textBaseline = 'middle';
+      for (let m = hm(6, 45); m <= hm(8, 50); m += 5){ const big = m % 30 === 0, p = at(m); if (p > (nar ? h : w) - 6) break; c.fillStyle = big ? 'rgba(44,21,24,.28)' : 'rgba(44,21,24,.5)'; if (nar){ c.fillRect(0, p - .5, big ? w : 5, 1); } else c.fillRect(p - .5, 0, 1, big ? h : 7); if (big){ c.fillStyle = C.ink; const s = floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); if (nar){ c.textAlign = 'left'; if (m < hm(8, 25)) c.fillText(s, m === hm(7, 0) ? 58 : 8, p - 9); } else { c.textAlign = 'left'; c.fillText(s, p + 6, 14); } } }
+      const p = at(hm(8, 25)); c.fillStyle = C.ink; c.font = `900 ${nar ? 12 : 13}px "Noto Sans JP", sans-serif`; if (nar){ c.fillRect(0, p - 1.5, w, 3); c.textAlign = 'left'; c.fillText('8:25 始業', 8, p + 13); } else { c.fillRect(p - 1.5, 0, 3, h); c.textAlign = 'right'; c.fillText('8:25 始業のチャイム', p - 10, 48); c.textAlign = 'left'; c.fillText('ここから、遅刻', p + 11, 48); } });
+    const sh = (x, y, r, a) => { g.fillStyle = `rgba(90,20,30,${a})`; g.beginPath(); g.ellipse(x + r * .5, y + r * .62, r * 1.05, r, .5, 0, TAU); g.fill(); };
+    const pegP = (x, y, s) => { g.save(); g.translate(x, y); g.scale(s, s); g.lineWidth = R * .34; g.strokeStyle = C.ink; g.fillStyle = C.bg; g.beginPath(); g.arc(0, 0, R * .8, 0, TAU); g.fill(); g.stroke(); g.restore(); };   // 予定：中の空いた輪
+    const pegR = (x, y) => { sh(x, y, R, .3); g.fillStyle = '#8a5429'; g.beginPath(); g.arc(x + R * .16, y + R * .2, R, 0, TAU); g.fill(); g.fillStyle = '#e2ad71'; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill(); g.strokeStyle = 'rgba(138,84,41,.6)'; g.lineWidth = 1; for (const q of [.34, .66]){ g.beginPath(); g.arc(x, y, R * q, 0, TAU); g.stroke(); } };   // 本当：木の杭
+    /* 輪ゴム：2つの杭に回した輪。のびるほど細い（太さ×長さが変わらない）。vib は、はじかれたゆれ */
+    const gum = (x0, y0, L, vib) => { const th = clamp((nar ? 3.9 : 8) * sqrt(TAU * R * 1.6 / (2 * L + TAU * R)), 2, 9), q = R + th * .3; g.save(); g.translate(x0, y0); if (nar) g.rotate(PI / 2); const path = () => { g.beginPath(); g.arc(0, 0, q, PI / 2, PI * 1.5); if (L > 2){ g.quadraticCurveTo(L / 2, -q + vib, L, -q); g.arc(L, 0, q, -PI / 2, PI / 2); g.quadraticCurveTo(L / 2, q + vib * .8, 0, q); } g.closePath(); };
+      g.save(); g.translate(nar ? 4 : 2, nar ? -2 : 5); path(); g.strokeStyle = 'rgba(90,20,30,.22)'; g.lineWidth = th; g.stroke(); g.restore(); path(); g.strokeStyle = C.gum; g.lineWidth = th; g.stroke(); path(); g.strokeStyle = 'rgba(255,190,190,.5)'; g.lineWidth = max(.7, th * .16); g.stroke(); g.restore(); };
+    const s0 = (i) => 1 + i * .95, late = (i, t) => { const a = i ? DL[i - 1] : 0; return a * pr(t, s0(i), .3, ease.inOutQuad) + (DL[i] - a) * pr(t, s0(i) + .36, .32, ease.inOutQuad); };   // まず前のおくれを受けつぎ、次に、その場のおくれを足す
+    if (!nar) for (let i = 0; i < 5; i++){ const [x, y] = XY(PL[i], i), [x2] = XY(RE[i], i); ev[i * 2].style.left = x - 12 + 'px'; ev[i * 2].style.top = y - 48 + 'px'; ev[i * 2 + 1].style.left = (i === 3 ? max(x2 + 25, at(hm(8, 25)) + 14) : x2 + 25) + 'px'; ev[i * 2 + 1].style.top = y - 17 + 'px'; }
+    else for (let i = 0; i < 5; i++){ const [x, y] = XY(PL[i], i); ev[i * 2].style.left = x + 'px'; ev[i * 2].style.top = y - 31 + 'px'; ev[i * 2 + 1].style.top = 19 + i * 21.5 + 'px'; }
+    S.draw = (t) => {
+      g.drawImage(bg, 0, 0, w, h);
+      for (let i = 0; i < 5; i++){ const [x, y] = XY(PL[i], i), a = pr(t, -.1 + i * .12, .25, ease.outBack), n = late(i, t), L = n * k, te = t - s0(i) - .68, vib = te > 0 && t < S.end ? sin(te * 34) * exp(-te * 5.5) * min(9, L * .07) : 0; if (a <= 0) continue;
+        const on = t > s0(i); if (on) gum(x, y, L, vib); pegP(x, y, a); if (on) nar ? pegR(x, y + L) : pegR(x + L, y);
+        show(ev[i * 2], clamp(a)); const r = ev[i * 2 + 1]; show(r, pr(t, s0(i) + .4, .2)); say(num[i], nar ? `＋${DL[i] - (i ? DL[i - 1] : 0)}分` : `${round(n)}分`); }
+      show(h3[0], pr(t, 1.5, .4)); show(h3[1], pr(t, 5.6, .4)); show(big, pr(t, 5.6, .25)); };
+  }) };
+
+Object.assign(IT.band, {
+  desc:'朝の支度の予定が、白い輪の杭として、ななめに並んでいます。本当の時刻の木の杭が1つずつ現れ、予定の杭から右へ離れていくと、間にかかった赤い輪ゴムがのびます。のびた長さが、そのまま「おくれた分」です。どの輪ゴムも、まず前の段のおくれを受けつぎ、一息おいてから新しいおくれの分だけもう一度のびるので、4分・6分・18分・27分・31分とふくらむようすが分かります。最後の1本だけが、始業の線をこえます。工事の遅れ・配達・開発の予定など、小さなずれが後ろで大きくなる話に向きます。',
+  recipe:[['縮尺', '幅950pxの画面で、1分＝約6.7px。上の時刻の目もりと、輪ゴムの長さは同じ縮尺'], ['予定（架空）', '6:50 起きる／7:25 家を出る／7:34 バス／7:53 電車／8:14 教室'], ['本当（架空）', '6:54／7:31／7:52／8:20／8:45。始業は8:25'], ['のび方', '1段0.95秒おき。前のおくれの分を0.3秒、0.06秒止まって、新しい分を0.32秒'], ['輪ゴム', '長くなるほど細い（8px前後→4px前後）。止まった後、約0.5秒ふるえる'], ['文字の比', '「31」は100px、題50px、途中の分28px、理由14px'], ['色', '桃 #f4c5c6、遅刻の側 #e99aa1、輪ゴム #a80f2c、杭の木 #e2ad71、文字 #2c1518']],
+  reduce:'5本ともおくれの分までのび、題と「31分」が出た1枚で止めます。',
+  prompt:`「小さな遅れが、後ろで大きくなる」ことを見せる、画面1枚の演出を作ってください。題は「四分の二度寝が、教室で三十一分。」です。
+
+・数（架空の朝）：予定は 6:50 起きる／7:25 家を出る／7:34 バス／7:53 電車／8:14 教室。本当は 6:54／7:31／7:52／8:20／8:45。始業は 8:25。画面に「架空の朝です」と書く。
+・画面：左右が時刻（6:45〜8:50）。上のはしに5分ごとの短い目もりと、30分ごとの細い縦線。8:25 に太い縦線を引き、右側をひとつ濃い桃色 #e99aa1 にして「ここから、遅刻」と書く。地の色は桃 #f4c5c6。
+・5つの出来事を、上から78pxずつ下げて並べる。左上から右下へ、ななめの列になる。空いた左下に、題を太いゴシック50pxで2行。
+・予定の杭は、中の空いた輪。本当の杭は、木の丸い杭。形を変えて、色が見分けにくい人にも分かるようにする。
+・2つの杭に、赤い輪ゴム #a80f2c を輪のまま回してかける。長さは「おくれた分 × 1分の長さ」。のびるほど細くする。
+・動きの順番：
+ 1) 0.6秒で、予定の杭が5つ出る。
+ 2) 1秒から、0.95秒おきに1段ずつ。本当の杭が予定の所に現れ、まず前の段と同じ分だけ右へ動き（0.3秒）、ほんの少し止まり、新しいおくれの分だけもう一度動く（0.32秒）。止まったら、輪ゴムが小さくふるえておさまる。
+ 3) 横に「18分　目の前で出た」のように、おくれの合計と理由を出す。
+ 4) 最後の段で「31分おくれ」を、画面でいちばん大きく（100px）出す。
+・スマホ：時刻を上から下へ取り、輪ゴムは縦にのばす。理由は右上に「＋12分 目の前で出た」と一覧にする。
+・動きを減らす設定では、全部のびた1枚を出す。
+・入れない物：棒グラフの箱、時計の絵、赤い警告の点滅。`,
+  code:`const x = (min) => left + (min - start) * perMin;     // 時刻 → 横の位置
+const late = real.map((r, i) => r - plan[i]);         // 4, 6, 18, 27, 31
+function lateNow(i, t){                               // いま何分のびているか
+  const before = i ? late[i - 1] : 0;                 // 前の段から受けつぐ分
+  return before * ease(t / .3) + (late[i] - before) * ease((t - .36) / .32);
+}
+rubberBand(x(plan[i]), rowY(i), lateNow(i, t) * perMin);` });
+NOTE.band = { verify:'時刻と理由は、この見本のために作った架空の朝です。輪ゴムの長さが、分の差と同じ割合になることを計算で確かめました。輪ゴムの太さとふるえは、それらしく見える値です。' };
+
+/* ---------- 灯台の投票 ---------- 1票＝紙1枚。積もった紙が、そのまま灯台の高さになる。多い方に灯りがつく */
+IT.vote = { name:'灯台を何色にぬる？　票の紙が積もって、灯台になる', en:'A Lighthouse of Votes', h:540, wide:true, tags:['高さ', '投票', '参加できる', '架空の数字'],
+  init:(el) => data(el, 'vote', 5.6, `
+    <h3><span>灯台を、</span><span>何色にぬる？</span></h3>
+    <p class="st" aria-live="polite"><b></b><span></span></p>
+    <p class="nt">紙1枚が、1票。<span class="nb">高さの差が、票の差です。</span><br><span class="nb">架空の町の投票です。</span></p>
+    <p class="c c0" aria-hidden="true"></p><p class="c c1" aria-hidden="true"></p>
+    <div class="b b0"><button type="button">赤に1票</button></div><div class="b b1"><button type="button">白に1票</button></div>
+    <p class="me" aria-hidden="true">あなたの1枚</p>`, (S) => {
+    const { g, w, h, nar, dpr, $, $$ } = S, C = { sky:'#8db4b8', ink:'#12283b', sea:'#17324a', red:'#cf3523', wh:'#fbf6ea', lamp:'#ffe27a' };
+    const U = nar ? 2.8 : 3.2, TW = nar ? w * .23 : 104, base = h - (nar ? 132 : 122), X = nar ? [w * .27, w * .73] : [w * .585, w * .845], sea = h - (nar ? 104 : 92), LH = nar ? 48 : 66;   // U：紙1枚の厚み（画素）
+    const N0 = [96, 91], n = [0, 0], my = [], fall = [], r = rng(8), jit = [...Array(400)].map(() => (r() - .5) * (nar ? 2 : 3)), lift = [new Spring(0, 5, .5), new Spring(0, 5, .5)], lit = [0, 0]; let lead = -1, swap = -9, last = null, meAt = -9;
+    /* 開票の順：はじめは白が先に進み、あとから赤が追いぬく。間かくは、だんだん短く */
+    const seq = []; { const q = rng(3); let a = N0[0], b = N0[1]; while (a + b){ const p = seq.length < 60 ? .4 : a / (a + b); if ((q() < p && a) || !b){ seq.push(0); a--; } else { seq.push(1); b--; } } } const tm = seq.map((_, i) => .3 + 4.3 * pow(i / (seq.length - 1), .62));
+    const btn = $$('button'), st = $('.st'), sb = $('.st b'), ss = $('.st span'), ct = [$('.c0'), $('.c1')], me = $('.me'); let k = 0;
+    btn.forEach((b, i) => { b.parentNode.style.left = X[i] + 'px'; });
+    S.chk = { '紙1枚の画素':U, 票:N0, 高さ:N0.map(v => v * U), 開票の列:[seq.filter(v => !v).length, seq.filter(v => v).length] };
+    const setup = () => { n[0] = n[1] = 0; k = 0; my.length = fall.length = 0; last = null; lead = -1; swap = -9; meAt = -9; }, all = () => { while (k < seq.length) n[seq[k++]]++; }; S.reset = setup;
+    btn.forEach((b, i) => b.onclick = () => { S.skip(); all(); fall.length = 0; n[i]++; my.push([i, n[i]]); last = [i, n[i]]; meAt = S.T; lift[i].v = S.rm ? 0 : (nar ? 260 : 360); judge(true); S.redraw(); });
+    const judge = (now) => { const v = n[0] === n[1] ? 2 : n[0] > n[1] ? 0 : 1; if (v !== lead && (now || S.T - swap > .8)){ lead = v; swap = S.T; } };
+    S.tick = (dt, t) => { while (k < seq.length && t >= tm[k]){ const s = seq[k++]; fall.push({ s, i:n[s]++, t }); lift[s].v = max(lift[s].v, 40); } while (fall.length && t - fall[0].t > .3) fall.shift(); if (t < S.end - .6) judge(false); else if (lead !== (n[0] === n[1] ? 2 : n[0] > n[1] ? 0 : 1)) judge(true); for (const l of lift) l.step(dt); for (let i = 0; i < 2; i++) lit[i] = damp(lit[i], lead === 2 || lead === i ? 1 : 0, 9, dt); };
+    const bg = sheet(w, h, dpr, (c) => { c.fillStyle = C.sky; c.fillRect(0, 0, w, h); c.fillStyle = '#a5c5c5'; for (const [x, y, a] of nar ? [[.1, .30, 70], [.62, .24, 90]] : [[.3, .20, 190], [.66, .1, 150], [.04, .56, 170]]){ c.beginPath(); c.roundRect(w * x, h * y, a, nar ? 9 : 14, 9); c.roundRect(w * x + a * .24, h * y - (nar ? 8 : 12), a * .5, nar ? 9 : 14, 9); c.fill(); }
+      c.fillStyle = C.sea; c.fillRect(0, sea, w, h); c.strokeStyle = '#2c5270'; c.lineWidth = 2; c.lineCap = 'round'; const q = rng(5); for (let i = 0; i < (nar ? 16 : 40); i++){ const x = q() * w, y = sea + 9 + q() * (h - sea - 16), l = 14 + q() * 40; c.beginPath(); c.moveTo(x, y); c.lineTo(x + l, y); c.stroke(); }
+      for (const x of X){ c.fillStyle = '#22333b'; c.beginPath(); c.moveTo(x - TW * 1.02, sea + 7); c.lineTo(x - TW * .86, base + 16); c.lineTo(x - TW * .6, base + 9); c.lineTo(x - TW * .56, base); c.lineTo(x + TW * .56, base); c.lineTo(x + TW * .66, base + 12); c.lineTo(x + TW * .9, base + 14); c.lineTo(x + TW * 1.05, sea + 7); c.fill(); c.fillStyle = '#3f555c'; c.beginPath(); c.moveTo(x - TW * .56, base); c.lineTo(x + TW * .56, base); c.lineTo(x + TW * .5, base + 7); c.lineTo(x - TW * .5, base + 7); c.fill(); } });
+    const slip = (i, x, y, j, mine) => { const c = i ? C.wh : C.red; g.fillStyle = mine ? '#1f6fd0' : c; g.fillRect(x - TW / 2 + jit[j % 400], y - U, TW, U); g.fillStyle = i ? 'rgba(70,90,96,.42)' : 'rgba(70,6,0,.38)'; g.fillRect(x - TW / 2 + jit[j % 400], y - U * .28, TW, U * .28); };
+    /* 灯りの部屋（票には数えない） */
+    const lamp = (x, y, on, s) => { g.save(); g.translate(x, y); const a = TW * .5, z = LH / 66; g.fillStyle = C.ink; g.fillRect(-a * 1.16, -7 * z, a * 2.32, 7 * z); g.strokeStyle = C.ink; g.lineWidth = 1.6; g.beginPath(); for (let i = -4; i <= 4; i++){ g.moveTo(i * a * .28, -7 * z); g.lineTo(i * a * .28, -19 * z); } g.moveTo(-a * 1.12, -19 * z); g.lineTo(a * 1.12, -19 * z); g.stroke();
+      g.fillStyle = '#5b7f88'; g.fillRect(-a * .58, -42 * z, a * 1.16, 35 * z); g.globalAlpha = on; g.fillStyle = C.lamp; g.fillRect(-a * .58, -42 * z, a * 1.16, 35 * z); g.globalAlpha = 1; g.fillStyle = on > .5 ? '#fffdf0' : '#3e5c66'; g.beginPath(); g.arc(0, -25 * z, a * .2, 0, TAU); g.fill(); g.strokeStyle = C.ink; g.lineWidth = 2; g.beginPath(); for (const i of [-.58, -.2, .2, .58]){ g.moveTo(i * a, -42 * z); g.lineTo(i * a, -7 * z); } g.stroke(); g.fillStyle = s ? C.wh : C.red; g.strokeStyle = C.ink; g.lineWidth = 2; g.beginPath(); g.moveTo(-a * .74, -42 * z); g.quadraticCurveTo(-a * .5, -58 * z, 0, -61 * z); g.quadraticCurveTo(a * .5, -58 * z, a * .74, -42 * z); g.closePath(); g.fill(); g.stroke(); g.beginPath(); g.moveTo(0, -61 * z); g.lineTo(0, -68 * z); g.stroke(); g.restore(); };
+    S.draw = (t) => {
+      if (S.rm || t >= S.end) all(); if (S.rm){ judge(true); for (let i = 0; i < 2; i++) lit[i] = lead === 2 || lead === i ? 1 : 0; if (S.T <= S.end + .01) lift.forEach(l => l.x = l.v = 0); }
+      g.drawImage(bg, 0, 0, w, h); const top = [0, 1].map(i => base - n[i] * U), up = lift.map(l => max(0, l.x));
+      /* 光の帯：横へゆっくり回る（1周9秒） */
+      for (let i = 0; i < 2; i++) if (lit[i] > .02){ const x = X[i], y = top[i] - up[i] - LH * .38, a = t * TAU / 9 + .5; for (const s of [0, PI]){ const c = cos(a + s), len = w * 1.1 * abs(c), wd = lerp(90, 34, abs(c)) * (nar ? .6 : 1), d = c < 0 ? -1 : 1; const q = g.createLinearGradient(x, 0, x + d * max(40, len), 0); q.addColorStop(0, `rgba(255,240,170,${.85 * lit[i]})`); q.addColorStop(1, 'rgba(255,240,170,0)'); g.fillStyle = q; g.beginPath(); g.moveTo(x, y - 4); g.lineTo(x + d * len, y - wd); g.lineTo(x + d * len, y + wd); g.lineTo(x, y + 4); g.fill(); }
+        g.fillStyle = `rgba(255,226,122,${.55 * lit[i]})`; for (let q = 0; q < 7; q++){ const l = TW * (.8 - q * .06) * (.8 + .2 * sin(t * 2 + q * 2)); g.fillRect(x - l / 2, sea + 12 + q * (h - sea) / 9, l, 2.5); } }
+      for (let i = 0; i < 2; i++){ const fl = new Set(fall.filter(f => f.s === i).map(f => f.i)); for (let j = 0; j < n[i]; j++) if (!fl.has(j)) slip(i, X[i], base - j * U, j + i * 180, my.some(m => m[0] === i && m[1] === j + 1)); }
+      for (const f of fall){ const u = clamp((t - f.t) / .3), e = 1 - u * u, y = base - f.i * U; g.save(); g.translate(X[f.s] + e * (f.i % 2 ? 46 : -46), y - e * 58); g.rotate(e * (f.i % 2 ? .5 : -.5)); g.fillStyle = f.s ? C.wh : C.red; g.fillRect(-TW / 2, -U, TW, U + 1); g.restore(); }
+      if (last && !S.rm){ const u = clamp((t - meAt) / .28); if (u < 1){ const [i, j] = last, y = base - (j - 1) * U; g.fillStyle = C.sky; g.fillRect(X[i] - TW * .6, y - U - .5, TW * 1.2, U + 1); g.fillStyle = '#1f6fd0'; g.fillRect(X[i] - TW / 2 + (1 - ease.outCubic(u)) * TW * (i ? -1.6 : 1.6), y - U, TW, U); } }
+      /* 差の線：低い方の上のはしから、高い方の上のはしまで */
+      const dn = sm(S.end - .8, S.end - .4, t); if (dn && n[0] !== n[1]){ const lo = n[0] < n[1] ? 0 : 1, m = (X[0] + X[1]) / 2 + (lo ? 1 : -1) * (nar ? 0 : 20), s = lo ? 1 : -1; g.globalAlpha = dn; g.strokeStyle = C.ink; g.lineWidth = 1.5; g.setLineDash([4, 4]); for (let i = 0; i < 2; i++){ g.beginPath(); g.moveTo(X[i] + (i ? -1 : 1) * TW * .52, top[i]); g.lineTo(m + (i ? -8 : 8), top[i]); g.stroke(); } g.setLineDash([]); g.lineWidth = 3; g.beginPath(); g.moveTo(m, top[0]); g.lineTo(m, top[1]); g.stroke(); g.globalAlpha = 1; }
+      for (let i = 0; i < 2; i++){ lamp(X[i], top[i] - up[i], lit[i], i); say(ct[i], n[i] + '票'); ct[i].style.transform = `translate(${X[i]}px, ${base + (nar ? 8 : 4)}px) translate(-50%, 0)`; }
+      const d = abs(n[0] - n[1]); show(st, sm(S.end - .5, S.end - .2, t)); if (t >= S.end - .5){ say(sb, d ? `${d}票` : '同じ数'); say(ss, d ? `、${n[0] > n[1] ? '赤' : '白'}が多い。` : '。どちらも灯ります。'); }
+      if (last){ const [i, j] = last; me.style.transform = `translate(${X[i] + (i ? -1 : 1) * TW * .56}px, ${base - j * U}px) translate(${i ? '-100%' : '0'}, -50%)`; show(me, S.rm ? 1 : pr(t, meAt + .25, .2)); } else show(me, 0);
+    };
+  }) };
+
 const pick = (...k) => k.filter(x => IT[x]).map(x => IT[x]);
 TABS.push({ id:'data', label:'数字を見せる', icon:'▥',
   intro:'数や時間を、画面1枚で伝える見本です。どれも<b>図の長さ・面積・個数が、元の数とぴったり合う</b>ように計算して描いています。頼むときは「何の数の話か」「いちばん言いたい1つの事」「何を1としてかぞえるか（1ミリ＝1円、1枚＝1票）」を言葉にします。画面に「架空の数字」とある物は、この見本のために作った数です。',
