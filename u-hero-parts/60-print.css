@@ -11,9 +11,9 @@
 .mx-u-hero-print input:focus-visible + span{ outline:3px solid #23201e; outline-offset:3px; }
 .mx-u-hero-print .c0{ --c:#23201e; --k:#f4efe3; } .mx-u-hero-print .c1{ --c:#eab02c; --k:#23201e; } .mx-u-hero-print .c2{ --c:#c93c20; --k:#fff; } .mx-u-hero-print .c3{ --c:#1f4f7d; --k:#fff; }
 @media (max-width:640px){
-  .mx-u-hero-print .in{ left:14px; right:14px; bottom:76px; gap:12px; justify-content:space-between; }
-  .mx-u-hero-print .nm{ font-size:15px; letter-spacing:0; white-space:nowrap; }
-  .mx-u-hero-print .ld{ font-size:12px; line-height:1.5; }
-  .mx-u-hero-print fieldset{ right:14px; left:14px; bottom:22px; gap:6px; justify-content:space-between; }
-  .mx-u-hero-print legend{ font-size:12px; margin-right:0; }
+  .mx-u-hero-print .in{ left:14px; right:10px; bottom:78px; gap:10px; justify-content:space-between; align-items:flex-start; }
+  .mx-u-hero-print .nm{ font-size:14.5px; line-height:1.35; letter-spacing:0; padding-top:1px; } .mx-u-hero-print .nm span{ display:block; }
+  .mx-u-hero-print .ld{ font-size:12px; line-height:1.65; white-space:nowrap; }
+  .mx-u-hero-print fieldset{ right:44px; left:14px; bottom:22px; gap:8px; }
+  .mx-u-hero-print legend{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 }

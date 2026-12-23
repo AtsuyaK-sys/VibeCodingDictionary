@@ -1,6 +1,0 @@
-// 花器：6本の棒の途中が、帯の面に近づきすぎないか（棒の半径.02＋帯の厚み.017＝.037 より近いと当たる）
-const PI=Math.PI,SC=.5,VM=PI/16*6,cl=(x)=>Math.min(1,Math.max(0,x)),sm=(a,b,v)=>{const t=cl((v-a)/(b-a));return t*t*(3-2*t)},lerp=(a,b,t)=>a+(b-a)*t;
-const pt=(th,u,v)=>{const c=Math.cos(th),s=Math.sin(th);return[(c*Math.sinh(v)*Math.sin(u)+s*Math.cosh(v)*Math.cos(u))*SC,(u*c+v*s)*SC,(c*Math.sinh(v)*Math.cos(u)-s*Math.cosh(v)*Math.sin(u))*SC]};
-for(const old of [1,0]){let W={};for(let n=0;n<=200;n++){const a=n/100,th=a*PI/2,C=Math.cos(th),c=Math.abs(C),s=Math.sin(th);if(c<.02)continue;const up=.34*sm(0,.6,c),mid=(PI*c+VM*s)*SC+.012,k=sm(.05,.6,c),v=-VM,G=[];for(let i=0;i<=240;i++)for(let j=0;j<=80;j++){const p=pt(th,-PI+2*PI*i/240,-VM+2*VM*j/80);G.push([p[0],p[1]+mid,p[2]])}
-for(let i=0;i<(old?3:6);i++){const p=(a<=1?1:-1)*((old?lerp(2.75+i*.82,i*1.2,k):lerp(.35+i*1.1,(i>>1)*1.2,k))-PI),t=pt(th,p,v);t[1]+=mid;const b=[Math.cosh(v)*Math.cos(p)*SC*(1-k),-up-.01,-Math.cosh(v)*Math.sin(p)*SC*(1-k)],L=Math.hypot(t[0]-b[0],t[1]-b[1],t[2]-b[2]);for(let z=0;z<1;z+=.04){if((1-z)*L<.2)break;const q=b.map((e,m)=>lerp(e,t[m],z));for(const g of G){const D=Math.hypot(q[0]-g[0],q[1]-g[1],q[2]-g[2]);if(D<.045){const K=i+'@a'+a.toFixed(2);W[K]=Math.min(W[K]??9,+D.toFixed(3))}}}}}
-console.log(old?'前（3本）':'後（6本）',Object.keys(W).length,JSON.stringify(W).slice(0,900))}

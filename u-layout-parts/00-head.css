@@ -1,0 +1,9 @@
+/* 画面の演出 表現集 — 並びと組みかえ（mx-u-layout 接頭辞） */
+.mx-u-layout-ui{ position:absolute; inset:0; font-family:"Noto Sans JP", system-ui, sans-serif; line-height:1.6; text-align:left; }
+.mx-u-layout-ui *{ margin:0; box-sizing:border-box; }
+.mx-u-layout-ui i, .mx-u-layout-ui em{ font-style:normal; }
+.mx-u-layout-ui button{ font:inherit; color:inherit; cursor:pointer; }
+.mx-u-layout-ui :focus-visible{ outline:3px solid currentColor; outline-offset:3px; }
+.mx-u-layout-ui [hidden]{ display:none; }
+.mx-u-layout-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.mx-u-layout .mx-play{ z-index:9; }

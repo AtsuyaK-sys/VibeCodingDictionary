@@ -1,0 +1,23 @@
+/* 歩いて書く「町」 */
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-type-machi){ --stage-h:660px !important; } }
+.mx-u-type-machi{ color:#22302b; }
+.mx-u-type-machi .pan{ position:absolute; left:0; top:0; bottom:0; width:31%; padding:26px 20px 20px 3.6%; background:#f7f5ea; border-right:2px solid #22302b; display:flex; flex-direction:column; }
+.mx-u-type-machi .pan h3{ font-size:42px; font-weight:900; line-height:1.18; letter-spacing:.02em; }
+.mx-u-type-machi .pan .d{ margin-top:10px; font-size:14px; font-weight:700; line-height:1.6; }
+.mx-u-type-machi ol{ list-style:none; padding:0; margin-top:16px; }
+.mx-u-type-machi li{ display:flex; gap:10px; font-size:14px; line-height:1.95; color:#6a736c; }
+.mx-u-type-machi li b{ font-family:var(--mono); font-weight:700; }
+.mx-u-type-machi li.on{ color:#22302b; font-weight:700; }
+.mx-u-type-machi li.on b{ color:#c92a20; }
+.mx-u-type-machi .km{ margin-top:auto; font-size:14px; font-weight:700; line-height:1.3; }
+.mx-u-type-machi .km b{ font-size:34px; font-weight:900; font-variant-numeric:tabular-nums; color:#c92a20; }
+@media (max-width:640px){
+  .mx-u-type-machi .pan{ left:0; right:0; top:auto; width:auto; height:250px; padding:14px 14px 12px; border-right:0; border-top:2px solid #22302b; }
+  .mx-u-type-machi .pan h3{ font-size:27px; }
+  .mx-u-type-machi .pan h3 br{ display:none; }
+  .mx-u-type-machi .pan .d{ margin-top:2px; font-size:12.5px; }
+  .mx-u-type-machi ol{ margin-top:6px; display:grid; grid-template-columns:1fr 1fr; gap:0 8px; }
+  .mx-u-type-machi li{ font-size:12px; gap:6px; line-height:1.75; white-space:nowrap; }
+  .mx-u-type-machi .km{ font-size:12.5px; }
+  .mx-u-type-machi .km b{ font-size:24px; }
+}

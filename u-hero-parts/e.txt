@@ -1,30 +1,30 @@
 <<<
-(1 + .16 * sin(i * 1.7 + P[0][0]))
+[.43, .27], r:.14
 ===
-(1 + .07 * sin(i * .9 + P[0][0]))
+[.415, .27], r:.14
 >>>
 <<<
-const TM = [[.45, 1.35], [1.98, 1.1], [3.22, .98], [4.32, .92]]
+[.675, .235], r:-.2
 ===
-const TM = [[.4, 1.35], [1.93, 1.1], [3.17, .98], [4.27, .92]]
+[.645, .235], r:-.2
 >>>
 <<<
-const from = done ? at(1) : HOME, s
+[.865, .50], r:.12
 ===
-const from = done ? at(1) : path[0], s
+[.877, .54], r:.12
 >>>
 <<<
-lift = sin(PI * u) * .8 + (done ? 0 : (1 - u) * .5); }
+[.60, .87], r:.05
 ===
-lift = done ? sin(PI * u) * .8 : (1 - u) * .5; }
+[.56, .885], r:.04
 >>>
 <<<
-const inn = $('.in'), fs = $('fieldset');
+[.60, .545], r:1.0
 ===
-const ld = $('.ld'), lab = $$('label');
+[.605, .555], r:1.0
 >>>
 <<<
-const a = pr(t, 5.4, .6), b = pr(t, 5.65, .6); inn.style.opacity = a; inn.style.visibility = a > 0 ? 'visible' : 'hidden'; fs.style.opacity = b; fs.style.visibility = b > 0 ? 'visible' : 'hidden'; };
+btn.style.color = b > 0 ? '' : 'transparent';
 ===
-ld.style.opacity = pr(t, 5.3, .6); lab.forEach((e, i) => e.classList.toggle('dn', i < done)); };   // 刷り終わった版から、右下の色の札がうまる
+btn.classList.toggle('on', b > 0);
 >>>
