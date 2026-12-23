@@ -54,3 +54,15 @@
   .mx-u-cut-tama .ad{ left:14px; right:8px; bottom:6px; font-size:11.5px; line-height:1.5; }
   .mx-u-cut-tama .ad b{ font-size:15px; }
 }
+
+/* 川 → 布団 */
+.mx-u-cut-tobi .mx-u-cut-ui{ --ink:#123f38; --paper:#e4efe4; }
+.mx-u-cut-tobi .pic{ color:#fff; }
+.mx-u-cut-tobi h3{ font-size:84px; font-weight:900; line-height:1; }
+.mx-u-cut-tobi h3 span{ position:absolute; text-shadow:0 2px 0 rgba(10,50,44,.35); }
+.mx-u-cut-tobi .ad{ position:absolute; left:26px; bottom:14px; font-size:14px; font-weight:700; line-height:1.6; }
+.mx-u-cut-tobi .ad i{ display:block; }
+@media (max-width:640px){
+  .mx-u-cut-tobi h3{ font-size:44px; }
+  .mx-u-cut-tobi .ad{ left:12px; top:10px; bottom:auto; font-size:12px; }
+}
