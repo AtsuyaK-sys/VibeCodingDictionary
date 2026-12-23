@@ -179,13 +179,15 @@ IT.bread = { name:'360円の食パンを、お金の行き先で切り分ける'
       const q = c.createLinearGradient(0, 0, 0, H2); (side ? [[0, '#b26a2b'], [.1, '#c98644'], [.45, '#e0a862'], [.82, '#cf8f4b'], [1, '#8f4f1e']] : [[0, '#6d3511'], [.25, '#8d4a1b'], [.7, '#a55c25'], [1, '#c27a36']]).forEach(([a, b]) => q.addColorStop(a, b)); c.fillStyle = q; c.fillRect(0, 0, W2, H2);
       for (let i = 0; i < W2 * H2 / 60; i++){ const x = r() * W2, y = H2 * (.07 + r() * .86), a = r(); c.fillStyle = a < .55 ? `rgba(110,52,14,${.05 + r() * .1})` : `rgba(255,224,160,${.04 + r() * .1})`; c.beginPath(); c.ellipse(x, y, .6 + r() * 2.6, .5 + r() * 1.1, 0, 0, TAU); c.fill(); } });
     const front = crust(T, H, true), top = crust(T, 100, false), crumb = sheet(H, H, dpr, (c) => { c.fillStyle = '#b06a2c'; c.fillRect(0, 0, H, H); c.fillStyle = '#e9bd7c'; c.fillRect(4, 4, H - 8, H - 8); c.fillStyle = '#fff3d6'; c.beginPath(); c.roundRect(6.5, 6.5, H - 13, H - 13, 9); c.fill(); for (let i = 0; i < 190; i++){ const x = 12 + r() * (H - 24), y = 12 + r() * (H - 24), s = .7 + r() * r() * 3.4; c.fillStyle = r() < .72 ? '#efd9ab' : '#fffbed'; c.beginPath(); c.ellipse(x, y, s * 1.3, s, r() * 3, 0, TAU); c.fill(); } });
+    /* パンの端（耳）。はじめから見えている面だけに使う。切った所は、白い切り口になる */
+    const heel = sheet(H, H, dpr, (c) => { const q = c.createRadialGradient(H * .5, H * .46, H * .1, H * .5, H * .5, H * .74); q.addColorStop(0, '#c07a38'); q.addColorStop(.6, '#a96128'); q.addColorStop(1, '#6f3813'); c.fillStyle = q; c.fillRect(0, 0, H, H); for (let i = 0; i < H * H / 70; i++){ const a = r(); c.fillStyle = a < .6 ? `rgba(80,34,8,${.06 + r() * .12})` : `rgba(255,214,150,${.05 + r() * .1})`; c.beginPath(); c.ellipse(r() * H, r() * H, .8 + r() * 2.6, .6 + r() * 1.6, r() * 3, 0, TAU); c.fill(); } });
     const face = (img, sx, sw, x, y, u, v) => { g.save(); g.transform(u[0], u[1], v[0], v[1], x, y); g.drawImage(img, sx * img.width, 0, max(1, sw * img.width), img.height, 0, 0, 1, 1); g.restore(); };
     const quad = (x, y, u, v, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(x, y); g.lineTo(x + u[0], y + u[1]); g.lineTo(x + u[0] + v[0], y + u[1] + v[1]); g.lineTo(x + v[0], y + v[1]); g.fill(); };
     const cum = V.map((_, i) => sum(V.slice(0, i))), cut = (i) => .7 + i * .62, open = (i, t) => pr(t, cut(i) + .3, .5, ease.outCubic) * (i === 4 ? G2 : G);
     const li = $$('li'), hs = $$('h3 span'), bg = $('.big');
     const piece = (i, j, off) => { const b = (cum[j] + V[j] - cum[i]) / 360, v = b * T, a = cum[i] / 360;   // i〜j は、まだ切れていない続き
-      if (!nar){ const x = O[0] + cum[i] * L + off, y = O[1]; face(front, a, b, x, y - H, [v, 0], [0, H]); face(top, a, b, x + D[0], y - H + D[1], [v, 0], [-D[0], -D[1]]); face(crumb, 0, 1, x + v, y - H, D, [0, H]); quad(x + v, y - H, D, [0, H], 'rgba(120,70,20,.10)'); }
-      else { const x = O[0], y = O[1] + cum[i] * L + off; g.save(); g.transform(0, 1, 1, 0, x, y); g.drawImage(front, a * front.width, 0, b * front.width, front.height, 0, 0, v, H); g.restore(); g.save(); g.transform(0, 1, D[0] / 100, D[1] / 100, x + H - .8, y); g.drawImage(top, a * top.width, 0, b * top.width, top.height, 0, 0, v, 100); g.restore(); face(crumb, 0, 1, x, y, [H, 0], D); } };
+      if (!nar){ const x = O[0] + cum[i] * L + off, y = O[1]; face(front, a, b, x, y - H, [v, 0], [0, H]); face(top, a, b, x + D[0], y - H + D[1], [v, 0], [-D[0], -D[1]]); face(j === N - 1 ? heel : crumb, 0, 1, x + v, y - H, D, [0, H]); quad(x + v, y - H, D, [0, H], 'rgba(120,70,20,.10)'); }
+      else { const x = O[0], y = O[1] + cum[i] * L + off; g.save(); g.transform(0, 1, 1, 0, x, y); g.drawImage(front, a * front.width, 0, b * front.width, front.height, 0, 0, v, H); g.restore(); g.save(); g.transform(0, 1, D[0] / 100, D[1] / 100, x + H - .8, y); g.drawImage(top, a * top.width, 0, b * top.width, top.height, 0, 0, v, 100); g.restore(); face(i ? crumb : heel, 0, 1, x, y, [H, 0], D); } };
     /* 包丁：切る面にそって入り、そのまま抜ける */
     const knife = (i, off, t) => { const u = (t - cut(i)) / .52; if (u <= 0 || u >= 1) return; const d = u < .55 ? ease.inOutQuad(u / .55) : 1 - ease.inQuad((u - .55) / .45), saw = sin(u * 22) * 5 * (u < .55 ? 1 : 0), n = hypot(D[0], D[1]), e = [D[0] / n, D[1] / n], len = nar ? 58 : 150, bl = nar ? 22 : 40;
       g.save(); if (!nar){ const x = O[0] + cum[i + 1] * L + off, y = lerp(O[1] - H - 120, O[1] - 8, d); g.translate(x - e[0] * (26 + saw), y - e[1] * (26 + saw)); g.transform(e[0], e[1], 0, 1, 0, 0); }
@@ -208,14 +210,14 @@ IT.bread = { name:'360円の食パンを、お金の行き先で切り分ける'
   }) };
 
 Object.assign(IT.bread, {
-  desc:'長い食パン1本を、360円に見立てます。包丁が5回入り、材料・つくる人・家賃・光熱費・袋と、お金の行き先ごとに切り分けられていきます。切れるたびにすきまが開いて白い切り口が見え、下に金額と名前が出ます。最後に、いちばん右の1切れだけが少し離れて残り、その真上（スマホでは題の下）に「43円」と大きく出ます。パンの厚さは金額と同じ割合なので、9円の袋は本当に薄い1枚です。値段の理由・予算の使い道・1日の時間の使い方など、「1つの物を分ける」話に向きます。',
-  recipe:[['縮尺', '幅950pxの画面で、1円＝厚さ約1.8px。6切れの合計が360円の長さになる'], ['内訳（架空）', '材料104・つくる人126・家賃47・光熱費31・袋9・店に残る43（円）'], ['切る間かく', '0.7秒から0.62秒おきに5回。1回は、下ろす0.29秒＋上げる0.23秒'], ['すきま', '1〜4回目は36px、最後だけ62px。切り口の奥行き（横34px）より広いので、どの切れも切り口が同じ大きさで見える。開く時間は0.5秒で、だんだんゆっくり'], ['文字の比', '「43円」の数字112px、題50px、切れの金額25px、名前14px'], ['スマホ', 'パンを縦に立て、上から順に切る。1切れごとの金額は右に並べる'], ['色', '濃い緑 #1c4a38、パンの皮 #e0a862〜#8d4a1b、切り口 #fff3d6、強調の黄 #ffc93d']],
+  desc:'長い食パン1本を、360円に見立てます。包丁が5回入り、材料・つくる人・家賃・光熱費・袋と、お金の行き先ごとに切り分けられていきます。切る前のパンの端は、焼けた耳の茶色です。切れるたびにすきまが開いて白い切り口が見え、下に金額と名前が出ます。最後に、いちばん右の1切れだけが少し離れて残り、その真上（スマホでは題の下）に「43円」と大きく出ます。パンの厚さは金額と同じ割合なので、9円の袋は本当に薄い1枚です。値段の理由・予算の使い道・1日の時間の使い方など、「1つの物を分ける」話に向きます。',
+  recipe:[['縮尺', '幅950pxの画面で、1円＝厚さ約1.8px。6切れの合計が360円の長さになる'], ['内訳（架空）', '材料104・つくる人126・家賃47・光熱費31・袋9・店に残る43（円）'], ['切る間かく', '0.7秒から0.62秒おきに5回。1回は、下ろす0.29秒＋上げる0.23秒'], ['すきま', '1〜4回目は36px、最後だけ62px。切り口の奥行き（横34px）より広いので、どの切れも、横の面が全部見える。開く時間は0.5秒で、だんだんゆっくり'], ['文字の比', '「43円」の数字112px、題50px、切れの金額25px、名前14px'], ['スマホ', 'パンを縦に立て、上から順に切る。1切れごとの金額は右に並べる'], ['色', '濃い緑 #1c4a38、パンの皮 #e0a862〜#8d4a1b、切り口 #fff3d6、パンの端の耳 #c07a38〜#6f3813、強調の黄 #ffc93d']],
   reduce:'6切れに分かれ、「43円」が出た1枚で止めます。',
   prompt:`商品の値段の内訳を、食パンを切り分けて見せる、画面1枚の演出を作ってください。伝えたい事は「360円の食パンのうち、店に残るのは43円だけ」です。
 
 ・数（架空）：材料104円、つくる人126円、家賃47円、光熱費31円、袋9円、店に残る43円。合計360円。画面に「架空」と書く。
 ・画面：濃い緑 #1c4a38 の無地。左上に題を2行（丸みのある太いゴシック、50px）。画面の下半分に、横長の角食パン1本を、ななめ上から見た向きで大きく置く（画面の幅の約9割）。
-・パンの絵：手前の面はこんがりした茶色、上の面は濃い茶、切り口は生成り #fff3d6 に小さな気泡。平行の線がそろう描き方（遠くが小さくならない）にして、厚さをそのまま比べられるようにする。奥行きは浅く（横34px）して、どの切れも切り口を同じ形で全部見せる。1つだけ切り口が大きく見えると、厚さを見まちがえる。
+・パンの絵：手前の面はこんがりした茶色、上の面は濃い茶、切り口は生成り #fff3d6 に小さな気泡。はじめから見えているパンの端（広い画面は右、スマホは上）だけは切り口ではないので、焼けた耳の茶色にする。平行の線がそろう描き方（遠くが小さくならない）にして、厚さをそのまま比べられるようにする。奥行きは浅く（横34px）して、どの切れも切り口を同じ形で全部見せる。1つだけ切り口が大きく見えると、厚さを見まちがえる。
 ・厚さは「パン全体の長さ × 金額 ÷ 360」で計算する。9円の袋が薄くなっても、のばさない。
 ・動きの順番：
  1) はじめは切れていない1本。
