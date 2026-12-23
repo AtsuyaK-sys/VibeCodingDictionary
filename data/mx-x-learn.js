@@ -5,8 +5,10 @@ const IT = {};
 let uid = 0;
 // id・for・name などの「ID-」を、作り直しやほかの件と重ならない名前に替える
 const ids = (root, u) => root.querySelectorAll('[id^="ID-"],[for^="ID-"],[name^="ID-"],[aria-describedby],[aria-labelledby]').forEach((n) => ['id', 'for', 'name', 'aria-describedby', 'aria-labelledby'].forEach((a) => { const v = n.getAttribute(a); if (v) n.setAttribute(a, v.replace(/ID-/g, u + '-')); }));
-// 押した後に出た物が、上の帯か画面の下にかくれていたら、見える所まで送る。el の上から el2 の下まで。入りきらない時は、下を優先
-const intoView = (S, el, el2 = el, pad = 10) => { const a = el.getBoundingClientRect().top, b = el2.getBoundingClientRect().bottom, o = S.root.closest('.xs').querySelector('.xs-bar'), t = max(parseFloat(getComputedStyle(S.root).getPropertyValue('--xs-top')) || 0, o ? (parseFloat(getComputedStyle(o).top) || 0) + o.offsetHeight : 0) + pad, u = innerHeight - pad, d = b > u ? b - u : a < t ? max(a - t, b - u) : 0; if (abs(d) > 1 && !document.documentElement.classList.contains('xs-frozen')) window.scrollBy({ top:d, behavior:S.still ? 'auto' : 'smooth' }); };
+// 押した後に出た物が、上の帯か画面の下にかくれていたら、見える所まで送る。el の上から el2 の下まで。入りきらない時は、下を優先（ue = true なら上を優先）
+const intoView = (S, el, el2 = el, pad = 10, ue = false) => { const a = el.getBoundingClientRect().top, b = el2.getBoundingClientRect().bottom, o = S.root.closest('.xs').querySelector('.xs-bar'), t = max(parseFloat(getComputedStyle(S.root).getPropertyValue('--xs-top')) || 0, o ? (parseFloat(getComputedStyle(o).top) || 0) + o.offsetHeight : 0) + pad, u = innerHeight - pad, d = ue && (a < t || b > u) ? a - t : b > u ? b - u : a < t ? max(a - t, b - u) : 0; if (abs(d) > 1 && !document.documentElement.classList.contains('xs-frozen')) window.scrollBy({ top:d, behavior:S.still ? 'auto' : 'smooth' }); };
+// 段階のボタンも画面を送るので、その後で送りなおす
+const nochi = (S, f) => requestAnimationFrame(() => { if (S.root.isConnected) f(); });
 
 /* ---------- 分数くらべ ---------- 同じ長さの2本のようかん。答えると、同じ大きさに切りなおされ、同じ分だけ消えて、ちがいだけが残る */
 const TOI = [[[1, 2], [2, 3]], [[3, 4], [2, 3]], [[2, 4], [3, 6]], [[3, 5], [1, 2]], [[7, 9], [5, 6]]];   // [上, 下]。どれも、ちがいは切りなおした1切れ分か、0
@@ -34,7 +36,8 @@ const bunsuHTML = `
 function bunsu(S){
   const { $, $$, w, nar, data:D } = S, u = 'b' + (++uid); ids(S.root, u);
   if (D.q == null){ D.q = 0; D.pick = null; D.ok = {}; D.que = [0, 1, 2, 3, 4]; }
-  const M = nar ? 12 : 56, DX = nar ? 12 : 26, DY = nar ? 9 : 18, H = nar ? 50 : 92, GAP = nar ? 26 : 44, L = w - M * 2 - DX, y1 = DY + (nar ? 14 : 22), y2 = y1 + H + GAP, HT = y2 + H + (nar ? 14 : 24), yo = $('.yo');
+  const low = !nar && innerHeight < 860; S.root.classList.toggle('hikui', low);   // 低い窓では、分数からボタンまでが1画面に入る寸法にする
+  const M = nar ? 12 : 56, DX = nar ? 12 : low ? 20 : 26, DY = nar ? 9 : low ? 14 : 18, H = nar ? 44 : low ? 64 : 84, GAP = nar ? 24 : low ? 34 : 42, L = w - M * 2 - DX, y1 = DY + (nar ? 10 : low ? 12 : 20), y2 = y1 + H + GAP, HT = y2 + H + (nar ? 10 : low ? 14 : 22), yo = $('.yo');
   $('.dai2').style.height = HT + 'px';
   const n1 = (v) => v.toFixed(1);
   // 1切れ。x から幅 p の、ななめ上から見た直方体
@@ -64,7 +67,7 @@ function bunsu(S){
       g.classList.toggle('kuri', kin > .5); g.style.opacity = op.toFixed(3); g.style.visibility = op < .01 ? 'hidden' : ''; g.setAttribute('transform', `translate(0 ${n1(up)})`);
     });
     const no = $('.noko'), hi = yo.querySelector('.hiki'), c = after ? clamp((k - .84) / .16) : 0; no.style.opacity = hi.style.opacity = c.toFixed(2); if (c <= 0){ if (no.innerHTML) no.innerHTML = ''; return; }
-    const x = M + (same + .5) * L / t.N, up = t.A < t.B, F = nar ? 21 : 40; if (!no.innerHTML){ no.innerHTML = t.sa ? bun(1, t.N) : 'のこり、なし'; no.classList.toggle('kami', !t.sa); no.style.left = (t.sa ? min(x, w - M - F) : w / 2) + 'px'; no.style.top = (t.sa ? (up ? y1 : y2) + H / 2 : (y1 + y2 + H) / 2) + 'px'; }   // 大きさの分数は、向かいの空いた場所に
+    const x = M + (same + .5) * L / t.N, up = t.A < t.B, F = nar ? 19 : low ? 28 : 36; if (!no.innerHTML){ no.innerHTML = t.sa ? bun(1, t.N) : 'のこり、なし'; no.classList.toggle('kami', !t.sa); no.style.left = (t.sa ? min(x, w - M - F) : w / 2) + 'px'; no.style.top = (t.sa ? (up ? y1 : y2) + H / 2 : (y1 + y2 + H) / 2) + 'px'; }   // 大きさの分数は、向かいの空いた場所に
     hi.setAttribute('d', t.sa ? `M${n1(x)} ${up ? y1 + H + 2 : y2 - (DY + 2)}v${up ? GAP - DY - 4 : -(GAP - DY - 4)}` : '');
   }
 
@@ -80,29 +83,29 @@ function bunsu(S){
     $$('.sara li').forEach((li, i) => { const v = S.has('done') ? D.ok[i] : null; li.className = [!D.end && i === D.q ? 'ima' : '', v === true ? 'ok' : v === false ? 'mada' : ''].join(' ').trim(); li.setAttribute('aria-label', `${i + 1}問目${!D.end && i === D.q ? '、いまここ' : ''}${v === true ? '、できた' : v === false ? '、もう一度' : ''}`); });
     if (D.end) owari();
   }
-  // さいごのお皿：できた問題は1切れ、まちがえた問題は空いた場所
+  // さいごのお皿：小皿が5枚。できた問題は1切れのり、まちがえた問題は点線の空き
   function owari(){
-    const n = Object.values(D.ok).filter(Boolean).length, W = nar ? min(52, floor((w - 40) / (w < 290 ? 3 : 5)) - 2) : 118, h = nar ? 58 : 96, dx = nar ? 8 : 18, dy = nar ? 7 : 14, s = solid(1, dy + 1, W - dx - 2, h, dx, dy);
-    $('.ozara').innerHTML = TOI.map(([a, b], i) => `<div class="${D.ok[i] ? 'ok' : 'mada'}"><svg viewBox="0 0 ${W} ${h + dy + 2}" width="${W}" height="${h + dy + 2}" aria-hidden="true"><path class="yt" d="${s.t}"/><path class="ys" d="${s.s}"/><path class="yf" d="${s.f}"/>${D.ok[i] ? `<g class="mame">${[[.24, .3], [.62, .22], [.42, .56], [.76, .66], [.2, .8]].map(([a, b], j) => `<ellipse cx="${n1((W - dx) * a)}" cy="${n1(dy + h * b)}" rx="${nar ? 4 : 8}" ry="${nar ? 2.6 : 5}" transform="rotate(${j * 47} ${n1((W - dx) * a)} ${n1(dy + h * b)})"/>`).join('')}</g>` : ''}</svg><p>${bun(...a)}<i>と</i>${bun(...b)}</p><small>${D.ok[i] ? 'できた' : 'もう一度'}</small></div>`).join('');
+    const n = Object.values(D.ok).filter(Boolean).length, SW = nar ? min(100, floor((w - 40) / 3)) : min(150, floor((w - 152) / 5)), W = round(SW * .62), X = round(SW * .17), h = round(SW * (low ? .38 : .5)), dx = round(SW * .12), dy = round(SW * .09), ry = round(SW * .12), cy = dy + h - 1, SH = cy + ry + 6, s = solid(X, dy + 1, W - dx, h, dx, dy);
+    $('.ozara').innerHTML = TOI.map(([a, b], i) => `<div class="${D.ok[i] ? 'ok' : 'mada'}"><svg viewBox="0 0 ${SW} ${SH}" width="${SW}" height="${SH}" aria-hidden="true"><ellipse class="sz" cx="${SW / 2}" cy="${cy + 4}" rx="${SW / 2 - 1}" ry="${ry}"/><ellipse class="sz" cx="${SW / 2}" cy="${cy}" rx="${SW / 2 - 1}" ry="${ry}"/><path class="yt" d="${s.t}"/><path class="ys" d="${s.s}"/><path class="yf" d="${s.f}"/>${D.ok[i] ? `<g class="mame">${[[.24, .3], [.62, .22], [.42, .56], [.76, .66], [.2, .8]].map(([a, b], j) => `<ellipse cx="${n1(X + (W - dx) * a)}" cy="${n1(dy + h * b)}" rx="${n1(SW * .045)}" ry="${n1(SW * .028)}" transform="rotate(${j * 47} ${n1(X + (W - dx) * a)} ${n1(dy + h * b)})"/>`).join('')}</g>` : ''}</svg><p>${bun(...a)}<i>と</i>${bun(...b)}</p><small>${D.ok[i] ? 'できた' : 'もう一度'}</small></div>`).join('');
     $('.kazu').innerHTML = n === 5 ? '<b>5</b>切れ、そろいました。' : `5切れのうち、<b>${n}</b>切れ。`; $('.hito').textContent = n === 5 ? '分母がちがっても、同じ大きさに切りなおせば、くらべられます。' : 'まちがえた問題だけ、もう一度。できたら、お皿がうまります。';
     $('.mou').textContent = n === 5 ? 'はじめから、もう一回' : `まちがえた${5 - n}問を、もう一度`;
   }
   const bar = (v) => { cancel && cancel(); cancel = null; if (!v){ build(false); return; } kNow = 0; build(true); cancel = S.tween(2.3, (k) => draw(k, true), (k) => k); };
   function answer(v, focus){
     if (D.pick != null) return; const t = toi(D.q); D.pick = v; if (S.has('done')) D.ok[D.q] = v === t.ans; paint(); bar(true);
-    S.say(`${$('.kekka').textContent}${$('.naze').textContent}`); if (focus){ $('.tugi').focus({ preventScroll:true }); intoView(S, $('.dai2'), $('.kotae')); }
+    S.say(`${$('.kekka').textContent}${$('.naze').textContent}`); if (focus){ $('.tugi').focus({ preventScroll:true }); intoView(S, $('.ue'), $('.kotae')); }
   }
   function next(){
     if (!S.has('done')) { D.q = (D.q + 1) % 5; D.pick = null; paint(); bar(false); return; }
     D.que.shift(); D.pick = null; if (D.que.length){ D.q = D.que[0]; paint(); bar(false); } else { D.end = true; paint(); $('.ato').focus({ preventScroll:true }); intoView(S, $('.kazu'), $('.mou')); S.say($('.kazu').textContent); }
   }
   S.on('.erabu button', 'click', (e) => answer(+e.currentTarget.value, true));
-  S.on('.tugi', 'click', () => { next(); if (!D.end) $('.erabu button').focus({ preventScroll:true }); });
-  S.on('.mou', 'click', () => { const L = TOI.map((_, i) => i).filter((i) => !D.ok[i]); if (!L.length) D.ok = {}; D.que = L.length ? L : [0, 1, 2, 3, 4]; D.end = false; D.q = D.que[0]; D.pick = null; paint(); bar(false); $('.erabu button').focus({ preventScroll:true }); intoView(S, $('.mondai')); });
+  S.on('.tugi', 'click', () => { next(); if (!D.end){ $('.erabu button').focus({ preventScroll:true }); intoView(S, $('.mondai'), $('.kotae'), 10, true); } });
+  S.on('.mou', 'click', () => { const L = TOI.map((_, i) => i).filter((i) => !D.ok[i]); if (!L.length) D.ok = {}; D.que = L.length ? L : [0, 1, 2, 3, 4]; D.end = false; D.q = D.que[0]; D.pick = null; paint(); bar(false); $('.erabu button').focus({ preventScroll:true }); intoView(S, $('.mondai'), $('.kotae'), 10, true); });
   S.on('.yo', 'click', (e) => { if (D.pick == null){ const b = yo.getBoundingClientRect(); answer(e.clientY - b.top < y1 + H + GAP / 2 ? 0 : 2, true); } });   // ようかんそのものを押してもよい
   // 段階のボタンから
   S.go = (q, v) => { D.end = false; D.que = D.que.length && D.que[0] === q ? D.que : [q, ...D.que.filter((x) => x !== q)]; D.q = q; D.pick = null; paint(); bar(false); answer(v, false); };
-  S.miss = () => S.go(1, 2);
+  S.mise = () => nochi(S, () => D.end ? intoView(S, $('.kazu'), $('.mou')) : intoView(S, $('.ue'), $('.kotae'))); S.miss = () => S.go(1, 2);
   S.dish = () => { D.ok = { 0:true, 1:false, 2:true, 3:true, 4:false }; D.que = []; D.end = true; D.pick = null; paint(); };
   S.onStep(() => { if (!S.has('done') && (D.end || Object.keys(D.ok).length)){ D.end = false; D.ok = {}; D.que = [0, 1, 2, 3, 4]; D.q = 0; D.pick = null; bar(false); } paint(); });
   kNow = 1; build(D.pick != null); paint();
@@ -117,12 +120,13 @@ const B1 = [
   ['結果の文', '「そのとおり。下が、1/6だけ長い。」「2でも3でもわりきれる6に切りなおすと、3切れと4切れ。」'],
   ['いちばん下', '「小学5年生の「分母のちがう分数」の練習です。教材は架空です。」'],
   ['スマホ', '問い・上の分数・2本・下の分数・ボタンの、縦1列'],
+  ['1画面に', '答えた後も、次の問題でも、上の分数からボタンまでが、送らずに見える高さにする'],
 ];
 const B2 = [
   ['書体', 'UD デジタル 教科書体。無ければ YuKyokasho、Klee One。太さは変えない'],
-  ['大きな分数', '92px（スマホ46px）。まん中の線は太さ6px（スマホ3px）'],
-  ['問い', '54px（スマホ32px）'],
-  ['結果', '30px（スマホ21px）。理由は16px'],
+  ['大きな分数', '72px。高さが860px未満の窓では52px（スマホ40px）。まん中の線は太さ5px（スマホ3px）'],
+  ['問い', '44px（低い窓36px、スマホ28px）'],
+  ['結果', '30px（低い窓26px、スマホ21px）。理由は16px（スマホ14px）'],
   ['答えるボタン', '24px（スマホ17px）'],
 ];
 const B3 = [
@@ -132,7 +136,7 @@ const B3 = [
   ['答えるボタン', '白に近い #fbfcf3、小豆色の枠2px、角は丸めない'],
 ];
 const B4 = [
-  ['形', '高さ92px（スマホ50px）の直方体。上の面と右の切り口が見える、ななめ上からの向き'],
+  ['形', '高さ84px（低い窓64px、スマホ44px）の直方体。上の面と右の切り口が見える、ななめ上からの向き'],
   ['面の色', '前 #571c27、上 #84333f、切り口 #36101a。前の面に、小豆のつぶ'],
   ['切れ目', '分母の数で等分した所に、細い1本'],
   ['無い所', '1本ぶんの長さの箱を、#7f8f4a の線だけでかき、同じ切れ目を入れる'],
@@ -147,7 +151,7 @@ const B5 = [
 const B6 = [
   ['できた', '「そのとおり。」。上の四角が、ようかんの1切れになる'],
   ['まちがい', '「おしい。」に栗色の下線。四角は点線'],
-  ['5問の後のお皿', '「5切れのうち、3切れ。」。できた問題は1切れ、まちがいは点線の空き。下に、2つの分数と「できた」「もう一度」'],
+  ['5問の後のお皿', '「5切れのうち、3切れ。」。白い小皿が5枚（スマホは3枚と2枚の2段）。できた問題は1切れのり、まちがいは点線の空き。下に、2つの分数と「できた」「もう一度」'],
   ['お皿のボタン', '「まちがえた2問を、もう一度」。5切れになったら「5切れ、そろいました。」と「はじめから、もう一回」'],
 ];
 IT.bunsu = XS.item({
@@ -162,7 +166,7 @@ IT.bunsu = XS.item({
       ask:B_NERAI + '2本は左のはしをそろえ、すぐ近くにならべます。上の分数は上の1本の上、下の分数は下の1本の下に置き、[[ようかん]]をはさみます。下の分数の右が、答えるボタンです。押すと、そのボタンの場所が、結果と理由に替わります。答えは書き写さず、分母をそろえる計算で出してください。まず灰色の四角と14pxの文字だけで作ります。',
       mine:'2本のようかん＝くらべたい2つの物。長さ・重さ・時間など、1本の棒にできる物なら使える。表の5問は、自分の問題に書きかえる。',
       uses:[['learning/ai', '計算や事実がまちがっている', '答えをAIに書かせず、計算で出させました。5問とも、別に検算もしています。', '.erabu']] },
-    { id:'type', now:'手で書く形に近い教科書体。分数を、本文の約6倍に。', facts:B2,
+    { id:'type', now:'手で書く形に近い教科書体。分数を、本文の4倍ほどに。', facts:B2,
       ask:'[[子どもがノートに書く字]]と、同じ形の字で見せます。書体は教科書体だけにして、太字は使いません。いちばん大きいのは、上と下の[[分数]]です。分数は「1/2」と横に書かず、数・線・数の縦に積み、線を太くします。次に大きいのは、問いの文です。',
       mine:'教科書体＝使う人が、ふだん見ている字の形。分数＝くらべる物の名前。',
       uses:[['color-typography/jpfont', 'Klee One', '教科書の字に近い書体です。端末に教科書体が無い時の、代わりに指定しました。', '.ue']] },
@@ -177,13 +181,13 @@ IT.bunsu = XS.item({
     { id:'move', now:'切りなおす → 同じ分が消える → ちがいだけが栗色で残る。', facts:B5, at:'.yo', show:(S) => S.go(0, 2),
       ask:'答えた後の動きで、[[分母をそろえるわけ]]を見せます。まず、2本とも、同じ大きさの切れ目に切りなおします。次に、上と下の同じ分が、1切れずつ組になって、左から順に消えます。最後に、[[長さのちがい]]の1切れだけが残り、栗色に変わって、大きさの分数が付きます。正しくても、まちがっていても、同じ動きを見せてください。',
       mine:'同じ分が消える＝くらべなくてよい所をどける。表の3つは「そろえる・消す・残す」の順のまま、動く物だけ書きかえる。',
-      tries:[['もう一度動かす', (S) => S.go(0, 2)], ['おなじ長さの問題', (S) => S.go(2, 1)], ['いちばん細かい問題', (S) => S.go(4, 2)]],
+      tries:[['もう一度動かす', (S) => { S.go(0, 2); S.mise(); }], ['おなじ長さの問題', (S) => { S.go(2, 1); S.mise(); }], ['いちばん細かい問題', (S) => { S.go(4, 2); S.mise(); }]],
       uses:[['web-design/anim', 'スタッガー（時間差）', '全部いっぺんに消さず、左から1組ずつ。数えながら見られます。', '.yo']] },
     { id:'done', now:'できた分がお皿にたまり、まちがえた問題だけをやりなおせる。', facts:B6, open:(S) => S.miss(),
       ask:'まちがえても、やめたくならない教材にします。まちがいを「ちがいます」と言わず、「おしい。」と、正しい答えとわけを出します。5問の後は、[[できた分だけ、ようかんがのったお皿]]に替えます。点数は出しません。[[空いた場所]]をうめるために、まちがえた問題だけをもう一度出し、5切れそろうまで続けられるようにしてください。答えた後は、「つぎの問題へ」に移ります。',
       mine:'お皿＝できた事がたまる場所。空いた場所＝次にやる事。',
       changes:[['まちがえた時', '.kekka', '「おしい。」と、栗色の下線', (S) => S.miss()], ['もう一度の印', '.sara .mada', '四角が点線になる', (S) => S.miss()], ['さいごのお皿', '.ozara', 'まちがえた所だけ、空いている', (S) => S.dish()]],
-      tries:[['わざとまちがえる', (S) => S.miss(), '.dai2'], ['さいごのお皿を見る', (S) => S.dish(), '.ozara']],
+      tries:[['わざとまちがえる', (S) => { S.miss(); S.mise(); }, '.dai2'], ['さいごのお皿を見る', (S) => { S.dish(); S.mise(); }, '.ozara']],
       uses:[['ux-writing/errors', '責めない言い方', '「不正解」と書かず、「おしい。」と、次に見る所を書きました。', '.kekka'],
         ['learning/plan', '苦手から先に', '2回目は、まちがえた問題だけを出します。', '.sara'],
         ['accessibility/color', '色だけで伝えない', 'できた・もう一度を、形（1切れか点線か）と文字でも分けました。', '.sara']] },
@@ -192,7 +196,7 @@ IT.bunsu = XS.item({
     ['まん中に問題の文と、4つの答えのボタンがならぶ、よくあるクイズになった。', '答えの文を選ばせるのでなく、[[2本のようかん]]をくらべさせてください。画面の幅いっぱいに2本を上下でならべ、[[分数]]はその上と下に大きく置きます。ボタンは「上が長い」「おなじ長さ」「下が長い」の3つだけです。'],
     ['正解すると紙ふぶきが出るだけで、なぜ長いのかが分からない。', '紙ふぶきはやめてください。答えた後に、2本を同じ大きさに切りなおし、[[上と下の同じ分]]を、左から1組ずつ消します。[[ちがいの1切れ]]だけを残して、色を変え、大きさを分数で書いてください。'],
   ],
-  recipe:[['2本の寸法', '高さ92px・あいだ44px（スマホ50px・26px）。左のはしをそろえる'], ['切りなおす数', '2つの分母の最小公倍数。6・12・12・10・18'], ['時間', '全体2.3秒。切る0〜19%、消える26〜73%、色が変わる72〜88%、分数が出る84〜100%'], ['色', '抹茶 #dce5b8 と #c3d08f、小豆 #4d1822、栗 #e9ab2c'], ['分数の字', '92px（スマホ46px）。教科書体']],
+  recipe:[['2本の寸法', '高さ84px・あいだ42px（低い窓64px・34px、スマホ44px・24px）。左のはしをそろえる'], ['切りなおす数', '2つの分母の最小公倍数。6・12・12・10・18'], ['時間', '全体2.3秒。切る0〜19%、消える26〜73%、色が変わる72〜88%、分数が出る84〜100%'], ['色', '抹茶 #dce5b8 と #c3d08f、小豆 #4d1822、栗 #e9ab2c'], ['分数の字', '72px（低い窓52px、スマホ40px）。教科書体']],
   reduce:'切りなおす動きと、消える動きは出ません。ちがいの1切れだけが残った形に、すぐ替わります。結果の文とお皿は同じです。',
   prompt:`${B_NERAI}[[小学5年生]]の練習で、HTML・CSS・JavaScript だけの1ページです。外部の画像は使いません。
 ・組み方：2本は左のはしをそろえ、すぐ近くにならべる。上の分数は2本の上、下の分数は2本の下。下の分数の右に、答えるボタン。押すと、その場所が結果と理由に替わる。
@@ -252,7 +256,7 @@ const UTSU = [   // 名前, 釉薬, 口の径cm, 高さcm, 値段, 話, 使い�
 ];
 const KAMA = [['6月', 4], ['8月', 12], ['10月', 30]], en = (n) => n.toLocaleString('ja-JP') + '円';
 const utsuwaHTML = `
-  <header data-box><p class="na">鳴砂 みのり<small>器</small></p><p class="toki">2027年4月の窯出し　6点</p></header>
+  <header data-box><p class="na">鳴砂 みのり<small>器</small></p><p class="toki">春の窯出し　6点</p></header>
   <div class="tana">
     <div class="p1" data-pic="窯の棚の6点"></div><div class="p2" data-pic="手に取った器"></div>
     <div class="mise"></div>
@@ -264,7 +268,7 @@ const utsuwaHTML = `
   <form class="tanomu" novalidate>
     <h5><output></output></h5>
     <div class="kazu" role="group" aria-label="数"><p>数</p><div><button type="button" class="hera" aria-label="1つへらす">−</button><output class="n"></output><button type="button" class="fuya" aria-label="1つふやす">＋</button></div><p class="kei"><output></output></p></div>
-    <fieldset class="kama"><legend>入れる窯</legend><div>${KAMA.map(([m], i) => `<label><input type="radio" name="ID-k" value="${i}"><span><b>${m}</b><small><output></output></small></span></label>`).join('')}</div></fieldset>
+    <fieldset class="kama"><legend>入れる窯</legend><div>${KAMA.map(([m], i) => `<label><input type="radio" name="ID-k" value="${i}"><span><b>${m}</b><small><output></output></small></span></label>`).join('')}</div><p class="utusi"><output></output></p></fieldset>
     <div class="nam"><label for="ID-n">お名前</label><input type="text" id="ID-n" autocomplete="name" aria-describedby="ID-e"><p class="err" id="ID-e" hidden>お名前が、まだです。器の箱に書きます。</p></div>
     <button type="submit" class="go"><output></output></button>
   </form>
@@ -274,7 +278,7 @@ const utsuwaHTML = `
 function utsuwa(S){
   const { $, $$, w, nar, data:D } = S, u = 'u' + (++uid); ids(S.root, u);
   if (D.i == null) Object.assign(D, { i:0, n:2, k:0, name:'', naka:true, yaw:0 });
-  const box = $('.mise'), W = w, H = box.clientHeight, PX = 100, COL = nar ? 3 : 6, TH = 13 * PI / 180, CM = nar ? .034 : .052;   // CM = 棚の上での、1cmの大きさ
+  const box = $('.mise'), W = w, H = box.clientHeight, PX = 100, COL = nar ? 3 : 6, TH = 13 * PI / 180, CM = nar ? .034 : min(.052, (W - 80) / 13800);   // CM = 棚の上での、1cmの大きさ。せまい時は、鉢と皿が重ならない所まで小さく
   // 置き場所（画面の px）。棚板の上の面の高さと、手に取った時のまん中
   const TANA = nar ? [92, 200] : [152], HAND = nar ? [W * .5, 330] : [W * .36, 364], BIG = nar ? [180, 152] : [330, 246];
   const X = (px) => (px - W / 2) / PX, Y = (py) => (H / 2 - py) / PX / cos(TH), SEKI = UTSU.map((_, i) => { const c = i % COL, r = floor(i / COL), m = nar ? 6 : 40; return [X(m + (W - m * 2) * (c + .5) / COL), Y(TANA[r])]; });
@@ -353,20 +357,21 @@ function utsuwa(S){
   /* 頼む所：窯に残っている場所より多い数は、その窯に入らない */
   const nm = $('.nam input'), er = $('.err'), err = (on) => { er.hidden = !on; nm.setAttribute('aria-invalid', String(on)); };
   function paint(){
-    const U = UTSU[D.i]; if (KAMA[D.k][1] < D.n) D.k = KAMA.findIndex((k) => k[1] >= D.n);
+    const U = UTSU[D.i]; if (KAMA[D.k][1] < D.n){ D.moto = D.k; D.k = KAMA.findIndex((k) => k[1] >= D.n); }
+    const mo = S.has('done') && D.moto != null && KAMA[D.moto][1] < D.n ? KAMA[D.moto] : null; $('.utusi output').innerHTML = mo ? `${mo[0]}は あと${mo[1]}点なので、<span class="nb">${KAMA[D.k][0]}の窯に移しました。</span>` : '';
     $$('.narabi input').forEach((x, i) => { x.checked = i === D.i; }); $('.mei output').textContent = U[0]; $('.yu output').textContent = U[1]; $('.hanasu output').textContent = U[5]; $('.sun output').innerHTML = [`口の径${U[2]}cm`, `高さ${U[3]}cm`, en(U[4])].map((x) => `<span class="nb">${x}</span>`).join('　');
     $('.naka').setAttribute('aria-pressed', String(D.naka)); $('.tanomu h5 output').textContent = `この${U[0]}と、同じ物を頼む`; $('.n').textContent = D.n; $('.kei output').textContent = `${en(U[4] * D.n)}`; $('.hera').disabled = D.n <= 1; $('.fuya').disabled = D.n >= 30;
     $$('.kama label').forEach((l, i) => { const ok = KAMA[i][1] >= D.n; l.classList.toggle('off', !ok); const x = l.querySelector('input'); x.disabled = !ok; x.checked = i === D.k; l.querySelector('output').textContent = ok ? `あと${KAMA[i][1]}点` : `${KAMA[i][1]}点まで`; });
     $('.go output').textContent = `${U[0]}を${D.n}点、${KAMA[D.k][0]}の窯で頼む`;
     $('.tanomu').hidden = !!D.sent; $('.ato').hidden = !D.sent; $('.uke').textContent = `${KAMA[D.k][0]}の窯に、${D.n}点分の場所を取りました。`; $('.uti').textContent = `${D.name.trim()}様　${U[0]}（${U[1]}）　${en(U[4] * D.n)}。焼き上がったら、棚の写真をお送りします。`; $$('.narabi input').forEach((x) => { x.disabled = !!D.sent; });
   }
-  const step = (d) => { D.n = clamp(D.n + d, 1, 30); paint(); const b = $(d > 0 ? '.fuya' : '.hera'); if (b.disabled) $(d > 0 ? '.hera' : '.fuya').focus(); S.say(`${D.n}点。${$('.kei').textContent}。${KAMA[D.k][0]}の窯に入ります`); };
-  S.on('.hera', 'click', () => step(-1)); S.on('.fuya', 'click', () => step(1)); S.on('.kama input', 'change', (e) => { D.k = +e.target.value; paint(); });
+  const step = (d) => { D.n = clamp(D.n + d, 1, 30); paint(); const b = $(d > 0 ? '.fuya' : '.hera'); if (b.disabled) $(d > 0 ? '.hera' : '.fuya').focus(); S.say(`${D.n}点。${$('.kei').textContent}。${$('.utusi').textContent || KAMA[D.k][0] + 'の窯に入ります'}`); };
+  S.on('.hera', 'click', () => step(-1)); S.on('.fuya', 'click', () => step(1)); S.on('.kama input', 'change', (e) => { D.k = +e.target.value; D.moto = null; paint(); });
   nm.value = D.name; S.on(nm, 'input', () => { D.name = nm.value; if (nm.value.trim()) err(false); });
   S.on('.tanomu', 'submit', (e) => { e.preventDefault(); if (!S.has('done')){ VD.toast('頼んだ後の画面は、段階6で足します'); return; } if (!D.name.trim()){ err(true); nm.focus(); return; } D.sent = true; paint(); $('.ato').focus({ preventScroll:true }); intoView(S, $('.ato')); S.say($('.uke').textContent); });
   S.on('.back', 'click', () => { D.sent = false; paint(); nm.focus({ preventScroll:true }); });
   S.take = take; S.look = (v) => { D.naka = v; ts.set(v ? 0 : 1); ts.to(v ? 1 : 0); paint(); };
-  S.check = () => { D.sent = false; D.name = nm.value = ''; paint(); err(true); }; S.many = () => { D.sent = false; D.n = 5; D.k = 1; paint(); }; S.order = () => { D.name = nm.value = '見本 たろう'; err(false); D.n = 2; D.k = 0; D.sent = true; paint(); };
+  S.check = () => { D.sent = false; D.name = nm.value = ''; paint(); err(true); }; S.many = () => { D.sent = false; D.n = 5; D.k = 0; paint(); }; S.order = () => { D.name = nm.value = '見本 たろう'; err(false); D.n = 2; D.k = 0; D.moto = null; D.sent = true; paint(); };
   S.onStep(() => { err(false); if (!S.has('done')) D.sent = false; paint(); redraw(); }); paint();
 }
 
@@ -478,13 +483,15 @@ function mogura(S){
   const cx = (x) => ox + x * T + T / 2, cyy = (y) => oy + y * T + T / 2, nm = () => D.name.trim() || 'もぐら';
   const tell = (m) => { $('.si output').textContent = m; S.say(m); }, bag = () => { $('.ka output').innerHTML = `${esc(nm())}の<span class="nb">かばん　<b>${play ? play.got : 0}／${LV[D.lv][1]}</b>通</span>`; }, esc = (t) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
   function scene2(on){ tugi.hidden = !on; iri.inert = on; $('.owari').hidden = true; $('.juji').hidden = D.key === 0; $('.hata').setAttribute('aria-label', '畑。矢印キーで、上下左右に掘る'); }
+  // 畑と、その下のボタンが見える所まで送る。題字が上へ出た後に呼ぶので、題字は途中で切れない
+  const hatake = () => { if (!play) return; const m = mado.getBoundingClientRect(), k = $('.kaban').offsetTop, e = play.end && S.has('done') ? $('.owari') : D.key ? $('.juji') : $('.hata'), b = e.offsetTop + e.offsetHeight; intoView(S, { getBoundingClientRect:() => ({ top:m.top + k, bottom:m.top + b }) }); };
   let base = 0;
   function start(seed = 5 + D.lv * 40){
     if (play || !ready) return; const my0 = $('.r4'); walk(3, () => {
       scene2(true); const x = M.x, y = M.y, K = fromEl($('.kaban'), H), y2 = K[1] + K[3] - 9; play = gen(D.lv, seed); const o = play, sx = cx(o.x); base = shapes.length; bag(); $('.si output').textContent = S.has('done') ? '手紙をぜんぶ拾って、下のポストへ。' : '畑に着きました。'; addR(K, true, 7); bake(0, K[1] - 6, aw, K[1] + K[3] + 6); let py = y; const r = rng(8); M.rot = 1; M.dir = 1;
-      const c0 = iri; c0.style.pointerEvents = 'none'; { const m = mado.getBoundingClientRect(), k = $('.kaban').offsetTop, e = D.key ? $('.juji') : $('.hata'), b = e.offsetTop + e.offsetHeight; intoView(S, { getBoundingClientRect:() => ({ top:m.top + k, bottom:m.top + b }) }); }
+      const c0 = iri; c0.style.pointerEvents = 'none'; let okuri = false;
       go(2.1, (k) => { const a = MX.ease.inOutSine(clamp(k / .86)), b = clamp((k - .86) / .14), ny = lerp(y, y2, a); if (ny - py > 1.5 || k >= .86 && py < y2){ addL(x, py, x, ny, 6.4); bake(x - 11, py - 11, x + 11, ny + 11); for (let i = 0; i < 5; i++) dust.push({ x:x + (r() - .5) * 12, y:ny + 5, vx:(r() - .5) * 2.6, vy:-1 - r() * 1.6, r:1 + floor(r() * 2), c:['#c2603a', '#7e3520', '#e2b27c'][i % 3], t:0 }); py = ny; }
-        M.y = lerp(y2, cyy(0), b); M.y = b > 0 ? M.y : ny; M.x = b > 0 ? lerp(x, sx, b) : x; M.foot = floor(k * 40); cy = H * MX.ease.inOutCubic(clamp((k - .1) / .76)); dust = dust.filter((p) => (p.t++, p.x += p.vx, p.y += p.vy, p.vy += .22, p.t < 26)); }, () => { M.rot = 0; M.foot = 0; dust = []; M.x = sx; M.y = cyy(0); cy = H; dig(sx, cyy(0) - 8, sx, cyy(0)); render(); c0.style.pointerEvents = ''; (D.key === 0 ? $('.hata') : $('.juji button:nth-child(3)')).focus({ preventScroll:true }); S.say(`${nm()}が、畑に着きました。手紙は${play.n}通です`); });
+        M.y = lerp(y2, cyy(0), b); M.y = b > 0 ? M.y : ny; M.x = b > 0 ? lerp(x, sx, b) : x; M.foot = floor(k * 40); cy = H * MX.ease.inOutCubic(clamp((k - .1) / .76)); if (!okuri && cy > GY * P + 40){ okuri = true; hatake(); } dust = dust.filter((p) => (p.t++, p.x += p.vx, p.y += p.vy, p.vy += .22, p.t < 26)); }, () => { M.rot = 0; M.foot = 0; dust = []; M.x = sx; M.y = cyy(0); cy = H; dig(sx, cyy(0) - 8, sx, cyy(0)); render(); c0.style.pointerEvents = ''; (D.key === 0 ? $('.hata') : $('.juji button:nth-child(3)')).focus({ preventScroll:true }); S.say(`${nm()}が、畑に着きました。手紙は${play.n}通です`); });
     });
   }
   function dig(x, y, x2, y2){ addL(x, y, x2, y2, 5.2); bake(min(x, x2) - 9, min(y, y2) - 9, max(x, x2) + 9, max(y, y2) + 9); }
@@ -496,7 +503,7 @@ function mogura(S){
     const x = M.x, y = M.y; busy = true; o.x = X; o.y = Y; o.hori++; if (!po) dig(cx(X - dx), cyy(Y - dy), cx(X), cyy(Y));
     go(.13, (k) => { M.x = lerp(x, cx(X), po ? k * .5 : k); M.y = lerp(y, cyy(Y), po ? k * .5 : k); M.foot = k > .5 ? 1 : 0; }, () => { const t = o.te.find((t) => !t.got && t.x === X && t.y === Y); if (t){ t.got = true; o.got++; bag(); tell(o.got < o.n ? `ひろいました。あと${o.n - o.got}通。` : 'そろいました。ポストへ。'); } if (po) finish(); fin(); });
   }
-  function finish(){ const o = play; o.end = true; tell(`${o.n}通、とどけました。${o.hori}マス掘りました。`); if (!S.has('done')) return; $('.juji').hidden = true; $('.owari').hidden = false; $('.mou').focus({ preventScroll:true }); intoView(S, $('.kaban'), $('.owari')); }
+  function finish(){ const o = play; o.end = true; tell(`${o.n}通、とどけました。${o.hori}マス掘りました。`); if (!S.has('done')) return; $('.juji').hidden = true; $('.owari').hidden = false; $('.mou').focus({ preventScroll:true }); nochi(S, hatake); }
   function back(quiet){ if (!play) return; play = null; busy = false; next = null; tok++; dust = []; const top = cy; cy = 0; shapes.length = base; if (ready) bake(0, 0, aw, N2); D.at = 3; M.s = node(3); M.rot = 0; M.dir = 1; put(); scene2(false); if (quiet){ render(); return; } go(.7, (k) => { cy = top * (1 - k); }, () => { cy = 0; render(); $('.go').focus({ preventScroll:true }); intoView(S, mado); }, MX.ease.inOutCubic); }
   const again = () => { const s = 5 + D.lv * 40 + (D.kai = (D.kai || 0) + 7); back(true); start(s); };
 
@@ -515,22 +522,22 @@ function mogura(S){
   S.auto = (all) => { const o = play; if (!o) return; const way = (tx, ty) => { const from = new Map([[o.k(o.x, o.y), null]]), q = [[o.x, o.y]]; for (const [x, y] of q){ if (x === tx && y === ty) break; for (const [a, b] of [[0, 1], [1, 0], [-1, 0], [0, -1]]){ const X = x + a, Y = y + b, k = o.k(X, Y); if (X < 0 || Y < 0 || X >= cols || Y >= rows || o.has.has(k) || from.has(k) || (X === o.po[0] && Y === o.po[1] && !(tx === X && ty === Y))) continue; from.set(k, [x, y]); q.push([X, Y]); } } const L = []; let p = [tx, ty]; while (from.get(o.k(...p))){ L.unshift(p); p = from.get(o.k(...p)); } return L; };
     const hop = ([x, y]) => { dig(cx(o.x), cyy(o.y), cx(x), cyy(y)); o.x = x; o.y = y; o.hori++; const t = o.te.find((t) => !t.got && t.x === x && t.y === y); if (t){ t.got = true; o.got++; } };
     for (;;){ const L = o.te.filter((t) => !t.got).map((t) => way(t.x, t.y)).sort((a, b) => a.length - b.length)[0]; if (!L) break; L.forEach(hop); if (!all) break; } if (all){ const L = way(...o.po); L.slice(0, -1).forEach(hop); o.hori++; M.x = cx(o.x); M.y = cyy(o.y); bag(); finish(); } else { M.x = cx(o.x); M.y = cyy(o.y); bag(); tell(`ひろいました。あと${o.n - o.got}通。`); } render(); };
-  S.now = (all) => { back(true); const f = S.tween; S.tween = (s, d) => { d(1); return () => {}; }; start(); S.tween = f; if (all != null) S.auto(all); };
+  S.now = (all) => { back(true); const f = S.tween; S.tween = (s, d) => { d(1); return () => {}; }; start(); S.tween = f; if (all != null) S.auto(all); nochi(S, hatake); };
   S.bump = () => { S.now(); const o = play; for (const [x, y] of o.isi){ const b = [[0, -1, 0, 1], [-1, 0, 1, 0], [1, 0, -1, 0]].find(([a, c]) => x + a >= 0 && x + a < cols && y + c >= 0 && !o.has.has(o.k(x + a, y + c))); if (b && y < 5){ o.x = x + b[0]; o.y = y + b[1]; M.x = cx(o.x); M.y = cyy(o.y); dig(M.x, M.y, M.x, M.y); move(b[2], b[3]); break; } } };
   S.onStep(() => { back(true); art(); if (!S.has('move')){ D.at = 0; M.s = node(0); } put(); render(); }); scene2(false); art(); put(); render();
 }
 
 /* ---------- 単語カード ---------- 1枚を大きく見て、めくって、左右の山へ。3つの山が、同じ1本の線の上に立つ */
-const TAN = [   // 英語, 意味, 短い文
-  ['drizzle', '霧雨', 'It’s only a drizzle.'], ['puddle', '水たまり', 'Don’t step in the puddle.'], ['gust', '突風', 'A gust took my hat.'], ['dusk', '夕やみ', 'We got home at dusk.'], ['hail', 'あられ・ひょう', 'Hail hit the roof.'],
-  ['frost', '霜', 'Frost covered the grass.'], ['breeze', 'そよ風', 'A cool breeze came in.'], ['thaw', '雪解け', 'The spring thaw has begun.'], ['haze', 'もや・かすみ', 'Haze hid the hills.'], ['downpour', 'どしゃ降り', 'We ran through the downpour.'],
+const TAN = [   // 英語, 意味, 短い文, 文の訳
+  ['drizzle', '霧雨', 'It’s only a drizzle.', 'ただの霧雨だよ。'], ['puddle', '水たまり', 'Don’t step in the puddle.', '水たまりに入らないで。'], ['gust', '突風', 'A gust blew my hat off.', '突風で、帽子が飛んだ。'], ['dusk', '夕やみ', 'We got home at dusk.', '夕やみのころ、家に着いた。'], ['hail', 'あられ・ひょう', 'Hail hit the roof.', 'ひょうが、屋根をたたいた。'],
+  ['frost', '霜', 'Frost covered the grass.', '霜が、草をおおった。'], ['breeze', 'そよ風', 'A cool breeze came in.', 'すずしいそよ風が入ってきた。'], ['thaw', '雪解け', 'The spring thaw has begun.', '春の雪解けが始まった。'], ['haze', 'もや・かすみ', 'Haze hid the hills.', 'かすみで、丘が見えなかった。'], ['downpour', 'どしゃ降り', 'We ran through the downpour.', 'どしゃ降りの中を走った。'],
 ];
 const tangoHTML = `
   <header data-box><p class="dai3">空もようの英語<span>10語</span></p></header>
   <div class="tukue">
     <div class="ka" aria-hidden="true"></div>
     <div class="pc" data-pic="のこりの束"></div><div class="pl" data-pic="まだの山"></div><div class="pr" data-pic="おぼえた山"></div>
-    <button type="button" class="fuda" data-box><span class="omote"><output class="tan" lang="en"></output></span><span class="ura"><output class="imi"></output><output class="bun" lang="en"></output></span></button>
+    <button type="button" class="fuda" data-box><span class="omote"><output class="tan" lang="en"></output></span><span class="ura"><output class="imi"></output><output class="bun" lang="en"></output><output class="yaku"></output></span></button>
     <div class="sue" hidden tabindex="-1"><p><output></output></p><button type="button" class="tugi2"><output></output></button></div>
     <button type="button" class="yama l"><span>まだ</span><b><output></output></b><kbd>←</kbd></button>
     <p class="nokori"><span>のこり</span><b><output></output></b><kbd>押すと、めくれる（Space）</kbd></p>
@@ -544,43 +551,49 @@ function tango(S){
   if (!D.deck) Object.assign(D, { deck:TAN.map((_, i) => i), no:[], ok:[], log:[], ura:false });
   const box = $('.tukue'), H = box.clientHeight, dpr = min(2, devicePixelRatio || 1), cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = round(w * dpr); cv.height = round(H * dpr); $('.ka').append(cv); g.scale(dpr, dpr);
   const el = (q) => { const e = $(q); return { x:e.offsetLeft, y:e.offsetTop, w:e.offsetWidth, h:e.offsetHeight }; };
-  const F = el('.fuda'), AT = nar ? 3 : 5, CW = F.w, CH = F.h, sc = nar ? .42 : .3, base = F.y + CH + AT * 9;   // AT = 1枚の厚さ
-  const LINE = nar ? $('.yama.l').offsetTop + 128 : base, side = (r) => { const e = el(r ? '.yama.r' : '.yama.l'); return { x:e.x + e.w / 2, y:LINE }; }, PL = side(0), PR = side(1), PC = { x:F.x + CW / 2, y:base };
-  const AO = '#1d2f87', KAMI = '#fffef4', EN = 'Georgia, "Times New Roman", serif', JA = '"BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP", sans-serif', PAD = nar ? 34 : 58, WI = CW - PAD - (nar ? 14 : 30), IM = floor(min(nar ? 30 : 60, WI / 7)), BU = floor(min(nar ? 15 : 25, WI / 13.5));
+  const F = el('.fuda'), AT = nar ? 3 : 5, CW = F.w, CH = F.h, sc = nar ? .36 : .3, base = F.y + CH + AT * 9;   // AT = 1枚の厚さ
+  const LINE = nar ? $('.yama.l').offsetTop + 86 : base, side = (r) => { const e = el(r ? '.yama.r' : '.yama.l'); return { x:e.x + e.w / 2, y:LINE }; }, PL = side(0), PR = side(1), PC = { x:F.x + CW / 2, y:base };
+  const AO = '#1d2f87', KAMI = '#fffef4', EN = 'Georgia, "Times New Roman", serif', JA = '"BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP", sans-serif', PAD = nar ? 34 : 58, WI = CW - PAD - (nar ? 14 : 30), IM = floor(min(nar ? 30 : 60, WI / 7)), BU = floor(min(nar ? 15 : 25, WI / 13.5)), YK = nar ? 13 : 17, HX = nar ? 17 : 28, HR = nar ? 6 : 10;   // HX・HR = 穴の場所と半径
   // 単語ごとに、カードの幅いっぱいになる字の大きさを出す
   const fit = TAN.map(([t]) => { g.font = `700 100px ${EN}`; return floor(min(nar ? 92 : 190, WI / g.measureText(t).width * 100)); });
   const memo = new Map();
-  function face(i, ura){   // カードの1面を、別の画布に刷っておく
-    const k = i * 2 + ura; if (memo.has(k)) return memo.get(k); const c = document.createElement('canvas'), q = c.getContext('2d'); c.width = round(CW * dpr); c.height = round(CH * dpr); q.scale(dpr, dpr); q.fillStyle = ura ? AO : KAMI; q.beginPath(); q.roundRect(0, 0, CW, CH, nar ? 4 : 6); q.fill(); q.textBaseline = 'middle';
-    if (ura){ q.fillStyle = '#fff'; const f = IM; q.font = `700 ${f}px ${JA}`; q.fillText(TAN[i][1], PAD, CH * .43); q.fillStyle = '#dbe88f'; q.font = `400 ${BU}px ${EN}`; q.fillText(TAN[i][2], PAD, CH * .43 + f * 1.15); }
+  function face(i, ura, mini){   // カードの1面を、別の画布に刷っておく。mini = 左右の山にのった時の裏（意味だけを、読める大きさで）
+    const k = i * 3 + (ura ? mini ? 2 : 1 : 0); if (memo.has(k)) return memo.get(k); const c = document.createElement('canvas'), q = c.getContext('2d'); c.width = round(CW * dpr); c.height = round(CH * dpr); q.scale(dpr, dpr); q.fillStyle = ura ? AO : KAMI; q.beginPath(); q.roundRect(0, 0, CW, CH, nar ? 4 : 6); q.fill(); q.textBaseline = 'middle';
+    if (ura && mini){ const t = TAN[i][1], f = min((nar ? 17 : 22) / sc, (CW - 24) / t.length); q.fillStyle = '#fff'; q.textAlign = 'center'; q.font = `700 ${f}px ${JA}`; q.fillText(t, CW / 2, CH / 2); memo.set(k, c); return c; }
+    if (ura){ q.fillStyle = '#fff'; const f = IM, y = CH * (nar ? .33 : .37); q.font = `700 ${f}px ${JA}`; q.fillText(TAN[i][1], PAD, y); q.fillStyle = '#dbe88f'; q.font = `400 ${BU}px ${EN}`; q.fillText(TAN[i][2], PAD, y + f * 1.15); q.fillStyle = '#fff'; q.font = `400 ${YK}px ${JA}`; q.fillText(TAN[i][3], PAD, y + f * 1.15 + BU * 1.55); }
     else { q.fillStyle = AO; q.font = `700 ${fit[i]}px ${EN}`; q.fillText(TAN[i][0], PAD - fit[i] * .04, CH * .5); }
-    q.globalCompositeOperation = 'destination-out'; q.beginPath(); q.arc(ura ? CW - PAD * .45 : PAD * .45, CH / 2, nar ? 5 : 9, 0, 7); q.fill(); memo.set(k, c); return c;
+    const hx = ura ? CW - HX : HX; q.globalCompositeOperation = 'destination-out'; q.beginPath(); q.arc(hx, CH / 2, HR, 0, 7); q.fill(); q.globalCompositeOperation = 'source-over'; q.strokeStyle = ura ? '#fff' : AO; q.lineWidth = nar ? 1.5 : 2; q.beginPath(); q.arc(hx, CH / 2, HR, 0, 7); q.stroke(); memo.set(k, c); return c;
   }
   /* しなる紙：横を細い短冊に分け、短冊ごとの角度を少しずつ変えて、つないでいく */
-  function paper(i, ang, cx, cy, s, up = 0){
+  function paper(i, ang, cx, cy, s, up = 0, mini = false){
     const N = nar ? 70 : 110, W = CW * s, h = CH * s, DD = CW * 2.6, P = [[0, 0]]; for (let j = 0; j < N; j++){ const a = ang((j + .5) / N); P.push([P[j][0] + cos(a) * W / N, P[j][1] + sin(a) * W / N, a]); }
     const mx = (P[0][0] + P[N][0]) / 2, lo = min(...P.map((p) => p[1])), L = P.map(([x, z]) => { const k = DD / (DD - (z - lo) - up); return [cx + (x - mx) * k, k, z]; }), O = [...Array(N).keys()].sort((a, b) => L[a][2] + L[a + 1][2] - L[b][2] - L[b + 1][2]);
     const hi = max(...P.map((p) => p[1])) - lo + up; if (hi > 2){ g.fillStyle = `rgba(29,47,135,${(.2 * clamp(1 - hi / (W * 1.6), .35, 1)).toFixed(3)})`; g.beginPath(); g.ellipse(cx, cy + h / 2 + 2, max(20, abs(P[N][0] - P[0][0]) / 2 + 16), 7 + hi * .05, 0, 0, 7); g.fill(); }
     const px = (x) => round(x * dpr) / dpr;   // 短冊のはしを画素にそろえ、つぎ目の線を出さない
-    for (const j of O){ const x0 = px(L[j][0]), x1 = px(L[j + 1][0]), ura = x1 < x0, f = face(i, ura), k = (L[j][1] + L[j + 1][1]) / 2, a = P[j + 1][2], X = min(x0, x1), wd = abs(x1 - x0), y = cy - h / 2 * k - up * .35, sx = (ura ? N - 1 - j : j) / N * f.width; if (wd < .02) continue; g.drawImage(f, sx, 0, f.width / N, f.height, X, y, wd, h * k); const d = ura ? -sin(a) * .5 : sin(a); if (abs(sin(a)) > .02){ g.fillStyle = d > 0 ? `rgba(8,14,60,${(d * .34).toFixed(3)})` : `rgba(255,255,255,${(-d * .3).toFixed(3)})`; g.fillRect(X, y, wd, h * k); } }
+    for (const j of O){ const x0 = px(L[j][0]), x1 = px(L[j + 1][0]), ura = x1 < x0, f = face(i, ura, mini), k = (L[j][1] + L[j + 1][1]) / 2, a = P[j + 1][2], X = min(x0, x1), wd = abs(x1 - x0), y = cy - h / 2 * k - up * .35, sx = (ura ? N - 1 - j : j) / N * f.width; if (wd < .02) continue; g.drawImage(f, sx, 0, f.width / N, f.height, X, y, wd, h * k); const d = ura ? -sin(a) * .5 : sin(a); if (abs(sin(a)) > .02){ g.fillStyle = d > 0 ? `rgba(8,14,60,${(d * .34).toFixed(3)})` : `rgba(255,255,255,${(-d * .3).toFixed(3)})`; g.fillRect(X, y, wd, h * k); } }
   }
   const jit = (i, n) => (((i * 37 + n * 17) % 7) - 3) * (nar ? .5 : .9);
   function stack(L, at, s, ura, top = true, lift = 0){   // 山：1枚ごとに、紙の厚みの線を重ねる
-    const W = CW * s, h = CH * s, n = L.length; L.forEach((i, j) => { const y = at.y - (j + 1) * AT, x = at.x - W / 2 + jit(i, j); g.fillStyle = ura ? '#c9cfee' : '#fffef4'; g.fillRect(x, y, W, AT); g.fillStyle = AO; g.fillRect(x, y + AT - 1, W, 1); if (j === n - 1 && top){ paper(i, () => ura ? PI : 0, x + W / 2, y - h / 2 - lift, s); g.fillStyle = AO; g.fillRect(x, y - lift, W, 1); } });
+    const W = CW * s, h = CH * s, n = L.length; L.forEach((i, j) => { const y = at.y - (j + 1) * AT, x = at.x - W / 2 + jit(i, j); g.fillStyle = ura ? '#c9cfee' : '#fffef4'; g.fillRect(x, y, W, AT); g.fillStyle = AO; g.fillRect(x, y + AT - 1, W, 1); if (j === n - 1 && top){ paper(i, () => ura ? PI : 0, x + W / 2, y - h / 2 - lift, s, 0, s < .99); g.fillStyle = AO; g.fillRect(x, y - lift, W, 1); } });
   }
+  // 束をとじるリング。穴を通って、カードの左へ出る。奥の半分は紙の後ろ、手前の半分は紙の上
+  function ring(n, mae){ const y = PC.y - n * AT - CH / 2, x0 = F.x - (nar ? 9 : 17), x1 = F.x + HX; g.strokeStyle = AO; g.lineWidth = nar ? 3 : 5; g.beginPath(); g.ellipse((x0 + x1) / 2, y, (x1 - x0) / 2, nar ? 8 : 14, 0, mae ? PI : 0, mae ? PI * 2 : PI); g.stroke(); }
+  // まだ1枚も無い山は、カードを置く場所を点線で
+  const oku = (at) => { const W = CW * sc, h = CH * sc; g.save(); g.strokeStyle = AO; g.globalAlpha = .55; g.lineWidth = 1.5; g.setLineDash([5, 5]); g.strokeRect(at.x - W / 2, at.y - h, W, h); g.restore(); };
   const topOf = (at, n, s) => at.y - n * AT - CH * s / 2;
   let fly = null, busy = false;
   function render(){
     g.clearRect(0, 0, w, H); if (!S.has('art')) return; g.fillStyle = AO; g.fillRect(0, base, w, 3); if (nar) g.fillRect(0, LINE, w, 3);
-    const m = fly, rest = D.deck.slice().reverse(); stack(D.no, PL, sc, true); stack(D.ok, PR, sc, true); if (m && m.kind === 'back'){ m.draw(); return; }
-    stack(m || D.ura ? rest.slice(0, -1) : rest, PC, 1, false, !D.ura || !!m); if (m) m.draw(); else if (D.ura && D.deck.length) { const x = rest.length; stack([rest[x - 1]], { x:PC.x, y:PC.y - (x - 1) * AT }, 1, true); }
+    const m = fly, rest = D.deck.slice().reverse(); if (!D.no.length) oku(PL); if (!D.ok.length) oku(PR); stack(D.no, PL, sc, true); stack(D.ok, PR, sc, true); if (m && m.kind === 'back'){ m.draw(); return; }
+    const kasane = m && m.nokori ? rest : m || D.ura ? rest.slice(0, -1) : rest; if (rest.length || m) ring(kasane.length, false); stack(kasane, PC, 1, false, !D.ura || !!m); if (kasane.length) ring(kasane.length, true); if (m) m.draw(); else if (D.ura && D.deck.length) { const x = rest.length; stack([rest[x - 1]], { x:PC.x, y:PC.y - (x - 1) * AT }, 1, true); }
   }
-  const run = (sec, draw, end, e) => { busy = true; fly = { draw:() => {} }; S.tween(sec, (k) => { fly.draw = () => draw(k); render(); if (k >= 1){ fly = null; busy = false; end(); render(); } }, e || MX.ease.linear); };
+  const run = (sec, draw, end, e, nokori) => { busy = true; fly = { draw:() => {}, nokori };   // nokori = とんでいる1枚は、もう束に入っていない
+    S.tween(sec, (k) => { fly.draw = () => draw(k); render(); if (k >= 1){ fly = null; busy = false; end(); render(); } }, e || MX.ease.linear); };
   const smooth = (x) => { x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10); };
-  function flip(then){ const i = D.deck[0], to = !D.ura, cy = topOf(PC, D.deck.length, 1) ; run(.72, (k) => { const q = to ? k : 1 - k; paper(i, (u) => PI * smooth(q * 1.42 - (1 - u) * .42), PC.x, cy, 1, sin(k * PI) * CW * .05); }, () => { D.ura = to; paint(); if (then) then(); else S.say(to ? `${TAN[i][1]}。${TAN[i][2]}` : TAN[i][0]); }); }
+  function flip(then){ const i = D.deck[0], to = !D.ura, cy = topOf(PC, D.deck.length, 1) ; run(.72, (k) => { const q = to ? k : 1 - k; paper(i, (u) => PI * smooth(q * 1.42 - (1 - u) * .42), PC.x, cy, 1, sin(k * PI) * CW * .05); }, () => { D.ura = to; paint(); if (then) then(); else S.say(to ? `${TAN[i][1]}。${TAN[i][2]} ${TAN[i][3]}` : TAN[i][0]); }); }
   function put(ok){
     if (busy || !D.deck.length) return; if (!D.ura){ flip(); return; } const i = D.deck[0], from = { x:PC.x, y:topOf(PC, D.deck.length, 1) }, L = ok ? D.ok : D.no, at = ok ? PR : PL, y1 = topOf(at, L.length + 1, sc); D.log.push(ok); D.deck.shift(); D.ura = false; paint();
-    run(.5, (k) => { const e = MX.ease.inOutCubic(k), b = sin(k * PI) * (ok ? -1 : 1); paper(i, (u) => PI + b * (u - .5) * 1.5, lerp(from.x, at.x, e), lerp(from.y, y1, e) - sin(k * PI) * (nar ? 10 : 46), lerp(1, sc, e), sin(k * PI) * 20); }, () => { L.push(i); paint(); if (!D.deck.length) owari(); else S.say(`${ok ? 'おぼえた' : 'まだ'}、${L.length}枚。つぎは ${TAN[D.deck[0]][0]}`); });
+    run(.5, (k) => { const e = MX.ease.inOutCubic(k), b = sin(k * PI) * (ok ? -1 : 1); paper(i, (u) => PI + b * (u - .5) * 1.5, lerp(from.x, at.x, e), lerp(from.y, y1, e) - sin(k * PI) * (nar ? 10 : 46), lerp(1, sc, e), sin(k * PI) * 20, e > .45); }, () => { L.push(i); paint(); if (!D.deck.length) owari(); else S.say(`${ok ? 'おぼえた' : 'まだ'}、${L.length}枚。つぎは ${TAN[D.deck[0]][0]}`); }, null, true);
   }
   function owari(){
     if (!S.has('done')){ VD.toast('10枚を分け終わった後は、段階6で足します'); reset(); return; } paint(); $('.sue').focus({ preventScroll:true }); intoView(S, $('.sue'), nar ? $('.yama.l') : $('.sue')); S.say($('.sue p').textContent);
@@ -588,11 +601,11 @@ function tango(S){
   function reset(){ Object.assign(D, { deck:TAN.map((_, i) => i), no:[], ok:[], log:[], ura:false }); paint(); render(); }
   function again(){   // 「まだ」の山だけが、まん中へもどる。無ければ、10枚を最初から
     if (busy) return; if (!D.no.length){ reset(); $('.fuda').focus({ preventScroll:true }); return; } const L = D.no.slice(); D.no = []; D.log = [];
-    run(.6, (k) => { const e = MX.ease.inOutCubic(k), s = lerp(sc, 1, e), at = { x:lerp(PL.x, PC.x, e), y:lerp(PL.y, PC.y, e) - sin(k * PI) * 24 }; stack(L.slice(0, -1).reverse().slice(0, L.length - 1), at, s, false, false); paper(L[0], (u) => PI * (1 - smooth(k * 1.42 - u * .42)), at.x, at.y - L.length * AT - CH * s / 2, s, sin(k * PI) * 30); }, () => { D.deck = L; paint(); $('.fuda').focus({ preventScroll:true }); S.say(`${L.length}枚を、もう一度。${TAN[L[0]][0]}`); }); fly && (fly.kind = 'back');
+    run(.6, (k) => { const e = MX.ease.inOutCubic(k), s = lerp(sc, 1, e), at = { x:lerp(PL.x, PC.x, e), y:lerp(PL.y, PC.y, e) - sin(k * PI) * 24 }; stack(L.slice(0, -1).reverse().slice(0, L.length - 1), at, s, false, false); paper(L[0], (u) => PI * (1 - smooth(k * 1.42 - u * .42)), at.x, at.y - L.length * AT - CH * s / 2, s, sin(k * PI) * 30, e < .4); }, () => { D.deck = L; paint(); $('.fuda').focus({ preventScroll:true }); S.say(`${L.length}枚を、もう一度。${TAN[L[0]][0]}`); }); fly && (fly.kind = 'back');
   }
-  function undo(){ if (busy || !D.log.length) return; const ok = D.log.pop(), L = ok ? D.ok : D.no, i = L.pop(), at = ok ? PR : PL, y0 = topOf(at, L.length + 1, sc), y1 = topOf(PC, D.deck.length + 1, 1); D.ura = false; paint(); run(.42, (k) => { const e = MX.ease.inOutCubic(k); paper(i, (u) => PI + sin(k * PI) * (ok ? 1 : -1) * (u - .5) * 1.2, lerp(at.x, PC.x, e), lerp(y0, y1, e) - sin(k * PI) * 30, lerp(sc, 1, e), sin(k * PI) * 20); }, () => { D.deck.unshift(i); D.ura = true; paint(); if (!D.log.length) $('.fuda').focus({ preventScroll:true }); S.say(`${TAN[i][0]} を、もどしました`); }); }
+  function undo(){ if (busy || !D.log.length) return; const ok = D.log.pop(), L = ok ? D.ok : D.no, i = L.pop(), at = ok ? PR : PL, y0 = topOf(at, L.length + 1, sc), y1 = topOf(PC, D.deck.length + 1, 1); D.ura = false; paint(); run(.42, (k) => { const e = MX.ease.inOutCubic(k); paper(i, (u) => PI + sin(k * PI) * (ok ? 1 : -1) * (u - .5) * 1.2, lerp(at.x, PC.x, e), lerp(y0, y1, e) - sin(k * PI) * 30, lerp(sc, 1, e), sin(k * PI) * 20, e < .55); }, () => { D.deck.unshift(i); D.ura = true; paint(); if (!D.log.length) $('.fuda').focus({ preventScroll:true }); S.say(`${TAN[i][0]} を、もどしました`); }, null, true); }
   function paint(){
-    const i = D.deck[0], z = i == null; $('.fuda').hidden = z; $('.sue').hidden = !z || busy || !S.has('done'); if (!z){ $('.tan').textContent = TAN[i][0]; $('.imi').textContent = TAN[i][1]; $('.bun').textContent = TAN[i][2]; [['--fs', fit[i]], ['--im', IM], ['--bu', BU]].forEach(([k, v]) => $('.fuda').style.setProperty(k, v + 'px')); $('.fuda').style.transform = S.has('art') ? `translateY(${(10 - D.deck.length) * AT}px)` : ''; $('.fuda').classList.toggle('uragaesi', D.ura); $('.ura').setAttribute('aria-hidden', String(!D.ura)); }
+    const i = D.deck[0], z = i == null; $('.fuda').hidden = z; $('.sue').hidden = !z || busy || !S.has('done'); if (!z){ $('.tan').textContent = TAN[i][0]; $('.imi').textContent = TAN[i][1]; $('.bun').textContent = TAN[i][2]; $('.yaku').textContent = TAN[i][3]; [['--fs', fit[i]], ['--im', IM], ['--bu', BU]].forEach(([k, v]) => $('.fuda').style.setProperty(k, v + 'px')); $('.fuda').style.transform = S.has('art') ? `translateY(${(10 - D.deck.length) * AT}px)` : ''; $('.fuda').classList.toggle('uragaesi', D.ura); $('.ura').setAttribute('aria-hidden', String(!D.ura)); }
     $('.yama.l output').textContent = D.no.length; $('.yama.r output').textContent = D.ok.length; $('.nokori output').textContent = D.deck.length; $('.nokori').classList.toggle('kara', z); $('.modo').hidden = !S.has('done') || !D.log.length;
     if (z){ const n = D.no.length; $('.sue p output').innerHTML = n ? `あと${n}語。` : '10語、<span class="nb">ぜんぶおぼえた。</span>'; $('.tugi2 output').textContent = n ? `この${n}枚を、もう一度` : '10枚を、はじめから'; }
   }
@@ -608,7 +621,7 @@ function tango(S){
 const U_NERAI = '[[焼き物の作品集]]を、窯から出したばかりの棚に見せます。[[器]]を1つずつ手に取って中までながめ、気に入ったら、同じ物を頼める1ページにします。';
 const U1 = [
   ['6つの器', UTSU.map(([n, y, d, h, p, t]) => `[[${n}]]　${y}　口の径${d}cm　高さ${h}cm　${en(p)}　「${t}」`)],
-  ['いちばん上', '左に「[[鳴砂 みのり]]　器」、右に「2027年4月の窯出し　6点」'],
+  ['いちばん上', '左に「[[鳴砂 みのり]]　器」、右に「春の窯出し　6点」'],
   ['棚の左上', '「どうぞ、手に取ってください。」'],
   ['手に取った器', '左に大きく。右に、名前・釉薬・話・寸法と値段、「中を見る」「まわす」'],
   ['頼む所', '「この飯碗と、同じ物を頼む」。数（1〜30）、入れる窯、お名前'],
@@ -619,7 +632,7 @@ const U1 = [
 ];
 const U2 = [
   ['書体', 'ヒラギノ角ゴ。無ければ Yu Gothic、Noto Sans JP'],
-  ['本文', '13px、行の高さ2、字間0.08em'],
+  ['本文', '14px、行の高さ1.9、字間0.08em。窯の残りと、いちばん下の説明は13px'],
   ['作り手の名前・棚の言葉', '16px、字間0.2emと0.14em'],
   ['器の名前', '22px、太字、字間0.2em。この画面で、いちばん大きい字'],
 ];
@@ -646,7 +659,7 @@ const U5 = [
   ['自分で回す', '器を横になでるか、「まわす」のつまみ。「中を見る」で、横からの形にもどる'],
 ];
 const U6 = [
-  ['窯に入らない数', '残りより多い窯は、線を引いて「4点まで」。入る窯へ、自動で移る'],
+  ['窯に入らない数', '残りより多い窯は、線を引いて「4点まで」。入る窯へ、自動で移る。下に「6月は あと4点なので、8月の窯に移しました。」'],
   ['名前が空', '「お名前が、まだです。器の箱に書きます。」を、欄のすぐ下に'],
   ['頼んだ後', '「6月の窯に、2点分の場所を取りました。」「〇〇様　飯碗（飴釉）　7,600円。焼き上がったら、棚の写真をお送りします。」と「内容を変える」'],
 ];
@@ -683,7 +696,7 @@ IT.utsuwa = XS.item({
       uses:[['motion/tune', 'ステージング（見せたい物を目立たせる）', 'ほかの5つは動きません。目が、手に取った1つへ行きます。', '.mise'],
         ['accessibility/keyboard', 'ドラッグの代わり', 'なでて回せない人にも、つまみと「中を見る」のボタンがあります。', '.sousa']] },
     { id:'done', now:'窯に入る数だけ選べて、頼んだ内容が、その場に残る。', facts:U6, open:(S) => S.many(),
-      ask:'作り手が[[守れる約束]]だけを、受けられるようにします。[[窯]]に残った場所より多く頼まれたら、その窯を選べなくし、入る窯へ移します。名前が空の時は、何に使うかも書いて、欄の下で知らせます。頼んだ後は、その場所を、取れた窯と数の控えに替え、手に取った器は、そのまま見せておきます。',
+      ask:'作り手が[[守れる約束]]だけを、受けられるようにします。[[窯]]に残った場所より多く頼まれたら、その窯を選べなくし、入る窯へ移して、移した事を1行で知らせます。名前が空の時は、何に使うかも書いて、欄の下で知らせます。頼んだ後は、その場所を、取れた窯と数の控えに替え、手に取った器は、そのまま見せておきます。',
       mine:'窯＝一度に作れる数。席や、手のあいた日でも同じ。',
       changes:[['5点にした時', '.kama', '6月の窯が、選べなくなる', (S) => S.many()], ['名前が空の時', '.nam', '何に使うかも書いて知らせる', (S) => S.check()], ['頼んだ後', '.ato', '取れた窯と数の控えになる', (S) => S.order()]],
       tries:[['5点にする', (S) => S.many(), '.tanomu'], ['頼んだ後を見る', (S) => S.order(), '.ato']],
@@ -693,7 +706,7 @@ IT.utsuwa = XS.item({
     ['器の写真が、影の付いた四角いカードで、3列にならんだだけになった。', 'カードはやめてください。[[1本の棚板]]を画面のはしからはしまで通し、[[器]]を本当の寸法の比で、じかに置きます。名前は棚板のふちに書き、値段は、手に取った時だけ見せます。'],
     ['器がプラスチックのように、全部同じつやで光っている。', '[[土の所]]と[[釉の所]]を、別の面に分けてください。土はざらつきを0.95にして、つやを消します。釉だけを0.34にし、下のはしを波うたせ、底の手前で止めます。中は、底へ行くほど色を濃くします。'],
   ],
-  recipe:[['棚', '板の前のふち36px（スマホ28pxの2段）'], ['縮尺', '棚の上は1cmが5.2px（スマホ3.4px）。手に取ると、幅330px・高さ246pxに収まる大きさ'], ['カメラ', '画角16度、13度見下ろす'], ['動き', '前へ出るのに約1秒。1.3回まわって、口が約50度こちらへ'], ['色', '灰白 #e5e3de、鉄 #211c19、あめ #a5540f、棚板 #4a423b']],
+  recipe:[['棚', '板の前のふち36px（スマホ28pxの2段）'], ['縮尺', '棚の上は1cmが5.2px（スマホ3.4px。タブレットは、器どうしが重ならない約4px）。手に取ると、幅330px・高さ246pxに収まる大きさ'], ['カメラ', '画角16度、13度見下ろす'], ['動き', '前へ出るのに約1秒。1.3回まわって、口が約50度こちらへ'], ['色', '灰白 #e5e3de、鉄 #211c19、あめ #a5540f、棚板 #4a423b']],
   reduce:'前へ出る動きと、回る動きは出ません。選んだ器が、口をこちらへ向けた形に、すぐ替わります。「まわす」のつまみは、同じように使えます。',
   prompt:`${U_NERAI}作り手は[[鳴砂 みのり]]。HTML・CSS・JavaScript と three.js の1ページです。写真は使いません。
 ・組み方：1本の棚板を画面のはしまで通し、器を横1列に置く。名前は板のふち。選んだ器を棚の下に大きく見せ、横に話。その下に、頼む所。
@@ -755,7 +768,7 @@ const M1 = [
 const M2 = [
   ['題字', '1字16×16のドット。1ドットは6px（スマホ3pxで、「もぐら」「ゆうびん」の2行）'],
   ['読む字', 'BIZ UDPGothic の太字。無ければヒラギノ角ゴ、Noto Sans JP'],
-  ['大きさ', '部屋の名前18px、選ぶ言葉17px、ボタン22px、小さい説明12px（スマホは15・13・19・11px）'],
+  ['大きさ', '部屋の名前18px、選ぶ言葉17px、ボタン22px、小さい説明13px（スマホは15・13・19・13px）'],
 ];
 const M3 = [
   ['空と草', '空 #7accf4、草 #4fa335。地面の線は、上から160px（スマホ124px）'],
@@ -876,10 +889,10 @@ hajime.onclick = () => {
 });
 const T_NERAI = '[[英語の単語カード]]を、机の上でめくって左右の山に分ける、いつもの覚え方のまま画面にします。10枚を、おぼえた物と、まだの物に分けます。';
 const T1 = [
-  ['カード', TAN.map(([a, b, c]) => `[[${a}]]　${b}　${c}`)],
-  ['いちばん上', '「[[空もようの英語]]」「10語」'],
-  ['表と裏', '表は英語だけ。裏は、意味と短い文'],
-  ['左と右の山', '左「まだ」0、右「おぼえた」0。山と数の全体が、押せるボタン'],
+  ['カード', TAN.map(([a, b, c, d]) => `[[${a}]]　${b}　${c}　${d}`)],
+  ['見出し', '左上に「[[空もようの英語]]」「10語」'],
+  ['表と裏', '表は英語だけ。裏は、意味・短い文・文の訳を、左寄せで'],
+  ['左と右の山', '左「まだ」0、右「おぼえた」0。数は「まだ 3」のように横にならべる。山と数の全体が、押せるボタン'],
   ['まん中の下', '「のこり」10、「押すと、めくれる（Space）」。左右の山の下には、← と →'],
   ['分け方', 'めくってから、左か右を押すと、次のカードが出る。めくる前に押したら、先にめくる'],
   ['いちばん下', '「架空の単語カードです。」'],
@@ -888,9 +901,10 @@ const T1 = [
 const T2 = [
   ['英語', 'Georgia の太字。カードの幅いっぱいになる大きさを、単語ごとに計算。いちばん大きくて190px（スマホ92px）'],
   ['意味', 'BIZ UDPGothic の太字60px（スマホ30px）'],
-  ['短い文', 'Georgia の普通の太さ25px（スマホ15px）'],
+  ['短い文', 'Georgia の普通の太さ25px（スマホ15px）。訳はゴシック17px（スマホ13px）'],
+  ['山の上のカード', '意味だけを、太字22px（スマホ17px）まで、まん中に'],
   ['山の数', 'Georgia の太字64px（スマホ48px、「のこり」は30px）'],
-  ['ほかの字', '18px、キーの案内は14px（スマホ16px・12px）'],
+  ['ほかの字', '18px、キーの案内は14px（スマホ16px・13px）'],
 ];
 const T3 = [
   ['机', 'うすい黄緑 #dbe88f'],
@@ -899,14 +913,15 @@ const T3 = [
   ['カードの裏', '群青の地に、白い意味と、黄緑の文'],
 ];
 const T4 = [
-  ['カード', '540×306px（画面がせまい時は、横幅の57%まで。スマホは幅いっぱい×166px）。左はしに、リングを通す丸い穴'],
+  ['カード', '540×306px（画面がせまい時は、横幅の57%まで。スマホは幅いっぱい×166px）。'],
+  ['穴とリング', '左はしから28px（スマホ17px）に、直径20px（スマホ12px）の丸い穴。机の色が見え、ふちは群青。太さ5px（スマホ3px）の群青のリングが、穴からカードの左へ出る'],
   ['1枚の厚さ', '5px（スマホ3px）。白い紙と、群青の線1本。左右に少しずつずらす'],
-  ['左右の山', '同じカードを0.3倍（スマホ0.42倍）で。裏を上にして積む'],
+  ['左右の山', '同じカードを0.3倍（スマホ0.36倍）で。裏を上にして積む。まだ無い時は、置く場所を点線で'],
   ['線', '太さ3px。はしからはしまで。3つの山が、この上に立つ'],
 ];
 const T5 = [
   ['めくる', '0.72秒。右のはしが先に起き、左のはしは約0.2秒おくれる。裏は、左右が逆にならない向きで出す'],
-  ['しなり方', 'カードを横に110本（スマホ70本）の短冊に分け、1本ずつ角度を変えてつなぐ'],
+  ['しなり方', 'カードを横に110本（スマホ70本）の短冊に分け、1本ずつ角度を変えて、すき間なくつなぐ'],
   ['影', '起きた所は暗く、こちらへ向いた所は明るく。机の影は、高く上がるほどうすい'],
   ['山へ送る', '0.5秒。少し持ち上がり、反りながら小さくなって、山の上にのる'],
 ];
@@ -937,7 +952,7 @@ IT.tango = XS.item({
       mine:'2色＝机の色と、インクの色。裏と表は、その2つを入れかえるだけ。',
       uses:[['color-typography/wairo', '群青色', 'この和の色を、字が読みやすいように、もっと濃くして使いました。', '.nokori']] },
     { id:'art', now:'紙の束に厚みが出て、残りの枚数が、高さで見える。', facts:T4,
-      ask:'[[残りの枚数]]が、数字を見なくても分かる絵にします。カードを、本物の紙の束としてかきます。正面から見て、下へ1枚ずつ、紙の厚さの線を重ねます。10枚なら10本です。左右の山も、同じカードを小さくした物で、同じ厚さで積みます。カードには、[[リングを通す穴]]をあけます。',
+      ask:'[[残りの枚数]]が、数字を見なくても分かる絵にします。カードを、本物の紙の束としてかきます。正面から見て、下へ1枚ずつ、紙の厚さの線を重ねます。10枚なら10本です。左右の山も、同じカードを小さくした物で、同じ厚さで積みます。カードには、穴をあけ、[[束をとじるリング]]を通します。',
       mine:'厚さの線＝1つ終わった分。コインでも、本でも、1つずつ積める物なら同じ。',
       uses:[['motion-design/data', '灯台を何色にぬる？ 票の紙が積もって、灯台になる', '紙が積もった高さを、そのまま数として見せる考えを使いました。', '.tukue']] },
     { id:'move', now:'右のはしから起きて、しなって裏返る → 山へとんで、1枚高くなる。', facts:T5, at:'.tukue', show:(S) => S.demo(),
@@ -958,7 +973,7 @@ IT.tango = XS.item({
     ['カードが、板のようにまっすぐ回るだけで、紙に見えない。', 'カードを、たての細い[[短冊]]に分けてください。右はしの短冊から先に回しはじめ、左へ行くほど遅らせます。となりの短冊とはつないだまま、角度に合わせて明るさを変え、[[1枚の紙]]がしなって見えるようにします。'],
     ['単語の下に「覚えた」「まだ」のボタンが2つならび、上に進み具合の棒が付いた。', 'ボタンと棒をやめてください。左右に[[カードの山]]を置き、山そのものを押せるようにします。分けたカードは、その山の上に本当に積み、1枚ごとに5pxずつ高くします。[[進み具合]]は、山の高さで見せます。'],
   ],
-  recipe:[['大きさ', 'カード540×306px（スマホは幅いっぱい×166px）。山は0.3倍（スマホ0.42倍）'], ['厚さ', '1枚5px（スマホ3px）'], ['時間', 'めくる0.72秒、山へ送る0.5秒、まだの山がもどる0.6秒'], ['しなり', '右はしから左はしまで、約0.2秒のおくれ'], ['色', '机 #dbe88f、群青 #1d2f87、紙 #fffef4']],
+  recipe:[['大きさ', 'カード540×306px（スマホは幅いっぱい×166px）。山は0.3倍（スマホ0.36倍）'], ['厚さ', '1枚5px（スマホ3px）'], ['時間', 'めくる0.72秒、山へ送る0.5秒、まだの山がもどる0.6秒'], ['しなり', '右はしから左はしまで、約0.2秒のおくれ'], ['色', '机 #dbe88f、群青 #1d2f87、紙 #fffef4']],
   reduce:'めくる動きと、とぶ動きは出ません。表と裏がすぐ入れかわり、分けると、山がすぐ1枚ぶん高くなります。',
   prompt:`${T_NERAI}HTML・CSS・JavaScript と canvas だけの1ページです。
 ・組み方：いま見る1枚をまん中に大きく。左にまだの山、右におぼえた山。3つの底を、はしまで通る同じ1本の線にそろえ、線の下に枚数を書く。
@@ -1014,7 +1029,7 @@ TABS.push(XS.tab({ id:'learn', label:'学びと作品', icon:'✎',
   sections:[{ title:'', items:pick('bunsu', 'utsuwa', 'mogura', 'tango') }] }));
 const NOTE = {
   bunsu:{ source:[['文部科学省「小学校学習指導要領解説 算数編」', 'https://www.mext.go.jp/content/20211102-mxt_kyoiku02-100002607_04.pdf']], checked:'2026年12月24日', verify:'分母のちがう分数の大小は、資料では第5学年の内容です。5問の答えは、分母をそろえる計算と、小数に直す計算の2通りで確かめました。学校での習う順番は、教科書で確かめてください。' },
-  utsuwa:{ source:[['JAANUS「釉薬」（コロンビア大学）', 'https://projects.mcah.columbia.edu/jaanus/node/103'], ['JAANUS「茶碗」（コロンビア大学）', 'https://projects.mcah.columbia.edu/jaanus/record/chawan']], checked:'2026年12月24日', verify:'鉄をふくむ釉が黒・茶・あめ色・黄色になること、飴釉が灰に鉄を足した釉であること、器の内側や底の呼び名は、上の資料で確かめました。色や流れ方は、土・温度・窯で変わります。作り手、器の寸法、値段は架空です。' },
+  utsuwa:{ source:[['JAANUS「釉薬」（コロンビア大学）', 'https://projects.mcah.columbia.edu/jaanus/node/103'], ['JAANUS「茶碗」（コロンビア大学）', 'https://projects.mcah.columbia.edu/jaanus/record/chawan'], ['長崎県「やきものプロ養成講座」やきもの用語（PDF）', 'https://www.pref.nagasaki.jp/yogyo/yakimono/pdf/05yogo.pdf'], ['アイダホ大学図書館「Kohiki（粉引）」', 'https://www.lib.uidaho.edu/digital/hjccc/glossary/kohiki-slip-dipped.html']], checked:'2026年12月24日', verify:'鉄をふくむ釉が黒・茶・あめ色・黄色になること、飴釉が灰に鉄を足した釉であること、器の内側や底の呼び名、焼き締めが釉をかけずに焼いた物であること、粉引が白い化粧土をかけた物であることは、上の資料で確かめました。色や流れ方は、土・温度・窯で変わります。作り手、器の寸法、値段は架空です。' },
   tango:{ source:[['Weblio英和辞典（単語ごとのページ。例：drizzle）', 'https://ejje.weblio.jp/content/drizzle']], checked:'2026年12月24日', verify:'10語の意味は、上の辞典の単語ごとのページで確かめました。どの語にも、ほかの意味があります（例：dusk は「薄暗がり」、thaw は「解ける」）。短い文は、この見本のために作りました。覚える前に、お使いの辞書でも確かめてください。' },
 };
 VD.annotate(TABS, Object.fromEntries(Object.keys(NOTE).filter((k) => IT[k]).map((k) => [IT[k].name, NOTE[k]])));
