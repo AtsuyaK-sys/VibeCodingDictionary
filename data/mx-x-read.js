@@ -263,7 +263,8 @@ function egaku(){
   const N = n * 6, nobi = 5;   // 同時に動いているのは、約5個
   [...wa.children].forEach((p, i) => {
     const f = Math.min(1, Math.max(0, (k * (N + nobi) - i) / nobi)), r = 26, h = r * (1 - 2 * f);   // h：手前の半分が、下から上へ折れる
-    p.setAttribute('d', 'M0 ' + -r + 'A' + r + ' ' + r + ' 0 0 1 0 ' + r + 'A' + Math.max(1, Math.abs(h)) + ' ' + r + ' 0 0 ' + (h > 0 ? 1 : 0) + ' 0 ' + -r + 'Z');
+    const soto = 'M0 ' + -r + 'A' + r + ' ' + r + ' 0 0 1 0 ' + r;                   // 動かない半分
+    p.setAttribute('d', h > 0 ? soto + 'A' + Math.max(.1, h) + ' ' + r + ' 0 0 1 0 ' + -r + 'Z' : soto + 'Z M0 ' + -r + 'A' + Math.max(.1, -h * .8) + ' ' + r + ' 0 0 1 0 ' + r);
   });
 }
 document.querySelectorAll('[data-n]').forEach((b) => { b.onclick = () => { n = +b.dataset.n; narabe(); egaku(); }; });
@@ -372,8 +373,8 @@ function tana(S){
       draw(state(k, go).L, k, cam, fr, true);
     }, MX.ease.linear);
   }
-  // 押した後に、図の上のはしが帯にかくれていたら下げ、次の部品が窓の下なら、図がかくれない分だけ上げる
-  function mieru(){ const c = (parseFloat(getComputedStyle(S.root).getPropertyValue('--xs-top')) || 0) + 6, y = e.getBoundingClientRect().top - c, b = $$('.hyou button')[min(D.k, 7)].getBoundingClientRect().bottom + 10 - innerHeight, d = y < 0 ? y : b > 0 ? min(b, y) : 0; if (abs(d) > 4) scrollBy({ top:d, behavior:S.still ? 'auto' : 'smooth' }); }
+  // 押した後に、いまの手順が上の帯にかくれていたら下げ、次の部品が窓の下なら、図がかくれない分だけ上げる
+  function mieru(){ const c = (parseFloat(getComputedStyle(S.root).getPropertyValue('--xs-top')) || 0) + 6, top = (q) => q.getBoundingClientRect().top - c, a = min(0, top($('.ima'))), b = D.k > 7 ? 0 : $$('.hyou button')[D.k].getBoundingClientRect().bottom + 10 - innerHeight - a, d = a + (b > 0 ? min(b, max(0, top(e) - a)) : 0); if (abs(d) > 4) scrollBy({ top:d, behavior:S.still ? 'auto' : 'smooth' }); }
   const er = $('.err'), note = (t) => { er.hidden = !t; er.textContent = t; };
   function paint(){
     const k = D.k; $('.no output').textContent = min(k + 1, 8); $('.bun output').innerHTML = k < 8 ? `<b>${KEY[k]}　${BUHIN[k].n}</b>${BUHIN[k].t}` : '<b>できあがり</b>余った部品はありません。水平な所に置いて使います。';
@@ -954,7 +955,7 @@ ${XS.list(S6)}`,
 #umi{ position:relative; height:360px; max-width:560px; background:#f3ead8; overflow:hidden; font:16px/1.7 serif; }
 #mizu{ position:absolute; left:0; right:0; bottom:0; background:#a9d2cb; border-top:3px solid #fffdf6; }
 .bun{ position:absolute; left:24px; width:300px; color:#0b3f45; }
-.bun + .bun{ margin-left:9px; color:#063a41; }  /* 水の下の文は、9pxずれる */
+.shita{ margin-left:9px; color:#063a41; }  /* 水の下の文は、9pxずれる */
 </style>
 <div id="umi"><div id="mizu"></div></div>
 <label>時刻 <input id="toki" type="range" min="490" max="730" step="10" value="490"></label> <output id="ima"></output>
@@ -963,7 +964,7 @@ const iki = [['クロフジツボ', 104, '水が引くと、ふたを閉じる�
 const Y = (cm) => (125 - cm) * 3.4;                                              // 高さcm → 画面の上からのpx
 const suii = (m) => 85 + 65 * Math.cos(Math.PI * (m - 358) / 372);               // 分 → 水位cm（5:58が満潮）
 const bun = iki.map(([n, cm, t]) => [0, 1].map((shita) => {
-  const e = document.createElement('div'); e.className = 'bun'; e.style.top = Y(cm) + 'px';
+  const e = document.createElement('div'); e.className = shita ? 'bun shita' : 'bun'; e.style.top = Y(cm) + 'px';
   e.innerHTML = '<b>' + n + '</b><br>' + t; if (shita) e.setAttribute('aria-hidden', 'true'); umi.append(e); return e;
 }));
 let cm = suii(490), v = 0, last = 0;
