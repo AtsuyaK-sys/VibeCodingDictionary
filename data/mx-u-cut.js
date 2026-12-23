@@ -1,7 +1,7 @@
 /* 画面の演出 表現集 — つなぎ・切りかえ
    場面Aから場面Bへ替わる1〜2秒が主役の見本。どちらの場面も、止めて1枚の絵になるように描き、つなぎ目の前後で「同じ物」の場所・大きさ・向き・速さをそろえる。
    cut() … つなぎの土台。場面の時刻 S.T を1つだけ持ち、絵も文字も S.T だけから決める。だから、ゆっくり見ても、つまみで行き来しても、同じ絵になる。
-     o.c＝つなぎ目の秒　o.j＝[始め, 終わり]（ゆっくり見る・つまみで動かす範囲）　o.a / o.b＝前の1枚・後の1枚の秒（動きを減らす設定で並べる）
+     o.c＝つなぎ目の秒　o.j＝[始め, 終わり]（ゆっくり見る・つまみで動かす範囲）　o.sj＝ゆっくり見る範囲だけをせまくする時の [始め, 終わり]　o.a / o.b＝前の1枚・後の1枚の秒（動きを減らす設定で並べる。S.wall に秒を入れると、その秒の1枚を出す）
      build(S) で S.A(g, T)・S.B(g, T)＝前と後の絵、S.join(g, T)＝間の絵（無ければ c 秒で1コマで替える）、S.text(T)＝文字、S.guide(g, T)＝そろえた所の細い線、S.match()＝つなぎ目の前と後の値、を書く */
 (function(){
 const { TAU, clamp, lerp, inv, map, damp, mod, ease, track, rng, noise, fbm } = MX, PI = Math.PI, { sin, cos, tan, abs, sqrt, min, max, pow, floor, ceil, round, hypot, atan2, exp, sign } = Math;
@@ -16,7 +16,7 @@ const grain = (g, w, h, k = .06, seed = 3, n = 26) => { const r = rng(seed); g.s
 const show = (e, a) => { e.style.opacity = a; e.style.visibility = a > .01 ? 'visible' : 'hidden'; };
 let id = 0;
 function cut(el, name, o, html, build){
-  const rm = MX.still(), [j0, j1] = o.j, SLOW = o.slow || .25;
+  const rm = MX.still(), [j0, j1] = o.j, [l0, l1] = o.sj || o.j, SLOW = o.slow || .25;
   return MX.view2(el, (S) => {
     const nar = S.w < 600, BH = o.bar ? o.bar[nar ? 1 : 0] : nar ? 92 : 52, k = 'mx-u-cut-r' + (++id), ui = document.createElement('div'); ui.className = P + '-ui' + (rm ? ' still' : '');
     ui.innerHTML = `<div class="pic">${html}</div><div class="pair" hidden><p><b>前</b>${o.pair[0]}</p><p><b>後</b>${o.pair[1]}</p><p class="why"><b>同じ物</b>${o.pair[2]}</p></div>
@@ -29,17 +29,17 @@ function cut(el, name, o, html, build){
     let go = rm;
     build(S);
     // ゆっくり見る：つなぎの少し前へもどり、その間だけ4分の1の速さにする
-    bt.onclick = () => { S.seen = true; S.held = false; S.slow = true; if (S.stage) S.stage(); S.T = j0; S.run(); S.redraw(); };
+    bt.onclick = () => { S.seen = true; S.held = false; S.slow = true; if (S.stage) S.stage(); S.T = l0; S.run(); S.redraw(); };
     rg.oninput = () => { S.seen = true; S.held = true; S.slow = false; S.T = +rg.value; if (S.stage) S.stage(); S.redraw(); };
     S.sim = (dt) => {
       if (!go){ const b = S.box.getBoundingClientRect(); if (min(b.bottom, innerHeight) - max(b.top, 0) < min(b.height, innerHeight) * .5) return; go = true; }
-      if (S.held || !S.seen) return; S.T += dt * (S.slow && S.T >= j0 && S.T < j1 ? SLOW : 1); if (S.slow && S.T >= j1) S.slow = false; };
+      if (S.held || !S.seen) return; S.T += dt * (S.slow && S.T >= l0 && S.T < l1 ? SLOW : 1); if (S.slow && S.T >= l1) S.slow = false; };
     /* 動きを減らす設定：前の1枚と後の1枚を、並べて出す */
     const G = nar ? 10 : 22, pw = (w - G * 3) / 2, z = pw / w, ph = h * z, py = nar ? 12 : max(14, (h - ph - 118) / 2);
     ui.style.setProperty('--pw', pw + 'px'); ui.style.setProperty('--py', (py + ph) + 'px'); ui.style.setProperty('--g', G + 'px');
     const twin = (g) => { g.fillStyle = o.paper || '#f4efe6'; g.fillRect(0, 0, w, h); [[S.A, o.a], [S.B, o.b]].forEach(([f, T], i) => { g.save(); g.translate(G + i * (pw + G), py); g.beginPath(); g.rect(0, 0, pw, ph); g.clip(); g.scale(z, z); f(g, T); g.restore(); }); };
     S.draw = S.draw || ((g, T) => { if (S.join && T >= S.jn[0] && T < S.jn[1]) S.join(g, T); else (T < o.c ? S.A : S.B)(g, T); });
-    S.frame = () => { const { g, T } = S, tw = !S.seen; pair.hidden = !tw; pic.hidden = tw; g.save(); g.beginPath(); g.rect(0, 0, w, h); g.clip();
+    S.frame = () => { const { g } = S, tw = !S.seen && S.wall == null, T = !S.seen && !tw ? S.wall : S.T; pair.hidden = !tw; pic.hidden = tw; g.save(); g.beginPath(); g.rect(0, 0, w, h); g.clip();
       if (tw) twin(g); else { S.draw(g, T); if (S.text) S.text(T); if (S.guide && (S.slow || S.held) && T >= j0 && T <= j1){ g.save(); S.guide(g, T); g.restore(); } } g.restore();
       if (!S.held) rg.value = T; bt.textContent = S.slow ? 'いま、ゆっくり再生中' : 'つなぎをゆっくり見る'; rg.setAttribute('aria-valuetext', T < o.c - .02 ? '前の場面' : T > o.c + .02 ? '後の場面' : 'つなぎ目'); };
     S.box.addEventListener('click', (e) => { const b = e.target.closest('.mx-play'); if (b && /止/.test(b.textContent)){ if (!S.seen || S.held){ S.T = S.held ? S.T : 0; S.held = false; S.seen = true; } } });   // 動きを減らす設定で「動かす」を押した時は、はじめから
@@ -862,12 +862,12 @@ for (const [x, y, 向き, i] of 場所24) {
 拍手.gain.setTargetAtTime(t < 3.1 ? 0 : 1.5, 音.currentTime, .02);`,
 });
 
-/* ---------- 犬の顔 → 見ている物 → 同じ顔 ---------- 顔の絵は1組だけ。はさむ物を替えると、同じ顔がちがう気持ちに見える。赤は「見ている物」だけに使う */
+/* ---------- 犬の顔 → 見ている物 → 同じ顔 ---------- 顔の絵は1枚だけ。はさむ物だけを替えて2回流し、終わりに3組を並べて、同じ顔だと見せる。赤は「見ている物」だけに使う */
 IT.inu = { name:'同じ犬の顔が、見ている物でちがって見える', en:'What the Dog Sees', h:600, wide:true, tags:['目の向き', '選べる', '鉛筆', '赤1色'],
   init:(el) => { const TX = { bus:'赤いバスが、畑の道を遠ざかる。', himo:'玄関のかべに、散歩の赤いひもがかかっている。', sara:'台所の床に、からの赤い皿がある。' };
-    return cut(el, 'inu', { c:2.8, j:[1.7, 5.9], a:1.2, b:3.9, bar:[52, 134], paper:'#f1eee6', pair:['鉛筆でかいた犬の顔。目は、右下の何かを見ている。「この犬は、何を見ている。」', '<span class="cap">' + TX.bus + '</span>', '犬の目の先と、見ている物の場所です。後の絵のつぎに、また前と同じ顔へもどります。どんな気持ちに見えますか。'], ctl:'<div class="pk" role="group" aria-label="犬が見ている物"><button type="button" data-k="bus" aria-pressed="true">バス</button><button type="button" data-k="himo" aria-pressed="false">ひも</button><button type="button" data-k="sara" aria-pressed="false">からの皿</button></div>' }, `
-    <p class="s1"><i>この犬は、</i><i>何を見ている。</i></p><p class="ad"><b>おなじ顔</b> <i>鉛筆画の展覧会</i> <i>3月6日（土）から</i></p>`, (S) => {
-    const { w, h, nar, dpr } = S, D = max(1.25, dpr), c = S.c, RT = 5.0, INK = '#2b2a2c', RED = '#cf2f24', PAP = '#f1eee6', K = nar ? min(82, w * .285) : 172, FX = nar ? w * .47 : w * .335, FY = nar ? h * .325 : h * .47, SX = nar ? w * .60 : w * .745, SY = nar ? h * .80 : h * .635; S.k = 'bus';
+    return cut(el, 'inu', { c:2.4, j:[1.4, 10.6], sj:[1.6, 4.8], a:1.2, b:3.0, bar:[52, 134], paper:'#f1eee6', pair:['鉛筆でかいた犬の顔。目は、右下の何かを見ている。「この犬は、何を見ている。」', '<span class="cap">' + TX.bus + '</span>', '犬の目の先と、見ている物の場所です。後の絵のつぎに、また前と同じ顔へもどります。「並べる」で3組をくらべられます。'], ctl:'<div class="pk" role="group" aria-label="犬が見ている物"><button type="button" data-k="bus" aria-pressed="false">バス</button><button type="button" data-k="himo" aria-pressed="false">ひも</button><button type="button" data-k="sara" aria-pressed="false">からの皿</button><button type="button" data-k="w" aria-pressed="false">並べる</button></div>' }, `
+    <p class="s1"><i>この犬は、</i><i>何を見ている。</i></p><div class="wl"><p class="t">おなじ顔</p><p class="n"><i>下の3枚の顔は、</i><i>同じ1枚の絵です。</i></p><p class="d"><i>鉛筆画の展覧会</i> <i>3月6日（土）から</i> <i>川ぞい画廊</i></p></div>`, (S) => {
+    const { w, h, nar, dpr } = S, D = max(1.25, dpr), c = S.c, OB = 1.8, FC = 1.8, INK = '#2b2a2c', RED = '#cf2f24', PAP = '#f1eee6', K = nar ? min(82, w * .285) : 136, FX = nar ? w * .47 : w * .29, FY = h * .325, SX = nar ? w * .60 : w * .745, SY = nar ? h * .80 : h * .635; S.k = 'bus'; S.seq = ['bus', 'sara'];
     // 顔の向き：目・鼻・口を、見ている物の方へずらす（鼻先ほど大きく）。頭も少しかたむける
     const TL = nar ? .07 : .13, G0 = atan2(SY - FY, SX - FX) - TL, DX = cos(G0), DY = sin(G0), mv = (p, k) => p.map(([x, y]) => [x + DX * k, y + DY * k]), EY = mv([[-.42, -.18], [.43, -.16]], .15);
     const E0 = (([x, y]) => [FX + (x * cos(TL) - y * sin(TL)) * K, FY + (x * sin(TL) + y * cos(TL)) * K])([(EY[0][0] + EY[1][0]) / 2, (EY[0][1] + EY[1][1]) / 2]), GA = atan2(SY - E0[1], SX - E0[0]), GE = GA - TL;          // 両目のまん中から、見ている物への角度
@@ -877,13 +877,13 @@ IT.inu = { name:'同じ犬の顔が、見ている物でちがって見える', 
     const fur = (g, P2, bx, n, ang, len, a, r, o = {}) => { g.save(); g.clip(P2); g.strokeStyle = o.c || INK; g.lineCap = 'round'; for (let i = 0; i < n; i++){ const x = lerp(bx[0], bx[2], r()), y = lerp(bx[1], bx[3], r()), t = (typeof ang === 'function' ? ang(x, y) : ang) + (r() - .5) * .35, l = len * (.5 + r()), v = typeof a === 'function' ? a(x, y) : a; if (v <= .01) continue; g.globalAlpha = v * (.55 + .6 * r()); g.lineWidth = (o.w || 1.1) * (.6 + .8 * r()); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + cos(t) * l * .5 + sin(t) * l * .08, y + sin(t) * l * .5 - cos(t) * l * .08, x + cos(t) * l, y + sin(t) * l); g.stroke(); } g.restore(); g.globalAlpha = 1; };
     const shade = (g, P2, bx, t, sp, a, r, o = {}) => { g.save(); g.clip(P2); g.strokeStyle = o.c || INK; const mx = (bx[0] + bx[2]) / 2, my = (bx[1] + bx[3]) / 2, R = hypot(bx[2] - bx[0], bx[3] - bx[1]) / 2; g.translate(mx, my); g.rotate(t); for (let y = -R; y < R; y += sp * (.7 + .6 * r())){ g.globalAlpha = a * (.6 + .6 * r()); g.lineWidth = (o.w || 1.1) * (.7 + .6 * r()); g.beginPath(); g.moveTo(-R, y + (r() - .5) * 3); g.quadraticCurveTo(0, y + (r() - .5) * 4, R, y + (r() - .5) * 3); g.stroke(); } g.restore(); g.globalAlpha = 1; };
     const paper = (g) => { g.fillStyle = PAP; g.fillRect(0, 0, w, h); const r = rng(1); for (let i = 0; i < w * h / 26; i++){ g.fillStyle = r() < .5 ? `rgba(120,108,90,${.10 * r()})` : `rgba(255,255,255,${.35 * r()})`; g.fillRect(r() * w, r() * h, 1 + r() * 1.5, 1); } };
-    /* ---- 犬の顔 ---- 0,0＝顔のまん中、1＝K。線のふるえを少しずつ変えた2枚を、ゆっくり入れかえる */
-    const dog = (seed) => sheet(w, h, D, (g) => { paper(g); const r = rng(seed), X = (p) => p.map(([x, y]) => [FX + x * K, FY + y * K]), bx = (a, b, c2, d) => [FX + a * K, FY + b * K, FX + c2 * K, FY + d * K], N = nar ? .36 : 1, L = K / 178;
+    /* ---- 犬の顔 ---- 0,0＝顔のまん中、1＝K。絵は1枚だけかき、何回出しても、並べても、この1枚を使う。画素まで同じ */
+    const dog = (seed) => sheet(w, h, D, (g) => { paper(g); const r = rng(seed), X = (p) => p.map(([x, y]) => [FX + x * K, FY + y * K]), bx = (a, b, c2, d) => [FX + a * K, FY + b * K, FX + c2 * K, FY + d * K], N = nar ? .36 : .8, L = K / 178;
       const body = X([[-.62, .72], [-.84, 1.18], [-.90, 1.62], [-1.12, 2.02], [-1.16, 2.38], [-.92, 2.58], [0, 2.60], [.98, 2.58], [1.22, 2.36], [1.16, 2.0], [.94, 1.60], [.88, 1.16], [.66, .72], [0, .9]]), head = X([[-.10, -1.17], [-.55, -1.10], [-.92, -.78], [-1.00, -.25], [-.93, .28], [-.72, .66], [-.42, .93], [.02, 1.10], [.48, 1.06], [.80, .78], [.98, .34], [1.05, -.22], [.94, -.76], [.52, -1.11]]);
       const fx = nar ? .05 : .16, eL = X([[-.70, -1.02], [-1.04, -.98], [-1.38, -.55], [-1.56, .10], [-1.46, .64], [-1.20, .82], [-.95, .52], [-.88, .05], [-.82, -.42]]), eR = X([[.68, -1.03], [1.02, -.98], [1.33, -.55], [1.50, .08], [1.42, .60], [1.20, .78], [1.02, .50], [1.0, .05], [.92, -.42]].map(([x, y]) => [.72 + (x - .72) * (1 - fx * 1.6), y]));
-      const P0 = pathOf(body), P1 = pathOf(head), fill = (p, col) => { g.fillStyle = col; g.fill(p); }; { fill(P0, '#e9e5da'); const by = nar ? 2.6 : 1.7; fur(g, P0, bx(-1.25, .7, 1.3, by), 2300 * N, (x) => PI / 2 + (x - FX) / K * .35, 24 * L, (x, y) => .20 + .3 * sm(.45, 1.05, abs(x - FX) / K), r); fur(g, P0, bx(-.6, .9, .65, 1.55), 520 * N, (x) => PI / 2 + (x - FX) / K * .5, 30 * L, .42, r); pen(g, body.slice(0, 6), 2, .75, r); pen(g, body.slice(7, 13), 2, .75, r);
+      const P0 = pathOf(body), P1 = pathOf(head), fill = (p, col) => { g.fillStyle = col; g.fill(p); }; { fill(P0, '#e9e5da'); fur(g, P0, bx(-1.25, .7, 1.3, 2.6), 2900 * N, (x) => PI / 2 + (x - FX) / K * .35, 24 * L, (x, y) => .20 + .3 * sm(.45, 1.05, abs(x - FX) / K), r); fur(g, P0, bx(-.6, .9, .65, 1.55), 520 * N, (x) => PI / 2 + (x - FX) / K * .5, 30 * L, .42, r); pen(g, body.slice(0, 6), 2, .75, r); pen(g, body.slice(7, 13), 2, .75, r);
         // 前足と、もも
-        if (nar){ const gp = pathOf(X([[-.10, 1.75], [.14, 1.75], [.10, 2.55], [-.06, 2.55]])); fill(gp, '#8a8580'); fur(g, gp, bx(-.12, 1.7, .16, 2.56), 200, PI / 2, 12, .5, r); for (const q of [-1, 1]){ const lg = X([[.02 + q * .10, 1.70], [.02 + q * .52, 1.66], [.02 + q * .48, 2.2], [.02 + q * .56, 2.48], [.02 + q * .46, 2.62], [.02 + q * .14, 2.62], [.02 + q * .08, 2.48], [.02 + q * .12, 2.2]]), LP = pathOf(lg); fill(LP, '#f6f3ea'); fur(g, LP, bx(-.6, 1.6, .65, 2.6), 240, PI / 2, 12, .26, r); pen(g, lg.slice(1, 8), 1.7, .8, r); for (const a of [.22, .34]) pen(g, X([[.02 + q * a, 2.50], [.02 + q * a, 2.61]]), 1.4, .8, r); pen(g, X([[q * .62, 2.56], [q * .72, 2.12], [q * 1.0, 1.96]]), 1.4, .6, r); } } }
+        { const gp = pathOf(X([[-.10, 1.75], [.14, 1.75], [.10, 2.55], [-.06, 2.55]])); fill(gp, '#8a8580'); fur(g, gp, bx(-.12, 1.7, .16, 2.56), 200, PI / 2, 12, .5, r); for (const q of [-1, 1]){ const lg = X([[.02 + q * .10, 1.70], [.02 + q * .52, 1.66], [.02 + q * .48, 2.2], [.02 + q * .56, 2.48], [.02 + q * .46, 2.62], [.02 + q * .14, 2.62], [.02 + q * .08, 2.48], [.02 + q * .12, 2.2]]), LP = pathOf(lg); fill(LP, '#f6f3ea'); fur(g, LP, bx(-.6, 1.6, .65, 2.6), 240, PI / 2, 12, .26, r); pen(g, lg.slice(1, 8), 1.7, .8, r); for (const a of [.22, .34]) pen(g, X([[.02 + q * a, 2.50], [.02 + q * a, 2.61]]), 1.4, .8, r); pen(g, X([[q * .62, 2.56], [q * .72, 2.12], [q * 1.0, 1.96]]), 1.4, .6, r); } } }
       g.save(); g.translate(FX, FY); g.rotate(TL); g.translate(-FX, -FY); // ここから頭
       fill(P1, '#fbf9f3'); const cxr = (x, y) => atan2(y - (FY + (.15 + DY * .15) * K), x - (FX + (.06 + DX * .15) * K));
       // 白い毛の流れ
@@ -894,15 +894,19 @@ IT.inu = { name:'同じ犬の顔が、見ている物でちがって見える', 
       for (const [q, s] of [[eL, -1], [eR, 1]]){ const P2 = pathOf(q), b = s < 0 ? bx(-1.55, -1.05, -.68, .85) : bx(.66, -1.05, 1.55, .85); g.fillStyle = 'rgba(30,26,26,.16)'; g.save(); g.translate(-s * 7 * L, 9 * L); g.clip(P1); g.fill(P2); g.restore(); fill(P2, '#77716e'); fur(g, P2, b, 2100 * N, (x, y) => PI / 2 + s * (.55 - .5 * (y - FY) / K), 24 * L, .62, r, { w:1.4 * L }); shade(g, P2, b, s * 1.1, 5 * L, .28, r, { w:1.2 * L }); pen(g, q, 2.2 * L, .85, r, { close:true, j:2 * L }); }
       pen(g, head.slice(3, 11), 1.8 * L, .55, r, { j:2 * L }); pen(g, [head[13], head[0], head[1]], 1.8 * L, .55, r, { j:2 * L });
       // 口もと
-      const M = nar ? .17 : .21, NS = nar ? .22 : .30, XM = (p) => X(mv(p, M)), XN = (p) => X(mv(p, NS)), mz = XM([[-.36, .30], [-.12, .16], [.10, .12], [.34, .17], [.58, .32], [.68, .60], [.52, .86], [.22, .92], [.10, .88], [-.04, .93], [-.34, .86], [-.47, .60]]), PM = pathOf(mz); fill(PM, '#fdfcf8'); fur(g, PM, bx(-.5, .1, 1.0, 1.15), 420 * N, (x, y) => atan2(y - (FY + (.30 + DY * M) * K), x - (FX + (.1 + DX * M) * K)), 13 * L, (x, y) => .08 + .34 * sm(.55, .92, (y - FY) / K - DY * M), r, { w:L }); pen(g, mz.slice(4, 8), 1.7 * L, .6, r); g.save(); g.translate(DX * M * K, DY * M * K); g.fillStyle = INK; for (const s of [-1, 1]) for (let i = 0; i < 6; i++){ g.globalAlpha = .55; g.beginPath(); g.arc(FX + (.10 + s * (.24 + .08 * (i % 3))) * K, FY + (.55 + .09 * (i >> 1)) * K, 1.6 * L, 0, TAU); g.fill(); } g.globalAlpha = 1;
+      const M = nar ? .17 : .21, NS = nar ? .22 : .30, XM = (p) => X(mv(p, M)), XN = (p) => X(mv(p, NS)), mz = XM([[-.36, .30], [-.12, .16], [.10, .12], [.34, .17], [.58, .32], [.68, .60], [.52, .86], [.22, .92], [.10, .88], [-.04, .93], [-.34, .86], [-.47, .60]]), PM = pathOf(mz); fill(PM, '#fdfcf8'); fur(g, PM, bx(-.5, .1, 1.0, 1.15), 420 * N, (x, y) => atan2(y - (FY + (.30 + DY * M) * K), x - (FX + (.1 + DX * M) * K)), 13 * L, (x, y) => .08 + .34 * sm(.55, .92, (y - FY) / K - DY * M), r, { w:L }); pen(g, mz.slice(3, 7), 1.7 * L, .5, r); g.save(); g.translate(DX * M * K, DY * M * K); g.fillStyle = INK; for (const s of [-1, 1]) for (let i = 0; i < 6; i++){ g.globalAlpha = .55; g.beginPath(); g.arc(FX + (.10 + s * (.24 + .08 * (i % 3))) * K, FY + (.55 + .09 * (i >> 1)) * K, 1.6 * L, 0, TAU); g.fill(); } g.globalAlpha = 1;
       for (const s of [-1, 1]) for (let i = 0; i < 3; i++) pen(g, X([[.10 + s * .36, .58 + i * .07], [.10 + s * .72, .58 + i * .13], [.10 + s * .98, .68 + i * .19]]), .9 * L, .5, r); g.restore();
       const ns = XN([[-.14, .20], [.10, .14], [.34, .20], [.33, .34], [.20, .46], [.10, .49], [.0, .46], [-.13, .34]]), PN = pathOf(ns); fill(PN, '#2f2c2d'); shade(g, PN, bx(-.2, .1, .75, .75), .4, 3 * L, .5, r); g.save(); g.translate(DX * NS * K, DY * NS * K); g.fillStyle = '#0f0e10'; for (const s of [-1, 1]){ g.beginPath(); g.ellipse(FX + (.10 + s * .115) * K, FY + .33 * K, .052 * K, .036 * K, s * .5, 0, TAU); g.fill(); } g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.ellipse(FX + .06 * K, FY + .205 * K, .10 * K, .022 * K, -.06, 0, TAU); g.fill(); g.restore();
-      { const a = XN([[.10, .49]])[0], [b] = XM([[.11, .66]]); pen(g, [a, b], 2.2 * L, .9, r); pen(g, [b, ...XM([[.0, .735], [-.16, .755], [-.31, .765]])], 2.4 * L, .9, r); pen(g, [b, ...XM([[.20, .735], [.36, .755], [.51, .76]])], 2.4 * L, .9, r); }
+      { const a = XN([[.10, .49]])[0], [b] = XM([[.11, .66]]); pen(g, [a, b], 2.2 * L, .9, r); pen(g, [b, ...XM([[.0, .728], [-.15, .742], [-.30, .738]])], 2.4 * L, .9, r); pen(g, [b, ...XM([[.20, .728], [.35, .742], [.50, .738]])], 2.4 * L, .9, r); }
       // 目。黒目は、見ている物の方向へ寄せる
-      for (const [i, [ex, ey]] of EY.entries()){ const x = FX + ex * K, y = FY + ey * K, R = .152 * K, dk = i ? 0 : 1; g.fillStyle = `rgba(40,36,36,${dk ? .20 : .34})`; g.beginPath(); g.ellipse(x, y, R * 1.5, R * 1.36, 0, 0, TAU); g.fill(); g.fillStyle = '#f7f5ee'; g.beginPath(); g.ellipse(x, y, R * 1.14, R * 1.02, 0, 0, TAU); g.fill(); g.save(); g.clip(); const px = x + cos(GE) * R * .46, py = y + sin(GE) * R * .42; g.fillStyle = '#4d4645'; g.beginPath(); g.arc(px, py, R * .78, 0, TAU); g.fill(); g.fillStyle = '#141315'; g.beginPath(); g.arc(px + cos(GE) * R * .06, py + sin(GE) * R * .06, R * .56, 0, TAU); g.fill(); g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = L; for (let a = 0; a < 24; a++){ const t = a / 24 * TAU; g.beginPath(); g.moveTo(px + cos(t) * R * .58, py + sin(t) * R * .58); g.lineTo(px + cos(t) * R * .75, py + sin(t) * R * .75); g.stroke(); } g.fillStyle = '#fff'; g.beginPath(); g.ellipse(px - R * .18, py - R * .28, R * .19, R * .15, -.4, 0, TAU); g.fill(); g.globalAlpha = .6; g.beginPath(); g.arc(px + R * .32, py + R * .38, R * .09, 0, TAU); g.fill(); g.globalAlpha = 1; g.restore(); const lid = (a, b) => Array.from({ length:7 }, (_, q) => { const t = lerp(a, b, q / 6); return [x + cos(t) * R * 1.16, y + sin(t) * R * 1.04]; }); pen(g, lid(PI * 1.0, PI * 2.0), 4 * L, .95, r, { j:L }); pen(g, lid(.05 * PI, .95 * PI), 2 * L, .8, r, { j:L }); pen(g, X([[ex - .20, ey - .24], [ex - (i ? .12 : .02), ey - .315], [ex + (i ? .04 : .14), ey - .32], [ex + .20, ey - .26]]), 3.2 * L, .55, r, { j:2 * L }); }
+      for (const [i, [ex, ey]] of EY.entries()){ const x = FX + ex * K, y = FY + ey * K, R = .145 * K, px = x + cos(GE) * R * .22, py = y + sin(GE) * R * .20, LD = y - R * .74;   // LD＝上まぶたの高さ
+        g.fillStyle = `rgba(40,36,36,${i ? .26 : .13})`; g.beginPath(); g.ellipse(x, y, R * 1.36, R * 1.24, 0, 0, TAU); g.fill(); g.save(); g.beginPath(); g.ellipse(x, y, R * 1.12, R, 0, 0, TAU); g.clip(); g.fillStyle = '#e9e5db'; g.fillRect(x - R * 2, y - R * 2, R * 4, R * 4); g.fillStyle = '#4d4645'; g.beginPath(); g.arc(px, py, R * .92, 0, TAU); g.fill(); g.fillStyle = '#141315'; g.beginPath(); g.arc(px + cos(GE) * R * .05, py + sin(GE) * R * .05, R * .64, 0, TAU); g.fill();
+        g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = L; for (let a = 0; a < 24; a++){ const t = a / 24 * TAU; g.beginPath(); g.moveTo(px + cos(t) * R * .68, py + sin(t) * R * .68); g.lineTo(px + cos(t) * R * .88, py + sin(t) * R * .88); g.stroke(); } g.fillStyle = '#fff'; g.beginPath(); g.ellipse(px - R * .24, py - R * .20, R * .17, R * .13, -.4, 0, TAU); g.fill();
+        g.fillStyle = i ? '#a5a09b' : '#dedad0'; g.beginPath(); g.moveTo(x - R * 2, y - R * 2); g.lineTo(x + R * 2, y - R * 2); g.lineTo(x + R * 2, LD + R * 1.3); g.quadraticCurveTo(x, LD - R * 1.3, x - R * 2, LD + R * 1.3); g.fill(); g.restore();
+        const ld = (q) => [x + q * R * 1.13, LD + R * (.02 + .42 * q * q)]; pen(g, [-1, -.6, 0, .6, 1].map(ld), 3.6 * L, .95, r, { j:.8 * L }); const lid = (a, b) => Array.from({ length:7 }, (_, q) => { const t = lerp(a, b, q / 6); return [x + cos(t) * R * 1.13, y + sin(t) * R * 1.02]; }); pen(g, lid(-.06 * PI, 1.06 * PI), 1.9 * L, .75, r, { j:.8 * L }); pen(g, lid(1.2 * PI, 1.8 * PI), 1.3 * L, .35, r, { j:.8 * L }); }
       const FM = (p) => X(mv(p, .12));
       pen(g, FM([[-.02, -.55], [-.05, -.30], [.0, -.05]]), 1.2 * L, .3, r); pen(g, FM([[.10, -.50], [.13, -.28], [.10, -.05]]), 1.2 * L, .3, r); g.restore(); });
-    const DG = [dog(11), dog(12)], face = (g, t) => { g.drawImage(DG[floor(t * 4) % 2], 0, 0, w, h); };        // t は、その顔が出てからの秒。2回とも同じ
+    const DG = dog(11), face = (g) => g.drawImage(DG, 0, 0, w, h);
     /* ---- 見ている物の場面 ---- (SX, SY) が主役のまん中 */
     const Q = nar ? .62 : 1, SC = {
       bus:(g, r) => { const HZ = h * (nar ? .66 : .435), vx = SX + 6 * Q; const cl = (x, y, s) => { pen(g, [[-60, 10], [-46, -14], [-18, -20], [2, -38], [34, -24], [58, -14], [66, 10]].map(([a, b]) => [x + a * s, y + b * s]), 1.4, .5, r); pen(g, [[-60, 10], [0, 13], [66, 10]].map(([a, b]) => [x + a * s, y + b * s]), 1.2, .35, r); }; cl(w * .20, h * (nar ? .17 : .16), nar ? .9 : 1.5); cl(w * .72, h * (nar ? .30 : .12), nar ? .7 : 1.1); shade(g, rectP(0, 0, w, HZ), [0, 0, w, HZ], .06, 11, .07, r);
@@ -934,48 +938,74 @@ IT.inu = { name:'同じ犬の顔が、見ている物でちがって見える', 
     const oval2 = (x, y, a, b = a) => Array.from({ length:12 }, (_, i) => [x + cos(i / 12 * TAU) * a, y + sin(i / 12 * TAU) * b]);
     /* 赤い物だけは、べつに描いて動かす */
     const RD = {
-      bus:(g, r) => { const box = pathOf([[-74, -92], [-60, -104], [0, -108], [60, -104], [74, -92], [78, 0], [76, 78], [0, 82], [-76, 78], [-78, 0]]); g.fillStyle = '#4a4645'; for (const x of [-58, 34]) g.fillRect(x, 70, 24, 32); g.fillStyle = RED; g.fill(box); shade(g, box, [-80, -110, 80, 84], 1.45, 5, .5, r, { c:'#8a130d', w:1.6 }); g.fillStyle = '#fbf8ef'; g.beginPath(); g.roundRect(-60, -78, 120, 64, 10); g.fill(); g.fillStyle = '#efc7ae'; g.beginPath(); g.arc(4, -36, 17, 0, TAU); g.fill(); g.fillStyle = INK; g.beginPath(); g.arc(4, -42, 18, PI, TAU); g.fill(); g.fillRect(-14, -43, 5, 14); g.fillRect(17, -43, 5, 14); for (const x of [-3, 10]){ g.beginPath(); g.arc(x, -35, 2, 0, TAU); g.fill(); } g.fillStyle = '#7b7672'; g.fillRect(-20, -20, 48, 6); pen(g, [[-60, -78], [60, -78]], 2, .8, r); pen(g, [[-60, -14], [60, -14]], 2, .8, r); pen(g, [[-60, -76], [-60, -16]], 2, .8, r); pen(g, [[60, -76], [60, -16]], 2, .8, r); g.fillStyle = '#fbf8ef'; for (const x of [-62, 48]) g.fillRect(x, 26, 14, 20); g.fillRect(-24, 36, 48, 20); pen(g, [[-24, 36], [24, 36], [24, 56], [-24, 56]], 1.2, .6, r, { j:.6 }); pen(g, [[-76, 8], [76, 8]], 2, .6, r); pen(g, [[-74, -92], [-60, -104], [0, -108], [60, -104], [74, -92], [78, 0], [76, 78], [0, 82], [-76, 78], [-78, 0]], 2.4, .85, r, { close:true }); },
+      bus:(g, r) => { const out = [[-74, -92], [-60, -104], [0, -108], [60, -104], [74, -92], [78, 0], [76, 78], [0, 82], [-76, 78], [-78, 0]], box = pathOf(out), sq = (x, y, a, b, wd = 2) => { for (const p of [[[x, y], [x + a, y]], [[x, y + b], [x + a, y + b]], [[x, y], [x, y + b]], [[x + a, y], [x + a, y + b]]]) pen(g, p, wd, .85, r, { j:1 }); };
+        g.fillStyle = '#4a4645'; for (const x of [-62, 36]) g.fillRect(x, 70, 26, 32); g.fillStyle = '#b9b3a8'; g.fillRect(-52, -124, 104, 20); sq(-52, -124, 104, 20, 1.8); g.fillStyle = '#8d8782'; g.fillRect(-40, -140, 46, 18); sq(-40, -140, 46, 18, 1.8); g.fillStyle = RED; g.fill(box); shade(g, box, [-80, -110, 80, 84], 1.45, 5, .5, r, { c:'#8a130d', w:1.6 });
+        // 後ろの窓：中に、いすの背と、前を向いた人の後ろ頭と肩
+        g.save(); g.beginPath(); g.roundRect(-58, -84, 116, 58, 9); g.clip(); g.fillStyle = '#dfe0da'; g.fillRect(-60, -86, 120, 62); g.fillStyle = '#c3bdb1'; g.fillRect(-22, -80, 44, 30); g.fillStyle = INK; { g.beginPath(); g.ellipse(-22, -56, 13, 15, 0, 0, TAU); g.fill(); g.beginPath(); g.moveTo(-54, -24); g.quadraticCurveTo(-50, -44, -28, -43); g.lineTo(-16, -43); g.quadraticCurveTo(6, -44, 10, -24); g.fill(); } g.fillStyle = '#7b7672'; { g.beginPath(); g.roundRect(16, -50, 34, 34, 6); g.fill(); g.fillRect(-60, -31, 120, 8); } g.restore(); g.strokeStyle = '#3a3634'; g.lineWidth = 5; g.beginPath(); g.roundRect(-58, -84, 116, 58, 9); g.stroke(); pen(g, [[0, -28], [-16, -50], [-30, -58]], 2.4, .9, r, { j:1 });
+        // 後ろのとびら・テールランプ・番号の板・バンパー・排気の管
+        sq(-38, -14, 76, 68, 1.6); pen(g, [[-26, 6], [-12, 6]], 4, .8, r, { j:.6 }); for (const x of [-68, 50]){ g.fillStyle = '#6e0e08'; g.beginPath(); g.roundRect(x, 4, 18, 34, 5); g.fill(); g.fillStyle = '#ff8b6e'; g.beginPath(); g.arc(x + 9, 13, 5, 0, TAU); g.fill(); g.fillStyle = '#fbf0e2'; g.fillRect(x + 4, 25, 10, 8); } g.fillStyle = '#fbf8ef'; g.fillRect(-20, 26, 40, 16); sq(-20, 26, 40, 16, 1.2); g.fillStyle = '#8d8782'; g.beginPath(); g.roundRect(-80, 60, 160, 15, 6); g.fill(); pen(g, [[-78, 60], [78, 60]], 1.8, .8, r); pen(g, [[-78, 75], [78, 75]], 1.8, .8, r); g.fillStyle = '#2f2c2d'; g.fillRect(-32, 76, 16, 12); pen(g, out, 2.4, .85, r, { close:true }); },
       himo:(g, r) => { const st = (p, wd) => { g.lineCap = g.lineJoin = 'round'; for (const [c2, q] of [['#7c1009', wd + 3], [RED, wd]]){ g.strokeStyle = c2; g.lineWidth = q; g.beginPath(); curve(g, p); g.stroke(); } pen(g, p, 1.4, .45, r, { c:'#fff', j:2 }); }; st([[4, -160], [-34, -120], [-46, -50], [-20, 20], [22, 24], [44, -40], [34, -118], [4, -160]], 13); st([[6, -160], [22, -90], [12, 0], [26, 80], [70, 122], [98, 84], [70, 52], [30, 84], [6, 128]], 13); g.strokeStyle = '#4a4645'; g.lineWidth = 6; g.beginPath(); g.moveTo(4, 130); g.lineTo(-2, 150); g.stroke(); g.lineWidth = 5; g.beginPath(); g.ellipse(-6, 166, 9, 15, .2, 0, TAU); g.stroke(); g.fillStyle = '#7c1009'; g.fillRect(-10, 26, 24, 12); },
       sara:(g, r) => { const b = pathOf([[-128, -34], [-90, -52], [0, -60], [90, -52], [128, -34], [146, 40], [100, 62], [0, 70], [-100, 62], [-146, 40]]); g.fillStyle = RED; g.fill(b); shade(g, b, [-150, -62, 150, 72], .25, 6, .45, r, { c:'#8a130d', w:1.7 }); const rim = pathOf(oval2(0, -34, 128, 30)), inn = pathOf(oval2(0, -31, 108, 22)); g.fillStyle = '#e4584a'; g.fill(rim); g.fillStyle = '#9d1d14'; g.fill(inn); shade(g, inn, [-110, -56, 110, -6], .1, 4, .4, r, { c:'#5a0a06' }); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(34, -20, 46, 7, -.06, 0, TAU); g.fill(); pen(g, oval2(0, -34, 128, 30), 2.2, .8, r, { close:true }); pen(g, oval2(0, -31, 108, 22), 1.6, .6, r, { close:true }); pen(g, [[-128, -34], [-146, 40], [-100, 62], [0, 70], [100, 62], [146, 40], [128, -34]], 2.4, .85, r); g.fillStyle = '#fbf0e2'; g.beginPath(); g.roundRect(-34, 18, 68, 15, 7); g.fill(); for (const x of [-34, 34]) for (const y of [18, 33]){ g.beginPath(); g.arc(x, y, 10.5, 0, TAU); g.fill(); } },
     };
     const memo = {}, get = (k) => memo[k] || (memo[k] = { bg:sheet(w, h, D, (g) => { paper(g); SC[k](g, rng(30)); }), ob:[0, 1].map(i => sheet(340, 380, D * Q, (g) => { g.translate(170, 190); RD[k](g, rng(50 + i)); })) });
-    const thing = (g, T) => { const t = T - c, m = get(S.k), z = S.k === 'bus' ? Q * (1.12 - .16 * clamp(t / 2.2)) : S.k === 'himo' && nar ? .47 : Q; g.drawImage(m.bg, 0, 0, w, h); g.save(); g.translate(SX, SY); if (S.k === 'bus'){ g.translate(0, 1.6 * sin(t * 11) * Q - 10 * clamp(t / 2.2) * Q); } if (S.k === 'himo'){ g.translate(0, -160 * z); g.rotate(.07 * exp(-t * .35) * sin(t * 3.2 + .6)); g.translate(0, 160 * z); } g.drawImage(m.ob[floor(max(0, t) * 4) % 2], -170 * z, -190 * z, 340 * z, 380 * z); g.restore(); };
-    S.A = (g, T) => face(g, T < c ? T : T - RT); S.B = thing; S.draw = (g, T) => (T < c || T >= RT ? S.A : S.B)(g, T);
-    const s1 = S.$('.s1'), ad = S.$('.ad'), PK = S.$$('.pk button'), cap = S.$('.cap');
-    PK.forEach(b => b.onclick = () => { S.k = b.dataset.k; PK.forEach(x => x.setAttribute('aria-pressed', x === b)); cap.textContent = TX[S.k]; if (S.seen){ S.held = false; S.slow = false; S.T = 1.7; S.run(); } S.redraw(); });
-    S.text = (T) => { show(s1, pr(T, .3, .5) * (T < c ? 1 : 0)); show(ad, pr(T, RT + 1.8, .6)); };
+    /* バスは遠近法のとおりに消える点へ寄る。大きさも、点までのへだたりも、同じ s 倍 */
+    const VX = SX + 6 * Q, VY = h * (nar ? .66 : .435), far = (t) => 1 / (1 + .62 * t);
+    const thing = (g, t, k = S.k) => { const m = get(k), i = floor(max(0, t) * 4) % 2; g.drawImage(m.bg, 0, 0, w, h); g.save();
+      if (k === 'bus'){ const s = far(t), z = 1.12 * Q * s, at = (x, y, q) => [VX + (x - VX) * q, VY + (y - VY) * q]; g.fillStyle = '#6f6a65'; for (let e = -1; e * .28 < t; e++){ const te = e * .28, a = t - te; if (a > 1.3) continue; const q = far(te), [x, y] = at(SX - 28 * Q, SY + 96 * Q, q), R = (7 + 24 * a) * q * Q; g.globalAlpha = .42 * (1 - a / 1.3); g.beginPath(); for (const [u, v, n] of [[0, 0, 1], [-.9, .1, .7], [.8, -.25, .75]]){ const X = x + u * R - 10 * a * q, Y = y + v * R - 8 * a * q; g.moveTo(X + R * n, Y); g.arc(X, Y, R * n, 0, TAU); } g.fill(); } g.globalAlpha = 1; g.translate(...at(SX, SY, s)); g.translate(0, 1.4 * sin(t * 11) * z); g.drawImage(m.ob[i], -170 * z, -190 * z, 340 * z, 380 * z); }
+      else { const z = k === 'himo' && nar ? .44 : Q; g.translate(SX, SY); if (k === 'himo'){ g.translate(0, -160 * z); g.rotate(.07 * exp(-t * .35) * sin(t * 3.2 + .6)); g.translate(0, 160 * z); } g.drawImage(m.ob[i], -170 * z, -190 * z, 340 * z, 380 * z); } g.restore(); };
+    /* 並べた1枚：上に見ている物、下に顔。下の3枚は、同じ DG を、同じ大きさでかく */
+    const GP = nar ? 6 : 14, ST = 4 * floor((w - (nar ? 20 : 60) + GP) / 12), cw = ST - GP, zc = cw / w, ch = 4 * floor(h * zc / 4), X0 = 4 * round((w - ST * 3 + GP) / 8), Y0 = nar ? 12 : 36, KS = ['bus', 'himo', 'sara'], cell = (i, j) => [X0 + i * ST, Y0 + j * (ch + (nar ? 4 : 8))];
+    const fr = (g, x, y, a, b, z, ox, oy, f) => { g.save(); g.translate(x, y); g.fillStyle = PAP; g.fillRect(0, 0, a, b); g.save(); g.beginPath(); g.rect(0, 0, a, b); g.clip(); g.scale(z, z); g.translate(-ox, -oy); g.imageSmoothingQuality = 'high'; f(g); g.restore(); g.strokeStyle = INK; g.lineWidth = 1.5; g.strokeRect(0, 0, a, b); g.restore(); };
+    const ZF = nar ? cw / (3.2 * K) : .50, OX = FX - cw / ZF / 2, OY = nar ? FY - 1.36 * K : 0, CF = nar ? 4 * round(1.03 * K * ZF) : ch;       // 下の段は、顔が大きく見えるように切りぬく（3枚とも同じ所）
+    let WL; const wall = () => WL || (WL = sheet(w, h, D, (g) => { paper(g); const F = sheet(cw, CF, D, (g) => { g.scale(ZF, ZF); g.translate(-OX, -OY); g.imageSmoothingQuality = 'high'; face(g); }); KS.forEach((k, i) => { fr(g, ...cell(i, 0), cw, ch, zc, 0, 0, (g) => thing(g, .5, k)); fr(g, ...cell(i, 1), cw, CF, 1, 0, 0, (g) => g.drawImage(F, 0, 0, F.width / D, F.height / D)); }); }));   // 小さくした顔も1枚だけ作り、3回写す
+    /* 時刻 → 何を出すか。[ 'f'＝顔, 'w'＝並べた1枚, ほかは物の名 , 出てからの秒 ] */
+    const at = (T) => { if (T < c) return ['f', T]; const i = floor((T - c + 1e-6) / (OB + FC)), u = T - c - i * (OB + FC); return i >= S.seq.length ? ['w', u + (i - S.seq.length) * (OB + FC)] : u < OB - 1e-6 ? [S.seq[i], u] : ['f', u - OB]; }, last = () => c + S.seq.length * (OB + FC);
+    S.A = face; S.B = (g, T) => thing(g, T - c);
+    S.draw = (g, T) => { const [k, t] = at(T); if (k === 'f'){ face(g); [...KS, 'w'].forEach((q, i) => { if (T > .9 + i * .3) q === 'w' ? wall() : get(q); }); return; } if (k !== 'w') return thing(g, t, k);
+      g.drawImage(wall(), 0, 0, w, h); const p = ease.inOutCubic(clamp(t / .8)); if (p < 1){ const [x, y] = cell(KS.indexOf(S.seq[S.seq.length - 1]), 1); fr(g, x * p, y * p, lerp(w, cw, p), lerp(h, CF, p), lerp(1, ZF, p), OX * p, OY * p, face); } };
+    const s1 = S.$('.s1'), wl = S.$('.wl'), PK = S.$$('.pk button'), cap = S.$('.cap'); wl.style.top = (cell(0, 1)[1] + CF) + 'px'; wl.style.left = X0 + 'px'; wl.style.right = X0 + 'px'; wl.style.setProperty('--c1', ST + 'px');
+    const mark = (k) => { if (S.on !== k){ S.on = k; PK.forEach(x => x.setAttribute('aria-pressed', x.dataset.k === k)); } };
+    if (!S.seen) S.wall = 99;
+    PK.forEach(b => b.onclick = () => { const k = b.dataset.k; if (k !== 'w'){ S.k = k; cap.textContent = TX[k]; } if (S.seen){ S.held = false; S.slow = false; if (k !== 'w') S.seq = [k]; S.T = k === 'w' ? last() : 1.4; S.run(); } else { S.wall = k === 'w' ? 99 : null; mark(k); } S.redraw(); });
+    S.stage = () => { S.seq = ['bus', 'sara']; };
+    S.text = (T) => { const [k, t] = at(T); show(s1, pr(T, .3, .5) * (T < c ? 1 : 0)); show(wl, k === 'w' ? pr(t, .6, .5) : 0); mark(k !== 'f' ? k : S.seq.length === 1 ? S.seq[0] : T < c ? '' : S.seq[floor((T - c) / (OB + FC))]); };
     const hit = (x) => [x, E0[1] + tan(GA) * (x - E0[0])];
-    S.guide = (g, T) => { line(g, RED, q => { q.moveTo(...E0); q.lineTo(SX, SY); q.moveTo(SX + 16, SY); q.arc(SX, SY, 16, 0, TAU); }, 2.5); };
-    S.match = () => [['目の線の先 → 物のまん中', hit(SX), [SX, SY]], ['顔（1回目 0.6秒後 と 2回目 0.6秒後の絵の番号）', floor(.6 * 4) % 2, floor((RT + .6 - RT) * 4) % 2]];
+    S.guide = (g, T) => { if (T >= c + OB) return; line(g, RED, q => { q.moveTo(...E0); q.lineTo(SX, SY); q.moveTo(SX + 16, SY); q.arc(SX, SY, 16, 0, TAU); }, 2.5); };
+    const px = (i) => { const [x, y] = cell(i, 1), W = wall(), k = D; return W.getContext('2d').getImageData((x + 2) * k, (y + 2) * k, (cw - 4) * k, (CF - 4) * k).data; };
+    S.match = () => { const [a, b, q] = [0, 1, 2].map(px); let n = 0; a.forEach((v, i) => { if (v !== b[i] || v !== q[i]) n++; }); return [['目の線の先 → 物のまん中', hit(SX), [SX, SY]], ['並べた3枚の顔で、色がちがう画素の数', 0, n]]; };
   }); },
 };
 Object.assign(IT.inu, {
-  desc:'犬の顔、犬が見ている物、また犬の顔、の順に切りかわります。犬の目が向く先と、見ている物のまん中は、同じ場所です。だから「これを見ているんだ」とすぐ分かります。最後の顔は、はじめの顔とまったく同じ絵です。それでも、はさむ物を赤いバス・散歩のひも・からの皿に替えると、見る人が思いうかべる気持ちは変わります。気持ちのことばは、画面に1つも書きません。人や動物の気持ちを、せりふを使わずに伝えたい画面に。',
-  recipe:[['画面', '左に大きな顔、右の空いた所に短い文。目の先はわざと空けておく'], ['順番', '顔2.8秒 → 見ている物2.2秒 → 同じ顔。どちらも1コマで切りかえる'], ['そろえる物', '両目のまん中から引いた線の先に、見ている物のまん中を置く。黒目・鼻先・頭のかたむきも、その向きへそろえる'], ['顔', '1回目と2回目は同じ絵。口はまっすぐに近くし、うれしい・悲しいをかかない'], ['選ぶ物', '遠ざかるバス、玄関のひも、からの皿。押すと、顔から見なおせる'], ['色', '紙 #f1eee6 に鉛筆 #2b2a2c。赤 #cf2f24 は、見ている物だけに使う'], ['文字', '明朝。はじめの文24px、展覧会の札24pxと14px。札は、顔へもどって1.8秒おいてから出す'], ['スマホ', '顔を上、見ている物を下に置く。黒目と鼻先も下を向く。胸と前足までかく']],
-  reduce:'顔と、見ている物の2枚を並べます。物を選ぶと、後の絵と文が替わります。',
-  prompt:`鉛筆画の展覧会「おなじ顔」の案内画面を作ってください。犬の顔 → 犬が見ている物 → 同じ犬の顔、の順に切りかえます。はさむ物を選ぶと、同じ顔がちがう気持ちに見えます。HTML・CSS・Canvas（2D）で作り、画像ファイルは使いません。
-・絵：生成りの紙に鉛筆。面は短い線をたくさん重ねてぬる。毛は鼻のまわりから外へ流す。線のふるえがちがう2枚を、1秒に4回入れかえる。
-・犬：たれ耳、右目のまわりに灰色のぶち、黒い鼻。口はまっすぐに近く、気持ちが分からない顔にする。頭を少し右へかたむけ、目・口・鼻の順に大きく、見ている物の方へずらす。
-・見ている物（赤い物が1つずつ）：①畑の道を遠ざかる赤いバス。後ろの窓に子がいる。②玄関のかべにかかった、散歩の赤いひも。となりに帽子と傘。③台所の床の、からの赤い皿。まわりに粒が3つ。
-・そろえる物：両目のまん中から、右下へまっすぐ線を引く。黒目をその向きへ、反対がわに白目が見えるまで寄せ、線の先に、赤い物のまん中を置く。
-・順番：顔2.8秒 → 物2.2秒 → 同じ顔。1コマで切りかえる。ぼかしは使わない。
-・2回目の顔は、1回目と同じ絵を使う。表情を変えない。
-・文字：明朝。はじめ右上に「この犬は、何を見ている。」24px。顔へもどったら1.8秒は何も出さず、そのあと右下に展覧会の札だけを出す。「さみしい」などの気持ちのことばは書かない。
+  desc:'犬の顔 → 遠ざかる赤いバス → 同じ顔 → からの赤い皿 → 同じ顔、の順に、1コマで切りかわります。犬の目が向く先と、見ている物のまん中は、同じ場所です。だから「これを見ているんだ」とすぐ分かります。顔の絵は1枚だけで、まゆも口も動きません。それでも、はさむ物がちがうと、見る人には気持ちが変わって見えることがあります。終わりに3組を並べて、下の3枚の顔が同じ絵だと見せます。人や動物の気持ちを、せりふを使わずに伝えたい画面に。',
+  recipe:[['画面', '左に犬、右は空けておく。目の先に、つぎの絵の主役が来る'], ['順番', '顔2.4秒 → バス1.8秒 → 顔1.8秒 → からの皿1.8秒 → 顔1.8秒。どれも1コマで切りかえる'], ['終わりの1枚', '9.6秒から。画面いっぱいの顔が0.8秒で小さくなり、3組を並べた絵の1つにおさまる。上の段は見ている物、下の段は顔'], ['そろえる物', '両目のまん中から引いた線の先に、見ている物のまん中を置く。黒目・鼻先・頭のかたむきも、その向きへそろえる'], ['顔', '絵は1枚だけ作って使い回す。まゆはかかない。上まぶたを少しおろし、口の両はしは水平にする'], ['バス', '後ろから見た形。1.8秒で、道の消える点へ寄りながら約半分の大きさになる。排気は道に残る'], ['色', '紙 #f1eee6 に鉛筆 #2b2a2c。赤 #cf2f24 は、見ている物だけに使う'], ['文字', '明朝。はじめの文24px、終わりの題44px、説明18px。気持ちのことばは書かない'], ['スマホ', '犬は同じ全身のまま、見ている物を下に置く。黒目と鼻先も下を向く']],
+  reduce:'3組を並べた終わりの1枚を出します。物の名のボタンを押すと、見ている物と顔の2枚を大きく並べます。',
+  prompt:`鉛筆画の展覧会「おなじ顔」の案内画面を作ってください。同じ犬の顔の間に、ちがう物の絵をはさみ、終わりに3組を並べて「顔は同じ1枚の絵だ」と見せます。HTML・CSS・Canvas（2D）で作り、画像ファイルは使いません。
+・絵：生成りの紙に鉛筆。面は短い線をたくさん重ねてぬる。毛は鼻のまわりから外へ流す。
+・犬：前足をそろえてすわる全身。たれ耳、右目のまわりに灰色のぶち、黒い鼻。まゆはかかない。黒目を大きく、上まぶたを少しおろし、口の両はしは水平にする。うれしいとも、さみしいとも決められない顔にする。
+・顔の絵は1枚だけかいて、何回出す時も、並べる時も、その1枚を使う。かき直さない。
+・見ている物（赤い物が1つずつ）：①畑の道を遠ざかる赤いバス。後ろから見た形で、窓の中は前を向いた人の後ろ頭。道の消える点へ寄りながら小さくなり、排気が道に残る。②玄関のかべにかかった、散歩の赤いひも。となりに帽子と傘。③台所の床の、からの赤い皿。まわりに粒が3つ。
+・そろえる物：両目のまん中から、右下へまっすぐ線を引く。黒目と鼻先をその向きへ寄せ、線の先に、赤い物のまん中を置く。
+・順番：顔2.4秒 → バス1.8秒 → 顔1.8秒 → 皿1.8秒 → 顔1.8秒。1コマで切りかえる。ぼかしは使わない。
+・終わりの1枚：9.6秒から、画面いっぱいの顔を0.8秒で小さくして、3列2段の絵の1つにおさめる。上の段はバス・ひも・皿、下の段はどれも同じ顔。
+・文字：明朝。はじめ「この犬は、何を見ている。」24px。終わりに「おなじ顔」44px、「下の3枚の顔は、同じ1枚の絵です。」18px、「鉛筆画の展覧会 3月6日（土）から 川ぞい画廊」16px。「さみしい」などの気持ちのことばは書かない。
 ・色：赤は見ている物だけ。ほかは黒と灰色。
-・操作：「バス」「ひも」「からの皿」のボタン、「つなぎをゆっくり見る」（4分の1の速さ。目から物まで赤い点線）、前後を行き来するつまみ。
-・スマホ：顔を上、物を下に。黒目と鼻先も下へ向ける。胸・前足・足先まで描く。
-・動きを減らす設定：顔と物の2枚を並べる。物は選べる。
+・操作：「バス」「ひも」「からの皿」（その1つで見なおす）、「並べる」、「つなぎをゆっくり見る」（4分の1の速さ。目から物まで赤い点線）、前後を行き来するつまみ。
+・スマホ：犬の全身を上に、物を下に。黒目と鼻先も下へ向ける。
+・動きを減らす設定：3組を並べた1枚を、はじめから出す。
 ・入れない物：表情の変化。気持ちの説明。目の向きと合わない場所。`,
   code:`const 角度 = atan2(物.y - 目.y, 物.x - 目.x);   // 両目のまん中 → 見ている物
-黒目.x = 目玉.x + cos(角度) * 目玉.半径 * .46;
-黒目.y = 目玉.y + sin(角度) * 目玉.半径 * .42;
-鼻先.x += cos(角度) * 顔.大きさ * .30;   // 目は .15、口は .21
-// 2.8秒と5.0秒で切りかえる。顔は同じ絵を2回使う
-if (t < 2.8)      犬の顔(t);
-else if (t < 5.0) 見ている物(選んだ物, t - 2.8);
-else              犬の顔(t - 5.0);`,
+黒目.x = 目玉.x + cos(角度) * 目玉.半径 * .22;
+黒目.y = 目玉.y + sin(角度) * 目玉.半径 * .20;
+const 顔 = 犬をかく();                          // 1枚だけ。あとは写すだけ
+const 物 = ['バス', 'からの皿'], u = t - 2.4, i = Math.floor(u / 3.6);
+if (u < 0)              写す(顔);
+else if (i >= 物.length) 三組を並べる(顔);       // 9.6秒から
+else if (u - i * 3.6 < 1.8) 見ている物(物[i], u - i * 3.6);
+else                    写す(顔);               // かき直さず、同じ絵
+// 遠ざかるバス：大きさも、消える点までのへだたりも、同じ倍率で縮める
+const 倍率 = 1 / (1 + .62 * 秒);`,
 });
-NOTE.inu = { source:[['Barratt ほか（2016）「クレショフ効果は本当にあるのか」の要旨（ルンド大学、英語）', 'https://www.lunduniversity.lu.se/lup/publication/ca3d37a0-82b5-487e-a523-188ff1564d0a']], checked:CK, verify:'無表情の顔の前後に別の場面をつなぐと、気持ちがちがって見えることは「クレショフ効果」と呼ばれます。Barratt ほか（2016）は、人の無表情の顔を場面とつないだ映像を36人に見せました。要旨には、場面に合う気持ちが、ほかの選び方より多く選ばれる傾向があり、「何らかのクレショフ効果はある」とまとめられています。確かめたのは要旨だけで、選ばれた割合などの細かい数は確かめていません。犬の顔での研究ではありません。見本の秒数と絵は、この見本のために決めました。' };
+NOTE.inu = { source:[['Barratt ほか（2016）“Does the Kuleshov effect really exist? Revisiting a classic film experiment on facial expressions and emotional contexts”、雑誌 Perception 45巻8号（PubMed、英語）', 'https://pubmed.ncbi.nlm.nih.gov/27056181/'], ['同じ論文の要旨（ルンド大学、英語）', 'https://www.lunduniversity.lu.se/lup/publication/ca3d37a0-82b5-487e-a523-188ff1564d0a']], checked:CK, verify:'無表情の顔の前後に別の場面をつなぐと、気持ちがちがって見えることは「クレショフ効果」と呼ばれます。Barratt ほか（2016）は、人の無表情の顔を場面とつないだ映像を36人に見せました。要旨には、場面に合う気持ちが、ほかの選び方より多く選ばれる傾向があり、「何らかのクレショフ効果はある」とまとめられています。論文名・雑誌・要旨は、ルンド大学のページで確かめました。確かめたのは要旨だけで、選ばれた割合などの細かい数は確かめていません。犬の顔での研究ではありません。見本の秒数と絵は、この見本のために決めました。' };
 
 const pick = (...k) => k.filter(x => IT[x]).map(x => IT[x]);
 TABS.push({ id:'cut', label:'つなぎ・切りかえ', icon:'／',
