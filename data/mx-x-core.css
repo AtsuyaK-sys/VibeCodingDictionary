@@ -3,7 +3,7 @@
 .item:has(.xs){ overflow:clip; }
 .stage:has(> .stage-inner > .xs){ height:auto; overflow:clip; background:var(--surface); }
 .stage > .stage-inner:has(> .xs), .stage.has-spd > .stage-inner:has(> .xs){ position:relative; inset:auto; display:block; overflow:clip; }
-.xs{ text-align:left; line-height:1.7; }
+.xs{ text-align:left; line-height:1.7; word-break:auto-phrase; overflow-wrap:anywhere; text-wrap:pretty; }
 .xs :is(p, ul, h5){ margin:0; padding:0; }
 .xs ul{ list-style:none; }
 
