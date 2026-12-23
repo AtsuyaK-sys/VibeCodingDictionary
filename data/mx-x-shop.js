@@ -647,7 +647,7 @@ const hanaHTML = `
     </section>
     <section class="q ta2" data-box>
       <div class="mae"><p class="uc"><output></output></p><p class="su"><small>合計</small><output></output></p>
-        <p class="err" id="ID-e1" hidden></p>
+        <p class="err e1" id="ID-e1" hidden></p>
         <button type="submit" class="go">この花束をたのむ</button></div>
       <div class="ato" hidden tabindex="-1"><p class="ok"></p><p class="uti"></p><button type="button" class="back">内容を変える</button></div>
       <p class="ka2">店は、架空です</p>
@@ -660,6 +660,7 @@ function hana(S){
   /* 寸法：C = 輪の中心、RB = 包み紙、RG = 予算の輪、花の置き場所 */
   const RB = nar ? min(73, w * .25 - (w < 260 ? 9 : 0)) : 152, RG = nar ? RB + 9 : 170, WW = nar ? w : 640, HH = nar ? 456 : 640, cx = WW / 2, cy = nar ? 224 : 320, U = RB / 154;
   const pos = FL.map((_, i) => { const a = (-90 + i * 45) * PI / 180; if (!nar) return [cx + cos(a) * 250, cy + sin(a) * 250]; const X = w * .33, x = [0, X, w / 2 - 33, X, 0, -X, 33 - w / 2, -X][i], y = [-160, -160, 0, 168, 168, 168, 0, -160][i]; return [cx + x, cy + y]; });
+  if (nar) WA.after($('.e1'));   // スマホでは、知らせを「1本ぬく」のすぐ下に出す。頼むと、そこへ送るので、直し方とボタンがいっしょに見える
   WA.style.height = HH + (nar ? 66 : 0) + 'px'; S.root.style.setProperty('--cy', cy + 'px');
   $$('.ca').forEach((b, i) => { b.style.left = pos[i][0] + 'px'; b.style.top = pos[i][1] + 'px'; });
   Object.assign(TA.style, { left:cx - RB + 'px', top:cy - RB + 'px', width:RB * 2 + 'px', height:RB * 2 + 'px' });
@@ -704,7 +705,7 @@ function hana(S){
   const A0 = PI / 2 + (nar ? .62 : .46), A1 = 2 * PI + PI / 2 - (nar ? .62 : .46), arc = (a, b, R) => `M${(cos(a) * R).toFixed(2)} ${(sin(a) * R).toFixed(2)}A${R} ${R} 0 ${b - a > PI ? 1 : 0} 1 ${(cos(b) * R).toFixed(2)} ${(sin(b) * R).toFixed(2)}`;
   function gauge(){ let s = 0, h = `<path class="mz" d="${arc(A0, A1, RG)}"/>`; for (const i of D.st){ const p = FL[i][1], a = lerp(A0, A1, min(1, s / D.yo)), b = lerp(A0, A1, min(1, (s + p) / D.yo)); s += p; if (b - a > .001) h += `<path class="ob" d="${arc(a, max(a + .001, b - (nar ? .03 : .018)), RG)}" stroke="${FL[i][2]}"/>`; } me.innerHTML = h; }
 
-  const e1 = $('.ta2 .err'), e2 = $('.uk .err'), nm = $('.yori input'), mae = $('.mae'), ato = $('.ato'), sum = () => D.st.reduce((a, i) => a + FL[i][1], 0), rest = () => D.yo - sum();
+  const e1 = $('.e1'), e2 = $('.uk .err'), nm = $('.yori input'), mae = $('.mae'), ato = $('.ato'), sum = () => D.st.reduce((a, i) => a + FL[i][1], 0), rest = () => D.yo - sum();
   const count = () => WHY[D.why][1].concat(FL.map((_, i) => i)).filter((i, k, A) => A.indexOf(i) === k).map((i) => [i, D.st.filter((x) => x === i).length]).filter((x) => x[1]), text = () => count().map(([i, n]) => FL[i][0] + n).join('・');
   const err = (p, inp, on) => { p.hidden = !on; if (inp) inp.setAttribute('aria-invalid', String(on)); };
   let short = null;
@@ -786,7 +787,7 @@ const HU = [
   ['ぬく時', '同じ道を0.7秒で戻る'],
 ];
 const HS = [
-  ['花が空', '「花が、まだです。まわりの花を押してください。」ボタンの横（スマホは上）'],
+  ['花が空', '「花が、まだです。まわりの花を押してください。」ボタンの横（スマホは「1本ぬく」の下）'],
   ['予算をこえた', '予算を下げた時など。「のこり」が「予算を／300円／こえています」に。頼まれたら「300円こえています。1本ぬくか、予算を上げてください。」'],
   ['名前が空', '「カードの名前が、まだです。」カードの横（スマホは下）'],
   ['知らせの形', '白い地に #a01b1b の枠と字、「！」の丸い印'],
@@ -828,8 +829,8 @@ IT.hana = XS.item({
     { id:'done', now:'足せない花の見分け、こえた時と空の時の知らせ、たのんだ後の画面を足した。', facts:HS, open:(S) => S.check(),
       ask:'予算の中で迷わず組めて、いつ受け取れるかが分かる画面にします。[[足せない花]]は、押す前に見た目で分かるようにし、押された時は、いくら足りないかを答えます。束が空の時は、紙の上に何をすればよいかを書きます。花か名前が空、または予算をこえたまま頼まれたら、足りない所のそばに、直し方を文と印で出し、そこへ移します。花が増えたことと残りは、読み上げでも伝えてください。頼めたら、[[右下の面]]の中だけを替えます。',
       mine:'足せない花＝上限をこえる部品。受け取る日＝申しこんだ後に、いちばん知りたい事。',
-      changes:[['足せない花', '.ca.na .fl', 'うすい絵と、値段の線', (S) => S.tari()], ['こえた時', '.ta2 .err', '直し方を2つ書く', (S) => S.over()]],
-      tries:[['空のまま押してみる', (S) => S.check(), '.ta2 .err']],
+      changes:[['足せない花', '.ca.na .fl', 'うすい絵と、値段の線', (S) => S.tari()], ['こえた時', '.e1', '直し方を2つ書く', (S) => S.over()]],
+      tries:[['空のまま押してみる', (S) => S.check(), '.e1']],
       uses:[['ux-writing/states', '空の状態（エンプティステート）', '束が空の時、白い紙の上に、次にする事を1文で書きました。', '.aki'],
         ['accessibility/aria', '画面の変化を知らせる（ライブリージョン）', '1本足すごとに、花の名前・合計・のこりを読み上げに伝えます。', '.no']] },
   ],
@@ -915,6 +916,7 @@ const TATE = [
 ];
 
 const sakaHTML = `
+  <p class="obi" aria-hidden="true"><span><output class="b1"></output><output class="b2"></output>着</span></p>
   <form novalidate>
     <div class="sora" data-box>
       <header><p>貸し自転車</p><b>のぼり屋</b></header>
@@ -922,7 +924,7 @@ const sakaHTML = `
     </div>
     <div class="mati">
       <svg class="tuti" aria-hidden="true"></svg>
-      <div class="ans"><p><output class="to"></output></p><p class="ji"><output class="tk" aria-live="off"></output><span>着</span></p><p><output class="su"></output></p></div>
+      <div class="ans"><p><output class="to"></output></p><p class="ji"><output class="tk" aria-live="off"></output><span>着</span></p><p><output class="su"></output></p><p class="bai"><output></output></p></div>
       <fieldset class="iki"><legend>行き先</legend>${SAKI.map(([n], i) => i ? `<label class="pt p${i}"><input type="radio" name="ID-p" value="${i}"><b>${n.replace(/^(..)(.{2,})$/, '<span>$1</span><span>$2</span>')}</b></label>` : `<p class="pt p0"><b><span>駅前</span><span>の店</span></b></p>`).join('')}</fieldset>
       ${SAKI.map((_, i) => `<div class="ta t${i}" data-pic="${['店', '市', '本', '茶', '風車'][i]}"><svg viewBox="-34 -60 68 60" aria-hidden="true">${TATE[i]}</svg></div>`).join('')}
       <div class="no" data-pic="自転車"><svg viewBox="-40 -62 80 66" aria-hidden="true"></svg></div>
@@ -993,7 +995,11 @@ function saka(S){
     $$('.mi').forEach((e, j) => e.classList.toggle('on', j === i));
     $('.y1').textContent = walk ? 'おりて、押して歩く' : `1分に${skai(D.b, k)}回こぐ`; $('.y2').textContent = walk ? '軽い歯車がない' : `ペダル1回で、車輪${rat(k)}回`;
   }
-  const clock = (m) => { $('.tk').textContent = sji(D.t + m); };
+  const clock = (m) => { $('.tk').textContent = $('.b2').textContent = sji(D.t + m); };
+  /* 上の帯：何か選んだ後、着く時刻が上へかくれている間だけ */
+  let miru = true; const obi = $('.obi'), show = () => obi.classList.toggle('on', !!D.used && !miru && !D.sent);
+  S.seen('.tk', (v) => { miru = v || $('.tk').getBoundingClientRect().top > innerHeight / 2; show(); });
+  $('.bai output').textContent = `高さは約${Math.round(YS * 2800 / (X1 - X0))}倍に強調`;
   let run = 0;
   function play(){
     const my = ++run, T = sfun(D.b, D.p), all = swa(T), sec = max(1.4, all * .24), pos = (m) => { let s = 0; for (let i = 0; i < T.length; i++){ if (m <= s + T[i]) return lerp(SAKI[i][1], SAKI[i + 1][1], clamp((m - s) / T[i])); s += T[i]; } return SAKI[D.p][1]; };
@@ -1009,18 +1015,18 @@ function saka(S){
   function paint(){
     $$('.pt input').forEach((e) => { e.checked = +e.value === D.p; }); $$('.ch input').forEach((e) => { e.checked = +e.value === D.b; }); $$('.ka input').forEach((e) => { e.checked = +e.value === D.h; });
     const r = $('[type=range]'); r.value = D.t; r.setAttribute('aria-valuetext', sji(D.t)); r.style.setProperty('--k', (D.t - 540) / 360);
-    const mi = smin(D.b, D.p); $('.to').textContent = SAKI[D.p][0] + 'に'; $('.su').textContent = `駅前から${SAKI[D.p][1]}km・${mi}分`; clock(mi); $('.tt').textContent = sji(D.t);
+    const mi = smin(D.b, D.p); $('.to').textContent = $('.b1').textContent = SAKI[D.p][0] + 'に'; $('.su').textContent = `駅前から${SAKI[D.p][1]}km・${mi}分`; clock(mi); $('.tt').textContent = sji(D.t);
     $$('.mi').forEach((e, i) => { e.classList.toggle('off', i >= D.p); const v = CHARI[D.b][2][MICHI[i][1]]; e.querySelector('output').textContent = rat(MICHI[i][1]) ? `時速${v}km` : '押して歩く'; });
     $('.ke output').innerHTML = over() ? `<b>返すのが${sji(D.t + D.h * 60)}。</b>店は17:00まで` : `<b>${sji(D.t + D.h * 60)}</b>までに、駅前へ返す`; $('.ke').classList.toggle('ov', over()); $('.go2 output').textContent = syen(total());
     if (!over()) er.hidden = true;
     $('.mae').hidden = !!D.sent; $('.ato').hidden = !D.sent; $$('input').forEach((e) => { e.disabled = !!D.sent; });
     $('.uti').innerHTML = `<span>${sji(D.t)}に、駅前の店へ。</span><span>${CHARI[D.b][0]}・${D.h}時間・${syen(total())}</span>`;
-    draw();
+    draw(); show();
   }
   const tell = () => S.say(`${SAKI[D.p][0]}に${sji(D.t + smin(D.b, D.p))}着。${smin(D.b, D.p)}分`);
-  S.on('.pt input', 'change', (e) => { D.p = +e.target.value; paint(); play(); tell(); });
-  S.on('.ch input', 'change', (e) => { D.b = +e.target.value; paint(); play(); tell(); });
-  S.on('[type=range]', 'input', (e) => { D.t = +e.target.value; run++; km = SAKI[D.p][1]; csp.to(need(kn())); paint(); });
+  S.on('.pt input', 'change', (e) => { D.used = true; D.p = +e.target.value; paint(); play(); tell(); });
+  S.on('.ch input', 'change', (e) => { D.used = true; D.b = +e.target.value; paint(); play(); tell(); });
+  S.on('[type=range]', 'input', (e) => { D.used = true; D.t = +e.target.value; run++; km = SAKI[D.p][1]; csp.to(need(kn())); paint(); });
   S.on('.ka input', 'change', (e) => { D.h = +e.target.value; paint(); S.say(`合計${syen(total())}。返すのは${sji(D.t + D.h * 60)}`); });
   const check = (go) => { const o = over(); if (o){ er.innerHTML = [`返すのが、17:00を過ぎます。`, `${sji(SHIME - D.h * 60)}までに借りるか、`, '借りる時間を短くしてください。'].map((t) => `<span>${t}</span>`).join(''); if (go) $('[type=range]').focus(); } er.hidden = !o; return !o; };
   S.on('form', 'submit', (e) => { e.preventDefault(); if (!S.has('done')){ VD.toast('予約した後の画面は、段階6で足します'); return; } if (!check(true)) return; D.sent = true; paint(); $('.ato').focus({ preventScroll:true }); $('.ato').scrollIntoView({ block:'center', behavior:MX.still() ? 'auto' : 'smooth' }); });
@@ -1033,35 +1039,37 @@ function saka(S){
 
 /* 段階ごとの中身の表 */
 const ST0 = [
-  ['空の左上', '「[[貸し自転車 のぼり屋]]」、見出し「[[どこまで、のぼる？]]」。その下に答え：「風の展望台に」「10:17 着」「駅前から2.8km・17分」'],
+  ['空の左上', '「[[貸し自転車 のぼり屋]]」、見出し「[[どこまで、のぼる？]]」。その下に答え：「風の展望台に」「10:17 着」「駅前から2.8km・17分」、「高さは約10倍に強調」（倍率は計算）'],
   ['道と場所', SAKI.map((s, i) => `[[${s[0]}：${s[1]}km、高さ${s[2]}m${i ? '、手前の道は「' + MICHI[i - 1][0] + '」' : '（出発）'}]]`)],
-  ['縮尺', '横は道のり2.8kmを画面の幅いっぱいに、縦は高さ1mを3.6px（スマホ1.95px）に'],
+  ['縮尺', '横は、左に76px、右に118px（スマホ24pxと42px）あけた残りが2.8km。縦は高さ1mが3.6px（スマホ1.95px）。展望台の先は、右はしまで平らな地面'],
   ['行き先', '駅前の店をのぞく4か所の真上に、ラジオボタンと名前。はじめは風の展望台'],
   ['自転車', CHARI.map((c, i) => `[[${c[0]}（${c[4]}）：1時間${c[1]}円。時速は平ら${c[2][0]}・ゆるい坂${c[2][1]}・きつい坂${c[2][2]}km${i ? '' : '（きつい坂は、おりて押す）'}]]`)],
-  ['着く時刻', '借りる時刻＋（道のり÷時速）の合計。1分未満は切り上げ。道の下に「きつい坂／時速6km」のように書く'],
-  ['下の地面', '左「自転車」、中「借りる時刻」（9:00〜15:00、30分きざみ。はじめは10:00）と「借りる時間」（2・3・4時間。はじめは3）、「13:00までに、駅前へ返す」。右「合計」（1時間の値段×時間）、ボタン「この自転車を予約」、「駅前の店は、9:00から17:00まで。町も店も、架空です」'],
-  ['丸い窓の左', '最後の坂での「1分に51回こぐ」「ペダル1回で、車輪0.95回」'],
-  ['スマホ', '題、断面図、自転車、時刻、合計の縦1列。答えは、断面図の空に重ねる'],
+  ['着く時刻', '借りる時刻＋（道のり÷時速）の合計。1分未満は切り上げ'],
+  ['坂の字', '道のまん中のすぐ下、地面の中に2行で「きつい坂／時速6km」。ふつうの自転車のきつい坂は「押して歩く」'],
+  ['下の地面', '左「自転車」、中「借りる時刻」（9:00〜15:00、30分きざみ。はじめは10:00。つまみの下に目盛り 9:00・12:00・15:00）と「借りる時間」（2・3・4時間。はじめは3）、「13:00までに、駅前へ返す」。右「合計」（1時間の値段×時間）、ボタン「この自転車を予約」、「駅前の店は、9:00から17:00まで。町も店も、架空です」'],
+  ['丸い窓の左', 'いま走っている道の「1分に51回こぐ」「ペダル1回で、車輪0.95回」。押す時は「おりて、押して歩く」「軽い歯車がない」'],
+  ['上の帯', '着く時刻が見えない間だけ、画面の上のはしに「風の展望台に 10:17 着」'],
+  ['スマホ', '題、断面図、自転車、時刻、合計の縦1列。答えは、断面図の空に重ねる。時速は、いま走っている道だけ'],
 ];
 const ST1 = [['着く時刻', '132px（スマホ62px）、太さ700'], ['合計', '52px。借りる時刻は44px'], ['見出し', '30px、太さ900（スマホ24px）'], ['自転車の名前', '22px、太さ900（スマホ18px）'], ['場所の名前', '15px（スマホ12px）、太さ900']];
-const ST2 = [['空', '#d5ecf2。字は #0a3a40'], ['地面', '#0b6666。字と選ぶ印は白。時刻のつまみは、白い線の上の、縦長の白い四角'], ['通る道', '朱色 #e2452a、太さ6px。通らない道は #0a3a40 の3px'], ['まだ箱の絵', '建物は白、自転車は朱色、丸い窓は #e9f6f7']];
+const ST2 = [['空', '#d5ecf2。字と、上の帯の地は #0a3a40'], ['地面', '#0b6666。字と選ぶ印は白。時刻のつまみは、白い線の上の、縦長の白い四角'], ['通る道', '朱色 #e2452a、太さ6px。通らない道は #0a3a40 の3px'], ['まだ箱の絵', '建物は白、自転車は朱色、丸い窓は #e9f6f7']];
 const ST3 = [
   ['建物', '[[店＝車輪が2つ見える／朝市＝しまの屋根の屋台／図書館＝巻き貝の形／茶店＝そった屋根／展望台＝4枚羽根の風車]]。壁は白、屋根は浅葱色 #00a3af、線は #0a3a40'],
   ['橋', '図書館と茶店の間の地面を、半円に切り抜く'],
   ['自転車', '赤い車体と、赤い帽子の人。前かごはふつう、電池は電動だけ。道のかたむきに合わせる。ふつうの自転車は、きつい坂では、おりて押す姿に'],
-  ['丸い窓', '直径208px（スマホ104px）。右がペダルの歯車（36枚）、左が後ろの歯車（36÷倍率）。チェーンでつなぐ'],
+  ['丸い窓', '直径208px（スマホ104px）。右が前の歯車（36枚）で、朱色のクランクとペダル付き。左が後ろの歯車（36÷倍率）'],
 ];
 const ST4 = [
   ['走る時間', '本当の1分を0.24秒に縮める。17分なら約3.9秒'],
   ['車輪', '進んだ長さ÷半径の分だけ回す'],
-  ['ペダル', '1分にこぐ回数＝時速÷（車輪1周2.07m×倍率）。本当の速さで回す'],
+  ['ペダル', '1分にこぐ回数＝時速÷（車輪1周2.07m×倍率）。本当の速さで回す。人の足は、ひざを曲げてペダルを追う'],
   ['倍率（平ら・ゆるい・きつい）', CHARI.map((c) => `[[${c[0]}：${c[3].map((r) => r || 'おりて押す').join('・')}]]`)],
   ['歯車の替わり', '後ろの歯車の大きさが、ばねで変わる。1秒に2.6回、減衰比0.62'],
 ];
 const ST5 = [
   ['返すのが17:00を過ぎる時', '時間のすぐ下に「返すのが19:00。店は17:00まで」。予約を押したら、ボタンの上に「返すのが、17:00を過ぎます。13:00までに借りるか、借りる時間を短くしてください。」'],
   ['知らせの形', '白い地に #a01b1b の字、「！」の丸い印'],
-  ['予約した後の右下', '「予約番号 037」、「10:00に、駅前の店へ。」、「7段・3時間・900円」、ボタン「内容を変える」。ほかの欄は止める'],
+  ['予約した後の右下', '「予約番号 037」（64px）、「10:00に、駅前の店へ。」、「7段・3時間・900円」、ボタン「内容を変える」。ほかの欄は止める'],
 ];
 const SNE = '[[坂の町]]を横から切った断面図を、画面いっぱいに描きます。道の線より上の空に答え、下の地面に選ぶ欄を置く画面です。';
 
@@ -1074,30 +1082,31 @@ IT.saka = XS.item({
   html:sakaHTML, build:saka,
   steps:[
     { id:'frame', now:'道の線1本で、画面を空と地面に分けた。', facts:ST0,
-      ask:SNE + '線は、左下の[[駅前]]から右上の[[展望台]]へのぼります。横は道のり、縦は高さで、実際の数字から場所を計算してください。高さは、坂のきつさが分かるよう大きくします。右の高い地面の中には、[[歯車]]を大きく見せる丸い窓を置きます。まず骨組みだけを、灰色の線と14pxの文字で作ってください。計算は、もう動かします。',
+      ask:SNE + '線は、左下の[[駅前]]から右上の[[展望台]]へのぼります。横は道のり、縦は高さで、実際の数字から場所を計算してください。高さは、坂のきつさが分かるよう誇張し、その倍率も書きます。右の高い地面の中には、[[歯車]]を大きく見せる丸い窓を置きます。まず骨組みだけを、灰色の線と14pxの文字で作ってください。計算は、もう動かします。',
       mine:'坂の町＝進むほど大変さが変わる物（工事の日程、読書の章、貯金など）。線の高さ＝その大変さ。',
       uses:[['motion-math/ui', '範囲を変換する（map）', '道のりを横の位置に、高さを縦の位置に変えました。', '.tuti'],
+        ['motion/tune', '誇張（少しだけ大げさに）', '高さだけを横より大きくして、坂のきつさを見せました。何倍かも、時刻の下に書いています。', '.bai'],
         ['ui-components/input', 'スライダー', '借りる時刻は、30分きざみのつまみで選びます。', '[type=range]']] },
     { id:'type', now:'着く時刻だけが、とび抜けて大きい。', facts:ST1,
       ask:'[[着く時刻]]が、遠くからでも最初に読める画面にします。ジャンプ率（いちばん大きい字と、ふつうの字の差）を大きくしてください。時刻と合計の数字は、角を切り落とした形の Chakra Petch。日本語は Zen Kaku Gothic New の太さ500・700・900です。空の左上は、[[着く時刻]]のために広くあけておきます。',
       mine:'着く時刻＝使う人が、いちばん知りたい1つの数字。',
       uses:[['color-typography/typo', 'ジャンプ率', '時刻は132px、本文は14px。9倍以上の差を付けました。', '.tk']] },
     { id:'color', now:'空はうすい水色、地面は青緑。朱色は、選んだ所と通る道だけ。', facts:ST2,
-      ask:'線の上が空、下が地面だと、ひと目で分かる画面にします。空は[[うすい水色]]、地面は[[深い青緑]]で広くぬり、地面の色は、いちばん下の欄まで続けます。目立つ[[朱色]]は、選んだ行き先と、そこまで通る道と、[[自転車]]にだけ使ってください。字は、空では濃い青緑、地面では白です。',
+      ask:'線の上が空、下が地面だと、ひと目で分かる画面にします。空は[[うすい水色]]、地面は[[深い青緑]]で広くぬり、地面の色は、いちばん下の欄まで続けます。目立つ[[朱色]]は、選んだ行き先と、そこまで通る道と、[[自転車]]にだけ使ってください。',
       mine:'空と地面＝答えと選ぶ欄。朱色＝選んだ物が通る所。',
       uses:[['color-typography/wairo', '浅葱色', '建物の屋根と、後ろの歯車の色です。空と地面の間をつなぎます。', '.hg']] },
     { id:'art', now:'場所ごとの建物、自転車に乗る人、歯車の窓。', facts:ST3,
-      ask:'名前を読まなくても、どの[[場所]]か分かる町にします。SVG の平らな面と、同じ太さの線で描いてください。[[建物]]は道の上に立ち、[[自転車と人]]は横から見た形です。丸い窓には、ペダルの歯車と後ろの歯車を、チェーンでつないで描きます。屋根と後ろの歯車は浅葱色でそろえます。道のわきの木と家は、空に近いうすい色で、目立たせないでください。',
+      ask:'名前を読まなくても、どの[[場所]]か分かる町にします。SVG の平らな面と、同じ太さの線で描いてください。[[建物]]は道の上に立ち、[[自転車と人]]は横から見た形で、建物より手前に重ねます。丸い窓には、ペダルの付いた前の歯車と後ろの歯車を、チェーンでつないで描きます。屋根と後ろの歯車は浅葱色でそろえます。道のわきの木と家は、空に近いうすい色にします。',
       mine:'建物＝道の途中の節目。丸い窓＝主役のしくみ。表の「建物」は、節目を見分ける形、に書きかえる。',
-      uses:[['web-design/css', 'z-index（重なり順）', '木、地面、道、建物、自転車の順に、後ろから重ねました。', '.no']] },
+      uses:[['web-design/css', 'z-index（重なり順）', '木・地面・道は、SVG の中に書いた順で重なります。自転車だけは z-index で、建物の手前に出しました。', '.no']] },
     { id:'move', now:'坂に来ると歯車が替わり、こぐ回数と進む速さが変わる。', facts:ST4, at:'.hg', show:(S) => S.play(1),
-      ask:'坂のきつさが、[[自転車]]の走り方で分かる画面にします。行き先か自転車を選ぶと、駅前から道の上を走ります。1つの坂の中では一定の速さ、坂が変わると速さも変わります。車輪は、進んだ長さの分だけ回します。丸い窓では、チェーンでつながった2つの歯車がいっしょに回り、坂に来ると、後ろが大きい歯車に替わります。空の時計も、着く時刻まで進めてください。',
+      ask:'坂のきつさが、[[自転車]]の走り方で分かる画面にします。行き先か自転車を選ぶと、駅前から道の上を走ります。1つの坂の中では一定の速さ、坂が変わると速さも変わります。丸い窓では、チェーンでつながった2つの歯車がいっしょに回り、坂に来ると、後ろが大きい歯車に替わります。空の時計も、着く時刻まで進めてください。',
       mine:'自転車＝線の上を進む物。歯車＝大変な所で切り替える物。表の「倍率」は、場所ごとの切り替え、に書きかえる。',
       tries:[['もう一度動かす', (S) => S.play(1)], ['ふつうの自転車', (S) => S.play(0)], ['電動', (S) => S.play(2)]],
-      uses:[['motion-machines/vehicle', '蒸気機関車のロッドと動輪', '車輪が、進んだ長さの分だけ回ります。足もペダルの円を追います。', '.no'],
-        ['motion-math/curves', '曲線の上を一定の速さで動かす', '道にそった長さで場所を決め、坂の中の速さをそろえました。', '.tuti']] },
+      uses:[['motion-design/data', 'ほんとうの1秒：歩く人・走る人・新幹線・音が、同時に走り出す', '本当の時速から時間を出し、どの自転車も同じ割合（1分を0.24秒）に縮めました。速さのちがいが、そのまま見えます。', '.no'],
+        ['motion-math/spring', '減衰比', '後ろの歯車の大きさが、0.62のばねで替わります。少し行き過ぎてから、かちっと決まります。', '.hg']] },
     { id:'done', now:'閉店を過ぎる時の知らせと、予約した後の画面を足した。', facts:ST5, open:(S) => S.check(),
-      ask:'[[店]]が閉まる前に返せる時刻だけを、予約できる画面にします。返す時刻が閉店を過ぎたら、時間を選んだその場で、すぐ下の文を替えて伝えます。そのまま予約を押したら、何時までに借りればよいかを計算して、直し方を文と印で出し、時刻のつまみへ移してください。予約できたら、[[右下]]の中だけを[[予約番号]]に替えます。番号が、いちばん大きな字です。',
+      ask:'[[店]]が閉まる前に返せる時刻だけを、予約できる画面にします。返す時刻が閉店を過ぎたら、時間を選んだその場で、すぐ下の文を替えて伝えます。そのまま予約を押したら、何時までに借りればよいかを計算して、直し方を文と印で出し、時刻のつまみへ移してください。予約できたら、[[右下]]の中だけを[[予約番号]]に替えます。',
       mine:'閉店＝こえてはいけない終わり。予約番号＝次の場所で見せる物。',
       changes:[['閉店を過ぎた時', '.ke', '選んだその場で伝える', (S) => S.check()], ['直し方', '.err', '借りられる時刻を計算する', (S) => S.check()]],
       tries:[['おそい時刻で予約', (S) => S.check(), '.err']],
