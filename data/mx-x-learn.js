@@ -3,7 +3,7 @@
 const IT = {};
 
 const pick = (...k) => k.filter((x) => IT[x]).map((x) => IT[x]);
-TABS.push({ id:'learn', label:'学びと作品', icon:'✎',
-  intro:'教材・子ども向け・作品集・ゲームの入口など、<b>さわって分かる画面</b>です。まちがえても続けられる作り方を、下の<b>段階のボタン</b>で見られます。中身はすべて架空です。',
-  sections:[].filter((s) => s.items.length) });
+TABS.push(XS.tab({ id:'learn', label:'学びと作品', icon:'✎',
+  intro:'さわって覚える・見せる<b>学びと作品の画面</b>です（中身はすべて架空）。',
+  sections:[{ title:'', items:pick() }] }));
 })();

@@ -34,12 +34,13 @@
 .mx-x-shop-kasa .e2{ margin-bottom:-78px; }
 .mx-x-shop-kasa .e2 i{ position:absolute; left:50%; top:0; bottom:146px; border-left:1px solid #999; }
 .mx-x-shop-kasa .e2 svg{ position:absolute; bottom:0; left:calc(50% - 28px); width:90px; height:150px; overflow:visible; visibility:hidden; }
-.mx-x-shop-kasa .e2 .n{ position:absolute; left:calc(50% - 46px); bottom:34px; cursor:pointer; }
+.mx-x-shop-kasa .e2 .n{ position:absolute; left:calc(50% - 42px); bottom:50px; cursor:pointer; }
 .mx-x-shop-kasa .fuda{ grid-area:fuda; position:relative; z-index:0; align-self:start; margin:26px 18px 0 0; padding:40px 22px 22px; }
 .mx-x-shop-kasa .fuda dl{ display:grid; gap:4px; }
 .mx-x-shop-kasa .fuda dl div{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
 .mx-x-shop-kasa .fuda :is(dt, dd){ white-space:nowrap; }
-.mx-x-shop-kasa .kara{ margin:8px 0 14px; }
+.mx-x-shop-kasa .kara{ margin:8px 0 14px; min-height:3.2em; }
+.mx-x-shop-kasa .obi{ display:none; }
 .mx-x-shop-kasa .nam > span{ display:flex; align-items:center; gap:8px; }
 .mx-x-shop-kasa .nam input{ flex:1; min-width:0; width:100%; height:46px; padding:0 8px; }
 .mx-x-shop-kasa .fuda button{ width:100%; min-height:54px; margin-top:14px; padding:6px 10px; cursor:pointer; }
@@ -99,32 +100,33 @@
 .mx-x-shop-kasa.has-color .fuda button{ border:2px solid var(--sumi); border-radius:0; background:var(--sumi); color:#fff; }
 .mx-x-shop-kasa.has-color .fuda .back{ background:none; color:var(--sumi); }
 
-/* 4 絵と素材 */
+/* 4 絵と素材。帯の小さな窓は、同じ絵を use で映す。映した先では外側の名前が見えないので、組（-um・-te）の名前でも同じ色を付ける */
 .mx-x-shop-kasa.has-art .sky{ background:var(--ame) 0 0 / 280px 360px; }
 .mx-x-shop-kasa.has-art .kasa::before{ content:""; position:absolute; left:var(--l); right:var(--r); top:var(--by); bottom:0; background:var(--kawa); }
 .mx-x-shop-kasa.has-art .e svg{ position:relative; }
-.mx-x-shop-kasa .e path, .mx-x-shop-kasa .e2 path{ fill:none; stroke-linejoin:round; stroke-linecap:round; }
-.mx-x-shop-kasa .ura path{ fill:#8a6a00; }
-.mx-x-shop-kasa .jiku{ stroke:var(--sumi); stroke-width:6; }
-.mx-x-shop-kasa .uke-b path{ stroke:var(--sumi); stroke-width:2; }
-.mx-x-shop-kasa .uke-b rect{ fill:var(--sumi); }
-.mx-x-shop-kasa .nuno path{ fill:#f8c800; }
-.mx-x-shop-kasa .nuno .p0{ fill:#dcab00; }
-.mx-x-shop-kasa .nuno .p1{ fill:#ffd62e; }
-.mx-x-shop-kasa .nuno .p3{ fill:#cf9e00; }
-.mx-x-shop-kasa .fuchi path{ stroke:rgb(23 25 28 / .5); stroke-width:1.2; stroke-dasharray:5 4; }
-.mx-x-shop-kasa .hone path{ stroke:var(--sumi); stroke-width:2.6; }
-.mx-x-shop-kasa .saki circle{ fill:var(--sumi); }
-.mx-x-shop-kasa .e .ana0{ fill:#2c2200; }
-.mx-x-shop-kasa .ito path{ stroke:var(--shu); stroke-width:3.4; }
-.mx-x-shop-kasa .e .top0{ stroke:var(--sumi); stroke-width:1.5; stroke-dasharray:4 4; }
-.mx-x-shop-kasa .top1 path{ fill:var(--sumi); }
-.mx-x-shop-kasa .hane path{ stroke:#fff; stroke-width:1.6; }
+:is(.mx-x-shop-kasa :is(.e, .e2), .mx-x-shop-kasa-um, .mx-x-shop-kasa-te) path{ fill:none; stroke-linejoin:round; stroke-linecap:round; }
+:is(.mx-x-shop-kasa, .mx-x-shop-kasa-um) .ura path{ fill:#8a6a00; }
+:is(.mx-x-shop-kasa, .mx-x-shop-kasa-um) .jiku{ stroke:var(--sumi); stroke-width:6; }
+:is(.mx-x-shop-kasa, .mx-x-shop-kasa-um) .uke-b path{ stroke:var(--sumi); stroke-width:2; }
+:is(.mx-x-shop-kasa, .mx-x-shop-kasa-um) .uke-b rect{ fill:var(--sumi); }
+:is(.mx-x-shop-kasa, .mx-x-shop-kasa-um) .nuno path{ fill:#f8c800; }
+:is(.mx-x-shop-kasa, .mx-x-shop-kasa-um) .nuno .p0{ fill:#dcab00; }
+:is(.mx-x-shop-kasa, .mx-x-shop-kasa-um) .nuno .p1{ fill:#ffd62e; }
+:is(.mx-x-shop-kasa, .mx-x-shop-kasa-um) .nuno .p3{ fill:#cf9e00; }
+:is(.mx-x-shop-kasa, .mx-x-shop-kasa-um) .fuchi path{ stroke:rgb(23 25 28 / .5); stroke-width:1.2; stroke-dasharray:5 4; }
+:is(.mx-x-shop-kasa, .mx-x-shop-kasa-um) .hone path{ stroke:var(--sumi); stroke-width:2.6; }
+:is(.mx-x-shop-kasa, .mx-x-shop-kasa-um) :is(.saki circle, .kado){ fill:var(--sumi); }
+:is(.mx-x-shop-kasa .e, .mx-x-shop-kasa-um) .ana0{ fill:#2c2200; }
+:is(.mx-x-shop-kasa, .mx-x-shop-kasa-um) .ito path{ stroke:var(--shu); stroke-width:3.4; }
+:is(.mx-x-shop-kasa .e, .mx-x-shop-kasa-um) .top0{ stroke:var(--sumi); stroke-width:1.5; stroke-dasharray:4 4; }
+:is(.mx-x-shop-kasa, .mx-x-shop-kasa-um) .top1 path{ fill:var(--sumi); }
+:is(.mx-x-shop-kasa, .mx-x-shop-kasa-um) .hane path{ stroke:#fff; stroke-width:1.6; }
 .mx-x-shop-kasa.has-art .e2 svg{ visibility:visible; }
 .mx-x-shop-kasa.has-art .e2 i{ border-left:6px solid var(--sumi); margin-left:-3px; }
+.mx-x-shop-kasa .e2 .yu{ stroke:var(--sumi); stroke-width:2; }
 .mx-x-shop-kasa .e2 .r{ stroke:#6d777c; stroke-width:5; }
-.mx-x-shop-kasa .e2 .h{ stroke:var(--sumi); stroke-width:15; }
-.mx-x-shop-kasa .e2 .w{ stroke:var(--ki); stroke-width:4; stroke-linecap:butt; }
+:is(.mx-x-shop-kasa .e2, .mx-x-shop-kasa-te) .h{ stroke:var(--sumi); stroke-width:15; }
+:is(.mx-x-shop-kasa .e2, .mx-x-shop-kasa-te) .w{ stroke:var(--ki); stroke-width:4; stroke-linecap:butt; }
 .mx-x-shop-kasa.has-art .fuda{ background:none; padding-top:52px; }
 .mx-x-shop-kasa.has-art .fuda::before{ content:""; position:absolute; inset:0; z-index:-1; background:var(--ki); clip-path:polygon(34px 0, calc(100% - 34px) 0, 100% 34px, 100% 100%, 0 100%, 0 34px); }
 .mx-x-shop-kasa.has-art .ana{ position:absolute; left:50%; top:14px; width:22px; height:22px; margin-left:-11px; border-radius:50%; background:var(--kawa); border:4px solid var(--shu); }
@@ -138,7 +140,6 @@
 .mx-x-shop-kasa.has-done .kowa li label:hover{ background:#fff; }
 .mx-x-shop-kasa.has-done .kowa li:has(:checked){ background:#fff; box-shadow:inset 5px 0 0 var(--shu); }
 .mx-x-shop-kasa.has-done .hi .off span{ background:repeating-linear-gradient(135deg, #d5dbdb 0 4px, #e7ebea 4px 8px); border-color:#8b9599; color:#4a5257; cursor:not-allowed; }
-.mx-x-shop-kasa.has-done .fuda.emp .go{ background:none; color:var(--sumi); }
 .mx-x-shop-kasa.has-done :focus-visible{ outline:3px solid var(--sumi) !important; outline-offset:3px; }
 .mx-x-shop-kasa.has-done :is(.hi input, .ato):focus-visible, .mx-x-shop-kasa .ato:focus{ outline:none !important; }
 .mx-x-shop-kasa.has-done .hi input:focus-visible + span{ outline:3px solid var(--sumi); outline-offset:2px; }
@@ -153,7 +154,8 @@
   .mx-x-shop-kasa .uke{ padding:0 8px; }
   .mx-x-shop-kasa .kowa li label{ gap:7px; min-height:58px; }
   .mx-x-shop-kasa .fuda{ margin:30px 8px 0; padding:36px 14px 16px; }
-  .mx-x-shop-kasa .hi > div{ gap:2px; }
+  .mx-x-shop-kasa .hi > div{ grid-template-columns:repeat(4, minmax(0, 1fr)); gap:4px; }
+  .mx-x-shop-kasa .hi span{ min-height:66px; }
   .mx-x-shop-kasa fieldset{ padding:8px 2px; }
   .mx-x-shop-kasa .kowa li{ padding:0 3px; }
   .mx-x-shop-kasa .e2{ height:158px; margin:0; }
@@ -170,8 +172,6 @@
   .mx-x-shop-kasa.has-type .nm b{ font-size:14px; }
   .mx-x-shop-kasa.has-type .yen b{ font-size:14px; }
   .mx-x-shop-kasa.has-type :is(.nm, .yen) small{ font-size:11.5px; }
-  .mx-x-shop-kasa.has-type .hi b{ font-size:17px; }
-  .mx-x-shop-kasa.has-type .hi i{ font-size:10px; letter-spacing:-.02em; }
   .mx-x-shop-kasa.has-type .sum{ font-size:36px; }
   .mx-x-shop-kasa.has-type .rdy{ font-size:17px; }
   .mx-x-shop-kasa.has-type .fuda button{ font-size:16px; }
@@ -179,11 +179,25 @@
   .mx-x-shop-kasa.has-type .ok{ font-size:16px; }
   .mx-x-shop-kasa.has-art .fuda{ padding-top:46px; }
   .mx-x-shop-kasa.has-art .ana{ top:12px; left:25%; }
-  .mx-x-shop-kasa.has-art .ana::before{ height:46px; }
+  /* ひもは、票の穴から、まん中の柄へ斜めに結ぶ */
+  .mx-x-shop-kasa.has-art .ana::before{ left:7px; bottom:7px; width:calc(25cqw - 7px); height:40px; margin:0; background:linear-gradient(to bottom right, transparent calc(50% - 1.1px), var(--sumi) calc(50% - 1.1px) calc(50% + 1.1px), transparent calc(50% + 1.1px)); }
+  /* 下に付いてくる帯 */
+  .mx-x-shop-kasa .obi{ display:block; position:sticky; bottom:var(--xs-bar); z-index:4; height:0; visibility:hidden; }
+  .mx-x-shop-kasa .obi.on{ visibility:visible; }
+  .mx-x-shop-kasa .obi > div{ position:absolute; left:0; right:0; bottom:0; height:84px; display:grid; grid-template-columns:84px auto auto; justify-content:start; align-items:center; gap:0 14px; background:#fff; border-top:2px solid #555; }
+  .mx-x-shop-kasa .obi svg{ width:84px; height:82px; background:#eee; }
+  .mx-x-shop-kasa:not(.has-art) .obi use{ visibility:hidden; }
+  .mx-x-shop-kasa .obi :is(small, b){ display:block; white-space:nowrap; }
+  .mx-x-shop-kasa.has-type .obi small{ font-size:12px; }
+  .mx-x-shop-kasa.has-type .obi b{ font-size:20px; font-weight:900; line-height:1.3; font-variant-numeric:tabular-nums; }
+  .mx-x-shop-kasa.has-type .obi .o2 b{ font-size:16px; line-height:26px; }
+  .mx-x-shop-kasa.has-color .obi > div{ background:var(--sumi); border-color:var(--sumi); color:#fff; }
+  .mx-x-shop-kasa.has-color .obi svg{ background:var(--ame); }
 }
 /* とてもせまい幅：値段を名前の下へ。1字だけが次の行に残らないようにする */
 @container (max-width:259px){
-  .mx-x-shop-kasa:not(.has-type) .kyo{ top:64px; }
+  .mx-x-shop-kasa:not(.has-type) .na p{ display:flex; gap:8px; }
+  .mx-x-shop-kasa:not(.has-type) .kyo{ top:46px; }
   .mx-x-shop-kasa .kowa li label{ grid-template-columns:auto auto minmax(0, 1fr); row-gap:0; padding:8px 0; }
   .mx-x-shop-kasa .kowa li :is(input, .n){ grid-row:1 / 3; }
   .mx-x-shop-kasa.has-type .sum{ font-size:31px; }

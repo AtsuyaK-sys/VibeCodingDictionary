@@ -3,7 +3,7 @@
 const IT = {};
 
 const pick = (...k) => k.filter((x) => IT[x]).map((x) => IT[x]);
-TABS.push({ id:'event', label:'催しと告知', icon:'※',
-  intro:'展覧会・大会・新商品・募集の<b>知らせる画面</b>です。いつ・どこで・何をすればよいかが、ひと目で分かり、その場で申しこめます。下の<b>段階のボタン</b>で、育ち方と頼み方が見られます。中身はすべて架空です。',
-  sections:[].filter((s) => s.items.length) });
+TABS.push(XS.tab({ id:'event', label:'催しと告知', icon:'※',
+  intro:'いつ・どこで・何をするかを知らせて、申しこみまで進む<b>告知の画面</b>です（中身はすべて架空）。',
+  sections:[{ title:'', items:pick() }] }));
 })();
