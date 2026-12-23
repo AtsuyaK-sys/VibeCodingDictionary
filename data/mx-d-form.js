@@ -88,7 +88,7 @@ diffuse = gl_FrontFacing ? red : celadon;   // 表と裏で色を変える`,
     studio(S, ['#8f8378', '#4a3a30'], [[-6, 5, 3, 5, 7, '#fff6e8', 9], [7, 3, 1, 2, 7, '#dfe9f2', 5], [0, 8, -3, 8, 3, '#ffffff', 4], [2, 2, -8, 9, 1.2, '#ffe9d0', 3]], .015, .75);
     sunAt(S, [-5, 8, 5], .5, 2.6, '#fff1dc', 4); const floor = sweep(S, '#c9b8a3', { pool:[-.5, .5, nar ? 9 : 7, nar ? .62 : .3], back:-7 });
     const U = { t0:{ value:0 }, q0:{ value:0 }, xi0:{ value:1 }, al0:{ value:1 }, be0:{ value:.04 }, la0:{ value:1 }, sc:{ value:1 }, ctr:{ value:new T.Vector3() } };
-    const NU = nar ? 240 : 340, NV = nar ? 170 : 230, g = new T.PlaneGeometry(1, 1, NU, NV), P = g.attributes.position; for (let i = 0; i < P.count; i++) P.setXYZ(i, g.attributes.uv.getX(i) * TAU, (g.attributes.uv.getY(i) - .5) * (PI - .004), 0);
+    const NU = nar ? 200 : 280, NV = nar ? 140 : 180, g = new T.PlaneGeometry(1, 1, NU, NV), P = g.attributes.position; for (let i = 0; i < P.count; i++) P.setXYZ(i, g.attributes.uv.getX(i) * TAU, (g.attributes.uv.getY(i) - .5) * (PI - .004), 0);
     const move = `float F = position.x, H = position.y, E = .012; vec3 a0 = ev(F, H), a1 = ev(F + E, H), a2 = ev(F, H + (H > 0. ? -E : E)); vec3 nn = cross(a1 - a0, a2 - a0) * (H > 0. ? -1. : 1.); objectNormal = normalize(nn + 1e-9 * a0); transformed = (a0 - ctr) * sc; vUVv = position.xy; vAo = length(transformed);`;
     const o = { U, vert:'varying vec2 vUVv; varying float vAo; uniform float sc; uniform vec3 ctr;' + EVERT, move };
     const glaze = (side, c) => hook(T, new T.MeshPhysicalMaterial({ color:'#fff', roughness:.36, clearcoat:1, clearcoatRoughness:.06, side, shadowSide:T.DoubleSide }), { ...o, frag:'varying vec2 vUVv; varying float vAo;', color:`
