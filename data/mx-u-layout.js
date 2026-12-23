@@ -309,6 +309,99 @@ ctx.save(); ctx.rect(壁.x, 壁.y, 額.w, 額.h); ctx.clip();
 ctx.translate(壁.x - 額.x, 壁.y - 額.y); 舟を描く(舟.x, 水平線 + 46); ctx.restore();`,
 });
 
+/* ---------- 折詰 ---------- 箱の大きさは変わらない。選んだおかずの分だけ仕切りがすべり、ほかのおかずは重なって寄る */
+IT.bento = { name:'折詰の仕切りがすべり、選んだおかずに場所をゆずる', en:'The Bento Gives Way', h:570, wide:true, tags:['格子', '仕切り', '主役の交代', '商品の見せ方'],
+  desc:'真上から見た黒塗りの折詰に、6つのおかずが入っています。1つ選ぶと、仕切りの板がすべって広い場所ができ、ほかのおかずは重なって寄ります。箱の大きさは変わらず、6品とも見えたままなので、「どれの話か」と「全部で何があるか」が同時に分かります。店の品書き、旅の行程、部屋の案内など、少ない数の物を1つずつ主役にする画面に。',
+  init:(el) => lay(el, 'bento', `
+    <p class="head"><b>ひよし屋</b><span>春の折詰　1,280円</span></p>
+    <p class="kan" aria-hidden="true"></p>
+    <p class="txt" aria-live="polite"></p>
+    ${seg('主役にするおかず', ['六品', 'ごはん', '黒豆', '鮭', '卵焼き', '煮しめ', 'いんげん'])}
+    <div class="hits" aria-hidden="true">${[1, 2, 3, 4, 5, 6].map(i => `<div data-i="${i}"></div>`).join('')}</div>`, (S) => {
+    const { g, w, h, nar, dpr } = S, D = max(1.25, dpr), r = rng(21), kan = S.$('.kan'), txt = S.$('.txt'), hit = S.$$('.hits div');
+    const BX = nar ? 14 : 336, BY = nar ? 262 : 38, BW = nar ? w - 28 : w - 336 - 32, BH = nar ? h - 262 - 16 : h - 76, RIM = nar ? 9 : 14, WALL = nar ? 6 : 9, IX = BX + RIM, IY = BY + RIM, IW = BW - RIM * 2, IH = BH - RIM * 2;
+    const TX = [['折詰', '六つの品を、ひと箱に。\n見たい品を、選んでください。'], ['飯', '梅ごはん\n固めに炊いて、まん中に梅干し。'], ['豆', '黒豆\n三日かけて、つやよく煮ました。'], ['鮭', '塩鮭の焼きもの\n皮はぱりっと、身はしっとり。'], ['卵', '卵焼き\nだしを多めに、七回巻きます。'], ['煮', '煮しめ\n五つの野菜を、別々の鍋で。'], ['菜', 'いんげんのごま和え\n歯ごたえが残る、一分半ゆで。']];
+    /* ---- 食べ物の絵（1つずつ、影つきで先に描いておく） ---- */
+    const U = nar ? .62 : 1, spr = (sw, sh, f, sd = 1) => { const p = 12, c = sheet((sw + p * 2) * U, (sh + p * 2) * U, D, (q) => { q.scale(U, U); q.translate(p + sw / 2, p + sh / 2); f(q); }), o = sheet((sw + p * 2) * U, (sh + p * 2) * U, D, (q) => { q.shadowColor = `rgba(30,4,0,${.6 * sd})`; q.shadowBlur = 7 * D * U; q.shadowOffsetX = 2 * D * U; q.shadowOffsetY = 4 * D * U; q.drawImage(c, 0, 0, (sw + p * 2) * U, (sh + p * 2) * U); }); return { c:o, w:(sw + p * 2) * U, h:(sh + p * 2) * U }; };
+    const rr = (q, x, y, a, b, R) => { q.beginPath(); q.roundRect(x, y, a, b, R); }, lin = (q, x0, y0, x1, y1, ...s) => { const l = q.createLinearGradient(x0, y0, x1, y1); s.forEach(([a, c]) => l.addColorStop(a, c)); return l; }, rad = (q, x, y, a, b, ...s) => { const l = q.createRadialGradient(x, y, a, x, y, b); s.forEach(([k, c]) => l.addColorStop(k, c)); return l; };
+    const salmon = (sd) => spr(214, 96, (q) => { const e = rng(sd), P = () => { q.beginPath(); q.moveTo(-103, 12); q.bezierCurveTo(-96, -26, -40, -44, 30, -45); q.bezierCurveTo(74, -46, 104, -34, 105, -6); q.bezierCurveTo(106, 26, 84, 42, 44, 44); q.bezierCurveTo(-20, 47, -88, 46, -103, 12); q.closePath(); };
+      P(); q.fillStyle = lin(q, 0, -46, 0, 46, [0, '#f79a62'], [.45, '#f0813f'], [1, '#d95f24']); q.fill(); q.save(); P(); q.clip();
+      for (let i = 0; i < 13; i++){ const x = -96 + i * 17; q.strokeStyle = `rgba(255,226,196,${.5 + e() * .3})`; q.lineWidth = 2 + e() * 1.8; q.beginPath(); q.moveTo(x + 20, -48); q.quadraticCurveTo(x - 12 + e() * 5, -4, x + 24, 48); q.stroke(); q.strokeStyle = 'rgba(176,62,18,.28)'; q.lineWidth = 2.4; q.beginPath(); q.moveTo(x + 25, -48); q.quadraticCurveTo(x - 6, -4, x + 29, 48); q.stroke(); }
+      q.strokeStyle = 'rgba(94,34,10,.62)'; q.lineWidth = 6; for (const x of [-52, 0, 52]){ q.beginPath(); q.moveTo(x - 18, 42); q.lineTo(x + 22, -44); q.stroke(); }
+      q.lineWidth = 17; q.strokeStyle = 'rgba(110,40,10,.3)'; P(); q.stroke(); q.restore();
+      q.strokeStyle = '#4a4744'; q.lineWidth = 8; q.lineCap = 'round'; q.beginPath(); q.moveTo(-99, 16); q.bezierCurveTo(-84, 45, -20, 46, 44, 43); q.bezierCurveTo(80, 41, 98, 28, 103, 4); q.stroke(); q.strokeStyle = 'rgba(214,214,206,.7)'; q.lineWidth = 2; q.beginPath(); q.moveTo(-92, 21); q.bezierCurveTo(-74, 41, -20, 43, 44, 40); q.stroke();
+      for (let i = 0; i < 34; i++){ q.fillStyle = `rgba(255,255,255,${.5 + e() * .4})`; q.fillRect(-84 + e() * 170, -32 + e() * 56, 1.8, 1.8); } });
+    const tamago = (sd) => spr(108, 82, (q) => { const e = rng(sd); rr(q, -52, -39, 104, 78, 20); q.fillStyle = lin(q, 0, -39, 0, 39, [0, '#ffe07a'], [1, '#f3bd35']); q.fill(); q.save(); q.clip(); q.lineWidth = 9; q.strokeStyle = 'rgba(196,122,24,.75)'; rr(q, -52, -39, 104, 78, 20); q.stroke();
+      const sp = (o, c, l) => { q.strokeStyle = c; q.lineWidth = l; q.beginPath(); for (let a = 0; a < TAU * 3.1; a += .08){ const k = a / (TAU * 3.1), X = (6 + k * 41) * 1, Y = (3 + k * 31), n = 3, C = cos(a), Z = sin(a), m = pow(pow(abs(C), n) + pow(abs(Z), n), -1 / n); q.lineTo(C * m * X + o, Z * m * Y + o); } q.stroke(); }; sp(0, 'rgba(206,134,28,.62)', 2.6); sp(-1.6, 'rgba(255,246,196,.8)', 1.6);
+      for (let i = 0; i < 46; i++){ q.fillStyle = `rgba(214,146,36,${e() * .5})`; q.beginPath(); q.arc(-48 + e() * 96, -36 + e() * 72, .6 + e() * 1.3, 0, TAU); q.fill(); } q.restore(); });
+    const carrot = spr(66, 66, (q) => { const pt = (a, R) => [cos(a) * R, sin(a) * R], out = () => { q.beginPath(); for (let i = 0; i < 5; i++){ const a = i / 5 * TAU - PI / 2, a0 = a - TAU / 10, a1 = a + TAU / 10; if (!i) q.moveTo(...pt(a0, 21)); q.bezierCurveTo(...pt(a0 - .04, 34), ...pt(a - .2, 37), ...pt(a, 30)); q.bezierCurveTo(...pt(a + .2, 37), ...pt(a1 + .04, 34), ...pt(a1, 21)); } q.closePath(); }; out(); q.fillStyle = '#f0802a'; q.fill(); q.save(); q.clip(); for (let i = 0; i < 5; i++){ const a = i / 5 * TAU - PI / 2; q.fillStyle = 'rgba(190,66,10,.55)'; q.beginPath(); q.moveTo(0, 0); q.lineTo(...pt(a, 38)); q.lineTo(...pt(a + TAU / 10, 38)); q.fill(); q.fillStyle = 'rgba(255,190,110,.45)'; q.beginPath(); q.moveTo(0, 0); q.lineTo(...pt(a, 38)); q.lineTo(...pt(a - TAU / 10, 38)); q.fill(); } q.fillStyle = '#f7a24e'; q.beginPath(); q.arc(0, 0, 6, 0, TAU); q.fill(); q.restore(); });
+    const lotus = spr(76, 76, (q) => { q.beginPath(); for (let i = 0; i <= 90; i++){ const a = i / 90 * TAU, R = 34 + 1.8 * cos(a * 9); q.lineTo(cos(a) * R, sin(a) * R); } q.fillStyle = rad(q, -8, -10, 4, 40, [0, '#f6e9c9'], [.8, '#e2c795'], [1, '#a97c45']); q.fill(); const ho = (x, y, a, b, t) => { q.save(); q.translate(x, y); q.rotate(t); q.fillStyle = '#6d3a1c'; q.beginPath(); q.ellipse(0, 0, a, b, 0, 0, TAU); q.fill(); q.strokeStyle = 'rgba(255,246,220,.8)'; q.lineWidth = 1.3; q.beginPath(); q.ellipse(.5, .8, a, b, 0, .2, 2.6); q.stroke(); q.restore(); }; for (let i = 0; i < 8; i++){ const a = i / 8 * TAU; ho(cos(a) * 20, sin(a) * 20, 6.6, 4.6, a); } ho(0, 0, 3.6, 3.6, 0); });
+    const shii = spr(76, 76, (q) => { q.beginPath(); q.arc(0, 0, 34, 0, TAU); q.fillStyle = rad(q, -9, -11, 4, 44, [0, '#8d5c34'], [.6, '#5e3619'], [1, '#321a0b']); q.fill(); for (let i = 0; i < 3; i++){ q.save(); q.rotate(i * PI / 3 + .2); q.fillStyle = '#e9d2a4'; q.beginPath(); q.moveTo(-24, 0); q.quadraticCurveTo(0, -5.5, 24, 0); q.quadraticCurveTo(0, 5.5, -24, 0); q.fill(); q.strokeStyle = 'rgba(80,40,14,.6)'; q.lineWidth = 1; q.beginPath(); q.moveTo(-23, 0); q.quadraticCurveTo(0, -5.5, 23, 0); q.stroke(); q.restore(); } });
+    const imo = spr(70, 70, (q) => { const P = (k) => { q.beginPath(); for (let i = 0; i <= 6; i++){ const a = i / 6 * TAU + .3, b = a + TAU / 12; i ? q.quadraticCurveTo(cos(a - .13) * 33 * k, sin(a - .13) * 33 * k, cos(a) * 31.5 * k, sin(a) * 31.5 * k) : q.moveTo(cos(a) * 31.5 * k, sin(a) * 31.5 * k); } q.closePath(); }; q.lineJoin = 'round'; P(1); q.fillStyle = '#c9ab78'; q.fill(); for (let i = 0; i < 6; i++){ const a = i / 6 * TAU + .3; q.fillStyle = ['#b9945c', '#c7a56e', '#e0c795', '#efdbb0', '#e2c793', '#c6a269'][(i + 1) % 6]; q.beginPath(); q.moveTo(cos(a) * 31, sin(a) * 31); q.lineTo(cos(a + TAU / 6) * 31, sin(a + TAU / 6) * 31); q.lineTo(cos(a + TAU / 6) * 20, sin(a + TAU / 6) * 20); q.lineTo(cos(a) * 20, sin(a) * 20); q.fill(); } P(.66); q.fillStyle = '#ecd9b1'; q.fill(); });
+    const kinu = spr(104, 34, (q) => { q.beginPath(); q.moveTo(-50, 3); q.bezierCurveTo(-26, -21, 26, -20, 50, -3); q.bezierCurveTo(26, 19, -26, 19, -50, 3); q.fillStyle = lin(q, 0, -16, 0, 16, [0, '#8cc152'], [1, '#4c8a2c']); q.fill(); q.strokeStyle = 'rgba(214,240,150,.8)'; q.lineWidth = 1.5; q.beginPath(); q.moveTo(-46, 1); q.bezierCurveTo(-24, -15, 26, -15, 46, -3); q.stroke(); for (let i = 0; i < 5; i++){ q.fillStyle = 'rgba(40,92,20,.3)'; q.beginPath(); q.ellipse(-26 + i * 13, 1, 5.4, 7, 0, 0, TAU); q.fill(); q.fillStyle = 'rgba(204,238,140,.4)'; q.beginPath(); q.ellipse(-28 + i * 13, -2, 3, 3.6, 0, 0, TAU); q.fill(); } });
+    const bean = (sd) => spr(176, 20, (q) => { const e = rng(sd); q.lineCap = 'round'; q.strokeStyle = '#3f7a2a'; q.lineWidth = 15; const c = (o) => { q.beginPath(); q.moveTo(-78, 1 + o); q.quadraticCurveTo(0, -5 + e() * 0 + o, 78, 2 + o); q.stroke(); }; c(0); q.strokeStyle = '#5f9f3c'; q.lineWidth = 10; c(-1); q.strokeStyle = 'rgba(200,236,140,.6)'; q.lineWidth = 2.6; c(-4); for (let i = 0; i < 20; i++){ q.save(); q.translate(-70 + e() * 140, -5 + e() * 9); q.rotate(e() * PI); q.fillStyle = e() < .6 ? '#ead9ae' : '#3a2412'; q.beginPath(); q.ellipse(0, 0, 3, 1.7, 0, 0, TAU); q.fill(); q.restore(); } });
+    const mame = spr(30, 26, (q) => { q.beginPath(); q.ellipse(0, 0, 14.5, 12, 0, 0, TAU); q.fillStyle = rad(q, -3, -4, 1, 17, [0, '#4b3350'], [.5, '#1f1222'], [1, '#0b060c']); q.fill(); q.fillStyle = 'rgba(255,255,255,.88)'; q.beginPath(); q.ellipse(-4.5, -5.4, 3.4, 1.9, -.5, 0, TAU); q.fill(); q.strokeStyle = 'rgba(180,140,190,.45)'; q.lineWidth = 1.2; q.beginPath(); q.arc(0, 0, 10.5, .5, 1.7); q.stroke(); });
+    const ume = spr(78, 78, (q) => { q.beginPath(); for (let i = 0; i <= 80; i++){ const a = i / 80 * TAU, R = 34 + 2.2 * noise(cos(a) * 2 + 5, sin(a) * 2); q.lineTo(cos(a) * R, sin(a) * R); } q.fillStyle = rad(q, -9, -11, 3, 44, [0, '#f0605a'], [.45, '#cf2b30'], [1, '#7d0f1b']); q.fill(); q.save(); q.clip(); for (let i = 0; i < 17; i++){ const a = i * 2.4, R = 6 + i * 1.6; q.strokeStyle = i % 2 ? 'rgba(96,6,18,.42)' : 'rgba(255,176,160,.36)'; q.lineWidth = 2.6; q.beginPath(); q.arc(cos(a) * 9, sin(a) * 9, R, a, a + 1.1); q.stroke(); } q.restore(); q.fillStyle = 'rgba(255,240,230,.75)'; q.beginPath(); q.ellipse(-12, -15, 6, 3, -.6, 0, TAU); q.fill(); });
+    const RS = nar ? 300 : 440, rice = sheet(RS, RS, D, (q) => { q.fillStyle = '#d9d4c4'; q.fillRect(0, 0, RS, RS); const n = RS * RS / 21; for (let i = 0; i < n; i++){ const x = r() * RS, y = r() * RS, a = r() * PI, k = nar ? .72 : 1; q.save(); q.translate(x, y); q.rotate(a); q.fillStyle = 'rgba(120,108,84,.35)'; q.beginPath(); q.ellipse(.8, 1.2, 5.8 * k, 2.9 * k, 0, 0, TAU); q.fill(); q.fillStyle = ['#ffffff', '#faf8f0', '#f3f0e4'][i % 3]; q.beginPath(); q.ellipse(0, 0, 5.4 * k, 2.6 * k, 0, 0, TAU); q.fill(); q.restore(); } for (let i = 0; i < RS * RS / 1500; i++){ const x = r() * RS, y = r() * RS; if (hypot(x - RS / 2, y - RS / 2) < 60) continue; q.save(); q.translate(x, y); q.rotate(r() * PI); q.fillStyle = '#1e1712'; q.beginPath(); q.ellipse(0, 0, 3.4, 1.9, 0, 0, TAU); q.fill(); q.fillStyle = 'rgba(255,255,255,.4)'; q.fillRect(-1, -1, 1.6, .7); q.restore(); } });
+    /* ---- 6つの場所と中身 ---- [絵, ふつうの置き方 u,v,角度, 主役の時の置き方 u,v,角度]（u,v は場所の幅と高さに対する割合） */
+    const SA = [1, 2, 3].map(salmon), TA = [1, 2, 3, 4, 5, 6].map(tamago), BE = [1, 2, 3, 4].map(bean);
+    const CELL = [
+      { it:[[ume, 0, 0, 0, 0, 0, 0]], ref:230 },
+      { it:Array.from({ length:42 }, (_, i) => { const a = i * 2.39996, q = sqrt((i + .5) / 42), j = r(); return [mame, cos(a) * q * .43, sin(a) * q * .4, a, cos(a) * q * .46, sin(a) * q * .45, a + j]; }), ref:205 },
+      { it:[[SA[0], .0, -.25, -.14, -.02, -.29, -.1], [SA[1], .02, .02, -.1, .03, .0, -.06], [SA[2], -.01, .28, -.13, -.03, .29, -.12]], ref:250 },
+      { it:[[TA[0], -.2, -.26, .08, -.24, -.3, .06], [TA[1], .2, -.22, -.1, .24, -.27, -.09], [TA[2], -.22, .03, -.06, -.25, .02, -.05], [TA[3], .18, .06, .12, .23, .04, .1], [TA[4], -.18, .29, .05, -.23, .32, .07], [TA[5], .21, .3, -.07, .25, .33, -.05]], ref:238 },
+      { it:[[shii, -.24, -.3, 0, -.31, -.32, .2], [imo, .22, -.31, .3, .06, -.36, .5], [lotus, -.02, -.1, 0, .35, -.24, .4], [kinu, .26, -.04, .9, -.3, .0, -.5], [imo, -.27, .02, .8, .03, -.06, 1], [shii, .24, .17, .5, .34, .1, .9], [carrot, -.06, .13, 0, -.12, .16, .2], [lotus, -.25, .3, .4, -.32, .32, .8], [kinu, .08, .36, -.35, .33, .35, -.7], [carrot, .29, .37, .6, .07, .37, .9], [carrot, .1, -.22, .3, -.13, -.17, .7]], ref:250 },
+      { it:Array.from({ length:11 }, (_, i) => [BE[i % 4], (r() - .5) * .12, -.42 + i * .084, (r() - .5) * .16, (r() - .5) * .1, -.43 + i * .086, (r() - .5) * .3]), ref:215 }];
+    CELL.forEach((c) => { c.it = c.it.map((a) => ({ s:a[0], A:a.slice(1, 4), B:a.slice(4), x:null, y:0, a:0, k:9 + r() * 6 })); c.b = 0; });
+    const EV = [.36, .33, .31, .7, .52, .6], want = (i) => { if (!i) return EV; const c = (i - 1) >> 1, top = (i - 1) & 1 ^ 1, o = [.225, .225, .225, .66, .5, .58]; o[c] = .55; o[3 + c] = top ? .76 : .25; if (i === 2) o[3] = .32; return o; };
+    const M = new Mv(EV), big = CELL.map((_, i) => new Mv([0]));
+    const rect = (i) => { const v = M.v, c = i >> 1, x0 = IX + (IW + WALL) * v.slice(0, c).reduce((a, b) => a + b, 0), cw = (IW + WALL) * v[c] - WALL, top = (IH + WALL) * v[3 + c] - WALL; return i & 1 ? [x0, IY + top + WALL, cw, IH - top - WALL] : [x0, IY, cw, top]; };
+    let p = 9, from = 0; const show = (i) => { kan.textContent = TX[i][0]; kan.classList.toggle('two', !i); const [a, b] = TX[i][1].split('\n'); txt.innerHTML = `<b>${a}</b>${b}`; }; show(0);
+    S.go = (i, q) => { p = 0; from = q; M.go(want(i), .12, 1.15, ease.inOutCubic); big.forEach((b, k) => b.go([k + 1 === i ? 1 : 0], .12, 1.15, ease.inOutCubic)); S.sw = false; };
+    S.tick = (dt) => { p += dt; if (!S.sw && p > .42 && p < 5){ S.sw = true; show(S.cur); } M.step(dt); big.forEach(b => b.step(dt));
+      CELL.forEach((c, i) => { const [, , cw, ch] = c.R = rect(i), b = big[i].v[0]; wide = sm(1.35, 2.1, cw / ch), long = i === 2 || i === 5; c.s = clamp(sqrt(cw * ch) / (c.ref * U), .66, 1.3); if (long) c.s = max(.46, min(c.s, lerp(cw, i === 5 ? ch : cw, wide) * 1.04 / c.it[0].s.w));
+        if (i === 3) c.s = min(c.s, cw / (c.it[0].s.w * 1.42));
+        // 横に広く低い場所では、縦に並んだ物を横1列に寝かせる
+        for (const t of c.it){ let u = lerp(t.A[0], t.B[0], b), v = lerp(t.A[1], t.B[1], b), a = lerp(t.A[2], t.B[2], b); const q = i ? wide : 0; [u, v] = [lerp(u, v * (i === 2 ? .92 : 1), q), lerp(v, u, q)]; if (long) a += q * (i === 5 ? PI / 2 : -.35); const x = u * cw, y = v * ch; if (t.x == null){ t.x = x; t.y = y; t.a = a; } t.x = damp(t.x, x, t.k, dt); t.y = damp(t.y, y, t.k, dt); t.a = damp(t.a, a, t.k * .7, dt); } }); };
+    S.tick(0); p = 9;
+    const bg = sheet(w, h, 1, (c) => { c.fillStyle = '#c6d59b'; c.fillRect(0, 0, w, h); const e = rng(3); for (let i = 0; i < w * h / 40; i++){ c.fillStyle = e() < .5 ? `rgba(255,255,230,${e() * .12})` : `rgba(70,96,20,${e() * .1})`; c.fillRect(e() * w, e() * h, 1 + e() * 5, 1); } c.save(); c.shadowColor = 'rgba(48,66,10,.62)'; c.shadowBlur = nar ? 16 : 30; c.shadowOffsetX = nar ? 5 : 10; c.shadowOffsetY = nar ? 9 : 18; c.fillStyle = '#17110f'; rr(c, BX, BY, BW, BH, nar ? 10 : 16); c.fill(); c.restore(); });
+    const box = sheet(BW, BH, D, (c) => { const R = nar ? 10 : 16; rr(c, 0, 0, BW, BH, R); c.fillStyle = lin(c, 0, 0, BW, BH, [0, '#3a2e2a'], [.3, '#1a1311'], [1, '#0d0908']); c.fill(); c.strokeStyle = 'rgba(255,240,220,.4)'; c.lineWidth = 1.3; rr(c, 1.2, 1.2, BW - 2.4, BH - 2.4, R - 1); c.stroke(); c.strokeStyle = 'rgba(226,170,90,.75)'; c.lineWidth = 1.4; rr(c, RIM * .55, RIM * .55, BW - RIM * 1.1, BH - RIM * 1.1, R * .6); c.stroke(); c.fillStyle = '#8b2114'; c.fillRect(RIM, RIM, IW, IH); });
+    S.draw = () => {
+      g.drawImage(bg, 0, 0, w, h); g.drawImage(box, BX, BY, BW, BH);
+      CELL.forEach((c, i) => { const [x, y, cw, ch] = c.R; g.save(); g.beginPath(); g.rect(x, y, cw, ch); g.clip(); g.translate(x + cw / 2, y + ch / 2); if (!i) g.drawImage(rice, -RS / 2, -RS / 2, RS, RS); for (const t of c.it){ const sw = t.s.w * c.s, sh = t.s.h * c.s; g.save(); g.translate(t.x, t.y); g.rotate(t.a); g.drawImage(t.s.c, -sw / 2, -sh / 2, sw, sh); g.restore(); } g.restore();
+        // 仕切りの影が、おかずの左と上に落ちる
+        const q = nar ? 8 : 15; let l = g.createLinearGradient(x, 0, x + q, 0); l.addColorStop(0, 'rgba(24,4,0,.62)'); l.addColorStop(1, 'rgba(24,4,0,0)'); g.fillStyle = l; g.fillRect(x, y, q, ch); l = g.createLinearGradient(0, y, 0, y + q * 1.2); l.addColorStop(0, 'rgba(24,4,0,.66)'); l.addColorStop(1, 'rgba(24,4,0,0)'); g.fillStyle = l; g.fillRect(x, y, cw, q * 1.2);
+        const e = hit[i].style; e.left = x + 'px'; e.top = y + 'px'; e.width = cw + 'px'; e.height = ch + 'px'; });
+      // 仕切りの板
+      const board = (x, y, a, b) => { g.fillStyle = '#1b1310'; g.fillRect(x, y, a, b); g.fillStyle = 'rgba(255,236,214,.42)'; g.fillRect(x, y, a > b ? a : 1.4, a > b ? 1.4 : b); g.fillStyle = 'rgba(226,170,90,.35)'; if (a > b) g.fillRect(x, y + b - 1.4, a, 1); else g.fillRect(x + a - 1.4, y, 1, b); };
+      for (let c = 0; c < 3; c++){ const [x, y, cw, ch] = CELL[c * 2].R; board(x, y + ch, cw, WALL); if (c < 2) board(x + cw, IY, WALL, IH); }
+      const o = p < .42 ? 1 - p / .42 : pr(p, .5, .55), dy = p < .42 ? 0 : (1 - o) * 26; if (p < 8 || kan.style.opacity !== '1'){ kan.style.opacity = txt.style.opacity = p > 7.9 ? 1 : o; kan.style.transform = `translateX(${p < .42 ? 0 : (o - 1) * 40}px)`; }
+    };
+  }, { seq:[[1.6, 3], [5.6, 5], [9.6, 4]], still:5 }),
+};
+
+Object.assign(IT.bento, {
+  recipe:[['画面', '左の3分の1に品の名前、右の3分の2に黒塗りの箱。スマホは、上に名前と品の一覧、下に箱'], ['格子', '縦3列×上下2段の6マス。はじめの列の幅は36%・33%・31%、上の段の高さは70%・52%・60%'], ['主役の時', '選んだ列が55%、ほかの2列は22.5%ずつ。選んだマスは、その列の高さの約75%をとる'], ['文字', '品の1字は太い明朝で200px、品の名前は19px、説明は14px'], ['色', '地は若草 #c6d59b、箱は黒、箱の中は朱塗り #8b2114。ほかの色は食べ物だけ'], ['仕切り', '厚さ9px。1.15秒で、始めと終わりをゆっくりすべる。左と上に影を落とし、板の高さを見せる'], ['おかずの寄り方', '数は変えない。場所がせまいと重なり、広いと離れる。横に低い場所では、横1列に寝る。仕切りより少し遅れて着く'], ['順番', '1.6秒に鮭、5.6秒に煮しめ、9.6秒に卵焼き。箱の中の品か、下の品書きを押しても選べる'], ['1字の入れかえ', '動き始めて0.42秒で前の字が消え、次の字が左から40px動いて出る']],
+  reduce:'鮭が主役の1枚で止めます。品を選ぶと、動きなしで仕切りの場所が変わります。',
+  prompt:`弁当の店「ひよし屋」の、折詰を紹介する画面を作ってください。真上から見た箱の仕切りがすべって、選んだおかずに場所をゆずります。HTML・CSS・Canvas だけで作り、画像ファイルは使いません。
+・主役：黒塗りの折詰1つ。中は朱塗りで、6つのおかずが入る（梅ごはん・黒豆・鮭の切り身3つ・卵焼き6切れ・煮しめ・いんげんのごま和え）。本物らしく描く：鮭は白い脂のすじと焼き目と銀色の皮、卵焼きは巻いた線、黒豆は小さな光、れんこんは穴。1つずつに、右下へ落ちる影を付ける。
+・画面の組み方：左の3分の1に文字、右の3分の2に箱。左は上から、店の名前（20px）と値段（14px）、おかずを表す漢字1字（太い明朝で200px）、名前（19px）と説明（14px）、6品の名前のボタン。
+・色：地は若草色 #c6d59b、文字は墨 #1d1a12、箱は黒、中は #8b2114。ほかの色は食べ物だけにする。
+・格子：縦3列×上下2段。はじめの列の幅は36%・33%・31%。1つ選ぶと、その列が55%、ほかは22.5%ずつになり、選んだマスは列の高さの約75%をとる。箱の外の大きさは変えない。
+・動き：厚さ9pxの仕切りの板が、1.15秒ですべる（始めと終わりをゆっくり）。おかずは消さず、数も変えず、せまい所では重なって寄り、広い所では離れて大きく見える。仕切りより少し遅れて着く。
+・名前の1字は、動き始めの0.42秒で消え、次の字が左から40px動いて出る。
+・順番：1.6秒に鮭、5.6秒に煮しめ、9.6秒に卵焼きを自動で主役にする。だれかが選んだら、自動は止める。
+・操作：下の品の名前（本物の button、aria-pressed つき）と、箱の中の品のどちらを押しても選べる。説明は読み上げで伝える。
+・スマホ：上に1字と説明、次に品の名前、下に縦長の箱。同じ決まりで動かす。
+・動きを減らす設定では、仕切りの場所だけを入れかえる。
+・入れない物：角の丸いカード、おかずが消えて別の画面に出る動き、暗い背景。`,
+  code:`/* 箱の大きさは同じまま、列と段の割合だけを変える */
+.箱   { display:grid; grid-template-columns:36fr 33fr 31fr; transition:grid-template-columns 1.15s cubic-bezier(.65, 0, .35, 1); }
+.箱.鮭 { grid-template-columns:22.5fr 55fr 22.5fr; }
+/* 中のおかずは、マスの幅と高さに対する割合で置く。せまくなると、自然に重なる */
+.切り身 { position:absolute; left:calc(50% + var(--u) * 1%); top:calc(50% + var(--v) * 1%); translate:-50% -50%; }`,
+});
+
 const pick = (...k) => k.filter(x => IT[x]).map(x => IT[x]);
 TABS.push({ id:'layout', label:'並びと組みかえ', icon:'▦',
   intro:'同じ物の<b>並べ方だけを変えて、画面の意味を変える</b>見本です。変わる前と変わった後の両方が1枚の絵になり、間の動きで「どれがどこへ行ったか」を見せます。頼むときは「何を残すか」「何が場所をゆずるか」「並びが変わると何が分かるか」を言葉にします。どの見本も、少し待つと自分で変わり、ボタンでも変えられます。店や人の名前・日付・数字は、すべて架空です。',
