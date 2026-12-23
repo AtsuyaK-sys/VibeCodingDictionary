@@ -2,11 +2,11 @@
 IT.wall = { name:'そろえる線を変えると、8枚の別の絵が、1つの海になる', en:'Hang by the Horizon', h:570, wide:true, tags:['展示の壁', '油絵', 'そろえる線', '余白'],
   desc:'美術館の壁に、額の中心をそろえて8枚の絵が掛かっています。左右の順番を入れかえ、壁に赤い光の線を引き、絵の中の水平線をその高さへ1枚ずつ合わせると、別々に見えた絵が1つの海の景色につながります。白い帆の舟が、額から額へ渡っていきます。写真や作品の一覧、展覧会の案内、連作や旅の記録を見せる画面に。',
   init:(el) => lay(el, 'wall', `
-    <div class="cap"><b>海のつづき</b><p class="two"><span>中心でそろえると、8枚の別々の絵。</span><span>水平線でそろえると、1枚の海。</span></p></div>
+    <div class="cap"><b>海のつづき</b><p class="two"><span>中心でそろえると、8枚の別々の絵。</span><span>水平線でそろえると、1枚の海。</span><span class="m">もとの景色の順に、並べかえる。</span></p></div>
     ${seg('絵の掛け方', ['額の中心でそろえる', '水平線でそろえる'])}
     <p class="date">入江の小さな美術館　<span>4月3日〜6月27日　月曜休み</span></p>
     <p class="mx-u-layout-sr" aria-live="polite"></p>`, (S) => {
-    const { g, w, h, nar, dpr } = S, D = max(1.25, dpr), PW = 902, PH = 420, H = 226, Z = nar ? .84 : (w - 66) / PW, ZF = (w - 26) / (PW + 18), WW = nar ? PW * Z + 40 : w, OX = nar ? 20 : (w - PW * Z) / 2, OY = nar ? 96 : 34, LY = OY + H * Z, sr = S.$('.mx-u-layout-sr'), two = S.$$('.two span');
+    const { g, w, h, nar, dpr } = S, D = max(1.25, dpr), PW = 902, PH = 420, H = 226, Z = nar ? .84 : (w - 66) / PW, ZF = (w - 26) / (PW + 18), WW = nar ? PW * Z + 40 : w, OX = nar ? 20 : (w - PW * Z) / 2, OY = nar ? 96 : 34, LY = OY + H * Z, sr = S.$('.mx-u-layout-sr'), two = S.$$('.two span:not(.m)'), midT = S.$('.two .m');
     /* 景色を、短い筆のあとで描く。色は場所から決め、筆ごとに少しずらす */
     const hex = (c) => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), mixc = (a, b, k) => a.map((v, i) => lerp(v, b[i], k)), ramp = (l) => { const q = l.map(([t, c]) => [t, hex(c)]); return (t) => { for (let i = 1; i < q.length; i++) if (t <= q[i][0]) return mixc(q[i - 1][1], q[i][1], inv(q[i - 1][0], q[i][0], t)); return q[q.length - 1][1]; }; };
     const SX = 541, SY = H - 44, sky = ramp([[0, '#3f7d92'], [.35, '#86b3b8'], [.62, '#e9d3ac'], [.84, '#f7b984'], [1, '#ee9170']]), sea = ramp([[0, '#d9a184'], [.06, '#6f9c9e'], [.3, '#2f7486'], [.7, '#1c5468'], [1, '#123c50']]);
@@ -28,8 +28,8 @@ IT.wall = { name:'そろえる線を変えると、8枚の別の絵が、1つの
       c.save(); c.translate(869, 316); c.rotate(.16); c.fillStyle = '#d2412c'; c.beginPath(); c.moveTo(-15, 8); c.lineTo(-6, -26); c.lineTo(6, -26); c.lineTo(15, 8); c.fill(); c.fillStyle = '#f8ead2'; c.fillRect(-10, -13, 20, 7); c.fillStyle = '#7c2418'; c.fillRect(-2, -36, 4, 10); c.fillStyle = 'rgba(12,45,60,.85)'; c.fillRect(-24, 8, 48, 4); c.fillStyle = 'rgba(210,65,44,.45)'; c.fillRect(-13, 14, 24, 3); c.fillRect(-8, 20, 18, 3); c.restore(); });
     /* 額：[切りぬく場所 x, y, 幅, 高さ, ふちの種類, はじめの列の順, はじめの中心の高さのずれ] */
     const FR = [[0, 104, 104, 172, 0], [134, 44, 116, 304, 1], [280, 22, 66, 232, 2], [376, 172, 62, 118, 0], [468, 84, 146, 268, 3], [644, 136, 64, 206, 1], [738, 116, 68, 134, 2], [836, 192, 66, 162, 0]], M = 9;   // どの切りぬきも、水平線（H）をまたぐ
-    // はじめの掛け方：左右の順番を入れかえ、額の中心を H の高さにそろえる
-    const COLS = [[4], [7], [1], [6], [3], [0], [5], [2]], CWID = COLS.map(c => max(...c.map(i => FR[i][2]))), tot = CWID.reduce((a, b) => a + b), gap = (PW - tot) / (COLS.length - 1), home = [];
+    // はじめの掛け方：左右の順番を入れかえ、額の中心を H の高さにそろえる。LANE は、横に動く途中の上下のよけ方（小さい額だけがよける）
+    const COLS = [[2], [0], [1], [4], [5], [3], [7], [6]], LANE = [0, 0, -64, 92, 0, 0, -76, 70], CWID = COLS.map(c => max(...c.map(i => FR[i][2]))), tot = CWID.reduce((a, b) => a + b), gap = (PW - tot) / (COLS.length - 1), home = [];
     { let x = 0; COLS.forEach((c, j) => { const hs = c.map(i => FR[i][3]), T = hs.reduce((a, b) => a + b) + (c.length - 1) * 40; let y = H - 8 - T / 2; c.forEach((i) => { home[i] = [x + (CWID[j] - FR[i][2]) / 2, y]; y += FR[i][3] + 40; }); x += CWID[j] + gap; }); }
     const KIND = [['#d8b98a', '#b8935f', '#ecd6ad'], ['#5a3a28', '#3d2518', '#7b5439'], ['#f3efe6', '#d3cbbd', '#ffffff'], ['#c79a4b', '#94692a', '#ecca82']];
     const F = FR.map(([x, y, fw, fh, k], i) => { const W = fw + M * 2, HH = fh + M * 2, [c0, c1, c2] = KIND[k];
@@ -37,6 +37,8 @@ IT.wall = { name:'そろえる線を変えると、8枚の別の絵が、1つの
       const sh = sheet((W + 60) * Z, (HH + 70) * Z, 1, (c) => { c.scale(Z, Z); c.shadowColor = 'rgba(48,12,6,.62)'; c.shadowBlur = 17 * Z; c.shadowOffsetX = 4000; c.shadowOffsetY = 15 * Z; c.fillStyle = '#000'; c.fillRect(30 - 4000 / Z, 26, W, HH); });
       return { i, x, y, fw, fh, W, HH, rim, sh, X:new Mv([home[i][0]]), Y:new Mv([home[i][1]]) }; });
     const wall = sheet(w, h, 1, (c) => { c.fillStyle = '#a65545'; c.fillRect(0, 0, w, h); const r = rng(4); for (let i = 0; i < w * h / 26; i++){ c.fillStyle = r() < .5 ? `rgba(255,220,190,${r() * .06})` : `rgba(60,10,0,${r() * .07})`; c.fillRect(r() * w, r() * h, 2 + r() * 5, 1 + r() * 2); } for (let i = 0; i < (nar ? 2 : 4); i++){ const x = w * (i + .5) / (nar ? 2 : 4), q = nar ? c.createRadialGradient(x, h * .5, 20, x, h * .5, h * .36) : c.createRadialGradient(x, -40, 20, x, 60, h * .78); q.addColorStop(0, 'rgba(255,222,180,.3)'); q.addColorStop(1, 'rgba(255,222,180,0)'); c.fillStyle = q; c.fillRect(0, 0, w, h); } const q = c.createLinearGradient(0, h * .55, 0, h); q.addColorStop(0, 'rgba(60,14,10,0)'); q.addColorStop(1, 'rgba(60,14,10,.38)'); c.fillStyle = q; c.fillRect(0, 0, w, h); });
+    // スマホの中間の大きさ：高さをそろえる間、赤い線の先を追って近づく
+    const ZM = nar ? .5 : 1, txM = (x) => clamp(w / 2 - x * ZM, w - 13 - (PW + 9) * ZM, 13 + 9 * ZM);
     let p = 9, boat = -40, bt = 0, cam = 0, near = 0, laser = 0, hold = 0, dragX = null;
     const T1 = 1.35, YS = (i) => 2.35 + (F[i].x / PW) * 1.2;
     S.go = (i) => { p = 0; F.forEach((f) => { if (i){ f.X.go([f.x], .1 + (f.x / PW) * .8, T1, ease.inOutCubic); f.Y.go([f.y], YS(f.i), .6, (t) => ease.outBack(t, 1.1)); } else { f.X.go([home[f.i][0]], .5 + (home[f.i][0] / PW) * .8, T1, ease.inOutCubic); f.Y.go([home[f.i][1]], .1, .6, ease.inOutCubic); } }); if (i && boat > 500){ boat = -40; bt = 0; } };
@@ -44,37 +46,37 @@ IT.wall = { name:'そろえる線を変えると、8枚の別の絵が、1つの
     S.tick = (dt, T) => { p += dt; F.forEach(f => { f.X.step(dt); f.Y.step(dt); });
       if (S.cur && p > 4.5){ bt += dt; boat = -40 + (SX - 34 + 40) * ease.inOutSine(clamp(bt / 9)); }
       // スマホ：はじめと終わりは8枚の全景、間は近づいて舟を追う
-      if (nar){ const a = S.ptr; near = clamp(near + dt / 1.1 * (hold > 0 || (S.cur && p > 4.9 && bt < 10) ? 1 : -1)); if (a.down && a.over){ if (dragX != null) cam -= (a.px - dragX); dragX = a.px; hold = 4; } else { dragX = null; hold -= dt; if (hold < 0) cam = damp(cam, OX + max(boat, 0) * Z - w * .45, near > 0 ? 2.6 : 99, dt); } cam = clamp(cam, 0, WW - w); } };
+      if (nar){ const a = S.ptr; near = clamp(near + dt / 1.1 * (hold > 0 || (S.cur && p > 4.9 && bt < 10) ? 1 : -1)); if (a.down && a.over){ if (dragX != null) cam -= (a.px - dragX); dragX = a.px; hold = 4; } else { dragX = null; hold -= dt; if (hold < 0) cam = damp(cam, OX + max(boat, 0) * Z - w * .34, near > 0 ? 2.6 : 99, dt); } cam = clamp(cam, 0, WW - w); } };
     if (nar) S.box.style.touchAction = 'pan-y';
     const drawBoat = (t) => { const x = boat, y = H + 46, s = .92 + .02 * sin(t); g.save(); g.translate(x, y + 1.6 * sin(t * 1.7)); g.rotate(-.05 + .025 * sin(t * 1.3)); g.scale(s, s); g.fillStyle = '#fffaf0'; g.beginPath(); g.moveTo(3, -92); g.quadraticCurveTo(44, -46, 38, -13); g.lineTo(3, -11); g.fill(); g.fillStyle = '#f3c79a'; g.beginPath(); g.moveTo(-2, -82); g.quadraticCurveTo(-24, -36, -28, -13); g.lineTo(-2, -11); g.fill(); g.fillStyle = '#4a2a1c'; g.fillRect(-1, -96, 3, 92); g.beginPath(); g.moveTo(-34, -8); g.lineTo(44, -8); g.quadraticCurveTo(34, 9, 18, 9); g.lineTo(-20, 9); g.quadraticCurveTo(-30, 5, -34, -8); g.fill(); g.fillStyle = '#d2412c'; g.fillRect(-32, -8, 74, 3.4); g.restore(); g.fillStyle = 'rgba(255,248,232,.5)'; for (let i = 0; i < 6; i++){ const l = 46 - i * 6 + 5 * sin(t * 2 + i * 2); g.fillRect(x - l * .4 + 3 * sin(t * 1.6 + i), y + 13 + i * 6, l, 2); } g.fillStyle = 'rgba(255,250,238,.75)'; g.fillRect(x - 78, y + 7, 44, 1.8); g.fillRect(x - 100, y + 12, 50, 1.4); };
     S.draw = (T) => {
-      const e = nar ? ease.inOutCubic(near) : 1, zz = lerp(ZF, Z, e), tx = nar ? lerp(13 + 9 * ZF, OX - cam, e) : OX, ty = OY + H * (Z - zz);
+      const e = nar ? ease.inOutCubic(near) : 1, zm = nar && S.cur && p < 9 ? ease.inOutSine(clamp((p - 1.5) / .75)) * (1 - sm(6.5, 7.5, p)) : 0, zz = lerp(lerp(ZF, ZM, zm), Z, e), tx = nar ? lerp(lerp(13 + 9 * ZF, txM(PW * ease.inOutSine(clamp((p - 2.3) / 1.7))), zm), OX - cam, e) : OX, ty = OY + H * (Z - zz);
       g.drawImage(wall, 0, 0, w, h); g.save(); g.translate(tx, ty); g.scale(zz, zz);
       const L = F.map(f => { const k = f.X.k, up = k > 0 && k < 1 ? sin(PI * k) : 0; return [f, up]; }).sort((a, b) => a[1] - b[1]);
-      for (const [f, up] of L){ const x = f.X.v[0], y = f.Y.v[0]; g.globalAlpha = 1 - up * .35; g.drawImage(f.sh, x - M - 30 + up * 8, y - M - 26 + up * 13, f.W + 60, f.HH + 70); g.globalAlpha = 1; const s = 1 + up * .035; g.save(); g.translate(x + f.fw / 2, y + f.fh / 2); g.scale(s, s); g.translate(-f.fw / 2, -f.fh / 2);
+      for (const [f, up] of L){ const x = f.X.v[0], y = f.Y.v[0] + LANE[f.i] * up; g.globalAlpha = 1 - up * .35; g.drawImage(f.sh, x - M - 30 + up * 8, y - M - 26 + up * 13, f.W + 60, f.HH + 70); g.globalAlpha = 1; const s = 1 + up * .035; g.save(); g.translate(x + f.fw / 2, y + f.fh / 2); g.scale(s, s); g.translate(-f.fw / 2, -f.fh / 2);
         const q = D * Z; g.drawImage(pan, f.x * q, f.y * q, f.fw * q, f.fh * q, 0, 0, f.fw, f.fh);
         if (boat > f.x - 90 && boat < f.x + f.fw + 110){ g.save(); g.beginPath(); g.rect(0, 0, f.fw, f.fh); g.clip(); g.translate(-f.x, -f.y); drawBoat(T); g.restore(); }
         g.drawImage(f.rim, -M, -M, f.W, f.HH); g.restore(); }
       // 赤い光の線：左から右へ引かれ、全部そろうと消える
       const a = S.cur ? pr(p, 1.95, .5, ease.inOutCubic) : 0, o = S.cur ? 1 - sm(4.25, 4.8, p) : 0; if (a > 0 && o > 0){ const x0 = -tx / zz, x1 = x0 + (w / zz) * a; g.globalAlpha = o * .35; g.fillStyle = '#ff2a12'; g.fillRect(x0, H - 4, x1 - x0, 8); g.globalAlpha = o; g.fillStyle = '#ff5a3c'; g.fillRect(x0, H - 1.1, x1 - x0, 2.4); g.fillStyle = '#fff'; if (a < 1) g.fillRect(x1 - 5, H - 2, 6, 4); }
       g.restore(); g.globalAlpha = 1;
-      const f = pr(p, S.cur ? 4.2 : .7, .5), old = p < 8 ? clamp(1 - p / .4) : 0; two.forEach((e, i) => { e.style.opacity = i === S.cur ? (p > 8 ? 1 : f) : S.n || S.user ? old : 0; });
+      midT.style.opacity = S.cur && p < 8 ? sm(.35, .7, p) * (1 - sm(3.8, 4.1, p)) : 0; const f = pr(p, S.cur ? 4.2 : .7, .5), old = p < 8 ? clamp(1 - p / .4) : 0; two.forEach((e, i) => { e.style.opacity = i === S.cur ? (p > 8 ? 1 : f) : S.n || S.user ? old : 0; });
     };
   }, { seq:[[1.8, 1]], still:18 }),
 };
 Object.assign(IT.wall, {
-  recipe:[['画面', '上の7割が絵の壁、下の3割に題（54px）と説明、右下に切りかえと会期。左右の余白は36px'], ['絵', '幅902・高さ420の夕方の海を、約16,000本の短い筆のあとで1枚だけ描く。水平線は上から54%の高さ。その絵を8か所切りぬいて額に入れる'], ['額', '大きさのちがう8枚。どれも、切りぬきの中に水平線を入れる。白木・こげ茶・白・金の4種類で、ふちの幅9px、額どうしのすき間12px。すき間の分の景色は、見えないまま残す'], ['色', '壁の赤茶 #a65545、文字の生成り #fff1e2、海の青緑、夕日の橙。壁を海の反対の色にして、絵を浮き立たせる'], ['順番をかえる', '1.8秒から、1枚1.35秒で左右に動く。左の絵ほど先に着く'], ['高さをそろえる', '赤い光の線が0.5秒で壁を横切り、左の絵から順に0.6秒で、絵の中の水平線を線に合わせる。少しだけ行き過ぎてもどる'], ['つながりを見せる', 'そろったら線を消し、9秒かけて舟が左の端から夕日の前まで進む。額のすき間では見えず、次の額に現れる'], ['スマホ', '並べかえている間は、8枚の全景を見せる。そろったら0.84倍まで近づいて舟を追い、舟が夕日に着いたら、また全景へ引く。指で左右に動かすと近づく']],
+  recipe:[['画面', '上の7割が絵の壁、下の3割に題（54px）と説明、右下に切りかえと会期。左右の余白は36px'], ['絵', '幅902・高さ420の夕方の海を、約16,000本の短い筆のあとで1枚だけ描く。水平線は上から54%の高さ。その絵を8か所切りぬいて額に入れる'], ['額', '大きさのちがう8枚。どれも、切りぬきの中に水平線を入れる。白木・こげ茶・白・金の4種類で、ふちの幅9px、額どうしのすき間12px。すき間の分の景色は、見えないまま残す'], ['色', '壁の赤茶 #a65545、文字の生成り #fff1e2、海の青緑、夕日の橙。壁を海の反対の色にして、絵を浮き立たせる'], ['順番をかえる', '1.8秒から、1枚1.35秒で左右に動く。左の絵ほど先に着く。入れかえは近くの2〜3枚の中だけにし、小さい額は上か下へ64〜92pxよけて通るので、中央に積み重ならない。この間の説明は「もとの景色の順に、並べかえる。」'], ['高さをそろえる', '赤い光の線が0.5秒で壁を横切り、左の絵から順に0.6秒で、絵の中の水平線を線に合わせる。少しだけ行き過ぎてもどる'], ['つながりを見せる', 'そろったら線を消し、9秒かけて舟が左の端から夕日の前まで進む。額のすき間では見えず、次の額に現れる'], ['スマホ', '並べかえている間は、8枚の全景を見せる。高さをそろえる間は0.5倍に近づき、赤い線の先を追う。そろったら0.84倍まで近づいて舟を追い、舟が夕日に着いたら、また全景へ引く。指で左右に動かすと近づく']],
   reduce:'水平線がそろい、舟が夕日の前にいる1枚で止めます。ボタンを押すと、動きなしで掛けかわります。',
   prompt:`小さな美術館の展覧会「海のつづき」の案内画面を作ってください。壁に掛かった8枚の絵の、そろえる線を変えると、別々の絵が1つの海の景色につながります。HTML・CSS・Canvas だけで作り、画像ファイルは使いません。
 ・元の絵：幅902px・高さ420pxの夕方の海を1枚描く。左に家の並ぶ岬と松、右に島、中央より右に低い太陽、上にかもめ、右下に赤い浮き。油絵のように、長さ10〜30pxの短い筆のあとを約16,000本重ねる。水平線は、はっきり1本にする。
 ・8枚の絵：この1枚から、大きさのちがう8か所を、左から右へ1列に切りぬき、幅9pxの額（白木・こげ茶・白・金）に入れる。8枚とも、切りぬきの中に必ず水平線が入るようにする（高さは、額ごとに上・中・下とばらばら）。額のすき間の景色は捨てずに「見えないだけ」にする。内側の上と左に細い影、壁に落ちる影を付ける。
 ・画面の組み方：上の7割が壁、下の3割に題と案内。題は細い明朝で54px、字間を広く。説明は16px、会期は13px。右下に「額の中心でそろえる／水平線でそろえる」の2つのボタン。
 ・色：壁は赤茶 #a65545（上から照らして少し明るく）、文字は生成り #fff1e2。壁の色は、海の青緑の反対の色にする。
-・はじめの並び：左右の順番を入れかえ、額の中心を同じ高さにそろえる。説明は「中心でそろえると、8枚の別々の絵。」
-・動き1（1.8秒から）：絵が左右にすべって、元の景色の順番になる。1枚1.35秒、左の絵から先に着く。動く間は影を離して、少し大きくする。
+・はじめの並び：近くの2〜3枚の中で左右の順番を入れかえ、額の中心を同じ高さにそろえる。説明は「中心でそろえると、8枚の別々の絵。」
+・動き1（1.8秒から）：絵が左右にすべって、元の景色の順番になる。1枚1.35秒、左の絵から先に着く。動く間は影を離して、少し大きくする。小さい額は上か下へよけて通り、額が中央に積み重ならないようにする。この間の説明は「もとの景色の順に、並べかえる。」
 ・動き2：赤い細い光の線が、水平線の高さを左から右へ0.5秒で横切る。左の絵から順に、絵の中の水平線が線に重なるまで上下に動く。1枚0.6秒で、ほんの少し行き過ぎてもどる。
 ・動き3：線が消え、説明が「水平線でそろえると、1枚の海。」に変わる。白い帆の舟が、9秒かけて左の額から夕日の額へ進む。額のすき間では見えなくなり、次の額に続きが現れる。
-・スマホ：並べかえと高さ合わせの間は、壁を引いて8枚の全景を見せる。そろったら近づいて舟を追い、最後はまた全景へ引く。指で左右に動かせるようにする。題は上、ボタンは下に縦に2つ。
+・スマホ：並べかえの間は、壁を引いて8枚の全景を見せる。高さを合わせる間は約0.5倍まで近づき、赤い線の先を左から右へ追う。そろったら、もっと近づいて舟を追い、最後はまた全景へ引く。指で左右に動かせるようにする。題は上、ボタンは下に縦に2つ。
 ・ボタンは本物の button と aria-pressed。動きを減らす設定では、水平線がそろった1枚で止める。
 ・入れない物：同じ大きさの格子、角の丸いカード、絵を1枚ずつ送る矢印。`,
   code:`// 絵は1枚だけ。額は「元の絵のどこを見せるか」と「壁のどこに掛けるか」を別々に持つ

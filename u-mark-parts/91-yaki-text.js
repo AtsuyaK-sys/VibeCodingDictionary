@@ -21,8 +21,8 @@ Object.assign(IT.yaki, {
 const spread = [0.55, 1.25, 4];               // 1秒・3秒・6秒で、にじむ広さ（px）
 const core   = [0.6, 0.93, 1];                // 形の中の濃さ
 for (const p of pixels) {
-  const uneven = noise(p.x * .045, p.y * .11); // ゆるいむら。横に少し長い
-  const d = p.distance / (.55 + 1.15 * uneven); // 場所ごとに、広がり方を変える
+  const uneven = noise(p.x * .045, p.y * .11); // ゆるいむら（−1〜1）。横に少し長い
+  const d = p.distance / (1 + .55 * uneven); // 場所ごとに、広がり方を変える
   const a = p.inside
     ? core[n] * (1 - .1 * uneven)
     : core[n] * Math.exp(-((d / spread[n]) ** 2) * .7);

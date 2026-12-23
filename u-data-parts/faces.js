@@ -1,0 +1,15 @@
+// 卒業写真：終わりの1枚で、7枚それぞれの「顔が見えている子ども」を数える。node faces.js
+// (1) あとから描いた子の顔・体に、顔のまん中がかくれていないか（形で計算） (2) 本番の画面の、その場所の色が肌の色か（画素） の2つを両方通った数
+const fs=require('fs'),path=require('path'),http=require('http'),root='C:/Myapp/VCD-mx-u-data',{open,sleep}=require(root+'/tools/headless.js');
+const M={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml'};
+(async()=>{const srv=http.createServer((q,s)=>{const f=path.join(root,decodeURIComponent(new URL(q.url,'http://x').pathname));if(!fs.existsSync(f)||!fs.statSync(f).isFile()){s.writeHead(404);return s.end()}s.writeHead(200,{'Content-Type':(M[path.extname(f)]||'application/octet-stream')+';charset=utf-8'});fs.createReadStream(f).pipe(s)});await new Promise(r=>srv.listen(0,'127.0.0.1',r));
+const B=await open({limitMin:8}),send=B.send;try{
+const {targetId}=await send('Target.createTarget',{url:'about:blank'}),{sessionId:S}=await send('Target.attachToTarget',{targetId,flatten:true}),js=async e=>{const r=await send('Runtime.evaluate',{expression:`(async()=>{${e}})()`,awaitPromise:true,returnByValue:true},S);if(r.exceptionDetails)throw new Error(r.exceptionDetails.exception?.description);return r.result.value};
+await send('Page.enable',{},S);await send('Runtime.enable',{},S);
+for(const [W,dpr] of [[1000,1],[1000,2],[320,2],[271,2],[271,3]]){await send('Emulation.setDeviceMetricsOverride',{width:W,height:900,deviceScaleFactor:dpr,mobile:W<600},S);
+await send('Page.navigate',{url:'http://127.0.0.1:'+srv.address().port+'/motion-design.html?w='+W+'-'+dpr+'#data'},S);await sleep(500);for(let i=0;i<100;i++){if(await js('return document.readyState==="complete"&&!!document.querySelector(".panel.on article")').catch(()=>0))break;await sleep(200)}
+const r=await js(`const a=[...document.querySelectorAll('.panel.on article')].find(x=>x.querySelector('h4').textContent.includes('卒業写真')),st=a.querySelector('.stage');st.scrollIntoView({block:'center',behavior:'instant'});MX._freeze(true);const q=()=>st.querySelector('.mx-box');for(let k=0;k<200&&!(q()&&q().dataset.ready);k++)await new Promise(r=>setTimeout(r,100));st.querySelector('.replay')?.click();await new Promise(r=>setTimeout(r,300));for(let k=0;k<200&&!(q()&&q().dataset.ready);k++)await new Promise(r=>setTimeout(r,100));
+const m=[...MX._live].find(m=>m.box.isConnected&&st.contains(m.box)),s=m.S();for(let i=0;i<20;i++)m.adv(.5);const cv=s.cv,z=cv.width/s.w,g=cv.getContext('2d'),out=[];
+for(let k=0;k<7;k++){const F=s.faces(k);let geo=0,ok=0,min=99;F.forEach(([x,y,R],i)=>{const hid=F.slice(i+1).some(([u,v,q])=>Math.hypot(u-x,v-y)<q*1.15||(Math.abs(u-x)<q*1.3&&y>v+q));if(!hid)geo++;const d=g.getImageData(Math.round((x)*z)-1,Math.round((y-R*.05)*z)-1,3,3).data;let c=[0,0,0];for(let j=0;j<9;j++)for(let e=0;e<3;e++)c[e]+=d[j*4+e]/9;const lum=c[0]*.3+c[1]*.59+c[2]*.11;min=Math.min(min,lum);if(!hid&&lum>105&&c[0]>c[2])ok++});out.push([F.length,geo,ok,+min.toFixed(0),+(F[0][2]*2).toFixed(1)])}return out`);
+console.log(W,'x'+dpr,'描いた/形で見える/画素でも見える/いちばん暗い顔/顔のはばpx',JSON.stringify(r))}
+}catch(e){console.error(e)}finally{srv.close();await B.close();process.exit(0)}})();

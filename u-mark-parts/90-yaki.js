@@ -12,7 +12,7 @@ IT.yaki = { name:'燻製小屋の焼き印：押す秒数で、しるしの濃�
       for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++){ const i = y * W + x; s(i, i - 1, 1); s(i, i - W, 1); s(i, i - W - 1, 1.41); s(i, i - W + 1, 1.41); }
       for (let y = H - 2; y > 0; y--) for (let x = W - 2; x > 0; x--){ const i = y * W + x; s(i, i + 1, 1); s(i, i + W, 1); s(i, i + W + 1, 1.41); s(i, i + W - 1, 1.41); } return D; }, OUT = dist(false), INN = dist(true);
     /* 杉板：木目は横に長いので、横だけ粗く計算して引きのばす */
-    const PL = nar ? 5 : 4, ph = h / PL, wood = sheet(w, h, dpr, (g) => { const st = 3, nx = ceil(w / st), ny = ceil(h * 1.5), im = new ImageData(nx, ny), D = im.data;
+    const PL = 4, ph = h / PL, wood = sheet(w, h, dpr, (g) => { const st = 3, nx = ceil(w / st), ny = ceil(h * 1.5), im = new ImageData(nx, ny), D = im.data;
       for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++){ const x = i * st, y = j / 1.5, p = floor(y / ph), Y = y - p * ph, cy = ph * [.42, 1.15, .3, .75, .5][p % 5], cx = w * [.25, .7, .55, .1, .8][p % 5], R = hypot(Y - cy, (x - cx) * .05) * .115 + 1.5 * noise(x * .004, y * .012, p * 7) + .35 * noise(x * .016, y * .05, p + 30), f = mod(R, 1), late = f * f * f * .85, fib = noise(x * .02, y * 1.5, 5) - .5, bl = noise(x * .006, y * .02, 90 + p) - .5, v = late * .72 + fib * .30 + bl * .28 + [0, .10, -.05, .07, -.02][p % 5], o = (j * nx + i) * 4; D[o] = 226 - v * 74; D[o + 1] = 180 - v * 92; D[o + 2] = 122 - v * 84; D[o + 3] = 255; }
       const c = document.createElement('canvas'); c.width = nx; c.height = ny; c.getContext('2d').putImageData(im, 0, 0); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, w, h);
       for (let p = 1; p < PL; p++){ g.fillStyle = 'rgba(58,28,8,.75)'; g.fillRect(0, p * ph - 1, w, 2); g.fillStyle = 'rgba(255,232,190,.35)'; g.fillRect(0, p * ph + 1, w, 1.2); g.fillStyle = 'rgba(80,42,14,.12)'; g.fillRect(0, p * ph - 6, w, 5); } });
@@ -20,7 +20,7 @@ IT.yaki = { name:'燻製小屋の焼き印：押す秒数で、しるしの濃�
     const burn = SEC.map((sec, n) => sheet(W, H, 1, (g) => { const im = g.createImageData(W, H), D = im.data, core = [.60, .93, 1][n], sp = [.55, 1.25, 1][n] * q, halo = [2, 5, 1][n] * q;
       for (let i = 0; i < N; i++){ const u = (i % W) / q, v = floor(i / W) / q, gr = noise(u * .03, v * .75, n * 9 + 2), pt = noise(u * .035, v * .03, n * 5 + 40), o = i * 4; let a, b;
         if (OUT[i] < .5){ const ed = exp(-INN[i] / (2.6 * q)); a = n ? core * (1 - .10 * gr) + ed * .06 : core * (.55 + .55 * gr) * (.62 + .7 * pt) + ed * .20; b = [0, .72 + .28 * ed - .22 * gr, .95 - .12 * gr][n]; }
-        else if (n === 2){ const d = OUT[i] / q / (.55 + 1.15 * noise(u * .045, v * .11, 61) + .5 * (noise(u * .02, v * .5, 7) - .5)), blk = 1 - sm(2.2, 6.2, d), br = 1 - sm(5.5, 10.5, d), tan = exp(-d / 7.5); a = max(blk, .80 * br, .62 * tan - .06); b = max(blk * .95, .34 * br); }
+        else if (n === 2){ const d = OUT[i] / q / max(.45, 1 + .55 * noise(u * .05, v * .10, 61) + .22 * noise(u * .05, v * .42, 7)), blk = 1 - sm(2.2, 6.2, d), br = 1 - sm(5.5, 10.5, d), tan = exp(-d / 7.5); a = max(blk, .80 * br, .62 * tan - .06); b = max(blk * .95, .34 * br); }
         else { const d = OUT[i] * (.75 + .6 * gr); a = max(core * exp(-pow(d / sp, 2) * .7), [.12, .34][n] * (exp(-d / halo) - .056)); b = .3 * exp(-d / sp); }
         D[o] = lerp(112, 26, b); D[o + 1] = lerp(56, 13, b); D[o + 2] = lerp(20, 7, b); D[o + 3] = 255 * clamp(a); } g.putImageData(im, 0, 0); }));
     /* 焼けた鉄。形そのものの枠なので、裏から見ても同じ形 */
