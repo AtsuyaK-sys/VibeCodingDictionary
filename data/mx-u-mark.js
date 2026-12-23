@@ -36,12 +36,12 @@ IT.kagi = { name:'合鍵店のしるし：町の屋根をなぞると、鍵の�
     /* 町の屋根。[はば, 屋根の点（はばに対する割合, 高さ）, 窓（x, y）]。すき間はどこも12、窓は一辺13 */
     const G = 12, B = [
       [88, [[0, 62], [.5, 100], [1, 62]], [[37.5, 34]]], [66, [[0, 90], [.2, 90], [.2, 112], [.4, 112], [.4, 90], [1, 90]], [[13, 60], [40, 60], [13, 34], [40, 34]]], [96, [[0, 74], [.5, 124], [1, 74]], [[41.5, 62], [41.5, 34]]],
-      ...(nar ? [] : [[99, [[0, 92], [1 / 3, 62], [1 / 3, 92], [2 / 3, 62], [2 / 3, 92], [1, 62]], [[10, 34], [43, 34], [76, 34]]]]),
-      [26, [[0, 108], [-.2, 108], [.5, 134], [1.2, 108], [1, 108]], [[6.5, 82]]], [90, [[0, 58], [.5, 98], [1, 58]], [[22, 34], [55, 34]]], ...(nar ? [] : [[50, [[0, 82], [1, 82]], [[18.5, 44]]]])], HM = 140, BASE = 30, LOW = 30;
+      [99, [[0, 92], [1 / 3, 62], [1 / 3, 92], [2 / 3, 62], [2 / 3, 92], [1, 62]], [[10, 34], [43, 34], [76, 34]]],
+      [26, [[0, 108], [-.2, 108], [.5, 134], [1.2, 108], [1, 108]], [[6.5, 82]]], [90, [[0, 58], [.5, 98], [1, 58]], [[22, 34], [55, 34]]], [50, [[0, 82], [1, 82]], [[18.5, 44]]]], HM = 140, BASE = 30, LOW = 30;
     const pf = [[0, LOW]], win = []; let X = 0; for (const [bw, r, ws] of B){ X += G; pf.push([X, LOW]); for (const [a, y] of r) pf.push([X + a * bw, y]); pf.push([X + bw, LOW]); for (const [a, y] of ws) win.push([X + a, y]); X += bw; } X += G; pf.push([X, LOW]); const L = X + 62;
     const at = (x) => { let m = 0; for (let d = -4; d <= 4; d += 2){ const u = x + d; for (let i = 1; i < pf.length; i++){ const a = pf[i - 1], b = pf[i]; if (u >= min(a[0], b[0]) && u <= max(a[0], b[0])) m = max(m, a[0] === b[0] ? max(a[1], b[1]) : lerp(a[1], b[1], (u - a[0]) / (b[0] - a[0]))); } } return u0(x, m); }, u0 = (x, m) => x > X ? LOW : m;
     const BOW = 96, SH = 26, TOT = BOW * 2 + SH + L, M = nar ? 14 : 44, k = (w - M * 2) / TOT, FT = nar ? 84 : 70;
-    const gy = nar ? h - FT - 48 : h - FT - 62, kx = M + (BOW * 2 + SH) * k, ty = nar ? h * .33 : 40 + HM * k;              // 鍵の地面の高さ、山のはじまりのx、町の地面の高さ
+    const gy = nar ? h - FT - 118 : h - FT - 62, kx = M + (BOW * 2 + SH) * k, ty = nar ? h * .34 : 40 + HM * k;              // 鍵の地面の高さ、山のはじまりのx、町の地面の高さ
     const body = (g, full) => { g.beginPath(); const y1 = BASE; g.moveTo(0, y1); if (full){ g.lineTo(0, -HM); g.lineTo(X, -HM); } else for (const [x, y] of pf) g.lineTo(x, -y); g.lineTo(X + 4, -LOW); g.lineTo(L - 6, y1 - 24); g.quadraticCurveTo(L + 4, y1 - 12, L - 12, y1); g.closePath(); };
     const bow = (g) => { const cx = -SH - BOW, cy = -HM / 2 + BASE / 2 + 2; g.beginPath(); g.arc(cx, cy, BOW, 0, TAU); g.moveTo(cx - BOW * .42 + 27, cy); g.arc(cx - BOW * .42, cy, 27, 0, TAU, true); g.fill('evenodd'); g.fillRect(-SH - 30, -44, SH + 31, 44 + BASE); g.fillRect(-16, -72, 17, 72 + BASE); };
     const holes = (g, q = 1, n = win.length) => { for (let i = 0; i < n; i++){ const [x, y] = win[i], s = 13 * q; g.fillRect(x + 6.5 - s / 2, -y - 6.5 - s / 2, s, s); } };
@@ -78,7 +78,7 @@ Object.assign(IT.kagi, {
 ・動き：はじめは、鍵の軸が削られていない四角い板で、上に同じ幅の白い町がある。町の屋根に当てた針と、鍵に当てた刃を、コの字の棒でつなぐ。0.5〜3.7秒で左から右へ同じ速さで進め、針が屋根をなぞった高さのまま、刃が板を削る。小さな削りくずを左へ飛ばす。
 ・4.35秒から0.36秒で、町がだんだん速く落ちて鍵に重なる。当たった時に鍵が9px沈んで戻り、窓の穴があく。白い町は0.45秒で消える。
 ・5.35秒から1秒で、題字「坂の町の、合鍵。」（太さ900のゴシック、画面の幅の13%）が、屋根の後ろから上がって、上の余白に止まる。最後に窓が左から順に白く灯る。
-・スマホ：建物を5つにへらし、題字は「坂の町の、」と、大きな「合鍵。」の2行。
+・スマホ：建物の数は変えずに鍵を小さくし、題字は「坂の町の、」と、大きな「合鍵。」の2行。
 ・動きを減らす設定では、完成した1枚だけを出す。
 ・入れない物：鍵が回る動き、光る線、家のイラストの細かい模様、本物の会社のロゴに似た形。`,
   code:`// 屋根の高さを出す式は1つだけ。針と刃は、同じ高さを使う
@@ -98,7 +98,7 @@ NOTE.kagi = { source:[['Key duplication（Wikipedia 英語版）', 'https://en.w
 
 /* ---------- ブラシ店：はりねずみの毛が、小さくなるほど2本ずつまとまる ---------- 大きさが半分になるたびに毛も半分。画面の上の毛の太さは、いつも同じ */
 IT.hari = { name:'ブラシ店のはりねずみ：半分に縮むたび、毛も半分にへる', en:'Fewer Bristles When Small', h:540, wide:true, tags:['ロゴ', '小さく使う', '黒一色', '切り替え'],
-  init:(el) => { const LB = [['看板', 32], ['箱', 16], ['値札', 8], ['封のシール', 4], ['ブラウザのタブ', 2]], B0 = '毛を32本のまま縮める', B1 = '毛をへらした形にもどす';
+  init:(el) => { const LB = [['看板', 32], ['箱', 16], ['値札', 8], ['シール', 4], ['タブ', 2]], B0 = '毛を32本のまま縮める', B1 = '毛をへらした形にもどす';
     return mark(el, 'hari', 5.6, `
     <h3 class="mx-u-mark-sr">小さい時は、毛をへらす。</h3><p class="nm">ちくり刷子店</p>
     ${LB.map(([a]) => `<p class="lb"><b>${a}</b><em></em></p>`).join('')}
@@ -115,7 +115,7 @@ IT.hari = { name:'ブラシ店のはりねずみ：半分に縮むたび、毛�
     /* 置き場所。幅の広い画面は1列、スマホは2段 */
     const R0 = nar ? w * .40 : w * .188, RR = [1, .5, .25, .125, .0625].map(q => q * R0), GY = nar ? [h * .565, h * .765] : [h - 112, h - 112];
     const wide = () => { const W = [2.09 * R0, 1.045 * R0, 92, 92, 104], gap = (w - 56 - W.reduce((a, b) => a + b)) / 4; let x = 28; return W.map((v, i) => { const c = x + (i < 2 ? RR[i] * 1.07 : v / 2); x += v + gap; return c; }); };
-    const PX = nar ? [w * .485, w * .30, w * .635, w * .80, w * .925] : wide(), PY = [GY[0], GY[1], GY[1], GY[1], GY[1]];
+    const PX = nar ? [w * .485, w * .24, w * .575, w * .755, w * .915] : wide(), PY = [GY[0], GY[1], GY[1], GY[1], GY[1]];
     const T = [0, .7, 1.65, 2.45, 3.1], D = [1, 1.05, .9, .75, .65], HT = ['小さい時は、', '毛をへらす。'], fs = nar ? (w - 28) / 5.72 : w * .094, hx = nar ? 14 : w - 34 - fs * 5.62, hy = nar ? 48 : 34;
     let keep = false, kt = -9; const show = () => { btn.setAttribute('aria-pressed', keep); btn.textContent = keep ? B1 : B0; };
     btn.onclick = () => { S.skip(); keep = !keep; kt = S.T; show(); S.redraw(); };
@@ -126,8 +126,8 @@ IT.hari = { name:'ブラシ店のはりねずみ：半分に縮むたび、毛�
         const u = i ? clamp((t - T[i]) / D[i]) : 1, e = ease.inOutCubic(u), j = max(0, i - 1), x = lerp(PX[j], PX[i], e), y = lerp(PY[j], PY[i], e), R = lerp(RR[j], RR[i], e), n = 32 >> j, m = i ? sm(.42, .95, u) : 0;
         const sh = i ? 0 : t > .15 && t < 1 ? (1 - (t - .15) / .85) * .10 : idle >= 0 && idle < .8 ? (1 - idle / .8) * .07 : 0;
         if (K > 0 && i){ const lv = i * K, a = floor(lv + 1e-6), f = lv - a, nn = min(32, (32 >> i) << (a + (f > 0 ? 1 : 0))); hog(g, x, y, R, nn, f > 0 ? 1 - f : 0); } else hog(g, x, y, R, n, m, u < 1 && i ? u * 26 : 0, sh);
-        const o = i ? sm(.8, 1, u) : 1, s = `${round(RR[i] * 2.1)}px・毛${K > .5 ? 32 : LB[i][1]}本`; if (em[i].textContent !== s) em[i].textContent = s; const W = lb[i].offsetWidth;
-        if (!nar) put(lb[i], clamp(PX[i] - W / 2, 20, w - W - 14), PY[i] + 16, o); else if (i < 3) put(lb[i], [14, 14, w * .47][i], PY[i] + 6, o); else put(lb[i], 0, 0, 0); }
+        const o = i ? sm(.8, 1, u) : 1, s = `毛${K > .5 ? 32 : LB[i][1]}本`; if (em[i].textContent !== s) em[i].textContent = s; const W = lb[i].offsetWidth;
+        if (!nar) put(lb[i], clamp(PX[i] - W / 2, 20, w - W - 14), PY[i] + 16, o); else put(lb[i], clamp(PX[i] - W / 2, 6, w - W - 6), PY[i] + 6, o); }
       g.fillStyle = BK; g.fillRect(0, GY[0], w, nar ? 2 : 3); if (nar) g.fillRect(0, GY[1], w, 2);
       /* 題字：32本の毛先でなでた跡で、左から塗られる */
       const p = clamp((t - 3.7) / 1.15);
@@ -144,7 +144,7 @@ Object.assign(IT.hari, {
 
 ・ロゴの形：左を向いたはりねずみの横顔と体。黒一色の面だけで描く。体は低い半円、鼻先は丸い玉。背中の毛は、体の中心から広がる扇の形に、同じ角度の間で並べる。毛の先は丸めず、ブラシのようにまっすぐ切る。毛の幅はピッチの58%、すき間は42%。目は地の色の丸い穴、耳は地の色の細い線。
 ・作り分け：幅が半分になるたびに、毛の数も半分にする。375px＝32本、188px＝16本、94px＝8本、47px＝4本、23px＝2本。こうすると、毛の先の太さがどの大きさでも約8pxでそろう。小さい物から、耳の線、目の順に消す。
-・画面の組み方：下から約2割の高さに、はしからはしまでの黒い地面の線。左下に375pxの親、右へ順に小さい4ひき。それぞれの下に、使う場所（看板・箱・値札・封のシール・ブラウザのタブ）を16px、「94px・毛8本」のような数字を13pxで中央そろえ。空いた右上に、題字「小さい時は、毛をへらす。」を太さ900のゴシック約89pxで2行。
+・画面の組み方：下から約2割の高さに、はしからはしまでの黒い地面の線。左下に375pxの親、右へ順に小さい4ひき。それぞれの下に、使う場所（看板・箱・値札・シール・タブ）を16px、「毛8本」のような毛の数を13pxで中央そろえ。空いた右上に、題字「小さい時は、毛をへらす。」を太さ900のゴシック約89pxで2行。
 ・色：黄 #ffd21f の地に黒 #17130a だけ。
 ・動き：はじめは親だけ。0.7秒から、親の後ろから子が歩いて出て、右へ進みながら半分に縮む。縮む後半で、となり合う毛が2本ずつ寄って1本になる。次の子は、その子の後ろから出る。1ぴきの時間は1.05秒から0.65秒へ短くしていく。手前の1ぴきのまわりには、地の色のふちを付けて、重なりを見分けられるようにする。
 ・3.7秒から、題字を、32本の毛先でなでたように、横じまのすき間を残しながら左から塗る。
@@ -529,6 +529,150 @@ for (const p of pixels) {
   setPixel(p, 236 + v * (v < 0 ? 236 : 130));
 }` });
 NOTE.okojo = { source:[['オコジョの解説（岐阜県）', 'https://www.pref.gifu.lg.jp/kurashi/kankyo/shizenhogo/c11265/okojo.html']], checked:CK, verify:'冬に全身が白くなり、尾の先は黒いことを、上の資料で確かめました。小屋の名前と営業の期間は架空です。本物の刺しゅうでは、使える糸の太さや針の長さに限りがあるので、作る所に小さな見本をぬってもらって確かめます。' };
+
+/* ---------- 球根の店の箱：4枚のふたを順に重ねると、花が咲く ---------- 真上から見た紙の箱。どのふたも「左どなりの上、右どなりの下」に入る */
+IT.hako = { name:'球根の店の箱：4枚のふたを順に重ねると、花のしるしになる', en:'Four Flaps, One Flower', h:540, wide:true, tags:['しるし', '箱', '折りたたみ', '立体'],
+  init:(el) => mark(el, 'hako', 6.2, `
+    <div class="tx"><h3 class="bg">咲くまでは、箱が花。</h3><p class="sb">球根屋うねうね<br>植えどきは、十一月の終わりまで。</p></div>`, (S) => {
+    const { w, h, nar, dpr } = S, G0 = '#a5c25a', CR = '#fdf5e6', SEAL = '#ffd23f', COL = ['#c9215f', '#e8603c', '#7a3b98'], [NC, NR] = nar ? [2, 4] : [4, 2], cw = w / NC, ch = h / NR, a = min(cw, ch) * (nar ? .35 : .37), HC = 4.4;
+    const CELL = nar ? [[0, 0], [1, 0], [0, 1], [1, 1], [0, 3], [1, 3]] : [[0, 0], [1, 0], [2, 0], [3, 0], [0, 1], [3, 1]], HERO = 1, tx = S.$('.tx'); Object.assign(tx.style, nar ? { left:0, right:0, top:ch * 2 + 'px', height:ch + 'px' } : { left:cw + 'px', width:cw * 2 + 'px', top:ch + 'px', height:ch + 'px' });
+    const box = CELL.map(([i, j], n) => ({ x:(i + .5) * cw, y:(j + .5) * ch, c:COL[[0, 1, 2, 0, 2, 1][n]], s:n === HERO ? .7 : 3.3 + .16 * n, v:n === HERO ? 1 : .62, open:false, pic:null }));
+    const mix = (c, k) => { const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), to = k > 0 ? [255, 250, 235] : [52, 30, 56]; return `rgb(${v.map((q, i) => round(lerp(q, to[i], abs(k)))).join()})`; };
+    /* ふたの形（つけ根の幅を2、箱のまん中までを1とする）と、印刷した花びら */
+    const LOBE = [[-1, 0], ...Array.from({ length:33 }, (_, i) => { const s = PI - i / 32 * PI; return [cos(s), .26 + .86 * pow(sin(s), .92)]; }), [1, 0]], PET = Array.from({ length:44 }, (_, i) => { const s = i / 44 * TAU; return [cos(s) * .84, .555 + sin(s) * .475]; });
+    const pt = (i, th, [x, y], lift = 0) => { const d = -1 + y * cos(th), z = y * sin(th) + lift, f = HC / (HC - z) * a; let X = x * f, Y = d * f; for (let q = 0; q < i; q++) [X, Y] = [-Y, X]; return [X, Y]; };
+    /* 光は左上から。ふたの傾きで明るさを変える */
+    const lit = (i, th) => { const up = cos(th), side = sin(th), nx = [0, -1, 0, 1][i] * side, ny = [1, 0, -1, 0][i] * side; return abs(up) * .0 + (nx * .5 + ny * .62) * -.55; };
+    const flap = (g, i, th, c) => { const P = LOBE.map(p => pt(i, th, p)), out = th < PI * .5 - .16 * cos(th), z = sin(th), sh = 2 + z * a * .42; if (th < 1.5){ for (const [e, al] of [[1, .10], [.62, .10], [.3, .10]]){ g.save(); g.translate(sh * .55 * e, sh * .8 * e); g.fillStyle = `rgba(48,36,20,${al * (1 - z * .55)})`; poly(g, LOBE.map(p => pt(i, 0, [p[0], p[1] * max(.12, cos(th))]))); g.fill(); g.restore(); } }
+      const L = lit(i, th); g.fillStyle = out ? mix(CR, L < 0 ? L * .55 : 0) : mix('#efe2c8', L < 0 ? L * .5 : L * .5); poly(g, P); g.fill(); if (out){ g.fillStyle = mix(c, clamp(L * .8, -.4, .3)); poly(g, PET.map(p => pt(i, th, p))); g.fill(); } g.strokeStyle = 'rgba(80,58,30,.28)'; g.lineWidth = .9; g.beginPath(); P.forEach(([x, y], q) => q ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); };
+    /* 箱の中：細く切った紙の上に、球根が5つ */
+    const inner = sheet(a * 2, a * 2, dpr * 2.4, (g, W) => { const r = rng(12); r(); g.fillStyle = '#d9c08c'; g.fillRect(0, 0, W, W); for (let i = 0; i < 210; i++){ const x = r() * W, y = r() * W, q = r() * TAU, l = W * (.05 + r() * .09); g.strokeStyle = ['#f0dcae', '#c4a566', '#e6cf9c', '#b3945a'][i % 4]; g.lineWidth = W * .012; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + cos(q) * l, y + sin(q) * l, x + cos(q + .9) * l * 1.5, y + sin(q + .9) * l * 1.5); g.stroke(); }
+      const s = W * .185; for (const [x, y, q] of [[.27, .29, -.5], [.71, .26, .6], [.5, .52, .1], [.26, .76, -2.4], [.75, .74, 2.5]]){ g.save(); g.translate(x * W, y * W); g.fillStyle = 'rgba(60,34,12,.38)'; g.beginPath(); g.ellipse(s * .12, s * .18, s * .82, s * .9, 0, 0, TAU); g.fill(); g.rotate(q); const B = new Path2D(`M0 ${-s * 1.25} C${s * .16} ${-s * .8} ${s * .82} ${-s * .5} ${s * .78} ${s * .18} C${s * .74} ${s * .72} ${s * .3} ${s * .84} 0 ${s * .84} C${-s * .3} ${s * .84} ${-s * .74} ${s * .72} ${-s * .78} ${s * .18} C${-s * .82} ${-s * .5} ${-s * .16} ${-s * .8} 0 ${-s * 1.25}Z`), k = g.createRadialGradient(-s * .25, -s * .2, s * .05, 0, 0, s * 1.05); k.addColorStop(0, '#d98f4a'); k.addColorStop(.6, '#a85f2a'); k.addColorStop(1, '#74391a'); g.fillStyle = k; g.fill(B); g.save(); g.clip(B); g.strokeStyle = 'rgba(80,36,12,.4)'; g.lineWidth = s * .035; for (const u of [-.62, -.3, .02, .34, .64]){ g.beginPath(); g.moveTo(0, -s * 1.1); g.quadraticCurveTo(u * s * 1.35, 0, u * s * .5, s * .84); g.stroke(); } g.restore(); g.strokeStyle = '#ead9b4'; g.lineWidth = s * .05; for (const u of [-.2, 0, .2]){ g.beginPath(); g.moveTo(u * s, s * .8); g.lineTo(u * s * 1.7, s * 1.06); g.stroke(); } g.restore(); } });
+    const DUR = 2.75, D = 1.05, bs = HC / (HC + D), OP = 118 * PI / 180, eio = ease.inOutCubic;
+    /* 1つの箱。u は折りはじめてからの秒数 */
+    const draw = (g, b, u) => { const th = [0, 1, 2, 3].map(i => OP * (1 - eio(clamp((u - i * .52) / .66)))); th[0] += .30 * sin(PI * clamp((u - 1.42) / .95)); const cl = u > 2.3;
+      g.fillStyle = 'rgba(40,58,14,.16)'; for (const e of [5, 9, 13]) { g.beginPath(); g.roundRect(-a + e * .5, -a + e * .8, a * 2, a * 2, 5); g.fill(); }
+      if (!cl){ const q = a * bs, W = [[-1, -1], [1, -1], [1, 1], [-1, 1]], sd = ['#b89f70', '#d6c092', '#f0e0ba', '#d0b886']; for (let i = 0; i < 4; i++){ const p = W[i], n = W[(i + 1) % 4]; g.fillStyle = sd[i]; poly(g, [[p[0] * a, p[1] * a], [n[0] * a, n[1] * a], [n[0] * q, n[1] * q], [p[0] * q, p[1] * q]]); g.fill(); } g.drawImage(inner, -q, -q, q * 2, q * 2); g.fillStyle = 'rgba(60,40,14,.20)'; poly(g, [[-q, -q], [q, -q], [q, -q * .62], [-q * .72, -q * .62], [-q * .72, q], [-q, q]]); g.fill(); }
+      else { g.fillStyle = CR; g.fillRect(-a, -a, a * 2, a * 2); }
+      for (let i = 0; i < 4; i++) flap(g, i, th[i], b.c);
+      if (th[3] < OP * .8){ g.save(); g.beginPath(); g.rect(-a * 2, -a * 2, a * 4, a * 4); LOBE.map(p => pt(1, th[1], p)).forEach(([x, y], q) => q ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.clip('evenodd'); flap(g, 0, th[0], b.c); g.restore(); }   // 1枚目は、4枚目の上で、2枚目の下
+      const p = clamp((u - 2.42) / .3); if (p > 0){ const k = lerp(1.9, 1, ease.outCubic(p)), r = a * .185 * k; g.globalAlpha = min(1, p * 2); g.fillStyle = 'rgba(60,30,10,.25)'; g.beginPath(); g.arc((1.5 + (k - 1) * 12), 2 + (k - 1) * 18, r, 0, TAU); g.fill(); g.fillStyle = SEAL; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill(); g.globalAlpha = 1; } };
+    box.forEach((b, n) => { const e = document.createElement('button'); e.type = 'button'; e.className = 'bx'; e.setAttribute('aria-label', `${n + 1}つ目の箱を、もう一度たたむ`); Object.assign(e.style, { left:b.x - a + 'px', top:b.y - a + 'px', width:a * 2 + 'px', height:a * 2 + 'px' }); e.onclick = () => { if (S.rm){ b.open = !b.open; S.skip(); } else { S.skip(); b.s = S.T + .35; b.v = 1; b.re = S.T; } }; S.ui.append(e); });
+    const s0 = box.map(b => [b.s, b.v]); S.reset = () => box.forEach((b, i) => { [b.s, b.v] = s0[i]; b.open = false; b.re = 0; });
+    S.draw = (t) => { const g = S.g; g.fillStyle = G0; g.fillRect(0, 0, w, h); const H = box[HERO], z = lerp(nar ? 2.35 : 2.2, 1, ease.inOutCubic(clamp((t - 3.35) / 1.35))), q = (z - 1) / ((nar ? 2.35 : 2.2) - 1), cx = lerp(w / 2, H.x, q), cy = lerp(h / 2, H.y, q);
+      g.save(); g.translate(w / 2, h / 2); g.scale(z, z); g.translate(-cx, -cy); g.fillStyle = 'rgba(70,98,30,.16)'; for (let j = 0; j < NR; j++) for (let k = 0; k < 9; k++) g.fillRect(-w, j * ch + (k + .5) * ch / 9, w * 3, 1.2);
+      for (const b of box){ if (abs(b.x - cx) * z > w / 2 + a * 1.6 * z || abs(b.y - cy) * z > h / 2 + a * 1.6 * z) continue; const u = S.rm ? (b.open ? 0 : 9) : (t - b.s) / b.v; g.save(); g.translate(b.x, b.y);
+        if (u > DUR && z === 1){ if (!b.pic) b.pic = sheet(a * 2.6, a * 2.6, dpr, (c) => { c.translate(a * 1.3, a * 1.3); draw(c, b, 9); }); g.drawImage(b.pic, -a * 1.3, -a * 1.3, a * 2.6, a * 2.6); } else draw(g, b, b.re && u < 0 ? (b.s - t) / .35 * 2.3 : u); g.restore(); }
+      g.restore(); const k = pr(t, 4.5, .8); tx.style.opacity = k; };
+  }) };
+
+Object.assign(IT.hako, {
+  desc:'箱のふたのたたみ方が、そのまま店のしるしになる見本です。はじめは、球根が5つ入った箱を真上から見ています。上・右・下・左の順に、丸いふたが1枚ずつたたまれます。4枚目を1枚目の下へ差しこむと、どのふたも、片側はとなりの上、もう片側はとなりの下に入り、4枚の花びらになります。最後に黄色い丸いシールをはると、花のまん中ができて、箱も開かなくなります。そのあと、ほかの5箱も次々に咲きます。箱を押すと、開いて、もう一度たたみます。菓子箱・苗の箱・通販の箱など、開け閉めする物のしるしに向きます。',
+  recipe:[['ふたの形', '四角い辺から、丸い先がのびる形。先は、箱のまん中を箱の幅の約6%だけこえる'], ['花びらの印刷', 'ふた1枚に、だ円を1つ。まわりに細く紙の色を残すと、重なった時に、花びらのすき間になる'], ['重ね方', '上・右・下・左の順。4枚目の時に、1枚目を約17度持ち上げて、その下へ入れる'], ['開いた角度', 'はじめは118度。0度で閉じる。高い所ほど大きく見えるように、真上から遠近を付ける'], ['画面の割合', 'はじめは1箱が画面の高さの約7割。引いた後は、6箱で上と左右を囲み、下のまん中に文'], ['時間', '0.7〜3.4秒 1箱目をたたむ／3.4〜4.7秒 引く／3.3〜5.8秒 ほかの5箱がたたまれる'], ['文字の比', '題字45px、説明17px。およそ2.6：1'], ['色', '若草 #a5c25a、紙 #fdf5e6、花 #c9215f・#e8603c・#7a3b98、シール #ffd23f']],
+  reduce:'6箱とも閉じた1枚で止めます。箱を押すと、その箱だけ開いたり閉じたりします。',
+  prompt:`架空の「球根屋うねうね」の箱を、真上から見た画面にしてください。4枚のふたを順にたたむと、重なりがそのまま花のしるしになる、というのが主役です。Canvas で描きます。
+
+・箱：上から見て正方形。中に、細く切った紙と、茶色い球根を5つ入れる。4つの辺に、先の丸いふたを1枚ずつ付ける。ふたの先は、箱のまん中を少しだけこえる長さ。
+・ふたの表：クリーム色の紙に、だ円の花びらを1つ印刷する。だ円のまわりに紙の色を細く残す。ふたの裏は無地の薄い茶色。
+・たたむ順：上、右、下、左。1枚0.66秒、0.52秒おき。4枚目の時に、1枚目を少し持ち上げて、4枚目を1枚目の下へ差しこむ。どのふたも「片側はとなりの上、もう片側はとなりの下」になるようにする。描く順だけでは輪にならないので、最後に1枚目を、2枚目にかくれる所をのぞいて、もう一度描く。
+・立体：ふたは辺を軸に回す。立っている時は、高い所ほど大きく見えるようにし、開いた角度118度から0度まで回す。光は左上から。下の紙に、ずれた薄いかげを落とす。
+・最後に、まん中へ黄色い丸いシールをはる。これが花のまん中になる。
+・画面の動き：はじめは1箱を大きく（画面の高さの約7割）。0.7秒からたたみ、3.4秒から引いて、4.7秒で6箱が見えるようにする。ほかの5箱も0.16秒ずつずらして閉じる。
+・終わりの画面：若草色 #a5c25a の台に、上に4箱、下の左右に1箱ずつ。下のまん中に題字「咲くまでは、箱が花。」45px、店の名前と「植えどきは、十一月の終わりまで。」17px。やわらかい教科書体。
+・色：花は #c9215f・#e8603c・#7a3b98 の3色を2箱ずつ、紙 #fdf5e6、シール #ffd23f。
+・箱は本物のボタン。押すと、その箱が開いて、もう一度たたまれる。
+・スマホ：横2箱ずつ、上に2段、文、下に1段。箱の数と文は変えない。
+・動きを減らす設定では、6箱とも閉じた1枚で止め、押した箱だけ開け閉めする。
+・入れない物：本物の花の写真、花びらが散る動き、リボン。`,
+  code:`// どのふたも「左どなりの上、右どなりの下」。輪になる重なりは、1枚目を描き直して作る
+flaps.forEach((f) => drawFlap(f));            // 1→2→3→4 の順。このままだと4枚目が一番上
+ctx.save();
+const keep = new Path2D();
+keep.rect(-W, -W, W * 2, W * 2);
+keep.addPath(outline(flaps[1]));              // 2枚目にかくれる所は、のぞく
+ctx.clip(keep, 'evenodd');
+drawFlap(flaps[0]);                           // 1枚目が、4枚目の上にもどる
+ctx.restore();
+
+// 辺を軸に回す。高い所ほど大きく見える
+const depth = -1 + y * Math.cos(angle), z = y * Math.sin(angle);
+const k = eye / (eye - z);                    // 遠近
+point = [x * k, depth * k];` });
+NOTE.hako = { verify:'店の名前は架空です。この見本は紙の厚みを考えていません。本物の箱を作る時は、厚みの分だけふたを小さくし、紙で1つ折ってみて、4枚目が入るかを確かめます。' };
+
+/* ---------- 燻製小屋の焼き印：1秒・3秒・6秒 ---------- 同じ形の鉄を同時に押し、離す時だけを変える。焦げの濃さとにじみは、しるしのふちからの距離で決まる */
+IT.yaki = { name:'燻製小屋の焼き印：押す秒数で、しるしの濃さとにじみが変わる', en:'Branded for Three Seconds', h:540, wide:true, tags:['しるし', '焼き印', '木目', '時間'],
+  init:(el) => mark(el, 'yaki', 8.6, `
+    <p class="tm"><b></b><span>うすい</span></p><p class="tm"><b></b><span>ちょうどいい</span></p><p class="tm"><b></b><span>つぶれた</span></p>
+    <h3 class="bg">三秒で、魚になる。</h3><p class="sb"><b>燻製小屋けむりだな</b><br>木箱の焼き印は、一つずつ手で。</p>`, (S) => {
+    const { w, h, nar, $, $$, dpr } = S, k = nar ? min(w / 3 / 104, 250 / 300) : 1.04, TOP = nar ? 26 : 20, FX = nar ? [w / 6, w / 2, w * 5 / 6] : [w * .19, w * .5, w * .81], SEC = [1, 3, 6], T0 = 1.1, q = min(dpr, 2) * k, PAD = 26, W = ceil((100 + PAD * 2) * q), H = ceil((300 + PAD * 2) * q);
+    /* しるし。高さ300：つり輪、尾、体。体に煙の形のすき間が3本（幅9） */
+    const smoke = [34, 50, 66].map((x, i) => `M${x} ${[104, 92, 104][i]} c-9 20 9 34 0 54 s9 34 0 ${[52, 60, 52][i]}`), BODY = 'M50 62 C60 78 92 128 92 190 C92 236 70 272 50 292 C30 272 8 236 8 190 C8 128 40 78 50 62Z', TAIL = 'M50 84 C44 62 26 44 14 32 C28 28 42 32 50 42 C58 32 72 28 86 32 C74 44 56 62 50 84Z';
+    const fish = (g, c) => { g.fillStyle = g.strokeStyle = c; g.fill(new Path2D(BODY)); g.fill(new Path2D(TAIL)); g.lineWidth = 7.5; g.beginPath(); g.arc(50, 16, 10.5, 0, TAU); g.stroke(); g.beginPath(); g.moveTo(50, 26); g.lineTo(50, 48); g.stroke(); g.globalCompositeOperation = 'destination-out'; g.lineCap = 'round'; g.lineWidth = 9; for (const d of smoke) g.stroke(new Path2D(d)); g.beginPath(); g.moveTo(22, 236); g.quadraticCurveTo(50, 252, 78, 236); g.stroke(); g.beginPath(); g.arc(61, 262, 5, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over'; };
+    const mask = sheet(W, H, 1, (g) => { g.scale(q, q); g.translate(PAD, PAD); fish(g, '#000'); }), al = mask.getContext('2d').getImageData(0, 0, W, H).data, N = W * H;
+    const dist = (inside) => { const D = new Float32Array(N), s = (i, j, c) => { if (D[j] + c < D[i]) D[i] = D[j] + c; }; for (let i = 0; i < N; i++) D[i] = (al[i * 4 + 3] > 127) === inside ? 1e4 : 0;
+      for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++){ const i = y * W + x; s(i, i - 1, 1); s(i, i - W, 1); s(i, i - W - 1, 1.41); s(i, i - W + 1, 1.41); }
+      for (let y = H - 2; y > 0; y--) for (let x = W - 2; x > 0; x--){ const i = y * W + x; s(i, i + 1, 1); s(i, i + W, 1); s(i, i + W + 1, 1.41); s(i, i + W - 1, 1.41); } return D; }, OUT = dist(false), INN = dist(true);
+    /* 杉板：木目は横に長いので、横だけ粗く計算して引きのばす */
+    const PL = nar ? 5 : 4, ph = h / PL, wood = sheet(w, h, dpr, (g) => { const st = 3, nx = ceil(w / st), ny = ceil(h * 1.5), im = new ImageData(nx, ny), D = im.data;
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++){ const x = i * st, y = j / 1.5, p = floor(y / ph), Y = y - p * ph, cy = ph * [.42, 1.15, .3, .75, .5][p % 5], cx = w * [.25, .7, .55, .1, .8][p % 5], R = hypot(Y - cy, (x - cx) * .05) * .115 + 1.5 * noise(x * .004, y * .012, p * 7) + .35 * noise(x * .016, y * .05, p + 30), f = mod(R, 1), late = f * f * f * .85, fib = noise(x * .02, y * 1.5, 5) - .5, bl = noise(x * .006, y * .02, 90 + p) - .5, v = late * .72 + fib * .30 + bl * .28 + [0, .10, -.05, .07, -.02][p % 5], o = (j * nx + i) * 4; D[o] = 226 - v * 74; D[o + 1] = 180 - v * 92; D[o + 2] = 122 - v * 84; D[o + 3] = 255; }
+      const c = document.createElement('canvas'); c.width = nx; c.height = ny; c.getContext('2d').putImageData(im, 0, 0); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, w, h);
+      for (let p = 1; p < PL; p++){ g.fillStyle = 'rgba(58,28,8,.75)'; g.fillRect(0, p * ph - 1, w, 2); g.fillStyle = 'rgba(255,232,190,.35)'; g.fillRect(0, p * ph + 1, w, 1.2); g.fillStyle = 'rgba(80,42,14,.12)'; g.fillRect(0, p * ph - 6, w, 5); } });
+    /* 焦げ。中は時間で濃くなり、外は時間の分だけにじむ */
+    const burn = SEC.map((sec, n) => sheet(W, H, 1, (g) => { const im = g.createImageData(W, H), D = im.data, core = [.60, .93, 1][n], sp = [.55, 1.25, 6][n] * q, halo = [2, 5, 9][n] * q;
+      for (let i = 0; i < N; i++){ const u = (i % W) / q, v = floor(i / W) / q, gr = noise(u * .03, v * .75, n * 9 + 2), pt = noise(u * .035, v * .03, n * 5 + 40), o = i * 4; let a, b;
+        if (OUT[i] < .5){ const ed = exp(-INN[i] / (2.6 * q)); a = n ? core * (1 - .10 * gr) + ed * .06 : core * (.55 + .55 * gr) * (.62 + .7 * pt) + ed * .20; b = [0, .72 + .28 * ed - .22 * gr, .95 - .12 * gr][n]; }
+        else { const d = OUT[i] * (.75 + .6 * gr); a = max(core * exp(-pow(d / sp, 2) * .7), [.12, .34, .62][n] * (exp(-d / halo) - .056)); b = n === 2 ? .85 * exp(-pow(d / sp, 2)) : .3 * exp(-d / sp); }
+        D[o] = lerp(112, 26, b); D[o + 1] = lerp(56, 13, b); D[o + 2] = lerp(20, 7, b); D[o + 3] = 255 * clamp(a); } g.putImageData(im, 0, 0); }));
+    /* 焼けた鉄。形そのものの枠なので、裏から見ても同じ形 */
+    const iron = sheet(W, H, 1, (g) => { g.drawImage(mask, 0, 0); g.globalCompositeOperation = 'source-in'; const l = g.createLinearGradient(0, 0, W, H); l.addColorStop(0, '#ff8a2e'); l.addColorStop(.45, '#f0481a'); l.addColorStop(1, '#a81c0c'); g.fillStyle = l; g.fillRect(0, 0, W, H); const im = g.getImageData(0, 0, W, H), D = im.data;
+      for (let i = 0; i < N; i++) if (D[i * 4 + 3]){ const e = exp(-INN[i] / (2.2 * q)), m = noise((i % W) / q * .06, floor(i / W) / q * .06, 3); D[i * 4] = min(255, D[i * 4] + e * 70 - m * 26); D[i * 4 + 1] = min(255, D[i * 4 + 1] + e * 120 - m * 26); D[i * 4 + 2] = min(255, D[i * 4 + 2] + e * 60); } g.putImageData(im, 0, 0); });
+    const blurred = (c, b, n) => sheet(W, H, 1, (g) => { g.shadowColor = c; g.shadowBlur = b * q; g.shadowOffsetX = W * 2; for (let i = 0; i < n; i++) g.drawImage(mask, -W * 2, 0); }), shadow = blurred('#2a0d02', 10, 1), glow = blurred('#ff6a1c', 15, 2);
+    const puff = sheet(64, 64, 1, (g) => { const l = g.createRadialGradient(32, 32, 2, 32, 32, 31); l.addColorStop(0, 'rgba(250,244,236,.5)'); l.addColorStop(.5, 'rgba(244,236,226,.2)'); l.addColorStop(1, 'rgba(240,232,222,0)'); g.fillStyle = l; g.fillRect(0, 0, 64, 64); });
+    const dw = W / q * k, dh = H / q * k, tm = $$('.tm'), num = tm.map(e => e.firstChild), wd = tm.map(e => e.lastChild), LY = TOP + 300 * k + (nar ? 10 : 4), bg = $('.bg');
+    S.draw = (t) => { const g = S.g; g.drawImage(wood, 0, 0, w, h);
+      FX.forEach((x, n) => { const off = T0 + SEC[n], x0 = x - dw / 2, y0 = TOP - PAD * k, on = t >= T0 && t < off, li = pr(t, off, .55, ease.inCubic), z = t < T0 ? 1 - ease.inCubic(clamp((t - .55) / .55)) : 0, heat = clamp((t - T0) / SEC[n]);
+        if (t >= off) g.drawImage(burn[n], x0, y0, dw, dh); else if (on){ g.globalAlpha = .2 * heat + .75 * heat * SEC[n] / 6; g.drawImage(shadow, x0, y0, dw, dh); g.globalAlpha = 1; }
+        /* 離したすぐ後は、まだ赤い */
+        const em = t >= off ? exp(-(t - off) * 2.6) : 0; if (em > .02){ g.globalCompositeOperation = 'lighter'; g.globalAlpha = em * .55; g.drawImage(iron, x0, y0, dw, dh); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
+        if (li < 1){ const up = z + li, sc = 1 + .07 * up + .5 * li, oy = -li * (h * .95) - z * 9, X = x0 - dw * (sc - 1) / 2, Y = y0 - dh * (sc - 1) / 2 + oy; if (up > 0){ g.globalAlpha = .55 * (1 - li); g.drawImage(shadow, x0 + 13 * up * k, y0 + 24 * up * k + oy * .5, dw, dh); } g.globalAlpha = .75 + .15 * sin(t * 5 + n); g.drawImage(glow, X, Y, dw * sc, dh * sc); g.globalAlpha = 1; g.drawImage(iron, X, Y, dw * sc, dh * sc); }
+        /* 煙。押している間と、離して少しの間 */
+        if (t > T0 && t < off + 2.2) for (let i = 0; i < 9; i++){ const r = mod(t * .55 + i / 9 + n * .3, 1), b = t - r / .55; if (b < T0 || b > off + .4) continue; const s = (34 + 70 * r) * k; g.globalAlpha = .85 * sin(PI * pow(r, .6)); g.drawImage(puff, x + (mod(i * 37, 60) - 30 + 16 * sin(r * 5 + i)) * k - s / 2, TOP + (230 - mod(i * 53, 150) - 170 * r) * k - s / 2, s, s); } g.globalAlpha = 1;
+        const s = (t < T0 ? 0 : min(SEC[n], floor(t - T0 + 1e-6))) + '秒'; if (num[n].textContent !== s) num[n].textContent = s; tm[n].style.transform = `translate(${x}px, ${LY}px) translateX(-50%)`; wd[n].style.opacity = pr(t, off + .35, .4); });
+      bg.style.opacity = pr(t, 4.5, .7); };
+  }) };
+
+Object.assign(IT.yaki, {
+  desc:'同じ焼き印を3つ同時に押し、離す時だけを変えて見くらべる見本です。赤く焼けた鉄が、杉の板に当たります。1秒で離すとうすく、木目のほうが目立ちます。3秒だと、つり輪・尾・体の3本の煙まで読めます。6秒では、焦げがとなりへ広がって、煙のすき間がほとんどふさがります。魚のしるしのすき間を広めに取った理由が、作り方から分かります。焼き印のほか、判子・布への印刷・型押しなど、インクや熱がにじむ物のしるしを決める時に向きます。',
+  recipe:[['しるしの形', '高さ300に対して、煙のすき間の幅は9、つり輪の太さ7.5。すき間を、線より太くする'], ['押す時間', '1.1秒に3つ同時に当て、1秒・3秒・6秒で離す。画面の秒数も本当の時間と同じ'], ['焦げの濃さ', '1秒は約6割で、むらが出る。3秒は約9割、6秒はほぼ黒'], ['にじみ', '形のふちからの距離で決める。3秒は1〜2px、6秒は約6px外まで黒い。横の木目にそって、少しのびる'], ['画面の割合', '魚3つの高さは画面の約6割。その下に秒数、いちばん下に題字と店の名前'], ['文字の比', '題字54px、秒数30px、店の名前21px、説明16px。およそ3.4：1.9：1.3：1'], ['題字の出る時', '4.5秒。3秒の鉄が離れて、しるしが見えたすぐ後'], ['色', '板 #e2b47a、焦げ #1a0d07、焼けた鉄 #ff8a2e〜#a81c0c']],
+  reduce:'3つとも鉄を離した後の1枚で止めます。1秒・3秒・6秒のちがいは、そのまま見くらべられます。',
+  prompt:`架空の「燻製小屋けむりだな」の焼き印を、押す秒数を変えて見くらべる画面を作ってください。主役は、同じしるしが1秒・3秒・6秒でどう変わるかです。Canvas で描きます。
+
+・しるし：頭を下にしてつるした魚。上から、つり輪、二またの尾、細長い体。体の中に、煙の形の波線を3本、白くぬく。えらの線1本と、目の点も白くぬく。高さ300に対して、波線の幅は9。輪かくの線は使わず、塗りつぶした形にする。
+・板：杉の板を横に4枚ならべる。明るい茶色 #e2b47a に、横に長い木目。画面いっぱいに敷く。
+・画面の組み方：魚を横に3つ、同じ大きさで並べる（高さは画面の約6割）。それぞれの下に秒数を30pxで置く。いちばん下の左に題字「三秒で、魚になる。」54px、右に店の名前21pxと短い説明16px。書体は太い明朝、色は焦げ茶 #2b1408。
+・動き：0秒では、赤く焼けた魚形の鉄が3つ、板の少し上に浮いて、かげを落としている。1.1秒で3つ同時に板へ当てる。薄い煙が上がる。左は1秒、まん中は3秒、右は6秒で離し、鉄は上へ出ていく。秒数は本当の時間で数え、離した所で止める。離したすぐ後は焦げが赤く光り、1秒ほどで消える。
+・焦げの作り方：形のふちからの距離を先に計算しておく。形の中は時間で濃くし、外は時間の分だけにじませる。
+  1秒＝約6割の濃さで、むらがある。「うすい」。
+  3秒＝濃い焦げ茶で、すき間がはっきり残る。「ちょうどいい」。
+  6秒＝ほぼ黒。外へ約6pxにじみ、波線がほとんどふさがる。「つぶれた」。
+・焦げは木目にそって、横へ少しのばす。
+・題字は、まん中の鉄が離れた後（4.5秒）に出す。
+・スマホ：魚は3つとも横に並べたまま小さくし、題字と店の名前をその下に置く。数と文は変えない。
+・動きを減らす設定では、3つとも離した後の1枚で止める。
+・入れない物：炎、火花、手の絵、板の写真。`,
+  code:`// 形のふちからの距離 d（中は0）と、押した秒数 s だけで、焦げを決める
+const spread = [0.55, 1.25, 6];               // 1秒・3秒・6秒で、にじむ広さ（px）
+const core   = [0.6, 0.93, 1];                // 形の中の濃さ
+for (const p of pixels) {
+  const grain = noise(p.x * .03, p.y * .75);  // 横に長い木目
+  const d = p.distance * (.75 + .6 * grain);  // 木目にそって、のびたり縮んだり
+  const a = p.inside
+    ? core[n] * (1 - .1 * grain)
+    : core[n] * Math.exp(-((d / spread[n]) ** 2) * .7);
+  setAlpha(p, a);                             // すき間がせまいと、両側のにじみがつながる
+}` });
+NOTE.yaki = { source:[['焼き印の使い方（Fine Woodworking、英語）', 'https://www.finewoodworking.com/2019/08/30/how-to-use-a-branding-iron'], ['焼き印を押す時の目安（BrandingIrons.com、英語）', 'https://brandingirons.com/blogs/make-your-mark/making-your-mark-a-reference-guide-for-electric-branding-irons']], checked:CK, verify:'焼きすぎると絵のふちがぼやけること、木の硬さで当てる時間が変わること、小さい印ほど細かい形が出にくいことを、上の資料で確かめました。1秒・3秒・6秒と、すき間の幅は、この見本で決めた値です。本物は、鉄の温度と木の種類で変わるので、同じ木の切れはしで試します。店の名前は架空です。' };
 
 const pick = (...k) => k.filter(x => IT[x]).map(x => IT[x]);
 TABS.push({ id:'mark', label:'しるし・題字', icon:'印',
