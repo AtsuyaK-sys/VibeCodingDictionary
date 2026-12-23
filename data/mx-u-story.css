@@ -166,3 +166,12 @@
   .mx-u-story-denwa .bt{ height:62px; gap:6px; }
   .mx-u-story-denwa .bt button{ padding:0 8px; font-size:min(14px, 5cqw); }
 }
+
+/* 動きを減らす設定の「動かす」：スマホでは、文字のない所へ */
+@media (max-width:640px){
+  .mx-u-story-neko .mx-play{ top:auto; bottom:146px; right:12px; }
+  .mx-u-story-hashira .mx-play{ top:auto; bottom:109px; right:8px; }
+  .mx-u-story-teiden .mx-play{ top:172px; right:12px; }
+  .mx-u-story-manga .mx-play, .mx-u-story-sen .mx-play, .mx-u-story-nuno .mx-play{ right:auto; left:14px; top:14px; }
+  .mx-u-story-umi .mx-play{ right:auto; left:18px; top:164px; }
+}
