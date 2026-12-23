@@ -106,29 +106,29 @@ IT.hari = { name:'ブラシ店のはりねずみ：半分に縮むたび、毛�
     <button type="button" class="tg" aria-pressed="false">${B0}</button>`, (S) => {
     const { w, h, nar, $, $$ } = S, BK = '#17130a', BG = '#ffd21f', A0 = .03, SP = 2.52, lb = $$('.lb'), em = $$('.lb em'), btn = $('.tg'), zm = $$('.zm');
     /* 1ぴき。原点は体のまん中の地面、R は毛の先までの長さ。鼻は右を向く。n 本の毛を、m（0〜1）だけ2本ずつまとめる。
-       v は作り分けの段（0＝看板 … 4＝タブ）。小さい段ほど、背の山と鼻を大きくし、耳・足・目の順に消す */
+       v は作り分けの段（0＝看板 … 4＝タブ）。小さい段は、毛を太く、すき間を細くして背の山を1つに見せ、鼻を大きくする。耳、足の順に消し、目は大きくして残す */
     const V = (a, v) => { const i = min(3, floor(v)); return lerp(a[i], a[i + 1], v - i); };
     const hog = (g, x, y, R, n, m, v = 0, st = 0, jig = 0) => {
-      const on = st ? 1 : 0, lift = V([.10, .10, .10, .05, 0], v) * R, bot = min(.055 * R, lift), b = V([.46, .47, .52, .62, .62], v) * R, cx = V([0, 0, .03, .13, .2], v) * R, leg = V([1, 1, 1, 0, 0], v), nr = V([.085, .09, .105, .14, .19], v) * R, ny = -V([.135, .135, .14, .16, .19], v) * R, k = sm(1.4, 3, v), ro = min(5, R * .09);
+      const on = st ? 1 : 0, lift = V([.10, .10, .10, .06, 0], v) * R, bot = min(.055 * R, lift), b = V([.46, .46, .46, .48, .44], v) * R, cx = V([0, 0, 0, .06, .10], v) * R, hf = V([.29, .29, .30, .375, .41], v), leg = V([1, 1, 1, 0, 0], v), nr = V([.085, .09, .10, .13, .145], v) * R, ny = -V([.135, .135, .14, .15, .15], v) * R, k = sm(1.4, 3, v), ro = min(5, R * .09);
       g.save(); g.translate(x, y); g.scale(-1, 1);
       g.fillStyle = BG; g.beginPath(); g.arc(cx, -lift, R + ro, -SP - .1, 0); g.lineTo(cx + R + ro, -2); g.lineTo(-.95 * R - ro, -2); g.lineTo(-1.0 * R - ro, -.36 * R); g.closePath(); g.fill(); g.fillStyle = BK;
       if (leg > .02) for (const [fx, q] of [[-.33, 0], [.34, 1]]){ const up = on * max(0, sin(st + q * PI)) * .09 * R; g.beginPath(); g.ellipse(fx * R + on * cos(st + q * PI) * .05 * R, -.075 * R - up, .115 * R * leg, .075 * R, 0, 0, TAU); g.fill(); }
       g.translate(0, -lift - on * abs(sin(st)) * .025 * R); g.beginPath(); g.arc(cx, 0, b, PI, TAU); g.quadraticCurveTo(cx + b, bot, cx + b - .1 * R, bot); g.lineTo(-.7 * R, bot); g.closePath(); g.fill();
-      const da = SP / n, hw = da * .29, b0 = b - .02 * R; g.beginPath();
+      const da = SP / n, hw = da * hf, b0 = b - .02 * R; const tl = sm(2.5, 3, v) * .16 * R; if (tl > 0) g.fillRect(cx, bot - tl, .985 * R, tl); g.beginPath();
       for (let i = 0; i < n; i++){ const s = i % 2 ? -1 : 1, a = -(A0 + (i + .5) * da) - s * da * .5 * m, H = hw * (1 + m), j = jig ? jig * sin(i * .55 - jig * 9) : 0, c0 = a - H, c1 = a + H; g.moveTo(cx + cos(c0) * b0, sin(c0) * b0); g.arc(cx, 0, R, c0 + j, c1 + j); g.lineTo(cx + cos(c1) * b0, sin(c1) * b0); g.closePath(); } g.fill();
-      const L = (p, q) => lerp(p * R, q, k); g.beginPath(); g.moveTo(cx, bot); g.lineTo(L(-.2, cx - .72 * b), L(-.414, -.69 * b)); g.bezierCurveTo(L(-.46, cx - 1.02 * b), L(-.52, -.52 * b), L(-.62, -.72 * R), L(-.30, ny - nr * 1.1), -.93 * R, ny - nr * .86); g.lineTo(-.93 * R, ny + nr); g.quadraticCurveTo(-.80 * R, bot, -.62 * R, bot); g.closePath(); g.fill(); g.beginPath(); g.arc(-.93 * R, ny, nr, 0, TAU); g.fill();
-      const ey = V([.04, .045, .065, .095, 0], v) * R; if (ey > .3){ g.fillStyle = BG; g.beginPath(); g.arc(V([-.60, -.60, -.60, -.56, -.5], v) * R, -V([.17, .17, .19, .27, .3], v) * R, ey, 0, TAU); g.fill(); }
+      const L = (p, q) => lerp(p * R, q, k); g.beginPath(); g.moveTo(cx, bot); g.lineTo(L(-.2, cx - .05 * R), L(-.414, -.42 * R)); g.bezierCurveTo(L(-.46, -.42 * R), L(-.52, -.60 * R), L(-.62, -.66 * R), L(-.30, -.34 * R), -.93 * R, ny - nr * .86); g.lineTo(-.93 * R, ny + nr); g.quadraticCurveTo(-.80 * R, bot, -.62 * R, bot); g.closePath(); g.fill(); g.beginPath(); g.arc(-.93 * R, ny, nr, 0, TAU); g.fill();
+      const ey = V([.04, .045, .065, .095, .12], v) * R; { g.fillStyle = BG; g.beginPath(); g.arc(-.60 * R, -V([.17, .17, .19, .24, .23], v) * R, ey, 0, TAU); g.fill(); }
       const er = 1 - sm(1.2, 1.9, v); if (er > .02){ g.lineWidth = .028 * R * er; g.strokeStyle = BG; g.lineCap = 'round'; g.beginPath(); g.arc(-.345 * R, -.255 * R, .095 * R, -PI * .9, PI * .3); g.stroke(); }
       g.restore(); };
     const HT = ['縮めるなら、', '毛をへらす。'], fs = nar ? (w - 28) / 5.72 : w * .084, hx = nar ? 14 : w - 34 - fs * 5.62, hy = nar ? 58 : 24;
     /* 置き場所。幅の広い画面は1列。スマホは2段で、上の段に親、下の段に子 */
-    const R0 = nar ? w * .40 : w * .1805, RR = [1, .5, .25, .125, .0625].map(q => q * R0), G0 = hy + fs * 2.17 + R0 * 1.12 + 4, GY = nar ? [G0, h - 108] : [h - 112, h - 112], LR = R0 * .315;
+    const R0 = nar ? w * .365 : w * .1805, RR = [1, .5, .25, .125, .0625].map(q => q * R0), G0 = hy + fs * 2.17 + R0 * 1.12 + 4, GY = nar ? [G0, h - 108] : [h - 112, h - 112], LR = R0 * .315;
     const wide = () => { const W = [2.09 * R0, 1.045 * R0, 92, 112, 112], gap = (w - 52 - W.reduce((a, b) => a + b)) / 4; let x = 26; return W.map((v) => { const c = x + v / 2; x += v + gap; return c; }); };
     const PX = nar ? [w * .47, w * .23, w * .565, w * .755, w * .915] : wide(), PY = [GY[0], GY[1], GY[1], GY[1], GY[1]];
-    /* 虫めがね：実際の大きさ（1px を2つに割った細かさ）で描いた絵を、点のまま大きくする。つぶれ方も、そのまま大きく見える */
-    const LX = nar ? [w * .635, w - 10 - LR] : [PX[3], PX[4]], LY = nar ? (GY[0] + GY[1]) / 2 - 8 : GY[1] - 98, SM = [3, 4].map(i => sheet(ceil(RR[i] * 2.7), ceil(RR[i] * 1.5), 2, () => {}));
-    const lens = (q, a, n, m, v) => { if (a <= 0) return;
-      const g = S.g, i = q + 3, c = SM[q], o = c.getContext('2d'), W = c.width / 2, H = c.height / 2, z = 2 << q, r = LR * a, X = PX[i], Y = PY[i] - RR[i] * 1.25 - 3, d = atan2(Y - LY, X - LX[q]);
+    /* 虫めがね：実際の大きさ（1px を3つに割った細かさ。スマホの画面と同じくらい）で描いた絵を、点のまま大きくする。つぶれ方も、そのまま大きく見える */
+    const LX = nar ? [w - 18 - LR * 3, w - 10 - LR] : [PX[3], PX[4]], LY = nar ? GY[0] + 66 + LR : GY[1] - 98, SM = [3, 4].map(i => sheet(ceil(RR[i] * 2.7), ceil(RR[i] * 1.5), 3, () => {}));
+    const lens = (q, a, n, m, v) => { if (a < .02) return;
+      const g = S.g, i = q + 3, c = SM[q], o = c.getContext('2d'), W = c.width / 3, H = c.height / 3, z = 2 << q, r = LR * a, X = PX[i], Y = PY[i] - RR[i] * 1.25 - 3, d = atan2(Y - LY, X - LX[q]);
       o.clearRect(0, 0, W, H); hog(o, W / 2, H - RR[i] * .16, RR[i], n, m, v);
       g.save(); g.strokeStyle = BK; g.lineWidth = nar ? 1.5 : 2; g.beginPath(); g.moveTo(LX[q] + cos(d) * r, LY + sin(d) * r); g.lineTo(X, Y); g.stroke(); g.beginPath(); g.arc(LX[q], LY, r, 0, TAU); g.fillStyle = BG; g.fill(); g.lineWidth = nar ? 2.5 : 3.5; g.stroke(); g.clip(); g.imageSmoothingEnabled = false; g.drawImage(c, LX[q] - W * z / 2 * a, LY - H * z * .56 * a, W * z * a, H * z * a); g.restore(); };
     zm.forEach((e, q) => { e.style.left = LX[q] + 'px'; e.style.top = LY - LR - (nar ? 18 : 22) + 'px'; });
@@ -156,30 +156,31 @@ IT.hari = { name:'ブラシ店のはりねずみ：半分に縮むたび、毛�
   }); } };
 
 Object.assign(IT.hari, {
-  desc:'ロゴは、ただ縮めると細い所がつぶれます。使う大きさごとに形を作り分ける考え方を、はりねずみの親子で見せる見本です。375pxの看板から1ぴきずつ生まれ、大きさが半分になるたびに毛が2本ずつまとまって、32本、16本、8本、4本、2本とへります。毛の先の太さは、どの大きさでも約8pxのまま。ボタンを押すと、毛を32本のまま縮めた形に変わり、小さい方から灰色にくもるのが分かります。ロゴの使い方の案内や、店のサイトの読み物に向きます。',
-  recipe:[['大きさと毛の数', '375px＝32本／188px＝16本／94px＝8本／47px＝4本／23px＝2本（幅950pxの時）'], ['毛の先の太さ', 'どの大きさでも約8px、すき間は約6px。角度で割りふるので、根もとは細い'], ['消していく順', '毛をまとめる → 耳の線を消す（幅70px以下）→ 目を消す（幅34px以下）'], ['文字の比', '題字は幅の9.4%（約89px）、使う場所16px、数字13px。およそ7：1.2：1'], ['組み方', '左下の大きな親から右へ小さくなり、空いた右上に題字を置く。5ひきは同じ地面の線に立つ'], ['時間', '0.7〜3.75秒に4ひき。1ぴき1.05秒から0.65秒へ、だんだん短く。題字は3.7〜4.85秒'], ['切り替え', '毛を増やす・へらすのは0.7秒'], ['色', '黄 #ffd21f、黒 #17130a の2色だけ']],
-  reduce:'5ひきと題字がそろった1枚で止めます。ボタンを押すと、動きなしで形だけが変わります。',
+  desc:'ロゴは、ただ縮めると細い所がつぶれます。使う大きさごとに形を作り分ける考え方を、はりねずみの親子で見せる見本です。いちばん大きい看板の形から1ぴきずつ生まれ、大きさが半分になるたびに毛が2本ずつまとまって、32本、16本、8本、4本、2本とへります。だから、小さい形でも毛は細くなりません。いちばん小さい2つは、とがった鼻と背の山がすぐ読めるように描き分け、丸い窓に拡大して見せます。ボタンを押すと、毛を32本のまま縮めた形に変わり、小さい方から灰色にくもるのが分かります。ロゴの使い方の案内や、店のサイトの読み物に向きます。',
+  recipe:[['大きさと毛の数', '幅950pxの画面で、360px＝32本／180px＝16本／90px＝8本／45px＝4本／22px＝2本。スマホは、全部がその約5〜6割の大きさ'], ['毛の太さとすき間', '32〜8本は、毛の幅がピッチの約6割。4本は75%、2本は82%に太らせ、すき間は細い切れこみにする'], ['消していく順', '毛をまとめる → 耳の線（値札から）→ 足（シールから）。目と鼻は残し、体のわりに大きくしていく'], ['拡大の窓', 'シールは2倍、タブは4倍。実際の大きさで描いた絵を、点のまま大きくする'], ['文字の比', '題字は幅の8.4%（約80px）、使う場所16px、数字13px。およそ6：1.2：1'], ['組み方', '左下の大きな親から右へ小さくなり、空いた右上に題字を置く。幅の広い画面では、5ひきが同じ地面の線に立つ'], ['時間', '0.7〜3.75秒に4ひき。1ぴき1.05秒から0.65秒へ、だんだん短く。題字は3.9〜4.65秒'], ['切り替え', '毛を増やす・へらすのは0.7秒'], ['色', '黄 #ffd21f、黒 #17130a の2色だけ']],
+  reduce:'5ひきと拡大の窓、題字がそろった1枚で止めます。ボタンを押すと、動きなしで形だけが変わります。',
   prompt:`ブラシ（刷子）の店のロゴ「背中の毛がブラシのはりねずみ」と、そのロゴを大きさごとに作り分ける考え方を見せる、横長の画面を作ってください。Canvas で描きます。
 
-・ロゴの形：左を向いたはりねずみの横顔と体。黒一色の面だけで描く。体は低い半円、鼻先は丸い玉。背中の毛は、体の中心から広がる扇の形に、同じ角度の間で並べる。毛の先は丸めず、ブラシのようにまっすぐ切る。毛の幅はピッチの58%、すき間は42%。目は地の色の丸い穴、耳は地の色の細い線。
-・作り分け：幅が半分になるたびに、毛の数も半分にする。375px＝32本、188px＝16本、94px＝8本、47px＝4本、23px＝2本。こうすると、毛の先の太さがどの大きさでも約8pxでそろう。小さい物から、耳の線、目の順に消す。
-・画面の組み方：下から約2割の高さに、はしからはしまでの黒い地面の線。左下に375pxの親、右へ順に小さい4ひき。それぞれの下に、使う場所（看板・箱・値札・シール・タブ）を16px、「毛8本」のような毛の数を13pxで中央そろえ。空いた右上に、題字「小さい時は、毛をへらす。」を太さ900のゴシック約89pxで2行。
+・ロゴの形：右を向いたはりねずみの横顔と体。黒一色の面だけで描く。体は低い半円、鼻先は丸い玉。背中の毛は、体の中心から広がる扇の形に、同じ角度の間で並べる。毛の先は丸めず、ブラシのようにまっすぐ切る。毛の幅はピッチの58%、すき間は42%。目は地の色の丸い穴、耳は地の色の細い線。
+・作り分け：幅が半分になるたびに、毛の数も半分にする。360px＝32本、180px＝16本、90px＝8本、45px＝4本、22px＝2本。大きい形をただ縮めず、段ごとに描き分ける。4本と2本は、毛をピッチの75〜82%まで太らせ、すき間を細い切れこみにして、背の山を1つのかたまりに見せる。耳の線は値札から、足はシールから消す。目と鼻は残して、体のわりに大きくし、最後は「とがった鼻・目・背の山・2本の毛」だけで読める形にする。
+・拡大の窓：シールとタブの上に、直径約108pxの丸い窓を1つずつ置き、細い線で本物とつなぐ。中には、実際の大きさで描いた絵を、点のまま2倍・4倍にして見せる。窓の上に「2倍に拡大」「4倍に拡大」と12pxで書く。
+・画面の組み方：下から約2割の高さに、はしからはしまでの黒い地面の線。左下に360pxの親、右へ順に小さい4ひき。それぞれの下に、使う場所（看板・箱・値札・シール・タブ）を16px、「毛8本」のような毛の数を13pxで中央そろえ。左上に店の名前「ちくり刷子店」と「ほうき・たわし・洋服ブラシ」。空いた右上に、題字「縮めるなら、毛をへらす。」を太さ900のゴシック約80pxで2行。
 ・色：黄 #ffd21f の地に黒 #17130a だけ。
-・動き：はじめは親だけ。0.7秒から、親の後ろから子が歩いて出て、右へ進みながら半分に縮む。縮む後半で、となり合う毛が2本ずつ寄って1本になる。次の子は、その子の後ろから出る。1ぴきの時間は1.05秒から0.65秒へ短くしていく。手前の1ぴきのまわりには、地の色のふちを付けて、重なりを見分けられるようにする。
-・3.7秒から、題字を、32本の毛先でなでたように、横じまのすき間を残しながら左から塗る。
+・動き：はじめは親だけ。0.7秒から、親の後ろから子が鼻を先にして歩いて出て、右へ進みながら半分に縮む。縮む後半で、となり合う毛が2本ずつ寄って1本になる。次の子は、その子の後ろから出る。1ぴきの時間は1.05秒から0.65秒へ短くしていく。手前の1ぴきのまわりには、地の色のふちを付けて、重なりを見分けられるようにする。
+・3.9秒から、題字を左から0.75秒の1なでで塗る。塗りの先のふちだけを、毛先のように不ぞろいにする。通った後に、すき間は残さない。
 ・ボタン「毛を32本のまま縮める」（本物の button）で、4ひきの毛を32本に戻し、つぶれ方を見せる。もう一度押すと元にもどす。変わる時間は0.7秒。
-・スマホ：上に題字2行、中に親、その下の線に4ひきを並べる。ボタンはいちばん下に幅いっぱい。
-・動きを減らす設定では、5ひきがそろった1枚を最初から出す。
+・スマホ：上に題字2行、中に親、その下の線に4ひきを並べ、間に拡大の窓を2つ。下の段の1ぴき目は、親をまたがず、下の線の裏から出す。ボタンはいちばん下に幅いっぱい。
+・動きを減らす設定では、5ひきと窓、題字がそろった1枚を最初から出す。
 ・入れない物：影、グラデーション、毛の1本ずつの色分け、実在の会社のロゴに似た動物。`,
-  code:`// 大きさが半分になるたびに、毛も半分。画面の上の毛の太さは変わらない
-const sizes = [375, 188, 94, 47, 23];
-const count = (width) => Math.max(2, 32 >> Math.round(Math.log2(375 / width)));
+  code:`// 大きさが半分になるたびに、毛も半分。画面の上の毛は細くならない
+const sizes = [360, 180, 90, 45, 22];
+const count = (width) => Math.max(2, 32 >> Math.round(Math.log2(360 / width)));
 
 // となり合う2本を、m（0〜1）だけ寄せる。m = 1 で、半分の数の毛と同じ形になる
 for (let i = 0; i < n; i++) {
   const side  = i % 2 ? -1 : 1;
   const angle = start + (i + .5) * pitch + side * pitch * .5 * m;
-  const half  = pitch * .29 * (1 + m);
+  const half  = pitch * fat * (1 + m);   // fat は 32〜8本で .29、4本で .375、2本で .41
   drawBristle(angle - half, angle + half);
 }` });
 NOTE.hari = { source:[['Iconography（Fluent 2 Design System・Microsoft）', 'https://fluent2.microsoft.design/iconography']], checked:CK, verify:'小さい時に細かい所をへらすのは、広く使われている考え方です。上の資料には、製品のアイコンは48pxより小さくなると、読みやすさのために細部を簡単にすると書かれています。「半分ごとに毛も半分」は、この見本で決めた規則です。店の名前は架空です。' };
@@ -472,83 +473,82 @@ ctx.fillStyle = lit(x) ? '#b8402a' : '#0a1110';   // 照らされるまで、壁
 ctx.fill(letter.walls);                   // 壁が、窓の形を切り出す` });
 NOTE.kyaku = { verify:'映画・題名・劇場・公開日は架空です。同じ題名の作品が無いか、2026年12月23日に検索で確かめ、見つかりませんでした（全部の作品を調べたわけではありません）。' };
 
-/* ---------- 雪山の小屋の刺しゅう：白い布に、白い糸のオコジョ ---------- 色ではなく糸の向きで描く。正面の光では目・鼻・尾の先だけ、横の光で姿が出る */
-const OK = [   // [形, 糸の向き（度）, ふくらみ]。400×520 の中に描く。後の物ほど手前
-  ['M236 196 C262 192 286 200 296 218 C302 234 302 250 295 257 C287 262 279 256 279 246 C277 234 266 228 250 230 Z', 62, 8],
-  ['M126 446 C92 470 50 456 30 410 C14 370 20 330 40 300 L64 313 C50 342 48 372 62 398 C78 428 104 432 128 410 Z', 62, 12],
-  ['M166 104 C150 160 132 210 126 270 C119 330 110 380 116 432 C122 474 150 494 190 494 L236 494 C242 470 246 440 241 400 C245 340 251 290 249 240 C247 200 237 165 228 128 Z', 96, 20],
-  ['M226 132 C237 165 247 200 249 240 C251 290 245 340 241 400 C244 424 243 440 240 458 C222 440 206 402 205 350 C204 290 216 220 206 142 Z', 28, 14],
-  ['M124 428 C130 380 178 358 212 386 C238 410 236 452 214 476 C194 494 150 494 134 472 C126 458 122 444 124 428Z', 150, 18],
-  ['M172 480 C200 468 252 473 278 484 C290 491 287 503 272 503 L168 503 C156 499 160 485 172 480Z', 8, 8],
-  ['M206 206 C232 206 262 222 272 244 C278 262 281 282 274 291 C266 297 257 291 256 280 C254 264 246 254 230 252 C212 250 200 240 198 226Z', 160, 10],
-  ['M214 62 C212 46 220 35 231 36 C242 39 242 54 234 66Z', 100, 7],
-  ['M168 122 C148 84 162 46 204 44 C232 43 250 60 262 75 C276 83 288 90 285 100 C282 111 262 117 246 123 C234 130 224 138 212 142 C196 144 178 138 168 122Z', 172, 18],
-  ['M212 142 C226 137 234 130 246 123 C262 117 282 111 285 100 C268 104 246 102 230 108 C214 114 204 128 212 142Z', 40, 8],
-  ['M165 72 C153 61 154 43 168 39 C183 37 193 49 190 62 C187 75 175 80 165 72Z', 118, 9]];
-const OKT = 'M40 300 C44 270 58 246 80 230 C90 238 88 272 64 313 Z', OKB = OK.map(q => q[0]);
+/* ---------- 雪山の小屋の刺しゅう：白い布に、白い糸のオコジョ ---------- 色ではなく糸の向きで描く。光が糸と平行なら布にまぎれ、直角なら姿が出る */
+const OK = [   // [形, 糸の向き（度）, 糸の曲がり]。310×510 の中に描く。後の物ほど手前。糸の向きは90度（たて）の前後40度に収める
+  ['M232 206 C256 200 281 213 291 234 C297 249 294 263 286 264 C278 264 276 254 270 246 C262 237 250 233 238 233 Z', 118, 0],
+  ['M122 462 C84 486 40 464 25 412 C15 372 22 334 44 304 L67 317 C53 346 49 376 61 402 C73 429 96 438 112 420 Z', 66, .004],
+  ['M166 104 C155 148 158 190 152 232 C146 286 108 326 98 384 C90 438 112 484 154 496 L214 496 C232 476 234 438 224 404 C216 362 236 318 240 268 C243 222 227 180 226 134 Z', 100, .0016],
+  ['M214 132 C226 180 243 222 240 268 C236 318 216 362 224 404 C205 384 196 334 206 282 C214 232 204 190 192 146 Z', 72, -.002],
+  ['M104 398 C114 356 158 342 186 370 C210 396 204 440 216 474 C212 492 170 498 140 490 C112 480 96 440 104 398Z', 128, -.004],
+  ['M168 484 C202 468 250 474 276 485 C288 492 285 503 270 503 L166 503 C154 499 156 489 168 484Z', 66, 0],
+  ['M196 214 C214 203 241 213 257 236 C269 252 275 273 268 285 C262 292 252 288 250 276 C246 260 236 251 222 247 C204 242 191 230 196 214Z', 122, .004],
+  ['M213 69 C211 55 218 46 227 47 C237 50 237 60 230 70Z', 96, 0],
+  ['M173 121 C156 88 168 55 204 53 C228 53 244 67 254 80 C266 87 276 93 274 102 C271 111 254 116 240 122 C230 128 221 134 211 138 C197 139 182 134 173 121Z', 118, .003],
+  ['M211 138 C223 134 230 128 240 122 C254 116 271 111 274 102 C259 105 240 103 226 109 C213 114 204 126 211 138Z', 60, 0],
+  ['M171 78 C160 68 161 53 173 49 C186 47 195 58 192 69 C190 80 179 84 171 78Z', 70, 0]];
+const OKT = 'M42 308 C43 274 56 244 84 224 C93 240 90 280 68 319 Z', OKB = OK.map(q => q[0]);
 IT.okojo = { name:'山小屋の刺しゅうのしるし：白い布に白い糸、光で現れるオコジョ', en:'White Thread on White Cloth', h:540, wide:true, tags:['しるし', '刺しゅう', '光', '素材'],
   init:(el) => mark(el, 'okojo', 6.4, `
-    <h3 class="bg"><span>雪の日は、</span><span>光の向きで<wbr>見つかる。</span></h3><p class="sb"><span>冬のオコジョは、<wbr>全身が白い。</span><span>黒いのは、<wbr>尾の先だけ。</span></p>
-    <div class="lk"><svg viewBox="0 0 310 510" aria-hidden="true"><g fill="#15181c" stroke="#e9eaeb" stroke-width="0">${OKB.map(d => `<path d="${d}"/>`).join('')}</g><path fill="#15181c" d="${OKT}" transform="translate(5 -13)"/><path d="M204 392 C228 414 226 446 210 468 M212 146 C218 190 212 222 236 250" fill="none" stroke="#e9eaeb" stroke-width="9" stroke-linecap="round"/><circle cx="234" cy="80" r="9" fill="#e9eaeb"/></svg><p><b>しらつき小屋</b>冬の営業は、3月21日まで。</p></div>
-    <label>光の向き<input type="range" min="0" max="360" step="1" value="215" aria-label="光の向き（度）"></label>`, (S) => {
-    const { w, h, nar, $, dpr } = S, inp = $('input'), k = nar ? min((h - 272) / 515, w / 330) : .885, ox = (w - 310 * k) / 2, oy = nar ? 134 : 6, q = k * min(dpr, 2), W = ceil(330 * q), H = ceil(530 * q);
-    /* どの部分かを番号で塗り分ける → ふちからの距離 → 糸の盛り上がり */
+    <h3 class="bg"><span>雪の日は、</span><span>光の向きで見つかる。</span></h3><p class="sb"><span>冬のオコジョは、全身が白い。</span><span>尾の先は、冬も黒い。</span></p>
+    <div class="lk"><svg viewBox="-12 24 326 496" aria-hidden="true"><g fill="#15181c" stroke="#15181c" stroke-width="28" stroke-linejoin="round">${[...OKB, OKT].map(d => `<path d="${d}"/>`).join('')}</g><g fill="#fff" stroke="#fff" stroke-width="2">${OKB.map(d => `<path d="${d}"/>`).join('')}</g><path fill="#15181c" d="${OKT}"/><path d="M196 214 C214 203 241 213 257 236 C269 252 275 273 268 285" fill="none" stroke="#15181c" stroke-width="13" stroke-linecap="round"/><circle cx="230" cy="86" r="11" fill="#15181c"/><circle cx="270" cy="99" r="12" fill="#15181c"/></svg><p><b>しらつき小屋</b>冬の営業は、3月21日まで。</p></div>
+    <label>光の向き<input type="range" min="0" max="360" step="1" value="196" aria-label="光の向き（度）"></label>`, (S) => {
+    const { w, h, nar, $, dpr } = S, inp = $('input'), k = nar ? min((h - 262) / 500, w / 330) : .885, ox = nar ? (w - 310 * k) / 2 : w * .33, oy = nar ? 132 - 40 * k : -8, q = k * min(dpr, 2), W = ceil(330 * q), H = ceil(530 * q), CL = [226, 229, 233];
+    /* どの部分かを、番号で塗り分ける */
     const lab = sheet(W, H, 1, (g) => { g.scale(q, q); [...OKB, OKT].forEach((d, i) => { g.fillStyle = `rgb(${(i + 1) * 18},0,0)`; g.fill(new Path2D(d)); }); }).getContext('2d').getImageData(0, 0, W, H).data;
-    const N = W * H, id = new Uint8Array(N), D = new Float32Array(N).fill(99); for (let i = 0; i < N; i++) { const r = lab[i * 4], n = round(r / 18); id[i] = lab[i * 4 + 3] < 24 ? 0 : (abs(r - n * 18) > 2 || lab[i * 4 + 3] < 250) && id[i - 1] ? id[i - 1] : n; }
-    const st = (i, j, c) => { D[i] = min(D[i], id[i] === id[j] ? D[j] + c : .5); };
-    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++){ const i = y * W + x; st(i, i - 1, 1); st(i, i - W, 1); st(i, i - W - 1, 1.414); st(i, i - W + 1, 1.414); }
-    for (let y = H - 2; y > 0; y--) for (let x = W - 2; x > 0; x--){ const i = y * W + x; st(i, i + 1, 1); st(i, i + W, 1); st(i, i + W + 1, 1.414); st(i, i + W - 1, 1.414); }
-    const hh = new Float32Array(N); for (let i = 0; i < N; i++) if (id[i]){ const R = (id[i] > OK.length ? 9 : OK[id[i] - 1][2]) * q, u = min(1, D[i] / R); hh[i] = sqrt(1 - (1 - u) * (1 - u)) * R * .5; }
-    const px = []; for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) if (id[y * W + x]) px.push(y * W + x);
-    const M = px.length, V = new Float32Array(M * 6), blk = new Uint8Array(M), PD = max(3, 2.6 / q);   // V：面の向き3つと、糸の向き3つ
-    for (let m = 0; m < M; m++){ const i = px[m], x = (i % W) / q, y = floor(i / W) / q, j = id[i] - 1, b = j >= OK.length, gx = (hh[i + 2] - hh[i - 2]) / 4, gy = (hh[i + 2 * W] - hh[i - 2 * W]) / 4;
-      const th = (b ? 118 : OK[j][1]) * PI / 180, c = cos(th), s = sin(th), v = (-s * x + c * y) / PD + noise(x / 90, y / 90, j + 9) * 2, n = floor(v), f = v - n - .5, len = 34 + mod(n * 7, 5), a = mod((c * x + s * y) / len + mod(sin(n * 12.99) * 437.58, 1), 1), e = min(a, 1 - a) * len, dip = e < 1.6 ? (a < .5 ? 1 : -1) * (1 - e / 1.6) * .35 : 0;
-      let nx = -gx + -s * f * 1.25 - c * dip, ny = -gy + c * f * 1.25 - s * dip, nz = 1, l = 1 / hypot(nx, ny, nz); V[m * 6] = nx * l; V[m * 6 + 1] = ny * l; V[m * 6 + 2] = nz * l;
-      const tz = gx * c + gy * s + dip; l = 1 / hypot(c, s, tz); V[m * 6 + 3] = c * l; V[m * 6 + 4] = s * l; V[m * 6 + 5] = tz * l; blk[m] = b ? 1 : 0; }
-    const LUT = new Float32Array(512); for (let i = 0; i < 512; i++) LUT[i] = pow(max(0, 1 - (i / 511) ** 2), 7);
-    const img = new ImageData(W, H), pix = new Uint32Array(img.data.buffer), out = sheet(W, H, 1, () => {}), og = out.getContext('2d');
+    const N = W * H, id = new Uint8Array(N); for (let i = 0; i < N; i++) { const r = lab[i * 4], n = round(r / 18); id[i] = lab[i * 4 + 3] < 24 ? 0 : (abs(r - n * 18) > 2 || lab[i * 4 + 3] < 250) && id[i - 1] ? id[i - 1] : n; }
+    const hash = (a, b) => mod(sin(a * 12.99 + b * 78.23) * 437.58, 1), at = (x, y) => { const X = round(x * q), Y = round(y * q); return X < 0 || Y < 0 || X >= W || Y >= H ? 0 : id[Y * W + X]; };
+    /* 糸：画素ごとに、糸の向き（V0,V1）・糸の丸みの中の位置（V2）・糸のみぞや針の終わりの暗さ（V3）を先に計算する */
+    const px = [], V = [], blk = [], PD = max(3.5, 3.1 / q), CX = 170, CY = 270;
+    for (let y0 = 2; y0 < H - 2; y0++) for (let x0 = 2; x0 < W - 2; x0++){ const i = y0 * W + x0; if (!id[i]) continue;
+      const x = x0 / q, y = y0 / q, j = id[i] - 1, b = j >= OK.length, th = (b ? 112 : OK[j][1]) * PI / 180, kp = b ? 0 : OK[j][2], c0 = cos(th), s0 = sin(th), X = x - CX, Y = y - CY, uu = c0 * X + s0 * Y, vv = -s0 * X + c0 * Y, ut = j === 1 ? uu - 60 : j === 4 ? uu - 150 : uu, v = (vv - kp * ut * ut / 2) / PD, n = floor(v), f = (v - n - .5) * 2;
+      const dt = atan2(kp * ut, 1), a = th + dt + (hash(n, j) - .5) * .13, c = cos(a), s = sin(a), e = 1 + 3.4 * hash(n, j + 40); if (!at(x + c * e, y + s * e) || !at(x - c * e, y - s * e)) continue;   // ふちは、糸ごとに長さをそろえない
+      const len = 25 + 6 * hash(n, 3), p = mod(uu / len + hash(n, 7), 1), d = min(p, 1 - p) * len, ed = at(x + c * 2, y + s * 2) !== j + 1 || at(x - c * 2, y - s * 2) !== j + 1;
+      px.push(i); V.push(c, s, f, min(1, f * f * f * f * .8 + (d < 1.1 ? .75 : 0) + (ed && !b ? .55 : 0))); blk.push(b ? 1 : 0); }
+    const M = px.length, VV = Float32Array.from(V), img = new ImageData(W, H), pix = new Uint32Array(img.data.buffer), out = sheet(W, H, 1, () => {}), og = out.getContext('2d');
     /* 布：平織りの細かい目 */
-    const tile = sheet(4, 4, 1, (g) => { g.fillStyle = 'rgba(40,52,70,.050)'; g.fillRect(0, 0, 2, 1); g.fillRect(2, 2, 2, 1); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(0, 1, 1, 2); g.fillRect(2, 3, 1, 1); g.fillRect(2, 0, 1, 1); }), cloth = sheet(w, h, dpr, (g) => { g.fillStyle = '#e9eaeb'; g.fillRect(0, 0, w, h); g.fillStyle = g.createPattern(tile, 'repeat'); g.fillRect(0, 0, w, h); });
-    const TAIL = new Path2D(OKT), shade = sheet(330 * k + 80, 530 * k + 80, 1, (g) => { g.shadowColor = '#33415a'; g.shadowBlur = 9; g.shadowOffsetX = 2000; g.translate(40 - 2000, 40); g.scale(k, k); [...OKB, OKT].forEach(d => g.fill(new Path2D(d))); });
-    let man = null, la = -1, lg = -1; inp.oninput = () => { man = +inp.value; S.skip(); }; S.reset = () => { man = null; };
-    const light = (A, G) => { const a = A * PI / 180, E = lerp(1.45, .46, G), lx = cos(a) * cos(E), ly = sin(a) * cos(E), lz = sin(E), l = 1 / hypot(lx, ly, lz + 1), hx = lx * l, hy = ly * l, hz = (lz + 1) * l;
-      for (let m = 0, p = 0; m < M; m++, p += 6){ const d = max(0, V[p] * lx + V[p + 1] * ly + V[p + 2] * lz), t = abs(V[p + 3] * hx + V[p + 4] * hy + V[p + 5] * hz), s = LUT[t * 511 | 0]; let r, g, b;
-        if (blk[m]){ r = 20 + (d * 26 + s * 62) * G; g = r + 2; b = r + 6; } else { const I = (d * .62 + s * .62 - .66) * G, u = I < 0 ? I : I * .55; r = 236 + u * 236; g = 237 + u * 214; b = 238 + u * 176; }
-        pix[px[m]] = lab[px[m] * 4 + 3] << 24 | (b > 255 ? 255 : b) << 16 | (g > 255 ? 255 : g) << 8 | (r > 255 ? 255 : r); }
-      og.putImageData(img, 0, 0); };
-    S.draw = (t) => { const g = S.g, G = pr(t, .9, 1.5, ease.inOutCubic), A = man ?? lerp(168, 318, ease.inOutSine(clamp((t - 1.6) / 2.9))) - 96 * pr(t, 4.5, 1.7, ease.inOutSine) + (t > 6.4 && !S.rm ? 7 * sin((t - 6.4) * .6) : 0);
+    const tile = sheet(4, 4, 1, (g) => { g.fillStyle = 'rgba(40,52,70,.050)'; g.fillRect(0, 0, 2, 1); g.fillRect(2, 2, 2, 1); g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(0, 1, 1, 2); g.fillRect(2, 3, 1, 1); g.fillRect(2, 0, 1, 1); }), cloth = sheet(w, h, dpr, (g) => { g.fillStyle = `rgb(${CL})`; g.fillRect(0, 0, w, h); g.fillStyle = g.createPattern(tile, 'repeat'); g.fillRect(0, 0, w, h); });
+    const TAIL = new Path2D(OKT), shade = sheet(330 * k + 80, 530 * k + 80, 1, (g) => { g.shadowColor = '#33415a'; g.shadowBlur = 5; g.shadowOffsetX = 2000; g.translate(40 - 2000, 40); g.scale(k, k); [...OKB, OKT].forEach(d => g.fill(new Path2D(d))); });
+    let man = null, la = -1, lg = -1, vis = 0; inp.oninput = () => { man = +inp.value; S.skip(); }; S.reset = () => { man = null; };
+    /* 明るさ：糸と光の向きが直角に近いほど 1。平行なら 0 で、布と同じ色になる */
+    const light = (A, G) => { const ca = cos(A * PI / 180), sa = sin(A * PI / 180); let sum = 0;
+      for (let m = 0, p = 0; m < M; m++, p += 4){ const c = VV[p], s = VV[p + 1], f = VV[p + 2], al = c * ca + s * sa, ac = c * sa - s * ca, o = 1 - al * al, L = o * o * o; sum += L; let r, g, b;
+        if (blk[m]){ const u = (.25 + L) * G * (1 - VV[p + 3]); r = 19 + 27 * u; g = r + 2; b = r + 6; } else { const D = VV[p + 3], u = G * (L * (30 * (1 - D) + 15 * f * ac - 74 * D) - 5 * D); r = CL[0] + u * 1.08; g = CL[1] + u; b = CL[2] + u * .86; }
+        pix[px[m]] = 255 << 24 | (b > 255 ? 255 : b) << 16 | (g > 255 ? 255 : g) << 8 | (r > 255 ? 255 : r); }
+      vis = sum / M; og.putImageData(img, 0, 0); };
+    /* 光の道すじ：上（まぎれる）→ 左横（見つかる）→ 下（まぎれる）→ 左上に寄せて止まる */
+    S.draw = (t) => { const g = S.g, G = pr(t, .9, .8, ease.inOutCubic), A = man ?? lerp(272, 96, ease.inOutSine(clamp((t - 1.5) / 2.8))) + 100 * pr(t, 4.6, 1.6, ease.inOutSine) + (t > 6.4 && !S.rm ? 7 * sin((t - 6.4) * .6) : 0);
       if (abs(A - la) > .35 || abs(G - lg) > .002){ light(A, G); la = A; lg = G; } if (man === null) inp.value = round(A);
-      g.drawImage(cloth, 0, 0, w, h); const a = A * PI / 180, cx = w / 2, cy = h / 2, r = w * .55, lin = g.createLinearGradient(cx + cos(a) * r, cy + sin(a) * r, cx - cos(a) * r, cy - sin(a) * r); lin.addColorStop(0, `rgba(255,255,255,${.5 * G})`); lin.addColorStop(.45, 'rgba(235,238,242,0)'); lin.addColorStop(1, `rgba(96,112,140,${.26 * G})`); g.fillStyle = lin; g.fillRect(0, 0, w, h);
-      g.globalAlpha = .62 * G; g.drawImage(shade, ox - 40 - cos(a) * 8, oy - 40 - sin(a) * 8); g.globalAlpha = 1; if (G < .3){ g.save(); g.translate(ox, oy); g.scale(k, k); g.fillStyle = '#14161a'; g.fill(TAIL); g.restore(); } g.globalAlpha = min(1, G * 5); g.drawImage(out, ox, oy, W / q * k, H / q * k); g.globalAlpha = 1;
-      const dot = (x, y, rx, ry) => { g.fillStyle = '#14171b'; g.beginPath(); g.ellipse(ox + x * k, oy + y * k, rx * k, ry * k, 0, 0, TAU); g.fill(); if (G > 0){ g.fillStyle = `rgba(255,255,255,${.85 * G})`; g.beginPath(); g.arc(ox + (x + cos(a) * rx * .45) * k, oy + (y + sin(a) * ry * .45) * k, 1.7 * k, 0, TAU); g.fill(); } }; dot(234, 80, 7, 7.6); dot(282, 95, 7, 6); };
+      g.drawImage(cloth, 0, 0, w, h); const a = A * PI / 180, cx = w / 2, cy = h / 2, r = w * .55, lin = g.createLinearGradient(cx + cos(a) * r, cy + sin(a) * r, cx - cos(a) * r, cy - sin(a) * r); lin.addColorStop(0, `rgba(255,255,255,${.42 * G})`); lin.addColorStop(.5, 'rgba(235,238,242,0)'); lin.addColorStop(1, `rgba(96,112,140,${.16 * G})`);
+      g.globalAlpha = .55 * G * vis; g.drawImage(shade, ox - 40 - cos(a) * 3, oy - 40 - sin(a) * 3); g.globalAlpha = 1; if (G < .3){ g.save(); g.translate(ox, oy); g.scale(k, k); g.fillStyle = '#14161a'; g.fill(TAIL); g.restore(); } g.globalAlpha = min(1, G * 5); g.drawImage(out, ox, oy, W / q * k, H / q * k); g.globalAlpha = 1;
+      g.fillStyle = lin; g.fillRect(0, 0, w, h);
+      const dot = (x, y, rx, ry) => { g.fillStyle = '#14171b'; g.beginPath(); g.ellipse(ox + x * k, oy + y * k, rx * k, ry * k, 0, 0, TAU); g.fill(); if (G > 0){ g.fillStyle = `rgba(255,255,255,${.85 * G})`; g.beginPath(); g.arc(ox + (x + cos(a) * rx * .45) * k, oy + (y + sin(a) * ry * .45) * k, 1.6 * k, 0, TAU); g.fill(); } }; dot(230, 85, 6.2, 6.8); dot(271, 98, 6.2, 5.4); };
   }) };
 
 Object.assign(IT.okojo, {
-  desc:'白い布に白い糸でぬった刺しゅうを、光の向きだけで見せる見本です。はじめは、目と鼻と尾の先の黒い所しか見えません。光が横から当たって回ると、背中・腹・足の明るさが入れ替わりながら、立ち上がったオコジョの姿が出てきます。体の部分ごとに糸の向きを変えてあるので、同じ白でも、光の返し方がちがうからです。冬のオコジョが雪にまぎれる様子を、作り方でそのまま伝えています。下のつまみで、光を1周させられます。帽子やタオルの刺しゅう、白い箱の型押しなど、色を使わないしるしの確かめに向きます。',
-  recipe:[['糸の向き', '背中96度、腹28度、もも150度、頭172度、あご40度、手前の前足160度。となり合う部分は、20度以上ちがえる'], ['糸', '太さ約3px、1針の長さ34〜38px。針の終わりは、糸ごとにずらす'], ['ふくらみ', '部分ごとに、ふちから7〜20pxの間を丸く盛り上げる'], ['画面の割合', 'オコジョを真ん中に1つ、高さは画面の約9割。文を左右に分け、つまみを下の幅いっぱいに置く'], ['文字の比', '題字37px、小屋の名前21px、説明15px。およそ2.5：1.4：1'], ['小さなしるし', '高さ62px。糸は描かず、黒1色の形と、白いすき間だけ'], ['時間', '0.9〜2.4秒 正面の光が横へたおれる／1.6〜4.5秒 光が150度回る／4.5〜6.2秒 左上へ戻る'], ['色', '布と糸 #e9eaeb、かげは青みの灰色、黒 #15181c だけ']],
-  reduce:'左上から光が当たった1枚で止めます。つまみを動かすと、光の向きが変わります。',
+  desc:'白い布に白い糸でぬった刺しゅうを、光の向きだけで見せる見本です。はじめは、目と鼻と尾の先の黒い所しか見えません。光が横へ回ると、立ち上がったオコジョの姿が出てきて、下まで回ると、また布にまぎれます。白い糸は、光と直角の時に明るく光り、平行の時は布と同じ色に見えるからです。糸の向きは、体全体ではたてにそろえ、部分ごとに少しずつ変えてあるので、光る順番もちがいます。冬のオコジョが雪にまぎれる様子を、作り方でそのまま伝えています。下のつまみで、光を1周させられます。帽子やタオルの刺しゅう、白い箱の型押しなど、色を使わないしるしの確かめに向きます。',
+  recipe:[['糸の向き', 'たて（90度）の前後40度に収める。背中100度、腹72度、もも128度、頭118度、あご60度、尾66度、手前の前足122度。となり合う部分は、15度以上ちがえる'], ['見つかる向き', '光が左右から（0度・180度の近く）＝姿が出る／上下から（90度・270度の近く）＝布にまぎれる'], ['糸', '太さ約3px、1針の長さ22〜27px。針の終わりとふちの長さは、糸ごとにずらす。糸の間に細いみぞ'], ['ふくらみ', 'ほとんど付けない。布に落ちるかげは、ずれ3px・ぼかし5pxで、糸が光っている時だけ'], ['画面の割合', 'オコジョの高さは、幅の広い画面で約4分の3、スマホで約半分。右に縦書きの題字、左の上下に小屋の名前と説明'], ['文字の比', '題字38px、小屋の名前21px、説明15px。およそ2.5：1.4：1'], ['小さなしるし', '高さ約75px。糸は描かず、白い形に黒い輪かく。尾の先だけ黒くぬる'], ['時間', '0.9〜1.7秒 布の目に光が当たる／1.5〜4.3秒 光が上から左を通って下へ／4.6〜6.2秒 左へ戻って、姿が出る'], ['色', '布 #e2e5e9、光った糸は白、かげは青みの灰色、黒 #15181c だけ']],
+  reduce:'左から光が当たり、姿が見える1枚で止めます。つまみを動かすと、光の向きが変わります。',
   prompt:`架空の山小屋「しらつき小屋」のしるしとして、白い布に白い糸でぬった、立ち上がったオコジョの刺しゅうを、画面いっぱいに作ってください。色ではなく、糸の向きと光で形を見せるのが主役です。Canvas で描きます。
 
-・形：横を向いて後ろ足で立つオコジョ。細長い胴、小さな丸い耳、胸の前に下げた前足2本、左へのびて上に曲がる尾。黒いのは、目・鼻・尾の先だけ。画面の真ん中に、高さの約9割で1つ置く。
-・部分：背中、腹、頭、あご、耳2つ、前足2本、もも、後ろ足、尾、尾の先に分ける。となり合う部分は、糸の向きを20度以上ちがえる。輪かくの線は描かない。
-・糸：太さ約3px、1針34〜38px。針の終わりを糸ごとにずらす。部分のふちは丸く盛り上げる。
-・光の計算：画素ごとに「面の向き」と「糸の向き」を先に用意しておく。糸は、光に対して直角の時に明るく、平行の時に暗くする。変わるのは光の向きだけなので、明るさだけを計算し直す。
-・色：布も糸も同じ白 #e9eaeb。明るい所は白、かげは青みの灰色。黒 #15181c。ほかの色は使わない。
-・文字：ゴシックの題字37pxを、オコジョの左に「雪の日は、」、右に「光の向きで見つかる。」と分けて置く。それぞれの下に15pxで「冬のオコジョは、全身が白い。」「黒いのは、尾の先だけ。」。左上に、黒1色の小さなしるし（高さ62px）と、小屋の名前21px、営業の期間14px。
-・動き：はじめは正面からの光で、黒い所しか見えない。0.9秒から光を横へたおし、姿を出す。光をゆっくり150度回し、6.2秒までに左上へ戻す。その後は、ごくゆっくり左右に7度ずつゆらす。
+・形：横を向いて後ろ足で立つオコジョ。細長い胴、小さな丸い耳、胸の前に下げた前足2本、左へのびて上に曲がる尾。首と胴は、しなやかに曲がった1本の線の流れにし、棒や正円を組み合わせない。黒くぬるのは、目・鼻・尾の先。画面のまん中より少し左に、画面の高さの約4分の3で1つ置く。
+・部分：背中、腹、頭、あご、耳2つ、前足2本、もも、後ろ足、尾、尾の先に分ける。糸の向きは、どこもたて（90度）の前後40度に収め、となり合う部分は15度以上ちがえる。輪かくの線は描かない。
+・糸：太さ約3px、1針22〜27px。糸の間に細いみぞを入れ、1本ずつ見えるようにする。針の終わりと、形のふちの長さを、糸ごとに少しずらす。盛り上がりとかげは、ごく弱く。
+・光の計算：画素ごとに「糸の向き」と「糸の丸みの中の位置」を先に用意しておく。糸は、光に対して直角の時に白く光って、みぞも見える。平行の時は、布と同じ色にして、見えなくする。変わるのは光の向きだけなので、明るさだけを計算し直す。
+・色：布は少し灰色の白 #e2e5e9、光った糸は白、かげは青みの灰色。黒 #15181c。ほかの色は使わない。
+・文字：右に、縦書きのゴシックで題字38pxを2行「雪の日は、」「光の向きで見つかる。」。左下に15pxで「冬のオコジョは、全身が白い。」「尾の先は、冬も黒い。」。左上に、白い形に黒い輪かくで、尾の先だけ黒い小さなしるし（高さ約75px）と、小屋の名前21px、営業の期間14px。
+・動き：はじめは黒い所しか見えない。1.5秒から、光を上から左を通って下へ回す。左に来た時に姿が出て、下に来るとまた布にまぎれる。4.6〜6.2秒で光を左へ戻し、姿が見える所で止める。その後は、ごくゆっくり左右に7度ずつゆらす。
 ・操作：光の向きを変えるつまみ（0〜360度）を、画面の下に幅いっぱいで置く。
-・スマホ：上から、題字と説明、オコジョ、小屋の名前、つまみの順。文は減らさない。
-・動きを減らす設定では、左上からの光の1枚で止め、つまみは使えるようにする。
+・スマホ：題字は横書き。上から、題字と説明、オコジョ、小屋の名前、つまみの順。文は減らさない。
+・動きを減らす設定では、左からの光で姿が見える1枚で止め、つまみは使えるようにする。
 ・入れない物：雪の粒、山の絵、毛の細かい描きこみ、色の付いた光。`,
-  code:`// 糸は、光と直角なら明るく、平行なら暗い。部分ごとに向きがちがうので、白だけで形が分かれる
-const L = lightDirection(angle);                       // つまみの角度から
-const H = normalize([L[0], L[1], L[2] + 1]);           // 光と、見る人の真ん中の向き
+  code:`// 糸は、光と直角なら明るく、平行なら布と同じ色。だから、光の向きで現れたり消えたりする
+const lx = Math.cos(angle), ly = Math.sin(angle);      // つまみの角度から
 for (const p of pixels) {
-  const along = dot(p.thread, H);                      // p.thread は先に計算した糸の向き
-  const shine = Math.pow(1 - along * along, 7);        // 糸のつや
-  const face  = Math.max(0, dot(p.normal, L));         // 盛り上がりの明るい側
-  const v = (face * .62 + shine * .62 - .66) * side;   // side：正面の光 0 → 横の光 1
-  setPixel(p, 236 + v * (v < 0 ? 236 : 130));
+  const along = p.tx * lx + p.ty * ly;                 // (tx, ty) は先に計算した糸の向き
+  const shine = Math.pow(1 - along * along, 3);        // 直角で 1、平行で 0
+  const side  = p.tx * ly - p.ty * lx;                 // 糸の丸みの、光に近い側
+  const v = shine * (30 * (1 - p.gap) + 15 * p.across * side - 74 * p.gap);   // gap：糸の間のみぞ
+  setPixel(p, 229 + v);                                // 229 は布の明るさ
 }` });
 NOTE.okojo = { source:[['オコジョの解説（岐阜県）', 'https://www.pref.gifu.lg.jp/kurashi/kankyo/shizenhogo/c11265/okojo.html']], checked:CK, verify:'冬に全身が白くなり、尾の先は黒いことを、上の資料で確かめました。小屋の名前と営業の期間は架空です。本物の刺しゅうでは、使える糸の太さや針の長さに限りがあるので、作る所に小さな見本をぬってもらって確かめます。' };
 
