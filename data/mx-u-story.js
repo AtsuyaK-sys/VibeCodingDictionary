@@ -776,75 +776,87 @@ lit.fillStyle = m; lit.fillRect(0, 0, W, H);
 ctx.drawImage(litCanvas, 0, 0, W, H);` });
 NOTE.umi = { verify:'赤い光は水に吸われやすく、深い海にはほとんど届きません。そのため、赤い生き物は深い所では黒く見えます。赤い光は、100メートルの深さには届かないとされています。色が変わり始める深さや速さ、海の明るさは、見やすいように決めた値です。生き物の形と集まり方も架空です。', source:[['NOAA Ocean Exploration：Why are so many deep-sea animals red in color?', 'https://oceanexplorer.noaa.gov/facts/red-color.html']], checked:CK };
 
-/* ---------- ひと粒 ---------- 茶わんに残ったごはん粒から、食卓・家・田んぼまで引いて、季節が変わり、稲穂を通って同じ粒へもどる */
+/* ---------- ひと粒 ---------- 茶わんに残ったごはん粒から、食卓・家・雪の田んぼまで引き、去年の秋へもどって、その粒が実った稲穂を見せる */
 IT.hitotsubu = { name:'茶わんに残した、ひと粒。引いていくと田んぼまで続いていた', en:'One Grain Left', h:540, wide:true, tags:['上から見る', '引くカメラ', 'ごはん', '季節'],
-  init:(el) => story(el, 'hitotsubu', { end:14, poster:4.7, names:[[0, '茶わんに残ったひと粒'], [2, '茶わん'], [3.4, '家族の食卓'], [5.2, '家'], [6.6, '田んぼ。夏'], [8, '秋になる'], [9.6, '稲穂'], [11.4, '同じひと粒'], [12.6, '食べおわった茶わん']] }, `
+  init:(el) => story(el, 'hitotsubu', { end:14, poster:4.7, names:[[0, '茶わんに残ったひと粒'], [2, '茶わん'], [3.4, '家族の食卓'], [5.2, '家'], [6.6, '雪の田んぼ'], [8, '去年の秋の田んぼ'], [9.6, '稲穂'], [11, 'もみから出たひと粒'], [12.2, '茶わんの、ひと粒'], [13.3, 'からになった茶わん']] }, `
     <h3 class="mx-u-story-sr">茶わんに残した、ひと粒の話</h3>
-    <div class="ln"><p>ひと粒、のこした。</p><p>四人で食べた、朝ごはん。</p><p>家のまわりは、ぜんぶ田んぼ。</p><p>ひと夏、待って、</p><p>ここから来た、ひと粒だった。</p><p>ごちそうさま。</p></div>
+    <div class="ln"><p>ひと粒、のこした。</p><p>四人で食べた、朝ごはん。</p><p>家のまわりは、雪の田んぼ。</p><p>去年の秋まで、もどすと、</p><p>ここで実った、ひと粒だった。</p><p>ごちそうさま。</p></div>
     <input class="mx-u-story-r" type="range" aria-label="見る高さと時間">`, (S) => {
     const { w, h, dpr:D, nar, $$ } = S, CX = w / 2, CY = nar ? (h - 92) / 2 : (h - 104) / 2, U = nar ? w / 520 : h / 540, C = { shu:'#c8321f', shu2:'#a82315', shu3:'#dd4a30', kome:'#fffdf5', ki:'#b9834a', ki2:'#a9743d', tat:'#c3c48a', tat2:'#b7b87c', her:'#3d4a33', kaw:'#4a5560', kaw2:'#5d6a76', wak:'#8fb646', wak2:'#7aa438', kin:'#e2ae3c', kin2:'#d39a2a', dai:'#f3ecd8' };
     const mixC = (a, b, k) => { const f = (c) => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), p = f(a), q = f(b); return `rgb(${p.map((v, i) => round(lerp(v, q[i], k)))})`; };
     /* ひと粒：この大きさを1とする（長さ 300） */
-    const kome = (g, a = 1) => { g.save(); g.globalAlpha *= a; g.beginPath(); g.moveTo(-148, 16); g.bezierCurveTo(-150, -44, -70, -76, 20, -72); g.bezierCurveTo(96, -68, 128, -54, 134, -34); g.bezierCurveTo(122, -26, 122, -10, 144, 2); g.bezierCurveTo(142, 46, 70, 74, -20, 72); g.bezierCurveTo(-90, 70, -146, 56, -148, 16); g.closePath(); g.fillStyle = C.kome; g.fill(); g.save(); g.clip(); g.fillStyle = 'rgba(196,184,150,.36)'; g.beginPath(); g.moveTo(-160, 24); g.bezierCurveTo(-90, 52, 60, 46, 160, 0); g.lineTo(160, 90); g.lineTo(-160, 90); g.fill(); g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.ellipse(-40, -36, 62, 13, -.12, 0, TAU); g.fill(); g.restore(); g.restore(); };
+    const kome = (g, a = 1) => { g.save(); g.globalAlpha *= a; g.beginPath(); g.moveTo(-148, 16); g.bezierCurveTo(-150, -44, -70, -76, 20, -72); g.bezierCurveTo(96, -68, 128, -54, 134, -34); g.bezierCurveTo(122, -26, 122, -10, 144, 2); g.bezierCurveTo(142, 46, 70, 74, -20, 72); g.bezierCurveTo(-90, 70, -146, 56, -148, 16); g.closePath(); g.fillStyle = C.kome; g.fill(); g.save(); g.clip(); g.fillStyle = 'rgba(196,184,150,.36)'; g.beginPath(); g.moveTo(-160, 24); g.bezierCurveTo(-90, 52, 60, 46, 160, 0); g.lineTo(160, 90); g.lineTo(-160, 90); g.fill(); g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.ellipse(-40, -40, 58, 9, -.1, 0, TAU); g.fill(); g.strokeStyle = 'rgba(176,160,120,.34)'; g.lineWidth = 3; g.beginPath(); g.moveTo(-134, 2); g.bezierCurveTo(-70, -22, 40, -24, 112, -12); g.moveTo(-124, 34); g.bezierCurveTo(-60, 22, 40, 22, 122, 24); g.stroke(); g.restore(); g.restore(); };
     const circ = (g, x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }, rr = (g, x, y, a, b, r, c) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, a, b, r); g.fill(); };
-    /* 茶わん（上から）。単位：半径 1000 */
-    const owan = (g, food, mine) => { circ(g, 26, 60, 1010, 'rgba(60,30,10,.28)'); circ(g, 0, 0, 1000, C.shu2); circ(g, 0, 0, 940, C.shu3); circ(g, 0, 0, 905, C.shu); circ(g, 0, 0, 560, C.shu2); circ(g, 0, 0, 540, C.shu); g.strokeStyle = 'rgba(255,214,190,.55)'; g.lineWidth = 26; g.lineCap = 'round'; g.beginPath(); g.arc(0, 0, 760, 3.5, 4.35); g.stroke(); if (food){ circ(g, 0, 0, 700, '#efe9d8'); const r = rng(4); g.fillStyle = '#fffdf5'; for (let i = 0; i < 90; i++){ const a = r() * TAU, d = sqrt(r()) * 640; g.beginPath(); g.ellipse(cos(a) * d, sin(a) * d, 62, 30, r() * 3, 0, TAU); g.fill(); } } };
+    /* 茶わん。単位：口の半径 1000。ひと粒のある底が (0, 0)。少し手前から見下ろすので、口は上へずれ、手前に胴の十草（たてじま）と高台が見える */
+    const owan = (g) => { g.fillStyle = 'rgba(60,30,10,.28)'; g.beginPath(); g.ellipse(90, 520, 900, 400, 0, 0, TAU); g.fill();
+      g.fillStyle = '#d9c7a2'; g.beginPath(); g.moveTo(-430, 640); g.lineTo(-400, 800); g.quadraticCurveTo(0, 900, 400, 800); g.lineTo(430, 640); g.fill(); g.fillStyle = 'rgba(90,50,20,.35)'; g.beginPath(); g.moveTo(-430, 660); g.quadraticCurveTo(0, 790, 430, 660); g.lineTo(424, 720); g.quadraticCurveTo(0, 850, -424, 720); g.fill();
+      const body = () => { g.beginPath(); g.moveTo(-1000, -420); g.bezierCurveTo(-990, 180, -760, 560, -440, 680); g.quadraticCurveTo(0, 800, 440, 680); g.bezierCurveTo(760, 560, 990, 180, 1000, -420); g.closePath(); }; body(); g.fillStyle = '#fbf2de'; g.fill(); g.save(); body(); g.clip(); g.strokeStyle = C.shu; for (let i = -9; i <= 9; i++){ const a = i / 9 * 1.45; g.lineWidth = 16 + 34 * cos(a); g.beginPath(); g.moveTo(sin(a) * 1000, -420 + cos(a) * 820); g.quadraticCurveTo(sin(a) * 860, 120 + cos(a) * 480, sin(a) * 440, 640 + cos(a) * 110); g.stroke(); } const q = g.createLinearGradient(-1000, 0, 1000, 0); q.addColorStop(0, 'rgba(90,40,10,.05)'); q.addColorStop(.6, 'rgba(90,40,10,0)'); q.addColorStop(1, 'rgba(90,40,10,.42)'); g.fillStyle = q; g.fillRect(-1000, -500, 2000, 1400); g.restore();
+      const el = (x, y, a, b, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, 0, 0, TAU); g.fill(); }; el(0, -420, 1000, 860, '#c9b48a'); el(0, -432, 992, 848, '#fff6e2'); el(0, -420, 930, 796, '#97200f');
+      g.save(); g.beginPath(); g.ellipse(0, -420, 930, 796, 0, 0, TAU); g.clip(); const d = g.createRadialGradient(40, 10, 260, 40, -180, 1040); d.addColorStop(0, '#cf3823'); d.addColorStop(.42, C.shu); d.addColorStop(.75, '#ab2716'); d.addColorStop(1, '#7c150b'); el(150, -300, 960, 800, d); el(0, 14, 372, 268, '#a82315'); el(0, 20, 362, 256, '#d6432d'); g.strokeStyle = 'rgba(255,220,200,.5)'; g.lineWidth = 24; g.lineCap = 'round'; g.beginPath(); g.ellipse(20, -400, 800, 660, 0, .35, 1.05); g.stroke(); g.restore(); };
     const hashi = (g, x, y, r, len) => { g.save(); g.translate(x, y); g.rotate(r); for (const o of [-34, 34]){ g.fillStyle = '#3b1a12'; g.beginPath(); g.moveTo(-len / 2, o * .6 - 9); g.lineTo(len / 2, o - 20); g.lineTo(len / 2, o + 20); g.lineTo(-len / 2, o * .6 + 9); g.fill(); g.fillStyle = C.kin; g.fillRect(len * .3, o - 19, 40, 38); } g.restore(); };
     /* 食卓。単位：茶わんの半径を 120 とした広さ */
     const oke = (g, x, y, s, f) => { g.save(); g.translate(x, y); g.scale(s, s); f(g); g.restore(); };
     const shoku = (g) => { rr(g, -748, -672, 1520, 1040, 60, 'rgba(50,30,10,.3)'); rr(g, -760, -700, 1520, 1040, 60, C.ki); g.save(); g.beginPath(); g.roundRect(-760, -700, 1520, 1040, 60); g.clip(); g.strokeStyle = C.ki2; g.lineWidth = 7; for (let i = 0; i < 13; i++){ const y = -680 + i * 82; g.beginPath(); g.moveTo(-760, y); g.bezierCurveTo(-300, y + 26 * sin(i), 200, y - 30 * cos(i * 2), 760, y + 10); g.stroke(); } g.restore();
-      const wan = (x, y) => oke(g, x, y, .12, (g) => owan(g, 0)); const shiru = (x, y) => { circ(g, x + 4, y + 8, 98, 'rgba(60,30,10,.25)'); circ(g, x, y, 96, '#2b1712'); circ(g, x, y, 82, '#8c4a22'); circ(g, x - 14, y + 8, 14, '#f1e4c2'); circ(g, x + 22, y - 18, 12, '#f1e4c2'); circ(g, x + 10, y + 30, 8, '#4f7a35'); };
-      wan(590, -150); wan(60, -560); wan(-590, -150); shiru(232, 60); shiru(-168, -560); shiru(-590, 90); shiru(590, -390);
+      const wan = (x, y) => oke(g, x, y, .12, (g) => owan(g)); const shiru = (x, y) => { circ(g, x + 4, y + 8, 98, 'rgba(60,30,10,.25)'); circ(g, x, y, 96, '#2b1712'); circ(g, x, y, 82, '#8c4a22'); circ(g, x - 14, y + 8, 14, '#f1e4c2'); circ(g, x + 22, y - 18, 12, '#f1e4c2'); circ(g, x + 10, y + 30, 8, '#4f7a35'); };
+      wan(562, -130); wan(60, -470); wan(-562, -130); shiru(250, 70); shiru(-168, -510); shiru(-590, 90); shiru(590, -390);
       for (const [x, y, r] of [[20, 200, 0], [715, -170, -PI / 2], [-60, -674, PI], [-722, -110, PI / 2]]) oke(g, x, y, .13, (g) => hashi(g, 0, 0, r, 1700));
       /* 焼き魚・たまご・つけもの */ oke(g, -240, -290, 1, (g) => { g.rotate(-.1); rr(g, -178, -62, 366, 132, 62, 'rgba(60,30,10,.22)'); rr(g, -182, -70, 366, 132, 62, '#dfe8ea'); g.fillStyle = '#6f7f86'; blob(g, [[-140, 4], [-80, -30], [40, -30], [110, 0], [40, 28], [-80, 30]]); g.fill(); g.beginPath(); g.moveTo(96, 0); g.lineTo(150, -30); g.lineTo(140, 28); g.fill(); g.strokeStyle = '#3f4c52'; g.lineWidth = 5; for (const q of [-50, -10, 30]){ g.beginPath(); g.moveTo(q, -20); g.lineTo(q + 16, 18); g.stroke(); } circ(g, -112, -6, 6, '#20282c'); });
       oke(g, 330, -300, 1, (g) => { circ(g, 5, 9, 112, 'rgba(60,30,10,.22)'); circ(g, 0, 0, 110, '#2f4f73'); circ(g, 0, 0, 92, '#e9efe9'); for (const [x, y] of [[-42, -20], [14, -34], [36, 22], [-20, 34]]) rr(g, x - 28, y - 18, 56, 38, 12, '#f0c033'); }); oke(g, 70, -290, 1, (g) => { circ(g, 4, 8, 84, 'rgba(60,30,10,.22)'); circ(g, 0, 0, 82, '#dfe8ea'); for (let i = 0; i < 7; i++) circ(g, 40 * cos(i), 40 * sin(i), 21, i % 2 ? '#7a3f7c' : '#9a5b9b'); }); };
     /* 畳の部屋（食卓のまわり） */
-    const heya = (g) => { g.fillStyle = '#6b4a2c'; g.fillRect(-4400, -5400, 8800, 10800); for (let j = -3; j < 8; j++) for (let i = -1; i < 4; i++){ const x = -2550 + i * 1700, y = -2437 + j * 975; g.fillStyle = (i + j) % 2 ? C.tat : C.tat2; g.fillRect(x, y, 1690, 965); g.fillStyle = C.her; g.fillRect(x, y, 1690, 44); g.fillRect(x, y + 921, 1690, 44); } for (const [x, y, c] of [[0, 930, '#2f5f7e'], [1790, -300, '#d9952b'], [120, -1660, '#7c4b6d'], [-1790, -300, '#5e7f45']]) { rr(g, x - 178, y - 160, 372, 344, 60, 'rgba(50,40,10,.25)'); rr(g, x - 186, y - 172, 372, 344, 60, c); circ(g, x, y, 20, 'rgba(255,255,255,.5)'); } };
+    const heya = (g) => { g.fillStyle = '#eef2f2'; g.fillRect(-40000, -40000, 80000, 80000); g.fillStyle = '#6b4a2c'; g.fillRect(-4400, -5400, 8800, 10800); for (let j = -3; j < 8; j++) for (let i = -1; i < 4; i++){ const x = -2550 + i * 1700, y = -2437 + j * 975; g.fillStyle = (i + j) % 2 ? C.tat : C.tat2; g.fillRect(x, y, 1690, 965); g.fillStyle = C.her; g.fillRect(x, y, 1690, 44); g.fillRect(x, y + 921, 1690, 44); } for (const [x, y, c] of [[0, 930, '#2f5f7e'], [1790, -300, '#d9952b'], [120, -1660, '#7c4b6d'], [-1790, -300, '#5e7f45']]) { rr(g, x - 178, y - 160, 372, 344, 60, 'rgba(50,40,10,.25)'); rr(g, x - 186, y - 172, 372, 344, 60, c); circ(g, x, y, 20, 'rgba(255,255,255,.5)'); } };
     /* 屋根：部屋をおおう */
-    const yane = (g, ro) => { if (ro < 1){ for (const q of [-1, 1]){ g.save(); g.translate(0, q * (1 - ro) * 3600); g.beginPath(); g.rect(-3700, q < 0 ? -2700 : 130, 7400, q < 0 ? 2830 : 2700); g.clip(); yane(g, 1); g.restore(); } return; } g.fillStyle = 'rgba(40,40,20,.3)'; g.fillRect(-3300, -2350, 7000, 5200); g.fillStyle = C.kaw; g.fillRect(-3500, -2600, 7000, 5200); g.fillStyle = C.kaw2; g.fillRect(-3500, -2600, 7000, 2600); g.strokeStyle = 'rgba(25,32,40,.55)'; g.lineWidth = 46; g.beginPath(); for (let x = -3300; x < 3500; x += 330){ g.moveTo(x, -2600); g.lineTo(x, 2600); } g.stroke(); g.lineWidth = 16; g.beginPath(); for (let y = -2400; y < 2600; y += 300){ g.moveTo(-3500, y); g.lineTo(3500, y); } g.stroke(); g.fillStyle = '#2e363e'; g.fillRect(-3560, -130, 7120, 260); g.fillStyle = '#7f8c98'; g.fillRect(-3560, -130, 7120, 70); };
+    const yane = (g, ro, yu = 0) => { if (ro < 1){ for (const q of [-1, 1]){ g.save(); g.translate(0, q * (1 - ro) * 3600); g.beginPath(); g.rect(-3700, q < 0 ? -2700 : 130, 7400, q < 0 ? 2830 : 2700); g.clip(); yane(g, 1, yu); g.restore(); } return; } g.fillStyle = 'rgba(40,40,20,.3)'; g.fillRect(-3300, -2350, 7000, 5200); g.fillStyle = C.kaw; g.fillRect(-3500, -2600, 7000, 5200); g.fillStyle = C.kaw2; g.fillRect(-3500, -2600, 7000, 2600); g.strokeStyle = 'rgba(25,32,40,.55)'; g.lineWidth = 46; g.beginPath(); for (let x = -3300; x < 3500; x += 330){ g.moveTo(x, -2600); g.lineTo(x, 2600); } g.stroke(); g.lineWidth = 16; g.beginPath(); for (let y = -2400; y < 2600; y += 300){ g.moveTo(-3500, y); g.lineTo(3500, y); } g.stroke(); if (yu > 0){ g.save(); g.globalAlpha *= yu; g.fillStyle = '#f7f9f8'; g.fillRect(-3500, -2600, 7000, 2470); g.fillStyle = '#dfe6ea'; g.fillRect(-3500, 130, 7000, 2300); g.fillStyle = '#c4ced4'; for (let i = 0; i < 9; i++) g.fillRect(-3100 + i * 760, 2100 + 160 * sin(i * 2), 420, 360); g.restore(); } g.fillStyle = '#2e363e'; g.fillRect(-3560, -130, 7120, 260); g.fillStyle = '#7f8c98'; g.fillRect(-3560, -130, 7120, 70); };
     /* 田んぼ：家を1とした地図。まん中に家と庭 */
     const TA = (() => { const r = rng(12), o = []; for (let j = -6; j < 6; j++) for (let i = -6; i < 6; i++){ if ((i === -1 || i === 0) && (j === -1 || j === 0)) continue; const x = i * 640 + (j % 2 ? 60 : 0), y = j * 460; o.push([x + 14, y + 14, 612 - (r() * 40), 432, r(), r()]); } return o; })();
-    const michi = (g, k) => { g.fillStyle = mixC('#c9b37c', '#cdaa66', k); g.fillRect(-4200, -3000, 8400, 6000); for (const [x, y, a, b, s, u] of TA){ g.fillStyle = mixC(s < .5 ? C.wak : C.wak2, s < .5 ? C.kin : C.kin2, clamp(k * 1.5 - u * .5)); g.beginPath(); g.roundRect(x, y, a, b, 16); g.fill(); g.strokeStyle = mixC('#5d8a26', '#b57f1c', clamp(k * 1.5 - u * .5)); g.globalAlpha *= .5; g.lineWidth = 6; g.beginPath(); for (let q = 1; q < 11; q++){ g.moveTo(x + 14, y + q * b / 11); g.lineTo(x + a - 14, y + q * b / 11); } g.stroke(); g.globalAlpha /= .5; }
-      g.strokeStyle = '#58a4bd'; g.lineWidth = 60; g.lineCap = 'round'; g.beginPath(); g.moveTo(-3600, 1240); g.bezierCurveTo(-1800, 700, -900, 1500, 300, 1180); g.bezierCurveTo(1500, 860, 2200, 1500, 3600, 1080); g.stroke(); g.strokeStyle = '#e9dcb4'; g.lineWidth = 40; g.beginPath(); g.moveTo(690, -3000); g.lineTo(690, 3000); g.moveTo(-3600, -476); g.lineTo(3600, -476); g.stroke();
-      rr(g, -560, -390, 1160, 780, 60, '#d8c892'); for (const [x, y, s] of [[-450, -270, 74], [-470, -120, 60], [-440, 250, 84], [-300, 300, 62], [470, 280, 70], [500, -280, 58]]){ circ(g, x + 12, y + 16, s, 'rgba(40,50,10,.3)'); circ(g, x, y, s, '#3f6b35'); circ(g, x - s * .25, y - s * .25, s * .55, '#57874a'); } };
+    const michi = (g, k) => { const yuki = 1 - sm(.1, .8, k); g.save(); g.rotate(-.15); g.fillStyle = mixC('#c3c4bd', '#b98f45', k); g.fillRect(-4200, -3000, 8400, 6000); for (const [x, y, a, b, s, u] of TA){ g.fillStyle = mixC(s < .5 ? '#f5f7f5' : '#e6ecee', s < .5 ? C.kin : C.kin2, clamp(k * 1.5 - u * .5)); g.beginPath(); g.roundRect(x, y, a, b, 16); g.fill(); g.strokeStyle = mixC('#b9b49c', '#b57f1c', clamp(k * 1.5 - u * .5)); g.setLineDash(k < .5 ? [16, 26] : []); g.globalAlpha *= .5; g.lineWidth = 6; g.beginPath(); for (let q = 1; q < 11; q++){ g.moveTo(x + 14, y + q * b / 11); g.lineTo(x + a - 14, y + q * b / 11); } g.stroke(); g.setLineDash([]); g.globalAlpha /= .5; }
+      g.strokeStyle = '#58a4bd'; g.lineWidth = 60; g.lineCap = 'round'; g.beginPath(); g.moveTo(-3600, 1240); g.bezierCurveTo(-1800, 700, -900, 1500, 300, 1180); g.bezierCurveTo(1500, 860, 2200, 1500, 3600, 1080); g.stroke(); g.strokeStyle = mixC('#d8d6cc', '#e9dcb4', k); g.lineWidth = 40; g.beginPath(); g.moveTo(690, -3000); g.lineTo(690, 3000); g.moveTo(-3600, -476); g.lineTo(3600, -476); g.stroke(); g.restore(); if (yuki > 0){ g.save(); g.globalAlpha *= yuki; g.fillStyle = '#9aa3a6'; for (let i = 0; i < 11; i++){ g.beginPath(); g.ellipse(-30 + 20 * sin(i * .7) + (i % 2 ? 16 : -16), 420 + i * 62, 11, 18, .2, 0, TAU); g.fill(); } g.restore(); }
+      rr(g, -560, -390, 1160, 780, 60, mixC('#f1f3f0', '#d8c892', k)); for (const [x, y, s] of [[-450, -270, 74], [-470, -120, 60], [-440, 250, 84], [-300, 300, 62], [470, 280, 70], [500, -280, 58]]){ circ(g, x + 12, y + 16, s, 'rgba(40,50,10,.3)'); circ(g, x, y, s, '#3f6b35'); circ(g, x - s * .25, y - s * .25, s * .55, '#57874a'); if (yuki > 0){ g.save(); g.globalAlpha *= yuki; circ(g, x - s * .14, y - s * .18, s * .74, '#fbfcfa'); g.restore(); } } };
     /* 稲穂：画面いっぱいの1本。まん中の1粒が続く */
     const momi = (g, x, y, r, s, c, k = 1) => { g.save(); g.translate(x, y); g.rotate(r); g.scale(s, s); g.strokeStyle = c[2]; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(130, 0); g.quadraticCurveTo(250, -20, 360, -10 + 40 * k); g.stroke(); g.fillStyle = c[0]; g.beginPath(); g.moveTo(-160, 0); g.bezierCurveTo(-120, -96, 70, -100, 160, 0); g.bezierCurveTo(70, 100, -120, 96, -160, 0); g.fill(); g.strokeStyle = c[1]; g.lineWidth = 9; g.beginPath(); g.moveTo(-150, 0); g.quadraticCurveTo(0, -22, 154, 0); g.moveTo(-136, 26); g.quadraticCurveTo(0, 52, 128, 24); g.stroke(); g.restore(); };
     const HO = (() => { const r = rng(6), o = []; for (let i = -7; i < 9; i++) for (const q of [-1, 1]){ if (i === 0 && q === 1) continue; o.push([i * 215 + (q > 0 ? 0 : 110), q * (118 + 34 * r()) + i * i * 7, q * .34 + i * .035, .9 + .15 * r()]); } return o; })();
     const ho = (g, k) => { const c = ['#e6ae3a', '#96620f', '#c08a22']; g.strokeStyle = c[1]; g.lineWidth = 26; g.lineCap = 'round'; g.beginPath(); g.moveTo(-2600, 330); g.quadraticCurveTo(-600, -60, 0, -118); g.quadraticCurveTo(900, -170, 1900, 330); g.stroke(); HO.forEach(([x, y, r, s], i) => momi(g, x, y - 118, r, s, i % 3 ? c : ['#f0c25a', c[1], c[2]])); };
     /* 高さ：それぞれの絵の、1単位が何画素か（対数でなめらかに引く） */
-    const Z = nar ? [[0, 0], [1.1, 0], [2.5, -1.75], [3.7, -2.95], [4.6, -3.45], [4.9, -3.46], [6.7, -5.6], [8.8, -5.7]] : [[0, 0], [1.1, 0], [2.5, -1.75], [3.9, -3.5], [4.9, -3.58], [6.7, -6.02], [8.8, -6.12]], z = (T) => track(Z, T, ease.inOutSine), ps = $$('.ln p'), W0 = [[-1, 2], [3.7, 5.2], [6.5, 7.9], [8.2, 9.3], [10.1, 11.9], [12.9, 99]];
+    const Z = nar ? [[0, -.3], [1.1, -.3], [2.5, -1.75], [3.7, -2.95], [4.6, -3.45], [4.9, -3.46], [6.7, -5.6], [8.8, -5.7]] : [[0, -.3], [1.1, -.3], [2.5, -1.75], [3.9, -3.62], [4.9, -3.7], [6.7, -6.02], [8.8, -6.12]], z = (T) => track(Z, T, ease.inOutSine), ps = $$('.ln p'), W0 = [[-1, 2], [3.7, 5.2], [6, 7.4], [7.6, 9.3], [10, 11.7], [13.2, 99]];
     const at = (g, s, f) => { g.save(); g.scale(s, s); f(g); g.restore(); };
-    S.draw = (T, dt, t) => { const g = S.g, k = sm(7.4, 8.9, T), dive = pr(T, 9, .9, ease.inCubic), up = T >= 9.9, mus = sm(10.9, 11.5, T), red = pr(T, 11.3, .7, ease.inOutCubic), back = pr(T, 12.1, 1.1, ease.inOutCubic), e = exp(z(T)) * U; g.fillStyle = C.shu; g.fillRect(0, 0, w, h); g.save(); g.translate(CX, CY);
+    S.draw = (T, dt, t) => { const g = S.g, k = sm(7.4, 8.8, T), dive = pr(T, 9, .9, ease.inCubic), up = T >= 9.9, mus = sm(10.6, 11.25, T), inn = pr(T, 11.45, .5, ease.inCubic), back = pr(T, 11.95, .75, ease.outCubic), e = exp(z(T)) * U; g.fillStyle = C.shu; g.fillRect(0, 0, w, h); g.save(); g.translate(CX, CY);
       /* 茶わんの半径 1000 は、粒の長さ300に対する大きさ。食卓は 1000/120 倍、田んぼは 屋根 7000 → 560 */
-      const bowl = (s, f) => at(g, s, (g) => { g.rotate(0); owan(g, 0); if (f) f(g); });
+      const bowl = (s, f) => at(g, s, (g) => owan(g));
       if (!up){ const T1 = 1000 / 120, T2 = 7000 * T1 / 560, RF = .66, ez = e * (1 + dive * 5);
         const ro = pr(T, 4.95, .6, ease.inOutCubic); if (ro >= 1) at(g, ez * T2 * RF, (g) => michi(g, k));
-        if (ro < 1 && T > 1.1) at(g, e * T1 * .5, (g) => { heya(g); }); if (ro < 1 && T > 1.1) at(g, e * T1, (g) => shoku(g)); if (ro < 1){ bowl(e); at(g, e, (g) => kome(g)); }
-        if (ro > 0) at(g, ez * T1 * RF, (g) => yane(g, ro));
+        if (ro < 1){ at(g, e * T1 * .5, (g) => heya(g)); at(g, e * T1, (g) => shoku(g)); } if (ro < 1){ bowl(e); at(g, e, (g) => kome(g)); }
+        if (ro > 0) at(g, ez * T1 * RF, (g) => yane(g, ro, 1 - sm(.1, .8, k)));
         if (dive > .5){ g.globalAlpha = sm(.5, 1, dive); g.fillStyle = '#dce8dd'; g.fillRect(-w, -h, w * 2, h * 2); g.globalAlpha = 1; }
-      } else { const s0 = lerp(.26, 1, pr(T, 9.9, 1.5, ease.outCubic)) * U; g.fillStyle = '#dce8dd'; g.fillRect(-w, -h, w * 2, h * 2);
-        const rot = lerp(.35, 0, sm(10.4, 11.4, T)) + .012 * sin(t * 1.2) * (1 - red); g.save(); g.rotate(rot); at(g, s0, (g) => ho(g, 1)); g.restore();
-        if (red > 0){ const R = hypot(w, h) * red; g.save(); g.beginPath(); g.arc(0, 0, R, 0, TAU); g.clip(); g.fillStyle = C.shu; g.fillRect(-w, -h, w * 2, h * 2); const bz = U * lerp(1, nar ? .2 : .185, back); if (back > 0){ g.fillStyle = C.ki; g.fillRect(-w, -h, w * 2, h * 2); g.strokeStyle = C.ki2; g.lineWidth = 3; for (let i = -7; i < 8; i++){ g.beginPath(); g.moveTo(-w, i * 44 * U); g.bezierCurveTo(-w * .2, i * 44 * U + 12 * sin(i), w * .2, i * 44 * U - 14 * cos(i * 2), w, i * 44 * U + 4); g.stroke(); } } bowl(bz); if (back > 0) at(g, bz, (g) => hashi(g, lerp(2600, nar ? 0 : 1500, back), nar ? 1330 : 0, nar ? .05 : -PI / 2 + .1, 2100)); g.restore(); }
-        const eat = sm(11.95, 12.25, T); if (eat < 1){ g.save(); g.rotate(rot * (1 - mus)); const c = ['#f3c964', '#96620f', '#c08a22']; if (mus > 0) at(g, U * (1 - .7 * eat), (g) => kome(g, 1 - eat)); if (mus < 1) for (const q of [-1, 1]){ g.save(); g.globalAlpha = 1 - sm(.55, 1, mus); g.translate(-40 * mus * U, q * 150 * mus * U); g.rotate(-q * .32 * mus); g.beginPath(); g.rect(-400 * U, q < 0 ? -300 * U : -.5, 900 * U, 300 * U); g.clip(); momi(g, 0, 0, 0, s0 * 1.02, c); g.restore(); } g.restore(); } }
+      } else if (back <= 0){ /* 稲穂。まん中のもみが上下に開き、白い粒が出る。そのまま粒へ寄り、画面が粒の白だけになる */
+        const s0 = lerp(.26, 1, pr(T, 9.9, .9, ease.outCubic)) * U, zi = exp(inn * 2.6); g.fillStyle = '#dce8dd'; g.fillRect(-w, -h, w * 2, h * 2); g.scale(zi, zi);
+        const rot = lerp(.35, 0, sm(9.9, 10.8, T)) + .012 * sin(t * 1.2) * (1 - inn), c = ['#f3c964', '#96620f', '#c08a22']; g.save(); g.rotate(rot); at(g, s0, (g) => ho(g, 1)); if (mus > 0) at(g, U, (g) => { kome(g); });
+        for (const q of [-1, 1]){ g.save(); g.translate(-60 * mus * U, q * (nar ? 160 : 112) * mus * U); g.rotate(-q * .3 * mus); g.beginPath(); g.rect(-400 * U, q < 0 ? -300 * U : -.5, 900 * U, 300 * U); g.clip(); momi(g, 0, 0, 0, s0 * 1.02, c); if (mus > 0){ g.scale(s0, s0); g.fillStyle = '#fdeebf'; g.beginPath(); g.ellipse(0, 0, 150, 34 * mus, 0, 0, TAU); g.fill(); g.strokeStyle = c[1]; g.lineWidth = 6; g.stroke(); } g.restore(); }
+        g.restore(); g.globalAlpha = sm(.72, 1, inn); g.fillStyle = C.kome; g.fillRect(-w, -h, w * 2, h * 2); g.globalAlpha = 1;
+      } else { /* 白から引くと、茶わんの底の、はじめのひと粒。はしがつまんで、からになる */
+        const bz = U * exp(lerp(2.6, Math.log(nar ? .2 : .19), back)), dy = 235 * bz * sm(.5, 1, back); g.translate(0, dy); g.fillStyle = C.ki; g.fillRect(-w, -h * 2, w * 2, h * 4); g.strokeStyle = C.ki2; g.lineWidth = 3; for (let i = -9; i < 9; i++){ g.beginPath(); g.moveTo(-w, i * 44 * U); g.bezierCurveTo(-w * .2, i * 44 * U + 12 * sin(i), w * .2, i * 44 * U - 14 * cos(i * 2), w, i * 44 * U + 4); g.stroke(); }
+        const far = 3400 * (1 - pr(T, 12.4, .4) + pr(T, 12.88, .42, ease.inCubic)), A = .75, tip = [80 + cos(A) * far, 10 + sin(A) * far], rest = pr(T, 13.3, .5);
+        at(g, bz, (g) => { owan(g); g.save(); if (T > 12.85) g.translate(tip[0] - 80, tip[1] - 10); if (T < 13.3) kome(g); g.restore(); if (T < 13.3) hashi(g, tip[0] + cos(A) * 1050, tip[1] + sin(A) * 1050, A, 2100); else hashi(g, lerp(2900, nar ? 0 : 1560, rest), nar ? 1180 : -200, nar ? .04 : -PI / 2 + .1, 2100); });
+        g.globalAlpha = 1 - sm(.0, .3, back); g.fillStyle = C.kome; g.fillRect(-w, -h * 2, w * 2, h * 4); g.globalAlpha = 1; }
       g.restore();
       say(ps, T, W0, .3); };
   }) };
 
 Object.assign(IT.hitotsubu, {
-  desc:'漆の赤い茶わんに残った、まっ白なごはん粒が1つ。そこからまっすぐ上へ引いていくと、四人の食卓、畳の部屋、屋根、一面の田んぼが見えてきます。引ききった所で、緑の田んぼが金色に変わります（ここが変わり目）。今度は1本の稲穂へ降りていき、もみが割れて、はじめと同じ場所・同じ大きさの白い粒が出てきます。最後は、きれいに食べおわった茶わん。はじめの絵と終わりの絵の差は、ひと粒だけです。食べ物の産地の紹介、給食の案内、部品から製品へたどる説明などに向きます。',
-  recipe:[['組み方', 'すべて真上から見た絵。画面のまん中は、いつもひと粒のある場所。下に高さ104pxの赤い帯を置き、文とつまみを入れる'], ['文字の比', '文33pxの太いゴシック。1場面に1行、最長14字。説明は足さない'], ['引く量', '粒の長さ約290pxから、茶わん・食卓・屋根・田んぼまで、約450分の1に縮める（スマホは約300分の1）。等しい時間に等しい割合で縮めると、急に速くならない'], ['時間', '1.1秒止めてから引く／3.9秒で食卓／5〜5.6秒で屋根が閉じる／6.7秒で田んぼ／7.4〜8.9秒で実る／9.9秒に稲穂／10.9秒でもみが割れる／14秒で終わり'], ['変わり目', '田んぼは1枚ずつ、ずらして金色へ。全部を同時に変えない'], ['スクロールに割り当てる時', '引く間に画面3枚ぶん、実る間に1枚ぶん、降りて終わるまでに2枚ぶん。引く量は、送った量に対して対数でなめらかに'], ['色', '漆の赤 #c8321f、ごはんの白 #fffdf5、木 #b9834a、畳 #c3c48a、若緑 #8fb646、稲の金 #e2ae3c']],
+  desc:'赤い茶わんの底に残った、まっ白なごはん粒が1つ。そこから上へ引いていくと、四人の朝ごはん、畳の部屋、雪のつもった屋根、一面の雪の田んぼが見えてきます。引ききった所で時間がもどり、白い田んぼが去年の秋の金色に変わります（ここが変わり目）。1本の稲穂へ降りると、もみが上下に開いて、白い粒が出てきます。その粒に近づいて画面がまっ白になり、引くと、茶わんの底の、あのひと粒。はしがつまんで、茶わんはからになります。食べ物の産地の紹介、給食の案内、部品から製品へたどる説明などに向きます。',
+  recipe:[['組み方', '真上から見おろす絵。茶わんだけは少し手前から見て、胴のしま模様と高台（底の輪）を見せる。まん中は、いつもひと粒のある場所。下に高さ104pxの赤い帯（スマホは92px）'], ['文字の比', '文33pxの太いゴシック（スマホは18〜19px）。1場面に1行、最長14字。説明は足さない'], ['引く量', '粒の長さ約220pxから、茶わん・食卓・屋根・田んぼまで、約340分の1に縮める（スマホは約220分の1）。等しい時間に等しい割合で縮めると、急に速くならない'], ['時間', '1.1秒止めてから引く／3.9秒で食卓／5〜5.6秒で屋根が閉じる／6.7秒で雪の田んぼ／7.4〜8.8秒で秋へもどる／9.9秒に稲穂／10.6秒でもみが開く／11.95秒に画面が白だけ／12.8秒ではしがつまむ／14秒で終わり'], ['変わり目', '田んぼは1枚ずつ、ずらして雪の白から金色へ。全部を同時に変えない'], ['場面のつなぎ', '稲穂の粒へ約13倍まで寄って画面を粒の白だけにし、同じ白から茶わんへ引く。どちらの絵も白い一面なので、つなぎ目が見えない'], ['スクロールに割り当てる時', '引く間に画面3枚ぶん、秋へもどる間に1枚ぶん、降りて終わるまでに2枚ぶん'], ['色', '赤 #c8321f、茶わんの生成り #fbf2de、ごはんの白 #fffdf5、木 #b9834a、畳 #c3c48a、雪 #f5f7f5、稲の金 #e2ae3c']],
   reduce:'四人の食卓を真上から見た1枚で止めます。つまみを動かすと、その高さの絵にすぐ変わります。',
-  prompt:`茶わんに残ったごはん粒から始まり、田んぼまで引いて、また同じ粒へもどる画面を作ってください。
+  prompt:`茶わんに残ったごはん粒から始まり、田んぼまで引いて、去年の秋までもどり、その粒が実った稲穂を見せる画面を作ってください。
 
-・見る向き：最初から最後まで、真上から。画面のまん中に、いつもひと粒がある。
-・絵は平らな色の面だけ。色は漆の赤 #c8321f、白 #fffdf5、木 #b9834a、畳 #c3c48a、若緑 #8fb646、金 #e2ae3c。
+・見る向き：真上から見おろす。画面のまん中に、いつもひと粒がある。
+・茶わんだけは、少し手前から見た形にする：生成りの厚いふち、奥ほど暗い赤の内側、底の丸、手前に赤い縦じまの胴と、小さな高台。ただの同心円にしない（皿やふたに見える）。
+・絵は平らな色の面だけ。色は赤 #c8321f、生成り #fbf2de、白 #fffdf5、木 #b9834a、畳 #c3c48a、雪 #f5f7f5、金 #e2ae3c。
 ・場面
-  1 赤い茶わんの底に、白い粒が1つ。画面の幅の約3割の大きさ。1.1秒止める。「ひと粒、のこした。」
+  1 赤い茶わんの底に、白い粒が1つ。長さは画面の幅の約2割（スマホは約4割）。1.1秒止める。「ひと粒、のこした。」
   2 止まらずに引く。茶わん、みそ汁、木の食卓、焼き魚とたまご、四人ぶんの座ぶとん、畳。「四人で食べた、朝ごはん。」
-  3 屋根が上下から閉じて、庭、田んぼ、道、川が見える。「家のまわりは、ぜんぶ田んぼ。」
-  4 田んぼが1枚ずつ、緑から金色に変わる。「ひと夏、待って、」
-  5 田んぼへ降りて、1本の稲穂。まん中のもみが上下に割れ、白い粒が出る。場面1と同じ場所・同じ大きさ・同じ向きにする。「ここから来た、ひと粒だった。」
-  6 赤い茶わんにもどり、粒が消える。茶わんと、そろえたはし。「ごちそうさま。」
+  3 雪をのせた屋根が上下から閉じて、庭、足あと、雪の田んぼ、道、川が見える。「家のまわりは、雪の田んぼ。」
+  4 時間をもどす。田んぼが1枚ずつ、雪の白から金色に変わり、屋根と木の雪も消える。「去年の秋まで、もどすと、」
+  5 田んぼへ降りて、1本の稲穂。まん中のもみが上下に開き、白い粒が出る。「ここで実った、ひと粒だった。」
+  6 その粒に寄って、画面を粒の白だけにする。同じ白から引くと、茶わんの底のひと粒。はしがつまんで持っていき、茶わんはからになる。「ごちそうさま。」
+・場面5から6へは、丸く切りぬく切りかえを使わない。白い一面でつなぐ。
 ・引く速さ：大きさを対数で動かす。どの場面でも、同じ割合で小さくなるように見せる。
 ・下に高さ104pxの赤い帯。文は33pxの太いゴシックを1行だけ。その下につまみ（米粒の形）。
 ・自動でも14秒で進み、つまみに触れたら自動をやめる。縦のスクロールは止めない。
@@ -852,8 +864,8 @@ Object.assign(IT.hitotsubu, {
 ・動きを減らす設定では、食卓の1枚で止める。
 ・入れない物：矢印、産地の地図、数字の説明、写真、ぼかし。`,
   code:`// 引く量は「対数」で決める。1秒ごとに同じ割合で小さくなる
-const zoom = track([[0, 0], [1.1, 0], [2.5, -1.75], [3.9, -3.5], [4.9, -3.58], [6.7, -6.02]], T);
-const scale = Math.exp(zoom);              // 0 → 等倍、-6.02 → 約410分の1（このあと8.8秒までに約450分の1）
+const zoom = track([[0, -.3], [1.1, -.3], [2.5, -1.75], [3.9, -3.62], [4.9, -3.7], [6.7, -6.02]], T);
+const scale = Math.exp(zoom);              // 0 → 等倍、-6.02 → 約410分の1
 
 // 外側の大きい絵から順に描き、どれも画面のまん中を中心に縮める
 ctx.translate(centerX, centerY);
@@ -865,12 +877,17 @@ drawAt(scale, grain);                      // ひと粒は、いつもまん中
 // もみ：上半分と下半分に切り分けて、開く
 for (const side of [-1, 1]){
   ctx.save();
-  ctx.translate(-40 * open, side * 150 * open);
-  ctx.rotate(-side * .32 * open);
+  ctx.translate(-60 * open, side * 112 * open);
+  ctx.rotate(-side * .3 * open);
   clipHalf(ctx, side); drawHusk(ctx);
   ctx.restore();
-}` });
-NOTE.hitotsubu = { verify:'家族・家・村は架空です。稲穂や粒は、形が分かるように簡単にした絵で、実際の大きさの比とはちがいます。もみから白いごはん粒になるまでには、もみすり・精米・炊飯がありますが、この話では省いています。' };
+}
+
+// 稲穂 → 茶わん：粒に寄って白い一面にし、同じ白から引く
+const near = 2.6;                                   // 約13倍
+if (T < 11.95) drawEar(Math.exp(near * easeIn((T - 11.45) / .5)));
+else drawBowl(Math.exp(lerp(near, Math.log(.19), easeOut((T - 11.95) / .75))));` });
+NOTE.hitotsubu = { verify:'家族・家・村は架空です。稲穂や粒は、形が分かるように簡単にした絵で、実際の大きさの比とはちがいます。冬に食べているのは、前の年の秋にとれたお米という設定です。もみから白いごはん粒になるまでには、もみすり・精米・炊飯がありますが、この話では省いています。' };
 
 /* ---------- 夜と朝の電話 ---------- 2つに割れた画面を、黄色い電話の線がまたぐ。線が切れ、すきまがドアになり、最後は1つの画面になる */
 IT.denwa = { name:'夜の部屋と朝の部屋。電話が切れて、画面の割れ目がドアになる', en:'Night Side, Morning Side', h:540, wide:true, tags:['分割画面', '電話', '再会', 'ボタン'],
