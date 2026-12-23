@@ -1,0 +1,88 @@
+/* 実践例集の型（mx-x-core.js）の見た目。.xs-app の中が「完成した画面」、その外（.xs-bar・.xs-panel）は辞典の部品 */
+/* 画面の高さは中身で決まる。段階のボタンが下に付いてくるよう、切り取りを clip にする */
+.item:has(.xs){ overflow:clip; }
+.stage:has(> .stage-inner > .xs){ height:auto; overflow:clip; background:var(--surface); }
+.stage > .stage-inner:has(> .xs), .stage.has-spd > .stage-inner:has(> .xs){ position:relative; inset:auto; display:block; overflow:clip; }
+.xs{ text-align:left; line-height:1.7; }
+.xs :is(p, ul, h5){ margin:0; padding:0; }
+.xs ul{ list-style:none; }
+
+/* ---- 完成した画面の土台 ---- 段階の名前のクラス（has-frame has-type has-color has-art has-move has-done）が、上に積まれていく */
+.xs-view{ position:relative; }
+.xs-view.phone{ padding:22px 0; background:var(--stage); }
+.xs-view.phone .xs-app{ width:320px; margin:0 auto; box-shadow:0 0 0 7px #17181b; border-radius:3px; }
+.xs-app{ position:relative; overflow:clip; container-type:inline-size; color-scheme:light; background:#fff; color:#222; font:400 14px/1.6 "Noto Sans JP", system-ui, sans-serif; word-break:keep-all; word-break:auto-phrase; overflow-wrap:anywhere; }
+.xs-app *{ box-sizing:border-box; }
+.xs-app :is(h3, h5, h6, p, ul, ol, dl, dd, figure, fieldset, legend, table){ margin:0; padding:0; border:0; min-width:0; }
+.xs-app :is(ul, ol){ list-style:none; }
+.xs-app :is(button, input, select, textarea){ font:inherit; }
+.xs-app [hidden]{ display:none !important; }
+/* 文字の段階より前：大きさも太さも、全部同じ */
+.xs-app:not(.has-type) :is(h3, h5, h6, legend, b, strong, th, small, em, i, dt, button, input){ font:inherit; font-style:normal; letter-spacing:0; }
+/* 色の段階より前：灰色だけ。data-box を付けた区切りに、細い線が出る */
+.xs-app:not(.has-color){ filter:grayscale(1); background:#fff; }
+.xs-app:not(.has-color) [data-box]{ outline:1px solid #a9a9a9; outline-offset:-1px; }
+.xs-app:not(.has-type) [data-box]{ outline:1.5px dashed #8b8b8b; background:#f4f4f4; }
+/* 絵の段階より前：data-pic を付けた所は、「絵の場所」の箱になる（色の段階では --pic の色） */
+.xs-app:not(.has-art) [data-pic]{ position:relative; background:linear-gradient(to top right, transparent calc(50% - .7px), #9d9d9d 50%, transparent calc(50% + .7px)), linear-gradient(to bottom right, transparent calc(50% - .7px), #9d9d9d 50%, transparent calc(50% + .7px)), #e9e9e9; box-shadow:inset 0 0 0 1.5px #9d9d9d; }
+.xs-app:not(.has-art) [data-pic] > *{ visibility:hidden; }
+.xs-app:not(.has-art) [data-pic]::after{ content:"絵：" attr(data-pic); position:absolute; left:12px; bottom:12px; padding:2px 10px; background:#fff; color:#444; font:400 12px/1.6 system-ui, sans-serif; white-space:nowrap; }
+.xs-app.has-color:not(.has-art) [data-pic]{ background:var(--pic, #ccc); box-shadow:none; }
+/* 動きの段階より前と、動きを減らす設定：動かさない */
+.xs-app:not(.has-move) :is(*, ::before, ::after){ transition:none !important; animation:none !important; }
+@media (prefers-reduced-motion: reduce){ .xs-app :is(*, ::before, ::after){ transition:none !important; animation:none !important; } }
+
+/* ---- 段階のボタン ---- */
+.xs-bar{ position:sticky; bottom:0; z-index:6; display:grid; gap:6px; padding:8px 12px; background:var(--surface); border-top:1px solid var(--border-strong); border-bottom:1px solid var(--border); color:var(--text); }
+.xs-frozen .xs-bar{ position:static; }
+.xs-steps{ display:grid; grid-template-columns:repeat(var(--n), minmax(0, 1fr)); gap:4px; }
+.xs :is(.xs-bar, .xs-panel) button{ min-height:44px; border:1px solid var(--border-strong); border-radius:8px; background:var(--surface); color:var(--text); font:700 13px/1.3 var(--font); cursor:pointer; }
+.xs-steps button{ display:flex; align-items:center; justify-content:center; gap:7px; padding:0; }
+.xs-steps button b{ font:700 12px/1 var(--mono); color:var(--muted); }
+.xs-steps button.past{ background:var(--accent-soft); border-color:var(--accent-line); }
+.xs-steps button[aria-pressed=true]{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+.xs-steps button[aria-pressed=true] b{ color:inherit; }
+.xs :is(.xs-bar, .xs-panel) button:hover{ border-color:var(--accent); }
+.xs-say{ display:flex; align-items:center; justify-content:space-between; gap:4px 16px; }
+.xs-now{ font-size:13px; line-height:1.55; min-width:0; }
+.xs-now b{ margin-right:.7em; color:var(--accent); }
+.xs-tools{ display:flex; gap:4px; flex:none; }
+.xs .xs-tools button{ position:static; width:auto; height:auto; min-height:44px; padding:0 12px; border-color:transparent; border-radius:8px; opacity:1; background:none; font-size:12.5px; color:var(--muted); text-decoration:underline; text-underline-offset:4px; white-space:nowrap; }
+.xs .xs-tools button[aria-pressed=true]{ color:var(--accent-ink); background:var(--accent); text-decoration:none; }
+
+/* ---- 頼み方 ---- */
+.xs-panel{ padding:18px 16px 20px; background:var(--surface); color:var(--text); scroll-margin-top:calc(var(--topbar-h) + 8px); font-size:13.5px; }
+.xs-panel h5{ font:700 17px/1.4 var(--font); margin-bottom:10px; }
+.xs-cols{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px 26px; }
+.xs-panel .prompt{ margin:0; font-size:13.5px; }
+.xs-panel .prompt-head{ min-height:44px; }
+.xs-panel .prompt-head .copy{ min-width:64px; font-size:12.5px; }
+.xs-lbl{ font-size:12px; font-weight:700; color:var(--muted); }
+.xs-uses li{ display:grid; grid-template-columns:minmax(0, 1fr) auto; align-items:center; gap:0 12px; padding:8px 0; border-top:1px solid var(--border); }
+.xs-uses li > span{ grid-row:2; font-size:12.5px; line-height:1.6; color:var(--muted); }
+.xs-uses a{ display:flex; flex-wrap:wrap; align-items:center; gap:0 8px; min-height:28px; color:var(--accent); }
+.xs-uses a b{ text-decoration:underline; text-underline-offset:3px; }
+.xs-uses small{ font-size:11.5px; color:var(--muted); }
+.xs-uses button{ grid-column:2; grid-row:1 / 3; padding:0 10px; font-size:12px !important; }
+.xs-tries{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:10px; }
+.xs-tries > span{ font-size:12px; font-weight:700; color:var(--muted); margin-right:4px; }
+.xs-tries button{ padding:0 14px; }
+.xs-fixes{ margin-top:22px; padding-top:16px; border-top:1px solid var(--border-strong); }
+.xs-fixes ul{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px 26px; }
+.xs-fixes li{ display:grid; gap:8px; align-content:start; }
+.xs-fixes li > p b{ display:block; font-size:12px; color:var(--bad); }
+.xs-last{ margin-top:16px !important; font-size:12.5px; color:var(--muted); }
+.xs-spot{ position:absolute; z-index:5; border:3px solid #e11d6b; outline:2px solid #fff; border-radius:6px; pointer-events:none; }
+.xs-spot span{ position:absolute; left:-3px; bottom:100%; padding:2px 8px; background:#e11d6b; color:#fff; font:700 12px/1.6 var(--font); white-space:nowrap; }
+@media (max-width:700px){
+  .xs-bar{ padding:6px; gap:2px; }
+  .xs-steps{ gap:3px; }
+  .xs-steps button{ flex-direction:column; gap:3px; font-size:11px !important; min-height:46px !important; }
+  .xs-steps button b{ font-size:11px; }
+  .xs-say{ flex-direction:column; align-items:stretch; }
+  .xs-now{ font-size:12px; padding:2px 4px 0; }
+  .xs-tools{ justify-content:space-between; }
+  .xs .xs-tools button{ padding:0 6px; }
+  .xs-cols, .xs-fixes ul{ grid-template-columns:minmax(0, 1fr); }
+  .xs-panel{ padding:14px 10px 16px; }
+}
