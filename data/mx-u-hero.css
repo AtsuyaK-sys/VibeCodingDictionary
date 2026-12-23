@@ -3,7 +3,7 @@
 .mx-u-hero-ui{ position:absolute; inset:0; font-family:var(--font); line-height:1.6; }
 .mx-u-hero-ui *{ margin:0; }
 .mx-u-hero-ui i{ font-style:normal; display:inline-block; }
-.mx-u-hero-ui button, .mx-u-hero-ui a{ font:inherit; color:inherit; cursor:pointer; }
+.mx-u-hero-ui .mx-u-hero-ui button, .mx-u-hero-ui a{ font:inherit; color:inherit; cursor:pointer; }
 .mx-u-hero-ui :focus-visible{ outline:3px solid currentColor; outline-offset:3px; }
 .mx-u-hero .mx-play{ z-index:3; }
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-hero){ --stage-h:580px !important; } }
@@ -17,17 +17,17 @@
 .mx-u-hero-daikon .k{ font:700 13px/1 var(--font); letter-spacing:.08em; }
 .mx-u-hero-daikon .n{ font:700 16px/1 var(--font); margin-top:8px; }
 .mx-u-hero-daikon .n b{ font-weight:900; font-size:46px; letter-spacing:-.04em; margin-right:3px; color:#f9cf57; }
-.mx-u-hero-daikon button{ margin-top:14px; min-height:44px; width:84%; padding:0 4px; border:0; border-radius:4px; background:#fbf6e9; color:#3a1e12; font:900 14px/1.2 var(--font); }
-.mx-u-hero-daikon button:hover{ background:#f9cf57; }
-.mx-u-hero-daikon button[aria-pressed=true]{ background:#c3d479; }
+.mx-u-hero-daikon .mx-u-hero-ui button{ margin-top:14px; min-height:44px; width:84%; padding:0 4px; border:0; border-radius:4px; background:#fbf6e9; color:#3a1e12; font:900 14px/1.2 var(--font); }
+.mx-u-hero-daikon .mx-u-hero-ui button:hover{ background:#f9cf57; }
+.mx-u-hero-daikon .mx-u-hero-ui button[aria-pressed=true]{ background:#c3d479; }
 .mx-u-hero-daikon .v{ writing-mode:vertical-rl; margin:20px auto 0; font:700 13.5px/1.9 var(--font); letter-spacing:.12em; }
 @media (max-width:640px){
   .mx-u-hero-daikon nav{ display:none; }
   .mx-u-hero-daikon .nm{ left:14px; top:16px; }
   .mx-u-hero-daikon h3{ writing-mode:vertical-rl; left:5cqw; top:calc(var(--gy) + 26px); font-size:22cqw; }
   .mx-u-hero-daikon .ld{ left:auto; right:12px; top:auto; bottom:44px; font-size:13px; line-height:1.8; letter-spacing:0; white-space:nowrap; }
-  .mx-u-hero-daikon button{ width:92%; font-size:12.5px; white-space:nowrap; padding:0; }
-  .mx-u-hero-daikon .v, .mx-u-hero-daikon button span{ display:none; }
+  .mx-u-hero-daikon .mx-u-hero-ui button{ width:92%; font-size:12.5px; white-space:nowrap; padding:0; }
+  .mx-u-hero-daikon .v, .mx-u-hero-daikon .mx-u-hero-ui button span{ display:none; }
   .mx-u-hero-daikon .n b{ font-size:40px; }
 }
 
@@ -50,8 +50,8 @@
 .mx-u-hero-train .r{ transform:translateX(-100%); text-align:right; }
 .mx-u-hero-train .r::before{ left:auto; right:0; }
 .mx-u-hero-train .me{ top:-9px; width:16px; height:16px; margin-left:-8px; border-radius:50%; background:#e0452a; box-shadow:0 0 0 4px #18202e; }
-.mx-u-hero-train button{ min-height:52px; padding:0 26px; border:0; border-radius:26px; background:#f7e4ca; color:#1a2740; font:700 15px/1 var(--font); white-space:nowrap; }
-.mx-u-hero-train button:hover, .mx-u-hero-train .ok{ background:#e0452a; color:#fff; }
+.mx-u-hero-train .mx-u-hero-ui button{ min-height:52px; padding:0 26px; border:0; border-radius:26px; background:#f7e4ca; color:#1a2740; font:700 15px/1 var(--font); white-space:nowrap; }
+.mx-u-hero-train .mx-u-hero-ui button:hover, .mx-u-hero-train .ok{ background:#e0452a; color:#fff; }
 @media (max-width:640px){
   .mx-u-hero-train .win{ border-radius:16px; }
   .mx-u-hero-train .nm{ writing-mode:vertical-rl; left:16px; top:20px; font-size:13px; }
@@ -60,12 +60,12 @@
   .mx-u-hero-train .clk b{ font-size:38px; min-width:84px; }
   .mx-u-hero-train .clk span{ font-size:12px; white-space:nowrap; }
   .mx-u-hero-train .ln{ grid-column:1 / -1; grid-row:2; margin-top:16px; }
-  .mx-u-hero-train button{ min-height:44px; padding:0 10px; font-size:13px; }
+  .mx-u-hero-train .mx-u-hero-ui button{ min-height:44px; padding:0 10px; font-size:13px; }
 }
 @container (max-width:262px){
   .mx-u-hero-train .ft{ grid-template-columns:auto minmax(0, 1fr); column-gap:8px; padding-inline:11px; }
   .mx-u-hero-train .clk b{ font-size:32px; min-width:72px; }
-  .mx-u-hero-train button{ padding:0 4px; font-size:12px; }
+  .mx-u-hero-train .mx-u-hero-ui button{ padding:0 4px; font-size:12px; }
 }
 
 .mx-u-hero-bath .bk{ position:absolute; left:0; top:0; width:0; height:0; perspective:900px; transform-style:flat; color:#17305f; }
@@ -75,8 +75,8 @@
 .mx-u-hero-bath .pl{ position:absolute; right:56px; top:0; width:330px; padding:30px 24px 20px; background:#fdfdf8; border:4px solid #17305f; border-top:0; border-radius:0 0 8px 8px; color:#17305f; box-shadow:0 5px 0 rgba(20,50,80,.16); }
 .mx-u-hero-bath .nm{ font:900 42px/1 var(--font); letter-spacing:.02em; }
 .mx-u-hero-bath .ad{ margin-top:14px; font:700 13px/1.6 var(--font); }
-.mx-u-hero-bath button{ margin-top:12px; min-height:44px; width:100%; border:0; border-radius:4px; background:#17305f; color:#fff; font:700 15px/1 var(--font); }
-.mx-u-hero-bath button:hover{ background:#24519b; }
+.mx-u-hero-bath .mx-u-hero-ui button{ margin-top:12px; min-height:44px; width:100%; border:0; border-radius:4px; background:#17305f; color:#fff; font:700 15px/1 var(--font); }
+.mx-u-hero-bath .mx-u-hero-ui button:hover{ background:#24519b; }
 .mx-u-hero-bath .rt{ display:none; margin-top:12px; font:700 14px/1.5 var(--font); }
 .mx-u-hero-bath .rt.on{ display:block; }
 @media (max-width:640px){
@@ -86,7 +86,7 @@
   .mx-u-hero-bath .pl{ left:12px; right:12px; top:auto; bottom:0; width:auto; padding:14px 14px 12px; border-top:4px solid #17305f; border-bottom:0; border-radius:8px 8px 0 0; }
   .mx-u-hero-bath .nm{ font-size:29px; }
   .mx-u-hero-bath .ad{ margin-top:8px; }
-  .mx-u-hero-bath button{ margin-top:8px; }
+  .mx-u-hero-bath .mx-u-hero-ui button{ margin-top:8px; }
   .mx-u-hero-bath .rt{ margin-top:8px; }
 }
 
@@ -105,8 +105,8 @@
 .mx-u-hero-glasses .c1{ font-size:120px; }
 .mx-u-hero-glasses .c2{ font-size:62px; margin-top:20px !important; }
 .mx-u-hero-glasses .c3{ font-size:30px; margin-top:20px !important; }
-.mx-u-hero-glasses button{ position:absolute; z-index:3; left:76.2cqw; bottom:16cqh; transform:translateX(-50%); min-height:48px; padding:0 24px; border:0; border-radius:3px; background:#14201b; color:#fff; font:700 15px/1 var(--font); white-space:nowrap; }
-.mx-u-hero-glasses button:hover{ background:#7a3d14; }
+.mx-u-hero-glasses .mx-u-hero-ui button{ position:absolute; z-index:3; left:76.2cqw; bottom:16cqh; transform:translateX(-50%); min-height:48px; padding:0 24px; border:0; border-radius:3px; background:#14201b; color:#fff; font:700 15px/1 var(--font); white-space:nowrap; }
+.mx-u-hero-glasses .mx-u-hero-ui button:hover{ background:#7a3d14; }
 @media (max-width:640px){
   .mx-u-hero-glasses .blur > *{ filter:blur(7px); }
   .mx-u-hero-glasses .bg{ width:150cqw; height:150cqw; margin:-75cqw 0 0 -75cqw; }
@@ -116,7 +116,7 @@
   .mx-u-hero-glasses .ld{ font-size:13px; line-height:1.75; letter-spacing:-.01em; }
   .mx-u-hero-glasses .R{ left:50cqw; top:auto; bottom:22cqh; }
   .mx-u-hero-glasses .c1{ font-size:70px; } .mx-u-hero-glasses .c2{ font-size:36px; margin-top:10px !important; } .mx-u-hero-glasses .c3{ font-size:19px; margin-top:10px !important; }
-  .mx-u-hero-glasses button{ left:50%; bottom:9cqh; }
+  .mx-u-hero-glasses .mx-u-hero-ui button{ left:50%; bottom:9cqh; }
 }
 
 .mx-u-hero-wagashi{ --min:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif CJK JP",serif; color:#f8ecdd; }
@@ -179,9 +179,9 @@
 .mx-u-hero-shoe .sl label{ display:flex; align-items:center; gap:10px; font:500 13px/1 var(--min); white-space:nowrap; }
 .mx-u-hero-shoe .sl input{ width:130px; height:28px; margin:0; accent-color:#ff6a45; }
 .mx-u-hero-shoe .lb{ position:absolute; left:0; top:0; font:500 13px/1 var(--min); letter-spacing:.06em; white-space:nowrap; }
-.mx-u-hero-shoe button{ position:absolute; right:4.4cqw; bottom:16px; width:232px; height:54px; border:0; background:none; font:600 17px/1 var(--min); letter-spacing:.06em; white-space:nowrap; color:transparent; transition:color .3s; }
-.mx-u-hero-shoe button.on{ color:#f3e4c8; }
-.mx-u-hero-shoe button:hover{ background:rgb(255 255 255 / .1); }
+.mx-u-hero-shoe .mx-u-hero-ui button{ position:absolute; right:4.4cqw; bottom:16px; width:232px; height:54px; border:0; background:none; font:600 17px/1 var(--min); letter-spacing:.06em; white-space:nowrap; color:transparent; transition:color .3s; }
+.mx-u-hero-shoe .mx-u-hero-ui button.on{ color:#f3e4c8; }
+.mx-u-hero-shoe .mx-u-hero-ui button:hover{ background:rgb(255 255 255 / .1); }
 @media (max-width:640px){
   .mx-u-hero-shoe .big{ left:14px; top:4px; }
   .mx-u-hero-shoe .big b{ font-size:150px; }
@@ -193,5 +193,22 @@
   .mx-u-hero-shoe .sl input{ width:74px; }
   .mx-u-hero-shoe .sl label{ font-size:12px; gap:6px; }
   .mx-u-hero-shoe .lb{ font-size:12px; }
-  .mx-u-hero-shoe button{ left:14px; right:14px; bottom:20px; width:auto; }
+  .mx-u-hero-shoe .mx-u-hero-ui button{ left:14px; right:14px; bottom:20px; width:auto; }
 }
+
+.mx-u-hero-curtain{ --min:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif CJK JP",serif; background:#14141c; color:#fbeed2; }
+.mx-u-hero-curtain .ft{ position:absolute; left:4cqw; right:4cqw; bottom:0; height:7.6cqh; display:flex; justify-content:space-between; align-items:center; font:600 14px/1 var(--min); letter-spacing:.18em; }
+.mx-u-hero-curtain .in{ position:absolute; left:59cqw; top:21cqh; width:24cqw; font:500 15px/1.85 var(--min); white-space:nowrap; }
+.mx-u-hero-curtain .ti{ font:900 84px/1 var(--min); letter-spacing:.04em; margin-left:-4px; }
+.mx-u-hero-curtain .in > p + p{ margin-top:16px; }
+.mx-u-hero-curtain .mx-u-hero-ui button{ margin-top:24px; height:50px; min-width:166px; padding:0 22px; border:0; background:#dc951d; color:#14141c; font:700 16px/1 var(--min); letter-spacing:.08em; }
+.mx-u-hero-curtain .mx-u-hero-ui button:hover{ background:#fbeed2; }
+.mx-u-hero-curtain .mx-u-hero-ui button[aria-pressed=true]{ background:#fbeed2; }
+@media (max-width:640px){
+  .mx-u-hero-curtain .ft{ font-size:12px; left:14px; right:14px; }
+  .mx-u-hero-curtain .in{ left:0; right:0; width:auto; top:auto; bottom:9.6cqh; text-align:center; font-size:13px; line-height:1.6; }
+  .mx-u-hero-curtain .ti{ font-size:46px; letter-spacing:.12em; margin:0 0 0 .12em; }
+  .mx-u-hero-curtain .in > p + p{ margin-top:6px; }
+  .mx-u-hero-curtain .mx-u-hero-ui button{ margin-top:10px; height:46px; }
+}
+@container (max-width:262px){ .mx-u-hero-curtain .in{ font-size:12px; } }

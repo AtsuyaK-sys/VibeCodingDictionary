@@ -653,6 +653,95 @@ function draw(m) {
 slider.oninput = () => draw(+slider.value);` });
 NOTE.shoe = { verify:'店の名前・日数・採寸の時間は架空です。部品の分け方と合わせる順は、見て分かるように少なくした物で、本物の靴はもっと多くの部品と手順で作ります。' };
 
+/* ---------- 劇場の幕 ---------- 幕に書いた「空席」がひだに畳まれ、その奥に、本物の空いた席が1つある */
+IT.curtain = { name:'劇場の幕：題字がひだに畳まれ、灯りの下に空いた椅子が残る', en:'An Empty Seat', h:540, wide:true, tags:['幕', 'ひだ', 'スポットライト', '公演'],
+  init:(el) => heroGL(el, 'curtain', 5.4, `
+    <h3 class="sr-only">汐見小劇場、冬の公演「空席」</h3>
+    <p class="ft"><span>汐見小劇場</span><span>冬の公演</span></p>
+    <div class="in"><p class="ti" aria-hidden="true">空席</p><p>待っている人の来ない、七十分。</p><p>2月5日（金）― 10日（水）<br>19:00 開演　3,200円</p><button type="button" aria-pressed="false">この席をとる</button></div>`, `
+uniform sampler2D tt, ts, th;
+float h2(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
+// 幕の片側。sd は左が 1、右が -1。d は外の壁からの画素。a が 0 なら幕がない
+vec4 cloth(vec2 p, float sd, vec2 S){
+  float yy = p.y / S.y, d = sd > 0. ? p.x : S.x - p.x, E = S.x * mix(uEb, uE, pow(yy, .6)) + uSw * 5. * sin(yy * 6. - uT * 2.2), v = d / E; if (v > 1.) return vec4(0.);
+  float s = v + uK * (v * v * v - v), ph = 6.2832 * (uN * s + .2 * sin(s * 11. + sd) + .11 * sin(s * 23.)) + (.35 + uSw) * sin(yy * 2.8 + s * 5. - uT * .9 * uSw * 2.), z = cos(ph), nx = sin(ph) * uA;   // 布の上の位置 s で、ひだの山と谷が決まる
+  float hem = S.y * .078 + 5. * uA * (1. - z); if (p.y < hem) return vec4(0.);
+  float st = clamp(s + uA * .8 * sin(ph) / (6.2832 * uN), 0., 1.), u = sd > 0. ? st * .5 : 1. - st * .5, ink = texture2D(tt, vec2(u, yy)).r;
+  vec3 c = mix(vec3(.86, .585, .115), vec3(.075, .085, .14), ink * .96);
+  float sh = mix(.50, .10, uA) + mix(.50, .90, uA) * pow(.5 + .5 * z, mix(.6, 1.15, uA)); c *= sh * (1. + .26 * nx * sd); c += vec3(.95, .72, .3) * .10 * pow(max(0., z), 9.) * (1. - ink * .75);
+  c *= .74 + .55 * exp(-yy * 3.2) + .05 * n2(vec2(s * 300., p.y * .35)); c *= 1. - .3 * smoothstep(.75, 1., yy);
+  float fr = p.y - hem; if (fr < 15.){ c = vec3(.97, .80, .42) * (.45 + .55 * sh) * (.72 + .28 * sin(s * uN * 70.)); if (fr > 12.) c *= .55; }
+  if (v > .985 && fr > 15.) c = mix(c, vec3(.97, .80, .42) * sh, .55);
+  return vec4(c, 1.);
+}
+void mainImage(out vec4 o, in vec2 fc){
+  float sc = uRes.y / uH; vec2 p = fc / sc, S = vec2(uRes.x / sc, uH); vec3 c;
+  vec4 a = cloth(p, 1., S); if (a.a < .5) a = cloth(p, -1., S);
+  if (a.a > .5) c = a.rgb;
+  else if (p.y < S.y * .078 + 1.){ float y = p.y / (S.y * .078); c = vec3(.105, .085, .09) * (.8 + .3 * n2(vec2(p.x * .02, p.y * .5))); c += vec3(.5, .3, .08) * .5 * smoothstep(.7, 1.05, y); }
+  else {
+    c = texture2D(ts, p / S).rgb; vec2 q = p - uC; float R = uR, hw = mix(R * .24, R, clamp((S.y - p.y) / (S.y - uC.y), 0., 1.)), cone = smoothstep(hw, hw * .74, abs(q.x)) * step(0., q.y), pool = smoothstep(1., .80, length(q / vec2(R, R * .24))), l = max(pool, cone);
+    vec4 hat = texture2D(th, (q - vec2(-60., 88. + uHy) * uCs) / (vec2(120., 70.) * uCs)); vec2 hq = (q - vec2(-60., 88. + uHy) * uCs) / (vec2(120., 70.) * uCs); if (uHa > 0. && hq.x > 0. && hq.x < 1. && hq.y > 0. && hq.y < 1.) c = mix(c, hat.rgb, hat.a * uHa);
+    c *= .10 + uL * 1.02 * l; float du = n2(vec2(p.x * .012 - uT * .1, p.y * .006 + uT * .07)); c += vec3(1., .86, .6) * uL * (q.y > 0. ? cone : pool) * (.055 + .06 * du) * (.5 + .9 * p.y / S.y);
+    float m = min(abs(p.x - S.x * uEb), abs(S.x - p.x - S.x * uEb)); c *= mix(.45, 1., smoothstep(0., 60., m));
+  }
+  o = vec4(c, 1.);
+}`, { uH:540, uE:.5, uEb:.5, uK:0, uA:.3, uN:8, uSw:.2, uL:0, uC:[0, 0], uR:150, uCs:1, uHy:200, uHa:0 }, (S) => {
+    const { T3, w, h, nar, $, $$, set } = S, D = 1.6, MIN = '"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif CJK JP",serif', tex = (c) => { const t = new T3.CanvasTexture(c); t.generateMipmaps = false; t.minFilter = T3.LinearFilter; return { value:t }; };
+    const cx = w * (nar ? .5 : .375), cy = h * (nar ? .485 : .215), cs = nar ? .78 : 1.12, R = nar ? 94 : 172;
+    S.U.tt = tex(sheet(w, h, D, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; const z = nar ? w * .455 : min(w * .43, h * .80); g.font = `900 ${z}px ${MIN}`; [...'空席'].forEach((c, i) => { g.save(); g.translate(w * (i ? .748 : .252), h * .47); g.scale(1, nar ? 2.5 : 1); g.fillText(c, 0, z * .03); g.restore(); }); }));
+    /* 舞台：床の板と、椅子。明るい時の色で描いておき、光の当たり方はシェーダーで決める */
+    S.U.ts = tex(sheet(w, h, D, (g) => { g.fillStyle = '#231d1c'; g.fillRect(0, 0, w, h); const hy = h - cy - R * .36, G = g.createLinearGradient(0, hy, 0, h); G.addColorStop(0, '#7d5637'); G.addColorStop(1, '#a87a50'); g.fillStyle = G; g.fillRect(0, hy, w, h); const vx = w * .5, vy = hy - h * .34; g.strokeStyle = 'rgba(40,18,8,.55)'; for (let i = -30; i <= 30; i++){ g.lineWidth = 1.4; g.beginPath(); const X = vx + i * w * .085; g.moveTo(lerp(vx, X, (hy - vy) / (h - vy)), hy); g.lineTo(X, h); g.stroke(); }
+      g.translate(cx, h - cy); g.scale(cs, cs); g.lineCap = 'round'; g.lineJoin = 'round'; const sh = g.createRadialGradient(0, 0, 4, 0, 0, 66); sh.addColorStop(0, 'rgba(14,4,0,.85)'); sh.addColorStop(.6, 'rgba(14,4,0,.6)'); sh.addColorStop(1, 'rgba(14,4,0,0)'); g.save(); g.scale(1, .26); g.fillStyle = sh; g.fillRect(-70, -70, 140, 140); g.restore();
+      const bar = (pts, lw, a, b) => { const path = (dx) => { g.beginPath(); g.moveTo(pts[0][0] + dx, pts[0][1]); pts.length > 2 ? g.quadraticCurveTo(pts[1][0] + dx, pts[1][1], pts[2][0] + dx, pts[2][1]) : g.lineTo(pts[1][0] + dx, pts[1][1]); }; path(0); g.strokeStyle = a; g.lineWidth = lw; g.stroke(); path(-lw * .22); g.strokeStyle = b; g.lineWidth = lw * .3; g.stroke(); };
+      bar([[-36, -92], [-41, -10]], 7, '#3a1d0e', '#5e351c'); bar([[36, -92], [41, -10]], 7, '#3a1d0e', '#5e351c'); bar([[-40, -40], [40, -40]], 4, '#3a1d0e', '#5e351c');
+      bar([[-39, -100], [-45, -160], [-46, -214]], 8, '#7a4522', '#d79a5e'); bar([[39, -100], [45, -160], [46, -214]], 8, '#7a4522', '#d79a5e'); for (const x of [-22, 0, 22]) bar([[x * .95, -102], [x * 1.05, -160], [x * 1.1, -206]], 5.5, '#6b3a1c', '#c08349');
+      g.beginPath(); g.moveTo(-53, -206); g.quadraticCurveTo(0, -222, 53, -206); g.lineTo(51, -232); g.quadraticCurveTo(0, -250, -51, -232); g.closePath(); g.fillStyle = '#8d5229'; g.fill(); g.beginPath(); g.moveTo(-50, -231); g.quadraticCurveTo(0, -249, 50, -231); g.strokeStyle = '#ffe2ae'; g.lineWidth = 4; g.stroke();
+      bar([[-46, -84], [-53, 4]], 9, '#7a4522', '#d79a5e'); bar([[46, -84], [53, 4]], 9, '#7a4522', '#d79a5e'); bar([[-49, -30], [49, -30]], 5, '#6b3a1c', '#c08349');
+      g.beginPath(); g.moveTo(-54, -90); g.lineTo(54, -90); g.lineTo(52, -76); g.quadraticCurveTo(0, -70, -52, -76); g.closePath(); g.fillStyle = '#6e3d1d'; g.fill();
+      g.beginPath(); g.moveTo(-43, -108); g.quadraticCurveTo(0, -112, 43, -108); g.quadraticCurveTo(53, -104, 57, -90); g.quadraticCurveTo(0, -83, -57, -90); g.quadraticCurveTo(-53, -104, -43, -108); g.closePath(); const T = g.createLinearGradient(0, -110, 0, -86); T.addColorStop(0, '#b87a42'); T.addColorStop(.5, '#eab87a'); T.addColorStop(1, '#dca765'); g.fillStyle = T; g.fill(); }));
+    /* 席をとると置かれる、麦わら帽子 */
+    S.U.th = tex(sheet(120, 70, 4, (g) => { g.save(); g.translate(60, 50); g.fillStyle = 'rgba(40,14,0,.45)'; g.beginPath(); g.ellipse(2, 6, 47, 8, 0, 0, TAU); g.fill(); const f = (y, rx, ry, a, b) => { const G = g.createLinearGradient(0, y - ry, 0, y + ry); G.addColorStop(0, a); G.addColorStop(1, b); g.fillStyle = G; g.beginPath(); g.ellipse(0, y, rx, ry, 0, 0, TAU); g.fill(); }; f(0, 48, 10, '#fff0c4', '#d9b06a'); const G = g.createLinearGradient(-26, 0, 26, 0); G.addColorStop(0, '#d9ad66'); G.addColorStop(.35, '#fff2cc'); G.addColorStop(1, '#b98a48'); g.fillStyle = G; g.beginPath(); g.moveTo(-27, 0); g.lineTo(-24, -28); g.quadraticCurveTo(0, -36, 24, -28); g.lineTo(27, 0); g.quadraticCurveTo(0, 7, -27, 0); g.fill(); g.fillStyle = '#1a2340'; g.beginPath(); g.moveTo(-27, 0); g.lineTo(-26, -11); g.quadraticCurveTo(0, -4, 26, -11); g.lineTo(27, 0); g.quadraticCurveTo(0, 7, -27, 0); g.fill(); f(-28.5, 23.6, 4.2, '#fff8df', '#eccd8e'); g.restore(); }));
+    set('uH', h); set('uN', nar ? 5 : 8); set('uC', cx, cy); set('uR', R); set('uCs', cs);
+    const inn = $$('.in > *'), btn = $('button'), hem = new Spring(0, .5, .3); let on = false, ht = 9; hem.x = hem.to = .5;
+    btn.onclick = () => { S.skip(); on = !on; btn.setAttribute('aria-pressed', on); btn.textContent = on ? 'とりました' : 'この席をとる'; ht = S.rm ? 9 : 0; S.redraw(); };
+    S.reset = () => { hem.x = .5; hem.v = 0; };
+    const EN = nar ? .115 : .155, M = (t) => track([[.9, 0], [1.25, .03, ease.outCubic], [3.7, 1, ease.inOutCubic]], t);
+    S.draw = (t, dt) => { const m = M(t), e = lerp(.503, EN, m), v = (M(t + .05) - M(t - .05)) * 10; if (dt){ hem.to = e; hem.step(dt); ht += dt; } else if (S.rm || t >= S.end){ hem.x = hem.to = e; hem.v = 0; }
+      set('uE', e); set('uEb', min(.503, hem.x)); set('uK', .62 * sm(.9, 1.6, t) * (1 - sm(2.6, 4, t))); set('uA', lerp(.30, 1, sm(0, .75, m))); set('uSw', .10 + .5 * clamp(v) + .35 * sm(3.4, 3.8, t) * (1 - sm(4, 5.4, t))); set('uL', sm(1.3, 1.5, t) * .35 + sm(2.4, 3.6, t) * .65);
+      const d = min(1, ht / .5), y = on ? 150 * (1 - d * d) : 0; set('uHy', y); set('uHa', on ? min(1, ht / .12) : 0);
+      inn.forEach((n, i) => { const a = pr(t, 3.7 + i * .3, .16, ease.linear); n.style.opacity = a; n.style.visibility = a > 0 ? 'visible' : 'hidden'; }); };
+  }) };
+
+Object.assign(IT.curtain, {
+  desc:'からし色の幕に、黒い明朝で「空席」と1文字ずつ大きく書いてあります。幕が左右に引かれると、字は真ん中からひだに畳まれて読めなくなり、その奥の暗い舞台で、1つだけの椅子に灯りが当たります。題字の意味が、そのまま舞台の上に置かれている、という見せ方です。最後に、公演の名前・日付・予約のボタンが順に灯ります。ボタンを押すと、椅子に帽子が1つ置かれて席がうまります。演劇・音楽会・映画祭など、始まる前の気持ちを作りたい画面に向きます。',
+  recipe:[['画面の割合', '幕は、はじめ左右50%ずつ。開くと左右15.5%ずつに残る。灯りの中心は左から37.5%'], ['文字の比', '幕の字は約408px、開いた後の題は84px、本文は15px（すべて明朝）。およそ 27：5.6：1'], ['開く時間', '0.9秒に小さく引いてから、3.7秒までかけて左右へ。真ん中のふちから先に畳む'], ['ひだ', '片側に8つ（スマホは5つ）。はじめは浅く、縮むほど深くして影を濃くする'], ['すその遅れ', '上のふちに、すそが少し遅れてついて来る。ばねは1秒に0.5回・減衰0.3'], ['灯り', '1.3秒でうすく、2.4〜3.6秒で明るく。文字は3.7秒から0.3秒おきに1行ずつ'], ['色', '幕 #dc951d、墨 #14141c、文字 #fbeed2、椅子の木（約 #b87a42）']],
+  reduce:'幕が開ききり、椅子に灯りが当たった1枚で止めます。ボタンを押すと、帽子は動かずに椅子の上に出ます。',
+  prompt:`小劇場の公演サイトの、最初の画面を作ってください。題字「空席」が書かれた幕が左右に開き、奥に、灯りの当たった椅子が1つだけ見える演出です。幕は画像を使わず、フラグメントシェーダーで描きます。
+
+・はじめの画面：からし色 #dc951d の布の幕が、画面の全部をおおう。左の幕に「空」、右の幕に「席」を、極太の明朝・墨色 #14141c で、画面の高さの約75%の大きさで書く。すそには金色の短いふさ。下の約8%は舞台のへりで、劇場の名前と「冬の公演」を小さく置く。
+・色：からし色、墨、生成り #fbeed2、椅子の木の色。赤い幕にはしない。
+・動き：0.9秒に小さく引かれ、3.7秒までかけて左右へ開く。真ん中のふちから先に畳まれ、外側があとから縮む。すそは、上より少し遅れてついて来て、止まる時に小さくゆれる。左右15.5%ずつ、幕を残す。
+・字は布に染めた物として扱う：ひだが深くなるほど字も細かく折れて、読めなくなる。字だけを消したり、動かしたりしない。
+・ひだ：片側8つ。幅は少しずつ変える。山は明るく、谷は暗く。下から足元の灯りが当たっているように、すその近くを明るくする。
+・奥の舞台：黒に近い壁と、板の床。左から37.5%の所に、背もたれのある木の椅子を1つ。1.3秒からうすく、3.6秒で真上の灯りが明るくなる。灯りの筋には、ゆっくり動くうすいほこり。
+・3.7秒から0.3秒おきに、椅子の右へ、題（84px）・1行の紹介・日付と料金・「この席をとる」のボタンを、灯りが点くように1行ずつ出す。
+・ボタンを押したら、椅子の上に麦わら帽子が落ちてきて「とりました」に変わる。もう1度押すと、もどる。
+・スマホ：字は縦に2.5倍のばして幕いっぱいに。椅子は上、文字とボタンはその下に中央そろえ。
+・動きを減らす設定では、開ききった1枚を最初から出す。
+・入れない物：紙ふぶき、金色の額ぶち、文字が下からうき上がる動き。`,
+  code:`// 幕の片側。d：外のはしからの距離、E：いまの幕の幅
+float v = d / E;                               // 見えている位置 0〜1
+float s = v + gather * (v * v * v - v);        // 布の上の位置。真ん中側を先に畳む
+float ph = 6.2832 * folds * s;                 // ひだの位相。布にくっついて動く
+float z  = cos(ph);                            // 山 +1、谷 -1
+// 題字は「布の上の位置」で読む。だから、ひだと一緒に折れる
+float ink = texture2D(title, vec2(s + depth * .8 * sin(ph) / (6.2832 * folds), y)).r;
+vec3 c = mix(mustard, black, ink);
+c *= mix(.50, .10, depth) + mix(.50, .90, depth) * pow(.5 + .5 * z, 1.15);` });
+NOTE.curtain = { verify:'劇場と公演の名前・日付・料金は架空です。幕のひだと灯りは、それらしく見えるように決めた値で、布の動きを正しく計算した物ではありません。' };
+
 const pick = (...k) => k.filter(x => IT[x]).map(x => IT[x]);
 TABS.push({ id:'hero', label:'最初の画面', icon:'▣',
   intro:'サイトを開いてからの5秒を、1つの場面として演出する見本です。どれも、<b>止まった1枚がポスターになる</b>ように組んでから動かしています。頼むときは「主役は何か」「どの動きが、どの情報を連れてくるか」「何秒で、押す所まで目が届くか」を言葉にします。店の名前・日付・値段は、すべて架空です。',
