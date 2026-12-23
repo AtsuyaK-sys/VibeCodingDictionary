@@ -272,6 +272,7 @@ const PAN = [   // 名前, 15分ごとの売れる予想（10:30〜12:00）, い
   { n:'あんパン', y:[2, 2, 2, 3, 3, 2], z:18 }, { n:'メロンパン', y:[2, 2, 3, 3, 4, 3], z:19 }];
 const MAI = 6, KAMA = 3, JI = [630, 645, 660, 675, 690, 705], HAYA = 5;   // 1枚＝6個、窯のあき、時刻の目もり、早送りの秒数
 PAN.forEach((p) => { p.f = p.y.reduce((a, b) => a + b, 0); p.s = p.y.flatMap((n, b) => Array.from({ length:n }, (_, k) => ({ b, k, n, t:630 + 15 * (b + (k + .5) / n), t0:630 + 15 * (b + k / n) }))); });
+const KAMI = 'M' + pts(Array.from({ length:96 }, (_, i) => { const a = i / 48 * PI, q = 18.6 + 1.1 * cos(a * 16); return [q * cos(a), q * sin(a)]; })) + 'Z';   // 焼き紙（ふちが波形の丸）
 const PANE = [   // 上から見たパン。中心が 0,0、半径およそ18
   () => { const r = rng(5); let d = ''; for (let i = 0; i < 26; i++){ const a = r() * 6.28, q = Math.sqrt(r()); d += `<circle cx="${N(cos(a) * q * 15)}" cy="${N(sin(a) * q * 9.500)}" r="${N(.7 + r() * .7)}"/>`; } return `<g transform="rotate(-22)"><ellipse class="k3" rx="18.500" ry="13"/><ellipse class="k2" rx="16.500" ry="10.500" cy="-1"/><g class="k1">${d}</g></g>`; },
   () => [-2, 2, -1, 1, 0].map((i) => { const a = i * 34 * PI / 180, k = abs(i); return `<g transform="translate(${N(sin(a) * 13.500)} ${N(8.500 - cos(a) * 12.500)}) rotate(${i * 34})"><ellipse class="k3" rx="${[8.6, 7, 4.8][k]}" ry="${[10.5, 9, 6.5][k]}"/><ellipse class="k1" rx="${[4.2, 3.2, 1.8][k]}" ry="${[8, 6.6, 4.4][k]}" cx="${i > 0 ? -1.5 : i < 0 ? 1.5 : 0}"/></g>`; }).join(''),
@@ -302,7 +303,7 @@ function pan(S){
   const at = (b, k) => [b * cw + (cw - yoko * bw) / 2 + (k % yoko + .5) * bw, th - (nar ? 5 : 9) - (floor(k / yoko) + .5) * bh];   // 手前（下）から積む
   const gu = PAN.map((p, i) => {   // 1つのパン ＝ 1つの g。予想のます＋「のこる」のます5つ
     const n = p.f + 6, body = PANE[i]();
-    E[i].innerHTML = `<svg viewBox="0 0 ${tw} ${th}" width="${tw}" height="${th}" aria-hidden="true"><rect class="oku" x="${N(6 * cw)}" width="${N(cw)}" height="${N(th)}"/><path class="hiru" d="M${N(6 * cw)} 0V${N(th)}"/><path class="mizo" d="${[1, 2, 3, 4, 5].map((b) => `M${N(b * cw)} ${nar ? 5 : 8}V${N(th - (nar ? 5 : 8))}`).join('')}"/>${Array.from({ length:n }, (_, s) => { const z = s < p.f, [x, y] = z ? at(p.s[s].b, p.s[s].k) : at(6, s - p.f); return `<g class="wa" transform="translate(${N(x)} ${N(y)}) scale(${N(sc * 100) / 100})">${z ? '<circle class="ana" r="15"/><path class="batu" d="M-6 -6L6 6M6 -6L-6 6"/><path class="kuzu" d="M-6 3h.1M4 -4h.1M7 5h.1M-3 -7h.1"/>' : ''}<g class="pn"><rect class="kami" x="-19" y="-19" width="38" height="38" rx="3"/>${body}<g class="nama">${body}</g></g></g>`; }).join('')}<text class="puls" x="${N(6 * cw + cw / 2)}" y="${N(nar ? 20 : 38)}"></text></svg>`;
+    E[i].innerHTML = `<svg viewBox="0 0 ${tw} ${th}" width="${tw}" height="${th}" aria-hidden="true"><rect class="oku" x="${N(6 * cw)}" width="${N(cw)}" height="${N(th)}"/><path class="hiru" d="M${N(6 * cw)} 0V${N(th)}"/><path class="mizo" d="${[1, 2, 3, 4, 5].map((b) => `M${N(b * cw)} ${nar ? 5 : 8}V${N(th - (nar ? 5 : 8))}`).join('')}"/>${Array.from({ length:n }, (_, s) => { const z = s < p.f, [x, y] = z ? at(p.s[s].b, p.s[s].k) : at(6, s - p.f); return `<g class="wa" transform="translate(${N(x)} ${N(y)}) scale(${N(sc * 100) / 100})">${z ? '<circle class="ana" r="15"/><path class="batu" d="M-6 -6L6 6M6 -6L-6 6"/><path class="kuzu" d="M-6 3h.1M4 -4h.1M7 5h.1M-3 -7h.1"/>' : ''}<g class="pn"><path class="kami" d="${KAMI}"/>${body}<g class="nama">${body}</g></g></g>`; }).join('')}<text class="puls" x="${N(6 * cw + cw / 2)}" y="${N(nar ? 20 : 38)}"></text></svg>`;
     return [...E[i].querySelectorAll('.wa')].map((g) => ({ g, pn:g.querySelector('.pn'), nama:g.querySelector('.nama') }));
   });
   const $p = (i) => { const p = PAN[i], a = p.z + D.k[i] * MAI, d = a - p.f; return { a, d, uri:d < 0 ? p.s[a].t0 : 0 }; };
@@ -385,12 +386,12 @@ const P_E = [
   ['あんパン', '丸に、つやの線と黒ごま7粒'],
   ['メロンパン', '黄色い丸に、ななめの格子'],
   ['足りないパン', '白い点線の輪。パンより少し小さい'],
-  ['追加のパン', '白い紙を敷く。前からあるパンと見分ける'],
+  ['追加のパン', 'ふちが波形の、丸い焼き紙を敷く。前からあるパンと見分ける'],
   ['窯', '丸い天井の中に、天板3枚。選んだ分だけ、6個の丸が小麦色'],
 ];
 const P_UGOKI = [
   ['追加のパン', '1個0.5秒、0.05秒ずつずらす。白い生地が右から入り、輪の上で止まってふくらみ、0.5秒で焼き色が付く'],
-  ['早送り', '90分を5秒で、同じ速さ。白い縦の線が、4つの棚の中だけを通る。時刻の札は、いちばん上の棚のふちに付く'],
+  ['早送り', '90分を5秒で、同じ速さ。白い縦の線が、4つの棚の中だけを通る。時刻の札は、いちばん上の棚の、下のふちに付く'],
   ['線が通ったます', 'パンは消えて、パンくずが残る。輪は×に替わる'],
   ['右の数', '線が輪を通るたびに「1人が買えない」「2人が…」とふえる'],
 ];
@@ -425,7 +426,7 @@ IT.pan = XS.item({
       uses:[['color-typography/theory', '60:30:10の法則', '広い茶、次に黒、少しの小麦色。少ないから、札とボタンが目に入ります。', '.go'],
         ['dataviz/rules', '注釈（アノテーション）', '売り切れる時刻を、パンの切れた所に直接書きました。', '.fuda']] },
     { id:'art', now:'棚に、本物のパンが並んだ。数えると、そのまま残りの数。', facts:P_E,
-      ask:'グラフではなく、[[パンの並んだ棚]]を見ている気持ちになる絵にします。[[4種類のパン]]は、真上から見た形と模様で見分けられるように描き分けてください。ますの下の段から積みます。足りない分は、パンの大きさの白い点線の輪で、ここに無いと分かるようにします。追加で焼く分は、下に白い紙を敷いて、前からあるパンと見分けます。下の帯には、天板が3枚入る窯を描きます。',
+      ask:'グラフではなく、[[パンの並んだ棚]]を見ている気持ちになる絵にします。[[4種類のパン]]は、真上から見た形と模様で見分けられるように描き分けてください。ますの下の段から積みます。足りない分は、パンの大きさの白い点線の輪で、ここに無いと分かるようにします。追加で焼く分は、下に丸い焼き紙を敷いて、前からあるパンと見分けます。下の帯には、天板が3枚入る窯を描きます。',
       mine:'絵の1つ＝本当の1個。「1つで10個分」のような約束を作らない。',
       uses:[['motion-design/data', '360円の食パンを、お金の行き先で切り分ける', '借りたのは、棒グラフに直さず、食パンそのものを切って量を見せていた所。ここでは、残りの数だけパンを並べました。', '.pn']] },
     { id:'move', now:'生地が輪にはまって焼き上がる。早送りで、昼までを試せる。', facts:P_UGOKI, at:'.tana li:first-child', show:(S) => S.play(),
@@ -506,7 +507,7 @@ const ankHTML = `
     <p class="bun" data-box>
       <span class="ku"><label class="w g"><select aria-label="だれの">${GA.map((t, i) => `<option value="${i}">${t}</option>`).join('')}</select><output aria-hidden="true"></output></label>の</span><span class="ku"><label class="w i"><select aria-label="どのくらいの人が">${II.map((t, i) => `<option value="${i}">${t.t || '人数で言う'}</option>`).join('')}</select><output aria-hidden="true"></output></label>が<i class="ten">、</i></span><span class="ku no" hidden>えらんだのは、</span><span class="ku"><label class="w f"><select aria-label="何を">${KY.map((t, i) => `<option value="${i}">${t}</option>`).join('')}</select><output aria-hidden="true"></output></label><i class="wo">を</i></span><span class="ku era">えらんだ。</span></p>
     <div class="han"><div class="pen" data-pic="印" aria-hidden="true"><svg viewBox="0 0 60 60" width="60" height="60"><path class="maru" d="M31 9C15 8 8 20 9 32C10 45 22 52 34 50C47 48 53 37 50 25C47 13 35 7 24 11"/><path class="maru" d="M31 19C22 19 18 25 19 32C20 39 26 42 33 40C40 38 42 32 40 26C38 21 34 19 29 20"/><path class="nami" d="M6 32Q11 20 17 31T29 31T41 31T54 28"/></svg></div><p><output></output></p></div>
-    <div class="yama"><div class="e" data-pic="312人"><canvas aria-hidden="true"></canvas></div><div class="fu">${KY.map((t) => `<p><b>${t}</b><output></output></p>`).join('')}</div><div class="sen" aria-hidden="true"><output></output></div></div>
+    <div class="yama"><div class="e" data-pic="312人"><canvas aria-hidden="true"></canvas></div><div class="fu">${KY.map((t) => `<p><b>${t.replace('ツポ', 'ツ<wbr>ポ')}</b><output></output></p>`).join('')}</div><div class="sen" aria-hidden="true"><svg><path/></svg><output></output></div></div>
     <div class="kime" data-box><p class="rei"><span><i class="g1" data-pic="丸"></i>低学年</span><span><i class="g2" data-pic="四角"></i>中学年</span><span><i class="g3" data-pic="三角"></i>高学年</span><span>輪郭だけ＝文に入らない人</span></p><div class="osu"><button type="submit" class="go">この1文に決める</button><p class="err" hidden><output></output></p></div></div>
     <div class="ato" hidden tabindex="-1"><p class="ok">この1文を、だよりにのせます。</p><blockquote></blockquote><p class="chu"></p><button type="button" class="back">文を直す</button></div>
   </form>
@@ -516,18 +517,20 @@ function anketo(S){
   font('BIZ+UDPGothic:wght@400;700');
   const { $, $$, w, nar, data } = S, D = data.k ? data : Object.assign(data, { k:1, g:0, i:1, f:1, sent:false });
   const W = nar ? w - 20 : floor(w * .5) - 20, cw = W / 5, YOKO = nar ? 5 : 8, P0 = nar ? W / 33 : min(cw / 8.8, 14), SUKI = nar ? 5 : 8;   // P0＝1人の間かく。スマホは横向きの帯、縦に5人
-  const UE = nar ? 0 : 20 * P0 + 30, OBI = 50, SITA = nar ? 0 : 11 * P0 + 6, GY = 5 * P0 + 34, UM = nar ? 20 : 0, H = nar ? UM + GY * 5 - 8 : UE + OBI + SITA;
+  const semai = !nar && cw < 84, UE = nar ? 0 : 20 * P0 + 30, OBI = semai ? 64 : 50, SITA = nar ? 0 : 11 * P0 + 6, GY = 5 * P0 + 34, UM = nar ? 20 : 0, H = nar ? UM + GY * 5 - 8 : UE + OBI + SITA;
   const cv = $('canvas'), cx = cv.getContext('2d'), DPR = min(2, window.devicePixelRatio || 1), SE = $$('select'), LA = $$('.w output'), FU = $$('.fu p'), sen = $('.sen');
-  cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px'; $('.yama').style.height = H + 'px'; $('.yama').style.width = W + 'px';
+  cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px'; $('.yama').style.height = H + 'px'; $('.yama').style.width = W + 'px'; $('.yama').classList.toggle('semai', semai);
+  if (nar) $('.han').after($('.err'));   // スマホでは、知らせを文のそばに出す
   const narabi = () => KY.map((_, f) => f).sort((a, b) => kazu(D.g, b) - kazu(D.g, a) || a - b);
-  // くらべる線は、段と段の間に引く。線の下に入るのは、こえない人数（m人）まで。m人目より後の人は、線の上から積み直す。だから、線の上に人がいる時だけ「こえた」になる
-  const sakai = () => { const r = II[D.i].r; if (!r) return { m:Infinity, d:0 }; const m = floor(zen(D.g) * r + 1e-9); return { m, d:ceil(m / YOKO) }; };
+  const naraberu = () => nar ? [D.f, ...narabi().filter((f) => f !== D.f)] : narabi();   // スマホでは、文に出ている食べ物の帯を、いちばん上に
+  // くらべる線は、人と人の間に引く。線の下に入るのは、こえない人数（m人）まで。m人目より後の人は、線の上へ少しはなす。だから、線の上に人がいる時だけ「こえた」になる
+  const sakai = () => { const r = II[D.i].r; if (!r) return { m:Infinity, d:0, a:0 }; const m = floor(zen(D.g) * r + 1e-9); return { m, d:ceil(m / YOKO), a:m % YOKO }; }, YORI = .22 * P0;
   // 1人ずつの行き先。文に入る人は根もとの上（スマホは左）、入らない人は根もとの下（スマホは右のはし）
   function saki(){
-    const { m, d } = sakai(), jun = narabi(), nIn = [0, 0, 0, 0, 0], nOut = [0, 0, 0, 0, 0];
-    return HITO.map((h) => { const c = jun.indexOf(h.f), uchi = !D.g || h.g === D.g - 1, n0 = uchi ? nIn[h.f]++ : nOut[h.f]++, koe = uchi && n0 >= m, n = koe ? n0 - m : n0, a = n % YOKO, b = floor(n / YOKO) + (koe ? d : 0), s = koe ? SUKI : 0;
-      if (nar) return { x:uchi ? (b + .5) * P0 + s : W - (b + .5) * P0, y:UM + c * GY + 24 + (a + .5) * P0, u:uchi ? 1 : 0 };
-      const x0 = c * cw + (cw - YOKO * P0) / 2; return { x:x0 + (a + .5) * P0, y:uchi ? UE - (b + .5) * P0 - 2 - s : UE + OBI + (b + .5) * P0 + 2, u:uchi ? 1 : 0 }; });
+    const { m } = sakai(), jun = naraberu(), nIn = [0, 0, 0, 0, 0], nOut = [0, 0, 0, 0, 0];
+    return HITO.map((h) => { const c = jun.indexOf(h.f), uchi = !D.g || h.g === D.g - 1, n = uchi ? nIn[h.f]++ : nOut[h.f]++, koe = uchi && n >= m, a = n % YOKO, b = floor(n / YOKO), s = koe ? SUKI : 0, t = koe ? YORI : 0;
+      if (nar) return { x:uchi ? (b + .5) * P0 + s : W - (b + .5) * P0, y:UM + c * GY + 24 + (a + .5) * P0 + t, u:uchi ? 1 : 0 };
+      const x0 = c * cw + (cw - YOKO * P0) / 2; return { x:x0 + (a + .5) * P0 + t, y:uchi ? UE - (b + .5) * P0 - 2 - s : UE + OBI + (b + .5) * P0 + 2, u:uchi ? 1 : 0 }; });
   }
   let now = saki();
   function kaku(L){
@@ -535,6 +538,12 @@ function anketo(S){
     L.forEach((p, i) => { const g = HITO[i].g; cx.beginPath();
       if (g === 0) cx.arc(p.x, p.y, r, 0, PI * 2); else if (g === 1) cx.rect(p.x - r * .9, p.y - r * .9, r * 1.8, r * 1.8); else { cx.moveTo(p.x, p.y - r * 1.05); cx.lineTo(p.x + r * 1.1, p.y + r * .9); cx.lineTo(p.x - r * 1.1, p.y + r * .9); cx.closePath(); }
       if (p.u > .5){ cx.fillStyle = GIRO[g]; cx.fill(); } else { cx.strokeStyle = '#9aa3ad'; cx.lineWidth = nar ? .8 : 1.1; cx.stroke(); } });
+  }
+  // 線の形。まっすぐ引き、人がこえた山の所だけ、段のとちゅうで1段下げる（山が2つに割れて見えないように）
+  function senPath(){
+    const { m, d, a } = sakai(); let s = 'M0 0';
+    naraberu().forEach((f, c) => { if (!a || kazu(D.g, f) <= m) return; const o = nar ? UM + c * GY + 24 : c * cw + (cw - YOKO * P0) / 2, p = N(o + a * P0 + YORI / 2), q = N(o + (YOKO + .4) * P0); s += nar ? `V${p}H${N(-P0)}V${q}H0` : `H${p}V${N(P0)}H${q}V0`; });
+    return s + (nar ? 'V' + H : 'H' + W);
   }
   const hon = (v) => v.toFixed(1).replace('.0', '');   // 156.0 は 156 と書く
   /* その文は、本当か */
@@ -548,12 +557,12 @@ function anketo(S){
   const kotoba = () => [GA[D.g], II[D.i].t || kazu(D.g, D.f) + '人', KY[D.f]], bun = () => { const [a, b, c] = kotoba(); return D.i ? `${a}の${b}が、${c}をえらんだ。` : `${a}の${b}がえらんだのは、${c}。`; };
   function paint(){
     [D.g, D.i, D.f].forEach((v, i) => { SE[i].value = v; SE[i].disabled = D.sent; }); kotoba().forEach((t, i) => { LA[i].textContent = t; });
-    const [ok, t, m] = miru(), jun = narabi(), o = II[D.i], n = zen(D.g); S.root.dataset.ok = ok ? '1' : '0'; S.root.dataset.g = D.g;
+    const [ok, t, m] = miru(), jun = naraberu(), o = II[D.i], n = zen(D.g); S.root.dataset.ok = ok ? '1' : '0'; S.root.dataset.g = D.g;
     // 「いちばん多くの人が、カレーをえらんだ」は「大部分の人」と読めるので、この時だけ「えらんだのは、カレー。」の形にする
     $('.no').hidden = !!D.i; $('.era').hidden = !D.i; $('.ten').hidden = !D.i; $('.wo').textContent = D.i ? 'を' : '。'; $('.w.i').classList.toggle('nami1', !!D.i); $('.w.f').classList.toggle('nami1', !D.i);
     $('.han output').innerHTML = `<b>${t}</b>${m.split('。').filter(Boolean).map((x) => `<span>${x}。</span>`).join('')}`;
     FU.forEach((p, f) => { const c = jun.indexOf(f); p.style.transform = nar ? `translate(0,${N(UM + c * GY)}px)` : `translate(${N(c * cw)}px,${N(UE)}px)`; p.style.width = (nar ? W : cw) + 'px'; p.classList.toggle('on', f === D.f); p.querySelector('output').textContent = kazu(D.g, f) + '人'; });
-    sen.hidden = !o.r; if (o.r){ const q = sakai().d * P0 + SUKI / 2; sen.style.transform = nar ? `translateX(${N(q - 1)}px)` : `translateY(${N(UE - q - 3)}px)`; sen.firstChild.textContent = `${o.na}の線 ${hon(n * o.r)}人`; sen.classList.toggle('hidari', nar && q > W / 2); }
+    sen.hidden = !o.r; if (o.r){ const q = sakai().d * P0 + SUKI / 2; sen.style.transform = nar ? `translateX(${N(q)}px)` : `translateY(${N(UE - q - 2)}px)`; $('.sen path').setAttribute('d', senPath()); sen.lastChild.textContent = `${o.na}の線 ${hon(n * o.r)}人`; sen.classList.toggle('hidari', nar && q > W / 2); }
     $('.kime').hidden = D.sent; $('.ato').hidden = !D.sent;
   }
   /* 動き：外れた人が線の下へ歩いて出て、残った人がすき間をつめ、山が多い順に入れかわる */
@@ -565,9 +574,9 @@ function anketo(S){
   }
   const kaeru = (o) => { S.root.classList.add('ugoki'); Object.assign(D, o); $('.err').hidden = true; paint(); ugoku(); const [, t, m] = miru(); S.say(bun() + t + m); };
   SE.forEach((s, i) => S.on(s, 'change', () => kaeru({ [['g', 'i', 'f'][i]]:+s.value })));
-  const check = () => { const [ok, , m] = miru(); $('.err').hidden = ok; if (!ok) $('.err output').textContent = `この文は、のせられません。${m}学年か、言い方をかえてください。`; return ok; };
+  const check = () => { const [ok, , m] = miru(); $('.err').hidden = ok; if (!ok) $('.err output').textContent = `この文は、のせられません。${m}${D.i ? '学年か、言い方を' : '食べ物を、'}かえてください。`; return ok; };
   const okuru = () => { D.sent = true; $('blockquote').textContent = bun(); $('.chu').textContent = `${GA[D.g]}${zen(D.g)}人のうち${kazu(D.g, D.f)}人。5つから1つをえらぶアンケート。`; paint(); };
-  S.on('form', 'submit', (e) => { e.preventDefault(); if (!S.has('done')){ VD.toast('決めた後の画面は、段階6で足します'); return; } if (!check()){ topOf(S, '.err'); return; } okuru(); $('.ato').focus({ preventScroll:true }); topOf(S, '.ato'); });
+  S.on('form', 'submit', (e) => { e.preventDefault(); if (!S.has('done')){ VD.toast('決めた後の画面は、段階6で足します'); return; } if (!check()){ if (nar) SE[D.i ? 1 : 2].focus({ preventScroll:true }); topOf(S, nar ? '.bun' : '.err'); return; } okuru(); $('.ato').focus({ preventScroll:true }); topOf(S, '.ato'); });
   S.on('.back', 'click', () => { D.sent = false; paint(); $('.go').focus({ preventScroll:true }); });
   const reset = () => { S.root.classList.remove('ugoki'); if (stop) stop(); stop = null; Object.assign(D, { g:0, i:1, f:1, sent:false }); $('.err').hidden = true; paint(); now = saki(); kaku(now); };
   S.reset = reset; S.play = () => { reset(); kaeru({ g:1 }); }; S.kou = () => { reset(); kaeru({ g:3, i:0, f:0 }); }; S.check = () => { reset(); check(); }; S.rec = () => { reset(); kaeru({ g:1 }); if (stop) stop(); stop = null; now = saki(); kaku(now); okuru(); };
@@ -577,21 +586,21 @@ function anketo(S){
 const A_NERAI = '[[アンケートの結果]]を伝える大きな1文を、そのまま操作にします。「[[低学年]]の、[[半分をこえる人]]が、[[カレー]]をえらんだ。」の、下線の言葉を替えると、下の人数が動き、その文が本当に言えるかどうかを返します。';
 const A_NAKA = [
   ['上', '「給食アンケートから、1文つくる」、右に「[[みさき台小学校　312人が、5つから1つずつ]]」'],
-  ['文', '「［だれ］の［どのくらいの人］が、［何］をえらんだ。」はじめは「全校の半分をこえる人が、カレーをえらんだ。」（言いすぎの文）。いちばん多くの人の時だけ、「全校のいちばん多くの人がえらんだのは、カレー。」の形に替える（大部分の人、と読まれないため）'],
+  ['文', 'はじめは「［全校］の［半分をこえる人］が、［カレー］をえらんだ。」。いちばん多くの人の時だけ、「…えらんだのは、カレー。」の形（大部分の人、と読まれないため）'],
   ['だれ', '全校・低学年・中学年・高学年'],
-  ['どのくらいの人', 'いちばん多くの人・半分をこえる人・3割をこえる人・1割より少ない人・いまの人数（例「54人」。いつでも本当になる）'],
+  ['どのくらいの人', 'いちばん多くの人・半分をこえる人・3割をこえる人・1割より少ない人・人数で言う（文には「54人」と出る。いつでも本当）'],
   ['えらんだ人数（低・中・高学年）', ['[[揚げパン　17・30・47人]]', '[[カレー　54・33・18人]]', '[[からあげ　16・28・21人]]', '[[フルーツポンチ　10・6・4人]]', '[[ソフト麺　5・9・14人]]']],
-  ['判定', '合えば「言えます。」。半分・3割に足りない時は「言いすぎです。」。いちばんでない時と、1割より多い時は「ちがいます。」'],
-  ['理由の文', ['[[半分・3割　「全校312人のうち105人（33.7%）。半分（156人）には、とどきません。」、合えば「半分（51人）を、こえています。」]]', '[[いちばん　「5つの中で、いちばん多い数です。」、ちがえば「いちばん多いのは、揚げパンの47人。カレーは、18人です。」]]', '[[1割　「1割（31.2人）より、少ない数です。」、ちがえば「多い数です。」]]', '[[人数　「人数を、そのまま言っています。」]]']],
+  ['判定', '合えば「言えます。」。半分・3割に足りなければ「言いすぎです。」。いちばんでない時と、1割より多い時は「ちがいます。」'],
+  ['理由の文', ['[[はじめに「低学年102人のうち54人（52.9%）。」、その後に続ける]]', '[[半分・3割　「半分（51人）を、こえています。」か「半分（156人）には、とどきません。」]]', '[[いちばん　「5つの中で、いちばん多い数です。」。ちがえば、はじめから「いちばん多いのは、揚げパンの47人。カレーは、18人です。」]]', '[[1割　「1割（31.2人）より、少ない数です。」か「多い数です。」]]', '[[人数　「人数を、そのまま言っています。」]]']],
   ['山', '8人ずつ積んだ山を、横に5つ。多い順。山の根もとに名前と人数。文に入らない人は、根もとの下に'],
-  ['置き方', '左に、文・判定・ボタン「この1文に決める」・形の見本。右の半分に、山。1画面で全部見える高さ'],
+  ['置き方', '左に、文・判定・ボタン「この1文に決める」・形の見本「低学年　中学年　高学年　輪郭だけ＝文に入らない人」。右の半分に、山'],
   ['いちばん下', '「学校も人数も、架空です。1人を1つの形で、312人をぜんぶ描いています。」'],
-  ['スマホ', '上から、文（4行）・判定・山・ボタンの順。山は横にたおし、縦5人ずつの帯を5段。くらべる線は縦に1本、全部の帯に通す。文に入らない人は、右のはしに'],
+  ['スマホ', '文・判定・山・ボタンの順。山は横にたおし、縦5人の帯を5段。文に出ている食べ物の帯がいちばん上で、残りは多い順。くらべる線は縦に、全部の帯に通す。文に入らない人は、右のはし'],
 ];
 const A_MOJI = [
-  ['文', 'BIZ UDPGothic 太字、画面の幅の5%で60pxまで（スマホ29px）。4行に分ける。替えられる言葉は、6pxの下線（スマホ4px）と小さな▼'],
+  ['文', 'BIZ UDPGothic 太字、58pxまで（スマホ29px）で、「1割より少ない人が、」が左の半分（スマホは画面）に入る大きさ。4行。替えられる言葉は、6pxの下線（スマホ4px）と小さな▼'],
   ['判定', '太字26px（スマホ20px）。理由は16px（スマホ14px）'],
-  ['山の人数', '太字20px（スマホ15px）。名前は12.5px（スマホ14px）'],
+  ['山の人数', '太字20px（スマホ15px）。名前は12.5px（スマホ14px）。列が84pxよりせまければ「フルーツポンチ」は2行'],
   ['主ボタン', '太字20px'],
 ];
 const A_IRO = [
@@ -601,31 +610,31 @@ const A_IRO = [
 ];
 const A_E = [
   ['1人', '低学年は丸、中学年は四角、高学年は三角。間かくは14pxまで（スマホは幅の33分の1）'],
-  ['文に入らない人', '同じ形の、灰色 #9aa3ad の輪郭だけ'],
-  ['積み方', '下から低・中・高学年の順。しぼっても、1人の大きさは変えない'],
-  ['くらべる線', '赤い点線1本と、札「半分の線 156人」。いまの人数の半分・3割・1割で計算し直す。いちばん多くの人と、人数の時は、線を出さない'],
-  ['線と人', '線の下に積むのは、線の人数まで（31.8人なら31人）。こえた人は、線の上の段から積み直す。段のとちゅうに線を引かない'],
-  ['赤ペンの印', '言える時は二重丸。言えない時は波線で、文の中のまちがった言葉（言い方。いちばんでない時は食べ物）の下にも同じ波線'],
+  ['文に入らない人', '灰色 #9aa3ad の輪郭だけ'],
+  ['積み方', '下から低・中・高学年の順'],
+  ['くらべる線', '赤い点線1本と、札「半分の線 156人」。いまの人数で計算し直す。いちばんと人数の時は、線なし'],
+  ['線と人', '線の下は、線の人数まで（31.8人なら31人）。こえた人は、線の上へ8pxはなす。段のとちゅうでこえた山の所だけ、線を1段下げる'],
+  ['赤ペンの印', '60px（スマホ44px）。言える時は二重丸。言えない時は波線で、文の中のまちがった言葉（言い方。いちばんでない時は食べ物）の下にも同じ波線'],
 ];
 const A_UGOKI = [
-  ['出る人', '先に動く。線の下へ出ながら、輪郭だけになる'],
+  ['出る人', '先に動く。根もとの下へ出ながら、輪郭だけに'],
   ['残る人', '0.32秒おくれて、すき間をつめる。山ごと、多い順に入れかわる'],
   ['1人の動き', '1.2秒まで。0.022秒ずつずらし、横へ動く人は6pxだけはねる'],
   ['名前と線', '名前は0.9秒、線は0.7秒で、新しい場所へ'],
   ['二重丸', '人が止まるころ、外、内の順に、0.5秒ずつで書く'],
 ];
 const A_SIAGE = [
-  ['言えない文で決めた時', '「この文は、のせられません。全校312人のうち105人（33.7%）。半分（156人）には、とどきません。学年か、言い方をかえてください。」'],
+  ['言えない文で決めた時', '「この文は、のせられません。」、理由の文、「学年か、言い方をかえてください。」（いちばんでない時は「食べ物を、かえてください。」）。スマホでは、判定のすぐ下に出し、文まで送る'],
   ['決めた後', '黒い地に「この1文を、だよりにのせます。」、作った1文、「低学年102人のうち54人。5つから1つをえらぶアンケート。」、ボタン「文を直す」'],
-  ['決めた後の文', '▼を消し、替えられなくする'],
-  ['キー操作', '下線の言葉は、本物の選択欄。Tab で移り、矢印で替える'],
+  ['決めた後の文', '▼と下線を消し、替えられなくする'],
+  ['キー操作', '本物の選択欄なので、Tab と矢印で使える'],
 ];
 IT.anketo = XS.item({
   cls:'mx-x-data-anketo', name:'給食アンケート：1文の言葉を替えると、312人が動いて、本当に言えるかが分かる', en:'One True Sentence',
   head:['給食アンケートの1文', '学年と言い方をえらび、本当に言える1文を決める'],
-  kata:['伝えたい[[1文]]を、画面でいちばん大きく置く。その中の[[言葉]]を、そのまま選択欄にする。', '[[答えた人]]を1人1つの形で全部描き、積んで山にする。しぼっても消さず、文に入らない人は山の外へ出す。', '[[言い方]]ごとに決まりを1つ持つ。その決まりの線を山に引き、こえた人だけが線の上に出るように積む。', '言えない文は、[[くらべた2つの数（105人と156人）]]を見せて返す。いつでも本当になる[[言い方]]も1つ用意する。'],
+  kata:['伝えたい[[1文]]を、画面でいちばん大きく置く。その中の[[言葉]]を、そのまま選択欄にする。', '[[答えた人]]を1人1つの形で全部描き、積んで山にする。しぼっても消さず、文に入らない人は山の外へ出す。', '[[言い方]]ごとに決まりを1つ持つ。その決まりの線を山に引き、こえた人だけが線の上に出るように積む（「より少ない」の言い方は逆で、線の上に人が出たら言えない）。', '言えない文は、[[くらべた2つの数（105人と156人）]]を見せて返す。いつでも本当になる[[言い方]]も1つ用意する。'],
   tags:['アンケート', '割合', '文', 'しぼりこみ'],
-  desc:'小学校の給食アンケートから、だよりにのせる1文を作る画面です。大きな文の、下線の言葉が選択欄になっています。はじめの「全校の半分をこえる人が、カレーをえらんだ。」には、赤ペンの波線と「言いすぎです」。「低学年」に替えると、ほかの学年の人が線の下へ出て、残った54人のうち3人が半分の線の上へ出て、二重丸が付きます。本当に言える文だけを、決められます。',
+  desc:'小学校の給食アンケートから、だよりにのせる1文を作る画面です。大きな文の、下線の言葉が選択欄になっています。はじめの「全校の半分をこえる人が、カレーをえらんだ。」には、赤ペンの波線と「言いすぎです」。「低学年」に替えると、ほかの学年の人が山の下へ出て、残った54人のうち3人が半分の線の上へ出て、二重丸が付きます。本当に言える文だけを、決められます。',
   html:ankHTML, build:anketo,
   steps:[
     { id:'frame', now:'グラフの前に、言いたい1文を置いた。その言葉が操作になる。', facts:A_NAKA,
@@ -635,7 +644,7 @@ IT.anketo = XS.item({
         ['ui-components/input', 'セレクト（プルダウン）', '下線の言葉は、本物の選択欄を重ねた物。キーでも、スマホの選ぶ画面でも使えます。', '.w']] },
     { id:'type', now:'文が画面の主役。ほかの文字は、その半分より小さく。', facts:A_MOJI,
       ask:'先生が、[[だよりの見出し]]を書いているような画面にします。1文だけを、とても大きな太い字で置き、ほかの文字はずっと小さくします。替えられる言葉には、太い下線と小さな▼を付け、押せると分かるようにしてください。書体は、子どもの配布物でも読みまちがえにくい BIZ UDPGothic の1つだけ。',
-      mine:'大きい字＝読む人に残したい1文。スマホでは、言葉のまとまりごとに行を分ける。',
+      mine:'大きい字＝読む人に残したい1文。',
       uses:[['color-typography/jpfont', 'BIZ UDPGothic', '形の似た字を見分けやすい書体です。題名から数まで、1つで通しました。', '.bun']] },
     { id:'color', now:'学年の3色と、赤ペン。色ごとに、役目は1つだけ。', facts:A_IRO,
       ask:'白い紙に、[[3色の学年]]と先生の赤ペンだけがある画面にします。緑・橙・紺は学年を表す時だけ、赤は「言えるか、言えないか」を知らせる時だけに使います。文の中の[[学年]]の言葉も、同じ色に替えてください。文字と主ボタンは、ほぼ黒。いま文に出ている食べ物は、山の根もとの名前を、黒い地に白い字にして示します。',
@@ -645,8 +654,8 @@ IT.anketo = XS.item({
       ask:'割合の向こうに、[[1人ずつの子ども]]がいると感じられる絵にします。棒グラフにせず、312人を1人1つの形で全部描いてください。学年は色だけでなく、丸・四角・三角でも分けます。くらべる所には赤い点線を1本引き、[[線をこえた人だけ]]が、その上に出るように積みます。判定には赤ペンの印を付け、言えない時は、文の中のまちがっている言葉の下に波線を引いてください。',
       mine:'数が多い時（千人をこえる時）は、1つを10人にして、そう書く。',
       uses:[['dataviz/choose', '実数と割合', '割合だけでは、何人の話かが消えます。人数を形で、割合を線で、いっしょに見せました。', '.yama']] },
-    { id:'move', now:'外れた人が線の下へ出て、残った人がすき間をつめる。', facts:A_UGOKI, at:'.bun', show:(S) => S.play(),
-      ask:'しぼった時に、[[人が消えたのではなく、分かれた]]と分かる動きにします。言葉を替えると、まず文に入らない人が線の下へ出て、輪郭だけになります。少しおくれて、残った人がすき間をつめ、山が多い順に入れかわります。くらべる線も、新しい人数の高さへ動かしてください。みんなが止まるころに、赤ペンの二重丸を書きます。',
+    { id:'move', now:'外れた人が山の下へ出て、残った人がすき間をつめる。', facts:A_UGOKI, at:'.bun', show:(S) => S.play(),
+      ask:'しぼった時に、[[人が消えたのではなく、分かれた]]と分かる動きにします。言葉を替えると、まず文に入らない人が山の根もとの下へ出て、輪郭だけになります。少しおくれて、残った人がすき間をつめ、山が多い順に入れかわります。くらべる線も、新しい人数の高さへ動かしてください。みんなが止まるころに、赤ペンの二重丸を書きます。',
       mine:'出る物が先、つめる物が後。同時に動かすと、だれが外れたのか分からない。',
       tries:[['低学年にしぼる', (S) => S.play()], ['高学年のいちばんを見る', (S) => S.kou()]],
       uses:[['motion-design/layout', '36個のボタンに質問すると、並びかわって答えになる', '全部を見せたまま、並びかえで答える考えを使いました。', '.yama'],
@@ -661,14 +670,14 @@ IT.anketo = XS.item({
   ],
   fixes:[
     ['左に絞りこみの欄、右に丸いグラフが並び、何が言えるのか分からない。', '絞りこみの欄と丸いグラフをなくしてください。「[[低学年]]の[[半分をこえる人]]が、[[カレー]]をえらんだ。」の1文を画面でいちばん大きく置き、その3つの言葉を選択欄にします。グラフは、文の右に証拠として置いてください。'],
-    ['学年を替えると、グラフがぱっと入れかわり、ほかの人がどこへ行ったのか分からない。', '人を消さないでください。文に入らない人は、先に線の下へ出し、輪郭だけで残します。0.32秒おくれて、残った人がすき間をつめ、山を多い順に並べかえてください。'],
+    ['学年を替えると、グラフがぱっと入れかわり、ほかの人がどこへ行ったのか分からない。', '人を消さないでください。文に入らない人は、先に山の下へ出し、輪郭だけで残します。0.32秒おくれて、残った人がすき間をつめ、山を多い順に並べかえてください。'],
   ],
   recipe:[['1人の間かく', '14pxまで。8人で1段'], ['くらべる線', '半分・3割・1割。いまの人数で計算し直す'], ['動き', '出る人が先、残る人は0.32秒おくれ。1.2秒まで'], ['色', '緑 #0f8a4b、橙 #f07f00、紺 #1b3f95、赤 #d3122a'], ['書体', 'BIZ UDPGothic だけ。文は60px']],
   reduce:'人・名前・線は、新しい場所へすぐ替わります。赤ペンの印も、はじめから書いてあります。',
   prompt:`${A_NERAI}本当に言える1文を決めて、[[学校のだより（架空）]]にのせるための画面です。HTML・CSS・JavaScript だけの1ページで、外部の画像は使いません。
 ・組み方：左に、画面でいちばん大きな1文と、判定、主ボタン。右に、312人の山を多い順に5つ。1画面で全部見せる。スマホでは、文、判定、山、主ボタンの順に縦へ。
 ・見せ方：1人は1つの形。学年は、色と形（丸・四角・三角）で分ける。くらべる線は1本だけで、こえた人だけが線の上に出る。
-・動き：文に入らない人が、先に線の下へ出て輪郭だけになる。おくれて、残った人がすき間をつめ、山が並びかわる。
+・動き：文に入らない人が、先に山の下へ出て輪郭だけになる。おくれて、残った人がすき間をつめ、山が並びかわる。
 ・終わり方：言えない文では決められない。理由の数と、替える所を出す。決めたら、1文に「何人のうち何人」をそえた控えに替える。
 ・入れない物：丸いグラフ、数字のカード、左の絞りこみ欄、色だけの区別。
 【中身】
@@ -735,8 +744,8 @@ const ropHTML = `
 function ropeway(S){
   font('Saira:wght@600;800');
   const { $, $$, w, nar, data } = S, D = data.k ? data : Object.assign(data, { k:1, t:HAJIME, hoso:false, sent:'', iku:0 });
-  const H = nar ? 290 : 340, YS = nar ? 7 : 8.6, MW = nar ? 13.500 : 24, NX = w * (nar ? .66 : .77), y = (v) => H - v * YS, sc = nar ? .62 : 1;
-  const ro = (x, oku) => { const u = x / w; return lerp(nar ? 50 : 84, nar ? 30 : 44, u) + (nar ? 12 : 22) * 4 * u * (1 - u) * .5 + (oku ? (nar ? -8 : -14) : nar ? 10 : 14); };   // ロープの高さ（まん中が少したるむ）。手前と奥の2本で、奥が上
+  const H = nar ? 290 : 340, YS = nar ? 7 : 7.6, MW = nar ? 13.500 : 24, NX = w * (nar ? .66 : .77), y = (v) => H - v * YS, sc = nar ? .62 : 1;
+  const ro = (x, oku) => { const u = x / w; return lerp(nar ? 50 : 84, nar ? 30 : 44, u) + (nar ? 12 : 22) * 4 * u * (1 - u) * .5 + (oku ? (nar ? -8 : -14) : nar ? 10 : 8); };   // ロープの高さ（まん中が少したるむ）。手前と奥の2本で、奥が上
   const HX = w * .5, HY = ro(HX, 1) - (nar ? 6 : 10), sl = nar ? 9 : 15;
   $('.kei').style.height = H + 'px';
   const rop = [0, 1].map((o) => 'M' + pts(Array.from({ length:25 }, (_, i) => [w * i / 24, ro(w * i / 24, o)])));
@@ -761,7 +770,7 @@ function ropeway(S){
     const n = keika(t), x0 = NX - (t - floor(t) + n - 1) * MW - MW / 2, g = q('.yg'); g.setAttribute('x', N(max(0, x0))); g.setAttribute('width', N(n ? NX - max(0, x0) : 0));
     let h = n ? `<span class="tuz" style="right:${N(w - NX + 8)}px">弱い風が ${n}分</span>` : '';
     for (let m = i0; m <= t; m++) if ((T0 + m) % 5 === 0){ const x = NX - (t - m) * MW; if (x > 16 && x < NX - (nar ? 12 : 14)) h += `<span class="tk" style="left:${N(x)}px">${jikoku(T0 + m)}</span>`; }
-    const mx = NX - (t - TOMARI) * MW, mi = q('.mine'); mi.setAttribute('transform', `translate(${N(mx)} ${N(y(KAZE[TOMARI]) - 3)})`); const mie = mx > (nar ? 30 : 40) && D.sent !== 'go'; mi.style.display = mie ? '' : 'none'; if (mie) h += `<span class="tm" style="left:${N(mx)}px;top:${N(y(KAZE[TOMARI]) - (nar ? 27 : 34))}px">14:20 停止</span>`; $('.moji').innerHTML = h;
+    const mx = NX - (t - TOMARI) * MW, mi = q('.mine'); mi.setAttribute('transform', `translate(${N(mx)} ${N(y(KAZE[TOMARI]) - 3)})`); const mie = mx > (nar ? 30 : 40) && D.sent !== 'go'; mi.style.display = mie ? '' : 'none'; if (mie) h += `<span class="tm" style="left:${N(mx)}px;top:${N(y(SEN) - (nar ? 16 : 20))}px">14:20 停止</span>`; $('.moji').innerHTML = h;
     const v = jun2(KAZE, t); q('.ten0').setAttribute('cy', N(y(v))); kz.style.left = NX + 'px'; kz.style.transform = `translateY(${N(clamp(y(v) - (nar ? 36 : 58), 0, H - (nar ? 74 : 104)))}px)`;
     const s2 = `<b>${v.toFixed(1)}</b><small>m/s</small><span>いま${jikoku(floor(T0 + t + 1e-6))}</span>`, o = kz.firstChild; if (o.dataset.s !== s2){ o.dataset.s = s2; o.innerHTML = s2; }
   }
@@ -802,7 +811,7 @@ function ropeway(S){
 const R_NERAI = '[[ロープウェイ]]を止めた[[風の記録]]を、そのまま山なみに見立てます。1分ごとのいちばん強い風が、山の高さです。[[15m/s]]の線より上の峰は赤、下が続いている所は緑の谷。いまの風は、山の右はしに大きな数で書きます。';
 const R_NAKA = [
   ['上', '「[[かすみ岳ロープウェイ　運行盤]]」、見出し「まだ、動かせません。」（決まりがそろうと「もう、動かせます。」）'],
-  ['止まった理由', '「14:20、2号柱で風速21.4m/s。20m/sをこえたので、自動で止まりました。再開は、15m/sより弱い風が続いてから。」。線のそばにも「15m/s 再開の線」（スマホは15m/s）'],
+  ['止まった理由', '「14:20、2号柱で風速21.4m/s。20m/sをこえたので、自動で止まりました。再開は、15m/sより弱い風が続いてから。」。線にも「15m/s 再開の線」（スマホは15m/s）'],
   ['はじめの時刻', '14:26。風は14.2m/s'],
   ['風（m/s、1分ごと）', ['[[13:46から14:15まで、5m/sから14m/sへ少しずつ強く]]', '[[14:16から　13.6・14.8・16.2・17.4・21.4（ここで停止）・19.8・20.6・18.3・17.1・15.6・14.2]]', '[[14:27から　13.1・12.4・13.6・12.0・16.3（突風）・14.1・12.8・11.6・10.9・11.4・10.2・9.8・9.1・9.6・8.7]]']],
   ['乗っている人', '1号車12人、2号車8人'],
@@ -824,10 +833,10 @@ const R_IRO = [
   ['かご', '1号車は黄 #e9b21f、2号車は白'],
 ];
 const R_E = [
-  ['山なみ', '景色の高さは340px（スマホ290px）。1分を24px（スマホ13.5px）、1m/sを8.6px（スマホ7px）で描く。いまの時刻は、いつも画面の77%の所（スマホ66%）'],
-  ['ロープと駅', '左の山ろく駅から右の山頂駅へ、手前と奥の2本。奥は28px上（スマホ18px）で、細くうすい'],
+  ['山なみ', '景色の高さは340px（スマホ290px）。1分を24px（スマホ13.5px）、1m/sを7.6px（スマホ7px）で描く。「14:20 停止」は赤い峰の中。いまの時刻は、いつも画面の77%の所（スマホ66%）'],
+  ['ロープと駅', '左の山ろく駅から右の山頂駅へ、手前と奥の2本。奥は22px上（スマホ18px）で、細くうすい'],
   ['かご', '1号車は手前、2号車は奥のロープ。奥は0.76倍の大きさで、柱の後ろ。まん中から同じだけはなれる。窓に、人の数だけ頭'],
-  ['吹き流し', '2号柱の上に、赤と白の5つの筒。強い風で横へのび、弱いとたれる'],
+  ['吹き流し', '2号柱の上に、赤と白の5つの筒'],
   ['決まりの印', 'まだは赤い輪に横線、そろったら緑の丸にチェック'],
 ];
 const R_UGOKI = [
@@ -887,7 +896,7 @@ IT.ropeway = XS.item({
     ['風速の丸いメーターと、信号の丸だけの画面になり、なぜ動かせないのか分からない。', 'メーターをやめてください。1分ごとの[[風の記録]]を、画面の幅いっぱいの山なみに描き、[[15m/s]]の線をこえた所だけを赤くします。弱い風が続いている所は緑にして、「弱い風が 4分」と、その中に書いてください。'],
     ['風が弱まったとたんに、かごがぴたりと止まり、絵がうそっぽい。', 'かごのゆれは、風よりおくれて小さくしてください。1分ごとに、前のゆれの半分と、いまの風で決まるゆれの半分を足します。2台は、少しずらしてゆらします。'],
   ],
-  recipe:[['山なみ', '1分24px、1m/sを8.6px。いまは画面の77%'], ['待つ', '1分を0.55秒'], ['かごのゆれ', '前の分の0.5倍＋いまの風で決まるゆれの0.5倍'], ['決まり', '15m/sより弱い風が10分、ゆれ3度より小さい、放送'], ['色', '空 #c9d3d9、山 #2c3e4a、赤 #d23a24、緑 #1c8f63'], ['書体', '数は Saira、ほかは Noto Sans JP']],
+  recipe:[['山なみ', '1分24px、1m/sを7.6px。いまは画面の77%'], ['待つ', '1分を0.55秒'], ['かごのゆれ', '前の分の0.5倍＋いまの風で決まるゆれの0.5倍'], ['決まり', '15m/sより弱い風が10分、ゆれ3度より小さい、放送'], ['色', '空 #c9d3d9、山 #2c3e4a、赤 #d23a24、緑 #1c8f63'], ['書体', '数は Saira、ほかは Noto Sans JP']],
   reduce:'山なみは流れず、待った後の形へすぐ替わります。かごと吹き流しは、その時の風のかたむきで止まっています。',
   prompt:`${R_NERAI}風で止まった理由を見て、動かしてよいか、まだ止めておくかを決める、[[ロープウェイの会社（架空）]]の画面です。HTML・CSS・JavaScript だけの1ページで、外部の画像は使いません。
 ・組み方：上に、動かせるかを言い切る見出しと、止まった理由。まん中に、画面の幅いっぱいの山なみと、2本のロープにかごを1台ずつ。下の面に、待つボタン、決まり3つ、決めるボタン。
