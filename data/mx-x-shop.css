@@ -541,6 +541,9 @@
 .mx-x-shop-hana.has-art .aki output:not(:empty){ display:block; padding:12px; border-radius:22px; background:#fff; }
 .mx-x-shop-hana .err{ position:relative; margin:8px 0; padding:9px 12px 9px 42px; border:2px solid #a01b1b; border-radius:14px; background:#fff; color:#a01b1b; font-weight:700; font-size:13px; line-height:1.55; }
 .mx-x-shop-hana .err::before{ content:"！"; position:absolute; left:11px; top:9px; width:21px; height:21px; display:grid; place-items:center; border-radius:50%; background:#a01b1b; color:#fff; }
+.mx-x-shop-hana .ta2 .err{ position:absolute; right:296px; bottom:28px; width:166px; margin:0; }
+.mx-x-shop-hana .zumi .so{ display:none; }
+.mx-x-shop-hana .re{ display:none; }
 .mx-x-shop-hana .uk .err{ position:absolute; left:296px; bottom:28px; width:172px; margin:0; }
 .mx-x-shop-hana.has-done .yori input[aria-invalid=true]{ border-color:#a01b1b; border-width:0 0 4px; }
 .mx-x-shop-hana.has-done .na .fl{ opacity:.5; }
@@ -585,6 +588,9 @@
   .mx-x-shop-hana:not(.has-type) .ca :is(b, small){ font-size:12px; letter-spacing:-.06em; white-space:nowrap; }
   .mx-x-shop-hana.has-type .aki{ font-size:13px; line-height:1.45; }
   .mx-x-shop-hana.has-art .aki output:not(:empty){ padding:8px; border-radius:16px; }
+  .mx-x-shop-hana .re{ display:block; }
+  .mx-x-shop-hana.has-type .re{ font-size:13px; letter-spacing:-.02em; }
+  .mx-x-shop-hana .ta2 .err{ position:relative; right:0; bottom:0; width:100%; margin:6px 0 8px; }
   .mx-x-shop-hana .uk .err{ position:relative; left:0; bottom:0; width:100%; margin-top:8px; }
 }
 @container (max-width:259px){

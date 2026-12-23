@@ -616,10 +616,11 @@ const hanaHTML = `
       <header><p>花の店</p><b>ひと巻き</b></header>
       <h3>花で、<span>なんて言う？</span></h3>
       <fieldset><legend>贈る理由</legend><div>${WHY.map((x, i) => `<label><input type="radio" name="ID-w" value="${i}"><span>${x[0]}</span></label>`).join('')}</div></fieldset>
+      <p class="re"><output aria-live="off"></output></p>
     </section>
     <section class="q yo" data-box>
       <fieldset><legend>予算</legend><div>${HYEN.map((y) => `<label><input type="radio" name="ID-y" value="${y}"><span>${hyen(y)}</span></label>`).join('')}</div></fieldset>
-      <p>包み紙とカードは、<span>値段のうちです。</span></p>
+      <p><output aria-live="off"></output></p>
     </section>
     <div class="wa">
       <i class="dai" aria-hidden="true"></i>
@@ -627,7 +628,7 @@ const hanaHTML = `
       <div class="ta" data-pic="花束"><svg role="img"></svg></div>
       <p class="aki"><output></output></p>
       <div class="ka" role="group" aria-label="花をたす">${FL.map(([n, y], i) => `<button type="button" class="ca c${i}" value="${i}"><output class="os" aria-live="off"></output><span class="fl" data-pic="花"><svg viewBox="-34 -34 68 68" aria-hidden="true">${flower(i)}</svg></span><b>${n}</b><small>${hyen(y)}</small><output class="ko" aria-live="off"></output></button>`).join('')}</div>
-      <p class="no"><small>のこり</small><output></output></p>
+      <p class="no"><output aria-live="off"></output></p>
       <div class="so"><button type="button" class="nu">1本ぬく</button><button type="button" class="om">残りは、おまかせ</button></div>
     </div>
     <section class="q uk" data-box>
@@ -701,14 +702,14 @@ function hana(S){
   function paint(){
     const s = sum(), left = rest(), N = D.st.length;
     $$('.why input').forEach((x) => { x.checked = +x.value === D.why; }); $('.kt').textContent = WHY[D.why][0]; $$('.yo input').forEach((x) => { x.checked = +x.value === D.yo; }); $('.uk select').value = D.day;
-    $('.no output').innerHTML = short !== null ? `<b>${hyen(left)}</b><i>${FL[short][0]}には${hyen(FL[short][1] - left)}たりません</i>` : left < 0 ? `<b>${hyen(-left)}</b><i>こえています</i>` : `<b>${hyen(left)}</b>`; $('.no').classList.toggle('over', left < 0);
+    const nk = left < 0 ? '予算を' : 'のこり'; $('.no output').innerHTML = `<small>${nk}</small>` + (short !== null ? `<b>${hyen(left)}</b><i>${FL[short][0]}には${hyen(FL[short][1] - left)}たりません</i>` : left < 0 ? `<b>${hyen(-left)}</b><i>こえています</i>` : `<b>${hyen(left)}</b>`); $('.yo output').innerHTML = left < 0 ? `<b>いまの束は、<span>${hyen(-left)}こえます。</span></b>` : '包み紙とカードは、<span>値段のうちです。</span>'; $('.re output').textContent = 'おすすめ：' + WHY[D.why][1].map((i) => FL[i][0]).join('・'); $('form').classList.toggle('zumi', !!D.sent); $('.no').classList.toggle('over', left < 0);
     $$('.ca').forEach((b, i) => { const n = D.st.filter((x) => x === i).length, no = FL[i][1] > left; b.querySelector('.os').textContent = WHY[D.why][1].includes(i) ? 'おすすめ' : ''; b.querySelector('.ko').textContent = n ? n + '本' : ''; b.classList.toggle('na', no); if (S.has('done')) b.setAttribute('aria-disabled', String(no)); else b.removeAttribute('aria-disabled'); });
     $('.nu').disabled = !N; $('.om').disabled = left < 200;
     $('.uc output').innerHTML = `<span>${N}本</span>` + count().map(([i, n]) => `<span>${FL[i][0]}${n}</span>`).join(''); $('.aki output').textContent = N ? '' : 'まわりの花を押すと、ここに1本ずつ入ります。'; $('.su output').textContent = hyen(s);
     sv.setAttribute('aria-label', N ? `真上から見た花束。${text()}` : 'まだ何も入っていない包み紙');
     if (N && left >= 0) err(e1, null, false);
     mae.hidden = !!D.sent; ato.hidden = !D.sent; $$('fieldset').forEach((x) => { x.disabled = !!D.sent; }); [...$$('.ca'), $('.uk select'), nm].forEach((x) => { x.disabled = !!D.sent; }); if (D.sent) $$('.so button').forEach((x) => { x.disabled = true; });
-    $('.ok').textContent = `5月${D.day}日（${hdow(D.day)}）の3時から、お渡しします。`; $('.uti').innerHTML = `<span>${N}本の花束　${hyen(s)}</span><span>カード「${WHY[D.why][0]}　${esc(D.name.trim()) || '（お名前なし）'}より」</span>`;
+    $('.ok').textContent = `5月${D.day}日（${hdow(D.day)}）の午後3時から、お渡しします。`; $('.uti').innerHTML = `<span>${N}本の花束　${hyen(s)}</span><span>カード「${WHY[D.why][0]}　${esc(D.name.trim()) || '（お名前なし）'}より」</span>`;
     gauge();
   }
   const add = (i) => { if (FL[i][1] > rest()){ short = i; paint(); S.say(`${FL[i][0]}には${hyen(FL[i][1] - rest())}たりません`); return; } short = null; push(i); settle(); paint(); S.say(`${FL[i][0]}を1本。合計${hyen(sum())}、のこり${hyen(rest())}`); };
@@ -745,7 +746,7 @@ const HN = [
   ['おすすめ', 'はじめの束に入っている3種に「おすすめ」の札。理由を替えると、札とカードの言葉が替わる。束をまだいじっていなければ、束も入れ替わる'],
   ['束の下', '「のこり 1,200円」（予算−合計）。ボタン「1本ぬく」（最後の1本）と「残りは、おまかせ」（おすすめの3種を、入るだけ足す）'],
   ['足りない時', 'のこりをこえる花は入れず、のこりの下に「バラには250円たりません」'],
-  ['スマホ', '左上・右上・台・左下・右下の縦1列。花は、束の上に3つ、左右に1つずつ、下に3つ'],
+  ['スマホ', '左上・右上・台・左下・右下の縦1列。花は、束の上に3つ、左右に1つずつ、下に3つ。理由の下に「おすすめ：バラ・カーネーション・かすみ草」'],
 ];
 const HM = [
   ['見出し', '46px、太さ900（スマホ29px）'],
@@ -762,7 +763,7 @@ const HI = [
   ['予算の輪', '地は #f2d3d6。帯は花の色：' + FL.map((f) => f[0] + ' ' + f[2]).join('、')],
 ];
 const HE = [
-  ['花の形', '[[ラナンキュラス＝うすい花びらが何重にも／ガーベラ＝細い花びら17枚とこい芯／バラ＝うずを巻く／カーネーション＝ふちがぎざぎざ／トルコキキョウ＝広い花びら5枚／アジサイ＝4枚の小花が24こ／かすみ草＝白い小花が15こ／ユーカリ＝丸い葉]]'],
+  ['花の形', '[[ラナンキュラス＝うすい花びらが何重にも／ガーベラ＝細い花びら17枚と濃い芯／バラ＝うずを巻く／カーネーション＝ふちがぎざぎざ／トルコキキョウ＝広い花びら5枚／アジサイ＝4枚の小花が24こ／かすみ草＝白い小花が15こ／ユーカリ＝丸い葉]]'],
   ['束の並び', 'n本めは、137.5度ずつ回した向き、中心からの長さは√nに比例。中心の花ほど手前に重なる。本数が増えても、包み紙から出ない大きさに縮める'],
   ['包み紙', '白と #f1ccd3 のひだが、たがいちがいに30組。直径304px。花との間に、緑の葉を放射状に18枚'],
 ];
@@ -774,12 +775,12 @@ const HU = [
   ['ぬく時', '同じ道を0.7秒で戻る'],
 ];
 const HS = [
-  ['花が空', '「花が、まだです。まわりの花を押してください。」ボタンの上'],
-  ['予算をこえた', '予算を下げた時など。「予算を300円こえています。1本ぬくか、予算を上げてください。」'],
-  ['名前が空', '「カードの名前が、まだです。」カードの下'],
+  ['花が空', '「花が、まだです。まわりの花を押してください。」ボタンの横（スマホは上）'],
+  ['予算をこえた', '予算を下げた時など。「のこり」が「予算を／300円／こえています」に。頼まれたら「予算を300円こえています。1本ぬくか、予算を上げてください。」'],
+  ['名前が空', '「カードの名前が、まだです。」カードの横（スマホは下）'],
   ['知らせの形', '白い地に #a01b1b の枠と字、「！」の丸い印'],
   ['足せない花', '絵を半分の濃さにして、値段に線を引く'],
-  ['たのんだ後の右下', '「5月8日（土）の3時から、お渡しします。」、本数と値段、カードの言葉と名前、ボタン「内容を変える」。ほかの面は止める'],
+  ['たのんだ後の右下', '「5月8日（土）の午後3時から、お渡しします。」、本数と値段、カードの言葉と名前、ボタン「内容を変える」。ほかの面は止める'],
 ];
 const HNE = '[[花束]]を真上から見た丸を画面のまん中に置き、まわりの[[花]]を1本ずつ足して、目の前で組み上がっていく画面にします。';
 
@@ -809,15 +810,15 @@ IT.hana = XS.item({
       mine:'花＝部品を、上から見た形。並べ方137.5度は、丸くまとめたい物なら何にでも使える。表の「花の形」は、部品8つの見分け方、に書きかえる。',
       uses:[['motion-creatures/plant', 'ひまわりの輪と137.5度', '種の並び方を、束の花の置き場所に使いました。何本足しても、丸いままです。', '.ta']] },
     { id:'move', now:'押した花だけが、茎を引いて、らせんに束へ入る。', facts:HU, at:'.c1 .fl', show:(S) => S.tasu(1),
-      ask:'[[花]]を押すと、その1本が、置き場所かららせんを描いて束に入る画面にします。花屋が、茎をななめに回し入れながら束ねる手つきです。まっすぐ飛ばさず、弧（アーク）を描かせ、後ろに曲がった茎を引かせてください。入るのに合わせて、束も少しだけ同じ向きに回り、予算の輪が1本分のびます。押し続けても待たせず、次の1本をすぐ動かします。ほかの花と面は動かしません。',
+      ask:'[[花]]を押すと、その1本が、置き場所かららせんを描いて束に入る画面にします。花屋が、茎をななめに回し入れながら束ねる手つきです。まっすぐ飛ばさず、弧（アーク）を描かせ、後ろに曲がった茎を引かせてください。入るのに合わせて、束も少しだけ同じ向きに回り、予算の輪が1本分のびます。押し続けても、次の1本をすぐ動かします。ほかの花と面は動かしません。',
       mine:'らせん＝その仕事の、本物の手つき。混ぜる・積む・巻くなど、作り方の動きに替える。表の「道すじ」も、その手つきに書きかえる。',
       tries:[['もう一度動かす', (S) => S.tasu(1)], ['1本ぬく', (S) => S.nuku(), '.ta'], ['残りは、おまかせ', (S) => S.uzume(), '.ta']],
       uses:[['motion/tune', 'アーク（弧を描く動き）', 'まっすぐでなく、束のまわりを回って入ります。手で束ねているように見えます。', '.ta']] },
     { id:'done', now:'足せない花の見分け、こえた時と空の時の知らせ、たのんだ後の画面を足した。', facts:HS, open:(S) => S.check(),
       ask:'予算の中で迷わず組めて、最後にいつ受け取れるかが分かる画面にします。[[足せない花]]は、押す前に見た目で分かるようにし、押された時は、いくら足りないかを答えます。束が空の時は、紙の上に何をすればよいかを書きます。花か名前が空、または予算をこえたまま頼まれたら、足りない所のそばに、直し方を文と印で出し、そこへ移します。花が増えたことと残りの金額は、読み上げでも伝えてください。頼めたら、[[右下の面]]の中だけを替えます。',
       mine:'足せない花＝上限をこえる部品。受け取る日＝申しこんだ後に、いちばん知りたい事。',
-      changes:[['足せない花', '.ca.na .fl', 'うすい絵と、値段の線', (S) => S.tari()], ['こえた時', '.ta2 .err', '直し方を2つ書く', (S) => S.over()], ['空の束', '.aki', '次にする事を、紙の上に', (S) => S.check()]],
-      tries:[['空のまま押してみる', (S) => S.check(), '.ta2 .err'], ['予算を下げてみる', (S) => S.over(), '.ta2 .err']],
+      changes:[['足せない花', '.ca.na .fl', 'うすい絵と、値段の線', (S) => S.tari()], ['こえた時', '.ta2 .err', '直し方を2つ書く', (S) => S.over()]],
+      tries:[['空のまま押してみる', (S) => S.check(), '.ta2 .err']],
       uses:[['ux-writing/states', '空の状態（エンプティステート）', '束が空の時、白い紙の上に、次にする事を1文で書きました。', '.aki'],
         ['accessibility/aria', '画面の変化を知らせる（ライブリージョン）', '1本足すごとに、花の名前・合計・のこりを読み上げに伝えます。', '.no']] },
   ],
