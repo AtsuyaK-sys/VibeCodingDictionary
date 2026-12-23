@@ -1,0 +1,21 @@
+/* 読点 */
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-type-comma){ --stage-h:600px !important; } }
+.mx-u-type-comma{ color:#f3f4e4; }
+.mx-u-type-comma .k{ position:absolute; left:0; top:0; font-weight:900; line-height:1; width:1em; height:1em; margin:-.5em 0 0 -.5em; text-align:center; will-change:transform; }
+.mx-u-type-comma .k s{ position:absolute; left:50%; bottom:100%; font-size:max(12px, .1em); font-weight:700; text-decoration:none; line-height:1; transform:translate(-50%, 0); }
+.mx-u-type-comma .ten{ position:absolute; left:0; top:0; width:72px; height:72px; margin:-36px 0 0 -36px; padding:0; border:0; background:none; border-radius:50%; }
+.mx-u-type-comma .ten svg{ position:absolute; left:50%; top:50%; overflow:visible; width:1px; height:1px; }
+.mx-u-type-comma .bar{ position:absolute; left:4.6%; right:4.6%; bottom:22px; display:grid; grid-template-columns:auto 1fr auto; gap:0 40px; align-items:end; padding-top:12px; border-top:3px solid currentColor; }
+.mx-u-type-comma .bar > *{ min-width:0; }
+.mx-u-type-comma .say{ font-size:25px; font-weight:900; line-height:1.35; }
+.mx-u-type-comma .info{ font-size:14px; line-height:1.55; font-weight:700; }
+.mx-u-type-comma .two{ display:grid; }
+.mx-u-type-comma .two > *{ grid-area:1 / 1; }
+.mx-u-type-comma .go{ padding:9px 16px; min-height:44px; border:2px solid currentColor; background:none; font-weight:700; font-size:14px; border-radius:0; }
+@media (max-width:640px){
+  .mx-u-type-comma .info span{ display:inline-block; }
+  .mx-u-type-comma .bar{ grid-template-columns:1fr; gap:4px; bottom:14px; }
+  .mx-u-type-comma .say{ font-size:19px; }
+  .mx-u-type-comma .info{ font-size:12.5px; }
+  .mx-u-type-comma .go{ margin-top:6px; font-size:13px; }
+}

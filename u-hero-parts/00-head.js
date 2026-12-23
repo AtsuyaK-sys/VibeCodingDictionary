@@ -32,7 +32,7 @@ function heroGL(el, name, end, html, frag, U, build, o = {}){
   return MX.shade(el, frag, { cls:`${P} ${P}-${name}`, still:o.still ?? end, dpr:o.dpr || 1.5, uniforms:U, setup:(S) => {
     const ui = document.createElement('div'); ui.className = P + '-ui'; ui.innerHTML = html; S.box.append(ui); const w = S.box.clientWidth, h = S.box.clientHeight;
     const set = (k, ...v) => { const u = S.U[k]; v.length > 1 ? u.value.set(...v) : u.value = v[0]; };
-    Object.assign(S, { ui, w, h, set, T:0, end, rm, nar:w < 600, $:(q) => ui.querySelector(q), $$:(q) => [...ui.querySelectorAll(q)],
+    S.T3 = S.T; Object.assign(S, { ui, w, h, set, T:0, end, rm, nar:w < 600, $:(q) => ui.querySelector(q), $$:(q) => [...ui.querySelectorAll(q)],
       redraw(){ S.draw(S.T, 0); for (const m of MX._live) if (m.box === S.box) m.adv(0); }, skip(){ if (S.T < end){ S.T = end; S.redraw(); } } });
     let go = rm; build(S); S.draw(0, 0);
     S.sim = (dt) => { if (!go){ const b = S.box.getBoundingClientRect(); if (min(b.bottom, innerHeight) - max(b.top, 0) < min(b.height, innerHeight) * .5) return; go = true; } S.T += dt; S.draw(S.T, dt); };
