@@ -214,7 +214,7 @@ items.push({ name:'腕時計：1本の軸にそって、ほどけて組み上が
       const ph = bph * 5 * PI, B = sin(ph + .0) * 2.3; bal.rotation.z = B; hs.rotation.z = 0; hs.scale.setScalar(1 - .07 * sin(ph)); pal.rotation.z = pal.userData.a + (Math.sign(cos(ph)) || 1) * .13;
       R.W.environmentRotation.y = -.25 + k * .35 + .5 * sm(10.6, 12.4, u) * (1 - sm(12.4, 13, u)) ; R.focus = z > .02 ? v3.lerp(new T.Vector3(root.position.x, 0, 0), 1 - z) : v3.set(root.position.x, 0, lerp(.5, 0, k)); R.render(dt);
       say(all < .003 ? '閉じている時は、1つのかたまり' : u < 3.4 ? '前の物は前へ、後ろの物は後ろへ' : u < 8 ? '中の歯車は、止めずに動かしておく' : '奥から順に、元の場所へもどる'); };
-  }, { sun:false, orbit:false, still:5, bg:'#9fb0b3', cls:'mx-d-product-strip', label:'緑の文字盤の腕時計が、ガラス・針・文字盤・歯車・橋・ねじ・裏ぶたの順に1本の軸にそって分かれ、また組み上がる' }),
+  }, { sun:false, orbit:false, still:3.35, bg:'#9fb0b3', cls:'mx-d-product-strip', label:'緑の文字盤の腕時計が、ガラス・針・文字盤・歯車・橋・ねじ・裏ぶたの順に1本の軸にそって分かれ、また組み上がる' }),
   recipe:[['動く向き', '全部の部品が、文字盤に直角な1本の軸の上だけ。横へは散らさない'], ['すき間', '胴を0として、前へ 1.75（文字盤）・2.75（針）・3.7（ガラス）、後ろへ 1.35・3.3・5.0・5.75・6.6'], ['順番', '前から 0.16秒ずつ遅らせて、1つ1.7秒で開く。もどりは奥から 0.2秒ずつ、1つ1.35秒'], ['歯車', '1秒に5回きざむ。1回ごとに、がんぎ車が12度進む。ほかの歯車は、かみ合う大きさの比で回す'], ['カメラ', '画角16度 → 22度で全体 → 9度まで寄って歯車 → もどる。4.0〜8.4秒'], ['文字盤', '深い緑 #0a3d30。中心から放射にみがいた筋で、光の扇が2つ出る'], ['金属', '胴 粗さ.28〜.44のヘアライン、ふち .12の鏡面、橋は細い波のしま、ねじは青 #23479c'], ['1周', '13秒']],
   reduce:'全部の部品が軸にそって並んだ1枚で止めます。',
   prompt:`three.js で、架空の腕時計が1本の軸にそって分解し、また組み上がる場面を作ってください。ブランド名やロゴ、実在の時計の形は使いません。
@@ -454,7 +454,7 @@ ooze = damp(ooze, 1, .34 * (1 - .5 * ooze), dt);` });
 items.push({ name:'折りたたみ自転車：3つの手順で、長さがほぼ半分になる', en:'Three Folds', h:480, wide:true, tags:['3D', '商品', '変形', 'きびきび'],
   desc:'深い緑の自転車を、本物と同じ順番でたたみます。<b>サドルを下げる → 骨組みを半分に折る → ハンドルを倒す。1つ終わってから次へ進み、最後にカチッと止まる</b>ので、見ただけで自分でもできそうに思えます。床の濃い線と左上の数字は、その瞬間の車輪の位置から計算した、今の長さです。折りたたみ・組み立て・収納のしくみがある商品に。',
   recipe:[['順番', 'サドル 0.75〜1.5秒 → 骨組み 1.95〜3.55秒 → ハンドル 3.75〜4.75秒。重ねずに1つずつ'], ['止まり方', '骨組みは最後に約0.8度だけ行き過ぎてもどる。ハンドルは落ちるように速くなり、小さくはねて止まる'], ['長さ', '車輪の位置から毎回計算。開くと152cm、たたむと82cm'], ['ハンドルの軸', 'ななめ45度で、少し上向き（柱に直角）。1回倒すだけで、柱は下へ、横棒は車輪と平行になる'], ['大きさ', '車輪の直径50cm、スポーク28本、チェーンは本物と同じ約13mmのコマ'], ['色', '床と背景は黄色1色 #e9c02f、骨組みは深い緑 #0d4a3b、革は茶 #8a4a22'], ['塗装', '粗さ .42 の上に、つやの膜（clearcoat 1・粗さ .07）'], ['カメラ', '画角14度の望遠を52（5.2m）はなす。折れる間に横から裏側へ140度回りこむ'], ['1周', '15秒（たたみ5秒・見せる3秒・開く4秒・休み）']],
-  reduce:'たたみ終わった1枚で止め、長さの数字だけを出します。',
+  reduce:'たたみ終わった1枚で止め、長さの数字を出します。',
   prompt:`three.js で、架空の折りたたみ自転車がたたまれる場面を作ってください。メーカー名やロゴは入れません。
 ・決めの1枚：床も背景も同じ黄色 #e9c02f。望遠レンズでほぼ横から、深い緑の自転車を1台だけ大きく置く。車輪の下に小さく濃い影。
 ・形（単位は10cm）：直径5の車輪2つ、車軸の間は約10。太い骨組みの管を1本、前へ少し上がるように通し、まん中に継ぎ手を置く。車輪はタイヤ・銀の輪・スポーク28本・まん中の筒に分ける。どろよけ、歯車、チェーン（小さなコマを並べる）、ペダル、革のサドルとびょう、ブレーキのレバー、黒いワイヤー2本、小さな真ちゅうのベルも作る。管のつなぎ目には、溶接の小さなもり上がりを付ける。
@@ -667,7 +667,7 @@ wipeFog(d.x, d.y, d.r);      // 通った場所の時刻を記録 → くもり�
     const R = studio(S, { fov:22, pos:[-4, 17, 35], tgt:[-1.9, 6.0, 0], nar:{ fov:30, pos:[-4, 18, 35], tgt:[0, 6.8, 0] }, env, envK:.85, key:{ at:[-15, 21, 15], to:[0, 4, 0], color:'#fff3df', k:4.6, soft:.09, box:12, bias:.0012, nb:.02 }, ap:5, maxB:9, ao:[.9, 1.1], exp:.95, vig:.2, glow:.05, drag:22, far:200, near:4 });
     const uT = { value:0 };
     /* --- 壁と台：珊瑚色。強い日ざしと、やしの葉の影 --- */
-    const PALM = 'uniform float uT; float frond(vec2 p, float L, float bl){ float x = p.x / L; if (x < 0. || x > 1.) return 0.; p.y += x * x * L * .22; float y = abs(p.y), w = L * .36 * pow(sin(3.1416 * pow(x, .62)), .8) + .02; float q = (p.x - y * .95) * 13. / L; float s = abs(fract(q) - .5); float leaf = smoothstep(.36 + bl, .36 - bl, s + .34 * pow(clamp(y / w, 0., 1.), 2.)) * smoothstep(w + bl * .5, w - bl * .5, y); return max(leaf, smoothstep(.09 + bl * .2, .05, y)); } float palm(vec2 p, float bl){ float s = 0.; vec2 o = vec2(13., 15.); for (int i = 0; i < 6; i++){ float a = 2.55 + float(i) * .33 + .025 * sin(uT * .9 + float(i) * 1.7); vec2 d = p - o; d = vec2(cos(a) * d.x + sin(a) * d.y, -sin(a) * d.x + cos(a) * d.y); s = max(s, frond(d, 17. + 2. * sin(float(i) * 2.), bl)); } return s; }';
+    const PALM = 'uniform float uT; float frond(vec2 p, float L, float bl){ float x = p.x / L; if (x < 0. || x > 1.) return 0.; p.y += x * x * L * .22; float y = abs(p.y); if (y > L * .36 + bl + .1) return 0.; float w = L * .36 * pow(sin(3.1416 * pow(x, .62)), .8) + .02; float q = (p.x - y * .95) * 13. / L; float s = abs(fract(q) - .5); float leaf = smoothstep(.36 + bl, .36 - bl, s + .34 * pow(clamp(y / w, 0., 1.), 2.)) * smoothstep(w + bl * .5, w - bl * .5, y); return max(leaf, smoothstep(.09 + bl * .2, .05, y)); } float palm(vec2 p, float bl){ float s = 0.; vec2 o = vec2(13., 15.); for (int i = 0; i < 6; i++){ float a = 2.55 + float(i) * .33 + .025 * sin(uT * .9 + float(i) * 1.7); vec2 d = p - o; d = vec2(cos(a) * d.x + sin(a) * d.y, -sin(a) * d.x + cos(a) * d.y); s = max(s, frond(d, 17. + 2. * sin(float(i) * 2.), bl)); } return s; }';
     const wallM = (f) => skin(S, { color:'#d9775c', roughness:.92 }, { pars:PALM, color:`${f} diffuseColor.rgb *= (.96 + .07 * fb3(vW * 1.3)) * (1. - .52 * palm(q, .13) * vec3(.75, 1., 1.05));`, normal:'normal = bumpN(normal, n3(vW * 6.) * .012);' }), tie = (m) => { const f = m.onBeforeCompile; m.onBeforeCompile = (s) => { s.uniforms.uT = uT; f(s); }; return m; };
     { const w = R.add(new T.PlaneGeometry(160, 90), tie(wallM('vec2 q = vW.xy;')), null, false); w.position.set(0, 45, -9); const f = R.add(new T.PlaneGeometry(160, 90), tie(wallM('vec2 q = vec2(vW.x + (vW.z + 9.) * .7, -(vW.z + 9.) * .9);')), null, false); f.rotation.x = -PI / 2; f.position.z = 30; }
     /* --- しずくの計算：缶の表面を平らに広げた面（x は横、y は高さ。cm）で動かす --- */
@@ -695,10 +695,10 @@ wipeFog(d.x, d.y, d.r);      // 通った場所の時刻を記録 → くもり�
         // 目で見えるか見えないかの小さな粒。時間がたつほど大きくなる
         float bead(vec2 p, float s, float g, float sd){ p /= s; vec2 i = floor(p - .5), f = p - i; float h = 0.; for (int y = 0; y < 2; y++) for (int x = 0; x < 2; x++){ vec2 c = i + vec2(x, y); vec2 o = vec2(h2(c + sd), h2(c + sd + 17.)); float r = (.16 + .34 * h2(c + sd + 41.)) * g; vec2 d = f - vec2(x, y) - .25 - o * .5; h = max(h, sqrt(max(0., r * r - dot(d, d)))); } return h * s * .8; }
         float HH(vec2 p, float g){ float b = big(p); return max(b, max(bead(p, .075, g, 3.), bead(p, .16, g * g, 9.) ) * step(b, .0005)); }`,
-      color:`float th = atan(vO.x, vO.z); vec2 p = vec2(th * ${RC}, vO.y); float g = smoothstep(.05, .75, ageAt(p)), e = .008; float h0 = HH(p, g); vec2 gr = vec2(HH(p + vec2(e, 0.), g) - h0, HH(p + vec2(0., e), g) - h0) / e; gr = clamp(gr, -2.5, 2.5); float w = smoothstep(.0015, .006, h0); vec4 l = lab(p + gr * h0 * 1.1); float lit = dot(gr, normalize(vec2(-.6, .75))); vec3 c = l.rgb; float fog = g * (1. - w) * .5; c = mix(c, c * .55 + vec3(.40, .42, .42), fog); c *= mix(1., clamp(1. + lit * .85, .28, 2.1), w); float sh = smoothstep(.0, .05, big(p + vec2(-.6, .75) * .05)) * (1. - w); c *= 1. - .38 * sh; diffuseColor.rgb = c;`,
+      color:`float th = atan(vO.x, vO.z); vec2 p = vec2(th * ${RC}, vO.y); float g = smoothstep(.05, .75, ageAt(p)), e = .008; float h0 = HH(p, g); vec2 gr = vec2(HH(p + vec2(e, 0.), g) - h0, HH(p + vec2(0., e), g) - h0) / e; gG = gr; gH0 = h0; gr = clamp(gr, -2.5, 2.5); float w = smoothstep(.0015, .006, h0); vec4 l = lab(p + gr * h0 * 1.1); float lit = dot(gr, normalize(vec2(-.6, .75))); vec3 c = l.rgb; float fog = g * (1. - w) * .5; c = mix(c, c * .55 + vec3(.40, .42, .42), fog); c *= mix(1., clamp(1. + lit * .85, .28, 2.1), w); float sh = smoothstep(.0, .05, big(p + vec2(-.6, .75) * .05)) * (1. - w); c *= 1. - .38 * sh; diffuseColor.rgb = c;`,
       rough:`float th = atan(vO.x, vO.z); vec2 p = vec2(th * ${RC}, vO.y); float g = smoothstep(.05, .75, ageAt(p)); roughnessFactor = mix(.26, .46, g) + .03 * n2(vec2(p.x * 2., p.y * 60.)); metalnessFactor2 = lab(p).a * mix(1., .75, g);`,
-      coat:`float th = atan(vO.x, vO.z); vec2 p = vec2(th * ${RC}, vO.y); float g = smoothstep(.05, .75, ageAt(p)), e = .008; float h0 = HH(p, g); vec2 gr = clamp(vec2(HH(p + vec2(e, 0.), g) - h0, HH(p + vec2(0., e), g) - h0) / e, -2.2, 2.2); clearcoatNormal = normalize(normal - (normalize(vTx) * gr.x + normalize(vTy) * gr.y)); wetK = smoothstep(.0015, .006, h0);`, last:'outgoingLight = min(outgoingLight, vec3(2.6));' });
-    { const f = body.onBeforeCompile; body.onBeforeCompile = (s) => { f(s); s.fragmentShader = s.fragmentShader.replace('void main() {', 'float metalnessFactor2 = 1., wetK = 0.;\nvoid main() {').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalnessFactor2;').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat = mix(.10, 1., wetK);'); }; }
+      coat:`float h0 = gH0; vec2 gr = clamp(gG, -2.2, 2.2); clearcoatNormal = normalize(normal - (normalize(vTx) * gr.x + normalize(vTy) * gr.y)); wetK = smoothstep(.0015, .006, h0);`, last:'outgoingLight = min(outgoingLight, vec3(2.6));' });
+    { const f = body.onBeforeCompile; body.onBeforeCompile = (s) => { f(s); s.fragmentShader = s.fragmentShader.replace('void main() {', 'float metalnessFactor2 = 1., wetK = 0., gH0 = 0.; vec2 gG = vec2(0.);\nvoid main() {').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalnessFactor2;').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat = mix(.10, 1., wetK);'); }; }
     const alu = skin(S, { color:'#dfe5e6', roughness:.24, metalness:1 }, { rough:'roughnessFactor = .2 + .12 * n2(vec2(length(vO.xz) * 40., 1.));' });
     R.add(lathe(T, [[2.45, .12, .05], [2.6, 0, .08], [2.75, .12, .1], [3.18, .68, .25], [RC, 1.05, .2], [RC, 1.3], ...Array.from({ length:20 }, (_, i) => [RC, 1.6 + i * .45]), [RC, 10.35], [RC, 10.62, .18], [2.98, 11.25, .25], [2.72, 11.62, .1], [2.70, 11.75]], 160), body, can);
     R.add(lathe(T, [[2.70, 11.70], [2.72, 11.80, .05], [2.86, 11.86, .05], [2.90, 12.05, .05], [2.80, 12.16, .05], [2.68, 12.10, .05], [2.60, 11.62, .05], [2.48, 11.55, .04], [2.38, 11.72, .06], [2.30, 11.76], [0, 11.76]], 128), alu, can);
@@ -718,7 +718,7 @@ wipeFog(d.x, d.y, d.r);      // 通った場所の時刻を記録 → くもり�
 items.push({ name:'香水びん：びんが止まっても、中の液はまだゆれる', en:'Glass and Amber', h:480, wide:true, tags:['3D', '商品', 'ガラス', '揺れて止まる'],
   desc:'香水びんが90度ずつ回って止まります。<b>硬いびんはきゅっと止まるのに、中の液だけが行き過ぎて、何度かゆれてから水平にもどる</b>ので、ガラスの重さと液のやわらかさが分かります。厚いガラスのふちが黒い線で引きしまるのは、画面の外の左右に置いた黒い板が曲がって見えているためです。びん・グラス・水ものの商品に。',
   recipe:[['回り方', '3.6秒ごとに90度。1.4秒のうち、はじめの7割で速くなり、残り3割で止まる'], ['液のゆれ', 'ばね：1往復 約0.8秒、1秒あまりでゆれが半分になる。かたむきは最大で約19度'], ['ガラス', '屈折率1.5。外は5.2×7.5×2.6cm、角の丸み0.34cm。中の部屋との間に、横0.7cm・底1.6cmの厚み'], ['液', '屈折率1.36。長く通るほど濃くなる琥珀色（赤 .10・緑 .52・青 1.75 の割合で光が減る）'], ['計算', '画素ごとに、光が曲がる・はね返る道を最大9回たどる。ふちをなめらかにするため3か所の平均'], ['灯り', '後ろの大きな白い面。左右に黒い板。手前に細長い白い灯り2本'], ['ふた', '黒い漆のようなつや（clearcoat 1・粗さ .03）と、きざみの入った真ちゅうの輪'], ['カメラ', '画角19度、距離38cm。動かさない'], ['1周', '14.4秒（90度 × 4回）']],
-  reduce:'ななめ前を向き、液が水平な1枚で止めます。',
+  reduce:'びんが止まった直後の、液がかたむいた1枚で止めます。',
   prompt:`three.js で、架空の香水びんが少しずつ回る場面を作ってください。文字・ブランド名・ロゴは入れません。
 ・決めの1枚：明るい灰白の背景。まん中が明るく、ふちへ向かって灰色に落ちる。白い床に、厚いガラスの四角いびんを1つ。中に琥珀色の液が6割。ガラスのふちには黒い線、床には琥珀色のすけた影が手前へのびる。
 ・形：外は 5.2×7.5×2.6cm の角を丸めた四角。中に、角の大きく丸い四角の部屋（3.8×5.2×1.5cm）を作り、底を1.6cmと厚くする。まん中に細い管。首にきざみ入りの真ちゅうの輪、その上に角の丸い黒いふた。
@@ -727,7 +727,7 @@ items.push({ name:'香水びん：びんが止まっても、中の液はまだ�
 ・動き（1周14.4秒）：3.6秒ごとに90度回す。ゆっくり動きだし、きゅっと止める。液の表面は、回る勢いの変わり方に押されるばねにする（1往復0.8秒、だんだん小さく）。止まった後、液だけが何度かゆれて水平にもどるのを見せる。
 ・カメラ：画角19度、びんの少し上から。動かさない。
 ・スマホ：画角を27度に広げ、びんを中央に置く。
-・動きを減らす設定：ななめ前を向いた1枚で止める。`,
+・動きを減らす設定：びんが止まった直後の、液がかたむいた1枚で止める。`,
   code:`// 液の表面：回る勢いの変わり方（加速）に押される、ばね
 const push = (spin - lastSpin) / dt;
 tiltSpeed += (-62 * tilt - 1.2 * tiltSpeed + 2.3 * push) * dt;
@@ -791,7 +791,7 @@ light *= exp(-vec3(.10, .52, 1.75) * distanceInLiquid);`,
     S.frame = (dt) => { const a = ang(u); turn.rotation.y = a; U.uR.value.set(cos(a), sin(a)); const wx = tx, wz = tz; { const c = cos(a), s = sin(a); v3.set(c * wx - s * wz, 1, s * wx + c * wz); U.uN.value.copy(v3).normalize(); } U.uT.value = S.t; U.uRp.value = rp;
       R.render(dt);
       const tl = hypot(tx, tz); say(abs(w) > .12 ? 'びんが回る。ふちの黒い線が動く' : tl > .05 || hypot(vx, vz) > .4 ? '止まっても、液はまだゆれる' : u > .5 ? '液が、水平にもどる' : '厚いガラスと、琥珀色の液'); };
-  }, { sun:false, orbit:false, still:3.2, bg:'#d9dedd', cls:'mx-d-product-scent', label:'明るい灰白の舞台で、琥珀色の液が入った厚いガラスの香水びんが90度ずつ回り、止まった後も液がゆれる' }),
+  }, { sun:false, orbit:false, still:1.8, bg:'#d9dedd', cls:'mx-d-product-scent', label:'明るい灰白の舞台で、琥珀色の液が入った厚いガラスの香水びんが90度ずつ回り、止まった後も液がゆれる' }),
 });
 TABS.push({ id:'product', label:'物を見せる', icon:'◈',
   intro:'時計・靴・びん・茶器。商品を美しく見せるための、光と動きです。出てくる商品は、全部この辞典のための架空の物です。',
