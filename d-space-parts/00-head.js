@@ -44,7 +44,7 @@ function film(S, o = {}){
   // 全部の素材で共通の値
   const C = F.common = { uLa:{ value:null }, uLb:{ value:null }, uLm:{ value:new T.Vector4(1, 1, 0, 1) }, uProbe:{ value:-1 }, uGi:{ value:1 }, uSpo:{ value:o.spo ?? 1.6 }, uPen:{ value:o.pen ?? .02 }, uTime:{ value:0 }, uOut:{ value:o.out ?? 1 }, ...(o.roomU || {}) };
   // 素材。p は MeshPhysicalMaterial の値。x: col・rough（色と粗さを変える式）, bump（高さの関数の本体）, amp, eps, emit（光る色の式）, cookie（太陽に掛ける式）, vert（点を動かす式）, pars, u, dyn（動く物）
-  F.mat = (p, x = {}) => { const m = new T.MeshPhysicalMaterial({ envMapIntensity:1, ...p }), src = [x.pars, x.col, x.rough, x.bump, x.amp, x.eps, x.emit, x.cookie, x.vert, x.vpars, x.dyn, x.end, x.irr, x.po].join('¦');
+  F.mat = (p, x = {}) => { const m = new T.MeshPhysicalMaterial({ envMapIntensity:1, ...p }), src = [x.pars, x.col, x.rough, x.bump, x.amp, x.eps, x.emit, x.cookie, x.vert, x.vpars, x.dyn, x.end, x.irr, x.po, x.shK].join('¦');
     m.customProgramCacheKey = () => 'sp' + (o.room || '') + src; m.userData.dyn = !!x.dyn; m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, C, x.u || {}); if (x.dyn) sh.uniforms.uProbe = m.userData.probe = { value:x.dyn === true ? 0 : x.dyn };
       sh.vertexShader = `varying vec3 vWp, vWn, vIr, vPo; varying vec3 vTi; varying vec4 vLo; uniform highp sampler2D uLa, uLb; uniform vec4 uLm; uniform float uProbe, uTime; ${x.dyn ? '' : 'attribute float lm; attribute vec3 tint; attribute vec4 loc;'}
         vec3 lmAt(float i){ i = floor(i + .5); ivec2 q = ivec2(int(mod(i, 512.)), int(floor(i / 512.))); vec3 a = texelFetch(uLa, q, 0).rgb * uLm.x; if (uLm.z > 0.) a = mix(a, texelFetch(uLb, q, 0).rgb * uLm.y, uLm.z); return a; }
@@ -58,7 +58,7 @@ function film(S, o = {}){
         ${x.dyn ? 'vLo = vec4(position, 0.); vTi = vec3(1.); float pf = fract(uProbe), pi = floor(uProbe) * 6.; vIr = mix(cube(pi, vWn), cube(pi + 6., vWn), pf);' : `vLo = loc; vTi = tint; vIr = ${o.room ? 'lmR(lm, position)' : 'lmAt(lm)'};`} }`);
       let f = sh.fragmentShader;
       f = f.replace('#include <common>', '#include <common>\nvarying vec3 vWp, vWn, vIr, vPo; varying vec3 vTi; varying vec4 vLo; uniform float uGi, uSpo, uTime;' + NOISE + (x.pars || '') + (x.bump ? `\nfloat bump(vec3 p, vec3 q){ ${x.bump} }` : ''));
-      f = f.replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n#ifdef USE_SHADOWMAP\n' + SOFT + '\n#define getShadow spShadow\n#endif');
+      f = f.replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n#ifdef USE_SHADOWMAP\n' + SOFT + (x.shK ? `\n#define getShadow(a, b, c, d, e, f) mix(1., spShadow(a, b, c, d, e, f), ${x.shK})` : '\n#define getShadow spShadow') + '\n#endif');
       f = f.replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= vTi;\n' + (x.col || '')); if (x.rough) f = f.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + x.rough);
       if (x.bump) f = f.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { vec3 bp = ${x.po ? 'vPo' : 'vWp'}, bq = vLo.xyz; float e = ${(x.eps || .004).toFixed(5)}, b0 = bump(bp, bq); vec3 ex = dFdx(bp), ey = dFdy(bp), qx = dFdx(vLo.xyz), qy = dFdy(vLo.xyz); float lx = max(length(ex), 1e-5), ly = max(length(ey), 1e-5), sx = max(e, lx), sy = max(e, ly);
