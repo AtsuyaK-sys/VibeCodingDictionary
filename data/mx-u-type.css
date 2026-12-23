@@ -8,7 +8,7 @@
 .mx-u-type .mx-play{ z-index:4; }
 /* 「動かす」ボタン（動きを減らす設定の時だけ出る）は、下の案内に重ねず、右上へ */
 .mx-u-type .mx-play{ left:auto; right:50px; top:8px; bottom:auto; }
-@media (max-width:640px){ .mx-u-type .mx-play{ right:8px; padding:3px 8px; min-height:0; font-size:12px; } .mx-u-type-echo .mx-play{ top:72px; } .mx-u-type-road .mx-play{ top:108px; } }
+@media (max-width:640px){ .mx-u-type .mx-play{ right:8px; padding:3px 8px; min-height:0; font-size:12px; } .mx-u-type-echo .mx-play{ top:72px; } }
 
 /* 読点 */
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-type-comma){ --stage-h:600px !important; } }
@@ -115,7 +115,7 @@
   .mx-u-type-road .go{ left:4.6%; right:4.6%; bottom:12px; font-size:13px; }
 }
 .mx-u-type-road .top i{ display:inline-block; }
-@media (max-width:640px){ .mx-u-type-road .top b i{ display:block; } .mx-u-type-road .mx-play{ top:auto; bottom:62px; } }
+@media (max-width:640px){ .mx-u-type-road .top b i{ display:block; } }
 
 /* 山びこ */
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-type-echo){ --stage-h:600px !important; } }
