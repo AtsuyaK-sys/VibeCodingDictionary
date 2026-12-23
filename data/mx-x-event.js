@@ -85,7 +85,7 @@ function sai(S){
     if (neu == null || P[neu] == null || !P[neu].side) place(P);
   }
   function hitIt(a, b, side, to, tilt){ const k = nar ? .55 : 1; if (S.has('move') && !S.still){ a.p.x.v = side * 360 * k; b.p.x.v = -side * 300 * k; b.p.r.v = -side * 60; a.p.r.v = side * 160; } a.sx.to(to); a.sr.to(tilt); b.sx.to(b.p.x.to); b.sr.to(0); }
-  // かさなった分のしるし（先の戸の上に、入るはずだった場所）と、当たったしるし
+  // かさなった時間のしるし（敷居のすぐ下の帯。戸の字にはかけない）と、当たったしるし
   function place(P){
     const i = D.on.find((q) => P[q].hit != null); kage.hidden = don.hidden = i == null; if (i == null) return; const a = KAI[i], b = KAI[P[i].hit], s = max(a.s, b.s), e = min(a.e, b.e), n = e - s;
     kage.style.left = px(n > 0 ? s : min(a.e, b.e)) + 'px'; kage.style.width = max(px(n > 0 ? n : ARUKU), 6) + 'px'; kage.firstChild.textContent = n > 0 ? n + '分' : ''; don.hidden = !P[i].side; don.style.left = px(P[i].side > 0 ? b.e + ARUKU / 2 : b.s - ARUKU / 2) + 'px';
@@ -95,9 +95,9 @@ function sai(S){
     // かさならない、別の回をさがす（あとから開けた方を先に）
     const alt = [a, b].map((x) => { const other = [...rest, x === a ? b.i : a.i].map((q) => KAI[q]); return KAI.filter((y) => y.k === x.k && y.i !== x.i && !other.some((o) => over(o, y))).sort((p, q) => abs(p.s - x.s) - abs(q.s - x.s)).map((y) => [x, y])[0]; }).find(Boolean); return { a, b, n, alt }; };
   function paint(){
-    const c = clash(), L = [...D.on].map((i) => KAI[i]).sort((a, b) => a.s - b.s), sum = L.reduce((n, x) => n + x.e - x.s, 0);
+    const c = clash(), L = [...D.on].map((i) => KAI[i]).sort((a, b) => a.s - b.s), sum = L.reduce((n, x) => n + x.e - x.s, 0), kasa = L.some((x, i) => L[i + 1] && over(x, L[i + 1]));   // かさなりがある間は、合計を出さない
     cks.forEach((x, i) => { x.checked = D.on.includes(i); x.disabled = !!D.sent; });
-    kara.firstChild.textContent = L.length ? '' : 'まだ、どの戸も開いていません。'; $('.kei output').textContent = L.length ? `${L.length}つで${dur(sum)}。あいている時間は${dur(300 - sum)}。` : '戸を1つ開けると、ここに合計が出ます。';
+    kara.firstChild.textContent = L.length ? '' : 'まだ、どの戸も開いていません。'; $('.kei output').textContent = kasa ? 'かさなりを直すと、ここに合計が出ます。' : L.length ? `${L.length}つで${dur(sum)}。あいている時間は${dur(300 - sum)}。` : '戸を1つ開けると、ここに合計が出ます。';
     go.firstChild.textContent = L.length ? `${L.length}つを、この順に回る` : 'この順に回る';
     butsu.hidden = !c; butsu.querySelector('output').innerHTML = c ? `<b>${c.n > 0 ? c.n + '分、かさなっています。' : '歩く5分が、ありません。'}</b>${c.b.st} ${hm(c.b.s)}〜${hm(c.b.e)}と、${c.a.st} ${hm(c.a.s)}〜${hm(c.a.e)}` : '';
     const bt = butsu.querySelector('.bt'); bt.replaceChildren(...(c ? [c.alt && [`${c.alt[0].st}を${hm(c.alt[1].s)}の回に替える`, () => { swap(c.alt[0].i, c.alt[1].i); }, 'main'], [`${c.a.st}をやめる`, () => drop(c.a.i)], [`${c.b.st}をやめる`, () => drop(c.b.i)]].filter(Boolean).map(([t, f, m]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; if (m) b.className = m; b.onclick = () => { f(); go.focus({ preventScroll:true }); }; return b; }) : []));
@@ -112,7 +112,7 @@ function sai(S){
   function swap(i, j){ D.on = D.on.filter((q) => q !== i); open(j); }
   S.on('.to input', 'change', (e) => { const i = +e.target.value; e.target.checked ? open(i) : drop(i); });
   const check = () => { const c = clash(), t = !D.on.length ? 'まだ、戸が1つも開いていません。見たい出し物の戸を、1つ開けてください。' : c ? 'かさなりが残っています。替えるか、やめる方を決めてください。' : ''; err.textContent = t; err.hidden = !t; if (!D.on.length) kara.firstChild.textContent = 'ここが空です。上の戸を、1つ開けてください。'; return !t; };
-  S.on('form', 'submit', (e) => { e.preventDefault(); if (!S.has('done')) return; if (!check()){ (D.on.length ? butsu.querySelector('button') : cks[0]).focus({ preventScroll:!!D.on.length }); return; } D.sent = true; paint(); ato.focus({ preventScroll:true }); });
+  S.on('form', 'submit', (e) => { e.preventDefault(); if (!S.has('done')) return; if (!check()){ S.say(err.textContent); if (D.on.length) butsu.querySelector('button').focus({ preventScroll:true }); return; } D.sent = true; paint(); ato.focus({ preventScroll:true }); });
   S.on('.back', 'click', () => { D.sent = false; paint(); go.focus({ preventScroll:true }); });
   S.onStep(() => { err.hidden = true; if (!S.has('done')) D.sent = false; stand(); paint(); });
   S.set = (L, neu) => { D.sent = false; err.hidden = true; D.on = L.filter((i) => i !== neu); stand(); if (neu != null) D.on.push(neu); stand(neu); paint(); };
@@ -123,43 +123,43 @@ function sai(S){
 }
 const N_SAI = '文化祭の時間割を、[[教室の戸がならぶ廊下]]に見立てて、かさならない回り方が、並べるだけで分かる画面にします。';
 const SAI1 = [
-  ['題', '三日月坂中学校 文化祭。2027年10月23日（土）、10時から15時。見出し「廊下は走らない。」'],
+  ['題', 'いちばん上の行の左に「三日月坂中学校 文化祭」、右に「2027年10月23日（土） 10時から15時」。見出し「廊下は走らない。」。いちばん下に「学校も出し物も、架空です。」'],
   ['案内', '見たい出し物の戸を開けると、床の敷居に1列でならびます。時間がかさなる戸は、ぶつかって入りません。'],
   ['部屋と出し物', ['体育館：軽音部ライブ 10:30〜11:30／劇「三階のくじら」12:30〜13:30／じゃんけん大会 14:00〜14:30', '音楽室：吹奏楽の小さな音楽会 11:00〜11:45・13:45〜14:30', '2年1組：おばけ屋敷 10:00・11:15・13:00・14:00（各30分）', '理科室：光るスライム作り 10:45〜11:30・13:15〜14:00']],
   ['割り方', '5分を1列にして、10時から15時を60列に。壁の上に「10時」から「15時」。左の96pxは、壁では部屋の名前、床では「わたしの回り方」'],
   ['選び方', '同じ出し物は1つの回だけ。別の回を開けたら、前の回は閉じる'],
-  ['床の下', '床と同じ紺のまま、左に選んだ数と合計の時間、あいている時間、右にボタン「3つを、この順に回る」（数は、選んだ数）'],
+  ['床の下', '床と同じ紺のまま、左に選んだ数と合計の時間、あいている時間、右にボタン「3つを、この順に回る」（数は、選んだ数）。かさなりがある間は、合計を出さず「かさなりを直すと、ここに合計が出ます。」'],
   ['スマホ', '壁は部屋が4列、時間は上から下（5時間で760px）。敷居は横のまま'],
 ];
 const SAI2 = [
   ['書体', 'Noto Sans JP。見出しは900（いちばん太い）。字詰めは palt'],
-  ['見出し', '画面の幅の13.1%で1行（上限142px）。スマホは18.6%で2行'],
+  ['見出し', '画面の幅の13.1%で1行（上限142px）。スマホは18.6%で「廊下は／走らない。」の2行'],
   ['戸の題', '18pxの縦書き。スマホは12.5pxの横書き'],
   ['時刻', '戸は13px、部屋の名前は16px、選んだ数と合計は18px。数字は同じ幅にそろえる'],
 ];
 const SAI3 = [
-  ['壁と敷居', '橙 #f5872a'], ['床・線・文字', '紺 #17264f'], ['戸・ボタン・床の文字', '生成り #fff3dc'], ['選んだ戸', '紺の地に、生成りの文字'],
+  ['壁と敷居', '橙 #f5872a'], ['床・線・文字', '紺 #17264f'], ['戸・ボタン・床の文字', '生成り #fff3dc'], ['選んだ戸', '地は生成りのまま。□に、紺のチェック'],
 ];
 const SAI4 = [
-  ['題字', '紺の字に、壁と同じ橙の細い筋を、横むきに74本。ふちは SVG の feTurbulence と feDisplacementMap で5px（スマホ3px）うねらせる'],
+  ['題字', '字は、ほとんど紺のまま。壁と同じ橙の細い筋を、横むきに74本。長さは14〜60px、太さは1〜3pxで、場所もまちまち。ふちは SVG の feTurbulence と feDisplacementMap で5px（スマホ3px）うねらせる'],
   ['部屋の段', '高さ178px。上と下に6pxの紺の溝。下の30%は、少し濃い橙 #e5741b の腰板'],
-  ['戸', '上に時刻の窓、右に引き手、下から20pxに横線。選ぶと右へ26px（スマホ13px）開き、奥の紺に、黄 #ffd23d のしるし'],
+  ['戸', '上に時刻の窓、右に引き手、下から20pxに横線。選ぶと、生成りのまま右へ26px（スマホ13px）ずれ、左にのぞいた紺に、黄 #ffd23d のチェック'],
   ['部屋の名前', '紺のわくの札。横に短い棒を出し、壁に付ける'],
-  ['床', '62pxごとに、うすい板の目。敷居は橙の線2本（5pxと2px）。左に、つま先と帯が橙の上ばき'],
+  ['床', '62pxごとに、うすい板の目。敷居は橙の線2本（5pxと2px）。左に、つま先と帯が橙の上ばきを、つま先を上にして'],
 ];
 const SAI5 = [
   ['かさなり', '前の戸との間に、歩く5分がない時も、かさなりとする'],
   ['入ってくる戸', '横240px（スマホ90px）から、だんだん速く、0.34秒で当たる。先の戸のとなりで、3度かたむいて止まる'],
   ['ばね', '横は1秒に3.2回・減衰比0.3、かたむきは3回・0.22'],
-  ['かさなった所', '紺と黄 #ffd23d のしま。中に「30分」。当たった所に、黄のとがった印'],
-  ['知らせ', '「30分、かさなっています。」と、2つの名前と時刻'],
-  ['直すボタン', '「おばけを14:00の回に替える」（かさならない回がある時だけ）「おばけをやめる」「劇をやめる」'],
+  ['かさなった時間', '敷居のすぐ下、その時刻の幅だけ、高さ20px（スマホ16px）の紺と黄 #ffd23d のしまの帯。中に「30分」。戸の字にはかけない。当たった所の上に、黄のとがった印'],
+  ['知らせ', '敷居の下、床の紺の地に、黄の20px（スマホ15px）で「30分、かさなっています。」。その下に、生成りで、2つの名前と時刻'],
+  ['直すボタン', '「おばけを14:00の回に替える」（かさならない回がある時だけ）「おばけをやめる」「劇をやめる」。替える方だけ黄の地、ほかは生成りのわく'],
 ];
 const SAI6 = [
   ['空のまま', '敷居の上に「ここが空です。上の戸を、1つ開けてください。」。ボタンの上に「まだ、戸が1つも開いていません。見たい出し物の戸を、1つ開けてください。」'],
   ['かさなったまま', '「かさなりが残っています。替えるか、やめる方を決めてください。」'],
   ['知らせの形', 'ボタンのすぐ上。白い地に、赤 #a3150a の太い字と紺のわく'],
-  ['しおり', '「全部、歩いて間に合います。」時刻・題・部屋・終わりを上から順に。間に、上ばきの印と「歩いて5分。あき1時間10分」。ボタン「戸を選びなおす」'],
+  ['しおり', '生成りの紙に、紺の字。題は「全部、歩いて間に合います。」。左に時刻を大きく（32px、スマホ25px）、右に題・部屋・終わり。間に、上ばきの印と「歩いて5分。あき25分」。部屋が同じなら、印なしで「同じ部屋で待つ。あき1時間」。ボタン「戸を選びなおす」'],
 ];
 IT.sai = XS.item({
   cls:'mx-x-event-sai', name:'文化祭の時間割：開けた戸が床の敷居に1列でならび、かさなる戸はぶつかって入らない', en:'School Festival Route',
@@ -184,11 +184,11 @@ IT.sai = XS.item({
       mine:'壁と床＝「選ぶ所」と「決まる所」。反対の色で、2つに分ける。',
       uses:[['color-typography/theory', '補色', '橙と、青に寄せた暗い紺。ぶつかりすぎないように、片方を暗くしました。', '.yuka']] },
     { id:'art', now:'箱が、引き手の付いた戸に。題字は、木版画のように。', facts:SAI4,
-      ask:'2色だけの[[木版画]]で刷った、学校の廊下に見せます。題字は、彫り残した細い筋が入り、ふちが少しうねった字にします。白い箱は、時刻の窓と引き手が付いた引き戸に替えます。選んだ戸は、横へ少し開いて、奥の暗がりとしるしが見えます。床には、[[上ばき]]を1足。写真は使わず、CSS と SVG でかいてください。',
+      ask:'2色だけの[[木版画]]で刷った、学校の廊下に見せます。題字は、彫り残した細い筋が入り、ふちが少しうねった字にします。白い箱は、時刻の窓と引き手が付いた引き戸に替えます。選んだ戸は、生成りのまま横へ少し開いて、奥の暗がりに、チェックのしるしが見えます。床には、[[上ばき]]を1足。写真は使わず、CSS と SVG でかいてください。',
       mine:'木版画＝少ない色でも、手で作った感じが出る刷り方。表の「戸」は、「切符：上に駅名、右にはさみの跡」のように書きかえる。',
       uses:[['motion-design/hero', '木版画の美術館：4枚の版で、魚と題字が1色ずつそろう', '題字のふちと、彫り残しの筋の考え方を借りました。', 'h3']] },
     { id:'move', now:'かさなる戸は、先の戸にぶつかって、かたむいたまま止まる。', facts:SAI5, at:'.shiki', show:(S) => S.bump(),
-      ask:'[[時間のかさなり]]を、読む前に「入らない」と分かる動きで見せます。後から開けた戸は、敷居の上を横からすべってきて、先の戸に当たります。当たった力は先の戸にも伝わり、少し押されて戻ります。後の戸は、となりにかたむいたまま残ります。かさなった所は、しまでぬり、何分かを書いてください。その下に、直し方をボタンで出します。',
+      ask:'[[時間のかさなり]]を、読む前に「入らない」と分かる動きで見せます。後から開けた戸は、敷居の上を横からすべってきて、先の戸に当たります。当たった力は先の戸にも伝わり、少し押されて戻ります。後の戸は、となりにかたむいたまま残ります。かさなった時間は、敷居のすぐ下に、しまの帯で出し、何分かを書いてください。その下に、知らせと、直し方のボタンを出します。',
       mine:'ぶつかる＝だめな理由が、場所と大きさで見えること。表の「歩く5分」は、「片づけの15分」のように書きかえる。',
       tries:[['もう一度動かす', (S) => S.bump()], ['かさならない戸を開ける', (S) => S.set([0, 1, 8], 8)]],
       uses:[['motion-machines/vehicle', '貨物列車の連結の遊び', '1つが当たると、となりへ力が移っていく動きを、戸2枚に写しました。', '.rail'],
@@ -202,7 +202,7 @@ IT.sai = XS.item({
   ],
   fixes:[
     ['出し物が、同じ大きさのカードで横に3つずつならんだ。', '同じ大きさのカードにしないでください。[[戸]]の幅を、時間の長さに合わせます（5分が1列）。部屋ごとの段に、始まる時刻の位置へ置き、何もない時間は、あけたままにしてください。'],
-    ['かさなると、赤い文字で「時間が重複しています」と出るだけ。', '文だけで伝えないでください。[[敷居]]の上で、後の戸を先の戸にぶつけ、かたむけて止めます。かさなった所を、しまでぬって「30分」と書き、その下に、別の回へ替えるボタンを出してください。'],
+    ['かさなると、赤い文字で「時間が重複しています」と出るだけ。', '文だけで伝えないでください。[[敷居]]の上で、後の戸を先の戸にぶつけ、かたむけて止めます。かさなった時間を、敷居の下のしまの帯に「30分」と書き、その下に、別の回へ替えるボタンを出してください。'],
   ],
   recipe:[['時間の割り方', '5分が1列、60列。始まり÷5＋1列めから、長さ÷5列'], ['ぶつかる速さ', '横240px（スマホ90px）を0.34秒。だんだん速く'], ['ばね（横）', '1秒に3.2回・減衰比0.3'], ['ばね（かたむき）', '1秒に3回・減衰比0.22。止まる所は3度'], ['歩く時間', '5分。敷居の戸の右に、すき間として取る'], ['色', '橙 #f5872a、紺 #17264f、生成り #fff3dc、黄 #ffd23d'], ['題字のうねり', 'feTurbulence 0.045、ずれ5px（スマホ3px）']],
   reduce:'戸はすべらず、かたむいて止まった形で、すぐ出ます。しまの「30分」と、直すボタンも同じです。',
@@ -258,7 +258,7 @@ function akeru(na, s, e){
 /* ---------- 手回しラジオ ---------- 製品をまん中に大きく。画面いっぱいの目盛りが、周波数を選ぶ所で、案内の目次にもなる */
 const F0 = 76, F1 = 99;   // FM の周波数。2025年5月から、99MHz まで
 const KYOKU = [   // 周波数, 名前, 流れてくる話, 波の長さ
-  [78.5, 'まわす', '1分まわすと、30分鳴ります。電池もコンセントも、いりません。', 150],
+  [78.5, 'まわす', '1分まわすと、30分鳴ります。この画面は早送りで、1周を5分に数えます。電池は、いりません。', 150],
   [84, 'きく', '直径57ミリの丸いスピーカーです。人の声が、いちばん前に出る音にしました。', 104],
   [89.5, 'もつ', '重さは380グラム。取っ手をたおすと、そのまま机の上の台になります。', 72],
   [95, 'とどく', '予約した時の周波数に、針を合わせてお届けします。箱から出して、まわすだけです。', 50],
@@ -305,7 +305,7 @@ function radio(S){
   const st = { ang:0, wait:0, ju:0, hari:0, t:0, body:null }, inp = $('.me input'), pct = (f) => (f - F0) / (F1 - F0), er = $('.err'), nm = $('.nam input'), path = $('.nami path'), H = $('.e').clientHeight;
   const near = () => KYOKU.map((k, i) => [abs(k[0] - D.f), i]).sort((a, b) => a[0] - b[0])[0], clear = () => Math.exp(-((near()[0] / .28) ** 2));   // 1 = 放送がはっきり聞こえる、0 = 雑音だけ
   /* 目盛り */
-  { const W = $('.me').clientWidth, sv = $('.me svg'); sv.setAttribute('viewBox', `0 0 ${W} 60`); let d = '', b = '', t = ''; for (let i = 0; i <= (F1 - F0) * 2; i++){ const x = (i / 2 / (F1 - F0) * W), big = i % 8 === 0; if (big) { b += `M${x.toFixed(1)} 0V34`; t += `<text x="${x < 9 ? 0 : x.toFixed(1)}" y="54"${x < 9 ? ' style="text-anchor:start"' : ''}>${F0 + i / 2}</text>`; } else d += `M${x.toFixed(1)} 0V${i % 2 ? 11 : 20}`; } sv.innerHTML = `<path d="${d}"/><path d="${b}"/>${t}`; }
+  { const W = $('.me').clientWidth, sv = $('.me svg'); sv.setAttribute('viewBox', `0 0 ${W} 60`); let d = '', b = '', t = ''; for (let i = 0; i <= (F1 - F0) * 2; i++){ const x = (i / 2 / (F1 - F0) * W), big = i % 8 === 0; if (big) { b += `M${x.toFixed(1)} 0V34`; t += `<text x="${x.toFixed(1)}" y="54">${F0 + i / 2}</text>`; } else d += `M${x.toFixed(1)} 0V${i % 2 ? 11 : 20}`; } sv.innerHTML = `<path d="${d}"/><path d="${b}"/>${t}`; }
   /* 本体（立体）。色・針・ハンドルの向きは st から読むだけ */
   const off = MX.view3($('.rippo'), (G) => {
     const { T } = G, M = (c, a = .5, m = 0, x) => G.mat(c, a, m, x), BW = 3.7, BH = 2.15, BD = .95, Z = BD / 2;
@@ -330,10 +330,10 @@ function radio(S){
     G.add(new T.TubeGeometry(hc, 160, .045, 16), metal, ko); { const a = G.cyl(.085, 1.5, plate, 32, ko); a.rotation.z = PI / 2; a.position.y = hy + .3 + q; }
     const an = G.group(ko); an.position.set(1.5, hy - .05, -.32); an.rotation.z = nar ? -.3 : -.5; [[.034, 1, .5], [.024, .9, 1.4], [.015, .8, 2.2]].forEach(([r, l, y]) => { const a = G.cyl(r, l, metal, 16, an); a.position.y = y * (nar ? .7 : 1); a.scale.y = nar ? .7 : 1; }); G.add(new T.SphereGeometry(.045, 20, 16), metal, an).position.y = nar ? 1.83 : 2.62;
     // ハンドル：右の横腹で回る
-    const cr = G.group(ko); cr.position.set(BW / 2, .1, 0); { const a = G.cyl(.2, .1, M('#26343a', .5), 48, cr); a.rotation.z = PI / 2; a.position.x = .03; const b = G.cyl(.11, .2, metal, 32, cr); b.rotation.z = PI / 2; b.position.x = .12; const c = G.box3(.07, .86, .17, metal, .03, cr); c.position.set(.2, .36, 0); const d = G.cyl(.115, .46, plate, 40, cr); d.rotation.z = PI / 2; d.position.set(.46, .72, 0); const e = G.cyl(.05, .56, metal, 24, cr); e.rotation.z = PI / 2; e.position.set(.44, .72, 0); }
+    const cr = G.group(ko); cr.position.set(BW / 2, .1, 0); { const a = G.cyl(.2, .1, M('#26343a', .5), 48, cr); a.rotation.z = PI / 2; a.position.x = .03; const b = G.cyl(.11, .2, metal, 32, cr); b.rotation.z = PI / 2; b.position.x = .12; const c = G.box3(.07, .86, .17, metal, .03, cr); c.position.set(.2, .36, 0); const d = G.cyl(.115, .46, plate, 40, cr); d.rotation.z = PI / 2; d.position.set(.46, .72, 0); const e = G.cyl(.05, .56, metal, 24, cr); e.rotation.z = PI / 2; e.position.set(.44, .72, 0); cr.traverse((m) => { m.castShadow = false; }); }   // 回る間、床に細い影の線を出さない
     ko.rotation.y = -.36; ko.position.y = BH / 2; const c0 = new T.Color(), c1 = new T.Color(); st.g = G;
     G.frame = (dt) => { cr.rotation.x = st.ang; hari.position.x = wx - ww / 2 + ww * (70 + st.hari * 852) / 992; knob.rotation.z = -st.hari * 4.6 + 2.3; const k = S.has('move') && !S.still ? 1 - Math.exp(-dt * 9) : 1; body.color.lerp(c0.set(HAKO[D.c][1]), k); plate.color.lerp(c1.set(HAKO[D.c][2]), k); };
-  }, { cam:nar ? [0, 2.5, 13.4] : [0, 2.7, 11.4], target:nar ? [.1, 1.4, 0] : [.2, 1.52, 0], fov:nar ? 21 : 22, fit:nar ? 1.02 : 1.35, env:.62, sun:2.3, sunAt:[3.2, 8, 6], shadow:4, floor:.2, orbit:false, label:'手回しラジオ。前に丸い穴のスピーカーと目盛りの窓、右の横にハンドルが付いている' });
+  }, { cam:nar ? [0, 2.5, 13.4] : [0, 2.7, 11.4], target:nar ? [.1, 1.4, 0] : [.36, 1.52, 0], fov:nar ? 21 : 22, fit:nar ? 1.02 : 1.35, env:.62, sun:2.3, sunAt:[3.2, 8, 6], shadow:4, floor:.2, orbit:false, label:'手回しラジオ。前に丸い穴のスピーカーと目盛りの窓、右の横にハンドルが付いている' });
   S.offs.push(off);
   const redraw = () => { if (S.still) for (const m of MX._live) if (m.adv && m.box !== S.root && S.root.contains(m.box)) m.adv(1 / 60); };   // 動きを減らす設定では、変わった時に1回だけ描く
 
@@ -358,7 +358,7 @@ function radio(S){
   /* 画面の書きかえ */
   function paint(){
     ny(); const [d, i] = near(), k = KYOKU[i], on = d < .25, fs = D.f.toFixed(1); inp.value = D.f; inp.setAttribute('aria-valuetext', `${fs}メガヘルツ。${on ? k[1] + 'の放送' : '雑音'}`);
-    S.root.style.setProperty('--f', pct(D.f) * 100 + '%'); $('.f output').innerHTML = `<b>${fs}</b>${suuji(fs)}`; $$('.me text').forEach((t) => { t.style.opacity = abs(+t.textContent - D.f) < (nar ? 1.4 : .6) ? 0 : 1; }); $('.t output').textContent = on ? k[2] : `ザー……。いちばん近い放送は、${k[0] > D.f ? '右' : '左'}の${k[0].toFixed(1)}です。`;
+    S.root.style.setProperty('--f', pct(D.f) * 100 + '%'); $('.f output').innerHTML = `<b>${fs}</b>${suuji(fs)}`; $$('.me text').forEach((t) => { const f = +t.textContent, W = $('.me').clientWidth, x = pct(f) * W, n = pct(D.f) * W, hit = abs(n - x) < 16, migi = n <= x || n < 26; t.setAttribute('x', hit ? n + (migi ? 7 : -5) : x < 9 ? 0 : x); t.style.textAnchor = hit ? (migi ? 'start' : 'end') : x < 9 ? 'start' : 'middle'; });   // 針と重なる数字は、横へよける $('.t output').textContent = on ? k[2] : `ザー……。いちばん近い放送は、${k[0] > D.f ? '右' : '左'}の${k[0].toFixed(1)}です。`;
     $$('.kyoku button').forEach((b, j) => b.setAttribute('aria-pressed', String(on && j === i))); $$('.iro input').forEach((x) => { x.checked = +x.value === D.c; x.disabled = !!D.sent; }); S.root.style.setProperty('--ji', HAKO[D.c][3]); S.root.style.setProperty('--hon', HAKO[D.c][1]); S.root.style.setProperty('--shu', HAKO[D.c][4]);
     $('.go output').textContent = `${HAKO[D.c][0]}・${fs}で予約する`; $('.mae').hidden = !!D.sent; $('.ato').hidden = !D.sent; $('.uti').textContent = `${D.name.trim()}様。${HAKO[D.c][0]}の「ひとまき」を、${fs}MHzに合わせて、9月1日（水）にお届けします。`; $('.nedan output').innerHTML = `<b>14,300円</b>${suuji('14,300')}<i>円</i>`;
     aim(); wave(); tune(); redraw();
@@ -373,7 +373,7 @@ function radio(S){
   S.fin = () => { D.name = nm.value = D.name.trim() || '水野 あおい'; err(false); D.sent = true; paint(); };
   S.onStep(() => { err(false); if (!S.has('done')) D.sent = false; paint(); }); nokori(); paint();
 }
-const N_RADIO = '手回しラジオの新発売を、[[ハンドルをまわした分だけ鳴る]]と、画面の中で先にためせる予約の画面にします。';
+const N_RADIO = '[[まわした分だけ鳴る]]手回しラジオを、買う前に画面の中でためして、そのまま予約できるページにします。';
 const RADIO1 = [
   ['商品', '手回しラジオ「ひとまき」。14,300円（税込）。2027年9月1日（水）発売。見出し「まわした分だけ、鳴る。」'],
   ['目もり', '76から99MHz。0.5ごとに短い線、4ごとに長い線と数字。上に透明な横のつまみ（0.1きざみ）を重ねる。はじめは84.0'],
@@ -402,7 +402,7 @@ const RADIO4 = [
   ['光', '右の手前の上から。床に、やわらかい影だけ。床の線は出さない'],
 ];
 const RADIO5 = [
-  ['ハンドル', '1回押すと2周。1周で約5分たまり、30分まで。画面では、30分を24秒に早送り'],
+  ['ハンドル', '1回押すと2周。本物は1分で30分ぶん、画面は早送りで、1周を約5分に数える。30分までたまり、24秒でなくなる'],
   ['針', 'いちばん左から、合わせた周波数へ。1秒に1.7回・減衰比0.42。力がなくなると左へ戻る'],
   ['音の波', '横の1本線が波になり、ラジオから左右へ1秒に190pxで出ていく。高さは34px（スマホ20px）まで'],
   ['波の長さ', '放送ごとに150・104・72・50px（スマホは6割）。放送から外れると、ぎざぎざの雑音'],
@@ -523,15 +523,13 @@ const gasshoHTML = `
       <p class="tsu"><label for="ID-h">らくに出る、高い声</label><output class="oh"></output><input type="range" id="ID-h" class="h" min="0" max="${SHIRO.length - 1}"></p>
       <p class="tsu"><label for="ID-l">らくに出る、低い声</label><output class="ol"></output><input type="range" id="ID-l" class="l" min="0" max="${SHIRO.length - 1}"></p>
     </div>
+    <p class="kotae"><output></output></p>
     <div class="ba">
       <svg class="nami" aria-hidden="true"></svg>
       <fieldset class="seki"><legend class="sr-only">歌う席</legend>${KOE.map(([n, k], i) => `<label><input type="radio" name="ID-s" value="${i}"><span><b>${n}</b><small>いま${k}人</small></span></label>`).join('')}</fieldset>
       <p class="fuchi u" aria-hidden="true"><output></output></p><p class="fuchi l" aria-hidden="true"><output></output></p>
     </div>
-    <div class="erabu" data-box>
-      <button type="button" class="oto" aria-pressed="false"><output>音を出して、くらべる</output></button>
-      <p class="kotae"><output></output></p>
-    </div>
+    <p class="erabu"><button type="button" class="oto" aria-pressed="false"><output>音を出して、くらべる</output></button></p>
     <div class="moushikomi">
       <fieldset class="hi" data-box><legend>見学の日（どれも土曜、18時30分から）</legend><div>${KENGAKU.map(([d, m], i) => `<label${m ? ' class="off"' : ''}><input type="radio" name="ID-d" value="${i}"${m ? ' disabled' : ''}><span><b>${d.replace(/(\d+)月(\d+)日/, '<i>$1</i><u>月</u><i>$2</i><u>日</u>')}</b><small>${m ? '満員です' : '見学できます'}</small></span></label>`).join('')}</div></fieldset>
       <div class="na" data-box><div class="mae"><p class="nam"><label for="ID-n">お名前</label><input type="text" id="ID-n" autocomplete="name" aria-describedby="ID-e"></p>
@@ -544,7 +542,7 @@ const gasshoHTML = `
 
 function gassho(S){
   const { $, $$, w, nar, data } = S, D = Object.assign(data, { l:data.l ?? 10, h:data.h ?? 21, d:data.d ?? 1, name:data.name || '' }), u = 'g' + (++uid); ids(S.root, u);
-  const P = nar ? 8.8 : 10, H = 44 * P + (nar ? 16 : 24), T0 = nar ? 8 : 12, Y = (m) => T0 + (84 - m) * P, X0 = nar ? 86 : 214, sv = $('.nami'), nm = $('.nam input'), er = $('.err'), go = $('.go');
+  const P = nar ? 8 : 10, H = 44 * P + (nar ? 16 : 24), T0 = nar ? 8 : 12, Y = (m) => T0 + (84 - m) * P, X0 = nar ? 86 : 214, sv = $('.nami'), nm = $('.nam input'), er = $('.err'), go = $('.go');
   $('.ba').style.height = H + 'px'; sv.setAttribute('viewBox', `0 0 ${w} ${H}`);
   sv.innerHTML = `<rect class="obi" x="0" width="${w}"/>${KOE.map((_, i) => `<path class="sen s${i}"/>`).join('')}<path class="jibun"/>`;
   const obi = sv.querySelector('.obi'), SEN = KOE.map((_, i) => sv.querySelector('.s' + i)), jib = sv.querySelector('.jibun'), mid = KOE.map((k) => (k[2] + k[3]) / 2), A = nar ? 8 : 13, lam = (m) => (nar ? 17500 : 32400) / hz(m);
@@ -596,12 +594,12 @@ const N_GASSHO = '合唱団の見学の募集を、[[声の高さ]]が、その�
 const GASSHO1 = [
   ['催し', '夕凪町合唱団の見学。見出し「となりの声と、ひとつになる。」。楽譜が読めなくてもよい'],
   ['4つの席', ['ソプラノ 9人：まん中のド（262Hz）から2オクターブ', 'アルト 6人：その下のファ（175Hz）から2オクターブ', 'テノール 4人：1つ低いド（131Hz）から2オクターブ', 'バス 5人：さらに低いミ（82Hz）から2オクターブ']],
-  ['縦の位置', '1つの線は、その席の高さのまん中。半音を10px（スマホ8.8px）として、高い声ほど上。席の名前は、線の左はし'],
+  ['縦の位置', '1つの線は、その席の高さのまん中。半音を10px（スマホ8px）として、高い声ほど上。席の名前は、線の左はし'],
   ['つまみ', '「らくに出る、高い声」（はじめはミ 659Hz）と「低い声」（ラ 220Hz）。ドレミの白い鍵盤だけ'],
   ['すすめる席', '席の高さのうち、らくに出る所の割合がいちばん大きい席。「あなたの席は、アルトです。」「アルトの高さの79%が、らくに出ます。」。ほかの席も選べる'],
   ['見学の日', '4月10日・17日・24日（満員）・5月8日。2027年の土曜、18時30分から'],
   ['申しこみ', 'お名前と、ボタン「4月17日に、アルトで見学する」'],
-  ['スマホ', '上から、つまみ・線・席の答え・音のボタン・日（2つずつ2段）・名前'],
+  ['スマホ', '上から、つまみ・席の答え・線・音のボタン・日（2つずつ2段）・名前'],
 ];
 const GASSHO2 = [
   ['書体', '明朝（Hiragino Mincho ProN、なければ Yu Mincho）。字の間を0.06字、行の高さは1.8'],
@@ -611,6 +609,7 @@ const GASSHO2 = [
 ];
 const GASSHO3 = [
   ['地', '深い青緑 #0f4a50'], ['声の帯・名前の欄', '少し明るい青緑 #1b6168'], ['線・ボタン・選んだ日', 'うすい珊瑚色 #f3b5a2。上の字は #0b3539'], ['文字と、選んだ席の線', '白 #fff1ea'],
+  ['選ぶ丸', '選んでいない丸は、わくだけ。選んだ丸は、中まで塗る（席は白、日は #0b3539）'],
 ];
 const GASSHO4 = [
   ['波1つの長さ', '32400÷周波数（px）。上から62・93・124・196px。スマホは17500÷周波数'],
@@ -618,13 +617,13 @@ const GASSHO4 = [
   ['線の太さ', '2.5px。選んだ席は5px'],
 ];
 const GASSHO5 = [
-  ['始まり', '自分の線は、選んだ席より半音3つ高い所（30px上、スマホ26px上）に出る。波の細かさは1.19倍'],
+  ['始まり', '自分の線は、選んだ席より半音3つ高い所（30px上、スマホ24px上）に出る。波の細かさは1.19倍'],
   ['合わせる', '3.2秒かけて、同じ高さまで下ろす。席の線には、いつも2本を足した形をかく'],
   ['終わり', '差が0になると、ふくらみが消え、大きな1本になる。自分の線は消す'],
   ['音', '「音を出して、くらべる」を押した後だけ。席の高さの音に、7Hz高い音を重ね、2.6秒で差を0に。全体の音量は0.14。ボタンは「音を止める」に替わる'],
 ];
 const GASSHO6 = [
-  ['満員の日', '上の線を点線に、日付に消し線。選べない'],
+  ['満員の日', '上の線を点線に、日付と「満員です」を薄い字に。丸も点線で、選べない'],
   ['名前がない', '欄のすぐ下に「お名前が、まだです。当日、入口でお呼びします。」。白い地に、赤 #8f1d0c の字と左の太い線。欄へ移す'],
   ['申しこんだ後', '「4月17日、アルトの席でお待ちしています。」と、来る時刻・場所・持ち物。ボタン「内容を変える」'],
 ];
@@ -637,7 +636,7 @@ IT.gassho = XS.item({
   kata:['画面の縦の位置を、[[くらべたい1つの数]]にする。[[行き先]]を、その位置に、横いっぱいの線で引く。', '自分の答えた範囲を、[[明るい帯]]で線に重ねる。いちばん重なった線をすすめる。', '決まったら、[[自分]]と[[行き先]]のずれが、だんだん0になる動きを見せる。', '申しこんだ後は、[[当日にこまる事]]の答えを書く。'],
   steps:[
     { id:'frame', now:'縦の位置を、声の高さにした。帯が重なった所が、自分の席。', facts:GASSHO1,
-      ask:N_GASSHO + '2つのつまみで、らくに出る高い声と低い声を決めます。すぐ下に、画面の右はしまで通る線を4本、声の高い席から順に、上から下へならべます。線の間は、本当の高さの差に合わせます。つまみで決めた高さは、[[横長の明るい帯]]になって線に重なります。いちばん重なった席をすすめ、下で見学の日と名前を決めます。まず灰色の線と14pxの文字だけで作ってください。',
+      ask:N_GASSHO + '2つのつまみで、らくに出る高い声と低い声を決めます。すぐ下に、いちばん合う席を書きます。その下に、画面の右はしまで通る線を4本、声の高い席から順に、上から下へならべます。線の間は、本当の高さの差に合わせます。つまみで決めた高さは、[[横長の明るい帯]]になって線に重なります。いちばん重なった席が、答えです。下で見学の日と名前を決めます。まず灰色の線と14pxの文字だけで作ってください。',
       mine:'縦の位置＝くらべたい1つの数。背の高さ、標高、辛さの度合いにも使える。',
       uses:[['sound/music', '音域の目安', '4つの席の、低い方と高い方のはしを決める時に見ました。', '.ba'],
         ['sound/music', '音名と周波数', 'つまみの「ラ（220Hz）」は、この計算で出しています。', '.shiraberu'],
@@ -662,9 +661,9 @@ IT.gassho = XS.item({
         ['motion-signals/sound', '和音の彫刻：ぴったり合うと、形が止まる', '合うと形が落ち着く、という見せ方を、波の線に写しました。', '.nami'],
         ['accessibility/media', '勝手に音を出さない', '音は、押した時だけ。小さく始まり、同じボタンで止まります。', '.oto']] },
     { id:'done', now:'満員の日の見分け、名前がない時の知らせ、申しこんだ後の文を足した。', facts:GASSHO6, open:(S) => S.check(),
-      ask:'[[初めて来る人]]が、迷わず当日まで行ける画面にします。満員の日は、色だけでなく、点線と消し線でも分かるようにします。名前が空なら、受け付けずに、欄のすぐ下へ、何に使うのかも書いた知らせを出し、欄へ移します。申しこんだら、名前の欄を、来る時刻・場所・持ち物に替えてください。波と帯は、そのまま残します。',
+      ask:'[[初めて来る人]]が、迷わず当日まで行ける画面にします。満員の日は、色だけでなく、点線と「満員です」の字でも分かるようにします。名前が空なら、受け付けずに、欄のすぐ下へ、何に使うのかも書いた知らせを出し、欄へ移します。申しこんだら、名前の欄を、来る時刻・場所・持ち物に替えてください。波と帯は、そのまま残します。',
       mine:'申しこんだ後の文＝当日、その人が最初にこまる事への答え。',
-      changes:[['満員の日', '.hi .off', '点線と、消し線'], ['名前の知らせ', '.err', '欄のすぐ下に、理由も', (S) => S.check()], ['申しこんだ後', '.ato', '時刻・場所・持ち物', (S) => S.fin()]],
+      changes:[['満員の日', '.hi .off', '点線と、薄い字'], ['名前の知らせ', '.err', '欄のすぐ下に、理由も', (S) => S.check()], ['申しこんだ後', '.ato', '時刻・場所・持ち物', (S) => S.fin()]],
       tries:[['空のまま押してみる', (S) => S.check(), '.err'], ['申しこんだ後を見る', (S) => S.fin(), '.ato']],
       uses:[['ux-writing/basics', '明確', '「当日、入口でお呼びします」と、名前を書く理由を先に伝えました。', '.err']] },
   ],
@@ -672,10 +671,10 @@ IT.gassho = XS.item({
     ['4つのパートが、アイコン付きの4枚のカードになった。', 'カードにしないでください。[[4つの席]]は、画面の右はしまで通る4本の線にします。線の縦の位置を、本当の声の高さに合わせ（半音が10px）、その上に、自分の声の高さを1つの帯で重ねてください。'],
     ['波が、同じ形のまま横へ流れるだけで、合ったかどうか分からない。', '[[2本の波]]を、同じ速さの飾りにしないでください。自分の波を1.19倍細かくして始め、3.2秒で1倍にします。席の線には、2本の高さを足した形をかき、ふくらみが消えて、1本の大きな波で終わらせてください。'],
   ],
-  recipe:[['音の高さから周波数', '440×2の(番号−69)÷12乗。まん中のドが60番'], ['線の高さ', '半音10px（スマホ8.8px）'], ['波1つの長さ', '32400÷周波数（スマホ17500）px'], ['始まりのずれ', '半音3つ＝周波数で1.19倍'], ['うなりの回数', '2つの音の周波数の差と同じ。7Hzちがえば、1秒に7回'], ['合わせる時間', '画面3.2秒、音2.6秒'], ['色', '青緑 #0f4a50 と #1b6168、珊瑚 #f3b5a2、白 #fff1ea']],
+  recipe:[['音の高さから周波数', '440×2の(番号−69)÷12乗。まん中のドが60番'], ['線の高さ', '半音10px（スマホ8px）'], ['波1つの長さ', '32400÷周波数（スマホ17500）px'], ['始まりのずれ', '半音3つ＝周波数で1.19倍'], ['うなりの回数', '2つの音の周波数の差と同じ。7Hzちがえば、1秒に7回'], ['合わせる時間', '画面3.2秒、音2.6秒'], ['色', '青緑 #0f4a50 と #1b6168、珊瑚 #f3b5a2、白 #fff1ea']],
   reduce:'波は流れず、選んだ席の線が、すぐ白く大きな波になります。帯・席の答え・音のボタンは同じです。',
   prompt:`${N_GASSHO}HTML・CSS・JavaScript だけの1ページで、外部の画像は使いません。
-・組み方：見出しの下に、つまみを2つ。その下に、画面の右はしまで通る線を4本、声の高い席から上から下へ。線の間は、本当の高さの差。つまみで決めた、らくに出る高さが、[[横長の明るい帯]]になって線に重なる。いちばん重なった席をすすめる。その下に、見学の日と名前。
+・組み方：見出しの下に、つまみを2つ。そのすぐ下に、いちばん重なった席の答え。その下に、画面の右はしまで通る線を4本、声の高い席から上から下へ。線の間は、本当の高さの差。つまみで決めた、らくに出る高さが、[[横長の明るい帯]]になって線に重なる。その下に、見学の日と名前。
 ・見出し：明朝を大きく、字の間を広く、2行目を右へずらす。まわりを広くあける。
 ・動き：席が決まると、自分の波が少し高い所から下りてきて、うなりがゆっくりになり、1本の大きな波になる。音は、押した時だけ。
 ・終わり方：名前の欄を、来る時刻・場所・持ち物の文に替える。
@@ -763,8 +762,8 @@ const musubiHTML = `
   <footer><p>館も展覧会も、架空です。結び方は、本当にある物です。</p></footer>`;
 
 function musubi(S){
-  const { $, $$, w, nar, data } = S, D = Object.assign(data, { t:data.t === undefined ? 1 : data.t, d:data.d ?? 1, n:data.n || 2 }), u = 'm' + (++uid); ids(S.root, u);
-  const T = nar ? 13 : 26, U = nar ? min(29, (w - 96) / 6.6) : 60, W = nar ? 9 : 14, Ut = W * (nar ? .92 : .95), Ul = W * (nar ? 1.8 : 1.7), GAP = nar ? 42 : 60, r = nar ? 34 : 88, ROW = nar ? [84, 300, 520, 706] : [170, 450, 712, 900], H = nar ? 742 : 950, LX = nar ? 14 : 58, RX = w - LX;
+  const { $, $$, w, nar, data } = S, D = Object.assign(data, { t:data.t ?? 1, d:data.d ?? 1, n:data.n || 2 }), u = 'm' + (++uid); ids(S.root, u);
+  const T = nar ? 13 : 26, U = nar ? min(29, (w - 96) / 6.6) : 60, W = nar ? 11 : 18, Ut = W * (nar ? .92 : .95), Ul = W * (nar ? 1.8 : 1.7), GAP = nar ? 50 : 70, r = nar ? 34 : 88, ROW = nar ? [84, 300, 520, 706] : [170, 450, 712, 900], H = nar ? 742 : 950, LX = nar ? 14 : 58, RX = w - LX;
   const sv = $('.himo'), mae = $('.mae'), er = $('.err'), go = $('.go'); $('.michi').style.height = H + 'px'; sv.setAttribute('viewBox', `0 0 ${w} ${H}`);
   const art = () => S.has('art');
   /* ひもを1本かく：地の色のふち → ひもの色 → よりの筋。交わる所だけ、上になる方を、もう1度かく */
@@ -789,7 +788,7 @@ function musubi(S){
     for (let i = 0; i < shown; i++){ const s = i === shown - 1 ? size : Ut, t = top + i * GAP; P.push(...oku(NUSHI.tome.slice(1, -1), X, t + 1.8 * s, s, 1, true)); }
     const l = P[P.length - 1]; P.push([l[0], l[1] + 12], [l[0] + 2, l[1] + (nar ? 16 : 24)]);
     const L = sen(P, 3), last = top + (shown - 1) * GAP, from = L.findIndex((p) => p[1] > last), stop = reveal >= 1 ? L.length : max(2, round(from + (L.length - from) * reveal)), Q = L.slice(0, stop), C = kawaru(au(L, L));
-    mae.innerHTML = D.t == null ? '' : kaku(Q, 'ao', W) + C.map(([i, s]) => i < stop ? ue(Q, 'ao', W, i, s, stop) : '').join('');
+    mae.innerHTML = kaku(Q, 'ao', W) + C.map(([i, s]) => i < stop ? ue(Q, 'ao', W, i, s, stop) : '').join('');
   }
   const spX = S.spring({ x:0, hz:2.2, z:.5 }, (v) => { X = v; mk(); ao(v + ($('.ken').offsetLeft)); }), spS = S.spring({ x:Ut, hz:2.8, z:.38 }, (v) => { size = v; mk(); });
   let tw = null, busy = false; const fin = () => { if (tw){ const f = tw; tw = null; f(); } };
@@ -799,20 +798,20 @@ function musubi(S){
     if (plus){ shown = n; spS.set(Ul); reveal = 0; tw = S.tween(.62, (k) => { reveal = MX.ease.inOutSine(k); mk(); if (k >= 1){ tw = null; reveal = 1; spS.to(Ut); } }, (k) => k); }
     else { shown = n + 1; spS.set(Ut); tw = S.tween(.34, (k) => { size = lerp(Ut, Ul, min(1, k * 2.2)); reveal = 1 - MX.ease.inQuad(k); if (k >= 1){ tw = null; shown = n; size = Ut; reveal = 1; } mk(); }, (k) => k); }
   }
-  function toki(i, now){ D.t = i; er.hidden = true; paint(); if (i == null){ mae.innerHTML = ''; ao(-60 + ($('.ken').offsetLeft)); return; } now ? spX.set(hx(i)) : spX.to(hx(i)); }
+  function toki(i, now){ D.t = i; er.hidden = true; paint(); now ? spX.set(hx(i)) : spX.to(hx(i)); }
 
   function paint(){
-    const t = D.t == null ? null : JIKAN[D.t], d = HIDUKE[D.d]; $('.ninzu output').textContent = D.n + '人'; $('.heru').disabled = !!D.sent || D.n <= 1; $('.fuyasu').disabled = !!D.sent || D.n >= NIN;
-    $$('.toki input').forEach((x) => { x.checked = +x.value === D.t && D.t != null; x.disabled = !!D.sent || !JIKAN[+x.value][1]; }); $$('.hi input').forEach((x) => { x.checked = +x.value === D.d; x.disabled = !!D.sent; });
+    const t = JIKAN[D.t], d = HIDUKE[D.d]; $('.ninzu output').textContent = D.n + '人'; $('.heru').disabled = !!D.sent || D.n <= 1; $('.fuyasu').disabled = !!D.sent || D.n >= NIN;
+    $$('.toki input').forEach((x) => { x.checked = +x.value === D.t; x.disabled = !!D.sent || !JIKAN[+x.value][1]; }); $$('.hi input').forEach((x) => { x.checked = +x.value === D.d; x.disabled = !!D.sent; });
     $('.kei output').innerHTML = `<b>${yen(D.n * RYOKIN)}</b><small>1人${RYOKIN}円 × ${D.n}人</small>`; go.firstChild.textContent = `${D.n}人分の入場券を作る`; $('.shime').hidden = !!D.sent; $('.ato').hidden = !D.sent;
     if (D.sent){ $('.ok').textContent = `${d[0]}（${d[1]}）${t[0]}、${D.n}人。`; $('.uti').textContent = `入口で、この券を見せてください。結び目${D.n}つが、${D.n}人の印です。お代${yen(D.n * RYOKIN)}は、当日どうぞ。`; }
   }
-  function err(){ const t = D.t == null ? null : JIKAN[D.t]; const m = t == null ? 'ひもが、どの穴にも通っていません。時刻をえらんでください。' : D.n > t[1] ? `${t[0]}に入れるのは、あと${t[1]}人です。人数をへらすか、ほかの時刻の穴へ通してください。` : ''; er.textContent = m; er.hidden = !m; return m; }
+  function err(){ const t = JIKAN[D.t], m = D.n > t[1] ? `${t[0]}に入れるのは、あと${t[1]}人です。人数をへらすか、ほかの時刻の穴へ通してください。` : ''; er.textContent = m; er.hidden = !m; return m; }
   S.on('.fuyasu', 'click', () => { ninzu(D.n + 1); S.say(`${D.n}人、${yen(D.n * RYOKIN)}`); }); S.on('.heru', 'click', () => { ninzu(D.n - 1); S.say(`${D.n}人、${yen(D.n * RYOKIN)}`); });
   S.on('.toki input', 'change', (e) => toki(+e.target.value)); S.on('.hi input', 'change', (e) => { D.d = +e.target.value; paint(); });
-  S.on('form', 'submit', (e) => { e.preventDefault(); if (!S.has('done')) return; if (err()){ (D.t == null ? $('.toki input') : $('.heru')).focus(); return; } D.sent = true; paint(); $('.ato').focus({ preventScroll:true }); });
+  S.on('form', 'submit', (e) => { e.preventDefault(); if (!S.has('done')) return; if (err()){ $('.heru').focus(); return; } D.sent = true; paint(); $('.ato').focus({ preventScroll:true }); });
   S.on('.back', 'click', () => { D.sent = false; paint(); $('.fuyasu').focus({ preventScroll:true }); });
-  S.tie = () => { if (D.sent) return; fin(); if (D.t == null) toki(1, true); D.n = shown = max(1, D.n - 1); ninzu(D.n + 1); }; S.move = () => { if (!D.sent) toki({ 1:4, 4:0, 0:2, 2:1 }[D.t] ?? 1); }; S.fin = () => { if (D.t == null || D.n > JIKAN[D.t][1]) toki(1, true); er.hidden = true; D.sent = true; paint(); }; S.none = () => { D.sent = false; toki(null); err(); }; S.many = () => { D.sent = false; D.n = shown = 3; toki(2); err(); };
+  S.tie = () => { if (D.sent) return; fin(); D.n = shown = max(1, D.n - 1); ninzu(D.n + 1); }; S.move = () => { if (!D.sent) toki({ 1:4, 4:0, 0:2, 2:1 }[D.t] ?? 1); }; S.fin = () => { if (D.n > JIKAN[D.t][1]) toki(1, true); er.hidden = true; D.sent = true; paint(); }; S.many = () => { D.sent = false; D.n = shown = 3; toki(2); err(); };
   S.onStep(() => { fin(); er.hidden = true; if (!S.has('done')) D.sent = false; paint(); place(); g0.innerHTML = kSvg(); toki(D.t, true); }); paint();
 }
 const N_MUSUBI = '結び目の展覧会を、[[1本のひも]]を目でたどれば、入場券まで着く画面にします。';
@@ -820,7 +819,7 @@ const MUSUBI1 = [
   ['催し', '海辺の民具館「結び目」の展覧会。2027年11月3日（水・祝）から28日（日）。見出し「ほどけるように、結ぶ。」'],
   ['3つの展示室', TENJI.map(([n, t], i) => `第${i + 1}室「${n}」：${t}`)],
   ['結び目の場所', '横は約300pxと大きく、左から27%・62%・36%。説明は、ひものすぐ下の空いた所。スマホは3つともまん中'],
-  ['時刻の穴', '10:00（あと8人）・11:30（6人）・13:00（2人）・14:30（満員）・16:00（5人）'],
+  ['時刻の穴', '10:00（あと8人）・11:30（6人）・13:00（2人）・14:30（満員）・16:00（5人）。ひもは、はじめから11:30に通しておく'],
   ['人数', '− と ＋ で1人から4人。1人600円'],
   ['行く日', '11月3日（水・祝）・7日（日）・13日（土）・28日（日）'],
   ['ボタン', '「2人分の入場券を作る」。上に「1,200円」'],
@@ -837,12 +836,13 @@ const MUSUBI3 = [
   ['地', '生成りの麻 #e4d8be'], ['券', '明るい生成り #f8f2e3'], ['文字・1本目のひも・穴', '墨 #211e1a。穴のふちは #b9a67c'], ['2本目のひも・ボタン', '藍 #234a86'],
 ];
 const MUSUBI4 = [
-  ['ひもの太さ', '26px（スマホ13px）。券の上では14px（スマホ9px）'],
+  ['ひもの太さ', '26px（スマホ13px）。券の上では18px（スマホ11px）'],
   ['よりの筋', 'ひもに、ななめの短い線を同じ間かくで。#f0e6cf を半分すかす'],
   ['交わる所', '上のひもを、もう1度かく。その前に、ひもの1.3倍の太さの地の色で、両わきにすき間を作る'],
-  ['止め結び', 'ひもをたどると、上・下・上・下・上・下。交わる所は3つ'],
-  ['8の字結び', '同じように、上と下がかわるがわる。交わる所は4つ'],
-  ['本結び', '輪が2つ、向かい合ってかみ合う。左のひもをたどると、上・下・上・上・下・上。短いはしは、2本とも下の側'],
+  ['形のかき方', '下の点は（横,縦）で、下がプラス。1を60px（スマホ29px）にし、順になめらかな曲線（Catmull-Rom）でつなぐ'],
+  ['止め結び', '(-2.9,0) (-0.8,0) (1.2,-0.3) (1.6,-1.1) (1.2,-1.8) (0.2,-2) (-0.7,-1.7) (-1.1,-1) (-0.6,0.7) (0,0.8) (0.8,-0.6) (1.6,-0.7) (2.9,0)。たどると、上・下・上・下・上・下。交わる所は3つ'],
+  ['8の字結び', '(-3.1,0) (-1.1,0.1) (1.2,1) (2.3,0) (1.2,-1) (-1.2,1) (-2.3,0) (-1.2,-1) (1.1,-0.1) (3.1,0)。同じように、上と下がかわるがわる。交わる所は4つ'],
+  ['本結び', '左のひもは (-3.2,-0.3) (-1.2,-0.3) (1,-0.8) (2,0) (1,0.8) (-1.2,0.3) (-2.9,0.6)。右のひもは、横のプラスとマイナスを逆にした形。左のひもをたどると、上・下・上・上・下・上。交わる所は6つ'],
   ['麻の地', '縦と横に、3pxごとの、うすい1pxの線'],
 ];
 const MUSUBI5 = [
@@ -853,9 +853,8 @@ const MUSUBI5 = [
 ];
 const MUSUBI6 = [
   ['満員の穴', '黒い穴でなく、点線の丸。選べない'],
-  ['穴に通っていない', '「ひもが、どの穴にも通っていません。時刻をえらんでください。」'],
   ['人数が多い', '「13:00に入れるのは、あと2人です。人数をへらすか、ほかの時刻の穴へ通してください。」'],
-  ['知らせの形', '人数のボタンのすぐ下。赤 #9a1f10 の字とわく。直す所（穴か、−）へ移す'],
+  ['知らせの形', '人数のボタンのすぐ下。赤 #9a1f10 の字とわく。− へ移す'],
   ['作った後', '「11月7日（日）11:30、2人。」と、入口ですること・お代。ボタン「結びなおす」'],
 ];
 IT.musubi = XS.item({
@@ -883,24 +882,24 @@ IT.musubi = XS.item({
       ask:'細い線を、[[手でほどけそうなひも]]に替えます。ひもは太く、ななめのよりの筋を入れます。結び目は、交わる所の上と下が、本当の結び方どおりでなければいけません。上を通るひもを、後からかき、両わきに地の色の細いすき間を入れて、どちらが上かを見せてください。順番は、表のとおりです。画像は使わず、SVG の線でかきます。',
       mine:'上下の順番＝知っている人が、まちがいに気づく所。表の「止め結び」は、「平編み：1目ごとに、上・下」のように書きかえる。',
       uses:[['motion-3d/form', '本結びが締まる：引くほど、輪がたがいを締める', '輪が2つ、向かい合ってかみ合う形を、平らな絵に写しました。', '.himo']] },
-    { id:'move', now:'1人ふやすと、ひもの先が輪をくぐり、引かれて締まる。', facts:MUSUBI5, at:'.ninzu', show:(S) => S.tie(),
+    { id:'move', now:'＋を押して、ひもの下を見る。先が輪をくぐり、引かれて締まる。', facts:MUSUBI5, at:'.ninzu', show:(S) => S.tie(),
       ask:'[[1人ふえた]]ことを、結び目が1つ締まる動きで伝えます。＋を押すと、ひもの先がのびて、ゆるい輪をくぐります。そのまま上へ引かれて、小さく締まり、少し行きすぎて止まります。−では、いちばん下の1つだけが、逆にほどけます。ほかの結び目は動かしません。時刻を替えた時は、青いひもが、新しい穴まで横へ動きます。',
       mine:'1つふえる＝その題材で、1つ作る手の動き。表の「輪をくぐる」は、「紙を半分に折る」のように書きかえる。',
       tries:[['もう一度動かす', (S) => S.tie()], ['ほかの時刻へ通す', (S) => S.move(), '.toki']],
       uses:[['web-design/anim', '線を描く（パス描画）', 'ひもの先が進む動きは、線を先から少しずつかく方法です。', '.toki'],
         ['motion-math/spring', '減衰比', '0.38。きゅっと締まって、少しだけ戻ります。', '.toki']] },
-    { id:'done', now:'満員の穴、通していない時と人数が多い時の知らせ、できた券を足した。', facts:MUSUBI6, open:(S) => S.many(),
-      ask:'[[入れない時刻]]の券を、作ってしまわない画面にします。満員の時刻は、穴をふさいで、点線の丸にします。ひもがどの穴にも通っていない時や、残りより人数が多い時は、作らずに、直し方を、人数のボタンのすぐ下に書きます。直したら消します。券ができたら、値段の所を、日・時刻・人数と、入口ですることに替えてください。',
+    { id:'done', now:'満員の穴、人数が多すぎる時の知らせ、できた券を足した。', facts:MUSUBI6, open:(S) => S.many(),
+      ask:'[[入れない時刻]]の券を、作ってしまわない画面にします。満員の時刻は、穴をふさいで、点線の丸にします。残りより人数が多い時は、作らずに、直し方を、人数のボタンのすぐ下に書きます。直したら消します。券ができたら、値段の所を、日・時刻・人数と、入口ですることに替えてください。',
       mine:'ふさがった穴＝選べない理由が、形で分かること。',
       changes:[['満員の穴', '.toki .off', '点線の丸で、ふさがっている'], ['人数の知らせ', '.err', '直し方を2つ', (S) => S.many()], ['できた券', '.ato', '入口ですることまで', (S) => S.fin()]],
-      tries:[['空のまま押してみる', (S) => S.none(), '.err'], ['人数をこえてみる', (S) => S.many(), '.err']],
+      tries:[['人数をこえてみる', (S) => S.many(), '.err'], ['できた券を見る', (S) => S.fin(), '.ato']],
       uses:[['ux-writing/errors', '責めない言い方', '「人数が不正です」でなく、「あと2人です」と直し方を書きました。', '.err']] },
   ],
   fixes:[
     ['ひもは背景のかざりになり、3つの展示室が、横ならびの3枚のカードになった。', 'カードと、背景の絵をやめてください。画面にあるのは、[[1本のひも]]だけです。左右に折り返して下りる途中に結び目を3つ作り、説明は、ひものすぐ下に置きます。ひもの先は、[[入場券]]の選んだ時刻の穴で終わらせてください。'],
     ['結び目が、輪を重ねただけの絵で、引くとほどけてしまう形だった。', '交わる所を1つずつ、上と下に分けてください。[[止め結びと8の字結び]]は、ひもをたどると、上と下がかならずかわるがわるになります。本結びは、左のひもをたどって、上・下・上・上・下・上です。上のひもを後からかき、両わきにすき間を入れます。'],
   ],
-  recipe:[['ひも', '太さ26px（スマホ13px）。なめらかにつないだ点を、4pxごとに取る'], ['よりの筋', '太さの0.42倍の間かく'], ['交わる所のすき間', '太さの1.3倍の線を、地の色で先にかく'], ['結ぶ時間', '0.62秒で輪をくぐる'], ['締まるばね', '1秒に2.8回・減衰比0.38'], ['券の上の間', '結び目1つに60px（スマホ42px）'], ['色', '生成り #e4d8be と #f8f2e3、墨 #211e1a、藍 #234a86']],
+  recipe:[['ひも', '太さ26px（スマホ13px）。なめらかにつないだ点を、4pxごとに取る'], ['よりの筋', '太さの0.42倍の間かく'], ['交わる所のすき間', '太さの1.3倍の線を、地の色で先にかく'], ['結ぶ時間', '0.62秒で輪をくぐる'], ['締まるばね', '1秒に2.8回・減衰比0.38'], ['券の上の間', '結び目1つに70px（スマホ50px）'], ['色', '生成り #e4d8be と #f8f2e3、墨 #211e1a、藍 #234a86']],
   reduce:'輪をくぐる動きはなく、締まった結び目が、すぐ1つふえます。ひもの場所と値段も、すぐ替わります。',
   prompt:`${N_MUSUBI}HTML・CSS・JavaScript と SVG の1ページで、外部の画像は使いません。
 ・組み方：太いひもが左はしから入り、右、左と折り返して下りる。途中の[[3つの結び目]]が、3つの展示室。3つめの本結びで藍のひもにつながり、いちばん下の[[入場券]]の、選んだ時刻の穴へ入る。穴から出たひもに、人数と同じ数の止め結びがならぶ。
