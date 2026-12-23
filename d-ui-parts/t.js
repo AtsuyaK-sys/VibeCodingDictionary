@@ -1,0 +1,1 @@
+const L=box._e('look');return JSON.stringify([0,1].map(k=>'ABCDEFGHIJ'.split('').map((n,r)=>n+':'+(L[k].slice(r*8,r*8+8).reduce((s,o)=>s+o.see,0)/8*100).toFixed(0)+'('+Math.min(...L[k].slice(r*8,r*8+8).map(o=>Math.floor(o.see*100)))+'-'+Math.max(...L[k].slice(r*8,r*8+8).map(o=>Math.floor(o.see*100)))+')').join(' ')))

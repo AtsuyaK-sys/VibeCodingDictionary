@@ -1,0 +1,3 @@
+# sh cmp.sh 名前 時刻 幅 出力名 … 直す前（340d087）と直した後を、同じ時刻で撮る。1つずつ
+D=/c/Myapp/VCD-mx-d-form; O=/c/Myapp/_review/mx/c4-fix5/form; sh /c/Myapp/_review/mx/d-form-parts/build.sh || exit 1; cd $D; cp data/mx-d-form.js $O/wip/now.js
+for v in before after; do [ $v = before ] && git show 340d087:data/mx-d-form.js > data/mx-d-form.js || cp $O/wip/now.js data/mx-d-form.js; node tools/sheet.js motion-3d.html form --only "$1" --t "$2" --w $3 --out C:/Myapp/_review/mx/c4-fix5/form/wip 2>&1 | grep -v "^写真" | cut -c1-300; mv $O/wip/form-$3-only-1.jpg $O/$4-$v.jpg; done; cp $O/wip/now.js data/mx-d-form.js; rm $O/wip/now.js

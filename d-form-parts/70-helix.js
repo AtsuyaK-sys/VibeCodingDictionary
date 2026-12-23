@@ -52,7 +52,7 @@ color = shippo(vec2(u, v) * 8. / PI);`,
         float mo = vn(p * 5.) * .6 + vn(p * 13.) * .4; vec3 a = mix(vec3(.004, .028, .19), vec3(.012, .075, .36), mo), b = mix(vec3(.03, .33, .40), vec3(.10, .52, .55), mo), c = mix(vec3(.62, .10, .045), vec3(.78, .17, .07), mo), e = mix(vec3(.82, .72, .60), vec3(.92, .85, .74), mo);
         vec3 k = vS.z > 0. ? mix(b, a, petal) : mix(e, c, petal); k *= mix(1., .62, smoothstep(.16, .03, d)); hit = 0.; diffuseColor.rgb = mix(k, vec3(.93, .62, .24), wire); }`,
       rough:'roughnessFactor = mix(roughnessFactor, .26, wire);', normal:'metalnessFactor = wire; if (vS.w > .5){ normal = normalize(vNormal); nonPerturbedNormal = normal; }' }), depth = { U, vert, move };
-    const root = S.group(), body = S.add(g, m, root); body.frustumCulled = false; depthOf(T, body, depth); S.U = U;
+    const root = S.group(), body = S.add(g, m, root); body.frustumCulled = false; depthOf(T, body, depth);
     const pl = S.add(new T.LatheGeometry([[0, 0], [1.2, 0], [1.24, .02], [1.24, .2], [1.2, .235], [0, .235]].map(q => new T.Vector2(q[0], q[1])), 96), S.mat('#f0d3c6', .8)); pl.receiveShadow = true; root.position.y = .235; floor.userData.U.blob.value.set(0, 0, 1.6, .5);
     // 支え：中心の軸と、3本の腕。帯の真ん中の線（v = 0）は、軸からいつも SC·sinθ 離れたらせんなので、腕の長さを同じだけ伸ばせば、ずっと帯に届く。その場所で帯は軸の真正面を向く
     const gold = S.mat('#b98538', .28, 1), rod = S.cyl(.024, 1, gold, 16), foot = S.cyl(.12, .03, gold, 32), ARM = [-TAU / 3, 0, TAU / 3].map(a => { const g = S.group(root), bar = S.cyl(.014, 1, gold, 12, g), pad = S.cyl(.05, .012, gold, 24, g); g.rotation.y = a; bar.rotation.z = pad.rotation.z = -PI / 2; return { a, g, bar, pad }; }); foot.position.y = .25;

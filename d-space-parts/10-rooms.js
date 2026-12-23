@@ -1,14 +1,14 @@
 /* ---------- 続き間 ---------- 4組のふすまが手前から順に開き、庭の光が奥から走ってくる */
 items.push({ id:'rooms', name:'続き間：ふすまが順に開き、庭の光が走ってくる', en:'Four Rooms to a Garden', h:460, wide:true, tags:['3D', '和室', '通り抜け', '枠の重なり'],
   desc:'うす暗い和室で、ふすまが<b>手前から順に</b>4組開きます。1組開くたびに少しずつ、最後の1組が開くと、<b>庭の光が奥から手前へ走り</b>、畳・天井・壁が順に明るくなります。カメラは枠を1つずつくぐり、最後の枠が庭だけを囲む所で止まります。帰りは、下がりながら奥から閉めます。宿・住まい・美術館の紹介や、ページの始まりに向きます。',
-  recipe:[['時間', '1周19秒。0.3秒から0.62秒おきに1組ずつ開く（1組1.2秒）／2.2〜3.9秒 光が奥から手前へ届く／2.9〜10.6秒 進む／12.2秒まで止まる／12.2〜18.6秒 下がりながら奥から閉まる'], ['部屋', '畳1.91×0.955mを8枚ずつ、4部屋。ふすまは高さ1.79m。中の2枚だけが左右へ約0.94mすべる'], ['カメラ', '目の高さ0.82m（座った人）。画角40度。約12.6m進む'], ['光', '庭の太陽は右の奥から（#ffdcae）。左の障子は弱く光る。壁や畳から返る光は、約11万個の点ごとに3回はね返るまで計算しておく'], ['2つの明るさ', '「閉じて、障子も暗い時」と「開いて、庭が明るい時」の光を先に計算する。その境目の線を奥から手前へ1.7秒で動かし、線の奥は明るい方、手前は暗い方を使う。幅1000の写真で測ると、手前の畳の明るさ（0〜255）は、全部閉じた時36、3組開いて51、光が届いて98'], ['色', '柱 #5a3a24、畳 #b8b176、もみじの赤だけを強くする']],
+  recipe:[['時間', '1周19秒。0.3秒から0.62秒おきに1組ずつ開く（1組1.2秒）／2.2〜3.9秒 光が奥から手前へ届く／2.9〜10.6秒 進む／12.2秒まで止まる／12.2〜18.6秒 下がりながら奥から閉まる'], ['部屋', '畳1.91×0.955mを8枚ずつ、4部屋。ふすまは高さ1.79m。中の2枚だけが左右へ約0.94mすべる'], ['カメラ', '目の高さ0.82m（座った人）。画角40度。約12.6m進む'], ['光', '庭の太陽は右の奥から（#ffdcae）。左の障子は弱く光る。壁や畳から返る光は、約11万個の点ごとに3回はね返るまで計算しておく'], ['2つの明るさ', '「閉じて、障子も暗い時」と「開いて、庭が明るい時」の光を先に計算する。その境目の線を奥から手前へ1.7秒で動かし、線の奥は明るい方、手前は暗い方を使う。幅1000の写真で測ると、手前の畳の明るさ（0〜255）は、全部閉じた時52、3組開いて62、光が届いて101'], ['色', '柱 #5a3a24、畳 #b8b176、もみじの赤だけを強くする']],
   reduce:'4組が開き、光が手前の部屋まで届いた4.2秒の1枚で止めます。',
   prompt:`three.js で、和室の続き間を通り抜けて庭へ近づく場面を作ってください。1周19秒。
 ・部屋：4つの部屋を、奥へまっすぐ並べる。1部屋は畳（1.91×0.955m、い草の細い筋、黒いへり）8枚。右は土の壁、左は弱く光る障子、天井は板。柱と鴨居はこげ茶（#5a3a24、粗さ0.5）。境目ごとに、高さ1.79mのふすまを4枚。ふすまには山なみの絵を、4枚に続けて描く。1組目は青い山と月、2組目は金、3組目は緑、4組目は白。
 ・庭：苔の丘、白い砂、石、低い竹の垣根、赤いもみじを1本だけ。赤はここだけに使う。
 ・動きの順番：①0.3秒から、中の2枚が左右へすべって開く（1.2秒、ゆっくり動き出してゆっくり止まる）。0.62秒おきに奥の組へ続ける ②最後の組が開いたら、光を奥から手前へ走らせる（1.7秒）。手前の畳・壁・天井が明るくなるのを、カメラを止めたまま見せる ③2.9〜10.6秒、カメラがまっすぐ進み、枠を1つずつくぐる ④庭の手前で1.6秒止まる ⑤下がりながら、通った後のふすまを奥から閉める。
 ・カメラ：座った人の目の高さ0.82m、画角40度。左右にゆらさない。進み始めと止まり際だけ、ゆっくりにする。
-・光（いちばん大事）：明るいのは庭だけ。太陽は右の奥から1つ、影をくっきり落とす。壁・畳・天井ではね返る光は、部屋を細かい点に分けて先に計算し、点ごとの明るさとして持つ。「閉じて、障子も暗い時」と「開いて、庭が明るい時」の2組を作り、奥行きの線を境目にして、奥から手前へ切りかえる。境目は4mほどの幅でぼかす。床と壁の境目には細い影を足す。
+・光（いちばん大事）：明るいのは庭だけ。太陽は右の奥から1つ、影をくっきり落とす。壁・畳・天井ではね返る光は、部屋を細かい点に分けて先に計算し、点ごとの明るさとして持つ。「閉じて、障子も暗い時」と「開いて、庭が明るい時」の2組を作り、奥行きの線を境目にして、奥から手前へ切りかえる。境目は2mほどの幅でぼかす。床と壁の境目には細い影を足す。
 ・写す明るさ：光が走る間は変えない（変えると、明るくなったことが打ち消される）。進み始めてから、庭に近づくほど、少しずつ暗めにする。
 ・スマホ：縦長の画面では画角46度で始め、庭の前では画角を広げて、左右のふすまのはしが必ず残るようにする。
 ・動きを減らす設定：4組が開いて庭まで見通せる1枚で止める。`,
@@ -20,10 +20,10 @@ doors.forEach((pair, k) => {
 });
 // 部屋の明るさ：先に計算した2組を、奥から手前へ動く線で切りかえる（GLSL）
 // depth：手前の壁からの奥行き、front：光の先頭（19m → −3m へ動く）
-float lit = smoothstep(front - 1.6, front + 2.4, depth);
+float lit = smoothstep(front - .8, front + 1.2, depth);
 irradiance = mix(lightClosed, lightOpen, lit);`,
   init:(el) => { const nar = el.clientWidth < 600; return MX.view3(el, (S) => {
-    const F = film(S, { exposure:1.05, bloom:.07, grade:[1.22, 1.10, .01, .30], aoR:.3, ao:.7, pen:.012, spo:1.6, out:0, roomU:{ uWv:{ value:new S.T.Vector4() } }, room:'uniform vec4 uWv; float room(vec3 p){ float d = -p.z, a = d < 4.02 ? uWv.y : d < 8.04 ? uWv.z : d < 12.06 ? uWv.w : 1.; float w = smoothstep(uWv.x - 1.6, uWv.x + 2.4, d); return min(1.08, a * .16 + w * mix(1.05, .9, smoothstep(6., 12., d))); }' }), { T } = F, say = caption(S, '#f6efe0'), JO = .955, W = JO * 4, D = 4.02, n = 4, cz = (k) => -(k + .5) * D, pz = (k) => -(k + 1) * D;
+    const F = film(S, { exposure:1.05, bloom:.07, grade:[1.22, 1.10, .01, .30], aoR:.3, ao:.7, pen:.012, spo:1.6, out:0, roomU:{ uWv:{ value:new S.T.Vector4() } }, room:'uniform vec4 uWv; float room(vec3 p){ float d = -p.z, a = d < 4.02 ? uWv.y : d < 8.04 ? uWv.z : d < 12.06 ? uWv.w : 1.; float w = smoothstep(uWv.x - .8, uWv.x + 1.2, d); return min(1.08, a * .16 + w * mix(1.05, .9, smoothstep(6., 12., d))); }' }), { T } = F, say = caption(S, '#f6efe0'), JO = .955, W = JO * 4, D = 4.02, n = 4, cz = (k) => -(k + .5) * D, pz = (k) => -(k + 1) * D;
     const wood = F.mat({ color:'#5a3a24', roughness:.55 }, { col:'{ float g = vn(vec3(vLo.x * 60., vLo.y * 60., vLo.z * 60.) * vec3(1., .06, 1.) + vLo.w * 40.); float r = fb(vec3(vWp.x * 7., vWp.y * .9, vWp.z * 7.) + vLo.w * 9.); diffuseColor.rgb *= .62 + .5 * r + .28 * g; }', rough:'roughnessFactor = .42 + .3 * vn(vWp * 30.);' });
     const deck = F.mat({ color:'#6b4a30', roughness:.32, clearcoat:.35, clearcoatRoughness:.25 }, { col:'{ float b = floor(vWp.z / .115); float s = fb(vec3(vWp.x * 1.4, b * 5., vWp.z * 26.)); diffuseColor.rgb *= (.6 + .7 * s) * (.85 + .3 * h1(vec3(b, 1., 2.))) * smoothstep(.0, .025, abs(fract(vWp.z / .115) - .5) * -1. + .5); }' });
     const wall = F.mat({ color:'#b39a72', roughness:.95 }, { col:'diffuseColor.rgb *= .86 + .28 * fb(vWp * 6.); diffuseColor.rgb *= .94 + .12 * vn(vWp * 160.);', bump:'return vn(p * 90.) * .6 + vn(p * 210.) * .4;', amp:.0035, eps:.004 });
@@ -32,7 +32,7 @@ irradiance = mix(lightClosed, lightOpen, lit);`,
     const paper = F.mat({ color:'#ffffff', roughness:.86 }, { col:`{ vec3 q = vLo.xyz; float k = floor(-q.z / ${D.toFixed(3)}); vec3 a = k < .5 ? vec3(.80, .77, .68) : k < 1.5 ? vec3(.74, .60, .33) : k < 2.5 ? vec3(.80, .78, .72) : vec3(.93, .90, .82), b = k < .5 ? vec3(.10, .17, .25) : k < 1.5 ? vec3(.42, .27, .10) : k < 2.5 ? vec3(.17, .25, .20) : vec3(.58, .56, .50);
       vec3 c = a * (.93 + .14 * fb(vec3(q.xy * 5., k))); for (int i = 0; i < 4; i++){ float f = float(i), h = 1.18 - f * .27 + .34 * (fb(vec3(q.x * (.62 + f * .24) + k * 7.3 + f * 3.1, f, k)) - .5) * 2.2 + .035 * vn(vec3(q.x * 9., f, k)); float m = smoothstep(.006, -.006, q.y - h), fd = smoothstep(h - .62, h, q.y); c = mix(c, mix(a, b, (.28 + .2 * f) * mix(.12, 1., fd)), m); }
       if (k > .5 && k < 1.5){ vec2 gq = q.xy * 80.; vec3 gi = vec3(floor(gq), 3.); float g = step(.72, h1(gi)) * smoothstep(.44, .3, length(fract(gq) - .5 + (vec2(h1(gi + 5.), h1(gi + 9.)) - .5) * .3) + .22 * h1(gi + 2.)) * smoothstep(.46, .66, fb(vec3(q.xy * vec2(.8, 2.4), 5.))); c = mix(c, vec3(.95, .78, .38), g); } if (k < .5){ float r = length(q.xy - vec2(.52, 1.36)); c = mix(c, vec3(.93, .90, .80), smoothstep(.235, .228, r)); } diffuseColor.rgb = c * c; }`, bump:'return vn(p * vec3(70., 260., 70.));', amp:.0009 });
-    const lac = F.mat({ color:'#0d0a09', roughness:.22, clearcoat:.6, clearcoatRoughness:.12 }), pull = F.mat({ color:'#8a6a3a', roughness:.38, metalness:1 }), shoji = F.mat({ color:'#e9e0cc', roughness:.9 }, { emit:'vec3(1., .90, .74) * uSh * mix(.42, 1.25, smoothstep(uWv.x - 1.6, uWv.x + 2.4, -vWp.z)) * (.86 + .2 * fb(vWp * vec3(4., 4., 4.)))', pars:'uniform float uSh; uniform vec4 uWv;', u:{ uSh:{ value:.85 } } });
+    const lac = F.mat({ color:'#0d0a09', roughness:.22, clearcoat:.6, clearcoatRoughness:.12 }), pull = F.mat({ color:'#8a6a3a', roughness:.38, metalness:1 }), shoji = F.mat({ color:'#e9e0cc', roughness:.9 }, { emit:'vec3(1., .90, .74) * uSh * mix(.66, 1.25, smoothstep(uWv.x - .8, uWv.x + 1.2, -vWp.z)) * (.86 + .2 * fb(vWp * vec3(4., 4., 4.)))', pars:'uniform float uSh; uniform vec4 uWv;', u:{ uSh:{ value:.85 } } });
     const wA = [.24, .15, .09], mA = [.42, .41, .22], pA = [.5, .47, .38], eA = [.42, .33, .2], sh = [.95, .86, .70];
     for (let k = 0; k < n; k++){ const z = cz(k), id = [];
       // 畳8枚
@@ -69,7 +69,7 @@ irradiance = mix(lightClosed, lightOpen, lit);`,
     { const m = new T.Mesh(new T.PlaneGeometry(46, 18), F.flat('vec2 q = vWp.xy; float n = fb(vec3(q * .9, 1.)) * .7 + .3 * fb(vec3(q * 3.1 + 5., 2.)); float k = smoothstep(.36, .72, n + (q.y - 3.) * .035); c = mix(vec3(.012, .028, .012), vec3(.16, .26, .07), k) * (.5 + .12 * q.y); float t = smoothstep(.1, .02, abs(fract(q.x * .42 + .2 * vn(vec3(q.y * .3, floor(q.x * .42), 1.))) - .5)); c = mix(c, vec3(.02, .017, .012), t * .7 * step(q.y, 6.)); c = mix(c, vec3(1.6, 1.8, 1.7), smoothstep(.68, .76, n + (q.y - 5.) * .03) * .5);')); m.position.set(0, 7, gz - 12); F.world.add(m); }
     F.sun([6.4, 8.6, zE - 1 - 12.6], [0, 0, zE + 1.4], '#ffdcae', 15, 6.5, 1, 30); F.build();
     const SKY = 'return d.y > 0. ? mix(vec3(1.5, 1.7, 1.6), vec3(2.0, 2.5, 3.2), d.y) : vec3(.2, .24, .1);', openAll = (m) => doors.forEach((s, k) => s.forEach(d => { d.b.c[0] = d.x + (m[k] ? d.dx : 0); }));
-    const glow = (k) => F.boxes.forEach(b => { if (b.em[0]) b.em = sh.map(v => v * k); }); glow(.42); openAll([0, 0, 0, 0]); const A = F.bake({ sky:SKY, spp:160 }); glow(1.5); openAll([1, 1, 1, 1]); const B = F.bake({ sky:SKY.replace('return ', 'return 1.7 * (').replace(/;$/, ');'), spp:256 }); F.useLight(A, B, 1); doors.forEach(s => s.forEach(d => { F.grp[d.g].position.x = d.dx; })); F.reflect(0, .5, cz(3));
+    const glow = (k) => F.boxes.forEach(b => { if (b.em[0]) b.em = sh.map(v => v * k); }); glow(.66); openAll([0, 0, 0, 0]); const A = F.bake({ sky:SKY, spp:160 }); glow(1.5); openAll([1, 1, 1, 1]); const B = F.bake({ sky:SKY.replace('return ', 'return 1.7 * (').replace(/;$/, ');'), spp:256 }); F.useLight(A, B, 1); doors.forEach(s => s.forEach(d => { F.grp[d.g].position.x = d.dx; })); F.reflect(0, .5, cz(3));
     // 0.3秒から0.55秒おきに開く → 進む → 庭の前で止まる → 下がりながら、奥から閉まる
     const LOOP = 19, open = (k, t) => ease.inOutCubic(inv(.3 + k * .62, 1.5 + k * .62, t)) - ease.inOutCubic(inv(13.1 + (3 - k) * 1.0, 14.6 + (3 - k) * 1.0, t));
     const z0 = nar ? -.55 : -.35, z1 = pz(2) - (nar ? .7 : .9), f0 = 46, f1 = nar ? clamp(2 * Math.atan(1.27 / (S.w / S.h) / 3.3) * 180 / PI, 46, 74) : 40; let was = -1;
