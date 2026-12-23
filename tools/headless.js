@@ -1,12 +1,13 @@
-/* 画面なしの Edge / Chrome を1つだけ開く部品。tools/sheet.js など、見本を撮る・測る道具はすべてここから開く。
+/* 画面なしの Edge / Chrome を開く部品。tools/sheet.js など、見本を撮る・測る道具はすべてここから開く。
    PC を止めないための決まり（2026-12-23、同時に5つ動いて PC が固まったため）：
-   1. 同時に動くのは、この PC 全体で1つだけ。ほかは順番を待つ（一時フォルダの vd-headless.lock）
-   2. 空きメモリ・空きディスクが足りない間は始めない。優先度は「通常以下」にする（重さを測る時だけ通常）
+   1. 同時に動くのは、この PC 全体で3つまで（VD_MAX で減らせる）。ほかは順番を待つ（一時フォルダの vd-headless.lock・-2・-3）。重さを測る時（perf）は、ほかが終わるのを待って1つだけで動く
+   2. 開く時は1つずつ、間をあける。空きメモリ・空きディスクが足りない間は始めない。優先度は「通常以下」にする（重さを測る時だけ通常）
    3. ブラウザとはパイプでつなぐ。この道具が強制終了されても、パイプが切れてブラウザも終わる
    4. 1回の実行に上限の時間を付ける。終わる時はブラウザが止まり、プロフィールが消えたことまで確かめる
    使い方: const b = await open({ perf, limitMin }); await b.send('Page.enable', {}, sessionId); b.on((method, params) => …); await b.close(); */
 const fs = require('fs'), path = require('path'), cp = require('child_process'), os = require('os');
-const TMP = os.tmpdir(), LOCK = path.join(TMP, 'vd-headless.lock'), PRE = 'vd-sheet-prof-', GB = 1073741824;
+const TMP = os.tmpdir(), MAX = Math.min(3, Math.max(1, +process.env.VD_MAX || 3)), PRE = 'vd-sheet-prof-', GB = 1073741824;
+const at = (n) => path.join(TMP, `vd-headless${n}.lock`), SLOTS = ['', '-2', '-3'].map(at), ALONE = at('-perf'), START = at('-start');   // 撮影の札3枚／重さを測る人の札／起動中の札
 const MEM = +process.env.VD_MIN_MEM_GB || 1.5, DISK = 3;   // GB
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const find = () => process.env.VD_BROWSER || ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find(fs.existsSync);
@@ -14,21 +15,29 @@ const alive = (p) => { try{ process.kill(p, 0); return true; }catch(e){ return e
 const read = (f) => { try{ return JSON.parse(fs.readFileSync(f, 'utf8')); }catch(e){ return null; } };
 const booted = () => Date.now() - os.uptime() * 1000;
 
-async function takeTurn(waitMin){
-  const end = Date.now() + waitMin * 60000; let told = false;
-  for (;;){
-    try{ fs.writeFileSync(LOCK, JSON.stringify({ node:process.pid, at:Date.now() }), { flag:'wx' }); return; }catch(e){ if (e.code !== 'EEXIST' && e.code !== 'EPERM') throw e; }
-    const o = read(LOCK), old = o ? !alive(o.node) || o.at < booted() - 5000 : (() => { try{ return Date.now() - fs.statSync(LOCK).mtimeMs > 10000; }catch(e){ return false; } })();
-    if (old){ const mine = LOCK + '.' + process.pid; try{ fs.renameSync(LOCK, mine); fs.rmSync(mine, { force:true }); }catch(e){} continue; }   // 持ち主がもう居ない（途中で止められた・PC が落ちた）
-    if (!told){ console.error('ほかの撮影が動いているので、順番を待っています'); told = true; }
-    if (Date.now() > end) throw new Error(`${waitMin}分待っても順番が来ませんでした。時間をおいて動かしてください`);
-    await sleep(700 + Math.random() * 600);
+// 札を1枚取る。取れたら true。持ち主がもう居ない札（途中で止められた・PC が落ちた）は片づける
+const dead = (f) => { const o = read(f); if (o) return !alive(o.node) || o.at < booted() - 5000; try{ return Date.now() - fs.statSync(f).mtimeMs > 10000; }catch(e){ return false; } };
+function take(f){
+  for (let i = 0; i < 2; i++){
+    try{ fs.writeFileSync(f, JSON.stringify({ node:process.pid, at:Date.now() }), { flag:'wx' }); return true; }catch(e){ if (e.code !== 'EEXIST' && e.code !== 'EPERM') throw e; }
+    if (!dead(f)) return false;
+    const mine = f + '.' + process.pid; try{ fs.renameSync(f, mine); if (!dead(mine)) fs.linkSync(mine, f); }catch(e){} fs.rmSync(mine, { force:true });   // 動かす間に新しい持ち主へ替わっていたら、元へもどす
   }
+  return false;
 }
-const giveTurn = () => { const o = read(LOCK); if (o && o.node === process.pid) try{ fs.rmSync(LOCK, { force:true }); }catch(e){} };
+const held = (f) => fs.existsSync(f) && !dead(f), mineIs = (f) => { const o = read(f); return !!o && o.node === process.pid; };
+const give = (f) => { if (mineIs(f)) try{ fs.rmSync(f, { force:true }); }catch(e){} }, giveTurn = () => [START, ...SLOTS, ALONE].forEach(give);
+async function waitFor(ok, end, say){ for (let told = false; !ok(); await sleep(700 + Math.random() * 600)){ if (!told){ console.error(say); told = true; } if (Date.now() > end) throw new Error('待っても順番が来ませんでした。時間をおいて動かしてください'); } }
+async function takeTurn(waitMin, perf){
+  const end = Date.now() + waitMin * 60000;
+  if (!perf) return waitFor(() => !held(ALONE) && SLOTS.slice(0, MAX).some(take), end, 'ほかの撮影が動いているので、順番を待っています');
+  await waitFor(() => take(ALONE), end, 'ほかの測定が動いているので、順番を待っています');   // これがある間、新しい撮影は始まらない
+  for (const f of SLOTS) await waitFor(() => take(f), end, '重さは1つだけで測るので、ほかの撮影が終わるのを待っています');
+}
 
 async function enough(){
-  for (let i = 0; os.freemem() < MEM * GB; i++){ if (i === 0) console.error(`空きメモリが ${(os.freemem() / GB).toFixed(1)}GB しかないので、${MEM}GB になるまで待っています`); if (i > 60) throw new Error(`空きメモリが足りないので始めませんでした（${(os.freemem() / GB).toFixed(1)}GB）。ほかのアプリを閉じてから動かしてください`); await sleep(5000); }
+  const others = () => SLOTS.some(f => held(f) && !mineIs(f)), need = () => MEM + (others() ? .5 : 0);   // ほかが動いている間は、多めに残し、終わるまであきらめずに待つ
+  for (let i = 0; os.freemem() < need() * GB; i++){ if (others() && i > 1) i = 1; if (i === 0) console.error(`空きメモリが ${(os.freemem() / GB).toFixed(1)}GB しかないので、${need()}GB になるまで待っています`); if (i > 60) throw new Error(`空きメモリが足りないので始めませんでした（${(os.freemem() / GB).toFixed(1)}GB）。ほかのアプリを閉じてから動かしてください`); await sleep(5000); }
   const s = fs.statfsSync(TMP), free = s.bavail * s.bsize / GB; if (free < DISK) throw new Error(`ディスクの空きが足りないので始めませんでした（${free.toFixed(1)}GB）`);
 }
 // 消えるまで確かめながら消す。消えたら true
@@ -39,8 +48,8 @@ function killBy(names){ if (names.length && process.platform === 'win32') cp.spa
 async function sweep(){ const old = fs.readdirSync(TMP).filter(n => /^vd-sheet-prof-\w+$/.test(n)).filter(n => { const o = read(path.join(TMP, n, 'owner.json')); return !o || !alive(o.node); }).slice(0, 40); if (!old.length) return; killBy(old); for (const n of old) await wipe(path.join(TMP, n), 3); }
 
 async function open({ perf = false, limitMin = 15, waitMin = 60 } = {}){
-  await takeTurn(waitMin); process.on('exit', giveTurn);
-  await enough(); await sweep();
+  process.on('exit', giveTurn);
+  try{ await takeTurn(waitMin, perf); await waitFor(() => take(START), Date.now() + waitMin * 60000, 'ほかの撮影が起動しているので、少し待っています'); await enough(); await sweep(); }catch(e){ giveTurn(); throw e; }
   if (!perf) try{ os.setPriority(os.constants.priority.PRIORITY_BELOW_NORMAL); }catch(e){}   // 開いたブラウザにも引きつがれる
   const prof = fs.mkdtempSync(path.join(TMP, PRE)), name = path.basename(prof); fs.writeFileSync(path.join(prof, 'owner.json'), JSON.stringify({ node:process.pid }));
   const br = cp.spawn(find(), ['--headless=new', '--remote-debugging-pipe', '--user-data-dir=' + prof, '--no-first-run', '--no-default-browser-check', '--mute-audio', '--hide-scrollbars', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-extensions', '--disable-sync', '--disable-background-networking', '--disable-component-update', '--disable-breakpad', '--disable-crash-reporter', '--disk-cache-size=33554432', ...(perf ? ['--use-angle=d3d11'] : []), 'about:blank'], { stdio:['ignore', 'ignore', 'ignore', 'pipe', 'pipe'], windowsHide:true });
@@ -59,6 +68,7 @@ async function open({ perf = false, limitMin = 15, waitMin = 60 } = {}){
   const limit = setTimeout(() => stop(`${limitMin}分をこえたので打ち切りました。項目を分けて動かしてください`), limitMin * 60000);
   for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK']) try{ process.on(s, () => stop('途中で止められたので、片づけて終わります')); }catch(e){}
   try{ await send('Browser.getVersion', {}, undefined, 60); }catch(e){ await close(); throw e; }
+  setTimeout(() => give(START), 6000).unref();   // 開いたページがメモリを使い始めてから、次を起動させる
   return { send, on:(f) => subs.push(f), close, prof, pid:br.pid };
 }
 module.exports = { open, sleep };
