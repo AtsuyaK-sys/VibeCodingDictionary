@@ -1,0 +1,140 @@
+/* 波・弦・信号の動き表現集 — UIに生かす（mx-s-ui 接頭辞） */
+.stage-inner:has(> .mx-s-ui){ display:block; }
+.mx-s-ui{ position:absolute; inset:0; display:flex; flex-direction:column; text-align:left; --fs:"Noto Sans JP","Yu Gothic UI","Hiragino Sans",sans-serif; --mo:"JetBrains Mono",Consolas,monospace; --mi:"Yu Mincho","Hiragino Mincho ProN","YuMincho",serif; }
+.mx-s-ui-app{ position:relative; flex:1; min-height:0; overflow:hidden; font-family:var(--fs); font-size:14px; line-height:1.5; font-variant-numeric:tabular-nums; }
+.mx-s-ui-app p, .mx-s-ui-app ul, .mx-s-ui-app ol, .mx-s-ui-app dl, .mx-s-ui-app dd{ margin:0; padding:0; list-style:none; word-break:auto-phrase; }
+.mx-s-ui-app button{ font:inherit; color:inherit; background:none; border:0; border-radius:0; padding:0; margin:0; cursor:pointer; text-align:inherit; touch-action:manipulation; }
+.mx-s-ui-app canvas{ display:block; }
+.mx-s-ui-bar{ display:flex; align-items:center; justify-content:space-between; gap:10px; height:34px; padding:0 12px; font:500 12px/1.3 var(--font); color:var(--muted); background:var(--surface); border-top:1px solid var(--border); }
+.mx-s-ui-bar span{ min-width:0; word-break:auto-phrase; }
+.mx-s-ui-bar button{ flex:none; min-height:26px; padding:2px 10px; font:600 12px var(--font); color:var(--text); background:none; border:1px solid var(--border-strong); border-radius:6px; cursor:pointer; }
+.mx-s-ui-ghost{ position:absolute; left:-13px; top:-13px; width:26px; height:26px; border-radius:50%; background:rgba(255,255,255,.55); border:2px solid rgba(20,22,28,.8); opacity:0; pointer-events:none; z-index:20; }
+.mx-s-ui-live, .mx-s-ui-app .vh{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-ui){ height:640px; } .mx-s-ui-bar{ height:64px; } }
+
+/* 1. 雷までの距離：雨雲の墨・紙・いなずまの黄 */
+.mx-s-ui-thunder .mx-s-ui-app{ background:#232834; color:#f1ede2; }
+.mx-s-ui-thunder canvas{ position:absolute; left:0; top:0; }
+.mx-s-ui-thunder .side{ position:absolute; left:32px; top:0; bottom:0; width:268px; display:flex; flex-direction:column; justify-content:center; }
+.mx-s-ui-thunder .cap{ font-weight:700; font-size:15px; }
+.mx-s-ui-thunder .num{ font:900 64px/1 var(--fs); letter-spacing:-.03em; white-space:nowrap; margin:6px 0 2px; height:66px; } .mx-s-ui-thunder .num small{ font-size:22px; font-weight:700; letter-spacing:0; margin-left:6px; }
+.mx-s-ui-thunder .msg{ height:92px; font-size:14px; line-height:1.55; } .mx-s-ui-thunder .safe{ height:52px; font-size:14px; line-height:1.5; font-weight:900; color:#ffd21f; } .mx-s-ui-thunder .safe span{ display:inline-block; }
+.mx-s-ui-thunder .go{ height:64px; font-size:22px; font-weight:900; text-align:center; color:#1b1f29; background:#ffd21f; border-radius:32px; }
+.mx-s-ui-thunder .go[data-s=count]{ background:#f1ede2; }
+.mx-s-ui-thunder .go[aria-disabled]{ background:#8f94a3; cursor:default; }
+.mx-s-ui-thunder .no{ align-self:center; min-height:34px; margin-top:6px; padding:4px 12px; font-size:13px; text-decoration:underline; text-underline-offset:4px; }
+.mx-s-ui-thunder .mx-s-ui-app button:focus-visible{ outline:3px solid #fff; outline-offset:3px; }
+@media (max-width:640px){ .mx-s-ui-thunder .side{ left:16px; right:16px; top:auto; bottom:0; width:auto; height:282px; justify-content:flex-start; } .mx-s-ui-thunder .cap{ font-size:14px; } .mx-s-ui-thunder .num{ font-size:46px; height:48px; margin:2px 0; } .mx-s-ui-thunder .num small{ font-size:18px; } .mx-s-ui-thunder .msg{ height:84px; font-size:13px; } .mx-s-ui-thunder .safe{ height:40px; font-size:12px; } .mx-s-ui-thunder .go{ height:52px; font-size:19px; flex:none; } .mx-s-ui-thunder .no{ min-height:32px; margin-top:2px; } }
+
+/* 2. 1本のひもで足す家電：台所の白いタイル・紺・赤いひも */
+.mx-s-ui-breaker .mx-s-ui-app{ background:#dfe8e6; color:#16264d; }
+.mx-s-ui-breaker canvas{ position:absolute; left:0; top:0; }
+.mx-s-ui-breaker .tag{ position:absolute; left:0; top:0; display:flex; flex-direction:column; align-items:center; justify-content:space-between; width:62px; height:150px; padding:12px 0 8px; font-weight:700; background:#fffefa; border-radius:6px 6px 14px 14px; box-shadow:0 2px 0 #9fb0b3, 0 7px 12px rgba(22,38,77,.18); will-change:transform; transform-origin:50% 0; }
+.mx-s-ui-breaker .tag b{ writing-mode:vertical-rl; font-size:19px; font-weight:900; line-height:1; letter-spacing:.02em; } .mx-s-ui-breaker .tag i{ font:700 15px/1 var(--fs); font-style:normal; } .mx-s-ui-breaker .tag i small{ font-size:12px; }
+.mx-s-ui-breaker .tag[data-on]{ z-index:1; background:#16264d; color:#fffefa; box-shadow:0 2px 0 #0a1430, 0 9px 14px rgba(22,38,77,.3); }
+.mx-s-ui-breaker .side{ position:absolute; right:28px; top:0; bottom:0; width:242px; display:flex; flex-direction:column; justify-content:center; }
+.mx-s-ui-breaker .cap{ font-weight:700; font-size:14px; }
+.mx-s-ui-breaker .num{ font:900 62px/1 var(--fs); letter-spacing:-.03em; white-space:nowrap; } .mx-s-ui-breaker .num small{ font-size:26px; letter-spacing:0; margin-left:4px; }
+.mx-s-ui-breaker .msg{ height:88px; margin-top:8px; font-size:15px; font-weight:700; } .mx-s-ui-breaker .side [data-over]{ color:#b01e17; }
+.mx-s-ui-breaker .pl{ font-size:13px; font-weight:700; margin-bottom:5px; }
+.mx-s-ui-breaker .seg{ display:grid; grid-template-columns:repeat(3,1fr); border:2px solid #16264d; border-radius:8px; overflow:hidden; } .mx-s-ui-breaker .seg button{ min-height:42px; text-align:center; font-weight:900; font-size:16px; } .mx-s-ui-breaker .seg button + button{ border-left:2px solid #16264d; } .mx-s-ui-breaker .seg button[aria-pressed=true]{ background:#16264d; color:#fffefa; }
+.mx-s-ui-breaker .mx-s-ui-app button:focus-visible{ outline:3px solid #d8321f; outline-offset:2px; } .mx-s-ui-breaker .seg button:focus-visible{ outline-offset:-5px; }
+@media (max-width:640px){ .mx-s-ui-breaker .tag{ width:29px; transform-origin:50% 45%; height:112px; padding:9px 0 7px; border-radius:4px 4px 9px 9px; } .mx-s-ui-breaker .tag b{ font-size:14px; } .mx-s-ui-breaker .tag i{ font-size:12px; letter-spacing:-.04em; } .mx-s-ui-breaker .tag i small{ letter-spacing:0; }
+  .mx-s-ui-breaker .side{ left:16px; right:16px; top:auto; bottom:12px; width:auto; height:212px; display:grid; grid-template-columns:auto 1fr; align-content:start; align-items:end; gap:0 10px; } .mx-s-ui-breaker .num{ grid-column:2; grid-row:1; font-size:42px; text-align:right; } .mx-s-ui-breaker .num small{ font-size:20px; } .mx-s-ui-breaker .cap{ font-size:14px; padding-bottom:4px; } .mx-s-ui-breaker .msg{ grid-column:1 / -1; font-size:14px; height:66px; margin-top:6px; } .mx-s-ui-breaker .pl, .mx-s-ui-breaker .seg{ grid-column:1 / -1; } }
+
+/* 3. 無線の置き場所：青焼きの図面・生成り・戸の黄 */
+.mx-s-ui-wifi .mx-s-ui-app{ background:#12305f; color:#f4f1e4; }
+.mx-s-ui-wifi canvas{ position:absolute; left:0; top:0; }
+.mx-s-ui-wifi .side{ position:absolute; right:52px; top:0; bottom:0; width:318px; display:flex; flex-direction:column; justify-content:center; }
+.mx-s-ui-wifi .cap{ font-weight:700; font-size:15px; }
+.mx-s-ui-wifi .num{ font-size:36px; font-weight:900; line-height:1.25; white-space:nowrap; margin:4px 0 6px; } .mx-s-ui-wifi .num[data-bad]{ color:#ffb79f; }
+.mx-s-ui-wifi .msg{ height:70px; font-size:15px; }
+.mx-s-ui-wifi .seg{ display:grid; grid-template-columns:1fr 1fr; gap:6px; } .mx-s-ui-wifi .seg button{ min-height:44px; text-align:center; font-weight:700; font-size:15px; border:1.5px solid #f4f1e4; border-radius:4px; } .mx-s-ui-wifi .seg button[aria-pressed=true]{ background:#ffcf3f; border-color:#ffcf3f; color:#0d2348; font-weight:900; }
+.mx-s-ui-wifi .door{ display:flex; align-items:center; gap:12px; min-height:44px; margin-top:10px; font-weight:700; font-size:14px; } .mx-s-ui-wifi .door i{ position:relative; flex:none; width:46px; height:26px; border:2px solid #f4f1e4; border-radius:4px; } .mx-s-ui-wifi .door i::after{ content:""; position:absolute; left:3px; top:3px; width:16px; height:16px; background:#f4f1e4; border-radius:2px; transition:transform .25s; } .mx-s-ui-wifi .door[aria-checked=true] i::after{ transform:translateX(20px); background:#ffcf3f; }
+.mx-s-ui-wifi .mx-s-ui-app button:focus-visible{ outline:3px solid #fff; outline-offset:3px; }
+@media (prefers-reduced-motion:reduce){ .mx-s-ui-wifi .door i::after{ transition:none; } }
+@media (max-width:640px){ .mx-s-ui-wifi .side{ left:16px; right:16px; top:auto; bottom:14px; width:auto; height:318px; justify-content:flex-start; } .mx-s-ui-wifi .cap{ font-size:14px; } .mx-s-ui-wifi .num{ font-size:28px; margin:2px 0; } .mx-s-ui-wifi .msg{ height:88px; font-size:14px; } .mx-s-ui-wifi .seg button{ font-size:14px; } }
+
+/* 4. 弦の節で決める割合：くるみの木・真ちゅう・生成りの紙 */
+.mx-s-ui-split .mx-s-ui-app{ background:#4a2a18; color:#f8ecd2; }
+.mx-s-ui-split .mx-s-ui-app > canvas{ position:absolute; left:0; top:0; }
+.mx-s-ui-split .cap{ position:absolute; left:40px; top:18px; font-size:14px; font-weight:700; }
+.mx-s-ui-split .num{ position:absolute; left:40px; top:32px; font:900 42px/1.2 var(--fs); white-space:nowrap; } .mx-s-ui-split .num[data-off]{ color:#cdb48b; }
+.mx-s-ui-split .msg{ position:absolute; left:230px; right:60px; top:48px; height:26px; font-size:16px; font-weight:700; }
+.mx-s-ui-split input{ position:absolute; height:112px; margin:0; background:none; -webkit-appearance:none; appearance:none; outline:0; cursor:ew-resize; touch-action:pan-y; } .mx-s-ui-split input::-webkit-slider-runnable-track{ height:100%; background:none; } .mx-s-ui-split input::-moz-range-track{ background:none; }
+.mx-s-ui-split input::-webkit-slider-thumb{ -webkit-appearance:none; width:44px; height:100%; background:none; border:0; } .mx-s-ui-split input::-moz-range-thumb{ width:44px; height:100%; background:none; border:0; }
+.mx-s-ui-split .page{ position:absolute; top:226px; bottom:16px; display:flex; background:#fbf6ea; color:#2a211a; overflow:hidden; box-shadow:0 10px 22px rgba(20,8,2,.45); }
+.mx-s-ui-split .pic{ flex:none; height:100%; overflow:hidden; border-right:2px solid #fff8e6; }
+.mx-s-ui-split .tx{ flex:1; min-width:0; padding:16px 20px; font-family:var(--mi); font-size:15px; line-height:1.75; overflow:hidden; } .mx-s-ui-split .tx .hd{ font-size:22px; font-weight:700; line-height:1.4; margin-bottom:6px; } .mx-s-ui-split .tx p{ word-break:normal; line-break:strict; } .mx-s-ui-split .tx .hd{ word-break:auto-phrase; } .mx-s-ui-split .tx .hd + p{ display:-webkit-box; -webkit-box-orient:vertical; overflow:hidden; }
+@media (max-width:640px){ .mx-s-ui-split .cap{ left:16px; top:14px; } .mx-s-ui-split .num{ left:16px; top:32px; font-size:46px; } .mx-s-ui-split .msg{ left:16px; right:16px; top:92px; height:46px; font-size:14px; } .mx-s-ui-split .page{ top:300px; bottom:16px; } .mx-s-ui-split .tx{ padding:12px 10px; font-size:13px; line-height:1.65; } .mx-s-ui-split .tx .hd{ font-size:17px; } }
+
+/* 5. しまで合わせる字幕：青と桃の2色刷り */
+.mx-s-ui-subs .mx-s-ui-app{ background:#f6f0e1; color:#1c2440; }
+.mx-s-ui-subs canvas{ position:absolute; left:0; top:0; }
+.mx-s-ui-subs .cap{ position:absolute; left:32px; top:16px; font-size:14px; font-weight:700; }
+.mx-s-ui-subs .num{ position:absolute; left:32px; top:32px; font:900 44px/1.2 var(--fs); letter-spacing:-.02em; white-space:nowrap; } .mx-s-ui-subs .num small{ font-size:20px; margin-left:4px; letter-spacing:0; }
+.mx-s-ui-subs .msg{ position:absolute; left:220px; right:64px; top:34px; height:50px; display:flex; align-items:center; font-size:15px; font-weight:700; }
+.mx-s-ui-subs .ctl{ position:absolute; left:608px; right:32px; top:222px; height:60px; } .mx-s-ui-subs .two{ top:282px; }
+.mx-s-ui-subs label{ position:absolute; left:0; top:0; font-size:14px; font-weight:700; line-height:24px; } .mx-s-ui-subs output{ position:absolute; right:0; top:0; font-size:17px; font-weight:900; line-height:24px; }
+.mx-s-ui-subs input{ position:absolute; left:0; bottom:-4px; width:100%; height:44px; margin:0; background:none; -webkit-appearance:none; appearance:none; outline:0; cursor:ew-resize; touch-action:pan-y; }
+.mx-s-ui-subs input::-webkit-slider-runnable-track{ height:4px; background:#1c2440; } .mx-s-ui-subs input::-moz-range-track{ height:4px; background:#1c2440; }
+.mx-s-ui-subs input::-webkit-slider-thumb{ -webkit-appearance:none; width:26px; height:26px; margin-top:-11px; border-radius:0; background:linear-gradient(90deg, #fb8ba2 8px, #173f96 8px 18px, #fb8ba2 18px); border:0; } .mx-s-ui-subs input::-moz-range-thumb{ width:26px; height:26px; border-radius:0; background:linear-gradient(90deg, #fb8ba2 8px, #173f96 8px 18px, #fb8ba2 18px); border:0; }
+.mx-s-ui-subs input:focus-visible::-webkit-slider-thumb{ outline:3px solid #1c2440; outline-offset:3px; } .mx-s-ui-subs input:focus-visible::-moz-range-thumb{ outline:3px solid #1c2440; outline-offset:3px; }
+.mx-s-ui-subs .fit{ position:absolute; left:608px; right:32px; bottom:12px; height:42px; text-align:center; font-weight:900; font-size:16px; color:#fff; background:#173f96; } .mx-s-ui-subs .fit:hover{ background:#0e2b6b; } .mx-s-ui-subs .fit:focus-visible{ outline:3px solid #1c2440; outline-offset:3px; }
+@media (max-width:640px){ .mx-s-ui-subs .cap{ left:16px; top:10px; font-size:13px; } .mx-s-ui-subs .num{ left:16px; top:26px; font-size:38px; } .mx-s-ui-subs .msg{ left:16px; right:10px; top:72px; height:42px; font-size:13px; line-height:1.55; align-items:flex-start; } .mx-s-ui-subs .ctl{ left:16px; right:16px; top:390px; height:58px; } .mx-s-ui-subs .two{ top:450px; } .mx-s-ui-subs .fit{ left:16px; right:16px; bottom:10px; height:46px; } }
+
+/* 6. 間を折りたたむ録音：朱の机・白い紙・墨 */
+.mx-s-ui-pleat .mx-s-ui-app{ background:#bd3a24; color:#fff4e8; }
+.mx-s-ui-pleat canvas{ position:absolute; left:0; top:0; }
+.mx-s-ui-pleat .cap{ position:absolute; left:32px; top:18px; font-size:14px; font-weight:700; }
+.mx-s-ui-pleat .num{ position:absolute; left:32px; top:36px; font:900 46px/1.2 var(--fs); letter-spacing:-.02em; white-space:nowrap; } .mx-s-ui-pleat .num small{ font-size:22px; letter-spacing:0; margin-left:4px; } .mx-s-ui-pleat .num s{ font-size:26px; font-weight:700; color:#ffd9c6; margin-right:14px; text-decoration-thickness:2px; } .mx-s-ui-pleat .num b{ font-weight:900; }
+.mx-s-ui-pleat .msg{ position:absolute; left:300px; right:64px; top:36px; height:50px; font-size:15px; font-weight:700; display:flex; align-items:center; }
+.mx-s-ui-pleat .ctl{ position:absolute; left:32px; right:250px; bottom:26px; height:48px; display:flex; align-items:center; gap:16px; font-weight:700; } .mx-s-ui-pleat label{ flex:none; font-size:15px; } .mx-s-ui-pleat output{ flex:none; width:3.2em; font-size:20px; font-weight:900; text-align:right; }
+.mx-s-ui-pleat input{ flex:1; min-width:0; height:44px; margin:0; background:none; -webkit-appearance:none; appearance:none; outline:0; cursor:ew-resize; touch-action:pan-y; } .mx-s-ui-pleat input::-webkit-slider-runnable-track{ height:4px; background:#ffd9c6; border-radius:2px; } .mx-s-ui-pleat input::-moz-range-track{ height:4px; background:#ffd9c6; border-radius:2px; }
+.mx-s-ui-pleat input::-webkit-slider-thumb{ -webkit-appearance:none; width:22px; height:36px; margin-top:-16px; background:#fdf7ea; border:0; border-radius:3px; box-shadow:0 3px 7px rgba(70,8,0,.5), inset 9px 0 0 -1px #e4d5bd; } .mx-s-ui-pleat input::-moz-range-thumb{ width:22px; height:36px; background:#fdf7ea; border:0; border-radius:3px; }
+.mx-s-ui-pleat input:focus-visible::-webkit-slider-thumb{ outline:3px solid #ffe08a; outline-offset:2px; } .mx-s-ui-pleat input:focus-visible::-moz-range-thumb{ outline:3px solid #ffe08a; outline-offset:2px; }
+.mx-s-ui-pleat .raw{ position:absolute; right:32px; bottom:26px; width:186px; height:48px; text-align:center; font-weight:900; font-size:15px; color:#8f2210; background:#fdf7ea; border-radius:4px; }
+.mx-s-ui-pleat .raw:disabled{ background:#e9b9a6; color:#6b1a0c; cursor:default; }
+.mx-s-ui-pleat .mx-s-ui-app button:focus-visible{ outline:3px solid #ffe08a; outline-offset:3px; }
+@media (max-width:640px){ .mx-s-ui-pleat .cap{ left:16px; top:12px; } .mx-s-ui-pleat .num{ left:16px; top:30px; font-size:38px; } .mx-s-ui-pleat .num s{ font-size:22px; margin-right:10px; } .mx-s-ui-pleat .msg{ left:16px; right:12px; top:78px; height:40px; font-size:13px; line-height:1.45; align-items:flex-start; } .mx-s-ui-pleat .ctl{ left:16px; right:16px; bottom:70px; gap:10px; } .mx-s-ui-pleat label{ font-size:14px; } .mx-s-ui-pleat output{ font-size:17px; } .mx-s-ui-pleat .raw{ left:16px; right:16px; width:auto; bottom:16px; } }
+
+/* 7. 丸い記録紙：くすんだ緑の台・うすい緑の紙・赤いペン */
+.mx-s-ui-chart .mx-s-ui-app{ background:#35503f; color:#f3f6e6; }
+.mx-s-ui-chart canvas{ position:absolute; left:0; top:0; }
+.mx-s-ui-chart .top{ position:absolute; left:540px; top:22px; } .mx-s-ui-chart .cap{ font-size:15px; font-weight:700; }
+.mx-s-ui-chart .num{ font:900 76px/1.08 var(--fs); letter-spacing:-.03em; white-space:nowrap; } .mx-s-ui-chart .num small{ font-size:28px; letter-spacing:0; margin-left:6px; }
+.mx-s-ui-chart .all{ position:absolute; left:264px; bottom:9px; font-size:13px; font-weight:700; line-height:1.5; white-space:nowrap; } .mx-s-ui-chart .all b{ display:block; font-size:22px; font-weight:900; line-height:1.25; }
+.mx-s-ui-chart .msg{ position:absolute; left:540px; right:34px; top:136px; height:52px; font-size:15px; line-height:1.65; font-weight:700; }
+.mx-s-ui-chart .ctl{ position:absolute; left:540px; right:34px; top:206px; height:76px; } .mx-s-ui-chart .two{ top:294px; }
+.mx-s-ui-chart label{ position:absolute; left:0; top:0; font-size:15px; font-weight:700; line-height:28px; } .mx-s-ui-chart label i{ display:inline-block; width:22px; height:0; border-top:4px solid #ff7d70; margin-right:8px; vertical-align:middle; } .mx-s-ui-chart .two label i{ border-top:4px dashed #6fd0da; }
+.mx-s-ui-chart output{ position:absolute; right:0; top:0; font-size:20px; font-weight:900; line-height:28px; }
+.mx-s-ui-chart input{ position:absolute; left:0; bottom:0; width:100%; height:44px; margin:0; background:none; -webkit-appearance:none; appearance:none; outline:0; cursor:ew-resize; touch-action:pan-y; }
+.mx-s-ui-chart input::-webkit-slider-runnable-track{ height:8px; background:#1f3227; border-radius:4px; } .mx-s-ui-chart input::-moz-range-track{ height:8px; background:#1f3227; border-radius:4px; }
+.mx-s-ui-chart input::-webkit-slider-thumb{ -webkit-appearance:none; width:26px; height:26px; margin-top:-9px; border-radius:50%; background:#eef3df; border:5px solid #d42a1f; } .mx-s-ui-chart input.b::-webkit-slider-thumb{ border-color:#2a97a4; } .mx-s-ui-chart input::-moz-range-thumb{ width:16px; height:16px; border-radius:50%; background:#eef3df; border:5px solid #d42a1f; } .mx-s-ui-chart input.b::-moz-range-thumb{ border-color:#2a97a4; }
+.mx-s-ui-chart input:focus-visible::-webkit-slider-thumb{ outline:3px solid #ffd98a; outline-offset:2px; } .mx-s-ui-chart input:focus-visible::-moz-range-thumb{ outline:3px solid #ffd98a; outline-offset:2px; }
+@media (max-width:640px){ .mx-s-ui-chart .top{ left:16px; top:10px; } .mx-s-ui-chart .cap{ font-size:13px; } .mx-s-ui-chart .all{ left:96px; bottom:7px; font-size:12px; line-height:20px; } .mx-s-ui-chart .all b{ display:inline; font-size:16px; line-height:20px; margin-left:3px; } .mx-s-ui-chart .num{ font-size:52px; } .mx-s-ui-chart .num small{ font-size:20px; } .mx-s-ui-chart .msg{ left:16px; right:12px; top:352px; height:62px; font-size:13px; line-height:1.55; } .mx-s-ui-chart .ctl{ left:16px; right:16px; top:418px; height:70px; } .mx-s-ui-chart .two{ top:494px; } .mx-s-ui-chart label{ font-size:14px; } .mx-s-ui-chart output{ font-size:18px; } }
+
+/* 8. 水門で切り取る待ち時間：石の白・青緑の水・だいだいの水門 */
+.mx-s-ui-gate .mx-s-ui-app{ background:#ece7dc; color:#17302f; }
+.mx-s-ui-gate canvas{ position:absolute; left:0; top:0; }
+.mx-s-ui-gate .cap{ position:absolute; left:32px; top:20px; font-weight:700; font-size:15px; }
+.mx-s-ui-gate .num{ position:absolute; left:32px; top:42px; font:900 44px/1.1 var(--fs); letter-spacing:-.02em; white-space:nowrap; } .mx-s-ui-gate .num span{ font-size:24px; letter-spacing:0; margin-right:14px; } .mx-s-ui-gate .num small{ font-size:22px; }
+.mx-s-ui-gate .best{ position:absolute; right:58px; top:34px; height:52px; padding:0 22px; font-weight:900; font-size:16px; color:#fff; background:#17302f; border-radius:8px; }
+.mx-s-ui-gate .msg{ position:absolute; left:32px; right:32px; bottom:14px; height:24px; font-size:14px; }
+.mx-s-ui-gate input{ position:absolute; margin:0; background:none; -webkit-appearance:none; appearance:none; pointer-events:none; outline:0; touch-action:pan-y; } .mx-s-ui-gate input::-webkit-slider-runnable-track{ height:100%; background:none; } .mx-s-ui-gate input::-moz-range-track{ background:none; }
+.mx-s-ui-gate input::-webkit-slider-thumb{ -webkit-appearance:none; width:32px; height:100%; pointer-events:auto; background:none; border:0; cursor:ew-resize; } .mx-s-ui-gate input::-moz-range-thumb{ width:32px; height:100%; pointer-events:auto; background:none; border:0; cursor:ew-resize; }
+.mx-s-ui-gate .mx-s-ui-app button:focus-visible{ outline:3px solid #d9501f; outline-offset:3px; }
+@media (max-width:640px){ .mx-s-ui-gate .cap{ left:16px; top:14px; font-size:14px; } .mx-s-ui-gate .num{ left:16px; right:16px; top:36px; font-size:40px; } .mx-s-ui-gate .num span{ display:block; font-size:19px; margin:0; } .mx-s-ui-gate .num small{ font-size:20px; } .mx-s-ui-gate .best{ left:16px; right:16px; top:auto; bottom:14px; text-align:center; padding:0; } .mx-s-ui-gate .msg{ left:16px; right:16px; bottom:76px; height:44px; } }
+
+/* 9. 用事を分ける振り子：うす紫の部屋・色の球 */
+.mx-s-ui-chores .mx-s-ui-app{ background:#c9bce6; color:#231642; }
+.mx-s-ui-chores canvas{ position:absolute; left:0; top:0; }
+.mx-s-ui-chores .cap{ position:absolute; left:32px; top:20px; font-size:14px; font-weight:700; }
+.mx-s-ui-chores .num{ position:absolute; left:32px; top:36px; font:900 72px/1.1 var(--fs); letter-spacing:-.03em; white-space:nowrap; } .mx-s-ui-chores .num small{ font-size:26px; letter-spacing:0; margin-left:6px; }
+.mx-s-ui-chores .msg{ position:absolute; left:32px; width:218px; top:122px; height:76px; font-size:14px; line-height:1.7; font-weight:700; white-space:pre-line; }
+.mx-s-ui-chores .day{ position:absolute; left:32px; width:218px; top:206px; height:52px; font-size:14px; line-height:1.6; font-weight:700; } .mx-s-ui-chores .day b{ display:block; font-size:18px; font-weight:900; line-height:1.35; }
+.mx-s-ui-chores input{ position:absolute; height:44px; margin:0; background:none; -webkit-appearance:none; appearance:none; outline:0; cursor:ew-resize; touch-action:pan-y; } .mx-s-ui-chores input::-webkit-slider-runnable-track{ height:6px; background:#4a3480; border-radius:3px; } .mx-s-ui-chores input::-moz-range-track{ height:6px; background:#4a3480; border-radius:3px; }
+.mx-s-ui-chores input::-webkit-slider-thumb{ -webkit-appearance:none; width:26px; height:26px; margin-top:-10px; border-radius:50%; background:#fff; border:4px solid #4a3480; } .mx-s-ui-chores input::-moz-range-thumb{ width:18px; height:18px; border-radius:50%; background:#fff; border:4px solid #4a3480; }
+.mx-s-ui-chores input:focus-visible::-webkit-slider-thumb{ outline:3px solid #231642; outline-offset:2px; } .mx-s-ui-chores input:focus-visible::-moz-range-thumb{ outline:3px solid #231642; outline-offset:2px; }
+.mx-s-ui-chores .big{ position:absolute; right:26px; width:176px; height:46px; text-align:center; font-size:15px; font-weight:900; border-radius:23px; } .mx-s-ui-chores .mix{ bottom:68px; background:#4a3480; color:#fff; } .mx-s-ui-chores .mix:hover{ background:#38246a; } .mx-s-ui-chores .run{ bottom:14px; background:#efe9fb; color:#231642; } .mx-s-ui-chores .big:focus-visible{ outline:3px solid #231642; outline-offset:3px; }
+@media (max-width:640px){ .mx-s-ui-chores .cap{ left:16px; top:10px; font-size:13px; } .mx-s-ui-chores .num{ left:16px; top:28px; font-size:44px; } .mx-s-ui-chores .num small{ font-size:20px; } .mx-s-ui-chores .day{ left:112px; right:10px; width:auto; top:32px; height:48px; font-size:13px; } .mx-s-ui-chores .day b{ font-size:16px; } .mx-s-ui-chores .msg{ left:16px; right:10px; width:auto; top:82px; height:42px; font-size:13px; line-height:1.55; } .mx-s-ui-chores .big{ left:16px; right:16px; width:auto; } .mx-s-ui-chores .mix{ bottom:70px; } .mx-s-ui-chores .run{ bottom:14px; } }
