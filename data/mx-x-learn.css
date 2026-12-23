@@ -1,1 +1,150 @@
-/* 実践例集 — 学びと作品（mx-x-learn- 接頭辞） */
+/* 実践例集 — 学びと作品（mx-x-learn- 接頭辞）。段階の名前のクラス（.has-frame … .has-done）ごとに、上へ積む */
+
+/* ========== 分数くらべ ==========
+   --a / --b 上と下のようかんの長さ（1本を1とする）は、JS が入れる */
+/* 1 骨組み */
+.mx-x-learn-bunsu header{ display:flex; justify-content:space-between; align-items:center; gap:8px 20px; margin:0 56px; padding:14px 0 8px; }
+.mx-x-learn-bunsu .sara{ display:flex; gap:8px; }
+.mx-x-learn-bunsu .sara li{ display:grid; place-items:center; width:40px; height:40px; border:1px solid #999; }
+.mx-x-learn-bunsu .sara .ima{ border-width:3px; }
+.mx-x-learn-bunsu .mondai{ display:grid; grid-template:"ue toi" auto "ue moto" 1fr "yo yo" auto "sita kotae" auto / auto minmax(0, 1fr); gap:0 48px; }
+.mx-x-learn-bunsu h3{ grid-area:toi; align-self:end; text-align:right; margin-right:56px; }
+.mx-x-learn-bunsu .moto{ grid-area:moto; text-align:right; margin-right:56px; }
+.mx-x-learn-bunsu .bu{ margin-left:56px; padding:14px 0; }
+.mx-x-learn-bunsu .bu output{ display:flex; align-items:center; gap:18px; min-width:140px; }
+.mx-x-learn-bunsu .ue{ grid-area:ue; }
+.mx-x-learn-bunsu .sita{ grid-area:sita; }
+.mx-x-learn-bunsu .f{ display:inline-block; vertical-align:middle; }
+.mx-x-learn-bunsu .fv{ display:inline-grid; justify-items:center; line-height:1.25; }
+.mx-x-learn-bunsu .fv b:first-child{ border-bottom:1.5px solid currentColor; padding:0 .25em; }
+.mx-x-learn-bunsu .eq{ display:flex; align-items:center; gap:14px; }
+.mx-x-learn-bunsu .dai2{ grid-area:yo; position:relative; }
+.mx-x-learn-bunsu .yo{ position:absolute; inset:0; cursor:pointer; }
+.mx-x-learn-bunsu .yo svg{ display:block; }
+.mx-x-learn-bunsu .noko{ position:absolute; transform:translate(-50%, -50%); pointer-events:none; white-space:nowrap; }
+.mx-x-learn-bunsu .nb{ white-space:nowrap; }
+.mx-x-learn-bunsu .erabu output{ word-break:keep-all; overflow-wrap:normal; }
+.mx-x-learn-bunsu:not(.has-art) :is(.yo svg, .noko){ visibility:hidden; }
+.mx-x-learn-bunsu .bx{ position:absolute !important; left:56px; height:104px; }
+.mx-x-learn-bunsu .b1{ top:24px; width:calc((100% - 138px) * var(--a)); }
+.mx-x-learn-bunsu .b2{ bottom:24px; width:calc((100% - 138px) * var(--b)); }
+.mx-x-learn-bunsu .kotae{ grid-area:kotae; align-self:center; margin-right:56px; }
+.mx-x-learn-bunsu .erabu{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; }
+.mx-x-learn-bunsu .kotae button, .mx-x-learn-bunsu .mou{ min-height:64px; padding:6px 10px; border:1px solid #777; background:#eee; color:inherit; cursor:pointer; }
+.mx-x-learn-bunsu .wake{ display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:8px 24px; align-items:center; }
+.mx-x-learn-bunsu .kekka{ grid-column:1 / -1; }
+.mx-x-learn-bunsu .tugi{ padding:6px 26px !important; }
+.mx-x-learn-bunsu footer{ margin:0 56px; padding:18px 0 22px; }
+
+/* 2 文字 */
+.mx-x-learn-bunsu.has-type{ --kyo:"UD Digi Kyokasho NP", "UD デジタル 教科書体 NP", "UD Digi Kyokasho NP-R", "UD デジタル 教科書体 NP-R", "YuKyokasho Yoko", "YuKyokasho", "Klee One", "Klee", "Hiragino Mincho ProN", "Yu Mincho", serif; font-family:var(--kyo); font-size:16px; line-height:1.7; }
+.mx-x-learn-bunsu.has-type .dai{ font-size:19px; letter-spacing:.06em; }
+.mx-x-learn-bunsu.has-type .sara li{ font-size:18px; line-height:1; }
+.mx-x-learn-bunsu.has-type h3{ font-size:54px; font-weight:400; line-height:1.3; }
+.mx-x-learn-bunsu.has-type .moto{ font-size:17px; }
+.mx-x-learn-bunsu.has-type .fv{ line-height:1.02; }
+.mx-x-learn-bunsu.has-type .fv b{ font-weight:400; }
+.mx-x-learn-bunsu.has-type .bu{ font-size:92px; }
+.mx-x-learn-bunsu.has-type .bu .fv b:first-child{ border-bottom-width:6px; padding:0 .16em .04em; margin-bottom:.1em; }
+.mx-x-learn-bunsu.has-type .eq i{ font-size:52px; font-style:normal; }
+.mx-x-learn-bunsu.has-type .erabu button{ font-size:24px; }
+.mx-x-learn-bunsu.has-type .kekka{ font-size:30px; line-height:1.5; }
+.mx-x-learn-bunsu.has-type .kekka .fv{ font-size:.72em; margin:0 .12em; }
+.mx-x-learn-bunsu.has-type .naze{ font-size:16px; }
+.mx-x-learn-bunsu.has-type :is(.tugi, .mou){ font-size:20px; }
+.mx-x-learn-bunsu.has-type footer{ font-size:13.5px; }
+
+/* 3 色 */
+.mx-x-learn-bunsu.has-color{ --matcha:#dce5b8; --koi:#c3d08f; --azuki:#4d1822; --kuri:#e9ab2c; background:var(--matcha); color:var(--azuki); }
+.mx-x-learn-bunsu.has-color .dai2{ background:var(--koi); }
+.mx-x-learn-bunsu.has-color .bx{ --pic:#6b2632; }
+.mx-x-learn-bunsu.has-color .sara li{ border:1.5px solid var(--azuki); }
+.mx-x-learn-bunsu.has-color .sara .ima{ background:var(--azuki); color:#fff; }
+.mx-x-learn-bunsu.has-color .kotae button, .mx-x-learn-bunsu.has-color .mou{ border:2px solid var(--azuki); border-radius:0; background:#fbfcf3; color:var(--azuki); }
+.mx-x-learn-bunsu.has-color :is(.kotae .tugi, .mou){ background:var(--azuki); color:#fff; }
+
+/* 4 絵 */
+.mx-x-learn-bunsu.has-art .bx{ display:none; }
+.mx-x-learn-bunsu .kara path{ fill:none; stroke:#7f8f4a; stroke-width:1.2; }
+.mx-x-learn-bunsu .kara .kf{ fill:#d3dea8; }
+.mx-x-learn-bunsu .kara .kq{ stroke-width:1; }
+.mx-x-learn-bunsu .yf{ fill:#571c27; }
+.mx-x-learn-bunsu .yt{ fill:#84333f; }
+.mx-x-learn-bunsu .ys{ fill:#36101a; }
+.mx-x-learn-bunsu .tu{ fill:none; stroke:#b86a72; stroke-width:2; stroke-linecap:round; opacity:.7; }
+.mx-x-learn-bunsu .mame ellipse{ fill:#3b111b; stroke:#7a2f3b; stroke-width:1; }
+.mx-x-learn-bunsu .kuri .yf{ fill:var(--kuri); }
+.mx-x-learn-bunsu .kuri .yt{ fill:#f8cd6a; }
+.mx-x-learn-bunsu .kuri .ys{ fill:#b97a10; }
+.mx-x-learn-bunsu .kuri .tu{ stroke:#fff0c4; }
+.mx-x-learn-bunsu .kuri .tb{ filter:sepia(1) saturate(5) brightness(3.4); opacity:.55; }
+.mx-x-learn-bunsu .hiki{ stroke:var(--azuki); stroke-width:2; }
+.mx-x-learn-bunsu .noko{ color:var(--azuki); font-size:40px; line-height:1; }
+.mx-x-learn-bunsu .noko .fv{ padding:0 4px; background:#d3dea8; }
+.mx-x-learn-bunsu .noko.kami{ padding:14px 26px; background:#fbfcf3; border:1.5px solid var(--azuki); font-size:34px; }
+
+/* 6 仕上げ：状態 */
+.mx-x-learn-bunsu .sara li{ position:relative; }
+.mx-x-learn-bunsu.has-done .sara .ok{ background:#84333f; color:#fff; box-shadow:inset 0 -9px 0 #36101a; }
+.mx-x-learn-bunsu.has-done .sara .mada{ background:#fbfcf3; color:var(--azuki); border-style:dashed; }
+.mx-x-learn-bunsu.has-done .sara .ima{ outline:2px solid var(--azuki); outline-offset:3px; }
+.mx-x-learn-bunsu.has-done .erabu button:hover{ background:var(--kuri); }
+.mx-x-learn-bunsu.has-done .chigau .kekka{ text-decoration:underline; text-decoration-color:var(--kuri); text-decoration-thickness:6px; text-underline-offset:7px; }
+.mx-x-learn-bunsu .ato{ display:grid; justify-items:start; gap:14px; padding:26px 56px 30px; }
+.mx-x-learn-bunsu .kazu{ font-size:46px; line-height:1.3; }
+.mx-x-learn-bunsu .kazu b{ font-size:120px; font-weight:400; line-height:1; }
+.mx-x-learn-bunsu .ozara{ display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:10px; justify-self:stretch; margin:0 -56px; padding:22px 56px 18px; background:var(--koi); }
+.mx-x-learn-bunsu .ozara p{ display:flex; align-items:center; gap:6px; margin-top:8px; font-size:24px; }
+.mx-x-learn-bunsu .ozara i{ font-size:14px; font-style:normal; }
+.mx-x-learn-bunsu .ozara small{ font-size:15px; }
+.mx-x-learn-bunsu .ozara .mada path{ fill:#d3dea8; stroke:#7f8f4a; stroke-width:1.2; stroke-dasharray:5 4; }
+.mx-x-learn-bunsu .hito{ font-size:18px; }
+.mx-x-learn-bunsu .mou{ padding:6px 34px; }
+.mx-x-learn-bunsu.has-done :focus-visible{ outline:3px solid var(--azuki) !important; outline-offset:3px; }
+.mx-x-learn-bunsu .ato:focus{ outline:none !important; }
+
+@container (max-width:599px){
+  .mx-x-learn-bunsu header{ margin:0 12px; padding:10px 0 8px; }
+  .mx-x-learn-bunsu .sara{ gap:4px; }
+  .mx-x-learn-bunsu .sara li{ width:26px; height:30px; }
+  .mx-x-learn-bunsu .mondai{ grid-template:"toi" auto "moto" auto "ue" auto "yo" auto "sita" auto "kotae" auto / minmax(0, 1fr); }
+  .mx-x-learn-bunsu :is(h3, .moto){ text-align:left; margin:0 12px; }
+  .mx-x-learn-bunsu .bu{ margin-left:12px; padding:6px 0; }
+  .mx-x-learn-bunsu .bu output{ min-width:0; gap:10px; }
+  .mx-x-learn-bunsu .bx{ left:12px; height:58px; }
+  .mx-x-learn-bunsu .b1{ top:14px; width:calc((100% - 36px) * var(--a)); }
+  .mx-x-learn-bunsu .b2{ bottom:14px; width:calc((100% - 36px) * var(--b)); }
+  .mx-x-learn-bunsu .kotae{ margin:2px 12px 0; }
+  .mx-x-learn-bunsu .erabu{ gap:6px; }
+  .mx-x-learn-bunsu .kotae button{ min-height:56px; padding:4px; }
+  .mx-x-learn-bunsu .wake{ grid-template-columns:minmax(0, 1fr); gap:4px; }
+  .mx-x-learn-bunsu .tugi{ margin-top:6px; }
+  .mx-x-learn-bunsu footer{ margin:0 12px; padding:14px 0; }
+  .mx-x-learn-bunsu.has-type{ font-size:14px; }
+  .mx-x-learn-bunsu.has-type .dai{ font-size:14px; letter-spacing:0; }
+  .mx-x-learn-bunsu.has-type .sara li{ font-size:14px; }
+  .mx-x-learn-bunsu.has-type h3{ font-size:32px; }
+  .mx-x-learn-bunsu.has-type .moto{ font-size:14px; }
+  .mx-x-learn-bunsu.has-type .bu{ font-size:46px; }
+  .mx-x-learn-bunsu.has-type .bu .fv b:first-child{ border-bottom-width:3px; }
+  .mx-x-learn-bunsu.has-type .eq i{ font-size:28px; }
+  .mx-x-learn-bunsu.has-type .erabu button{ font-size:17px; }
+  .mx-x-learn-bunsu.has-type .kekka{ font-size:21px; }
+  .mx-x-learn-bunsu.has-type .naze{ font-size:14px; }
+  .mx-x-learn-bunsu.has-type :is(.tugi, .mou){ font-size:18px; }
+  .mx-x-learn-bunsu.has-type footer{ font-size:12px; }
+  .mx-x-learn-bunsu .ato{ padding:16px 12px 20px; gap:10px; }
+  .mx-x-learn-bunsu .kazu{ font-size:26px; }
+  .mx-x-learn-bunsu .kazu b{ font-size:70px; }
+  .mx-x-learn-bunsu .ozara{ margin:0 -12px; padding:12px; gap:4px; }
+  .mx-x-learn-bunsu .ozara p{ gap:2px; font-size:17px; margin-top:4px; }
+  .mx-x-learn-bunsu .ozara i{ font-size:11px; }
+  .mx-x-learn-bunsu .ozara small{ font-size:12px; white-space:nowrap; }
+  .mx-x-learn-bunsu .hito{ font-size:14px; }
+  .mx-x-learn-bunsu .noko{ font-size:21px; }
+  .mx-x-learn-bunsu .noko.kami{ padding:8px 16px; font-size:22px; }
+  .mx-x-learn-bunsu:not(.has-art) .bx::after{ right:auto; left:4px; bottom:6px; padding:2px 5px; }
+}
+@container (max-width:289px){
+  .mx-x-learn-bunsu .ozara{ grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px 4px; }
+}
