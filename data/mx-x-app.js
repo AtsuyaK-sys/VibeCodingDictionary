@@ -202,6 +202,92 @@ IT.mizu = XS.item({
 });
 
 /*</mizu>*/
+/*<asa>*/
+/* ---------- 朝のしたくの逆算 ---------- 朝を、上から見た1本の帯にする。左にふとん、右に玄関。その間に、用事の札を長さのとおりに並べる。右はしの「出る」は動かないので、札をのばすと、左の札が順に押されて、ふとんがちぢむ */
+const YOJI = [['顔をあらう', 10], ['朝ごはん', 20], ['歯をみがく', 5], ['着がえ', 10], ['髪をととのえる', 10], ['荷物を見る', 5]], NERU = 22 * 60 + 30, MAXM = 80;
+const hm = (m) => floor(m / 60) + ':' + String(m % 60).padStart(2, '0'), jifun = (m) => floor(m / 60) + '時間' + (m % 60 ? m % 60 + '分' : '');
+const asaHTML = `<div class="wa">
+  <header data-box><h3>朝のしたくの逆算</h3><p>あす　2027年10月6日（水）</p></header>
+  <p class="oki"><span>起きる</span><output></output></p>
+  <div class="heya"><div class="fu" data-pic="ふとん"></div>
+    <ol aria-label="したくの順番">${YOJI.map(([n], i) => `<li data-box><span class="st"><output></output></span><b class="nm">${n}</b><span class="mi"><output></output>分</span><span class="pm"><button type="button" class="plus" value="${i}" aria-label="${n}を5分長く">＋</button><button type="button" class="minus" value="${i}" aria-label="${n}を5分短く">－</button></span></li>`).join('')}</ol>
+    <div class="to" data-pic="玄関"></div></div>
+  <div class="deru"><p><span>出る</span><output></output></p><div class="bt"><button type="button" value="-5">5分早く</button><button type="button" value="5">5分おそく</button></div></div>
+  <div class="nemu" data-box><p class="nm2">22:30にねると、ねむりは</p><p class="nj"><output></output></p></div>
+  <div class="kake"><p class="err" hidden></p><p class="ok" hidden></p><button type="button" class="go"><output></output></button></div>
+  <footer data-box><p>札の長さが、かかる時間です。</p><p>予定は架空です。</p></footer></div>`;
+
+function asa(S){
+  const { $, $$, w, nar, data } = S, D = data; D.m = D.m || YOJI.map((y) => y[1]); D.t = D.t || 460;
+  const PM = 9.6, TO = nar ? 74 : 84, L = nar ? 90 + MAXM * PM + TO : w, HH = nar ? w : 340, GAP = 4, li = $$('ol li'), er = $('.err'), ok = $('.ok'), go = $('.go');   // PM = 1分の長さ（px）、GAP = 札と札のすき間
+  S.root.style.setProperty('--L', L + 'px'); S.root.style.setProperty('--to', TO + 'px');
+  const sum = (a, i = 0) => a.slice(i).reduce((s, v) => s + v, 0), ends = () => D.m.map((_, i) => sum(D.m, i) * PM), lens = () => D.m.map((x) => x * PM);   // 札の頭（起きる側のはし）が、玄関から何pxの所か
+  let head = ends(), stop = () => {};
+  /* ふとんと玄関。u = 帯にそった向き、v = 帯の幅の向き。スマホでは、そのまま縦に置きかえる */
+  const q = (u, v) => nar ? P1(v) + ' ' + P1(u) : P1(u) + ' ' + P1(v), svg = (W, H, s) => `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${s}</svg>`;
+  const fu = $('.fu'), to = $('.to'), mv = HH / 2, hr = nar ? 27 : 34, hu = nar ? 34 : 42, kv = nar ? 58 : 74, ov = nar ? 28 : 34;
+  const circ = (u, v, r, c) => { const [x, y] = q(u, v).split(' '); return `<circle cx="${x}" cy="${y}" r="${r}" class="${c}"/>`; };
+  fu.innerHTML = svg(nar ? w : L, nar ? L : HH, `<path class="shiki"/><path class="maku" d="M${q(6, mv - kv)}Q${q(0, mv)} ${q(6, mv + kv)}Q${q(hu, mv + kv + 10)} ${q(hu * 1.85, mv + kv)}Q${q(hu * 1.95, mv)} ${q(hu * 1.85, mv - kv)}Q${q(hu, mv - kv - 10)} ${q(6, mv - kv)}Z"/>
+    ${circ(hu, mv, hr, 'kami')}${circ(hu + hr * .34, mv, hr * .8, 'kao')}<path class="kami" d="M${q(hu - hr * .2, mv - hr * .95)}Q${q(hu + hr * .5, mv - hr * .5)} ${q(hu + hr * .1, mv)}Q${q(hu + hr * .5, mv + hr * .5)} ${q(hu - hr * .2, mv + hr * .95)}Q${q(hu - hr * 1.1, mv)} ${q(hu - hr * .2, mv - hr * .95)}Z"/>
+    <path class="me" d="${[-1, 1].map((s) => `M${q(hu + hr * .42, mv + s * hr * .5)}Q${q(hu + hr * .58, mv + s * hr * .35)} ${q(hu + hr * .42, mv + s * hr * .18)}`).join('')}"/><path class="kake0"/><path class="gara2"/><path class="eri"/>`);
+  { const kutsu = (v) => { const a = TO * .16, l = nar ? 40 : 48, b = nar ? 10 : 12; return `<path class="kutsu" d="M${q(a, v - b * .8)}Q${q(a - 5, v)} ${q(a, v + b * .8)}L${q(a + l * .45, v + b * .72)}Q${q(a + l * .8, v + b * 1.35)} ${q(a + l, v + b * .35)}Q${q(a + l + 3, v - b * .7)} ${q(a + l * .7, v - b)}Q${q(a + l * .5, v - b * .7)} ${q(a, v - b * .8)}Z"/><path class="naka" d="M${q(a + 5, v - b * .45)}Q${q(a + 2, v)} ${q(a + 5, v + b * .45)}L${q(a + l * .38, v + b * .4)}Q${q(a + l * .46, v)} ${q(a + l * .38, v - b * .4)}Z"/>`; }, g = nar ? 17 : 22, d = nar ? 12 : 16;
+    to.innerHTML = svg(nar ? w : TO, nar ? TO : HH, `${kutsu(mv - g)}${kutsu(mv + g)}<path class="shiki2" d="M${q(TO - d, 0)}L${q(TO - d, HH)}L${q(TO, HH)}L${q(TO, 0)}Z"/>`); }
+  const F = { shiki:fu.querySelector('.shiki'), kake:fu.querySelector('.kake0'), gara:fu.querySelector('.gara2'), eri:fu.querySelector('.eri') };
+  function futon(st){   // st = 札の列が始まる所。ふとんがちぢむほど、ふちが波打って、模様がつぶれる
+    const a = hu + hr * .95, b = max(a + 14, st - 2), W0 = L - TO - 60 * PM - a, k = clamp((b - a) / W0, .06, 1.4), am = 3 + 15 * (1 - min(1, k)), n = 5, e0 = ov, e1 = HH - ov, pt = (i, s) => { const t = i / 40; return q(lerp(a, b, t), (s ? e1 : e0) + (s ? 1 : -1) * (abs(sin(t * PI * n)) * am - am * .4)); };
+    let d = 'M' + pt(0, 0); for (let i = 1; i <= 40; i++) d += 'L' + pt(i, 0); d += `Q${q(b + 4, mv)} ${pt(40, 1)}`; for (let i = 39; i >= 0; i--) d += 'L' + pt(i, 1); F.kake.setAttribute('d', d + 'Z');
+    let g = ''; const R = nar ? 4 : 6, c = (b - a) / n; for (let i = 1; i < n; i++) for (let j = 0; j < R; j++){ const u = a + c * (i + .5), v = lerp(e0, e1, (j + .5) / R), ru = c * .3, rv = (e1 - e0) / R * .3; g += `M${q(u - ru, v)}Q${q(u - ru, v - rv)} ${q(u, v - rv)}Q${q(u + ru, v - rv)} ${q(u + ru, v)}Q${q(u + ru, v + rv)} ${q(u, v + rv)}Q${q(u - ru, v + rv)} ${q(u - ru, v)}Z`; } F.gara.setAttribute('d', g);
+    const M = max(2, round(40 * min(c * .8, 34) / (b - a))), I = Array.from({ length:M + 1 }, (_, i) => i); F.eri.setAttribute('d', 'M' + I.map((i) => pt(i, 0)).concat(I.reverse().map((i) => pt(i, 1))).join('L') + 'Z');
+    F.shiki.setAttribute('d', `M${q(0, ov * .45)}L${q(b, ov * .45)}L${q(b, HH - ov * .45)}L${q(0, HH - ov * .45)}Z`);
+  }
+  function put(h, m){   // h = 札の頭の位置、m = 札の長さ（px）。起きる時刻は、頭の札の位置から読む
+    li.forEach((n, i) => { n.style.transform = `translate${nar ? 'Y' : 'X'}(${P1(-h[i] + m[i])}px)`; n.style[nar ? 'height' : 'width'] = P1(m[i] - GAP) + 'px'; });
+    const st = L - TO - h[0]; futon(st); S.root.style.setProperty('--st', P1(st) + 'px'); $('.oki output').textContent = hm(D.t - round(h[0] / PM));
+  }
+  const wake = () => D.t - sum(D.m), nemuri = () => wake() + 24 * 60 - NERU, rest = () => { head = ends(); put(head, lens()); };
+  function paint(){
+    const W = wake(); let t = W; li.forEach((n, i) => { n.querySelector('.st output').textContent = hm(t); n.querySelector('.mi output').textContent = D.m[i]; t += D.m[i]; n.querySelector('.minus').disabled = !!D.set || D.m[i] <= 5; n.querySelector('.plus').disabled = !!D.set; });
+    $('.deru output').textContent = hm(D.t); $$('.bt button').forEach((b) => { b.disabled = !!D.set; }); $('.nj output').innerHTML = jifun(nemuri()).replace(/\d+/g, '<b>$&</b>');
+    go.querySelector('output').textContent = D.set ? '時刻をなおす' : D.warn ? `それでも、${hm(W)}にかける` : `${hm(W)}に、目ざましをかける`; ok.hidden = !D.set; ok.textContent = D.set ? `あす ${hm(W)}に鳴ります。` : ''; go.classList.toggle('naosu', !!D.set);
+  }
+  const quiet = () => { er.hidden = true; D.warn = false; }, bad = (t) => { er.textContent = t; er.hidden = false; };
+  /* 押される動き：のばした札が動き、すき間がつまってから、となりの札が押される。頭の札まで順に伝わって、最後にふとんを押す */
+  const sp = (t) => t <= 0 ? 0 : 1 - Math.exp(-9 * t) * (cos(2 * PI * 2 * t) + .4 * sin(2 * PI * 2 * t)), OKURE = .06;
+  function change(i, v){
+    stop(); const h0 = ends(), m0 = lens(); D.m[i] = v; paint(); head = ends(); const d = head[i] - h0[i], sec = .9 + i * OKURE;
+    stop = S.tween(sec, (k) => {
+      if (k >= 1) return put(head, lens()); const t = k * sec, h = h0.slice(), m = m0.slice(); h[i] += d * sp(t); m[i] += d * sp(t);
+      for (let j = i - 1; j >= 0; j--) h[j] = max(h0[j] + d * sp(t - (i - j) * OKURE), h[j + 1] + m0[j] - GAP + 1);
+      put(h, m);
+    }, line);
+  }
+  const step = (i, dv) => { quiet(); const v = D.m[i] + dv; if (v < 5) return; if (dv > 0 && sum(D.m) + dv > MAXM){ paint(); if (S.has('done')){ bad(`したくは、ぜんぶで${MAXM}分までです。どれかを短くしてください。`); S.say(er.textContent); } return; } change(i, v); S.say(`起きる時刻は${hm(wake())}。ねむりは${jifun(nemuri())}。`); };
+  S.on('.pm button', 'click', (ev) => { const b = ev.currentTarget; step(+b.value, b.classList.contains('plus') ? 5 : -5); if (b.disabled) b.parentNode.querySelector('.plus').focus({ preventScroll:true }); });
+  S.on('.bt button', 'click', (ev) => { quiet(); D.t = clamp(D.t + +ev.currentTarget.value, 330, 600); stop(); paint(); rest(); S.say(`出る時刻は${hm(D.t)}。起きる時刻は${hm(wake())}。`); });
+  S.on(go, 'click', () => {   // 仕上げの段階で足す：短いねむりを1度止めてから、目ざましをかける
+    if (!S.has('done')) return; if (D.set){ D.set = false; quiet(); paint(); return; }
+    if (nemuri() < 420 && !D.warn){ D.warn = true; bad(`ねむりが${jifun(nemuri())}になります。札を短くするか、出る時刻をおそくしてください。`); paint(); S.say(er.textContent); return; }
+    quiet(); D.set = true; paint(); S.say(ok.textContent);
+  });
+  const zero = () => { stop(); quiet(); D.set = false; D.m = YOJI.map((y) => y[1]); D.t = 460; paint(); rest(); };
+  S.onStep(() => { quiet(); if (!S.has('done')) D.set = false; paint(); });
+  S.nobasu = (i, n = 5) => { zero(); change(i, D.m[i] + n); };
+  S.mijikai = () => { zero(); D.t = 360; paint(); rest(); go.click(); };
+  S.kakeru = () => { zero(); go.click(); };
+  S.saidai = () => { zero(); D.m = [15, 25, 5, 15, 15, 5]; paint(); rest(); step(1, 5); };
+  ids(S); paint(); rest();
+}
+
+IT.asa = XS.item({
+  cls:'mx-x-app-asa', name:'朝のしたくの逆算：用事をのばすと、ふとんが押されてちぢむ', en:'Morning Backward Planner',
+  tags:['時間', '予定', '横1本', '大きな数字'], desc:'…', html:asaHTML, build:asa,
+  steps:[
+    { id:'frame', now:'…', ask:'…。…。', facts:[['a', 'b']], uses:[] }, { id:'type', now:'…', ask:'…。…。', uses:[] }, { id:'color', now:'…', ask:'…。…。', uses:[] }, { id:'art', now:'…', ask:'…。…。', uses:[] },
+    { id:'move', now:'…', ask:'…。…。', at:'ol li:nth-child(5)', show:(S) => S.nobasu(4, 10), uses:[] }, { id:'done', now:'…', ask:'…。…。', uses:[], open:(S) => S.mijikai() } ],
+  fixes:[], recipe:[], reduce:'', prompt:'…', code:'',
+});
+
+/*</asa>*/
 const pick = (...k) => k.filter((x) => IT[x]).map((x) => IT[x]);
 TABS.push(XS.tab({ id:'app', label:'道具とアプリ', icon:'▢',
   intro:'毎日くり返し使う<b>道具の画面</b>です（中身はすべて架空）。',

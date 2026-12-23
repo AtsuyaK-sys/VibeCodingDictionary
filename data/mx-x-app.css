@@ -217,7 +217,7 @@
 /* 2 文字：細いゴシック。大きな所ほど細く */
 .mx-x-app-mizu.has-type{ --usui:300 1em/1 "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif; }
 .mx-x-app-mizu.has-type .na{ font-size:16px; font-weight:700; }
-.mx-x-app-mizu h3, .mx-x-app-mizu .h2{ white-space:nowrap; }
+.mx-x-app-mizu :is(h3, .h2, .youka span, .fuda b){ white-space:nowrap; }
 .mx-x-app-mizu.has-type h3{ display:flex; align-items:baseline; gap:20px; margin-top:10px; font:var(--usui); font-size:30px; letter-spacing:.06em; }
 .mx-x-app-mizu.has-type .h2{ font-size:56px; }
 .mx-x-app-mizu.has-type .h2 b{ font-weight:300; font-size:150px; line-height:.95; letter-spacing:0; }
@@ -233,11 +233,19 @@
   .mx-x-app-mizu.has-type h3{ font-size:18px; gap:6px; letter-spacing:0; }
   .mx-x-app-mizu.has-type .h2{ font-size:30px; }
   .mx-x-app-mizu.has-type .h2 b{ font-size:88px; }
-  .mx-x-app-mizu.has-type .h2 .owari{ font-size:36px; line-height:2.32; }
+  .mx-x-app-mizu.has-type .h2 .owari{ font-size:28px; line-height:3; }
   .mx-x-app-mizu.has-type .youka b{ font-size:20px; line-height:1.3; }
   .mx-x-app-mizu.has-type .youka span{ font-size:12px; }
   .mx-x-app-mizu.has-type .fuda b{ font-size:16px; }
   .mx-x-app-mizu.has-type .hashi{ font-size:14px; }
+}
+@container (max-width:259px){
+  .mx-x-app-mizu.has-type h3{ font-size:15px; }
+  .mx-x-app-mizu.has-type .h2{ font-size:24px; }
+  .mx-x-app-mizu.has-type .h2 b{ font-size:72px; }
+  .mx-x-app-mizu.has-type .h2 .owari{ font-size:22px; line-height:3; }
+  .mx-x-app-mizu.has-type .fuda b{ font-size:15px; }
+  .mx-x-app-mizu .fuda{ padding-right:0; }
 }
 /* 3 色：素焼きの茶と、葉の緑。窓の光は、うすい緑の白 */
 .mx-x-app-mizu.has-color{ background:#ccd9bd; color:#1f3d2b; }
@@ -279,3 +287,119 @@
 .mx-x-app-mizu .yaru:focus-visible{ outline:3px solid currentColor !important; outline-offset:2px !important; }
 .xs-frozen .mx-x-app-mizu .hashi{ position:relative; }
 /*</mizu>*/
+/*<asa>*/
+/* ========== 朝のしたくの逆算 ==========
+   上から見た1本の帯。左のはし（スマホは上）がふとん、右のはし（スマホは下）が玄関。--L 帯の長さ、--to 玄関の幅、--st 札の列が始まる所 は JS が入れる */
+/* 1 骨組み */
+.mx-x-app-asa .wa{ display:grid; grid-template:"hd hd" auto "ok ok" auto "he he" auto "nm dr" auto "kk dr" 1fr "ft ft" auto / minmax(0, 1fr) minmax(0, 1fr); }
+.mx-x-app-asa header{ grid-area:hd; margin:24px 32px 0; padding:4px 8px; display:flex; justify-content:space-between; }
+.mx-x-app-asa .oki{ grid-area:ok; margin-left:var(--st); padding:14px 0 14px 14px; border-left:3px solid #777; justify-self:start; }
+.mx-x-app-asa :is(.oki, .deru) span{ display:block; }
+.mx-x-app-asa .heya{ grid-area:he; position:relative; height:340px; border:1px solid #999; border-width:1px 0; overflow:hidden; }
+.mx-x-app-asa .fu{ position:absolute; inset:0; }
+.mx-x-app-asa :is(.fu, .to) svg{ display:block; }
+.mx-x-app-asa:not(.has-art) .fu{ position:absolute; right:auto; width:calc(var(--st) - 2px); }
+.mx-x-app-asa .to, .mx-x-app-asa:not(.has-art) .to{ position:absolute; right:0; top:0; bottom:0; width:var(--to); }
+.mx-x-app-asa:not(.has-art) :is(.fu, .to)::after{ right:6px; }
+.mx-x-app-asa ol{ position:absolute; right:var(--to); top:0; bottom:0; width:0; }
+.mx-x-app-asa ol li{ position:absolute; right:0; top:14px; bottom:14px; padding:10px 0 0; display:grid; grid-template:22px minmax(0, 1fr) 44px 90px / minmax(0, 1fr); justify-items:center; border:1px solid #888; background:#fff; overflow:hidden; }
+.mx-x-app-asa .nm{ writing-mode:vertical-rl; align-self:center; white-space:nowrap; }
+.mx-x-app-asa .mi{ white-space:nowrap; }
+.mx-x-app-asa .pm{ width:100%; display:grid; grid-template-rows:repeat(2, 45px); }
+.mx-x-app-asa .pm button{ width:100%; min-width:0; padding:0; border:0; border-top:1px solid #888; border-radius:0; background:none; color:inherit; cursor:pointer; }
+.mx-x-app-asa .deru{ grid-area:dr; justify-self:end; margin-right:16px; padding:14px 14px 0 0; border-right:3px solid #777; text-align:right; }
+.mx-x-app-asa .bt{ display:flex; justify-content:flex-end; gap:8px; margin-top:10px; padding-bottom:4px; }
+.mx-x-app-asa :is(.bt button, .go){ min-height:48px; padding:0 18px; border:1px solid #777; border-radius:0; background:#eee; color:inherit; cursor:pointer; }
+.mx-x-app-asa .nemu{ grid-area:nm; margin:22px 0 0 32px; padding:4px 8px; justify-self:start; }
+.mx-x-app-asa .kake{ grid-area:kk; margin:14px 0 0 40px; }
+.mx-x-app-asa .go{ min-height:60px; padding:0 26px; }
+.mx-x-app-asa :is(.err, .ok){ margin-bottom:10px; }
+.mx-x-app-asa footer{ grid-area:ft; margin:26px 32px 24px; padding:4px 8px; }
+@container (max-width:599px){
+  .mx-x-app-asa .wa{ grid-template:"hd" auto "ok" auto "he" auto "dr" auto "nm" auto "ft" auto "kk" auto / minmax(0, 1fr); }
+  .mx-x-app-asa header{ margin:10px 10px 0; flex-direction:column; }
+  .mx-x-app-asa .oki{ margin-left:0; padding:8px 14px 10px; border-left:0; }
+  .mx-x-app-asa .heya{ height:var(--L); }
+  .mx-x-app-asa:not(.has-art) .fu{ width:auto; right:0; bottom:auto; height:calc(var(--st) - 2px); }
+  .mx-x-app-asa .to, .mx-x-app-asa:not(.has-art) .to{ top:auto; left:0; width:auto; height:var(--to); }
+  .mx-x-app-asa ol{ left:0; right:0; width:auto; top:auto; bottom:var(--to); height:0; }
+  .mx-x-app-asa ol li{ left:10px; right:10px; top:auto; bottom:0; padding:0 0 0 8px; grid-template:minmax(0, 1fr) / 38px minmax(0, 1fr) 40px 89px; align-items:center; justify-items:start; gap:0 4px; }
+  .mx-x-app-asa .nm{ writing-mode:horizontal-tb; white-space:normal; line-height:1.25; }
+  .mx-x-app-asa .pm{ height:100%; grid-template:minmax(0, 1fr) / 1fr 1fr; direction:rtl; }
+  .mx-x-app-asa .pm button{ border-top:0; border-left:1px solid #888; }
+  .mx-x-app-asa .deru{ margin:0; padding:10px 14px; border:0; justify-self:stretch; }
+  .mx-x-app-asa .nemu{ margin:8px 10px 0; padding:4px; }
+  .mx-x-app-asa footer{ margin:12px 10px; padding:4px; }
+  .mx-x-app-asa .kake{ position:sticky; z-index:3; bottom:var(--xs-bar, 0px); margin:0; padding:8px 10px; background:#fff; border-top:1px solid #888; }
+  .mx-x-app-asa .go{ width:100%; padding:0 8px; min-height:52px; }
+  .mx-x-app-asa :is(.err, .ok){ margin-bottom:6px; }
+}
+.xs-frozen .mx-x-app-asa .kake{ position:relative; bottom:0; }
+/* 2 文字：時刻を、画面でいちばん大きく */
+.mx-x-app-asa.has-type{ font-feature-settings:"tnum"; }
+.mx-x-app-asa.has-type h3{ font-size:16px; font-weight:900; }
+.mx-x-app-asa.has-type :is(.oki, .deru) span{ font-size:20px; font-weight:900; line-height:1.3; }
+.mx-x-app-asa.has-type :is(.oki, .deru) output{ display:block; margin:-.05em 0 -.02em -.03em; font-size:210px; font-weight:900; line-height:.92; letter-spacing:-.055em; }
+.mx-x-app-asa.has-type .deru output{ margin-right:.04em; }
+.mx-x-app-asa.has-type .st{ font-size:14px; font-weight:700; }
+.mx-x-app-asa.has-type .nm{ font-size:19px; font-weight:700; letter-spacing:.04em; }
+.mx-x-app-asa.has-type .mi{ font-size:12px; font-weight:700; }
+.mx-x-app-asa.has-type .mi output{ font-size:26px; font-weight:900; letter-spacing:-.03em; }
+.mx-x-app-asa.has-type .pm button{ font-size:22px; font-weight:700; }
+.mx-x-app-asa.has-type .bt button{ font-size:15px; font-weight:700; }
+.mx-x-app-asa.has-type .nm2{ font-size:15px; }
+.mx-x-app-asa.has-type .nj{ font-size:20px; font-weight:700; line-height:1.2; }
+.mx-x-app-asa.has-type .nj b{ font-size:48px; font-weight:900; letter-spacing:-.04em; }
+.mx-x-app-asa.has-type .go{ font-size:20px; font-weight:900; }
+.mx-x-app-asa.has-type .ok{ font-size:22px; font-weight:900; }
+@container (max-width:599px){
+  .mx-x-app-asa.has-type :is(.oki, .deru) output{ font-size:118px; }
+  .mx-x-app-asa.has-type .st{ font-size:13px; }
+  .mx-x-app-asa.has-type .nm{ font-size:15px; letter-spacing:0; }
+  .mx-x-app-asa.has-type .mi output{ font-size:20px; }
+  .mx-x-app-asa.has-type .go{ font-size:18px; }
+  .mx-x-app-asa.has-type .nj b{ font-size:40px; }
+}
+@container (max-width:259px){
+  .mx-x-app-asa ol li{ left:6px; right:6px; padding-left:5px; grid-template-columns:34px minmax(0, 1fr) 34px 88px; gap:0 2px; }
+  .mx-x-app-asa.has-type :is(.oki, .deru) output{ font-size:98px; }
+  .mx-x-app-asa.has-type .nm{ font-size:13px; }
+  .mx-x-app-asa.has-type .go{ font-size:16px; }
+  .mx-x-app-asa .bt button{ flex:1; padding:0 4px; white-space:nowrap; }
+}
+/* 3 色：生成りに、朱と墨。朱＝ねむりと、起きる時刻。墨＝出る時刻と、玄関 */
+.mx-x-app-asa.has-color{ background:#f4ecd8; color:#1d1a16; }
+.mx-x-app-asa.has-color .oki{ color:#d63a1c; border-color:#d63a1c; }
+.mx-x-app-asa.has-color .deru{ border-color:#1d1a16; }
+.mx-x-app-asa.has-color .heya{ border:0; background:#e4d7b6; }
+.mx-x-app-asa.has-color .fu{ --pic:#d63a1c; }
+.mx-x-app-asa.has-color .to{ --pic:#1d1a16; }
+.mx-x-app-asa.has-color ol li{ border:0; background:#fffaf0; }
+.mx-x-app-asa.has-color .pm button{ border-color:#d8c9a4; }
+.mx-x-app-asa.has-color .bt button{ border:2px solid #1d1a16; background:transparent; }
+.mx-x-app-asa.has-color .nj b{ color:#d63a1c; }
+.mx-x-app-asa.has-color .go{ border:0; background:#1d1a16; color:#fffaf0; }
+@container (max-width:599px){ .mx-x-app-asa.has-color .kake{ border:0; background:#f4ecd8; box-shadow:0 -2px #1d1a16; } }
+/* 4 絵：上から見た、ふとんと玄関 */
+.mx-x-app-asa .shiki{ fill:#fffaf0; }
+.mx-x-app-asa .maku{ fill:#fff; stroke:#d8c9a4; stroke-width:2; }
+.mx-x-app-asa .kami{ fill:#1d1a16; }
+.mx-x-app-asa .kao{ fill:#f0c9a3; }
+.mx-x-app-asa .me{ fill:none; stroke:#1d1a16; stroke-width:2.5; stroke-linecap:round; }
+.mx-x-app-asa .kake0{ fill:#d63a1c; }
+.mx-x-app-asa .gara2{ fill:#f4ecd8; }
+.mx-x-app-asa .eri{ fill:#fffaf0; }
+.mx-x-app-asa :is(.kutsu, .shiki2){ fill:#1d1a16; }
+.mx-x-app-asa .naka{ fill:#d8c9a4; }
+/* 6 仕上げ */
+.mx-x-app-asa .err{ display:flex; align-items:center; gap:10px; max-width:420px; padding:10px 12px; border:3px solid #a32209; background:#fffaf0; color:#8a1c06; font-weight:700; }
+.mx-x-app-asa .err::before{ content:"!"; flex:none; width:24px; height:24px; border-radius:50%; background:#a32209; color:#fff; text-align:center; line-height:24px; }
+.mx-x-app-asa.has-done .pm button:disabled{ color:#6f6654; background:repeating-linear-gradient(135deg, #0000 0 5px, #d8c9a4 5px 6px); cursor:not-allowed; }
+.mx-x-app-asa.has-done .bt button:disabled{ border-color:#8d826a; color:#6f6654; cursor:not-allowed; }
+.mx-x-app-asa.has-done .pm button:enabled:hover{ background:#f4e3bd; }
+.mx-x-app-asa.has-done .bt button:enabled:hover{ background:#1d1a16; color:#fffaf0; }
+.mx-x-app-asa.has-done .go:hover{ background:#43392c; }
+.mx-x-app-asa.has-done .go.naosu{ background:transparent; color:#1d1a16; box-shadow:inset 0 0 0 2px #1d1a16; }
+.mx-x-app-asa button:focus-visible{ outline:3px solid #1d1a16 !important; outline-offset:-3px !important; }
+.mx-x-app-asa :is(.go, .bt button):focus-visible{ outline-offset:3px !important; }
+/*</asa>*/
