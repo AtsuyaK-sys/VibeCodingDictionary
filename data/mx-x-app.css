@@ -1,0 +1,573 @@
+/* 実践例集 — 道具とアプリ（mx-x-app- 接頭辞）。段階の名前のクラス（.has-frame … .has-done）ごとに、上へ積む */
+
+/* ========== おこづかいロール ==========
+   巻いた紙・機械・出た紙の3つが、上から1本の紙でつながる。--pw 紙の幅、--mh 巻いた紙の場所の高さ は JS が入れる。
+   文字は 14px の1・2・4・8倍だけ。紙の長さは 100円 = 20px */
+/* 1 骨組み */
+.mx-x-app-kaimono{ line-height:20px; }
+.mx-x-app-kaimono .wa{ --m:40px; display:grid; grid-template:"dai maki" auto "ki ki" auto "uti kami" auto "ft kami" 1fr / minmax(0, 1fr) calc(var(--pw) + 80px); }
+.mx-x-app-kaimono .dai{ grid-area:dai; margin:24px 0 24px var(--m); align-self:stretch; display:flex; flex-direction:column; padding:6px 8px; }
+.mx-x-app-kaimono .hi{ margin-top:auto; }
+.mx-x-app-kaimono .ichi{ display:flex; align-items:baseline; gap:8px; }
+.mx-x-app-kaimono .maki{ grid-area:maki; position:relative; height:var(--mh); align-self:end; margin-top:24px; }
+.mx-x-app-kaimono .e{ position:absolute; inset:0; }
+.mx-x-app-kaimono .e svg{ display:block; }
+.mx-x-app-kaimono:not(.has-art) .e{ position:absolute; inset:14px 40px 0; }
+.mx-x-app-kaimono .noko{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:16px; }
+.mx-x-app-kaimono .ki{ grid-area:ki; position:relative; z-index:2; padding:20px var(--m) 24px; display:grid; gap:12px 20px; grid-template:"ka f1 f2" auto "ka md go" auto / minmax(0, 1.12fr) minmax(0, 1fr) 190px; align-items:end; }
+.mx-x-app-kaimono .ka{ grid-area:ka; align-self:stretch; display:grid; grid-template-rows:auto 1fr; }
+.mx-x-app-kaimono .ka legend{ float:left; }
+.mx-x-app-kaimono .ka > div{ clear:both; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; margin-top:6px; }
+.mx-x-app-kaimono .ka label{ position:relative; min-height:48px; padding:0 10px; display:flex; align-items:center; gap:8px; border:1px solid #888; cursor:pointer; white-space:nowrap; }
+.mx-x-app-kaimono .ka input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.mx-x-app-kaimono .ka label:has(:checked){ outline:2px solid #333; outline-offset:-3px; }
+.mx-x-app-kaimono .gara{ display:block; flex:none; width:20px; height:20px; border:1px solid #888; }
+.mx-x-app-kaimono .f{ display:grid; gap:6px; }
+.mx-x-app-kaimono .f1{ grid-area:f1; }
+.mx-x-app-kaimono .f2{ grid-area:f2; }
+.mx-x-app-kaimono i{ font-style:normal; }
+.mx-x-app-kaimono .f span{ display:flex; align-items:baseline; gap:8px; }
+.mx-x-app-kaimono .f input{ width:100%; min-width:0; height:48px; padding:0 12px; border:1px solid #777; border-radius:0; background:#fff; color:inherit; }
+.mx-x-app-kaimono .f2 input{ text-align:right; }
+.mx-x-app-kaimono .mado{ grid-area:md; height:64px; padding:0 12px; display:flex; align-items:center; gap:10px; border:1px solid #888; }
+.mx-x-app-kaimono .mado > p{ flex:1; }
+.mx-x-app-kaimono .undo{ flex:none; min-height:44px; padding:0 12px; border:1px solid #777; background:#fff; color:inherit; cursor:pointer; }
+.mx-x-app-kaimono .go{ grid-area:go; height:64px; border:1px solid #777; border-radius:0; background:#eee; color:inherit; cursor:pointer; }
+.mx-x-app-kaimono .kami{ grid-area:kami; position:relative; padding:0 40px 40px; }
+.mx-x-app-kaimono .obi{ overflow:hidden; }
+.mx-x-app-kaimono .nagare{ padding-top:8px; border:1px solid #999; border-top:0; background:#fff; }
+.mx-x-app-kaimono li{ position:relative; height:var(--h); display:grid; grid-template-columns:34% minmax(0, 1fr); border-bottom:1px solid #999; overflow:hidden; }
+.mx-x-app-kaimono li .gara{ width:auto; height:auto; border-width:0 1px 0 0; }
+.mx-x-app-kaimono :is(li, .moto) p{ height:20px; padding:0 14px 0 12px; display:grid; grid-template-columns:34px minmax(0, 1fr) auto; gap:4px; white-space:nowrap; }
+.mx-x-app-kaimono .hn{ overflow:hidden; text-overflow:ellipsis; }
+.mx-x-app-kaimono .moto p{ grid-template-columns:minmax(0, 1fr) auto; }
+.mx-x-app-kaimono .moto{ padding:20px 0 34px; }
+.mx-x-app-kaimono .mono{ position:absolute; top:8px; left:0; width:40px; }
+.mx-x-app-kaimono .mono i{ position:absolute; right:10px; top:0; border-left:1px solid #888; width:8px; }
+.mx-x-app-kaimono .mono span{ position:absolute; right:14px; transform:translateY(-50%); padding:0 6px 0 0; white-space:nowrap; }
+.mx-x-app-kaimono .mono span::after{ content:""; position:absolute; right:-4px; top:50%; width:8px; border-top:1px solid #888; }
+.mx-x-app-kaimono .uti{ grid-area:uti; margin:40px 30px 0 var(--m); padding:8px; }
+.mx-x-app-kaimono dl > div{ display:flex; justify-content:space-between; align-items:center; min-height:40px; border-top:1px solid #aaa; }
+.mx-x-app-kaimono dl{ margin-top:12px; }
+.mx-x-app-kaimono dt{ display:flex; align-items:center; gap:10px; }
+.mx-x-app-kaimono footer{ grid-area:ft; margin:24px 0 40px var(--m); padding:8px; align-self:start; }
+.mx-x-app-kaimono .ha{ position:absolute; right:40px; width:var(--pw); bottom:0; height:0; }
+.mx-x-app-kaimono .me0{ position:absolute; left:50%; top:calc(50% - 42px); width:4px; height:4px; }
+@container (max-width:599px){
+  .mx-x-app-kaimono .me0{ top:calc(50% - 14px); }
+  .mx-x-app-kaimono .wa{ --m:12px; grid-template:"dai" auto "maki" auto "ki" auto "kami" auto "uti" auto "ft" auto / minmax(0, 1fr); }
+  .mx-x-app-kaimono .dai{ margin:12px 12px 0; padding:4px; gap:4px; }
+  .mx-x-app-kaimono .hi{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0 8px; }
+  .mx-x-app-kaimono .hi > p{ flex:1 1 98px; }
+  .mx-x-app-kaimono .hi > .ichi{ flex:none; }
+  .mx-x-app-kaimono .maki{ margin-top:0; }
+  .mx-x-app-kaimono:not(.has-art) .e{ inset:10px 12px 0 50px; }
+  .mx-x-app-kaimono .noko{ inset:0 24px 0 50px; gap:0; flex-direction:column; }
+  .mx-x-app-kaimono .ki{ padding:12px 12px 16px; gap:12px 10px; grid-template:"ka ka" auto "f1 f2" auto "md md" auto "go go" auto / minmax(0, 1fr) minmax(0, 1fr); }
+  .mx-x-app-kaimono .ka > div{ gap:6px; }
+  .mx-x-app-kaimono .ka label{ padding:0 4px; gap:4px; }
+  .mx-x-app-kaimono .go{ height:56px; }
+  .mx-x-app-kaimono .kami{ padding:0 12px 24px 50px; }
+  .mx-x-app-kaimono li{ grid-template-columns:22% minmax(0, 1fr); }
+  .mx-x-app-kaimono :is(li, .moto) p{ padding:0 8px; }
+  .mx-x-app-kaimono .mono{ width:50px; }
+  .mx-x-app-kaimono .mono span{ right:12px; padding-right:3px; }
+  .mx-x-app-kaimono .ichi{ gap:4px; white-space:nowrap; }
+  .mx-x-app-kaimono .ha{ right:12px; }
+  .mx-x-app-kaimono .uti{ margin:12px 12px 0; }
+  .mx-x-app-kaimono dl{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:0 20px; }
+  .mx-x-app-kaimono footer{ margin:12px; }
+}
+@container (max-width:339px){
+  .mx-x-app-kaimono dl{ grid-template-columns:minmax(0, 1fr); }
+}
+@container (max-width:259px){
+  .mx-x-app-kaimono li{ grid-template-rows:20px minmax(0, 1fr); }
+  .mx-x-app-kaimono li p{ grid-area:1 / 1 / 2 / 3; }
+  .mx-x-app-kaimono li .gara{ grid-area:2 / 1 / 3 / 2; }
+  .mx-x-app-kaimono .noko{ right:14px; }
+  .mx-x-app-kaimono .moto p{ height:auto; white-space:normal; align-items:end; }
+  .mx-x-app-kaimono .mado{ padding:0 6px; }
+}
+@container (max-width:299px){
+  .mx-x-app-kaimono .ka label{ flex-direction:column; justify-content:center; gap:2px; min-height:60px; padding:0 2px; }
+}
+/* 2 文字：14pxの1・2・4・8倍だけ。数字は等幅 */
+.mx-x-app-kaimono.has-type{ font-family:"JetBrains Mono", "Noto Sans JP", ui-monospace, monospace; font-variant-ligatures:none; font-feature-settings:"zero" 0; }
+.mx-x-app-kaimono.has-type h3{ font-size:28px; line-height:40px; font-weight:900; }
+.mx-x-app-kaimono.has-type .per{ font-size:28px; line-height:60px; font-weight:700; }
+.mx-x-app-kaimono.has-type .per b{ font-size:56px; letter-spacing:-.04em; }
+.mx-x-app-kaimono.has-type .noko{ font-size:28px; font-weight:700; }
+.mx-x-app-kaimono.has-type .noko b{ font-size:112px; line-height:1; letter-spacing:-.06em; }
+.mx-x-app-kaimono.has-type .noko output{ white-space:nowrap; }
+.mx-x-app-kaimono.has-type .f input{ font-size:28px; font-weight:700; }
+.mx-x-app-kaimono.has-type .go{ font-size:28px; font-weight:900; }
+.mx-x-app-kaimono.has-type :is(.ka label, li b, .moto b, .undo){ font-weight:700; }
+.mx-x-app-kaimono.has-type .tk{ display:flex; justify-content:space-between; align-items:baseline; font-weight:700; }
+.mx-x-app-kaimono.has-type .tk output{ font-size:28px; line-height:40px; letter-spacing:-.04em; }
+@container (max-width:599px){
+  .mx-x-app-kaimono.has-type .noko{ font-size:14px; }
+  .mx-x-app-kaimono.has-type .noko b{ font-size:56px; }
+  .mx-x-app-kaimono.has-type .ichi{ line-height:40px; }
+  .mx-x-app-kaimono.has-type .per{ font-size:14px; line-height:40px; }
+  .mx-x-app-kaimono.has-type .per b{ font-size:28px; }
+}
+/* 3 色：青紫の1色。紙の白と、うすい台の色 */
+.mx-x-app-kaimono.has-color{ --ink:#35319a; background:#dcdde9; color:var(--ink); }
+.mx-x-app-kaimono.has-color .e{ --pic:#fff; }
+.mx-x-app-kaimono.has-color .ki{ background:var(--ink); color:#fff; }
+.mx-x-app-kaimono.has-color .ka label{ border-color:#8f8cd0; }
+.mx-x-app-kaimono.has-color .ka label:has(:checked){ background:#fff; color:var(--ink); outline:0; border-color:#fff; }
+.mx-x-app-kaimono.has-color .f input{ border-color:#fff; color:var(--ink); }
+.mx-x-app-kaimono.has-color .mado{ background:#c9cbe0; color:#1c1a5c; border-color:#c9cbe0; }
+.mx-x-app-kaimono.has-color .undo{ border-color:#1c1a5c; background:transparent; }
+.mx-x-app-kaimono.has-color .go{ border-color:#fff; background:#fff; color:var(--ink); }
+.mx-x-app-kaimono.has-color .nagare{ border-color:transparent; }
+.mx-x-app-kaimono.has-color li{ border-bottom:1px dashed var(--ink); }
+.mx-x-app-kaimono.has-color .gara{ border-color:currentColor; }
+.mx-x-app-kaimono.has-color :is(dl > div, .mono i, .mono span::after){ border-color:#9896c8; }
+/* 4 絵：巻いた紙・6つの模様・紙のぎざぎざ */
+.mx-x-app-kaimono.has-art .ushiro{ fill:#c9cbdf; }
+.mx-x-app-kaimono .ude{ fill:#35319a; }
+.mx-x-app-kaimono .ita ellipse{ fill:#c9cbdf; stroke:#8f8cd0; }
+.mx-x-app-kaimono .t0{ fill:#fff; }
+.mx-x-app-kaimono .t1{ fill:#eeeff6; }
+.mx-x-app-kaimono .t2{ fill:#eeeff6; }
+.mx-x-app-kaimono .t3{ fill:#d3d5e5; }
+.mx-x-app-kaimono .h0{ fill:#eeeff6; stroke:#9896c8; }
+.mx-x-app-kaimono .h1{ fill:none; stroke:#b9bad9; }
+.mx-x-app-kaimono .h2{ fill:#35319a; }
+.mx-x-app-kaimono .kei{ fill:none; stroke:#d3d5e5; stroke-width:1; }
+.mx-x-app-kaimono .aka{ display:none; fill:#e23d6d; }
+.mx-x-app-kaimono.has-done.low .aka{ display:inline; }
+.mx-x-app-kaimono.has-art .nagare{ border:0; background:repeating-linear-gradient(#0000 0 19px, #e3e4ef 19px 20px) #fff; }
+.mx-x-app-kaimono.has-art .gara{ border-width:0; }
+.mx-x-app-kaimono.has-art .g0{ background:radial-gradient(circle at 5px 5px, currentColor 2.6px, #0000 3.1px) 0 0 / 10px 10px; }
+.mx-x-app-kaimono.has-art .g1{ background:repeating-linear-gradient(currentColor 0 2px, #0000 2px 5px); }
+.mx-x-app-kaimono.has-art .g2{ background:repeating-linear-gradient(90deg, currentColor 0 4px, #0000 4px 5px, currentColor 5px 6px, #0000 6px 10px); }
+.mx-x-app-kaimono.has-art .g3{ background:repeating-linear-gradient(135deg, currentColor 0 2.5px, #0000 2.5px 7.07px); }
+.mx-x-app-kaimono.has-art .g4{ background:conic-gradient(currentColor 25%, #0000 0 50%, currentColor 0 75%, #0000 0) 0 0 / 10px 10px; }
+.mx-x-app-kaimono.has-art .g5{ background:linear-gradient(currentColor 1.5px, #0000 0) 0 0 / 10px 10px, linear-gradient(90deg, currentColor 1.5px, #0000 0) 0 0 / 10px 10px; }
+.mx-x-app-kaimono.has-art .moto{ --z:conic-gradient(from -45deg at 50% 0, #0000, #000 1deg 89deg, #0000 90deg); position:relative; background:#fff; border-top:2px solid; }
+.mx-x-app-kaimono.has-art .nagare{ --w:12px; -webkit-mask:linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 7px) no-repeat, conic-gradient(from 135deg at 50% 100%, #0000 0, #0000 0) 0 0; mask:conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) 50% 100% / 14px calc(100%) repeat-x; }
+.mx-x-app-kaimono.has-art .nagare{ background-position:0 8px; }
+/* 5 動き：ミシン目が、刃の進んだ所まで入る */
+.mx-x-app-kaimono.has-move li.new:first-child{ --cut:1; }
+.mx-x-app-kaimono.has-art li.new:first-child::before{ content:""; position:absolute; z-index:1; left:0; right:0; top:0; border-top:1px dashed var(--ink); clip-path:inset(-2px calc(100% - var(--cut, 1) * 100%) -2px 0); }
+.mx-x-app-kaimono .ha::before{ content:""; position:absolute; left:calc(var(--c, 0) * 100%); bottom:-9px; margin-left:-9px; border:9px solid transparent; border-top-color:#fff; border-bottom:0; visibility:hidden; }
+.mx-x-app-kaimono .ha.on::before{ visibility:visible; }
+/* 6 仕上げ */
+.mx-x-app-kaimono .err{ display:flex; align-items:center; gap:10px; font-weight:700; }
+.mx-x-app-kaimono .err::before{ content:"!"; flex:none; width:24px; height:24px; border-radius:50%; background:#c01850; color:#fff; text-align:center; line-height:24px; }
+.mx-x-app-kaimono .tuzu{ display:inline-block; }
+.mx-x-app-kaimono.mieru .mi0, .mx-x-app-kaimono:not(.mieru) .mi1{ display:none; }
+.mx-x-app-kaimono.has-done .mado:has(.err:not([hidden])){ background:#fff; border:2px solid #c01850; color:#a3103f; }
+.mx-x-app-kaimono.has-done .f input[aria-invalid=true]{ box-shadow:inset 0 0 0 4px #c01850; }
+.mx-x-app-kaimono.has-done .ka label:hover{ background:#4a46b5; }
+.mx-x-app-kaimono.has-done .ka label:has(:checked):hover{ background:#fff; }
+.mx-x-app-kaimono.has-done :is(.go, .undo):hover{ background:#eeeff6; }
+.mx-x-app-kaimono.has-done .go:active{ transform:translateY(3px); }
+.mx-x-app-kaimono :is(.f input, .go):focus-visible{ outline:3px solid #fff !important; outline-offset:3px !important; }
+.mx-x-app-kaimono .ka label:has(:focus-visible){ outline:3px solid #fff !important; outline-offset:3px; }
+.mx-x-app-kaimono .undo:focus-visible{ outline:3px solid #1c1a5c !important; outline-offset:2px !important; }
+/*<mizu>*/
+/* ========== 窓ぎわの水やり帳 ==========
+   窓の上の小窓7つが7日分、棚の鉢が一覧。パソコンの鉢は、棚の上に大きさのまま置く（--x 左からの位置、--h 絵の高さ）。スマホは2つずつの棚 */
+/* 1 骨組み */
+.mx-x-app-mizu header{ position:relative; margin:28px 40px 24px; padding:8px; }
+.mx-x-app-mizu .kyo{ position:absolute; right:8px; top:8px; }
+.mx-x-app-mizu .mado{ position:relative; margin:0 40px; height:950px; }
+.mx-x-app-mizu .youka{ display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:10px; padding:10px 10px 0; }
+.mx-x-app-mizu .youka li{ height:88px; padding:8px 12px; display:grid; grid-template:"d n" auto "t t" 1fr / auto 1fr; gap:0 6px; align-items:baseline; border:1px solid #999; }
+.mx-x-app-mizu .tsubu{ grid-area:t; align-self:end; display:flex; align-items:end; gap:4px; }
+.mx-x-app-mizu .tsubu i{ width:9px; height:13px; border:1px solid #777; border-radius:50%; }
+.mx-x-app-mizu .tsubu i.zumi{ background:#777; }
+.mx-x-app-mizu .yomi{ margin-left:auto; }
+.mx-x-app-mizu .tana li{ position:absolute; left:var(--x); top:calc(var(--y) - var(--h)); width:172px; margin-left:-86px; }
+.mx-x-app-mizu .d0{ --y:432px; }
+.mx-x-app-mizu .d1{ --y:856px; }
+.mx-x-app-mizu .tana label{ position:relative; display:block; cursor:pointer; }
+.mx-x-app-mizu .tana input{ position:absolute; z-index:2; left:50%; top:calc(var(--h) + 20px); width:22px; height:22px; margin:0 0 0 -76px; }
+.mx-x-app-mizu .e{ display:flex; justify-content:center; height:var(--h); }
+.mx-x-app-mizu .e svg{ flex:none; overflow:visible; pointer-events:none; }
+.mx-x-app-mizu:not(.has-art) .e{ width:150px; margin:0 auto; }
+.mx-x-app-mizu:not(.has-art) .e::after{ right:auto; left:50%; transform:translateX(-50%); }
+.mx-x-app-mizu .fuda{ position:relative; display:grid; align-content:start; min-height:80px; padding:14px 0 0 38px; line-height:22px; }
+.mx-x-app-mizu .ita{ position:absolute; height:12px; border:1px solid #888; background:#ddd; }
+.mx-x-app-mizu .ita.a{ left:26%; right:0; top:432px; }
+.mx-x-app-mizu .ita.b{ left:0; right:0; top:856px; }
+.mx-x-app-mizu .hashi{ position:sticky; z-index:3; bottom:var(--xs-bar, 0px); min-height:68px; padding:10px 48px; display:flex; align-items:center; justify-content:space-between; gap:16px; border:1px solid #888; background:#fff; }
+.mx-x-app-mizu .yaru{ flex:none; min-height:48px; padding:0 18px; border:1px solid #777; background:#eee; color:inherit; cursor:pointer; }
+.mx-x-app-mizu footer{ margin:20px 40px 28px; padding:8px; }
+@container (max-width:599px){
+  .mx-x-app-mizu header{ margin:12px 12px 14px; }
+  .mx-x-app-mizu .kyo{ position:static; }
+  .mx-x-app-mizu .mado{ margin:0; height:auto; }
+  .mx-x-app-mizu .youka{ gap:4px; padding:6px 6px 0; }
+  .mx-x-app-mizu .youka li{ height:86px; padding:6px 0 6px; grid-template:"d" auto "n" auto "t" 1fr / minmax(0, 1fr); justify-items:center; }
+  .mx-x-app-mizu .tsubu{ flex-wrap:wrap; justify-content:center; align-content:end; gap:2px 1px; }
+  .mx-x-app-mizu .tsubu i{ width:6px; height:9px; }
+  .mx-x-app-mizu .yomi{ flex:0 0 100%; margin:0; text-align:center; line-height:16px; }
+  .mx-x-app-mizu .tana{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); padding-top:20px; align-items:end; }
+  .mx-x-app-mizu .tana li{ position:relative; left:0; top:0; width:auto; margin:0; }
+  .mx-x-app-mizu .tana li::after{ content:""; pointer-events:none; position:absolute; left:0; right:0; top:var(--h); height:8px; border:1px solid #888; background:#ddd; }
+  .mx-x-app-mizu .ita{ display:none; }
+  .mx-x-app-mizu .tana li:first-child{ grid-row:span 2; align-self:end; }
+  .mx-x-app-mizu .fuda{ padding:14px 2px 0 38px; min-height:98px; }
+  .mx-x-app-mizu .tana input{ left:10px; margin:0; top:calc(var(--h) + 16px); }
+  .mx-x-app-mizu:not(.has-art) .e{ width:80%; }
+  .mx-x-app-mizu .hashi{ padding:8px 14px; }
+  .mx-x-app-mizu .hashi:has(.err:not([hidden])){ flex-wrap:wrap; justify-content:flex-start; gap:8px; }
+  .mx-x-app-mizu .err{ flex:1 1 100%; }
+  .mx-x-app-mizu.has-color .tsubu i{ border-width:1px !important; }
+  .mx-x-app-mizu footer{ margin:14px 12px; }
+}
+/* 2 文字：細いゴシック。大きな所ほど細く */
+.mx-x-app-mizu.has-type{ --usui:300 1em/1 "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif; }
+.mx-x-app-mizu.has-type .na{ font-size:16px; font-weight:700; }
+.mx-x-app-mizu :is(h3, .h2, .youka span, .fuda b){ white-space:nowrap; }
+.mx-x-app-mizu.has-type h3{ display:flex; align-items:baseline; gap:20px; margin-top:10px; font:var(--usui); font-size:30px; letter-spacing:.06em; }
+.mx-x-app-mizu.has-type .h2{ font-size:56px; }
+.mx-x-app-mizu.has-type .h2 b{ font-weight:300; font-size:150px; line-height:.95; letter-spacing:0; }
+.mx-x-app-mizu.has-type .h2 .owari{ font-size:84px; line-height:1.7; }
+.mx-x-app-mizu.has-type .youka b{ font:var(--usui); font-size:26px; }
+.mx-x-app-mizu.has-type .youka span{ font-size:13px; }
+.mx-x-app-mizu.has-type .fuda b{ font-size:18px; font-weight:400; }
+.mx-x-app-mizu.has-type .fuda small{ font-size:12px; }
+.mx-x-app-mizu.has-type .fuda output{ font-size:14px; }
+.mx-x-app-mizu.has-type .iru output{ font-weight:700; }
+.mx-x-app-mizu.has-type .hashi{ font-size:16px; }
+@container (max-width:599px){
+  .mx-x-app-mizu.has-type h3{ font-size:18px; gap:6px; letter-spacing:0; }
+  .mx-x-app-mizu.has-type .h2{ font-size:30px; }
+  .mx-x-app-mizu.has-type .h2 b{ font-size:88px; }
+  .mx-x-app-mizu.has-type .h2 .owari{ font-size:28px; line-height:3; }
+  .mx-x-app-mizu.has-type .youka b{ font-size:20px; line-height:1.3; }
+  .mx-x-app-mizu.has-type .youka span{ font-size:12px; }
+  .mx-x-app-mizu.has-type .fuda b{ font-size:16px; }
+  .mx-x-app-mizu.has-type .hashi{ font-size:14px; }
+}
+@container (max-width:259px){
+  .mx-x-app-mizu.has-type h3{ font-size:15px; }
+  .mx-x-app-mizu.has-type .h2{ font-size:24px; }
+  .mx-x-app-mizu.has-type .h2 b{ font-size:72px; }
+  .mx-x-app-mizu.has-type .h2 .owari{ font-size:22px; line-height:3; }
+  .mx-x-app-mizu.has-type .fuda b{ font-size:15px; }
+  .mx-x-app-mizu .fuda{ padding-right:0; }
+  .mx-x-app-mizu .tsubu i{ width:5px; }
+}
+/* 3 色：素焼きの茶と、葉の緑。窓の光は、うすい緑の白 */
+.mx-x-app-mizu.has-color{ background:#ccd9bd; color:#1f3d2b; }
+.mx-x-app-mizu.has-color .youka{ background:#fbfcf7; }
+.mx-x-app-mizu.has-color .youka li{ border:0; background:#e4eee9; }
+.mx-x-app-mizu.has-color .youka li:first-child{ background:#1f5138; color:#fff; }
+.mx-x-app-mizu.has-color .e{ --pic:#dcae90; }
+.mx-x-app-mizu.has-color .tsubu i{ border:1.5px solid #3f8ba0; border-radius:50% 50% 50% 50% / 68% 68% 32% 32%; }
+.mx-x-app-mizu.has-color .youka li:first-child .tsubu i{ border-color:#a9d4dc; }
+.mx-x-app-mizu.has-color .youka li:first-child .tsubu i.zumi{ background:#a9d4dc; }
+.mx-x-app-mizu.has-color .ita, .mx-x-app-mizu.has-color .tana li::after{ border:0; background:#6b4a35; }
+.mx-x-app-mizu.has-color .iru output{ color:#9c3f1c; }
+.mx-x-app-mizu.has-color .tana input{ accent-color:#1f5138; }
+.mx-x-app-mizu.has-color .hashi{ border:0; background:#6b4a35; color:#fff; }
+.mx-x-app-mizu.has-color .yaru{ border-color:#fff; background:transparent; }
+/* 4 絵：窓と、鉢と草木 */
+.mx-x-app-mizu.has-art .mado{ background:#e4eee9; }
+.mx-x-app-mizu.has-art .mado::before{ content:""; position:absolute; inset:98px 0 0; border:10px solid #fbfcf7; border-bottom:0; background:linear-gradient(90deg, #0000 calc(50% - 5px), #fbfcf7 0 calc(50% + 5px), #0000 0), linear-gradient(115deg, #0000 30%, #f4f8f4 0 41%, #0000 0 45%, #f4f8f4 0 48%, #0000 0); }
+.mx-x-app-mizu .youka{ position:relative; }
+.mx-x-app-mizu .kawa{ fill:#e3b799; }
+.mx-x-app-mizu .fu{ fill:#e9c3a8; }
+.mx-x-app-mizu .nure{ fill:#a5522f; }
+.mx-x-app-mizu .fuk{ fill:#5a2c1a; opacity:.28; }
+.mx-x-app-mizu .kusa path{ stroke-linecap:round; stroke-linejoin:round; }
+.mx-x-app-mizu .ame path{ fill:none; stroke:#3f8ba0; stroke-width:3; stroke-linecap:round; }
+@container (min-width:600px){   /* 札は、葉より手前。白い紙の札にして、字に葉が重ならないようにする */
+  .mx-x-app-mizu.has-art .fuda{ z-index:1; width:max-content; padding-right:10px; background:linear-gradient(#fbfcf7 0 0) 0 12px / 100% calc(100% - 12px) no-repeat; }
+}
+@container (max-width:599px){
+  .mx-x-app-mizu.has-art .mado::before{ inset:92px 0 0; border-width:6px; }
+}
+/* 6 仕上げ */
+.mx-x-app-mizu.mieru .ato{ display:none; }
+.mx-x-app-mizu .err{ display:flex; align-items:center; gap:12px; font-weight:700; }
+.mx-x-app-mizu .err::before{ content:"!"; flex:none; width:26px; height:26px; border-radius:50%; background:#9c3f1c; color:#fff; text-align:center; line-height:26px; }
+.mx-x-app-mizu.has-done .hashi:has(.err:not([hidden])){ background:#fff; color:#8a3413; box-shadow:inset 0 0 0 3px #9c3f1c; }
+.mx-x-app-mizu.has-done .hashi:has(.err:not([hidden])) .yaru{ border-color:#8a3413; }
+.mx-x-app-mizu .fuda output{ justify-self:start; }
+.mx-x-app-mizu.has-done .iru output{ margin-left:-8px; padding:0 8px; background:#9c3f1c; color:#fff; }
+.mx-x-app-mizu.has-done .tana label:hover .fuda b{ text-decoration:underline; text-underline-offset:4px; }
+.mx-x-app-mizu .tana label:has(:focus-visible){ outline:3px solid #1f5138; outline-offset:2px; background:#ffffff80; }
+.mx-x-app-mizu .tana input:focus-visible{ outline:0 !important; }
+.mx-x-app-mizu .yaru:focus-visible{ outline:3px solid currentColor !important; outline-offset:2px !important; }
+.xs-frozen .mx-x-app-mizu .hashi{ position:relative; }
+/*</mizu>*/
+/*<asa>*/
+/* ========== 朝のしたくの逆算 ==========
+   上から見た1本の帯。左のはし（スマホは上）がふとん、右のはし（スマホは下）が玄関。--L 帯の長さ、--to 玄関の幅、--st 札の列が始まる所 は JS が入れる */
+/* 1 骨組み */
+.mx-x-app-asa .wa{ display:grid; grid-template:"hd hd" auto "ok ok" auto "he he" auto "er dr" auto "nm dr" auto "kt dr" auto "go dr" 1fr "ft ft" auto / minmax(0, 1fr) minmax(0, 1fr); }
+.mx-x-app-asa header{ grid-area:hd; margin:24px 32px 0; padding:4px 8px; display:flex; justify-content:space-between; }
+.mx-x-app-asa .oki{ grid-area:ok; margin-left:var(--st); padding:14px 0 14px 14px; border-left:3px solid #777; justify-self:start; }
+.mx-x-app-asa :is(.oki, .deru) span{ display:block; }
+.mx-x-app-asa .heya{ grid-area:he; position:relative; height:340px; border:1px solid #999; border-width:1px 0; overflow:hidden; }
+.mx-x-app-asa .fu{ position:absolute; inset:0; }
+.mx-x-app-asa :is(.fu, .to) svg{ display:block; }
+.mx-x-app-asa:not(.has-art) .fu{ position:absolute; right:auto; width:calc(var(--st) - 2px); }
+.mx-x-app-asa .to, .mx-x-app-asa:not(.has-art) .to{ position:absolute; right:0; top:0; bottom:0; width:var(--to); }
+.mx-x-app-asa:not(.has-art) :is(.fu, .to)::after{ right:6px; }
+.mx-x-app-asa ol{ position:absolute; right:var(--to); top:0; bottom:0; width:0; }
+.mx-x-app-asa ol li{ position:absolute; right:0; top:14px; bottom:14px; padding:10px 0 0; display:grid; grid-template:22px minmax(0, 1fr) 44px 90px / minmax(0, 1fr); justify-items:center; border:1px solid #888; background:#fff; overflow:hidden; }
+.mx-x-app-asa .nm{ writing-mode:vertical-rl; align-self:center; white-space:nowrap; }
+.mx-x-app-asa .mi{ white-space:nowrap; }
+.mx-x-app-asa .pm{ width:100%; display:grid; grid-template-rows:repeat(2, 45px); }
+.mx-x-app-asa .pm button{ width:100%; min-width:0; padding:0; border:0; border-top:1px solid #888; border-radius:0; background:none; color:inherit; cursor:pointer; }
+.mx-x-app-asa .deru{ grid-area:dr; justify-self:end; margin-right:16px; padding:14px 14px 0 0; border-right:3px solid #777; text-align:right; }
+.mx-x-app-asa .bt{ display:flex; justify-content:flex-end; gap:8px; margin-top:10px; padding-bottom:4px; }
+.mx-x-app-asa :is(.bt button, .go){ min-height:48px; padding:0 18px; border:1px solid #777; border-radius:0; background:#eee; color:inherit; cursor:pointer; }
+.mx-x-app-asa .nemu{ grid-area:nm; margin:22px 0 0 32px; padding:4px 8px; justify-self:start; }
+.mx-x-app-asa .kake{ display:contents; }
+.mx-x-app-asa .kake > *{ justify-self:start; align-self:start; margin:14px 0 0 40px; }
+.mx-x-app-asa .err{ grid-area:er; }
+.mx-x-app-asa .ok{ grid-area:kt; }
+.mx-x-app-asa .go{ grid-area:go; }
+.mx-x-app-asa .go{ min-height:60px; padding:0 26px; }
+.mx-x-app-asa footer{ grid-area:ft; margin:26px 32px 24px; padding:4px 8px; }
+@container (max-width:599px){
+  .mx-x-app-asa .wa{ grid-template:"hd" auto "ok" 98px "he" auto "dr" auto "nm" auto "ft" auto "kk" auto / minmax(0, 1fr); }
+  .mx-x-app-asa header{ margin:10px 10px 0; flex-direction:column; }
+  .mx-x-app-asa .oki{ grid-area:ok-start / 1 / he-end / 2; align-self:start; justify-self:stretch; position:sticky; z-index:2; top:var(--xs-top, 0px); height:98px; margin-left:0; padding:8px 14px; border-left:0; background:#fff; }   /* 帯を下へ送っても、「起きる」だけは上に残る */
+  .mx-x-app-asa ol button{ scroll-margin-top:calc(var(--xs-top, 160px) + 4px); }
+  .mx-x-app-asa .heya{ height:var(--L); }
+  .mx-x-app-asa:not(.has-art) .fu{ width:auto; right:0; bottom:auto; height:calc(var(--st) - 2px); }
+  .mx-x-app-asa .to, .mx-x-app-asa:not(.has-art) .to{ top:auto; left:0; width:auto; height:var(--to); }
+  .mx-x-app-asa ol{ left:0; right:0; width:auto; top:auto; bottom:var(--to); height:0; }
+  .mx-x-app-asa ol li{ left:10px; right:10px; top:auto; bottom:0; padding:0 0 0 8px; grid-template:minmax(0, 1fr) / 38px minmax(0, 1fr) 40px 89px; align-items:center; justify-items:start; gap:0 4px; }
+  .mx-x-app-asa .nm{ writing-mode:horizontal-tb; white-space:normal; line-height:1.25; }
+  .mx-x-app-asa .pm{ height:100%; grid-template:minmax(0, 1fr) / 1fr 1fr; direction:rtl; }
+  .mx-x-app-asa .pm button{ border-top:0; border-left:1px solid #888; }
+  .mx-x-app-asa .deru{ margin:0; padding:10px 14px; border:0; justify-self:stretch; }
+  .mx-x-app-asa .nemu{ margin:8px 10px 0; padding:4px; }
+  .mx-x-app-asa footer{ margin:12px 10px; padding:4px; }
+  .mx-x-app-asa .kake > *{ margin:0; }
+  .mx-x-app-asa .kake{ grid-area:kk; display:block; position:sticky; z-index:3; bottom:var(--xs-bar, 0px); margin:0; padding:8px 10px; background:#fff; border-top:1px solid #888; }
+  .mx-x-app-asa .go{ width:100%; padding:0 8px; min-height:52px; }
+  .mx-x-app-asa :is(.err, .ok){ margin-bottom:6px; }
+}
+.xs-frozen .mx-x-app-asa .kake{ position:relative; bottom:0; }
+@container (max-width:599px){ .xs-frozen .mx-x-app-asa .oki{ position:relative; top:0; } }
+@media (max-height:819px){ @container (min-width:600px){   /* 低い窓：起きる・帯・出るが、一度に入る高さに */
+  .mx-x-app-asa .heya{ height:280px; }
+  .mx-x-app-asa ol li{ top:6px; bottom:6px; padding-top:6px; grid-template-rows:20px minmax(0, 1fr) 34px 90px; }
+  .mx-x-app-asa .oki{ padding:6px 0 6px 12px; }
+  .mx-x-app-asa .deru{ padding-top:8px; }
+} }
+/* 2 文字：時刻を、画面でいちばん大きく */
+.mx-x-app-asa.has-type{ font-feature-settings:"tnum"; }
+.mx-x-app-asa.has-type h3{ font-size:16px; font-weight:900; }
+.mx-x-app-asa.has-type :is(.oki, .deru) span{ font-size:20px; font-weight:900; line-height:1.2; writing-mode:vertical-rl; }
+.mx-x-app-asa.has-type .oki, .mx-x-app-asa.has-type .deru p{ display:flex; align-items:flex-end; gap:10px; }
+.mx-x-app-asa.has-type .deru p{ justify-content:flex-end; }
+.mx-x-app-asa.has-type :is(.oki, .deru) output{ display:block; margin:-.05em 0 -.02em -.03em; font-size:clamp(96px, calc((100vh - max(var(--xs-top, 0px), 208px) - var(--he, 340px) - 40px) / 1.72), 210px); font-weight:900; line-height:.92; letter-spacing:-.055em; }
+.mx-x-app-asa.has-type .deru output{ margin-right:.04em; }
+.mx-x-app-asa.has-type .st{ font-size:14px; font-weight:700; }
+.mx-x-app-asa.has-type .nm{ font-size:19px; font-weight:700; letter-spacing:.04em; }
+.mx-x-app-asa.has-type .mi{ font-size:12px; font-weight:700; }
+.mx-x-app-asa.has-type .mi output{ font-size:26px; font-weight:900; letter-spacing:-.03em; }
+.mx-x-app-asa.has-type .pm button{ font-size:22px; font-weight:700; }
+.mx-x-app-asa.has-type .bt button{ font-size:15px; font-weight:700; }
+.mx-x-app-asa.has-type .nm2{ font-size:15px; }
+.mx-x-app-asa.has-type .nj{ font-size:20px; font-weight:700; line-height:1.2; }
+.mx-x-app-asa.has-type .nj b{ font-size:48px; font-weight:900; letter-spacing:-.04em; }
+.mx-x-app-asa.has-type .go{ font-size:20px; font-weight:900; }
+.mx-x-app-asa.has-type .ok{ font-size:22px; font-weight:900; }
+@media (max-height:819px){ @container (min-width:600px){
+  .mx-x-app-asa.has-type .wa{ --he:280px; }
+  .mx-x-app-asa.has-type .nm{ font-size:16px; letter-spacing:0; }
+} }
+@container (max-width:599px){
+  .mx-x-app-asa.has-type :is(.oki, .deru) output{ font-size:96px; }
+  .mx-x-app-asa.has-type .st{ font-size:13px; }
+  .mx-x-app-asa.has-type .nm{ font-size:15px; letter-spacing:0; }
+  .mx-x-app-asa.has-type .mi output{ font-size:20px; }
+  .mx-x-app-asa.has-type .go{ font-size:18px; }
+  .mx-x-app-asa.has-type .nj b{ font-size:40px; }
+}
+@container (max-width:259px){
+  .mx-x-app-asa ol li{ left:6px; right:6px; padding-left:5px; grid-template-columns:34px minmax(0, 1fr) 34px 88px; gap:0 2px; }
+  .mx-x-app-asa.has-type :is(.oki, .deru) output{ font-size:80px; }
+  .mx-x-app-asa.has-type .nm{ font-size:13px; }
+  .mx-x-app-asa.has-type .go{ font-size:16px; }
+  .mx-x-app-asa .bt button{ flex:1; padding:0 4px; white-space:nowrap; }
+}
+/* 3 色：生成りに、朱と墨。朱＝ねむりと、起きる時刻。墨＝出る時刻と、玄関 */
+.mx-x-app-asa.has-color{ background:#f4ecd8; color:#1d1a16; }
+.mx-x-app-asa.has-color .oki{ color:#d63a1c; border-color:#d63a1c; }
+.mx-x-app-asa.has-color .deru{ border-color:#1d1a16; }
+.mx-x-app-asa.has-color .heya{ border:0; background:#e4d7b6; }
+.mx-x-app-asa.has-color .fu{ --pic:#d63a1c; }
+.mx-x-app-asa.has-color .to{ --pic:#1d1a16; }
+.mx-x-app-asa.has-color ol li{ border:0; background:#fffaf0; }
+.mx-x-app-asa.has-color .pm button{ border-color:#d8c9a4; }
+.mx-x-app-asa.has-color .bt button{ border:2px solid #1d1a16; background:transparent; }
+.mx-x-app-asa.has-color .nj b{ color:#d63a1c; }
+.mx-x-app-asa.has-color .go{ border:0; background:#1d1a16; color:#fffaf0; }
+@container (max-width:599px){ .mx-x-app-asa.has-color .oki{ background:#f4ecd8; } .mx-x-app-asa.has-color .kake{ border:0; background:#f4ecd8; box-shadow:0 -2px #1d1a16; } }
+/* 4 絵：上から見た、ふとんと玄関 */
+.mx-x-app-asa .shiki{ fill:#fffaf0; }
+.mx-x-app-asa .maku{ fill:#fff; stroke:#d8c9a4; stroke-width:2; }
+.mx-x-app-asa .kami{ fill:#1d1a16; }
+.mx-x-app-asa .kao{ fill:#f0c9a3; }
+.mx-x-app-asa .me{ fill:none; stroke:#1d1a16; stroke-width:2.5; stroke-linecap:round; }
+.mx-x-app-asa .kake0{ fill:#d63a1c; }
+.mx-x-app-asa .gara2{ fill:#f4ecd8; }
+.mx-x-app-asa .eri{ fill:#fffaf0; }
+.mx-x-app-asa :is(.kutsu, .shiki2){ fill:#1d1a16; }
+.mx-x-app-asa .naka{ fill:#d8c9a4; }
+/* 6 仕上げ */
+.mx-x-app-asa.mieru .mi0, .mx-x-app-asa:not(.mieru) .mi1{ display:none; }
+.mx-x-app-asa .err{ display:flex; align-items:center; gap:10px; max-width:420px; padding:10px 12px; border:3px solid #a32209; background:#fffaf0; color:#8a1c06; font-weight:700; }
+.mx-x-app-asa .err::before{ content:"!"; flex:none; width:24px; height:24px; border-radius:50%; background:#a32209; color:#fff; text-align:center; line-height:24px; }
+.mx-x-app-asa.has-done .pm button:disabled{ color:#6f6654; background:repeating-linear-gradient(135deg, #0000 0 5px, #d8c9a4 5px 6px); cursor:not-allowed; }
+.mx-x-app-asa.has-done .bt button:disabled{ border-color:#8d826a; color:#6f6654; cursor:not-allowed; }
+.mx-x-app-asa.has-done .pm button:enabled:hover{ background:#f4e3bd; }
+.mx-x-app-asa.has-done .bt button:enabled:hover{ background:#1d1a16; color:#fffaf0; }
+.mx-x-app-asa.has-done .go:hover{ background:#43392c; }
+.mx-x-app-asa.has-done .go.naosu{ background:transparent; color:#1d1a16; box-shadow:inset 0 0 0 2px #1d1a16; }
+.mx-x-app-asa button:focus-visible{ outline:3px solid #1d1a16 !important; outline-offset:-3px !important; }
+.mx-x-app-asa :is(.go, .bt button):focus-visible{ outline-offset:3px !important; }
+/*</asa>*/
+/*<tori>*/
+/* ========== 鳥の声の標本箱 ==========
+   上は、横いっぱいの声の波。下は、標本箱。--a・--b はさんだ所の左右のはし、--nh 波の高さ は JS が入れる */
+/* 1 骨組み */
+.mx-x-app-tori .wa{ position:relative; }
+.mx-x-app-tori header{ margin:28px 24px 26px; padding:4px 8px; display:grid; grid-template-columns:minmax(0, 1fr) auto auto; gap:4px 40px; align-items:baseline; }
+.mx-x-app-tori .nami{ position:relative; height:var(--nh); }
+.mx-x-app-tori .e{ position:absolute; inset:0; z-index:1; pointer-events:none; }
+.mx-x-app-tori:not(.has-art) .e{ position:absolute; inset:44px 24px; z-index:0; }
+.mx-x-app-tori .e svg{ display:block; }
+.mx-x-app-tori .hasa{ position:absolute; top:0; bottom:0; left:var(--a); width:calc(var(--b) - var(--a)); border:solid #555; border-width:0 2px; background:#0001; }
+.mx-x-app-tori .byo{ position:absolute; z-index:2; left:var(--b); bottom:12px; margin-left:12px; white-space:nowrap; }
+.mx-x-app-tori .nami input{ position:absolute; z-index:3; left:2px; width:calc(100% - 4px); height:44px; margin:0; background:none; -webkit-appearance:none; appearance:none; pointer-events:none; }
+.mx-x-app-tori .r0{ top:0; }
+.mx-x-app-tori .r1{ bottom:0; }
+.mx-x-app-tori .nami input::-webkit-slider-runnable-track{ height:44px; background:none; }
+.mx-x-app-tori .nami input::-moz-range-track{ height:44px; background:none; }
+.mx-x-app-tori .nami input::-webkit-slider-thumb{ -webkit-appearance:none; box-sizing:border-box; width:44px; height:44px; border:15px solid transparent; border-width:9px 16px; border-radius:0; background:linear-gradient(#444 0 0) padding-box; pointer-events:auto; cursor:ew-resize; }
+.mx-x-app-tori .nami input::-moz-range-thumb{ box-sizing:border-box; width:44px; height:44px; border:solid transparent; border-width:9px 16px; border-radius:0; background:linear-gradient(#444 0 0) padding-box; pointer-events:auto; cursor:ew-resize; }
+.mx-x-app-tori.hashi .byo{ left:auto; right:calc(100% - var(--a)); margin:0 12px 0 0; }
+.mx-x-app-tori .ok{ align-self:center; }
+.mx-x-app-tori .me{ position:relative; height:26px; margin:6px 24px 0; }
+.mx-x-app-tori .me li{ white-space:nowrap; position:absolute; left:calc(var(--k) * 100%); transform:translateX(-50%); }
+.mx-x-app-tori form{ margin:22px 24px 26px; padding:8px; display:grid; grid-template:"k n g" auto "e e e" minmax(52px, auto) / auto minmax(0, 1fr) auto; gap:8px 20px; align-items:start; }
+.mx-x-app-tori .kiku{ grid-area:k; }
+.mx-x-app-tori .go{ grid-area:g; }
+.mx-x-app-tori :is(.err, .ok){ grid-area:e; }
+.mx-x-app-tori .nm{ grid-area:n; display:grid; grid-template-columns:auto minmax(0, 1fr); gap:4px 14px; align-items:center; }
+.mx-x-app-tori .nm input{ height:52px; min-width:0; width:100%; padding:0 12px; border:1px solid #777; border-radius:0; background:#fff; color:inherit; }
+.mx-x-app-tori .nm small{ grid-column:2; }
+.mx-x-app-tori :is(.kiku, .go){ min-height:52px; padding:0 20px; border:1px solid #777; border-radius:0; background:#eee; color:inherit; cursor:pointer; }
+.mx-x-app-tori .hako{ margin:0 24px; padding:16px 16px 0; border:1px solid #888; }
+.mx-x-app-tori .hako ol{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; }
+.mx-x-app-tori .hako li{ --hh:150px; position:relative; height:var(--hh); padding:10px 12px; display:grid; grid-template-rows:minmax(0, 1fr) auto auto; border:1px solid #999; }
+.mx-x-app-tori .hako li p{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; white-space:nowrap; }
+.mx-x-app-tori .hako b{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.mx-x-app-tori .kara p{ grid-row:2; }
+.mx-x-app-tori .mi{ min-height:0; }
+.mx-x-app-tori .mi svg, .mx-x-app-tori .tobu svg{ display:block; width:100%; height:100%; }
+.mx-x-app-tori .mae{ margin:16px -16px 0; min-height:52px; display:grid; place-items:center; border-top:1px solid #888; }
+.mx-x-app-tori .tobu{ position:absolute; z-index:4; left:0; top:0; transform-origin:0 0; visibility:hidden; }
+.mx-x-app-tori footer{ margin:22px 24px 26px; padding:4px 8px; }
+.mx-x-app-tori path{ fill:none; stroke:#444; stroke-width:2; }
+.mx-x-app-tori :is(.mi, .tobu) path{ stroke-width:.55; }
+.mx-x-app-tori:not(.has-art) .mi svg{ opacity:.35; }
+@media (max-height:989px){   /* 低い窓：しまった札の名前まで、一度に見えるように詰める（波の高さは JS） */
+  .mx-x-app-tori .me{ margin-top:2px; }
+  .mx-x-app-tori form{ margin:6px 24px 6px; padding:6px 8px; grid-template-rows:auto minmax(32px, auto); gap:4px 20px; }
+  .mx-x-app-tori .hako{ padding-top:10px; }
+  .mx-x-app-tori .hako li{ --hh:122px; padding:8px 12px; }
+}
+@container (max-width:599px){
+  .mx-x-app-tori header{ margin:12px 10px 14px; grid-template-columns:minmax(0, 1fr); }
+  .mx-x-app-tori form{ margin:10px 10px 16px; padding:6px; grid-template:"k" auto "n" auto "e" auto "g" auto / minmax(0, 1fr); gap:10px; }
+  .mx-x-app-tori .nm{ grid-template-columns:minmax(0, 1fr); }
+  .mx-x-app-tori .nm small{ grid-column:1; }
+  .mx-x-app-tori .hako{ margin:0 10px; padding:10px 10px 0; }
+  .mx-x-app-tori .hako ol{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+  .mx-x-app-tori .hako li{ --hh:118px; padding:8px; }
+  .mx-x-app-tori .hako .mi{ padding-top:10px; }
+  .mx-x-app-tori .hako small{ position:absolute; left:8px; top:6px; }
+  .mx-x-app-tori .mae{ margin:10px -10px 0; }
+  .mx-x-app-tori footer{ margin:14px 10px; }
+}
+/* 2 文字：明朝を、小さく。大きな字は使わず、余白で読ませる */
+.mx-x-app-tori.has-type{ --min:"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; }
+.mx-x-app-tori.has-type h3{ font:600 24px/1.4 var(--min); letter-spacing:.12em; }
+.mx-x-app-tori.has-type header p{ font-size:13px; letter-spacing:.04em; }
+.mx-x-app-tori.has-type .byo{ font:600 20px/1 var(--min); }
+.mx-x-app-tori.has-type .me{ font-size:12px; }
+.mx-x-app-tori.has-type .nm label{ font:600 17px/1.4 var(--min); letter-spacing:.06em; }
+.mx-x-app-tori.has-type .nm input{ font:600 20px/1.4 var(--min); }
+.mx-x-app-tori.has-type .nm small{ font-size:12px; }
+.mx-x-app-tori.has-type :is(.kiku, .go){ font-size:15px; font-weight:700; }
+.mx-x-app-tori.has-type .hako b{ font:600 18px/1.5 var(--min); letter-spacing:.06em; }
+.mx-x-app-tori.has-type .hako li :is(small, span){ font-size:12px; }
+.mx-x-app-tori.has-type .mae span{ font:600 14px/1.4 var(--min); letter-spacing:.16em; }
+.mx-x-app-tori.has-type .ok{ font:600 18px/1.6 var(--min); }
+@container (max-width:599px){
+  .mx-x-app-tori.has-type h3{ font-size:21px; }
+  .mx-x-app-tori.has-type .hako b{ font-size:15px; letter-spacing:0; }
+  .mx-x-app-tori.has-type .byo{ font-size:17px; }
+  .mx-x-app-tori.has-type .ok{ font-size:16px; }
+}
+@container (max-width:259px){
+  .mx-x-app-tori .hako li{ padding:8px 5px; }
+  .mx-x-app-tori .hako li p{ gap:2px; }
+  .mx-x-app-tori.has-type .hako b{ font-size:12px; }
+  .mx-x-app-tori.has-type .hako li :is(small, span){ font-size:11.5px; }
+}
+/* 3 色：うすい灰緑に、墨。黄緑は、はさんだ所と、その札だけ */
+.mx-x-app-tori.has-color{ background:#d5dbce; color:#20251f; }
+.mx-x-app-tori.has-color .hasa{ border-color:#20251f; background:#c6dc35; }
+.mx-x-app-tori.has-color .e{ --pic:#b9c2b0; }
+.mx-x-app-tori.has-color .nami input::-webkit-slider-thumb{ background-image:linear-gradient(#20251f 0 0); }
+.mx-x-app-tori.has-color .nami input::-moz-range-thumb{ background-image:linear-gradient(#20251f 0 0); }
+.mx-x-app-tori.has-color .byo{ padding:4px 0; background:#d5dbce; }
+.mx-x-app-tori.has-color path{ stroke:#20251f; }
+.mx-x-app-tori.has-color .soto{ stroke:#76826e; }
+.mx-x-app-tori.has-color .kiku{ border:2px solid #20251f; background:transparent; }
+.mx-x-app-tori.has-color .go{ border-color:#20251f; background:#20251f; color:#f4f6ef; }
+.mx-x-app-tori.has-color .nm input{ border:0; border-bottom:2px solid #20251f; background:#f4f6ef; }
+.mx-x-app-tori.has-color .hako{ border:0; background:#8d9983; }
+.mx-x-app-tori.has-color .hako li{ border:0; background:#7b8771; }
+.mx-x-app-tori.has-color .hako .fuda{ background:#f4f6ef; }
+.mx-x-app-tori.has-color .hako .new, .mx-x-app-tori.has-color .tobu{ background:#c6dc35; }
+.mx-x-app-tori.has-color .hako .kara{ color:#fff; }
+.mx-x-app-tori.has-color .mae{ border:0; background:#5f6b57; }
+.mx-x-app-tori.has-color .mae span{ padding:5px 18px; background:#f4f6ef; }
+/* 4 絵：岸の木立と、水にうつる影のような波。標本箱の仕切りと、虫ピン */
+.mx-x-app-tori .mizu2{ opacity:.42; }
+.mx-x-app-tori .kishi{ stroke-width:1 !important; }
+.mx-x-app-tori .hari{ stroke-width:2; }
+.mx-x-app-tori .ato2{ stroke-width:7; stroke-dasharray:2 4; }
+.mx-x-app-tori.has-art .hako{ box-shadow:inset 0 0 0 5px #6f7b66; }
+.mx-x-app-tori.has-art .hako li{ box-shadow:inset 0 6px #6a755f; }
+.mx-x-app-tori.has-art .hako .fuda{ margin:4px; height:calc(var(--hh) - 8px); box-shadow:none; outline:4px solid #7b8771; }
+.mx-x-app-tori.has-art .fuda::before{ content:""; position:absolute; left:50%; top:7px; width:8px; height:8px; margin-left:-4px; border-radius:50%; background:#20251f; box-shadow:2px 3px 0 #20251f33; }
+.mx-x-app-tori.has-art .mae{ position:relative; box-shadow:inset 0 4px #4c5745; }
+/* 5 動き */
+.mx-x-app-tori.nuke .hasa{ background:none; border-color:#76826e; border-style:dashed; }
+.mx-x-app-tori .hako .matsu > *, .mx-x-app-tori .matsu::before{ visibility:hidden; }
+.mx-x-app-tori.has-color .hako .matsu{ background:#7b8771; }
+.mx-x-app-tori.tobi .tobu{ visibility:visible; }
+/* 6 仕上げ */
+.mx-x-app-tori .err{ display:flex; align-items:center; gap:10px; padding:10px 12px; border:2px solid #8c2a12; background:#f4f6ef; color:#7d230d; font-weight:700; }
+.mx-x-app-tori .err::before{ content:"!"; flex:none; width:24px; height:24px; border-radius:50%; background:#8c2a12; color:#fff; text-align:center; line-height:24px; }
+.mx-x-app-tori.has-done .nm input[aria-invalid=true]{ box-shadow:0 0 0 3px #8c2a12; }
+.mx-x-app-tori.has-done .kara:first-child{ outline:2px dashed #f4f6ef; outline-offset:-8px; }
+.mx-x-app-tori.has-done .kiku:hover{ background:#f4f6ef; }
+.mx-x-app-tori.has-done .go:hover{ background:#3c4539; }
+.mx-x-app-tori :is(.kiku, .go, .nm input):focus-visible{ outline:3px solid #20251f !important; outline-offset:3px !important; }
+.mx-x-app-tori .nami input:focus-visible{ outline:0 !important; }
+.mx-x-app-tori .nami input:focus-visible::-webkit-slider-thumb{ outline:3px solid #20251f; outline-offset:-3px; }
+.mx-x-app-tori .nami input:focus-visible::-moz-range-thumb{ outline:3px solid #20251f; outline-offset:-3px; }
+/*</tori>*/

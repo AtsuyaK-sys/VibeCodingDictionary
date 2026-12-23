@@ -13,8 +13,10 @@ const files = fs.readdirSync(path.join(root, 'data')).filter(f => f.endsWith('.j
 const where = new Map();
 files.forEach(f => {
   const s = fs.readFileSync(path.join(root, f), 'utf8');
-  for (const m of s.matchAll(/https?:\/\/[^\s"'`<>)\]\\]+/g)){
-    let u = m[0].replace(/[.,;:。、）]+$/, '');
+  for (const m of s.matchAll(/https?:\/\/[^\s"'`<>\]\\]+/g)){
+    // 住所の中の ( ) は残す（例 …/Ratchet_(device)）。開くかっこの無い ) は、文や CSS の url() の終わりなので、そこで切る
+    let u = m[0], n = 0; for (let i = 0; i < u.length; i++){ if (u[i] === '(') n++; else if (u[i] === ')' && --n < 0){ u = u.slice(0, i); break; } }
+    u = u.replace(/[.,;:。、）]+$/, '');
     // 見本の中の架空の URL（.example・〇〇・ユーザー名など）と、読み込み先の入口（preconnect）は確かめない
     if (/\.example\b|example\.(com|org|net)|localhost|127\.0\.0\.1|192\.168\.|\$\{|…|atsuyak-sys\.github\.io|your-|xxx|<|\{|\*|\/you\/|\/user\/repo|1234567890|[^\x00-\x7f]/.test(u)) continue;
     if (/^https:\/\/fonts\.(googleapis|gstatic)\.com\/?$/.test(u)) continue;

@@ -90,6 +90,7 @@ const DICTS = [
   /* ===== 本編 ===== */
   { file:'start.html',            icon:'🔰', group:'入口', accent:'#16a34a', title:'はじめてガイド', short:'はじめてガイド', desc:'はじめての人の入口。バイブコーディングの流れ、作りたいもの別の読む順番、最初の1時間と指示文メーカー、まず覚える言葉、つまずいたときの対処、辞典の地図。', when:'はじめて使う・何から読むか分からない', use:'流れをつかみ、作りたいものに合う読む順番を決める', learn:5 },
   { file:'prompts.html',          icon:'❝', group:'頼み方と進め方', accent:'#d97706', title:'バイブコーディング指示文辞典', short:'指示文テンプレ', desc:'作成依頼・修正依頼・デバッグ・デザイン指示・品質要求の伝え方テンプレート集。', when:'AIへの頼み方の型がほしい', use:'作成・修正・デバッグの指示文を選んでコピーする', learn:5 },
+  { file:'showcase.html', icon:'▣', group:'頼み方と進め方', accent:'#2b5f8a', title:'実践例集', short:'実践例集', desc:'お店の予約、毎日の道具、読み物、催し、教材、数の見守り。いくつもの辞典の要素を組み合わせて1つの画面を作り、骨組みから完成までの段階と、段階ごとにAIへ送る文をまとめました。', when:'要素を組み合わせて、画面をまるごと頼みたい', use:'完成した画面を選び、段階ごとの文を写して、下線の所を自分の題材に替える' },
   { file:'ai-workflow.html',      icon:'▤', group:'頼み方と進め方', accent:'#0d9488', title:'要件定義・AI開発の進め方辞典', short:'要件定義・AI開発の進め方', desc:'1枚企画書・要件・画面設計・タスク分解、AIとの開発サイクル、CLAUDE.md とエージェントの使いこなし、テスト、テンプレート集。', when:'作るものが決まっていない・進め方を知りたい', use:'作るものを1枚にまとめ、AIとの開発の回し方を決める', learn:5 },
   { file:'ai-agents.html',        icon:'🤖', group:'頼み方と進め方', accent:'#a61e4d', title:'AIエージェント活用辞典', short:'AIエージェント活用', desc:'Claude Code などのAIエージェントを使いこなす辞典。動くしくみ、CLAUDE.md の置き場所、権限と安全、MCP、スキルとプラグイン、フック、サブエージェントと並行作業、自動で動かす、ブラウザ操作、困ったとき。設定を書くとその場で判定。', when:'AIエージェントにもっと任せたい', use:'権限・フック・スキルなどの設定を試し、設定ファイルと指示文をコピーする', learn:5 },
   { file:'ai-tools.html',         icon:'✧', group:'頼み方と進め方', accent:'#9333ea', title:'AIツール・モデル辞典', short:'AIツール', desc:'コーディングAI、LLM、画像・動画・音声生成AI、ローカルAI、AI機能の組み込み方。', when:'どのAIツールを使うか選びたい', use:'目的に合うコーディングAI・生成AIを選ぶ', learn:5 },
@@ -192,6 +193,7 @@ const META = {
   'motion-creatures.html':{ updated:'2026-12-23', related:['motion-machines.html', 'motion-signals.html', 'motion-3d.html'] },
   'motion-signals.html':{ updated:'2026-12-23', related:['motion-machines.html', 'motion-creatures.html', 'motion-3d.html'] },
   'motion-3d.html':{ updated:'2026-12-23', related:['motion-machines.html', 'motion-creatures.html', 'motion-signals.html'] },
+  'showcase.html':{ updated:'2026-12-24', related:['prompts.html', 'motion-design.html', 'ui-components.html', 'color-typography.html', 'ux-writing.html', 'accessibility.html'] },
   'motion-design.html':{ updated:'2026-12-23', related:['motion-machines.html', 'motion-creatures.html', 'motion-signals.html'] },
   'html-css.html':{ updated:'2026-12-14', related:['accessibility.html', 'web-design.html', 'color-typography.html', 'errors.html', 'mobile-ui.html', 'deploy.html'] },
   'code-reading.html':{ updated:'2026-12-05', related:['security.html', 'ai-tools.html', 'glossary.html', 'errors.html', 'python.html', 'git-terminal.html'] },
