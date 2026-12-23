@@ -1,4 +1,4 @@
-touch(); const T=window.THREE||MX.THREE, q=box._t3, S=q.S, R=S.R; go(.1);
+touch(); const T=window.THREE||MX.THREE, q=box._e('({ S, dirOf, lit, BODY, pass, TSEAT })'), S=q.S, R=S.R; go(.1);
 // 影を落とす物（人は除く）へ、体の9点から太陽の向きに線をのばす
 const TT=S.T, rc=new TT.Raycaster(), man=[]; let ms=[]; R.W.traverse(o=>{ if(o.isMesh&&o.castShadow&&o.visible) ms.push(o); });
 const inMan=(o)=>{for(let p=o;p;p=p.parent) if(p.isGroup) return true; return false}; ms=ms.filter(o=>!inMan(o)); R.W.updateMatrixWorld(true);

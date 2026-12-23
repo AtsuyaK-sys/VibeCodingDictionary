@@ -1,1 +1,3 @@
-touch(); return 0
+touch(); const out = { bad:0, n:0, maxf:0, turn:[], low:{} }, frame = () => box._e(`S.draw(); ({ fov:R.fov, ok:AX.every(x => [[-.5, 1], [.5, 1], [0, 0], [0, 1.6]].every(([a, h]) => { const [u, v] = R.at(x + a, SY + h, AZ); return u >= 0 && u <= S.gl.clientWidth && v >= 0 && v <= S.gl.clientHeight; })) })`);
+for (const k of [0, 1]){ pick('[data-k=eye] input', k); for (let i = 0; i < 80; i++){ pick('.map input', i); go(2.2); out.n++; const f = frame(), t = $('.msg').textContent; if (!f.ok) out.bad++; out.maxf = Math.max(out.maxf, f.fov); if (!k && /顔を/.test(t)) out.turn.push(i); if (!k){ const r = 'ABCDEFGHIJ'[i >> 3]; (out.low[r] ??= []).push(+t.match(/([0-9]+)%/)[1]); } } }
+return JSON.stringify(out);

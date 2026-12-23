@@ -51,7 +51,7 @@ function train(el){ return app(el, 'train', '列車の席ごとに、日が当�
     // 方位の丸は、画面の中の車内の向きに合わせて回す
     R.look(); const o = R.at(-1, 0, 0), q1 = R.at(1, 0, 0), up = atan2(q1[0] - o[0], o[1] - q1[1]) / D2R, tn = up - HEAD0 - st.r * 180, nr = tn * D2R; $(cmp, '.tr').setAttribute('transform', `rotate(${up.toFixed(1)})`); $(cmp, '.su').setAttribute('transform', `rotate(${(tn + s.az).toFixed(1)})`); $(cmp, 'text').setAttribute('transform', `translate(${(sin(nr) * 24).toFixed(1)} ${(-cos(nr) * 24 + 4.5).toFixed(1)})`);
     const put = (e, x, y, z, dx = 0, dy = 0) => { const [a, b] = R.at(x, y, z); e.style.transform = `translate(${(a + dx).toFixed(1)}px, ${(b + dy).toFixed(1)}px) translate(-50%, -50%)`; }; tgs.forEach((e, i) => put(e, (S.small ? -1 : -2) * PX - .33, 1.2, TSEAT[i][2], i % 2 ? -4 : 3, -12)); put(nowT, -.1, 1.34 + j, st.z, 0, -13); put(way, S.small ? .42 : -.35, .15, HW + .08); };
-  S.reset = () => { ss[0].checked = true; ds[0].checked = true; q('dep').value = 960; q('now').value = 30; read(); st.m = 990; st.z = TSEAT[0][2]; st.r = 0; }; S.reset(); S.box._t3 = { S, dirOf, lit, BODY, pass, TSEAT };
+  S.reset = () => { ss[0].checked = true; ds[0].checked = true; q('dep').value = 960; q('now').value = 30; read(); st.m = 990; st.z = TSEAT[0][2]; st.r = 0; }; S.reset();
   S.auto = [[1, S.slide(q('now'), 80, 2600)], [5.2, () => S.tap(ss[3].parentNode, () => { ss[3].checked = true; upd(false); })], [7.6, () => S.tap(ds[1].parentNode, () => { ds[1].checked = true; upd(true); })], [10.4, S.slide(q('dep'), 540, 2400)], [14.6, () => S.tap(ds[0].parentNode, () => { S.reset(); st.m = 580; st.r = .99; })]]; S.period = 18;
 }); }
 IT.train = { name:'日の当たらない席をさがす列車', en:'Find the Shady Seat', wide:true, h:510, init:train, tags:['計算した日ざし', '断面の模型', '席選び'],
