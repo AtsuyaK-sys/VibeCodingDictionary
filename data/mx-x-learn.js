@@ -344,8 +344,9 @@ function utsuwa(S){
     const old = D.i; D.i = i; D.yaw = 0; $('.mawasu input').value = 0; ys.set(0); sp.forEach((p, j) => p.to(j === i ? 1 : 0)); if (i !== old || talk === 'again'){ if (talk === 'again') sp[i].set(0), sp[i].to(1); ss.set(-PI * 2.6); ss.to(0); ts.set(0); ts.to(D.naka ? 1 : 0); } paint(); redraw(); if (talk === true){ nar ? intoView(S, $$('.narabi label')[i], $('.hanasu')) : intoView(S, $('.tana'), $('.sousa')); S.say(`${UTSU[i][0]}を手に取りました。${UTSU[i][5]}`); }
   }
   S.on('.narabi input', 'change', (e) => take(+e.target.value, true));
-  S.on('.naka', 'click', () => { D.naka = !D.naka; ts.to(D.naka ? 1 : 0); paint(); redraw(); });
-  S.on('.mawasu input', 'input', (e) => { D.yaw = +e.target.value; ys.to(D.yaw * PI / 180); redraw(); });
+  const utuwa = { getBoundingClientRect:() => ({ top:$('.tana').getBoundingClientRect().top + (nar ? 244 : 210) }) }, mise = () => intoView(S, utuwa, $('.sousa'));   // 手に取った器とつまみを、いっしょに見える所へ
+  S.on('.naka', 'click', () => { mise(); D.naka = !D.naka; ts.to(D.naka ? 1 : 0); paint(); redraw(); });
+  S.on('.mawasu input', 'input', (e) => { mise(); D.yaw = +e.target.value; ys.to(D.yaw * PI / 180); redraw(); });
   // 器を指で左右になでても回る
   { let x0 = null, y0 = 0; box.style.touchAction = 'pan-y'; const up = () => { x0 = null; }; box.addEventListener('pointerdown', (e) => { x0 = e.clientX; y0 = D.yaw; }); box.addEventListener('pointermove', (e) => { if (x0 == null) return; D.yaw = (((y0 + (e.clientX - x0) * .9) % 360) + 360) % 360; $('.mawasu input').value = D.yaw; ys.set(D.yaw * PI / 180); redraw(); }); addEventListener('pointerup', up); S.offs.push(() => removeEventListener('pointerup', up)); }
 
