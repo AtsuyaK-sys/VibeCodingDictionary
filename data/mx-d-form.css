@@ -1,1 +1,4 @@
 /* 3Dの動き表現集 — 形の変化（mx-d-form 接頭辞） */
+.mx-d-form-cap{ position:absolute; left:16px; top:14px; margin:0; max-width:min(68%, 420px); font:700 14px/1.5 var(--font); letter-spacing:.02em; pointer-events:none; z-index:1; text-wrap:balance; word-break:auto-phrase; }
+.mx-d-form-veil{ position:absolute; inset:0; pointer-events:none; }
+@media (max-width:640px){ .mx-d-form-cap{ left:12px; top:11px; font-size:13px; max-width:calc(100% - 64px); } }
