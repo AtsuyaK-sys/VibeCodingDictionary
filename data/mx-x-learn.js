@@ -94,7 +94,7 @@ function bunsu(S){
   }
   function next(){
     if (!S.has('done')) { D.q = (D.q + 1) % 5; D.pick = null; paint(); bar(false); return; }
-    D.que.shift(); D.pick = null; if (D.que.length){ D.q = D.que[0]; paint(); bar(false); } else { D.end = true; paint(); $('.ato').focus({ preventScroll:true }); intoView(S, $('.ato')); S.say($('.kazu').textContent); }
+    D.que.shift(); D.pick = null; if (D.que.length){ D.q = D.que[0]; paint(); bar(false); } else { D.end = true; paint(); $('.ato').focus({ preventScroll:true }); intoView(S, $('.kazu'), $('.mou')); S.say($('.kazu').textContent); }
   }
   S.on('.erabu button', 'click', (e) => answer(+e.currentTarget.value, true));
   S.on('.tugi', 'click', () => { next(); if (!D.end) $('.erabu button').focus({ preventScroll:true }); });
@@ -414,7 +414,7 @@ function mogura(S){
   const hx = (c) => (255 << 24 | parseInt(c.slice(5, 7), 16) << 16 | parseInt(c.slice(3, 5), 16) << 8 | parseInt(c.slice(1, 3), 16)) >>> 0, hs = (x, y) => { let n = Math.imul(x + 911, 374761393) + Math.imul(y + 77, 668265263) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967296; };
 
   /* 題字：1つの四角を P の倍数でならべる */
-  const JP = nar ? 3 : 6;
+  const JP = nar ? 3 : w < 900 ? 4 : 6;
   $$('.ji').forEach((e) => { const t = e.textContent; let d = ''; [...t].forEach((c, i) => JI[c].split('|').forEach((r, y) => { for (const m of r.matchAll(/#+/g)) d += `M${i * 17 + m.index} ${y}h${m[0].length}v1h-${m[0].length}z`; })); const W = [...t].length * 17; e.innerHTML = `<span class="yomu">${t}</span><svg viewBox="0 0 ${W} 17" width="${W * JP}" height="${17 * JP}" shape-rendering="crispEdges" aria-hidden="true"><path class="kage" transform="translate(1 1)" d="${d}"/><path d="${d}"/></svg>`; });
   $$('.te').forEach((e) => { const c = document.createElement('canvas'); c.width = 9; c.height = 6; paste(c.getContext('2d'), KOTE, 0, 0); e.style.setProperty('--te', `url(${c.toDataURL()})`); });
 
@@ -525,7 +525,7 @@ const TAN = [   // 英語, 意味, 短い文
   ['frost', '霜', 'Frost covered the grass.'], ['breeze', 'そよ風', 'A cool breeze came in.'], ['thaw', '雪解け', 'The spring thaw has begun.'], ['haze', 'もや・かすみ', 'Haze hid the hills.'], ['downpour', 'どしゃ降り', 'We ran through the downpour.'],
 ];
 const tangoHTML = `
-  <header data-box><p class="dai3">空もようの英語<span>10語</span></p><button type="button" class="modo" hidden><output>1枚もどす</output></button></header>
+  <header data-box><p class="dai3">空もようの英語<span>10語</span></p></header>
   <div class="tukue">
     <div class="ka" aria-hidden="true"></div>
     <div class="pc" data-pic="のこりの束"></div><div class="pl" data-pic="まだの山"></div><div class="pr" data-pic="おぼえた山"></div>
@@ -534,6 +534,7 @@ const tangoHTML = `
     <button type="button" class="yama l"><span>まだ</span><b><output></output></b><kbd>←</kbd></button>
     <p class="nokori"><span>のこり</span><b><output></output></b><kbd>押すと、めくれる（Space）</kbd></p>
     <button type="button" class="yama r"><span>おぼえた</span><b><output></output></b><kbd>→</kbd></button>
+    <button type="button" class="modo" hidden><output>1枚もどす</output></button>
   </div>
   <footer><p>架空の単語カードです。</p></footer>`;
 
@@ -544,13 +545,13 @@ function tango(S){
   const el = (q) => { const e = $(q); return { x:e.offsetLeft, y:e.offsetTop, w:e.offsetWidth, h:e.offsetHeight }; };
   const F = el('.fuda'), AT = nar ? 3 : 5, CW = F.w, CH = F.h, sc = nar ? .42 : .3, base = F.y + CH + AT * 9;   // AT = 1枚の厚さ
   const LINE = nar ? $('.yama.l').offsetTop + 128 : base, side = (r) => { const e = el(r ? '.yama.r' : '.yama.l'); return { x:e.x + e.w / 2, y:LINE }; }, PL = side(0), PR = side(1), PC = { x:F.x + CW / 2, y:base };
-  const AO = '#1d2f87', KAMI = '#fffef4', EN = 'Georgia, "Times New Roman", serif', JA = '"BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP", sans-serif', PAD = nar ? 34 : 58;
+  const AO = '#1d2f87', KAMI = '#fffef4', EN = 'Georgia, "Times New Roman", serif', JA = '"BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP", sans-serif', PAD = nar ? 34 : 58, WI = CW - PAD - (nar ? 14 : 30), IM = floor(min(nar ? 30 : 60, WI / 7)), BU = floor(min(nar ? 15 : 25, WI / 13.5));
   // 単語ごとに、カードの幅いっぱいになる字の大きさを出す
-  const fit = TAN.map(([t]) => { g.font = `700 100px ${EN}`; return floor(min(nar ? 92 : 190, (CW - PAD - (nar ? 14 : 30)) / g.measureText(t).width * 100)); });
+  const fit = TAN.map(([t]) => { g.font = `700 100px ${EN}`; return floor(min(nar ? 92 : 190, WI / g.measureText(t).width * 100)); });
   const memo = new Map();
   function face(i, ura){   // カードの1面を、別の画布に刷っておく
     const k = i * 2 + ura; if (memo.has(k)) return memo.get(k); const c = document.createElement('canvas'), q = c.getContext('2d'); c.width = round(CW * dpr); c.height = round(CH * dpr); q.scale(dpr, dpr); q.fillStyle = ura ? AO : KAMI; q.beginPath(); q.roundRect(0, 0, CW, CH, nar ? 4 : 6); q.fill(); q.textBaseline = 'middle';
-    if (ura){ q.fillStyle = '#fff'; const f = nar ? 30 : 60; q.font = `700 ${f}px ${JA}`; q.fillText(TAN[i][1], PAD, CH * .43); q.fillStyle = '#dbe88f'; q.font = `400 ${nar ? 15 : 25}px ${EN}`; q.fillText(TAN[i][2], PAD, CH * .43 + f * 1.15); }
+    if (ura){ q.fillStyle = '#fff'; const f = IM; q.font = `700 ${f}px ${JA}`; q.fillText(TAN[i][1], PAD, CH * .43); q.fillStyle = '#dbe88f'; q.font = `400 ${BU}px ${EN}`; q.fillText(TAN[i][2], PAD, CH * .43 + f * 1.15); }
     else { q.fillStyle = AO; q.font = `700 ${fit[i]}px ${EN}`; q.fillText(TAN[i][0], PAD - fit[i] * .04, CH * .5); }
     q.globalCompositeOperation = 'destination-out'; q.beginPath(); q.arc(ura ? CW - PAD * .45 : PAD * .45, CH / 2, nar ? 5 : 9, 0, 7); q.fill(); memo.set(k, c); return c;
   }
@@ -590,7 +591,7 @@ function tango(S){
   }
   function undo(){ if (busy || !D.log.length) return; const ok = D.log.pop(), L = ok ? D.ok : D.no, i = L.pop(), at = ok ? PR : PL, y0 = topOf(at, L.length + 1, sc), y1 = topOf(PC, D.deck.length + 1, 1); D.ura = false; paint(); run(.42, (k) => { const e = MX.ease.inOutCubic(k); paper(i, (u) => PI + sin(k * PI) * (ok ? 1 : -1) * (u - .5) * 1.2, lerp(at.x, PC.x, e), lerp(y0, y1, e) - sin(k * PI) * 30, lerp(sc, 1, e), sin(k * PI) * 20); }, () => { D.deck.unshift(i); D.ura = true; paint(); if (!D.log.length) $('.fuda').focus({ preventScroll:true }); S.say(`${TAN[i][0]} を、もどしました`); }); }
   function paint(){
-    const i = D.deck[0], z = i == null; $('.fuda').hidden = z; $('.sue').hidden = !z || busy || !S.has('done'); if (!z){ $('.tan').textContent = TAN[i][0]; $('.imi').textContent = TAN[i][1]; $('.bun').textContent = TAN[i][2]; $('.fuda').style.setProperty('--fs', fit[i] + 'px'); $('.fuda').style.transform = S.has('art') ? `translateY(${(10 - D.deck.length) * AT}px)` : ''; $('.fuda').classList.toggle('uragaesi', D.ura); $('.ura').setAttribute('aria-hidden', String(!D.ura)); }
+    const i = D.deck[0], z = i == null; $('.fuda').hidden = z; $('.sue').hidden = !z || busy || !S.has('done'); if (!z){ $('.tan').textContent = TAN[i][0]; $('.imi').textContent = TAN[i][1]; $('.bun').textContent = TAN[i][2]; [['--fs', fit[i]], ['--im', IM], ['--bu', BU]].forEach(([k, v]) => $('.fuda').style.setProperty(k, v + 'px')); $('.fuda').style.transform = S.has('art') ? `translateY(${(10 - D.deck.length) * AT}px)` : ''; $('.fuda').classList.toggle('uragaesi', D.ura); $('.ura').setAttribute('aria-hidden', String(!D.ura)); }
     $('.yama.l output').textContent = D.no.length; $('.yama.r output').textContent = D.ok.length; $('.nokori output').textContent = D.deck.length; $('.nokori').classList.toggle('kara', z); $('.modo').hidden = !S.has('done') || !D.log.length;
     if (z){ const n = D.no.length; $('.sue p output').innerHTML = n ? `あと${n}語。` : '10語、<span class="nb">ぜんぶおぼえた。</span>'; $('.tugi2 output').textContent = n ? `この${n}枚を、もう一度` : '10枚を、はじめから'; }
   }
@@ -897,7 +898,7 @@ const T3 = [
   ['カードの裏', '群青の地に、白い意味と、黄緑の文'],
 ];
 const T4 = [
-  ['カード', '540×306px（スマホは幅いっぱい×166px）。左はしに、リングを通す丸い穴'],
+  ['カード', '540×306px（画面がせまい時は、横幅の57%まで。スマホは幅いっぱい×166px）。左はしに、リングを通す丸い穴'],
   ['1枚の厚さ', '5px（スマホ3px）。白い紙と、群青の線1本。左右に少しずつずらす'],
   ['左右の山', '同じカードを0.3倍（スマホ0.42倍）で。裏を上にして積む'],
   ['線', '太さ3px。はしからはしまで。3つの山が、この上に立つ'],
@@ -909,7 +910,7 @@ const T5 = [
   ['山へ送る', '0.5秒。少し持ち上がり、反りながら小さくなって、山の上にのる'],
 ];
 const T6 = [
-  ['1枚もどす', '右上のボタンか Backspace。山の上の1枚が、裏のまま、まん中へもどる'],
+  ['1枚もどす', 'カードの右上のボタンか Backspace。山の上の1枚が、裏のまま、まん中へもどる'],
   ['まだが残った時', '「あと3語。」「この3枚を、もう一度」。押すと、左の山だけが、まん中へもどる'],
   ['全部おぼえた時', '「10語、ぜんぶおぼえた。」「10枚を、はじめから」'],
 ];
