@@ -8,7 +8,7 @@ IT.kage = { name:'幕を半周まわると、影絵を動かす2人が見える'
     const cam = (a) => { const c = cos(a), s = sin(a); return (x, y, z) => { const d = -x * s + z * c + R; return [CX + (x * c + z * s) * F / d, CY + y * F / d, F / d, d]; }; };
     const LW = (g, a) => { g.lineWidth = a; g.lineCap = g.lineJoin = 'round'; };
     /* 人形の場所（幕の上の座標。前も後も、これだけを使う） */
-    const K = nar ? CH * .52 : CH * .62, fox = (T) => { const u = mod(T, 2.6) / 1.5, j = u < 1 ? sin(u * PI) : 0; return { x:lerp(-.42, .10, u < 1 ? ease.inOutSine(u) : 1 - ease.inOutSine(clamp((u - 1) / .73))), y:hy * .42 - hy * .62 * j, r:u < 1 ? lerp(-.42, .34, ease.inOutSine(u)) : 0, m:j, leg:u < 1 ? sin(u * PI) : 0 }; }, moon = (T) => ({ x:.52 + .035 * sin(T * 1.1), y:-hy * .46 - hy * .22 * sm(.2, 1, sin(clamp(mod(T, 2.6) / 1.5) * PI)) });
+    const K = nar ? CH * .52 : CH * .62, fox = (T) => { const u = mod(T, 2.6) / 1.5, j = u < 1 ? sin(u * PI) : 0; return { x:lerp(-.42, .10, u < 1 ? ease.inOutSine(u) : 1 - ease.inOutSine(clamp((u - 1) / .73))), y:hy * .42 - hy * .62 * j, r:u < 1 ? lerp(-.42, .34, ease.inOutSine(u)) : 0, m:j, leg:u < 1 ? sin(u * PI) : 0 }; }, moon = (T) => ({ x:.52 + .035 * sin(T * 1.1), y:-hy * .44 - hy * .15 * sm(.2, 1, sin(clamp(mod(T, 2.6) / 1.5) * PI)) });
     const NR = nar ? .15 : .155;
     // 狐。back=1 なら、色紙の人形（裏）。0なら影（表）
     const drawFox = (g, f, back) => { const c = back ? '#c4572a' : INK, hole = back ? '#ffd9a0' : '#f7bd66', s = K; g.save(); g.translate(f.x * U, f.y * U); g.rotate(f.r); g.scale(s, s); g.fillStyle = c; const lg = f.leg, leg = (x, y, a, b, wd) => { const kx = x + cos(a) * .15, ky = y + sin(a) * .15, ex = kx + cos(b) * .16, ey = ky + sin(b) * .16; g.strokeStyle = c; LW(g, wd); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(kx, ky, ex, ey); g.stroke(); LW(g, wd * .8); g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex + .05 * cos(b - .9), ey + .05 * sin(b - .9)); g.stroke(); };
@@ -29,7 +29,7 @@ IT.kage = { name:'幕を半周まわると、影絵を動かす2人が見える'
     const paint = (T, back) => { tg.save(); if (back){ tg.translate(U * 2, 0); tg.scale(-1, 1); } tg.drawImage(CL[back], 0, 0, U * 2, CH); tg.beginPath(); tg.rect(0, 0, U * 2, CH); tg.clip(); tg.translate(U, CH / 2); drawMoon(tg, moon(T), back); if (!back){ tg.save(); tg.globalAlpha = .16; tg.translate(5, 4); drawFox(tg, fox(T), 0); tg.restore(); } drawFox(tg, fox(T), back); tg.restore(); };
     const wall = (c1, c2) => sheet(w, h, 1, (g) => { const q = g.createRadialGradient(CX, CY, U * .4, CX, CY, max(w, h) * .72); q.addColorStop(0, c1); q.addColorStop(1, c2); g.fillStyle = q; g.fillRect(0, 0, w, h); grain(g, w, h, .05, 3, 30); }), WA = wall('#3d1f14', '#150c0a'), WB = wall('#6b3a4a', '#251426');
     // お客の頭。横の場所・高さ・大きさ・髪型
-    const AU = nar ? [[-.62, .70, .15, 0], [.0, .78, .115, 1], [.60, .68, .15, 2], [-.30, .92, .12, 2], [.30, .95, .115, 0]] : [[-1.12, .33, .15, 0], [-.66, .40, .12, 1], [-.18, .37, .15, 2], [.28, .42, .115, 3], [.70, .35, .15, 0], [1.18, .47, .13, 2]];
+    const AU = nar ? [[-.62, .70, .15, 0], [.0, .78, .115, 1], [.60, .68, .15, 2], [-.30, .92, .12, 2], [.30, .95, .115, 0], [.86, .98, .12, 3]] : [[-1.12, .33, .15, 0], [-.66, .40, .12, 1], [-.18, .37, .15, 2], [.28, .42, .115, 3], [.70, .35, .15, 0], [1.18, .47, .13, 2]];
     const head = (g, p, r, t, fy) => { const [x, y, z] = p, q = r * z, B = (fy - y); for (const [c, dx, dy, m] of [['#c9662c', 0, -2.4, 1], ['#1a0f0d', 0, 0, 1]]){ g.fillStyle = c; g.save(); g.translate(x + dx, y + dy); g.beginPath(); g.ellipse(0, 0, q * .92, q, 0, 0, TAU); if (t === 0) g.ellipse(0, -q * 1.02, q * .42, q * .36, 0, 0, TAU); if (t === 1){ g.moveTo(-q * .9, 0); g.ellipse(-q * 1.02, q * .18, q * .3, q * .42, .2, 0, TAU); g.moveTo(q * 1.3, 0); g.ellipse(q * 1.02, q * .18, q * .3, q * .42, -.2, 0, TAU); } g.fill(); g.beginPath(); g.moveTo(-q * 1.9, B); g.lineTo(-q * 1.9, q * 1.9); g.quadraticCurveTo(-q * 1.7, q * 1.05, -q * .5, q * .95); g.lineTo(q * .5, q * .95); g.quadraticCurveTo(q * 1.7, q * 1.05, q * 1.9, q * 1.9); g.lineTo(q * 1.9, B); g.fill(); if (t === 3){ g.strokeStyle = c; LW(g, q * .5); g.beginPath(); g.moveTo(q * 1.4, q * 1.9); g.lineTo(q * 2.0, q * .4); g.lineTo(q * 1.8, -q * .9); g.stroke(); } g.restore(); } };
     // 裏の2人。体・頭・腕。手は、人形の棒の先につながる
     const PP = nar ? [[-.40, .66, .75, .135, '#5a3f7a', '#231a1f', 0], [.48, .82, .75, .105, '#d9a02e', '#2d1c14', 1]] : [[-.60, .38, .8, .135, '#5a3f7a', '#231a1f', 0], [.70, .47, .8, .105, '#d9a02e', '#2d1c14', 1]];
@@ -63,7 +63,7 @@ Object.assign(IT.kage, {
   reduce:'客席から見た幕と、裏から見た幕を並べます。左右が逆なのが、そのまま分かります。',
   prompt:`影絵芝居「きつねと月」の案内画面を作ってください。客席から見た影が、カメラが裏へ回ると、人形を動かす2人の絵になります。HTML・CSS・Canvas（2D）で作り、画像ファイルと3Dの部品は使いません。
 ・主役：幕の上の狐と月。場所は「幕の上の座標」で1組だけ持つ。表では黒い影、裏では色のついた切り紙の人形として、同じ場所に描く。
-・前の場面（客席）：暗い部屋。灯りで光る琥珀色の幕、黒い丘・松・窓の明るい家、飛びつく狐、眠った顔の赤い月。下に、ふちだけ光る客の頭（パソコン6人、スマホ5人）。
+・前の場面（客席）：暗い部屋。灯りで光る琥珀色の幕、黒い丘・松・窓の明るい家、飛びつく狐、眠った顔の赤い月。下に、ふちだけ光る客の頭6人。
 ・後の場面（裏）：赤むらさきの部屋。同じ幕を裏から見る。橙の狐、赤い月、緑の松。手前に、からし色の服の子（月の係）と紫の服の大人（狐の係）の背中。手から人形まで細い棒でつなぐ。
 ・回り方：幕の中心を軸に、カメラが1.8秒で半周する。はじめと終わりはゆっくり。幕を縦の細い帯160本に分け、奥行きに合わせて1本ずつ大きさを変える。まん中の瞬間は、幕が1本の光る線になり、左に客、右に2人と灯りの帯が見える。
 ・つなぎの間も、狐と月は同じ動きを続ける。

@@ -1,5 +1,5 @@
 /* 黒板 */
-@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-layout-board){ --stage-h:640px !important; } }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-layout-board){ --stage-h:610px !important; } }
 .mx-u-layout-board{ color:#2a1a08; }
 .mx-u-layout-board .seg{ position:absolute; right:20px; bottom:5px; display:flex; gap:8px; }
 .mx-u-layout-board .seg button{ min-height:42px; padding:4px 16px; border:0; background:#c9b083; font-size:14px; font-weight:700; }

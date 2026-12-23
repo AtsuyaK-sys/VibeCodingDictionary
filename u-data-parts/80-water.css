@@ -1,7 +1,8 @@
 .mx-u-data-water{ background:#00737a; color:#fff; }
 .mx-u-data-water h3{ position:absolute; left:4.5%; top:30px; font-weight:400; font-size:50px; line-height:1.35; letter-spacing:-.01em; }
-.mx-u-data-water h3 span{ display:block; color:transparent; background-clip:text; -webkit-background-clip:text; }
-.mx-u-data-water h3{ --c:0px; color:transparent; background:linear-gradient(to bottom, #00494e var(--c), #fff var(--c)); background-clip:text; -webkit-background-clip:text; }
+.mx-u-data-water h3 span{ display:block; }
+/* 題は2枚重ね。下が濃い緑、上の白は、波の形（--c）で水の中だけに見せる */
+.mx-u-data-water h3::after{ content:'この画面が、\A 地球の水 ぜんぶ。' / ''; position:absolute; inset:0; white-space:pre; color:#fff; clip-path:var(--c); }
 .mx-u-data-water .l small{ font-size:.62em; }
 .mx-u-data-water p.fr span{ display:inline; font-size:20px; } .mx-u-data-water .fr b{ font-size:28px; }
 .mx-u-data-water .l{ position:absolute; transform:translateX(-50%); text-align:center; white-space:nowrap; font-size:17px; font-weight:400; line-height:1.3; }
