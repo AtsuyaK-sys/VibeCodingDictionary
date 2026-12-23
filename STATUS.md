@@ -8,4 +8,4 @@
 
 ## サイクル5（画面の演出）
 - 骨組みずみ：`new/motion-design`（C:\Myapp\VCD-motion-design。元は new/motion-3d）。指示は brief-c5.md。
-- 担当の順番（2026-12-23 夜の時点。合格57件）：hero（9件で決まり・統合ずみ）・type（9件で決まり・統合ずみ）・layout（9件で決まり・統合ずみ）・mark（9件で決まり・最後の手直しも統合ずみ）・data（8件で決まり。輪ゴム3.4は外す→dropped\data-rubber。最後の手直しも統合ずみ）・story（8/9合格。青い1本の線3.2を最後の直し中 c5-fix2。3.5に届かなければ外す）・cut（5/9合格。冷蔵庫3.2・犬3.2・トラック3.4・天ぷら3.4の1回目の直しを統合ずみ。写真 c5-eval\cut2 → 再採点 c5-eval\result-cut2.md）。採点の指示は eval-brief-c5.md、統合は scripts\mgu.sh、写真は WT と PG を付けて shoot.sh。
+- 担当の順番（2026-12-23 夜の時点。合格57件）：hero（9件で決まり・統合ずみ）・type（9件で決まり・統合ずみ）・layout（9件で決まり・統合ずみ）・mark（9件で決まり・最後の手直しも統合ずみ）・data（8件で決まり。輪ゴム3.4は外す→dropped\data-rubber。最後の手直しも統合ずみ）・story（8/9合格。青い1本の線3.2を最後の直しを統合ずみ。写真 c5-eval\story3 → 最後の採点 c5-eval\result-story3.md。3.5に届かなければ外す）・cut（5/9合格。冷蔵庫3.2・犬3.2・トラック3.4・天ぷら3.4の1回目の直しを統合ずみ。写真 c5-eval\cut2 → 再採点 c5-eval\result-cut2.md）。採点の指示は eval-brief-c5.md、統合は scripts\mgu.sh、写真は WT と PG を付けて shoot.sh。
