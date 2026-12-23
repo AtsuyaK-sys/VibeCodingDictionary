@@ -92,3 +92,15 @@
   .mx-u-mark-zoo .mx-play{ left:auto; right:8px; margin:0; top:5px; bottom:auto; padding:2px 8px; min-height:0; }
   .mx-u-mark-zoo .pn:nth-of-type(1) .di b, .mx-u-mark-zoo .pn:nth-of-type(4) .di b{ display:block; }
 }
+
+.mx-u-mark-kyaku{ background:#0a1110; color:#efe3bf; }
+.mx-u-mark-kyaku .mx-u-mark-ui{ font-family:"Yu Mincho", YuMincho, "Hiragino Mincho ProN", "Noto Serif JP", "BIZ UDPMincho", serif; font-weight:600; }
+.mx-u-mark-kyaku .cp{ position:absolute; left:42px; top:36px; font-size:22px; letter-spacing:.12em; line-height:1.5; white-space:nowrap; }
+.mx-u-mark-kyaku .cr{ position:absolute; left:42px; right:42px; bottom:26px; display:flex; justify-content:space-between; font-size:15px; letter-spacing:.1em; line-height:1.6; white-space:nowrap; }
+.mx-u-mark-kyaku .mx-play{ left:auto; right:42px; top:56px; bottom:auto; }
+@media (max-width:640px){
+  .mx-u-mark-kyaku .cp{ left:16px; top:20px; font-size:min(16.5px, 5.6vw); letter-spacing:.03em; }
+  .mx-u-mark-kyaku .cr{ left:16px; right:16px; bottom:16px; display:block; font-size:12.5px; letter-spacing:.04em; }
+  .mx-u-mark-kyaku .cr span{ display:block; }
+  .mx-u-mark-kyaku .mx-play{ right:auto; left:16px; top:58px; }
+}
