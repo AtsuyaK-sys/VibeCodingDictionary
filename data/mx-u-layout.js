@@ -481,6 +481,147 @@ for (let i = 0; i <= 数; i++){
 const 橋の場所 = 点[Math.round(km / 31 * 数)];`,
 });
 
+/* ---------- 記録表が手紙になる ---------- 表のます目と、文の中の同じ言葉は、同じ1つの部品。2つの組み方で置き場所を測っておき、その間を運ぶ。罫線は、その言葉の下線になる */
+const LOG = { head:['日付', '朝の気温', '雪の深さ', '来たもの'],
+  row:[['12月3日', '−4℃', '18cm', '郵便屋さん'], ['12月19日', '−11℃', '96cm', 'だれも来ない'], ['1月8日', '−17℃', '2m10cm', 'きつね'], ['2月2日', '−9℃', '1m74cm', 'あなた']],
+  text:['[0]、[h]は[1]。庭の雪はまだ[2]で、[3]が、今年さいごの手紙を届けてくれました。', '[0]は[1]。雪は[2]になり、[3]ので、窓の霜に字を書いて遊びました。', '[0]、いちばん寒い[1]。[2]まで積もった雪を登って、[3]が、二階の窓をのぞきました。', '[0]、[1]。雪が[2]に減った朝、ふもとの道に、[3]の姿が見えたのです。'] };
+IT.table = { name:'記録表のます目がほどけて、冬の手紙になる', en:'A Table Turns into a Letter', h:580, wide:true, tags:['表と文章', '明朝とゴシック', '数字', '物語'],
+  desc:'山小屋の冬番がつけた、4行4列の記録表。「手紙」にすると、日付・気温・雪の深さ・来たものが、表のます目から文の中へ1つずつ移り、間に言葉が書き足されます。罫線は、その言葉の下線になります。数字は1つも変わらないのに、だれも来なかった日や、うれしかった朝が伝わります。活動の報告、旅の記録、成績や健康の記録を、数字だけで終わらせたくない画面に。',
+  init:(el) => lay(el, 'table', `
+    <div class="mx-u-layout-sr"><table><caption>山小屋の冬番の記録</caption><tr>${LOG.head.map(t => `<th scope="col">${t}</th>`).join('')}</tr>${LOG.row.map(q => `<tr>${q.map(t => `<td>${t}</td>`).join('')}</tr>`).join('')}</table>${LOG.text.map((s, i) => `<p>${s.replace('[h]', '朝の気温').replace(/\[(\d)\]/g, (_, k) => LOG.row[i][k])}</p>`).join('')}</div>
+    <p class="mx-u-layout-sr" aria-live="polite"></p>
+    <div aria-hidden="true"><p class="ttl"><b>山小屋の冬番</b><span>標高1,640m　ひと冬の記録</span></p>
+      <div class="tb">${LOG.head.map(t => `<i class="hd">${t}</i>`).join('')}${LOG.row.flat().map(t => `<i>${t}</i>`).join('')}</div>
+      <div class="tx">${LOG.text.map((s, i) => `<p>${s.split(/(\[.\])/).map(t => t === '[h]' ? '<em class="h">朝の気温</em>' : /^\[/.test(t) ? `<em class="k${t[1]}">${LOG.row[i][+t[1]]}</em>` : [...t].map(c => `<i>${c}</i>`).join('')).join('')}</p>`).join('')}</div>
+      <div class="fl">${LOG.row.map((q, i) => q.map((t, k) => `<b class="${i === 3 && k === 3 ? 'you' : ''}">${t}</b>`).join('')).join('')}</div></div>
+    ${seg('見せ方', ['記録表', '手紙'])}`, (S) => {
+    const { g, w, h, nar, dpr } = S, NV = '#17324a', RD = [193, 30, 56], IN = [23, 50, 74], sr = S.$('[aria-live]'), tb = S.$('.tb'), tx = S.$('.tx'), cells = S.$$('.tb > i:not(.hd)'), hd = S.$$('.tb > .hd'), ems = S.$$('.tx p').map(q => [0, 1, 2, 3].map(k => q.querySelector('.k' + k))).flat(), hw = S.$('.tx .h'), fly = S.$$('.fl b'), words = S.$$('.tx p').map(q => [...q.querySelectorAll('i')]), r = rng(14);
+    let A = [], B = [], M = [], HA, HB;
+    /* 2つの組み方で、同じ言葉の場所と大きさを測る。[左, 下, 字の大きさの比, 線の左, 線の幅, 線の高さ, 赤み] */
+    const measure = () => { const o = S.ui.getBoundingClientRect(), q = o.width / S.ui.clientWidth || 1, R = (e) => { const b = e.getBoundingClientRect(); return [(b.left - o.left) / q, (b.top - o.top) / q, b.width / q, b.height / q]; }; const base = parseFloat(getComputedStyle(fly[0]).fontSize);
+      A = cells.map((e) => { const s = document.createRange(); s.selectNodeContents(e); const a = R(e), t = R(s), f = parseFloat(getComputedStyle(e).fontSize); return [t[0], t[1] + t[3] / 2, f / base, a[0], a[2], a[1] + a[3], 0]; });
+      B = ems.map((e) => { const t = R(e), f = parseFloat(getComputedStyle(e).fontSize); return [t[0], t[1] + t[3] / 2, f / base, t[0], t[2], t[1] + t[3] / 2 + f * .68, 1]; });
+      HA = R(hd[1]); HB = R(hw); if (!M.length) M = A.map(a => new Mv(a)); else M.forEach((m, i) => { m.v = [...(S.cur ? B : A)[i]]; m.a = [...m.v]; m.b = [...m.v]; m.k = 1; }); };
+    measure(); document.fonts.ready.then(() => { if (S.box.isConnected && M.every(m => m.k >= 1)){ measure(); S.redraw(); } });
+    let p = 99, snow = 0; const from = { s:0 }; const TS = (i) => .35 + (i >> 2) * .6 + (i & 3) * .1;
+    S.go = (i) => { p = 0; from.s = snow; M.forEach((m, k) => { const row = k >> 2, wait = i ? TS(k) : .35 + (3 - row) * .22 + (k & 3) * .06; m.go(i ? B[k] : A[k], wait, .95, ease.inOutCubic); }); };
+    S.say = (i) => { sr.textContent = i ? '手紙の文章にしました。' : '記録の表にしました。'; };
+    S.tick = (dt) => { p += dt; snow = lerp(from.s, S.cur, ease.inOutSine(clamp((p - .1) / 2.8))); M.forEach(m => m.step(dt)); };
+    /* 小屋：丸太の壁、二階の窓、雪をのせた屋根 */
+    const HS = nar ? .62 : 1, HWd = 232, HHt = 440, hut = sheet(HWd * HS, HHt * HS, max(1.25, dpr), (q) => { q.scale(HS, HS); q.fillStyle = '#17324a'; q.fillRect(150, 22, 26, 70); q.fillStyle = '#ffffff'; q.beginPath(); q.roundRect(145, 14, 36, 13, 6); q.fill(); q.fillStyle = '#1d3f5b'; q.beginPath(); q.moveTo(28, 150); q.lineTo(116, 52); q.lineTo(204, 150); q.lineTo(204, HHt); q.lineTo(28, HHt); q.fill(); for (let y = 158; y < HHt; y += 17){ q.fillStyle = 'rgba(150,196,220,.2)'; q.fillRect(28, y, 176, 2); q.fillStyle = '#17324a'; for (const x of [28, 204]){ q.beginPath(); q.arc(x, y + 9, 8, 0, TAU); q.fill(); } }
+      const win = (x, y, a, b) => { q.fillStyle = '#ffc861'; q.fillRect(x, y, a, b); q.fillStyle = 'rgba(255,244,206,.8)'; q.fillRect(x, y + b * .55, a, b * .45); q.fillStyle = '#17324a'; q.fillRect(x + a / 2 - 2, y, 4, b); q.fillRect(x, y + b / 2 - 2, a, 4); q.strokeStyle = '#17324a'; q.lineWidth = 6; q.strokeRect(x, y, a, b); q.fillStyle = '#fff'; q.beginPath(); q.roundRect(x - 7, y + b, a + 14, 9, 4); q.fill(); }; win(88, 168, 56, 58); win(48, 296, 44, 54);
+      q.fillStyle = '#7e2435'; q.fillRect(122, 292, 56, 148); q.fillStyle = 'rgba(255,255,255,.16)'; q.fillRect(130, 302, 40, 40); q.fillStyle = '#ffc861'; q.beginPath(); q.arc(168, 372, 4, 0, TAU); q.fill();
+      q.fillStyle = '#ffffff'; q.beginPath(); q.moveTo(4, 164); q.quadraticCurveTo(-2, 150, 8, 138); q.lineTo(104, 32); q.quadraticCurveTo(116, 22, 128, 32); q.lineTo(224, 138); q.quadraticCurveTo(234, 150, 228, 164); q.quadraticCurveTo(216, 172, 204, 158); q.lineTo(116, 66); q.lineTo(28, 158); q.quadraticCurveTo(16, 172, 4, 164); q.fill(); });
+    const HX = nar ? w - HWd * HS - 8 : w - HWd - 30, S0 = nar ? h - 34 : h - 40, S1 = nar ? 124 : 152, HT0 = S0 - (nar ? 285 * HS : HHt) + (nar ? 0 : 14), HT1 = nar ? S1 - 74 * HS : HT0;
+    const FL = Array.from({ length:nar ? 34 : 70 }, () => [r() * w, r() * h, .9 + r() * 2.4, 14 + r() * 26, r() * TAU]);
+    S.draw = (T) => {
+      g.fillStyle = '#bfdbe8'; g.fillRect(0, 0, w, h);
+      const top = lerp(S0, S1, snow), hy = lerp(HT0, HT1, snow), surf = (x) => top + 9 * sin(x * .009 + 1) + 5 * noise(x * .02, 3) - 10 * exp(-pow((x - HX - HWd * HS * .5) / (120 * HS), 2));
+      // 煙と小屋
+      g.fillStyle = '#f2f8fb'; for (let i = 0; i < 6; i++){ const a = mod(T * .22 + i / 6, 1); g.globalAlpha = .75 * sin(PI * min(1, a * 1.1)); g.beginPath(); g.arc(HX + 163 * HS + 16 * sin(a * 5 + T * .4) * a + a * 26, hy + 12 * HS - a * 74 * (nar ? .8 : 1), (5 + a * 13) * HS, 0, TAU); g.fill(); } g.globalAlpha = 1; g.drawImage(hut, HX, hy, HWd * HS, HHt * HS);
+      // 雪：下から積もり、そのまま便箋になる
+      g.fillStyle = '#a9cbdb'; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w + 8; x += 8) g.lineTo(x, surf(x) - 3); g.lineTo(w, h); g.fill(); g.fillStyle = '#f8fbfc'; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w + 8; x += 8) g.lineTo(x, surf(x)); g.lineTo(w, h); g.fill();
+      g.fillStyle = '#ffffff'; for (const [x, y, s, v, a] of FL){ const Y = mod(y + T * v, h), X = mod(x + 14 * sin(T * .5 + a), w); if (Y > surf(X)) continue; g.beginPath(); g.arc(X, Y, s, 0, TAU); g.fill(); }
+      // 見出しの行
+      const hf = S.cur ? 1 - pr(p, .1, .35) : pr(p, 1.6, .5); hd.forEach((e, i) => { e.style.opacity = i === 1 ? 0 : p > 20 ? +!S.cur : hf; });
+      // 罫線：言葉の下線になる
+      const lit = nar ? 1.2 : 1.6; M.forEach((m) => { const v = m.v, c = v[6]; g.fillStyle = `rgb(${IN.map((a, i) => round(lerp(a, RD[i], c))).join()})`; g.globalAlpha = lerp(.55, 1, c); g.fillRect(v[3], v[5], v[4], lerp(lit, lit + .6, c)); }); g.globalAlpha = 1;
+      M.forEach((m, i) => { const v = m.v, up = m.k > 0 && m.k < 1 ? sin(PI * m.k) : 0; fly[i].style.transform = `translate(${v[0].toFixed(2)}px, ${(v[1] - up * 16).toFixed(2)}px) scale(${(v[2] * (1 + up * .12)).toFixed(4)}) translate(0, -50%)`; fly[i].style.color = `rgb(${IN.map((a, k) => round(lerp(a, RD[k], v[6]))).join()})`; });
+      // 「朝の気温」は、見出しから最初の文へ
+      { const k = S.cur ? pr(p, .35, .95, ease.inOutCubic) : 1 - pr(p, .5, .95, ease.inOutCubic), kk = p > 20 ? S.cur : k, s0 = HA[3] / HB[3]; hw.style.transform = `translate(${((HA[0] - HB[0]) * (1 - kk)).toFixed(2)}px, ${((HA[1] - HB[1]) * (1 - kk)).toFixed(2)}px) scale(${lerp(s0, 1, kk).toFixed(3)})`; }
+      // つなぎの言葉：その行の言葉が着いたら、1字ずつ書かれる
+      words.forEach((l, i) => { const t0 = .35 + i * .6 + 1.05; l.forEach((e, k) => { e.style.opacity = p > 20 ? S.cur : S.cur ? pr(p, t0 + k * .026, .22) : 1 - pr(p, 0, .3); }); });
+    };
+  }, { seq:[[3, 1]], still:12 }),
+};
+
+/* ---------- 黒板 ---------- 「水・雲・雨・川」の4字だけを消さずに残す。理科では横の行の頭、国語では縦の行の頭になる */
+IT.board = { name:'消さずに残した4字が、理科の横書きから、国語の縦書きへ移る', en:'Same Four Words, Two Lessons', h:580, wide:true, tags:['横書きと縦書き', 'チョーク', '手書き', '同じ言葉'],
+  desc:'理科の時間の黒板に、水・雲・雨・川の説明が横書きで並びます。黒板消しがふいたあとに残るのは、その4字だけ。左に縦に並んでいた字が、上の段へ右から順に移り、そこから下へ、縦書きの詩が書かれます。ここでは、順を追って読む説明を横に、声に出して読む詩を縦に組んでいます。学校や学習の画面、図書館の案内、同じ題材を2つの読み方で見せるページに。',
+  init:(el) => lay(el, 'board', `
+    <div class="mx-u-layout-sr"><p>理科「水のめぐり」。水は、日に当たると、目に見えない水蒸気になる。雲は、のぼって冷えた、小さな水のつぶ。雨は、つぶが合わさって、重くなって落ちる。川は、低いほうへ流れて、また海へもどる。</p><p>国語、詩「めぐる」。水は、だまってのぼる。雲は、ゆっくりまよう。雨は、いっせいに話しだす。川は、そのつづきを海まで話す。</p></div>
+    <p class="mx-u-layout-sr" aria-live="polite"></p>
+    ${seg('黒板の時間割', ['3時間目　理科', '4時間目　国語'])}`, (S) => {
+    const { g, w, h, nar, dpr } = S, D = max(1.25, dpr), TR = nar ? 66 : 52, H = h - TR, WH = '#f4f3ea', YE = '#f6e27a', PK = '#f5a9b0', BL = '#a9d8ea', r = rng(31), sr = S.$('[aria-live]');
+    const KY = '"UD Digi Kyokasho N-B", "UD デジタル 教科書体 N-B", "UD Digi Kyokasho NK-B", "YuKyokasho Yoko", YuKyokasho, Klee, "Hiragino Maru Gothic ProN", "BIZ UDPGothic", sans-serif';
+    /* チョークのかすれ：小さな穴とななめの筋で、字をけずる */
+    const grain = (() => { const c = document.createElement('canvas'); c.width = c.height = 320; const q = c.getContext('2d'); for (let i = 0; i < 15000; i++){ q.fillStyle = `rgba(0,0,0,${.15 + r() * .75})`; const s = .5 + r() * 1.3; q.fillRect(r() * 320, r() * 320, s, s); } q.lineWidth = .8; for (let i = 0; i < 700; i++){ q.strokeStyle = `rgba(0,0,0,${r() * .5})`; const x = r() * 320, y = r() * 320, l = 5 + r() * 18; q.beginPath(); q.moveTo(x, y); q.lineTo(x + l, y - l * .55); q.stroke(); } return c; })();
+    const rub = (q, W2, H2, a = 1) => { q.save(); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'destination-out'; q.globalAlpha = a; q.fillStyle = q.createPattern(grain, 'repeat'); q.fillRect(0, 0, W2, H2); q.restore(); };
+    const ch = (q, c, x, y, fs, col) => { q.save(); q.translate(x, y); q.rotate((r() - .5) * .07); q.scale(1 + (r() - .5) * .07, 1 + (r() - .5) * .07); q.font = `${fs}px ${KY}`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillStyle = col; q.fillText(c, 0, fs * .04); q.restore(); };
+    const hline = (q, s, x, y, fs, col, gap = 1.04) => [...s].forEach((c, i) => { if (c !== '　') ch(q, c, x + fs * (gap * i + .5), y + (r() - .5) * fs * .06, fs, col); });
+    const vline = (q, s, x, y, fs, col, gap = 1.08) => [...s].forEach((c, i) => { const Y = y + fs * (gap * i + .5); if (c === '　') return; if ('、。'.includes(c)) ch(q, c, x + fs * .62, Y - fs * .62, fs, col); else if ('ー'.includes(c)){ q.save(); q.translate(x, Y); q.rotate(PI / 2); q.scale(1, -1); ch(q, c, 0, 0, fs, col); q.restore(); } else ch(q, c, x + ('っゃゅょ'.includes(c) ? fs * .1 : 0) + (r() - .5) * fs * .05, Y - ('っゃゅょ'.includes(c) ? fs * .1 : 0), fs, col); });
+    const BIG = [...'水雲雨川'], F0 = nar ? 46 : 76, F1 = nar ? min(48, w * .172) : 104, ROW = nar ? [98, 170, 242, 314] : [150, 243, 336, 429], X0 = nar ? 34 : 86, COLX = nar ? [.71, .515, .32, .125].map(k => k * w) : [760, 566, 372, 178].map(x => x * w / 950), Y1 = nar ? 66 : 108, TXS = nar ? 13.5 : 25;
+    const T0 = nar ? [['日に当たると、', '目に見えない水蒸気になる'], ['のぼって冷えた、', '小さな水のつぶ'], ['つぶが合わさって、', '重くなって落ちる'], ['低いほうへ流れて、', 'また海へもどる']] : [['日に当たると、', '目に見えない水蒸気になる'], ['のぼって冷えた、', '小さな水のつぶ'], ['つぶが合わさって、', '重くなって落ちる'], ['低いほうへ流れて、', 'また海へもどる']], T1 = [['は', 'だまって', 'のぼる'], ['は', 'ゆっくり', 'まよう'], ['は', 'いっせいに', '話しだす'], ['は', 'そのつづきを', '海まで話す']];   // 1行を2段に分け、続きは少し下げる
+    let LAY, SPR, SEGS;
+    const make = () => {
+      const wob = (q, pts, col, lw) => { q.strokeStyle = col; q.lineWidth = lw; q.lineCap = q.lineJoin = 'round'; q.beginPath(); pts.forEach(([x, y], i) => i ? q.lineTo(x + (r() - .5) * 1.6, y + (r() - .5) * 1.6) : q.moveTo(x, y)); q.stroke(); }, curve = (a, b, c, d) => Array.from({ length:26 }, (_, i) => { const t = i / 25, u = 1 - t; return [0, 1].map(k => u * u * u * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t * t * t * d[k]); }), head = (q, x, y, a, col, s) => { for (const o of [2.55, -2.55]) wob(q, [[x, y], [x + cos(a + o) * s, y + sin(a + o) * s]], col, 4 * (nar ? .7 : 1)); };
+      const a = sheet(w, H, D, (q) => { const fs = nar ? 25 : 40; hline(q, '水のめぐり', nar ? 12 : 48, nar ? 38 : 62, fs, YE, 1.1); wob(q, Array.from({ length:20 }, (_, i) => [(nar ? 12 : 48) + i * (nar ? 7.4 : 11.8), nar ? 58 : 93]), YE, nar ? 2 : 3);
+        T0.forEach((l, i) => l.forEach((s, j) => hline(q, s, nar ? 66 : 146, ROW[i] + (j - .5) * TXS * 1.42, TXS, WH)));
+        // 図：海 → 雲 → 山 → 川
+        const z = nar ? min(1, w / 286) * .92 : 1; q.save(); if (nar) q.translate((w - 286 * z) / 2 + 2, 352); else q.translate(w - 416, 66); if (nar) q.scale(z * .7, z * .47); q.lineWidth = 4;
+        const L = 4.5;
+        for (let i = 0; i < 24; i++){ const t = i / 24 * TAU; if (i % 3 === 0) wob(q, [[318 + cos(t) * 40, 52 + sin(t) * 40], [318 + cos(t) * 54, 52 + sin(t) * 54]], YE, L); } wob(q, Array.from({ length:30 }, (_, i) => [318 + cos(i / 29 * TAU) * 28, 52 + sin(i / 29 * TAU) * 28]), YE, L);
+        wob(q, curve([18, 330], [70, 220], [84, 190], [112, 190]).concat(curve([112, 190], [150, 190], [160, 300], [232, 330])), WH, L); wob(q, [[92, 214], [104, 226], [114, 212], [126, 228], [138, 216]], WH, L * .8);
+        for (let k = 0; k < 3; k++) wob(q, Array.from({ length:30 }, (_, i) => [236 + k * 6 + i * (4.9 - k * .3), 336 + k * 20 + sin(i * .9 + k) * 4]), BL, L);
+        const cl = [[74, 116, 26], [104, 96, 32], [142, 104, 26], [164, 122, 18]]; wob(q, cl.flatMap(([x, y, R], j) => Array.from({ length:13 }, (_, i) => { const t = lerp([2.4, 3.5, 4.4, 4.9][j], [4.8, 5.8, 6.4, 7.6][j], i / 12); return [x + cos(t) * R, y + sin(t) * R]; })).concat([[58, 138]]), WH, L); for (let i = 0; i < 6; i++) wob(q, [[70 + i * 17, 150], [64 + i * 17, 172]], BL, L);
+        wob(q, curve([330, 318], [356, 250], [310, 200], [292, 176]), PK, L); head(q, 292, 176, atan2(-24, -18), PK, 16); wob(q, curve([252, 96], [236, 84], [214, 82], [196, 92]), PK, L); head(q, 196, 92, atan2(10, -18), PK, 16); wob(q, curve([150, 268], [170, 300], [196, 326], [226, 336]), BL, L * 1.3); head(q, 226, 336, .3, BL, 15); q.restore();
+        hline(q, '蒸発', nar ? w * .8 : w - 76, nar ? 352 + 118 * z : 66 + 246, nar ? 13 : 23, PK); rub(q, ceil(w * D), ceil(H * D)); });
+      const b = sheet(w, H, D, (q) => { const fs = nar ? 25 : 37, y = Y1 + F1 * .62, dx = 0; T1.forEach(([a, b, c], i) => { vline(q, a, COLX[i] + dx, y, fs, WH, 1.04); vline(q, b, COLX[i] + dx, y + fs * 1.55, fs, WH, 1.04); nar ? vline(q, c, COLX[i], y + fs * (2.1 + b.length * 1.04), fs, WH, 1.04) : vline(q, c, COLX[i] - fs * 1.28, y + fs * 3.9, fs, WH, 1.04); }); vline(q, 'めぐる', nar ? w * .905 : w - 58, nar ? 40 : 58, nar ? 23 : 40, YE, 1.14); vline(q, '四年二組', nar ? COLX[3] : 62, nar ? H - 92 : H - 150, nar ? 14 : 24, PK, 1.1); rub(q, ceil(w * D), ceil(H * D)); });
+      LAY = [a, b]; const m = 1.5; SPR = BIG.map((c, i) => sheet(F1 * m, F1 * m, D, (q) => { ch(q, c, F1 * m / 2, F1 * m / 2, F1, i === 0 ? BL : WH); rub(q, ceil(F1 * m * D), ceil(F1 * m * D), .9); }));
+      const rh = TXS * 3.1; SEGS = [[[0, 0, nar ? w : 300, nar ? 66 : 104, 'h', .5]].concat(ROW.map(y => [nar ? 60 : 136, y - rh / 2, nar ? w - 60 : 390, rh, 'h', .62]), [nar ? [0, 344, w, H - 344, 'h', .9] : [w - 430, 40, 430, H - 40, 'h', 1]]), [[nar ? w * .82 : w - 100, 0, nar ? w * .18 : 100, nar ? H * .5 : 220, 'v', .4]].concat(COLX.map((x, i) => [x - (nar ? 22 : 74), Y1 + F1 * .5, nar ? 44 : 104, F1 * .12 + (nar ? 25 * (2.5 + (T1[i][1].length + T1[i][2].length) * 1.04) : 37 * (.4 + max(1.55 + T1[i][1].length * 1.04, 3.9 + T1[i][2].length * 1.04))), 'v', .8]), nar ? [] : [[30, H - 190, 60, 150, 'v', .3]])]; };
+    make();
+    const P0 = BIG.map((_, i) => [X0, ROW[i], F0 / F1]), P1 = BIG.map((_, i) => [COLX[i], Y1, 1]), M = P0.map(q => new Mv(q));
+    // 黒板消しの道：残す4字をよけて、往復する
+    const PATH = nar ? [[[w + 30, 34], [10, 34], [90, 100], [w, 100], [90, 160], [w, 160], [90, 220], [w, 220], [90, 280], [w, 280], [90, 345], [w, 345], [-10, 420], [w, 420], [0, H - 20], [w + 60, H - 20]], [[w * .9, -30], [w * .9, 120], [-10, 140], [w, 140], [-10, 215], [w, 215], [-10, 290], [w, 290], [-10, 365], [w, 365], [-10, 440], [w, 440], [0, H - 14], [w + 60, H - 14]]] : [[[w + 60, 60], [40, 60], [214, 165], [w, 165], [214, 275], [w, 275], [214, 385], [w, 385], [214, H - 30], [w + 90, H - 30]], [[w - 50, -60], [w - 50, 200], [30, 238], [w, 238], [30, 340], [w, 340], [30, 440], [w, 440], [20, H - 20], [w + 90, H - 20]]];
+    const PL = PATH.map(p => { const l = [0]; for (let i = 1; i < p.length; i++) l.push(l[i - 1] + hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); return l; }), EW = nar ? 88 : 132, ER = 2.1, along = (k, u) => { const l = PL[k], d = u * l[l.length - 1]; let i = 0; while (i < l.length - 2 && l[i + 1] < d) i++; const t = inv(l[i], l[i + 1], d); return [i, lerp(PATH[k][i][0], PATH[k][i + 1][0], t), lerp(PATH[k][i][1], PATH[k][i + 1][1], t)]; };
+    let p = 99, from = 0; const tmp = document.createElement('canvas'); tmp.width = ceil(w * D); tmp.height = ceil(H * D); const tg = tmp.getContext('2d');
+    S.go = (i, q) => { if (p > 1) from = q; else from = i === from ? from : q; p = 0; const to = i ? P1 : P0; M.forEach((m, k) => m.go(to[k], ER - .15 + k * .2, .95, ease.inOutCubic)); };
+    S.say = (i) => { sr.textContent = i ? '国語、縦書きの詩「めぐる」。' : '理科、横書きの「水のめぐり」。'; };
+    S.tick = (dt) => { p += dt; M.forEach(m => m.step(dt)); };
+    const board = sheet(w, h, dpr, (q) => { q.fillStyle = '#1f4f3f'; q.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++){ q.save(); q.translate(r() * w, r() * H); q.rotate((r() - .5) * .5); q.fillStyle = `rgba(226,240,228,${.004 + r() * .01})`; const a = 90 + r() * 260, b = 20 + r() * 50; for (let k = 0; k < 4; k++){ q.beginPath(); q.ellipse(0, 0, a * (.35 + k * .1), b * (.35 + k * .14), 0, 0, TAU); q.fill(); } q.restore(); } for (let i = 0; i < w * H / 30; i++){ q.fillStyle = `rgba(${r() < .5 ? '255,255,255' : '0,20,10'},${r() * .06})`; q.fillRect(r() * w, r() * H, 1.4, 1.4); }
+      const l = q.createLinearGradient(0, H - 8, 0, h); l.addColorStop(0, '#e0b67a'); l.addColorStop(.14, '#c69352'); l.addColorStop(.22, '#a87338'); l.addColorStop(1, '#8a5a28'); q.fillStyle = l; q.fillRect(0, H, w, TR); for (let i = 0; i < 60; i++){ q.fillStyle = `rgba(70,36,8,${r() * .16})`; q.fillRect(r() * w, H + 8 + r() * (TR - 8), 60 + r() * 200, 1); } q.fillStyle = 'rgba(0,20,10,.35)'; q.fillRect(0, H - 3, w, 3);
+      [[WH, 26, 46], [YE, 78, 30], [PK, 114, 38], [BL, 160, 24]].forEach(([c, x, a]) => { const X = nar ? x * .5 + 2 : x, Y = H + (nar ? 4 : 10); q.fillStyle = 'rgba(50,24,4,.4)'; q.fillRect(X + 2, Y + 8, a * (nar ? .5 : 1), nar ? 3 : 5); q.fillStyle = c; q.beginPath(); q.roundRect(X, Y, a * (nar ? .5 : 1), nar ? 7 : 11, 4); q.fill(); }); });
+    const stick = (x, y, col, v) => { const z = nar ? .6 : 1; g.save(); g.translate(x, y); g.rotate(v ? -.75 : -.6); g.scale(z, z); g.fillStyle = 'rgba(0,16,8,.35)'; g.fillRect(8, 6, 54, 12); g.fillStyle = col; g.beginPath(); g.roundRect(0, -6, 56, 12, 4); g.fill(); g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(0, 1, 56, 5); g.restore(); };
+    S.draw = () => {
+      g.drawImage(board, 0, 0, w, h); const c = S.cur, done = p > 12, ghost = (k, a) => { g.globalAlpha = a; g.drawImage(LAY[k], 0, 0, w, H); g.globalAlpha = 1; };
+      if (done) ghost(c, 1); else { const u = ease.inOutSine(clamp((p - .15) / (ER - .15)));
+        if (from !== c){ ghost(from, .055); if (u < 1){ tg.setTransform(1, 0, 0, 1, 0, 0); tg.globalCompositeOperation = 'source-over'; tg.clearRect(0, 0, tmp.width, tmp.height); tg.drawImage(LAY[from], 0, 0); if (u > 0){ tg.scale(D, D); tg.globalCompositeOperation = 'destination-out'; tg.lineWidth = EW; tg.lineJoin = 'round'; tg.lineCap = 'butt'; const [i, x, y] = along(from, u); tg.beginPath(); PATH[from].slice(0, i + 1).forEach(([a, b], n) => n ? tg.lineTo(a, b) : tg.moveTo(a, b)); tg.lineTo(x, y); tg.stroke(); } g.drawImage(tmp, 0, 0, w, H); } }
+        // 書く：1行ずつ、チョークの先まで見せる
+        let t = from === c ? 0 : ER + 1.35; for (const [n, [x, y, a, b, dir, d]] of SEGS[c].entries()){ const k = clamp((p - t) / d); t += d + .06; if (k <= 0 || a <= 0) continue; const v = dir === 'v', aa = v ? a : a * k, bb = v ? b * k : b, X = max(0, x), Y = max(0, y), ww = min(w, x + aa) - X, hh = min(H, y + bb) - Y; if (ww <= 0 || hh <= 0) continue; g.drawImage(LAY[c], X * D, Y * D, ww * D, hh * D, X, Y, ww, hh); if (k < 1){ const jig = sin(p * 34) * (v ? a : b) * .16; stick(v ? x + a / 2 + jig : x + aa, v ? y + bb : y + b / 2 + jig, n ? WH : YE, v); } }
+        if (from !== c && u < 1 && p > .05){ const [i, x, y] = along(from, u), z = nar ? .66 : 1; g.save(); g.translate(x, y); g.rotate(PI / 2 + .06 * sin(p * 20)); g.scale(z, z); g.fillStyle = 'rgba(0,16,8,.4)'; g.beginPath(); g.roundRect(-64, -20, 140, 58, 6); g.fill(); g.fillStyle = '#e9e4d2'; g.beginPath(); g.roundRect(-70, -28, 140, 56, 5); g.fill(); g.fillStyle = '#2b4c9b'; g.beginPath(); g.roundRect(-70, -22, 140, 44, 5); g.fill(); g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(-64, -18, 128, 5); g.fillStyle = '#d9b36a'; g.fillRect(-70, -7, 140, 14); g.restore(); } }
+      M.forEach((m, i) => { const [x, y, s] = m.v, k = m.k, up = k > 0 && k < 1 ? sin(PI * k) : 0, z = F1 * 1.5 * s * (1 + up * .1), bx = up * (nar ? 8 : 40); g.save(); g.translate(x + bx, y); g.rotate(-up * .12); g.drawImage(SPR[i], -z / 2, -z / 2, z, z); g.restore(); });
+    };
+    S.fonts(`40px ${KY}`, '水雲雨川', () => { make(); });
+  }, { seq:[[2.6, 1]], still:14 }),
+};
+
+Object.assign(IT.board, {
+  recipe:[['画面', '上の9割が黒板、下の1割が木の粉受け。粉受けの右に、時間割の札（ボタン）を2枚置く'], ['理科（横書き）', '左に水・雲・雨・川を76pxで縦に4つ。その右に25pxの説明を2行ずつ、右半分に図。題は40px'], ['国語（縦書き）', '同じ4字を104pxで上の段へ、右から順に並べる。その下に37pxの詩を縦に書き、続きの言葉は次の行へ下げる'], ['書体', '教科書体（UDデジタル教科書体など）。1字ずつ、わずかに傾け、大きさを変える'], ['チョーク', '白 #f4f3ea、黄 #f6e27a、桃 #f5a9b0、水 #a9d8ea の4色。小さな穴とななめの筋で字をけずり、かすれさせる'], ['黒板', '緑 #1f4f3f に、ふいたあとの白いむら。消した字は、5%だけうすく残る'], ['消す', '2.6秒から約2秒。黒板消しが、4字のある左の列をよけて往復する'], ['移る', '4字が0.2秒ずつ遅れて、0.95秒で左の列から上の段へ動く。途中で少しふくらんだ道を通る'], ['書く', '題を0.4秒、詩を右の行から1行0.8秒ずつ。チョークの先が、いま書いている所を追う']],
+  reduce:'国語の詩が書き上がった1枚で止めます。札を押すと、動きなしで黒板が入れかわります。',
+  prompt:`学校の黒板を使った、学習の画面を作ってください。理科の横書きの板書が消され、残った4字「水・雲・雨・川」から、国語の縦書きの詩が始まります。HTML・CSS・Canvas だけで作ります。
+・主役：4つの漢字「水・雲・雨・川」。理科でも国語でも、同じ字を消さずに使い回す。
+・理科の板書（横書き）：左の上に題「水のめぐり」（黄・40px・下線つき）。左の列に4字を76pxで縦に並べ、その右に説明を25pxで2行ずつ書く。右半分に、海から水蒸気がのぼり、雲になり、雨になり、川になって海へもどる線の図を描く。
+・国語の板書（縦書き）：4字を104pxで上の段に、右から左へ並べる。それぞれの下に詩を37pxで縦に書く。「水は だまって／のぼる」「雲は ゆっくり／まよう」「雨は いっせいに／話しだす」「川は そのつづきを／海まで話す」。続きの言葉は、左の行へ移して下げる。右の端に題「めぐる」、左の端に「四年二組」。
+・見た目：黒板は緑 #1f4f3f で、ふいたあとの白いむらを入れる。チョークは白 #f4f3ea・黄 #f6e27a・桃 #f5a9b0・水色 #a9d8ea。書体は教科書体。字の中に小さな穴と筋を入れてかすれさせ、1字ずつ少し傾ける。下の端に木の粉受けとチョーク。
+・動き1（2.6秒から約2秒）：青い黒板消しが、4字の列をよけて左右に往復し、ほかの字と図を消す。消えた字は5%だけうすく残す。
+・動き2：4字が、水から順に0.2秒ずつ遅れて、左の列から上の段へ0.95秒で移り、大きくなる。
+・動き3：題、詩の順に、右の行から1行0.8秒で上から下へ書く。書いている所にチョークの先を見せる。
+・操作：粉受けの上の札「3時間目 理科」「4時間目 国語」で切りかえる。もどる時も、消す・移る・書くの順にする。
+・スマホ：理科は図を下に置く。国語は1つの漢字の下に、詩を1行で縦に書く。
+・字は絵で描き、同じ内容を読み上げ用の文でも置く。札は本物の button と aria-pressed。動きを減らす設定では、国語の画面で止める。
+・入れない物：光る文字、黒板の外の教室の絵、実在の詩の引用。`,
+  code:`/* 同じ4つの字を、2つの並べ方で置く */
+.黒板 { display:grid; }
+.理科 { writing-mode:horizontal-tb; }          /* 字は左の列、説明は右へのびる */
+.国語 { writing-mode:vertical-rl; }            /* 字は上の段、詩は下へのびる */
+// 移る前と後の場所を測り、差の分だけ動かす（どの字がどこへ行ったか、目で追える）
+const 前 = 字.getBoundingClientRect(); 黒板.className = '国語'; const 後 = 字.getBoundingClientRect();
+字.animate([
+  { transform:\`translate(\${前.x - 後.x}px, \${前.y - 後.y}px) scale(\${前.width / 後.width})\` },
+  { transform:'none' },
+], { duration:950, delay:番号 * 200, easing:'cubic-bezier(.65, 0, .35, 1)', fill:'backwards' });`,
+});
+
 const pick = (...k) => k.filter(x => IT[x]).map(x => IT[x]);
 TABS.push({ id:'layout', label:'並びと組みかえ', icon:'▦',
   intro:'同じ物の<b>並べ方だけを変えて、画面の意味を変える</b>見本です。変わる前と変わった後の両方が1枚の絵になり、間の動きで「どれがどこへ行ったか」を見せます。頼むときは「何を残すか」「何が場所をゆずるか」「並びが変わると何が分かるか」を言葉にします。どの見本も、少し待つと自分で変わり、ボタンでも変えられます。店や人の名前・日付・数字は、すべて架空です。',
