@@ -369,7 +369,8 @@
   .mx-x-read-happyo .zen{ gap:4px; }
   .mx-x-read-happyo .tome{ padding:4px 2px !important; white-space:nowrap; }
   .mx-x-read-happyo h3{ grid-area:dai; position:static; }
-  .mx-x-read-happyo .so .tsugi{ min-height:64px; padding:4px; font-size:20px; }
+  .mx-x-read-happyo .so .tsugi{ min-height:64px; padding:4px; }
+  .mx-x-read-happyo.has-type .so .tsugi{ font-size:min(20px, 6.4cqw); }
   .mx-x-read-happyo .toki{ display:contents; }
   .mx-x-read-happyo .nokori{ align-self:start; }
   .mx-x-read-happyo .zen{ align-self:end; }
@@ -496,7 +497,9 @@
 @container (max-width:599px){
   .mx-x-read-shio header{ left:44px; right:12px; top:16px; width:auto; }
   .mx-x-read-shio .iki, .mx-x-read-shio .i0, .mx-x-read-shio .i1, .mx-x-read-shio .i4{ left:40px; width:50cqw; }
-  .mx-x-read-shio .i4{ width:44cqw; }
+  .mx-x-read-shio .i3{ width:46cqw; }
+  .mx-x-read-shio .i4{ width:41cqw; }
+  .mx-x-read-shio .iki h5{ white-space:nowrap; }
   .mx-x-read-shio .i4 .itsu{ white-space:normal; width:7em; }
   .mx-x-read-shio .sou input{ min-height:44px; width:calc(100% - 44px); }
   .mx-x-read-shio .mizu{ left:5px; }
@@ -531,6 +534,9 @@
   .mx-x-read-shio .me text{ font-size:11px; }
 }
 @container (max-width:279px){
+  .mx-x-read-shio .sou{ gap:0 6px; padding:8px 6px 2px; }
+  .mx-x-read-tana .mawasu button.hajime{ white-space:normal; word-break:auto-phrase; line-height:1.4; }
+  .mx-x-read-shio :is(.i2, .i3) .itsu{ white-space:normal; width:7em; }
   .mx-x-read-shio .err{ box-sizing:border-box; width:calc(100cqw - 136px); }
   .mx-x-read-shio .err span{ white-space:normal; word-break:auto-phrase; }
 }
