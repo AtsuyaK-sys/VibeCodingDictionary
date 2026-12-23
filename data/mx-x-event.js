@@ -64,7 +64,8 @@ function sai(S){
 
   /* どの戸が、どこに立つか。先に開けた戸が、敷居の場所を取る */
   function plan(){
-    const P = {}, ok = []; D.on.forEach((i) => {
+    const P = {}, ok = []; if (!S.has('move')){ D.on.forEach((i) => { P[i] = { m:KAI[i].s, side:0 }; }); return P; }
+    D.on.forEach((i) => {
       const a = KAI[i], hit = ok.filter((j) => over(a, KAI[j])); if (!hit.length){ ok.push(i); P[i] = { m:a.s, side:0 }; return; }
       const b = KAI[hit[0]], side = center(a) >= center(b) ? 1 : -1, m = side > 0 ? b.e + ARUKU : b.s - ARUKU - (a.e - a.s), fits = hit.length === 1 && m >= 0 && m + a.e - a.s <= 300 && !ok.some((j) => j !== hit[0] && m < KAI[j].e && KAI[j].s < m + a.e - a.s);
       P[i] = fits ? { m, side, hit:hit[0] } : { m:a.s, side:0, up:true, hit:hit[0] };
@@ -111,9 +112,9 @@ function sai(S){
   function swap(i, j){ D.on = D.on.filter((q) => q !== i); open(j); }
   S.on('.to input', 'change', (e) => { const i = +e.target.value; e.target.checked ? open(i) : drop(i); });
   const check = () => { const c = clash(), t = !D.on.length ? 'まだ、戸が1つも開いていません。見たい出し物の戸を、1つ開けてください。' : c ? 'かさなりが残っています。替えるか、やめる方を決めてください。' : ''; err.textContent = t; err.hidden = !t; return !t; };
-  S.on('form', 'submit', (e) => { e.preventDefault(); if (S.has('done') && !check()){ (D.on.length ? butsu.querySelector('button') : cks[0]).focus({ preventScroll:!!D.on.length }); return; } D.sent = true; paint(); ato.focus({ preventScroll:true }); });
+  S.on('form', 'submit', (e) => { e.preventDefault(); if (!S.has('done')) return; if (!check()){ (D.on.length ? butsu.querySelector('button') : cks[0]).focus({ preventScroll:!!D.on.length }); return; } D.sent = true; paint(); ato.focus({ preventScroll:true }); });
   S.on('.back', 'click', () => { D.sent = false; paint(); go.focus({ preventScroll:true }); });
-  S.onStep(() => { err.hidden = true; });
+  S.onStep(() => { err.hidden = true; if (!S.has('done')) D.sent = false; stand(); paint(); });
   S.set = (L, neu) => { D.sent = false; err.hidden = true; D.on = L.filter((i) => i !== neu); stand(); if (neu != null) D.on.push(neu); stand(neu); paint(); };
   S.bump = () => S.set([0, 1, 7], 7);
   S.empty = () => { S.set([]); check(); };
@@ -122,6 +123,126 @@ function sai(S){
 }
 IT.sai = XS.item({ cls:'mx-x-event-sai', name:'文化祭の時間割：開けた戸が、床の敷居で1列にならぶ', en:'School Festival Route', tags:['時間割'], desc:'…', html:saiHTML, build:sai,
   steps:[['frame'], ['type'], ['color'], ['art'], ['move', { at:'.shiki', show:(S) => S.bump() }], ['done', {}]].map(([id, o]) => ({ id, now:'…', ask:'…', ...o })), fixes:[], recipe:[], prompt:'…', code:'' });
+
+/* ---------- 手回しラジオ ---------- 製品をまん中に大きく。画面いっぱいの目盛りが、周波数を選ぶ所で、案内の目次にもなる */
+const F0 = 76, F1 = 95;
+const KYOKU = [   // 周波数, 名前, 流れてくる話, 波の長さ
+  [78, 'まわす', '1分まわすと、30分鳴ります。電池もコンセントも、いりません。', 150],
+  [82.5, 'きく', '直径57ミリの丸いスピーカーです。人の声が、いちばん前に出る音にしました。', 104],
+  [87, 'もつ', '重さは380グラム。取っ手をたおすと、そのまま机の上の台になります。', 72],
+  [91.5, 'とどく', '予約した時の周波数に、針を合わせてお届けします。箱から出して、まわすだけです。', 50],
+];
+const HAKO = [   // 色の名前, 本体, 前の板, 画面の地, 目盛りの針
+  ['みずいろ', '#7ba3b0', '#f3ebdb', '#a9c4cc', '#bf3417'],
+  ['ミルク', '#efe5d2', '#fbf6ea', '#e6dac3', '#bf3417'],
+  ['れんが', '#b0543c', '#fff0da', '#d2a08d', '#1d2b31'],
+];
+// 線1本でかく数字（幅60・高さ100）。円と直線だけ
+const JI = { 0:'M30 2A28 28 0 0 1 58 30V70A28 28 0 0 1 2 70V30A28 28 0 0 1 30 2Z', 1:'M14 18L34 2V98', 2:'M3 30A27 27 0 1 1 51 47L4 98H58', 3:'M6 2H54L28 38A30 30 0 1 1 2 80', 4:'M44 98V2L2 70H60', 5:'M53 2H13L8 42A30 30 0 1 1 3 84', 6:'M43 2L6 55M30 40A29 29 0 1 1 29.900 40Z', 7:'M3 2H57L22 98', 8:'M30 2A21.500 21.500 0 1 1 29.900 2ZM30 45A26.500 26.500 0 1 1 29.900 45Z', 9:'M17 98L54 45M30 60A29 29 0 1 1 30.100 60Z', '.':'M4 97.900V98', ',':'M8 94L2 110' };
+const suuji = (t) => { let x = 0; const d = [...String(t)].map((c) => { const w = c === '.' || c === ',' ? 10 : 60, s = `<path transform="translate(${x} 0)" d="${JI[c]}"/>`; x += w + 17; return s; }).join(''); return `<svg class="su" viewBox="-3 -3 ${x - 11} 116" aria-hidden="true">${d}</svg>`; };
+
+const radioHTML = `
+  <header data-box><p class="na">手回しラジオ<b>ひとまき</b></p><p class="hi">2027年9月1日（水）発売</p></header>
+  <form novalidate>
+  <div class="butai">
+    <h3><span>まわした分だけ、</span><span>鳴る。</span></h3>
+    <svg class="nami" aria-hidden="true"><path/></svg>
+    <div class="e"><div class="rippo"></div><i data-pic="ななめ前から見たラジオ"></i></div>
+    <fieldset class="iro" data-box><legend>色をえらぶ</legend>${HAKO.map(([n, c], i) => `<label><input type="radio" name="ID-c" value="${i}"><i style="--c:${c}"></i><span>${n}</span></label>`).join('')}</fieldset>
+    <div class="te"><button type="button" class="mawasu">ハンドルをまわす</button><button type="button" class="oto" aria-pressed="false"><output>音を出す</output></button><p class="nokori"><output></output></p></div>
+  </div>
+    <div class="obi" data-box>
+      <label for="ID-f" class="sr-only">周波数を合わせる</label>
+      <div class="me"><svg aria-hidden="true"></svg><input type="range" id="ID-f" min="${F0}" max="${F1}" step="0.1"><i class="hari" aria-hidden="true"></i></div>
+      <div class="kyoku" role="group" aria-label="放送を選ぶ">${KYOKU.map(([f, n], i) => `<button type="button" value="${i}" style="--x:${((f - F0) / (F1 - F0) * 100).toFixed(3)}%"><small>${f.toFixed(1)}</small>${n}</button>`).join('')}</div>
+    </div>
+    <div class="shita">
+      <div class="hanashi"><p class="f"><output><b></b></output><small>MHz</small></p><p class="t"><output></output></p></div>
+      <div class="yoyaku" data-box>
+        <div class="mae"><p class="nedan"><output><b>14,300円</b></output><small>（税込）</small></p>
+          <p class="nam"><label for="ID-n">お名前</label><input type="text" id="ID-n" autocomplete="name" aria-describedby="ID-e"></p>
+          <p class="err" id="ID-e" hidden>お名前が、まだです。箱にはる送り状に書きます。</p>
+          <button type="submit" class="go"><output></output></button></div>
+        <div class="ato" hidden tabindex="-1"><p class="uke">予約を受け付けました。</p><p class="uti"></p><button type="button" class="back">内容を変える</button></div>
+      </div>
+    </div>
+  </form>
+  <footer><p>商品も放送も、架空です。実際の放送局ではありません。</p></footer>`;
+
+function radio(S){
+  const { $, $$, w, nar, data } = S, D = Object.assign(data, { f:data.f || 82.5, c:data.c || 0, name:data.name || '' }), u = 'r' + (++uid); ids(S.root, u);
+  const st = { ang:0, wait:0, ju:0, hari:0, t:0, body:null }, inp = $('.me input'), pct = (f) => (f - F0) / (F1 - F0), er = $('.err'), nm = $('.nam input'), path = $('.nami path'), H = $('.e').clientHeight;
+  const near = () => KYOKU.map((k, i) => [abs(k[0] - D.f), i]).sort((a, b) => a[0] - b[0])[0], clear = () => Math.exp(-((near()[0] / .28) ** 2));   // 1 = 放送がはっきり聞こえる、0 = 雑音だけ
+  /* 目盛り */
+  { const W = $('.me').clientWidth, sv = $('.me svg'); sv.setAttribute('viewBox', `0 0 ${W} 60`); let d = '', b = '', t = ''; for (let i = 0; i <= (F1 - F0) * 2; i++){ const x = (i / 2 / (F1 - F0) * W), big = i % 8 === 0; if (big) { b += `M${x.toFixed(1)} 0V34`; t += `<text x="${x < 9 ? 0 : x.toFixed(1)}" y="54"${x < 9 ? ' style="text-anchor:start"' : ''}>${F0 + i / 2}</text>`; } else d += `M${x.toFixed(1)} 0V${i % 2 ? 11 : 20}`; } sv.innerHTML = `<path d="${d}"/><path d="${b}"/>${t}`; }
+  /* 本体（立体）。色・針・ハンドルの向きは st から読むだけ */
+  const off = MX.view3($('.rippo'), (G) => {
+    const { T } = G, M = (c, a = .5, m = 0, x) => G.mat(c, a, m, x), BW = 3.7, BH = 2.15, BD = .95, Z = BD / 2;
+    const body = st.body = new T.MeshStandardMaterial({ color:HAKO[D.c][1], roughness:.62 }), plate = st.plate = new T.MeshStandardMaterial({ color:HAKO[D.c][2], roughness:.55 }), ko = G.group();
+    G.add(new G.G.RBox(BW, BH, BD, 8, .24), body, ko);
+    const rr = (a, b, r) => { const s = new T.Shape(), x = a / 2, y = b / 2; s.moveTo(-x + r, -y); s.lineTo(x - r, -y); s.absarc(x - r, -y + r, r, -PI / 2, 0); s.lineTo(x, y - r); s.absarc(x - r, y - r, r, 0, PI / 2); s.lineTo(-x + r, y); s.absarc(-x + r, y - r, r, PI / 2, PI); s.lineTo(-x, -y + r); s.absarc(-x + r, -y + r, r, PI, PI * 1.5); return s; };
+    // 前の板：丸い穴を、円の形にあけた1枚の板。奥に、暗いスピーカー
+    const s = rr(3.28, 1.73, .1), R = .7, SX = -.78, g = nar ? .125 : .105; for (let i = -9; i <= 9; i++) for (let j = -9; j <= 9; j++){ const x = i * g, y = j * g; if (Math.hypot(x, y) < R){ const h = new T.Path(); h.absarc(SX + x, y, g * .3, 0, PI * 2, true); s.holes.push(h); } }
+    const win = new T.Path(), wx = .87, wy = .4, ww = 1.24, wh = .56; win.moveTo(wx - ww / 2, wy - wh / 2); win.lineTo(wx - ww / 2, wy + wh / 2); win.lineTo(wx + ww / 2, wy + wh / 2); win.lineTo(wx + ww / 2, wy - wh / 2); win.closePath(); s.holes.push(win);
+    const dark = G.add(new T.ShapeGeometry(rr(3.31, 1.76, .115)), M('#26343a', .9), ko); dark.position.z = Z + .002; dark.castShadow = false;
+    const pl = G.add(new T.ExtrudeGeometry(s, { depth:.05, bevelEnabled:false, curveSegments:10 }), plate, ko); pl.position.z = Z + .012;
+    // 目盛りの窓と針
+    const cv = document.createElement('canvas'); cv.width = 992; cv.height = 448; { const c = cv.getContext('2d'); c.fillStyle = '#fbf7ec'; c.fillRect(0, 0, 992, 448); c.strokeStyle = '#1d2b31'; c.fillStyle = '#1d2b31'; c.lineWidth = 8; c.font = '500 84px "Yu Gothic","Hiragino Sans",sans-serif'; c.textAlign = 'center'; for (let i = 0; i <= 19; i++){ const x = 70 + i / 19 * 852, b = i % 4 === 0; c.beginPath(); c.moveTo(x, 70); c.lineTo(x, b ? 205 : 140); c.stroke(); if (b) c.fillText(F0 + i, x, 300); } c.font = '500 50px "Yu Gothic","Hiragino Sans",sans-serif'; c.fillText('MHz', 860, 400); }
+    const tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8; const face = G.add(new T.PlaneGeometry(ww, wh), new T.MeshBasicMaterial({ map:tx, toneMapped:false }), ko); face.position.set(wx, wy, Z + .014); face.castShadow = false;
+    const hari = G.add(new T.BoxGeometry(.018, wh - .06, .012), M('#bf3417', .5), ko); hari.position.set(wx, wy, Z + .04);
+    const gl = G.add(new T.PlaneGeometry(ww, wh), new T.MeshPhysicalMaterial({ color:'#ffffff', transparent:true, opacity:.05, roughness:.06 }), ko); gl.position.set(wx, wy, Z + .064); gl.castShadow = false;
+    // つまみ：針といっしょに回る
+    const knob = G.group(ko); knob.position.set(wx + .27, -.42, Z + .06); { const a = G.cyl(.3, .2, body, 64, knob); a.rotation.x = PI / 2; a.position.z = .1; const b = G.add(new T.TorusGeometry(.3, .018, 12, 64), M('#26343a', .5), knob); b.position.z = 0; const c = G.box3(.03, .17, .02, M('#fbf7ec', .5), 0, knob); c.position.set(0, .18, .2); }
+    for (const [i, c] of [[0, '#bf3417'], [1, '#26343a']]){ const a = G.cyl(.045, .04, M(c, .4), 32, ko); a.rotation.x = PI / 2; a.position.set(wx - .42 + i * .2, -.42, Z + .07); }
+    // 取っ手（1本の管）と、アンテナ
+    const P = (x, y) => new T.Vector3(x, y, 0), metal = M('#c9ced0', .28, .9), hc = new T.CurvePath(), hy = BH / 2, q = .34; hc.add(new T.LineCurve3(P(-1.45, hy - .1), P(-1.45, hy + .3))); hc.add(new T.QuadraticBezierCurve3(P(-1.45, hy + .3), P(-1.45, hy + .3 + q), P(-1.45 + q, hy + .3 + q))); hc.add(new T.LineCurve3(P(-1.45 + q, hy + .3 + q), P(1.45 - q, hy + .3 + q))); hc.add(new T.QuadraticBezierCurve3(P(1.45 - q, hy + .3 + q), P(1.45, hy + .3 + q), P(1.45, hy + .3))); hc.add(new T.LineCurve3(P(1.45, hy + .3), P(1.45, hy - .1)));
+    G.add(new T.TubeGeometry(hc, 160, .045, 16), metal, ko); { const a = G.cyl(.085, 1.5, plate, 32, ko); a.rotation.z = PI / 2; a.position.y = hy + .3 + q; }
+    const an = G.group(ko); an.position.set(1.5, hy - .05, -.32); an.rotation.z = nar ? -.3 : -.5; [[.034, 1, .5], [.024, .9, 1.4], [.015, .8, 2.2]].forEach(([r, l, y]) => { const a = G.cyl(r, l, metal, 16, an); a.position.y = y * (nar ? .7 : 1); a.scale.y = nar ? .7 : 1; }); G.add(new T.SphereGeometry(.045, 20, 16), metal, an).position.y = nar ? 1.83 : 2.62;
+    // ハンドル：右の横腹で回る
+    const cr = G.group(ko); cr.position.set(BW / 2, .1, 0); { const a = G.cyl(.2, .1, M('#26343a', .5), 48, cr); a.rotation.z = PI / 2; a.position.x = .03; const b = G.cyl(.11, .2, metal, 32, cr); b.rotation.z = PI / 2; b.position.x = .12; const c = G.box3(.07, .86, .17, metal, .03, cr); c.position.set(.2, .36, 0); const d = G.cyl(.115, .46, plate, 40, cr); d.rotation.z = PI / 2; d.position.set(.46, .72, 0); const e = G.cyl(.05, .56, metal, 24, cr); e.rotation.z = PI / 2; e.position.set(.44, .72, 0); }
+    ko.rotation.y = -.36; ko.position.y = BH / 2; const c0 = new T.Color(), c1 = new T.Color(); st.g = G;
+    G.frame = (dt) => { cr.rotation.x = st.ang; hari.position.x = wx - ww / 2 + ww * (70 + st.hari * 852) / 992; knob.rotation.z = -st.hari * 4.6 + 2.3; const k = S.has('move') && !S.still ? 1 - Math.exp(-dt * 9) : 1; body.color.lerp(c0.set(HAKO[D.c][1]), k); plate.color.lerp(c1.set(HAKO[D.c][2]), k); };
+  }, { cam:nar ? [0, 2.5, 13.4] : [0, 2.7, 11.4], target:nar ? [.1, 1.4, 0] : [.2, 1.52, 0], fov:nar ? 21 : 22, fit:nar ? 1.02 : 1.35, env:.62, sun:2.3, sunAt:[3.2, 8, 6], shadow:4, floor:.2, orbit:false, label:'手回しラジオ。前に丸い穴のスピーカーと目盛りの窓、右の横にハンドルが付いている' });
+  S.offs.push(off);
+  const redraw = () => { if (S.still) for (const m of MX._live) if (m.adv && m.box !== S.root && S.root.contains(m.box)) m.adv(1 / 60); };   // 動きを減らす設定では、変わった時に1回だけ描く
+
+  /* 音の波：ラジオから左右へ、画面のはしまで出ていく。放送が合えばきれいな波、合わないと雑音のぎざぎざ */
+  const cy = () => H * .6; const ny = () => $('.nami').style.setProperty('--ny', $('.e').offsetTop + 'px');
+  function wave(){ const A = min(1, st.ju * 1.6) * (nar ? 20 : 40), q = clear(), L = KYOKU[near()[1]][3] * (nar ? .6 : 1), y0 = cy(), step = nar ? 2 : 3; let d = ''; for (let x = 0; x <= w; x += step){ const r = abs(x - w / 2), ph = r - st.t * 190, clean = sin(ph / L * PI * 2) * (.72 + .28 * sin(ph / L * PI * .5)), noise = MX.noise(ph * .19, 3) * 1.1 + MX.noise(ph * .47, 9) * .5; d += (x ? 'L' : 'M') + x + ' ' + (y0 + A * (clean * q + noise * (1 - q) * .75)).toFixed(1); } path.setAttribute('d', d); }
+  const sh = S.spring({ x:0, hz:1.7, z:.42 }, (v) => { st.hari = v; });
+  const aim = () => sh.to(st.ju > .02 ? pct(D.f) : 0);
+  let said = -1; const nokori = () => { const n = Math.ceil(st.ju * 30); if (n !== said){ said = n; $('.nokori output').textContent = n ? `あと${n}分、鳴ります` : 'まわすと、鳴ります'; } };
+  S.loop((dt) => { let ch = false; if (st.wait > 0){ const v = min(11, 2 + st.wait * 5), a = min(st.wait, v * dt); st.ang -= a; st.wait -= a; st.ju = min(1, st.ju + a / (PI * 2) * .17); ch = true; aim(); } else if (st.ju > 0){ st.ju = max(0, st.ju - dt / 24); ch = true; if (!st.ju) aim(); }
+    if (ch){ if (S.has('move')) st.t += dt; wave(); nokori(); tune(); } });
+  // 1回押すと2周。押すほど、たまる
+  S.turn = (n = 2) => { if (S.has('move') && !S.still) st.wait = min(PI * 2 * 7, st.wait + PI * 2 * n); else { st.ju = min(1, st.ju + n * .17); aim(); wave(); nokori(); tune(); redraw(); } };
+
+  /* 音：押した時だけ。最初は小さく */
+  let ac = null, out = null, nz = null, clk = 0; const NOTE = [[0, 4, 7, 12, 7, 4], [0, 7, 9, 12, 9, 7], [0, 2, 4, 7, 4, 2], [12, 9, 7, 4, 7, 9]];
+  const tune = () => { if (!ac) return; const t = ac.currentTime, on = D.oto ? min(1, st.ju * 4) : 0; out.gain.setTargetAtTime(on * .16, t, .05); nz.gain.setTargetAtTime((1 - clear()) * .22, t, .04); };
+  function beat(){ if (!ac || !D.oto || st.ju <= 0) return; const i = near()[1], q = clear(), t = ac.currentTime + .02, o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = 262 * 2 ** (NOTE[i][clk++ % 6] / 12); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.55 * q, t + .02); g.gain.exponentialRampToValueAtTime(.0008, t + .5); o.connect(g).connect(out); o.start(t); o.stop(t + .55); }
+  const sound = (on) => { D.oto = on; $('.oto').setAttribute('aria-pressed', String(on)); $('.oto output').textContent = on ? '音を止める' : '音を出す'; if (on && !ac){ ac = new AudioContext(); out = ac.createGain(); out.gain.value = 0; out.connect(ac.destination); const b = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), c = b.getChannelData(0); for (let i = 0; i < c.length; i++) c[i] = Math.random() * 2 - 1; const s = ac.createBufferSource(), f = ac.createBiquadFilter(); s.buffer = b; s.loop = true; f.type = 'bandpass'; f.frequency.value = 1800; nz = ac.createGain(); nz.gain.value = 0; s.connect(f).connect(nz).connect(out); s.start(); const iv = setInterval(beat, 290); S.offs.push(() => { clearInterval(iv); ac.close(); ac = null; }); } if (on && ac.state === 'suspended') ac.resume(); tune(); };
+  S.on('.oto', 'click', () => { sound(!D.oto); if (D.oto && st.ju < .1) S.turn(); });
+
+  /* 画面の書きかえ */
+  function paint(){
+    ny(); const [d, i] = near(), k = KYOKU[i], on = d < .25, fs = D.f.toFixed(1); inp.value = D.f; inp.setAttribute('aria-valuetext', `${fs}メガヘルツ。${on ? k[1] + 'の放送' : '雑音'}`);
+    S.root.style.setProperty('--f', pct(D.f) * 100 + '%'); $('.f output').innerHTML = `<b>${fs}</b>${suuji(fs)}`; $('.t output').textContent = on ? k[2] : `ザー……。いちばん近い放送は、${k[0] > D.f ? '右' : '左'}の${k[0].toFixed(1)}です。`;
+    $$('.kyoku button').forEach((b, j) => b.setAttribute('aria-pressed', String(on && j === i))); $$('.iro input').forEach((x) => { x.checked = +x.value === D.c; x.disabled = !!D.sent; }); S.root.style.setProperty('--ji', HAKO[D.c][3]); S.root.style.setProperty('--hon', HAKO[D.c][1]); S.root.style.setProperty('--shu', HAKO[D.c][4]);
+    $('.go output').textContent = `${HAKO[D.c][0]}・${fs}で予約する`; $('.mae').hidden = !!D.sent; $('.ato').hidden = !D.sent; $('.uti').textContent = `${D.name.trim()}様。${HAKO[D.c][0]}の「ひとまき」を、${fs}MHzに合わせて、9月1日（水）にお届けします。`; $('.nedan output').innerHTML = `<b>14,300円</b>${suuji('14,300')}<i>円</i>`;
+    aim(); wave(); tune(); redraw();
+  }
+  let sayT = 0; const go = (f, talk) => { D.f = round(f * 10) / 10; paint(); if (talk){ clearTimeout(sayT); sayT = setTimeout(() => S.say($('.t output').textContent), 500); } }; S.go = go;
+  S.on(inp, 'input', () => go(+inp.value, true)); S.on('.kyoku button', 'click', (e) => { if (st.ju < .05) S.turn(); go(KYOKU[+e.currentTarget.value][0], true); }); S.on('.mawasu', 'click', () => { S.turn(); S.say('まわしました。' + $('.t output').textContent); });
+  S.on('.iro input', 'change', (e) => { D.c = +e.target.value; paint(); }); S.color = (c) => { D.c = c; paint(); };
+  nm.value = D.name; const err = (on) => { er.hidden = !on; nm.setAttribute('aria-invalid', String(on)); }; S.on(nm, 'input', () => { D.name = nm.value; if (nm.value.trim()) err(false); });
+  S.on('form', 'submit', (e) => { e.preventDefault(); if (!S.has('done')) return; if (!D.name.trim()){ err(true); nm.focus(); return; } D.sent = true; paint(); $('.ato').focus({ preventScroll:true }); });
+  S.on('.back', 'click', () => { D.sent = false; paint(); nm.focus({ preventScroll:true }); });
+  S.check = () => { D.sent = false; D.name = nm.value = ''; paint(); err(true); };
+  S.onStep(() => { err(false); if (!S.has('done')) D.sent = false; paint(); }); nokori(); paint();
+}
+IT.radio = XS.item({ cls:'mx-x-event-radio', name:'手回しラジオの新発売：ハンドルをまわすと、針が起きて、音の波が画面のはしまで出ていく', en:'Hand-Crank Radio Launch', tags:['新商品'], desc:'…', html:radioHTML, build:radio,
+  steps:[['frame'], ['type'], ['color'], ['art'], ['move', { at:'.te', show:(S) => S.turn(4) }], ['done', {}]].map(([id, o]) => ({ id, now:'…', ask:'…', ...o })), fixes:[], recipe:[], prompt:'…', code:'' });
 
 const pick = (...k) => k.filter((x) => IT[x]).map((x) => IT[x]);
 TABS.push(XS.tab({ id:'event', label:'催しと告知', icon:'※',
