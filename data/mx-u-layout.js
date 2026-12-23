@@ -407,11 +407,13 @@ Object.assign(IT.bento, {
 
 /* ---------- 折りたたみ新聞 ---------- 紙面は3枚の本物の面。右の1面から左へ開く。下の絵は3面を通して1本につながっている */
 const PRESS = { body:['道を広げる工事で、駅舎は取りこわされる予定だった。「どかせばいい」。3年前、駅前のパン屋のひと言が始まりだ。', '床下に鉄のはりを入れ、24台のジャッキで持ち上げる。重さは62トン。1分に16センチ、歩くよりずっとおそい。', '正午、駅舎は新しい土台に下りた。改札の時計は止まらずに、12時を指していた。'] };
+// 駅舎は、矢印と「48m」の下を通れる高さにする
+const pressSt = (x) => `translate(${x.toFixed(1)} 0) translate(100 116) scale(.82) translate(-100 -116)`;
 const pressArt = (u) => { let s = ''; const I = '#1b1918', R = '#d8391f'; for (let x = -10; x < 880; x += 17) s += `<path d="M${x} 126h9v5h-9z" fill="${I}"/>`; let win = ''; for (const x of [18, 46, 128, 156]) win += `<path d="M${x} 56h22v26h-22z" fill="#dedacd"/><path d="M${x + 11} 56v26M${x} 69h22" stroke="${I}" stroke-width="2"/>`; let bd = ''; for (let y = 88; y < 104; y += 5) bd += `<path d="M10 ${y}H190" stroke="#dedacd" stroke-width="1" opacity=".5"/>`;
-  return `<svg viewBox="0 0 870 140" aria-hidden="true"><defs><pattern id="${u}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="2.5" cy="2.5" r="1.25" fill="${I}"/></pattern></defs><g class="far"><path d="M0 116V-20C50 -44 84 -96 128 -84C176 -70 196 -24 250 -30C318 -40 350 -128 408 -118C462 -108 480 -40 540 -34C610 -28 640 -98 700 -92C760 -84 800 -36 870 -52V116Z" fill="url(#${u})" opacity=".3"/><circle cx="592" cy="-68" r="27" fill="${R}"/><path d="M40 -140H190M80 -128H236M640 -150H800M690 -138H846" stroke="${I}" stroke-width="5" opacity=".55"/></g>
+  return `<svg viewBox="0 0 870 140" aria-hidden="true"><defs><pattern id="${u}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="2.5" cy="2.5" r="1.25" fill="${I}"/></pattern></defs><g class="far"><path d="M0 116V-20C50 -44 84 -96 128 -84C176 -70 196 -24 250 -30C318 -40 350 -128 408 -118C462 -108 480 -40 540 -34C610 -28 640 -98 700 -92C760 -84 800 -36 870 -52V116Z" fill="url(#${u})" opacity=".3"/><path d="M40 -140H190M80 -128H236M640 -150H800M690 -138H846" stroke="${I}" stroke-width="5" opacity=".55"/></g><circle class="sun" cx="626" cy="40" r="19" fill="${R}"/>
   <path d="M0 116V74C60 40 120 52 176 72C240 30 330 14 420 58C480 40 520 44 566 66C640 22 730 20 790 52C830 40 850 44 870 50V116Z" fill="url(#${u})" opacity=".55"/><path d="M0 120H870M0 125H870" stroke="${I}" stroke-width="2.4"/>${s}
-  <path d="M46 116V54H36L62 24H224L250 54H240V116Z" fill="#dedacd" fill-opacity=".72" stroke="${R}" stroke-width="3" stroke-dasharray="9 6"/><path d="M660 116V54H650L676 24H838L864 54H854V116Z" class="old" fill="none" stroke="${I}" stroke-width="2" stroke-dasharray="3 6"/>
-  <path d="M560 92H318M318 92l15-9M318 92l15 9" stroke="${R}" stroke-width="5" fill="none"/><g class="km"><path d="M392 74h92v36h-92z" fill="#dedacd"/><text x="438" y="103" text-anchor="middle" font-size="34" font-weight="900" fill="${I}">48m</text></g>
+  <path transform="${pressSt(43)}" d="M3 116V54H-7L19 24H181L207 54H197V116Z" fill="#dedacd" fill-opacity=".72" stroke="${R}" stroke-width="3" stroke-dasharray="9 6"/><path transform="${pressSt(657)}" d="M3 116V54H-7L19 24H181L207 54H197V116Z" class="old" fill="none" stroke="${I}" stroke-width="2" stroke-dasharray="3 6"/>
+  <path d="M576 17H286M286 17l14-8M286 17l14 8" stroke="${R}" stroke-width="4.5" fill="none"/><g class="km"><path d="M404 5h68v24h-68z" fill="#dedacd"/><text x="438" y="26" text-anchor="middle" font-size="25" font-weight="900" fill="${I}">48m</text></g>
   <g class="st"><path d="M-4 109H204V116H-4z" fill="${R}"/><path d="M4 48H196V110H4z" fill="${I}"/><path d="M-10 52L18 18H182L210 52Z" fill="${I}"/><path d="M26 24H174M18 33H182M10 42H190" stroke="#dedacd" stroke-width="1.4" opacity=".7"/><path d="M70 50L100 12L130 50Z" fill="${I}" stroke="#dedacd" stroke-width="2.5"/><circle cx="100" cy="37" r="9" fill="#dedacd"/><path d="M100 31V37" stroke="${R}" stroke-width="2.4"/>${win}<path d="M78 62h44v48h-44z" fill="#dedacd"/><path d="M100 62v48M78 80h44" stroke="${I}" stroke-width="2"/>${bd.replace(/M10/g, 'M10').replace(/H190/g, 'H74')}</g></svg>`; };
 IT.news = { name:'たたんだ新聞を開くたび、3秒・30秒・3分の紙面になる', en:'Newspaper That Unfolds in Three Depths', h:580, wide:true, tags:['新聞', '縦書き', '折りたたみ', '立体の動き'],
   desc:'木造の駅舎を、こわさずに48メートル動かした日の新聞。1面だけなら見出し、2面まで開くと何が起きたか、ぜんぶ開くとくわしい話が読めます。どこで止めても、1つの紙面として読み終われます。下の絵は折り目を越えてつながっていて、ぜんぶ開くと、駅舎が線路の上を新しい場所まで動きます。スマホでは、絵を1面の下の帯1本にまとめ、開くたびに引いて見せます。長い記事の入口、特集ページ、報告書のまとめに。',
@@ -442,16 +444,16 @@ IT.news = { name:'たたんだ新聞を開くたび、3秒・30秒・3分の紙�
       hb.style.visibility = b > 91 ? 'hidden' : 'visible'; hc.style.visibility = b > 91 || c > 91 ? 'hidden' : 'visible';
       hb.style.transform = `rotate${AX}(${(SG * b).toFixed(2)}deg)`; hc.style.transform = `rotate${AX}(${(SG * c).toFixed(2)}deg)`; sB.style.opacity = (sin(min(90, b) * PI / 180) * .72).toFixed(3); sC.style.opacity = (sin(min(90, b + c) * PI / 180) * .72).toFixed(3);
       const v = num.v, put = (e, x, y, s) => { e.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${s.toFixed(4)})`; }; put(d3, v[0], v[1], v[2]); put(d0, v[3], v[1], v[2]); put(sec, v[4], v[5], v[6]); put(min_, v[4], v[5], v[6]); d0.style.opacity = ze; const m = S.cur === 2 ? clamp(p / .7 - .5) : 1 - clamp(p / .5); min_.style.opacity = p > 9 ? +(S.cur === 2) : m; sec.style.opacity = p > 9 ? +(S.cur !== 2) : S.cur === 2 ? ze : (1 - m) * abs(cos(PI * num.k));
-      if (nar){ const vw = view.v[0], vh = vw * AH / AW, ls = max(1, .44 * vw / AW); sv.setAttribute('viewBox', `${(870 - vw).toFixed(1)} ${(140 - vh).toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`); km.setAttribute('transform', `translate(438 92) scale(${ls.toFixed(3)}) translate(-438 -92)`); }
+      if (nar){ const vw = view.v[0], vh = vw * AH / AW, ls = max(1, .6 * vw / AW); sv.setAttribute('viewBox', `${(870 - vw).toFixed(1)} ${(140 - vh).toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`); km.setAttribute('transform', `translate(438 28) scale(${ls.toFixed(3)}) translate(-438 -28)`); }
       if (+cap.dataset.s !== S.cur && p > .45) setCap(S.cur); cap.style.opacity = p < .45 ? 1 - clamp(p / .3) : clamp((p - .9) / .4);
       // 駅舎：少し押しては、少し止まる
-      const n = 22, a = trav * n, i = floor(a), k = min(1, (i + ease.inOutSine(a - i)) / n), x = lerp(657, 44, trav >= 1 ? 1 : S.cur === 2 ? k : ease.inOutSine(trav)); for (const e of st) e.setAttribute('transform', `translate(${x.toFixed(1)} 0)`);
+      const n = 22, a = trav * n, i = floor(a), k = min(1, (i + ease.inOutSine(a - i)) / n), x = lerp(657, 44, trav >= 1 ? 1 : S.cur === 2 ? k : ease.inOutSine(trav)); for (const e of st) e.setAttribute('transform', pressSt(x));
     };
   }, { seq:[[2.6, 1], [6.8, 2]], still:18 }); },
 };
 
 Object.assign(IT.news, {
-  recipe:[['画面', '黒い机の上に、幅286px・高さ490pxの紙面を右端から置く。面は3枚で、右の1面から左へ開く'], ['1面', '見出し「駅舎、歩く。」を107pxの明朝で縦に2行。空いた左側に「3秒」を430pxの数字で置く'], ['2面', '縦書きの見出し29pxと、何が起きたかを16.5pxで4行。左の空きに「30秒」を215pxで置く'], ['3面', '縦書きの本文14px、行の高さ1.72倍。開くと机が紙でうまり、「3分」は右下で50pxになる'], ['絵', '3面で1枚の絵。駅舎は1面、48mの矢印は2面、赤い点線の新しい場所は3面にある'], ['色', '新聞紙 #dedacd、墨 #1b1918、朱 #d8391f の3色だけ。空の山は点の集まりで灰色に見せる'], ['開く動き', '2.6秒と6.8秒に、1面ずつ1.5秒で開く。折り目を軸に178度から0度まで回す'], ['折りの影', '面が立っている間は最大72%暗くし、平らになると消す。折り目の近くは、いつも少し暗い'], ['駅舎の動き', 'ぜんぶ開いて少したったら、5秒かけて線路の上を左へ動く。22回に分けて、押しては休む'], ['スマホ', '上から下へ開く。絵は1面の下の帯1本（高さ112px）だけにし、286・580・870の幅へ1.5秒で引く。駅舎は、同じ帯の中を続けて動く']],
+  recipe:[['画面', '黒い机の上に、幅286px・高さ490pxの紙面を右端から置く。面は3枚で、右の1面から左へ開く'], ['1面', '見出し「駅舎、歩く。」を107pxの明朝で縦に2行。空いた左側に「3秒」を430pxの数字で置く'], ['2面', '縦書きの見出し29pxと、何が起きたかを16.5pxで4行。左の空きに「30秒」を215pxで置く'], ['3面', '縦書きの本文14px、行の高さ1.72倍。開くと机が紙でうまり、「3分」は右下で50pxになる'], ['絵', '3面で1枚の絵。駅舎は1面、48mの矢印は2面、赤い点線の新しい場所は3面にある。矢印と「48m」は屋根より上に置き、駅舎はその下を通る。奥に、2重の山、雲の線、朱の太陽'], ['色', '新聞紙 #dedacd、墨 #1b1918、朱 #d8391f の3色だけ。空の山は点の集まりで灰色に見せる'], ['開く動き', '2.6秒と6.8秒に、1面ずつ1.5秒で開く。折り目を軸に178度から0度まで回す'], ['折りの影', '面が立っている間は最大72%暗くし、平らになると消す。折り目の近くは、いつも少し暗い'], ['駅舎の動き', 'ぜんぶ開いて少したったら、5秒かけて線路の上を左へ動く。22回に分けて、押しては休む'], ['スマホ', '上から下へ開く。絵は1面の下の帯1本（高さ112px）だけにし、286・580・870の幅へ1.5秒で引く。駅舎は、同じ帯の中を続けて動く']],
   reduce:'ぜんぶ開き、駅舎が新しい場所に着いた1枚で止めます。ボタンを押すと、動きなしで開き方が変わります。',
   prompt:`たたんだ新聞を1面ずつ開くと、読む深さが変わる記事の画面を作ってください。HTML・CSS・JavaScript だけで作ります。
 ・主役：架空の「谷の新聞」。記事は、築96年の木造駅舎を、こわさずに48メートル動かした話。
@@ -459,7 +461,7 @@ Object.assign(IT.news, {
 ・1面だけの時：紙面に見出し「駅舎、歩く。」を太い明朝の縦書き107pxで2行。空いた左側に、朱色の数字「3」を430px、「秒」を170pxで置く。
 ・2面まで開いた時：2面に縦書きの見出し29pxと、何が起きたかを16.5pxで4行。左の空きの数字は「30秒」（215px）に変わる。
 ・ぜんぶ開いた時：3面に縦書きの本文14px（行の高さ1.72倍）。数字は右下の小さな「3分」になる。どこで止めても、1つの画面として完成して見えること。
-・絵：紙面の下132pxは、3面を通した1枚の絵。1面に黒い駅舎、2面に「48m」の左向きの矢印、3面に赤い点線で新しい場所。線路は端から端まで続く。山は点の集まりで灰色に見せる。
+・絵：紙面の下132pxは、3面を通した1枚の絵。1面に黒い駅舎、2面に「48m」の左向きの矢印、3面に赤い点線で新しい場所。矢印と「48m」は駅舎の屋根より上に置き、駅舎が下を通っても隠れないようにする。奥に2重の山と雲の線、1面の左に朱の丸い太陽。線路は端から端まで続く。山は点の集まりで灰色に見せる。
 ・色：新聞紙 #dedacd、墨 #1b1918、朱 #d8391f（机の上の数字は #ee5236）だけ。
 ・動き1：2.6秒と6.8秒に、折り目を軸にして1面ずつ1.5秒で開く（rotateY を 178度から0度へ、perspective は2400px）。立っている面は最大72%暗くする。
 ・動き2：数字の「3」は消さずに、大きさと場所だけを変える。0と単位だけを、同じ速さで消して入れかえる。
@@ -608,7 +610,7 @@ IT.table = { name:'記録表のます目がほどけて、冬の手紙になる'
     S.go = (i) => { p = 0; from.s = snow; const q = plan(i ? A : B, i ? B : A, !!i === nar ? [3, 2, 1, 0] : [0, 1, 2, 3], i), b0 = i ? BASE : .35; WT = q.map(v => v + b0); M.forEach((m, k) => m.go(i ? B[k] : A[k], WT[k], DUR, ease.inOutCubic)); const end = max(...WT) + DUR; T0 = [0, 1, 2, 3].map(r => nar && !i ? end : max(...WT.slice(r * 4, r * 4 + 4)) + DUR + .05); };
     S.say = (i) => { sr.textContent = i ? '手紙の文章にしました。' : '記録の表にしました。'; };
     // 雪は、言葉より先に積もる。表にもどす時は、言葉が動いた後でとける
-    S.tick = (dt) => { p += dt; snow = lerp(from.s, S.cur, ease.inOutSine(clamp((p - (S.cur ? .05 : 1.9)) / 1.5))); M.forEach(m => { m.step(dt); if (nar){ const x = QX(m.k, S.cur), y = QY(m.k, S.cur); for (const n of [0, 2, 3, 4]) m.v[n] = lerp(m.a[n], m.b[n], x); for (const n of [1, 5]) m.v[n] = lerp(m.a[n], m.b[n], y); } else if (m.k < 1 && VT(m.a, m.b, S.cur)) for (const n of [1, 5]) m.v[n] = lerp(m.a[n], m.b[n], DN(m.a, m.b, m.k, S.cur)); }); };
+    S.tick = (dt) => { p += dt; snow = lerp(from.s, S.cur, ease.inOutSine(clamp((p - (S.cur ? .05 : nar ? 2.4 : 1.9)) / 1.5))); M.forEach(m => { m.step(dt); if (nar){ const x = QX(m.k, S.cur), y = QY(m.k, S.cur); for (const n of [0, 2, 3, 4]) m.v[n] = lerp(m.a[n], m.b[n], x); for (const n of [1, 5]) m.v[n] = lerp(m.a[n], m.b[n], y); } else if (m.k < 1 && VT(m.a, m.b, S.cur)) for (const n of [1, 5]) m.v[n] = lerp(m.a[n], m.b[n], DN(m.a, m.b, m.k, S.cur)); }); };
     /* 小屋：丸太は1本ずつ丸みを付け、窓の光は雪にも落ちる。屋根の雪は厚みと、かげの青を持つ */
     const HS = nar ? .6 : 1, HWd = 232, HHt = 440, hut = sheet((HWd + 40) * HS, HHt * HS, max(1.25, dpr), (q) => { q.scale(HS, HS); q.translate(20, 0); const R = rng(77), lin = (y0, y1, ...c) => { const l = q.createLinearGradient(0, y0, 0, y1); c.forEach((v, i) => l.addColorStop(i / (c.length - 1), v)); return l; };
       // 煙突：石積み
@@ -755,7 +757,7 @@ Object.assign(IT.board, {
 ・理科の板書（横書き）：左の上に題「水のめぐり」（黄・40px・下線つき）。左の列に4字を76pxで縦に並べ、その右に説明を25pxで2行ずつ書く。右半分に、海から水蒸気がのぼり、雲になり、雨になり、川になって海へもどる線の図を描く。
 ・国語の板書（縦書き）：4字を104pxで上の段に、右から左へ並べる。それぞれの下に詩を37pxで縦に書く。「水は だまって／のぼる」「雲は ゆっくり／まよう」「雨は いっせいに／話しだす」「川は そのつづきを／海まで話す」。続きの言葉は、左の行へ移して下げる。右の端に題「めぐる」、左の端に「四年二組」。
 ・見た目：黒板は緑 #1f4f3f で、ふいたあとの白いむらを入れる。チョークは白 #f4f3ea・黄 #f6e27a・桃 #f5a9b0・水色 #a9d8ea。書体は教科書体。字の中に小さな穴と筋を入れてかすれさせ、1字ずつ少し傾ける。下の端に木の粉受けとチョーク。
-・動き1（2.6秒から約2秒）：青い黒板消しが、4字の列をよけて左右に往復し、ほかの字と図を消す。消えた字は5%だけうすく残す。
+・動き1（2.6秒から約2秒）：青い黒板消しが、4字の列をよけて左右に往復し、ほかの字と図を消す。消えた字は3%だけうすく残す。
 ・動き2：4字が、水から順に0.2秒ずつ遅れて、左の列から上の段へ0.95秒で移り、大きくなる。
 ・動き3：題、詩の順に、右の行から1行0.8秒で上から下へ書く。書いている所にチョークの先を見せる。
 ・操作：粉受けの上の札「3時間目 理科」「4時間目 国語」で切りかえる。もどる時も、消す・移る・書くの順にする。
