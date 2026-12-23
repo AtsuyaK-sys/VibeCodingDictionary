@@ -152,6 +152,218 @@ function gyoza(S){
 IT.gyoza = XS.item({ cls:'mx-x-read-gyoza', name:'ぎょうざ', en:'Gyoza', tags:['レシピ'], desc:'仮', html:gyozaHTML, build:gyoza,
   steps:[['frame', '骨組み'], ['type', '文字'], ['color', '色'], ['art', '絵'], ['move', '動き'], ['done', '仕上げ']].map(([id]) => ({ id, now:'仮', ask:'仮。仮。', facts:[['仮', '仮']] })), fixes:[], prompt:'仮' });
 
+/* ---------- 本棚 ---------- 画面が1枚の図面。まん中の分解図に、下の部品表から部品を1つずつ入れていく。色は青1色 */
+/* 部品は全部、軸にそろった箱。単位は cm。x 右、y 上、z 手前。[x0, y0, z0, x1, y1, z1]。d = はまる前にいる所（はなれる向きと長さ） */
+const KEY = 'ABCDEFGH';
+const two = (f) => [6, 20].flatMap((z) => f(z));
+const BUHIN = [
+  { n:'左の側板', d:[-13, 0, 0], b:[[0, 0, 0, 2, 88, 25]], yaw:32, t:'穴のある面を内側に向けて、床に立てる。', s:'左の側板は、穴のある面が右を向く板です。' },
+  { n:'底板', d:[13, 0, 0], b:[[2, 4, 1, 58, 6, 25]], yaw:32, t:'左の側板の下に、右から差しこむ。', s:'底板は、はしの木口に、ねじの穴が2つずつある板です。' },
+  { n:'右の側板', d:[24, 0, 0], b:[[58, 0, 0, 60, 88, 25]], yaw:-32, t:'底板の右はしに、右から当てる。', s:'右の側板は、穴のある面が左を向く板です。' },
+  { n:'天板', d:[0, 15, 0], b:[[0, 88, 0, 60, 90, 25]], yaw:32, t:'2枚の側板の上に、のせる。', s:'天板は、いちばん長くて、上の面に穴が4つある板です。' },
+  { n:'ねじ', d:[1, 1, 0], b:two((z) => [[-.8, 4.4, z - .6, 0, 5.6, z + .6], [60, 4.4, z - .6, 60.8, 5.6, z + .6], [.4, 90, z - .6, 1.6, 90.8, z + .6], [58.4, 90, z - .6, 59.6, 90.8, z + .6]]), e:(b) => b[1] > 80 ? [0, 9, 0] : b[0] < 0 ? [-9, 0, 0] : [9, 0, 0], yaw:-38, t:'横から4本、上から4本。全部を軽くしめてから、順に本じめする。', s:'ねじは、頭に溝のある、金物の8本です。' },
+  { n:'背板', d:[0, 0, -24], b:[[2, 6, 0, 58, 88, .8]], yaw:208, t:'うしろへ回り、側板の間に、はめこむ。', s:'背板は、いちばん大きくて、うすい板です。' },
+  { n:'棚受け', d:[1, 0, 0], b:two((z) => [31, 59].flatMap((y) => [[2, y, z - .7, 4, y + 1, z + .7], [56, y, z - .7, 58, y + 1, z + .7]])), e:(b) => b[0] < 30 ? [10, 0, 0] : [-10, 0, 0], yaw:26, t:'内側の穴に、同じ高さで4個ずつ差す。', s:'棚受けは、溝のない、短い8個です。' },
+  { n:'棚板', d:[0, 0, 27], b:[[2.3, 32, 1.2, 57.7, 34, 25], [2.3, 60, 1.2, 57.7, 62, 25]], yaw:26, t:'棚受けの上に、手前からすべらせて入れる。', s:'棚板は、穴のない、2枚組の板です。' },
+];
+const HON = [[6, 3, 27, 14], [6, 9.4, 21, 15], [6, 13, 24, 16], [6, 16, 18, 12], [6, 47, 20, 15], [6, 51.5, 25, 17], [34, 30, 19, 14], [34, 33.6, 22, 16], [34, 38, 17, 13], [34, 41.4, 21, 15], [62, 3, 21, 15], [62, 7.6, 18, 14], [62, 11, 23, 17], [62, 15, 20, 15], [62, 18.4, 16, 12]].map(([y, x, h, d], i) => [x, y, 24 - d, x + [6, 3.2, 2.6, 4, 4, 5, 3.2, 4, 3, 5, 4.2, 3, 3.6, 3, 4.6][i], y + h, 24]);   // 棚の高さ、左のはし、本の高さ、奥行
+const MONO = [['名称', '三段の本棚'], ['寸法', '幅60　奥行25　高さ90cm'], ['道具', 'プラスのねじ回し']];
+
+const tanaHTML = `<div class="zu">
+  <div class="waku" aria-hidden="true"></div>
+  <section class="ima" data-box aria-label="いまの手順" tabindex="-1"><p class="no"><output>1</output><small>／8</small></p><p class="bun"><output></output></p></section>
+  <header class="hyo" data-box><h3>三段の本棚</h3><dl>${MONO.slice(1).map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></header>
+  <div class="e" data-pic="分解図"></div>
+  <div class="mawasu" data-box><button type="button" class="modosu">1つ、もどす</button><label for="ID-y">見る向き</label><input type="range" id="ID-y" min="-60" max="240" step="1"><button type="button" class="hajime">はじめから組む</button></div>
+  <section class="hyou" data-box aria-label="部品表"><h5>部品表</h5><p class="err" hidden role="alert"></p>
+    <ul>${BUHIN.map((p, i) => `<li><button type="button" value="${i}"><b>${KEY[i]}</b><span class="z" data-pic=""></span><span class="n">${p.n}</span><output></output></button></li>`).join('')}</ul></section>
+  <footer><p>架空の本棚です。部品の数と寸法は、図と同じです。</p></footer></div>`;
+
+/* 平行投影。yaw = 見る向き（度。0 が正面、正で右へ回りこむ）、上から22度見おろす */
+function camera(yaw){
+  const a = yaw * PI / 180, f = 22 * PI / 180, c = cos(a), s = sin(a), cf = cos(f), sf = sin(f);
+  return { v:[s * cf, sf, c * cf], p:(x, y, z) => [x * c - z * s, -(y * cf - (x * s + z * c) * sf)] };
+}
+// 箱どうしの前後。軸ごとに見て、離れていれば、見る向きだけで手前が決まる。軸によって答えがちがう時は、重なって見えないので、決めなくてよい
+function behind(A, B, v){ let a = 0, b = 0; for (let i = 0; i < 3; i++){ const s = A[i + 3] <= B[i] + .001 ? v[i] : B[i + 3] <= A[i] + .001 ? -v[i] : 0; if (s > 0) a = 1; if (s < 0) b = 1; } return a - b; }
+function order(L, v){
+  const n = L.length, back = L.map(() => []); for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++){ const k = behind(L[i].b, L[j].b, v); if (k > 0) back[j].push(i); else if (k < 0) back[i].push(j); }
+  const out = [], st = new Array(n).fill(0), go = (i) => { if (st[i]) return; st[i] = 1; back[i].forEach(go); out.push(L[i]); }; for (let i = 0; i < n; i++) go(i); return out;
+}
+// 見える面は3つだけ。向こうを向いた面は描かない
+function faces(b, cam){
+  const [x0, y0, z0, x1, y1, z1] = b, v = cam.v, q = (...L) => 'M' + L.map((p) => P(...cam.p(...p))).join('L') + 'Z', x = v[0] > 0 ? x1 : x0, z = v[2] > 0 ? z1 : z0;
+  return [q([x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]), q([x, y0, z0], [x, y1, z0], [x, y1, z1], [x, y0, z1]), q([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z])];
+}
+// 板に開いた穴（見える面の上だけに、小さな輪で描く）：[部品, 面の軸, 面の向き, 点…]
+const ANA = { 0:[0, 1, two((z) => [31.5, 59.5].map((y) => [2, y, z]))], 2:[0, -1, two((z) => [31.5, 59.5].map((y) => [58, y, z]))], 1:[0, 1, two((z) => [[58, 5, z]])], 3:[1, 1, two((z) => [[1, 90, z], [59, 90, z]])] };
+// ねじと棚受けは、箱でなく、頭と軸で描く。軸は、板に入った分だけ短くなる
+function tubu(b, cam, cls, k, o){
+  const ax = k === 4 && b[1] - o[1] > 80 ? 1 : 0, sg = k === 4 ? (ax ? 1 : b[0] - o[0] < 30 ? -1 : 1) : (b[0] - o[0] < 30 ? 1 : -1), m = [0, 1, 2].map((i) => (b[i] + b[i + 3]) / 2), far = max(...o.map(abs)), at = (t) => { const q = [...m]; q[ax] += t; return cam.p(...q); };
+  if (k === 6){ const L = min(1.6, far), d = `M${P(...at(sg * 1))}L${P(...at(-sg * (1 + L)))}`; return `<g class="${cls} pin"><path class="so" d="${d}"/><path class="na0" d="${d}"/></g>`; }
+  const L = min(4.4, far), [hx, hy] = at(-sg * .3), n = [0, 0, 0], u = [0, 0, 0]; n[ax ? 0 : 1] = .62; u[2] = .62; const c = (q, s) => { const e = [...m]; e[ax] -= sg * .3; return P(...cam.p(e[0] + q[0] * s, e[1] + q[1] * s, e[2] + q[2] * s)); }, ring = Array.from({ length:17 }, (_, i) => { const a = i / 8 * PI, e = [...m]; e[ax] -= sg * .3; e[ax ? 0 : 1] += cos(a) * 1.05; e[2] += sin(a) * 1.05; return P(...cam.p(...e)); }).join('L');
+  const [ex, ey] = at(-sg * L), dx = ex - hx, dy = ey - hy, l = sqrt(dx * dx + dy * dy) || 1, wx = -dy / l * .42, wy = dx / l * .42; let yama = ''; for (let t = 1; t < L; t += .7){ const x = hx + dx * t / L, y = hy + dy * t / L; yama += `M${P(x - wx * 1.5, y - wy * 1.5)}L${P(x + wx * 1.5, y + wy * 1.5)}`; }
+  const jiku = L > .3 ? `<path d="M${P(hx - wx, hy - wy)}L${P(ex - wx, ey - wy)}L${P(ex + dx / l * .7, ey + dy / l * .7)}L${P(ex + wx, ey + wy)}L${P(hx + wx, hy + wy)}Z"/><path class="yama" d="${yama}"/>` : '', kao = cam.v[ax] * sg > 0, atama = `<path d="M${ring}Z"/>` + (kao ? `<path class="juji" d="M${c(n, 1)}L${c(n, -1)}M${c(u, 1)}L${c(u, -1)}"/>` : '');
+  return `<g class="${cls}">${kao ? jiku + atama : atama + jiku}</g>`;
+}
+function box(b, cam, cls, k, i, o){
+  let s = `<g class="${cls}">` + faces(b, cam).map((d, j) => `<path class="m${j}" d="${d}"/>`).join('');
+  const h = ANA[k]; if (h && cam.v[h[0]] * h[1] > 0) s += h[2].map((p) => { const [x, y] = cam.p(p[0] + o[0], p[1] + o[1], p[2] + o[2]); return `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r=".55"/>`; }).join('');
+  if (k === 4 || k === 6) return tubu(b, cam, cls, k, o);
+  return s + '</g>';
+}
+
+function tana(S){
+  font('IBM+Plex+Sans+JP:wght@300;400;600');
+  const { $, $$, w, nar, data } = S, D = Object.assign(data, { k:data.k || 0, yaw:data.yaw ?? 32 }); ids(S, 't');
+  const e = $('.e'), H = nar ? 330 : 540, sl = $('.mawasu input'); e.style.height = H + 'px';
+  const off = (k, b) => BUHIN[k].e ? BUHIN[k].e(b) : BUHIN[k].d, st = { yaw:D.yaw, go:1, k:D.k, fr:null }; let stop = null, hit = 0;
+  const place = (now) => BUHIN.flatMap((p, k) => p.b.map((b, i) => { const n = p.b.length, m = k < now ? 0 : k > now ? 1 : 1 - now.go(i, n), o = off(k, b).map((q) => q * m); return { k, i, m, o, h:b, b:[b[0] + o[0], b[1] + o[1], b[2] + o[2], b[3] + o[0], b[4] + o[1], b[5] + o[2]] }; })).concat(+now === 8 ? HON.map((b, i) => { const m = 1 - (now.bk ? now.bk(i) : 1); return { k:8, i, m, o:[0, 0, 0], h:b, b:[b[0], b[1], b[2] + m * 26, b[3], b[4], b[5] + m * 26] }; }) : []);
+  // 全部が入る大きさと、まん中。組み上がるほど、図は大きくなる
+  function frame(L, cam){ let a = 1e9, b = 1e9, c = -1e9, d = -1e9; L.forEach((q) => { for (let i = 0; i < 8; i++){ const [x, y] = cam.p(q.b[i & 1 ? 3 : 0], q.b[i & 2 ? 4 : 1], q.b[i & 4 ? 5 : 2]); a = min(a, x); b = min(b, y); c = max(c, x); d = max(d, y); } }); const s = min((w - (nar ? 46 : 120)) / (c - a), (H - (nar ? 26 : 50)) / (d - b), nar ? 3 : 4.9); return [(a + c) / 2, (b + d) / 2, s]; }
+  const state = (k, go, bk) => ({ L:place(Object.assign(Object(k), { go, bk })), k });
+  function draw(L, k, cam, fr, busy){
+    const [cx, cy, s] = fr, T = order(L, cam.v), cls = (q) => q.k === 8 ? 'hon' : q.k < k ? 'zumi' : q.k === k ? (busy ? 'ima busy' : 'ima') : 'ato'; let g = '', nm = '';
+    // これから入れる部品：はまる所まで、点線の道
+    if (k < 8){ const g0 = L.filter((q) => q.k === k && q.m > .02); g += '<g class="miti">' + g0.map((q) => { const h = q.h, u = q.o, ax = u[0] ? 0 : u[1] ? 1 : 2, pts = g0.length > 2 ? [[(h[0] + h[3]) / 2, (h[1] + h[4]) / 2, (h[2] + h[5]) / 2]] : ax === 0 ? [[u[0] > 0 ? h[0] : h[3], h[4], h[5]], [u[0] > 0 ? h[0] : h[3], h[1], h[5]], [u[0] > 0 ? h[0] : h[3], h[4], h[2]]] : ax === 1 ? [[h[0], h[1], h[5]], [h[3], h[1], h[5]], [h[3], h[1], h[2]]] : [[h[0], h[1], u[2] > 0 ? h[2] : h[5]], [h[3], h[1], u[2] > 0 ? h[2] : h[5]], [h[3], h[4], u[2] > 0 ? h[2] : h[5]]]; return pts.map((p) => `<path d="M${P(...cam.p(...p))}L${P(...cam.p(p[0] + u[0], p[1] + u[1], p[2] + u[2]))}"/>`).join(''); }).join('') + '</g>'; }
+    const pale = T.filter((q) => q.k > k), now = T.filter((q) => q.k <= k && !(q.k === 8 && q.m > .97)); g = pale.map((q) => box(q.b, cam, 'ato', q.k, q.i, q.o)).join('') + now.map((q) => box(q.b, cam, cls(q), q.k, q.i, q.o)).join('') + g;
+    // 名札：まだ入れていない部品だけ
+    BUHIN.forEach((p, j) => { if (j < k || busy && j === k) return; const q = L.find((x) => x.k === j), b = q.b, far = { 0:[b[0], b[4], b[5]], 1:[b[3], b[1], b[5]], 2:[b[3], b[4], b[2]], 3:[(b[0] + b[3]) / 2, b[4], b[2]], 4:[b[0], b[1], b[5]], 5:[b[3], b[4], b[2]], 6:[b[3], b[1], b[5]], 7:[b[0], b[4], b[5]] }[j], [x, y] = cam.p(...far), sg = x > cx ? 1 : -1, X = w / 2 + (x - cx) * s + sg * (nar ? 11 : 17), Y = H / 2 + (y - cy) * s - (nar ? 7 : 11); nm += `<g class="na ${j === k ? 'on' : ''}"><circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${nar ? 8.5 : 12}"/><text x="${X.toFixed(1)}" y="${(Y + (nar ? 4 : 5)).toFixed(1)}">${KEY[j]}</text></g>`; });
+    const [fx, fy] = cam.p(30, 0, 12.5); g = `<ellipse class="yuka" cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" rx="46" ry="15"/>` + g;
+    e.innerHTML = `<svg viewBox="0 0 ${w} ${H}" width="${w}" height="${H}" role="img" aria-label="${k < 8 ? `本棚の分解図。${k}つ目まで組んである。次に入れるのは、${BUHIN[k].n}` : '組み上がった、三段の本棚の図'}"><g transform="translate(${(w / 2 - cx * s).toFixed(2)} ${(H / 2 - cy * s).toFixed(2)}) scale(${s.toFixed(4)})">${g}</g>${nm}</svg>`;
+  }
+  function still(){ const cam = camera(st.yaw), { L } = state(D.k, () => 0); st.fr = frame(L, cam); draw(L, D.k, cam, st.fr); }
+  /* 入れる動き：①道の85%まで、すっと入る ②一度止まり、最後の15%を押しこむ。行き過ぎない ③次の部品が見やすい向きへ、図が回る */
+  const push = (t) => t < .6 ? .85 * (1 - (1 - t / .6) ** 2) : t < .7 ? .85 : .85 + .15 * ((t - .7) / .3) ** 2;
+  function put(k, then){
+    if (stop) stop(); const y0 = st.yaw, y1 = BUHIN[min(7, k + 1)].yaw, turn = abs(y1 - y0) > 1 ? .7 : 0, n = BUHIN[k].b.length, all = .85 + (n > 2 ? (n - 1) * .07 : (n - 1) * .3), last = k === 7 ? 1.5 : turn, f0 = st.fr;
+    D.k = k + 1; D.yaw = y1; paint();
+    const nx = state(k + 1, () => 0).L, mid = frame(nx, camera(y0));
+    stop = S.tween(all + last, (q) => {
+      const T = q * (all + last), t = min(T, all), a = turn ? MX.ease.inOutCubic(clamp((T - all) / turn)) : 0, cam = camera(st.yaw = lerp(y0, y1, a)), go = (i, m) => push(clamp((t - i * (m > 2 ? .07 : .3)) / .85));
+      const z = MX.ease.inOutCubic(clamp(t / all)), fr = a ? frame(nx, cam) : f0.map((v, i) => lerp(v, mid[i], z)); st.fr = fr; sl.value = round(st.yaw);
+      if (a){ draw(nx, k + 1, cam, fr); return; }
+      if (q >= 1){ st.yaw = y1; still(); return; }
+      if (T > all){ draw(state(8, () => 0, (i) => MX.ease.outCubic(clamp((T - all - i * .07) / .5))).L, 8, cam, fr); return; }   // 組み上がったら、本が左から順に入る
+      draw(state(k, go).L, k, cam, fr, true);
+    }, MX.ease.linear);
+  }
+  const er = $('.err'), note = (t) => { er.hidden = !t; er.textContent = t; };
+  function paint(){
+    const k = D.k; $('.no output').textContent = min(k + 1, 8); $('.bun output').innerHTML = k < 8 ? `<b>${KEY[k]}　${BUHIN[k].n}</b>${BUHIN[k].t}` : '<b>できあがり</b>余った部品はありません。水平な所に置いて使います。';
+    S.root.classList.toggle('owari', k > 7);
+    $$('.hyou button').forEach((b, i) => { const n = BUHIN[i].b.length, left = i < k ? 0 : n; b.querySelector('output').textContent = left ? `残り ${left}` : '済み'; b.classList.toggle('sumi', !left); b.classList.toggle('tsugi', i === k); b.setAttribute('aria-label', `${KEY[i]} ${BUHIN[i].n}、${left ? `残り${left}` : '済み'}`); b.disabled = !left; });
+    $('.modosu').disabled = !k; sl.value = round(st.yaw);
+  }
+  // 部品表の小さな絵。同じ箱を、同じ向きで描く
+  $$('.z').forEach((z, k) => { const cam = camera(k === 2 ? -40 : 40), tiny = k === 4 || k === 6, L = (tiny ? [k === 4 ? BUHIN[4].b[0] : BUHIN[6].b[1]] : BUHIN[k].b).map((b, i) => ({ b, k, i, o:tiny ? [0, 0, 6] : [0, 0, 0] })); let a = 1e9, b = 1e9, c = -1e9, d = -1e9; L.forEach((q) => { for (let i = 0; i < 8; i++){ const [x, y] = cam.p(q.b[i & 1 ? 3 : 0], q.b[i & 2 ? 4 : 1], q.b[i & 4 ? 5 : 2]); a = min(a, x); b = min(b, y); c = max(c, x); d = max(d, y); } });
+    if (tiny){ const x = (a + c) / 2, y = (b + d) / 2, g = k === 4 ? 1.5 : 0; a = x - 3.6 + g; c = x + 3.6 + g; b = y - 3.6 + g * .3; d = y + 3.6 + g * .3; }
+    const m = max((c - a) / 1.5, d - b) * .06; z.innerHTML = `<svg viewBox="${a - m} ${b - m} ${c - a + 2 * m} ${d - b + 2 * m}" aria-hidden="true">${order(L, cam.v).map((q) => box(q.b, cam, 'zumi', k, q.i, q.o)).join('')}</svg>`; });
+
+  S.on('.hyou button', 'click', (ev) => { const i = +ev.currentTarget.value, k = D.k;
+    if (i === k){ note(''); put(k); S.say(k < 7 ? `${BUHIN[k].n}を入れました。次は${KEY[k + 1]}、${BUHIN[k + 1].n}` : '組み上がりました'); if (k < 7) $$('.hyou button')[k + 1].focus({ preventScroll:true }); else $('.ima').focus({ preventScroll:true }); }
+    else if (S.has('done')) wrong(i); });
+  // 仕上げの段階で足す：ちがう部品を押した時は、入れずに、見分け方を知らせる
+  function wrong(i){ note(`それは${KEY[i]}の${BUHIN[i].n}です。いま使うのは${KEY[D.k]}。${BUHIN[D.k].s}`); }
+  S.on('.modosu', 'click', () => { if (stop) stop(); D.k = max(0, D.k - 1); D.yaw = st.yaw = BUHIN[D.k].yaw; note(''); paint(); still(); S.say(`${BUHIN[D.k].n}を外しました`); if (!D.k) $('.hajime').focus({ preventScroll:true }); });
+  S.on('.hajime', 'click', () => S.at(0));
+  S.on(sl, 'input', () => { if (stop) stop(); D.yaw = st.yaw = +sl.value; still(); });
+  S.onStep(() => note(''));
+  S.at = (k) => { if (stop) stop(); D.k = k; D.yaw = st.yaw = BUHIN[min(7, k)].yaw; note(''); paint(); still(); };
+  S.put = (k) => { S.at(k); put(k); }; S.check = () => { S.at(1); wrong(7); };
+  paint(); still();
+}
+IT.tana = XS.item({ cls:'mx-x-read-tana', name:'tana', en:'x', tags:['仮'], desc:'仮', html:tanaHTML, build:tana,
+  steps:['frame','type','color','art','move','done'].map((id) => ({ id, now:'仮', ask:'仮。仮。', facts:[['仮', '仮']] })), fixes:[], prompt:'仮' });
+
+/* ---------- 発表 ---------- 図は、いつも同じ12本の棒。1枚ごとに並びかわって、バス停・時計・板・お金の図になる */
+const JIKU = [30, 50, 50, 60, 70, 40];   // 1枚ごとの秒。合わせて300秒
+const MAI = [   // 数, 単位, 短い文, 1本の意味, 話す言葉
+  ['12', 'か所', 'この町の、バス停。', '1本＝1か所', 'みなと町には、バス停が12か所あります。みなさんが朝、通ってきた道にもありました。'],
+  ['3', 'か所', '座って待てるのは、これだけ。', '1本＝1か所', 'そのうち、ベンチがあるのは3か所だけです。残りの9か所では、雨の日も、荷物があっても、立って待ちます。'],
+  ['12', '分', '1回に待つ、平均の長さ。', '1本＝1分', '待つ時間を30日はかりました。平均で12分です。短いようですが、足の悪い人には長い時間です。'],
+  ['12', '本', '板がこれだけあれば、1台できる。', '1本＝板1本', 'ベンチは、自分たちで作れます。1台に使う板は12本。切って、みがいて、ねじで止める。半日でできました。'],
+  ['36', '万円', '足りない、9台分のお金。', '1枚＝3万円', '1台が4万円、9台で36万円です。24万円は町の補助を使えます。残りの12万円を、みなさんにお願いします。'],
+  ['12', 'か所', 'ぜんぶ、座って待てる町へ。', '1本＝1か所', '10月2日の土曜日、朝9時から、中央公園で作ります。道具はあります。手だけ持って、来てください。'],
+];
+const bun = (s) => floor(s / 60) + ':' + String(floor(s % 60)).padStart(2, '0');
+
+const happyoHTML = `
+  <section class="mai" data-box aria-label="見せている画面">
+    <div class="e" data-pic="12本の棒の図"></div>
+    <p class="kazu"><output class="su">12</output><output class="ta">か所</output></p>
+    <p class="mi"><output></output></p><p class="ip"><output></output></p>
+  </section>
+  <div class="obi" data-box><ol aria-label="6枚の時間">${JIKU.map((s, i) => `<li style="--s:${s}"><button type="button" value="${i}" aria-label="${i + 1}枚目、${s}秒"><i></i><b>${i + 1}</b><small>${s}秒</small></button></li>`).join('')}</ol></div>
+  <section class="te" data-box>
+    <h3>バス停に、ベンチを9台</h3>
+    <p class="kotoba"><output></output></p>
+    <div class="toki"><p class="nokori"><small>この1枚の残り</small><output class="n1" role="timer">0:30</output></p><p class="zen"><small>5分の残り</small><output class="n2" role="timer">5:00</output></p><p class="chi"><output></output></p></div>
+    <div class="so"><button type="button" class="mae">前へ</button><button type="button" class="tsugi">話しはじめる</button><button type="button" class="tome">時計を止める</button></div>
+  </section>
+  <section class="kekka" hidden tabindex="-1" aria-label="話し終えた記録"></section>`;
+
+/* 棒12本の並び方。1本 = [まん中のx, y, 長さ, 太さ, 角度(度), 色（0 黒、1 赤紫）]。広さは、パソコン 800×440、スマホ 320×340 */
+function narabi(nar){
+  const A = (f) => Array.from({ length:12 }, (_, i) => f(i)), G = [2, 6, 9], [x0, dx, y0, dy, L, F, bw, bh] = nar ? [17, 26, 300, 20, 58, 9, 21, 16] : [54, 62.9, 372, 34, 118, 18, 48, 30];
+  const x = (i) => x0 + i * dx, y = (i) => y0 - dy * sin(i / 11 * PI * 1.25 + .1), tatsu = (i) => [x(i), y(i) - L / 2, L, F, 90, 0], suwaru = (i) => [x(i), y(i) - bh / 2, bw, bh, 0, 1];
+  const [cx, cy, r, cl, cf] = nar ? [160, 206, 88, 54, 21] : [262, 220, 146, 92, 36], [ox, oy, k] = nar ? [22, 118, .69] : [352, 88, 1.12];
+  // ベンチ：うしろの柱2、うしろのあし2、背もたれ3、座る板3、前のあし2
+  const bench = [[88, 128, 170, 14, 90, 0], [312, 128, 170, 14, 90, 0], [106, 246, 78, 12, 90, 0], [294, 246, 78, 12, 90, 0], [200, 62, 316, 23, 0, 1], [200, 94, 316, 23, 0, 1], [200, 126, 316, 23, 0, 1], [200, 180, 332, 13, 0, 1], [200, 196, 344, 13, 0, 1], [200, 213, 358, 15, 0, 1], [48, 260, 84, 16, 90, 0], [352, 260, 84, 16, 90, 0]].map(([a, b, l, f, g, c]) => [ox + a * k, oy + b * k, l * k, f * k, g, c]);
+  const [mx, my, mg, ms, ret] = nar ? [36, 226, 49.5, 43, 6] : [58, 316, 62.2, 56, 12];
+  return { michi:'M' + Array.from({ length:49 }, (_, i) => { const q = i / 48 * 13 - 1; return P(x(q), y(q) + (nar ? 4 : 7)); }).join('L'), nedan:nar ? [14, 197, 'start', 306, 332, 'end'] : [30, 372, 'start', 530, 372, 'start'],
+    n:[A(tatsu), A((i) => G.includes(i) ? suwaru(i) : tatsu(i)), A((i) => { const a = i * 30 - 75; return [cx + cos(a * PI / 180) * r, cy + sin(a * PI / 180) * r, cl, cf, a, 1]; }), bench, A((i) => [mx + (i % ret) * mg, my + floor(i / ret) * mg, ms, ms, 0, i < 8 ? 1 : 0]), A(suwaru)] };
+}
+
+function happyo(S){
+  font('Archivo+Black');
+  const { $, $$, w, nar, data } = S, D = Object.assign(data, { i:data.i || 0, sec:data.sec || 0, use:data.use || [0, 0, 0, 0, 0, 0] });
+  const e = $('.e'), CO = ['#17151a', '#8a0f4c'], Z = narabi(nar), NARABI = Z.n, N = Z.nedan;
+  e.innerHTML = `<svg viewBox="0 0 ${nar ? '320 340' : '800 440'}" preserveAspectRatio="xMidYMid slice" role="img"><path class="michi" d="${Z.michi}"/>${Array.from({ length:12 }, () => '<rect/>').join('')}<g class="nedan"><text x="${N[0]}" y="${N[1]}" text-anchor="${N[2]}">町の補助 24万円</text><text x="${N[3]}" y="${N[4]}" text-anchor="${N[5]}">みなさんから 12万円</text></g></svg>`;
+  const R = [...e.querySelectorAll('rect')], mi = e.querySelector('.michi'), ne = e.querySelector('.nedan'); let now = NARABI[D.i].map((q) => [...q]), stop = null;
+  const mix = (a, b, k) => { const h = (c) => [1, 3, 5].map((i) => parseInt(CO[c].slice(i, i + 2), 16)); const p = h(a), q = h(b); return `rgb(${p.map((v, i) => round(lerp(v, q[i], k))).join(' ')})`; };
+  const set = (r, q, c) => { r.setAttribute('x', (-q[2] / 2).toFixed(2)); r.setAttribute('y', (-q[3] / 2).toFixed(2)); r.setAttribute('width', max(0, q[2]).toFixed(2)); r.setAttribute('height', max(0, q[3]).toFixed(2)); r.setAttribute('transform', `translate(${P(q[0], q[1])}) rotate(${q[4].toFixed(1)})`); r.setAttribute('fill', c); };
+  const road = (i) => i === 0 || i === 1 || i === 5 ? 1 : 0;
+  /* 形を変える動き：1本ずつ0.045秒ずれて、弧をえがいて次の場所へ。角度は近い方へ回す */
+  function go(to){
+    if (stop) stop(); const a = now.map((q) => [...q]), b = NARABI[to], r0 = +mi.style.opacity || 0, d0 = +ne.style.opacity || 0, all = .75 + 11 * .045;
+    stop = S.tween(all, (k) => { const t = k * all; R.forEach((r, i) => { const u = MX.ease.inOutCubic(clamp((t - i * .045) / .75)), p = a[i], q = b[i]; let d = (q[4] - p[4]) % 180; if (d > 90) d -= 180; if (d < -90) d += 180;
+      const n = [lerp(p[0], q[0], u), lerp(p[1], q[1], u) - sin(u * PI) * (nar ? 12 : 30), lerp(p[2], q[2], u), lerp(p[3], q[3], u), p[4] + d * u, u < .5 ? p[5] : q[5]]; now[i] = n; set(r, n, mix(p[5], q[5], u)); }); mi.style.opacity = lerp(r0, road(to), k); ne.style.opacity = lerp(d0, to === 4 ? 1 : 0, k); }, MX.ease.linear);
+  }
+  const chi = () => { const plan = JIKU.slice(0, D.i).reduce((x, y) => x + y, 0), d = D.sec - plan - JIKU[D.i]; return d; };
+  function clock(){
+    const i = D.i, l = JIKU[i] - D.use[i], z = 300 - D.sec, late = chi(); $('.n1').textContent = (l < 0 ? '−' : '') + bun(abs(Math.ceil(l - .001))); $('.n2').textContent = (z < 0 ? '−' : '') + bun(abs(Math.ceil(z - .001)));
+    $$('.obi i').forEach((b, k) => { b.style.transform = `scaleX(${clamp(D.use[k] / JIKU[k]).toFixed(4)})`; b.parentNode.classList.toggle('koe', D.use[k] > JIKU[k] + .5); });
+    const c = $('.chi'); c.classList.toggle('oso', late > .5); c.firstChild.textContent = !D.on && !D.sec ? '押すと、時計が動きます' : !D.on ? '時計は、止まっています' : late > .5 ? `${Math.ceil(late)}秒おくれ。次へ進む` : '時間どおり';
+  }
+  function paint(){
+    const i = D.i, m = MAI[i]; $('.mai').dataset.i = i; $('.su').textContent = m[0]; $('.ta').textContent = m[1]; $('.mi output').textContent = m[2]; $('.ip output').textContent = m[3]; $('.kotoba output').textContent = m[4];
+    $$('.obi button').forEach((b, k) => { b.removeAttribute('aria-current'); if (k === i) b.setAttribute('aria-current', 'step'); });
+    $('.mae').disabled = !i; $('.tsugi').textContent = !D.on && !D.sec ? '話しはじめる' : i < 5 ? `${i + 2}枚目へ` : '話し終える'; $('.tome').textContent = D.on || !D.sec ? '時計を止める' : '時計を動かす'; $('.tome').disabled = !D.sec && !D.on;
+    e.firstChild.setAttribute('aria-label', ['道にそって並ぶ、12本のバス停', '12か所のうち、3か所だけがベンチ', '12本が輪に並んだ、12分の時計', '12本の板で組んだ、ベンチ1台', '3万円の四角が12個。8個が町の補助、4個が寄付', '12か所が、ぜんぶベンチになった道'][i]);
+    clock();
+  }
+  function to(i, say){ D.i = clamp(i, 0, 5); paint(); go(D.i); if (say) S.say(`${D.i + 1}枚目。${MAI[D.i][0]}${MAI[D.i][1]}、${MAI[D.i][2]}`); }
+  let last = Date.now(); const run = () => { const t = Date.now(), d = (t - last) / 1000; last = t; if (!D.on) return; D.sec += d; D.use[D.i] += d; clock(); };
+  const tm = setInterval(run, 200); S.offs.push(() => clearInterval(tm));
+  function end(){
+    run(); D.on = false; const s = D.sec, sa = round(300 - s), k = $('.kekka'); k.innerHTML = `<h5>${bun(s)}で、話し終えました</h5><p>${sa >= 0 ? `5分に、${sa}秒のこしました。` : `5分を、${-sa}秒こえました。`}</p><ol>${JIKU.map((p, i) => `<li><b>${i + 1}</b><span class="yo" style="--w:${p}"><i style="--w:${min(100, D.use[i])}"></i></span><span>${round(D.use[i])}秒<small>／${p}秒</small></span></li>`).join('')}</ol><button type="button" class="mou">もう一度、練習する</button>`;
+    k.hidden = false; S.root.classList.add('owari'); k.querySelector('.mou').addEventListener('click', reset); k.focus({ preventScroll:true }); S.say(`${bun(s)}で、話し終えました`);
+  }
+  function reset(){ Object.assign(D, { i:0, sec:0, use:[0, 0, 0, 0, 0, 0], on:false }); $('.kekka').hidden = true; S.root.classList.remove('owari'); paint(); go(0); $('.tsugi').focus({ preventScroll:true }); }
+  const next = () => { if (!D.on && !D.sec){ last = Date.now(); D.on = true; paint(); S.say('時計が動きはじめました'); return; } run(); if (D.i < 5) to(D.i + 1, true); else if (S.has('done')) end(); };
+  S.on('.tsugi', 'click', next); S.on('.mae', 'click', () => to(D.i - 1, true));
+  S.on('.tome', 'click', () => { run(); D.on = !D.on; last = Date.now(); paint(); S.say(D.on ? '時計が動きました' : '時計を止めました'); });
+  S.on('.obi button', 'click', (ev) => to(+ev.currentTarget.value, true));
+  S.on(S.root, 'keydown', (ev) => { if (ev.key === 'ArrowRight' || ev.key === 'PageDown'){ ev.preventDefault(); next(); } if (ev.key === 'ArrowLeft' || ev.key === 'PageUp'){ ev.preventDefault(); if (D.i) to(D.i - 1, true); } });
+  S.to = (i) => { $('.kekka').hidden = true; S.root.classList.remove('owari'); to(i); }; S.morph = (a, b) => { S.to(a); if (stop) stop(); now = NARABI[a].map((q) => [...q]); to(b); };
+  S.late = () => { S.to(2); D.on = true; last = Date.now(); D.use = [30, 58, 61, 0, 0, 0]; D.sec = 149; paint(); }; S.end = () => { D.use = [28, 52, 49, 63, 68, 34]; D.sec = 294; last = Date.now(); end(); };
+  S.onStep(() => { if (!S.has('done')){ $('.kekka').hidden = true; S.root.classList.remove('owari'); } });
+  mi.style.opacity = road(D.i); ne.style.opacity = D.i === 4 ? 1 : 0; now.forEach((q, i) => set(R[i], q, CO[q[5]])); paint();
+}
+IT.happyo = XS.item({ cls:'mx-x-read-happyo', name:'happyo', en:'x', tags:['仮'], desc:'仮', html:happyoHTML, build:happyo,
+  steps:['frame','type','color','art','move','done'].map((id) => ({ id, now:'仮', ask:'仮。仮。', facts:[['仮', '仮']] })), fixes:[], prompt:'仮' });
+
 const pick = (...k) => k.filter((x) => IT[x]).map((x) => IT[x]);
 TABS.push(XS.tab({ id:'read', label:'読み物と資料', icon:'¶',
   intro:'順に読ませて、分からせる<b>読み物の画面</b>です（中身はすべて架空）。',
