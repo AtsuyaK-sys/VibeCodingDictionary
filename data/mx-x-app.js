@@ -79,7 +79,7 @@ function kaimono(S){
   S.on('.ka input', 'change', (ev) => { D.k = +ev.target.value; });
   S.on(nm, 'input', () => { D.nm = nm.value; }); S.on(yn, 'input', () => { D.yen = yn.value; yosoku(); });
   const check = () => { const y = val(), left = MOTO - used(); if (!y){ bad('いくらかが、まだです。数字で入れてください。'); return false; } if (y > left){ bad(`紙が足りません。あと${comma(left)}円までです。`); return false; } return true; };
-  S.on(form, 'submit', (ev) => { ev.preventDefault(); if (S.has('done') && !check()){ yn.focus(); return; } add(D.k, half(nm.value).trim(), val()); nm.value = yn.value = D.nm = D.yen = ''; yn.focus({ preventScroll:true }); });
+  S.on(form, 'submit', (ev) => { ev.preventDefault(); if (S.has('done') && !check()){ yn.focus(); return; } const n = half(nm.value).trim(), y = val(); nm.value = yn.value = D.nm = D.yen = ''; add(D.k, n, y); yn.focus({ preventScroll:true }); });
   S.on(undo, 'click', () => { const a = D.add.shift(); stop(); paint(); feed(a[2], true); msg(`${a[1]} ${comma(a[2])}円を、取り消しました。`); S.say(`${a[1]}を取り消しました。のこり${comma(MOTO - used())}円。`); yn.focus({ preventScroll:true }); });
   S.onStep(() => { yosoku(); });
   const zero = () => { stop(); D.add = []; D.typing = false; nm.value = yn.value = D.nm = D.yen = ''; };
@@ -713,7 +713,7 @@ function tori(S){
     if (!clock){ clock = true; S.loop(() => { if (!snd) return; const t = ac.currentTime - snd.t0; if (t >= snd.len) return tomeru(); hari.setAttribute('d', `M${P1(X(D.a + max(0, t)))} 0V${H}`); }); }
     const me = snd; setTimeout(() => { if (snd === me) tomeru(); }, len * 1000 + 200);   // 動きを減らす設定でも、終わったらボタンを戻す
   }
-  S.offs.push(() => { tomeru(); if (ac) ac.close(); });
+  S.offs.push(() => { tomeru(); const a = ac; ac = null; if (a) a.close().catch(() => {}); });
   const move = (r) => { tomeru(); quiet(); if (r === r0) D.a = max(0, min(+r0.value, +(D.b - HANE).toFixed(1))); else D.b = min(REC, max(+r1.value, +(D.a + HANE).toFixed(1))); waku(); if (!S.root.classList.contains('tobi')) draw(); };
   S.on('.nami input', 'input', (ev) => move(ev.target)); S.on(kiku, 'click', () => { if (snd) tomeru(); else narasu(); });
   S.on(nm, 'input', () => { D.nm = nm.value; if (nm.value.trim()) quiet(); });
