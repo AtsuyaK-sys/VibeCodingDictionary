@@ -182,7 +182,7 @@ function sofa(el){ return app(el, 'sofa', 'ソファが廊下の角を曲がれ�
   const read = () => { for (const k of ['L', 'd', 'w']){ st[k] = +q(k).value / 100; text(out(k), q(k).value + 'cm'); } st.up = +ups.find(r => r.checked).value; const { L, d, w } = st, A = solve(L, d, w), B = solve(d, HT, w), diag = hypot(L, min(d, HT)), rise = diag <= CEIL + 1e-9, upOk = B.ok && rise, o = st.o = st.up ? B : A; st.rise = rise; fit(L, d); uw.value = w;
     outA.position.set((XR - w - TH) / 2, 0, -w - TH / 2); outA.children[0].children.forEach(m => m.scale.x = (XR + w + TH) / (XR + 1.4 + TH)); outB.position.set(-w - TH / 2, 0, (ZR - w) / 2); outB.children[0].children.forEach(m => m.scale.z = (ZR + w) / (ZR + 1.4));
     let n, a, b; const ok = st.ok = o.ok && (!st.up || rise); n = ok ? '曲がれます' : '曲がれません'; b = '';
-    if (ok){ a = o.m < .01 ? 'ただし、いちばん狭い所のあまりは1cmもありません。' : `いちばん狭い所で、${cm(o.m)}cmあまります。`; b = o.m < .1 ? '手の厚みを考えると、きびしい広さです。' : '手の厚みは入れていません。'; }
+    if (ok){ a = o.m < .01 ? 'あまりは1cmもありません。' : `いちばん狭い所で、${cm(o.m)}cmあまります。`; b = o.m < .1 ? '手の厚みを考えると、きびしい広さです。' : '手の厚みは入れていません。'; }
     else if (st.up && !rise){ n = '起こせません'; a = `起こす途中で、ななめの長さが${cmUp(diag)}cm。`; b = `天井の${CEIL * 100}cmにつかえます。`; }
     else { a = o.enter ? `いちばん狭い所で、${cmUp(-o.m)}cm足りません。` : `まっすぐの所でも、${cmUp(o.b - w)}cm足りません。`; if (!st.up) b = upOk ? '立てて運ぶと、曲がれます。' : '立てて運んでも、通せません。'; }
     text(num, n); num.dataset.s = ok ? 'ok' : 'ng'; html(msg, lines(a, b)); S.dirty = true; return n + '。' + a + b; };
@@ -200,12 +200,12 @@ function sofa(el){ return app(el, 'sofa', 'ソファが廊下の角を曲がれ�
   // 天井の高さを示す、細い棒
   const rod = R.add(merge(T, [[new T.BoxGeometry(.016, CEIL - H, .016), mtx(T, -.03, (CEIL + H) / 2, -.03)], [new T.BoxGeometry(1.6, .016, .016), mtx(T, .77, CEIL, -.03)], [new T.BoxGeometry(.016, .016, 1), mtx(T, -.03, CEIL, .47)]]), cut, null, false);
   const f0 = R.fov, y0 = R.tgt.y;
-  S.draw = () => { const { w, L } = st, o = st.o, { x, z, t } = pose(), c = cos(t), s = sin(t), rk = sin(st.phi); R.fov = f0 * (1 + .17 * rk); R.tgt.y = y0 + .5 * rk; R.look();   // 立てる時は、上まで入るように少し引く
+  S.draw = () => { const { w, L } = st, o = st.o, { x, z, t } = pose(), c = cos(t), s = sin(t), rk = sin(st.phi); { const e = max(0, w - .9) * rk; R.fov = f0 * (1 + .17 * rk + .3 * e); R.tgt.y = y0 + .5 * rk + .45 * e; } R.look();   // 立てる時は、上まで入るように少し引く
     sg.position.set(x, 0, z); sg.rotation.y = t; const cy = L / 2 * sin(st.phi) + HT / 2 * cos(st.phi); gi.rotation.set(0, st.yaw, 0, 'YXZ'); gi.rotation.z = st.phi; const lx = -sin(st.phi) * HT / 2, ly = cos(st.phi) * HT / 2; gi.position.set(-lx * cos(st.yaw), cy - ly, lx * sin(st.yaw));
     // 内がわの角（原点）から、床の形までのいちばん近い点
     const W = S.gl.clientWidth, Hh = S.gl.clientHeight, ha = o.a / 2, hb = o.b / 2, px = -x * c + z * s, pz = -x * s - z * c, nx = clamp(px, -ha, ha), nz = clamp(pz, -hb, hb), wx = x + nx * c + nz * s, wz = z - nx * s + nz * c, gap = hypot(wx, wz), on = o.enter && (!st.up || st.rise) && gap < .62, hot = !o.ok && on && abs(st.u - probe()) < .02;
     const P2 = (a, b, h) => R.at(a, b, h).slice(0, 2).map(v => v.toFixed(1)); let v = ''; { const a = P2(-w, .01, ZR + .09), b = P2(0, .01, ZR + .09); v += `<path d="M${a}L${b}"/><text x="${((+a[0] + +b[0]) / 2 - 4).toFixed(1)}" y="${((+a[1] + +b[1]) / 2 + 22).toFixed(1)}">廊下 ${round(w * 100)}cm</text>`; }
-    rod.visible = rk > .3; if (rk > .3){ rod.position.set(-w, 0, -w); const c = P2(.72 , CEIL, -w); v += `<text class="r" x="${(+c[0] + 6).toFixed(1)}" y="${(+c[1] + 5).toFixed(1)}">天井 ${CEIL * 100}cm</text>`; }
+    rod.visible = rk > .3; if (rk > .3){ rod.position.set(-w, 0, -w); const c = P2(1.62 - w, CEIL, -w); v += `<text class="r" x="${(+c[0] + 6).toFixed(1)}" y="${(+c[1] + 5).toFixed(1)}">天井 ${CEIL * 100}cm</text>`; }
     if (hot) for (const [a, b] of [[o.a * cos(o.ts) - w, -w], [-w, o.a * sin(o.ts) - w], [0, 0]]){ const p = P2(a, .5, b); v += `<circle cx="${p[0]}" cy="${p[1]}" r="9"/>`; }
     const C = R.at(0, H, 0), lx2 = S.small ? C[0] + 8 : W - 156, ly2 = S.small ? C[1] + 26 : Hh - 172; if (on && !S.small) v += `<path class="ld" d="M${P2(0, H, 0)}L${lx2 + 24} ${ly2 + 26}"/>`;
     html(ov, v); ov.setAttribute('viewBox', `0 0 ${W} ${Hh}`); lp.style.transform = `translate(${lx2.toFixed(1)}px, ${ly2.toFixed(1)}px)`;
