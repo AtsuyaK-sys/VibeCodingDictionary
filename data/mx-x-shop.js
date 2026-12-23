@@ -730,7 +730,7 @@ function hana(S){
   S.on('.yo input', 'change', (ev) => { D.yo = +ev.target.value; short = null; paint(); S.say(rest() < 0 ? `予算を${hyen(-rest())}こえています` : `のこり${hyen(rest())}`); });
   S.on('.uk select', 'change', (ev) => { D.day = +ev.target.value; paint(); });
   nm.value = D.name; S.on(nm, 'input', () => { D.name = nm.value; if (nm.value.trim()) err(e2, nm, false); });
-  const check = (focus) => { const a = !D.st.length, b = rest() < 0, c = !D.name.trim(); e1.innerHTML = (a ? ['花が、まだです。', 'まわりの花を', '押してください。'] : [`${hyen(-rest())}こえています。`, '1本ぬくか、', '予算を上げてください。']).map((x) => `<span>${x}</span>`).join(''); err(e1, null, a || b); err(e2, nm, c); if (focus) (a ? $('.ca') : b ? $('.nu') : c ? nm : document.activeElement).focus(); return !a && !b && !c; };
+  const check = (focus) => { const a = !D.st.length, b = rest() < 0, c = !D.name.trim(); e1.innerHTML = (a ? ['花が、まだです。', 'まわりの花を', '押してください。'] : [`${hyen(-rest())}こえています。`, '1本ぬくか、予算を', '上げてください。']).map((x) => `<span>${x}</span>`).join(''); err(e1, null, a || b); err(e2, nm, c); if (focus) (a ? $('.ca') : b ? $('.nu') : c ? nm : document.activeElement).focus(); return !a && !b && !c; };
   S.on('form', 'submit', (ev) => { ev.preventDefault(); if (!S.has('done')){ VD.toast('たのんだ後の画面は、段階6で足します'); return; } if (!check(true)) return; D.sent = true; short = null; paint(); ato.focus({ preventScroll:true }); ato.scrollIntoView({ block:'center', behavior:MX.still() ? 'auto' : 'smooth' }); });
   S.on('.back', 'click', () => { D.sent = false; paint(); $('.go').focus({ preventScroll:true }); });
   S.onStep(() => { err(e1, null, false); err(e2, nm, false); if (D.sent && !S.has('done')) D.sent = false; paint(); });
