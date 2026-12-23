@@ -232,6 +232,8 @@
 .mx-x-learn-utsuwa.has-type :is(.go, .naka){ font-weight:700; letter-spacing:.08em; line-height:1.6; }
 .mx-x-learn-utsuwa.has-type footer{ font-size:13px; line-height:1.9; letter-spacing:.05em; }
 
+.mx-x-learn-utsuwa footer p:last-child{ white-space:nowrap; }
+
 /* 3 色 */
 .mx-x-learn-utsuwa.has-color{ --kai:#e5e3de; --tetu:#211c19; --ame:#a5540f; --ita:#4a423b; background:var(--kai); color:var(--tetu); }
 .mx-x-learn-utsuwa.has-color .p1{ --pic:#4a423b; }
@@ -289,7 +291,7 @@
 @container (min-width:600px) and (max-width:899px){   /* タブレット：名前と頼むボタンを、2段目へ */
   .mx-x-learn-utsuwa .tana{ height:544px; }
   .mx-x-learn-utsuwa footer{ display:block; }
-  .mx-x-learn-utsuwa .hanasi{ left:60%; right:20px; top:226px; }
+  .mx-x-learn-utsuwa .hanasi{ left:60%; right:40px; top:226px; }
   .mx-x-learn-utsuwa.has-type .hanasu{ margin:4px 0; }
   .mx-x-learn-utsuwa.has-type .hanasi{ letter-spacing:.03em; line-height:1.8; }
   .mx-x-learn-utsuwa .sousa{ margin-top:8px; }

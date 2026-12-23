@@ -517,7 +517,7 @@ function mogura(S){
   S.on('.mou', 'click', again); S.on('.modoru', 'click', () => back());
 
   function art(){ if (ready || !S.has('art')) return; ready = true; shapes = []; [0, 1, 2, 3].forEach((i) => addR(fromEl($('.a' + i)), false, 4)); [1, 2, 3, 4].forEach((i) => addR(fromEl($('.r' + i)), true, 7)); bake(0, 0, aw, N2); }
-  S.play = () => { back(true); D.at = 0; M.s = node(0); put(); walk(3, () => start()); }; S.walkAll = () => { back(true); M.s = node(0); put(); walk(3); }; S.begin = () => { back(true); start(); };
+  S.play = () => { back(true); D.at = 2; M.s = node(2); put(); walk(3, () => start()); }; S.walkAll = () => { back(true); M.s = node(0); put(); walk(3); }; S.begin = () => { back(true); start(); };
   // 近い手紙へ順に行き、さいごにポストへ（「とどけた後」を見せる時と、点検用）
   S.auto = (all) => { const o = play; if (!o) return; const way = (tx, ty) => { const from = new Map([[o.k(o.x, o.y), null]]), q = [[o.x, o.y]]; for (const [x, y] of q){ if (x === tx && y === ty) break; for (const [a, b] of [[0, 1], [1, 0], [-1, 0], [0, -1]]){ const X = x + a, Y = y + b, k = o.k(X, Y); if (X < 0 || Y < 0 || X >= cols || Y >= rows || o.has.has(k) || from.has(k) || (X === o.po[0] && Y === o.po[1] && !(tx === X && ty === Y))) continue; from.set(k, [x, y]); q.push([X, Y]); } } const L = []; let p = [tx, ty]; while (from.get(o.k(...p))){ L.unshift(p); p = from.get(o.k(...p)); } return L; };
     const hop = ([x, y]) => { dig(cx(o.x), cyy(o.y), cx(x), cyy(y)); o.x = x; o.y = y; o.hori++; const t = o.te.find((t) => !t.got && t.x === x && t.y === y); if (t){ t.got = true; o.got++; } };
@@ -555,7 +555,7 @@ function tango(S){
   const LINE = nar ? $('.yama.l').offsetTop + 86 : base, side = (r) => { const e = el(r ? '.yama.r' : '.yama.l'); return { x:e.x + e.w / 2, y:LINE }; }, PL = side(0), PR = side(1), PC = { x:F.x + CW / 2, y:base };
   const AO = '#1d2f87', KAMI = '#fffef4', EN = 'Georgia, "Times New Roman", serif', JA = '"BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP", sans-serif', PAD = nar ? 34 : 58, WI = CW - PAD - (nar ? 14 : 30), IM = floor(min(nar ? 30 : 60, WI / 7)), BU = floor(min(nar ? 15 : 25, WI / 13.5)), YK = nar ? 13 : 17, HX = nar ? 17 : 28, HR = nar ? 6 : 10;   // HX・HR = 穴の場所と半径
   // 単語ごとに、カードの幅いっぱいになる字の大きさを出す
-  const fit = TAN.map(([t]) => { g.font = `700 100px ${EN}`; return floor(min(nar ? 92 : 190, WI / g.measureText(t).width * 100)); });
+  const fit = TAN.map(([t]) => { g.font = `700 100px ${EN}`; return floor(min(nar ? 118 : 190, WI / g.measureText(t).width * 100)); });
   const memo = new Map();
   function face(i, ura, mini){   // カードの1面を、別の画布に刷っておく。mini = 左右の山にのった時の裏（意味だけを、読める大きさで）
     const k = i * 3 + (ura ? mini ? 2 : 1 : 0); if (memo.has(k)) return memo.get(k); const c = document.createElement('canvas'), q = c.getContext('2d'); c.width = round(CW * dpr); c.height = round(CH * dpr); q.scale(dpr, dpr); q.fillStyle = ura ? AO : KAMI; q.beginPath(); q.roundRect(0, 0, CW, CH, nar ? 4 : 6); q.fill(); q.textBaseline = 'middle';
@@ -899,7 +899,7 @@ const T1 = [
   ['スマホ', '上にカード、その下に左右の山。線は、それぞれの下に1本ずつ'],
 ];
 const T2 = [
-  ['英語', 'Georgia の太字。カードの幅いっぱいになる大きさを、単語ごとに計算。いちばん大きくて190px（スマホ92px）'],
+  ['英語', 'Georgia の太字。カードの幅いっぱいになる大きさを、単語ごとに計算。いちばん大きくて190px（スマホ118px）'],
   ['意味', 'BIZ UDPGothic の太字60px（スマホ30px）'],
   ['短い文', 'Georgia の普通の太さ25px（スマホ15px）。訳はゴシック17px（スマホ13px）'],
   ['山の上のカード', '意味だけを、太字22px（スマホ17px）まで、まん中に'],
