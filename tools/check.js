@@ -94,12 +94,14 @@ const m = /window\.VD_INDEX=(\{[\s\S]*\});/.exec(cur);
 const idx = m ? JSON.parse(m[1]) : { e:[] };
 let total = 0; const stale = [];
 const lvList = [], lvMissing = [], fcList = [];
-const shortList = [];
+const shortList = [], howtoBad = [];
 DICTS.forEach((d, di) => {
   const { cfg, levels, facets } = loadPage(d.file);
   if (!cfg){ bad(`${d.file}: VD.render が呼ばれない`); return; }
   if (levels) lvList.push([d.file, levels]); else lvMissing.push(d.file);
   if (facets) fcList.push([d.file, facets]);
+  // howto は [見出し, 説明] の組。文だけを並べると、画面で1文字ずつに割れる
+  if (cfg.howto && !cfg.howto.every(x => Array.isArray(x) && x.length === 2 && x.every(y => typeof y === 'string' && y))) howtoBad.push(d.file);
   const { out } = entriesOf(cfg);
   total += out.length;
   const have = idx.e.filter(e => e[0] === di).length;
@@ -111,6 +113,8 @@ DICTS.forEach((d, di) => {
 });
 if (stale.length) bad('検索データが古い：' + stale.join('、') + ' → node tools/build-search-index.js');
 else ok(`${total} 項目と一致`);
+
+howtoBad.forEach(f => bad(`${f}: 「この辞典の使い方」（howto）は [見出し, 説明] の組で書く`));
 
 console.log('5. 説明がない・短い項目');
 const none = shortList.filter(x => x[3] === '（説明なし）').length;
@@ -132,6 +136,7 @@ if (fs.existsSync(path.join(__dirname, 'check-learn.js'))){
 console.log('8. 札でしぼり込む（手ざわり・用途など）');
 before = problems;
 fcList.forEach(([f, x]) => {
+  if (!fs.readFileSync(path.join(root, f), 'utf8').includes('href="assets/facet.css"')) bad(`${f}: 札を使っているのに assets/facet.css を読み込んでいない`);
   x.unused.forEach(k => bad(`${f}: 札の対応表の項目「${k}」が見つからない（名前が変わった？）`));
   x.unknown.forEach(k => bad(`${f}: 札の対応表に、組に無い札がある（${k}）`));
   Object.keys(x.per).forEach(t => { if (!x.per[t]) bad(`${f}: 札「${t}」の項目が 1 件も無い`); });
