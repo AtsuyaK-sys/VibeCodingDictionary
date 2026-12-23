@@ -89,7 +89,7 @@ const MARKS = { 'html-css':'組', 'mobile-ui':'掌', 'web-design':'意', 'motion
   'security':'守', 'database':'蔵', 'git-terminal':'歴', 'start':'始', 'ai-basics':'知', 'ai-daily':'使', 'ai-workflow':'進', 'teamwork':'協', 'automation':'自', 'payments':'金',
   'ai-integration':'込', 'prompts':'頼', 'code-reading':'読', 'errors':'誤', 'glossary':'語', 'deploy':'公', 'release':'検', 'accessibility':'誰', 'licenses':'権', 'testing':'試',
   'app-distribution':'配', 'resources':'素',
-  'motion-machines':'機', 'motion-creatures':'生', 'motion-signals':'波', 'motion-3d':'塊', 'motion-design':'演' };
+  'motion-machines':'機', 'motion-creatures':'生', 'motion-signals':'波', 'motion-3d':'塊', 'motion-design':'演', 'showcase':'例' };
 // 段階の「変わる所」：コースの小さな変化 ＋ 大きな変化
 function changeText(k){ const s = cur.stages[k - 1], l = layerOf(k, cur.stages.length); return (s.change || '') + (l ? ' あわせて、' + l.name + '：' + l.change : ''); }
 let cur = null;         // この画面のコース

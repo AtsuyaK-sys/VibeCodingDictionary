@@ -53,6 +53,7 @@ GitHub 上で **Pull Request** を作ると、変更の差分をページ単位�
 | `motion-signals.html` | `mx-core.js`（共通の舞台） `mx.css` `mx-s-*.js` `mx-s-*.css`（1タブ1ファイル。作り方：`docs/design/motion-cycles.md`） |
 | `motion-3d.html` | `mx-core.js`（共通の舞台） `mx.css` `mx-d-*.js` `mx-d-*.css`（1タブ1ファイル。作り方：`docs/design/motion-cycles.md`） |
 | `motion-design.html` | `mx-core.js`（共通の舞台） `mx.css` `mx-u-*.js` `mx-u-*.css`（1タブ1ファイル。作り方：`docs/design/motion-cycles.md`） |
+| `showcase.html` | `mx-core.js`（共通の舞台） `mx.css` `mx-x-core.js` `mx-x-core.css`（段階と頼み方の型） `mx-x-*.js` `mx-x-*.css`（1タブ1ファイル） |
 | `web-basics.html` | `wb-core.js`（判定のしくみ） `wb-a.js` `wb-b.js` `wb.css` |
 | `spreadsheet.html` | `ss-core.js`（表計算エンジン） `ss-a.js` `ss-b.js` `ss.css` |
 | `data-analysis.html` | `da-a.js` `da-b.js` `da.css` |
