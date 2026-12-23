@@ -411,12 +411,14 @@
 .mx-x-read-shio .mizu b{ display:block; }
 .mx-x-read-shio .sita{ display:flex; align-items:center; gap:12px; margin-top:6px; }
 .mx-x-read-shio .sita button{ min-height:44px; padding:2px 16px; cursor:pointer; white-space:nowrap; }
+.mx-x-read-shio.has-type .chui{ font-weight:700; }
 .mx-x-read-shio .err{ flex:none; }
 .mx-x-read-shio .err span{ display:inline-block; white-space:nowrap; }
 .mx-x-read-shio .err span:first-child{ display:block; }
 .mx-x-read-shio .sita:has(.err:not([hidden])) .itsu{ display:none; }
 .mx-x-read-shio .ima{ position:absolute; z-index:1; right:26px; text-align:right; }
 .mx-x-read-shio .sou{ position:sticky; bottom:0; z-index:2; display:grid; grid-template-columns:auto auto minmax(0, 1fr) auto auto; align-items:center; gap:6px 16px; padding:12px 62px 12px 26px; background:#fff; }
+.mx-x-read-shio .j3{ display:none; }
 .mx-x-read-shio .sou input{ width:100%; min-height:44px; }
 .mx-x-read-shio .sou button{ min-height:48px; padding:4px 22px; cursor:pointer; }
 .mx-x-read-shio .owari{ padding:40px 96px 48px; }
@@ -506,7 +508,8 @@
   .mx-x-read-shio .itsu{ display:block; white-space:nowrap; }
   .mx-x-read-shio .sita button{ padding:2px min(12px, 2.6cqw); }
   .mx-x-read-shio .ima{ display:none; }
-  .mx-x-read-shio .sou{ grid-template:"n a k" "t a k" "i i i" / auto auto minmax(0, 1fr); gap:0 10px; padding:8px 12px 2px; }
+  .mx-x-read-shio .j3{ display:block; grid-area:j; align-self:end; text-align:right; white-space:nowrap; }
+  .mx-x-read-shio .sou{ grid-template:"n a j" "t a k" "i i i" / auto auto minmax(0, 1fr); gap:0 10px; padding:8px 12px 2px; }
   .mx-x-read-shio .sou label{ grid-area:n; }
   .mx-x-read-shio .sou .j2{ grid-area:t; }
   .mx-x-read-shio .sou .kazu{ grid-area:k; white-space:nowrap; }
@@ -520,6 +523,7 @@
   .mx-x-read-shio.has-type .itsu{ font-size:12.5px; }
   .mx-x-read-shio.has-type .j2{ font-size:min(24px, 8cqw); }
   .mx-x-read-shio.has-type .sou label{ font-size:12px; line-height:1.3; }
+  .mx-x-read-shio.has-type .j3{ font-size:min(14px, 4.6cqw); font-weight:700; line-height:1.3; }
   .mx-x-read-shio.has-type .sou button{ font-size:min(15px, 5cqw); }
   .mx-x-read-shio.has-type .kazu{ font-size:min(18px, 6cqw); }
   .mx-x-read-shio.has-type .owari h5{ font-size:25px; }

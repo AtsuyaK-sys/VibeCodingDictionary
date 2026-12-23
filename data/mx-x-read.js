@@ -762,18 +762,18 @@ const IKI = [   // 名前, いる高さcm, 文
   ['アラレタマキビ', 152, '米つぶほどの巻貝。満潮でも水の来ない、かわいた岩に付いている。'],
   ['クロフジツボ', 104, '火山の形の殻。水の中では羽のような脚で食べ物をつかまえ、水が引くと、ふたを閉じる。'],
   ['ヒザラガイ', 80, '背中に8枚の殻がならぶ。岩のくぼみに付き、岩の表面の藻を食べる。'],
-  ['ヨロイイソギンチャク', 56, '体に小石や貝のかけらを付けている。水の外では触手を引っこめ、丸いかたまりになる。'],
-  ['ムラサキウニ', 30, '潮だまりの、岩のすき間にいる。とげは、ささりやすく折れやすい。さわらずに見る。'],
+  ['ヨロイイソギンチャク', 56, '体のまわりに、小石や貝がらを付けている。縮むと、岩にまぎれて見つけにくい。'],
+  ['ムラサキウニ', 30, '潮だまりの、岩のすき間や石の下にいる。とげは、かたくて太く、先がとがっている。'],
 ];
 const shioHTML = `
   <div class="iso">
     <div class="e" data-pic="磯の断面"></div>
-    <header data-box><h3>潮が引く、4時間の磯</h3><p>大潮の日の、海辺の断面です。時刻を進めて、水から出た5匹を見つけます。</p></header>
-    ${IKI.map(([n, cm, t], i) => `<article data-box class="iki i${i}"><div class="bun"><h5>${n}</h5><p>${t.replace(/とげは、|ささりやすく|かたまりに/g, '<span class="nb">$&</span>')}</p></div><output class="mizu" aria-hidden="true"></output><div class="sita"><button type="button" value="${i}" aria-pressed="false">見つけた</button><output class="itsu"></output><p class="err" hidden></p></div></article>`).join('')}
+    <header data-box><h3>潮が引く、4時間の磯</h3><p>大潮の日の、海辺の断面です。時刻を進めて、水から出た5匹を見つけます。</p><p class="chui">とらずに、見るだけ。足元と波に気をつける。</p></header>
+    ${IKI.map(([n, cm, t], i) => `<article data-box class="iki i${i}"><div class="bun"><h5>${n}</h5><p>${t.replace(/とげは、|とがっている|見つけにくい/g, '<span class="nb">$&</span>')}</p></div><output class="mizu" aria-hidden="true"></output><div class="sita"><button type="button" value="${i}" aria-pressed="false">見つけた</button><output class="itsu"></output><p class="err" hidden></p></div></article>`).join('')}
     <p class="ima"><output class="j"></output></p>
   </div>
   <div class="sou" data-box>
-    <label for="ID-j">時刻</label><output class="j2"></output><input id="ID-j" type="range" min="${HAJIME}" max="${OWARI}" step="10"><button type="button" class="ato">30分すすめる</button><p class="kazu"><output></output></p>
+    <label for="ID-j">時刻</label><output class="j2"></output><input id="ID-j" type="range" min="${HAJIME}" max="${OWARI}" step="10"><button type="button" class="ato">30分すすめる</button><p class="j3"></p><p class="kazu"><output></output></p>
   </div>
   <section class="owari" hidden tabindex="-1"></section>`;
 
@@ -797,7 +797,7 @@ function shio(S){
   const me = (nar ? [150, 120, 90, 60, 30, 0] : Array.from({ length:17 }, (_, i) => 160 - i * 10)).map((c) => `<path d="M0 ${Y(c).toFixed(1)}h${c % 50 ? 9 : 18}"/>${c % (nar ? 30 : 50) ? '' : `<text x="${nar ? 5 : 22}" y="${(Y(c) + (nar ? -4 : 5)).toFixed(1)}">${c}${nar ? '' : 'cm'}</text>`}`).join('');
   const g = (i, s) => `<g class="ik" transform="translate(${P(X(SHELF[i]), Y(IKI[i][1]))}) scale(${k})">${s}</g>`;
   $('.e').innerHTML = `<svg viewBox="0 0 ${w} ${H.toFixed(0)}" role="img" aria-label="磯の断面。上から、巻貝、フジツボ、ヒザラガイ、イソギンチャク、潮だまりのウニ"><defs><clipPath id="iw-${uid}"><path d="${body}"/></clipPath><linearGradient id="fu-${uid}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${Y(100)}" y2="${Y(10)}"><stop stop-color="#74b3ae" stop-opacity="0"/><stop offset="1" stop-color="#74b3ae"/></linearGradient></defs><path class="mi" d=""/><path class="fukai" fill="url(#fu-${uid})" d=""/>
-    <path class="iwa" d="${body}"/><g clip-path="url(#iw-${uid})"><path class="nure" d="M0 ${Y(114)}H${w}V${H}H0Z"/><path class="suji" d="${suji}"/><path class="ten" d="${ten}"/><path class="ware" d="${ware}"/></g><path class="fuchi" d="${iwa}"/><path class="ana" d="${hole}"/><g class="nakami"></g><path class="men" d=""/><g class="me">${me}</g></svg>`;
+    <path class="iwa" d="${body}"/><g clip-path="url(#iw-${uid})"><path class="nure" d="M0 ${Y(114)}H${w}V${H}H0Z"/><path class="suji" d="${suji}"/><path class="ten" d="${ten}"/><path class="ware" d="${ware}"/></g><path class="fuchi" d="${iwa}"/><path class="ana" d="${hole}"/><g class="nakami"></g><path class="men" d=""/><path class="men" d=""/><g class="me">${me}</g></svg>`;
   const svg = $('.e').firstChild, q = (s) => svg.querySelector(s), nk = q('.nakami');
 
   /* 生き物。s は 0 水の中 → 1 水の外 */
@@ -824,20 +824,23 @@ function shio(S){
   const ST = [1, 0, 0, 0, 0], G = []; nk.innerHTML = [0, 1, 2, 3, 4].map((i) => g(i, '')).join(''); [...nk.children].forEach((e) => G.push(e)); let T = 0;
   G[0].innerHTML = tamaki(); G[2].innerHTML = hiza();
   const kaku = () => { G[1].innerHTML = fuji(ST[1], T); G[3].innerHTML = iso2(ST[3], T); G[4].innerHTML = uni(T); };
-  const EX = []; $$('.iki').forEach((a, i) => { const y = Y(IKI[i][1]) - (nar ? [92, 122, 118, 122, 108][i] : [104, 112, 98, 98, 92][i]); a.style.top = y + 'px'; a.querySelector('.mizu').innerHTML = a.querySelector('.bun').innerHTML.replace(/h5/g, 'b'); EX.push({ a, y, b:a.querySelector('.bun'), m:a.querySelector('.mizu'), out:null, stop:null }); });
+  const EX = []; $$('.iki').forEach((a, i) => { const y = Y(IKI[i][1]) - (nar ? [92, 122, 118, 122, 108][i] : [104, 112, 98, 98, 92][i]); a.style.top = y + 'px'; a.querySelector('.mizu').innerHTML = a.querySelector('.bun').innerHTML.replace(/h5/g, 'b'); EX.push({ a, y, x0:a.offsetLeft - 8, x1:a.offsetLeft + a.offsetWidth + 6, b:a.querySelector('.bun'), m:a.querySelector('.mizu'), out:null, stop:null }); });
 
   /* 水面。lv は水位cm、yure は水面のゆれ（px） */
   let lv = suii(D.m), yure = 0;
   function mizu(){
-    const y = Y(lv), n = 24, wave = Array.from({ length:n + 1 }, (_, i) => { const x = i / n * w; return P(x, y + (S.has('move') && !S.still ? sin(x * .016 + T * 1.7) * 2.2 + sin(x * .031 - T * 1.1) * 1.2 : 0) + (x / w - .3) * yure); });
-    q('.mi').setAttribute('d', `M${wave.join('L')}V${H}H0Z`); q('.men').setAttribute('d', `M${wave.slice(0, ceilX(y) + 1).join('L')}`); q('.fukai').setAttribute('d', `M0 ${max(y, Y(100))}H${w}V${H}H0Z`);
+    const y = Y(lv), n = 24, at = (x) => P(x, y + (S.has('move') && !S.still ? sin(x * .016 + T * 1.7) * 2.2 + sin(x * .031 - T * 1.1) * 1.2 : 0) + (x / w - .3) * yure), wave = Array.from({ length:n + 1 }, (_, i) => at(i / n * w));
+    // 水面の線は、文とボタンの所だけ消す（打ち消し線に見えるので）
+    const x2 = edge(y), sen = (a, b) => b <= a ? '' : 'M' + Array.from({ length:13 }, (_, i) => at(lerp(a, b, i / 12))).join('L'), e = EX.find((e) => y > e.y - 12 && y < e.y + e.a.offsetHeight + 12), [m1, m2] = svg.querySelectorAll('.men');
+    m1.setAttribute('d', e ? sen(0, e.x0) + sen(e.x1, x2) : sen(0, x2)); m2.setAttribute('d', e ? sen(e.x0, e.x1) : ''); if (e) m2.style.opacity = clamp(max(e.y - 2 - y, y - e.y - e.a.offsetHeight - 2) / 10);
+    q('.mi').setAttribute('d', `M${wave.join('L')}V${H}H0Z`); q('.fukai').setAttribute('d', `M0 ${max(y, Y(100))}H${w}V${H}H0Z`);
   }
-  const { ceil } = Math, edge = (y) => { let x = w; const a = pt(L); for (let i = 1; i < a.length; i++) if (a[i][1] >= y){ const [x0, y0] = a[i - 1], [x1, y1] = a[i]; x = lerp(x0, x1, clamp((y - y0) / (y1 - y0 || 1))); break; } return y > a[a.length - 1][1] ? X(SHELF[4]) : x; };
-  function ceilX(y){ return clamp(ceil(edge(y) / w * 24), 1, 24); }
+  const { ceil } = Math; function edge(y){ return kishi(y); }
+  const kishi = (y) => { let x = w; const a = pt(L); for (let i = 1; i < a.length; i++) if (a[i][1] >= y){ const [x0, y0] = a[i - 1], [x1, y1] = a[i]; x = lerp(x0, x1, clamp((y - y0) / (y1 - y0 || 1))); break; } return y > a[a.length - 1][1] ? X(SHELF[4]) : x; };
   function kiru(){ const y = Y(lv); EX.forEach((e) => { const h = e.b.offsetHeight, c = clamp(y - e.y, -4, h + 4); e.b.style.clipPath = `inset(-4px -20px ${(h - c).toFixed(1)}px -20px)`; e.m.style.clipPath = `inset(${c.toFixed(1)}px -20px -4px -20px)`; }); if (!S.has('art')) EX.forEach((e) => { e.b.style.clipPath = 'none'; }); const im = $('.ima'); im.style.top = clamp(y, Y(160), Y(6)) + 'px'; }
   const deta = (i) => suii(D.m) < IKI[i][1] + .01;
   function hyoji(quiet){
-    $('.j2').textContent = jikoku(D.m); $('.j').innerHTML = `${round(suii(D.m))}<small>cm</small>`; sl.value = D.m; sl.setAttribute('aria-valuetext', `${jikoku(D.m)}、水位${round(suii(D.m))}cm`); if (D.m >= OWARI && $('.ato') === document.activeElement) sl.focus({ preventScroll:true }); $('.ato').disabled = D.m >= OWARI; $('.kazu output').textContent = `${D.got.length}／5匹`;
+    $('.j2').textContent = jikoku(D.m); $('.j').innerHTML = `${round(suii(D.m))}<small>cm</small>`; $('.j3').textContent = `水位${round(suii(D.m))}cm`; sl.value = D.m; sl.setAttribute('aria-valuetext', `${jikoku(D.m)}、水位${round(suii(D.m))}cm`); if (D.m >= OWARI && $('.ato') === document.activeElement) sl.focus({ preventScroll:true }); $('.ato').disabled = D.m >= OWARI; $('.kazu output').textContent = `${D.got.length}／5匹`;
     EX.forEach((e, i) => { const o = deta(i), g = D.got.includes(i), bt = e.a.querySelector('button'); e.a.classList.toggle('soto', o); bt.setAttribute('aria-pressed', String(g)); bt.classList.toggle('mada', !o); e.a.querySelector('.itsu').textContent = i ? `${jikoku(deru(IKI[i][1]))}ごろ、水から出る` : 'いつも、水の外';
       if (o) e.a.querySelector('.err').hidden = true;
       if (e.out !== o && i){ e.out = o; if (e.stop) e.stop(); const a = ST[i], b = o ? 1 : 0; if (quiet) { ST[i] = b; } else e.stop = S.tween(.9, (z) => { ST[i] = lerp(a, b, z); if (!S.has('move') || S.still) kaku(); }, MX.ease.linear); } });
@@ -845,7 +848,7 @@ function shio(S){
   const sl = $('input'), sp = S.spring({ x:lv, hz:.55, z:1 }, (v) => { lv = v; mizu(); kiru(); }), yu = S.spring({ x:0, hz:.9, z:.16 }, (v) => { yure = v; });
   function susumu(m, say){ const a = D.m; D.m = clamp(round(m), HAJIME, OWARI); if (a === D.m) return; hyoji(); sp.to(suii(D.m)); if (S.has('move') && !S.still) (yu.set(lerp(6, 20, clamp((D.m - a) / 60))), yu.to(0)); if (say) S.say(`${jikoku(D.m)}、水位${round(suii(D.m))}cm`); if (D.hand) ou(); }
   // 水面が窓の外にある時は、水面が見える所まで画面を送る
-  function ou(){ const y = iso.getBoundingClientRect().top + Y(suii(D.m)), a = (parseFloat(getComputedStyle(S.root).getPropertyValue('--xs-top')) || 0) + 150, b = innerHeight - $('.sou').offsetHeight - 40; if (y < a || y > b) scrollBy({ top:y - (a + b) / 2, behavior:S.still ? 'auto' : 'smooth' }); }
+  function ou(){ const y = iso.getBoundingClientRect().top + Y(suii(D.m)), a = (parseFloat(getComputedStyle(S.root).getPropertyValue('--xs-top')) || 0) + 150, b = innerHeight - $('.sou').offsetHeight - (nar ? 40 : 96); if (y < a || y > b) scrollBy({ top:y - (a + b) / 2, behavior:S.still ? 'auto' : 'smooth' }); }
   S.on('.ato', 'click', () => { D.hand = true; susumu(D.m + 30, true); }); S.on(sl, 'input', () => { D.hand = true; susumu(+sl.value); });
   // 読み進むと、時刻も進む。もどっても、時刻はもどらない。目盛りやボタンを使った後は、そちらにまかせる
   const yomu = () => { if (D.hand || !S.has('move') || S.still) return; const b = iso.getBoundingClientRect(), z = clamp((innerHeight * .42 - b.top - Y(114)) / (Y(20) - Y(114))), m = HAJIME + round(z * 24) * 10; if (m > D.m) susumu(m); }; addEventListener('scroll', yomu, { passive:true }); S.offs.push(() => removeEventListener('scroll', yomu));
@@ -862,10 +865,10 @@ function shio(S){
 }
 /* 頼み方：shio */
 const S1 = [
-  ['題', '「[[潮が引く、4時間の磯]]」「大潮の日の、海辺の断面です。時刻を進めて、水から出た5匹を見つけます。」'],
+  ['題', '「[[潮が引く、4時間の磯]]」「大潮の日の、海辺の断面です。時刻を進めて、水から出た5匹を見つけます。」「とらずに、見るだけ。足元と波に気をつける。」'],
   ['5匹（いる高さ／水から出る時刻）', IKI.map(([n, cm, t], i) => `${n}　${cm}cm／${i ? jikoku(deru(cm)) : 'いつも水の外'}　${t}`)],
   ['水位', '8:10の114cmから、干潮12:10の20cmまで。85＋65×cos(180度×（時刻−5:58）÷6時間12分)'],
-  ['下の帯', '時刻、8:10〜12:10のつまみ（10分きざみ）、「30分すすめる」、「0／5匹」'],
+  ['下の帯', '時刻、8:10〜12:10のつまみ（10分きざみ）、「30分すすめる」、「0／5匹」。スマホでは、いまの水位もここに出す'],
   ['1匹ごと', '名前、説明、「見つけた」、「9:13ごろ、水から出る」'],
   ['置き方', '高さ1cmを7.6px（スマホ8.6px）。左のはしに、水位の目盛り。スマホでは、文を左半分、岩を右に寄せる'],
 ];
@@ -873,7 +876,7 @@ const S2 = [
   ['書体', '[[Zen Old Mincho]]。太さは400と700'],
   ['題', '46px（スマホ27px）'],
   ['生き物の名前', '25px（スマホ17px）。説明は16px（スマホ14px）、行間1.7'],
-  ['いまの水位', '68px。水面の横、岩の上に置く（スマホでは出さない）'],
+  ['いまの水位', '68px。水面の横、岩の上に置く（スマホでは下の帯に「水位114cm」と14px）'],
   ['時刻', '30px（スマホ24px）'],
 ];
 const S3 = [
@@ -881,14 +884,14 @@ const S3 = [
 ];
 const S4 = [
   ['岩', '右の上から左の下へ、棚を5つ。かわいた所 #c9ad7f、114cmより下はぬれた色 #6d5b45、輪かくは #3d3226 の3px'],
-  ['海', '半透明にせず、深い所だけ #74b3ae へ濃くする。水面に #fffdf6 の3pxの線'],
+  ['海', '半透明にせず、深い所だけ #74b3ae へ濃くする。水面に #fffdf6 の3pxの線。文とボタンの所では、打ち消し線に見えるので、線を消す'],
   ['5匹', ['巻貝　米つぶのような殻を5つ', 'フジツボ　火山の形を3つ。水の中では羽のような脚', 'ヒザラガイ　小判の形に、8枚の殻', 'イソギンチャク　緑の体に小石、うす紅の触手', 'ウニ　岩のくぼみの水の中に、濃い紫のとげ']],
-  ['水の下の文', '右へ9px（スマホ5px）ずらし、色を #063a41 に。水面の線で、ちょうど切りかわる'],
+  ['水の下の文', '右へ9px（スマホ5px）ずらし、色を #063a41 に。水面の高さで、ちょうど切りかわる'],
 ];
 const S5 = [
   ['水面', 'ばね。1秒に0.55回の速さ、減衰比1（行き過ぎない）'],
   ['水面のゆれ', '左右にかたむく。1秒に0.9回、減衰比0.16（だんだん止まる）'],
-  ['生き物', '水から出たら0.9秒で、フジツボはふたを、イソギンチャクは触手を閉じる'],
+  ['生き物', '水から出たら0.9秒で、フジツボはふたを、イソギンチャクは縮む'],
   ['読み進む時', '画面を送った分だけ、時刻も進む。上へもどしても、時刻はもどさない。帯を使った後は、帯だけで動く'],
 ];
 const S6 = [
@@ -902,7 +905,7 @@ IT.shio = XS.item({
   head:['潮だまりの観察', '時刻を進めて、水から出た5匹を見つける'],
   kata:['ページの縦の長さを、[[深さ・高さ・時間など、1つの物さし]]に見立てる。', '文は一覧にせず、その物が本当にある[[高さ]]に、[[絵]]と並べて置く。', '[[時刻]]を進めると、画面を横切る1本の[[境目]]が動き、境目の上と下で、文と絵の見え方が変わる。', '[[時刻]]を進める所と、いまの値は、下に付いてくる帯に1つだけ置く。'],
   tags:['読み物', '断面', '水', '明朝'],
-  desc:'磯の生き物を、いる高さの順に読む画面です。ページがそのまま海辺の断面で、時刻を進めると水が引きます。水の下の文は、ずれて青く見え、水面が通りすぎると、はっきり読めます。フジツボはふたを閉じ、イソギンチャクは触手を引っこめます。5匹見つけると、帰る時刻のことを教えます。',
+  desc:'磯の生き物を、いる高さの順に読む画面です。ページがそのまま海辺の断面で、時刻を進めると水が引きます。水の下の文は、ずれて青く見え、水面が通りすぎると、はっきり読めます。フジツボはふたを閉じ、イソギンチャクは縮みます。5匹見つけると、帰る時刻のことを教えます。',
   html:shioHTML, build:shio,
   steps:[
     { id:'frame', now:'ページの縦が、磯の高さ。5匹を、いる高さに置く。', facts:S1,
@@ -919,11 +922,11 @@ IT.shio = XS.item({
       mine:'砂・海・藍＝上の色、下の色、文字の色。上と下は、どちらも文字が読める明るさにする。',
       uses:[['color-typography/theory', '色が与える印象', '海をうすい青緑にして、深くてこわい所でなく、歩いて行ける浅い磯に見せました。', '.iso']] },
     { id:'art', now:'断面が、岩と海と5匹の絵に。水の下の文は、ずれて見える。', facts:S4,
-      ask:'[[岩を縦に切って、横から見た図]]にします。右に、棚が5つある岩を描き、棚の1つずつに、文と同じ高さで生き物をのせてください。水面は、空と海の境目の1本の線です。水の中の文は、横へ少しずれて、色も変わって見えるようにします。文字の途中を水面が通る時は、その線の上と下で、見え方を分けてください。絵は全部、SVG で描きます。',
+      ask:'[[岩を縦に切って、横から見た図]]にします。右に、棚が5つある岩を描き、棚の1つずつに、文と同じ高さで生き物をのせてください。水面は、空と海の境目の1本の線です。水の中の文は、横へ少しずれて、色も変わって見えるようにします。文字の途中を水面が通る時は、その線の上と下で、見え方を分けてください。線そのものは、文の所だけ消します。絵は全部、SVG で描きます。',
       mine:'水の下でずれる文＝境目の向こうにある物の、見え方の変化（土の中なら、暗くする）。',
       uses:[['web-design/css', 'clip-path（切り抜き）', '同じ文を2枚重ね、上の1枚は水面より上だけ、下の1枚は水面より下だけを見せています。', '.bun']] },
     { id:'move', now:'水がすっと引き、フジツボのふたが閉じる。', facts:S5, at:'.iso', show:(S) => S.play(),
-      ask:'[[大きな水が、ゆっくり引いていく重さ]]を出します。時刻を進めると、水面は行き過ぎずに下がり、その間だけ、たぷんと左右にゆれて、だんだん静まります。生き物は、水面が通りすぎた時に、それぞれのしぐさをします。フジツボはふたを閉じ、イソギンチャクは触手を引っこめて丸くなります。読み進むだけでも、水が引くようにしてください。',
+      ask:'[[大きな水が、ゆっくり引いていく重さ]]を出します。時刻を進めると、水面は行き過ぎずに下がり、その間だけ、たぷんと左右にゆれて、だんだん静まります。生き物は、水面が通りすぎた時に、それぞれのしぐさをします。フジツボはふたを閉じ、イソギンチャクは縮んで丸くなります。読み進むだけでも、水が引くようにしてください。',
       mine:'しぐさ＝境目が通りすぎた時に、その物に本当に起きること。1つの物に、1つだけ。',
       tries:[['もう一度動かす', (S) => S.play()]],
       uses:[['motion-math/spring', '臨界減衰', '水面の高さは、行き過ぎない減衰比1。ゆれだけを0.16にして、別に足しました。', '.e'],
@@ -972,7 +975,7 @@ ${XS.list(S6)}`,
 <div id="umi"><div id="mizu"></div></div>
 <label>時刻 <input id="toki" type="range" min="490" max="730" step="10" value="490"></label> <output id="ima"></output>
 <script>
-const iki = [['クロフジツボ', 104, '水が引くと、ふたを閉じる。'], ['ヒザラガイ', 80, '背中に8枚の殻がならぶ。'], ['ヨロイイソギンチャク', 56, '触手を引っこめて、丸くなる。']];
+const iki = [['クロフジツボ', 104, '水が引くと、ふたを閉じる。'], ['ヒザラガイ', 80, '背中に8枚の殻がならぶ。'], ['ヨロイイソギンチャク', 56, '縮むと、岩にまぎれる。']];
 const Y = (cm) => (125 - cm) * 3.4;                                              // 高さcm → 画面の上からのpx
 const suii = (m) => 85 + 65 * Math.cos(Math.PI * (m - 358) / 372);               // 分 → 水位cm（5:58が満潮）
 const bun = iki.map(([n, cm, t]) => [0, 1].map((shita) => {
@@ -1003,6 +1006,6 @@ VD.annotate(TABS, {
   [IT.gyoza.name]:{ source:[['農林水産省「モロヘイヤ餃子」', 'https://www.maff.go.jp/j/seisan/ryutu/engei/IYFV2021/IYFV2021_menu/2_14.html'], ['厚生労働省「食肉の加熱条件に関するQ&A」', 'https://www.mhlw.go.jp/content/11130500/000365043.pdf'], ['厚生労働省（生のひき肉を使った製品）', 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000151354.html']], checked:'2026年12月24日', verify:'分量は、資料の割合を参考にした作例です。焼く時間は、火の強さとフライパンで変わります。火が通ったかは、1個を割り、まん中の色が変わったかで確かめてください。中心を75℃で1分、またはそれと同じだけ熱することが必要とされています。' },
   [IT.tana.name]:{ checked:'2026年12月24日', verify:'架空の本棚です。本物の家具は、付いてきた説明書の順番・ねじの種類・壁への固定のしかたに、したがってください。' },
   [IT.happyo.name]:{ checked:'2026年12月24日', verify:'バス停の数・時刻・補助金の額は、すべて架空です。話す速さは人でちがうので、声に出して、自分の秒を計ってください。' },
-  [IT.shio.name]:{ source:[['気象庁「潮汐の仕組み」', 'https://www.data.jma.go.jp/kaiyou/db/tide/knowledge/tide/choseki.html'], ['環境省 せとうちネット（磯の生き物）', 'https://www.env.go.jp/water/heisa/heisa_net/setouchiNet/seto/g1/g1chapter4/g1chapter4-2/isoikimono.html'], ['米国国立公園局（フジツボ）', 'https://www.nps.gov/articles/netn-species-spotlight-acorn-barnacle.htm']], checked:'2026年12月24日', verify:'水位・時刻・生き物のいる高さ（cm）は、見本のための数字です。本当の潮の時刻は、場所と日で変わります。磯へ行く前に、気象庁の潮位表で確かめてください。' },
+  [IT.shio.name]:{ source:[['気象庁「潮汐の仕組み」', 'https://www.data.jma.go.jp/kaiyou/db/tide/knowledge/tide/choseki.html'], ['環境省 せとうちネット（磯の生き物）', 'https://www.env.go.jp/water/heisa/heisa_net/setouchiNet/seto/g1/g1chapter4/g1chapter4-2/isoikimono.html'], ['新江ノ島水族館「江の島むせきつい海岸どうぶつ図鑑」イソギンチャク', 'https://www.enosui.com/zukan/data/isoginchaku.pdf'], ['同 ウニ', 'https://www.enosui.com/zukan/data/hitode.pdf'], ['米国国立公園局（フジツボ）', 'https://www.nps.gov/articles/netn-species-spotlight-acorn-barnacle.htm']], checked:'2026年12月24日', verify:'水位・時刻・生き物のいる高さ（cm）は、見本のための数字です。本当の潮の時刻は、場所と日で変わります。磯へ行く前に、気象庁の潮位表で確かめてください。生き物をとる事には、その海の決まりがあります。' },
 });
 })();
