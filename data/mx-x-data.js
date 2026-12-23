@@ -772,7 +772,7 @@ function ropeway(S){
     for (let m = i0; m <= t; m++) if ((T0 + m) % 5 === 0){ const x = NX - (t - m) * MW; if (x > 16 && x < NX - (nar ? 12 : 14)) h += `<span class="tk" style="left:${N(x)}px">${jikoku(T0 + m)}</span>`; }
     const mx = NX - (t - TOMARI) * MW, mi = q('.mine'); mi.setAttribute('transform', `translate(${N(mx)} ${N(y(KAZE[TOMARI]) - 3)})`); const mie = mx > (nar ? 34 : 40) && D.sent !== 'go', hi = mx > (nar ? 92 : 192), st = q('.st');
     st.setAttribute('x', N(hi ? (nar ? 4 : 8) : NX - 8)); st.setAttribute('y', N(y(SEN) - (hi ? 6 : nar ? 13 : 18))); st.setAttribute('text-anchor', hi ? 'start' : 'end');   // 線の名前。赤い峰が左のはしに来たら、右のはしへ
-     mi.style.display = mie ? '' : 'none'; if (mie) h += `<span class="tm" style="left:${N(mx)}px;top:${N(y(SEN) - (nar ? 16 : 20))}px">14:20 停止</span>`; $('.moji').innerHTML = h;
+     mi.style.display = mie ? '' : 'none'; if (mie) h += `<span class="tm" style="left:${N(mx + .95 * MW)}px;top:${N(y(SEN) - (nar ? 16 : 20))}px">14:20 停止</span>`; $('.moji').innerHTML = h;
     const v = jun2(KAZE, t); q('.ten0').setAttribute('cy', N(y(v))); kz.style.left = NX + 'px'; kz.style.transform = `translateY(${N(clamp(y(v) - (nar ? 36 : 58), 0, H - (nar ? 74 : 104)))}px)`;
     const s2 = `<b>${v.toFixed(1)}</b><small>m/s</small><span>いま${jikoku(floor(T0 + t + 1e-6))}</span>`, o = kz.firstChild; if (o.dataset.s !== s2){ o.dataset.s = s2; o.innerHTML = s2; }
   }
