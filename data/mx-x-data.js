@@ -521,7 +521,7 @@ function anketo(S){
   const cv = $('canvas'), cx = cv.getContext('2d'), DPR = min(2, window.devicePixelRatio || 1), SE = $$('select'), LA = $$('.w output'), FU = $$('.fu p'), sen = $('.sen');
   cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px'; $('.yama').style.height = H + 'px'; $('.yama').style.width = W + 'px'; $('.yama').classList.toggle('semai', semai);
   if (nar) $('.han').after($('.err'));   // スマホでは、知らせを文のそばに出す
-  const narabi = () => KY.map((_, f) => f).sort((a, b) => kazu(D.g, b) - kazu(D.g, a) || a - b);
+  const narabi = (g = D.g) => KY.map((_, f) => f).sort((a, b) => kazu(g, b) - kazu(g, a) || a - b);
   const naraberu = () => nar ? [D.f, ...narabi().filter((f) => f !== D.f)] : narabi();   // スマホでは、文に出ている食べ物の帯を、いちばん上に
   // くらべる線は、人と人の間に引く。線の下に入るのは、こえない人数（m人）まで。m人目より後の人は、線の上へ少しはなす。だから、線の上に人がいる時だけ「こえた」になる
   const sakai = () => { const r = II[D.i].r; if (!r) return { m:Infinity, d:0, a:0 }; const m = floor(zen(D.g) * r + 1e-9); return { m, d:ceil(m / YOKO), a:m % YOKO }; }, YORI = .22 * P0;
@@ -574,7 +574,10 @@ function anketo(S){
   }
   const kaeru = (o) => { S.root.classList.add('ugoki'); Object.assign(D, o); $('.err').hidden = true; paint(); ugoku(); const [, t, m] = miru(); S.say(bun() + t + m); };
   SE.forEach((s, i) => S.on(s, 'change', () => kaeru({ [['g', 'i', 'f'][i]]:+s.value })));
-  const check = () => { const [ok, , m] = miru(); $('.err').hidden = ok; if (!ok) $('.err output').textContent = `この文は、のせられません。${m}${D.i ? '学年か、言い方を' : '食べ物を、'}かえてください。`; return ok; };
+  // のせられない時の案内。1か所だけかえて本当になる言葉を、データから調べて出す（「人数で言う」はいつでも本当なので、言い方は必ず入る）
+  const hontou = (g, i, f) => { const c = kazu(g, f), wa = c / zen(g); return i === 4 || (i === 0 ? narabi(g)[0] === f : i === 3 ? wa < II[i].r : wa > II[i].r); };
+  const naosu = () => [KY.some((_, f) => hontou(D.g, D.i, f)) && '食べ物', GA.some((_, g) => hontou(g, D.i, D.f)) && '学年', '言い方'].filter(Boolean).join('か、');
+  const check = () => { const [ok] = miru(); $('.err').hidden = ok; if (!ok) $('.err output').textContent = `この文は、のせられません。${naosu()}をかえると、言えます。`; return ok; };
   const okuru = () => { D.sent = true; $('blockquote').textContent = bun(); $('.chu').textContent = `${GA[D.g]}${zen(D.g)}人のうち${kazu(D.g, D.f)}人。5つから1つをえらぶアンケート。`; paint(); };
   S.on('form', 'submit', (e) => { e.preventDefault(); if (!S.has('done')){ VD.toast('決めた後の画面は、段階6で足します'); return; } if (!check()){ if (nar) SE[D.i ? 1 : 2].focus({ preventScroll:true }); topOf(S, nar ? '.bun' : '.err'); return; } okuru(); $('.ato').focus({ preventScroll:true }); topOf(S, '.ato'); });
   S.on('.back', 'click', () => { D.sent = false; paint(); $('.go').focus({ preventScroll:true }); });
@@ -598,7 +601,7 @@ const A_NAKA = [
   ['スマホ', '文・判定・山・ボタンの順。山は横にたおし、縦5人の帯を5段。文に出ている食べ物の帯がいちばん上で、残りは多い順。くらべる線は縦に、全部の帯に通す。文に入らない人は、右のはし'],
 ];
 const A_MOJI = [
-  ['文', 'BIZ UDPGothic 太字、58pxまで（スマホ29px）で、「1割より少ない人が、」が左の半分（スマホは画面）に入る大きさ。4行。替えられる言葉は、6pxの下線（スマホ4px）と小さな▼'],
+  ['文', 'BIZ UDPGothic 太字、58pxまで（スマホ29px）で、「1割より少ない人が、」が左の半分（スマホは画面）に入る大きさ。4行。替えられる言葉は、6pxの下線（スマホ4px）と小さな▼。選択欄の幅は、いまの言葉に合わせる'],
   ['判定', '太字26px（スマホ20px）。理由は16px（スマホ14px）'],
   ['山の人数', '太字20px（スマホ15px）。名前は12.5px（スマホ14px）。列が84pxよりせまければ「フルーツポンチ」は2行'],
   ['主ボタン', '太字20px'],
@@ -613,7 +616,7 @@ const A_E = [
   ['文に入らない人', '灰色 #9aa3ad の輪郭だけ'],
   ['積み方', '下から低・中・高学年の順'],
   ['くらべる線', '赤い点線1本と、札「半分の線 156人」。いまの人数で計算し直す。いちばんと人数の時は、線なし'],
-  ['線と人', '線の下は、線の人数まで（31.8人なら31人）。こえた人は、線の上へ8pxはなす。段のとちゅうでこえた山の所だけ、線を1段下げる'],
+  ['線と人', '線の下は、線の人数まで（31.8人なら31人）。こえた人は、線の上へ8px（スマホ5px）はなす。段のとちゅうでこえた山の所だけ、線を1段下げる'],
   ['赤ペンの印', '60px（スマホ44px）。言える時は二重丸。言えない時は波線で、文の中のまちがった言葉（言い方か、いちばんでない食べ物）の下にも'],
 ];
 const A_UGOKI = [
@@ -624,7 +627,7 @@ const A_UGOKI = [
   ['二重丸', '人が止まるころ、外、内の順に、0.5秒ずつで書く'],
 ];
 const A_SIAGE = [
-  ['言えない文で決めた時', '「この文は、のせられません。」、理由の文、「学年か、言い方をかえてください。」（いちばんでない時は「食べ物を、かえてください。」）。スマホでは、判定のすぐ下に出し、文まで送る'],
+  ['言えない文で決めた時', '「この文は、のせられません。食べ物か、言い方をかえると、言えます。」。食べ物・学年・言い方のうち、1か所だけかえて本当になる物を、データから調べて出す。スマホでは、判定のすぐ下に出し、文まで送る'],
   ['決めた後', '黒い地に「この1文を、だよりにのせます。」、作った1文、「低学年102人のうち54人。5つから1つをえらぶアンケート。」、ボタン「文を直す」'],
   ['決めた後の文', '▼と下線を消し、替えられなくする'],
   ['キー操作', '本物の選択欄なので、Tab と矢印で使える'],
