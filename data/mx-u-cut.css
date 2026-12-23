@@ -165,9 +165,8 @@
 .mx-u-cut-inu .mx-u-cut-ui{ --ink:#2b2a2c; --paper:#e4dfd3; }
 .mx-u-cut-inu .pic{ font-family:"Yu Mincho", YuMincho, "Hiragino Mincho ProN", "Noto Serif JP", "BIZ UDPMincho", serif; }
 .mx-u-cut-inu .pic p{ position:absolute; }
-.mx-u-cut-inu .s1{ right:40px; top:64px; font-size:27px; font-weight:700; line-height:1.6; }
+.mx-u-cut-inu .s1{ right:40px; top:56px; font-size:24px; font-weight:700; line-height:1.6; }
 .mx-u-cut-inu .s1 i{ display:block; }
-.mx-u-cut-inu .s2{ right:40px; top:64px; font-size:50px; font-weight:700; line-height:1.3; white-space:nowrap; }
 .mx-u-cut-inu .ad{ right:40px; bottom:30px; padding:9px 16px 10px; background:#fdfcf8; border:1.5px solid #2b2a2c; font-size:14px; line-height:1.6; }
 .mx-u-cut-inu .ad b{ display:block; font-size:24px; }
 .mx-u-cut-inu .pk{ display:flex; flex:none; }
@@ -175,7 +174,6 @@
 @media (max-width:640px){
   .mx-u-cut-inu .s1{ left:14px; right:14px; top:10px; font-size:min(17px, 6.3cqw); line-height:1.4; }
   .mx-u-cut-inu .s1 i{ display:inline; }
-  .mx-u-cut-inu .s2{ left:14px; right:14px; top:6px; font-size:min(30px, 10.4cqw); }
   .mx-u-cut-inu .ad{ left:auto; right:12px; bottom:12px; padding:6px 11px 7px; font-size:12px; line-height:1.5; }
   .mx-u-cut-inu .ad b{ font-size:16px; }
   .mx-u-cut-inu .pk{ flex:1 0 100%; }
