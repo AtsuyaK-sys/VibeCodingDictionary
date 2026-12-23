@@ -1,1 +1,157 @@
-/* 実践例集 — 道具とアプリ（mx-x-app- 接頭辞） */
+/* 実践例集 — 道具とアプリ（mx-x-app- 接頭辞）。段階の名前のクラス（.has-frame … .has-done）ごとに、上へ積む */
+
+/* ========== おこづかいロール ==========
+   巻いた紙・機械・出た紙の3つが、上から1本の紙でつながる。--pw 紙の幅、--mh 巻いた紙の場所の高さ は JS が入れる。
+   文字は 14px の1・2・4・8倍だけ。紙の長さは 100円 = 20px */
+/* 1 骨組み */
+.mx-x-app-kaimono{ line-height:20px; }
+.mx-x-app-kaimono .wa{ --m:40px; display:grid; grid-template:"dai maki" auto "ki ki" auto "uti kami" auto "ft kami" 1fr / minmax(0, 1fr) calc(var(--pw) + 80px); }
+.mx-x-app-kaimono .dai{ grid-area:dai; margin:24px 0 24px var(--m); align-self:stretch; display:flex; flex-direction:column; padding:6px 8px; }
+.mx-x-app-kaimono .hi{ margin-top:auto; }
+.mx-x-app-kaimono .ichi{ display:flex; align-items:baseline; gap:8px; }
+.mx-x-app-kaimono .maki{ grid-area:maki; position:relative; height:var(--mh); align-self:end; margin-top:24px; }
+.mx-x-app-kaimono .e{ position:absolute; inset:0; }
+.mx-x-app-kaimono .e svg{ display:block; }
+.mx-x-app-kaimono:not(.has-art) .e{ position:absolute; inset:14px 40px 0; }
+.mx-x-app-kaimono .noko{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:16px; }
+.mx-x-app-kaimono .ki{ grid-area:ki; position:relative; z-index:2; padding:20px var(--m) 24px; display:grid; gap:12px 20px; grid-template:"ka f1 f2" auto "ka md go" auto / minmax(0, 1.12fr) minmax(0, 1fr) 190px; align-items:end; }
+.mx-x-app-kaimono .ka{ grid-area:ka; align-self:stretch; display:grid; grid-template-rows:auto 1fr; }
+.mx-x-app-kaimono .ka legend{ float:left; }
+.mx-x-app-kaimono .ka > div{ clear:both; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; margin-top:6px; }
+.mx-x-app-kaimono .ka label{ position:relative; min-height:48px; padding:0 10px; display:flex; align-items:center; gap:8px; border:1px solid #888; cursor:pointer; white-space:nowrap; }
+.mx-x-app-kaimono .ka input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.mx-x-app-kaimono .ka label:has(:checked){ outline:2px solid #333; outline-offset:-3px; }
+.mx-x-app-kaimono .gara{ display:block; flex:none; width:20px; height:20px; border:1px solid #888; }
+.mx-x-app-kaimono .f{ display:grid; gap:6px; }
+.mx-x-app-kaimono .f1{ grid-area:f1; }
+.mx-x-app-kaimono .f2{ grid-area:f2; }
+.mx-x-app-kaimono i{ font-style:normal; }
+.mx-x-app-kaimono .f span{ display:flex; align-items:baseline; gap:8px; }
+.mx-x-app-kaimono .f input{ width:100%; min-width:0; height:48px; padding:0 12px; border:1px solid #777; border-radius:0; background:#fff; color:inherit; }
+.mx-x-app-kaimono .f2 input{ text-align:right; }
+.mx-x-app-kaimono .mado{ grid-area:md; height:64px; padding:0 12px; display:flex; align-items:center; gap:10px; border:1px solid #888; }
+.mx-x-app-kaimono .mado > p{ flex:1; }
+.mx-x-app-kaimono .undo{ flex:none; min-height:44px; padding:0 12px; border:1px solid #777; background:#fff; color:inherit; cursor:pointer; }
+.mx-x-app-kaimono .go{ grid-area:go; height:64px; border:1px solid #777; border-radius:0; background:#eee; color:inherit; cursor:pointer; }
+.mx-x-app-kaimono .kami{ grid-area:kami; position:relative; padding:0 40px 40px; }
+.mx-x-app-kaimono .obi{ overflow:hidden; }
+.mx-x-app-kaimono .nagare{ padding-top:8px; border:1px solid #999; border-top:0; background:#fff; }
+.mx-x-app-kaimono li{ position:relative; height:var(--h); display:grid; grid-template-columns:34% minmax(0, 1fr); border-bottom:1px solid #999; overflow:hidden; }
+.mx-x-app-kaimono li .gara{ width:auto; height:auto; border-width:0 1px 0 0; }
+.mx-x-app-kaimono :is(li, .moto) p{ height:20px; padding:0 14px 0 12px; display:grid; grid-template-columns:34px minmax(0, 1fr) auto; gap:4px; white-space:nowrap; }
+.mx-x-app-kaimono .hn{ overflow:hidden; text-overflow:ellipsis; }
+.mx-x-app-kaimono .moto p{ grid-template-columns:minmax(0, 1fr) auto; }
+.mx-x-app-kaimono .moto{ padding:20px 0 34px; }
+.mx-x-app-kaimono .mono{ position:absolute; top:8px; left:0; width:40px; }
+.mx-x-app-kaimono .mono i{ position:absolute; right:10px; top:0; border-left:1px solid #888; width:8px; }
+.mx-x-app-kaimono .mono span{ position:absolute; right:14px; transform:translateY(-50%); padding:0 6px 0 0; white-space:nowrap; }
+.mx-x-app-kaimono .mono span::after{ content:""; position:absolute; right:-4px; top:50%; width:8px; border-top:1px solid #888; }
+.mx-x-app-kaimono .uti{ grid-area:uti; margin:40px 30px 0 var(--m); padding:8px; }
+.mx-x-app-kaimono dl > div{ display:flex; justify-content:space-between; align-items:center; min-height:40px; border-top:1px solid #aaa; }
+.mx-x-app-kaimono dl{ margin-top:12px; }
+.mx-x-app-kaimono dt{ display:flex; align-items:center; gap:10px; }
+.mx-x-app-kaimono footer{ grid-area:ft; margin:24px 0 40px var(--m); padding:8px; align-self:start; }
+.mx-x-app-kaimono .ha{ position:absolute; right:40px; width:var(--pw); bottom:0; height:0; }
+@container (max-width:599px){
+  .mx-x-app-kaimono .wa{ --m:12px; grid-template:"dai" auto "maki" auto "ki" auto "kami" auto "uti" auto "ft" auto / minmax(0, 1fr); }
+  .mx-x-app-kaimono .dai{ margin:12px 12px 0; padding:4px; gap:4px; }
+  .mx-x-app-kaimono .hi{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .mx-x-app-kaimono .maki{ margin-top:0; }
+  .mx-x-app-kaimono:not(.has-art) .e{ inset:10px 12px 0 50px; }
+  .mx-x-app-kaimono .noko{ inset:0 12px 0 50px; gap:8px; }
+  .mx-x-app-kaimono .ki{ padding:12px 12px 16px; gap:12px 10px; grid-template:"ka ka" auto "f1 f2" auto "md md" auto "go go" auto / minmax(0, 1fr) minmax(0, 1fr); }
+  .mx-x-app-kaimono .ka > div{ gap:6px; }
+  .mx-x-app-kaimono .ka label{ padding:0 4px; gap:4px; }
+  .mx-x-app-kaimono .go{ height:56px; }
+  .mx-x-app-kaimono .kami{ padding:0 12px 24px 50px; }
+  .mx-x-app-kaimono li{ grid-template-columns:22% minmax(0, 1fr); }
+  .mx-x-app-kaimono :is(li, .moto) p{ padding:0 8px; }
+  .mx-x-app-kaimono .mono{ width:50px; }
+  .mx-x-app-kaimono .mono span{ right:12px; padding-right:3px; }
+  .mx-x-app-kaimono .ichi{ gap:4px; white-space:nowrap; }
+  .mx-x-app-kaimono .ha{ right:12px; }
+  .mx-x-app-kaimono .uti{ margin:12px 12px 0; }
+  .mx-x-app-kaimono dl{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:0 20px; }
+  .mx-x-app-kaimono footer{ margin:12px; }
+}
+@container (max-width:339px){
+  .mx-x-app-kaimono dl{ grid-template-columns:minmax(0, 1fr); }
+}
+@container (max-width:299px){
+  .mx-x-app-kaimono .ka label{ flex-direction:column; justify-content:center; gap:2px; min-height:60px; padding:0 2px; }
+}
+/* 2 文字：14pxの1・2・4・8倍だけ。数字は等幅 */
+.mx-x-app-kaimono.has-type{ font-family:"JetBrains Mono", "Noto Sans JP", ui-monospace, monospace; font-variant-ligatures:none; font-feature-settings:"zero" 0; }
+.mx-x-app-kaimono.has-type h3{ font-size:28px; line-height:40px; font-weight:900; }
+.mx-x-app-kaimono.has-type .per{ font-size:28px; line-height:60px; font-weight:700; }
+.mx-x-app-kaimono.has-type .per b{ font-size:56px; letter-spacing:-.04em; }
+.mx-x-app-kaimono.has-type .noko{ font-size:28px; font-weight:700; }
+.mx-x-app-kaimono.has-type .noko b{ font-size:112px; line-height:1; letter-spacing:-.06em; }
+.mx-x-app-kaimono.has-type .noko output{ white-space:nowrap; }
+.mx-x-app-kaimono.has-type .f input{ font-size:28px; font-weight:700; }
+.mx-x-app-kaimono.has-type .go{ font-size:28px; font-weight:900; }
+.mx-x-app-kaimono.has-type :is(.ka label, li b, .moto b, .undo){ font-weight:700; }
+.mx-x-app-kaimono.has-type .tk{ display:flex; justify-content:space-between; align-items:baseline; font-weight:700; }
+.mx-x-app-kaimono.has-type .tk output{ font-size:28px; line-height:40px; letter-spacing:-.04em; }
+@container (max-width:599px){
+  .mx-x-app-kaimono.has-type .noko{ font-size:14px; }
+  .mx-x-app-kaimono.has-type .noko b{ font-size:56px; }
+  .mx-x-app-kaimono.has-type .ichi{ line-height:40px; }
+  .mx-x-app-kaimono.has-type .per{ font-size:14px; line-height:40px; }
+  .mx-x-app-kaimono.has-type .per b{ font-size:28px; }
+}
+/* 3 色：青紫の1色。紙の白と、うすい台の色 */
+.mx-x-app-kaimono.has-color{ --ink:#35319a; background:#dcdde9; color:var(--ink); }
+.mx-x-app-kaimono.has-color .e{ --pic:#fff; }
+.mx-x-app-kaimono.has-color .ki{ background:var(--ink); color:#fff; }
+.mx-x-app-kaimono.has-color .ka label{ border-color:#8f8cd0; }
+.mx-x-app-kaimono.has-color .ka label:has(:checked){ background:#fff; color:var(--ink); outline:0; border-color:#fff; }
+.mx-x-app-kaimono.has-color .f input{ border-color:#fff; color:var(--ink); }
+.mx-x-app-kaimono.has-color .mado{ background:#c9cbe0; color:#1c1a5c; border-color:#c9cbe0; }
+.mx-x-app-kaimono.has-color .undo{ border-color:#1c1a5c; background:transparent; }
+.mx-x-app-kaimono.has-color .go{ border-color:#fff; background:#fff; color:var(--ink); }
+.mx-x-app-kaimono.has-color .nagare{ border-color:transparent; }
+.mx-x-app-kaimono.has-color li{ border-bottom:1px dashed var(--ink); }
+.mx-x-app-kaimono.has-color .gara{ border-color:currentColor; }
+.mx-x-app-kaimono.has-color :is(dl > div, .mono i, .mono span::after){ border-color:#9896c8; }
+/* 4 絵：巻いた紙・6つの模様・紙のぎざぎざ */
+.mx-x-app-kaimono.has-art .ushiro{ fill:#c9cbdf; }
+.mx-x-app-kaimono .ude{ fill:#35319a; }
+.mx-x-app-kaimono .t0{ fill:#fff; }
+.mx-x-app-kaimono .t1{ fill:#eeeff6; }
+.mx-x-app-kaimono .t2{ fill:#eeeff6; }
+.mx-x-app-kaimono .t3{ fill:#d3d5e5; }
+.mx-x-app-kaimono .h0{ fill:#eeeff6; stroke:#9896c8; }
+.mx-x-app-kaimono .h1{ fill:none; stroke:#b9bad9; }
+.mx-x-app-kaimono .h2{ fill:#35319a; }
+.mx-x-app-kaimono .kei{ fill:none; stroke:#d3d5e5; stroke-width:1; }
+.mx-x-app-kaimono .aka{ display:none; fill:#e23d6d; }
+.mx-x-app-kaimono.has-done.low .aka{ display:inline; }
+.mx-x-app-kaimono.has-art .nagare{ border:0; background:repeating-linear-gradient(#0000 0 19px, #e3e4ef 19px 20px) #fff; }
+.mx-x-app-kaimono.has-art .gara{ border-width:0; }
+.mx-x-app-kaimono.has-art .g0{ background:radial-gradient(circle at 5px 5px, currentColor 2.6px, #0000 3.1px) 0 0 / 10px 10px; }
+.mx-x-app-kaimono.has-art .g1{ background:repeating-linear-gradient(currentColor 0 2px, #0000 2px 5px); }
+.mx-x-app-kaimono.has-art .g2{ background:repeating-linear-gradient(90deg, currentColor 0 4px, #0000 4px 5px, currentColor 5px 6px, #0000 6px 10px); }
+.mx-x-app-kaimono.has-art .g3{ background:repeating-linear-gradient(135deg, currentColor 0 2.5px, #0000 2.5px 7.07px); }
+.mx-x-app-kaimono.has-art .g4{ background:conic-gradient(currentColor 25%, #0000 0 50%, currentColor 0 75%, #0000 0) 0 0 / 10px 10px; }
+.mx-x-app-kaimono.has-art .g5{ background:linear-gradient(currentColor 1.5px, #0000 0) 0 0 / 10px 10px, linear-gradient(90deg, currentColor 1.5px, #0000 0) 0 0 / 10px 10px; }
+.mx-x-app-kaimono.has-art .moto{ --z:conic-gradient(from -45deg at 50% 0, #0000, #000 1deg 89deg, #0000 90deg); position:relative; background:#fff; border-top:2px solid; }
+.mx-x-app-kaimono.has-art .nagare{ --w:12px; -webkit-mask:linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 7px) no-repeat, conic-gradient(from 135deg at 50% 100%, #0000 0, #0000 0) 0 0; mask:conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) 50% 100% / 14px calc(100%) repeat-x; }
+.mx-x-app-kaimono.has-art .nagare{ background-position:0 8px; }
+/* 5 動き：ミシン目が、刃の進んだ所まで入る */
+.mx-x-app-kaimono.has-move li.new:first-child{ --cut:1; }
+.mx-x-app-kaimono.has-art li.new:first-child::before{ content:""; position:absolute; z-index:1; left:0; right:0; top:0; border-top:1px dashed var(--ink); clip-path:inset(-2px calc(100% - var(--cut, 1) * 100%) -2px 0); }
+.mx-x-app-kaimono .ha::before{ content:""; position:absolute; left:calc(var(--c, 0) * 100%); bottom:-9px; margin-left:-9px; border:9px solid transparent; border-top-color:#fff; border-bottom:0; visibility:hidden; }
+.mx-x-app-kaimono .ha.on::before{ visibility:visible; }
+/* 6 仕上げ */
+.mx-x-app-kaimono .err{ display:flex; align-items:center; gap:10px; font-weight:700; }
+.mx-x-app-kaimono .err::before{ content:"!"; flex:none; width:24px; height:24px; border-radius:50%; background:#c01850; color:#fff; text-align:center; line-height:24px; }
+.mx-x-app-kaimono.has-done .mado:has(.err:not([hidden])){ background:#fff; border:2px solid #c01850; color:#a3103f; }
+.mx-x-app-kaimono.has-done .f input[aria-invalid=true]{ box-shadow:inset 0 0 0 4px #c01850; }
+.mx-x-app-kaimono.has-done .ka label:hover{ background:#4a46b5; }
+.mx-x-app-kaimono.has-done .ka label:has(:checked):hover{ background:#fff; }
+.mx-x-app-kaimono.has-done :is(.go, .undo):hover{ background:#eeeff6; }
+.mx-x-app-kaimono.has-done .go:active{ transform:translateY(3px); }
+.mx-x-app-kaimono :is(.f input, .go):focus-visible{ outline:3px solid #fff !important; outline-offset:3px !important; }
+.mx-x-app-kaimono .ka label:has(:focus-visible){ outline:3px solid #fff !important; outline-offset:3px; }
+.mx-x-app-kaimono .undo:focus-visible{ outline:3px solid #1c1a5c !important; outline-offset:2px !important; }
