@@ -617,4 +617,126 @@
   .mx-x-shop-hana .wa .so{ left:10px; right:10px; gap:6px; }
   .mx-x-shop-hana .aki{ width:108px; }
 }
+
+/* ========== 貸し自転車 のぼり屋 ========== 道の線より上が空、下が地面。線・建物・自転車の場所は JS が計算する */
+/* 1 骨組み */
+.mx-x-shop-saka form{ position:relative; }
+.mx-x-shop-saka .sora{ position:absolute; z-index:2; left:34px; top:26px; }
+.mx-x-shop-saka header :is(p, b){ display:inline; margin-right:8px; }
+.mx-x-shop-saka .mati{ position:relative; }
+.mx-x-shop-saka .mati > *{ position:absolute; }
+.mx-x-shop-saka .tuti{ left:0; top:0; display:block; }
+.mx-x-shop-saka .ji0{ fill:#e6e6e6; } .mx-x-shop-saka .ro{ fill:none; stroke:#555; stroke-width:3; stroke-linejoin:round; } .mx-x-shop-saka .ro2{ fill:none; stroke:#111; stroke-width:6; stroke-linejoin:round; stroke-linecap:round; } .mx-x-shop-saka .hasi{ fill:#fff; }
+.mx-x-shop-saka:not(.has-art) :is(.kz, .hasi){ display:none; }
+.mx-x-shop-saka .ans{ left:34px; top:126px; z-index:2; }
+.mx-x-shop-saka .ji{ display:flex; align-items:baseline; gap:10px; }
+.mx-x-shop-saka .iki{ inset:0; } .mx-x-shop-saka .iki legend{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.mx-x-shop-saka .pt{ position:absolute; transform:translate(-50%, -100%); display:grid; justify-items:center; min-width:92px; min-height:48px; align-content:end; gap:2px; text-align:center; }
+.mx-x-shop-saka label{ cursor:pointer; }
+.mx-x-shop-saka .pt input{ width:20px; height:20px; margin:0; }
+.mx-x-shop-saka .pt span{ display:inline-block; }
+.mx-x-shop-saka .ta, .mx-x-shop-saka:not(.has-art) .ta[data-pic]{ position:absolute; width:68px; height:60px; margin:-60px 0 0 -34px; }
+.mx-x-shop-saka .ta svg, .mx-x-shop-saka .no svg, .mx-x-shop-saka .hg svg{ display:block; width:100%; height:100%; overflow:visible; }
+.mx-x-shop-saka .no, .mx-x-shop-saka:not(.has-art) .no[data-pic]{ position:absolute; z-index:1; width:84px; height:66px; margin-top:4px; transform-origin:50% 94%; }
+.mx-x-shop-saka .mi{ transform:translateX(-50%); display:grid; justify-items:center; line-height:1.4; white-space:nowrap; }
+.mx-x-shop-saka .hg, .mx-x-shop-saka:not(.has-art) .hg[data-pic]{ position:absolute; right:26px; top:340px; width:208px; height:208px; border-radius:50%; }
+.mx-x-shop-saka .yo{ right:252px; top:448px; display:grid; justify-items:end; text-align:right; }
+.mx-x-shop-saka .jimen{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 1fr); gap:0 36px; padding:14px 34px 28px; background:#e6e6e6; }
+.mx-x-shop-saka:not(.has-art) .no{ transform:translate(-50%, -100%) !important; }
+.mx-x-shop-saka:not(.has-art) .ta[data-pic]::after{ right:50%; bottom:4px; transform:translateX(50%); padding:0 3px; font-size:11px; }
+.mx-x-shop-saka :is(.ch, .to2){ position:relative; z-index:2; margin-top:-62px; }
+.mx-x-shop-saka .ch label{ display:grid; grid-template-columns:24px auto minmax(0, 1fr); gap:0 10px; align-items:center; min-height:54px; }
+.mx-x-shop-saka .ch input{ grid-row:1 / 3; width:22px; height:22px; margin:0; } .mx-x-shop-saka .ch em{ grid-column:2 / 4; font-style:normal; } .mx-x-shop-saka .ch small{ align-self:center; }
+.mx-x-shop-saka .de{ display:flex; justify-content:space-between; align-items:baseline; }
+.mx-x-shop-saka [type=range]{ display:block; width:100%; height:44px; margin:0; }
+.mx-x-shop-saka .me{ display:flex; justify-content:space-between; }
+.mx-x-shop-saka .ka{ margin-top:8px; } .mx-x-shop-saka .ka > div{ display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-top:4px; }
+.mx-x-shop-saka .ka label{ display:flex; align-items:center; gap:6px; min-height:44px; } .mx-x-shop-saka .ka input{ margin:0; width:18px; height:18px; }
+.mx-x-shop-saka .ke{ margin-top:6px; }
+.mx-x-shop-saka .go2{ display:flex; align-items:baseline; justify-content:space-between; }
+.mx-x-shop-saka .go{ width:100%; min-height:60px; margin:10px 0; cursor:pointer; }
+.mx-x-shop-saka .ko span{ display:inline-block; }
+.mx-x-shop-saka .uti{ display:grid; margin:6px 0 12px; } .mx-x-shop-saka .back{ min-height:46px; padding:0 18px; cursor:pointer; }
+
+/* 2 文字 */
+.mx-x-shop-saka.has-type{ --su:"Chakra Petch", "Zen Kaku Gothic New", sans-serif; font:500 14px/1.6 "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+.mx-x-shop-saka.has-type header b{ font-size:22px; font-weight:900; }
+.mx-x-shop-saka.has-type h3{ font-size:30px; font-weight:900; line-height:1.35; margin-top:4px; }
+.mx-x-shop-saka.has-type .to{ font-size:20px; font-weight:700; }
+.mx-x-shop-saka.has-type .tk{ display:inline-block; min-width:2.1em; font:700 132px/1 var(--su); letter-spacing:-.04em; } .mx-x-shop-saka.has-type .ji span{ font-size:32px; font-weight:900; }
+.mx-x-shop-saka.has-type .su{ font-size:16px; font-weight:700; }
+.mx-x-shop-saka.has-type .pt b{ font-size:15px; font-weight:900; line-height:1.3; }
+.mx-x-shop-saka.has-type .mi b{ font-size:14px; font-weight:900; } .mx-x-shop-saka.has-type .mi output{ font-size:13px; font-weight:700; }
+.mx-x-shop-saka.has-type .y1{ font-size:20px; font-weight:900; } .mx-x-shop-saka.has-type .y2{ font-size:15px; font-weight:700; }
+.mx-x-shop-saka.has-type :is(.jimen legend, .de label){ font-size:14px; font-weight:700; }
+.mx-x-shop-saka.has-type .ch b{ font-size:22px; font-weight:900; line-height:1.2; } .mx-x-shop-saka.has-type .ch small{ font-size:13px; font-weight:500; } .mx-x-shop-saka.has-type .ch em{ font-size:14px; font-weight:700; line-height:1.3; }
+.mx-x-shop-saka.has-type .tt{ font:700 44px/1 var(--su); } .mx-x-shop-saka.has-type .me{ font:600 13px/1 var(--su); }
+.mx-x-shop-saka.has-type .ka span{ font-size:17px; font-weight:900; } .mx-x-shop-saka.has-type .ke{ font-size:14px; } .mx-x-shop-saka.has-type .ke b{ font-weight:900; font-size:17px; }
+.mx-x-shop-saka.has-type .go2 output{ font:700 52px/1 var(--su); letter-spacing:-.02em; } .mx-x-shop-saka.has-type .go{ font-size:19px; font-weight:900; } .mx-x-shop-saka.has-type .ko{ font-size:12px; }
+.mx-x-shop-saka.has-type .ok b{ font:700 64px/1 var(--su); margin-left:12px; } .mx-x-shop-saka.has-type .uti{ font-size:17px; font-weight:700; }
+
+/* 3 色 */
+.mx-x-shop-saka.has-color{ --sora:#d5ecf2; --tuti:#0b6666; --kage:#0a3a40; --asagi:#00a3af; --shu:#e2452a; background:var(--sora); color:var(--kage); }
+.mx-x-shop-saka.has-color .ji0{ fill:var(--tuti); } .mx-x-shop-saka.has-color .ro{ stroke:var(--kage); } .mx-x-shop-saka.has-color .ro2{ stroke:var(--shu); }
+.mx-x-shop-saka.has-color .jimen, .mx-x-shop-saka.has-color :is(.mi, .yo){ color:#fff; } .mx-x-shop-saka.has-color .jimen{ background:var(--tuti); }
+.mx-x-shop-saka.has-color .ta{ --pic:#fff; } .mx-x-shop-saka.has-color .no{ --pic:var(--shu); } .mx-x-shop-saka.has-color .hg{ --pic:#e9f6f7; }
+.mx-x-shop-saka.has-color input[type=radio]{ appearance:none; -webkit-appearance:none; border:2.5px solid var(--kage); border-radius:50%; background:#fff; }
+.mx-x-shop-saka.has-color .jimen input[type=radio]{ border-color:#fff; background:none; }
+.mx-x-shop-saka.has-color .pt input:checked{ background:radial-gradient(circle, var(--shu) 0 5.5px, #fff 6px); } .mx-x-shop-saka.has-color .jimen input:checked{ background:radial-gradient(circle, #fff 0 5px, transparent 5.5px); }
+.mx-x-shop-saka.has-color [type=range]{ appearance:none; -webkit-appearance:none; background:linear-gradient(#fff, #fff) 0 50% / 100% 4px no-repeat; }
+.mx-x-shop-saka.has-color [type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:26px; height:36px; border:0; border-radius:4px; background:#fff; box-shadow:0 0 0 4px var(--tuti); }
+.mx-x-shop-saka.has-color [type=range]::-moz-range-thumb{ width:26px; height:36px; border:0; border-radius:4px; background:#fff; box-shadow:0 0 0 4px var(--tuti); }
+.mx-x-shop-saka.has-color .go{ border:0; border-radius:4px; background:#fff; color:var(--tuti); } .mx-x-shop-saka.has-color .back{ border:2px solid #fff; border-radius:4px; background:none; color:#fff; }
+
+/* 4 絵 */
+.mx-x-shop-saka .ta svg{ stroke:var(--kage); stroke-width:1.6; stroke-linejoin:round; fill:none; }
+.mx-x-shop-saka .ta :is(.w, .ha){ fill:#fff; } .mx-x-shop-saka .ta .g{ fill:var(--asagi); } .mx-x-shop-saka .ta .k{ fill:var(--kage); } .mx-x-shop-saka .ta .a{ fill:var(--asagi); } .mx-x-shop-saka .ta .s{ fill:none; }
+.mx-x-shop-saka .mk{ stroke:#5f9ea3; stroke-width:2; } .mx-x-shop-saka .ki{ fill:#8cc6c9; } .mx-x-shop-saka .ie{ fill:#b4dbe1; }
+.mx-x-shop-saka.has-color .hasi{ fill:var(--sora); }
+.mx-x-shop-saka .no svg{ fill:none; stroke-linecap:round; stroke-linejoin:round; stroke:var(--kage); stroke-width:2; }
+.mx-x-shop-saka .ta1{ fill:#fff; stroke-width:2.4; } .mx-x-shop-saka .sp{ stroke-width:.8; } .mx-x-shop-saka .fr{ stroke:var(--shu); stroke-width:2.8; } .mx-x-shop-saka .kg{ fill:#fff; } .mx-x-shop-saka .dn{ fill:var(--kage); }
+.mx-x-shop-saka .no .as{ stroke-width:3.6; } .mx-x-shop-saka .do1{ stroke:#fff; stroke-width:9; paint-order:stroke; } .mx-x-shop-saka .ud{ stroke-width:3; } .mx-x-shop-saka .at{ fill:#f3cdb4; stroke-width:1.4; } .mx-x-shop-saka .bo{ fill:var(--shu); stroke-width:1.4; }
+.mx-x-shop-saka .md{ fill:#e9f6f7; stroke:#fff; stroke-width:6; } .mx-x-shop-saka .ga{ fill:var(--kage); } .mx-x-shop-saka .gb{ fill:var(--asagi); } .mx-x-shop-saka .hg .hu{ fill:#e9f6f7; }
+.mx-x-shop-saka .cn{ fill:none; stroke:#333; stroke-width:4; stroke-dasharray:6 3; } .mx-x-shop-saka .hg .cr{ stroke:var(--shu); stroke-width:9; stroke-linecap:round; } .mx-x-shop-saka .pd{ stroke:var(--kage); stroke-width:8; stroke-linecap:round; } .mx-x-shop-saka .cr0{ fill:#fff; }
+
+/* 6 仕上げ */
+.mx-x-shop-saka.has-done .ov output{ display:inline-block; padding:2px 8px; border-radius:4px; background:#fff; color:#a01b1b; font-weight:700; }
+.mx-x-shop-saka.has-done .off{ opacity:.55; }
+.mx-x-shop-saka.has-done .pt:hover b{ text-decoration:underline; text-decoration-thickness:3px; text-underline-offset:4px; } .mx-x-shop-saka.has-done p.pt:hover b{ text-decoration:none; }
+.mx-x-shop-saka.has-done .jimen label:hover b, .mx-x-shop-saka.has-done .ka label:hover span{ text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:4px; }
+.mx-x-shop-saka.has-done .go:hover{ background:var(--sora); } .mx-x-shop-saka.has-done .back:hover{ background:#0a3a40; }
+.mx-x-shop-saka.has-done :focus-visible{ outline:3px solid var(--kage) !important; outline-offset:3px; } .mx-x-shop-saka.has-done .jimen :focus-visible{ outline-color:#fff !important; }
+.mx-x-shop-saka .ato:focus{ outline:none !important; }
+
+.mx-x-shop-saka .err{ position:relative; margin:10px 0 0; padding:9px 10px 9px 40px; border-radius:4px; background:#fff; color:#a01b1b; font-weight:700; font-size:13px; line-height:1.55; } .mx-x-shop-saka .err span{ display:inline-block; }
+.mx-x-shop-saka .err::before{ content:"！"; position:absolute; left:10px; top:9px; width:21px; height:21px; display:grid; place-items:center; border-radius:50%; background:#a01b1b; color:#fff; }
+
+/* せまい幅 */
+@container (max-width:599px){
+  .mx-x-shop-saka .sora{ position:static; padding:14px 14px 0; }
+  .mx-x-shop-saka .ans{ left:14px; top:4px; }
+  .mx-x-shop-saka .ji{ gap:4px; }
+  .mx-x-shop-saka .pt{ min-width:44px; min-height:52px; } .mx-x-shop-saka .pt span{ display:block; }
+  .mx-x-shop-saka .ta, .mx-x-shop-saka:not(.has-art) .ta[data-pic]{ width:44px; height:39px; margin:-39px 0 0 -22px; }
+  .mx-x-shop-saka .no, .mx-x-shop-saka:not(.has-art) .no[data-pic]{ width:54px; height:43px; margin-top:3px; }
+  .mx-x-shop-saka:not(.has-art) .no[data-pic]{ width:44px; height:30px; } .mx-x-shop-saka:not(.has-art) .no[data-pic]::after{ right:50%; bottom:3px; transform:translateX(50%); padding:0 1px; font-size:9px; letter-spacing:-.08em; white-space:nowrap; }
+  .mx-x-shop-saka:not(.has-art) .ta[data-pic]::after{ padding:0 1px; font-size:10px; letter-spacing:-.05em; }
+  .mx-x-shop-saka:not(.has-type) :is(.pt, .mi, .yo){ font-size:11px; line-height:1.3; letter-spacing:-.04em; }
+  .mx-x-shop-saka .hg, .mx-x-shop-saka:not(.has-art) .hg[data-pic]{ right:12px; top:246px; width:104px; height:104px; }
+  .mx-x-shop-saka .yo{ right:124px; top:310px; }
+  .mx-x-shop-saka .jimen{ grid-template-columns:minmax(0, 1fr); gap:18px; padding:10px 14px 18px; }
+  .mx-x-shop-saka :is(.ch, .to2){ margin-top:0; }
+  .mx-x-shop-saka .ch label{ grid-template-columns:24px 58px minmax(0, 1fr) auto; min-height:46px; } .mx-x-shop-saka .ch input{ grid-row:auto; } .mx-x-shop-saka .ch em{ grid-column:auto; }
+  .mx-x-shop-saka.has-type header b{ font-size:18px; } .mx-x-shop-saka.has-type h3{ font-size:24px; margin-top:0; }
+  .mx-x-shop-saka.has-type .to{ font-size:14px; } .mx-x-shop-saka.has-type .tk{ font-size:62px; } .mx-x-shop-saka.has-type .ji span{ font-size:18px; } .mx-x-shop-saka.has-type .su{ font-size:12px; }
+  .mx-x-shop-saka.has-type .pt b{ font-size:12px; line-height:1.2; } .mx-x-shop-saka.has-type .mi b{ font-size:12px; } .mx-x-shop-saka.has-type .mi output{ font-size:11px; letter-spacing:-.03em; }
+  .mx-x-shop-saka.has-type .y1{ font-size:14px; } .mx-x-shop-saka.has-type .y2{ font-size:12px; }
+  .mx-x-shop-saka.has-type .ch b{ font-size:18px; } .mx-x-shop-saka.has-type .ch small{ font-size:12px; }
+}
+@container (max-width:259px){
+  .mx-x-shop-saka.has-type h3{ font-size:22px; }
+  .mx-x-shop-saka .yo{ top:302px; }
+  .mx-x-shop-saka .ka label{ gap:4px; white-space:nowrap; } .mx-x-shop-saka.has-type .ka span{ font-size:14.5px; }
+  .mx-x-shop-saka .ch label{ grid-template-columns:24px minmax(0, 1fr) auto; } .mx-x-shop-saka .ch input{ grid-row:1 / 3; } .mx-x-shop-saka .ch small{ grid-area:2 / 2; } .mx-x-shop-saka .ch em{ grid-area:1 / 3 / 3; }
+}
 /* ---- ここまで：宿・花屋・貸し自転車 ---- */

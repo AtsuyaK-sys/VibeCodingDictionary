@@ -766,7 +766,7 @@ const HM = [
 const HI = [
   ['左上', 'うすい桃 #f9dcdd'],
   ['右上と左下', '桃 #f2bcc7'],
-  ['右下・札・枠の線', '深い赤紫 #7d1145。その上の文字と、ボタンは白'],
+  ['右下・札・枠の線', '深い赤紫 #7d1145。その上の字とボタンは白'],
   ['まん中の丸い台', 'ほとんど白の桃 #fdf0ee。文字は #4a0a2a'],
   ['予算の輪', '地は #f2d3d6。帯は花の色：' + FL.map((f) => f[0] + ' ' + f[2]).join('、')],
 ];
@@ -886,6 +886,278 @@ function koma(t){
   L.forEach((o) => { o.k = Math.min(1, o.k + dt / 1.05); });
   oku(); ugoku = L.some((o) => o.k < 1); if (ugoku) requestAnimationFrame(koma);
 }
+</script>`,
+});
+
+/* ---------- 貸し自転車 のぼり屋 ---------- 町を横から切った断面図。道の線が左下から右上へのぼり、上の空に答え（着く時刻）、下の地面に選ぶ欄 */
+const SAKI = [['駅前の店', 0, 5], ['朝市', .7, 9], ['貝の図書館', 1.5, 37], ['石橋の茶店', 2.2, 37], ['風の展望台', 2.8, 79]];   // 名前, 駅からの道のり km, 高さ m
+const MICHI = [['平ら', 0], ['ゆるい坂', 1], ['平ら', 0], ['きつい坂', 2]];   // となりの場所までの道。0＝平ら 1＝ゆるい 2＝きつい
+const CHARI = [   // 名前, 1時間の値段, 坂ごとの時速 km, 坂ごとの歯車（ペダル1回転で車輪が何回まわるか。0＝おりて押す）, 一言
+  ['ふつう', 200, [14, 8, 4], [2, 2, 0], '歯車は1枚'],
+  ['7段', 300, [15, 10, 6], [2.3, 1.5, .95], '坂で軽くなる'],
+  ['電動', 450, [16, 14, 11], [2.2, 2, 1.7], '坂でも楽'],
+];
+const KASU = [2, 3, 4], SHIME = 17 * 60, sji = (m) => Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'), syen = (n) => n.toLocaleString('ja-JP') + '円';
+const sfun = (b, d) => MICHI.slice(0, d).map((s, i) => (SAKI[i + 1][1] - SAKI[i][1]) / CHARI[b][2][s[1]] * 60), swa = (A) => A.reduce((a, x) => a + x, 0), smin = (b, d) => Math.ceil(swa(sfun(b, d)) - 1e-6);   // かかる分
+const skai = (b, k) => Math.round(CHARI[b][2][k] * 1000 / 60 / 2.07 / CHARI[b][3][k]);   // 1分に何回こぐか。車輪1周は2.07m
+
+/* 建物。下のまん中が (0,0)、幅64・高さ56におさめる */
+const TATE = [
+  '<path class="w" d="M-28 0V-26H28V0Z"/><path class="g" d="M-32 -26L-25 -38H25L32 -26Z"/><path class="k" d="M-9 0V-19H9V0Z"/><circle class="s" cx="19" cy="-12" r="6"/><circle class="s" cx="-19" cy="-12" r="6"/>',
+  '<path class="k" d="M-26 0V-22M26 0V-22M0 0V-22" /><path class="w" d="M-30 -22L-24 -36H24L30 -22Z"/><path class="g" d="M-18 -22L-15 -36H-6L-7 -22ZM6 -22L5 -36H14L18 -22Z"/><path class="w" d="M-28 0V-9H28V0Z"/><circle class="a" cx="-18" cy="-12" r="4"/><circle class="a" cx="-9" cy="-12" r="4"/><circle class="g" cx="9" cy="-12" r="4"/><circle class="g" cx="18" cy="-12" r="4"/>',
+  '<path class="w" d="M-28 0C-34 -34 -10 -54 12 -46C30 -39 32 -16 28 0Z"/><path class="s" d="M-20 -3C-24 -28 -6 -42 9 -36C22 -30 22 -14 12 -11C3 -9 -3 -17 3 -22"/><path class="k" d="M10 0V-10H20V0Z"/>',
+  '<path class="w" d="M-22 0V-20H22V0Z"/><path class="g" d="M-31 -18Q-12 -24 0 -38Q12 -24 31 -18Z"/><path class="k" d="M-7 0V-15H7V0Z"/><path class="a" d="M12 -15H20V-5H12Z"/>',
+  '<path class="w" d="M-10 0L-6 -34H6L10 0Z"/><path class="g" d="M-8 -34Q0 -46 8 -34Z"/><path class="s" d="M0 -36L-22 -50M0 -36L14 -58M0 -36L22 -22M0 -36L-14 -14"/><path class="ha" d="M-22 -50l3 -6 12 8ZM14 -58l6 3 -8 12ZM22 -22l-3 6 -12 -8ZM-14 -14l-6 -3 8 -12Z"/><path class="k" d="M-4 0V-11H4V0Z"/>',
+];
+
+const sakaHTML = `
+  <form novalidate>
+    <div class="sora" data-box>
+      <header><p>貸し自転車</p><b>のぼり屋</b></header>
+      <h3>どこまで、<span>のぼる？</span></h3>
+    </div>
+    <div class="mati">
+      <svg class="tuti" aria-hidden="true"></svg>
+      <div class="ans"><p><output class="to"></output></p><p class="ji"><output class="tk" aria-live="off"></output><span>着</span></p><p><output class="su"></output></p></div>
+      <fieldset class="iki"><legend>行き先</legend>${SAKI.map(([n], i) => i ? `<label class="pt p${i}"><input type="radio" name="ID-p" value="${i}"><b>${n.replace(/^(..)(.{2,})$/, '<span>$1</span><span>$2</span>')}</b></label>` : `<p class="pt p0"><b><span>駅前</span><span>の店</span></b></p>`).join('')}</fieldset>
+      ${SAKI.map((_, i) => `<div class="ta t${i}" data-pic="${['店', '市', '本', '茶', '風車'][i]}"><svg viewBox="-34 -60 68 60" aria-hidden="true">${TATE[i]}</svg></div>`).join('')}
+      <div class="no" data-pic="自転車"><svg viewBox="-40 -62 80 66" aria-hidden="true"></svg></div>
+      ${MICHI.map((m, i) => `<p class="mi m${i}"><b>${m[0]}</b><output></output></p>`).join('')}
+      <div class="hg" data-pic="歯車"><svg viewBox="-104 -104 208 208" aria-hidden="true"></svg></div>
+      <p class="yo"><output class="y1"></output><output class="y2"></output></p>
+    </div>
+    <div class="jimen">
+      <fieldset class="ch" data-box><legend>自転車</legend>${CHARI.map((c, i) => `<label><input type="radio" name="ID-b" value="${i}"><b>${c[0]}</b><small>${c[4]}</small><em>1時間${syen(c[1])}</em></label>`).join('')}</fieldset>
+      <div class="to2" data-box>
+        <p class="de"><label for="ID-t">借りる時刻</label><output class="tt"></output></p>
+        <input type="range" id="ID-t" min="540" max="900" step="30">
+        <p class="me" aria-hidden="true"><span>9:00</span><span>12:00</span><span>15:00</span></p>
+        <fieldset class="ka"><legend>借りる時間</legend><div>${KASU.map((h) => `<label><input type="radio" name="ID-h" value="${h}"><span>${h}時間</span></label>`).join('')}</div></fieldset>
+        <p class="ke"><output></output></p>
+      </div>
+      <div class="kai" data-box>
+        <div class="mae"><p class="go2"><small>合計</small><output></output></p>
+          <p class="err" id="ID-e" hidden></p>
+          <button type="submit" class="go">この自転車を予約</button>
+          <p class="ko">駅前の店は、9:00から17:00まで。<span>町も店も、架空です</span></p></div>
+        <div class="ato" hidden tabindex="-1"><p class="ok"><small>予約番号</small><b>037</b></p><p class="uti"></p><button type="button" class="back">内容を変える</button></div>
+      </div>
+    </div>
+  </form>`;
+
+function saka(S){
+  const { $, $$, w, nar, data } = S, D = (data.p = data.p || 4, data.b = data.b ?? 1, data.t = data.t || 600, data.h = data.h || 3, data);
+  uids(S);
+  /* 道の座標：道のりを横、高さを縦に写す */
+  const X0 = nar ? 24 : 76, X1 = nar ? w - 42 : w - 118, Y0 = nar ? 262 : 440, YS = nar ? 1.95 : 3.6, HM = nar ? 356 : 566, x = (km) => X0 + (X1 - X0) * km / 2.8, y = (m) => Y0 - (m - 5) * YS, P = SAKI.map((s) => [x(s[1]), y(s[2])]), BS = nar ? .68 : 1.05;
+  const MA = $('.mati'); MA.style.height = HM + 'px';
+  const at = (km) => { let i = 0; while (i < 3 && km > SAKI[i + 1][1]) i++; const a = SAKI[i], b = SAKI[i + 1], k = clamp((km - a[1]) / (b[1] - a[1])); return { i, x:lerp(P[i][0], P[i + 1][0], k), y:lerp(P[i][1], P[i + 1][1], k), a:Math.atan2(P[i + 1][1] - P[i][1], P[i + 1][0] - P[i][0]) }; };
+  const kata1 = (v) => (v <= 0 || v >= 2.8 ? 0 : at(v).a);   // その場所の道のかたむき。前と後ろの車輪の間でならす
+  const put = (e, X, Y) => { e.style.left = X.toFixed(1) + 'px'; e.style.top = Y.toFixed(1) + 'px'; };
+  P.forEach(([X, Y], i) => { const o = i === 4 ? (nar ? 17 : 44) : 0; put($('.t' + i), X + o, Y); put($('.p' + i), X + o - (nar && o ? 1 : 0), Y - (nar ? 42 : 66)); });   // 展望台だけ、着いた自転車とかさならないよう、少し先に建てる
+  $$('.mi').forEach((e, i) => put(e, min(nar ? w - 25 : w, (P[i][0] + P[i + 1][0]) / 2 + (w < 260 ? [0, 0, 4, 26][i] : nar ? [0, 15, 0, 26][i] : [0, 14, 0, 18][i])), (P[i][1] + P[i + 1][1]) / 2 + (nar ? [9, w < 260 ? 33 : 18, 19, 30][i] : [14, 28, 54, 36][i])));
+  const tu = $('.tuti'), line = (L) => L.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
+  tu.setAttribute('viewBox', `0 0 ${w} ${HM}`); tu.setAttribute('width', w); tu.setAttribute('height', HM);
+  { const r = rng(12), T = [[0, y(4)], ...P, [w, y(80)]], ki = []; for (let k = 0; k < (nar ? 16 : 34); k++){ const km = r() * 2.8, q = at(km), h = (nar ? 9 : 17) + r() * (nar ? 8 : 15); if (SAKI.every((s) => Math.abs(q.x - x(s[1])) > (nar ? 17 : 40)) && q.i !== 2) ki.push(k % 3 ? `<path d="M${q.x.toFixed(1)} ${q.y.toFixed(1)}v${(-h * .5).toFixed(1)}" class="mk"/><circle cx="${q.x.toFixed(1)}" cy="${(q.y - h * .8).toFixed(1)}" r="${(h * .42).toFixed(1)}" class="ki"/>` : `<path d="M${(q.x - h * .6).toFixed(1)} ${(q.y + h * .4).toFixed(1)}v${(-h * 1.1).toFixed(1)}l${(h * .6).toFixed(1)} ${(-h * .5).toFixed(1)}l${(h * .6).toFixed(1)} ${(h * .5).toFixed(1)}v${(h * 1.1).toFixed(1)}Z" class="ie"/>`); }
+    const bx = (P[2][0] + P[3][0]) / 2, bw = (P[3][0] - P[2][0]) * .36, by = P[2][1], bh = min(bw * .72, nar ? 11 : 44);
+    tu.innerHTML = `<g class="kz">${ki.join('')}</g><path class="ji0" d="${line([[0, HM], ...T, [w, HM]])}Z"/><path class="hasi" d="M${(bx - bw).toFixed(1)} ${(by + bh + 5).toFixed(1)}a${bw.toFixed(1)} ${bh.toFixed(1)} 0 0 1 ${(bw * 2).toFixed(1)} 0Z"/><path class="ro" d="${line(T)}"/><path class="ro2"/>`; }
+  const ro2 = tu.querySelector('.ro2'), nori = $('.no'), nsv = nori.firstChild, gsv = $('.hg svg');
+
+  /* 自転車と乗る人。a = ペダルの角度、wa = 車輪の角度。walk = おりて押す */
+  const f = (n) => n.toFixed(1), knee = (h, p, l) => { const dx = p[0] - h[0], dy = p[1] - h[1], d = min(l * 2 - .1, Math.hypot(dx, dy)), a = Math.atan2(dy, dx) - Math.acos(d / 2 / l); return [h[0] + cos(a) * l, h[1] + sin(a) * l]; };
+  function man(a, wa, walk){
+    const wh = (cx) => `<g transform="translate(${cx} -11) rotate(${f(wa * 57.3)})"><circle r="10" class="ta1"/><path class="sp" d="M-10 0H10M0 -10V10M-7 -7L7 7M7 -7L-7 7"/></g>`, b = D.b, bb = [-2, -12], ped = (s) => [bb[0] + cos(a) * 5.5 * s, bb[1] + sin(a) * 5.5 * s];
+    const bike = `${wh(-15)}${wh(16)}<path class="fr" d="M-15 -11L-7 -26L-2 -12ZM-7 -26L11 -28L-2 -12M16 -11L10 -32H15M-10 -28H-3"/>${b === 0 ? '<path class="kg" d="M15 -34H25L23 -24H17Z"/>' : ''}${b === 2 ? '<path class="dn" d="M-10 -25L-5 -13L-1 -14L-6 -26Z"/>' : ''}`;
+    if (walk){ const s = Math.sin(a) * 7, hip = [-22, -24]; return `${bike}<path class="as" d="M${hip}L${f(-22 + s)} 0"/><path class="as" d="M${hip}L${f(-22 - s)} 0"/><path class="do1" d="M-22 -24L-18 -42"/><path class="ud" d="M-18 -39L-6 -33L11 -32"/><circle class="at" cx="-16" cy="-49" r="5.5"/><path class="bo" d="M-22 -50a6 6 0 0 1 12 -1h4Z"/>`; }
+    const hip = [-7, -29], leg = (s) => { const p = ped(s), k = knee(hip, p, 10.8); return `<path class="as" d="M${hip}L${f(k[0])} ${f(k[1])}L${f(p[0])} ${f(p[1])}"/>`; };
+    return `${leg(-1)}${bike}<path class="cr" d="M${ped(1).map(f)}L${ped(-1).map(f)}"/>${leg(1)}<path class="do1" d="M-7 -29L3 -44"/><path class="ud" d="M3 -42L8 -34L13 -32"/><circle class="at" cx="6" cy="-51" r="5.5"/><path class="bo" d="M0 -52a6 6 0 0 1 12 -1h4Z"/>`;
+  }
+  /* 歯車の窓。前の歯車は36枚で同じ。後ろは、36 ÷ 倍率 枚。大きいほど軽い */
+  const CG = [36, 0], CK = [-50, 0], TR = 1.13, FR = 36 * TR, hag = (n, r, a) => { let d = ''; for (let k = 0; k < n * 4; k++){ const q = a + (k - .5) * PI * 2 / (n * 4), R = k % 4 === 0 || k % 4 === 3 ? r - 2.6 : r + 2.4; d += (k ? 'L' : 'M') + f(cos(q) * R) + ' ' + f(sin(q) * R); } return d + 'Z'; };
+  function gears(cr, a, slip){
+    const n = max(11, Math.round(cr / TR)), ab = a * FR / cr, d = CG[0] - CK[0], g = Math.asin((FR - cr) / d), up = (c, r, s) => [c[0] - sin(g) * r, c[1] - s * cos(g) * r], p1 = up(CK, cr, 1), p2 = up(CG, FR, 1), p3 = up(CG, FR, -1), p4 = up(CK, cr, -1), L = 50;
+    const cx = [cos(a) * L, sin(a) * L];
+    gsv.innerHTML = `<circle r="104" class="md"/><g transform="translate(${CK})"><path class="gb" d="${hag(n, cr, ab)}"/><circle r="5" class="hu"/>${[0, 1, 2, 3, 4].map((k) => `<circle cx="${f(cos(ab + k * 1.2566) * (cr * .58))}" cy="${f(sin(ab + k * 1.2566) * (cr * .58))}" r="${f(cr * .13)}" class="hu"/>`).join('')}</g><g transform="translate(${CG})"><path class="ga" d="${hag(36, FR, a)}"/>${[0, 1, 2, 3, 4].map((k) => `<circle cx="${f(cos(a + k * 1.2566 + .6) * 24)}" cy="${f(sin(a + k * 1.2566 + .6) * 24)}" r="8" class="hu"/>`).join('')}</g><path class="cn" stroke-dashoffset="${f(-(a * FR) % 9)}" d="M${p1.map(f)}L${p2.map(f)}A${FR} ${FR} 0 ${g > 0 ? 1 : 0} 1 ${p3.map(f)}L${p4.map(f)}A${f(cr)} ${f(cr)} 0 ${g > 0 ? 0 : 1} 1 ${p1.map(f)}Z"/><g transform="translate(${CG})"><path class="cr" d="M${f(-cx[0])} ${f(-cx[1])}L${cx.map(f)}"/><path class="pd" d="M${f(cx[0] - 12)} ${f(cx[1])}h24M${f(-cx[0] - 12)} ${f(-cx[1])}h24"/><circle r="6" class="cr0"/></g>`;
+  }
+  let ang = .6, wang = 0, km = SAKI[D.p][1], cog = 24 * TR, lastX = 0;
+  const kn = () => { const q = at(max(.001, km - .0005)); return MICHI[q.i][1]; };
+  const rat = (k) => CHARI[D.b][3][k], need = (k) => (rat(k) ? 36 / rat(k) : 18) * TR;
+  const csp = S.spring({ x:cog, hz:2.6, z:.62 }, (v) => { cog = v; gears(cog, ang); });
+  function draw(){
+    const q = at(km), k = kn(), walk = !rat(k); put(nori, q.x, q.y); nori.style.transform = `translate(-50%, -100%) rotate(${f((kata1(km - .05) + kata1(km + .05)) * 28.65)}deg)`; nsv.innerHTML = man(ang, wang, walk); gears(cog, ang);
+    const i = at(max(.001, km - .0005)).i; ro2.setAttribute('d', line([...P.slice(0, i + 1), [q.x, q.y]]));
+    $$('.mi').forEach((e, j) => e.classList.toggle('on', j === i));
+    $('.y1').textContent = walk ? 'おりて、押して歩く' : `1分に${skai(D.b, k)}回こぐ`; $('.y2').textContent = walk ? '軽い歯車がない' : `ペダル1回で、車輪${rat(k)}回`;
+  }
+  const clock = (m) => { $('.tk').textContent = sji(D.t + m); };
+  let run = 0;
+  function play(){
+    const my = ++run, T = sfun(D.b, D.p), all = swa(T), sec = max(1.4, all * .24), pos = (m) => { let s = 0; for (let i = 0; i < T.length; i++){ if (m <= s + T[i]) return lerp(SAKI[i][1], SAKI[i + 1][1], clamp((m - s) / T[i])); s += T[i]; } return SAKI[D.p][1]; };
+    let was = 0, pk = -1; km = 0; const x0 = P[0][0]; lastX = x0;
+    S.tween(sec, (q) => {
+      if (my !== run) return; const m = q * all; km = q >= 1 ? SAKI[D.p][1] : [-.5, -.25, 0, .25, .5].reduce((a, e) => a + pos(clamp(m + e, 0, all)), 0) / 5;
+      const k = kn(), dt = (q - was) * sec; was = q; if (k !== pk){ pk = k; csp.to(need(k)); }
+      ang += dt * PI * 2 * (rat(k) ? skai(D.b, k) : 45) / 60; const X = at(km).x; wang += (X - lastX) / Math.cos(at(max(.001, km)).a) / (10 * BS); lastX = X;
+      clock(q >= 1 ? smin(D.b, D.p) : Math.floor(m)); draw();
+    }, (k) => k);
+  }
+  const er = $('.err'), over = () => D.t + D.h * 60 > SHIME, total = () => CHARI[D.b][1] * D.h;
+  function paint(){
+    $$('.pt input').forEach((e) => { e.checked = +e.value === D.p; }); $$('.ch input').forEach((e) => { e.checked = +e.value === D.b; }); $$('.ka input').forEach((e) => { e.checked = +e.value === D.h; });
+    const r = $('[type=range]'); r.value = D.t; r.setAttribute('aria-valuetext', sji(D.t)); r.style.setProperty('--k', (D.t - 540) / 360);
+    const mi = smin(D.b, D.p); $('.to').textContent = SAKI[D.p][0] + 'に'; $('.su').textContent = `駅前から${SAKI[D.p][1]}km・${mi}分`; clock(mi); $('.tt').textContent = sji(D.t);
+    $$('.mi').forEach((e, i) => { e.classList.toggle('off', i >= D.p); const v = CHARI[D.b][2][MICHI[i][1]]; e.querySelector('output').textContent = rat(MICHI[i][1]) ? `時速${v}km` : '押して歩く'; });
+    $('.ke output').innerHTML = over() ? `<b>返すのが${sji(D.t + D.h * 60)}。</b>店は17:00まで` : `<b>${sji(D.t + D.h * 60)}</b>までに、駅前へ返す`; $('.ke').classList.toggle('ov', over()); $('.go2 output').textContent = syen(total());
+    if (!over()) er.hidden = true;
+    $('.mae').hidden = !!D.sent; $('.ato').hidden = !D.sent; $$('input').forEach((e) => { e.disabled = !!D.sent; });
+    $('.uti').innerHTML = `<span>${sji(D.t)}に、駅前の店へ。</span><span>${CHARI[D.b][0]}・${D.h}時間・${syen(total())}</span>`;
+    draw();
+  }
+  const tell = () => S.say(`${SAKI[D.p][0]}に${sji(D.t + smin(D.b, D.p))}着。${smin(D.b, D.p)}分`);
+  S.on('.pt input', 'change', (e) => { D.p = +e.target.value; paint(); play(); tell(); });
+  S.on('.ch input', 'change', (e) => { D.b = +e.target.value; paint(); play(); tell(); });
+  S.on('[type=range]', 'input', (e) => { D.t = +e.target.value; run++; km = SAKI[D.p][1]; csp.to(need(kn())); paint(); });
+  S.on('.ka input', 'change', (e) => { D.h = +e.target.value; paint(); S.say(`合計${syen(total())}。返すのは${sji(D.t + D.h * 60)}`); });
+  const check = (go) => { const o = over(); if (o){ er.innerHTML = [`返すのが、17:00を過ぎます。`, `${sji(SHIME - D.h * 60)}までに借りるか、`, '借りる時間を短くしてください。'].map((t) => `<span>${t}</span>`).join(''); if (go) $('[type=range]').focus(); } er.hidden = !o; return !o; };
+  S.on('form', 'submit', (e) => { e.preventDefault(); if (!S.has('done')){ VD.toast('予約した後の画面は、段階6で足します'); return; } if (!check(true)) return; D.sent = true; paint(); $('.ato').focus({ preventScroll:true }); $('.ato').scrollIntoView({ block:'center', behavior:MX.still() ? 'auto' : 'smooth' }); });
+  S.on('.back', 'click', () => { D.sent = false; paint(); $('.go').focus({ preventScroll:true }); });
+  S.onStep(() => { run++; km = SAKI[D.p][1]; csp.to(need(kn())); er.hidden = true; if (D.sent && !S.has('done')) D.sent = false; paint(); });
+  S.play = (b) => { D.sent = false; D.p = 4; if (b !== undefined) D.b = b; paint(); play(); };
+  S.check = () => { D.sent = false; D.t = 900; D.h = 4; paint(); check(false); };
+  csp.set(need(kn())); cog = need(kn()); paint();
+}
+
+/* 段階ごとの中身の表 */
+const ST0 = [
+  ['空の左上', '「[[貸し自転車 のぼり屋]]」、見出し「[[どこまで、のぼる？]]」。その下に答え：「風の展望台に」「10:17 着」「駅前から2.8km・17分」'],
+  ['道と場所', SAKI.map((s, i) => `[[${s[0]}：${s[1]}km、高さ${s[2]}m${i ? '、手前の道は「' + MICHI[i - 1][0] + '」' : '（出発）'}]]`)],
+  ['行き先', '駅前の店をのぞく4か所の真上に、ラジオボタンと名前。はじめは風の展望台'],
+  ['自転車', CHARI.map((c, i) => `[[${c[0]}（${c[4]}）：1時間${c[1]}円。時速は平ら${c[2][0]}・ゆるい坂${c[2][1]}・きつい坂${c[2][2]}km${i ? '' : '（きつい坂は、おりて押す）'}]]`)],
+  ['着く時刻', '借りる時刻＋（道のり÷時速）の合計。1分未満は切り上げ。道の下に「きつい坂／時速6km」のように書く'],
+  ['下の地面', '左「自転車」、中「借りる時刻」（9:00〜15:00、30分きざみ。はじめは10:00）と「借りる時間」（2・3・4時間。はじめは3）、「13:00までに、駅前へ返す」。右「合計」（1時間の値段×時間）、ボタン「この自転車を予約」、「駅前の店は、9:00から17:00まで。町も店も、架空です」'],
+  ['丸い窓の左', '最後の坂での「1分に51回こぐ」「ペダル1回で、車輪0.95回」'],
+  ['スマホ', '題、断面図、自転車、時刻、合計の縦1列。答えは、断面図の空に重ねる'],
+];
+const ST1 = [['着く時刻', '132px（スマホ62px）、太さ700'], ['合計', '52px。借りる時刻は44px'], ['見出し', '30px、太さ900（スマホ24px）'], ['自転車の名前', '22px、太さ900（スマホ18px）'], ['場所の名前', '15px（スマホ12px）、太さ900']];
+const ST2 = [['空', '#d5ecf2。字は #0a3a40'], ['地面', '#0b6666。字と、選ぶ印と、つまみは白'], ['通る道', '朱色 #e2452a、太さ6px。通らない道は #0a3a40 の3px'], ['まだ箱の絵', '建物は白、自転車は朱色、丸い窓は #e9f6f7']];
+const ST3 = [
+  ['建物', '[[店＝車輪が2つ見える／朝市＝しまの屋根の屋台／図書館＝巻き貝の形／茶店＝そった屋根／展望台＝4枚羽根の風車]]。壁は白、屋根は浅葱色 #00a3af、線は #0a3a40'],
+  ['橋', '図書館と茶店の間の地面を、半円に切り抜く'],
+  ['自転車', '赤い車体と、赤い帽子の人。前かごはふつう、電池は電動だけ。道のかたむきに合わせる'],
+  ['丸い窓', '直径208px（スマホ104px）。右がペダルの歯車（36枚）、左が後ろの歯車（36÷倍率）。チェーンでつなぐ'],
+];
+const ST4 = [
+  ['走る時間', '本当の1分を0.24秒に縮める。17分なら約3.9秒'],
+  ['車輪', '進んだ長さ÷半径の分だけ回す'],
+  ['ペダル', '1分にこぐ回数＝時速÷（車輪1周2.07m×倍率）。本当の速さで回す'],
+  ['倍率（平ら・ゆるい・きつい）', CHARI.map((c) => `[[${c[0]}：${c[3].map((r) => r || 'おりて押す').join('・')}]]`)],
+  ['歯車の替わり', '後ろの歯車の大きさが、ばねで変わる。1秒に2.6回、減衰比0.62'],
+];
+const ST5 = [
+  ['返すのが17:00を過ぎる時', '時間のすぐ下に「返すのが19:00。店は17:00まで」。予約を押したら、ボタンの上に「返すのが、17:00を過ぎます。13:00までに借りるか、借りる時間を短くしてください。」'],
+  ['知らせの形', '白い地に #a01b1b の字、「！」の丸い印'],
+  ['予約した後の右下', '「予約番号 037」、「10:00に、駅前の店へ。」、「7段・3時間・900円」、ボタン「内容を変える」。ほかの欄は止める'],
+];
+const SNE = '[[坂の町]]を横から切った断面図を、画面いっぱいに描きます。道の線より上の空に答え、下の地面に選ぶ欄を置く画面です。';
+
+IT.saka = XS.item({
+  cls:'mx-x-shop-saka', name:'坂の町の貸し自転車：行き先と自転車を選び、着く時刻を見て借りる', en:'Hill Town Bike Rental',
+  head:['貸し自転車の予約', '行き先と自転車を選び、借りる時刻を決める'],
+  tags:['予約', '断面図', '青緑', '大きな数字'],
+  desc:'坂の町で、自転車を借りる画面です。町を横から切った断面図が、そのまま画面の形になっています。行き先を選ぶと、自転車が駅前から走り出します。坂に来ると後ろの歯車が大きい物に替わり、空の時計が、着く時刻まで進みます。自転車を替えると、同じ坂でも、速さとこぐ回数が変わります。',
+  kata:['[[進む道のり]]を横から見た1本の線にして、画面のはしからはしまで引く。[[大変さ]]は、線の高さで見せる。', '線の上のあいた所に[[答えの数字]]を特大で置き、線の下の面に[[選ぶ欄]]を置く。', '選ぶと、[[主役の物]]が線の上を走り、場所ごとに[[速さ]]が変わる。答えの数字も、いっしょに進む。', '主役の[[しくみ]]は、丸い窓で大きくして見せる。[[合計と申しこみ]]は、右下の1か所にまとめる。'],
+  html:sakaHTML, build:saka,
+  steps:[
+    { id:'frame', now:'道の線1本で、画面を空と地面に分けた。', facts:ST0,
+      ask:SNE + '線は、左下の[[駅前]]から右上の[[展望台]]へのぼります。横は道のり、縦は高さで、実際の数字から場所を計算してください。高さは、坂のきつさが分かるよう大きくします。右の高い地面の中には、[[歯車]]を大きく見せる丸い窓を置きます。まず骨組みだけを、灰色の線と14pxの文字で作ってください。計算は、もう動かします。',
+      mine:'坂の町＝進むほど大変さが変わる物（工事の日程、読書の章、貯金など）。線の高さ＝その大変さ。',
+      uses:[['motion-math/ui', '範囲を変換する（map）', '道のりを横の位置に、高さを縦の位置に変えました。', '.tuti'],
+        ['ui-components/input', 'スライダー', '借りる時刻は、30分きざみのつまみで選びます。', '[type=range]']] },
+    { id:'type', now:'着く時刻だけが、とび抜けて大きい。', facts:ST1,
+      ask:'[[着く時刻]]が、遠くからでも最初に読める画面にします。ジャンプ率（いちばん大きい字と、ふつうの字の差）を大きくしてください。時刻と合計の数字は、角を切り落とした形の Chakra Petch。日本語は Zen Kaku Gothic New の太さ500・700・900です。空の左上は、[[着く時刻]]のために広くあけておきます。',
+      mine:'着く時刻＝使う人が、いちばん知りたい1つの数字。',
+      uses:[['color-typography/typo', 'ジャンプ率', '時刻は132px、本文は14px。9倍以上の差を付けました。', '.tk']] },
+    { id:'color', now:'空はうすい水色、地面は青緑。朱色は、選んだ所と通る道だけ。', facts:ST2,
+      ask:'線の上が空、下が地面だと、ひと目で分かる画面にします。空は[[うすい水色]]、地面は[[深い青緑]]で広くぬり、地面の色は、いちばん下の欄まで続けます。目立つ[[朱色]]は、選んだ行き先と、そこまで通る道と、[[自転車]]にだけ使ってください。字は、空では濃い青緑、地面では白です。',
+      mine:'空と地面＝答えと選ぶ欄。朱色＝選んだ物が通る所。',
+      uses:[['color-typography/wairo', '浅葱色', '建物の屋根と、後ろの歯車の色です。空と地面の間をつなぎます。', '.hg']] },
+    { id:'art', now:'場所ごとの建物、自転車に乗る人、歯車の窓。', facts:ST3,
+      ask:'名前を読まなくても、どの[[場所]]か分かる町にします。SVG の平らな面と、同じ太さの線で描いてください。[[建物]]は道の上に立ち、[[自転車と人]]は横から見た形です。丸い窓には、ペダルの歯車と後ろの歯車を、チェーンでつないで描きます。屋根と後ろの歯車は浅葱色でそろえます。道のわきの木と家は、空に近いうすい色で、目立たせないでください。',
+      mine:'建物＝道の途中の節目。丸い窓＝主役のしくみ。表の「建物」は、節目を見分ける形、に書きかえる。',
+      uses:[['web-design/css', 'z-index（重なり順）', '木、地面、道、建物、自転車の順に、後ろから重ねました。', '.no']] },
+    { id:'move', now:'坂に来ると歯車が替わり、こぐ回数と進む速さが変わる。', facts:ST4, at:'.hg', show:(S) => S.play(1),
+      ask:'坂のきつさが、[[自転車]]の走り方で分かる画面にします。行き先か自転車を選ぶと、駅前から道の上を走ります。1つの坂の中では一定の速さ、坂が変わると速さも変わります。車輪は、進んだ長さの分だけ回します。丸い窓では、チェーンでつながった2つの歯車がいっしょに回り、坂に来ると、後ろが大きい歯車に替わります。空の時計も、着く時刻まで進めてください。',
+      mine:'自転車＝線の上を進む物。歯車＝大変な所で切り替える物。表の「倍率」は、場所ごとの切り替え、に書きかえる。',
+      tries:[['もう一度動かす', (S) => S.play(1)], ['ふつうの自転車', (S) => S.play(0)], ['電動', (S) => S.play(2)]],
+      uses:[['motion-machines/vehicle', '蒸気機関車のロッドと動輪', '車輪が、進んだ長さの分だけ回ります。足もペダルの円を追います。', '.no'],
+        ['motion-math/curves', '曲線の上を一定の速さで動かす', '道にそった長さで場所を決め、坂の中の速さをそろえました。', '.tuti']] },
+    { id:'done', now:'閉店を過ぎる時の知らせと、予約した後の画面を足した。', facts:ST5, open:(S) => S.check(),
+      ask:'[[店]]が閉まる前に返せる時刻だけを、予約できる画面にします。返す時刻が閉店を過ぎたら、時間を選んだその場で、すぐ下の文を替えて伝えます。そのまま予約を押したら、何時までに借りればよいかを計算して、直し方を文と印で出し、時刻のつまみへ移してください。予約できたら、[[右下]]の中だけを[[予約番号]]に替えます。番号が、いちばん大きな字です。',
+      mine:'閉店＝こえてはいけない終わり。予約番号＝次の場所で見せる物。',
+      changes:[['閉店を過ぎた時', '.ke', '選んだその場で伝える', (S) => S.check()], ['直し方', '.err', '借りられる時刻を計算する', (S) => S.check()]],
+      tries:[['おそい時刻で予約', (S) => S.check(), '.err']],
+      uses:[['ux-writing/errors', 'エラーメッセージを組み立てる', '何が起きたか、どうすればよいかを、時刻を入れて書きました。', '.err']] },
+  ],
+  fixes:[
+    ['上に町の写真、下に自転車のカードが3枚並ぶ、よくあるページになった。', '写真とカードをやめて、[[町の断面図]]を画面いっぱいに描いてください。道の線を左下から右上へ1本引き、線より上を空、下を地面にします。答えの時刻は空の左上、選ぶ欄は地面の中に、直に置きます。'],
+    ['自転車が、坂でも平らでも同じ速さで、すべるように動く。', '坂ごとに速さを変えてください。平ら・ゆるい坂・きつい坂の時速の表から、かかる時間を出します。車輪は「進んだ長さ÷半径」だけ回し、ペダルは「時速÷（車輪1周×歯車の倍率）」の速さで回します。'],
+  ],
+  recipe:[['道の線', '横＝道のり、縦＝高さ'], ['走る時間', '本当の1分を0.24秒に'], ['車輪', '進んだ長さ÷半径'], ['ペダル', '時速÷（2.07m×倍率）。7段は、どの坂でも1分に51〜54回'], ['歯車の替わり', 'ばね。1秒に2.6回・減衰比0.62'], ['色', '空 #d5ecf2、地面 #0b6666、朱色 #e2452a、浅葱色 #00a3af'], ['書体', 'Chakra Petch の700、Zen Kaku Gothic New の500・700・900']],
+  reduce:'自転車は走らず、すぐ行き先に着いた絵になります。時刻・歯車・こぐ回数は、同じように変わります。',
+  prompt:`${SNE}[[坂の町の貸し自転車「のぼり屋」（架空）]]の予約の画面です。HTML・CSS・JavaScript だけの1ページで、外部の画像は使いません。
+・組み方：道の線は左下の[[駅前]]から右上の[[展望台]]へのぼる。横は道のり、縦は高さで計算する。空の左上に、着く時刻を特大で。右の高い地面の中に、[[歯車]]を見せる丸い窓。いちばん下に、自転車・時刻・合計の3列。
+・動き：行き先か自転車を選ぶと、自転車が駅前から走る。坂ごとに速さが変わり、後ろの歯車が替わる。空の時計も、着く時刻まで進む。
+・色：空はうすい水色、地面は青緑。朱色は、選んだ行き先と、通る道と、自転車だけ。
+・終わり方：返す時刻が閉店を過ぎたら、その場で伝え、借りられる時刻を計算して直し方を出す。予約できたら、右下だけを予約番号に替える。
+・入れない物：写真、角の丸いカードの列、紫のグラデーション。
+【中身】
+${XS.list(ST0)}
+【文字】数字は Chakra Petch、日本語は Zen Kaku Gothic New
+${XS.list(ST1)}
+【色】
+${XS.list(ST2)}
+【絵】SVG で描く
+${XS.list(ST3)}
+【動き】
+${XS.list(ST4)}
+【状態】
+${XS.list(ST5)}`,
+  code:`<!-- このまま .html として保存すると動く。坂ごとに速さが変わり、車輪は進んだ長さの分だけ回る -->
+<svg viewBox="0 0 600 300" width="600" style="max-width:100%;background:#d5ecf2">
+  <path id="tuti" fill="#0b6666"/><path id="miti" fill="none" stroke="#e2452a" stroke-width="6"/>
+  <g id="kuruma" stroke="#0a3a40" stroke-width="3" fill="#fff"><path d="M-16 -12L16 -12L6 -32H-8Z" fill="none" stroke="#e2452a"/>
+    <g class="wa" transform="translate(-16 -12)"><g><circle r="11"/><path d="M-11 0H11M0 -11V11"/></g></g>
+    <g class="wa" transform="translate(16 -12)"><g><circle r="11"/><path d="M-11 0H11M0 -11V11"/></g></g></g>
+</svg>
+<p><output id="ji"></output> <button id="hashiru">走る</button></p>
+<script>
+// 道のり km, 高さ m。その次の行は、となりの場所までの時速 km
+const BASHO = [[0, 5], [.7, 9], [1.5, 37], [2.2, 37], [2.8, 79]], SOKU = [15, 10, 15, 6];
+const x = (km) => 40 + km * 180, y = (m) => 260 - (m - 5) * 2.6;
+const P = BASHO.map(([km, m]) => [x(km), y(m)]), sen = 'M' + P.map((p) => p.join(' ')).join('L');
+miti.setAttribute('d', sen); tuti.setAttribute('d', sen + 'L600 ' + P[4][1] + 'V300H0V260Z');
+const FUN = SOKU.map((v, i) => (BASHO[i + 1][0] - BASHO[i][0]) / v * 60), ZENBU = FUN.reduce((a, b) => a + b);
+function oku(fun){   // 出てから fun 分たった時の場所
+  let i = 0, nokori = fun, susunda = 0;
+  const naga = (n) => Math.hypot(P[n + 1][0] - P[n][0], P[n + 1][1] - P[n][1]);
+  while (i < 3 && nokori > FUN[i]){ nokori -= FUN[i]; susunda += naga(i); i++; }
+  const k = Math.min(1, nokori / FUN[i]), a = P[i], b = P[i + 1]; susunda += naga(i) * k;
+  const muki = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+  kuruma.setAttribute('transform', 'translate(' + (a[0] + (b[0] - a[0]) * k) + ' ' + (a[1] + (b[1] - a[1]) * k) + ') rotate(' + muki + ')');
+  document.querySelectorAll('.wa > g').forEach((w) => w.setAttribute('transform', 'rotate(' + susunda / 11 * 180 / Math.PI + ')'));   // 進んだ長さ ÷ 半径
+  ji.value = Math.ceil(fun - 1e-6) + '分　時速' + SOKU[i] + 'km';
+}
+let ban = 0;
+hashiru.onclick = () => {
+  const watashi = ++ban, hajime = performance.now();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return oku(ZENBU);
+  requestAnimationFrame(function koma(t){
+    if (watashi !== ban) return;
+    const fun = Math.min(ZENBU, Math.max(0, t - hajime) / 1000 / .24); oku(fun);   // 本当の1分を0.24秒に縮める
+    if (fun < ZENBU) requestAnimationFrame(koma);
+  });
+};
+oku(ZENBU);
 </script>`,
 });
 /* ---- ここまで：宿・花屋・貸し自転車 ---- */
