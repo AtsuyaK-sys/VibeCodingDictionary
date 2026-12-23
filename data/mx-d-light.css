@@ -6,6 +6,8 @@
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-light-hill){ --stage-h:460px !important; } }
 .mx-d-light-crane{ cursor:grab; touch-action:pan-y; }
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-light-crane){ --stage-h:500px !important; } }
+@media (min-width:641px){ .mx-d-light-crane .mx-d-light-cap{ top:auto; bottom:66px; } }
+@media (max-width:640px){ .mx-d-light-crane .mx-d-light-cap{ right:36%; } }
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-light-candle){ --stage-h:450px !important; } }
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-light-rgb){ --stage-h:410px !important; } }
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-light-relief){ --stage-h:430px !important; } }
