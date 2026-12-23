@@ -541,16 +541,16 @@ egaku();
 });
 
 /* ---------- 発表 ---------- 図は、いつも同じ12本の棒。1枚ごとに並びかわって、バス停・時計・板・お金の図になる */
-const JIKU = [30, 50, 50, 60, 70, 40];   // 1枚ごとの秒。合わせて300秒
+const JIKU = [17, 20, 19, 21, 22, 21];   // 1枚ごとの秒。合わせて120秒。話す言葉の字数÷5（1分に約300字）が目安
 const MAI = [   // 数, 単位, 短い文, 1本の意味, 話す言葉
-  ['12', 'か所', 'この町の、バス停。', '1本＝1か所', 'みなと町には、バス停が12か所あります。みなさんが朝、通ってきた道にもありました。'],
-  ['3', 'か所', '座って待てるのは、これだけ。', '1本＝1か所', 'そのうち、ベンチがあるのは3か所だけです。残りの9か所では、雨の日も、荷物があっても、立って待ちます。'],
-  ['12', '分', '1回に待つ、平均の長さ。', '1本＝1分', '待つ時間を30日はかりました。平均で12分です。短いようですが、足の悪い人には長い時間です。'],
-  ['12', '本', 'これだけで、1台できる。', '1本＝板1本', 'ベンチは、自分たちで作れます。1台に使う板は12本。切って、みがいて、ねじで止める。半日でできました。'],
-  ['36', '万円', '足りない、9台分のお金。', '1枚＝3万円', '1台が4万円、9台で36万円です。24万円は町の補助を使えます。残りの12万円を、みなさんにお願いします。'],
-  ['12', 'か所', 'ぜんぶ、座って待てる町へ。', '1本＝1か所', '10月2日の土曜日、朝9時から、中央公園で作ります。道具はあります。手だけ持って、来てください。'],
+  ['12', 'か所', 'この町の、バス停。', '1本＝1か所', 'みなと町には、バス停が12か所あります。みなさんも今朝、家を出てから、きっと1つは前を通ったと思います。今日は2分だけ、そのバス停で「待つ時間」の話をさせてください。'],
+  ['3', 'か所', '座って待てるのは、これだけ。', '1本＝1か所', 'この12か所のうち、ベンチがあるのは3か所だけです。残りの9か所では、雨の日も、荷物が重い日も、ずっと立って待つしかありません。「ひざが痛いので、バスで出かけるのをやめた」という声も聞きました。'],
+  ['12', '分', '1回に待つ、平均の長さ。', '1本＝1分', '待つ時間を、30日のあいだ、全部のバス停で実際にはかりました。平均は12分です。座っていれば短い時間ですが、立ったままの12分は、足の悪い人や、小さい子を連れた人には、とても長い時間です。'],
+  ['12', '本', 'これだけで、1台できる。', '1本＝板1本', 'でも、ベンチは自分たちで作れます。1台に使う板は、たったの12本です。ためしに1台、切って、みがいて、ねじで止めてみました。3人で、半日でできました。大人が2人で座っても、びくともしない、りっぱなベンチです。'],
+  ['36', '万円', '足りない、9台分のお金。', '1枚＝3万円', 'かかるお金は、1台が4万円、足りない9台分で36万円です。このうち24万円は、町の補助を使えます。残りの12万円を、みなさんに少しずつ出していただきたいのです。1人500円なら、240人で届きます。お願いします。'],
+  ['12', 'か所', 'ぜんぶ、座って待てる町へ。', '1本＝1か所', '10月2日の土曜日、朝9時から、中央公園で最初の1台を作ります。道具と板は、こちらで用意しますので、手だけ持って来てください。12か所のどこでも、だれでも、座って待てる町にしましょう。ありがとうございました。'],
 ];
-const bun = (s) => floor(s / 60) + ':' + String(floor(s % 60)).padStart(2, '0');
+const bun = (s) => (s >= 60 ? floor(s / 60) + '分' : '') + (s % 60 || !s ? s % 60 + '秒' : '');   // 105 → 1分45秒
 
 const happyoHTML = `
   <section class="mai" data-box aria-label="見せている画面">
@@ -562,7 +562,7 @@ const happyoHTML = `
   <section class="te" data-box>
     <h3>バス停に、ベンチを9台</h3>
     <p class="kotoba"><output></output></p>
-    <div class="toki"><p class="nokori"><small>この1枚の残り</small><output class="n1" role="timer">0:30</output></p><p class="zen"><small>5分の残り</small><output class="n2" role="timer">5:00</output></p><p class="chi"><output></output></p></div>
+    <div class="toki"><p class="nokori"><small>この1枚</small><output class="n1" role="timer"></output></p><p class="zen"><small>全部で</small><output class="n2" role="timer"></output></p><p class="chi"><output></output></p></div>
     <div class="so"><button type="button" class="mae">前へ</button><button type="button" class="tsugi">話しはじめる</button><button type="button" class="tome">時計を止める</button></div>
   </section>
   <section class="kekka" hidden tabindex="-1" aria-label="話し終えた記録"></section>`;
@@ -575,15 +575,17 @@ function narabi(nar){
   // ベンチ：うしろの柱2、うしろのあし2、背もたれ3、座る板3、前のあし2
   const bench = [[88, 128, 170, 14, 90, 0], [312, 128, 170, 14, 90, 0], [106, 246, 78, 12, 90, 0], [294, 246, 78, 12, 90, 0], [200, 62, 316, 23, 0, 1], [200, 94, 316, 23, 0, 1], [200, 126, 316, 23, 0, 1], [200, 180, 332, 13, 0, 1], [200, 196, 344, 13, 0, 1], [200, 213, 358, 15, 0, 1], [48, 260, 84, 16, 90, 0], [352, 260, 84, 16, 90, 0]].map(([a, b, l, f, g, c]) => [ox + a * k, oy + b * k, l * k, f * k, g, c]);
   const [mx, my, mg, ms, ret] = nar ? [36, 226, 49.5, 43, 6] : [58, 238, 62.2, 56, 12];
-  return { michi:'M' + Array.from({ length:49 }, (_, i) => { const q = i / 48 * 13 - 1; return P(x(q), y(q) + (nar ? 4 : 7)); }).join('L'), nedan:nar ? [14, 197, 'start', 306, 332, 'end'] : [30, 292, 'start', 528, 292, 'start'],
+  return { michi:'M' + Array.from({ length:49 }, (_, i) => { const q = i / 48 * 22 - 5; return P(x(q), y(q) + (nar ? 4 : 7)); }).join('L'), nedan:nar ? [14, 197, 'start', 306, 332, 'end'] : [30, 292, 'start', 528, 292, 'start'],
     n:[A(tatsu), A((i) => G.includes(i) ? suwaru(i) : tatsu(i)), A((i) => { const a = i * 30 - 75; return [cx + cos(a * PI / 180) * r, cy + sin(a * PI / 180) * r, cl, cf, a, 1]; }), bench, A((i) => [mx + (i % ret) * mg, my + floor(i / ret) * mg, ms, ms, 0, i < 8 ? 1 : 0]), A(suwaru)] };
 }
 
 function happyo(S){
   font('Archivo+Black');
+  // 見せる1枚は、手もと（帯・話す言葉・時計・ボタン）といっしょに窓へ収まる大きさにする
+  { const w = S.w, z = innerHeight - (parseFloat(getComputedStyle(S.root).getPropertyValue('--xs-top')) || 0), h = S.nar ? clamp(z - 305, w * .82, w * 1.2) : clamp(z - 220, 270, w * 337 / 800); S.root.style.setProperty('--mh', h + 'px'); S.root.style.setProperty('--mw', (S.nar ? w : h * 800 / 337) + 'px'); S.root.style.setProperty('--k', min(w / 320, h / 340)); }
   const { $, $$, w, nar, data } = S, D = Object.assign(data, { i:data.i || 0, sec:data.sec || 0, use:data.use || [0, 0, 0, 0, 0, 0] });
   const e = $('.e'), CO = ['#17151a', '#8a0f4c'], Z = narabi(nar), NARABI = Z.n, N = Z.nedan;
-  e.innerHTML = `<svg viewBox="0 0 ${nar ? '320 340' : '800 337'}" preserveAspectRatio="xMidYMid slice" role="img"><path class="michi" d="${Z.michi}"/>${Array.from({ length:12 }, () => '<rect/>').join('')}<g class="nedan"><text x="${N[0]}" y="${N[1]}" text-anchor="${N[2]}">町の補助 24万円</text><text x="${N[3]}" y="${N[4]}" text-anchor="${N[5]}">みなさんから 12万円</text></g></svg>`;
+  e.innerHTML = `<svg viewBox="0 0 ${nar ? '320 340' : '800 337'}" preserveAspectRatio="xMidYMax meet" role="img"><path class="michi" d="${Z.michi}"/>${Array.from({ length:12 }, () => '<rect/>').join('')}<g class="nedan"><text x="${N[0]}" y="${N[1]}" text-anchor="${N[2]}">町の補助 24万円</text><text x="${N[3]}" y="${N[4]}" text-anchor="${N[5]}">みなさんから 12万円</text></g></svg>`;
   const R = [...e.querySelectorAll('rect')], mi = e.querySelector('.michi'), ne = e.querySelector('.nedan'), moji = [$('.kazu'), $('.mi')]; let now = NARABI[D.i].map((q) => [...q]), stop = null;
   const mix = (a, b, k) => { const h = (c) => [1, 3, 5].map((i) => parseInt(CO[c].slice(i, i + 2), 16)); const p = h(a), q = h(b); return `rgb(${p.map((v, i) => round(lerp(v, q[i], k))).join(' ')})`; };
   const set = (r, q, c) => { r.setAttribute('x', (-q[2] / 2).toFixed(2)); r.setAttribute('y', (-q[3] / 2).toFixed(2)); r.setAttribute('width', max(0, q[2]).toFixed(2)); r.setAttribute('height', max(0, q[3]).toFixed(2)); r.setAttribute('transform', `translate(${P(q[0], q[1])}) rotate(${q[4].toFixed(1)})`); r.setAttribute('fill', c); };
@@ -597,7 +599,7 @@ function happyo(S){
   }
   const chi = () => { const plan = JIKU.slice(0, D.i).reduce((x, y) => x + y, 0), d = D.sec - plan - JIKU[D.i]; return d; };
   function clock(){
-    const i = D.i, l = JIKU[i] - D.use[i], z = 300 - D.sec, late = chi(); $('.n1').classList.toggle('koe', l < -.001); $('.n1').textContent = (l < 0 ? '−' : '') + bun(abs(Math.ceil(l - .001))); $('.n2').textContent = (z < 0 ? '−' : '') + bun(abs(Math.ceil(z - .001)));
+    const i = D.i, l = JIKU[i] - D.use[i], z = 120 - D.sec, late = chi(); $('.n1').classList.toggle('koe', l < -.001); $('.n1').innerHTML = `<i>${l < -.001 ? 'こえて' : 'あと'}</i>${abs(Math.ceil(l - .001))}<i>秒</i>`; $('.n2').textContent = z < -.001 ? bun(abs(Math.ceil(z - .001))) + 'こえた' : 'あと' + bun(Math.ceil(z - .001));
     $$('.obi i').forEach((b, k) => { b.style.transform = `scaleX(${clamp(D.use[k] / JIKU[k]).toFixed(4)})`; b.parentNode.classList.toggle('koe', D.use[k] > JIKU[k] + .5); });
     const c = $('.chi'); c.classList.toggle('oso', late > .5); c.firstChild.textContent = !D.on && !D.sec ? '押すと、時計が動きます' : !D.on ? '時計は、止まっています' : late > .5 ? `${Math.ceil(late)}秒おくれ。次へ進む` : '時間どおり';
   }
@@ -612,41 +614,42 @@ function happyo(S){
   let last = Date.now(); const run = () => { const t = Date.now(), d = (t - last) / 1000; last = t; if (!D.on) return; D.sec += d; D.use[D.i] += d; clock(); };
   const tm = setInterval(run, 200); S.offs.push(() => clearInterval(tm));
   function end(){
-    run(); D.on = false; const s = D.sec, sa = round(300 - s), k = $('.kekka'); k.innerHTML = `<h5>${bun(s)}で、話し終えました</h5><p>${sa >= 0 ? `5分まで、あと${sa}秒でした。` : `5分を、${-sa}秒こえました。`}</p><ol>${JIKU.map((p, i) => `<li><b>${i + 1}</b><span class="yo" style="--w:${p}"><i style="--w:${min(100, D.use[i])}"></i></span><span>${round(D.use[i])}秒<small>／${p}秒</small></span></li>`).join('')}</ol><button type="button" class="mou">もう一度、練習する</button>`;
+    run(); D.on = false; const s = round(D.sec), sa = 120 - s, k = $('.kekka'); k.innerHTML = `<h5>${bun(s)}で、話し終えました</h5><p>${sa > 0 ? `2分まで、あと${bun(sa)}でした。` : sa ? `2分を、${bun(-sa)}こえました。` : 'ちょうど2分でした。'}</p><ol>${JIKU.map((p, i) => `<li><b>${i + 1}</b><span class="yo" style="--w:${p / .3}"><i style="--w:${min(100, D.use[i] / .3)}"></i></span><span>${round(D.use[i])}秒<small>／${p}秒</small></span></li>`).join('')}</ol><button type="button" class="mou">もう一度、練習する</button>`;
     k.hidden = false; S.root.classList.add('owari'); { const y = S.root.getBoundingClientRect().top, c = parseFloat(getComputedStyle(S.root).getPropertyValue('--xs-top')) || 0; if (y < c) scrollBy({ top:y - c, behavior:'auto' }); } k.querySelector('.mou').addEventListener('click', reset); k.focus({ preventScroll:true }); S.say(`${bun(s)}で、話し終えました`);
   }
   function reset(){ Object.assign(D, { i:0, sec:0, use:[0, 0, 0, 0, 0, 0], on:false }); $('.kekka').hidden = true; S.root.classList.remove('owari'); paint(); go(0); $('.tsugi').focus({ preventScroll:true }); }
-  const next = () => { if (!D.on && !D.sec){ last = Date.now(); D.on = true; paint(); S.say('時計が動きはじめました'); return; } run(); if (D.i < 5) to(D.i + 1, true); else if (S.has('done')) end(); };
+  const mieru = () => { const b = S.root.getBoundingClientRect(), t = parseFloat(getComputedStyle(S.root).getPropertyValue('--xs-top')) || 0; if (b.top < t - 2 || $('.kotoba').getBoundingClientRect().bottom > innerHeight || $('.tsugi').getBoundingClientRect().bottom > innerHeight) scrollBy({ top:b.top - t, behavior:S.still ? 'auto' : 'smooth' }); };   // 見せる1枚と手もとが、いっしょに見える所へ
+  const next = () => { mieru(); if (!D.on && !D.sec){ last = Date.now(); D.on = true; paint(); S.say('時計が動きはじめました'); return; } run(); if (D.i < 5) to(D.i + 1, true); else if (S.has('done')) end(); };
   S.on('.tsugi', 'click', next); S.on('.mae', 'click', () => to(D.i - 1, true));
   S.on('.tome', 'click', () => { run(); D.on = !D.on; last = Date.now(); paint(); S.say(D.on ? '時計が動きました' : '時計を止めました'); });
   S.on('.obi button', 'click', (ev) => to(+ev.currentTarget.value, true));
   S.on(S.root, 'keydown', (ev) => { if (ev.key === 'ArrowRight' || ev.key === 'PageDown'){ ev.preventDefault(); next(); } if (ev.key === 'ArrowLeft' || ev.key === 'PageUp'){ ev.preventDefault(); if (D.i) to(D.i - 1, true); } });
   S.to = (i) => { $('.kekka').hidden = true; S.root.classList.remove('owari'); to(i); }; let mise = null; S.morph = (a, b) => { mise = [mise ? mise[0] : D.i, b]; S.to(a); if (stop) stop(); now = NARABI[a].map((q) => [...q]); to(b); };
-  S.late = () => { S.to(2); D.on = true; last = Date.now(); D.use = [30, 58, 61, 0, 0, 0]; D.sec = 149; paint(); }; S.end = () => { D.use = [28, 52, 49, 63, 68, 34]; D.sec = 294; last = Date.now(); end(); };
+  S.late = () => { S.to(2); D.on = true; last = Date.now(); D.use = [19, 25, 23, 0, 0, 0]; D.sec = 67; paint(); }; S.end = () => { D.use = [16, 21, 18, 20, 23, 16]; D.sec = 114; last = Date.now(); end(); };
   S.onStep(() => { if (mise && D.i === mise[1] && !D.on) to(mise[0]); mise = null; if (!S.has('done')){ $('.kekka').hidden = true; S.root.classList.remove('owari'); } });
   mi.style.opacity = road(D.i); ne.style.opacity = D.i === 4 ? 1 : 0; now.forEach((q, i) => set(R[i], q, CO[q[5]])); paint();
 }
 /* 頼み方：happyo */
 const H1 = [
   ['6枚の中身', MAI.map((m, i) => `${i + 1}（${JIKU[i]}秒）　「${m[0]}${m[1]}」「${m[2]}」「${m[3]}」　話す言葉「${m[4]}」`)],
-  ['時間', '全部で300秒（5分）。この1枚の残りと、5分の残り。こえたら「−0:13」のように、こえた秒'],
+  ['時間', '全部で120秒（2分）。1枚の秒は、話す言葉の字数÷5（1分に約300字）。残りは「あと17秒」「あと1分45秒」、こえたら「こえて5秒」'],
   ['一言', '始める前「押すと、時計が動きます」、動く間「時間どおり」、止めた時「時計は、止まっています」'],
   ['ボタン', '大「話しはじめる」→「2枚目へ」→…→「話し終える」。小「前へ」「時計を止める」。右と左の矢印キーでも動く'],
   ['題', '「[[バス停に、ベンチを9台]]」を、1枚の右上に小さく'],
-  ['スマホ', '1枚・時間の帯・大きいボタン・小さいボタン・時計・話す言葉・題の縦1列'],
+  ['スマホ', '1枚・時間の帯・大きいボタンと時計・一言・話す言葉・小さいボタン・題の縦1列'],
 ];
 const H2 = [
-  ['数', '200px、Archivo Black（スマホ112px）。12分だけは92px（スマホ62px）で、図のまん中'],
-  ['単位／短い文', '40px／38px、太さ900（スマホ26px／24px）'],
-  ['この1枚の残り', '62px、数字の幅をそろえる（スマホ68px）'],
-  ['話す言葉', '18px、太さ700（スマホ19px）'],
+  ['数', '1枚の幅の21%で、200pxまで、Archivo Black（スマホは1枚の高さの27%）。12分だけは半分の大きさで、図のまん中'],
+  ['単位／短い文', '1枚の幅の4%で、40pxまで、太さ900（スマホ20〜24px）'],
+  ['この1枚の残り', '数字62px、「あと」「秒」17px（スマホ38px・13px）'],
+  ['話す言葉', '18px、太さ700（スマホ16px）'],
 ];
 const H3 = [
   ['見せる1枚の地', '[[明るい灰 #dedcd8]]'], ['手もとの地', '#f7f6f3'], ['文字・線', '黒 #17151a'], ['ベンチ・板・進むボタン', '[[赤紫 #8a0f4c]]'], ['帯の、過ぎた時間', '#d9a9bf'],
 ];
 const H4 = [
   ['12本の棒', ['1　坂道の線の上に、同じ間で立つ黒い柱', '2　3・7・10本目だけが、横に寝て、赤紫のベンチになる', '3　30度おきの輪になり、12分の時計の目盛り（赤紫）', '4　背もたれ3本・座る所3本が赤紫、柱とあし6本が黒の、ベンチ1台', '5　3万円の四角が12枚。8枚が赤紫で「町の補助 24万円」、4枚が黒で「みなさんから 12万円」', '6　12か所が、全部ベンチになった、1と同じ道']],
-  ['1枚の形', 'パソコンは横800：縦337、スマホは320：384'],
+  ['1枚の形', 'パソコンは横800：縦337、スマホは320：262〜384。下の手もとまで、いっしょに窓に収まる大きさにし、左右のあまりは同じ灰で塗る'],
 ];
 const H5 = [
   ['棒', '1本0.75秒、0.045秒ずつ遅れて出る。山なりに30（スマホ12）だけ持ち上がる'],
@@ -654,26 +657,26 @@ const H5 = [
   ['文字', '0.65秒待ち、棒がどいてから、0.3秒で出る'],
 ];
 const H6 = [
-  ['おくれ', '「▲ 22秒おくれ。次へ進む」のように、本当のおくれを数える。黒い地に白い字'],
+  ['おくれ', '「▲ 11秒おくれ。次へ進む」のように、本当のおくれを数える。黒い地に白い字'],
   ['時間をこえた枚', '帯のその区切りに、ななめのしま'],
-  ['話し終えた時', '「4:54で、話し終えました」「5分まで、あと6秒でした。」（こえたら「5分を、8秒こえました。」）。6枚の、予定（黒い枠と、右はしの縦線）と本当の時間（赤紫の棒）。ボタン「もう一度、練習する」'],
+  ['話し終えた時', '「1分54秒で、話し終えました」「2分まで、あと6秒でした。」（こえたら「2分を、8秒こえました。」）。6枚の、予定（黒い枠と、右はしの縦線）と本当の時間（赤紫の棒）。ボタン「もう一度、練習する」'],
 ];
 const HN = '[[12]]本の同じ棒だけで、発表の全部の図を作ります。棒が並びかわって、[[バス停・時計・ベンチ・お金]]になり、[[町に、ベンチがほしい]]という1つの話が最後までつながる画面です。';
 IT.happyo = XS.item({
-  cls:'mx-x-read-happyo', name:'5分の発表：同じ12本の棒が、バス停・時計・ベンチ・お金の図に並びかわる', en:'Five-Minute Pitch',
-  head:['町への提案の発表', '6枚を見せながら、5分ちょうどで話す練習をする'],
+  cls:'mx-x-read-happyo', name:'2分の発表：同じ12本の棒が、バス停・時計・ベンチ・お金の図に並びかわる', en:'Two-Minute Pitch',
+  head:['町への提案の発表', '6枚を見せながら、2分ちょうどで話す練習をする'],
   kata:['[[話の大事な数]]と同じ数の、同じ形の[[棒]]だけで、全部の図を作る。', '上は[[聞く人に見せる1枚]]。[[数]]を1つと、短い文を1つだけ。下は[[話す人の手もと]]。', '次へ進むと、同じ[[棒]]が並びかわって、次の図になる。消さず、増やさない。', '[[時間]]は、1枚ごとの長さに比例した帯で見せ、終わりに、予定と本当の差を出す。'],
   tags:['発表', 'スライド', '時計', '図'],
-  desc:'町の人の前で、5分だけ話すための画面です。上に見せる1枚、下に話す言葉と残り時間があります。次へ進むと、バス停の柱12本が、待つ時間の時計になり、ベンチの板になり、必要なお金になります。1枚ごとに決めた秒を過ぎると、おくれを知らせます。話し終えると、どこで長く話したかが分かります。',
+  desc:'町の人の前で、2分だけ話すための画面です。上に見せる1枚、下に話す言葉と残り時間があります。次へ進むと、バス停の柱12本が、待つ時間の時計になり、ベンチの板になり、必要なお金になります。1枚ごとに決めた秒を過ぎると、おくれを知らせます。話し終えると、どこで長く話したかが分かります。',
   html:happyoHTML, build:happyo,
   steps:[
     { id:'frame', now:'上に見せる1枚、下に話す人の手もと。間の帯が、時間の長さ。', facts:H1,
       ask:HN + '上は、聞く人に見せる1枚で、数を1つと、短い文を1つだけ置きます。下は、話す人の手もとで、話す言葉・時計・進むボタンです。その境目の帯を6つに区切り、幅を1枚ごとの秒数に合わせます。進むボタンと、変わる1枚は、同時に見えるようにしてください。まず骨組みだけを、灰色の線と14pxの文字で作ってください。図は箱、時計はもう動かします。',
-      mine:'12本の棒＝自分の話で、いちばん大事な数。表の「6枚の中身」は、数・短い文・1本の意味・話す言葉の順に書きかえる（部活なら「8人／今年の新入部員。／1本＝1人」）。',
+      mine:'12本の棒＝自分の話で、いちばん大事な数。表の「6枚の中身」は、数・短い文・1本の意味・話す言葉の順に書きかえる（部活なら「8人／今年の新入部員。／1本＝1人」）。100のような大きい数や割合は、1本＝10人のように、12本前後に直す。',
       uses:[['documents/slides', '1枚1メッセージ', '1枚に置くのは、数と、短い文を1つずつ。くわしい話は、下の話す言葉へ移しました。', '.mai'],
-        ['ui-components/nav', 'ステッパー（進捗ステップ）', '区切りの幅を、30秒なら30、70秒なら70の割合に。長く話す所が、見て分かります。', '.obi']] },
+        ['ui-components/nav', 'ステッパー（進捗ステップ）', '区切りの幅を、17秒なら17、22秒なら22の割合に。長く話す所が、見て分かります。', '.obi']] },
     { id:'type', now:'数を、200pxのとても太い字に。', facts:H2,
-      ask:'[[会場のいちばん後ろ]]からでも、数だけは読めるようにします。見せる1枚の数を、とびぬけて大きく、太くしてください。数字は Archivo Black、日本語は Noto Sans JP の太さ900です。単位は、数の右下に小さく付けます。手もとでは、この1枚の残り時間がいちばん大きく、次に話す言葉です。残り時間は、数字の幅をそろえて、ゆれないようにします。',
+      ask:'[[会場のいちばん後ろ]]からでも、数だけは読めるようにします。見せる1枚の数を、とびぬけて大きく、太くしてください。数字は Archivo Black、日本語は Noto Sans JP の太さ900です。単位は、数の右下に小さく付けます。手もとでは、この1枚の残り時間がいちばん大きく、次に話す言葉です。残りは「あと1分45秒」のように、声に出して読める形で書き、数字の幅をそろえます。',
       mine:'数＝その1枚で、1つだけ覚えて帰ってほしい物。',
       uses:[['color-typography/enfont', 'Archivo Black', '「12」や「36」が、棒と同じくらい太い、黒い形に見えます。', '.kazu']] },
     { id:'color', now:'明るい灰の地に、黒。赤紫は、座れる所。', facts:H3,
@@ -694,15 +697,15 @@ IT.happyo = XS.item({
       ask:'話しながら横目で見て、[[おくれ]]に気づける画面にします。予定より遅れたら、時計のそばの一言を黒い札に変え、何秒おくれかを書きます。音は出さず、点滅もさせません。[[話し終える]]を押したら、画面全体を記録に替え、6枚それぞれの、予定の長さと本当の長さを重ねて見せます。次の練習で、どこを短くすればよいかが分かるようにしてください。',
       mine:'おくれ＝本番で、取り返しがつくうちに知りたいこと。',
       changes:[['おくれの札', '.chi', '何秒おくれたか', (S) => S.late()], ['こえた枚', '.obi .koe', '帯の、ななめのしま', (S) => S.late()], ['話し終えた記録', '.kekka', '予定の枠と、本当の棒', (S) => S.end()]],
-      tries:[['おくれた時を見る', (S) => S.late(), '.te'], ['話し終えた時を見る', (S) => S.end(), '.kekka']],
-      uses:[['accessibility/keyboard', '矢印キー', '発表用のリモコンは、多くが矢印や Page Down のキーを送るので、手もとを見ずに進められます。', '.so'],
+      tries:[['おくれた時を見る', (S) => S.late(), '.obi'], ['話し終えた時を見る', (S) => S.end(), '.kekka']],
+      uses:[['accessibility/keyboard', '矢印キー', '発表用のリモコンには、矢印や Page Down のキーを送る物があります。その時は、手もとを見ずに進められます。', '.so'],
         ['dataviz/choose', '横棒グラフ', '予定を枠、本当を塗りにして重ねました。はみ出した所が、長く話した所です。', '.kekka']] },
   ],
   fixes:[
     ['白いスライドに、見出しと箇条書きが3つずつ並んだ。', '箇条書きを使わないでください。1枚に置くのは、大きな数を1つ、短い文を1つ、[[12本の棒]]の図だけです。ほかの説明は全部、下の「話す言葉」へ移してください。'],
     ['次へ進むと、図が消えて、新しい図がふわっと出てくる。', '図を消さないでください。[[12本の棒]]は、最初に1回だけ作り、全部の枚で同じ物を使います。1枚ごとに、12本ぶんの場所・長さ・太さ・角度を表で持ち、いまの値から次の値へ動かしてください。'],
   ],
-  recipe:[['棒の動き', '1本0.75秒、0.045秒ずつ遅らせる。山なりに30だけ上げる'], ['文字', '0.65秒待って、0.3秒で出す'], ['帯の幅', '30・50・50・60・70・40秒の比'], ['おくれ', '過ぎた時間 −（いまの枚までの予定の合計）'], ['色', '灰 #dedcd8、黒 #17151a、赤紫 #8a0f4c']],
+  recipe:[['棒の動き', '1本0.75秒、0.045秒ずつ遅らせる。山なりに30だけ上げる'], ['文字', '0.65秒待って、0.3秒で出す'], ['帯の幅', '17・20・19・21・22・21秒の比'], ['話す長さ', '1分に約300字。20秒なら100字'], ['おくれ', '過ぎた時間 −（いまの枚までの予定の合計）'], ['色', '灰 #dedcd8、黒 #17151a、赤紫 #8a0f4c']],
   reduce:'棒は飛ばずに、次の図へすぐ替わります。文字・時計・おくれの知らせは、同じように出ます。',
   prompt:`${HN}HTML・CSS・JavaScript だけの1ページで、外部の画像は使いません。
 ・組み方：上に、聞く人に見せる1枚。下に、話す人の手もと（話す言葉・時計・ボタン）。間の帯は、1枚ごとの秒数に合わせた幅で6つに区切る。
@@ -999,7 +1002,7 @@ TABS.push(XS.tab({ id:'read', label:'読み物と資料', icon:'¶',
 VD.annotate(TABS, {
   [IT.gyoza.name]:{ source:[['農林水産省「モロヘイヤ餃子」', 'https://www.maff.go.jp/j/seisan/ryutu/engei/IYFV2021/IYFV2021_menu/2_14.html'], ['厚生労働省「食肉の加熱条件に関するQ&A」', 'https://www.mhlw.go.jp/content/11130500/000365043.pdf'], ['厚生労働省（生のひき肉を使った製品）', 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000151354.html']], checked:'2026年12月24日', verify:'分量は、資料の割合を参考にした作例です。焼く時間は、火の強さとフライパンで変わります。火が通ったかは、1個を割り、まん中の色が変わったかで確かめてください。中心を75℃で1分、またはそれと同じだけ熱することが必要とされています。' },
   [IT.tana.name]:{ checked:'2026年12月24日', verify:'架空の本棚です。本物の家具は、付いてきた説明書の順番・ねじの種類・壁への固定のしかたに、したがってください。' },
-  [IT.happyo.name]:{ checked:'2026年12月24日', verify:'バス停の数・時刻・補助金の額は、すべて架空です。' },
+  [IT.happyo.name]:{ checked:'2026年12月24日', verify:'バス停の数・時刻・補助金の額は、すべて架空です。話す速さは人でちがうので、声に出して、自分の秒を計ってください。' },
   [IT.shio.name]:{ source:[['気象庁「潮汐の仕組み」', 'https://www.data.jma.go.jp/kaiyou/db/tide/knowledge/tide/choseki.html'], ['環境省 せとうちネット（磯の生き物）', 'https://www.env.go.jp/water/heisa/heisa_net/setouchiNet/seto/g1/g1chapter4/g1chapter4-2/isoikimono.html'], ['米国国立公園局（フジツボ）', 'https://www.nps.gov/articles/netn-species-spotlight-acorn-barnacle.htm']], checked:'2026年12月24日', verify:'水位・時刻・生き物のいる高さ（cm）は、見本のための数字です。本当の潮の時刻は、場所と日で変わります。磯へ行く前に、気象庁の潮位表で確かめてください。' },
 });
 })();
