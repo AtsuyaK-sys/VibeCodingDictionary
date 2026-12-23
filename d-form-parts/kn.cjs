@@ -1,9 +1,0 @@
-const fs=require('fs');const src=fs.readFileSync('80-knot.js','utf8').replace(/\r/g,'');const i=src.indexOf('const reef = '),j=src.indexOf("items.push(");const PI=Math.PI,clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,sm=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t)};
-let code=src.slice(i+13,j).trim().replace(/;$/,'');
-const run=(name,rep,X0)=>{let c=code;for(const[a,b]of rep){if(!c.includes(a))throw a;c=c.split(a).join(b)}const K=eval('('+c+')')(.17,.12,X0,-.41);const t=Date.now();K.upTo(400);const{FR,N}=K;console.log(name,'N',N,'枚',FR.length,'ms',Date.now()-t);
-const n=FR.length;for(const k of [0,.1,.25,.4,.56,.6,.8,1].map(q=>Math.round(q*(n-1)))){const x=FR[k];let m=9,y0=9,y1=-9,xl=9,xr=-9;for(let a=0;a<N;a++)for(let b=N;b<2*N;b++){m=Math.min(m,Math.hypot(x[a*3]-x[b*3],x[a*3+1]-x[b*3+1],x[a*3+2]-x[b*3+2]))}for(let a=0;a<2*N;a++){y0=Math.min(y0,x[a*3+1]);y1=Math.max(y1,x[a*3+1])}for(let a=0;a<N;a++)xr=Math.max(xr,x[a*3]);for(let a=N;a<2*N;a++)xl=Math.min(xl,x[a*3]);
-// 交わり
-let cr=[];for(let a=0;a<N-1;a++)for(let b=N;b<2*N-1;b++){const p=[x[a*3],x[a*3+1]],q=[x[a*3+3],x[a*3+4]],r=[x[b*3],x[b*3+1]],s=[x[b*3+3],x[b*3+4]];const d=(q[0]-p[0])*(s[1]-r[1])-(q[1]-p[1])*(s[0]-r[0]);if(!d)continue;const u=((r[0]-p[0])*(s[1]-r[1])-(r[1]-p[1])*(s[0]-r[0]))/d,v=((r[0]-p[0])*(q[1]-p[1])-(r[1]-p[1])*(q[0]-p[0]))/d;if(u>=0&&u<1&&v>=0&&v<1)cr.push(x[a*3+2]>x[b*3+2]?'上':'下')}
-console.log(' ',k,'最小間かく',m.toFixed(3),'高さ',(y1-y0).toFixed(2),'横',(xr-xl).toFixed(2),cr.join(''))}};
-const V=(bx,wd,lo,hold)=>[['.3 + Math.sin(b) * 1.2',`.3 + Math.sin(b) * ${bx}`],['lerp(.25, .8,',`lerp(.25, ${wd},`],['-s * .8 *',`-s * ${wd} *`],...(hold||[])];
-run('1.4/.95',V(1.4,.95),3.4);run('1.5/1.0 X3.4',V(1.5,1.0),3.4);run('1.6/1.08 strain↑',V(1.6,1.08,0,[['strain < .022','strain < .03']]),3.6);run('1.5/1.0 strain↑',V(1.5,1.0,0,[['strain < .022','strain < .03']]),3.4);
