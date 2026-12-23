@@ -561,9 +561,10 @@ NOTE.okojo = { source:[['オコジョの解説（岐阜県）', 'https://www.pre
 IT.hako = { name:'球根の店の箱：4枚のふたを順に重ねると、花のしるしになる', en:'Four Flaps, One Flower', h:540, wide:true, tags:['しるし', '箱', '折りたたみ', '立体'],
   init:(el) => mark(el, 'hako', 6.2, `
     <div class="tx"><h3 class="bg">咲くまでは、箱が花。</h3><p class="sb">球根屋うねうね<br>植えどきは、十一月の終わりまで。</p></div>`, (S) => {
-    const { w, h, nar, dpr } = S, G0 = '#a5c25a', CR = '#fdf5e6', SEAL = '#ffd23f', COL = ['#c9215f', '#e8603c', '#7a3b98'], [NC, NR] = nar ? [2, 4] : [4, 2], cw = w / NC, ch = h / NR, a = min(cw, ch) * (nar ? .35 : .37), HC = 4.4;
-    const CELL = nar ? [[0, 0], [1, 0], [0, 1], [1, 1], [0, 3], [1, 3]] : [[0, 0], [1, 0], [2, 0], [3, 0], [0, 1], [3, 1]], HERO = 1, tx = S.$('.tx'); Object.assign(tx.style, nar ? { left:0, right:0, top:ch * 2 + 'px', height:ch + 'px' } : { left:cw + 'px', width:cw * 2 + 'px', top:ch + 'px', height:ch + 'px' });
-    const box = CELL.map(([i, j], n) => ({ x:(i + .5) * cw, y:(j + .5) * ch, c:COL[[0, 1, 2, 0, 2, 1][n]], s:n === HERO ? .7 : 3.3 + .16 * n, v:n === HERO ? 1 : .62, open:false, pic:null }));
+    const { w, h, nar, dpr } = S, G0 = '#a5c25a', CR = '#fdf5e6', SEAL = '#ffd23f', COL = ['#c9215f', '#e8603c', '#7a3b98'], a = nar ? w * .29 : h * .285, HC = 4.4;
+    /* 置き方：主役を1つ大きく、ほかの5箱は小さく、机に置いたように少しずつ傾ける。[x, y, 大きさ, 傾き（度）, 色]。最後の1箱は、球根が見えるように開けたまま */
+    const SM = nar ? .4 : .36, CELL = nar ? [[.5, .205, 1, 0, 1], [.19, .60, SM, -8, 0], [.5, .635, SM, 6, 2], [.82, .60, SM, -5, 1], [.21, .845, SM, 7, 2], [.65, .845, SM, -6, 0]] : [[.5, .335, 1, 0, 1], [.115, .20, SM, -9, 0], [.215, .50, SM, 7, 2], [.09, .835, SM, -5, 1], [.80, .20, SM, 8, 2], [.888, .61, SM, -7, 0]], HERO = 0, STAY = 5, Z0 = nar ? 1.25 : 1.32, tx = S.$('.tx'); Object.assign(tx.style, { left:0, right:0, top:(nar ? h * .385 : h * .655) + 'px' });
+    const box = CELL.map(([x, y, k, r, c], n) => ({ x:x * w, y:y * h, k, r:r * PI / 180, c:COL[c], s:n === HERO ? .7 : n === STAY ? 1e9 : 3.1 + .16 * n, v:n === HERO ? 1 : .62, open:n === STAY, pic:null }));
     const mix = (c, k) => { const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), to = k > 0 ? [255, 250, 235] : [52, 30, 56]; return `rgb(${v.map((q, i) => round(lerp(q, to[i], abs(k)))).join()})`; };
     /* ふたの形（つけ根の幅を2、箱のまん中までを1とする）と、印刷した花びら */
     const LOBE = [[-1, 0], ...Array.from({ length:33 }, (_, i) => { const s = PI - i / 32 * PI; return [cos(s), .26 + .86 * pow(sin(s), .92)]; }), [1, 0]], PET = Array.from({ length:44 }, (_, i) => { const s = i / 44 * TAU; return [cos(s) * .84, .555 + sin(s) * .475]; });
@@ -584,33 +585,34 @@ IT.hako = { name:'球根の店の箱：4枚のふたを順に重ねると、花�
       else { g.fillStyle = CR; g.fillRect(-a, -a, a * 2, a * 2); }
       for (let i = 0; i < 4; i++) flap(g, i, th[i], b.c);
       if (th[3] < OP * .8) for (const [f, e] of [[flap, 0], [petal, 1]]){ g.save(); g.beginPath(); g.rect(-a * 2, -a * 2, a * 4, a * 4); LOBE.map(p => pt(1, th[1], p)).forEach(([x, y], q) => q ? g.lineTo(x + e, y) : g.moveTo(x + e, y)); g.closePath(); g.clip('evenodd'); f(g, 0, th[0], b.c); g.restore(); }   // 1枚目は、4枚目の上で、2枚目の下
-      const p = clamp((u - 2.42) / .3); if (p > 0){ const k = lerp(1.9, 1, ease.outCubic(p)), r = a * .185 * k; g.globalAlpha = min(1, p * 2); g.fillStyle = 'rgba(60,30,10,.25)'; g.beginPath(); g.arc((1.5 + (k - 1) * 12), 2 + (k - 1) * 18, r, 0, TAU); g.fill(); g.fillStyle = SEAL; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill(); g.globalAlpha = 1; } };
-    box.forEach((b, n) => { const e = document.createElement('button'); e.type = 'button'; e.className = 'bx'; e.setAttribute('aria-label', `${n + 1}つ目の箱を、もう一度たたむ`); Object.assign(e.style, { left:b.x - a + 'px', top:b.y - a + 'px', width:a * 2 + 'px', height:a * 2 + 'px' }); e.onclick = () => { if (S.rm){ b.open = !b.open; S.skip(); } else { S.skip(); b.s = S.T + .35; b.v = 1; b.re = S.T; } }; S.ui.append(e); });
-    const s0 = box.map(b => [b.s, b.v]); S.reset = () => box.forEach((b, i) => { [b.s, b.v] = s0[i]; b.open = false; b.re = 0; });
-    S.draw = (t) => { const g = S.g; g.fillStyle = G0; g.fillRect(0, 0, w, h); const H = box[HERO], z = lerp(nar ? 2.35 : 2.2, 1, ease.inOutCubic(clamp((t - 3.35) / 1.35))), q = (z - 1) / ((nar ? 2.35 : 2.2) - 1), cx = lerp(w / 2, H.x, q), cy = lerp(h / 2, H.y, q);
-      g.save(); g.translate(w / 2, h / 2); g.scale(z, z); g.translate(-cx, -cy); g.fillStyle = 'rgba(70,98,30,.16)'; for (let j = 0; j < NR; j++) for (let k = 0; k < 9; k++) g.fillRect(-w, j * ch + (k + .5) * ch / 9, w * 3, 1.2);
-      for (const b of box){ if (abs(b.x - cx) * z > w / 2 + a * 1.6 * z || abs(b.y - cy) * z > h / 2 + a * 1.6 * z) continue; const u = S.rm ? (b.open ? 0 : 9) : (t - b.s) / b.v; g.save(); g.translate(b.x, b.y);
+      if (th[3] < OP * .8){ const path = (i) => LOBE.map(p => pt(i, th[i], p)).forEach(([x, y], q) => q ? g.lineTo(x, y) : g.moveTo(x, y)); g.save(); g.beginPath(); path(0); g.closePath(); g.clip(); g.beginPath(); g.rect(-a * 2, -a * 2, a * 4, a * 4); path(2); g.closePath(); g.clip('evenodd'); flap(g, 1, th[1], b.c); g.restore(); }   // 2枚目は、1枚目と重なる所で一番上（3枚目の下）
+      const p = clamp((u - 2.42) / .3); if (p > 0){ const k = lerp(1.9, 1, ease.outCubic(p)), r = a * .21 * k; g.globalAlpha = min(1, p * 2); g.fillStyle = 'rgba(60,30,10,.25)'; g.beginPath(); g.arc((1.5 + (k - 1) * 12), 2 + (k - 1) * 18, r, 0, TAU); g.fill(); g.fillStyle = SEAL; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill(); g.globalAlpha = 1; } };
+    box.forEach((b, n) => { const e = document.createElement('button'); e.type = 'button'; e.className = 'bx'; e.setAttribute('aria-label', `${n + 1}つ目の箱を、もう一度たたむ`); Object.assign(e.style, { left:b.x - a * b.k + 'px', top:b.y - a * b.k + 'px', width:a * b.k * 2 + 'px', height:a * b.k * 2 + 'px' }); e.onclick = () => { if (S.rm){ b.open = !b.open; S.skip(); } else { S.skip(); b.re = b.s < 1e9 ? S.T : 0; b.s = S.T + (b.re ? .35 : 0); b.v = 1; } }; S.ui.append(e); });
+    const s0 = box.map(b => [b.s, b.v]); S.reset = () => box.forEach((b, i) => { [b.s, b.v] = s0[i]; b.open = i === STAY; b.re = 0; });
+    S.draw = (t) => { const g = S.g; g.fillStyle = G0; g.fillRect(0, 0, w, h); const H = box[HERO], z = lerp(Z0, 1, ease.inOutCubic(clamp((t - 3.35) / 1.35))), q = (z - 1) / (Z0 - 1), cx = lerp(w / 2, H.x, q), cy = lerp(h / 2, H.y, q);
+      g.save(); g.translate(w / 2, h / 2); g.scale(z, z); g.translate(-cx, -cy); g.fillStyle = 'rgba(70,98,30,.16)'; for (let k = -4; k < 24; k++) g.fillRect(-w, (k + .5) * h / 18, w * 3, 1.2);
+      for (const b of box){ const u = S.rm ? (b.open ? 0 : 9) : (t - b.s) / b.v; g.save(); g.translate(b.x, b.y); g.rotate(b.r); g.scale(b.k, b.k);
         if (u > DUR && z === 1){ if (!b.pic) b.pic = sheet(a * 2.6, a * 2.6, dpr, (c) => { c.translate(a * 1.3, a * 1.3); draw(c, b, 9); }); g.drawImage(b.pic, -a * 1.3, -a * 1.3, a * 2.6, a * 2.6); } else draw(g, b, b.re && u < 0 ? (b.s - t) / .35 * 2.3 : u); g.restore(); }
       g.restore(); const k = pr(t, 4.5, .8); tx.style.opacity = k; };
   }) };
 
 Object.assign(IT.hako, {
-  desc:'箱のふたのたたみ方が、そのまま店のしるしになる見本です。はじめは、球根が5つ入った箱を真上から見ています。上・右・下・左の順に、丸いふたが1枚ずつたたまれます。4枚目を1枚目の下へ差しこむと、どのふたも、片側はとなりの上、もう片側はとなりの下に入り、4枚の花びらになります。最後に黄色い丸いシールをはると、花のまん中ができて、箱も開かなくなります。そのあと、ほかの5箱も次々に咲きます。箱を押すと、開いて、もう一度たたみます。菓子箱・苗の箱・通販の箱など、開け閉めする物のしるしに向きます。',
-  recipe:[['ふたの形', '四角い辺から、丸い先がのびる形。先は、箱のまん中を箱の幅の約6%だけこえる'], ['花びらの印刷', 'ふた1枚に、だ円を1つ。まわりに細く紙の色を残すと、重なった時に、花びらのすき間になる'], ['重ね方', '上・右・下・左の順。4枚目の時に、1枚目を約17度持ち上げて、その下へ入れる'], ['開いた角度', 'はじめは118度。0度で閉じる。高い所ほど大きく見えるように、真上から遠近を付ける'], ['画面の割合', 'はじめは1箱が画面の高さの約7割。引いた後は、6箱で上と左右を囲み、下のまん中に文'], ['時間', '0.7〜3.4秒 1箱目をたたむ／3.4〜4.7秒 引く／3.3〜5.8秒 ほかの5箱がたたまれる'], ['文字の比', '題字45px、説明17px。およそ2.6：1'], ['色', '若草 #a5c25a、紙 #fdf5e6、花 #c9215f・#e8603c・#7a3b98、シール #ffd23f']],
-  reduce:'6箱とも閉じた1枚で止めます。箱を押すと、その箱だけ開いたり閉じたりします。',
+  desc:'箱のふたのたたみ方が、そのまま店のしるしになる見本です。はじめは、球根が5つ入った箱を真上から見ています。上・右・下・左の順に、丸いふたが1枚ずつたたまれます。4枚目を1枚目の下へ差しこむと、どのふたも、片側はとなりの上、もう片側はとなりの下に入り、4枚の花びらになります。最後に黄色い丸いシールをはると、花のまん中ができて、箱も開かなくなります。そのあと少し引くと、まわりの小さな箱も次々に咲きます。右下の1箱は、球根が見えるように開けたままです。箱を押すと、開いて、もう一度たたみます。菓子箱・苗の箱・通販の箱など、開け閉めする物のしるしに向きます。',
+  recipe:[['ふたの形', '四角い辺から、丸い先がのびる形。先は、箱のまん中を箱の幅の約6%だけこえる'], ['花びらの印刷', 'ふた1枚に、だ円を1つ。まわりに細く紙の色を残すと、重なった時に、花びらのすき間になる'], ['重ね方', '上・右・下・左の順。4枚目の時に、1枚目を約17度持ち上げて、その下へ入れる。まん中では、2枚目が1枚目の上に来るように描き直す'], ['開いた角度', 'はじめは118度。0度で閉じる。高い所ほど大きく見えるように、真上から遠近を付ける'], ['画面の割合', '主役の1箱は、はじめ画面の高さの約7割、引いた後も約5〜6割。ほかの5箱はその約3分の1の大きさで、5〜9度ずつ傾けて散らす'], ['時間', '0.7〜3.4秒 1箱目をたたむ／3.4〜4.7秒 引く／3.3〜5.4秒 小さい4箱がたたまれる'], ['文字の比', '題字52px、説明17px。およそ3：1'], ['色', '若草 #a5c25a、紙 #fdf5e6、花 #c9215f・#e8603c・#7a3b98、シール #ffd23f']],
+  reduce:'5箱が閉じ、1箱が開いた1枚で止めます。箱を押すと、その箱だけ開いたり閉じたりします。',
   prompt:`架空の「球根屋うねうね」の箱を、真上から見た画面にしてください。4枚のふたを順にたたむと、重なりがそのまま花のしるしになる、というのが主役です。Canvas で描きます。
 
 ・箱：上から見て正方形。中に、細く切った紙と、茶色い球根を5つ入れる。4つの辺に、先の丸いふたを1枚ずつ付ける。ふたの先は、箱のまん中を少しだけこえる長さ。
 ・ふたの表：クリーム色の紙に、だ円の花びらを1つ印刷する。だ円のまわりに紙の色を細く残す。ふたの裏は無地の薄い茶色。
-・たたむ順：上、右、下、左。1枚0.66秒、0.52秒おき。4枚目の時に、1枚目を少し持ち上げて、4枚目を1枚目の下へ差しこむ。どのふたも「片側はとなりの上、もう片側はとなりの下」になるようにする。描く順だけでは輪にならないので、最後に1枚目を、2枚目にかくれる所をのぞいて、もう一度描く。
+・たたむ順：上、右、下、左。1枚0.66秒、0.52秒おき。4枚目の時に、1枚目を少し持ち上げて、4枚目を1枚目の下へ差しこむ。どのふたも「片側はとなりの上、もう片側はとなりの下」になるようにする。描く順だけでは輪にならないので、最後に1枚目を、2枚目にかくれる所をのぞいて、もう一度描く。まん中の近くでは4枚目が2枚目にもかかるので、1枚目と2枚目が重なる所だけ、2枚目も描き直す。
 ・立体：ふたは辺を軸に回す。立っている時は、高い所ほど大きく見えるようにし、開いた角度118度から0度まで回す。光は左上から。下の紙に、ずれた薄いかげを落とす。
 ・最後に、まん中へ黄色い丸いシールをはる。これが花のまん中になる。
-・画面の動き：はじめは1箱を大きく（画面の高さの約7割）。0.7秒からたたみ、3.4秒から引いて、4.7秒で6箱が見えるようにする。ほかの5箱も0.16秒ずつずらして閉じる。
-・終わりの画面：若草色 #a5c25a の台に、上に4箱、下の左右に1箱ずつ。下のまん中に題字「咲くまでは、箱が花。」45px、店の名前と「植えどきは、十一月の終わりまで。」17px。やわらかい教科書体。
+・画面の動き：はじめは1箱を大きく（画面の高さの約7割）。0.7秒からたたみ、3.4秒から少しだけ引いて、4.7秒で6箱が見えるようにする。小さい4箱も0.16秒ずつずらして閉じる。
+・終わりの画面：若草色 #a5c25a の台に、まん中の上に、大きな主役の箱を1つ。左に3つ、右に2つ、主役の約3分の1の小さな箱を、机に置いたように少しずつ傾けて散らす。右下の1箱は、球根が見えるように開けたままにする。同じ大きさの箱をきれいに並べない。主役の下に題字「咲くまでは、箱が花。」52px、店の名前と「植えどきは、十一月の終わりまで。」17px。やわらかい教科書体。
 ・色：花は #c9215f・#e8603c・#7a3b98 の3色を2箱ずつ、紙 #fdf5e6、シール #ffd23f。
 ・箱は本物のボタン。押すと、その箱が開いて、もう一度たたまれる。
-・スマホ：横2箱ずつ、上に2段、文、下に1段。箱の数と文は変えない。
-・動きを減らす設定では、6箱とも閉じた1枚で止め、押した箱だけ開け閉めする。
+・スマホ：上から、主役の箱、文、小さい5箱。箱の数と文は変えない。
+・動きを減らす設定では、5箱が閉じ、1箱が開いた1枚で止め、押した箱だけ開け閉めする。
 ・入れない物：本物の花の写真、花びらが散る動き、リボン。`,
   code:`// どのふたも「左どなりの上、右どなりの下」。輪になる重なりは、1枚目を描き直して作る
 flaps.forEach((f) => drawFlap(f));            // 1→2→3→4 の順。このままだと4枚目が一番上
@@ -621,6 +623,7 @@ keep.addPath(outline(flaps[1]));              // 2枚目にかくれる所は、
 ctx.clip(keep, 'evenodd');
 drawFlap(flaps[0]);                           // 1枚目が、4枚目の上にもどる
 ctx.restore();
+// 同じように、1枚目と重なる所だけ、2枚目も描き直す（まん中の段をなくす）
 
 // 辺を軸に回す。高い所ほど大きく見える
 const depth = -1 + y * Math.cos(angle), z = y * Math.sin(angle);
