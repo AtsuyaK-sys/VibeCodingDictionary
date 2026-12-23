@@ -23,3 +23,4 @@
   .mx-u-data-water .mg{ font-size:12px; line-height:20px; padding:0 6px; }
   .mx-u-data-water .ft{ left:14px; right:4px; bottom:8px; font-size:12px; line-height:1.4; }
 }
+@media (max-width:640px){ .mx-u-data-water .mx-play{ top:188px; } }

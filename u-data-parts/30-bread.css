@@ -16,3 +16,4 @@
   .mx-u-data-bread li b{ font-size:max(17px, 6.6cqw); min-width:2.5em; text-align:right; }
   .mx-u-data-bread .ft{ left:7.5%; right:8px; bottom:7px; font-size:12px; line-height:1.4; }
 }
+@media (max-width:640px){ .mx-u-data-bread .mx-play{ top:92px; } }

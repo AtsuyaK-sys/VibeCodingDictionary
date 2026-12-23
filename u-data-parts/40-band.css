@@ -23,4 +23,4 @@
   .mx-u-data-band .ky{ left:2px; right:auto; top:auto; bottom:190px; font-size:12px; } .mx-u-data-band .ky i{ margin:0 3px 0 6px; }
   .mx-u-data-band .ft{ left:14px; bottom:8px; font-size:12px; }
 }
-@media (max-width:640px){ .mx-u-data-band .mx-play{ top:auto; bottom:48px; } }
+@media (max-width:640px){ .mx-u-data-band .mx-play{ top:398px; } }

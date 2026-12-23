@@ -22,3 +22,4 @@
   .mx-u-data-sec .bt{ left:12px; right:12px; bottom:10px; gap:8px; } .mx-u-data-sec .bt button{ flex:1; padding:0 4px; font-size:14px; min-height:44px; white-space:nowrap; }
   .mx-u-data-sec output{ position:absolute; left:calc(5cqw - 12px); bottom:calc(601px - 70cqw); margin:0; font-size:17px; }
 }
+@media (max-width:640px){ .mx-u-data-sec .mx-play{ top:300px; left:14px; right:auto; } }
