@@ -568,7 +568,7 @@ IT.water = { name:'地球の水：画面いっぱいの海と、川や湖のひ�
     <p class="mg" aria-hidden="true"></p>
     <p class="ls"><span class="nb">川や湖などは、</span><span class="nb">この点。</span></p>
     <p class="ft"><span class="nb">虫めがねの外は、</span><span class="nb">形の広さが水の量の割合。</span><span class="nb">数：国土交通省の資料</span></p>`, (S) => {
-    const { g, w, h, nar, dpr, $ } = S, C = { sea:'#00737a', line:'#3fa6a8', ice:'#f2fbfa', gr:'#a9dcd6', dot:'#ff5a36' }, Z = 14;
+    const { g, w, h, nar, dpr, $ } = S, C = { sea:'#00737a', line:'#3fa6a8', ice:'#f2fbfa', gr:'#a9dcd6', dot:'#ff5a36' }, Z = 7;
     const PC = { fr:2.53, ice:1.76, gr:.76, rv:.01 }, A = (p) => w * h * p / 100;   // 画面の画素数 × 割合 ＝ 描く広さ
     const area = (p) => abs(p.reduce((s, [x, y], i) => { const [u, v] = p[(i + 1) % p.length]; return s + x * v - u * y; }, 0)) / 2;
     const unit = (p) => { const k = 1 / sqrt(area(p)), cx = sum(p.map(q => q[0])) / p.length, cy = sum(p.map(q => q[1])) / p.length; return p.map(([x, y]) => [(x - cx) * k, (y - cy) * k]); };   // 広さ1の形にそろえる
@@ -576,11 +576,11 @@ IT.water = { name:'地球の水：画面いっぱいの海と、川や湖のひ�
     const berg = unit([[-52, 12], [-38, -20], [-22, -28], [-10, -58], [6, -66], [18, -40], [30, -34], [44, -6], [56, 10], [40, 40], [18, 58], [-8, 70], [-30, 44]]);
     const rock = unit([[-50, -40], [50, -40], [50, 40], [-50, 40]]);
     const path = (c, p, x, y, k) => { c.beginPath(); p.forEach(([a, b], i) => i ? c.lineTo(x + a * k, y + b * k) : c.moveTo(x + a * k, y + b * k)); c.closePath(); };
-    const pos = nar ? { fr:[w * .5, 316], ice:[w * .21, 322], gr:[w * .54, 328], rv:[w * .83, 332], lens:[w * .7, 470], R:w * .215 } : { fr:[520, 300], ice:[452, 306], gr:[612, 312], rv:[722, 318], lens:[806, 166], R:108 };
+    const pos = nar ? { fr:[w * .5, 316], ice:[w * .21, 322], gr:[w * .54, 328], rv:[w * .83, 332], lens:[w * .84, 440] } : { fr:[520, 300], ice:[452, 306], gr:[612, 312], rv:[722, 318], lens:[862, 326] }; pos.R = sqrt(A(PC.ice) / PI) * .93;   // 虫めがねの丸は、氷の広さより小さくする
     S.chk = { 画面の画素:w * h, 割合:PC, 広さ:{ 淡水:area(drop) * A(PC.fr), 氷:area(berg) * A(PC.ice), 地下水:area(rock) * A(PC.gr), 川や湖:area(drop) * A(PC.rv) } };
     const L = (q) => $('.' + q), lab = (e, x, y) => { e.style.left = x + 'px'; e.style.top = y + 'px'; }, side = sqrt(A(PC.gr));
     const by = nar ? 232 : pos.ice[1] + 76; lab(L('ice'), pos.ice[0], by); lab(L('gr'), pos.gr[0], by); lab(L('rv'), pos.rv[0], by); const fx = nar ? 14 : 392, fy = nar ? 199 : 452, br = nar ? [14, w * .83 + 32, 227, 5] : [392, 776, 447, -6];   // 3つをくくる線と「淡水 2.53%」
-    say(L('mg'), `ここだけ、長さ${Z}倍`); lab(L('mg'), pos.lens[0], pos.lens[1] + (nar ? -pos.R - 22 : pos.R - 11)); const h3 = $('h3'), fe = L('fr'), fw = fe.offsetWidth;
+    say(L('mg'), `ここだけ、長さ${Z}倍`); lab(L('mg'), min(pos.lens[0], w - 8 - L('mg').offsetWidth / 2), pos.lens[1] + pos.R + (nar ? 20 : 26)); if (nar){ L('ls').style.right = w - pos.rv[0] + 30 + 'px'; L('ls').style.top = '360px'; } else lab(L('ls'), pos.rv[0], 232); const h3 = $('h3'), fe = L('fr'), fw = fe.offsetWidth;
     /* 海：上から見た波の線 */
     const N = nar ? 26 : 24, wave = (c, t, ox, oy, z) => { c.strokeStyle = C.line; c.lineWidth = z > 1 ? 1.6 : 1; for (let i = -1; i <= N; i++){ const y0 = (i + .5) * h / N; c.globalAlpha = .22 + .2 * sin(i * 1.7 + 1); c.beginPath(); for (let x = -10; x <= w + 14; x += 14){ const y = y0 + sin(x * .013 + i * .8 + t * .5) * 5 + sin(x * .031 - i * 1.3 - t * .7) * 2.4; x < 0 ? c.moveTo(x, y) : c.lineTo(x, y); } c.stroke(); } c.globalAlpha = 1; };
     const ice = (x, y, k) => { path(g, berg, x, y, k); g.fillStyle = C.ice; g.fill(); const q = (...n) => { g.beginPath(); n.forEach((m, i) => { const [a, b] = m < 0 ? [0, .06] : berg[m]; i ? g.lineTo(x + a * k, y + b * k) : g.moveTo(x + a * k, y + b * k); }); g.closePath(); g.fill(); }; g.fillStyle = '#cfeaea'; q(4, 5, 6, 7, 8, -1); g.fillStyle = '#9fd0d3'; q(8, 9, 10, 11, -1); g.fillStyle = '#b9dfe0'; q(11, 12, 0, -1); };
@@ -596,16 +596,17 @@ IT.water = { name:'地球の水：画面いっぱいの海と、川や湖のひ�
       /* 拡大の丸窓 */
       const o = pr(t, 5, .7, ease.outCubic), [rx, ry] = at('rv'), R = pos.R * o, lx = lerp(rx, pos.lens[0], o), ly = lerp(ry, pos.lens[1], o);
       if (o > 0){ const a = atan2(ly - ry, lx - rx), d = hypot(ly - ry, lx - rx); if (d > R){ const b = acos(R / d); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 1.2; g.beginPath(); for (const s of [-1, 1]){ g.moveTo(rx, ry); g.lineTo(lx - cos(a + s * b) * R, ly - sin(a + s * b) * R); } g.stroke(); }
-        g.save(); g.beginPath(); g.arc(lx, ly, R, 0, TAU); g.fillStyle = '#00474d'; g.fill(); g.clip(); const k = sqrt(A(PC.rv)) * Z * o; /* 中は線の絵にする。ぬりつぶすと、氷より広く見えてしまう */ g.save(); path(g, drop, lx, ly, k); g.clip(); g.strokeStyle = C.dot; g.globalAlpha = .55; g.lineWidth = 1; g.beginPath(); for (let i = -12; i <= 12; i++){ g.moveTo(lx + i * k * .12 - k, ly + k); g.lineTo(lx + i * k * .12 + k, ly - k); } g.stroke(); g.restore(); path(g, drop, lx, ly, k); g.strokeStyle = C.dot; g.lineWidth = nar ? 2 : 3; g.stroke(); g.restore();
-        g.strokeStyle = '#fff'; g.lineWidth = nar ? 4 : 6; g.beginPath(); g.arc(lx, ly, R, 0, TAU); g.stroke(); g.lineCap = 'round'; g.lineWidth = nar ? 9 : 15; const q = R * .707; g.beginPath(); g.moveTo(lx + q + (nar ? 5 : 8), ly + q + (nar ? 5 : 8)); g.lineTo(lx + q + R * .38, ly + q + R * .38); g.stroke(); g.lineCap = 'butt'; }
+        g.save(); g.beginPath(); g.arc(lx, ly, R, 0, TAU); g.fillStyle = '#00626a'; g.fill(); g.clip(); const k = sqrt(A(PC.rv)) * Z * o; /* 中は線の絵にする。ぬりつぶすと、氷より広く見えてしまう */ g.save(); path(g, drop, lx, ly, k); g.clip(); g.strokeStyle = C.dot; g.globalAlpha = .55; g.lineWidth = 1; g.beginPath(); for (let i = -12; i <= 12; i++){ g.moveTo(lx + i * k * .12 - k, ly + k); g.lineTo(lx + i * k * .12 + k, ly - k); } g.stroke(); g.restore(); path(g, drop, lx, ly, k); g.strokeStyle = C.dot; g.lineWidth = nar ? 2 : 3; g.stroke(); g.restore();
+        g.strokeStyle = '#fff'; g.lineWidth = nar ? 2.5 : 4; g.beginPath(); g.arc(lx, ly, R, 0, TAU); g.stroke(); g.lineCap = 'round'; g.lineWidth = nar ? 5 : 8; const q = R * .707; g.beginPath(); g.moveTo(lx + q + (nar ? 3 : 5), ly + q + (nar ? 3 : 5)); g.lineTo(lx + q + R * .4, ly + q + R * .4); g.stroke(); g.lineCap = 'butt'; }
       if (u > 0){ path(g, drop, rx, ry, sqrt(A(PC.rv) * u)); g.fillStyle = C.dot; g.fill(); }
-      show(fe, pr(t, 2.3, .3)); lab(fe, lerp(pos.fr[0], fx + fw / 2, u), lerp(pos.fr[1] + (nar ? 52 : 82), fy, u)); const bo = pr(t, 4.3, .3); if (bo){ const [x1, x2, y, d] = br; g.globalAlpha = bo; g.fillStyle = '#fff'; g.fillRect(x1, y, x2 - x1, 1.5); for (const x of [x1, x2 - 1.5]) g.fillRect(x, min(y, y + d), 1.5, abs(d) + 1); g.globalAlpha = 1; } ['ice', 'gr', 'rv'].forEach((q, i) => show(L(q), pr(t, 4.2 + i * .15, .3))); show(L('mg'), pr(t, 5.6, .3)); show(L('ls'), pr(t, 6, .4)); show(L('sea'), pr(t, 1.1, .4)); const hx = h3.offsetLeft, hy = h3.offsetTop, hw = h3.offsetWidth, dn = top < hy - 10; h3.style.color = dn ? '#fff' : '#00494e'; if (!dn){ let q = ''; for (let x = -6; x <= hw + 12; x += 12) q += `${x}px ${(wy(x + hx) - hy).toFixed(1)}px,`; h3.style.setProperty('--c', `polygon(${q}${hw + 12}px 400px,-6px 400px)`); } else h3.style.setProperty('--c', 'none');
+      show(fe, pr(t, 2.3, .3)); lab(fe, lerp(pos.fr[0], fx + fw / 2, u), lerp(pos.fr[1] + (nar ? 52 : 82), fy, u)); const bo = pr(t, 4.3, .3); if (bo){ const [x1, x2, y, d] = br; g.globalAlpha = bo; g.fillStyle = '#fff'; g.fillRect(x1, y, x2 - x1, 1.5); for (const x of [x1, x2 - 1.5]) g.fillRect(x, min(y, y + d), 1.5, abs(d) + 1); g.globalAlpha = 1; } ['ice', 'gr', 'rv'].forEach((q, i) => show(L(q), pr(t, 4.2 + i * .15, .3))); show(L('mg'), pr(t, 5.6, .3)); const po = pr(t, 6, .4); show(L('ls'), po); if (po){ g.globalAlpha = po; g.strokeStyle = '#fff'; g.lineWidth = 1.6; g.beginPath(); if (nar){ g.moveTo(rx - 31, ry + 28); g.lineTo(rx - 7, ry + 5); } else { g.moveTo(rx, ry - 48); g.lineTo(rx, ry - 11); } g.stroke(); g.globalAlpha = 1; }   // 「この点。」から点への短い線
+      show(L('sea'), pr(t, 1.1, .4)); const hx = h3.offsetLeft, hy = h3.offsetTop, hw = h3.offsetWidth, dn = top < hy - 10; h3.style.color = dn ? '#fff' : '#00494e'; if (!dn){ let q = ''; for (let x = -6; x <= hw + 12; x += 12) q += `${x}px ${(wy(x + hx) - hy).toFixed(1)}px,`; h3.style.setProperty('--c', `polygon(${q}${hw + 12}px 400px,-6px 400px)`); } else h3.style.setProperty('--c', 'none');
     };
   }) };
 
 Object.assign(IT.water, {
-  desc:'画面の広さを「地球の水ぜんぶ」と決めて、中身を同じ割合で塗り分けます。まず海が画面いっぱいに満ち、そこに淡水のしずくが1つ（2.53%）。しずくは、氷山（1.76%）、地下水の土（0.76%）、赤い点（約0.01%）に分かれ、3つをくくる線と「淡水 2.53%」が最後まで残ります。終わりに虫めがねが出て、点の形を14倍で見せます。中は線の絵で、「ここだけ、長さ14倍」と札を付けて、外の広さとまぜません。本当に点の大きさでしか描かないので、「少ない」ことが説明なしで伝わります。環境や資源の話・科学館の展示・授業のはじめの1枚のように、割合の小ささにおどろいてほしい場面に向きます。',
-  recipe:[['面積の決まり', '画面の画素数×割合。950×540なら、淡水12,979px²、氷9,029px²、地下水3,899px²、川や湖など51px²（約7px角）'], ['数（本当）', '塩水など97.47%、淡水2.53%。淡水の内わけは、氷河など1.76%、地下水0.76%、川や湖など約0.01%'], ['海が満ちる', '0〜1.5秒。波の線は24本、1本ずつゆっくりゆれる'], ['分かれる', '3.5〜4.5秒。しずくがへった分だけ3つの形が大きくなり、広さの合計は変わらない'], ['拡大の窓', '5〜5.7秒。虫めがねの形。長さで14倍（広さでは196倍）。中はぬらずに線で描き、「ここだけ、長さ14倍」の札を付ける'], ['題の色', '水面より上は濃い緑 #00494e、下は白。水面が上がるのに合わせて、1字の途中でも、波の形どおりに切りかわる'], ['文字の比', '「97.47」96px、題50px、「この点。」30px、「淡水 2.53%」28px、内わけの数31px、名前14px'], ['色', '海 #00737a、氷 #f2fbfa、地下水 #a9dcd6、川や湖 #ff5a36']],
+  desc:'画面の広さを「地球の水ぜんぶ」と決めて、中身を同じ割合で塗り分けます。まず海が画面いっぱいに満ち、そこに淡水のしずくが1つ（2.53%）。しずくは、氷山（1.76%）、地下水の土（0.76%）、赤い点（約0.01%）に分かれ、3つをくくる線と「淡水 2.53%」が最後まで残ります。終わりに小さな虫めがねが出て、点の形を7倍で見せます。丸は氷より小さくし、中は線の絵にして、「ここだけ、長さ7倍」と札を付けるので、外の広さとまざりません。「川や湖などは、この点。」の文は点のすぐ近くに置き、短い線で点とつなぎます。本当に点の大きさでしか描かないので、「少ない」ことが説明なしで伝わります。環境や資源の話・科学館の展示・授業のはじめの1枚のように、割合の小ささにおどろいてほしい場面に向きます。',
+  recipe:[['面積の決まり', '画面の画素数×割合。950×540なら、淡水12,979px²、氷9,029px²、地下水3,899px²、川や湖など51px²（約7px角）'], ['数（本当）', '塩水など97.47%、淡水2.53%。淡水の内わけは、氷河など1.76%、地下水0.76%、川や湖など約0.01%'], ['海が満ちる', '0〜1.5秒。波の線は24本、1本ずつゆっくりゆれる'], ['分かれる', '3.5〜4.5秒。しずくがへった分だけ3つの形が大きくなり、広さの合計は変わらない'], ['拡大の窓', '5〜5.7秒。虫めがねの形。長さで7倍（広さでは49倍）。丸の広さは氷より小さくする（半径は、氷と同じ広さの円の93%）。中のしずくはぬらずに線で描き、「ここだけ、長さ7倍」の札を付ける'], ['題の色', '水面より上は濃い緑 #00494e、下は白。水面が上がるのに合わせて、1字の途中でも、波の形どおりに切りかわる'], ['文字の比', '「97.47」96px、題50px、「この点。」27px、「淡水 2.53%」28px、内わけの数31px、名前14px'], ['色', '海 #00737a、氷 #f2fbfa、地下水 #a9dcd6、川や湖 #ff5a36']],
   reduce:'虫めがねが出た、最後の1枚で止めます。波もゆらしません。',
   prompt:`地球の水の内わけを、画面の広さで見せる画面を作ってください。題は「この画面が、地球の水 ぜんぶ。」です。
 
@@ -617,9 +618,9 @@ Object.assign(IT.water, {
  1) 0〜1.5秒：海が下から満ちて、画面いっぱいになる。題の字は、水面より上を濃い緑、下を白にして、いつでも読めるようにする。
  2) 1.9秒：白いしずくが1つ出て「2.53% 淡水」。
  3) 3.5〜4.5秒：しずくが氷・地下水・点の3つに分かれる。広さの合計は変えない。3つを1本の線でくくり、「淡水 2.53%」を終わりまで残す。
- 4) 5秒：点から2本の線がのびて、右上に虫めがねが出る。「ここだけ、長さ14倍」と札を付け、中の点はぬりつぶさず線で描く（外の氷より広く見えないようにする）。下に「虫めがねの外は、形の広さが水の量の割合。」と書く。
- 5) 6秒：「川や湖などは、この点。」と出して止まる。すみに「数：国土交通省の資料」と書く。
-・スマホ：題と97.47%を上、3つの形をまん中に横ならび、虫めがねを下に置く。文と数は省かない。面積はスマホの画素数で計算し直す。
+ 4) 5秒：点から2本の線がのびて、すぐ右に小さな虫めがねが出る。丸の広さは、必ず氷より小さくする。「ここだけ、長さ7倍」と札を付け、中の点はぬりつぶさず線で描く。右下に「虫めがねの外は、形の広さが水の量の割合。」と書く。
+ 5) 6秒：点のすぐ上に「川や湖などは、この点。」と出し、短い線で点につないで止まる。すみに「数：国土交通省の資料」と書く。
+・スマホ：題と97.47%を上、3つの形をまん中に横ならび、「川や湖などは、この点。」を点の左下、虫めがねを点の真下に置く。文と数は省かない。面積はスマホの画素数で計算し直す。
 ・動きを減らす設定では、最後の1枚を出す。
 ・入れない物：円グラフ、棒グラフ、地球の丸い絵、出典のない数字。`,
   code:`const all = stage.width * stage.height;             // 画面の広さ＝地球の水ぜんぶ
