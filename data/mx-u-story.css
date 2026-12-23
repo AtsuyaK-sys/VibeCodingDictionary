@@ -53,3 +53,18 @@
   .mx-u-story-hashira .ag{ left:10px; right:10px; bottom:8px; gap:0; }
   .mx-u-story-hashira .ag button{ flex:1; min-width:0; padding:0; font-size:16px; }
 }
+
+.mx-u-story-teiden{ color:#fff3d9; background:#04070f; }
+.mx-u-story-teiden .tm{ position:absolute; left:4cqw; top:22px; font:400 128px/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing:-.07em; white-space:nowrap; }
+.mx-u-story-teiden .tm b{ font-weight:400; }
+.mx-u-story-teiden .tm i{ margin:0 -.14em; }
+.mx-u-story-teiden .ln{ position:absolute; right:7.5cqw; left:52cqw; top:44px; height:40px; }
+.mx-u-story-teiden .ln p{ position:absolute; left:0; font-size:22px; font-weight:400; letter-spacing:.06em; }
+.mx-u-story-teiden .mx-u-story-r{ position:absolute; left:52cqw; right:7.5cqw; width:auto; top:92px; --tk:rgba(255,243,217,.32); --th:#ffd070; }
+@media (max-width:640px){
+  .mx-u-story-teiden .tm{ left:14px; top:16px; font-size:76px; }
+  .mx-u-story-teiden .ln{ left:18px; right:12px; top:98px; height:30px; }
+  .mx-u-story-teiden .ln p{ font-size:15px; letter-spacing:.02em; }
+  .mx-u-story-teiden .mx-u-story-ui::after{ content:''; position:absolute; inset:auto 0 0; height:50px; background:#0b1020; z-index:0; }
+  .mx-u-story-teiden .mx-u-story-r{ left:18px; right:18px; top:auto; bottom:8px; z-index:1; }
+}
