@@ -679,9 +679,9 @@ function hana(S){
     const [a1, r1] = spot(o.n), k = o.k, s = 1.0 * g * U;
     if (k >= 1){ o.el.setAttribute('transform', `translate(${(cos(a1) * r1).toFixed(2)} ${(sin(a1) * r1).toFixed(2)}) rotate(${((o.n * 47 + rot * 57.3) % 360).toFixed(1)}) scale(${s.toFixed(3)})`); o.kuki.setAttribute('d', ''); return; }
     const [x0, y0] = pos[o.i], a0 = Math.atan2(y0 - cy, x0 - cx), r0 = Math.hypot(x0 - cx, y0 - cy), turn = ((a1 - a0) % (2 * PI) + 2 * PI) % (2 * PI) + (o.far ? 2 * PI : 0);   // 時計回りに、少なくとも半周まわって入る
-    const at = (q) => { const u = clamp(q), a = a0 + turn * u, r = lerp(r0, r1, u * u * (3 - 2 * u)); return [cos(a) * r, sin(a) * r]; }, [x, y] = at(k), z = lerp(nar ? .9 : 1.25, s, k);
+    const at = (q) => { const u = clamp(q), a = a0 + turn * u, r = lerp(r0, r1, 1 - (1 - u) ** 2.4); return [cos(a) * r, sin(a) * r]; }, [x, y] = at(k), z = lerp(nar ? .9 : 1.25, s, k);
     o.el.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${((o.n * 47 + rot * 57.3) * k + k * turn * 57.3 * (1 - k)).toFixed(1)}) scale(${z.toFixed(3)})`);
-    const len = .3 * Math.sin(PI * clamp(k * 1.050)); let d = ''; for (let j = 0; j <= 10; j++) d += (j ? 'L' : 'M') + at(k - len * j / 10).map((v) => v.toFixed(1)).join(' '); o.kuki.setAttribute('d', len > .01 ? d : '');   // 茎は、通ってきた道にそって後ろへ
+    const len = .24 * Math.sin(PI * clamp(k * 1.050)); let d = ''; for (let j = 0; j <= 24; j++) d += (j ? 'L' : 'M') + at(k - len * j / 24).map((v) => v.toFixed(1)).join(' '); o.kuki.setAttribute('d', len > .01 ? d : '');   // 茎は、通ってきた道にそって後ろへ
   }
   const draw = () => { kami.setAttribute('transform', `rotate(${(rot * 57.3).toFixed(2)})`); HA.setAttribute('transform', `rotate(${(rot * 57.3).toFixed(2)}) scale(${lerp(.72, 1, clamp(D.st.length / 7)).toFixed(3)})`); L.forEach(place); };
   const gs = S.spring({ x:g, hz:1.6, z:.8 }, (v) => { g = v; draw(); }), rs = S.spring({ x:0, hz:1.3, z:.75 }, (v) => { rot = v; draw(); });
@@ -717,7 +717,7 @@ function hana(S){
     sv.setAttribute('aria-label', N ? `真上から見た花束。${text()}` : 'まだ何も入っていない包み紙');
     if (N && left >= 0) err(e1, null, false);
     mae.hidden = !!D.sent; ato.hidden = !D.sent; $$('fieldset').forEach((x) => { x.disabled = !!D.sent; }); [...$$('.ca'), $('.uk select'), nm].forEach((x) => { x.disabled = !!D.sent; }); if (D.sent) $$('.so button').forEach((x) => { x.disabled = true; });
-    $('.ok').textContent = `5月${D.day}日（${hdow(D.day)}）の午後3時から、お渡しします。`; $('.uti').innerHTML = `<span>${N}本の花束　${hyen(s)}</span><span>カード「${WHY[D.why][0]}　${esc(D.name.trim()) || '（お名前なし）'}より」</span>`;
+    $('.ok').innerHTML = `<span>5月${D.day}日（${hdow(D.day)}）の</span><span>午後3時から、</span><span>お渡しします。</span>`; $('.uti').innerHTML = `<span>${N}本の花束　${hyen(s)}</span><span>カード「${WHY[D.why][0]}　${esc(D.name.trim()) || '（お名前なし）'}より」</span>`;
     gauge();
   }
   const add = (i) => { if (FL[i][1] > rest()){ short = i; paint(); S.say(`${FL[i][0]}には${hyen(FL[i][1] - rest())}たりません`); return; } short = null; push(i); settle(); paint(); S.say(`${FL[i][0]}を1本。合計${hyen(sum())}、のこり${hyen(rest())}`); };
@@ -729,7 +729,7 @@ function hana(S){
   S.on('.yo input', 'change', (ev) => { D.yo = +ev.target.value; short = null; paint(); S.say(rest() < 0 ? `予算を${hyen(-rest())}こえています` : `のこり${hyen(rest())}`); });
   S.on('.uk select', 'change', (ev) => { D.day = +ev.target.value; paint(); });
   nm.value = D.name; S.on(nm, 'input', () => { D.name = nm.value; if (nm.value.trim()) err(e2, nm, false); });
-  const check = (focus) => { const a = !D.st.length, b = rest() < 0, c = !D.name.trim(); e1.textContent = a ? '花が、まだです。まわりの花を押してください。' : `予算を${hyen(-rest())}こえています。1本ぬくか、予算を上げてください。`; err(e1, null, a || b); err(e2, nm, c); if (focus) (a ? $('.ca') : b ? $('.nu') : c ? nm : document.activeElement).focus(); return !a && !b && !c; };
+  const check = (focus) => { const a = !D.st.length, b = rest() < 0, c = !D.name.trim(); e1.innerHTML = (a ? ['花が、まだです。', 'まわりの花を', '押してください。'] : [`${hyen(-rest())}こえています。`, '1本ぬくか、', '予算を上げてください。']).map((x) => `<span>${x}</span>`).join(''); err(e1, null, a || b); err(e2, nm, c); if (focus) (a ? $('.ca') : b ? $('.nu') : c ? nm : document.activeElement).focus(); return !a && !b && !c; };
   S.on('form', 'submit', (ev) => { ev.preventDefault(); if (!S.has('done')){ VD.toast('たのんだ後の画面は、段階6で足します'); return; } if (!check(true)) return; D.sent = true; short = null; paint(); ato.focus({ preventScroll:true }); ato.scrollIntoView({ block:'center', behavior:MX.still() ? 'auto' : 'smooth' }); });
   S.on('.back', 'click', () => { D.sent = false; paint(); $('.go').focus({ preventScroll:true }); });
   S.onStep(() => { err(e1, null, false); err(e2, nm, false); if (D.sent && !S.has('done')) D.sent = false; paint(); });
@@ -747,14 +747,14 @@ const hname = (L) => L.map((i) => FL[i][0]).join('・'), hcount = (L) => L.filte
 const HN = [
   ['左上の面', '「[[花の店 ひと巻き]]」、見出し「[[花で、なんて言う？]]」、「贈る理由」：ラジオボタン4つ'],
   ['右上の面', '「予算」：[[2,000円・3,000円・5,000円]]（はじめは3,000円）。「包み紙とカードは、値段のうちです。」'],
-  ['左下の面', '「受け取る日」：選ぶ欄（[[5月7日（金）〜10日（月）]]。9日には「母の日」。はじめは8日）。その下にカード：選んだ理由の言葉、「カードの名前」の欄、「より」'],
+  ['左下の面', '「受け取る日」：選ぶ欄（[[5月7日（金）〜10日（月）]]。9日には「母の日」）。その下にカード：選んだ理由の言葉、「カードの名前」の欄、「より」'],
   ['右下の面', '「6本　バラ2　カーネーション2　かすみ草2」、「合計」、ボタン「この花束をたのむ」、「店は、架空です」'],
   ['まわりの花', '上から時計回りに [[' + FL.map((f) => f[0] + hyen(f[1])).join('・') + ']]。入れた数を「2本」と付ける'],
   ['理由ごとの、はじめの束', WHY.map((x) => `[[${x[0]}：${hcount(x[2])}]]`)],
-  ['おすすめ', 'はじめの束に入っている3種に「おすすめ」の札。理由を替えると、札とカードの言葉が替わる。束をまだいじっていなければ、束も入れ替わる'],
+  ['おすすめ', 'はじめの束の3種に札を付ける。理由を替えると、札とカードの言葉が替わる。束をまだいじっていなければ、束も替わる'],
   ['束の下', '「のこり 1,200円」（予算−合計）。ボタン「1本ぬく」（最後の1本）と「残りは、おまかせ」（おすすめの3種を、入るだけ足す）'],
   ['足りない時', 'のこりをこえる花は入れず、のこりの下に「バラには250円たりません」'],
-  ['スマホ', '左上・右上・台・左下・右下の縦1列。花は、束の上に3つ、左右に1つずつ、下に3つ。理由の下に「おすすめ：バラ・カーネーション・かすみ草」'],
+  ['スマホ', '左上・右上・台・左下・右下の縦1列。花は、束の上に3つ、左右に1つ、下に3つ。理由の下に「おすすめ：バラ・カーネーション・かすみ草」'],
 ];
 const HM = [
   ['見出し', '46px、太さ900（スマホ29px）'],
@@ -776,15 +776,15 @@ const HE = [
   ['包み紙', '白と #f1ccd3 のひだが、たがいちがいに30組。直径304px。花との間に、緑の葉を放射状に18枚'],
 ];
 const HU = [
-  ['道すじ', '花の置き場所から、時計回りに半周から1周半まわりながら、中心へ寄る。1.05秒'],
+  ['道すじ', '花の置き場所から、時計回りに半周から1周半。先に包み紙の上まで寄り、回りながら中心へ。1.05秒'],
   ['茎', '花の後ろに、通ってきた道にそって曲がった緑の線。入ると消える'],
-  ['束', '1本ごとに約20度（0.35ラジアン）回る。ばねは1秒に1.3回、減衰比0.75'],
+  ['束', '1本ごとに約20度回る。ばねは1秒に1.3回、減衰比0.75'],
   ['まとめて足す時', '1本0.09秒ずつ、ずらす'],
   ['ぬく時', '同じ道を0.7秒で戻る'],
 ];
 const HS = [
   ['花が空', '「花が、まだです。まわりの花を押してください。」ボタンの横（スマホは上）'],
-  ['予算をこえた', '予算を下げた時など。「のこり」が「予算を／300円／こえています」に。頼まれたら「予算を300円こえています。1本ぬくか、予算を上げてください。」'],
+  ['予算をこえた', '予算を下げた時など。「のこり」が「予算を／300円／こえています」に。頼まれたら「300円こえています。1本ぬくか、予算を上げてください。」'],
   ['名前が空', '「カードの名前が、まだです。」カードの横（スマホは下）'],
   ['知らせの形', '白い地に #a01b1b の枠と字、「！」の丸い印'],
   ['足せない花', '絵を半分の濃さにして、値段に線を引く'],
@@ -806,11 +806,11 @@ IT.hana = XS.item({
       uses:[['motion-math/ui', '円周上の点', '8種の花の置き場所を、45度ずつの角度から計算しました。', '.c1'],
         ['ui-components/input', 'チェックボックス／ラジオボタン', '理由も予算も、選べるのは1つだけなので○に。', '.why fieldset']] },
     { id:'type', now:'丸みのある太い字に。問いかけと、値段が大きい。', facts:HM,
-      ask:'[[花屋]]の人に話しかけられたように感じる文字にします。書体は、角の丸い Zen Maru Gothic だけ。[[問いかけの見出し]]をいちばん大きく、太さ900で1行に置きます。次に大きいのは合計です。花の名前と値段は小さくてもよいので、必ず花の絵のすぐ下に置いてください。かわいくしすぎないよう、文字に色やふちどりは付けません。',
+      ask:'[[花屋]]の人に話しかけられたように感じる文字にします。書体は、角の丸い Zen Maru Gothic だけ。[[問いかけの見出し]]をいちばん大きく、太さ900で1行に置きます。花の名前と値段は小さくてもよいので、必ず花の絵のすぐ下に置いてください。',
       mine:'丸い太字＝やさしく話す店。問いかけ＝選ぶ前に、お客さんに思い出してほしい事。',
       uses:[['color-typography/jpfont', 'Zen Maru Gothic', '見出しから値段まで、この1書体。太さ500・700・900だけで差を付けました。', 'h3']] },
     { id:'color', now:'桃から赤紫まで、同じ仲間の色。濃い面は、たのむ所だけ。', facts:HI,
-      ask:'[[花]]の色がいちばんきれいに見える画面にします。4つの面は、[[桃色から赤紫]]までの類似色（となりどうしの色）だけでそろえ、左上から右下へ濃くしていきます。いちばん濃い[[赤紫]]の広い面は、申しこむ右下だけ。まん中の台は、ほとんど白にして、花の色とけんかさせないでください。予算の輪は、入れた花の色の帯をつないで見せます。',
+      ask:'[[花]]の色がいちばんきれいに見える画面にします。4つの面は、[[桃色から赤紫]]までの類似色（となりどうしの色）だけでそろえ、左上から右下へ濃くしていきます。いちばん濃い[[赤紫]]の広い面は、申しこむ右下だけ。まん中の台は、ほとんど白にしてください。予算の輪は、入れた花の色の帯をつないで見せます。',
       mine:'面の色＝主役の物に近い色。いちばん濃い面＝最後に押してほしい所。',
       uses:[['color-typography/theory', '類似色', '面も札も枠も、桃から赤紫まで。ほかの色は、花だけが持っています。', '.ta2']] },
     { id:'art', now:'花が、1つずつちがう形に。束は、137.5度ずつ回して並べた。', facts:HE,
