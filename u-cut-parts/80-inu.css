@@ -4,15 +4,20 @@
 .mx-u-cut-inu .pic p{ position:absolute; }
 .mx-u-cut-inu .s1{ right:40px; top:56px; font-size:24px; font-weight:700; line-height:1.6; }
 .mx-u-cut-inu .s1 i{ display:block; }
-.mx-u-cut-inu .ad{ right:40px; bottom:30px; padding:9px 16px 10px; background:#fdfcf8; border:1.5px solid #2b2a2c; font-size:14px; line-height:1.6; }
-.mx-u-cut-inu .ad b{ display:block; font-size:24px; }
+.mx-u-cut-inu .wl{ position:absolute; bottom:0; display:grid; grid-template-columns:var(--c1) 1fr; align-content:center; column-gap:0; row-gap:4px; }
+.mx-u-cut-inu .wl p{ position:static; font-size:16px; line-height:1.6; font-weight:700; }
+.mx-u-cut-inu .wl .t{ grid-row:1 / 3; align-self:center; font-size:44px; line-height:1.3; }
+.mx-u-cut-inu .wl .n{ font-size:18px; }
+.mx-u-cut-inu .wl .d i{ margin-right:.6em; }
 .mx-u-cut-inu .pk{ display:flex; flex:none; }
 .mx-u-cut-inu .pk button + button{ border-left:0; }
 @media (max-width:640px){
   .mx-u-cut-inu .s1{ left:14px; right:14px; top:10px; font-size:min(17px, 6.3cqw); line-height:1.4; }
   .mx-u-cut-inu .s1 i{ display:inline; }
-  .mx-u-cut-inu .ad{ left:auto; right:12px; bottom:12px; padding:6px 11px 7px; font-size:12px; line-height:1.5; }
-  .mx-u-cut-inu .ad b{ font-size:16px; }
+  .mx-u-cut-inu .wl{ display:block; padding-top:10px; }
+  .mx-u-cut-inu .wl .t{ font-size:25px; line-height:1.4; }
+  .mx-u-cut-inu .wl .n{ font-size:13.5px; line-height:1.5; }
+  .mx-u-cut-inu .wl .d{ margin-top:5px; font-size:13px; line-height:1.5; }
   .mx-u-cut-inu .pk{ flex:1 0 100%; }
   .mx-u-cut-inu .mx-play{ bottom:90px; }
 }

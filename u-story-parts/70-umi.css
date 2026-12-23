@@ -1,6 +1,7 @@
 .mx-u-story-umi{ color:#fff; background:#030e1e; }
 .mx-u-story-umi .ln{ position:absolute; left:5cqw; top:262px; width:40cqw; height:60px; }
 .mx-u-story-umi .ln p{ position:absolute; left:0; top:0; font-size:23px; font-weight:400; letter-spacing:.05em; white-space:nowrap; }
+.mx-u-story-umi .ln br{ display:none; }
 .mx-u-story-umi .bt{ position:absolute; left:5cqw; bottom:26px; display:flex; gap:22px; align-items:flex-end; }
 .mx-u-story-umi .bt button{ min-height:44px; padding:0 2px; border:0; border-bottom:1.5px solid currentColor; background:none; color:var(--ub, #fff); font-size:17px; font-weight:600; }
 .mx-u-story-umi .bt i{ font-size:12px; margin-left:1px; }
@@ -10,6 +11,9 @@
 @media (max-width:640px){
   .mx-u-story-umi .ln{ left:18px; top:132px; width:auto; height:30px; }
   .mx-u-story-umi .ln p{ font-size:min(16px, 5.6cqw); letter-spacing:.01em; }
+  .mx-u-story-umi .ln p{ line-height:1.5; }
+  .mx-u-story-umi .ln p:first-child{ top:64px; }
+  .mx-u-story-umi .ln br{ display:inline; }
   .mx-u-story-umi .bt{ left:14px; right:14px; bottom:14px; gap:0; justify-content:space-between; }
   .mx-u-story-umi .bt button{ font-size:15px; }
   .mx-u-story-umi .bt .on{ padding:0 10px; margin-left:0; }
