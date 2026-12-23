@@ -32,8 +32,9 @@ IT.machi = { name:'筆順どおりに歩くと、地図に「町」の字が残�
     S.draw = (T) => {
       const [i, k, hop] = where(T), pts = upto(i, k), tip = pts[pts.length - 1], pos = hop && i < 6 ? [lerp(tip[0], ST[i + 1][0][0], ease.inOutSine(hop)), lerp(tip[1], ST[i + 1][0][1], ease.inOutSine(hop))] : tip;
       // カメラ：はじめは歩く人を追い、だんだん引く。引くほど、「町」のまん中へ寄せる
-      const z = pr(T, 1.6, TE - 1.6 + .5, ease.inOutSine), sc = K0 * pow(K1 / K0, z), f = pow(z, 2.2), c = [lerp(pos[0], CC[0], f), lerp(pos[1], CC[1], f)]; S.cam = S.cam && T > .05 && S.camT < T ? [damp(S.cam[0], c[0], 9, min(.1, T - S.camT)), damp(S.cam[1], c[1], 9, min(.1, T - S.camT))] : c; S.camT = T; const [cx, cy] = z >= 1 ? [lerp(S.cam[0], CC[0], pr(T, TE, 1)), lerp(S.cam[1], CC[1], pr(T, TE, 1))] : S.cam;
+      const z = pr(T, 1.6, TE - 1.6 + .5, ease.inOutSine), sc = K0 * pow(K1 / K0, z), f = pow(z, 2.2), c = [lerp(pos[0], CC[0], f), lerp(pos[1], CC[1], f)]; S.cam = S.cam && T > .05 && S.camT < T ? [damp(S.cam[0], c[0], 9, min(.1, T - S.camT)), damp(S.cam[1], c[1], 9, min(.1, T - S.camT))] : c; S.camT = T;
       { const mx = (MW / 2 - 34) / sc, my = (MH / 2 - 40) / sc; S.cam[0] = clamp(S.cam[0], pos[0] - mx, pos[0] + mx); S.cam[1] = clamp(S.cam[1], pos[1] - my, pos[1] + my); }   // 歩く人（バスの間も）を、いつも画面の中に
+      const [cx, cy] = z >= 1 ? [lerp(S.cam[0], CC[0], pr(T, TE, 1)), lerp(S.cam[1], CC[1], pr(T, TE, 1))] : S.cam;
       const ox = MX0 + MW / 2, oy = MH / 2, X = (p) => ox + (p[0] - cx) * sc, Y = (p) => oy + (p[1] - cy) * sc;
       g.save(); g.beginPath(); g.rect(MX0, 0, MW, MH); g.clip(); g.fillStyle = LAND; g.fillRect(MX0, 0, MW, MH); g.save(); g.translate(ox, oy); g.scale(sc, sc); g.translate(-cx, -cy); g.lineJoin = g.lineCap = 'round';
       g.fillStyle = '#a5c391'; g.fill(parks); g.fillStyle = HOUSE; g.fill(houses);

@@ -46,7 +46,7 @@ IT.road = { name:'路面の白い線は、運転席の高さまで下りると�
     btn.onclick = () => { man = (man ?? 1) > .5 ? 0 : 1; btn.textContent = man ? '真上から見る' : '運転席から見る'; if (rm || Tm < END) Tm = max(Tm, END); if (rm){ k = man; S.frame(0); for (const m of MX._live) if (m.box === S.box) m.adv(0); } };
     S.sim = (dt) => { if (!go){ const b = S.box.getBoundingClientRect(); if (min(b.bottom, innerHeight) - max(b.top, 0) < min(b.height, innerHeight) * .5) return; go = true; } Tm += dt; if (man != null) k = clamp(k + (man ? 1 : -1) * dt / 2.6); else k = clamp((Tm - 1.8) / 3.3); };
     S.frame = () => { const e = ease.inOutCubic(k), drift = pr(Tm, 0, 3, ease.inOutSine);      // 押して真上へもどった時は、字の全体が入る高さまで上がる
-      if (man == null) pA.set(lerp(nar ? -2.7 : -2.2, .1, drift), HA, zc + lerp(.6, -.3, drift)); else pA.set(0, HM, zc);
+      if (man == null) pA.set(lerp(nar ? -1.75 : -2.2, .1, drift), HA, zc + lerp(.6, -.3, drift)); else pA.set(0, HM, zc);
       const say = man == null ? pr(Tm, 4.4, .5) : 1; top.style.opacity = man == null ? say : e; btn.style.opacity = say; btn.style.visibility = say > 0 ? 'visible' : 'hidden';
       cam.position.lerpVectors(pA, P1, e); cam.position.y = lerp(pA.y, H, ease.inOutCubic(clamp(k * 1.02))); cam.quaternion.slerpQuaternions(QA, Q1, ease.inOutSine(clamp(k * 1.08 - .04)));
       const lit = man == null ? Tm : END; beam.material.opacity = .95 * pr(lit, 4.5, .5) * e; LIT.forEach(q => q.m.color.set('#26363c').lerp(aim2, pr(lit, q.on - .7, .25))); };

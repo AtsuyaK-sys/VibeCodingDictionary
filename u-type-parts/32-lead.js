@@ -36,7 +36,7 @@ IT.lead = { name:'字のない駒を1本はさんで刷ると、「この　も�
         const hit = i === BLANK ? 3.57 : from ? -1 : .55 + (i > BLANK ? i - 1 : i) * .27, u = t - hit; if (hit > 0 && u > 0 && u < .16) y += .07 * sin(PI * u / .16);
         p.position.set(x, y, z); if (p.face) p.face.color.copy(BARE).lerp(INKC, t > 4.3 ? sm(x - .5, x + .5, rx) : 0); });
       rol.visible = rk > 0 && rk < 1; rol.position.set(rx, HB + .09 + .42, 0); rol.rotation.z = -(rx - X0) / .42;
-      paper(t > 6.36 ? gap : 'none'); const a = lerp(lerp(A0, PI / 2, down), A0, up); bend(a, down < 1 ? -.7 * sin(PI * down) : .95 * sin(PI * up)); front.position.y = back.position.y = -.035 * press;
+      paper(t > 6.36 ? gap : 'none'); const a = lerp(lerp(A0, PI / 2, down), A0, up); bend(a, down < 1 ? -.7 * sin(PI * down) : .95 * sin(PI * up)); front.position.y = back.position.y = .05 * sm(.6, 1, down) * (1 - press) * (1 - up);
       const say = 1 - pr(t, 5.5, .2) + pr(t, 7.75, .4), late = pr(t, 7.75, .4); top.style.opacity = say; btn.style.opacity = from ? 1 : late; btn.style.visibility = from || late > 0 ? 'visible' : 'hidden'; const s = gap ? '紙に「この（空き）も活字です」と刷られています。' : '紙に「このも活字です」と、空きなしで刷られています。'; if (t > 7.7 && sr.textContent !== s) sr.textContent = s; };
     { const a = -.72, q = new T.Vector3(-PW / 2, HY + cos(a) * (PLN - 1.1), HZ + sin(a) * (PLN - 1.1)).project(cam), x = (q.x + 1) / 2 * w + (nar ? 20 : 26); top.style.left = top.style.right = max(14, x) + 'px'; }      // 案内の文を、紙のはしにそろえる
     S.box.addEventListener('click', (e) => { const b = e.target.closest('.mx-play'); if (b && /止/.test(b.textContent) && Tm >= END && !from) Tm = 0; });

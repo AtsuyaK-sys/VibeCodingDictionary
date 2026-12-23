@@ -8,7 +8,7 @@
 .mx-u-mark-zoo .pn:nth-of-type(3) .di{ left:auto; right:18px; }
 .mx-u-mark-zoo .ft{ position:absolute; left:0; right:0; bottom:0; height:58px; padding:0 22px; display:flex; align-items:center; justify-content:space-between; font-weight:900; font-size:21px; letter-spacing:.06em; }
 .mx-u-mark-zoo .ft span{ font-weight:700; font-size:14px; letter-spacing:.02em; }
-.mx-u-mark-zoo .mx-play{ left:auto; right:18px; bottom:72px; }
+.mx-u-mark-zoo .mx-play{ left:50%; margin-left:-40px; bottom:13px; }
 @media (max-width:640px){
   .mx-u-mark-zoo .pn span{ left:12px; }
   .mx-u-mark-zoo .pn .nm{ top:8px; font-size:21px; }
@@ -16,5 +16,6 @@
   .mx-u-mark-zoo .pn .di b{ font-size:16px; }
   .mx-u-mark-zoo .ft{ height:44px; padding:0 12px; font-size:15px; }
   .mx-u-mark-zoo .ft span{ font-size:12px; }
-  .mx-u-mark-zoo .mx-play{ right:8px; bottom:52px; padding:3px 8px; min-height:0; }
+  .mx-u-mark-zoo .mx-play{ left:auto; right:8px; margin:0; top:5px; bottom:auto; padding:2px 8px; min-height:0; }
+  .mx-u-mark-zoo .pn:nth-of-type(1) .di b, .mx-u-mark-zoo .pn:nth-of-type(4) .di b{ display:block; }
 }

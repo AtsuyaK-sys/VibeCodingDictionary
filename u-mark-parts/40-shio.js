@@ -25,7 +25,7 @@ IT.shio = { name:'渡し場のしるし：潮が引いて道が出ると、2つ�
     [[A, .02], [B, .0]].forEach(([p, d], i) => { const [x, y] = at(p); il[i].style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`; });
     const walker = (g, x, y, ph, k) => { g.save(); g.translate(x, y); g.scale(k, k); g.fillStyle = g.strokeStyle = C.ink; g.lineCap = 'round'; g.beginPath(); g.arc(0, -15, 3, 0, TAU); g.fill(); g.lineWidth = 5; g.beginPath(); g.moveTo(0, -9.5); g.lineTo(0, -5); g.stroke(); g.lineWidth = 2.4; const a = sin(ph) * 3; g.beginPath(); g.moveTo(0, -4); g.lineTo(a, 1); g.moveTo(0, -4); g.lineTo(-a, 1); g.stroke(); g.restore(); };
     const ship = (g, x, y, k, f) => { g.save(); g.translate(x, y); g.scale(k * f, k); g.fillStyle = C.wh; g.beginPath(); g.moveTo(-19, 0); g.lineTo(20, 0); g.quadraticCurveTo(15, 10, 9, 10); g.lineTo(-13, 10); g.closePath(); g.fill(); g.fillStyle = C.ink; g.fillRect(-9, -9, 12, 8); g.fillStyle = C.red; g.fillRect(-9, -13, 12, 4); g.restore(); };
-    let was = '';
+    let was = ''; if (nar) bg.style.fontSize = min(32, (w - 32) / 7.8) + 'px';
     S.draw = (t) => { const g = S.g, m = man ?? track([[0, 420], [.5, 432], [2.3, 548, ease.inOutSine], [3.3, 590, ease.linear], [5.2, 690, ease.outCubic]], t), lv = tide(m), on = m > O1 && m < O2; g.fillStyle = C.sea; g.fillRect(0, 0, w, h);
       for (const [v, c] of [[lv - .95 + .05 * sin(t * 1.3), C.s2], [lv - .42 + .05 * sin(t * 1.3 + 1.2), C.s3], [lv + .02 * sin(t * 2.1), C.wet], [max(lv + .5, -.12), C.dry]]) fill(g, contour(F, v), c, -EX, -EX);
       /* 人は、道が出ている間だけ渡る。行きと帰り */
@@ -34,5 +34,5 @@ IT.shio = { name:'渡し場のしるし：潮が引いて道が出ると、2つ�
       { const v = m < O1 ? sm(400, 470, m) - sm(480, 545, m) : m > O2 ? sm(860, 930, m) - sm(960, 1040, m) : 0, p = at([lerp(A[0] + A[2] * .96, B[0] - B[2] * .5, v), lerp(A[1] + A[2] * .86, B[1] + B[2] * 1.35, v)]); ship(g, p[0], p[1] + 2.5 * sin(t * 2), nar ? .8 : 1.15, m > 475 && m < 700 || m > 945 ? -1 : 1); }
       g.drawImage(row, 0, h - FT, w, FT); g.fillStyle = C.ink; g.fillRect(0, h - FT, w, 3);
       const x = hx(m); if (man === null) inp.value = m; const s0 = hm(m); if (ck.textContent !== s0){ ck.textContent = s0; inp.setAttribute('aria-valuetext', s0 + (on ? '、歩いて渡れます' : '、舟で渡ります')); } const cw = ck.offsetWidth; put(ck, clamp(x - cw / 2, 4, w - cw - 4), h - FT - (nar ? 12 : 13));
-      const st = on ? 'a' : m < O1 ? 'b' : 'c'; if (was !== st){ was = st; bg.textContent = on ? 'いまは、歩いて。' : 'いまは、舟で。'; const n = (q) => { const [a, b] = hm(q).split('時'); return nar ? `${a}時${b}` : `<i>${a}</i>時<i>${b.replace('分', '')}</i>分`; }; sb.innerHTML = on ? `海の底から、道が出ました。<br>${n(O2)}までに、おもどりください。` : m < O1 ? `歩ける道が出るのは、<br>${n(O1)}からです。` : `今日の道は、もう海の中です。<br>舟は、三十分ごとに出ます。`; } };
+      const st = on ? 'a' : m < O1 ? 'b' : 'c'; if (was !== st){ was = st; bg.textContent = on ? 'いまは、歩いて。' : 'いまは、舟で。'; const n = (q) => { const [a, b] = hm(q).split('時'); return nar ? `${a}時${b}` : `<i>${a}</i>時<i>${b.replace('分', '')}</i>分`; }; sb.innerHTML = on ? `海の底から、道が出ました。<br>${n(O2)}までに、おもどりを。` : m < O1 ? `歩ける道が出るのは、<br>${n(O1)}からです。` : `今日の道は、もう海の中です。<br>舟は、三十分ごとに出ます。`; } };
   }) };
