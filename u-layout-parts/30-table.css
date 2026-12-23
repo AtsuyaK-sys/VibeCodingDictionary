@@ -28,3 +28,4 @@
   .mx-u-layout-table .fl b{ font-size:16.5px; letter-spacing:-.04em; }
   .mx-u-layout-table .tx em{ letter-spacing:-.04em; }
 }
+.mx-u-layout-table .tx p{ text-wrap:pretty; }

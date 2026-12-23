@@ -26,8 +26,8 @@ IT.comma = { name:'読点を1字ぶん動かすと、「知りたい」が「走
     S.tick = (dt, T) => { if (auto && ph < 0 && T >= .5) ph = 0; else if (auto && first && T >= 4.4) set(1); else if (ph >= 0) ph += dt; };
     S.draw = () => {
       const p = ph, from = first ? at(0) : at(1 - mode), to = at(mode), j = first ? clamp(p / .5) : pr(p, 0, .5, ease.linear), land = .5;
-      // 点：上が平らな弧で飛びこえ（「は」に触れない）、落ちた所でつぶれて、もどる
-      const x = lerp(from[0], to[0], j), y = lerp(from[1], to[1], j) - (first ? (1 - j) * h * .8 : (1 - pow(abs(2 * j - 1), 3)) * fs * .93), sq = p > land ? exp(-(p - land) * 9) * cos((p - land) * 26) : 0;
+      // 点：上が平らな弧で飛びこえ（「は」に触れない。縦書きでは右がわを回る）、落ちた所でつぶれて、もどる
+      const arc = first ? 0 : 1 - pow(abs(2 * j - 1), 3), x = lerp(from[0], to[0], j) + (nar ? arc * min(fs * .42, w * .28 - fs * .53 - 2) : 0), y = lerp(from[1], to[1], j) - (first ? (1 - j) * h * .8 : nar ? 0 : arc * fs * .93), sq = p > land ? exp(-(p - land) * 9) * cos((p - land) * 26) : 0;
       put(ten, x, y, p < 0 ? 0 : 1, `scale(${1 + sq * .35}, ${1 - sq * .4})`);
       const f = first ? 0 : pr(p, land, .75, ease.inOutCubic), now = first || p >= land + .02;
       tp.style.fill = BG[first ? 1 : p < land + .16 ? mode : 1 - mode];
@@ -38,7 +38,7 @@ IT.comma = { name:'読点を1字ぶん動かすと、「知りたい」が「走
       const q = first ? 0 : mode ? pr(p, .1, .62, ease.inOutCubic) : 1 - pr(p, 0, .42, ease.inOutCubic), run = mode ? pr(p, 1.1, .35) * (1 - pr(p, 3.3, .9, ease.inOutSine)) : 0, lean = mode ? pr(p, .95, .45, ease.outBack) : first ? 0 : 1 - pr(p, 0, .35);
       // 走る：1歩ずつ、となりの字と足をたがえて跳ねる
       const step = (i) => [-fs * .035 * sin((p - 1.1) * PI * 5 - i * PI) * run, -abs(sin((p - 1.1) * PI * 2.5 - i * PI * .5)) * fs * .13 * run], sk = `skewX(${-13 * lean}deg)`;
-      const wa = L(0, 3 + q * (END - 2.4)), wb = L(1, -1.6 + q * 1.6), s0 = step(0); put(HA[0], ...wa); put(HA[1], wb[0] + s0[0], wb[1] + s0[1], 1, sk);
+      const wa = L(0, 3 + q * (END - 2.4)), wb = L(1, -1.6 + q * 1.6), s0 = step(0); put(HA[0], ...wa, nar ? clamp((foot.offsetTop - fs * .1 - wa[1]) / (fs * .45)) : 1); put(HA[1], wb[0] + s0[0], wb[1] + s0[1], 1, sk);
       const lab = first ? pr(p, .6, .3) : pr(p, 1, .3); HA[0].lastChild.textContent = 'わ'; HA[1].lastChild.textContent = 'は'; HA[0].lastChild.style.opacity = mode ? 0 : lab; HA[1].lastChild.style.opacity = mode ? lab : 0;
       const hit = p > land && p < land + 1 ? exp(-(p - land) * 7) * sin((p - land) * 24) * fs * .05 : 0;    // 点が落ちた衝撃が、前の字へ伝わる
       for (let i = 0; i < 7; i++){ const l = i < 3 ? 0 : 1, c = i < 3 ? i : i - 2, [px, py] = L(l, c); let dx = 0, dy = 0, sc = 1, m = '';
@@ -64,7 +64,7 @@ IT.comma = { name:'読点を1字ぶん動かすと、「知りたい」が「走
 ・動き4：下の行「はしりたい」が13度前にかたむき、となりの字と足をたがえて、1秒に2.5歩で跳ねる。約3秒で静かに止まる。
 ・「は」のそばに小さく、いまの読み（わ／は）を出す。上の行では「は」の上、下の行では「は」の下に置き、となりの行の字に触れさせない（スマホの縦書きでは右わき）。
 ・ボタンか読点を押すと、いつでももう一方へもどる。
-・スマホ：縦書き2行にし、右の行「わたしは」から読ませる。「は」は下へ出て、左の行の上から入る。案内は下に縦に積む。
+・スマホ：縦書き2行にし、右の行「わたしは」から読ませる。読点は「は」の右がわを回って上へ動き、「は」は下へ出て（案内の線の手前で消す）、左の行の上から入る。案内は下に縦に積む。
 ・読み上げ：2つの読み方を1つの文で伝え、ばらばらのかなは読ませない。動きを減らす設定では、朱の画面で止め、ボタンで動きなしに入れかえる。
 ・入れない物：影、グラデーション、字が下からふわっと出る動き。`,
   code:`// 「は」は2つ用意する。1つが行の外へ出る分だけ、もう1つが次の行の頭から入る
