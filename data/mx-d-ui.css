@@ -36,3 +36,18 @@
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-ui-sofa){ height:740px; } .mx-d-ui-sofa .mx-d-ui-gl{ bottom:auto; height:290px; } .mx-d-ui-sofa .ov{ height:290px; } .mx-d-ui-sofa .side{ left:0; right:0; width:auto; top:290px; padding:10px 16px 0; justify-content:flex-start; } .mx-d-ui-sofa .num{ font-size:32px; margin:0; } .mx-d-ui-sofa .msg{ height:auto; min-height:44px; font-size:13px; margin:0; } .mx-d-ui-sofa .rd span{ min-height:32px; } .mx-d-ui-sofa .rd{ margin-bottom:4px; } .mx-d-ui-sofa .sl{ margin:0; font-size:13px; } .mx-d-ui-sofa .sl input{ height:24px; } .mx-d-ui-sofa .go{ min-height:42px; margin-top:4px; } .mx-d-ui-sofa .loupe{ width:96px; } .mx-d-ui-sofa .loupe svg{ width:84px; height:84px; } .mx-d-ui-sofa .loupe b{ font-size:12px; padding:1px 6px; } }
 @media (max-width:300px){ .stage:has(> .stage-inner > .mx-d-ui-sofa){ height:776px; } }
 
+/* 劇場：ワイン色のビロード・金・夕月の青緑 */
+.mx-d-ui-seat .mx-d-ui-app{ --ink:#f3dcb4; --knob:#3b0d15; --pan:#3b0d15; background:#0d0607; color:#f8ead0; }
+.mx-d-ui-seat .mx-d-ui-gl{ left:290px; }
+.mx-d-ui-seat .side{ position:absolute; left:0; top:0; bottom:0; width:290px; padding:12px 22px 0 24px; box-sizing:border-box; background:#3b0d15; }
+.mx-d-ui-seat .num{ font-size:34px; } .mx-d-ui-seat .num small{ font-size:16px; } .mx-d-ui-seat .msg{ font-size:13px; height:42px; }
+.mx-d-ui-seat .map{ margin-top:4px; padding:0; } .mx-d-ui-seat .stg{ display:block; margin:0 0 3px 20px; height:18px; font:700 12px/18px var(--fs); text-align:center; color:#3b0d15; background:#f3dcb4; clip-path:polygon(0 0, 100% 0, 92% 100%, 8% 100%); }
+.mx-d-ui-seat .row{ position:relative; display:grid; grid-template-columns:20px repeat(4, 1fr) 8px repeat(4, 1fr); align-items:center; height:22px; } .mx-d-ui-seat .row b{ font-size:12px; } .mx-d-ui-seat .row[data-up]{ margin-top:8px; height:27px; box-sizing:border-box; border-top:1px solid rgba(243,220,180,.55); padding-top:3px; }
+.mx-d-ui-seat .row label{ position:relative; display:flex; align-items:center; justify-content:center; height:22px; cursor:pointer; } .mx-d-ui-seat .row .ai{ grid-column:7; } .mx-d-ui-seat .row input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.mx-d-ui-seat .row span, .mx-d-ui-seat .leg i{ display:block; box-sizing:border-box; width:19px; height:16px; border-radius:5px 5px 3px 3px; border:2px solid #f3dcb4; } .mx-d-ui-seat [data-g="2"]{ background:#f3dcb4; } .mx-d-ui-seat [data-g="1"]{ background:linear-gradient(0deg, #f3dcb4 45%, transparent 45%); }
+.mx-d-ui-seat .row input:checked + span{ background:#ff6a3d; border-color:#fff; box-shadow:0 0 0 2px #ff6a3d; } .mx-d-ui-seat .row input:focus-visible + span{ outline:3px solid #fff; outline-offset:3px; }
+.mx-d-ui-seat .leg{ display:flex; align-items:center; gap:4px; margin:5px 0 7px; font-size:12px; white-space:nowrap; } .mx-d-ui-seat .leg i{ width:14px; height:12px; border-radius:3px; } .mx-d-ui-seat .leg i + i, .mx-d-ui-seat .leg i:not(:first-child){ margin-left:5px; }
+.mx-d-ui-seat .rd legend{ font-size:12px; margin-bottom:2px; } .mx-d-ui-seat .rd span{ min-height:32px; font-size:13px; }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-ui-seat){ height:772px; } .mx-d-ui-seat .mx-d-ui-gl{ left:0; bottom:auto; height:270px; } .mx-d-ui-seat .side{ top:270px; width:auto; right:0; padding:10px 16px 0; } .mx-d-ui-seat .msg{ height:auto; min-height:40px; } }
+@media (max-width:300px){ .stage:has(> .stage-inner > .mx-d-ui-seat){ height:820px; } .mx-d-ui-seat .leg{ font-size:12px; letter-spacing:-.04em; gap:3px; } .mx-d-ui-seat .rd span{ font-size:12px; letter-spacing:-.04em; } }
+
