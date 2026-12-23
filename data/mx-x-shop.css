@@ -154,6 +154,7 @@
   .mx-x-shop-kasa .kowa li label{ gap:7px; min-height:58px; }
   .mx-x-shop-kasa .fuda{ margin:30px 8px 0; padding:36px 14px 16px; }
   .mx-x-shop-kasa .hi > div{ gap:2px; }
+  .mx-x-shop-kasa fieldset{ padding:8px 2px; }
   .mx-x-shop-kasa .kowa li{ padding:0 3px; }
   .mx-x-shop-kasa .e2{ height:158px; margin:0; }
   .mx-x-shop-kasa.has-art form{ overflow:clip; }
