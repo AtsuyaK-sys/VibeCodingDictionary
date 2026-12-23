@@ -381,6 +381,7 @@
 /* 3 色 */
 .mx-x-event-gassho.has-color{ --fuka:#0f4a50; --asa:#1b6168; --san:#f3b5a2; --shiro:#fff1ea; background:var(--fuka); color:var(--shiro); }
 .mx-x-event-gassho.has-color .obi{ fill:var(--asa); }
+.mx-x-event-gassho.has-color .fuchi{ padding-left:8px; background:var(--fuka); }   /* 波と重なっても読める */
 .mx-x-event-gassho.has-color .nami .sen{ stroke:var(--san); stroke-width:2.5; }
 .mx-x-event-gassho.has-color .nami .sen.on{ stroke:var(--shiro); stroke-width:5; }
 .mx-x-event-gassho.has-color .nami .jibun{ stroke:var(--san); stroke-width:2.5; }
