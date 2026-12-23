@@ -17,3 +17,4 @@
   .mx-u-hero-print fieldset{ right:44px; left:14px; bottom:22px; gap:8px; }
   .mx-u-hero-print legend{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 }
+@container (max-width:262px){ .mx-u-hero-print .in{ flex-direction:column; gap:3px; } .mx-u-hero-print .nm span{ display:inline; } .mx-u-hero-print .nm{ white-space:nowrap; } }

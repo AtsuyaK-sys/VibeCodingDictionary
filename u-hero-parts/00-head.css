@@ -7,3 +7,16 @@
 .mx-u-hero-ui :focus-visible{ outline:3px solid currentColor; outline-offset:3px; }
 .mx-u-hero .mx-play{ z-index:3; }
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-hero){ --stage-h:580px !important; } }
+/* 動きを減らす設定の「▶ 動かす」を、店の名前や時刻にかぶらない所へ置く */
+.mx-u-hero-shoe .mx-play, .mx-u-hero-port .mx-play{ left:30%; }
+.mx-u-hero-curtain .mx-play, .mx-u-hero-print .mx-play{ left:44%; }
+.mx-u-hero-train .mx-play{ left:44%; top:26px; bottom:auto; }
+@media (max-width:640px){
+  .mx-u-hero-bath .mx-play{ bottom:150px; }
+  .mx-u-hero-curtain .mx-play{ left:36%; }
+  .mx-u-hero-shoe .mx-play{ left:14px; top:188px; bottom:auto; }
+  .mx-u-hero-train .mx-play{ left:22px; top:178px; bottom:auto; }
+  .mx-u-hero-wagashi .mx-play{ top:203px; bottom:auto; }
+  .mx-u-hero-print .mx-play{ left:14px; top:118px; bottom:auto; }
+  .mx-u-hero-port .mx-play{ left:14px; top:352px; bottom:auto; }
+}

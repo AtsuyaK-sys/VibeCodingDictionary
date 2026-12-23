@@ -4,7 +4,7 @@ IT.machi = { name:'筆順どおりに歩くと、地図に「町」の字が残�
   init:(el) => type(el, 'machi', 11.2, `
     <p class="mx-u-type-sr">地図の上に、赤い線で「町」の字が書かれています。</p>
     <div class="pan"><h3>町を、<br>書く。</h3><p class="d">第12回 まちあるき<br>5月9日（日）9時　駅前に集合</p>
-      <ol>${['とうふ屋の角から', '柿の木坂を回って', '床屋のうらを抜け', '銭湯の前を東へ', '川ぞいの土手', '朝顔商店街', '公園で、はねる'].map((t, i) => `<li><b>${i + 1}</b>${t}</li>`).join('')}</ol>
+      <ol>${['とうふ屋の角から', '柿の木坂へ', '床屋のうらを抜け', '銭湯の前を東へ', '川ぞいの土手', '朝顔商店街', '公園で、はねる'].map((t, i) => `<li><b>${i + 1}</b>${t}</li>`).join('')}</ol>
       <p class="km">歩いた長さ（点線はバス）<br><b>0.0</b> km</p></div>`, (S) => {
     const { g, w, h, nar } = S, INK = '#22302b', RED = '#e0342a', LAND = '#d7dcc8', HOUSE = '#bfc7ae', ROAD = '#fcfbf5', li = S.$$('li'), km = S.$('.km b');
     const MX0 = nar ? 0 : w * .31, MW = w - MX0, MH = nar ? h - 250 : h, r = rng(77);

@@ -3,7 +3,7 @@ IT.road = { name:'路面の白い線は、運転席の高さまで下りると�
   desc:'夕方の道に、白い線がのびています。すぐ上から見ても、何の形か分かりません。カメラが運転席の高さまで下りると、長い線がちぢんで見え、ヘッドライトの中で「おかえり」と読めます。字は変えず、見る場所だけを変えています。帰省や観光の案内、車や道の仕事、「その場所に来た人だけに届く」と言いたい画面に。',
   init:(el) => { const rm = MX.still(), END = 8.2; return MX.view3(el, (S) => {
     const { T, scene, cam, w, h } = S, nar = w < 600, H = 1.2; S.tone = T.NoToneMapping;
-    const ui = document.createElement('div'); ui.className = 'mx-u-type-ui'; ui.innerHTML = `<div class="top"><b>この字は、帰る人にだけ読める。</b><span>しおみ町　里帰りバス　12月28日（火）から</span></div><p class="mx-u-type-sr">夕方の道路に、大きく「おかえり」と書いてあります。運転席の高さから見た時だけ、正しい形に見えます。</p><button type="button" class="go">真上から見る</button>`; S.box.append(ui); const btn = ui.querySelector('.go'), top = ui.querySelector('.top');
+    const ui = document.createElement('div'); ui.className = 'mx-u-type-ui'; ui.innerHTML = `<div class="top"><b><i>この字は、</i><i>帰る人にだけ読める。</i></b><span><i>しおみ町　里帰りバス　</i><i>12月28日（火）から</i></span></div><p class="mx-u-type-sr">夕方の道路に、大きく「おかえり」と書いてあります。運転席の高さから見た時だけ、正しい形に見えます。</p><button type="button" class="go">真上から見る</button>`; S.box.append(ui); const btn = ui.querySelector('.go'), top = ui.querySelector('.top');
     const basic = (c, x) => new T.MeshBasicMaterial({ color:c, ...x }), tex = (W, Hh, f) => { const c = document.createElement('canvas'); c.width = W; c.height = Hh; f(c.getContext('2d'), W, Hh); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
     const flat = (W, L, x, z, mat, y = 0) => { const m = new T.Mesh(new T.PlaneGeometry(W, L), mat); m.rotation.x = -PI / 2; m.position.set(x, y, z); scene.add(m); return m; };
     // 決めの1枚のカメラ：地平線の高さ hy と、画角から、下を向く角度を出す

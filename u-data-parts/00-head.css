@@ -1,0 +1,11 @@
+/* 画面の演出 表現集 — 数字を見せる（mx-u-data 接頭辞） */
+.mx-u-data{ container-type:size; }
+.mx-u-data-ui{ position:absolute; inset:0; font-family:"Noto Sans JP", system-ui, sans-serif; line-height:1.6; }
+.mx-u-data-ui *{ margin:0; box-sizing:border-box; }
+.mx-u-data-ui .nb{ display:inline-block; }
+.mx-u-data-ui i, .mx-u-data-ui em{ font-style:normal; }
+.mx-u-data-ui button{ font:inherit; color:inherit; cursor:pointer; }
+.mx-u-data-ui :focus-visible{ outline:3px solid currentColor; outline-offset:3px; }
+.mx-u-data-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.mx-u-data .mx-play{ z-index:4; left:auto; right:48px; top:8px; bottom:auto; }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-data){ --stage-h:612px !important; } .mx-u-data .mx-play{ right:8px; } }

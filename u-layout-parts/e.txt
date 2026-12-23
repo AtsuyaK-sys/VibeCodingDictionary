@@ -1,0 +1,27 @@
+[[4, 22], [20, 8], [-52, -30], [26, -40], [-46, -30], [32, -60], [-14, 34], [36, -50], [4, -130]]
+>>>
+[[4, 22], [-46, 16], [-54, -34], [-54, -24], [-56, -78], [-40, -70], [34, -22], [-56, -14], [4, -128]]
+===
+Y1 = nar ? 186 : 208,
+>>>
+Y1 = nar ? 186 : 226,
+===
+LEN = nar ? h - 186 - 24 : w - 76,
+>>>
+LEN = nar ? h - 186 - 24 : w - 60,
+===
+lerp(1, nar ? .95 : 1, m)
+>>>
+lerp(1, nar ? .95 : 1.45, m)
+===
+for (let i = 0; i <= N; i += 2) g.lineTo(...side(i, 1)); if (!nar || m < .5) g.lineTo(pts[N][0] + 60 * cos(ang[N]), pts[N][1] + 60 * sin(ang[N])); for
+>>>
+for (let i = 0; i <= N; i += 2) g.lineTo(...side(i, 1)); { const ex = 60 * cos(ang[N]), ey = 60 * sin(ang[N]), a = side(N, 1), b = side(N, -1); g.lineTo(a[0] + ex, a[1] + ey); g.lineTo(b[0] + ex, b[1] + ey); } for
+===
+y1 = nar ? pts[i][1] - 11 : Y1 + 44, e = sm(.35, 1, K)
+>>>
+y1 = nar ? pts[i][1] - 11 : pts[i][1] + 78, e = sm(.08, .5, K)
+===
+z = nar ? .72 : 1; g.save(); g.translate(x, y); g.rotate(ang[a] + .06
+>>>
+z = nar ? .72 : lerp(1, 1.3, m); g.save(); g.translate(x, y); g.rotate(ang[a] + .06

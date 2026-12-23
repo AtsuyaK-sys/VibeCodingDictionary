@@ -1,0 +1,24 @@
+/* 折詰 */
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-layout-bento){ --stage-h:660px !important; } }
+.mx-u-layout-bento{ color:#1d1a12; }
+.mx-u-layout-bento .head{ position:absolute; left:32px; top:26px; font-size:14px; font-weight:700; }
+.mx-u-layout-bento .head b{ display:block; font-size:20px; font-weight:900; letter-spacing:.12em; }
+.mx-u-layout-bento .kan{ position:absolute; left:24px; top:94px; height:220px; font-family:"Yu Mincho", YuMincho, "Hiragino Mincho ProN", "Noto Serif JP", "BIZ UDPMincho", serif; font-size:200px; font-weight:700; line-height:220px; white-space:nowrap; }
+.mx-u-layout-bento .kan.two{ font-size:128px; letter-spacing:-.02em; }
+.mx-u-layout-bento .txt{ position:absolute; left:32px; top:330px; font-size:14px; font-weight:700; line-height:1.7; white-space:nowrap; }
+.mx-u-layout-bento .txt b{ display:block; font-size:19px; font-weight:900; }
+.mx-u-layout-bento .seg{ position:absolute; left:24px; bottom:24px; width:292px; display:flex; flex-wrap:wrap; gap:0 2px; }
+.mx-u-layout-bento .seg button{ min-height:44px; padding:4px 10px; border:0; border-bottom:3px solid transparent; background:none; font-size:15px; font-weight:700; }
+.mx-u-layout-bento .seg button:hover{ border-color:rgba(29,26,18,.35); }
+.mx-u-layout-bento .seg button[aria-pressed=true]{ border-color:#c33a1c; }
+.mx-u-layout-bento .hits div{ position:absolute; cursor:pointer; }
+@media (max-width:640px){
+  .mx-u-layout-bento .head{ left:14px; top:12px; font-size:12px; }
+  .mx-u-layout-bento .head b{ font-size:16px; }
+  .mx-u-layout-bento .kan{ left:8px; top:56px; height:104px; line-height:104px; font-size:98px; }
+  .mx-u-layout-bento .kan.two{ font-size:56px; }
+  .mx-u-layout-bento .txt{ left:122px; right:8px; top:66px; font-size:12px; white-space:normal; word-break:auto-phrase; line-height:1.6; }
+  .mx-u-layout-bento .txt b{ font-size:14px; line-height:1.4; }
+  .mx-u-layout-bento .seg{ left:8px; right:4px; width:auto; bottom:auto; top:164px; }
+  .mx-u-layout-bento .seg button{ font-size:13px; padding:2px 8px; min-height:44px; }
+}

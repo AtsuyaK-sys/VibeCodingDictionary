@@ -1,0 +1,22 @@
+.mx-u-data-sec{ background:#ff6d1f; color:#17120f; }
+.mx-u-data-sec h3{ --u:0%; position:absolute; right:2.6%; top:4px; padding-right:.05em; font:900 276px/1.12 "Noto Sans JP", sans-serif; letter-spacing:-.05em; white-space:nowrap; color:transparent; background:linear-gradient(#e95607 var(--u), #17120f var(--u)); background-clip:text; -webkit-background-clip:text; }
+.mx-u-data-sec h3 b{ font-weight:900; font-size:1.12em; letter-spacing:-.02em; }
+.mx-u-data-sec ul{ list-style:none; padding:0; }
+.mx-u-data-sec li{ position:absolute; display:flex; flex-direction:column; justify-content:center; font-weight:700; font-size:15px; line-height:1.35; }
+.mx-u-data-sec li b{ font-size:38px; line-height:1; font-weight:900; letter-spacing:-.03em; }
+.mx-u-data-sec li em{ font-size:.55em; margin-left:.12em; }
+.mx-u-data-sec li small{ font-size:12px; font-weight:700; }
+.mx-u-data-sec .lt{ position:absolute; left:20px; bottom:30px; font-size:15px; font-weight:700; line-height:1.6; }
+.mx-u-data-sec .bt{ position:absolute; right:3%; bottom:28px; display:flex; align-items:center; gap:10px; }
+.mx-u-data-sec .bt button{ min-height:46px; padding:0 20px; border:2px solid #17120f; background:#17120f; color:#fffaf0; font-weight:900; font-size:15px; }
+.mx-u-data-sec .bt button + button{ background:transparent; color:#17120f; }
+.mx-u-data-sec .bt button:hover{ background:#fffaf0; color:#17120f; }
+.mx-u-data-sec output{ order:-1; font:700 22px/1 "JetBrains Mono", monospace; margin-right:8px; }
+@media (max-width:640px){
+  .mx-u-data-sec h3{ right:auto; left:3cqw; top:2px; font-size:39cqw; }
+  .mx-u-data-sec li{ align-items:center; justify-content:flex-start; text-align:center; font-size:13px; white-space:nowrap; }
+  .mx-u-data-sec li b{ font-size:7.7cqw; } .mx-u-data-sec li small{ display:none; }
+  .mx-u-data-sec .lt{ left:5cqw; right:auto; width:64cqw; bottom:auto; top:58cqw; font-size:13px; }
+  .mx-u-data-sec .bt{ left:12px; right:12px; bottom:10px; gap:8px; } .mx-u-data-sec .bt button{ flex:1; padding:0 4px; font-size:14px; min-height:44px; white-space:nowrap; }
+  .mx-u-data-sec output{ display:none; }
+}

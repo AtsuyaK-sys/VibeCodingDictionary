@@ -1,0 +1,20 @@
+/* 色紙14枚 */
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-layout-paper){ --stage-h:540px !important; } }
+.mx-u-layout-paper{ color:#fbf7ea; }
+.mx-u-layout-paper .head{ position:absolute; left:32px; top:26px; font-size:13px; font-weight:700; }
+.mx-u-layout-paper .head b{ display:block; font-size:19px; font-weight:900; letter-spacing:.04em; }
+.mx-u-layout-paper .kan{ position:absolute; left:20px; top:112px; width:1em; height:1.12em; font-size:212px; font-weight:900; line-height:1.12; }
+.mx-u-layout-paper .kan i{ position:absolute; inset:0; }
+.mx-u-layout-paper .two{ position:absolute; left:32px; top:366px; display:grid; font-size:21px; font-weight:900; line-height:1.5; }
+.mx-u-layout-paper .two span{ grid-area:1 / 1; white-space:nowrap; }
+.mx-u-layout-paper .seg{ position:absolute; left:32px; bottom:30px; display:flex; gap:8px; }
+.mx-u-layout-paper .seg button{ width:52px; height:52px; border:2px solid #fbf7ea; background:none; font-size:20px; font-weight:900; padding:0; }
+.mx-u-layout-paper .seg button[aria-pressed=true]{ background:#fbf7ea; color:#1c3c94; }
+@media (max-width:640px){
+  .mx-u-layout-paper .head{ left:14px; top:10px; font-size:12px; }
+  .mx-u-layout-paper .head b{ font-size:16px; }
+  .mx-u-layout-paper .kan{ left:8px; top:56px; font-size:124px; }
+  .mx-u-layout-paper .two{ left:138px; top:104px; font-size:14px; }
+  .mx-u-layout-paper .seg{ left:14px; bottom:auto; top:196px; }
+  .mx-u-layout-paper .seg button{ width:44px; height:44px; font-size:17px; }
+}
