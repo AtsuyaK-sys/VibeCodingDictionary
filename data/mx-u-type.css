@@ -31,6 +31,8 @@
   .mx-u-type-comma .info{ font-size:12.5px; }
   .mx-u-type-comma .go{ margin-top:6px; font-size:13px; }
 }
+.mx-u-type-comma .ha + .ha s{ bottom:auto; top:calc(100% + 4px); }
+@media (max-width:640px){ .mx-u-type-comma .ha s, .mx-u-type-comma .ha + .ha s{ left:calc(100% + 1px); top:50%; bottom:auto; transform:translate(0, -50%); } }
 
 /* 人が来ると字が変わる */
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-type-hito){ --stage-h:640px !important; } }
