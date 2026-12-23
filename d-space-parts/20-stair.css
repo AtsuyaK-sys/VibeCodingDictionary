@@ -1,0 +1,8 @@
+.mx-d-space-side{ position:absolute; right:12px; bottom:12px; background:#f6f0e6; border:1px solid #b9a893; border-radius:8px; overflow:hidden; pointer-events:none; }
+.mx-d-space-side svg{ display:block; }
+.mx-d-space-side .s{ fill:#d8c8b1; stroke:#6b5642; stroke-width:1; }
+.mx-d-space-side .v{ fill:#e7a21c; fill-opacity:.28; }
+.mx-d-space-side .c{ fill:#1f2a38; }
+.mx-d-space-side .b{ fill:#d0190e; }
+.mx-d-space-side text{ font:700 12px var(--font); fill:#2a221c; }
+@media (max-width:640px){ .stage:has(.mx-d-space-stair){ height:384px !important; min-height:0 !important; } .mx-d-space-side{ left:0; right:0; bottom:0; border:0; border-top:1px solid #b9a893; border-radius:0; } .mx-d-space-stair .mx-play{ bottom:76px; } }

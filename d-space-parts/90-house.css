@@ -1,0 +1,2 @@
+/* 開く家：スマホでは枠をほぼ正方形にして、家を大きく見せる */
+@media (max-width:640px){ .stage:has(.mx-d-space-house){ height:304px !important; min-height:0 !important; } }
