@@ -40,6 +40,7 @@
 .mx-x-event-sai .butsu p{ flex:1 1 260px; }
 .mx-x-event-sai .butsu b{ display:block; }
 .mx-x-event-sai .bt{ display:flex; flex-wrap:wrap; gap:8px; }
+.mx-x-event-sai .bt span{ display:inline-block; }
 .mx-x-event-sai button{ min-height:44px; padding:6px 14px; cursor:pointer; }
 .mx-x-event-sai .kime{ padding:22px var(--mg) 26px calc(var(--mg) + var(--na)); }
 .mx-x-event-sai .mae{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 20px; }
@@ -168,12 +169,12 @@
   .mx-x-event-sai.has-type .jibun b{ font-size:12.5px; }
   .mx-x-event-sai .kutsu, .mx-x-event-sai .kutsu svg{ width:19px; height:26px; }
   .mx-x-event-sai .kutsu[data-pic]::after{ left:126px; bottom:3px; }
-  .mx-x-event-sai .shiki{ height:74px; }
+  .mx-x-event-sai .shiki{ height:60px; }
   .mx-x-event-sai.has-type .me{ font-size:10.5px; }
   .mx-x-event-sai .me span:first-child{ transform:none; }
   .mx-x-event-sai .me span:last-child{ transform:translateX(-100%); }
   .mx-x-event-sai .kara{ left:4px; }
-  .mx-x-event-sai .fu{ height:62px; }
+  .mx-x-event-sai .fu{ height:50px; }
   .mx-x-event-sai .kage{ height:16px; }
   .mx-x-event-sai .shiki:has(.kage:not([hidden])){ margin-bottom:38px; }
   .mx-x-event-sai .shiki:has(.kage:not([hidden])) .me span{ margin-top:22px; }
@@ -182,14 +183,14 @@
   .mx-x-event-sai .fu .ita{ padding:2px 0; }
   .mx-x-event-sai.has-art .fu .ita{ border-width:2px; padding:2px 0; }
   .mx-x-event-sai.has-art .fu .ita::after{ display:none; }
-  .mx-x-event-sai.has-art .don{ bottom:66px; width:40px; margin-left:-20px; }
+  .mx-x-event-sai.has-art .don{ bottom:54px; width:40px; margin-left:-20px; }
   .mx-x-event-sai.has-type .kage b{ font-size:11px; padding:0 1px; }
   .mx-x-event-sai .butsu{ display:grid; margin-top:8px; }
   .mx-x-event-sai.has-type .butsu b{ font-size:15px; }
   .mx-x-event-sai.has-type .butsu p{ font-size:12.5px; }
-  .mx-x-event-sai .bt{ display:grid; grid-template-columns:1fr 1fr; }
-  .mx-x-event-sai .bt .main{ grid-column:1 / 3; }
-  .mx-x-event-sai .bt button{ padding:4px 6px; }
+  .mx-x-event-sai .bt{ flex-wrap:nowrap; gap:6px; }   /* 1行にして、貼り付く床を低く */
+  .mx-x-event-sai .bt button{ flex:1 1 auto; padding:4px 2px; line-height:1.3; }
+  .mx-x-event-sai .bt span{ white-space:nowrap; }
   .mx-x-event-sai .kime{ padding:18px var(--mg) 22px; }
   .mx-x-event-sai .mae{ display:grid; }
   .mx-x-event-sai.has-type .kei{ font-size:15px; }
@@ -452,6 +453,7 @@
 .mx-x-event-musubi .toki input{ position:absolute; opacity:0; inset:0; width:100%; height:100%; margin:0; cursor:pointer; }
 .mx-x-event-musubi .toki i{ width:30px; height:30px; margin:8px 0 0; border:2px solid #777; border-radius:50%; }
 .mx-x-event-musubi .toki small{ display:block; }
+.mx-x-event-musubi .toki small span{ display:inline-block; }
 .mx-x-event-musubi .mae{ position:absolute; left:0; top:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
 .mx-x-event-musubi .ninzu{ grid-column:1; align-self:end; display:grid; grid-template-columns:52px 84px 52px minmax(0, 1fr); align-items:center; gap:0 6px; text-align:center; }
 .mx-x-event-musubi .koe{ text-align:left; padding-left:12px; }
@@ -516,12 +518,14 @@
   .mx-x-event-musubi li{ left:36px !important; right:34px; width:auto !important; }
   .mx-x-event-musubi .h0{ top:122px; }
   .mx-x-event-musubi .h1{ top:344px; }
-  .mx-x-event-musubi .h2{ top:562px; }
+  .mx-x-event-musubi .h2{ top:578px; }
   .mx-x-event-musubi.has-type li b{ font-size:19px; letter-spacing:.16em; }
   .mx-x-event-musubi.has-type li span{ margin-top:0; font-size:13px; line-height:1.6; letter-spacing:.02em; }
   .mx-x-event-musubi.has-type li small{ font-size:11.5px; }
   .mx-x-event-musubi .ken{ grid-template-columns:minmax(0, 1fr); margin:0 0 20px; padding:12px 12px 18px; }
   .mx-x-event-musubi .toki{ height:360px; }
+  .mx-x-event-musubi .toki label{ grid-template-rows:auto 1fr auto; }
+  .mx-x-event-musubi .toki small{ padding:0 4px; line-height:1.4; }
   .mx-x-event-musubi.has-type .toki b{ font-size:min(15px, 5.2cqw); }
   .mx-x-event-musubi.has-type .toki small{ font-size:11.5px; letter-spacing:0; }
   .mx-x-event-musubi .ninzu{ grid-template-columns:48px minmax(0, 1fr) 48px; }
