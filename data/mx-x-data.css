@@ -73,7 +73,7 @@
 
 /* 2 文字 */
 .mx-x-data-house.has-type{ --kei:"B612", "Verdana", sans-serif; font-size:14px; line-height:1.6; font-feature-settings:"palt"; letter-spacing:.02em; }
-.mx-x-data-house.has-type .en{ font-size:14px; font-weight:700; }
+.mx-x-data-house.has-type .mise{ font-size:14px; font-weight:700; }
 .mx-x-data-house.has-type h3{ font-size:42px; font-weight:900; line-height:1.25; letter-spacing:0; }
 .mx-x-data-house.has-type .imi b{ font:700 15px/1 var(--kei); margin:0 .2em; }
 .mx-x-data-house.has-type .ck{ font:700 34px/1.1 var(--kei); letter-spacing:-.01em; }
@@ -198,3 +198,167 @@
 .mx-x-data-house.has-done :is(label:has(:focus-visible) span, button:focus-visible){ outline:3px solid #ffd34d !important; outline-offset:2px; }
 .mx-x-data-house .err{ margin-top:8px; padding:8px 12px; background:#fff; color:#a5101f; border-left:6px solid #a5101f; font-weight:700; }
 .mx-x-data-house.has-done fieldset:not([data-j=ok]){ outline:3px solid #ffd34d; outline-offset:-1px; }
+
+/* ========== パン屋の売れゆき ==========
+   --tl / --tr 棚の左右の余白、--cw 15分のますの幅、--th 棚の高さ は、JS が幅から計算して入れる */
+/* 1 骨組み */
+.mx-x-data-pan .na{ padding:16px 20px 10px; }
+.mx-x-data-pan .mise{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 20px; }
+.mx-x-data-pan .tana{ position:relative; padding-bottom:18px; }
+.mx-x-data-pan .ji{ display:grid; grid-template-columns:calc(var(--tl) - 14px) minmax(0, 1fr); align-items:end; margin-right:var(--tr); padding:0 0 12px; }
+.mx-x-data-pan .haya{ margin:0 14px 0 20px; min-height:44px; padding:4px 6px; cursor:pointer; }
+.mx-x-data-pan .me{ position:relative; height:44px; margin-left:14px; }
+.mx-x-data-pan .me span{ position:absolute; bottom:0; transform:translateX(-50%); white-space:nowrap; line-height:1.3; }
+.mx-x-data-pan .me span:first-child{ transform:none; }
+.mx-x-data-pan .me span:nth-child(2){ left:calc(var(--cw) * 1); }
+.mx-x-data-pan .me span:nth-child(3){ left:calc(var(--cw) * 2); }
+.mx-x-data-pan .me span:nth-child(4){ left:calc(var(--cw) * 3); }
+.mx-x-data-pan .me span:nth-child(5){ left:calc(var(--cw) * 4); }
+.mx-x-data-pan .me span:nth-child(6){ left:calc(var(--cw) * 5); }
+.mx-x-data-pan .me span:nth-child(7){ left:calc(var(--cw) * 6); }
+.mx-x-data-pan .me .ato2{ left:calc(var(--cw) * 6.5 + 6px); }
+.mx-x-data-pan li{ position:relative; display:grid; grid-template-columns:var(--tl) minmax(0, 1fr) var(--tr); align-items:center; }
+.mx-x-data-pan .tana li + li{ margin-top:18px; }
+.mx-x-data-pan .nm{ padding:0 10px 0 20px; }
+.mx-x-data-pan .ban{ position:relative; height:var(--th); }
+.mx-x-data-pan .ban .e{ position:absolute !important; inset:0; }
+.mx-x-data-pan .ban svg{ display:block; }
+.mx-x-data-pan .fuda{ position:absolute; z-index:2; left:0; top:-7px; padding:1px 7px; background:#fff; border:1px solid #333; white-space:nowrap; line-height:1.5; }
+.mx-x-data-pan .su{ display:grid; justify-items:start; gap:2px; padding:0 20px 0 16px; }
+.mx-x-data-pan .st{ display:grid; grid-template-columns:44px minmax(0, 1fr) 44px; align-items:center; width:100%; }
+.mx-x-data-pan .st p{ text-align:center; white-space:nowrap; }
+.mx-x-data-pan .st button{ height:44px; padding:0; line-height:1; cursor:pointer; }
+.mx-x-data-pan .kek{ white-space:nowrap; }
+.mx-x-data-pan .ima{ position:absolute; z-index:3; left:var(--tl); top:0; bottom:6px; width:0; border-left:3px solid #222; visibility:hidden; pointer-events:none; }
+.mx-x-data-pan .ima.on{ visibility:visible; }
+.mx-x-data-pan .ima output{ position:absolute; left:-3px; top:0; padding:1px 7px; background:#222; color:#fff; white-space:nowrap; }
+.mx-x-data-pan form{ padding:16px 20px 18px; }
+.mx-x-data-pan .mae{ display:grid; grid-template-columns:minmax(0, 1fr) 320px; gap:12px 30px; align-items:center; }
+.mx-x-data-pan .kama{ display:grid; grid-template-columns:auto minmax(0, 1fr); gap:0 20px; align-items:center; }
+.mx-x-data-pan .kama .e2{ grid-row:1 / 3; grid-column:1; width:220px; height:64px; }
+.mx-x-data-pan .kama svg{ display:block; }
+.mx-x-data-pan .kama p{ align-self:end; } .mx-x-data-pan .kama small{ align-self:start; }
+.mx-x-data-pan .osu button, .mx-x-data-pan .back{ width:100%; min-height:58px; padding:6px 12px; cursor:pointer; }
+.mx-x-data-pan .err{ margin-top:8px; padding:8px 12px; }
+.mx-x-data-pan .ato{ display:grid; grid-template-columns:minmax(0, 1fr) auto 180px; gap:8px 34px; align-items:center; outline:none !important; }
+.mx-x-data-pan .ato ul{ grid-column:2; grid-row:1 / 3; }
+.mx-x-data-pan .ato li{ display:grid; grid-template-columns:auto auto auto; justify-content:start; align-items:baseline; gap:0 14px; margin:0 !important; }
+.mx-x-data-pan .itu{ align-self:start; }
+.mx-x-data-pan .back{ grid-column:3; grid-row:1 / 3; }
+.mx-x-data-pan footer{ padding:12px 20px 16px; }
+@container (max-width:599px){
+  .mx-x-data-pan .na{ padding:12px 10px 6px; }
+  .mx-x-data-pan h3 span{ display:block; }
+  .mx-x-data-pan .ji{ display:block; margin-right:var(--tr); padding-top:0; }
+  .mx-x-data-pan .haya{ width:calc(100% - 10px); margin:0 0 0 10px; }
+  .mx-x-data-pan .me{ height:30px; margin-left:10px; }
+  .mx-x-data-pan .me span:nth-child(even):not(.noon, .ato2){ display:none; }
+  .mx-x-data-pan .me .noon{ transform:translateX(-100%); }
+  .mx-x-data-pan .me .ato2{ left:auto; right:0; transform:none; }
+  .mx-x-data-pan li{ grid-template-columns:minmax(0, 1fr) auto; padding:0 var(--tr) 0 var(--tl); }
+  .mx-x-data-pan .tana li + li{ margin-top:14px; }
+  .mx-x-data-pan .nm{ padding:0; grid-column:1; }
+  .mx-x-data-pan .su{ display:contents; }
+  .mx-x-data-pan .ban{ grid-column:1 / 3; grid-row:3; margin-top:10px; }
+  .mx-x-data-pan .kek{ grid-column:1; grid-row:2; }
+  .mx-x-data-pan .st{ grid-column:2; grid-row:1 / 3; width:142px; }
+  .mx-x-data-pan form{ padding:14px 10px; }
+  .mx-x-data-pan .mae, .mx-x-data-pan .kama, .mx-x-data-pan .ato{ grid-template-columns:minmax(0, 1fr); }
+  .mx-x-data-pan .kama > *, .mx-x-data-pan .ato > *{ grid-area:auto !important; }
+  .mx-x-data-pan .kama .e2{ margin:4px 0; }
+}
+
+/* 2 文字 */
+.mx-x-data-pan.has-type{ --futo:"Dela Gothic One", "Noto Sans JP", sans-serif; font-size:14px; line-height:1.6; }
+.mx-x-data-pan.has-type .mise b{ font:400 17px/1.5 var(--futo); }
+.mx-x-data-pan.has-type h3{ font:400 44px/1.25 var(--futo); letter-spacing:-.01em; }
+.mx-x-data-pan.has-type h5{ font:400 20px/1.3 var(--futo); white-space:nowrap; }
+.mx-x-data-pan.has-type .nm b{ font:400 24px/1.1 var(--futo); margin:0 3px; }
+.mx-x-data-pan.has-type .me span{ font-size:13px; font-weight:700; }
+.mx-x-data-pan.has-type .noon b{ font:400 17px/1.3 var(--futo); }
+.mx-x-data-pan.has-type .haya{ font-size:14px; font-weight:700; }
+.mx-x-data-pan.has-type .fuda{ font-size:12.5px; font-weight:900; }
+.mx-x-data-pan.has-type .ima output{ font-size:13px; font-weight:900; }
+.mx-x-data-pan.has-type .kek{ font-weight:700; }
+.mx-x-data-pan.has-type .kek b{ font:400 34px/1 var(--futo); margin-right:3px; }
+.mx-x-data-pan.has-type .st b{ font:400 22px/1 var(--futo); }
+.mx-x-data-pan.has-type .st button{ font-size:22px; font-weight:900; }
+.mx-x-data-pan.has-type .kama p{ font-size:16px; font-weight:700; }
+.mx-x-data-pan.has-type .kama p b{ font:400 26px/1 var(--futo); margin:0 3px; }
+.mx-x-data-pan.has-type .kama small{ font-size:12.5px; }
+.mx-x-data-pan.has-type .go{ font:400 20px/1.3 var(--futo); }
+.mx-x-data-pan.has-type .back{ font-size:15px; font-weight:700; }
+.mx-x-data-pan.has-type .err{ font-weight:700; }
+.mx-x-data-pan.has-type .ok{ font:400 26px/1.4 var(--futo); }
+.mx-x-data-pan.has-type .ato li :is(span, b){ font:400 20px/1.6 var(--futo); }
+.mx-x-data-pan.has-type footer{ font-size:12.5px; }
+@container (max-width:599px){
+  .mx-x-data-pan.has-type h3{ font-size:29px; }
+  .mx-x-data-pan.has-type h5{ font-size:17px; display:inline; margin-right:8px; }
+  .mx-x-data-pan.has-type .nm p{ display:inline; font-size:13px; white-space:nowrap; }
+  .mx-x-data-pan.has-type .nm b{ font-size:15px; }
+  .mx-x-data-pan.has-type .me span{ font-size:11px; }
+  .mx-x-data-pan.has-type .noon b{ font-size:13px; }
+  .mx-x-data-pan.has-type .kek b{ font-size:24px; }
+  .mx-x-data-pan.has-type .fuda{ font-size:11px; }
+  .mx-x-data-pan.has-type .ok{ font-size:21px; }
+  .mx-x-data-pan.has-type .go{ font-size:18px; }
+}
+
+/* 3 色 */
+.mx-x-data-pan.has-color{ --kami:#e6c99e; --kuro:#1d1713; --mugi:#eda93a; --kona:#fff8e8; background:var(--kami); color:var(--kuro); }
+.mx-x-data-pan.has-color .ban .e{ --pic:var(--kuro); }
+.mx-x-data-pan.has-color .e2{ --pic:#4a3d33; }
+.mx-x-data-pan.has-color .st button{ border:0; border-radius:0; background:var(--kuro); color:var(--kona); }
+.mx-x-data-pan.has-color .st{ background:var(--kona); }
+.mx-x-data-pan.has-color .haya{ border:2px solid var(--kuro); border-radius:0; background:none; color:var(--kuro); }
+.mx-x-data-pan.has-color .fuda{ border:0; background:var(--mugi); color:var(--kuro); }
+.mx-x-data-pan.has-color .ima{ border-color:var(--kona); }
+.mx-x-data-pan.has-color .ima output{ background:var(--kona); color:var(--kuro); }
+.mx-x-data-pan.has-color form{ background:var(--kuro); color:var(--kona); }
+.mx-x-data-pan.has-color .go{ border:0; border-radius:0; background:var(--mugi); color:var(--kuro); }
+.mx-x-data-pan.has-color .back{ border:2px solid var(--kona); border-radius:0; background:none; color:var(--kona); }
+
+/* 4 絵と素材 */
+.mx-x-data-pan.has-art .ban .e{ border-radius:7px; overflow:hidden; }
+.mx-x-data-pan.has-art .ban{ background:var(--kuro); border-radius:7px; box-shadow:0 0 0 3px #3b3029, 0 7px 0 #b98f5a; }
+.mx-x-data-pan .oku{ fill:#3b3029; }
+.mx-x-data-pan .hiru{ stroke:var(--kona); stroke-width:3; }
+.mx-x-data-pan .mizo{ stroke:#4a3d33; stroke-width:1.5; stroke-dasharray:3 5; }
+.mx-x-data-pan .wa :is(.pn, .batu, .kuzu){ visibility:hidden; }
+.mx-x-data-pan .wa .ana{ visibility:hidden; fill:none; stroke:var(--kona); stroke-width:2.5; stroke-dasharray:5 4.4; }
+.mx-x-data-pan.has-art .wa.aru .pn{ visibility:visible; }
+.mx-x-data-pan.has-art .wa.nai .ana{ visibility:visible; }
+.mx-x-data-pan.has-art .wa.nai.past :is(.batu){ visibility:visible; }
+.mx-x-data-pan.has-art .wa.past:not(.nai) .kuzu{ visibility:visible; }
+.mx-x-data-pan .batu{ stroke:var(--kona); stroke-width:3.5; stroke-linecap:round; }
+.mx-x-data-pan .kuzu{ stroke:#8d6a3f; stroke-width:2.6; stroke-linecap:round; }
+.mx-x-data-pan .kami{ visibility:hidden; fill:var(--kona); }
+.mx-x-data-pan.has-art .wa.aru.add .kami{ visibility:visible; }
+.mx-x-data-pan .k3{ fill:#b5651d; } .mx-x-data-pan .k2{ fill:#cf8230; } .mx-x-data-pan .k1{ fill:#efb35a; }
+.mx-x-data-pan .m3{ fill:#cf9a35; } .mx-x-data-pan .m2{ fill:#f0cd6c; }
+.mx-x-data-pan .ami{ fill:none; stroke:#c08a2c; stroke-width:1.8; }
+.mx-x-data-pan .hi{ fill:none; stroke:#efb35a; stroke-width:2.6; stroke-linecap:round; }
+.mx-x-data-pan .goma{ fill:var(--kuro); }
+.mx-x-data-pan .nama{ opacity:0; }
+.mx-x-data-pan .nama :is(.k3, .m3){ fill:#e2c79a; } .mx-x-data-pan .nama :is(.k2, .m2, .k1){ fill:#f7e6c4; } .mx-x-data-pan .nama :is(.ami, .hi){ stroke:#d9bd8c; }
+.mx-x-data-pan .puls{ fill:var(--kona); font:900 13px/1 "Noto Sans JP", sans-serif; text-anchor:middle; }
+.mx-x-data-pan .soto{ fill:#4a3d33; } .mx-x-data-pan .ita{ fill:var(--kuro); } .mx-x-data-pan .ten circle{ fill:none; stroke:#7a6653; stroke-width:1.5; }
+.mx-x-data-pan .ten.on circle{ fill:var(--mugi); stroke:none; }
+
+@container (max-width:260px){
+  .mx-x-data-pan .st{ width:116px; grid-template-columns:44px minmax(0, 1fr) 44px; }
+  .mx-x-data-pan .st p{ font-size:11px; }
+  .mx-x-data-pan h5{ font-size:13px; white-space:nowrap; }
+  .mx-x-data-pan .kek{ font-size:12px; letter-spacing:-.03em; }
+  .mx-x-data-pan .me .ato2{ display:none; }
+  .mx-x-data-pan.has-type h5{ font-size:15px; }
+  .mx-x-data-pan.has-type .kek b{ font-size:19px; }
+  .mx-x-data-pan.has-type .st b{ font-size:17px; }
+}
+
+/* 6 仕上げ */
+.mx-x-data-pan.has-done .st button[aria-disabled=true]{ background:repeating-linear-gradient(-45deg, #cbb28a 0 4px, #dcc49c 4px 8px); color:#5f4e39; cursor:not-allowed; }
+.mx-x-data-pan .err{ background:var(--kona, #fff); color:#9b1c0c; border-left:6px solid #9b1c0c; }
+.mx-x-data-pan.has-done button:focus-visible{ outline:3px solid #0f5fae !important; outline-offset:2px; }
+.mx-x-data-pan.has-done form button:focus-visible{ outline-color:#fff !important; }

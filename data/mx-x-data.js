@@ -17,7 +17,7 @@ const TLO = 18, THI = 25, TAU = 5, SOKU = 4, MACHI = 25;   // ちょうどよい
 const jikoku = (m) => floor(m / 60) + ':' + String(floor(m % 60)).padStart(2, '0');
 const madoSvg = (i) => `<svg viewBox="0 0 44 26" aria-hidden="true"><path class="w" d="M4 24Q6 9 22 7"/><path class="w" d="M34 11.500Q39 16 40 24"/><g transform="rotate(${[0, -22, -44][i]} 22 7)"><path class="f" d="M22 7Q29 7.500 34 11.500"/></g></svg>`;
 const houseHTML = `
-  <header class="na" data-box><p class="en">ひなた農園　いちごハウス</p><h3><output></output></h3><p class="imi">空気の高さが、温度です。<b>18</b>と<b>25</b>の線の間なら、ちょうどよい。</p></header>
+  <header class="na" data-box><p class="mise">ひなた農園　いちごハウス</p><h3><output></output></h3><p class="imi">空気の高さが、温度です。<b>18</b>と<b>25</b>の線の間なら、ちょうどよい。</p></header>
   <p class="toki"><output class="ck">13:10</output><span>2月16日（火）晴れ</span><span>外は12℃</span></p>
   <div class="obi" aria-hidden="true"><div>${TOU.map(() => '<output></output>').join('')}</div></div>
   <div class="zu">
@@ -262,6 +262,231 @@ requestAnimationFrame(function frame(ima){
   requestAnimationFrame(frame);
 });
 </script>`,
+});
+
+/* ---------- パン屋の売れゆき ---------- 売り場の棚が、そのまま時間割。パンは「売れる予想の時刻」のますに並び、足りない分は、あいた輪になる */
+const PAN = [   // 名前, 15分ごとの売れる予想（10:30〜12:00）, いまの残り
+  { n:'カレーパン', y:[2, 3, 3, 4, 5, 5], z:13 }, { n:'クロワッサン', y:[3, 3, 4, 4, 3, 3], z:16 },
+  { n:'あんパン', y:[2, 2, 2, 3, 3, 2], z:18 }, { n:'メロンパン', y:[2, 2, 3, 3, 4, 3], z:19 }];
+const MAI = 6, KAMA = 3, JI = [630, 645, 660, 675, 690, 705], HAYA = 5;   // 1枚＝6個、窯のあき、時刻の目もり、早送りの秒数
+PAN.forEach((p) => { p.f = p.y.reduce((a, b) => a + b, 0); p.s = p.y.flatMap((n, b) => Array.from({ length:n }, (_, k) => ({ b, k, n, t:630 + 15 * (b + (k + .5) / n), t0:630 + 15 * (b + k / n) }))); });
+const PANE = [   // 上から見たパン。中心が 0,0、半径およそ18
+  () => { const r = rng(5); let d = ''; for (let i = 0; i < 26; i++){ const a = r() * 6.28, q = Math.sqrt(r()); d += `<circle cx="${N(cos(a) * q * 15)}" cy="${N(sin(a) * q * 9.500)}" r="${N(.7 + r() * .7)}"/>`; } return `<g transform="rotate(-22)"><ellipse class="k3" rx="18.500" ry="13"/><ellipse class="k2" rx="16.500" ry="10.500" cy="-1"/><g class="k1">${d}</g></g>`; },
+  () => [-2, 2, -1, 1, 0].map((i) => { const a = i * 34 * PI / 180, k = abs(i); return `<g transform="translate(${N(sin(a) * 13.500)} ${N(8.500 - cos(a) * 12.500)}) rotate(${i * 34})"><ellipse class="k3" rx="${[8.6, 7, 4.8][k]}" ry="${[10.5, 9, 6.5][k]}"/><ellipse class="k1" rx="${[4.2, 3.2, 1.8][k]}" ry="${[8, 6.6, 4.4][k]}" cx="${i > 0 ? -1.5 : i < 0 ? 1.5 : 0}"/></g>`; }).join(''),
+  () => `<circle class="k3" r="17"/><circle class="k2" r="14.500" cy="-.8"/><path class="hi" d="M-10 -6A12 12 0 0 1 -2 -11.500"/><g class="goma">${[[0, 0], [3, -2], [-3, 1], [1, 3], [-1, -3], [4, 1.5], [-4, -2]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".9"/>`).join('')}</g>`,
+  () => `<circle class="k3 m3" r="17.500"/><circle class="m2" r="15.500" cy="-.6"/><path class="ami" d="M-13 -8L8 13M-7 -13L13 7M-15 1L-1 15M13 -8L-8 13M7 -13L-13 7M15 1L1 15"/>`,
+];
+const panHTML = `
+  <header class="na" data-box><p class="mise"><b>くぬぎベーカリー</b><span>10月14日（木）　いま10:30</span></p><h3><output></output></h3><p class="imi">パンは、売れそうな時刻のますに並んでいます。輪は、足りないパンです。</p></header>
+  <div class="tana">
+    <div class="ji"><button type="button" class="haya"><output></output></button><div class="me" aria-hidden="true">${JI.map((t) => `<span>${jikoku(t)}</span>`).join('')}<span class="noon"><b>正午</b></span><span class="ato2">のこる</span></div></div>
+    <ul>${PAN.map((p, i) => `<li><div class="nm"><h5>${p.n}</h5><p>残り<b>${p.z}</b>個</p></div>
+      <div class="ban"><div class="e" data-pic="${p.n}"></div><output class="fuda" hidden></output></div>
+      <div class="su"><p class="kek"><output></output></p><div class="st" role="group" aria-label="${p.n}を、追加で焼く枚数"><button type="button" class="he" data-i="${i}" aria-label="${p.n}を1枚へらす">−</button><p><output></output></p><button type="button" class="fu" data-i="${i}" aria-label="${p.n}を1枚ふやす">＋</button></div></div></li>`).join('')}</ul>
+    <div class="ima" aria-hidden="true"><output></output></div>
+  </div>
+  <form novalidate data-box>
+    <div class="mae"><div class="kama"><p><output></output></p><div class="e2" data-pic="窯" aria-hidden="true"></div><small>天板1枚で6個。いま入れると、11:15に焼き上がり。</small></div><div class="osu"><button type="submit" class="go"><output></output></button><p class="err" hidden><output></output></p></div></div>
+    <div class="ato" hidden tabindex="-1"><p class="ok">窯に、たのみました。</p><ul></ul><p class="itu">11:15に、焼き上がります。</p><button type="button" class="back">枚数を直す</button></div>
+  </form>
+  <footer data-box><p>店も数も、架空です。1ます15分、1人1個で数えています。予想は、木曜の平均という設定です。</p></footer>`;
+
+function pan(S){
+  font('Dela+Gothic+One');
+  const { $, $$, w, nar, data } = S, D = data.k ? data : Object.assign(data, { k:[0, 0, 0, 0], sent:false, ima:630, ok2:false });
+  const TL = nar ? 10 : 176, TR = nar ? 10 : 190, tw = w - TL - TR, cw = tw / 7, yoko = 2, tate = 3, bw = min((cw - (nar ? 1 : 6)) / yoko, 42), bh = bw * .94, th = tate * bh + (nar ? 16 : 28), sc = bw / 38.5;
+  S.root.style.setProperty('--tl', TL + 'px'); S.root.style.setProperty('--tr', TR + 'px'); S.root.style.setProperty('--cw', cw + 'px'); S.root.style.setProperty('--th', th + 'px');
+  ids(S, 'p');
+  const E = $$('.ban .e'), KE = $$('.kek output'), MA = $$('.st output'), TA = $$('.fuda'), LI = $$('.tana li'), im = $('.ima');
+  const at = (b, k) => [b * cw + (cw - yoko * bw) / 2 + (k % yoko + .5) * bw, th - (nar ? 5 : 9) - (floor(k / yoko) + .5) * bh];   // 手前（下）から積む
+  const gu = PAN.map((p, i) => {   // 1つのパン ＝ 1つの g。予想のます＋「のこる」のます5つ
+    const n = p.f + 6, body = PANE[i]();
+    E[i].innerHTML = `<svg viewBox="0 0 ${tw} ${th}" width="${tw}" height="${th}" aria-hidden="true"><rect class="oku" x="${N(6 * cw)}" width="${N(cw)}" height="${N(th)}"/><path class="hiru" d="M${N(6 * cw)} 0V${N(th)}"/><path class="mizo" d="${[1, 2, 3, 4, 5].map((b) => `M${N(b * cw)} ${nar ? 5 : 8}V${N(th - (nar ? 5 : 8))}`).join('')}"/>${Array.from({ length:n }, (_, s) => { const z = s < p.f, [x, y] = z ? at(p.s[s].b, p.s[s].k) : at(6, s - p.f); return `<g class="wa" transform="translate(${N(x)} ${N(y)}) scale(${N(sc * 100) / 100})">${z ? '<circle class="ana" r="15"/><path class="batu" d="M-6 -6L6 6M6 -6L-6 6"/><path class="kuzu" d="M-6 3h.1M4 -4h.1M7 5h.1M-3 -7h.1"/>' : ''}<g class="pn"><rect class="kami" x="-19" y="-19" width="38" height="38" rx="3"/>${body}<g class="nama">${body}</g></g></g>`; }).join('')}<text class="puls" x="${N(6 * cw + cw / 2)}" y="${N(nar ? 20 : 38)}"></text></svg>`;
+    return [...E[i].querySelectorAll('.wa')].map((g) => ({ g, pn:g.querySelector('.pn'), nama:g.querySelector('.nama') }));
+  });
+  const $p = (i) => { const p = PAN[i], a = p.z + D.k[i] * MAI, d = a - p.f; return { a, d, uri:d < 0 ? p.s[a].t0 : 0 }; };
+  const zan = () => KAMA - D.k.reduce((a, b) => a + b, 0);
+  // 1つの棚を、いまの枚数と時刻で塗り直す
+  function shelf(i){
+    const p = PAN[i], { a, d } = $p(i), over = max(0, d);
+    gu[i].forEach((o, s) => { const z = s < p.f, has = z ? s < a : s - p.f < min(over, over > 6 ? 3 : 6), tuika = z ? s >= p.z : p.f + (s - p.f) >= p.z, past = z && D.ima > p.s[s].t;
+      o.g.classList.toggle('aru', has && !past); o.g.classList.toggle('add', has && tuika); o.g.classList.toggle('nai', !has && z); o.g.classList.toggle('past', past); if (!z) o.g.style.display = has ? '' : 'none'; });
+    E[i].querySelector('.puls').textContent = over > 6 ? '＋' + (over - 3) : '';
+    TA[i].hidden = d >= 0; if (d < 0){ const s = p.s[a]; TA[i].textContent = jikoku(s.t0) + ' 売り切れ'; const x = (s.t0 - 630) / 15 * cw; TA[i].style.left = N(x) + 'px'; TA[i].style.transform = `translateX(${N(-x / tw * 100)}%)`; }
+    const kai = p.s.filter((s, j) => j >= a && s.t < D.ima).length; LI[i].dataset.j = d < 0 ? 'tari' : 'ok';
+    KE[i].innerHTML = D.ima > 630 && kai ? `<b>${kai}</b>人が買えない` : d < 0 ? `<b>${-d}</b>個 足りない` : `<b>${d}</b>個 のこる`; MA[i].innerHTML = `<b>${D.k[i]}</b>枚`;
+  }
+  const tari = () => PAN.map((_, i) => i).filter((i) => $p(i).d < 0);
+  function paint(){
+    PAN.forEach((_, i) => shelf(i)); const L = tari(), z = zan();
+    const s = D.sent ? ['足す分を、', '窯に', 'たのみました。'] : L.length ? ['昼までに、', `${PAN[L[0]].n}が`, `${-$p(L[0]).d}個足りない。`] : ['これで、', '昼まで', '足ります。']; const h = s.map((x) => `<span>${x}</span>`).join(''), o = $('h3 output'); if (o.innerHTML !== h) o.innerHTML = h;
+    $('.kama output').innerHTML = `窯のあき、あと<b>${z}</b>枚`; $('.go output').textContent = z === KAMA ? '追加で焼く' : `${KAMA - z}枚を、窯に入れる`;
+    $$('.fu').forEach((b) => b.setAttribute('aria-disabled', String(z <= 0 || !!D.sent))); $$('.he').forEach((b, i) => b.setAttribute('aria-disabled', String(!D.k[i] || !!D.sent)));
+    const KI = $$('.e2 .ten'); KI.forEach((t, i) => t.classList.toggle('on', i < KAMA - z));
+    $('.haya output').textContent = D.ima >= 720 ? '10:30にもどす' : '昼まで早送り'; $('.mae').hidden = D.sent; $('.ato').hidden = !D.sent; line();
+  }
+  const line = () => { im.style.transform = `translateX(${N((D.ima - 630) / 15 * cw)}px)`; im.classList.toggle('on', D.ima > 630); const t = jikoku(D.ima); if (im.firstChild.textContent !== t) im.firstChild.textContent = t; };
+  $('.e2').innerHTML = `<svg viewBox="0 0 220 64" width="220" height="64"><path class="soto" d="M4 62V26Q4 4 30 4H190Q216 4 216 26V62Z"/>${[0, 1, 2].map((i) => `<g class="ten" transform="translate(${20 + i * 62} 18)"><rect class="ita" width="56" height="36" rx="3"/>${[0, 1, 2, 3, 4, 5].map((k) => `<circle cx="${12 + k % 3 * 16}" cy="${11 + floor(k / 3) * 15}" r="5.500"/>`).join('')}</g>`).join('')}</svg>`;
+  /* 動き1：ふやすと、生地が右の窯のほうから入ってきて、輪にはまり、焼き色が付く */
+  let stopA = null, stopH = null;
+  function hairu(i, from, to){
+    if (stopA) stopA(); const L = []; const p = PAN[i]; gu[i].forEach((o, s) => { const n = s < p.f ? s : s; if (n >= from && n < to && (s < p.f || o.g.style.display !== 'none')) L.push(o); });
+    const T = .5 + L.length * .05 + .5;
+    stopA = S.tween(T, (k) => { const t = k * T; L.forEach((o, j) => { const u = clamp((t - j * .05) / .5), q = clamp((t - j * .05 - .42) / .5); o.pn.style.transform = u >= 1 && q >= 1 ? '' : `translate(${N((1 - ease.outCubic(u)) * (nar ? 260 : 330))}px, 0) scale(${N((.62 + .38 * ease.outBack(q)) * 100) / 100})`; o.nama.style.opacity = 1 - q; }); }, ease.linear);
+  }
+  const add = (i, d) => { if (D.sent || (d > 0 && zan() <= 0) || D.k[i] + d < 0) return false; tome(); const a = PAN[i].z + D.k[i] * MAI; if (stopA) stopA(); D.k[i] += d; D.ima = 630; D.ok2 = false; err(false); paint(); if (d > 0) hairu(i, a, a + MAI); const r = $p(i); S.say(`${PAN[i].n}、追加${D.k[i]}枚。昼に${r.d < 0 ? -r.d + '個足りません' : r.d + '個のこります'}。窯のあきは${zan()}枚`); return true; };
+  /* 動き2：早送り。線が通った所のパンだけが、売れて消える */
+  const tome = () => { if (stopH){ const f = stopH; stopH = null; f(); } };
+  const haya = () => { if (D.ima >= 720 || stopH){ tome(); D.ima = 630; paint(); return; } const last = {}; if (stopA) stopA(); stopH = S.tween(HAYA, (k) => { D.ima = 630 + 90 * k; PAN.forEach((_, i) => { const n = PAN[i].s.filter((s) => s.t < D.ima).length; if (last[i] !== n){ last[i] = n; shelf(i); } }); line(); if (k >= 1){ stopH = null; D.ima = 720; paint(); const m = tari(); S.say(m.length ? m.map((i) => `${PAN[i].n}は${jikoku($p(i).uri)}に売り切れ、${-$p(i).d}人が買えません`).join('。') : '昼まで、どのパンも足りました'); } }, ease.linear); if (!S.has('move') || S.still) stopH = null; };
+  const err = (on, m) => { $('.err').hidden = !on; if (on) $('.err output').textContent = m; };
+  const nani = (L) => L.map((i) => `${PAN[i].n}${-$p(i).d}個`).join('と');
+  const check = () => { const L = tari(), m = KAMA - zan(); if (!m){ err(true, `まだ、1枚も選んでいません。足りないのは、${nani(L)}です。`); return false; } if (L.length && !D.ok2){ D.ok2 = true; err(true, `${nani(L)}が、足りないままです。それでも焼くなら、もう一度押してください。`); return false; } return true; };
+  const okuru = () => { tome(); D.sent = true; D.ima = 630; err(false); $('.ato ul').innerHTML = D.k.map((k, i) => k ? `<li><span>${PAN[i].n}</span><b>${k}枚</b><small>${k * MAI}個</small></li>` : '').join(''); paint(); };
+  S.on('.fu', 'click', (e) => add(+e.currentTarget.dataset.i, 1)); S.on('.he', 'click', (e) => add(+e.currentTarget.dataset.i, -1)); S.on('.haya', 'click', haya);
+  S.on('form', 'submit', (e) => { e.preventDefault(); if (!S.has('done')){ VD.toast('たのんだ後の画面は、段階6で足します'); return; } if (!check()) return; okuru(); $('.ato').focus({ preventScroll:true }); topOf(S, '.ato'); });
+  S.on('.back', 'click', () => { D.sent = false; paint(); $('.go').focus({ preventScroll:true }); });
+  const reset = () => { tome(); if (stopA) stopA(); Object.assign(D, { k:[0, 0, 0, 0], sent:false, ima:630, ok2:false }); err(false); paint(); };
+  S.reset = reset; S.play = () => { reset(); add(0, 1); }; S.haya = () => { reset(); haya(); }; S.check = () => { reset(); check(); }; S.ippai = () => { reset(); add(0, 1); if (stopA) stopA(); add(0, 1); if (stopA) stopA(); add(1, 1); if (stopA) stopA(); }; S.rec = () => { S.ippai(); okuru(); };
+  S.onStep(() => { tome(); if (stopA) stopA(); err(false); if (D.sent && !S.has('done')) D.sent = false; D.ima = 630; paint(); });
+  paint();
+}
+const P_NERAI = '[[パン屋の売り場の棚]]を真上から見た絵を、そのまま10:30から正午までの時間割に見立てます。[[パン]]は、売れそうな時刻のますに1個ずつ並べます。パンの切れた所が、売り切れる時刻です。';
+const P_NAKA = [
+  ['上', '「[[くぬぎベーカリー]]」「10月14日（木）　いま10:30」、見出し「昼までに、カレーパンが9個足りない。」、「パンは、売れそうな時刻のますに並んでいます。輪は、足りないパンです。」'],
+  ['15分ごとに売れる予想と、いまの残り', ['[[カレーパン　2・3・3・4・5・5個、残り13]]', '[[クロワッサン　3・3・4・4・3・3個、残り16]]', '[[あんパン　2・2・2・3・3・2個、残り18]]', '[[メロンパン　2・2・3・3・4・3個、残り19]]']],
+  ['1つの棚', '左に名前と残り。まん中に時間のます6つと、正午の線の先に「のこる」のます。右に「9個 足りない」か「4個 のこる」、「−　0枚　＋」'],
+  ['ますの中', '横2個、下から3段まで。のこりが7個からは、3個と「＋4」のように書く'],
+  ['焼く決まり', '1枚で6個。窯のあきは3枚。いま入れると、11:15に焼き上がる'],
+  ['棚の下', '窯の絵、「窯のあき、あと3枚」、ボタン「追加で焼く」（選ぶと「3枚を、窯に入れる」）'],
+  ['いちばん下', '「店も数も、架空です。1ます15分、1人1個で数えています。予想は、木曜の平均という設定です。」'],
+  ['スマホ', '棚は画面の幅いっぱい。名前と＋−は、棚のすぐ上へ'],
+];
+const P_MOJI = [
+  ['見出し', 'Dela Gothic One 44px（スマホ29px、3行）'],
+  ['足りない数', 'Dela Gothic One 34px（スマホ24px）'],
+  ['名前・残り・枚数', 'Dela Gothic One 20・24・22px（スマホ17・15・22px）'],
+  ['時刻', 'Noto Sans JP 太さ700の13px（スマホ11px）。「正午」だけ Dela Gothic One 17px（スマホ13px）'],
+  ['売り切れの札', '太さ900の12.5px（スマホ11px）'],
+];
+const P_IRO = [
+  ['地', 'クラフト紙の茶 #e6c99e。文字は、こげ茶に近い黒 #1d1713'],
+  ['棚と、いちばん下の帯', '黒 #1d1713。「のこる」のますだけ #3b3029'],
+  ['小麦色', '#eda93a。売り切れの札と、主ボタンだけ'],
+  ['粉の白', '#fff8e8。足りない輪、正午の線、枚数の地'],
+];
+const P_E = [
+  ['棚', '角の丸い鉄板。ますの境は細い点線、正午は白い3pxの線'],
+  ['カレーパン', 'ななめの、だ円。パン粉の粒'],
+  ['クロワッサン', '三日月にならんだ5つの山'],
+  ['あんパン', '丸に、つやの線と黒ごま7粒'],
+  ['メロンパン', '黄色い丸に、ななめの格子'],
+  ['足りないパン', '白い点線の輪。パンより少し小さい'],
+  ['追加のパン', '白い紙を敷く。前からあるパンと見分ける'],
+  ['窯', '丸い天井の中に、天板3枚。選んだ分だけ、6個の丸が小麦色'],
+];
+const P_UGOKI = [
+  ['追加のパン', '1個0.5秒、0.05秒ずつずらす。白い生地が右から入り、輪の上で止まってふくらみ、0.5秒で焼き色が付く'],
+  ['早送り', '90分を5秒で、同じ速さ。白い縦の線と時刻の札が、4つの棚を通る'],
+  ['線が通ったます', 'パンは消えて、パンくずが残る。輪は×に替わる'],
+  ['右の数', '線が輪を通るたびに「1人が買えない」「2人が…」とふえる'],
+];
+const P_SIAGE = [
+  ['1枚も選んでいない時', '「まだ、1枚も選んでいません。足りないのは、カレーパン9個とクロワッサン4個です。」'],
+  ['足りないまま押した時', '「クロワッサン4個が、足りないままです。それでも焼くなら、もう一度押してください。」'],
+  ['押せない＋と−', 'ななめのしま。窯がいっぱいの時の＋、0枚の時の−'],
+  ['知らせの形', '白い地に、赤 #9b1c0c の文字と左の太い線'],
+  ['たのんだ後', '「窯に、たのみました。」、「カレーパン 2枚 12個」「クロワッサン 1枚 6個」、「11:15に、焼き上がります。」、ボタン「枚数を直す」'],
+];
+IT.pan = XS.item({
+  cls:'mx-x-data-pan', name:'パン屋の売れゆき：棚のパンが時間割になり、売り切れる時刻と、焼く枚数が分かる', en:'Bakery Sellout Board',
+  head:['パン屋の追加焼き', '昼までに足りなくなるパンを見つけ、追加で焼く枚数を決める'],
+  kata:['[[物]]を置く場所を、[[時間]]のますに分ける。1個を、使われる時刻のますに1つずつ置く。', '[[物]]の切れた所に、その[[時刻]]の札を立てる。足りない分は、空いた輪で数だけ見せる。', 'ふやすボタンは、その列の右に置く。押すと、[[ふやした分]]が、輪の上へ1つずつはまる。', '[[使える数]]に上限を付け、残りをいつも見せる。足りないまま決める時は、1回だけ聞く。'],
+  tags:['売れゆき', '予想', '時間割', '在庫'],
+  desc:'パン屋で、昼までに足りなくなるパンを見つけ、追加で焼く枚数を決める画面です。黒い棚は15分ごとのますに分かれ、パンは、売れそうな時刻のますに並んでいます。パンの切れた所が、売り切れる時刻。白い点線の輪は、足りないパンです。＋を押すと、白い生地が1個ずつ輪にはまって焼き上がります。「昼まで早送り」を押すと、線が棚を通り、売り切れた後に買えない人の数がふえていきます。',
+  html:panHTML, build:pan,
+  steps:[
+    { id:'frame', now:'売り場の棚を、15分ずつの時間割に見立てた。', facts:P_NAKA,
+      ask:P_NERAI + 'その先にはパンの代わりに点線の輪を置き、足りない数を、数えられる形で見せます。どの棚も同じ時間割にして縦に4つ重ね、右はしに、その[[パン]]を焼く枚数の＋と−を置きます。まず骨組みだけを作ってください。棚は名前を書いた四角、ほかは線と14pxの文字です。計算は、もう動かします。',
+      mine:'パン＝1個ずつ使われていく物（席、牛乳、レンタルの傘）。ます＝使われる時刻。',
+      uses:[['dataviz/more', 'ワッフルチャート', '1個を1つの絵にして、ますに並べました。足りない数も、指で数えられます。', '.ban'],
+        ['dataviz/choose', '時系列データ', '4つの棚は、同じ時間の目もり。縦に見れば、同じ時刻どうしをくらべられます。', '.me']] },
+    { id:'type', now:'いちばん困る事を、太い字の見出しで言い切った。', facts:P_MOJI,
+      ask:'店の人が、[[通りがかりに見ても]]、何が何個足りないか分かる画面にします。見出しは「売れゆき」のような題名でなく、いちばん足りない[[パン]]の名前と数を言い切る文です。店の値札のような、太くて丸みのある Dela Gothic One を、見出し・名前・数だけに使います。説明の文は、細い Noto Sans JP のまま小さくして、大きい字とはっきり差をつけてください。',
+      mine:'見出し＝いま手を打つ事を、名前と数で。変わったら、文も替える。',
+      uses:[['ux-writing/basics', '大事なことを先に書く', '見出しだけ読めば、次にする事が分かります。', 'h3'],
+        ['color-typography/jpfont', 'Dela Gothic One', '数と名前だけに使いました。長い文に使うと、読みにくくなります。', '.kek b']] },
+    { id:'color', now:'紙袋の茶と、鉄板の黒。小麦色は、急ぐ所だけに置く。', facts:P_IRO,
+      ask:'[[紙袋と、焼けた鉄板]]の色だけで、店の中にいるような画面にします。地はクラフト紙の茶、棚と下の帯は黒です。明るい小麦色は、売り切れる時刻の札と、窯に入れる主ボタンだけに使い、見る所から押す所へ、目が動くようにします。足りない事は、赤で知らせません。輪の形と、数の言葉で伝えてください。',
+      mine:'2つの広い色は、題材の入れ物から選ぶ。3つめの明るい色は、「見る所」と「押す所」だけ。',
+      uses:[['color-typography/theory', '60:30:10の法則', '広い茶、次に黒、少しの小麦色。少ないから、札とボタンが目に入ります。', '.go'],
+        ['dataviz/rules', '注釈（アノテーション）', '売り切れる時刻を、パンの切れた所に直接書きました。', '.fuda']] },
+    { id:'art', now:'棚に、本物のパンが並んだ。数えると、そのまま残りの数。', facts:P_E,
+      ask:'グラフではなく、[[パンの並んだ棚]]を見ている気持ちになる絵にします。[[4種類のパン]]は、真上から見た形と模様で見分けられるように描き分けてください。ますの下の段から積みます。足りない分は、パンの大きさの白い点線の輪で、ここに無いと分かるようにします。追加で焼く分は、下に白い紙を敷いて、前からあるパンと見分けます。下の帯には、天板が3枚入る窯を描きます。',
+      mine:'絵の1つ＝本当の1個。「1つで10個分」のような約束を作らない。',
+      uses:[['motion-design/data', '360円の食パンを、お金の行き先で切り分ける', '数を棒に直さず、売っている物そのものの量で見せる考えを使いました。', '.pn']] },
+    { id:'move', now:'生地が輪にはまって焼き上がる。早送りで、昼までを試せる。', facts:P_UGOKI, at:'.tana li:first-child', show:(S) => S.play(),
+      ask:'決める前に、[[昼まで]]がどうなるかを試せる画面にします。＋を押すと、白い生地が1個ずつ右から入り、輪にはまって、ふくらんで焼き色が付きます。どの輪がうまったかを、目で追わせてください。「昼まで早送り」を押すと、白い縦の線が棚を左から右へ通り、通った所のパンだけが売れて消えます。輪を通ったら×に替え、買えない人の数をふやします。',
+      mine:'早送り＝まだ来ていない時間を、先に見せる。最後まで行ったら、いつでも元にもどせる。',
+      tries:[['もう一度、焼いてみる', (S) => S.play()], ['焼かずに、昼まで早送り', (S) => S.haya()]],
+      uses:[['motion-signals/meter', '船のレーダー：線が通った所だけ、新しくなる', '線が通った時に、その場所だけが替わる所を使いました。', '.ima']] },
+    { id:'done', now:'窯のあきに限りを付け、足りないまま決める時は、1回だけ聞く。', facts:P_SIAGE, open:(S) => S.check(),
+      ask:'[[窯に入る枚数]]の中で、何を焼くかを迷わず決められる画面にします。残りが0枚になったら、＋を全部、押せない見た目に替えます。1枚も選ばずに押したら、足りない[[パン]]の名前と数を、ボタンのすぐ下に出します。足りないまま押した時は止めきらず、1回だけ聞いて、もう一度押したら進めてください。たのんだ後は、下の帯だけを、窯の人に渡す控えに替えます。',
+      mine:'まちがい（選んでいない）は止める。考えた上かもしれない事（足りない）は、聞くだけにする。',
+      changes:[['押せない＋と−', '.st button[aria-disabled=true]', 'ななめのしま', (S) => S.ippai()], ['まちがいの知らせ', '.err', '足りないパンの名前と数', (S) => S.check()], ['窯への控え', '.ato', '何を何枚、いつ焼き上がるか', (S) => S.rec()]],
+      tries:[['選ばずに押してみる', (S) => S.check(), '.err']],
+      uses:[['ui-components/input', '数量ステッパー', '−と＋のまん中に、いまの枚数。限りまで来たら、押せない見た目にします。', '.st'],
+        ['ux-writing/errors', '防ぐ設計', '焼きすぎを後で知らせず、窯のあきを先に見せて、＋を止めます。', '.kama']] },
+  ],
+  fixes:[
+    ['パンの種類ごとの棒グラフになり、いつ売り切れるのかが分からない。', '合計の棒にしないでください。10:30から正午までを15分のますに分け、[[パン]]の絵を、売れそうな時刻のますに1個ずつ置きます。パンの切れた所に「11:33 売り切れ」の札を付け、足りない分は点線の輪にしてください。'],
+    ['＋を押すと数だけがふえ、足りない所がうまったのか分からない。', 'ふやした6個を、1個ずつ点線の輪の上へはめてください。右から0.05秒ずつずらして入れ、白い生地から焼き色に替えます。余った分は、正午の線の先の「のこる」のますへ置いてください。'],
+  ],
+  recipe:[['時間のます', '15分ごとに6つ、正午の先に「のこる」が1つ'], ['1ます', '横2個、下から3段まで'], ['追加', '1枚6個、3枚まで。1個0.5秒、0.05秒ずつずらす'], ['早送り', '90分を5秒、同じ速さ'], ['色', '茶 #e6c99e、黒 #1d1713、小麦 #eda93a、白 #fff8e8'], ['書体', '見出しと数は Dela Gothic One、ほかは Noto Sans JP']],
+  reduce:'生地は動かず、焼けたパンがすぐ輪にはまります。早送りは、正午の形へすぐ替わります。',
+  prompt:`${P_NERAI}昼までに足りなくなるパンを見つけ、追加で焼く枚数を決める、[[パン屋（架空）]]の画面です。HTML・CSS・JavaScript だけの1ページで、外部の画像は使いません。
+・組み方：同じ時間割の棚を、縦に4つ重ねる。左に名前と残り、右に足りない数と＋−。正午に太い線を引き、その先に「のこる」のます。いちばん下の黒い帯に、窯と主ボタン。
+・見せ方：1個は1つの絵。足りない分は、パンの大きさの白い点線の輪。パンの切れた所に、売り切れる時刻の札。
+・動き：＋を押すと、生地が1個ずつ輪にはまって焼ける。「昼まで早送り」で、縦の線が通った所のパンだけが売れて消える。
+・終わり方：窯に入るのは3枚まで。足りないまま決める時は、1回だけ聞く。たのんだら、下の帯を控えに替える。
+・入れない物：数字のカード、円グラフ、左のメニュー、赤い警告。
+【中身】
+${XS.list(P_NAKA)}
+【文字】
+${XS.list(P_MOJI)}
+【色】
+${XS.list(P_IRO)}
+【絵】SVG で描く
+${XS.list(P_E)}
+【動き】
+${XS.list(P_UGOKI)}
+【状態】
+${XS.list(P_SIAGE)}`,
+  code:`<!-- このまま .html として保存すると動く。棚1つだけの、いちばん小さい形 -->
+<style>
+  body{ background:#e6c99e; color:#1d1713; font:700 16px/1.6 sans-serif; }
+  #tana{ display:grid; grid-template-columns:repeat(6, 84px); width:max-content; background:#1d1713; border-radius:7px; }
+  .masu{ display:flex; flex-wrap:wrap-reverse; align-content:flex-start; height:126px; padding:4px; box-sizing:border-box; border-right:1px dashed #4a3d33; }
+  .masu i{ width:34px; height:34px; margin:2px; box-sizing:border-box; border-radius:50%; border:2px dashed #fff8e8; }
+  .masu i.aru{ border:0; background:#cf8230; box-shadow:inset 0 0 0 4px #b5651d; }
+</style>
+<p id="bun"></p>
+<div id="tana"></div>
+<button id="fuyasu">1枚（6個）焼く</button>
+<script>
+const YOSO = [2, 3, 3, 4, 5, 5];   // 15分ごとに、売れる予想の数
+let aru = 13;                      // いまある数
+function nuru(){
+  let n = 0, kire = '';            // 左のますから、あるだけ置いていく
+  tana.innerHTML = YOSO.map((kazu, masu) => '<div class="masu">' + Array.from({ length:kazu }, (_, k) => {
+    const ok = n++ < aru;
+    if (!ok && !kire){ const fun = 30 + Math.floor(15 * (masu + k / kazu)); kire = 10 + Math.floor(fun / 60) + ':' + String(fun % 60).padStart(2, '0'); }
+    return '<i class="' + (ok ? 'aru' : '') + '"></i>';
+  }).join('') + '</div>').join('');
+  bun.textContent = kire ? kire + ' に売り切れ。' + (n - aru) + '個足りない' : '昼まで足ります。' + (aru - n) + '個のこる';
+}
+fuyasu.onclick = () => { aru += 6; nuru(); };
+nuru();
+<\/script>`,
 });
 
 const pick = (...k) => k.filter((x) => IT[x]).map((x) => IT[x]);
