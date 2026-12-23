@@ -220,7 +220,7 @@ function tana(S){
   const off = (k, b) => BUHIN[k].e ? BUHIN[k].e(b) : BUHIN[k].d, st = { yaw:D.yaw, go:1, k:D.k, fr:null }; let stop = null, hit = 0;
   const place = (now) => BUHIN.flatMap((p, k) => p.b.map((b, i) => { const n = p.b.length, m = k < now ? 0 : k > now ? 1 : 1 - now.go(i, n), o = off(k, b).map((q) => q * m); return { k, i, m, o, h:b, b:[b[0] + o[0], b[1] + o[1], b[2] + o[2], b[3] + o[0], b[4] + o[1], b[5] + o[2]] }; })).concat(+now === 8 ? HON.map((b, i) => { const m = 1 - (now.bk ? now.bk(i) : 1); return { k:8, i, m, o:[0, 0, 0], h:b, b:[b[0], b[1], b[2] + m * 26, b[3], b[4], b[5] + m * 26] }; }) : []);
   // 全部が入る大きさと、まん中。組み上がるほど、図は大きくなる
-  function frame(L, cam){ let a = 1e9, b = 1e9, c = -1e9, d = -1e9; L.forEach((q) => { for (let i = 0; i < 8; i++){ const [x, y] = cam.p(q.b[i & 1 ? 3 : 0], q.b[i & 2 ? 4 : 1], q.b[i & 4 ? 5 : 2]); a = min(a, x); b = min(b, y); c = max(c, x); d = max(d, y); } }); const s = min((w - (nar ? 46 : 120)) / (c - a), (H - (nar ? 26 : 50)) / (d - b), nar ? 3 : 4.9); return [(a + c) / 2, (b + d) / 2, s]; }
+  function frame(L, cam){ let a = 1e9, b = 1e9, c = -1e9, d = -1e9; L.forEach((q) => { for (let i = 0; i < 8; i++){ const [x, y] = cam.p(q.b[i & 1 ? 3 : 0], q.b[i & 2 ? 4 : 1], q.b[i & 4 ? 5 : 2]); a = min(a, x); b = min(b, y); c = max(c, x); d = max(d, y); } }); const s = min((w - (nar ? 58 : 120)) / (c - a), (H - (nar ? 26 : 50)) / (d - b), nar ? 3 : 4.9); return [(a + c) / 2, (b + d) / 2, s]; }
   const state = (k, go, bk) => ({ L:place(Object.assign(Object(k), { go, bk })), k });
   function draw(L, k, cam, fr, busy){
     const [cx, cy, s] = fr, T = order(L, cam.v), cls = (q) => q.k === 8 ? 'hon' : q.k < k ? 'zumi' : q.k === k ? (busy ? 'ima busy' : 'ima') : 'ato'; let g = '', nm = '';
@@ -274,7 +274,7 @@ function tana(S){
   paint(); still();
 }
 IT.tana = XS.item({ cls:'mx-x-read-tana', name:'tana', en:'x', tags:['仮'], desc:'仮', html:tanaHTML, build:tana,
-  steps:['frame','type','color','art','move','done'].map((id) => ({ id, now:'仮', ask:'仮。仮。', facts:[['仮', '仮']] })), fixes:[], prompt:'仮' });
+  steps:['frame','type','color','art','move','done'].map((id) => ({ id, now:'仮', ask:'仮。仮。', facts:[['仮', '仮']], tries:id === 'done' ? [['check', (S) => S.check()]] : [] })), fixes:[], prompt:'仮' });
 
 /* ---------- 発表 ---------- 図は、いつも同じ12本の棒。1枚ごとに並びかわって、バス停・時計・板・お金の図になる */
 const JIKU = [30, 50, 50, 60, 70, 40];   // 1枚ごとの秒。合わせて300秒
@@ -282,7 +282,7 @@ const MAI = [   // 数, 単位, 短い文, 1本の意味, 話す言葉
   ['12', 'か所', 'この町の、バス停。', '1本＝1か所', 'みなと町には、バス停が12か所あります。みなさんが朝、通ってきた道にもありました。'],
   ['3', 'か所', '座って待てるのは、これだけ。', '1本＝1か所', 'そのうち、ベンチがあるのは3か所だけです。残りの9か所では、雨の日も、荷物があっても、立って待ちます。'],
   ['12', '分', '1回に待つ、平均の長さ。', '1本＝1分', '待つ時間を30日はかりました。平均で12分です。短いようですが、足の悪い人には長い時間です。'],
-  ['12', '本', '板がこれだけあれば、1台できる。', '1本＝板1本', 'ベンチは、自分たちで作れます。1台に使う板は12本。切って、みがいて、ねじで止める。半日でできました。'],
+  ['12', '本', 'これだけで、1台できる。', '1本＝板1本', 'ベンチは、自分たちで作れます。1台に使う板は12本。切って、みがいて、ねじで止める。半日でできました。'],
   ['36', '万円', '足りない、9台分のお金。', '1枚＝3万円', '1台が4万円、9台で36万円です。24万円は町の補助を使えます。残りの12万円を、みなさんにお願いします。'],
   ['12', 'か所', 'ぜんぶ、座って待てる町へ。', '1本＝1か所', '10月2日の土曜日、朝9時から、中央公園で作ります。道具はあります。手だけ持って、来てください。'],
 ];
@@ -292,7 +292,7 @@ const happyoHTML = `
   <section class="mai" data-box aria-label="見せている画面">
     <div class="e" data-pic="12本の棒の図"></div>
     <p class="kazu"><output class="su">12</output><output class="ta">か所</output></p>
-    <p class="mi"><output></output></p><p class="ip"><output></output></p>
+    <div class="mi"><p><output></output></p><p class="ip"><output></output></p></div>
   </section>
   <div class="obi" data-box><ol aria-label="6枚の時間">${JIKU.map((s, i) => `<li style="--s:${s}"><button type="button" value="${i}" aria-label="${i + 1}枚目、${s}秒"><i></i><b>${i + 1}</b><small>${s}秒</small></button></li>`).join('')}</ol></div>
   <section class="te" data-box>
@@ -320,7 +320,7 @@ function happyo(S){
   const { $, $$, w, nar, data } = S, D = Object.assign(data, { i:data.i || 0, sec:data.sec || 0, use:data.use || [0, 0, 0, 0, 0, 0] });
   const e = $('.e'), CO = ['#17151a', '#8a0f4c'], Z = narabi(nar), NARABI = Z.n, N = Z.nedan;
   e.innerHTML = `<svg viewBox="0 0 ${nar ? '320 340' : '800 440'}" preserveAspectRatio="xMidYMid slice" role="img"><path class="michi" d="${Z.michi}"/>${Array.from({ length:12 }, () => '<rect/>').join('')}<g class="nedan"><text x="${N[0]}" y="${N[1]}" text-anchor="${N[2]}">町の補助 24万円</text><text x="${N[3]}" y="${N[4]}" text-anchor="${N[5]}">みなさんから 12万円</text></g></svg>`;
-  const R = [...e.querySelectorAll('rect')], mi = e.querySelector('.michi'), ne = e.querySelector('.nedan'); let now = NARABI[D.i].map((q) => [...q]), stop = null;
+  const R = [...e.querySelectorAll('rect')], mi = e.querySelector('.michi'), ne = e.querySelector('.nedan'), moji = [$('.kazu'), $('.mi')]; let now = NARABI[D.i].map((q) => [...q]), stop = null;
   const mix = (a, b, k) => { const h = (c) => [1, 3, 5].map((i) => parseInt(CO[c].slice(i, i + 2), 16)); const p = h(a), q = h(b); return `rgb(${p.map((v, i) => round(lerp(v, q[i], k))).join(' ')})`; };
   const set = (r, q, c) => { r.setAttribute('x', (-q[2] / 2).toFixed(2)); r.setAttribute('y', (-q[3] / 2).toFixed(2)); r.setAttribute('width', max(0, q[2]).toFixed(2)); r.setAttribute('height', max(0, q[3]).toFixed(2)); r.setAttribute('transform', `translate(${P(q[0], q[1])}) rotate(${q[4].toFixed(1)})`); r.setAttribute('fill', c); };
   const road = (i) => i === 0 || i === 1 || i === 5 ? 1 : 0;
@@ -328,11 +328,12 @@ function happyo(S){
   function go(to){
     if (stop) stop(); const a = now.map((q) => [...q]), b = NARABI[to], r0 = +mi.style.opacity || 0, d0 = +ne.style.opacity || 0, all = .75 + 11 * .045;
     stop = S.tween(all, (k) => { const t = k * all; R.forEach((r, i) => { const u = MX.ease.inOutCubic(clamp((t - i * .045) / .75)), p = a[i], q = b[i]; let d = (q[4] - p[4]) % 180; if (d > 90) d -= 180; if (d < -90) d += 180;
-      const n = [lerp(p[0], q[0], u), lerp(p[1], q[1], u) - sin(u * PI) * (nar ? 12 : 30), lerp(p[2], q[2], u), lerp(p[3], q[3], u), p[4] + d * u, u < .5 ? p[5] : q[5]]; now[i] = n; set(r, n, mix(p[5], q[5], u)); }); mi.style.opacity = lerp(r0, road(to), k); ne.style.opacity = lerp(d0, to === 4 ? 1 : 0, k); }, MX.ease.linear);
+      const n = [lerp(p[0], q[0], u), lerp(p[1], q[1], u) - sin(u * PI) * (nar ? 12 : 30), lerp(p[2], q[2], u), lerp(p[3], q[3], u), p[4] + d * u, u < .5 ? p[5] : q[5]]; now[i] = n; set(r, n, mix(p[5], q[5], u)); }); mi.style.opacity = lerp(r0, road(to), k); ne.style.opacity = lerp(d0, to === 4 ? 1 : 0, k); moji.forEach((m) => { m.style.opacity = clamp((t - .65) / .3); }); }   // 文字は、棒がどいてから出る
+     , MX.ease.linear);
   }
   const chi = () => { const plan = JIKU.slice(0, D.i).reduce((x, y) => x + y, 0), d = D.sec - plan - JIKU[D.i]; return d; };
   function clock(){
-    const i = D.i, l = JIKU[i] - D.use[i], z = 300 - D.sec, late = chi(); $('.n1').textContent = (l < 0 ? '−' : '') + bun(abs(Math.ceil(l - .001))); $('.n2').textContent = (z < 0 ? '−' : '') + bun(abs(Math.ceil(z - .001)));
+    const i = D.i, l = JIKU[i] - D.use[i], z = 300 - D.sec, late = chi(); $('.n1').classList.toggle('koe', l < -.001); $('.n1').textContent = (l < 0 ? '−' : '') + bun(abs(Math.ceil(l - .001))); $('.n2').textContent = (z < 0 ? '−' : '') + bun(abs(Math.ceil(z - .001)));
     $$('.obi i').forEach((b, k) => { b.style.transform = `scaleX(${clamp(D.use[k] / JIKU[k]).toFixed(4)})`; b.parentNode.classList.toggle('koe', D.use[k] > JIKU[k] + .5); });
     const c = $('.chi'); c.classList.toggle('oso', late > .5); c.firstChild.textContent = !D.on && !D.sec ? '押すと、時計が動きます' : !D.on ? '時計は、止まっています' : late > .5 ? `${Math.ceil(late)}秒おくれ。次へ進む` : '時間どおり';
   }
@@ -347,7 +348,7 @@ function happyo(S){
   let last = Date.now(); const run = () => { const t = Date.now(), d = (t - last) / 1000; last = t; if (!D.on) return; D.sec += d; D.use[D.i] += d; clock(); };
   const tm = setInterval(run, 200); S.offs.push(() => clearInterval(tm));
   function end(){
-    run(); D.on = false; const s = D.sec, sa = round(300 - s), k = $('.kekka'); k.innerHTML = `<h5>${bun(s)}で、話し終えました</h5><p>${sa >= 0 ? `5分に、${sa}秒のこしました。` : `5分を、${-sa}秒こえました。`}</p><ol>${JIKU.map((p, i) => `<li><b>${i + 1}</b><span class="yo" style="--w:${p}"><i style="--w:${min(100, D.use[i])}"></i></span><span>${round(D.use[i])}秒<small>／${p}秒</small></span></li>`).join('')}</ol><button type="button" class="mou">もう一度、練習する</button>`;
+    run(); D.on = false; const s = D.sec, sa = round(300 - s), k = $('.kekka'); k.innerHTML = `<h5>${bun(s)}で、話し終えました</h5><p>${sa >= 0 ? `5分まで、あと${sa}秒でした。` : `5分を、${-sa}秒こえました。`}</p><ol>${JIKU.map((p, i) => `<li><b>${i + 1}</b><span class="yo" style="--w:${p}"><i style="--w:${min(100, D.use[i])}"></i></span><span>${round(D.use[i])}秒<small>／${p}秒</small></span></li>`).join('')}</ol><button type="button" class="mou">もう一度、練習する</button>`;
     k.hidden = false; S.root.classList.add('owari'); k.querySelector('.mou').addEventListener('click', reset); k.focus({ preventScroll:true }); S.say(`${bun(s)}で、話し終えました`);
   }
   function reset(){ Object.assign(D, { i:0, sec:0, use:[0, 0, 0, 0, 0, 0], on:false }); $('.kekka').hidden = true; S.root.classList.remove('owari'); paint(); go(0); $('.tsugi').focus({ preventScroll:true }); }
@@ -362,7 +363,7 @@ function happyo(S){
   mi.style.opacity = road(D.i); ne.style.opacity = D.i === 4 ? 1 : 0; now.forEach((q, i) => set(R[i], q, CO[q[5]])); paint();
 }
 IT.happyo = XS.item({ cls:'mx-x-read-happyo', name:'happyo', en:'x', tags:['仮'], desc:'仮', html:happyoHTML, build:happyo,
-  steps:['frame','type','color','art','move','done'].map((id) => ({ id, now:'仮', ask:'仮。仮。', facts:[['仮', '仮']] })), fixes:[], prompt:'仮' });
+  steps:['frame','type','color','art','move','done'].map((id) => ({ id, now:'仮', ask:'仮。仮。', facts:[['仮', '仮']], at:id === 'move' ? '.e' : undefined, tries:id === 'move' ? [['もう一度動かす', (S) => S.morph(1, 2)], ['立つ', (S) => S.morph(2, 3)], ['次', (S) => S.morph(3, 4)]] : id === 'done' ? [['late', (S) => S.late()], ['end', (S) => S.end()]] : [] })), fixes:[], prompt:'仮' });
 
 const pick = (...k) => k.filter((x) => IT[x]).map((x) => IT[x]);
 TABS.push(XS.tab({ id:'read', label:'読み物と資料', icon:'¶',
