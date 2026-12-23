@@ -23,10 +23,10 @@ ${IGN}
 float getShadow(sampler2D m, vec2 ms, float inten, float bias, float rad, vec4 c){ c.xyz /= c.w; if (c.x < 0. || c.x > 1. || c.y < 0. || c.y > 1. || c.z > 1.) return 1.;
   vec3 dx = dFdx(c.xyz), dy = dFdy(c.xyz); float det = dx.x * dy.y - dx.y * dy.x; vec2 g = abs(det) < 1e-12 ? vec2(0.) : vec2(dy.y * dx.z - dx.y * dy.z, dx.x * dy.z - dy.x * dx.z) / det; g = clamp(g, -3., 3.);
   float a = ign(gl_FragCoord.xy) * 6.2832, zs = 0., n = 0., R = clamp(rad * .55, 2. / ms.x, .09), tx = 1.2 / ms.x;
-  for (int i = 0; i < 14; i++){ float r = sqrt((float(i) + .5) / 14.), t = float(i) * 2.39996 + a; vec2 o = vec2(cos(t), sin(t)) * r * R; float z = unpackRGBAToDepth(texture2D(m, c.xy + o)); if (z < c.z + bias + min(0., dot(g, o)) - abs(dot(g, o)) * .15){ zs += z; n += 1.; } }
-  if (n < .5) return 1.; if (n > 13.5) return 1. - inten; float w = clamp(rad * (c.z - zs / n) / max(zs / n, .05) * 1.0, tx, R), s = 0.;
-  for (int i = 0; i < 20; i++){ float r = sqrt((float(i) + .5) / 20.), t = float(i) * 2.39996 + a; vec2 o = vec2(cos(t), sin(t)) * r * w; s += step(c.z + bias + min(0., dot(g, o)) - abs(dot(g, o)) * .1, unpackRGBAToDepth(texture2D(m, c.xy + o))); }
-  return mix(1., s / 20., inten); }
+  for (int i = 0; i < 11; i++){ float r = sqrt((float(i) + .5) / 11.), t = float(i) * 2.39996 + a; vec2 o = vec2(cos(t), sin(t)) * r * R; float z = unpackRGBAToDepth(texture2D(m, c.xy + o)); if (z < c.z + bias + min(0., dot(g, o)) - abs(dot(g, o)) * .15){ zs += z; n += 1.; } }
+  if (n < .5) return 1.; if (n > 10.5) return 1. - inten; float w = clamp(rad * (c.z - zs / n) / max(zs / n, .05) * 1.0, tx, R), s = 0.;
+  for (int i = 0; i < 16; i++){ float r = sqrt((float(i) + .5) / 16.), t = float(i) * 2.39996 + a; vec2 o = vec2(cos(t), sin(t)) * r * w; s += step(c.z + bias + min(0., dot(g, o)) - abs(dot(g, o)) * .1, unpackRGBAToDepth(texture2D(m, c.xy + o))); }
+  return mix(1., s / 16., inten); }
 #endif
 `;
 const BUMP = 'vec3 bumpN(vec3 n, float h){ vec3 p = -vViewPosition, sx = dFdx(p), sy = dFdy(p), r1 = cross(sy, n), r2 = cross(n, sx); float d = dot(sx, r1); vec3 g = sign(d) * (dFdx(h) * r1 + dFdy(h) * r2); return normalize(abs(d) * n - g); }';
@@ -62,7 +62,7 @@ const studio = (S, o) => { const { T, G } = S, r = G.r, W = new T.Scene(), nar =
     vec3 smp(vec2 u){ return min(texture2D(tC, u).rgb, vec3(24.)); }
     vec3 neutral(vec3 c){ float x = min(c.r, min(c.g, c.b)), o = x < .08 ? x - 6.25 * x * x : .04; c -= o; float p = max(c.r, max(c.g, c.b)); if (p < .76) return c; float d = .24, np = 1. - d * d / (p + d - .76); c *= np / p; float g = 1. - 1. / (.15 * (p - np) + 1.); return mix(c, vec3(np), g); }
     void main(){ float z0 = lin(v), c0 = abs(coc(z0)); vec3 c = smp(v); float tot = 1.;
-      if (ap > 0.){ float rad = 1., an = ign(gl_FragCoord.xy) * 6.2832, st = max(.8, mb * mb / 100.); for (int i = 0; i < 80; i++){ if (rad > mb) break; vec2 u = v + vec2(cos(an), sin(an)) * rad * px; float z = lin(u), k = abs(coc(z)); if (z > z0) k = min(k, c0 * 2.); float w = smoothstep(rad - .5 - st * .3, rad + .5 + st * .2, k); c += mix(c / tot, smp(u), w); tot += 1.; an += 2.39996; rad += st / rad; } c /= tot; }
+      if (ap > 0.){ float rad = 1., an = ign(gl_FragCoord.xy) * 6.2832, st = max(.8, mb * mb / 84.); for (int i = 0; i < 68; i++){ if (rad > mb) break; vec2 u = v + vec2(cos(an), sin(an)) * rad * px; float z = lin(u), k = abs(coc(z)); if (z > z0) k = min(k, c0 * 2.); float w = smoothstep(rad - .5 - st * .3, rad + .5 + st * .2, k); c += mix(c / tot, smp(u), w); tot += 1.; an += 2.39996; rad += st / rad; } c /= tot; }
       float a = 0.; vec2 e = px * 2.; for (int i = -1; i < 3; i++) for (int j = -1; j < 3; j++) a += texture2D(tA, v + (vec2(i, j) - .5) * e + px * .5).x; a /= 16.; a = mix(a, 1., smoothstep(1.5, 4., max(c.r, max(c.g, c.b))) * .7 + min(.6, c0 / mb * .6)); c *= a;
       vec3 g = vec3(0.); for (int i = 0; i < 6; i++){ float t = float(i) * 1.0472; vec2 d = vec2(cos(t), sin(t)); g += max(textureLod(tC, v + d * px * 9., 3.).rgb - .9, 0.) * .6 + max(textureLod(tC, v + d * px * 26., 4.5).rgb - .9, 0.) * .4; } c += g / 6. * gl * 4.;
       vec2 q = v - .5; c *= ex * (1. - vig * smoothstep(.15, .95, dot(q, q) * 2.4)); c = mix(vec3(dot(c, vec3(.2126, .7152, .0722))), c, sat); c = neutral(max(c, 0.));
@@ -70,10 +70,10 @@ const studio = (S, o) => { const { T, G } = S, r = G.r, W = new T.Scene(), nar =
   S.offs.push(() => { rt.dispose(); rt.depthTexture.dispose(); at.dispose(); aoM.dispose(); L.dispose(); W.traverse(x => { if (x.isInstancedMesh) x.dispose(); if (x.geometry) x.geometry.dispose(); [].concat(x.material || []).forEach(m => m.dispose()); }); });
   // 指・マウスで横に引くと回り、放すと元の向きへもどる
   const dr = { yaw:0, pit:0, vy:0, on:false }, DR = C.drag ?? 40; if (DR){ S.box.classList.add('mx-d-product-grab'); let lx = 0, ly = 0; S.box.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; dr.on = true; lx = e.clientX; ly = e.clientY; }); S.box.addEventListener('pointermove', e => { if (!dr.on) return; dr.yaw = clamp(dr.yaw + (e.clientX - lx) * .4, -DR, DR); dr.pit = clamp(dr.pit + (e.clientY - ly) * .15, -8, 14); lx = e.clientX; ly = e.clientY; }); const up = () => { dr.on = false; }; addEventListener('pointerup', up); addEventListener('pointercancel', up); S.offs.push(() => { removeEventListener('pointerup', up); removeEventListener('pointercancel', up); }); }
-  const v0 = new T.Vector3(), sp = new T.Spherical();
+  const v0 = new T.Vector3(), sp = new T.Spherical(), fs = nar ? max(1, .595 / S.asp) : 1; // とても細い画面では、横の写る広さが変わらないように画角を広げる
   const R = { W, L, cam, pos, tgt, U, nar, dr, C, fov:C.fov, focus:null, roll:0,
     add(g, m, p, sh = true){ const x = new T.Mesh(g, m); x.castShadow = sh; x.receiveShadow = true; (p || W).add(x); return x; }, group(p){ const g = new T.Group(); (p || W).add(g); return g; },
-    render(dt){ if (!dr.on){ dr.yaw = damp(dr.yaw, 0, 2.2, dt); dr.pit = damp(dr.pit, 0, 2.2, dt); } cam.fov = R.fov; cam.updateProjectionMatrix(); v0.copy(pos).sub(tgt); sp.setFromVector3(v0); sp.theta -= dr.yaw * D2R; sp.phi = clamp(sp.phi - dr.pit * D2R, .05, PI / 2 + (C.low ?? -.02)); cam.position.copy(tgt).add(v0.setFromSpherical(sp)); cam.up.set(sin(R.roll), cos(R.roll), 0); cam.lookAt(tgt); cam.updateMatrixWorld();
+    render(dt){ if (!dr.on){ dr.yaw = damp(dr.yaw, 0, 2.2, dt); dr.pit = damp(dr.pit, 0, 2.2, dt); } cam.fov = fs === 1 ? R.fov : 2 * Math.atan(Math.tan(R.fov * D2R / 2) * fs) / D2R; cam.updateProjectionMatrix(); v0.copy(pos).sub(tgt); sp.setFromVector3(v0); sp.theta -= dr.yaw * D2R; sp.phi = clamp(sp.phi - dr.pit * D2R, .05, PI / 2 + (C.low ?? -.02)); cam.position.copy(tgt).add(v0.setFromSpherical(sp)); cam.up.set(sin(R.roll), cos(R.roll), 0); cam.lookAt(tgt); cam.updateMatrixWorld();
       const tn = Math.tan(cam.fov * D2R / 2); U.cam.value.set(cam.near, cam.far, tn * cam.aspect, tn); v0.copy(R.focus || tgt).applyMatrix4(cam.matrixWorldInverse); U.foc.value = -v0.z;
       const tm = r.toneMapping; r.toneMapping = T.NoToneMapping; r.setScissorTest(false); r.setClearColor(o.clear ?? 0, 1); r.setRenderTarget(rt); r.clear(); r.render(W, cam); r.setRenderTarget(at); r.render(aoS, cam); r.setRenderTarget(null); r.toneMapping = tm; } };
   return R; };
@@ -303,7 +303,7 @@ items.push({ name:'急須：細い1本の線で注ぎ、最後の一滴で終わ
   desc:'朝の窓の光の中で、朱色の急須がお茶を注ぎます。<b>残りの量と、急須のかたむきから、線の太さが決まる</b>ので、はじめは1本の線、やがて糸になり、最後はしずくに変わります。しずくの所でカメラが寄り、間があくほど静かになって、最後の一滴の輪だけが器の中に残ります。茶器・調味料・飲み物など、使う時間の気持ちよさを伝える商品の手本です。',
   init:(el) => MX.view3(el, (S) => {
     const { T } = S, nar = S.w < 600, env = room(S, '#8d9797', '#2a211b', [[-9, 4.5, -2, 6, 9, '#eaf2ff', 7, .5], [6, 6, -9, 6, 4, '#ffe9cc', 2.2, .7], [8, 1, 5, 3, 7, '#40342a', 1.2, .5], [0, 10, 2, 5, 4, '#dfe9f2', 1.6, .8]]);
-    const R = studio(S, { fov:26, far:160, pos:[-3.5, 15.5, 37], tgt:[-.6, 8.1, 0], nar:{ fov:36, pos:[-4.5, 17, 44], tgt:[-3.9, 8, 0] }, env, envK:1.05, key:{ at:[-16, 15, 3], to:[0, 3, 0], color:'#fff6e8', k:4.4, soft:.55, box:15, bias:.001, nb:.02 }, ap:13, maxB:11, ao:[1.1, 1.15], exp:.95, vig:.42, glow:.06, drag:26 });
+    const R = studio(S, { fov:26, far:160, pos:[-3.5, 15.5, 37], tgt:[-.6, 8.1, 0], nar:{ fov:36, pos:[-4.5, 17, 44], tgt:[-4.5, 8, 0] }, env, envK:1.05, key:{ at:[-16, 15, 3], to:[0, 3, 0], color:'#fff6e8', k:4.4, soft:.55, box:15, bias:.001, nb:.02 }, ap:13, maxB:11, ao:[1.1, 1.15], exp:.95, vig:.42, glow:.06, drag:26 });
     // 台：古い板。壁：藍色の土壁。左の窓の光が、斜めに落ちる
     const wood = skin(S, { color:'#6b4a33', roughness:.55, clearcoat:.25, clearcoatRoughness:.35 }, { color:'vec2 q = vec2(vW.x * .06, vW.z * 1.1); float g = fb2(vec2(q.x * 3. + fb2(q * vec2(1., .6)) * 1.4, q.y * 1.7)); float pl = floor((vW.z + 40.) / 7.5); float ln = smoothstep(.06, .0, abs(fract((vW.z + 40.) / 7.5) - .0) * 7.5) ; diffuseColor.rgb = mix(vec3(.050, .028, .018), vec3(.21, .115, .062), smoothstep(.25, .75, g)) * (.8 + .35 * h2(vec2(pl, 3.))); float fine = n2(vec2(vW.x * .7, vW.z * 26.)); diffuseColor.rgb *= .78 + .4 * fine; diffuseColor.rgb *= 1. - .8 * ln;', rough:'float fine = n2(vec2(vW.x * .7, vW.z * 26.)); roughnessFactor = .42 + .3 * fine;', normal:'normal = bumpN(normal, n2(vec2(vW.x * .7, vW.z * 16.)) * .03);' });
     { const m = R.add(new T.PlaneGeometry(200, 60), wood, null, false); m.rotation.x = -PI / 2; m.position.z = 4; }
@@ -581,7 +581,7 @@ vec2 e = smoothstep(1. + b, 1. - b, abs(p));       // 窓の明るさ = e.x * e.
     const { T } = S, nar = S.w < 600, V = (x, y, z = 0) => new T.Vector3(x, y, z), env = room(S, '#aab4b8', '#5b6266', [[-9, 7, 5, 7, 9, '#eef5ff', 2.2, .8], [9, 3, -4, 2, 9, '#ffffff', 3, .6], [0, 10, -4, 8, 4, '#dfe8ec', 1.6, .8], [6, 0, 8, 5, 8, '#2c2f31', 1, .5]]);
     const R = studio(S, { fov:17, pos:[-6, 24, 62], tgt:[1.6, 4.0, 0], nar:{ fov:26, pos:[-6, 28, 62], tgt:[.4, 4.4, 0] }, env, envK:.9, key:{ at:[-22, 26, 20], to:[2, 2, 0], color:'#fdf6ea', k:3.4, soft:.6, box:21, bias:.0012, nb:.03 }, ap:15, maxB:12, ao:[1.3, 1.15], exp:1.15, vig:.26, glow:.05, drag:26, far:260, near:6 });
     /* --- 台と壁：灰みの水色 --- */
-    const grey = (c, n) => skin(S, { color:c, roughness:.9 }, { color:'diffuseColor.rgb *= .96 + .08 * fb3(vW * .5);', normal:`normal = bumpN(normal, n3(vW * ${n}) * .012);` });
+    const grey = (c, n) => skin(S, { color:c, roughness:.9 }, { color:'diffuseColor.rgb *= .96 + .08 * n3(vW * .7);', normal:n === '9.' ? `normal = bumpN(normal, n3(vW * ${n}) * .012);` : '' });
     { const b = R.add(plate(T, shape(T, [[-9, -7.6], [30, -7.6], [30, 7.6], [-9, 7.6]]), 11, .22, 4), grey('#8d9ca3', '9.')); b.rotation.set(-PI / 2, 0, 0); b.position.y = -11; const f = R.add(new T.PlaneGeometry(400, 300), grey('#8696a0', '5.'), null, false); f.rotation.x = -PI / 2; f.position.y = -11; const w = R.add(new T.PlaneGeometry(500, 200), grey('#a3b0b6', '3.'), null, false); w.position.set(0, 60, -62); }
     const shoe = R.group(), YAW = .98; shoe.rotation.y = YAW; { shoe.position.set(-2.4, 0, 5.2); R.W.children.forEach(o => { if (o.isMesh && o.position.y === -11 && o.geometry.type === 'ExtrudeGeometry'){ o.rotation.set(-PI / 2, 0, YAW); o.position.x = -2.4; o.position.z = 5.2; } }); }
     /* --- 靴の表面 up(s, a)：s はつま先からの長さ、a は断面の向き（0＝右の底、.5＝上、1＝左の底） --- */
@@ -798,5 +798,14 @@ TABS.push({ id:'product', label:'物を見せる', icon:'◈',
   sections:[ { title:'物を見せる', layout:'cards lg', items } ] });
 const D = '2026年12月23日';
 VD.annotate(TABS, {
+  '口紅：底を回すと、同じ色の舞台にせり上がる': { source:[['口紅の容器の特許 US3438714A（Google Patents、英語）', 'https://patents.google.com/patent/US3438714A/en']], checked:D, verify:'回すと受け皿がらせんのみぞに押されて上がるしくみは、資料のとおりです。みぞの巻き数・大きさ・色は見本用に決めました。' },
+  '腕時計：1本の軸にそって、ほどけて組み上がる': { source:[['機械式時計（Wikipedia、英語）', 'https://en.wikipedia.org/wiki/Mechanical_watch']], checked:D, verify:'力が伝わる部品の順番は資料のとおりです。歯の数・置き方・部品の形は見本用に作った架空の時計で、このまま動く設計図ではありません。' },
+  '万年筆：押した分だけ割れ目が開き、線が太くなる': { source:[['ペン先（Wikipedia、英語）', 'https://en.wikipedia.org/wiki/Pen_nib'], ['万年筆のしくみ（Explain that Stuff、英語）', 'https://www.explainthatstuff.com/how-fountain-pens-work.html']], checked:D, verify:'押すと切り割りが開いて線が太くなること、インクが細いすき間を伝わることは資料のとおりです。開く幅は見やすいように大きめで、かわく速さは早回しです。' },
+  '急須：細い1本の線で注ぎ、最後の一滴で終わる': { source:[['埼玉県：お茶のおいしいいれ方', 'https://www.pref.saitama.lg.jp/b0914/ocyaire.html']], checked:D, verify:'ゆらさずに、最後の一滴まで注ぎきることは資料のとおりです。注ぐ量と、しずくの間の秒数は見本用です。しずくは、見やすいように本物よりゆっくり落とします。' },
+  'チョコレート：切った面から、キャラメルがゆっくり出る': { source:[['Callebaut：コーティングしたガナッシュのレシピ（英語）', 'https://www.callebaut.com/en/recipes/dark-chocolate-ganache-enrobed-bonbons/3437']], checked:D, verify:'固めた中身を四角く切り、チョコレートでうすくおおう作り方は資料のとおりです。3つの層の組み合わせと、キャラメルの垂れる速さは架空です。' },
+  '折りたたみ自転車：3つの手順で、長さがほぼ半分になる': { source:[['Tern：折りたたみ方の手順（英語）', 'https://www.ternbicycles.com/au/support/kb/200980/how-fold-tern-swoop-bike'], ['Dahon：折りたたみのしくみ（英語）', 'https://uk.dahon.com/blogs/news/how-folding-bike-mechanisms-work']], checked:D, verify:'サドル → 骨組み → ハンドルの順は資料のとおりです（本物は、留め金を外す・止める手順がもう少しあります）。自転車の形・長さ・ハンドルの軸の角度は、この見本のために決めました。実物は説明書に従ってください。' },
+  '革靴：布が通った所に、窓が映りはじめる': { source:[['ヤングマシン：革の鏡面みがきの手順', 'https://young-machine.com/creator/2024/09/17/573213/']], checked:D, verify:'ろうで細かいでこぼこを埋め、布でくり返しみがくと映りこむようになることは資料のとおりです。資料では指に巻いた布で円を描きます。見本は、動きが見えやすい帯の布に替え、時間も大きくちぢめました。' },
+  '冷えた缶：しずくがくっつき、重くなって走る': { source:[['すべり落ちるしずくの研究（arXiv 2509.12736、英語）', 'https://arxiv.org/html/2509.12736v1']], checked:D, verify:'論文では、半径1〜1.8mmほどでしずくがすべりだし、通り道の粒を集めて、ほとんどかわいた筋を残します。見本は見やすいように少し大きい1.9〜2.4mmにし、育つ速さは早回しです。' },
+  '香水びん：びんが止まっても、中の液はまだゆれる': { source:[['Sekonic：ガラスを撮る、白い線と黒い線の照明（英語）', 'https://sekonic.com/classroom/whiteline-and-blackline-lighting/']], checked:D, verify:'後ろを明るくし、左右に黒い板を置くとガラスのふちが黒い線になることは資料のとおりです。液のゆれは、ばね1つで近づけた簡単な計算です。床にのびる琥珀色の光は、計算ではなく模様で描いています。' },
 });
 })();
