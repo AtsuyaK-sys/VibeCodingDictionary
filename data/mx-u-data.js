@@ -658,7 +658,7 @@ IT.day = { name:'昼の長さのつぼ：北へ行くほど、胴がふくらむ
     S.chk = { '1時間の画素':k, 東京:[hrs(35.66, SU), hrs(35.66, WI)], 東京の幅:[hrs(35.66, SU) * k, hrs(35.66, WI) * k], シンガポール:[hrs(1.3, SU), hrs(1.3, WI)], レイキャビク:[hrs(64.1, SU), hrs(64.1, WI)] };
     const glow = sheet(256, 1, 1, (c) => { const q = c.createLinearGradient(0, 0, 256, 0); [[0, '#a86a35'], [.12, '#e2ac58'], [.34, '#ffe9a0'], [.46, '#fff8dc'], [.62, '#ffe08a'], [.88, '#d3944a'], [1, '#8f5530']].forEach(([a, b]) => q.addColorStop(a, b)); c.fillStyle = q; c.fillRect(0, 0, 256, 1); });
     const back = sheet(w, h, dpr, (c) => { c.fillStyle = C.bg; c.fillRect(0, 0, w, h); const q = c.createRadialGradient(cx, y0 + rh * 34, 20, cx, y0 + rh * 34, W * .62); q.addColorStop(0, 'rgba(255,190,110,.26)'); q.addColorStop(1, 'rgba(255,190,110,0)'); c.fillStyle = q; c.fillRect(0, 0, w, h); });
-    const ci = $('.ci'), no = $('.no'), oo = $$('.o'), OL = [1.3, 35.7].map(l => Array.from({ length:N }, (_, i) => hrs(l, i * 5 + 2) * k / 2)); if (!nar){ oo[0].style.left = cx + OL[0][0] + 8 + 'px'; } oo[0].style.top = (nar ? y0 - 18 : y0 - 3) + 'px'; oo[1].style.top = y0 + 1 + 'px';
+    const ci = $('.ci'), no = $('.no'), oo = $$('.o'), OL = [1.3, 35.7].map(l => Array.from({ length:N }, (_, i) => hrs(l, i * 5 + 2) * k / 2)); if (!nar){ oo[0].style.left = cx + OL[0][0] + 8 + 'px'; } oo[0].style.top = (nar ? y0 - 18 : y0 - 3) + 'px'; oo[1].style.top = y0 + (nar ? 5 : 1) + 'px'; if (nar) oo[1].style.left = cx + OL[0][2] + 15 + 'px';   // スマホの「東京」は、輪郭の外の空きに置き、細い線で実線とつなぐ
     const sl = $('input'), out = $('output'), su = $('.su'), wi = $('.wi'), mo = $$('.mo span'), bt = $$('button'), city = [['シンガポール', 1.3], ['東京', 35.7], ['レイキャビク', 64.1]];
     const hm = (v) => { const m = round(v * 60); return `${floor(m / 60)}時間${String(m % 60).padStart(2, '0')}分`; };
     const isT = (l) => abs(l - 35.7) < .06, sol = (l) => isT(l) ? [875 / 60, 585 / 60] : [hrs(l, SU), hrs(l, WI)];   // 東京の2日だけは、国立天文台の表の値を出す
@@ -677,7 +677,7 @@ IT.day = { name:'昼の長さのつぼ：北へ行くほど、胴がふくらむ
       g.globalAlpha = 1; g.fillStyle = '#fff6d6'; g.fillRect(cx - W / 2, y1 + 1, W, 2); g.fillRect(cx - W / 2, y1 - 5, 1.5, 12); g.fillRect(cx + W / 2 - 1.5, y1 - 5, 1.5, 12);
       const o = pr(t, 1.9, .4), a = hrs(lat, SU), b = hrs(lat, WI), [sa, sb] = sol(lat); show(su, o); show(wi, o); mo.forEach(e => show(e, o)); say(su.lastChild, hm(sa)); say(wi.lastChild, hm(sb));
       /* 通ってきた都市の輪郭。つぼの上では濃い線、外では明るい線。シンガポールは破線、東京は実線 */
-      const neck = hrs(lat, 2) * k / 2; for (let q = 0; q < 2; q++){ const v = sm([2.5, 37.5][q], [8, 44][q], lat), O = OL[q]; if (v > 0){ g.lineWidth = nar ? 1.2 : 1.6; g.setLineDash(q ? [] : [6, 4]); for (const inn of [1, 0]){ g.globalAlpha = v * (inn ? .8 : .9); g.strokeStyle = inn ? '#5a2c14' : '#ffe9a0'; g.beginPath(); for (const s of [-1, 1]){ let on = false; for (let i = 0; i < N; i++){ const x = cx + s * O[i], y = y0 + (i + .5) * rh; if ((hrs(lat, i * 5 + 2) * k / 2 > O[i]) === !!inn){ on ? g.lineTo(x, y) : g.moveTo(x, y); on = true; } else on = false; } } g.stroke(); } g.setLineDash([]); g.globalAlpha = 1; } show(oo[q], q ? v * +(O[0] - neck > (nar ? 20 : 34)) : v); if (q && !0) oo[1].style.left = cx + (neck + O[0]) / 2 + 'px'; }
+      const neck = hrs(lat, 2) * k / 2; for (let q = 0; q < 2; q++){ const v = sm([2.5, 37.5][q], [8, 44][q], lat), O = OL[q]; if (v > 0){ g.lineWidth = nar ? 1.2 : 1.6; g.setLineDash(q ? [] : [6, 4]); for (const inn of [1, 0]){ g.globalAlpha = v * (inn ? .8 : .9); g.strokeStyle = inn ? '#5a2c14' : '#ffe9a0'; g.beginPath(); for (const s of [-1, 1]){ let on = false; for (let i = 0; i < N; i++){ const x = cx + s * O[i], y = y0 + (i + .5) * rh; if ((hrs(lat, i * 5 + 2) * k / 2 > O[i]) === !!inn){ on ? g.lineTo(x, y) : g.moveTo(x, y); on = true; } else on = false; } } g.stroke(); } g.setLineDash([]); g.globalAlpha = 1; } show(oo[q], q ? v * +(O[0] - neck > (nar ? 20 : 34)) : v); if (q && !nar) oo[1].style.left = cx + (neck + O[0]) / 2 + 'px'; if (q && nar && v){ const y = y0 + 13; g.globalAlpha = v * +(O[0] - neck > 20); g.fillStyle = '#ffe9a0'; g.fillRect(cx + O[2] + 1, y, OL[0][2] + 11 - O[2], 1); g.globalAlpha = 1; } }
       show(ci, o); show(no, goal != null || S.rm ? 1 : pr(t, 5.6, .4));
       if (o && !nar){ g.globalAlpha = o; g.strokeStyle = C.y; g.lineWidth = 1; g.beginPath(); g.moveTo(36, row(SU)); g.lineTo(cx - a * k / 2 - 4, row(SU)); g.moveTo(w - 36, row(WI)); g.lineTo(cx + b * k / 2 + 4, row(WI)); g.stroke(); g.globalAlpha = 1; }
     }; label();
@@ -699,7 +699,7 @@ Object.assign(IT.day, {
  2) 2.6〜4秒：東京（35.7度）へ。胴がゆっくりふくらむ。
  3) 5.4〜7秒：レイキャビク（64.1度）へ。大きく張ったつぼになって止まる。シンガポールの輪郭を破線、東京の輪郭を実線で重ねて残し、名前を付ける。左上に今の都市名を30pxで、右上に「北へ行くほど、胴がふくらむ。」と書く。
 ・下に緯度のつまみ（input type="range"、0〜66度）と、3つの都市のボタン。ボタンは、つまみのその緯度の場所の真下に置く。
-・スマホ：題は2行、夏至と冬至の時間はつぼの下に左右で置く。
+・スマホ：つまみは左右を22pxずつ内側へ寄せ、都市のボタンの真ん中が、つまみの真下に来るようにする。輪郭の「東京」は、つぼの右の空きに書き、細い線で輪郭とつなぐ。題は2行、夏至と冬至の時間はつぼの下に左右で置く。
 ・動きを減らす設定では、レイキャビクの形を出し、つまみではすぐに形をかえる。
 ・入れない物：折れ線グラフ、太陽の絵、地球儀。`,
   code:`function daylight(lat, dec){                         // 緯度と、その日の太陽の傾き（ラジアン）
