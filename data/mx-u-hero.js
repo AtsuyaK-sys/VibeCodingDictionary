@@ -742,6 +742,78 @@ vec3 c = mix(mustard, black, ink);
 c *= mix(.50, .10, depth) + mix(.50, .90, depth) * pow(.5 + .5 * z, 1.15);` });
 NOTE.curtain = { verify:'劇場と公演の名前・日付・料金は架空です。幕のひだと灯りは、それらしく見えるように決めた値で、布の動きを正しく計算した物ではありません。' };
 
+/* ---------- 港の時刻表 ---------- 次の便の行だけが大きい。船が出ると、その行がしずみ、次の行がのび上がる */
+IT.port = { name:'港の時刻表：船が出ると、次の便の行がのび上がる', en:'The Next Ferry', h:540, wide:true, tags:['時刻表', '数字', '行の高さ', '選べる'],
+  init:(el) => { const RW = [['10:40', '蔦島 南港', 'かもめ丸', 42, 3], ['11:25', '蔦島 南港', 'しらなみ', 42, 58], ['13:10', '小鷺島', 'かもめ丸', 65, 71], ['15:45', '蔦島 北港', 'しらなみ', 50, 64], ['17:30', '蔦島 南港', 'かもめ丸', 42, 80]], id = 'mxport' + Math.random().toString(36).slice(2, 7);
+    return hero(el, 'port', 5, `
+    <h3 class="sr-only">さざなみ汽船の時刻表</h3>
+    <div class="hd"><p>さざなみ汽船</p><p class="ck"><span class="sr-only">いまの時刻 </span><b></b></p></div>
+    <div role="radiogroup" aria-label="乗る便">${RW.map((r, i) => `<label class="rw"><input type="radio" name="${id}" value="${i}" ${i ? '' : 'checked'}><span class="sr-only">${r[0]}発</span><span class="ds">${r[1]}</span><span class="st">残り${r[4]}席</span></label>`).join('')}</div>
+    <div class="dt"><p class="to"></p><p class="nf"></p><button type="button" aria-pressed="false">この便に乗る</button></div>`, (S) => {
+    const { w, h, nar, $, $$ } = S, C = { red:'#ee4b2b', wh:'#fff7ea', bk:'#17120f' }, HD = nar ? 42 : 46, TH = nar ? 54 : 46, BIG = h - HD - TH * 4, rw = $$('.rw'), inp = $$('input'), dt = $('.dt'), ck = $('.ck b'), btn = $('button'), to = $('.to'), nf = $('.nf'), TD = 1.7;
+    const SW = nar ? 176 : 330, k = SW / 330, SX = nar ? w - SW * .56 : w * .775, IN = nar ? 14 : 30;            // 船の長さと、止まる所（船の中心）
+    let sel = 0, prev = -1, t0 = -9, user = false, book = -1;
+    const go = (i, t, u) => { if (i === sel) return; prev = sel; sel = i; t0 = t; user = u; inp[i].checked = true; };
+    inp.forEach((e, i) => e.onchange = () => { S.skip(); go(i, S.rm ? S.T - 9 : S.T, true); S.redraw(); });
+    btn.onclick = () => { S.skip(); book = book === sel ? -1 : sel; S.redraw(); };
+    S.reset = () => { sel = 0; prev = -1; t0 = -9; user = false; book = -1; inp[0].checked = true; };
+    /* 客船。原点は、船の中心の水面 */
+    const ship = (g, x, y, t, mv) => { g.save(); g.translate(x, y + 2 * sin(t * 1.9) * k); g.rotate(.010 * sin(t * 1.5) - mv * .012); g.scale(k, k); g.lineJoin = 'round'; g.lineWidth = 3.4; g.strokeStyle = C.bk;
+      for (let i = 0; i < 5; i++){ const a = mod(t * .42 + i / 5, 1); g.globalAlpha = 1 - a; g.fillStyle = C.wh; g.beginPath(); g.arc(-52 - a * (46 + 90 * mv), -128 - a * 30, 5 + a * 11, 0, TAU); g.fill(); g.lineWidth = 2.6; g.stroke(); } g.globalAlpha = 1; g.lineWidth = 3.4;
+      const box = (X, Y, W, H, c) => { g.fillStyle = c; g.fillRect(X, Y, W, H); g.strokeRect(X, Y, W, H); };
+      g.beginPath(); g.moveTo(-66, -84); g.lineTo(-60, -122); g.lineTo(-34, -122); g.lineTo(-34, -84); g.closePath(); g.fillStyle = C.red; g.fill(); g.stroke(); g.fillStyle = C.bk; g.fillRect(-61, -122, 27, 9);
+      box(-104, -66, 178, 26, C.wh); box(-84, -86, 122, 20, C.wh); g.beginPath(); g.moveTo(38, -86); g.lineTo(38, -104); g.lineTo(72, -104); g.lineTo(82, -86); g.closePath(); g.fillStyle = C.wh; g.fill(); g.stroke(); g.fillStyle = C.bk; g.fillRect(46, -99, 25, 8); g.beginPath(); g.moveTo(54, -104); g.lineTo(54, -132); g.stroke(); g.fillStyle = C.red; g.beginPath(); g.moveTo(54, -132); g.lineTo(30, -125); g.lineTo(54, -118); g.fill();
+      g.fillStyle = C.bk; for (let i = 0; i < 9; i++) g.fillRect(-94 + i * 18, -59, 11, 10); for (let i = 0; i < 6; i++) g.fillRect(-76 + i * 18, -80, 11, 8);
+      g.beginPath(); g.moveTo(-160, -42); g.lineTo(118, -42); g.quadraticCurveTo(146, -46, 172, -58); g.quadraticCurveTo(156, -14, 128, 22); g.lineTo(-146, 22); g.quadraticCurveTo(-160, -6, -160, -42); g.closePath(); g.fillStyle = C.bk; g.fill(); g.fillStyle = C.wh; g.beginPath(); g.moveTo(-157, -30); g.lineTo(158, -30); g.lineTo(154, -22); g.lineTo(-155, -22); g.fill(); g.restore(); };
+    const wv = (x, t, a) => a * (sin(x * .028 + t * 1.7) + .5 * sin(x * .061 - t * 2.3));
+    S.draw = (t) => { const g = S.g; if (!user && t >= TD && sel === 0) go(1, TD, false); if (S.rm && !user) t0 = -9;
+      const q = t - t0, A = user ? [0, .75] : [.75, 1.0], o = RW.map((_, i) => { const u = ease.inOutCubic(clamp((q - A[0]) / A[1])); return i === sel ? (prev < 0 ? 1 : u) : i === prev ? 1 - u : 0; });
+      g.fillStyle = C.red; g.fillRect(0, 0, w, h); let y = HD; const Y = o.map((v) => { const a = y, H = TH + (BIG - TH) * v; y += H; return [a, H]; });
+      o.forEach((v, i) => { const [y0, H] = Y[i], last = i === 4, wh = H * min(1, v * 1.7), sea = y0 + wh; if (v > .002){ g.save(); g.beginPath(); g.rect(0, y0, w, H + 6); g.clip(); g.fillStyle = C.wh; g.fillRect(0, y0, w, wh + 6);
+          let x = SX, mv = 0; if (i === sel && prev >= 0){ const u = clamp((q - (user ? .1 : .95)) / (user ? 1.3 : 2.0)), e = ease.outCubic(u); x = lerp(-SW * .7, SX, e); mv = (1 - u) * (1 - u); } if (i === prev && !user){ x = SX + 250 * q * q * (nar ? .6 : 1.25); mv = clamp(q); } if (i === prev && user) x = SX + 500 * q * q;
+          const base = sea - (last ? 14 : 5); if (H > BIG * .4) { ship(g, x, base, t, mv); if (mv > .02){ g.strokeStyle = C.bk; g.lineWidth = 2.4; for (let n = 0; n < 3; n++){ const L = (40 + 40 * n) * k * (.4 + mv), X = x - SW * (.52 + .16 * n); g.beginPath(); g.moveTo(X, base - 3 - n * 4); g.lineTo(X - L, base - 3 - n * 4); g.stroke(); } } }
+          g.fillStyle = C.red; g.beginPath(); g.moveTo(0, y0 + H + 8); for (let X = 0; X <= w + 8; X += 8) g.lineTo(X, base + 1 + wv(X, t, 2.6 * min(1, v * 2))); g.lineTo(w + 8, y0 + H + 8); g.fill(); g.restore(); }
+        /* 時刻の数字は、行の高さに合わせて、たてにのばす */
+        g.save(); g.font = '900 100px "Noto Sans JP",sans-serif'; g.textBaseline = 'alphabetic'; const m = g.measureText(RW[i][0]), ah = m.actualBoundingBoxAscent, aw = m.width, cw = lerp(nar ? 62 : 84, nar ? w - IN * 2 : w * .475, v), ch = lerp(nar ? 17 : 23, nar ? BIG * .40 : BIG * .80, v), ty = lerp((TH - ch) / 2 + 1, nar ? 16 : BIG * .085, v); g.beginPath(); g.rect(0, y0, w, H); g.clip(); g.translate(IN, y0 + ty + ch); g.scale(cw / aw, ch / ah); if (v > .3){ g.strokeStyle = C.wh; g.lineWidth = 5; g.lineJoin = 'round'; g.strokeText(RW[i][0], 0, 0); } g.fillStyle = C.bk; g.fillText(RW[i][0], 0, 0); g.restore();
+        if (i) { g.fillStyle = C.bk; if (o[i - 1] < .02) g.fillRect(0, y0 - 1, w, 2); }
+        const e = rw[i]; e.style.top = y0 + 'px'; e.style.height = H + 'px'; const a = 1 - sm(0, .15, v), gone = i === 0 && t >= TD; for (const c of [e.children[2], e.children[3]]) c.style.opacity = a; const s = book === i ? '予約ずみ' : gone ? '出航' : `残り${RW[i][4]}席`; if (e.children[3].textContent !== s) e.children[3].textContent = s; if (gone && v < .5){ g.fillStyle = C.bk; g.fillRect(IN - 4, y0 + TH / 2, (nar ? 70 : 92) * sm(.5, 0, v), 3); } });
+      g.fillStyle = C.bk; g.fillRect(0, 0, w, HD);
+      const s = 10 * 3600 + 40 * 60 + floor(t - TD + 1e-6), tx = [s / 3600, s / 60 % 60, s % 60].map(n => String(floor(n)).padStart(2, '0')).join(':'); if (ck.textContent !== tx) ck.textContent = tx;
+      const r = RW[sel], M = r[0].slice(0, 2) * 60 + +r[0].slice(3) - floor(s / 60), wait = M > 59 ? `${floor(M / 60)}時間${M % 60 ? M % 60 + '分' : ''}` : M + '分', nt = `${r[2]}・${r[3]}分・残り${r[4]}席`, tt = r[1]; if (to.textContent !== tt) to.textContent = tt; const n2 = sel === 0 && t >= TD ? '出航しました' : `あと${wait}で出航<br>${nt}`; if (nf.dataset.v !== n2){ nf.dataset.v = n2; nf.innerHTML = n2; }
+      const bt = book === sel ? '予約しました' : 'この便に乗る'; if (btn.textContent !== bt) btn.textContent = bt; btn.setAttribute('aria-pressed', book === sel); btn.style.visibility = sel === 0 && t >= TD ? 'hidden' : '';
+      const vis = o[sel] > .97 && !(sel === 0 && !user && t > TD) ? 1 : 0; dt.style.top = Y[sel][0] + 'px'; dt.style.visibility = vis ? 'visible' : 'hidden'; };
+  }); } };
+
+Object.assign(IT.port, {
+  desc:'時刻表そのものを、画面いっぱいのポスターにした見本です。次に出る便の行だけが画面の6割近くを占め、「10:40」の数字が行の高さいっぱいまで、たてに引きのばされています。上の時計が10時40分になると、船が右へ出ていき、その行は細くたたまれて線で消され、下の「11:25」がのび上がって、次の船が入ってきます。どの行を押しても、その便が大きくなって予約できます。船・バス・映画の上映時刻など、「次はいつか」がいちばん大事な画面に向きます。',
+  recipe:[['行の高さ', '次の便は約310px（画面の57%）、ほかの4便は46pxずつ'], ['文字の比', '大きい数字は幅451px・高さ約248px、細い行の数字は高さ23px。およそ11：1。行き先38px、本文15px'], ['数字ののばし方', '太さ900のゴシックを、横1.8倍・たて3.4倍くらいに。大きさではなく「行の高さ」に合わせる'], ['時間', '1.7秒 船が出る／2.45〜3.45秒 行が入れかわる／2.65〜4.65秒 次の船が入って止まる'], ['手で選んだ時', '行の入れかわりは0.75秒。船は1.3秒'], ['海', 'すぐ下の行の上のふちを波の形にして、海に見せる。波の高さは±約4px'], ['色', '朱 #ee4b2b、生成り #fff7ea、黒 #17120f の3色だけ']],
+  reduce:'「11:25」の行がのびて、次の船が止まっている1枚で止めます。行を押すと、動きなしで入れかわります。',
+  prompt:`島へ渡る船の会社のサイトの、最初の画面を作ってください。時刻表の行を画面いっぱいに並べ、次に出る便の行だけを大きく見せる画面です。写真は使わず、色の面と数字と、平らな船の絵だけで作ります。
+
+・画面の組み方：いちばん上に高さ46pxの黒い帯（左に会社の名前、右に秒まで動く時計）。その下に5便の行を、画面のはしからはしまで積む。次の便の行は約310px、ほかは46pxずつ。
+・色：朱 #ee4b2b、生成り #fff7ea、黒 #17120f の3色だけ。ほかの便の行は朱の地に黒い字、次の便の行は生成りの地に黒い字。
+・数字：太さ900のゴシック。大きい行では、時刻を幅451px・高さ248pxまで引きのばして左に置く。細い行では高さ23px。数字の大きさは、いつも行の高さから計算する。
+・右側：行き先（38px）、「あと45分で出航」、船の名前・かかる時間・残りの席、「この便に乗る」のボタン。
+・船：黒い船体、生成りの客室、朱のえんとつの、横から見た平らな絵。右を向ける。すぐ下の朱の行のふちを波の形に動かして、海に見せる。
+・動き：時計が10:40:00になったら（1.7秒）、船が右へ、だんだん速く出ていく。2.45秒から1秒で、その行が46pxにたたまれて時刻に線が引かれ、次の行が310pxまでのびる。2.65〜4.65秒で、左から次の船が入ってきて、ゆっくり止まる。
+・どの行も、押すか、矢印キーで選べる（本物のラジオボタン）。選んだ行が0.75秒で大きくなる。
+・スマホ：大きい行の中は、上から数字・行き先とボタン・船の順。細い行は54px。
+・動きを減らす設定では、次の便が大きい1枚を最初から出す。
+・入れない物：空や海の写真、角丸のカード、数字がくるくる回るカウンター。`,
+  code:`// 行の「開き具合」o（0〜1）だけを動かす。高さも、数字の大きさも、そこから決める
+rows.forEach((row, i) => {
+  const h = thin + (big - thin) * o[i];
+  const numberW = lerp(84, width * .475, o[i]);
+  const numberH = lerp(23, big * .80, o[i]);
+  ctx.save();
+  ctx.translate(30, y + top + numberH);
+  ctx.scale(numberW / textWidth, numberH / textHeight);   // たてと横を、別々にのばす
+  ctx.fillText(row.time, 0, 0);
+  ctx.restore();
+  y += h;                                                 // 次の行は、その分だけ下がる
+});` });
+NOTE.port = { verify:'会社の名前・便・時刻・席の数は架空です。時計は見本用に10時39分58秒から始まる物で、本物の時刻ではありません。' };
+
 const pick = (...k) => k.filter(x => IT[x]).map(x => IT[x]);
 TABS.push({ id:'hero', label:'最初の画面', icon:'▣',
   intro:'サイトを開いてからの5秒を、1つの場面として演出する見本です。どれも、<b>止まった1枚がポスターになる</b>ように組んでから動かしています。頼むときは「主役は何か」「どの動きが、どの情報を連れてくるか」「何秒で、押す所まで目が届くか」を言葉にします。店の名前・日付・値段は、すべて架空です。',
