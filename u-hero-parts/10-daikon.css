@@ -1,8 +1,8 @@
 .mx-u-hero-daikon .nm{ position:absolute; left:4.5cqw; top:20px; font:900 17px/1 var(--font); letter-spacing:.06em; color:#3a1e12; }
-.mx-u-hero-daikon nav{ position:absolute; right:60px; top:20px; display:flex; gap:22px; font:700 13px/1 var(--font); color:#3a1e12; }
-.mx-u-hero-daikon h3{ position:absolute; left:4.1cqw; top:calc(var(--gy) + 38px); font:900 11.4cqw/1 var(--font); letter-spacing:-.02em; white-space:nowrap; color:#f9cf57; }
+.mx-u-hero-daikon nav{ position:absolute; left:calc(4.5cqw + 150px); top:20px; display:flex; gap:22px; font:700 13px/1 var(--font); color:#3a1e12; }
+.mx-u-hero-daikon h3{ position:absolute; left:4.1cqw; top:calc(var(--gy) + 38px); font:900 10.7cqw/1 var(--font); letter-spacing:-.02em; white-space:nowrap; color:#f9cf57; }
 .mx-u-hero-daikon h3 i:last-child{ margin-right:-.5em; }
-.mx-u-hero-daikon .ld{ position:absolute; left:4.8cqw; top:calc(var(--gy) + 38px + 11.4cqw + 24px); font:700 16px/1.9 var(--font); letter-spacing:.04em; color:#fbf0dc; }
+.mx-u-hero-daikon .ld{ position:absolute; left:4.8cqw; top:calc(var(--gy) + 38px + 10.7cqw + 24px); font:700 16px/1.9 var(--font); letter-spacing:.04em; color:#fbf0dc; }
 .mx-u-hero-daikon .hole{ position:absolute; top:var(--gy); overflow:hidden; text-align:center; color:#fbf6e9; padding-top:16px; }
 .mx-u-hero-daikon .k{ font:700 13px/1 var(--font); letter-spacing:.08em; }
 .mx-u-hero-daikon .n{ font:700 16px/1 var(--font); margin-top:8px; }
@@ -15,5 +15,8 @@
   .mx-u-hero-daikon nav{ display:none; }
   .mx-u-hero-daikon .nm{ left:14px; top:16px; }
   .mx-u-hero-daikon h3{ writing-mode:vertical-rl; left:5cqw; top:calc(var(--gy) + 26px); font-size:22cqw; }
-  .mx-u-hero-daikon .ld{ left:auto; right:12px; top:auto; bottom:52px; width:56cqw; font-size:13px; line-height:1.75; letter-spacing:0; }
+  .mx-u-hero-daikon .ld{ left:auto; right:12px; top:auto; bottom:44px; font-size:13px; line-height:1.8; letter-spacing:0; white-space:nowrap; }
+  .mx-u-hero-daikon button{ width:92%; font-size:12.5px; white-space:nowrap; padding:0; }
+  .mx-u-hero-daikon .v, .mx-u-hero-daikon button span{ display:none; }
+  .mx-u-hero-daikon .n b{ font-size:40px; }
 }
