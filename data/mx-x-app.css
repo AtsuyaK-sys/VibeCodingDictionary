@@ -488,7 +488,7 @@
 @container (max-width:259px){
   .mx-x-app-tori .hako li{ padding:8px 5px; }
   .mx-x-app-tori .hako li p{ gap:2px; }
-  .mx-x-app-tori.has-type .hako b{ font-size:13px; }
+  .mx-x-app-tori.has-type .hako b{ font-size:12px; }
   .mx-x-app-tori.has-type .hako li :is(small, span){ font-size:11.5px; }
 }
 /* 3 色：うすい灰緑に、墨。黄緑は、はさんだ所と、その札だけ */
