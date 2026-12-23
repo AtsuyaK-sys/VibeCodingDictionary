@@ -108,7 +108,7 @@ function mount(el, x, steps, mem){
   const rowS = h('div', { class:'xs-steps', role:'group', 'aria-label':'組み立ての段階', style:'--n:' + last }, bs), rowA = h('div', { class:'xs-say' }, now, acts), bar = h('div', { class:'xs-bar' }, rowS, rowA);
   const tools = h('div', { class:'xs-tools' }, phone,
     btn('頼み方を見る', () => toPanel()),
-    btn('はじめから', () => { mem.data = {}; mem.step = last; build(); paint(); }, 'replay'));
+    btn('はじめから', () => { mem.data = {}; mem.step = last; paint(); build(); }, 'replay'));
   /* cover() ＝ 付いてくる物（検索・タブ・段階のボタン）が、窓の上をふさぐ高さ。説明と試すボタンは、広い窓ではボタンと同じ帯、せまい窓では画面のすぐ下 */
   const mq = matchMedia('(max-width:700px)'), cover = () => head() + bar.offsetHeight;
   const place = () => { if (mq.matches) view.after(rowA); else bar.append(rowA); size(); };
@@ -180,7 +180,7 @@ function mount(el, x, steps, mem){
   const kata = x.kata ? h('div', { class:'prompt xs-kata' }, h('div', { class:'prompt-head' }, h('span', null, 'この組み方の型（［ ］を、自分の題材でうめる）'), copyBtn(blank(kataText(x)))), h('ul', null, [].concat(x.kata).map((t) => h('li', { html:mark(t).replace(/<u class="own">/g, '<u class="own">［').replace(/<\/u>/g, '］</u>') })))) : null;
   box.prepend(intro, bar); box.append(...[tools, kata, panel, say].filter(Boolean)); el.append(box);
   place(); mq.addEventListener('change', place); addEventListener('resize', size);
-  build(); paint();
+  paint(); build();   // 先に説明と試すボタンを入れて、帯の高さを決める（S.seen が使う）
   return () => { turn++; mq.removeEventListener('change', place); removeEventListener('resize', size); clearTimeout(spotT); if (S) S.free(); };
 }
 // タブ1つ。2件以上ある時は、先頭に題だけの一覧を付ける（押すと、その件へ移る。1件ずつ開く形にはしない）
