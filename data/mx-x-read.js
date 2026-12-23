@@ -365,6 +365,113 @@ function happyo(S){
 IT.happyo = XS.item({ cls:'mx-x-read-happyo', name:'happyo', en:'x', tags:['仮'], desc:'仮', html:happyoHTML, build:happyo,
   steps:['frame','type','color','art','move','done'].map((id) => ({ id, now:'仮', ask:'仮。仮。', facts:[['仮', '仮']], at:id === 'move' ? '.e' : undefined, tries:id === 'move' ? [['もう一度動かす', (S) => S.morph(1, 2)], ['立つ', (S) => S.morph(2, 3)], ['次', (S) => S.morph(3, 4)]] : id === 'done' ? [['late', (S) => S.late()], ['end', (S) => S.end()]] : [] })), fixes:[], prompt:'仮' });
 
+/* ---------- 潮だまり ---------- ページ全体が、磯の縦の断面。上が高い所。時刻を進めると水面が下がり、水から出た生き物を見つけられる */
+const SHIO = { MAN:358, NAGASA:372, HI:150, LO:20 };   // 満潮は5:58（358分）、干潮まで6時間12分（372分）。水位は150cmから20cmまで
+const suii = (m) => { const a = (SHIO.HI + SHIO.LO) / 2, b = (SHIO.HI - SHIO.LO) / 2; return a + b * cos(PI * (m - SHIO.MAN) / SHIO.NAGASA); };   // 分 → 水位cm
+const deru = (cm) => cm >= SHIO.HI ? 0 : SHIO.MAN + SHIO.NAGASA / PI * Math.acos((cm - 85) / 65);   // その高さが水から出る分
+const jikoku = (m) => floor(m / 60) + ':' + String(floor(m % 60)).padStart(2, '0'), HAJIME = 490, OWARI = 730;   // 8:10〜12:10
+const IKI = [   // 名前, いる高さcm, 文
+  ['アラレタマキビ', 152, '米つぶほどの巻貝。満潮でも水の来ない、かわいた岩に付いている。'],
+  ['クロフジツボ', 104, '火山の形の殻。水の中では羽のような脚で食べ物をつかまえ、水が引くと、ふたを閉じる。'],
+  ['ヒザラガイ', 80, '背中に8枚の殻がならぶ。岩のくぼみに付き、岩の表面の藻を食べる。'],
+  ['ヨロイイソギンチャク', 56, '体に小石や貝のかけらを付けている。水の外では触手を引っこめ、丸いかたまりになる。'],
+  ['ムラサキウニ', 30, '潮だまりの、岩のすき間にいる。とげは、ささりやすく折れやすい。さわらずに見る。'],
+];
+const shioHTML = `
+  <div class="iso">
+    <div class="e" data-pic="磯の断面"></div>
+    <header data-box><h3>潮が引く、4時間の磯</h3><p>大潮の日の、海辺の断面です。時刻を進めて、水から出た5匹を見つけます。</p></header>
+    ${IKI.map(([n, cm, t], i) => `<article data-box class="iki i${i}"><div class="bun"><h5>${n}</h5><p>${t}</p></div><output class="mizu" aria-hidden="true"></output><div class="sita"><button type="button" value="${i}" aria-pressed="false">見つけた</button><output class="itsu"></output></div><p class="err" hidden></p></article>`).join('')}
+    <p class="ima" aria-hidden="true"><output class="j"></output><output class="c"></output></p>
+  </div>
+  <div class="sou" data-box>
+    <label for="ID-j">時刻</label><output class="j2"></output><output class="c2"></output><input id="ID-j" type="range" min="${HAJIME}" max="${OWARI}" step="10"><button type="button" class="ato">30分すすめる</button><p class="kazu"><output></output></p>
+  </div>
+  <section class="owari" hidden tabindex="-1"></section>`;
+
+// 点をなめらかにつなぐ（角は少しだけ残す）
+const marui = (a) => a.map((p, i) => { if (!i) return 'M' + P(...p); const o = a[i - 1], b = a[i - 2] || o, n = a[i + 1] || p, z = .13; return `C${P(o[0] + (p[0] - b[0]) * z, o[1] + (p[1] - b[1]) * z)} ${P(p[0] - (n[0] - o[0]) * z, p[1] - (n[1] - o[1]) * z)} ${P(...p)}`; }).join('');
+
+function shio(S){
+  font('Zen+Old+Mincho:wght@400;700');
+  ids(S, 'shio'); const { $, $$, w, nar, data } = S, D = Object.assign(data, { m:data.m || HAJIME, got:data.got || [], hand:data.hand || false });
+  const TOP = nar ? 196 : 190, px = nar ? 8.6 : 7.6, Y = (cm) => TOP + (166 - cm) * px, H = Y(-4), X = (f) => f * w, iso = $('.iso'); iso.style.height = H + 'px';
+  const k = nar ? .62 : 1, SHELF = nar ? [.64, .645, .635, .63, .56] : [.55, .50, .47, .45, .42];
+  /* 岩の輪かく：高い所から、棚を5つ下りる。5つめは水のたまるくぼみ */
+  const L = nar ? [[1.02, 163], [.9, 160], [.87, 153], [.62, 152], [.605, 147], [.68, 139], [.80, 128], [.86, 118], [.86, 105], [.62, 104], [.605, 99], [.68, 95], [.84, 90], [.85, 81], [.62, 80], [.605, 75], [.68, 70], [.83, 65], [.84, 57], [.61, 56], [.595, 51], [.66, 46], [.70, 40], [.58, 34], [.55, 31]]
+    : [[1.02, 164], [.86, 161], [.79, 158], [.76, 152.6], [.55, 152], [.535, 146], [.60, 138], [.68, 129], [.70, 114], [.68, 105], [.50, 104], [.485, 98], [.55, 93], [.665, 88], [.66, 81], [.47, 80], [.455, 74], [.52, 69], [.64, 64], [.645, 57], [.45, 56], [.435, 50], [.50, 45], [.56, 40], [.45, 35], [.42, 31]];
+  const SOKO = nar ? [[.52, 14], [.40, 10], [.2, 8], [-.02, 7]] : [[.40, 14], [.30, 10], [.15, 7.5], [-.02, 7]];
+  const pt = (a) => a.map(([f, c]) => [X(f), Y(c)]), r = rng(11), iwa = marui(pt([...L, ...SOKO])), body = `${iwa}L${P(-20, H + 20)}L${P(w + 20, H + 20)}Z`;
+  const [p0, p1] = nar ? [.585, .97] : [.46, .84], hole = `M${P(X(p0) - 4, Y(30))}C${P(X(p0 + .02), Y(14))} ${P(X(p0 + .06), Y(11))} ${P(X((p0 + p1) / 2), Y(11))}S${P(X(p1 - .03), Y(14))} ${P(X(p1), Y(30))}Z`;
+  let ten = ''; for (let i = 0; i < (nar ? 90 : 260); i++){ const x = r() * w, y = Y(162) + r() * (H - Y(162)), q = 1 + r() * 3; ten += `M${P(x, y)}q${P(q * 2, -q)} ${P(q * 4, 0)}`; }
+  let suji = ''; for (let i = 0; i < 9; i++){ const y = Y(150 - i * 17); suji += `M${P(X(.6), y + 20)}C${P(X(.75), y - 14)} ${P(X(.88), y + 34)} ${P(w + 10, y - 6)}`; }
+  const me = (nar ? [150, 120, 90, 60, 30, 0] : Array.from({ length:17 }, (_, i) => 160 - i * 10)).map((c) => `<path d="M0 ${Y(c).toFixed(1)}h${c % 50 ? 9 : 18}"/>${c % (nar ? 30 : 50) ? '' : `<text x="${nar ? 5 : 22}" y="${(Y(c) + (nar ? -4 : 5)).toFixed(1)}">${c}${nar ? '' : 'cm'}</text>`}`).join('');
+  const g = (i, s) => `<g class="ik" transform="translate(${P(X(SHELF[i]), Y(IKI[i][1]))}) scale(${k})">${s}</g>`;
+  $('.e').innerHTML = `<svg viewBox="0 0 ${w} ${H.toFixed(0)}" role="img" aria-label="磯の断面。上から、巻貝、フジツボ、ヒザラガイ、イソギンチャク、潮だまりのウニ"><defs><clipPath id="iw-${uid}"><path d="${body}"/></clipPath><linearGradient id="fu-${uid}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${Y(100)}" y2="${Y(10)}"><stop stop-color="#5fa39f" stop-opacity="0"/><stop offset="1" stop-color="#5fa39f"/></linearGradient></defs><path class="mi" d=""/><path class="fukai" fill="url(#fu-${uid})" d=""/>
+    <path class="iwa" d="${body}"/><g clip-path="url(#iw-${uid})"><path class="nure" d="M0 ${Y(114)}H${w}V${H}H0Z"/><path class="suji" d="${suji}"/><path class="ten" d="${ten}"/></g><path class="fuchi" d="${iwa}"/><path class="ana" d="${hole}"/><g class="nakami"></g><path class="men" d=""/><g class="me">${me}</g></svg>`;
+  const svg = $('.e').firstChild, q = (s) => svg.querySelector(s), nk = q('.nakami');
+
+  /* 生き物。s は 0 水の中 → 1 水の外 */
+  const kai = (x, y, z, a) => `<g transform="translate(${P(x, y)}) rotate(${a}) scale(${z})"><path class="k1" d="M-15 0C-19 -12 -9 -23 3 -22C10 -30 16 -31 19 -33C19 -24 20 -10 13 0C6 5 -9 5 -15 0Z"/><path class="ks" d="M-15 -9C-6 -3 6 -7 13 -17M-9 -18C-2 -13 7 -17 13 -26M4 -22C8 -20 13 -23 16 -29"/><path class="kt" d="${[[-9, -5], [-1, -3], [7, -6], [-6, -13], [2, -12], [9, -17], [6, -23]].map(([a2, b]) => `M${a2} ${b}h.1`).join('')}"/></g>`;
+  const tamaki = () => [[24, -1, .9, -8], [60, 0, 1.15, 6], [97, -1, .8, -14], [128, 0, 1, 10], [160, 0, .72, -4]].map((a) => kai(...a)).join('');
+  function fuji(s, t){
+    return [[34, 1], [100, 1.35], [162, .85]].map(([x, z], i) => { const u = MX.ease.inOutCubic(clamp(s * 1.5 - i * .25)), o = 1 - u; let a = '';
+      for (let j = 0; j < 9; j++){ const b = (-50 + j * 14 + sin(t * 2.4 + j * .25 + i) * 9) * PI / 180, l = (50 - abs(j - 3) * 3) * o, ex = sin(b) * l + 7 * o, ey = -cos(b) * l; a += `M0 -44Q${P(ex * .2 - 6 * o, -44 + ey * .7)} ${P(ex, -44 + ey)}`; if (o > 9) for (let n = 2; n < 6; n++){ const c = n / 6; a += `M${P(ex * c * .85, -44 + ey * c)}l${P(4 * cos(b) * o, 4 * sin(b) * o)}M${P(ex * c * .85, -44 + ey * c)}l${P(-4 * cos(b) * o, -4 * sin(b) * o)}`; } }
+      return `<g transform="translate(${x} 0) scale(${z})"><path class="f0" d="M-15 -45H15L12 -36H-12Z"/>${o > .02 ? `<path class="fa" d="${a}"/>` : ''}<path class="f2" d="M-14 -44L${P(lerp(-15, 0, u), lerp(-58, -47, u))}L${P(lerp(-9, 0, u), -38)}H-12ZM14 -44L${P(lerp(15, 0, u), lerp(-58, -47, u))}L${P(lerp(9, 0, u), -38)}H12Z"/><path class="f1" d="M-34 2C-28 -14 -20 -32 -15 -44C-8 -38 8 -38 15 -44C20 -32 28 -14 34 2C16 7 -16 7 -34 2Z"/><path class="fs" d="M-24 2Q-16 -20 -11 -38M-12 4Q-7 -18 -4 -38M1 4V-38M13 4Q9 -18 6 -39M25 2Q17 -20 12 -39"/></g>`; }).join('');
+  }
+  function hiza(){
+    let a = '', h = ''; for (let i = 7; i >= 0; i--){ const u = (i + .5) / 8, x = 14 + u * 126, y = -sin(u * PI) * 36 - 12, b = (u - .5) * 62; a += `<path class="h2" transform="translate(${P(x, y)}) rotate(${b.toFixed(1)})" d="M-12 13C-14 -4 -8 -13 0 -14C9 -13 14 -4 13 13Z"/>`; }
+    for (let i = 0; i < 40; i++){ const u = i / 39, x = 2 + u * 150; h += `M${P(x, -2 - sin(u * PI) * 14)}l${P((u - .5) * 8, 8)}`; }
+    return `<path class="h1" d="M-2 3C4 -26 40 -52 77 -52S150 -26 156 3Z"/>${a}<path class="hh" d="${h}"/>`;
+  }
+  function iso2(s, t){
+    return [[44, 1, 0], [128, .82, 1]].map(([x, z, i]) => { const u = MX.ease.inOutCubic(clamp(s * 1.2 - i * .2)), o = 1 - u, hh = lerp(58, 34, u), ww = lerp(25, 34, u); let a = '', b = '';
+      for (let j = 0; j < 15; j++){ const v = (-84 + j * 12) * PI / 180, l = (46 + (j % 2) * 9) * o, sw = sin(t * 1.3 + j * .7 + i * 2) * 5 * o, bx = sin(v) * 21 * o, tx = bx + sin(v) * l + sw, ty = -hh - cos(v) * l * .8 - 2; const d = `M${P(bx, -hh + 3)}Q${P(bx + sin(v) * l * .35, -hh - l * .5)} ${P(tx, ty)}`; if (j % 2) a += d; else b += d; }
+      const kk = [[-.62, .2], [-.2, .32], [.3, .18], [.66, .36], [-.45, .55], [.05, .6], [.5, .66], [-.1, .84], [-.7, .78]].map(([c, d], n) => `<path class="${n % 3 ? 'kx' : 'ky'}" d="M${P(c * ww, -hh * d)}l5 -3l5 4l-4 5l-6 -1Z"/>`).join('');
+      return `<g transform="translate(${x} 0) scale(${z})">${o > .02 ? `<path class="s2" d="${a}"/><path class="s3" d="${b}"/>` : ''}<path class="s1" d="M${P(-ww - 7, 3)}C${P(-ww - 2, -8)} ${P(-ww, -hh * .6)} ${P(-ww * .82, -hh * .86)}C${P(-ww * .5, -hh * 1.12)} ${P(ww * .5, -hh * 1.12)} ${P(ww * .82, -hh * .86)}C${P(ww, -hh * .6)} ${P(ww + 2, -8)} ${P(ww + 7, 3)}Z"/>${kk}<path class="s4" d="M${P(-6 * u, -hh * .98)}Q0 ${(-hh * .9).toFixed(1)} ${P(6 * u, -hh * .98)}" opacity="${u.toFixed(2)}"/></g>`; }).join('');
+  }
+  function uni(t){ let a = '', b = ''; const R = rng(5); for (let i = 0; i < 64; i++){ const v = (-100 + i / 63 * 200 + R() * 4) * PI / 180 + sin(t * .9 + i * .8) * .03, l = 46 + R() * 34; const d = `M${P(sin(v) * 26, -cos(v) * 20)}L${P(sin(v) * l * 1.12, -cos(v) * l)}`; if (i % 3) a += d; else b += d; } return `<g transform="translate(${nar ? 118 : 150} ${((30 - 13.5) * px / k).toFixed(0)}) scale(${nar ? 1.05 : 1.12})"><path class="u2" d="${b}"/><path class="u1" d="M-34 14C-36 -12 -20 -27 0 -27S36 -12 34 14Z"/><path class="u3" d="${a}"/></g>`; }
+
+  const ST = [1, 0, 0, 0, 0], G = []; nk.innerHTML = [0, 1, 2, 3, 4].map((i) => g(i, '')).join(''); [...nk.children].forEach((e) => G.push(e)); let T = 0;
+  G[0].innerHTML = tamaki(); G[2].innerHTML = hiza();
+  const kaku = () => { G[1].innerHTML = fuji(ST[1], T); G[3].innerHTML = iso2(ST[3], T); G[4].innerHTML = uni(T); };
+  const EX = []; $$('.iki').forEach((a, i) => { const y = Y(IKI[i][1]) - (nar ? [92, 122, 118, 122, 108][i] : [104, 112, 98, 98, 92][i]); a.style.top = y + 'px'; a.querySelector('.mizu').innerHTML = a.querySelector('.bun').innerHTML.replace(/h5/g, 'b'); EX.push({ a, y, b:a.querySelector('.bun'), m:a.querySelector('.mizu'), out:null, stop:null }); });
+
+  /* 水面。lv は水位cm、yure は水面のゆれ（px） */
+  let lv = suii(D.m), yure = 0;
+  function mizu(){
+    const y = Y(lv), n = 24, wave = Array.from({ length:n + 1 }, (_, i) => { const x = i / n * w; return P(x, y + (S.has('move') && !S.still ? sin(x * .016 + T * 1.7) * 2.2 + sin(x * .031 - T * 1.1) * 1.2 : 0) + (x / w - .3) * yure); });
+    q('.mi').setAttribute('d', `M${wave.join('L')}V${H}H0Z`); q('.men').setAttribute('d', `M${wave.slice(0, ceilX(y) + 1).join('L')}`); q('.fukai').setAttribute('d', `M0 ${max(y, Y(100))}H${w}V${H}H0Z`);
+  }
+  const { ceil } = Math, edge = (y) => { let x = w; const a = pt(L); for (let i = 1; i < a.length; i++) if (a[i][1] >= y){ const [x0, y0] = a[i - 1], [x1, y1] = a[i]; x = lerp(x0, x1, clamp((y - y0) / (y1 - y0 || 1))); break; } return y > a[a.length - 1][1] ? X(SHELF[4]) : x; };
+  function ceilX(y){ return clamp(ceil(edge(y) / w * 24), 1, 24); }
+  function kiru(){ const y = Y(lv); EX.forEach((e) => { const h = e.b.offsetHeight, c = clamp(y - e.y, -4, h + 4); e.b.style.clipPath = `inset(-4px -20px ${(h - c).toFixed(1)}px -20px)`; e.m.style.clipPath = `inset(${c.toFixed(1)}px -20px -4px -20px)`; }); const im = $('.ima'); im.style.top = clamp(y, Y(160), Y(6)) + 'px'; }
+  const deta = (i) => suii(D.m) < IKI[i][1] + .01;
+  function hyoji(quiet){
+    $('.j').textContent = $('.j2').textContent = jikoku(D.m); $('.c').textContent = $('.c2').textContent = `水位${round(suii(D.m))}cm`; sl.value = D.m; sl.setAttribute('aria-valuetext', `${jikoku(D.m)}、水位${round(suii(D.m))}cm`); $('.ato').disabled = D.m >= OWARI; $('.kazu output').textContent = `${D.got.length}／5匹`;
+    EX.forEach((e, i) => { const o = deta(i), g = D.got.includes(i), bt = e.a.querySelector('button'); e.a.classList.toggle('soto', o); bt.setAttribute('aria-pressed', String(g)); bt.classList.toggle('mada', !o); e.a.querySelector('.itsu').textContent = i ? `${jikoku(deru(IKI[i][1]))}ごろ、水から出る` : 'いつも、水の外';
+      if (o) e.a.querySelector('.err').hidden = true;
+      if (e.out !== o && i){ e.out = o; if (e.stop) e.stop(); const a = ST[i], b = o ? 1 : 0; if (quiet) { ST[i] = b; } else e.stop = S.tween(.9, (z) => { ST[i] = lerp(a, b, z); if (!S.has('move') || S.still) kaku(); }, MX.ease.linear); } });
+  }
+  const sl = $('input'), sp = S.spring({ x:lv, hz:.55, z:1 }, (v) => { lv = v; mizu(); kiru(); }), yu = S.spring({ x:0, hz:.9, z:.16 }, (v) => { yure = v; });
+  function susumu(m, say){ const a = D.m; D.m = clamp(round(m), HAJIME, OWARI); if (a === D.m) return; hyoji(); sp.to(suii(D.m)); if (S.has('move') && !S.still) (yu.set(lerp(6, 20, clamp((D.m - a) / 60))), yu.to(0)); if (say) S.say(`${jikoku(D.m)}、水位${round(suii(D.m))}cm`); }
+  S.on('.ato', 'click', () => { D.hand = true; susumu(D.m + 30, true); }); S.on(sl, 'input', () => { D.hand = true; susumu(+sl.value); });
+  // 読み進むと、時刻も進む。もどっても、時刻はもどらない。目盛りやボタンを使った後は、そちらにまかせる
+  const yomu = () => { if (D.hand || !S.has('move') || S.still) return; const b = iso.getBoundingClientRect(), z = clamp((innerHeight * .42 - b.top - Y(114)) / (Y(20) - Y(114))), m = HAJIME + round(z * 24) * 10; if (m > D.m) susumu(m); }; addEventListener('scroll', yomu, { passive:true }); S.offs.push(() => removeEventListener('scroll', yomu));
+  S.on('.sita button', 'click', (ev) => { const i = +ev.currentTarget.value, er = EX[i].a.querySelector('.err');
+    if (S.has('done') && !deta(i)){ er.textContent = `まだ水の中です。時刻を${jikoku(ceil(deru(IKI[i][1]) / 10) * 10)}まで進めてください。`; er.hidden = false; S.say(er.textContent); return; }
+    D.got = D.got.includes(i) ? D.got.filter((x) => x !== i) : [...D.got, i]; hyoji(); S.say(`${IKI[i][0]}、${D.got.length}匹目`); fin(); });
+  function fin(){ const o = $('.owari'), ok = S.has('done') && D.got.length === 5; if (ok && o.hidden){ o.innerHTML = `<h5>5匹、そろいました</h5><p>12:10が干潮。ここから水は上がりはじめ、3時間後には82cmになります。クロフジツボより下は、また水の中です。帰りじたくは、早めに。</p><button type="button" class="mou">満ちた時から、もう一度</button>`; o.hidden = false; o.querySelector('.mou').addEventListener('click', () => { S.at(HAJIME, []); $('.ato').focus({ preventScroll:true }); }); o.focus({ preventScroll:false }); } else if (!ok) o.hidden = true; }
+  S.at = (m, got) => { D.m = m; D.hand = true; if (got) D.got = got; EX.forEach((e) => { if (e.stop) e.stop(); }); hyoji(true); sp.set(suii(m)); yu.set(0); kaku(); fin(); };
+  S.play = () => { S.at(HAJIME); susumu(610); yu.set(22); yu.to(0); };
+  S.mada = () => { S.at(550); EX[3].a.querySelector('button').click(); }; S.all = () => S.at(OWARI, [0, 1, 2, 3, 4]);
+  S.onStep(() => { $$('.err').forEach((e) => { e.hidden = true; }); fin(); mizu(); });
+  S.loop((dt) => { if (!S.has('move')) return; T += dt; mizu(); kaku(); });
+  hyoji(true); mizu(); kiru(); kaku(); document.fonts?.ready.then(() => { if (S.root.isConnected) kiru(); });
+}
+IT.shio = XS.item({ cls:'mx-x-read-shio', name:'shio', en:'x', tags:['仮'], desc:'仮', html:shioHTML, build:shio,
+  steps:['frame','type','color','art','move','done'].map((id) => ({ id, now:'仮', ask:'仮。仮。', facts:[['仮', '仮']] })), fixes:[], prompt:'仮' });
+
 const pick = (...k) => k.filter((x) => IT[x]).map((x) => IT[x]);
 TABS.push(XS.tab({ id:'read', label:'読み物と資料', icon:'¶',
   intro:'順に読ませて、分からせる<b>読み物の画面</b>です（中身はすべて架空）。',
