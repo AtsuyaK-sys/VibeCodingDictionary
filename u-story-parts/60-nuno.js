@@ -4,7 +4,7 @@ IT.nuno = { name:'一枚の布が、小さくなっていく。着物、おむ�
     <h3 class="mx-u-story-sr">一枚の布の一生</h3>
     <div class="ln"><p><b>着物</b>母が、十年着た。</p><p><b>おむつ</b>ほどいて、弟に。</p><p><b>ぞうきん</b>縫い重ねて、床に。</p><p><b>火</b>最後は、かまどへ。</p><p><b>灰</b>畑に、まいた。</p><p><b>綿</b>また、咲いた。</p></div>
     <div class="bt"><button type="button" data-to="0">着物</button><button type="button" data-to="3.2">おむつ</button><button type="button" data-to="5.6">ぞうきん</button><button type="button" data-to="8.6">火</button><button type="button" data-to="11">灰</button><button type="button" data-to="14">綿</button></div>`, (S) => {
-    const { w, h, dpr:D, nar, $$ } = S, CX = nar ? w * .4 : w * .36, CY = nar ? 268 : h * .47, K = nar ? .56 : 1, AI = '#1f3f6e', AI2 = '#16305a', SIRO = '#e9e4d6', KARA = '#d89a1e';
+    const { w, h, dpr:D, nar, $$ } = S, CX = nar ? w * .5 : w * .36, CY = nar ? 362 : h * .47, K = nar ? w / 556 : 1, AI = '#1f3f6e', AI2 = '#16305a', SIRO = '#e9e4d6', KARA = '#d89a1e';
     /* 布の形：どれも同じ数の点（72）。となりの形へ、点ごとに動かす */
     const N = 72, even = (p) => { const q = [...p, p[0]], L = [0]; for (let i = 1; i < q.length; i++) L.push(L[i - 1] + hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1])); const T = L[L.length - 1]; let j = 0; return [...Array(N)].map((_, i) => { const d = T * i / N; while (L[j + 1] < d) j++; const k = (d - L[j]) / (L[j + 1] - L[j] || 1); return [lerp(q[j][0], q[j + 1][0], k), lerp(q[j][1], q[j + 1][1], k)]; }); };
     const KI = even([[0, -196], [44, -200], [70, -190], [252, -176], [252, -8], [240, 6], [108, 0], [112, 206], [0, 210], [-112, 206], [-108, 0], [-240, 6], [-252, -8], [-252, -176], [-70, -190], [-44, -200]]);
@@ -26,11 +26,11 @@ IT.nuno = { name:'一枚の布が、小さくなっていく。着物、おむ�
       /* 着物をかける さお */
       const a0 = 1 - sm(2.2, 2.7, T); if (a0 > 0){ g.globalAlpha = a0; g.strokeStyle = '#7d5a2c'; g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.moveTo(-292, -170); g.lineTo(292, -170); g.stroke(); g.globalAlpha = 1; }
       /* 物干しのひも */
-      const a1 = sm(2.9, 3.3, T) * (1 - sm(4.6, 5, T)); if (a1 > 0){ g.globalAlpha = a1; L(g, [[-CX / K - 20, -150], [-160, -84], [0, -80], [160, -84], [(w - CX) / K * (nar ? 1 : .56), -140]], 3, KARA); g.globalAlpha = 1; }
+      const a1 = sm(2.9, 3.3, T) * (1 - sm(4.6, 5, T)); if (a1 > 0){ g.globalAlpha = a1; L(g, [[-CX / K - 20, -150], [-160, -84], [0, -80], [160, -84], [(w - CX) / K * (nar ? 1.1 : .56), -140]], 3, KARA); g.globalAlpha = 1; }
       /* 床：雑巾がふいた所だけ、光る */
       const a2 = sm(5.3, 5.8, T) * (1 - sm(6.9, 7.3, T)), wx = 110 * sin((T - 5.6) * 3.4) * a2; if (a2 > 0){ g.globalAlpha = a2; const x0 = -CX / K - 10, x1 = nar ? w / K : 330; for (let i = 0; i < 5; i++){ g.fillStyle = i % 2 ? '#c99b5e' : '#d2a76b'; g.fillRect(x0, -150 + i * 62, x1 - x0, 60); } g.fillStyle = 'rgba(255,248,226,.5)'; g.fillRect(-215, -62, 430, 124); g.globalAlpha = 1; }
       /* ほどいた両そで：外れて、落ちていく */
-      if (k1 > 0 && T < 4){ const u = T - 2.3; for (const q of [-1, 1]){ g.save(); g.translate(q * (180 + 60 * u), -92 + 30 * u + 330 * u * u); g.rotate(q * (.1 + .5 * u)); g.beginPath(); curve2(g, SO); g.closePath(); g.clip(); g.drawImage(cl, -SW / 2, -SH / 2, SW, SH); g.restore(); } }
+      if (k1 > 0 && T < 3.5){ const u = T - 2.3; for (const q of [-1, 1]){ g.save(); g.globalAlpha = 1 - sm(3.1, 3.5, T); g.translate(q * (180 + 60 * u), -92 + 30 * u + 330 * u * u); g.rotate(q * (.1 + .5 * u)); g.beginPath(); curve2(g, SO); g.closePath(); g.clip(); g.drawImage(cl, -SW / 2, -SH / 2, SW, SH); g.restore(); } }
       /* 布 */
       if (burn < 1){ let p = k3 > 0 ? mixP(ZO, HI, k3) : k2 > 0 ? mixP(OM, ZO, k2) : k1 > 0 ? mixP(BD, OM, k1) : KI; const drop = k3 * 96, sway = (1 - k1) * 1 + (k1 - k2) * 1; p = p.map(([x, y], i) => [x + (y + 200) * .018 * sin(t * 1.1 + y * .006) * sway + wx, y + drop + (k1 - k2) * 7 * sin(x * .03 + t * 1.6) * sm(-60, 90, y)]);
         g.save(); path(g, p); g.shadowColor = 'rgba(20,20,40,.28)'; g.shadowBlur = 16 * D; g.shadowOffsetY = 7 * D; g.fillStyle = AI; g.fill(); g.shadowColor = 'transparent'; g.clip(); const im = (a, al) => { if (al > 0){ g.globalAlpha = al; g.drawImage(a, -SW / 2 + wx, -SH / 2 + drop, SW, SH); g.globalAlpha = 1; } }; im(cl, 1); im(cl2, sm(2.6, 6, T) * .9);

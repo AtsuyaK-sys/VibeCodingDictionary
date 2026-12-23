@@ -42,23 +42,23 @@ IT.road = { name:'路面の白い線は、運転席の高さまで下りると�
     for (const z of [-11, -37, -50]){ const m = glow(9, 9, -2.6, z, pool); m.material.opacity = 1; }
     const beam = glow(9.4, 22, 0, -11.6, (g) => { const I = g.createImageData(256, 256), r = rng(3); for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++){ const k = 1 - y / 255, wd = 26 + k * 74, v = (exp(-(((x - 96) / wd) ** 2)) + exp(-(((x - 160) / wd) ** 2))) * sm(0, .12, k) * (1 - sm(.3, 1, k)) * sm(0, 40, min(x, 255 - x)) * .15, o = (y * 256 + x) * 4, n = r() - .5; I.data[o] = 255 * v + n; I.data[o + 1] = 236 * v + n; I.data[o + 2] = 196 * v + n; I.data[o + 3] = 255; } g.putImageData(I, 0, 0); });
     /* カメラ：真上（A）→ 運転席（B）。k=0〜1。真上では、字の上をゆっくり横へなぞる */
-    const QA = new T.Quaternion().setFromEuler(new T.Euler(-PI / 2, 0, 0)), HA = 5.2, HM = nar ? 6.4 : 8.6, pA = new T.Vector3(); let k = rm ? 1 : 0, man = null, Tm = 0, go = rm;
+    const QA = new T.Quaternion().setFromEuler(new T.Euler(-PI / 2, 0, 0)), HA = nar ? 6.4 : 5.2, HM = nar ? 6.4 : 8.6, pA = new T.Vector3(); let k = rm ? 1 : 0, man = null, Tm = 0, go = rm;
     btn.onclick = () => { man = (man ?? 1) > .5 ? 0 : 1; btn.textContent = man ? '真上から見る' : '運転席から見る'; if (rm || Tm < END) Tm = max(Tm, END); if (rm){ k = man; S.frame(0); for (const m of MX._live) if (m.box === S.box) m.adv(0); } };
     S.sim = (dt) => { if (!go){ const b = S.box.getBoundingClientRect(); if (min(b.bottom, innerHeight) - max(b.top, 0) < min(b.height, innerHeight) * .5) return; go = true; } Tm += dt; if (man != null) k = clamp(k + (man ? 1 : -1) * dt / 2.6); else k = clamp((Tm - 1.8) / 3.3); };
     S.frame = () => { const e = ease.inOutCubic(k), drift = pr(Tm, 0, 3, ease.inOutSine);      // 押して真上へもどった時は、字の全体が入る高さまで上がる
-      if (man == null) pA.set(lerp(nar ? -1.75 : -2.2, .1, drift), HA, zc + lerp(.6, -.3, drift)); else pA.set(0, HM, zc);
+      if (man == null) pA.set(lerp(nar ? -2.25 : -2.2, .1, drift), HA, zc + lerp(.6, -.3, drift)); else pA.set(0, HM, zc);
       const say = man == null ? pr(Tm, 4.4, .5) : 1; top.style.opacity = man == null ? say : e; btn.style.opacity = say; btn.style.visibility = say > 0 ? 'visible' : 'hidden';
       cam.position.lerpVectors(pA, P1, e); cam.position.y = lerp(pA.y, H, ease.inOutCubic(clamp(k * 1.02))); cam.quaternion.slerpQuaternions(QA, Q1, ease.inOutSine(clamp(k * 1.08 - .04)));
       const lit = man == null ? Tm : END; beam.material.opacity = .95 * pr(lit, 4.5, .5) * e; LIT.forEach(q => q.m.color.set('#26363c').lerp(aim2, pr(lit, q.on - .7, .25))); };
     const aim2 = new T.Color('#ffcf7a');
     S.box.addEventListener('click', (e) => { const b = e.target.closest('.mx-play'); if (b && /止/.test(b.textContent) && man == null && Tm >= END){ Tm = 0; } });
   }, { cls:'mx-u-type mx-u-type-road', still:END, orbit:false, sun:false, fit:.01, fov:34 }); },
-  recipe:[['画面（決めの1枚）', '地平線は上から31%。字は横幅の80%、下の約3分の1をうめる。題は左上に25px、日付は14px'], ['路面の字', '運転席（高さ1.2m）から見て正しい形になるように、画面の上の点を1つずつ路面へ写す。写した字は、長さ4.2m、幅は手前2.7m・奥6.1m。1字の幅の、およそ4倍の長さになる'], ['色', 'アスファルト #383a40、字 #ece7d8、暗い青緑の空 #2f4a57 と家。地平線だけ夕焼け #f2ab62、まん中の線と窓は黄 #f2b035・#ffcf7a'], ['はじめ', '0〜1.8秒は、高さ5.2mから真下を見て、道のはしから字の上へなぞる。歩道と道のはしの線も入れて、道だと分かるようにする'], ['下りる', '1.8〜5.1秒で、向きを真下から前へ起こしながら、運転席へ下りる'], ['明かり', '4.5秒にヘッドライト。4.6秒につき当たりの家、つづいて6.7秒までに、ほかの窓が1つずつつく。題とボタンは4.4秒から出す'], ['ペンキ', '字に細かい欠けを5200か所。ふちは、はっきり残す'], ['スマホ', '「おか／えり」の2行に分け、横幅の86%にする']],
+  recipe:[['画面（決めの1枚）', '地平線は上から31%。字は横幅の80%、下の約3分の1をうめる。題は左上に25px、日付は14px'], ['路面の字', '運転席（高さ1.2m）から見て正しい形になるように、画面の上の点を1つずつ路面へ写す。写した字は、長さ4.2m、幅は手前2.7m・奥6.1m。1字の幅の、およそ4倍の長さになる'], ['色', 'アスファルト #383a40、字 #ece7d8、暗い青緑の空 #2f4a57 と家。地平線だけ夕焼け #f2ab62、まん中の線と窓は黄 #f2b035・#ffcf7a'], ['はじめ', '0〜1.8秒は、高さ5.2m（スマホは6.4m）から真下を見て、道のはしから字の上へなぞる。歩道と道のはしの線も入れて、道だと分かるようにする'], ['下りる', '1.8〜5.1秒で、向きを真下から前へ起こしながら、運転席へ下りる'], ['明かり', '4.5秒にヘッドライト。4.6秒につき当たりの家、つづいて6.7秒までに、ほかの窓が1つずつつく。題とボタンは4.4秒から出す'], ['ペンキ', '字に細かい欠けを5200か所。ふちは、はっきり残す'], ['スマホ', '「おか／えり」の2行に分け、横幅の86%にする']],
   reduce:'運転席から「おかえり」と読め、窓に明かりがついた、7.6秒の1枚で止めます。ボタンを押すと、真上からの絵に切りかわります。',
   prompt:`里帰りの案内画面を、3D（three.js）で作ってください。夕方の道路に白いペンキで「おかえり」と書いてあり、運転席の高さから見た時だけ、正しい形に読めます。
 ・主役：路面の「おかえり」。決めの1枚では、画面の横幅の80%をうめる。書体は太さ900のゴシック。
 ・字の作り方（いちばん大事）：字をただ縦に引きのばさない。先に、運転席のカメラ（高さ1.2m、縦の画角34度）から見た画面の上に、字を入れる四角を決める。その四角を縦40・横60に分け、カメラから各点へのばした線が路面に当たる所を計算して、そこに字の絵をはる。路面では、手前がせまく奥が広い、長さ約4mの字になる。
-・はじめ（0〜1.8秒）：高さ5.2mから真下を見て、道のはしから字の上へゆっくり動く。歩道と道のはしの線を入れて、「道に引いた白い線」だと分かるようにする。寄りすぎない。題もボタンも、まだ出さない。
+・はじめ（0〜1.8秒）：高さ5.2m（スマホは6.4m）から真下を見て、道のはしから字の上へゆっくり動く。歩道と道のはしの線を入れて、「道に引いた白い線」だと分かるようにする。寄りすぎない。題もボタンも、まだ出さない。
 ・下りる（1.8〜5.1秒）：向きを真下から前へ起こしながら、運転席の位置へなめらかに下りる。最後の位置と向きは、字を計算したカメラと必ず同じにする。
 ・明かり：下りきるころにヘッドライトで路面を照らし、つき当たりの家の戸口、ほかの家の窓の順に、1つずつ明かりをつける。
 ・背景：道の幅は7.6m。両側に影絵のような家、左に電柱と電線、奥のつき当たりに1軒の家。影の計算は使わず、色の面だけで見せる。

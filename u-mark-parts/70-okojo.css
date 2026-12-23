@@ -1,0 +1,23 @@
+.mx-u-mark-okojo{ background:#e9eaeb; color:#15181c; }
+.mx-u-mark-okojo .bg{ position:absolute; left:46px; top:50px; font-size:36px; font-weight:500; line-height:1.55; letter-spacing:.06em; white-space:nowrap; }
+.mx-u-mark-okojo .sb{ position:absolute; left:48px; top:178px; font-size:15px; font-weight:500; line-height:2; letter-spacing:.04em; }
+.mx-u-mark-okojo .lk{ position:absolute; left:46px; bottom:40px; display:flex; align-items:center; gap:14px; font-size:15px; font-weight:500; line-height:1.7; letter-spacing:.06em; }
+.mx-u-mark-okojo .lk b{ display:block; font-size:21px; font-weight:700; line-height:1.4; }
+.mx-u-mark-okojo .lk svg{ width:50px; height:62px; display:block; }
+.mx-u-mark-okojo label{ position:absolute; left:48px; top:262px; display:flex; align-items:center; gap:12px; font-size:14px; font-weight:700; white-space:nowrap; }
+.mx-u-mark-okojo input{ width:150px; height:28px; margin:0; -webkit-appearance:none; appearance:none; background:transparent; cursor:pointer; }
+.mx-u-mark-okojo input::-webkit-slider-runnable-track{ height:2px; background:#15181c; }
+.mx-u-mark-okojo input::-moz-range-track{ height:2px; background:#15181c; }
+.mx-u-mark-okojo input::-webkit-slider-thumb{ -webkit-appearance:none; width:18px; height:18px; margin-top:-8px; border-radius:50%; background:#15181c; border:0; }
+.mx-u-mark-okojo input::-moz-range-thumb{ width:18px; height:18px; border-radius:50%; background:#15181c; border:0; }
+.mx-u-mark-okojo .mx-play{ left:46px; right:auto; top:312px; bottom:auto; }
+@media (max-width:640px){
+  .mx-u-mark-okojo .bg{ left:18px; top:18px; font-size:min(24px, 8vw); }
+  .mx-u-mark-okojo .sb{ display:none; }
+  .mx-u-mark-okojo .lk{ left:18px; bottom:56px; gap:10px; font-size:12.5px; letter-spacing:.02em; }
+  .mx-u-mark-okojo .lk b{ font-size:17px; }
+  .mx-u-mark-okojo .lk svg{ width:36px; height:45px; }
+  .mx-u-mark-okojo label{ left:18px; right:18px; top:auto; bottom:14px; }
+  .mx-u-mark-okojo input{ flex:1; width:auto; min-width:0; }
+  .mx-u-mark-okojo .mx-play{ left:18px; top:100px; }
+}

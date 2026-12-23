@@ -1,0 +1,13 @@
+.mx-u-story-hitotsubu{ color:#fffaf0; background:#c8321f; }
+.mx-u-story-hitotsubu .mx-u-story-ui::after{ content:''; position:absolute; inset:auto 0 0; height:104px; background:#c8321f; z-index:0; }
+.mx-u-story-hitotsubu .ln{ position:absolute; left:4.5cqw; bottom:42px; width:60cqw; height:44px; z-index:1; }
+.mx-u-story-hitotsubu .ln p{ position:absolute; left:0; bottom:0; font-size:33px; font-weight:900; line-height:1.25; letter-spacing:.02em; white-space:nowrap; }
+.mx-u-story-hitotsubu .mx-u-story-r{ position:absolute; left:4.5cqw; right:4.5cqw; width:auto; bottom:6px; z-index:1; --tk:rgba(255,250,240,.35); }
+.mx-u-story-hitotsubu .mx-u-story-r::-webkit-slider-thumb{ width:32px; height:18px; margin-top:-7px; border-radius:50%; }
+.mx-u-story-hitotsubu .mx-u-story-r::-moz-range-thumb{ width:32px; height:18px; border-radius:50%; }
+@media (max-width:640px){
+  .mx-u-story-hitotsubu .mx-u-story-ui::after{ height:92px; }
+  .mx-u-story-hitotsubu .ln{ left:16px; width:auto; bottom:42px; height:32px; }
+  .mx-u-story-hitotsubu .ln p{ font-size:min(19px, 6.6cqw); letter-spacing:0; }
+  .mx-u-story-hitotsubu .mx-u-story-r{ left:16px; right:16px; }
+}

@@ -1,6 +1,6 @@
 /* ---------- 点字 ---------- 白い紙の浮き出しは、点1つぶんの高さから、光と影を1画素ずつ計算した絵 */
 IT.tenji = { name:'まっ白な紙の点字を、指が読んでいく', en:'Braille, Read by a Fingertip', h:570, wide:true, tags:['点字', '白', '浮き出し', '光と影'],
-  desc:'何も書いていないように見える白い紙に、横から低い光が当たると、大きな点が浮かび上がります。指の輪が左から右へなぞると、ふれた点だけが温かい色になり、下に、かなが1つずつ出ます。「が」は、にごりの点が「か」より先に来るので、あとから来た「か」の上に点が飛び乗ります。つまみを動かすと、自分の指の速さで読めます。美術館・図書館の案内、さわって分かる展示の画面に。',
+  desc:'何も書いていないように見える白い紙に、横から低い光が当たると、大きな点が浮かび上がります。指先の丸が左から右へなぞると、ふれた点だけが温かい色になり、下に、かなが1つずつ出ます。「が」は、にごりの点が「か」より先に来るので、あとから来た「か」の上に点が飛び乗ります。つまみを動かすと、自分の指の速さで読めます。美術館・図書館の案内、さわって分かる展示の画面に。',
   init:(el) => type(el, 'tenji', 9.4, `
     <div class="top"><b>さわる手紙展</b><span>点字図書室ほたる　6月6日（日）まで</span></div>
     <p class="mx-u-type-sr">大きな点字で「てがみ」と書いてあります。て、にごりの点、か、み、の4ますです。</p>
@@ -32,7 +32,7 @@ IT.tenji = { name:'まっ白な紙の点字を、指が読んでいく', en:'Bra
       g.save(); g.translate(w / 2, FY); g.scale(z, z); g.translate(-fc, -FY);
       const vis = lerp(.1, 1, sm(0, .4, low)), S0 = R * 4.6; for (const d of dots){ const near = on * clamp(1.25 - abs(d.x - F) / (p * .8)), was = d.x < seen ? .22 : 0, hot = max(near, was);
         g.globalAlpha = vis; g.drawImage(sp[a], d.x - S0 / 2, d.y - S0 / 2, S0, S0); if (f > .01){ g.globalAlpha = f * vis; g.drawImage(sp[a + 1], d.x - S0 / 2, d.y - S0 / 2, S0, S0); }
-        if (hot > .01){ g.globalAlpha = 1; g.globalCompositeOperation = 'multiply'; const q = g.createRadialGradient(d.x, d.y, R * .2, d.x, d.y, R * 1.2); q.addColorStop(0, `rgba(${RED},${hot * .9})`); q.addColorStop(.62, `rgba(${RED},${hot * .78})`); q.addColorStop(1, `rgba(${RED},0)`); g.fillStyle = q; g.beginPath(); g.arc(d.x, d.y, R * 1.2, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over'; } }
+        if (hot > .01){ g.globalAlpha = 1; g.globalCompositeOperation = 'multiply'; const q = g.createRadialGradient(d.x, d.y, R * .2, d.x, d.y, R * 1.1); q.addColorStop(0, `rgba(${RED},${hot * .9})`); q.addColorStop(.84, `rgba(${RED},${hot * .78})`); q.addColorStop(1, `rgba(${RED},0)`); g.fillStyle = q; g.beginPath(); g.arc(d.x, d.y, R * 1.2, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over'; } }
       g.globalAlpha = on; g.strokeStyle = `rgb(${RED})`; g.lineWidth = 2.5 / z; g.beginPath(); g.ellipse(F, FY, p * .82, p * 1.5, 0, 0, TAU); g.fillStyle = `rgba(${RED},.13)`; g.fill(); g.stroke(); g.restore(); g.globalAlpha = 1;
       // かな：指がますのまん中を過ぎると出る。にごりは、「か」が出た時に、上へ飛び乗る
       const show = CELLS.map((_, i) => sm(cx(i) - p * .15, cx(i) + p * .75, seen)), j = sm(.25, 1, show[2]), kx = (i) => lerp(cx(i), w / 2 + (cx(i) - fc) * z, zx), ky = lerp(KY, FY + p * z * 1 + 74, zx);
