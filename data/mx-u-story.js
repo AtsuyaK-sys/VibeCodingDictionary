@@ -1,7 +1,7 @@
 /* 画面の演出 表現集 — 流れで伝える
    進めると話が進む画面。どこで止めても1枚のポスターになるように、場面の絵を先に決めてから、間をつなぐ。
    story() … 話の土台。話の時刻 S.T（0〜end 秒）を1つだけ持ち、絵も文字も S.T だけから決める。だから、つまみで進めても、もどしても、同じ絵になる。
-             自動でもゆっくり進み、つまみ・ボタン・ドラッグに触れたら自動をやめる。ページのスクロールは止めない（touch-action:pan-y）。
+             自動でもゆっくり進み、つまみ・ボタンに触れたら自動をやめる。ページのスクロールは止めない（touch-action:pan-y）。
    実際のページでは、S.T = 送った量 ÷ 送れる長さ × end とすれば、そのままスクロールで進む */
 (function(){
 const { TAU, clamp, lerp, inv, damp, mod, ease, track, rng, noise, fbm } = MX, PI = Math.PI, { sin, cos, tan, abs, sqrt, min, max, pow, floor, ceil, round, hypot, atan2, exp } = Math;
@@ -28,7 +28,7 @@ function story(el, name, o, html, build){
     Object.assign(S, { ui, T:rm ? o.poster : 0, to:null, auto:true, end, rm, nar:S.w < 600, $:(q) => ui.querySelector(q), $$:(q) => [...ui.querySelectorAll(q)],
       redraw(){ for (const m of MX._live) if (m.box === S.box) m.adv(0); },
       now:(T) => { let n = o.names[0][1]; for (const x of o.names) if (T >= x[0] - .01) n = x[1]; return n; },
-      follow(T){ S.auto = false; S.tw = null; S.to = clamp(T, 0, end); if (rm){ S.T = S.to; S.redraw(); } },                                  // つまみ・ドラッグ：すぐ後ろを追いかける
+      follow(T){ S.auto = false; S.tw = null; S.to = clamp(T, 0, end); if (rm){ S.T = S.to; S.redraw(); } },                                  // つまみ：すぐ後ろを追いかける
       jump(T){ S.auto = false; S.to = null; if (rm){ S.T = T; S.redraw(); return; } S.tw = { a:S.T, b:T, k:0, d:clamp(abs(T - S.T) * .32, .5, 2.4) }; } });   // ボタン：間の場面を通りながら進む
     const rg = S.$('input[type=range]'), bs = S.$$('[data-to]'); let go = rm, hold = false;
     if (rg){ rg.min = 0; rg.max = end; rg.step = .1; rg.oninput = () => S.follow(+rg.value); rg.onpointerdown = () => { hold = true; S.auto = false; }; const off = () => { hold = false; }; addEventListener('pointerup', off); S.offs.push(() => removeEventListener('pointerup', off)); }
@@ -43,8 +43,6 @@ function story(el, name, o, html, build){
       else if (S.auto && !rm || S.play) S.T = min(end, S.T + dt);
       if (S.tick) S.tick(dt, S.T); };
     S.frame = (dt, t) => { mark(); S.draw(S.T, dt, t); };
-    // 絵の上を横へドラッグしても進む。縦の動きは、ページのスクロールにゆずる
-    if (o.drag){ S.cv.style.touchAction = 'pan-y'; S.cv.style.cursor = 'grab'; let g0 = null; S.cv.addEventListener('pointerdown', (e) => { g0 = { x:e.clientX, T:S.T }; S.follow(S.T); try{ S.cv.setPointerCapture(e.pointerId); }catch(_){} S.cv.style.cursor = 'grabbing'; }); S.cv.addEventListener('pointermove', (e) => { if (g0) S.follow(g0.T + (g0.x - e.clientX) * o.drag / S.w); }); const up = () => { g0 = null; S.cv.style.cursor = 'grab'; }; S.cv.addEventListener('pointerup', up); S.cv.addEventListener('pointercancel', up); }
     S.box.addEventListener('click', (e) => { const b = e.target.closest('.mx-play'); if (b){ S.play = /止/.test(b.textContent); if (S.play){ S.to = S.tw = null; if (S.T >= end || !S.once){ S.T = 0; S.once = 1; } } } });   // 動きを減らす設定で「動かす」を押した時は、はじめから
   }, { cls:`${P} ${P}-${name}`, still:.1 });
 }
@@ -142,7 +140,7 @@ Object.assign(IT.neko, {
 ・主役：板のへいにはった、白黒コピーの「猫 さがしています」の紙。画面の高さの約96%の大きさで左に置き、約0.8度だけ傾ける。場所と大きさは、最後まで変えない。
 ・紙の中身：太いゴシックの題（約80px、「さがして」「います」の2行）、足の先だけ白い黒猫の絵（網点の背景）、名前「たび」と特徴、下のふちに9枚の切り取り用の短冊。
 ・右側：「1日目」の数字を230pxで大きく置き、進むと数が変わる。その下に17pxの短い文を1行と、進めるつまみ（input type="range"）。右上の板は空けておく。
-・色：青緑の板 #2c7670、紙の白 #fbf8ef、祭りの紙の桃 #f29aa8、赤 #e2331d。赤は、つまみと首輪と最後の字だけ。
+・色：青緑の板 #2c7670、紙の白 #fbf8ef、祭りの紙の桃 #f29aa8、赤 #e2331d。赤は、つまみのほかは、28日目に足す物（消す線・「した！」の字・写真のテープと首輪）だけ。はり紙の猫は白黒コピーなので、首輪は白。
 ・話の順番（全部で14秒。自動でゆっくり進み、触れたら自動をやめる）：
   1日目 はりたて → 4日目 短冊が2枚、ちぎれて落ちる → 9日目 雨。画面が暗くなり、字の下からインクが流れる → 16日目 桜が散り、祭りの紙が猫の顔の上にはられる（変わり目）→ 21日目 祭りの紙が片側からはがれて、風で飛ぶ → 24日目 黄色い付せん「橋の下で、足の白い猫を見ました」→ 28日目 「さがして」を赤い2本線で消し、「す」の上に白い紙をはって、赤いペンで「した！」と筆順どおりに書く。最後に、眠る猫の写真を1枚はる。
 ・紙は、日がたつほど黄ばみ、雨のあとは横じわを残す。短冊は、もどさない。
@@ -168,7 +166,7 @@ IT.hashira = { name:'柱のしるし：背がのびるほど、部屋のほう�
     <h3 class="mx-u-story-sr">柱のしるし。みどりの背たけと、次の子の1才</h3>
     <p class="n" aria-hidden="true"><b>74.2</b><span>センチ</span></p>
     <div class="ln"><p>みどり、1才。<br>はじめての線は、母の腰。</p><p>3才。<br>じっと立っていられない。</p><p>6才。<br>たんすの上が見えた。</p><p>10才。<br>母の口もとまで来た。</p><p>14才。<br>母の線を、こえた。</p><p>18才。<br>春、家を出る。</p><p>線は、そこで止まった。</p><p>はる、1才。<br>いちばん低い、新しい線。</p></div>
-    <div class="ag" role="group" aria-label="場面をえらぶ"><button type="button" data-to="0">1<i>才</i></button><button type="button" data-to="2.3">3</button><button type="button" data-to="4">6</button><button type="button" data-to="5.8">10</button><button type="button" data-to="7.7">14</button><button type="button" data-to="9.4">18</button><button type="button" data-to="11.1" aria-label="だれもいない柱">―</button><button type="button" data-to="14" aria-label="はる、1才">1<i>才</i></button></div>`, (S) => {
+    <div class="ag" role="group" aria-label="場面をえらぶ"><button type="button" data-to="0">1<i>才</i></button><button type="button" data-to="2.3" data-on="1.6">3</button><button type="button" data-to="4" data-on="3.3">6</button><button type="button" data-to="5.8" data-on="5.05">10</button><button type="button" data-to="7.7" data-on="6.9">14</button><button type="button" data-to="9.4" data-on="8.95">18</button><button type="button" data-to="11.1" data-on="10.7" aria-label="だれもいない柱">―</button><button type="button" data-to="14" data-on="12.7" aria-label="はる、1才">1<i>才</i></button></div>`, (S) => {
     const { w, h, dpr:D, nar, $, $$ } = S, C = { wall:'#f1d9c5', wall2:'#e9cbb3', wood:'#a4642f', dark:'#5f3517', floor:'#4a2a18', red:'#d8412f', blue:'#27466b', skin:'#f3c39c', skin2:'#e3a67c', hair:'#2b1d19', yel:'#efb32c', white:'#fff7ea', pen:'#4b3b33' };
     const FY = nar ? h * .615 : h * .885, CX0 = nar ? w * .66 : w * .37, CX6 = nar ? w * -.3 : w * .055, FILL = nar ? h * .53 : h * .775, PWD = 30, MARKS = [[1, 74.2, 1.0], [3, 94.6, 2.4], [6, 115.8, 4.1], [10, 138, 5.9], [14, 157.4, 7.9], [18, 162.3, 9.4]], MOM = 155;
     let tex, gr;
@@ -245,7 +243,7 @@ IT.hashira = { name:'柱のしるし：背がのびるほど、部屋のほう�
   }) };
 
 Object.assign(IT.hashira, {
-  desc:'柱に背をつけた子の頭に、母が板をのせて線を引きます。この画面では、子どもの背たけは、いつも画面の同じ高さに写ります。だから背がのびるほど、部屋と母のほうが小さくなっていきます。はじめは足しか見えなかった母が、6才で肩まで、10才で顔まで見え、14才で母の線をこえます。18才で家を出ると、夜の部屋に線だけが残ります（ここが変わり目）。最後は最初とまったく同じ構図にもどり、大人になったみどりの足もとで、はるが1才の線を引いてもらいます。会社の歩み、卒業の記念、続けてきた活動の紹介など、「育つこと」を伝えるページに向きます。',
+  desc:'柱に背をつけた子の頭に、母が板をのせて線を引きます。この画面では、子どもの背たけは、いつも画面の同じ高さに写ります。だから背がのびるほど、部屋と母のほうが小さくなっていきます。はじめは腰から下と、板を持つ手しか見えなかった母が、6才で肩まで、10才で顔まで見え、14才で母の線をこえます。18才で家を出ると、夜の部屋に線だけが残ります（ここが変わり目）。最後は最初とまったく同じ構図にもどり、大人になったみどりの足もとで、はるが1才の線を引いてもらいます。会社の歩み、卒業の記念、続けてきた活動の紹介など、「育つこと」を伝えるページに向きます。',
   recipe:[['画面の割合', '床の線は上から88.5%（スマホは61.5%）。柱は左から37%、子の背たけは画面の高さの77.5%に固定。右の半分は、数字のために壁だけにする'], ['カメラの倍率', '1センチあたりの画素 ＝ 画面の高さ×0.775 ÷ いまの背たけ。74.2センチで約5.6px、162.3センチで約2.6px'], ['文字の比', '数字148px（細い明朝）、文24px、年の並び18px。およそ 8：1.3：1（スマホの数字は66px）'], ['時間', '全部で14秒。1つの年で0.7〜1.2秒止まり、0.9〜1.1秒かけて次の年へ。9.95秒に出ていく／11〜11.7秒は、だれもいない夜／13.2秒に最初の構図へ'], ['6才の場面', '「たんすの上が見えた。」の間だけ、絵を右へ画面の5.5%寄せて、母の後ろの、高さ103センチのたんすの上と花びんを見せる（スマホはたんすを柱の右に置き、絵を左へ30%寄せる）'], ['続く物', '柱と線は消さない。みどりの赤い服は、大人になっても赤。はるは黄色'], ['人の形', '1才は4頭身、18才は約7.4頭身。頭の高さは18.6→22センチと、少ししか変えない'], ['スクロールに割り当てる時', '1才ごとに画面1枚ぶん（全部で画面8枚ぶん）。止まる所は scroll-snap でそろえる'], ['色', '壁 #f1d9c5、柱 #a4642f、赤 #d8412f、紺 #27466b、黄 #efb32c、床 #4a2a18']],
   reduce:'最後の「はる、1才」の1枚で止めます。年のボタンを押すと、間のカメラの動きをはさまずに、その年の場面へ変わります。',
   prompt:`家の柱に背たけの線を引いていく、親子の話を1画面で見せてください。スクロール（または年のボタン）で、1才・3才・6才・10才・14才・18才・だれもいない柱・次の子の1才、と進みます。
@@ -256,7 +254,7 @@ Object.assign(IT.hashira, {
 ・背たけ：74.2 → 94.6 → 115.8 → 138.0 → 157.4 → 162.3センチ。母は155センチ。1才は4頭身、18才は約7頭身になるように、頭はほとんど大きくしない。
 ・色：壁 #f1d9c5、柱 #a4642f、みどりの服は赤 #d8412f、母は紺 #27466b、次の子は黄 #efb32c。みどりは、何才になっても赤を着る。
 ・文字：数字は細い明朝で148px、背がのびる間は0.1センチずつ数える。文は24pxの明朝で2行まで。線の横に「3才」などを小さく書く。
-・動きの順番：母が頭に板をのせる → 線を引く → 0.9〜1.1秒でのびながらカメラが引く → 服がその年の服に変わる。線の右はしに、年の小さな紙の札（柱と体の外に置く。近い線どうしは、札だけ上下に離す）。14才で母の金色の線をこえる。18才は赤いコートとかばんで、左へ歩いて出ていく。
+・動きの順番：母が頭に板をのせる → 線を引く → 0.9〜1.1秒でのびながらカメラが引く → 服がその年の服に変わる。下の年のボタンの印も、服と同じ時に移す。線の右はしに、年の小さな紙の札（柱と体の外に置く。近い線どうしは、札だけ上下に離す）。14才で母の金色の線をこえる。18才は赤いコートとかばんで、左へ歩いて出ていく。
 ・変わり目：だれもいない部屋を夜の青にして、窓の形の月の光を、柱の線の所にだけ当てる。文は「線は、そこで止まった。」の1行。
 ・6才の文は「たんすの上が見えた。」。母の後ろに高さ103センチのたんすを置き、この場面だけ絵を少し右へ寄せて、たんすの上の花びんまで見せる。スマホでは、たんすを柱の右に置き、絵を左へ寄せる。
 ・終わり：大人になったみどりが、黄色い服の子を連れてもどる。1.5秒でカメラが寄り、最初と同じ構図で止まる。新しい線は73.6センチ。前の1才の線のすぐ下に引く。
@@ -493,149 +491,6 @@ ball.y = gutterY(ball.x) + gap / 2 - ball.r;
 ball.angle = ball.x / ball.r;                // すべらずに転がる` });
 NOTE.manga = { verify:'人物と町は架空です。まんがの「右から左、上から下」に読む並びは、日本の縦書きの本に合わせています。' };
 
-/* ---------- 青い1本の線 ---------- 「つくし」と書いた線が、とぎれずに村と海をこえて、本物のつくしの形になる */
-IT.sen = { name:'青い1本の線：書いた「つくし」が、海をこえて、窓辺のつくしになる', en:'One Blue Line', h:540, wide:true, tags:['一筆書き', '手紙', '横に進む', 'ドラッグ'],
-  init:(el) => story(el, 'sen', { end:14, poster:14, drag:14, names:[[0, '祖母が「つくし」と書く'], [3, '村のポストと家'], [5.3, '船が切手を運ぶ'], [7.6, '海が荒れて、線がもつれる'], [9.4, '海がしずまり、日がのぼる'], [10.8, '町のビル3棟'], [12.5, '窓辺のコップにつくし']] }, `
-    <h3 class="mx-u-story-sr">青い1本の線。祖母の手紙が届くまで</h3>
-    <div class="ln"><p>祖母の手紙は、<br>三文字だけ。</p><p>村を出て、</p><p>船に乗って、</p><p>海が荒れて、<br>四日待って、</p><p>海がしずまって、</p><p>町に着いた。</p><p>なかに一本、<br>入っていた。</p></div>
-    <input class="mx-u-story-r" type="range" aria-label="手紙の旅を進める">`, (S) => {
-    const { w, h, dpr:D, nar, $$ } = S, C = { pap:'#f7f2e4', ink:'#1d4fbf', deep:'#1b3f9c', yel:'#f6cf57', sea:'#a9d2e6', gr:'#c3d69a', dk:'#8fb0cc', red:'#e23c26', suna:'#ecd9a6', ki:'#dcb27c', cream:'#fffaf0' };
-    /* 場面は7つ。それぞれのまん中の横位置。となりの場面が見えない間隔で並べる */
-    const A = 1650, B = 2800, CC = 3950, DD = 5100, EE = 6250, Z = 7400, KY = nar ? 1.35 : 1, LW = nar ? 6 : 5;
-    /* 場面ごとに「画面に入れる範囲」を決めておく：[秒, 左はしの横位置, 入れる幅]。同じ数が続く間は、カメラが止まる */
-    const V = nar ? 436 : 780, L = (x) => x - V * (nar ? .5 : .46), VS = nar ? 436 : 950, LS = CC - VS * (nar ? .5 : .47), M = [2.75, 3.35, 5, 5.55, 7.4, 7.95, 9.15, 9.7, 10.55, 11.1, 12.25, 12.85], shots = [[-6, nar ? 436 : 950], [L(A + 20), V], [L(B + 8), V], [LS, VS], [L(DD), V], [L(EE), V], nar ? [Z + 54, 418] : [Z - 110, 950]];
-    const SHX = [[0, shots[0][0]]], SHW = [[0, shots[0][1]]]; shots.forEach(([x, v], i) => { if (i) { SHX.push([M[i * 2 - 1], x]); SHW.push([M[i * 2 - 1], v]); } if (i < 6){ SHX.push([M[i * 2], x]); SHW.push([M[i * 2], v]); } });
-    const io = ease.inOutSine, VWT = (T) => track(SHW, T, io), cam = (T) => track(SHX, T, io), GY = (T) => track(nar ? [[0, 440], [12.25, 440], [12.85, 486]] : [[0, 428], [2.75, 428], [3.35, 456], [12.25, 456], [12.85, 440]], T, io);
-    /* 海の高さ：線と、ぬった海の上のはしを、同じ式で決める（ずれない） */
-    const wv = (x) => (9 * sm(A + 520, A + 640, x) + 17 * sm(B + 260, CC - 260, x)) * (1 - sm(CC + 240, DD - 330, x)) * sin(x * .045), sea = (x) => 400 + wv(x);
-    /* 1本の線を、点の列にする。go：なめらかに、li：まっすぐ、wd：線の太さ */
-    const PT = [], MK = {}; let wd = 2; const last = () => PT[PT.length - 1], add = (p) => PT.push([p[0], p[1], wd]);
-    const go = (...p) => { const q = last() ? [last(), ...p] : p; smooth(q.map(a => [a[0], a[1]]), 5).slice(last() ? 1 : 0).forEach(add); }, li = (...p) => { for (const b of p){ const a = last(), n = max(1, ceil(hypot(b[0] - a[0], b[1] - a[1]) / 6)); for (let i = 1; i <= n; i++) add([lerp(a[0], b[0], i / n), lerp(a[1], b[1], i / n)]); } }, ring = (x, y, r, a0) => { const n = ceil(TAU * r / 4); for (let i = 0; i <= n; i++) add([x + cos(a0 + i / n * TAU) * r, y + sin(a0 + i / n * TAU) * r]); }, mk = (k) => { MK[k] = PT.length - 1; }, nami = (a, b) => { const n = ceil(abs(b - a) / 8); for (let i = 0; i <= n; i++){ const x = lerp(a, b, i / n); add([x, sea(x)]); } };
-    /* 文字：パソコンは横書き、スマホは縦書き。どちらも続け字。文字と文字をつなぐ所は、細くうすい */
-    { const Kn = w / 436, s = nar ? min(1.48, 430 / Kn / 484, ((w - 104) / Kn - 34) / 170) : 1.3, X = nar ? 34 : 44, Y = nar ? 400 - 374 / Kn - 34 * s : 118, q = (dx, dy, p) => p.map(([x, y]) => [X + (x + dx) * s, Y + (y + dy) * s]), k2 = nar ? [-165, 170] : [0, 0], k3 = nar ? [-290, 350] : [0, 0];
-      wd = 17; go(...q(0, 0, [[6, 66], [58, 40], [122, 34], [170, 62], [168, 116], [112, 156]])); mk('tsu'); wd = 1.8; if (nar) go(...q(0, 0, [[92, 172], [104, 186]])); else go(...q(0, 0, [[126, 178], [186, 150], [236, 60]])); go(...q(...k2, [[282, 22]])); wd = 17; go(...q(...k2, [[252, 58], [216, 92], [250, 124], [286, 166]])); wd = 1.8; if (nar) go(...q(...k3, [[366, 6]])); else go(...q(...k3, [[306, 160], [330, 80]])); go(...q(...k3, [[352, 20]])); wd = 17; go(...q(...k3, [[350, 70], [350, 130], [378, 168], [424, 158], [452, 118]])); mk('shi'); wd = LW; }
-    go(nar ? [last()[0] + 60, last()[1] - 50] : [730, 256], nar ? [last()[0] + 200, 430] : [900, 330], [A - 560, 420], [A - 440, 400]);
-    /* 村：丸いポストと家 */
-    const pt = (c) => (x, y) => [c + x, 400 - y * KY], a = pt(A); mk('mura');
-    li(a(-175, 0), a(-175, 28), a(-165, 28), a(-165, 250), a(-181, 250), a(-181, 266)); go(a(-164, 304), a(-100, 334), a(-36, 304), a(-19, 266)); li(a(-19, 250), a(-181, 250), a(-35, 250), a(-35, 219), a(-62, 219), a(-62, 228), a(-138, 228), a(-138, 210), a(-62, 210), a(-62, 219), a(-62, 210), a(-138, 210), a(-138, 219), a(-165, 219), a(-138, 219), a(-138, 210), a(-62, 210), a(-62, 219), a(-35, 219), a(-35, 28), a(-25, 28), a(-175, 28), a(-175, 0), a(-25, 0), a(-25, 28), a(-25, 0)); mk('post');
-    li(a(36, 0), a(36, 104), a(14, 104), a(118, 186), a(222, 104), a(14, 104), a(204, 104), a(204, 0), a(172, 0), a(172, 68), a(128, 68), a(128, 0), a(204, 0)); mk('ie'); li([A + 500, 400]); nami(A + 500, B - 172);
-    /* 船：船体 → 甲板 → 船室 → 煙突とけむり → へさき → 船べりの線と丸窓4つ → 水ぎわを閉じる */
-    { const b = pt(B); li(b(-196, 104), b(-132, 104), b(-132, 172), b(-74, 172), b(-74, 250)); go(b(-96, 268), b(-150, 262), b(-186, 288), b(-160, 322), b(-112, 316), b(-78, 334), b(-36, 318), b(-30, 282), b(-16, 250)); li(b(-74, 250), b(-74, 228), b(-16, 228), b(-16, 250), b(-16, 172), b(92, 172), b(92, 152)); for (const x of [52, -6, -64]) li(b(x + 26, 152), b(x + 26, 124), b(x - 4, 124), b(x - 4, 152), b(x + 26, 152), b(x - 4, 152)); li(b(-132, 152), b(92, 152), b(92, 104), b(-132, 104), b(212, 104)); go(b(204, 84), b(196, 62)); for (const x of [128, 48, -32, -112]){ li([B + x, 400 - 62 * KY]); ring(B + x, 400 - 62 * KY + 13, 13, -PI / 2); } li(b(-187, 62), b(196, 62)); go(b(184, 36), [B + 166, sea(B + 166)]); nami(B + 166, B - 172); nami(B - 172, B + 166); mk('ship'); }
-    /* 荒れる海：線がもつれる */
-    const w0 = nar ? 110 : 230; nami(B + 166, CC - w0); mk('storm0'); wd = nar ? 7 : 7.5;
-    { const n = 1500, x0 = CC - w0, y0 = sea(x0); for (let i = 0; i <= n; i++){ const u = i / n, e = sin(PI * u), k = u * TAU * 9.5; add([x0 + u * w0 * 2 + e * ((nar ? 72 : 150) * sin(k * 1.13 + .3) + (nar ? 34 : 70) * sin(k * 2.31 + 1.7)), lerp(y0, sea(CC + w0), u) - e * (nar ? 1.2 : 1) * (124 + 128 * sin(k * .87 + 4.1) + 50 * sin(k * 1.97))]); } } mk('storm'); wd = LW;
-    /* しずかな海：水平線と朝日 */
-    const SR = nar ? 168 : 156; nami(CC + w0, DD - SR); for (let i = 0; i <= 90; i++){ const k = PI + PI * i / 90; add([DD + cos(k) * SR, 400 + sin(k) * SR]); } li([DD - SR, 400], [DD + SR, 400]); mk('calm'); li([EE - 206, 400]);
-    /* 町：ビル3棟。窓は、線がまわり道をして描く */
-    const WN = [], bld = (x, bw, bh, c, rr) => { const y = 400, top = y - bh * KY, q = (y - top - 34) / rr; li([x, y], [x, top], [x + bw, top], [x, top]); for (let j = 0; j < rr; j++){ const Y = top + 22 + j * q, H = min(30, q * .6), xs = [...Array(c)].map((_, i) => x + (i + .5) * bw / c - 11); if (j % 2) xs.reverse(); if (!j) li([x, Y]); for (const X of xs){ const [p, r] = j % 2 ? [X + 22, X] : [X, X + 22]; li([p, Y], [r, Y], [r, Y + H], [p, Y + H], [p, Y], [r, Y]); WN.push([X, Y, 22, H]); } } li([last()[0], y - 8], [x + bw, y - 8], [x + bw, top], [x + bw, y], [x, y], [x + bw, y]); };
-    bld(EE - 206, 122, 206, 3, 4); mk('b1'); bld(EE - 64, 116, 330, 3, 6); mk('b2'); bld(EE + 72, 134, 250, 3, 4); mk('b3');
-    /* 窓辺 */
-    const ZL = nar ? Z + 72 : Z + 14, ZR = nar ? Z + 454 : Z + 640, ZT = nar ? -114 : -34, ZB = nar ? 6 : 34, ZM = (ZL + ZR) / 2; li([ZL, 400], [ZL, ZT], [ZM, ZT], [ZM, ZB], [ZM, ZT], [ZR, ZT], [ZR, ZB], [ZL, ZB], [ZR, ZB], [ZR, 400], [ZL, 400]); mk('mado');
-    const bx = Z + (nar ? 326 : 390), by = 398, WY = by - 74, ax = (y) => bx + 43 + 15 * sin((by - y) / 250 * 1.5); li([bx, by], [bx - 10, by - 104], [bx + 96, by - 104], [bx + 86, by], [bx, by], [bx - 7, WY], [bx + 93, WY]); mk('cup');
-    const TP = 184, HK = [], hd = 8, HS = 1.3; { /* つくし：くきを下から上へ。節ごとに、上を向いたギザギザの「はかま」。頭は、六角のうろこの列 */
-      li([ax(WY) + hd, WY], [ax(by - 12) + hd, by - 12], [ax(by - 12) - hd, by - 12]); const up = (a0, a1) => { const n = ceil(abs(a1 - a0) / 6); for (let i = 1; i <= n; i++){ const y = lerp(a0, a1, i / n); add([ax(y) - hd, y]); } }; let y0 = by - 12;
-      for (const y of [300, 236]){ up(y0, y); const X = ax(y), z = [[-hd, 0], [-hd - 10, -34], [-hd, -20], [-hd + 3, -40], [0, -21], [hd - 3, -40], [hd, -20], [hd + 10, -34], [hd, 0], [-hd, 0]].map(([p, q]) => [X + p, y + q]); HK.push(z); li(...z); y0 = y; } up(y0, TP); }
-    const hx0 = ax(TP), HD = [[-20, -4], [-25, -30], [-23, -66], [-13, -96], [0, -106], [13, -96], [23, -66], [25, -30], [20, -4]].map(([p, q]) => [hx0 + p * HS, TP + q * HS]), hwd = (y) => { const u = clamp((TP - y) / 106 / HS); return 25 * HS * pow(sin(PI * (.12 + .82 * u)), .55); };
-    go(...HD, [hx0 - 20 * HS, TP - 4 * HS]); wd = 3; for (let i = 0; i < 6; i++){ const y = TP - 18 - i * 19, s = i % 2 ? 1 : -1, d = hwd(y) - 1; for (let k = 0; k <= 8; k++) li([hx0 + s * d * (1 - k / 4), y - (k % 2 ? 10 : 0)]); } mk('atama');
-    { li([hx0 + 16, TP - 124]); go([hx0 + 29, TP - 88], [hx0 + 32, TP - 40], [hx0 + 26, TP - 5]); wd = LW; li([ax(TP) + hd, TP]); for (let y = TP; y <= WY; y += 6) add([ax(y) + hd, y]); } mk('end');
-    const N = PT.length, dist = [0]; for (let i = 1; i < N; i++) dist.push(dist[i - 1] + hypot(PT[i][0] - PT[i - 1][0], PT[i][1] - PT[i - 1][1]));
-    /* いつ、線のどこまで描くか。文字・船・もつれは、描き終わってから1秒ほど止まる */
-    const d = (k) => dist[MK[k]], KT = [[0, d('tsu')], [1.55, d('shi'), io], [2.75, d('shi')], [3.3, d('mura'), io], [4, d('post'), ease.linear], [4.4, d('ie')], [5, d('ie')], [5.5, dist[PT.findIndex((q, i) => i > MK.ie && q[0] > B - 180)], io], [6.35, d('ship'), ease.linear], [7.4, d('ship')], [7.85, d('storm0'), io], [8.7, d('storm'), ease.linear], [9.15, d('storm')], [9.7, d('calm'), io], [10.5, d('calm')], [10.95, d('b1'), io], [11.55, d('b3'), ease.linear], [12.25, d('b3')], [12.95, d('mado'), io], [13.6, dist[N - 1], io]];
-    const idx = (v) => { let i = 0, j = N - 1; while (i < j){ const m = (i + j + 1) >> 1; dist[m] <= v ? i = m : j = m - 1; } return i; }, head = (T) => idx(track(KT, T)), at = (k) => { const v = typeof k === 'string' ? d(k) : k; let a = 0, b = 14; for (let i = 0; i < 18; i++){ const m = (a + b) / 2; track(KT, m) < v - .5 ? a = m : b = m; } return b; };
-    const CH = []; for (let i = 0; i < N - 1; i += 30){ const e = min(N - 1, i + 30); let x0 = 1e9, x1 = -1e9; for (let j = i; j <= e; j++){ x0 = min(x0, PT[j][0]); x1 = max(x1, PT[j][0]); } CH.push([i, e, x0, x1]); }
-    const poly = (g, p) => { g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); }, seg = (i, j) => PT.slice(i, j);
-    /* 色の面：線で形が閉じたあとに、その形の中だけを、いちどにぬる。[閉じる時刻, まん中の横位置, 色, 形] */
-    const b = pt(B), box = (g, f, x0, y0, x1, y1) => { const p = f(x0, y0), q = f(x1, y1); g.fillRect(min(p[0], q[0]), min(p[1], q[1]), abs(q[0] - p[0]), abs(q[1] - p[1])); }, SHIPM = seg(MK.ie, MK.ship), WASH = [
-      [at('post'), A, C.red, g => { box(g, a, -165, 28, -35, 250); box(g, a, -175, 0, -25, 28); g.beginPath(); curve(g, [a(-181, 250), a(-181, 266), a(-164, 304), a(-100, 334), a(-36, 304), a(-19, 266), a(-19, 250)]); g.closePath(); g.fill(); }], [at('post'), A, C.cream, g => box(g, a, -138, 210, -62, 228)],
-      [at('ie'), A, C.cream, g => box(g, a, 36, 0, 204, 104)], [at('ie'), A, C.yel, g => poly(g, [a(14, 104), a(118, 186), a(222, 104)])], [at('ie'), A, C.dk, g => box(g, a, 128, 0, 172, 68)],
-      [at('ship'), B, C.cream, g => { box(g, b, -132, 104, 92, 172); g.beginPath(); curve(g, [b(-74, 250), b(-96, 268), b(-150, 262), b(-186, 288), b(-160, 322), b(-112, 316), b(-78, 334), b(-36, 318), b(-30, 282), b(-16, 250)]); g.closePath(); g.fill(); }], [at('ship'), B, C.yel, g => box(g, b, -74, 172, -16, 250)], [at('ship'), B, C.ink, g => box(g, b, -74, 228, -16, 250)], [at('ship'), B, C.dk, g => { for (const x of [52, -6, -64]) box(g, b, x - 4, 124, x + 26, 152); }],
-      [at('ship'), B, C.red, g => { const p = [b(-196, 104), b(212, 104), b(204, 84), b(196, 62), b(184, 36)]; for (let x = B + 166; x >= B - 172; x -= 8) p.push([x, sea(x)]); poly(g, p); }], [at('ship'), B, C.cream, g => { for (const x of [128, 48, -32, -112]){ g.beginPath(); g.arc(B + x, 400 - 62 * KY + 13, 13, 0, TAU); g.fill(); } }],
-      [at('calm'), DD, C.yel, g => { g.beginPath(); g.arc(DD, 400, SR, PI, TAU); g.fill(); }],
-      [at('b1'), EE, C.dk, g => g.fillRect(EE - 206, 400 - 206 * KY, 122, 206 * KY)], [at('b2'), EE, C.yel, g => g.fillRect(EE - 64, 400 - 330 * KY, 116, 330 * KY)], [at('b3'), EE, '#ef9f86', g => g.fillRect(EE + 72, 400 - 250 * KY, 134, 250 * KY)], [at('b3') + .05, EE, C.cream, g => WN.forEach(q => g.fillRect(...q))],
-      [at('mado'), Z + 300, '#cfe5ee', g => g.fillRect(ZL, ZT, ZR - ZL, 400 - ZT)], [at('cup'), Z + 300, 'rgba(255,255,255,.62)', g => poly(g, [[bx - 10, by - 104], [bx + 96, by - 104], [bx + 86, by], [bx, by]])], [at('cup') + .05, Z + 300, 'rgba(110,176,208,.5)', g => poly(g, [[bx - 7, WY], [bx + 93, WY], [bx + 86, by], [bx, by]])],
-      [at('end'), Z + 300, '#e3dba6', g => { const p = []; for (let y = TP; y <= by - 12; y += 6) p.push([ax(y) - hd, y]); for (let y = by - 12; y >= TP; y -= 6) p.push([ax(y) + hd, y]); poly(g, p); }], [at('end'), Z + 300, '#a9743c', g => HK.forEach(z => poly(g, z))], [at('end'), Z + 300, '#e8b765', g => { g.beginPath(); curve(g, [...HD, HD[0]]); g.closePath(); g.fill(); }]];
-    const mixC = (a, b, k) => { const f = (c) => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), p = f(a), q = f(b); return `rgb(${p.map((v, i) => round(lerp(v, q[i], k)))})`; }; let kami; S.paint = () => { kami = sheet(w, h, D, (g) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); grain(g, w * D, h * D, .06, 7, 18); }); };
-    const SKY = [[0, C.pap], [5, C.pap], [5.5, '#e4f0f0'], [9.15, '#e4f0f0'], [9.6, '#fbe0ad'], [10.55, '#fbe0ad'], [11.1, '#f3efe6'], [12.25, '#f3efe6'], [12.85, C.pap], [15, C.pap]], sky = (T) => { let i = 0; while (i < SKY.length - 2 && T > SKY[i + 1][0]) i++; return mixC(SKY[i][1], SKY[i + 1][1], clamp((T - SKY[i][0]) / (SKY[i + 1][0] - SKY[i][0]))); };
-    const stamp = (g, x, y, a, s = 1) => { g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s); g.fillStyle = '#fffdf6'; g.strokeStyle = 'rgba(90,30,10,.35)'; g.lineWidth = 1; g.beginPath(); const W = 19, H = 23; for (let i = 0; i <= 6; i++) g.lineTo(-W + i * W / 3, -H - (i % 2 ? 2.4 : 0)); for (let i = 0; i <= 8; i++) g.lineTo(W + (i % 2 ? 2.4 : 0), -H + i * H / 4); for (let i = 0; i <= 6; i++) g.lineTo(W - i * W / 3, H + (i % 2 ? 2.4 : 0)); for (let i = 0; i <= 8; i++) g.lineTo(-W - (i % 2 ? 2.4 : 0), H - i * H / 4); g.closePath(); g.fill(); g.stroke(); g.fillStyle = C.red; g.fillRect(-15, -19, 30, 38);
-      /* 切手の絵：大小2本のつくし。頭のうろこと、茎のはかま（ギザギザのえり）で、つくしと分かる */
-      const tk = (x, y, k) => { g.save(); g.translate(x, y); g.scale(k, k); g.fillStyle = '#fffdf6'; g.fillRect(-1.7, -22, 3.4, 22); for (const q of [-5, -14]){ g.beginPath(); g.moveTo(-2, q + 3); g.lineTo(-5, q - 4); g.lineTo(-2, q - 1.4); g.lineTo(0, q - 5); g.lineTo(2, q - 1.4); g.lineTo(5, q - 4); g.lineTo(2, q + 3); g.fill(); } g.beginPath(); g.moveTo(-5.4, -21); g.bezierCurveTo(-7.4, -28, -4, -36, 0, -37); g.bezierCurveTo(4, -36, 7.4, -28, 5.4, -21); g.closePath(); g.fill(); g.strokeStyle = C.red; g.lineWidth = 1.15; g.lineCap = 'butt'; g.beginPath(); for (const q of [-24.5, -28.5, -32.5]){ g.moveTo(-7, q - 1.5); g.lineTo(-3.5, q + 1.2); g.lineTo(0, q - 1.5); g.lineTo(3.5, q + 1.2); g.lineTo(7, q - 1.5); } g.stroke(); g.restore(); };
-      tk(-4, 16, .88); tk(7.6, 16, .56); g.fillStyle = '#fffdf6'; g.fillRect(-12, 15, 24, 1.5); g.restore(); };
-    const pen = (g, x, y) => { g.save(); g.translate(x, y); g.rotate(.62); g.fillStyle = '#ecd2a0'; poly(g, [[0, 0], [-9, -32], [9, -32]]); g.fillStyle = C.ink; poly(g, [[0, 0], [-3.4, -12], [3.4, -12]]); g.fillStyle = '#173a94'; g.beginPath(); g.moveTo(-9, -31); g.lineTo(-4.5, -35); g.lineTo(0, -31); g.lineTo(4.5, -35); g.lineTo(9, -31); g.lineTo(9, -206); g.lineTo(-9, -206); g.fill(); g.fillStyle = '#4f7fe0'; g.fillRect(-3, -206, 6, 171); g.fillStyle = C.ink; g.fillRect(-9, -212, 18, 7); g.restore(); };   // 青い鉛筆
-    /* 切手の場所：場面ごとに休む所を決め、カメラと同じ時刻に次へ飛ぶ。だから、いつも画面の中にいる */
-    const tail = PT[MK.shi], EV = [Z + (nar ? 176 : 214), 352], SP = [nar ? [tail[0] + 70, tail[1] - 96] : [tail[0] + 74, tail[1] - 70], a(122, 268), [B + 152, 400 - 104 * KY - 40], [CC, 400 - 128 * KY], [DD, 400 - SR - 58], [EE - 145, 400 - 206 * KY - 42], [EV[0] + 54, EV[1] - 8]], SPX = [], SPY = []; SP.forEach(([x, y], i) => { if (i){ SPX.push([M[i * 2 - 1], x]); SPY.push([M[i * 2 - 1], y]); } if (i < 6){ SPX.push([M[i * 2], x]); SPY.push([M[i * 2], y]); } });
-    /* 手紙の中の「つくし」：はじめに書いた字を、同じ形のまま小さくする */
-    let ex0 = 1e9, ey0 = 1e9, ex1 = -1e9, ey1 = -1e9; for (let j = 0; j <= MK.shi; j++){ ex0 = min(ex0, PT[j][0]); ex1 = max(ex1, PT[j][0]); ey0 = min(ey0, PT[j][1]); ey1 = max(ey1, PT[j][1]); } const PW = nar ? 104 : 172, PH = nar ? 176 : 118, ES = min((PW - 34) / (ex1 - ex0), (PH - 34) / (ey1 - ey0));
-    const ps = $$('.ln p'), W0 = [[-1, 2.85], [3, 5], [5.1, 7.4], [7.7, 9.15], [9.3, 10.55], [10.65, 12.3], [12.75, 99]];
-    S.draw = (T, dt, t) => { const g = S.g, i1 = head(T), cx = cam(T), VW = VWT(T), K = w / VW, gy = GY(T), x0 = cx - 30, x1 = cx + VW + 30, bot = 400 + (h - gy) / K + 20, topY = 400 - gy / K - 20; g.fillStyle = sky(T); g.fillRect(0, 0, w, h);
-      const world = (f) => { g.save(); g.translate(0, gy); g.scale(K, K); g.translate(-cx, -400); f(); g.restore(); };
-      const line = (col) => { g.strokeStyle = col; g.lineCap = g.lineJoin = 'round'; for (const [p, q, c0, c1] of CH){ if (p > i1) break; if (c1 < cx - 20 || c0 > cx + VW + 20) continue; let j = p; while (j < min(q, i1)){ const lw = PT[j + 1][2]; g.lineWidth = lw; g.globalAlpha = lw < 3 ? .38 : 1; g.beginPath(); g.moveTo(PT[j][0], PT[j][1]); while (j < min(q, i1) && PT[j + 1][2] === lw){ j++; g.lineTo(PT[j][0], PT[j][1]); } g.stroke(); } } g.globalAlpha = 1; };
-      world(() => {
-        /* 地面と海と窓辺の台。画面の下のはしまで、ひと続きにぬる */
-        if (x1 > A + 460 && x0 < EE){ g.fillStyle = C.sea; g.beginPath(); g.moveTo(x0, bot); for (let x = x0; x <= x1 + 8; x += 8) g.lineTo(x, sea(x)); g.lineTo(x1, bot); g.fill(); }
-        const oka = (l, r, col) => { if (x1 < l || x0 > r) return; g.fillStyle = col; g.beginPath(); g.moveTo(l, 1400); g.bezierCurveTo(l + 60, 700, l + 90, 400, l + 210, 400); g.lineTo(r - 160, 400); g.bezierCurveTo(r - 70, 400, r - 40, 560, r, 1400); g.fill(); };
-        oka(A - 640, A + 690, C.gr); oka(EE - 680, EE + 800, C.suna); if (x1 > EE + 520){ g.fillStyle = C.ki; g.fillRect(EE + 520, 400, 2200, bot - 400); }
-        /* 便せんのけい線 */
-        if (cx < 900){ g.strokeStyle = 'rgba(29,79,191,.17)'; g.lineWidth = 1.3; g.beginPath(); if (nar) for (const x of [14, 280]){ g.moveTo(x, topY); g.lineTo(x, bot); } else for (let y = 92; y < 440; y += 82){ g.moveTo(-40, y); g.lineTo(742, y); } g.stroke(); }
-        for (const [q, x, col, f] of WASH){ const k = clamp((T - q) / .18); if (k <= 0 || x < x0 - 460 || x > x1 + 460) continue; g.globalAlpha = k; g.fillStyle = col; f(g); } g.globalAlpha = 1;
-        line(C.ink);
-        const [x, y] = PT[i1], up = pr(T, 1.55, .5, ease.inOutQuad); if (up < 1 && T < 2.4) pen(g, x - up * 60, y - up * 560);
-        /* 手紙と封筒 */ const fin = pr(T, 12.35, .5); if (fin > 0){ g.save(); g.beginPath(); g.rect(Z - 200, -600, 1200, 1000); g.clip(); g.translate(EV[0], EV[1] + 190 * (1 - fin)); g.rotate(-.04); g.strokeStyle = C.ink; g.lineWidth = 2.6; g.fillStyle = '#fffdf6'; g.save(); g.translate(-PW / 2 - 6, -PH - 42 + (PH - 30) * (1 - pr(T, 12.9, .5))); g.rotate(-.05); g.fillRect(0, 0, PW, PH + 40); g.strokeRect(0, 0, PW, PH + 40); g.translate((PW - (ex1 - ex0) * ES) / 2, (PH - (ey1 - ey0) * ES) / 2); g.scale(ES, ES); g.translate(-ex0, -ey0); g.lineCap = g.lineJoin = 'round'; for (let j = 0; j < MK.shi; j++){ const lw = PT[j + 1][2]; if (lw < 3) continue; g.lineWidth = lw * 1.35; g.beginPath(); g.moveTo(PT[j][0], PT[j][1]); g.lineTo(PT[j + 1][0], PT[j + 1][1]); g.stroke(); } g.restore(); g.fillStyle = C.cream; g.fillRect(-92, -44, 184, 90); g.strokeRect(-92, -44, 184, 90); g.beginPath(); g.moveTo(-92, -44); g.lineTo(0, 14); g.lineTo(92, -44); g.stroke(); g.restore(); } });
-      /* 変わり目：濃い青の波が画面をのみこみ、その中では線が白くなる */
-      const lv = pr(T, 7.5, .5, ease.inOutSine) * (1 - pr(T, 9.15, .5, ease.inOutSine)); if (lv > 0){ g.save(); g.beginPath(); g.moveTo(0, h + 60); for (let x = 0; x <= w + 10; x += 10) g.lineTo(x, lerp(h + 40, -44, lv) + 26 * sin(x * (nar ? .03 : .014) + T * 3)); g.lineTo(w + 10, h + 60); g.closePath(); g.clip(); g.fillStyle = C.deep; g.fillRect(0, 0, w, h); world(() => line(C.cream)); g.restore(); }
-      g.globalCompositeOperation = 'multiply'; g.drawImage(kami, 0, 0, w, h); g.globalCompositeOperation = 'source-over';
-      if (T > 2.2) world(() => { const st = sm(7.7, 8.1, T) * (1 - sm(8.8, 9.2, T)), fin = sm(12.3, 12.9, T), on = pr(T, 2.2, .3), hop = [...Array(6)].reduce((v, _, i) => v + sin(PI * clamp((T - M[i * 2]) / .6)), 0), k = T * 5; stamp(g, track(SPX, T, io) + st * (nar ? 84 : 130) * cos(k), track(SPY, T, io) - hop * 26 + st * 74 * sin(k) + (1 - fin) * (1 - st) * 5 * sin(t * 2), .1 * sin(t * 1.7) * (1 - fin) + st * (T - 7.7) * 7 - .04 * fin, ((nar ? 1.75 : 1.45) + .5 * (1 - on)) * lerp(1, .8, fin)); });
-      const n = lv > .12; S.ui.style.color = n ? C.cream : ''; S.ui.style.setProperty('--tk', n ? 'rgba(255,250,240,.35)' : 'rgba(29,79,191,.28)'); say(ps, T, W0, .25); };
-  }) };
-
-Object.assign(IT.sen, {
-  desc:'祖母が青い鉛筆で「つくし」と書きます。最後の「し」のはらいが止まらずにのびて、ポストと家、船の輪かくになっていきます。線で形が閉じると、その中だけに色が入ります。赤い切手が1枚、線の少し先を飛んで、どの場面でも画面の中にいます。海に出ると、濃い青の波が画面をのみこみ、白くなった線がぐしゃぐしゃにもつれます（ここが変わり目）。波が引くと、まっすぐな水平線と朝日。町のビル3棟を通って窓辺に着き、同じ線がコップとつくしの形で終わります。横へのドラッグでも、下のつまみでも進みます。配送の案内、会社の歩み、卒業や結婚の手紙などに向きます。',
-  recipe:[['場面', '7つ：文字／村／船／あらし／朝日／町／窓辺。それぞれ、描き終わってから0.4〜1.2秒止める（文字1.2秒、船1秒）'], ['線の太さ', '文字だけ17px、ほかは約6px（スマホは約4px）。文字と文字をつなぐ所は1.8pxで、こさ38%'], ['画面に入れる範囲', '場面ごとに、主役の全体が入る左はしと幅を先に決める（文字・あらし・窓辺950px、ほかは780px。スマホは436pxと418px）。場面のまん中どうしは1150pxあけ、となりの絵を見せない'], ['時間', '全14秒。文字1.55秒で書き、2.75秒まで止める／村3.35〜5秒／船5.55〜7.4秒／あらし7.95〜9.15秒／朝日9.7〜10.55秒／町11.1〜12.25秒／窓辺12.85秒から'], ['色の面', '線で形が閉じたあとに、その形の中だけを0.18秒でぬる。地面と海は、画面の下のはしまで1色'], ['変わり目', '濃い青の波が0.5秒で下からのぼり、画面をうめる。波の中では、同じ線を白で描く。引く時も0.5秒'], ['スクロールに割り当てる時', '画面を固定して、縦のスクロール7画面ぶんを0〜14秒に割り当てる（1画面で2秒）'], ['色', '紙 #f7f2e4、線と文字 #1d4fbf、あらし #1b3f9c。面は赤 #e23c26・黄 #f6cf57・草 #c3d69a・海 #a9d2e6・灰青 #8fb0cc・うす赤 #ef9f86']],
-  reduce:'線を引く動きは見せず、窓辺のつくしと手紙がそろった最後の1枚で止めます。つまみを動かすと、その場面の絵に変わります。',
-  prompt:`手紙に書いた青い線が、とぎれずに旅をして、相手の窓辺まで届く画面を作ってください。
-
-・旅をする線は、最初から最後まで1本。色は青 #1d4fbf。途中で切らない。線と別に描いてよい物は、便せんのけい線、鉛筆、切手、最後の手紙と封筒だけ。
-・はじまり：便せんのうすいけい線の上に、線と同じ青の鉛筆で「つくし」と続け字で書く。文字は太さ17px。文字と文字をつなぐ所は1.8pxで、うすくする（「ん」に見えないように）。約1.5秒で書き、三文字がそろったら1.2秒止める。スマホでは縦書きにする。
-・「し」のはらいを約6pxの線で右へのばし、場面ごとに一筆書きで形を作る。1つの場面に主役は1つか2つ。画面の高さの7割くらいまで大きくする。
-  1 村：丸いポストと、三角屋根の家。「村を出て、」
-  2 船：船体、船べりの線と丸窓4つ、窓3つの船室、煙突、けむり。船と分かる形が全部そろってから1秒止める。「船に乗って、」
-  3 あらし（変わり目）：濃い青 #1b3f9c の波が下からのぼって画面をうめ、その中で線が白くなり、ぐしゃぐしゃにもつれる。「海が荒れて、四日待って、」
-  4 朝日：波が引くと、まっすぐな水平線と半円の朝日だけ。いちばん静かな画面。「海がしずまって、」
-  5 町：高さのちがうビルを3棟。窓も、線のまわり道で描く。「町に着いた。」
-  6 窓辺：窓わく（上に小窓のさん）、水の入ったコップ、つくし。つくしは、六角の列のある長い頭、細いくき、上を向いたギザギザのはかま2つ。「なかに一本、入っていた。」
-・赤い切手（白いギザギザのふち。絵は大小2本のつくし）を1枚、手紙の代わりに飛ばす。場面ごとに休む所を決め（家の上、船の甲板、朝日の上、ビルの屋上）、カメラと同じ時に次へ動かす。主役の形をかくさず、いつも画面の中に置く。あらしの間は、もつれの中をくるくる回る。最後は封筒にはる。封筒の後ろから手紙が上がり、はじめと同じ形の「つくし」が見える。
-・色の面は、線で形が閉じてから、その形の中だけにぬる。ポストと船体は赤 #e23c26、屋根・煙突・朝日・ビルは黄 #f6cf57、ほかに灰青・うす赤・生成り。ぬりかけのはしや、切れ端を見せない。
-・空と地面：村は紙色の空と草色の地面、海は水色、朝日は空をうすいだいだい色に、町は砂色、窓辺は木の色の台。画面の下のはしまで、ひと続きにぬる。
-・文は教科書体の縦書き、27px、右上。1場面に2行まで。文のうしろに絵を重ねない。
-・画面は横へ進む。場面ごとに「左はしと、入れる幅」を決め、着いたら止まる。となりの場面の絵は見せない。スマホでも、ビルの数、丸窓の数、切手を減らさない。
-・横のドラッグと、下のつまみ（切手の形）で進めたり戻したりできる。自動では14秒。触れたら自動をやめる。縦のスクロールは止めない。
-・動きを減らす設定では、窓辺の最後の1枚で止める。
-・入れない物：矢印、地図、日付の年表、影つきのカード。`,
-  code:`// 1本の線を「点の列」にして、点までの道のりを足しておく
-let dist = [0];
-for (let i = 1; i < pts.length; i++)
-  dist.push(dist[i - 1] + Math.hypot(pts[i][0] - pts[i-1][0], pts[i][1] - pts[i-1][1]));
-
-// 時刻 → 道のり → 何番目の点まで描くか。同じ数が続く間は、描き終わった形のまま止まる
-function headAt(T){
-  const d = track(keys, T);              // 例：[…, [5.5, shipStart], [6.35, shipEnd], [7.4, shipEnd], …]
-  let a = 0, b = pts.length - 1;
-  while (a < b){ const m = (a + b + 1) >> 1; dist[m] <= d ? a = m : b = m - 1; }
-  return a;
-}
-
-// 色の面：形が閉じた時刻を過ぎたら、その形の中だけをぬる
-for (const s of shapes){
-  ctx.globalAlpha = clamp((T - s.closedAt) / .18);
-  ctx.fillStyle = s.color; ctx.fill(s.path);
-}
-ctx.globalAlpha = 1; drawLine('#1d4fbf');
-
-// 変わり目：波の形で切りぬいた中だけ、濃い青をぬって、同じ線を白で描く
-ctx.save(); ctx.clip(wavePath(level));
-ctx.fillStyle = '#1b3f9c'; ctx.fillRect(0, 0, w, h); drawLine('#fffaf0');
-ctx.restore();` });
-NOTE.sen = { verify:'祖母と手紙の話は架空です。船で「四日待つ」のも物語の中の日数で、実際の郵便の日数ではありません。' };
-
 /* ---------- 布の一生 ---------- 同じ藍のしまの布が、着物→おむつ→雑巾→火→灰→綿の実。だんだん小さくなり、灰から最初へもどる */
 IT.nuno = { name:'一枚の布が、小さくなっていく。着物、おむつ、ぞうきん、灰、そして綿', en:'The Life of a Cloth', h:540, wide:true, tags:['布', '藍', '形が変わる', '輪になる話'],
   init:(el) => story(el, 'nuno', { end:14, poster:1.2, fonts:[[`500 40px ${MIN}`, '綿着物雑巾灰火']], names:[[0, '着物'], [2.4, 'おむつ'], [4.8, 'ぞうきん'], [7.2, 'たきつけ。火になる'], [9.8, '灰'], [12, '綿']] }, `
@@ -693,7 +548,7 @@ IT.nuno = { name:'一枚の布が、小さくなっていく。着物、おむ�
 
 Object.assign(IT.nuno, {
   desc:'藍のしまの着物が1着、さおにかかっています。そでが外れて落ち、残った布が短くなって、ひもに干したおむつに。もう一度小さくなり、白い糸で縫われて、床をふくぞうきんになります。布は小さくなるほど、色があせます。そこで画面が急に夜になり、布は火の中へ（ここが変わり目）。明るくなると、灰の小さな山が残っています。灰を畑に広げると芽が出て、着物のはじまりだった白い綿が、実からふき出します。物を長く使う話、作り直しのサービス、道具の一生の説明などに向きます。',
-  recipe:[['組み方', '左に布を1つ、右に大きな名前と短い文を縦書き。左右の割合はおよそ 7：3'], ['大きさ', '布の横幅は、着物504px → おむつ350px → ぞうきん195px → 火の中の布155px。必ず小さくしていく'], ['文字の比', '名前74px、文22px、ボタン16px。およそ 4.6：1.4：1。すべて明朝'], ['時間', '全14秒。形が変わるのは0.9秒ずつ（2.3秒・4.7秒・7秒から）。変わったあとは約1.5秒見せる'], ['変わり目', '7.1〜7.9秒で、生成りから紺へ。9.9〜10.6秒で生成りへもどす'], ['スクロールに割り当てる時', '1つの形に画面1枚ぶん。前の3割で形を変え、残りの7割は止めて読ませる（全部で6枚ぶん）'], ['色', '生成り #efe9da、藍 #1f3f6e、しまの白 #e9e4d6、からし #d89a1e、夜 #0b1424。緑は最後の綿の葉だけ']],
+  recipe:[['組み方', '左に布を1つ、右に大きな名前と短い文を縦書き。左右の割合はおよそ 7：3'], ['大きさ', '布の横幅は、着物504px → おむつ350px → ぞうきん195px → 火の中の布155px。必ず小さくしていく'], ['文字の比', '名前74px、文22px、ボタン18px。およそ 4.1：1.2：1。すべて明朝'], ['時間', '全14秒。形が変わるのは0.9秒ずつ（2.3秒・4.7秒・7秒から）。変わったあとは約1.5秒見せる'], ['変わり目', '7.1〜7.9秒で、生成りから紺へ。9.9〜10.6秒で生成りへもどす'], ['スクロールに割り当てる時', '1つの形に画面1枚ぶん。前の3割で形を変え、残りの7割は止めて読ませる（全部で6枚ぶん）'], ['色', '生成り #efe9da、藍 #1f3f6e、しまの白 #e9e4d6、からし #d89a1e、夜 #0b1424。緑は最後の綿の葉だけ']],
   reduce:'着物がさおにかかった、はじめの1枚で止めます。下の名前を押すと、その姿の絵にすぐ変わります。',
   prompt:`1枚の布が、作り直されながら小さくなり、最後に綿へもどる画面を作ってください。
 
@@ -731,9 +586,9 @@ NOTE.nuno = { verify:'綿の布が、着物からおむつやぞうきんにな�
 IT.umi = { name:'もぐるほど、赤が消える。灯りをつけたら、深い海は赤だらけだった', en:'Where Red Disappears', h:540, wide:true, tags:['海', '深さ', '色の変化', '灯り'],
   init:(el) => story(el, 'umi', { end:14, poster:14, names:[[0, '海の上。赤いエビ'], [2.4, '30メートル。赤が弱くなる'], [4.6, '100メートル。黒いエビ'], [7.8, '500メートル。何も見えない'], [9.6, '灯りをつける。赤い生き物が見える']] }, `
     <h3 class="mx-u-story-sr">赤いエビと、海の底まで</h3>
-    <div class="ln"><p>赤いエビが、もぐる。</p><p>赤い色から、先に消える。</p><p>黒いエビになった。</p><p>もう、だれにも見つからない。</p><p>灯りを、つけるまでは。</p></div>
+    <div class="ln"><p>赤いエビが、もぐる。</p><p>赤い色から、先に消える。</p><p>黒いエビになった。</p><p>もう、だれにも<br>見つからない。</p><p>灯りを、つけるまでは。</p></div>
     <div class="bt"><button type="button" data-to="0">0<i>m</i></button><button type="button" data-to="2.6">30<i>m</i></button><button type="button" data-to="4.6">100<i>m</i></button><button type="button" data-to="8.6">500<i>m</i></button><button type="button" class="on" data-to="13" data-on="9.9">灯り</button></div>`, (S) => {
-    const { w, h, dpr:D, nar, $$ } = S, RX = nar ? w * .885 : w * .73, LY = nar ? 262 : 186, K = nar ? w / 530 : 1.12;
+    const { w, h, dpr:D, nar, $$ } = S, RX = nar ? w * .885 : w * .73, LY = nar ? 262 : 186, K = nar ? w / 580 : 1.12;
     const RED = { a:'#ff4a2b', b:'#e01f14', c:'#8e0a0c', hi:'#ffb59a', eye:'#160406', ln:'#ff5a3a' }, BLK = { a:'#04101f', b:'#020914', c:'#0a2036', hi:'#0f2b47', eye:'#000306', ln:'#04101f' };
     /* エビ：背中の線から太さを出して、ふし・ひれ・あし・ひげを足す */
     const ebi = (g, p, lod = 1) => { const c = smooth([[34, 176], [58, 118], [112, 74], [186, 58], [262, 78], [322, 118], [372, 152]], 6), n = c.length, wd = (u) => track([[0, 9], [.15, 20], [.4, 35], [.62, 45], [.8, 41], [.93, 22], [1, 6]], u, ease.linear), nm = (i) => { const a = c[max(0, i - 1)], b = c[min(n - 1, i + 1)], l = hypot(b[0] - a[0], b[1] - a[1]); return [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]; }, at = (u, k) => { const i = round(u * (n - 1)), q = nm(i), r = wd(u) * k; return [c[i][0] + q[0] * r, c[i][1] + q[1] * r]; };
@@ -751,7 +606,7 @@ IT.umi = { name:'もぐるほど、赤が消える。灯りをつけたら、深
     const uo = (g, p) => { g.fillStyle = p.c; blob(g, [[70, 40], [110, 4], [178, 14], [196, 44]]); g.fill(); blob(g, [[108, 104], [150, 142], [176, 100]]); g.fill(); g.fillStyle = p.b; blob(g, [[222, 66], [276, 22], [268, 70], [280, 122]]); g.fill(); const gr = g.createLinearGradient(0, 20, 0, 120); gr.addColorStop(0, p.a); gr.addColorStop(1, p.b); g.fillStyle = gr; blob(g, [[6, 78], [40, 40], [100, 24], [170, 38], [232, 66], [170, 104], [96, 118], [36, 108]]); g.fill(); g.strokeStyle = p.c; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(8, 84); g.quadraticCurveTo(24, 92, 42, 86); g.moveTo(86, 42); g.quadraticCurveTo(104, 74, 84, 106); g.stroke(); g.fillStyle = p.b; blob(g, [[98, 76], [142, 72], [150, 98], [116, 100]]); g.fill(); g.fillStyle = p === RED ? '#ffd9a0' : p.hi; g.beginPath(); g.arc(50, 64, 14, 0, TAU); g.fill(); g.fillStyle = p.eye; g.beginPath(); g.arc(49, 64, 9, 0, TAU); g.fill(); };
     /* いる場所：[絵, 横, 縦, 大きさ, 傾き, 左右]。まん中のエビが0番 */
     const KD = { e:[ebi, 520, 420, 20, 116], s:[(g, p) => ebi(g, p, 0), 440, 260, 10, 10], k:[kura, 204, 310, 2, 2], u:[uo, 290, 150, 4, 4] }, IM = {}; let bub;
-    const WHO = nar ? [['e', w * .53, 336, K, .2, 1], ['k', w * .2, 268, .42, .1, 1], ['u', w * .71, 214, .3, 0, 1], ['s', w * .79, 428, .24, -.3, -1], ['u', w * .2, 440, .36, -.1, -1], ['s', w * .47, 210, .16, .3, 1], ['s', w * .5, 456, .17, -.2, 1], ['u', w * .74, 484, .2, 0, -1]] : [['e', w * .665, 318, K, .2, 1], ['k', w * .5, 116, .62, .14, 1], ['u', w * .905, 122, .58, .06, 1], ['s', w * .925, 462, .36, -.3, -1], ['u', w * .485, 470, .44, -.1, -1], ['s', w * .6, 72, .24, .5, 1], ['s', w * .28, 425, .22, -.2, 1], ['u', w * .79, 52, .24, 0, -1]];
+    const WHO = nar ? [['e', w * .51, 336, K, .2, 1], ['k', w * .2, 268, .42, .1, 1], ['u', w * .71, 214, .3, 0, 1], ['s', w * .75, 428, .205, -.3, -1], ['u', w * .21, 440, .33, -.1, -1], ['s', w * .47, 210, .16, .3, 1], ['s', w * .5, 456, .17, -.2, 1], ['u', w * .74, 484, .2, 0, -1]] : [['e', w * .665, 318, K, .2, 1], ['k', w * .5, 116, .62, .14, 1], ['u', w * .905, 122, .58, .06, 1], ['s', w * .925, 462, .36, -.3, -1], ['u', w * .485, 470, .44, -.1, -1], ['s', w * .6, 72, .24, .5, 1], ['s', w * .28, 425, .22, -.2, 1], ['u', w * .79, 52, .24, 0, -1]];
     S.paint = () => { for (const k in KD){ const [f, a, b, ox, oy] = KD[k], s = k === 'e' ? K : nar ? .45 : .64; IM[k] = [RED, BLK].map(p => sheet(a * s, b * s, D, (g) => { g.scale(s, s); g.translate(ox, oy); f(g, p); })); } };
     const tmp = document.createElement('canvas'); tmp.width = ceil(w * D); tmp.height = ceil(h * D); const tg = tmp.getContext('2d'); tg.scale(D, D);
     const put = (g, i, v, t, dep) => { const [k, x, y, s, r, f] = WHO[i], [, a, b] = KD[k], im = IM[k][v]; g.save(); g.translate(x + 5 * sin(t * .5 + i * 2), y + dep + 6 * sin(t * .8 + i * 1.7)); g.rotate(r + .03 * sin(t * .9 + i)); g.scale(f, 1); g.drawImage(im, -a * s / 2, -b * s / 2, a * s, b * s); g.restore(); };
@@ -767,7 +622,7 @@ IT.umi = { name:'もぐるほど、赤が消える。灯りをつけたら、深
       /* 海の上の光。もぐると、上へ去っていく */
       const sy = (nar ? 176 : 92) - d * sc; if (d < 60){ g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 7; i++){ const x = w * (.1 + i * .15) + 16 * sin(t * .4 + i * 2), a = (.1 + .05 * sin(t * .7 + i * 1.9)) * hz, gr = g.createLinearGradient(0, max(0, sy), 0, h); gr.addColorStop(0, `rgba(210,255,240,${a})`); gr.addColorStop(1, 'rgba(210,255,240,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(x, max(-10, sy)); g.lineTo(x + 34 + i * 5, max(-10, sy)); g.lineTo(x + 130 - i * 30, h); g.lineTo(x - 30 - i * 30, h); g.fill(); } g.restore(); }
       if (sy > -80){ g.fillStyle = '#f3ead2'; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, sy); for (let x = 0; x <= w + 8; x += 8) g.lineTo(x, sy + 5 * sin(x * .018 + t * .9) + 3 * sin(x * .041 - t * 1.3)); g.lineTo(w, 0); g.fill(); g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 2.5; g.beginPath(); for (let x = 0; x <= w + 8; x += 8) g.lineTo(x, sy + 5 * sin(x * .018 + t * .9) + 3 * sin(x * .041 - t * 1.3)); g.stroke();
-        /* 小舟 */ g.fillStyle = '#1c2b3a'; const bw = nar ? 46 : 78; g.beginPath(); g.moveTo(RX - bw, sy - bw * .26); g.quadraticCurveTo(RX - bw * .7, sy + bw * .22, RX, sy + bw * .22); g.quadraticCurveTo(RX + bw * .7, sy + bw * .22, RX + bw, sy - bw * .3); g.quadraticCurveTo(RX, sy - bw * .08, RX - bw, sy - bw * .26); g.fill(); }
+        /* 小舟 */ g.fillStyle = '#1c2b3a'; const bw = nar ? 46 : 78, bx = min(RX, w - bw - 5); g.beginPath(); g.moveTo(bx - bw, sy - bw * .26); g.quadraticCurveTo(bx - bw * .7, sy + bw * .22, bx, sy + bw * .22); g.quadraticCurveTo(bx + bw * .7, sy + bw * .22, bx + bw, sy - bw * .3); g.quadraticCurveTo(bx, sy - bw * .08, bx - bw, sy - bw * .26); g.fill(); }
       /* 海の雪：もぐる速さで、上へ流れる */
       const sa = sm(20, 160, d); if (sa > 0){ g.fillStyle = '#cfe4ee'; for (const [x, y, r, v] of SN){ const yy = mod(y * h - d * sc * (.12 + r * .14) + t * 4 * v, h); g.globalAlpha = sa * (.12 + .3 * v) * (1 - .5 * sm(230, 500, d)); g.fillRect(x * w + 4 * sin(t * .5 + v * 9), yy, r, r); } g.globalAlpha = 1; }
       /* 綱：10メートルごとに結び目 */
@@ -973,7 +828,7 @@ IT.denwa = { name:'夜の部屋と朝の部屋。電話が切れて、画面の�
         /* くつ箱の上の、黄色い電話 */ const q = nar ? .5 : 1, tx = nar ? 6 : 34, ty = nar ? H * .8 - 150 : H * .8 - 96; box(g, tx, ty, 128 * q, H - ty, C.siro); box(g, tx, ty, 128 * q, 10 * q, '#f1dccd'); g.fillStyle = C.ki; g.beginPath(); g.moveTo(tx + 26 * q, ty); g.lineTo(tx + 40 * q, ty - 42 * q); g.lineTo(tx + 88 * q, ty - 42 * q); g.lineTo(tx + 102 * q, ty); g.fill(); g.beginPath(); g.roundRect(tx + 14 * q, ty - 62 * q, 100 * q, 20 * q, 10 * q); g.fill(); g.fillStyle = C.kon; g.beginPath(); g.arc(tx + 64 * q, ty - 20 * q, 12 * q, 0, TAU); g.fill(); }); };
     const L = $$('.l p'), R = $$('.r p'), cut = $('.cut'), W0 = [[-1, 2.6], [2.8, 5.1], [12.1, 99]], GM = nar ? 64 : 170;
     S.draw = (T, dt, t) => { const g = S.g, brk = pr(T, 5.2, .55, ease.outBack), gap = track([[5.2, 0], [5.8, nar ? 34 : 84], [8.2, nar ? 34 : 84], [9.1, GM]], T, ease.inOutCubic), out = sm(7.6, 8.6, T), op = pr(T, 10.1, .8, ease.inOutCubic), li = pr(T, 10.9, .9, ease.inOutCubic), near = pr(T, 11.4, .9, ease.inOutCubic), sad = sm(2.8, 3.6, T) * (1 - sm(10.2, 11, T)), up = 1 - sm(5.5, 6.4, T), reach = pr(T, 11.7, .8, ease.outBack), ph = 1 - sm(7.2, 7.8, T), tense = sm(2.9, 4.9, T), sf = pr(T, 7.4, 1.1, ease.inOutCubic);
-      const mx = w / 2, lx = lerp(w * (nar ? .17 : .25) - gap / 2 * (nar ? .3 : 1), w * (nar ? .27 : .33), near), rx = lerp(w * (nar ? .83 : .75) + gap / 2 * (nar ? .3 : 1), w * (nar ? .73 : .67), near), shake = T > 4.4 && T < 5.2 ? 1.5 * sin(T * 16) * sm(4.4, 5, T) : 0;
+      const mx = w / 2, lx = lerp(w * (nar ? .17 : .25) - gap / 2 * (nar ? .3 : .5), w * (nar ? .27 : .33), near), rx = lerp(w * (nar ? .83 : .75) + gap / 2 * (nar ? .3 : .5), w * (nar ? .73 : .67), near), shake = T > 4.4 && T < 5.2 ? 1.5 * sin(T * 16) * sm(4.4, 5, T) : 0;
       box(g, 0, 0, w, H, C.siro); const hl = 23 + T / 20, hr = 7 + T / 20 + out * 16;
       /* 左右の部屋 */
       g.save(); g.beginPath(); g.rect(0, 0, mx - gap / 2, H); g.clip(); g.drawImage(yoru, -gap / 2, 0, w / 2 + 2, H); clock(g, w * (nar ? .4 : .43) - gap / 2, CKY, CKR, hl, C.siro, C.kon); g.restore();
@@ -989,7 +844,7 @@ IT.denwa = { name:'夜の部屋と朝の部屋。電話が切れて、画面の�
       const tip = (x, s) => { const [hx, hy] = hand(up, 0), a = lerp(.2, -.5, up); return [x + s * K * (hx + 6 - sin(a) * 50), H + K * (hy + cos(a) * 50)]; }, A = tip(lx, 1), B = tip(rx + shake, -1), sag = lerp(H - (nar ? 26 : 34), H - 100 * K, tense), amp = lerp(nar ? 4.5 : 7, 1.2, tense), lw = nar ? 2.6 : 4;
       if (T < 5.2){ const kx = lerp(.3, .04, tense), ky = lerp(.75, 1, tense), q = [A, [lerp(A[0], mx, kx), lerp(A[1], sag, ky)], [mx - (B[0] - A[0]) * .12, sag], [mx + (B[0] - A[0]) * .12, sag + shake], [lerp(B[0], mx, kx), lerp(B[1], sag, ky)], B]; cord(g, q, amp, lw); }
       P1((g) => { g.translate(0, br); hito(g, true, low, joy); }); P2((g) => { g.translate(0, -br); hito(g, false, low, joy); });
-      /* 旅の荷物。スマホでは体の前に置き、近づく時に後ろへ引く */ const kaban = () => { if (out <= 0) return; g.save(); if (out < 1){ g.beginPath(); g.rect(w - (w - mx) * out, 0, w, H); g.clip(); } P2((g) => { const x = nar ? lerp(56, -40, near) : -128; box(g, x - 46, -92, 92, 152, C.kon2); box(g, x - 46, -60, 92, 8, C.momo); line(g, [[x - 20, -92], [x - 20, -122], [x + 20, -122], [x + 20, -92]], 8, C.kon); }); g.restore(); }; if (!nar) kaban();
+      /* 旅の荷物。スマホでは体の前に置き、近づく時に後ろへ引く */ const kaban = () => { if (out <= 0) return; g.save(); if (out < 1){ g.beginPath(); g.rect(w - (w - mx) * out, 0, w, H); g.clip(); } P2((g) => { const x = nar ? lerp(56, -40, near) : -128; box(g, x - 46, -92, 92, 152, C.kon); box(g, x - 46, -60, 92, 8, C.momo); line(g, [[x - 20, -92], [x - 20, -122], [x + 20, -122], [x + 20, -92]], 8, C.kon); }); g.restore(); }; if (!nar) kaban();
       /* 切れたあとの線は、体の手前にたれる */
       
       if (T >= 5.2){ const sw = 10 * exp(-(T - 5.2) * 1.4) * sin((T - 5.2) * 12), am = lerp(1.2, nar ? 5 : 8, clamp(brk)), hang = (E, s) => [E, [E[0] + s * 10 + sw * s, E[1] + 24 * K], [E[0] + s * 4 + sw * s * 2, E[1] + 62 * K], [E[0] + s * 16 + sw * s * 2, E[1] + 104 * K], [E[0] + s * 8, E[1] + 150 * K], [E[0] + s * 20, E[1] + 190 * K]];
@@ -1042,10 +897,10 @@ NOTE.denwa = { verify:'母と娘、町は架空です。時計が1周ちかく�
 
 const pick = (...k) => k.filter(x => IT[x]).map(x => IT[x]);
 TABS.push({ id:'story', label:'流れで伝える', icon:'→',
-  intro:'進めると、話が進む画面の見本です。どれも<b>始まり・変わり目・終わり</b>があり、1つの物や線が、最初の場面から最後の場面まで続きます。自動でもゆっくり進み、つまみ・ボタン・ドラッグに触れると、自分の速さで行ったり来たりできます。頼むときは「何が最後まで続くか」「変わり目を、絵の何で見せるか」「スクロールを、話の何に割り当てるか」を言葉にします。出てくる人・町・店は、すべて架空です。',
+  intro:'進めると、話が進む画面の見本です。どれも<b>始まり・変わり目・終わり</b>があり、1つの物や場所が、最初の場面から最後の場面まで続きます。自動でもゆっくり進み、つまみやボタンに触れると、自分の速さで行ったり来たりできます。頼むときは「何が最後まで続くか」「変わり目を、絵の何で見せるか」「スクロールを、話の何に割り当てるか」を言葉にします。出てくる人・町・店は、すべて架空です。',
   sections:[
     { title:'動かない場所に、時間だけが流れる', layout:'cards lg', items:pick('neko', 'hashira', 'teiden') },
-    { title:'1つの物が、場面を渡っていく', layout:'cards lg', items:pick('manga', 'sen', 'nuno') },
+    { title:'1つの物が、場面を渡っていく', layout:'cards lg', items:pick('manga', 'nuno') },
     { title:'見る場所が動いて、意味が変わる', layout:'cards lg', items:pick('umi', 'hitotsubu', 'denwa') },
   ].filter(s => s.items.length) });
 VD.annotate(TABS, Object.fromEntries(Object.entries(NOTE).filter(([k]) => IT[k]).map(([k, v]) => [IT[k].name, v])));
