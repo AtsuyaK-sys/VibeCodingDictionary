@@ -479,12 +479,12 @@
 @container (max-width:599px){ .mx-x-data-anketo.has-art[data-ok="0"] .w.i::before{ bottom:-9px; height:10px; -webkit-mask-size:20px 10px; mask-size:20px 10px; } }
 
 /* 5 動き */
-.mx-x-data-anketo.has-move .fu p{ transition:transform .9s cubic-bezier(.6, 0, .3, 1) .3s; }
-.mx-x-data-anketo.has-move .sen{ transition:transform .7s cubic-bezier(.3, 0, .2, 1); }
+.mx-x-data-anketo.has-move.ugoki .fu p{ transition:transform .9s cubic-bezier(.6, 0, .3, 1) .3s; }
+.mx-x-data-anketo.has-move.ugoki .sen{ transition:transform .7s cubic-bezier(.3, 0, .2, 1); }
 .mx-x-data-anketo.has-move .maru{ stroke-dasharray:170; animation:mx-x-ank-maru .5s ease-out 1.1s both; }
 .mx-x-data-anketo.has-move .maru + .maru{ animation-delay:1.45s; }
 @keyframes mx-x-ank-maru{ from{ stroke-dashoffset:170; visibility:hidden; } 1%{ visibility:visible; } to{ stroke-dashoffset:0; } }
-@media (prefers-reduced-motion:reduce){ .mx-x-data-anketo.has-move :is(.fu p, .sen){ transition:none; } .mx-x-data-anketo.has-move .maru{ animation:none; } }
+@media (prefers-reduced-motion:reduce){ .mx-x-data-anketo.has-move.ugoki :is(.fu p, .sen){ transition:none; } .mx-x-data-anketo.has-move .maru{ animation:none; } }
 
 /* 6 仕上げ */
 .mx-x-data-anketo .err{ background:#fff; color:#b00d22; border:2px solid #d3122a; }

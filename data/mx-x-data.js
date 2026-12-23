@@ -319,7 +319,7 @@ function pan(S){
   const tari = () => PAN.map((_, i) => i).filter((i) => $p(i).d < 0);
   function paint(){
     PAN.forEach((_, i) => shelf(i)); const L = tari(), z = zan();
-    const s = D.sent ? ['足す分を、', '窯に', 'たのみました。'] : L.length ? ['昼までに、', `${PAN[L[0]].n}が`, `${-$p(L[0]).d}個足りない。`] : ['これで、', '昼まで', '足ります。']; const h = s.map((x) => `<span>${x}</span>`).join(''), o = $('h3 output'); if (o.innerHTML !== h) o.innerHTML = h;
+    const s = D.sent ? ['足す分を、', 'たのみました。'] : L.length ? ['昼までに、', `${PAN[L[0]].n}が`, `${-$p(L[0]).d}個足りない。`] : ['これで、', '昼まで', '足ります。']; const h = s.map((x) => `<span>${x}</span>`).join(''), o = $('h3 output'); if (o.innerHTML !== h) o.innerHTML = h;
     $('.kama output').innerHTML = `窯のあき、あと<b>${z}</b>枚`; $('.go output').textContent = z === KAMA ? '追加で焼く' : `${KAMA - z}枚を、窯に入れる`;
     $$('.fu').forEach((b) => b.setAttribute('aria-disabled', String(z <= 0 || !!D.sent))); $$('.he').forEach((b, i) => b.setAttribute('aria-disabled', String(!D.k[i] || !!D.sent)));
     const KI = $$('.e2 .ten'); KI.forEach((t, i) => t.classList.toggle('on', i < KAMA - z));
@@ -356,6 +356,7 @@ const P_NAKA = [
   ['15分ごとに売れる予想と、いまの残り', ['[[カレーパン　2・3・3・4・5・5個、残り13]]', '[[クロワッサン　3・3・4・4・3・3個、残り16]]', '[[あんパン　2・2・2・3・3・2個、残り18]]', '[[メロンパン　2・2・3・3・4・3個、残り19]]']],
   ['1つの棚', '左に名前と残り。まん中に時間のます6つと、正午の線の先に「のこる」のます。右に「9個 足りない」か「4個 のこる」、「−　0枚　＋」'],
   ['ますの中', '横2個、下から3段まで。のこりが7個からは、3個と「＋4」のように書く'],
+  ['売り切れる時刻', '1つのますの中では、同じ間をあけて売れると考える。カレーパンは13個めの次で11:33'],
   ['焼く決まり', '1枚で6個。窯のあきは3枚。いま入れると、11:15に焼き上がる'],
   ['棚の下', '窯の絵、「窯のあき、あと3枚」、ボタン「追加で焼く」（選ぶと「3枚を、窯に入れる」）'],
   ['いちばん下', '「店も数も、架空です。1ます15分、1人1個で数えています。予想は、木曜の平均という設定です。」'],
@@ -375,7 +376,7 @@ const P_IRO = [
   ['粉の白', '#fff8e8。足りない輪、正午の線、枚数の地'],
 ];
 const P_E = [
-  ['棚', '角の丸い鉄板。ますの境は細い点線、正午は白い3pxの線'],
+  ['棚', 'パン1個は42pxまで。3段が入る高さの、角の丸い鉄板。ますの境は細い点線、正午は白い3pxの線'],
   ['カレーパン', 'ななめの、だ円。パン粉の粒'],
   ['クロワッサン', '三日月にならんだ5つの山'],
   ['あんパン', '丸に、つやの線と黒ごま7粒'],
@@ -554,15 +555,15 @@ function anketo(S){
     stop = S.tween(WARI + .5, (k) => { const t = k * (WARI + .5); now = b.map((q, i) => { const p = a[i], deru = p.u !== q.u, d = (deru ? 0 : .32) + (HITO[i].k % 9) * .022, u = clamp((t - d) / (WARI - .3)), e = ease.inOutCubic(u), hop = sin(u * PI) * (abs(q.x - p.x) > 2 ? 6 : 0);
       return { x:p.x + (q.x - p.x) * e, y:p.y + (q.y - p.y) * e - hop, u:p.u + (q.u - p.u) * clamp(u * 2) }; }); kaku(now); if (k >= 1){ now = b; stop = null; } }, ease.linear);
   }
-  const kaeru = (o) => { Object.assign(D, o); $('.err').hidden = true; paint(); ugoku(); const [, t, m] = miru(); S.say(bun() + t + m); };
+  const kaeru = (o) => { S.root.classList.add('ugoki'); Object.assign(D, o); $('.err').hidden = true; paint(); ugoku(); const [, t, m] = miru(); S.say(bun() + t + m); };
   SE.forEach((s, i) => S.on(s, 'change', () => kaeru({ [['g', 'i', 'f'][i]]:+s.value })));
   const check = () => { const [ok, , m] = miru(); $('.err').hidden = ok; if (!ok) $('.err output').textContent = `この文は、のせられません。${m}学年か、言い方をかえてください。`; return ok; };
   const okuru = () => { D.sent = true; $('blockquote').textContent = bun(); $('.chu').textContent = `${GA[D.g]}${zen(D.g)}人のうち${kazu(D.g, D.f)}人。5つから1つをえらぶアンケート。`; paint(); };
   S.on('form', 'submit', (e) => { e.preventDefault(); if (!S.has('done')){ VD.toast('決めた後の画面は、段階6で足します'); return; } if (!check()) return; okuru(); $('.ato').focus({ preventScroll:true }); topOf(S, '.ato'); });
   S.on('.back', 'click', () => { D.sent = false; paint(); $('.go').focus({ preventScroll:true }); });
-  const reset = () => { if (stop) stop(); stop = null; Object.assign(D, { g:0, i:1, f:1, sent:false }); $('.err').hidden = true; paint(); now = saki(); kaku(now); };
+  const reset = () => { S.root.classList.remove('ugoki'); if (stop) stop(); stop = null; Object.assign(D, { g:0, i:1, f:1, sent:false }); $('.err').hidden = true; paint(); now = saki(); kaku(now); };
   S.reset = reset; S.play = () => { reset(); kaeru({ g:1 }); }; S.kou = () => { reset(); kaeru({ g:3, i:0, f:0 }); }; S.check = () => { reset(); check(); }; S.rec = () => { reset(); kaeru({ g:1 }); if (stop) stop(); stop = null; now = saki(); kaku(now); okuru(); };
-  S.onStep(() => { if (stop) stop(); stop = null; $('.err').hidden = true; if (D.sent && !S.has('done')) D.sent = false; paint(); now = saki(); kaku(now); });
+  S.onStep(() => { S.root.classList.remove('ugoki'); if (stop) stop(); stop = null; $('.err').hidden = true; if (D.sent && !S.has('done')) D.sent = false; paint(); now = saki(); kaku(now); });
   paint(); kaku(now);
 }
 const A_NERAI = '[[アンケートの結果]]を伝える大きな1文を、そのまま操作にします。「[[低学年]]の、[[半分をこえる人]]が、[[カレー]]をえらんだ。」の、下線の言葉を替えると、下の人数が動き、その文が本当に言えるかどうかを返します。';
@@ -592,6 +593,7 @@ const A_IRO = [
 const A_E = [
   ['1人', '低学年は丸、中学年は四角、高学年は三角。間かくは11.5pxまで（スマホは幅の33分の1）'],
   ['文に入らない人', '同じ形の、灰色 #9aa3ad の輪郭だけ'],
+  ['積み方', '下から低・中・高学年の順。しぼっても、1人の大きさは変えない'],
   ['くらべる線', '赤い点線。いまの人数の半分・3割・1割の高さに1本'],
   ['赤ペンの印', '言える時は二重丸。言えない時は波線で、言い方の下にも同じ波線'],
 ];
@@ -758,7 +760,7 @@ function ropeway(S){
   }
   function paint(){
     const t = floor(D.t + 1e-6), J = jotai(), ok = J.every(Boolean), n = min(keika(t), TSUZUKU);
-    const h = D.sent === 'go' ? ['ゆっくり、', '動きはじめました。'] : D.sent ? ['風が弱まるまで、', '止めておきます。'] : ok ? ['もう、', '動かせます。'] : ['まだ、', '動かせません。'], s = h.map((x) => `<span>${x}</span>`).join(''), o = $('h3 output'); if (o.innerHTML !== s) o.innerHTML = s;
+    const h = D.sent === 'go' ? ['いま、', '動いています。'] : D.sent ? ['まだ、', '止めておきます。'] : ok ? ['もう、', '動かせます。'] : ['まだ、', '動かせません。'], s = h.map((x) => `<span>${x}</span>`).join(''), o = $('h3 output'); if (o.innerHTML !== s) o.innerHTML = s;
     $('.j1 output').innerHTML = `<b>${n}</b>/10分`; $('.j2 output').innerHTML = `<b>${FURE[t].toFixed(1)}</b>度`; $('.hoso output').textContent = D.hoso ? '放送ずみ' : '放送する'; $('.hoso').setAttribute('aria-disabled', String(D.hoso));
     J.forEach((v, i) => $('.j' + (i + 1)).classList.toggle('soro', v)); S.root.dataset.ok = ok ? '1' : '0'; $('.mae').hidden = !!D.sent; $('.ato').hidden = !D.sent; yama(); yure();
   }
@@ -789,7 +791,7 @@ const R_NAKA = [
   ['上', '「[[かすみ岳ロープウェイ　運行盤]]」、見出し「まだ、動かせません。」（決まりがそろうと「もう、動かせます。」）'],
   ['止まった理由', '「14:20、2号柱で風速21.4m/s。20m/sをこえたので、自動で止まりました。」'],
   ['はじめの時刻', '14:26。風は14.2m/s'],
-  ['風（m/s、1分ごと）', ['[[14:16から　13.6・14.8・16.2・17.4・21.4（ここで停止）・19.8・20.6・18.3・17.1・15.6・14.2]]', '[[14:27から　13.1・12.4・13.6・12.0・16.3（突風）・14.1・12.8・11.6・10.9・11.4・10.2・9.8・9.1・9.6・8.7]]']],
+  ['風（m/s、1分ごと）', ['[[13:46から14:15まで、5m/sから14m/sへ少しずつ強く]]', '[[14:16から　13.6・14.8・16.2・17.4・21.4（ここで停止）・19.8・20.6・18.3・17.1・15.6・14.2]]', '[[14:27から　13.1・12.4・13.6・12.0・16.3（突風）・14.1・12.8・11.6・10.9・11.4・10.2・9.8・9.1・9.6・8.7]]']],
   ['乗っている人', '1号車12人、2号車8人'],
   ['動かしてよい決まり（架空）', '15m/sより弱い風が10分続く。かごのゆれが3度より小さい。車内の20人に放送した。3つともそろう時だけ'],
   ['下の面', '左に「5分待つ」「1分待つ」、まん中に決まり3つといまの数、右に「運転を再開する」「まだ止めておく」'],
@@ -809,7 +811,7 @@ const R_IRO = [
   ['かご', '1号車は黄 #e9b21f、2号車は白'],
 ];
 const R_E = [
-  ['山なみ', '1分を24px（スマホ13.5px）、1m/sを8.6px（スマホ7px）で描く。いまの時刻は、いつも画面の77%の所（スマホ66%）'],
+  ['山なみ', '景色の高さは340px（スマホ290px）。1分を24px（スマホ13.5px）、1m/sを8.6px（スマホ7px）で描く。いまの時刻は、いつも画面の77%の所（スマホ66%）'],
   ['ロープと駅', '左の山ろく駅から、右の山頂駅へ1本。まん中が少したるむ'],
   ['かご', '2台。まん中から同じだけはなれ、反対に動く。窓に、乗っている人の数だけ頭'],
   ['吹き流し', '2号柱の上に、赤と白の5つの筒。強い風で横へのび、弱いとたれる'],
@@ -818,7 +820,7 @@ const R_E = [
 const R_UGOKI = [
   ['待つ', '1分を0.55秒で進める。山なみが左へ流れ、右はしに新しい風が足される'],
   ['突風', '15m/s以上の風が来たら、緑の谷が消え、「弱い風が 4分」を0から数え直す'],
-  ['かごのゆれ', '風の強さの2乗で大きくなる。風が弱まっても、すぐには止まらず、おくれて小さくなる'],
+  ['かごのゆれ', '風の強さの2乗で決まり、21.4m/sで12度。1分ごとに、前のゆれの半分と、いまの風で決まるゆれの半分を足す'],
   ['吹き流し', 'いまの風で角度が決まる。20m/sで真横。先のほうほど、おくれて大きくゆれる'],
   ['再開した後', '2台が反対の向きへ、ゆっくり動きだす。約9秒で駅へ'],
 ];
