@@ -111,8 +111,8 @@
 }
 
 /* 折りたたみ新聞 */
-@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-layout-news){ --stage-h:846px !important; } }
-@media (max-width:300px){ .stage:has(> .stage-inner > .mx-u-layout-news){ --stage-h:886px !important; } }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-layout-news){ --stage-h:706px !important; } }
+@media (max-width:300px){ .stage:has(> .stage-inner > .mx-u-layout-news){ --stage-h:762px !important; } }
 .mx-u-layout-news{ --pw:286px; color:#1b1918; }
 .mx-u-layout-news .big b, .mx-u-layout-news .big i{ position:absolute; left:0; top:0; transform-origin:0 0; font-style:normal; font-weight:900; font-size:100px; line-height:1; color:#ee5236; font-family:"Noto Sans JP", system-ui, sans-serif; }
 .mx-u-layout-news .cap{ position:absolute; margin:0; color:#f1ece0; font-size:19px; font-weight:700; white-space:nowrap; }
@@ -135,6 +135,7 @@
 .mx-u-layout-news .vt .kick + .body{ margin-right:8px; }
 .mx-u-layout-news .art{ position:absolute; left:0; right:0; bottom:0; height:132px; overflow:hidden; }
 .mx-u-layout-news .art svg{ position:absolute; bottom:0; width:300%; height:auto; display:block; font-family:"Noto Sans JP", system-ui, sans-serif; }
+.mx-u-layout-news .far{ display:none; }
 .mx-u-layout-news .a .art svg{ left:-200%; }
 .mx-u-layout-news .b .art svg{ left:-100%; }
 .mx-u-layout-news .c .art svg{ left:0; }
@@ -142,7 +143,7 @@
 .mx-u-layout-news .seg button{ min-height:42px; padding:4px 18px; border:0; background:#4a423d; color:#f6f0e4; font-size:14px; font-weight:700; }
 .mx-u-layout-news .seg button[aria-pressed=true]{ background:#dedacd; color:#1b1918; font-weight:900; }
 @media (max-width:640px){
-  .mx-u-layout-news .pp{ left:10px; right:10px; top:10px; width:auto; height:216px; perspective:1300px; perspective-origin:50% 150%; }
+  .mx-u-layout-news .pp{ left:10px; right:10px; top:10px; width:auto; height:204px; perspective:1300px; perspective-origin:50% 150%; }
   .mx-u-layout-news .hb, .mx-u-layout-news .hc{ right:0; top:100%; transform-origin:50% 0; }
   .mx-u-layout-news .pg::after{ background:linear-gradient(180deg, rgba(60,45,25,.18), rgba(60,45,25,0) 9%, rgba(60,45,25,0) 91%, rgba(60,45,25,.16)); }
   .mx-u-layout-news .mast{ left:10px; right:10px; top:6px; padding-bottom:2px; font-size:12px; }
@@ -156,15 +157,16 @@
   .mx-u-layout-news .kick{ font-size:17px; }
   .mx-u-layout-news .vt .body{ font-size:12px; line-height:1.55; }
   .mx-u-layout-news .vt .kick + .body{ margin:0; }
-  .mx-u-layout-news .art{ height:120px; }
+  .mx-u-layout-news .art{ height:112px; }
+  .mx-u-layout-news .far{ display:inline; }
   .mx-u-layout-news .hb{ height:196px; }
-  .mx-u-layout-news .hc{ height:332px; }
-  .mx-u-layout-news .art svg{ width:300%; }
-  .mx-u-layout-news .b .art{ display:none; }
+  .mx-u-layout-news .hc{ height:212px; }
+  .mx-u-layout-news .a .art svg{ left:0; width:100%; height:100%; }
+  .mx-u-layout-news .b .art, .mx-u-layout-news .c .art{ display:none; }
   .mx-u-layout-news .seg{ left:10px; right:10px; bottom:8px; gap:4px; }
   .mx-u-layout-news .seg button{ flex:1; padding:2px; min-height:44px; font-size:12.5px; }
 }
-@media (max-width:300px){ .mx-u-layout-news .hb{ height:216px; } .mx-u-layout-news .hc{ height:362px; } .mx-u-layout-news .art{ height:104px; } .mx-u-layout-news .pp{ height:192px; } }
+@media (max-width:300px){ .mx-u-layout-news .hb{ height:216px; } .mx-u-layout-news .hc{ height:250px; } .mx-u-layout-news .pp{ height:198px; } }
 
 /* 川の地図 */
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-layout-river){ --stage-h:760px !important; } }
