@@ -223,7 +223,7 @@ wall.rotation.y = Math.PI / 4;           // 光にもカメラにも45度`,
     if (nar) S.cam.setViewOffset(w, h, 0, -h * .1, w, h);
     const day = new T.Color('#ffb765'), mid = new T.Color('#ffd9c0'), ngt = new T.Color('#9dbcff'), LOOP = 14, way = [[0, 0], [1.8, 0], [3.6, .5, ease.inOutCubic], [5.4, .5], [7.2, 1, ease.inOutCubic], [9.6, 1], [12.8, 0, ease.inOutCubic], [LOOP, 0]];
     S.frame = (dt, t) => { const u = mod(t, LOOP), r = track(way, u); grp.rotation.y = r * PI / 2; r < .5 ? s.color.copy(day).lerp(mid, sm(0, .5, r)) : s.color.copy(mid).lerp(ngt, sm(.5, 1, r)); s.intensity = lerp(4.2, 3.4, r); S.scene.environmentIntensity = lerp(.9, .5, sm(.3, 1, r));
-      say(r < .01 ? '正面は「月」、影は「日」。朝の光' : r > .99 ? '正面は「日」、影は「月」。月明かり' : Math.abs(r - .5) < .06 ? 'ななめでは「日」と「月」で「明」' : '同じ木の塊を、ゆっくり回す'); };
+      say(r < .01 ? '正面は「月」、影は「日」' + (nar ? '' : '。朝の光') : r > .99 ? '正面は「日」、影は「月」' + (nar ? '' : '。月明かり') : Math.abs(r - .5) < .06 ? nar ? 'ななめに見ると「明」' : 'ななめでは「日」と「月」で「明」' : '同じ木の塊を、ゆっくり回す'); };
   }, { cam:[0, 1.75, 15], target:[0, 1.62, 0], fov:17, fit:1.38, bg:'#5b4a40', still:1, orbit:false, label:'木を重ねた「月」の形の彫刻に横から光が当たり、壁に「日」の形の影が落ちる' }) });
 /* ---------- 切り込みの板がドームになる（真ちゅう） ---------- 三角の板が、角でつながったまま回る。中心ほど大きく回し、面積を増やす */
 items.push({ name:'切り込みの板がドームになる：のばさず、回して広げる', en:'Auxetic Dome', h:440, wide:true, tags:['3D', '真ちゅう', '切り込み', '広がる', '影'],
