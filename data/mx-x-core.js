@@ -64,7 +64,7 @@ function mount(el, x, steps, mem){
   const view = h('div', { class:'xs-view' }), box = h('div', { class:'xs' }, view), say = h('p', { class:'sr-only', role:'status' });
   let S = null, spot = null, spotT = 0, turn = 0, size3 = '';
   // 中間の幅（スマホより広く、PCの組み方には足りない600〜939px。タブレットなど）：スマホの組み方を、読みやすい幅で中央に出す
-  const sizeOf = () => { const w = box.clientWidth || el.clientWidth; return w < 600 ? 'small' : w < 940 ? 'mid' : 'wide'; };
+  const sizeOf = () => { const w = box.clientWidth || el.clientWidth; return !w && size3 ? size3 : w < 600 ? 'small' : w < 940 ? 'mid' : 'wide'; };
 
   /* ---- 完成した画面 ---- */
   function build(){
@@ -116,7 +116,8 @@ function mount(el, x, steps, mem){
   /* cover() ＝ 付いてくる物（検索・タブ・段階のボタン）が、窓の上をふさぐ高さ。説明と試すボタンは、広い窓ではボタンと同じ帯、せまい窓では画面のすぐ下 */
   const mq = matchMedia('(max-width:700px)'), cover = () => head() + bar.offsetHeight;
   const place = () => { if (mq.matches) view.after(rowA); else bar.append(rowA); size(); };
-  const size = () => { if (S && sizeOf() !== size3) build(); box.style.setProperty('--xs-head', head() - 1 + 'px'); box.style.setProperty('--xs-top', cover() + 'px'); };
+  const fit = () => { if (S && sizeOf() !== size3) build(); }, eye = new ResizeObserver(fit);   // かくれている間（幅0）は作り直さず、見えた時に合わせる
+  const size = () => { box.style.setProperty('--xs-head', head() - 1 + 'px'); box.style.setProperty('--xs-top', cover() + 'px'); };
   const toPanel = () => roll(panel.getBoundingClientRect().top - cover());
   const [t1, t2] = (x.head || bare(x.name).split('：')), intro = h('p', { class:'xs-head' }, h('b', null, t1), t2 ? h('span', null, t2) : null, h('small', null, `1〜${last}を押すと、骨組みからできるまでを見られます`));
 
@@ -186,8 +187,8 @@ function mount(el, x, steps, mem){
   place(); mq.addEventListener('change', place); addEventListener('resize', size);
   // 見本が画面の右下に来ている間は、ページの「↑」をかくす（見本の数字やボタンに重なるため）
   const corner = new IntersectionObserver((L) => { ONAPP[L[L.length - 1].isIntersecting ? 'add' : 'delete'](box); document.body.classList.toggle('xs-onapp', ONAPP.size > 0); }, { rootMargin:'-88% 0px 0px 0px' }); corner.observe(view);
-  paint(); build();   // 先に説明と試すボタンを入れて、帯の高さを決める（S.seen が使う）
-  return () => { turn++; corner.disconnect(); ONAPP.delete(box); document.body.classList.toggle('xs-onapp', ONAPP.size > 0); mq.removeEventListener('change', place); removeEventListener('resize', size); clearTimeout(spotT); if (S) S.free(); };
+  paint(); build(); eye.observe(box);   // 先に説明と試すボタンを入れて、帯の高さを決める（S.seen が使う）
+  return () => { turn++; corner.disconnect(); eye.disconnect(); ONAPP.delete(box); document.body.classList.toggle('xs-onapp', ONAPP.size > 0); mq.removeEventListener('change', place); removeEventListener('resize', size); clearTimeout(spotT); if (S) S.free(); };
 }
 // タブ1つ。2件以上ある時は、先頭に題だけの一覧を付ける（押すと、その件へ移る。1件ずつ開く形にはしない）
 function tab(t){
