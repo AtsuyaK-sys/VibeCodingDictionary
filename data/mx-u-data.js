@@ -522,6 +522,153 @@ range.oninput = () => {
 };` });
 NOTE.photo = { verify:'島・学校・人数は架空です。写真はすべてコードで描いた絵で、本物の写真や人物は使っていません。絵の子どもの数が、書いた人数と同じになることを確かめました。' };
 
+/* ---------- 地球の水 ---------- 画面の広さ＝地球の水ぜんぶ。淡水も、川や湖も、その画素数の割合で描く */
+IT.water = { name:'地球の水：画面いっぱいの海と、川や湖のひと粒', en:'All the Water on Earth', h:540, wide:true, tags:['面積', '割合', '拡大', '本当の数字'],
+  init:(el) => data(el, 'water', 7.4, `
+    <h3><span>この画面が、</span><span>地球の水 ぜんぶ。</span></h3>
+    <p class="${P}-sr">地球の水のうち、97.47パーセントは塩水で、ほとんどが海です。淡水は2.53パーセント。その多くは氷で、川や湖などの水は、全体の約0.01パーセントしかありません。</p>
+    <p class="l sea"><b>97.47</b>%<span>塩水（ほとんどが海）</span></p>
+    <p class="l fr"><b>2.53</b>%<span>淡水</span></p>
+    <p class="l ice"><b>1.76</b>%<span>氷河など</span></p>
+    <p class="l gr"><b>0.76</b>%<span>地下水</span></p>
+    <p class="l rv"><b>0.01</b>%<span>川や湖など</span></p>
+    <p class="mg" aria-hidden="true"></p>
+    <p class="ls"><span class="nb">川や湖は、</span><span class="nb">この点。</span></p>
+    <p class="ft">形の広さが、水の量の割合。</p>`, (S) => {
+    const { g, w, h, nar, dpr, $ } = S, C = { sea:'#00737a', line:'#3fa6a8', ice:'#f2fbfa', gr:'#a9dcd6', dot:'#ff5a36' }, Z = 14;
+    const PC = { fr:2.53, ice:1.76, gr:.76, rv:.01 }, A = (p) => w * h * p / 100;   // 画面の画素数 × 割合 ＝ 描く広さ
+    const area = (p) => abs(p.reduce((s, [x, y], i) => { const [u, v] = p[(i + 1) % p.length]; return s + x * v - u * y; }, 0)) / 2;
+    const unit = (p) => { const k = 1 / sqrt(area(p)), cx = sum(p.map(q => q[0])) / p.length, cy = sum(p.map(q => q[1])) / p.length; return p.map(([x, y]) => [(x - cx) * k, (y - cy) * k]); };   // 広さ1の形にそろえる
+    const drop = unit(Array.from({ length:72 }, (_, i) => { const a = i / 72 * TAU; return [sin(a) * pow(sin(a / 2), 1.5), -cos(a)]; }));
+    const berg = unit([[-52, 12], [-38, -20], [-22, -28], [-10, -58], [6, -66], [18, -40], [30, -34], [44, -6], [56, 10], [40, 40], [18, 58], [-8, 70], [-30, 44]]);
+    const rock = unit([[-50, -40], [50, -40], [50, 40], [-50, 40]]);
+    const path = (c, p, x, y, k) => { c.beginPath(); p.forEach(([a, b], i) => i ? c.lineTo(x + a * k, y + b * k) : c.moveTo(x + a * k, y + b * k)); c.closePath(); };
+    const pos = nar ? { fr:[w * .5, 306], ice:[w * .21, 306], gr:[w * .54, 312], rv:[w * .84, 316], lens:[w * .70, 478], R:w * .235 } : { fr:[520, 300], ice:[452, 306], gr:[612, 312], rv:[722, 318], lens:[806, 166], R:108 };
+    S.chk = { 画面の画素:w * h, 割合:PC, 広さ:{ 淡水:area(drop) * A(PC.fr), 氷:area(berg) * A(PC.ice), 地下水:area(rock) * A(PC.gr), 川や湖:area(drop) * A(PC.rv) } };
+    const L = (q) => $('.' + q), lab = (e, x, y) => { e.style.left = x + 'px'; e.style.top = y + 'px'; }, side = sqrt(A(PC.gr));
+    const by = nar ? 212 : pos.ice[1] + 76; lab(L('ice'), pos.ice[0], by); lab(L('gr'), pos.gr[0], by); lab(L('rv'), pos.rv[0], by); lab(L('fr'), pos.fr[0], pos.fr[1] + (nar ? 52 : 82));
+    say(L('mg'), `長さ${Z}倍`); lab(L('mg'), pos.lens[0], pos.lens[1] + (nar ? pos.R + 7 : pos.R * .70));
+    /* 海：上から見た波の線 */
+    const N = nar ? 26 : 24, wave = (c, t, ox, oy, z) => { c.strokeStyle = C.line; c.lineWidth = z > 1 ? 1.6 : 1; for (let i = -1; i <= N; i++){ const y0 = (i + .5) * h / N; c.globalAlpha = .22 + .2 * sin(i * 1.7 + 1); c.beginPath(); for (let x = -10; x <= w + 14; x += 14){ const y = y0 + sin(x * .013 + i * .8 + t * .5) * 5 + sin(x * .031 - i * 1.3 - t * .7) * 2.4; x < 0 ? c.moveTo(x, y) : c.lineTo(x, y); } c.stroke(); } c.globalAlpha = 1; };
+    const ice = (x, y, k) => { path(g, berg, x, y, k); g.fillStyle = C.ice; g.fill(); const q = (...n) => { g.beginPath(); n.forEach((m, i) => { const [a, b] = m < 0 ? [0, .06] : berg[m]; i ? g.lineTo(x + a * k, y + b * k) : g.moveTo(x + a * k, y + b * k); }); g.closePath(); g.fill(); }; g.fillStyle = '#cfeaea'; q(4, 5, 6, 7, 8, -1); g.fillStyle = '#9fd0d3'; q(8, 9, 10, 11, -1); g.fillStyle = '#b9dfe0'; q(11, 12, 0, -1); };
+    const soil = (x, y, k) => { path(g, rock, x, y, k); g.fillStyle = C.gr; g.fill(); g.save(); g.clip(); g.fillStyle = '#5fb0ac'; const r = rng(5); for (let i = 0; i < 26; i++){ g.beginPath(); g.ellipse(x + (r() - .5) * k * 1.1, y + (r() - .5) * k * .9, k * (.03 + r() * .05), k * (.02 + r() * .03), 0, 0, TAU); g.fill(); } g.restore(); };
+    S.draw = (t) => {
+      const up = pr(t, 0, 1.5, ease.inOutQuad), T = S.rm ? 0 : t; g.fillStyle = '#e9f3f1'; g.fillRect(0, 0, w, h);
+      const top = lerp(h * .42, -14, up); g.save(); g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w + 12; x += 12) g.lineTo(x, top + sin(x * .018 + T * 3) * 7 * (1 - up * .6)); g.lineTo(w, h); g.closePath(); g.fillStyle = C.sea; g.fill(); g.clip(); wave(g, T, 0, 0, 1); g.restore();
+      /* 淡水の1しずくが、3つに分かれる。広さの合計は、いつも2.53% */
+      const born = pr(t, 1.9, .7, ease.outBack), u = pr(t, 3.5, 1, ease.inOutCubic), left = A(PC.fr) * (1 - u);
+      if (born > 0 && left > 1){ path(g, drop, pos.fr[0], pos.fr[1], sqrt(left) * max(0, born)); g.fillStyle = C.ice; g.fill(); }
+      const at = (q) => [lerp(pos.fr[0], pos[q][0], u), lerp(pos.fr[1], pos[q][1], u)];
+      if (u > 0){ soil(...at('gr'), sqrt(A(PC.gr) * u)); ice(...at('ice'), sqrt(A(PC.ice) * u)); }
+      /* 拡大の丸窓 */
+      const o = pr(t, 5, .7, ease.outCubic), [rx, ry] = at('rv'), R = pos.R * o, lx = lerp(rx, pos.lens[0], o), ly = lerp(ry, pos.lens[1], o);
+      if (o > 0){ const a = atan2(ly - ry, lx - rx), d = hypot(ly - ry, lx - rx); if (d > R){ const b = acos(R / d); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 1.2; g.beginPath(); for (const s of [-1, 1]){ g.moveTo(rx, ry); g.lineTo(lx - cos(a + s * b) * R, ly - sin(a + s * b) * R); } g.stroke(); }
+        g.save(); g.beginPath(); g.arc(lx, ly, R, 0, TAU); g.fillStyle = '#005f66'; g.fill(); g.clip(); const k = sqrt(A(PC.rv)) * Z * o; path(g, drop, lx, ly, k); g.fillStyle = C.dot; g.fill(); g.clip();
+        g.fillStyle = '#fff'; g.beginPath(); for (let i = 0; i <= 48; i++){ const v = i <= 24 ? i / 24 : (48 - i) / 24, W = (.008 + v * v * .075) * (i <= 24 ? -1 : 1), X = lx + (sin(v * 8.4) * (.05 + v * .13) + W) * k, Y = ly + (-.56 + v * .84) * k; i ? g.lineTo(X, Y) : g.moveTo(X, Y); } g.fill(); g.beginPath(); g.ellipse(lx + k * .10, ly + k * .32, k * .27, k * .085, 0, 0, TAU); g.fill(); g.restore();
+        g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(lx, ly, R, 0, TAU); g.stroke(); }
+      if (u > 0){ path(g, drop, rx, ry, sqrt(A(PC.rv) * u)); g.fillStyle = C.dot; g.fill(); }
+      show(L('fr'), pr(t, 2.3, .3) * (1 - pr(t, 3.4, .2))); ['ice', 'gr', 'rv'].forEach((q, i) => show(L(q), pr(t, 4.2 + i * .15, .3))); show(L('mg'), pr(t, 5.6, .3)); show(L('ls'), pr(t, 6, .4)); show(L('sea'), pr(t, 1.1, .4)); const c = up > .8 ? '#fff' : '#00494e'; $('h3').style.color = c;
+    };
+  }) };
+
+Object.assign(IT.water, {
+  desc:'画面の広さを「地球の水ぜんぶ」と決めて、中身を同じ割合で塗り分けます。まず海が画面いっぱいに満ち、そこに淡水のしずくが1つ（2.53%）。しずくは、氷山（1.76%）、地下水の土（0.76%）、赤い点（0.01%）に分かれます。最後に丸い窓が開いて、点を14倍に拡大し、川と湖が見えます。本当に点の大きさでしか描かないので、「少ない」ことが説明なしで伝わります。環境や資源の話・科学館の展示・授業のはじめの1枚のように、割合の小ささにおどろいてほしい場面に向きます。',
+  recipe:[['面積の決まり', '画面の画素数×割合。950×540なら、淡水12,979px²、氷9,029px²、地下水3,899px²、川や湖など51px²（約7px角）'], ['数（本当）', '塩水など97.47%、淡水2.53%。淡水の内わけは、氷河など1.76%、地下水0.76%、川や湖など約0.01%'], ['海が満ちる', '0〜1.5秒。波の線は24本、1本ずつゆっくりゆれる'], ['分かれる', '3.5〜4.5秒。しずくがへった分だけ3つの形が大きくなり、広さの合計は変わらない'], ['拡大の窓', '5〜5.7秒。長さで14倍（広さでは196倍）。窓の中に倍率を書く'], ['文字の比', '「97.47」96px、題50px、「この点。」30px、内わけの数31px、名前14px'], ['色', '海 #00737a、氷 #f2fbfa、地下水 #a9dcd6、川や湖 #ff5a36']],
+  reduce:'丸い窓が開いた、最後の1枚で止めます。波もゆらしません。',
+  prompt:`地球の水の内わけを、画面の広さで見せる画面を作ってください。題は「この画面が、地球の水 ぜんぶ。」です。
+
+・数（国土交通省の資料）：塩水など97.47%、淡水2.53%。淡水の内わけは、氷河など1.76%、地下水0.76%、川や湖など約0.01%。
+・いちばん大切な決まり：画面の「横×縦」の画素数を100%とし、どの形も「画素数×割合」の面積で描く。形は多角形の面積を計算して、ぴったりに拡大・縮小する。直径や高さを割合にしない。小さくて見えにくくても、大きくごまかさない。
+・画面：全体を青緑 #00737a の海にし、細い波の線を横に24本。左上に題を50pxで2行、左下に「97.47%」を96pxで置く。
+・形：氷は白い氷山 #f2fbfa、地下水は小石の入った四角い土 #a9dcd6、川や湖は赤いしずくの点 #ff5a36。名前と％をすぐ近くに書く。
+・動きの順番：
+ 1) 0〜1.5秒：海が下から満ちて、画面いっぱいになる。
+ 2) 1.9秒：白いしずくが1つ出て「2.53% 淡水」。
+ 3) 3.5〜4.5秒：しずくが氷・地下水・点の3つに分かれる。広さの合計は変えない。
+ 4) 5秒：点から2本の線がのびて、右上に丸い拡大の窓が開く。窓に「長さ14倍」と書き、中に川と湖を描く。
+ 5) 6秒：「川や湖は、この点。」と出して止まる。
+・スマホ：題と97.47%を上、3つの形をまん中に横ならび、拡大の窓を下に置く。面積はスマホの画素数で計算し直す。
+・動きを減らす設定では、最後の1枚を出す。
+・入れない物：円グラフ、棒グラフ、地球の丸い絵、出典のない数字。`,
+  code:`const all = stage.width * stage.height;             // 画面の広さ＝地球の水ぜんぶ
+function drawShare(points, percent, x, y){
+  const want = all * percent / 100;                  // 描くべき広さ
+  const k = Math.sqrt(want / polygonArea(points));   // 長さは、広さの平方根でそろえる
+  fillPolygon(points.map(([a, b]) => [x + a * k, y + b * k]));
+}
+drawShare(iceberg, 1.76, 452, 306);
+drawShare(soil,    0.76, 612, 312);
+drawShare(drop,    0.01, 722, 318);                  // 950×540なら、約7px角` });
+NOTE.water = { source:[['国土交通省「世界の水資源」', 'https://www.mlit.go.jp/mizukokudo/mizsei/mizukokudo_mizsei_tk2_000020.html'], ['国土交通省の資料（地球上の水の量、PDF）', 'https://www.mlit.go.jp/mizukokudo/mizsei/content/001521357.pdf']], checked:CK, verify:'川や湖などの0.01%は、資料でも「約」と書かれた、丸めた数です。塩水などの97.47%には、海のほかに塩気のある地下水や湖も入ります。氷の形の右半分や、土の中の小石は絵のかざりで、広さは外側の形で合わせています。' };
+
+/* ---------- 昼の長さ ---------- 横はば＝その日の昼の長さ。5日ずつ積むと、緯度で形のちがう、つぼになる */
+IT.day = { name:'昼の長さのつぼ：北へ行くほど、胴がふくらむ', en:'A Vase Made of Daylight', h:540, wide:true, tags:['時間', '1年', '形くらべ', '本当の数字'],
+  init:(el) => data(el, 'day', 8.6, `
+    <h3><span class="nb">昼の長さを、</span><span class="nb">一年ぶん積む。</span></h3>
+    <p class="${P}-sr">1年の昼の長さを、1月を上、12月を下にして積み重ねた形です。東京の夏至は約14時間35分、冬至は約9時間45分。赤道に近いシンガポールは1年じゅう約12時間なので、まっすぐな柱に、北のレイキャビクは夏に21時間をこえるので、大きくふくらんだつぼになります。</p>
+    <p class="k su"><span>夏至</span><b></b></p><p class="k wi"><span>冬至</span><b></b></p>
+    <div class="mo" aria-hidden="true">${[1, 3, 6, 9, 12].map(m => `<span>${m}月</span>`).join('')}</div>
+    <p class="al" aria-hidden="true">この線が、24時間</p>
+    <div class="sl"><label for="ID">緯度</label><input type="range" id="ID" min="0" max="66" step="0.1" value="1.3"><output for="ID"></output>
+      ${[['シンガポール', 1.3], ['東京', 35.7], ['レイキャビク', 64.1]].map(([n, v]) => `<button type="button" data-v="${v}" style="--x:${v / 66}">${n}</button>`).join('')}</div>`.replaceAll('ID', 'mx-u-data-dy' + (photoId++)), (S) => {
+    const { g, w, h, nar, dpr, $, $$ } = S, C = { bg:'#2b1a33', y:'#ffe9a0' }, RAD = PI / 180;
+    /* 昼の長さ（時間）。日の出・日の入りは、太陽の上のはしが地平線にかかる時（空気の曲がりを入れて、中心が −0.833度） */
+    const dec = (d) => { const n = 9496 + d, m = (357.528 + .9856003 * n) * RAD, l = (280.46 + .9856474 * n + 1.915 * sin(m) + .02 * sin(2 * m)) * RAD; return Math.asin(sin(23.438 * RAD) * sin(l)); };   // d：2026年1月1日を0とした日数
+    const D = Array.from({ length:365 }, (_, d) => dec(d)), hrs = (lat, d) => acos(clamp((sin(-.833 * RAD) - sin(lat * RAD) * sin(D[d])) / (cos(lat * RAD) * cos(D[d])), -1, 1)) / PI * 24;
+    const N = 73, W = nar ? w - 28 : 600, k = W / 24, y0 = nar ? 104 : 84, rh = nar ? 4.35 : 4.87, y1 = y0 + rh * N, cx = w / 2, row = (d) => y0 + (d / 5) * rh, SU = 171, WI = 355;   // k：1時間の画素。SU：6月21日、WI：12月22日
+    S.chk = { '1時間の画素':k, 東京:[hrs(35.66, SU), hrs(35.66, WI)], 東京の幅:[hrs(35.66, SU) * k, hrs(35.66, WI) * k], シンガポール:[hrs(1.3, SU), hrs(1.3, WI)], レイキャビク:[hrs(64.1, SU), hrs(64.1, WI)] };
+    const glow = sheet(256, 1, 1, (c) => { const q = c.createLinearGradient(0, 0, 256, 0); [[0, '#a86a35'], [.12, '#e2ac58'], [.34, '#ffe9a0'], [.46, '#fff8dc'], [.62, '#ffe08a'], [.88, '#d3944a'], [1, '#8f5530']].forEach(([a, b]) => q.addColorStop(a, b)); c.fillStyle = q; c.fillRect(0, 0, 256, 1); });
+    const back = sheet(w, h, dpr, (c) => { c.fillStyle = C.bg; c.fillRect(0, 0, w, h); const q = c.createRadialGradient(cx, y0 + rh * 34, 20, cx, y0 + rh * 34, W * .62); q.addColorStop(0, 'rgba(255,190,110,.26)'); q.addColorStop(1, 'rgba(255,190,110,0)'); c.fillStyle = q; c.fillRect(0, 0, w, h); });
+    const sl = $('input'), out = $('output'), su = $('.su'), wi = $('.wi'), mo = $$('.mo span'), bt = $$('button'), city = [['シンガポール', 1.3], ['東京', 35.7], ['レイキャビク', 64.1]];
+    const hm = (v) => { const m = round(v * 60); return `${floor(m / 60)}時間${String(m % 60).padStart(2, '0')}分`; };
+    let lat = S.rm ? 64.1 : 1.3, goal = null;
+    const label = () => { const c = city.find(q => abs(q[1] - lat) < .06), s = `北緯${lat.toFixed(1)}度`; if (sl.value !== String(+lat.toFixed(1))) sl.value = lat; if (out.textContent === s) return; say(out, s); sl.setAttribute('aria-valuetext', `${c ? c[0] + '、' : ''}${s}。夏至の昼は${hm(hrs(lat, SU))}、冬至の昼は${hm(hrs(lat, WI))}`); bt.forEach((b, i) => b.setAttribute('aria-pressed', c === city[i])); };
+    sl.oninput = () => { if (S.T < S.end) S.T = S.end; goal = lat = +sl.value; label(); S.redraw(); };
+    bt.forEach(b => b.onclick = () => { if (S.T < S.end) S.T = S.end; goal = +b.dataset.v; if (S.rm) lat = goal; label(); S.redraw(); });
+    S.reset = () => { lat = 1.3; goal = null; };
+    const auto = (t) => t < 4.5 ? lerp(1.3, 35.7, pr(t, 2.6, 1.4, ease.inOutCubic)) : lerp(35.7, 64.1, pr(t, 5.4, 1.6, ease.inOutCubic));
+    S.tick = (dt, t) => { if (goal == null) lat = auto(t); else { lat = damp(lat, goal, 5, dt); if (abs(lat - goal) < .05) lat = goal; } label(); };
+    [15, 74, 166, 258, 349].forEach((d, i) => { mo[i].style.top = row(d) + 'px'; });
+    $('.al').style.top = y1 + 5 + 'px'; if (!nar){ su.style.top = row(SU) + 'px'; wi.style.top = row(WI) + 'px'; }
+    S.draw = (t) => {
+      g.drawImage(back, 0, 0, w, h); const f = pr(t, -.5, 2.4, ease.inOutQuad) * (N + 8);
+      for (let i = 0; i < N; i++){ const j = N - 1 - i, a = clamp((f - j) / 8); if (a <= 0) continue; const L = hrs(lat, i * 5 + 2) * k * ease.outBack(a); g.globalAlpha = min(1, a * 2); g.drawImage(glow, cx - L / 2, y0 + i * rh, L, rh - 1); }   // 下（12月）から積む
+      g.globalAlpha = 1; g.fillStyle = '#fff6d6'; g.fillRect(cx - W / 2, y1 + 1, W, 2); g.fillRect(cx - W / 2, y1 - 5, 1.5, 12); g.fillRect(cx + W / 2 - 1.5, y1 - 5, 1.5, 12);
+      const o = pr(t, 1.9, .4), a = hrs(lat, SU), b = hrs(lat, WI); show(su, o); show(wi, o); mo.forEach(e => show(e, o)); say(su.lastChild, hm(a)); say(wi.lastChild, hm(b));
+      if (o && !nar){ g.globalAlpha = o; g.strokeStyle = C.y; g.lineWidth = 1; g.beginPath(); g.moveTo(36, row(SU)); g.lineTo(cx - a * k / 2 - 4, row(SU)); g.moveTo(w - 36, row(WI)); g.lineTo(cx + b * k / 2 + 4, row(WI)); g.stroke(); g.globalAlpha = 1; }
+    }; label();
+  }) };
+
+Object.assign(IT.day, {
+  desc:'1日の昼の長さを横はばにして、1年ぶんを上から1月、下が12月になるように積み重ねます。赤道に近いシンガポールでは、1年じゅうほぼ12時間なので、まっすぐな柱。そこから緯度が上がると、夏の胴がふくらみ、冬の口と底がすぼまって、東京でなだらかなつぼに、レイキャビクで大きく張ったつぼになります。つまみや都市の名前のボタンで、好きな緯度の形にできます。数の表では気づきにくい「場所による季節の大きさのちがい」が、形で分かります。旅行や天気のサイト・科学館の展示・季節の商品の紹介などに向きます。',
+  recipe:[['はばの決まり', '1時間＝25px（スマホは画面のはば÷24）。いちばん下の線が、ちょうど24時間'], ['積み方', '5日を1段にして73段。1段の高さ4.87px。正午をまん中にそろえる'], ['数（計算）', '東京（北緯35.7度）夏至14時間35分・冬至9時間44分、レイキャビク（64.1度）21時間06分・4時間09分'], ['積み上がる', '0〜1.9秒、下の12月から。1段ずつ、少し行きすぎてから止まる'], ['形がかわる', '2.6〜4秒で東京へ、5.4〜7秒でレイキャビクへ。ゆっくり動き出し、ゆっくり止まる'], ['文字の比', '題38px、時間27px、都市の名前15px、月の名前13px'], ['色', '地 #2b1a33、つぼの光 #ffe9a0、つぼのかげ #a86a35、文字 #fff3cf']],
+  reduce:'レイキャビクの形で止めます。つまみやボタンでは、とちゅうの動きなしで形がかわります。',
+  prompt:`1年の昼の長さを積み重ねると、緯度によって形のちがう「つぼ」になる画面を作ってください。題は「昼の長さを、一年ぶん積む。」です。
+
+・数：日付と緯度から計算する。太陽の傾きから、日の出と日の入り（太陽の上のはしが地平線にかかる時。中心は−0.833度）の間の時間を出す。東京の2026年の夏至が14時間35分、冬至が9時間45分前後になることを、国立天文台のこよみと照らし合わせる。
+・図の決まり：横はば＝昼の長さ。24時間を600pxとして、1時間＝25px。5日を1段にし、1月を上、12月を下にして73段積む。どの段も、正午をまん中にそろえる。いちばん下に、ちょうど24時間の長さの線を引き「この線が、24時間」と書く。
+・画面：なす紺 #2b1a33 の地。題は細めの明朝38pxで上のまん中。つぼもまん中に置き、左右対称にする。
+・つぼの色：左右のはしは茶色 #a86a35、まん中は淡い黄 #ffe9a0。段と段の間を1pxあけて、ろくろで作った焼き物のように見せる。
+・いちばん太い所から左へ細い線を引き「夏至」、いちばん細い所から右へ「冬至」と、それぞれの昼の長さを27pxで書く。つぼの中に、月の名前を小さく入れる。
+・動きの順番：
+ 1) 0〜1.9秒：シンガポール（北緯1.3度）の形を、下から積み上げる。まっすぐな柱になる。
+ 2) 2.6〜4秒：東京（35.7度）へ。胴がゆっくりふくらむ。
+ 3) 5.4〜7秒：レイキャビク（64.1度）へ。大きく張ったつぼになって止まる。
+・下に緯度のつまみ（input type="range"、0〜66度）と、3つの都市のボタン。ボタンは、つまみのその緯度の場所の真下に置く。
+・スマホ：題は2行、夏至と冬至の時間はつぼの下に左右で置く。
+・動きを減らす設定では、レイキャビクの形を出し、つまみではすぐに形をかえる。
+・入れない物：折れ線グラフ、太陽の絵、地球儀。`,
+  code:`function daylight(lat, dec){                         // 緯度と、その日の太陽の傾き（ラジアン）
+  const x = (Math.sin(-0.833 * RAD) - Math.sin(lat) * Math.sin(dec))
+          / (Math.cos(lat) * Math.cos(dec));
+  return Math.acos(clamp(x, -1, 1)) / Math.PI * 24;  // 昼の長さ（時間）
+}
+for (let i = 0; i < 73; i++){                        // 5日で1段
+  const w = daylight(lat, dec[i * 5 + 2]) * 25;      // 1時間＝25px
+  g.drawImage(glaze, center - w / 2, top + i * 4.87, w, 3.87);
+}` });
+NOTE.day = { source:[['国立天文台：東京の日の出入り（2026年6月）', 'https://eco.mtk.nao.ac.jp/koyomi/dni/2026/s1306.html'], ['国立天文台：東京の日の出入り（2026年12月）', 'https://eco.mtk.nao.ac.jp/koyomi/dni/2026/s1312.html']], checked:CK, verify:'国立天文台の2026年の表では、東京の6月21日は4:25〜19:00で14時間35分、12月22日は6:47〜16:32で9時間45分です。見本の計算は14時間35分と9時間44分で、差は1分以内でした。ほかの2都市は同じ式で計算した値で、山や建物、町の時計のずれは入れていません。' };
+
 const pick = (...k) => k.filter(x => IT[x]).map(x => IT[x]);
 TABS.push({ id:'data', label:'数字を見せる', icon:'▥',
   intro:'数や時間を、画面1枚で伝える見本です。どれも<b>図の長さ・面積・個数が、元の数とぴったり合う</b>ように計算して描いています。頼むときは「何の数の話か」「いちばん言いたい1つの事」「何を1としてかぞえるか（1ミリ＝1円、1枚＝1票）」を言葉にします。画面に「架空の数字」とある物は、この見本のために作った数です。',
