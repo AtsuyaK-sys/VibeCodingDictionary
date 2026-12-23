@@ -9,6 +9,7 @@ for w in ws:
     for k in range(0,len(im),c): rows.append(im[k:k+c])
 # スマホの列は横に並べる
 if len(ws)>1 and all(int(w)<600 for w in ws[-2:]) and len(rows)>=2: rows[-2:]=[rows[-2]+rows[-1]]
+sys.exit() if not rows else 0
 W=max(sum(i.width+6 for i in r) for r in rows); H=sum(max(i.height for i in r)+6 for r in rows); out=Image.new('RGB',(W,H),'white'); y=0
 for r in rows:
     x=0
