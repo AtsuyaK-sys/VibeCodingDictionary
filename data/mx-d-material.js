@@ -609,7 +609,7 @@ items.push({ name:'厚い絵の具：ナイフが、色のすじを引きのば�
       col = shadeP(p, -d);
       vec2 k; float tb = hitBlade(ro, d, k); if (tb > 0. && tb < t + .004){ vec3 q = ro + d * tb; vec3 n = uKn * (dot(uKn, d) > 0. ? -1. : 1.); n = normalize(n + uKe * (.10 * k.x / max(uKw, .01) + .012 * (n2(vec2(k.x * 260., k.y * 3.)) - .5)) + uKb * .22 * (k.y - .4)); vec3 r = reflect(d, n), c; if (r.z < -.02){ vec3 g = q + r * (q.z / -r.z); c = texture2D(uC, tu(g.xy)).rgb; c = c * c * .55 + .02; c = mix(vec3(.40, .335, .25) * .6, c, smoothstep(.002, .01, paint(g.xy))); } else c = room(q, r, .45) * .40 + .10; c *= vec3(.86, .88, .90) * (.90 + .16 * n2(vec2(k.x * 300., k.y * 4.))); float sm1 = smoothstep(.16, .02, k.y + .10 * n2(vec2(k.x * 24., 3.)) - .02) * uKp; vec3 pc = texture2D(uC, tu(uKa.xy + uKe.xy * k.x - uKb.xy * .03)).rgb; c = mix(c, pc * pc * (.55 + .5 * n2(vec2(k.x * 60., k.y * 8.))), sm1 * .92); float ed = blade(q, k); c += vec3(.5) * smoothstep(-.008, -.002, ed) * step(.05, k.y); col = c; }
       col *= 1. - .16 * dot(u, u); o = vec4(tone(col * .92), 1.); }`,
-    { cls:'mx-d-material-paint', bg:'#b9a88e', still:5.2, label:'麻の画布の上を金属のナイフがすべり、紺・朱・白の厚い絵の具が、筋と盛り上がったふちを残してのびていく', uniforms:{ uPan:0, uNar:0, uKw:.3, uKp:1 },
+    { cls:'mx-d-material-paint', bg:'#b9a88e', still:6.1, label:'麻の画布の上を金属のナイフがすべり、紺・朱・白の厚い絵の具が、筋と盛り上がったふちを残してのびていく', uniforms:{ uPan:0, uNar:0, uKw:.3, uKp:1 },
       setup:(S) => { const { T, U } = S, say = caption(S, '#1c1712'), nar = S.box.clientWidth < 600; U.uNar.value = nar ? 1 : 0; const GW = 6.8, GH = 2.6, NX = 1292, NY = 494, PX = NX / GW; ['uKa', 'uKe', 'uKb', 'uKn'].forEach(k => { U[k] = { value:new T.Vector3(0, 0, 9) }; });
         const C = new Uint8Array(NX * NY * 4), Hh = new Uint16Array(NX * NY), hF = new Float32Array(NX * NY), th = T.DataUtils.toHalfFloat, ct = new T.DataTexture(C, NX, NY), ht = new T.DataTexture(Hh, NX, NY, T.RedFormat, T.HalfFloatType); for (const x of [ct, ht]){ x.wrapS = T.RepeatWrapping; x.minFilter = x.magFilter = T.LinearFilter; x.unpackAlignment = 2; x.needsUpdate = true; texs.push(x); } U.uC = { value:ct }; U.uHt = { value:ht }; let dirty = false;
         const clear = (x0, x1) => { const a = Math.floor(x0 * PX), b = Math.ceil(x1 * PX); for (let i = a; i < b; i++){ const k = mod(i, NX); for (let j = 0; j < NY; j++){ const o = j * NX + k; hF[o] = 0; Hh[o] = 0; C[o * 4] = C[o * 4 + 1] = C[o * 4 + 2] = 225; } } dirty = true; };
@@ -669,9 +669,10 @@ for (const p of pixelsPassed){                  // 刃が通った点
   p.color = c.color;
   if (p.nearEdge) p.height += ridge(p.along);   // あふれた分を、ふちに盛る
 }` });
+const pick = (...a) => a.map(k => items.find(i => i.name.startsWith(k)));
 TABS.push({ id:'material', label:'素材', icon:'◍',
-  intro:'布・金属・ガラス・液体。素材の手ざわりが主役の動きです。',
-  sections:[ { title:'素材', layout:'cards lg', items } ] });
+  intro:'布・金属・ガラス・液体。素材の手ざわりが主役の動きです。「光がどう返るか」を先に決め、それがいちばんよく見える動きを付けています。名前を変えるだけでも、別の素材をたのむ手本になります。',
+  sections:[ { title:'光の返り方が変わる', layout:'cards lg', items:pick('シンバル', '絹', 'ベルベット', '金箔') }, { title:'溶ける・流れる・割れる', layout:'cards lg', items:pick('はちみつ', 'うわぐすり', '吹きガラス', '湖の氷', '厚い絵の具') } ] });
 const D = '2026年12月23日';
 VD.annotate(TABS, {
   '絹：自分の重さで、すべり落ちる': { source:[['サテン（しゅす織り）（Wikipedia、英語）', 'https://en.wikipedia.org/wiki/Satin']], checked:D, verify:'長く浮いた糸が光を散らさず強く返すこと、しなやかで体や物によくそうことを、資料の本文で確かめました。布の重さ・すべりやすさ・時間は、見やすさで決めた見本用の値です。' },
