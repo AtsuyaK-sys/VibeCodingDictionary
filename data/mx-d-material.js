@@ -116,17 +116,17 @@ items.push({ name:'シンバル：ゆれる円盤の上を、光の扇が走る'
       const tilt = Math.hypot(ax, az), v = Math.hypot(vx, vz); swing = Math.max(tilt, v / (TAU * HZ)); say(m === 1 ? '筋がまっすぐだと、光もまっすぐな帯になる' : m === 2 ? '筋をなくすと、灯りの形がそのまま映る' : since < .5 ? 'ふちを打つ' : swing > .05 ? '円盤がかたむくと、光の扇が走る' : '溝が輪なので、光は中心から扇に開く'); };
   }, { cam:[0, 2.05, 2.75], target:[0, -.13, 0], fov:32, fit:1.62, still:2.2, sun:false, orbit:false, cls:'mx-d-material-cymbal', bg:'#0b2422', label:'暗い緑の部屋で、真ちゅう色のシンバルがゆれ、中心から開く扇形の光が表面を走る' });
     st = MX.panel(el, [['g', '筋の向き', ['輪の筋', 'まっすぐな筋', '筋なし'], 0]]); return off; },
-  recipe:[['形', '半径を1として、中央のカップが半径.27・高さ.115、全体の反りが.085、厚みは約.012'], ['光の広がり', '溝と直角の向きに .30、溝の向きに .022。細長く散らすことが、扇の正体'], ['溝', '半径の中に太さのちがう溝を2種類。光の扇の中に細い輪のしまを出す'], ['灯り', '左上に大きな白い四角（少し黄色）、右奥に細長い青白い灯り、左奥に弱い橙。どれも動かさない'], ['ゆれ', '1秒に0.62往復。直角の向きは6%だけ速くして、同じ道を通らせない。約10秒で静まる弱い減衰'], ['1周', '9.5秒。0.9秒に強く、6.1秒に弱く打つ'], ['色', '真ちゅう（明るい所 #fff3c4、暗い所 #8a5a1c 前後）、壁 #2c7b74 から #12302f、フェルト #7a1f22']],
+  recipe:[['形', '半径を1として、中央のカップが半径.27・高さ.115、全体の反りが.085、厚みは約.012'], ['光の広がり', '溝と直角の向きに .30、溝の向きに .022。細長く散らすことが、扇の正体'], ['溝', '半径の中に太さのちがう溝を2種類。光の扇の中に細い輪のしまを出す'], ['灯り', '左上に大きな白い四角（少し黄色）、奥の上にも四角い灯り、右奥に細長い青白い灯り、左奥に弱い橙。どれも動かさない'], ['ゆれ', '1秒に0.62往復。直角の向きは6%だけ速くして、同じ道を通らせない。打った直後は約30度まで傾き、5秒で3分の1ほどに小さくなる弱い減衰'], ['1周', '9.5秒。0.9秒に強く、6.1秒に少し弱く打つ'], ['色', '真ちゅう（明るい所 #fff3c4、暗い所 #8a5a1c 前後）、壁 #2c7b74 から #12302f、フェルト #7a1f22']],
   reduce:'円盤がかたむき、光の扇が開いた1枚で止めます。',
   prompt:`three.js で、スタンドにのったシンバルが打たれてゆれ、表面を「光の扇」が走る場面を作ってください。いちばん大事なのは、光の返り方です。
 ・構図：カメラは正面の少し上（円盤の中心から見て、上へ約35度）、画角32度。円盤が画面の高さの約7割。背景は深い緑青（#12302f）で、左上だけ灯りがにじんで明るい（#2c7b74）。物は円盤・細い鉄の軸・赤いフェルト・ちょうねじ・木のばちだけ。
 ・形：断面の線を回して作る（LatheGeometry）。中央に半径27%のカップ、外はゆるい反り、ふちはうすい。平らな円柱は使わない。
 ・素材：真ちゅう。表面に輪の形の細い溝がある金属として、筋のある反射（異方性）を計算する。面の向きを「溝と直角＝中心からふちへの向き」にだけ大きく（0.30）、溝の向きにはほとんど（0.022）散らした22本の線で、まわりの灯りを調べて平均する。すると光は丸い点にならず、中心から開く扇になる。
 ・溝は半径に沿った細かいノイズで面の向きをゆらし、扇の中に細い輪のしまを出す。たたいて作った浅いくぼみと、うすい手のくもりも足す。
-・灯り：左上に大きな白い四角い面、右奥に細長い青白い面、左奥に弱い橙の面。どれも動かさない。
-・動き：0.9秒に、ばちが手前右のふちを打つ。円盤は、軸で支えたふりことして2つの向きにゆれる（1秒に0.62往復、直角の向きは6%速く、減衰は弱く約10秒で静まる）。打った直後だけ、ふちが細かく波打つ。6.1秒に弱くもう一度。1周9.5秒。
+・灯り：左上に大きな白い四角い面、奥の上（円盤が正面に映す所）にも四角い面、右奥に細長い青白い面、左奥に弱い橙の面。どれも動かさない。
+・動き：0.9秒に、ばちが手前右のふちを打つ。円盤は、軸で支えたふりことして2つの向きにゆれる（1秒に0.62往復、直角の向きは6%速く、減衰は弱い）。打った直後は約30度まで大きく傾き、だんだん小さくなる。打った直後だけ、ふちが細かく波打つ。6.1秒に少し弱くもう一度。1周9.5秒。
 ・動くのは円盤だけ。光の扇は、かたむきに合わせてひとりでに走る（光に動きを付けない）。
-・下に「輪の筋／まっすぐな筋／筋なし」のボタン。散らす向きを変えて、光が扇・帯・灯りの形そのままに変わることを見せる。円盤を押すと、その場所を打つ。
+・下に「輪の筋／まっすぐな筋／筋なし」のボタン。散らす向きを変えて、光が扇・帯・灯りの形そのままに変わることを見せる（筋なしの時は、打ってできたくぼみもほとんど消し、四角い灯りがはっきり映るようにする）。円盤を押すと、その場所を打つ。
 ・スマホでは円盤が画面の幅いっぱいに入るまで画角を広げる。動きを減らす設定では、扇が開いた1枚で止める。`,
   code:`// 溝と直角の向き(across)にだけ大きく散らして、まわりの光を集める（フラグメントシェーダー）
 vec3 radial = normalize(vec3(p.x, 0., p.z));              // 中心から外へ
@@ -142,7 +142,7 @@ for (int i = 0; i < 22; i++){
 vec3 color = brass * sum / w;` });
 /* ---------- はちみつ（折り重なる糸） ---------- 光を後ろから通し、厚さで色を決める */
 items.push({ name:'はちみつ：細い糸が、輪になって積み上がる', en:'Honey Coil', h:460, wide:true, tags:['3D', '液体', '透ける色', '積もる'],
-  desc:'細く落ちたはちみつは、まっすぐには積もりません。下がつかえると糸が曲がり、<b>くるくると輪を描きながら積み重なって</b>、高くなりすぎると横へくずれ、また巻きはじめます。甘そうに見えるのは、光を後ろから通しているからです。糸のように薄い所は淡い黄色、輪が重なった厚い所は濃いこはく色。色はぬっておらず、光が通ってきた厚さだけで決めています。食品・化粧品・飲み物の見せ場や、「たまっていく」進み具合の絵に使えます。',
+  desc:'細く落ちたはちみつは、まっすぐには積もりません。下がつかえると糸が曲がり、<b>くるくると輪を描きながら積み重なって</b>、高くなりすぎると横へくずれ、また巻きはじめます。甘そうに見えるのは、光を後ろから通しているからです。糸のように薄い所は淡い黄色、輪が重なった厚い所は濃いこはく色。この色の差は、おもに光が通ってきた厚さから出ています。食品・化粧品・飲み物の見せ場や、「たまっていく」進み具合の絵に使えます。',
   init:(el) => MX.view3(el, (S) => {
     const { T, w, cam } = S, nar = w < 600, say = caption(S, '#5a2f08'); if (nar){ cam.position.multiplyScalar(1.1); cam.lookAt(0, .40, 0); cam.updateMatrixWorld(); }
     const L = [-.22, .60, -.77];
@@ -196,15 +196,15 @@ items.push({ name:'はちみつ：細い糸が、輪になって積み上がる'
       U.uPile.value.set(top, BASE, bulge.x, 0); U.uLean.value.set(lx * 2, lz * 2); back.value = 1; Q.pass(); back.value = 0;
       say(state ? '高くなりすぎて、輪がくずれる' : top < LOW + .12 && n ? 'くずれた所から、また巻きはじめる' : '糸が輪を描き、1周ごとに積み重なる'); };
   }, { cam:[0, 1.12, 3.35], target:[0, .345, 0], fov:23.5, fit:.95, still:3.2, sun:false, orbit:false, cls:'mx-d-material-honey', bg:'#f0ddb0', label:'白い皿の上へ、透けるこはく色のはちみつが細い糸で落ち、輪になって積み重なる' }),
-  recipe:[['糸', '太さ（半径）.046、輪の半径 .135。1秒に1周'], ['積み重なり', '1周ごとに .080 下がる。古い輪ほど少しふくらみ、広がり、すき間がつまる'], ['くずれる高さ', '皿から .70。約0.9秒で横へすべって .30 まで下がり、下のたまりが1回ゆれる。次にくずれるまで約5.6秒'], ['厚さの色', '厚さ1あたりの吸う強さを、赤1.1・緑7.2・青23にする。赤は通り、青はすぐ消えるので、薄いと黄、厚いとこはく色'], ['光', '真後ろに朝の大きな窓（2枚に分かれた四角、少し黄色い白）、手前左に細長い灯り。輪の1本ずつに、短い白い映りこみを1つ付ける'], ['レンズ', '画角23.5度。皿から見て、上へ約13度の低い位置'], ['色', '皿 #f2ede4、皿の線 #7e93ad、机 #d8b57c、窓 #f3efe6']],
+  recipe:[['糸', '太さ（半径）.046、輪の半径 .135。1秒に1周'], ['積み重なり', '1周ごとに .080 下がる。古い輪ほど少しふくらみ、広がり、すき間がつまる'], ['くずれる高さ', '皿から .70。1.7秒かけて、上の輪から順に横へ寝て、広がり、つぶれて、たまりに沈む。次にくずれるまで約5.6秒'], ['厚さの色', '厚さ1あたりの吸う強さを、赤1.1・緑7.2・青23にする。赤は通り、青はすぐ消えるので、薄いと黄、厚いとこはく色'], ['光', '真後ろに朝の大きな窓（2枚に分かれた四角、少し黄色い白）、手前左に細長い灯り。輪の1本ずつに、短い白い映りこみを1つ付ける'], ['レンズ', '画角23.5度。皿から見て、上へ約13度の低い位置'], ['色', '皿 #f2ede4、皿の線 #7e93ad、机 #d8b57c、窓 #f3efe6']],
   reduce:'輪が6段ほど積み重なった1枚で止めます。',
-  prompt:`three.js で、白い皿に細いはちみつの糸が落ち、輪になって積み重なる場面を作ってください。主役は「光が通った厚さで決まる色」です。
+  prompt:`three.js で、白い皿に細いはちみつの糸が落ち、輪になって積み重なる場面を作ってください。主役は「光が通った厚さで変わる色」です。
 ・構図：皿のすぐ上の低い位置（見下ろす角度は約13度）、画角23.5度の近い写真。画面のまん中に輪の塔、下に平たく広がったたまり。皿は白い磁器で、ふちに青灰色の細い線を2本。机は明るい木。
 ・光：真後ろに朝の大きな窓を置く（ぼけた白い四角を2枚、少し黄色）。手前左の上に細長い灯りを1つ置き、はちみつの表面に短い白い映りこみを出す。皿には、はちみつを通ったこはく色の光が落ちる。
 ・糸の形：落ちてくる糸と積もった輪を、1本の長い管で作る。糸の先は半径0.135の輪を1秒に1周で回り、管の半径は0.046。1周前の輪は0.080下、2周前はさらに下…と続き、古い輪ほど少し太く、広がり、すき間がつまる。落ちてくる部分は上ではまん中にまっすぐ、下に近づくほど輪の先へ寝て、なめらかにつながる。
 ・色の出し方：1回目に背景だけを絵に描く。2回目に、はちみつの形だけを「裏面までの距離 − 表面までの距離」を足し合わせる描き方で描き、光が通る厚さ K を求める。最後に「背景の色 × exp(−吸う強さ × K)」。吸う強さは赤1.1・緑7.2・青23。背景を読む場所は、面の向きに合わせてずらし、曲がって見せる。ふちにだけ、まわりの映りこみを強くのせる。
 ・中で散った光として、後ろからの光が届く所にこはく色（赤1・緑.36・青.03）を少し足す。
-・動き：塔が0.70の高さになったら、上の輪ほど大きく横へすべり、約0.9秒でくずれて0.30まで下がる。下のたまりが1回ふくらんで静まり、そのまま次の輪を巻きはじめる。糸は止めない。くずれる向きは毎回変える。
+・動き：塔が0.70の高さになったら、上の輪から順に横へ寝て、広がりながらつぶれ、たまりの上に重なってから沈む（全部で1.7秒）。新しい糸は、低くなった0.30の高さから巻きはじめる。下のたまりが1回ふくらんで静まり、糸は止めない。塔の影はぼかし、板のような四角い影を出さない。くずれる向きは毎回変える。
 ・スマホではカメラを1割下げ、塔と糸を画面のまん中に置く。動きを減らす設定では、6段ほど積み重なった1枚で止める。`,
   code:`// 光が通る厚さを、形をけずらずに求める（表も裏も描いて、足し合わせる）
 const thickness = new THREE.ShaderMaterial({
@@ -234,14 +234,14 @@ items.push({ name:'金箔：息でふるえ、光に透かすと青緑になる'
     const bk = backdrop(S, 'uniform vec3 uX, uY, uZ;' + ROOM + 'void main(){ vec3 c = behind(cameraPosition, normalize(uZ + uX * u.x + uY * u.y)); gl_FragColor = vec4(tone(c * (1. - .12 * dot(u, u)) + (h2(gl_FragCoord.xy) - .5) * .004), 1.); }', cu);
     // 箔：とても軽く、風だけで動く
     const NN = 27, cl = new Cloth(T, NN, NN, 1, 1, (u, v, p, o) => { p[o] = u - .5; p[o + 1] = .5 - v; p[o + 2] = .02 * Math.sin(u * 9 + v * 5); }).link(.9, .5, .03); const GR = []; for (let i = 0; i < NN; i++) GR.push(i); GR.forEach(i => cl.m[i] = 0);
-    const geo = new T.PlaneGeometry(1, 1, 84, 84), U = { uC:{ value:cl.tex }, uG:{ value:new T.Vector2(NN, NN) } };
+    const geo = new T.PlaneGeometry(1, 1, 72, 72), U = { uC:{ value:cl.tex }, uG:{ value:new T.Vector2(NN, NN) } };
     const leaf = new T.Mesh(geo, new T.ShaderMaterial({ uniforms:U, side:T.DoubleSide, alphaToCoverage:true, vertexShader:SPLINE + 'varying vec3 vP, vU, vV; varying vec2 q; void main(){ q = vec2(uv.x, 1. - uv.y); vec3 P; spline(q, P, vU, vV); vP = P; gl_Position = projectionMatrix * viewMatrix * vec4(P, 1.); }', fragmentShader:ROOM + `varying vec3 vP, vU, vV; varying vec2 q;
       // 折りじわ：いろいろな向きのまっすぐな折り目を、所々で消しながら重ねる。x＝高さ、y＝折り目の線
-      vec2 fold(vec2 p, float a, float f, float o){ vec2 d = vec2(cos(a), sin(a)); float t = fract(dot(p + .018 * vec2(n2(p * 7. + o), n2(p * 7. + o + 4.)), d) * f + o), w = abs(t - .5); float m = smoothstep(.36, .72, n2(p * vec2(3.1, 2.7) + o * 7.)); return vec2(w / f * m, m * m * smoothstep(.024, .002, min(w, .5 - w) / f * 2.6)); }
-      vec2 crease(vec2 p){ return fold(p, .35, 2.3, .13) * 1.1 + fold(p, 1.9, 3.1, .47) * vec2(1., .8) + fold(p, 2.6, 4.3, .71) * vec2(.9, .6) + fold(p, 1.1, 5.7, .29) * vec2(.75, .4) + fold(p, .05, 7.9, .83) * vec2(.6, .2) + fold(p, 2.2, 11., .57) * vec2(.45, .12); }
+      vec2 fold(vec2 p, vec2 pw, float a, float f, float o){ vec2 d = vec2(cos(a), sin(a)); float s0 = (dot(pw, d) + .030 * sin(dot(p, vec2(-d.y, d.x)) * 5.3 + o * 40.)) * f + o, t = fract(s0 + .30 * sin(s0 * 2.3 + o * 9.) + .22 * sin(s0 * 3.9 + dot(p, vec2(-d.y, d.x)) * 4.)), w = abs(t - .5); w = sqrt(w * w + .0014); w = .5 - sqrt((.5 - w) * (.5 - w) + .0014); float m = smoothstep(.36, .72, n2(p * vec2(3.1, 2.7) + o * 7.)); return vec2(w / f * m, m * m * smoothstep(.024, .002, min(abs(t - .5), .5 - abs(t - .5)) / f * 2.6)); }
+      vec2 crease(vec2 p){ vec2 pw = p + .075 * vec2(n2(p * 3.1 + 2.), n2(p * 3.1 + 9.)) + .016 * vec2(n2(p * 11.), n2(p * 11. + 5.)); return fold(p, pw, .35, 2.3, .13) * vec2(.95, 1.) + fold(p, pw, 1.9, 3.1, .47) * vec2(.8, .8) + fold(p, pw, 2.6, 4.7, .71) * vec2(.8, .5) + fold(p, pw, 1.1, 7.3, .29) * vec2(.8, .35) + fold(p, pw, .6, 11., .83) * vec2(.45, .16) + fold(p, pw, 2.9, 17., .57) * vec2(.32, .10); }
       void main(){ vec2 g = abs(q - .5); float ed = .5 - .008 * n2(q * 50.) - .012 * n2(q * 17.) - max(g.x, g.y), al = clamp(ed / fwidth(ed) + .5, 0., 1.); if (al < .02) discard; vec3 V = normalize(vP - cameraPosition), N = normalize(cross(vV, vU)); float sd = 1.; if (dot(N, V) > 0.){ N = -N; sd = -1.; }
-        vec3 X = normalize(vU), Y = normalize(vV); float e = .0035; vec2 kk = crease(q); float k = kk.y * .55, kx = (crease(q + vec2(e, 0.)).x - kk.x) / e, ky = (crease(q + vec2(0., e)).x - kk.x) / e, m = fb2(q * 26.), m0 = n2(q * 22.), mx = (n2((q + vec2(e, 0.)) * 22.) - m0) / e, my = (n2((q + vec2(0., e)) * 22.) - m0) / e;
-        vec3 Nb = normalize(N - sd * (X * (kx * .16 + mx * .0055) + Y * (ky * .16 + my * .0055)));
+        vec3 X = normalize(vU), Y = normalize(vV); float e = .0035; vec2 kk = crease(q); float k = kk.y * .55, kx = (crease(q + vec2(e, 0.)).x - kk.x) / e, ky = (crease(q + vec2(0., e)).x - kk.x) / e, m = fb2(q * 26.), m0 = n2(q * 22.) + n2(q * 61.) * .38, mx = (n2((q + vec2(e, 0.)) * 22.) + n2((q + vec2(e, 0.)) * 61.) * .38 - m0) / e, my = (n2((q + vec2(0., e)) * 22.) + n2((q + vec2(0., e)) * 61.) * .38 - m0) / e;
+        vec3 Nb = normalize(N - sd * (X * (kx * .16 + mx * .0075) + Y * (ky * .16 + my * .0075)));
         vec3 c = vec3(0.); for (int i = 0; i < 9; i++){ float a = float(i) * 2.4 + h2(gl_FragCoord.xy) * 6.28; vec3 n = normalize(Nb + (X * cos(a) + Y * sin(a)) * .13 * sqrt(float(i) / 9.)); c += room(vP, reflect(V, n)); } c /= 9.; float f = pow(1. - max(dot(-V, Nb), 0.), 5.); c *= mix(vec3(1.06, .64, .17), vec3(1., .92, .75), f);
         // 透ける光：金は赤と青を止め、緑のあたりだけを少し通す。重なったしわは暗く、うすい所は明るい
         float nv = max(dot(-V, N), .15), th = (.80 + .75 * m + 1.1 * clamp(k, 0., 1.4)) / nv; vec3 tr = exp(-vec3(3.3, 1.18, 1.30) * th); vec3 b = behind(cameraPosition, V); c += b * tr * 1.35;
@@ -254,21 +254,21 @@ items.push({ name:'金箔：息でふるえ、光に透かすと青緑になる'
     // 動き：場所の台本と、息
     const XS = nar ? .34 : .50, POS = [[0, 0], [3.4, 0], [5.6, -XS], [8.0, -XS], [11.2, XS * 1.12], [14.0, XS * 1.12], [16.4, 0], [17, 0]], LOOP = 17, PUFF = [[1.1, .9, 1], [6.1, 1.0, 1.15], [12.0, .9, .8]]; let hx = 0, hy = 0, puff = 0, u = 0, man = 0, tm = 0; const BASE = GR.map(i => [(i % NN) / (NN - 1) - .5, .5 - Math.floor(i / NN) / (NN - 1)]);
     const drive = (dt) => { hx = track(POS, u, ease.inOutSine); hy = -.035; puff = 0; for (const [a, d, f] of PUFF) if (u > a && u < a + d) puff = f * Math.sin((u - a) / d * PI); if (man > 0){ man -= dt; puff = Math.max(puff, Math.min(1, man * 2)); }
-      GR.forEach((i, k) => { cl.p[i * 3] = hx + BASE[k][0] * .97; cl.p[i * 3 + 1] = hy + BASE[k][1]; cl.p[i * 3 + 2] = .012 * Math.sin(k * .9); cl.p[i * 3 + 1] += (BASE[k][0] + .56) * .035; }); const pf = puff; let ac = 2; const h = dt / ac; for (let s = 0; s < ac; s++) cl.step(h, { g:5.5, tg:.012, ad:15, it:5, damp:.992, air:(x, y, z, o) => { const n = tm * 2.2, r = x - hx; const e = Math.exp(-((r + .12) * (r + .12) + (y + .2) * (y + .2)) * 3.) * pf; o[0] = 0; o[1] = 0; o[2] = 0; if (e > .01){ o[0] = e * .8; o[1] = e * .5 * noise(x * 3 - n, y * 3, n); o[2] = -e * (.9 + 2.2 * noise(x * 2.6 - n * 1.3, y * 3.4 + n * 1.6, n * 1.2)); } o[2] += .16 * noise(x * 1.8 + 3, y * 1.8, n * .3); } }); };
+      GR.forEach((i, k) => { cl.p[i * 3] = hx + BASE[k][0] * .97; cl.p[i * 3 + 1] = hy + BASE[k][1]; cl.p[i * 3 + 2] = .012 * Math.sin(k * .9); cl.p[i * 3 + 1] += (BASE[k][0] + .56) * .035; }); const pf = puff; let ac = 2; const h = dt / ac; for (let s = 0; s < ac; s++) cl.step(h, { g:5.5, tg:.012, ad:15, it:5, damp:.992, air:(x, y, z, o) => { const n = tm * 2.2, r = x - hx; const e = Math.exp(-((r + .12) * (r + .12) + (y + .2) * (y + .2)) * 3.) * pf * (1 + 1.3 * clamp(.1 - y) * (.4 + Math.abs(r))); o[0] = 0; o[1] = 0; o[2] = 0; if (e > .01){ o[0] = e * .8; o[1] = e * .5 * noise(x * 3 - n, y * 3, n); o[2] = -e * (.9 + 2.2 * noise(x * 2.6 - n * 1.3, y * 3.4 + n * 1.6, n * 1.2)); } o[2] += .16 * noise(x * 1.8 + 3, y * 1.8, n * .3); } }); };
     u = LOOP - 1.4; for (let i = 0; i < 84; i++){ u += 1 / 60; drive(1 / 60); } u = 0;
     S.box.style.cursor = 'pointer'; S.box.addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) man = .8; });
     S.sim = (dt) => { tm += dt; u = mod(u + dt, LOOP); drive(dt); };
     S.frame = () => { cl.push(); tw.position.set(hx - .56, hy + .485, 0); const r = (hx - EX) / .5; say(puff > .25 ? '息をかけると、ふるえて光る' : r < -.4 * (nar ? .6 : 1) ? '後ろが暗い時は、金色' : r > .4 * (nar ? .6 : 1) ? '後ろが明るいと、青緑に透ける' : '1枚の箔が、半分は金色、半分は青緑'); };
   }, { cam:[0, 0, 3.6], target:[0, .02, 0], fov:21.5, fit:1.3, still:.4, sun:false, orbit:false, cls:'mx-d-material-gold', bg:'#2a1610', label:'竹のはしでつまんだ金箔が、暗い壁の前では金色に、明るい障子の前では青緑に透けて見える' }),
-  recipe:[['箔', '1辺1の四角。27×27の点を、縦・横・ななめの長さで保つ布の計算。重さはふつうの布の半分ほど、風を受ける力は強く'], ['はね返る色', '金色（赤1.06・緑.64・青.17）。散らばりは .13 で、小さな面の1つずつが鏡に近い'], ['透ける色', '奥の明るさ × exp(−赤3.3・緑1.18・青1.30 × 厚さ)。しわの折り目は厚さが増えるので暗い線になる'], ['しわ', 'まっすぐな折り目を向きを変えて6種類重ね、所々で消す。こまかいむらを足す'], ['背景', '左は暗い土壁 #2f1d18、右は明るい障子 #f0ece4 と桟 #7d5333。境目が画面のほぼまん中'], ['動き', '1周17秒。0〜3.4秒 境目で止まる、5.6秒 暗い側、11.2秒 明るい側、16.4秒 境目に戻る。息は1.1・6.1・12秒に約1秒ずつ'], ['レンズ', '画角21.5度、正面。箔は画面の高さの約7割']],
+  recipe:[['箔', '1辺1の四角。27×27の点を、縦・横・ななめの長さで保つ布の計算。重さはふつうの布の半分ほど、風を受ける力は強く'], ['はね返る色', '金色（赤1.06・緑.64・青.17）。散らばりは .13 で、小さな面の1つずつが鏡に近い'], ['透ける色', '奥の明るさ × exp(−赤3.3・緑1.18・青1.30 × 厚さ)。しわの折り目は厚さが増えるので暗い線になる'], ['しわ', 'ゆるく曲がった折り目を、向きと間かくを変えて6種類重ね、所々で消す。面の境は少し丸め、もっと細かいちりめんじわを足す'], ['背景', '左は暗い土壁 #2f1d18、右は明るい障子 #f0ece4 と桟 #7d5333。境目が画面のほぼまん中'], ['動き', '1周17秒。0〜3.4秒 境目で止まる、5.6秒 暗い側、11.2秒 明るい側、16.4秒 境目に戻る。息は1.1・6.1・12秒に約1秒ずつ'], ['レンズ', '画角21.5度、正面。箔は画面の高さの約7割']],
   reduce:'箔が境目にあり、半分が金色、半分が青緑に見える1枚で止めます。',
   prompt:`three.js で、竹のはしでつままれた1枚の金箔が、暗い壁の前から明るい障子の前へ動き、金色から青緑へ変わって見える場面を作ってください。
 ・構図：正面から、画角21.5度。画面のまん中に縦の境目があり、左は暗いこげ茶の土壁（#2f1d18）、右は朝の光が当たる障子（紙 #f0ece4、桟 #7d5333）。ピントは箔にあり、奥は少しぼける。箔は画面の高さの約7割の四角。上のふちを、右から入る細長い竹のはしが横一直線にはさむ。
 ・いちばん大事な所：箔が境目にまたがると、1枚の箔が「左半分は金色、右半分は青緑」に見える。最初の1枚をこの絵にする。
 ・素材の計算は2つを足す。(1) はね返る光：まわりの灯りの映りこみ × 金色（赤1.06・緑0.64・青0.17）。左手前に大きな白い灯り、右下に橙の弱い灯り。明るい障子の前では弱める。(2) 透ける光：箔の真後ろの背景の色 × exp(−(3.3, 1.18, 1.30) × 厚さ)。緑だけがよく残るので青緑になる。桟も暗く透ける。
 ・厚さは、箔のむら（細かいノイズ）と折り目で変える。折り目は暗い線、ごく小さな穴は白い点になる。
-・しわ：丸い模様にしない。まっすぐな折り目を6つの向きで重ね、所々で消す。面の1つずつが少しちがう向きになり、光る面と暗い面に分かれる。ふちはわずかに波打つ。
-・動き：箔は27×27の点の布として計算する。とても軽く、風を強く受ける。1周17秒で、境目 → 暗い側（5.6秒）→ 明るい側（11.2秒）→ 境目。動く時、下のふちが少し遅れてついてくる。止まるたびに約1秒の息を下寄りの1か所へかけ、そこから波を走らせる。画面を押した時も息をかける。
+・しわ：丸い模様にしない。ゆるく曲がった折り目を6つの向きで重ね、間かくを不ぞろいにして、所々で消す。面の境は少し丸め、面の中にも細かいしわを足す（平らな三角の面にしない）。ふちはわずかに波打つ。
+・動き：箔は27×27の点の布として計算する。とても軽く、風を強く受ける。1周17秒で、境目 → 暗い側（5.6秒）→ 明るい側（11.2秒）→ 境目。動く時、下のふちが少し遅れてついてくる。止まるたびに約1秒の息を下寄りの1か所へかけ、そこから波を走らせる。下の角ほど大きくめくれる。画面を押した時も息をかける。
 ・スマホでは箔が画面の幅の約8割。左右に動く幅を小さくする。文字は暗い下じきの上に置く。動きを減らす設定では、金色と青緑が半分ずつの1枚で止める。`,
   code:`// 金箔の色（フラグメントシェーダー）：はね返る光 ＋ 透ける光
 float facing = max(dot(-view, normal), .15);
@@ -281,7 +281,7 @@ items.push({ name:'絹：自分の重さで、すべり落ちる', en:'Slipping 
   desc:'青銅の梨にかけた絹が、重いほうへずれはじめ、だんだん速くなって、床でひだになります。<b>布の形は1つも描いていません</b>。約1700個の点を糸の長さで結び、重さ・風・すべりやすさから計算しています。絹らしく見えるのは、光の返り方が横糸と縦糸の向きでちがうためです。山の頂上に細く強い光が走り、谷は深い赤に沈みます。商品の発表・作品の除幕・画面の切り替えなど、「かくしていた物を見せる」場面に使えます。',
   init:(el) => MX.view3(el, (S) => {
     const { T, w, h, cam, scene } = S, nar = w < 600, say = caption(S, w < 600 ? '#fff3e6' : '#140805'); if (nar){ cam.position.set(.07, 1.15, 5.4); cam.lookAt(-.27, .56, 0); }
-    lampRoom(S, '#4a4038', [[-5, 3.4, 2.4, 3.4, 4.6, '#fff6ea', 11], [5.5, 2.6, -2.5, 1.0, 5, '#ffe2c8', 7], [0, 7, -1, 5, 3, '#fff4e8', .35], [2, 1, 7, 6, 2, '#e8d8cc', .5]]);
+    lampRoom(S, '#4a4038', [[-5, 3.4, 2.4, 3.4, 4.6, '#fff6ea', 11], [5.5, 2.6, -2.5, 1.0, 5, '#ffe2c8', 5], [0, 7, -1, 5, 3, '#fff4e8', .35], [2, 1, 7, 6, 2, '#e8d8cc', .5]]);
     // 部屋：床と壁がつながった、桃みの灰色の紙
     const cyc = []; for (let i = 0; i <= 40; i++){ const a = i / 40; cyc.push(a < .5 ? [lerp(5, -1.6, a * 2), 0] : [-1.6 - 1.4 * Math.sin(Math.min(1, (a - .5) * 5) * PI / 2) , a < .7 ? 1.4 * (1 - Math.cos((a - .5) * 5 * PI / 2)) : 1.4 + (a - .7) * 14]); }
     const cg = new T.BufferGeometry(), cv = [], ci = []; cyc.forEach(([z, y], i) => { cv.push(-9, y, z, 9, y, z); if (i) ci.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2, i * 2 - 1, i * 2 + 1); }); cg.setAttribute('position', new T.Float32BufferAttribute(cv, 3)); cg.setIndex(ci); cg.computeVertexNormals(); const cy = S.add(cg, S.mat('#a8988c', .95, 0, { envMapIntensity:.55, side:T.DoubleSide })); cy.castShadow = false;
@@ -303,12 +303,16 @@ items.push({ name:'絹：自分の重さで、すべり落ちる', en:'Slipping 
     // 布どうしがすり抜けないように、近すぎる点を離す
     const HS = 4096, head = new Int32Array(HS), next = new Int32Array(n), apart = () => { const p = cl.p, G2 = GAP * GAP; head.fill(-1); const key = (a, b, c) => (Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(c, 83492791)) & (HS - 1); for (let i = 0; i < n; i++){ const o = i * 3, a = Math.floor(p[o] / GAP), b = Math.floor(p[o + 1] / GAP), c = Math.floor(p[o + 2] / GAP), iu = i % N, iv = (i / N) | 0; for (let da = -1; da < 2; da++) for (let db = -1; db < 2; db++) for (let dc = -1; dc < 2; dc++) for (let j = head[key(a + da, b + db, c + dc)]; j >= 0; j = next[j]){ const e = j * 3, x = p[o] - p[e], y = p[o + 1] - p[e + 1], z = p[o + 2] - p[e + 2], l2 = x * x + y * y + z * z; if (l2 < G2 && l2 > 1e-9){ if (Math.abs(j % N - iu) < 3 && Math.abs(((j / N) | 0) - iv) < 3) continue; const l = Math.sqrt(l2), f = (GAP - l) / l * .4; p[o] += x * f; p[o + 1] += y * f; p[o + 2] += z * f; p[e] -= x * f; p[e + 1] -= y * f; p[e + 2] -= z * f; } } const k = key(a, b, c); next[i] = head[k]; head[k] = i; } };
     // 段取り：止まっている → すべる → 床にたまる → まん中をつまんで持ち上げる → 上から広げて落とす
-    const T1 = 1.6, T2 = 6.0, T3 = 7.9, LOOP = 10.7, MID = ((N * N) >> 1), PIN = [MID, MID + 1, MID - 1, MID + N, MID - N], from = [0, 0, 0]; let u = 0, tm = 0; const reset = () => { for (let j = 0; j < N; j++) for (let i = 0; i < N; i++){ const o = (j * N + i) * 3, x = (i / (N - 1) - .5) * SZ, z = (j / (N - 1) - .5) * SZ; cl.p[o] = x * Math.cos(ANG) - z * Math.sin(ANG) - .11; cl.p[o + 2] = x * Math.sin(ANG) + z * Math.cos(ANG) + .05; cl.p[o + 1] = 1.92 + .04 * Math.sin(i * .3 + j * .2) - .10 * x; } cl.q.set(cl.p); };
-    const phase = (dt) => { touch = 0; const sl = u > T1 && u < T2, gone = u >= T2 && u < T3; fr = sl ? .02 : gone ? .02 : .75; FL = sl ? lerp(.05, .96, sm(2.7, 3.3, u)) : .4; const k = sm(T1, T1 + .9, u), side = sl ? 1.7 * k : 0; const S2 = 2, h2 = dt / S2; for (let s = 0; s < S2; s++) cl.step(h2, { g:sl ? 3.7 : 6.5, ad:sl ? 4.2 : 3.2, tg:.05, it:5, damp:sl ? lerp(.9985, .90, sm(3.1, 3.7, u)) : .9985, hit, air:(x, y, z, o) => { o[0] = .10 * Math.sin(y * 5.1 + z * 3.3 + tm * 1.7); o[2] = .10 * Math.sin(x * 4.7 + y * 3.9 + tm * 1.3 + 2); } });
+    const T1 = 1.6, T2 = 6.0, T3 = 7.9, LOOP = 10.7, MID = ((N * N) >> 1), PO = [], PIN = [], from = [0, 0, 0]; let u = 0, tm = 0; for (let j = -2; j < 3; j++) for (let i = -2; i < 3; i++) if (Math.abs(i) + Math.abs(j) < 3){ PO.push([i, j]); PIN.push(MID + i + j * N); }
+    // 画面の上のふちの高さ（奥行き z ごと）。布が全部その上へ出たら、すぐ上から広げて落とす
+    cam.updateMatrixWorld(); const TD = new T.Vector3(0, nar ? .80 : 1, .5).unproject(cam).sub(cam.position), YT = (z) => cam.position.y + (z - cam.position.z) * TD.y / TD.z, out = () => { for (let i = 0; i < n; i++) if (cl.p[i * 3 + 1] < YT(cl.p[i * 3 + 2]) + .01) return false; return true; };
+    const reset = () => { for (let j = 0; j < N; j++) for (let i = 0; i < N; i++){ const o = (j * N + i) * 3, x = (i / (N - 1) - .5) * SZ, z = (j / (N - 1) - .5) * SZ; cl.p[o] = x * Math.cos(ANG) - z * Math.sin(ANG) - .11; cl.p[o + 2] = x * Math.sin(ANG) + z * Math.cos(ANG) + .05; cl.p[o + 1] = YT(cl.p[o + 2]) + .05 + .24 * (1 - (x * x + z * z) / (SZ * SZ * .5)) + .05 * (1 + Math.sin(x * 5.2 + z * 3.1)); } cl.q.set(cl.p); for (let i = 1; i < n * 3; i += 3) cl.q[i] += 1.5 / 120; };
+    const phase = (dt) => { if (nar && u >= T3 && u < T3 + .8 && !touch){ let a = 0, b = 0; for (let i = 0; i < n * 3; i += 3){ a += cl.p[i] - cl.q[i]; b += cl.p[i + 2] - cl.q[i + 2]; } a /= n; b /= n; for (let i = 0; i < n * 3; i += 3){ cl.q[i] += a; cl.q[i + 2] += b; } }      // 落ちる間に、横へ流れないように
+      touch = 0; const sl = u > T1 && u < T2, gone = u >= T2 && u < T3; fr = sl ? .02 : gone ? .02 : .75; FL = sl ? lerp(.05, .96, sm(2.7, 3.3, u)) : .4; const k = sm(T1, T1 + .9, u), side = sl ? 1.7 * k : 0; const S2 = 2, h2 = dt / S2; for (let s = 0; s < S2; s++) cl.step(h2, { g:sl ? 3.7 : 6.5, ad:sl ? 4.2 : 3.2, tg:.05, it:5, damp:sl ? lerp(.9985, .90, sm(3.1, 3.7, u)) : .9985, hit, air:(x, y, z, o) => { o[0] = .10 * Math.sin(y * 5.1 + z * 3.3 + tm * 1.7); o[2] = .10 * Math.sin(x * 4.7 + y * 3.9 + tm * 1.3 + 2); } });
       if (sl) for (let i = 0; i < n; i++){ const o = i * 3; if (cl.p[o + 1] > .1){ cl.p[o] -= side * dt * dt * .75; cl.p[o + 2] += side * dt * dt * .42; } } if (odd = !odd) apart(); };
-    const pinch = () => { const on = u >= T2 && u < T3, o = MID * 3; if (on && cl.m[MID]){ from[0] = cl.p[o]; from[1] = cl.p[o + 1]; from[2] = cl.p[o + 2]; } PIN.forEach(i => cl.m[i] = on ? 0 : 1); if (!on) return; const a = ease.inOutQuad(inv(T2, T3, u)), x = lerp(from[0], from[0] * .8, a), z = lerp(from[2], Math.max(.62, from[2]), sm(0, .4, a)), y = lerp(from[1], 3.35, a); PIN.forEach((i, k) => { const q = i * 3, s = .012; cl.p[q] = x + (k === 1 ? s : k === 2 ? -s : 0); cl.p[q + 1] = y - (k ? .012 : 0); cl.p[q + 2] = z + (k === 3 ? s : k === 4 ? -s : 0); }); };
+    const pinch = () => { const on = u >= T2 && u < T3, o = MID * 3; if (on && cl.m[MID]){ from[0] = cl.p[o]; from[1] = cl.p[o + 1]; from[2] = cl.p[o + 2]; } PIN.forEach(i => cl.m[i] = on ? 0 : 1); if (!on) return; const a = ease.inOutQuad(inv(T2, T3, u)), x = lerp(from[0], from[0] * .8, a), z = lerp(from[2], Math.max(.62, from[2]), sm(0, .4, a)), y = lerp(from[1], YT(0) + 1.8, a); PIN.forEach((i, k) => { const q = i * 3, [a1, b1] = PO[k], s = .020; cl.p[q] = x + a1 * s; cl.p[q + 1] = y - (a1 * a1 + b1 * b1) * .012; cl.p[q + 2] = z + b1 * s; }); };
     { const u0 = u; u = T3; reset(); reset(); while (u < LOOP){ tm += 1 / 60; pinch(); phase(1 / 60); u += 1 / 60; } u = u0; }
-    const U = { uC:{ value:cl.tex }, uG:{ value:new T.Vector2(N, N) } }, geo = new T.PlaneGeometry(1, 1, 128, 128); { const a = geo.attributes.uv; geo.setAttribute('tangent', new T.Float32BufferAttribute(new Float32Array(a.count * 4).fill(1), 4)); }
+    const U = { uC:{ value:cl.tex }, uG:{ value:new T.Vector2(N, N) } }, geo = new T.PlaneGeometry(1, 1, 112, 112); { const a = geo.attributes.uv; geo.setAttribute('tangent', new T.Float32BufferAttribute(new Float32Array(a.count * 4).fill(1), 4)); }
     const silk = new T.MeshPhysicalMaterial({ color:'#b01225', roughness:.36, metalness:.42, side:T.DoubleSide, anisotropy:.8, anisotropyRotation:0, sheen:.10, sheenRoughness:.4, sheenColor:'#ff8a78', specularIntensity:1, ior:1.7, envMapIntensity:1 });
     const head0 = SPLINE, posi = 'vec3 P0, dU, dV; spline(vec2(uv.x, 1. - uv.y), P0, dU, dV);';
     silk.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); s.vertexShader = head0 + 'varying float vAo; varying vec2 vUvs;\n' + s.vertexShader.replace('#include <beginnormal_vertex>', posi + ` vUvs = uv; vec3 objectNormal = normalize(cross(dV, dU)); vec3 objectTangent = normalize(dU); { vec3 a, b, c, d, t1, t2; float e = .035; vec2 q = vec2(uv.x, 1. - uv.y); spline(clamp(q + vec2(e, 0.), 0., 1.), a, t1, t2); spline(clamp(q - vec2(e, 0.), 0., 1.), b, t1, t2); spline(clamp(q + vec2(0., e), 0., 1.), c, t1, t2); spline(clamp(q - vec2(0., e), 0., 1.), d, t1, t2); vAo = dot((a + b + c + d) * .25 - P0, objectNormal) / .05; }`).replace('#include <begin_vertex>', 'vec3 transformed = P0;');
@@ -316,17 +320,17 @@ items.push({ name:'絹：自分の重さで、すべり落ちる', en:'Slipping 
     const dep = new T.MeshDepthMaterial({ depthPacking:T.RGBADepthPacking, side:T.DoubleSide }); dep.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); s.vertexShader = head0 + s.vertexShader.replace('#include <begin_vertex>', posi + ' vec3 transformed = P0;'); };
     silk.defines = { ...silk.defines, USE_UV:'' }; dep.defines = { ...dep.defines, USE_UV:'' };
     const m = S.add(geo, silk); m.customDepthMaterial = dep; m.frustumCulled = false;
-    S.sim = (dt) => { tm += dt; const u1 = u + dt; if (u < T3 && u1 >= T3){ PIN.forEach(i => cl.m[i] = 1); reset(); } u = mod(u1, LOOP); pinch(); phase(dt); };
-    S.frame = () => { cl.push(); let top = 0; for (let i = 1; i < n * 3; i += 3) top = Math.max(top, cl.p[i]); say(u >= (nar ? 7.55 : 7.3) ? '広げて落とすと、下の形にそう' : u >= T2 ? 'つまんで、持ち上げる' : u < T1 ? 'つるりとした形に、かろうじて乗っている' : top > .62 ? '重いほうへ、すべりはじめる' : '床にたまって、ひだになる'); };
+    S.sim = (dt) => { tm += dt; const u1 = u + dt; if (u < T3 && (u1 >= T3 || (u1 > T2 + .6 && out()))){ PIN.forEach(i => cl.m[i] = 1); reset(); u = T3; } else u = mod(u1, LOOP); pinch(); phase(dt); };
+    S.frame = () => { cl.push(); let top = 0; for (let i = 1; i < n * 3; i += 3) top = Math.max(top, cl.p[i]); say(u >= T3 ? '広げて落とすと、下の形にそう' : u >= T2 ? 'つまんで、持ち上げる' : u < T1 ? 'つるりとした形に、かろうじて乗っている' : top > .62 ? '重いほうへ、すべりはじめる' : '床にたまって、ひだになる'); };
   }, { cam:[.35, 1.25, 5.0], target:[-.02, .545, 0], fov:23, fit:1.05, still:.5, sun:2.3, sunColor:0xfff0df, sunAt:[-4.2, 5.2, 3.4], shadow:2.2, env:.75, orbit:false, cls:'mx-d-material-silk', bg:'#a8988c', label:'青銅の梨にかかった赤い絹が、自分の重さですべり落ち、床にひだを作ってたまる' }),
-  recipe:[['布', '1辺1.84の四角。41×41の点を、縦横は強く（1）、ななめは中くらい（.45）、曲げはごく弱く（.05）結ぶ。点が布どうしで近づきすぎたら離す'], ['すべり', '止まっている時のすべりにくさ .75、すべる時 .02。1.6秒から0.9秒かけて、左手前へ少しだけ押す'], ['絹のつや', '色 #b01225、ざらつき .36、金属らしさ .42、筋の向きのつや（anisotropy）.8。谷は暗い赤にする'], ['光', '左上から大きなやわらかい灯り（窓の大きさ）、右奥にふちを出す細い灯り。影を落とす光は1つ'], ['1周', '10.7秒。1.6秒まで静止、3.1秒までにすべり落ち、6.0秒まで床のひだを見せ、つまんで持ち上げ、7.9秒に広げて落とす'], ['レンズ', '画角23度、台と同じくらいの高さから少し見下ろす（約8度）'], ['色', '布 #b01225、梨 #7a4a24（青銅）、石 #cfc4b6、部屋 #a8988c']],
+  recipe:[['布', '1辺1.84の四角。41×41の点を、縦横は強く（1）、ななめは中くらい（.45）、曲げはごく弱く（.05）結ぶ。点が布どうしで近づきすぎたら離す'], ['すべり', '止まっている時のすべりにくさ .75、すべる時 .02。1.6秒から0.9秒かけて、左手前へ少しだけ押す'], ['絹のつや', '色 #b01225、ざらつき .36、金属らしさ .42（本物の絹は金属ではない。つやを強く見せるための調整の数）、筋の向きのつや（anisotropy）.8。谷は暗い赤にする'], ['光', '左上から大きなやわらかい灯り（窓の大きさ）、右奥にふちを出す細い灯り。影を落とす光は1つ'], ['1周', '約10秒。1.6秒まで静止、3.1秒までにすべり落ち、6.0秒まで床のひだを見せ、つまんで持ち上げる。すそが画面の上へ出きったら、すぐ広げて落とす'], ['レンズ', '画角23度、台と同じくらいの高さから少し見下ろす（約8度）'], ['色', '布 #b01225、梨 #7a4a24（青銅）、石 #cfc4b6、部屋 #a8988c']],
   reduce:'絹が梨にかかり、形がうっすら分かる1枚で止めます。',
   prompt:`three.js で、台の上の青銅の梨にかかった赤い絹が、自分の重さですべり落ちる場面を作ってください。布の動きは、決めた形を並べず、計算で出します。
 ・構図：正面やや上（約8度見下ろす）、画角23度。まん中に背の低い丸い石の台（半径0.5・高さ0.46、角は少し丸い）、その上に高さ約0.85の青銅の梨。床と壁は継ぎ目なくつながった、桃みの灰色（#a8988c）。ほかに物は置かない。
 ・光：左上に、窓くらい大きいやわらかい灯り（少し黄色い白）。右奥に細い灯りを1つ置いて、梨と布のふちを光らせる。影は右へ1つだけ。
-・絹の素材：MeshPhysicalMaterial で、色 #b01225、ざらつき0.36、金属らしさ0.42、anisotropy 0.8（布の横糸の向き）。山には細く強い光、へこんだ所は暗い赤。裏は少しくすませる。平らな所にも、ごく細かいしわを付ける。
-・布の計算：1辺1.84、41×41の点。となりどうし・ななめ・1つ飛ばしを長さで結び、1コマに2回×5周ならす。曲げは弱く（0.05）して、細かいひだを出す。梨・台・床にぶつかり、布どうしも近づきすぎたら離す。描く時は、点をなめらかな曲面でつないで（128×128に分けて）角を見せない。
-・動き（1周10.7秒）：0〜1.6秒 止まっている。1.6秒から急にすべりやすくし、左手前へわずかに押す。はじめはゆっくり、重い側が下がるほど速くなり、3秒ごろ全部落ちる。床ではすべりにくくして、ひだのまま6秒まで止める。6〜7.9秒、布のまん中をつまんで画面の外まで持ち上げる。上から広げて落とし、梨の形にそわせて、はじめに戻る。
+・絹の素材：MeshPhysicalMaterial で、色 #b01225、ざらつき0.36、金属らしさ0.42（見た目の調整）、anisotropy 0.8（布の横糸の向き）。山には細く強い光、へこんだ所は暗い赤。裏は少しくすませる。平らな所にも、ごく細かいしわを付ける。
+・布の計算：1辺1.84、41×41の点。となりどうし・ななめ・1つ飛ばしを長さで結び、1コマに2回×5周ならす。曲げは弱く（0.05）して、細かいひだを出す。梨・台・床にぶつかり、布どうしも近づきすぎたら離す。描く時は、点をなめらかな曲面でつないで（112×112に分けて）角を見せない。
+・動き（1周約10秒）：0〜1.6秒 止まっている。1.6秒から急にすべりやすくし、左手前へわずかに押す。はじめはゆっくり、重い側が下がるほど速くなり、3秒ごろ全部落ちる。床ではすべりにくくして、ひだのまま6秒まで止める。6秒から、布のまん中をつまんで画面の外まで持ち上げる。すそが見えなくなったら、すぐ画面の上のふちから広げて落とし（まん中を高く、角を低くして、波を付ける）、梨の形にそわせて、はじめに戻る。
 ・スマホでは台を画面のまん中に置き、上に文字の場所をあける。動きを減らす設定では、布が梨にかかった1枚で止める。`,
   code:`// 布の計算の中心：点を動かし、糸の長さに戻し、ぶつかった分を押し出す
 for (const p of points){                       // 前の場所との差が、そのまま速さ
@@ -340,7 +344,7 @@ for (let k = 0; k < 5; k++){
 }` });
 /* ---------- ベルベット（毛の向き） ---------- 毛の倒れた向きを絵（uNp）に書きこみ、色は「毛の先を見るか、横腹を見るか」だけで決める */
 items.push({ name:'ベルベット：なでた所だけ、色が変わる', en:'Velvet Nap', h:460, wide:true, tags:['シェーダー', '布', '毛の向き', '重い'],
-  desc:'ベルベットの上を鉄の玉がころがると、通った所に明るい帯と暗い帯が残ります。<b>色はぬっていません</b>。短い毛が倒れた向きだけがちがいます。毛の横腹が見える向きだと光を返して明るく、毛の先をのぞきこむ向きだと暗く沈みます。同じ道を逆にころがると、明るい帯と暗い帯が入れかわります。指やマウスでなでても、あとが残ります。高級な箱の中・宝石・劇場の幕のような、しっとりした場面に向いています。',
+  desc:'無地のベルベットの上を鉄の玉がころがると、通った所だけ色が変わり、明るい帯と暗い帯が残ります。<b>色はぬっていません</b>。短い毛が倒れた向きだけがちがいます。毛の横腹が見える向きだと光を返して明るく、毛の先をのぞきこむ向きだと暗く沈みます。最後にブラシで毛をそろえると、帯は消えて、もとの1色にもどります。指やマウスでなでても、あとが残ります。高級な箱の中・宝石・劇場の幕のような、しっとりした場面に向いています。',
   init:(el) => { const texs = []; const off = MX.shade(el, `uniform sampler2D uH, uNp; uniform mat3 uQ;` + NOISE + TONE + SOFTBOX + `
     const vec2 C0 = vec2(-2.4, -2.6), SZ = vec2(4.8, 4.2); vec2 tu(vec2 q){ return (q - C0) / SZ; } float H(vec2 q){ return texture2D(uH, tu(q)).r; } float hem(vec2 q){ return q.y - (.62 + .28 * q.x + .035 * sin(q.x * 4. + 1.)); }
     const vec3 L = normalize(vec3(-.62, .62, -.50));
@@ -361,7 +365,7 @@ items.push({ name:'ベルベット：なでた所だけ、色が変わる', en:'
       if (cv > 0.){ vec3 q = ro + d * tb, n = normalize(q - uB); vec3 lo = uQ * n; float sc = n3(lo * vec3(60., 9., 60.)) - .5; n = normalize(n + (vec3(n3(lo * 38.), n3(lo * 38. + 9.), n3(lo * 38. + 21.)) - .5) * .010); vec3 r = reflect(d, n), c = vec3(0.); if (r.y < -.02){ vec3 g = q + r * min((q.y - H(q.xz)) / -r.y, 3.); g.y = H(g.xz); c = pile(g, -r, 4.); } else c = room(q, r); c = mix(c, room(q, vec3(r.x, abs(r.y), r.z)), smoothstep(-.12, .02, r.y) * step(r.y, 0.)); float F = .62 + .38 * pow(1. - max(dot(-d, n), 0.), 5.); c *= mix(vec3(.80, .80, .82), vec3(1.), F) * (1. + sc * .10); col = mix(col, c, cv); }
       if (uBr.z > .5){ vec3 cb = vec3(uBr.x, uBr.y, -.06), hb = vec3(.115, .105, .89), m = 1. / d, k = abs(m) * hb, o1 = -m * (ro - cb) - k, o2 = -m * (ro - cb) + k; float tn = max(max(o1.x, o1.y), o1.z), tf = min(min(o2.x, o2.y), o2.z); if (tn < tf && tn > 0. && tn < tc){ vec3 q = ro + d * tn - cb, a = q / hb, n = normalize(sign(a) * pow(abs(a), vec3(14., 10., 40.))); float wd = step(-.02, q.y); vec3 r = reflect(d, n); float g = fb2(vec2(q.x * 26. + q.y * 20., q.z * 2.2)), nl = max(dot(n, L), 0.); vec3 wood = mix(vec3(.20, .075, .028), vec3(.42, .19, .075), g) * (.35 + 1.5 * nl) + room(q + cb, r) * (.03 + .25 * pow(1. - max(dot(-d, n), 0.), 5.)); float br = n2(vec2((q.x + q.z) * 260., q.y * 14.)); vec3 bri = vec3(.10, .075, .050) * (.25 + 1.3 * br) * (.35 + nl) * smoothstep(-.115, .0, q.y); vec3 c = mix(bri, wood, wd); c *= 1. - .6 * smoothstep(.02, .0, abs(q.y + .02)); col = c; } }
       col *= 1. - .28 * dot(u * vec2(.8, 1.), u); o = vec4(tone(col * 1.35), 1.); }`,
-    { cls:'mx-d-material-velvet', bg:'#101a4a', still:7.3, label:'紺色のベルベットの上を、鉄の玉が行ったり来たりしてころがり、通った所の毛が倒れて、明るい帯と暗い帯が残る', uniforms:{ uB:[0, .2, 0], uBr:[0, 9, 0], uR:.17, uNar:0 },
+    { cls:'mx-d-material-velvet', bg:'#101a4a', still:7.3, label:'紺色のベルベットの上を、鉄の玉が行ったり来たりしてころがる。無地だった布に、通った所だけ毛が倒れて、明るい帯と暗い帯が残る', uniforms:{ uB:[0, .2, 0], uBr:[0, 9, 0], uR:.17, uNar:0 },
       setup:(S) => { const { T, U } = S, say = caption(S, '#eef2ff'), nar = S.box.clientWidth < 600; U.uNar.value = nar ? 1 : 0; const X0 = -2.4, Z0 = -2.6, SX = 4.8, SZ = 4.2, R = .17;
         // 布の形：まん中はなだらか、まわりに大きなひだ
         const hem = (x, z) => z - (.62 + .28 * x + .035 * Math.sin(x * 4 + 1)), hf = (x, z) => { const g = (d, w) => Math.exp(-d * d / (w * w)); const wv = .12 * Math.sin(x * 1.3 + 1) + .05 * Math.sin(x * 3.1); let h = .34 * g(z + 1.25 + wv - x * .18, .20) + .22 * g(z + 1.72 + wv * .6 + x * .1, .17) + .30 * g(x - 1.42 - .22 * Math.sin(z * 1.6), .19) * sm(.9, -.6, z * .6) + .20 * g(x - 1.86 - .16 * Math.sin(z * 1.9 + 1), .16) + .26 * g(x + 1.62 + .20 * Math.sin(z * 1.8 + .5), .20) + .16 * g(x + 2.05, .15); h += .035 * noise(x * 1.1, z * 1.1, 3) + .012 * noise(x * 3, z * 3, 8); const e = hem(x, z), ed = Math.exp(-Math.abs(e) * 7); h = Math.max(h + (.030 + .040 * Math.sin(x * 5.2 + 1)) * ed, .004); return lerp(h, -.055, sm(-.022, .016, e)); };
@@ -381,31 +385,31 @@ items.push({ name:'ベルベット：なでた所だけ、色が変わる', en:'
         { let px = null; const f = nar ? 2.0 : 1.75, ro = nar ? [-.05, 2.75, 2.35] : [-.35, 1.85, 2.05], ta = nar ? [-.02, 0, -.10] : [-.02, 0, -.16], W = new T.Vector3(ta[0] - ro[0], ta[1] - ro[1], ta[2] - ro[2]).normalize(), UU = new T.Vector3().crossVectors(W, new T.Vector3(0, 1, 0)).normalize(), VV = new T.Vector3().crossVectors(UU, W); const at = (e) => { const b = S.box.getBoundingClientRect(), a = (e.clientX - b.left - b.width / 2) / b.height, c = -(e.clientY - b.top - b.height / 2) / b.height, d = W.clone().multiplyScalar(f).addScaledVector(UU, a).addScaledVector(VV, c); if (d.y > -.05) return null; let y = .06, x = 0, z = 0; for (let i = 0; i < 5; i++){ const t = (y - ro[1]) / d.y; x = ro[0] + d.x * t; z = ro[2] + d.z * t; y = hf(x, z); } return [x, z]; };
           S.box.style.touchAction = 'pan-y'; S.box.style.cursor = 'grab'; S.box.addEventListener('pointerdown', (e) => { px = at(e); }); S.box.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' && !px) return; const q = at(e); if (!q) return; if (px){ const dx = q[0] - px[0], dz = q[1] - px[1], l = Math.hypot(dx, dz), n = Math.min(60, Math.ceil(l / .03)); if (l > .004){ for (let i = 1; i <= n; i++) comb(px[0] + dx * i / n, px[1] + dz * i / n, dx, dz, .17, .45); drag = tm; px = q; } } else px = q; }); S.box.addEventListener('pointerleave', () => { px = null; }); S.box.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') px = null; }); }
         S.sim = (dt) => { tm += dt; u = mod(u + dt, LOOP); put(dt); sweep(); const v = Math.hypot(vx, vz), by = (hf(P.x, P.z) * 2 + hf(P.x, P.z - .07) + hf(P.x, P.z + .07) + hf(P.x - .06, P.z) + hf(P.x + .06, P.z)) / 6; U.uB.value.set(P.x, by + R - .022, P.z); U.uQ.value.setFromMatrix4(M4.makeRotationFromQuaternion(Q)).transpose(); const on = hem(P.x, P.z) < 0; say(tm - drag < 1.5 ? 'なでた向きに、毛が倒れる' : u > T2 && u < T3 - .3 ? 'ブラシでならすと、もとの1色' : u >= T3 - .3 || u < .9 || (u < 2 && !on) ? '毛がそろった、無地の布' : !on ? '色は同じで、毛の向きがちがう' : vz < 0 ? '奥へころがると、明るい帯' : '手前へもどると、暗い帯'); }; } }); return () => { texs.forEach(t => t.dispose()); off(); }; },
-  recipe:[['毛の向き', '384×336の絵に、1点ごとに「毛の倒れた向き」だけを書く。色は書かない'], ['なでる', '玉が進むと、幅 .26 の中の毛を進む向きへ倒す。ふちの毛は少し外へ逃がす'], ['明るさ', '毛と視線の角度で決める。横腹が見えるほど明るい（1.6〜4乗でかたく）。布の色は #03071e〜#8ab4f0 の間で動く'], ['ざらつき', '毛先のむらを2段（細かい粒と、手のひら大のまだら）で入れ、向きも少しばらつかせる'], ['玉', '半径 .17 の鉄。1秒に約1（布の横幅の4分の1）進む。布に .02 だけ沈め、接する所を暗くする'], ['1周', '20秒。5本の帯を8.8秒でころがり、1.2秒止まり、同じ道を逆にもどる'], ['光', '左の奥、高さ約38度の窓ひとつ。玉には、窓と、右の細い灯りが映る']],
-  reduce:'帯が何本か残った布の上で、玉が止まった1枚になります。',
-  prompt:`three.js の1枚の面とシェーダー（点ごとに色を計算する小さなプログラム）で、紺色のベルベットの上を鉄の玉がころがり、あとが帯になって残る場面を作ってください。色はぬらず、毛の倒れた向きだけで明るさを変えます。
-・構図：布が画面いっぱい。まん中はなだらかで、奥と左右に大きなやわらかいひだ。カメラは手前の上から約40度見下ろす（縦の画角約32度）。
-・毛の向き：布の上の絵（384×336）に、1点ごとの倒れた向きを保存する。はじめは手前の右向き。玉が通った所（幅0.26）は、玉の進む向きに変える。ふちは少し外へ広がる。
-・布の色：点ごとに、毛の向き f と視線 v の角度を調べる。1−(f・v)² が大きい（毛の横腹が見える）ほど明るい水色 #8ab4f0、小さい（毛の先が見える）ほど暗い紺 #03071e。ひだの曲がり角はふちが明るく光る。毛先の細かい粒と、うすいまだらを足す。
+  recipe:[['毛の向き', '384×336の絵に、1点ごとに「毛の倒れた向き」だけを書く。色は書かない'], ['なでる', '玉が進むと、幅 .27 の中の毛を進む向きへ倒す。ふちは毛の束ごとに乱して、線でぬった形に見せない'], ['明るさ', '毛と視線の角度で決める。横腹が見えるほど明るい（1.6〜4乗でかたく）。もとの青は1色だけで、暗い所は .065倍、明るい所は1.18倍。色合いは変えない'], ['ざらつき', '毛先のむらを2段（細かい粒と、手のひら大のまだら）で入れ、向きも少しばらつかせる'], ['玉', '半径 .17 の鉄。布に .02 だけ沈め、接する所を暗くする'], ['布の形', '手前に、厚みのあるふちを見せて木の机に置く。奥と左右は大きなひだ'], ['1周', '13.4秒。無地から始め、玉が8.6秒までに帯を4本かく。9.9〜12.5秒に、木のブラシが左から右へ毛をそろえて無地にもどす'], ['光', '左の奥、高さ約38度の窓ひとつ。玉には、2枚に分かれた窓と、机と布が映る']],
+  reduce:'明るい帯と暗い帯がならんで残った1枚で止めます。',
+  prompt:`three.js の1枚の面とシェーダー（点ごとに色を計算する小さなプログラム）で、無地の青いベルベットの上を鉄の玉がころがり、通った所だけ色が変わる場面を作ってください。色はぬらず、毛の倒れた向きだけで明るさを変えます。
+・構図：木の机に広げた布。手前には、ゆるく波打つ布のふちと机が見える（布だと分かるように）。まん中はなだらかで、奥と左右に大きなやわらかいひだ。カメラは手前の上から約40度見下ろす（縦の画角約32度）。
+・毛の向き：布の上の絵（384×336）に、1点ごとの倒れた向きを保存する。はじめは全部を同じ横向きにそろえ、無地に見せる。玉が通った所（幅0.27）は、玉の進む向きに変える。帯のふちは、毛の束ごとに少し乱す。
+・布の色：点ごとに、毛の向き f と視線 v の角度を調べる。1−(f・v)² が大きい（毛の横腹が見える）ほど明るく、小さい（毛の先が見える）ほど暗くする。もとの青は1色だけにして、明るさだけを変える（水色や別の色を混ぜない）。ひだの曲がり角はふちが明るく光る。毛先の細かい粒と、うすいまだらを足す。
 ・玉：半径0.17の、みがいた鉄。ごく細かいすり傷を付け、玉と一緒に回す。下半分には布の帯が、上半分には暗い部屋と左の窓が映る。玉の下は暗い影。
 ・光：左の奥、高さ約38度の大きな窓を1つ。影は右手前へ、やわらかく。
-・動き（1周20秒）：玉が、奥と手前を行き来しながら、となりへ5本の帯をかく（8.8秒、出だしと終わりはゆっくり）。1.2秒止まって、同じ道を逆にたどる。帯の明暗が入れかわるので、あとを消す場面はいらない。
+・動き（1周13.4秒）：はじめは無地。手前の机から玉がころがりこみ、奥へ行くと明るい帯、手前へもどると暗い帯を残す。となりへ少しずつずれて、8.6秒までに4本。玉は手前へ出ていく。約1秒見せてから、9.9〜12.5秒に木のブラシが左から右へ通り、毛をそろえて無地にもどす。
 ・指やマウスでなでると、その向きに毛が倒れる。
-・スマホでは帯を3本にして、もう少し上から見る。動きを減らす設定では、帯が残った1枚で止める。`,
+・スマホでは帯の間かくをつめて、4本とも画面に入れる。動きを減らす設定では、帯が残った1枚で止める。`,
   code:`// 色は、毛の倒れた向きだけで決まる
 vec2 lean = texture2D(nap, uv).xy * 2. - 1.;           // 保存しておいた、毛の向き
 vec3 f = normalize(normal + vec3(lean.x, 0., lean.y));  // 毛が立っている向き
 float side = 1. - pow(dot(f, view), 2.);                // 1＝横腹が見える、0＝毛先をのぞく
-vec3 color = deep + mid * side * light + tip * pow(side, 4.) * light;
+vec3 color = blue * (.065 + .33 * side * light + 1.18 * pow(side, 4.) * light);   // 青は1色だけ
 
 // 玉が通った所の毛を、進む向きへ倒す（JavaScript）
-for (const p of pointsUnder(ball, .128)){
+for (const p of pointsUnder(ball, .134)){
   p.lean.x += (dir.x - p.lean.x) * .5;
   p.lean.z += (dir.z - p.lean.z) * .5;
 }` });
 /* ---------- 湖の氷（中を走るひび） ---------- 目の高さ .42。氷の中を、浅い所から深い所へ層に分けて調べる */
 items.push({ name:'湖の氷：ひびが、奥からこちらへ走る', en:'Cracking Lake Ice', h:460, wide:true, tags:['シェーダー', '氷', '透ける奥行き', 'ためて放す'],
-  desc:'透きとおった湖の氷に、奥から3回、ひびが走ってきます。1回ごとに<b>足もとへ近づく</b>ので、音がなくても身がまえます。ひびは表面の線ではなく、氷の中へ立つ白いうすい面です。面の下のほうほど青緑に沈むので、氷の厚さが伝わります。氷を押すと、そこから星の形に割れます。冬の旅や自然の案内、緊張が高まる場面の切り替えに向いています。',
+  desc:'透きとおった湖の氷に、奥から3回、ひびが走ってきます。1回ごとに<b>足もとへ近づく</b>ので、音がなくても身がまえます。ひびは表面の線ではなく、氷の中へななめに入る、白いうすい面です。面の下のほうほど青緑に沈むので、氷の厚さが伝わります。氷を押すと、そこから星の形に割れます。冬の旅や自然の案内、緊張が高まる場面の切り替えに向いています。',
   init:(el) => { let tex = null; const off = MX.shade(el, `uniform sampler2D uTx;` + NOISE + TONE + `
     vec2 toUv(vec2 q){ float d = max(-q.y, .05); return vec2(q.x / (1.1 + d * .95) * .5 + .5, log(d / .30) / log(16. / .30)); }
     float ridgeM(float x, float s){ return n2(vec2(x * 2.1 + s, s)) * .55 + n2(vec2(x * 5.3 + s, s * 2.)) * .28 + n2(vec2(x * 13. + s, 3.)) * .12; }
@@ -452,21 +456,21 @@ items.push({ name:'湖の氷：ひびが、奥からこちらへ走る', en:'Cra
         S.box.style.cursor = 'pointer'; S.box.addEventListener('pointerdown', (e) => { if (e.target.closest('button') || u > 8.6) return; const b = S.box.getBoundingClientRect(), H = b.height, ux = (e.clientX - b.left - b.width / 2) / H, uy = -(e.clientY - b.top - H / 2) / H, f = U.uNar.value ? 1.25 : 1.12, pt = U.uNar.value ? -.30 : -.27, l = Math.hypot(pt, 1), wy = pt / l, wz = -1 / l, dy = wy * f + -wz * uy, dz = wz * f + wy * uy, dx = ux; if (dy > -.03) return; const t = -.42 / dy, x = dx * t, z = dz * t; if (z < -9) return; const R = rng(seed++), a0 = R() * TAU, n = 7; for (let i = 0; i < n; i++) run(buf, R, x, z, a0 + i / n * TAU + (R() - .5) * .5, (.5 + R() * .9) * Math.min(2.2, .5 - z * .4), u + .02, 9, .7, 1); tex.needsUpdate = true; dirty = true; hit = tm; jv -= .10; });
         S.sim = (dt) => { tm += dt; const u1 = u + dt; for (const b of BURST) if (u < b && u1 >= b) jv -= b < 3 ? .10 : .16; if (u < 10.3 && u1 >= 10.3 && dirty){ buf.set(base); tex.needsUpdate = true; dirty = false; } u = mod(u1, LOOP); jv += (-jolt * 900 - jv * 16) * dt; jolt += jv * dt; U.uJolt.value = jolt; U.uCr.value = u < 10.3 ? u : .1; U.uFd.value = u < 10.3 ? 1 - sm(8.9, 10.2, u) : 1; U.uSnow.value = sm(8.0, 9.3, u) * (1 - sm(10.0, 11.6, u));
           say(U.uSnow.value > .3 ? '地ふぶきのあとに、新しい氷' : tm - hit < 2 ? '押した所から、星の形に割れる' : u < 1 || u > 10.5 ? '静かな湖。氷は透けている' : u < 5 ? '奥から、ひびが一気に走る' : 'ひびは、深くまで続く白い面'); }; } }); return () => { if (tex) tex.dispose(); off(); }; },
-  recipe:[['走り方', '1.0秒・2.3秒・3.5秒に、毎秒22・16・11の速さで一気に進んで止まる。4.2秒と4.6秒に横へ枝分かれ。間の1秒は何も動かさない'], ['氷の中', '1つの点につき、浅い所から深い所（.62）まで34段を調べる。視線は表面で曲げる（屈折率1.31）'], ['色の沈み方', '深さで赤 1.7・緑 .34・青 .30 の割合で光を減らす。白い面が、深い所では青緑になる'], ['ひびの面', '白（少し水色）。にごりはすじ状のむらで変え、下のほうほどうすくする。表面には細い線'], ['光', '正面右奥の低い太陽（高さ約5度）。空は橙から青へ。氷に映る量は、遠くほど多い'], ['ゆれ', '割れるたびに、目の高さ .42 を .003〜.005 だけ沈めて、すぐ戻す'], ['1周', '12秒。5秒から8秒まで見せ、地ふぶきで画面をおおって、割れていない氷に戻す']],
+  recipe:[['走り方', '1.0秒・2.3秒・3.5秒に、毎秒22・16・11の速さで一気に進んで止まる。4.2秒と4.6秒に横へ枝分かれ。間の1秒は何も動かさない'], ['氷の中', '1つの点につき、浅い所から深い所（.62）まで34段を調べる。視線は表面で曲げる（屈折率1.31）。調べる深さを点ごとに少しずらし、段のしまを消す'], ['泡', '平たい泡を6つの深さに置く。大きさ・つぶれ方・傾き・間かくを全部ばらばらにし、ふちだけを明るくする'], ['色の沈み方', '深さで赤 1.7・緑 .34・青 .30 の割合で光を減らす。白い面が、深い所では青緑になる'], ['ひびの面', '白（少し水色）。にごりはすじ状のむらで変え、下のほうほどうすくする。表面の線は細くし、ななめ下へ沈む面を主役にする'], ['光', '正面右奥の低い太陽（高さ約5度）。空は橙から青へ。氷に映る量は、遠くほど多い'], ['ゆれ', '割れるたびに、目の高さ .42 を .003〜.005 だけ沈めて、すぐ戻す'], ['1周', '12秒。5秒から8秒まで見せ、切れ目のある地ふぶきが流れる間に、ひびをうすくして、割れていない氷に戻す']],
   reduce:'ひびが足もとまで届いて、面の奥行きが見える1枚で止めます。',
   prompt:`three.js の1枚の面とシェーダー（点ごとに色を計算する小さなプログラム）で、凍った湖にひびが走る場面を作ってください。写真のような夕方の光にします。
 ・カメラ：氷の上0.42の低い位置から、15度ほど下を見る広い画角（縦約48度）。地平線は画面の上から5分の1。遠くに低い山を2重に置く。
 ・光と空：太陽は正面の右奥、高さ約5度。空は地平線が淡い橙、上がくすんだ青。氷には空と太陽を映し、足もとほど映りこみを減らして中が見えるようにする。
-・氷：透きとおった濃い青緑（#02141e〜#06555f）。視線を屈折率1.31で曲げ、深さ0.62まで34段に分けて調べる。深いほど赤い光から先に消す。中に、平たい白い泡が5段に重なった柱を、まばらに置く。表面にはごく細い傷。
-・ひび：先に、ひびの道すじを折れ線で作る（少しずつ向きを変え、10〜20％の割合で枝を出す）。1024×1024の絵に「線までの距離・届く時刻・深さ」を書きこむ。シェーダーでは、その線の真下へ続く、白いうすい面として描く。面はすじ状にむらのある白で、下へ行くほどうすく青緑になる。ふちはまっすぐにせず、細かくゆらす。
-・動き（1周12秒）：1秒まで静か。1.0秒に奥から手前へ走って止まる、2.3秒に続きがさらに近くまで、3.5秒に足もとを通りぬける。4.2秒に右、4.6秒に左へ枝分かれ。走る時間は毎回0.4秒以下、間は動かさない。割れた瞬間だけカメラを小さく沈める。8秒まで見せ、8.2秒から右へ流れる地ふぶきでおおい、11.7秒に割れていない氷へ戻す。
+・氷：透きとおった濃い青緑（#02141e〜#06555f）。視線を屈折率1.31で曲げ、深さ0.62まで34段に分けて調べる。深いほど赤い光から先に消す。中に、平たい白い泡を6つの深さにまばらに置く。大きさ・つぶれ方・傾き・間かくは不ぞろいにし、ふちだけを明るくする。表面にはごく細い傷。
+・ひび：先に、ひびの道すじを折れ線で作る（少しずつ向きを変え、10〜20％の割合で枝を出す）。1024×1024の絵に「線までの距離・届く時刻・深さ」を書きこむ。シェーダーでは、その線からななめ下へ入っていく、白いうすい面として描く（傾きは場所ごとに変える）。面はすじ状にむらのある白で、下へ行くほどうすく青緑になる。ふちはまっすぐにせず、細かくゆらす。
+・動き（1周12秒）：1秒まで静か。1.0秒に奥から手前へ走って止まる、2.3秒に続きがさらに近くまで、3.5秒に足もとを通りぬける。4.2秒に右、4.6秒に左へ枝分かれ。走る時間は毎回0.4秒以下、間は動かさない。割れた瞬間だけカメラを小さく沈める。8秒から右へ流れる地ふぶきを出す（粒・濃淡・切れ目を付け、画面を1色でうめない）。その間、8.9〜10.2秒でひびをうすくし、11.6秒に割れていない氷へ戻す。
 ・押した所から、7本のひびが星の形に広がるようにする。
 ・スマホでは手前のひびがまん中に来るようにする。動きを減らす設定では、ひびが全部入った1枚で止める。`,
   code:`// 氷の中を、浅い所から深い所へ調べて、ひびの面を重ねる
 vec3 r = refract(ray, normal, 1. / 1.31);        // 氷に入ると、視線が曲がる
 for (int i = 0; i < 34; i++){
   float k = (float(i) + .5) / 34., z = .62 * k * k;   // 浅い所ほど細かく
-  vec2 s = q + r.xz / -r.y * z;                  // その深さで見ている場所
+  vec2 s = q + (r.xz / -r.y + slant) * z;        // その深さで見ている場所。slant＝面のかたむき
   vec4 c = texture2D(cracks, toUv(s));           // 距離・届く時刻・深さ
   float on = smoothstep(0., .05, time - c.g * 12.);   // ひびが届いた所だけ
   float a = sheet(c.r) * on * streaks(s, z) * fade(z, c.b);
@@ -475,7 +479,7 @@ for (int i = 0; i < 34; i++){
 }` });
 /* ---------- 吹きガラス ---------- 竿は x 軸。ガラスは竿の先から −x へ。断面（位置と半径）を毎コマ作り、頂点シェーダーで回す */
 items.push({ name:'吹きガラス：ひと息ずつふくらみ、冷えて透きとおる', en:'Glassblowing', h:480, wide:true, tags:['3D', 'ガラス', '熱', 'なめらか'],
-  desc:'竿の先のあついガラスに息を入れると、ひと息ごとにふくらみます。回しているあいだは丸く、<b>手を止めると重さでたれ</b>、また回すとまん中へもどります。はじめは自分で光るので黄色く見え、冷えるにつれて赤くなり、最後は光らなくなって、うしろのレンガが透けて見えます。形・やわらかさ・色が、温度ひとつにつながっているのが見どころです。工房や手仕事の紹介、「だんだん完成する」場面に向いています。',
+  desc:'竿の先のあついガラスに息を入れると、ひと息ごとにふくらみます。回しているあいだは丸く、<b>手を止めると重さでたれ</b>、また回すとまん中へもどります。はじめは自分で光るので黄色く見え、冷えるにつれて赤くなり、最後は光らなくなって、うしろのレンガや窓がゆがんで透けて見えます。形・やわらかさ・色が、温度ひとつにつながっているのが見どころです。工房や手仕事の紹介、「だんだん完成する」場面に向いています。',
   init:(el) => MX.view3(el, (S) => {
     const { T, w, cam, scene } = S, nar = w < 600, say = caption(S, '#ffe9d2'); if (nar){ cam.position.set(-.30, .42, 4.1); cam.lookAt(-.30, .20, 0); }
     lampRoom(S, '#0c0a0a', [[-5, 1.2, -4, 2.4, 2.4, '#ff8a38', 9], [-3.6, 4, 4, 1.3, 4.4, '#dfe9ff', 5], [5, 3, 2, .8, 4, '#cfdcff', 5], [0, 5, 0, 6, 2, '#b9c8e0', 1.4]]);
@@ -520,26 +524,26 @@ items.push({ name:'吹きガラス：ひと息ずつふくらみ、冷えて透�
     S.sim(0); const col = new T.Color(); S.frame = () => { UT.value = tm; const h = Bt.g.visible ? Math.max(heat, inv(12.4, 13.4, u)) : heat; const src = Bt.g.visible ? Bt : A; lamp.position.set(src.g.position.x - .5, src.g.position.y + .05, .75); lamp.intensity = 16 * h * h + 1.2; tmp.set(src.g.position.x - .5, src.g.position.y, src.g.position.z).project(cam); UG.value.set(tmp.x * S.asp, tmp.y, h * h); const r = S.G.r, tmm = r.toneMapping; r.toneMapping = T.NoToneMapping; const v = [A.gl.visible, Bt.gl.visible]; A.gl.visible = Bt.gl.visible = false; r.setScissorTest(false); r.setRenderTarget(bg); r.clear(); URAW.value = 1; r.render(scene, cam); URAW.value = 0; r.setRenderTarget(null); r.toneMapping = tmm; A.gl.visible = Bt.gl.visible = true;
       say(u > 12.5 ? '入れかわりに、つぎのあつい玉' : A.slow > .5 && A.sg[0] < -.07 ? '手を止めると、重さでたれる' : A.bl > .02 ? 'ひと息で、ふくらむ' : u < 2.2 ? '回しつづけて、丸さをたもつ' : heat < .22 ? '冷えると、透きとおる' : Math.hypot(...A.sg) > .06 ? '回すと、まん中へもどる' : '赤くなるほど、かたくなっていく'); };
   }, { cam:[-.30, .34, 5.2], target:[-.05, .04, 0], fov:25, still:11.6, sun:2.2, sunColor:0xcfdcff, sunAt:[-3, 4, 4], shadow:0, env:.9, orbit:false, cls:'mx-d-material-glass', bg:'#120c0a', label:'暗い工房で、竿の先の赤いガラスが、息でふくらみ、回りながら冷えて、透明な玉になる' }),
-  recipe:[['形', '竿の先からの断面を40点で作り、毎コマ回して立体にする。半径 .24 → .56、長さ .60 → 1.24'], ['息', '2.2秒・3.9秒・7.2秒から、約1秒ずつ3回。ふくらむ量は 30・34・36％'], ['たれ', '5.1〜6.1秒だけ回転を止める。やわらかいほど早くたれる。回しはじめると、1秒で約5分の1までもどる'], ['温度', '1 から 0 へ、3.0〜11.2秒で下げる。光・色・やわらかさ・透け方を、全部この1つの数から決める'], ['あつい時の色', '黄 → だいだい → 赤。ふくらんだ後は、ふちほど厚く見えるので明るい'], ['冷えた時', 'ふちだけ青緑をおび、うしろの景色をゆがめて見せる。窓の映りこみを、表と裏の2回入れる'], ['1周', '14秒。12.2秒から、できた玉が右へ出ていき、次のあつい玉が下から入る']],
+  recipe:[['形', '竿の先からの断面を40点で作り、毎コマ回して立体にする。半径 .24 → .56、長さ .60 → 1.24'], ['息', '2.2秒・3.9秒・7.2秒から、約1秒ずつ3回。ふくらむ量は 30・34・36％'], ['たれ', '4.95〜6.1秒だけ回転を止める。やわらかいほど早くたれる。回しはじめると、1秒で約5分の1までもどる'], ['温度', '1 から 0 へ、3.0〜11.2秒で下げる。光・色・やわらかさ・透け方を、全部この1つの数から決める'], ['あつい時の色', '黄 → だいだい → 赤。ふくらんだ後は、ふちほど厚く見えるので明るい'], ['あつい時の見え方', 'あついガラスも、透きとおったまま。自分の光が強いので、奥が見えにくいだけ'], ['冷えた時', '厚い所（口もとと先）だけ青緑をおび、うしろの景色を大きくゆがめる。桟のある窓の映りこみを、表と裏の2回入れる'], ['1周', '14秒。12.2秒から、できた玉が右へ出ていき、次のあつい玉が下から入る']],
   reduce:'冷えて透きとおった玉と、うしろの炉が見える1枚で止めます。',
   prompt:`three.js で、暗い工房で竿の先のガラスを吹く場面を作ってください。
 ・構図：横長の画面。左の奥に、丸い炉の口（だいだい色に光る）。右の奥に、夕方の青い窓。壁はピントの外れたレンガで、炉のまわりだけ赤く照らされる。右から鉄の竿が水平に入り、先のガラスが画面のまん中に来る。竿は細い台で支える。画角25度、ほぼ真横から。
-・ガラスの形：竿の先からの断面（位置と半径の40点）を毎コマ作り、頂点シェーダーで1周回して立体にする。細いくびれ → いちばん太い所 → 丸い先。
+・ガラスの形：竿の先からの断面（位置と半径の40点）を毎コマ作り、頂点シェーダーで1周回して立体にする。竿をつつむ口もと → 細いくびれ → いちばん太い所 → 丸い先。壁の厚みは、口もとと先を厚く、まん中をうすくする。
 ・温度を1から0へ下げる1つの数を作り、次を全部そこから決める。
 　光：1で黄、0.5でだいだい、0.2で暗い赤、0で光らない。
-　透け方：あついほど不透明。冷えると、うしろの絵を少しゆがめて見せる。ふちだけ青緑。
+　透け方：あついほど自分の光で明るく見え、奥が見えにくい。冷えて光が消えると、うしろの絵がゆがんで見える。厚い所ほど大きくゆがみ、青緑をおびる。
 　やわらかさ：あついほど、早くたれる。
-・映りこみ：左手前の窓（細い四角）と、上の広いやわらかい灯り、右の細い灯り。表の面と裏の面で2回映す。
+・映りこみ：左手前の窓（桟で分かれた、たてに長い四角）と、上の広いやわらかい灯り、右の細い灯り。表の面と裏の面で2回映す。
 ・あつい間は、ガラスのまわりの壁と竿も、だいだい色に照らす。
-・動き（1周14秒）：竿は1.5秒で1回転しつづける。2.2秒と3.9秒に、約1秒かけて息を入れてふくらませる。5.1〜6.1秒は回転を止め、下へたれさせる。また回すと、ゆれながらまん中へもどる。7.2秒に3回目の息で大きくする。11.2秒までに冷えて透明になり、1秒見せる。12.2秒から右上へ出ていき、同時に次のあつい玉が左下から入る。
-・スマホではガラスをまん中に置き、炉を左下に残す。動きを減らす設定では、冷えて透明になった1枚で止める。`,
+・動き（1周14秒）：竿は1.5秒で1回転しつづける。2.2秒と3.9秒に、約1秒かけて息を入れてふくらませる。4.95〜6.1秒は回転を止め、下へたれさせる。また回すと、ゆれながらまん中へもどる。7.2秒に3回目の息で大きくする。11.2秒までに冷えて透明になり、1秒見せる。12.2秒から右上へ出ていき、同時に次のあつい玉が左下から入る。
+・スマホでは、奥の壁の炉を左上、窓を右上に小さく置き、手前のガラスと竿の台を画面に残す。動きを減らす設定では、冷えて透明になった1枚で止める。`,
   code:`// 光・色・透け方・やわらかさを、全部「温度」から決める
 const heat = 1 - smoothstep(3.0, 11.2, time);          // 1＝あつい、0＝冷えた
 const soft = Math.pow(heat, 1.6);
 
 // たれ：竿と一緒に回しながら、下へ引かれ、まん中へもどる（JavaScript）
 [sag.y, sag.z] = rotate(sag.y, sag.z, spin * dt);
-sag.y -= .62 * soft * dt * (stopped ? 1 : .06);
+sag.y -= .74 * soft * dt * (stopped ? 1 : .06);
 const back = Math.exp(-dt * (stopped ? .1 : 1.5));
 sag.y *= back; sag.z *= back;
 
@@ -581,17 +585,17 @@ items.push({ name:'うわぐすり：溶けて流れ、しずくのまま固ま�
       const m = sm(.9, 2.3, age), h = sm(.5, 1.7, age) * (1 - sm(4.6, 7.2, age)); p.U.uM.value = m; p.U.uHot.value = h * .62; p.m.clearcoat = m * (1 - .8 * Math.min(1, h * 1.2)); p.D.forEach((d, i) => { const t = Math.max(0, age - 1.7 - d.d), e = 1 - Math.exp(-t * d.k * .85), len = (.84 - d.y) * (1 - Math.pow(1 - e, 1.6)); p.U.uD.value[i].set(d.x, .84 - .02 - len, d.r * (.7 + .3 * sm(0, .15, len)), d.s); }); return m; };
     S.sim = (dt) => { u += dt; if (u >= LOOP){ u -= LOOP; n++; } mv = ease.inOutCubic(inv(MV, LOOP, u)); };
     S.frame = (dt, t) => { pots.forEach((p, i) => { const k = i - 1, id = n + k, s = k - mv, x = s * SP, z = -(nar ? 1.50 : .34) * (Math.sqrt(s * s + .12) - .346); p.mesh.position.set(x, 0, z); p.b.position.set(x, -.035, z); p.mesh.rotation.y = id * 1.3 + .10 * (u + (0 - k) * LOOP); set(p, id, k < 0 ? 99 : k > 0 ? -1 : u); }); const c = pots[1]; hot = c.U.uHot.value; glow.intensity = 9 * hot * hot; { const k = 1 - .58 * hot; lights.forEach(([l, i]) => { l.intensity = i * k; }); scene.environmentIntensity = E0 * k; } let v = 0; c.D.forEach((d) => { const tt = u - 1.7 - d.d; if (tt > 0) v = Math.max(v, Math.exp(-tt * d.k * .85)); }); say(mv > .02 ? 'となりは、まだ焼く前のうつわ' : c.U.uM.value < .08 ? 'はじめ、うわぐすりは白い粉' : c.U.uM.value < .9 ? '熱でとけて、つやが出る' : v > .10 ? '厚い所から、すじになって流れる' : hot > .12 ? '流れが、ゆっくり止まる' : '冷えると、しずくの形のまま固まる'); };
-  }, { cam:[0, 1.12, 5.6], target:[0, .575, 0], fov:20.5, still:7.4, sun:2.2, sunColor:0xfff2dc, sunAt:[-3.6, 5.0, 4.2], shadow:3.2, env:.8, orbit:false, cls:'mx-d-material-glaze', bg:'#d39a2c', label:'板に並んだ黒茶のつぼ。白いうわぐすりが熱で溶け、すじになって流れ、しずくの形で止まる' }),
-  recipe:[['すじの形', '1つのつぼに13本。太さ .026〜.052、長さはばらばら。となりどうしが溶け合うように、角を丸めてつなぐ（丸みの幅 .055）'], ['厚み', 'ふちからの深さで決める。いちばん厚い所で .024。ふちは円の形に丸く盛り上げる'], ['流れ方', '1.7〜2.8秒に1本ずつ動きだす。はじめ速く、だんだんゆっくり（残りの長さが、1秒でおよそ半分になる）'], ['手ざわり', 'ざらつきを .95（粉）から .10（溶けたガラス）へ、0.9〜2.3秒で変える。上に透明なつやの層を足す'], ['色', '厚い所は乳白 #e6e2d5、中くらいは青みの灰、うすいふちは赤茶。土は #7c5a40 から、溶けて黒茶へ'], ['熱', '0.5〜1.7秒で赤く光り、4.6〜7.2秒で冷める。光っている間は、まわりの光を7割に落とす'], ['1周', '9.4秒。7.7秒から、板ごと1つ分（1.52）左へ送る']],
+  }, { cam:[0, 1.12, 5.6], target:[0, .575, 0], fov:20.5, still:7.4, sun:2.2, sunColor:0xfff2dc, sunAt:[-3.6, 5.0, 4.2], shadow:3.2, env:.8, orbit:false, cls:'mx-d-material-glaze', bg:'#d39a2c', label:'丸い棚板に並んだ黒茶のつぼ。白いうわぐすりが熱で溶け、すじになって流れ、しずくの形で止まる' }),
+  recipe:[['すじの形', '1つのつぼに13本。太さ .026〜.052、長さはばらばら。となりどうしが溶け合うように、角を丸めてつなぐ（丸みの幅 .055）'], ['厚み', 'ふちからの深さで決める。いちばん厚い所で .024。ふちは円の形に丸く盛り上げる'], ['流れ方', '1.7〜2.8秒に1本ずつ動きだす。はじめ速く、だんだんゆっくり（残りの長さが、1秒でおよそ半分になる）'], ['手ざわり', 'ざらつきを .95（粉）から .10（溶けたガラス）へ、0.9〜2.3秒で変える。上に透明なつやの層を足す'], ['色', '厚さで変える。うすい口のふちは茶、そこから青、淡い青、いちばん厚いしずくは乳白。土は #7c5a40 から、溶けて黒茶へ'], ['濁り', 'つやの面より少し奥（.030）に、すじとまだらの絵を置く。見る向きで少しずれるので、ガラスの中に見える'], ['熱', '0.5〜1.7秒で赤く光り、4.6〜7.2秒で冷める。光っている間は、まわりの光を約4割に落とし、つぼの光が棚板ととなりを照らす'], ['1周', '9.4秒。7.7秒から、つぼの列を1つ分（1.40）左へ送る']],
   reduce:'流れたしずくが固まったつぼと、焼く前のつぼが並んだ1枚で止めます。',
   prompt:`three.js で、つぼにかけたうわぐすりが、熱で溶けて流れ、しずくの形で固まる場面を作ってください。
-・構図：からし色（#d39a2c）の、床と壁がつながった背景。灰色の石の板の上に、高さ1.2の肩の張ったつぼを1.52の間かくで並べる。正面、少し上から見て、画角20.5度。左は焼けたつぼ、まん中が主役、右は焼く前のつぼ。
+・構図：からし色（#d39a2c）の、床と壁がつながった背景。それぞれ丸い棚板にのせた、高さ1.2の肩の張ったつぼを1.40の間かくで並べる。両どなりは少し奥へ下げる。正面、少し上から見て、画角20.5度。左は焼けたつぼ、まん中が主役、右は焼く前のつぼ。
 ・つぼの形：足もと半径0.21、肩0.43、首0.16、口0.20。断面の線を回して作る。
 ・光：左の前に、窓くらいのやわらかい灯り。右に細く強い灯り。つやのある所に、この2つがはっきり映るようにする。影は右の奥へ1つ。
 ・うわぐすりの形：つぼの表面を広げた平面で考える。肩より上は全部おおい、そこから13本のすじを下へのばす。すじは途中が細く、先が丸いしずく。となりとは、なめらかにつながる。厚さは最大0.024で、ふちを丸く盛り上げ、面の向きもその形に合わせて変える。
-・素材の変化：焼く前は、土が赤茶でざらざら、うわぐすりは白っぽい粉（ざらつき0.95）。溶けると、土は黒茶のつや、うわぐすりは厚い所が乳白、うすいふちが青みの灰と赤茶（ざらつき0.10、透明なつやの層を重ねる）。口のふちはうすくなって茶色が出る。足もとの0.05は土のまま残す。
-・動き（1周9.4秒）：0.5秒からまん中のつぼが赤く光りはじめ、まわりは少し暗くなる。0.9〜2.3秒で粉が溶けてつやが出る。1.7秒から、すじが1本ずつ時間をずらして流れだす。はじめ速く、だんだんゆっくりになり、足もとの手前で止まる。4.6〜7.2秒で冷めて、色がはっきりする。7.7秒から板を左へ1つ分送り、次のつぼをまん中へ。
-・スマホではまん中のつぼを大きく写す。動きを減らす設定では、固まったつぼと焼く前のつぼが並んだ1枚で止める。`,
+・素材の変化：焼く前は、土が赤茶でざらざら、うわぐすりは白っぽい粉（ざらつき0.95）。溶けると、土は黒茶のつや、うわぐすりは厚さで色が変わり、うすい所から茶→青→淡い青→乳白になる（ざらつき0.10、透明なつやの層を重ねる）。口のふちはうすくなって茶色が出る。足もとは土のまま残す。つやの面の少し奥に、すじとまだらの濁りを置き、白い砂糖がけに見せない。
+・動き（1周9.4秒）：0.5秒からまん中のつぼがだいだい色に光りはじめ、まわりは暗くなり、つぼの光が両どなりを照らす。0.9〜2.3秒で粉が溶けてつやが出る。1.7秒から、すじが1本ずつ時間をずらして流れだす。はじめ速く、だんだんゆっくりになり、足もとの手前で止まる。4.6〜7.2秒で冷めて、色がはっきりする。7.7秒からつぼの列を左へ1つ分送り、次のつぼをまん中へ。
+・スマホでは、となりのつぼを大きく奥へ下げ、少し上から見て、3つとも画面に入れる。動きを減らす設定では、固まったつぼと焼く前のつぼが並んだ1枚で止める。`,
   code:`// うわぐすりの厚さ：ふちからどれだけ内側か、で決める
 float field(vec2 q){                       // q：つぼの表面を広げた平面（横、高さ）
   float a = q.y - edge(q.x);               // 肩より上は、全部おおう
@@ -609,7 +613,7 @@ float thick = .024 * sqrt(1. - (1. - t) * (1. - t));   // ふちを丸く盛り�
 drip.y = top - length * (1 - Math.exp(-1.36 * time * speed));` });
 /* ---------- 厚い絵の具（ペインティングナイフ） ---------- 画面の布＝xy 平面。色と厚みを、ナイフの刃の幅だけ1列ずつ置いていく */
 items.push({ name:'厚い絵の具：ナイフが、色のすじを引きのばす', en:'Palette Knife Impasto', h:460, wide:true, tags:['シェーダー', '絵の具', '厚み', 'なめらか'],
-  desc:'麻の布の上を、金属のナイフがすべります。のせた色は刃の幅で引きのばされ、<b>すじと、ふちの盛り上がりがそのまま残ります</b>。ぬれた絵の具どうしが重なると、下の色を少しひろって、にごっていきます。1本の線の中で、たっぷり→かすれ、と変わるのも見どころです。作り手の手つきを感じさせたい画面、絵や音楽の紹介、にぎやかな見出しの下じきに向いています。',
+  desc:'麻の布の上を、木の柄の付いた金属のナイフが、しなりながらすべります。のせた色は刃の幅で引きのばされ、<b>すじと、ふちの盛り上がりがそのまま残ります</b>。ぬれた絵の具どうしが重なると、下の色を少しひろって、にごっていきます。1本の線の中で、たっぷり→かすれ、と変わるのも見どころです。作り手の手つきを感じさせたい画面、絵や音楽の紹介、にぎやかな見出しの下じきに向いています。',
   init:(el) => { const texs = []; const off = MX.shade(el, `uniform sampler2D uC, uHt; uniform vec3 uKa, uKe, uKb, uKn;` + NOISE + TONE + SOFTBOX + `
     const float GW = 6.8, GH = 2.6, HM = .115; const vec3 L = normalize(vec3(-.78, .44, .40)); vec2 tu(vec2 p){ return vec2((p.x + uPan) / GW, p.y / GH + .5); }
     float weave(vec2 p){ p.x += uPan; vec2 a = p * 40. * 3.14159; a += .5 * (vec2(n2(p * vec2(3., 30.)), n2(p * vec2(30., 3.))) - .5); float s = smoothstep(-.35, .35, sin(a.x) * sin(a.y)); return mix(abs(sin(a.x)) * .8 + .2 * abs(cos(a.y)), abs(sin(a.y)) * .8 + .2 * abs(cos(a.x)), s) * .0030 * (.8 + .4 * n2(p * 9.)); }
@@ -683,16 +687,16 @@ items.push({ name:'厚い絵の具：ナイフが、色のすじを引きのば�
         clear(0, GW); while (u < 2.45) adv(1 / 60);
         S.sim = (dt) => { adv(dt); U.uPan.value = pan; if (dirty){ ct.needsUpdate = ht.needsUpdate = true; dirty = false; } const ca = Math.cos(K.a), sa = Math.sin(K.a), tl = .62; U.uKa.value.set(K.x, K.y, K.z + .012); U.uKe.value.set(-sa, ca, 0); bv.set(ca * Math.cos(tl), sa * Math.cos(tl), Math.sin(tl)); U.uKb.value.copy(bv); U.uKn.value.crossVectors(U.uKe.value, bv).normalize(); U.uKw.value = K.W; U.uKp.value = 1; bend.to = cur ? .62 : .08; bend.step(dt); U.uBd.value = bend.x; U.uSd.value = seed * 3.7;
           say(u > 9.25 || u < .15 ? 'となりの、まだぬっていない布へ' : u > 7.6 ? 'ふちの盛り上がりと、すじが残る' : !cur ? 'ナイフを持ち上げて、つぎの色' : !mixing ? '刃の幅だけ、色がのびる' : '下の色を、少しひろっていく'); }; } }); return () => { texs.forEach(t => t.dispose()); off(); }; },
-  recipe:[['刃', '幅 .62・.46・.40 の3本。刃を150列に分け、列ごとに色・厚さ・残りの量を持つ'], ['厚さ', '刃と布のすきま .030〜.046 を、列ごとに 0.4〜1.3倍にばらつかせる。これがすじになる'], ['ふち', '刃の両はしに、あふれた分を .014〜.064 の高さで盛る。高さはゆっくり変える'], ['ひろう', '下にぬれた絵の具があると、進んだ長さ1あたり約85％の割合で、刃の色が下の色へ近づく'], ['かすれ', '乾いた布の上では、長さ1あたり .34 ずつ減る。残りが .4 を切った列から、布の目が見えてくる'], ['光', '左上の低い窓（高さ約24度）。絵の具どうしの影と、ぬれたつやを出す'], ['動き', '1周11.2秒。線は2.1秒・1.7秒・1.5秒。間に約1秒、持ち上げて運ぶ。1.8秒見せてから、右のぬっていない布へ移る']],
+  recipe:[['刃', '幅 .62・.46・.40 の3本。刃を150列に分け、列ごとに色・厚さ・残りの量を持つ'], ['しなり', '押している間は刃を .62 曲げ、離すと .08 へもどす。もどる時に、少しふるえる（1秒に3.2回）'], ['厚さ', '刃と布のすきま .030〜.046 を、列ごとに 0.4〜1.3倍にばらつかせる。これがすじになる'], ['ふち', '刃の両はしに、あふれた分を .014〜.064 の高さで盛る。高さはゆっくり変える'], ['ひろう', '下にぬれた絵の具があると、進んだ長さ1あたり約85％の割合で、刃の色が下の色へ近づく'], ['かすれ', '乾いた布の上では、長さ1あたり .34 ずつ減る。残りが .4 を切った列から、布の目が見えてくる'], ['光', '左上の低い窓（高さ約24度）。絵の具どうしの影と、ぬれたつやを出す'], ['動き', '1周11.2秒。線は2.1秒・1.7秒・1.5秒。間に約1秒、持ち上げて運ぶ。1.5秒見せてから、右のぬっていない布へ移る']],
   reduce:'3本の線が重なり、盛り上がりとすじが見える1枚で止めます。',
   prompt:`three.js の1枚の面とシェーダー（点ごとに色を計算する小さなプログラム）で、金属のナイフが厚い油絵の具を引きのばす場面を作ってください。写真のように、絵の具の厚みと影を見せます。
 ・構図：麻色（#b9a88e）の織り目のある布が画面いっぱい。手前の下から、少しななめに見上げる角度で写す（縦の画角約26度）。
 ・絵の具の持ち方：布の上の「色の絵」と「厚さの絵」（横1292×縦494）を、JavaScript で書きかえる。
-・ナイフ：先が平たい金属の刃。刃先の幅は0.4〜0.62、柄へ向かって細くなる。刃は進む向きへ約35度に寝かせ、先に絵の具が付き、窓の光が映る。
+・ナイフ：厚みのある立体で作る。先が平たい金属の刃（刃先の幅は0.4〜0.62、柄へ向かって細くなる）、曲がった首、口金、木の柄。刃は進む向きへ約35度に寝かせ、布に押している間は弓なりにしなり、離すともどる。刃には窓の光とぬれた絵の具が映り、上に絵の具がたまる。影は、刃先で濃く、布から離れるほどぼかす（べた塗りの三角にしない）。
 ・置き方：刃を150列に分け、列ごとに色・厚さ・残りの量を持つ。通った所を、列の色と厚さでぬる。厚さは列ごとにばらつかせて、進む向きのすじを作る。両はしには、あふれた絵の具を細く高く盛る。離す所では、刃の線にそって絵の具がめくれて立つ。下にぬれた色があると、少しずつひろってにごる。量が減った列は、かすれて布の目が見える。
 ・色：1本目は紺 #12253f に、黄土・朱・白の細いすじ。2本目は朱 #e0401c に、桃色・白・黄土のすじ。3本目は白 #f6efe0 に、黄土のすじ。
 ・光：左上の低い窓を1つ（高さ約24度）。厚い所が、となりに影を落とす。ぬれたつやは、窓の形が細くのびて映る。
-・動き（1周11.2秒）：0.15〜2.25秒 左下から右上へ1本目。3.2〜4.9秒 右から左へ2本目。5.9〜7.4秒 左上から右下へ、2本をまたいで3本目。始めと終わりはゆっくり。間はナイフを持ち上げて運ぶ。9.2秒まで見せて、カメラを右のぬっていない布へ動かし、動ききる前にナイフが入ってくる。
+・動き（1周11.2秒）：0.05〜2.25秒 左下から右上へ1本目。3.2〜4.9秒 右から左へ2本目。5.9〜7.4秒 左上から右下へ、2本をまたいで3本目。始めと終わりはゆっくり。間はナイフを持ち上げて運ぶ。8.9秒まで見せて、カメラを右のぬっていない布へ動かし、動ききる前にナイフが入ってくる。
 ・スマホでは線を短くして、重なる所をまん中に置く。動きを減らす設定では、3本が重なった1枚で止める。`,
   code:`// 刃を1歩すすめる：列ごとに、ひろって、ならして、置く（JavaScript）
 for (const c of columns){                       // 刃を150列に分けてある
