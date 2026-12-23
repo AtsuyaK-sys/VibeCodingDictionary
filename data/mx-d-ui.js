@@ -607,6 +607,63 @@ function layCake(mesh, { angle }, people, gap){
 const GUIDE = { 4: [2, 4], 5: [4, 6], 6: [6, 8] };
 const fits = (people) => Object.keys(GUIDE).filter(g => people >= GUIDE[g][0] && people <= GUIDE[g][1]);` };
 NOTE.cake = { source:[['デリッシュキッチン：ケーキの号数と人数の目安', 'https://delishkitchen.tv/articles/2472']], checked:CK, verify:'号数の直径と目安の人数は、上の記事の値です。店や国によって、同じ号数でも大きさや高さがちがうことがあるので、本物では店の寸法に入れ替えてください。高さ6.8cmと中の段は、見本のために決めました。' };
+/* ================= 家族の水が、棚を埋めていく =================
+   人数×日数×3L を、2Lのボトルの本数に直して、棚へ1本ずつ置く。1日ずつ使うと、使った分だけ棚から減る。1＝10cm */
+const WATER = `<div class="side"><p class="ttl">水のそなえを、棚で見る</p><p class="num"></p><p class="msg"></p>${slider('p', '人数', 1, 6, 1, 4)}${slider('d', 'そなえる日数', 3, 7, 1, 7)}${slider('u', '使った日数', 0, 7, 1, 0)}</div>`;
+// 1人1日3L。ボトルは2Lなので、足りない分は切り上げる
+const wNeed = (p, d) => { const L = p * d * 3; return { L, n:ceil(L / 2) }; };
+function water(el){ return app(el, 'water', '家族の水のそなえが、棚をどれだけ使うかをたしかめる画面', '人数と日数で、棚の本数が変わります。', WATER, (S) => {
+  const { T } = S, qp = $(S.box, 'input[data-k=p]'), qd = $(S.box, 'input[data-k=d]'), qu = $(S.box, 'input[data-k=u]'), num = $(S.box, '.num'), msg = $(S.box, '.msg');
+  const NX = 9, NZ = 3, NY = 3, PX = 1.02, PZ = 1.06, SY = 4.05, BH = 3.1, W = NX * PX + .5, D = NZ * PZ + .3;   // 1段に9本×奥へ3本、3段で81本
+  const env = room(S, '#fff3df', '#8a6b52', [[0, 4, -8, 11, 9, '#fff6e2', 4.2, .5], [-8, 5, 4, 5, 8, '#ffffff', 1.6, .8], [8, 3, 5, 4, 8, '#ffe2c4', 1.1, .8]]);
+  const R = cine(S, { bg:'#e2a27e', fov:23, pos:[-5.4, 8.8, 31.5], tgt:[0, 5.35, 0], shift:[.165, 0], nar:{ fov:24, pos:[-4, 9, 40], tgt:[0, 5.6, 0], shift:[0, 0], vig:.05 }, env, envK:.6, key:{ at:[-9, 17, 15], color:'#ffeccb', k:3.3, soft:.02, box:10.5, bias:.0007, nb:.03 }, ao:[.5, 1], exp:1.03, vig:.16, near:10, far:90 });
+  { const wall = R.add(new T.PlaneGeometry(120, 80), skin(S, { color:'#d98d68', roughness:.95 }, { color:'diffuseColor.rgb *= .95 + .07 * fb2(vW.xy * 1.3) + .03 * n2(vW.xy * 22.);' }), null, false); wall.position.set(0, 0, -D / 2 - .2); }
+  // 棚：白木の板3枚と、鉄の細い脚
+  const pine = skin(S, { color:'#f0dcb8', roughness:.6 }, { color:'float g = fb2(vec2(vO.x * .7, vO.z * 6. + vO.y * 9.)); diffuseColor.rgb *= .84 + .3 * g;' }), iron = skin(S, { color:'#26322f', roughness:.5, metalness:.4 });
+  for (let k = 0; k <= NY; k++){ const b = R.add(rbox(S, W + .5, .22, D + .1, .05), pine); b.position.set(0, k * SY - .11, 0); } for (const x of [-1, 1]) for (const z of [-1, 1]){ const m = R.add(new T.CylinderGeometry(.09, .09, NY * SY + 1.2, 14), iron); m.position.set(x * (W / 2 + .12), NY * SY / 2 - .5, z * (D / 2 - .1)); }
+  // ボトル：2Lの角ばった形（断面は角の丸い四角）。水は中の色、キャップは白
+  const sq = (t, r, k) => { const c = cos(t), s = sin(t), e = 2 / k; return [Math.sign(c) * pow(abs(c), e) * r, Math.sign(s) * pow(abs(s), e) * r]; };
+  const prof = [[0, .3, 4], [.02, .4, 5], [.1, .445, 6], [.5, .45, 6], [.56, .43, 6], [.62, .45, 6], [1.0, .45, 6], [1.06, .43, 6], [1.12, .45, 6], [1.55, .45, 6], [1.62, .425, 5.5], [1.7, .45, 5.5], [2.15, .445, 5], [2.4, .38, 3.4], [2.62, .24, 2.4], [2.76, .15, 2], [2.92, .14, 2]], bottle = loft(T, 60, 32, (u, v, o) => { const f = u * (prof.length - 1), i = min(prof.length - 2, floor(f)), t = f - i, a = prof[i], b = prof[i + 1], [x, z] = sq(v * TAU, lerp(a[1], b[1], t), lerp(a[2], b[2], t)); o[0] = x; o[1] = lerp(a[0], b[0], t); o[2] = -z; });
+  const cap = lathe(T, [[0, 2.86], [.165, 2.86, .01], [.165, 3.06, .02], [0, 3.06]], 24), N = NX * NZ * NY, bm = skin(S, { color:'#9fd4d8', roughness:.1, clearcoat:1, clearcoatRoughness:.08 }, { color:`float y = vO.y; vec3 V = normalize(cameraPosition - vW), nn = normalize(vON); float fc = abs(dot(V, normalize(vec3(nn.x, nn.y * .3, nn.z)))), rim = pow(1. - fc, 1.3); vec3 wa = mix(vec3(.13, .5, .55), vec3(.01, .13, .2), rim); wa = mix(wa, vec3(.62, .9, .88), smoothstep(.06, 0., abs(vO.x - .2 + .02 * sin(y * 7.))) * .55); wa *= .72 + .5 * n2(vec2(vO.x * 9. + 2., y * 3.)); wa = mix(wa, vec3(.02, .2, .26), smoothstep(.09, .0, y)); float air = smoothstep(2.42, 2.44, y); vec3 c = mix(wa, vec3(.5, .66, .64) * (.35 + .75 * fc), air); float lb = step(1.13, y) * step(y, 1.54); c = mix(c, vec3(.96, .95, .9), lb); c = mix(c, vec3(.06, .33, .42), lb * step(1.2, y) * step(y, 1.29)); diffuseColor.rgb = c;`, rough:'if (vO.y > 1.13 && vO.y < 1.54) roughnessFactor = .6;', glow:'if (vO.y < 1.13 || (vO.y > 1.54 && vO.y < 2.42)) totalEmissiveRadiance += vec3(.01, .09, .1) * smoothstep(.2, .9, abs(normalize(vON).z));' });
+  const bot = R.many(bottle, bm, N), caps = R.many(cap, skin(S, { color:'#fbfaf5', roughness:.45 }), N);
+  const st = { v:new Float32Array(N), tg:new Float32Array(N), a:new Float32Array(N), n:0, left:0 }, mt = new T.Matrix4(), q0 = new T.Quaternion(), p0 = new T.Vector3(), s1 = new T.Vector3(1, 1, 1), eu = new T.Euler();
+  // 置く順：下の段から、奥の列を先に。使う時は、最後に置いた手前の物から取る
+  const slot = (i) => { const y = floor(i / (NX * NZ)), r = i % (NX * NZ), z = floor(r / NX), x = r % NX; return [(x - (NX - 1) / 2) * PX, y * SY, (z - (NZ - 1) / 2) * PZ]; };
+  const read = () => { const p = +qp.value, d = +qd.value; if (+qu.max !== d){ if (+qu.value > d) qu.value = d; qu.max = d; } const u = +qu.value, { L, n } = wNeed(p, d), rest = n * 2 - p * u * 3, left = ceil(rest / 2); text(qp.previousElementSibling, p + '人'); text(qd.previousElementSibling, d + '日分'); text(qu.previousElementSibling, u + '日'); st.n = n; st.left = left; for (let i = 0; i < N; i++) st.tg[i] = i < left ? 1 : 0;
+    html(num, u ? `<small>残り</small>${left}<small>本</small>` : `<small>2Lを</small>${n}<small>本</small>`); const a = !u ? `1人1日3Lで、合計${L}L。` : u < d ? `水は${rest}L。あと${d - u}日分です。` : `${d}日分を使いました。${rest ? `残りは${rest}Lだけです。` : ''}`, how = !u ? `6本入りで${ceil(n / 6)}箱、重さは約${n * 2}kg。` : u < d ? (rest % 2 ? '1本は、半分使った物です。' : '') : '次の分を買い足します。'; html(msg, lines(a, how)); S.dirty = true; return `${p}人の${d}日分は${n}本。${u ? `${u}日使って、残り${left}本。` : ''}${a}${how}`; };
+  const upd = () => { S.say(read()); st.t = 0; let i0 = -1, i1 = -1; for (let i = 0; i < N; i++){ if (st.tg[i] && st.a[i] < 1 && i0 < 0) i0 = i; if (!st.tg[i] && st.a[i] > 0) i1 = i; } st.i0 = i0; st.i1 = i1; S.set(); }; [qp, qd, qu].forEach(e => e.addEventListener('input', () => { if (e !== qu) qu.value = 0; upd(); }));   // 人数や日数を変えたら、使う前にもどす
+  // 1本に0.42秒。30ミリ秒ずつずらして、前の棚口から差し入れる
+  S.sim = (dt) => { let on = false; st.t += dt; for (let i = 0; i < N; i++){ if (st.a[i] === st.tg[i]) continue; on = true; const w = st.tg[i] ? (i - st.i0) * .03 : (st.i1 - i) * .03; if (st.t < w) continue; st.a[i] = st.tg[i] ? min(1, st.a[i] + dt / .42) : max(0, st.a[i] - dt / .34); } return on; };
+  S.draw = () => { let k = 0; for (let i = 0; i < N; i++){ const a = st.a[i]; if (a <= 0) continue; const [x, y, z] = slot(i), e = st.tg[i] ? 1 - pow(1 - a, 3) : a * a * (3 - 2 * a), o = 1 - e; p0.set(x, y + .5 * sin(PI * min(1, o * 1.2)) * .7, z + o * 5.2); q0.setFromEuler(eu.set(-.22 * sin(PI * o), 0, 0)); mt.compose(p0, q0, s1.setScalar(min(1, a * 5))); bot.setMatrixAt(k, mt); caps.setMatrixAt(k++, mt); } for (const m of [bot, caps]){ m.count = k; m.instanceMatrix.needsUpdate = true; } };
+  S.reset = () => { qp.value = 4; qd.value = 7; qu.max = 7; qu.value = 0; read(); st.a.set(st.tg); st.t = 9; st.i0 = st.i1 = -1; }; S.reset();
+  S.auto = [[1, S.slide(qu, 7, 4600)], [7.4, S.slide(qu, 0, 800)], [11.4, S.slide(qp, 2, 900)], [14.6, S.slide(qp, 6, 1500)], [19.4, S.slide(qp, 4, 800)]]; S.period = 23;
+}); }
+IT.water = { name:'家族の水が埋めていく棚', en:'Water on the Shelf', wide:true, h:510, init:water, tags:['置き場所', '1本ずつ置く', '同じ縮尺'],
+  desc:'家族の人数と日数を決めると、必要な水が2Lボトルになって、棚へ1本ずつ入る。使った日数を進めると、手前から順に取り出されて減っていく。「3人で3日分」と言われてもうかばない量を、家のどれだけの場所を取るかで確かめられる。',
+  recipe:[['水の量', '1人1日3L。人数×日数×3L'], ['本数', '2Lで割って、はんぱは切り上げ。27Lなら14本'], ['残り', '買った本数×2Lから、使った分を引く'], ['棚', '1段に9本×奥へ3列、3段で81本。ボトルは幅9cm・高さ31cm'], ['置く順', '下の段から、奥の列を先に。取る時は手前から'], ['入る動き', '1本0.42秒、30ミリ秒ずつずらす'], ['ボトルの色', '見る角度で、ふちを濃く、中を明るく。すける計算はしない'], ['光', '左手前から1つ。壁に棚の影を落とす']],
+  reduce:'ボトルが出入りする途中を見せず、置き終わった棚をすぐに出します。',
+  prompt:'災害にそなえる水の量を、棚の絵で確かめる画面を作ってください。左に操作、右に立体の棚を置きます。壁はれんが色のしっくい、棚は白木の板と黒い細い鉄の脚、ボトルは青緑の水が入った2Lの角形です。光は左手前から暖かい色を1つ当て、壁に棚の影をななめに落とします。カメラは画角23度で、少し左から見ます。\n操作は「人数」（1〜6人）、「そなえる日数」（3〜7日）、「使った日数」（0〜そなえる日数）の3つのつまみです。水は1人1日3Lとし、2Lで割って、はんぱは切り上げて本数を出してください。残りの量は、買った本数×2Lから、使った分を引いて計算します。人数や日数を変えたら、使った日数は0へもどします。\n増えたボトルは、手前から棚へ1本0.42秒、30ミリ秒ずつずらして入れます。下の段の奥の列から順に置きます。使った分は、手前のボトルから取り出します。ボトルと棚は同じ縮尺にしてください。\n文字では、本数、合計のL、6本入りの箱の数、重さ、残りで何日過ごせるかを出します。\nスマホでは棚を上、操作を下に置きます。キーボードで動かせるようにし、結果は読み上げにも入れてください。動きを減らす設定では、置き終わった形をすぐに出します。',
+  code:`// 必要な水と、使ったあとの残り。1人1日3L、ボトルは2L
+function water(people, days, used = 0){
+  const liters = people * days * 3;
+  const bottles = Math.ceil(liters / 2);           // はんぱは切り上げ
+  const rest = bottles * 2 - people * used * 3;    // 買った量から引く
+  return { liters, bottles, rest, left: Math.ceil(rest / 2),
+    boxes: Math.ceil(bottles / 6), kg: bottles * 2 };
+}
+
+// i 番目のボトルの場所。下の段から、奥の列を先に置く
+const place = (i, cols = 9, rows = 3) => {
+  const perShelf = cols * rows, r = i % perShelf;
+  return { shelf: Math.floor(i / perShelf), row: Math.floor(r / cols), col: r % cols };
+};
+
+// 30ミリ秒ずつずらして差し入れる（t は秒）
+const enter = (i, t) => {
+  const p = Math.min(1, Math.max(0, (t - i * 0.03) / 0.42));
+  return 1 - (1 - p) ** 3;                         // 0＝棚の外、1＝置いた
+};` };
+NOTE.water = { source:[['農林水産省：災害時にそなえた食品ストックガイド（水）', 'https://www.maff.go.jp/j/zyukyu/foodstock/imadoki/imadoki02_10.html']], checked:CK, verify:'1人1日3Lは、飲む水と調理に使う水の目安です（上の案内では最低3日分）。手洗いや洗い物に使う水は入っていません。赤ちゃん・お年寄り・ペットのいる家や、暑い時期は、もっと必要になることがあります。棚に置ける重さは、使う棚の説明で必ず確かめてください。' };
 
 /* ---- 登録 ---- */
 const pick = (...k) => k.filter(x => IT[x]).map(x => IT[x]);

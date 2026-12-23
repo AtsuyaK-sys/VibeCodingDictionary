@@ -89,3 +89,9 @@
 .mx-d-ui-cake .tag{ position:absolute; left:0; top:0; padding:1px 9px; border-radius:4px; background:#1f3a1c; color:#fff; font-size:14px; pointer-events:none; }
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-ui-cake){ height:634px; } .mx-d-ui-cake .mx-d-ui-gl{ bottom:auto; height:260px; } .mx-d-ui-cake .side{ left:0; width:auto; top:260px; padding:10px 14px 0; justify-content:flex-start; } .mx-d-ui-cake .num{ font-size:44px; } .mx-d-ui-cake .msg{ min-height:42px; } }
 @media (max-width:300px){ .stage:has(> .stage-inner > .mx-d-ui-cake){ height:660px; } }
+/* 水：れんが色の壁・白木の棚・青緑のボトル */
+.mx-d-ui-water .mx-d-ui-app{ --ink:#0f2f35; --knob:#fff6e6; --pan:#f3dcc6; background:#d98d68; color:#0b2328; }
+.mx-d-ui-water .side{ position:absolute; left:0; top:0; bottom:0; width:304px; padding:0 22px 0 26px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; background:#f3dcc6; }
+.mx-d-ui-water .num{ font-size:60px; min-height:1.1em; } .mx-d-ui-water .num small:first-child{ margin-left:0; } .mx-d-ui-water .msg{ min-height:84px; margin-bottom:6px; }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-ui-water){ height:648px; } .mx-d-ui-water .mx-d-ui-gl{ bottom:auto; height:262px; } .mx-d-ui-water .side{ right:0; width:auto; top:262px; padding:10px 14px 0; justify-content:flex-start; } .mx-d-ui-water .num{ font-size:46px; } .mx-d-ui-water .msg{ min-height:63px; } }
+@media (max-width:300px){ .stage:has(> .stage-inner > .mx-d-ui-water){ height:672px; } }
