@@ -634,6 +634,86 @@ vec2 e = smoothstep(1. + b, 1. - b, abs(p));       // 窓の明るさ = e.x * e.
       let m = 0; for (let i = 4; i < 18; i++) m += pol[i] / 14; const lit = m * (1 - f); say(f > .5 ? '息をかけると、くもる。もう一度' : L > .02 ? '窓も、外の木も映る' : lit < .62 ? '布が通った所から、つやが出る' : '通るたびに、窓の形がはっきりする'); };
   }, { sun:false, orbit:false, still:9, bg:'#a3b0b6', cls:'mx-d-product-strip', label:'灰みの水色の台の上で、赤茶の革靴のつま先を布の帯がみがき、だんだん窓が映る' }),
 });
+/* ---------- 8. 冷えた缶（しずくが育って、すべり落ちる） ---------- 単位は cm */
+items.push({ name:'冷えた缶：しずくがくっつき、重くなって走る', en:'Cold Can', h:480, wide:true, tags:['3D', '商品', 'しずく', 'ためて放す'],
+  desc:'真夏の日ざしの中の、冷えた缶です。くもりのような細かい粒が育ち、となりとくっついて重くなり、<b>あるところで持ちこたえられずに、すっと走りだします</b>。落ちながら通り道の粒を集めるので、後ろにはくもりの取れた筋が残ります。粒は1つずつ計算しているので、筋の形は毎回ちがいます。冷たさ・新しさを、言葉なしで伝えたい飲み物に。',
+  recipe:[['くっつく', '2つの中心の間が「半径の和の84%」より近いと1つになる。体積（半径の3乗）を足す'], ['走りだす', '半径が1.9〜2.4mmをこえると動く。大きいほど速く、毎秒5.6cmまで'], ['筋', '通った場所の時刻を記録し、くもりはそこから約5秒かけてもどる'], ['粒の数', '計算する粒は最大340。くもりの細かい粒は、模様の式で描く'], ['粒の見え方', '高さの傾きの分だけ、下の印刷をずらして映す。日の当たる側と反対のふちが明るい'], ['缶', '直径6.6cm・高さ12cmのアルミ。印刷の所だけ金属らしさを下げる（.2〜.55）'], ['灯り', '左上の手前から強い日ざし1つ（#fff3df、強さ4.6、影のぼけ .09）。壁にやしの葉の影'], ['色', '壁と台は珊瑚色 #d9775c、缶は青緑の波と黄色い丸'], ['カメラ', '画角22度から10度へ寄り、走る粒を追って下がる']],
+  reduce:'しずくが走った筋が見える1枚で止めます。',
+  prompt:`three.js で、真夏の日ざしの中に置いた、架空の冷えた飲み物の缶を作ってください。文字・ブランド名・ロゴは入れません。
+・決めの1枚：背景も台も珊瑚色 #d9775c。左上の強い日ざしで、壁にやしの葉の影がくっきり落ちる。缶を右よりに大きく置き、表面はしずくでびっしり。
+・缶の形：直径6.6cm・高さ12cm。底と肩をしぼった断面を回して作る。ふたの折り返し、へこんだふた、つまみ、開け口の線も付ける。
+・印刷：地はアルミの銀。まん中に黄色い半円の日の出、その下に青緑の波を5段、うすい色から濃い色へ。波の間に白い細い線。
+・しずく：缶の表面を平らに広げた面の上で、粒を最大340個計算する。1）少しずつ大きくなる。2）近づくと1つになり、体積を足す。3）半径が2mm前後をこえるとすべり落ち、大きいほど速い。まっすぐではなく、少し左右にゆれる。4）通った所のくもりを消し、小さな粒をぽつぽつ残す。5）消えたくもりは、約5秒かけてもどる。
+・粒の描き方：全部の粒の高さを1枚の絵に描き、その傾きで、①光の返る向き ②下の印刷のずれ ③明るいふちと暗いふち ④小さな影 を作る。走る粒は縦長にする。
+・灯り：左上の手前から #fff3df を1つ、強さ4.6。影のふちはかたく。映りこみに細長い白い灯りを左右に1本ずつ。
+・動き（1周13秒）：0.4〜2.4秒で缶に寄る。1.5秒に、上のほうの大きな粒が走りだし、カメラがそれを追って下がる。下に着いたら、残った筋を見せる。9.6〜12.2秒で引く。
+・カメラ：画角22度、少し上から。寄ると10度。
+・スマホ：画角を30度に広げ、缶をまん中に置く。
+・動きを減らす設定：筋が見える1枚で止める。`,
+  code:`// 近い2つは1つに。体積（半径の3乗）を足す
+if (distance(a, b) < (a.r + b.r) * .84) {
+  const va = a.r ** 3, vb = b.r ** 3, k = vb / (va + vb);
+  a.x = lerp(a.x, b.x, k);  a.y = lerp(a.y, b.y, k);
+  a.r = Math.cbrt(va + vb);  remove(b);
+}
+// 限りをこえると走りだす。大きいほど速い
+const target = d.r > d.limit ? Math.min(5.6, 190 * (d.r ** 2 - .74 * d.limit ** 2)) : 0;
+d.speed = damp(d.speed, target, 6, dt);
+d.y -= d.speed * dt;
+wipeFog(d.x, d.y, d.r);      // 通った場所の時刻を記録 → くもりが消える`,
+  init:(el) => MX.view3(el, (S) => {
+    const { T, G } = S, nar = S.w < 600, V = (x, y, z = 0) => new T.Vector3(x, y, z), RC = 3.3, X0 = 4.3, Y0 = .9, YH = 9.7;
+    const env = room(S, '#fff0e8', '#cf9a86', [[-7, 6, 6, 1.6, 7, '#ffffff', 11, .25], [-9, 2, 0, 3, 12, '#fff3e6', 3, .7], [8, 0, 3, 1.2, 14, '#fff6ee', 5, .4], [3.2, 0, 9, 2.2, 14, '#7a2f20', 1, .6], [0, 10, 0, 6, 6, '#ffffff', 3, .8]]);
+    const R = studio(S, { fov:22, pos:[-4, 17, 35], tgt:[-1.9, 6.0, 0], nar:{ fov:30, pos:[-4, 18, 35], tgt:[0, 6.8, 0] }, env, envK:.85, key:{ at:[-15, 21, 15], to:[0, 4, 0], color:'#fff3df', k:4.6, soft:.09, box:12, bias:.0012, nb:.02 }, ap:5, maxB:9, ao:[.9, 1.1], exp:.95, vig:.2, glow:.05, drag:22, far:200, near:4 });
+    const uT = { value:0 };
+    /* --- 壁と台：珊瑚色。強い日ざしと、やしの葉の影 --- */
+    const PALM = 'uniform float uT; float frond(vec2 p, float L, float bl){ float x = p.x / L; if (x < 0. || x > 1.) return 0.; p.y += x * x * L * .22; float y = abs(p.y), w = L * .36 * pow(sin(3.1416 * pow(x, .62)), .8) + .02; float q = (p.x - y * .95) * 13. / L; float s = abs(fract(q) - .5); float leaf = smoothstep(.36 + bl, .36 - bl, s + .34 * pow(clamp(y / w, 0., 1.), 2.)) * smoothstep(w + bl * .5, w - bl * .5, y); return max(leaf, smoothstep(.09 + bl * .2, .05, y)); } float palm(vec2 p, float bl){ float s = 0.; vec2 o = vec2(13., 15.); for (int i = 0; i < 6; i++){ float a = 2.55 + float(i) * .33 + .025 * sin(uT * .9 + float(i) * 1.7); vec2 d = p - o; d = vec2(cos(a) * d.x + sin(a) * d.y, -sin(a) * d.x + cos(a) * d.y); s = max(s, frond(d, 17. + 2. * sin(float(i) * 2.), bl)); } return s; }';
+    const wallM = (f) => skin(S, { color:'#d9775c', roughness:.92 }, { pars:PALM, color:`${f} diffuseColor.rgb *= (.96 + .07 * fb3(vW * 1.3)) * (1. - .52 * palm(q, .13) * vec3(.75, 1., 1.05));`, normal:'normal = bumpN(normal, n3(vW * 6.) * .012);' }), tie = (m) => { const f = m.onBeforeCompile; m.onBeforeCompile = (s) => { s.uniforms.uT = uT; f(s); }; return m; };
+    { const w = R.add(new T.PlaneGeometry(160, 90), tie(wallM('vec2 q = vW.xy;')), null, false); w.position.set(0, 45, -9); const f = R.add(new T.PlaneGeometry(160, 90), tie(wallM('vec2 q = vec2(vW.x + (vW.z + 9.) * .7, -(vW.z + 9.) * .9);')), null, false); f.rotation.x = -PI / 2; f.position.z = 30; }
+    /* --- しずくの計算：缶の表面を平らに広げた面（x は横、y は高さ。cm）で動かす --- */
+    const rs = rng(21), NMAX = 340, AX = 88, AY = 98, clr = new Float32Array(AX * AY).fill(-9), AGE = 7, aD = new Uint8Array(AX * AY * 4), aT = new T.DataTexture(aD, AX, AY); aT.minFilter = aT.magFilter = T.LinearFilter; let now = 0, D = [], run = 0, ran = 0, best = null;
+    const drop = (x, y, r) => ({ x, y, r, v:0, rc:.185 + .05 * rs(), s:rs() * 9, tr:0, tl:0 }), age = (x, y) => { const i = clamp(floor((x / X0 + 1) / 2 * AX), 0, AX - 1), j = clamp(floor((y - Y0) / YH * AY), 0, AY - 1); return now - clr[j * AX + i]; };
+    const wipe = (x, y, r) => { const cx = (x / X0 + 1) / 2 * AX, cy = (y - Y0) / YH * AY, rx = r / (2 * X0) * AX, ry = r / YH * AY; for (let j = max(0, floor(cy - ry)); j <= min(AY - 1, cy + ry); j++) for (let i = max(0, floor(cx - rx)); i <= min(AX - 1, cx + rx); i++) { const e = hypot((i + .5 - cx) / rx, (j + .5 - cy) / ry); if (e < 1) clr[j * AX + i] = max(clr[j * AX + i], now - 4.6 * sm(.55, 1, e)); } };
+    const step = (dt) => { now += dt; run = 0; for (const d of D){ d.r += .0055 * dt * (1 + d.s * .12); if (d.r > d.rc || d.v > 0){ const tv = d.r > d.rc * .88 ? min(5.6, 190 * (d.r * d.r - d.rc * d.rc * .74)) * (.35 + 1.1 * abs(noise(d.y * 1.1, d.s))) : 0; d.v = tv > .02 ? damp(d.v, tv, 6, dt) : damp(d.v, 0, 14, dt); if (d.v < .03) d.v = 0; const m = d.v * dt; if (m > 0){ run = max(run, d.r > .16 && d.v > .8 ? d.v : 0); const a = age(d.x, d.y - d.r); d.r = min(.34, d.r + m * (.0045 * clamp(a / 5) - .0022)); d.x += m * .42 * noise(d.y * 1.3, d.s + 7); for (let q = 0; q < m; q += .05) wipe(d.x, d.y - q, d.r * (1.02 + .3 * noise((d.y - q) * 2.3, d.s))); d.y -= m; d.tr += m; if (d.tr > d.tl){ d.tr = 0; d.tl = .3 + .8 * rs(); if (D.length < NMAX) D.push(drop(d.x + (rs() - .5) * d.r * .5, d.y + d.r * 1.9, .028 + .035 * rs())); } } } }
+      // くっつく：体積を足して、大きいほうへ寄せる
+      for (let i = 0; i < D.length; i++){ const a = D[i]; if (a.x === 99) continue; for (let j = i + 1; j < D.length; j++){ const b = D[j], dx = a.x - b.x; if (dx > .6 || dx < -.6) continue; const dy = a.y - b.y, s = (a.r + b.r) * .84; if (dx * dx + dy * dy < s * s){ const va = a.r ** 3, vb = b.r ** 3, k = vb / (va + vb), big = va > vb ? a : b; a.x = lerp(a.x, b.x, k); a.y = lerp(a.y, b.y, k); a.r = min(.34, Math.cbrt(va + vb)); a.v = max(a.v, b.v) * (big.v ? .85 : .6); a.rc = big.rc; a.s = big.s; a.tl = big.tl; if (b === best) best = a; b.x = 99; } } }
+      D = D.filter(d => d.x !== 99 && d.y > Y0 - .1); let n = 60 * dt; while (n > 0 && D.length < NMAX - 30){ if (n < 1 && rs() > n) break; n--; const x = (rs() * 2 - 1) * X0, y = Y0 + rs() * YH; if (age(x, y) > 2.2) D.push(drop(x, y, .02 + .03 * rs() * rs())); } };
+    const seed = () => { D = []; now = 0; clr.fill(-9); for (let i = 0; i < 300; i++) D.push(drop((rs() * 2 - 1) * X0, Y0 + rs() * YH, .03 + .10 * pow(rs(), 2.2))); for (let i = 0; i < 110; i++) step(1 / 30); }; seed();
+    // しずくの高さを1枚の絵に描く（重なった所は高いほうを残す）
+    const HR = 1024, hT = new T.WebGLRenderTarget(HR, HR, { type:T.HalfFloatType, depthBuffer:false }), hS = new T.Scene(), hC = new T.OrthographicCamera(-X0, X0, Y0 + YH, Y0, -1, 1), dg = new T.InstancedBufferGeometry(); dg.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); dg.setIndex([0, 1, 2, 0, 2, 3]); const dA = new T.InstancedBufferAttribute(new Float32Array((NMAX + 20) * 4), 4), dB = new T.InstancedBufferAttribute(new Float32Array((NMAX + 20) * 2), 2); dg.setAttribute('d', dA); dg.setAttribute('e', dB);
+    { const m = new T.Mesh(dg, new T.ShaderMaterial({ depthTest:false, depthWrite:false, transparent:true, blending:T.CustomBlending, blendEquation:T.MaxEquation, blendSrc:T.OneFactor, blendDst:T.OneFactor, vertexShader:'attribute vec4 d; attribute vec2 e; varying vec2 u; varying vec3 k; void main(){ u = position.xy * vec2(1.35, 2.3) ; k = vec3(d.z, d.w, e.x); gl_Position = projectionMatrix * vec4(d.xy + u * d.z, 0., 1.); }', fragmentShader:'varying vec2 u; varying vec3 k; void main(){ vec2 p = u; float st = k.y; if (p.y > 0.) p.y /= 1. + st * .8; p.x *= 1. + st * .22 * .45 * smoothstep(-.4, 1.6, u.y); float a = atan(p.y, p.x); float R = 1. + .07 * sin(a * 2. + k.z) + .05 * sin(a * 3. + k.z * 2.3) - .03 * st; float d = length(p) / R; float h = d < 1. ? pow(1. - d * d, .62) * k.x * .62 : 0.; gl_FragColor = vec4(h, h, h, 1.); }' })); m.frustumCulled = false; hS.add(m); } S.offs.push(() => { hT.dispose(); aT.dispose(); dg.dispose(); });
+    /* --- 缶 --- */
+    const can = R.group(), LAB = `
+      // 印刷：下半分は波、まん中に黄色い丸。上は地の金属
+      vec4 lab(vec2 p){ vec3 al = vec3(.70, .83, .90); float y = p.y, x = p.x; vec3 c = al; float mt = 1.; float dk = distance(vec2(x, y), vec2(-.35, 6.75)); float sun = smoothstep(1.66, 1.63, dk); c = mix(c, vec3(.98, .60, .045), sun); mt = mix(mt, .35, sun);
+        for (int i = 0; i < 5; i++){ float f = float(i); float w = 6.35 - f * 1.12 + (.42 - f * .03) * sin(x * (.95 + f * .06) + f * 1.9 + .6); float k = smoothstep(.02, -.02, y - w); vec3 q = i == 0 ? vec3(.62, .86, .84) : i == 1 ? vec3(.16, .60, .62) : i == 2 ? vec3(.035, .33, .40) : i == 3 ? vec3(.018, .17, .25) : vec3(.010, .075, .13); c = mix(c, q, k); mt = mix(mt, .55, k); float ln = smoothstep(.05, .03, abs(y - w + .10)); c = mix(c, vec3(.95, .97, .94), ln); mt = mix(mt, .2, ln); } return vec4(c, mt); }`;
+    const uH = { value:hT.texture }, uA = { value:aT }, body = skin(S, { color:'#ffffff', roughness:.3, metalness:1, clearcoat:1, clearcoatRoughness:.04 }, { uniforms:{ uH, uA }, vpars:'varying vec3 vTx, vTy;', vpos:'{ float t = atan(position.x, position.z); vTx = normalMatrix * vec3(cos(t), 0., -sin(t)); vTy = normalMatrix * vec3(0., 1., 0.); }',
+      pars:LAB + `varying vec3 vTx, vTy; const vec4 BX = vec4(${X0.toFixed(2)}, ${Y0.toFixed(2)}, ${YH.toFixed(2)}, 0.);
+        vec2 toU(vec2 p){ return vec2(p.x / BX.x * .5 + .5, (p.y - BX.y) / BX.z); }
+        float ageAt(vec2 p){ vec2 u = toU(p); float i = step(0., u.x) * step(u.x, 1.) * step(0., u.y) * step(u.y, 1.); return mix(.62, texture2D(uA, clamp(u, 0., 1.)).r, i); }
+        float big(vec2 p){ vec2 u = toU(p); return u.x < 0. || u.x > 1. || u.y < 0. || u.y > 1. ? 0. : texture2D(uH, u).r; }
+        // 目で見えるか見えないかの小さな粒。時間がたつほど大きくなる
+        float bead(vec2 p, float s, float g, float sd){ p /= s; vec2 i = floor(p - .5), f = p - i; float h = 0.; for (int y = 0; y < 2; y++) for (int x = 0; x < 2; x++){ vec2 c = i + vec2(x, y); vec2 o = vec2(h2(c + sd), h2(c + sd + 17.)); float r = (.16 + .34 * h2(c + sd + 41.)) * g; vec2 d = f - vec2(x, y) - .25 - o * .5; h = max(h, sqrt(max(0., r * r - dot(d, d)))); } return h * s * .8; }
+        float HH(vec2 p, float g){ float b = big(p); return max(b, max(bead(p, .075, g, 3.), bead(p, .16, g * g, 9.) ) * step(b, .0005)); }`,
+      color:`float th = atan(vO.x, vO.z); vec2 p = vec2(th * ${RC}, vO.y); float g = smoothstep(.05, .75, ageAt(p)), e = .008; float h0 = HH(p, g); vec2 gr = vec2(HH(p + vec2(e, 0.), g) - h0, HH(p + vec2(0., e), g) - h0) / e; gr = clamp(gr, -2.5, 2.5); float w = smoothstep(.0015, .006, h0); vec4 l = lab(p + gr * h0 * 1.1); float lit = dot(gr, normalize(vec2(-.6, .75))); vec3 c = l.rgb; float fog = g * (1. - w) * .5; c = mix(c, c * .55 + vec3(.40, .42, .42), fog); c *= mix(1., clamp(1. + lit * .85, .28, 2.1), w); float sh = smoothstep(.0, .05, big(p + vec2(-.6, .75) * .05)) * (1. - w); c *= 1. - .38 * sh; diffuseColor.rgb = c;`,
+      rough:`float th = atan(vO.x, vO.z); vec2 p = vec2(th * ${RC}, vO.y); float g = smoothstep(.05, .75, ageAt(p)); roughnessFactor = mix(.26, .46, g) + .03 * n2(vec2(p.x * 2., p.y * 60.)); metalnessFactor2 = lab(p).a * mix(1., .75, g);`,
+      coat:`float th = atan(vO.x, vO.z); vec2 p = vec2(th * ${RC}, vO.y); float g = smoothstep(.05, .75, ageAt(p)), e = .008; float h0 = HH(p, g); vec2 gr = clamp(vec2(HH(p + vec2(e, 0.), g) - h0, HH(p + vec2(0., e), g) - h0) / e, -2.2, 2.2); clearcoatNormal = normalize(normal - (normalize(vTx) * gr.x + normalize(vTy) * gr.y)); wetK = smoothstep(.0015, .006, h0);`, last:'outgoingLight = min(outgoingLight, vec3(2.6));' });
+    { const f = body.onBeforeCompile; body.onBeforeCompile = (s) => { f(s); s.fragmentShader = s.fragmentShader.replace('void main() {', 'float metalnessFactor2 = 1., wetK = 0.;\nvoid main() {').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalnessFactor2;').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat = mix(.10, 1., wetK);'); }; }
+    const alu = skin(S, { color:'#dfe5e6', roughness:.24, metalness:1 }, { rough:'roughnessFactor = .2 + .12 * n2(vec2(length(vO.xz) * 40., 1.));' });
+    R.add(lathe(T, [[2.45, .12, .05], [2.6, 0, .08], [2.75, .12, .1], [3.18, .68, .25], [RC, 1.05, .2], [RC, 1.3], ...Array.from({ length:20 }, (_, i) => [RC, 1.6 + i * .45]), [RC, 10.35], [RC, 10.62, .18], [2.98, 11.25, .25], [2.72, 11.62, .1], [2.70, 11.75]], 160), body, can);
+    R.add(lathe(T, [[2.70, 11.70], [2.72, 11.80, .05], [2.86, 11.86, .05], [2.90, 12.05, .05], [2.80, 12.16, .05], [2.68, 12.10, .05], [2.60, 11.62, .05], [2.48, 11.55, .04], [2.38, 11.72, .06], [2.30, 11.76], [0, 11.76]], 128), alu, can);
+    // ふた：開け口の線・つまみ・びょう
+    { const L = [], y = 11.77; { const g = new T.TorusGeometry(1, .022, 6, 60); g.rotateX(PI / 2); L.push([g, mtx(T, 0, y, 1.0, 0, 0, 0, [.82, 1, 1.02])]); } { const p = [], n = 48; for (let i = 0; i < n; i++){ const a = i / n * TAU; p.push([cos(a) * (.60 - .07 * sin(a)), sin(a) * 1.12]); } const h = []; for (let i = 0; i < 32; i++){ const a = -i / 32 * TAU; h.push([cos(a) * .38, -.52 + sin(a) * .42]); } const g = plate(T, shape(T, p, [h]), .09, .035, 3); g.rotateX(-PI / 2); L.push([g, mtx(T, 0, y + .06, -.1, .03, 0, 0)]); } { const g = lathe(T, [[0, .16], [.17, .15, .04], [.2, .1, .02], [.2, 0]], 24); L.push([g, mtx(T, 0, y + .03, -.1)]); } can.rotation.y = 0; R.add(merge(T, L), alu, can); }
+    // 台に落ちた水の玉
+    { const L = [], r = rng(5); for (let i = 0; i < 26; i++){ const a = r() * TAU, d = 3.1 + r() * r() * 3.2, q = .06 + .20 * r() * r(); if (hypot(cos(a) * d, sin(a) * d) < 2.9 + q) continue; const g = new T.SphereGeometry(1, 24, 10, 0, TAU, 0, PI / 2); L.push([g, mtx(T, cos(a) * d, 0, sin(a) * d, 0, r() * 6, 0, [q * (1 + .4 * r()), q * .5, q])]); } R.add(merge(T, L), skin(S, { color:'#c9543a', roughness:.35, clearcoat:1, clearcoatRoughness:.02 }, { color:'float k = dot(normalize(vON), normalize(vec3(-.6, 0., .6))); diffuseColor.rgb *= clamp(1. - k * .75, .35, 1.8);' })); }
+    /* --- 動き --- */
+    const LOOP = 13, say = caption(S, '#3a0f06'), foc = V(0, 6), Yc = { v:6.2 }; let u = 0, hero = null, hy = 9, end = -1; const start = () => { const x = -.55; D = D.filter(d => hypot(d.x - x, d.y - 9.3) > .42); hero = best = drop(x, 9.3, .275); hero.rc = .15; hero.s = 2.2; D.push(hero); ran = 0; };
+    S.sim = (dt) => { const p = u; u = (u + dt) % LOOP; if (p < 1.5 && u >= 1.5) start(); step(dt); if (hero){ hero = best; if (!D.includes(hero)) hero = null; else { hy = hero.y; if (hero.v > .8) ran += dt; if (hero.y < 1.4){ hero = null; end = u; } } } };
+    S.frame = (dt) => { uT.value = S.t; for (let i = 0; i < clr.length; i++){ aD[i * 4] = clamp((now - clr[i]) / AGE) * 255; } aT.needsUpdate = true; let n = 0; for (const d of D){ if (n >= NMAX + 20) break; dA.setXYZW(n, d.x, d.y, d.r, sm(.2, 4, d.v)); dB.setXY(n, d.s, 0); n++; } dg.instanceCount = n; dA.needsUpdate = dB.needsUpdate = true; const r = G.r, cc = r.getClearAlpha(); r.setRenderTarget(hT); r.setClearColor(0, 1); r.clear(); r.render(hS, hC); r.setRenderTarget(null); r.setClearAlpha(cc);
+      const z = ease.inOutSine(inv(.4, 2.4, u)) * (1 - ease.inOutSine(inv(9.6, 12.2, u))); Yc.v = damp(Yc.v, u < 1.4 || u > 10 ? 8.6 : clamp(hy - .2, 3.6, 8.6), 2.6, dt); R.fov = R.C.fov * lerp(1, nar ? .6 : .47, z); R.tgt.set(lerp(R.C.tgt[0], nar ? -.3 : -1.5, z), lerp(R.C.tgt[1], Yc.v, z), 0); R.pos.y = lerp(R.C.pos[1], Yc.v + 3.2, z); R.focus = foc.set(-.4, R.tgt.y, 3.2); R.render(dt);
+      say(hero && hero.v > .8 ? '重くなった1つが、走りだす' : u > 1.5 && !hero && u - end < 2.6 && u > end ? '通った道だけ、くもりが取れる' : run > 0 && !hero && u > 1.5 ? 'ほかの粒も、集めて落ちる' : '小さな粒が、くっついて育つ'); };
+  }, { sun:false, orbit:false, still:4, bg:'#e0836a', cls:'mx-d-product-strip mx-d-product-peach', label:'珊瑚色の壁の前の、日ざしを受けた冷たい缶。しずくが育ち、くっついて、筋を残してすべり落ちる' }),
+});
 TABS.push({ id:'product', label:'物を見せる', icon:'◈',
   intro:'時計・靴・びん・茶器。商品を美しく見せるための、光と動きです。出てくる商品は、全部この辞典のための架空の物です。',
   sections:[ { title:'物を見せる', layout:'cards lg', items } ] });
