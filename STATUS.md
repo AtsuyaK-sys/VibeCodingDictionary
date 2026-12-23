@@ -8,4 +8,4 @@
 
 ## サイクル5（画面の演出）
 - 骨組みずみ：`new/motion-design`（C:\Myapp\VCD-motion-design。元は new/motion-3d）。指示は brief-c5.md。
-- 担当の順番：hero（9件で決まり。直しも統合ずみ）・type・layout（採点ずみ・直し中 c5-fix1）・data（9件できた。採点中 c5-eval\result-<タブ>.md）・story・mark・cut（作業中）。採点の指示は eval-brief-c5.md、統合は scripts\mgu.sh、写真は WT と PG を付けて shoot.sh。
+- 担当の順番：hero（9件で決まり。直しも統合ずみ）・type・layout・data（採点ずみ・直し中 c5-fix1）・story・mark・cut（作業中）。採点の指示は eval-brief-c5.md、統合は scripts\mgu.sh、写真は WT と PG を付けて shoot.sh。

@@ -1,16 +1,16 @@
 /* ---------- 目玉焼き → 朝日 ---------- 黄身と朝日の中心・半径・色を同じにして、効果を付けずに1コマで替える。白身の輪かくも、そのまま朝の霧の輪かくになる */
 IT.tama = { name:'黄身の場所に朝日を置いて、1コマで替える', en:'Match Cut on the Yolk', h:570, wide:true, tags:['形をそろえる', '広告', '4色', '効果なし'],
-  init:(el) => cut(el, 'tama', { c:2.8, j:[2.2, 3.6], a:2.5, b:7, paper:'#fff4e2', pair:['鉄のフライパンの、目玉焼き。「黄身の色は、」', '霧の山の養鶏場に、朝日。「朝の色。」つづら山の平飼いたまご　10個 680円', '黄身と朝日。中心・半径・橙色が、ぴったり同じです。白身と霧の輪かくも、同じ形です。'] }, `
+  init:(el) => cut(el, 'tama', { c:2.8, j:[2.2, 3.6], a:2.5, b:7, paper:'#fff4e2', pair:['鉄のフライパンの、目玉焼き。「黄身の色は、」', '霧の山の養鶏場に、朝日。「朝の色。」つづら山の平飼いたまご、10個 680円。けさ5時52分から集めた分を、その日のうちに送ります。', '黄身と朝日。中心・半径・橙色が、ぴったり同じです。白身と霧の輪かくも、同じ形です。'] }, `
     <h3><span>黄身の色は、</span><span class="l2">朝の色。</span></h3>
     <p class="ad"><b>つづら山の平飼いたまご</b><i>10個 680円。</i><i>けさ5時52分から集めた分を、</i><i>その日のうちに送ります。</i></p>`, (S) => {
     const { w, h, nar, dpr } = S, D = max(1.25, dpr), RED = '#c63f27', INK = '#17120f', WH = '#fff6e6', OR = '#ffa51a';
-    const R = nar ? 50 : h * .148, X = nar ? w * .53 : w * .675, Y = nar ? h * .53 : h * .45, GY = Y + R * 1.62;
+    const R = nar ? 50 : h * .148, X = w * .5, Y = nar ? h * .53 : h * .45, GY = Y + R * 1.62;
     // 白身の輪かく（＝霧の輪かく）
     const rim = (k = 1, m = 0) => Array.from({ length:26 }, (_, i) => { const a = i / 26 * TAU, q = R * (2.3 + .55 * noise(cos(a) * 1.15 + 5, sin(a) * 1.15 + 2) + .2 * noise(cos(a) * 3.4, sin(a) * 3.4, 4) + .26 * cos(a - .4)) * k + m; return [cos(a) * q, sin(a) * q * .93]; });
     const cloth = sheet(w, h, D, (g) => { g.fillStyle = RED; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(120,20,10,.2)'; const s = nar ? 30 : 44; for (let x = -10; x < w; x += s * 2) g.fillRect(x, 0, s, h); for (let y = -6; y < h; y += s * 2) g.fillRect(0, y, w, s); g.fillStyle = 'rgba(255,220,190,.10)'; for (let y = 0; y < h; y += 3) g.fillRect(0, y, w, 1); for (let x = 0; x < w; x += 3) g.fillRect(x, 0, 1, h); grain(g, w, h, .10, 5, 14); });
     const pan = sheet(w, h, D, (g) => { const Q = R * 3.62; g.translate(X, Y); // 影・持ち手・ふち・底
       g.fillStyle = 'rgba(60,5,0,.42)'; g.beginPath(); g.ellipse(-R * .22, R * .34, Q * 1.05, Q * 1.05, 0, 0, TAU); g.fill();
-      g.save(); g.rotate(nar ? 1.18 : .5); g.fillStyle = 'rgba(60,5,0,.42)'; g.fillRect(Q * .9, -R * .1, R * 5, R * .95); g.fillStyle = INK; g.beginPath(); g.moveTo(Q * .9, -R * .62); g.quadraticCurveTo(Q * 1.12, -R * .34, Q * 1.3, -R * .34); g.lineTo(Q * 1.3 + R * 4, -R * .42); g.lineTo(Q * 1.3 + R * 4, R * .42); g.lineTo(Q * 1.3, R * .34); g.quadraticCurveTo(Q * 1.12, R * .34, Q * .9, R * .62); g.fill(); g.strokeStyle = '#6d5a4c'; g.lineWidth = 2; g.beginPath(); g.moveTo(Q * 1.1, -R * .3); g.lineTo(Q * 1.3 + R * 4, -R * .33); g.stroke(); g.restore();
+      g.save(); g.rotate(nar ? 1.95 : 2.64); g.fillStyle = 'rgba(60,5,0,.42)'; g.fillRect(Q * .9, -R * .1, R * 5, R * .95); g.fillStyle = INK; g.beginPath(); g.moveTo(Q * .9, -R * .62); g.quadraticCurveTo(Q * 1.12, -R * .34, Q * 1.3, -R * .34); g.lineTo(Q * 1.3 + R * 4, -R * .42); g.lineTo(Q * 1.3 + R * 4, R * .42); g.lineTo(Q * 1.3, R * .34); g.quadraticCurveTo(Q * 1.12, R * .34, Q * .9, R * .62); g.fill(); g.strokeStyle = '#6d5a4c'; g.lineWidth = 2; g.beginPath(); g.moveTo(Q * 1.1, -R * .3); g.lineTo(Q * 1.3 + R * 4, -R * .33); g.stroke(); g.restore();
       g.fillStyle = INK; g.beginPath(); g.arc(0, 0, Q, 0, TAU); g.fill();
       const r0 = g.createLinearGradient(-Q, -Q, Q, Q); r0.addColorStop(0, '#a48c78'); r0.addColorStop(.32, '#4a3c33'); r0.addColorStop(.6, '#1f1814'); r0.addColorStop(1, '#6a5648'); g.strokeStyle = r0; g.lineWidth = R * .1; g.beginPath(); g.arc(0, 0, Q * .972, 0, TAU); g.stroke();
       const b = g.createRadialGradient(-Q * .3, -Q * .35, R, 0, 0, Q * .9); b.addColorStop(0, '#382c25'); b.addColorStop(.75, '#221a16'); b.addColorStop(1, '#0e0a08'); g.fillStyle = b; g.beginPath(); g.arc(0, 0, Q * .885, 0, TAU); g.fill();
@@ -39,7 +39,7 @@ IT.tama = { name:'黄身の場所に朝日を置いて、1コマで替える', e
       fill(h1, '#8c3423', 0); const m = g.createLinearGradient(0, GY - R * .3, 0, GY + R * .6); m.addColorStop(0, 'rgba(255,240,215,0)'); m.addColorStop(1, 'rgba(255,240,215,.75)'); g.save(); g.beginPath(); g.rect(0, GY - R * .3, w, R * 1.3); g.clip(); g.fillStyle = m; g.fillRect(0, 0, w, h); g.restore(); fill(h2, '#4a2019', 21);
       const m2 = g.createLinearGradient(0, GY + R * .2, 0, G0 + 4); m2.addColorStop(0, 'rgba(255,240,215,0)'); m2.addColorStop(1, 'rgba(255,240,215,.95)'); g.fillStyle = m2; g.fillRect(0, GY + R * .2, w, G0 - GY); fill(soil, INK, 0);
       // 鶏小屋
-      const cx = nar ? w * .83 : w * .9, cw = nar ? 66 : 132, ch = nar ? 40 : 74, cy = soil(cx) + 3; g.fillStyle = INK; g.fillRect(cx - cw / 2, cy - ch, cw, ch); g.fillStyle = RED; g.beginPath(); g.moveTo(cx - cw * .64, cy - ch * .92); g.lineTo(cx - cw * .1, cy - ch * 1.56); g.lineTo(cx + cw * .1, cy - ch * 1.56); g.lineTo(cx + cw * .64, cy - ch * .92); g.fill(); g.strokeStyle = 'rgba(70,8,2,.55)'; g.lineWidth = 1.2; for (let i = -7; i <= 7; i++){ g.beginPath(); g.moveTo(cx + i * cw * .014, cy - ch * 1.56); g.lineTo(cx + i * cw * .086, cy - ch * .92); g.stroke(); }
+      const cx = nar ? w * .83 : w * .13, cw = nar ? 66 : 132, ch = nar ? 40 : 74, cy = soil(cx) + 3; g.fillStyle = INK; g.fillRect(cx - cw / 2, cy - ch, cw, ch); g.fillStyle = RED; g.beginPath(); g.moveTo(cx - cw * .64, cy - ch * .92); g.lineTo(cx - cw * .1, cy - ch * 1.56); g.lineTo(cx + cw * .1, cy - ch * 1.56); g.lineTo(cx + cw * .64, cy - ch * .92); g.fill(); g.strokeStyle = 'rgba(70,8,2,.55)'; g.lineWidth = 1.2; for (let i = -7; i <= 7; i++){ g.beginPath(); g.moveTo(cx + i * cw * .014, cy - ch * 1.56); g.lineTo(cx + i * cw * .086, cy - ch * .92); g.stroke(); }
       g.fillStyle = OR; g.fillRect(cx - cw * .36, cy - ch * .7, cw * .3, ch * .3); g.fillStyle = INK; for (let i = 1; i < 5; i++) g.fillRect(cx - cw * .36 + i * cw * .06, cy - ch * .7, 1.4, ch * .3); g.fillRect(cx - cw * .36, cy - ch * .56, cw * .3, 1.4); g.fillStyle = '#5a3a28'; g.fillRect(cx + cw * .12, cy - ch * .66, cw * .2, ch * .66); g.fillStyle = INK; g.fillRect(cx + cw * .15, cy - ch * .6, cw * .14, ch * .56);
       // 土の草とわら
       const r = rng(31); for (let i = 0; i < (nar ? 130 : 420); i++){ const x = r() * w, y = lerp(soil(x) + 4, h, pow(r(), .7)), l = 3 + r() * 9; g.strokeStyle = r() < .2 ? 'rgba(255,165,26,.7)' : 'rgba(255,240,215,.28)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - .5) * 10, y - l * .5); g.stroke(); } });
@@ -52,7 +52,7 @@ IT.tama = { name:'黄身の場所に朝日を置いて、1コマで替える', e
       g.save(); g.translate(nx, ny); g.rotate(p * 1.25); g.fillStyle = RED; for (const [a, b, q] of [[-.08, -.14, .05], [0, -.17, .06], [.07, -.13, .05]]){ g.beginPath(); g.arc(a, b, q, 0, TAU); g.fill(); } g.beginPath(); g.ellipse(.07, .13, .04, .07, 0, 0, TAU); g.fill(); g.fillStyle = OR; g.beginPath(); g.moveTo(.09, -.05); g.lineTo(.24, .02); g.lineTo(.09, .06); g.fill(); g.fillStyle = INK; g.beginPath(); g.arc(.03, -.02, .021, 0, TAU); g.fill(); g.restore();
       g.strokeStyle = 'rgba(150,96,56,.75)'; g.lineWidth = .026; g.beginPath(); g.moveTo(.2, -.62); g.quadraticCurveTo(.1, -.36, -.3, -.56); g.moveTo(.08, -.55); g.quadraticCurveTo(0, -.44, -.2, -.55); g.moveTo(-.5, -.86); g.lineTo(-.62, -.98); g.moveTo(-.44, -.76); g.lineTo(-.6, -.88); g.stroke(); g.restore(); };
     const peck = (T, o) => { const u = mod(T + o, 3.4); return u < 1.1 ? 0 : u < 1.4 ? ease.inOutCubic((u - 1.1) / .3) : u < 2.5 ? 1 - .22 * abs(sin((u - 1.4) * PI / .37)) : 1 - ease.inOutCubic(clamp((u - 2.5) / .4)); };
-    const HN = nar ? [[.20, .845, 46, 1, 2.3], [.60, .815, 34, -1, 1.2], [.40, .80, 24, 1, .2]] : [[.50, .955, 104, 1, 2.6], [.79, .935, 84, -1, 1.5], [.615, .855, 44, 1, .3], [.67, .838, 32, -1, 2.0]];
+    const HN = nar ? [[.20, .845, 46, 1, 2.3], [.60, .822, 34, -1, 1.2], [.36, .795, 22, 1, .2], [.45, .785, 17, -1, 2.0]] : [[.34, .965, 108, 1, 2.6], [.60, .935, 84, -1, 1.5], [.445, .855, 44, 1, .3], [.50, .838, 32, -1, 2.0]];
     S.B = (g, T) => { const t = max(0, T - S.c), up = -R * .16 * ease.inOutSine(clamp((t - .7) / 6)); g.drawImage(sky, 0, 0, w, h);
       const gl = g.createRadialGradient(X, Y + up, R, X, Y + up, R * 5.4); gl.addColorStop(0, `rgba(255,190,90,${.55})`); gl.addColorStop(1, 'rgba(255,160,70,0)'); g.fillStyle = gl; g.fillRect(0, 0, w, h);
       const s = 1 + .016 * t; g.save(); g.translate(X, Y); g.scale(1 + .07 * min(t, 9), 1 - .02 * min(t, 9)); g.globalAlpha = 1 - .5 * sm(1.5, 8, t); g.drawImage(mist, -R * 3.5, -R * 3.5, R * 7, R * 7); g.restore();
@@ -65,22 +65,22 @@ IT.tama = { name:'黄身の場所に朝日を置いて、1コマで替える', e
 };
 Object.assign(IT.tama, {
   desc:'鉄のフライパンで焼ける目玉焼きが、1コマで、朝日のさす養鶏場に替わります。黄身と朝日は中心・半径・色が同じで、白身の輪かくは、そのまま朝の霧の輪かくになります。形がそろっているので、効果を何も付けなくても目が迷わず、「この黄身は、あの朝から来た」と伝わります。食べ物・農園の広告、商品の生まれた場所を見せる映像の、始まりに。',
-  recipe:[['画面', '950×518px の全面が1枚の絵。黄身の中心は左から67.5%・上から45%、半径は高さの14.8%（77px）'], ['そろえる物', '黄身と朝日は同じ絵を使う。中心・半径・色が同じ。白身と霧も、同じ輪かくの点から描く'], ['色', '赤 #c63f27、黒 #17120f、白 #fff6e6、橙 #ffa51a の4色を、前と後で使い回す。布の赤→朝やけ、鉄の黒→土、白身→霧と鶏'], ['文字', '見出しは太さ900の60px、説明は14px（約4.3：1）。1行目は替わっても動かさず、2行目だけ後から足す'], ['替わる前', '黄身が左からすべって来て、約2秒で止まる。止まってから替える'], ['つなぎ目', '2.8秒。薄くも、すべりもさせず、1コマで替える'], ['替わった後', '朝日は0.7秒そのまま。それから6秒かけて、半径の16%だけのぼる。2行目は0.75秒後、値段は1.5秒後'], ['スマホ', '半径50px。見出しは37px、小屋は小さく、鶏は3羽']],
+  recipe:[['画面', '950×518px の全面が1枚の絵。黄身の中心は左右のまん中・上から45%、半径は高さの14.8%（77px）。1行目は右、2行目は左に縦書きで置き、文が太陽をはさむ'], ['そろえる物', '黄身と朝日は同じ絵を使う。中心・半径・色が同じ。白身と霧も、同じ輪かくの点から描く'], ['色', '赤 #c63f27、黒 #17120f、白 #fff6e6、橙 #ffa51a の4色を、前と後で使い回す。布の赤→朝やけ、鉄の黒→土、白身→霧と鶏'], ['文字', '見出しは太さ900の縦書きで60px、説明は14px（約4.3：1）。1行目は替わっても動かさず、2行目だけ後から足す'], ['替わる前', '黄身が左からすべって来て、約2秒で止まる。止まってから替える'], ['つなぎ目', '2.8秒。薄くも、すべりもさせず、1コマで替える'], ['替わった後', '朝日は0.7秒そのまま。それから6秒かけて、半径の16%だけのぼる。2行目は0.75秒後、値段は1.5秒後'], ['スマホ', '半径50px。見出しは横書きの2行で37px。小屋と鶏を小さくする。鶏の数（4羽）と文は同じ']],
   reduce:'前と後の2枚を左右に並べ、下に「同じ物」の説明を出します。つまみを動かすと、1枚ずつ見られます。',
   prompt:`平飼いたまごの広告の、最初の画面を作ってください。フライパンの目玉焼きが、1コマで朝日の養鶏場に替わります。HTML・CSS・Canvas だけで作り、画像ファイルは使いません。
 ・主役：黄身と朝日。2つの場面で、中心・半径・色をぴったり同じにする。同じ1つの絵を両方で使う。
-・画面の組み方：横長の全面が絵。黄身の中心は左から67.5%・上から45%、半径は画面の高さの15%。左上に見出し、左下に商品名と値段。
+・画面の組み方：横長の全面が絵。黄身の中心は左右のまん中・上から45%、半径は画面の高さの15%。見出しは縦書きで、1行目を黄身の右、2行目を左に置く（文が太陽をはさむ）。右下に商品名と値段。
 ・色は4色だけ：赤 #c63f27、黒 #17120f、白 #fff6e6、橙 #ffa51a。前の場面と後の場面で、同じ4色の役目を入れかえる。
-・前の場面：真上から見た、赤い格子の布と黒い鉄のフライパン。持ち手は右下へ画面の外まで。白身は、でこぼこの輪かく、ふちは茶色く焦げ、細かいあわがはじける。黄身に白い光を1つ。
-・後の場面：赤い朝やけの空、白い霧、黒い山と杉の線、黒い土。右に赤い屋根の鶏小屋、手前に白い鶏を大小4羽。霧は、白身とまったく同じ輪かくにして、ふちだけぼかす。
+・前の場面：真上から見た、赤い格子の布と黒い鉄のフライパン。持ち手は左下へ画面の外まで。白身は、でこぼこの輪かく、ふちは茶色く焦げ、細かいあわがはじける。黄身に白い光を1つ。
+・後の場面：赤い朝やけの空、白い霧、黒い山と杉の線、黒い土。左に赤い屋根の鶏小屋、手前に白い鶏を大小4羽。霧は、白身とまったく同じ輪かくにして、ふちだけぼかす。
 ・文字：太いゴシックの白。見出し60px「黄身の色は、」「朝の色。」、説明14px。1行目は前の場面で出し、替わっても1pxも動かさない。
 ・動きの順番：黄身が左からすべって来て、約2秒で止まる → 2.8秒に、効果なしの1コマで替える → 0.7秒は何も動かさない → 朝日が6秒かけて半径の16%だけのぼり、霧が横に広がって薄くなり、鶏が土をつつく。2行目は替わってから0.75秒後、値段は1.5秒後。
 ・操作：「つなぎをゆっくり見る」ボタン（替わる0.6秒前から4分の1の速さ。黄身のふちに細い点線の円を出す）と、つなぎの前後を行き来するつまみ。本物の button と input で作る。
-・スマホ：黄身の半径50px、画面の中央。見出し37pxは左上、商品名は左下。
+・スマホ：黄身の半径50px、画面の中央。見出しは横書き37pxで上に2行、商品名は左下。鶏の数と文は変えない。
 ・動きを減らす設定：前と後の2枚を並べ、「中心・半径・色が同じ」と文で書く。
 ・入れない物：薄くなって替わる効果、丸く開く効果、ズーム、光の点滅。`,
   code:`// 主役は1つの絵。場所と半径を、場面の外に1回だけ書く
-const 主役 = { x: 幅 * .675, y: 高さ * .45, r: 高さ * .148 };
+const 主役 = { x: 幅 * .5, y: 高さ * .45, r: 高さ * .148 };
 function 描く(秒) {
   if (秒 < 2.8) { 布とフライパン(); 白身(輪かく); 黄身(主役.x + すべり(秒), 主役.y, 主役.r); }
   else          { 朝の空(); 霧(輪かく); 黄身(主役.x, 主役.y - のぼり(秒 - 2.8), 主役.r); 山と鶏(); }

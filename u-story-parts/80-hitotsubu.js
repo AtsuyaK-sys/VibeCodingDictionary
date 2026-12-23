@@ -1,6 +1,6 @@
 /* ---------- ひと粒 ---------- 茶わんに残ったごはん粒から、食卓・家・田んぼまで引いて、季節が変わり、稲穂を通って同じ粒へもどる */
 IT.hitotsubu = { name:'茶わんに残した、ひと粒。引いていくと田んぼまで続いていた', en:'One Grain Left', h:540, wide:true, tags:['上から見る', '引くカメラ', 'ごはん', '季節'],
-  init:(el) => story(el, 'hitotsubu', { end:14, poster:4.4, names:[[0, '茶わんに残ったひと粒'], [2, '茶わん'], [3.4, '家族の食卓'], [5.2, '家'], [6.6, '田んぼ。夏'], [8, '秋になる'], [9.6, '稲穂'], [11.4, '同じひと粒'], [12.6, '食べおわった茶わん']] }, `
+  init:(el) => story(el, 'hitotsubu', { end:14, poster:4.7, names:[[0, '茶わんに残ったひと粒'], [2, '茶わん'], [3.4, '家族の食卓'], [5.2, '家'], [6.6, '田んぼ。夏'], [8, '秋になる'], [9.6, '稲穂'], [11.4, '同じひと粒'], [12.6, '食べおわった茶わん']] }, `
     <h3 class="mx-u-story-sr">茶わんに残した、ひと粒の話</h3>
     <div class="ln"><p>ひと粒、のこした。</p><p>四人で食べた、朝ごはん。</p><p>家のまわりは、ぜんぶ田んぼ。</p><p>ひと夏、待って、</p><p>ここから来た、ひと粒だった。</p><p>ごちそうさま。</p></div>
     <input class="mx-u-story-r" type="range" aria-label="見る高さと時間">`, (S) => {
@@ -34,7 +34,7 @@ IT.hitotsubu = { name:'茶わんに残した、ひと粒。引いていくと田
     const HO = (() => { const r = rng(6), o = []; for (let i = -7; i < 9; i++) for (const q of [-1, 1]){ if (i === 0 && q === 1) continue; o.push([i * 215 + (q > 0 ? 0 : 110), q * (118 + 34 * r()) + i * i * 7, q * .34 + i * .035, .9 + .15 * r()]); } return o; })();
     const ho = (g, k) => { const c = ['#e6ae3a', '#96620f', '#c08a22']; g.strokeStyle = c[1]; g.lineWidth = 26; g.lineCap = 'round'; g.beginPath(); g.moveTo(-2600, 330); g.quadraticCurveTo(-600, -60, 0, -118); g.quadraticCurveTo(900, -170, 1900, 330); g.stroke(); HO.forEach(([x, y, r, s], i) => momi(g, x, y - 118, r, s, i % 3 ? c : ['#f0c25a', c[1], c[2]])); };
     /* 高さ：それぞれの絵の、1単位が何画素か（対数でなめらかに引く） */
-    const Z = nar ? [[0, 0], [1.1, 0], [2.5, -1.75], [3.9, -2.95], [4.9, -3.05], [6.7, -5.6], [8.8, -5.7]] : [[0, 0], [1.1, 0], [2.5, -1.75], [3.9, -3.3], [4.9, -3.38], [6.7, -6.02], [8.8, -6.12]], z = (T) => track(Z, T, ease.inOutSine), ps = $$('.ln p'), W0 = [[-1, 2], [3.7, 5.2], [6.5, 7.9], [8.2, 9.3], [10.1, 11.9], [12.9, 99]];
+    const Z = nar ? [[0, 0], [1.1, 0], [2.5, -1.75], [3.7, -2.95], [4.6, -3.45], [4.9, -3.46], [6.7, -5.6], [8.8, -5.7]] : [[0, 0], [1.1, 0], [2.5, -1.75], [3.9, -3.3], [4.9, -3.38], [6.7, -6.02], [8.8, -6.12]], z = (T) => track(Z, T, ease.inOutSine), ps = $$('.ln p'), W0 = [[-1, 2], [3.7, 5.2], [6.5, 7.9], [8.2, 9.3], [10.1, 11.9], [12.9, 99]];
     const at = (g, s, f) => { g.save(); g.scale(s, s); f(g); g.restore(); };
     S.draw = (T, dt, t) => { const g = S.g, k = sm(7.4, 8.9, T), dive = pr(T, 9, .9, ease.inCubic), up = T >= 9.9, mus = sm(10.9, 11.5, T), red = pr(T, 11.3, .7, ease.inOutCubic), back = pr(T, 12.1, 1.1, ease.inOutCubic), e = exp(z(T)) * U; g.fillStyle = C.shu; g.fillRect(0, 0, w, h); g.save(); g.translate(CX, CY);
       /* 茶わんの半径 1000 は、粒の長さ300に対する大きさ。食卓は 1000/120 倍、田んぼは 屋根 7000 → 560 */
@@ -46,7 +46,7 @@ IT.hitotsubu = { name:'茶わんに残した、ひと粒。引いていくと田
         if (dive > .5){ g.globalAlpha = sm(.5, 1, dive); g.fillStyle = '#dce8dd'; g.fillRect(-w, -h, w * 2, h * 2); g.globalAlpha = 1; }
       } else { const s0 = lerp(.26, 1, pr(T, 9.9, 1.5, ease.outCubic)) * U; g.fillStyle = '#dce8dd'; g.fillRect(-w, -h, w * 2, h * 2);
         const rot = lerp(.35, 0, sm(10.4, 11.4, T)) + .012 * sin(t * 1.2) * (1 - red); g.save(); g.rotate(rot); at(g, s0, (g) => ho(g, 1)); g.restore();
-        if (red > 0){ const R = hypot(w, h) * red; g.save(); g.beginPath(); g.arc(0, 0, R, 0, TAU); g.clip(); g.fillStyle = C.shu; g.fillRect(-w, -h, w * 2, h * 2); const bz = U * lerp(1, nar ? .2 : .185, back); if (back > 0){ g.fillStyle = C.ki; g.fillRect(-w, -h, w * 2, h * 2); g.strokeStyle = C.ki2; g.lineWidth = 3; for (let i = -7; i < 8; i++){ g.beginPath(); g.moveTo(-w, i * 44 * U); g.bezierCurveTo(-w * .2, i * 44 * U + 12 * sin(i), w * .2, i * 44 * U - 14 * cos(i * 2), w, i * 44 * U + 4); g.stroke(); } } bowl(bz); if (back > 0) at(g, bz, (g) => hashi(g, lerp(2600, nar ? 200 : 1500, back), nar ? 1330 : 0, nar ? .05 : -PI / 2 + .1, 2100)); g.restore(); }
+        if (red > 0){ const R = hypot(w, h) * red; g.save(); g.beginPath(); g.arc(0, 0, R, 0, TAU); g.clip(); g.fillStyle = C.shu; g.fillRect(-w, -h, w * 2, h * 2); const bz = U * lerp(1, nar ? .2 : .185, back); if (back > 0){ g.fillStyle = C.ki; g.fillRect(-w, -h, w * 2, h * 2); g.strokeStyle = C.ki2; g.lineWidth = 3; for (let i = -7; i < 8; i++){ g.beginPath(); g.moveTo(-w, i * 44 * U); g.bezierCurveTo(-w * .2, i * 44 * U + 12 * sin(i), w * .2, i * 44 * U - 14 * cos(i * 2), w, i * 44 * U + 4); g.stroke(); } } bowl(bz); if (back > 0) at(g, bz, (g) => hashi(g, lerp(2600, nar ? 0 : 1500, back), nar ? 1330 : 0, nar ? .05 : -PI / 2 + .1, 2100)); g.restore(); }
         const eat = sm(11.95, 12.25, T); if (eat < 1){ g.save(); g.rotate(rot * (1 - mus)); const c = ['#f3c964', '#96620f', '#c08a22']; if (mus > 0) at(g, U * (1 - .7 * eat), (g) => kome(g, 1 - eat)); if (mus < 1) for (const q of [-1, 1]){ g.save(); g.globalAlpha = 1 - sm(.55, 1, mus); g.translate(-40 * mus * U, q * 150 * mus * U); g.rotate(-q * .32 * mus); g.beginPath(); g.rect(-400 * U, q < 0 ? -300 * U : -.5, 900 * U, 300 * U); g.clip(); momi(g, 0, 0, 0, s0 * 1.02, c); g.restore(); } g.restore(); } }
       g.restore();
       say(ps, T, W0, .3); };

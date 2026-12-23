@@ -1,5 +1,7 @@
 /* 画面の演出 表現集 — つなぎ・切りかえ（mx-u-cut 接頭辞） */
-.mx-u-cut-ui{ position:absolute; inset:0; font-family:"Noto Sans JP", system-ui, sans-serif; line-height:1.6; text-align:left; pointer-events:none; --ink:#1c1a17; --paper:#f4efe6; color:var(--ink); }
+/* 1字だけが次の行に残らないように、語のまとまりで折る */
+.mx-u-cut{ container-type:inline-size; }
+.mx-u-cut-ui{ word-break:keep-all; word-break:auto-phrase; overflow-wrap:anywhere; text-wrap:pretty; position:absolute; inset:0; font-family:"Noto Sans JP", system-ui, sans-serif; line-height:1.6; text-align:left; pointer-events:none; --ink:#1c1a17; --paper:#f4efe6; color:var(--ink); }
 .mx-u-cut-ui *{ margin:0; box-sizing:border-box; }
 .mx-u-cut-ui i, .mx-u-cut-ui em{ font-style:normal; }
 .mx-u-cut-ui [hidden]{ display:none !important; }
@@ -32,7 +34,7 @@
   .mx-u-cut-ui .bar button{ flex:1; padding:4px 6px; font-size:12.5px; }
   .mx-u-cut-ui .sc{ flex:1 0 100%; font-size:12px; gap:8px; }
   .mx-u-cut:has(> .mx-play) .bar{ padding-left:10px; }
-  .mx-u-cut:has(> .mx-play) .bar .slow{ margin-left:86px; }
-  .mx-u-cut .mx-play{ left:10px; bottom:48px; width:80px; padding:2px 4px; }
+  .mx-u-cut:has(> .mx-play) .bar .slow{ margin-left:78px; font-size:12px; padding:4px 2px; }
+  .mx-u-cut .mx-play{ left:10px; bottom:48px; width:72px; padding:2px; }
   .mx-u-cut-ui .pair{ font-size:12px; line-height:1.5; }
 }

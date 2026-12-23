@@ -1,5 +1,5 @@
 /* 絵の壁 */
-@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-layout-wall){ --stage-h:640px !important; } }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-layout-wall){ --stage-h:600px !important; } }
 .mx-u-layout-wall{ color:#fff1e2; }
 .mx-u-layout-wall .cap{ position:absolute; left:36px; bottom:26px; font-family:"Yu Mincho", YuMincho, "Hiragino Mincho ProN", "Noto Serif JP", "BIZ UDPMincho", serif; }
 .mx-u-layout-wall .cap b{ display:block; font-size:54px; font-weight:500; letter-spacing:.14em; line-height:1.15; }
