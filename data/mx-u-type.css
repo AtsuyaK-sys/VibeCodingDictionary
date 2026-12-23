@@ -6,6 +6,9 @@
 .mx-u-type-ui :focus-visible{ outline:3px solid currentColor; outline-offset:3px; }
 .mx-u-type-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .mx-u-type .mx-play{ z-index:4; }
+/* 「動かす」ボタン（動きを減らす設定の時だけ出る）は、下の案内に重ねず、右上へ */
+.mx-u-type .mx-play{ left:auto; right:50px; top:8px; bottom:auto; }
+@media (max-width:640px){ .mx-u-type .mx-play{ right:8px; padding:3px 8px; min-height:0; font-size:12px; } .mx-u-type-echo .mx-play{ top:72px; } .mx-u-type-road .mx-play{ top:108px; } }
 
 /* 読点 */
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-type-comma){ --stage-h:600px !important; } }

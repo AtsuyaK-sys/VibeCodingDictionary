@@ -304,7 +304,7 @@ IT.machi = { name:'筆順どおりに歩くと、地図に「町」の字が残�
   init:(el) => type(el, 'machi', 11.2, `
     <p class="mx-u-type-sr">地図の上に、赤い線で「町」の字が書かれています。</p>
     <div class="pan"><h3>町を、<br>書く。</h3><p class="d">第12回 まちあるき<br>5月9日（日）9時　駅前に集合</p>
-      <ol>${['とうふ屋の角から', '柿の木坂を回って', '床屋のうらを抜け', '銭湯の前を東へ', '川ぞいの土手', '朝顔商店街', '公園で、はねる'].map((t, i) => `<li><b>${i + 1}</b>${t}</li>`).join('')}</ol>
+      <ol>${['とうふ屋の角から', '柿の木坂へ', '床屋のうらを抜け', '銭湯の前を東へ', '川ぞいの土手', '朝顔商店街', '公園で、はねる'].map((t, i) => `<li><b>${i + 1}</b>${t}</li>`).join('')}</ol>
       <p class="km">歩いた長さ（点線はバス）<br><b>0.0</b> km</p></div>`, (S) => {
     const { g, w, h, nar } = S, INK = '#22302b', RED = '#e0342a', LAND = '#d7dcc8', HOUSE = '#bfc7ae', ROAD = '#fcfbf5', li = S.$$('li'), km = S.$('.km b');
     const MX0 = nar ? 0 : w * .31, MW = w - MX0, MH = nar ? h - 250 : h, r = rng(77);
@@ -638,9 +638,9 @@ IT.lead = { name:'字のない駒を1本はさんで刷ると、「この　も�
       rol.visible = rk > 0 && rk < 1; rol.position.set(rx, HB + .09 + .42, 0); rol.rotation.z = -(rx - X0) / .42;
       paper(t > 6.7 ? gap : 'none'); const a = lerp(lerp(A0, PI / 2, down), A0, up); bend(a, down < 1 ? -.7 * sin(PI * down) : .95 * sin(PI * up)); front.position.y = back.position.y = -.035 * press;
       const say = from ? 1 - pr(t, 5.5, .2) + pr(t, 8.25, .4) : pr(t, 8.25, .4); top.style.opacity = say; btn.style.opacity = from ? 1 : say; btn.style.visibility = from || say > 0 ? 'visible' : 'hidden'; const s = gap ? '紙に「この（空き）も活字です」と刷られています。' : '紙に「このも活字です」と、空きなしで刷られています。'; if (t > 8.2 && sr.textContent !== s) sr.textContent = s; };
-    { const a = -.72, q = new T.Vector3(-PW / 2, HY + cos(a) * (PLN - 1.1), HZ + sin(a) * (PLN - 1.1)).project(cam), x = (q.x + 1) / 2 * w + (nar ? 20 : 26); top.style.left = top.style.right = x + 'px'; }      // 案内の文を、紙のはしにそろえる
+    { const a = -.72, q = new T.Vector3(-PW / 2, HY + cos(a) * (PLN - 1.1), HZ + sin(a) * (PLN - 1.1)).project(cam), x = (q.x + 1) / 2 * w + (nar ? 20 : 26); top.style.left = top.style.right = max(14, x) + 'px'; }      // 案内の文を、紙のはしにそろえる
     S.box.addEventListener('click', (e) => { const b = e.target.closest('.mx-play'); if (b && /止/.test(b.textContent) && Tm >= END && !from) Tm = 0; });
-  }, { cls:'mx-u-type mx-u-type-lead', still:END, orbit:false, fit:.01, fov:nar0() ? 34 : 25, env:.55, sun:1.7, sunAt:[-5, 9, 5], shadow:8 }); },
+  }, { cls:'mx-u-type mx-u-type-lead', still:END, orbit:false, fit:nar0() ? .477 : .01, fov:nar0() ? 34 : 25, env:.55, sun:1.7, sunAt:[-5, 9, 5], shadow:8 }); },
   recipe:[['画面', '手前に活字の1行（8本）、奥に同じ幅の紙。下半分が道具、上半分が刷り上がり。紙の字は、活字の真上に出す'], ['言葉', '「この　も活字です」。空きがないと「このも活字です」になり、意味が通らない文にする'], ['書体と色', '明朝の太字。台の色はからし色 #dfa424、活字は鉛の灰、枠は茶の木、紙は生成り、字は黒'], ['活字の向き', '手前から見て上下さかさ。左から右への順番は変えない。紙を奥へめくると、正しい向きになる'], ['並べる', '0.25秒から0.27秒おきに、高さ4.6から7本を落とす。着いた時に0.07だけはねる'], ['空き', '2.65〜3.15秒で右の5本をずらし、3.6秒に低い駒を落とす。高さは活字より0.42低い'], ['刷る', 'ローラー 4.3〜5.6秒（通った字から黒くなる）→ 紙をかぶせる 5.7〜6.45秒 → 押す 0.5秒 → めくる 7.2〜8.35秒。めくる間は、紙がしなる'], ['スマホ', '4本ずつ2行。「この　も／活字です」']],
   reduce:'「この　も活字です」と刷り上がった、9.4秒の1枚で止めます。ボタンを押すと、空きのない刷り上がりに切りかわります。',
   prompt:`活版印刷の教室の案内画面を、3D（three.js）で作ってください。金属の活字を1本ずつ並べ、インクをぬって紙に刷ると「この　も活字です」と読めます。空きの所にも、字のない駒が1本入っています。
