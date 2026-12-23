@@ -1,3 +1,28 @@
+/* 外した項目（2026-12-23、c4-eval6 の採点 3.2）。素材タブ「金箔」。使う部品：00-head の NOISE・TONE・SOFTBOX・backdrop・caption・sm（今も data/mx-d-material.js にある）と、下の Cloth・SPLINE（一緒に外した。絹 material-silk.js も使う）
+   区分：「光の返り方が変わる」の3番目（pick に '金箔'）
+   CSS：@media (max-width:640px){ .mx-d-material-gold .mx-d-material-cap{ left:0; right:0; top:0; padding:9px 48px 9px 14px; background:rgba(34,20,16,.9); } }
+   VD.annotate の行：
+  '金箔：息でふるえ、光に透かすと青緑になる': { source:[['金箔の歴史（Craftsmanship Magazine、英語）', 'https://craftsmanship.net/?p=33030'], ['金沢の金箔（政府広報オンライン）', 'https://www.gov-online.go.jp/eng/publicity/book/hlj/html/202210/202210_06_jp.html']], checked:D, verify:'約0.1マイクロメートル（1万分の1ミリ）の箔が、緑がかった光を通すことを記事の本文で確かめました。金沢の箔の厚さは検索結果の要約で確認。透ける強さは箔の厚さと金の割合で変わり、厚い箔ではほとんど透けません。見本では分かりやすいように明るくしています。' },
+*/
+// 布の計算（ベルレ法）。W×H の点を、縦横・ななめ・1つ飛ばしの長さで保つ。描く側は、点の場所を絵に入れ、なめらかな曲面（B スプライン）として読む
+class Cloth {
+  constructor(T, W, H, sx, sy, at){ this.W = W; this.H = H; const n = W * H; this.n = n; this.p = new Float32Array(n * 3); this.q = new Float32Array(n * 3); this.m = new Float32Array(n).fill(1); this.nr = new Float32Array(n * 3); const dx = sx / (W - 1), dy = sy / (H - 1);
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) at(i / (W - 1), j / (H - 1), this.p, (j * W + i) * 3); this.q.set(this.p);
+    this.C = []; this.add = (di, dj, k) => this.C.push([di, dj, (di * dx) ** 2 + (dj * dy) ** 2, k]); this.tex = new T.DataTexture(new Float32Array(n * 4), W, H, T.RGBAFormat, T.FloatType); }
+  link(st, sh, be){ this.add(1, 0, st); this.add(0, 1, st); this.add(1, 1, sh); this.add(-1, 1, sh); this.add(2, 0, be); this.add(0, 2, be); return this; }
+  normals(){ const { W, H, p, nr } = this; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++){ const o = (j * W + i) * 3, a = (j * W + Math.min(W - 1, i + 1)) * 3, b = (j * W + Math.max(0, i - 1)) * 3, c = (Math.min(H - 1, j + 1) * W + i) * 3, d = (Math.max(0, j - 1) * W + i) * 3, ux = p[a] - p[b], uy = p[a + 1] - p[b + 1], uz = p[a + 2] - p[b + 2], vx = p[c] - p[d], vy = p[c + 1] - p[d + 1], vz = p[c + 2] - p[d + 2]; let x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; const l = Math.sqrt(x * x + y * y + z * z) || 1; nr[o] = x / l; nr[o + 1] = y / l; nr[o + 2] = z / l; } }
+  // air(x,y,z,out)：その場所の風の速さ。ad：風を受ける強さ、g：重さ
+  step(h, { g = 9.8, ad = 4, it = 6, damp = .999, tg = .06, air }){ const { p, q, n, m, nr, C, W, H } = this, w = [0, 0, 0], h2 = h * h; let free = true; for (let i = 0; i < n; i++) if (m[i] !== 1){ free = false; break; } this.normals();
+    for (let i = 0, o = 0; i < n; i++, o += 3){ if (!m[i]) continue; let vx = (p[o] - q[o]) * damp, vy = (p[o + 1] - q[o + 1]) * damp, vz = (p[o + 2] - q[o + 2]) * damp; w[0] = w[1] = w[2] = 0; if (air) air(p[o], p[o + 1], p[o + 2], w); const rx = w[0] * h - vx, ry = w[1] * h - vy, rz = w[2] * h - vz, d = (rx * nr[o] + ry * nr[o + 1] + rz * nr[o + 2]) * Math.min(.9, ad * h), t = ad * h * tg; vx += nr[o] * d + rx * t; vy += nr[o + 1] * d + ry * t; vz += nr[o + 2] * d + rz * t; q[o] = p[o]; q[o + 1] = p[o + 1]; q[o + 2] = p[o + 2]; p[o] += vx; p[o + 1] += vy - g * h2; p[o + 2] += vz; }
+    for (let k = 0; k < it; k++){ for (let c = 0; c < (k & 1 ? 2 : 6); c++){ const di = C[c][0], dj = C[c][1], L2 = C[c][2], ks = C[c][3], off = dj * W + di, i0 = di < 0 ? -di : 0, i1 = di > 0 ? W - di : W, kh = ks * .5; for (let j = 0; j + dj < H; j++) for (let i = i0; i < i1; i++){ const ia = j * W + i, a = ia * 3, b = a + off * 3, ax = p[a], ay = p[a + 1], az = p[a + 2], bx = p[b], by = p[b + 1], bz = p[b + 2], dx = bx - ax, dy = by - ay, dz = bz - az; let ma = 1, mb = 1, f = 1 - 2 * L2 / (dx * dx + dy * dy + dz * dz + L2); if (free) f *= kh; else { ma = m[ia]; mb = m[ia + off]; if (ma + mb === 0) continue; f *= ks / (ma + mb); } const fa = f * ma, fb = f * mb; p[a] = ax + dx * fa; p[a + 1] = ay + dy * fa; p[a + 2] = az + dz * fa; p[b] = bx - dx * fb; p[b + 1] = by - dy * fb; p[b + 2] = bz - dz * fb; } } } }
+  push(){ const d = this.tex.image.data, p = this.p; for (let i = 0; i < this.n; i++){ d[i * 4] = p[i * 3]; d[i * 4 + 1] = p[i * 3 + 1]; d[i * 4 + 2] = p[i * 3 + 2]; d[i * 4 + 3] = 1; } this.tex.needsUpdate = true; }
+}
+// 布の点の絵から、なめらかな場所 P と、横・縦の傾き dU・dV を読む（頂点シェーダー）
+const SPLINE = `uniform sampler2D uC; uniform vec2 uG;
+  vec4 bw(float t){ float a = 1. - t; return vec4(a * a * a, 3. * t * t * t - 6. * t * t + 4., 3. * a * a * a - 6. * a * a + 4., t * t * t) / 6.; } vec4 bd(float t){ float a = 1. - t; return vec4(-a * a, 3. * t * t - 4. * t, -3. * a * a + 4. * a, t * t) * .5; }
+  vec3 pt(ivec2 i){ ivec2 m = ivec2(uG) - 1; ivec2 c = clamp(i, ivec2(0), m); vec3 a = texelFetch(uC, c, 0).xyz; if (c != i){ ivec2 r = 2 * c - i; a = 2. * a - texelFetch(uC, clamp(r, ivec2(0), m), 0).xyz; } return a; }
+  void spline(vec2 uv, out vec3 P, out vec3 dU, out vec3 dV){ vec2 g = uv * (uG - 1.), i = min(floor(g), uG - 2.), f = g - i; vec4 a = bw(f.x), b = bw(f.y), da = bd(f.x), db = bd(f.y); P = dU = dV = vec3(0.); for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++){ vec3 q = pt(ivec2(i) + ivec2(x - 1, y - 1)); P += q * a[x] * b[y]; dU += q * da[x] * b[y]; dV += q * a[x] * db[y]; } }
+`;
 /* ---------- 金箔（うすさ） ---------- 1辺を1とする。左は暗い壁、右は明るい障子 */
 items.push({ name:'金箔：息でふるえ、光に透かすと青緑になる', en:'Gold Leaf', h:460, wide:true, tags:['3D', '金属', 'うすい膜', 'ゆれる'],
   desc:'金箔の厚さは、およそ1万分の1ミリ。<b>暗い壁の前では金色に光りますが、明るい障子の前へ動かすと、同じ箔が青緑に透けます</b>。うすい金は、黄色い光をはね返し、緑のあたりの光を少しだけ通すからです。障子の桟まで透けて見えます。息をかけると、重さのない膜らしく、しわの1つずつがちがう向きに光ります。画面を押すと息をかけられます。高級な箱・賞状・招待状の見せ場や、「うすさ」「軽さ」を伝えたい場面の手本です。',
