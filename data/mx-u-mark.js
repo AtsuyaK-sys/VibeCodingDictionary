@@ -3,7 +3,7 @@
    mark() … 画面の土台。下に絵（Canvas）、上に本物の文字とボタン（HTML）。絵で描いた文字にも、読み上げ用の本物の文（.mx-u-mark-sr）を置く。
             画面の半分が見えてから始まり、end 秒で決めの1枚になる */
 (function(){
-const { TAU, clamp, lerp, inv, map, damp, mod, ease, track, rng, noise, fbm, Spring } = MX, PI = Math.PI, { sin, cos, tan, abs, sqrt, min, max, pow, floor, ceil, round, hypot, atan2, exp, sign } = Math;
+const { TAU, clamp, lerp, inv, map, damp, mod, ease, track, rng, noise, fbm, Spring } = MX, PI = Math.PI, { sin, cos, tan, abs, sqrt, min, max, pow, floor, ceil, round, hypot, atan2, acos, exp, log, sign } = Math;
 const P = 'mx-u-mark', IT = {}, NOTE = {}, CK = '2026年12月23日';
 const MIN = '"Yu Mincho", YuMincho, "Hiragino Mincho ProN", "Noto Serif JP", "BIZ UDPMincho", serif', GO = '"Noto Sans JP", system-ui, sans-serif';
 const sm = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -191,7 +191,7 @@ IT.sagi = { name:'クリーニング店のサギ：針金1本を曲げ、シャ�
     const line = (g, t, lw, plain) => { g.strokeStyle = WH; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round'; const a = wire(R, 0, t), b = wire(plain ? L.slice(0, 5) : L, PI, t); stroke(g, [...b.slice().reverse(), ...a.slice(1)]); };
     const TS = 4.3, sw = new Spring(0, .62, .13), lg = new Spring(0, 1.1, .2); let kicked = false; S.reset = () => { sw.x = sw.v = lg.x = lg.v = 0; kicked = false; };
     S.tick = (dt, t0) => { const t = t0 + .3; if (t > TS + .3 && !kicked){ kicked = true; sw.v = .34; } sw.to = t > 9 ? .012 * sin((t - 9) * 1.15) : 0; sw.step(dt); lg.to = -sw.v * .5; lg.step(dt); };
-    const NS = nar ? nm.forEach(e => { e.style.fontSize = min(31, w * .105) + 'px'; }) : 0, mk = [nar ? w - 40 : w * .57 + 52, nar ? h - 80 : h * .44, nar ? .19 : .40];
+    const NS = nar ? nm.forEach(e => { e.style.fontSize = min(31, w * .105) + 'px'; }) : 0, mk = [nar ? w * .87 : w * .57 + 52, nar ? h - 80 : h * .44, nar ? w * .00064 : .40];
     S.draw = (t0) => { const t = t0 + .3, g = S.g; g.fillStyle = BG; g.fillRect(0, 0, w, h);
       const q = clamp((t - TS) / .5), drop = t < TS ? 0 : q < 1 ? ease.inQuad(q) : 1 + .07 * exp(-(t - TS - .5) * 6) * sin((t - TS - .5) * 17);
       g.save(); g.translate(px, py); g.rotate(sw.x); g.translate(-PEG[0] * k, -PEG[1] * k); g.scale(k, k); line(g, t, LW); if (drop > 0) shirt(g, drop, clamp(lg.x, -.08, .08));
@@ -203,7 +203,7 @@ IT.sagi = { name:'クリーニング店のサギ：針金1本を曲げ、シャ�
       /* 右の小さなしるし：線だけの形 */
       const a = pr(t, 4.9, .5); if (a > 0){ g.save(); g.globalAlpha = a; g.translate(mk[0], mk[1]); g.scale(mk[2], mk[2]); line(g, 99, 17, true); g.fillStyle = RD; g.beginPath(); g.arc(PEG[0], PEG[1] + 3, 14, 0, TAU); g.fill(); g.restore(); }
       nm.forEach((e, i) => { const u = pr(t, 4.75 + i * .16, .7); e.style.clipPath = `inset(-10% ${(1 - u) * 100}% -20% 0)`; e.style.display = 'inline-block'; }); nf.style.opacity = pr(t, 5.5, .6); };
-  }) };
+  }, { still:14 }) };
 
 Object.assign(IT.sagi, {
   desc:'「ハンガー」と「サギ」という2つの物が、同じ1本の線でできていることを見せるロゴの見本です。画面をはしからはしまで横切る白い針金が、赤い点の所から順に曲がっていきます。角が2つ折れて三角のハンガーになり、残りがのびて首・頭・くちばしになります。針金の長さは、はじめから終わりまで変わりません。シャツを掛けると、えりから首を出した鳥になり、重さでゆっくり揺れます。赤い点は、最後に掛け釘になります。線1本でできたロゴの紹介や、店のサイトの最初の画面に向きます。',
@@ -239,6 +239,148 @@ function wire(parts, t) {
   return points;
 }` });
 NOTE.sagi = { verify:'店の名前と受け付けの時間は架空です。針金の曲げ方は、長さが変わらないように計算した物で、本物のハンガーの作り方の順番とは限りません。' };
+
+/* ---------- 渡し場：潮が引くと、2つの島のしるしがつながる ---------- 島と海の底の高さを1枚の地図で持ち、「海より高い所」だけをぬる。道がつながっている時だけ、しるしもつながる */
+IT.shio = { name:'渡し場のしるし：潮が引いて道が出ると、2つの丸がつながる', en:'A Mark That Follows the Tide', h:540, wide:true, tags:['変わるロゴ', '時刻', '地図', 'つまみ'],
+  init:(el) => mark(el, 'shio', 5.6, `
+    <h3 class="mx-u-mark-sr">とどき島の渡し場</h3>
+    <p class="il">渡し場</p><p class="il">とどき島</p>
+    <p class="bg" aria-live="polite"></p><p class="sb"></p>
+    <input type="range" min="360" max="1080" step="10" value="420" aria-label="時刻"><output class="ck" aria-hidden="true"></output>`, (S) => {
+    const { w, h, nar, $, $$ } = S, C = { sea:'#17767d', s2:'#2a8d90', s3:'#4aa7a3', wet:'#e2c787', dry:'#fbebc3', ink:'#12343b', red:'#e0492f', wh:'#fff6dc' }, FT = nar ? 112 : 112, H = h - FT - (nar ? 100 : 0);
+    /* 島2つと、その間の浅い尾根。長さの単位は s。高さは、ふつうの海の高さを0、いちばん引いた時を−0.9とする */
+    const s = nar ? min(w * .87, H * .77) : 318, A = nar ? [.35, .74, .30] : [.60, .74, .43], B = nar ? [.74, .24, .175] : [1.66, .44, .25], M = [(A[0] + B[0]) / 2 + (nar ? .10 : .04), (A[1] + B[1]) / 2 + (nar ? .07 : .15)], SAD = -.35, bow = (u) => { const a = 1 - u; return [a * a * A[0] + 2 * a * u * M[0] + u * u * B[0], a * a * A[1] + 2 * a * u * M[1] + u * u * B[1]]; };
+    const RG = Array.from({ length:33 }, (_, i) => [...bow(i / 32), i / 32]), hgt = (x, y) => { const a = (A[2] - hypot(x - A[0], y - A[1])) * 13, b = (B[2] - hypot(x - B[0], y - B[1])) * 13; let d = 9, u = 0; for (let i = 0; i < 32; i++){ const p = RG[i], r = RG[i + 1], ex = r[0] - p[0], ey = r[1] - p[1], v = clamp(((x - p[0]) * ex + (y - p[1]) * ey) / (ex * ex + ey * ey)), q = hypot(x - p[0] - ex * v, y - p[1] - ey * v); if (q < d){ d = q; u = (i + v) / 32; } } const c = min(SAD + 1.5 * (2 * u - .96) ** 4, .1) - d * d * (nar ? 150 : 72), K = 5; return clamp(log(exp(a * K) + exp(b * K) + exp(c * K)) / K, -3, 6); };
+    /* 高さの表から、ある高さの輪かく線をたどる（マーチングスクエア） */
+    const field = (W, HH, st, sc, ox, oy) => { const nx = ceil(W / st) + 1, ny = ceil(HH / st) + 1, v = new Float32Array(nx * ny); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) v[j * nx + i] = i && j && i < nx - 1 && j < ny - 1 ? hgt((i * st - ox) / sc, (j * st - oy) / sc) : -9; return { nx, ny, st, v }; };
+    const contour = (F, lv) => { const { nx, ny, st, v } = F, next = new Map(), pt = new Map(), E = (k, i, j) => { const o = j * nx + i, key = o * 2 + k, a = v[o], b = v[k ? o + nx : o + 1], u = (lv - a) / (b - a); if (!pt.has(key)) pt.set(key, k ? [i * st, (j + u) * st] : [(i + u) * st, j * st]); return key; };
+      for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++){ const o = j * nx + i, m = (v[o] > lv) | (v[o + 1] > lv) << 1 | (v[o + nx + 1] > lv) << 2 | (v[o + nx] > lv) << 3; if (!m || m === 15) continue; const t = () => E(0, i, j), r = () => E(1, i + 1, j), b = () => E(0, i, j + 1), l = () => E(1, i, j), go = (p, q) => next.set(p, q);
+        switch (m){ case 1: go(l(), t()); break; case 2: go(t(), r()); break; case 3: go(l(), r()); break; case 4: go(r(), b()); break; case 5: go(l(), t()); go(r(), b()); break; case 6: go(t(), b()); break; case 7: go(l(), b()); break; case 8: go(b(), l()); break; case 9: go(b(), t()); break; case 10: go(t(), r()); go(b(), l()); break; case 11: go(b(), r()); break; case 12: go(r(), l()); break; case 13: go(r(), t()); break; case 14: go(t(), l()); break; } }
+      const loops = []; while (next.size){ const s0 = next.keys().next().value, L = []; let k = s0; while (next.has(k)){ L.push(pt.get(k)); const n = next.get(k); next.delete(k); k = n; } if (L.length > 4) loops.push(L); } return loops; };
+    const fill = (g, L, c, ox = 0, oy = 0) => { g.fillStyle = c; g.beginPath(); for (const p of L){ p.forEach(([x, y], i) => i ? g.lineTo(x + ox, y + oy) : g.moveTo(x + ox, y + oy)); g.closePath(); } g.fill(); };
+    const OX = nar ? w * .06 : 0, OY = nar ? 16 : 16, EX = 40, F = field(w + EX * 2, H + EX * 2, nar ? 5 : 8, s, OX + EX, OY + EX), at = (p) => [p[0] * s + OX, p[1] * s + OY];
+    const LOW = 700, tide = (m) => -.9 * cos(TAU * (m - LOW) / 745), open = 745 / TAU * acos(-SAD / .9) , O1 = LOW - open, O2 = LOW + open, hm = (m) => { const q = round(m / 10) * 10; return `${floor(q / 60)}時${String(q % 60).padStart(2, '0')}分`; };
+    /* 下の列：1時間ごとの、小さなしるし */
+    const hrs = nar ? [6, 8, 10, 12, 14, 16, 18] : [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18], IN = nar ? 30 : 50, hx = (m) => IN + (m - 360) / 720 * (w - IN * 2), mw = nar ? 32 : 56, ms = nar ? mw / 1.0 : mw / 1.98, mini = field(mw + 6, ms * (nar ? 1.12 : 1.24) + 4, .75, ms, 3, 1), row = sheet(w, FT, S.dpr, (g) => { g.fillStyle = C.dry; g.fillRect(0, 0, w, FT); for (const q of hrs){ const x = hx(q * 60) - mw / 2 - 3; g.save(); g.translate(x, nar ? 48 : 42); fill(g, contour(mini, tide(q * 60)), C.ink); g.restore(); } });
+    hrs.forEach((q) => { const e = document.createElement('span'); e.className = 'hr'; e.textContent = nar ? q : q + '時'; e.style.left = hx(q * 60) - (nar ? 15 : 22) + 'px'; S.ui.append(e); });
+    const inp = $('input'), ck = $('.ck'), bg = $('.bg'), sb = $('.sb'), il = $$('.il'); Object.assign(inp.style, { left:IN - 10 + 'px', width:w - IN * 2 + 20 + 'px', bottom:FT - 32 + 'px' }); let man = null; inp.oninput = () => { man = +inp.value; S.skip(); }; S.reset = () => { man = null; };
+    [[A, .02], [B, .0]].forEach(([p, d], i) => { const [x, y] = at(p); il[i].style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`; });
+    const walker = (g, x, y, ph, k) => { g.save(); g.translate(x, y); g.scale(k, k); g.fillStyle = g.strokeStyle = C.ink; g.lineCap = 'round'; g.beginPath(); g.arc(0, -15, 3, 0, TAU); g.fill(); g.lineWidth = 5; g.beginPath(); g.moveTo(0, -9.5); g.lineTo(0, -5); g.stroke(); g.lineWidth = 2.4; const a = sin(ph) * 3; g.beginPath(); g.moveTo(0, -4); g.lineTo(a, 1); g.moveTo(0, -4); g.lineTo(-a, 1); g.stroke(); g.restore(); };
+    const ship = (g, x, y, k, f) => { g.save(); g.translate(x, y); g.scale(k * f, k); g.fillStyle = C.wh; g.beginPath(); g.moveTo(-19, 0); g.lineTo(20, 0); g.quadraticCurveTo(15, 10, 9, 10); g.lineTo(-13, 10); g.closePath(); g.fill(); g.fillStyle = C.ink; g.fillRect(-9, -9, 12, 8); g.fillStyle = C.red; g.fillRect(-9, -13, 12, 4); g.restore(); };
+    let was = ''; if (nar) bg.style.fontSize = min(32, (w - 32) / 7.8) + 'px';
+    S.draw = (t) => { const g = S.g, m = man ?? track([[0, 420], [.5, 432], [2.3, 548, ease.inOutSine], [3.3, 590, ease.linear], [5.2, 690, ease.outCubic]], t), lv = tide(m), on = m > O1 && m < O2; g.fillStyle = C.sea; g.fillRect(0, 0, w, h);
+      for (const [v, c] of [[lv - .95 + .05 * sin(t * 1.3), C.s2], [lv - .42 + .05 * sin(t * 1.3 + 1.2), C.s3], [lv + .02 * sin(t * 2.1), C.wet], [max(lv + .5, -.12), C.dry]]) fill(g, contour(F, v), c, -EX, -EX);
+      /* 人は、道が出ている間だけ渡る。行きと帰り */
+      const kk = nar ? .8 : 1; for (let i = 0; i < 9; i++){ const a = 610 + i * 13, b = 752 + i * 6, u = m < b ? clamp((m - a) / 58) : 1 - clamp((m - b) / 40); if (u <= 0 || u >= 1) continue; const p = at(bow(lerp(.30, .84, u))); walker(g, p[0], p[1] + 4, m * 1.9 + i * 2 + (man === null ? 0 : t * 5), kk); }
+      /* 舟は、道が沈んでいる間だけ通う */
+      { const v = m < O1 ? sm(400, 470, m) - sm(480, 545, m) : m > O2 ? sm(860, 930, m) - sm(960, 1040, m) : 0, p = at([lerp(A[0] + A[2] * .96, B[0] - B[2] * .5, v), lerp(A[1] + A[2] * .86, B[1] + B[2] * 1.35, v)]); ship(g, p[0], p[1] + 2.5 * sin(t * 2), nar ? .8 : 1.15, m > 475 && m < 700 || m > 945 ? -1 : 1); }
+      g.drawImage(row, 0, h - FT, w, FT); g.fillStyle = C.ink; g.fillRect(0, h - FT, w, 3);
+      const x = hx(m); if (man === null) inp.value = m; const s0 = hm(m); if (ck.textContent !== s0){ ck.textContent = s0; inp.setAttribute('aria-valuetext', s0 + (on ? '、歩いて渡れます' : '、舟で渡ります')); } const cw = ck.offsetWidth; put(ck, clamp(x - cw / 2, 4, w - cw - 4), h - FT - (nar ? 12 : 13));
+      const st = on ? 'a' : m < O1 ? 'b' : 'c'; if (was !== st){ was = st; bg.textContent = on ? 'いまは、歩いて。' : 'いまは、舟で。'; const n = (q) => { const [a, b] = hm(q).split('時'); return nar ? `${a}時${b}` : `<i>${a}</i>時<i>${b.replace('分', '')}</i>分`; }; sb.innerHTML = on ? `海の底から、道が出ました。<br>${n(O2)}までに、おもどりを。` : m < O1 ? `歩ける道が出るのは、<br>${n(O1)}からです。` : `今日の道は、もう海の中です。<br>舟は、三十分ごとに出ます。`; } };
+  }) };
+
+Object.assign(IT.shio, {
+  desc:'いつも同じ形ではなく、今の様子に合わせて形が変わるロゴの見本です。大きい丸が渡し場、小さい丸が島。朝は海にはなれている2つの丸が、潮が引くと、海の底から出た砂の道で1つにつながります。人が歩いて渡れるのは、しるしがつながっている間だけです。下の帯には1時間ごとの小さなしるしが13個並び、そのまま「今日の時刻表」になっています。つまみを動かすと、好きな時刻の海を見られます。渡し船・直売所・天文台など、「今どうなっているか」を伝えたい場所に向きます。',
+  recipe:[['形の決め方', '島と海の底の高さを1枚の地図で持ち、「今の海より高い所」だけをぬる。大きさも、つながり方も、ここから決まる'], ['丸の大きさの比', '大きい丸：小さい丸＝およそ1.7：1。中心を結ぶ道は、下へゆるく曲げる'], ['つながる時間', '9時20分〜14時00分。いちばん引くのは11時40分（海の高さは、約12時間25分で1回りする波の形）'], ['色の帯', '乾いた砂 #fbebc3、ぬれた砂 #e2c787、浅い海 #4aa7a3・#2a8d90、深い海 #17767d'], ['文字の比', '縦書きの題字49px（明朝）、説明17px、時刻12px。およそ4：1.4：1'], ['時間', '0〜2.3秒で7時から9時すぎ／2.3〜3.3秒 つながる所だけゆっくり／5.2秒で11時30分に止まる'], ['下の帯', '高さ112px。1時間に1個、幅56pxのしるしを墨 #12343b の1色で13個。スマホは2時間ごとに7個'], ['赤', '#e0492f は、今の時刻と舟だけ']],
+  reduce:'道がつながった11時30分の1枚で止めます。つまみを動かすと、その時刻の形に変わります。',
+  prompt:`潮が引いた時だけ歩いて渡れる、架空の島「とどき島」の渡し場のロゴと、そのロゴが時刻で変わる画面を作ってください。ロゴは「大小2つの丸が、道でつながったり、はなれたりする形」です。Canvas で描きます。
+
+・形の作り方：2つの島と、その間の浅い海の底の高さを、1つの式で決める（大きい島、小さい島、2つを結ぶ低い尾根。なめらかに混ぜる）。今の海の高さより高い所の輪かくをたどって、面でぬる。海の高さを変えるだけで、丸の大きさと、道のつながり方が変わるようにする。形を2つ用意して切り替えるやり方にはしない。
+・海の高さ：約12時間25分で1回りする波の形。いちばん低いのは11時40分。道が出るのは9時20分〜14時00分になるよう、尾根の高さを決める。
+・画面の組み方：真上から見た地図。左の約3分の2に、大きい丸（左下）と小さい丸（右上）。右はしに縦書きの明朝49pxで「いまは、舟で。」、横に17pxの説明を2行。いちばん下に高さ112pxの砂色の帯を敷き、6時から18時まで、1時間ごとの小さなロゴを墨1色で13個並べて、時刻表にする。
+・色：深い海 #17767d、浅い海 #2a8d90 と #4aa7a3、ぬれた砂 #e2c787、乾いた砂 #fbebc3、墨 #12343b。赤 #e0492f は今の時刻と舟だけ。
+・動き：7時から始める。小さな舟が2つの島の間を通う。9時すぎ、道がつながる所だけ、時間の進みをゆっくりにする。つながったら題字を「いまは、歩いて。」に変え、小さな人を1列に渡らせる。5.2秒で11時30分に止める。
+・帯の上に、時刻のつまみ（本物の input range、10分きざみ）を置く。動かすと、地図・題字・説明・舟と人がその時刻に合う。
+・スマホ：島を斜めに置き直して上半分に、題字は横書き、下の小さなロゴは2時間ごとに7個。
+・動きを減らす設定では、11時30分の1枚で止め、つまみはそのまま使えるようにする。
+・入れない物：波の写真、光の反射、ロゴを回す動き。`,
+  code:`// 「高さの地図」と「今の海の高さ」だけで、しるしの形が決まる
+const height = (x, y) => smoothMax(
+  (bigR   - distance(x, y, big))   * 13,      // 大きい島
+  (smallR - distance(x, y, small)) * 13,      // 小さい島
+  ridge(x, y)                                 // 間の浅い尾根。いちばん低い所が −0.35
+);
+const sea = (minute) => -.9 * Math.cos(2 * Math.PI * (minute - 700) / 745);
+
+fillContour(height, sea(now));                // 海より高い所だけをぬる
+for (let h = 6; h <= 18; h++)
+  drawSmallMark(h, contour(height, sea(h * 60)));   // 時刻表も同じ式で描く` });
+NOTE.shio = { source:[['江の島のトンボロの解説（神奈川県）', 'https://www.pref.kanagawa.jp/docs/ph7/cnt/f7631/2024shokuin-memo-enoshimatonboro.html'], ['潮汐の解説（気象庁）', 'https://www.data.jma.go.jp/kaiyou/db/tide/knowledge/tide/choseki.html']], checked:CK, verify:'潮が大きく引くと島が陸続きになる地形があること、多くの場所で満潮と干潮が1日に2回ずつあることは、上の資料で確かめました。島の名前・形・時刻は架空です。本物の海では、日によって時刻も高さも変わります。渡る時は、必ずその場所の案内を見てください。' };
+
+/* ---------- 動物園の案内板：矢印が、その動物になる ---------- 向きを先に読ませ、次に行き先を見せる。どの動物も、もとの矢印の先と軸を残す */
+IT.zoo = { name:'動物園の案内板：4つの矢印が、行き先の動物になる', en:'Arrows Turn into Animals', h:540, wide:true, tags:['案内板', '矢印', '形の変化', '押せる'],
+  init:(el) => { const A = [['エイ', 'まっすぐ', 60], ['ワニ', '右へ', 40], ['ヘビ', '右に曲がる', 25], ['ペンギン', '階段を下りる', 90]];
+    return mark(el, 'zoo', 5.4, `
+    <h3 class="mx-u-mark-sr">くるみ丘動物園の案内板</h3>
+    ${A.map(([n, d, m]) => `<button type="button" class="pn" aria-label="${n}、${d}${m}メートル。押すと動きます"><span class="nm">${n}</span><span class="di">${d} <b>${m}m</b></span></button>`).join('')}
+    <p class="ft">くるみ丘動物園<span>北口の分かれ道</span></p>`, (S) => {
+    const { w, h, nar, $$ } = S, OR = '#ff7a1c', BK = '#20140a', WH = '#fff3e0', FT = nar ? 44 : 58, H = h - FT, pn = $$('.pn'), nm = $$('.pn .nm');
+    const c = round(w * .265), PN = nar ? [[0, H * .26, w / 2, H * .48], [0, 0, w, H * .26], [0, H * .74, w, H * .26], [w / 2, H * .26, w / 2, H * .48]] : [[0, 0, c, H], [c, 0, w - 2 * c, H / 2], [c, H / 2, w - 2 * c, H / 2], [w - c, 0, c, H]];
+    const COL = [[OR, BK], [WH, BK], [BK, OR], [OR, BK]]; if (nar) COL[3] = [WH, BK], COL[1] = [OR, BK], COL[0] = [WH, BK], COL[3] = [OR, BK];
+    PN.forEach(([x, y, W, HH], i) => { Object.assign(pn[i].style, { left:x + 'px', top:y + 'px', width:W + 'px', height:HH + 'px', color:COL[i][1] }); });
+    /* 輪かくを、矢印（q=0）と動物（q=1）の間で動かす。角は、同じ色の太さ8の線で丸める */
+    const fin = (g) => { g.closePath(); g.fill(); g.stroke(); }, dot = (g, x, y, r) => { if (r > .2){ g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); } };
+    const mir = (g, f) => { for (const s of [1, -1]){ g.save(); g.scale(s, 1); f(); g.restore(); } };
+    const DRAW = [
+      /* エイ：先の三角がひれに、軸が尾になる */
+      (g, q, t, bg) => { const L = (a, b) => a + (b - a) * q, fl = q * 13 * sin(t * 3.2), sw = q * 17 * sin(t * 3.2 - 1.4); mir(g, () => { g.beginPath(); g.moveTo(0, -170); g.bezierCurveTo(L(31.7, 44), L(-120, -160), L(63.3, 82), L(-70, -92) + fl * .4, L(95, 116), L(-20, -34) + fl); g.bezierCurveTo(L(70, 84), L(-20, -8) + fl * .6, L(46, 34), L(-20, 24), L(22, 9), L(-20, 66)); g.lineTo(0, L(-20, 66)); fin(g); }); g.beginPath(); g.moveTo(-L(22, 9), L(-24, 60)); g.bezierCurveTo(-L(22, 7), 100, -L(22, 5) + sw * .4, 130, -L(22, 1) + sw, 170); g.lineTo(L(22, 1) + sw, 170); g.bezierCurveTo(L(22, 5) + sw * .4, 130, L(22, 7), 100, L(22, 9), L(-24, 60)); fin(g); g.fillStyle = bg; mir(g, () => { dot(g, 19, -116, 6.5 * q); dot(g, 52, -56, 6 * q); dot(g, 76, -46 + fl * .5, 4.5 * q); dot(g, 40, -28, 4.5 * q); }); },
+      /* ワニ：先の三角が、上あごと下あごに分かれる */
+      (g, q, t, bg, bite) => { const L = (a, b) => a + (b - a) * q, tl = q * 9 * sin(t * 2.4); g.beginPath(); g.moveTo(-200, L(-22, -34) + tl); g.bezierCurveTo(-140, L(-22, -12) + tl * .5, -80, L(-22, -36), 74, L(-22, -36)); g.lineTo(74, L(22, 36)); g.bezierCurveTo(-60, L(22, 46), -130, L(22, 12) + tl * .5, -200, L(22, -28) + tl); fin(g);
+        if (q > .02){ for (let i = 0; i < 8; i++){ const x = -158 + i * 27, y = lerp(-22, -34, sm(-170, -40, x)) + (x < -100 ? tl * .4 : 0); g.beginPath(); g.moveTo(x - 12, y + 12); g.lineTo(x + 1, y - 15 * q); g.lineTo(x + 14, y + 12); fin(g); } for (const [x, k] of [[-62, 1], [38, 0]]){ const st = q * 5 * sin(t * 4.8 + k * PI); g.beginPath(); g.moveTo(x - 17, 24); g.lineTo(x - 13 + st, 24 + 48 * q); g.lineTo(x + 25 + st, 24 + 48 * q); g.lineTo(x + 25 + st, 24 + 38 * q); g.lineTo(x + 13, 24 + 28 * q); g.lineTo(x + 17, 24); fin(g); } }
+        const op = q * (.05 + .42 * bite), jaw = (a, P0, P1, teeth, sg) => { g.save(); g.translate(72, 0); g.rotate(a); g.translate(-72, 0); g.beginPath(); P0.forEach(([x, y], i) => { const X = L(x, P1[i][0]), Y = L(y, P1[i][1]); i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); fin(g); if (q > .3) for (const x of teeth){ g.beginPath(); g.moveTo(x - 6, 0); g.lineTo(x, sg * 13 * q); g.lineTo(x + 6, 0); fin(g); } g.restore(); };
+        g.lineWidth = 5; jaw(op * .35, [[66, 0], [200, 0], [170, 17], [120, 46], [66, 77]], [[66, 2], [194, 3], [198, 14], [122, 34], [60, 38]], [98, 124, 150, 176], -1);
+        jaw(-op, [[66, 0], [200, 0], [160, -23], [130, -40], [110, -52], [90, -63], [66, -77]], [[62, -1], [204, -2], [206, -20], [132, -34], [116, -58], [84, -62], [58, -38]], [86, 112, 138, 164, 190], 1); g.fillStyle = bg; g.save(); g.translate(72, 0); g.rotate(-op); g.translate(-72, 0); dot(g, 100, -44, 7 * q); dot(g, 190, -13, 3.4 * q); g.restore(); },
+      /* ヘビ：軸が波うって、しっぽがのびる */
+      (g, q, t, bg, f) => { const N = 64, Z = [[-206, 86], [-176, 104], [-146, 78], [-136, 22], [-112, -38], [-62, -58], [-6, -44], [62, -56]], P = []; for (let i = 0; i <= N; i++){ const u = i / N, l0 = 110, l1 = 78.5, l2 = 120, s = u * (l0 + l1 + l2); let x, y; if (s < l0){ x = -110; y = 104 - s; } else if (s < l0 + l1){ const a = (s - l0) / 50; x = -60 - 50 * cos(a); y = -6 - 50 * sin(a); } else { x = -60 + (s - l0 - l1); y = -56; }
+          const v = u * (Z.length - 1), j = min(Z.length - 2, floor(v)), k = v - j, p = [Z[max(0, j - 1)], Z[j], Z[j + 1], Z[min(Z.length - 1, j + 2)]], cr = (a, b, c2, d) => .5 * (2 * b + (c2 - a) * k + (2 * a - 5 * b + 4 * c2 - d) * k * k + (3 * b - a - 3 * c2 + d) * k * k * k), wv = 9 * (1 - u) * sin(t * 4 - u * 9); P.push([lerp(x, cr(...p.map(a => a[0])), q), lerp(y, cr(...p.map(a => a[1])) + wv, q), lerp(22, 3 + 19 * sm(0, .5, u), q)]); }
+        const E = P.map(([x, y, r], i) => { const a = P[max(0, i - 1)], b = P[min(N, i + 1)], d = hypot(b[0] - a[0], b[1] - a[1]) || 1; return [x, y, -(b[1] - a[1]) / d * r, (b[0] - a[0]) / d * r]; }); g.beginPath(); E.forEach(([x, y, nx, ny], i) => i ? g.lineTo(x + nx, y + ny) : g.moveTo(x + nx, y + ny)); E.reverse().forEach(([x, y, nx, ny]) => g.lineTo(x - nx, y - ny)); fin(g);
+        const L = (a, b) => a + (b - a) * q, hy = P[N][1]; g.save(); g.translate(0, hy); for (const s of [1, -1]){ g.save(); g.scale(1, s); g.beginPath(); g.moveTo(176, 0); g.bezierCurveTo(L(139, 164), L(-22, -30), L(101, 112), L(-44, -54), L(64, 78), L(-66, -46)); g.lineTo(L(64, 48), L(-20, -21)); g.lineTo(L(64, 48), 0); fin(g); g.restore(); }
+        const tg = q * (22 + 20 * max(0, sin(t * 5)) + 14 * f); if (q > .4){ g.beginPath(); g.lineWidth = 6; g.lineCap = 'round'; g.moveTo(176, 0); g.lineTo(176 + tg * .6, 0); g.lineTo(176 + tg, -9); g.moveTo(176 + tg * .6, 0); g.lineTo(176 + tg, 9); g.stroke(); } g.fillStyle = bg; dot(g, 124, -23, 6.5 * q); dot(g, 124, 23, 6.5 * q); g.restore(); for (let i = 14; i < N - 2; i += 8) dot(g, P[i][0], P[i][1], q * min(6.5, P[i][2] * .34)); },
+      /* ペンギン：先の三角の角が、つばさになる */
+      (g, q, t, bg) => { const L = (a, b) => a + (b - a) * q, fl = q * 12 * sin(t * 4); mir(g, () => { g.beginPath(); g.moveTo(0, 170); g.bezierCurveTo(L(31.7, 14), L(120, 142), L(50, 40), L(91, 138), L(54, 44), L(85, 74)); g.bezierCurveTo(L(68, 84), L(63, 46), L(82, 112), L(41, 6) + fl * .5, L(95, 116), L(20, -48) + fl); g.bezierCurveTo(L(76, 88), L(20, -28) + fl * .5, L(46, 66), L(20, 2), L(22, 48), L(20, 14)); g.bezierCurveTo(L(22, 56), L(-40, -50), L(22, 42), L(-110, -122), L(22, 13), L(-170, -160)); g.lineTo(0, L(-170, -160)); fin(g); if (q > .05){ g.beginPath(); [[6, -150], [5, -190], [13, -182], [20, -196], [28, -183], [38, -186], [20, -148]].forEach(([x, y], i) => i ? g.lineTo(x * q, -150 + (y + 150) * q) : g.moveTo(x * q, y)); g.lineWidth = 5; fin(g); g.lineWidth = 8; } });
+        g.fillStyle = bg; if (q > .05) mir(g, () => { g.beginPath(); g.moveTo(-1, 76); g.bezierCurveTo(26 * q, 74, 33 * q, 30, 33 * q, -10); g.bezierCurveTo(33 * q, -70, 20 * q, -112, -1, -124); g.closePath(); g.fill(); dot(g, 19, 104, 5.5 * q); }); }];
+    const DIR = [[0, -1], [1, 0], [1, 0], [0, 1]], ORD = [1.95, .9, 2.95, 3.95], SZ = [[250, 380], [430, 170], [440, 218], [250, 380]], k = PN.map(([, , W, HH], i) => min(W * (nar ? .92 : .88) / SZ[i][0], HH * (i % 3 ? (nar ? .72 : .80) : (nar ? .68 : .74)) / SZ[i][1]));
+    const hit = [-9, -9, -9, -9]; pn.forEach((b, i) => b.onclick = () => { S.skip(); hit[i] = S.T; if (S.rm){ S.flip = S.flip === i ? -1 : i; } S.redraw(); }); S.flip = -1; S.reset = () => { hit.fill(-9); S.flip = -1; };
+    S.draw = (t) => { const g = S.g; PN.forEach(([x, y, W, HH], i) => { const [bg, fg] = COL[i], u = t - hit[i], again = hit[i] > 0 && u < 9; let q = pr(t, ORD[i], .62, ease.outBack), a = t - ORD[i] - .5; if (again && !S.rm){ q = u < .35 ? 1 - ease.inOutCubic(u / .35) : pr(u, .6, .55, ease.outBack); a = u - 1.1; } if (S.rm) q = S.flip === i ? 0 : 1;
+          const go = !S.rm && a > 0 && a < 1.2 ? sin(PI * clamp(a / 1.2)) * (1 - a / 1.2) : 0, bite = !S.rm && a > 0 && a < 1.3 ? sin(PI * clamp(a / .75)) ** 2 + (a > .8 ? .5 * sin(PI * (a - .8) / .5) ** 2 : 0) : S.rm ? .75 : mod(t - 5, 4) < .7 && t > 7 ? sin(PI * mod(t - 5, 4) / .7) ** 2 : .32 * sm(1.3, 1.9, a);
+          g.save(); g.beginPath(); g.rect(x, y, W, HH); g.clip(); g.fillStyle = bg; g.fillRect(x, y, W, HH); const nx = i === 1 ? (nar ? 0 : 6) : i === 2 ? -6 : 0, ny = i === 1 ? (nar ? 4 : 2) : i === 2 ? (nar ? 0 : -4) : i === 0 ? (nar ? 2 : 0) : (nar ? 4 : 6); g.translate(x + W / 2 + nx + DIR[i][0] * go * (nar ? 8 : 46), y + HH / 2 + ny + DIR[i][1] * go * (nar ? 14 : 28)); g.scale(k[i], k[i]); g.fillStyle = g.strokeStyle = fg; g.lineWidth = 8; g.lineJoin = 'round'; DRAW[i](g, q, S.rm ? 1.2 : t, bg, bite); g.restore(); const o = S.rm ? 1 : again ? 1 : sm(ORD[i] + .15, ORD[i] + .5, t); nm[i].style.opacity = o; });
+      g.fillStyle = BK; if (nar){ g.fillRect(0, PN[0][1] - 1.5, w, 3); g.fillRect(0, PN[2][1] - 1.5, w, 3); g.fillRect(w / 2 - 1.5, PN[0][1], 3, PN[0][3]); } else { g.fillRect(c - 2, 0, 4, H); g.fillRect(w - c - 2, 0, 4, H); } g.fillStyle = WH; g.fillRect(0, H, w, FT); g.fillStyle = BK; g.fillRect(0, H - 2, w, nar ? 3 : 4); };
+  }); } };
+
+Object.assign(IT.zoo, {
+  desc:'案内板の絵文字を、1つの決まりから何種類も作る見本です。はじめは、太い矢印が4つあるだけ。向きはもう読めます。次に、ワニ・エイ・ヘビ・ペンギンの順に、矢印が1つずつ動物に変わります。先の三角はあごやつばさに、軸は胴や尾になり、行き先が分かります。どの動物も、矢印の先と軸の向きを残しているので、変わったあとも矢印として読めます。変わった動物は、案内する向きへ少しだけ進みます。押すと、矢印にもどって、もう一度変わります。動物園・水族館・校舎・駅などの案内や、地図アプリの絵文字に向きます。',
+  recipe:[['そろえた物', '長さ340〜400、軸の太さ40〜44、先の三角の幅はその3〜4倍、角の丸みは半径4。4つとも同じ作り方'], ['残した物', '矢印の先の位置と、軸の向き。ここを動かすと、矢印に見えなくなる'], ['変えた所', 'エイ＝三角のふちをふくらませ、軸を細い尾に／ワニ＝三角を上下のあごに割り、足とせなかのとげを足す／ヘビ＝軸を波うたせ、尾をのばす／ペンギン＝三角の角をつばさに'], ['画面の割合', '左右の縦長の面が幅の26.5%ずつ、中央の47%を上下に2つ。動物は面の高さの約7〜8割'], ['文字の比', '動物の名前34px、距離22px、向きの言葉16px、園の名前21px'], ['時間', '0.9・1.95・2.95・3.95秒に1つずつ。1回0.62秒で、少し行き過ぎて止まる'], ['変わった後', '1.2秒で、向きの方へ最大約30px進んで戻る。ワニは1回かむ'], ['色', '橙 #ff7a1c、黒 #20140a、生成り #fff3e0。面ごとに地と絵の色を入れ替える']],
+  reduce:'4つとも動物になった1枚で止めます。押すと、その面だけ矢印と動物が入れ替わります。',
+  prompt:`架空の「くるみ丘動物園」の分かれ道に立つ案内板を、画面いっぱいに作ってください。矢印が、そのまま行き先の動物になる絵文字を4つ使います。Canvas か SVG の図形で描きます。
+
+・4つの行き先：まっすぐ（上向き）＝エイ 60m、右へ＝ワニ 40m、右に曲がる＝ヘビ 25m、階段を下りる（下向き）＝ペンギン 90m。
+・はじめの形：どれも同じ作りの太い矢印。軸の太さ約40、先の三角の幅は軸の3〜4倍、角は少し丸い。塗りつぶしだけで、輪かくの線は使わない。
+・動物の形：矢印の「先の位置」と「軸の向き」は動かさない。
+  エイ＝先の三角の両わきを外へふくらませてひれに、軸を細い尾に。目と、背中の点。
+  ワニ＝横から見た形。三角を上あごと下あごに分けて口を開け、歯を付ける。軸は胴になり、左のはしが細い尾に。背中のとげ、足2本、目。
+  ヘビ＝真上から見た形。軸の線を波うたせて尾をのばす。三角は丸みのある頭に。目2つと、二またの舌。
+  ペンギン＝もぐって泳ぐ姿を腹側から。三角の先がくちばし、三角の両角が後ろへのびてつばさ、軸が太って胴に。腹は地の色でぬく。
+・画面の組み方：左右に幅26.5%の縦長の面（上向きと下向き）、中央47%を上下に2つ（右へ・右に曲がる）。面の間は4pxの黒い線。各面の左上に動物の名前34px、下に向きの言葉16pxと距離22px。いちばん下に高さ58pxの帯で、園の名前。文字は太いゴシック。
+・色：橙 #ff7a1c、黒 #20140a、生成り #fff3e0 の3色だけ。左右は橙に黒、中央の上は生成りに黒、下は黒に橙。
+・動き：0秒では矢印と、向き・距離だけを見せる。0.9秒からワニ、エイ、ヘビ、ペンギンの順に約1秒おきに、0.62秒で形を変え、少し行き過ぎて止める。変わる途中も1つの形のまま、点の位置を動かす（2枚の絵の重ねがえにしない）。名前は形が変わる時に出す。変わった動物は、案内する向きへ少し進んで戻る。
+・各面は本物のボタン。押すと、矢印にもどって、もう一度動物になる。
+・スマホ：上から、右へ／（まっすぐ・階段を下りる）を左右に／右に曲がる、の3段。
+・動きを減らす設定では、4つとも動物の1枚で止める。
+・入れない物：実在の動物園や標識の絵文字に似せること、影、グラデーション、毛やうろこの細かい模様。`,
+  code:`// 輪かくの点を、矢印の位置 a から動物の位置 b へ、同じ割合 q で動かす
+const L = (a, b) => a + (b - a) * q;
+
+ctx.beginPath();
+ctx.moveTo(0, -170);                                  // 先は動かさない（向きが残る）
+ctx.bezierCurveTo(L(32, 44), L(-120, -160),           // 三角のふち → ひれのふくらみ
+                  L(63, 82), L(-70, -92),
+                  L(95, 116), L(-20, -34));           // 三角の角 → ひれの先
+ctx.bezierCurveTo(L(70, 84), L(-20, -8),
+                  L(46, 34), L(-20, 24),
+                  L(22, 9),  L(-20, 66));             // 軸の付け根 → 尾の付け根
+ctx.lineTo(0, L(-20, 66));
+ctx.fill();                                           // 左右対称なので、もう半分は裏返して描く` });
+NOTE.zoo = { verify:'動物園の名前・行き先・距離は架空です。本物の案内板では、公共の場所の絵文字の決まり（規格）や、はなれた所からの見え方も確かめて作ります。' };
 
 const pick = (...k) => k.filter(x => IT[x]).map(x => IT[x]);
 TABS.push({ id:'mark', label:'しるし・題字', icon:'印',
