@@ -7,3 +7,7 @@
 .mx-u-layout-ui [hidden]{ display:none; }
 .mx-u-layout-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .mx-u-layout .mx-play{ z-index:9; }
+/* 動きを減らす設定で出る「動かす」は、見本のボタンや文に重ならないよう、枠の下の帯に置く */
+.stage.has-spd > .stage-inner:has(> .mx-u-layout > .mx-play), .stage.has-spd .mx-u-layout:has(> .mx-play){ overflow:visible; }
+.mx-u-layout:has(> .mx-play) > .mx-u-layout-ui{ overflow:clip; }
+.stage.has-spd .mx-u-layout > .mx-play{ left:44px; right:auto; top:auto; bottom:-30px; height:28px; min-height:0; padding:0 12px; box-sizing:border-box; line-height:1; }

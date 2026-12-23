@@ -12,7 +12,7 @@
 @media (max-width:640px){
   .mx-u-type-hito .lab{ text-align:left; }
   .mx-u-type-hito .lab b{ font-size:19px; }
-  .mx-u-type-hito .lab span{ font-size:12.5px; }
+  .mx-u-type-hito .lab span{ font-size:clamp(12px, 4.45vw, 12.5px); }
   .mx-u-type-hito .bar{ display:block; bottom:14px; }
   .mx-u-type-hito .bar b{ font-size:23px; }
   .mx-u-type-hito .bar span{ display:block; font-size:12.5px; }

@@ -1,0 +1,15 @@
+.mx-u-mark-hari{ background:#ffd21f; color:#17130a; }
+.mx-u-mark-hari .lb{ position:absolute; left:0; top:0; font-size:13px; line-height:1.55; font-weight:700; text-align:center; white-space:nowrap; opacity:0; }
+.mx-u-mark-hari .lb b{ display:block; font-weight:900; font-size:16px; }
+.mx-u-mark-hari .lb em{ font-style:normal; font-variant-numeric:tabular-nums; }
+.mx-u-mark-hari .nm{ position:absolute; left:34px; top:28px; font-weight:900; font-size:17px; letter-spacing:.08em; }
+.mx-u-mark-hari .tg{ position:absolute; right:34px; top:250px; height:44px; padding:0 18px; border:2.5px solid #17130a; border-radius:0; background:transparent; font-weight:900; font-size:15px; }
+.mx-u-mark-hari .tg:hover, .mx-u-mark-hari .tg[aria-pressed=true]{ background:#17130a; color:#ffd21f; }
+.mx-u-mark-hari .mx-play{ left:34px; top:66px; bottom:auto; }
+@media (max-width:640px){
+  .mx-u-mark-hari .nm{ left:14px; top:14px; font-size:14px; }
+  .mx-u-mark-hari .tg{ left:14px; right:14px; top:auto; bottom:12px; }
+  .mx-u-mark-hari .lb{ font-size:12px; text-align:left; }
+  .mx-u-mark-hari .lb b{ font-size:13.5px; }
+  .mx-u-mark-hari .mx-play{ left:auto; right:14px; top:10px; }
+}

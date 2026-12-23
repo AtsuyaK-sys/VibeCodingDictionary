@@ -1,0 +1,21 @@
+.mx-u-mark-shio{ background:#17767d; color:#fff6dc; --min:"Yu Mincho", YuMincho, "Hiragino Mincho ProN", "Noto Serif JP", "BIZ UDPMincho", serif; }
+.mx-u-mark-shio .mx-u-mark-ui{ font-family:var(--min); font-weight:600; }
+.mx-u-mark-shio .bg{ position:absolute; right:40px; top:34px; writing-mode:vertical-rl; font-size:49px; line-height:1.15; letter-spacing:.02em; white-space:nowrap; }
+.mx-u-mark-shio .sb{ position:absolute; right:118px; top:40px; writing-mode:vertical-rl; font-size:17px; line-height:1.95; letter-spacing:.08em; white-space:nowrap; }
+.mx-u-mark-shio .sb i{ text-combine-upright:all; }
+.mx-u-mark-shio .il{ position:absolute; left:0; top:0; color:#12343b; font-size:19px; letter-spacing:.1em; white-space:nowrap; text-align:center; line-height:1.4; }
+.mx-u-mark-shio .hr{ position:absolute; bottom:9px; left:0; width:44px; text-align:center; font-family:"Noto Sans JP", sans-serif; font-weight:700; font-size:12px; line-height:1.2; color:#12343b; }
+.mx-u-mark-shio input{ position:absolute; margin:0; height:30px; -webkit-appearance:none; appearance:none; background:transparent; cursor:pointer; }
+.mx-u-mark-shio input::-webkit-slider-runnable-track{ height:3px; background:#12343b; }
+.mx-u-mark-shio input::-moz-range-track{ height:3px; background:#12343b; }
+.mx-u-mark-shio input::-webkit-slider-thumb{ -webkit-appearance:none; width:20px; height:20px; margin-top:-8.5px; border-radius:50%; background:#e0492f; border:3px solid #12343b; }
+.mx-u-mark-shio input::-moz-range-thumb{ width:16px; height:16px; border-radius:50%; background:#e0492f; border:3px solid #12343b; }
+.mx-u-mark-shio .ck{ position:absolute; left:0; top:0; font-family:"Noto Sans JP", sans-serif; font-weight:900; font-size:15px; line-height:1; padding:5px 8px; background:#e0492f; color:#fff; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.mx-u-mark-shio .mx-play{ left:24px; top:18px; bottom:auto; }
+@media (max-width:640px){
+  .mx-u-mark-shio .bg{ writing-mode:horizontal-tb; right:auto; left:16px; top:auto; bottom:166px; font-size:32px; }
+  .mx-u-mark-shio .sb{ writing-mode:horizontal-tb; right:auto; left:17px; top:auto; bottom:122px; font-size:13px; line-height:1.6; letter-spacing:.03em; }
+  .mx-u-mark-shio .il{ font-size:14px; }
+  .mx-u-mark-shio .hr{ width:30px; font-size:11.5px; bottom:7px; }
+  .mx-u-mark-shio .mx-play{ left:12px; top:10px; }
+}

@@ -4,7 +4,7 @@
             図の要点は、読み上げ用の文（.mx-u-data-sr）にも書く。S.chk には、描いた長さと元の数を入れておき、点検で割合を確かめる */
 (function(){
 const { TAU, clamp, lerp, inv, map, damp, mod, ease, track, rng, noise, Spring } = MX, PI = Math.PI, { sin, cos, tan, acos, abs, sqrt, min, max, pow, floor, ceil, round, hypot, atan2, exp } = Math;
-const P = 'mx-u-data', IT = {}, NOTE = {}, CK = '2026年12月23日';
+const P = 'mx-u-data', IT = {}, NOTE = {}, CK = '2026年12月23日'; let photoId = 0;
 const MIN = '"Yu Mincho", YuMincho, "Hiragino Mincho ProN", "Noto Serif JP", "BIZ UDPMincho", serif', GO = '"Noto Sans JP", system-ui, sans-serif';
 const sm = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const pr = (t, a, d, e = ease.outCubic) => e(clamp((t - a) / d));                       // a 秒から d 秒かけて 0→1
