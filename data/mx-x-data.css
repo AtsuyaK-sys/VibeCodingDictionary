@@ -491,3 +491,139 @@
 .mx-x-data-anketo.has-done .ato{ background:var(--sumi); color:#fff; }
 .mx-x-data-anketo.has-done .w:has(select:disabled){ cursor:default; }
 .mx-x-data-anketo.has-done .w:has(select:disabled)::after{ visibility:hidden; }
+
+/* ========== ロープウェイの運行盤 ==========
+   山なみ（風の記録）・かご・吹き流しの形と場所は、JS が計算して入れる */
+/* 1 骨組み */
+.mx-x-data-ropeway .na{ display:grid; grid-template-columns:minmax(0, 1fr) 380px; gap:4px 24px; align-items:end; padding:14px 20px 12px; }
+.mx-x-data-ropeway .wake b{ display:block; }
+.mx-x-data-ropeway .kei{ position:relative; overflow:hidden; }
+.mx-x-data-ropeway .kei .e{ position:absolute !important; inset:0; }
+.mx-x-data-ropeway .kei svg{ display:block; }
+.mx-x-data-ropeway .kz{ position:absolute; top:0; margin-left:16px; white-space:nowrap; line-height:1.3; }
+.mx-x-data-ropeway .kz span{ display:block; }
+.mx-x-data-ropeway .moji{ position:absolute; inset:0; pointer-events:none; }
+.mx-x-data-ropeway .moji span{ position:absolute; white-space:nowrap; line-height:1.2; }
+.mx-x-data-ropeway .moji :is(.tk, .tm){ transform:translateX(-50%); }
+.mx-x-data-ropeway .tk{ bottom:7px; } .mx-x-data-ropeway .tuz{ bottom:32px; }
+.mx-x-data-ropeway .eki{ position:absolute; white-space:nowrap; line-height:1.3; }
+.mx-x-data-ropeway .eki.a{ left:8px; top:32px; } .mx-x-data-ropeway .eki.b{ right:8px; top:2px; }
+.mx-x-data-ropeway form{ padding:14px 20px 16px; }
+.mx-x-data-ropeway .mae{ display:grid; grid-template-columns:150px minmax(0, 1fr) 270px; gap:10px 26px; align-items:start; }
+.mx-x-data-ropeway .matsu, .mx-x-data-ropeway .osu{ display:grid; gap:8px; }
+.mx-x-data-ropeway form button{ min-height:48px; padding:6px 12px; cursor:pointer; }
+.mx-x-data-ropeway .osu .go{ min-height:56px; }
+.mx-x-data-ropeway li{ display:grid; grid-template-columns:22px minmax(0, 1fr) auto; gap:0 10px; align-items:center; min-height:40px; margin:0 !important; }
+.mx-x-data-ropeway li i{ width:20px; height:20px; }
+.mx-x-data-ropeway li i::after{ display:none !important; }
+.mx-x-data-ropeway li > output{ white-space:nowrap; min-width:98px; text-align:right; }
+.mx-x-data-ropeway .hoso{ min-height:44px !important; min-width:98px; }
+.mx-x-data-ropeway .err{ padding:8px 12px; }
+.mx-x-data-ropeway .ato{ display:grid; grid-template-columns:minmax(0, 1fr) 200px; gap:4px 26px; align-items:center; outline:none !important; }
+.mx-x-data-ropeway .back{ grid-column:2; grid-row:1 / 3; }
+.mx-x-data-ropeway footer{ padding:10px 20px 14px; }
+@container (max-width:599px){
+  .mx-x-data-ropeway .na{ grid-template-columns:minmax(0, 1fr); padding:12px 10px 10px; }
+  .mx-x-data-ropeway .wake b{ display:inline; margin-right:8px; }
+  .mx-x-data-ropeway .kz{ margin-left:9px; }
+  .mx-x-data-ropeway .eki.a{ left:4px; top:14px; } .mx-x-data-ropeway .eki.b{ right:4px; top:0; }
+  .mx-x-data-ropeway form{ padding:10px; }
+  .mx-x-data-ropeway .mae, .mx-x-data-ropeway .ato{ grid-template-columns:minmax(0, 1fr); }
+  .mx-x-data-ropeway .matsu{ grid-template-columns:3fr 2fr; }
+  .mx-x-data-ropeway .back{ grid-area:auto; }
+  .mx-x-data-ropeway li > output, .mx-x-data-ropeway .hoso{ min-width:78px; }
+  .mx-x-data-ropeway footer{ padding:10px 10px 14px; }
+}
+
+/* 2 文字 */
+.mx-x-data-ropeway.has-type{ --su:"Saira", "Noto Sans JP", sans-serif; font-size:14px; line-height:1.6; }
+.mx-x-data-ropeway.has-type .mise{ font-weight:700; }
+.mx-x-data-ropeway.has-type h3{ font-size:46px; font-weight:900; line-height:1.2; letter-spacing:-.02em; }
+.mx-x-data-ropeway.has-type .wake b{ font-weight:900; }
+.mx-x-data-ropeway.has-type .kz b{ font:800 72px/1 var(--su); letter-spacing:-.03em; }
+.mx-x-data-ropeway.has-type .kz small{ font:600 20px/1 var(--su); margin-left:4px; }
+.mx-x-data-ropeway.has-type .kz span{ font:600 20px/1.3 var(--su); }
+.mx-x-data-ropeway.has-type .moji{ font:600 13px/1.2 var(--su); }
+.mx-x-data-ropeway.has-type .tuz{ font-size:19px; font-weight:800; }
+.mx-x-data-ropeway.has-type .tm{ font-weight:800; }
+.mx-x-data-ropeway.has-type .eki{ font-size:13px; font-weight:700; }
+.mx-x-data-ropeway.has-type .matsu button{ font-size:16px; font-weight:700; }
+.mx-x-data-ropeway.has-type li span{ font-size:15px; font-weight:700; }
+.mx-x-data-ropeway.has-type li > output b{ font:800 28px/1 var(--su); margin-right:2px; }
+.mx-x-data-ropeway.has-type .hoso{ font-size:14px; font-weight:700; }
+.mx-x-data-ropeway.has-type .go{ font-size:19px; font-weight:900; }
+.mx-x-data-ropeway.has-type :is(.mada, .back){ font-size:15px; font-weight:700; }
+.mx-x-data-ropeway.has-type .err{ font-weight:700; }
+.mx-x-data-ropeway.has-type .ok{ font-size:24px; font-weight:900; }
+.mx-x-data-ropeway.has-type .ok b{ font:800 28px/1.2 var(--su); margin-right:14px; }
+.mx-x-data-ropeway.has-type footer{ font-size:12.5px; }
+@container (max-width:599px){
+  .mx-x-data-ropeway.has-type h3{ font-size:34px; }
+  .mx-x-data-ropeway.has-type .wake{ font-size:13px; }
+  .mx-x-data-ropeway.has-type .kz b{ font-size:30px; }
+  .mx-x-data-ropeway.has-type .kz small{ font-size:12px; margin-left:1px; }
+  .mx-x-data-ropeway.has-type .kz span{ font-size:14px; }
+  .mx-x-data-ropeway.has-type .moji{ font-size:10.5px; }
+  .mx-x-data-ropeway.has-type .tuz{ font-size:14px; }
+  .mx-x-data-ropeway.has-type .eki{ font-size:11px; }
+  .mx-x-data-ropeway.has-type li span{ font-size:13px; line-height:1.4; }
+  .mx-x-data-ropeway.has-type li > output b{ font-size:24px; }
+  .mx-x-data-ropeway.has-type .ok{ font-size:19px; }
+}
+
+@container (max-width:260px){
+  .mx-x-data-ropeway.has-type .kz b{ font-size:25px; }
+  .mx-x-data-ropeway.has-type .kz small{ font-size:10px; }
+  .mx-x-data-ropeway.has-type .kz span{ font-size:12px; }
+  .mx-x-data-ropeway.has-type h3{ font-size:30px; }
+}
+
+/* 3 色 */
+.mx-x-data-ropeway.has-color{ --sora:#c9d3d9; --iwa:#2c3e4a; --aka:#d23a24; --ao:#1c8f63; --yuki:#f5f3ec; background:var(--sora); color:#17242d; }
+.mx-x-data-ropeway.has-color .kei .e{ --pic:#aebcc5; }
+.mx-x-data-ropeway.has-color form{ background:var(--iwa); color:var(--yuki); }
+.mx-x-data-ropeway.has-color form button{ border:2px solid var(--yuki); border-radius:3px; background:none; color:var(--yuki); }
+.mx-x-data-ropeway.has-color .matsu .w5{ background:var(--yuki); color:var(--iwa); }
+.mx-x-data-ropeway.has-color li i{ --pic:var(--aka); }
+.mx-x-data-ropeway.has-color li.soro i{ --pic:var(--ao); }
+.mx-x-data-ropeway.has-color li + li{ border-top:1px solid #536875; }
+.mx-x-data-ropeway.has-color .osu .go{ border-color:#8fa1ac; color:#c6d1d8; }
+.mx-x-data-ropeway.has-color[data-ok="1"] .osu .go{ background:var(--ao); border-color:var(--ao); color:#fff; }
+
+/* 4 絵と素材 */
+.mx-x-data-ropeway .kei svg{ visibility:hidden; }
+.mx-x-data-ropeway.has-art .kei svg{ visibility:visible; }
+.mx-x-data-ropeway .kumo{ fill:#bcc8cf; } .mx-x-data-ropeway .kumo.b{ fill:#adbbc4; }
+.mx-x-data-ropeway .hasi{ fill:none; stroke:#5d707c; stroke-width:3; }
+.mx-x-data-ropeway .rope{ fill:none; stroke:#17242d; stroke-width:3; }
+.mx-x-data-ropeway .eki0{ fill:#17242d; }
+.mx-x-data-ropeway .yb{ fill:var(--iwa); } .mx-x-data-ropeway .yr{ fill:var(--aka); } .mx-x-data-ropeway .yg{ fill:var(--ao); }
+.mx-x-data-ropeway .yline{ fill:none; stroke:var(--yuki); stroke-width:3; stroke-linejoin:round; }
+.mx-x-data-ropeway .sen15{ stroke:#17242d; stroke-width:2; stroke-dasharray:7 5; }
+.mx-x-data-ropeway .kei svg text{ font:600 13px/1 "Saira", "Noto Sans JP", sans-serif; fill:#17242d; }
+.mx-x-data-ropeway.has-art .moji :is(.tk, .tuz){ color:var(--yuki); }
+.mx-x-data-ropeway.has-art .tm{ color:#a92712; background:#c0cbd2; padding:0 5px; }
+.mx-x-data-ropeway .mine{ stroke:#a92712; stroke-width:2; }
+.mx-x-data-ropeway .ten0{ fill:var(--yuki); stroke:#17242d; stroke-width:3; }
+.mx-x-data-ropeway .ude{ fill:none; stroke:#17242d; stroke-width:4; stroke-linecap:round; }
+.mx-x-data-ropeway .wa1{ fill:#17242d; }
+.mx-x-data-ropeway .hako.k1{ fill:#e9b21f; } .mx-x-data-ropeway .hako.k2{ fill:var(--yuki); }
+.mx-x-data-ropeway .hako{ stroke:#17242d; stroke-width:3; }
+.mx-x-data-ropeway .mado{ fill:#8fa6b3; } .mx-x-data-ropeway .hito circle{ fill:#17242d; }
+.mx-x-data-ropeway .waku{ stroke:#17242d; stroke-width:2.5; }
+.mx-x-data-ropeway .kei svg .kg text{ text-anchor:middle; font-weight:800; font-size:14px; }
+.mx-x-data-ropeway .sao{ stroke:#17242d; stroke-width:3; }
+.mx-x-data-ropeway .f0{ fill:var(--aka); } .mx-x-data-ropeway .f1{ fill:var(--yuki); }
+.mx-x-data-ropeway.has-art li i{ border-radius:50%; background:#0f1a21; border:3px solid var(--aka); position:relative; }
+.mx-x-data-ropeway.has-art li i::before{ content:""; position:absolute; left:2px; right:2px; top:6px; height:3px; background:var(--aka); }
+.mx-x-data-ropeway.has-art li.soro i{ background:#35c48d; border-color:#35c48d; }
+.mx-x-data-ropeway.has-art li.soro i::before{ left:5px; right:auto; top:1px; width:4px; height:8px; background:none; border:solid #0f1a21; border-width:0 2.5px 2.5px 0; transform:rotate(45deg); }
+@container (max-width:599px){
+  .mx-x-data-ropeway .kei svg text{ font-size:10.5px; }
+  .mx-x-data-ropeway :is(.rope, .yline){ stroke-width:2; } .mx-x-data-ropeway .hasi{ stroke-width:2; }
+}
+
+/* 6 仕上げ */
+.mx-x-data-ropeway .err{ background:var(--yuki, #fff); color:#a92712; border-left:6px solid #d23a24; }
+.mx-x-data-ropeway.has-done .hoso[aria-disabled=true]{ border-color:transparent !important; color:#c6d1d8 !important; cursor:default; }
+.mx-x-data-ropeway.has-done form button:focus-visible{ outline:3px solid #ffd257 !important; outline-offset:2px; }

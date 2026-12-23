@@ -429,11 +429,11 @@ IT.pan = XS.item({
       mine:'早送り＝まだ来ていない時間を、先に見せる。最後まで行ったら、いつでも元にもどせる。',
       tries:[['もう一度、焼いてみる', (S) => S.play()], ['焼かずに、昼まで早送り', (S) => S.haya()]],
       uses:[['motion-signals/meter', '船のレーダー：線が通った所だけ、新しくなる', '線が通った時に、その場所だけが替わる所を使いました。', '.ima']] },
-    { id:'done', now:'窯のあきに限りを付け、足りないまま決める時は、1回だけ聞く。', facts:P_SIAGE, open:(S) => S.check(),
+    { id:'done', now:'窯のあきを、限りに。足りないままなら、1回だけ聞く。', facts:P_SIAGE, open:(S) => S.check(),
       ask:'[[窯に入る枚数]]の中で、何を焼くかを迷わず決められる画面にします。残りが0枚になったら、＋を全部、押せない見た目に替えます。1枚も選ばずに押したら、足りない[[パン]]の名前と数を、ボタンのすぐ下に出します。足りないまま押した時は止めきらず、1回だけ聞いて、もう一度押したら進めてください。たのんだ後は、下の帯だけを、窯の人に渡す控えに替えます。',
       mine:'まちがい（選んでいない）は止める。考えた上かもしれない事（足りない）は、聞くだけにする。',
       changes:[['押せない＋と−', '.st button[aria-disabled=true]', 'ななめのしま', (S) => S.ippai()], ['まちがいの知らせ', '.err', '足りないパンの名前と数', (S) => S.check()], ['窯への控え', '.ato', '何を何枚、いつ焼き上がるか', (S) => S.rec()]],
-      tries:[['選ばずに押してみる', (S) => S.check(), '.err']],
+      tries:[['選ばずに押す', (S) => S.check(), '.err']],
       uses:[['ui-components/input', '数量ステッパー', '−と＋のまん中に、いまの枚数。限りまで来たら、押せない見た目にします。', '.st'],
         ['ux-writing/errors', '防ぐ設計', '焼きすぎを後で知らせず、窯のあきを先に見せて、＋を止めます。', '.kama']] },
   ],
@@ -696,11 +696,235 @@ ireru(dare, Object.keys(HYO)); ireru(iikata, Object.keys(KIMARI)); ireru(nani, O
 <\/script>`,
 });
 
+/* ---------- ロープウェイの運行盤 ---------- 風の記録が、そのまま山なみ。線より低い谷が10分続いたら、動かせる */
+const KAZE = [5.2, 5.8, 5.4, 6.1, 5.9, 6.6, 6.2, 7, 6.5, 7.3, 7.9, 7.2, 8.1, 7.7, 8.6, 8.2, 9, 8.4, 9.3, 8.8, 9.2, 10.1, 9.6, 11, 10.4, 11.8, 12.6, 11.9, 13.2, 14.1, 13.6, 14.8, 16.2, 17.4, 21.4, 19.8, 20.6, 18.3, 17.1, 15.6, 14.2, 13.1, 12.4, 13.6, 12, 16.3, 14.1, 12.8, 11.6, 10.9, 11.4, 10.2, 9.8, 9.1, 9.6, 8.7, 8.9, 9.3, 8.2, 8.8, 7.9, 8.4, 8.1, 7.7, 8.3, 7.6];   // 13:46から1分ごとの、いちばん強い風（m/s）
+const T0 = 826, TOMARI = 34, HAJIME = 40, SEN = 15, TSUZUKU = 10, YURE = 3, FUN = .55;   // 13:46、止まった分、いまの分、線、続く分数、ゆれの限り、1分を何秒で見せるか
+const FURE = KAZE.reduce((L, k, i) => { const m = (k / 21.4) ** 2 * 12; L.push(i ? L[i - 1] * .5 + m * .5 : m); return L; }, []);   // かごのゆれ（度）。風におくれて小さくなる
+const jun2 = (L, t) => { const i = min(floor(t), L.length - 1), j = min(i + 1, L.length - 1); return lerp(L[i], L[j], t - i); };
+const HITO2 = [12, 8];
+const kago = (n, i) => { let s = ''; for (let k = 0; k < n; k++){ const x = -35 + (k % 6) * 14 + (k > 5 ? 0 : 0), y = k > 5 ? 57 : 47; s += `<circle cx="${x}" cy="${y}" r="4.600"/>`; }
+  return `<path class="ude" d="M0 0V26M-13 26H13M-7 0H7"/><circle class="wa1" cx="-7" cy="0" r="4"/><circle class="wa1" cx="7" cy="0" r="4"/><path class="hako k${i + 1}" d="M-46 34Q-46 26 -38 26H38Q46 26 46 34V74Q46 84 36 84H-36Q-46 84 -46 74Z"/><path class="mado" d="M-41 36H41V64H-41Z"/><g class="hito">${s}</g><path class="waku" d="M-14 36V64M14 36V64"/><text x="0" y="78">${i + 1}</text>`; };
+const ropHTML = `
+  <header class="na" data-box><div><p class="mise">かすみ岳ロープウェイ　運行盤</p><h3><output></output></h3></div><p class="wake"><b>止まった理由</b>14:20、2号柱で風速21.4m/s。20m/sをこえたので、自動で止まりました。</p></header>
+  <div class="kei"><div class="e" data-pic="山と、かご2台"></div><output class="moji" aria-hidden="true"></output>
+    <p class="kz"><output></output></p><p class="eki a">山ろく駅</p><p class="eki b">山頂駅</p></div>
+  <form novalidate data-box>
+    <div class="mae">
+      <div class="matsu"><button type="button" class="w5">5分待つ</button><button type="button" class="w1">1分待つ</button></div>
+      <ul><li class="j1"><i data-pic="灯" aria-hidden="true"></i><span>15m/sより弱い風が、10分続く</span><output></output></li><li class="j2"><i data-pic="灯" aria-hidden="true"></i><span>かごのゆれが、3度より小さい</span><output></output></li><li class="j3"><i data-pic="灯" aria-hidden="true"></i><span>車内の20人に、放送した</span><button type="button" class="hoso"><output></output></button></li></ul>
+      <div class="osu"><button type="submit" class="go">運転を再開する</button><button type="button" class="mada">まだ止めておく</button><p class="err" hidden><output></output></p></div>
+    </div>
+    <div class="ato" hidden tabindex="-1"><p class="ok"></p><p class="chu"></p><button type="button" class="back"></button></div>
+  </form>
+  <footer data-box><p>会社も風も、架空です。止める風速や再開の決まりは、本物では会社ごとにちがいます。本当の安全の判断には使えません。</p></footer>`;
+
+function ropeway(S){
+  font('Saira:wght@600;800');
+  const { $, $$, w, nar, data } = S, D = data.k ? data : Object.assign(data, { k:1, t:HAJIME, hoso:false, sent:'', iku:0 });
+  const H = nar ? 290 : 340, YS = nar ? 7 : 8.6, MW = nar ? 13.500 : 24, NX = w * (nar ? .66 : .77), y = (v) => H - v * YS, sc = nar ? .62 : 1;
+  const ro = (x) => { const u = x / w; return lerp(nar ? 50 : 84, nar ? 30 : 44, u) + (nar ? 12 : 22) * 4 * u * (1 - u) * .5; };   // ロープの高さ（まん中が少したるむ）
+  const HX = w * .5, HY = ro(HX) - (nar ? 6 : 10), sl = nar ? 9 : 15;
+  $('.kei').style.height = H + 'px';
+  let rop = ''; for (let x = 0; x <= w; x += w / 24) rop += (x ? 'L' : 'M') + N(x) + ' ' + N(ro(x));
+  $('.kei .e').innerHTML = `<svg viewBox="0 0 ${w} ${H}" width="${w}" height="${H}" aria-hidden="true"><defs><clipPath id="yama"><path class="ykata" d=""/></clipPath></defs>
+    <path class="kumo" d="M0 ${N(H * .5)}Q${N(w * .2)} ${N(H * .36)} ${N(w * .45)} ${N(H * .48)}T${N(w)} ${N(H * .4)}V${H}H0Z"/><path class="kumo b" d="M0 ${N(H * .68)}Q${N(w * .3)} ${N(H * .52)} ${N(w * .6)} ${N(H * .64)}T${N(w)} ${N(H * .58)}V${H}H0Z"/>
+    <path class="hasi" d="M${N(HX - 5)} ${N(HY)}L${N(HX - (nar ? 13 : 24))} ${H}M${N(HX + 5)} ${N(HY)}L${N(HX + (nar ? 13 : 24))} ${H}${[.2, .4, .6].map((k) => { const a = lerp(HY, H, k), b = lerp(HY, H, k + .2), p = lerp(5, nar ? 13 : 24, k), q = lerp(5, nar ? 13 : 24, k + .2); return `M${N(HX - p)} ${N(a)}L${N(HX + q)} ${N(b)}M${N(HX + p)} ${N(a)}L${N(HX - q)} ${N(b)}`; }).join('')}M${N(HX - (nar ? 12 : 20))} ${N(ro(HX))}H${N(HX + (nar ? 12 : 20))}"/>
+    <path class="rope" d="${rop}"/><path class="eki0" d="M0 ${N(ro(0) - (nar ? 14 : 24))}H${nar ? 16 : 34}V${N(ro(0) + (nar ? 34 : 54))}H0ZM${w} ${N(ro(w) - (nar ? 14 : 24))}H${w - (nar ? 16 : 34)}V${N(ro(w) + (nar ? 34 : 54))}H${w}Z"/>
+    <g clip-path="url(#yama)"><rect class="yb" width="${w}" height="${H}"/><rect class="yg" y="0" height="${H}"/><rect class="yr" width="${w}" height="${N(y(SEN))}"/></g><path class="yline" d=""/>
+    <path class="sen15" d="M0 ${N(y(SEN))}H${N(NX)}"/><text class="st" x="${nar ? 4 : 8}" y="${N(y(SEN) - 6)}">15m/s</text><path class="mine" d="M0 0V-${nar ? 8 : 12}"/>
+    <circle class="ten0" cx="${N(NX)}" r="${nar ? 4 : 6}"/>
+    <g class="kago">${HITO2.map((n, i) => `<g class="kg">${kago(n, i)}</g>`).join('')}</g>
+    <g class="fuki" transform="translate(${N(HX)} ${N(HY - (nar ? 16 : 26))})"><path class="sao" d="M0 0V${nar ? 16 : 26}"/>${[0, 1, 2, 3, 4].map((i) => `<path class="f${i % 2}" d="M0 ${N(-sl * (.42 - i * .045))}L${N(-sl - .5)} ${N(-sl * (.42 - (i + 1) * .045))}V${N(sl * (.42 - (i + 1) * .045))}L0 ${N(sl * (.42 - i * .045))}Z"/>`).join('')}</g></svg>`;
+  ids(S, 'r');
+  const q = (s) => $('.kei svg ' + s), KG = $$('.kg'), FU = $$('.fuki path:not(.sao)'), kz = $('.kz');
+  const keika = (t) => { let n = 0; for (let i = floor(t); i >= 0 && KAZE[i] < SEN; i--) n++; return n; };   // 15より弱い分が、いくつ続いているか
+  const jotai = () => { const t = floor(D.t + 1e-6); return [keika(t) >= TSUZUKU, FURE[t] < YURE, D.hoso]; };
+  /* 山なみ：t 分までの風の折れ線。いまが、いつも同じ横の位置 */
+  function yama(){
+    const t = D.t, L = [], i0 = max(0, floor(t - NX / MW) - 1); for (let i = i0; i <= floor(t); i++) L.push([NX - (t - i) * MW, KAZE[i]]); L.push([NX, jun2(KAZE, t)]);
+    const s = L.map((p) => `${N(p[0])} ${N(y(p[1]))}`).join('L'); q('.ykata').setAttribute('d', `M${N(L[0][0])} ${H}L${s}V${H}Z`); q('.yline').setAttribute('d', 'M' + s);
+    const n = keika(t), x0 = NX - (t - floor(t) + n - 1) * MW - MW / 2, g = q('.yg'); g.setAttribute('x', N(max(0, x0))); g.setAttribute('width', N(n ? NX - max(0, x0) : 0));
+    let h = n ? `<span class="tuz" style="right:${N(w - NX + 8)}px">弱い風が ${n}分</span>` : '';
+    for (let m = i0; m <= t; m++) if ((T0 + m) % 5 === 0){ const x = NX - (t - m) * MW; if (x > 16 && x < NX - (nar ? 12 : 14)) h += `<span class="tk" style="left:${N(x)}px">${jikoku(T0 + m)}</span>`; }
+    const mx = NX - (t - TOMARI) * MW, mi = q('.mine'); mi.setAttribute('transform', `translate(${N(mx)} ${N(y(KAZE[TOMARI]) - 3)})`); const mie = mx > (nar ? 30 : 40); mi.style.display = mie ? '' : 'none'; if (mie) h += `<span class="tm" style="left:${N(mx)}px;top:${N(y(KAZE[TOMARI]) - (nar ? 27 : 34))}px">14:20 停止</span>`; $('.moji').innerHTML = h;
+    const v = jun2(KAZE, t); q('.ten0').setAttribute('cy', N(y(v))); kz.style.left = NX + 'px'; kz.style.transform = `translateY(${N(clamp(y(v) - (nar ? 36 : 58), 0, H - (nar ? 74 : 104)))}px)`;
+    const s2 = `<b>${v.toFixed(1)}</b><small>m/s</small><span>いま${jikoku(floor(T0 + t + 1e-6))}</span>`, o = kz.firstChild; if (o.dataset.s !== s2){ o.dataset.s = s2; o.innerHTML = s2; }
+  }
+  /* かごと吹き流し。ゆれの大きさは、上の FURE。p＝ゆれの進み具合 */
+  let p = 1.2;
+  function yure(){
+    const a = jun2(FURE, D.t), v = jun2(KAZE, D.t), s = clamp(v / 20); KG.forEach((g, i) => { const x = w * ((i ? .7 : .3) + (i ? -1 : 1) * D.iku * .66), th = a * .35 + a * .8 * sin(p * 2.4 + i * 1.9); g.setAttribute('transform', `translate(${N(clamp(x, nar ? 6 : 12, w - (nar ? 6 : 12)))} ${N(ro(x))}) rotate(${N(th)}) scale(${sc})`); });
+    let X = 0, Y = 0; FU.forEach((f, i) => { const r = -(1 - s) * (62 + i * 7) + sin(p * (3 + s * 6) - i * .9) * (2 + s * 5) * (i + 1) * .5, k = r * PI / 180; f.setAttribute('transform', `translate(${N(X)} ${N(Y)}) rotate(${N(r)})`); X -= sl * cos(k); Y -= sl * sin(k); });
+  }
+  function paint(){
+    const t = floor(D.t + 1e-6), J = jotai(), ok = J.every(Boolean), n = min(keika(t), TSUZUKU);
+    const h = D.sent === 'go' ? ['ゆっくり、', '動きはじめました。'] : D.sent ? ['風が弱まるまで、', '止めておきます。'] : ok ? ['もう、', '動かせます。'] : ['まだ、', '動かせません。'], s = h.map((x) => `<span>${x}</span>`).join(''), o = $('h3 output'); if (o.innerHTML !== s) o.innerHTML = s;
+    $('.j1 output').innerHTML = `<b>${n}</b>/10分`; $('.j2 output').innerHTML = `<b>${FURE[t].toFixed(1)}</b>度`; $('.hoso output').textContent = D.hoso ? '放送ずみ' : '放送する'; $('.hoso').setAttribute('aria-disabled', String(D.hoso));
+    J.forEach((v, i) => $('.j' + (i + 1)).classList.toggle('soro', v)); S.root.dataset.ok = ok ? '1' : '0'; $('.mae').hidden = !!D.sent; $('.ato').hidden = !D.sent; yama(); yure();
+  }
+  S.loop((dt) => { if (!S.has('move')) return; p += dt; if (D.sent === 'go' && D.iku < 1) D.iku = min(1, D.iku + dt / 9); yure(); });
+  let stop = null, mokuteki = 0; const tome = () => { if (stop){ const f = stop; stop = null; f(); D.t = mokuteki; paint(); } };
+  function matsu(n){
+    if (D.sent) return; tome(); err(false); const a = D.t, b = min(a + n, KAZE.length - 1); if (b === a) return; mokuteki = b; let m = floor(a);
+    const owari = () => { const J = jotai(), t = floor(D.t); S.say(`${jikoku(T0 + t)}。風速${KAZE[t]}m/s。15m/sより弱い風が、${keika(t)}分。${J.every(Boolean) ? '動かせます' : 'まだ動かせません'}`); };
+    if (!S.has('move') || S.still){ D.t = b; paint(); owari(); return; }
+    stop = S.tween((b - a) * FUN, (k) => { D.t = lerp(a, b, k); if (k >= 1){ stop = null; D.t = b; paint(); owari(); } else if (floor(D.t) !== m){ m = floor(D.t); paint(); } else yama(); }, ease.linear);
+  }
+  const err = (on, m) => { $('.err').hidden = !on; if (on) $('.err output').textContent = m; };
+  const check = () => { const t = floor(D.t), J = jotai(), L = [J[0] ? '' : `弱い風は、まだ${keika(t)}分です。あと${TSUZUKU - keika(t)}分続くまで待ってください。`, J[1] ? '' : `かごが、まだ${FURE[t].toFixed(1)}度ゆれています。`, J[2] ? '' : '車内への放送が、まだです。'].filter(Boolean); err(L.length > 0, L.join('')); return !L.length; };
+  const okuru = (k) => { D.sent = k; D.iku = 0; const t = jikoku(T0 + floor(D.t)); $('.ok').innerHTML = k === 'go' ? `<b>${t}</b>運転を再開しました。` : `<b>${t}</b>止めておきます。`; $('.chu').textContent = k === 'go' ? '1号車は山頂駅へ、2号車は山ろく駅へ、ゆっくり運びます。20人がおりたら、乗り場をしめて点検します。' : `次に風を見るのは、${jikoku(T0 + floor(D.t) + 5)}。車内の20人には、放送ずみです。`; $('.back').textContent = k === 'go' ? 'はじめから見る' : '運行盤にもどる'; paint(); };
+  const susumu = (k) => { okuru(k); $('.ato').focus({ preventScroll:true }); topOf(S, k === 'go' ? '.kei' : '.ato'); }, mada = () => VD.toast('決めた後の画面は、段階6で足します');
+  S.on('.w5', 'click', () => matsu(5)); S.on('.w1', 'click', () => matsu(1));
+  S.on('.hoso', 'click', () => { if (D.hoso) return; D.hoso = true; err(false); paint(); S.say('車内の20人に、放送しました'); });
+  S.on('form', 'submit', (e) => { e.preventDefault(); tome(); if (!S.has('done')) return mada(); if (check()) susumu('go'); });
+  S.on('.mada', 'click', () => { tome(); if (!S.has('done')) return mada(); if (!D.hoso) return err(true, '止めておく前に、車内の20人に放送してください。'); err(false); susumu('stay'); });
+  S.on('.back', 'click', () => { if (D.sent === 'go') reset(); else { D.sent = ''; paint(); } $('.w5').focus({ preventScroll:true }); topOf(S, '.kei'); });
+  const reset = () => { if (stop) stop(); stop = null; Object.assign(D, { t:HAJIME, hoso:false, sent:'', iku:0 }); err(false); paint(); };
+  S.reset = reset; S.play = () => { reset(); matsu(5); }; S.nagi = () => { reset(); D.t = HAJIME + 5; paint(); matsu(10); }; S.check = () => { reset(); check(); }; S.rec = (k) => { reset(); D.t = HAJIME + (k === 'go' ? 15 : 5); D.hoso = true; okuru(k); };
+  S.onStep(() => { if (stop) stop(); stop = null; err(false); if (!S.has('done')) D.sent = ''; if (!S.has('move')) D.t = floor(D.t); paint(); });
+  paint();
+}
+const R_NERAI = '[[ロープウェイ]]を止めた[[風の記録]]を、そのまま山なみに見立てます。1分ごとのいちばん強い風が、山の高さです。[[15m/s]]の線より上の峰は赤、下が続いている所は緑の谷。いまの風は、山の右はしに大きな数で書きます。';
+const R_NAKA = [
+  ['上', '「[[かすみ岳ロープウェイ　運行盤]]」、見出し「まだ、動かせません。」（決まりがそろうと「もう、動かせます。」）'],
+  ['止まった理由', '「14:20、2号柱で風速21.4m/s。20m/sをこえたので、自動で止まりました。」'],
+  ['はじめの時刻', '14:26。風は14.2m/s'],
+  ['風（m/s、1分ごと）', ['[[14:16から　13.6・14.8・16.2・17.4・21.4（ここで停止）・19.8・20.6・18.3・17.1・15.6・14.2]]', '[[14:27から　13.1・12.4・13.6・12.0・16.3（突風）・14.1・12.8・11.6・10.9・11.4・10.2・9.8・9.1・9.6・8.7]]']],
+  ['乗っている人', '1号車12人、2号車8人'],
+  ['動かしてよい決まり（架空）', '15m/sより弱い風が10分続く。かごのゆれが3度より小さい。車内の20人に放送した。3つともそろう時だけ'],
+  ['下の面', '左に「5分待つ」「1分待つ」、まん中に決まり3つといまの数、右に「運転を再開する」「まだ止めておく」'],
+  ['いちばん下', '「会社も風も、架空です。止める風速や再開の決まりは、本物では会社ごとにちがいます。本当の安全の判断には使えません。」'],
+];
+const R_MOJI = [
+  ['いまの風', 'Saira 太さ800の72px（スマホ30px）。「m/s」と時刻は20px（スマホ12・14px）'],
+  ['見出し', 'Noto Sans JP 太さ900の46px（スマホ34px、2行）'],
+  ['決まりの数', 'Saira 太さ800の28px（スマホ24px）'],
+  ['決まりの文', '太さ700の15px（スマホ13px）'],
+];
+const R_IRO = [
+  ['空', 'くもりの灰青 #c9d3d9。遠い山は #bcc8cf と #adbbc4'],
+  ['山と、下の面', '同じ濃い青灰 #2c3e4a。文字は、雪の白 #f5f3ec'],
+  ['こえた峰・まだの印', '赤 #d23a24'],
+  ['弱い風の谷・動かせる時の主ボタン', '緑 #1c8f63'],
+  ['かご', '1号車は黄 #e9b21f、2号車は白'],
+];
+const R_E = [
+  ['山なみ', '1分を24px（スマホ13.5px）、1m/sを8.6px（スマホ7px）で描く。いまの時刻は、いつも画面の77%の所（スマホ66%）'],
+  ['ロープと駅', '左の山ろく駅から、右の山頂駅へ1本。まん中が少したるむ'],
+  ['かご', '2台。まん中から同じだけはなれ、反対に動く。窓に、乗っている人の数だけ頭'],
+  ['吹き流し', '2号柱の上に、赤と白の5つの筒。強い風で横へのび、弱いとたれる'],
+  ['決まりの印', 'まだは赤い輪に横線、そろったら緑の丸にチェック'],
+];
+const R_UGOKI = [
+  ['待つ', '1分を0.55秒で進める。山なみが左へ流れ、右はしに新しい風が足される'],
+  ['突風', '15m/s以上の風が来たら、緑の谷が消え、「弱い風が 4分」を0から数え直す'],
+  ['かごのゆれ', '風の強さの2乗で大きくなる。風が弱まっても、すぐには止まらず、おくれて小さくなる'],
+  ['吹き流し', 'いまの風で角度が決まる。20m/sで真横。先のほうほど、おくれて大きくゆれる'],
+  ['再開した後', '2台が反対の向きへ、ゆっくり動きだす。約9秒で駅へ'],
+];
+const R_SIAGE = [
+  ['そろわずに再開を押した時', '「弱い風は、まだ1分です。あと9分続くまで待ってください。かごが、まだ6.4度ゆれています。車内への放送が、まだです。」'],
+  ['放送せずに止めておく時', '「止めておく前に、車内の20人に放送してください。」'],
+  ['再開した後', '「14:41　運転を再開しました。」「1号車は山頂駅へ、2号車は山ろく駅へ、ゆっくり運びます。20人がおりたら、乗り場をしめて点検します。」'],
+  ['止めておく時', '「14:31　止めておきます。」「次に風を見るのは、14:36。車内の20人には、放送ずみです。」、ボタン「運行盤にもどる」'],
+  ['主ボタン', 'そろうまでは輪郭だけ。そろったら緑。押せば、いつでも理由を返す'],
+];
+IT.ropeway = XS.item({
+  cls:'mx-x-data-ropeway', name:'ロープウェイの運行盤：風の記録が山なみになり、もう動かしてよいかが分かる', en:'Wind Hold Board',
+  head:['ロープウェイの運行盤', '風で止まった理由を見て、動かすか、止めておくかを決める'],
+  kata:['止まった[[原因]]の記録を、画面でいちばん大きな[[風景]]にする。右はしが、いつも「いま」。', '[[限りの線]]を1本引く。こえた所と、下に[[続いている時間]]を、別の色の面で見せる。', '動かしてよい[[決まり]]を3つまでにして、いまの数とならべる。1つでも欠けたら、進めない。', '「進める」と「[[まだ待つ]]」を、どちらも正しい終わりにする。待つ時は、次に見る時刻を残す。'],
+  tags:['見守り', '運行', '風', '安全の決まり'],
+  desc:'風で止まったロープウェイを、もう動かしてよいか決める画面です。山なみは、1分ごとの風の記録。15m/sの線をこえた赤い峰が、止まった理由です。「5分待つ」を押すと、山なみが流れ、弱い風が続いた分だけ緑の谷が広がります。とちゅうの突風で、数え直しになります。決まりが3つそろえば「再開」、そろわなければ「まだ止めておく」。どちらも、用事の終わりです。',
+  html:ropHTML, build:ropeway,
+  steps:[
+    { id:'frame', now:'風の記録を、かごの下の山なみに見立てた。', facts:R_NAKA,
+      ask:R_NERAI + 'その上にロープを1本わたして、かごを2台つるします。景色の下に、待つボタン、動かしてよい[[決まり]]、最後に決めるボタンを、左から順に並べます。まず骨組みだけを作ってください。景色は名前を書いた四角、ほかは線と14pxの文字です。計算は、もう動かします。',
+      mine:'山なみ＝止まった原因の記録（水位、混みぐあい、温度）。かご＝守りたい物。',
+      uses:[['dataviz/choose', '面グラフ', '山なみは、形も目もりも本物の面グラフです。0m/sが、地面の線。', '.kei'],
+        ['ux-writing/basics', '大事なことを先に書く', '見出しは「運行状況」でなく、動かせるか、動かせないか。', 'h3']] },
+    { id:'type', now:'いまの風だけを、とび抜けて大きく。', facts:R_MOJI,
+      ask:'[[係の人]]が、はなれた所からでも、いまの風を読める画面にします。いちばん大きい字は、いまの風速の数だけ。山の右はしの点のすぐ横に置き、山が低くなれば、数もいっしょに下がるようにしてください。次に大きいのは、動かせるかどうかを言い切る見出しです。数は、角ばった計器の字の Saira、ほかは Noto Sans JP にします。決まりの数も同じ Saira にして、見くらべやすくします。',
+      mine:'いまの数＝記録の先っぽに付ける。はなれた四角の中に入れない。',
+      uses:[['dataviz/basic', 'データラベル', '最後の点だけに数を付けました。全部の点に付けると、いまがうもれます。', '.kz']] },
+    { id:'color', now:'くもり空の灰青。赤と緑は、決まりに関わる所だけ。', facts:R_IRO,
+      ask:'[[くもった山の朝]]のような、落ち着いた灰青の画面にします。判断に関わる所だけに、色を使ってください。赤は、線をこえた風と、まだそろっていない決まり。緑は、弱い風が続いている所と、そろった決まりです。山と下の面は、同じ濃い青灰でつなげ、記録と決まりが1つの物に見えるようにします。再開のボタンは、そろうまで輪郭だけにして、押す気にさせません。',
+      mine:'赤と緑を飾りに使わない。1つの画面で、意味を1つずつに決める。',
+      uses:[['dataviz/dashboard', 'しきい値とアラート', '線をこえた分だけを赤くしました。山の全部を赤くすると、どれだけこえたか分かりません。', '.yr'],
+        ['accessibility/check', '色だけで伝えていない', '赤と緑が同じに見えても、線の上か下か、印の形、数で分かります。', '.j1']] },
+    { id:'art', now:'四角が、山と、かご2台に。窓には、待っている人の数だけ頭。', facts:R_E,
+      ask:'数の向こうに、[[車内で待っている20人]]がいると感じられる景色にします。風の記録を、白い線でふちどった山なみに描き、線をこえた峰だけを赤くします。ロープに、窓の大きなかごを2台つるし、乗っている人の数だけ頭を描いてください。まん中に鉄の柱を立て、その上に赤と白の吹き流しを付けます。決まりの印は、色だけでなく、横線とチェックの形でも分けます。',
+      mine:'守りたい物を、数字でなく絵で1つずつ。この画面が何のためにあるかを、忘れさせない。',
+      uses:[['motion-signals/meter', '飛行機の姿勢の球：どちらが傾いたのか', '計器の数だけでなく、景色のかたむきで分からせる考えを、かごに使いました。', '.kago']] },
+    { id:'move', now:'待つと山なみが流れ、谷が広がる。かごのゆれは、おくれて静まる。', facts:R_UGOKI, at:'.kei', show:(S) => S.play(),
+      ask:'待つことに意味があると、[[目で分かる]]画面にします。「5分待つ」を押すと、山なみが左へ流れ、右はしに新しい風が足されます。弱い風が続くほど、緑の谷が広がります。強い風が1回でも来たら、谷は消えて、数え直しです。かごは風に押されてゆれ、風が弱まっても、すぐには止まらず、少しずつ小さくなるようにしてください。吹き流しも、いまの風の強さで上げ下げします。',
+      mine:'数え直しは、かくさずに見せる。ゆれ＝原因がおさまった後も残る物（熱、列、混みぐあい）。',
+      tries:[['5分待つ（突風が来る）', (S) => S.play()], ['10分待って、おさまるまで', (S) => S.nagi()]],
+      uses:[['motion-machines/vehicle', 'ヘリコプターのつり荷', 'つった物が、力の後からおくれてゆれる所を使いました。', '.kago'],
+        ['motion-math/waves', '減衰振動', 'ゆれの幅が、少しずつ小さくなって止まる動きです。', '.kago']] },
+    { id:'done', now:'決まりが欠けたら動かせない。待つのも、正しい終わり。', facts:R_SIAGE, open:(S) => S.check(),
+      ask:'[[急がされても、まちがって動かせない]]画面にします。決まりがそろう前に再開を押したら、動かさずに、足りない決まりを全部、いまの数といっしょに出してください。「まだ止めておく」も、同じ大きさの決めるボタンにします。その時は、次に風を見る時刻を残します。どちらを選ぶ時も、車内への放送がまだなら、先に知らせてください。決めた後は、下の面だけを控えに替えます。',
+      mine:'「やめる・待つ」を、小さな文字のリンクにしない。待つと決めた時刻と、次に見る時刻を残す。',
+      changes:[['足りない決まり', '.err', 'いまの数と、あと何分か', (S) => S.check()], ['止めておく', '.ato', '次に風を見る時刻', (S) => S.rec('stay')], ['再開した後', '.ato', 'どちらの駅へ運ぶか', (S) => S.rec('go')]],
+      tries:[['すぐ再開を押す', (S) => S.check(), '.err']],
+      uses:[['ux-writing/buttons', '動詞のボタン', '「はい」「いいえ」でなく、「運転を再開する」「まだ止めておく」。押した後が分かります。', '.osu']] },
+  ],
+  fixes:[
+    ['風速の丸いメーターと、信号の丸だけの画面になり、なぜ動かせないのか分からない。', 'メーターをやめてください。1分ごとの[[風の記録]]を、画面の幅いっぱいの山なみに描き、[[15m/s]]の線をこえた所だけを赤くします。弱い風が続いている所は緑にして、「弱い風が 4分」と、その中に書いてください。'],
+    ['風が弱まったとたんに、かごがぴたりと止まり、絵がうそっぽい。', 'かごのゆれは、風よりおくれて小さくしてください。1分ごとに、前のゆれの半分と、いまの風で決まるゆれの半分を足します。2台は、少しずらしてゆらします。'],
+  ],
+  recipe:[['山なみ', '1分24px、1m/sを8.6px。いまは画面の77%'], ['待つ', '1分を0.55秒'], ['かごのゆれ', '前の分の0.5倍＋いまの風で決まるゆれの0.5倍'], ['決まり', '15m/sより弱い風が10分、ゆれ3度より小さい、放送'], ['色', '空 #c9d3d9、山 #2c3e4a、赤 #d23a24、緑 #1c8f63'], ['書体', '数は Saira、ほかは Noto Sans JP']],
+  reduce:'山なみは流れず、待った後の形へすぐ替わります。かごと吹き流しは、その時の風のかたむきで止まっています。',
+  prompt:`${R_NERAI}風で止まった理由を見て、動かしてよいか、まだ止めておくかを決める、[[ロープウェイの会社（架空）]]の画面です。HTML・CSS・JavaScript だけの1ページで、外部の画像は使いません。
+・組み方：上に、動かせるかを言い切る見出しと、止まった理由。まん中に、画面の幅いっぱいの山なみと、かご2台。下の面に、待つボタン、決まり3つ、決めるボタン。
+・見せ方：線をこえた峰は赤、弱い風が続く所は緑の谷。いまの風の数は、山の右はしに付ける。
+・動き：待つと、山なみが左へ流れて新しい風が足される。突風で数え直し。かごのゆれは、おくれて静まる。
+・終わり方：決まりが欠けたら、足りない物を全部知らせて、動かさない。「まだ止めておく」も、次に見る時刻を残す正しい終わりにする。
+・入れない物：丸いメーター、数字のカード、左のメニュー、暗い背景に光る線。
+・ことわり：架空の決まりで、本当の安全の判断には使えないと、画面に書く。
+【中身】
+${XS.list(R_NAKA)}
+【文字】
+${XS.list(R_MOJI)}
+【色】
+${XS.list(R_IRO)}
+【絵】SVG で描く
+${XS.list(R_E)}
+【動き】
+${XS.list(R_UGOKI)}
+【状態】
+${XS.list(R_SIAGE)}`,
+  code:`<!-- このまま .html として保存すると動く。山なみと決まり1つだけの、いちばん小さい形 -->
+<svg viewBox="0 0 480 240" width="480" style="background:#c9d3d9">
+  <defs><clipPath id="yama"><path id="kata"/></clipPath></defs>
+  <g clip-path="url(#yama)"><rect width="480" height="240" fill="#2c3e4a"/><rect id="tani" height="240" fill="#1c8f63"/><rect width="480" height="90" fill="#d23a24"/></g>
+  <path d="M0 90H480" stroke="#17242d" stroke-width="2" stroke-dasharray="7 5"/><text x="6" y="84">15m/s</text>
+</svg>
+<p id="bun"></p>
+<button id="matsu">1分待つ</button>
+<script>
+const KAZE = [13.6, 14.8, 16.2, 17.4, 21.4, 19.8, 18.3, 15.6, 14.2, 13.1, 12, 16.3, 14.1, 12.8, 11.6, 10.9, 11.4, 10.2, 9.8, 9.1, 9.6, 8.7];
+const SEN = 15, TSUZUKU = 10, HABA = 24;       // 限りの線、続く分数、1分の横はば
+let ima = 8;                                   // いま、何分めか
+function kaku(){
+  const y = (kaze) => 240 - kaze * 10;         // 0m/s が、いちばん下
+  kata.setAttribute('d', 'M0 240' + KAZE.slice(0, ima + 1).map((k, i) => 'L' + i * HABA + ' ' + y(k)).join('') + 'V240Z');
+  let fun = 0;                                 // 弱い風が、いくつ続いているか
+  while (ima - fun >= 0 && KAZE[ima - fun] < SEN) fun++;
+  tani.setAttribute('x', Math.max(0, (ima - fun + .5) * HABA)); tani.setAttribute('width', fun * HABA);
+  bun.textContent = 'いま ' + KAZE[ima] + 'm/s。弱い風が ' + fun + '分。' + (fun >= TSUZUKU ? '動かせます（架空の決まり）' : 'まだ、動かせません');
+}
+matsu.onclick = () => { if (ima < KAZE.length - 1) ima++; kaku(); };
+kaku();
+<\/script>`,
+});
+
 const pick = (...k) => k.filter((x) => IT[x]).map((x) => IT[x]);
 TABS.push(XS.tab({ id:'data', label:'数と見守り', icon:'▥',
   intro:'いま大丈夫か、次に何をするかが分かる<b>数の画面</b>です（数字はすべて架空）。',
   sections:[{ title:'', items:pick('house', 'pan', 'anketo', 'ropeway') }] }));
 VD.annotate(TABS, {
+  [IT.ropeway.name]:{ source:[['索道施設に関する技術上の基準を定める省令（e-Gov 法令検索）', 'https://laws.e-gov.go.jp/law/362M50000800016'], ['スキー場のリフトは風速何メートルで止まる？（ウェザーニュース、2025年12月）', 'https://weathernews.jp/news/202512/170136/']], checked:'2026年12月24日',
+    verify:'省令は、風などで危険のおそれがある時に運転を一時中止する等の処置を求めていますが、風速の数は書いていません。止める風速や再開の手順は、会社ごとに決めています。この画面の「15m/sより弱い風が10分」「ゆれ3度」「20m/sで停止」は、画面のために作った架空の決まりです。本当の安全の判断には使えません。' },
   [IT.house.name]:{ source:[['大規模いちご生産技術導入マニュアル（北海道農政部ほか・農研機構のサイト）', 'https://www.naro.go.jp/publicity_report/publication/files/Large-scale_facility_gardening_manual_Strawberry.pdf']], checked:'2026年12月24日',
     verify:'「18〜25℃」は、資料の「いちごの生育温度は昼で18〜25℃」によります。資料は北海道の施設のためのもので、品種・時期・地域で変わります。農園、棟ごとの温度、下がる速さは架空です。栽培の判断には使えません。' },
 });
