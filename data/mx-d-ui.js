@@ -386,6 +386,100 @@ const minutes = [...Array(90).keys()].filter(i => {
   return body.filter(p => seesSun(p, sun, seatBacks)).length >= 3;
 }).length;` };
 NOTE.train = { source:[['NOAA：General Solar Position Calculations（太陽の位置の略算式）', 'https://gml.noaa.gov/grad/solcalc/solareqns.PDF']], checked:CK, verify:'計算に入れているのは太陽の位置・窓・背もたれだけで、山・建物・雲・カーテン・となりの人のかげは入れていません。窓といすの寸法も、この見本で決めた架空の値です。本当の列車に使うときは、車両の寸法と、区間ごとの線路の向きに入れ替えてください。' };
+/* ================= 坂の上限で、道をえらび直す丘 =================
+   丘の高さは式で決め、道は曲線で持つ。道を1mずつたどって20mごとの傾きを数え、上限より急な道を外してから、いちばん短い道を探す。
+   積んだ板・道の焼き印・赤い糸・断面図・数字は、全部おなじ高さの式から作る */
+// [HILL
+const HU = 50, HX = 5.2, HZ = 3.5;   // 1＝50m。台は 520m × 350m
+const hillH = (x, z) => 2 + 17 * Math.exp(-(((x + .3) / 2.15) ** 2 + ((z + .5) / 1.35) ** 2)) + 9 * Math.exp(-(((x - 3.9) / 1.9) ** 2 + ((z + 1.2) / 1.75) ** 2)) + 5 * Math.exp(-(((x + 3.6) / 1.3) ** 2 + ((z + 2.4) / 1.1) ** 2)) + .5 * (x + 2) * (x > -2 ? 1 : 0);
+const HN = { S:[-4.3, 1.9], A:[-2.5, .75], B:[-.35, -.45], C:[1.75, -.6], H:[3.95, -.75], D:[-1.7, 2.35], E:[1.0, 2.1], F:[3.9, 2.2], G:[-3.0, -1.0], I:[-.7, -2.75], J:[2.0, -2.5] };
+const HE = [['S', 'A', [[-3.4, 1.1]]], ['A', 'B', [[-1.5, .35]]], ['B', 'C', [[.7, -.75]]], ['C', 'H', [[2.8, -.45]]], ['S', 'D', [[-3, 2.5]]], ['D', 'E', [[-.4, 2.0]]], ['E', 'F', [[2.4, 2.55]]], ['F', 'H', [[4.75, 1.6], [4.55, .55]]], ['E', 'C', [[1.9, .9]]], ['A', 'D', [[-1.8, 1.5]]], ['S', 'G', [[-4.2, .3]]], ['G', 'I', [[-2.1, -2.3]]], ['I', 'J', [[.7, -2.95]]], ['J', 'H', [[3.2, -2.95], [4.6, -2.75], [4.75, -1.6]]], ['B', 'I', [[-.2, -1.7]]], ['A', 'G', [[-3, -.1]]]];
+const crom = (P, n) => { const o = []; for (let i = 0; i < P.length - 1; i++){ const a = P[i - 1] || P[i], b = P[i], c = P[i + 1], d = P[i + 2] || c; for (let k = 0; k < n; k++){ const t = k / n, f = (j) => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t); o.push([f(0), f(1)]); } } o.push(P[P.length - 1]); return o; };
+// 1mおきの点の列にする
+const even = (P, st) => { const L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); const T = L[L.length - 1], n = Math.round(T / st), o = []; for (let k = 0, i = 0; k <= n; k++){ const d = T * k / n; while (i < L.length - 2 && L[i + 1] < d) i++; const t = (d - L[i]) / (L[i + 1] - L[i]); o.push([P[i][0] + (P[i + 1][0] - P[i][0]) * t, P[i][1] + (P[i + 1][1] - P[i][1]) * t]); } return o; };
+const roads = () => HE.map(([a, b, m]) => { const p = even(crom([HN[a], ...m, HN[b]], 40), 1 / HU), h = p.map(q => hillH(q[0], q[1])), n = p.length - 1, g = []; for (let i = 0; i + 20 <= n; i++) g.push((h[i + 20] - h[i]) / 20 * 100); let up = 0, dn = 0; for (let i = 1; i <= n; i++){ const d = h[i] - h[i - 1]; if (d > 0) up += d; else dn -= d; } return { a, b, p, h, g, len:n, up, dn, max:Math.max(...g.map(Math.abs)) }; });
+// 上限より急な所のある道を外して、いちばん短い道（ダイクストラ法）
+const route = (E, lim, from, to) => { const D = { [from]:0 }, B = {}, done = {}; for (;;){ let u = null; for (const k in D) if (!done[k] && (u === null || D[k] < D[u])) u = k; if (u === null) return null; if (u === to) break; done[u] = 1; E.forEach((e, i) => { if (e.max > lim || (e.a !== u && e.b !== u)) return; const v = e.a === u ? e.b : e.a, d = D[u] + e.len; if (D[v] === undefined || d < D[v]){ D[v] = d; B[v] = [u, i]; } }); } const o = []; for (let v = to; v !== from; v = B[v][0]) o.unshift([B[v][1], E[B[v][1]].a === B[v][0]]); return o; };
+// HILL]
+const HILL = `<div class="side"><p class="ttl">坂をさけて、道をえらぶ</p><p class="num"></p><p class="msg"></p>${slider('lim', '通れる坂の上限', 3, 20, 1, 12)}${radios('way', '道の向き', [['0', '駅から家へ'], ['1', '家から駅へ']], '0')}<svg class="prof" viewBox="0 0 292 104" aria-hidden="true"><path class="ar"/><path class="ln"/><path class="hot"/><path class="ax" d="M0 86H292"/><text class="p0" x="0" y="101"></text><text class="p1" x="292" y="101" text-anchor="end"></text><text class="pt" x="0" y="12">高さの変わり方</text></svg></div><b class="tag t0">駅</b><b class="tag t1">家</b><b class="tag t2"></b>`;
+function hill(el){ return app(el, 'hill', '坂の上限を決めて、歩ける道をさがす地図', '坂の上限と向きで、道が変わります。', HILL, (S) => {
+  const { T } = S, q = $(S.box, 'input[data-k=lim]'), out = q.previousElementSibling, ws = $$(S.box, '[data-k=way] input'), num = $(S.box, '.num'), msg = $(S.box, '.msg'), pf = $(S.box, '.prof'), tags = $$(S.box, '.tag');
+  const E = roads(), LH = .125, MS = 2, top = (h) => (floor(h / MS) + 1) * LH, over = (h) => (h / MS + 1) * LH;   // 板1枚＝高さ2m。高さは縦に約3倍へ強調
+  const env = room(S, '#dfe8ee', '#8d9aa4', [[-7, 7, 3, 8, 8, '#ffffff', 2.2, .7], [6, 9, 6, 9, 9, '#dbe6ee', 1.6, .8]]);
+  const R = cine(S, { bg:'#8fa9ba', fov:21, pos:[3.0, 17.6, 17.0], tgt:[0, .4, .12], shift:[.165, .01], nar:{ fov:S.w < 300 ? 20.5 : 19.4, pos:[2.0, 21.5, 14.5], tgt:[.12, .4, .2], shift:[0, .015], vig:.05 }, env, envK:.55, key:{ at:[-9, 6.2, 1.5], color:'#ffe3b8', k:4.6, soft:.012, box:6.6, bias:.0008, nb:.012 }, ao:[.3, 1], exp:1.02, vig:.12, near:4, far:60, ap:.5, maxB:3 });
+  { const g = new T.PlaneGeometry(90, 90); g.rotateX(-PI / 2); const m = R.add(g, skin(S, { color:'#8fa9ba', roughness:.95 }), null, false); m.position.y = -.25; }
+  // 道を焼き印で描いた1枚の絵（上から見た図）。通れない急な所は、赤い横線にする
+  const cv = document.createElement('canvas'), K = 200; cv.width = HX * 2 * K; cv.height = HZ * 2 * K; const c = cv.getContext('2d'), tx = new T.CanvasTexture(cv); tx.anisotropy = 8; tx.generateMipmaps = true; tx.minFilter = T.LinearMipmapLinearFilter; S.v.offs.push(() => tx.dispose());
+  const X = (x) => (x + HX) * K, Z = (z) => (z + HZ) * K, line = (p) => { c.beginPath(); p.forEach(([x, z], i) => c[i ? 'lineTo' : 'moveTo'](X(x), Z(z))); };
+  const burn = (lim) => { c.clearRect(0, 0, cv.width, cv.height); c.lineJoin = c.lineCap = 'round'; for (const e of E){ line(e.p); c.strokeStyle = 'rgba(86,48,22,1)'; c.lineWidth = 36; c.stroke(); } for (const e of E){ line(e.p); c.strokeStyle = 'rgba(255,246,226,1)'; c.lineWidth = 24; c.stroke(); }
+    c.lineCap = 'butt'; for (const e of E){ const n = e.p.length - 1, bad = new Uint8Array(n + 1); e.g.forEach((g, i) => { if (abs(g) > lim) bad.fill(1, i, i + 21); }); for (let i = 2; i < n - 1; i += 4) if (bad[i]){ const [x0, z0] = e.p[i - 1], [x1, z1] = e.p[i + 1], l = hypot(x1 - x0, z1 - z0), nx = -(z1 - z0) / l * .1, nz = (x1 - x0) / l * .1, [x, z] = e.p[i]; c.strokeStyle = 'rgba(150,22,18,1)'; c.lineWidth = 8; line([[x - nx, z - nz], [x + nx, z + nz]]); c.stroke(); } } tx.needsUpdate = true; };
+  const ply = skin(S, { color:'#f0cf9c', roughness:.62 }, { uniforms:{ tR:{ value:tx } }, color:`float sd = 1. - smoothstep(.3, .7, abs(vON.y)), ly = floor(vW.y / ${LH} + .001); vec2 p = vW.xz + ly * vec2(3.7, 1.9); float gr = fb2(vec2(p.x * 1.2, p.y * 16.)), rg = n2(vec2(p.x * .7 + gr, p.y * 5. + gr * 2.)); vec3 c = diffuseColor.rgb * (.86 + .2 * gr + .1 * rg) * (.97 + .06 * h2(vec2(ly, 3.)));
+    if (sd > .5){ float f = fract(vW.y / ${LH}); float g = smoothstep(.34, .3, abs(f - .5)) ; c *= mix(.52, .92, g) * (.85 + .25 * n2(vec2((vW.x + vW.z) * 40., vW.y * 90.))); }
+    else { vec4 t = texture2D(tR, vec2(vW.x / float(${HX * 2}) + .5, .5 - vW.z / float(${HZ * 2}))); vec3 tc = pow(t.rgb / max(t.a, .001), vec3(2.2)); c = mix(c, tc * (.9 + .14 * gr), t.a); } diffuseColor.rgb = c;` });
+  // 等高線で板を切り出す（マーチングスクエア）
+  { const st = .06, nx = round(HX * 2 / st), nz = round(HZ * 2 / st), H = new Float32Array((nx + 3) * (nz + 3)).fill(-9), id = (i, j) => (j + 1) * (nx + 3) + i + 1; for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) H[id(i, j)] = hillH(-HX + i * st, -HZ + j * st);
+    const cl = (v, m) => clamp(v, -m, m), list = []; for (let k = 0; k < 14; k++){ const lv = k * MS + 1e-4, seg = new Map(); let any = false;
+      if (k === 0){ const g = plate(T, rr(T, -HX, -HZ, HX * 2, HZ * 2, .12), LH, .008, 2, 8); g.rotateX(PI / 2); g.translate(0, LH, 0); list.push([g]); continue; }
+      const cut = (i0, j0, i1, j1) => { const a = H[id(i0, j0)], b = H[id(i1, j1)], t = a < -8 || b < -8 ? (a < -8 ? 1 : 0) : (lv - a) / (b - a); return [cl(-HX + (i0 + (i1 - i0) * t) * st, HX), cl(-HZ + (j0 + (j1 - j0) * t) * st, HZ)]; };
+      for (let j = -1; j <= nz; j++) for (let i = -1; i <= nx; i++){ const a = H[id(i, j)] > lv, b = H[id(i + 1, j)] > lv, d = H[id(i + 1, j + 1)] > lv, e = H[id(i, j + 1)] > lv, m = a | b << 1 | d << 2 | e << 3; if (!m || m === 15) continue; any = true; const ed = { t:['h' + i + ',' + j, () => cut(i, j, i + 1, j)], r:['v' + (i + 1) + ',' + j, () => cut(i + 1, j, i + 1, j + 1)], b:['h' + i + ',' + (j + 1), () => cut(i, j + 1, i + 1, j + 1)], l:['v' + i + ',' + j, () => cut(i, j, i, j + 1)] };
+        const tb = { 1:['lt'], 2:['tr'], 3:['lr'], 4:['rb'], 5:['lt', 'rb'], 6:['tb'], 7:['lb'], 8:['bl'], 9:['bt'], 10:['tr', 'bl'], 11:['br'], 12:['rl'], 13:['rt'], 14:['tl'] }[m]; for (const s of tb) seg.set(ed[s[0]][0], [ed[s[0]][1](), ed[s[1]][0]]); }
+      if (!any) break;
+      while (seg.size){ const s0 = seg.keys().next().value, P = []; let cur = s0; while (seg.has(cur)){ const [p, nx2] = seg.get(cur); seg.delete(cur); P.push(p); cur = nx2; } if (P.length < 8) continue; const Q = P.filter((p, i) => i % 2 === 0 || abs(abs(p[0]) - HX) < 1e-6 || abs(abs(p[1]) - HZ) < 1e-6); const g = new T.ExtrudeGeometry(shape(T, Q), { depth:LH, bevelEnabled:false }); g.rotateX(PI / 2); g.translate(0, (k + 1) * LH, 0); list.push([g]); } }
+    R.add(merge(T, list), ply); const b = R.add(rbox(S, HX * 2 + .3, .25, HZ * 2 + .3, .04), skin(S, { color:'#27394a', roughness:.5 })); b.position.y = -.125; }
+  // 家・駅・木。道の上には置かない
+  const far = (x, z) => { let d = 9; for (const e of E) for (let i = 0; i < e.p.length; i += 5) d = min(d, hypot(e.p[i][0] - x, e.p[i][1] - z)); return d; }, white = skin(S, { color:'#fbf7ee', roughness:.8 }), red = skin(S, { color:'#c9281e', roughness:.55 });
+  const houseG = (w, d, h, r) => { const s = shape(T, [[-w / 2, 0], [w / 2, 0], [w / 2, h], [0, h + r], [-w / 2, h]]), g = new T.ExtrudeGeometry(s, { depth:d, bevelEnabled:false }); g.translate(0, 0, -d / 2); return g; }, roofG = (w, d, h, r) => { const s = shape(T, [[-w / 2 - .04, h - .03], [0, h + r], [w / 2 + .04, h - .03], [w / 2 + .04, h + .015], [0, h + r + .05], [-w / 2 - .04, h + .015]]), g = new T.ExtrudeGeometry(s, { depth:d + .06, bevelEnabled:false }); g.translate(0, 0, -d / 2 - .03); return g; };
+  const pin = (x, z) => over(hillH(x, z)), hp = [HN.H[0] + .28, HN.H[1] - .3], sp = [HN.S[0] - .3, HN.S[1] + .45]; { const a = R.add(houseG(.42, .5, .3, .2), white), b = R.add(roofG(.42, .5, .3, .2), red); for (const m of [a, b]){ m.position.set(hp[0], top(hillH(...hp)) , hp[1]); m.rotation.y = .5; } const s = R.add(houseG(.44, 1.15, .26, .14), white), t = R.add(roofG(.44, 1.15, .26, .14), skin(S, { color:'#27394a', roughness:.6 })); for (const m of [s, t]){ m.position.set(sp[0] + .1, top(hillH(...sp)), sp[1]); m.rotation.y = PI / 2; } }
+  { const r = rng(41), hs = [], ts = [], ok = (x, z, d) => { const h = hillH(x, z), f = (h % MS) / MS; return far(x, z) > d && hypot(x - hp[0], z - hp[1]) > .7 && hypot(x - sp[0], z - sp[1]) > 1 && f > .18 && f < .82; }; for (let i = 0; i < 4000 && hs.length < 34; i++){ const x = (r() * 2 - 1) * (HX - .4), z = (r() * 2 - 1) * (HZ - .4); if (ok(x, z, .24) && far(x, z) < .55 && !hs.some(p => hypot(p[0] - x, p[1] - z) < .5)) hs.push([x, z, r() * PI, .8 + r() * .35]); }
+    for (let i = 0; i < 9000 && ts.length < 120; i++){ const x = (r() * 2 - 1) * (HX - .25), z = (r() * 2 - 1) * (HZ - .25), k = noise(x * .8 + 9, z * .8); if (ok(x, z, .27) && k > .0 && !hs.some(p => hypot(p[0] - x, p[1] - z) < .36) && !ts.some(p => hypot(p[0] - x, p[1] - z) < .25)) ts.push([x, z, 0.085 + r() * .06]); }
+    const a = R.many(houseG(.22, .27, .15, .09), white, hs.length); hs.forEach(([x, z, y, s], i) => a.setMatrixAt(i, mtx(T, x, top(hillH(x, z)) - .005, z, 0, y, 0, s)));
+    const f = R.many(new T.SphereGeometry(1, 18, 12), skin(S, { color:'#2f5a45', roughness:1 }, { color:'diffuseColor.rgb *= .75 + .5 * n3(vW * 30.);' }), ts.length); ts.forEach(([x, z, s], i) => f.setMatrixAt(i, mtx(T, x, top(hillH(x, z)) + s * 1.35, z, 0, 0, 0, [s, s * 1.25, s]))); const k = R.many(new T.CylinderGeometry(.016, .016, .2, 6), white, ts.length); ts.forEach(([x, z], i) => k.setMatrixAt(i, mtx(T, x, top(hillH(x, z)) + .07, z))); }
+  // 赤い糸。向きをそろえた点の列から管を作り、描く長さだけを変える
+  const thread = skin(S, { color:'#d8291c', roughness:.6 }, { normal:'normal = bumpN(normal, sin(vU.x * 900. + vU.y * 12.566) * .004);' }), mk = () => { const m = R.add(new T.BufferGeometry(), thread); m.visible = false; return m; }, cur = mk(), old = mk(), N = 260, M = 8;
+  const set = (m, a, b) => { const n = N * M * 6, i = floor(a * N) * M * 6, j = ceil(b * N) * M * 6; m.geometry.setDrawRange(i, max(0, j - i)); m.visible = j > i; };
+  const pinG = R.many(new T.SphereGeometry(.085, 20, 14), skin(S, { color:'#d8291c', roughness:.3 }), 2); [HN.S, HN.H].forEach((p, i) => pinG.setMatrixAt(i, mtx(T, p[0], pin(...p) + .03, p[1])));
+  const st = { key:null, k:1, hot:null }, need = (f, t) => { for (let l = 3; l <= 20; l++) if (route(E, l, f, t)) return l; };
+  const read = () => { const lim = +q.value, w = ws.findIndex(r => r.checked), f = w ? 'H' : 'S', t = w ? 'S' : 'H', r = route(E, lim, f, t), key = w + ':' + (r ? r.map(x => x[0]).join() : '-'); html(out, `${lim}%`); q.setAttribute('aria-valuetext', `${lim}%。1m進むと${lim}cm上がる坂まで`); if (st.lim !== lim){ st.lim = lim; burn(lim); }
+    if (key !== st.key){ st.key = key; const P = [], H = []; if (r) for (const [i, fw] of r){ const e = E[i], p = fw ? e.p : [...e.p].reverse(), h = fw ? e.h : [...e.h].reverse(); if (P.length){ P.pop(); H.pop(); } P.push(...p); H.push(...h); } let up = 0; for (let i = 1; i < H.length; i++) up += max(0, H[i] - H[i - 1]); let hot = 0, hi = 0; if (r){ hot = max(...r.map(([i]) => E[i].max)); for (let i = 0; i + 20 < H.length; i++){ const g = abs(H[i + 20] - H[i]) / 20 * 100; if (g > hi){ hi = g; st.at = i + 10; } } }
+      Object.assign(st, { r, P, H, up, hot, len:r ? r.reduce((a, [i]) => a + E[i].len, 0) : 0 }); { const g = old.geometry; old.geometry = cur.geometry; cur.geometry = g; g.dispose(); } if (r){ const v = P.filter((_, i) => i % 8 === 0 || i === P.length - 1).map(([x, z]) => [x, over(hillH(x, z)) + .035, z]); cur.geometry = tube(T, v, .037, N, M); } else cur.geometry = new T.BufferGeometry(); const h = st.had; st.had = !!r; S.go('lay', r ? 1300 : 700, (k) => { st.k = k; set(cur, 0, r ? k : 0); set(old, h ? k : 1, 1); st.show = k; }, { ease:ease.inOutSine });
+      const L = max(1, H.length - 1), x = (i) => (i / L * 292).toFixed(1), y = (v) => (84 - v * 2.75).toFixed(1); if (r){ const d = H.map((v, i) => i % 6 && i !== L ? '' : `${x(i)} ${y(v)}`).filter(Boolean).join('L'); $(pf, '.ln').setAttribute('d', 'M' + d); $(pf, '.ar').setAttribute('d', `M${d}L292 86L0 86Z`); $(pf, '.hot').setAttribute('d', 'M' + H.slice(st.at - 10, st.at + 11).map((v, i) => `${x(st.at - 10 + i)} ${y(v)}`).join('L')); } pf.style.visibility = r ? '' : 'hidden'; text($(pf, '.p0'), w ? '家' : '駅'); text($(pf, '.p1'), w ? '駅' : '家'); }
+    const s = st.r; html(num, s ? `${st.len}<small>m、歩いて約</small>${round(st.len / 80)}<small>分</small>` : '<em>行ける道がありません</em>'); const a = s ? `上りは合計${round(st.up)}m。` : `上限が${lim}%だと、どの道も通れません。`, b = s ? `いちばん急な所は${st.hot.toFixed(1)}%。` : `${need(f, t)}%まで広げると、行ける道があります。`; html(msg, lines(a, b)); text(tags[2], s ? `${S.small ? '' : 'いちばん'}急 ${st.hot.toFixed(1)}%` : ''); S.dirty = true; return `上限${lim}%。${s ? `${st.len}メートル、約${round(st.len / 80)}分。` : ''}${a}${b}`; };
+  const upd = () => { S.say(read()); S.set(); }; q.addEventListener('input', upd); ws.forEach(r => r.addEventListener('change', upd));
+  S.draw = () => { R.look(); const L = []; const pos = (e, x, y, z, o = 1) => { let [a, b] = R.at(x, y, z); const w = e.offsetWidth / 2 + 6; a = clamp(a, (S.small ? 0 : 316) + w, S.w - w); e.style.transform = `translate(${a.toFixed(1)}px, ${b.toFixed(1)}px) translate(-50%, ${L.some(p => abs(p[0] - a) < w + 24 && abs(p[1] - b) < 30) ? '14px' : '-100%'})`; e.style.opacity = o; L.push([a, b]); }; pos(tags[0], HN.S[0] - .2, pin(...HN.S) + .75, HN.S[1] + .4); pos(tags[1], hp[0], pin(...hp) + .72, hp[1]); if (st.r){ const p = st.P[st.at]; pos(tags[2], p[0], pin(...p) + .16, p[1], sm(.85, 1, st.show)); } else tags[2].style.opacity = 0; };
+  S.reset = () => { q.value = 12; ws[0].checked = true; read(); }; S.reset(); S.stop('lay'); set(cur, 0, 1); set(old, 1, 1); st.show = 1; S.calc = { route, E };
+  S.auto = [[1.4, S.slide(q, 7, 2200)], [6.6, S.slide(q, 4, 1000)], [9.8, S.slide(q, 20, 2600)], [15.4, S.slide(q, 12, 1500)]]; S.period = 19;
+}); }
+IT.hill = { name:'坂をさけて道をえらび直す丘', en:'Gentler Way Home', wide:true, h:510, init:hill, tags:['道さがし', '積んだ板', '糸をはり直す'],
+  desc:'うすい板を積んだ丘の上に、駅と家をつなぐ赤い糸がかかる。坂の上限をせまくすると、通れなくなった道に赤い横線が入り、糸が別の道へはり直される。ベビーカーや自転車で、近い道とゆるい道のどちらを行くかを、長さ・上りの合計・いちばん急な所でくらべられる。',
+  recipe:[['丘', '高さの式から等高線を取り、板を切り出して積む。1枚が高さ2m'], ['縦の強調', '見やすいように、高さだけ約3倍'], ['道', '16本。1mおきの点を持ち、20mごとの平均で傾きを数える'], ['道のえらび方', '上限より急な所がある道を外し、残りでいちばん短い道（ダイクストラ法）'], ['歩く時間', '1分に80m'], ['糸', '半径1.9m分の管。1.3秒で始点からのび、前の糸は同じ向きにほどける'], ['光', '左の低い所から1つ。板の段に長い影を作る'], ['断面図', '糸と同じ高さの列を、そのまま線にする']],
+  reduce:'糸がのびる途中を見せず、選び直した道をすぐに出します。',
+  prompt:'坂の上限を決めると、駅から家までの道をえらび直す地図を作ってください。左に操作、右に立体の丘を置きます。丘は、明るい木の合板を等高線の形に切って積んだ模型にします。1枚が高さ2m、高さは見やすいように約3倍にします。台は濃い紺、背景は青ねずみ色、白い小さな家と深緑の丸い木、糸だけを赤にしてください。\n光は左の低い所から1つ、少し黄色い朝の光です。板の段に影ができるようにします。カメラは画角21度で、手前の高い所から見下ろします。\n道は交わる点と曲線で持ち、1mおきに高さを調べて、20mごとの平均の傾きを計算してください。つまみ「通れる坂の上限」（3〜20%、1%きざみ）より急な所がある道は使わず、残りでいちばん短い道をダイクストラ法で探します。使えない急な所には、道の上に赤い横線を入れます。\n結果として、道の長さ、歩く時間（1分80m）、上りの合計、いちばん急な所の傾きと場所、高さの変わり方の断面図を出してください。上りの合計から下りを引いてはいけません。向きを逆にする札も付けます。行ける道がない時は、線を消して「何%まで広げると行けるか」を文で伝えます。\n道が変わったら、赤い糸が1.3秒かけて始点からのび、前の糸は同じ向きに消えます。スマホでは丘を上、操作を下に置きます。キーボードだけで動かせるようにし、結果は読み上げにも入れてください。動きを減らす設定では、糸を途中なしで切り替えます。',
+  code:`// 上限より急な道を外して、いちばん短い道を探す
+function findRoute(roads, limit, from, to){
+  const dist = { [from]: 0 }, prev = {}, done = new Set();
+  while (true){
+    const here = Object.keys(dist).filter(k => !done.has(k))
+      .sort((a, b) => dist[a] - dist[b])[0];
+    if (here === undefined) return null;          // 行ける道がない
+    if (here === to) break;
+    done.add(here);
+    for (const r of roads){
+      if (r.steepest > limit || (r.a !== here && r.b !== here)) continue;
+      const next = r.a === here ? r.b : r.a, d = dist[here] + r.length;
+      if (dist[next] === undefined || d < dist[next]){ dist[next] = d; prev[next] = r; }
+    }
+  }
+  const path = [];                                 // 終点から、もどってたどる
+  for (let p = to; p !== from; ){ const r = prev[p]; path.unshift(r); p = r.a === p ? r.b : r.a; }
+  return path;
+}
+
+// 傾き（%）は、20m先との高さの差で数える。heights は1mおき
+const steepest = (h) => Math.max(...h.slice(20).map((v, i) => Math.abs(v - h[i]) / 20 * 100));
+
+// 上りの合計：上がった分だけを足す（下りは引かない）
+const climb = (h) => h.reduce((sum, v, i) => sum + (i ? Math.max(0, v - h[i - 1]) : 0), 0);` };
+NOTE.hill = { source:[['Wikipedia：Cumulative elevation gain（上りの合計の数え方）', 'https://en.wikipedia.org/wiki/Cumulative_elevation_gain'], ['大阪市：歩道の構造の基準（PDF）', 'https://www.city.osaka.lg.jp/kensetsu/cmsfiles/contents/0000521/521837/01R03031110080.pdf']], checked:CK, verify:'丘・道・建物は、見本のために作った架空の地図です。いちばん短い道は、全部の道順を数え上げた結果とも一致しました。参考に、大阪市の基準では、歩道と車道をつなぐ所の縦の傾きは5%以下、場所の都合でやむを得ない時は8%以下です。本物の地図では、傾きに加えて、階段・歩道の幅・横の傾き・路面も調べてください。' };
 
 /* ---- 登録 ---- */
 const pick = (...k) => k.filter(x => IT[x]).map(x => IT[x]);
