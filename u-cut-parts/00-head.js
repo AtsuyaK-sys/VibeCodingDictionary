@@ -4,7 +4,7 @@
      o.c＝つなぎ目の秒　o.j＝[始め, 終わり]（ゆっくり見る・つまみで動かす範囲）　o.a / o.b＝前の1枚・後の1枚の秒（動きを減らす設定で並べる）
      build(S) で S.A(g, T)・S.B(g, T)＝前と後の絵、S.join(g, T)＝間の絵（無ければ c 秒で1コマで替える）、S.text(T)＝文字、S.guide(g, T)＝そろえた所の細い線、S.match()＝つなぎ目の前と後の値、を書く */
 (function(){
-const { TAU, clamp, lerp, inv, map, damp, mod, ease, track, rng, noise, fbm } = MX, PI = Math.PI, { sin, cos, tan, abs, sqrt, min, max, pow, floor, ceil, round, hypot, atan2, exp } = Math;
+const { TAU, clamp, lerp, inv, map, damp, mod, ease, track, rng, noise, fbm } = MX, PI = Math.PI, { sin, cos, tan, abs, sqrt, min, max, pow, floor, ceil, round, hypot, atan2, exp, sign } = Math;
 const P = 'mx-u-cut', IT = {}, NOTE = {}, CK = '2026年12月23日';
 const sm = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const pr = (t, a, d, e = ease.outCubic) => e(clamp((t - a) / d));                       // a 秒から d 秒かけて 0→1

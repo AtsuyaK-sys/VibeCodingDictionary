@@ -9,7 +9,7 @@
 @media (max-width:640px){
   .mx-u-mark-hari .nm{ left:14px; top:14px; font-size:14px; }
   .mx-u-mark-hari .tg{ left:14px; right:14px; top:auto; bottom:12px; }
-  .mx-u-mark-hari .lb{ font-size:12px; text-align:left; }
-  .mx-u-mark-hari .lb b{ font-size:13.5px; }
+  .mx-u-mark-hari .lb{ font-size:12px; }
+  .mx-u-mark-hari .lb b{ font-size:12.5px; }
   .mx-u-mark-hari .mx-play{ left:auto; right:14px; top:10px; }
 }

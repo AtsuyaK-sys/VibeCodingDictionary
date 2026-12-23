@@ -1,0 +1,13 @@
+/* 書庫 → 杉の森 */
+.mx-u-cut-mori .mx-u-cut-ui{ --ink:#2a190d; --paper:#efe6d0; }
+.mx-u-cut-mori h3{ position:absolute; left:50%; top:44%; transform:translate(-50%, -50%); font-size:196px; font-weight:900; line-height:1; color:#22170c; }
+.mx-u-cut-mori h3 em{ position:absolute; left:50%; top:73%; width:.37em; height:.105em; background:#22170c; }
+.mx-u-cut-mori .ad{ position:absolute; left:0; right:0; bottom:14px; text-align:center; color:#fffbe6; font-size:14px; line-height:1.6; text-shadow:0 1px 3px rgba(20,14,4,.8); }
+.mx-u-cut-mori .ad b{ display:block; font-size:24px; font-weight:900; }
+.mx-u-cut-mori .ad i + i{ margin-left:1.4em; }
+@media (max-width:640px){
+  .mx-u-cut-mori h3{ font-size:128px; }
+  .mx-u-cut-mori .ad{ font-size:12px; left:8px; right:8px; }
+  .mx-u-cut-mori .ad b{ font-size:18px; }
+  .mx-u-cut-mori .ad i + i{ margin-left:0; }
+}

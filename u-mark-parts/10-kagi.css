@@ -6,6 +6,6 @@
 @media (max-width:640px){
   .mx-u-mark-kagi .ft{ height:84px; padding:0 14px 0 14px; display:block; padding-top:42px; }
   .mx-u-mark-kagi .ft b{ position:absolute; right:14px; top:8px; font-size:17px; }
-  .mx-u-mark-kagi .ft p{ font-size:12.5px; }
+  .mx-u-mark-kagi .ft p{ font-size:min(12.5px, 4.4vw); }
   .mx-u-mark-kagi .mx-play{ top:226px; left:14px; }
 }

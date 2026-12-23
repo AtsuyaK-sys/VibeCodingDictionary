@@ -9,11 +9,14 @@
 .mx-u-story-denwa .bt{ position:absolute; left:0; right:0; bottom:0; height:68px; display:flex; justify-content:center; align-items:center; gap:12px; background:#fff8f1; }
 .mx-u-story-denwa .bt button{ min-height:44px; padding:0 20px; border:2.5px solid #1c2760; background:none; font-size:16px; font-weight:900; white-space:nowrap; }
 .mx-u-story-denwa .bt button[aria-current]{ background:#ffd21f; }
+.mx-u-story-denwa .mx-play{ top:auto; bottom:20px; right:18px; }
 @media (max-width:640px){
-  .mx-u-story-denwa .l, .mx-u-story-denwa .r{ top:56px; font-size:min(14px, 4.9cqw); }
-  .mx-u-story-denwa .l{ left:8px; }
-  .mx-u-story-denwa .r{ right:8px; }
-  .mx-u-story-denwa .l .d, .mx-u-story-denwa .r .d{ font-size:22px; }
+  .mx-u-story-denwa .mx-play{ top:6px; bottom:auto; right:46px; }
+  .mx-u-story-denwa .l, .mx-u-story-denwa .r{ top:36px; font-size:17px; }
+  .mx-u-story-denwa .l p i, .mx-u-story-denwa .r p i{ display:block; }
+  .mx-u-story-denwa .l{ left:10px; }
+  .mx-u-story-denwa .r{ right:10px; }
+  .mx-u-story-denwa .l .d, .mx-u-story-denwa .r .d{ font-size:min(22px, 8.4cqw); top:6px; }
   .mx-u-story-denwa .cut{ font-size:17px; }
   .mx-u-story-denwa .bt{ height:62px; gap:6px; }
   .mx-u-story-denwa .bt button{ padding:0 8px; font-size:min(14px, 5cqw); }

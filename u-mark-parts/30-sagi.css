@@ -7,5 +7,5 @@
   .mx-u-mark-sagi .tx{ left:16px; right:16px; bottom:16px; }
   .mx-u-mark-sagi .nm{ font-size:32px; }
   .mx-u-mark-sagi .nf{ margin-top:6px; font-size:12.5px; line-height:1.65; }
-  .mx-u-mark-sagi .mx-play{ left:16px; top:14px; }
+  .mx-u-mark-sagi .mx-play{ left:auto; right:14px; top:14px; }
 }

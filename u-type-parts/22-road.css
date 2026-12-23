@@ -12,4 +12,4 @@
   .mx-u-type-road .go{ left:4.6%; right:4.6%; bottom:12px; font-size:13px; }
 }
 .mx-u-type-road .top i{ display:inline-block; }
-@media (max-width:640px){ .mx-u-type-road .top b i{ display:block; } .mx-u-type-road .mx-play{ top:auto; bottom:62px; } }
+@media (max-width:640px){ .mx-u-type-road .top b i{ display:block; } }

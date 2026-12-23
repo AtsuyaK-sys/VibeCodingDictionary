@@ -8,7 +8,7 @@ IT.bread = { name:'360円の食パンを、お金の行き先で切り分ける'
     <p class="ft">厚さは、金額と同じ割合。<span class="nb">パン屋も内訳も、架空です。</span></p>`, (S) => {
     const { g, w, h, nar, dpr, $, $$ } = S, V = [104, 126, 47, 31, 9, 43], N = V.length, r = rng(4);
     /* L：1円の厚み（画素）。A：切っていく向き、B：手前の面のもう1つの向き、D：奥の向き。スマホは、パンを立てて上から切る */
-    const G = nar ? 13 : 27, G2 = nar ? 24 : 62, D = nar ? [w * .12, -25] : [86, -44], H = nar ? w * .3 : 172, L = nar ? (h - 268 - G * 4 - G2) / 360 : (w * .925 - D[0] - G * 4 - G2) / 360;
+    const G = nar ? 15 : 36, G2 = nar ? 26 : 62, D = nar ? [w * .09, -14] : [34, -30], H = nar ? w * .3 : 172, L = nar ? (h - 268 - G * 4 - G2) / 360 : (w * .925 - D[0] - G * 4 - G2) / 360;
     const O = nar ? [w * .075, 186 - D[1]] : [w * .037, h - 128], T = 360 * L;
     S.chk = { '1円の画素':L, 厚み:V.map(v => v * L), 合計:[sum(V), T] };
     /* 皮（横）・皮（上）・切り口。長い1本ぶんを先に描いておき、切った所だけを写す */
@@ -24,7 +24,7 @@ IT.bread = { name:'360円の食パンを、お金の行き先で切り分ける'
       if (!nar){ const x = O[0] + cum[i] * L + off, y = O[1]; face(front, a, b, x, y - H, [v, 0], [0, H]); face(top, a, b, x + D[0], y - H + D[1], [v, 0], [-D[0], -D[1]]); face(crumb, 0, 1, x + v, y - H, D, [0, H]); quad(x + v, y - H, D, [0, H], 'rgba(120,70,20,.10)'); }
       else { const x = O[0], y = O[1] + cum[i] * L + off; g.save(); g.transform(0, 1, 1, 0, x, y); g.drawImage(front, a * front.width, 0, b * front.width, front.height, 0, 0, v, H); g.restore(); g.save(); g.transform(0, 1, D[0] / 100, D[1] / 100, x + H - .8, y); g.drawImage(top, a * top.width, 0, b * top.width, top.height, 0, 0, v, 100); g.restore(); face(crumb, 0, 1, x, y, [H, 0], D); } };
     /* 包丁：切る面にそって入り、そのまま抜ける */
-    const knife = (i, off, t) => { const u = (t - cut(i)) / .52; if (u <= 0 || u >= 1) return; const d = u < .55 ? ease.inOutQuad(u / .55) : 1 - ease.inQuad((u - .55) / .45), saw = sin(u * 22) * 5 * (u < .55 ? 1 : 0), n = hypot(D[0], D[1]), e = [D[0] / n, D[1] / n], len = n * (nar ? 1.7 : 1.75), bl = nar ? 22 : 40;
+    const knife = (i, off, t) => { const u = (t - cut(i)) / .52; if (u <= 0 || u >= 1) return; const d = u < .55 ? ease.inOutQuad(u / .55) : 1 - ease.inQuad((u - .55) / .45), saw = sin(u * 22) * 5 * (u < .55 ? 1 : 0), n = hypot(D[0], D[1]), e = [D[0] / n, D[1] / n], len = nar ? 58 : 150, bl = nar ? 22 : 40;
       g.save(); if (!nar){ const x = O[0] + cum[i + 1] * L + off, y = lerp(O[1] - H - 120, O[1] - 8, d); g.translate(x - e[0] * (26 + saw), y - e[1] * (26 + saw)); g.transform(e[0], e[1], 0, 1, 0, 0); }
       else { const y = O[1] + cum[i + 1] * L + off, x = lerp(w + 30, O[0] + 6, d); g.translate(x - e[0] * (18 + saw), y - e[1] * (18 + saw)); g.transform(e[0], e[1], 1, 0, 0, 0); }
       const q = g.createLinearGradient(0, -bl, 0, 0); q.addColorStop(0, '#8fa39b'); q.addColorStop(.5, '#dfe9e3'); q.addColorStop(1, '#f7fbf6'); if (nar) g.scale(1, -1); g.fillStyle = q; g.beginPath(); g.moveTo(0, -bl); g.lineTo(len, -bl); g.quadraticCurveTo(len + 12, -bl * .4, len - 4, 0); for (let x = len - 4, k = 0; x > 0; x -= 5, k++) g.lineTo(x, k % 2 ? 0 : -3); g.lineTo(0, 0); g.fill(); g.fillStyle = '#0f241b'; g.beginPath(); g.roundRect(-92, -bl - 1, 94, bl * .55, 6); g.fill(); g.restore(); };
@@ -32,7 +32,7 @@ IT.bread = { name:'360円の食パンを、お金の行き先で切り分ける'
       const off = []; let o = 0; for (let i = 0; i < N; i++){ off[i] = o; if (i < 5) o += open(i, t); }
       /* 切る前は画面のまん中。切れて広がった分だけ、左へ寄る */
       const mid = nar ? 0 : (G * 4 + G2 - o) / 2; for (let i = 0; i < N; i++) off[i] += mid;
-      for (let i = 0; i < N; i++){ const v = V[i] * L; g.globalAlpha = .34; if (!nar) quad(O[0] + cum[i] * L + off[i] + 6, O[1], [v + 16, 0], [D[0] + 12, D[1] * .9], '#06180f'); else if (i === 5) quad(O[0] + 4, O[1] + T + off[i], [H, 0], [D[0] + 10, D[1]], '#06180f'); g.globalAlpha = 1; }
+      for (let i = 0; i < N; i++){ const v = V[i] * L; g.globalAlpha = .34; if (!nar) quad(O[0] + cum[i] * L + off[i] + 6, O[1], [v + 16, 0], [D[0] + 20, D[1] * .9], '#06180f'); else if (i === 5) quad(O[0] + 4, O[1] + T + off[i], [H, 0], [D[0] + 10, D[1]], '#06180f'); g.globalAlpha = 1; }
       const kn = [0, 1, 2, 3, 4].find(i => t > cut(i) && t < cut(i) + .52);
       const run = []; for (let i = 0; i < N; i++){ if (i && off[i] - off[i - 1] < .01) run[run.length - 1][1] = i; else run.push([i, i]); }
       if (!nar) for (const [a, b] of run){ piece(a, b, off[a]); if (kn >= a && kn <= b){ knife(kn, off[kn], t); if (kn < b) piece(kn + 1, b, off[a]); } }
@@ -40,6 +40,6 @@ IT.bread = { name:'360円の食パンを、お金の行き先で切り分ける'
       li.forEach((e, i) => { const a = pr(t, i < 5 ? cut(i) + .45 : cut(4) + .75, .25), v = V[i] * L; show(e, a); if (nar){ e.style.top = O[1] + cum[i] * L + off[i] + v / 2 + 'px'; e.style.left = O[0] + H + D[0] + 10 + 'px'; } else e.style.left = O[0] + cum[i] * L + off[i] + v / 2 + 'px';
         if (a){ g.globalAlpha = a; g.fillStyle = i === 5 ? '#ffc93d' : '#fbf0d8'; const s = O[0] + cum[i] * L + off[i], y = O[1] + 13; if (!nar){ g.fillRect(s, y, v, 2); g.fillRect(s, y - 5, 1.5, 7); g.fillRect(s + v - 1.5, y - 5, 1.5, 7); } else { const y2 = O[1] + cum[i] * L + off[i], x2 = O[0] + H + D[0] + 3; g.fillRect(x2, y2, 2, v); } g.globalAlpha = 1; } });
       show(hs[0], 1); show(hs[1], pr(t, 4, .3)); show(bg, pr(t, 4.5, .3));
-      if (!nar) bg.style.left = O[0] + cum[5] * L + off[5] - 60 + 'px';
+      if (!nar) bg.style.left = O[0] + cum[5] * L + off[5] - 92 + 'px';
     };
   }) };

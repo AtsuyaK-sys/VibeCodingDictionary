@@ -1,0 +1,16 @@
+.mx-u-mark-yaki{ background:#d9a86f; color:#2b1408; }
+.mx-u-mark-yaki .mx-u-mark-ui{ font-family:"HGMinchoE", "HG明朝E", "Hiragino Mincho ProN", "Noto Serif JP", "Yu Mincho", YuMincho, serif; font-weight:700; }
+.mx-u-mark-yaki .tm{ position:absolute; left:0; top:0; text-align:center; font-size:17px; line-height:1.4; white-space:nowrap; }
+.mx-u-mark-yaki .tm b{ display:block; font-size:30px; line-height:1.2; font-variant-numeric:tabular-nums; }
+.mx-u-mark-yaki .bg{ position:absolute; left:42px; bottom:24px; font-size:54px; font-weight:700; line-height:1.2; letter-spacing:.01em; white-space:nowrap; }
+.mx-u-mark-yaki .sb{ position:absolute; right:42px; bottom:28px; font-size:16px; line-height:1.75; text-align:right; }
+.mx-u-mark-yaki .sb b{ font-size:21px; }
+.mx-u-mark-yaki .mx-play{ left:auto; right:42px; bottom:104px; top:auto; }
+@media (max-width:640px){
+  .mx-u-mark-yaki .tm{ font-size:13.5px; }
+  .mx-u-mark-yaki .tm b{ font-size:23px; }
+  .mx-u-mark-yaki .bg{ left:18px; bottom:72px; font-size:min(30px, 8.5vw); }
+  .mx-u-mark-yaki .sb{ left:18px; right:auto; bottom:18px; font-size:13px; line-height:1.65; text-align:left; }
+  .mx-u-mark-yaki .sb b{ font-size:17px; }
+  .mx-u-mark-yaki .mx-play{ right:14px; bottom:122px; padding:2px 8px; min-height:0; }
+}

@@ -34,7 +34,7 @@ IT.miso = { name:'みそ汁のエンドロール：流れた名前が集まっ�
       // お椀の地は、名前が入り始めてから、ふち→胴→汁の順に見えてくる
       const v = pr(T, 9.2, 1.3, ease.inOutQuad); if (v > 0){ g.globalAlpha = v; g.fillStyle = '#270605'; g.fill(body); g.fillStyle = '#7a3312'; g.beginPath(); g.ellipse(cx, RY, RIM / 2 - 3, EY - 3, 0, 0, TAU); g.fill(); g.strokeStyle = '#d98a4e'; g.lineWidth = nar ? 2.5 : 3.5; g.beginPath(); g.ellipse(cx, RY, RIM / 2 - 1, EY - 1, 0, 0, TAU); g.stroke(); g.globalAlpha = 1; }
       // 下の段の名前から順に、自分の場所へ（横を先に合わせて、並ぶ2組が重ならないようにする）。並び順は流れる時と同じなので、名前どうしが追いこさない
-      for (const q of chars){ const y0 = TOP + q.li * LP - s, t0 = T1 + .1 + (NR - 1 - q.row) * .13, k = pr(T, t0, .95, ease.inOutCubic), kx = pr(T, t0, .5, ease.inOutCubic); if (!k && (y0 < -40 || y0 > h + 40)) continue; const ys = max(y0, -40 - (n - q.li) * 6), z = lerp(ZO, 1, k), W = fs * 1.4 * z; g.drawImage(atlas[q.k], lerp(q.rx, q.x, kx) - W / 2, lerp(ys, q.y, k) - W / 2, W, W); }
+      for (const q of chars){ const y0 = TOP + q.li * LP - s, t0 = T1 + .1 + (NR - 1 - q.row) * .13, ft = q.row >= NR - 2, k = pr(T, t0, ft ? .5 : .95, ease.inOutCubic), kx = pr(T, t0, ft ? .95 : .5, ease.inOutCubic); if (!k && (y0 < -40 || y0 > h + 40)) continue; const ys = max(y0, -40 - (n - q.li) * 6), z = lerp(ZO, 1, k), W = fs * 1.4 * z; g.drawImage(atlas[q.k], lerp(q.rx, q.x, kx) - W / 2, lerp(ys, q.y, k) - W / 2, W, W); }
       const r = pr(T, 10.9, 1.5, ease.outQuad); if (r > 0) steam(T, r);
       const a = pr(T, 11.8, 1); ita.style.opacity = a; ita.style.clipPath = nar ? `inset(-20% ${100 - a * 100}% -20% 0)` : `inset(0 -20% ${100 - a * 100}% -20%)`; film.style.opacity = pr(T, 12.4, .7);
     };

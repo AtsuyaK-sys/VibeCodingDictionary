@@ -11,5 +11,5 @@
   .mx-u-story-nuno .ln p{ font-size:16px; letter-spacing:.1em; }
   .mx-u-story-nuno .ln b{ font-size:46px; margin-left:12px; }
   .mx-u-story-nuno .bt{ left:12px; right:12px; bottom:8px; gap:0; justify-content:space-between; }
-  .mx-u-story-nuno .bt button{ font-size:13px; letter-spacing:0; min-width:30px; }
+  .mx-u-story-nuno .bt button{ font-size:min(13px, 4.7cqw); letter-spacing:0; min-width:26px; white-space:nowrap; }
 }

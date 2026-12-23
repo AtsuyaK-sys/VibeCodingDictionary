@@ -20,7 +20,7 @@ IT.tenji = { name:'まっ白な紙の点字を、指が読んでいく', en:'Bra
     const fiber = sheet(w, h, D, (c) => { const r = rng(12); for (let i = 0; i < w * h / 60; i++){ const x = r() * w, y = r() * h, a = r() * TAU, l = 2 + r() * 7; c.strokeStyle = r() < .5 ? `rgba(120,110,95,${.09 * r()})` : `rgba(255,255,255,${.5 * r()})`; c.lineWidth = .7; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + cos(a) * l * .5 + 1, y + sin(a) * l * .5, x + cos(a) * l, y + sin(a) * l); c.stroke(); } });
     kana.forEach(e => { e.style.fontSize = KF + 'px'; });
     let auto = true, fx = 0, reach = -1; sl.oninput = () => { auto = false; fx = sl.value / 100; reach = max(reach, fx); if (S.rm){ S.T = max(S.T, S.end); S.redraw(); } }; S.reset = () => { auto = true; fx = 0; reach = -1; };
-    const seenK = (x) => nar ? clamp((min(x, w - x) - KF * .5) / 16) : 1;                      // はしで切れるかなは、消しておく
+    let zk = 0; const seenK = (x) => lerp(1, clamp((min(x, w - x) - KF * .5) / 16), zk);                      // はしで切れるかなは、消しておく
     const FX = (k) => lerp(X0 - p * .2, X0 + LW + p * .2, k);
     S.tick = (dt, T) => { if (auto){ fx = pr(T, 2.5, 5.2, (v) => lerp(v, ease.inOutSine(v), .5)); reach = max(reach, T < 2.5 ? -1 : fx); if (round(fx * 100) !== +sl.value) sl.value = round(fx * 100); } };
     S.draw = (T) => {
@@ -28,7 +28,7 @@ IT.tenji = { name:'まっ白な紙の点字を、指が読んでいく', en:'Bra
       g.fillStyle = '#fbfaf6'; g.fillRect(0, 0, w, h); const gr = g.createRadialGradient(w * .12, -h * .2, 10, w * .2, 0, w * 1.05); gr.addColorStop(0, `rgba(255,255,252,${.95 * low})`); gr.addColorStop(1, `rgba(150,138,120,${.07 * low})`); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.drawImage(fiber, 0, 0, w, h);
       const F = FX(fx), FY = Y0 + p, seen = FX(reach), on = auto ? pr(T, 2.3, .3) * (1 - pr(T, 7.7, .5)) : 1;
       // せまい画面：読んでいる間は寄って、指について紙が動く。読み終わると引く
-      const z = nar && auto ? 1 + (Z - 1) * pr(T, .3, 1.4, ease.inOutCubic) * (1 - pr(T, 7.4, 1.1, ease.inOutCubic)) : 1, zx = (z - 1) / (Z - 1 || 1), fc = lerp(w / 2, clamp(F, X0 + p * .6, X0 + LW - p * .6), zx);
+      const z = nar && auto ? 1 + (Z - 1) * pr(T, .3, 1.4, ease.inOutCubic) * (1 - pr(T, 7.4, 1.1, ease.inOutCubic)) : 1, zx = zk = (z - 1) / (Z - 1 || 1), fc = lerp(w / 2, clamp(F, X0 + p * .6, X0 + LW - p * .6), zx);
       g.save(); g.translate(w / 2, FY); g.scale(z, z); g.translate(-fc, -FY);
       const vis = lerp(.1, 1, sm(0, .4, low)), S0 = R * 4.6; for (const d of dots){ const near = on * clamp(1.25 - abs(d.x - F) / (p * .8)), was = d.x < seen ? .22 : 0, hot = max(near, was);
         g.globalAlpha = vis; g.drawImage(sp[a], d.x - S0 / 2, d.y - S0 / 2, S0, S0); if (f > .01){ g.globalAlpha = f * vis; g.drawImage(sp[a + 1], d.x - S0 / 2, d.y - S0 / 2, S0, S0); }
@@ -37,7 +37,7 @@ IT.tenji = { name:'まっ白な紙の点字を、指が読んでいく', en:'Bra
       // かな：指がますのまん中を過ぎると出る。にごりは、「か」が出た時に、上へ飛び乗る
       const show = CELLS.map((_, i) => sm(cx(i) - p * .15, cx(i) + p * .75, seen)), j = sm(.25, 1, show[2]), kx = (i) => lerp(cx(i), w / 2 + (cx(i) - fc) * z, zx), ky = lerp(KY, FY + p * z * 1 + 74, zx);
       [0, 1, 2, 3].forEach(i => { const v = show[i]; if (i === 1){ put(kana[1], lerp(kx(1), kx(2) + KF * .02, j), ky + (KF * .12) * (1 - j) - 4 * j * (1 - j) * KF * .8, j >= 1 ? 0 : v * seenK(lerp(kx(1), kx(2) + KF * .02, j))); } else put(kana[i], kx(i), ky + (1 - v) * 12, i === 2 && j >= 1 ? 0 : v * seenK(kx(i))); });
-      put(kana[4], kx(2), ky, j >= 1 ? seenK(kx(2)) : 0); num.forEach((e, i) => { const y = ky + KF * .72; put(e, clamp(kx(i), 56, w - 56), y, show[i] * (nar ? sm(.7, 1, zx) * sm(w * .42, w * .3, abs(kx(i) - w / 2)) : 1)); });
+      put(kana[4], kx(2), ky, j >= 1 ? seenK(kx(2)) : 0); num.forEach((e, i) => { const y = ky + KF * .72; put(e, clamp(kx(i), 56, w - 56), y, show[i] * (nar ? sm(.7, 1, zx) * sm(w * .32, w * .2, abs(kx(i) - w / 2)) : 1)); });
     };
   }),
   recipe:[['画面', '点字4ますを、画面の幅いっぱいに1行。点と点の間は91px（画面の幅の約10分の1）、ますの間はその2.45倍。下に87pxのかなと、13pxの点の番号。題名は26px、案内は14px'], ['書体', '主役は点字。かなはゴシックの細い方（400）にして、点のかげより目立たせない'], ['色', '白い紙 #fbfaf6、こげ茶の影 #544a40、字 #33322f。色が付くのは、指の朱 #d64a2c だけ。読み終わった点には22%だけ残す'], ['光', '0.3〜2.2秒で、光の高さを86度から27度へ下げる。左上から当てる。点の高さは、点の間の約6%。点は、上が平らに近く、ふちで急に落ちる形。光の当たる側・裏側・落ちる影を1画素ずつ計算し、8段階の絵を先に作って重ね替える'], ['指', '2.5〜7.7秒で、左から右へほぼ同じ速さ。指先の丸い面（朱を13%の薄さでぬる）にふれた点だけが朱になる'], ['かな', '指がますのまん中を過ぎると出る。「゛」はいったん1字ぶんの場所に出て、「か」が出た時に、弧をえがいて上へ乗る'], ['操作', '「指の位置」のつまみは、矢印キーでも動く。動かすと自動の動きをやめる'], ['スマホ', '読んでいる間は1.75倍に寄り、指を中心に紙の方が動く。読み終わると引いて、全体を見せる']],

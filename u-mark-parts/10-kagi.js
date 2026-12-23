@@ -7,12 +7,12 @@ IT.kagi = { name:'合鍵店のしるし：町の屋根をなぞると、鍵の�
     /* 町の屋根。[はば, 屋根の点（はばに対する割合, 高さ）, 窓（x, y）]。すき間はどこも12、窓は一辺13 */
     const G = 12, B = [
       [88, [[0, 62], [.5, 100], [1, 62]], [[37.5, 34]]], [66, [[0, 90], [.2, 90], [.2, 112], [.4, 112], [.4, 90], [1, 90]], [[13, 60], [40, 60], [13, 34], [40, 34]]], [96, [[0, 74], [.5, 124], [1, 74]], [[41.5, 62], [41.5, 34]]],
-      ...(nar ? [] : [[99, [[0, 92], [1 / 3, 62], [1 / 3, 92], [2 / 3, 62], [2 / 3, 92], [1, 62]], [[10, 34], [43, 34], [76, 34]]]]),
-      [26, [[0, 108], [-.2, 108], [.5, 134], [1.2, 108], [1, 108]], [[6.5, 82]]], [90, [[0, 58], [.5, 98], [1, 58]], [[22, 34], [55, 34]]], ...(nar ? [] : [[50, [[0, 82], [1, 82]], [[18.5, 44]]]])], HM = 140, BASE = 30, LOW = 30;
+      [99, [[0, 92], [1 / 3, 62], [1 / 3, 92], [2 / 3, 62], [2 / 3, 92], [1, 62]], [[10, 34], [43, 34], [76, 34]]],
+      [26, [[0, 108], [-.2, 108], [.5, 134], [1.2, 108], [1, 108]], [[6.5, 82]]], [90, [[0, 58], [.5, 98], [1, 58]], [[22, 34], [55, 34]]], [50, [[0, 82], [1, 82]], [[18.5, 44]]]], HM = 140, BASE = 30, LOW = 30;
     const pf = [[0, LOW]], win = []; let X = 0; for (const [bw, r, ws] of B){ X += G; pf.push([X, LOW]); for (const [a, y] of r) pf.push([X + a * bw, y]); pf.push([X + bw, LOW]); for (const [a, y] of ws) win.push([X + a, y]); X += bw; } X += G; pf.push([X, LOW]); const L = X + 62;
     const at = (x) => { let m = 0; for (let d = -4; d <= 4; d += 2){ const u = x + d; for (let i = 1; i < pf.length; i++){ const a = pf[i - 1], b = pf[i]; if (u >= min(a[0], b[0]) && u <= max(a[0], b[0])) m = max(m, a[0] === b[0] ? max(a[1], b[1]) : lerp(a[1], b[1], (u - a[0]) / (b[0] - a[0]))); } } return u0(x, m); }, u0 = (x, m) => x > X ? LOW : m;
     const BOW = 96, SH = 26, TOT = BOW * 2 + SH + L, M = nar ? 14 : 44, k = (w - M * 2) / TOT, FT = nar ? 84 : 70;
-    const gy = nar ? h - FT - 48 : h - FT - 62, kx = M + (BOW * 2 + SH) * k, ty = nar ? h * .33 : 40 + HM * k;              // 鍵の地面の高さ、山のはじまりのx、町の地面の高さ
+    const gy = nar ? h - FT - 118 : h - FT - 62, kx = M + (BOW * 2 + SH) * k, ty = nar ? h * .34 : 40 + HM * k;              // 鍵の地面の高さ、山のはじまりのx、町の地面の高さ
     const body = (g, full) => { g.beginPath(); const y1 = BASE; g.moveTo(0, y1); if (full){ g.lineTo(0, -HM); g.lineTo(X, -HM); } else for (const [x, y] of pf) g.lineTo(x, -y); g.lineTo(X + 4, -LOW); g.lineTo(L - 6, y1 - 24); g.quadraticCurveTo(L + 4, y1 - 12, L - 12, y1); g.closePath(); };
     const bow = (g) => { const cx = -SH - BOW, cy = -HM / 2 + BASE / 2 + 2; g.beginPath(); g.arc(cx, cy, BOW, 0, TAU); g.moveTo(cx - BOW * .42 + 27, cy); g.arc(cx - BOW * .42, cy, 27, 0, TAU, true); g.fill('evenodd'); g.fillRect(-SH - 30, -44, SH + 31, 44 + BASE); g.fillRect(-16, -72, 17, 72 + BASE); };
     const holes = (g, q = 1, n = win.length) => { for (let i = 0; i < n; i++){ const [x, y] = win[i], s = 13 * q; g.fillRect(x + 6.5 - s / 2, -y - 6.5 - s / 2, s, s); } };

@@ -14,7 +14,7 @@
 @media (max-width:640px){
   .mx-u-data-vote h3{ left:14px; top:12px; font-size:11.6cqw; line-height:1.2; }
   .mx-u-data-vote .st{ left:14px; top:90px; font-size:16px; } .mx-u-data-vote .st b{ font-size:32px; }
-  .mx-u-data-vote .nt{ left:auto; right:0; left:0; top:auto; bottom:66px; text-align:center; font-size:12px; line-height:1.4; color:#dfeaea; } .mx-u-data-vote .nt br{ display:none; } .mx-u-data-vote .nt span:first-of-type{ display:none; }
+  .mx-u-data-vote .nt{ left:auto; right:0; left:0; top:auto; bottom:66px; text-align:center; font-size:12px; line-height:1.4; color:#dfeaea; }
   .mx-u-data-vote .c{ font-size:16px; } .mx-u-data-vote .me{ padding:0 5px; }
   .mx-u-data-vote .b{ bottom:12px; } .mx-u-data-vote .b button{ min-width:41cqw; min-height:46px; font-size:15px; }
   .mx-u-data-vote .mx-play{ top:14px; }

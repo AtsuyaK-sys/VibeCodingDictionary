@@ -1,5 +1,5 @@
 /* ボタンの箱 */
-@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-layout-button){ --stage-h:690px !important; } }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-layout-button){ --stage-h:704px !important; } }
 .mx-u-layout-button{ color:#2a241c; }
 .mx-u-layout-button .head{ position:absolute; left:32px; top:28px; font-size:13px; font-weight:700; line-height:1.5; }
 .mx-u-layout-button .head b{ display:block; font-size:19px; font-weight:900; letter-spacing:.06em; }
@@ -17,11 +17,12 @@
 @media (max-width:640px){
   .mx-u-layout-button .head{ left:14px; top:12px; font-size:12px; }
   .mx-u-layout-button .head b{ font-size:15px; }
-  .mx-u-layout-button .ans{ left:14px; top:56px; width:auto; right:12px; display:flex; align-items:center; gap:12px; }
+  .mx-u-layout-button .ans{ left:14px; top:50px; width:auto; right:8px; }
   .mx-u-layout-button .ans p:first-child{ font-size:50px; }
-  .mx-u-layout-button .ans p:last-child{ font-size:12.5px; margin:0; }
-  .mx-u-layout-button .q{ left:8px; right:8px; bottom:auto; top:126px; grid-template-columns:1fr 1fr; gap:4px; justify-items:stretch; }
+  .mx-u-layout-button .ans p:last-child{ font-size:12.5px; line-height:1.5; margin:0; }
+  .mx-u-layout-button .q{ left:8px; right:8px; bottom:auto; top:152px; grid-template-columns:1fr 1fr; gap:4px; justify-items:stretch; }
   .mx-u-layout-button .q button{ font-size:12.5px; padding:2px 6px; }
   .mx-u-layout-button .labs span{ font-size:12px; }
   .mx-u-layout-button .labs b{ font-size:17px; margin-left:3px; }
 }
+@media (max-width:300px){ .mx-u-layout-button .q button{ font-size:12px; padding:2px 4px; white-space:nowrap; } .mx-u-layout-button .ans p:last-child{ font-size:12px; } }

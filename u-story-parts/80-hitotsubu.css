@@ -8,6 +8,6 @@
 @media (max-width:640px){
   .mx-u-story-hitotsubu .mx-u-story-ui::after{ height:92px; }
   .mx-u-story-hitotsubu .ln{ left:16px; width:auto; bottom:42px; height:32px; }
-  .mx-u-story-hitotsubu .ln p{ font-size:min(19px, 6.6cqw); letter-spacing:0; }
+  .mx-u-story-hitotsubu .ln p{ font-size:min(19px, 6.3cqw); letter-spacing:0; }
   .mx-u-story-hitotsubu .mx-u-story-r{ left:16px; right:16px; }
 }
