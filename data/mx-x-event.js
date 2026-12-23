@@ -33,8 +33,8 @@ const saiHTML = `
     </fieldset>
     <div class="yuka" data-box>
       <p class="jibun"><span class="kutsu" data-pic="上ばき" aria-hidden="true">${KUTSU}</span><b>わたしの<br>回り方</b></p>
-      <div class="shiki"><p class="kara"><output></output></p><div class="rail" aria-hidden="true"></div><p class="me" aria-hidden="true">${[0, 1, 2, 3, 4, 5].map((h) => `<span style="left:${h * 20}%">${10 + h}</span>`).join('')}</p></div>
-      <div class="butsu" hidden><p role="status"><output></output></p><div class="bt"></div></div>
+      <div class="shiki"><p class="kara"><output></output></p><output class="rail" aria-hidden="true"></output><p class="me" aria-hidden="true">${[0, 1, 2, 3, 4, 5].map((h) => `<span style="left:${h * 20}%">${10 + h}</span>`).join('')}</p></div>
+      <div class="butsu" hidden><p role="status"><output></output></p><output class="bt" aria-live="off"></output></div>
     </div>
     <div class="kime" data-box>
       <div class="mae"><p class="kei"><output></output></p><div class="okuru"><p class="err" hidden></p><button type="submit" class="go"><output></output></button></div></div>

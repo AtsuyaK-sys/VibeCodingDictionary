@@ -166,6 +166,7 @@
   .mx-x-event-sai .jibun br{ display:none; }
   .mx-x-event-sai.has-type .jibun b{ font-size:12.5px; }
   .mx-x-event-sai .kutsu, .mx-x-event-sai .kutsu svg{ width:19px; height:26px; }
+  .mx-x-event-sai .kutsu[data-pic]::after{ left:126px; bottom:3px; }
   .mx-x-event-sai .shiki{ height:74px; }
   .mx-x-event-sai.has-type .me{ font-size:10.500px; }
   .mx-x-event-sai .me span:first-child{ transform:none; }
