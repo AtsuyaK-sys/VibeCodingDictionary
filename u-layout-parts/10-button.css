@@ -1,0 +1,27 @@
+/* ボタンの箱 */
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-layout-button){ --stage-h:690px !important; } }
+.mx-u-layout-button{ color:#2a241c; }
+.mx-u-layout-button .head{ position:absolute; left:32px; top:28px; font-size:13px; font-weight:700; line-height:1.5; }
+.mx-u-layout-button .head b{ display:block; font-size:19px; font-weight:900; letter-spacing:.06em; }
+.mx-u-layout-button .q{ position:absolute; left:20px; bottom:26px; display:grid; justify-items:start; gap:1px; }
+.mx-u-layout-button .q button{ min-height:44px; padding:4px 12px; border:0; background:none; font-size:23px; font-weight:900; line-height:1.3; opacity:.72; text-align:left; }
+.mx-u-layout-button .q button:hover{ opacity:1; }
+.mx-u-layout-button .q button[aria-pressed=true]{ opacity:1; background:#2a241c; color:#f3ead6; }
+.mx-u-layout-button .ans{ position:absolute; left:30px; top:112px; width:262px; }
+.mx-u-layout-button .ans p:first-child{ font-size:104px; line-height:1.12; font-weight:900; letter-spacing:-.05em; white-space:nowrap; }
+.mx-u-layout-button .ans p:last-child{ margin-top:8px; white-space:pre-line; font-size:15px; font-weight:700; line-height:1.6; }
+.mx-u-layout-button .labs span{ position:absolute; font-size:14px; font-weight:700; line-height:1; white-space:nowrap; }
+.mx-u-layout-button .labs .l{ transform:translate(0, -50%); }
+.mx-u-layout-button .labs .c{ transform:translate(-50%, -50%); }
+.mx-u-layout-button .labs b{ margin-left:5px; font-size:27px; font-weight:900; letter-spacing:-.03em; vertical-align:-.1em; }
+@media (max-width:640px){
+  .mx-u-layout-button .head{ left:14px; top:12px; font-size:12px; }
+  .mx-u-layout-button .head b{ font-size:15px; }
+  .mx-u-layout-button .ans{ left:14px; top:56px; width:auto; right:12px; display:flex; align-items:center; gap:12px; }
+  .mx-u-layout-button .ans p:first-child{ font-size:50px; }
+  .mx-u-layout-button .ans p:last-child{ font-size:12.5px; margin:0; }
+  .mx-u-layout-button .q{ left:8px; right:8px; bottom:auto; top:126px; grid-template-columns:1fr 1fr; gap:4px; justify-items:stretch; }
+  .mx-u-layout-button .q button{ font-size:12.5px; padding:2px 6px; }
+  .mx-u-layout-button .labs span{ font-size:12px; }
+  .mx-u-layout-button .labs b{ font-size:17px; margin-left:3px; }
+}

@@ -1,0 +1,13 @@
+/* 道路の「おかえり」 */
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-type-road){ --stage-h:600px !important; } }
+.mx-u-type-road{ color:#fff6e4; background:#2f4a57; }
+.mx-u-type-road .top{ position:absolute; left:4.6%; top:22px; padding:0; }
+.mx-u-type-road .top b{ display:block; font-size:25px; font-weight:900; line-height:1.35; }
+.mx-u-type-road .top span{ display:block; margin-top:3px; font-size:14px; font-weight:700; line-height:1.6; }
+.mx-u-type-road .go{ position:absolute; right:4.6%; bottom:16px; min-height:40px; padding:6px 16px; border:2px solid #fff6e4; border-radius:0; background:#25272c; color:#fff6e4; font-size:14px; font-weight:700; }
+@media (max-width:640px){
+  .mx-u-type-road .top{ top:14px; }
+  .mx-u-type-road .top b{ font-size:18px; }
+  .mx-u-type-road .top span{ font-size:12.5px; }
+  .mx-u-type-road .go{ left:4.6%; right:4.6%; bottom:12px; font-size:13px; }
+}
