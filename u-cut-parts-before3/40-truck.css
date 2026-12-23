@@ -1,0 +1,9 @@
+/* あき店 → 開いた店 */
+.mx-u-cut-truck .mx-u-cut-ui{ --ink:#1e2130; --paper:#f6ecd6; }
+.mx-u-cut-truck .ad{ position:absolute; left:28px; right:28px; bottom:9px; display:flex; justify-content:space-between; align-items:baseline; color:#fff3d9; font-size:16px; font-weight:700; line-height:1.4; }
+.mx-u-cut-truck .ad b{ font-size:25px; font-weight:900; }
+@media (max-width:640px){
+  .mx-u-cut-truck .ad{ left:12px; right:8px; bottom:8px; display:block; font-size:12px; }
+  .mx-u-cut-truck .ad b{ display:block; font-size:16px; }
+  .mx-u-cut-truck .ad span{ display:block; }
+}

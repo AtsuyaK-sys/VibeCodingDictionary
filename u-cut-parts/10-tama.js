@@ -24,10 +24,10 @@ IT.tama = { name:'黄身の場所に朝日を置いて、1コマで替える', e
     const yolk = sheet(R * 2.2, R * 2.2, D * 1.2, (g) => { g.translate(R * 1.1, R * 1.1); const q = g.createRadialGradient(-R * .2, -R * .25, R * .1, 0, 0, R); q.addColorStop(0, '#ffc13d'); q.addColorStop(.6, OR); q.addColorStop(1, '#f68a10'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.fill(); });
     const ball = (g, x, y, r = R) => g.drawImage(yolk, x - r * 1.1, y - r * 1.1, r * 2.2, r * 2.2);
     /* ---- 前 ---- 黄身は、白身の上を少しすべって、2.0秒で朝日の場所に止まる */
-    const yx = (T) => X - R * .9 * exp(-T * 2.6) * cos(T * 5.2), yy = (T) => Y + R * .34 * exp(-T * 2.6) * sin(T * 5.2 + .6) * (T < 2.4 ? 1 : 0);
+    const yx = (T) => X - R * .42 * exp(-T * 2.6) * cos(T * 5.2), yy = (T) => Y + R * .2 * exp(-T * 2.6) * sin(T * 5.2 + .6) * (T < 2.4 ? 1 : 0);
     const spit = Array.from({ length:26 }, (_, i) => { const r = rng(40 + i); return [r() * TAU, 2.25 + r() * .55, r(), .35 + r() * .5, .04 + r() * .07]; });
     S.A = (g, T) => { g.drawImage(cloth, 0, 0, w, h); g.drawImage(pan, 0, 0, w, h);
-      const k = .8 + .2 * ease.outCubic(clamp(T / 1.1)), j = .006 * sin(T * 31) * sm(.3, 1, T); g.save(); g.translate(X, Y); g.scale(k * (1 + j), k * (1 - j)); g.drawImage(white, -R * 3.5, -R * 3.5, R * 7, R * 7); g.restore();
+      const k = .9 + .1 * ease.outCubic(clamp(T / 1.1)), j = .006 * sin(T * 31) * sm(.3, 1, T); g.save(); g.translate(X, Y); g.scale(k * (1 + j), k * (1 - j)); g.drawImage(white, -R * 3.5, -R * 3.5, R * 7, R * 7); g.restore();
       const x = yx(T), y = yy(T); g.globalCompositeOperation = 'multiply'; g.drawImage(shade, x - R * 2, y - R * 2, R * 4, R * 4); g.globalCompositeOperation = 'source-over'; ball(g, x, y); g.fillStyle = 'rgba(255,255,255,.92)'; g.save(); g.translate(x - R * .38, y - R * .42); g.rotate(-.7); g.beginPath(); g.ellipse(0, 0, R * .24, R * .1, 0, 0, TAU); g.fill(); g.beginPath(); g.arc(R * .36, R * .03, R * .045, 0, TAU); g.fill(); g.restore();
       for (const [a, q, s, d, z] of spit){ const u = mod(T / d + s, 1), qx = X + cos(a) * R * q * k, qy = Y + sin(a) * R * q * .93 * k; if (u < .7){ g.strokeStyle = 'rgba(255,236,205,.9)'; g.lineWidth = 1.4; g.beginPath(); g.arc(qx, qy, R * z * (.4 + u), 0, TAU); g.stroke(); } else { const v = (u - .7) / .3; g.fillStyle = `rgba(255,240,215,${1 - v})`; for (let n = 0; n < 3; n++) g.fillRect(qx + cos(a + n - 1) * R * .3 * v, qy + sin(a + n - 1) * R * .3 * v, 2, 2); } } };
     /* ---- 後 ---- 赤い朝やけ・白い霧・黒い山と土 */
@@ -61,7 +61,7 @@ IT.tama = { name:'黄身の場所に朝日を置いて、1コマで替える', e
     S.B = (g, T) => { const t = max(0, T - S.c), up = -R * .16 * ease.inOutSine(clamp((t - .7) / 6)); g.drawImage(sky, 0, 0, w, h);
       const gl = g.createRadialGradient(X, Y + up, R, X, Y + up, R * 5.4); gl.addColorStop(0, `rgba(255,190,90,${.55})`); gl.addColorStop(1, 'rgba(255,160,70,0)'); g.fillStyle = gl; g.fillRect(0, 0, w, h);
       const e = sm(.6, 3, t); if (e < 1){ g.save(); g.translate(X, Y + R * .5 * e); g.scale(1 + .5 * e, 1 - .38 * e); g.globalAlpha = 1 - e; g.drawImage(mist, -R * 3.5, -R * 3.5, R * 7, R * 7); g.restore(); } for (const [a, b, v, z, q] of WS){ const al = .75 * sm(.6, 1.7, t) * (1 - sm(2.2 + 1.8 * q, 4.6 + 2.2 * q, t)); if (al <= 0) continue; const d = max(0, t - .6), sx = z * (1 + .22 * d); g.globalAlpha = al; g.drawImage(puff, X + a + v * d - R * 1.5 * sx, Y + lerp(b, R * (1.1 + .5 * q), sm(.6, 6, t)) - R * .5 * z, R * 3 * sx, R * z); } g.globalAlpha = 1;
-      ball(g, X, Y + up); g.fillStyle = `rgba(255,246,230,${.9 * (1 - sm(4.4, 6.6, t))})`; const f = clamp(t / 2.5); [[-1.5, .52, 1.9, .05], [.9, .74, 1.6, .045], [-.2, 1.02, 2.4, .06]].forEach(([a, b, l, q], i) => { g.beginPath(); g.ellipse(X + R * (a + (i % 2 ? -1 : 1) * .08 * t), Y + R * b, R * l * f, R * q * f, 0, 0, TAU); g.fill(); });
+      ball(g, X, Y + up);
       g.drawImage(land, 0, 0, w, h); HN.slice().reverse().forEach(([x, y, z, d, o]) => hen(g, x * w, y * h, z, peck(t, o), d)); };
     const l1 = S.$('h3 span'), l2 = S.$('.l2'), ad = S.$('.ad'); S.text = (T) => { show(l1, pr(T, .5, .5)); show(l2, pr(T, S.c + .75, .5)); show(ad, pr(T, S.c + 1.5, .6)); };
     S.guide = (g) => { const c = '#17120f'; line(g, c, q => { q.arc(X, Y, R, 0, TAU); q.moveTo(X - R * .3, Y); q.lineTo(X + R * .3, Y); q.moveTo(X, Y - R * .3); q.lineTo(X, Y + R * .3); }, 2); };
@@ -70,7 +70,7 @@ IT.tama = { name:'黄身の場所に朝日を置いて、1コマで替える', e
 };
 Object.assign(IT.tama, {
   desc:'鉄のフライパンで焼ける目玉焼きが、1コマで、朝日のさす養鶏場に替わります。黄身と朝日は中心・半径・色が同じで、白身の輪かくは、そのまま朝の霧の輪かくになります。形がそろっているので、効果を何も付けなくても目が迷わず、「この黄身は、あの朝から来た」と伝わります。食べ物・農園の広告、商品の生まれた場所を見せる映像の、始まりに。',
-  recipe:[['画面', '950×518px の全面が1枚の絵。黄身の中心は左右のまん中・上から45%、半径は高さの14.8%（77px）。1行目は右、2行目は左に縦書きで置き、文が太陽をはさむ'], ['そろえる物', '黄身と朝日は同じ絵を使う。中心・半径・色が同じ。白身と霧も、同じ輪かくの点から描く'], ['色', '赤 #c63f27、黒 #17120f、白 #fff6e6、橙 #ffa51a の4色を、前と後で使い回す。布の赤→朝やけ、鉄の黒→土、白身→霧と鶏'], ['文字', '見出しは太さ900の縦書きで60px、説明は14px（約4.3：1）。1行目は替わっても動かさず、2行目だけ後から足す'], ['替わる前', '黄身が左からすべって来て、約2秒で止まる。止まってから替える'], ['つなぎ目', '2.8秒。薄くも、すべりもさせず、1コマで替える'], ['替わった後', '朝日は0.7秒そのまま。それから6秒かけて、半径の16%だけのぼる。霧は0.6秒後から横へちぎれて流れ、谷へしずみ、7秒で消える。太陽にかかる細い雲も、6.6秒までに消す。2行目は0.75秒後、値段は1.5秒後'], ['スマホ', '半径50px。見出しは横書きの2行で37px。小屋と鶏を小さくする。鶏の数（4羽）と文は同じ']],
+  recipe:[['画面', '950×518px の全面が1枚の絵。黄身の中心は左右のまん中・上から45%、半径は高さの14.8%（77px）。1行目は右、2行目は左に縦書きで置き、文が太陽をはさむ'], ['そろえる物', '黄身と朝日は同じ絵を使う。中心・半径・色が同じ。白身と霧も、同じ輪かくの点から描く'], ['色', '赤 #c63f27、黒 #17120f、白 #fff6e6、橙 #ffa51a の4色を、前と後で使い回す。布の赤→朝やけ、鉄の黒→土、白身→霧と鶏'], ['文字', '見出しは太さ900の縦書きで60px、説明は14px（約4.3：1）。1行目は替わっても動かさず、2行目だけ後から足す'], ['替わる前', '黄身が左からすべって来て、約2秒で止まる。止まってから替える'], ['つなぎ目', '2.8秒。薄くも、すべりもさせず、1コマで替える'], ['替わった後', '朝日は0.7秒そのまま。それから6秒かけて、半径の16%だけのぼる。霧は0.6秒後から横へちぎれて流れ、谷へしずみ、7秒で消える。太陽の前には、線も雲も重ねない。2行目は0.75秒後、値段は1.5秒後'], ['スマホ', '半径50px。見出しは横書きの2行で37px。小屋と鶏を小さくする。鶏の数（4羽）と文は同じ']],
   reduce:'前と後の2枚を左右に並べ、下に「同じ物」の説明を出します。つまみを動かすと、1枚ずつ見られます。',
   prompt:`平飼いたまごの広告の、最初の画面を作ってください。フライパンの目玉焼きが、1コマで朝日の養鶏場に替わります。HTML・CSS・Canvas だけで作り、画像ファイルは使いません。
 ・主役：黄身と朝日。2つの場面で、中心・半径・色をぴったり同じにする。同じ1つの絵を両方で使う。
