@@ -34,27 +34,31 @@
 @media (prefers-reduced-motion: reduce){ .xs-app :is(*, ::before, ::after){ transition:none !important; animation:none !important; } }
 
 /* ---- 段階のボタン ---- */
-.xs-bar{ position:sticky; bottom:0; z-index:6; display:grid; grid-template-columns:minmax(0, 1fr); gap:6px; padding:8px 12px; background:var(--surface); border-top:1px solid var(--border-strong); border-bottom:1px solid var(--border); color:var(--text); }
-.xs-frozen .xs-bar{ position:static; }
+.xs-head{ display:flex; flex-wrap:wrap; align-items:baseline; gap:0 14px; padding:7px 14px !important; background:var(--surface); color:var(--text); border-bottom:1px solid var(--border); font-size:13px; line-height:1.6; }
+.xs-head b{ font-size:14px; }
+.xs-head small{ margin-left:auto; font-size:12.5px; color:var(--muted); }
+.xs-top{ position:absolute; left:0; top:0; width:1px; height:110px; pointer-events:none; }
+.xs-bar{ display:grid; grid-template-columns:minmax(0, 1fr); gap:4px; padding:6px 12px; background:var(--surface); border-top:1px solid var(--border-strong); border-bottom:1px solid var(--border); color:var(--text); }
+.xs.follow .xs-bar{ position:sticky; bottom:0; z-index:6; }
+.xs-frozen .xs :is(.xs-bar, .xs-steps){ position:static; }
 .xs-steps{ display:grid; grid-template-columns:repeat(var(--n), minmax(0, 1fr)); gap:4px; }
-.xs :is(.xs-bar, .xs-panel) button{ min-height:44px; border:1px solid var(--border-strong); border-radius:8px; background:var(--surface); color:var(--text); font:700 13px/1.3 var(--font); cursor:pointer; }
+.xs :is(.xs-bar, .xs-tools, .xs-panel) button{ min-height:44px; border:1px solid var(--border-strong); border-radius:8px; background:var(--surface); color:var(--text); font:700 13px/1.3 var(--font); cursor:pointer; }
 .xs-steps button{ display:flex; align-items:center; justify-content:center; gap:7px; padding:0; }
 .xs-steps button b{ font:700 12px/1 var(--mono); color:var(--muted); }
 .xs-steps button.past{ background:var(--accent-soft); border-color:var(--accent-line); }
 .xs-steps button[aria-pressed=true]{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
 .xs-steps button[aria-pressed=true] b{ color:inherit; }
-.xs :is(.xs-bar, .xs-panel) button:hover{ border-color:var(--accent); }
+.xs :is(.xs-bar, .xs-tools, .xs-panel) button:hover{ border-color:var(--accent); }
 .xs-say{ display:flex; flex-wrap:wrap; align-items:center; gap:0 16px; }
 .xs-now{ flex:1 1 200px; font-size:13px; line-height:1.55; min-width:0; }
-.xs-do{ display:contents; }
 .xs-acts{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
 .xs-acts:empty{ display:none; }
 .xs-acts span{ font-size:12px; font-weight:700; color:var(--muted); white-space:nowrap; }
-.xs-acts button{ padding:0 14px; white-space:nowrap; }
+.xs-acts button{ padding:0 12px; white-space:nowrap; }
 .xs .xs-acts button.do{ background:var(--accent-soft); border:2px solid var(--accent); color:var(--text); }
 .xs .xs-acts button.chg{ border-radius:999px; }
 .xs-now b{ margin-right:.7em; color:var(--accent); }
-.xs-tools{ display:flex; gap:4px; flex:none; margin-left:auto; }
+.xs-tools{ display:flex; flex-wrap:wrap; justify-content:flex-end; gap:0 4px; padding:2px 12px; background:var(--surface); border-bottom:1px solid var(--border); }
 .xs .xs-tools button{ position:static; width:auto; height:auto; min-height:44px; padding:0 12px; border-color:transparent; border-radius:8px; opacity:1; background:none; font-size:12.5px; color:var(--muted); text-decoration:underline; text-underline-offset:4px; white-space:nowrap; }
 .xs .xs-tools button[aria-pressed=true]{ color:var(--accent-ink); background:var(--accent); text-decoration:none; }
 
@@ -86,6 +90,8 @@ u.own{ text-decoration:underline; text-decoration-color:var(--accent); text-deco
 .xs-facts dd{ margin:0; font-size:12.5px; line-height:1.7; }
 .xs-facts li{ padding-left:1em; text-indent:-1em; }
 .xs-facts li::before{ content:"・"; }
+.xs-panel .xs-mine{ margin-top:10px; padding:8px 12px; border-left:4px solid var(--accent); background:var(--accent-soft); font-size:13px; }
+.xs-mine b{ display:block; font-size:12px; color:var(--accent); }
 .xs-panel .xs-common{ margin-top:10px; padding-top:10px; border-top:1px solid var(--border); }
 .xs-common b{ display:block; font-size:12px; color:var(--muted); }
 .xs-fixes{ margin-top:18px; border-top:1px solid var(--border-strong); border-bottom:1px solid var(--border); }
@@ -103,7 +109,7 @@ u.own{ text-decoration:underline; text-decoration-color:var(--accent); text-deco
 .hero{ padding:14px 0 0; }
 .tabs-inner{ padding-top:2px; }
 .hero h1{ font-size:26px; margin:0 0 4px; }
-.hero :is(.eyebrow, .stats){ display:none; }
+.hero :is(.eyebrow, .stats, .where, .doing){ display:none; }   /* 区分は上の「辞典一覧」から行ける */
 .hero .lead{ display:block; margin:0; font-size:14px; }
 .hero .lead-more{ display:none; }
 .panel{ padding-top:10px; }
@@ -117,16 +123,19 @@ u.own{ text-decoration:underline; text-decoration-color:var(--accent); text-deco
 .xs-index button{ min-height:44px; padding:0 14px; border:1px solid var(--border-strong); border-radius:8px; background:var(--surface); color:var(--text); font:700 13px/1.3 var(--font); cursor:pointer; }
 .xs-index button:hover{ border-color:var(--accent); }
 @media (max-width:700px){
-  .xs-bar{ padding:6px; gap:2px; }
-  .xs-steps{ gap:3px; }
-  .xs-steps button{ flex-direction:column; gap:3px; font-size:11px !important; min-height:46px !important; }
+  .xs-head{ padding:6px 10px !important; font-size:12.5px; line-height:1.5; }
+  .xs-head :is(b, span, small){ flex-basis:100%; margin:0; }
+  .xs-head small{ font-size:12px; }
+  .xs-bar{ display:contents; }
+  .xs-steps{ gap:3px; padding:3px 6px; background:var(--surface); border-top:1px solid var(--border-strong); }
+  .xs.follow .xs-steps{ position:sticky; bottom:0; z-index:6; }
+  .xs-say{ padding:4px 10px 6px; background:var(--surface); color:var(--text); gap:6px; }
+  .xs-steps button{ flex-direction:column; gap:2px; font-size:11px !important; }
   .xs-steps button b{ font-size:11px; }
   .xs-say{ flex-flow:column nowrap; align-items:stretch; }
   .xs-now{ flex:none; font-size:12px; padding:2px 4px 0; }
-  .xs-do{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; }
-  .xs-acts{ order:2; flex-wrap:nowrap; flex:none; }
-  .xs-tools{ margin:0; }
-  .xs-acts:empty + .xs-tools{ flex:1; justify-content:space-between; }
+  .xs-acts span{ flex-basis:100%; }
+  .xs-tools{ justify-content:space-between; }
   .xs .xs-tools button{ padding:0 6px; }
   .xs-cols, .xs-fixes ul{ grid-template-columns:minmax(0, 1fr); }
   .xs-panel{ padding:14px 10px 16px; }
