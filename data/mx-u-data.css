@@ -117,5 +117,23 @@
   .mx-u-data-vote .nt{ left:auto; right:0; left:0; top:auto; bottom:66px; text-align:center; font-size:12px; line-height:1.4; color:#dfeaea; } .mx-u-data-vote .nt br{ display:none; } .mx-u-data-vote .nt span:first-of-type{ display:none; }
   .mx-u-data-vote .c{ font-size:16px; } .mx-u-data-vote .me{ padding:0 5px; }
   .mx-u-data-vote .b{ bottom:12px; } .mx-u-data-vote .b button{ min-width:41cqw; min-height:46px; font-size:15px; }
-  .mx-u-data-vote .mx-play{ top:92px; }
+  .mx-u-data-vote .mx-play{ top:14px; }
+}
+
+.mx-u-data-books{ --min:"Yu Mincho", YuMincho, "Hiragino Mincho ProN", "Noto Serif JP", "BIZ UDPMincho", serif; background:#e6e4ea; color:#231f2b; }
+.mx-u-data-books h3{ position:absolute; left:4.5%; top:26px; font:700 47px/1.32 var(--min); letter-spacing:-.03em; }
+.mx-u-data-books h3 span{ display:block; }
+.mx-u-data-books .ti span{ --c:0px; position:absolute; transform:translateX(-50%); writing-mode:vertical-rl; white-space:nowrap; font-family:var(--min); font-weight:700; line-height:1.25; letter-spacing:.06em; color:transparent; background:linear-gradient(to bottom, #231f2b var(--c), #fff var(--c)); background-clip:text; -webkit-background-clip:text; }
+.mx-u-data-books .lv{ position:absolute; transform:translateY(-50%); font:700 24px/1 var(--min); white-space:nowrap; }
+.mx-u-data-books .lv b{ font-size:52px; letter-spacing:-.05em; }
+.mx-u-data-books button{ position:absolute; right:4.5%; min-width:148px; min-height:46px; padding:0 18px; border:1.5px solid #231f2b; background:#fffefb; font:700 16px/1 var(--min); }
+.mx-u-data-books button:hover, .mx-u-data-books button[aria-pressed=true]{ background:#231f2b; color:#fffefb; }
+.mx-u-data-books .ft{ position:absolute; left:4.5%; bottom:13px; font:500 13px/1.6 var(--min); }
+@media (max-width:640px){
+  .mx-u-data-books h3{ left:14px; top:12px; font-size:8.6cqw; line-height:1.4; }
+  .mx-u-data-books .ti span{ transform:translateY(-50%); writing-mode:horizontal-tb; font-size:12.5px; line-height:1.2; letter-spacing:.04em; background-image:linear-gradient(to right, #fff var(--c), #231f2b var(--c)); }
+  .mx-u-data-books .lv{ top:84px; transform:translateX(-50%); font-size:14px; } .mx-u-data-books .lv b{ font-size:26px; }
+  .mx-u-data-books button{ right:14px; left:14px; bottom:42px; min-height:36px; height:36px; }
+  .mx-u-data-books .ft{ left:14px; right:8px; bottom:6px; font-size:12px; line-height:1.35; }
+  .mx-u-data-books .mx-play{ top:86px; }
 }

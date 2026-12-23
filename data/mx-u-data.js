@@ -311,7 +311,7 @@ IT.vote = { name:'灯台を何色にぬる？　票の紙が積もって、灯�
     btn.forEach((b, i) => { b.parentNode.style.left = X[i] + 'px'; });
     S.chk = { '紙1枚の画素':U, 票:N0, 高さ:N0.map(v => v * U), 開票の列:[seq.filter(v => !v).length, seq.filter(v => v).length] };
     const setup = () => { n[0] = n[1] = 0; k = 0; my.length = fall.length = 0; last = null; lead = -1; swap = -9; meAt = -9; }, all = () => { while (k < seq.length) n[seq[k++]]++; }; S.reset = setup;
-    btn.forEach((b, i) => b.onclick = () => { S.skip(); all(); fall.length = 0; n[i]++; my.push([i, n[i]]); last = [i, n[i]]; meAt = S.T; lift[i].v = S.rm ? 0 : (nar ? 260 : 360); judge(true); S.redraw(); });
+    btn.forEach((b, i) => b.onclick = () => { S.skip(); all(); fall.length = 0; n[i]++; my.push([i, n[i]]); last = [i, n[i]]; meAt = S.T; lift[i].v = S.rm ? 0 : (nar ? 260 : 360); judge(true); if (S.rm){ lift[i].x = 0; lit[0] = +(lead !== 1); lit[1] = +(lead !== 0); } S.redraw(); });
     const judge = (now) => { const v = n[0] === n[1] ? 2 : n[0] > n[1] ? 0 : 1; if (v !== lead && (now || S.T - swap > .8)){ lead = v; swap = S.T; } };
     S.tick = (dt, t) => { while (k < seq.length && t >= tm[k]){ const s = seq[k++]; fall.push({ s, i:n[s]++, t }); lift[s].v = max(lift[s].v, 40); } while (fall.length && t - fall[0].t > .3) fall.shift(); if (t < S.end - .6) judge(false); else if (lead !== (n[0] === n[1] ? 2 : n[0] > n[1] ? 0 : 1)) judge(true); for (const l of lift) l.step(dt); for (let i = 0; i < 2; i++) lit[i] = damp(lit[i], lead === 2 || lead === i ? 1 : 0, 9, dt); };
     const bg = sheet(w, h, dpr, (c) => { c.fillStyle = C.sky; c.fillRect(0, 0, w, h); c.fillStyle = '#a5c5c5'; for (const [x, y, a] of nar ? [[.1, .30, 70], [.62, .24, 90]] : [[.36, .075, 150], [.68, .3, 130], [.36, .60, 170]]){ c.beginPath(); c.roundRect(w * x, h * y, a, nar ? 9 : 14, 9); c.roundRect(w * x + a * .24, h * y - (nar ? 8 : 12), a * .5, nar ? 9 : 14, 9); c.fill(); }
@@ -322,7 +322,7 @@ IT.vote = { name:'灯台を何色にぬる？　票の紙が積もって、灯�
     const lamp = (x, y, on, s) => { g.save(); g.translate(x, y); const a = TW * .5, z = LH / 66; g.fillStyle = C.ink; g.fillRect(-a * 1.16, -7 * z, a * 2.32, 7 * z); g.strokeStyle = C.ink; g.lineWidth = 1.6; g.beginPath(); for (let i = -4; i <= 4; i++){ g.moveTo(i * a * .28, -7 * z); g.lineTo(i * a * .28, -19 * z); } g.moveTo(-a * 1.12, -19 * z); g.lineTo(a * 1.12, -19 * z); g.stroke();
       g.fillStyle = '#5b7f88'; g.fillRect(-a * .58, -42 * z, a * 1.16, 35 * z); g.globalAlpha = on; g.fillStyle = C.lamp; g.fillRect(-a * .58, -42 * z, a * 1.16, 35 * z); g.globalAlpha = 1; g.fillStyle = on > .5 ? '#fffdf0' : '#3e5c66'; g.beginPath(); g.arc(0, -25 * z, a * .2, 0, TAU); g.fill(); g.strokeStyle = C.ink; g.lineWidth = 2; g.beginPath(); for (const i of [-.58, -.2, .2, .58]){ g.moveTo(i * a, -42 * z); g.lineTo(i * a, -7 * z); } g.stroke(); g.fillStyle = s ? C.wh : C.red; g.strokeStyle = C.ink; g.lineWidth = 2; g.beginPath(); g.moveTo(-a * .74, -42 * z); g.quadraticCurveTo(-a * .5, -58 * z, 0, -61 * z); g.quadraticCurveTo(a * .5, -58 * z, a * .74, -42 * z); g.closePath(); g.fill(); g.stroke(); g.beginPath(); g.moveTo(0, -61 * z); g.lineTo(0, -68 * z); g.stroke(); g.restore(); };
     S.draw = (t) => {
-      if (S.rm || t >= S.end) all(); if (S.rm){ judge(true); for (let i = 0; i < 2; i++) lit[i] = lead === 2 || lead === i ? 1 : 0; if (S.T <= S.end + .01) lift.forEach(l => l.x = l.v = 0); }
+      if (t >= S.end) all();
       g.drawImage(bg, 0, 0, w, h); const top = [0, 1].map(i => base - n[i] * U), up = lift.map(l => max(0, l.x));
       /* 光の帯：横へゆっくり回る（1周9秒） */
       for (let i = 0; i < 2; i++) if (lit[i] > .02){ const x = X[i], y = top[i] - up[i] - LH * .38, a = t * TAU / 9 + .5; for (const s of [0, PI]){ const c = cos(a + s), len = w * 1.1 * abs(c), wd = lerp(90, 34, abs(c)) * (nar ? .6 : 1), d = c < 0 ? -1 : 1; const q = g.createLinearGradient(x, 0, x + d * max(40, len), 0); q.addColorStop(0, `rgba(255,240,170,${.85 * lit[i]})`); q.addColorStop(1, 'rgba(255,240,170,0)'); g.fillStyle = q; g.beginPath(); g.moveTo(x, y - 4); g.lineTo(x + d * len, y - wd); g.lineTo(x + d * len, y + wd); g.lineTo(x, y + 4); g.fill(); }
@@ -365,6 +365,74 @@ function vote(side){
   status.textContent = d ? \`\${d > 0 ? '赤' : '白'}が、\${Math.abs(d)}票多い。\` : '同じ数。';
 }` });
 NOTE.vote = { verify:'町と票数は架空です。見本では何回でも押せますが、本当の投票では、1人1回にする仕組みと、票を数える場所（サーバー）が別にいります。' };
+
+/* ---------- 積ん読 ---------- 背のはば＝ページ数、色の高さ＝読んだ割合。だから、色の面積＝読んだページ数 */
+IT.books = { name:'積ん読の棚：読んだ所まで、本の背に色がしみる', en:'How Much I Really Read', h:540, wide:true, tags:['面積', '割合', '本棚', '架空の数字'],
+  init:(el) => data(el, 'books', 7.8, `
+    <h3><span>買ったのは、十二冊。</span><span>読んだのは、三割七分。</span></h3>
+    <p class="${P}-sr">去年買った本は12冊で4000ページ。読んだのは1480ページで、全体の37パーセントです。最後まで読んだのは、いちばん薄い1冊だけでした。架空の本棚です。</p>
+    <div class="ti" aria-hidden="true"></div>
+    <p class="lv" aria-hidden="true"><b>37</b>%</p>
+    <p class="ft"><span class="nb">背の厚さがページ数、</span><span class="nb">色が読んだ所。</span><span class="nb">架空の本棚です。</span></p>
+    <button type="button" aria-pressed="false">ならす</button>`, (S) => {
+    const { g, w, h, nar, dpr, $, $$ } = S, C = { bg:'#e6e4ea', wood:'#b98a5e', paper:'#fffefb', ink:'#231f2b' };
+    /* 題・ページ数・読んだページ・色 */
+    const B = [['朝の市場を歩く', 300, 210, 0], ['石と水の庭', 420, 84, 1], ['はじめての統計', 380, 95, 2], ['猫は廊下で', 180, 180, 3], ['長い航海', 560, 112, 0], ['豆を煮る', 240, 192, 2], ['夜の気象台', 360, 90, 1], ['言葉の骨', 320, 64, 3], ['山小屋の帳面', 280, 238, 0], ['編み物の数学', 340, 51, 2], ['眠る都市', 390, 78, 1], ['手紙の書き方', 230, 86, 3]], INK = ['#23508f', '#1f6f5c', '#bb4630', '#7a3a5e'], TOT = sum(B.map(b => b[1])), RD = sum(B.map(b => b[2]));
+    const gx = nar ? 14 : round(w * .045), L = nar ? h - 214 : w - gx * 2 - 78, k = L / TOT, Y = nar ? 122 : 176, H = nar ? w - gx * 2 : 294;   // k：1ページの厚さ。H：全部の本で同じ背の長さ
+    S.chk = { '1ページの画素':k, 冊:B.length, 合計:[TOT, RD, RD / TOT], 棚の面積:L * H, 色の面積:sum(B.map(b => b[1] * k * H * b[2] / b[1])), ならした面積:L * H * RD / TOT };
+    const box = $('.ti'), T = B.map(([n]) => { const e = document.createElement('span'); e.textContent = n; box.append(e); return e; }), h3 = $$('h3 span'), lv = $('.lv'), btn = $('button'), pos = B.map((_, i) => sum(B.slice(0, i).map(b => b[1])) * k);
+    B.forEach((b, i) => { const s = T[i].style, v = b[1] * k; if (nar){ s.left = gx + 10 + 'px'; s.top = Y + pos[i] + v / 2 + 'px'; } else { s.left = gx + pos[i] + v / 2 + 'px'; s.top = Y + 22 + 'px'; s.fontSize = clamp(v * .46, 15, 27) + 'px'; } });
+    let flat = 0, want = 0, hand = false; const lev = B.map(() => new Spring(0, .8, .42));
+    btn.onclick = () => { S.skip(); hand = true; want = want ? 0 : 1; press(); if (S.rm){ flat = want; } S.redraw(); }; const press = () => { btn.setAttribute('aria-pressed', !!want); say(btn, want ? '1冊ずつに もどす' : 'ならす'); }; S.reset = () => { hand = false; want = flat = 0; press(); lev.forEach(l => l.x = l.v = 0); };
+    const at = (i) => .6 + i * .22;
+    S.tick = (dt, t) => { if (!hand && t > 5.3){ if (!want){ want = 1; press(); } } flat = damp(flat, want, 3.2, dt); if (abs(flat - want) < .002) flat = want; };
+    /* 木の棚と、本の影 */
+    const bg = sheet(w, h, dpr, (c) => { c.fillStyle = C.bg; c.fillRect(0, 0, w, h); if (!nar){ c.fillStyle = 'rgba(35,31,43,.10)'; c.fillRect(gx + 10, Y + 14, L + 6, H - 14); c.fillStyle = C.wood; c.fillRect(0, Y + H, w, 17); c.fillStyle = '#8f6540'; c.fillRect(0, Y + H + 17, w, 5); c.fillStyle = 'rgba(35,31,43,.10)'; c.fillRect(0, Y + H + 22, w, 9); c.fillStyle = 'rgba(80,45,15,.18)'; const q = rng(2); for (let i = 0; i < 34; i++) c.fillRect(q() * w, Y + H + 2 + q() * 13, 40 + q() * 150, 1); } else { c.fillStyle = 'rgba(35,31,43,.12)'; c.fillRect(gx + 5, Y + 8, H, L); c.fillStyle = C.wood; c.fillRect(0, Y + L, w, 9); c.fillStyle = '#8f6540'; c.fillRect(0, Y + L + 9, w, 3); } });
+    const edge = (x, y, W2, H2, u, col, wob, t, i) => {   // 色の面。上のはしだけ、紙にしみるように、ほんの少しでこぼこ
+      g.fillStyle = col; g.beginPath(); if (!nar){ const yy = y + H2 * (1 - u); g.moveTo(x, y + H2); for (let q = 0; q <= 10; q++) g.lineTo(x + W2 * q / 10, yy + sin(q * 2.1 + i * 3 + t * 3) * wob); g.lineTo(x + W2, y + H2); } else { const xx = x + H2 * u; g.moveTo(x, y); for (let q = 0; q <= 8; q++) g.lineTo(xx + sin(q * 2.1 + i * 3 + t * 3) * wob, y + W2 * q / 8); g.lineTo(x, y + W2); } g.fill(); };
+    S.draw = (t) => {
+      g.drawImage(bg, 0, 0, w, h); const e = ease.inOutCubic(clamp(flat)), mean = RD / TOT;
+      B.forEach((b, i) => { const v = b[1] * k, u = pr(t, at(i), 1.1, ease.inOutQuad) * b[2] / b[1], uu = lerp(u, mean, e), x = nar ? gx : gx + pos[i], y = nar ? Y + pos[i] : Y, W2 = v, busy = (t > at(i) && t < at(i) + 1.1) || (flat > .01 && flat < .98 && !S.rm);
+        g.fillStyle = C.paper; nar ? g.fillRect(x, y, H, W2) : g.fillRect(x, y, W2, H);
+        edge(x, y, W2, H, uu, INK[b[3]], busy ? 2.2 : 0, t, i);
+        /* 背の丸みと、本と本の境目 */
+        const s = nar ? g.createLinearGradient(0, y, 0, y + W2) : g.createLinearGradient(x, 0, x + W2, 0); s.addColorStop(0, 'rgba(20,16,34,.34)'); s.addColorStop(.1, 'rgba(20,16,34,.05)'); s.addColorStop(.3, 'rgba(255,255,255,.20)'); s.addColorStop(.7, 'rgba(20,16,34,.02)'); s.addColorStop(1, 'rgba(20,16,34,.30)'); g.fillStyle = s; nar ? g.fillRect(x, y, H, W2) : g.fillRect(x, y, W2, H);
+        g.fillStyle = 'rgba(35,31,43,.5)'; nar ? g.fillRect(x, y + W2 - .5, H, 1) : g.fillRect(x + W2 - .5, y, 1, H);
+        /* 題は、色の上では白、紙の上では黒。1字の中で切りかわる */
+        T[i].style.setProperty('--c', nar ? `${(uu * H - 10).toFixed(1)}px` : `${(H * (1 - uu) - 22).toFixed(1)}px`); });
+      const a = e * sm(.9, 1, e); show(lv, a); if (a){ g.globalAlpha = a; g.fillStyle = C.ink; if (nar){ const x = gx + H * mean; g.fillRect(x - 1, Y - 12, 2, L + 12); } else { const y = Y + H * (1 - mean); g.fillRect(gx - 14, y - 1, L + 26, 2); } g.globalAlpha = 1; }
+      show(h3[0], 1); show(h3[1], hand ? 1 : pr(t, 6.4, .4)); show(btn, pr(t, 3.6, .3));
+    };
+    if (nar){ lv.style.left = gx + H * RD / TOT + 'px'; } else { lv.style.left = gx + L + 16 + 'px'; lv.style.top = Y + H * (1 - RD / TOT) + 'px'; btn.style.top = '52px'; }
+  }) };
+
+Object.assign(IT.books, {
+  desc:'白い背の本が12冊、棚に並んでいます。左から順に、読んだ所まで色がしみ上がり、いちばん上まで染まるのは、いちばん薄い1冊だけです。背の厚さがページ数、色の高さが読んだ割合なので、色の広さが、そのまま読んだページ数になります。少しおいて、でこぼこの色が水のようにならされ、棚全体で同じ高さにそろって「37%」の線が引かれます。ボタンで、1冊ずつの姿ともう一度くらべられます。学習の進み具合・工事の進み・貯金の目標など、「大きさのちがう物を合わせて、全部でどのくらいか」を伝えたい画面に向きます。',
+  recipe:[['面積の決まり', '背の厚さ＝ページ数×約0.2px、色の高さ＝294px×読んだ割合。色の面積の合計が、読んだ1480ページ分'], ['数（架空）', '12冊・4000ページ。読んだのは1480ページ＝37%'], ['しみる時間', '0.6秒から0.22秒おきに1冊ずつ。1冊1.1秒。動いている間だけ、上のはしを2pxゆらす'], ['ならす', '5.3秒から約1.2秒で、どの本も37%の高さへ。色の面積の合計は変わらない'], ['題の字', '紙の上では黒、色の上では白。1字の途中でも、境目で切りかわる'], ['文字の比', '題47px、「37」52px、背の字15〜27px（背の厚さに合わせる）、説明13px'], ['色', '地 #e6e4ea、棚 #b98a5e、インク 藍 #23508f・緑 #1f6f5c・れんが #bb4630・赤紫 #7a3a5e']],
+  reduce:'ならし終わって「37%」の線が出た1枚で止めます。ボタンでは、動かずに切りかわります。',
+  prompt:`買った本と、本当に読んだ量をくらべる、本棚の画面を作ってください。題は「買ったのは、十二冊。読んだのは、三割七分。」です。
+
+・数（架空）：12冊のページ数と、読んだページ数。合計4000ページのうち、読んだのは1480ページ（37%）。画面に「架空の本棚です」と書く。
+・画面：うすい藤色がかった灰色 #e6e4ea の地。左上に題を明朝47pxで2行。下に木の棚を横いっぱいに通し、白い背の本を12冊、すきまなく並べる。
+・本の背：高さは全部同じ（294px）。厚さはページ数に比例させる。題を縦書きの明朝で入れ、字の大きさは厚さに合わせる。
+・読んだ所までの色は「背の高さ × 読んだページ ÷ その本のページ」。こうすると、色の広さが読んだページ数と同じ割合になる。インクは、藍・緑・れんが・赤紫の4色。
+・題の字は、色のしみた所だけ白、紙の所は黒にする。
+・動きの順番：
+ 1) 0.6秒から0.22秒おきに、左の本から順に、下から色がしみ上がる（1冊1.1秒）。動いている間は、上のはしを少しだけ波うたせる。
+ 2) 全部しみたら1秒ほど止めて、1冊ずつのちがいを見せる。
+ 3) 5.3秒から、色の高さが水のようにならされ、全部の本で37%にそろう。色の広さの合計は変えない。
+ 4) そろった高さに細い線を引き、右に「37%」と大きく書く。題の2行目も出す。
+・右上に「ならす」のボタン。もう一度押すと、1冊ずつの高さにもどる。
+・スマホ：本を横にたおして、上から下へ積む。色は左から右へのびる。ボタンは下に横いっぱい。
+・動きを減らす設定では、ならし終わった1枚を出す。
+・入れない物：本ごとのパーセントの数字の列、星の評価、本が落ちてくる動き。`,
+  code:`const w = book.pages * scale;                 // 背の厚さ＝ページ数
+const own = book.read / book.pages;           // その本の、読んだ割合
+const all = totalRead / totalPages;           // 棚全体の割合（0.37）
+const u = lerp(own, all, level);              // level：0＝1冊ずつ、1＝ならした高さ
+g.fillRect(x, shelfY - H * u, w, H * u);      // 面積 w × H × u の合計は、いつも同じ
+title.style.setProperty('--c', H * (1 - u) + 'px');   // 字の色が変わる高さ` });
+NOTE.books = { verify:'本の題・ページ数・読んだ量は、すべて架空です。ならす前と後で、色の面積の合計が同じになることを計算で確かめました。' };
 
 const pick = (...k) => k.filter(x => IT[x]).map(x => IT[x]);
 TABS.push({ id:'data', label:'数字を見せる', icon:'▥',
