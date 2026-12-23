@@ -202,6 +202,7 @@
 /* 1 骨組み */
 .mx-x-event-radio{ --mg:44px; }
 .mx-x-event-radio header{ display:flex; justify-content:space-between; gap:12px; margin:20px var(--mg) 0; padding:4px 6px; }
+.mx-x-event-radio:not(.has-type) header{ flex-wrap:wrap; }   /* せまい幅で、名前と日が重ならない */
 .mx-x-event-radio .na b{ margin-left:1em; }
 .mx-x-event-radio .butai{ position:relative; }
 .mx-x-event-radio h3{ margin:18px var(--mg) 0; }
