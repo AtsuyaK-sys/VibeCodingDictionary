@@ -1,1 +1,120 @@
-/* 実践例集 — 読み物と資料（mx-x-read- 接頭辞） */
+/* 実践例集 — 読み物と資料（mx-x-read- 接頭辞）。段階の名前のクラス（.has-frame … .has-done）ごとに、上へ積む */
+
+/* ========== ぎょうざ ==========
+   --R 皿の半径、--rn まん中の白い所の半径 は、JS が幅から計算して入れる */
+/* 1 骨組み */
+.mx-x-read-gyoza{ min-height:calc(var(--R) * 2 + 112px); padding:0 0 20px; }
+.mx-x-read-gyoza header{ position:absolute; left:20px; top:14px; padding:4px 10px; }
+.mx-x-read-gyoza .nin{ position:absolute; right:20px; top:20px; padding:6px 8px; }
+.mx-x-read-gyoza .nin legend{ float:left; width:100%; }
+.mx-x-read-gyoza .nin div{ clear:both; display:flex; gap:4px; }
+.mx-x-read-gyoza .nin label{ position:relative; cursor:pointer; }
+.mx-x-read-gyoza .nin input{ position:absolute; left:4px; top:4px; width:12px; height:12px; margin:0; }
+.mx-x-read-gyoza .nin span{ display:grid; place-items:center; width:48px; height:46px; border:1px solid #aaa; }
+.mx-x-read-gyoza .sara{ position:absolute; left:calc(50% - var(--R)); top:72px; width:calc(var(--R) * 2); height:calc(var(--R) * 2); }
+.mx-x-read-gyoza .e{ position:absolute; inset:0; border-radius:50%; }
+.mx-x-read-gyoza .e::after{ right:50% !important; transform:translateX(50%); bottom:90px !important; }
+.mx-x-read-gyoza .e svg{ display:block; width:100%; height:100%; overflow:visible; }
+.mx-x-read-gyoza .ko{ position:absolute; right:0; top:30px; }
+.mx-x-read-gyoza .jun li{ position:absolute; width:76px; height:60px; margin:-30px 0 0 -38px; }
+.mx-x-read-gyoza .jun button{ width:100%; height:100%; display:grid; place-content:center; justify-items:center; padding:0; border:1px solid #999; background:#fff; color:inherit; cursor:pointer; }
+.mx-x-read-gyoza .naka{ position:absolute; left:50%; top:calc(72px + var(--R)); width:370px; transform:translate(-50%, -50%); display:grid; justify-items:center; gap:8px; padding:8px; text-align:center; }
+.mx-x-read-gyoza .naka:focus{ outline:none !important; }
+.mx-x-read-gyoza .naka p{ text-wrap:balance; }
+.mx-x-read-gyoza .p{ display:grid; justify-items:center; gap:8px; width:100%; }
+.mx-x-read-gyoza .p1 ul{ width:100%; text-align:left; }
+.mx-x-read-gyoza .p1{ gap:2px; }
+.mx-x-read-gyoza .p1 label{ display:grid; grid-template-columns:auto minmax(0, 1fr) auto; align-items:center; gap:10px; min-height:31px; cursor:pointer; }
+.mx-x-read-gyoza .p1 input{ width:20px; height:20px; margin:0; }
+.mx-x-read-gyoza .hida{ width:250px; min-height:150px; }
+.mx-x-read-gyoza .toki{ display:grid; justify-items:center; gap:6px; }
+.mx-x-read-gyoza .naka button{ min-height:44px; padding:4px 18px; cursor:pointer; }
+.mx-x-read-gyoza footer{ position:absolute; left:20px; right:20px; bottom:16px; display:flex; justify-content:space-between; align-items:end; padding:4px; pointer-events:none; }
+.mx-x-read-gyoza footer p{ width:184px; }
+.mx-x-read-gyoza footer p + p{ text-align:right; }
+
+/* 2 文字 */
+.mx-x-read-gyoza.has-type{ font-size:15px; line-height:1.7; }
+.mx-x-read-gyoza.has-type :is(h3, h5, .ko, .jun b, .ji){ font-family:"Shippori Mincho B1", "Yu Mincho", "Hiragino Mincho ProN", serif; font-weight:800; }
+.mx-x-read-gyoza.has-type h3{ font-size:88px; line-height:1; letter-spacing:-.03em; }
+.mx-x-read-gyoza.has-type legend{ font-size:13px; font-weight:700; }
+.mx-x-read-gyoza.has-type .nin span{ font-size:17px; font-weight:700; }
+.mx-x-read-gyoza.has-type .ko{ font-size:54px; line-height:1; font-variant-numeric:tabular-nums; }
+.mx-x-read-gyoza.has-type .ko span{ font-size:22px; }
+.mx-x-read-gyoza.has-type .jun b{ font-size:23px; line-height:1.15; }
+.mx-x-read-gyoza.has-type .jun small{ font-size:13px; line-height:1; }
+.mx-x-read-gyoza.has-type h5{ font-size:38px; line-height:1.1; }
+.mx-x-read-gyoza.has-type .p1 h5{ font-size:27px; }
+.mx-x-read-gyoza.has-type .p0 h5{ font-size:42px; line-height:1.25; }
+.mx-x-read-gyoza.has-type .p1 label{ font-size:16px; }
+.mx-x-read-gyoza.has-type .p1 output{ font-size:18px; font-weight:700; font-variant-numeric:tabular-nums; }
+.mx-x-read-gyoza.has-type .ji{ font-size:84px; line-height:1; font-variant-numeric:tabular-nums; }
+.mx-x-read-gyoza.has-type .naka button{ font-size:17px; font-weight:700; }
+.mx-x-read-gyoza.has-type .naka .mou{ font-size:14px; }
+.mx-x-read-gyoza.has-type footer{ font-size:12.5px; line-height:1.6; }
+
+/* 3 色 */
+.mx-x-read-gyoza.has-color{ --kona:#f3ecdd; --shoyu:#4a2212; --negi:#3f7a1f; background:var(--kona); color:#2e160b; }
+.mx-x-read-gyoza.has-color .e{ --pic:var(--shoyu); }
+.mx-x-read-gyoza.has-color .naka::before{ content:""; position:absolute; z-index:-1; left:50%; top:50%; width:calc(var(--rn) * 2 - 16px); aspect-ratio:1; transform:translate(-50%, -50%); border-radius:50%; background:#fffdf8; }
+.mx-x-read-gyoza.has-color .jun button{ border:0; border-radius:14px; background:none; color:#fdf3df; }
+.mx-x-read-gyoza.has-color .jun [aria-current]{ background:var(--negi); color:#fff; }
+.mx-x-read-gyoza.has-color .p1 li + li{ border-top:1px solid #dccfb8; }
+.mx-x-read-gyoza.has-color input{ accent-color:var(--negi); }
+.mx-x-read-gyoza.has-color .nin span{ border:2px solid var(--shoyu); background:#fffdf8; }
+.mx-x-read-gyoza.has-color .nin input{ opacity:0; }
+.mx-x-read-gyoza.has-color .nin :checked + span{ background:var(--shoyu); color:#fff; }
+.mx-x-read-gyoza.has-color .naka button{ border:2px solid var(--negi); border-radius:0; background:var(--negi); color:#fff; }
+.mx-x-read-gyoza.has-color .naka :is(.mou, .hakaru){ background:none; border-color:var(--shoyu); color:var(--shoyu); }
+
+/* 4 絵 */
+.mx-x-read-gyoza .hachi{ fill:#fffdf8; }
+.mx-x-read-gyoza .fuchi{ fill:none; stroke:#8fc24f; stroke-width:9; }
+.mx-x-read-gyoza .futa{ opacity:0; transition:opacity .4s; }
+.mx-x-read-gyoza .mushi .futa{ opacity:1; }
+.mx-x-read-gyoza .futa circle{ fill:rgb(255 255 255 / .3); stroke:#fff; stroke-width:2; }
+.mx-x-read-gyoza .futa path{ fill:none; stroke:#fff; stroke-width:7; stroke-linecap:round; opacity:.85; }
+.mx-x-read-gyoza :is(.wa, .hida) path{ stroke:#6b3b1a; stroke-width:1.2; stroke-linejoin:round; }
+.mx-x-read-gyoza .k1{ fill:#fbf3df; }
+.mx-x-read-gyoza .k3{ fill:#d3ab6c; stroke:none !important; opacity:.75; }
+.mx-x-read-gyoza .k4{ fill:none; }
+.mx-x-read-gyoza .k5 path{ stroke:#7a3d0e; }
+.mx-x-read-gyoza .k5 ellipse{ fill:#7d3c0c; opacity:.2; }
+.mx-x-read-gyoza .hida path{ stroke-width:1.8; }
+.mx-x-read-gyoza .an ellipse{ fill:#c98d72; }
+.mx-x-read-gyoza .ne{ fill:#4d8a26; }
+.mx-x-read-gyoza .nk{ fill:#dbe3b0; }
+
+/* 6 仕上げ */
+.mx-x-read-gyoza .err{ padding:6px 10px; border:2px solid #a3200d; background:#fff; color:#a3200d; font-size:13px; font-weight:700; line-height:1.5; text-align:left; }
+
+/* せまい幅：題と人数 → 大皿 → いまの手順 の縦1列 */
+@container (max-width:599px){
+  .mx-x-read-gyoza{ padding:0 0 12px; }
+  .mx-x-read-gyoza :is(header, .nin, .sara, .naka, footer){ position:relative; inset:auto; }
+  .mx-x-read-gyoza header{ padding:12px 8px 0; }
+  .mx-x-read-gyoza .nin{ margin:0 8px; padding:4px 0; }
+  .mx-x-read-gyoza .nin div{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); }
+  .mx-x-read-gyoza .nin span{ width:auto; }
+  .mx-x-read-gyoza .sara{ margin:8px auto 0; }
+  .mx-x-read-gyoza .e::after{ bottom:70px !important; }
+  .mx-x-read-gyoza .ko{ right:0; left:0; top:calc(50% - 21px); text-align:center; }
+  .mx-x-read-gyoza .jun li{ width:48px; height:44px; margin:-22px 0 0 -24px; }
+  .mx-x-read-gyoza .naka{ width:auto; margin:10px 8px 0; transform:none; padding:14px 10px 16px; }
+  .mx-x-read-gyoza .p1 label{ min-height:44px; }
+  .mx-x-read-gyoza .naka .tsugi{ width:100%; min-height:52px; }
+  .mx-x-read-gyoza footer{ width:auto; margin:10px 8px 0; display:block; }
+  .mx-x-read-gyoza footer p, .mx-x-read-gyoza footer p + p{ width:auto; text-align:left; }
+  .mx-x-read-gyoza.has-type h3{ font-size:min(58px, 20cqw); white-space:nowrap; }
+  .mx-x-read-gyoza.has-type .ko{ font-size:min(42px, 14cqw); }
+  .mx-x-read-gyoza.has-type .ko span{ font-size:min(16px, 5cqw); }
+  .mx-x-read-gyoza.has-type .jun b{ font-size:16px; }
+  .mx-x-read-gyoza.has-type .jun small{ font-size:11px; }
+  .mx-x-read-gyoza.has-type h5, .mx-x-read-gyoza.has-type .p0 h5{ font-size:31px; }
+  .mx-x-read-gyoza .futa path{ stroke-width:3; }
+  .mx-x-read-gyoza.has-color .naka{ background:#fffdf8; }
+  .mx-x-read-gyoza.has-color .naka::before{ display:none; }
+  .mx-x-read-gyoza.has-color .jun button{ border-radius:10px; }
+  .mx-x-read-gyoza .fuchi{ stroke-width:5; }
+  .mx-x-read-gyoza .wa path{ stroke-width:.7; }
+}
