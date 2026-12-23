@@ -489,6 +489,213 @@ nuru();
 <\/script>`,
 });
 
+/* ---------- 給食アンケート ---------- 大きな1文が、そのまま操作。言葉を替えると、312人が動いて、その文が本当かを示す */
+const GA = ['全校', '低学年', '中学年', '高学年'], KY = ['揚げパン', 'カレー', 'からあげ', 'フルーツポンチ', 'ソフト麺'];
+const HYO = [[17, 54, 16, 10, 5], [30, 33, 28, 6, 9], [47, 18, 21, 4, 14]];   // 低・中・高学年が、それぞれえらんだ人数
+const II = [{ t:'いちばん多くの人' }, { t:'半分をこえる人', r:.5, na:'半分' }, { t:'3割をこえる人', r:.3, na:'3割' }, { t:'1割より少ない人', r:.1, na:'1割' }, { t:'' }];
+const HITO = HYO.flatMap((g, gi) => g.flatMap((n, f) => Array.from({ length:n }, (_, k) => ({ g:gi, f, k }))));   // 1人＝1つ
+const GIRO = ['#0f8a4b', '#f07f00', '#1b3f95'], WARI = 1.2;   // 学年の色、動く秒数
+const kazu = (g, f) => g ? HYO[g - 1][f] : HYO.reduce((a, r) => a + r[f], 0), zen = (g) => KY.reduce((a, _, f) => a + kazu(g, f), 0);
+const ankHTML = `
+  <form novalidate>
+    <header data-box><h3>給食アンケートから、1文つくる</h3><p class="moto">みさき台小学校　312人が、5つから1つずつ</p></header>
+    <p class="bun" data-box>
+      <span class="ku"><label class="w g"><select aria-label="だれの">${GA.map((t, i) => `<option value="${i}">${t}</option>`).join('')}</select><output aria-hidden="true"></output></label>の</span><span class="ku"><label class="w i"><select aria-label="どのくらいの人が">${II.map((t, i) => `<option value="${i}">${t.t || '人数で言う'}</option>`).join('')}</select><output aria-hidden="true"></output></label>が、</span><span class="ku"><label class="w f"><select aria-label="何を">${KY.map((t, i) => `<option value="${i}">${t}</option>`).join('')}</select><output aria-hidden="true"></output></label>を</span><span class="ku">えらんだ。</span></p>
+    <div class="han"><div class="pen" data-pic="印" aria-hidden="true"><svg viewBox="0 0 60 60" width="60" height="60"><path class="maru" d="M31 9C15 8 8 20 9 32C10 45 22 52 34 50C47 48 53 37 50 25C47 13 35 7 24 11"/><path class="maru" d="M31 19C22 19 18 25 19 32C20 39 26 42 33 40C40 38 42 32 40 26C38 21 34 19 29 20"/><path class="nami" d="M6 32Q11 20 17 31T29 31T41 31T54 28"/></svg></div><p><output></output></p></div>
+    <div class="yama"><div class="e" data-pic="312人"><canvas aria-hidden="true"></canvas></div><div class="fu">${KY.map((t) => `<p><b>${t}</b><output></output></p>`).join('')}</div><div class="sen" aria-hidden="true"><output></output></div></div>
+    <div class="kime" data-box><p class="rei"><span><i class="g1" data-pic="丸"></i>低学年</span><span><i class="g2" data-pic="四角"></i>中学年</span><span><i class="g3" data-pic="三角"></i>高学年</span><span>輪郭だけ＝文に入らない人</span></p><div class="osu"><button type="submit" class="go">この1文に決める</button><p class="err" hidden><output></output></p></div></div>
+    <div class="ato" hidden tabindex="-1"><p class="ok">この1文を、だよりにのせます。</p><blockquote></blockquote><p class="chu"></p><button type="button" class="back">文を直す</button></div>
+  </form>
+  <footer data-box><p>学校も人数も、架空です。1人を1つの形で、312人をぜんぶ描いています。</p></footer>`;
+
+function anketo(S){
+  font('BIZ+UDPGothic:wght@400;700');
+  const { $, $$, w, nar, data } = S, D = data.k ? data : Object.assign(data, { k:1, g:0, i:1, f:1, sent:false });
+  const W = nar ? w - 20 : floor(w * .47) - 20, cw = W / 5, YOKO = nar ? 5 : 7, P0 = nar ? W / 33 : min(cw / 7.7, 11.500);   // P0＝1人の間かく。スマホは横向きの帯、縦に5人
+  const UE = nar ? 0 : 23.500 * P0, OBI = 50, SITA = nar ? 0 : 11.400 * P0, GY = 5 * P0 + 34, UM = nar ? 20 : 0, H = nar ? UM + GY * 5 - 8 : UE + OBI + SITA;
+  const cv = $('canvas'), cx = cv.getContext('2d'), DPR = min(2, window.devicePixelRatio || 1), SE = $$('select'), LA = $$('.w output'), FU = $$('.fu p'), sen = $('.sen');
+  cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px'; $('.yama').style.height = H + 'px'; $('.yama').style.width = W + 'px';
+  const narabi = () => KY.map((_, f) => f).sort((a, b) => kazu(D.g, b) - kazu(D.g, a) || a - b);
+  // 1人ずつの行き先。文に入る人は線の上（スマホは左）、入らない人は線の下（スマホは右）
+  function saki(){
+    const jun = narabi(), nIn = [0, 0, 0, 0, 0], nOut = [0, 0, 0, 0, 0];
+    return HITO.map((h) => { const c = jun.indexOf(h.f), uchi = !D.g || h.g === D.g - 1, n = uchi ? nIn[h.f]++ : nOut[h.f]++, a = n % YOKO, b = floor(n / YOKO);
+      if (nar) return { x:(b + .5 + (uchi ? 0 : Math.ceil(kazu(D.g, h.f) / 5) + .8)) * P0, y:UM + c * GY + 24 + (a + .5) * P0, u:uchi ? 1 : 0 };
+      const x0 = c * cw + (cw - YOKO * P0) / 2; return { x:x0 + (a + .5) * P0, y:uchi ? UE - (b + .5) * P0 - 2 : UE + OBI + (b + .5) * P0 + 2, u:uchi ? 1 : 0 }; });
+  }
+  let now = saki();
+  function kaku(L){
+    cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.clearRect(0, 0, W, H); const r = P0 * .41;
+    L.forEach((p, i) => { const g = HITO[i].g; cx.beginPath();
+      if (g === 0) cx.arc(p.x, p.y, r, 0, PI * 2); else if (g === 1) cx.rect(p.x - r * .9, p.y - r * .9, r * 1.8, r * 1.8); else { cx.moveTo(p.x, p.y - r * 1.05); cx.lineTo(p.x + r * 1.1, p.y + r * .9); cx.lineTo(p.x - r * 1.1, p.y + r * .9); cx.closePath(); }
+      if (p.u > .5){ cx.fillStyle = GIRO[g]; cx.fill(); } else { cx.strokeStyle = '#9aa3ad'; cx.lineWidth = nar ? .8 : 1.1; cx.stroke(); } });
+  }
+  /* その文は、本当か */
+  function miru(){
+    const c = kazu(D.g, D.f), n = zen(D.g), wa = c / n, o = II[D.i], jun = narabi(), top = jun[0], pc = `${GA[D.g]}${n}人のうち${c}人（${(wa * 100).toFixed(1)}%）。`;
+    if (D.i === 0) return top === D.f ? [true, '言えます。', pc + '5つの中で、いちばん多い数です。'] : [false, 'ちがいます。', `いちばん多いのは、${KY[top]}の${kazu(D.g, top)}人。${KY[D.f]}は、${c}人です。`];
+    if (D.i === 4) return [true, '言えます。', pc + '人数を、そのまま言っています。'];
+    if (D.i === 3) return wa < o.r ? [true, '言えます。', pc + '1割より、少ない数です。'] : [false, 'ちがいます。', pc + '1割より、多い数です。'];
+    return wa > o.r ? [true, '言えます。', pc + `${o.na}を、こえています。`] : [false, '言いすぎです。', pc + `${o.na}には、とどきません。`];
+  }
+  const kotoba = () => [GA[D.g], II[D.i].t || kazu(D.g, D.f) + '人', KY[D.f]], bun = () => { const [a, b, c] = kotoba(); return `${a}の${b}が、${c}をえらんだ。`; };
+  function paint(){
+    [D.g, D.i, D.f].forEach((v, i) => { SE[i].value = v; SE[i].disabled = D.sent; }); kotoba().forEach((t, i) => { LA[i].textContent = t; });
+    const [ok, t, m] = miru(), jun = narabi(), o = II[D.i], n = zen(D.g); S.root.dataset.ok = ok ? '1' : '0'; S.root.dataset.g = D.g;
+    $('.han output').innerHTML = `<b>${t}</b>${m.split('。').filter(Boolean).map((x) => `<span>${x}。</span>`).join('')}`;
+    FU.forEach((p, f) => { const c = jun.indexOf(f); p.style.transform = nar ? `translate(0,${N(UM + c * GY)}px)` : `translate(${N(c * cw)}px,${N(UE)}px)`; p.style.width = (nar ? W : cw) + 'px'; p.classList.toggle('on', f === D.f); p.querySelector('output').textContent = kazu(D.g, f) + '人'; });
+    sen.hidden = !o.r; if (o.r){ const q = n * o.r / YOKO * P0; sen.style.transform = nar ? `translateX(${N(q)}px)` : /* 札は、線の左右のあいている方へ */ `translateY(${N(UE - q - 2)}px)`; sen.firstChild.textContent = `${o.na}の線`; sen.classList.toggle('hidari', nar && q > W / 2); }
+    $('.kime').hidden = D.sent; $('.ato').hidden = !D.sent;
+  }
+  /* 動き：外れた人が線の下へ歩いて出て、残った人がすき間をつめ、山が多い順に入れかわる */
+  let stop = null;
+  function ugoku(){
+    if (stop) stop(); const a = now, b = saki(); if (!S.has('move') || S.still){ now = b; kaku(b); return; }
+    stop = S.tween(WARI + .5, (k) => { const t = k * (WARI + .5); now = b.map((q, i) => { const p = a[i], deru = p.u !== q.u, d = (deru ? 0 : .32) + (HITO[i].k % 9) * .022, u = clamp((t - d) / (WARI - .3)), e = ease.inOutCubic(u), hop = sin(u * PI) * (abs(q.x - p.x) > 2 ? 6 : 0);
+      return { x:p.x + (q.x - p.x) * e, y:p.y + (q.y - p.y) * e - hop, u:p.u + (q.u - p.u) * clamp(u * 2) }; }); kaku(now); if (k >= 1){ now = b; stop = null; } }, ease.linear);
+  }
+  const kaeru = (o) => { Object.assign(D, o); $('.err').hidden = true; paint(); ugoku(); const [, t, m] = miru(); S.say(bun() + t + m); };
+  SE.forEach((s, i) => S.on(s, 'change', () => kaeru({ [['g', 'i', 'f'][i]]:+s.value })));
+  const check = () => { const [ok, , m] = miru(); $('.err').hidden = ok; if (!ok) $('.err output').textContent = `この文は、のせられません。${m}学年か、言い方をかえてください。`; return ok; };
+  const okuru = () => { D.sent = true; $('blockquote').textContent = bun(); $('.chu').textContent = `${GA[D.g]}${zen(D.g)}人のうち${kazu(D.g, D.f)}人。5つから1つをえらぶアンケート。`; paint(); };
+  S.on('form', 'submit', (e) => { e.preventDefault(); if (!S.has('done')){ VD.toast('決めた後の画面は、段階6で足します'); return; } if (!check()) return; okuru(); $('.ato').focus({ preventScroll:true }); topOf(S, '.ato'); });
+  S.on('.back', 'click', () => { D.sent = false; paint(); $('.go').focus({ preventScroll:true }); });
+  const reset = () => { if (stop) stop(); stop = null; Object.assign(D, { g:0, i:1, f:1, sent:false }); $('.err').hidden = true; paint(); now = saki(); kaku(now); };
+  S.reset = reset; S.play = () => { reset(); kaeru({ g:1 }); }; S.kou = () => { reset(); kaeru({ g:3, i:0, f:0 }); }; S.check = () => { reset(); check(); }; S.rec = () => { reset(); kaeru({ g:1 }); if (stop) stop(); stop = null; now = saki(); kaku(now); okuru(); };
+  S.onStep(() => { if (stop) stop(); stop = null; $('.err').hidden = true; if (D.sent && !S.has('done')) D.sent = false; paint(); now = saki(); kaku(now); });
+  paint(); kaku(now);
+}
+const A_NERAI = '[[アンケートの結果]]を伝える大きな1文を、そのまま操作にします。「[[低学年]]の、[[半分をこえる人]]が、[[カレー]]をえらんだ。」の、下線の言葉を替えると、下の人数が動き、その文が本当に言えるかどうかを返します。';
+const A_NAKA = [
+  ['上', '「給食アンケートから、1文つくる」、右に「[[みさき台小学校　312人が、5つから1つずつ]]」'],
+  ['文', '「［だれ］の［どのくらいの人］が、［何］をえらんだ。」はじめは「全校の半分をこえる人が、カレーをえらんだ。」（言いすぎの文）'],
+  ['だれ', '全校・低学年・中学年・高学年'],
+  ['どのくらいの人', 'いちばん多くの人・半分をこえる人・3割をこえる人・1割より少ない人・いまの人数（例「54人」。いつでも本当になる）'],
+  ['えらんだ人数（低・中・高学年）', ['[[揚げパン　17・30・47人]]', '[[カレー　54・33・18人]]', '[[からあげ　16・28・21人]]', '[[フルーツポンチ　10・6・4人]]', '[[ソフト麺　5・9・14人]]']],
+  ['判定', '「言えます。」「言いすぎです。」「ちがいます。」と、理由「全校312人のうち105人（33.7%）。半分には、とどきません。」'],
+  ['山', '7人ずつ積んだ山を、横に5つ。多い順。山の根もとに名前と人数。文に入らない人は、根もとの下に'],
+  ['置き方', '左に、文・判定・ボタン「この1文に決める」・形の見本。右の半分に、山。1画面で全部見える高さ'],
+  ['いちばん下', '「学校も人数も、架空です。1人を1つの形で、312人をぜんぶ描いています。」'],
+  ['スマホ', '文は4行。山は横にたおし、縦5人ずつの帯を5段。文に入らない人は、右に'],
+];
+const A_MOJI = [
+  ['文', 'BIZ UDPGothic 太字、画面の幅の5%で60pxまで（スマホ29px）。4行に分ける。替えられる言葉は、6pxの下線（スマホ4px）と小さな▼'],
+  ['判定', '太字26px（スマホ20px）。理由は16px（スマホ14px）'],
+  ['山の人数', '太字20px（スマホ15px）。名前は12.5px（スマホ14px）'],
+  ['主ボタン', '太字20px'],
+];
+const A_IRO = [
+  ['地と文字', '白 #ffffff と、ほぼ黒 #1a1d21'],
+  ['低学年・中学年・高学年', '緑 #0f8a4b、橙 #f07f00、紺 #1b3f95。文の中の学年の言葉も同じ色（橙の字だけ濃い #c25f00）'],
+  ['赤ペン', '#d3122a。判定と、くらべる線だけ'],
+];
+const A_E = [
+  ['1人', '低学年は丸、中学年は四角、高学年は三角。間かくは11.5pxまで（スマホは幅の33分の1）'],
+  ['文に入らない人', '同じ形の、灰色 #9aa3ad の輪郭だけ'],
+  ['くらべる線', '赤い点線。いまの人数の半分・3割・1割の高さに1本'],
+  ['赤ペンの印', '言える時は二重丸。言えない時は波線で、言い方の下にも同じ波線'],
+];
+const A_UGOKI = [
+  ['出る人', '先に動く。線の下へ出ながら、輪郭だけになる'],
+  ['残る人', '0.32秒おくれて、すき間をつめる。山ごと、多い順に入れかわる'],
+  ['1人の動き', '1.2秒まで。0.022秒ずつずらし、横へ動く人は6pxだけはねる'],
+  ['名前と線', '名前は0.9秒、線は0.7秒で、新しい場所へ'],
+  ['二重丸', '人が止まるころ、外、内の順に、0.5秒ずつで書く'],
+];
+const A_SIAGE = [
+  ['言えない文で決めた時', '「この文は、のせられません。全校312人のうち105人（33.7%）。半分には、とどきません。学年か、言い方をかえてください。」'],
+  ['決めた後', '黒い地に「この1文を、だよりにのせます。」、作った1文、「低学年102人のうち54人。5つから1つをえらぶアンケート。」、ボタン「文を直す」'],
+  ['決めた後の文', '▼を消し、替えられなくする'],
+  ['キー操作', '下線の言葉は、本物の選択欄。Tab で移り、矢印で替える'],
+];
+IT.anketo = XS.item({
+  cls:'mx-x-data-anketo', name:'給食アンケート：1文の言葉を替えると、312人が動いて、本当に言えるかが分かる', en:'One True Sentence',
+  head:['給食アンケートの1文', '学年と言い方をえらび、本当に言える1文を決める'],
+  kata:['伝えたい[[1文]]を、画面でいちばん大きく置く。その中の[[言葉]]を、そのまま選択欄にする。', '[[答えた人]]を1人1つの形で全部描く。しぼっても消さず、文に入らない人は線の外へ出す。', '[[言い方]]ごとに決まりを1つ持つ。その決まりの線を山に引き、こえたかを目で見せる。', '言えない文は、[[理由の数]]をそえて返す。いつでも本当になる[[言い方]]も1つ用意する。'],
+  tags:['アンケート', '割合', '文', 'しぼりこみ'],
+  desc:'小学校の給食アンケートから、だよりにのせる1文を作る画面です。大きな文の、下線の言葉が選択欄になっています。はじめの「全校の半分をこえる人が、カレーをえらんだ。」には、赤ペンの波線と「言いすぎです」。「低学年」に替えると、ほかの学年の人が線の下へ出て、残った人の山が半分の線をこえ、二重丸が付きます。本当に言える文だけを、決められます。',
+  html:ankHTML, build:anketo,
+  steps:[
+    { id:'frame', now:'グラフの前に、言いたい1文を置いた。その言葉が操作になる。', facts:A_NAKA,
+      ask:A_NERAI + '左に文と判定、右に[[312人]]の山を置いて、言葉を替えたとたんに、証拠の山が動くのが見えるようにします。まず骨組みだけを作ってください。山は名前を書いた四角、ほかは線と14pxの文字です。判定の計算は、もう動かします。',
+      mine:'1文＝会議やお知らせで、本当に言いたい事。だれの・どのくらい・何を、の3か所を替える。',
+      uses:[['dataviz/choose', '結論タイトル', 'グラフの題名を「結果」にせず、言いたい結論の文にしました。それを操作にまで広げています。', '.bun'],
+        ['ui-components/input', 'セレクト（プルダウン）', '下線の言葉は、本物の選択欄を重ねた物。キーでも、スマホの選ぶ画面でも使えます。', '.w']] },
+    { id:'type', now:'文が画面の主役。ほかの文字は、その半分より小さく。', facts:A_MOJI,
+      ask:'先生が、[[だよりの見出し]]を書いているような画面にします。1文だけを、とても大きな太い字で置き、ほかの文字はずっと小さくします。替えられる言葉には、太い下線と小さな▼を付け、押せると分かるようにしてください。書体は、子どもの配布物でも読みまちがえにくい BIZ UDPGothic の1つだけ。強さの差は、大きさと太さだけで付けます。',
+      mine:'大きい字＝読む人に残したい1文。スマホでは、言葉のまとまりごとに行を分ける。',
+      uses:[['color-typography/jpfont', 'BIZ UDPGothic', '形の似た字を見分けやすい書体です。題名から数まで、1つで通しました。', '.bun']] },
+    { id:'color', now:'学年の3色と、赤ペン。色ごとに、役目は1つだけ。', facts:A_IRO,
+      ask:'白い紙に、[[3色の学年]]と先生の赤ペンだけがある画面にします。緑・橙・紺は学年を表す時だけ、赤は「言えるか、言えないか」を知らせる時だけに使います。文の中の[[学年]]の言葉も、同じ色に替えてください。文字と主ボタンは、ほぼ黒。いま文に出ている食べ物は、山の根もとの名前を、黒い地に白い字にして示します。',
+      mine:'分ける色は、3つまで。直しの赤と、似た色を使わない。',
+      uses:[['dataviz/rules', '色は「役割」で選ぶ', '学年の色と、判定の赤を分けました。1つの色に、2つの意味を持たせていません。', '.w.g']] },
+    { id:'art', now:'棒の代わりに、312人をぜんぶ描いた。1人が1つの形。', facts:A_E,
+      ask:'割合の向こうに、[[1人ずつの子ども]]がいると感じられる絵にします。棒グラフにせず、312人を1人1つの形で全部描いてください。学年は色だけでなく、丸・四角・三角でも分けます。くらべる所には、赤い点線を1本引き、山がこえたかどうかを見せます。判定には赤ペンの印を付けます。言えない時は、文の中のまちがっている言葉の下に、波線を引いてください。',
+      mine:'数が多い時（千人をこえる時）は、1つを10人にして、そう書く。',
+      uses:[['dataviz/choose', '実数と割合', '割合だけでは、何人の話かが消えます。人数を形で、割合を線で、いっしょに見せました。', '.yama']] },
+    { id:'move', now:'外れた人が線の下へ出て、残った人がすき間をつめる。', facts:A_UGOKI, at:'.bun', show:(S) => S.play(),
+      ask:'しぼった時に、[[人が消えたのではなく、分かれた]]と分かる動きにします。言葉を替えると、まず文に入らない人が線の下へ出て、輪郭だけになります。少しおくれて、残った人がすき間をつめ、山が多い順に入れかわります。くらべる線も、新しい人数の高さへ動かしてください。みんなが止まるころに、赤ペンの二重丸を書きます。',
+      mine:'出る物が先、つめる物が後。同時に動かすと、だれが外れたのか分からない。',
+      tries:[['低学年にしぼる', (S) => S.play()], ['高学年のいちばんを見る', (S) => S.kou()]],
+      uses:[['motion-design/layout', '36個のボタンに質問すると、並びかわって答えになる', '全部を見せたまま、並びかえで答える考えを使いました。', '.yama'],
+        ['motion-creatures/swim', '群れが裂けて、後ろで閉じる', 'ぬけた後のすき間を、残った物が少しおくれてつめる所を使いました。', 'canvas'],
+        ['motion-math/ui', '並べ替えをなめらかにする（FLIP）', '前と後の場所を先に計算し、その間を動かします。', '.fu']] },
+    { id:'done', now:'言えない文では決められない。決めた文には、人数がそえてある。', facts:A_SIAGE, open:(S) => S.check(),
+      ask:'まちがった1文が、[[だより]]にのらない画面にします。言えない文のまま決めようとしたら、数の理由と、何を替えればよいかを、ボタンのすぐ下に出してください。どの学年と食べ物をえらんでも、本当の文が1つは作れるように、「54人」のような人数の言い方も残します。決めたら、下を控えに替え、1文の下に「何人のうち何人」と、聞き方をかならずそえます。',
+      mine:'控え＝そのまま貼れる文。何人に、どう聞いたかを、いっしょに運ぶ。',
+      changes:[['まちがいの知らせ', '.err', '理由の数と、替える所', (S) => S.check()], ['だよりの控え', '.ato', '1文と、何人のうち何人か', (S) => S.rec()]],
+      tries:[['言いすぎのまま決めてみる', (S) => S.check(), '.err']],
+      uses:[['dataviz/data', 'サンプル数', '「半分」とだけ書かず、102人のうち54人だと、いつもそえます。', '.chu']] },
+  ],
+  fixes:[
+    ['左に絞りこみの欄、右に丸いグラフが並び、何が言えるのか分からない。', '絞りこみの欄と丸いグラフをなくしてください。「[[低学年]]の[[半分をこえる人]]が、[[カレー]]をえらんだ。」の1文を画面でいちばん大きく置き、その3つの言葉を選択欄にします。グラフは、文の右に証拠として置いてください。'],
+    ['学年を替えると、グラフがぱっと入れかわり、ほかの人がどこへ行ったのか分からない。', '人を消さないでください。文に入らない人は、先に線の下へ出し、輪郭だけで残します。0.32秒おくれて、残った人がすき間をつめ、山を多い順に並べかえてください。'],
+  ],
+  recipe:[['1人の間かく', '11.5pxまで。7人で1段'], ['くらべる線', '半分・3割・1割。いまの人数で計算し直す'], ['動き', '出る人が先、残る人は0.32秒おくれ。1.2秒まで'], ['色', '緑 #0f8a4b、橙 #f07f00、紺 #1b3f95、赤 #d3122a'], ['書体', 'BIZ UDPGothic だけ。文は60px']],
+  reduce:'人・名前・線は、新しい場所へすぐ替わります。赤ペンの印も、はじめから書いてあります。',
+  prompt:`${A_NERAI}本当に言える1文を決めて、[[学校のだより（架空）]]にのせるための画面です。HTML・CSS・JavaScript だけの1ページで、外部の画像は使いません。
+・組み方：左に、画面でいちばん大きな1文と、判定、主ボタン。右に、312人の山を多い順に5つ。1画面で全部見せる。スマホでは、文、判定、山、主ボタンの順に縦へ。
+・見せ方：1人は1つの形。学年は、色と形（丸・四角・三角）で分ける。くらべる線は1本だけ。
+・動き：文に入らない人が、先に線の下へ出て輪郭だけになる。おくれて、残った人がすき間をつめ、山が並びかわる。
+・終わり方：言えない文では決められない。理由の数と、替える所を出す。決めたら、1文に「何人のうち何人」をそえた控えに替える。
+・入れない物：丸いグラフ、数字のカード、左の絞りこみ欄、色だけの区別。
+【中身】
+${XS.list(A_NAKA)}
+【文字】
+${XS.list(A_MOJI)}
+【色】
+${XS.list(A_IRO)}
+【絵】人は Canvas、赤ペンは SVG
+${XS.list(A_E)}
+【動き】
+${XS.list(A_UGOKI)}
+【状態】
+${XS.list(A_SIAGE)}`,
+  code:`<!-- このまま .html として保存すると動く。文と判定だけの、いちばん小さい形 -->
+<style>
+  body{ font:700 32px/1.8 "BIZ UDPGothic", sans-serif; color:#1a1d21; }
+  select{ font:inherit; color:inherit; border:0; border-bottom:4px solid; background:none; }
+  #han{ font-size:18px; color:#d3122a; }
+</style>
+<p><select id="dare"></select>の<select id="iikata"></select>が、<select id="nani"></select>をえらんだ。</p>
+<p id="han" role="status"></p>
+<script>
+const HYO = { 低学年:{ 揚げパン:17, カレー:54, からあげ:31 }, 高学年:{ 揚げパン:47, カレー:18, からあげ:39 } };
+const KIMARI = {                       // 言い方ごとに、決まりを1つ
+  'いちばん多くの人':(n, zen, max) => n === max,
+  '半分をこえる人':(n, zen) => n > zen / 2,
+  '3割をこえる人':(n, zen) => n > zen * .3,
+};
+const ireru = (el, L) => { el.innerHTML = L.map((t) => '<option>' + t + '</option>').join(''); el.onchange = miru; };
+function miru(){
+  const kazu = Object.values(HYO[dare.value]), zen = kazu.reduce((a, b) => a + b), n = HYO[dare.value][nani.value];
+  const ok = KIMARI[iikata.value](n, zen, Math.max(...kazu));
+  han.textContent = (ok ? '◎ 言えます。' : '〜 言えません。') + zen + '人のうち' + n + '人（' + (n / zen * 100).toFixed(1) + '%）';
+}
+ireru(dare, Object.keys(HYO)); ireru(iikata, Object.keys(KIMARI)); ireru(nani, Object.keys(HYO.低学年)); miru();
+<\/script>`,
+});
+
 const pick = (...k) => k.filter((x) => IT[x]).map((x) => IT[x]);
 TABS.push(XS.tab({ id:'data', label:'数と見守り', icon:'▥',
   intro:'いま大丈夫か、次に何をするかが分かる<b>数の画面</b>です（数字はすべて架空）。',
