@@ -165,6 +165,81 @@ for (let i = 0; i < n; i++) {
 }` });
 NOTE.hari = { source:[['Iconography（Fluent 2 Design System・Microsoft）', 'https://fluent2.microsoft.design/iconography']], checked:CK, verify:'小さい時に細かい所をへらすのは、広く使われている考え方です。上の資料には、製品のアイコンは48pxより小さくなると、読みやすさのために細部を簡単にすると書かれています。「半分ごとに毛も半分」は、この見本で決めた規則です。店の名前は架空です。' };
 
+/* ---------- クリーニング店：1本の針金が、サギの形のハンガーになる ---------- 長さは変えず、曲げるだけ。シャツを掛けると、鳥の体になる */
+IT.sagi = { name:'クリーニング店のサギ：針金1本を曲げ、シャツを掛けて鳥になる', en:'One-Wire Heron', h:540, wide:true, tags:['ロゴ', '1本の線', '作られ方', '揺れて止まる'],
+  init:(el) => mark(el, 'sagi', 6, `
+    <div class="tx"><h3 class="nm"><span>さぎ沢</span><br><span>クリーニング</span></h3><p class="nf">朝8時までのお預かりは、<br>その日の夕方6時にお返しします。</p></div>`, (S) => {
+    const { w, h, nar, $ } = S, WH = '#ffffff', BG = '#1746b8', RD = '#ff5a3c', nm = [...S.$$('.nm span')], nf = $('.nf'), D = PI / 180;
+    /* 針金：まん中から右と左へ、[まっすぐの長さ] か [曲げる角度, 半径, はじまる秒, かかる秒] をつなぐ */
+    const B = 116, RC = 20, SL = 24, HM = 176;
+    const R = [[B], [-(180 - SL), RC, .6, .62], [0], [90 - SL, 16, 1.62, .4], [76], [-30, 64, 2.0, .4], [66, 62, 2.2, .45], [16], [-140, 45, 2.55, .6], [14], [-9, 60, 2.95, .3], [84], [-171, 2.5, 3.3, .4], [84]];
+    const L = [[B], [180 - SL, RC, .78, .62], [0], [-(90 - SL), 16, 1.75, .4], [4], [-62, 8, 2.05, .3], [124, 8, 2.15, .3], [-124, 8, 2.25, .3], [124, 8, 2.35, .3], [-124, 8, 2.45, .3], [70, 8, 2.55, .3]];
+    /* 曲げ終わりは、少し行き過ぎてから戻る（針金のはね返り） */
+    const bend = (t, a, d) => { const u = clamp((t - a) / d); return u < .74 ? 1.05 * ease.inOutCubic(u / .74) : 1.05 - .05 * ease.inOutSine((u - .74) / .26); };
+    const wire = (seg, head, t, tips) => { let x = 0, y = 0, a = head; const p = [[0, 0]]; seg.forEach((s) => { if (s.length === 1){ x += cos(a) * s[0]; y += sin(a) * s[0]; p.push([x, y]); } else { const T = s[0] * D, len = abs(T) * s[1], n = max(3, ceil(abs(s[0]) / 9)), da = T / n * bend(t, s[2], s[3]), ds = len / n; if (tips) tips.push([s[2], s[3], x, y]); for (let i = 0; i < n; i++){ a += da / 2; x += cos(a) * ds; y += sin(a) * ds; a += da / 2; p.push([x, y]); } } }); return p; };
+    /* 肩の長さは、左右がまん中で出会うように決める */
+    for (const [q, hd] of [[R, 0], [L, PI]]){ const e = wire(q.slice(0, 4), hd, 99).pop(); q[2][0] = abs(e[0]) / cos(SL * D); }
+    const fin = wire(R, 0, 99), apex = fin.slice(20).reduce((a, b) => b[1] < a[1] ? b : a), neck = wire(R.slice(0, 4), 0, 99).pop(), ROW = -neck[1];
+    const LW = 11, PEG = [apex[0] - 3, apex[1] + LW / 2 + 10], k = min(w / 388, (nar ? h * .70 - 44 : h - 76) / (HM + 14 - apex[1])), cx = nar ? w * .5 : w * .275, by = (nar ? 26 : 38) - apex[1] * k;                              // 底の棒の高さ by
+    const px = cx + PEG[0] * k, py = by + PEG[1] * k;
+    const stroke = (g, p) => { g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); };
+    /* 白いシャツ。原点は底の棒のまん中。q は、肩から下へ広がった割合 */
+    const shirt = (g, q, lag) => { const y0 = -ROW + 6, SX = B + RC + 12, TS = tan(SL * D), sy = (x) => y0 + 2 + (abs(x) - 26) * TS, Y = (y) => y0 + (y - y0) * q, bx = (y) => lag * (y - y0) * q, side = (d, o) => { const P = [[30, y0 - 12], [27, sy(27)], [SX - 14, sy(SX - 14) - 3], [SX + 4, sy(SX) + 14], [SX + 34, 74], [SX - 20, 88], [SX - 32, 40], [SX - 36, HM]].map(([x, y], i) => [d * x + (i > 3 ? bx(y) : 0), i > 3 ? Y(y) : i === 3 ? lerp(sy(SX - 14) + 4, y, q) : y]); (o ? P.reverse() : P).forEach((v, i) => o && i === 0 ? g.quadraticCurveTo(bx(HM) * 1.1, Y(HM + 14), ...v) : (!o && i === 0) ? g.moveTo(...v) : g.lineTo(...v)); }; g.save(); g.fillStyle = g.strokeStyle = WH; g.lineWidth = 7; g.lineJoin = 'round'; g.beginPath(); side(-1, false); side(1, true); g.closePath(); g.fill(); g.stroke();
+      if (q > .5){ g.globalAlpha = sm(.5, 1, q); g.strokeStyle = BG; g.lineWidth = 3.2; g.lineCap = 'round'; g.lineJoin = 'round'; const m = (...p) => stroke(g, p.map(([x, y]) => [x + bx(y), Y(y)]));
+        m([0, y0 + 40], [0, HM + 7]); g.fillStyle = WH; g.beginPath(); g.moveTo(-29, y0 - 14); g.lineTo(0, y0 + 14); g.lineTo(29, y0 - 14); g.lineTo(39, y0 + 16); g.lineTo(15, y0 + 40); g.lineTo(0, y0 + 15); g.lineTo(-15, y0 + 40); g.lineTo(-39, y0 + 16); g.closePath(); g.fill(); g.stroke();
+        m([-SX + 32, 42], [-SX + 24, -12]); m([SX - 32, 42], [SX - 24, -12]); m([32, 14], [32, 52], [53, 63], [74, 52], [74, 14], [32, 14]); m([32, 26], [74, 26]); g.fillStyle = BG; for (const y of [14, 54, 94, 134]){ g.beginPath(); g.arc(11 + bx(y), Y(y), 4, 0, TAU); g.fill(); } g.globalAlpha = 1; } g.restore(); };
+    const line = (g, t, lw, plain) => { g.strokeStyle = WH; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round'; const a = wire(R, 0, t), b = wire(plain ? L.slice(0, 5) : L, PI, t); stroke(g, [...b.slice().reverse(), ...a.slice(1)]); };
+    const TS = 4.3, sw = new Spring(0, .62, .13), lg = new Spring(0, 1.1, .2); let kicked = false; S.reset = () => { sw.x = sw.v = lg.x = lg.v = 0; kicked = false; };
+    S.tick = (dt, t0) => { const t = t0 + .3; if (t > TS + .3 && !kicked){ kicked = true; sw.v = .34; } sw.to = t > 9 ? .012 * sin((t - 9) * 1.15) : 0; sw.step(dt); lg.to = -sw.v * .5; lg.step(dt); };
+    const NS = nar ? nm.forEach(e => { e.style.fontSize = min(31, w * .105) + 'px'; }) : 0, mk = [nar ? w - 40 : w * .57 + 52, nar ? h - 80 : h * .44, nar ? .19 : .40];
+    S.draw = (t0) => { const t = t0 + .3, g = S.g; g.fillStyle = BG; g.fillRect(0, 0, w, h);
+      const q = clamp((t - TS) / .5), drop = t < TS ? 0 : q < 1 ? ease.inQuad(q) : 1 + .07 * exp(-(t - TS - .5) * 6) * sin((t - TS - .5) * 17);
+      g.save(); g.translate(px, py); g.rotate(sw.x); g.translate(-PEG[0] * k, -PEG[1] * k); g.scale(k, k); line(g, t, LW); if (drop > 0) shirt(g, drop, clamp(lg.x, -.08, .08));
+      /* えりから出る首は、シャツの手前 */
+      g.restore();
+      /* 赤い点：いま曲げている所を指し、最後は掛け釘になる */
+      const tips = []; wire(R, 0, t, tips); const tl = []; wire(L, PI, t, tl); const all = [...tips, ...tl.slice(0, 2)].sort((a, b) => a[0] - b[0]); let c = null; for (const b of all) if (t >= b[0] - .12 && (!c || b[0] > c[0])) c = b;
+      const pg = pr(t, 3.75, .4, ease.inOutCubic); let X = px, Y = py, r = 10 * k; if (pg < 1 && c){ X = lerp(cx + c[2] * k, px, pg); Y = lerp(by + c[3] * k, py, pg); } { if (!c){ X = cx + all[0][2] * k; Y = by; } g.fillStyle = RD; g.beginPath(); g.arc(X, Y, r, 0, TAU); g.fill(); }
+      /* 右の小さなしるし：線だけの形 */
+      const a = pr(t, 4.9, .5); if (a > 0){ g.save(); g.globalAlpha = a; g.translate(mk[0], mk[1]); g.scale(mk[2], mk[2]); line(g, 99, 17, true); g.fillStyle = RD; g.beginPath(); g.arc(PEG[0], PEG[1] + 3, 14, 0, TAU); g.fill(); g.restore(); }
+      nm.forEach((e, i) => { const u = pr(t, 4.75 + i * .16, .7); e.style.clipPath = `inset(-10% ${(1 - u) * 100}% -20% 0)`; e.style.display = 'inline-block'; }); nf.style.opacity = pr(t, 5.5, .6); };
+  }) };
+
+Object.assign(IT.sagi, {
+  desc:'「ハンガー」と「サギ」という2つの物が、同じ1本の線でできていることを見せるロゴの見本です。画面をはしからはしまで横切る白い針金が、赤い点の所から順に曲がっていきます。角が2つ折れて三角のハンガーになり、残りがのびて首・頭・くちばしになります。針金の長さは、はじめから終わりまで変わりません。シャツを掛けると、えりから首を出した鳥になり、重さでゆっくり揺れます。赤い点は、最後に掛け釘になります。線1本でできたロゴの紹介や、店のサイトの最初の画面に向きます。',
+  recipe:[['重ねた物', '「ハンガーのフック」と「サギの首」。どちらも、上で丸く曲がって先がのびる形'], ['線', '太さは1種類。大きい物で約9px。先と角は丸くする。三角の高さの約2倍が首の長さ'], ['曲げ方', '角度だけを0から決めた値まで変える。角は5%行き過ぎてから戻す（針金のはね返り）'], ['曲げる順', '0.3〜1.1秒 三角の2つの角／1.3〜1.9秒 首の根もと／1.7〜3.4秒 首・頭・くちばし'], ['シャツ', '4.0秒から0.5秒で、肩からすそへ落ちる。そのあと掛け釘を中心に、1秒に0.62回の速さで揺れて止まる'], ['文字の比', '店の名前57px（太さ400の細めのゴシック）、本文15px。およそ3.8：1'], ['小さい時', '右の小さなしるしは、首のねじりを消し、線を1.5倍の太さの割合にする'], ['色', 'コバルト #1746b8、白 #ffffff、赤 #ff5a3c は点1つだけ']],
+  reduce:'シャツが掛かり、揺れが止まった1枚で止めます。',
+  prompt:`「さぎ沢クリーニング」という架空のクリーニング店のロゴと、そのロゴができるまでを見せる横長の画面を作ってください。ロゴは「1本の針金でできたハンガーが、鳥のサギにも見える形」です。
+
+・ロゴの形：同じ太さの白い1本線だけで描く。底の棒はまっすぐ、左右の角は丸く折れ、24度の坂でまん中へ上がって三角になる。まん中から上へ、S字の首、丸い頭、左へのびるくちばし。くちばしの先で折り返して、とがって見せる。もう片方のはしは、首の根もとに巻きつける。塗りつぶしは使わない。
+・画面の組み方：左から27%の所に、画面の高さいっぱいのロゴ。右の57%の位置から、小さなロゴ、店の名前57px（太さ400のゴシック、2行）、本文15px。ほかは何も置かない。
+・色：コバルトブルー #1746b8 の地、白 #ffffff の線、赤 #ff5a3c の丸1つ。
+・動き：はじめは、白い線が1本、画面のはしからはしまで横切っている。線の長さを変えずに、曲がり角の角度だけを0から増やして形にする。底の棒のまん中を動かない所にして、右の角、左の角、首の根もと、首、頭、くちばしの順に、3.4秒まで。どの角も5%だけ曲げすぎてから戻す。いま曲げている所に赤い丸を置き、最後は頭の下へ移して、掛け釘にする。
+・4秒から、白い半そでシャツを、肩からすそへ0.5秒で落とすように広げる。シャツの絵は白い面と、青い細い線（えり、前の合わせ、ボタン4つ、ポケット、そでの付け根）。
+・シャツの重さで、赤い釘を中心に、全体が振り子のように揺れ、だんだん小さくなって止まる。すそは、少し遅れて付いてくる。
+・揺れの間に、右の店の名前を左から順に出し、線だけの小さなロゴを上に置く。
+・スマホ：上の7割にロゴ、下に店の名前と本文を左そろえ。
+・動きを減らす設定では、シャツが掛かった1枚だけを出す。
+・入れない物：線がなぞられて現れる動き（長さが変わって見えるため）、影、水のあわ、羽の細かい模様。`,
+  code:`// 形は「まっすぐ○px」「△度、半径□で曲げる」の並びで持つ
+// p（0〜1）を変えると、長さはそのままで、曲がり具合だけが変わる
+function wire(parts, t) {
+  let x = 0, y = 0, angle = 0;
+  const points = [[0, 0]];
+  for (const part of parts) {
+    if (part.straight) { x += Math.cos(angle) * part.straight; y += Math.sin(angle) * part.straight; points.push([x, y]); continue; }
+    const p = bendProgress(t, part.start, part.time);      // 少し行き過ぎて戻る
+    const length = Math.abs(part.turn) * part.radius, n = 12;
+    for (let i = 0; i < n; i++) {
+      angle += part.turn / n * p;
+      x += Math.cos(angle) * length / n; y += Math.sin(angle) * length / n;
+      points.push([x, y]);
+    }
+  }
+  return points;
+}` });
+NOTE.sagi = { verify:'店の名前と受け付けの時間は架空です。針金の曲げ方は、長さが変わらないように計算した物で、本物のハンガーの作り方の順番とは限りません。' };
+
 const pick = (...k) => k.filter(x => IT[x]).map(x => IT[x]);
 TABS.push({ id:'mark', label:'しるし・題字', icon:'印',
   intro:'店のしるし（ロゴ）・題字・看板が動いて、<b>どう作られたか・どこで使われるか・何を表すか</b>を伝える見本です。どのしるしも、止めた形だけで分かるように、線の太さとすき間をそろえてから動かしています。頼むときは「何と何を重ねた形か」「いちばん小さく使う場所はどこか」「動きは、作り方と意味のどちらを見せるか」を言葉にします。店・催し・映画の名前は、すべて架空です。',

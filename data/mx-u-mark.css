@@ -36,3 +36,15 @@
   .mx-u-mark-hari .lb b{ font-size:13.5px; }
   .mx-u-mark-hari .mx-play{ left:auto; right:14px; top:10px; }
 }
+
+.mx-u-mark-sagi{ background:#1746b8; color:#fff; }
+.mx-u-mark-sagi .tx{ position:absolute; left:57%; bottom:46px; }
+.mx-u-mark-sagi .nm{ font-weight:400; font-size:57px; line-height:1.18; letter-spacing:.04em; white-space:nowrap; }
+.mx-u-mark-sagi .nf{ margin-top:16px; font-size:15px; line-height:1.8; font-weight:700; }
+.mx-u-mark-sagi .mx-play{ left:57%; top:30px; bottom:auto; }
+@media (max-width:640px){
+  .mx-u-mark-sagi .tx{ left:16px; right:16px; bottom:16px; }
+  .mx-u-mark-sagi .nm{ font-size:32px; }
+  .mx-u-mark-sagi .nf{ margin-top:6px; font-size:12.5px; line-height:1.65; }
+  .mx-u-mark-sagi .mx-play{ left:16px; top:14px; }
+}
