@@ -350,8 +350,10 @@ IT.vote = { name:'灯台を何色にぬる？　票の紙が積もって、灯�
       for (let i = 0; i < 2; i++){ const fl = new Set(fall.filter(f => f.s === i).map(f => f.i)); for (let j = 0; j < n[i]; j++) if (!fl.has(j)) slip(i, X[i], base - j * U, j + i * 180, my.some(m => m[0] === i && m[1] === j + 1), i === hi && dn && j >= n[1 - i] ? (j - n[1 - i] + 1) * step + .01 : 0, j && j % 10 === 0); }
       for (const f of fall){ const u = clamp((t - f.t) / .3), e = 1 - u * u, y = base - f.i * U; g.save(); g.translate(X[f.s] + e * (f.i % 2 ? 1 : -1) * TW * 1.05, y - e * 16); g.rotate(e * (f.i % 2 ? .22 : -.22)); g.fillStyle = f.s ? C.wh : C.red; g.fillRect(-TW / 2, -U, TW, U + 1); g.restore(); }
       if (last && !S.rm){ const u = clamp((t - meAt) / .28); if (u < 1){ const [i, j] = last, y = base - (j - 1) * U; g.fillStyle = C.sky; g.fillRect(X[i] - TW * .6, y - U - .5, TW * 1.2, U + 1); g.fillStyle = '#1f6fd0'; g.fillRect(X[i] - TW / 2 + (1 - ease.outCubic(u)) * TW * (i ? -1.6 : 1.6), y - U, TW, U); } }
-      /* 差の線：低い方の上のはしから、高い方の上のはしまで */
-      if (dn && n[0] !== n[1]){ const lo = n[0] < n[1] ? 0 : 1, m = (X[0] + X[1]) / 2 + (lo ? 1 : -1) * (nar ? 0 : 20), s = lo ? 1 : -1; g.globalAlpha = dn; g.strokeStyle = C.ink; g.lineWidth = 1.5; g.setLineDash([4, 4]); for (let i = 0; i < 2; i++){ g.beginPath(); g.moveTo(X[i] + (i ? -1 : 1) * (TW * .52 + (i === hi ? df * step : 0)), top[i]); g.lineTo(m + (i ? -8 : 8), top[i]); g.stroke(); } g.setLineDash([]); g.lineWidth = 3; g.beginPath(); g.moveTo(m, top[0]); g.lineTo(m, top[1]); g.stroke(); g.globalAlpha = 1; }
+      /* 差の線。スマホは、低い方の上のはしの高さに点線を1本だけ引く（そこから上に出た紙が、差） */
+      if (dn && nar && df){ const lo = 1 - hi, s = lo ? 1 : -1; g.globalAlpha = dn; g.strokeStyle = C.ink; g.lineWidth = 2; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(X[lo] - s * TW * .6, top[lo]); g.lineTo(X[hi] + s * TW * .54, top[lo]); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }
+      /* 広い画面は、低い方の上のはしから、高い方の上のはしまで */
+      if (dn && !nar && df){ const lo = n[0] < n[1] ? 0 : 1, m = (X[0] + X[1]) / 2 + (lo ? 1 : -1) * 20, s = lo ? 1 : -1; g.globalAlpha = dn; g.strokeStyle = C.ink; g.lineWidth = 1.5; g.setLineDash([4, 4]); for (let i = 0; i < 2; i++){ g.beginPath(); g.moveTo(X[i] + (i ? -1 : 1) * (TW * .52 + (i === hi ? df * step : 0)), top[i]); g.lineTo(m + (i ? -8 : 8), top[i]); g.stroke(); } g.setLineDash([]); g.lineWidth = 3; g.beginPath(); g.moveTo(m, top[0]); g.lineTo(m, top[1]); g.stroke(); g.globalAlpha = 1; }
       for (let i = 0; i < 2; i++){ lamp(X[i], top[i] - up[i], lit[i], i); say(ct[i], n[i] + '票'); ct[i].style.transform = `translate(${X[i]}px, ${base + (nar ? 8 : 4)}px) translate(-50%, 0)`; }
       const d = abs(n[0] - n[1]); show(st, sm(S.end - .5, S.end - .2, t)); if (t >= S.end - .5){ say(ss[0], d ? `${n[0] > n[1] ? '赤' : '白'}が、` : ''); say(sb, d ? `${d}票` : '同じ数。'); say(ss[1], d ? '多い。' : '両方に灯りがつく。'); }
       if (last){ const [i, j] = last; me.style.transform = `translate(${X[i] + (i ? -1 : 1) * TW * .56}px, ${base - j * U}px) translate(${i ? '-100%' : '0'}, -50%)`; show(me, S.rm ? 1 : pr(t, meAt + .25, .2)); } else show(me, 0);
@@ -369,7 +371,7 @@ Object.assign(IT.vote, {
 ・灯台：土台の上に、横長の紙（幅104px）を下から積む。紙の左右を1〜2pxずつずらし、10票ごとに濃い線を1本入れて、まとまりで数えられるようにする。いちばん上に、手すりとガラスのある灯りの部屋を1つのせる。部屋と土台は、票に数えない。
 ・動き：開いた時に0.3〜4.6秒で開票する。紙が左右から灯りの部屋の下へすべりこみ、部屋が押し上げられる。はじめはゆっくり、だんだん速く。途中で順位を1回入れかえる。
 ・多い方の灯りだけがつき、うす黄色の光の帯がゆっくり回る（9秒で1周）。同じ数なら、両方つける。灯りが何度もちらつかないよう、入れかえは0.8秒以上あける。
-・開票後、多い方の上から差の枚数だけ（5枚）を明るい赤に変え、1枚ずつ11px横へずらして階段のように見せる。紙の厚さと灯台の高さは変えない。2本の高さの差は、点線と短い縦線でも示す。
+・開票後、多い方の上から差の枚数だけ（5枚）を明るい赤に変え、1枚ずつ11px横へずらして階段のように見せる。紙の厚さと灯台の高さは変えない。2本の高さの差は、点線と短い縦線でも示す。スマホでは、低い方の上のはしの高さに点線を1本だけ引き、そこから上に5枚が出ているように見せる。
 ・ボタンは「赤に1票」「白に1票」。本物の button で、それぞれの灯台の真下に置く。押したら、青い紙が1枚入り、灯りの部屋が小さくはねて、「あなた」の札が付く。差の文も書きかえ、読み上げにも伝える（aria-live）。
 ・色だけで分けない：左右の位置、票数、ボタンの言葉でも、どちらかが分かるようにする。
 ・スマホ：題は上、2本の灯台は左右に、ボタンは下に2つ並べる。
