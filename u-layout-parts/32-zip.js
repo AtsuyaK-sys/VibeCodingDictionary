@@ -5,7 +5,7 @@ const ZP = [['{台風|たいふう}が {来|き}ます。', '大型の 台風9�
   ['{川|かわ}の {近|ちか}くは、 とても {危|あぶ}ないです。', '河川の 氾濫に 厳重に 警戒して ください。'],
   ['{高|たか}い ところへ {逃|に}げて ください。', '高台か 上階へ、 速やかに 避難して ください。'],
   ['{小学校|しょうがっこう}で {寝|ね}る ことが できます。', '市立小学校に 避難所を 開設しました。']];
-const zpY = (t) => t.split(' ').map(q => `<span>${q.replace(/\{(.+?)\|(.+?)\}/g, '<ruby>$1<rt>$2</rt></ruby>')}</span>`).join(' '), zpG = (t) => t.split(' ').map(q => `<span>${q}</span>`).join('');
+const zpY = (t) => t.split(' ').map(q => `<span>${q.replace(/\{(.+?)\|(.+?)\}/g, (_, a, b) => `<ruby${b.length > 3 && b.length >= a.length * 2 ? ' class="l"' : ''}>${a}<rt>${b}</rt></ruby>`)}</span>`).join(' '), zpG = (t) => t.split(' ').map(q => `<span>${q}</span>`).join('');
 IT.zip = { name:'2つのお知らせを、ファスナーで1文ずつかみ合わせる', en:'Zipping Two Notices Together', h:590, wide:true, tags:['対訳', 'やさしい日本語', '絵文字のような図', 'つまみで操作'],
   desc:'台風のお知らせを、やさしい日本語（黄）と、いつもの書き方（緑）で並べた画面。ファスナーを下ろすと、緑の帯の先が、黄色の言葉を1つずつ押し上げながら、同じ意味の文のすぐ下へ入ります。離れていた2ページが1文ごとの組になり、空いた右半分には、台風から避難所までが1枚につながった絵が現れます。市役所や学校のお知らせ、外国語とのならべ書き、専門の言葉と言いかえを見くらべるページに。',
   init:(el) => lay(el, 'zip', `
@@ -15,8 +15,9 @@ IT.zip = { name:'2つのお知らせを、ファスナーで1文ずつかみ合�
     // 段の高さ：広い画面は5等分。スマホは、文の行数に合わせて決める
     let RY = [], RQ = [], WD = []; const measure = () => { const a = ya.map(e => e.offsetHeight), b = ga.map(e => e.offsetHeight), n = a.map((v, i) => v + b[i]), pad = (h - Y0 - n.reduce((x, y) => x + y, 0)) / 5; RY = [Y0]; n.forEach((v, i) => { const H = nar ? v + pad : (h - Y0) / 5; RY.push(RY[i] + H); RQ[i] = nar ? (a[i] + pad * .5) / H : .57; }); S.box.dataset.pad = round(pad); WD = ya.map(e => [...e.querySelectorAll(':scope > span')].map(q => [q, q.offsetLeft + q.offsetWidth])); }; measure();
     document.fonts.ready.then(() => { if (S.box.isConnected){ measure(); S.redraw(); } });
-    let z = 0, from = 0, p = 99, dur = 5.4; const show = () => { const v = round(z * 100); if (+inp.value !== v) inp.value = v; inp.setAttribute('aria-valuetext', z < .02 ? '2ページに分かれている' : z > .98 ? '5つの文が、ぜんぶかみ合った' : `${ZP.filter((_, i) => K(i) > .9).length}つの文がかみ合った`); };
-    const K = (i) => clamp((z * 6 - i) / 2);
+    let z = 0, from = 0, p = 99, dur = 6.2; const show = () => { const v = round(z * 100); if (+inp.value !== v) inp.value = v; inp.setAttribute('aria-valuetext', z < .02 ? '2ページに分かれている' : z > .98 ? '5つの文が、ぜんぶかみ合った' : `${ZP.filter((_, i) => K(i) > .9).length}つの文がかみ合った`); };
+    // つまみは先に下りる。緑の文は、つまみが段を通りぬけてから動き出す（どこで止めても、つまみが文にかからない）
+    const U = 7.4, K = (i) => clamp((z * U - i - 1.4) / 2);
     S.go = (i) => { from = z; p = 0; };
     inp.addEventListener('input', () => { S.user = true; z = +inp.value / 100; p = 99; show(); S.redraw(); });
     S.tick = (dt) => { if (S.user || p > dur) return; p += dt; z = lerp(from, S.cur, ease.inOutSine(clamp(p / dur))); show(); };
@@ -61,13 +62,13 @@ IT.zip = { name:'2つのお知らせを、ファスナーで1文ずつかみ合�
         g.fillStyle = YE; g.fillRect(0, y - .4, HW, H + .8); const e = ease.outCubic(clamp((k - .62) / .38)); if (e > 0){ g.beginPath(); g.roundRect(HW - 20, y + 1, 20 + (nar ? 6 : 15) * e, yh - 2, [0, nar ? 5 : 11, nar ? 5 : 11, 0]); g.fill(); }
         g.fillStyle = GR; g.beginPath(); if (gx >= HW - .5) g.rect(HW, gy - .4, w - HW, y + H - gy + .8); else { g.moveTo(gx - wl, y + H + .4); g.lineTo(gx, y + yh); g.lineTo(HW, y + yh); g.lineTo(HW, gy); const r = min(w, gx + (w - HW)); if (r > HW){ g.lineTo(r, gy); g.lineTo(r, y + H + .4); } else g.lineTo(HW, y + H + .4); } g.closePath(); g.fill();
         if (k > 0 && k < .84){ g.strokeStyle = BK; g.lineWidth = nar ? 2 : 3.5; L([max(0, gx - wl), y + H - (gx - wl < 0 ? H * (1 - Q) * clamp(-(gx - wl) / wl) : 0)], [max(0, gx), y + yh], [HW, y + yh]); }
-        // 言葉は、くさびが下を通る時に、1つずつ持ち上がる
-        const up = (H - yh) / 2; ya[i].style.transform = `translate(0, ${(y - Y0 + H / 2).toFixed(2)}px) translate(0, -50%)`; WD[i].forEach(([q, xr]) => { const m = clamp(((nar ? HW - 8 : xr) - (gx - wl)) / (WL * .5) + .25), v = k <= 0 ? 0 : k >= 1 ? 1 : gx >= HW - .5 ? 0 : ease.outCubic(m); q.style.transform = `translate(0, ${(-up * v - (v > 0 && k < .82 ? sin(PI * m) * 5 : 0)).toFixed(2)}px)`; });
+        // 言葉は、くさびが来る前に、右から順に坂のように持ち上がる
+        const up = (H - yh) / 2; ya[i].style.transform = `translate(0, ${(y - Y0 + H / 2).toFixed(2)}px) translate(0, -50%)`; WD[i].forEach(([q, xr]) => { const v = ease.inOutSine(clamp(((nar ? HW : xr) - gx) / 260 + 1)) * sm(0, .26, k); q.style.transform = `translate(0, ${(-up * v).toFixed(2)}px)`; });
         ga[i].style.transform = `translate(${(gx + (nar ? 5 : 20) * (1 - b)).toFixed(2)}px, ${(lerp(y + H / 2, y + yh + (H - yh) / 2, a) - Y0).toFixed(2)}px) translate(0, -50%)`; if (i && (k <= 0 || k >= 1)){ g.fillStyle = k >= 1 ? BK : 'rgba(0,0,0,.2)'; g.fillRect(0, y - (k >= 1 ? 1.5 : .5), k >= 1 ? HW : w, k >= 1 ? 3 : 1); } });
       // ファスナー：つまみより下は、左右の歯がはなれて、すき間が開いている
-      const q6 = z * 6, n0 = min(4, floor(q6)), fy = q6 >= 5 ? h + (q6 - 5) * 160 : lerp(RY[n0], RY[n0 + 1], q6 - n0) + 10 * (1 - clamp(q6)), th = nar ? 9 : 12, sp = (y) => VG * (1 - Math.exp(-max(0, y - fy) / (nar ? 60 : 90)));
+      const q6 = z * U, n0 = min(4, floor(q6)), fy = q6 >= 5 ? h + (q6 - 5) * 160 : lerp(RY[n0], RY[n0 + 1], q6 - n0) + 10 * (1 - clamp(q6)), th = nar ? 9 : 12, sp = (y) => VG * (1 - Math.exp(-max(0, y - fy) / (nar ? 60 : 90)));
       if (fy < h){ g.fillStyle = BK; g.beginPath(); g.moveTo(HW - 1, fy); for (let y = fy; y <= h + 8; y += 8) g.lineTo(HW - sp(y) - 1.5, y); for (let y = h + 8; y >= fy; y -= 8) g.lineTo(HW + sp(y) + 1.5, y); g.fill(); const tl = nar ? 5.5 : 10; for (let y = fy + 6, n = 0; y < h; y += th / 2, n++){ const d = n % 2 ? 1 : -1, v = sp(y); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(d < 0 ? HW - v - 1.5 : HW + v + 1.5 - tl, y, tl, th * .46, 1.5); g.fill(); } }
-      if (fy < h + 90){ const s = nar ? .72 : 1.15; g.save(); g.beginPath(); g.rect(0, Y0, w, h); g.clip(); g.translate(HW, fy); g.scale(s, s); const bd = (m) => { g.beginPath(); g.moveTo(-13 - m, -24 - m); g.quadraticCurveTo(0, -31 - m, 13 + m, -24 - m); g.lineTo(21 + m, 17 + m); g.quadraticCurveTo(0, 26 + m, -21 - m, 17 + m); g.closePath(); }; g.fillStyle = '#fff'; bd(4); g.fill(); g.fillStyle = BK; bd(0); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; L([-9, -17], [-14, 11]); g.save(); g.rotate(p < dur ? .2 * sin(T * 7) : .07 * sin(T * 2.4)); g.lineWidth = 14; g.beginPath(); g.roundRect(-10, -6, 20, 58, 9); g.stroke(); g.strokeStyle = BK; g.lineWidth = 6.5; g.stroke(); box(-5, 28, 10, 18, YE, 4); g.restore(); box(-9, -11, 18, 9, '#fff', 4); box(-6.5, -8.5, 13, 4, BK, 2); g.restore(); }
+      if (fy < h + 90){ const s = nar ? .56 : 1.1; g.save(); g.beginPath(); g.rect(0, Y0, w, h); g.clip(); g.translate(HW, fy); g.scale(s, s); const bd = (m) => { g.beginPath(); g.moveTo(-13 - m, -24 - m); g.quadraticCurveTo(0, -31 - m, 13 + m, -24 - m); g.lineTo(21 + m, 17 + m); g.quadraticCurveTo(0, 26 + m, -21 - m, 17 + m); g.closePath(); }; g.fillStyle = '#fff'; bd(4); g.fill(); g.fillStyle = BK; bd(0); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; L([-9, -17], [-14, 11]); g.save(); g.rotate(p < dur ? .12 * sin(T * 7) : .05 * sin(T * 2.4)); g.lineWidth = 14; g.beginPath(); g.roundRect(-10, -6, 20, 58, 9); g.stroke(); g.strokeStyle = BK; g.lineWidth = 6.5; g.stroke(); box(-5, 28, 10, 18, YE, 4); g.restore(); box(-9, -11, 18, 9, '#fff', 4); box(-6.5, -8.5, 13, 4, BK, 2); g.restore(); }
     };
     show();
   }, { seq:[[2.4, 1]], still:11 }),

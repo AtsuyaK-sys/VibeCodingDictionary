@@ -33,7 +33,7 @@ function story(el, name, o, html, build){
     const rg = S.$('input[type=range]'), bs = S.$$('[data-to]'); let go = rm, hold = false;
     if (rg){ rg.min = 0; rg.max = end; rg.step = .1; rg.oninput = () => S.follow(+rg.value); rg.onpointerdown = () => { hold = true; S.auto = false; }; const off = () => { hold = false; }; addEventListener('pointerup', off); S.offs.push(() => removeEventListener('pointerup', off)); }
     bs.forEach(b => { b.onclick = () => S.jump(+b.dataset.to); });
-    const mark = () => { if (rg){ if (!hold && document.activeElement !== rg || S.auto || S.tw) rg.value = S.T; rg.style.setProperty('--v', S.T / end * 100 + '%'); rg.setAttribute('aria-valuetext', S.now(S.T)); } let on = -1; bs.forEach((b, i) => { if (S.T >= +b.dataset.to - .05) on = i; }); bs.forEach((b, i) => { if (i === on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); };
+    const mark = () => { if (rg){ if (!hold && document.activeElement !== rg || S.auto || S.tw) rg.value = S.T; rg.style.setProperty('--v', S.T / end * 100 + '%'); rg.setAttribute('aria-valuetext', S.now(S.T)); } let on = -1; bs.forEach((b, i) => { if (S.T >= +(b.dataset.on || b.dataset.to) - .05) on = i; }); bs.forEach((b, i) => { if (i === on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); };
     build(S);
     const need = (o.fonts || []).filter(f => !document.fonts.check(...f)); if (S.paint){ S.paint(); if (need.length) Promise.all(need.map(f => document.fonts.load(...f))).then(() => { if (S.box.isConnected){ S.paint(); S.redraw(); } }).catch(() => {}); }   // 絵の中の字は、書体が届いてから描き直す
     S.sim = (dt) => {

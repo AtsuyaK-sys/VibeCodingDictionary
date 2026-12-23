@@ -3,7 +3,7 @@ IT.umi = { name:'もぐるほど、赤が消える。灯りをつけたら、深
   init:(el) => story(el, 'umi', { end:14, poster:14, names:[[0, '海の上。赤いエビ'], [2.4, '30メートル。赤が弱くなる'], [4.6, '100メートル。黒いエビ'], [7.8, '500メートル。何も見えない'], [9.6, '灯りをつける。赤い生き物が見える']] }, `
     <h3 class="mx-u-story-sr">赤いエビと、海の底まで</h3>
     <div class="ln"><p>赤いエビが、もぐる。</p><p>赤い色から、先に消える。</p><p>黒いエビになった。</p><p>もう、だれにも見つからない。</p><p>灯りを、つけるまでは。</p></div>
-    <div class="bt"><button type="button" data-to="0">0<i>m</i></button><button type="button" data-to="2.6">30<i>m</i></button><button type="button" data-to="4.6">100<i>m</i></button><button type="button" data-to="8.6">500<i>m</i></button><button type="button" class="on" data-to="13">灯り</button></div>`, (S) => {
+    <div class="bt"><button type="button" data-to="0">0<i>m</i></button><button type="button" data-to="2.6">30<i>m</i></button><button type="button" data-to="4.6">100<i>m</i></button><button type="button" data-to="8.6">500<i>m</i></button><button type="button" class="on" data-to="13" data-on="9.9">灯り</button></div>`, (S) => {
     const { w, h, dpr:D, nar, $$ } = S, RX = nar ? w * .885 : w * .73, LY = nar ? 262 : 186, K = nar ? w / 530 : 1.12;
     const RED = { a:'#ff4a2b', b:'#e01f14', c:'#8e0a0c', hi:'#ffb59a', eye:'#160406', ln:'#ff5a3a' }, BLK = { a:'#04101f', b:'#020914', c:'#0a2036', hi:'#0f2b47', eye:'#000306', ln:'#04101f' };
     /* エビ：背中の線から太さを出して、ふし・ひれ・あし・ひげを足す */
@@ -53,5 +53,5 @@ IT.umi = { name:'もぐるほど、赤が消える。灯りをつけたら、深
       const lk = nar ? .74 : 1; g.save(); g.translate(RX, LY); g.scale(lk, lk); g.strokeStyle = rc; g.lineWidth = 3; g.beginPath(); g.arc(0, -20, 8, PI, TAU); g.stroke(); g.fillStyle = mix([[0, [40, 54, 66]], [500, [22, 34, 46]]], d); g.fillRect(-17, -20, 34, 8); g.fillRect(-17, 16, 34, 8); for (const x of [-15, -2, 11]) g.fillRect(x, -14, 4, 32); if (on > 0){ g.fillStyle = `rgba(255,246,214,${on})`; g.fillRect(-11, -12, 9, 28); g.fillRect(2, -12, 9, 28); } g.restore();
       /* 深さの数字 */
       const s = String(round(d)), col = mix([[0, [24, 50, 66]], [3, [24, 50, 66]], [9, [255, 255, 255]], [500, [255, 255, 255]]], nar ? d * .6 : d * .8); g.save(); g.strokeStyle = col; g.lineWidth = nar ? 2.4 : 3.2; g.lineCap = g.lineJoin = 'round'; g.translate(NX, NY); for (const ch of s){ g.save(); g.beginPath(); g.scale(NH, NH); DG[ch](g); g.restore(); g.stroke(); g.translate(NH * .74, 0); } g.font = `400 ${NH * .16}px ${GO}`; g.fillStyle = col; g.fillText('m', -NH * .04, NH); g.restore();
-      ps[0].style.color = `rgb(${[24, 255, 255].map((v, i) => round(lerp([14, 44, 58][i], 255, sm(6, 14, d))))})`; S.box.style.setProperty('--ub', d < 10 ? '#0e2c3a' : '#fff'); say(ps, T, W0, .3); };
+      ps[0].style.color = `rgb(${[24, 255, 255].map((v, i) => round(lerp([14, 44, 58][i], 255, sm(6, 14, d))))})`; S.box.style.setProperty('--ub', d < 10 ? '#031019' : '#fff'); say(ps, T, W0, .3); };
   }) };

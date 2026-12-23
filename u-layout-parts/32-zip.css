@@ -15,7 +15,9 @@
 .mx-u-layout-zip .rows p{ position:absolute; left:0; top:0; width:50%; margin:0; padding:0 24px; box-sizing:border-box; }
 .mx-u-layout-zip .ya{ font-size:25px; font-weight:900; line-height:1.3; white-space:nowrap; }
 .mx-u-layout-zip .rows span{ display:inline-block; white-space:nowrap; }
-.mx-u-layout-zip .ya rt{ font-size:12px; font-weight:700; letter-spacing:0; line-height:1.1; }
+/* ふりがなは、漢字の幅を広げないように、上へ重ねて置く。長い物は、語の頭にそろえて、次のかなの上まではみ出させる */
+.mx-u-layout-zip .ya ruby{ display:inline-block; position:relative; padding-top:13px; line-height:1.15; }
+.mx-u-layout-zip .ya rt{ display:block; position:absolute; left:50%; top:0; transform:translateX(-50%); white-space:nowrap; font-size:12px; font-weight:700; letter-spacing:-.08em; line-height:1.1; }
 .mx-u-layout-zip .ga{ color:#fff; font-size:17.5px; font-weight:500; line-height:1.5; white-space:nowrap; }
 @media (max-width:640px){
   .mx-u-layout-zip .bar{ height:104px; padding:8px 12px; display:block; }
@@ -29,4 +31,5 @@
   .mx-u-layout-zip .ya{ font-size:15px; line-height:1.3; letter-spacing:-.02em; white-space:normal; }
   .mx-u-layout-zip .ga{ font-size:12.5px; line-height:1.4; white-space:normal; }
 }
+@media (max-width:640px){ .mx-u-layout-zip .ya .l rt{ left:0; transform:none; } }
 @media (max-width:300px){ .mx-u-layout-zip .rows p{ padding:0 3px 0 7px; } .mx-u-layout-zip .ya{ letter-spacing:-.04em; } }

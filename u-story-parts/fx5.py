@@ -48,12 +48,23 @@ if which == 'umi':
 if which == 'teiden':
     ed('30-teiden.js', [("dark = sheet(w, HH, D, (g) => { facade(g, 0); ground(g, 0); });", "dark = sheet(w, HH, D, (g) => { facade(g, 0); ground(g, 0); /* 真っ暗でも読めるだけの、ごく弱い輪かく：屋上の線・階の線・窓のふち */ g.strokeStyle = 'rgba(150,172,226,.34)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(0, 1); g.lineTo(w, 1); g.stroke(); g.strokeStyle = 'rgba(140,162,220,.2)'; g.lineWidth = 1; for (let i = 0; i < NC * NF; i++){ const x = ux(i) + WX, y = 17 + uy(i) + WY; g.strokeRect(x, y, WW, WH); g.beginPath(); g.moveTo(x + WW / 2, y); g.lineTo(x + WW / 2, y + WH); g.stroke(); } });")])
 if which == 'denwa':
+    ed('00-head.js', [("if (S.T >= +b.dataset.to - .05) on = i;", "if (S.T >= +(b.dataset.on || b.dataset.to) - .05) on = i;")])
+    s = rd('60-nuno.js')
+    for i, (to, on) in enumerate([('3.2', '2.4'), ('5.6', '4.8'), ('8.6', '7.2'), ('11', '9.8'), ('14', '12')]):
+        assert s.count('data-to="%s"' % to) == 1; s = s.replace('data-to="%s"' % to, 'data-to="%s" data-on="%s"' % (to, on))
+    wr('60-nuno.js', s)
+    ed('70-umi.js', [('data-to="13"', 'data-to="13" data-on="9.9"')])
     ed('90-denwa.js', [
      ("<p>いそがしい<i>んだって。</i></p>", "<p>仕事が、<i>いそがしいの。</i></p>"),
-     ('<button type="button" data-to="14">会いに行く</button>', '<button type="button" data-to="9.4">会いに行く</button>'),
+     ('data-to="6.4">切る', 'data-to="6.4" data-on="5.2">切る'), ('data-to="14">会いに行く', 'data-to="14" data-on="8.4">会いに行く'),
      ("K = nar ? .6 : 1.1", "K = nar ? .52 : 1.1"),
-     ("lx = lerp(w * .25 - gap / 2,", "far = nar ? 1 - near : 0, lx = lerp(w * (nar ? .17 : .25) - gap / 2,"),
-     ("rx = lerp(w * .75 + gap / 2,", "rx = lerp(w * (nar ? .83 : .75) + gap / 2,"),
+     ("lx = lerp(w * .25 - gap / 2,", "lx = lerp(w * (nar ? .17 : .25) - gap / 2 * (nar ? .3 : 1),"),
+     ("rx = lerp(w * .75 + gap / 2,", "rx = lerp(w * (nar ? .83 : .75) + gap / 2 * (nar ? .3 : 1),"),
+     ("const x = -128; box(g, x - 46, -92, 92, 152, C.kon2);", "const x = nar ? 26 : -128; if (nar) g.translate(0, 34); box(g, x - 46, -92, 92, 152, C.kon2);"),
+     ("if (out > 0){ g.globalAlpha = out; g.drawImage(soto, mx - 2 + gap / 2, 0, w / 2 + 2, H);", "if (out > 0){ /* 朝の上に、雪の夜が右はしから幕のように入る（色をまぜない） */ g.beginPath(); g.rect(w - (w - mx) * out, 0, w, H); g.clip(); g.drawImage(soto, mx - 2 + gap / 2, 0, w / 2 + 2, H);"),
     ])
     X = '91-denwa-text.js'
-    s = rd(X); s = s.replace('「いそがしいんだって。」', '「仕事が、いそがしいの。」'); wr(X, s)
+    s = rd(X); assert s.count('「いそがしいんだって。」') == 1
+    s = s.replace('「いそがしいんだって。」', '「仕事が、いそがしいの。」'); wr(X, s)
+    ed(X, [("右の背景は、朝から雪の夜へ。足もとに旅行かばん", "右の背景は、右はしから雪の夜が幕のように入って、朝と入れかわる（色をまぜると灰色ににごる）。旅行かばんを持つ"),
+      ("自動でも14秒で進む。", "自動でも14秒で進む。選ばれた印は、線が切れたら「切る」、ドアが見えはじめたら「会いに行く」に移す。\n・スマホ：二人を左右のはしへ寄せ、間に電話の線がよく見えるようにする。旅行かばんは娘の体の前に置く。".replace('\n', '\r\n' if '\r\n' in s else '\n'))])

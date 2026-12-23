@@ -1,11 +1,10 @@
-横書きは「順を追って読む」、縦書きは「声に出して読む」ための並びです。
+.mx-u-layout-zip .ya rt{ font-size:12px; font-weight:700; letter-spacing:0; line-height:1.1; }
 >>>
-ここでは、順を追って読む説明を横に、声に出して読む詩を縦に組んでいます。
+/* ふりがなは、漢字の幅を広げないように、上へ重ねて置く。長い物は、語の頭にそろえて、次のかなの上まではみ出させる */
+.mx-u-layout-zip .ya ruby{ display:inline-block; position:relative; padding-top:13px; line-height:1.15; }
+.mx-u-layout-zip .ya rt{ display:block; position:absolute; left:50%; top:0; transform:translateX(-50%); white-space:nowrap; font-size:12px; font-weight:700; letter-spacing:-.08em; line-height:1.1; }
 ===
-[x - (nar ? 22 : 74), Y1 + F1 * .5, nar ? 44 : 104, H - Y1 - F1 * .5, 'v', .8]
+@media (max-width:300px){ .mx-u-layout-zip .rows p
 >>>
-[x - (nar ? 22 : 74), Y1 + F1 * .5, nar ? 44 : 104, F1 * .12 + (nar ? 25 * (2.5 + (T1[i][1].length + T1[i][2].length) * 1.04) : 37 * (.4 + max(1.55 + T1[i][1].length * 1.04, 3.9 + T1[i][2].length * 1.04))), 'v', .8]
-===
-.concat(COLX.map(x => [x
->>>
-.concat(COLX.map((x, i) => [x
+@media (max-width:640px){ .mx-u-layout-zip .ya .l rt{ left:0; transform:none; } }
+@media (max-width:300px){ .mx-u-layout-zip .rows p

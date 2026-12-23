@@ -19,7 +19,7 @@ IT.hari = { name:'ブラシ店のはりねずみ：半分に縮むたび、毛�
       const da = SP / n, hw = da * hf, b0 = b - .02 * R; const tl = sm(2.5, 3, v) * .16 * R; if (tl > 0) g.fillRect(cx, bot - tl, .985 * R, tl); g.beginPath();
       for (let i = 0; i < n; i++){ const s = i % 2 ? -1 : 1, a = -(A0 + (i + .5) * da) - s * da * .5 * m, H = hw * (1 + m), j = jig ? jig * sin(i * .55 - jig * 9) : 0, c0 = a - H, c1 = a + H; g.moveTo(cx + cos(c0) * b0, sin(c0) * b0); g.arc(cx, 0, R, c0 + j, c1 + j); g.lineTo(cx + cos(c1) * b0, sin(c1) * b0); g.closePath(); } g.fill();
       const L = (p, q) => lerp(p * R, q, k); g.beginPath(); g.moveTo(cx, bot); g.lineTo(L(-.2, cx - .05 * R), L(-.414, -.42 * R)); g.bezierCurveTo(L(-.46, -.42 * R), L(-.52, -.60 * R), L(-.62, -.66 * R), L(-.30, -.34 * R), -.93 * R, ny - nr * .86); g.lineTo(-.93 * R, ny + nr); g.quadraticCurveTo(-.80 * R, bot, -.62 * R, bot); g.closePath(); g.fill(); g.beginPath(); g.arc(-.93 * R, ny, nr, 0, TAU); g.fill();
-      const ey = V([.04, .045, .065, .095, .12], v) * R; { g.fillStyle = BG; g.beginPath(); g.arc(-.60 * R, -V([.17, .17, .19, .25, .27], v) * R, ey, 0, TAU); g.fill(); }
+      const ey = V([.04, .045, .065, .095, .12], v) * R; { g.fillStyle = BG; g.beginPath(); g.arc(-.60 * R, -V([.17, .17, .19, .24, .23], v) * R, ey, 0, TAU); g.fill(); }
       const er = 1 - sm(1.2, 1.9, v); if (er > .02){ g.lineWidth = .028 * R * er; g.strokeStyle = BG; g.lineCap = 'round'; g.beginPath(); g.arc(-.345 * R, -.255 * R, .095 * R, -PI * .9, PI * .3); g.stroke(); }
       g.restore(); };
     const HT = ['縮めるなら、', '毛をへらす。'], fs = nar ? (w - 28) / 5.72 : w * .084, hx = nar ? 14 : w - 34 - fs * 5.62, hy = nar ? 58 : 24;
