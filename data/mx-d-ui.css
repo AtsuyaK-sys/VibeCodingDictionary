@@ -93,9 +93,10 @@
 .mx-d-ui-cake .side{ position:absolute; right:0; top:0; bottom:0; width:300px; padding:0 24px 0 22px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; background:#e6eed3; }
 .mx-d-ui-cake .num{ font-size:58px; line-height:1.1; margin:6px 0 4px; } .mx-d-ui-cake .num small:first-child{ display:block; font-size:15px; margin:0; } .mx-d-ui-cake .msg{ min-height:63px; margin-bottom:8px; }
 .mx-d-ui-cake .rd{ margin-bottom:12px; } .mx-d-ui-cake .rd span{ flex-direction:column; line-height:1.25; padding:5px 0; } .mx-d-ui-cake .rd small{ display:block; font-size:12px; font-weight:500; }
+.mx-d-ui-cake .go{ margin-top:10px; min-height:44px; text-align:center; font-weight:900; font-size:15px; color:#fff; background:#1f3a1c; border-radius:8px; } .mx-d-ui-cake .go[hidden]{ display:none; } .mx-d-ui-cake .ov{ position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; overflow:visible; } .mx-d-ui-cake .ov path{ fill:none; stroke:#1f3a1c; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; } .mx-d-ui-cake .ov path:first-child{ stroke:#fff; stroke-width:6; }
 .mx-d-ui-cake .tag{ position:absolute; left:0; top:0; padding:1px 9px; border-radius:4px; background:#1f3a1c; color:#fff; font-size:14px; pointer-events:none; }
-@media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-ui-cake){ height:646px; } .mx-d-ui-cake .mx-d-ui-gl{ bottom:auto; height:260px; } .mx-d-ui-cake .side{ left:0; width:auto; top:260px; padding:10px 14px 0; justify-content:flex-start; } .mx-d-ui-cake .num{ font-size:44px; } .mx-d-ui-cake .msg{ min-height:42px; } }
-@media (max-width:300px){ .stage:has(> .stage-inner > .mx-d-ui-cake){ height:660px; } }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-ui-cake){ height:696px; } .mx-d-ui-cake .mx-d-ui-gl{ bottom:auto; height:260px; } .mx-d-ui-cake .side{ left:0; width:auto; top:260px; padding:10px 14px 0; justify-content:flex-start; } .mx-d-ui-cake .num{ font-size:44px; } .mx-d-ui-cake .msg{ min-height:42px; } }
+@media (max-width:300px){ .stage:has(> .stage-inner > .mx-d-ui-cake){ height:712px; } }
 @media (max-width:640px){ .mx-d-ui-cake .msg{ min-height:63px; } }
 /* 水：れんが色の壁・白木の棚・青緑のボトル */
 .mx-d-ui-water .mx-d-ui-app{ --ink:#0f2f35; --knob:#fff6e6; --pan:#f3dcc6; background:#d98d68; color:#0b2328; }
