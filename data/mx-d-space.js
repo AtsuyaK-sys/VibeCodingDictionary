@@ -44,7 +44,7 @@ function film(S, o = {}){
   // 全部の素材で共通の値
   const C = F.common = { uLa:{ value:null }, uLb:{ value:null }, uLm:{ value:new T.Vector4(1, 1, 0, 1) }, uProbe:{ value:-1 }, uGi:{ value:1 }, uSpo:{ value:o.spo ?? 1.6 }, uPen:{ value:o.pen ?? .02 }, uTime:{ value:0 }, uOut:{ value:o.out ?? 1 }, ...(o.roomU || {}) };
   // 素材。p は MeshPhysicalMaterial の値。x: col・rough（色と粗さを変える式）, bump（高さの関数の本体）, amp, eps, emit（光る色の式）, cookie（太陽に掛ける式）, vert（点を動かす式）, pars, u, dyn（動く物）
-  F.mat = (p, x = {}) => { const m = new T.MeshPhysicalMaterial({ envMapIntensity:1, ...p }), src = [x.pars, x.col, x.rough, x.bump, x.amp, x.eps, x.emit, x.cookie, x.vert, x.vpars, x.dyn, x.end, x.irr, x.po].join('¦');
+  F.mat = (p, x = {}) => { const m = new T.MeshPhysicalMaterial({ envMapIntensity:1, ...p }), src = [x.pars, x.col, x.rough, x.bump, x.amp, x.eps, x.emit, x.cookie, x.vert, x.vpars, x.dyn, x.end, x.irr, x.po, x.shK].join('¦');
     m.customProgramCacheKey = () => 'sp' + (o.room || '') + src; m.userData.dyn = !!x.dyn; m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, C, x.u || {}); if (x.dyn) sh.uniforms.uProbe = m.userData.probe = { value:x.dyn === true ? 0 : x.dyn };
       sh.vertexShader = `varying vec3 vWp, vWn, vIr, vPo; varying vec3 vTi; varying vec4 vLo; uniform highp sampler2D uLa, uLb; uniform vec4 uLm; uniform float uProbe, uTime; ${x.dyn ? '' : 'attribute float lm; attribute vec3 tint; attribute vec4 loc;'}
         vec3 lmAt(float i){ i = floor(i + .5); ivec2 q = ivec2(int(mod(i, 512.)), int(floor(i / 512.))); vec3 a = texelFetch(uLa, q, 0).rgb * uLm.x; if (uLm.z > 0.) a = mix(a, texelFetch(uLb, q, 0).rgb * uLm.y, uLm.z); return a; }
@@ -58,7 +58,7 @@ function film(S, o = {}){
         ${x.dyn ? 'vLo = vec4(position, 0.); vTi = vec3(1.); float pf = fract(uProbe), pi = floor(uProbe) * 6.; vIr = mix(cube(pi, vWn), cube(pi + 6., vWn), pf);' : `vLo = loc; vTi = tint; vIr = ${o.room ? 'lmR(lm, position)' : 'lmAt(lm)'};`} }`);
       let f = sh.fragmentShader;
       f = f.replace('#include <common>', '#include <common>\nvarying vec3 vWp, vWn, vIr, vPo; varying vec3 vTi; varying vec4 vLo; uniform float uGi, uSpo, uTime;' + NOISE + (x.pars || '') + (x.bump ? `\nfloat bump(vec3 p, vec3 q){ ${x.bump} }` : ''));
-      f = f.replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n#ifdef USE_SHADOWMAP\n' + SOFT + '\n#define getShadow spShadow\n#endif');
+      f = f.replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n#ifdef USE_SHADOWMAP\n' + SOFT + (x.shK ? `\n#define getShadow(a, b, c, d, e, f) mix(1., spShadow(a, b, c, d, e, f), ${x.shK})` : '\n#define getShadow spShadow') + '\n#endif');
       f = f.replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= vTi;\n' + (x.col || '')); if (x.rough) f = f.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + x.rough);
       if (x.bump) f = f.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { vec3 bp = ${x.po ? 'vPo' : 'vWp'}, bq = vLo.xyz; float e = ${(x.eps || .004).toFixed(5)}, b0 = bump(bp, bq); vec3 ex = dFdx(bp), ey = dFdy(bp), qx = dFdx(vLo.xyz), qy = dFdy(vLo.xyz); float lx = max(length(ex), 1e-5), ly = max(length(ey), 1e-5), sx = max(e, lx), sy = max(e, ly);
@@ -649,8 +649,8 @@ drops.material.uniforms.uBlur.value = blur(NEAR);             // しずくは、
 
 /* ---------- 上りつづける階段 ---------- 1つの角度からだけ、輪がつながって見える。影は、はじめから本当の形を言っている */
 items.push({ id:'ring', name:'上りつづける階段：影だけが、本当のことを言う', en:'The Endless Stair', h:470, wide:true, tags:['3D', 'だまし絵', '視点', '影'],
-  desc:'白い階段が輪になっていて、ねじ巻き人形が<b>上っても上っても、もとの段にもどってきます</b>。でも、となりに落ちた影を見ると、輪は切れています。人形が最後の段から次の段へ跳ぶ時、人形は1段しか動かないのに、影だけが遠くへ飛びます。飛ぶ前の場所は、地面に白い丸で残します。カメラが回りこむと、階段ははじめから切れていて、両はしの高さも離れていたと分かります。「見方を変えると分かる」ことを伝える見出しや、作品紹介に向きます。',
-  recipe:[['時間', '1周18.4秒。1.2〜2.1秒 切れ目を跳ぶ／3.9秒まで立ち止まり、影のちがいを見せる／10.2秒まで上る／13秒までに回りこむ／15.4秒まで止めて、18.2秒までにもどる'], ['段の数と高さ', '22段。1段の高さは「3√2 × tan(46度) ÷ 22」＝約0.20。1周で約4.4上がる'], ['つながって見える理由', '上のはしは、下のはしより 手前へ3・右へ3・上へ約4.4 ずれている。このずれが、カメラの向きとぴったり同じなので、重なって見える'], ['影の向き', '横長の画面では真横（右）へ、縦長の画面では下へ落とす。階段と影を並べて見くらべられる'], ['構図', '階段・人形・影の全部の角を画面の上の位置に直し、いちばん外の点が入る大きさを計算で決める'], ['レンズ', '620離れた所から、約1度の画角で写す。遠近がほとんど消えるので、ずれがばれない'], ['色', '段の上は白、横は青緑、地面は黄土色、人形は青、切り口は朱色。切り口は、回りこむまで見えない']],
+  desc:'白い階段が輪になっていて、ねじ巻き人形が<b>上っても上っても、もとの段にもどってきます</b>。でも、となりに落ちた影を見ると、輪は切れています。人形が最後の段から次の段へ跳ぶ時、人形は1段しか動かないのに、影だけが遠くへ飛びます。飛ぶ前の場所は、地面に白い丸で残します。カメラが回りこむと、階段ははじめから切れていて、両はしの高さも離れていたと分かります。「見方を変えると分かる」ことを伝える見出しや、作品紹介に向きます。種明かしでは、3秒足らずで約90度回りこむので、<b>酔う人がいます</b>。止めるボタンを付けてください。',
+  recipe:[['時間', '1周18.4秒。1.2〜2.1秒 切れ目を跳ぶ／3.9秒まで立ち止まり、影のちがいを見せる／10.2秒まで上る／13秒までに回りこむ／15.4秒まで止めて、18.2秒までにもどる'], ['段の数と高さ', '22段。1段の高さは「3√2 × tan(46度) ÷ 22」＝約0.20。1周で約4.4上がる'], ['つながって見える理由', '上のはしは、下のはしより 手前へ3・右へ3・上へ約4.4 ずれている。このずれが、カメラの向きとぴったり同じなので、重なって見える'], ['影の向き', '横長の画面では真横（右）へ、縦長の画面では下へ落とす。階段と影を並べて見くらべられる'], ['構図', '階段・人形・影の全部の角を画面の上の位置に直し、いちばん外の点が入る大きさを計算で決める'], ['レンズ', '620離れた所から、約1度の画角で写す。遠近がほとんど消えるので、ずれがばれない'], ['色', '段の上は白、横は青緑、地面は黄土色、人形は青、切り口は朱色。切り口と、上の段が1段目・2段目に落とす影は、回りこむ間だけ見せる（輪に見える間に、切れ目がばれないように）']],
   reduce:'階段が輪に見える角度の1枚で止めます。となりの影は、輪が切れたままです。',
   prompt:`three.js で、輪になって見える階段をねじ巻き人形が上りつづけ、影だけが本当の形を言っている、という見本を作ってください。1周18.4秒。
 ・階段：1×1、厚み0.56の四角い段を22段。向きは 奥へ4・左へ3・手前へ8・右へ6・奥へ1。1段ごとに 3×√2×tan(46度)÷22（約0.20）ずつ上げる。こうすると、最後の段の次の位置が、1段目より 右へ3・手前へ3・上へ約4.4 ずれ、カメラの向きとぴったり重なる。
@@ -658,6 +658,7 @@ items.push({ id:'ring', name:'上りつづける階段：影だけが、本当�
 ・人形：高さ約1.7の木のねじ巻き人形。青い上着、高い帽子、背中の真ちゅうのねじがゆっくり回る。左右にゆれながら、1段0.3秒で上る。
 ・カメラ：右ななめ45度、見下ろす角度46度。620離れて、約1度の画角で写す（遠近をほとんど消す）。
 ・光と影（いちばん大事）：強い日ざしを1つ。横長の画面では画面の左から当て、影を階段のすぐ右に並べて落とす。縦長の画面では奥から当て、影を階段の下に落とす。影は、はしまで全部画面に入れる。
+・切れ目をかくす：輪に見える角度の間は、1段目と2段目だけ影を受けないようにし、切り口も朱色にしない。カメラが回り始めたら、影と朱色を少しずつもどす。
 ・跳ぶ所：最後の段で1.2秒待ち、0.9秒かけて「見かけの次の段」へゆっくり跳ぶ。着いた瞬間に1段目へ移す（画面では同じ場所）。影は遠くへ飛ぶ。跳ぶ前の影の場所に白い丸を残し、新しい影まで点線を引く。1.8秒立ち止まって見せる。
 ・種明かし：10.2秒で最後の段に着いたら、13秒までにカメラを約90度回し、少し低くする。階段が切れていて、はしの高さが違うことを見せ、15.4秒まで止める。18.2秒までにもどる。
 ・動きを減らす設定：輪に見える角度の1枚で止める。`,
@@ -675,10 +676,12 @@ camera.fov = 2 * Math.atan(viewHeight / 2 / 620) * 180 / Math.PI;`,
     // 段の並び。1段ごとに R0 上がる。1周して「見かけの23段目」が、ちょうど1段目に重なる角度が1つだけある
     const EL = 46 * PI / 180, MV = [[0, -1, 4], [-1, 0, 3], [0, 1, 8], [1, 0, 6], [0, -1, 1]], N = 22, R0 = 3 * Math.SQRT2 * Math.tan(EL) / N, TH = .56, H0 = 1.5, P = [[0, 0]]; for (const [x, z, n] of MV) for (let i = 0; i < n; i++){ const p = P[P.length - 1]; P.push([p[0] + x, p[1] + z]); } const top = (i) => H0 + TH + i * R0;
     const VC = new T.Vector3(Math.cos(EL) / Math.SQRT2, Math.sin(EL), Math.cos(EL) / Math.SQRT2);
-    const plas = F.mat({ color:'#f4eee2', roughness:.88 }, { col:'{ float n = fb(vWp * 2.6); diffuseColor.rgb *= .90 + .16 * n; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62, .52, .40), smoothstep(.60, .78, fb(vWp * vec3(3., 1.1, 3.) + 9.)) * .22); if (vWn.y < .5) diffuseColor.rgb = vec3(.03, .19, .20) * (.86 + .28 * fb(vWp * 3.)); }', bump:'return vn(p * 20.) + .5 * vn(p * 52.);', amp:.0045 });
-    const lipM = F.mat({ color:'#0f6c70', roughness:.7 }), col = F.mat({ color:'#e9e0d0', roughness:.8 }, { col:'diffuseColor.rgb *= .92 + .14 * fb(vWp * 3.);' });
+    // uRv：回りこんだ度合い。輪に見える間（0）は、上の段が落とす影と、朱色の切り口を見せない
+    const uRv = { uRv:{ value:0 } }, RV = { u:uRv, pars:'uniform float uRv;', shK:'uRv' };
+    const plasX = (x) => F.mat({ color:'#f4eee2', roughness:.88 }, { ...x, col:'{ float n = fb(vWp * 2.6); diffuseColor.rgb *= .90 + .16 * n; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62, .52, .40), smoothstep(.60, .78, fb(vWp * vec3(3., 1.1, 3.) + 9.)) * .22); if (vWn.y < .5) diffuseColor.rgb = vec3(.03, .19, .20) * (.86 + .28 * fb(vWp * 3.)); }', bump:'return vn(p * 20.) + .5 * vn(p * 52.);', amp:.0045 }), plas = plasX(), plas1 = plasX(RV);
+    const lipM = F.mat({ color:'#0f6c70', roughness:.7 }), lip1 = F.mat({ color:'#0f6c70', roughness:.7 }, RV), col = F.mat({ color:'#e9e0d0', roughness:.8 }, { col:'diffuseColor.rgb *= .92 + .14 * fb(vWp * 3.);' });
     // 切り口だけ朱色。だまし絵の角度からは、どちらも見えない
-    const cutA = F.mat({ color:'#f4eee2', roughness:.88 }, { col:`diffuseColor.rgb *= .94 + .1 * fb(vWp * 2.6); if (vWn.y < .5) diffuseColor.rgb = vec3(.03, .19, .20) * (.86 + .28 * fb(vWp * 3.)); if (vWn.z < -.7) diffuseColor.rgb = vec3(.78, .10, .035);` }), cutB = F.mat({ color:'#f4eee2', roughness:.88 }, { col:`diffuseColor.rgb *= .94 + .1 * fb(vWp * 2.6); if (vWn.y < .5) diffuseColor.rgb = vec3(.03, .19, .20) * (.86 + .28 * fb(vWp * 3.)); if (vWn.z > .7 && abs(vWp.x) < .462 && vWp.y < ${(H0 + TH - R0 - .02).toFixed(4)}) diffuseColor.rgb = vec3(.78, .10, .035);` });
+    const cutA = F.mat({ color:'#f4eee2', roughness:.88 }, { u:uRv, pars:'uniform float uRv;', col:`diffuseColor.rgb *= .94 + .1 * fb(vWp * 2.6); if (vWn.y < .5) diffuseColor.rgb = vec3(.03, .19, .20) * (.86 + .28 * fb(vWp * 3.)); if (vWn.z < -.7) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.78, .10, .035), uRv);` }), cutB = F.mat({ color:'#f4eee2', roughness:.88 }, { ...RV, col:`diffuseColor.rgb *= .94 + .1 * fb(vWp * 2.6); if (vWn.y < .5) diffuseColor.rgb = vec3(.03, .19, .20) * (.86 + .28 * fb(vWp * 3.)); if (vWn.z > .7 && abs(vWp.x) < .462 && vWp.y < ${(H0 + TH - R0 - .02).toFixed(4)}) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.78, .10, .035), uRv);` });
     // 日ざしの向き。高さ1につき、影が SX・SZ だけずれる。横長では画面の右へ、縦長では画面の下へ
     const [SX, SZ] = nar ? [.62, .20] : [1.02, -1.02], HF = 1.75, shOf = (x, y, z) => new T.Vector2(x + SX * y, z + SZ * y);
     const uC = { uA:{ value:shOf(3, top(N) + .85, 3) }, uB:{ value:shOf(0, top(0) + .85, 0) }, uK:{ value:new T.Vector2() } };
@@ -686,9 +689,9 @@ camera.fov = 2 * Math.atan(viewHeight / 2 / 620) * 180 / Math.PI;`,
       // 白墨の跡：飛ぶ前の影の場所と、飛んだ先まで
       float w = .055, r = length(q - uA), an = atan(q.y - uA.y, q.x - uA.x); float ck = smoothstep(w, w * .5, abs(r - 1.45)) * step(an / 6.2832 + .5, uK.x); vec2 d = uB - uA; float L = length(d); d /= L; float s = dot(q - uA, d), v = abs(dot(q - uA, vec2(-d.y, d.x))); ck = max(ck, smoothstep(w, w * .5, v) * step(1.65, s) * step(s, mix(1.65, L - 1.2, uK.x)) * step(.36, fract(s / .62))); float he = L - 1.2 - s; ck = max(ck, smoothstep(w, w * .5, abs(v - he * .75) * .8) * step(0., he) * step(he, .55) * step(.98, uK.x)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.97, .95, .90), ck * uK.y * (.72 + .28 * vn(vWp * 22.))); }`, bump:'return vn(p * 22.) + .4 * vn(p * 60.);', amp:.008, fade:900 });
     F.box(sand, 110, .4, 110, 2, -.2, 2, { bevel:0, step:1.6, alb:[.62, .32, .06] });
-    for (let i = 0; i < N; i++) F.box(i === N - 1 ? cutA : i === 0 ? cutB : plas, 1, TH, 1, P[i][0], top(i) - TH / 2, P[i][1], { bevel:.018, step:.25, alb:[.5, .55, .52] });
+    for (let i = 0; i < N; i++) F.box(i === N - 1 ? cutA : i === 0 ? cutB : i === 1 ? plas1 : plas, 1, TH, 1, P[i][0], top(i) - TH / 2, P[i][1], { bevel:.018, step:.25, alb:[.5, .55, .52] });
     // 段の手前のふちの帯。低い段の側に置くと、上りの向きが読める
-    for (let i = 0; i < N; i++){ const q = i ? P[i - 1] : [0, 1], dx = q[0] - P[i][0], dz = q[1] - P[i][1]; F.box(lipM, dx ? .10 : 1.004, .02, dx ? 1.004 : .10, P[i][0] + dx * .452, top(i) - .004, P[i][1] + dz * .452, { bevel:.004, step:.5, solid:false }); }
+    for (let i = 0; i < N; i++){ const q = i ? P[i - 1] : [0, 1], dx = q[0] - P[i][0], dz = q[1] - P[i][1]; F.box(i < 2 ? lip1 : lipM, dx ? .10 : 1.004, .02, dx ? 1.004 : .10, P[i][0] + dx * .452, top(i) - .004, P[i][1] + dz * .452, { bevel:.004, step:.5, solid:false }); }
     for (const i of [4, 7, 11, 15, 21]){ const h = top(i) - TH; F.put(col, lathe(T, [[0, 0], [.30, 0], [.30, .10], [.20, .16], [.155, .26], [.135, h - .22], [.19, h - .1], [.27, h - .06], [.27, h], [0, h]], 36, 1, true), F.at(P[i][0], 0, P[i][1])); F.solid(P[i][0], h / 2, P[i][1], .25, h, .25, 0, [.8, .76, .68]); }
     { const l = Math.hypot(SX, 1, SZ); F.sun([-SX / l * 40, 40 / l, -SZ / l * 40], [0, 0, 0], '#ffeccb', 8.2, 9, 5, 80, 2048); }
     F.probe(0, 9, 0); F.probe(0, 9, 0); F.build(); F.bake({ spp:256, sky:'return mix(vec3(.62, .55, .46), vec3(.34, .46, .74), clamp(d.y * 1.4, 0., 1.)) * .86;' });
@@ -710,7 +713,7 @@ camera.fov = 2 * Math.atan(viewHeight / 2 / 620) * 180 / Math.PI;`,
       const dir = Math.atan2(b[0] - a[0], b[1] - a[1]); if (head === null || dt <= 0 || Math.abs(dt) > .2) head = dir; head += Math.atan2(Math.sin(dir - head), Math.cos(dir - head)) * (1 - Math.exp(-Math.max(dt, 0) * 16)); doll.rotation.y = head;
       const walk = e > 0 && e < 1 ? Math.sin(PI * e) : 0, sd = idx % 2 ? 1 : -1; body.rotation.z = walk * sd * .13; body.rotation.x = big ? -.10 * Math.sin(PI * e) : 0; feet.forEach((f, i) => { const k = (i ? 1 : -1) === sd ? walk : big ? walk * .6 : 0; f.position.y = .055 + k * .07; f.rotation.x = -k * .5; }); arms.forEach((g, i) => { g.rotation.x = (i ? 1 : -1) * sd * walk * .7 - (big ? walk * 1.2 : 0); }); key.rotation.z = -tt * TAU * 9 / LOOP; F.sunL.shadow.needsUpdate = true;
       uC.uK.value.set(sm(W1 - .02, W1 + .55, t), t < W1 ? 0 : 1 - sm(4.6, 5.4, t));
-      const g = smoother(10.3, 13.0, t) - smoother(15.4, 18.2, t), az = lerp(A0, A1, g), el = lerp(EL, E1, g), { h:vh, c:ctr } = fitAt(az, el, nar ? .10 : .08, .035, .035); cam.fov = 2 * Math.atan(vh / 2 / DIST) * 180 / PI; cam.updateProjectionMatrix(); cam.position.set(ctr.x + Math.cos(el) * Math.sin(az) * DIST, ctr.y + Math.sin(el) * DIST, ctr.z + Math.cos(el) * Math.cos(az) * DIST); cam.lookAt(ctr);
+      const g = smoother(10.3, 13.0, t) - smoother(15.4, 18.2, t), az = (uRv.uRv.value = sm(.02, .30, g), lerp(A0, A1, g)), el = lerp(EL, E1, g), { h:vh, c:ctr } = fitAt(az, el, nar ? .10 : .08, .035, .035); cam.fov = 2 * Math.atan(vh / 2 / DIST) * 180 / PI; cam.updateProjectionMatrix(); cam.position.set(ctr.x + Math.cos(el) * Math.sin(az) * DIST, ctr.y + Math.sin(el) * DIST, ctr.z + Math.cos(el) * Math.cos(az) * DIST); cam.lookAt(ctr);
       F.render(tt); say(g > .3 ? '階段は、はじめから切れていた' : g > 0 ? (t < 14 ? '回りこんで見る' : 'ここから見ると、またつながる') : t < W0 ? '階段が、輪につながっている' : t < W1 ? '次の段へ、1歩だけ跳ぶ' : t < W2 + .3 ? '人形は1段だけ、影は遠くへ' : '上っても上っても、終わらない'); };
   }, { ...V0, fov:2, fit:.1, cam:[400, 400, 400], target:[0, 0, 0], still:.4, bg:'#dca13a', cls:'mx-d-space-ring', label:'白い階段が輪になり、青いねじ巻き人形が上りつづける。となりに落ちた影は輪になっておらず、カメラが回りこむと、階段が切れていることが分かる' }); },
 });
@@ -834,7 +837,7 @@ VD.annotate(TABS, {
   '山が迫る：離れながら望遠にすると、背景が伸びる':{ source:[['Dolly Zoom（Unity の公式の説明。距離と画角の計算。英語）', 'https://docs.unity3d.com/2018.3/Documentation/Manual/DollyZoom.html'], ['Dolly zoom（Wikipedia。英語）', 'https://en.wikipedia.org/wiki/Dolly_zoom']], checked:day, verify:'主役の所で写る高さを同じに保つ計算は、資料の式と同じです。大きさが変わらないのは、主役と同じ距離にある物だけです。幅1000の画面の写真で測ると、かばんの幅は、0秒が163画素、7.6秒が165画素で、変化は約1.2%でした。長いすの奥の背もたれや手前の草は、少し変わって見えます。山の高さと距離は見本用です。' },
   '箱庭：ぼかすと町が小さくなり、引くと机の上':{ source:[['Using Blur to Affect Perceived Distance and Size（Held ほか。ぼけと大きさの感じ方の研究の要旨。英語）', 'https://history.siggraph.org/?p=123134'], ['Circle of confusion（Wikipedia。ぼけの大きさの式。英語）', 'https://en.wikipedia.org/wiki/Circle_of_confusion']], checked:day, verify:'ぼけ方で大きさの感じ方が変わる、という点は研究の要旨だけを読みました（論文の本文は開けていません）。感じ方には個人差があります。ぼかすのと同時に、遠くのかすみも消しているので、ぼけだけの効果ではありません。' },
   '雨の窓：ピントを、しずくから街へ送る':{ source:[['Looking at Raindrops up Close（イリノイ大学 Physics Van。雨つぶがレンズとして働く話。英語）', 'https://van.physics.illinois.edu/ask/listing/1979'], ['Circle of confusion（Wikipedia。ぼけの大きさの式。英語）', 'https://en.wikipedia.org/wiki/Circle_of_confusion']], checked:day, verify:'しずくが遠くの景色を小さくさかさまに写すこと、ぼけの大きさが「1÷距離」の差に比例することは、資料の考え方のとおりです。しずくの中の景色は、街の絵をひっくり返して丸くゆがめた近い形で、光の曲がり方を1本ずつ計算した物ではありません。' },
-  '上りつづける階段：影だけが、本当のことを言う':{ source:[['Impossible triangle（オルデンブルク大学。1つの向きからだけ、つながって見える立体。英語）', 'https://uol.de/en/mediphysics-acoustics/impossible-triangle']], checked:day, verify:'離れている2つのはしが、1つの向きからだけ重なって見える、というしくみは資料と同じです（資料は三角形、この見本は階段）。人形は、最後の段の先へ跳んだ後、画面では同じ場所に見える1段目へ移しています。実物では起きない動きです。' },
+  '上りつづける階段：影だけが、本当のことを言う':{ source:[['Impossible triangle（オルデンブルク大学。1つの向きからだけ、つながって見える立体。英語）', 'https://uol.de/en/mediphysics-acoustics/impossible-triangle']], checked:day, verify:'離れている2つのはしが、1つの向きからだけ重なって見える、というしくみは資料と同じです（資料は三角形、この見本は階段）。人形は、最後の段の先へ跳んだ後、画面では同じ場所に見える1段目へ移しています。実物では起きない動きです。地面の影は計算どおりですが、上の段が1段目・2段目に落とす影だけは、輪に見える間は消しています。' },
   '開く家：窓の灯りの正体が、部屋ごとに分かる':{ source:[['Dolls’ house, 1673（V&A 博物館の所蔵品の記録。正面が左右の扉になった人形の家。英語）', 'https://api.vam.ac.uk/v2/object/O98316']], checked:day, verify:'正面を扉のように左右へ開いて部屋を見せる作りは、1673年の人形の家にもあります（高さ107cm、4部屋）。この見本の家の形、部屋、灯りは新しく考えた物で、所蔵品の写しではありません。' },
 });
 })();
