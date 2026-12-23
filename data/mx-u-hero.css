@@ -147,3 +147,50 @@
   .mx-u-hero-wagashi .nm{ left:10px; }
   .mx-u-hero-wagashi .ld{ left:31px; line-height:1.7; }
 }
+
+.mx-u-hero-print{ color:#23201e; background:#f4efe3; }
+.mx-u-hero-print .in{ position:absolute; left:4.8cqw; bottom:22px; display:flex; align-items:flex-end; gap:26px; }
+.mx-u-hero-print .nm{ font:900 17px/1 "Noto Serif JP","Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif; letter-spacing:.06em; padding-bottom:3px; }
+.mx-u-hero-print .ld{ font:700 12.5px/1.6 var(--font); }
+.mx-u-hero-print fieldset{ position:absolute; right:4cqw; bottom:20px; display:flex; align-items:center; gap:8px; margin:0; padding:0; border:0; min-width:0; }
+.mx-u-hero-print legend{ float:left; padding:0; margin-right:8px; font:700 12.5px/40px var(--font); }
+.mx-u-hero-print label{ position:relative; cursor:pointer; }
+.mx-u-hero-print input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.mx-u-hero-print label span{ display:grid; place-items:center; width:40px; height:40px; border:2px solid var(--c); font:900 17px/1 "Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif; color:#23201e; }
+.mx-u-hero-print .dn input:checked + span{ background:var(--c); color:var(--k); }
+.mx-u-hero-print input:focus-visible + span{ outline:3px solid #23201e; outline-offset:3px; }
+.mx-u-hero-print .c0{ --c:#23201e; --k:#f4efe3; } .mx-u-hero-print .c1{ --c:#eab02c; --k:#23201e; } .mx-u-hero-print .c2{ --c:#c93c20; --k:#fff; } .mx-u-hero-print .c3{ --c:#1f4f7d; --k:#fff; }
+@media (max-width:640px){
+  .mx-u-hero-print .in{ left:14px; right:10px; bottom:78px; gap:10px; justify-content:space-between; align-items:flex-start; }
+  .mx-u-hero-print .nm{ font-size:14.5px; line-height:1.35; letter-spacing:0; padding-top:1px; } .mx-u-hero-print .nm span{ display:block; }
+  .mx-u-hero-print .ld{ font-size:12px; line-height:1.65; white-space:nowrap; }
+  .mx-u-hero-print fieldset{ right:44px; left:14px; bottom:22px; gap:8px; }
+  .mx-u-hero-print legend{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+}
+
+.mx-u-hero-shoe{ --min:"Yu Mincho","YuMincho","Hiragino Mincho ProN","Noto Serif JP","Noto Serif CJK JP",serif; background:#1d4a41; color:#f3e4c8; }
+.mx-u-hero-shoe .big{ position:absolute; left:3.4cqw; top:6px; display:flex; align-items:baseline; white-space:nowrap; line-height:1; }
+.mx-u-hero-shoe .big b{ font:italic 400 min(34cqw, 330px)/.9 "Times New Roman",Times,"Noto Serif",serif; min-width:.56em; letter-spacing:-.04em; }
+.mx-u-hero-shoe .big span{ font:500 58px/1 var(--min); margin-left:8px; }
+.mx-u-hero-shoe .tx{ position:absolute; left:4.4cqw; bottom:34px; }
+.mx-u-hero-shoe .nm{ font:600 24px/1 var(--min); letter-spacing:.1em; }
+.mx-u-hero-shoe .ld{ margin-top:16px; font:500 14px/1.9 var(--min); letter-spacing:.04em; white-space:nowrap; }
+.mx-u-hero-shoe .sl{ margin-top:14px; }
+.mx-u-hero-shoe .sl label{ display:flex; align-items:center; gap:10px; font:500 13px/1 var(--min); white-space:nowrap; }
+.mx-u-hero-shoe .sl input{ width:130px; height:28px; margin:0; accent-color:#ff6a45; }
+.mx-u-hero-shoe .lb{ position:absolute; left:0; top:0; font:500 13px/1 var(--min); letter-spacing:.06em; white-space:nowrap; }
+.mx-u-hero-shoe button{ position:absolute; right:4.4cqw; bottom:16px; width:232px; height:54px; border:0; background:none; font:600 17px/1 var(--min); letter-spacing:.06em; white-space:nowrap; transition:color .3s; }
+.mx-u-hero-shoe button:hover{ background:rgb(255 255 255 / .1); }
+@media (max-width:640px){
+  .mx-u-hero-shoe .big{ left:14px; top:4px; }
+  .mx-u-hero-shoe .big b{ font-size:150px; }
+  .mx-u-hero-shoe .big span{ font-size:32px; }
+  .mx-u-hero-shoe .tx{ left:0; right:0; top:0; bottom:0; }
+  .mx-u-hero-shoe .nm{ position:absolute; right:14px; top:18px; writing-mode:vertical-rl; font-size:17px; }
+  .mx-u-hero-shoe .ld{ position:absolute; left:14px; bottom:92px; margin:0; font-size:13px; line-height:1.7; }
+  .mx-u-hero-shoe .sl{ position:absolute; right:14px; top:150px; margin:0; }
+  .mx-u-hero-shoe .sl input{ width:74px; }
+  .mx-u-hero-shoe .sl label{ font-size:12px; gap:6px; }
+  .mx-u-hero-shoe .lb{ font-size:12px; }
+  .mx-u-hero-shoe button{ left:14px; right:14px; bottom:20px; width:auto; }
+}
