@@ -1,0 +1,15 @@
+/* 3Dの動き表現集 — 光と影（mx-d-light 接頭辞） */
+.mx-d-light-cap{ position:absolute; left:26px; top:22px; margin:0; max-width:min(60%,420px); font:700 16px/1.5 "Noto Sans JP", system-ui, sans-serif; letter-spacing:.04em; word-break:auto-phrase; text-wrap:balance; pointer-events:none; }
+@media (max-width:640px){ .mx-d-light-cap{ left:14px; top:12px; right:14px; max-width:none; font-size:14px; } }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-light-room){ --stage-h:450px !important; } }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-light-ecl){ --stage-h:440px !important; } }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-light-hill){ --stage-h:460px !important; } }
+.mx-d-light-crane{ cursor:grab; touch-action:pan-y; }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-light-crane){ --stage-h:500px !important; } }
+@media (min-width:641px){ .mx-d-light-crane .mx-d-light-cap{ top:auto; bottom:66px; } }
+@media (max-width:640px){ .mx-d-light-crane .mx-d-light-cap{ right:36%; } }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-light-candle){ --stage-h:450px !important; } }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-light-rgb){ --stage-h:410px !important; } }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-light-relief){ --stage-h:430px !important; } }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-light-cry){ --stage-h:450px !important; } }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-light-wat){ --stage-h:450px !important; } }
