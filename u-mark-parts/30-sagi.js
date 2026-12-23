@@ -35,5 +35,5 @@ IT.sagi = { name:'クリーニング店のサギ：針金1本を曲げ、シャ�
       const pg = pr(t, 3.75, .4, ease.inOutCubic); let X = px, Y = py, r = 10 * k; if (pg < 1 && c){ X = lerp(cx + c[2] * k, px, pg); Y = lerp(by + c[3] * k, py, pg); } { if (!c){ X = cx + all[0][2] * k; Y = by; } g.fillStyle = RD; g.beginPath(); g.arc(X, Y, r, 0, TAU); g.fill(); }
       /* 右の小さなしるし：線だけの形 */
       const a = pr(t, 4.9, .5); if (a > 0){ g.save(); g.globalAlpha = a; g.translate(mk[0], mk[1]); g.scale(mk[2], mk[2]); line(g, 99, 17, true); g.fillStyle = RD; g.beginPath(); g.arc(PEG[0], PEG[1] + 3, 14, 0, TAU); g.fill(); g.restore(); }
-      nm.forEach((e, i) => { const u = pr(t, .1 + i * .16, .6); e.style.clipPath = `inset(-10% ${(1 - u) * 100}% -20% 0)`; e.style.display = 'inline-block'; }); nf.style.opacity = pr(t, .7, .6); };
+      nm.forEach((e, i) => { const u = pr(t, .95 + i * .16, .6); e.style.clipPath = `inset(-10% ${(1 - u) * 100}% -20% 0)`; e.style.display = 'inline-block'; }); nf.style.opacity = 1; };
   }, { still:14 }) };
