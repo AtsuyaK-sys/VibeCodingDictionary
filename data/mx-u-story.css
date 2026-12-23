@@ -32,3 +32,24 @@
   .mx-u-story-neko .ln p{ font-size:14px; line-height:1.55; bottom:auto; top:0; }
   .mx-u-story-neko .mx-u-story-r{ left:18px; right:18px; bottom:12px; }
 }
+
+.mx-u-story-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.mx-u-story-hashira{ color:#4a2a18; }
+.mx-u-story-hashira .n{ position:absolute; left:56cqw; top:24cqh; white-space:nowrap; line-height:1; font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho","YuMincho",serif; }
+.mx-u-story-hashira .n b{ font-weight:400; font-size:148px; letter-spacing:-.05em; font-variant-numeric:tabular-nums lining-nums; }
+.mx-u-story-hashira .n span{ font-size:18px; margin-left:.9em; }
+.mx-u-story-hashira .ln{ position:absolute; left:56.6cqw; right:20px; top:calc(24cqh + 168px); height:80px; font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho","YuMincho",serif; }
+.mx-u-story-hashira .ln p{ position:absolute; left:0; top:0; font-size:24px; font-weight:600; line-height:1.7; letter-spacing:.03em; }
+.mx-u-story-hashira .ag{ position:absolute; left:55.4cqw; bottom:9px; display:flex; gap:2px; color:#ffeedb; }
+.mx-u-story-hashira .ag button{ min-width:44px; height:42px; padding:0 6px; border:0; background:none; font:500 18px/1 "Noto Serif JP","Hiragino Mincho ProN","Yu Mincho","YuMincho",serif; border-top:2px solid rgba(255,238,219,.35); }
+.mx-u-story-hashira .ag button[aria-current]{ border-top:5px solid #ffd84f; color:#ffd84f; font-weight:700; }
+.mx-u-story-hashira .ag i{ font-size:11px; }
+@media (max-width:640px){
+  .mx-u-story-hashira .n{ left:16px; top:calc(61.5cqh + 14px); color:#ffeedb; }
+  .mx-u-story-hashira .n b{ font-size:66px; }
+  .mx-u-story-hashira .n span{ font-size:13px; margin-left:.6em; }
+  .mx-u-story-hashira .ln{ left:18px; right:12px; top:calc(61.5cqh + 86px); height:52px; color:#ffeedb; }
+  .mx-u-story-hashira .ln p{ font-size:15.5px; line-height:1.6; }
+  .mx-u-story-hashira .ag{ left:10px; right:10px; bottom:8px; gap:0; }
+  .mx-u-story-hashira .ag button{ flex:1; min-width:0; padding:0; font-size:16px; }
+}
