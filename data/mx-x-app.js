@@ -101,6 +101,107 @@ IT.kaimono = XS.item({
   fixes:[], recipe:[], reduce:'', prompt:'…', code:'',
 });
 
+/*<mizu>*/
+/* ---------- 窓ぎわの水やり帳 ---------- 棚の鉢の並びが、そのまま一覧。鉢の濃い所が、残っている水。水をやると、下の葉から順に起きる */
+const KYO = 19, DAY5 = (d) => '日月火水木金土'[new Date(2027, 4, d).getDay()];
+const HACHI = [   // 名前, 何日ごと, 前に水をやった日（5月）, 絵の高さ, 鉢[上の幅, 下の幅, 高さ], 棚（0 = 上の段、1 = 下の段）, 左からの位置%
+  ['ゴムの木', 10, 13, 470, [132, 98, 108], 1, 13.5], ['シダ', 2, 17, 206, [104, 78, 82], 0, 60], ['バジル', 1, 18, 206, [98, 74, 84], 0, 37.5], ['サボテン', 21, 7, 212, [92, 68, 74], 1, 35.5],
+  ['ポトス', 5, 13, 156, [100, 76, 76], 0, 85.5], ['<ruby>多肉<rt>たにく</rt></ruby>', 14, 11, 132, [118, 92, 56], 1, 54], ['ゼラニウム', 3, 17, 236, [108, 80, 88], 1, 73.5],
+].map(([n, every, last, h, pot, dan, x]) => ({ n, p:n.replace(/<rt>.*?<\/rt>|<[^>]+>/g, ''), every, last, h, pot, dan, x, left:last + every - KYO }));
+const mix = (a, b, t) => '#' + [1, 3, 5].map((i) => round(lerp(parseInt(a.slice(i, i + 2), 16), parseInt(b.slice(i, i + 2), 16), clamp(t))).toString(16).padStart(2, '0')).join('');
+const mizuHTML = `<div class="wa">
+  <header data-box><p class="na">窓ぎわの水やり帳</p><h3><span class="t1"><output class="h1"></output></span><output class="h2"></output></h3><p class="kyo">2027年5月19日（水）</p></header>
+  <div class="mado"><ol class="youka" data-box aria-label="7日分の、水やりの数">${[0, 1, 2, 3, 4, 5, 6].map((i) => `<li><span>${i ? DAY5(KYO + i) : '今日'}</span><b>${KYO + i}</b><output class="tsubu"></output></li>`).join('')}</ol>
+    <ul class="tana">${HACHI.map((q, i) => `<li class="d${q.dan}" style="--x:${q.x}%;--h:${q.h}px"><label><input type="checkbox" value="${i}"><span class="e" data-pic="${q.p}"></span><span class="fuda"><b>${q.n}</b><output></output><small>${q.every === 1 ? '毎日' : q.every + '日ごと'}</small></span></label></li>`).join('')}</ul>
+    <i class="ita a" aria-hidden="true"></i><i class="ita b" aria-hidden="true"></i></div>
+  <div class="hashi" data-box><p class="msg"><output></output></p><p class="err" hidden></p><button type="button" class="yaru" hidden><output>それでも、やった</output></button></div>
+  <footer data-box><p>鉢の色の濃い所が、残っている水です。</p><p>日数は見本です。育て方の目安ではありません。</p></footer></div>`;
+
+/* 草木の絵。根元のまん中が (0, 0)、上がマイナス。w = 葉ごとのしおれ具合（1 = たれた、0 = 起きた）。葉の番号は下から */
+const dir = (s, e) => [s * cos(e), -sin(e)], P1 = (n) => n.toFixed(1), pp = (p) => P1(p[0]) + ' ' + P1(p[1]), add2 = (p, d, k) => [p[0] + d[0] * k, p[1] + d[1] * k];
+function ha(p, s, e, len, wid, bend = .3){   // 葉1枚：つけ根、左右、上向きの角度、長さ、幅、先のたれ
+  const a = add2(p, dir(s, e), len * .5), b = add2(a, dir(s, e - bend), len * .5), dx = b[0] - p[0], dy = b[1] - p[1], L = Math.hypot(dx, dy) || 1, n = [-dy / L * wid * .66, dx / L * wid * .66];
+  const c = (q, k, m) => pp([q[0] + n[0] * k + dx * m, q[1] + n[1] * k + dy * m]);
+  return [`M${pp(p)}C${c(p, 1, .12)} ${c(a, 1, .12)} ${pp(b)}C${c(a, -1, .12)} ${c(p, -1, .12)} ${pp(p)}Z`, `M${pp(p)}Q${pp(a)} ${pp(add2(p, [dx, dy], .9))}`];
+}
+const G = { deep:'#1f5138', mid:'#3c7a43', lite:'#6d9c48', kare:'#b3ab6c' };
+const sag = (e, w, k = 1.7) => max(-1.35, e - k * w);
+const KUSA = [
+  function gomu(w, H){ const o = [], N = 11, y0 = -100, T = H - 40, at = (k) => [sin(k * 2.6) * 9, y0 - (T - 100) * k]; let d = 'M' + pp(at(0)); for (let i = 1; i <= 12; i++) d += 'L' + pp(at(i / 12)); o.push([d, 0, '#6b4a35', 7]);
+    for (let i = 0; i < N; i++){ const k = .1 + .86 * i / (N - 1), s = i % 2 ? 1 : -1, l = lerp(104, 62, k), [a, b] = ha(at(k), s, sag(lerp(.2, .95, k), w[i]), l, l * .46 * (1 - .4 * w[i]), .35); o.push([a, mix(i % 3 ? G.deep : '#2a6444', G.kare, w[i] * .8)], [b, 0, '#7fa58a', 1.4]); }
+    const t = at(1); o.push([`M${P1(t[0] - 4)} ${P1(t[1] + 6)}Q${P1(t[0] - 3)} ${P1(t[1] - 20)} ${P1(t[0] + 3)} ${P1(t[1] - 34)}Q${P1(t[0] + 7)} ${P1(t[1] - 14)} ${P1(t[0] + 4)} ${P1(t[1] + 6)}Z`, '#b5583a']); return o; },
+  function shida(w){ const o = [], N = 13; for (let j = 0; j < N; j++){ const i = [0, 12, 1, 11, 2, 10, 3, 9, 4, 8, 5, 7, 6][j], k = i / (N - 1) * 2 - 1, s = k < 0 ? -1 : 1, v = w[floor(j * 9 / N)], L = lerp(118, 104, abs(k)); let p = [k * 26, -74], e = lerp(1.45, .5, abs(k)) - v * .75, st = 'M' + pp(p), lf = '';
+      for (let q = 1; q <= 15; q++){ e -= lerp(.055, .12, abs(k)) + v * .16; e = max(-1.5, e); p = add2(p, dir(s, e), L / 15); st += 'L' + pp(p); const m = 25 * sin(PI * (q / 15 * .88 + .1)) * (1 - .35 * v); for (const z of [-1, 1]) lf += `M${pp(p)}l${pp([dir(s, e + z * 1.05)[0] * m, dir(s, e + z * 1.05)[1] * m])}`; }
+      o.push([lf, 0, mix(j % 2 ? '#5b9148' : '#7fae55', '#b9ad6a', v * .85), 5.2], [st, 0, '#46703a', 1.6]); } return o; },
+  function bajiru(w){ const o = []; [[-16, -.34, .9], [18, .3, .94], [0, 0, 1.12]].forEach(([x, tilt, h], j) => { const N = 4, v = w[j * 2 + 1], at = (k) => { const a = tilt + (tilt >= 0 ? 1 : -1) * v * 1.35 * k, r = 104 * h * k; return [x + sin(a) * r, -80 - cos(a) * r]; };
+      let d = 'M' + pp(at(0)); for (let i = 1; i <= 8; i++) d += 'L' + pp(at(i / 8)); o.push([d, 0, '#5d8d45', 4]);
+      for (let i = 0; i < N; i++){ const k = .3 + .7 * i / (N - 1), u = w[min(8, j + i * 2)], l = lerp(46, 26, k * k) * h; for (const s of [-1, 1]){ const [a, b] = ha(at(k), s, sag(lerp(.25, .85, k), u, 1.5), l, l * .66 * (1 - .45 * u), .5); o.push([a, mix(s > 0 ? '#5a9a42' : '#3f8240', G.kare, u * .75)], [b, 0, '#a9cc86', 1.2]); } } }); return o; },
+  function saboten(){ const o = [], body = (x, y, r, h, c) => { o.push([`M${x - r} ${y}V${y - h + r}A${r} ${r} 0 0 1 ${x + r} ${y - h + r}V${y}Z`, c]); let d = '', t = ''; for (const k of [-.55, 0, .55]){ d += `M${x + r * k} ${y}V${y - h + r * .3 + abs(k) * r * .6}`; for (let v = y - 10; v > y - h + r * .7; v -= 13) t += `M${x + r * k - 4} ${v - 3}l4 3l4 -3`; } o.push([d, 0, '#2f6b4a', 1.6], [t, 0, '#e9eeda', 1.5]); };
+      o.push(['M-30 -112h-22q-12 0 -12 -12v-14', 0, '#4a8a5e', 21], ['M30 -98h20q12 0 12 -12v-26', 0, '#4a8a5e', 21]); body(0, -62, 31, 140, '#4a8a5e'); o.push(['M0 -200q-13 -4 -14 -16q9 1 14 8q5 -7 14 -8q-1 12 -14 16', '#e8734a']); return o; },
+  function potosu(w, H, nar){ const o = [], heart = (p, th, l, v, c) => { const r = (u, x) => { const y = x * l * (1 - .5 * v), z = u * l; return pp([p[0] + cos(th) * z - sin(th) * y, p[1] + sin(th) * z + cos(th) * y]); };
+      o.push([`M${r(.12, 0)}C${r(-.1, .3)} ${r(.1, .58)} ${r(.42, .48)}C${r(.7, .4)} ${r(.88, .16)} ${r(1.05, 0)}C${r(.88, -.16)} ${r(.7, -.4)} ${r(.42, -.48)}C${r(.1, -.58)} ${r(-.1, -.3)} ${r(.12, 0)}Z`, mix(c, G.kare, v * .85)], [`M${r(.2, .06)}C${r(.35, .3)} ${r(.6, .22)} ${r(.8, .06)}Q${r(.5, .1)} ${r(.2, .06)}Z`, mix('#cfdc93', '#d8cf9c', v)]); };
+      (nar ? [[-1, 74, 60], [1, 70, 66], [-1, 48, 34]] : [[-1, 100, 236], [1, 92, 300], [-1, 84, 70]]).forEach(([s, x, len], j) => { const at = (k) => { const L = k * (len + 70); return L < 70 ? [s * (18 + (x - 18) * sin(L / 70 * PI / 2)), -70 - 22 * sin(L / 70 * PI)] : [s * (x + sin(L * .03 + j) * 7), -70 + L - 70]; }; let d = 'M' + pp(at(0)); for (let i = 1; i <= 24; i++) d += 'L' + pp(at(i / 24)); o.push([d, 0, '#7d9a4a', 2.6]);
+        const N = round(len / 38) + 1; for (let i = 0; i < N; i++){ const k = (62 + i * 38) / (len + 70); if (k > 1.01) break; const v = w[min(8, 8 - i)], z = i % 2 ? 1 : -1; heart(at(min(1, k)), PI / 2 - z * lerp(.95, .12, v), lerp(48, 34, i / N), v, i % 2 ? '#2f7048' : '#458a4c'); } });
+      [[-.95, 46], [.9, 44], [-.35, 54], [.42, 50]].forEach(([a, l], i) => { const v = w[i * 2 + 1], th = -PI / 2 + a + (a < 0 ? -1 : 1) * v * 1.5, r = 26, b = [a * 22, -68], q = [b[0] + cos(th) * r, b[1] + sin(th) * r]; o.push([`M${pp(b)}L${pp(q)}`, 0, '#7d9a4a', 3]); heart(q, th, l, v, i % 2 ? '#458a4c' : '#2f7048'); }); return o; },
+  function taniku(){ const o = []; [[9, 60, '#6f9c86'], [7, 45, '#8db59a'], [5, 28, '#b5d0b0']].forEach(([n, l, c], j) => { for (let i = 0; i < n; i++){ const k = n === 1 ? 0 : i / (n - 1) * 2 - 1, th = -PI / 2 + k * (1.5 - j * .12), b = [k * 12, -52 - j * 4], t = [b[0] + cos(th) * l, b[1] + sin(th) * l * .92], m = l * .27, nx = -sin(th) * m, ny = cos(th) * m, c1 = [b[0] + cos(th) * l * .62, b[1] + sin(th) * l * .57]; o.push([`M${pp(b)}Q${pp([c1[0] + nx * 1.35, c1[1] + ny * 1.35])} ${pp(t)}Q${pp([c1[0] - nx * 1.35, c1[1] - ny * 1.35])} ${pp(b)}Z`, i % 2 ? c : mix(c, '#3c6a56', .16)], [`M${pp(t)}l${pp([-cos(th) * 5, -sin(th) * 5])}`, 0, '#d2704c', 3]); } }); return o; },
+  function zera(w){ const o = [], maru = (x, y, r, c) => { let d = ''; for (let i = 0; i <= 16; i++){ const a = i / 16 * PI * 1.8 + PI * .6, q = r * (i % 2 ? 1 : .9); d += (i ? 'L' : 'M') + pp([x + cos(a) * q, y + sin(a) * q * .8]); } o.push([d + `L${P1(x)} ${P1(y)}Z`, c, c, 4], [`M${P1(x)} ${P1(y)}m${P1(-r * .5)} ${P1(-r * .1)}q${P1(r * .5)} ${P1(-r * .75)} ${P1(r)} 0`, 0, '#2b5f36', 2.4]); };
+      [[-58, -112, 29], [60, -108, 28], [-32, -144, 30], [36, -146, 29], [2, -112, 32]].forEach(([x, y, r], i) => { o.push([`M0 -82Q${x * .3} ${y + 10} ${x} ${y}`, 0, '#5d8d45', 3]); maru(x, y, r, i % 2 ? '#4f8a41' : '#3f7a3c'); });
+      [[-20, -200, 1], [30, -212, 1.12]].forEach(([x, y, k], j) => { o.push([`M${x * .2} -140Q${x * .3} ${y + 40} ${x} ${y + 8}`, 0, '#5d8d45', 3]); const r = rng(5 + j); let a = '', b = ''; for (let i = 0; i < 13; i++){ const q = i * 2.4, d = 6.2 * sqrt(i) * k, px = x + cos(q) * d, py = y + sin(q) * d * .78, s = `M${P1(px - 7)} ${P1(py)}a7 6.4 0 1 0 14 0a7 6.4 0 1 0 -14 0Z`; if (r() < .6) a += s; else b += s; } o.push([a, '#e8734a'], [b, '#f39a72']); }); return o; },
+];
+
+function mizu(S){
+  const { $, $$, nar, data } = S, D = data; D.on = D.on || {}; D.go = D.go || {}; const K = nar ? .6 : 1;
+  const li = $$('.tana li'), cks = $$('.tana input'), msg = $('.msg output'), er = $('.err'), yaru = $('.yaru'), P = [];
+  const need = (i) => HACHI[i].left <= 0, shio = (i) => clamp(HACHI[i].left / HACHI[i].every), dare = (i) => need(i) ? (HACHI[i].left < 0 ? 1 : .8) : 0;
+  HACHI.forEach((q, i) => {
+    const k = nar && i === 0 ? .68 : K, h = q.h * k, [a, b, ph] = q.pot, W = 210, box = li[i].querySelector('.e'); li[i].style.setProperty('--h', h + 'px');
+    const sil = `M${-a / 2 + 5} ${-ph + 16}L${-b / 2} 0H${b / 2}L${a / 2 - 5} ${-ph + 16}Z`, rim = `M${-a / 2} ${-ph}h${a}l-3 19h${6 - a}Z`;
+    box.innerHTML = `<svg viewBox="${-W / 2} ${-q.h} ${W} ${q.h}" width="${W * k}" height="${h}" aria-hidden="true"><defs><clipPath id="ID-c${i}"><path d="${sil}"/><path d="${rim}"/></clipPath></defs>${i === 4 ? '' : '<g class="kusa"></g>'}<path class="kawa" d="${sil}"/><path class="kawa fu" d="${rim}"/><g clip-path="url(#ID-c${i})"><path class="nure"/><path class="fuk" d="M${-a / 2} ${-ph + 19}h${a}v4h${-a}z"/></g>${i === 4 ? '<g class="kusa"></g>' : ''}<g class="ame">${[-12, -5, 3, 10].map((x, j) => `<path d="M${x * 1.6} ${-ph - 118 - j * 9}V${-ph - 6}" pathLength="1"/>`).join('')}</g></svg>`;
+    const g = box.querySelector('.kusa'), first = KUSA[i](Array(9).fill(0), q.h, nar); g.innerHTML = first.map(() => '<path/>').join(''); P[i] = { el:[...g.children], nure:box.querySelector('.nure'), ame:[...box.querySelectorAll('.ame path')], stop:() => {} };
+  });
+  const u = ids(S); $$('[clip-path]').forEach((n) => n.setAttribute('clip-path', n.getAttribute('clip-path').replace('ID-', u + '-')));
+  function pose(i, lv, w, t){
+    const q = HACHI[i], [a, , ph] = q.pot, y = -ph * lv; KUSA[i](w, q.h, nar).forEach(([d, f, s, sw], j) => { const n = P[i].el[j]; n.setAttribute('d', d); n.setAttribute('fill', f || 'none'); if (s){ n.setAttribute('stroke', s); n.setAttribute('stroke-width', sw); } });
+    P[i].nure.setAttribute('d', lv <= 0 ? '' : `M${-a} 4V${P1(y)}q${a / 4} -5 ${a / 2} 0t${a / 2} 0t${a / 2} 0t${a / 2} 0V4Z`);
+    P[i].ame.forEach((n, j) => { const k = t == null ? 0 : clamp((t - j * .05) / .22), m = t == null ? 0 : clamp((t - .4 - j * .05) / .2); n.style.strokeDasharray = `${max(0, k - m)} 2`; n.style.strokeDashoffset = -m; n.style.opacity = k > m ? 1 : 0; });
+  }
+  const oki = (t) => t <= 0 ? 0 : 1 - Math.exp(-4.4 * t) * cos(2 * PI * 1.25 * t);   // 行き過ぎて、止まる
+  const T9 = Array.from({ length:9 }, (_, j) => j), rest = (i) => { const on = !!D.on[i]; pose(i, on ? 1 : shio(i), T9.map(() => on ? 0 : dare(i))); };
+  function yaruAnim(i, on){   // 水が落ちる → 鉢が下からぬれる → 葉が下から順に起きる。取り消すと、水がへって、上から順にたれる
+    P[i].stop(); const v0 = dare(i), l0 = shio(i), sec = 2.3; P[i].stop = S.tween(sec, (k) => { const t = k * sec, s = clamp((t - .25) / .9), e = s * s * (3 - 2 * s); if (k >= 1) return rest(i); pose(i, on ? lerp(l0, 1, e) : lerp(1, l0, e), T9.map((j) => { const r = on ? oki(t - .35 - j * .12) : 1 - clamp((t - (8 - j) * .08) / .8); return v0 * (1 - r); }), on ? t : null); }, line);
+  }
+  const nokori = () => HACHI.filter((q, i) => need(i) && !D.on[i]).length, md = (d) => d > 31 ? `6月${d - 31}日（${DAY5(d)}）` : `5月${d}日（${DAY5(d)}）`;
+  const next = (i) => D.on[i] ? KYO + HACHI[i].every : max(KYO, HACHI[i].last + HACHI[i].every), names = (L) => L.map((i) => HACHI[i].p).join('と');
+  const asu = () => HACHI.map((q, i) => i).filter((i) => next(i) === KYO + 1);
+  function paint(){
+    const n = nokori(); $('.h1').textContent = n ? '今日、水がいるのは' : '今日の水やりは'; $('.h2').innerHTML = n ? `<b>${n}</b>つ` : '<b class="owari">おしまい</b>';
+    HACHI.forEach((q, i) => { const on = !!D.on[i]; cks[i].checked = on; li[i].classList.toggle('iru', need(i) && !on); li[i].classList.toggle('sumi', on); const s = on ? `つぎは${(KYO + q.every) > 31 ? '6月' + (KYO + q.every - 31) : KYO + q.every}日` : q.left > 0 ? `あと${q.left}日` : q.left < 0 ? `${-q.left}日おくれ` : '今日'; li[i].querySelector('.fuda output').textContent = s; cks[i].setAttribute('aria-label', `${q.p}、${q.every === 1 ? '毎日' : q.every + '日ごと'}、${s}。水をやった`); });
+    $$('.tsubu').forEach((o, d) => { const L = HACHI.map((q, i) => i).filter((i) => { if (!d) return need(i) || D.on[i]; const f = next(i), t = KYO + d; return t >= max(f, KYO + 1) && (t - f) % HACHI[i].every === 0; }); o.innerHTML = L.map((i) => `<i class="${!d && D.on[i] ? 'zumi' : ''}"></i>`).join('') + `<span class="yomi">${L.length}鉢</span>`; });
+  }
+  const note = (t) => { msg.textContent = t; msg.parentNode.hidden = false; er.hidden = true; yaru.hidden = true; };
+  function tell(i){ const q = HACHI[i], n = nokori(); note(D.on[i] ? `${q.p}に、水をやりました。つぎは${md(KYO + q.every)}。${n ? `あと${n}つ。` : `あすは、${names(asu())}。`}` : `${q.p}の印を、消しました。`); S.say(msg.textContent + (n ? '' : '今日の水やりは、おしまい。')); }
+  function warn(i){ const q = HACHI[i]; D.ask = i; er.textContent = `${q.p}は、あと${q.left}日いりません。水のやりすぎになります。`; er.hidden = false; msg.parentNode.hidden = true; yaru.hidden = false; }
+  function set(i, on){ D.on[i] = on; paint(); yaruAnim(i, on); tell(i); }
+  S.on('.tana input', 'change', (ev) => { const i = +ev.target.value; if (ev.target.checked && !need(i) && S.has('done')){ ev.target.checked = false; warn(i); S.say(er.textContent); return; } set(i, ev.target.checked); });
+  S.on(yaru, 'click', () => { const i = D.ask; set(i, true); cks[i].focus({ preventScroll:true }); });
+  const zero = () => { P.forEach((p) => p.stop()); D.on = {}; paint(); HACHI.forEach((q, i) => rest(i)); note('鉢を押すと、水をやった印が付きます。'); };
+  S.onStep(() => { if (!er.hidden) note('鉢を押すと、水をやった印が付きます。'); });
+  S.mizu = (i) => { zero(); set(i, true); };
+  S.warn = () => { zero(); warn(3); };
+  S.all = () => { zero(); [1, 2, 4].forEach((i) => { D.on[i] = true; paint(); yaruAnim(i, true); }); tell(4); };
+  paint(); HACHI.forEach((q, i) => rest(i)); note('鉢を押すと、水をやった印が付きます。');
+}
+
+IT.mizu = XS.item({
+  cls:'mx-x-app-mizu', name:'植木の水やり帳：しおれた鉢を押すと、下の葉から順に起きる', en:'Windowsill Watering Log',
+  tags:['記録', '植物', '一覧', '細い字'], desc:'…', html:mizuHTML, build:mizu,
+  steps:[
+    { id:'frame', now:'…', ask:'…。…。', facts:[['a', 'b']], uses:[] }, { id:'type', now:'…', ask:'…。…。', uses:[] }, { id:'color', now:'…', ask:'…。…。', uses:[] }, { id:'art', now:'…', ask:'…。…。', uses:[] },
+    { id:'move', now:'…', ask:'…。…。', at:'.tana li:nth-child(3)', show:(S) => S.mizu(2), uses:[] }, { id:'done', now:'…', ask:'…。…。', uses:[], open:(S) => S.warn() } ],
+  fixes:[], recipe:[], reduce:'', prompt:'…', code:'',
+});
+
+/*</mizu>*/
 const pick = (...k) => k.filter((x) => IT[x]).map((x) => IT[x]);
 TABS.push(XS.tab({ id:'app', label:'道具とアプリ', icon:'▢',
   intro:'毎日くり返し使う<b>道具の画面</b>です（中身はすべて架空）。',
