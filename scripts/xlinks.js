@@ -57,6 +57,7 @@ for (const t of cfg.tabs){
     if ((it.xs.fixes || []).length !== 2) no('言い直しが2つでない');
     it.xs.steps.forEach((s, i) => { const k = s.ask.replace(/\[\[|\]\]/g, '').length; if (k > 250) hm(`段階${i + 1}：頼み方が${k}字（250字まで。細かい値は表へ）`); if (!s.mine) hm(`段階${i + 1}：「自分の題材なら」（mine）が無い`); if (!s.now) no(`段階${i + 1}：now（変わった所）が無い`); if (s.label.length > 3) hm(`段階${i + 1}：名前「${s.label}」が3字より長い（スマホで折れる）`); });
     if (!it.xs.steps[0].facts) no('段階1に、中身の表（facts）が無い'); if (!it.xs.steps.some((s) => /\[\[/.test(s.ask))) hm('自分の題材に替える所の印 [[…]] が、頼む文に無い');
+    { const k = [].concat(it.xs.kata || []); if (!k.length) hm('この組み方の型（kata）が無い'); else { if (k.length < 3 || k.length > 4) hm(`この組み方の型（kata）が${k.length}行（3〜4行）`); if (k.some((t) => !/\[\[/.test(t))) hm('この組み方の型（kata）に、[[…]] の無い行がある'); } }
     { const n = (it.xs.asks || []).join('').length; console.log(`  － 段階の文と表の合計 ${n}字・まとめて頼む文 ${it.prompt.length}字`); if (n > 3000) hm(`段階の文と表の合計が${n}字（2,500字ほどに。選ぶ物が多い題材でも3,000字まで）`); }
     if (it.xs.steps.some((s) => /見た目は変えず/.test(s.ask))) hm('「見た目は変えずに」と書いた段階がある。本当に変わらないか');
     values(t.id, it.xs);
