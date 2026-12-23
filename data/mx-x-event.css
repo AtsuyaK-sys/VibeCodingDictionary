@@ -168,7 +168,7 @@
   .mx-x-event-sai .kutsu, .mx-x-event-sai .kutsu svg{ width:19px; height:26px; }
   .mx-x-event-sai .kutsu[data-pic]::after{ left:126px; bottom:3px; }
   .mx-x-event-sai .shiki{ height:74px; }
-  .mx-x-event-sai.has-type .me{ font-size:10.500px; }
+  .mx-x-event-sai.has-type .me{ font-size:10.5px; }
   .mx-x-event-sai .me span:first-child{ transform:none; }
   .mx-x-event-sai .me span:last-child{ transform:translateX(-100%); }
   .mx-x-event-sai .kara{ left:4px; }
@@ -307,7 +307,7 @@
   .mx-x-event-radio .nokori{ grid-column:1 / 3; }
   .mx-x-event-radio .obi{ margin-top:18px; }
   .mx-x-event-radio .kyoku button{ min-width:52px; padding:4px 2px; }
-  .mx-x-event-radio.has-type .kyoku button{ font-size:14.500px; letter-spacing:0; }
+  .mx-x-event-radio.has-type .kyoku button{ font-size:14.5px; letter-spacing:0; }
   .mx-x-event-radio .shita{ grid-template-columns:minmax(0, 1fr); gap:20px; margin-top:14px; }
   .mx-x-event-radio.has-type .f .su{ height:min(88px, 30cqw); }
   .mx-x-event-radio .f small{ white-space:nowrap; }
@@ -316,4 +316,103 @@
   .mx-x-event-radio .iro label{ display:grid; justify-items:center; gap:4px; padding-top:8px; }
   .mx-x-event-radio.has-type .iro span{ font-size:13px; }
   .mx-x-event-radio.has-type .go{ font-size:16px; letter-spacing:.02em; }
+}
+
+/* ========== 合唱団の募集 ========== たての位置が声の高さ。座標は JS が半音の数から出す */
+/* 1 骨組み */
+.mx-x-event-gassho{ --mg:56px; }
+.mx-x-event-gassho header{ margin:22px var(--mg) 0; padding:4px 6px; }
+.mx-x-event-gassho h3{ margin:20px var(--mg) 0; }
+.mx-x-event-gassho .an{ margin:10px var(--mg) 0; max-width:27em; }
+.mx-x-event-gassho .ba{ position:relative; margin-top:16px; }
+.mx-x-event-gassho .nami{ position:absolute; inset:0; width:100%; height:100%; }
+.mx-x-event-gassho .nami path{ fill:none; stroke:#777; stroke-width:1; }
+.mx-x-event-gassho .obi{ fill:#ededed; }
+.mx-x-event-gassho .seki label{ position:absolute; left:var(--mg); width:150px; transform:translateY(-50%); display:flex; align-items:center; gap:10px; min-height:52px; cursor:pointer; }
+.mx-x-event-gassho .seki input{ flex:none; margin:0; width:18px; height:18px; }
+.mx-x-event-gassho .seki :is(b, small){ display:block; }
+.mx-x-event-gassho .fuchi{ position:absolute; right:24px; }
+.mx-x-event-gassho .fuchi.u{ transform:translateY(-100%); }
+.mx-x-event-gassho .shiraberu{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:14px 56px; margin:0 var(--mg); padding:4px 0; }
+.mx-x-event-gassho .tsu{ display:grid; grid-template-columns:minmax(0, 1fr) auto; }
+.mx-x-event-gassho .tsu input{ grid-column:1 / 3; width:100%; height:44px; margin:0; cursor:pointer; }
+.mx-x-event-gassho button{ min-height:46px; padding:6px 16px; cursor:pointer; }
+.mx-x-event-gassho .oto{ grid-column:2; justify-self:end; align-self:center; }
+.mx-x-event-gassho .kotae{ grid-column:1; grid-row:2; }
+.mx-x-event-gassho .kotae :is(b, small){ display:block; }
+.mx-x-event-gassho .moushikomi{ display:grid; grid-template-columns:minmax(0, 1fr) 330px; gap:30px 56px; margin:44px var(--mg) 40px; }
+.mx-x-event-gassho .hi > div{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; }
+.mx-x-event-gassho .hi label{ position:relative; cursor:pointer; }
+.mx-x-event-gassho .hi input{ position:absolute; left:8px; top:10px; margin:0; }
+.mx-x-event-gassho .hi span{ display:block; min-height:104px; padding:30px 6px 8px 8px; }
+.mx-x-event-gassho .hi u{ text-decoration:none; }
+.mx-x-event-gassho .hi small{ display:block; }
+.mx-x-event-gassho .nam input{ display:block; width:100%; height:46px; padding:0 8px; }
+.mx-x-event-gassho .go{ width:100%; min-height:58px; margin-top:14px; }
+.mx-x-event-gassho .uti{ margin:10px 0 16px; }
+.mx-x-event-gassho footer{ padding:0 var(--mg) 20px; }
+
+/* 2 文字：余白の大きい明朝 */
+.mx-x-event-gassho.has-type{ font-family:"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; font-weight:500; letter-spacing:.06em; line-height:1.8; }
+.mx-x-event-gassho.has-type header p{ font-size:15px; }
+.mx-x-event-gassho.has-type h3{ margin-top:52px; font-size:64px; font-weight:500; line-height:1.45; letter-spacing:.1em; }
+.mx-x-event-gassho.has-type h3 span{ display:block; }
+.mx-x-event-gassho.has-type h3 span + span{ margin-left:3.2em; }
+.mx-x-event-gassho.has-type .an{ margin:26px var(--mg) 0 auto; font-size:16px; line-height:2; }
+.mx-x-event-gassho.has-type .seki b{ font-size:24px; font-weight:600; line-height:1.25; letter-spacing:.04em; }
+.mx-x-event-gassho.has-type .seki small{ font-size:13px; line-height:1.4; }
+.mx-x-event-gassho.has-type .fuchi{ font-size:13px; letter-spacing:.04em; }
+.mx-x-event-gassho.has-type .tsu{ font-size:15px; }
+.mx-x-event-gassho.has-type .kotae b{ font-size:32px; font-weight:600; line-height:1.5; }
+.mx-x-event-gassho.has-type .kotae small{ font-size:15px; }
+.mx-x-event-gassho.has-type legend, .mx-x-event-gassho.has-type .nam label{ font-size:15px; margin-bottom:8px; }
+.mx-x-event-gassho.has-type .hi b{ display:block; font-size:15px; font-weight:500; line-height:1.2; letter-spacing:0; white-space:nowrap; }
+.mx-x-event-gassho.has-type .hi i{ font-size:34px; font-style:normal; }
+.mx-x-event-gassho.has-type .hi small{ font-size:12.5px; }
+.mx-x-event-gassho.has-type .nam input{ font-size:18px; }
+.mx-x-event-gassho.has-type .go{ font-size:17px; font-weight:700; letter-spacing:.02em; }
+.mx-x-event-gassho.has-type .ok{ font-size:26px; font-weight:600; line-height:1.6; }
+
+/* 3 色 */
+.mx-x-event-gassho.has-color{ --fuka:#0f4a50; --asa:#1b6168; --san:#f3b5a2; --shiro:#fff1ea; background:var(--fuka); color:var(--shiro); }
+.mx-x-event-gassho.has-color .obi{ fill:var(--asa); }
+.mx-x-event-gassho.has-color .nami .sen{ stroke:var(--san); stroke-width:2.5; }
+.mx-x-event-gassho.has-color .nami .sen.on{ stroke:var(--shiro); stroke-width:5; }
+.mx-x-event-gassho.has-color .nami .jibun{ stroke:var(--san); stroke-width:2.5; }
+.mx-x-event-gassho.has-color input{ accent-color:var(--san); }
+.mx-x-event-gassho.has-color .seki b{ color:var(--san); }
+.mx-x-event-gassho.has-color .seki :checked + span b{ color:var(--shiro); }
+.mx-x-event-gassho.has-color button{ border:1px solid var(--san); border-radius:0; background:none; color:var(--shiro); }
+.mx-x-event-gassho.has-color .go{ background:var(--san); color:#0b3539; }
+.mx-x-event-gassho.has-color .nam input{ border:0; border-bottom:2px solid var(--san); border-radius:0; background:var(--asa); color:var(--shiro); }
+.mx-x-event-gassho.has-color .hi span{ border-top:2px solid var(--san); }
+.mx-x-event-gassho.has-color .hi :checked + span{ background:var(--san); color:#0b3539; }
+
+/* 6 仕上げ */
+.mx-x-event-gassho .err{ margin-top:10px; padding:8px 12px; background:var(--shiro, #fff); color:#8f1d0c; font-size:14px; line-height:1.6; font-weight:700; border-left:6px solid #8f1d0c; }
+.mx-x-event-gassho.has-done .hi .off{ cursor:not-allowed; }
+.mx-x-event-gassho.has-done .hi .off span{ border-top-style:dashed; color:#b4cfd0; }
+.mx-x-event-gassho.has-done .hi .off b{ text-decoration:line-through; text-decoration-thickness:2px; }
+.mx-x-event-gassho.has-done :focus-visible{ outline:3px solid var(--shiro) !important; outline-offset:4px; }
+.mx-x-event-gassho .ato:focus{ outline:none !important; }
+
+@container (max-width:599px){
+  .mx-x-event-gassho > *, .mx-x-event-gassho form > *{ --mg:16px; }
+  .mx-x-event-gassho.has-type h3{ margin-top:30px; font-size:min(34px, 9.3cqw); letter-spacing:.04em; }
+  .mx-x-event-gassho.has-type h3 span + span{ margin-left:.8em; }
+  .mx-x-event-gassho.has-type .an{ margin:16px var(--mg) 0; font-size:14px; }
+  .mx-x-event-gassho .seki label{ left:6px; width:78px; gap:0; min-height:44px; }
+  .mx-x-event-gassho .seki input{ width:12px; height:12px; margin-right:4px; }
+  .mx-x-event-gassho.has-type .seki b{ font-size:14.5px; letter-spacing:0; }
+  .mx-x-event-gassho.has-type .seki small{ font-size:10.5px; letter-spacing:0; }
+  .mx-x-event-gassho .fuchi{ right:8px; }
+  .mx-x-event-gassho.has-type .fuchi{ font-size:11px; }
+  .mx-x-event-gassho .shiraberu{ grid-template-columns:minmax(0, 1fr); gap:6px; }
+  .mx-x-event-gassho :is(.oto, .kotae){ grid-column:1; grid-row:auto; }
+  .mx-x-event-gassho .oto{ width:100%; }
+  .mx-x-event-gassho.has-type .kotae b{ font-size:22px; }
+  .mx-x-event-gassho .moushikomi{ grid-template-columns:minmax(0, 1fr); margin-top:26px; }
+  .mx-x-event-gassho .hi > div{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  .mx-x-event-gassho.has-type .go{ font-size:15px; }
+  .mx-x-event-gassho.has-type .ok{ font-size:21px; }
 }

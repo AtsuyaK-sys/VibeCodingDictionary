@@ -125,12 +125,12 @@ IT.sai = XS.item({ cls:'mx-x-event-sai', name:'文化祭の時間割：開けた
   steps:[['frame'], ['type'], ['color'], ['art'], ['move', { at:'.shiki', show:(S) => S.bump() }], ['done', {}]].map(([id, o]) => ({ id, now:'…', ask:'…', ...o })), fixes:[], recipe:[], prompt:'…', code:'' });
 
 /* ---------- 手回しラジオ ---------- 製品をまん中に大きく。画面いっぱいの目盛りが、周波数を選ぶ所で、案内の目次にもなる */
-const F0 = 76, F1 = 95;
+const F0 = 76, F1 = 99;   // FM の周波数。2025年5月から、99MHz まで
 const KYOKU = [   // 周波数, 名前, 流れてくる話, 波の長さ
-  [78, 'まわす', '1分まわすと、30分鳴ります。電池もコンセントも、いりません。', 150],
-  [82.5, 'きく', '直径57ミリの丸いスピーカーです。人の声が、いちばん前に出る音にしました。', 104],
-  [87, 'もつ', '重さは380グラム。取っ手をたおすと、そのまま机の上の台になります。', 72],
-  [91.5, 'とどく', '予約した時の周波数に、針を合わせてお届けします。箱から出して、まわすだけです。', 50],
+  [78.5, 'まわす', '1分まわすと、30分鳴ります。電池もコンセントも、いりません。', 150],
+  [84, 'きく', '直径57ミリの丸いスピーカーです。人の声が、いちばん前に出る音にしました。', 104],
+  [89.5, 'もつ', '重さは380グラム。取っ手をたおすと、そのまま机の上の台になります。', 72],
+  [95, 'とどく', '予約した時の周波数に、針を合わせてお届けします。箱から出して、まわすだけです。', 50],
 ];
 const HAKO = [   // 色の名前, 本体, 前の板, 画面の地, 目盛りの針
   ['みずいろ', '#7ba3b0', '#f3ebdb', '#a9c4cc', '#bf3417'],
@@ -170,7 +170,7 @@ const radioHTML = `
   <footer><p>商品も放送も、架空です。実際の放送局ではありません。</p></footer>`;
 
 function radio(S){
-  const { $, $$, w, nar, data } = S, D = Object.assign(data, { f:data.f || 82.5, c:data.c || 0, name:data.name || '' }), u = 'r' + (++uid); ids(S.root, u);
+  const { $, $$, w, nar, data } = S, D = Object.assign(data, { f:data.f || 84, c:data.c || 0, name:data.name || '' }), u = 'r' + (++uid); ids(S.root, u);
   const st = { ang:0, wait:0, ju:0, hari:0, t:0, body:null }, inp = $('.me input'), pct = (f) => (f - F0) / (F1 - F0), er = $('.err'), nm = $('.nam input'), path = $('.nami path'), H = $('.e').clientHeight;
   const near = () => KYOKU.map((k, i) => [abs(k[0] - D.f), i]).sort((a, b) => a[0] - b[0])[0], clear = () => Math.exp(-((near()[0] / .28) ** 2));   // 1 = 放送がはっきり聞こえる、0 = 雑音だけ
   /* 目盛り */
@@ -187,7 +187,7 @@ function radio(S){
     const dark = G.add(new T.ShapeGeometry(rr(3.31, 1.76, .115)), M('#26343a', .9), ko); dark.position.z = Z + .002; dark.castShadow = false;
     const pl = G.add(new T.ExtrudeGeometry(s, { depth:.05, bevelEnabled:false, curveSegments:10 }), plate, ko); pl.position.z = Z + .012;
     // 目盛りの窓と針
-    const cv = document.createElement('canvas'); cv.width = 992; cv.height = 448; { const c = cv.getContext('2d'); c.fillStyle = '#fbf7ec'; c.fillRect(0, 0, 992, 448); c.strokeStyle = '#1d2b31'; c.fillStyle = '#1d2b31'; c.lineWidth = 8; c.font = '500 84px "Yu Gothic","Hiragino Sans",sans-serif'; c.textAlign = 'center'; for (let i = 0; i <= 19; i++){ const x = 70 + i / 19 * 852, b = i % 4 === 0; c.beginPath(); c.moveTo(x, 70); c.lineTo(x, b ? 205 : 140); c.stroke(); if (b) c.fillText(F0 + i, x, 300); } c.font = '500 50px "Yu Gothic","Hiragino Sans",sans-serif'; c.fillText('MHz', 860, 400); }
+    const cv = document.createElement('canvas'); cv.width = 992; cv.height = 448; { const c = cv.getContext('2d'); c.fillStyle = '#fbf7ec'; c.fillRect(0, 0, 992, 448); c.strokeStyle = '#1d2b31'; c.fillStyle = '#1d2b31'; c.lineWidth = 8; c.font = '500 84px "Yu Gothic","Hiragino Sans",sans-serif'; c.textAlign = 'center'; for (let i = 0; i <= F1 - F0; i++){ const x = 70 + i / (F1 - F0) * 852, b = i % 4 === 0; c.beginPath(); c.moveTo(x, 70); c.lineTo(x, b ? 205 : 140); c.stroke(); if (b) c.fillText(F0 + i, x, 300); } c.font = '500 50px "Yu Gothic","Hiragino Sans",sans-serif'; c.fillText('MHz', 860, 400); }
     const tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8; const face = G.add(new T.PlaneGeometry(ww, wh), new T.MeshBasicMaterial({ map:tx, toneMapped:false }), ko); face.position.set(wx, wy, Z + .014); face.castShadow = false;
     const hari = G.add(new T.BoxGeometry(.018, wh - .06, .012), M('#bf3417', .5), ko); hari.position.set(wx, wy, Z + .04);
     const gl = G.add(new T.PlaneGeometry(ww, wh), new T.MeshPhysicalMaterial({ color:'#ffffff', transparent:true, opacity:.05, roughness:.06 }), ko); gl.position.set(wx, wy, Z + .064); gl.castShadow = false;
@@ -207,8 +207,8 @@ function radio(S){
   const redraw = () => { if (S.still) for (const m of MX._live) if (m.adv && m.box !== S.root && S.root.contains(m.box)) m.adv(1 / 60); };   // 動きを減らす設定では、変わった時に1回だけ描く
 
   /* 音の波：ラジオから左右へ、画面のはしまで出ていく。放送が合えばきれいな波、合わないと雑音のぎざぎざ */
-  const cy = () => H * .6; const ny = () => $('.nami').style.setProperty('--ny', $('.e').offsetTop + 'px');
-  function wave(){ const A = min(1, st.ju * 1.6) * (nar ? 20 : 40), q = clear(), L = KYOKU[near()[1]][3] * (nar ? .6 : 1), y0 = cy(), step = nar ? 2 : 3; let d = ''; for (let x = 0; x <= w; x += step){ const r = abs(x - w / 2), ph = r - st.t * 190, clean = sin(ph / L * PI * 2) * (.72 + .28 * sin(ph / L * PI * .5)), noise = MX.noise(ph * .19, 3) * 1.1 + MX.noise(ph * .47, 9) * .5; d += (x ? 'L' : 'M') + x + ' ' + (y0 + A * (clean * q + noise * (1 - q) * .75)).toFixed(1); } path.setAttribute('d', d); }
+  const cy = () => H * (nar ? .6 : .54); const ny = () => $('.nami').style.setProperty('--ny', $('.e').offsetTop + 'px');
+  function wave(){ const A = min(1, st.ju * 1.6) * (nar ? 20 : 34), q = clear(), L = KYOKU[near()[1]][3] * (nar ? .6 : 1), y0 = cy(), step = nar ? 2 : 3; let d = ''; for (let x = 0; x <= w; x += step){ const r = abs(x - w / 2), ph = r - st.t * 190, clean = sin(ph / L * PI * 2) * (.72 + .28 * sin(ph / L * PI * .5)), noise = MX.noise(ph * .19, 3) * 1.1 + MX.noise(ph * .47, 9) * .5; d += (x ? 'L' : 'M') + x + ' ' + (y0 + A * (clean * q + noise * (1 - q) * .75)).toFixed(1); } path.setAttribute('d', d); }
   const sh = S.spring({ x:0, hz:1.7, z:.42 }, (v) => { st.hari = v; });
   const aim = () => sh.to(st.ju > .02 ? pct(D.f) : 0);
   let said = -1; const nokori = () => { const n = Math.ceil(st.ju * 30); if (n !== said){ said = n; $('.nokori output').textContent = n ? `あと${n}分、鳴ります` : 'まわすと、鳴ります'; } };
@@ -243,6 +243,93 @@ function radio(S){
 }
 IT.radio = XS.item({ cls:'mx-x-event-radio', name:'手回しラジオの新発売：ハンドルをまわすと、針が起きて、音の波が画面のはしまで出ていく', en:'Hand-Crank Radio Launch', tags:['新商品'], desc:'…', html:radioHTML, build:radio,
   steps:[['frame'], ['type'], ['color'], ['art'], ['move', { at:'.te', show:(S) => S.turn(4) }], ['done', {}]].map(([id, o]) => ({ id, now:'…', ask:'…', ...o })), fixes:[], recipe:[], prompt:'…', code:'' });
+
+/* ---------- 合唱団の募集 ---------- たての位置＝声の高さ。4つの声が、高さの順に横へ通る。自分の声が合うと、2本の波が1本になる */
+const KOE = [   // 名前, 人数, いちばん低い音, いちばん高い音（どちらも半音で数えた番号。まん中のド＝60）
+  ['ソプラノ', 9, 60, 84], ['アルト', 6, 53, 77], ['テノール', 4, 48, 72], ['バス', 5, 40, 64],
+];
+const SHIRO = Array.from({ length:45 }, (_, i) => 40 + i).filter((m) => [0, 2, 4, 5, 7, 9, 11].includes(m % 12)), ONMEI = { 0:'ド', 2:'レ', 4:'ミ', 5:'ファ', 7:'ソ', 9:'ラ', 11:'シ' };
+const hz = (m) => 440 * 2 ** ((m - 69) / 12), oto = (m) => `${ONMEI[m % 12]}（${round(hz(m))}Hz）`;
+const KENGAKU = [['4月10日', 0], ['4月17日', 0], ['4月24日', 1], ['5月8日', 0]];   // 4つとも、2027年の土曜日。1 = 満員
+
+const gasshoHTML = `
+  <header data-box><p>夕凪町合唱団　<b>見学の募集</b></p></header>
+  <h3><span>となりの声と、</span><span>ひとつになる。</span></h3>
+  <p class="an">楽譜が読めなくても、だいじょうぶです。らくに出る声の高さから、あなたの席をさがします。</p>
+  <form novalidate>
+    <div class="ba">
+      <svg class="nami" aria-hidden="true"></svg>
+      <fieldset class="seki"><legend class="sr-only">歌う席</legend>${KOE.map(([n, k], i) => `<label><input type="radio" name="ID-s" value="${i}"><span><b>${n}</b><small>いま${k}人</small></span></label>`).join('')}</fieldset>
+      <p class="fuchi u" aria-hidden="true"><output></output></p><p class="fuchi l" aria-hidden="true"><output></output></p>
+    </div>
+    <div class="shiraberu" data-box>
+      <p class="tsu"><label for="ID-h">らくに出る、高い声</label><output class="oh"></output><input type="range" id="ID-h" class="h" min="0" max="${SHIRO.length - 1}"></p>
+      <p class="tsu"><label for="ID-l">らくに出る、低い声</label><output class="ol"></output><input type="range" id="ID-l" class="l" min="0" max="${SHIRO.length - 1}"></p>
+      <button type="button" class="oto" aria-pressed="false"><output>音を出して、くらべる</output></button>
+      <p class="kotae"><output></output></p>
+    </div>
+    <div class="moushikomi">
+      <fieldset class="hi" data-box><legend>見学の日（どれも土曜、18時30分から）</legend><div>${KENGAKU.map(([d, m], i) => `<label${m ? ' class="off"' : ''}><input type="radio" name="ID-d" value="${i}"${m ? ' disabled' : ''}><span><b>${d.replace(/(\d+)月(\d+)日/, '<i>$1</i><u>月</u><i>$2</i><u>日</u>')}</b><small>${m ? '満員です' : '見学できます'}</small></span></label>`).join('')}</div></fieldset>
+      <div class="na" data-box><div class="mae"><p class="nam"><label for="ID-n">お名前</label><input type="text" id="ID-n" autocomplete="name" aria-describedby="ID-e"></p>
+        <p class="err" id="ID-e" hidden>お名前が、まだです。当日、入口でお呼びします。</p>
+        <button type="submit" class="go"><output></output></button></div>
+        <div class="ato" hidden tabindex="-1"><p class="ok"></p><p class="uti"></p><button type="button" class="back">内容を変える</button></div></div>
+    </div>
+  </form>
+  <footer><p>練習は毎週土曜、夕凪町公民館の2階。町も合唱団も、架空です。</p></footer>`;
+
+function gassho(S){
+  const { $, $$, w, nar, data } = S, D = Object.assign(data, { l:data.l ?? 10, h:data.h ?? 21, d:data.d ?? 1, name:data.name || '' }), u = 'g' + (++uid); ids(S.root, u);
+  const P = nar ? 8.8 : 12, H = 44 * P + (nar ? 16 : 24), T0 = nar ? 8 : 12, Y = (m) => T0 + (84 - m) * P, X0 = nar ? 86 : 214, sv = $('.nami'), nm = $('.nam input'), er = $('.err'), go = $('.go');
+  $('.ba').style.height = H + 'px'; sv.setAttribute('viewBox', `0 0 ${w} ${H}`);
+  sv.innerHTML = `<rect class="obi" x="0" width="${w}"/>${KOE.map((_, i) => `<path class="sen s${i}"/>`).join('')}<path class="jibun"/>`;
+  const obi = sv.querySelector('.obi'), SEN = KOE.map((_, i) => sv.querySelector('.s' + i)), jib = sv.querySelector('.jibun'), mid = KOE.map((k) => (k[2] + k[3]) / 2), A = nar ? 8 : 13, lam = (m) => (nar ? 17500 : 32400) / hz(m);
+  $$('.seki label').forEach((l, i) => { l.style.top = Y(mid[i]) + 'px'; });
+  // 波1本。f = 何倍の細かさか、g = 自分の声の大きさ、ph = 進んだ距離
+  function line(i, g, f, ph){ const L = lam(mid[i]), y0 = Y(mid[i]); let d = ''; for (let x = X0; x <= w + 2; x += nar ? 2 : 3){ const a = (x - ph) / L * PI * 2, v = S.has('art') ? sin(a) + g * sin(a * f) : 0; d += (d ? 'L' : 'M') + x + ' ' + (y0 - v * A).toFixed(1); } return d; }
+  const cur = () => D.s ?? sug().i;
+  function still2(){ const c = cur(); SEN.forEach((p, i) => { p.setAttribute('d', line(i, i === c ? 1 : 0, 1, 0)); p.classList.toggle('on', i === c); }); jib.setAttribute('d', ''); }
+  /* 合わせる：自分の声は、少し高い所から始まる。2つの差が小さくなるほど、ふくらみの間が広がり、0になると1本の波になる */
+  let stop = null;
+  function match(){
+    if (stop) stop(); still2(); const i = cur(), L = lam(mid[i]), y0 = Y(mid[i]);
+    if (!S.has('move') || S.still){ tone(i, 0); return; } tone(i, 1);
+    stop = S.tween(3.2, (t) => { const near = MX.ease.outCubic(clamp(t / .16)), f = 1 + .19 * (1 - MX.ease.inOutSine(clamp((t - .1) / .72))), ph = t * 210 * (1 - t * .5); if (t >= 1){ still2(); return; }
+      SEN[i].setAttribute('d', line(i, near, f, ph)); let d = ''; for (let x = X0; x <= w + 2; x += nar ? 2 : 3) d += (d ? 'L' : 'M') + x + ' ' + (y0 + (1 - near) * P * 5 - sin((x - ph) / L * PI * 2 * f) * A).toFixed(1); jib.setAttribute('d', d); jib.style.opacity = clamp((1 - t) * 4); }, (k) => k);
+  }
+  /* どの席が合うか：その席の高さのうち、らくに出る所の割合 */
+  function sug(){ const l = SHIRO[D.l], h = SHIRO[D.h], R = KOE.map((k, i) => ({ i, p:max(0, min(h, k[3]) - max(l, k[2])) / (k[3] - k[2]), c:abs((l + h) / 2 - mid[i]) })); return { R, i:[...R].sort((a, b) => b.p - a.p || a.c - b.c)[0].i }; }
+
+  /* 音：押した時だけ。小さく始める */
+  let ac = null, out = null, on = false; const kill = [];
+  function ping(f0, f1, sec, gap = 0){ const t = ac.currentTime + .03, o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f0, t); if (gap) o.frequency.linearRampToValueAtTime(f1, t + gap); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.5, t + .06); g.gain.setValueAtTime(.5, t + sec - .3); g.gain.linearRampToValueAtTime(0, t + sec); o.connect(g).connect(out); o.start(t); o.stop(t + sec + .05); kill.push(o); }
+  const hush = () => { kill.splice(0).forEach((o) => { try{ o.stop(); }catch(e){} }); };
+  function tone(i, beat){ if (!on) return; hush(); const f = hz(mid[i]); ping(f, f, 3.6); ping(f + (beat ? 7 : 0), f, 3.6, 2.6); }   // 差が1秒に7回から0へ。うなりが、だんだんゆっくりになって消える
+  function sound(v){ on = v; $('.oto').setAttribute('aria-pressed', String(v)); $('.oto output').textContent = v ? '音を止める' : '音を出して、くらべる'; if (v && !ac){ ac = new AudioContext(); out = ac.createGain(); out.gain.value = .14; out.connect(ac.destination); S.offs.push(() => { ac.close(); ac = null; on = false; }); } if (v){ if (ac.state === 'suspended') ac.resume(); ping(hz(SHIRO[D.l]), 0, 1); setTimeout(() => { if (on && ac) ping(hz(SHIRO[D.h]), 0, 1); }, 1050); } else hush(); }
+  S.on('.oto', 'click', () => sound(!on));
+
+  let last = -1;
+  function paint(){
+    const l = SHIRO[D.l], h = SHIRO[D.h], g = sug(), c = cur(), p = round(g.R[c].p * 100), a = Y(h) - P / 2, b = Y(l) + P / 2;
+    obi.setAttribute('y', a); obi.setAttribute('height', b - a); $('.fuchi.u').style.top = a + 'px'; $('.fuchi.l').style.top = b + 'px'; $('.fuchi.u output').textContent = '高い方 ' + ONMEI[h % 12]; $('.fuchi.l output').textContent = '低い方 ' + ONMEI[l % 12];
+    [['h', h], ['l', l]].forEach(([k, m]) => { $('.o' + k).textContent = oto(m); const x = $('input.' + k); x.value = D[k]; x.setAttribute('aria-valuetext', `${ONMEI[m % 12]}、${round(hz(m))}ヘルツ`); });
+    $('.kotae output').innerHTML = `<b>${c === g.i ? `あなたの席は、${KOE[c][0]}です。` : `${KOE[c][0]}で歌います。`}</b><small>${KOE[c][0]}の高さの${p}%が、らくに出ます。${c === g.i ? '' : `いちばん合うのは、${KOE[g.i][0]}です。`}</small>`;
+    $$('.seki input').forEach((x) => { x.checked = +x.value === c; x.disabled = !!D.sent; }); $$('.hi input').forEach((x) => { x.checked = +x.value === D.d; x.disabled = !!D.sent || !!KENGAKU[+x.value][1]; }); $$('.tsu input').forEach((x) => { x.disabled = !!D.sent; });
+    go.firstChild.textContent = `${KENGAKU[D.d][0]}に、${KOE[c][0]}で見学する`; $('.mae').hidden = !!D.sent; $('.ato').hidden = !D.sent; $('.ok').textContent = `${KENGAKU[D.d][0]}、${KOE[c][0]}の席でお待ちしています。`; $('.uti').textContent = `${D.name.trim()}様。18時20分に、公民館の入口へどうぞ。持ち物は、飲み水だけです。`;
+    if (c !== last){ last = c; match(); }
+  }
+  const slide = (k, v) => { D[k] = v; D.s = null; if (k === 'l') D.h = min(SHIRO.length - 1, max(D.h, v + 6)), D.l = min(D.l, D.h - 6); else D.l = max(0, min(D.l, v - 6)), D.h = max(D.h, D.l + 6); paint(); };
+  ['h', 'l'].forEach((k) => { S.on('input.' + k, 'input', (e) => { slide(k, +e.target.value); if (on){ hush(); ping(hz(SHIRO[D[k]]), 0, .9); } }); S.on('input.' + k, 'change', () => S.say($('.kotae').textContent)); });
+  S.on('.seki input', 'change', (e) => { D.s = +e.target.value; paint(); S.say($('.kotae').textContent); });
+  S.on('.hi input', 'change', (e) => { D.d = +e.target.value; paint(); });
+  nm.value = D.name; const err = (v) => { er.hidden = !v; nm.setAttribute('aria-invalid', String(v)); }; S.on(nm, 'input', () => { D.name = nm.value; if (nm.value.trim()) err(false); });
+  S.on('form', 'submit', (e) => { e.preventDefault(); if (!S.has('done')) return; if (!D.name.trim()){ err(true); nm.focus(); return; } D.sent = true; paint(); $('.ato').focus({ preventScroll:true }); });
+  S.on('.back', 'click', () => { D.sent = false; paint(); nm.focus({ preventScroll:true }); });
+  S.check = () => { D.sent = false; D.name = nm.value = ''; paint(); err(true); }; S.match = match; S.voice = (l, h) => { D.l = l; D.h = h; D.s = null; last = -1; paint(); };
+  S.onStep(() => { err(false); if (!S.has('done')) D.sent = false; paint(); if (stop) stop(); still2(); }); paint();
+}
+IT.gassho = XS.item({ cls:'mx-x-event-gassho', name:'合唱団の見学の募集：声の高さがそのまま席になり、2つの波が1つになる', en:'Choir Open Rehearsal', tags:['募集'], desc:'…', html:gasshoHTML, build:gassho,
+  steps:[['frame'], ['type'], ['color'], ['art', { label:'波' }], ['move', { at:'.sen.on', show:(S) => S.match() }], ['done', {}]].map(([id, o]) => ({ id, now:'…', ask:'…', ...o })), fixes:[], recipe:[], prompt:'…', code:'' });
 
 const pick = (...k) => k.filter((x) => IT[x]).map((x) => IT[x]);
 TABS.push(XS.tab({ id:'event', label:'催しと告知', icon:'※',
