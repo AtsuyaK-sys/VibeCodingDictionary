@@ -26,7 +26,7 @@
 .mx-x-shop-kasa .nm :is(b, small), .mx-x-shop-kasa .yen :is(b, small){ display:block; }
 .mx-x-shop-kasa .yen{ text-align:right; white-space:nowrap; }
 .mx-x-shop-kasa .hi > div{ display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:4px; }
-.mx-x-shop-kasa .hi label{ position:relative; cursor:pointer; }
+.mx-x-shop-kasa .hi label{ position:relative; display:grid; cursor:pointer; }   /* 「休み」の1行がある日も、ますの高さをそろえる */
 .mx-x-shop-kasa .hi input{ position:absolute; left:50%; top:4px; margin:0 0 0 -7px; width:14px; height:14px; }
 .mx-x-shop-kasa .hi span{ display:grid; justify-items:center; align-content:start; min-height:76px; padding-top:20px; border:1px solid #aaa; }
 .mx-x-shop-kasa .hi i{ white-space:nowrap; }
@@ -40,20 +40,29 @@
 .mx-x-shop-kasa .fuda dl div{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
 .mx-x-shop-kasa .fuda :is(dt, dd){ white-space:nowrap; }
 .mx-x-shop-kasa .kara{ margin:8px 0 14px; min-height:3.2em; }
-/* 下に付いてくる帯（動きの段階から）：左の窓に、いま押した部品 */
+/* 下に付いてくる小さな帯（動きの段階から）：窓は、いま押した部品1つと番号だけ */
 .mx-x-shop-kasa .obi{ position:sticky; bottom:var(--xs-bar, 0px); z-index:4; height:0; visibility:hidden; }
 .mx-x-shop-kasa .obi.on{ visibility:visible; }
-.mx-x-shop-kasa .obi > div{ position:absolute; left:var(--l); right:var(--r); bottom:0; height:84px; display:grid; grid-template:"m a" 1fr "m b" 1fr / 164px minmax(0, 1fr); gap:0 18px; padding:4px 0; background:var(--sumi); color:#fff; }
-.mx-x-shop-kasa .mado{ grid-area:m; position:relative; margin:-4px 0; background:var(--ame); overflow:hidden; }
-.mx-x-shop-kasa .mado svg{ display:block; width:100%; height:84px; }
-.mx-x-shop-kasa .mado .n{ position:absolute; left:6px; top:6px; width:32px; height:32px; font-size:18px; font-style:normal; box-shadow:0 0 0 2px #fff; }
-.mx-x-shop-kasa .obi output{ display:flex; align-items:center; gap:12px; white-space:nowrap; }
-.mx-x-shop-kasa .obi small{ width:5.2em; font-size:12px; }
+.mx-x-shop-kasa .obi > div{ position:absolute; right:var(--r); bottom:0; height:56px; display:flex; align-items:center; gap:22px; padding:0 20px 0 16px; background:var(--sumi); color:#fff; }
+.mx-x-shop-kasa .mado{ position:relative; flex:none; width:46px; height:46px; border:2px solid #fff; }
+.mx-x-shop-kasa .mado svg{ display:block; width:100%; height:100%; }
+.mx-x-shop-kasa .mado path{ fill:none; stroke-linejoin:round; stroke-linecap:round; }
+.mx-x-shop-kasa .mado .y{ fill:var(--ki); }
+.mx-x-shop-kasa .mado .l{ stroke:#fff; stroke-width:5; }
+.mx-x-shop-kasa .mado .s{ fill:#fff; }
+.mx-x-shop-kasa .mado .d{ stroke:#fff; stroke-width:2; stroke-dasharray:4 4; }
+.mx-x-shop-kasa .mado .k{ fill:var(--sumi); }
+.mx-x-shop-kasa .mado .i{ stroke:var(--shu); stroke-width:4; }
+.mx-x-shop-kasa .mado .h{ stroke:#fff; stroke-width:10; }
+.mx-x-shop-kasa .mado .w{ stroke:var(--ki); stroke-width:4; stroke-linecap:butt; }
+.mx-x-shop-kasa .mado .n{ position:absolute; display:grid; left:-12px; bottom:-6px; width:24px; height:24px; font-size:14px; font-style:normal; box-shadow:0 0 0 2px #fff; }
+.mx-x-shop-kasa .obi output{ display:flex; align-items:center; gap:8px; white-space:nowrap; }
+.mx-x-shop-kasa .obi small{ font-size:12px; }
 .mx-x-shop-kasa .obi b{ font-size:20px; font-weight:900; line-height:1.3; font-variant-numeric:tabular-nums; }
 .mx-x-shop-kasa .nam > span{ display:flex; align-items:center; gap:8px; }
 .mx-x-shop-kasa .nam input{ flex:1; min-width:0; width:100%; height:46px; padding:0 8px; }
 .mx-x-shop-kasa .fuda button{ width:100%; min-height:54px; margin-top:14px; padding:6px 10px; cursor:pointer; }
-.mx-x-shop-kasa .uti{ display:grid; margin-top:10px; }
+.mx-x-shop-kasa .fuda .uti{ gap:0; margin-top:10px; }
 .mx-x-shop-kasa footer{ position:relative; margin:-92px calc(var(--r) + 18px) 20px calc(var(--cx) + 122px); padding:4px 0; }
 
 /* 絵の段階より前：番号は、絵の場所の四角の中へ入れる。柄の下は「持ち手」の四角 */
@@ -76,6 +85,8 @@
 .mx-x-shop-kasa.has-type legend{ font-size:18px; font-weight:900; line-height:1.4; }
 .mx-x-shop-kasa.has-type .n{ font-size:14px; font-weight:900; }
 .mx-x-shop-kasa.has-type .nm b{ font-size:16px; font-weight:700; line-height:1.4; }
+.mx-x-shop-kasa ruby{ ruby-align:center; }
+.mx-x-shop-kasa.has-type .uti dd{ font-weight:700; }
 .mx-x-shop-kasa.has-type .nm rt{ font-size:9px; font-weight:400; letter-spacing:0; }
 .mx-x-shop-kasa.has-type :is(.nm, .yen) small{ font-size:12.5px; line-height:1.45; }
 .mx-x-shop-kasa.has-type .yen b{ font-size:16px; font-weight:700; line-height:1.4; font-variant-numeric:tabular-nums; }
@@ -116,33 +127,34 @@
 .mx-x-shop-kasa.has-color .fuda button{ border:2px solid var(--sumi); border-radius:0; background:var(--sumi); color:#fff; }
 .mx-x-shop-kasa.has-color .fuda .back{ background:none; color:var(--sumi); }
 
-/* 4 絵と素材。帯の小さな窓は、同じ絵を use で映す。映した先では外側の名前が見えないので、組（-um・-te）の名前でも同じ色を付ける */
+/* 4 絵と素材 */
 .mx-x-shop-kasa.has-art .sky{ background:var(--ame) 0 0 / 280px 360px; }
 .mx-x-shop-kasa.has-color .kasa::before{ content:""; position:absolute; left:var(--l); right:var(--r); top:var(--by); bottom:0; background:var(--kawa); }
 .mx-x-shop-kasa.has-art .e svg{ position:relative; }
-:is(.mx-x-shop-kasa :is(.e, .e2), .mx-x-shop-kasa-um, .mx-x-shop-kasa-te) path{ fill:none; stroke-linejoin:round; stroke-linecap:round; }
-:is(.mx-x-shop-kasa, .mx-x-shop-kasa-um) .ura path{ fill:#8a6a00; }
-:is(.mx-x-shop-kasa, .mx-x-shop-kasa-um) .jiku{ stroke:var(--sumi); stroke-width:6; }
-:is(.mx-x-shop-kasa, .mx-x-shop-kasa-um) .uke-b path{ stroke:var(--sumi); stroke-width:2; }
-:is(.mx-x-shop-kasa, .mx-x-shop-kasa-um) .uke-b rect{ fill:var(--sumi); }
-:is(.mx-x-shop-kasa, .mx-x-shop-kasa-um) .nuno path{ fill:#f8c800; }
-:is(.mx-x-shop-kasa, .mx-x-shop-kasa-um) .nuno .p0{ fill:#dcab00; }
-:is(.mx-x-shop-kasa, .mx-x-shop-kasa-um) .nuno .p1{ fill:#ffd62e; }
-:is(.mx-x-shop-kasa, .mx-x-shop-kasa-um) .nuno .p3{ fill:#cf9e00; }
-:is(.mx-x-shop-kasa, .mx-x-shop-kasa-um) .fuchi path{ stroke:rgb(23 25 28 / .5); stroke-width:1.2; stroke-dasharray:5 4; }
-:is(.mx-x-shop-kasa, .mx-x-shop-kasa-um) .hone path{ stroke:var(--sumi); stroke-width:2.6; }
-:is(.mx-x-shop-kasa, .mx-x-shop-kasa-um) :is(.saki circle, .kado){ fill:var(--sumi); }
-:is(.mx-x-shop-kasa .e, .mx-x-shop-kasa-um) .ana0{ fill:#2c2200; }
-:is(.mx-x-shop-kasa, .mx-x-shop-kasa-um) .ito path{ stroke:var(--shu); stroke-width:3.4; }
-:is(.mx-x-shop-kasa .e, .mx-x-shop-kasa-um) .top0{ stroke:var(--sumi); stroke-width:1.5; stroke-dasharray:4 4; }
-:is(.mx-x-shop-kasa, .mx-x-shop-kasa-um) .top1 path{ fill:var(--sumi); }
-:is(.mx-x-shop-kasa, .mx-x-shop-kasa-um) .hane circle{ fill:#fff; }
+.mx-x-shop-kasa :is(.e, .e2) path{ fill:none; stroke-linejoin:round; stroke-linecap:round; }
+.mx-x-shop-kasa .ura path{ fill:#8a6a00; }
+.mx-x-shop-kasa .jiku{ stroke:var(--sumi); stroke-width:6; }
+.mx-x-shop-kasa .uke-b path{ stroke:var(--sumi); stroke-width:2; }
+.mx-x-shop-kasa .uke-b rect{ fill:var(--sumi); }
+.mx-x-shop-kasa .nuno path{ fill:#f8c800; }
+.mx-x-shop-kasa .nuno .p0{ fill:#dcab00; }
+.mx-x-shop-kasa .nuno .p1{ fill:#ffd62e; }
+.mx-x-shop-kasa .nuno .p3{ fill:#cf9e00; }
+.mx-x-shop-kasa .fuchi path{ stroke:rgb(23 25 28 / .5); stroke-width:1.2; stroke-dasharray:5 4; }
+.mx-x-shop-kasa .hone path{ stroke:var(--sumi); stroke-width:2.6; }
+.mx-x-shop-kasa :is(.saki circle, .kado){ fill:var(--sumi); }
+.mx-x-shop-kasa .e .ana0{ fill:#2c2200; }
+.mx-x-shop-kasa .e .kire{ fill:#8a6a00; stroke:var(--sumi); stroke-width:1.6; }
+.mx-x-shop-kasa .ito path{ stroke:var(--shu); stroke-width:3.4; }
+.mx-x-shop-kasa .e .top0{ stroke:var(--sumi); stroke-width:1.5; stroke-dasharray:4 4; }
+.mx-x-shop-kasa .top1 path{ fill:var(--sumi); }
+.mx-x-shop-kasa .hane circle{ fill:#fff; }
 .mx-x-shop-kasa.has-art .e2 svg{ visibility:visible; }
 .mx-x-shop-kasa.has-art .e2 i{ border-left:6px solid var(--sumi); margin-left:-3px; }
 .mx-x-shop-kasa .e2 .yu{ stroke:var(--sumi); stroke-width:2; }
 .mx-x-shop-kasa .e2 .r{ stroke:#6d777c; stroke-width:5; }
-:is(.mx-x-shop-kasa .e2, .mx-x-shop-kasa-te) .h{ stroke:var(--sumi); stroke-width:15; }
-:is(.mx-x-shop-kasa .e2, .mx-x-shop-kasa-te) .w{ stroke:var(--ki); stroke-width:4; stroke-linecap:butt; }
+.mx-x-shop-kasa .e2 .h{ stroke:var(--sumi); stroke-width:15; }
+.mx-x-shop-kasa .e2 .w{ stroke:var(--ki); stroke-width:4; stroke-linecap:butt; }
 .mx-x-shop-kasa.has-art .fuda{ background:none; padding-top:52px; }
 .mx-x-shop-kasa.has-art .fuda::before{ content:""; position:absolute; inset:0; z-index:-1; background:var(--ki); clip-path:polygon(34px 0, calc(100% - 34px) 0, 100% 34px, 100% 100%, 0 100%, 0 34px); }
 .mx-x-shop-kasa.has-art .ana{ position:absolute; left:50%; top:14px; width:22px; height:22px; margin-left:-11px; border-radius:50%; background:var(--kawa); border:4px solid var(--shu); }
@@ -160,7 +172,7 @@
 .mx-x-shop-kasa.has-done :is(.hi input, .ato):focus-visible, .mx-x-shop-kasa .ato:focus{ outline:none !important; }
 .mx-x-shop-kasa.has-done .hi input:focus-visible + span{ outline:3px solid var(--sumi); outline-offset:2px; }
 
-/* せまい幅（600px未満）：傘 → えらぶ → 日 → 票 の縦1列。柄は、票の後ろを通って下に出る */
+/* せまい幅（600px未満）：傘 → えらぶ → 日 → 票 の縦1列。柄は、欄の後ろにかくれ、票の下から出る */
 @container (max-width:599px){
   .mx-x-shop-kasa .na{ left:8px; top:8px; padding:4px 6px; }
   .mx-x-shop-kasa .kyo{ right:8px; top:12px; }
@@ -173,16 +185,15 @@
   .mx-x-shop-kasa .kowa li label{ gap:7px; min-height:58px; }
   .mx-x-shop-kasa .fuda{ margin:30px 8px 0; padding:36px 14px 16px; }
   .mx-x-shop-kasa .hi > div{ grid-template-columns:repeat(4, minmax(0, 1fr)); gap:4px; }
-  .mx-x-shop-kasa .hi label{ display:grid; }
   .mx-x-shop-kasa .hi span{ min-height:78px; }
-  .mx-x-shop-kasa .obi > div{ left:0; right:0; grid-template-columns:96px minmax(0, 1fr); gap:0 12px; }
-  .mx-x-shop-kasa .obi output{ gap:6px; justify-content:flex-start; }
+  .mx-x-shop-kasa .obi > div{ left:0; right:0; height:72px; display:grid; grid-template:"m a" auto "m b" auto / 56px minmax(0, 1fr); align-content:center; gap:0 16px; padding:0 8px 0 16px; }
+  .mx-x-shop-kasa .mado{ grid-area:m; width:56px; height:56px; }
+  .mx-x-shop-kasa .obi small{ width:5em; }
   .mx-x-shop-kasa .obi .o2 b{ font-size:17px; }
   .mx-x-shop-kasa fieldset{ padding:8px 2px; }
   .mx-x-shop-kasa .kowa li{ padding:0 3px; }
   .mx-x-shop-kasa .e2{ height:158px; margin:0; }
   .mx-x-shop-kasa.has-art form{ overflow-y:clip; }
-  .mx-x-shop-kasa.has-art .e2 i{ top:-1500px; }
   .mx-x-shop-kasa.has-art fieldset{ position:relative; z-index:1; background:var(--kawa); }
   .mx-x-shop-kasa footer{ margin:0 var(--r) 0 var(--l); padding:10px 8px 14px; }
   .mx-x-shop-kasa.has-color footer{ background:var(--kawa); }
@@ -201,9 +212,8 @@
   .mx-x-shop-kasa.has-type .ban2 b{ font-size:84px; }
   .mx-x-shop-kasa.has-type .ok{ font-size:16px; }
   .mx-x-shop-kasa.has-art .fuda{ padding-top:46px; }
-  .mx-x-shop-kasa.has-art .ana{ top:12px; left:25%; }
-  /* ひもは、票の穴から、まん中の柄へ斜めに結ぶ */
-  .mx-x-shop-kasa.has-art .ana::before{ left:7px; bottom:7px; width:calc(25cqw - 7px); height:40px; margin:0; background:linear-gradient(to bottom right, transparent calc(50% - 1.1px), var(--sumi) calc(50% - 1.1px) calc(50% + 1.1px), transparent calc(50% + 1.1px)); }
+  .mx-x-shop-kasa.has-art .ana{ top:12px; }
+  .mx-x-shop-kasa.has-art .ana::before{ height:46px; }
 }
 /* とてもせまい幅：値段を名前の下へ。1字だけが次の行に残らないようにする */
 @container (max-width:259px){
@@ -213,11 +223,9 @@
   .mx-x-shop-kasa .kowa li :is(input, .n){ grid-row:1 / 3; }
   .mx-x-shop-kasa.has-type .sum{ font-size:31px; }
   .mx-x-shop-kasa.has-type .rdy{ font-size:15px; }
-  .mx-x-shop-kasa .obi > div{ grid-template-columns:96px minmax(0, 1fr); padding:2px 0; }
-  .mx-x-shop-kasa .mado{ margin:-2px 0; }
-  .mx-x-shop-kasa .obi output{ display:grid; gap:0; align-content:center; line-height:1.2; }
-  .mx-x-shop-kasa .obi small{ font-size:11px; line-height:1.2; }
-  .mx-x-shop-kasa .obi b, .mx-x-shop-kasa .obi .o2 b{ font-size:17px; line-height:1.2; }
+  .mx-x-shop-kasa .obi small{ width:5.3em; font-size:11px; }
+  .mx-x-shop-kasa .obi output{ gap:4px; }
+  .mx-x-shop-kasa .obi b, .mx-x-shop-kasa .obi .o2 b{ font-size:15px; }
   .mx-x-shop-kasa .yen{ grid-column:3; display:flex; align-items:baseline; gap:10px; }
 }
 
