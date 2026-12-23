@@ -26,6 +26,7 @@ function sweep(){
   for (const d of fs.readdirSync(os.tmpdir()).filter(n => /^vd-sheet-prof-\w+$/.test(n))){ try{ if (!alive(JSON.parse(fs.readFileSync(path.join(os.tmpdir(), d, 'owner.json'), 'utf8')).node)) old.push(d); }catch(e){} }
   killProfiles(old); for (const d of old) try{ fs.rmSync(path.join(os.tmpdir(), d), { recursive:true, force:true, maxRetries:2 }); }catch(e){}
 }
+let cleanUp = null;
 (async () => {
   sweep();
   const srv = http.createServer((q, s) => { const f = path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (!f.startsWith(root) || !fs.existsSync(f) || !fs.statSync(f).isFile()){ s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type':(MIME[path.extname(f)] || 'application/octet-stream') + ';charset=utf-8', 'Cache-Control':'no-store' }); fs.createReadStream(f).pipe(s); });
@@ -34,6 +35,7 @@ function sweep(){
   const br = cp.spawn(BR, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + prof, '--no-first-run', '--mute-audio', '--hide-scrollbars', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(flag('perf') ? ['--use-angle=d3d11'] : []), 'about:blank'], { stdio:'ignore' });
   let bad = 0, bpid = 0; const gone = () => { try{ process.kill(bpid, 0); return false; }catch(e){ return true; } };
   const done = async (c) => { try{ await Promise.race([send('Browser.close'), sleep(1500)]); }catch(e){} for (let i = 0; i < 15 && bpid && !gone(); i++) await sleep(200); if (!bpid || !gone()) killProfiles([path.basename(prof)]); br.kill(); srv.close(); try{ fs.rmSync(prof, { recursive:true, force:true, maxRetries:5 }); }catch(e){} process.exit(c); };
+  cleanUp = done;
   // ポートは空いている番号をブラウザに選ばせ、自分のプロフィールから読む（前に残った別のブラウザにつながらないように）
   let ver; for (let i = 0; i < 200 && !ver; i++){ try{ const p = +fs.readFileSync(path.join(prof, 'DevToolsActivePort'), 'utf8').split('\n')[0]; ver = await (await fetch(`http://127.0.0.1:${p}/json/version`)).json(); }catch(e){ await sleep(200); } }
   if (!ver){ console.error('ブラウザが起動しませんでした'); br.kill(); killProfiles([path.basename(prof)]); process.exit(1); }
@@ -42,7 +44,10 @@ function sweep(){
   ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id){ const p = pend.get(d.id); pend.delete(d.id); if (p) d.error ? p[1](new Error(d.error.message)) : p[0](d.result); return; }
     if (d.method === 'Runtime.exceptionThrown') logs.push('例外: ' + (d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text).split('\n').slice(0, 3).join(' | '));
     if (d.method === 'Runtime.consoleAPICalled' && /error/.test(d.params.type)) logs.push('console.error: ' + d.params.args.map(a => a.value ?? a.description ?? '').join(' ').slice(0, 400)); };
-  function send(method, params = {}, sessionId){ return new Promise((a, b) => { const i = ++id; pend.set(i, [a, b]); ws.send(JSON.stringify({ id:i, method, params, sessionId })); }); }
+  // ブラウザが固まる・PCが休止すると返事が来ないまま待ち続けるので、3分で打ち切って片づける（終了コード 1）
+  function send(method, params = {}, sessionId){ return new Promise((a, b) => { const i = ++id, tm = setTimeout(() => { pend.delete(i); b(new Error('ブラウザから3分返事がありません（' + method + '）。もう一度動かしてください')); }, 180000);
+    pend.set(i, [(v) => { clearTimeout(tm); a(v); }, (e) => { clearTimeout(tm); b(e); }]); ws.send(JSON.stringify({ id:i, method, params, sessionId })); }); }
+  ws.onclose = () => { for (const p of pend.values()) p[1](new Error('ブラウザとの接続が切れました')); pend.clear(); };
   bpid = ((await send('SystemInfo.getProcessInfo')).processInfo.find(p => p.type === 'browser') || {}).id || 0;
   const { targetId } = await send('Target.createTarget', { url:'about:blank' }), { sessionId:S } = await send('Target.attachToTarget', { targetId, flatten:true });
   const js = async (e) => { const r = await send('Runtime.evaluate', { expression:`(async()=>{${e}})()`, awaitPromise:true, returnByValue:true }, S); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
@@ -81,4 +86,4 @@ function sweep(){
     const hh = await js('return Math.ceil(document.body.getBoundingClientRect().height)'), c = await send('Page.captureScreenshot', { format:'jpeg', quality:80, captureBeyondViewport:true, clip:{ x:0, y:0, width:1600, height:hh, scale:1 } }, S), f = path.join(OUT, `${tab}-${W}${flag('dark') ? '-dark' : ''}${flag('reduce') ? '-reduce' : ''}${only ? '-only' : ''}-${files.length + 1}.jpg`); fs.writeFileSync(f, Buffer.from(c.data, 'base64')); files.push(f);
   }
   files.forEach(f => console.log('写真: ' + f)); console.log(`${cells.length} 項目・問題 ${bad} 件`); await done(bad ? 1 : 0);
-})().catch(e => { console.error(e); process.exit(1); });
+})().catch(async e => { console.error(e); if (cleanUp) await cleanUp(1); process.exit(1); });
