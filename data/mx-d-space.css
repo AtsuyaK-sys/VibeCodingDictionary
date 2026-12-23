@@ -8,5 +8,5 @@
 .mx-d-space-plan .b{ stroke:#1f2a38; stroke-width:4; }
 .mx-d-space-plan .m{ fill:#5b7391; }
 .mx-d-space-plan .c{ fill:#1f2a38; }
-.mx-d-space-plan text{ font:700 12px var(--font); fill:#1f2a38; }
+.mx-d-space-plan text{ font:700 12px var(--font); fill:#1f2a38; paint-order:stroke; stroke:#f3ece1; stroke-width:3px; stroke-linejoin:round; }
 .mx-d-space-dolly .mx-play{ bottom:68px; }
