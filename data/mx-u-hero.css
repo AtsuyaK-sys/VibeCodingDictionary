@@ -89,3 +89,32 @@
   .mx-u-hero-bath button{ margin-top:8px; }
   .mx-u-hero-bath .rt{ margin-top:8px; }
 }
+
+.mx-u-hero-glasses{ background:#dcebe0; color:#14201b; }
+.mx-u-hero-glasses > canvas{ z-index:2; pointer-events:none; }
+.mx-u-hero-glasses .pg{ position:absolute; inset:0; overflow:hidden; background:#dcebe0; }
+.mx-u-hero-glasses .blur > *{ filter:blur(1.35cqw); }
+.mx-u-hero-glasses .bg{ position:absolute; left:50%; top:50%; width:86cqw; height:86cqw; margin:-43cqw 0 0 -43cqw; border-radius:50%; background:conic-gradient(from 78deg, transparent 0 24deg, #c5dccd 0); -webkit-mask:radial-gradient(closest-side, transparent 60%, #000 60.3%); mask:radial-gradient(closest-side, transparent 60%, #000 60.3%); }
+.mx-u-hero-glasses .L{ position:absolute; left:7.4cqw; top:50%; transform:translateY(-50%); white-space:nowrap; }
+.mx-u-hero-glasses .nm{ font:700 15px/1 var(--font); letter-spacing:.08em; }
+.mx-u-hero-glasses .h{ margin:16px 0 18px -.05em; font:900 8.3cqw/1.14 var(--font); letter-spacing:-.03em; }
+.mx-u-hero-glasses .ld{ font:700 15px/1.85 var(--font); }
+.mx-u-hero-glasses .R{ position:absolute; left:76.2cqw; top:15.5cqh; transform:translateX(-50%); }
+.mx-u-hero-glasses .R p{ display:flex; justify-content:center; gap:.62em; }
+.mx-u-hero-glasses .R i{ width:1em; height:1em; border-radius:50%; border:.2em solid; transform:rotate(var(--r)); clip-path:polygon(0 0, 100% 0, 100% 40%, 50% 40%, 50% 60%, 100% 60%, 100% 100%, 0 100%); }
+.mx-u-hero-glasses .c1{ font-size:120px; }
+.mx-u-hero-glasses .c2{ font-size:62px; margin-top:20px !important; }
+.mx-u-hero-glasses .c3{ font-size:30px; margin-top:20px !important; }
+.mx-u-hero-glasses button{ position:absolute; z-index:3; left:76.2cqw; bottom:16cqh; transform:translateX(-50%); min-height:48px; padding:0 24px; border:0; border-radius:3px; background:#14201b; color:#fff; font:700 15px/1 var(--font); white-space:nowrap; }
+.mx-u-hero-glasses button:hover{ background:#7a3d14; }
+@media (max-width:640px){
+  .mx-u-hero-glasses .blur > *{ filter:blur(7px); }
+  .mx-u-hero-glasses .bg{ width:150cqw; height:150cqw; margin:-75cqw 0 0 -75cqw; }
+  .mx-u-hero-glasses .L{ left:7cqw; top:13cqh; transform:none; }
+  .mx-u-hero-glasses .nm{ font-size:13px; }
+  .mx-u-hero-glasses .h{ margin:12px 0 12px -.05em; font-size:18.4cqw; }
+  .mx-u-hero-glasses .ld{ font-size:13px; line-height:1.75; letter-spacing:-.01em; }
+  .mx-u-hero-glasses .R{ left:50cqw; top:auto; bottom:22cqh; }
+  .mx-u-hero-glasses .c1{ font-size:70px; } .mx-u-hero-glasses .c2{ font-size:36px; margin-top:10px !important; } .mx-u-hero-glasses .c3{ font-size:19px; margin-top:10px !important; }
+  .mx-u-hero-glasses button{ left:50%; bottom:9cqh; }
+}
