@@ -14,7 +14,7 @@ const MOTO = 5000, NOKORI_HI = 13, GYO = 20, KY = GYO / 100;
 const kaiHTML = `<div class="wa">
   <header class="dai" data-box><h3>おこづかいロール</h3><p class="kyo">2027年11月18日（木）</p>
     <div class="hi"><p>今日を入れて、あと${NOKORI_HI}日</p><p class="ichi"><span>1日</span><output class="per"></output><span>まで</span></p></div></header>
-  <div class="maki"><div class="e" data-pic="巻いた紙"></div><p class="noko"><span>のこり</span><output class="left"></output></p></div>
+  <div class="maki"><div class="e" data-pic="巻いた紙"></div><p class="noko"><i class="me0" aria-hidden="true"></i><span>のこり</span><output class="left"></output></p></div>
   <form class="ki" data-box novalidate>
     <fieldset class="ka"><legend>なにに使った</legend><div>${KIND.map((k, i) => `<label><input type="radio" name="ID-k" value="${i}"${i ? '' : ' checked'}><i class="gara g${i}" aria-hidden="true"></i><span>${k}</span></label>`).join('')}</div></fieldset>
     <p class="f f1"><label for="ID-n">品名（任意）</label><input id="ID-n" type="text" maxlength="6" autocomplete="off"></p>
@@ -35,15 +35,15 @@ function kaimono(S){
   const form = $('form'), nm = $('.f1 input'), yn = $('.f2 input'), er = $('.err'), undo = $('.undo'), ol = $('ol'), nag = $('.nagare');
   const all = () => [...D.add.map((a) => [18, ...a]), ...KAU], used = () => all().reduce((s, a) => s + a[3], 0), tall = (y) => max(GYO, y * KY);
   const big = (n, u = '円') => `<b>${comma(n)}</b>${u}`;
-  /* 巻いた紙を、正面から見た円柱で描く。半径は、残りの紙の面積から決める */
-  const PW = nar ? w - 62 : min(600, w * .6), H = nar ? 168 : 256, R = H / 2 - 8, C = R * .24, mid = H / 2, X = nar ? 50 : 40, Q = nar ? .17 : .24, VW = PW + X + (nar ? 12 : 40);   // Q = 紙の端の、丸のつぶれ具合
+  /* 巻いた紙を、正面から見た円柱で描く。半径は、残りの金額にまっすぐ合わせる（紙の面積で決めると、差が見えにくい）。うしろの板の輪は、1,000円ごと */
+  const PW = nar ? w - 62 : min(600, w * .6), H = nar ? 168 : 256, R = H / 2 - 8, K = R * .24, C = R * .38, mid = H / 2, X = nar ? 50 : 40, Q = nar ? .17 : .24, VW = PW + X + (nar ? 12 : 40);   // Q = 紙の端の、丸のつぶれ具合
   S.root.style.setProperty('--pw', PW + 'px'); S.root.style.setProperty('--mh', H + 'px');
-  const e = $('.e'); e.innerHTML = `<svg viewBox="0 0 ${VW} ${H}" width="${VW}" height="${H}" role="img"><rect class="ushiro" x="${X}" width="${PW}" y="${mid}" height="${mid}"/><g class="ude"><rect x="${X + PW + (nar ? 0 : 24)}" width="${nar ? 12 : 12}" y="${mid - C * .8}" height="${H}"/><path d="M${X - 18} ${mid - C * .8}h12V${H}h-12z"/><rect x="${X - 24}" width="${PW + 48}" y="${mid - C * .55}" height="${C * 1.1}" rx="3"/></g><g class="tsutsu"><rect class="t0" x="${X}" width="${PW}"/><rect class="t1" x="${X}" width="${PW}"/><rect class="t2" x="${X}" width="${PW}"/><rect class="t3" x="${X}" width="${PW}"/></g><path class="kei"/><g class="aka"><rect x="${X}" width="${nar ? 9 : 16}"/><rect x="${X + PW - (nar ? 9 : 16)}" width="${nar ? 9 : 16}"/></g><g class="hashi"><ellipse class="h0"/>${[0, 1, 2, 3, 4].map(() => '<ellipse class="h1"/>').join('')}<ellipse class="h2"/></g></svg>`;
+  const e = $('.e'); e.innerHTML = `<svg viewBox="0 0 ${VW} ${H}" width="${VW}" height="${H}" role="img"><rect class="ushiro" x="${X}" width="${PW}" y="${mid}" height="${mid}"/><g class="ude"><rect x="${X + PW + (nar ? 0 : 24)}" width="${nar ? 12 : 12}" y="${mid - K * .8}" height="${H}"/><path d="M${X - 18} ${mid - K * .8}h12V${H}h-12z"/><rect x="${X - 24}" width="${PW + 48}" y="${mid - K * .55}" height="${K * 1.1}" rx="3"/></g><g class="ita">${[X, X + PW].map((x) => [5, 4, 3, 2, 1].map((n) => { const q = C + (R - C) * n / 5; return `<ellipse cx="${x}" cy="${mid}" rx="${(q * Q).toFixed(1)}" ry="${q.toFixed(1)}"/>`; }).join('')).join('')}</g><g class="tsutsu"><rect class="t0" x="${X}" width="${PW}"/><rect class="t1" x="${X}" width="${PW}"/><rect class="t2" x="${X}" width="${PW}"/><rect class="t3" x="${X}" width="${PW}"/></g><path class="kei"/><g class="aka"><rect x="${X}" width="${nar ? 9 : 16}"/><rect x="${X + PW - (nar ? 9 : 16)}" width="${nar ? 9 : 16}"/></g><g class="hashi"><ellipse class="h0"/>${[0, 1, 2, 3, 4].map(() => '<ellipse class="h1"/>').join('')}<ellipse class="h2"/></g></svg>`;
   const T = [...e.querySelectorAll('.tsutsu rect')], kei = e.querySelector('.kei'), aka = [...e.querySelectorAll('.aka rect')], hs = [...e.querySelectorAll('.hashi ellipse')];
   const box = (n, y0, y1) => { n.setAttribute('y', y0.toFixed(1)); n.setAttribute('height', max(0, y1 - y0).toFixed(1)); };
   function roll(out){   // out = 出した紙の長さ（円）
-    const f = clamp(1 - out / MOTO), r = sqrt(C * C + (R * R - C * C) * f);
-    box(T[0], mid - r, mid + r); box(T[1], mid - r, mid - r * .82); box(T[2], mid + r * .55, mid + r * .84); box(T[3], mid + r * .84, mid + r); aka.forEach((a) => box(a, mid - r, H)); hs.forEach((n, i) => { const q = i === 6 ? C : i ? r - (r - C) * i / 6 : r; n.setAttribute('cx', X + PW); n.setAttribute('cy', mid); n.setAttribute('rx', q * Q); n.setAttribute('ry', q); });
+    const f = clamp(1 - out / MOTO), r = C + (R - C) * f;
+    box(T[0], mid - r, mid + r); box(T[1], mid - r, mid - r * .82); box(T[2], mid + r * .55, mid + r * .84); box(T[3], mid + r * .84, mid + r); aka.forEach((a) => box(a, mid - r, H)); hs.forEach((n, i) => { const q = i === 6 ? K : i ? r - (r - K) * i / 6 : r; n.setAttribute('cx', X + PW); n.setAttribute('cy', mid); n.setAttribute('rx', q * Q); n.setAttribute('ry', q); });
     let d = ''; const o = (out * KY) % GYO; for (let s = -3 * r; s < 3 * r; s += GYO){ const a = (floor(s / GYO) * GYO + o) / r; if (abs(a) < PI / 2) d += `M${X} ${(mid + sin(a) * r).toFixed(1)}h${PW}`; } kei.setAttribute('d', d);
     { const o = round(out); $('.left').innerHTML = big(MOTO - o); $('.used').innerHTML = big(o); $('.per').innerHTML = big(max(0, floor((MOTO - o) / NOKORI_HI))); } S.root.classList.toggle('low', MOTO - out < 1000);
   }
@@ -82,7 +82,7 @@ function kaimono(S){
   S.on(form, 'submit', (ev) => { ev.preventDefault(); if (S.has('done') && !check()){ yn.focus(); return; } const n = half(nm.value).trim(), y = val(); nm.value = yn.value = D.nm = D.yen = ''; add(D.k, n, y); yn.focus({ preventScroll:true }); });
   S.on(undo, 'click', () => { const a = D.add.shift(); stop(); paint(); feed(a[2], true); msg(`${esc(a[1])} ${comma(a[2])}円を、取り消しました。`); S.say(`${a[1]}を取り消しました。のこり${comma(MOTO - used())}円。`); yn.focus({ preventScroll:true }); });
   S.onStep(() => { yosoku(); });
-  S.seen('.noko', (v) => S.root.classList.toggle('mieru', v));   // のこりの数字が見えない時だけ、窓の文に、のこりを入れる
+  S.seen('.me0', (v) => S.root.classList.toggle('mieru', v));   // のこりの数字の上のはしが少しでもかくれたら、窓の文に、のこりを入れる
   const zero = () => { stop(); D.add = []; D.typing = false; nm.value = yn.value = D.nm = D.yen = ''; };
   S.buy = (k, n, y) => { zero(); add(k, n, y); };
   S.empty = () => { zero(); paint(); roll(used()); check(); };
@@ -110,14 +110,15 @@ const K2 = [
 const K3 = [['台', '#dcdde9'], ['機械と文字', '青紫 #35319a'], ['紙', '白'], ['知らせの窓', '#c9cbe0 に、文字 #1c1a5c'], ['細い線', '#8f8cd0 と #9896c8']];
 const K4 = [
   ['巻いた紙', '横に寝かせた筒。白に、下だけ影 #d3d5e5。右の端に、うずの丸（線 #b9bad9）と青紫の芯。両わきの柱で支える'],
-  ['太さ', '半径＝√（芯² ＋（いっぱい² − 芯²）× のこり ÷ 5,000）。芯は、いっぱいの0.24倍'],
+  ['太さ', '半径＝空の時の太さ ＋（いっぱい − 空）× のこり ÷ 5,000。空の時は、いっぱいの0.38倍'],
+  ['うしろの板', '巻いた紙の両はしに、いっぱいの大きさの丸い板。1,000円ごとに輪を1本（線 #8f8cd0）。使った分だけ、輪が見えてくる'],
   ['種類の模様', '[[おやつ＝点、のみもの＝横線、本＝縦線、文ぼうぐ＝ななめの線、交通＝市松、そのほか＝格子]]'],
   ['出た紙', '20pxごとに、うすい線 #e3e4ef。いちばん下は、ギザギザに切れたはし'],
 ];
 const K5 = [['1行', '0.075秒。前の60%で20px送り、残りは止まる'], ['数字', 'のこり・1日の額・使ったお金が、紙と同時に変わる'], ['切る刃', '送り終わってから0.26秒で、左から右へ。通った所がミシン目になる']];
 const K6 = [
   ['いくらが空', '「いくらかが、まだです。数字で入れてください。」'], ['多すぎ', '「紙が足りません。あと3,040円までです。」'], ['知らせの形', '窓を白くして、赤 #c01850 の枠と「！」の丸、文字 #a3103f'],
-  ['印字した後', '窓に「ドーナツ 640円を、印字しました。」と「取り消す」。のこりの数字が画面の外にある時は「640円を印字。のこり2,400円。」に替える。取り消すと、紙が巻き戻る'], ['のこりが1,000円未満', '巻いた紙の両はしに、赤 #e23d6d の線'],
+  ['印字した後', '窓に「ドーナツ 640円を、印字しました。」と「取り消す」。のこりの数字が、画面の外や上の帯に少しでもかくれた時は「640円を印字。のこり2,400円。」に替える。取り消すと、紙が巻き戻る'], ['のこりが1,000円未満', '巻いた紙の両はしに、赤 #e23d6d の線'],
 ];
 const KN = '[[巻いた紙]]をまだ[[使っていないお金]]に見立て、使うたびに機械から紙が出て、巻きが細くなる画面にします。';
 
@@ -142,7 +143,7 @@ IT.kaimono = XS.item({
       mine:'青紫＝道具の色。白＝中身がある所。',
       uses:[['color-typography/theory', 'モノクロマティック（単色）', '青紫1色のこさを変えて、台・線・窓を作りました。', '.ki']] },
     { id:'art', now:'白い箱が、残りの分だけ太い巻き紙に。種類は6つの模様で見分ける。', facts:K4,
-      ask:'紙の太さを見ただけで、[[お金]]がどれくらい残っているか分かるようにします。白い箱を、SVG で描いた、横向きの巻いた紙に替えてください。太さは、残りの紙の面積から決めます。出た紙の左3分の1には、[[種類]]ごとの模様を、その金額の長さだけ入れます。同じ模様を、種類のボタンと、左の合計にも小さく付けてください。',
+      ask:'紙の太さを見ただけで、[[お金]]がどれくらい残っているか分かるようにします。白い箱を、SVG で描いた、横向きの巻いた紙に替えてください。太さは、残りの金額にそのまま合わせます。うしろに、いっぱいの時の大きさの丸い板を置き、へった分が見えるようにします。出た紙の左3分の1には、[[種類]]ごとの模様を、その金額の長さだけ入れます。同じ模様を、種類のボタンと、左の合計にも小さく付けてください。',
       mine:'模様＝種類の見分け。表の「種類の模様」は、種類を6つまで書き出し、まぎれにくい模様を当てる（読書なら「物語＝点、図鑑＝格子」）。',
       uses:[['accessibility/color', '色だけで伝えない', '6つの種類を、1色の模様で分けました。白黒で刷っても見分けられます。', '.uti']] },
     { id:'move', now:'紙が、カタカタと1行ずつ送られる。金額が大きいほど、長く続く。', facts:K5, at:'.obi li:first-child, .ha', show:(S) => S.buy(0, 'ドーナツ', 640),
@@ -161,7 +162,7 @@ IT.kaimono = XS.item({
     ['上に「残り」の数字のカード、下に白い表、という、よくある家計簿になった。', '数字のカードと表に分けないでください。[[巻いた紙]]・[[機械]]・[[出た紙]]を、同じ幅で上から1本につなぎます。のこりの数字は巻いた紙の上に、記録は出た紙の上に書き、記録1つの高さを、金額に合わせて変えてください。'],
     ['紙が上からすっと下りてくるだけで、印字している感じがしない。', '紙を、なめらかに流さないでください。1行（20px）ごとに、前の60%の時間で送り、残りは止めます。金額が大きいほど、行の数だけ長く続けてください。巻いた紙の太さと、のこりの数字も、同じ行に合わせて減らします。'],
   ],
-  recipe:[['紙の長さ', '100円＝20px。640円なら128px'], ['巻きの太さ', '紙の面積で決める。半分使っても、太さは半分にならない'], ['1行の送り', '0.075秒。60%で送り、40%は止まる'], ['切る刃', '0.26秒。白い三角が、機械の下のはしを走る'], ['文字', '14・28・56・112px の4つだけ'], ['色', '青紫 #35319a、台 #dcdde9、紙は白。赤 #e23d6d は、残り少ない時だけ']],
+  recipe:[['紙の長さ', '100円＝20px。640円なら128px'], ['巻きの太さ', '残りの金額に、まっすぐ合わせる。本物の紙（面積で決まる）より、差がよく見える'], ['1行の送り', '0.075秒。60%で送り、40%は止まる'], ['切る刃', '0.26秒。白い三角が、機械の下のはしを走る'], ['文字', '14・28・56・112px の4つだけ'], ['色', '青紫 #35319a、台 #dcdde9、紙は白。赤 #e23d6d は、残り少ない時だけ']],
   reduce:'紙は送られず、出終わった形にすぐ替わります。残りの金額・取り消し・知らせは、同じように出ます。',
   prompt:`${KN}[[おこづかい]]の記録をつける画面です。HTML・CSS・JavaScript だけの1ページで、外部の画像は使いません。
 ・組み方：上から、巻いた紙、横いっぱいの機械の帯、出た紙。巻いた紙と出た紙は同じ幅で、右寄りに、まっすぐつなげる。入れる欄は全部、機械の帯の中。出た紙が記録の一覧で、1つの長さが金額。左の空きに、題と1日の額、種類ごとの合計。
@@ -195,9 +196,9 @@ ${XS.list(K6)}`,
 <script>
 const MOTO = 5000, GYO = 20, PX = GYO / 100;     // 100円 = 20px
 let tsukatta = 0;
-// 太さは、残りの紙の面積から決める（芯は 0.24 倍）
+// 太さは、残りの金額にまっすぐ合わせる（空の時は 0.38 倍）
 function maki(yen){
-  const nokori = 1 - yen / MOTO, r = Math.sqrt(.24 ** 2 + (1 - .24 ** 2) * nokori);
+  const nokori = 1 - yen / MOTO, r = .38 + .62 * nokori;
   tsutsu.style.height = 108 * r - 12 + 'px';
   tsutsu.textContent = (MOTO - Math.round(yen)).toLocaleString() + '円';
 }
@@ -233,7 +234,7 @@ const mizuHTML = `<div class="wa">
     <ul class="tana">${HACHI.map((q, i) => `<li class="d${q.dan}" style="--x:${q.x}%;--h:${q.h}px"><label><input type="checkbox" value="${i}"><span class="e" data-pic="${q.p}"></span><span class="fuda"><b>${q.n}</b><output></output><small>${q.every === 1 ? '毎日' : q.every + '日ごと'}</small></span></label></li>`).join('')}</ul>
     <i class="ita a" aria-hidden="true"></i><i class="ita b" aria-hidden="true"></i></div>
   <div class="hashi" data-box><p class="msg"><output></output></p><p class="err" hidden></p><button type="button" class="yaru" hidden><output>それでも、やった</output></button></div>
-  <footer data-box><p>鉢の色の濃い所が、残っている水です。</p><p>日数は見本です。育て方の目安ではありません。</p></footer></div>`;
+  <footer data-box><p>鉢の色の濃い所が、残っている水です。</p><p class="rei">しずくは、中が空なら「これから」、ぬってあれば「やった」です。</p><p>日数は見本です。育て方の目安ではありません。</p></footer></div>`;
 
 /* 草木の絵。根元のまん中が (0, 0)、上がマイナス。w = 葉ごとのしおれ具合（1 = たれた、0 = 起きた）。葉の番号は下から */
 const dir = (s, e) => [s * cos(e), -sin(e)], P1 = (n) => n.toFixed(1), pp = (p) => P1(p[0]) + ' ' + P1(p[1]), add2 = (p, d, k) => [p[0] + d[0] * k, p[1] + d[1] * k];
@@ -314,26 +315,27 @@ function mizu(S){
 
 /* 頼み方の文：mizu */
 const M1 = [
-  ['画面の文字', '「窓ぎわの水やり帳」、「今日、水がいるのは 3つ」、[[2027年5月19日（水）]]。最後に「鉢の色の濃い所が、残っている水です。」'],
+  ['画面の文字', '「窓ぎわの水やり帳」、「今日、水がいるのは 3つ」、[[2027年5月19日（水）]]。最後に「鉢の色の濃い所が、残っている水です。」「日数は見本です。育て方の目安ではありません。」'],
   ['上の棚（左から）', ['[[バジル]]　毎日・前は5月18日', '[[シダ]]　2日ごと・前は17日', '[[ポトス]]　5日ごと・前は13日']],
   ['下の棚（左から）', ['[[ゴムの木]]　10日ごと・前は5月13日。上の棚まで届く高さ', '[[サボテン]]　21日ごと・前は7日', '[[多肉]]　14日ごと・前は11日', '[[ゼラニウム]]　3日ごと・前は17日']],
   ['札', '名前、「今日」「あと4日」「1日おくれ」のどれか、何日ごとか'],
   ['計算', 'あと＝前の日＋間かく−今日。大きな数字は、今日とおくれの鉢の数。水をやった鉢は「つぎは20日」のように替える'],
-  ['窓の小窓7つ', '今日から7日分。曜日・日・水がいる鉢の数'],
+  ['窓の小窓7つ', '今日から7日分。曜日・日・水がいる鉢の数。しずくの印を鉢の数だけ並べ、これからは中を空に、やった分はぬる。下に「しずくは、中が空なら「これから」、ぬってあれば「やった」です。」（スマホは数だけ）'],
   ['下の帯', '「鉢を押すと、水をやった印が付きます。」画面の下に、付いてくる'],
   ['スマホ', '鉢は2列。[[ゴムの木]]だけ、2段ぶん使う'],
 ];
 const M2 = [['書体', 'ヒラギノ角ゴ・游ゴシック・Noto Sans JP の順。太さ300'], ['パソコン', '鉢の数150px、「つ」56px、「今日、水がいるのは」30px、日にち26px、鉢の名18px'], ['スマホ', '鉢の数88px、「つ」30px、見出し18px、鉢の名16px'], ['太くする所', '画面の名前と、水がいる鉢の「今日」「おくれ」だけ。太さ700']];
-const M3 = [['壁', '#ccd9bd'], ['文字', '#1f3d2b'], ['窓', 'わくの上 #fbfcf7、ガラス #e4eee9、今日だけ #1f5138 に白い字'], ['鉢', '素焼き #dcae90'], ['棚の板と下の帯', '#6b4a35'], ['水のしずく', '#3f8ba0'], ['今日・おくれ', '#9c3f1c']];
+const M3 = [['壁', '#ccd9bd'], ['文字', '#1f3d2b'], ['窓', 'わくの上 #fbfcf7、ガラス #e4eee9、今日だけ #1f5138 に白い字'], ['鉢', '素焼き #dcae90'], ['棚の板と下の帯', '#6b4a35'], ['水のしずく', '#3f8ba0。今日の小窓だけ #a9d4dc'], ['今日・おくれ', '#9c3f1c']];
 const M4 = [
   ['窓', '白いわく10px（スマホ6px）。まん中に1本。ガラスに、ななめの光を2本'],
   ['鉢', '素焼き #e3b799、ふち #e9c3a8。残っている水の高さまで、濃い茶 #a5522f'],
   ['草木', '[[ゴムの木＝大きなだ円の葉、シダ＝細い葉が13本、バジル＝茎3本、サボテン＝腕2本と花、ポトス＝たれるつる、多肉＝重なる葉、ゼラニウム＝丸い葉と花2つ]]'],
+  ['札', '白 #fbfcf7 の紙。葉やつるより手前に置き、字に葉を重ねない'],
   ['しおれ方', '今日の鉢は、葉のつけ根から曲げて下げ、色を #b3ab6c に寄せる。おくれた鉢は、もっと下げる'],
 ];
 const M5 = [['水', '上から細い線が4本。0.05秒ずつずらす'], ['鉢', '0.25秒から0.9秒かけて、下からぬれる'], ['葉', '0.35秒から。下の葉から0.12秒ずつ遅らせる'], ['起き方', '1秒に1.25回ゆれながら、2.3秒で止まる'], ['印を消した時', '水が下がり、葉は上から順にたれる']];
 const M6 = [
-  ['いらない鉢を押した', '印を付けずに「サボテンは、あと9日いりません。水のやりすぎになります。」と、ボタン「それでも、やった」'], ['知らせの形', '帯を白くして、枠 #9c3f1c と「！」の丸、文字 #8a3413'],
+  ['いらない鉢を押した', '印を付けずに「サボテンは、あと9日いりません。水のやりすぎになります。」と、ボタン「それでも、やった」（スマホでは文の下）'], ['知らせの形', '帯を白くして、枠 #9c3f1c と「！」の丸、文字 #8a3413'],
   ['水をやった後', '「バジルに、水をやりました。つぎは5月20日（木）。」。大きな数が画面の外にある時だけ、「あと2つ。」も足す'], ['全部すんだ', '見出しが「今日の水やりは おしまい」。帯に、あす水がいる鉢'], ['水がいる鉢の札', '「今日」「1日おくれ」を、#9c3f1c の地に白い字'],
 ];
 const MN = '[[窓ぎわの棚に並べた鉢]]を、そのまま[[水やりの一覧]]に見立て、しおれた鉢を押すと、水をやった印が付く画面にします。';
@@ -454,12 +456,12 @@ const asaHTML = `<div class="wa">
 
 function asa(S){
   const { $, $$, w, nar, data } = S, D = data; D.m = D.m || YOJI.map((y) => y[1]); D.t = D.t || 460;
-  const PM = 9.6, TO = nar ? 74 : 84, L = nar ? 90 + MAXM * PM + TO : w, HH = nar ? w : 340, GAP = 4, li = $$('ol li'), er = $('.err'), ok = $('.ok'), go = $('.go');   // PM = 1分の長さ（px）、GAP = 札と札のすき間
+  const PM = nar ? 4 : 9.6, MOTO = nar ? 28 : 0, TO = nar ? 74 : 84, L = nar ? 90 + MAXM * PM + 6 * MOTO + TO : w, HH = nar ? w : $('.heya').clientHeight, GAP = 4, li = $$('ol li'), er = $('.err'), ok = $('.ok'), go = $('.go');   // PM = 1分の長さ（px）、MOTO = スマホの札に足す、押すための高さ（5分でも48px）、GAP = 札と札のすき間
   S.root.style.setProperty('--L', L + 'px'); S.root.style.setProperty('--to', TO + 'px');
-  const sum = (a, i = 0) => a.slice(i).reduce((s, v) => s + v, 0), ends = () => D.m.map((_, i) => sum(D.m, i) * PM), lens = () => D.m.map((x) => x * PM);   // 札の頭（起きる側のはし）が、玄関から何pxの所か
+  const sum = (a, i = 0) => a.slice(i).reduce((s, v) => s + v, 0), ends = () => D.m.map((_, i) => sum(D.m, i) * PM + (6 - i) * MOTO), lens = () => D.m.map((x) => x * PM + MOTO);   // 札の頭（起きる側のはし）が、玄関から何pxの所か
   let head = ends(), stop = () => {};
   /* ふとんと玄関。u = 帯にそった向き、v = 帯の幅の向き。スマホでは、そのまま縦に置きかえる */
-  const q = (u, v) => nar ? P1(v) + ' ' + P1(u) : P1(u) + ' ' + P1(v), svg = (W, H, s) => `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${s}</svg>`;
+  const q = (u, v) => nar ? P1(v) + ' ' + P1(u) : P1(u) + ' ' + P1(v), svg = (W, H, s) => `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" preserveAspectRatio="none" aria-hidden="true">${s}</svg>`;
   const fu = $('.fu'), to = $('.to'), mv = HH / 2, hr = nar ? 27 : 34, hu = nar ? 34 : 42, kv = nar ? 58 : 74, ov = nar ? 28 : 34;
   const circ = (u, v, r, c) => { const [x, y] = q(u, v).split(' '); return `<circle cx="${x}" cy="${y}" r="${r}" class="${c}"/>`; };
   fu.innerHTML = svg(nar ? w : L, nar ? L : HH, `<path class="shiki"/><path class="maku" d="M${q(6, mv - kv)}Q${q(0, mv)} ${q(6, mv + kv)}Q${q(hu, mv + kv + 10)} ${q(hu * 1.85, mv + kv)}Q${q(hu * 1.95, mv)} ${q(hu * 1.85, mv - kv)}Q${q(hu, mv - kv - 10)} ${q(6, mv - kv)}Z"/>
@@ -469,7 +471,7 @@ function asa(S){
     to.innerHTML = svg(nar ? w : TO, nar ? TO : HH, `${kutsu(mv - g)}${kutsu(mv + g)}<path class="shiki2" d="M${q(TO - d, 0)}L${q(TO - d, HH)}L${q(TO, HH)}L${q(TO, 0)}Z"/>`); }
   const F = { shiki:fu.querySelector('.shiki'), kake:fu.querySelector('.kake0'), gara:fu.querySelector('.gara2'), eri:fu.querySelector('.eri') };
   function futon(st){   // st = 札の列が始まる所。ふとんがちぢむほど、ふちが波打って、模様がつぶれる
-    const a = hu + hr * .95, b = max(a + 14, st - 2), W0 = L - TO - 60 * PM - a, k = clamp((b - a) / W0, .06, 1.4), am = 3 + 15 * (1 - min(1, k)), n = 5, e0 = ov, e1 = HH - ov, pt = (i, s) => { const t = i / 40; return q(lerp(a, b, t), (s ? e1 : e0) + (s ? 1 : -1) * (abs(sin(t * PI * n)) * am - am * .4)); };
+    const a = hu + hr * .95, b = max(a + 14, st - 2), W0 = L - TO - 60 * PM - 6 * MOTO - a, k = clamp((b - a) / W0, .06, 1.4), am = 3 + 15 * (1 - min(1, k)), n = 5, e0 = ov, e1 = HH - ov, pt = (i, s) => { const t = i / 40; return q(lerp(a, b, t), (s ? e1 : e0) + (s ? 1 : -1) * (abs(sin(t * PI * n)) * am - am * .4)); };
     let d = 'M' + pt(0, 0); for (let i = 1; i <= 40; i++) d += 'L' + pt(i, 0); d += `Q${q(b + 4, mv)} ${pt(40, 1)}`; for (let i = 39; i >= 0; i--) d += 'L' + pt(i, 1); F.kake.setAttribute('d', d + 'Z');
     let g = ''; const R = nar ? 4 : 6, c = (b - a) / n; for (let i = 1; i < n; i++) for (let j = 0; j < R; j++){ const u = a + c * (i + .5), v = lerp(e0, e1, (j + .5) / R), ru = c * .3, rv = (e1 - e0) / R * .3; g += `M${q(u - ru, v)}Q${q(u - ru, v - rv)} ${q(u, v - rv)}Q${q(u + ru, v - rv)} ${q(u + ru, v)}Q${q(u + ru, v + rv)} ${q(u, v + rv)}Q${q(u - ru, v + rv)} ${q(u - ru, v)}Z`; } F.gara.setAttribute('d', g);
     const M = max(2, round(40 * min(c * .8, 34) / (b - a))), I = Array.from({ length:M + 1 }, (_, i) => i); F.eri.setAttribute('d', 'M' + I.map((i) => pt(i, 0)).concat(I.reverse().map((i) => pt(i, 1))).join('L') + 'Z');
@@ -477,7 +479,7 @@ function asa(S){
   }
   function put(h, m){   // h = 札の頭の位置、m = 札の長さ（px）。起きる時刻は、頭の札の位置から読む
     li.forEach((n, i) => { n.style.transform = `translate${nar ? 'Y' : 'X'}(${P1(-h[i] + m[i])}px)`; n.style[nar ? 'height' : 'width'] = P1(m[i] - GAP) + 'px'; });
-    const st = L - TO - h[0]; futon(st); S.root.style.setProperty('--st', P1(st) + 'px'); $('.oki output').textContent = hm(D.t - round(h[0] / PM));
+    const st = L - TO - h[0]; futon(st); S.root.style.setProperty('--st', P1(st) + 'px'); $('.oki output').textContent = hm(D.t - round((h[0] - 6 * MOTO) / PM));
   }
   const wake = () => D.t - sum(D.m), nemuri = () => wake() + 24 * 60 - NERU, rest = () => { head = ends(); put(head, lens()); };
   function paint(){
@@ -496,7 +498,7 @@ function asa(S){
       put(h, m);
     }, line);
   }
-  const step = (i, dv) => { quiet(); const v = D.m[i] + dv; if (v < 5) return; if (dv > 0 && sum(D.m) + dv > MAXM){ paint(); if (S.has('done')){ bad(`したくは、ぜんぶで${MAXM}分までです。どれかを短くしてください。`); S.say(er.textContent); } return; } change(i, v); S.say(`起きる時刻は${hm(wake())}。ねむりは${jifun(nemuri())}。`); };
+  const step = (i, dv) => { quiet(); const v = D.m[i] + dv; if (v < 5) return; if (dv > 0 && sum(D.m) + dv > MAXM){ paint(); if (S.has('done')){ bad(`したくは${MAXM}分までです。それより長いと、ふとんが無くなります。どれかを短くしてください。`); S.say(er.textContent); } return; } change(i, v); S.say(`起きる時刻は${hm(wake())}。ねむりは${jifun(nemuri())}。`); };
   S.on('.pm button', 'click', (ev) => { const b = ev.currentTarget; step(+b.value, b.classList.contains('plus') ? 5 : -5); if (b.disabled) b.parentNode.querySelector('.plus').focus({ preventScroll:true }); });
   S.on('.bt button', 'click', (ev) => { quiet(); D.t = clamp(D.t + +ev.currentTarget.value, 330, 600); stop(); paint(); rest(); S.say(`出る時刻は${hm(D.t)}。起きる時刻は${hm(wake())}。`); });
   S.on(go, 'click', () => {   // 仕上げの段階で足す：短いねむりを1度止めてから、目ざましをかける
@@ -516,21 +518,22 @@ function asa(S){
 
 /* 頼み方の文：asa */
 const A1 = [
-  ['画面の文字', '「朝のしたくの逆算」、「あす [[2027年10月6日（水）]]」、「起きる 6:40」「出る 7:40」、「22:30にねると、ねむりは 8時間10分」、「札の長さが、かかる時間です。」'],
+  ['画面の文字', '「朝のしたくの逆算」、「あす [[2027年10月6日（水）]]」、「起きる 6:40」「出る 7:40」、「22:30にねると、ねむりは 8時間10分」、「札の長さが、かかる時間です。」「予定は架空です。」'],
   ['用事（左から順に）', ['[[顔をあらう　10分]]', '[[朝ごはん　20分]]', '[[歯をみがく　5分]]', '[[着がえ　10分]]', '[[髪をととのえる　10分]]', '[[荷物を見る　5分]]']],
   ['札の中', '上から、始める時刻、用事の名、かかる分、「＋」、「－」（5分ずつ。いちばん短くて5分）'],
   ['計算', '起きる＝出る−用事の合計。ねむり＝[[22:30]]から、起きる時刻まで'],
   ['札の長さ', '1分＝9.6px。札と札のすき間は4px'],
-  ['ボタン', '「5分早く」「5分おそく」（出る時刻）、「6:40に、目ざましをかける」。帯の下は、左にねむりの長さと目ざまし、右に「出る」'],
-  ['スマホ', '帯を縦にする。上のはしがふとん、下のはしが玄関。目ざましのボタンは、下に付いてくる'],
+  ['帯の高さ', '340px。窓の高さが820pxより低い時は280px。玄関の幅は84px'],
+  ['ボタン', '「5分早く」「5分おそく」（出る時刻）、「6:40に、目ざましをかける」。帯の下は、左にねむりの長さと目ざまし、右に「出る」。5分の2つは「出る」の数字の下'],
+  ['スマホ', '帯を縦にする。上のはしがふとん、下のはしが玄関。札の高さは28px＋1分4px（5分で48px、40分で188px）。「起きる」の時刻は上に、目ざましのボタンは下に付いてくる'],
 ];
-const A2 = [['書体', 'Noto Sans JP。大きな字は、太さ900'], ['パソコン', '2つの時刻210px、ねむりの数字48px、分の数字26px、用事の名19px（縦書き）、題16px'], ['スマホ', '2つの時刻118px、ねむりの数字40px、分の数字20px、用事の名15px（横書き）']];
+const A2 = [['書体', 'Noto Sans JP。大きな字は、太さ900'], ['パソコン', '2つの時刻210px（窓が低い時は、起きる・帯・出るが一度に入る大きさまで縮める。高さ720pxで約110px）、「起きる」「出る」は数字の左に縦書き20px、ねむりの数字48px、分の数字26px、用事の名19px（縦書き）、題16px'], ['スマホ', '2つの時刻96px、ねむりの数字40px、分の数字20px、用事の名15px（横書き）']];
 const A3 = [['地', '生成り #f4ecd8'], ['帯', '#e4d7b6'], ['札', '#fffaf0'], ['朱', '#d63a1c。ふとん、「起きる」の時刻、ねむりの数字'], ['墨', '#1d1a16。玄関、「出る」の時刻、目ざましのボタン']];
 const A4 = [['ふとん', '左のはしから、頭・まくら・朱のかけぶとん。丸い模様が、横に4つ、縦に6つ'], ['ちぢみ方', '短くなるほど、上下のふちの波が3pxから18pxへ深くなり、丸い模様が細くつぶれる'], ['玄関', '右のはしに、つま先を外へ向けたくつが1足。その先に、墨色の敷居']];
-const A5 = [['のびる札', '1秒に2回ゆれるばねで、少し行き過ぎて止まる。ゆれは e^(−9t) で消える'], ['となりの札', '0.06秒ずつ遅れて動く。前の札に当たったら、待たずに押される'], ['起きる時刻', 'いちばん左の札の位置から読む。札と同時に、1分ずつ変わる'], ['ちぢめた時', '札が右へもどり、ふとんがのびる']];
+const A5 = [['のびる札', '1秒に2回ゆれるばねで、少し行き過ぎて止まる。ゆれは e^(−9t) で消える'], ['となりの札', '0.06秒ずつ遅れて動く。前の札に当たったら、待たずに押される'], ['起きる時刻', 'いちばん左の札の位置から読む。数字と線は、その札の左はしに付いて横へ動き、1分ずつ変わる'], ['ちぢめた時', '札が右へもどり、ふとんがのびる']];
 const A6 = [
   ['ねむりが7時間より短い', '目ざましをかけずに「ねむりが6時間30分になります。札を短くするか、出る時刻をおそくしてください。」。ボタンは「それでも、5:00にかける」'],
-  ['したくが80分をこえる', '「したくは、ぜんぶで80分までです。どれかを短くしてください。」'], ['知らせの形', '太さ3pxの枠 #a32209 と「！」の丸、文字 #8a1c06'],
+  ['したくが80分をこえる', '「したくは80分までです。それより長いと、ふとんが無くなります。どれかを短くしてください。」'], ['知らせの形', '太さ3pxの枠 #a32209 と「！」の丸、文字 #8a1c06'],
   ['かけた後', '「目ざましを、かけました。」（「起きる」の時刻が画面の外にある時は「あす 6:40に鳴ります。」）と、ボタン「時刻をなおす」。札は動かせなくする'], ['押せないボタン', 'ななめの細いしま'],
 ];
 const AN = '[[朝のしたく]]を、上から見た1本の帯に見立て、[[用事]]をのばすと[[ふとん]]が押されてちぢむ画面にします。';
@@ -538,13 +541,13 @@ const AN = '[[朝のしたく]]を、上から見た1本の帯に見立て、[[�
 IT.asa = XS.item({
   cls:'mx-x-app-asa', name:'朝のしたくの逆算：用事をのばすと、ふとんが押されてちぢむ', en:'Morning Backward Planner',
   head:['朝のしたくの逆算', '出る時刻から逆に数えて、何時に起きるかを決める'],
-  kata:['[[使える量の全部]]を、横いっぱいの帯1本にする。右のはしに、動かせない[[しめきり]]を置く。', '[[やる事]]は、かかる量と同じ長さの札にして、すき間なく並べる。残りは全部、[[けずられる物]]の絵にする。', '札をのばすと、となりの札を順に押し、最後に[[けずられる物]]がちぢむ。', '答えの[[2つの数]]だけをとても大きくし、帯の、その数が指す所に、線と色でつなぐ。'],
+  kata:['[[使える量の全部]]を、横いっぱいの帯1本にする。右のはしに、動かせない[[しめきり]]を置く。', '[[やる事]]は、かかる量に合わせた長さの札にして、すき間なく並べる。のばすと、となりを順に押し、最後に残りの[[けずられる物]]の絵がちぢむ。', '答えの[[2つの数]]だけをとても大きくする。[[動く数]]は帯の上、[[動かない数]]は帯の下で、その数が指す所に、線と色でつなぐ。', 'せまい画面では帯を縦にし、札が長くなりすぎないようにおさえる。[[動く数]]だけは、いつも上に残す。'],
   tags:['時間', '予定', '横1本', '大きな数字'],
   desc:'家を出る時刻から逆に数えて、起きる時刻を決める画面です。上から見た1本の帯の、左のはしにふとん、右のはしに玄関。間の札の長さが、用事にかかる時間です。「＋」で札をのばすと、左の札が順に押され、最後にふとんがちぢんで、起きる時刻が早まります。',
   html:asaHTML, build:asa,
   steps:[
     { id:'frame', now:'朝を、左から右へ進む1本の帯にした。', facts:A1,
-      ask:AN + '帯は画面の横いっぱいで、左のはしが[[ふとん]]、右のはしが[[玄関]]です。間に用事の札をすき間なく並べ、札の長さを、かかる時間に合わせます。右のはしの「出る」は動きません。札をのばすと、左へだけ広がります。「起きる」は帯の上で、最初の札の左はしから線を立てて書き、「出る」は帯の下で、玄関の右はしにそろえます。まず灰色の線と14pxの文字だけで作り、計算は動かします。',
+      ask:AN + '帯は画面の横いっぱいで、左のはしが[[ふとん]]、右のはしが[[玄関]]です。間に用事の札をすき間なく並べ、札の長さを、かかる時間に合わせます。右のはしの「出る」は動きません。札をのばすと、左へだけ広がります。「起きる」は帯の上で、最初の札の左はしに立てた線に付け、札といっしょに横へ動かします。「出る」は帯の下で、玄関の右はしにそろえます。まず灰色の線と14pxの文字だけで作り、計算は動かします。',
       mine:'玄関＝動かせないしめきり。ふとん＝けずられる物。表の「用事」は、名前と、かかる量に書きかえる（「作文の下書き　3日」。札の長さは「1日＝40px」）。',
       uses:[['ui-components/input', '数量ステッパー', '「＋」と「－」で、5分ずつ変えます。', 'ol li:nth-child(2)'], ['accessibility/keyboard', 'ドラッグの代わり', '札のはしを引っぱらなくても、ボタンだけで長さを変えられます。', 'ol li:nth-child(2) .pm']] },
     { id:'type', now:'「6:40」と「7:40」だけを、看板のように大きく。', facts:A2,
@@ -575,11 +578,12 @@ IT.asa = XS.item({
     ['時刻が縦に並んだ、予定表の一覧になった。', '一覧の表にしないでください。朝全部を、画面の横いっぱいの1本の帯にします。[[用事]]の札の長さを、1分＝9.6pxで決め、すき間なく並べます。残った左がわは全部[[ふとん]]にし、右のはしの[[玄関]]は動かしません。'],
     ['「＋」を押すと、全部の札がいっぺんに左へずれる。', 'いっぺんに動かさないでください。押した札が先にのび、左どなりの札は0.06秒ずつ遅れて押されます。重なりそうな時は、待たずに押します。ふとんは最後にちぢみ、「起きる」の時刻は、いちばん左の札の位置から読みます。'],
   ],
-  recipe:[['1分の長さ', '9.6px。60分の用事で576px'], ['札の位置', '右のはし（出る時刻）から、足し算で決める。だから、右は動かない'], ['伝わる遅れ', '1枚ごとに0.06秒'], ['札のばね', '1−e^(−9t)×（cos＋0.4sin）。1秒に2回'], ['ふとんの波', '山は5つ。短くなるほど深く、3pxから18px'], ['色', '生成り #f4ecd8、朱 #d63a1c、墨 #1d1a16']],
+  recipe:[['1分の長さ', '9.6px。60分の用事で576px。スマホは4px＋札ごとに28px'], ['札の位置', '右のはし（出る時刻）から、足し算で決める。だから、右は動かない'], ['伝わる遅れ', '1枚ごとに0.06秒'], ['札のばね', '1−e^(−9t)×（cos＋0.4sin）。1秒に2回'], ['ふとんの波', '山は5つ。短くなるほど深く、3pxから18px'], ['色', '生成り #f4ecd8、朱 #d63a1c、墨 #1d1a16']],
   reduce:'札とふとんは、のびた後の形にすぐ替わります。起きる時刻・ねむりの長さ・知らせは、同じように出ます。',
   prompt:`${AN}家を出る時刻から逆に数えて、起きる時刻を決めます。HTML・CSS・JavaScript だけの1ページで、外部の画像は使いません。
 ・組み方：帯は画面の横いっぱい。左のはしがふとん、右のはしが玄関、間に用事の札をすき間なく並べる。札の長さが、かかる時間。「出る」は動かず、札は左へだけのびる。「起きる」は帯の上で、最初の札の左はしから線を立てて書き、「出る」は帯の下で、玄関の右はしにそろえる。
 ・文字：2つの時刻だけを、看板のように大きく。用事の名は縦書き。
+・窓の大きさ：低い窓では、起きる・帯・出るが一度に見えるよう、数字と帯を縮める。スマホでは、「起きる」をいつも上に残す。
 ・動き：のばした札が、左の札を順に押し、最後にふとんがちぢむ。いっぺんに動かさない。右がわは動かさない。
 ・終わり方：ねむりが短すぎる時は、すぐにはかけず、理由と直し方を出す。もう1度押せばかかる。かけた後は、かかったことを文で出す。
 ・入れない物：円い時計の絵、時刻の一覧表、角丸のカード、影。
@@ -637,7 +641,7 @@ oku(atama(), yoji.map((y) => y[1] * PX));
 
 /*</asa>*/
 /*<tori>*/
-/* ---------- 鳥の声の標本箱 ---------- 12秒の録音を、横いっぱいの波で見せる。1か所をはさんで切り出すと、その波だけが残って札になり、下の引き出しへ入る */
+/* ---------- 鳥の声の標本箱 ---------- 12秒の録音を、横いっぱいの波で見せる。1か所をはさんで切り出すと、その波だけが残って札になり、下の標本箱へ入る */
 const REC = 12, HANE = .4;   // 録音の長さ、はさめるいちばん短い長さ（秒）
 const KOE = [   // 声。[秒, 高さHz, 大きさ0〜1] を直線でつなぐ。絵の波と、鳴らす音の、両方のもと
   [[1.2, 1500, 0], [1.35, 1500, .28], [2.1, 1500, .55], [2.4, 1500, .5], [2.45, 1500, 0], [2.55, 2900, 0], [2.6, 3000, .7], [2.72, 4100, 1], [2.8, 1500, .85], [2.92, 1100, .4], [3, 900, 0]],
@@ -650,7 +654,7 @@ const koe = (t) => max(...KOE.map((P) => at3(P, t)[1]));
 const NAMI = (() => { const r = rng(12); return Array.from({ length:1200 }, (_, i) => { const t = i / 100, v = koe(t); return min(1, v * (.66 + .34 * r()) + kaze(t) * (.35 + .65 * r())); }); })();   // 100分の1秒ごとの、波の高さ
 const HAKO = [   // 前にしまった札（新しい順）：名前、日、秒、波のもと（山の [まん中, 幅, 高さ]）
   ['キジ', '4月10日', 1.1, [[.2, .07, 1], [.42, .08, .8], [.7, .16, .34]]], ['ヒバリ', '4月4日', 3.6, Array.from({ length:15 }, (_, i) => [.05 + i * .064, .02, .45 + .5 * abs(sin(i * 1.3))])],
-  ['ツグミ', '3月28日', .9, [[.25, .09, .7], [.7, .09, .9]]], ['メジロ', '3月21日', 2.4, Array.from({ length:9 }, (_, i) => [.07 + i * .108, .034, .4 + .55 * abs(cos(i * .9))])],
+  ['ホオジロ', '3月28日', 1.6, [[.1, .04, .55], [.24, .05, .9], [.4, .035, .65], [.56, .07, 1], [.78, .09, .5]]], ['メジロ', '3月21日', 2.4, Array.from({ length:9 }, (_, i) => [.07 + i * .108, .034, .4 + .55 * abs(cos(i * .9))])],
 ];
 const toriHTML = `<div class="wa">
   <header data-box><h3>鳥の声の標本箱</h3><p>2027年4月11日（日）　5時42分</p><p>沢の橋で、12秒</p></header>
@@ -666,7 +670,7 @@ const toriHTML = `<div class="wa">
 
 function tori(S){
   const { $, $$, w, nar, data } = S, D = data; D.a = D.a ?? 4; D.b = D.b ?? 8; D.nm = D.nm || ''; D.add = D.add || []; D.cut = D.cut || [];
-  ids(S); const M = 24, W = w - M * 2, H = nar ? 210 : 380, X = (t) => M + t / REC * W, st = nar ? 3 : 4, base = H * .62, form = $('form'), r0 = $('.r0'), r1 = $('.r1'), nm = $('.nm input'), er = $('.err'), ok = $('.ok'), ol = $('.hako ol'), tobu = $('.tobu'), kiku = $('.kiku');
+  ids(S); const M = 24, W = w - M * 2, H = nar ? 210 : clamp(innerHeight - 530, 190, 380), X = (t) => M + t / REC * W, st = nar ? 3 : 4, base = H * .62, form = $('form'), r0 = $('.r0'), r1 = $('.r1'), nm = $('.nm input'), er = $('.err'), ok = $('.ok'), ol = $('.hako ol'), tobu = $('.tobu'), kiku = $('.kiku');
   S.root.style.setProperty('--nh', H + 'px');
   const e = $('.e'); e.innerHTML = `<svg viewBox="0 0 ${w} ${H}" width="${w}" height="${H}" role="img" aria-label="12秒の録音の波。声は3か所"><path class="soto"/><path class="soto mizu2"/><path class="uchi"/><path class="uchi mizu2"/><path class="kishi" d="M0 ${base}H${w}"/><path class="ato2"/><path class="hari"/></svg>`;
   const [so, so2, u, u2, , ato, hari] = e.querySelectorAll('path'), N = floor(W / st);
@@ -687,7 +691,7 @@ function tori(S){
     waku();
   }
   const quiet = () => { er.hidden = ok.hidden = true; nm.setAttribute('aria-invalid', 'false'); }, bad = (t, f) => { ok.hidden = true; er.textContent = t; er.hidden = false; nm.setAttribute('aria-invalid', String(f === nm)); };
-  /* 切り出す動き：外がわの波が、遠い所から順に沈む → 残った所が札になって、引き出しへ入る */
+  /* 切り出す動き：外がわの波が、遠い所から順に沈む → 残った所が札になって、標本箱へ入る */
   let stop = () => {};
   const rect = (n) => { const a = n.getBoundingClientRect(), b = $('.wa').getBoundingClientRect(); return [a.left - b.left, a.top - b.top, a.width, a.height]; };
   function kiru(n){
@@ -720,13 +724,14 @@ function tori(S){
   const move = (r) => { tomeru(); quiet(); if (r === r0) D.a = max(0, min(+r0.value, +(D.b - HANE).toFixed(1))); else D.b = min(REC, max(+r1.value, +(D.a + HANE).toFixed(1))); waku(); if (!S.root.classList.contains('tobi')) draw(); };
   S.on('.nami input', 'input', (ev) => move(ev.target)); S.on(kiku, 'click', () => { if (snd) tomeru(); else narasu(); });
   S.on(nm, 'input', () => { D.nm = nm.value; if (nm.value.trim()) quiet(); });
-  const aru = () => { let n = 0; for (let t = D.a; t < D.b; t += .01) if (koe(t) > .2 && !kitta(t)) n++; return n >= 15; };   // 声が0.15秒より長く入っているか
-  const check = () => { if (HAKO.length + D.add.length >= 8){ bad('標本箱は、いっぱいです。', null); return kiku; } if (!aru()){ bad('ここには、声が入っていません。波の高い所を、はさんでください。', r0); return r0; } if (!nm.value.trim()){ bad('だれの声かが、まだです。聞こえたままの言葉でも、かまいません。', nm); return nm; } return null; };
+  const aru = (zen) => { let n = 0; for (let t = D.a; t < D.b; t += .01) if (koe(t) > .2 && (zen || !kitta(t))) n++; return n >= 15; };   // 声が0.15秒より長く入っているか
+  const check = () => { if (HAKO.length + D.add.length >= 8){ bad('標本箱は、いっぱいです。', null); return kiku; } if (kitta((D.a + D.b) / 2) || !aru() && aru(true)){ bad('そこは、もう切り取りました。ほかの波を、はさんでください。', r0); return r0; } if (!aru()){ bad('ここには、声が入っていません。波の高い所を、はさんでください。', r0); return r0; } if (!nm.value.trim()){ bad('だれの声かが、まだです。聞こえたままの言葉でも、かまいません。', nm); return nm; } return null; };
   S.on(form, 'submit', (ev) => { ev.preventDefault(); if (S.root.classList.contains('tobi')) return; if (S.has('done')){ const n = check(); if (n){ n.focus({ preventScroll:n === r0 }); S.say(er.textContent); return; } } if (kitta((D.a + D.b) / 2) || HAKO.length + D.add.length >= 8) return; kiru(nm.value.trim() || '名前なし'); });
   const zero = () => { stop(); tomeru(); D.add = []; D.cut = []; D.a = 4; D.b = 8; D.nm = nm.value = ''; S.root.classList.remove('tobi'); quiet(); paint(); draw(); };
   S.shimau = (a = 4.9, b = 7.1, n = 'シジュウカラ') => { zero(); D.a = a; D.b = b; nm.value = D.nm = n; paint(); draw(); kiru(n); };
   S.nashi = () => { zero(); nm.value = D.nm = ''; check(); };
   S.kaze = () => { zero(); D.a = 6.9; D.b = 8.7; paint(); draw(); check(); };
+  S.mata = () => { S.shimau(); stop(); check(); };
   S.futatsu = () => { S.shimau(); stop(); D.a = 8.7; D.b = 10.5; nm.value = D.nm = 'ツバメ'; paint(); draw(); kiru('ツバメ'); };
   S.onStep(() => { quiet(); });
   nm.value = D.nm; paint(); draw();
@@ -738,7 +743,8 @@ const T1 = [
   ['はさむ', 'つまみは小さな四角が2つ。そこから縦の線を1本ずつ、波の上下いっぱいに引く。最初は4秒と8秒。0.1秒ずつ動き、いちばん短くて0.4秒。右に、はさんだ長さ「4.0秒」。下に、2秒ごとの目盛り'],
   ['入れる所', 'ボタン「はさんだ所を聞く」、「だれの声」（8字まで。「分からない時は「ツピツピ」のように、聞こえたまま」）、ボタン「札にして、しまう」'],
   ['標本箱', '横4つ・縦2つの仕切り。最初の1つは空で「つぎは、ここ」。箱の前に「[[2027年　春の声]]」'],
-  ['前からある札（新しい順）', ['[[キジ　4月10日　1.1秒]]', '[[ヒバリ　4月4日　3.6秒]]', '[[ツグミ　3月28日　0.9秒]]', '[[メジロ　3月21日　2.4秒]]']],
+  ['前からある札（新しい順）', ['[[キジ　4月10日　1.1秒]]', '[[ヒバリ　4月4日　3.6秒]]', '[[ホオジロ　3月28日　1.6秒]]', '[[メジロ　3月21日　2.4秒]]']],
+  ['大きさ', '波の高さ380px、仕切り150px。窓が低い時は波を190pxまで、仕切りを122pxに詰め、つまみから札の名前までが一度に見えるようにする'],
   ['スマホ', '波・入れる所・箱の順に、縦1列。箱は横2つ'],
 ];
 const T2 = [['明朝', 'ヒラギノ明朝・游明朝・Noto Serif JP の順。太さ600'], ['明朝の所', '題24px、鳥の名18px、名前の欄20px、長さ20px、箱の前の字14px'], ['ゴシックの所', 'ボタン15px、日にち・秒・説明12px'], ['スマホ', '題21px、鳥の名15px、長さ17px']];
@@ -751,14 +757,14 @@ const T4 = [
 ];
 const T5 = [['外の波', '0.55秒で、両はしから順に、つまみのほうへ平らになる'], ['札', '0.6秒後から0.75秒で、箱の空いた仕切りへ。はばと高さも、仕切りに合わせて変わる'], ['前の札', '2つめからは、0.45秒で1つずつとなりへずれる'], ['波がもどる', '札が入ってから0.4秒。切り取った所は、点線のまま']];
 const T6 = [
-  ['声が入っていない', '「ここには、声が入っていません。波の高い所を、はさんでください。」左のつまみへ移す'], ['名前が空', '「だれの声かが、まだです。聞こえたままの言葉でも、かまいません。」名前の欄へ移す'],
+  ['声が入っていない', '「ここには、声が入っていません。波の高い所を、はさんでください。」左のつまみへ移す'], ['切り取った所を、またはさんだ', '「そこは、もう切り取りました。ほかの波を、はさんでください。」'], ['名前が空', '「だれの声かが、まだです。聞こえたままの言葉でも、かまいません。」名前の欄へ移す'],
   ['知らせの形', '太さ2pxの枠 #8c2a12 と「！」の丸、文字 #7d230d'], ['しまった後', '「5番に「シジュウカラ」を、しまいました。」。名前の欄を空にして、すぐ次をはさめる'], ['次に入る仕切り', '白い点線のわく'],
 ];
 const TN = '[[12秒の録音]]を横いっぱいの波で見せ、[[はさんだ声]]だけを切り取って、[[標本箱の札]]にする画面にします。';
 
 IT.tori = XS.item({
-  cls:'mx-x-app-tori', name:'鳥の声の標本箱：はさんだ波だけが残り、札になって引き出しへ入る', en:'Birdsong Specimen Drawer',
-  head:['鳥の声の記録帳', '録音から1つの声を切り出して、名前を付けてしまう'],
+  cls:'mx-x-app-tori', name:'鳥の声の標本箱：はさんだ波だけが残り、札になって標本箱へ入る', en:'Birdsong Specimen Box',
+  head:['鳥の声の標本箱', '録音から1つの声を切り出して、名前を付けてしまう'],
   kata:['[[長い元の物]]を、横いっぱいに見せる。使う所を、2つのつまみではさむ。', 'その下に、[[しまう所]]を、決まった数の仕切りで見せる。次に入る所を、空けておく。', 'しまうと、はさんだ所だけが残り、そのままの形ではがれて、仕切りの[[札]]になる。', '強い色は1つだけ。[[いま選んでいる所]]と、そこから生まれた[[札]]に使う。'],
   tags:['録音', '記録', '波形', '明朝'],
   desc:'朝の録音から、鳥の声を1つずつ切り出して集める画面です。2つのつまみで声をはさみ、「聞く」で確かめて、名前を書きます。「しまう」を押すと、外側の波が静かに平らになり、はさんだ所だけが残って、下の標本箱の札になります。音は、ボタンを押した時だけ鳴ります。',
@@ -779,16 +785,16 @@ IT.tori = XS.item({
     { id:'art', now:'四角が、水にうつる木立のような声の波に。', facts:T4,
       ask:'[[声]]の波を、沢の岸に立つ木立と、水にうつる影に見せます。箱を、細い縦の線を何百本も並べた波に替えてください。上は声の大きさ、下は同じ形を半分の高さで、うすく。まん中の横線は水面で、画面のはしまで続きます。[[3種類の声]]は、形で見分けられるように、のばす・刻む・にごる、を描き分けます。標本箱には仕切りの影、札には虫ピンを付けてください。',
       mine:'波の形＝中身のちがい。表の「12秒の中の声」は、いつ・何が・どんな形かに書きかえる（「2〜3秒　笑い声。細かい山が続く」）。',
-      uses:[['motion-signals/sound', 'うぐいすの声を、筆が書く', '「ホー」は長くのび、「ホケキョ」で急に高くなる、という歌の形を使いました。', '.nami']] },
+      uses:[['motion-signals/sound', 'うぐいすの声を、筆が書く', '声を「秒・高さ・強さ」の表にして、その表から形を描くやり方を借りました。筆の代わりに、縦の線で描いています。', '.nami']] },
     { id:'move', now:'まわりの音が引いて、はさんだ声だけが札になる。', facts:T5, at:'.nami, .hako li:first-child', show:(S) => S.shimau(),
       ask:'まわりの音がしずまって、[[1つの声]]だけが手に残る動きにします。「しまう」を押すと、まず外側の波が、遠いはしから順に平らになります。次に、残った黄緑の所が、その形のままはがれ、[[仕切り]]の大きさに変わりながら、箱へ入って札になります。別の札を、ぱっと出さないでください。入ったら外の波がもどり、切り取った所だけ、点線のあとが残ります。',
       mine:'はがれて動く物＝選んだ物そのもの。写しを出さず、同じ物を最後まで見せる。',
       tries:[['もう一度動かす', (S) => S.shimau()], ['続けて2つめ', (S) => S.futatsu(), '.nami, .hako li:first-child'], ['ウグイスを切り出す', (S) => S.shimau(1.1, 3.1, 'ウグイス'), '.nami, .hako li:first-child']],
-      uses:[['motion-math/ui', '並べ替えをなめらかにする（FLIP）', '波の所と仕切りの、場所と大きさの差を先に測って、間をつなぎました。', '.hako li:first-child'], ['motion-signals/ui', '話していない間を折りたたむ録音', 'いらない間を先に引っこめて、残す所を目立たせる考え方です。', '.nami']] },
+      uses:[['motion-math/ui', '並べ替えをなめらかにする（FLIP）', '波の所と仕切りの、場所と大きさの差を先に測って、間をつなぎました。', '.hako li:first-child'], ['motion-signals/ui', '話していない間を折りたたむ録音', 'いらない所を消さずに、少しの間だけ平らにして、後で元にもどすやり方を借りました。折る代わりに、線の高さを0にします。', '.nami']] },
     { id:'done', now:'声の無い所・名前なしの知らせと、続けて次を切り出す流れを足した。', facts:T6, open:(S) => S.nashi(),
       ask:'続けていくつも切り出せて、まちがえても迷わない画面にします。[[声]]が入っていない所をはさんだ時と、名前が空の時は、しまいません。入れる所のすぐ下に、理由と、どうすればよいかを出し、直す所へ移します。しまったら、同じ場所に、何番に何をしまったかを出し、名前の欄を空にして、そのまま次をはさめるようにします。次に入る[[仕切り]]も、わくで示してください。',
       mine:'声が入っていない＝選んだけれど、中身が無い時。',
-      changes:[['名前の知らせ', 'form', '欄のすぐ下に、文と印', (S) => S.nashi()], ['声の無い所', 'form', 'どこをはさめばよいかを書く', (S) => S.kaze()], ['続けて切り出す', '.nami', '切り取ったあとが点線で残り、次をはさめる', (S) => S.futatsu()]],
+      changes:[['名前の知らせ', 'form', '欄のすぐ下に、文と印', (S) => S.nashi()], ['声の無い所', 'form', 'どこをはさめばよいかを書く', (S) => S.kaze()], ['切り取った所', 'form', 'もう1度はさむと、切り取り済みだと書く', (S) => S.mata()], ['続けて切り出す', '.nami', '切り取ったあとが点線で残り、次をはさめる', (S) => S.futatsu()]],
       tries:[['名前を書かずに、しまう', (S) => S.nashi(), 'form'], ['声の無い所をはさむ', (S) => S.kaze(), '.nami']],
       uses:[['ux-writing/buttons', '補足テキスト', '名前が分からない時に、何と書けばよいかを、欄の下に先に書きました。', '.nm']] },
   ],
