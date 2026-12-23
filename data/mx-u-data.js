@@ -297,7 +297,7 @@ NOTE.band = { verify:'時刻と理由は、この見本のために作った架�
 IT.vote = { name:'灯台を何色にぬる？　票の紙が積もって、灯台になる', en:'A Lighthouse of Votes', h:540, wide:true, tags:['高さ', '投票', '参加できる', '架空の数字'],
   init:(el) => data(el, 'vote', 5.6, `
     <h3><span>灯台を、</span><span>何色にぬる？</span></h3>
-    <p class="st" aria-live="polite"><b></b><span></span></p>
+    <p class="st" aria-live="polite"><span></span><b></b><span></span></p>
     <p class="nt">紙1枚が、1票。<span class="nb">高さの差が、票の差です。</span><br><span class="nb">架空の町の投票です。</span></p>
     <p class="c c0" aria-hidden="true"></p><p class="c c1" aria-hidden="true"></p>
     <div class="b b0"><button type="button">赤に1票</button></div><div class="b b1"><button type="button">白に1票</button></div>
@@ -307,14 +307,14 @@ IT.vote = { name:'灯台を何色にぬる？　票の紙が積もって、灯�
     const N0 = [96, 91], n = [0, 0], my = [], fall = [], r = rng(8), jit = [...Array(400)].map(() => (r() - .5) * (nar ? 2 : 3)), lift = [new Spring(0, 5, .5), new Spring(0, 5, .5)], lit = [0, 0]; let lead = -1, swap = -9, last = null, meAt = -9;
     /* 開票の順：はじめは白が先に進み、あとから赤が追いぬく。間かくは、だんだん短く */
     const seq = []; { const q = rng(3); let a = N0[0], b = N0[1]; while (a + b){ const p = seq.length < 60 ? .4 : a / (a + b); if ((q() < p && a) || !b){ seq.push(0); a--; } else { seq.push(1); b--; } } } const tm = seq.map((_, i) => .3 + 4.3 * pow(i / (seq.length - 1), .62));
-    const btn = $$('button'), st = $('.st'), sb = $('.st b'), ss = $('.st span'), ct = [$('.c0'), $('.c1')], me = $('.me'); let k = 0;
+    const btn = $$('button'), st = $('.st'), sb = $('.st b'), ss = $$('.st span'), ct = [$('.c0'), $('.c1')], me = $('.me'); let k = 0;
     btn.forEach((b, i) => { b.parentNode.style.left = X[i] + 'px'; });
     S.chk = { '紙1枚の画素':U, 票:N0, 高さ:N0.map(v => v * U), 開票の列:[seq.filter(v => !v).length, seq.filter(v => v).length] };
     const setup = () => { n[0] = n[1] = 0; k = 0; my.length = fall.length = 0; last = null; lead = -1; swap = -9; meAt = -9; }, all = () => { while (k < seq.length) n[seq[k++]]++; }; S.reset = setup;
     btn.forEach((b, i) => b.onclick = () => { S.skip(); all(); fall.length = 0; n[i]++; my.push([i, n[i]]); last = [i, n[i]]; meAt = S.T; lift[i].v = S.rm ? 0 : (nar ? 260 : 360); judge(true); S.redraw(); });
     const judge = (now) => { const v = n[0] === n[1] ? 2 : n[0] > n[1] ? 0 : 1; if (v !== lead && (now || S.T - swap > .8)){ lead = v; swap = S.T; } };
     S.tick = (dt, t) => { while (k < seq.length && t >= tm[k]){ const s = seq[k++]; fall.push({ s, i:n[s]++, t }); lift[s].v = max(lift[s].v, 40); } while (fall.length && t - fall[0].t > .3) fall.shift(); if (t < S.end - .6) judge(false); else if (lead !== (n[0] === n[1] ? 2 : n[0] > n[1] ? 0 : 1)) judge(true); for (const l of lift) l.step(dt); for (let i = 0; i < 2; i++) lit[i] = damp(lit[i], lead === 2 || lead === i ? 1 : 0, 9, dt); };
-    const bg = sheet(w, h, dpr, (c) => { c.fillStyle = C.sky; c.fillRect(0, 0, w, h); c.fillStyle = '#a5c5c5'; for (const [x, y, a] of nar ? [[.1, .30, 70], [.62, .24, 90]] : [[.3, .20, 190], [.66, .1, 150], [.04, .56, 170]]){ c.beginPath(); c.roundRect(w * x, h * y, a, nar ? 9 : 14, 9); c.roundRect(w * x + a * .24, h * y - (nar ? 8 : 12), a * .5, nar ? 9 : 14, 9); c.fill(); }
+    const bg = sheet(w, h, dpr, (c) => { c.fillStyle = C.sky; c.fillRect(0, 0, w, h); c.fillStyle = '#a5c5c5'; for (const [x, y, a] of nar ? [[.1, .30, 70], [.62, .24, 90]] : [[.36, .075, 150], [.68, .3, 130], [.36, .60, 170]]){ c.beginPath(); c.roundRect(w * x, h * y, a, nar ? 9 : 14, 9); c.roundRect(w * x + a * .24, h * y - (nar ? 8 : 12), a * .5, nar ? 9 : 14, 9); c.fill(); }
       c.fillStyle = C.sea; c.fillRect(0, sea, w, h); c.strokeStyle = '#2c5270'; c.lineWidth = 2; c.lineCap = 'round'; const q = rng(5); for (let i = 0; i < (nar ? 16 : 40); i++){ const x = q() * w, y = sea + 9 + q() * (h - sea - 16), l = 14 + q() * 40; c.beginPath(); c.moveTo(x, y); c.lineTo(x + l, y); c.stroke(); }
       for (const x of X){ c.fillStyle = '#22333b'; c.beginPath(); c.moveTo(x - TW * 1.02, sea + 7); c.lineTo(x - TW * .86, base + 16); c.lineTo(x - TW * .6, base + 9); c.lineTo(x - TW * .56, base); c.lineTo(x + TW * .56, base); c.lineTo(x + TW * .66, base + 12); c.lineTo(x + TW * .9, base + 14); c.lineTo(x + TW * 1.05, sea + 7); c.fill(); c.fillStyle = '#3f555c'; c.beginPath(); c.moveTo(x - TW * .56, base); c.lineTo(x + TW * .56, base); c.lineTo(x + TW * .5, base + 7); c.lineTo(x - TW * .5, base + 7); c.fill(); } });
     const slip = (i, x, y, j, mine) => { const c = i ? C.wh : C.red; g.fillStyle = mine ? '#1f6fd0' : c; g.fillRect(x - TW / 2 + jit[j % 400], y - U, TW, U); g.fillStyle = i ? 'rgba(70,90,96,.42)' : 'rgba(70,6,0,.38)'; g.fillRect(x - TW / 2 + jit[j % 400], y - U * .28, TW, U * .28); };
@@ -328,15 +328,43 @@ IT.vote = { name:'灯台を何色にぬる？　票の紙が積もって、灯�
       for (let i = 0; i < 2; i++) if (lit[i] > .02){ const x = X[i], y = top[i] - up[i] - LH * .38, a = t * TAU / 9 + .5; for (const s of [0, PI]){ const c = cos(a + s), len = w * 1.1 * abs(c), wd = lerp(90, 34, abs(c)) * (nar ? .6 : 1), d = c < 0 ? -1 : 1; const q = g.createLinearGradient(x, 0, x + d * max(40, len), 0); q.addColorStop(0, `rgba(255,240,170,${.85 * lit[i]})`); q.addColorStop(1, 'rgba(255,240,170,0)'); g.fillStyle = q; g.beginPath(); g.moveTo(x, y - 4); g.lineTo(x + d * len, y - wd); g.lineTo(x + d * len, y + wd); g.lineTo(x, y + 4); g.fill(); }
         g.fillStyle = `rgba(255,226,122,${.55 * lit[i]})`; for (let q = 0; q < 7; q++){ const l = TW * (.8 - q * .06) * (.8 + .2 * sin(t * 2 + q * 2)); g.fillRect(x - l / 2, sea + 12 + q * (h - sea) / 9, l, 2.5); } }
       for (let i = 0; i < 2; i++){ const fl = new Set(fall.filter(f => f.s === i).map(f => f.i)); for (let j = 0; j < n[i]; j++) if (!fl.has(j)) slip(i, X[i], base - j * U, j + i * 180, my.some(m => m[0] === i && m[1] === j + 1)); }
-      for (const f of fall){ const u = clamp((t - f.t) / .3), e = 1 - u * u, y = base - f.i * U; g.save(); g.translate(X[f.s] + e * (f.i % 2 ? 46 : -46), y - e * 58); g.rotate(e * (f.i % 2 ? .5 : -.5)); g.fillStyle = f.s ? C.wh : C.red; g.fillRect(-TW / 2, -U, TW, U + 1); g.restore(); }
+      for (const f of fall){ const u = clamp((t - f.t) / .3), e = 1 - u * u, y = base - f.i * U; g.save(); g.translate(X[f.s] + e * (f.i % 2 ? 1 : -1) * TW * 1.05, y - e * 16); g.rotate(e * (f.i % 2 ? .22 : -.22)); g.fillStyle = f.s ? C.wh : C.red; g.fillRect(-TW / 2, -U, TW, U + 1); g.restore(); }
       if (last && !S.rm){ const u = clamp((t - meAt) / .28); if (u < 1){ const [i, j] = last, y = base - (j - 1) * U; g.fillStyle = C.sky; g.fillRect(X[i] - TW * .6, y - U - .5, TW * 1.2, U + 1); g.fillStyle = '#1f6fd0'; g.fillRect(X[i] - TW / 2 + (1 - ease.outCubic(u)) * TW * (i ? -1.6 : 1.6), y - U, TW, U); } }
       /* 差の線：低い方の上のはしから、高い方の上のはしまで */
       const dn = sm(S.end - .8, S.end - .4, t); if (dn && n[0] !== n[1]){ const lo = n[0] < n[1] ? 0 : 1, m = (X[0] + X[1]) / 2 + (lo ? 1 : -1) * (nar ? 0 : 20), s = lo ? 1 : -1; g.globalAlpha = dn; g.strokeStyle = C.ink; g.lineWidth = 1.5; g.setLineDash([4, 4]); for (let i = 0; i < 2; i++){ g.beginPath(); g.moveTo(X[i] + (i ? -1 : 1) * TW * .52, top[i]); g.lineTo(m + (i ? -8 : 8), top[i]); g.stroke(); } g.setLineDash([]); g.lineWidth = 3; g.beginPath(); g.moveTo(m, top[0]); g.lineTo(m, top[1]); g.stroke(); g.globalAlpha = 1; }
       for (let i = 0; i < 2; i++){ lamp(X[i], top[i] - up[i], lit[i], i); say(ct[i], n[i] + '票'); ct[i].style.transform = `translate(${X[i]}px, ${base + (nar ? 8 : 4)}px) translate(-50%, 0)`; }
-      const d = abs(n[0] - n[1]); show(st, sm(S.end - .5, S.end - .2, t)); if (t >= S.end - .5){ say(sb, d ? `${d}票` : '同じ数'); say(ss, d ? `、${n[0] > n[1] ? '赤' : '白'}が多い。` : '。どちらも灯ります。'); }
-      if (last){ const [i, j] = last; me.style.transform = `translate(${X[i] + (i ? -1 : 1) * TW * .56}px, ${base - j * U}px) translate(${i ? '-100%' : '0'}, -50%)`; show(me, S.rm ? 1 : pr(t, meAt + .25, .2)); } else show(me, 0);
+      const d = abs(n[0] - n[1]); show(st, sm(S.end - .5, S.end - .2, t)); if (t >= S.end - .5){ say(ss[0], d ? `${n[0] > n[1] ? '赤' : '白'}が、` : ''); say(sb, d ? `${d}票` : '同じ数。'); say(ss[1], d ? '多い。' : '両方に灯りがつく。'); }
+      if (last){ const [i, j] = last; say(me, nar ? 'あなた' : `あなたの${my.filter(m => m[0] === i).length}枚`); me.style.transform = `translate(${X[i] + (i ? -1 : 1) * TW * .56}px, ${base - j * U}px) translate(${i ? '-100%' : '0'}, -50%)`; show(me, S.rm ? 1 : pr(t, meAt + .25, .2)); } else show(me, 0);
     };
   }) };
+
+Object.assign(IT.vote, {
+  desc:'「灯台を何色にぬる？」という町の投票です。赤と白の票の紙が、灯りの部屋の下へ左右からすべりこみ、1枚ずつ積もって2本の灯台になります。はじめは白が高く、あとから赤が追いぬき、灯りも白から赤へ移ります。下のボタンを押すと、青い紙が1枚入って灯りの部屋がぴょんと持ち上がり、その分だけ灯台が高くなります。白に6票入れると、逆転して灯りがまた移ります。「自分の1票で何が変わるか」が目に見えるので、アンケート・人気投票・寄付の集まり具合の画面に向きます。',
+  recipe:[['縮尺', '紙1枚＝厚さ3.2px（スマホは2.8px）。赤96枚＝307px、白91枚＝291px'], ['数（架空）', '赤96票、白91票。差は5票'], ['開票', '0.3〜4.6秒で187枚。はじめの1枚1枚は間をあけ、だんだん速く。1枚は0.3秒ですべりこむ'], ['灯り', '多い方だけにつく。入れかわりは、開票中は0.8秒以上あける。光の帯は9秒で1周'], ['1票を押した時', '青い紙が0.28秒で横から入り、灯りの部屋は1秒に5回のばねで上へはねて、のる'], ['文字の比', '題62px、差の「5票」58px、票数21px、説明14px'], ['色', '空 #8db4b8、海 #17324a、赤 #cf3523、白 #fbf6ea、灯り #ffe27a']],
+  reduce:'開票が終わった1枚で止めます。ボタンを押すと、紙はすべらずに、その場で1枚ふえます。',
+  prompt:`投票の結果が、灯台の高さになる画面を作ってください。題は「灯台を、何色にぬる？」。赤と白のどちらかに投票できます。
+
+・数（架空）：はじめは赤96票、白91票。1票＝紙1枚で、厚さはどの紙も3.2px。票数と、紙の枚数を必ず同じにする。絵をのび縮みさせて高さを合わせない。
+・画面：くすんだ水色の空 #8db4b8 と、下から約17%が紺の海 #17324a。右側に、岩の土台を2つ。左上に題を太いゴシック62pxで2行、その下に「赤が、5票 多い。」と差を大きく書く。
+・灯台：土台の上に、横長の紙（幅104px）を下から積む。紙の左右を1〜2pxずつずらして、1枚ずつ数えられるように見せる。いちばん上に、手すりとガラスのある灯りの部屋を1つのせる。部屋と土台は、票に数えない。
+・動き：開いた時に0.3〜4.6秒で開票する。紙が左右から灯りの部屋の下へすべりこみ、部屋が押し上げられる。はじめはゆっくり、だんだん速く。途中で順位を1回入れかえる。
+・多い方の灯りだけがつき、うす黄色の光の帯がゆっくり回る（9秒で1周）。同じ数なら、両方つける。灯りが何度もちらつかないよう、入れかえは0.8秒以上あける。
+・開票後、2本の高さの差を、点線と短い縦線で示す。
+・ボタンは「赤に1票」「白に1票」。本物の button で、それぞれの灯台の真下に置く。押したら、青い紙が1枚入り、灯りの部屋が小さくはねて、「あなたの1枚」の札が付く。差の文も書きかえ、読み上げにも伝える（aria-live）。
+・色だけで分けない：左右の位置、票数、ボタンの言葉でも、どちらかが分かるようにする。
+・スマホ：題は上、2本の灯台は左右に、ボタンは下に2つ並べる。
+・動きを減らす設定では、開票が終わった1枚を出し、押した時もすぐに積む。
+・入れない物：横棒のグラフ、パーセントだけの表示、紙ふぶき。`,
+  code:`const paper = 3.2;                                  // 紙1枚の厚さ
+const top = (side) => ground - votes[side] * paper; // 高さは、票数だけで決まる
+function vote(side){
+  votes[side]++;
+  lamp[side].v = 360;                                // 灯りの部屋が、はねる（ばね）
+  const d = votes.red - votes.white;
+  leader = d === 0 ? 'both' : d > 0 ? 'red' : 'white';
+  status.textContent = d ? \`\${d > 0 ? '赤' : '白'}が、\${Math.abs(d)}票多い。\` : '同じ数。';
+}` });
+NOTE.vote = { verify:'町と票数は架空です。見本では何回でも押せますが、本当の投票では、1人1回にする仕組みと、票を数える場所（サーバー）が別にいります。' };
 
 const pick = (...k) => k.filter(x => IT[x]).map(x => IT[x]);
 TABS.push({ id:'data', label:'数字を見せる', icon:'▥',
