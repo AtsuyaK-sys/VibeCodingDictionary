@@ -169,27 +169,28 @@
   .mx-x-event-sai.has-type .jibun b{ font-size:12.5px; }
   .mx-x-event-sai .kutsu, .mx-x-event-sai .kutsu svg{ width:19px; height:26px; }
   .mx-x-event-sai .kutsu[data-pic]::after{ left:126px; bottom:3px; }
-  .mx-x-event-sai .shiki{ height:60px; }
+  .mx-x-event-sai .shiki{ height:73px; }
   .mx-x-event-sai.has-type .me{ font-size:10.5px; }
   .mx-x-event-sai .me span:first-child{ transform:none; }
   .mx-x-event-sai .me span:last-child{ transform:translateX(-100%); }
   .mx-x-event-sai .kara{ left:4px; }
-  .mx-x-event-sai .fu{ height:50px; }
+  .mx-x-event-sai .fu{ height:62px; }
   .mx-x-event-sai .kage{ height:16px; }
   .mx-x-event-sai .shiki:has(.kage:not([hidden])){ margin-bottom:38px; }
   .mx-x-event-sai .shiki:has(.kage:not([hidden])) .me span{ margin-top:22px; }
   .mx-x-event-sai .fu i{ display:none; }
-  .mx-x-event-sai.has-type .fu b{ font-size:12px; margin-top:1px; letter-spacing:-.02em; }
+  .mx-x-event-sai.has-type .fu b{ font-size:11.5px; margin-top:0; letter-spacing:-.04em; white-space:nowrap; }
   .mx-x-event-sai .fu .ita{ padding:2px 0; }
-  .mx-x-event-sai.has-art .fu .ita{ border-width:2px; padding:2px 0; }
+  .mx-x-event-sai.has-art .fu .ita{ border-width:2px; padding:0; }
   .mx-x-event-sai.has-art .fu .ita::after{ display:none; }
-  .mx-x-event-sai.has-art .don{ bottom:54px; width:40px; margin-left:-20px; }
+  .mx-x-event-sai.has-art .don{ bottom:66px; width:40px; margin-left:-20px; }
   .mx-x-event-sai.has-type .kage b{ font-size:11px; padding:0 1px; }
-  .mx-x-event-sai .butsu{ display:grid; margin-top:8px; }
+  .mx-x-event-sai .butsu{ display:grid; grid-template-columns:minmax(0, 1fr); margin-top:8px; }
   .mx-x-event-sai.has-type .butsu b{ font-size:15px; }
   .mx-x-event-sai.has-type .butsu p{ font-size:12.5px; }
-  .mx-x-event-sai .bt{ flex-wrap:nowrap; gap:6px; }   /* 1行にして、貼り付く床を低く */
-  .mx-x-event-sai .bt button{ flex:1 1 auto; padding:4px 2px; line-height:1.3; }
+  .mx-x-event-sai .bt{ gap:6px; margin-right:34px; }   /* 1行にして、貼り付く床を低く。右は、ページの「↑」の場所 */
+  .mx-x-event-sai .bt button{ flex:1 1 min-content; padding:4px 2px; line-height:1.3; }
+  .mx-x-event-sai .bt .main{ flex-grow:3; }
   .mx-x-event-sai .bt span{ white-space:nowrap; }
   .mx-x-event-sai .kime{ padding:18px var(--mg) 22px; }
   .mx-x-event-sai .mae{ display:grid; }
