@@ -283,13 +283,13 @@ IT.shio = { name:'渡し場のしるし：潮が引いて道が出ると、2つ�
         switch (m){ case 1: go(l(), t()); break; case 2: go(t(), r()); break; case 3: go(l(), r()); break; case 4: go(r(), b()); break; case 5: go(l(), t()); go(r(), b()); break; case 6: go(t(), b()); break; case 7: go(l(), b()); break; case 8: go(b(), l()); break; case 9: go(b(), t()); break; case 10: go(t(), r()); go(b(), l()); break; case 11: go(b(), r()); break; case 12: go(r(), l()); break; case 13: go(r(), t()); break; case 14: go(t(), l()); break; } }
       const loops = []; while (next.size){ const s0 = next.keys().next().value, L = []; let k = s0; while (next.has(k)){ L.push(pt.get(k)); const n = next.get(k); next.delete(k); k = n; } if (L.length > 4) loops.push(L); } return loops; };
     const fill = (g, L, c, ox = 0, oy = 0) => { g.fillStyle = c; g.beginPath(); for (const p of L){ p.forEach(([x, y], i) => i ? g.lineTo(x + ox, y + oy) : g.moveTo(x + ox, y + oy)); g.closePath(); } g.fill(); };
-    const OX = nar ? w * .06 : 0, OY = nar ? 46 : 16, EX = 40, F = field(w + EX * 2, H + EX * 2, nar ? 5 : 8, s, OX + EX, OY + EX), at = (p) => [p[0] * s + OX, p[1] * s + OY];
+    const OX = nar ? w * .06 : 0, OY = nar ? 54 : 16, EX = 40, F = field(w + EX * 2, H + EX * 2, nar ? 5 : 8, s, OX + EX, OY + EX), at = (p) => [p[0] * s + OX, p[1] * s + OY];
     const LOW = 700, tide = (m) => -.9 * cos(TAU * (m - LOW) / 745), open = 745 / TAU * acos(-SAD / .9) , O1 = LOW - open, O2 = LOW + open, hm = (m) => { const q = round(m / 10) * 10; return `${floor(q / 60)}時${String(q % 60).padStart(2, '0')}分`; };
     /* 下の列：2時間ごとの、小さなしるし。はなれている時刻は、間に舟を1つ置く */
     const hrs = [6, 8, 10, 12, 14, 16, 18], IN = nar ? 30 : 64, hx = (m) => IN + (m - 360) / 720 * (w - IN * 2), mw = nar ? 25 : 84, ms = nar ? mw / 1.0 : mw / 1.98, [mini, lone] = [true, false].map(v => { RDG.on = v; const f = field(mw + 6, ms * (nar ? 1.12 : 1.24) + 4, nar ? .75 : 1.1, ms, 3, 1); RDG.on = true; return f; }), row = sheet(w, FT, S.dpr, (g) => { g.fillStyle = C.dry; g.fillRect(0, 0, w, FT); for (const q of hrs){ const x = hx(q * 60) - mw / 2 - 3, on = q * 60 > O1 && q * 60 < O2 - 5; g.save(); g.translate(x, nar ? 52 : 35); fill(g, contour(on ? mini : lone, tide(q * 60)), C.ink); if (!on){ g.translate((nar ? .82 : 1.25) * ms + 3, (nar ? .72 : .93) * ms + 1); g.scale(nar ? .36 : .62, nar ? .36 : .62); g.beginPath(); g.moveTo(-11, 0); g.lineTo(11, 0); g.lineTo(6, 6); g.lineTo(-7, 6); g.closePath(); g.moveTo(-1, -2); g.lineTo(-1, -17); g.lineTo(9, -2); g.closePath(); g.fill(); } g.restore(); } });
     hrs.forEach((q) => { const e = document.createElement('span'); e.className = 'hr'; e.textContent = q + '時'; e.style.left = hx(q * 60) - 22 + 'px'; S.ui.append(e); });
-    const inp = $('input'), ck = $('.ck'), bg = $('.bg'), sb = $('.sb'), il = $$('.il'); Object.assign(inp.style, { left:IN - 10 + 'px', width:w - IN * 2 + 20 + 'px', bottom:FT - 32 + 'px' }); let man = null; inp.oninput = () => { man = +inp.value; S.skip(); }; S.reset = () => { man = null; };
-    [[A, .02], [B, .0]].forEach(([p, d], i) => { const [x, y] = at(p); il[i].style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`; });
+    const inp = $('input'), ck = $('.ck'), bg = $('.bg'), sb = $('.sb'), il = $$('.il'); Object.assign(inp.style, { left:IN - 10 + 'px', width:w - IN * 2 + 20 + 'px', bottom:FT - 41 + 'px' }); let man = null; inp.oninput = () => { man = +inp.value; S.skip(); }; S.reset = () => { man = null; };
+    [[A, .02], [B, .0]].forEach(([p, d], i) => { const [x, y] = at(p); const up = nar && i; il[i].style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`; if (up) il[i].style.color = C.wh;   /* スマホの小さい島は、名前を島のすぐ上の海に置き、ふちに合わせて動かす */ });
     const walker = (g, x, y, ph, k) => { g.save(); g.translate(x, y); g.scale(k, k); g.fillStyle = g.strokeStyle = C.ink; g.lineCap = 'round'; g.beginPath(); g.arc(0, -15, 3, 0, TAU); g.fill(); g.lineWidth = 5; g.beginPath(); g.moveTo(0, -9.5); g.lineTo(0, -5); g.stroke(); g.lineWidth = 2.4; const a = sin(ph) * 3; g.beginPath(); g.moveTo(0, -4); g.lineTo(a, 1); g.moveTo(0, -4); g.lineTo(-a, 1); g.stroke(); g.restore(); };
     const ship = (g, x, y, k, f) => { g.save(); g.translate(x, y); g.scale(k * f, k); g.fillStyle = C.wh; g.beginPath(); g.moveTo(-19, 0); g.lineTo(20, 0); g.quadraticCurveTo(15, 10, 9, 10); g.lineTo(-13, 10); g.closePath(); g.fill(); g.fillStyle = C.ink; g.fillRect(-9, -9, 12, 8); g.fillStyle = C.red; g.fillRect(-9, -13, 12, 4); g.restore(); };
     let was = ''; if (nar) bg.style.fontSize = min(32, (w - 32) / 7.8) + 'px';
@@ -299,8 +299,9 @@ IT.shio = { name:'渡し場のしるし：潮が引いて道が出ると、2つ�
       const kk = nar ? .8 : 1; const gate = sm(596, 640, m) * (1 - sm(800, 832, m)); if (gate > 0) for (let i = 0; i < 5; i++){ const v = mod(i / 5 + t * .05, 1), u = m < 752 ? v : 1 - v, p = at(bow(lerp(.30, .84, u))); g.globalAlpha = gate * sm(0, .08, v) * (1 - sm(.92, 1, v)); walker(g, p[0], p[1] + 4, t * 7 + i * 2, kk); g.globalAlpha = 1; }
       /* 舟は、道が沈んでいる間だけ通う。止まる所は、その時の砂のふちより外の水の上 */
       { const v = m < O1 ? sm(400, 470, m) - sm(480, 545, m) : m > O2 ? sm(860, 930, m) - sm(960, 1040, m) : 0, out = (nar ? .10 : .115) - lv / 13, ra = A[2] + out, rb = B[2] + out, p = at([lerp(A[0] + ra * .75, B[0] + rb * (nar ? .3 : -.2), v) + (nar ? .07 * sin(PI * v) : 0), lerp(A[1] + ra * .66, B[1] + rb * .98, v)]); ship(g, p[0], p[1] + 2.5 * sin(t * 2), nar ? .8 : 1.15, m > 475 && m < 700 || m > 945 ? -1 : 1); }
+      if (nar){ const [bx, by] = at(B); il[1].style.transform = `translate(${bx}px, ${max(15, by - (B[2] - (lv - .95) / 13) * s - 12).toFixed(1)}px) translate(-50%, -50%)`; }
       g.drawImage(row, 0, h - FT, w, FT); g.fillStyle = C.ink; g.fillRect(0, h - FT, w, 3);
-      const x = hx(m); if (man === null) inp.value = m; const s0 = hm(m); if (ck.textContent !== s0){ ck.textContent = s0; inp.setAttribute('aria-valuetext', s0 + (on ? '、歩いて渡れます' : '、舟で渡ります')); } const cw = ck.offsetWidth; put(ck, clamp(x - cw / 2, 4, w - cw - 4), h - FT - (nar ? 12 : 13));
+      const x = hx(m); if (man === null) inp.value = m; const s0 = hm(m); if (ck.textContent !== s0){ ck.textContent = s0; inp.setAttribute('aria-valuetext', s0 + (on ? '、歩いて渡れます' : '、舟で渡ります')); } const cw = ck.offsetWidth; put(ck, clamp(x - cw / 2, 4, w - cw - 4), h - FT - 14);
       const st = on ? 'a' : m < O1 ? 'b' : 'c'; if (was !== st){ was = st; bg.textContent = on ? 'いまは、歩いて。' : 'いまは、舟で。'; const n = (q) => { const [a, b] = hm(q).split('時'); return nar ? `${a}時${b}` : `<i>${a}</i>時<i>${b.replace('分', '')}</i>分`; }; sb.innerHTML = on ? `海の底から、道が出ました。<br>${n(O2)}までに、おもどりを。` : m < O1 ? `歩ける道が出るのは、<br>${n(O1)}からです。` : `今日の道は、もう海の中です。<br>舟は、三十分ごとに出ます。`; } };
   }) };
 
@@ -316,7 +317,7 @@ Object.assign(IT.shio, {
 ・色：深い海 #17767d、浅い海 #2a8d90 と #4aa7a3、ぬれた砂 #e2c787、乾いた砂 #fbebc3、墨 #12343b。赤 #e0492f は今の時刻と舟だけ。
 ・動き：7時から始める。小さな舟が2つの島の間を通う。9時すぎ、道がつながる所だけ、時間の進みをゆっくりにする。つながったら題字を「いまは、歩いて。」に変え、小さな人を5人、1列に渡らせる。5.2秒で時刻は11時30分に止め、人はそのまま歩き続ける。舟は、砂のふちより外の、水の上で待つ。
 ・帯の上に、時刻のつまみ（本物の input range、10分きざみ）を置く。動かすと、地図・題字・説明・舟と人がその時刻に合う。
-・スマホ：島を斜めに置き直して上半分に、題字は横書きにする。下の小さなロゴは、数を変えずに小さくする。
+・スマホ：島を斜めに置き直して上半分に、題字は横書きにする。小さい島の名前は、字がはみ出さないように、島のすぐ上の海に白で置く。下の小さなロゴは、数を変えずに小さくする。
 ・動きを減らす設定では、11時30分の1枚で止め、つまみはそのまま使えるようにする。
 ・入れない物：波の写真、光の反射、ロゴを回す動き。`,
   code:`// 「高さの地図」と「今の海の高さ」だけで、しるしの形が決まる
