@@ -104,7 +104,7 @@ IT.sec = { name:'ほんとうの1秒：歩く人・走る人・新幹線・音�
     <h3><b>1</b>秒<span class="${P}-sr">で進む距離くらべ</span></h3>
     <p class="tt" aria-hidden="true">1秒で進む距離</p>
     <p class="${P}-sr">同じ縮尺でくらべると、1秒で、歩く人は1.3メートル、100メートル走の世界記録は平均で10.4メートル、新幹線は89メートル、音は340メートル進みます。</p>
-    <ul>${[['歩く人<small>1分80m</small>', '1.3'], ['走る人<small><i>100m</i><i>世界記録</i><i>の平均</i></small>', '10.4'], ['新幹線<small><i>時速</i><i>320キロ</i></small>', '89'], ['音<small>気温15℃</small>', '340']].map(([n, v]) => `<li><b>${v}<em>m</em></b><span>${n}</span></li>`).join('')}</ul>
+    <ul>${[['歩く人<small>1分80m</small>', '1.3'], ['走る人<small><i>100m</i><i>世界記録</i><i>平均の速さ</i></small>', '10.4'], ['新幹線<small><i>時速</i><i>320キロ</i></small>', '89'], ['音<small>気温15℃</small>', '340']].map(([n, v]) => `<li><b>${v}<em>m</em></b><span>${n}</span></li>`).join('')}</ul>
     <p class="lt">光は、もう画面の外。<span class="nb">音の帯を約88万本</span><span class="nb">つないだ先にいます。</span></p>
     <div class="bt"><button type="button">もう1秒</button><button type="button">10倍ゆっくり</button><output aria-hidden="true">0.00秒</output></div>`, (S) => {
     const { g, w, h, nar, $, $$ } = S, C = { bg:'#ff6d1f', ink:'#17120f', w:'#fffaf0' };
@@ -137,14 +137,14 @@ IT.sec = { name:'ほんとうの1秒：歩く人・走る人・新幹線・音�
 
 Object.assign(IT.sec, {
   desc:'橙の画面で、4本の帯が、同じ走り出しの線から同時に出て、1秒たった所で止まります。動く時間は、本当の1秒です。歩く人と走る人は、上から見たくつの底で見せ、前のつま先が進んだ所です。止まると、歩く人の帯は細い線のまま、走る人は指1本ほど、新幹線は音の4分の1あたり、音だけが右のはしの近くまで届いています。その間に、大きな「1秒」の字も下から黒く満ちていきます。「秒速何メートル」と言われてもぴんと来ない速さを、時間も長さもごまかさずに体で比べてもらう見せ方です。乗り物・通信・スポーツ・理科の展示など、速さや待ち時間のちがいを伝えたい画面に向きます。',
-  recipe:[['縮尺', '走り出しの線は左から84px。そこから右へ、1m＝2.5px（幅950pxのとき）。4本とも同じ'], ['帯の長さ', '歩く人 1.33m＝3.3px／走る人 10.4m＝26px／新幹線 88.9m＝222px／音 340m＝850px。どの幅でも、条件（1分80m・100m世界記録の平均・時速320キロ・気温15℃）を名前に添える'], ['時間', '0.7秒待ってから、ちょうど1.0秒。速さは変えない（等速）。「10倍ゆっくり」は10秒'], ['文字の比', '「1秒」は256px、数字は38px、「1秒で進む距離」は30px、名前は15px（すべてゴシックの太字）'], ['くつの底', '前のつま先が、進んだ所。歩く人は幅が広くて横のみぞ、走る人は細くてスパイクの点。くつの大きさは、見て分かる大きさにしてあり、縮尺とは関係ない'], ['新幹線の絵', '鼻の先が、進んだ所。車両の継ぎ目は25mごとで、これも同じ縮尺'], ['スマホ', '帯を縦の柱に変え、340m＝画面の高さの67.5%。くつと車体は、線の下へ36pxだけ見せる。書く文と数は、広い画面と同じ'], ['色', '橙 #ff6d1f、黒 #17120f、白 #fffaf0。黒が人と乗り物、白が音']],
+  recipe:[['縮尺', '走り出しの線は左から84px。そこから右へ、1m＝2.5px（幅950pxのとき）。4本とも同じ'], ['帯の長さ', '歩く人 1.33m＝3.3px／走る人 10.4m＝26px／新幹線 88.9m＝222px／音 340m＝850px。どの幅でも、条件（1分80m・100m世界記録、平均の速さ・時速320キロ・気温15℃）を名前に添える'], ['時間', '0.7秒待ってから、ちょうど1.0秒。速さは変えない（等速）。「10倍ゆっくり」は10秒'], ['文字の比', '「1秒」は256px、数字は38px、「1秒で進む距離」は30px、名前は15px（すべてゴシックの太字）'], ['くつの底', '前のつま先が、進んだ所。歩く人は幅が広くて横のみぞ、走る人は細くてスパイクの点。くつの大きさは、見て分かる大きさにしてあり、縮尺とは関係ない'], ['新幹線の絵', '鼻の先が、進んだ所。車両の継ぎ目は25mごとで、これも同じ縮尺'], ['スマホ', '帯を縦の柱に変え、340m＝画面の高さの67.5%。くつと車体は、線の下へ36pxだけ見せる。書く文と数は、広い画面と同じ'], ['色', '橙 #ff6d1f、黒 #17120f、白 #fffaf0。黒が人と乗り物、白が音']],
   reduce:'1秒たって、4本の帯が止まった1枚で見せます。',
   prompt:`「1秒で、どこまで進む？」を見せる、画面1枚の演出を作ってください。いちばん大事な決まりは、本当に1秒で動くことと、4つを同じ縮尺で描くことです。
 
 ・くらべる物と、1秒で進む距離：歩く人 1.33m（1分80m）、走る人 10.4m（100mを9.58秒）、新幹線 88.9m（時速320km）、音 340m（気温15℃）。
 ・画面：橙 #ff6d1f を全面に。左から84pxの所に、縦の「走り出しの線」を1本引く。その線から右へ、高さ88pxの帯を4本、上から短い順に置く。いちばん下の音の帯が、右のはしの近くまで届く。ほかの3本の長さは、必ず「音の帯の長さ × 距離 ÷ 340」で計算する。短すぎて見えにくくても、のばさない。
 ・上の3本が短いので、右上に大きな空きができる。そこへ極太のゴシックで「1秒」を、画面の高さの半分近い大きさで置き（音の帯にふれないように、すき間をあける）、その左に「1秒で進む距離」と書く。
-・数字のそばに、名前と条件を必ず書く：歩く人 1分80m／走る人 100m世界記録の平均／新幹線 時速320キロ／音 気温15℃。スマホでも省かない。
+・数字のそばに、名前と条件を必ず書く：歩く人 1分80m／走る人 100m世界記録、平均の速さ／新幹線 時速320キロ／音 気温15℃。スマホでも省かない。
 ・帯の絵：歩く人と走る人は、黒 #17120f の帯に、上から見たくつの底を左右2つずつ重ねる（前のつま先が、進んだ所。もう片方は線の後ろ）。歩く人は幅が広くて横のみぞ、走る人は細くてスパイクの点。新幹線は、鼻のとがった横向きの黒い車体（先のはしが進んだ所。後ろの車両は、線の左へも続く）。音は白 #fffaf0 で、先の方に空気のしまを入れる。
 ・動きの順番：0.7秒は止まって待つ → 4本が同時に、同じ速さのまま、ちょうど1.0秒でのびて、ぴたりと止まる（はじめをゆっくりにしたり、行き過ぎてもどしたりしない）。その間に「1秒」の字が、下から黒く満ちる。距離の数字も、同じ割合で増える。
 ・止まってから1秒後に「光は、もう画面の外。音の帯を約88万本つないだ先にいます。」と小さく出す。本数は 299,792,458m ÷ 340m で計算する（画面の幅で変わらない言い方にする）。
@@ -179,13 +179,15 @@ IT.bread = { name:'360円の食パンを、お金の行き先で切り分ける'
       const q = c.createLinearGradient(0, 0, 0, H2); (side ? [[0, '#b26a2b'], [.1, '#c98644'], [.45, '#e0a862'], [.82, '#cf8f4b'], [1, '#8f4f1e']] : [[0, '#6d3511'], [.25, '#8d4a1b'], [.7, '#a55c25'], [1, '#c27a36']]).forEach(([a, b]) => q.addColorStop(a, b)); c.fillStyle = q; c.fillRect(0, 0, W2, H2);
       for (let i = 0; i < W2 * H2 / 60; i++){ const x = r() * W2, y = H2 * (.07 + r() * .86), a = r(); c.fillStyle = a < .55 ? `rgba(110,52,14,${.05 + r() * .1})` : `rgba(255,224,160,${.04 + r() * .1})`; c.beginPath(); c.ellipse(x, y, .6 + r() * 2.6, .5 + r() * 1.1, 0, 0, TAU); c.fill(); } });
     const front = crust(T, H, true), top = crust(T, 100, false), crumb = sheet(H, H, dpr, (c) => { c.fillStyle = '#b06a2c'; c.fillRect(0, 0, H, H); c.fillStyle = '#e9bd7c'; c.fillRect(4, 4, H - 8, H - 8); c.fillStyle = '#fff3d6'; c.beginPath(); c.roundRect(6.5, 6.5, H - 13, H - 13, 9); c.fill(); for (let i = 0; i < 190; i++){ const x = 12 + r() * (H - 24), y = 12 + r() * (H - 24), s = .7 + r() * r() * 3.4; c.fillStyle = r() < .72 ? '#efd9ab' : '#fffbed'; c.beginPath(); c.ellipse(x, y, s * 1.3, s, r() * 3, 0, TAU); c.fill(); } });
+    /* パンの端（耳）。はじめから見えている面だけに使う。切った所は、白い切り口になる */
+    const heel = sheet(H, H, dpr, (c) => { const q = c.createRadialGradient(H * .5, H * .46, H * .1, H * .5, H * .5, H * .74); q.addColorStop(0, '#c07a38'); q.addColorStop(.6, '#a96128'); q.addColorStop(1, '#6f3813'); c.fillStyle = q; c.fillRect(0, 0, H, H); for (let i = 0; i < H * H / 70; i++){ const a = r(); c.fillStyle = a < .6 ? `rgba(80,34,8,${.06 + r() * .12})` : `rgba(255,214,150,${.05 + r() * .1})`; c.beginPath(); c.ellipse(r() * H, r() * H, .8 + r() * 2.6, .6 + r() * 1.6, r() * 3, 0, TAU); c.fill(); } });
     const face = (img, sx, sw, x, y, u, v) => { g.save(); g.transform(u[0], u[1], v[0], v[1], x, y); g.drawImage(img, sx * img.width, 0, max(1, sw * img.width), img.height, 0, 0, 1, 1); g.restore(); };
     const quad = (x, y, u, v, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(x, y); g.lineTo(x + u[0], y + u[1]); g.lineTo(x + u[0] + v[0], y + u[1] + v[1]); g.lineTo(x + v[0], y + v[1]); g.fill(); };
     const cum = V.map((_, i) => sum(V.slice(0, i))), cut = (i) => .7 + i * .62, open = (i, t) => pr(t, cut(i) + .3, .5, ease.outCubic) * (i === 4 ? G2 : G);
     const li = $$('li'), hs = $$('h3 span'), bg = $('.big');
     const piece = (i, j, off) => { const b = (cum[j] + V[j] - cum[i]) / 360, v = b * T, a = cum[i] / 360;   // i〜j は、まだ切れていない続き
-      if (!nar){ const x = O[0] + cum[i] * L + off, y = O[1]; face(front, a, b, x, y - H, [v, 0], [0, H]); face(top, a, b, x + D[0], y - H + D[1], [v, 0], [-D[0], -D[1]]); face(crumb, 0, 1, x + v, y - H, D, [0, H]); quad(x + v, y - H, D, [0, H], 'rgba(120,70,20,.10)'); }
-      else { const x = O[0], y = O[1] + cum[i] * L + off; g.save(); g.transform(0, 1, 1, 0, x, y); g.drawImage(front, a * front.width, 0, b * front.width, front.height, 0, 0, v, H); g.restore(); g.save(); g.transform(0, 1, D[0] / 100, D[1] / 100, x + H - .8, y); g.drawImage(top, a * top.width, 0, b * top.width, top.height, 0, 0, v, 100); g.restore(); face(crumb, 0, 1, x, y, [H, 0], D); } };
+      if (!nar){ const x = O[0] + cum[i] * L + off, y = O[1]; face(front, a, b, x, y - H, [v, 0], [0, H]); face(top, a, b, x + D[0], y - H + D[1], [v, 0], [-D[0], -D[1]]); face(j === N - 1 ? heel : crumb, 0, 1, x + v, y - H, D, [0, H]); quad(x + v, y - H, D, [0, H], 'rgba(120,70,20,.10)'); }
+      else { const x = O[0], y = O[1] + cum[i] * L + off; g.save(); g.transform(0, 1, 1, 0, x, y); g.drawImage(front, a * front.width, 0, b * front.width, front.height, 0, 0, v, H); g.restore(); g.save(); g.transform(0, 1, D[0] / 100, D[1] / 100, x + H - .8, y); g.drawImage(top, a * top.width, 0, b * top.width, top.height, 0, 0, v, 100); g.restore(); face(i ? crumb : heel, 0, 1, x, y, [H, 0], D); } };
     /* 包丁：切る面にそって入り、そのまま抜ける */
     const knife = (i, off, t) => { const u = (t - cut(i)) / .52; if (u <= 0 || u >= 1) return; const d = u < .55 ? ease.inOutQuad(u / .55) : 1 - ease.inQuad((u - .55) / .45), saw = sin(u * 22) * 5 * (u < .55 ? 1 : 0), n = hypot(D[0], D[1]), e = [D[0] / n, D[1] / n], len = nar ? 58 : 150, bl = nar ? 22 : 40;
       g.save(); if (!nar){ const x = O[0] + cum[i + 1] * L + off, y = lerp(O[1] - H - 120, O[1] - 8, d); g.translate(x - e[0] * (26 + saw), y - e[1] * (26 + saw)); g.transform(e[0], e[1], 0, 1, 0, 0); }
@@ -208,14 +210,14 @@ IT.bread = { name:'360円の食パンを、お金の行き先で切り分ける'
   }) };
 
 Object.assign(IT.bread, {
-  desc:'長い食パン1本を、360円に見立てます。包丁が5回入り、材料・つくる人・家賃・光熱費・袋と、お金の行き先ごとに切り分けられていきます。切れるたびにすきまが開いて白い切り口が見え、下に金額と名前が出ます。最後に、いちばん右の1切れだけが少し離れて残り、その真上（スマホでは題の下）に「43円」と大きく出ます。パンの厚さは金額と同じ割合なので、9円の袋は本当に薄い1枚です。値段の理由・予算の使い道・1日の時間の使い方など、「1つの物を分ける」話に向きます。',
-  recipe:[['縮尺', '幅950pxの画面で、1円＝厚さ約1.8px。6切れの合計が360円の長さになる'], ['内訳（架空）', '材料104・つくる人126・家賃47・光熱費31・袋9・店に残る43（円）'], ['切る間かく', '0.7秒から0.62秒おきに5回。1回は、下ろす0.29秒＋上げる0.23秒'], ['すきま', '1〜4回目は36px、最後だけ62px。切り口の奥行き（横34px）より広いので、どの切れも切り口が同じ大きさで見える。開く時間は0.5秒で、だんだんゆっくり'], ['文字の比', '「43円」の数字112px、題50px、切れの金額25px、名前14px'], ['スマホ', 'パンを縦に立て、上から順に切る。1切れごとの金額は右に並べる'], ['色', '濃い緑 #1c4a38、パンの皮 #e0a862〜#8d4a1b、切り口 #fff3d6、強調の黄 #ffc93d']],
+  desc:'長い食パン1本を、360円に見立てます。包丁が5回入り、材料・つくる人・家賃・光熱費・袋と、お金の行き先ごとに切り分けられていきます。切る前のパンの端は、焼けた耳の茶色です。切れるたびにすきまが開いて白い切り口が見え、下に金額と名前が出ます。最後に、いちばん右の1切れだけが少し離れて残り、その真上（スマホでは題の下）に「43円」と大きく出ます。パンの厚さは金額と同じ割合なので、9円の袋は本当に薄い1枚です。値段の理由・予算の使い道・1日の時間の使い方など、「1つの物を分ける」話に向きます。',
+  recipe:[['縮尺', '幅950pxの画面で、1円＝厚さ約1.8px。6切れの合計が360円の長さになる'], ['内訳（架空）', '材料104・つくる人126・家賃47・光熱費31・袋9・店に残る43（円）'], ['切る間かく', '0.7秒から0.62秒おきに5回。1回は、下ろす0.29秒＋上げる0.23秒'], ['すきま', '1〜4回目は36px、最後だけ62px。切り口の奥行き（横34px）より広いので、どの切れも、横の面が全部見える。開く時間は0.5秒で、だんだんゆっくり'], ['文字の比', '「43円」の数字112px、題50px、切れの金額25px、名前14px'], ['スマホ', 'パンを縦に立て、上から順に切る。1切れごとの金額は右に並べる'], ['色', '濃い緑 #1c4a38、パンの皮 #e0a862〜#8d4a1b、切り口 #fff3d6、パンの端の耳 #c07a38〜#6f3813、強調の黄 #ffc93d']],
   reduce:'6切れに分かれ、「43円」が出た1枚で止めます。',
   prompt:`商品の値段の内訳を、食パンを切り分けて見せる、画面1枚の演出を作ってください。伝えたい事は「360円の食パンのうち、店に残るのは43円だけ」です。
 
 ・数（架空）：材料104円、つくる人126円、家賃47円、光熱費31円、袋9円、店に残る43円。合計360円。画面に「架空」と書く。
 ・画面：濃い緑 #1c4a38 の無地。左上に題を2行（丸みのある太いゴシック、50px）。画面の下半分に、横長の角食パン1本を、ななめ上から見た向きで大きく置く（画面の幅の約9割）。
-・パンの絵：手前の面はこんがりした茶色、上の面は濃い茶、切り口は生成り #fff3d6 に小さな気泡。平行の線がそろう描き方（遠くが小さくならない）にして、厚さをそのまま比べられるようにする。奥行きは浅く（横34px）して、どの切れも切り口を同じ形で全部見せる。1つだけ切り口が大きく見えると、厚さを見まちがえる。
+・パンの絵：手前の面はこんがりした茶色、上の面は濃い茶、切り口は生成り #fff3d6 に小さな気泡。はじめから見えているパンの端（広い画面は右、スマホは上）だけは切り口ではないので、焼けた耳の茶色にする。平行の線がそろう描き方（遠くが小さくならない）にして、厚さをそのまま比べられるようにする。奥行きは浅く（横34px）して、どの切れも切り口を同じ形で全部見せる。1つだけ切り口が大きく見えると、厚さを見まちがえる。
 ・厚さは「パン全体の長さ × 金額 ÷ 360」で計算する。9円の袋が薄くなっても、のばさない。
 ・動きの順番：
  1) はじめは切れていない1本。
@@ -235,81 +237,6 @@ costs.forEach((yen, i) => {
 });
 const gap = (i) => easeOut((t - cutAt(i)) / .5) * (i === 4 ? 62 : 36);` });
 NOTE.bread = { verify:'店・値段・内訳は、この見本のために作った架空の数字です。本当の食パンの原価ではありません。6つの厚さの合計が360円分の長さと同じになることを、計算で確かめました。' };
-
-/* ---------- 輪ゴム ---------- 予定の杭から、本当の時刻の杭まで、輪ゴムがのびる。輪の長さ＝おくれの合計、中の白い所＝その場で増えた分 */
-IT.band = { name:'二度寝の輪ゴム：4分のおくれが、教室で31分にのびる', en:'Stretched Morning', h:540, wide:true, tags:['時間', '予定と実際', 'おくれ', '架空の数字'],
-  init:(el) => data(el, 'band', 6.6, `
-    <h3><span>四分の二度寝が、</span><span>教室で三十一分。</span></h3>
-    <p class="${P}-sr">予定とのずれは、起きた時に4分。家を出る時に2分増えて、合計6分。バスで12分増えて、合計18分。電車で9分増えて、合計27分。教室で4分増えて、合計31分。始業は8時25分なので、予定なら間に合い、本当は20分おくれました。架空の朝です。</p>
-    <div class="ev" aria-hidden="true">${[['起きる', '二度寝した'], ['家を出る', 'くつ下がない'], ['バス', '目の前で出た'], ['電車', '次の電車を待つ'], ['教室', '遅刻の届け']].map(([a, b], i) => `<p class="n">${a}</p><p class="r"><b>＋${[4, 2, 12, 9, 4][i]}分</b><span>${b}</span></p><p class="s"><small>合計</small><b></b></p>`).join('')}</div>
-    <p class="big" aria-hidden="true"><small>合計</small><b>31</b>分<small>おくれ</small></p>
-    <p class="ky" aria-hidden="true"><i class="p"></i>予定<i class="q"></i>本当</p>
-    <p class="ft"><span class="nb">輪ゴムの長さが、</span><span class="nb">おくれの合計。</span><span class="nb">中の白い所が、</span><span class="nb">その場で増えた分。</span><span class="nb">架空の朝です。</span></p>`, (S) => {
-    const { g, w, h, nar, dpr, $, $$ } = S, hm = (a, b) => a * 60 + b, C = { bg:'#f4c5c6', ink:'#2c1518', gum:'#a80f2c' };
-    const PL = [hm(6, 50), hm(7, 25), hm(7, 34), hm(7, 53), hm(8, 14)], RE = [hm(6, 54), hm(7, 31), hm(7, 52), hm(8, 20), hm(8, 45)], DL = RE.map((v, i) => v - PL[i]), T0 = hm(6, 45);
-    const m0 = nar ? 44 : 44, k = nar ? min(3.15, (h - 262) / 124) : (w - 118) / 124, HH = nar ? 11 : 19, PT = nar ? 2.6 : 5, TH = nar ? 2 : 4, GX = nar ? 40 : 0, at = (m) => m0 + (m - T0) * k, row = (i) => nar ? GX + (w - GX - 4) * (i + .5) / 5 : 100 + i * 78;
-    const XY = (m, i) => nar ? [row(i), at(m)] : [at(m), row(i)];
-    S.chk = { '1分の画素':k, おくれ:DL, 輪の外から外まで:DL.map(d => d * k), 増えた分:DL.map((d, i) => d - (i ? DL[i - 1] : 0)), 輪のまん中:DL.map((_, i) => row(i)) };
-    const nm = $$('.n'), re = $$('.r'), tt = $$('.s'), h3 = $$('h3 span'), big = $('.big'), num = $$('.s b');
-    /* 板・時刻の目もり・始業の線は、動かないので先に描く */
-    const bg = sheet(w, h, dpr, (c) => { c.fillStyle = C.bg; c.fillRect(0, 0, w, h); c.fillStyle = '#e99aa1'; { const p = at(hm(8, 25)); nar ? c.fillRect(0, p, w, h) : c.fillRect(p, 0, w, h); } c.font = `700 12px "JetBrains Mono", monospace`; c.textBaseline = 'middle';
-      for (let m = hm(6, 45); m <= hm(8, 50); m += 5){ const big = m % 30 === 0, p = at(m); if (p > (nar ? h : w) - 6) break; c.fillStyle = big ? 'rgba(44,21,24,.28)' : 'rgba(44,21,24,.5)'; if (nar){ c.fillRect(0, p - .5, big ? w : 5, 1); } else c.fillRect(p - .5, 0, 1, big ? h : 7); if (big){ c.fillStyle = C.ink; const s = floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); if (nar){ c.textAlign = 'left'; c.fillText(s, 6, p + (m > hm(8, 25) ? 9 : -9)); } else { c.textAlign = 'left'; c.fillText(s, p + 6, 14); } } }
-      const p = at(hm(8, 25)); c.fillStyle = C.ink; c.font = `900 ${nar ? 12 : 13}px "Noto Sans JP", sans-serif`; if (nar){ c.fillRect(0, p - 1.5, w, 3); c.textAlign = 'left'; c.fillText('8:25 始業', 8, p - 10); c.fillText('ここから遅刻', 48, p + 23); } else { c.fillRect(p - 1.5, 0, 3, h); c.textAlign = 'right'; c.fillText('8:25 始業', p - 10, 48); c.textAlign = 'left'; c.fillText('ここから遅刻', p + 11, 48); } });
-    /* 板の杭：予定は中の空いた枠、本当は木。輪ゴムの内がわに立つので、輪の外のはし＝時刻になる。p は時刻の向きの位置（杭のまん中） */
-    const box = (p, y, a, b) => nar ? [y - b, p - a, b * 2, a * 2] : [p - a, y - b, a * 2, b * 2], rr = (r, q) => { g.beginPath(); g.roundRect(...r, q); };
-    const pegP = (p, y, s) => { const b = (HH - TH) * s, a = PT / 2 * s; rr(box(p, y, a, b), a); g.fillStyle = C.ink; g.fill(); const q = nar ? 1 : 2.2; rr(box(p, y, max(.1, a - q), max(.1, b - q)), a); g.fillStyle = '#fff6f2'; g.fill(); };
-    const pegR = (p, y) => { const b = HH - TH, a = PT / 2; g.save(); g.translate(nar ? 1 : 2, nar ? 1 : 3); rr(box(p, y, a, b), a); g.fillStyle = 'rgba(90,20,30,.35)'; g.fill(); g.restore(); rr(box(p, y, a, b), a); g.fillStyle = '#8a5429'; g.fill(); rr(nar ? [y - b, p - a, b * 2, a * 1.5] : [p - a, y - b, a * 1.5, b * 2], a); g.fillStyle = '#e8b57a'; g.fill(); };
-    /* 輪ゴム：外のはしから外のはしまでが、ちょうど L（＝分×1分の長さ）。のびるほど、ゴムは細くなる。Lb は前から受けつぐ分で、そこから先の中を白くぬる。vib は、はじかれたゆれ */
-    const gum = (x0, y0, L, Lb, vib) => { const th = TH * lerp(1.15, .8, clamp(L / (31 * k))), e = th / 2, a = e, b = max(e + .1, L - e), H = HH - e, q = min(nar ? 4 : 9, (b - a) / 2), pin = min(nar ? 1.2 : 2.4, L * .02); g.save(); g.translate(x0, y0); if (nar) g.transform(0, 1, 1, 0, 0, 0);
-      const path = () => { const m = (a + b) / 2; g.beginPath(); g.moveTo(a + q, -H); g.quadraticCurveTo(m, -H + pin * 2 + vib, b - q, -H); g.quadraticCurveTo(b, -H, b, -H + q); g.lineTo(b, H - q); g.quadraticCurveTo(b, H, b - q, H); g.quadraticCurveTo(m, H - pin * 2 + vib, a + q, H); g.quadraticCurveTo(a, H, a, H - q); g.lineTo(a, -H + q); g.quadraticCurveTo(a, -H, a + q, -H); g.closePath(); };
-      g.save(); g.translate(nar ? 1 : 2, nar ? 2 : 5); path(); g.strokeStyle = 'rgba(90,20,30,.22)'; g.lineWidth = th; g.stroke(); g.restore();
-      if (L > Lb + .5){ g.save(); path(); g.clip(); g.fillStyle = '#fff'; g.fillRect(Lb, -HH, L - Lb, HH * 2); g.restore(); }
-      path(); g.strokeStyle = C.gum; g.lineWidth = th; g.stroke(); if (!nar){ path(); g.strokeStyle = 'rgba(255,190,190,.5)'; g.lineWidth = .8; g.stroke(); }
-      if (Lb && L > Lb + .5){ g.fillStyle = C.gum; g.fillRect(Lb - (nar ? .6 : 1), HH, nar ? 1.2 : 2, nar ? 4 : 7); } g.restore(); };   // 境目の印
-    const s0 = (i) => 1 + i * .95, late = (i, t) => { const a = i ? DL[i - 1] : 0; return a * pr(t, s0(i), .3, ease.inOutQuad) + (DL[i] - a) * pr(t, s0(i) + .36, .32, ease.inOutQuad); };   // まず前のおくれを受けつぎ、次に、その場のおくれを足す
-    /* 名前は予定の杭の所。「＋◯分 理由」は輪の上、「合計◯分」は輪の中（短い2本は、すぐ右）。スマホは、「＋◯分」を右上の足し算にまとめ、合計は輪の左（はじめの2本は、すぐ下） */
-    for (let i = 0; i < 5; i++){ const [x, y] = XY(PL[i], i), [x2, y2] = XY(RE[i], i), n = nm[i].style, r = re[i].style, s = tt[i].style;
-      if (nar){ n.left = x + 'px'; n.top = y - 18 + 'px'; r.top = 12 + i * 20 + 'px'; if (i < 2){ s.left = x + 'px'; s.top = y2 + 4 + 'px'; s.transform = 'translateX(-50%)'; s.textAlign = 'center'; if (i) tt[i].firstElementChild.style.display = 'inline'; } else { s.right = w - x + HH + 3 + 'px'; s.top = y2 - 33 + 'px'; } }
-      else { n.left = x - 12 + 'px'; n.top = y - 48 + 'px'; r.left = x - 12 + [58, 76, 42, 42, 96][i] + 'px'; r.top = y - 48 + 'px'; s.top = y - 17 + 'px'; if (i < 2) s.left = x2 + 10 + 'px'; else { s.left = (x + x2) / 2 + 'px'; s.transform = 'translateX(-50%)'; } } }
-    S.draw = (t) => {
-      g.drawImage(bg, 0, 0, w, h);
-      for (let i = 0; i < 5; i++){ const [x, y] = XY(PL[i], i), a = pr(t, -.1 + i * .12, .25, ease.outBack), n = late(i, t), L = n * k, bf = i ? DL[i - 1] : 0, Lb = min(L, bf * k), te = t - s0(i) - .68, vib = te > 0 && t < S.end ? sin(te * 34) * exp(-te * 5.5) * min(9, L * .07) : 0; if (a <= 0) continue;
-        const on = t > s0(i); const p = nar ? y : x, c = nar ? x : y, ins = TH + PT / 2; pegP(p + ins, c, a); if (on){ gum(x, y, L, Lb, vib); pegP(p + ins, c, a); pegR(max(p + ins, p + L - ins), c); }
-        show(nm[i], clamp(a)); show(re[i], pr(t, s0(i) + .36, .2)); show(tt[i], i < 4 ? pr(t, s0(i) + .5, .2) : 0); say(num[i], `${DL[i]}分`); }
-      show(h3[0], pr(t, 1.5, .4)); show(h3[1], pr(t, 5.6, .4)); show(big, pr(t, 5.6, .25)); };
-  }) };
-
-Object.assign(IT.band, {
-  desc:'朝の支度の予定が、中の空いた杭として、ななめに並んでいます。本当の時刻の木の杭が1つずつ現れ、予定の杭から右へ離れていくと、間にかかった赤い輪ゴムがのびます。輪の外のはしから外のはしまでの長さが、そのまま「おくれの合計」です。どの輪ゴムも、まず前の段までのおくれを受けつぎ、一息おいてから、その場で増えた分だけもう一度のびます。増えた所は輪の中が白くなり、「＋9分 次の電車を待つ」のように白い札が付きます。合計は「合計27分」と輪のそばに書くので、増えた分と合計を取りちがえません。＋4・＋2・＋12・＋9・＋4を足すと、31分です。最後の1本だけが、始業の線をこえます。工事の遅れ・配達・開発の予定など、小さなずれが後ろで大きくなる話に向きます。',
-  recipe:[['縮尺', '幅950pxの画面で、1分＝約6.7px。輪の左のはし＝予定、右のはし＝本当の時刻。杭は輪の内がわに収める（合計4分＝26.8px、合計31分＝208px）'], ['予定（架空）', '6:50 起きる／7:25 家を出る／7:34 バス／7:53 電車／8:14 教室'], ['本当（架空）', '6:54／7:31／7:52／8:20／8:45。始業は8:25'], ['2つの数の分け方', 'その場で増えた分＝白い札（＋4・＋2・＋12・＋9・＋4）と、輪の中の白い所。合計＝「合計◯分」と必ず書き（4・6・18・27・31）、輪全体の長さで見せる'], ['のび方', '1段0.95秒おき。前のおくれの分を0.3秒、0.06秒止まって、新しい分を0.32秒'], ['輪ゴム', '高さ38px。太さは、のびるほど細くなる（4.6→3.2px）。くびれは、ごく弱く。止まった後、約0.5秒ふるえる'], ['文字の比', '「31」は80px、題50px、合計23px、増えた分17px、理由14px'], ['色', '桃 #f4c5c6、遅刻の側 #e99aa1、輪ゴム #a80f2c、杭の木 #e2ad71、増えた分 #ffffff、文字 #2c1518']],
-  reduce:'5本ともおくれの分までのび、題と「合計31分 おくれ」が出た1枚で止めます。',
-  prompt:`「小さな遅れが、後ろで大きくなる」ことを見せる、画面1枚の演出を作ってください。題は「四分の二度寝が、教室で三十一分。」です。
-
-・数（架空の朝）：予定は 6:50 起きる／7:25 家を出る／7:34 バス／7:53 電車／8:14 教室。本当は 6:54／7:31／7:52／8:20／8:45。始業は 8:25。画面に「架空の朝です」と書く。
-・画面：左右が時刻（6:45〜8:50）。上のはしに5分ごとの短い目もりと、30分ごとの細い縦線。8:25 に太い縦線を引き、右側をひとつ濃い桃色 #e99aa1 にして「ここから遅刻」と書く。地の色は桃 #f4c5c6。
-・5つの出来事を、上から78pxずつ下げて並べる。左上から右下へ、ななめの列になる。空いた左下に、題を太いゴシック50pxで2行。
-・予定の杭は、中の空いた細長い枠。本当の杭は、同じ形の木の板。見た目を変えて、色が見分けにくい人にも分かるようにする。
-・2つの杭に、赤い輪ゴム #a80f2c を輪のまま回してかける。輪の「外のはしから外のはしまで」を「おくれた分 × 1分の長さ」にする。杭の太さが長さに足されないよう、杭は輪の内がわに立てる。のびるほどゴムを細くする。くびれは弱くする（強いと、骨の形に見える）。
-・数は2種類ある。読みちがえないように、言葉も見た目も分ける。
-  - その場で増えた分：＋4分 二度寝した／＋2分 くつ下がない／＋12分 目の前で出た／＋9分 次の電車を待つ／＋4分 遅刻の届け。白い札に「＋」を付けて書き、輪の中も、増えた分だけ白くぬる。
-  - ここまでの合計：4・6・18・27・31分。必ず「合計27分」と書き、輪の中か、すぐそばに、増えた分より大きく置く。「27分 次の電車を待つ」とは書かない（電車を27分待ったように読める）。
-・動きの順番：
- 1) 0.6秒で、予定の杭が5つ出る。
- 2) 1秒から、0.95秒おきに1段ずつ。本当の杭が予定の所に現れ、まず前の段までの合計と同じ分だけ右へ動き（0.3秒）、ほんの少し止まり、その場で増えた分だけもう一度動く（0.32秒）。その間に、輪の中が白くなる。止まったら、輪ゴムが小さくふるえておさまる。
- 3) 輪の上に「＋12分 目の前で出た」、輪のそばに「合計18分」を出す。
- 4) 最後の段で「合計31分 おくれ」を、画面でいちばん大きく（80px）出す。
-・スマホ：時刻を上から下へ取り、輪ゴムは縦にのばす。右上の一覧は「＋12分 目の前で出た」と増えた分だけにし、足すとちょうど31分になるようにする。合計は、それぞれの輪のそばに書く。
-・動きを減らす設定では、全部のびた1枚を出す。
-・入れない物：棒グラフの箱、時計の絵、赤い警告の点滅。`,
-  code:`const x = (min) => left + (min - start) * perMin;     // 時刻 → 横の位置
-const late = real.map((r, i) => r - plan[i]);         // 合計：4, 6, 18, 27, 31
-const added = late.map((m, i) => m - (late[i - 1] || 0));   // その場で増えた分：4, 2, 12, 9, 4
-function lateNow(i, t){                               // いま何分のびているか
-  const before = i ? late[i - 1] : 0;                 // 前の段から受けつぐ分
-  return before * ease(t / .3) + (late[i] - before) * ease((t - .36) / .32);
-}
-rubberBand({ outerLeft:x(plan[i]), outerWidth:lateNow(i, t) * perMin, whiteFrom:(late[i - 1] || 0) * perMin, y:rowY(i) });   // 外のはしで測り、増えた分だけ白くする` });
-NOTE.band = { verify:'時刻と理由は、この見本のために作った架空の朝です。増えた分を足すと合計と同じになること、輪ゴムの外のはしから外のはしまでの長さが合計の分と同じ割合になることを、計算と画素で確かめました。輪ゴムの太さ・くびれ・ふるえは、それらしく見える値です。' };
 
 /* ---------- 灯台の投票 ---------- 1票＝紙1枚。積もった紙が、そのまま灯台の高さになる。多い方に灯りがつく */
 IT.vote = { name:'灯台を何色にぬる？　票の紙が積もって、灯台になる', en:'A Lighthouse of Votes', h:540, wide:true, tags:['高さ', '投票', '参加できる', '架空の数字'],
@@ -470,9 +397,9 @@ IT.photo = { name:'島の小学校の卒業写真：48人が、ひとりにな�
     const { g, w, h, nar, dpr, $, $$ } = S, Y = [[1964, 48], [1974, 31], [1984, 19], [1994, 11], [2004, 6], [2014, 3], [2024, 1]];
     const ROW = nar ? [[8, 8, 8, 8, 8, 8], [7, 8, 8, 8], [6, 6, 7], [5, 6], [6], [3], [1]] : [[12, 12, 12, 12], [10, 11, 10], [9, 10], [5, 6], [6], [3], [1]];   // 前の列から
     const B = nar ? 7 : 11, PW = nar ? w - 28 : w - 118, PH = nar ? 372 : 398, px = nar ? 14 : 42, py = nar ? 14 : 24, FS = .33, W = PW - B * 2, H = PH - B * 2, z = nar ? .56 : 1, dx = W / (nar ? 8.6 : 13), dy = nar ? 29 : 44, gy = H - (nar ? 26 : 34), PWb = PW, PHb = PH, Bb = B, zb = z, dxb = dx, dyb = dy, gyb = gy, ROWb = ROW, Db = min(dpr, 1.6);
-    /* 終わりの並べ方。広い画面は3列の格子（写真の空と下のはしを切って、縮める）。スマホは、写真を「子どもが立っている所」だけに切って縦に積む。どちらも、7枚の子どもの大きさは同じ */
+    /* 終わりの並べ方。広い画面は3列の格子（上下のはしだけ少し切って、縮める。時計は切らない）。スマホは、写真を「子どもが立っている所」だけに切って縦に積む。どちらも、7枚の子どもの大きさは同じ */
     const CUT = [[12, 12, 12, 12], [10, 11, 10], [9, 10], [11], [6], [3], [1]], cz = .222, cw = w - 28 - 44, cdy = 14, ch = (k) => 42 + (CUT[k].length - 1) * cdy, cy = (k) => 12 + sum(CUT.slice(0, k).map((_, i) => ch(i) + 2));
-    const cell = (k) => nar ? [14, cy(k), cw, ch(k)] : [px + (k % 3) * (PW - W * FS - 6) / 2, 14 + floor(k / 3) * 137, W * FS + 6, (H - 52) * FS + 6], face = {}; let FQ;
+    const cell = (k) => nar ? [14, cy(k), cw, ch(k)] : [px + (k % 3) * (PW - W * FS - 6) / 2, 14 + floor(k / 3) * 147, W * FS + 6, (H - 12) * FS + 6], face = {}; let FQ;
     S.chk = { 人数:Y.map(y => y[1]), 描いた数:ROW.map(sum) };
     const SAT = [0, .06, .42, .6, .78, .92, 1], SEP = [1, .8, .34, .18, .06, 0, 0];
     /* 1枚の写真。古いほど、色がなくて茶色い */
@@ -485,7 +412,8 @@ IT.photo = { name:'島の小学校の卒業写真：48人が、ひとりにな�
       /* 木の校舎 */
       const bx = nar ? -W * .1 : W * .07, bw = nar ? W * 1.02 : W * .66, by = H * (nar ? .14 : .17), bh = gy - by - 6; F('#54473f'); c.beginPath(); c.moveTo(bx - 16, by + 6); c.lineTo(bx + 14, by - H * .1); c.lineTo(bx + bw - 14, by - H * .1); c.lineTo(bx + bw + 16, by + 6); c.fill(); F('#b99a78'); c.fillRect(bx, by, bw, bh); c.strokeStyle = 'rgba(60,40,25,.20)'; c.lineWidth = 1; for (let y = by + 9; y < by + bh; y += 9){ c.beginPath(); c.moveTo(bx, y); c.lineTo(bx + bw, y); c.stroke(); }
       const nw = nar ? 5 : 8, ww = bw / nw; for (let i = 0; i < nw; i++) for (let j = 0; j < 2; j++){ const x = bx + ww * (i + .17), y = by + H * .055 + j * H * .25, a = ww * .66, b = H * .15; F('#f2ead8'); c.fillRect(x - 3, y - 3, a + 6, b + 6); F('#4d6a74'); c.fillRect(x, y, a, b); c.fillStyle = 'rgba(255,255,255,.22)'; c.beginPath(); c.moveTo(x, y + b); c.lineTo(x + a * .5, y); c.lineTo(x + a * .8, y); c.lineTo(x + a * .3, y + b); c.fill(); c.strokeStyle = T('#f2ead8'); c.lineWidth = 2.5; c.beginPath(); c.moveTo(x + a / 2, y); c.lineTo(x + a / 2, y + b); c.moveTo(x, y + b / 2); c.lineTo(x + a, y + b / 2); c.stroke(); }
-      const ck = bx + bw / 2; F('#f7f2e4'); c.beginPath(); c.arc(ck, by - H * .035, H * .042, 0, TAU); c.fill(); c.strokeStyle = T('#2e2825'); c.lineWidth = 2; c.stroke(); c.beginPath(); c.moveTo(ck, by - H * .035); c.lineTo(ck, by - H * .063); c.moveTo(ck, by - H * .035); c.lineTo(ck + H * .018, by - H * .025); c.stroke();
+      /* 時計は、屋根の上の小さな塔に置く（いちばん後ろの列の頭より上） */
+      const ck = bx + bw / 2, cl = by - H * (nar ? .055 : .078), cr = H * .036; F('#b99a78'); c.fillRect(ck - cr * 1.5, cl - cr * 1.1, cr * 3, cr * 2.6); F('#54473f'); c.beginPath(); c.moveTo(ck - cr * 1.9, cl - cr * 1.05); c.lineTo(ck, cl - cr * 2.1); c.lineTo(ck + cr * 1.9, cl - cr * 1.05); c.fill(); F('#f7f2e4'); c.beginPath(); c.arc(ck, cl, cr, 0, TAU); c.fill(); c.strokeStyle = T('#2e2825'); c.lineWidth = 2; c.stroke(); c.beginPath(); c.moveTo(ck, cl); c.lineTo(ck, cl - cr * .68); c.moveTo(ck, cl); c.lineTo(ck + cr * .45, cl + cr * .25); c.stroke();
       /* 桜 */
       if (nar){ c.strokeStyle = T('#5b463c'); c.lineWidth = 3; c.beginPath(); c.moveTo(W * 1.02, H * .05); c.quadraticCurveTo(W * .86, H * .05, W * .72, H * .11); c.stroke(); for (let i = 0; i < 34; i++){ F(['#f0b9c3', '#f6d0d6', '#e8a5b3'][i % 3]); const a = r() * TAU, d = sqrt(r()); c.beginPath(); c.arc(W * .9 + cos(a) * d * W * .2, H * .075 + sin(a) * d * H * .06, 5 + r() * 7, 0, TAU); c.fill(); } }
       if (!nar){ F('#5b463c'); c.beginPath(); c.moveTo(W * .885, gy); c.quadraticCurveTo(W * .895, H * .5, W * .87, H * .32); c.lineTo(W * .892, H * .32); c.quadraticCurveTo(W * .915, H * .5, W * .912, gy); c.fill(); for (let i = 0; i < 60; i++){ F(['#f0b9c3', '#f6d0d6', '#e8a5b3'][i % 3]); const a = r() * TAU, d = sqrt(r()); c.beginPath(); c.arc(W * .885 + cos(a) * d * W * .105, H * .25 + sin(a) * d * H * .19, 9 + r() * 15, 0, TAU); c.fill(); } }
@@ -504,13 +432,13 @@ IT.photo = { name:'島の小学校の卒業写真：48人が、ひとりにな�
         if (girl){ c.fillStyle = hair; c.beginPath(); c.arc(0, -119, 19.5, 0, TAU); c.fill(); c.fillRect(-19.5, -119, 39, r() < .5 ? 15 : 22); }
         c.fillStyle = skin; c.beginPath(); c.ellipse(0, -117, 15.5, 16.5, 0, 0, TAU); c.fill(); c.fillStyle = hair; c.beginPath(); c.arc(0, -119, 18, PI, 0); if (girl) c.quadraticCurveTo(0, -121, -18, -117); else if (r() < .5) c.quadraticCurveTo(6, -131, -18, -123); else c.quadraticCurveTo(0, -127, -18, -119); c.fill();
         c.fillStyle = c.strokeStyle = T('#2b201d'); if (nap){ c.lineWidth = 1.4; for (const e of [-5.6, 5.6]){ c.beginPath(); c.arc(e, -116, 2.4, .3, PI - .3); c.stroke(); } } else { c.beginPath(); c.arc(-5.6, -115, 1.7, 0, TAU); c.arc(5.6, -115, 1.7, 0, TAU); c.fill(); } c.strokeStyle = T('#8a4a38'); c.lineWidth = 1.5; c.beginPath(); c.arc(0, -111.5, 4, .25, PI - .25); c.stroke();
-        if (k === 6){ c.fillStyle = '#4f8a55'; c.fillRect(9.4, -80, 2, 10); c.fillStyle = '#f6c62f'; for (let i = 0; i < 6; i++){ c.beginPath(); c.arc(10.4 + cos(i * TAU / 6) * 3.6, -82 + sin(i * TAU / 6) * 3.6, 2.7, 0, TAU); c.fill(); } c.fillStyle = '#fffaf0'; c.beginPath(); c.arc(10.4, -82, 2.2, 0, TAU); c.fill(); c.fillStyle = '#2e2825'; c.save(); c.translate(-22, -50); c.rotate(-.12); c.fillRect(-4, -32, 8, 42); c.fillStyle = '#d9b45a'; c.fillRect(-4, -20, 8, 3); c.restore(); }   // 胸の花と、卒業証書の筒
+        if (k === 6){ c.fillStyle = '#4f8a55'; c.fillRect(9.4, -80, 2, 10); c.fillStyle = '#f6c62f'; for (let i = 0; i < 6; i++){ c.beginPath(); c.arc(10.4 + cos(i * TAU / 6) * 3.6, -82 + sin(i * TAU / 6) * 3.6, 2.7, 0, TAU); c.fill(); } c.fillStyle = '#fffaf0'; c.beginPath(); c.arc(10.4, -82, 2.2, 0, TAU); c.fill(); c.save(); c.translate(-23, -50); c.rotate(-.3); c.fillStyle = '#1f6a55'; c.fillRect(-5, -30, 10, 42); c.fillStyle = '#e8c35c'; c.fillRect(-6, -34, 12, 7); c.fillRect(-6, 9, 12, 6); c.restore(); c.fillStyle = skin; c.beginPath(); c.arc(-21.5, -49, 4.6, 0, TAU); c.fill(); }   // 胸の花と、卒業証書の筒
         c.restore(); };
       const R = ROW[k]; for (let j = R.length - 1; j >= 0; j--) for (let i = 0; i < R[j]; i++) kid(W / 2 + (i - (R[j] - 1) / 2) * dx + (R.length > 1 ? (j % 2 ? 1 : -1) * dx * (nar ? .1 : .15) : 0) + (r() - .5) * 4 * z, gy - (j ? 12 * z + j * dy - 4 * z : -9 * z));
       /* 古い写真ほど、四すみが暗い */
       const v = c.createRadialGradient(W / 2, H * .5, H * .5, W / 2, H * .5, W * .62); v.addColorStop(0, 'rgba(50,25,8,0)'); v.addColorStop(1, `rgba(50,25,8,${[.42, .34, .24, .16, .1, .06, .03][k]})`); c.fillStyle = v; if (!cut) c.fillRect(0, 0, W, H); c.restore(); }); };
     const pic = [], get = (k) => pic[k] || (pic[k] = make(k)), cuts = [], getC = (k) => cuts[k] || (cuts[k] = make(k, true)), rot = [-.012, .010, -.007, .013, -.010, .007, 0], AT = [-9, 1.4, 2.4, 3.4, 4.4, 5.4, 6.5];
-    const num = $('.n b'), sl = $('input'), out = $('output'), h3 = $('h3'), ls = $('.ls'), tr = $$('.tr p'); let cur = 0, at = -9, hand = false, down = -1;
+    const num = $('.n b'), sl = $('input'), out = $('output'), h3 = $('h3'), ls = $('.ls'), nn = $('.n'), ft = $('.ft'), tr = $$('.tr p'); let cur = 0, at = -9, hand = false, down = -1;
     const go = (k) => { if (k === cur) return; at = k > cur ? S.T : -9; cur = k; sl.value = k; label(); }, label = () => { say(out, Y[cur][0] + '年'); sl.setAttribute('aria-valuetext', `${Y[cur][0]}年、${Y[cur][1]}人`); say(num, String(Y[cur][1])); }; label();
     sl.oninput = () => { if (S.T < S.end) S.T = S.end; hand = true; go(+sl.value); S.redraw(); }; S.reset = () => { hand = false; cur = 0; at = -9; sl.value = 0; label(); };
     S.tick = (dt, t) => { if (hand) return; let k = 0; for (let i = 1; i < 7; i++) if (t >= AT[i]) k = i; if (k > cur) go(k); };
@@ -518,32 +446,34 @@ IT.photo = { name:'島の小学校の卒業写真：48人が、ひとりにな�
     /* f：0＝重ねた山、1＝全部を並べた形。7枚とも、全員が見える */
     tr.forEach((e, i) => { const [x, y, a, b] = cell(i); e.style.left = nar ? x + a + 5 + 'px' : x + 'px'; e.style.top = nar ? y + b / 2 - 16 + 'px' : y + b + 1 + 'px'; });
     const shade = (x, y, a, b, o) => { g.fillStyle = 'rgba(25,6,0,.34)'; g.fillRect(x, y + o, a + o * .6, b); };
-    const lay = (k, u, f) => { const p = get(k), e = ease.outCubic(u), q = nar ? 0 : ease.inOutCubic(clamp(f * 1.3 - k * .05)), [x, y, a, b] = cell(k), z2 = lerp(1, FS, q), bd = lerp(B, 3 / FS, q), hh = H - 52 * q, A = W + bd * 2, C = hh + bd * 2, dp = p.width / PW; g.save(); g.globalAlpha = nar ? clamp(1 - f * 2.6) : min(1, u * 20); g.translate(lerp(px + PW / 2, x + a / 2, q) + (1 - e) * w * -.05, lerp(py + PH / 2, y + b / 2, q) - (1 - e) * h * .5); g.rotate(rot[k] * (1 - q) + (1 - e) * .16); g.scale(z2 * (1 + (1 - e) * .1), z2 * (1 + (1 - e) * .1)); shade(-A / 2, -C / 2, A, C, (4 + (1 - e) * 26) / z2); g.fillStyle = k < 3 ? '#f3ead6' : '#fbfaf6'; g.fillRect(-A / 2, -C / 2, A, C); g.drawImage(p, B * dp, (B + 44 * q) * dp, W * dp, hh * dp, -W / 2, -hh / 2, W, hh); g.restore(); };
+    const lay = (k, u, f) => { const p = get(k), e = ease.outCubic(u), q = nar ? 0 : ease.inOutCubic(clamp(f * 1.3 - k * .05)), [x, y, a, b] = cell(k), z2 = lerp(1, FS, q), bd = lerp(B, 3 / FS, q), hh = H - 12 * q, A = W + bd * 2, C = hh + bd * 2, dp = p.width / PW; g.save(); g.globalAlpha = nar ? clamp(1 - f * 2.6) : min(1, u * 20); g.translate(lerp(px + PW / 2, x + a / 2, q) + (1 - e) * w * -.05, lerp(py + PH / 2, y + b / 2, q) - (1 - e) * h * .5); g.rotate(rot[k] * (1 - q) + (1 - e) * .16); g.scale(z2 * (1 + (1 - e) * .1), z2 * (1 + (1 - e) * .1)); shade(-A / 2, -C / 2, A, C, (4 + (1 - e) * 26) / z2); g.fillStyle = k < 3 ? '#f3ead6' : '#fbfaf6'; g.fillRect(-A / 2, -C / 2, A, C); g.drawImage(p, B * dp, (B + 4 * q) * dp, W * dp, hh * dp, -W / 2, -hh / 2, W, hh); g.restore(); };
     const strip = (k, f) => { const u = ease.outCubic(clamp(f * 2 - .6 - k * .06)); if (u <= 0) return; const [x, y, a, b] = cell(k); g.save(); g.globalAlpha = u; g.translate(0, (1 - u) * 40); shade(x, y, a, b, 2); g.drawImage(getC(k), x, y, a, b); g.restore(); };
-    S.faces = (k) => { const [x, y] = cell(k); nar ? getC(k) : get(k); return face[k + (nar ? 'c' : '')].map(([u, v, r]) => nar ? [x + u, y + v, r] : [x + 3 + (u - B) * FS, y + 3 + (v - B - 44) * FS, r * FS]); };   // 点検用：終わりの1枚での、顔の場所
+    S.faces = (k) => { const [x, y] = cell(k); nar ? getC(k) : get(k); return face[k + (nar ? 'c' : '')].map(([u, v, r]) => nar ? [x + u, y + v, r] : [x + 3 + (u - B) * FS, y + 3 + (v - B - 4) * FS, r * FS]); };   // 点検用：終わりの1枚での、顔の場所
     S.draw = (t) => {
       const u = S.rm && !(at > .1 && S.T < S.end) ? 1 : clamp((t - at) / .5), f = hand || (S.rm && t >= S.end) ? 1 : clamp(t - 7.4); g.drawImage(cloth, 0, 0, w, h);
       if (!nar || f < .6){ for (let k = f > 0 && !nar ? 0 : max(0, cur - 2); k < cur; k++) lay(k, 1, f); lay(cur, f ? 1 : u, f); } if (nar && f) for (let k = 0; k <= cur; k++) strip(k, f);
       if (cur < 6 && t < 7 && u >= 1 && t > .2) get(cur + 1); if (nar && t < 7.4 && u >= 1 && t > .4) getC(cur);   // 次の写真は、止まっている間に焼いておく
+      /* ひとりの年まで並んだら、大きな「1人」は消し、「1964年は、48人。2024年は、ひとり。」を主役にする */
+      const last = cur === 6 ? sm(0, .5, f) : 0; show(nn, 1 - last); if (!nar) ft.style.transform = `translateX(${-164 * last}px)`;
       tr.forEach((e, i) => show(e, i <= cur ? sm(.75, 1, f) : 0)); show(ls, cur !== 6 ? 0 : S.rm && t >= S.end ? 1 : hand ? pr(t, at + .4, .3) : pr(t, 8.3, .4)); };
   }) };
 
 Object.assign(IT.photo, {
-  desc:'ある島の小学校の卒業写真が、10年おきに1枚ずつ重なっていきます。1964年は48人がぎっしり並び、31人、19人、11人と減って、2024年はひとりだけです。最後に、重なった7枚が小さくなってならび、7枚の子どもが全員見える1枚で終わります。それぞれに「1964年 48人」のように年と人数が付きます。人数をグラフにせず、写真の中の子どもの数でそのまま見せます。ひな段の大きさと、子どもの大きさは変えないので、だれも立っていない段の広さが目に残ります。スマホの終わりでは、写真を子どもの立っている所だけに細長く切って、縦に7枚積みます。人が多い年ほど、帯が太くなります。写真の色も、茶色い白黒から今の色へ少しずつ変わります。つまみを動かすと、好きな年にもどれます。地域の記録・ドキュメンタリー・寄付や移住の案内など、「へった」ことを静かに伝えたいサイトや映像に向きます。',
-  recipe:[['数（架空）', '1964年から10年おきに 48・31・19・11・6・3・1人。絵の子どもの数も同じ'], ['変えない物', 'ひな段、校舎、子どもの大きさ（1人ずつの差は前後10%まで。体のかたむきと、目をつぶった子を少しまぜる）'], ['写真が落ちる動き', '上から0.5秒。少し大きく、ななめから、かたむき1度以内に落ち着く'], ['間', '1.4秒から1秒おき。最後の1枚だけ1.1秒あける'], ['ならぶ終わり', '7.4秒から1秒。写真を33%に縮め、3列×3段にならべる（1000pxの画面）。どの写真も同じ縮め方なので、子どもの大きさは7枚で同じ。8.3秒に、空いた2ます分へ「1964年は、48人。2024年は、ひとり。」'], ['ひな段', '上の面は明るい木 #e3cba0、前の面は暗い板 #7d5c3b。上の段ほど、はばをせまくする'], ['写真の色', '茶色の白黒 → 色のうすい写真 → 今の色。四すみの暗さも年ごとに弱く'], ['文字の比', '人数102px、最後の文38px、題23px（縦書き）、ならべた写真の人数20px、説明13px'], ['色', '布の地 #5e352b、文字 #fbf3e4、つまみと胸の花 #f6c62f、最後の服 #e2452c']],
+  desc:'ある島の小学校の卒業写真が、10年おきに1枚ずつ重なっていきます。1964年は48人がぎっしり並び、31人、19人、11人と減って、2024年はひとりだけです。最後に、重なった7枚が小さくなってならび、7枚の子どもが全員見える1枚で終わります。それぞれに「1964年 48人」のように年と人数が付き、大きな字は「1964年は、48人。2024年は、ひとり。」だけになります。人数をグラフにせず、写真の中の子どもの数でそのまま見せます。ひな段の大きさと、子どもの大きさは変えないので、だれも立っていない段の広さが目に残ります。スマホの終わりでは、写真を子どもの立っている所だけに細長く切って、縦に7枚積みます。1列に12人まで並べるので、48人・31人・19人の年は列がふえて帯が太くなり、11人からあとは1列だけになります。写真の色も、茶色い白黒から今の色へ少しずつ変わります。つまみを動かすと、好きな年にもどれます。地域の記録・ドキュメンタリー・寄付や移住の案内など、「へった」ことを静かに伝えたいサイトや映像に向きます。',
+  recipe:[['数（架空）', '1964年から10年おきに 48・31・19・11・6・3・1人。絵の子どもの数も同じ'], ['変えない物', 'ひな段、校舎、子どもの大きさ（1人ずつの差は前後10%まで。体のかたむきと、目をつぶった子を少しまぜる）'], ['写真が落ちる動き', '上から0.5秒。少し大きく、ななめから、かたむき1度以内に落ち着く'], ['間', '1.4秒から1秒おき。最後の1枚だけ1.1秒あける'], ['ならぶ終わり', '7.4秒から1秒。写真を33%に縮め、3列×3段にならべる（1000pxの画面）。どの写真も同じ縮め方なので、子どもの大きさは7枚で同じ。左下の大きな人数は消し、8.3秒に、空いた2ます分へ「1964年は、48人。2024年は、ひとり。」'], ['ひな段', '上の面は明るい木 #e3cba0、前の面は暗い板 #7d5c3b。上の段ほど、はばをせまくする'], ['写真の色', '茶色の白黒 → 色のうすい写真 → 今の色。四すみの暗さも年ごとに弱く'], ['文字の比', '人数102px、最後の文40px、題23px（縦書き）、ならべた写真の人数20px、説明13px'], ['色', '布の地 #5e352b、文字 #fbf3e4、つまみと胸の花 #f6c62f、最後の服 #e2452c']],
   reduce:'7枚がならび、全員と7つの人数が見える1枚で止めます。つまみを動かすと、写真が落ちる動きなしで、すぐにかわります。',
   prompt:`島の小学校の卒業生が減っていくことを、グラフを使わず、卒業写真で伝える画面を作ってください。題は「島の小学校、卒業写真。」です。
 
 ・数（架空）：1964年48人、1974年31人、1984年19人、1994年11人、2004年6人、2014年3人、2024年1人。写真の中の子どもの絵を、必ずこの数だけ描く。画面に「架空の島です」と書く。
 ・画面：こげ茶の布 #5e352b の上に、白いふちの横長の写真を大きく1枚。右に題を縦書きの明朝23px。左下に「48人」を102pxで、右下に年を選ぶつまみを置く。
-・写真の中：木の校舎、丸い時計、桜、海。手前に木のひな段。上の面を明るく、前の面を暗くぬり、上の段ほどはばをせまくして、へいではなく段だと分かるようにする。前の列から順に子どもを並べ、後ろの列の顔が前の子にかくれないよう、列ごとに少し横へずらす。
+・写真の中：木の校舎、桜、海。丸い時計は、屋根の上の小さな塔に置き、後ろの列の頭にかくれないようにする。手前に木のひな段。上の面を明るく、前の面を暗くぬり、上の段ほどはばをせまくして、へいではなく段だと分かるようにする。前の列から順に子どもを並べ、後ろの列の顔が前の子にかくれないよう、列ごとに少し横へずらす。
 ・人が減っても、ひな段・校舎・子どもの大きさは変えない。空いた段をそのまま見せる。
 ・写真の古さ：1964年は茶色い白黒で、四すみが暗い。年が進むほど色がつき、2024年は今の色。古い年は制服、新しい年は色のちがう服。
 ・動きの順番：
  1) 1964年の写真から始める。
  2) 1.4秒から1秒おきに、次の年の写真が上から落ちて重なる（0.5秒で、すっと止まる）。人数と年も同時にかえる。
  3) 最後の2024年だけ少し長く待ってから落とす。胸に黄色い花を付けた子がひとり。
- 4) 7.4秒から、重なった7枚を全部同じ割合で縮めながら、3列×3段の格子にならべる。1枚も重ねず、全員の顔が見えるようにする。写真の下に「1964年 48人」「1974年 31人」と年と人数を書く。空いた2ます分に「1964年は、48人。2024年は、ひとり。」と大きく出して止まる。最後の1枚だけを見ても、減ったことが分かるようにする。
+ 4) 7.4秒から、重なった7枚を全部同じ割合で縮めながら、3列×3段の格子にならべる。1枚も重ねず、全員の顔が見えるようにし、時計や屋根が切れないようにする。左下の大きな人数は消す（同じ「1人」を何度も出さない）。写真の下に「1964年 48人」「1974年 31人」と年と人数を書く。空いた2ます分に「1964年は、48人。2024年は、ひとり。」と大きく出して止まる。最後の1枚だけを見ても、減ったことが分かるようにする。
 ・つまみは本物の input type="range"。7つの年で止まり、「1984年、19人」と読み上げる。選んだ年までの写真と人数を、ならべたまま見せる。
 ・スマホ：写真は縦長にして、ひな段を5段にする。題・人数・つまみは写真の下に、上から順に置く。終わりは、写真を「子どもが立っている所」だけに切り、1列12人までで並べ直して、縦に7枚積む。子どもの大きさは7枚で同じにし、右に年と人数を書く。
 ・動きを減らす設定では、7枚をならべた形を出し、つまみでは落ちる動きなしで切りかえる。
@@ -717,7 +647,7 @@ const pick = (...k) => k.filter(x => IT[x]).map(x => IT[x]);
 TABS.push({ id:'data', label:'数字を見せる', icon:'▥',
   intro:'数や時間を、画面1枚で伝える見本です。どれも<b>図の長さ・面積・個数が、元の数とぴったり合う</b>ように計算して描いています。頼むときは「何の数の話か」「いちばん言いたい1つの事」「何を1としてかぞえるか（1ミリ＝1円、1枚＝1票）」を言葉にします。画面に「架空の数字」とある物は、この見本のために作った数です。',
   sections:[
-    { title:'長さで見せる', layout:'cards lg', items:pick('rain', 'sec', 'band') },
+    { title:'長さで見せる', layout:'cards lg', items:pick('rain', 'sec') },
     { title:'切って、積んで、内訳を見せる', layout:'cards lg', items:pick('bread', 'vote', 'books') },
     { title:'数を、その物の姿にする', layout:'cards lg', items:pick('photo', 'water', 'day') },
   ].filter(s => s.items.length) });
