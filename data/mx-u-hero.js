@@ -420,9 +420,9 @@ void mainImage(out vec4 o, in vec2 fc){
     c = al * (vec3(1.0, .965, .90) * d * s * .50 + warm * w * .26 * (.5 + .5 * s) + vec3(.47, .42, .43) * ao * (.5 + .5 * n.z)); c += al * vec3(.55, .16, .12) * (smoothstep(.0, .6, 1. - s) * .30 + .20 * g.y * pow(g.x, 3.)) * (.4 + w);   // 影の中へ、色がにじむ
     vec3 hv = normalize(L + vec3(0., 0., 1.)); c += .10 * pow(max(0., dot(n, hv)), 22.) * s; float ed = smoothstep(1., .985, r * (1. + .085 * g.y * pow(g.x, 5.))); c = mix(bg * .4, c, ed);
   } else c = bg * (.32 + .68 * s);
-  // 三角べら：木の棒。先が筋に当たり、離れるほど影が遠くなる
-  vec2 dir = vec2(cos(uTa), sin(uTa)); for (int k = 0; k < 2; k++){ vec2 b = q - (k == 0 ? vec2(.10, -.10) * (1. + uLift * 5.) : vec2(-.03, .05) * uLift * 2.); float x = dot(b, dir) - uTx, y = dot(b, vec2(-dir.y, dir.x)), hw = .115 * (1. + .10 * uLift) * smoothstep(-.16, .10, x + .10), bl = k == 0 ? .03 + .10 * uLift : e; float m = smoothstep(hw + bl, hw - bl * .2, abs(y)) * smoothstep(0. - bl, bl, x);
-    if (k == 0) c *= 1. - .55 * m * (1. - .4 * uLift); else { float gr = fb(vec2(x * 2.2, y * 34.)), up = step(0., y); vec3 wd = mix(vec3(.70, .50, .30), vec3(.88, .70, .47), gr); wd *= up > .5 ? 1.10 : .66; wd += .16 * smoothstep(.012, .0, abs(y)); c = mix(c, wd, m); } }
+  // へら：先が細く薄く、腹がふくらみ、手もとでまた細くなる。少し反らせる。先が筋に当たり、離れるほど影が遠くなる
+  vec2 dir = vec2(cos(uTa), sin(uTa)); for (int k = 0; k < 2; k++){ vec2 b = q - (k == 0 ? vec2(.10, -.10) * (1. + uLift * 5.) : vec2(-.03, .05) * uLift * 2.); float x = dot(b, dir) - uTx, y = dot(b, vec2(-dir.y, dir.x)) + .085 * smoothstep(.1, 1.5, x) * x, hw = (1. + .10 * uLift) * mix(mix(.022, .128, smoothstep(0., .50, x)), .074, smoothstep(.55, 1.15, x)), bl = k == 0 ? .03 + .10 * uLift : e; float m = smoothstep(hw + bl, hw - bl * .2, abs(y)) * smoothstep(0. - bl, bl, x);
+    if (k == 0) c *= 1. - .55 * m * (1. - .4 * uLift); else { float gr = fb(vec2(x * 2.2, y * 34.)), up = step(0., y); vec3 wd = mix(vec3(.70, .50, .30), vec3(.88, .70, .47), gr); float tip = 1. - smoothstep(.10, .52, x), rd = abs(y) / hw, rl = sqrt(max(0., 1. - rd * rd)); wd *= mix(mix(.62, 1.12, smoothstep(-1., .9, y / hw)), 1.16 - .22 * smoothstep(.0, .5, x), tip); wd += .13 * pow(rl, 3.) * smoothstep(.45, .1, abs(y / hw - .38)) * (1. - tip); wd *= 1. - .34 * smoothstep(.72, 1., rd); c = mix(c, wd, m); } }
   o = vec4(pow(clamp(c, 0., 1.), vec3(.92)), 1.);
 }`, { uH:540, uC:[0, 0], uR:200, uN:16, uDone:0, uDeep:1, uRot:0, uCore:0, uDim:0, uTa:-.62, uTx:0, uLift:0, uCa:[0, 0, 0], uCb:[0, 0, 0], uCc:[0, 0, 0] }, (S) => {
     const { w, h, nar, $, $$, set } = S, R = nar ? w * .435 : min(h * .375, w * .23), TA = nar ? -.95 : -.62, hx = (s) => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16) / 255);
@@ -455,6 +455,7 @@ Object.assign(IT.wagashi, {
 ・文字：明朝だけ。題字74px・太さ600、店の名前17px、本文14px。色は生成り #f8ecdd。
 ・菓子の形：半径1の少しつぶれた玉。中心は桃色 #ee9aa4、外は白 #fdf6ee にぼかす。筋は V の形の谷で、高さの40%へこませ、ふちも花びらの間で少し内側へ入れる。
 ・光：左上から低い光を1つ。やわらかい影。つやは弱くし、影の中には生地の桃色をにじませる（あめやプラスチックに見せない）。
+・へら：先が細く薄く、腹がふくらみ、手もとでまた細くなる木の道具。少し反らせ、棒や定規に見えないようにする。
 ・動き：へらは右下からのびたまま、向きを変えない。押す → 上げる → 生地が22.5度回る、を16回くり返す。1本目は0.52秒、だんだん速くして7本目からは0.2秒。へらを上げている間は、へらの影を遠く、ぼかす。
 ・16本目のあと、へらが右下へ引き、黄色い芯 #e8b338 が中心にのって少しだけ行き過ぎて止まる。続けて、店の名前・本文・選ぶ丸の順に0.18秒ずつずらして出す。
 ・右に「菊・梅・柚子」を選ぶ丸（本物の radio）。選ぶと0.4秒で丸い生地にもどり、梅は5本、柚子は8本の筋を、色を変えて入れ直す。
