@@ -23,7 +23,8 @@
 .mx-u-layout-news .vt .kick + .body{ margin-right:8px; }
 .mx-u-layout-news .art{ position:absolute; left:0; right:0; bottom:0; height:132px; overflow:hidden; }
 .mx-u-layout-news .art svg{ position:absolute; bottom:0; width:300%; height:auto; display:block; font-family:"Noto Sans JP", system-ui, sans-serif; }
-.mx-u-layout-news .far{ display:none; }
+/* 広い画面は空が低いので、遠くの山と雲を、同じ形のまま縦にちぢめる */
+.mx-u-layout-news .far{ transform:translateY(69.6px) scaleY(.4); }
 .mx-u-layout-news .a .art svg{ left:-200%; }
 .mx-u-layout-news .b .art svg{ left:-100%; }
 .mx-u-layout-news .c .art svg{ left:0; }
@@ -46,7 +47,8 @@
   .mx-u-layout-news .vt .body{ font-size:12px; line-height:1.55; }
   .mx-u-layout-news .vt .kick + .body{ margin:0; }
   .mx-u-layout-news .art{ height:112px; }
-  .mx-u-layout-news .far{ display:inline; }
+  .mx-u-layout-news .far{ transform:none; }
+  .mx-u-layout-news .sun{ transform:translate(4px, -106px); }
   .mx-u-layout-news .hb{ height:196px; }
   .mx-u-layout-news .hc{ height:212px; }
   .mx-u-layout-news .a .art svg{ left:0; width:100%; height:100%; }
