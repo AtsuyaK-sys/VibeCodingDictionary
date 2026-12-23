@@ -18,7 +18,9 @@ items.push({ name:'シンバル：ゆれる円盤の上を、光の扇が走る'
     const geo = new T.LatheGeometry(pr, 160);
     const mat = new T.ShaderMaterial({ uniforms:U, side:T.DoubleSide, vertexShader:`varying vec3 vO, vP, vN; varying mat3 vM; uniform vec4 uRing;
       void main(){ vO = position; vec3 q = position; float r = length(q.xz), a = atan(q.z, q.x); q.y += r * r * r * (uRing.x * cos(2. * a + uRing.w) + uRing.y * cos(3. * a - uRing.w) + uRing.z * cos(5. * a)); vec4 wp = modelMatrix * vec4(q, 1.); vP = wp.xyz; vM = mat3(modelMatrix); vN = normalize(vM * normal); gl_Position = projectionMatrix * viewMatrix * wp; }`,
-      fragmentShader:'uniform vec3 uMode;\n#define EDGE (uMode.z > .5 ? .05 : .4)\n' + ROOM + `varying vec3 vO, vP, vN; varying mat3 vM; uniform vec4 uRing;
+      fragmentShader:'uniform vec3 uMode;\n#define EDGE (uMode.z > .5 ? .16 : .4)\n' + ROOM + `varying vec3 vO, vP, vN; varying mat3 vM; uniform vec4 uRing;
+      // 筋なしの鏡に映る、部屋のぼけた明暗（灯りだけだと、四角い紙を貼ったように見える）
+      vec3 soft(vec3 d){ return vec3(1., .84, .62) * (.62 * exp(-dot(d - vec3(-.45, .75, .1), d - vec3(-.45, .75, .1)) * 1.5) + .30 * smoothstep(.10, .55, d.y) * smoothstep(.95, .35, d.y)) + vec3(.55, .30, .14) * .22 * smoothstep(.25, -.5, d.x); }
       // 溝1本ずつの傾き。細かい溝は光の広がりに、太い溝は模様に使う
       float groove(float r){ float f = r * 150.; return (n2(vec2(f, 1.)) - .5) * .15 + (n2(vec2(f * .31, 5.)) - .5) * .12; }
       void main(){ vec3 V = normalize(vP - cameraPosition), N = normalize(vN); if (dot(N, V) > 0.) N = -N; float r = length(vO.xz), a = atan(vO.z, vO.x), up = step(0., (transpose(vM) * N).y);
@@ -32,7 +34,7 @@ items.push({ name:'シンバル：ゆれる円盤の上を、光の扇が走る'
         vec3 Nb = normalize(N + dent + rip + uMode.x * B * gr + uMode.y * lb * lg);
         vec3 ax = uMode.y > .5 ? lb : B, ay = uMode.y > .5 ? lin : Tn; float sx = uMode.z > .5 ? .012 : mix(.30, .16, bell), sy = uMode.z > .5 ? .012 : .022;
         // 溝と直角の向きにだけ大きく散らして、部屋の光を集める
-        vec3 c = vec3(0.); float W = 0., j = h2(gl_FragCoord.xy) - .5; for (int i = 0; i < 24; i++){ float k = (float(i) + .5 + j * .9) / 24. * 2. - 1.; float g = exp(-k * k * 2.6); vec3 n = normalize(Nb + ax * k * sx * 1.7 + ay * sy * sin(float(i) * 2.4 + j * 6.)); vec3 L = reflect(V, n); float z = max(dot(L, N), 0.); c += room(vP, L) * g * z; W += g; } c /= W;
+        vec3 c = vec3(0.); float W = 0., j = h2(gl_FragCoord.xy) - .5; for (int i = 0; i < 24; i++){ float k = (float(i) + .5 + j * .9) / 24. * 2. - 1.; float g = exp(-k * k * 2.6); vec3 n = normalize(Nb + ax * k * sx * 1.7 + ay * sy * sin(float(i) * 2.4 + j * 6.)); vec3 L = reflect(V, n); float z = max(dot(L, N), 0.); c += (room(vP, L) + uMode.z * soft(L)) * g * z; W += g; } c /= W;
         vec3 br = mix(vec3(.95, .62, .24), vec3(.86, .50, .17), n2(vO.xz * 3.)); float fr = pow(1. - max(dot(-V, N), 0.), 5.); br = mix(br, vec3(1., .9, .7), fr);
         // 手の油とくもり：少し暗く、少し赤い
         float old = smoothstep(.45, .8, fb2(vO.xz * 3.1 + 4.)) * .35 + bell * .12; br *= mix(vec3(1.), vec3(.66, .52, .42), old);
@@ -52,17 +54,19 @@ items.push({ name:'シンバル：ゆれる円盤の上を、光の扇が走る'
     // 傾き（x・z の向き）。軸で支えたふりことして、2つの向きに少しちがう速さでゆれる
     let ax = 0, az = 0, vx = 0, vz = 0, ring = 0, ph = 0, since = 9, near = 0, swing = 0; const HZ = .62, LOOP = 9.5, HITS = [[.9, 1], [6.1, .85]], REST = [.0, .0];
     const hit = (x, z, f) => { const L = Math.hypot(x, z) || 1; vx += z / L * -f * 0 + (-z) * 0; vx += z * f * 2.2; vz -= x * f * 2.2; ring = Math.min(1.2, ring + f); since = 0; };
-    let done = -1, tm = 0, man = -9; const SP = [.62, .74];      // ばちが当たる所（手前の右）
+    let done = -1, tm = 0, man = -9; const cp = new T.Vector3(9, 0, 0), SP = [.62, .74];      // ばちが当たる所（手前の右）
     const run = (dt) => { const w1 = TAU * HZ, z = .050; const n = 3, h = dt / n; for (let i = 0; i < n; i++){ vx += (-w1 * w1 * ax - 2 * z * w1 * vx) * h; vz += (-w1 * w1 * 1.13 * az - 2 * z * w1 * vz) * h; ax += vx * h; az += vz * h; } ring *= Math.exp(-dt * 1.15); ph += dt * 9; since += dt; };
     S.sim = (dt) => { tm += dt; const u = mod(tm, LOOP), k = Math.floor(tm / LOOP); HITS.forEach(([t, f], i) => { const id = k * 10 + i; if (u >= t && u < t + .1 && done < id){ done = id; if (tm - man > 5) hit(SP[0], SP[1], f); } }); run(dt); };
     const ray = new T.Raycaster(); S.box.style.cursor = 'pointer'; S.box.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; const b = S.box.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam); const q = ray.intersectObject(cy)[0]; if (q){ const p = cy.worldToLocal(q.point.clone()); hit(p.x, p.z, .9); man = tm; } });
     S.frame = () => { const m = st ? st.g : 0; U.uMode.value.set(m === 0 ? 1 : 0, m === 1 ? 1 : 0, m === 2 ? 1 : 0); piv.rotation.set(ax + .16, 0, az - .07); const R = ring * .016; U.uRing.value.set(R * Math.cos(ph), R * .8 * Math.cos(ph * 1.37), R * .6 * Math.cos(ph * 1.9), ph * .15);
-      const u = mod(tm, LOOP); let sx = 9; for (const [t] of HITS) if (Math.abs(u - t) < Math.abs(sx)) sx = u - t; const lift = sx < 0 ? ease.inQuad(clamp(-sx / .5)) * .9 + 0 : ease.outQuad(clamp(sx / .55)) * .9; const show = tm - man > 5 && Math.abs(sx) < .62; stick.visible = show;
-      if (show){ const y = hgt(.96) - .10 + SP[1] * 0; stick.position.set(SP[0] * 1.0, y + .02 + lift * .5, SP[1] * 1.0 + lift * .1); stick.rotation.set(-.12 + lift * .75, .55, 0, 'YXZ'); }
+      const u = mod(tm, LOOP); let sx = 9; for (const [t] of HITS) if (Math.abs(u - t) < Math.abs(sx)) sx = u - t; // 振り下ろし：.24秒で、当たる時にいちばん速い。当たるとすぐはね返り、手前へ引っこむ
+      const lift = sx < 0 ? ease.outQuad(clamp(-sx / .24)) * .95 : ease.outQuad(clamp(sx / .34)) * .8, away = sx < 0 ? sm(.36, .88, -sx) : sm(.22, .95, sx), show = tm - man > 5 && sx > -.9 && sx < 1; stick.visible = show;
+      if (show){ if (sx < 0 || cp.x > 8){ piv.updateMatrixWorld(true); cp.set(SP[0], hgt(.965), SP[1]); cy.localToWorld(cp); }      // 当たる所は、かたむいた円盤のふちの上。当たった後は、そこからはね返る
+        stick.position.set(cp.x + away * .95, cp.y + .034 + lift * .5 + away * .1, cp.z + lift * .1 + away * 1.35); stick.rotation.set(-.12 + lift * .75, .55, 0, 'YXZ'); }
       const tilt = Math.hypot(ax, az), v = Math.hypot(vx, vz); swing = Math.max(tilt, v / (TAU * HZ)); say(m === 1 ? '筋がまっすぐだと、光もまっすぐな帯になる' : m === 2 ? '筋をなくすと、灯りの形がそのまま映る' : since < .5 ? 'ふちを打つ' : swing > .05 ? '円盤がかたむくと、光の扇が走る' : '溝が輪なので、光は中心から扇に開く'); };
   }, { cam:[0, 2.05, 2.75], target:[0, -.13, 0], fov:32, fit:1.62, still:2.2, sun:false, orbit:false, cls:'mx-d-material-cymbal', bg:'#0b2422', label:'暗い緑の部屋で、真ちゅう色のシンバルがゆれ、中心から開く扇形の光が表面を走る' });
     st = MX.panel(el, [['g', '筋の向き', ['輪の筋', 'まっすぐな筋', '筋なし'], 0]]); return off; },
-  recipe:[['形', '半径を1として、中央のカップが半径.27・高さ.115、全体の反りが.085、厚みは約.012'], ['光の広がり', '溝と直角の向きに .30、溝の向きに .022。細長く散らすことが、扇の正体'], ['溝', '半径の中に太さのちがう溝を2種類。光の扇の中に細い輪のしまを出す'], ['灯り', '左上に大きな白い四角（少し黄色）、奥の上にも四角い灯り、右奥に細長い青白い灯り、左奥に弱い橙。どれも動かさない'], ['ゆれ', '1秒に0.62往復。直角の向きは6%だけ速くして、同じ道を通らせない。打った直後は約30度まで傾き、5秒で3分の1ほどに小さくなる弱い減衰'], ['1周', '9.5秒。0.9秒に強く、6.1秒に少し弱く打つ'], ['色', '真ちゅう（明るい所 #fff3c4、暗い所 #8a5a1c 前後）、壁 #2c7b74 から #12302f、フェルト #7a1f22']],
+  recipe:[['形', '半径を1として、中央のカップが半径.27・高さ.115、全体の反りが.085、厚みは約.012'], ['光の広がり', '溝と直角の向きに .30、溝の向きに .022。細長く散らすことが、扇の正体'], ['溝', '半径の中に太さのちがう溝を2種類。光の扇の中に細い輪のしまを出す'], ['灯り', '左上に大きな白い四角（少し黄色）、奥の上にも四角い灯り、右奥に細長い青白い灯り、左奥に弱い橙。どれも動かさない'], ['ゆれ', '1秒に0.62往復。直角の向きは6%だけ速くして、同じ道を通らせない。打った直後は約30度まで傾き、5秒で3分の1ほどに小さくなる弱い減衰'], ['1周', '9.5秒。0.9秒に強く、6.1秒に少し弱く打つ。ばちは .24秒で振り下ろし、当たる瞬間がいちばん速い'], ['色', '真ちゅう（明るい所 #fff3c4、暗い所 #8a5a1c 前後）、壁 #2c7b74 から #12302f、フェルト #7a1f22']],
   reduce:'円盤がかたむき、光の扇が開いた1枚で止めます。',
   prompt:`three.js で、スタンドにのったシンバルが打たれてゆれ、表面を「光の扇」が走る場面を作ってください。いちばん大事なのは、光の返り方です。
 ・構図：カメラは正面の少し上（円盤の中心から見て、上へ約35度）、画角32度。円盤が画面の高さの約7割。背景は深い緑青（#12302f）で、左上だけ灯りがにじんで明るい（#2c7b74）。物は円盤・細い鉄の軸・赤いフェルト・ちょうねじ・木のばちだけ。
@@ -70,7 +74,7 @@ items.push({ name:'シンバル：ゆれる円盤の上を、光の扇が走る'
 ・素材：真ちゅう。表面に輪の形の細い溝がある金属として、筋のある反射（異方性）を計算する。面の向きを「溝と直角＝中心からふちへの向き」にだけ大きく（0.30）、溝の向きにはほとんど（0.022）散らした22本の線で、まわりの灯りを調べて平均する。すると光は丸い点にならず、中心から開く扇になる。
 ・溝は半径に沿った細かいノイズで面の向きをゆらし、扇の中に細い輪のしまを出す。たたいて作った浅いくぼみと、うすい手のくもりも足す。
 ・灯り：左上に大きな白い四角い面、奥の上（円盤が正面に映す所）にも四角い面、右奥に細長い青白い面、左奥に弱い橙の面。どれも動かさない。
-・動き：0.9秒に、ばちが手前右のふちを打つ。円盤は、軸で支えたふりことして2つの向きにゆれる（1秒に0.62往復、直角の向きは6%速く、減衰は弱い）。打った直後は約30度まで大きく傾き、だんだん小さくなる。打った直後だけ、ふちが細かく波打つ。6.1秒に少し弱くもう一度。1周9.5秒。
+・動き：0.9秒に、ばちが手前右のふちを打つ。ばちは手前の画面の外から入り、約0.24秒で振り下ろす。当たる瞬間がいちばん速く、当たるとすぐはね返る（当たる前に止めない）。当てる所は、その時の円盤のかたむきに合わせる。円盤は、軸で支えたふりことして2つの向きにゆれる（1秒に0.62往復、直角の向きは6%速く、減衰は弱い）。打った直後は約30度まで大きく傾き、だんだん小さくなる。打った直後だけ、ふちが細かく波打つ。6.1秒に少し弱くもう一度。1周9.5秒。
 ・動くのは円盤だけ。光の扇は、かたむきに合わせてひとりでに走る（光に動きを付けない）。
 ・下に「輪の筋／まっすぐな筋／筋なし」のボタン。散らす向きを変えて、光が扇・帯・灯りの形そのままに変わることを見せる（筋なしの時は、打ってできたくぼみもほとんど消し、四角い灯りがはっきり映るようにする）。円盤を押すと、その場所を打つ。
 ・スマホでは円盤が画面の幅いっぱいに入るまで画角を広げる。動きを減らす設定では、扇が開いた1枚で止める。`,

@@ -1,4 +1,4 @@
-/* 外した項目（2026-12-23、c4-eval5 の採点 3.0）。素材タブ「絹」。使う部品：00-head の Cloth・SPLINE・NOISE・caption・sm（今も mx-d-material.js にある。ただし Cloth の「ぶつかり」hit は消したので、下の写しを使う）
+/* 外した項目（2026-12-23、c4-eval5 の採点 3.0）。素材タブ「絹」。使う部品：00-head の Cloth・SPLINE・NOISE・caption・sm（SPLINE は金箔と一緒に外したので material-goldleaf.js にある。ほかは今も mx-d-material.js にある。ただし Cloth の「ぶつかり」hit は消したので、下の写しを使う）
    区分：「光の返り方が変わる」の2番目（pick に '絹'）
    CSS：@media (max-width:640px){ .mx-d-material-silk .mx-d-material-cap{ left:0; right:0; top:0; padding:9px 48px 9px 14px; background:rgba(34,20,16,.9); } }
    VD.annotate の行：
