@@ -129,7 +129,9 @@
   .mx-x-read-gyoza.has-type .p1 label{ font-size:14px; }
   .mx-x-read-gyoza.has-type .ji{ font-size:64px; }
   .mx-x-read-gyoza.has-type .naka button{ font-size:17px; }
-  .mx-x-read-gyoza.has-type .naka .hakaru{ font-size:15px; }
+  .mx-x-read-gyoza .naka, .mx-x-read-gyoza .naka .p{ grid-template-columns:minmax(0, 1fr); }
+  .mx-x-read-gyoza .toki{ flex-wrap:wrap; justify-content:center; gap:4px 6px; }
+  .mx-x-read-gyoza.has-type .naka .hakaru{ padding:4px 7px; font-size:15px; }
   .mx-x-read-gyoza .err{ font-size:13px; }
   .mx-x-read-gyoza .futa path{ stroke-width:3; }
   .mx-x-read-gyoza.has-color .ko{ left:calc(50% - var(--rn) + 3px); top:calc(50% - var(--rn) + 3px); width:calc(var(--rn) * 2 - 6px); height:calc(var(--rn) * 2 - 6px); display:grid; grid-auto-flow:column; place-content:center; align-items:baseline; border-radius:50%; background:#fffdf8; }

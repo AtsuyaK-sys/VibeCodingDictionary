@@ -837,7 +837,7 @@ function shio(S){
   }
   const { ceil } = Math; function edge(y){ return kishi(y); }
   const kishi = (y) => { let x = w; const a = pt(L); for (let i = 1; i < a.length; i++) if (a[i][1] >= y){ const [x0, y0] = a[i - 1], [x1, y1] = a[i]; x = lerp(x0, x1, clamp((y - y0) / (y1 - y0 || 1))); break; } return y > a[a.length - 1][1] ? X(SHELF[4]) : x; };
-  function kiru(){ const y = Y(lv); EX.forEach((e) => { const h = e.b.offsetHeight, c = clamp(y - e.y, -4, h + 4); e.b.style.clipPath = `inset(-4px -20px ${(h - c).toFixed(1)}px -20px)`; e.m.style.clipPath = `inset(${c.toFixed(1)}px -20px -4px -20px)`; }); if (!S.has('art')) EX.forEach((e) => { e.b.style.clipPath = 'none'; }); const im = $('.ima'); im.style.top = clamp(y, Y(160), Y(6)) + 'px'; }
+  function kiru(){ const y = Y(lv); EX.forEach((e) => { const h = e.b.offsetHeight, c = clamp(y - e.y, -4, h + 4); e.b.style.clipPath = `inset(-4px -60px ${(h - c).toFixed(1)}px -20px)`; e.m.style.clipPath = `inset(${c.toFixed(1)}px -60px -4px -20px)`; }); if (!S.has('art')) EX.forEach((e) => { e.b.style.clipPath = 'none'; }); const im = $('.ima'); im.style.top = clamp(y, Y(160), Y(6)) + 'px'; }
   const deta = (i) => suii(D.m) < IKI[i][1] + .01;
   function hyoji(quiet){
     $('.j2').textContent = jikoku(D.m); $('.j').innerHTML = `${round(suii(D.m))}<small>cm</small>`; $('.j3').textContent = `水位${round(suii(D.m))}cm`; sl.value = D.m; sl.setAttribute('aria-valuetext', `${jikoku(D.m)}、水位${round(suii(D.m))}cm`); if (D.m >= OWARI && $('.ato') === document.activeElement) sl.focus({ preventScroll:true }); $('.ato').disabled = D.m >= OWARI; $('.kazu output').textContent = `${D.got.length}／5匹`;
@@ -965,10 +965,10 @@ ${XS.list(S4)}
 ${XS.list(S5)}
 【状態】
 ${XS.list(S6)}`,
-  code:`<!-- このまま .html として保存すると動く。水面の線で、同じ文の見え方が上下に切りかわる -->
+  code:`<!-- このまま .html として保存すると動く。水面の高さで、同じ文の見え方が上下に切りかわる -->
 <style>
 #umi{ position:relative; height:360px; max-width:560px; background:#f3ead8; overflow:hidden; font:16px/1.7 serif; }
-#mizu{ position:absolute; left:0; right:0; bottom:0; background:#a9d2cb; border-top:3px solid #fffdf6; }
+#mizu{ position:absolute; left:0; right:0; bottom:0; background:#a9d2cb; }
 .bun{ position:absolute; left:24px; width:300px; color:#0b3f45; }
 .shita{ margin-left:9px; color:#063a41; }  /* 水の下の文は、9pxずれる */
 </style>
