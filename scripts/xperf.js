@@ -1,0 +1,16 @@
+// node xperf.js <作業フォルダ> <タブ> [--only 題の一部]
+// 実践例集：「動き」の段階を押した直後（show が動く間）と、tries のボタンを押した後に、1コマの間隔（ms）を測る。単独で動かす。目安：まん中 20ms 以下、遅い方から5% で 34ms 以下
+const fs=require('fs'),path=require('path'),http=require('http'),A=process.argv.slice(2),[root,tab]=A,only=A.includes('--only')?A[A.indexOf('--only')+1]:'',{open,sleep}=require(path.resolve(root)+'/tools/headless.js');
+const M={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml'};
+(async()=>{const srv=http.createServer((q,s)=>{const f=path.join(root,decodeURIComponent(new URL(q.url,'http://x').pathname));if(!fs.existsSync(f)||!fs.statSync(f).isFile()){s.writeHead(404);return s.end()}s.writeHead(200,{'Content-Type':(M[path.extname(f)]||'application/octet-stream')+';charset=utf-8'});fs.createReadStream(f).pipe(s)});await new Promise(r=>srv.listen(0,'127.0.0.1',r));
+const B=await open({limitMin:10}),send=B.send;try{const {targetId}=await send('Target.createTarget',{url:'about:blank'}),{sessionId:S}=await send('Target.attachToTarget',{targetId,flatten:true});await send('Page.enable',{},S);await send('Runtime.enable',{},S);
+const js=async e=>{const r=await send('Runtime.evaluate',{expression:`(async()=>{${e}})()`,awaitPromise:true,returnByValue:true},S);if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value};
+for(const W of [1000,320]){await send('Emulation.setDeviceMetricsOverride',{width:W,height:900,deviceScaleFactor:1,mobile:W<600},S);await send('Page.navigate',{url:`http://127.0.0.1:${srv.address().port}/showcase.html?w=${W}#${tab}`},S);
+for(let i=0;i<60;i++){await sleep(300);if(await js('return document.readyState==="complete"&&!!document.querySelector(".panel.on article .xs-app")').catch(()=>0))break}await sleep(1200);
+const n=await js('return document.querySelectorAll(".panel.on article .xs").length');
+for(let k=0;k<n;k++){const r=await js(`const box=document.querySelectorAll('.panel.on article .xs')[${k}],nm=box.closest('article').querySelector('h4').textContent;if(${JSON.stringify(only)}&&!nm.includes(${JSON.stringify(only)}))return null;
+const it=TABS.find(t=>t.id==='${tab}').sections.flatMap(s=>s.items).filter(i=>i.xs)[${k}],mv=it.xs.steps.findIndex(s=>s.id==='move');if(mv<0)return {nm,none:1};box.scrollIntoView({block:'start',behavior:'instant'});
+const d=[];let go=true,p=0,ch=0;const ob=new MutationObserver(l=>ch+=l.length);ob.observe(box.querySelector('.xs-app'),{subtree:true,attributes:true});requestAnimationFrame(function f(t){if(p)d.push(t-p);p=t;if(go)requestAnimationFrame(f)});
+box.querySelectorAll('.xs-steps button')[mv].click();await new Promise(r=>setTimeout(r,2500));go=false;ob.disconnect();const w=d.slice(3).sort((a,b)=>a-b),q=x=>w[Math.min(w.length-1,Math.floor(w.length*x))];return {nm,n:w.length,mid:q(.5),p95:q(.95),max:w.at(-1),first:Math.max(...d.slice(0,3)),ch}`);
+if(!r)continue;if(r.none){console.log('－ 動きの段階なし '+r.nm);continue}console.log(`${r.mid<=20&&r.p95<=34?'✓':'△'} ${W}：まん中 ${r.mid.toFixed(1)}ms・遅い5% ${r.p95.toFixed(1)}ms・最大 ${r.max.toFixed(1)}ms・押した直後 ${r.first.toFixed(1)}ms（${r.n}コマ、書きかえ${r.ch}回${r.ch<5?'＝動いていない':''}） ${r.nm}`)}}
+}catch(e){console.error(String(e))}finally{srv.close();await B.close();process.exit(0)}})();
