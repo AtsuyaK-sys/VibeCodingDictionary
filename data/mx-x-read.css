@@ -411,7 +411,7 @@
 .mx-x-read-shio .mizu{ position:absolute; left:9px; top:0; width:100%; pointer-events:none; display:none; }
 .mx-x-read-shio .mizu b{ display:block; }
 .mx-x-read-shio .sita{ display:flex; align-items:center; gap:12px; margin-top:6px; }
-.mx-x-read-shio .sita button{ min-height:44px; padding:2px 16px; cursor:pointer; white-space:nowrap; }
+.mx-x-read-shio .sita button{ scroll-margin-bottom:132px; min-height:44px; padding:2px 16px; cursor:pointer; white-space:nowrap; }
 .mx-x-read-shio.has-type .chui{ font-weight:700; }
 .mx-x-read-shio .err{ flex:none; }
 .mx-x-read-shio .err span{ display:inline-block; white-space:nowrap; }
