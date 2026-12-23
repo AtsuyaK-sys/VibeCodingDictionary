@@ -4,6 +4,5 @@
 .mx-d-particle-cap.sh{ text-shadow:0 1px 3px rgba(0,0,0,.75), 0 0 14px rgba(0,0,0,.55); }
 .mx-d-particle-cap.lab{ left:auto; right:64px; top:16px; padding:6px 12px; background:#f6f1e7; box-shadow:0 1px 3px rgba(60,40,20,.35); font-size:13px; }
 @media (max-width:640px){ .mx-d-particle-cap.lab{ left:50%; right:auto; top:auto; bottom:10px; transform:translateX(-50%); width:max-content; max-width:calc(100% - 20px); padding:5px 10px; font-size:12px; } }
-.mx-d-particle-cap.in{ text-shadow:0 0 5px rgba(255,236,240,.95), 0 0 12px rgba(255,236,240,.9), 0 0 2px rgba(255,236,240,.9); }
 .mx-d-particle-cap.labl{ padding:6px 12px; background:#f6f1e7; box-shadow:0 1px 3px rgba(40,15,5,.4); font-size:13px; }
 @media (max-width:640px){ .mx-d-particle-cap.labl{ padding:4px 9px; font-size:12px; } }
