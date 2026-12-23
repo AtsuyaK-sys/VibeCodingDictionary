@@ -1,1 +1,1 @@
-me.adv(1); return JSON.stringify(F?F.info:0)+' '+(F?F.count+'v '+F.tris+'t':'');
+me.adv(7.6); return JSON.stringify(F?F.info:0)+' '+(F?F.count+'v '+F.tris+'t':'')

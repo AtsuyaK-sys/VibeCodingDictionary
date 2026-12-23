@@ -1,10 +1,10 @@
 /* ---------- 9. 香水びん（厚いガラスと、遅れてゆれる液） ---------- 単位は cm */
 items.push({ name:'香水びん：びんが止まっても、中の液はまだゆれる', en:'Glass and Amber', h:480, wide:true, tags:['3D', '商品', 'ガラス', '揺れて止まる'],
   desc:'香水びんが90度ずつ回って止まります。<b>硬いびんはきゅっと止まるのに、中の液だけが行き過ぎて、何度かゆれてから水平にもどる</b>ので、ガラスの重さと液のやわらかさが分かります。厚いガラスのふちが黒い線で引きしまるのは、画面の外の左右に置いた黒い板が曲がって見えているためです。びん・グラス・水ものの商品に。',
-  recipe:[['回り方', '3.6秒ごとに90度。1.4秒のうち、はじめの7割で速くなり、残り3割で止まる'], ['液のゆれ', 'ばね：1往復 約0.8秒、1秒あまりでゆれが半分になる。かたむきは最大で約26度'], ['ガラス', '屈折率1.5。外は5.2×7.5×2.6cm、角の丸み0.34cm。中の部屋との間に、横0.7cm・底1.6cmの厚み'], ['液', '屈折率1.36。長く通るほど濃くなる琥珀色（赤 .10・緑 .52・青 1.75 の割合で光が減る）。濃さに上限をつけ、正面と横の色の差を小さくする'], ['計算', '画素ごとに、光が曲がる・はね返る道を最大9回たどる。ふちをなめらかにするため3か所の平均'], ['灯り', '後ろの大きな白い面。左右に黒い板。手前に細長い白い灯り2本'], ['ふた', '黒い漆のようなつや（clearcoat 1・粗さ .03）と、きざみの入った真ちゅうの輪'], ['カメラ', '画角19度、距離38cm。動かさない'], ['1周', '14.4秒（90度 × 4回）']],
+  recipe:[['回り方', '3.6秒ごとに90度。1.4秒のうち、はじめの7割で速くなり、残り3割で止まる'], ['液のゆれ', 'ばね：1往復 約0.8秒、約1.7秒でゆれが半分になる。かたむきは最大で約28度'], ['ガラス', '屈折率1.5。外は5.2×7.5×2.6cm、角の丸み0.34cm。中の部屋との間に、横0.7cm・底1.6cmの厚み'], ['液', '屈折率1.36。長く通るほど濃くなる琥珀色（赤 .10・緑 .52・青 1.75 の割合で光が減る）。濃さに上限をつけ、正面と横の色の差を小さくする'], ['計算', '画素ごとに、光が曲がる・はね返る道を最大9回たどる。ふちをなめらかにするため3か所の平均'], ['灯り', '後ろの大きな白い面。左右に黒い板。手前に細長い白い灯り2本'], ['ふた', '黒い漆のようなつや（clearcoat 1・粗さ .03）と、きざみの入った真ちゅうの輪'], ['カメラ', '画角19度、距離38cm。動かさない'], ['1周', '14.4秒（90度 × 4回）']],
   reduce:'びんが止まった直後の、液がかたむいた1枚で止めます。',
   prompt:`three.js で、架空の香水びんが少しずつ回る場面を作ってください。文字・ブランド名・ロゴは入れません。
-・決めの1枚：明るい灰白の背景。まん中が明るく、ふちへ向かって灰色に落ちる。白い床に、厚いガラスの四角いびんを1つ。中に琥珀色の液が6割。ガラスのふちには黒い線、床には琥珀色のすけた影が手前へのびる。
+・決めの1枚：明るい灰白の背景。まん中が明るく、ふちへ向かって灰色に落ちる。白い床に、厚いガラスの四角いびんを1つ。中に琥珀色の液が6割。ガラスのふちには黒い線、床には琥珀色のすけた影が手前へのびる（びんが横を向いた時は、びんと同じだけ細くなる）。
 ・形：外は 5.2×7.5×2.6cm の角を丸めた四角。中に、角の大きく丸い四角の部屋（3.8×5.2×1.5cm）を作り、底を1.6cmと厚くする。まん中に細い管。首にきざみ入りの真ちゅうの輪、その上に角の丸い黒いふた。
 ・ガラスの描き方：transmission は使わず、シェーダーで光の道を計算する。表面で曲がる（屈折率1.5）→ 中の部屋に当たったら、液（1.36）か空気かで曲がり方を変える → 液の表面でも曲がる → 外へ出た向きに「後ろの白い面・左右の黒い板・床」のどれがあるかで色を決める。曲がりきれない時ははね返す。液の中を長く通るほど、青と緑を減らす。ただし濃さに上限をつけ、薄い正面と厚い横とで、色が変わりすぎないようにする。
 ・灯り：主役の後ろに大きな白い面。その左右、画面に入らない所に黒い板を立てる（ガラスのふちが黒く引きしまる）。手前の左右に細長い白い灯りを置き、ふたと面に縦の光の線を出す。灯りは近い距離（14cm）にあるものとして計算し、びんが回ると、光の帯が面の上を横へすべるようにする。
@@ -14,7 +14,7 @@ items.push({ name:'香水びん：びんが止まっても、中の液はまだ�
 ・動きを減らす設定：びんが止まった直後の、液がかたむいた1枚で止める。`,
   code:`// 液の表面：回る勢いの変わり方（加速）に押される、ばね
 const push = (spin - lastSpin) / dt;
-tiltSpeed += (-62 * tilt - 1.2 * tiltSpeed + 2.5 * push) * dt;
+tiltSpeed += (-62 * tilt - .8 * tiltSpeed + 3.1 * push) * dt;
 tilt += tiltSpeed * dt;                    // びんが止まっても、まだ動く
 // GLSL：ガラスの表面で曲げ、曲がりきれなければはね返す
 vec3 r = refract(dir, normal, 1.5);         // ガラス → 空気
@@ -35,7 +35,7 @@ light *= exp(-vec3(.10, .52, 1.75) * depth);`,
       vec3 floorC(vec2 p){ float k = smoothstep(5., -14., p.y); vec3 c = mix(vec3(.52, .555, .555), wallC(vec2(p.x, 0.)), k * .92 + .04); c *= 1. - .22 * smoothstep(6., 20., abs(p.x)) * (1. - k);
         vec2 b = rot(p); float w = bx2(b, vec2(2.6, 1.3), .35); c *= 1. - .62 * exp(-max(w, 0.) * 1.6);
         // びんを通ってきた光：手前へのびる影と、液の色の明るい筋
-        float hw = 2.6 * abs(uR.x) + 1.3 * abs(uR.y), z = p.y, f = smoothstep(.3, 1.6, z) * smoothstep(9.5, 2.5, z), x = p.x / (hw * (1. + z * .045)); float in1 = smoothstep(1.12, .92, abs(x)); vec3 am = vec3(1.02, .60, .20); float wob = n2(vec2(p.x * 1.3 + uN.x * 9., z * .35 - uN.z * 5. + uT * .15)); float ca = smoothstep(.0, 1., n2(vec2(p.x * 1.1 + wob * .7 + uN.x * 7., z * .22 + wob * .6 + uN.z * 4. + uT * .12))); vec3 t = am * (1.10 + .42 * ca * smoothstep(1., .45, abs(x))); t = mix(t, vec3(.22), smoothstep(.72, .95, abs(x)) * .75); c = mix(c, c * t, in1 * f * .9); return c; }`;
+        float hw = 2.85 * abs(uR.x) + .35 * abs(uR.y), z = p.y, f = smoothstep(.3, 1.6, z) * smoothstep(9.5, 2.5, z), x = p.x / (hw * (1. + z * .045)); float in1 = smoothstep(1.12, .92, abs(x)); vec3 am = vec3(1.02, .60, .20); float wob = n2(vec2(p.x * 1.3 + uN.x * 9., z * .35 - uN.z * 5. + uT * .15)); float ca = smoothstep(.0, 1., n2(vec2(p.x * 1.1 + wob * .7 + uN.x * 7., z * .22 + wob * .6 + uN.z * 4. + uT * .12))); vec3 t = am * (1.10 + .42 * ca * smoothstep(1., .45, abs(x))); t = mix(t, vec3(.22), smoothstep(.72, .95, abs(x)) * .75); c = mix(c, c * t, in1 * f * .9); return c; }`;
     { const VS = 'varying vec3 p; void main(){ vec4 q = modelMatrix * vec4(position, 1.); p = q.xyz; gl_Position = projectionMatrix * viewMatrix * q; }'; const w = new T.Mesh(new T.PlaneGeometry(120, 80), new T.ShaderMaterial({ uniforms:U, vertexShader:VS, fragmentShader:WORLD + 'varying vec3 p; void main(){ gl_FragColor = vec4(wallC(p.xy), 1.); }' })); w.position.set(0, 20, -14); const f = new T.Mesh(new T.PlaneGeometry(120, 60), new T.ShaderMaterial({ uniforms:U, vertexShader:VS, fragmentShader:WORLD + 'varying vec3 p; void main(){ gl_FragColor = vec4(floorC(p.xz), 1.); }' })); f.rotation.x = -PI / 2; f.position.z = 16; R.W.add(w, f); }
     /* --- ガラス：外の形は本物の面。中は、光の道を1本ずつたどって色を決める --- */
     const BW = 2.6, BH = 3.75, BD = 1.3, BR = .34, turn = R.group(), glass = new T.ShaderMaterial({ uniforms:U, vertexShader:'varying vec3 p, n, c; void main(){ p = position; n = normal; c = (inverse(modelMatrix) * vec4(cameraPosition, 1.)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader:WORLD + `varying vec3 p, n, c;
@@ -73,7 +73,7 @@ light *= exp(-vec3(.10, .52, 1.75) * depth);`,
     /* --- 動き --- 90度ずつ回して止める。液は、回りはじめと止まる時に押され、ばねのようにゆれてから水平にもどる */
     const LOOP = 14.4, ST = LOOP / 4, say = caption(S, '#1d2324'), v3 = new T.Vector3(); let u = 0, tx = 0, tz = 0, vx = 0, vz = 0, w0 = 0, rp = 0, w = 0; const ang = (t) => { const i = floor(t / ST), f = t - i * ST; return (i + go(inv(.3, 1.7, f))) * PI / 2 - .32; }, go = (t) => t < .7 ? t * t / .7 : 1 - (1 - t) * (1 - t) / .3; // ゆっくり動きだし、きゅっと止まる（その分、液が大きくゆれる）
     S.sim = (dt) => { if (!dt) return; const a = ang(u); u += dt; w = (ang(u) - a) / dt; if (u >= LOOP) u -= LOOP; const ac = clamp((w - w0) / dt, -7, 7); w0 = w; 
-      vx += (-tx * 62 - vx * 1.2 + ac * 2.5) * dt; vz += (-tz * 62 - vz * 1.2 + ac * .7) * dt; tx = clamp(tx + vx * dt, -.47, .47); tz = clamp(tz + vz * dt, -.3, .3); rp = damp(rp, clamp(hypot(vx, vz) * .5), 2.4, dt); };
+      vx += (-tx * 62 - vx * .8 + ac * 3.1) * dt; vz += (-tz * 62 - vz * .8 + ac * .7) * dt; tx = clamp(tx + vx * dt, -.54, .54); tz = clamp(tz + vz * dt, -.3, .3); rp = damp(rp, clamp(hypot(vx, vz) * .5), 2.4, dt); };
     S.frame = (dt) => { const a = ang(u); turn.rotation.y = a; U.uR.value.set(cos(a), sin(a)); const wx = tx, wz = tz; { const c = cos(a), s = sin(a); v3.set(c * wx - s * wz, 1, s * wx + c * wz); U.uN.value.copy(v3).normalize(); } U.uT.value = S.t; U.uRp.value = rp;
       R.render(dt);
       const tl = hypot(tx, tz); say(abs(w) > .12 ? 'びんが回る。ふちの黒い線が動く' : tl > .05 || hypot(vx, vz) > .4 ? '止まっても、液はまだゆれる' : u > .5 ? '液が、水平にもどる' : '厚いガラスと、琥珀色の液'); };
