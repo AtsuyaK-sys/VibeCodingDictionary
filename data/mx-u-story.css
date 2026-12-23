@@ -88,7 +88,7 @@
 .mx-u-story-sen{ color:#1d4fbf; background:#f7f2e4; }
 .mx-u-story-sen .ln{ position:absolute; right:5cqw; top:11cqh; height:70cqh; font-family:"UD Digi Kyokasho N","UD Digi Kyokasho N-R","UD デジタル 教科書体 N-R","Klee One","Klee","YuKyokasho","Yu Kyokasho",serif; }
 .mx-u-story-sen .ln p{ position:absolute; right:0; top:0; writing-mode:vertical-rl; font-size:27px; line-height:1.75; letter-spacing:.14em; white-space:nowrap; }
-.mx-u-story-sen .mx-u-story-r{ position:absolute; left:5cqw; right:5cqw; width:auto; bottom:14px; --tk:rgba(29,79,191,.25); --th:#e23c26; }
+.mx-u-story-sen .mx-u-story-r{ --tk:inherit; position:absolute; left:5cqw; right:5cqw; width:auto; bottom:14px; --th:#e23c26; }
 .mx-u-story-sen .mx-u-story-r::-webkit-slider-thumb{ width:19px; height:23px; margin-top:-10px; border-radius:1px; border:2px solid #fffdf6; outline:1px solid rgba(90,30,10,.4); }
 .mx-u-story-sen .mx-u-story-r::-moz-range-thumb{ width:17px; height:21px; border-radius:1px; border:2px solid #fffdf6; outline:1px solid rgba(90,30,10,.4); }
 @media (max-width:640px){
