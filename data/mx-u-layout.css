@@ -205,6 +205,8 @@
 }
 .mx-u-layout-river .two u{ display:inline-block; text-decoration:none; }
 @media (max-width:300px){ .mx-u-layout-river .two i{ line-height:1.35; } .mx-u-layout-river .seg{ top:100px; } .mx-u-layout-river li em{ font-size:12px; } }
+/* 名前のふち：動く途中で川に重なっても読める */
+.mx-u-layout-river li b{ -webkit-text-stroke:5px #d3ceeb; paint-order:stroke fill; }
 
 /* 記録表と手紙 */
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-layout-table){ --stage-h:720px !important; } }
