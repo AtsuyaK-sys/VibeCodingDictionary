@@ -30,17 +30,17 @@ const gyozaHTML = `
   <section class="naka" data-box aria-label="いまの手順" tabindex="-1">
     <div class="p p0"><h5>皮をひらいて、<br>包んで、返す。</h5><p>人数を選ぶと、皿の上の数と、材料の量がそろって変わります。</p></div>
     <div class="p p1"><h5>量る</h5><ul>${ZAI.map(([n], i) => `<li><label><input type="checkbox" value="${i}"><span>${n}</span><output></output></label></li>`).join('')}</ul></div>
-    <div class="p p2"><h5>練る</h5><p>キャベツと青ねぎを、細かくきざむ。</p><p>肉に、しょうゆとごま油を入れ、先に肉だけを練る。白っぽく、ねばりが出たら、野菜を合わせる。</p></div>
-    <div class="p p3"><h5>包む</h5><div class="hida" data-pic="ひだの寄せ方"></div><p>具を<output class="wake">24</output>等分して、皮にのせる。ふちに水をぬって半分に折り、手前の皮だけを、端から6つ、ひだに寄せる。</p><button type="button" class="mou">もう一度、寄せて見る</button></div>
+    <div class="p p2"><h5>練る</h5><p>キャベツと青ねぎを、細かくきざむ。</p><p>肉に、しょうゆとごま油を入れ、先に肉だけを練る。白っぽく、ねばりが出たら、野菜を合わせる。</p><p>生の肉をさわった手は、すぐに洗う。</p></div>
+    <div class="p p3"><h5>包む</h5><button type="button" class="mou"><span class="hida" data-pic="ひだ"></span><span>もう一度、寄せて見る</span></button><p>具を<output class="wake">24</output>等分して、皮にのせる。ふちに水をぬって半分に折り、手前の皮だけを、端から6つ、ひだに寄せる。</p></div>
     <div class="p p4"><h5>焼く</h5><p>小さじ1の油をひいて並べ、中火で2分。底に焼き色がつくまで、動かさない。</p></div>
     <div class="p p5"><h5>蒸す</h5><p>水<output class="mizu">60ml</output>を回し入れ、すぐふたをして5分。</p></div>
-    <div class="p p6"><h5>返す</h5><p>ふたを取って、水気をとばす。皿をかぶせ、フライパンごと返す。</p><p>1個を割る。中まで色が変わり、肉汁が透きとおっていれば、火が通っている。</p></div>
+    <div class="p p6"><h5>返す</h5><p>ふたを取って、水気をとばす。皿をかぶせ、フライパンごと返す。</p><p>1個を割り、まん中の色が変わっていれば、できあがり。赤ければフライパンに戻し、水を足し、ふたをして、さらに蒸す。</p></div>
     <div class="p p7"><h5>めしあがれ</h5><p><output class="dekita"></output></p></div>
     <div class="toki" hidden><output class="ji" role="timer">5:00</output><button type="button" class="hakaru">5分を、はかる</button></div>
-    <p class="err" hidden role="alert"></p>
-    <button type="button" class="tsugi">量った。練る</button>
+    <div class="shita"><p class="err" hidden role="alert"></p>
+    <button type="button" class="tsugi">量った。練る</button></div>
   </section>
-  <footer><p data-box>1人6個で計算。フライパンは直径26cm。</p><p data-box>手順の動詞を押すと、前へも先へも行けます。</p></footer>`;
+  <footer><p data-box>1人6個で計算。フライパンは直径26cm。小麦・豚肉・大豆・ごまを使います。</p><p data-box>手順の動詞を押すと、前へも先へも行けます。</p></footer>`;
 
 /* ぎょうざ1個の形。r = 皮の半径。e = 1（平らな皮）→ -1（半分に折った）、c = 0〜1（左の端からひだで閉じた割合） */
 const HIDA = 6;
@@ -61,14 +61,16 @@ const GR = (u, r) => `<linearGradient id="${u}-k" gradientUnits="userSpaceOnUse"
 function gyoza(S){
   font('Shippori+Mincho+B1:wght@800');
   const { $, $$, w, nar, data } = S, D = Object.assign(data, { n:data.n || 4, p:data.p ?? 0, ok:data.ok || {}, go:data.go || {} });
-  const u = ids(S, 'g'), R = nar ? w / 2 - 4 : min(w * .47, 460), cx = w / 2, sara = $('.sara'), e = $('.e');
-  const rJ = nar ? R - 24 : R * .91, r1 = R * (nar ? .335 : .545), r2 = R * (nar ? .665 : .83), rad = (r2 - r1) / 2;   // 動詞の輪、ぎょうざの輪の内と外
-  S.root.style.setProperty('--R', R + 'px'); S.root.style.setProperty('--rn', r1 + 'px');
+  const u = ids(S, 'g'), sara = $('.sara'), e = $('.e'), obi = parseFloat(getComputedStyle(S.root).getPropertyValue('--xs-top')) || 0;
+  const R = nar ? w / 2 - 4 : clamp((innerHeight - obi - 16) / 2, 236, min(w * .47, 460)), z = R / 250;   // 皿は、窓の高さから上の帯を引いた所に、ちょうど収まる大きさ
+  const rJ = nar ? R - 24 : R * .9, r1 = R * (nar ? .335 : .59), r2 = R * (nar ? .665 : .815), rad = (r2 - r1) / 2;   // 動詞の輪、ぎょうざの輪の内と外
+  let T = 8; while (T < 90 && Math.hypot(w / 2 - 340, T + R - 104) < R + 6) T++;   // 皿の上の端。左上の題にぶつからない所まで下げる
+  Object.entries({ R:R + 'px', rn:r1 + 'px', T:T + 'px', z:min(z, 1.5), zs:min(z, 1.2) }).forEach(([k, v]) => S.root.style.setProperty('--' + k, v));
   $$('.jun li').forEach((li, i) => { const a = i / 6 * PI * 2; li.style.left = R + sin(a) * rJ + 'px'; li.style.top = R - cos(a) * rJ + 'px'; });
   const ark = (r, a, b) => `M${P(cos(a * PI / 180) * r, sin(a * PI / 180) * r)}A${r} ${r} 0 0 1 ${P(cos(b * PI / 180) * r, sin(b * PI / 180) * r)}`;   // ふたの、つや
   /* 絵：皿と、ぎょうざ */
   e.innerHTML = `<svg viewBox="${-R} ${-R} ${R * 2} ${R * 2}" role="img"><defs><radialGradient id="${u}-s"><stop offset=".5" stop-color="#5a2b16"/><stop offset=".84" stop-color="#4a2212"/><stop offset=".85" stop-color="#6b3820"/><stop offset=".97" stop-color="#572a17"/><stop offset="1" stop-color="#3b190c"/></radialGradient>${GR(u, rad * 1.02)}</defs>
-    <circle r="${R}" fill="url(#${u}-s)"/><circle class="hachi" r="${r1 - (nar ? 3 : 8)}"/><path class="fuchi"/><g class="wa"></g><g class="futa"><circle r="${r2 + (nar ? 1 : 12)}"/><path d="${ark(r2 - (nar ? 2 : 4), 200, 250)}${ark(r2 - (nar ? 2 : 4), 256, 262)}${ark(r2 - (nar ? 2 : 4), 20, 62)}"/></g></svg>`;
+    <circle r="${R}" fill="url(#${u}-s)"/><circle class="hachi" r="${r1 - (nar ? 3 : 4)}"/><path class="fuchi"/><g class="wa"></g><g class="futa"><circle r="${r2 + (nar ? 1 : 4)}"/><path d="${ark(r2 - (nar ? 2 : 4), 200, 250)}${ark(r2 - (nar ? 2 : 4), 256, 262)}${ark(r2 - (nar ? 2 : 4), 20, 62)}"/></g></svg>`;
   const wa = e.querySelector('.wa'), big = $('.hida'); let G = [], st = { f:0, an:0, c:0, y:0, k:0 };
   const rn = rng(5), mk = (r, d) => `<path class="k1"/><g class="an"><ellipse/>${Array.from({ length:d }, (_, i) => `<circle class="${i % 3 ? 'ne' : 'nk'}"/>`).join('')}</g><path class="k2" fill="url(#${u}-${d > 20 ? 'K' : 'k'})"/><path class="k3"/><path class="k4"/><g class="k5"><path fill="url(#${u}-y)" d="${yaki(r)}"/>${Array.from({ length:nar ? 0 : 5 }, () => { const a = rn() * 1.3 - .65; return `<ellipse cx="${(a * r).toFixed(1)}" cy="${(-r * (.12 + rn() * .34 * (1 - a * a))).toFixed(1)}" rx="${(r * (.12 + rn() * .16)).toFixed(1)}" ry="${(r * .06).toFixed(1)}"/>`; }).join('')}</g>`;
   function draw1(g, r, f, an, c, y){   // f 折った割合、an 具、c ひだ、y 返した割合
@@ -83,7 +85,7 @@ function gyoza(S){
   }
   const one = (k, i, N, span) => clamp((k * (N + span) - i) / span);   // 12時から時計回りに、順番に進む
   function paintAll(){ const N = G.length; G.forEach((g, i) => draw1(g, G.r, one(st.f, i, N, 5), one(st.an, i, N, 5), one(st.c, i, N, 7), one(st.y, i, N, 5))); }
-  const bw = nar ? min(w - 60, 230) : 250, br = bw / 2.12; big.style.width = bw + 'px'; big.innerHTML = `<svg viewBox="${-bw / 2} ${-br * .86} ${bw} ${br * 1.32}" width="${bw}" height="${br * 1.32}" role="img" aria-label="半分に折った皮の、手前だけを、左の端から6つのひだに寄せて閉じる図"><defs>${GR(u, br).replace('-k"', '-K"').replace('-y"', '-Y"')}</defs><g>${mk(br, 30)}</g></svg>`;
+  const bw = nar ? 170 : 128 * min(z, 1.5), br = bw / 2.12; big.style.width = bw + 'px'; big.innerHTML = `<svg viewBox="${-bw / 2} ${-br * .86} ${bw} ${br * 1.32}" width="${bw}" height="${br * 1.32}" role="img" aria-label="半分に折った皮の、手前だけを、左の端から6つのひだに寄せて閉じる図"><defs>${GR(u, br).replace('-k"', '-K"').replace('-y"', '-Y"')}</defs><g>${mk(br, 30)}</g></svg>`;
   const B = wire(big.querySelector('g'), true); let bc = 1; const drawBig = () => draw1(B, br, 1, 1, bc, 0);
   /* 手順ごとの、皿の上の姿 */
   const LOOK = { 0:[1, 1, 1, 1], 1:[0, 0, 0, 0], 2:[0, 1, 0, 0], 3:[1, 1, 1, 0], 4:[1, 1, 1, 0], 5:[1, 1, 1, 0], 6:[1, 1, 1, 1], 7:[1, 1, 1, 1] }; let stop = null, stop2 = null;
@@ -112,7 +114,7 @@ function gyoza(S){
   }
   tm = setInterval(() => { if (D.tm) tick(); }, 250); S.offs.push(() => { clearInterval(tm); if (au) au.close(); });
 
-  const er = $('.err'), note = (t) => { er.hidden = !t; er.textContent = t; };
+  const er = $('.err'), note = (t) => { er.hidden = !t; er.textContent = t; if (t && nar) scrollBy({ top:max(0, $('.naka').getBoundingClientRect().bottom - innerHeight + 4), behavior:MX.still() ? 'auto' : 'smooth' }); };   // スマホでは、手順の文と知らせの両方が見える所まで送る
   function paint(){
     const N = D.n * 6, p = D.p; $('.ko output').textContent = $('.wake').textContent = N; $('.mizu').textContent = MIZU(D.n);
     $$('.nin input').forEach((x) => { x.checked = +x.value === D.n; });
@@ -126,8 +128,10 @@ function gyoza(S){
   }
   function go(p, by){
     D.p = p; if (p === 7) D.tm = null; D.warn = 0; note(''); paint(); look(p, true); if (p === 3) fold(); else { bc = 1; }
-    if (by){ S.say(p && p < 7 ? `手順${p}、${VERB[p - 1]}` : 'できあがり'); $('.naka').focus({ preventScroll:true }); if (nar){ const t = sara.getBoundingClientRect().top; scrollBy({ top:t - 120, behavior:MX.still() ? 'auto' : 'smooth' }); } }
+    if (by){ S.say(p && p < 7 ? `手順${p}、${VERB[p - 1]}` : 'できあがり'); $('.naka').focus({ preventScroll:true }); miseru2(); }
   }
+  // 皿の全体と、次に押すボタンが、いつも窓の中にあるようにする
+  function miseru2(){ const b = sara.getBoundingClientRect(), t = parseFloat(getComputedStyle(S.root).getPropertyValue('--xs-top')) || 0; if (nar || b.top < t || b.bottom > innerHeight) scrollBy({ top:b.top - t - (nar ? 2 : 8), behavior:MX.still() ? 'auto' : 'smooth' }); }
   S.on('.nin input', 'change', (ev) => { D.n = +ev.target.value; paint(); lay(); S.say(`${D.n}人、${D.n * 6}個`); });
   S.on('.p1 input', 'change', (ev) => { D.ok[+ev.target.value] = ev.target.checked; if (ZAI.every((_, i) => D.ok[i])) note(''); });
   S.on('.jun button', 'click', (ev) => go(+ev.currentTarget.value, true));
@@ -135,8 +139,8 @@ function gyoza(S){
   S.on('.hakaru', 'click', () => { if (D.tm){ D.tm = null; } else { try{ au = au || new (window.AudioContext || window.webkitAudioContext)(); au.resume(); }catch(x){} D.tm = { p:D.p, end:Date.now() + HUN[D.p] * 1000 }; } tick(); });
   // 仕上げの段階で足す：量り忘れと、火の通りだけは、1回だけ止めて知らせる。2回目に押せば進める
   function lack(){
-    if (D.p === 1){ const L = ZAI.filter((_, i) => !D.ok[i]).map((z) => z[0]); return L.length ? `印のない物が、${L.length}つあります。${L.slice(0, 2).join('、')}${L.length > 2 ? 'など' : ''}。量ってあれば、もう一度押すと進みます。` : ''; }
-    if (D.p === 5 && !D.go[5]) return `まだ5分たっていません。中の肉が、生のことがあります。時計なしで5分蒸したなら、もう一度押すと進みます。`;
+    if (D.p === 1){ const L = ZAI.filter((_, i) => !D.ok[i]).map((z) => z[0]); return L.length ? `${L[0]}${L.length > 1 ? `など、${L.length}つ` : ''}に印がありません。もう一度押すと、進みます。` : ''; }
+    if (D.p === 5 && !D.go[5]) return 'まだ5分たっていません。中の肉が、生のことがあります。もう一度押すと、進みます。';
     return '';
   }
   S.on('.tsugi', 'click', () => {
@@ -154,25 +158,25 @@ function gyoza(S){
 const G1 = [
   ['題と人数', '左上に「[[ぎょうざ]]」。右上に「何人で食べる」1人〜4人（最初は4人）と、個数「24個」。1人6個'],
   ['材料（1人分）', '[[皮6枚、豚ひき肉50g、キャベツ50g、青ねぎ10g、しょうゆ小さじ3/4（4人で大さじ1）、ごま油小さじ1/4]]'],
-  ['まん中の文', ['表紙　「皮をひらいて、包んで、返す。」「人数を選ぶと、皿の上の数と、材料の量がそろって変わります。」', '1 量る　材料6つを、□と量の表で', '2 練る　キャベツと青ねぎを、細かくきざむ。肉に、しょうゆとごま油を入れ、先に肉だけを練る。白っぽく、ねばりが出たら、野菜を合わせる。', '3 包む　具を個数で等分して、皮にのせる。ふちに水をぬって半分に折り、手前の皮だけを、端から6つ、ひだに寄せる。', '4 焼く　小さじ1の油をひいて並べ、中火で2分。底に焼き色がつくまで、動かさない。', '5 蒸す　水60ml（1人分10mlに20mlを足す）を回し入れ、すぐふたをして5分。', '6 返す　ふたを取って、水気をとばす。皿をかぶせ、フライパンごと返す。1個を割る。中まで色が変わり、肉汁が透きとおっていれば、火が通っている。', '最後　「めしあがれ」「4人で、24個。熱いうちに。」']],
+  ['まん中の文', ['表紙　「皮をひらいて、包んで、返す。」「人数を選ぶと、皿の上の数と、材料の量がそろって変わります。」', '1 量る　材料6つを、□と量の表で', '2 練る　キャベツと青ねぎを、細かくきざむ。肉に、しょうゆとごま油を入れ、先に肉だけを練る。白っぽく、ねばりが出たら、野菜を合わせる。生の肉をさわった手は、すぐに洗う。', '3 包む　具を個数で等分して、皮にのせる。ふちに水をぬって半分に折り、手前の皮だけを、端から6つ、ひだに寄せる。', '4 焼く　小さじ1の油をひいて並べ、中火で2分。底に焼き色がつくまで、動かさない。', '5 蒸す　水60ml（1人分10mlに20mlを足す）を回し入れ、すぐふたをして5分。', '6 返す　ふたを取って、水気をとばす。皿をかぶせ、フライパンごと返す。1個を割り、まん中の色が変わっていれば、できあがり。赤ければフライパンに戻し、水を足し、ふたをして、さらに蒸す。', '最後　「めしあがれ」「4人で、24個。熱いうちに。」']],
   ['ボタン', '量りはじめる／量った。練る／練れた。包む／包んだ。焼く／焼けた。蒸す／蒸せた。返す／火が通った／はじめから、もう一度'],
   ['時計', '焼く2分と蒸す5分は、残り時間と「5分を、はかる」。本物の秒で数え、終わったら音を3回'],
-  ['いちばん下', '「1人6個で計算。フライパンは直径26cm。」「手順の動詞を押すと、前へも先へも行けます。」'],
-  ['スマホ', '題・人数・皿・いまの手順の縦1列。皿のまん中には、個数だけを入れる'],
+  ['いちばん下', '左の端に「1人6個で計算。フライパンは直径26cm。小麦・豚肉・大豆・ごまを使います。」、右の端に「手順の動詞を押すと、前へも先へも行けます。」'],
+  ['スマホ', '題・人数・皿・いまの手順の縦1列。皿のまん中には、個数だけ。進むボタンは、窓の下に付いてくる'],
 ];
 const G2 = [
   ['題', '80px、行間1（スマホは幅の20%、58pxまで）'],
-  ['いまの手順の名前', '38px（スマホ31px）。表紙は42px、量るは27px'],
-  ['残り時間', '84px、数字の幅をそろえる'],
-  ['皿のふちの動詞', '23px（スマホ16px）。上に番号13px'],
+  ['まん中の文字（皿の直径が500pxの時）', '手順の名前30px、残り時間48px、説明14px。皿が大きければ、同じ割合で大きく（1.5倍まで、説明は1.2倍まで）。スマホは31px・64px・15px'],
+  ['皿のふちの動詞', '20px（スマホ16px）。上に番号13px'],
   ['個数', '54px（スマホ42pxまで）'],
 ];
 const G3 = [
-  ['地', '[[粉の色 #f3ecdd]]'], ['皿', '[[しょうゆの色 #4a2212]]。ふちの動詞は #fdf3df'], ['いまの手順・進むボタン', '[[ねぎの緑 #3f7a1f]] に白い字'], ['まん中の円', '白 #fffdf8、文字は #2e160b'],
+  ['地', '[[粉の色 #f3ecdd]]'], ['皿', '[[しょうゆの色 #4a2212]]。ふちの動詞は #fdf3df'], ['いまの手順・進むボタン', '[[ねぎの緑 #3f7a1f]] に白い字'], ['まん中の円', '白 #fffdf8、文字は #2e160b'], ['角', 'ボタンも人数も、角丸なし。いまの動詞の緑の札だけ、10pxの角丸'],
 ];
 const G4 = [
-  ['皿', '画面の幅いっぱい（最大で直径920px）の円。ふちが少し明るい #6b3820 の輪'],
-  ['ぎょうざ1個', 'へりを外、ひだを内に向けて、中心から放射に置く。皮は上から #fdf4dc・#f3dfb4・#d0a868、線は #6b3b1a'],
+  ['皿', '窓に収まる、いちばん大きな円（直径＝窓の高さ－上の帯－16px。最大920px、スマホは幅いっぱい）。ふちは少し明るい #6b3820'],
+  ['皿の中の場所', '皿の半径を1として、まん中の白い円は0.59まで、ぎょうざは0.59〜0.81、動詞は0.9（スマホは0.33、0.33〜0.67、ふちから24px内）'],
+  ['ぎょうざ1個', '長い方を皿の中心へ向け、輪の幅いっぱいの長さで、放射に置く。4人なら、となりと触れそうな近さ。皮は上から #fdf4dc・#f3dfb4・#d0a868、線は #6b3b1a'],
   ['手順ごとの姿', ['量る　丸く平らな皮', '練る　皮のまん中に、緑の粒がまざった具', '包む・焼く　半分に折り、ひだ6つ', '蒸す　半透明の白いふたと、白いつや', '表紙・返す・最後　裏返しで、焼き色 #c67c33・#a8591a・#70360b が上']],
 ];
 const G5 = [
@@ -182,15 +186,15 @@ const G5 = [
   ['皿のふちの時計', '太さ9px（スマホ5px）の #8fc24f の線が、12時から時計回りにのびる'],
 ];
 const G6 = [
-  ['量り忘れ', '「印のない物が、2つあります。青ねぎ、ごま油。量ってあれば、もう一度押すと進みます。」'],
-  ['蒸す時間の前', '「まだ5分たっていません。中の肉が、生のことがあります。時計なしで5分蒸したなら、もう一度押すと進みます。」'],
+  ['量り忘れ', '「青ねぎなど、2つに印がありません。もう一度押すと、進みます。」'],
+  ['蒸す時間の前', '「まだ5分たっていません。中の肉が、生のことがあります。もう一度押すと、進みます。」'],
   ['知らせの形', '進むボタンのすぐ上。白い地に #a3200d の枠と文字'],
 ];
 const GN = '[[円い大皿]]を、そのまま手順の時計に見立て、1周すると[[料理]]ができあがる画面にします。';
 IT.gyoza = XS.item({
   cls:'mx-x-read-gyoza', name:'ぎょうざの作り方：大皿が手順の時計になり、食べる数だけ、皿の上で包まれていく', en:'Gyoza Recipe Clock',
   head:['ぎょうざの作り方', '人数を決めて、量るから返すまで、1つずつ進める'],
-  kata:['[[できあがりをのせる円い物]]を、画面いっぱいの時計に見立て、ふちに[[手順の動詞]]を時計回りに置く。', 'まん中には、[[いまの手順]]だけを1つ出す。ほかの手順は、ふちの動詞だけにしておく。', '手順が進むと、輪に並んだ[[本当に使う数の物]]が、全部その[[手順の姿]]に変わる。', '[[人数]]を変えると、並ぶ数と[[材料の量]]が、いっしょに変わる。'],
+  kata:['[[できあがりをのせる円い物]]を、窓に収まるいちばん大きな円で描いて時計に見立て、ふちに[[手順の動詞]]を時計回りに置く。', 'まん中には、[[いまの手順]]だけを1つ出す。ほかの手順は、ふちの動詞だけにしておく。', '手順が進むと、輪に並んだ[[本当に使う数の物]]が、全部その[[手順の姿]]に変わる。', '[[人数]]を変えると、並ぶ数と[[材料の量]]が、いっしょに変わる。'],
   tags:['レシピ', '手順', '円', '明朝'],
   desc:'台所に置いて、見ながらぎょうざを作る画面です。大皿がそのまま時計になり、ふちの動詞を1周すると、できあがります。皿の上には、本当に食べる数だけのぎょうざが並びます。手順が進むと、皮に具がのり、ひだが寄り、焼き色が返ります。焼く2分と蒸す5分は、画面が本当に計ります。',
   html:gyozaHTML, build:gyoza,
@@ -200,8 +204,8 @@ IT.gyoza = XS.item({
       mine:'大皿＝できあがりをのせる円い物（植木鉢、フライパン、丸い机）。動詞＝その作業を5〜7語に分けた言葉。表の「材料」は、1人分の量に書きかえる（パンなら「粉100g、水65g」）。',
       uses:[['motion-math/basics', '単位円と sin・cos', '動詞6つを60度ずつ、ぎょうざ24個を15度ずつ、皿の中心から同じ距離に置きました。', '.jun'],
         ['html-css/position', 'relative ＋ absolute', '皿を基準にして、動詞・個数・まん中の文を重ねました。スマホでは、文だけを皿の下へ出します。', '.naka']] },
-    { id:'type', now:'題と動詞を、太い明朝に。残り時間は、はなれて読める84px。', facts:G2,
-      ask:'手が粉だらけでも、[[台の向こう]]から、いまの手順の名前と残り時間が読めるようにします。題・動詞・個数・残り時間は、[[のれんの字のように太い明朝]]（Shippori Mincho B1、太さ800）。材料と説明は、ゴシック体のまま15〜18pxです。大きい字と説明の差（ジャンプ率）をはっきり付け、量は右にそろえてください。',
+    { id:'type', now:'題と動詞を、太い明朝に。残り時間は、はなれても読める大きさに。', facts:G2,
+      ask:'手が粉だらけでも、[[台の向こう]]から、いまの手順の名前と残り時間が読めるようにします。題・動詞・個数・残り時間は、[[のれんの字のように太い明朝]]（Shippori Mincho B1、太さ800）。材料と説明は、ゴシック体のまま14〜17pxです。大きい字と説明の差（ジャンプ率）をはっきり付け、量は右にそろえてください。',
       mine:'台の向こう＝使う人が、画面からどれだけはなれているか。はなれるほど、いまの1語を大きくする。',
       uses:[['color-typography/typo', 'ジャンプ率', '題は、説明の5倍より大きい字です。まん中では、残り時間がいちばん大きくなります。', 'h3']] },
     { id:'color', now:'粉の色の台に、しょうゆ色の皿。緑は、いまの手順だけ。', facts:G3,
@@ -226,13 +230,13 @@ IT.gyoza = XS.item({
         ['accessibility/aria', 'role="status" と role="alert"', '止める知らせだけを alert に。時計の残りは、毎秒読み上げません。', '.err']] },
   ],
   fixes:[
-    ['左に料理の写真、右に材料と手順の番号つきの一覧、という、よくあるレシピのページになった。', '手順の一覧を作らないでください。[[大皿]]を画面いっぱいの円にして、動詞6つをふちに時計回りで置き、文は、いまの手順だけを円のまん中に出してください。'],
+    ['左に料理の写真、右に材料と手順の番号つきの一覧、という、よくあるレシピのページになった。', '手順の一覧を作らないでください。[[大皿]]を、窓に収まるいちばん大きな円にして、動詞6つをふちに時計回りで置き、文は、いまの手順だけを円のまん中に出してください。'],
     ['ぎょうざが飾りの絵になり、人数を変えても、数が変わらない。', '皿の上の[[ぎょうざ]]は、人数×6個を計算して並べてください。1人なら6個、4人なら24個です。1個の角度は、360度÷個数です。材料の量も、同じ人数から計算します。'],
   ],
-  recipe:[['個数の角度', '360度÷個数。4人なら15度おき'], ['輪の場所（皿の半径を1として）', 'ぎょうざは0.545〜0.83、動詞は0.91。スマホは0.335〜0.665'], ['包む', '具0.5秒 → 折る0.7秒 → ひだ1.9秒'], ['返す', '1.1秒。上下に回す'], ['色', '粉 #f3ecdd、しょうゆ #4a2212、ねぎ #3f7a1f'], ['蒸す水', '20ml＋1人10ml']],
+  recipe:[['個数の角度', '360度÷個数。4人なら15度おき'], ['輪の場所（皿の半径を1として）', 'ぎょうざは0.59〜0.81、動詞は0.9。スマホは0.335〜0.665'], ['包む', '具0.5秒 → 折る0.7秒 → ひだ1.9秒'], ['返す', '1.1秒。上下に回す'], ['色', '粉 #f3ecdd、しょうゆ #4a2212、ねぎ #3f7a1f'], ['蒸す水', '20ml＋1人10ml']],
   reduce:'ぎょうざは動かず、手順の姿にすぐ替わります。個数・量・時計・知らせは、同じように出ます。',
   prompt:`${GN}[[ぎょうざ]]を、台所で見ながら作るための画面です。HTML・CSS・JavaScript だけの1ページで、外部の画像は使いません。
-・組み方：ふちに動詞を6つ、12時から時計回りに置く。その内側の輪に、[[食べる数だけのぎょうざ]]を並べる。まん中の白い所には、いまの手順だけを1つ出す。
+・組み方：皿は、窓に収まるいちばん大きな円。ふちに動詞を6つ、12時から時計回りに置く。その内側の輪に、[[食べる数だけのぎょうざ]]を並べる。まん中の白い所には、いまの手順だけを1つ出す。
 ・つながり：人数を変えると、並ぶ数と材料の量がいっしょに変わる。手順が進むと、皿の上の全部が、その手順の姿になる。
 ・動き：手順を進めた時だけ、12時の1個から時計回りに、少しずつ遅れて変わる。時計を押すと、皿のふちに緑の線がのびる。
 ・止める所：量り忘れと、蒸す時間が足りない時だけ、1度止めて知らせる。もう一度押せば進める。
@@ -988,7 +992,7 @@ TABS.push(XS.tab({ id:'read', label:'読み物と資料', icon:'¶',
   sections:[{ title:'', items:pick('gyoza', 'tana', 'happyo', 'shio') }] }));
 
 VD.annotate(TABS, {
-  [IT.gyoza.name]:{ source:[['農林水産省「モロヘイヤ餃子」', 'https://www.maff.go.jp/j/seisan/ryutu/engei/IYFV2021/IYFV2021_menu/2_14.html'], ['厚生労働省（食肉の加熱）', 'https://www.mhlw.go.jp/content/11130500/000365043.pdf']], checked:'2026年12月24日', verify:'分量は、資料の割合を参考にした作例です。焼く時間は、火の強さとフライパンで変わります。火が通ったかは、必ず1個を割って確かめてください。' },
+  [IT.gyoza.name]:{ source:[['農林水産省「モロヘイヤ餃子」', 'https://www.maff.go.jp/j/seisan/ryutu/engei/IYFV2021/IYFV2021_menu/2_14.html'], ['厚生労働省「食肉の加熱条件に関するQ&A」', 'https://www.mhlw.go.jp/content/11130500/000365043.pdf'], ['厚生労働省（生のひき肉を使った製品）', 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000151354.html']], checked:'2026年12月24日', verify:'分量は、資料の割合を参考にした作例です。焼く時間は、火の強さとフライパンで変わります。火が通ったかは、1個を割り、まん中の色が変わったかで確かめてください。中心を75℃で1分、またはそれと同じだけ熱することが必要とされています。' },
   [IT.tana.name]:{ checked:'2026年12月24日', verify:'架空の本棚です。本物の家具は、付いてきた説明書の順番と、ねじの種類にしたがってください。' },
   [IT.happyo.name]:{ checked:'2026年12月24日', verify:'バス停の数・時刻・補助金の額は、すべて架空です。' },
   [IT.shio.name]:{ source:[['気象庁「潮汐の仕組み」', 'https://www.data.jma.go.jp/kaiyou/db/tide/knowledge/tide/choseki.html'], ['環境省 せとうちネット（磯の生き物）', 'https://www.env.go.jp/water/heisa/heisa_net/setouchiNet/seto/g1/g1chapter4/g1chapter4-2/isoikimono.html'], ['米国国立公園局（フジツボ）', 'https://www.nps.gov/articles/netn-species-spotlight-acorn-barnacle.htm']], checked:'2026年12月24日', verify:'水位・時刻・生き物のいる高さ（cm）は、見本のための数字です。本当の潮の時刻は、場所と日で変わります。磯へ行く前に、気象庁の潮位表で確かめてください。' },
