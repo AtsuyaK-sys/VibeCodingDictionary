@@ -39,7 +39,7 @@ const gyozaHTML = `
     <p class="err" hidden role="alert"></p>
     <button type="button" class="tsugi">量った。練る</button>
   </section>
-  <footer data-box><p>1人6個で計算。フライパンは直径26cm。</p><p>手順の動詞を押すと、前へも先へも行けます。</p></footer>`;
+  <footer><p data-box>1人6個で計算。フライパンは直径26cm。</p><p data-box>手順の動詞を押すと、前へも先へも行けます。</p></footer>`;
 
 /* ぎょうざ1個の形。r = 皮の半径。e = 1（平らな皮）→ -1（半分に折った）、c = 0〜1（左の端からひだで閉じた割合） */
 const HIDA = 6;
@@ -77,12 +77,12 @@ function gyoza(S){
   }
   const wire = (n, isBig) => ({ n, big:isBig, in:n, k:['.k1', '.k2', '.k3', '.k4', '.k5'].map((q) => n.querySelector(q)), an:n.querySelector('.an'), el:n.querySelector('ellipse'), ds:[...n.querySelectorAll('.an circle')] });
   function lay(){   // 人数が変わったら、皿の上を並べ直す
-    const N = D.n * 6, r = rad * (N < 13 ? 1.06 : 1); wa.innerHTML = Array.from({ length:N }, (_, i) => `<g transform="rotate(${-90 + 360 * i / N}) translate(${(r1 + r2) / 2} ${r * .12})"><g>${mk(r, nar ? 6 : 12)}</g></g>`).join('');
+    const N = D.n * 6, r = rad * (N < 13 ? 1.06 : nar && N > 18 ? .86 : 1); wa.innerHTML = Array.from({ length:N }, (_, i) => `<g transform="rotate(${-90 + 360 * i / N}) translate(${(r1 + r2) / 2} ${r * .12})"><g>${mk(r, nar ? 6 : 12)}</g></g>`).join('');
     G = [...wa.children].map((g) => wire(g.firstChild)); G.r = r; paintAll();
   }
   const one = (k, i, N, span) => clamp((k * (N + span) - i) / span);   // 12時から時計回りに、順番に進む
   function paintAll(){ const N = G.length; G.forEach((g, i) => draw1(g, G.r, one(st.f, i, N, 5), one(st.an, i, N, 5), one(st.c, i, N, 7), one(st.y, i, N, 5))); }
-  const bw = nar ? min(w - 60, 230) : 250, br = bw / 2.12; big.innerHTML = `<svg viewBox="${-bw / 2} ${-br * .86} ${bw} ${br * 1.32}" width="${bw}" height="${br * 1.32}" role="img" aria-label="半分に折った皮の、手前だけを、左の端から6つのひだに寄せて閉じる図"><defs>${GR(u, br).replace('-k"', '-K"').replace('-y"', '-Y"')}</defs><g>${mk(br, 30)}</g></svg>`;
+  const bw = nar ? min(w - 60, 230) : 250, br = bw / 2.12; big.style.width = bw + 'px'; big.innerHTML = `<svg viewBox="${-bw / 2} ${-br * .86} ${bw} ${br * 1.32}" width="${bw}" height="${br * 1.32}" role="img" aria-label="半分に折った皮の、手前だけを、左の端から6つのひだに寄せて閉じる図"><defs>${GR(u, br).replace('-k"', '-K"').replace('-y"', '-Y"')}</defs><g>${mk(br, 30)}</g></svg>`;
   const B = wire(big.querySelector('g'), true); let bc = 1; const drawBig = () => draw1(B, br, 1, 1, bc, 0);
   /* 手順ごとの、皿の上の姿 */
   const LOOK = { 0:[1, 1, 1, 1], 1:[0, 0, 0, 0], 2:[0, 1, 0, 0], 3:[1, 1, 1, 0], 4:[1, 1, 1, 0], 5:[1, 1, 1, 0], 6:[1, 1, 1, 1], 7:[1, 1, 1, 1] }; let stop = null, stop2 = null;

@@ -26,7 +26,7 @@
 .mx-x-read-gyoza .p1{ gap:2px; }
 .mx-x-read-gyoza .p1 label{ display:grid; grid-template-columns:auto minmax(0, 1fr) auto; align-items:center; gap:10px; min-height:31px; cursor:pointer; }
 .mx-x-read-gyoza .p1 input{ width:20px; height:20px; margin:0; }
-.mx-x-read-gyoza .hida{ width:250px; min-height:150px; }
+.mx-x-read-gyoza .hida{ min-height:150px; }
 .mx-x-read-gyoza .toki{ display:grid; justify-items:center; gap:6px; }
 .mx-x-read-gyoza .naka button{ min-height:44px; padding:4px 18px; cursor:pointer; }
 .mx-x-read-gyoza footer{ position:absolute; left:20px; right:20px; bottom:16px; display:flex; justify-content:space-between; align-items:end; padding:4px; pointer-events:none; }
@@ -56,6 +56,7 @@
 /* 3 色 */
 .mx-x-read-gyoza.has-color{ --kona:#f3ecdd; --shoyu:#4a2212; --negi:#3f7a1f; background:var(--kona); color:#2e160b; }
 .mx-x-read-gyoza.has-color .e{ --pic:var(--shoyu); }
+.mx-x-read-gyoza.has-color .hida{ --pic:#f3dfb4; }
 .mx-x-read-gyoza.has-color .naka::before{ content:""; position:absolute; z-index:-1; left:50%; top:50%; width:calc(var(--rn) * 2 - 16px); aspect-ratio:1; transform:translate(-50%, -50%); border-radius:50%; background:#fffdf8; }
 .mx-x-read-gyoza.has-color .jun button{ border:0; border-radius:14px; background:none; color:#fdf3df; }
 .mx-x-read-gyoza.has-color .jun [aria-current]{ background:var(--negi); color:#fff; }
@@ -112,6 +113,7 @@
   .mx-x-read-gyoza.has-type .jun small{ font-size:11px; }
   .mx-x-read-gyoza.has-type h5, .mx-x-read-gyoza.has-type .p0 h5{ font-size:31px; }
   .mx-x-read-gyoza .futa path{ stroke-width:3; }
+  .mx-x-read-gyoza.has-color .ko{ left:calc(50% - var(--rn) + 3px); top:calc(50% - var(--rn) + 3px); width:calc(var(--rn) * 2 - 6px); height:calc(var(--rn) * 2 - 6px); display:grid; grid-auto-flow:column; place-content:center; align-items:baseline; border-radius:50%; background:#fffdf8; }
   .mx-x-read-gyoza.has-color .naka{ background:#fffdf8; }
   .mx-x-read-gyoza.has-color .naka::before{ display:none; }
   .mx-x-read-gyoza.has-color .jun button{ border-radius:10px; }
