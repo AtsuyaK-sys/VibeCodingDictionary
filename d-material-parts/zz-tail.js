@@ -1,10 +1,9 @@
 const pick = (...a) => a.map(k => items.find(i => i.name.startsWith(k)));
 TABS.push({ id:'material', label:'素材', icon:'◍',
   intro:'布・金属・ガラス・液体。素材の手ざわりが主役の動きです。「光がどう返るか」を先に決め、それがいちばんよく見える動きを付けています。名前を変えるだけでも、別の素材をたのむ手本になります。',
-  sections:[ { title:'光の返り方が変わる', layout:'cards lg', items:pick('シンバル', '絹', 'ベルベット', '金箔') }, { title:'溶ける・流れる・割れる', layout:'cards lg', items:pick('はちみつ', 'うわぐすり', '吹きガラス', '湖の氷', '厚い絵の具') } ] });
+  sections:[ { title:'光の返り方が変わる', layout:'cards lg', items:pick('シンバル', 'ベルベット', '金箔') }, { title:'溶ける・流れる・割れる', layout:'cards lg', items:pick('はちみつ', 'うわぐすり', '吹きガラス', '湖の氷', '厚い絵の具') } ] });
 const D = '2026年12月23日';
 VD.annotate(TABS, {
-  '絹：自分の重さで、すべり落ちる': { source:[['サテン（しゅす織り）（Wikipedia、英語）', 'https://en.wikipedia.org/wiki/Satin']], checked:D, verify:'長く浮いた糸が光を散らさず強く返すこと、しなやかで体や物によくそうことを、資料の本文で確かめました。布の重さ・すべりやすさ・時間は、見やすさで決めた見本用の値です。' },
   '湖の氷：ひびが、奥からこちらへ走る': { source:[['ちぢんでできる氷のひび（Lake Ice、英語）', 'https://lakeice.squarespace.com/contraction-cracks/']], checked:D, verify:'冷えた氷がちぢんで割れること、すきまに水がしみて凍ることは、検索結果の要約で確認しました（資料の本文は開けませんでした）。走る速さ・割れる順番・ひびの深さは、見やすさで決めた見本用の値です。' },
   'ベルベット：なでた所だけ、色が変わる': { source:[['じゅうたんの毛の向きと色の見え方（Cleanfax、英語）', 'https://cleanfax.com/?p=70420']], checked:D, verify:'毛の倒れた向きが変わると、染めた色は同じでも明るく見えたり暗く見えたりすることを、じゅうたんについての記事の本文で確かめました。ベルベットにも同じ考えを使っています。明るさの差・帯の幅・玉の速さは、見やすさで決めた見本用の値です。' },
   'うわぐすり：溶けて流れ、しずくのまま固まる': { source:[['流れやすいうわぐすり（Digitalfire、英語）', 'https://digitalfire.com/trouble/runny%20ceramic%20glazes']], checked:D, verify:'溶けやすいうわぐすりや、厚くかけたうわぐすりが、焼いている間に下へ流れることを、資料の本文で確かめました。溶けて固まるまでの時間は、実際の焼き物よりずっと短くした見本用の値です。色とすじの形は、この見本のために決めました。' },

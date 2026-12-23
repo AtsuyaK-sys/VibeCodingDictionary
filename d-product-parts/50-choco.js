@@ -52,7 +52,7 @@ items.push({ name:'チョコレート：切った面から、キャラメルが�
       for (const c of CR) if (c.on){ if (c.p.y > .04 || c.v.y > 0){ c.v.y -= 22 * dt; c.p.addScaledVector(c.v, dt); c.m.rotation.x += c.w * dt; c.m.rotation.z += c.w * .7 * dt; const top = abs(c.p.x) < A * .72 && abs(c.p.z) < Cz * .72 && c.v.y < 0 && c.p.y < 2 * B + .06 && c.p.y > 1.9 ; if (top){ c.p.y = 2 * B + .06; c.v.multiplyScalar(0); c.w = 0; c.half = c.p.x < 0 ? HL : HR; c.on = false; c.m.rotation.set(.96, c.p.z * 9, 0, 'YXZ'); } if (c.p.y <= .04){ c.p.y = .04; if (c.w) c.m.rotation.set(.96, c.p.z * 9, 0, 'YXZ'); c.w = 0; c.v.set(0, 0, 0); } }  }
     };
     const a = new T.Vector3(), b = new T.Vector3(), fo = new T.Vector3();
-    S.frame = (dt) => { const y = cutY(), k = open(), kk = k, old = ease.inCubic(inv(11.7, 13.3, u)), nw = 1 - ease.outCubic(inv(11.9, 13.7, u)); const ot = Math.round(max(0, u - 2.2) * 15) / 15; if (ot !== last){ last = ot; HL.car(ot); HR.car(ot); } uSm.value = u > 1.4 && u < 6 ? 1 : 0;
+    S.frame = (dt) => { const y = cutY(), k = open(), kk = k, old = ease.inCubic(inv(11.7, 13.3, u)), nw = 1 - ease.outQuad(inv(11.9, 13.8, u)); const ot = Math.round(max(0, u - 2.2) * 15) / 15; if (ot !== last){ last = ot; HL.car(ot); HR.car(ot); } uSm.value = u > 1.4 && u < 6 ? 1 : 0;
       stage.position.x = -14 * old; stage.rotation.y = lerp(-1.0, -.42, ease.inOutSine(inv(1.65, 2.95, u))); nx.visible = u > 11.9; nx.position.x = 14 * nw; const press = u > .95 && u < 1.42 ? .02 * sin((u - .95) / .47 * PI) : 0;
       // 本のように開いて、両方の切り口を手前へ向ける
       for (const H of [HL, HR]){ const s = H.s; H.g.position.set(s * (kk * (nar ? .95 : 1.75) + (u > 1.4 ? .05 : 0)), 0, 0); H.g.rotation.y = -s * kk * (s < 0 ? .72 : 1.62) * 1 + 0; H.off.scale.set(1, 1 - press, 1); }
