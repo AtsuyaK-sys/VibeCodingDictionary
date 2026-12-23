@@ -18,6 +18,8 @@ IT.rain = { name:'雨の365本：雨の多い12日をつなぐと、残り全部
     S.chk = { '1ミリの画素':k, 多い12日の帯:sum(big.map(q => q.L)), 残りの帯:sum(rest.map(q => q.L)), 日数:[big.length, rest.length, 365 - big.length - rest.length], 合計:[sum(big.map(q => D[q.d])), sum(rest.map(q => D[q.d]))], いちばん長い線:121 * k };
     const mo = $('.mo'); [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334].forEach((d, i) => { const e = document.createElement('span'), p = pos(d); e.textContent = i + 1 + '月'; e.style.left = p[0] + 'px'; e.style.top = p[1] - (nar ? 19 : 23) + 'px'; mo.append(e); });
     const at = (d) => -.45 + d / 365 * 3.7, cnt = $('.cnt'), num = $('.cnt b'), h3 = $$('h3 span'), a = $('.a'), b = $('.b'), t1 = (i) => 4 + i * .1, t2 = (i) => 5.75 + i * .0095; a.style.top = yA - (nar ? 25 : 28) + 'px'; b.style.top = yB + th + 3 + 'px';
+    /* 字の色だけをだんだん濃くする。地の色の敷き物は、線が飛び始める前から100%なので、飛ぶ線が字の場所で透けない */
+    const ink = (e, rgb, v, on) => { show(e, on ? 1 : 0); const c = `rgba(${rgb},${v.toFixed(2)})`; if (e._c !== c) e.style.color = e._c = c; }, PALE = '245,244,234', GOLD = '255,210,31';
     const cum = []; let acc = 0; D.forEach((v, i) => cum[i] = acc += v);
     /* 上から下がった線が、横にたおれながら帯の自分の場所へ入る */
     const fly = (q, u, y, lw) => { const e = ease.inOutCubic(u), an = lerp(PI / 2, 0, ease.inOutCubic(clamp(u * 1.25 - .1))), x = lerp(q.x0, q.x, e), yy = lerp(q.y0, y + th / 2, e) + sin(u * PI) * -14; g.lineWidth = lerp(lw, th, ease.inQuad(u)); g.beginPath(); g.moveTo(x, yy); g.lineTo(x + cos(an) * q.L, yy + sin(an) * q.L); g.stroke(); };
@@ -33,6 +35,6 @@ IT.rain = { name:'雨の365本：雨の多い12日をつなぐと、残り全部
       g.fillStyle = C.bg; for (let i = 1; i < 12; i++) if (t > t1(i) + .7) g.fillRect(big[i].x - .5, yA, 1, th); g.globalAlpha = .55; for (let i = 1; i < rest.length; i++) if (t > t2(i) + .7) g.fillRect(rest[i].x - .4, yB, .8, th); g.globalAlpha = 1;
       const e = pr(t, 7.45, .35); if (e){ g.fillStyle = '#fff'; g.fillRect(w - mx - 1, lerp((yA + yB + th) / 2, yA - 9, e), 2, (yB + th - yA + 18) * e); }   // 2本の右はしが、同じ所で止まる
       const day = clamp((t + .3) / 3.7) * 365; say(num, com(cum[min(364, floor(day))] || 0)); show(cnt, 1 - sm(3.75, 4.1, t));
-      h3.forEach((n, i) => { const v = pr(t, i ? 5 : 4.15, .5); show(n, v); }); show(a, sm(4.9, 5.2, t)); show(b, sm(7, 7.3, t));
+      const on = t >= 4; h3.forEach((n, i) => ink(n, i ? GOLD : PALE, pr(t, i ? 5 : 4.15, .5), on)); ink(a, GOLD, sm(4.9, 5.2, t), on); ink(b, PALE, sm(7, 7.3, t), on);
     };
   }) };

@@ -1,0 +1,15 @@
+/* 目玉焼き → 朝日 */
+.mx-u-cut-tama .mx-u-cut-ui{ --ink:#17120f; --paper:#fff4e2; }
+.mx-u-cut-tama .pic{ color:#fff6e6; }
+.mx-u-cut-tama h3{ position:absolute; inset:0; font-size:60px; font-weight:900; line-height:1.2; letter-spacing:.02em; }
+.mx-u-cut-tama h3 span{ position:absolute; right:60px; top:30px; writing-mode:vertical-rl; white-space:nowrap; }
+.mx-u-cut-tama h3 .l2{ right:auto; left:44px; }
+.mx-u-cut-tama .ad{ position:absolute; left:calc(68% + 14px); bottom:14px; font-size:14px; line-height:1.65; }
+.mx-u-cut-tama .ad b{ display:block; font-size:19px; font-weight:900; }
+@media (max-width:640px){
+  .mx-u-cut-tama h3{ font-size:min(37px, 14cqw); }
+  .mx-u-cut-tama h3 span{ writing-mode:horizontal-tb; left:14px; right:auto; top:10px; }
+  .mx-u-cut-tama h3 .l2{ left:14px; top:54px; }
+  .mx-u-cut-tama .ad{ left:14px; right:8px; bottom:6px; font-size:11.5px; line-height:1.5; }
+  .mx-u-cut-tama .ad b{ font-size:15px; }
+}
