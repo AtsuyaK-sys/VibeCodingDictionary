@@ -146,8 +146,9 @@ function kasa(S){
     () => `<g transform="translate(0 ${st.te * 5}) rotate(${st.te * -30} 26 6)"><path class="h" d="M24 8V40a11 11 0 0 0 22 0v-5"/><path class="w" d="M19 17h10"/></g>`,
   ];
   function lens(){ const i = D.last; if (i == null) return; win.innerHTML = ICON[i](); no.textContent = i + 1; no.classList.toggle('fx', !!D.on[i]); }
-  function show(){ obi.classList.toggle('on', S.has('move') && D.last != null && !seeSum && !D.sent); }
-  S.seen('.sum', (v) => { seeSum = v; show(); });
+  const mieru = [1, 1, 1, 1, 1];   // 部品ごとに、絵の中の番号が見えているか
+  function show(){ const a = S.has('move') && D.last != null && !D.sent, yoko = !nar && seeSum && !mieru[D.last]; obi.classList.toggle('on', a && (!seeSum || yoko)); obi.classList.toggle('yoko', a && yoko); }   // yoko：合計は見えているのに、直る所が上へかくれている時。窓だけを、傘の左の外に
+  S.seen('.sum', (v) => { seeSum = v; show(); }); $$('.ban .n, .e2 .n').forEach((n, i) => S.seen(n, (v) => { mieru[i] = v; show(); }));
   const err = (p, inp, on) => { p.hidden = !on; if (inp) inp.setAttribute('aria-invalid', String(on)); };
   S.on('.kowa input', 'change', (ev) => { const i = D.last = +ev.target.value; D.on[i] = ev.target.checked; sp[i].to(D.on[i] ? 0 : 1); const c = paint(); S.say(`${PLAIN[i]}、${D.on[i] ? '直します' : 'やめました'}。合計${yen(c.sum)}。${c.L.length ? 'できあがりは' + c.dt : ''}`); });
   S.on('.ban .n, .e2 .n', 'click', (ev) => { ev.preventDefault(); const c = cks[+ev.currentTarget.textContent - 1]; if (c.disabled) return; c.checked = !c.checked; c.dispatchEvent(new Event('change', { bubbles:true })); });   // 絵の番号。欄の□へ画面が飛ばず、直る所を見ていられる
@@ -188,7 +189,7 @@ const MOJI = [
 ];
 const IRO = [
   ['傘の外', '雨の灰色 #a9b4b9'],
-  ['傘の下', '白っぽい灰色 #f1f3f2。日のますと名前の欄は白'],
+  ['傘の下', '白い灰色 #f1f3f2。日のますと名前の欄は白'],
   ['傘と票', '黄色 #f8c800'],
   ['文字・線・番号・ボタン・選んだ日', '黒 #17191c。選んだ日には黄色の点'],
   ['選んだ所の番号', '朱 #c22a12'],
@@ -207,7 +208,7 @@ const UGOKI = [
   ['布', '1.1回、1。閉じながら、朱の糸7本が上から順に渡る'],
   ['露先', '3.8回、0.2'],
   ['持ち手', '2.6回、0.22'],
-  ['下の帯', '黒い地に白い文字、高さ56px（スマホ72px）。白い枠の窓に部品1つの絵と番号、右に直し代とできあがり'],
+  ['下の帯', '黒い地に白い文字、高さ56px（スマホ72px）。白い枠の窓に部品の絵と番号、右に直し代とできあがり。直る所だけが見えない時は、窓だけを傘の左の外に'],
 ];
 const SIAGE = [
   ['直す所が空', '「直す所が、まだです。1つ以上、えらんでください。」'],
@@ -222,7 +223,7 @@ const NERAI = '[[横から見た、開いた傘]]を画面いっぱいの屋根�
 IT.kasa = XS.item({
   cls:'mx-x-shop-kasa', name:'傘の修理屋：こわれた所を押すと、絵の傘が直り、値段と日が決まる', en:'Umbrella Repair Desk',
   head:['傘の修理屋の予約', 'こわれた所を選んで、持っていく日を決める'],
-  kata:['[[いちばん見せたい物]]を、画面いっぱいの[[屋根]]に見立てる。用事は全部、その内側に入れる。', '[[絵の一部]]を、そのままのばして、欄を分けるしきりにする。', '[[選ぶ物]]を選ぶと、絵の中のその部品だけが[[変わる]]。', '答えの[[値段と日]]は1枚の[[票]]にまとめ、はなれて見えない時は、下に小さく出す。'],
+  kata:['[[いちばん見せたい物]]を、画面いっぱいに大きく描く。用事は全部、その内側に入れる。', '[[絵の一部]]を、そのままのばして、欄を分けるしきりにする。', '[[選ぶ物]]を選ぶと、絵の中のその部品だけが[[変わる]]。', '答えの[[値段と日]]は1枚の[[票]]にまとめ、はなれて見えない時は、下に小さく出す。'],
   tags:['予約', '見積もり', '黄色', '縦書き'],
   desc:'雨の日に、こわれた傘を持っていく予約をする画面です。大きな傘の下だけが乾いていて、用事は全部そこに入れました。傘の番号か表の行を押すと、曲がった骨がはね戻り、布が縫われ、直し代とできあがりの日が足し算されます。日を選び、名前を書いて押すと、あずかり番号が出ます。',
   html:kasaHTML, build:kasa,
@@ -238,15 +239,15 @@ IT.kasa = XS.item({
       uses:[['color-typography/typo', 'ジャンプ率', '「骨」の字と本文の差を、パソコンで約6倍に。店の仕事が、1字で伝わります。', 'h3'],
         ['ux-writing/buttons', '動詞のボタン', '押すと何が起きるかを、日にちまで書きました。', '.go']] },
     { id:'color', now:'灰色の雨に、黄色を1つ。朱は、直した所の合図。', facts:IRO,
-      ask:'[[雨の灰色]]の中で、[[傘の黄色]]が真っ先に目に入る画面にします。傘の幅の下は、乾いた所なので、いちばん下まで明るい地にします。その外は雨の灰色です。黄色の大きな面は[[傘とあずかり票]]だけ。広さは、灰色6・黄色3・黒と朱1（60:30:10）ほどにしてください。',
+      ask:'[[雨の灰色]]の中で、[[傘の黄色]]が真っ先に目に入る画面にします。傘の幅の下は、乾いた所なので、いちばん下まで明るい地にします。その外は雨の灰色です。黄色の大きな面は[[傘とあずかり票]]だけ。広さは、灰色が約6割、黄色が約3割、残りが黒と朱です。',
       mine:'灰色＝まわりの景色の色。黄色＝いちばん見せたい物の色。朱＝選んだ印。',
-      uses:[['color-typography/theory', '60:30:10の法則', '測ると、灰色が61%、黄色とその濃い色が33%、黒と朱が5%でした。', '.fuda']] },
+      uses:[['color-typography/theory', '60:30:10の法則', 'この割合に近づけました。測ると、灰色が61%、黄色とその濃い色が33%、黒と朱が5%です。', '.fuda']] },
     { id:'art', now:'黄色い箱が、本物のつくりの傘に。雨は、傘の外だけに降る。', facts:E,
       ask:'[[傘]]が、本当に雨をよけている屋根に見えるようにします。四角を、SVG の丸く高いドーム形の傘に替えてください。軸の輪から出た受け骨が骨を支え、骨が布を張り、ふちの下から裏側が見えるつくりです。[[柄]]は、傘のまん中から下へのびてしきりになり、いちばん下が持ち手です。雨は傘の外だけに降らせます。番号の5か所を、ひと目で分かるようにこわします。票は傘からひもで下げた荷札です。',
       mine:'傘＝いちばん見せたい物。こわれた5か所＝お客さんが選ぶ物。柄＝欄を分ける、絵の一部。表の「こわれ方」は、選ぶ前の形を5つ書き出す（自転車なら「1 タイヤがつぶれている」）。',
       uses:[['motion-machines/everyday', '傘がぱんと開く骨組み', '軸の輪・受け骨・骨・布のつながりを、この項目の立体の見本から、横向きの平らな絵に写しました。', '.e']] },
     { id:'move', now:'押した所だけが、直る。骨は、はね戻って細かくふるえる。', facts:UGOKI, at:'.saki circle:first-child, .kasa .n1', show:(S) => S.fix(0),
-      ask:'[[こわれた所]]を選ぶと、その部品だけが直る画面にします。部品ごとに、ばねの速さと減衰比（ゆれの止まりやすさ）を変えて、硬さのちがいを出してください。選ぶのをやめたら、同じ動きで戻します。[[傘]]全体と雨は動かしません。票の合計が見えていない間だけ、下に小さな帯を出し、直る部品と合計を見せてください。',
+      ask:'[[こわれた所]]を選ぶと、その部品だけが直る画面にします。部品ごとに、ばねの速さと減衰比（ゆれの止まりやすさ）を変えて、硬さのちがいを出してください。選ぶのをやめたら、同じ動きで戻します。[[傘]]全体と雨は動かしません。直る所か合計が見えていない間だけ、小さな帯で見せてください。',
       mine:'直り方＝その物が、本当に動く時の動き。硬い物は細かくふるえ、やわらかい物はゆっくり閉じる。表は、部品を硬い順に並べ、硬いほど減衰比を小さく書きかえる。',
       tries:[['もう一度動かす', (S) => S.fix(0)], ['布を縫う', (S) => S.fix(2), '.ito'], ['持ち手をしめる', (S) => S.fix(4), '.te']],
       uses:[['motion-math/spring', '減衰比', '骨は0.15でよくふるえ、縫い目は1で行き過ぎません。部品の硬さの差が出ます。', '.e']] },
@@ -377,6 +378,7 @@ const yadoHTML = `
       <div class="kabe r"><i class="cho" aria-hidden="true"></i><p>山道のバス終点から<b>歩いて4分</b></p><p><span>宿も山も、</span><span>架空です</span></p></div>
     </div>
   </form>
+  <div class="obi"><div><p aria-hidden="true"><output class="b1" aria-live="off"></output><output class="b2" aria-live="off"></output></p><button type="button">玄関へ</button></div></div>
   <div class="ji" aria-hidden="true"><i></i><i></i><i></i></div>`;
 
 function yado(S){
@@ -394,7 +396,7 @@ function yado(S){
     if (!S.has('art')){ yama.innerHTML = ''; return; }
     const H = S.root.clientHeight, y0 = $('.ie').offsetTop, g = $('.ie').offsetLeft, base = H - $('.ji').offsetHeight + 8, r = rng(5), ridge = (y, a, k, s) => { let d = `M0 ${H}V${y}`; for (let x = 0; x <= w; x += nar ? 8 : 12) d += `L${x} ${(y - a * (.5 + .5 * sin(x / w * k + s)) - a * .35 * sin(x / w * k * 2.7 + s * 2)).toFixed(1)}`; return d + `L${w} ${H}Z`; };
     const far = []; for (let x = -10; x < w + 20; x += (nar ? 9 : 17) * (.8 + r() * .5)) far.push(cedar(x, y0 + (nar ? 66 : 118), (nar ? 52 : 104) * (.62 + r() * .5), nar ? 7 : 13, Math.floor(r() * 999), 'c1'));
-    const side = nar ? [[2, .92, 15, 'c2'], [w - 2, .97, 15, 'c2']] : [[g * .92, .84, 44, 'c3'], [w - g * .9, .8, 44, 'c3'], [g * .3, .98, 56, 'c2'], [w - g * .22, .93, 58, 'c2']];
+    const side = nar ? [] : [[g * .92, .84, 44, 'c3'], [w - g * .9, .8, 44, 'c3'], [g * .3, .98, 56, 'c2'], [w - g * .22, .93, 58, 'c2']];
     yama.innerHTML = `<svg width="${w}" height="${H}" viewBox="0 0 ${w} ${H}" aria-hidden="true"><path class="m1" d="${ridge(y0 - (nar ? 34 : 40), nar ? 44 : 92, 5.2, .4)}"/><path class="m2" d="${ridge(y0 + (nar ? 4 : 14), nar ? 30 : 62, 7.4, 2.6)}"/>${far.join('')}${side.map(([x, k, wd, c], i) => cedar(x, base, (base) * k - (nar ? 60 : 30), wd, 11 + i * 7, c)).join('')}</svg>`;
   }
   let hh = 0; const ro = new ResizeObserver(() => { if (S.root.clientHeight !== hh){ hh = S.root.clientHeight; scene(); } }); ro.observe(S.root); S.offs.push(() => ro.disconnect());
@@ -414,6 +416,10 @@ function yado(S){
     S.tween(T * Math.abs(to - from), (k) => { if (my === turn[i]) put(i, lerp(from, to, k)); }, (k) => k);
   }
 
+  /* 下の帯：窓を選んだ後、玄関の合計がまだ下にある間だけ。押すと、お名前の欄へ */
+  let miru = true; const obi = $('.obi'), show = () => obi.classList.toggle('on', !!D.used && D.r !== null && !miru && !D.sent);
+  S.seen('.o4', (v) => { miru = v || $('.o4').getBoundingClientRect().top < innerHeight / 2; show(); });
+  S.on('.obi button', 'click', () => { nm.focus({ preventScroll:true }); $('.gen').scrollIntoView({ block:'center', behavior:MX.still() ? 'auto' : 'smooth' }); });
   const err = (p, inp, on) => { p.hidden = !on; if (inp) inp.setAttribute('aria-invalid', String(on)); };
   function paint(first){
     const ok = yset(D.day, D.n), B = YBOOK[D.day]; let note = '';
@@ -428,14 +434,14 @@ function yado(S){
       if (taken) slide(i, 1, false); else if (first || (D.r !== i && m.dataset.was === 's')) slide(i, D.r === i ? 1 : 0, false); m.dataset.was = taken ? 's' : 'r';
     });
     const dt = `5月${D.day}日（${ydow(D.day)}）`, R = D.r === null ? null : YADO[D.r]; $('.o1').textContent = dt + 'から1泊'; $('.o2').textContent = D.n + '人'; $('.o3').textContent = R ? R[0] : '－'; $('.o4').textContent = R ? yen2(yprice(D.r, D.day, D.n)) : '0円';
-    go.textContent = R ? `「${R[0]}」を1泊とる` : '部屋をとる';
+    go.textContent = R ? `「${R[0]}」を1泊とる` : '部屋をとる'; $('.b1').innerHTML = R ? `<b>${R[0]}</b> ${yen2(yprice(D.r, D.day, D.n))}` : ''; $('.b2').textContent = `5月${D.day}日・${D.n}人`; show();
     if (R) err(e1, null, false);
     mae.hidden = !!D.sent; ato.hidden = !D.sent; $$('fieldset').forEach((x) => { x.disabled = !!D.sent; }); if (D.sent) $$('.nin button').forEach((x) => { x.disabled = true; });
     $('.fd').textContent = R ? R[0] : ''; $('.ok').textContent = `${dt}、お待ちしています。`;
     $('.uti').innerHTML = `<span>${esc(D.name.trim()) || '（お名前なし）'} 様　${D.n}人</span><span>${R ? `${R[0]}（${R[1]}畳）　${yen2(yprice(D.r, D.day, D.n))}` : ''}</span><span>3時から6時の間に着いてください。</span>`;
   }
   const choose = (i) => { const o = D.r; if (o !== null && o !== i) slide(o, 0); D.r = i; D.sent = false; slide(i, 1); paint(); const r = YADO[i]; S.say(`「${r[0]}」の雨戸が開きました。${r[3]}。${D.n}人で${yen2(yprice(i, D.day, D.n))}`); };
-  S.on('.heya input', 'change', (ev) => choose(+ev.target.value));
+  S.on('.heya input', 'change', (ev) => { D.used = true; choose(+ev.target.value); });
   S.on('.hi input', 'change', (ev) => { D.day = +ev.target.value; paint(); S.say($('.sir output').textContent); });
   const step = (k) => { D.n = clamp(D.n + k, 1, 4); paint(); S.say(D.n + '人。' + $('.sir output').textContent); };
   S.on('.he', 'click', () => step(-1)); S.on('.fu', 'click', () => step(1));
@@ -460,6 +466,7 @@ const YN = [
   ['玄関', 'のれんに「[[六つ窓]]」。日・人数・部屋・合計、「お名前」、ボタン「「ほお」を1泊とる」（選ぶ前は「部屋をとる」）'],
   ['玄関の左右の壁', '左「着く時間 3時から6時」「夕食 6時半」「帰る日の朝 10時まで」、右「山道のバス終点から歩いて4分」「宿も山も、架空です」'],
   ['スマホ', '札は4枚ずつ2段、窓は2列3段。壁の文は玄関の下'],
+  ['下の帯', '窓を選び、合計が見えない間だけ、下に「ほお 29,000円」「5月14日・2人」、ボタン「玄関へ」'],
 ];
 const YM = [
   ['見出し', '52px、太さ400、字間0.06em（スマホ35pxで2行）'],
@@ -479,7 +486,7 @@ const YE = [
   ['先客の部屋', '雨戸は開き、明かりのついた障子 #f7e6bd に、泊まる人数の影と、お茶の卓'],
   ['雨戸の中', '黄色い壁 #f8dc9c と畳 #d9c386。[[沢の見える丸窓・本棚・湯気の立つ木の風呂・鉄びんといろり・机と朝の山・はしご]]。手前に、人数と同じ数の座布団'],
   ['家', '寄せ棟の屋根は高さ104px（スマホ54px）で、軒が左右へはみ出す。札は軒からひもで下げる。階のさかいと左右に柱と梁。玄関に5枚に割れたのれん、右にちょうちん、左に格子窓、下に石段'],
-  ['まわり', '家の左右に、地面から屋根より高く立つ杉。うしろに山2つと、小さな杉林'],
+  ['まわり', '家の左右に、地面から屋根より高く立つ杉（スマホは無し）。うしろに山2つと、小さな杉林'],
 ];
 const YU = [
   ['動きだし', '戸袋に近い順に、1枚0.075秒ずつ遅れる（連結の遊び）'],
@@ -516,7 +523,7 @@ IT.yado = XS.item({
       uses:[['color-typography/jpfont', 'Shippori Mincho', '見出し・部屋の名前・日にちに。太さ400のまま、大きさだけで差を付けました。', 'h3'],
         ['color-typography/typo', '字間（文字の間隔）', '見出しだけ0.06em広げ、すき間で静かに見せます。', 'h3']] },
     { id:'color', now:'白い壁に、緑の雨戸。明かりの黄は、開いた窓だけ。', facts:YI,
-      ask:'[[漆喰の白い壁]]に、[[緑の雨戸]]がくっきり並ぶ画面にします。緑は、千歳緑を少し暗くした杉の色で、「ここを押せる」という意味にだけ使います。雨戸・のれん・選んだ日・ボタンがそれです。[[明かりの黄色]]は、開いた部屋の印に取っておきます。柱と線はこげ茶、まわりの空と山はうすい緑で、家より弱くしてください。',
+      ask:'[[漆喰の白い壁]]に、[[緑の雨戸]]がくっきり並ぶ画面にします。緑は、千歳緑を少し暗くした杉の色で、「ここを押せる」という意味にだけ使います。[[明かりの黄色]]は、開いた部屋の印に取っておきます。柱と線はこげ茶、まわりの空と山はうすい緑で、家より弱くしてください。',
       mine:'緑＝押せる所。黄＝選んだ所。白＝ほかの全部を引き立てる、広い地。',
       uses:[['color-typography/wairo', '千歳緑', 'この和色を暗くして、雨戸とのれんに。白い壁の上で、押せる所がはっきりします。', '.go']] },
     { id:'art', now:'四角い窓が、雨戸・障子・部屋の中に。先客のいる窓には、人影。', facts:YE,
@@ -524,7 +531,7 @@ IT.yado = XS.item({
       mine:'雨戸＝空きの印。人影＝ほかの人が使っている印。部屋の物＝選ぶ決め手になる、ちがい。表の「雨戸の中」は、選ぶ物6つの中身を1つずつ、に書きかえる。',
       uses:[['web-design/css', 'clip-path（切り抜き）', 'のれんの4本の割れ目と、すその小さな傾き、ひさしの形を切り抜きました。', '.nore']] },
     { id:'move', now:'選んだ窓だけ、雨戸が1枚ずつ動きだし、戸袋へ入る。', facts:YU, at:'.ma:nth-child(4) .wi', show:(S) => S.open(3, 14, 2),
-      ask:'窓を選ぶと、[[4枚の雨戸]]が左の戸袋へすべって入り、部屋が見える画面にします。4枚を1枚の板のように動かさず、貨物列車が動きだす時のように、つなぎ目の遊びの分だけ、次の1枚が遅れて動きだすようにしてください。速さは4枚とも同じなので、奥に入る順に「かたん、かたん」と止まります。別の窓を選んだら、前の窓は同じ動きを逆にたどって閉まります。ほかの物は動かしません。',
+      ask:'窓を選ぶと、[[4枚の雨戸]]が左の戸袋へすべって入り、部屋が見える画面にします。4枚を1枚の板のように動かさず、貨物列車が動きだす時のように、つなぎ目の遊びの分だけ、次の1枚が遅れて動きだすようにしてください。速さは4枚とも同じにします。別の窓を選んだら、前の窓は同じ動きを逆にたどって閉まります。ほかの物は動かしません。',
       mine:'雨戸＝中身をかくしているふた。ふたの本物の動き方（すべる・めくれる・はね上がる）を写す。表は「何枚が、何秒ずつ遅れ、どこで止まるか」に書きかえる。',
       tries:[['もう一度動かす', (S) => S.open(3, 14, 2)], ['木の風呂の部屋', (S) => S.open(2, 14, 2), '.ma:nth-child(3) .wi'], ['4人で屋根裏の部屋', (S) => S.open(5, 14, 4), '.ma:nth-child(6) .wi']],
       uses:[['motion-machines/vehicle', '貨物列車の連結の遊び', '前から順に動きだす遅れを、4枚の雨戸に写しました。1枚の板でなく、つながった4枚に見えます。', '.wi']] },
@@ -708,6 +715,7 @@ function hana(S){
   const e1 = $('.e1'), e2 = $('.uk .err'), nm = $('.yori input'), mae = $('.mae'), ato = $('.ato'), sum = () => D.st.reduce((a, i) => a + FL[i][1], 0), rest = () => D.yo - sum();
   const count = () => WHY[D.why][1].concat(FL.map((_, i) => i)).filter((i, k, A) => A.indexOf(i) === k).map((i) => [i, D.st.filter((x) => x === i).length]).filter((x) => x[1]), text = () => count().map(([i, n]) => FL[i][0] + n).join('・');
   const err = (p, inp, on) => { p.hidden = !on; if (inp) inp.setAttribute('aria-invalid', String(on)); };
+  const naoshi = () => { e1.innerHTML = (D.st.length ? [`${hyen(-rest())}こえています。`, '1本ぬくか、予算を', '上げてください。'] : ['花が、まだです。', 'まわりの花を', '押してください。']).map((x) => `<span>${x}</span>`).join(''); };
   let short = null;
   function paint(){
     const s = sum(), left = rest(), N = D.st.length;
@@ -717,7 +725,7 @@ function hana(S){
     $('.nu').disabled = !N; $('.om').disabled = left < 200;
     $('.uc output').innerHTML = `<span>${N}本</span>` + count().map(([i, n]) => `<span>${FL[i][0]}${n}</span>`).join(''); $('.aki output').textContent = N ? '' : 'まわりの花を押すと、ここに1本ずつ入ります。'; $('.su output').textContent = hyen(s);
     sv.setAttribute('aria-label', N ? `真上から見た花束。${text()}` : 'まだ何も入っていない包み紙');
-    if (N && left >= 0) err(e1, null, false);
+    if (N && left >= 0) err(e1, null, false); else if (!e1.hidden) naoshi();   // 1本ぬいた後も、こえている額を今の数に
     mae.hidden = !!D.sent; ato.hidden = !D.sent; $$('fieldset').forEach((x) => { x.disabled = !!D.sent; }); [...$$('.ca'), $('.uk select'), nm].forEach((x) => { x.disabled = !!D.sent; }); if (D.sent) $$('.so button').forEach((x) => { x.disabled = true; });
     $('.ok').innerHTML = `<span>5月${D.day}日（${hdow(D.day)}）の</span><span>午後3時から、</span><span>お渡しします。</span>`; $('.uti').innerHTML = `<span>${N}本の花束　${hyen(s)}</span><span>カード「${WHY[D.why][0]}　${esc(D.name.trim()) || '（お名前なし）'}より」</span>`;
     gauge();
@@ -731,7 +739,7 @@ function hana(S){
   S.on('.yo input', 'change', (ev) => { D.yo = +ev.target.value; short = null; paint(); S.say(rest() < 0 ? `予算を${hyen(-rest())}こえています` : `のこり${hyen(rest())}`); });
   S.on('.uk select', 'change', (ev) => { D.day = +ev.target.value; paint(); });
   nm.value = D.name; S.on(nm, 'input', () => { D.name = nm.value; if (nm.value.trim()) err(e2, nm, false); });
-  const check = (focus) => { const a = !D.st.length, b = rest() < 0, c = !D.name.trim(); e1.innerHTML = (a ? ['花が、まだです。', 'まわりの花を', '押してください。'] : [`${hyen(-rest())}こえています。`, '1本ぬくか、予算を', '上げてください。']).map((x) => `<span>${x}</span>`).join(''); err(e1, null, a || b); err(e2, nm, c); if (focus) (a ? $('.ca') : b ? $('.nu') : c ? nm : document.activeElement).focus(); return !a && !b && !c; };
+  const check = (focus) => { const a = !D.st.length, b = rest() < 0, c = !D.name.trim(); err(e1, null, a || b); naoshi(); err(e2, nm, c); if (focus){ const far = nar && (a || b); (a ? $('.ca') : b ? $('.nu') : c ? nm : document.activeElement).focus({ preventScroll:far }); if (far) e1.scrollIntoView({ block:'end', behavior:MX.still() ? 'auto' : 'smooth' }); } return !a && !b && !c; };
   S.on('form', 'submit', (ev) => { ev.preventDefault(); if (!S.has('done')){ VD.toast('たのんだ後の画面は、段階6で足します'); return; } if (!check(true)) return; D.sent = true; short = null; paint(); ato.focus({ preventScroll:true }); ato.scrollIntoView({ block:'center', behavior:MX.still() ? 'auto' : 'smooth' }); });
   S.on('.back', 'click', () => { D.sent = false; paint(); $('.go').focus({ preventScroll:true }); });
   S.onStep(() => { err(e1, null, false); err(e2, nm, false); if (D.sent && !S.has('done')) D.sent = false; paint(); });
