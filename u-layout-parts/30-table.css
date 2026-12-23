@@ -1,5 +1,5 @@
 /* 記録表と手紙 */
-@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-layout-table){ --stage-h:760px !important; } }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-layout-table){ --stage-h:720px !important; } }
 .mx-u-layout-table{ color:#17324a; }
 .mx-u-layout-table .ttl{ position:absolute; left:40px; top:26px; font-family:"Yu Mincho", YuMincho, "Hiragino Mincho ProN", "Noto Serif JP", "BIZ UDPMincho", serif; }
 .mx-u-layout-table .ttl b{ display:block; font-size:50px; font-weight:700; line-height:1.15; letter-spacing:.06em; }
@@ -28,4 +28,7 @@
   .mx-u-layout-table .fl b{ font-size:16.5px; letter-spacing:-.04em; }
   .mx-u-layout-table .tx em{ letter-spacing:-.04em; }
 }
+/* 1行の高さを、便箋の罫線の間かくとそろえる。行は、言葉の切れ目（span）だけで折る */
 .mx-u-layout-table .tx p{ text-wrap:pretty; }
+.mx-u-layout-table .tx p span{ display:inline-block; white-space:nowrap; }
+.mx-u-layout-table .tx p em{ line-height:1; }

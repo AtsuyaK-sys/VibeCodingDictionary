@@ -3,24 +3,26 @@
 .mx-u-data-band h3 span{ display:block; }
 .mx-u-data-band .ev p{ position:absolute; white-space:nowrap; }
 .mx-u-data-band .n{ font-size:17px; font-weight:900; }
-.mx-u-data-band .r{ display:flex; align-items:center; gap:12px; font-size:14px; font-weight:700; line-height:34px; }
-.mx-u-data-band .r b{ font-size:28px; font-weight:900; color:#a80f2c; letter-spacing:-.03em; }
-.mx-u-data-band .r:last-child{ display:none; }
-.mx-u-data-band .big{ position:absolute; right:14px; bottom:12px; font-size:34px; font-weight:900; line-height:1; color:#a80f2c; white-space:nowrap; }
-.mx-u-data-band .big b{ font-size:92px; letter-spacing:-.06em; line-height:.94; margin-right:.05em; }
-.mx-u-data-band .big small{ display:inline-block; font-size:16px; line-height:1.3; margin-left:6px; text-align:left; }
-.mx-u-data-band .ky{ position:absolute; right:22px; top:auto; left:460px; right:auto; bottom:20px; font-size:13px; font-weight:700; }
+/* その場で増えた分：白い札。輪の中の白い所と同じ白 */
+.mx-u-data-band .r{ display:flex; align-items:center; gap:7px; font-size:14px; font-weight:700; line-height:24px; }
+.mx-u-data-band .r b{ padding:0 7px 0 3px; background:#fff; color:#a80f2c; font-size:17px; font-weight:900; letter-spacing:-.03em; }
+.mx-u-data-band .s{ color:#7d0b20; line-height:34px; } .mx-u-data-band .s small{ font-size:13px; font-weight:700; margin-right:4px; } .mx-u-data-band .s b{ font-size:23px; font-weight:900; letter-spacing:-.03em; }
+.mx-u-data-band .big{ position:absolute; right:10px; bottom:12px; font-size:34px; font-weight:900; line-height:1; color:#7d0b20; white-space:nowrap; }
+.mx-u-data-band .big b{ font-size:80px; letter-spacing:-.06em; line-height:.94; margin:0 .05em 0 .06em; }
+.mx-u-data-band .big small{ font-size:17px; margin-left:4px; }
+.mx-u-data-band .ky{ position:absolute; right:22px; top:auto; left:auto; right:256px; bottom:20px; font-size:13px; font-weight:700; }
 .mx-u-data-band .ky i{ display:inline-block; width:8px; height:18px; border-radius:4px; margin:0 6px 0 14px; vertical-align:-4px; }
 .mx-u-data-band .ky .p{ border:2px solid #2c1518; background:#fff6f2; } .mx-u-data-band .ky .q{ background:#e2ad71; box-shadow:1px 2px 0 #8a5429; }
 .mx-u-data-band .ft{ position:absolute; left:38px; bottom:20px; font-size:13px; font-weight:500; }
 
 @media (max-width:640px){
-  .mx-u-data-band h3{ left:14px; bottom:106px; font-size:9.6cqw; line-height:1.3; }
+  .mx-u-data-band h3{ left:14px; bottom:114px; font-size:9.6cqw; line-height:1.3; }
   .mx-u-data-band .n{ transform:translateX(-50%); font-size:12px; }
-  .mx-u-data-band .r{ left:39cqw; gap:6px; font-size:12px; line-height:22px; }
-  .mx-u-data-band .r b{ font-size:16px; min-width:2.4em; text-align:right; }
-  .mx-u-data-band .big{ left:14px; right:auto; bottom:48px; font-size:22px; } .mx-u-data-band .big b{ font-size:56px; } .mx-u-data-band .big small{ font-size:15px; }
-  .mx-u-data-band .ky{ left:2px; right:auto; top:auto; bottom:190px; font-size:12px; } .mx-u-data-band .ky i{ margin:0 3px 0 6px; }
-  .mx-u-data-band .ft{ left:14px; bottom:8px; font-size:12px; }
+  .mx-u-data-band .r{ left:39cqw; gap:6px; font-size:12px; line-height:18px; }
+  .mx-u-data-band .r b{ box-sizing:border-box; width:3.4em; padding:0 3px 0 0; font-size:14px; text-align:right; }
+  .mx-u-data-band .s{ text-align:right; line-height:1.15; } .mx-u-data-band .s small{ display:block; margin:0; font-size:12px; } .mx-u-data-band .s b{ font-size:16px; }
+  .mx-u-data-band .big{ left:14px; right:auto; bottom:60px; font-size:22px; } .mx-u-data-band .big b{ font-size:52px; } .mx-u-data-band .big small{ font-size:15px; margin-left:3px; } .mx-u-data-band .big small:first-child{ margin-left:0; }
+  .mx-u-data-band .ky{ left:2px; right:auto; top:auto; bottom:192px; font-size:12px; } .mx-u-data-band .ky i{ margin:0 3px 0 6px; }
+  .mx-u-data-band .ft{ left:14px; right:4px; bottom:6px; font-size:12px; line-height:1.4; }
 }
-@media (max-width:640px){ .mx-u-data-band .mx-play{ top:398px; } }
+@media (max-width:640px){ .mx-u-data-band .mx-play{ top:394px; } }

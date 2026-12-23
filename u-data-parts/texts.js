@@ -17,4 +17,4 @@ const bs=[...box.querySelectorAll('button:not(.mx-play)')].filter(b=>b.getClient
 return {name,built,res}`);if(r)(out[r.name]??={})[W]=r}}
 for(const [name,o] of Object.entries(out)){let d=0;const p=o[1000];for(const W of [320,271]){const q=o[W];if(!q){console.log('無い',name,W);d++;continue}const cmp=(k,a,b)=>{const x=a.filter(s=>!b.includes(s)),y=b.filter(s=>!a.includes(s));if(x.length+y.length){d++;console.log(`  ✕ ${name.slice(0,14)} ${W} ${k}：1000だけ ${JSON.stringify(x)}／${W}だけ ${JSON.stringify(y)}`)}};cmp('焼いた絵の字',p.built,q.built);for(const k of new Set([...Object.keys(p.res),...Object.keys(q.res)]))cmp(k,p.res[k]||[],q.res[k]||[])}
 bad+=d;console.log(`${d?'✕':'○'} ${name.slice(0,22)}：比べた場面 ${Object.keys(p.res).length}、ちがい ${d}`)}
-console.log('ちがいの合計',bad);fs.writeFileSync('C:/Myapp/_review/mx/c5-fix1/data/texts.json',JSON.stringify(out,null,1))}catch(e){console.error(e)}finally{srv.close();await B.close();process.exit(0)}})();
+console.log('ちがいの合計',bad);fs.writeFileSync('C:/Myapp/_review/mx/c5-fix2/data/texts.json',JSON.stringify(out,null,1))}catch(e){console.error(e)}finally{srv.close();await B.close();process.exit(0)}})();

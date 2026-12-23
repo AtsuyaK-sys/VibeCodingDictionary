@@ -1,10 +1,17 @@
-.mx-u-layout-zip .ya rt{ font-size:12px; font-weight:700; letter-spacing:0; line-height:1.1; }
+    // 広い画面でも、下の行へ移る言葉は、先に下りてから横へ動く
+    const DN = (a, b, k, on) => !nar && b[1] > a[1] + 4 ? ease.inOutCubic(clamp(k / .5)) : QY(k, on);
 >>>
-/* ふりがなは、漢字の幅を広げないように、上へ重ねて置く。長い物は、語の頭にそろえて、次のかなの上まではみ出させる */
-.mx-u-layout-zip .ya ruby{ display:inline-block; position:relative; padding-top:13px; line-height:1.15; }
-.mx-u-layout-zip .ya rt{ display:block; position:absolute; left:50%; top:0; transform:translateX(-50%); white-space:nowrap; font-size:12px; font-weight:700; letter-spacing:-.08em; line-height:1.1; }
+    // 広い画面でも、次の行へ移る言葉（VT）は、先に下りてから横へ動く。もどる時は、先に横へ動いてから上がる
+    const VT = (a, b, on) => !nar && (on ? b[1] > a[1] + 4 : b[1] < a[1] - 4), DN = (a, b, k, on) => VT(a, b, on) ? ease.inOutCubic(clamp(on ? k / .5 : k * 2 - 1)) : QY(k, on);
 ===
-@media (max-width:300px){ .mx-u-layout-zip .rows p
+(k > 0 && k < 1 && to[i][1] < from[i][1] + 4 ? 
 >>>
-@media (max-width:640px){ .mx-u-layout-zip .ya .l rt{ left:0; transform:none; } }
-@media (max-width:300px){ .mx-u-layout-zip .rows p
+(k > 0 && k < 1 && !VT(from[i], to[i], on) ? 
+===
+else if (m.k < 1 && m.b[1] > m.a[1] + 4) for (const n of [1, 5]) m.v[n] = lerp(m.a[n], m.b[n], DN(m.a, m.b, m.k)); }); };
+>>>
+else if (m.k < 1 && VT(m.a, m.b, S.cur)) for (const n of [1, 5]) m.v[n] = lerp(m.a[n], m.b[n], DN(m.a, m.b, m.k, S.cur)); }); };
+===
+(m.b[1] < m.a[1] + 4 ? up * (nar ? 2 : 16) : 0)
+>>>
+(VT(m.a, m.b, S.cur) ? 0 : up * (nar ? 2 : 16))

@@ -8,4 +8,4 @@
 
 ## サイクル5（画面の演出）
 - 骨組みずみ：`new/motion-design`（C:\Myapp\VCD-motion-design。元は new/motion-3d）。指示は brief-c5.md。
-- 担当の順番：hero（9件で決まり。直しも統合ずみ）・type（9件で決まり。最後の手直しも統合ずみ）・layout（直しを統合。8枚の絵・記録表・ファスナーを再採点 c5-eval\result-layout2.md）・data（直しを統合。1秒・輪ゴム・卒業写真・地球の水を再採点 c5-eval\result-data2.md）・story（7/9合格。線・茶わん3.4を直し中 c5-fix1）・mark（6/9合格。はりねずみ2.8・オコジョ2.8・動物園3.4を直し中 c5-fix1）・cut（作業中）。採点の指示は eval-brief-c5.md、統合は scripts\mgu.sh、写真は WT と PG を付けて shoot.sh。
+- 担当の順番：hero（9件で決まり。直しも統合ずみ）・type（9件で決まり。最後の手直しも統合ずみ）・layout（直しを統合。8枚の絵・記録表・ファスナーを再採点 c5-eval\result-layout2.md）・data（直しを統合。1秒・輪ゴム・卒業写真・地球の水を再採点 c5-eval\result-data2.md）・story（7/9合格。線・茶わん3.4を直し中 c5-fix1）・mark（6/9合格。はりねずみ2.8・オコジョ2.8・動物園3.4を直し中 c5-fix1）・cut（9件できた。採点へ c5-eval\result-cut.md）。採点の指示は eval-brief-c5.md、統合は scripts\mgu.sh、写真は WT と PG を付けて shoot.sh。

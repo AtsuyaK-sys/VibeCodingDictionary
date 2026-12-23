@@ -1,37 +1,41 @@
 /* ---------- 記録表が手紙になる ---------- 表のます目と、文の中の同じ言葉は、同じ1つの部品。2つの組み方で置き場所を測っておき、その間を運ぶ。罫線は、その言葉の下線になる */
 const LOG = { head:['日付', '気温', '雪の深さ', '来たもの'],
   row:[['12月3日', '−4℃', '18cm', '郵便屋さん'], ['12月19日', '−11℃', '96cm', 'だれも来ない'], ['1月8日', '−17℃', '2m10cm', 'きつね'], ['2月2日', '−9℃', '1m74cm', 'あなた']],
-  text:['[0]、朝の[h]は[1]。庭の雪はまだ[2]で、[3]が、今年さいごの手紙を届けてくれました。', '[0]は[1]。雪は[2]になり、[3]ので、窓の霜に字を書いて遊びました。', '[0]、いちばん寒い[1]。[2]まで積もった雪を登って、[3]が、二階の窓をのぞきました。', '[0]、[1]。雪が[2]に減った朝、ふもとの道に、[3]の姿が見えたのです。'] };
+  // / は、行を折ってよい所
+  text:['[0]、/朝の/[h]は/[1]。/庭の/雪は/まだ/[2]で、/[3]が、/今年さいごの/手紙を/届けて/くれました。', '[0]は/[1]。/雪は/[2]になり、/[3]ので、/窓の/霜に/字を/書いて/遊びました。', '[0]、/いちばん/寒い/[1]。/[2]まで/積もった/雪を/登って、/[3]が、/二階の/窓を/のぞきました。', '[0]、/[1]。/雪が/[2]に/減った/朝、/ふもとの/道に、/[3]の/姿が/見えたのです。'] };
 IT.table = { name:'記録表のます目がほどけて、冬の手紙になる', en:'A Table Turns into a Letter', h:580, wide:true, tags:['表と文章', '明朝とゴシック', '数字', '物語'],
   desc:'山小屋の冬番がつけた、4行4列の記録表。「手紙で読む」を押すと、日付・気温・雪の深さ・来たものが、表のます目から文の中へ1つずつ移り、間に言葉が書き足されます。罫線は、その言葉の下線になります。数字は1つも変わらないのに、だれも来なかった日や、うれしかった朝が伝わります。活動の報告、旅の記録、成績や健康の記録を、数字だけで終わらせたくない画面に。',
   init:(el) => lay(el, 'table', `
-    <div class="mx-u-layout-sr"><table><caption>山小屋の冬番の記録</caption><tr>${LOG.head.map(t => `<th scope="col">${t}</th>`).join('')}</tr>${LOG.row.map(q => `<tr>${q.map(t => `<td>${t}</td>`).join('')}</tr>`).join('')}</table>${LOG.text.map((s, i) => `<p>${s.replace('[h]', '気温').replace(/\[(\d)\]/g, (_, k) => LOG.row[i][k])}</p>`).join('')}</div>
+    <div class="mx-u-layout-sr"><table><caption>山小屋の冬番の記録</caption><tr>${LOG.head.map(t => `<th scope="col">${t}</th>`).join('')}</tr>${LOG.row.map(q => `<tr>${q.map(t => `<td>${t}</td>`).join('')}</tr>`).join('')}</table>${LOG.text.map((s, i) => `<p>${s.replace(/\//g, '').replace('[h]', '気温').replace(/\[(\d)\]/g, (_, k) => LOG.row[i][k])}</p>`).join('')}</div>
     <p class="mx-u-layout-sr" aria-live="polite"></p>
     <div aria-hidden="true"><p class="ttl"><b>山小屋の冬番</b><span>標高1,640m　ひと冬の記録</span></p>
       <div class="tb">${LOG.head.map(t => `<i class="hd">${t}</i>`).join('')}${LOG.row.flat().map(t => `<i>${t}</i>`).join('')}</div>
-      <div class="tx">${LOG.text.map((s, i) => `<p>${s.split(/(\[.\])/).map(t => t === '[h]' ? '<em class="h">気温</em>' : /^\[/.test(t) ? `<em class="k${t[1]}">${LOG.row[i][+t[1]]}</em>` : [...t].map(c => `<i>${c}</i>`).join('')).join('')}</p>`).join('')}</div>
+      <div class="tx">${LOG.text.map((s, i) => `<p>${s.split('/').map(b => `<span>${b.split(/(\[.\])/).map(t => t === '[h]' ? '<em class="h">気温</em>' : /^\[/.test(t) ? `<em class="k${t[1]}">${LOG.row[i][+t[1]]}</em>` : [...t].map(c => `<i>${c}</i>`).join('')).join('')}</span>`).join('')}</p>`).join('')}</div>
       <div class="fl">${LOG.row.map((q, i) => q.map((t, k) => `<b class="${i === 3 && k === 3 ? 'you' : ''}">${t}</b>`).join('')).join('')}</div></div>
     ${seg('見せ方', ['記録表で見る', '手紙で読む'])}`, (S) => {
     const { g, w, h, nar, dpr } = S, NV = '#17324a', RD = [193, 30, 56], IN = [23, 50, 74], sr = S.$('[aria-live]'), tb = S.$('.tb'), tx = S.$('.tx'), cells = S.$$('.tb > i:not(.hd)'), hd = S.$$('.tb > .hd'), ems = S.$$('.tx p').map(q => [0, 1, 2, 3].map(k => q.querySelector('.k' + k))).flat(), hw = S.$('.tx .h'), fly = S.$$('.fl b'), words = S.$$('.tx p').map(q => [...q.querySelectorAll('i')]), r = rng(14);
-    let A = [], B = [], M = [], HA, HB;
+    let A = [], B = [], M = [], HA, HB, RL = [];
     /* 2つの組み方で、同じ言葉の場所と大きさを測る。[左, 下, 字の大きさの比, 線の左, 線の幅, 線の高さ, 赤み] */
     const measure = () => { const o = S.ui.getBoundingClientRect(), q = o.width / S.ui.clientWidth || 1, R = (e) => { const b = e.getBoundingClientRect(); return [(b.left - o.left) / q, (b.top - o.top) / q, b.width / q, b.height / q]; }; const base = parseFloat(getComputedStyle(fly[0]).fontSize);
       A = cells.map((e) => { const s = document.createRange(); s.selectNodeContents(e); const a = R(e), t = R(s), f = parseFloat(getComputedStyle(e).fontSize); return [t[0], t[1] + t[3] / 2, f / base, a[0], a[2], a[1] + a[3], 0]; });
       B = ems.map((e) => { const t = R(e), f = parseFloat(getComputedStyle(e).fontSize); return [t[0], t[1] + t[3] / 2, f / base, t[0], t[2], t[1] + t[3] / 2 + f * .68, 1]; });
+      { const lh = parseFloat(getComputedStyle(tx).lineHeight); RL = []; for (let y = B[0][5]; y < h - 14; y += lh) RL.push(y); }
       hw.style.transform = 'none'; HA = R(hd[1]); HB = R(hw); { const s = document.createRange(); s.selectNodeContents(hd[1]); const a = R(s); HA[1] = a[1]; HA[3] = a[3]; } if (!M.length) M = A.map(a => new Mv(a)); else M.forEach((m, i) => { m.v = [...(S.cur ? B : A)[i]]; m.a = [...m.v]; m.b = [...m.v]; m.k = 1; }); };
     measure(); document.fonts.ready.then(() => { if (S.box.isConnected && M.every(m => m.k >= 1)){ measure(); S.redraw(); } });
     let p = 99, snow = 0, WT = Array(16).fill(0), T0 = [0, 0, 0, 0]; const from = { s:0 }, DUR = nar ? 1.15 : .95, BASE = 1.55;
     // スマホは行が詰まっているので、手紙へは「先に下りて、後から横へ」、表へは「先に横へ、後から上へ」動かす。横にすれちがう時の重なりをさける
     const QX = (k, on) => ease.inOutCubic(nar ? clamp(on ? (k - .4) / .6 : k / .6) : k), QY = (k, on) => ease.inOutCubic(nar ? clamp(on ? k / .6 : (k - .4) / .6) : k);
+    // 広い画面でも、次の行へ移る言葉（VT）は、先に下りてから横へ動く。もどる時は、先に横へ動いてから上がる
+    const VT = (a, b, on) => !nar && (on ? b[1] > a[1] + 4 : b[1] < a[1] - 4), DN = (a, b, k, on) => VT(a, b, on) ? ease.inOutCubic(clamp(on ? k / .5 : k * 2 - 1)) : QY(k, on);
     /* 出発の時刻を決める：1つずつ、ほかの言葉（動いている物も、まだ待っている物も）と重ならない、いちばん早い時刻をさがす */
-    const plan = (from, to, order, on) => { const W = fly.map(e => [e.offsetWidth, e.offsetHeight * .74]), box = (i, t) => { const k = clamp(t / DUR), s = lerp(from[i][2], to[i][2], QX(k, on)), x = lerp(from[i][0], to[i][0], QX(k, on)), y = lerp(from[i][1], to[i][1], QY(k, on)); return [x, y - W[i][1] * s / 2, x + W[i][0] * s, y + W[i][1] * s / 2]; };
-      const hit = (a, b) => max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1])), done = {}; let t0 = 0;
+    const plan = (from, to, order, on) => { const W = fly.map(e => [e.offsetWidth, e.offsetHeight * .8]), box = (i, t) => { const k = clamp(t / DUR), s = lerp(from[i][2], to[i][2], QX(k, on)), x = lerp(from[i][0], to[i][0], QX(k, on)), y = lerp(from[i][1], to[i][1], DN(from[i], to[i], k, on)) - (k > 0 && k < 1 && !VT(from[i], to[i], on) ? sin(PI * k) * (nar ? 2 : 16) : 0); return [x, y - W[i][1] * s / 2, x + W[i][0] * s, y + W[i][1] * s / 2]; };
+      const hit = (a, b) => max(0, min(a[2], b[2]) - max(a[0], b[0]) + 9) * max(0, min(a[3], b[3]) - max(a[1], b[1])), done = {}; let t0 = 0;
       for (const r of order){ let best = null; for (const cols of [[0, 1, 2, 3], [3, 2, 1, 0], [1, 0, 2, 3], [2, 3, 1, 0], [1, 3, 2, 0], [3, 1, 2, 0]]){ const tr = { ...done }; let sum = 0, last = t0; for (const c of cols){ const i = r * 4 + c; let b = [1e9, 0]; for (let n = 0; n < 16; n++){ const w0 = last + n * .07; let v = n * .6; for (let m = 0; m <= 14; m++){ const t = w0 + DUR * m / 14, me = box(i, t - w0); for (let o = 0; o < 16; o++) if (o !== i) v += hit(me, tr[o] == null ? box(o, 0) : box(o, t - tr[o])) * .5; } if (v < b[0]) b = [v, w0]; } tr[i] = b[1]; last = b[1] + .06; sum += b[0]; } sum += last * 6; if (!best || sum < best[0]) best = [sum, tr, last]; } Object.assign(done, best[1]); t0 = best[2] + .1; }
       return Array.from({ length:16 }, (_, i) => done[i]); };
-    S.go = (i) => { p = 0; from.s = snow; const q = plan(i ? A : B, i ? B : A, !!i === nar ? [3, 2, 1, 0] : [0, 1, 2, 3], i), b0 = i ? BASE : .35; WT = q.map(v => v + b0); M.forEach((m, k) => m.go(i ? B[k] : A[k], WT[k], DUR, ease.inOutCubic)); const end = max(...WT) + DUR; T0 = [0, 1, 2, 3].map(r => nar ? end - .1 + r * .45 : max(...WT.slice(r * 4, r * 4 + 4)) + DUR + .05); };
+    S.go = (i) => { p = 0; from.s = snow; const q = plan(i ? A : B, i ? B : A, !!i === nar ? [3, 2, 1, 0] : [0, 1, 2, 3], i), b0 = i ? BASE : .35; WT = q.map(v => v + b0); M.forEach((m, k) => m.go(i ? B[k] : A[k], WT[k], DUR, ease.inOutCubic)); const end = max(...WT) + DUR; T0 = [0, 1, 2, 3].map(r => nar && !i ? end : max(...WT.slice(r * 4, r * 4 + 4)) + DUR + .05); };
     S.say = (i) => { sr.textContent = i ? '手紙の文章にしました。' : '記録の表にしました。'; };
     // 雪は、言葉より先に積もる。表にもどす時は、言葉が動いた後でとける
-    S.tick = (dt) => { p += dt; snow = lerp(from.s, S.cur, ease.inOutSine(clamp((p - (S.cur ? .05 : 1.9)) / 1.5))); M.forEach(m => { m.step(dt); if (nar){ const x = QX(m.k, S.cur), y = QY(m.k, S.cur); for (const n of [0, 2, 3, 4]) m.v[n] = lerp(m.a[n], m.b[n], x); for (const n of [1, 5]) m.v[n] = lerp(m.a[n], m.b[n], y); } }); };
+    S.tick = (dt) => { p += dt; snow = lerp(from.s, S.cur, ease.inOutSine(clamp((p - (S.cur ? .05 : 1.9)) / 1.5))); M.forEach(m => { m.step(dt); if (nar){ const x = QX(m.k, S.cur), y = QY(m.k, S.cur); for (const n of [0, 2, 3, 4]) m.v[n] = lerp(m.a[n], m.b[n], x); for (const n of [1, 5]) m.v[n] = lerp(m.a[n], m.b[n], y); } else if (m.k < 1 && VT(m.a, m.b, S.cur)) for (const n of [1, 5]) m.v[n] = lerp(m.a[n], m.b[n], DN(m.a, m.b, m.k, S.cur)); }); };
     /* 小屋：丸太は1本ずつ丸みを付け、窓の光は雪にも落ちる。屋根の雪は厚みと、かげの青を持つ */
     const HS = nar ? .6 : 1, HWd = 232, HHt = 440, hut = sheet((HWd + 40) * HS, HHt * HS, max(1.25, dpr), (q) => { q.scale(HS, HS); q.translate(20, 0); const R = rng(77), lin = (y0, y1, ...c) => { const l = q.createLinearGradient(0, y0, 0, y1); c.forEach((v, i) => l.addColorStop(i / (c.length - 1), v)); return l; };
       // 煙突：石積み
@@ -53,7 +57,7 @@ IT.table = { name:'記録表のます目がほどけて、冬の手紙になる'
     const FL = Array.from({ length:nar ? 34 : 70 }, () => [r() * w, r() * h, .9 + r() * 2.4, 14 + r() * 26, r() * TAU]);
     S.draw = (T) => {
       g.drawImage(back, 0, 0, w, h);
-      const top = lerp(S0, S1, snow), hy = !nar ? HT0 : snow < .62 ? HT0 : lerp(lerp(S0, S1, snow) + 4, HT1, sm(.7, 1, snow)), surf = (x) => top + 9 * sin(x * .009 + 1) + 5 * noise(x * .02, 3) - 10 * exp(-pow((x - HX - HWd * HS * .5) / (120 * HS), 2));
+      const top = lerp(S0, S1, snow), hy = !nar ? HT0 : snow < .62 ? HT0 : lerp(lerp(S0, S1, snow) + 4, HT1, sm(.94, 1, snow)), surf = (x) => top + 9 * sin(x * .009 + 1) + 5 * noise(x * .02, 3) - 10 * exp(-pow((x - HX - HWd * HS * .5) / (120 * HS), 2));
       // 煙と小屋
       g.fillStyle = '#f2f8fb'; for (let i = 0; i < 6; i++){ const a = mod(T * .22 + i / 6, 1); g.globalAlpha = .75 * sin(PI * min(1, a * 1.1)); g.beginPath(); g.arc(HX + 163 * HS + 16 * sin(a * 5 + T * .4) * a + a * 26, hy + 12 * HS - a * 74 * (nar ? .8 : 1), (5 + a * 13) * HS, 0, TAU); g.fill(); } g.globalAlpha = 1; g.drawImage(hut, HX - 20 * HS, hy, (HWd + 40) * HS, HHt * HS);
       // 雪：下から積もり、そのまま便箋になる
@@ -61,13 +65,15 @@ IT.table = { name:'記録表のます目がほどけて、冬の手紙になる'
       g.fillStyle = '#ffffff'; for (const [x, y, s, v, a] of FL){ const Y = mod(y + T * v, h), X = mod(x + 14 * sin(T * .5 + a), w); if (Y > surf(X)) continue; g.beginPath(); g.arc(X, Y, s, 0, TAU); g.fill(); }
       // 見出しの行
       const w1 = WT[1], kf = p > 20 ? S.cur : S.cur ? clamp((p - w1) / DUR) : 1 - clamp((p - w1) / DUR), hf = S.cur ? 1 - pr(p, w1 - .3, .3) : pr(p, w1 + DUR, .4); hd.forEach((e, i) => { e.style.opacity = i === 1 && !nar ? +(kf <= 0) : p > 20 ? +!S.cur : hf; });
+      // 便箋の罫線：雪が積もり終わると、言葉が来る前に引かれる
+      { const a = p > 20 ? S.cur : S.cur ? pr(p, 1.35, .5) : 1 - pr(p, 0, .4), x0 = tx.offsetLeft, W = tx.offsetWidth; if (a > 0){ g.fillStyle = '#b4cfdd'; RL.forEach((y, i) => g.fillRect(x0, y, W * ease.outCubic(clamp(a * 1.6 - i * .05)), 1)); } }
       // 罫線：言葉の下線になる
       const lit = nar ? 1.2 : 1.6; M.forEach((m) => { const v = m.v, c = v[6]; g.fillStyle = `rgb(${IN.map((a, i) => round(lerp(a, RD[i], c))).join()})`; g.globalAlpha = lerp(.55, 1, c); g.fillRect(v[3], v[5], v[4], lerp(lit, lit + .6, c)); }); g.globalAlpha = 1;
-      M.forEach((m, i) => { const v = m.v, up = m.k > 0 && m.k < 1 ? sin(PI * m.k) : 0; fly[i].style.transform = `translate(${v[0].toFixed(2)}px, ${(v[1] - up * (nar ? 2 : 16)).toFixed(2)}px) scale(${(v[2] * (1 + up * .12)).toFixed(4)}) translate(0, -50%)`; fly[i].style.color = `rgb(${IN.map((a, k) => round(lerp(a, RD[k], v[6]))).join()})`; });
+      M.forEach((m, i) => { const v = m.v, up = m.k > 0 && m.k < 1 ? sin(PI * m.k) : 0; fly[i].style.transform = `translate(${v[0].toFixed(2)}px, ${(v[1] - (VT(m.a, m.b, S.cur) ? 0 : up * (nar ? 2 : 16))).toFixed(2)}px) scale(${(v[2] * (1 + up * .12)).toFixed(4)}) translate(0, -50%)`; fly[i].style.color = `rgb(${IN.map((a, k) => round(lerp(a, RD[k], v[6]))).join()})`; });
       // 「気温」は、見出しから最初の文へ
       { const kk = nar ? +!!S.cur : ease.inOutCubic(kf); hw.style.opacity = nar ? sm(.7, 1, kf) : +(kf > 0); hw.style.fontFamily = kf < .5 ? GO : ''; hw.style.fontWeight = kf < .5 ? 700 : ''; const s0 = nar ? .8 : 14 / 23; hw.style.transform = `translate(${((HA[0] - HB[0]) * (1 - kk)).toFixed(2)}px, ${((HA[1] + HA[3] / 2 - HB[1] - HB[3] / 2) * (1 - kk)).toFixed(2)}px) scale(${lerp(s0, 1, kk).toFixed(3)})`; }
       // つなぎの言葉：その行の言葉が着いたら、1字ずつ書かれる
-      words.forEach((l, i) => { const t0 = T0[i]; l.forEach((e, k) => { e.style.opacity = p > 20 ? S.cur : S.cur ? pr(p, t0 + k * .026, .22) : 1 - pr(p, 0, .3); }); });
+      words.forEach((l, i) => { const t0 = T0[i]; l.forEach((e, k) => { e.style.opacity = p > 20 ? S.cur : S.cur ? pr(p, t0 + k * .02, .2) : 1 - pr(p, 0, .3); }); });
     };
   }, { seq:[[2.6, 1]], still:13 }),
 };
