@@ -137,6 +137,9 @@
 .mx-x-data-house.has-color .so[data-j=cold] .l3{ fill:#dbe2e4; }
 .mx-x-data-house.has-color .su{ color:#fff; }
 .mx-x-data-house.has-color .su .do{ width:max-content; margin:0 auto; padding:0 8px; background:var(--midori); }
+.mx-x-data-house.has-color .su .yo{ width:max-content; margin:0 auto; padding:0 6px 2px; background:var(--midori); }
+.mx-x-data-house.has-color .su[data-j=hot] .yo{ background:var(--aka); }
+.mx-x-data-house.has-color .su[data-j=cold] .yo{ background:#4d6272; }
 .mx-x-data-house.has-color .su[data-j=hot] .do{ background:var(--aka); }
 .mx-x-data-house.has-color .su[data-j=cold] .do{ background:#4d6272; }
 .mx-x-data-house.has-color .sa{ color:var(--aka); }
@@ -502,7 +505,7 @@
 /* 6 仕上げ */
 .mx-x-data-anketo .err{ background:#fff; color:#b00d22; border:2px solid #d3122a; }
 .mx-x-data-anketo.has-done .ato{ background:var(--sumi); color:#fff; }
-.mx-x-data-anketo.has-done .w:has(select:disabled){ cursor:default; border-bottom-color:transparent; }
+.mx-x-data-anketo.has-done .w:has(select:disabled){ cursor:default; border-bottom-color:transparent; padding-right:.1em; }
 .mx-x-data-anketo.has-done .w:has(select:disabled)::after{ visibility:hidden; }
 
 /* ========== ロープウェイの運行盤 ==========

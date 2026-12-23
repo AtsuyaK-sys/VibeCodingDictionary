@@ -590,9 +590,9 @@ const A_NAKA = [
   ['だれ', '全校・低学年・中学年・高学年'],
   ['どのくらいの人', 'いちばん多くの人・半分をこえる人・3割をこえる人・1割より少ない人・人数で言う（文には「54人」と出る。いつでも本当）'],
   ['えらんだ人数（低・中・高学年）', ['[[揚げパン　17・30・47人]]', '[[カレー　54・33・18人]]', '[[からあげ　16・28・21人]]', '[[フルーツポンチ　10・6・4人]]', '[[ソフト麺　5・9・14人]]']],
-  ['判定', '合えば「言えます。」。半分・3割に足りなければ「言いすぎです。」。いちばんでない時と、1割より多い時は「ちがいます。」'],
+  ['判定', '合えば「言えます。」。半分・3割に足りなければ「言いすぎです。」。ほかは「ちがいます。」'],
   ['理由の文', ['[[はじめに「低学年102人のうち54人（52.9%）。」、その後に続ける]]', '[[半分・3割　「半分（51人）を、こえています。」か「半分（156人）には、とどきません。」]]', '[[いちばん　「5つの中で、いちばん多い数です。」。ちがえば、はじめから「いちばん多いのは、揚げパンの47人。カレーは、18人です。」]]', '[[1割　「1割（31.2人）より、少ない数です。」か「多い数です。」]]', '[[人数　「人数を、そのまま言っています。」]]']],
-  ['山', '8人ずつ積んだ山を、横に5つ。多い順。山の根もとに名前と人数。文に入らない人は、根もとの下に'],
+  ['山', '8人ずつ積んだ山を、横に5つ。多い順。根もとに名前と人数、その下に、文に入らない人'],
   ['置き方', '左に、文・判定・ボタン「この1文に決める」・形の見本「低学年　中学年　高学年　輪郭だけ＝文に入らない人」。右の半分に、山'],
   ['いちばん下', '「学校も人数も、架空です。1人を1つの形で、312人をぜんぶ描いています。」'],
   ['スマホ', '文・判定・山・ボタンの順。山は横にたおし、縦5人の帯を5段。文に出ている食べ物の帯がいちばん上で、残りは多い順。くらべる線は縦に、全部の帯に通す。文に入らない人は、右のはし'],
@@ -614,13 +614,13 @@ const A_E = [
   ['積み方', '下から低・中・高学年の順'],
   ['くらべる線', '赤い点線1本と、札「半分の線 156人」。いまの人数で計算し直す。いちばんと人数の時は、線なし'],
   ['線と人', '線の下は、線の人数まで（31.8人なら31人）。こえた人は、線の上へ8pxはなす。段のとちゅうでこえた山の所だけ、線を1段下げる'],
-  ['赤ペンの印', '60px（スマホ44px）。言える時は二重丸。言えない時は波線で、文の中のまちがった言葉（言い方。いちばんでない時は食べ物）の下にも同じ波線'],
+  ['赤ペンの印', '60px（スマホ44px）。言える時は二重丸。言えない時は波線で、文の中のまちがった言葉（言い方か、いちばんでない食べ物）の下にも'],
 ];
 const A_UGOKI = [
   ['出る人', '先に動く。根もとの下へ出ながら、輪郭だけに'],
   ['残る人', '0.32秒おくれて、すき間をつめる。山ごと、多い順に入れかわる'],
   ['1人の動き', '1.2秒まで。0.022秒ずつずらし、横へ動く人は6pxだけはねる'],
-  ['名前と線', '名前は0.9秒、線は0.7秒で、新しい場所へ'],
+  ['名前と線', '名前は0.9秒、線は0.7秒'],
   ['二重丸', '人が止まるころ、外、内の順に、0.5秒ずつで書く'],
 ];
 const A_SIAGE = [
@@ -672,7 +672,7 @@ IT.anketo = XS.item({
     ['左に絞りこみの欄、右に丸いグラフが並び、何が言えるのか分からない。', '絞りこみの欄と丸いグラフをなくしてください。「[[低学年]]の[[半分をこえる人]]が、[[カレー]]をえらんだ。」の1文を画面でいちばん大きく置き、その3つの言葉を選択欄にします。グラフは、文の右に証拠として置いてください。'],
     ['学年を替えると、グラフがぱっと入れかわり、ほかの人がどこへ行ったのか分からない。', '人を消さないでください。文に入らない人は、先に山の下へ出し、輪郭だけで残します。0.32秒おくれて、残った人がすき間をつめ、山を多い順に並べかえてください。'],
   ],
-  recipe:[['1人の間かく', '14pxまで。8人で1段'], ['くらべる線', '半分・3割・1割。いまの人数で計算し直す'], ['動き', '出る人が先、残る人は0.32秒おくれ。1.2秒まで'], ['色', '緑 #0f8a4b、橙 #f07f00、紺 #1b3f95、赤 #d3122a'], ['書体', 'BIZ UDPGothic だけ。文は60px']],
+  recipe:[['1人の間かく', '14pxまで。8人で1段'], ['くらべる線', '半分・3割・1割。いまの人数で計算し直す'], ['動き', '出る人が先、残る人は0.32秒おくれ。1.2秒まで'], ['色', '緑 #0f8a4b、橙 #f07f00、紺 #1b3f95、赤 #d3122a'], ['書体', 'BIZ UDPGothic だけ。文は58pxまで']],
   reduce:'人・名前・線は、新しい場所へすぐ替わります。赤ペンの印も、はじめから書いてあります。',
   prompt:`${A_NERAI}本当に言える1文を決めて、[[学校のだより（架空）]]にのせるための画面です。HTML・CSS・JavaScript だけの1ページで、外部の画像は使いません。
 ・組み方：左に、画面でいちばん大きな1文と、判定、主ボタン。右に、312人の山を多い順に5つ。1画面で全部見せる。スマホでは、文、判定、山、主ボタンの順に縦へ。
@@ -755,7 +755,7 @@ function ropeway(S){
     <path class="hasi" d="M${N(HX - 5)} ${N(HY)}L${N(HX - (nar ? 13 : 24))} ${H}M${N(HX + 5)} ${N(HY)}L${N(HX + (nar ? 13 : 24))} ${H}${[.2, .4, .6].map((k) => { const a = lerp(HY, H, k), b = lerp(HY, H, k + .2), p = lerp(5, nar ? 13 : 24, k), q = lerp(5, nar ? 13 : 24, k + .2); return `M${N(HX - p)} ${N(a)}L${N(HX + q)} ${N(b)}M${N(HX + p)} ${N(a)}L${N(HX - q)} ${N(b)}`; }).join('')}M${N(HX - (nar ? 8 : 14))} ${N(ro(HX, 1))}H${N(HX + (nar ? 8 : 14))}M${N(HX - (nar ? 12 : 20))} ${N(ro(HX))}H${N(HX + (nar ? 12 : 20))}"/>
     <path class="rope" d="${rop[0]}"/><path class="eki0" d="M0 ${N(ro(0, 1) - (nar ? 7 : 10))}H${nar ? 16 : 34}V${N(ro(0) + (nar ? 34 : 54))}H0ZM${w} ${N(ro(w, 1) - (nar ? 7 : 10))}H${w - (nar ? 16 : 34)}V${N(ro(w) + (nar ? 34 : 54))}H${w}Z"/>
     <g clip-path="url(#yama)"><rect class="yb" width="${w}" height="${H}"/><rect class="yg" y="0" height="${H}"/><rect class="yr" width="${w}" height="${N(y(SEN))}"/></g><path class="yline" d=""/>
-    <path class="sen15" d="M0 ${N(y(SEN))}H${N(NX)}"/><text class="st" x="${nar ? 4 : 8}" y="${N(y(SEN) - 6)}">15m/s${nar ? '' : ' 再開の線'}</text><path class="mine" d="M0 0V-${nar ? 8 : 12}"/>
+    <path class="sen15" d="M0 ${N(y(SEN))}H${N(NX)}"/><text class="st">15m/s${nar ? '' : ' 再開の線'}</text><path class="mine" d="M0 0V-${nar ? 8 : 12}"/>
     <circle class="ten0" cx="${N(NX)}" r="${nar ? 4 : 6}"/>
     <g class="kago mae2"><g class="kg">${kago(HITO2[0], 0)}</g></g>
     <g class="fuki" transform="translate(${N(HX)} ${N(HY - (nar ? 16 : 26))})"><path class="sao" d="M0 0V${nar ? 16 : 26}"/>${[0, 1, 2, 3, 4].map((i) => `<path class="f${i % 2}" d="M0 ${N(-sl * (.42 - i * .045))}L${N(-sl - .5)} ${N(-sl * (.42 - (i + 1) * .045))}V${N(sl * (.42 - (i + 1) * .045))}L0 ${N(sl * (.42 - i * .045))}Z"/>`).join('')}</g></svg>`;
@@ -770,7 +770,9 @@ function ropeway(S){
     const n = keika(t), x0 = NX - (t - floor(t) + n - 1) * MW - MW / 2, g = q('.yg'); g.setAttribute('x', N(max(0, x0))); g.setAttribute('width', N(n ? NX - max(0, x0) : 0));
     let h = n ? `<span class="tuz" style="right:${N(w - NX + 8)}px">弱い風が ${n}分</span>` : '';
     for (let m = i0; m <= t; m++) if ((T0 + m) % 5 === 0){ const x = NX - (t - m) * MW; if (x > 16 && x < NX - (nar ? 12 : 14)) h += `<span class="tk" style="left:${N(x)}px">${jikoku(T0 + m)}</span>`; }
-    const mx = NX - (t - TOMARI) * MW, mi = q('.mine'); mi.setAttribute('transform', `translate(${N(mx)} ${N(y(KAZE[TOMARI]) - 3)})`); const mie = mx > (nar ? 30 : 40) && D.sent !== 'go'; mi.style.display = mie ? '' : 'none'; if (mie) h += `<span class="tm" style="left:${N(mx)}px;top:${N(y(SEN) - (nar ? 16 : 20))}px">14:20 停止</span>`; $('.moji').innerHTML = h;
+    const mx = NX - (t - TOMARI) * MW, mi = q('.mine'); mi.setAttribute('transform', `translate(${N(mx)} ${N(y(KAZE[TOMARI]) - 3)})`); const mie = mx > (nar ? 34 : 40) && D.sent !== 'go', hi = mx > (nar ? 92 : 192), st = q('.st');
+    st.setAttribute('x', N(hi ? (nar ? 4 : 8) : NX - 8)); st.setAttribute('y', N(y(SEN) - (hi ? 6 : nar ? 13 : 18))); st.setAttribute('text-anchor', hi ? 'start' : 'end');   // 線の名前。赤い峰が左のはしに来たら、右のはしへ
+     mi.style.display = mie ? '' : 'none'; if (mie) h += `<span class="tm" style="left:${N(mx)}px;top:${N(y(SEN) - (nar ? 16 : 20))}px">14:20 停止</span>`; $('.moji').innerHTML = h;
     const v = jun2(KAZE, t); q('.ten0').setAttribute('cy', N(y(v))); kz.style.left = NX + 'px'; kz.style.transform = `translateY(${N(clamp(y(v) - (nar ? 36 : 58), 0, H - (nar ? 74 : 104)))}px)`;
     const s2 = `<b>${v.toFixed(1)}</b><small>m/s</small><span>いま${jikoku(floor(T0 + t + 1e-6))}</span>`, o = kz.firstChild; if (o.dataset.s !== s2){ o.dataset.s = s2; o.innerHTML = s2; }
   }
