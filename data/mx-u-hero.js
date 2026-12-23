@@ -380,6 +380,97 @@ function put(x, y, s) {
     }); } };
 NOTE.glasses = { source:[['雑学ネタ帳：視力検査とランドルト環', 'https://zatsuneta.com/archives/005397.html']], checked:CK, verify:'視力表の輪の割合（直径5・線の太さ1・切れ目1）は、出典で確かめました。店の名前・検査の時間は架空です。輪の大きさは見た目で決めた物で、本物の視力検査には使えません。' };
 
+/* ---------- 和菓子屋 ---------- 丸い生地を少しずつ回し、へらで筋を1本ずつ入れると花になる */
+IT.wagashi = { name:'和菓子屋：へらが16本の筋を入れて、丸い生地が菊になる', en:'Sixteen Presses', h:540, wide:true, tags:['和菓子', '縦書き', '手の仕事', '刻む'],
+  init:(el) => heroGL(el, 'wagashi', 6.6, `
+    <h3 class="sr-only">十六の筋で、菊になる。</h3><p class="h" aria-hidden="true">十六の<span>筋で、</span><br>菊になる。</p>
+    <p class="nm">菓子処　くるみ坂</p>
+    <fieldset><legend class="sr-only">今月の三つ</legend>${[['菊', '十六筋'], ['梅', '五筋'], ['柚子', '八筋']].map(([a, b], i) => `<label><input type="radio" name="wg${floor(performance.now())}" value="${i}"${i ? '' : ' checked'}><span><b>${a}</b>${b}</span></label>`).join('')}</fieldset>
+    <p class="ld">今月の主菓子は、三つ。<br>一つ三百八十円、朝十時から。</p>`, `
+float h2(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
+float fb(vec2 p){ return n2(p) * .55 + n2(p * 2.1 + 7.) * .28 + n2(p * 4.3 + 3.) * .17; }
+// いちばん近い筋からの、角度の近さ（1＝筋の底、0＝花びらの真ん中）と、その筋の深さ
+vec2 groove(vec2 q){ float seg = 6.2831853 / uN, a = atan(q.y, q.x) - uRot, k = floor(a / seg + .5), id = mod(k, uN), dep = clamp(uDone - id, 0., 1.); return vec2(1. - abs(a - k * seg) / (seg * .5), dep * uDeep); }
+// 高さ。半径1の、つぶれた玉
+float core(vec2 q){ float r = length(q) / .19; return r < 1. ? uCore * (.085 * sqrt(1. - r * r) + .05 * n2(q * 46.) + .03 * n2(q * 90.)) : 0.; }
+float hgt(vec2 q){
+  float r = length(q); if (r > 1.08) return 0.; vec2 g = groove(q); float v = g.x * g.x * g.x, rr = r * (1. + .085 * g.y * pow(g.x, 5.)); if (rr >= 1.) return 0.;
+  float h = .56 * sqrt(1. - pow(rr, 2.7)); h *= 1. - .40 * g.y * v * smoothstep(.0, .42, r); h -= .10 * uDim * exp(-r * r * 26.); return h + core(q);
+}
+const vec3 L = vec3(-.62, .55, .56);
+float shade(vec2 q, float z){ float s = 1., t = .03; for (int i = 0; i < 15; i++){ float d = z + L.z * t - hgt(q + L.xy * t); s = min(s, .5 + 7. * d / (t + .12)); t += .055 + t * .05; } return clamp(s, 0., 1.); }
+void mainImage(out vec4 o, in vec2 fc){
+  float sc = uRes.y / uH; vec2 p = fc / sc, q = (p - uC) / uR; float e = 1.4 / uR, r = length(q);
+  // 敷いた紙：小豆色。うすい繊維のむらと、上から落ちる光
+  float fib = fb(vec2(p.x * .02 + 3. * n2(p * .012), p.y * .22)) * .5 + fb(vec2(p.x * .3, p.y * .018)) * .5; vec3 pa = mix(vec3(.345, .118, .135), vec3(.415, .152, .165), fib); pa *= .80 + .42 * smoothstep(1.5, -.2, length((p / vec2(uRes.x / sc, uH)) - vec2(.30, .86)));
+  // 皿：黒に近い漆。ふちだけが光る
+  vec2 pc = q - vec2(.02, -.03); float pr = length(pc), PR = 1.30; vec3 bg = pa; float dsh = smoothstep(1.34, 1.0, length(pc - vec2(.10, -.12)) / 1.10); bg *= 1. - .55 * dsh;
+  if (pr < PR){ vec2 pn = pc / pr; float edge = smoothstep(PR - .10, PR - .03, pr), lit = dot(pn, normalize(L.xy)); vec3 lac = vec3(.075, .045, .045) + vec3(.10, .055, .05) * smoothstep(1.3, -.6, length(pc - vec2(-.7, .75))); lac = mix(lac, vec3(.13, .07, .065) + vec3(.55, .42, .36) * pow(max(0., -lit), 3.) * .35 + vec3(.6, .48, .42) * pow(max(0., lit), 5.) * .5, edge * (1. - smoothstep(PR - .02, PR, pr)) ); bg = mix(lac, bg, smoothstep(PR - e, PR, pr)); }
+  float z = hgt(q), s = shade(q + (z > 0. ? vec2(0.) : vec2(0.)), z); vec3 c;
+  if (z > 0.){
+    vec2 g = groove(q); vec3 n = normalize(vec3(hgt(q - vec2(e, 0)) - hgt(q + vec2(e, 0)), hgt(q - vec2(0, e)) - hgt(q + vec2(0, e)), 2. * e)); float gr = n2(p * 1.5) - .5; n = normalize(n + vec3(gr, n2(p * 1.5 + 9.) - .5, 0.) * .05);
+    vec3 al = mix(uCa, uCb, smoothstep(.12, .95, r + .10 * (fb(q * 3.) - .5))); al = mix(al, uCa * vec3(1., .86, .86), .35 * g.y * pow(g.x, 6.)); bool co = length(q) < .185 && uCore > .02; if (co) al = mix(uCc * .95, uCc * 1.3, n2(q * 60.));
+    float d = max(0., dot(n, L)), w = max(0., (dot(n, L) + .45) / 1.45), ao = 1. - .34 * g.y * pow(g.x, 3.) * smoothstep(0., .4, r); vec3 warm = mix(vec3(1.), vec3(1., .72, .66), .75);
+    c = al * (vec3(1.0, .965, .90) * d * s * .50 + warm * w * .26 * (.5 + .5 * s) + vec3(.47, .42, .43) * ao * (.5 + .5 * n.z)); c += al * vec3(.55, .16, .12) * (smoothstep(.0, .6, 1. - s) * .30 + .20 * g.y * pow(g.x, 3.)) * (.4 + w);   // 影の中へ、色がにじむ
+    vec3 hv = normalize(L + vec3(0., 0., 1.)); c += .10 * pow(max(0., dot(n, hv)), 22.) * s; float ed = smoothstep(1., .985, r * (1. + .085 * g.y * pow(g.x, 5.))); c = mix(bg * .4, c, ed);
+  } else c = bg * (.32 + .68 * s);
+  // 三角べら：木の棒。先が筋に当たり、離れるほど影が遠くなる
+  vec2 dir = vec2(cos(uTa), sin(uTa)); for (int k = 0; k < 2; k++){ vec2 b = q - (k == 0 ? vec2(.10, -.10) * (1. + uLift * 5.) : vec2(-.03, .05) * uLift * 2.); float x = dot(b, dir) - uTx, y = dot(b, vec2(-dir.y, dir.x)), hw = .115 * (1. + .10 * uLift) * smoothstep(-.16, .10, x + .10), bl = k == 0 ? .03 + .10 * uLift : e; float m = smoothstep(hw + bl, hw - bl * .2, abs(y)) * smoothstep(0. - bl, bl, x);
+    if (k == 0) c *= 1. - .55 * m * (1. - .4 * uLift); else { float gr = fb(vec2(x * 2.2, y * 34.)), up = step(0., y); vec3 wd = mix(vec3(.70, .50, .30), vec3(.88, .70, .47), gr); wd *= up > .5 ? 1.10 : .66; wd += .16 * smoothstep(.012, .0, abs(y)); c = mix(c, wd, m); } }
+  o = vec4(pow(clamp(c, 0., 1.), vec3(.92)), 1.);
+}`, { uH:540, uC:[0, 0], uR:200, uN:16, uDone:0, uDeep:1, uRot:0, uCore:0, uDim:0, uTa:-.62, uTx:0, uLift:0, uCa:[0, 0, 0], uCb:[0, 0, 0], uCc:[0, 0, 0] }, (S) => {
+    const { w, h, nar, $, $$, set } = S, R = nar ? w * .435 : min(h * .375, w * .23), TA = nar ? -.95 : -.62, hx = (s) => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16) / 255);
+    set('uH', h); set('uR', R); set('uC', nar ? w * .5 : w * .63, nar ? h * .345 : h * .5); set('uTa', TA);
+    const K = [{ n:16, a:'#ee9aa4', b:'#fdf6ee', c:'#e8b338' }, { n:5, a:'#f3b9bd', b:'#d9566e', c:'#f0c558' }, { n:8, a:'#f6c33e', b:'#fbe08a', c:'#6f8f3f' }].map(o => ({ ...o, a:hx(o.a), b:hx(o.b), c:hx(o.c) }));
+    // 1本ごとの時間：はじめの2本はゆっくり、だんだん速く
+    const plan = (n, t0, slow) => { const at = []; let t = t0; for (let i = 0; i < n; i++){ const d = max(slow ? .2 : .19, (slow ? .52 : .3) - i * .06); at.push([t, d]); t += d; } return { at, end:t }; };
+    let kind = 0, prev = 0, pl = plan(16, .55, true), born = -9; const first = pl;
+    S.end = first.end + 1.9;
+    $$('input').forEach(e => e.onchange = () => { S.skip(); prev = kind; kind = +e.value; title(); born = S.T; pl = plan(K[kind].n, S.T + .5, false); if (S.rm){ S.T += pl.end - S.T + 1.2; } S.redraw(); });
+    const TT = $('.h'), H3 = $('h3'), NM = [['十六', '菊'], ['五つ', '梅'], ['八つ', '柚子']], title = () => { const [a, b] = NM[kind]; TT.innerHTML = `${a}の<span>筋で、</span><br>${b}になる。`; TT.classList.toggle('lg', b.length > 1); H3.textContent = `${a}の筋で、${b}になる。`; }, rest = [$('.nm'), $('.ld'), $('fieldset')];
+    S.reset = () => { kind = 0; born = -9; pl = first; $$('input')[0].checked = true; title(); };
+    S.draw = (t) => {
+      const fresh = t - born < .42 && born > 0, k = K[fresh ? prev : kind], A = pl.at, N = k.n, seg = TAU / N; let done = 0, rot = 0, lift = 1, near = 0;
+      if (!fresh){ for (let i = 0; i < N; i++){ const [a, d] = A[i], u = clamp((t - a) / d); const press = sm(.18, .5, u), turn = i < N - 1 ? ease.inOutQuad(clamp((u - .62) / .38)) : 0; done += press; rot += turn * seg; if (t >= a && t < a + d) lift = u < .5 ? 1 - sm(0, .42, u) : sm(.52, .8, u); } near = pr(t, A[0][0] - .5, .42) * (1 - pr(t, pl.end + .05, .5, ease.inCubic)); if (t > pl.end) lift = 1; }
+      const e = pl.end, deep = fresh ? 1 - sm(0, .36, t - born) : 1;
+      set('uN', N); set('uDone', fresh ? N : done); set('uDeep', deep); set('uRot', (fresh ? 0 : -rot) + TA); set('uTx', .10 + (1 - near) * 2.6); set('uLift', lift * .55 + (1 - near) * .4);
+      const co = fresh ? deep : pr(t, e + .35, .5, (x) => ease.outBack(x, 1.4)); set('uCore', co); set('uDim', fresh ? deep : sm(.3, .9, done / N) );
+      const mx = born > 0 && !fresh ? sm(.42, .7, t - born) : 1, P0 = K[prev]; for (const [u, q] of [['uCa', 'a'], ['uCb', 'b'], ['uCc', 'c']]) set(u, ...k[q].map((v, i) => lerp(born > 0 ? P0[q][i] : v, v, mx)));
+      const T1 = born > 0 ? 1 : 0; rest.forEach((x, i) => { const v = T1 || pr(t, first.end + .55 + i * .18, .7); x.style.opacity = v; x.style.visibility = v > 0 ? 'visible' : 'hidden'; }); };
+  }) };
+
+Object.assign(IT.wagashi, {
+  desc:'大きな練り切りを真上から見ています。木のへらが中心まで筋を1本押すたびに、生地が少し回り、次の筋へ。はじめの数本はゆっくり、手がなれるように速くなり、16本でちょうど1周して菊になります。中心に黄色い芯がのると、店の名前と選ぶ丸が出ます。「梅」「柚子」を選ぶと、生地が丸くもどり、5本・8本の筋で別の形になります。手仕事の菓子・陶芸・彫り物など、作る手順を見せたい店に向きます。',
+  recipe:[['画面の割合', '菓子の直径は、画面の高さの75%。皿はその1.3倍。題字は左に縦書き2行'], ['文字の比', '題字74px（明朝・太さ600）、店の名前17px、本文14px。およそ 5：1.2：1'], ['へらのリズム', '1本目0.52秒、2本目から0.06秒ずつ短くして、7本目からは0.2秒。16本で約4.2秒'], ['1本の中身', '前半で押し、後半で22.5度（360÷16）回す。押す間は回さない'], ['形', '半径1の、つぶれた玉。筋の底は高さの40%だけへこみ、ふちも約8%内側へ入る'], ['光', '左上から低めの光1つ。影は真っ黒にせず、生地の色がにじむ'], ['色', '小豆 #6b2529、漆 #1a1010、生地 #fdf6ee → #ee9aa4、芯 #e8b338、文字 #f8ecdd']],
+  reduce:'16本の筋と芯が入った、できあがりの1枚で止めます。菓子を選ぶと、できあがりの形にすぐ変わります。',
+  prompt:`和菓子屋のサイトの、最初の画面を作ってください。真上から見た丸い練り切りに、木のへらが筋を1本ずつ入れて、菊の花にしていく演出です。菓子・皿・へらは1枚のフラグメントシェーダーで、高さの式から光と影を計算して描きます。
+
+・画面の組み方：小豆色 #6b2529 の布を画面いっぱいに敷く。中央より少し右（左から63%）に、黒い漆の丸皿と、画面の高さの75%もある大きな菓子。左に、縦書きの題字を2行「十六の筋で、／菊になる。」。
+・文字：明朝だけ。題字74px・太さ600、店の名前17px、本文14px。色は生成り #f8ecdd。
+・菓子の形：半径1の少しつぶれた玉。中心は桃色 #ee9aa4、外は白 #fdf6ee にぼかす。筋は V の形の谷で、高さの40%へこませ、ふちも花びらの間で少し内側へ入れる。
+・光：左上から低い光を1つ。やわらかい影。つやは弱くし、影の中には生地の桃色をにじませる（あめやプラスチックに見せない）。
+・動き：へらは右下からのびたまま、向きを変えない。押す → 上げる → 生地が22.5度回る、を16回くり返す。1本目は0.52秒、だんだん速くして7本目からは0.2秒。へらを上げている間は、へらの影を遠く、ぼかす。
+・16本目のあと、へらが右下へ引き、黄色い芯 #e8b338 が中心にのって少しだけ行き過ぎて止まる。続けて、店の名前・本文・選ぶ丸の順に0.18秒ずつずらして出す。
+・右に「菊・梅・柚子」を選ぶ丸（本物の radio）。選ぶと0.4秒で丸い生地にもどり、梅は5本、柚子は8本の筋を、色を変えて入れ直す。
+・スマホ：題字は右上に縦書き3行、菓子は画面の幅の87%で中央の下、選ぶ丸はいちばん下に横並び。
+・動きを減らす設定では、できあがりの1枚を最初から出す。
+・入れない物：花びらが舞う飾り、金色の光、写真。`,
+  code:`// q：菓子の中心からの位置（半径1）。done：入れ終わった筋の数（小数）
+vec2 groove(vec2 q) {
+  float seg = 6.2832 / N, a = atan(q.y, q.x) - rot;
+  float k = floor(a / seg + .5);                       // いちばん近い筋
+  float depth = clamp(done - mod(k, N), 0., 1.);
+  return vec2(1. - abs(a - k * seg) / (seg * .5), depth); // x：1＝筋の底
+}
+float height(vec2 q) {
+  vec2 g = groove(q);
+  float r = length(q) * (1. + .085 * g.y * pow(g.x, 5.)); // ふちも内側へ
+  if (r >= 1.) return 0.;
+  return .56 * sqrt(1. - pow(r, 2.7)) * (1. - .4 * g.y * pow(g.x, 3.));
+}` });
+NOTE.wagashi = { verify:'店の名前・値段は架空です。筋の数・押す順番・速さは、見やすさで決めた物で、和菓子の作り方の決まりではありません。' };
+
 const pick = (...k) => k.filter(x => IT[x]).map(x => IT[x]);
 TABS.push({ id:'hero', label:'最初の画面', icon:'▣',
   intro:'サイトを開いてからの5秒を、1つの場面として演出する見本です。どれも、<b>止まった1枚がポスターになる</b>ように組んでから動かしています。頼むときは「主役は何か」「どの動きが、どの情報を連れてくるか」「何秒で、押す所まで目が届くか」を言葉にします。店の名前・日付・値段は、すべて架空です。',
