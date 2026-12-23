@@ -160,8 +160,8 @@ IT.paper = { name:'同じ14枚の色紙が、朝の台所・昼の海・夜の�
       [Y, circ(30), [415, 219, 0, 5], [846, 112, 0, 2], [592, 266, 0, 7]],
       [W, circ(62), [560, 134, 0, 4], [372, 172, 0, 1], [701, 262, 0, 6]],
       [Y, circ(30), [551, 126, 0, 5], [838, 470, 0, 5], [688, 266, 0, 7]],
-      [K, ear, [396, 580, 0, 8], [344, 548, 8, 5], [566, 218, -26, 3]],
-      [K, ear, [544, 580, 0, 8], [462, 562, 12, 5], [714, 218, 26, 3]],
+      [K, ear, [396, 580, 0, 8], [388, 548, 8, 5], [566, 218, -26, 3]],
+      [K, ear, [544, 580, 0, 8], [498, 562, 12, 5], [714, 218, 26, 3]],
       [W, [[0, 0], [130, 0], [0, -250]], [952, -4, 180, 1], [654, 380, 0, 4], [352, 540, 13.7, 1]],
       [PK, [[0, 0], ...arc(112, 0, PI / 2, 24)], [872, -10, 90, 0], [330, 236, -90, 2], [864, 172, 45, 3]],
       [K, bar(420, 22), [790, 318, -9, 4], [638, 214, 90, 5], [690, 460, -2, 5]],
@@ -228,11 +228,11 @@ if (進み > 0.5) 紙.重なり = 次の重なり;`,
 IT.wall = { name:'そろえる線を変えると、8枚の別の絵が、1つの海になる', en:'Hang by the Horizon', h:570, wide:true, tags:['展示の壁', '油絵', 'そろえる線', '余白'],
   desc:'美術館の壁に、額の中心をそろえて8枚の絵が掛かっています。左右の順番を入れかえ、壁に赤い光の線を引き、絵の中の水平線をその高さへ1枚ずつ合わせると、別々に見えた絵が1つの海の景色につながります。白い帆の舟が、額から額へ渡っていきます。写真や作品の一覧、展覧会の案内、連作や旅の記録を見せる画面に。',
   init:(el) => lay(el, 'wall', `
-    <div class="cap"><b>海のつづき</b><p class="two"><span>中心でそろえると、8枚の別々の絵。</span><span>水平線でそろえると、1枚の海。</span></p></div>
+    <div class="cap"><b>海のつづき</b><p class="two"><span>中心でそろえると、8枚の別々の絵。</span><span>水平線でそろえると、1枚の海。</span><span class="m">もとの景色の順に、並べかえる。</span></p></div>
     ${seg('絵の掛け方', ['額の中心でそろえる', '水平線でそろえる'])}
     <p class="date">入江の小さな美術館　<span>4月3日〜6月27日　月曜休み</span></p>
     <p class="mx-u-layout-sr" aria-live="polite"></p>`, (S) => {
-    const { g, w, h, nar, dpr } = S, D = max(1.25, dpr), PW = 902, PH = 420, H = 226, Z = nar ? .84 : (w - 66) / PW, ZF = (w - 26) / (PW + 18), WW = nar ? PW * Z + 40 : w, OX = nar ? 20 : (w - PW * Z) / 2, OY = nar ? 96 : 34, LY = OY + H * Z, sr = S.$('.mx-u-layout-sr'), two = S.$$('.two span');
+    const { g, w, h, nar, dpr } = S, D = max(1.25, dpr), PW = 902, PH = 420, H = 226, Z = nar ? .84 : (w - 66) / PW, ZF = (w - 26) / (PW + 18), WW = nar ? PW * Z + 40 : w, OX = nar ? 20 : (w - PW * Z) / 2, OY = nar ? 96 : 34, LY = OY + H * Z, sr = S.$('.mx-u-layout-sr'), two = S.$$('.two span:not(.m)'), midT = S.$('.two .m');
     /* 景色を、短い筆のあとで描く。色は場所から決め、筆ごとに少しずらす */
     const hex = (c) => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), mixc = (a, b, k) => a.map((v, i) => lerp(v, b[i], k)), ramp = (l) => { const q = l.map(([t, c]) => [t, hex(c)]); return (t) => { for (let i = 1; i < q.length; i++) if (t <= q[i][0]) return mixc(q[i - 1][1], q[i][1], inv(q[i - 1][0], q[i][0], t)); return q[q.length - 1][1]; }; };
     const SX = 541, SY = H - 44, sky = ramp([[0, '#3f7d92'], [.35, '#86b3b8'], [.62, '#e9d3ac'], [.84, '#f7b984'], [1, '#ee9170']]), sea = ramp([[0, '#d9a184'], [.06, '#6f9c9e'], [.3, '#2f7486'], [.7, '#1c5468'], [1, '#123c50']]);
@@ -254,8 +254,8 @@ IT.wall = { name:'そろえる線を変えると、8枚の別の絵が、1つの
       c.save(); c.translate(869, 316); c.rotate(.16); c.fillStyle = '#d2412c'; c.beginPath(); c.moveTo(-15, 8); c.lineTo(-6, -26); c.lineTo(6, -26); c.lineTo(15, 8); c.fill(); c.fillStyle = '#f8ead2'; c.fillRect(-10, -13, 20, 7); c.fillStyle = '#7c2418'; c.fillRect(-2, -36, 4, 10); c.fillStyle = 'rgba(12,45,60,.85)'; c.fillRect(-24, 8, 48, 4); c.fillStyle = 'rgba(210,65,44,.45)'; c.fillRect(-13, 14, 24, 3); c.fillRect(-8, 20, 18, 3); c.restore(); });
     /* 額：[切りぬく場所 x, y, 幅, 高さ, ふちの種類, はじめの列の順, はじめの中心の高さのずれ] */
     const FR = [[0, 104, 104, 172, 0], [134, 44, 116, 304, 1], [280, 22, 66, 232, 2], [376, 172, 62, 118, 0], [468, 84, 146, 268, 3], [644, 136, 64, 206, 1], [738, 116, 68, 134, 2], [836, 192, 66, 162, 0]], M = 9;   // どの切りぬきも、水平線（H）をまたぐ
-    // はじめの掛け方：左右の順番を入れかえ、額の中心を H の高さにそろえる
-    const COLS = [[4], [7], [1], [6], [3], [0], [5], [2]], CWID = COLS.map(c => max(...c.map(i => FR[i][2]))), tot = CWID.reduce((a, b) => a + b), gap = (PW - tot) / (COLS.length - 1), home = [];
+    // はじめの掛け方：左右の順番を入れかえ、額の中心を H の高さにそろえる。LANE は、横に動く途中の上下のよけ方（小さい額だけがよける）
+    const COLS = [[2], [0], [1], [4], [5], [3], [7], [6]], LANE = [0, 0, -64, 92, 0, 0, -76, 70], CWID = COLS.map(c => max(...c.map(i => FR[i][2]))), tot = CWID.reduce((a, b) => a + b), gap = (PW - tot) / (COLS.length - 1), home = [];
     { let x = 0; COLS.forEach((c, j) => { const hs = c.map(i => FR[i][3]), T = hs.reduce((a, b) => a + b) + (c.length - 1) * 40; let y = H - 8 - T / 2; c.forEach((i) => { home[i] = [x + (CWID[j] - FR[i][2]) / 2, y]; y += FR[i][3] + 40; }); x += CWID[j] + gap; }); }
     const KIND = [['#d8b98a', '#b8935f', '#ecd6ad'], ['#5a3a28', '#3d2518', '#7b5439'], ['#f3efe6', '#d3cbbd', '#ffffff'], ['#c79a4b', '#94692a', '#ecca82']];
     const F = FR.map(([x, y, fw, fh, k], i) => { const W = fw + M * 2, HH = fh + M * 2, [c0, c1, c2] = KIND[k];
@@ -263,6 +263,8 @@ IT.wall = { name:'そろえる線を変えると、8枚の別の絵が、1つの
       const sh = sheet((W + 60) * Z, (HH + 70) * Z, 1, (c) => { c.scale(Z, Z); c.shadowColor = 'rgba(48,12,6,.62)'; c.shadowBlur = 17 * Z; c.shadowOffsetX = 4000; c.shadowOffsetY = 15 * Z; c.fillStyle = '#000'; c.fillRect(30 - 4000 / Z, 26, W, HH); });
       return { i, x, y, fw, fh, W, HH, rim, sh, X:new Mv([home[i][0]]), Y:new Mv([home[i][1]]) }; });
     const wall = sheet(w, h, 1, (c) => { c.fillStyle = '#a65545'; c.fillRect(0, 0, w, h); const r = rng(4); for (let i = 0; i < w * h / 26; i++){ c.fillStyle = r() < .5 ? `rgba(255,220,190,${r() * .06})` : `rgba(60,10,0,${r() * .07})`; c.fillRect(r() * w, r() * h, 2 + r() * 5, 1 + r() * 2); } for (let i = 0; i < (nar ? 2 : 4); i++){ const x = w * (i + .5) / (nar ? 2 : 4), q = nar ? c.createRadialGradient(x, h * .5, 20, x, h * .5, h * .36) : c.createRadialGradient(x, -40, 20, x, 60, h * .78); q.addColorStop(0, 'rgba(255,222,180,.3)'); q.addColorStop(1, 'rgba(255,222,180,0)'); c.fillStyle = q; c.fillRect(0, 0, w, h); } const q = c.createLinearGradient(0, h * .55, 0, h); q.addColorStop(0, 'rgba(60,14,10,0)'); q.addColorStop(1, 'rgba(60,14,10,.38)'); c.fillStyle = q; c.fillRect(0, 0, w, h); });
+    // スマホの中間の大きさ：高さをそろえる間、赤い線の先を追って近づく
+    const ZM = nar ? .5 : 1, txM = (x) => clamp(w / 2 - x * ZM, w - 13 - (PW + 9) * ZM, 13 + 9 * ZM);
     let p = 9, boat = -40, bt = 0, cam = 0, near = 0, laser = 0, hold = 0, dragX = null;
     const T1 = 1.35, YS = (i) => 2.35 + (F[i].x / PW) * 1.2;
     S.go = (i) => { p = 0; F.forEach((f) => { if (i){ f.X.go([f.x], .1 + (f.x / PW) * .8, T1, ease.inOutCubic); f.Y.go([f.y], YS(f.i), .6, (t) => ease.outBack(t, 1.1)); } else { f.X.go([home[f.i][0]], .5 + (home[f.i][0] / PW) * .8, T1, ease.inOutCubic); f.Y.go([home[f.i][1]], .1, .6, ease.inOutCubic); } }); if (i && boat > 500){ boat = -40; bt = 0; } };
@@ -270,37 +272,37 @@ IT.wall = { name:'そろえる線を変えると、8枚の別の絵が、1つの
     S.tick = (dt, T) => { p += dt; F.forEach(f => { f.X.step(dt); f.Y.step(dt); });
       if (S.cur && p > 4.5){ bt += dt; boat = -40 + (SX - 34 + 40) * ease.inOutSine(clamp(bt / 9)); }
       // スマホ：はじめと終わりは8枚の全景、間は近づいて舟を追う
-      if (nar){ const a = S.ptr; near = clamp(near + dt / 1.1 * (hold > 0 || (S.cur && p > 4.9 && bt < 10) ? 1 : -1)); if (a.down && a.over){ if (dragX != null) cam -= (a.px - dragX); dragX = a.px; hold = 4; } else { dragX = null; hold -= dt; if (hold < 0) cam = damp(cam, OX + max(boat, 0) * Z - w * .45, near > 0 ? 2.6 : 99, dt); } cam = clamp(cam, 0, WW - w); } };
+      if (nar){ const a = S.ptr; near = clamp(near + dt / 1.1 * (hold > 0 || (S.cur && p > 4.9 && bt < 10) ? 1 : -1)); if (a.down && a.over){ if (dragX != null) cam -= (a.px - dragX); dragX = a.px; hold = 4; } else { dragX = null; hold -= dt; if (hold < 0) cam = damp(cam, OX + max(boat, 0) * Z - w * .34, near > 0 ? 2.6 : 99, dt); } cam = clamp(cam, 0, WW - w); } };
     if (nar) S.box.style.touchAction = 'pan-y';
     const drawBoat = (t) => { const x = boat, y = H + 46, s = .92 + .02 * sin(t); g.save(); g.translate(x, y + 1.6 * sin(t * 1.7)); g.rotate(-.05 + .025 * sin(t * 1.3)); g.scale(s, s); g.fillStyle = '#fffaf0'; g.beginPath(); g.moveTo(3, -92); g.quadraticCurveTo(44, -46, 38, -13); g.lineTo(3, -11); g.fill(); g.fillStyle = '#f3c79a'; g.beginPath(); g.moveTo(-2, -82); g.quadraticCurveTo(-24, -36, -28, -13); g.lineTo(-2, -11); g.fill(); g.fillStyle = '#4a2a1c'; g.fillRect(-1, -96, 3, 92); g.beginPath(); g.moveTo(-34, -8); g.lineTo(44, -8); g.quadraticCurveTo(34, 9, 18, 9); g.lineTo(-20, 9); g.quadraticCurveTo(-30, 5, -34, -8); g.fill(); g.fillStyle = '#d2412c'; g.fillRect(-32, -8, 74, 3.4); g.restore(); g.fillStyle = 'rgba(255,248,232,.5)'; for (let i = 0; i < 6; i++){ const l = 46 - i * 6 + 5 * sin(t * 2 + i * 2); g.fillRect(x - l * .4 + 3 * sin(t * 1.6 + i), y + 13 + i * 6, l, 2); } g.fillStyle = 'rgba(255,250,238,.75)'; g.fillRect(x - 78, y + 7, 44, 1.8); g.fillRect(x - 100, y + 12, 50, 1.4); };
     S.draw = (T) => {
-      const e = nar ? ease.inOutCubic(near) : 1, zz = lerp(ZF, Z, e), tx = nar ? lerp(13 + 9 * ZF, OX - cam, e) : OX, ty = OY + H * (Z - zz);
+      const e = nar ? ease.inOutCubic(near) : 1, zm = nar && S.cur && p < 9 ? ease.inOutSine(clamp((p - 1.5) / .75)) * (1 - sm(6.5, 7.5, p)) : 0, zz = lerp(lerp(ZF, ZM, zm), Z, e), tx = nar ? lerp(lerp(13 + 9 * ZF, txM(PW * ease.inOutSine(clamp((p - 2.3) / 1.7))), zm), OX - cam, e) : OX, ty = OY + H * (Z - zz);
       g.drawImage(wall, 0, 0, w, h); g.save(); g.translate(tx, ty); g.scale(zz, zz);
       const L = F.map(f => { const k = f.X.k, up = k > 0 && k < 1 ? sin(PI * k) : 0; return [f, up]; }).sort((a, b) => a[1] - b[1]);
-      for (const [f, up] of L){ const x = f.X.v[0], y = f.Y.v[0]; g.globalAlpha = 1 - up * .35; g.drawImage(f.sh, x - M - 30 + up * 8, y - M - 26 + up * 13, f.W + 60, f.HH + 70); g.globalAlpha = 1; const s = 1 + up * .035; g.save(); g.translate(x + f.fw / 2, y + f.fh / 2); g.scale(s, s); g.translate(-f.fw / 2, -f.fh / 2);
+      for (const [f, up] of L){ const x = f.X.v[0], y = f.Y.v[0] + LANE[f.i] * up; g.globalAlpha = 1 - up * .35; g.drawImage(f.sh, x - M - 30 + up * 8, y - M - 26 + up * 13, f.W + 60, f.HH + 70); g.globalAlpha = 1; const s = 1 + up * .035; g.save(); g.translate(x + f.fw / 2, y + f.fh / 2); g.scale(s, s); g.translate(-f.fw / 2, -f.fh / 2);
         const q = D * Z; g.drawImage(pan, f.x * q, f.y * q, f.fw * q, f.fh * q, 0, 0, f.fw, f.fh);
         if (boat > f.x - 90 && boat < f.x + f.fw + 110){ g.save(); g.beginPath(); g.rect(0, 0, f.fw, f.fh); g.clip(); g.translate(-f.x, -f.y); drawBoat(T); g.restore(); }
         g.drawImage(f.rim, -M, -M, f.W, f.HH); g.restore(); }
       // 赤い光の線：左から右へ引かれ、全部そろうと消える
       const a = S.cur ? pr(p, 1.95, .5, ease.inOutCubic) : 0, o = S.cur ? 1 - sm(4.25, 4.8, p) : 0; if (a > 0 && o > 0){ const x0 = -tx / zz, x1 = x0 + (w / zz) * a; g.globalAlpha = o * .35; g.fillStyle = '#ff2a12'; g.fillRect(x0, H - 4, x1 - x0, 8); g.globalAlpha = o; g.fillStyle = '#ff5a3c'; g.fillRect(x0, H - 1.1, x1 - x0, 2.4); g.fillStyle = '#fff'; if (a < 1) g.fillRect(x1 - 5, H - 2, 6, 4); }
       g.restore(); g.globalAlpha = 1;
-      const f = pr(p, S.cur ? 4.2 : .7, .5), old = p < 8 ? clamp(1 - p / .4) : 0; two.forEach((e, i) => { e.style.opacity = i === S.cur ? (p > 8 ? 1 : f) : S.n || S.user ? old : 0; });
+      midT.style.opacity = S.cur && p < 8 ? sm(.35, .7, p) * (1 - sm(3.8, 4.1, p)) : 0; const f = pr(p, S.cur ? 4.2 : .7, .5), old = p < 8 ? clamp(1 - p / .4) : 0; two.forEach((e, i) => { e.style.opacity = i === S.cur ? (p > 8 ? 1 : f) : S.n || S.user ? old : 0; });
     };
   }, { seq:[[1.8, 1]], still:18 }),
 };
 Object.assign(IT.wall, {
-  recipe:[['画面', '上の7割が絵の壁、下の3割に題（54px）と説明、右下に切りかえと会期。左右の余白は36px'], ['絵', '幅902・高さ420の夕方の海を、約16,000本の短い筆のあとで1枚だけ描く。水平線は上から54%の高さ。その絵を8か所切りぬいて額に入れる'], ['額', '大きさのちがう8枚。どれも、切りぬきの中に水平線を入れる。白木・こげ茶・白・金の4種類で、ふちの幅9px、額どうしのすき間12px。すき間の分の景色は、見えないまま残す'], ['色', '壁の赤茶 #a65545、文字の生成り #fff1e2、海の青緑、夕日の橙。壁を海の反対の色にして、絵を浮き立たせる'], ['順番をかえる', '1.8秒から、1枚1.35秒で左右に動く。左の絵ほど先に着く'], ['高さをそろえる', '赤い光の線が0.5秒で壁を横切り、左の絵から順に0.6秒で、絵の中の水平線を線に合わせる。少しだけ行き過ぎてもどる'], ['つながりを見せる', 'そろったら線を消し、9秒かけて舟が左の端から夕日の前まで進む。額のすき間では見えず、次の額に現れる'], ['スマホ', '並べかえている間は、8枚の全景を見せる。そろったら0.84倍まで近づいて舟を追い、舟が夕日に着いたら、また全景へ引く。指で左右に動かすと近づく']],
+  recipe:[['画面', '上の7割が絵の壁、下の3割に題（54px）と説明、右下に切りかえと会期。左右の余白は36px'], ['絵', '幅902・高さ420の夕方の海を、約16,000本の短い筆のあとで1枚だけ描く。水平線は上から54%の高さ。その絵を8か所切りぬいて額に入れる'], ['額', '大きさのちがう8枚。どれも、切りぬきの中に水平線を入れる。白木・こげ茶・白・金の4種類で、ふちの幅9px、額どうしのすき間12px。すき間の分の景色は、見えないまま残す'], ['色', '壁の赤茶 #a65545、文字の生成り #fff1e2、海の青緑、夕日の橙。壁を海の反対の色にして、絵を浮き立たせる'], ['順番をかえる', '1.8秒から、1枚1.35秒で左右に動く。左の絵ほど先に着く。入れかえは近くの2〜3枚の中だけにし、小さい額は上か下へ64〜92pxよけて通るので、中央に積み重ならない。この間の説明は「もとの景色の順に、並べかえる。」'], ['高さをそろえる', '赤い光の線が0.5秒で壁を横切り、左の絵から順に0.6秒で、絵の中の水平線を線に合わせる。少しだけ行き過ぎてもどる'], ['つながりを見せる', 'そろったら線を消し、9秒かけて舟が左の端から夕日の前まで進む。額のすき間では見えず、次の額に現れる'], ['スマホ', '並べかえている間は、8枚の全景を見せる。高さをそろえる間は0.5倍に近づき、赤い線の先を追う。そろったら0.84倍まで近づいて舟を追い、舟が夕日に着いたら、また全景へ引く。指で左右に動かすと近づく']],
   reduce:'水平線がそろい、舟が夕日の前にいる1枚で止めます。ボタンを押すと、動きなしで掛けかわります。',
   prompt:`小さな美術館の展覧会「海のつづき」の案内画面を作ってください。壁に掛かった8枚の絵の、そろえる線を変えると、別々の絵が1つの海の景色につながります。HTML・CSS・Canvas だけで作り、画像ファイルは使いません。
 ・元の絵：幅902px・高さ420pxの夕方の海を1枚描く。左に家の並ぶ岬と松、右に島、中央より右に低い太陽、上にかもめ、右下に赤い浮き。油絵のように、長さ10〜30pxの短い筆のあとを約16,000本重ねる。水平線は、はっきり1本にする。
 ・8枚の絵：この1枚から、大きさのちがう8か所を、左から右へ1列に切りぬき、幅9pxの額（白木・こげ茶・白・金）に入れる。8枚とも、切りぬきの中に必ず水平線が入るようにする（高さは、額ごとに上・中・下とばらばら）。額のすき間の景色は捨てずに「見えないだけ」にする。内側の上と左に細い影、壁に落ちる影を付ける。
 ・画面の組み方：上の7割が壁、下の3割に題と案内。題は細い明朝で54px、字間を広く。説明は16px、会期は13px。右下に「額の中心でそろえる／水平線でそろえる」の2つのボタン。
 ・色：壁は赤茶 #a65545（上から照らして少し明るく）、文字は生成り #fff1e2。壁の色は、海の青緑の反対の色にする。
-・はじめの並び：左右の順番を入れかえ、額の中心を同じ高さにそろえる。説明は「中心でそろえると、8枚の別々の絵。」
-・動き1（1.8秒から）：絵が左右にすべって、元の景色の順番になる。1枚1.35秒、左の絵から先に着く。動く間は影を離して、少し大きくする。
+・はじめの並び：近くの2〜3枚の中で左右の順番を入れかえ、額の中心を同じ高さにそろえる。説明は「中心でそろえると、8枚の別々の絵。」
+・動き1（1.8秒から）：絵が左右にすべって、元の景色の順番になる。1枚1.35秒、左の絵から先に着く。動く間は影を離して、少し大きくする。小さい額は上か下へよけて通り、額が中央に積み重ならないようにする。この間の説明は「もとの景色の順に、並べかえる。」
 ・動き2：赤い細い光の線が、水平線の高さを左から右へ0.5秒で横切る。左の絵から順に、絵の中の水平線が線に重なるまで上下に動く。1枚0.6秒で、ほんの少し行き過ぎてもどる。
 ・動き3：線が消え、説明が「水平線でそろえると、1枚の海。」に変わる。白い帆の舟が、9秒かけて左の額から夕日の額へ進む。額のすき間では見えなくなり、次の額に続きが現れる。
-・スマホ：並べかえと高さ合わせの間は、壁を引いて8枚の全景を見せる。そろったら近づいて舟を追い、最後はまた全景へ引く。指で左右に動かせるようにする。題は上、ボタンは下に縦に2つ。
+・スマホ：並べかえの間は、壁を引いて8枚の全景を見せる。高さを合わせる間は約0.5倍まで近づき、赤い線の先を左から右へ追う。そろったら、もっと近づいて舟を追い、最後はまた全景へ引く。指で左右に動かせるようにする。題は上、ボタンは下に縦に2つ。
 ・ボタンは本物の button と aria-pressed。動きを減らす設定では、水平線がそろった1枚で止める。
 ・入れない物：同じ大きさの格子、角の丸いカード、絵を1枚ずつ送る矢印。`,
   code:`// 絵は1枚だけ。額は「元の絵のどこを見せるか」と「壁のどこに掛けるか」を別々に持つ
@@ -388,7 +390,7 @@ Object.assign(IT.bento, {
   reduce:'鮭が主役の1枚で止めます。品を選ぶと、動きなしで仕切りの場所が変わります。',
   prompt:`弁当の店「ひよし屋」の、折詰を紹介する画面を作ってください。真上から見た箱の仕切りがすべって、選んだおかずに場所をゆずります。HTML・CSS・Canvas だけで作り、画像ファイルは使いません。
 ・主役：黒塗りの折詰1つ。中は朱塗りで、6つのおかずが入る（梅ごはん・黒豆・鮭の切り身3つ・卵焼き6切れ・煮しめ・いんげんのごま和え）。本物らしく描く：鮭は白い脂のすじと焼き目と銀色の皮、卵焼きは巻いた線、黒豆は小さな光、れんこんは穴。1つずつに、右下へ落ちる影を付ける。
-・画面の組み方：左の3分の1に文字、右の3分の2に箱。左は上から、店の名前（20px）と値段（14px）、選んだ品の名前（太い明朝の縦書き。「鮭」「黒豆」は150px、「煮しめ」「卵焼き」は112px、「いんげん」は86px）、その右にくわしい名前（18px）と説明（14px）、下に6品の名前のボタン。大きい名前とボタンの名前は、同じ言葉にする。
+・画面の組み方：左の3分の1に文字、右の3分の2に箱。左は上から、店の名前（20px）と値段（14px）、選んだ品の名前（太い明朝の縦書き。「鮭」「黒豆」は150px、「煮しめ」「卵焼き」は112px、「いんげん」は86px）、その右にくわしい名前（18px）と説明（14px）、下にボタンを7つ（「六品」と、6品の名前）。はじめは「六品」を選んだ形（大きい文字だけは「折詰」）で、6品をどれも大きくせずに見せる。大きい名前とボタンの名前は、同じ言葉にする。
 ・色：地は若草色 #c6d59b、文字は墨 #1d1a12、箱は黒、中は #8b2114。ほかの色は食べ物だけにする。
 ・格子：縦3列×上下2段。はじめの列の幅は36%・33%・31%。1つ選ぶと、その列が55%、ほかは22.5%ずつになり、選んだマスは列の高さの約75%をとる。箱の外の大きさは変えない。
 ・動き：厚さ9pxの仕切りの板が、1.15秒ですべる（始めと終わりをゆっくり）。おかずは消さず、数も変えず、せまい所では重なって寄り、広い所では離れて大きく見える。仕切りより少し遅れて着く。
@@ -407,11 +409,13 @@ Object.assign(IT.bento, {
 
 /* ---------- 折りたたみ新聞 ---------- 紙面は3枚の本物の面。右の1面から左へ開く。下の絵は3面を通して1本につながっている */
 const PRESS = { body:['道を広げる工事で、駅舎は取りこわされる予定だった。「どかせばいい」。3年前、駅前のパン屋のひと言が始まりだ。', '床下に鉄のはりを入れ、24台のジャッキで持ち上げる。重さは62トン。1分に16センチ、歩くよりずっとおそい。', '正午、駅舎は新しい土台に下りた。改札の時計は止まらずに、12時を指していた。'] };
+// 駅舎は、矢印と「48m」の下を通れる高さにする
+const pressSt = (x) => `translate(${x.toFixed(1)} 0) translate(100 116) scale(.82) translate(-100 -116)`;
 const pressArt = (u) => { let s = ''; const I = '#1b1918', R = '#d8391f'; for (let x = -10; x < 880; x += 17) s += `<path d="M${x} 126h9v5h-9z" fill="${I}"/>`; let win = ''; for (const x of [18, 46, 128, 156]) win += `<path d="M${x} 56h22v26h-22z" fill="#dedacd"/><path d="M${x + 11} 56v26M${x} 69h22" stroke="${I}" stroke-width="2"/>`; let bd = ''; for (let y = 88; y < 104; y += 5) bd += `<path d="M10 ${y}H190" stroke="#dedacd" stroke-width="1" opacity=".5"/>`;
-  return `<svg viewBox="0 0 870 140" aria-hidden="true"><defs><pattern id="${u}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="2.5" cy="2.5" r="1.25" fill="${I}"/></pattern></defs><g class="far"><path d="M0 116V-20C50 -44 84 -96 128 -84C176 -70 196 -24 250 -30C318 -40 350 -128 408 -118C462 -108 480 -40 540 -34C610 -28 640 -98 700 -92C760 -84 800 -36 870 -52V116Z" fill="url(#${u})" opacity=".3"/><circle cx="592" cy="-68" r="27" fill="${R}"/><path d="M40 -140H190M80 -128H236M640 -150H800M690 -138H846" stroke="${I}" stroke-width="5" opacity=".55"/></g>
+  return `<svg viewBox="0 0 870 140" aria-hidden="true"><defs><pattern id="${u}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="2.5" cy="2.5" r="1.25" fill="${I}"/></pattern></defs><g class="far"><path d="M0 116V-20C50 -44 84 -96 128 -84C176 -70 196 -24 250 -30C318 -40 350 -128 408 -118C462 -108 480 -40 540 -34C610 -28 640 -98 700 -92C760 -84 800 -36 870 -52V116Z" fill="url(#${u})" opacity=".3"/><path d="M40 -140H190M80 -128H236M640 -150H800M690 -138H846" stroke="${I}" stroke-width="5" opacity=".55"/></g><circle class="sun" cx="626" cy="40" r="19" fill="${R}"/>
   <path d="M0 116V74C60 40 120 52 176 72C240 30 330 14 420 58C480 40 520 44 566 66C640 22 730 20 790 52C830 40 850 44 870 50V116Z" fill="url(#${u})" opacity=".55"/><path d="M0 120H870M0 125H870" stroke="${I}" stroke-width="2.4"/>${s}
-  <path d="M46 116V54H36L62 24H224L250 54H240V116Z" fill="#dedacd" fill-opacity=".72" stroke="${R}" stroke-width="3" stroke-dasharray="9 6"/><path d="M660 116V54H650L676 24H838L864 54H854V116Z" class="old" fill="none" stroke="${I}" stroke-width="2" stroke-dasharray="3 6"/>
-  <path d="M560 92H318M318 92l15-9M318 92l15 9" stroke="${R}" stroke-width="5" fill="none"/><g class="km"><path d="M392 74h92v36h-92z" fill="#dedacd"/><text x="438" y="103" text-anchor="middle" font-size="34" font-weight="900" fill="${I}">48m</text></g>
+  <path transform="${pressSt(43)}" d="M3 116V54H-7L19 24H181L207 54H197V116Z" fill="#dedacd" fill-opacity=".72" stroke="${R}" stroke-width="3" stroke-dasharray="9 6"/><path transform="${pressSt(657)}" d="M3 116V54H-7L19 24H181L207 54H197V116Z" class="old" fill="none" stroke="${I}" stroke-width="2" stroke-dasharray="3 6"/>
+  <path d="M576 17H286M286 17l14-8M286 17l14 8" stroke="${R}" stroke-width="4.5" fill="none"/><g class="km"><path d="M404 5h68v24h-68z" fill="#dedacd"/><text x="438" y="26" text-anchor="middle" font-size="25" font-weight="900" fill="${I}">48m</text></g>
   <g class="st"><path d="M-4 109H204V116H-4z" fill="${R}"/><path d="M4 48H196V110H4z" fill="${I}"/><path d="M-10 52L18 18H182L210 52Z" fill="${I}"/><path d="M26 24H174M18 33H182M10 42H190" stroke="#dedacd" stroke-width="1.4" opacity=".7"/><path d="M70 50L100 12L130 50Z" fill="${I}" stroke="#dedacd" stroke-width="2.5"/><circle cx="100" cy="37" r="9" fill="#dedacd"/><path d="M100 31V37" stroke="${R}" stroke-width="2.4"/>${win}<path d="M78 62h44v48h-44z" fill="#dedacd"/><path d="M100 62v48M78 80h44" stroke="${I}" stroke-width="2"/>${bd.replace(/M10/g, 'M10').replace(/H190/g, 'H74')}</g></svg>`; };
 IT.news = { name:'たたんだ新聞を開くたび、3秒・30秒・3分の紙面になる', en:'Newspaper That Unfolds in Three Depths', h:580, wide:true, tags:['新聞', '縦書き', '折りたたみ', '立体の動き'],
   desc:'木造の駅舎を、こわさずに48メートル動かした日の新聞。1面だけなら見出し、2面まで開くと何が起きたか、ぜんぶ開くとくわしい話が読めます。どこで止めても、1つの紙面として読み終われます。下の絵は折り目を越えてつながっていて、ぜんぶ開くと、駅舎が線路の上を新しい場所まで動きます。スマホでは、絵を1面の下の帯1本にまとめ、開くたびに引いて見せます。長い記事の入口、特集ページ、報告書のまとめに。',
@@ -442,16 +446,16 @@ IT.news = { name:'たたんだ新聞を開くたび、3秒・30秒・3分の紙�
       hb.style.visibility = b > 91 ? 'hidden' : 'visible'; hc.style.visibility = b > 91 || c > 91 ? 'hidden' : 'visible';
       hb.style.transform = `rotate${AX}(${(SG * b).toFixed(2)}deg)`; hc.style.transform = `rotate${AX}(${(SG * c).toFixed(2)}deg)`; sB.style.opacity = (sin(min(90, b) * PI / 180) * .72).toFixed(3); sC.style.opacity = (sin(min(90, b + c) * PI / 180) * .72).toFixed(3);
       const v = num.v, put = (e, x, y, s) => { e.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${s.toFixed(4)})`; }; put(d3, v[0], v[1], v[2]); put(d0, v[3], v[1], v[2]); put(sec, v[4], v[5], v[6]); put(min_, v[4], v[5], v[6]); d0.style.opacity = ze; const m = S.cur === 2 ? clamp(p / .7 - .5) : 1 - clamp(p / .5); min_.style.opacity = p > 9 ? +(S.cur === 2) : m; sec.style.opacity = p > 9 ? +(S.cur !== 2) : S.cur === 2 ? ze : (1 - m) * abs(cos(PI * num.k));
-      if (nar){ const vw = view.v[0], vh = vw * AH / AW, ls = max(1, .44 * vw / AW); sv.setAttribute('viewBox', `${(870 - vw).toFixed(1)} ${(140 - vh).toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`); km.setAttribute('transform', `translate(438 92) scale(${ls.toFixed(3)}) translate(-438 -92)`); }
+      if (nar){ const vw = view.v[0], vh = vw * AH / AW, ls = max(1, .6 * vw / AW); sv.setAttribute('viewBox', `${(870 - vw).toFixed(1)} ${(140 - vh).toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`); km.setAttribute('transform', `translate(438 28) scale(${ls.toFixed(3)}) translate(-438 -28)`); }
       if (+cap.dataset.s !== S.cur && p > .45) setCap(S.cur); cap.style.opacity = p < .45 ? 1 - clamp(p / .3) : clamp((p - .9) / .4);
       // 駅舎：少し押しては、少し止まる
-      const n = 22, a = trav * n, i = floor(a), k = min(1, (i + ease.inOutSine(a - i)) / n), x = lerp(657, 44, trav >= 1 ? 1 : S.cur === 2 ? k : ease.inOutSine(trav)); for (const e of st) e.setAttribute('transform', `translate(${x.toFixed(1)} 0)`);
+      const n = 22, a = trav * n, i = floor(a), k = min(1, (i + ease.inOutSine(a - i)) / n), x = lerp(657, 44, trav >= 1 ? 1 : S.cur === 2 ? k : ease.inOutSine(trav)); for (const e of st) e.setAttribute('transform', pressSt(x));
     };
   }, { seq:[[2.6, 1], [6.8, 2]], still:18 }); },
 };
 
 Object.assign(IT.news, {
-  recipe:[['画面', '黒い机の上に、幅286px・高さ490pxの紙面を右端から置く。面は3枚で、右の1面から左へ開く'], ['1面', '見出し「駅舎、歩く。」を107pxの明朝で縦に2行。空いた左側に「3秒」を430pxの数字で置く'], ['2面', '縦書きの見出し29pxと、何が起きたかを16.5pxで4行。左の空きに「30秒」を215pxで置く'], ['3面', '縦書きの本文14px、行の高さ1.72倍。開くと机が紙でうまり、「3分」は右下で50pxになる'], ['絵', '3面で1枚の絵。駅舎は1面、48mの矢印は2面、赤い点線の新しい場所は3面にある'], ['色', '新聞紙 #dedacd、墨 #1b1918、朱 #d8391f の3色だけ。空の山は点の集まりで灰色に見せる'], ['開く動き', '2.6秒と6.8秒に、1面ずつ1.5秒で開く。折り目を軸に178度から0度まで回す'], ['折りの影', '面が立っている間は最大72%暗くし、平らになると消す。折り目の近くは、いつも少し暗い'], ['駅舎の動き', 'ぜんぶ開いて少したったら、5秒かけて線路の上を左へ動く。22回に分けて、押しては休む'], ['スマホ', '上から下へ開く。絵は1面の下の帯1本（高さ112px）だけにし、286・580・870の幅へ1.5秒で引く。駅舎は、同じ帯の中を続けて動く']],
+  recipe:[['画面', '黒い机の上に、幅286px・高さ490pxの紙面を右端から置く。面は3枚で、右の1面から左へ開く'], ['1面', '見出し「駅舎、歩く。」を107pxの明朝で縦に2行。空いた左側に「3秒」を430pxの数字で置く'], ['2面', '縦書きの見出し29pxと、何が起きたかを16.5pxで4行。左の空きに「30秒」を215pxで置く'], ['3面', '縦書きの本文14px、行の高さ1.72倍。開くと机が紙でうまり、「3分」は右下で50pxになる'], ['絵', '3面で1枚の絵。駅舎は1面、48mの矢印は2面、赤い点線の新しい場所は3面にある。矢印と「48m」は屋根より上に置き、駅舎はその下を通る。奥に、2重の山、雲の線、朱の太陽'], ['色', '新聞紙 #dedacd、墨 #1b1918、朱 #d8391f の3色だけ。空の山は点の集まりで灰色に見せる'], ['開く動き', '2.6秒と6.8秒に、1面ずつ1.5秒で開く。折り目を軸に178度から0度まで回す'], ['折りの影', '面が立っている間は最大72%暗くし、平らになると消す。折り目の近くは、いつも少し暗い'], ['駅舎の動き', 'ぜんぶ開いて少したったら、5秒かけて線路の上を左へ動く。22回に分けて、押しては休む'], ['スマホ', '上から下へ開く。絵は1面の下の帯1本（高さ112px）だけにし、286・580・870の幅へ1.5秒で引く。駅舎は、同じ帯の中を続けて動く']],
   reduce:'ぜんぶ開き、駅舎が新しい場所に着いた1枚で止めます。ボタンを押すと、動きなしで開き方が変わります。',
   prompt:`たたんだ新聞を1面ずつ開くと、読む深さが変わる記事の画面を作ってください。HTML・CSS・JavaScript だけで作ります。
 ・主役：架空の「谷の新聞」。記事は、築96年の木造駅舎を、こわさずに48メートル動かした話。
@@ -459,7 +463,7 @@ Object.assign(IT.news, {
 ・1面だけの時：紙面に見出し「駅舎、歩く。」を太い明朝の縦書き107pxで2行。空いた左側に、朱色の数字「3」を430px、「秒」を170pxで置く。
 ・2面まで開いた時：2面に縦書きの見出し29pxと、何が起きたかを16.5pxで4行。左の空きの数字は「30秒」（215px）に変わる。
 ・ぜんぶ開いた時：3面に縦書きの本文14px（行の高さ1.72倍）。数字は右下の小さな「3分」になる。どこで止めても、1つの画面として完成して見えること。
-・絵：紙面の下132pxは、3面を通した1枚の絵。1面に黒い駅舎、2面に「48m」の左向きの矢印、3面に赤い点線で新しい場所。線路は端から端まで続く。山は点の集まりで灰色に見せる。
+・絵：紙面の下132pxは、3面を通した1枚の絵。1面に黒い駅舎、2面に「48m」の左向きの矢印、3面に赤い点線で新しい場所。矢印と「48m」は駅舎の屋根より上に置き、駅舎が下を通っても隠れないようにする。奥に2重の山と雲の線、1面の左に朱の丸い太陽。線路は端から端まで続く。山は点の集まりで灰色に見せる。
 ・色：新聞紙 #dedacd、墨 #1b1918、朱 #d8391f（机の上の数字は #ee5236）だけ。
 ・動き1：2.6秒と6.8秒に、折り目を軸にして1面ずつ1.5秒で開く（rotateY を 178度から0度へ、perspective は2400px）。立っている面は最大72%暗くする。
 ・動き2：数字の「3」は消さずに、大きさと場所だけを変える。0と単位だけを、同じ速さで消して入れかえる。
@@ -553,7 +557,7 @@ Object.assign(IT.river, {
 ・一覧の画面：川を、上から4割の高さに、左から右へ1本の太い横線で通す。橋は線の上の、距離の割合どおりの所。橋の下に、距離（横書き15.5px）、名前（縦書き30pxの太字）、ひとこと（縦書き17.5px）を置く。
 ・色：地は藤色 #cfc9ea〜#9086c2、川と文字は紺 #1f2b70、橋は山吹 #f4b323、舟は白。書体はゴシックだけ。題は62pxで左上、「地図／一覧」のボタンは右上。
 ・動き：2.4秒から2.7秒かけて、上流から順に曲がりをほどく。線の長さの割合は変えない（各点の向きの角度を、少しずつ横向きへそろえて、つなぎ直す）。画面からはみ出さないよう、全体を縮めながら動かす。山と町は先に消す。
-・橋の名前は、消さずに、いつも自分の橋に付いて動かす。まっすぐになってから、距離とひとことを、上流から0.09秒ずつ遅らせて出す。
+・橋の名前は、消さずに、いつも自分の橋に付いて動かす。動く途中で川に重なっても読めるように、字のまわりに地の色（#d3ceeb）の太さ2.5pxのふちを付ける。まっすぐになってから、距離とひとことを、上流から0.09秒ずつ遅らせて出す。
 ・小さな白い舟が、源から海へゆっくり下る。舟が通っている橋の名前に、山吹の線を付ける。
 ・スマホ：川を上から下へまっすぐにのばし、橋の右に名前（15px）・距離・ひとこと（13px）を横書きで置く。文は、広い画面と同じ物をぜんぶ出す。
 ・一覧は本物の ol と li、切りかえは button と aria-pressed で作る。動きを減らす設定では、一覧で止める。
@@ -574,37 +578,41 @@ const 橋の場所 = 点[Math.round(km / 31 * 数)];`,
 /* ---------- 記録表が手紙になる ---------- 表のます目と、文の中の同じ言葉は、同じ1つの部品。2つの組み方で置き場所を測っておき、その間を運ぶ。罫線は、その言葉の下線になる */
 const LOG = { head:['日付', '気温', '雪の深さ', '来たもの'],
   row:[['12月3日', '−4℃', '18cm', '郵便屋さん'], ['12月19日', '−11℃', '96cm', 'だれも来ない'], ['1月8日', '−17℃', '2m10cm', 'きつね'], ['2月2日', '−9℃', '1m74cm', 'あなた']],
-  text:['[0]、朝の[h]は[1]。庭の雪はまだ[2]で、[3]が、今年さいごの手紙を届けてくれました。', '[0]は[1]。雪は[2]になり、[3]ので、窓の霜に字を書いて遊びました。', '[0]、いちばん寒い[1]。[2]まで積もった雪を登って、[3]が、二階の窓をのぞきました。', '[0]、[1]。雪が[2]に減った朝、ふもとの道に、[3]の姿が見えたのです。'] };
+  // / は、行を折ってよい所
+  text:['[0]、/朝の/[h]は/[1]。/庭の/雪は/まだ/[2]で、/[3]が、/今年さいごの/手紙を/届けて/くれました。', '[0]は/[1]。/雪は/[2]になり、/[3]ので、/窓の/霜に/字を/書いて/遊びました。', '[0]、/いちばん/寒い/[1]。/[2]まで/積もった/雪を/登って、/[3]が、/二階の/窓を/のぞきました。', '[0]、/[1]。/雪が/[2]に/減った/朝、/ふもとの/道に、/[3]の/姿が/見えたのです。'] };
 IT.table = { name:'記録表のます目がほどけて、冬の手紙になる', en:'A Table Turns into a Letter', h:580, wide:true, tags:['表と文章', '明朝とゴシック', '数字', '物語'],
   desc:'山小屋の冬番がつけた、4行4列の記録表。「手紙で読む」を押すと、日付・気温・雪の深さ・来たものが、表のます目から文の中へ1つずつ移り、間に言葉が書き足されます。罫線は、その言葉の下線になります。数字は1つも変わらないのに、だれも来なかった日や、うれしかった朝が伝わります。活動の報告、旅の記録、成績や健康の記録を、数字だけで終わらせたくない画面に。',
   init:(el) => lay(el, 'table', `
-    <div class="mx-u-layout-sr"><table><caption>山小屋の冬番の記録</caption><tr>${LOG.head.map(t => `<th scope="col">${t}</th>`).join('')}</tr>${LOG.row.map(q => `<tr>${q.map(t => `<td>${t}</td>`).join('')}</tr>`).join('')}</table>${LOG.text.map((s, i) => `<p>${s.replace('[h]', '気温').replace(/\[(\d)\]/g, (_, k) => LOG.row[i][k])}</p>`).join('')}</div>
+    <div class="mx-u-layout-sr"><table><caption>山小屋の冬番の記録</caption><tr>${LOG.head.map(t => `<th scope="col">${t}</th>`).join('')}</tr>${LOG.row.map(q => `<tr>${q.map(t => `<td>${t}</td>`).join('')}</tr>`).join('')}</table>${LOG.text.map((s, i) => `<p>${s.replace(/\//g, '').replace('[h]', '気温').replace(/\[(\d)\]/g, (_, k) => LOG.row[i][k])}</p>`).join('')}</div>
     <p class="mx-u-layout-sr" aria-live="polite"></p>
     <div aria-hidden="true"><p class="ttl"><b>山小屋の冬番</b><span>標高1,640m　ひと冬の記録</span></p>
       <div class="tb">${LOG.head.map(t => `<i class="hd">${t}</i>`).join('')}${LOG.row.flat().map(t => `<i>${t}</i>`).join('')}</div>
-      <div class="tx">${LOG.text.map((s, i) => `<p>${s.split(/(\[.\])/).map(t => t === '[h]' ? '<em class="h">気温</em>' : /^\[/.test(t) ? `<em class="k${t[1]}">${LOG.row[i][+t[1]]}</em>` : [...t].map(c => `<i>${c}</i>`).join('')).join('')}</p>`).join('')}</div>
+      <div class="tx">${LOG.text.map((s, i) => `<p>${s.split('/').map(b => `<span>${b.split(/(\[.\])/).map(t => t === '[h]' ? '<em class="h">気温</em>' : /^\[/.test(t) ? `<em class="k${t[1]}">${LOG.row[i][+t[1]]}</em>` : [...t].map(c => `<i>${c}</i>`).join('')).join('')}</span>`).join('')}</p>`).join('')}</div>
       <div class="fl">${LOG.row.map((q, i) => q.map((t, k) => `<b class="${i === 3 && k === 3 ? 'you' : ''}">${t}</b>`).join('')).join('')}</div></div>
     ${seg('見せ方', ['記録表で見る', '手紙で読む'])}`, (S) => {
     const { g, w, h, nar, dpr } = S, NV = '#17324a', RD = [193, 30, 56], IN = [23, 50, 74], sr = S.$('[aria-live]'), tb = S.$('.tb'), tx = S.$('.tx'), cells = S.$$('.tb > i:not(.hd)'), hd = S.$$('.tb > .hd'), ems = S.$$('.tx p').map(q => [0, 1, 2, 3].map(k => q.querySelector('.k' + k))).flat(), hw = S.$('.tx .h'), fly = S.$$('.fl b'), words = S.$$('.tx p').map(q => [...q.querySelectorAll('i')]), r = rng(14);
-    let A = [], B = [], M = [], HA, HB;
+    let A = [], B = [], M = [], HA, HB, RL = [];
     /* 2つの組み方で、同じ言葉の場所と大きさを測る。[左, 下, 字の大きさの比, 線の左, 線の幅, 線の高さ, 赤み] */
     const measure = () => { const o = S.ui.getBoundingClientRect(), q = o.width / S.ui.clientWidth || 1, R = (e) => { const b = e.getBoundingClientRect(); return [(b.left - o.left) / q, (b.top - o.top) / q, b.width / q, b.height / q]; }; const base = parseFloat(getComputedStyle(fly[0]).fontSize);
       A = cells.map((e) => { const s = document.createRange(); s.selectNodeContents(e); const a = R(e), t = R(s), f = parseFloat(getComputedStyle(e).fontSize); return [t[0], t[1] + t[3] / 2, f / base, a[0], a[2], a[1] + a[3], 0]; });
       B = ems.map((e) => { const t = R(e), f = parseFloat(getComputedStyle(e).fontSize); return [t[0], t[1] + t[3] / 2, f / base, t[0], t[2], t[1] + t[3] / 2 + f * .68, 1]; });
+      { const lh = parseFloat(getComputedStyle(tx).lineHeight); RL = []; for (let y = B[0][5]; y < h - 14; y += lh) RL.push(y); }
       hw.style.transform = 'none'; HA = R(hd[1]); HB = R(hw); { const s = document.createRange(); s.selectNodeContents(hd[1]); const a = R(s); HA[1] = a[1]; HA[3] = a[3]; } if (!M.length) M = A.map(a => new Mv(a)); else M.forEach((m, i) => { m.v = [...(S.cur ? B : A)[i]]; m.a = [...m.v]; m.b = [...m.v]; m.k = 1; }); };
     measure(); document.fonts.ready.then(() => { if (S.box.isConnected && M.every(m => m.k >= 1)){ measure(); S.redraw(); } });
     let p = 99, snow = 0, WT = Array(16).fill(0), T0 = [0, 0, 0, 0]; const from = { s:0 }, DUR = nar ? 1.15 : .95, BASE = 1.55;
     // スマホは行が詰まっているので、手紙へは「先に下りて、後から横へ」、表へは「先に横へ、後から上へ」動かす。横にすれちがう時の重なりをさける
     const QX = (k, on) => ease.inOutCubic(nar ? clamp(on ? (k - .4) / .6 : k / .6) : k), QY = (k, on) => ease.inOutCubic(nar ? clamp(on ? k / .6 : (k - .4) / .6) : k);
+    // 広い画面でも、次の行へ移る言葉（VT）は、先に下りてから横へ動く。もどる時は、先に横へ動いてから上がる
+    const VT = (a, b, on) => !nar && (on ? b[1] > a[1] + 4 : b[1] < a[1] - 4), DN = (a, b, k, on) => VT(a, b, on) ? ease.inOutCubic(clamp(on ? k / .5 : k * 2 - 1)) : QY(k, on);
     /* 出発の時刻を決める：1つずつ、ほかの言葉（動いている物も、まだ待っている物も）と重ならない、いちばん早い時刻をさがす */
-    const plan = (from, to, order, on) => { const W = fly.map(e => [e.offsetWidth, e.offsetHeight * .74]), box = (i, t) => { const k = clamp(t / DUR), s = lerp(from[i][2], to[i][2], QX(k, on)), x = lerp(from[i][0], to[i][0], QX(k, on)), y = lerp(from[i][1], to[i][1], QY(k, on)); return [x, y - W[i][1] * s / 2, x + W[i][0] * s, y + W[i][1] * s / 2]; };
-      const hit = (a, b) => max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1])), done = {}; let t0 = 0;
+    const plan = (from, to, order, on) => { const W = fly.map(e => [e.offsetWidth, e.offsetHeight * .8]), box = (i, t) => { const k = clamp(t / DUR), s = lerp(from[i][2], to[i][2], QX(k, on)), x = lerp(from[i][0], to[i][0], QX(k, on)), y = lerp(from[i][1], to[i][1], DN(from[i], to[i], k, on)) - (k > 0 && k < 1 && !VT(from[i], to[i], on) ? sin(PI * k) * (nar ? 2 : 16) : 0); return [x, y - W[i][1] * s / 2, x + W[i][0] * s, y + W[i][1] * s / 2]; };
+      const hit = (a, b) => max(0, min(a[2], b[2]) - max(a[0], b[0]) + 9) * max(0, min(a[3], b[3]) - max(a[1], b[1])), done = {}; let t0 = 0;
       for (const r of order){ let best = null; for (const cols of [[0, 1, 2, 3], [3, 2, 1, 0], [1, 0, 2, 3], [2, 3, 1, 0], [1, 3, 2, 0], [3, 1, 2, 0]]){ const tr = { ...done }; let sum = 0, last = t0; for (const c of cols){ const i = r * 4 + c; let b = [1e9, 0]; for (let n = 0; n < 16; n++){ const w0 = last + n * .07; let v = n * .6; for (let m = 0; m <= 14; m++){ const t = w0 + DUR * m / 14, me = box(i, t - w0); for (let o = 0; o < 16; o++) if (o !== i) v += hit(me, tr[o] == null ? box(o, 0) : box(o, t - tr[o])) * .5; } if (v < b[0]) b = [v, w0]; } tr[i] = b[1]; last = b[1] + .06; sum += b[0]; } sum += last * 6; if (!best || sum < best[0]) best = [sum, tr, last]; } Object.assign(done, best[1]); t0 = best[2] + .1; }
       return Array.from({ length:16 }, (_, i) => done[i]); };
-    S.go = (i) => { p = 0; from.s = snow; const q = plan(i ? A : B, i ? B : A, !!i === nar ? [3, 2, 1, 0] : [0, 1, 2, 3], i), b0 = i ? BASE : .35; WT = q.map(v => v + b0); M.forEach((m, k) => m.go(i ? B[k] : A[k], WT[k], DUR, ease.inOutCubic)); const end = max(...WT) + DUR; T0 = [0, 1, 2, 3].map(r => nar ? end - .1 + r * .45 : max(...WT.slice(r * 4, r * 4 + 4)) + DUR + .05); };
+    S.go = (i) => { p = 0; from.s = snow; const q = plan(i ? A : B, i ? B : A, !!i === nar ? [3, 2, 1, 0] : [0, 1, 2, 3], i), b0 = i ? BASE : .35; WT = q.map(v => v + b0); M.forEach((m, k) => m.go(i ? B[k] : A[k], WT[k], DUR, ease.inOutCubic)); const end = max(...WT) + DUR; T0 = [0, 1, 2, 3].map(r => nar && !i ? end : max(...WT.slice(r * 4, r * 4 + 4)) + DUR + .05); };
     S.say = (i) => { sr.textContent = i ? '手紙の文章にしました。' : '記録の表にしました。'; };
     // 雪は、言葉より先に積もる。表にもどす時は、言葉が動いた後でとける
-    S.tick = (dt) => { p += dt; snow = lerp(from.s, S.cur, ease.inOutSine(clamp((p - (S.cur ? .05 : 1.9)) / 1.5))); M.forEach(m => { m.step(dt); if (nar){ const x = QX(m.k, S.cur), y = QY(m.k, S.cur); for (const n of [0, 2, 3, 4]) m.v[n] = lerp(m.a[n], m.b[n], x); for (const n of [1, 5]) m.v[n] = lerp(m.a[n], m.b[n], y); } }); };
+    S.tick = (dt) => { p += dt; snow = lerp(from.s, S.cur, ease.inOutSine(clamp((p - (S.cur ? .05 : nar ? 2.4 : 1.9)) / 1.5))); M.forEach(m => { m.step(dt); if (nar){ const x = QX(m.k, S.cur), y = QY(m.k, S.cur); for (const n of [0, 2, 3, 4]) m.v[n] = lerp(m.a[n], m.b[n], x); for (const n of [1, 5]) m.v[n] = lerp(m.a[n], m.b[n], y); } else if (m.k < 1 && VT(m.a, m.b, S.cur)) for (const n of [1, 5]) m.v[n] = lerp(m.a[n], m.b[n], DN(m.a, m.b, m.k, S.cur)); }); };
     /* 小屋：丸太は1本ずつ丸みを付け、窓の光は雪にも落ちる。屋根の雪は厚みと、かげの青を持つ */
     const HS = nar ? .6 : 1, HWd = 232, HHt = 440, hut = sheet((HWd + 40) * HS, HHt * HS, max(1.25, dpr), (q) => { q.scale(HS, HS); q.translate(20, 0); const R = rng(77), lin = (y0, y1, ...c) => { const l = q.createLinearGradient(0, y0, 0, y1); c.forEach((v, i) => l.addColorStop(i / (c.length - 1), v)); return l; };
       // 煙突：石積み
@@ -626,7 +634,7 @@ IT.table = { name:'記録表のます目がほどけて、冬の手紙になる'
     const FL = Array.from({ length:nar ? 34 : 70 }, () => [r() * w, r() * h, .9 + r() * 2.4, 14 + r() * 26, r() * TAU]);
     S.draw = (T) => {
       g.drawImage(back, 0, 0, w, h);
-      const top = lerp(S0, S1, snow), hy = !nar ? HT0 : snow < .62 ? HT0 : lerp(lerp(S0, S1, snow) + 4, HT1, sm(.7, 1, snow)), surf = (x) => top + 9 * sin(x * .009 + 1) + 5 * noise(x * .02, 3) - 10 * exp(-pow((x - HX - HWd * HS * .5) / (120 * HS), 2));
+      const top = lerp(S0, S1, snow), hy = !nar ? HT0 : snow < .62 ? HT0 : lerp(lerp(S0, S1, snow) + 4, HT1, sm(.94, 1, snow)), surf = (x) => top + 9 * sin(x * .009 + 1) + 5 * noise(x * .02, 3) - 10 * exp(-pow((x - HX - HWd * HS * .5) / (120 * HS), 2));
       // 煙と小屋
       g.fillStyle = '#f2f8fb'; for (let i = 0; i < 6; i++){ const a = mod(T * .22 + i / 6, 1); g.globalAlpha = .75 * sin(PI * min(1, a * 1.1)); g.beginPath(); g.arc(HX + 163 * HS + 16 * sin(a * 5 + T * .4) * a + a * 26, hy + 12 * HS - a * 74 * (nar ? .8 : 1), (5 + a * 13) * HS, 0, TAU); g.fill(); } g.globalAlpha = 1; g.drawImage(hut, HX - 20 * HS, hy, (HWd + 40) * HS, HHt * HS);
       // 雪：下から積もり、そのまま便箋になる
@@ -634,19 +642,21 @@ IT.table = { name:'記録表のます目がほどけて、冬の手紙になる'
       g.fillStyle = '#ffffff'; for (const [x, y, s, v, a] of FL){ const Y = mod(y + T * v, h), X = mod(x + 14 * sin(T * .5 + a), w); if (Y > surf(X)) continue; g.beginPath(); g.arc(X, Y, s, 0, TAU); g.fill(); }
       // 見出しの行
       const w1 = WT[1], kf = p > 20 ? S.cur : S.cur ? clamp((p - w1) / DUR) : 1 - clamp((p - w1) / DUR), hf = S.cur ? 1 - pr(p, w1 - .3, .3) : pr(p, w1 + DUR, .4); hd.forEach((e, i) => { e.style.opacity = i === 1 && !nar ? +(kf <= 0) : p > 20 ? +!S.cur : hf; });
+      // 便箋の罫線：雪が積もり終わると、言葉が来る前に引かれる
+      { const a = p > 20 ? S.cur : S.cur ? pr(p, 1.35, .5) : 1 - pr(p, 0, .4), x0 = tx.offsetLeft, W = tx.offsetWidth; if (a > 0){ g.fillStyle = '#b4cfdd'; RL.forEach((y, i) => g.fillRect(x0, y, W * ease.outCubic(clamp(a * 1.6 - i * .05)), 1)); } }
       // 罫線：言葉の下線になる
       const lit = nar ? 1.2 : 1.6; M.forEach((m) => { const v = m.v, c = v[6]; g.fillStyle = `rgb(${IN.map((a, i) => round(lerp(a, RD[i], c))).join()})`; g.globalAlpha = lerp(.55, 1, c); g.fillRect(v[3], v[5], v[4], lerp(lit, lit + .6, c)); }); g.globalAlpha = 1;
-      M.forEach((m, i) => { const v = m.v, up = m.k > 0 && m.k < 1 ? sin(PI * m.k) : 0; fly[i].style.transform = `translate(${v[0].toFixed(2)}px, ${(v[1] - up * (nar ? 2 : 16)).toFixed(2)}px) scale(${(v[2] * (1 + up * .12)).toFixed(4)}) translate(0, -50%)`; fly[i].style.color = `rgb(${IN.map((a, k) => round(lerp(a, RD[k], v[6]))).join()})`; });
+      M.forEach((m, i) => { const v = m.v, up = m.k > 0 && m.k < 1 ? sin(PI * m.k) : 0; fly[i].style.transform = `translate(${v[0].toFixed(2)}px, ${(v[1] - (VT(m.a, m.b, S.cur) ? 0 : up * (nar ? 2 : 16))).toFixed(2)}px) scale(${(v[2] * (1 + up * .12)).toFixed(4)}) translate(0, -50%)`; fly[i].style.color = `rgb(${IN.map((a, k) => round(lerp(a, RD[k], v[6]))).join()})`; });
       // 「気温」は、見出しから最初の文へ
       { const kk = nar ? +!!S.cur : ease.inOutCubic(kf); hw.style.opacity = nar ? sm(.7, 1, kf) : +(kf > 0); hw.style.fontFamily = kf < .5 ? GO : ''; hw.style.fontWeight = kf < .5 ? 700 : ''; const s0 = nar ? .8 : 14 / 23; hw.style.transform = `translate(${((HA[0] - HB[0]) * (1 - kk)).toFixed(2)}px, ${((HA[1] + HA[3] / 2 - HB[1] - HB[3] / 2) * (1 - kk)).toFixed(2)}px) scale(${lerp(s0, 1, kk).toFixed(3)})`; }
       // つなぎの言葉：その行の言葉が着いたら、1字ずつ書かれる
-      words.forEach((l, i) => { const t0 = T0[i]; l.forEach((e, k) => { e.style.opacity = p > 20 ? S.cur : S.cur ? pr(p, t0 + k * .026, .22) : 1 - pr(p, 0, .3); }); });
+      words.forEach((l, i) => { const t0 = T0[i]; l.forEach((e, k) => { e.style.opacity = p > 20 ? S.cur : S.cur ? pr(p, t0 + k * .02, .2) : 1 - pr(p, 0, .3); }); });
     };
   }, { seq:[[2.6, 1]], still:13 }),
 };
 
 Object.assign(IT.table, {
-  recipe:[['画面', '左に題（50px）と表、右に雪をかぶった山小屋、奥に雪山と木。手紙では、下から積もった雪がそのまま白い便箋になる'], ['記録表', '4行4列。左から610pxの幅に、日付・気温・雪の深さ・来たものを並べ、各ますの下に線を1本引く'], ['手紙', '同じ16の言葉を、4つの文の中に置く。文は23px、行の高さは1.95倍'], ['書体', '記録はゴシックの太字26px、つなぎの言葉は明朝23px。どれが記録で、どれが後から足した言葉かが分かる'], ['色', '空 #bfdbe8、雪 #f8fbfc、文字は紺 #17324a。手紙の中の記録だけ、椿の赤 #c11e38'], ['移る', '雪が積もり終わってから、1行目、2行目の順に、1つを0.95秒で運ぶ。出発の時刻は、動く途中でほかの言葉と重ならない、いちばん早い時刻を計算で決める'], ['罫線', 'ますの下の線が、言葉と一緒に動いて短くなり、赤い下線になる'], ['言葉を足す', '記録が着いた行から、つなぎの言葉を1字0.026秒ずつ出す'], ['雪', '言葉より先に、2.6秒から1.5秒かけて、小屋の足もとから屋根の近くまで積もる。煙突と煙だけが残る'], ['切りかえ', '題の右に「記録表で見る」「手紙で読む」。箱にせず、選んだほうの下線を太い赤にする（罫線が下線になる動きと、同じ考え）']],
+  recipe:[['画面', '左に題（50px）と表、右に雪をかぶった山小屋、奥に雪山と木。手紙では、下から積もった雪がそのまま白い便箋になる'], ['記録表', '4行4列。左から610pxの幅に、日付・気温・雪の深さ・来たものを並べ、各ますの下に線を1本引く'], ['手紙', '同じ16の言葉を、4つの文の中に置く。文は23px、行の高さは1.95倍'], ['書体', '記録はゴシックの太字26px、つなぎの言葉は明朝23px。どれが記録で、どれが後から足した言葉かが分かる'], ['色', '空 #bfdbe8、雪 #f8fbfc、文字は紺 #17324a。手紙の中の記録だけ、椿の赤 #c11e38'], ['移る', '雪が積もり終わってから、1行目、2行目の順に、1つを0.95秒で運ぶ。出発の時刻は、動く途中でほかの言葉と重ならない、いちばん早い時刻を計算で決める'], ['罫線', '雪が積もり終わると、言葉が来る前に、便箋のうすい罫線（#b4cfdd）を引く。ますの下の線は、言葉と一緒に動いて短くなり、その罫線の上で赤い下線になる'], ['行の折り返し', '文を「庭の／雪は／まだ」のような言葉のまとまりに分け、まとまりの間だけで折る'], ['言葉を足す', '記録が着いた行から、つなぎの言葉を1字0.02秒ずつ出す'], ['雪', '言葉より先に、2.6秒から1.5秒かけて、小屋の足もとから屋根の近くまで積もる。煙突と煙だけが残る'], ['切りかえ', '題の右に「記録表で見る」「手紙で読む」。箱にせず、選んだほうの下線を太い赤にする（罫線が下線になる動きと、同じ考え）']],
   reduce:'手紙になった1枚で止めます。「記録表で見る」を押すと、動きなしで表にもどります。',
   prompt:`山小屋で冬を越した人の記録表が、そのまま手紙に変わる画面を作ってください。HTML・CSS・JavaScript・Canvas だけで作ります。
 ・主役：4行4列の記録の、16の言葉。表の中の言葉と、手紙の中の言葉は、同じ1つの部品として動かす。
@@ -656,8 +666,9 @@ Object.assign(IT.table, {
 ・文字：記録はゴシックの太字26px、つなぎの言葉は明朝23px、行の高さ1.95倍。
 ・色：空 #bfdbe8、雪 #f8fbfc、文字は紺 #17324a、手紙の中の記録だけ赤 #c11e38。
 ・動き1：2.6秒で始める。先に雪だけが1.5秒で積もり、小屋が煙突まで隠れる。言葉は、まだ動かさない。
-・動き2：雪が積もり終わったら、1行目の言葉から順に、1つを0.95秒で、表のますから文の中へ運ぶ。出発の時刻をずらして、途中でほかの言葉に重ならないようにする。ますの下の線は、言葉と一緒に動いて、赤い下線になる。
-・言葉が着いた行から、つなぎの言葉を1字ずつ（0.026秒おき）出す。
+・動き2：雪が積もり終わったら、先に便箋のうすい罫線（#b4cfdd、行の高さと同じ間かく）を引く。続けて、1行目の言葉から順に、1つを0.95秒で、表のますから文の中へ運ぶ。出発の時刻をずらして、途中でほかの言葉に重ならないようにする。ますの下の線は、言葉と一緒に動いて、赤い下線になる。
+・言葉が着いた行から、つなぎの言葉を1字ずつ（0.02秒おき）出す。赤い言葉だけが並ぶ時間を短くする。
+・行の折り返し：文を言葉のまとまりごとに inline-block と nowrap で包み、「書／いて」のように語の途中で折らない。
 ・場所は、表と手紙の2つの組み方を見えない所に作って測る。画面の幅が変わっても、測り直す。
 ・操作：題の右の「記録表で見る／手紙で読む」で、いつでも行き来できる。箱のボタンにせず、選んだほうに太い赤の下線を引く。
 ・スマホ：手紙のほうが長くなるので、下の行から先に動かして、道をあける。言葉は先に下へ、後から横へ動かす。小屋は表の下に置く。
@@ -748,7 +759,7 @@ Object.assign(IT.board, {
 ・理科の板書（横書き）：左の上に題「水のめぐり」（黄・40px・下線つき）。左の列に4字を76pxで縦に並べ、その右に説明を25pxで2行ずつ書く。右半分に、海から水蒸気がのぼり、雲になり、雨になり、川になって海へもどる線の図を描く。
 ・国語の板書（縦書き）：4字を104pxで上の段に、右から左へ並べる。それぞれの下に詩を37pxで縦に書く。「水は だまって／のぼる」「雲は ゆっくり／まよう」「雨は いっせいに／話しだす」「川は そのつづきを／海まで話す」。続きの言葉は、左の行へ移して下げる。右の端に題「めぐる」、左の端に「四年二組」。
 ・見た目：黒板は緑 #1f4f3f で、ふいたあとの白いむらを入れる。チョークは白 #f4f3ea・黄 #f6e27a・桃 #f5a9b0・水色 #a9d8ea。書体は教科書体。字の中に小さな穴と筋を入れてかすれさせ、1字ずつ少し傾ける。下の端に木の粉受けとチョーク。
-・動き1（2.6秒から約2秒）：青い黒板消しが、4字の列をよけて左右に往復し、ほかの字と図を消す。消えた字は5%だけうすく残す。
+・動き1（2.6秒から約2秒）：青い黒板消しが、4字の列をよけて左右に往復し、ほかの字と図を消す。消えた字は3%だけうすく残す。
 ・動き2：4字が、水から順に0.2秒ずつ遅れて、左の列から上の段へ0.95秒で移り、大きくなる。
 ・動き3：題、詩の順に、右の行から1行0.8秒で上から下へ書く。書いている所にチョークの先を見せる。
 ・操作：粉受けの上の札「3時間目 理科」「4時間目 国語」で切りかえる。もどる時も、消す・移る・書くの順にする。
@@ -774,7 +785,7 @@ const ZP = [['{台風|たいふう}が {来|き}ます。', '大型の 台風9�
   ['{川|かわ}の {近|ちか}くは、 とても {危|あぶ}ないです。', '河川の 氾濫に 厳重に 警戒して ください。'],
   ['{高|たか}い ところへ {逃|に}げて ください。', '高台か 上階へ、 速やかに 避難して ください。'],
   ['{小学校|しょうがっこう}で {寝|ね}る ことが できます。', '市立小学校に 避難所を 開設しました。']];
-const zpY = (t) => t.split(' ').map(q => `<span>${q.replace(/\{(.+?)\|(.+?)\}/g, '<ruby>$1<rt>$2</rt></ruby>')}</span>`).join(' '), zpG = (t) => t.split(' ').map(q => `<span>${q}</span>`).join('');
+const zpY = (t) => t.split(' ').map(q => `<span>${q.replace(/\{(.+?)\|(.+?)\}/g, (_, a, b) => `<ruby${b.length > 3 && b.length >= a.length * 2 ? ` class="l${b.length > 5 ? ' ll' : ''}"` : ''}>${a}<rt>${b}</rt></ruby>`)}</span>`).join(' '), zpG = (t) => t.split(' ').map(q => `<span>${q}</span>`).join('');
 IT.zip = { name:'2つのお知らせを、ファスナーで1文ずつかみ合わせる', en:'Zipping Two Notices Together', h:590, wide:true, tags:['対訳', 'やさしい日本語', '絵文字のような図', 'つまみで操作'],
   desc:'台風のお知らせを、やさしい日本語（黄）と、いつもの書き方（緑）で並べた画面。ファスナーを下ろすと、緑の帯の先が、黄色の言葉を1つずつ押し上げながら、同じ意味の文のすぐ下へ入ります。離れていた2ページが1文ごとの組になり、空いた右半分には、台風から避難所までが1枚につながった絵が現れます。市役所や学校のお知らせ、外国語とのならべ書き、専門の言葉と言いかえを見くらべるページに。',
   init:(el) => lay(el, 'zip', `
@@ -784,8 +795,9 @@ IT.zip = { name:'2つのお知らせを、ファスナーで1文ずつかみ合�
     // 段の高さ：広い画面は5等分。スマホは、文の行数に合わせて決める
     let RY = [], RQ = [], WD = []; const measure = () => { const a = ya.map(e => e.offsetHeight), b = ga.map(e => e.offsetHeight), n = a.map((v, i) => v + b[i]), pad = (h - Y0 - n.reduce((x, y) => x + y, 0)) / 5; RY = [Y0]; n.forEach((v, i) => { const H = nar ? v + pad : (h - Y0) / 5; RY.push(RY[i] + H); RQ[i] = nar ? (a[i] + pad * .5) / H : .57; }); S.box.dataset.pad = round(pad); WD = ya.map(e => [...e.querySelectorAll(':scope > span')].map(q => [q, q.offsetLeft + q.offsetWidth])); }; measure();
     document.fonts.ready.then(() => { if (S.box.isConnected){ measure(); S.redraw(); } });
-    let z = 0, from = 0, p = 99, dur = 5.4; const show = () => { const v = round(z * 100); if (+inp.value !== v) inp.value = v; inp.setAttribute('aria-valuetext', z < .02 ? '2ページに分かれている' : z > .98 ? '5つの文が、ぜんぶかみ合った' : `${ZP.filter((_, i) => K(i) > .9).length}つの文がかみ合った`); };
-    const K = (i) => clamp((z * 6 - i) / 2);
+    let z = 0, from = 0, p = 99, dur = 6.2; const show = () => { const v = round(z * 100); if (+inp.value !== v) inp.value = v; inp.setAttribute('aria-valuetext', z < .02 ? '2ページに分かれている' : z > .98 ? '5つの文が、ぜんぶかみ合った' : `${ZP.filter((_, i) => K(i) > .9).length}つの文がかみ合った`); };
+    // つまみは先に下りる。緑の文は、つまみが段を通りぬけてから動き出す（どこで止めても、つまみが文にかからない）
+    const U = 7.4, K = (i) => clamp((z * U - i - 1.4) / 2);
     S.go = (i) => { from = z; p = 0; };
     inp.addEventListener('input', () => { S.user = true; z = +inp.value / 100; p = 99; show(); S.redraw(); });
     S.tick = (dt) => { if (S.user || p > dur) return; p += dt; z = lerp(from, S.cur, ease.inOutSine(clamp(p / dur))); show(); };
@@ -829,21 +841,21 @@ IT.zip = { name:'2つのお知らせを、ファスナーで1文ずつかみ合�
         // 黄の帯の下を、緑の帯の先（くさび）が進む
         g.fillStyle = YE; g.fillRect(0, y - .4, HW, H + .8); const e = ease.outCubic(clamp((k - .62) / .38)); if (e > 0){ g.beginPath(); g.roundRect(HW - 20, y + 1, 20 + (nar ? 6 : 15) * e, yh - 2, [0, nar ? 5 : 11, nar ? 5 : 11, 0]); g.fill(); }
         g.fillStyle = GR; g.beginPath(); if (gx >= HW - .5) g.rect(HW, gy - .4, w - HW, y + H - gy + .8); else { g.moveTo(gx - wl, y + H + .4); g.lineTo(gx, y + yh); g.lineTo(HW, y + yh); g.lineTo(HW, gy); const r = min(w, gx + (w - HW)); if (r > HW){ g.lineTo(r, gy); g.lineTo(r, y + H + .4); } else g.lineTo(HW, y + H + .4); } g.closePath(); g.fill();
-        if (k > 0 && k < .84){ g.strokeStyle = BK; g.lineWidth = nar ? 2 : 3.5; L([max(0, gx - wl), y + H - (gx - wl < 0 ? H * (1 - Q) * clamp(-(gx - wl) / wl) : 0)], [max(0, gx), y + yh], [HW, y + yh]); }
-        // 言葉は、くさびが下を通る時に、1つずつ持ち上がる
-        const up = (H - yh) / 2; ya[i].style.transform = `translate(0, ${(y - Y0 + H / 2).toFixed(2)}px) translate(0, -50%)`; WD[i].forEach(([q, xr]) => { const m = clamp(((nar ? HW - 8 : xr) - (gx - wl)) / (WL * .5) + .25), v = k <= 0 ? 0 : k >= 1 ? 1 : gx >= HW - .5 ? 0 : ease.outCubic(m); q.style.transform = `translate(0, ${(-up * v - (v > 0 && k < .82 ? sin(PI * m) * 5 : 0)).toFixed(2)}px)`; });
+        if (k > 0 && k < .84 && gx < HW - 3){ g.strokeStyle = BK; g.lineWidth = nar ? 2 : 3.5; L([max(0, gx - wl), y + H - (gx - wl < 0 ? H * (1 - Q) * clamp(-(gx - wl) / wl) : 0)], [max(0, gx), y + yh], [HW, y + yh]); }
+        // 言葉は、くさびが来る前に、右から順に坂のように持ち上がる
+        const up = (H - yh) / 2; ya[i].style.transform = `translate(0, ${(y - Y0 + H / 2).toFixed(2)}px) translate(0, -50%)`; WD[i].forEach(([q, xr]) => { const v = ease.inOutSine(clamp(((nar ? HW : xr) - gx) / 260 + 1)) * sm(0, .26, k); q.style.transform = `translate(0, ${(-up * v).toFixed(2)}px)`; });
         ga[i].style.transform = `translate(${(gx + (nar ? 5 : 20) * (1 - b)).toFixed(2)}px, ${(lerp(y + H / 2, y + yh + (H - yh) / 2, a) - Y0).toFixed(2)}px) translate(0, -50%)`; if (i && (k <= 0 || k >= 1)){ g.fillStyle = k >= 1 ? BK : 'rgba(0,0,0,.2)'; g.fillRect(0, y - (k >= 1 ? 1.5 : .5), k >= 1 ? HW : w, k >= 1 ? 3 : 1); } });
       // ファスナー：つまみより下は、左右の歯がはなれて、すき間が開いている
-      const q6 = z * 6, n0 = min(4, floor(q6)), fy = q6 >= 5 ? h + (q6 - 5) * 160 : lerp(RY[n0], RY[n0 + 1], q6 - n0) + 10 * (1 - clamp(q6)), th = nar ? 9 : 12, sp = (y) => VG * (1 - Math.exp(-max(0, y - fy) / (nar ? 60 : 90)));
+      const q6 = z * U, n0 = min(4, floor(q6)), fy = q6 >= 5 ? h + (q6 - 5) * 160 : lerp(RY[n0], RY[n0 + 1], q6 - n0) + 10 * (1 - clamp(q6)), th = nar ? 9 : 12, sp = (y) => VG * (1 - Math.exp(-max(0, y - fy) / (nar ? 60 : 90)));
       if (fy < h){ g.fillStyle = BK; g.beginPath(); g.moveTo(HW - 1, fy); for (let y = fy; y <= h + 8; y += 8) g.lineTo(HW - sp(y) - 1.5, y); for (let y = h + 8; y >= fy; y -= 8) g.lineTo(HW + sp(y) + 1.5, y); g.fill(); const tl = nar ? 5.5 : 10; for (let y = fy + 6, n = 0; y < h; y += th / 2, n++){ const d = n % 2 ? 1 : -1, v = sp(y); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(d < 0 ? HW - v - 1.5 : HW + v + 1.5 - tl, y, tl, th * .46, 1.5); g.fill(); } }
-      if (fy < h + 90){ const s = nar ? .72 : 1.15; g.save(); g.beginPath(); g.rect(0, Y0, w, h); g.clip(); g.translate(HW, fy); g.scale(s, s); const bd = (m) => { g.beginPath(); g.moveTo(-13 - m, -24 - m); g.quadraticCurveTo(0, -31 - m, 13 + m, -24 - m); g.lineTo(21 + m, 17 + m); g.quadraticCurveTo(0, 26 + m, -21 - m, 17 + m); g.closePath(); }; g.fillStyle = '#fff'; bd(4); g.fill(); g.fillStyle = BK; bd(0); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; L([-9, -17], [-14, 11]); g.save(); g.rotate(p < dur ? .2 * sin(T * 7) : .07 * sin(T * 2.4)); g.lineWidth = 14; g.beginPath(); g.roundRect(-10, -6, 20, 58, 9); g.stroke(); g.strokeStyle = BK; g.lineWidth = 6.5; g.stroke(); box(-5, 28, 10, 18, YE, 4); g.restore(); box(-9, -11, 18, 9, '#fff', 4); box(-6.5, -8.5, 13, 4, BK, 2); g.restore(); }
+      if (fy < h + 90){ const s = nar ? .5 : 1.1; g.save(); g.beginPath(); g.rect(0, Y0, w, h); g.clip(); g.translate(HW, fy); g.scale(s, s); const bd = (m) => { g.beginPath(); g.moveTo(-13 - m, -24 - m); g.quadraticCurveTo(0, -31 - m, 13 + m, -24 - m); g.lineTo(21 + m, 17 + m); g.quadraticCurveTo(0, 26 + m, -21 - m, 17 + m); g.closePath(); }; g.fillStyle = '#fff'; bd(4); g.fill(); g.fillStyle = BK; bd(0); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; L([-9, -17], [-14, 11]); g.save(); g.rotate(p < dur ? .12 * sin(T * 7) : .05 * sin(T * 2.4)); g.lineWidth = 14; g.beginPath(); g.roundRect(-10, -6, 20, 58, 9); g.stroke(); g.strokeStyle = BK; g.lineWidth = 6.5; g.stroke(); box(-5, 28, 10, 18, YE, 4); g.restore(); box(-9, -11, 18, 9, '#fff', 4); box(-6.5, -8.5, 13, 4, BK, 2); g.restore(); }
     };
     show();
   }, { seq:[[2.4, 1]], still:11 }),
 };
 
 Object.assign(IT.zip, {
-  recipe:[['画面', '上に黒い帯（高さ68px）。その下を左右に半分ずつ分け、左を黄色、右を深い緑で端までぬる'], ['5つの帯', '左右とも5段に分ける。同じ段の黄と緑は、同じ意味の文'], ['文字', '黄はゴシックの極太25px、漢字に12pxのふりがな、言葉の間に空き。緑は17.5pxで1文のまま'], ['色', '黄 #ffd21f、緑 #0f4c4a、黒 #141414、白の4色。絵にも同じ4色だけを使う'], ['ファスナー', 'つまみより下は、すき間が30pxまで開き、白い歯が互いちがいに並ぶ。つまみが通ると閉じる'], ['かみ合わせ', '緑の帯は先が長さ84pxのくさび形。黄の帯の下へもぐりこみ、上の言葉を1つずつ持ち上げる。はまった時に、9pxだけ行きすぎてもどる'], ['かみ合った形', '1段の高さは、黄57%・緑43%。黄の帯は右へ15px出て、歯のように見える'], ['時間', '2.4秒から5.4秒かけて、上から順に5組。前の組の途中で次の組が始まる'], ['現れる絵', '空いた右半分に、上から台風、雨と風（しなる木・裏返ったかさ）、川、坂を登る4人、学校で寝る2人。1段が1文に当たり、雨は下の段まで続く'], ['スマホ', '文もふりがなも人数も同じ。文は言葉の切れ目で折り返し、段の高さは行数に合わせる'], ['つまみ', '上のスライダーで、好きな所まで動かせる。もどすと、2ページに分かれる']],
+  recipe:[['画面', '上に黒い帯（高さ68px）。その下を左右に半分ずつ分け、左を黄色、右を深い緑で端までぬる'], ['5つの帯', '左右とも5段に分ける。同じ段の黄と緑は、同じ意味の文'], ['文字', '黄はゴシックの極太25px、漢字に12pxのふりがな、言葉の間に空き。ふりがなが長くても、漢字の間は広げない。緑は17.5pxで1文のまま'], ['色', '黄 #ffd21f、緑 #0f4c4a、黒 #141414、白の4色。絵にも同じ4色だけを使う'], ['ファスナー', 'つまみより下は、すき間が30pxまで開き、白い歯が互いちがいに並ぶ。つまみが通ると閉じる。緑の文は、つまみが自分の段を通りぬけるまで動かさない（つまみが文を隠さない）'], ['かみ合わせ', '緑の帯は先が長さ84pxのくさび形。黄の帯の下へもぐりこむ。上の言葉は、くさびが来る前に、右から順に坂のように持ち上がる。はまった時に、9pxだけ行きすぎてもどる'], ['かみ合った形', '1段の高さは、黄57%・緑43%。黄の帯は右へ15px出て、歯のように見える'], ['時間', '2.4秒から6.2秒かけて、上から順に5組。前の組の途中で次の組が始まる'], ['現れる絵', '空いた右半分に、上から台風、雨と風（しなる木・裏返ったかさ）、川、坂を登る4人、学校で寝る2人。1段が1文に当たり、雨は下の段まで続く'], ['スマホ', '文もふりがなも人数も同じ。文は言葉の切れ目で折り返し、段の高さは行数に合わせる'], ['つまみ', '上のスライダーで、好きな所まで動かせる。もどすと、2ページに分かれる']],
   reduce:'5つの文がぜんぶかみ合い、絵がそろった1枚で止めます。スライダーは、そのまま使えます。',
   prompt:`台風のお知らせを、やさしい日本語と、いつもの書き方で見くらべる画面を作ってください。2つのページが、ファスナーのように1文ずつかみ合います。HTML・CSS・JavaScript・Canvas だけで作ります。
 ・主役：同じ意味の文の、5つの組。
@@ -855,8 +867,8 @@ Object.assign(IT.zip, {
 ・はじめの画面：上に高さ68pxの黒い帯（題30px、2つの書き方の名前、スライダー）。下を左右に半分ずつ、左は黄色、右は緑で端までぬる。どちらも5段。真ん中にファスナー。つまみより下は、黒いすき間が開き、白い歯が互いちがいに並ぶ。
 ・かみ合った画面：左半分に、黄の文と緑の文が交互に並ぶ（高さの割合は57：43）。空いた右半分に、上から台風のうず、ななめの雨、高い波と「!」の三角、坂を登る4人（荷物の人、子ども、つえの人、先に立って指す人）、坂の上の学校の入口、学校の中でふとんに寝る2人を、1枚の続いた絵で描く。雨は、川と坂の段まで続けてふらせる。
 ・色：黄 #ffd21f、緑 #0f4c4a、黒 #141414、白だけ。絵も同じ4色で、線の太い、案内板のような形にする。
-・文字：黄はゴシックの極太25px、漢字に12pxのふりがな（ruby）。緑は17.5pxの白。
-・動き：2.4秒から5.4秒かけて、ファスナーのつまみが上から下へ動く。通りすぎた段から、緑の帯が、先のとがったくさびの形で黄の帯の下へもぐりこむ。くさびが下を通る時に、上の黄の言葉が1つずつ持ち上がる。はまった時は、9pxだけ行きすぎてもどる。緑が動いた所に絵が見える。
+・文字：黄はゴシックの極太25px、漢字に12pxのふりがな（ruby）。「台風」「小学校」のような語は、ふりがなが長くても字の間を開けず、ふりがなのほうを次のかなの上へはみ出させる。緑は17.5pxの白。
+・動き：2.4秒から6.2秒かけて、ファスナーのつまみが先に下り、つまみが完全に通りすぎた段から順に、緑の帯が、先のとがったくさびの形で黄の帯の下へもぐりこむ。上の黄の言葉は、くさびが来る前に、右から順に坂のように持ち上がる。スライダーをどこで止めても、つまみが文に重ならないようにする。はまった時は、9pxだけ行きすぎてもどる。緑が動いた所に絵が見える。
 ・操作：「文をかみ合わせる」のスライダー（input type="range"）で、好きな所まで動かせる。操作したら、自動の動きは止める。
 ・絵は、台風が回り、雨が降り、人が足を動かすくらいの、小さな動きだけを続ける。
 ・スマホ：左右に分ける形は同じ。文、ふりがな（12px以上）、絵の人数は、広い画面と同じにする。文は言葉の切れ目だけで折り返し、段の高さは行数に合わせる。寝る2人は上下に並べる。
@@ -864,16 +876,16 @@ Object.assign(IT.zip, {
 ・入れない物：赤い点滅、警報の音、実在の市の名前、写真。`,
   code:`<input type="range" id="z" min="0" max="100" value="0" aria-label="文をかみ合わせる">
 
-// 段ごとの進み：上の段から順に、少しずつ重ねて始める
-const 進み = (z, 段) => clamp((z * 6 - 段) / 2);
+// つまみは z * 7.4 段ぶん下りる。段の文は、つまみがその段を 0.4 段ぶん通りすぎてから動き出す
+const 進み = (z, 段) => clamp((z * 7.4 - 段 - 1.4) / 2);
 function 並べる(z){                         // z は 0〜1
   組.forEach(({ 黄, 緑 }, 段) => {
     const k = 進み(z, 段);
     const 先 = lerp(幅, 0, ease(clamp((k - .06) / .76))) - くさび;  // 緑の帯の先の位置
     緑.style.transform = \`translateX(\${先}px)\`;   // 緑の左はしは clip-path で、ななめに切っておく
-    黄の言葉[段].forEach(({ 要素, 右はし }) => {     // くさびが下に来た言葉から、上へよける
-      const よける = k <= 0 ? 0 : clamp((右はし - 先) / (くさび / 2) + .25);
-      要素.style.transform = \`translateY(\${-持ち上げる高さ * easeOut(よける)}px)\`;
+    黄の言葉[段].forEach(({ 要素, 右はし }) => {     // くさびが来る 260px 手前から、右の言葉ほど先に、上へよける
+      const よける = k <= 0 ? 0 : clamp((右はし - 先 - くさび) / 260 + 1) * clamp(k * 4);
+      要素.style.transform = \`translateY(\${-持ち上げる高さ * ease(よける)}px)\`;
     });
   });
 }

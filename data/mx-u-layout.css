@@ -139,7 +139,8 @@
 .mx-u-layout-news .vt .kick + .body{ margin-right:8px; }
 .mx-u-layout-news .art{ position:absolute; left:0; right:0; bottom:0; height:132px; overflow:hidden; }
 .mx-u-layout-news .art svg{ position:absolute; bottom:0; width:300%; height:auto; display:block; font-family:"Noto Sans JP", system-ui, sans-serif; }
-.mx-u-layout-news .far{ display:none; }
+/* 広い画面は空が低いので、遠くの山と雲を、同じ形のまま縦にちぢめる */
+.mx-u-layout-news .far{ transform:translateY(69.6px) scaleY(.4); }
 .mx-u-layout-news .a .art svg{ left:-200%; }
 .mx-u-layout-news .b .art svg{ left:-100%; }
 .mx-u-layout-news .c .art svg{ left:0; }
@@ -162,7 +163,8 @@
   .mx-u-layout-news .vt .body{ font-size:12px; line-height:1.55; }
   .mx-u-layout-news .vt .kick + .body{ margin:0; }
   .mx-u-layout-news .art{ height:112px; }
-  .mx-u-layout-news .far{ display:inline; }
+  .mx-u-layout-news .far{ transform:none; }
+  .mx-u-layout-news .sun{ transform:translate(4px, -106px); }
   .mx-u-layout-news .hb{ height:196px; }
   .mx-u-layout-news .hc{ height:212px; }
   .mx-u-layout-news .a .art svg{ left:0; width:100%; height:100%; }
@@ -203,9 +205,11 @@
 }
 .mx-u-layout-river .two u{ display:inline-block; text-decoration:none; }
 @media (max-width:300px){ .mx-u-layout-river .two i{ line-height:1.35; } .mx-u-layout-river .seg{ top:100px; } .mx-u-layout-river li em{ font-size:12px; } }
+/* 名前のふち：動く途中で川に重なっても読める */
+.mx-u-layout-river li b{ -webkit-text-stroke:5px #d3ceeb; paint-order:stroke fill; }
 
 /* 記録表と手紙 */
-@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-layout-table){ --stage-h:760px !important; } }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-layout-table){ --stage-h:720px !important; } }
 .mx-u-layout-table{ color:#17324a; }
 .mx-u-layout-table .ttl{ position:absolute; left:40px; top:26px; font-family:"Yu Mincho", YuMincho, "Hiragino Mincho ProN", "Noto Serif JP", "BIZ UDPMincho", serif; }
 .mx-u-layout-table .ttl b{ display:block; font-size:50px; font-weight:700; line-height:1.15; letter-spacing:.06em; }
@@ -234,7 +238,10 @@
   .mx-u-layout-table .fl b{ font-size:16.5px; letter-spacing:-.04em; }
   .mx-u-layout-table .tx em{ letter-spacing:-.04em; }
 }
+/* 1行の高さを、便箋の罫線の間かくとそろえる。行は、言葉の切れ目（span）だけで折る */
 .mx-u-layout-table .tx p{ text-wrap:pretty; }
+.mx-u-layout-table .tx p span{ display:inline-block; white-space:nowrap; }
+.mx-u-layout-table .tx p em{ line-height:1; }
 
 /* 黒板 */
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-layout-board){ --stage-h:610px !important; } }
@@ -264,7 +271,9 @@
 .mx-u-layout-zip .rows p{ position:absolute; left:0; top:0; width:50%; margin:0; padding:0 24px; box-sizing:border-box; }
 .mx-u-layout-zip .ya{ font-size:25px; font-weight:900; line-height:1.3; white-space:nowrap; }
 .mx-u-layout-zip .rows span{ display:inline-block; white-space:nowrap; }
-.mx-u-layout-zip .ya rt{ font-size:12px; font-weight:700; letter-spacing:0; line-height:1.1; }
+/* ふりがなは、漢字の幅を広げないように、上へ重ねて置く。長い物は、語の頭にそろえて、次のかなの上まではみ出させる */
+.mx-u-layout-zip .ya ruby{ display:inline-block; position:relative; padding-top:13px; line-height:1.15; }
+.mx-u-layout-zip .ya rt{ display:block; position:absolute; left:50%; top:0; transform:translateX(-50%); white-space:nowrap; font-size:12px; font-weight:700; letter-spacing:-.08em; line-height:1.1; }
 .mx-u-layout-zip .ga{ color:#fff; font-size:17.5px; font-weight:500; line-height:1.5; white-space:nowrap; }
 @media (max-width:640px){
   .mx-u-layout-zip .bar{ height:104px; padding:8px 12px; display:block; }
@@ -278,4 +287,5 @@
   .mx-u-layout-zip .ya{ font-size:15px; line-height:1.3; letter-spacing:-.02em; white-space:normal; }
   .mx-u-layout-zip .ga{ font-size:12.5px; line-height:1.4; white-space:normal; }
 }
-@media (max-width:300px){ .mx-u-layout-zip .rows p{ padding:0 3px 0 7px; } .mx-u-layout-zip .ya{ letter-spacing:-.04em; } }
+@media (max-width:640px){ .mx-u-layout-zip .ya .l rt{ left:0; transform:none; } .mx-u-layout-zip .ya span:has(.ll){ display:block; } }
+@media (max-width:300px){ .mx-u-layout-zip .rows p{ padding:0 3px 0 7px; } .mx-u-layout-zip .ya{ letter-spacing:-.04em; } .mx-u-layout-zip .rows .ya{ padding-right:14px; } }
