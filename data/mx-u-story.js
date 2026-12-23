@@ -33,7 +33,7 @@ function story(el, name, o, html, build){
     const rg = S.$('input[type=range]'), bs = S.$$('[data-to]'); let go = rm, hold = false;
     if (rg){ rg.min = 0; rg.max = end; rg.step = .1; rg.oninput = () => S.follow(+rg.value); rg.onpointerdown = () => { hold = true; S.auto = false; }; const off = () => { hold = false; }; addEventListener('pointerup', off); S.offs.push(() => removeEventListener('pointerup', off)); }
     bs.forEach(b => { b.onclick = () => S.jump(+b.dataset.to); });
-    const mark = () => { if (rg){ if (!hold && document.activeElement !== rg || S.auto || S.tw) rg.value = S.T; rg.style.setProperty('--v', S.T / end * 100 + '%'); rg.setAttribute('aria-valuetext', S.now(S.T)); } let on = -1; bs.forEach((b, i) => { if (S.T >= +b.dataset.to - .05) on = i; }); bs.forEach((b, i) => { if (i === on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); };
+    const mark = () => { if (rg){ if (!hold && document.activeElement !== rg || S.auto || S.tw) rg.value = S.T; rg.style.setProperty('--v', S.T / end * 100 + '%'); rg.setAttribute('aria-valuetext', S.now(S.T)); } let on = -1; bs.forEach((b, i) => { if (S.T >= +(b.dataset.on || b.dataset.to) - .05) on = i; }); bs.forEach((b, i) => { if (i === on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); };
     build(S);
     const need = (o.fonts || []).filter(f => !document.fonts.check(...f)); if (S.paint){ S.paint(); if (need.length) Promise.all(need.map(f => document.fonts.load(...f))).then(() => { if (S.box.isConnected){ S.paint(); S.redraw(); } }).catch(() => {}); }   // 絵の中の字は、書体が届いてから描き直す
     S.sim = (dt) => {
@@ -600,7 +600,7 @@ IT.nuno = { name:'一枚の布が、小さくなっていく。着物、おむ�
   init:(el) => story(el, 'nuno', { end:14, poster:1.2, fonts:[[`500 40px ${MIN}`, '綿着物雑巾灰火']], names:[[0, '着物'], [2.4, 'おむつ'], [4.8, 'ぞうきん'], [7.2, 'たきつけ。火になる'], [9.8, '灰'], [12, '綿']] }, `
     <h3 class="mx-u-story-sr">一枚の布の一生</h3>
     <div class="ln"><p><b>着物</b>母が、十年着た。</p><p><b>おむつ</b>ほどいて、弟に。</p><p><b>ぞうきん</b>縫い重ねて、床に。</p><p><b>火</b>最後は、かまどへ。</p><p><b>灰</b>畑に、まいた。</p><p><b>綿</b>また、綿が吹いた。</p></div>
-    <div class="bt"><button type="button" data-to="0">着物</button><button type="button" data-to="3.2">おむつ</button><button type="button" data-to="5.6">ぞうきん</button><button type="button" data-to="8.6">火</button><button type="button" data-to="11">灰</button><button type="button" data-to="14">綿</button></div>`, (S) => {
+    <div class="bt"><button type="button" data-to="0">着物</button><button type="button" data-to="3.2" data-on="2.4">おむつ</button><button type="button" data-to="5.6" data-on="4.8">ぞうきん</button><button type="button" data-to="8.6" data-on="7.2">火</button><button type="button" data-to="11" data-on="9.8">灰</button><button type="button" data-to="14" data-on="12">綿</button></div>`, (S) => {
     const { w, h, dpr:D, nar, $$ } = S, CX = nar ? w * .5 : w * .36, CY = nar ? 362 : h * .47, K = nar ? w / 556 : 1, AI = '#1f3f6e', AI2 = '#16305a', SIRO = '#e9e4d6', KARA = '#d89a1e';
     /* 布の形：どれも同じ数の点（72）。となりの形へ、点ごとに動かす */
     const N = 72, even = (p) => { const q = [...p, p[0]], L = [0]; for (let i = 1; i < q.length; i++) L.push(L[i - 1] + hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1])); const T = L[L.length - 1]; let j = 0; return [...Array(N)].map((_, i) => { const d = T * i / N; while (L[j + 1] < d) j++; const k = (d - L[j]) / (L[j + 1] - L[j] || 1); return [lerp(q[j][0], q[j + 1][0], k), lerp(q[j][1], q[j + 1][1], k)]; }); };
@@ -687,11 +687,11 @@ ctx.restore();` });
 NOTE.nuno = { verify:'綿の布が、着物からおむつやぞうきんになり、たきつけに使われ、その灰が綿の肥料になる流れは、江戸時代のくらしを扱った沖縄県の教材にある例をもとにしています。家族の話、年数、しまの柄は架空です。', source:[['沖縄県：江戸時代の循環型社会（学習用の資料）', 'https://www.pref.okinawa.jp/_res/projects/default_project/_page_/001/009/550/5-8uenoyamajhsedojidaitojyunkangatasyakai.pdf']], checked:CK };
 
 /* ---------- 赤が消える海 ---------- もぐると、赤いエビが黒くなる。底で灯りをつけると、まわりは赤い生き物だらけ */
-IT.umi = { name:'もぐるほど、赤が消える。灯りをつけたら、海の底は赤だらけだった', en:'Where Red Disappears', h:540, wide:true, tags:['海', '深さ', '色の変化', '灯り'],
+IT.umi = { name:'もぐるほど、赤が消える。灯りをつけたら、深い海は赤だらけだった', en:'Where Red Disappears', h:540, wide:true, tags:['海', '深さ', '色の変化', '灯り'],
   init:(el) => story(el, 'umi', { end:14, poster:14, names:[[0, '海の上。赤いエビ'], [2.4, '30メートル。赤が弱くなる'], [4.6, '100メートル。黒いエビ'], [7.8, '500メートル。何も見えない'], [9.6, '灯りをつける。赤い生き物が見える']] }, `
     <h3 class="mx-u-story-sr">赤いエビと、海の底まで</h3>
     <div class="ln"><p>赤いエビが、もぐる。</p><p>赤い色から、先に消える。</p><p>黒いエビになった。</p><p>もう、だれにも見つからない。</p><p>灯りを、つけるまでは。</p></div>
-    <div class="bt"><button type="button" data-to="0">0<i>m</i></button><button type="button" data-to="2.6">30<i>m</i></button><button type="button" data-to="4.6">100<i>m</i></button><button type="button" data-to="8.6">500<i>m</i></button><button type="button" class="on" data-to="13">灯り</button></div>`, (S) => {
+    <div class="bt"><button type="button" data-to="0">0<i>m</i></button><button type="button" data-to="2.6">30<i>m</i></button><button type="button" data-to="4.6">100<i>m</i></button><button type="button" data-to="8.6">500<i>m</i></button><button type="button" class="on" data-to="13" data-on="9.9">灯り</button></div>`, (S) => {
     const { w, h, dpr:D, nar, $$ } = S, RX = nar ? w * .885 : w * .73, LY = nar ? 262 : 186, K = nar ? w / 530 : 1.12;
     const RED = { a:'#ff4a2b', b:'#e01f14', c:'#8e0a0c', hi:'#ffb59a', eye:'#160406', ln:'#ff5a3a' }, BLK = { a:'#04101f', b:'#020914', c:'#0a2036', hi:'#0f2b47', eye:'#000306', ln:'#04101f' };
     /* エビ：背中の線から太さを出して、ふし・ひれ・あし・ひげを足す */
@@ -731,8 +731,8 @@ IT.umi = { name:'もぐるほど、赤が消える。灯りをつけたら、海
       const sa = sm(20, 160, d); if (sa > 0){ g.fillStyle = '#cfe4ee'; for (const [x, y, r, v] of SN){ const yy = mod(y * h - d * sc * (.12 + r * .14) + t * 4 * v, h); g.globalAlpha = sa * (.12 + .3 * v) * (1 - .5 * sm(230, 500, d)); g.fillRect(x * w + 4 * sin(t * .5 + v * 9), yy, r, r); } g.globalAlpha = 1; }
       /* 綱：10メートルごとに結び目 */
       const rc = mix([[0, [255, 246, 214]], [100, [150, 190, 210]], [500, [70, 96, 118]]], d); g.strokeStyle = rc; g.lineWidth = 2.5; g.beginPath(); g.moveTo(RX, max(0, sy)); g.lineTo(RX, LY - 24); g.stroke(); g.fillStyle = rc; for (let m = ceil((d - LY / sc) / 10) * 10; m <= d; m += 10){ if (m < 0) continue; const y = LY - 24 - (d - m) * sc; if (y > max(0, sy) && y < LY - 30) g.fillRect(RX - 5, y - 2, 10, 4); }
-      /* 黒くなった生き物たち（底に着くまでは、まん中のエビだけ） */
-      const oth = sm(330, 500, d); for (let i = WHO.length - 1; i > 0; i--) if (oth > 0){ g.globalAlpha = oth; put(g, i, 1, t, (1 - oth) * 90); } g.globalAlpha = 1;
+      /* まわりの生き物は、灯りをつけるまで描かない。見えるのは、まん中のエビの影だけ */
+      
       if (bk < 1) put(g, 0, 0, t, 0); if (bk > 0){ g.globalAlpha = bk; put(g, 0, 1, t, 0); g.globalAlpha = 1; }
       /* 灯り：届く範囲だけ、赤い絵を見せる */
       if (on > 0){ const R = (nar ? 380 : 620) * on, fl = 1 - .02 * sin(t * 2.1); tg.globalCompositeOperation = 'source-over'; tg.clearRect(0, 0, w, h); tg.fillStyle = '#0b3a4d'; tg.fillRect(0, 0, w, h); const gl = tg.createRadialGradient(RX, LY, 0, RX, LY, R * .75); gl.addColorStop(0, 'rgba(255,240,196,.95)'); gl.addColorStop(.09, 'rgba(255,226,160,.5)'); gl.addColorStop(.4, 'rgba(96,170,170,.3)'); gl.addColorStop(1, 'rgba(11,58,77,0)'); tg.fillStyle = gl; tg.fillRect(0, 0, w, h); for (let i = WHO.length - 1; i >= 0; i--) put(tg, i, 0, t, 0); tg.fillStyle = '#ffeec4'; for (const [x, y, r, v] of SN) tg.fillRect(x * w + 4 * sin(t * .5 + v * 9), mod(y * h - 500 * sc * (.12 + r * .14) + t * 4 * v, h), r * 1.2, r * 1.2);
@@ -741,11 +741,11 @@ IT.umi = { name:'もぐるほど、赤が消える。灯りをつけたら、海
       const lk = nar ? .74 : 1; g.save(); g.translate(RX, LY); g.scale(lk, lk); g.strokeStyle = rc; g.lineWidth = 3; g.beginPath(); g.arc(0, -20, 8, PI, TAU); g.stroke(); g.fillStyle = mix([[0, [40, 54, 66]], [500, [22, 34, 46]]], d); g.fillRect(-17, -20, 34, 8); g.fillRect(-17, 16, 34, 8); for (const x of [-15, -2, 11]) g.fillRect(x, -14, 4, 32); if (on > 0){ g.fillStyle = `rgba(255,246,214,${on})`; g.fillRect(-11, -12, 9, 28); g.fillRect(2, -12, 9, 28); } g.restore();
       /* 深さの数字 */
       const s = String(round(d)), col = mix([[0, [24, 50, 66]], [3, [24, 50, 66]], [9, [255, 255, 255]], [500, [255, 255, 255]]], nar ? d * .6 : d * .8); g.save(); g.strokeStyle = col; g.lineWidth = nar ? 2.4 : 3.2; g.lineCap = g.lineJoin = 'round'; g.translate(NX, NY); for (const ch of s){ g.save(); g.beginPath(); g.scale(NH, NH); DG[ch](g); g.restore(); g.stroke(); g.translate(NH * .74, 0); } g.font = `400 ${NH * .16}px ${GO}`; g.fillStyle = col; g.fillText('m', -NH * .04, NH); g.restore();
-      ps[0].style.color = `rgb(${[24, 255, 255].map((v, i) => round(lerp([14, 44, 58][i], 255, sm(6, 14, d))))})`; S.box.style.setProperty('--ub', d < 10 ? '#0e2c3a' : '#fff'); say(ps, T, W0, .3); };
+      ps[0].style.color = `rgb(${[24, 255, 255].map((v, i) => round(lerp([14, 44, 58][i], 255, sm(6, 14, d))))})`; S.box.style.setProperty('--ub', d < 10 ? '#031019' : '#fff'); say(ps, T, W0, .3); };
   }) };
 
 Object.assign(IT.umi, {
-  desc:'まっ赤なエビが、綱につるした灯りといっしょに海へもぐります。左の細い大きな数字が深さです。30メートルで赤がくすみ、100メートルでは、同じエビが黒い影になります（ここが変わり目）。500メートルでは、背景の黒にとけて、ほとんど見えません。最後に灯りをつけると、エビは最初の赤にもどり、まわりにいたクラゲや魚まで、みんな赤かったと分かります。形も大きさも変えず、色だけで話を進めます。水族館の案内、科学の読み物、「見方を変えると見える」という商品の説明などに向きます。',
+  desc:'まっ赤なエビが、綱につるした灯りといっしょに海へもぐります。左の細い大きな数字が深さです。30メートルで赤がくすみ、100メートルでは、同じエビが黒い影になります（ここが変わり目）。500メートルでは、背景の黒にとけて、ほとんど見えません。最後に灯りをつけると、エビは最初の赤にもどり、それまで見えなかったクラゲや魚が現れ、みんな赤かったと分かります。形も大きさも変えず、色だけで話を進めます。水族館の案内、科学の読み物、「見方を変えると見える」という商品の説明などに向きます。',
   recipe:[['組み方', '右にエビ（画面の幅の約55%）、左に深さの数字。エビの大きさと場所は、最後まで変えない'], ['数字', '高さ178px、線3.2pxの細い字。単位の m は28px、文は23px。およそ 8：1.3：1'], ['時間', '0.8秒で動き出す／2.6秒で30m／4.6秒で100m／7.8秒で500m／1.7秒の暗い間／9.5秒に灯り。全14秒'], ['赤から黒', '深さ12mから変わり始め、85mで真っ黒。赤い絵と黒い絵を、同じ場所で重ねて入れかえる'], ['灯り', '0.7秒で半径620pxまで広がる（スマホは380px）。円のまん中62%まではっきり、外へ向けて消える'], ['スクロールに割り当てる時', '送った量を深さにする。0〜100mに画面2枚ぶん、100〜500mに2枚ぶん、暗い間に半分、灯りは押すボタンにする'], ['色', '浅い海 #5ed6d6 → 30m #168eb8 → 100m #105492 → 500m #030e1e。赤 #e01f14 の1色だけ、灯り #ffe2a0']],
   reduce:'灯りがつき、赤い生き物が見えている最後の1枚で止めます。深さのボタンを押すと、その深さの絵にすぐ変わります。',
   prompt:`赤いエビが海へもぐり、深くなると黒く見え、灯りをつけると赤にもどる画面を作ってください。
@@ -756,7 +756,7 @@ Object.assign(IT.umi, {
 ・海の色：0m #5ed6d6 → 30m #168eb8 → 100m #105492 → 500m #030e1e。0mでは、画面の上に水面と小舟を見せる。
 ・エビの色：深さ12mから少しずつ赤がくすみ、85mで黒い影になる。輪かくは変えない。
 ・進み方：2.6秒で30m、4.6秒で100m、7.8秒で500m。ここで1.7秒、ほとんど真っ黒のまま待つ。
-・9.5秒でランプをつける。ランプをまん中に、0.7秒で円く光を広げる。光の届く所だけ、赤い絵を見せる。まわりの暗がりに、赤いクラゲ・魚・小さいエビもいたと分かるようにする。
+・9.5秒でランプをつける。ランプをまん中に、0.7秒で円く光を広げる。光の届く所だけ、赤い絵を見せる。まわりの暗がりに、赤いクラゲ・魚・小さいエビもいたと、ここで初めて分かるようにする（灯りの前には、影も見せない）。
 ・文：「赤いエビが、もぐる。」「赤い色から、先に消える。」「黒いエビになった。」「もう、だれにも見つからない。」「灯りを、つけるまでは。」
 ・ボタン：0m・30m・100m・500m・灯り。押すと、間の深さを通りながら移る。自動でも14秒で進み、押したら自動をやめる。
 ・動きを減らす設定では、灯りがついた1枚で止める。
@@ -896,14 +896,14 @@ IT.denwa = { name:'夜の部屋と朝の部屋。電話が切れて、画面の�
   init:(el) => story(el, 'denwa', { end:14, poster:14, names:[[0, '夜の母と、朝の娘の電話'], [2.8, '話がこじれる'], [5.2, '電話が切れる'], [8.4, '割れ目がドアになる'], [10.1, 'ドアが開く'], [12, '同じ玄関に、二人']] }, `
     <h3 class="mx-u-story-sr">夜の母と、朝の娘の電話</h3>
     <div class="l"><p>もう寝る<i>ところ。</i></p><p>今年も、<i>帰らないの。</i></p><p class="d">おかえり。</p></div>
-    <div class="r"><p>こっちは、<i>朝だよ。</i></p><p>いそがしい<i>んだって。</i></p><p class="d">ただいま。</p></div>
+    <div class="r"><p>こっちは、<i>朝だよ。</i></p><p>仕事が、<i>休めなくて。</i></p><p class="d">ただいま。</p></div>
     <p class="cut" aria-hidden="true">ツー、ツー、ツー</p>
-    <div class="bt"><button type="button" data-to="0">電話する</button><button type="button" data-to="6.4">切る</button><button type="button" data-to="14">会いに行く</button></div>`, (S) => {
-    const { w, h, dpr:D, nar, $, $$ } = S, BH = nar ? 62 : 68, H = h - BH, K = nar ? .6 : 1.1, C = { kon:'#1c2760', kon2:'#2b3a80', kon3:'#3d4fa0', momo:'#ffb79c', momo2:'#ffa384', siro:'#fff8f1', ki:'#ffd21f', hada:'#ffdcc6', hada2:'#f3bfa4' };
+    <div class="bt"><button type="button" data-to="0">電話する</button><button type="button" data-to="6.4" data-on="5.2">切る</button><button type="button" data-to="14" data-on="8.4">会いに行く</button></div>`, (S) => {
+    const { w, h, dpr:D, nar, $, $$ } = S, BH = nar ? 62 : 68, H = h - BH, K = nar ? .52 : 1.1, C = { kon:'#1c2760', kon2:'#2b3a80', kon3:'#3d4fa0', momo:'#ffb79c', momo2:'#ffa384', siro:'#fff8f1', ki:'#ffd21f', hada:'#ffdcc6', hada2:'#f3bfa4' };
     const box = (g, x, y, a, b, c) => { g.fillStyle = c; g.fillRect(x, y, a, b); }, line = (g, p, lw, c) => { g.strokeStyle = c; g.lineWidth = lw; g.lineCap = g.lineJoin = 'round'; g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); };
     const clock = (g, x, y, r, hr, bg, fg) => { g.fillStyle = bg; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); for (let i = 0; i < 12; i += 3){ const a = i / 12 * TAU; line(g, [[x + sin(a) * r * .8, y - cos(a) * r * .8], [x + sin(a) * r * .9, y - cos(a) * r * .9]], r * .07, fg); } const a = hr / 12 * TAU, b = hr * TAU; line(g, [[x, y], [x + sin(a) * r * .5, y - cos(a) * r * .5]], r * .13, fg); line(g, [[x, y], [x + sin(b) * r * .74, y - cos(b) * r * .74]], r * .08, fg); };
     /* 手の場所：受話器を耳に当てる / おろす / 相手へのばす */
-    const hand = (up, out) => [lerp(lerp(120, -8, up), nar ? 112 : 150, out), lerp(lerp(-34, -232, up), -112, out)], elb = (up, out) => [lerp(lerp(52, 74, up), 84, out), lerp(lerp(-22, -84, up), -66, out)];
+    const hand = (up, out) => [lerp(lerp(nar ? 84 : 120, -8, up), nar ? 112 : 150, out), lerp(lerp(-34, -232, up), -112, out)], elb = (up, out) => [lerp(lerp(nar ? 40 : 52, 74, up), 84, out), lerp(lerp(-22, -84, up), -66, out)];
     const hito = (g, m, low, joy) => { const c = m ? { fuku:'#6f82d6', kami:'#e4e8fa', kami2:'#c3cbef' } : { fuku:C.siro, fuku2:'#eadccf', kami:C.kon };
       g.save(); g.translate(0, low); if (!m) blob(g, [[-74, -270], [-60, -330], [0, -346], [40, -330], [30, -220], [-10, -176], [-72, -184]], c.kami);
       g.fillStyle = C.hada2; g.fillRect(-24, -206, 42, 50); g.restore();
@@ -925,11 +925,11 @@ IT.denwa = { name:'夜の部屋と朝の部屋。電話が切れて、画面の�
         /* くつ箱の上の、黄色い電話 */ const q = nar ? .5 : 1, tx = nar ? 6 : 34, ty = nar ? H * .8 - 150 : H * .8 - 96; box(g, tx, ty, 128 * q, H - ty, C.siro); box(g, tx, ty, 128 * q, 10 * q, '#f1dccd'); g.fillStyle = C.ki; g.beginPath(); g.moveTo(tx + 26 * q, ty); g.lineTo(tx + 40 * q, ty - 42 * q); g.lineTo(tx + 88 * q, ty - 42 * q); g.lineTo(tx + 102 * q, ty); g.fill(); g.beginPath(); g.roundRect(tx + 14 * q, ty - 62 * q, 100 * q, 20 * q, 10 * q); g.fill(); g.fillStyle = C.kon; g.beginPath(); g.arc(tx + 64 * q, ty - 20 * q, 12 * q, 0, TAU); g.fill(); }); };
     const L = $$('.l p'), R = $$('.r p'), cut = $('.cut'), W0 = [[-1, 2.6], [2.8, 5.1], [12.1, 99]], GM = nar ? 64 : 170;
     S.draw = (T, dt, t) => { const g = S.g, brk = pr(T, 5.2, .55, ease.outBack), gap = track([[5.2, 0], [5.8, nar ? 34 : 84], [8.2, nar ? 34 : 84], [9.1, GM]], T, ease.inOutCubic), out = sm(7.6, 8.6, T), op = pr(T, 10.1, .8, ease.inOutCubic), li = pr(T, 10.9, .9, ease.inOutCubic), near = pr(T, 11.4, .9, ease.inOutCubic), sad = sm(2.8, 3.6, T) * (1 - sm(10.2, 11, T)), up = 1 - sm(5.5, 6.4, T), reach = pr(T, 11.7, .8, ease.outBack), ph = 1 - sm(7.2, 7.8, T), tense = sm(2.9, 4.9, T), sf = pr(T, 7.4, 1.1, ease.inOutCubic);
-      const mx = w / 2, lx = lerp(w * .25 - gap / 2, w * (nar ? .27 : .33), near), rx = lerp(w * .75 + gap / 2, w * (nar ? .73 : .67), near), shake = T > 4.4 && T < 5.2 ? 1.5 * sin(T * 16) * sm(4.4, 5, T) : 0;
+      const mx = w / 2, lx = lerp(w * (nar ? .17 : .25) - gap / 2 * (nar ? .3 : 1), w * (nar ? .27 : .33), near), rx = lerp(w * (nar ? .83 : .75) + gap / 2 * (nar ? .3 : 1), w * (nar ? .73 : .67), near), shake = T > 4.4 && T < 5.2 ? 1.5 * sin(T * 16) * sm(4.4, 5, T) : 0;
       box(g, 0, 0, w, H, C.siro); const hl = 23 + T / 20, hr = 7 + T / 20 + out * 16;
       /* 左右の部屋 */
       g.save(); g.beginPath(); g.rect(0, 0, mx - gap / 2, H); g.clip(); g.drawImage(yoru, -gap / 2, 0, w / 2 + 2, H); clock(g, w * (nar ? .4 : .43) - gap / 2, CKY, CKR, hl, C.siro, C.kon); g.restore();
-      g.save(); g.beginPath(); g.rect(mx + gap / 2, 0, mx, H); g.clip(); g.drawImage(asa, mx - 2 + gap / 2, 0, w / 2 + 2, H); if (out < 1) clock(g, w * (nar ? .6 : .57) + gap / 2, CKY, CKR, hr, C.siro, C.kon); if (out > 0){ g.globalAlpha = out; g.drawImage(soto, mx - 2 + gap / 2, 0, w / 2 + 2, H); g.fillStyle = C.siro; for (const [x, y, s, v] of YU) g.fillRect(mx + mod(x * mx + 16 * sin(t + v * 9), mx), mod(y * H + t * (26 + 30 * v), H), s, s); g.globalAlpha = 1; } g.restore();
+      g.save(); g.beginPath(); g.rect(mx + gap / 2, 0, mx, H); g.clip(); g.drawImage(asa, mx - 2 + gap / 2, 0, w / 2 + 2, H); if (out < 1) clock(g, w * (nar ? .6 : .57) + gap / 2, CKY, CKR, hr, C.siro, C.kon); if (out > 0){ /* 朝の上に、雪の夜が右はしから幕のように入る（色をまぜない） */ g.beginPath(); g.rect(w - (w - mx) * out, 0, w, H); g.clip(); g.drawImage(soto, mx - 2 + gap / 2, 0, w / 2 + 2, H); g.fillStyle = C.siro; for (const [x, y, s, v] of YU) g.fillRect(mx + mod(x * mx + 16 * sin(t + v * 9), mx), mod(y * H + t * (26 + 30 * v), H), s, s); g.globalAlpha = 1; } g.restore();
       /* すきまが、ドアになる */
       const dr = sm(8.6, 9.2, T); if (dr > 0 && li < 1){ g.globalAlpha = dr; const a = mx - gap / 2, y0 = nar ? 118 : 62; box(g, a, 0, gap, H, C.siro); box(g, a + 8, y0, gap - 16, H - y0, C.ki); if (op < 1){ const x1 = a + 8 + (gap - 16) * op, ww = (gap - 16) * (1 - op); box(g, x1, y0, ww, H - y0, '#f3e3d6'); g.strokeStyle = '#dcc4b3'; g.lineWidth = 3; g.strokeRect(x1 + ww * .16, y0 + 24, ww * .68, (H - y0) * .34); g.strokeRect(x1 + ww * .16, y0 + 24 + (H - y0) * .42, ww * .68, (H - y0) * .4); g.fillStyle = C.kon; g.beginPath(); g.arc(x1 + ww * .1, y0 + (H - y0) * .46, 6 * (nar ? .6 : 1), 0, TAU); g.fill(); } g.globalAlpha = 1; }
       /* 開いたドアの光が広がり、同じ玄関になる */
@@ -938,7 +938,7 @@ IT.denwa = { name:'夜の部屋と朝の部屋。電話が切れて、画面の�
       const P1 = (f) => { g.save(); g.translate(lx, H); g.scale(K, K); f(g); g.restore(); }, P2 = (f) => { g.save(); g.translate(rx + shake, H); g.scale(-K, K); f(g); g.restore(); }, low = sad * 12, joy = sm(11.8, 12.1, T), br = 2 * sin(t * 1.6);
       g.save(); g.beginPath(); if (gap > 0 && li <= 0){ g.rect(0, 0, mx - gap / 2, H); g.rect(mx + gap / 2, 0, mx, H); } else g.rect(0, 0, w, H); g.clip();
       P1((g) => { g.translate(0, br); hito(g, true, low, joy); }); P2((g) => { g.translate(0, -br); hito(g, false, low, joy); });
-      /* 旅の荷物 */ if (out > 0) P2((g) => { g.globalAlpha = out; const x = -128; box(g, x - 46, -92, 92, 152, C.kon2); box(g, x - 46, -60, 92, 8, C.momo); line(g, [[x - 20, -92], [x - 20, -122], [x + 20, -122], [x + 20, -92]], 8, C.kon); g.globalAlpha = 1; });
+      /* 旅の荷物。スマホでは体の前に置き、近づく時に後ろへ引く */ const kaban = () => { if (out <= 0) return; g.save(); if (out < 1){ g.beginPath(); g.rect(w - (w - mx) * out, 0, w, H); g.clip(); } P2((g) => { const x = nar ? lerp(56, -40, near) : -128; box(g, x - 46, -92, 92, 152, C.kon2); box(g, x - 46, -60, 92, 8, C.momo); line(g, [[x - 20, -92], [x - 20, -122], [x + 20, -122], [x + 20, -92]], 8, C.kon); }); g.restore(); }; if (!nar) kaban();
       /* 黄色い線。A：母の受話器、B：娘の受話器 */
       const tip = (x, s) => { const [hx, hy] = hand(up, 0), a = lerp(.2, -.5, up); return [x + s * K * (hx + 6 - sin(a) * 50), H + K * (hy + cos(a) * 50)]; }, A = tip(lx, 1), B = tip(rx + shake, -1), sag = lerp(H - (nar ? 26 : 34), (A[1] + B[1]) / 2, tense), amp = lerp(nar ? 4.5 : 7, 1.2, tense), lw = nar ? 2.6 : 4;
       if (T < 5.2){ const q = [A, [lerp(A[0], mx, .3), lerp(A[1], sag, .75)], [mx - (B[0] - A[0]) * .12, sag], [mx + (B[0] - A[0]) * .12, sag + shake], [lerp(B[0], mx, .3), lerp(B[1], sag, .75)], B]; cord(g, q, amp, lw); }
@@ -946,7 +946,7 @@ IT.denwa = { name:'夜の部屋と朝の部屋。電話が切れて、画面の�
         if (ph > 0){ g.globalAlpha = ph; cord(g, hang(A, 1), am, lw); g.globalAlpha = 1; }
         /* 娘の側の切れた線は、首に巻くマフラーになる */
         const fl = 8 * sin(t * 2.2), M = [[42, -158], [6, -140], [-42, -150], [-58, -168], [-86, -120 + fl * .4], [-104 - fl, -40]].map(([x, yy]) => [rx + shake - K * x, H + K * (yy + low - br)]), sp = mixP(hang(B, -1), M, sf); if (sf < 1) cord(g, sp, am * (1 - sf), lerp(lw, 34 * K, sf)); else { g.strokeStyle = C.ki; g.lineWidth = 34 * K; g.lineCap = g.lineJoin = 'round'; g.beginPath(); curve(g, sp); g.stroke(); } }
-      P1((g) => { g.translate(0, br); ude(g, true, up, reach, ph); }); P2((g) => { g.translate(0, -br); ude(g, false, up, reach, ph); }); g.restore();
+      P1((g) => { g.translate(0, br); ude(g, true, up, reach, ph); }); P2((g) => { g.translate(0, -br); ude(g, false, up, reach, ph); }); if (nar) kaban(); g.restore();
       /* 切れた所の火花 */ const z = T - 5.2; if (z > 0 && z < .5) for (let i = 0; i < 9; i++){ const a = i / 9 * TAU + .3, r1 = 20 + 190 * z, r2 = r1 + 34 * (1 - z * 2); line(g, [[mx + cos(a) * r1, sag + sin(a) * r1], [mx + cos(a) * r2, sag + sin(a) * r2]], 5, C.ki); }
       say(L, T, W0, .3); say(R, T, W0, .3); const c = win(T, 5.7, 8.3, .3); cut.style.opacity = c; cut.style.visibility = c > 0 ? 'visible' : 'hidden'; };
   }) };
@@ -962,14 +962,15 @@ Object.assign(IT.denwa, {
 ・続く物：黄色 #ffd21f の、くるくる巻いた電話の線。二人の受話器を、境目をまたいでつなぐ。
 ・進み方
   1 「もう寝るところ。」「こっちは、朝だよ。」線はゆるく下がっている
-  2 「今年も、帰らないの。」「いそがしいんだって。」巻きがのびて、線がまっすぐ張る。二人は少しうつむく
+  2 「今年も、帰らないの。」「仕事が、休めなくて。」巻きがのびて、線がまっすぐ張る。二人は少しうつむく
   3 線が切れる。左右の画面が離れて、間に84pxの白いすきまが開く。すきまに縦書きで「ツー、ツー、ツー」だけ
-  4 娘の側に残った線が、太くなって首に巻くマフラーに変わる。右の背景は、朝から雪の夜へ。足もとに旅行かばん
+  4 娘の側に残った線が、太くなって首に巻くマフラーに変わる。右の背景は、右はしから雪の夜が幕のように入って、朝と入れかわる（色をまぜると灰色ににごる）。旅行かばんを持つ
   5 白いすきまが広がってドアになり、開く
   6 ドアの中の桃色が左右へ広がり、1つの玄関になる。二人が近づいて手をにぎる。「おかえり。」「ただいま。」時計は1つ、くつ箱の上に黄色い電話
 ・文字：太い角ばったゴシック。会話30px、最後だけ40px。左の文は左上、右の文は右上。
 ・人物は、線を使わない平らな色の面。目は小さな線だけ。悲しい時は目を横線、うれしい時は弓なりにする。
-・下のボタンは「電話する」「切る」「会いに行く」の3つ。押すと、間の場面を通りながら移る。自動でも14秒で進む。
+・下のボタンは「電話する」「切る」「会いに行く」の3つ。押すと、間の場面を通りながら移る。自動でも14秒で進む。選ばれた印は、線が切れたら「切る」、ドアが見えはじめたら「会いに行く」に移す。
+・スマホ：二人を左右のはしへ寄せ、間に電話の線がよく見えるようにする。旅行かばんは娘の体の前に置き、近づく時に後ろへ引く。
 ・動きを減らす設定では、手をにぎった最後の1枚で止める。
 ・入れない物：ハート、涙、飛行機や地図、ふきだし、画面全体のゆれ。`,
   code:`// くるくるの電話線：道すじの上を、小さな円を描きながら進む
