@@ -2,7 +2,7 @@
    目の高さから、5人の役者の体の135か所へ線を引き、前の人の頭・肩・2階の手すり・舞台のふちに当たらない線の割合を「見える割合」とする。
    絵に描いた頭と、計算に使う頭は同じ大きさ・同じ場所なので、見えている絵と数字がずれない */
 const SROW = 'ABCDEFGHIJ', SEATS = `<div class="side"><p class="ttl">その席に、すわって見る</p>
-<p class="num"></p><p class="msg"></p><fieldset class="map"><legend class="vh">席を選ぶ。矢印キーで、となりと前後の席へ動きます</legend><i class="stg" aria-hidden="true">舞台</i>${[...SROW].map((r, i) => `<div class="row"${i === 8 ? ' data-up="2階"' : ''}><b aria-hidden="true">${r}</b>${Array.from({ length:8 }, (_, c) => `<label${c === 4 ? ' class="ai"' : ''}><input type="radio" name="mxduseat" value="${i * 8 + c}"><span></span></label>`).join('')}</div>`).join('')}</fieldset>
+<p class="num"></p><p class="msg"></p><fieldset class="map"><legend class="vh">席を選ぶ。矢印キーで、となりと前後の席へ動きます</legend><i class="stg" aria-hidden="true">舞台</i><div class="row no" aria-hidden="true"><b></b>${Array.from({ length:8 }, (_, c) => `<i${c === 4 ? ' class="ai"' : ''}>${c + 1}</i>`).join('')}</div>${[...SROW].map((r, i) => `<div class="row"${i === 8 ? ' data-up="2階"' : ''}><b aria-hidden="true">${r}</b>${Array.from({ length:8 }, (_, c) => `<label${c === 4 ? ' class="ai"' : ''}><input type="radio" name="mxduseat" value="${i * 8 + c}"><span></span></label>`).join('')}</div>`).join('')}</fieldset>
 <p class="leg" aria-hidden="true"><i data-g="2"></i>95%から<i data-g="1"></i>80%から<i data-g="0"></i>80%より下</p>${radios('eye', '見る人（子どもは身長120cm）', [['0', 'おとな'], ['1', '子ども']], '0')}</div>`;
 function seat(el){ return app(el, 'seat', '席を選んで、そこからの舞台の見え方を確かめる画面', '席を選ぶと、そこまで移って見ます。', SEATS.replaceAll('mxduseat', P + '-seat' + (++uid)), (S) => {
   const { T } = S, rs = $$(S.box, '.map input'), ey = $$(S.box, '[data-k=eye] input'), num = $(S.box, '.num'), msg = $(S.box, '.msg');

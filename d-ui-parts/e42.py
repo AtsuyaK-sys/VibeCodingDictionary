@@ -1,0 +1,2 @@
+from ed2 import ed
+ed('80-guard.js',[("SW = nar ? 2.7 : 2.1, SD = nar ? 1.05 : .8;","SW = nar ? 2.45 : 2.2, SD = nar ? 1.05 : .95;"),("a.position.set(NX, .08, -.1)","a.position.set(NX + SX, .08, -.1)"),("b.position.set(NX, .17, -.1)","b.position.set(NX + SX, .17, -.1)"),("R.at(NX, .2, -.1)","R.at(NX + SX, .2, .02)"),("pt(lb[5], NX, .75)","pt(lb[5], NX + SX, .8)"),("const sgC = {","const SX = nar ? .3 : 0, sgC = {")])

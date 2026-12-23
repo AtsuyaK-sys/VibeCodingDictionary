@@ -4,7 +4,7 @@
 - サイクル4（motion-3d.html、枝 new/motion-3d、担当の枝 mx/d-<タブ>）。3.5以上で合格。最後の直しで届かなければ外す。
   - form：合格5件（球・地図・ちょうちん・月・ドーム）。花器・本結び・輪切りの最後の直しを作業中（next-form.md）。
   - light：8件で決まり（水鉢は外した）。
-  - particle：合格 糸の絵・しま・ドミノ・花いかだ・ポップコーン。毛糸・つむじ風・熱気球・羊・アーチを next-particle.md のとおり直し中。
+  - particle：合格5件＋直した5件（毛糸・つむじ風・熱気球・羊・アーチ）を採点中（c4-eval-particle2\result.md）。
   - material：7件で決まり。小さな直しも統合ずみ。
   - product：7件で決まり。小さな直しも統合ずみ。
   - space：8件で決まり。小さな直しも統合ずみ。
@@ -15,4 +15,4 @@
 
 ## サイクル5（画面の演出）
 - 骨組みずみ：`new/motion-design`（C:\Myapp\VCD-motion-design。元は new/motion-3d）。指示は brief-c5.md。
-- 担当の順番：hero（作業中）→ type → layout → data → story → mark → cut。サイクル4の担当が終わった枠から始める。
+- 担当の順番：hero・type（作業中）→ layout → data → story → mark → cut。サイクル4の担当が終わった枠から始める。
