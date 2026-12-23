@@ -424,3 +424,99 @@
   .mx-x-learn-mogura.has-type .si{ font-size:12px; }
   .mx-x-learn-mogura.has-type .owari button{ font-size:14px; }
 }
+
+/* ========== 単語カード ========== */
+/* 1 骨組み：3つの山が、1本の線の上に立つ */
+.mx-x-learn-tango header{ display:flex; justify-content:space-between; align-items:center; min-height:52px; padding:6px 24px 0; }
+.mx-x-learn-tango .dai3 span{ margin-left:1em; }
+.mx-x-learn-tango .modo{ min-height:44px; padding:0 16px; white-space:nowrap; cursor:pointer; }
+.mx-x-learn-tango .tukue{ position:relative; height:492px; }
+.mx-x-learn-tango .ka{ position:absolute; inset:0; }
+.mx-x-learn-tango .ka canvas{ display:block; width:100%; height:100%; }
+.mx-x-learn-tango .fuda{ position:absolute; left:50%; top:6px; width:540px; height:306px; margin-left:-270px; padding:0 30px 0 58px; box-sizing:border-box; border:1px solid #888; background:#fff; color:inherit; text-align:left; cursor:pointer; }
+.mx-x-learn-tango .fuda:not(.uragaesi) .ura, .mx-x-learn-tango .uragaesi .omote{ display:none; }
+.mx-x-learn-tango .ura output{ display:block; }
+.mx-x-learn-tango .tukue .pc{ position:absolute; left:50%; top:312px; width:540px; height:45px; margin-left:-270px; }
+.mx-x-learn-tango .tukue :is(.pl, .pr){ position:absolute; top:258px; width:176px; height:99px; }
+.mx-x-learn-tango .tukue .pl{ left:calc(11% - 88px); }
+.mx-x-learn-tango .tukue .pr{ right:calc(11% - 88px); }
+.mx-x-learn-tango .yama{ position:absolute; top:206px; bottom:0; width:200px; padding:0 0 10px; border:0; background:none; color:inherit; cursor:pointer; }
+.mx-x-learn-tango .yama.l{ left:calc(11% - 100px); }
+.mx-x-learn-tango .yama.r{ right:calc(11% - 100px); }
+.mx-x-learn-tango :is(.yama, .nokori){ display:flex;   flex-wrap:wrap; justify-content:center; align-content:flex-end; align-items:baseline; gap:0 12px; }
+.mx-x-learn-tango .nokori{ position:absolute; left:50%; bottom:0; width:300px; margin-left:-150px; padding-bottom:10px; }
+.mx-x-learn-tango kbd{ flex:0 0 100%; min-width:0; margin:0; padding:0; border:0; background:none; box-shadow:none; color:inherit; text-align:center; font:inherit; white-space:nowrap; }
+.mx-x-learn-tango .sue{ position:absolute; left:50%; top:96px; width:480px; margin-left:-240px; text-align:center; }
+.mx-x-learn-tango .tugi2{ min-height:56px; margin-top:20px; padding:0 28px; cursor:pointer; }
+.mx-x-learn-tango .nb{ white-space:nowrap; }
+.mx-x-learn-tango [hidden]{ display:none; }
+.mx-x-learn-tango footer{ padding:8px 24px 14px; }
+
+/* 2 文字：英語だけを、カードの幅いっぱいの太い字に */
+.mx-x-learn-tango.has-type{ font-family:"BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP", sans-serif; font-weight:700; font-size:16px; line-height:1.5; }
+.mx-x-learn-tango.has-type .tan{ font:700 var(--fs)/1 Georgia, "Times New Roman", serif; white-space:nowrap; }
+.mx-x-learn-tango.has-type .imi{ font-size:60px; font-weight:700; line-height:1.3; }
+.mx-x-learn-tango.has-type .bun{ font:400 25px/1.3 Georgia, "Times New Roman", serif; }
+.mx-x-learn-tango.has-type .dai3 span{ font-weight:400; }
+.mx-x-learn-tango.has-type :is(.yama, .nokori){ font:700 18px/1.3 "BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+.mx-x-learn-tango.has-type :is(.yama, .nokori) b{ font:700 64px/1 Georgia, "Times New Roman", serif; font-variant-numeric:lining-nums; }
+.mx-x-learn-tango.has-type kbd{ font-size:14px; font-weight:400; }
+.mx-x-learn-tango.has-type .sue p{ font-size:44px; line-height:1.4; }
+.mx-x-learn-tango.has-type :is(.tugi2, .modo){ font:700 17px/1.4 "BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+.mx-x-learn-tango.has-type footer{ font-size:12px; font-weight:400; }
+
+/* 3 色 */
+.mx-x-learn-tango.has-color{ --ao:#1d2f87; --kimi:#dbe88f; background:var(--kimi); color:var(--ao); }
+.mx-x-learn-tango.has-color .fuda{ border:0; background:#fffef4; }
+.mx-x-learn-tango.has-color .uragaesi{ background:var(--ao); color:#fff; }
+.mx-x-learn-tango.has-color .bun{ color:var(--kimi); }
+.mx-x-learn-tango.has-color .pc{ --pic:#fffef4; }
+.mx-x-learn-tango.has-color :is(.pl, .pr){ --pic:var(--ao); }
+.mx-x-learn-tango.has-color .tugi2{ border:0; background:var(--ao); color:#fff; }
+.mx-x-learn-tango.has-color .modo{ border:2px solid var(--ao); background:none; color:inherit; }
+
+/* 4 絵：字も紙も、1枚の画布にかく。押す所と読み上げの字は、上に残す */
+.mx-x-learn-tango.has-art .tukue > [data-pic]{ display:none; }
+.mx-x-learn-tango.has-art .fuda{ background:none; }
+.mx-x-learn-tango.has-art .fuda > span{ opacity:0; }
+
+/* 6 仕上げ */
+.mx-x-learn-tango.has-done :focus-visible{ outline:3px solid var(--ao) !important; outline-offset:4px; }
+.mx-x-learn-tango.has-done .sue:focus{ outline:none !important; }
+.mx-x-learn-tango.has-done .yama:hover span{ text-decoration:underline; text-decoration-thickness:3px; text-underline-offset:5px; }
+
+@container (max-width:599px){
+  .mx-x-learn-tango header{ min-height:56px; padding:4px 12px 0; }
+  .mx-x-learn-tango .modo{ padding:0 10px; }
+  .mx-x-learn-tango .dai3 span{ display:block; margin:0; }
+  .mx-x-learn-tango.has-type .dai3{ font-size:15px; line-height:1.35; }
+  .mx-x-learn-tango .tukue{ height:460px; }
+  .mx-x-learn-tango .fuda{ left:12px; right:12px; top:4px; width:auto; height:166px; margin:0; padding:0 14px 0 34px; }
+  .mx-x-learn-tango .tukue .pc{ left:12px; right:12px; top:170px; width:auto; height:27px; margin:0; }
+  .mx-x-learn-tango .yama{ top:246px; bottom:0; width:46%; height:auto; padding:0 0 6px; }
+  .mx-x-learn-tango .yama.l{ left:2%; }
+  .mx-x-learn-tango .yama.r{ right:2%; }
+  .mx-x-learn-tango .tukue :is(.pl, .pr){ top:300px; width:38%; height:74px; }
+  .mx-x-learn-tango .tukue .pl{ left:6%; }
+  .mx-x-learn-tango .tukue .pr{ right:6%; }
+  .mx-x-learn-tango .nokori{ left:12px; right:12px; top:206px; bottom:auto; width:auto; margin:0; padding:0; justify-content:flex-start; flex-wrap:nowrap; }
+  .mx-x-learn-tango .nokori kbd{ flex:1 1 auto; text-align:right; }
+  .mx-x-learn-tango .sue{ left:12px; right:12px; top:20px; width:auto; margin:0; }
+  .mx-x-learn-tango footer{ padding:6px 12px 12px; }
+  .mx-x-learn-tango.has-type .imi{ font-size:30px; }
+  .mx-x-learn-tango.has-type .bun{ font-size:15px; }
+  .mx-x-learn-tango.has-type :is(.yama, .nokori){ font-size:16px; }
+  .mx-x-learn-tango.has-type .yama b{ font-size:48px; }
+  .mx-x-learn-tango.has-type .nokori b{ font-size:30px; }
+  .mx-x-learn-tango.has-type .sue p{ font-size:28px; }
+  .mx-x-learn-tango.has-type kbd{ font-size:12px; }
+}
+.mx-x-learn-tango :is(.yama, .nokori) :is(span, b){ white-space:nowrap; }
+.mx-x-learn-tango .kara kbd{ visibility:hidden; }
+@container (max-width:259px){
+  .mx-x-learn-tango .nokori{ flex-wrap:wrap; }
+  .mx-x-learn-tango .nokori kbd{ flex:0 0 100%; text-align:left; }
+  .mx-x-learn-tango .yama{ gap:0 6px; }
+  .mx-x-learn-tango.has-type .yama{ font-size:14px; }
+  .mx-x-learn-tango.has-type .yama b{ font-size:40px; }
+}

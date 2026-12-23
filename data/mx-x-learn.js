@@ -518,6 +518,91 @@ function mogura(S){
   S.bump = () => { S.now(); const o = play; for (const [x, y] of o.isi){ const b = [[0, -1, 0, 1], [-1, 0, 1, 0], [1, 0, -1, 0]].find(([a, c]) => x + a >= 0 && x + a < cols && y + c >= 0 && !o.has.has(o.k(x + a, y + c))); if (b && y < 5){ o.x = x + b[0]; o.y = y + b[1]; M.x = cx(o.x); M.y = cyy(o.y); dig(M.x, M.y, M.x, M.y); move(b[2], b[3]); break; } } };
   S.onStep(() => { back(true); art(); if (!S.has('move')){ D.at = 0; M.s = node(0); } put(); render(); }); scene2(false); art(); put(); render();
 }
+
+/* ---------- 単語カード ---------- 1枚を大きく見て、めくって、左右の山へ。3つの山が、同じ1本の線の上に立つ */
+const TAN = [   // 英語, 意味, 短い文
+  ['drizzle', '霧雨', 'It’s only a drizzle.'], ['puddle', '水たまり', 'Don’t step in the puddle.'], ['gust', '突風', 'A gust took my hat.'], ['dusk', '夕やみ', 'We got home at dusk.'], ['hail', 'あられ・ひょう', 'Hail hit the roof.'],
+  ['frost', '霜', 'Frost covered the grass.'], ['breeze', 'そよ風', 'A cool breeze came in.'], ['thaw', '雪解け', 'The spring thaw has begun.'], ['haze', 'もや・かすみ', 'Haze hid the hills.'], ['downpour', 'どしゃ降り', 'We ran through the downpour.'],
+];
+const tangoHTML = `
+  <header data-box><p class="dai3">空もようの英語<span>10語</span></p><button type="button" class="modo" hidden><output>1枚もどす</output></button></header>
+  <div class="tukue">
+    <div class="ka" aria-hidden="true"></div>
+    <div class="pc" data-pic="のこりの束"></div><div class="pl" data-pic="まだの山"></div><div class="pr" data-pic="おぼえた山"></div>
+    <button type="button" class="fuda" data-box><span class="omote"><output class="tan" lang="en"></output></span><span class="ura"><output class="imi"></output><output class="bun" lang="en"></output></span></button>
+    <div class="sue" hidden tabindex="-1"><p><output></output></p><button type="button" class="tugi2"><output></output></button></div>
+    <button type="button" class="yama l"><span>まだ</span><b><output></output></b><kbd>←</kbd></button>
+    <p class="nokori"><span>のこり</span><b><output></output></b><kbd>押すと、めくれる（Space）</kbd></p>
+    <button type="button" class="yama r"><span>おぼえた</span><b><output></output></b><kbd>→</kbd></button>
+  </div>
+  <footer><p>架空の単語カードです。</p></footer>`;
+
+function tango(S){
+  const { $, w, nar, data:D } = S;
+  if (!D.deck) Object.assign(D, { deck:TAN.map((_, i) => i), no:[], ok:[], log:[], ura:false });
+  const box = $('.tukue'), H = box.clientHeight, dpr = min(2, devicePixelRatio || 1), cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = round(w * dpr); cv.height = round(H * dpr); $('.ka').append(cv); g.scale(dpr, dpr);
+  const el = (q) => { const e = $(q); return { x:e.offsetLeft, y:e.offsetTop, w:e.offsetWidth, h:e.offsetHeight }; };
+  const F = el('.fuda'), AT = nar ? 3 : 5, CW = F.w, CH = F.h, sc = nar ? .42 : .3, base = F.y + CH + AT * 9;   // AT = 1枚の厚さ
+  const LINE = nar ? $('.yama.l').offsetTop + 128 : base, side = (r) => { const e = el(r ? '.yama.r' : '.yama.l'); return { x:e.x + e.w / 2, y:LINE }; }, PL = side(0), PR = side(1), PC = { x:F.x + CW / 2, y:base };
+  const AO = '#1d2f87', KAMI = '#fffef4', EN = 'Georgia, "Times New Roman", serif', JA = '"BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP", sans-serif', PAD = nar ? 34 : 58;
+  // 単語ごとに、カードの幅いっぱいになる字の大きさを出す
+  const fit = TAN.map(([t]) => { g.font = `700 100px ${EN}`; return floor(min(nar ? 92 : 190, (CW - PAD - (nar ? 14 : 30)) / g.measureText(t).width * 100)); });
+  const memo = new Map();
+  function face(i, ura){   // カードの1面を、別の画布に刷っておく
+    const k = i * 2 + ura; if (memo.has(k)) return memo.get(k); const c = document.createElement('canvas'), q = c.getContext('2d'); c.width = round(CW * dpr); c.height = round(CH * dpr); q.scale(dpr, dpr); q.fillStyle = ura ? AO : KAMI; q.beginPath(); q.roundRect(0, 0, CW, CH, nar ? 4 : 6); q.fill(); q.textBaseline = 'middle';
+    if (ura){ q.fillStyle = '#fff'; const f = nar ? 30 : 60; q.font = `700 ${f}px ${JA}`; q.fillText(TAN[i][1], PAD, CH * .43); q.fillStyle = '#dbe88f'; q.font = `400 ${nar ? 15 : 25}px ${EN}`; q.fillText(TAN[i][2], PAD, CH * .43 + f * 1.15); }
+    else { q.fillStyle = AO; q.font = `700 ${fit[i]}px ${EN}`; q.fillText(TAN[i][0], PAD - fit[i] * .04, CH * .5); }
+    q.globalCompositeOperation = 'destination-out'; q.beginPath(); q.arc(ura ? CW - PAD * .45 : PAD * .45, CH / 2, nar ? 5 : 9, 0, 7); q.fill(); memo.set(k, c); return c;
+  }
+  /* しなる紙：横を細い短冊に分け、短冊ごとの角度を少しずつ変えて、つないでいく */
+  function paper(i, ang, cx, cy, s, up = 0){
+    const N = nar ? 70 : 110, W = CW * s, h = CH * s, DD = CW * 2.6, P = [[0, 0]]; for (let j = 0; j < N; j++){ const a = ang((j + .5) / N); P.push([P[j][0] + cos(a) * W / N, P[j][1] + sin(a) * W / N, a]); }
+    const mx = (P[0][0] + P[N][0]) / 2, lo = min(...P.map((p) => p[1])), L = P.map(([x, z]) => { const k = DD / (DD - (z - lo) - up); return [cx + (x - mx) * k, k, z]; }), O = [...Array(N).keys()].sort((a, b) => L[a][2] + L[a + 1][2] - L[b][2] - L[b + 1][2]);
+    const hi = max(...P.map((p) => p[1])) - lo + up; if (hi > 2){ g.fillStyle = `rgba(29,47,135,${(.2 * clamp(1 - hi / (W * 1.6), .35, 1)).toFixed(3)})`; g.beginPath(); g.ellipse(cx, cy + h / 2 + 2, max(20, abs(P[N][0] - P[0][0]) / 2 + 16), 7 + hi * .05, 0, 0, 7); g.fill(); }
+    const px = (x) => round(x * dpr) / dpr;   // 短冊のはしを画素にそろえ、つぎ目の線を出さない
+    for (const j of O){ const x0 = px(L[j][0]), x1 = px(L[j + 1][0]), ura = x1 < x0, f = face(i, ura), k = (L[j][1] + L[j + 1][1]) / 2, a = P[j + 1][2], X = min(x0, x1), wd = abs(x1 - x0), y = cy - h / 2 * k - up * .35, sx = (ura ? N - 1 - j : j) / N * f.width; if (wd < .02) continue; g.drawImage(f, sx, 0, f.width / N, f.height, X, y, wd, h * k); const d = ura ? -sin(a) * .5 : sin(a); if (abs(sin(a)) > .02){ g.fillStyle = d > 0 ? `rgba(8,14,60,${(d * .34).toFixed(3)})` : `rgba(255,255,255,${(-d * .3).toFixed(3)})`; g.fillRect(X, y, wd, h * k); } }
+  }
+  const jit = (i, n) => (((i * 37 + n * 17) % 7) - 3) * (nar ? .5 : .9);
+  function stack(L, at, s, ura, top = true, lift = 0){   // 山：1枚ごとに、紙の厚みの線を重ねる
+    const W = CW * s, h = CH * s, n = L.length; L.forEach((i, j) => { const y = at.y - (j + 1) * AT, x = at.x - W / 2 + jit(i, j); g.fillStyle = ura ? '#c9cfee' : '#fffef4'; g.fillRect(x, y, W, AT); g.fillStyle = AO; g.fillRect(x, y + AT - 1, W, 1); if (j === n - 1 && top){ paper(i, () => ura ? PI : 0, x + W / 2, y - h / 2 - lift, s); g.fillStyle = AO; g.fillRect(x, y - lift, W, 1); } });
+  }
+  const topOf = (at, n, s) => at.y - n * AT - CH * s / 2;
+  let fly = null, busy = false;
+  function render(){
+    g.clearRect(0, 0, w, H); if (!S.has('art')) return; g.fillStyle = AO; g.fillRect(0, base, w, 3); if (nar) g.fillRect(0, LINE, w, 3);
+    const m = fly, rest = D.deck.slice().reverse(); stack(D.no, PL, sc, true); stack(D.ok, PR, sc, true); if (m && m.kind === 'back'){ m.draw(); return; }
+    stack(m || D.ura ? rest.slice(0, -1) : rest, PC, 1, false, !D.ura || !!m); if (m) m.draw(); else if (D.ura && D.deck.length) { const x = rest.length; stack([rest[x - 1]], { x:PC.x, y:PC.y - (x - 1) * AT }, 1, true); }
+  }
+  const run = (sec, draw, end, e) => { busy = true; fly = { draw:() => {} }; S.tween(sec, (k) => { fly.draw = () => draw(k); render(); if (k >= 1){ fly = null; busy = false; end(); render(); } }, e || MX.ease.linear); };
+  const smooth = (x) => { x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10); };
+  function flip(then){ const i = D.deck[0], to = !D.ura, cy = topOf(PC, D.deck.length, 1) ; run(.72, (k) => { const q = to ? k : 1 - k; paper(i, (u) => PI * smooth(q * 1.42 - (1 - u) * .42), PC.x, cy, 1, sin(k * PI) * CW * .05); }, () => { D.ura = to; paint(); if (then) then(); else S.say(to ? `${TAN[i][1]}。${TAN[i][2]}` : TAN[i][0]); }); }
+  function put(ok){
+    if (busy || !D.deck.length) return; if (!D.ura){ flip(); return; } const i = D.deck[0], from = { x:PC.x, y:topOf(PC, D.deck.length, 1) }, L = ok ? D.ok : D.no, at = ok ? PR : PL, y1 = topOf(at, L.length + 1, sc); D.log.push(ok); D.deck.shift(); D.ura = false; paint();
+    run(.5, (k) => { const e = MX.ease.inOutCubic(k), b = sin(k * PI) * (ok ? -1 : 1); paper(i, (u) => PI + b * (u - .5) * 1.5, lerp(from.x, at.x, e), lerp(from.y, y1, e) - sin(k * PI) * (nar ? 10 : 46), lerp(1, sc, e), sin(k * PI) * 20); }, () => { L.push(i); paint(); if (!D.deck.length) owari(); else S.say(`${ok ? 'おぼえた' : 'まだ'}、${L.length}枚。つぎは ${TAN[D.deck[0]][0]}`); });
+  }
+  function owari(){
+    if (!S.has('done')){ VD.toast('10枚を分け終わった後は、段階6で足します'); reset(); return; } paint(); $('.sue').focus({ preventScroll:true }); intoView(S, $('.sue'), nar ? $('.yama.l') : $('.sue')); S.say($('.sue p').textContent);
+  }
+  function reset(){ Object.assign(D, { deck:TAN.map((_, i) => i), no:[], ok:[], log:[], ura:false }); paint(); render(); }
+  function again(){   // 「まだ」の山だけが、まん中へもどる。無ければ、10枚を最初から
+    if (busy) return; if (!D.no.length){ reset(); $('.fuda').focus({ preventScroll:true }); return; } const L = D.no.slice(); D.no = []; D.log = [];
+    run(.6, (k) => { const e = MX.ease.inOutCubic(k), s = lerp(sc, 1, e), at = { x:lerp(PL.x, PC.x, e), y:lerp(PL.y, PC.y, e) - sin(k * PI) * 24 }; stack(L.slice(0, -1).reverse().slice(0, L.length - 1), at, s, false, false); paper(L[0], (u) => PI * (1 - smooth(k * 1.42 - u * .42)), at.x, at.y - L.length * AT - CH * s / 2, s, sin(k * PI) * 30); }, () => { D.deck = L; paint(); $('.fuda').focus({ preventScroll:true }); S.say(`${L.length}枚を、もう一度。${TAN[L[0]][0]}`); }); fly && (fly.kind = 'back');
+  }
+  function undo(){ if (busy || !D.log.length) return; const ok = D.log.pop(), L = ok ? D.ok : D.no, i = L.pop(), at = ok ? PR : PL, y0 = topOf(at, L.length + 1, sc), y1 = topOf(PC, D.deck.length + 1, 1); D.ura = false; paint(); run(.42, (k) => { const e = MX.ease.inOutCubic(k); paper(i, (u) => PI + sin(k * PI) * (ok ? 1 : -1) * (u - .5) * 1.2, lerp(at.x, PC.x, e), lerp(y0, y1, e) - sin(k * PI) * 30, lerp(sc, 1, e), sin(k * PI) * 20); }, () => { D.deck.unshift(i); D.ura = true; paint(); if (!D.log.length) $('.fuda').focus({ preventScroll:true }); S.say(`${TAN[i][0]} を、もどしました`); }); }
+  function paint(){
+    const i = D.deck[0], z = i == null; $('.fuda').hidden = z; $('.sue').hidden = !z || busy || !S.has('done'); if (!z){ $('.tan').textContent = TAN[i][0]; $('.imi').textContent = TAN[i][1]; $('.bun').textContent = TAN[i][2]; $('.fuda').style.setProperty('--fs', fit[i] + 'px'); $('.fuda').style.transform = S.has('art') ? `translateY(${(10 - D.deck.length) * AT}px)` : ''; $('.fuda').classList.toggle('uragaesi', D.ura); $('.ura').setAttribute('aria-hidden', String(!D.ura)); }
+    $('.yama.l output').textContent = D.no.length; $('.yama.r output').textContent = D.ok.length; $('.nokori output').textContent = D.deck.length; $('.nokori').classList.toggle('kara', z); $('.modo').hidden = !S.has('done') || !D.log.length;
+    if (z){ const n = D.no.length; $('.sue p output').innerHTML = n ? `あと${n}語。` : '10語、<span class="nb">ぜんぶおぼえた。</span>'; $('.tugi2 output').textContent = n ? `この${n}枚を、もう一度` : '10枚を、はじめから'; }
+  }
+  S.on('.fuda', 'click', () => { if (!busy && D.deck.length){ mise(); flip(); } }); S.on('.yama.l', 'click', () => { mise(); put(false); }); S.on('.yama.r', 'click', () => { mise(); put(true); }); S.on('.modo', 'click', undo); S.on('.tugi2', 'click', again);
+  S.on('.tukue', 'keydown', (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight'){ e.preventDefault(); put(e.key === 'ArrowRight'); } else if (e.key === 'Backspace' && S.has('done')){ e.preventDefault(); undo(); } });
+  const mise = () => intoView(S, $('.tukue'));   // カードと左右の山を、いっしょに見える所へ
+  const quiet = (f) => { const t = S.tween; S.tween = (s, d) => { d(1); return () => {}; }; try { f(); } finally { S.tween = t; } };
+  S.demo = () => { quiet(() => { reset(); [1, 0, 1].forEach((v) => { flip(); put(!!v); }); }); flip(() => setTimeout(() => { if (S.root.isConnected && D.ura) put(true); }, 500)); };
+  S.turn = () => { if (!busy){ if (!D.deck.length) reset(); flip(); } }; S.fin = (n) => quiet(() => { reset(); while (D.deck.length){ const i = D.deck[0]; flip(); put(![3, 7, 8].slice(0, n).includes(i)); } }); S.some = () => quiet(() => { reset(); [1, 1, 0, 1].forEach((v) => { flip(); put(!!v); }); });
+  S.onStep(() => { memo.clear(); if (!D.deck.length && !S.has('done')) reset(); D.ura = false; paint(); render(); }); paint(); render();
+  document.fonts?.ready.then(() => { if (S.root.isConnected){ memo.clear(); render(); } });
+}
 const U_NERAI = '[[焼き物の作品集]]を、窯から出したばかりの棚に見せます。[[器]]を1つずつ手に取って中までながめ、気に入ったら、同じ物を頼める1ページにします。';
 const U1 = [
   ['6つの器', UTSU.map(([n, y, d, h, p, t]) => `[[${n}]]　${y}　口の径${d}cm　高さ${h}cm　${en(p)}　「${t}」`)],
@@ -787,6 +872,140 @@ hajime.onclick = () => {
 };
 </script>`,
 });
+const T_NERAI = '[[英語の単語カード]]を、机の上でめくって左右の山に分ける、いつもの覚え方のまま画面にします。10枚を、おぼえた物と、まだの物に分けます。';
+const T1 = [
+  ['カード', TAN.map(([a, b, c]) => `[[${a}]]　${b}　${c}`)],
+  ['いちばん上', '「[[空もようの英語]]」「10語」'],
+  ['表と裏', '表は英語だけ。裏は、意味と短い文'],
+  ['左と右の山', '左「まだ」0、右「おぼえた」0。山と数の全体が、押せるボタン'],
+  ['まん中の下', '「のこり」10、「押すと、めくれる（Space）」。左右の山の下には、← と →'],
+  ['分け方', 'めくってから、左か右を押すと、次のカードが出る。めくる前に押したら、先にめくる'],
+  ['いちばん下', '「架空の単語カードです。」'],
+  ['スマホ', '上にカード、その下に左右の山。線は、それぞれの下に1本ずつ'],
+];
+const T2 = [
+  ['英語', 'Georgia の太字。カードの幅いっぱいになる大きさを、単語ごとに計算。いちばん大きくて190px（スマホ92px）'],
+  ['意味', 'BIZ UDPGothic の太字60px（スマホ30px）'],
+  ['短い文', 'Georgia の普通の太さ25px（スマホ15px）'],
+  ['山の数', 'Georgia の太字64px（スマホ48px、「のこり」は30px）'],
+  ['ほかの字', '18px、キーの案内は14px（スマホ16px・12px）'],
+];
+const T3 = [
+  ['机', 'うすい黄緑 #dbe88f'],
+  ['字と線', '濃い群青 #1d2f87'],
+  ['カードの表', '紙の白 #fffef4 に、群青の字'],
+  ['カードの裏', '群青の地に、白い意味と、黄緑の文'],
+];
+const T4 = [
+  ['カード', '540×306px（スマホは幅いっぱい×166px）。左はしに、リングを通す丸い穴'],
+  ['1枚の厚さ', '5px（スマホ3px）。白い紙と、群青の線1本。左右に少しずつずらす'],
+  ['左右の山', '同じカードを0.3倍（スマホ0.42倍）で。裏を上にして積む'],
+  ['線', '太さ3px。はしからはしまで。3つの山が、この上に立つ'],
+];
+const T5 = [
+  ['めくる', '0.72秒。右のはしが先に起き、左のはしは約0.2秒おくれる。裏は、左右が逆にならない向きで出す'],
+  ['しなり方', 'カードを横に110本（スマホ70本）の短冊に分け、1本ずつ角度を変えてつなぐ'],
+  ['影', '起きた所は暗く、こちらへ向いた所は明るく。机の影は、高く上がるほどうすい'],
+  ['山へ送る', '0.5秒。少し持ち上がり、反りながら小さくなって、山の上にのる'],
+];
+const T6 = [
+  ['1枚もどす', '右上のボタンか Backspace。山の上の1枚が、裏のまま、まん中へもどる'],
+  ['まだが残った時', '「あと3語。」「この3枚を、もう一度」。押すと、左の山だけが、まん中へもどる'],
+  ['全部おぼえた時', '「10語、ぜんぶおぼえた。」「10枚を、はじめから」'],
+];
+IT.tango = XS.item({
+  cls:'mx-x-learn-tango', name:'単語カード：紙がしなって裏返り、左右の山が高くなる', en:'Vocabulary Flash Cards',
+  head:['英語の単語カード', '10枚をめくって、おぼえた物と、まだの物に分ける'],
+  kata:['いま見る[[1枚]]を、画面のまん中に、いちばん大きく置く。', '分ける先の2つの[[山]]を、左右に置く。山そのものが、押すボタンになる。', '分けるたびに山が[[1枚ぶん]]高くなり、進み具合は、山の高さで分かる。', '終わったら、[[まだの山]]だけを、もう一度まん中へもどす。'],
+  tags:['学習', '欧文の太字', '黄緑と群青', '紙の動き'],
+  desc:'空もようの英語を10語おぼえる、単語カードです。カードを押すと、紙がしなって裏返り、意味と短い文が出ます。おぼえた物は右、まだの物は左の山へ。1枚ごとに山が高くなり、まだの山だけを、なくなるまでくり返せます。マウスでも、指でも、左右のキーでも使えます。',
+  html:tangoHTML, build:tango,
+  steps:[
+    { id:'frame', now:'まん中に大きな1枚、左右に山。3つとも、同じ線の上に立つ。', facts:T1,
+      ask:T_NERAI + 'いま見る1枚を、まん中に大きく置きます。左が[[まだの山]]、右が[[おぼえた山]]で、3つの底を同じ1本の線にそろえます。線の下に、それぞれの枚数を書きます。めくる前に、頭の中で[[意味]]を思い出してほしいので、表には英語だけを出してください。まず灰色の線と14pxの文字だけで作ります。',
+      mine:'まん中の1枚＝いま考える物。左右の山＝分ける先。写真の整理なら「残す・消す」。',
+      uses:[['learning/remember', '読み返すより、思い出す', '意味を先に見せず、思い出してから、めくってもらいます。', '.fuda']] },
+    { id:'type', now:'英語が、カードの幅いっぱい。日本語は、支える役。', facts:T2,
+      ask:'[[英語のつづり]]が、形ごと目に残るようにします。英語は、線の太い所と細い所の差がある、セリフの太字にします。[[どの単語]]も、カードの幅いっぱいになる大きさにするので、短い単語ほど大きくなります。日本語は、太さのそろったゴシックで、英語より小さくします。山の枚数も、英語と同じ書体で大きく見せてください。',
+      mine:'幅いっぱいの字＝覚えてほしい物。1つだけにして、ほかは小さく。',
+      uses:[['color-typography/typo', 'セリフ／サンセリフ', '英語はセリフ、日本語はゴシック。役の違いが、形で分かれます。', '.fuda'],
+        ['color-typography/typo', 'ジャンプ率', 'いちばん大きい英語と、案内の字の差を、10倍以上にしました。', '.tukue']] },
+    { id:'color', now:'黄緑の机に、群青1色。裏返すと、白と群青が入れかわる。', facts:T3,
+      ask:'色を2つにしぼって、[[表か裏か]]が、離れていても分かるようにします。机は、目にやさしい[[うすい黄緑]]。字と線は、全部[[濃い群青]]です。カードの表は白い紙に群青の字、裏は反対に、群青の地に白い字にします。ほかの色や、枠の影は足さないでください。',
+      mine:'2色＝机の色と、インクの色。裏と表は、その2つを入れかえるだけ。',
+      uses:[['color-typography/wairo', '群青色', 'この和の色を、字が読みやすいように、もっと濃くして使いました。', '.nokori']] },
+    { id:'art', now:'紙の束に厚みが出て、残りの枚数が、高さで見える。', facts:T4,
+      ask:'[[残りの枚数]]が、数字を見なくても分かる絵にします。カードを、本物の紙の束としてかきます。正面から見て、下へ1枚ずつ、紙の厚さの線を重ねます。10枚なら10本です。左右の山も、同じカードを小さくした物で、同じ厚さで積みます。カードには、[[リングを通す穴]]をあけます。',
+      mine:'厚さの線＝1つ終わった分。コインでも、本でも、1つずつ積める物なら同じ。',
+      uses:[['motion-design/data', '灯台を何色にぬる？ 票の紙が積もって、灯台になる', '紙が積もった高さを、そのまま数として見せる考えを使いました。', '.tukue']] },
+    { id:'move', now:'右のはしから起きて、しなって裏返る → 山へとんで、1枚高くなる。', facts:T5, at:'.tukue', show:(S) => S.demo(),
+      ask:'[[うすい紙]]を、指でめくった感じにします。板のように、まっすぐなまま回さないでください。右のはしが先に起き、左のはしは少しおくれて、弓のようにしなりながら裏返ります。分ける時は、カードが反りながら小さくなって、選んだ山へとび、[[山が1枚ぶん高く]]なります。下からは、次のカードが、もう見えています。',
+      mine:'はしがおくれる＝うすくて軽い物。厚い板や箱なら、しならせずに回す。',
+      tries:[['もう一度動かす', (S) => S.demo()], ['めくるだけ', (S) => S.turn()]],
+      uses:[['web-design/hover', 'カードフリップ', '裏返して答えを見せる形は同じ。板でなく、紙に見えるようにしました。', '.fuda'],
+        ['motion-creatures/swim', 'マンタの、遅れてしなる翼', '先のほうが遅れて付いてくる、しなり方を使いました。', '.fuda']] },
+    { id:'done', now:'まだの山だけを、0枚になるまでくり返せる。押しまちがいも、もどせる。', facts:T6, open:(S) => S.fin(3),
+      ask:'10枚を分け終わった後に、[[次にやる事]]が1つだけ見えるようにします。まだの山が残っていたら、その枚数と「もう一度」のボタンを、まん中に出します。押すと、左の山だけがまん中へもどり、[[0枚になるまで]]くり返せます。点数や正解率は出しません。押しまちがえた時のために、1枚ずつもどせるボタンも付けてください。左右のキーと Space だけで、最後まで進めるようにします。',
+      mine:'もう一度＝残った物だけ。全部をやりなおさせない。',
+      changes:[['まだが残った時', '.sue', '左の山だけを、もう一度', (S) => S.fin(3)], ['全部おぼえた時', '.sue', '右の山が10枚になる', (S) => S.fin(0)], ['押しまちがえた時', '.modo', '1枚ずつもどせる', (S) => S.some()]],
+      tries:[['まだを3枚残す', (S) => S.fin(3), '.tukue'], ['全部おぼえる', (S) => S.fin(0), '.tukue']],
+      uses:[['learning/remember', '単語カードの箱', 'おぼえた物は休ませ、まだの物だけを、くり返します。', '.yama'],
+        ['ux-writing/buttons', '取り消し（元に戻す）', '「本当によいですか」と聞かず、すぐもどせるようにしました。', '.modo']] },
+  ],
+  fixes:[
+    ['カードが、板のようにまっすぐ回るだけで、紙に見えない。', 'カードを、たての細い[[短冊]]に分けてください。右はしの短冊から先に回しはじめ、左へ行くほど遅らせます。となりの短冊とはつないだまま、角度に合わせて明るさを変え、[[1枚の紙]]がしなって見えるようにします。'],
+    ['単語の下に「覚えた」「まだ」のボタンが2つならび、上に進み具合の棒が付いた。', 'ボタンと棒をやめてください。左右に[[カードの山]]を置き、山そのものを押せるようにします。分けたカードは、その山の上に本当に積み、1枚ごとに5pxずつ高くします。[[進み具合]]は、山の高さで見せます。'],
+  ],
+  recipe:[['大きさ', 'カード540×306px（スマホは幅いっぱい×166px）。山は0.3倍（スマホ0.42倍）'], ['厚さ', '1枚5px（スマホ3px）'], ['時間', 'めくる0.72秒、山へ送る0.5秒、まだの山がもどる0.6秒'], ['しなり', '右はしから左はしまで、約0.2秒のおくれ'], ['色', '机 #dbe88f、群青 #1d2f87、紙 #fffef4']],
+  reduce:'めくる動きと、とぶ動きは出ません。表と裏がすぐ入れかわり、分けると、山がすぐ1枚ぶん高くなります。',
+  prompt:`${T_NERAI}HTML・CSS・JavaScript と canvas だけの1ページです。
+・組み方：いま見る1枚をまん中に大きく。左にまだの山、右におぼえた山。3つの底を、はしまで通る同じ1本の線にそろえ、線の下に枚数を書く。
+・使い方：表は英語だけ。思い出してからめくり、左か右の山を押して分ける。左右のキーと Space でも、最後まで進める。
+・文字：英語はセリフの太字で、単語ごとにカードの幅いっぱいにする。日本語は小さめのゴシック。
+・絵：正面から見た紙の束。1枚ごとに、厚さの線を1本。
+・動き：うすい紙のように、右のはしから起きて、しなりながら裏返る。分けると山へとび、山が1枚ぶん高くなる。
+・続け方：分け終わったら、まだの山だけを、0枚になるまでくり返す。1枚ずつもどせる。
+・入れない物：進み具合の棒、点数、正解率、紙ふぶき。
+【中身】
+${XS.list(T1)}
+【文字】
+${XS.list(T2)}
+【色】
+${XS.list(T3)}
+【絵】
+${XS.list(T4)}
+【動き】
+${XS.list(T5)}
+【状態】
+${XS.list(T6)}`,
+  code:`<!-- このまま .html として保存すると動く。1枚の紙が、しなりながら裏返る -->
+<style>body{ background:#dbe88f; } canvas{ display:block; margin:20px auto; cursor:pointer; }</style>
+<canvas id="cv" width="640" height="400" role="img" aria-label="押すと裏返る単語カード"></canvas>
+<script>
+const g = cv.getContext('2d'), W = 480, H = 280, N = 120;       // N＝短冊の本数
+const men = (ji, tizi, iro, moji) => { const c = document.createElement('canvas'), q = c.getContext('2d'); c.width = W; c.height = H;
+  q.fillStyle = tizi; q.fillRect(0, 0, W, H); q.fillStyle = iro; q.font = moji; q.textBaseline = 'middle'; q.fillText(ji, 40, H / 2); return c; };
+const omote = men('drizzle', '#fffef4', '#1d2f87', '700 112px Georgia, serif'), ura = men('霧雨', '#1d2f87', '#fff', '700 64px sans-serif');
+const yawa = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+function kaku(k){                                               // k：0＝表、1＝裏
+  g.clearRect(0, 0, 640, 400); let x = 0, z = 0; const T = [], ten = [[0, 0]];
+  for (let j = 0; j < N; j++){                                  // 左から順に、短冊をつないでいく
+    const a = Math.PI * yawa(k * 1.42 - (1 - j / N) * .42);     // 右のはしほど、先に回る
+    x += Math.cos(a) * W / N; z += Math.sin(a) * W / N; ten.push([x, z]); T.push({ j, a, z });
+  }
+  const naka = x / 2, oki = (z) => 1200 / (1200 - z), yoko = ([x, z]) => Math.round(320 + (x - naka) * oki(z));   // 手前ほど大きく
+  for (const t of T.sort((p, q) => p.z - q.z)){                 // 奥の短冊から先にかく
+    const s = oki(t.z), a = yoko(ten[t.j]), b = yoko(ten[t.j + 1]), u = b < a, X = Math.min(a, b), w = Math.abs(b - a);
+    if (!w) continue;
+    g.drawImage(u ? ura : omote, (u ? N - 1 - t.j : t.j) * W / N, 0, W / N, H, X, 200 - H / 2 * s, w, H * s);
+    g.fillStyle = 'rgba(8,14,60,' + Math.sin(t.a) * .3 + ')'; g.fillRect(X, 200 - H / 2 * s, w, H * s);   // 起きた所ほど暗く
+  }
+}
+let muki = 0; kaku(0);
+cv.onclick = () => { const t0 = performance.now(), kara = muki; muki = 1 - muki;
+  requestAnimationFrame(function f(now){ const k = Math.min(1, (now - t0) / 720); kaku(kara ? 1 - k : k); if (k < 1) requestAnimationFrame(f); }); };
+</script>`,
+});
 const pick = (...k) => k.filter((x) => IT[x]).map((x) => IT[x]);
 TABS.push(XS.tab({ id:'learn', label:'学びと作品', icon:'✎',
   intro:'さわって覚える・見せる<b>学びと作品の画面</b>です（中身はすべて架空）。',
@@ -794,6 +1013,7 @@ TABS.push(XS.tab({ id:'learn', label:'学びと作品', icon:'✎',
 const NOTE = {
   bunsu:{ source:[['文部科学省「小学校学習指導要領解説 算数編」', 'https://www.mext.go.jp/content/20211102-mxt_kyoiku02-100002607_04.pdf']], checked:'2026年12月24日', verify:'分母のちがう分数の大小は、資料では第5学年の内容です。5問の答えは、分母をそろえる計算と、小数に直す計算の2通りで確かめました。学校での習う順番は、教科書で確かめてください。' },
   utsuwa:{ source:[['JAANUS「釉薬」（コロンビア大学）', 'https://projects.mcah.columbia.edu/jaanus/node/103'], ['JAANUS「茶碗」（コロンビア大学）', 'https://projects.mcah.columbia.edu/jaanus/record/chawan']], checked:'2026年12月24日', verify:'鉄をふくむ釉が黒・茶・あめ色・黄色になること、飴釉が灰に鉄を足した釉であること、器の内側や底の呼び名は、上の資料で確かめました。色や流れ方は、土・温度・窯で変わります。作り手、器の寸法、値段は架空です。' },
+  tango:{ source:[['Weblio英和辞典（単語ごとのページ。例：drizzle）', 'https://ejje.weblio.jp/content/drizzle']], checked:'2026年12月24日', verify:'10語の意味は、上の辞典の単語ごとのページで確かめました。どの語にも、ほかの意味があります（例：dusk は「薄暗がり」、thaw は「解ける」）。短い文は、この見本のために作りました。覚える前に、お使いの辞書でも確かめてください。' },
 };
 VD.annotate(TABS, Object.fromEntries(Object.keys(NOTE).filter((k) => IT[k]).map((k) => [IT[k].name, NOTE[k]])));
 })();
