@@ -7,7 +7,7 @@ const N = (v) => +v.toFixed(1), P = (x, y) => N(x) + ' ' + N(y), pts = (L) => L.
 const fonts = new Set(), font = (q) => { if (fonts.has(q)) return; fonts.add(q); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + q + '&display=swap'; document.head.append(l); };
 let uid = 0;   // id が、作り直しやほかの件と重ならないようにする
 const ids = (S, k) => { const u = k + (++uid); S.root.querySelectorAll('*').forEach((n) => ['id', 'for', 'name', 'aria-describedby', 'aria-labelledby'].forEach((a) => { const v = n.getAttribute(a); if (v && v.includes('ID-')) n.setAttribute(a, v.replace(/ID-/g, u + '-')); })); };
-const topOf = (S, q) => { const y = S.$(q).getBoundingClientRect().top - (parseFloat(getComputedStyle(S.root).getPropertyValue('--xs-top')) || 0) - 12; if (y < 0) window.scrollBy({ top:y, behavior:S.still ? 'auto' : 'smooth' }); };   // 上の帯にかくれない所まで
+const topOf = (S, q) => { const r = S.$(q).getBoundingClientRect(), y = r.top - (parseFloat(getComputedStyle(S.root).getPropertyValue('--xs-top')) || 0) - 12, z = y < 0 ? y : max(0, min(y, r.bottom - innerHeight + 16)); if (z) window.scrollBy({ top:z, behavior:S.still ? 'auto' : 'smooth' }); };   // 全部が見える所まで送る（上の帯にも、画面の下のはしにも、かくれない）
 
 /* ---------- いちごハウス ---------- ハウスの形が、そのまま温度計。地面が0℃、屋根のてっぺんが40℃。あたたかい空気の高さが温度で、3棟を同じ線でくらべる */
 const MADO = ['閉める', '半分', '全開'];
@@ -17,7 +17,7 @@ const TLO = 18, THI = 25, TAU = 5, SOKU = 4, MACHI = 25;   // ちょうどよい
 const jikoku = (m) => floor(m / 60) + ':' + String(floor(m % 60)).padStart(2, '0');
 const madoSvg = (i) => `<svg viewBox="0 0 44 26" aria-hidden="true"><path class="w" d="M4 24Q6 9 22 7"/><path class="w" d="M34 11.500Q39 16 40 24"/><g transform="rotate(${[0, -22, -44][i]} 22 7)"><path class="f" d="M22 7Q29 7.500 34 11.500"/></g></svg>`;
 const houseHTML = `
-  <header class="na" data-box><p class="mise">ひなた農園　いちごハウス</p><h3><output></output></h3><p class="imi">空気の高さが、温度です。<b>18</b>と<b>25</b>の線の間なら、ちょうどよい。</p></header>
+  <header class="na" data-box><p class="mise">ひなた農園　いちごハウス</p><h3><output></output></h3><p class="imi">空気の高さが、温度です。昼は、<b>18</b>と<b>25</b>の線の間が目安。</p></header>
   <p class="toki"><output class="ck">13:10</output><span>2月16日（火）晴れ</span><span>外は12℃</span></p>
   <div class="obi" aria-hidden="true"><div>${TOU.map(() => '<output></output>').join('')}</div></div>
   <div class="zu">
@@ -34,12 +34,12 @@ const houseHTML = `
       <div class="ato" hidden tabindex="-1"><p class="ok"></p><ul></ul><button type="button" class="back">見回りにもどる</button></div>
     </div>
   </form>
-  <footer data-box><p>天窓を変えると、1秒で4分ずつ進みます。</p><p>3号棟には、日よけの幕を張っています。</p><p>農園も温度も、架空です。栽培の判断には使えません。</p></footer>`;
+  <footer data-box><p>天窓を変えると、1秒で4分ずつ進みます。</p><p>3号棟は、日よけの幕を張っているので、低めです。</p><p>農園も温度も、架空です。栽培の判断には使えません。</p></footer>`;
 
 function house(S){
   font('B612:wght@700');
   const { $, $$, w, nar, data } = S, D = data.t ? data : Object.assign(data, { t:TOU.map((h) => h.t[h.m]), m:TOU.map((h) => h.m), t0:null, ck:790, end:0, sent:false });
-  const K = nar ? 250 : 340, up = nar ? 26 : 46, G = up + K, ml = nar ? 27 : 58, mr = nar ? 7 : 22, hw = (w - ml - mr) / 3, y = (t) => G - t / 40 * K, zu = $('.zu');
+  const K = nar ? 250 : 290, up = nar ? 26 : 34, G = up + K, ml = nar ? 27 : 58, mr = nar ? 7 : 22, hw = (w - ml - mr) / 3, y = (t) => G - t / 40 * K, zu = $('.zu');
   zu.style.height = G + 'px'; S.root.style.setProperty('--ml', ml + 'px'); S.root.style.setProperty('--mr', mr + 'px'); S.root.style.setProperty('--k', K + 'px');
   ids(S, 'h');
   // ハウス1棟の形。u = -1〜1 が左右、屋根はまん中がいちばん高い
@@ -62,7 +62,7 @@ function house(S){
   const kabu = `<path class="asi" d="M-13 0V-34M13 0V-34M-13 -14H13"/>${ha(-10, -46, -52, .86)}${ha(10, -46, 52, .86)}${ha(-6, -48, -20, 1)}${ha(8, -48, 22, .96)}${ha(0, -46, 0, .8)}<path class="toi" d="M-27 -52H27L22 -32Q0 -26 -22 -32Z"/><path class="fuchi" d="M-30 -52H30"/>${mi(-39, -30, 1.35)}${mi(41, -26, 1.45)}${mi(-28, -13, 1.05)}${mi(26, -10, .85)}<g class="hana">${[[-15, -58], [17, -61]].map(([a, b]) => `<g transform="translate(${a} ${b})">${[0, 72, 144, 216, 288].map((r) => `<circle cx="0" cy="-4.600" r="3.700" transform="rotate(${r})"/>`).join('')}<circle class="sin" r="2.800"/></g>`).join('')}</g>`;
   const ks = nar ? .4 : 1.02, sun = arc(2, -.93, .93, 30).map(([a, b]) => [a, b + (nar ? 9 : 17)]);
   mae1.innerHTML = `${TOU.map((_, i) => [.27, .73].map((f) => `<g transform="translate(${N(X0[i] + hw * f)} ${G}) scale(${ks})">${kabu}</g>`).join('')).join('')}
-    <path class="maku" d="M${pts(sun)}"/>
+    <path class="maku" d="M${pts(sun)}"/><text class="mk" x="${N(X0[2] + hw / 2)}" y="${N(y(nar ? 29.5 : 30))}">日よけの幕</text>
     ${TOU.map((_, i) => { const r = arc(i, FU, 1, 14), l = arc(i, -1, 0, 24); return `<path class="wa" d="M${P(X0[i], G)}V${N(ye)}L${pts(l)}"/><path class="wa" d="M${pts(r)}V${G}"/><path class="hari" d="M${P(...rf(i, 0))}V${N(y(34.2))}"/><path class="tutu"/><path class="bou"/><path class="futa"/><circle class="jiku" cx="${N(rf(i, 0)[0])}" cy="${N(yr)}" r="${nar ? 2.8 : 5}"/>`; }).join('')}
     ${[1, 2].map((i) => `<path class="tani" d="M${N(X0[i] - (nar ? 4 : 9))} ${N(ye - (nar ? 5 : 10))}L${N(X0[i])} ${N(ye + 3)}L${N(X0[i] + (nar ? 4 : 9))} ${N(ye - (nar ? 5 : 10))}"/>`).join('')}`;
   const SO = $$('.so'), YU = $$('.yu'), FT = $$('.futa'), BO = $$('.bou'), TU = $$('.tutu'), SU = $$('.su'), SA = $$('.sa'), MO = $$('.moto'), OB = $$('.obi output'), FS = $$('fieldset');
@@ -83,9 +83,9 @@ function house(S){
     // はじめの高さを点線で残し、いくつ変わったかを書く
     const d = D.t0 ? D.t0[i] - t : 0, on = abs(d) >= .5; MO[i].setAttribute('d', on ? `M${X0[i]} ${N(y(D.t0[i]))}h${hw}` : 'M0 0'); SA[i].classList.toggle('on', d >= 2.4);
     if (on){ SA[i].firstChild.textContent = `${d > 0 ? '−' : '＋'}${abs(d).toFixed(1)}℃`; SA[i].style.transform = `translate(${N(X0[i])}px, ${N((y(D.t0[i]) + yy) / 2)}px)`; }
-    // 天窓から逃げる、あたたかい空気。温度の差があるほど濃く、多い
+    // 天窓から逃げる、あたたかい空気。うすい、ゆらぐ線。温度の差があるほど、長くて濃い
     const f = clamp((t - TOU[i].t[D.m[i]]) / 6) * clamp(st.mado[i] * 2), p = [...YU[i].children]; YU[i].style.opacity = f > .02 ? 1 : 0;
-    if (f > .02) p.forEach((q, k) => { const [cx, cy] = rf(i, .2), sc = nar ? .5 : 1, c = (clock * .55 + k / 7) % 1, r = (17 + 12 * f) * sc * sin(PI * min(1, c * 1.25 + .12)) * (1 - c * .55), x = cx + (22 + k % 2 * 14 + sin(c * 7 + k) * 13 * c + c * 34) * sc, h = cy + (24 - c * (nar ? 130 : 150)) * sc; q.setAttribute('d', r > .4 ? `M${P(x, h + r)}C${P(x - r * 1.5, h + r * .5)} ${P(x - r * .9, h - r * .9)} ${P(x + r * .2, h - r * 1.7)}C${P(x + r * .5, h - r * .7)} ${P(x + r * 1.7, h + r * .3)} ${P(x, h + r)}Z` : 'M0 0'); q.style.opacity = clamp(f * 2.2) * (1 - c * c); });
+    if (f > .02) p.forEach((q, k) => { const [cx, cy] = rf(i, .12), sc = nar ? .5 : 1, c = (clock * .4 + k * 3 / 7) % 1, l = (30 + 34 * f) * sc, x = cx + (k * 13 + c * 26) * sc, h = cy + (16 - c * 74) * sc; q.setAttribute('d', 'M' + pts(Array.from({ length:13 }, (_, j) => { const v = j / 12; return [x + sin(v * 7 - clock * 3 + k * 1.7) * (3 + 5 * v) * sc, h - v * l]; }))); q.style.opacity = clamp(f * 2.2) * sin(PI * c) * .75; });
   }
   const names = (L) => L.map((i) => i + 1 + '号棟').join('と'), who = (j) => D.t.map((t, i) => i).filter((i) => jotai(D.t[i]) === j);
   const run = () => D.end > D.ck, ugoki = () => run() ? D.t.map((t, i) => i).filter((i) => abs(D.t[i] - TOU[i].t[D.m[i]]) > 1) : [];   // まだ大きく動いている棟
@@ -112,7 +112,7 @@ function house(S){
   S.on('.tsu input', 'change', (ev) => { const i = +ev.target.dataset.i; D.t0 = [...D.t]; D.m[i] = +ev.target.value; err(false); sp[i].to(D.m[i] / 2); go(); all(); obi(); });
   const check = () => { const h = who('hot'), c = who('cold'); if (!h.length && !c.length && !ugoki().length) return true; if (!h.length && !c.length){ err(true, `${names(ugoki())}の温度が、まだ動いています。落ち着くまで待ってください。`); return false; } err(true, h.length ? `${names(h)}が、まだ暑いままです。天窓をあけて、25℃より下がるまで待ってください。` : `${names(c)}が、冷えすぎています。天窓をしめて、18℃より上がるまで待ってください。`); return false; };
   S.on('form', 'submit', (ev) => { ev.preventDefault(); if (!S.has('done')){ VD.toast('記録した後の画面は、段階6で足します'); return; }
-    if (!check()){ const b = [...who('hot'), ...who('cold'), ...ugoki()][0]; $$('fieldset')[b].querySelector('input:checked').focus({ preventScroll:true }); return; }
+    if (!check()){ const b = [...who('hot'), ...who('cold'), ...ugoki()][0]; $$('fieldset')[b].querySelector('input:checked').focus({ preventScroll:true }); topOf(S, '.err'); return; }
     rec(); $('.ato').focus({ preventScroll:true }); topOf(S, '.ato'); });
   const rec = () => { D.end = D.ck; D.sent = true; $('.ok').textContent = `${jikoku(D.ck)}　見回りを記録しました。`; $('.ato ul').innerHTML = D.t.map((t, i) => `<li><span>${i + 1}号棟</span><b>${t.toFixed(1)}℃</b><small>天窓：${['閉', '半分', '全開'][D.m[i]]}</small></li>`).join(''); paint(); };
   S.on('.back', 'click', () => { D.sent = false; paint(); $('.go').focus({ preventScroll:true }); });
@@ -125,14 +125,14 @@ function house(S){
 }
 
 const H_NAKA = [
-  ['上', '「[[ひなた農園　いちごハウス]]」、見出し、「空気の高さが、温度です。18と25の線の間なら、ちょうどよい。」。右に時刻「13:10」「2月16日（火）晴れ」「外は12℃」'],
+  ['上', '「[[ひなた農園　いちごハウス]]」、見出し、「空気の高さが、温度です。昼は、18と25の線の間が目安。」。右に時刻「13:10」「2月16日（火）晴れ」「外は12℃」'],
   ['見出しの文', '「2号棟が、暑すぎます。」「2号棟が、下がっています。」「2号棟が、冷えすぎです。」「3棟とも、ちょうどよい。」を、温度で替える'],
   ['天窓を「閉める・半分・全開」にした時に、落ち着く温度', ['[[1号棟　29.6・22.4・16.8℃（はじめは半分）]]', '[[2号棟　31.4・23.6・17.2℃（はじめは閉める）]]', '[[3号棟　20.8・16.2・14.0℃（はじめは閉める）]]']],
   ['計算', '落ち着く温度との差が、5分ごとに約0.37倍（eの−1乗）になる。25分で止める'],
   ['空気の中', '温度（小数1けた）と「暑すぎ・ちょうどよい・冷えすぎ」'],
   ['地面の下', '棟ごとに「1号棟の天窓」とラジオボタン3つ。その下に、次にする事の1文と、ボタン「見回りを記録する」'],
-  ['いちばん下', '「天窓を変えると、1秒で4分ずつ進みます。」「3号棟には、日よけの幕を張っています。」「農園も温度も、架空です。栽培の判断には使えません。」'],
-  ['大きさ', '0℃から40℃まで340px（スマホ250px）。スマホでも3棟は横並びのまま、天窓のボタンだけ縦に積む'],
+  ['いちばん下', '「天窓を変えると、1秒で4分ずつ進みます。」「3号棟は、日よけの幕を張っているので、低めです。」「農園も温度も、架空です。栽培の判断には使えません。」'],
+  ['大きさ', '0℃から40℃まで290px（スマホ250px）。スマホでも3棟は横並びのまま、天窓のボタンだけ縦に積む'],
 ];
 const H_MOJI = [
   ['温度', '64px（スマホ27px）。空気の上の面の、すぐ下。まん中にそろえる'],
@@ -153,11 +153,11 @@ const H_E = [
   ['屋根', '白い太さ7pxの線（スマホ4px）。20℃の高さから上が丸い屋根。となりの棟とは、谷のといでつながる'],
   ['天窓', '屋根の右側、てっぺんから62%までが1枚の戸。軸は黒い丸。軸の下から、太い筒と細い棒が戸をささえる'],
   ['いちご', '1棟に2株。足の付いた白いとい、3枚ずつの葉、白い花2つ、赤い実4つ'],
-  ['3号棟の幕', '屋根のすぐ内側に、黒い点線'],
+  ['3号棟の幕', '屋根のすぐ内側に、黒い点線。すぐ下に「日よけの幕」の字'],
 ];
 const H_UGOKI = [
   ['天窓', '半分は22度、全開は44度。1秒に0.9回・減衰比0.85のばねで、重く開く'],
-  ['空気のかたまり', '7つのしずく形。次々に昇りながら小さくなって消え、落ち着く温度に近いほど少ない'],
+  ['逃げる空気', '7本の、うすい赤のゆらぐ線。上へのびながら消え、落ち着く温度に近いほど、短くうすい'],
   ['時間', '1秒で4分。時刻・空気の高さ・数を、同じ計算で動かす'],
   ['はじめの高さ', '赤い点線で残し、すき間に「−7.8℃」のように書く'],
   ['上の帯', '高さ40px。3棟の温度を、棟と同じ横の位置に'],
@@ -174,9 +174,9 @@ const H_NERAI = '[[いちごハウス3棟]]の断面図を、そのまま大き�
 IT.house = XS.item({
   cls:'mx-x-data-house', name:'いちごハウスの見守り：暑すぎる棟の天窓をあけると、熱い空気が逃げて、温度が下がる', en:'Greenhouse Watch',
   head:['いちごハウスの見守り', '暑すぎる棟を見つけ、天窓をあけて、下がるのを確かめる'],
-  kata:['[[見守る物]]の断面を、そのまま[[計器]]に見立てる。中を満たす高さが、いまの[[数]]。', '[[ちょうどよい範囲]]の線を、全部の[[物]]に1本で通し、はみ出した物を見つけさせる。', 'なおすボタンは、その[[物]]のま下に置く。押すと[[原因]]が動き、[[数]]が追いかけて変わる。', '変える前の高さを点線で残し、[[いくつ変わったか]]を書く。範囲に入ったら、記録できる。'],
+  kata:['[[見守る物]]の断面を、そのまま[[計器]]に見立てる。中を満たす高さが、いまの[[数]]。', '[[ちょうどよい範囲]]の線を、全部の[[物]]に1本で通し、はみ出した物を見つけさせる。', 'なおすボタンは、その[[物]]のま下に置く。押すと[[原因]]が動き、[[数]]が追いかけて変わる。', '変える前の高さを点線で残し、すき間に[[変わった数（−7.8℃）]]を書く。範囲に入ったら、記録できる。'],
   tags:['見守り', '温度', '断面図', '記録'],
-  desc:'3棟のいちごハウスを見回る画面です。ハウスの形がそのまま温度計で、棟の中を満たす空気の高さが、いまの温度です。25℃の線をこえた2号棟だけが赤く、天窓をあけると、熱い空気がちぎれて逃げ、空気の高さと数がいっしょに下がります。あけすぎると、こんどは冷えすぎます。3棟とも線の間に入ったら、見回りを記録します。',
+  desc:'3棟のいちごハウスを見回る画面です。ハウスの形がそのまま温度計で、棟の中を満たす空気の高さが、いまの温度です。25℃の線をこえた2号棟だけが赤く、天窓をあけると、熱い空気が、ゆらゆらと逃げ、空気の高さと数がいっしょに下がります。あけすぎると、こんどは冷えすぎます。3棟とも線の間に入ったら、見回りを記録します。',
   html:houseHTML, build:house,
   steps:[
     { id:'frame', now:'ハウスを温度計に見立て、棟のま下に、その棟の天窓を置いた。', facts:H_NAKA,
@@ -199,28 +199,28 @@ IT.house = XS.item({
       mine:'いちご＝守りたい物。天窓＝動かせる部品。ボタンの絵は、その部品の小さな写し。',
       uses:[['motion-machines/ui', '油圧で押し開くアコーディオン', '筒から棒がのびて重い物を押す、というつくりを、天窓のささえに使いました。', '.tutu']] },
     { id:'move', now:'天窓が開き、熱い空気が逃げ、数が追いかけて下がる。', facts:H_UGOKI, at:'.su1', show:(S) => S.play(),
-      ask:'天窓をあけると、[[あたたかい空気]]が逃げて温度が下がるのを、目で確かめられる画面にします。棒がのびて天窓が持ち上がり、すき間から空気のかたまりがちぎれて昇り、空気の高さと数がいっしょに下がる順です。はじめは速く、だんだんゆっくり。25℃の線を切ったら、赤から緑へ替えます。変えた棟だけを動かし、はじめの高さは点線で残してください。温度の数が画面の外にある間だけ、上に小さな帯を出します。',
+      ask:'天窓をあけると、[[あたたかい空気]]が逃げて温度が下がるのを、目で確かめられる画面にします。棒がのびて天窓が持ち上がり、すき間から、うすい空気の線がゆらいで昇り、空気の高さと数がいっしょに下がる順です。はじめは速く、だんだんゆっくり。25℃の線を切ったら、赤から緑へ替えます。変えた棟だけを動かし、はじめの高さは点線で残してください。温度の数が画面の外にある間だけ、上に小さな帯を出します。',
       mine:'原因（天窓）→ 逃げる物 → 数、の順に動かす。表の「時間」は、本当は何分かかる事を、何秒で見せるかに書きかえる。',
       tries:[['もう一度動かす', (S) => S.play()], ['あけすぎてみる', (S) => S.over()]],
-      uses:[['motion-creatures/weather', 'たき火：炎がくびれて、ちぎれる', '熱い空気が、つながった煙でなく、ちぎれたかたまりで昇る所を使いました。', '.zu'],
+      uses:[['motion/play-css', 'コーヒーの湯気', 'うすい縦の線が、少しずつずれて、ゆれながら昇って消える所を、逃げる空気に使いました。', '.zu'],
         ['motion-math/interp', '指数関数的な減衰', '落ち着く温度との差が、同じ時間ごとに同じ割合でへります。だから、だんだんゆっくりになります。', '.su1']] },
-    { id:'done', now:'線の外の棟が残っていたら、記録できない。変える棟を枠で示す。', facts:H_SIAGE, open:(S) => S.check(),
+    { id:'done', now:'線の外の棟が残っていたら、記録できない。', facts:H_SIAGE, open:(S) => S.check(),
       ask:'[[暑い棟]]を残したまま、見回りを終えてしまわない画面にします。線の外の棟があるのにボタンを押したら、記録せずに、どの棟を、どうして、いつまで待つのかを、ボタンのすぐ下に文で出してください。あけすぎて冷えた時も同じです。いま変える棟の天窓は、枠でかこみます。全部が線の間に入って記録したら、地面の下だけを、時刻と3棟の温度の控えに替えます。',
       mine:'控え＝次の人が見て分かる物。いつ・どれが・いくつで・何をしたか。',
-      changes:[['いま変える棟', 'fieldset[data-j=hot]', '黄色の枠', (S) => S.reset()], ['まちがいの知らせ', '.err', 'どの棟を、どうするか', (S) => S.check()], ['記録の控え', '.ato', '時刻と、3棟の温度', (S) => S.rec()]],
-      tries:[['暑いまま記録してみる', (S) => S.check(), '.err']],
+      changes:[['変える棟', 'fieldset[data-j=hot]', '黄色の枠', (S) => S.reset()], ['まちがいの知らせ', '.err', 'どの棟を、どうするか', (S) => S.check()], ['記録の控え', '.ato', '時刻と、3棟の温度', (S) => S.rec()]],
+      tries:[['暑いまま記録', (S) => S.check(), '.err']],
       uses:[['ux-writing/errors', 'エラーの3要素', 'どの棟が、なぜだめで、どうすればよいかを、1つの知らせに入れました。', '.err']] },
   ],
   fixes:[
     ['数字のカードが3枚と、丸いメーターが並ぶ、よくある管理画面になった。', 'カードと丸いメーターを使わないでください。[[ハウス3棟の断面図]]を横につなげて画面いっぱいに描き、中を満たす空気の高さで[[温度]]を表します。[[18℃と25℃]]の線は、3棟に1本で通します。'],
     ['天窓を押したとたんに数が替わり、本当に下がったのか分からない。', '数だけを替えないでください。天窓が開く、空気が逃げる、空気の高さと数が下がる、の順に、約6秒かけて見せます。はじめの高さは点線で残し、下がった分を「−7.8℃」のように書いてください。'],
   ],
-  recipe:[['目もり', '地面が0℃、屋根のてっぺんが40℃。340px（スマホ250px）'], ['温度の動き', '1秒で4分。差が5分ごとに約0.37倍'], ['天窓', '半分22度、全開44度。1秒に0.9回・減衰比0.85'], ['しまの厚み', '102・46・40px、残り'], ['色', '桃 #e8d2cd、赤 #c81f30、緑 #23693e、地面 #1b4a2e'], ['線', '18℃と25℃。3棟に1本で通す']],
+  recipe:[['目もり', '地面が0℃、屋根のてっぺんが40℃。290px（スマホ250px）'], ['温度の動き', '1秒で4分。差が5分ごとに約0.37倍'], ['天窓', '半分22度、全開44度。1秒に0.9回・減衰比0.85'], ['しまの厚み', '102・46・40px、残り'], ['色', '桃 #e8d2cd、赤 #c81f30、緑 #23693e、地面 #1b4a2e'], ['線', '18℃と25℃。3棟に1本で通す']],
   reduce:'天窓・空気・温度は、25分後の形へすぐ替わります。はじめの高さの点線と、下がった分の数は、同じように出ます。',
   prompt:`${H_NERAI}[[18℃と25℃]]の線の間なら、ちょうどよい温度です。暑すぎる棟を見つけ、天窓をあけ、下がるのを確かめて記録する、[[農園（架空）]]の見守りの画面です。HTML・CSS・JavaScript だけの1ページで、外部の画像は使いません。
 ・組み方：3棟を横につなげ、画面の左右いっぱいに置く。2本の線は3棟に通す。地面から下は1枚の濃い面にして、どの棟も、そのま下に天窓のボタンを置く。いちばん下で記録する。
 ・数：温度は、空気の上の面のすぐ下に、白く大きく書く。面が下がれば、数もいっしょに下がる。
-・動き：棒がのびて天窓が持ち上がる → すき間から、空気のかたまりがちぎれて昇る → 空気の高さと数が、はじめは速く、だんだんゆっくり下がる。動くのは、変えた棟だけ。
+・動き：棒がのびて天窓が持ち上がる → すき間から、うすい空気の線がゆらいで昇る → 空気の高さと数が、はじめは速く、だんだんゆっくり下がる。動くのは、変えた棟だけ。
 ・終わり方：線の外の棟が残っていたら、記録せずに、どの棟をどうするかをボタンの下に出す。全部入ったら記録して、地面の下だけを控えに替える。
 ・入れない物：数字のカード、丸いメーター、左のメニュー、暗い背景に光る線。
 【中身】
@@ -279,11 +279,10 @@ const PANE = [   // 上から見たパン。中心が 0,0、半径およそ18
 const panHTML = `
   <header class="na" data-box><p class="mise"><b>くぬぎベーカリー</b><span>10月14日（木）　いま10:30</span></p><h3><output></output></h3><p class="imi">パンは、売れそうな時刻のますに並んでいます。輪は、足りないパンです。</p></header>
   <div class="tana">
-    <div class="ji"><button type="button" class="haya"><output></output></button><div class="me" aria-hidden="true">${JI.map((t) => `<span>${jikoku(t)}</span>`).join('')}<span class="noon"><b>正午</b></span><span class="ato2">のこる</span></div></div>
+    <div class="ji"><button type="button" class="haya"><output></output></button><div class="me" aria-hidden="true">${JI.map((t) => `<span${t === 675 ? ' class="yaki"><i>焼き上がり</i>' : '>'}${jikoku(t)}</span>`).join('')}<span class="noon"><b>正午</b></span><span class="ato2">のこる</span></div></div>
     <ul>${PAN.map((p, i) => `<li><div class="nm"><h5>${p.n}</h5><p>残り<b>${p.z}</b>個</p></div>
-      <div class="ban"><div class="e" data-pic="${p.n}"></div><output class="fuda" hidden></output></div>
+      <div class="ban"><div class="e" data-pic="${p.n}"></div><output class="fuda" hidden></output><div class="ima" aria-hidden="true">${i ? '' : '<output></output>'}</div></div>
       <div class="su"><p class="kek"><output></output></p><div class="st" role="group" aria-label="${p.n}を、追加で焼く枚数"><button type="button" class="he" data-i="${i}" aria-label="${p.n}を1枚へらす">−</button><p><output></output></p><button type="button" class="fu" data-i="${i}" aria-label="${p.n}を1枚ふやす">＋</button></div></div></li>`).join('')}</ul>
-    <div class="ima" aria-hidden="true"><output></output></div>
   </div>
   <form novalidate data-box>
     <div class="mae"><div class="kama"><p><output></output></p><div class="e2" data-pic="窯" aria-hidden="true"></div><small>天板1枚で6個。いま入れると、11:15に焼き上がり。</small></div><div class="osu"><button type="submit" class="go"><output></output></button><p class="err" hidden><output></output></p></div></div>
@@ -297,7 +296,7 @@ function pan(S){
   const TL = nar ? 10 : 176, TR = nar ? 10 : 190, tw = w - TL - TR, cw = tw / 7, yoko = 2, tate = 3, bw = min((cw - (nar ? 1 : 6)) / yoko, 42), bh = bw * .94, th = tate * bh + (nar ? 16 : 28), sc = bw / 38.5;
   S.root.style.setProperty('--tl', TL + 'px'); S.root.style.setProperty('--tr', TR + 'px'); S.root.style.setProperty('--cw', cw + 'px'); S.root.style.setProperty('--th', th + 'px');
   ids(S, 'p');
-  const E = $$('.ban .e'), KE = $$('.kek output'), MA = $$('.st output'), TA = $$('.fuda'), LI = $$('.tana li'), im = $('.ima');
+  const E = $$('.ban .e'), KE = $$('.kek output'), MA = $$('.st output'), TA = $$('.fuda'), LI = $$('.tana li'), IM = $$('.ima'), fu1 = $('.ima output');
   const at = (b, k) => [b * cw + (cw - yoko * bw) / 2 + (k % yoko + .5) * bw, th - (nar ? 5 : 9) - (floor(k / yoko) + .5) * bh];   // 手前（下）から積む
   const gu = PAN.map((p, i) => {   // 1つのパン ＝ 1つの g。予想のます＋「のこる」のます5つ
     const n = p.f + 6, body = PANE[i]();
@@ -316,7 +315,7 @@ function pan(S){
     const kai = p.s.filter((s, j) => j >= a && s.t < D.ima).length; LI[i].dataset.j = d < 0 ? 'tari' : 'ok';
     KE[i].innerHTML = D.ima > 630 && kai ? `<b>${kai}</b>人が買えない` : d < 0 ? `<b>${-d}</b>個 足りない` : `<b>${d}</b>個 のこる`; MA[i].innerHTML = `<b>${D.k[i]}</b>枚`;
   }
-  const tari = () => PAN.map((_, i) => i).filter((i) => $p(i).d < 0);
+  const tari = () => PAN.map((_, i) => i).filter((i) => $p(i).d < 0).sort((a, b) => $p(a).uri - $p(b).uri || $p(a).d - $p(b).d);   // 急ぐ順：先に売り切れる物、同じなら足りない数の多い物
   function paint(){
     PAN.forEach((_, i) => shelf(i)); const L = tari(), z = zan();
     const s = D.sent ? ['足す分を、', 'たのみました。'] : L.length ? ['昼までに、', `${PAN[L[0]].n}が`, `${-$p(L[0]).d}個足りない。`] : ['これで、', '昼まで', '足ります。']; const h = s.map((x) => `<span>${x}</span>`).join(''), o = $('h3 output'); if (o.innerHTML !== h) o.innerHTML = h;
@@ -325,7 +324,7 @@ function pan(S){
     const KI = $$('.e2 .ten'); KI.forEach((t, i) => t.classList.toggle('on', i < KAMA - z));
     $('.haya output').textContent = D.ima >= 720 ? '10:30にもどす' : '昼まで早送り'; $('.mae').hidden = D.sent; $('.ato').hidden = !D.sent; line();
   }
-  const line = () => { im.style.transform = `translateX(${N((D.ima - 630) / 15 * cw)}px)`; im.classList.toggle('on', D.ima > 630); const t = jikoku(D.ima); if (im.firstChild.textContent !== t) im.firstChild.textContent = t; };
+  const line = () => { IM.forEach((m) => { m.style.transform = `translateX(${N((D.ima - 630) / 15 * cw)}px)`; m.classList.toggle('on', D.ima > 630); }); const t = jikoku(D.ima); if (fu1.textContent !== t) fu1.textContent = t; };   // 線は、棚の中だけ
   $('.e2').innerHTML = `<svg viewBox="0 0 220 64" width="220" height="64"><path class="soto" d="M4 62V26Q4 4 30 4H190Q216 4 216 26V62Z"/>${[0, 1, 2].map((i) => `<g class="ten" transform="translate(${20 + i * 62} 18)"><rect class="ita" width="56" height="36" rx="3"/>${[0, 1, 2, 3, 4, 5].map((k) => `<circle cx="${12 + k % 3 * 16}" cy="${11 + floor(k / 3) * 15}" r="5.500"/>`).join('')}</g>`).join('')}</svg>`;
   /* 動き1：ふやすと、生地が右の窯のほうから入ってきて、輪にはまり、焼き色が付く */
   let stopA = null, stopH = null;
@@ -343,7 +342,7 @@ function pan(S){
   const check = () => { const L = tari(), m = KAMA - zan(); if (!m){ err(true, `まだ、1枚も選んでいません。足りないのは、${nani(L)}です。`); return false; } if (L.length && !D.ok2){ D.ok2 = true; err(true, `${nani(L)}が、足りないままです。それでも焼くなら、もう一度押してください。`); return false; } return true; };
   const okuru = () => { tome(); D.sent = true; D.ima = 630; err(false); $('.ato ul').innerHTML = D.k.map((k, i) => k ? `<li><span>${PAN[i].n}</span><b>${k}枚</b><small>${k * MAI}個</small></li>` : '').join(''); paint(); };
   S.on('.fu', 'click', (e) => add(+e.currentTarget.dataset.i, 1)); S.on('.he', 'click', (e) => add(+e.currentTarget.dataset.i, -1)); S.on('.haya', 'click', haya);
-  S.on('form', 'submit', (e) => { e.preventDefault(); if (!S.has('done')){ VD.toast('たのんだ後の画面は、段階6で足します'); return; } if (!check()) return; okuru(); $('.ato').focus({ preventScroll:true }); topOf(S, '.ato'); });
+  S.on('form', 'submit', (e) => { e.preventDefault(); if (!S.has('done')){ VD.toast('たのんだ後の画面は、段階6で足します'); return; } if (!check()){ topOf(S, '.err'); return; } okuru(); $('.ato').focus({ preventScroll:true }); topOf(S, '.ato'); });
   S.on('.back', 'click', () => { D.sent = false; paint(); $('.go').focus({ preventScroll:true }); });
   const reset = () => { tome(); if (stopA) stopA(); Object.assign(D, { k:[0, 0, 0, 0], sent:false, ima:630, ok2:false }); err(false); paint(); };
   S.reset = reset; S.play = () => { reset(); add(0, 1); }; S.haya = () => { reset(); haya(); }; S.check = () => { reset(); check(); }; S.ippai = () => { reset(); add(0, 1); if (stopA) stopA(); add(0, 1); if (stopA) stopA(); add(1, 1); if (stopA) stopA(); }; S.rec = () => { S.ippai(); okuru(); };
@@ -353,11 +352,13 @@ function pan(S){
 const P_NERAI = '[[パン屋の売り場の棚]]を真上から見た絵を、そのまま10:30から正午までの時間割に見立てます。[[パン]]は、売れそうな時刻のますに1個ずつ並べます。パンの切れた所が、売り切れる時刻です。';
 const P_NAKA = [
   ['上', '「[[くぬぎベーカリー]]」「10月14日（木）　いま10:30」、見出し「昼までに、カレーパンが9個足りない。」、「パンは、売れそうな時刻のますに並んでいます。輪は、足りないパンです。」'],
+  ['見出しの決まり', '足りないパンのうち、いちばん先に売り切れる物を言う。同じ時刻なら、足りない数の多い物。1枚足して順が替われば「昼までに、クロワッサンが4個足りない。」。全部足りたら「これで、昼まで足ります。」'],
   ['15分ごとに売れる予想と、いまの残り', ['[[カレーパン　2・3・3・4・5・5個、残り13]]', '[[クロワッサン　3・3・4・4・3・3個、残り16]]', '[[あんパン　2・2・2・3・3・2個、残り18]]', '[[メロンパン　2・2・3・3・4・3個、残り19]]']],
   ['1つの棚', '左に名前と残り。まん中に時間のます6つと、正午の線の先に「のこる」のます。右に「9個 足りない」か「4個 のこる」、「−　0枚　＋」'],
   ['ますの中', '横2個、下から3段まで。のこりが7個からは、3個と「＋4」のように書く'],
   ['売り切れる時刻', '1つのますの中では、同じ間をあけて売れると考える。カレーパンは13個めの次で11:33'],
   ['焼く決まり', '1枚で6個。窯のあきは3枚。いま入れると、11:15に焼き上がる'],
+  ['時間の目もり', '15分ごと。11:15の上に「焼き上がり」。正午は大きく（スマホは10:30・11:15・正午だけ）'],
   ['棚の下', '窯の絵、「窯のあき、あと3枚」、ボタン「追加で焼く」（選ぶと「3枚を、窯に入れる」）'],
   ['いちばん下', '「店も数も、架空です。1ます15分、1人1個で数えています。予想は、木曜の平均という設定です。」'],
   ['スマホ', '棚は画面の幅いっぱい。名前と＋−は、棚のすぐ上へ'],
@@ -387,7 +388,7 @@ const P_E = [
 ];
 const P_UGOKI = [
   ['追加のパン', '1個0.5秒、0.05秒ずつずらす。白い生地が右から入り、輪の上で止まってふくらみ、0.5秒で焼き色が付く'],
-  ['早送り', '90分を5秒で、同じ速さ。白い縦の線と時刻の札が、4つの棚を通る'],
+  ['早送り', '90分を5秒で、同じ速さ。白い縦の線が、4つの棚の中だけを通る。時刻の札は、いちばん上の棚のふちに付く'],
   ['線が通ったます', 'パンは消えて、パンくずが残る。輪は×に替わる'],
   ['右の数', '線が輪を通るたびに「1人が買えない」「2人が…」とふえる'],
 ];
@@ -412,7 +413,7 @@ IT.pan = XS.item({
       uses:[['dataviz/more', 'ワッフルチャート', '1個を1つの絵にして、ますに並べました。足りない数も、指で数えられます。', '.ban'],
         ['dataviz/choose', '時系列データ', '4つの棚は、同じ時間の目もり。縦に見れば、同じ時刻どうしをくらべられます。', '.me']] },
     { id:'type', now:'いちばん困る事を、太い字の見出しで言い切った。', facts:P_MOJI,
-      ask:'店の人が、[[通りがかりに見ても]]、何が何個足りないか分かる画面にします。見出しは「売れゆき」のような題名でなく、いちばん足りない[[パン]]の名前と数を言い切る文です。店の値札のような、太くて丸みのある Dela Gothic One を、見出し・名前・数だけに使います。説明の文は、細い Noto Sans JP のまま小さくして、大きい字とはっきり差をつけてください。',
+      ask:'店の人が、[[通りがかりに見ても]]、何が何個足りないか分かる画面にします。見出しは「売れゆき」のような題名でなく、いちばん先に売り切れる[[パン]]の名前と、足りない数を言い切る文です。店の値札のような、太くて丸みのある Dela Gothic One を、見出し・名前・数だけに使います。説明の文は、細い Noto Sans JP のまま小さくして、大きい字とはっきり差をつけてください。',
       mine:'見出し＝いま手を打つ事を、名前と数で。変わったら、文も替える。',
       uses:[['ux-writing/basics', '大事なことを先に書く', '見出しだけ読めば、次にする事が分かります。', 'h3'],
         ['color-typography/jpfont', 'Dela Gothic One', '数と名前だけに使いました。長い文に使うと、読みにくくなります。', '.kek b']] },
@@ -424,7 +425,7 @@ IT.pan = XS.item({
     { id:'art', now:'棚に、本物のパンが並んだ。数えると、そのまま残りの数。', facts:P_E,
       ask:'グラフではなく、[[パンの並んだ棚]]を見ている気持ちになる絵にします。[[4種類のパン]]は、真上から見た形と模様で見分けられるように描き分けてください。ますの下の段から積みます。足りない分は、パンの大きさの白い点線の輪で、ここに無いと分かるようにします。追加で焼く分は、下に白い紙を敷いて、前からあるパンと見分けます。下の帯には、天板が3枚入る窯を描きます。',
       mine:'絵の1つ＝本当の1個。「1つで10個分」のような約束を作らない。',
-      uses:[['motion-design/data', '360円の食パンを、お金の行き先で切り分ける', '数を棒に直さず、売っている物そのものの量で見せる考えを使いました。', '.pn']] },
+      uses:[['motion-design/data', '360円の食パンを、お金の行き先で切り分ける', '借りたのは、棒グラフに直さず、食パンそのものを切って量を見せていた所。ここでは、残りの数だけパンを並べました。', '.pn']] },
     { id:'move', now:'生地が輪にはまって焼き上がる。早送りで、昼までを試せる。', facts:P_UGOKI, at:'.tana li:first-child', show:(S) => S.play(),
       ask:'決める前に、[[昼まで]]がどうなるかを試せる画面にします。＋を押すと、白い生地が1個ずつ右から入り、輪にはまって、ふくらんで焼き色が付きます。どの輪がうまったかを、目で追わせてください。「昼まで早送り」を押すと、白い縦の線が棚を左から右へ通り、通った所のパンだけが売れて消えます。輪を通ったら×に替え、買えない人の数をふやします。',
       mine:'早送り＝まだ来ていない時間を、先に見せる。最後まで行ったら、いつでも元にもどせる。',
@@ -564,7 +565,7 @@ function anketo(S){
   SE.forEach((s, i) => S.on(s, 'change', () => kaeru({ [['g', 'i', 'f'][i]]:+s.value })));
   const check = () => { const [ok, , m] = miru(); $('.err').hidden = ok; if (!ok) $('.err output').textContent = `この文は、のせられません。${m}学年か、言い方をかえてください。`; return ok; };
   const okuru = () => { D.sent = true; $('blockquote').textContent = bun(); $('.chu').textContent = `${GA[D.g]}${zen(D.g)}人のうち${kazu(D.g, D.f)}人。5つから1つをえらぶアンケート。`; paint(); };
-  S.on('form', 'submit', (e) => { e.preventDefault(); if (!S.has('done')){ VD.toast('決めた後の画面は、段階6で足します'); return; } if (!check()) return; okuru(); $('.ato').focus({ preventScroll:true }); topOf(S, '.ato'); });
+  S.on('form', 'submit', (e) => { e.preventDefault(); if (!S.has('done')){ VD.toast('決めた後の画面は、段階6で足します'); return; } if (!check()){ topOf(S, '.err'); return; } okuru(); $('.ato').focus({ preventScroll:true }); topOf(S, '.ato'); });
   S.on('.back', 'click', () => { D.sent = false; paint(); $('.go').focus({ preventScroll:true }); });
   const reset = () => { S.root.classList.remove('ugoki'); if (stop) stop(); stop = null; Object.assign(D, { g:0, i:1, f:1, sent:false }); $('.err').hidden = true; paint(); now = saki(); kaku(now); };
   S.reset = reset; S.play = () => { reset(); kaeru({ g:1 }); }; S.kou = () => { reset(); kaeru({ g:3, i:0, f:0 }); }; S.check = () => { reset(); check(); }; S.rec = () => { reset(); kaeru({ g:1 }); if (stop) stop(); stop = null; now = saki(); kaku(now); okuru(); };
@@ -620,7 +621,7 @@ const A_SIAGE = [
 IT.anketo = XS.item({
   cls:'mx-x-data-anketo', name:'給食アンケート：1文の言葉を替えると、312人が動いて、本当に言えるかが分かる', en:'One True Sentence',
   head:['給食アンケートの1文', '学年と言い方をえらび、本当に言える1文を決める'],
-  kata:['伝えたい[[1文]]を、画面でいちばん大きく置く。その中の[[言葉]]を、そのまま選択欄にする。', '[[答えた人]]を1人1つの形で全部描き、積んで山にする。しぼっても消さず、文に入らない人は山の外へ出す。', '[[言い方]]ごとに決まりを1つ持つ。その決まりの線を山に引き、こえた人だけが線の上に出るように積む。', '言えない文は、[[くらべた2つの数]]を見せて返す。いつでも本当になる[[言い方]]も1つ用意する。'],
+  kata:['伝えたい[[1文]]を、画面でいちばん大きく置く。その中の[[言葉]]を、そのまま選択欄にする。', '[[答えた人]]を1人1つの形で全部描き、積んで山にする。しぼっても消さず、文に入らない人は山の外へ出す。', '[[言い方]]ごとに決まりを1つ持つ。その決まりの線を山に引き、こえた人だけが線の上に出るように積む。', '言えない文は、[[くらべた2つの数（105人と156人）]]を見せて返す。いつでも本当になる[[言い方]]も1つ用意する。'],
   tags:['アンケート', '割合', '文', 'しぼりこみ'],
   desc:'小学校の給食アンケートから、だよりにのせる1文を作る画面です。大きな文の、下線の言葉が選択欄になっています。はじめの「全校の半分をこえる人が、カレーをえらんだ。」には、赤ペンの波線と「言いすぎです」。「低学年」に替えると、ほかの学年の人が線の下へ出て、残った54人のうち3人が半分の線の上へ出て、二重丸が付きます。本当に言える文だけを、決められます。',
   html:ankHTML, build:anketo,
@@ -716,7 +717,7 @@ const HITO2 = [12, 8];
 const kago = (n, i) => { let s = ''; for (let k = 0; k < n; k++){ const x = -35 + (k % 6) * 14 + (k > 5 ? 0 : 0), y = k > 5 ? 57 : 47; s += `<circle cx="${x}" cy="${y}" r="4.600"/>`; }
   return `<path class="ude" d="M0 0V26M-13 26H13M-7 0H7"/><circle class="wa1" cx="-7" cy="0" r="4"/><circle class="wa1" cx="7" cy="0" r="4"/><path class="hako k${i + 1}" d="M-46 34Q-46 26 -38 26H38Q46 26 46 34V74Q46 84 36 84H-36Q-46 84 -46 74Z"/><path class="mado" d="M-41 36H41V64H-41Z"/><g class="hito">${s}</g><path class="waku" d="M-14 36V64M14 36V64"/><text x="0" y="78">${i + 1}</text>`; };
 const ropHTML = `
-  <header class="na" data-box><div><p class="mise">かすみ岳ロープウェイ　運行盤</p><h3><output></output></h3></div><p class="wake"><b>止まった理由</b>14:20、2号柱で風速21.4m/s。20m/sをこえたので、自動で止まりました。</p></header>
+  <header class="na" data-box><div><p class="mise">かすみ岳ロープウェイ　運行盤</p><h3><output></output></h3></div><p class="wake"><b>止まった理由</b>14:20、2号柱で風速21.4m/s。20m/sをこえたので、自動で止まりました。再開は、15m/sより弱い風が続いてから。</p></header>
   <div class="kei"><div class="e" data-pic="山と、かご2台"></div><output class="moji" aria-hidden="true"></output>
     <p class="kz"><output></output></p><p class="eki a">山ろく駅</p><p class="eki b">山頂駅</p></div>
   <form novalidate data-box>
@@ -733,21 +734,22 @@ function ropeway(S){
   font('Saira:wght@600;800');
   const { $, $$, w, nar, data } = S, D = data.k ? data : Object.assign(data, { k:1, t:HAJIME, hoso:false, sent:'', iku:0 });
   const H = nar ? 290 : 340, YS = nar ? 7 : 8.6, MW = nar ? 13.500 : 24, NX = w * (nar ? .66 : .77), y = (v) => H - v * YS, sc = nar ? .62 : 1;
-  const ro = (x) => { const u = x / w; return lerp(nar ? 50 : 84, nar ? 30 : 44, u) + (nar ? 12 : 22) * 4 * u * (1 - u) * .5; };   // ロープの高さ（まん中が少したるむ）
-  const HX = w * .5, HY = ro(HX) - (nar ? 6 : 10), sl = nar ? 9 : 15;
+  const ro = (x, oku) => { const u = x / w; return lerp(nar ? 50 : 84, nar ? 30 : 44, u) + (nar ? 12 : 22) * 4 * u * (1 - u) * .5 + (oku ? (nar ? -8 : -14) : nar ? 10 : 14); };   // ロープの高さ（まん中が少したるむ）。手前と奥の2本で、奥が上
+  const HX = w * .5, HY = ro(HX, 1) - (nar ? 6 : 10), sl = nar ? 9 : 15;
   $('.kei').style.height = H + 'px';
-  let rop = ''; for (let x = 0; x <= w; x += w / 24) rop += (x ? 'L' : 'M') + N(x) + ' ' + N(ro(x));
+  const rop = [0, 1].map((o) => 'M' + pts(Array.from({ length:25 }, (_, i) => [w * i / 24, ro(w * i / 24, o)])));
   $('.kei .e').innerHTML = `<svg viewBox="0 0 ${w} ${H}" width="${w}" height="${H}" aria-hidden="true"><defs><clipPath id="yama"><path class="ykata" d=""/></clipPath></defs>
     <path class="kumo" d="M0 ${N(H * .5)}Q${N(w * .2)} ${N(H * .36)} ${N(w * .45)} ${N(H * .48)}T${N(w)} ${N(H * .4)}V${H}H0Z"/><path class="kumo b" d="M0 ${N(H * .68)}Q${N(w * .3)} ${N(H * .52)} ${N(w * .6)} ${N(H * .64)}T${N(w)} ${N(H * .58)}V${H}H0Z"/>
-    <path class="hasi" d="M${N(HX - 5)} ${N(HY)}L${N(HX - (nar ? 13 : 24))} ${H}M${N(HX + 5)} ${N(HY)}L${N(HX + (nar ? 13 : 24))} ${H}${[.2, .4, .6].map((k) => { const a = lerp(HY, H, k), b = lerp(HY, H, k + .2), p = lerp(5, nar ? 13 : 24, k), q = lerp(5, nar ? 13 : 24, k + .2); return `M${N(HX - p)} ${N(a)}L${N(HX + q)} ${N(b)}M${N(HX + p)} ${N(a)}L${N(HX - q)} ${N(b)}`; }).join('')}M${N(HX - (nar ? 12 : 20))} ${N(ro(HX))}H${N(HX + (nar ? 12 : 20))}"/>
-    <path class="rope" d="${rop}"/><path class="eki0" d="M0 ${N(ro(0) - (nar ? 14 : 24))}H${nar ? 16 : 34}V${N(ro(0) + (nar ? 34 : 54))}H0ZM${w} ${N(ro(w) - (nar ? 14 : 24))}H${w - (nar ? 16 : 34)}V${N(ro(w) + (nar ? 34 : 54))}H${w}Z"/>
+    <path class="rope oku" d="${rop[1]}"/><g class="kago"><g class="kg">${kago(HITO2[1], 1)}</g></g>
+    <path class="hasi" d="M${N(HX - 5)} ${N(HY)}L${N(HX - (nar ? 13 : 24))} ${H}M${N(HX + 5)} ${N(HY)}L${N(HX + (nar ? 13 : 24))} ${H}${[.2, .4, .6].map((k) => { const a = lerp(HY, H, k), b = lerp(HY, H, k + .2), p = lerp(5, nar ? 13 : 24, k), q = lerp(5, nar ? 13 : 24, k + .2); return `M${N(HX - p)} ${N(a)}L${N(HX + q)} ${N(b)}M${N(HX + p)} ${N(a)}L${N(HX - q)} ${N(b)}`; }).join('')}M${N(HX - (nar ? 8 : 14))} ${N(ro(HX, 1))}H${N(HX + (nar ? 8 : 14))}M${N(HX - (nar ? 12 : 20))} ${N(ro(HX))}H${N(HX + (nar ? 12 : 20))}"/>
+    <path class="rope" d="${rop[0]}"/><path class="eki0" d="M0 ${N(ro(0, 1) - (nar ? 7 : 10))}H${nar ? 16 : 34}V${N(ro(0) + (nar ? 34 : 54))}H0ZM${w} ${N(ro(w, 1) - (nar ? 7 : 10))}H${w - (nar ? 16 : 34)}V${N(ro(w) + (nar ? 34 : 54))}H${w}Z"/>
     <g clip-path="url(#yama)"><rect class="yb" width="${w}" height="${H}"/><rect class="yg" y="0" height="${H}"/><rect class="yr" width="${w}" height="${N(y(SEN))}"/></g><path class="yline" d=""/>
-    <path class="sen15" d="M0 ${N(y(SEN))}H${N(NX)}"/><text class="st" x="${nar ? 4 : 8}" y="${N(y(SEN) - 6)}">15m/s</text><path class="mine" d="M0 0V-${nar ? 8 : 12}"/>
+    <path class="sen15" d="M0 ${N(y(SEN))}H${N(NX)}"/><text class="st" x="${nar ? 4 : 8}" y="${N(y(SEN) - 6)}">15m/s 再開の線</text><path class="mine" d="M0 0V-${nar ? 8 : 12}"/>
     <circle class="ten0" cx="${N(NX)}" r="${nar ? 4 : 6}"/>
-    <g class="kago">${HITO2.map((n, i) => `<g class="kg">${kago(n, i)}</g>`).join('')}</g>
+    <g class="kago mae2"><g class="kg">${kago(HITO2[0], 0)}</g></g>
     <g class="fuki" transform="translate(${N(HX)} ${N(HY - (nar ? 16 : 26))})"><path class="sao" d="M0 0V${nar ? 16 : 26}"/>${[0, 1, 2, 3, 4].map((i) => `<path class="f${i % 2}" d="M0 ${N(-sl * (.42 - i * .045))}L${N(-sl - .5)} ${N(-sl * (.42 - (i + 1) * .045))}V${N(sl * (.42 - (i + 1) * .045))}L0 ${N(sl * (.42 - i * .045))}Z"/>`).join('')}</g></svg>`;
   ids(S, 'r');
-  const q = (s) => $('.kei svg ' + s), KG = $$('.kg'), FU = $$('.fuki path:not(.sao)'), kz = $('.kz');
+  const q = (s) => $('.kei svg ' + s), KG = $$('.kg').reverse(), FU = $$('.fuki path:not(.sao)'), kz = $('.kz');
   const keika = (t) => { let n = 0; for (let i = floor(t); i >= 0 && KAZE[i] < SEN; i--) n++; return n; };   // 15より弱い分が、いくつ続いているか
   const jotai = () => { const t = floor(D.t + 1e-6); return [keika(t) >= TSUZUKU, FURE[t] < YURE, D.hoso]; };
   /* 山なみ：t 分までの風の折れ線。いまが、いつも同じ横の位置 */
@@ -757,14 +759,14 @@ function ropeway(S){
     const n = keika(t), x0 = NX - (t - floor(t) + n - 1) * MW - MW / 2, g = q('.yg'); g.setAttribute('x', N(max(0, x0))); g.setAttribute('width', N(n ? NX - max(0, x0) : 0));
     let h = n ? `<span class="tuz" style="right:${N(w - NX + 8)}px">弱い風が ${n}分</span>` : '';
     for (let m = i0; m <= t; m++) if ((T0 + m) % 5 === 0){ const x = NX - (t - m) * MW; if (x > 16 && x < NX - (nar ? 12 : 14)) h += `<span class="tk" style="left:${N(x)}px">${jikoku(T0 + m)}</span>`; }
-    const mx = NX - (t - TOMARI) * MW, mi = q('.mine'); mi.setAttribute('transform', `translate(${N(mx)} ${N(y(KAZE[TOMARI]) - 3)})`); const mie = mx > (nar ? 30 : 40); mi.style.display = mie ? '' : 'none'; if (mie) h += `<span class="tm" style="left:${N(mx)}px;top:${N(y(KAZE[TOMARI]) - (nar ? 27 : 34))}px">14:20 停止</span>`; $('.moji').innerHTML = h;
+    const mx = NX - (t - TOMARI) * MW, mi = q('.mine'); mi.setAttribute('transform', `translate(${N(mx)} ${N(y(KAZE[TOMARI]) - 3)})`); const mie = mx > (nar ? 30 : 40) && D.sent !== 'go'; mi.style.display = mie ? '' : 'none'; if (mie) h += `<span class="tm" style="left:${N(mx)}px;top:${N(y(KAZE[TOMARI]) - (nar ? 27 : 34))}px">14:20 停止</span>`; $('.moji').innerHTML = h;
     const v = jun2(KAZE, t); q('.ten0').setAttribute('cy', N(y(v))); kz.style.left = NX + 'px'; kz.style.transform = `translateY(${N(clamp(y(v) - (nar ? 36 : 58), 0, H - (nar ? 74 : 104)))}px)`;
     const s2 = `<b>${v.toFixed(1)}</b><small>m/s</small><span>いま${jikoku(floor(T0 + t + 1e-6))}</span>`, o = kz.firstChild; if (o.dataset.s !== s2){ o.dataset.s = s2; o.innerHTML = s2; }
   }
   /* かごと吹き流し。ゆれの大きさは、上の FURE。p＝ゆれの進み具合 */
   let p = 1.2;
   function yure(){
-    const a = jun2(FURE, D.t), v = jun2(KAZE, D.t), s = clamp(v / 20); KG.forEach((g, i) => { const x = w * ((i ? .7 : .3) + (i ? -1 : 1) * D.iku * .66), th = a * .35 + a * .8 * sin(p * 2.4 + i * 1.9); g.setAttribute('transform', `translate(${N(clamp(x, nar ? 6 : 12, w - (nar ? 6 : 12)))} ${N(ro(x))}) rotate(${N(th)}) scale(${sc})`); });
+    const a = jun2(FURE, D.t), v = jun2(KAZE, D.t), s = clamp(v / 20); KG.forEach((g, i) => { const x = w * ((i ? .7 : .3) + (i ? -1 : 1) * D.iku * .66), th = a * .35 + a * .8 * sin(p * 2.4 + i * 1.9); g.setAttribute('transform', `translate(${N(clamp(x, nar ? 6 : 12, w - (nar ? 6 : 12)))} ${N(ro(x, i))}) rotate(${N(th)}) scale(${N(sc * (i ? .76 : 1) * 100) / 100})`); });
     let X = 0, Y = 0; FU.forEach((f, i) => { const r = -(1 - s) * (62 + i * 7) + sin(p * (3 + s * 6) - i * .9) * (2 + s * 5) * (i + 1) * .5, k = r * PI / 180; f.setAttribute('transform', `translate(${N(X)} ${N(Y)}) rotate(${N(r)})`); X -= sl * cos(k); Y -= sl * sin(k); });
   }
   function paint(){
@@ -787,8 +789,8 @@ function ropeway(S){
   const susumu = (k) => { okuru(k); $('.ato').focus({ preventScroll:true }); topOf(S, k === 'go' ? '.kei' : '.ato'); }, mada = () => VD.toast('決めた後の画面は、段階6で足します');
   S.on('.w5', 'click', () => matsu(5)); S.on('.w1', 'click', () => matsu(1));
   S.on('.hoso', 'click', () => { if (D.hoso) return; D.hoso = true; err(false); paint(); S.say('車内の20人に、放送しました'); });
-  S.on('form', 'submit', (e) => { e.preventDefault(); tome(); if (!S.has('done')) return mada(); if (check()) susumu('go'); });
-  S.on('.mada', 'click', () => { tome(); if (!S.has('done')) return mada(); if (!D.hoso) return err(true, '止めておく前に、車内の20人に放送してください。'); err(false); susumu('stay'); });
+  S.on('form', 'submit', (e) => { e.preventDefault(); tome(); if (!S.has('done')) return mada(); if (check()) susumu('go'); else topOf(S, '.err'); });
+  S.on('.mada', 'click', () => { tome(); if (!S.has('done')) return mada(); if (!D.hoso){ err(true, '止めておく前に、車内の20人に放送してください。'); topOf(S, '.err'); return; } err(false); susumu('stay'); });
   S.on('.back', 'click', () => { if (D.sent === 'go') reset(); else { D.sent = ''; paint(); } $('.w5').focus({ preventScroll:true }); topOf(S, '.kei'); });
   const reset = () => { if (stop) stop(); stop = null; Object.assign(D, { t:HAJIME, hoso:false, sent:'', iku:0 }); err(false); paint(); };
   S.reset = reset; S.play = () => { reset(); matsu(5); }; S.nagi = () => { reset(); D.t = HAJIME + 5; paint(); matsu(10); }; S.check = () => { reset(); check(); }; S.rec = (k) => { reset(); D.t = HAJIME + (k === 'go' ? 15 : 5); D.hoso = true; okuru(k); };
@@ -798,7 +800,7 @@ function ropeway(S){
 const R_NERAI = '[[ロープウェイ]]を止めた[[風の記録]]を、そのまま山なみに見立てます。1分ごとのいちばん強い風が、山の高さです。[[15m/s]]の線より上の峰は赤、下が続いている所は緑の谷。いまの風は、山の右はしに大きな数で書きます。';
 const R_NAKA = [
   ['上', '「[[かすみ岳ロープウェイ　運行盤]]」、見出し「まだ、動かせません。」（決まりがそろうと「もう、動かせます。」）'],
-  ['止まった理由', '「14:20、2号柱で風速21.4m/s。20m/sをこえたので、自動で止まりました。」'],
+  ['止まった理由', '「14:20、2号柱で風速21.4m/s。20m/sをこえたので、自動で止まりました。再開は、15m/sより弱い風が続いてから。」。線のそばにも「15m/s 再開の線」'],
   ['はじめの時刻', '14:26。風は14.2m/s'],
   ['風（m/s、1分ごと）', ['[[13:46から14:15まで、5m/sから14m/sへ少しずつ強く]]', '[[14:16から　13.6・14.8・16.2・17.4・21.4（ここで停止）・19.8・20.6・18.3・17.1・15.6・14.2]]', '[[14:27から　13.1・12.4・13.6・12.0・16.3（突風）・14.1・12.8・11.6・10.9・11.4・10.2・9.8・9.1・9.6・8.7]]']],
   ['乗っている人', '1号車12人、2号車8人'],
@@ -821,8 +823,8 @@ const R_IRO = [
 ];
 const R_E = [
   ['山なみ', '景色の高さは340px（スマホ290px）。1分を24px（スマホ13.5px）、1m/sを8.6px（スマホ7px）で描く。いまの時刻は、いつも画面の77%の所（スマホ66%）'],
-  ['ロープと駅', '左の山ろく駅から、右の山頂駅へ1本。まん中が少したるむ'],
-  ['かご', '2台。まん中から同じだけはなれ、反対に動く。窓に、乗っている人の数だけ頭'],
+  ['ロープと駅', '左の山ろく駅から右の山頂駅へ、手前と奥の2本。奥は28px上（スマホ18px）で、細くうすい'],
+  ['かご', '1号車は手前、2号車は奥のロープ。奥は0.76倍の大きさで、柱の後ろ。まん中から同じだけはなれる。窓に、人の数だけ頭'],
   ['吹き流し', '2号柱の上に、赤と白の5つの筒。強い風で横へのび、弱いとたれる'],
   ['決まりの印', 'まだは赤い輪に横線、そろったら緑の丸にチェック'],
 ];
@@ -831,7 +833,7 @@ const R_UGOKI = [
   ['突風', '15m/s以上の風が来たら、緑の谷が消え、「弱い風が 4分」を0から数え直す'],
   ['かごのゆれ', '風の強さの2乗で決まり、21.4m/sで12度。1分ごとに、前のゆれの半分と、いまの風で決まるゆれの半分を足す'],
   ['吹き流し', 'いまの風で角度が決まる。20m/sで真横。先のほうほど、おくれて大きくゆれる'],
-  ['再開した後', '2台が反対の向きへ、ゆっくり動きだす。約9秒で駅へ'],
+  ['再開した後', '2台が反対の向きへ、約9秒で駅へ。奥の2号車は、柱と1号車の後ろを通ってすれちがう'],
 ];
 const R_SIAGE = [
   ['そろわずに再開を押した時', '「弱い風は、まだ1分です。あと9分続くまで待ってください。かごが、まだ6.4度ゆれています。車内への放送が、まだです。」'],
@@ -843,13 +845,13 @@ const R_SIAGE = [
 IT.ropeway = XS.item({
   cls:'mx-x-data-ropeway', name:'ロープウェイの運行盤：風の記録が山なみになり、もう動かしてよいかが分かる', en:'Wind Hold Board',
   head:['ロープウェイの運行盤', '風で止まった理由を見て、動かすか、止めておくかを決める'],
-  kata:['止まった[[原因]]の記録を、画面でいちばん大きな[[風景]]にする。右はしが、いつも「いま」。', '[[限りの線]]を1本引く。こえた所と、下に[[続いている時間]]を、別の色の面で見せる。', '動かしてよい[[決まり]]を3つまでにして、いまの数とならべる。1つでも欠けたら、進めない。', '「進める」と「[[まだ待つ]]」を、どちらも正しい終わりにする。待つ時は、次に見る時刻を残す。'],
+  kata:['止まった[[原因]]の記録を、画面でいちばん大きな[[風景]]にする。右はしが、いつも「いま」。', '[[限りの線]]を1本引く。こえた所と、下に[[続いている時間]]を、別の色の面で見せる。', '動かしてよい[[決まり]]を3つまでにして、いまの数とならべる。1つでも欠けたら、進めない。', '「[[進めるボタン]]」と「[[進めないボタン]]」を並べ、どちらも正しい終わりにする。進めない時は、次に見る時刻を残す。'],
   tags:['見守り', '運行', '風', '安全の決まり'],
   desc:'風で止まったロープウェイを、もう動かしてよいか決める画面です。山なみは、1分ごとの風の記録。15m/sの線をこえた赤い峰が、止まった理由です。「5分待つ」を押すと、山なみが流れ、弱い風が続いた分だけ緑の谷が広がります。とちゅうの突風で、数え直しになります。決まりが3つそろえば「再開」、そろわなければ「まだ止めておく」。どちらも、用事の終わりです。',
   html:ropHTML, build:ropeway,
   steps:[
     { id:'frame', now:'風の記録を、かごの下の山なみに見立てた。', facts:R_NAKA,
-      ask:R_NERAI + 'その上にロープを1本わたして、かごを2台つるします。景色の下に、待つボタン、動かしてよい[[決まり]]、最後に決めるボタンを、左から順に並べます。まず骨組みだけを作ってください。景色は名前を書いた四角、ほかは線と14pxの文字です。計算は、もう動かします。',
+      ask:R_NERAI + 'その上に、手前と奥の2本のロープをわたし、かごを1台ずつつるします。景色の下に、待つボタン、動かしてよい[[決まり]]、最後に決めるボタンを、左から順に並べます。まず骨組みだけを作ってください。景色は名前を書いた四角、ほかは線と14pxの文字です。計算は、もう動かします。',
       mine:'山なみ＝止まった原因の記録（水位、混みぐあい、温度）。かご＝守りたい物。',
       uses:[['dataviz/choose', '面グラフ', '山なみは、形も目もりも本物の面グラフです。0m/sが、地面の線。', '.kei'],
         ['ux-writing/basics', '大事なことを先に書く', '見出しは「運行状況」でなく、動かせるか、動かせないか。', 'h3']] },
@@ -863,9 +865,9 @@ IT.ropeway = XS.item({
       uses:[['dataviz/dashboard', 'しきい値とアラート', '線をこえた分だけを赤くしました。山の全部を赤くすると、どれだけこえたか分かりません。', '.yr'],
         ['accessibility/check', '色だけで伝えていない', '赤と緑が同じに見えても、線の上か下か、印の形、数で分かります。', '.j1']] },
     { id:'art', now:'四角が、山と、かご2台に。窓には、待っている人の数だけ頭。', facts:R_E,
-      ask:'数の向こうに、[[車内で待っている20人]]がいると感じられる景色にします。風の記録を、白い線でふちどった山なみに描き、線をこえた峰だけを赤くします。ロープに、窓の大きなかごを2台つるし、乗っている人の数だけ頭を描いてください。まん中に鉄の柱を立て、その上に赤と白の吹き流しを付けます。決まりの印は、色だけでなく、横線とチェックの形でも分けます。',
+      ask:'数の向こうに、[[車内で待っている20人]]がいると感じられる景色にします。風の記録を、白い線でふちどった山なみに描き、線をこえた峰だけを赤くします。2本のロープに、窓の大きなかごを1台ずつつるし、乗っている人の数だけ頭を描いてください。まん中に鉄の柱を立て、その上に赤と白の吹き流しを付けます。決まりの印は、色だけでなく、横線とチェックの形でも分けます。',
       mine:'守りたい物を、数字でなく絵で1つずつ。この画面が何のためにあるかを、忘れさせない。',
-      uses:[['motion-signals/meter', '飛行機の姿勢の球：どちらが傾いたのか', '計器の数だけでなく、景色のかたむきで分からせる考えを、かごに使いました。', '.kago']] },
+      uses:[['motion-signals/meter', '飛行機の姿勢の球：どちらが傾いたのか', '借りたのは、数を読まなくても、絵のかたむきで分かる所。ここでは、かごのかたむきが、そのまま「ゆれ」の度数です。', '.kago']] },
     { id:'move', now:'待つと山なみが流れ、谷が広がる。かごのゆれは、おくれて静まる。', facts:R_UGOKI, at:'.kei', show:(S) => S.play(),
       ask:'待つことに意味があると、[[目で分かる]]画面にします。「5分待つ」を押すと、山なみが左へ流れ、右はしに新しい風が足されます。弱い風が続くほど、緑の谷が広がります。強い風が1回でも来たら、谷は消えて、数え直しです。かごは風に押されてゆれ、風が弱まっても、すぐには止まらず、少しずつ小さくなるようにしてください。吹き流しも、いまの風の強さで上げ下げします。',
       mine:'数え直しは、かくさずに見せる。ゆれ＝原因がおさまった後も残る物（熱、列、混みぐあい）。',
@@ -886,7 +888,7 @@ IT.ropeway = XS.item({
   recipe:[['山なみ', '1分24px、1m/sを8.6px。いまは画面の77%'], ['待つ', '1分を0.55秒'], ['かごのゆれ', '前の分の0.5倍＋いまの風で決まるゆれの0.5倍'], ['決まり', '15m/sより弱い風が10分、ゆれ3度より小さい、放送'], ['色', '空 #c9d3d9、山 #2c3e4a、赤 #d23a24、緑 #1c8f63'], ['書体', '数は Saira、ほかは Noto Sans JP']],
   reduce:'山なみは流れず、待った後の形へすぐ替わります。かごと吹き流しは、その時の風のかたむきで止まっています。',
   prompt:`${R_NERAI}風で止まった理由を見て、動かしてよいか、まだ止めておくかを決める、[[ロープウェイの会社（架空）]]の画面です。HTML・CSS・JavaScript だけの1ページで、外部の画像は使いません。
-・組み方：上に、動かせるかを言い切る見出しと、止まった理由。まん中に、画面の幅いっぱいの山なみと、かご2台。下の面に、待つボタン、決まり3つ、決めるボタン。
+・組み方：上に、動かせるかを言い切る見出しと、止まった理由。まん中に、画面の幅いっぱいの山なみと、2本のロープにかごを1台ずつ。下の面に、待つボタン、決まり3つ、決めるボタン。
 ・見せ方：線をこえた峰は赤、弱い風が続く所は緑の谷。いまの風の数は、山の右はしに付ける。
 ・動き：待つと、山なみが左へ流れて新しい風が足される。突風で数え直し。かごのゆれは、おくれて静まる。
 ・終わり方：決まりが欠けたら、足りない物を全部知らせて、動かさない。「まだ止めておく」も、次に見る時刻を残す正しい終わりにする。
