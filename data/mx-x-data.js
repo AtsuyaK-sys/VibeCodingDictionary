@@ -24,6 +24,7 @@ const houseHTML = `
     ${TOU.map((_, i) => `<div class="e e${i}" data-pic="ハウス"></div>`).join('')}
     <svg class="kuki" aria-hidden="true"></svg>
     <svg class="mae1" aria-hidden="true"></svg>
+    <p class="mk">日よけの幕</p>
     <div class="me" aria-hidden="true">${[40, 30, 25, 18, 10, 0].map((t) => `<span class="m${t}" style="--t:${t}">${t}${t === 40 ? '<i>℃</i>' : ''}</span>`).join('')}</div>
     ${TOU.map((_, i) => `<p class="su su${i}"><output class="do"></output><output class="yo"></output></p><p class="sa sa${i}" aria-hidden="true"><output></output></p>`).join('')}
   </div>
@@ -46,6 +47,7 @@ function house(S){
   const X0 = TOU.map((_, i) => ml + hw * i), yr = y(40), ye = y(20), rf = (i, u) => [X0[i] + hw / 2 + u * hw / 2, yr + (ye - yr) * abs(u) ** 2.3];
   const arc = (i, a, b, n = 24) => Array.from({ length:n + 1 }, (_, k) => rf(i, lerp(a, b, k / n)));
   const FU = .62, st = { mado:D.m.map((m) => m / 2) };
+  Object.assign($('.mk').style, { left:N(X0[2]) + 'px', width:N(hw) + 'px', top:N(y(31)) + 'px' });
   $$('.e').forEach((e, i) => { e.style.left = X0[i] + (nar ? 3 : 6) + 'px'; e.style.width = hw - (nar ? 6 : 12) + 'px'; });
   const LV = nar ? 64 : 102;   // いちばん濃い層の厚み。数字がここに入る
   const kuki = $('.kuki'), mae1 = $('.mae1'); [kuki, mae1].forEach((s) => { s.setAttribute('viewBox', `0 0 ${w} ${G}`); s.setAttribute('width', w); s.setAttribute('height', G); });
@@ -62,7 +64,7 @@ function house(S){
   const kabu = `<path class="asi" d="M-13 0V-34M13 0V-34M-13 -14H13"/>${ha(-10, -46, -52, .86)}${ha(10, -46, 52, .86)}${ha(-6, -48, -20, 1)}${ha(8, -48, 22, .96)}${ha(0, -46, 0, .8)}<path class="toi" d="M-27 -52H27L22 -32Q0 -26 -22 -32Z"/><path class="fuchi" d="M-30 -52H30"/>${mi(-39, -30, 1.35)}${mi(41, -26, 1.45)}${mi(-28, -13, 1.05)}${mi(26, -10, .85)}<g class="hana">${[[-15, -58], [17, -61]].map(([a, b]) => `<g transform="translate(${a} ${b})">${[0, 72, 144, 216, 288].map((r) => `<circle cx="0" cy="-4.600" r="3.700" transform="rotate(${r})"/>`).join('')}<circle class="sin" r="2.800"/></g>`).join('')}</g>`;
   const ks = nar ? .4 : 1.02, sun = arc(2, -.93, .93, 30).map(([a, b]) => [a, b + (nar ? 9 : 17)]);
   mae1.innerHTML = `${TOU.map((_, i) => [.27, .73].map((f) => `<g transform="translate(${N(X0[i] + hw * f)} ${G}) scale(${ks})">${kabu}</g>`).join('')).join('')}
-    <path class="maku" d="M${pts(sun)}"/><text class="mk" x="${N(X0[2] + hw / 2)}" y="${N(y(nar ? 29.5 : 30))}">日よけの幕</text>
+    <path class="maku" d="M${pts(sun)}"/>
     ${TOU.map((_, i) => { const r = arc(i, FU, 1, 14), l = arc(i, -1, 0, 24); return `<path class="wa" d="M${P(X0[i], G)}V${N(ye)}L${pts(l)}"/><path class="wa" d="M${pts(r)}V${G}"/><path class="hari" d="M${P(...rf(i, 0))}V${N(y(34.2))}"/><path class="tutu"/><path class="bou"/><path class="futa"/><circle class="jiku" cx="${N(rf(i, 0)[0])}" cy="${N(yr)}" r="${nar ? 2.8 : 5}"/>`; }).join('')}
     ${[1, 2].map((i) => `<path class="tani" d="M${N(X0[i] - (nar ? 4 : 9))} ${N(ye - (nar ? 5 : 10))}L${N(X0[i])} ${N(ye + 3)}L${N(X0[i] + (nar ? 4 : 9))} ${N(ye - (nar ? 5 : 10))}"/>`).join('')}`;
   const SO = $$('.so'), YU = $$('.yu'), FT = $$('.futa'), BO = $$('.bou'), TU = $$('.tutu'), SU = $$('.su'), SA = $$('.sa'), MO = $$('.moto'), OB = $$('.obi output'), FS = $$('fieldset');
@@ -85,7 +87,7 @@ function house(S){
     if (on){ SA[i].firstChild.textContent = `${d > 0 ? '−' : '＋'}${abs(d).toFixed(1)}℃`; SA[i].style.transform = `translate(${N(X0[i])}px, ${N((y(D.t0[i]) + yy) / 2)}px)`; }
     // 天窓から逃げる、あたたかい空気。うすい、ゆらぐ線。温度の差があるほど、長くて濃い
     const f = clamp((t - TOU[i].t[D.m[i]]) / 6) * clamp(st.mado[i] * 2), p = [...YU[i].children]; YU[i].style.opacity = f > .02 ? 1 : 0;
-    if (f > .02) p.forEach((q, k) => { const [cx, cy] = rf(i, .12), sc = nar ? .5 : 1, c = (clock * .4 + k * 3 / 7) % 1, l = (30 + 34 * f) * sc, x = cx + (k * 13 + c * 26) * sc, h = cy + (16 - c * 74) * sc; q.setAttribute('d', 'M' + pts(Array.from({ length:13 }, (_, j) => { const v = j / 12; return [x + sin(v * 7 - clock * 3 + k * 1.7) * (3 + 5 * v) * sc, h - v * l]; }))); q.style.opacity = clamp(f * 2.2) * sin(PI * c) * .75; });
+    if (f > .02) p.forEach((q, k) => { const [cx, cy] = rf(i, .12), sc = nar ? .5 : 1, c = (clock * .4 + k * 3 / 7) % 1, l = (30 + 34 * f) * (nar ? .34 : 1), x = cx + (k * 13 + c * 26) * sc, h = cy + (nar ? 7 - c * 20 : 16 - c * 74); q.setAttribute('d', 'M' + pts(Array.from({ length:13 }, (_, j) => { const v = j / 12; return [x + sin(v * 7 - clock * 3 + k * 1.7) * (3 + 5 * v) * sc, h - v * l]; }))); q.style.opacity = clamp(f * 2.2) * sin(PI * c) * .75; });
   }
   const names = (L) => L.map((i) => i + 1 + '号棟').join('と'), who = (j) => D.t.map((t, i) => i).filter((i) => jotai(D.t[i]) === j);
   const run = () => D.end > D.ck, ugoki = () => run() ? D.t.map((t, i) => i).filter((i) => abs(D.t[i] - TOU[i].t[D.m[i]]) > 1) : [];   // まだ大きく動いている棟
@@ -632,7 +634,7 @@ IT.anketo = XS.item({
       uses:[['dataviz/choose', '結論タイトル', 'グラフの題名を「結果」にせず、言いたい結論の文にしました。それを操作にまで広げています。', '.bun'],
         ['ui-components/input', 'セレクト（プルダウン）', '下線の言葉は、本物の選択欄を重ねた物。キーでも、スマホの選ぶ画面でも使えます。', '.w']] },
     { id:'type', now:'文が画面の主役。ほかの文字は、その半分より小さく。', facts:A_MOJI,
-      ask:'先生が、[[だよりの見出し]]を書いているような画面にします。1文だけを、とても大きな太い字で置き、ほかの文字はずっと小さくします。替えられる言葉には、太い下線と小さな▼を付け、押せると分かるようにしてください。書体は、子どもの配布物でも読みまちがえにくい BIZ UDPGothic の1つだけ。強さの差は、大きさと太さだけで付けます。',
+      ask:'先生が、[[だよりの見出し]]を書いているような画面にします。1文だけを、とても大きな太い字で置き、ほかの文字はずっと小さくします。替えられる言葉には、太い下線と小さな▼を付け、押せると分かるようにしてください。書体は、子どもの配布物でも読みまちがえにくい BIZ UDPGothic の1つだけ。',
       mine:'大きい字＝読む人に残したい1文。スマホでは、言葉のまとまりごとに行を分ける。',
       uses:[['color-typography/jpfont', 'BIZ UDPGothic', '形の似た字を見分けやすい書体です。題名から数まで、1つで通しました。', '.bun']] },
     { id:'color', now:'学年の3色と、赤ペン。色ごとに、役目は1つだけ。', facts:A_IRO,
@@ -744,7 +746,7 @@ function ropeway(S){
     <path class="hasi" d="M${N(HX - 5)} ${N(HY)}L${N(HX - (nar ? 13 : 24))} ${H}M${N(HX + 5)} ${N(HY)}L${N(HX + (nar ? 13 : 24))} ${H}${[.2, .4, .6].map((k) => { const a = lerp(HY, H, k), b = lerp(HY, H, k + .2), p = lerp(5, nar ? 13 : 24, k), q = lerp(5, nar ? 13 : 24, k + .2); return `M${N(HX - p)} ${N(a)}L${N(HX + q)} ${N(b)}M${N(HX + p)} ${N(a)}L${N(HX - q)} ${N(b)}`; }).join('')}M${N(HX - (nar ? 8 : 14))} ${N(ro(HX, 1))}H${N(HX + (nar ? 8 : 14))}M${N(HX - (nar ? 12 : 20))} ${N(ro(HX))}H${N(HX + (nar ? 12 : 20))}"/>
     <path class="rope" d="${rop[0]}"/><path class="eki0" d="M0 ${N(ro(0, 1) - (nar ? 7 : 10))}H${nar ? 16 : 34}V${N(ro(0) + (nar ? 34 : 54))}H0ZM${w} ${N(ro(w, 1) - (nar ? 7 : 10))}H${w - (nar ? 16 : 34)}V${N(ro(w) + (nar ? 34 : 54))}H${w}Z"/>
     <g clip-path="url(#yama)"><rect class="yb" width="${w}" height="${H}"/><rect class="yg" y="0" height="${H}"/><rect class="yr" width="${w}" height="${N(y(SEN))}"/></g><path class="yline" d=""/>
-    <path class="sen15" d="M0 ${N(y(SEN))}H${N(NX)}"/><text class="st" x="${nar ? 4 : 8}" y="${N(y(SEN) - 6)}">15m/s 再開の線</text><path class="mine" d="M0 0V-${nar ? 8 : 12}"/>
+    <path class="sen15" d="M0 ${N(y(SEN))}H${N(NX)}"/><text class="st" x="${nar ? 4 : 8}" y="${N(y(SEN) - 6)}">15m/s${nar ? '' : ' 再開の線'}</text><path class="mine" d="M0 0V-${nar ? 8 : 12}"/>
     <circle class="ten0" cx="${N(NX)}" r="${nar ? 4 : 6}"/>
     <g class="kago mae2"><g class="kg">${kago(HITO2[0], 0)}</g></g>
     <g class="fuki" transform="translate(${N(HX)} ${N(HY - (nar ? 16 : 26))})"><path class="sao" d="M0 0V${nar ? 16 : 26}"/>${[0, 1, 2, 3, 4].map((i) => `<path class="f${i % 2}" d="M0 ${N(-sl * (.42 - i * .045))}L${N(-sl - .5)} ${N(-sl * (.42 - (i + 1) * .045))}V${N(sl * (.42 - (i + 1) * .045))}L0 ${N(sl * (.42 - i * .045))}Z"/>`).join('')}</g></svg>`;
@@ -800,7 +802,7 @@ function ropeway(S){
 const R_NERAI = '[[ロープウェイ]]を止めた[[風の記録]]を、そのまま山なみに見立てます。1分ごとのいちばん強い風が、山の高さです。[[15m/s]]の線より上の峰は赤、下が続いている所は緑の谷。いまの風は、山の右はしに大きな数で書きます。';
 const R_NAKA = [
   ['上', '「[[かすみ岳ロープウェイ　運行盤]]」、見出し「まだ、動かせません。」（決まりがそろうと「もう、動かせます。」）'],
-  ['止まった理由', '「14:20、2号柱で風速21.4m/s。20m/sをこえたので、自動で止まりました。再開は、15m/sより弱い風が続いてから。」。線のそばにも「15m/s 再開の線」'],
+  ['止まった理由', '「14:20、2号柱で風速21.4m/s。20m/sをこえたので、自動で止まりました。再開は、15m/sより弱い風が続いてから。」。線のそばにも「15m/s 再開の線」（スマホは15m/s）'],
   ['はじめの時刻', '14:26。風は14.2m/s'],
   ['風（m/s、1分ごと）', ['[[13:46から14:15まで、5m/sから14m/sへ少しずつ強く]]', '[[14:16から　13.6・14.8・16.2・17.4・21.4（ここで停止）・19.8・20.6・18.3・17.1・15.6・14.2]]', '[[14:27から　13.1・12.4・13.6・12.0・16.3（突風）・14.1・12.8・11.6・10.9・11.4・10.2・9.8・9.1・9.6・8.7]]']],
   ['乗っている人', '1号車12人、2号車8人'],
