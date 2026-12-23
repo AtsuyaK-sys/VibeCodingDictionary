@@ -1,5 +1,5 @@
 /* ---------- 赤が消える海 ---------- もぐると、赤いエビが黒くなる。底で灯りをつけると、まわりは赤い生き物だらけ */
-IT.umi = { name:'もぐるほど、赤が消える。灯りをつけたら、海の底は赤だらけだった', en:'Where Red Disappears', h:540, wide:true, tags:['海', '深さ', '色の変化', '灯り'],
+IT.umi = { name:'もぐるほど、赤が消える。灯りをつけたら、深い海は赤だらけだった', en:'Where Red Disappears', h:540, wide:true, tags:['海', '深さ', '色の変化', '灯り'],
   init:(el) => story(el, 'umi', { end:14, poster:14, names:[[0, '海の上。赤いエビ'], [2.4, '30メートル。赤が弱くなる'], [4.6, '100メートル。黒いエビ'], [7.8, '500メートル。何も見えない'], [9.6, '灯りをつける。赤い生き物が見える']] }, `
     <h3 class="mx-u-story-sr">赤いエビと、海の底まで</h3>
     <div class="ln"><p>赤いエビが、もぐる。</p><p>赤い色から、先に消える。</p><p>黒いエビになった。</p><p>もう、だれにも見つからない。</p><p>灯りを、つけるまでは。</p></div>
@@ -43,8 +43,8 @@ IT.umi = { name:'もぐるほど、赤が消える。灯りをつけたら、海
       const sa = sm(20, 160, d); if (sa > 0){ g.fillStyle = '#cfe4ee'; for (const [x, y, r, v] of SN){ const yy = mod(y * h - d * sc * (.12 + r * .14) + t * 4 * v, h); g.globalAlpha = sa * (.12 + .3 * v) * (1 - .5 * sm(230, 500, d)); g.fillRect(x * w + 4 * sin(t * .5 + v * 9), yy, r, r); } g.globalAlpha = 1; }
       /* 綱：10メートルごとに結び目 */
       const rc = mix([[0, [255, 246, 214]], [100, [150, 190, 210]], [500, [70, 96, 118]]], d); g.strokeStyle = rc; g.lineWidth = 2.5; g.beginPath(); g.moveTo(RX, max(0, sy)); g.lineTo(RX, LY - 24); g.stroke(); g.fillStyle = rc; for (let m = ceil((d - LY / sc) / 10) * 10; m <= d; m += 10){ if (m < 0) continue; const y = LY - 24 - (d - m) * sc; if (y > max(0, sy) && y < LY - 30) g.fillRect(RX - 5, y - 2, 10, 4); }
-      /* 黒くなった生き物たち（底に着くまでは、まん中のエビだけ） */
-      const oth = sm(330, 500, d); for (let i = WHO.length - 1; i > 0; i--) if (oth > 0){ g.globalAlpha = oth; put(g, i, 1, t, (1 - oth) * 90); } g.globalAlpha = 1;
+      /* まわりの生き物は、灯りをつけるまで描かない。見えるのは、まん中のエビの影だけ */
+      
       if (bk < 1) put(g, 0, 0, t, 0); if (bk > 0){ g.globalAlpha = bk; put(g, 0, 1, t, 0); g.globalAlpha = 1; }
       /* 灯り：届く範囲だけ、赤い絵を見せる */
       if (on > 0){ const R = (nar ? 380 : 620) * on, fl = 1 - .02 * sin(t * 2.1); tg.globalCompositeOperation = 'source-over'; tg.clearRect(0, 0, w, h); tg.fillStyle = '#0b3a4d'; tg.fillRect(0, 0, w, h); const gl = tg.createRadialGradient(RX, LY, 0, RX, LY, R * .75); gl.addColorStop(0, 'rgba(255,240,196,.95)'); gl.addColorStop(.09, 'rgba(255,226,160,.5)'); gl.addColorStop(.4, 'rgba(96,170,170,.3)'); gl.addColorStop(1, 'rgba(11,58,77,0)'); tg.fillStyle = gl; tg.fillRect(0, 0, w, h); for (let i = WHO.length - 1; i >= 0; i--) put(tg, i, 0, t, 0); tg.fillStyle = '#ffeec4'; for (const [x, y, r, v] of SN) tg.fillRect(x * w + 4 * sin(t * .5 + v * 9), mod(y * h - 500 * sc * (.12 + r * .14) + t * 4 * v, h), r * 1.2, r * 1.2);
