@@ -286,14 +286,14 @@ requestAnimationFrame(function frame(t){
 const KEY = 'ABCDEFGH';
 const two = (f) => [6, 20].flatMap((z) => f(z));
 const BUHIN = [
-  { n:'左の側板', d:[-13, 0, 0], b:[[0, 0, 0, 2, 88, 25]], yaw:32, t:'穴のある面を内側に向けて、床に立てる。', s:'左の側板は、穴のある面が右を向く板です。' },
-  { n:'底板', d:[13, 0, 0], b:[[2, 4, 1, 58, 6, 25]], yaw:32, t:'左の側板の下に、右から差しこむ。', s:'底板は、端の木口に、ねじの穴が2つずつある板です。' },
-  { n:'右の側板', d:[24, 0, 0], b:[[58, 0, 0, 60, 88, 25]], yaw:-32, t:'底板の右はしに、右から当てる。', s:'右の側板は、穴のある面が左を向く板です。' },
-  { n:'天板', d:[0, 15, 0], b:[[0, 88, 0, 60, 90, 25]], yaw:32, t:'2枚の側板の上に、のせる。', s:'天板は、いちばん長くて、上の面に穴が4つある板です。' },
+  { n:'左の側板', d:[-13, 0, 0], b:[[0, 0, 0, 2, 88, 25]], yaw:46, t:'穴と、たての溝のある面を内側に向けて、床に立てる。', s:'左の側板は、穴と溝のある面が右を向く板です。' },
+  { n:'底板', d:[13, 0, 0], b:[[2, 4, 1, 58, 6, 25]], yaw:46, t:'左の側板の下に、右から差しこむ。', s:'底板は、端の木口に、ねじの穴が2つずつある板です。' },
+  { n:'右の側板', d:[24, 0, 0], b:[[58, 0, 0, 60, 88, 25]], yaw:-32, t:'底板の右はしに、右から当てる。', s:'右の側板は、穴と溝のある面が左を向く板です。' },
+  { n:'背板', d:[0, 22, 0], b:[[2, 6, 1, 58, 88, 2.4]], yaw:46, t:'両はしを側板の溝に合わせ、上から底板まで差しこむ。', s:'背板は、いちばん大きくて、うすい板です。' },
+  { n:'天板', d:[0, 15, 0], b:[[0, 88, 0, 60, 90, 25]], yaw:32, t:'側板と背板の上に、のせる。', s:'天板は、いちばん長くて、上の面に穴が4つある板です。' },
   { n:'ねじ', d:[1, 1, 0], b:two((z) => [[-.8, 4.4, z - .6, 0, 5.6, z + .6], [60, 4.4, z - .6, 60.8, 5.6, z + .6], [.4, 90, z - .6, 1.6, 90.8, z + .6], [58.4, 90, z - .6, 59.6, 90.8, z + .6]]), e:(b) => b[1] > 80 ? [0, 9, 0] : b[0] < 0 ? [-9, 0, 0] : [9, 0, 0], yaw:-38, t:'横から4本、上から4本。全部を軽くしめてから、順に本じめする。', s:'ねじは、頭に溝のある、金物の8本です。' },
-  { n:'背板', d:[0, 0, -24], b:[[2, 6, 0, 58, 88, .8]], yaw:208, t:'うしろへ回り、側板の間に、はめこむ。', s:'背板は、いちばん大きくて、うすい板です。' },
   { n:'棚受け', d:[1, 0, 0], b:two((z) => [31, 59].flatMap((y) => [[2, y, z - .7, 4, y + 1, z + .7], [56, y, z - .7, 58, y + 1, z + .7]])), e:(b) => b[0] < 30 ? [10, 0, 0] : [-10, 0, 0], yaw:26, t:'内側の穴に、同じ高さで4個ずつ差す。', s:'棚受けは、溝のない、短い8個です。' },
-  { n:'棚板', d:[0, 0, 27], b:[[2.3, 32, 1.2, 57.7, 34, 25], [2.3, 60, 1.2, 57.7, 62, 25]], yaw:26, t:'棚受けの上に、手前からすべらせて入れる。', s:'棚板は、穴のない、2枚組の板です。' },
+  { n:'棚板', d:[0, 0, 27], b:[[2.3, 32, 2.6, 57.7, 34, 25], [2.3, 60, 2.6, 57.7, 62, 25]], yaw:26, t:'棚受けの上に、手前からすべらせて入れる。', s:'棚板は、穴のない、2枚組の板です。' },
 ];
 const HON = [[6, 3, 27, 14], [6, 9.4, 21, 15], [6, 13, 24, 16], [6, 16, 18, 12], [6, 47, 20, 15], [6, 51.5, 25, 17], [34, 30, 19, 14], [34, 33.6, 22, 16], [34, 38, 17, 13], [34, 41.4, 21, 15], [62, 3, 21, 15], [62, 7.6, 18, 14], [62, 11, 23, 17], [62, 15, 20, 15], [62, 18.4, 16, 12]].map(([y, x, h, d], i) => [x, y, 24 - d, x + [6, 3.2, 2.6, 4, 4, 5, 3.2, 4, 3, 5, 4.2, 3, 3.6, 3, 4.6][i], y + h, 24]);   // 棚の高さ、左のはし、本の高さ、奥行
 const MONO = [['名称', '三段の本棚'], ['寸法', '幅60　奥行25　高さ90cm'], ['道具', 'プラスのねじ回し']];
@@ -325,10 +325,12 @@ function faces(b, cam){
   return [q([x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]), q([x, y0, z0], [x, y1, z0], [x, y1, z1], [x, y0, z1]), q([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z])];
 }
 // 板に開いた穴（見える面の上だけに、小さな輪で描く）：[部品, 面の軸, 面の向き, 点…]
-const ANA = { 0:[0, 1, two((z) => [31.5, 59.5].map((y) => [2, y, z]))], 2:[0, -1, two((z) => [31.5, 59.5].map((y) => [58, y, z]))], 1:[0, 1, two((z) => [[58, 5, z]])], 3:[1, 1, two((z) => [[1, 90, z], [59, 90, z]])] };
+const ANA = { 0:[0, 1, two((z) => [31.5, 59.5].map((y) => [2, y, z]))], 2:[0, -1, two((z) => [31.5, 59.5].map((y) => [58, y, z]))], 1:[0, 1, two((z) => [[58, 5, z]])], 4:[1, 1, two((z) => [[1, 90, z], [59, 90, z]])] };
+// 側板の内側の、背板を差しこむ溝：[面の向き, 面の x, 溝の底の x]。上のはしは開いている
+const MIZO = { 0:[1, 2, 1.2], 2:[-1, 58, 58.8] };
 // ねじと棚受けは、箱でなく、頭と軸で描く。軸は、板に入った分だけ短くなる
 function tubu(b, cam, cls, k, o){
-  const ax = k === 4 && b[1] - o[1] > 80 ? 1 : 0, sg = k === 4 ? (ax ? 1 : b[0] - o[0] < 30 ? -1 : 1) : (b[0] - o[0] < 30 ? 1 : -1), m = [0, 1, 2].map((i) => (b[i] + b[i + 3]) / 2), far = max(...o.map(abs)), at = (t) => { const q = [...m]; q[ax] += t; return cam.p(...q); };
+  const ax = k === 5 && b[1] - o[1] > 80 ? 1 : 0, sg = k === 5 ? (ax ? 1 : b[0] - o[0] < 30 ? -1 : 1) : (b[0] - o[0] < 30 ? 1 : -1), m = [0, 1, 2].map((i) => (b[i] + b[i + 3]) / 2), far = max(...o.map(abs)), at = (t) => { const q = [...m]; q[ax] += t; return cam.p(...q); };
   if (k === 6){ const L = min(1.6, far), d = `M${P(...at(sg * 1))}L${P(...at(-sg * (1 + L)))}`; return `<g class="${cls} pin"><path class="so" d="${d}"/><path class="na0" d="${d}"/></g>`; }
   const L = min(4.4, far), [hx, hy] = at(-sg * .3), n = [0, 0, 0], u = [0, 0, 0]; n[ax ? 0 : 1] = .62; u[2] = .62; const c = (q, s) => { const e = [...m]; e[ax] -= sg * .3; return P(...cam.p(e[0] + q[0] * s, e[1] + q[1] * s, e[2] + q[2] * s)); }, ring = Array.from({ length:17 }, (_, i) => { const a = i / 8 * PI, e = [...m]; e[ax] -= sg * .3; e[ax ? 0 : 1] += cos(a) * 1.05; e[2] += sin(a) * 1.05; return P(...cam.p(...e)); }).join('L');
   const [ex, ey] = at(-sg * L), dx = ex - hx, dy = ey - hy, l = sqrt(dx * dx + dy * dy) || 1, wx = -dy / l * .42, wy = dx / l * .42; let yama = ''; for (let t = 1; t < L; t += .7){ const x = hx + dx * t / L, y = hy + dy * t / L; yama += `M${P(x - wx * 1.5, y - wy * 1.5)}L${P(x + wx * 1.5, y + wy * 1.5)}`; }
@@ -338,26 +340,28 @@ function tubu(b, cam, cls, k, o){
 function box(b, cam, cls, k, i, o){
   let s = `<g class="${cls}">` + faces(b, cam).map((d, j) => `<path class="m${j}" d="${d}"/>`).join('');
   const h = ANA[k]; if (h && cam.v[h[0]] * h[1] > 0) s += h[2].map((p) => { const [x, y] = cam.p(p[0] + o[0], p[1] + o[1], p[2] + o[2]); return `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r=".55"/>`; }).join('');
-  if (k === 4 || k === 6) return tubu(b, cam, cls, k, o);
+  if (MIZO[k]){ const [m, x, y] = MIZO[k], q = (...L) => '<path class="mizo" d="M' + L.map((p) => P(...cam.p(p[0] + o[0], p[1] + o[1], p[2] + o[2]))).join('L') + 'Z"/>'; if (cam.v[0] * m > 0) s += q([x, 6, 1], [x, 88, 1], [x, 88, 2.4], [x, 6, 2.4]); s += q([x, 88, 1], [y, 88, 1], [y, 88, 2.4], [x, 88, 2.4]); }
+  if (k === 5 || k === 6) return tubu(b, cam, cls, k, o);
   return s + '</g>';
 }
 
 function tana(S){
   font('IBM+Plex+Sans+JP:wght@300;400;600');
-  const { $, $$, w, nar, data } = S, D = Object.assign(data, { k:data.k || 0, yaw:data.yaw ?? 32 }); ids(S, 't');
-  const e = $('.e'), H = nar ? 330 : 470, ew = nar ? w : e.clientWidth || w - 380, sl = $('.mawasu input'); e.style.height = H + 'px';
+  const { $, $$, w, nar, data } = S, D = Object.assign(data, { k:data.k || 0, yaw:data.yaw ?? 46 }); ids(S, 't');
+  const e = $('.e'), obi = parseFloat(getComputedStyle(S.root).getPropertyValue('--xs-top')) || 0, H = nar ? clamp(innerHeight - obi - 318, 230, 330) : clamp(innerHeight - obi - 128, 340, 470), ew = nar ? w : e.clientWidth || w - 380, sl = $('.mawasu input'); e.style.height = H + 'px';
   const off = (k, b) => BUHIN[k].e ? BUHIN[k].e(b) : BUHIN[k].d, st = { yaw:D.yaw, go:1, k:D.k, fr:null }; let stop = null, hit = 0;
-  const place = (now) => BUHIN.flatMap((p, k) => p.b.map((b, i) => { const n = p.b.length, m = k < now ? 0 : k > now ? 1 : 1 - now.go(i, n), o = off(k, b).map((q) => q * m); return { k, i, m, o, h:b, b:[b[0] + o[0], b[1] + o[1], b[2] + o[2], b[3] + o[0], b[4] + o[1], b[5] + o[2]] }; })).concat(+now === 8 ? HON.map((b, i) => { const m = 1 - (now.bk ? now.bk(i) : 1); return { k:8, i, m, o:[0, 0, 0], h:b, b:[b[0], b[1], b[2] + m * 26, b[3], b[4], b[5] + m * 26] }; }) : []);
+  const place = (now) => { const mm = (k, i, n) => k < now ? 0 : k > now ? 1 : 1 - now.go(i, n), ue = max(15, 28 * mm(3, 0, 1)), up = ue * mm(4, 0, 1);   // 天板は、背板の上のはしより上に。上のねじは、その天板のすぐ上に
+    return BUHIN.flatMap((p, k) => p.b.map((b, i) => { const n = p.b.length, m = mm(k, i, n), o = (k === 4 ? [0, ue, 0] : k === 5 && b[1] > 80 ? [0, 9 + up, 0] : off(k, b)).map((q) => q * m); return { k, i, m, o, h:b, b:[b[0] + o[0], b[1] + o[1], b[2] + o[2], b[3] + o[0], b[4] + o[1], b[5] + o[2]] }; })).concat(+now === 8 ? HON.map((b, i) => { const m = 1 - (now.bk ? now.bk(i) : 1); return { k:8, i, m, o:[0, 0, 0], h:b, b:[b[0], b[1], b[2] + m * 26, b[3], b[4], b[5] + m * 26] }; }) : []); };
   // 全部が入る大きさと、まん中。組み上がるほど、図は大きくなる
   function frame(L, cam){ let a = 1e9, b = 1e9, c = -1e9, d = -1e9; L.forEach((q) => { for (let i = 0; i < 8; i++){ const [x, y] = cam.p(q.b[i & 1 ? 3 : 0], q.b[i & 2 ? 4 : 1], q.b[i & 4 ? 5 : 2]); a = min(a, x); b = min(b, y); c = max(c, x); d = max(d, y); } }); const s = min((ew - (nar ? 58 : 110)) / (c - a), (H - (nar ? 26 : 50)) / (d - b), nar ? 3 : 4.9); return [(a + c) / 2, (b + d) / 2, s]; }
   const state = (k, go, bk) => ({ L:place(Object.assign(Object(k), { go, bk })), k });
   function draw(L, k, cam, fr, busy){
     const [cx, cy, s] = fr, T = order(L, cam.v), cls = (q) => q.k === 8 ? 'hon' : q.k < k ? 'zumi' : q.k === k ? (busy ? 'ima busy' : 'ima') : 'ato'; let g = '', nm = '';
     // これから入れる部品：はまる所まで、点線の道
-    if (k < 8){ const g0 = L.filter((q) => q.k === k && q.m > .02); g += '<g class="miti">' + g0.map((q) => { const h = q.h, u = q.o, ax = u[0] ? 0 : u[1] ? 1 : 2, pts = g0.length > 2 ? [[(h[0] + h[3]) / 2, (h[1] + h[4]) / 2, (h[2] + h[5]) / 2]] : ax === 0 ? [[u[0] > 0 ? h[0] : h[3], h[4], h[5]], [u[0] > 0 ? h[0] : h[3], h[1], h[5]], [u[0] > 0 ? h[0] : h[3], h[4], h[2]]] : ax === 1 ? [[h[0], h[1], h[5]], [h[3], h[1], h[5]], [h[3], h[1], h[2]]] : [[h[0], h[1], u[2] > 0 ? h[2] : h[5]], [h[3], h[1], u[2] > 0 ? h[2] : h[5]], [h[3], h[4], u[2] > 0 ? h[2] : h[5]]]; return pts.map((p) => `<path d="M${P(...cam.p(...p))}L${P(...cam.p(p[0] + u[0], p[1] + u[1], p[2] + u[2]))}"/>`).join(''); }).join('') + '</g>'; }
+    if (k < 8){ const g0 = L.filter((q) => q.k === k && q.m > .02); g += '<g class="miti">' + g0.map((q) => { const h = q.h, u = q.o, ax = u[0] ? 0 : u[1] ? 1 : 2, pts = q.k === 3 ? [[h[0], h[1], h[5]], [30, h[1], h[5]]] : g0.length > 2 ? [[(h[0] + h[3]) / 2, (h[1] + h[4]) / 2, (h[2] + h[5]) / 2]] : ax === 0 ? [[u[0] > 0 ? h[0] : h[3], h[4], h[5]], [u[0] > 0 ? h[0] : h[3], h[1], h[5]], [u[0] > 0 ? h[0] : h[3], h[4], h[2]]] : ax === 1 ? [[h[0], h[1], h[5]], [h[3], h[1], h[5]], [h[3], h[1], h[2]]] : [[h[0], h[1], u[2] > 0 ? h[2] : h[5]], [h[3], h[1], u[2] > 0 ? h[2] : h[5]], [h[3], h[4], u[2] > 0 ? h[2] : h[5]]]; return pts.map((p) => `<path d="M${P(...cam.p(...p))}L${P(...cam.p(p[0] + u[0], p[1] + u[1], p[2] + u[2]))}"/>`).join(''); }).join('') + '</g>'; }
     const pale = T.filter((q) => q.k > k), now = T.filter((q) => q.k <= k && !(q.k === 8 && q.m > .97)); g = pale.map((q) => box(q.b, cam, 'ato', q.k, q.i, q.o)).join('') + now.map((q) => box(q.b, cam, cls(q), q.k, q.i, q.o)).join('') + g;
     // 名札：まだ入れていない部品だけ
-    BUHIN.forEach((p, j) => { if (j < k || busy && j === k) return; const q = L.find((x) => x.k === j), b = q.b, far = { 0:[b[0], b[4], b[5]], 1:[b[3], b[1], b[5]], 2:[b[3], b[4], b[2]], 3:[(b[0] + b[3]) / 2, b[4], b[2]], 4:[b[0], b[1], b[5]], 5:[b[3], b[4], b[2]], 6:[b[3], b[1], b[5]], 7:[b[0], b[4], b[5]] }[j], [x, y] = cam.p(...far), sg = x > cx ? 1 : -1, X = ew / 2 + (x - cx) * s + sg * (nar ? 11 : 17), Y = H / 2 + (y - cy) * s - (nar ? 7 : 11); nm += `<g class="na ${j === k ? 'on' : ''}"><circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${nar ? 8.5 : 12}"/><text x="${X.toFixed(1)}" y="${(Y + (nar ? 4 : 5)).toFixed(1)}">${KEY[j]}</text></g>`; });
+    BUHIN.forEach((p, j) => { if (j < k || busy && j === k) return; const q = L.find((x) => x.k === j), b = q.b, far = { 0:[b[0], b[4], b[5]], 1:[b[3], b[1], b[5]], 2:[b[3], b[4], b[2]], 3:[b[3], b[4], b[2]], 4:[(b[0] + b[3]) / 2, b[4], b[2]], 5:[b[0], b[1], b[5]], 6:[b[3], b[1], b[5]], 7:[b[0], b[4], b[5]] }[j], [x, y] = cam.p(...far), sg = x > cx ? 1 : -1, X = ew / 2 + (x - cx) * s + sg * (nar ? 11 : 17), Y = H / 2 + (y - cy) * s - (nar ? 7 : 11); nm += `<g class="na ${j === k ? 'on' : ''}"><circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${nar ? 8.5 : 12}"/><text x="${X.toFixed(1)}" y="${(Y + (nar ? 4 : 5)).toFixed(1)}">${KEY[j]}</text></g>`; });
     const [fx, fy] = cam.p(30, 0, 12.5); g = `<ellipse class="yuka" cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" rx="46" ry="15"/>` + g;
     e.innerHTML = `<svg viewBox="0 0 ${ew} ${H}" width="${ew}" height="${H}" role="img" aria-label="${k < 8 ? `本棚の分解図。${k}つ目まで組んである。次に入れるのは、${BUHIN[k].n}` : '組み上がった、三段の本棚の図'}"><g transform="translate(${(ew / 2 - cx * s).toFixed(2)} ${(H / 2 - cy * s).toFixed(2)}) scale(${s.toFixed(4)})">${g}</g>${nm}</svg>`;
   }
@@ -381,14 +385,14 @@ function tana(S){
   function mieru(){ const c = (parseFloat(getComputedStyle(S.root).getPropertyValue('--xs-top')) || 0) + 6, top = (q) => q.getBoundingClientRect().top - c, a = min(0, top($('.ima'))), b = D.k > 7 ? 0 : $$('.hyou button')[D.k].getBoundingClientRect().bottom + 10 - innerHeight - a, d = a + (b > 0 ? min(b, max(0, top(e) - a)) : 0); if (abs(d) > 4) scrollBy({ top:d, behavior:S.still ? 'auto' : 'smooth' }); }
   const er = $('.err'), note = (t) => { er.hidden = !t; er.textContent = t; };
   function paint(){
-    const k = D.k; $('.no output').textContent = min(k + 1, 8); $('.bun output').innerHTML = k < 8 ? `<b>${KEY[k]}　${BUHIN[k].n}</b>${BUHIN[k].t}` : '<b>できあがり</b>余った部品はありません。水平な所に置いて使います。';
+    const k = D.k; $('.no output').textContent = min(k + 1, 8); $('.bun output').innerHTML = k < 8 ? `<b>${KEY[k]}　${BUHIN[k].n}</b>${BUHIN[k].t}` : '<b>できあがり</b>余った部品はありません。最後に、市販の金具で壁に固定し、倒れないようにします。';
     S.root.classList.toggle('owari', k > 7);
     $$('.hyou button').forEach((b, i) => { const n = BUHIN[i].b.length, left = i < k ? 0 : n; b.querySelector('output').textContent = left ? `残り ${left}` : '済み'; b.classList.toggle('sumi', !left); b.classList.toggle('tsugi', i === k); b.setAttribute('aria-label', `${KEY[i]} ${BUHIN[i].n}、${left ? `残り${left}` : '済み'}`); b.disabled = !left; });
     $('.modosu').disabled = !k; sl.value = round(st.yaw);
   }
   // 部品表の小さな絵。同じ箱を、同じ向きで描く
-  $$('.z').forEach((z, k) => { const cam = camera(k === 2 ? -40 : 40), tiny = k === 4 || k === 6, L = (tiny ? [k === 4 ? BUHIN[4].b[0] : BUHIN[6].b[1]] : BUHIN[k].b).map((b, i) => ({ b, k, i, o:tiny ? [0, 0, 6] : [0, 0, 0] })); let a = 1e9, b = 1e9, c = -1e9, d = -1e9; L.forEach((q) => { for (let i = 0; i < 8; i++){ const [x, y] = cam.p(q.b[i & 1 ? 3 : 0], q.b[i & 2 ? 4 : 1], q.b[i & 4 ? 5 : 2]); a = min(a, x); b = min(b, y); c = max(c, x); d = max(d, y); } });
-    if (tiny){ const x = (a + c) / 2, y = (b + d) / 2, g = k === 4 ? 1.5 : 0; a = x - 3.6 + g; c = x + 3.6 + g; b = y - 3.6 + g * .3; d = y + 3.6 + g * .3; }
+  $$('.z').forEach((z, k) => { const cam = camera(k === 2 ? -40 : 40), tiny = k === 5 || k === 6, L = (tiny ? [k === 5 ? BUHIN[5].b[0] : BUHIN[6].b[1]] : BUHIN[k].b).map((b, i) => ({ b, k, i, o:tiny ? [0, 0, 6] : [0, 0, 0] })); let a = 1e9, b = 1e9, c = -1e9, d = -1e9; L.forEach((q) => { for (let i = 0; i < 8; i++){ const [x, y] = cam.p(q.b[i & 1 ? 3 : 0], q.b[i & 2 ? 4 : 1], q.b[i & 4 ? 5 : 2]); a = min(a, x); b = min(b, y); c = max(c, x); d = max(d, y); } });
+    if (tiny){ const x = (a + c) / 2, y = (b + d) / 2, g = k === 5 ? 1.5 : 0; a = x - 3.6 + g; c = x + 3.6 + g; b = y - 3.6 + g * .3; d = y + 3.6 + g * .3; }
     const m = max((c - a) / 1.5, d - b) * .06; z.innerHTML = `<svg viewBox="${a - m} ${b - m} ${c - a + 2 * m} ${d - b + 2 * m}" aria-hidden="true">${order(L, cam.v).map((q) => box(q.b, cam, 'zumi', k, q.i, q.o)).join('')}</svg>`; });
 
   S.on('.hyou button', 'click', (ev) => { const i = +ev.currentTarget.value, k = D.k;
@@ -408,11 +412,11 @@ function tana(S){
 const T1 = [
   ['表題欄', '「[[三段の本棚]]」「寸法　[[幅60　奥行25　高さ90cm]]」「道具　[[プラスのねじ回し]]」'],
   ['部品と手順（この順に入れる）', BUHIN.map((p, i) => `${KEY[i]} ${p.n}・${p.b.length}つ　${p.t}`)],
-  ['手順の所', '「1／8」と、「A　左の側板」、その文。最後は「できあがり」「余った部品はありません。水平な所に置いて使います。」'],
+  ['手順の所', '「1／8」と、「A　左の側板」、その文。最後は「できあがり」「余った部品はありません。最後に、市販の金具で壁に固定し、倒れないようにします。」'],
   ['図の下', '「1つ、もどす」、見る向きのつまみ、「はじめから組む」'],
   ['部品表のます', '記号・絵・名前・「残り1」（入れた後は「済み」）'],
   ['いちばん下', '「架空の本棚です。部品の数と寸法は、図と同じです。」'],
-  ['並び', '左に手順と図（高さ470px）、右の330pxに表題欄と、2列4段の部品表。スマホは、表題欄・手順・図（330px）・4列2段の部品表・つまみの縦1列'],
+  ['並び', '左に手順と図（高さ340〜470px）、右の330pxに表題欄と、2列4段の部品表。スマホは、表題欄・手順・図（230〜330px）・4列2段の部品表・つまみの縦1列。図の高さは、部品表の全部が窓に収まるように決める'],
 ];
 const T2 = [
   ['手順の番号', '120px、太さ300（スマホ84px）。「／8」は24px'],
@@ -421,15 +425,16 @@ const T2 = [
 ];
 const T3 = [
   ['青', '[[#1738a8]]　文字・枠・いま使う部品の線'],
-  ['うすい青', '#a9b9e6　これから使う部品の線'],
+  ['うすい青', '#7387cc　これから使う部品の線（白地で3:1以上）'],
   ['水色', '#dde5fa　次の部品のますと、いま使う部品の面'],
-  ['済んだ部品の字', '#6d7fb8'],
+  ['済んだ部品の字', '#5567a8（白地で4.5:1以上）'],
 ];
 const T4 = [
   ['図法', '平行投影。右ななめ上、上から22度'],
-  ['部品の置き方', '側板は左右へ、天板は上へ、背板はうしろへ、棚板は手前へ。はまる向きに、まっすぐはなす'],
+  ['部品の置き方', '側板は左右へ、背板と天板は上へ、棚板は手前へ。はまる向きに、まっすぐはなす'],
+  ['背板のはめ方', '側板の内側の奥に、上のはしが開いた、たての溝を1本ずつ描く。背板の両はしが、この溝に入る'],
   ['線', '済み1.1px・白い面、いま使う部品2px・水色の面、これから1px・面なし。道は点線'],
-  ['見る向き', '手順ごとに決める。背板は、うしろから（208度）。つまみで-60〜240度まで回せる'],
+  ['見る向き', '手順ごとに決める。側板の溝が見える右前（46度）から始め、右の側板とねじは左前（-32度と-38度）。つまみで-60〜240度まで回せる'],
   ['名札', '部品のそばに、記号の入った丸。いま使う部品だけ、青で塗る'],
 ];
 const T5 = [
@@ -450,7 +455,7 @@ IT.tana = XS.item({
   head:['本棚の組み立て説明書', '部品表から順に部品を押して、最後まで組む'],
   kata:['画面全体を、[[1枚の図面]]に見立てる。左に[[ばらした図]]、右に[[部品の一覧]]を、いつも同時に見せる。', '部品は、はまる向きへまっすぐはなして置き、もとの場所まで[[点線の道]]でつなぐ。', '一覧の[[次の部品]]を押すと、図の中の同じ部品だけが、道にそって入る。', '一覧には、残りの数と[[済んだ印]]を出し、[[余りが0]]になったら、できあがり。'],
   tags:['説明書', '立体', '線の図', '1色'],
-  desc:'家具の箱に入っている説明書を、押して組める図面にしました。部品表の板やねじを押すと、分解図の同じ部品が、点線にそって入ります。背板の時は、図が自分でうしろを向きます。ちがう部品を押すと、どこで見分けるかを教えます。最後の棚板が入ると、本が並びます。',
+  desc:'家具の箱に入っている説明書を、押して組める図面にしました。部品表の板やねじを押すと、分解図の同じ部品が、点線にそって入ります。背板は、側板の溝へ上から差しこみます。ちがう部品を押すと、どこで見分けるかを教えます。最後の棚板が入ると、本が並びます。',
   html:tanaHTML, build:tana,
   steps:[
     { id:'frame', now:'左に手順と図、右に部品表。押す所と、変わる図を、いっしょに見せる。', facts:T1,
@@ -473,7 +478,7 @@ IT.tana = XS.item({
     { id:'move', now:'押した部品が、点線にそって入り、最後にぐっと押しこまれる。', facts:T5, at:'.e', show:(S) => S.put(1),
       ask:'[[手で部品を差しこむ手ごたえ]]が、見て分かる動きにします。部品は、点線の道にそってまっすぐ入り、はまる少し手前で一度止まり、最後だけ、ぐっと押しこまれます。はずまず、行き過ぎもしません。入った後で、次の部品が見やすい向きへ、図がゆっくり回ります。動かすのは、押した部品と向きだけです。',
       mine:'押しこむ＝その部品をはめる時の、手の動き（ねじこむ、かぶせる、すべらせる）。',
-      tries:[['もう一度動かす', (S) => S.put(1)], ['ねじを8本', (S) => S.put(4)], ['うしろの板', (S) => S.put(5)], ['最後の棚板', (S) => S.put(7)]],
+      tries:[['もう一度動かす', (S) => S.put(1)], ['背板を溝へ', (S) => S.put(3)], ['ねじを8本', (S) => S.put(5)], ['最後の棚板', (S) => S.put(7)]],
       uses:[['motion-3d/product', '腕時計：1本の軸にそって、ほどけて組み上がる', '部品を、はまる軸にそってだけ動かす考え方を、線の図に使いました。', '.e'],
         ['motion/timing', '止まって見せる間（ホールド）', '道の85%で止まるので、「ここから押す」ことが伝わります。', '.e']] },
     { id:'done', now:'ちがう部品を押したら、見分け方を教える。', facts:T6, open:(S) => S.check(),
@@ -488,7 +493,7 @@ IT.tana = XS.item({
     ['手順1から8までが、小さな絵つきのカードで縦に並んだ。', '手順を並べないでください。図は1枚だけにして、その中の本棚が、1手ごとに組み上がるようにします。手順の文も、いまの1つだけを出してください。'],
     ['板の重なりがおかしい。奥の板が、手前の板の上に描かれている。', '板を、箱（幅・奥行・高さの範囲）として持ってください。2つの箱が、どれか1つの軸ではなれていれば、見る向きから、どちらが手前か決まります。その順に並べて、奥から描いてください。まん中の点の遠さだけで並べると、長い板でまちがえます。'],
   ],
-  recipe:[['平行投影', '横＝x·cos(向き)＋z·sin(向き)。上から22度で見下ろす'], ['押しこみ', '0〜60%の時間で道の85%、70%まで止まる、残りで100%'], ['ずらし', '8つの部品は0.07秒ずつ、棚板は0.3秒ずつ'], ['線の太さ', '済み1.1px・いま2px・これから1px'], ['色', '#1738a8・#a9b9e6・#dde5fa・白']],
+  recipe:[['平行投影', '横＝x·cos(向き)＋z·sin(向き)。上から22度で見下ろす'], ['押しこみ', '0〜60%の時間で道の85%、70%まで止まる、残りで100%'], ['ずらし', '8つの部品は0.07秒ずつ、棚板は0.3秒ずつ'], ['線の太さ', '済み1.1px・いま2px・これから1px'], ['色', '#1738a8・#7387cc・#dde5fa・白']],
   reduce:'部品は道を通らず、はまった形へすぐ替わります。図の向きも、回らずに替わります。',
   prompt:`${TN}HTML・CSS・JavaScript だけの1ページで、外部の画像は使いません。
 ・組み方：左に、いまの手順と大きな分解図。右に、表題欄と部品表。部品表の1ますは、図の中の部品1つと同じ物。スマホでは、図のすぐ下に部品表。
@@ -993,7 +998,7 @@ TABS.push(XS.tab({ id:'read', label:'読み物と資料', icon:'¶',
 
 VD.annotate(TABS, {
   [IT.gyoza.name]:{ source:[['農林水産省「モロヘイヤ餃子」', 'https://www.maff.go.jp/j/seisan/ryutu/engei/IYFV2021/IYFV2021_menu/2_14.html'], ['厚生労働省「食肉の加熱条件に関するQ&A」', 'https://www.mhlw.go.jp/content/11130500/000365043.pdf'], ['厚生労働省（生のひき肉を使った製品）', 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000151354.html']], checked:'2026年12月24日', verify:'分量は、資料の割合を参考にした作例です。焼く時間は、火の強さとフライパンで変わります。火が通ったかは、1個を割り、まん中の色が変わったかで確かめてください。中心を75℃で1分、またはそれと同じだけ熱することが必要とされています。' },
-  [IT.tana.name]:{ checked:'2026年12月24日', verify:'架空の本棚です。本物の家具は、付いてきた説明書の順番と、ねじの種類にしたがってください。' },
+  [IT.tana.name]:{ checked:'2026年12月24日', verify:'架空の本棚です。本物の家具は、付いてきた説明書の順番・ねじの種類・壁への固定のしかたに、したがってください。' },
   [IT.happyo.name]:{ checked:'2026年12月24日', verify:'バス停の数・時刻・補助金の額は、すべて架空です。' },
   [IT.shio.name]:{ source:[['気象庁「潮汐の仕組み」', 'https://www.data.jma.go.jp/kaiyou/db/tide/knowledge/tide/choseki.html'], ['環境省 せとうちネット（磯の生き物）', 'https://www.env.go.jp/water/heisa/heisa_net/setouchiNet/seto/g1/g1chapter4/g1chapter4-2/isoikimono.html'], ['米国国立公園局（フジツボ）', 'https://www.nps.gov/articles/netn-species-spotlight-acorn-barnacle.htm']], checked:'2026年12月24日', verify:'水位・時刻・生き物のいる高さ（cm）は、見本のための数字です。本当の潮の時刻は、場所と日で変わります。磯へ行く前に、気象庁の潮位表で確かめてください。' },
 });

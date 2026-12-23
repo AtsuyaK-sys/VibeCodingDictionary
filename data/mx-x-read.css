@@ -143,7 +143,7 @@
 /* ========== 本棚 ========== 1枚の図面。色は青1色で、太さと濃さだけで見分ける */
 /* 1 骨組み */
 .mx-x-read-tana .waku{ position:absolute; inset:12px; border:1px solid #999; pointer-events:none; }
-.mx-x-read-tana .zu{ padding:28px 30px 22px; display:grid; grid-template:"ima hyo" auto "e hyou" auto "mawasu hyou" auto "foot foot" auto / minmax(0, 1fr) 330px; gap:0 20px; }
+.mx-x-read-tana .zu{ padding:18px 30px 20px; display:grid; grid-template:"ima hyo" auto "e hyou" auto "mawasu hyou" auto "foot foot" auto / minmax(0, 1fr) 330px; gap:0 20px; }
 .mx-x-read-tana .ima{ grid-area:ima; display:flex; align-items:start; gap:18px; padding:6px 10px; min-height:104px; }
 .mx-x-read-tana .no{ white-space:nowrap; min-width:132px; }
 .mx-x-read-tana .bun b{ display:block; }
@@ -160,9 +160,11 @@
 .mx-x-read-tana .hyou{ grid-area:hyou; padding-top:8px; }
 .mx-x-read-tana .hyou ul{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); }
 .mx-x-read-tana .hyou li{ display:grid; border:1px solid #999; margin:0 0 -1px -1px; }
-.mx-x-read-tana .hyou button{ position:relative; display:grid; grid-template-rows:auto 1fr auto auto; justify-items:center; gap:2px; padding:7px 4px 8px; border:0; background:none; color:inherit; }
-.mx-x-read-tana .hyou button > b{ justify-self:start; padding-left:6px; }
-.mx-x-read-tana .z{ display:block; width:84px; height:62px; margin-top:-16px; }
+.mx-x-read-tana .hyou button{ position:relative; display:grid; grid-template:"b z n" auto "b z o" auto / 16px 62px minmax(0, 1fr); place-content:center stretch; gap:0 5px; min-height:82px; padding:6px 4px 6px 8px; text-align:left; border:0; background:none; color:inherit; }
+.mx-x-read-tana .hyou button > b{ grid-area:b; }
+.mx-x-read-tana .n{ grid-area:n; align-self:end; }
+.mx-x-read-tana .hyou output{ grid-area:o; align-self:start; }
+.mx-x-read-tana .z{ grid-area:z; align-self:center; display:block; width:62px; height:62px; }
 .mx-x-read-tana .z::after{ display:none; }
 .mx-x-read-tana .z svg{ width:100%; height:100%; display:block; }
 .mx-x-read-tana footer{ grid-area:foot; padding-top:10px; }
@@ -183,7 +185,7 @@
 .mx-x-read-tana.has-type footer{ font-size:12.5px; }
 
 /* 3 色 */
-.mx-x-read-tana.has-color{ --ao:#1738a8; --usu:#a9b9e6; --mizu:#dde5fa; color:var(--ao); }
+.mx-x-read-tana.has-color{ --ao:#1738a8; --usu:#7387cc; --mizu:#dde5fa; color:var(--ao); }
 .mx-x-read-tana.has-color .e{ --pic:var(--mizu); }
 .mx-x-read-tana.has-color .z{ --pic:var(--mizu); }
 .mx-x-read-tana.has-color .waku{ border:1.5px solid var(--ao); }
@@ -194,10 +196,10 @@
 .mx-x-read-tana.has-color .hyou li{ border-color:var(--ao); }
 .mx-x-read-tana.has-color input{ accent-color:var(--ao); }
 .mx-x-read-tana.has-color .mawasu button{ border:1px solid var(--ao); border-radius:0; background:#fff; color:var(--ao); }
-.mx-x-read-tana.has-color .mawasu button:disabled{ border-color:var(--usu); color:#6d7fb8; }
+.mx-x-read-tana.has-color .mawasu button:disabled{ border-color:var(--usu); color:#5567a8; }
 .mx-x-read-tana.has-color .hyou .tsugi{ background:var(--mizu); }
 .mx-x-read-tana.has-color .hyou .tsugi .z{ --pic:#fff; }
-.mx-x-read-tana.has-color .hyou .sumi{ color:#6d7fb8; }
+.mx-x-read-tana.has-color .hyou .sumi{ color:#5567a8; }
 
 /* 4 絵 */
 .mx-x-read-tana.has-art .e{ background:none; }
@@ -207,6 +209,8 @@
 .mx-x-read-tana .ima .m1{ fill:#c3d0f5; }
 .mx-x-read-tana .ima .m0{ fill:#f1f4fe; }
 .mx-x-read-tana .ato :is(path, circle){ fill:none; stroke:var(--usu); stroke-width:1; }
+.mx-x-read-tana .e .mizo, .mx-x-read-tana .z .mizo{ fill:var(--ao) !important; stroke-width:.6 !important; }
+.mx-x-read-tana .e .ato .mizo{ fill:var(--usu) !important; }
 .mx-x-read-tana .hon path{ stroke-width:.9; }
 .mx-x-read-tana .hon .m1{ fill:#dde5fa; }
 .mx-x-read-tana .juji, .mx-x-read-tana .yama{ stroke-width:1.1; }
@@ -215,15 +219,15 @@
 .mx-x-read-tana .e .miti path{ fill:none; stroke-width:1.2; stroke-dasharray:5 4; }
 .mx-x-read-tana .e .yuka{ stroke:none; fill:#f0f3fc; }
 .mx-x-read-tana .na circle{ fill:#fff; stroke:var(--usu); stroke-width:1; }
-.mx-x-read-tana .na text{ font:400 14px/1 "IBM Plex Sans JP", sans-serif; text-anchor:middle; fill:#5a6fb5; }
+.mx-x-read-tana .na text{ font:400 14px/1 "IBM Plex Sans JP", sans-serif; text-anchor:middle; fill:#4d60a6; }
 .mx-x-read-tana .na.on circle{ fill:var(--ao); stroke:var(--ao); }
 .mx-x-read-tana .na.on text{ fill:#fff; }
 
 /* 6 仕上げ */
 .mx-x-read-tana .err{ position:relative; margin:4px 0 8px; padding:8px 12px 8px 42px; border:2px solid var(--ao, #333); font-weight:600; }
 .mx-x-read-tana .err::before{ content:"×"; position:absolute; left:12px; top:1px; font-size:26px; line-height:1.5; font-weight:400; }
-.mx-x-read-tana.has-done .hyou .sumi .z{ opacity:.4; }
-.mx-x-read-tana.has-done .hyou .sumi::after{ content:""; position:absolute; right:14px; top:9px; width:7px; height:14px; border:solid var(--ao); border-width:0 2px 2px 0; transform:rotate(42deg); }
+.mx-x-read-tana.has-done .hyou .sumi .z{ opacity:.5; }
+.mx-x-read-tana.has-done .hyou .sumi::after{ content:""; position:absolute; left:11px; bottom:14px; width:7px; height:14px; border:solid var(--ao); border-width:0 2px 2px 0; transform:rotate(42deg); }
 .mx-x-read-tana.has-done .hyou button:not(:disabled):hover{ background:var(--mizu); }
 .mx-x-read-tana .ima:focus{ outline:none !important; }
 .mx-x-read-tana.has-done :focus-visible:not([tabindex="-1"]){ outline:3px solid var(--ao) !important; outline-offset:-3px; }
@@ -236,9 +240,9 @@
   .mx-x-read-tana .e{ margin:0 -12px; }
   .mx-x-read-tana .ima{ gap:12px; padding:4px 2px; min-height:92px; }
   .mx-x-read-tana .hyou ul{ grid-template-columns:repeat(4, minmax(0, 1fr)); }
-  .mx-x-read-tana .hyou button{ padding:5px 1px 6px; gap:0; }
-  .mx-x-read-tana .hyou button > b{ padding-left:4px; }
-  .mx-x-read-tana .z{ width:44px; height:42px; margin:0; }
+  .mx-x-read-tana .hyou button{ grid-template:"b" auto "z" auto "n" auto "o" auto / minmax(0, 1fr); place-content:start stretch; justify-items:center; min-height:0; padding:4px 1px 5px; gap:0; text-align:center; }
+  .mx-x-read-tana .hyou button > b{ justify-self:start; padding-left:4px; }
+  .mx-x-read-tana .z{ width:44px; height:36px; }
   .mx-x-read-tana .hyou{ padding:0; }
   .mx-x-read-tana .mawasu{ display:grid; grid-template:"l r r" "m m h" / auto minmax(0, .5fr) minmax(0, 1fr); gap:4px 8px; padding:6px 0 0; }
   .mx-x-read-tana .mawasu label{ grid-area:l; margin:0; }
@@ -254,7 +258,7 @@
   .mx-x-read-tana.has-type .hyou button > b{ font-size:17px; }
   .mx-x-read-tana.has-type .hyou .n{ font-size:12.5px; }
   .mx-x-read-tana.has-type .hyou output{ font-size:12px; }
-  .mx-x-read-tana.has-done .hyou .sumi::after{ right:9px; top:6px; width:5px; height:11px; }
+  .mx-x-read-tana.has-done .hyou .sumi::after{ left:auto; bottom:auto; right:9px; top:6px; width:5px; height:11px; }
 }
 
 /* ========== 発表 ========== 上が見せる1枚、下が話す人の手もと。図は12本の棒だけ */
