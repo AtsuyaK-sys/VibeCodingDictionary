@@ -3,7 +3,7 @@
 .mx-u-hero-ui{ position:absolute; inset:0; font-family:var(--font); line-height:1.6; }
 .mx-u-hero-ui *{ margin:0; }
 .mx-u-hero-ui i{ font-style:normal; display:inline-block; }
-.mx-u-hero-ui button, .mx-u-hero-ui a{ font:inherit; color:inherit; cursor:pointer; }
+.mx-u-hero-ui .mx-u-hero-ui button, .mx-u-hero-ui a{ font:inherit; color:inherit; cursor:pointer; }
 .mx-u-hero-ui :focus-visible{ outline:3px solid currentColor; outline-offset:3px; }
 .mx-u-hero .mx-play{ z-index:3; }
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-hero){ --stage-h:580px !important; } }

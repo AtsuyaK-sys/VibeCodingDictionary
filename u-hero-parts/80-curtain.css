@@ -3,14 +3,14 @@
 .mx-u-hero-curtain .in{ position:absolute; left:59cqw; top:21cqh; width:24cqw; font:500 15px/1.85 var(--min); white-space:nowrap; }
 .mx-u-hero-curtain .ti{ font:900 84px/1 var(--min); letter-spacing:.04em; margin-left:-4px; }
 .mx-u-hero-curtain .in > p + p{ margin-top:16px; }
-.mx-u-hero-curtain button{ margin-top:24px; height:50px; min-width:166px; padding:0 22px; border:0; background:#dc951d; color:#14141c; font:700 16px/1 var(--min); letter-spacing:.08em; }
-.mx-u-hero-curtain button:hover{ background:#fbeed2; }
-.mx-u-hero-curtain button[aria-pressed=true]{ background:#fbeed2; }
+.mx-u-hero-curtain .mx-u-hero-ui button{ margin-top:24px; height:50px; min-width:166px; padding:0 22px; border:0; background:#dc951d; color:#14141c; font:700 16px/1 var(--min); letter-spacing:.08em; }
+.mx-u-hero-curtain .mx-u-hero-ui button:hover{ background:#fbeed2; }
+.mx-u-hero-curtain .mx-u-hero-ui button[aria-pressed=true]{ background:#fbeed2; }
 @media (max-width:640px){
   .mx-u-hero-curtain .ft{ font-size:12px; left:14px; right:14px; }
   .mx-u-hero-curtain .in{ left:0; right:0; width:auto; top:auto; bottom:9.6cqh; text-align:center; font-size:13px; line-height:1.6; }
   .mx-u-hero-curtain .ti{ font-size:46px; letter-spacing:.12em; margin:0 0 0 .12em; }
   .mx-u-hero-curtain .in > p + p{ margin-top:6px; }
-  .mx-u-hero-curtain button{ margin-top:10px; height:46px; }
+  .mx-u-hero-curtain .mx-u-hero-ui button{ margin-top:10px; height:46px; }
 }
 @container (max-width:262px){ .mx-u-hero-curtain .in{ font-size:12px; } }

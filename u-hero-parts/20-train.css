@@ -17,8 +17,8 @@
 .mx-u-hero-train .r{ transform:translateX(-100%); text-align:right; }
 .mx-u-hero-train .r::before{ left:auto; right:0; }
 .mx-u-hero-train .me{ top:-9px; width:16px; height:16px; margin-left:-8px; border-radius:50%; background:#e0452a; box-shadow:0 0 0 4px #18202e; }
-.mx-u-hero-train button{ min-height:52px; padding:0 26px; border:0; border-radius:26px; background:#f7e4ca; color:#1a2740; font:700 15px/1 var(--font); white-space:nowrap; }
-.mx-u-hero-train button:hover, .mx-u-hero-train .ok{ background:#e0452a; color:#fff; }
+.mx-u-hero-train .mx-u-hero-ui button{ min-height:52px; padding:0 26px; border:0; border-radius:26px; background:#f7e4ca; color:#1a2740; font:700 15px/1 var(--font); white-space:nowrap; }
+.mx-u-hero-train .mx-u-hero-ui button:hover, .mx-u-hero-train .ok{ background:#e0452a; color:#fff; }
 @media (max-width:640px){
   .mx-u-hero-train .win{ border-radius:16px; }
   .mx-u-hero-train .nm{ writing-mode:vertical-rl; left:16px; top:20px; font-size:13px; }
@@ -27,10 +27,10 @@
   .mx-u-hero-train .clk b{ font-size:38px; min-width:84px; }
   .mx-u-hero-train .clk span{ font-size:12px; white-space:nowrap; }
   .mx-u-hero-train .ln{ grid-column:1 / -1; grid-row:2; margin-top:16px; }
-  .mx-u-hero-train button{ min-height:44px; padding:0 10px; font-size:13px; }
+  .mx-u-hero-train .mx-u-hero-ui button{ min-height:44px; padding:0 10px; font-size:13px; }
 }
 @container (max-width:262px){
   .mx-u-hero-train .ft{ grid-template-columns:auto minmax(0, 1fr); column-gap:8px; padding-inline:11px; }
   .mx-u-hero-train .clk b{ font-size:32px; min-width:72px; }
-  .mx-u-hero-train button{ padding:0 4px; font-size:12px; }
+  .mx-u-hero-train .mx-u-hero-ui button{ padding:0 4px; font-size:12px; }
 }

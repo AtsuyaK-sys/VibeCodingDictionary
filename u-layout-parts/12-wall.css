@@ -1,0 +1,22 @@
+/* 絵の壁 */
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-layout-wall){ --stage-h:640px !important; } }
+.mx-u-layout-wall{ color:#fff1e2; }
+.mx-u-layout-wall .cap{ position:absolute; left:36px; bottom:26px; font-family:"Yu Mincho", YuMincho, "Hiragino Mincho ProN", "Noto Serif JP", "BIZ UDPMincho", serif; }
+.mx-u-layout-wall .cap b{ display:block; font-size:54px; font-weight:500; letter-spacing:.14em; line-height:1.15; }
+.mx-u-layout-wall .cap p{ margin-top:6px; font-size:16px; letter-spacing:.06em; }
+.mx-u-layout-wall .two{ display:grid; }
+.mx-u-layout-wall .two span{ grid-area:1 / 1; }
+.mx-u-layout-wall .seg{ position:absolute; right:36px; bottom:58px; display:flex; }
+.mx-u-layout-wall .seg button{ min-height:44px; padding:6px 18px; border:1px solid #fff1e2; background:none; font-size:14px; font-weight:700; }
+.mx-u-layout-wall .seg button + button{ border-left:0; }
+.mx-u-layout-wall .seg button[aria-pressed=true]{ background:#fff1e2; color:#6d2a1f; }
+.mx-u-layout-wall .date{ position:absolute; right:36px; bottom:26px; font-size:13px; }
+@media (max-width:640px){
+  .mx-u-layout-wall .cap{ left:16px; right:10px; top:14px; bottom:auto; }
+  .mx-u-layout-wall .cap b{ font-size:34px; }
+  .mx-u-layout-wall .cap p{ font-size:13px; letter-spacing:0; margin-top:2px; }
+  .mx-u-layout-wall .seg{ left:14px; right:14px; bottom:54px; flex-direction:column; }
+  .mx-u-layout-wall .seg button + button{ border-left:1px solid #fff1e2; border-top:0; }
+  .mx-u-layout-wall .date{ left:16px; right:10px; bottom:12px; font-size:12px; line-height:1.5; }
+}
+.mx-u-layout-wall .date span{ display:inline-block; }

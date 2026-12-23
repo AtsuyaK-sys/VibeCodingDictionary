@@ -3,7 +3,7 @@ IT.curtain = { name:'劇場の幕：題字がひだに畳まれ、灯りの下�
   init:(el) => heroGL(el, 'curtain', 5.4, `
     <h3 class="sr-only">汐見小劇場、冬の公演「空席」</h3>
     <p class="ft"><span>汐見小劇場</span><span>冬の公演</span></p>
-    <div class="in"><p class="ti" aria-hidden="true">空席</p><p>待っている人の来ない、七十分。</p><p>2月6日（金）― 11日（水）<br>19:00 開演　3,200円</p><button type="button" aria-pressed="false">この席をとる</button></div>`, `
+    <div class="in"><p class="ti" aria-hidden="true">空席</p><p>待っている人の来ない、七十分。</p><p>2月5日（金）― 10日（水）<br>19:00 開演　3,200円</p><button type="button" aria-pressed="false">この席をとる</button></div>`, `
 uniform sampler2D tt, ts, th;
 float h2(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
@@ -28,7 +28,7 @@ void mainImage(out vec4 o, in vec2 fc){
   else {
     c = texture2D(ts, p / S).rgb; vec2 q = p - uC; float R = uR, hw = mix(R * .24, R, clamp((S.y - p.y) / (S.y - uC.y), 0., 1.)), cone = smoothstep(hw, hw * .74, abs(q.x)) * step(0., q.y), pool = smoothstep(1., .80, length(q / vec2(R, R * .24))), l = max(pool, cone);
     vec4 hat = texture2D(th, (q - vec2(-60., 88. + uHy) * uCs) / (vec2(120., 70.) * uCs)); vec2 hq = (q - vec2(-60., 88. + uHy) * uCs) / (vec2(120., 70.) * uCs); if (uHa > 0. && hq.x > 0. && hq.x < 1. && hq.y > 0. && hq.y < 1.) c = mix(c, hat.rgb, hat.a * uHa);
-    c *= .10 + uL * 1.02 * l; float du = n2(vec2(p.x * .012 - uT * .1, p.y * .006 + uT * .07)); c += vec3(1., .86, .6) * uL * cone * (.055 + .06 * du) * (.5 + .9 * p.y / S.y);
+    c *= .10 + uL * 1.02 * l; float du = n2(vec2(p.x * .012 - uT * .1, p.y * .006 + uT * .07)); c += vec3(1., .86, .6) * uL * (q.y > 0. ? cone : pool) * (.055 + .06 * du) * (.5 + .9 * p.y / S.y);
     float m = min(abs(p.x - S.x * uEb), abs(S.x - p.x - S.x * uEb)); c *= mix(.45, 1., smoothstep(0., 60., m));
   }
   o = vec4(c, 1.);
@@ -45,7 +45,7 @@ void mainImage(out vec4 o, in vec2 fc){
       g.beginPath(); g.moveTo(-53, -206); g.quadraticCurveTo(0, -222, 53, -206); g.lineTo(51, -232); g.quadraticCurveTo(0, -250, -51, -232); g.closePath(); g.fillStyle = '#8d5229'; g.fill(); g.beginPath(); g.moveTo(-50, -231); g.quadraticCurveTo(0, -249, 50, -231); g.strokeStyle = '#ffe2ae'; g.lineWidth = 4; g.stroke();
       bar([[-46, -84], [-53, 4]], 9, '#7a4522', '#d79a5e'); bar([[46, -84], [53, 4]], 9, '#7a4522', '#d79a5e'); bar([[-49, -30], [49, -30]], 5, '#6b3a1c', '#c08349');
       g.beginPath(); g.moveTo(-54, -90); g.lineTo(54, -90); g.lineTo(52, -76); g.quadraticCurveTo(0, -70, -52, -76); g.closePath(); g.fillStyle = '#6e3d1d'; g.fill();
-      g.beginPath(); g.moveTo(-43, -108); g.quadraticCurveTo(0, -112, 43, -108); g.quadraticCurveTo(53, -104, 57, -90); g.quadraticCurveTo(0, -83, -57, -90); g.quadraticCurveTo(-53, -104, -43, -108); g.closePath(); const T = g.createLinearGradient(0, -110, 0, -86); T.addColorStop(0, '#b87a42'); T.addColorStop(.5, '#ffdda6'); T.addColorStop(1, '#efbf80'); g.fillStyle = T; g.fill(); }));
+      g.beginPath(); g.moveTo(-43, -108); g.quadraticCurveTo(0, -112, 43, -108); g.quadraticCurveTo(53, -104, 57, -90); g.quadraticCurveTo(0, -83, -57, -90); g.quadraticCurveTo(-53, -104, -43, -108); g.closePath(); const T = g.createLinearGradient(0, -110, 0, -86); T.addColorStop(0, '#b87a42'); T.addColorStop(.5, '#eab87a'); T.addColorStop(1, '#dca765'); g.fillStyle = T; g.fill(); }));
     /* 席をとると置かれる、麦わら帽子 */
     S.U.th = tex(sheet(120, 70, 4, (g) => { g.save(); g.translate(60, 50); g.fillStyle = 'rgba(40,14,0,.45)'; g.beginPath(); g.ellipse(2, 6, 47, 8, 0, 0, TAU); g.fill(); const f = (y, rx, ry, a, b) => { const G = g.createLinearGradient(0, y - ry, 0, y + ry); G.addColorStop(0, a); G.addColorStop(1, b); g.fillStyle = G; g.beginPath(); g.ellipse(0, y, rx, ry, 0, 0, TAU); g.fill(); }; f(0, 48, 10, '#fff0c4', '#d9b06a'); const G = g.createLinearGradient(-26, 0, 26, 0); G.addColorStop(0, '#d9ad66'); G.addColorStop(.35, '#fff2cc'); G.addColorStop(1, '#b98a48'); g.fillStyle = G; g.beginPath(); g.moveTo(-27, 0); g.lineTo(-24, -28); g.quadraticCurveTo(0, -36, 24, -28); g.lineTo(27, 0); g.quadraticCurveTo(0, 7, -27, 0); g.fill(); g.fillStyle = '#1a2340'; g.beginPath(); g.moveTo(-27, 0); g.lineTo(-26, -11); g.quadraticCurveTo(0, -4, 26, -11); g.lineTo(27, 0); g.quadraticCurveTo(0, 7, -27, 0); g.fill(); f(-28.5, 23.6, 4.2, '#fff8df', '#eccd8e'); g.restore(); }));
     set('uH', h); set('uN', nar ? 5 : 8); set('uC', cx, cy); set('uR', R); set('uCs', cs);

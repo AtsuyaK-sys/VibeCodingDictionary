@@ -5,8 +5,8 @@
 .mx-u-hero-bath .pl{ position:absolute; right:56px; top:0; width:330px; padding:30px 24px 20px; background:#fdfdf8; border:4px solid #17305f; border-top:0; border-radius:0 0 8px 8px; color:#17305f; box-shadow:0 5px 0 rgba(20,50,80,.16); }
 .mx-u-hero-bath .nm{ font:900 42px/1 var(--font); letter-spacing:.02em; }
 .mx-u-hero-bath .ad{ margin-top:14px; font:700 13px/1.6 var(--font); }
-.mx-u-hero-bath button{ margin-top:12px; min-height:44px; width:100%; border:0; border-radius:4px; background:#17305f; color:#fff; font:700 15px/1 var(--font); }
-.mx-u-hero-bath button:hover{ background:#24519b; }
+.mx-u-hero-bath .mx-u-hero-ui button{ margin-top:12px; min-height:44px; width:100%; border:0; border-radius:4px; background:#17305f; color:#fff; font:700 15px/1 var(--font); }
+.mx-u-hero-bath .mx-u-hero-ui button:hover{ background:#24519b; }
 .mx-u-hero-bath .rt{ display:none; margin-top:12px; font:700 14px/1.5 var(--font); }
 .mx-u-hero-bath .rt.on{ display:block; }
 @media (max-width:640px){
@@ -16,6 +16,6 @@
   .mx-u-hero-bath .pl{ left:12px; right:12px; top:auto; bottom:0; width:auto; padding:14px 14px 12px; border-top:4px solid #17305f; border-bottom:0; border-radius:8px 8px 0 0; }
   .mx-u-hero-bath .nm{ font-size:29px; }
   .mx-u-hero-bath .ad{ margin-top:8px; }
-  .mx-u-hero-bath button{ margin-top:8px; }
+  .mx-u-hero-bath .mx-u-hero-ui button{ margin-top:8px; }
   .mx-u-hero-bath .rt{ margin-top:8px; }
 }
