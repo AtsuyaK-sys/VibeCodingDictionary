@@ -1,0 +1,4 @@
+[("if (ty === 3){ q.beginPath(); q.moveTo(0, -r0 + w);","if (ty === 3){ const h = tr === 2 ? .42 : 0; if (h) line(0, -r0, ex, ey, w); q.beginPath(); q.moveTo(ex * h, -r0 + w + (ey + r0) * h);"),
+("q.lineTo(0, -r0 - ln * .5 * b); q.closePath();","q.lineTo(ex * h, -r0 - ln * (.5 + .34 * h) * b); q.closePath();"),
+("d * r0 * .27 + d * .03 * b, -r0 + r0 * .07 - .062 * b, .022)","d * r0 * .27 + d * .045 * b, -r0 + r0 * .07 - .09 * b, .032)"),
+("const v = ln * .62 * (b * 2 - 1);","const v = Math.max(ln * .62, full * .5) * (b * 2 - 1);")]

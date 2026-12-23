@@ -1,0 +1,12 @@
+/* 生き物と自然の動き表現集 — 天気・水・火（mx-c-weather 接頭辞） */
+@media (max-width:640px){
+  .stage:has(> .stage-inner > .mx-c-weather-tall){ --stage-h:480px !important; }
+  .stage:has(> .stage-inner > .mx-c-weather-dune){ --stage-h:400px !important; }
+  .stage:has(> .stage-inner > .mx-c-weather-snow){ --stage-h:500px !important; }
+  .stage:has(> .stage-inner > .mx-c-weather-fire){ --stage-h:470px !important; }
+  .stage:has(> .stage-inner > .mx-c-weather-wave){ --stage-h:340px !important; }
+}
+.mx-c-weather-cap{ position:absolute; left:24px; top:20px; margin:0; font:900 20px/1.3 "Noto Sans JP", system-ui, sans-serif; color:#eef6f2; pointer-events:none; text-shadow:0 1px 6px rgba(0,10,20,.7); }
+@media (max-width:640px){ .mx-c-weather-cap{ left:14px; top:14px; right:52px; font-size:16px; } }
+.mx-c-weather-tw{ background:#f3f1e7; }
+.mx-c-weather-svg{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }

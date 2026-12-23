@@ -1,0 +1,15 @@
+△ 動いていない（操作してから動く見本なら問題ない）：シンバル：ゆれる円盤の上を、光の扇が走る
+△ 動いていない（操作してから動く見本なら問題ない）：絹：自分の重さで、すべり落ちる
+△ 動いていない（操作してから動く見本なら問題ない）：ベルベット：なでた所だけ、色が変わる
+△ 動いていない（操作してから動く見本なら問題ない）：金箔：息でふるえ、光に透かすと青緑になる
+△ 動いていない（操作してから動く見本なら問題ない）：はちみつ：細い糸が、輪になって積み上がる
+△ 動いていない（操作してから動く見本なら問題ない）：うわぐすり：溶けて流れ、しずくのまま固まる
+△ 動いていない（操作してから動く見本なら問題ない）：吹きガラス：ひと息ずつふくらみ、冷えて透きとおる
+△ 動いていない（操作してから動く見本なら問題ない）：湖の氷：ひびが、奥からこちらへ走る
+△ 動いていない（操作してから動く見本なら問題ない）：厚い絵の具：ナイフが、色のすじを引きのばす
+写真: C:\Myapp\_review\mx\d-material-photos\dark\material-1000-dark-1.jpg
+写真: C:\Myapp\_review\mx\d-material-photos\dark\material-1000-dark-2.jpg
+写真: C:\Myapp\_review\mx\d-material-photos\dark\material-1000-dark-3.jpg
+写真: C:\Myapp\_review\mx\d-material-photos\dark\material-1000-dark-4.jpg
+写真: C:\Myapp\_review\mx\d-material-photos\dark\material-1000-dark-5.jpg
+9 項目・問題 0 件

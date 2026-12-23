@@ -1,0 +1,23 @@
+/* 波・弦・信号の動き表現集 — 映像信号（mx-s-video 接頭辞） */
+.mx-s-video-cap{ position:absolute; left:24px; top:18px; margin:0; font:900 20px/1.35 "Noto Sans JP", system-ui, sans-serif; color:#1d1a16; pointer-events:none; word-break:auto-phrase; text-wrap:balance; }
+.mx-s-video-cap small{ display:block; margin-top:3px; font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; }
+.mx-s-video-lt{ color:#fff4e2; }
+@media (max-width:640px){ .mx-s-video-cap{ left:14px; top:12px; right:50px; font-size:16px; } .mx-s-video-cap small{ font-size:12px; }
+  .stage:has(> .stage-inner > .mx-s-video-tall){ --stage-h:440px !important; } }
+@media (max-width:360px){ .mx-s-video-cap{ font-size:14px; } .mx-s-video-cap small{ font-size:12px; } }
+.mx-s-video-gk{ color:#2a1c14; }
+.mx-s-video-stu{ left:16px; top:14px; padding:8px 14px 9px; color:#fff6e4; background:#3d2013; }
+@media (max-width:640px){ .mx-s-video-stu{ left:0; top:0; right:auto; padding:10px 14px 10px; } }
+@media (max-width:360px){ .mx-s-video-stu{ right:46px; width:fit-content; } }
+.mx-s-video-ht{ left:16px; top:14px; padding:8px 14px 9px; color:#1d1a16; background:#f6f1e4; }
+@media (max-width:640px){ .mx-s-video-ht{ left:0; top:0; right:auto; padding:10px 14px; } }
+.mx-s-video-fd{ left:16px; top:14px; padding:8px 14px 9px; color:#17181b; background:#ffd80f; }
+@media (max-width:640px){ .mx-s-video-fd{ left:0; top:0; right:auto; padding:10px 14px; } }
+.mx-s-video-rs{ color:#1f2a44; left:16px; top:14px; padding:8px 14px 9px; background:#fbfaf0; }
+@media (max-width:640px){ .mx-s-video-rs{ left:0; top:0; right:auto; padding:10px 14px; } }
+.mx-s-video-vt{ color:#2b2029; left:auto; right:60px; top:20px; width:calc(100% - 640px); max-width:380px; font-size:22px; }
+@media (max-width:640px){ .mx-s-video-vt{ left:14px; right:50px; top:12px; width:auto; font-size:16px; } .stage:has(> .stage-inner > .mx-s-video-vtb){ --stage-h:480px !important; } }
+@media (max-width:360px){ .mx-s-video-vt{ font-size:14px; } }
+.mx-s-video-cy{ color:#0d3468; left:auto; right:60px; width:calc(36% - 90px); min-width:250px; }
+@media (max-width:640px){ .mx-s-video-cy{ left:14px; right:50px; width:auto; min-width:0; } .stage:has(> .stage-inner > .mx-s-video-cyb){ --stage-h:500px !important; } }
+.mx-s-video-zo{ color:#fff8ea; }

@@ -1,0 +1,1 @@
+sh /c/Myapp/_review/mx/d-material-parts/build.sh && cd /c/Myapp/VCD-mx-d-material && git add data/mx-d-material.js data/mx-d-material.css && git commit -qm "3Dの動き表現集：$1" && git auto push -u origin mx/d-material 2>&1 | tail -2

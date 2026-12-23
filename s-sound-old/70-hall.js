@@ -1,0 +1,69 @@
+
+/* ---------- 7. ホールの響き（2D・青写真） ---------- 音のつぶを壁ではね返らせ、客席の輪を通った時刻と強さを棒にする */
+items.push({ name:'ホールの響き：1回の拍手が、折れて重なる', en:'Room Reverberation', h:580, wide:true, tags:['2D', '青写真', '響き', 'はね返り'],
+  desc:'音楽ホールをたてに切った青写真の中で、舞台の人が1回だけ手を打ちます。音の輪は天井と壁で<b>折れ、重なり、だんだん細かく</b>なっていきます。客席の赤い輪に音が届くたび、下の図に棒が立ちます。最初の1本がじかに届いた音、少し遅れて天井や壁からの返り、最後はすき間なく続く残響です。「幕を下ろす」にすると、あとの棒がすっと消えます。待ち時間、広がりの説明、建物や音楽の紹介に使えます。',
+  init:(el) => { let st, A; const off = MX.view2(el, (S) => {
+    const { g, w, h, dpr } = S, nar = w < 600, BG = '#1d4c7c', PA = '#eaf1ee', RED = '#ff7a4d', C0 = 343;
+    // 部屋の形（m）。[x, y, 種類] 種類 0＝壁と天井、1＝客席、2＝舞台の床
+    const P = nar ? [[0, 1.2, 2], [7, 1.2, 2], [7, 0, 1], [10, 0, 1], [21, 5, 1], [23.5, 5, 0], [23.5, 15.5, 0], [20, 17.2, 0], [15.4, 15, 0], [14.6, 17, 0], [8.4, 13.8, 0], [7.4, 15.6, 0], [2, 11.6, 0], [0, 10, 0]] : [[0, 1.2, 2], [9, 1.2, 2], [9, 0, 1], [13, 0, 1], [34, 6, 1], [37.5, 6, 0], [37.5, 14.2, 0], [33, 15.8, 0], [27, 13.7, 0], [26, 15.5, 0], [19, 13, 0], [18, 14.9, 0], [11, 12, 0], [10, 13.8, 0], [3, 10.4, 0], [0, 9, 0]];
+    const WM = nar ? 23.5 : 37.5, HM = nar ? 17.4 : 16, K = nar ? (w - 30) / WM : Math.min((w - 70) / WM, (h - 196) / HM), ox = (w - WM * K) / 2, oy = (nar ? 74 : 62) + HM * K, X = (x) => ox + x * K, Y = (y) => oy - y * K, src = nar ? [3.6, 2.75] : [5.2, 2.75], ear = nar ? [17, 4.5] : [25.5, 5.0], ER = 1.15, NE = P.length;
+    const NR = 5200, ND = nar ? 1500 : 2600, MAXD = 520, TB = .004, NB = 380, G = { on:-1 };
+    // 音のつぶの道を、先に全部計算しておく
+    const solve = (curtain) => { const R = rng(12), segs = [], hist = new Float32Array(NB), paths = new Map(); for (let q = 0; q < NR; q++){ let [x, y] = src, a = (q + .5) / NR * TAU, dx = Math.cos(a), dy = Math.sin(a), d = 0, e = 1, last = -1, n = 0; const L = [], tr = [x, y]; while (d < MAXD && e > .0008 && n < 60){ let best = 1e9, bi = -1; for (let i = 0; i < NE; i++){ if (i === last) continue; const p = P[i], r = P[(i + 1) % NE], ex = r[0] - p[0], ey = r[1] - p[1], den = dx * ey - dy * ex; if (Math.abs(den) < 1e-9) continue; const t = ((p[0] - x) * ey - (p[1] - y) * ex) / den, u = ((p[0] - x) * dy - (p[1] - y) * dx) / den; if (t > 1e-6 && t < best && u >= -1e-6 && u <= 1 + 1e-6){ best = t; bi = i; } } if (bi < 0) break;
+          // 客席の輪を通るか
+          const cx = ear[0] - x, cy = ear[1] - y, pr = cx * dx + cy * dy, off2 = cx * cx + cy * cy - pr * pr; if (pr > 0 && pr < best && off2 < ER * ER){ const T0 = (d + pr) / C0, b = Math.floor(T0 / TB); if (b < NB) hist[b] += e; const key = n === 0 ? 'd' : n === 1 ? 'e' + last : ''; if (key){ const m = Math.sqrt(off2), o = paths.get(key); if (!o || m < o.m) paths.set(key, { m, d:d + pr, p:[...tr, ...ear] }); } }
+          L.push(x, y, dx, dy, d, e); x += dx * best; y += dy * best; d += best; tr.push(x, y); const p = P[bi], r = P[(bi + 1) % NE], ex = r[0] - p[0], ey = r[1] - p[1], l = Math.hypot(ex, ey); let nx = -ey / l, ny = ex / l; if (nx * dx + ny * dy > 0){ nx = -nx; ny = -ny; } const k = dx * nx + dy * ny; dx -= 2 * k * nx; dy -= 2 * k * ny; if (n > 0 && R() < (p[2] === 1 ? .6 : .22)){ const z = Math.asin(R() * 2 - 1), c = Math.cos(z), s = Math.sin(z); dx = nx * c - ny * s; dy = ny * c + nx * s; } e *= p[2] === 1 ? .52 : p[2] === 2 ? .85 : curtain ? .3 : .87; last = bi; n++; } L.push(x, y, 0, 0, 1e9, 0); if (q % Math.ceil(NR / ND) === 0) segs.push({ L:Float32Array.from(L), i:0 }); }
+      const ref = Math.max(...hist.slice(0, 40)); return { segs, hist, lv:Float32Array.from(hist, v => v ? clamp(1 + 10 * Math.log10(v / ref) / 32) : 0), paths:[...paths.values()].sort((a, b) => a.d - b.d).slice(0, 7) }; };
+    const sol = [solve(false), solve(true)]; let sc = sol[0]; const direct = Math.hypot(ear[0] - src[0], ear[1] - src[1]) / C0;
+    // 青写真の紙と図面
+    const plan = sprite(w, h, dpr, (c) => { c.fillStyle = BG; c.fillRect(0, 0, w, h); const R = rng(9); for (let i = 0; i < w * h / 40; i++){ c.fillStyle = R() < .5 ? 'rgba(255,255,255,.022)' : 'rgba(5,20,50,.05)'; const s = 1 + R() * 5; c.fillRect(R() * w, R() * h, s, s); } c.strokeStyle = 'rgba(234,241,238,.10)'; c.lineWidth = 1; for (let x = 0; x <= WM + 5; x += 2.5){ c.beginPath(); c.moveTo(X(x), Y(HM + .4)); c.lineTo(X(x), Y(-1)); c.stroke(); } for (let y = 0; y <= HM; y += 2.5){ c.beginPath(); c.moveTo(X(0), Y(y)); c.lineTo(X(WM), Y(y)); c.stroke(); }
+      // 壁の厚み：外がわへ斜線
+      const path = () => { c.beginPath(); P.forEach(([x, y], i) => i ? c.lineTo(X(x), Y(y)) : c.moveTo(X(x), Y(y))); c.closePath(); }; c.save(); c.beginPath(); c.rect(0, 0, w, h); P.forEach(([x, y], i) => i ? c.lineTo(X(x), Y(y)) : c.moveTo(X(x), Y(y))); c.closePath(); c.clip('evenodd'); path(); c.lineWidth = nar ? 14 : 20; c.strokeStyle = '#163b63'; c.stroke(); c.restore(); c.save(); c.beginPath(); c.rect(0, 0, w, h); P.forEach(([x, y], i) => i ? c.lineTo(X(x), Y(y)) : c.moveTo(X(x), Y(y))); c.closePath(); c.clip('evenodd'); c.lineWidth = nar ? 14 : 20; c.lineJoin = 'bevel'; c.setLineDash([1.4, nar ? 5 : 6]); c.strokeStyle = 'rgba(234,241,238,.6)'; path(); c.stroke(); c.restore(); path(); c.strokeStyle = PA; c.lineWidth = 2.2; c.stroke();
+      // 客席と人
+      const a = nar ? [10, 0, 21, 5] : [13, 0, 34, 6], n = nar ? 11 : 20; c.fillStyle = 'rgba(234,241,238,.85)'; for (let i = 0; i < n; i++){ const u = (i + .5) / n, x = lerp(a[0], a[2], u), y = lerp(a[1], a[3], u); c.beginPath(); c.arc(X(x), Y(y + 1.05), .24 * K, 0, TAU); c.fill(); c.beginPath(); c.ellipse(X(x), Y(y + .42), .3 * K, .42 * K, 0, 0, TAU); c.fill(); } });
+    // 幕：壁と天井の内がわに、ひだのある布を下げる
+    const cloth = sprite(w, h, dpr, (c) => { const mx = [P.reduce((s, p) => s + p[0], 0) / NE, P.reduce((s, p) => s + p[1], 0) / NE]; for (let i = 0; i < NE; i++){ const p = P[i], r = P[(i + 1) % NE]; if (p[2]) continue; const x0 = X(p[0]), y0 = Y(p[1]), x1 = X(r[0]), y1 = Y(r[1]), l = Math.hypot(x1 - x0, y1 - y0); let nx = -(y1 - y0) / l, ny = (x1 - x0) / l; if ((X(mx[0]) - (x0 + x1) / 2) * nx + (Y(mx[1]) - (y0 + y1) / 2) * ny < 0){ nx = -nx; ny = -ny; } const n = Math.max(2, Math.round(l / (nar ? 7 : 11))), d = nar ? 6 : 10; c.fillStyle = '#e9b48f'; c.strokeStyle = '#a8603c'; c.lineWidth = 1; for (let k = 0; k < n; k++){ const a = k / n, b = (k + 1) / n, A = [lerp(x0, x1, a) + nx, lerp(y0, y1, a) + ny], B = [lerp(x0, x1, b) + nx, lerp(y0, y1, b) + ny]; c.beginPath(); c.moveTo(...A); c.bezierCurveTo(A[0] + nx * d * 1.3, A[1] + ny * d * 1.3, B[0] + nx * d * 1.3, B[1] + ny * d * 1.3, ...B); c.closePath(); c.fill(); c.stroke(); } } });
+    const LOOP = 17, OFF = 1.1, tau = (q) => { const c = Math.max(0, q - .35); return c < 8.4 ? c * .0148 : .1243 + (c - 8.4) * .0148 + Math.pow(c - 8.4, 2) * .0062; }, say = caption(S.box, 'mx-s-sound-lt mx-s-sound-hallcap'); let T1 = tau(OFF), cyc = -1, ring = 0, lvN = 0;
+    S.sim = (dt, t) => { const c = mod(t + OFF, LOOP), n = Math.floor((t + OFF) / LOOP); const m = st ? st.w : 0; if (sol[m] !== sc || n !== cyc){ sc = sol[m]; for (const s of sc.segs) s.i = 0; if (cyc >= 0 && n === cyc) S.t = n * LOOP - OFF + .0001; cyc = n; T1 = 0; } T1 = tau(Math.min(mod(S.t + OFF, LOOP), LOOP - .02)); const b = Math.floor(T1 / TB); lvN = b < NB ? sc.lv[b] : 0; ring = Math.max(ring * Math.exp(-dt * 5), lvN); };
+    const gx0 = nar ? 14 : Math.max(40, ox), gx1 = w - gx0, gy = h - 26, gh = nar ? h - oy - 26 - 58 : h - oy - 26 - 34, TM = .5, tx = (t) => lerp(gx0, gx1, t / TM);
+    S.frame = (dt, t) => { g.drawImage(plan, 0, 0, w, h); if (m0()) g.drawImage(cloth, 0, 0, w, h); const c = mod(t + OFF, LOOP), out = 1 - sm(LOOP - 1.1, LOOP - .1, c), D = T1 * C0;
+      // 音のつぶ
+      const sz = nar ? 1.7 : 2.1; g.fillStyle = PA; const lanes = [[], [], [], []]; for (const s of sc.segs){ const L = s.L; while (L[(s.i + 1) * 6 + 4] <= D) s.i++; const o = s.i * 6, e = L[o + 5]; if (e < .02) continue; const r = D - L[o + 4]; lanes[e > .7 ? 3 : e > .35 ? 2 : e > .12 ? 1 : 0].push(X(L[o] + L[o + 2] * r) - sz / 2, Y(L[o + 1] + L[o + 3] * r) - sz / 2); } lanes.forEach((a, i) => { g.globalAlpha = [.22, .42, .7, 1][i] * out; const z = sz * [.8, .9, 1, 1.15][i]; for (let k = 0; k < a.length; k += 2) g.fillRect(a[k], a[k + 1], z, z); }); g.globalAlpha = 1;
+      // 客席へ届いた道
+      sc.paths.forEach((p, i) => { if (D < p.d) return; const a = Math.max(i ? .38 : .5, 1 - (D - p.d) / 5) * out; g.globalAlpha = a; g.strokeStyle = RED; g.lineWidth = i ? 1.4 : 2; g.beginPath(); for (let k = 0; k < p.p.length; k += 2) g.lineTo(X(p.p[k]), Y(p.p[k + 1])); g.stroke(); }); g.globalAlpha = 1;
+      // 客席の輪
+      g.strokeStyle = RED; g.lineWidth = 2.5; g.beginPath(); g.arc(X(ear[0]), Y(ear[1]), ER * K, 0, TAU); g.stroke(); g.fillStyle = `rgba(255,122,77,${.15 + .75 * ring * out})`; g.beginPath(); g.arc(X(ear[0]), Y(ear[1]), ER * K, 0, TAU); g.fill();
+      // 手を打つ人：0.35秒まで腕を開き、打つ
+      const op = c < .35 ? 1 - ease.inCubic(c / .35) : c < LOOP - .8 ? sm(.6, 1.4, c) * .35 : .35 + .65 * sm(LOOP - .8, LOOP - .1, c), hx = X(src[0]), hy = Y(src[1]); g.fillStyle = PA; g.strokeStyle = PA; g.lineCap = 'round'; const u = K * (nar ? 1.15 : 1); g.beginPath(); g.arc(hx - .85 * u, hy - .38 * u, .25 * u, 0, TAU); g.fill(); g.lineWidth = .42 * u; g.beginPath(); g.moveTo(hx - .87 * u, hy + .15 * u); g.lineTo(hx - .87 * u, Y(1.2) - .62 * u); g.stroke(); g.lineWidth = .17 * u; g.beginPath(); g.moveTo(hx - .93 * u, Y(1.2) - .7 * u); g.lineTo(hx - 1.0 * u, Y(1.2)); g.moveTo(hx - .8 * u, Y(1.2) - .7 * u); g.lineTo(hx - .7 * u, Y(1.2)); for (const s of [-1, 1]){ g.moveTo(hx - .82 * u, hy + .02 * u); g.lineTo(hx - .4 * u, hy + (.12 + s * op * .42) * u); g.lineTo(hx - .02 * u, hy + s * op * .62 * u); } g.stroke();
+      // 届いた音の棒
+      g.fillStyle = 'rgba(234,241,238,.8)'; g.fillRect(gx0, gy, gx1 - gx0, 1.5); g.font = `700 12px ${FONT}`; g.textBaseline = 'top'; g.textAlign = 'center'; for (const m of nar ? [0, .2, .4] : [0, .1, .2, .3, .4, .5]){ const x = tx(m); g.fillRect(x, gy, 1.5, 5); g.textAlign = m === 0 ? 'left' : m === .5 ? 'right' : 'center'; g.fillText(m ? m.toFixed(1) + '秒' : '0', x, gy + 8); }
+      const bw = Math.max(1.4, (gx1 - gx0) * TB / TM - 1), nb = Math.min(TM / TB, Math.floor(T1 / TB) + 1); for (let i = 0; i < nb; i++){ const v = sc.lv[i]; if (!v) continue; const T = i * TB; g.globalAlpha = lerp(.25, 1, out); g.fillStyle = T < direct + .008 ? RED : T < direct + .08 ? '#ffd9b8' : PA; g.fillRect(tx(T), gy - v * gh, bw, v * gh); } g.globalAlpha = 1;
+      g.fillStyle = PA; g.fillRect(tx(Math.min(TM, T1)), gy - gh, 1.5, gh); g.textBaseline = 'bottom'; g.textAlign = 'left'; const lb = (s, x, col) => { g.fillStyle = col; g.fillText(s, x, gy - gh - 3); }; if (T1 > direct) lb('じか', tx(direct) - 6, RED); if (T1 > direct + .02) lb('早い返り', tx(direct + (nar ? .055 : .02)), '#ffd9b8'); if (T1 > direct + .08) lb('残響', tx(direct + (nar ? .22 : .14)), PA);
+      const ms = '<small>手を打ってから ' + T1.toFixed(3) + '秒</small>'; say((T1 < direct ? '1回の拍手が、輪になって広がる' : T1 < direct + .012 ? 'まず、じかに届く' : T1 < direct + .08 ? '天井と壁で折れた音が、遅れて届く' : m0() ? '幕が音を吸い、あとの返りが少ない' : 'すき間なく重なって、残響になる') + ms); if (A) A.tick(); };
+    const m0 = () => st && st.w === 1; el._S = { hist:() => sc.hist, key:() => sol.indexOf(sc) };
+  }, { still:5.2, bg:'#1d4c7c', label:'ホールの断面の青写真。舞台から出た音の点の輪が、天井と壁で折れて重なっている', cls:'mx-s-sound-hall' });
+    st = MX.panel(el, [['w', '壁', ['かたい壁', '幕を下ろす'], 0]]);
+    A = sound(el, (ac, out) => { const sr = ac.sampleRate, clap = ac.createBuffer(1, sr * .05, sr), d = clap.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / sr / .006); let cv = null, k = -1, next = 0; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = .6; bp.connect(out); return (t) => { const S = el._S; if (S.key() !== k){ k = S.key(); const H = S.hist(), n = Math.floor(sr * .004), b = ac.createBuffer(2, H.length * n, sr), mx = Math.max(...H); for (let c = 0; c < 2; c++){ const q = b.getChannelData(c); for (let i = 0; i < H.length; i++){ const a = Math.sqrt(H[i] / mx); for (let j = 0; j < n; j++) q[i * n + j] = (Math.random() * 2 - 1) * a; } } if (cv) cv.disconnect(); cv = ac.createConvolver(); cv.buffer = b; cv.connect(bp); next = t + .1; } if (t >= next){ const s = ac.createBufferSource(); s.buffer = clap; s.connect(cv); s.start(t + .02); next = t + 2.4; } }; }, { vol:.5 });
+    return () => { A.end(); off(); delete el._S; }; },
+  recipe:[['時間', 'はじめの8.4秒で、本物の0.124秒を見せる（約68分の1の速さ）。そのあと少しずつ速め、17秒で1周・本物の約0.7秒まで'], ['音の速さ', '1秒に343m。横37.5m・高さ約16mのホールで、じかの音は約0.060秒で席に届く'], ['つぶの計算', '5200本の線を全方向へ出し、壁・天井・床・客席ではね返す（絵に出すのは2600個）。2回目からは、壁で22%・客席で60%が別の向きに散る'], ['1回で残る強さ', 'かたい壁 87%・幕 30%・舞台 85%・客席 52%'], ['棒の図', '席の半径1.15mの輪を通ったつぶを、0.004秒ごとに足す。高さは32dB分の幅。0.080秒までを「早い返り」にした'], ['色', '青写真 #1d4c7c・線 #eaf1ee・席とじかの音 #ff7a4d・幕 #e9b48f']],
+  reduce:'天井で折れた音が、席に届いた瞬間の1枚で止めます。',
+  prompt:`音楽ホールの中で、1回の拍手が響きに変わるようすを、青写真ふうの Canvas 2D で作ってください。
+・舞台：青 #1d4c7c の紙に、ホールをたてに切った図を生成りの線 #eaf1ee で描く。左が舞台、右へ上がっていく客席、のこぎりのように折れた天井。横37.5m、高さ約16m。壁の外がわに短い斜線。舞台に手を打つ人、客席に人の列、まん中より後ろの1席に朱色 #ff7a4d の輪。
+・動き：手を打った瞬間、同じ点から全方向へ数千個のつぶを、1秒343mで飛ばす。壁・天井・客席に当たったら、鏡のようにはね返す（2回目からは一部を別の向きに散らす）。はね返るたびに弱くし、点を薄くする。道は先に全部計算しておき、毎コマは場所を求めるだけにする。
+・見え方：1本の輪 → 天井で折れて何本もの弧 → 細かな点が全体に広がる → 薄れて消える。
+・時間：はじめの0.12秒を8秒かけて見せ、そのあと速める。17秒で1周。
+・席の輪を通ったつぶの強さを0.004秒ごとに足し、下の図に棒を立てる。じかの音は朱、そこから0.08秒までの「早い返り」はうす桃、あとの「残響」は生成り。はじめに届いた数本の道は、輪に着いた瞬間に朱色の線で引く。
+・切り替え「かたい壁／幕を下ろす」。幕では壁と天井にひだのある布を下げ、はね返りで残る強さを87%から30%に下げる。残響の棒が短くなる。
+・「音を鳴らす」を押した時だけ、短い拍手の音に、図の棒から作った響きをかけて2.4秒ごとに小さく鳴らす。もう一度押すと止める。
+・スマホの幅では、奥行きの短いホールにして、図を下に大きく置く。`,
+  code:`// 1つぶの道を、壁に当たるたびに区切って覚える
+while (d < 520 && energy > .0008){
+  const hit = nearestWall(x, y, dx, dy);            // いちばん近い壁
+  path.push([x, y, dx, dy, d, energy]);
+  x += dx * hit.t; y += dy * hit.t; d += hit.t;
+  const k = dx * hit.nx + dy * hit.ny;              // 鏡のはね返り
+  dx -= 2 * k * hit.nx; dy -= 2 * k * hit.ny;
+  energy *= hit.curtain ? .30 : .87;                // 布は音を吸う
+}
+// 席の輪を通った時刻に、強さを足す → 棒の図にも、鳴らす響きにも使う
+bins[Math.floor(time / .004)] += energy;` });

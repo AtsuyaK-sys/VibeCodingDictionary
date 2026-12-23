@@ -1,0 +1,1 @@
+cd /c/Myapp/_review/mx/d-form-parts && cat 00-head.js [1-8]*.js 99-tail.js > /c/Myapp/VCD-mx-d-form/data/mx-d-form.js && cp form.css /c/Myapp/VCD-mx-d-form/data/mx-d-form.css && node --check /c/Myapp/VCD-mx-d-form/data/mx-d-form.js && echo ok

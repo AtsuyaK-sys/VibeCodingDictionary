@@ -1,0 +1,55 @@
+/* ---------- 5. 姿勢の球（3D・展示室） ---------- 左右：球は部屋に対して傾かない。前後：機首を上げると、水平線は下がる */
+items.push({ grp:2, name:'飛行機の姿勢の球：どちらが傾いたのか', en:'Attitude Ball, Two Points of View', h:440, wide:true, tags:['3D', '視点', '姿勢', '飛行機'],
+  desc:'胴を輪切りにした白い機体の中に、空と地面をぬり分けた球が入っています。球は、高速で回るこまにつながっているので、機体が<b>左右に傾いても、いっしょに傾きません</b>。前後は、しくみで動きの向きを変えて、<b>機首を上げると、水平の線が下がる</b>ようにしてあります。空が広く見えるので、窓の外の景色と同じ向きに読めます。途中で見る場所を操縦席へ移すと、同じ動きなのに、今度は球と部屋のほうが傾いて見えます。「何を止めて、何を動かして見せるか」は、地図の回転を考える時の手がかりになります。',
+  init:(el) => { let st; const stop = MX.view3(el, (S) => {
+    const { T, w, h } = S, nar = w < 600; S.sun.shadow.mapSize.set(1024, 1024); S.sun.shadow.radius = 9;
+    const white = S.mat('#f3f0e8', .62), grey = S.mat('#c9c5ba', .8), orange = S.mat('#f0601a', .42), brass = S.mat('#c8973f', .3, .9), dark = S.mat('#2b3236', .6), wall = new T.Color('#aebfbb'); S.scene.background = wall;
+    // 部屋：床・奥の壁・本物の地平の高さに引いた青い線・四角い窓
+    const room = S.group(), FL = -3.1, fl = S.add(new T.PlaneGeometry(60, 40), S.mat('#93a6a2', .7), room); fl.rotation.x = -PI / 2; fl.position.set(0, FL, 0); const bw = S.add(new T.PlaneGeometry(60, 26), S.mat('#b4c5c1', .95), room); bw.position.set(0, 6, -11); const line = S.add(new T.PlaneGeometry(60, .1), new T.MeshBasicMaterial({ color:'#f7f2e4' }), room); line.position.set(0, 0, -10.96); const base = S.add(new T.PlaneGeometry(60, .35), S.mat('#7f918d', .9), room); base.position.set(0, FL + .17, -10.95);
+    for (const x of [5.6, 10.6]){ const a = S.box3(3, 5.2, .3, S.mat('#8fa19d', .9), .02, room); a.position.set(x, 1.1, -10.9); const b = S.add(new T.PlaneGeometry(2.6, 4.8), new T.MeshBasicMaterial({ color:'#f7fafb' }), room); b.position.set(x, 1.1, -10.74); for (const [p, q, X, Y] of [[.1, 4.8, 0, 0], [2.6, .1, 0, .6]]){ const m = S.add(new T.PlaneGeometry(p, q), S.mat('#8fa19d', .9), room); m.position.set(x + X, 1.1 + Y, -10.72); } }
+    // 機体（K）：後ろから見た、輪切りの胴。翼・エンジン
+    const K = S.group(), R0 = 1.2, R1 = 1.52, SP = nar ? 2.95 : 3.5; K.rotation.order = 'YXZ';
+    const pr = [[R1, 0], [R1 + .02, .4], [R1, 1.4], [R1 - .1, 2.6], [1.15, 3.8], [.62, 4.7], [.2, 5.1], [0, 5.16]], hull = new T.LatheGeometry(new T.SplineCurve(pr.map(p => new T.Vector2(...p))).getPoints(48), 72); hull.rotateX(-PI / 2); S.add(hull, white, K);
+    const shape = new T.Shape(); shape.absarc(0, 0, R1, 0, TAU); const hole = new T.Path(); hole.absarc(0, 0, R0, 0, TAU, true); shape.holes.push(hole); const rim = S.add(new T.ExtrudeGeometry(shape, { depth:.1, bevelEnabled:true, bevelSize:.025, bevelThickness:.025, bevelSegments:3, curveSegments:72 }), white, K); rim.position.z = -.05;
+    const cup = new T.Mesh(new T.CylinderGeometry(R0, R0, 1.7, 64, 1, true), new T.MeshStandardMaterial({ color:'#6f7678', roughness:.9, side:T.BackSide })); cup.rotation.x = PI / 2; cup.position.z = -.85; K.add(cup); const back = S.add(new T.CircleGeometry(R0, 48), S.mat('#545b5e', .95), K); back.position.z = -1.65;
+    for (const s of [-1, 1]){ const sh = new T.Shape(); [[1.3, -.75], [SP, -1.75], [SP, -2.35], [1.3, -2.75]].forEach(([x, y], i) => i ? sh.lineTo(x, y) : sh.moveTo(x, y)); const wg = new T.ExtrudeGeometry(sh, { depth:.07, bevelEnabled:true, bevelSize:.05, bevelThickness:.045, bevelSegments:4 }); wg.rotateX(PI / 2); if (s < 0) wg.scale(-1, 1, 1); const m = S.add(wg, new T.MeshStandardMaterial({ color:'#f3f0e8', roughness:.62, side:T.DoubleSide }), K); m.position.y = -.25; m.rotation.z = s * .06;
+      const e = S.cyl(.27, 1.1, white, 36, K, .2); e.rotation.x = PI / 2; e.position.set(s * SP * .66, -.45, -1.75); const f = S.cyl(.17, .06, dark, 30, K); f.rotation.x = PI / 2; f.position.set(s * SP * .66, -.45, -1.19); const tp = S.box3(.05, .12, .62, orange, .02, K); tp.position.set(s * (SP + .03), -.25 + SP * .058, -2.05); }
+    // 尾：胴の上に立つ板と、その上の小さな翼（後ろから見て、ひと目で飛行機と分かるように）
+    const poly = (ps, d) => { const s = new T.Shape(); ps.forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); return new T.ExtrudeGeometry(s, { depth:d, bevelEnabled:true, bevelSize:.035, bevelThickness:.03, bevelSegments:3 }); }, fin = poly([[-2.1, 1.4], [-.3, 1.4], [-.1, 2.12], [-.8, 2.12]], .07); fin.rotateY(-PI / 2); fin.translate(.035, 0, 0); S.add(fin, white, K);
+    const tail = poly([[0, -.95], [1.15, -.5], [1.15, -.12], [0, -.05], [-1.15, -.12], [-1.15, -.5]], .05); tail.rotateX(PI / 2); tail.translate(0, 2.2, 0); S.add(tail, white, K); for (const s of [-1, 1]){ const t = S.box3(.05, .1, .42, orange, .02, K); t.position.set(s * 1.2, 2.17, -.31); }
+    // ふちの角度目もり（10・20・30・45・60度）と、機体の印
+    for (const a of [-60, -45, -30, -20, -10, 0, 10, 20, 30, 45, 60]){ const big = a % 30 === 0, m = S.box3(big ? .05 : .03, big ? .2 : .13, .03, dark, .005, K), q = (90 - a) * RAD, r = R0 + (big ? .14 : .11); m.position.set(Math.cos(q) * r, Math.sin(q) * r, .085); m.rotation.z = -a * RAD; }
+    // 機体の印：球のすぐ前に、機体と同じ向きで置く。短い2本の翼と、中央の点
+    const mk = new T.MeshStandardMaterial({ color:'#f0601a', roughness:.5, emissive:'#f0601a', emissiveIntensity:.25 }); for (const s of [-1, 1]){ const b = S.box3(.4, .07, .03, mk, .012, K); b.position.set(s * .44, 0, 1.03); const c = S.box3(.07, .15, .03, mk, .012, K); c.position.set(s * .275, -.05, 1.03); } const dot = S.add(new T.SphereGeometry(.05, 20, 14), mk, K); dot.position.z = 1.08;
+
+    // 外の枠（ロールの軸で機体に付き、ピッチだけ機体といっしょに動く）
+    const Gm = S.group(), yo = S.add(new T.TorusGeometry(1.115, .035, 12, 48, PI), brass, Gm); yo.rotation.x = -PI / 2; for (const s of [-1, 1]){ const p = S.cyl(.05, .14, brass, 20, Gm); p.rotation.z = PI / 2; p.position.x = s * 1.08; } const pin = S.cyl(.06, .5, brass, 20, Gm); pin.rotation.x = PI / 2; pin.position.z = -1.36;
+    // 球：10度ごとに線、数字は20と40だけ
+    const tx = sprite(2048, 1024, 1, (c) => { const g = c.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, '#1f5c8c'); g.addColorStop(1, '#5aa3cc'); c.fillStyle = g; c.fillRect(0, 0, 2048, 512); const b = c.createLinearGradient(0, 512, 0, 1024); b.addColorStop(0, '#a8622f'); b.addColorStop(1, '#5b2f15'); c.fillStyle = b; c.fillRect(0, 512, 2048, 512); c.fillStyle = '#fffaf0'; c.fillRect(0, 505, 2048, 14);
+      for (let k = 0; k < 24; k++){ const x = k / 24 * 2048; c.fillStyle = 'rgba(255,250,240,.35)'; c.fillRect(x - 1.5, 512 + 40, 3, 300); }
+      c.textAlign = 'center'; c.textBaseline = 'middle'; for (const X of [512, 1536]) for (let d = 10; d <= 40; d += 10) for (const s of [-1, 1]){ const y = 512 + s * d / 180 * 1024, l = d % 20 ? 46 : 84; c.fillStyle = '#fffaf0'; c.fillRect(X - l, y - 3, l * 2, 6); if (!(d % 20)){ c.font = '800 34px sans-serif'; c.fillText(d, X - l - 32, y + 1); c.fillText(d, X + l + 32, y + 1); } } for (const X of [512, 1536]) for (let d = 5; d < 40; d += 10) for (const s of [-1, 1]){ c.fillStyle = 'rgba(255,250,240,.8)'; c.fillRect(X - 18, 512 + s * d / 180 * 1024 - 2, 36, 4); } });
+    const bt = new T.CanvasTexture(tx); bt.colorSpace = T.SRGBColorSpace; bt.anisotropy = 8; const ball = S.add(new T.SphereGeometry(1.04, 72, 48), new T.MeshPhysicalMaterial({ map:bt, roughness:.42, clearcoat:.5, clearcoatRoughness:.25 })); ball.rotation.y = 0;
+    bake(T, K); bake(T, room); bake(T, Gm); room.traverse(m => { m.castShadow = false; });
+    // 同じ操縦を2回。1回目は部屋から、2回目は操縦席から
+    const HALF = 8, mv = (u) => [track([[0, 14], [1.6, 42], [2.5, 42], [4.7, -36], [5.7, -36], [7.2, 4], [8, 14]], u, ease.inOutSine), track([[0, 2], [2, -3], [4, 13], [5.6, 6], [7, -8], [8, 2]], u, ease.inOutSine)];
+    const D = nar ? 13 : 10.8, SX = nar ? 0 : -.35, SY = nar ? .68 : .4, cr = nar ? [1.3, 1.4, 12.8] : [2, 1.3, 10.6], room0 = new T.Vector3(...cr), q0 = new T.Quaternion(), q1 = new T.Quaternion(), m4 = new T.Matrix4(), tg = new T.Vector3(nar ? .2 : SX, SY, -.3), up = new T.Vector3(0, 1, 0), p1 = new T.Vector3(), o = new T.Vector3(); let b = 0, roll = 0, pit = 0;
+    S.sim = (dt, t) => { const u = mod(t, HALF * 2), auto = u > HALF - .3 && u < HALF * 2 - 1.3 ? 1 : 0; b = clamp(b + Math.sign((st && st.v ? st.v - 1 : auto) - b) * dt / 1.25); if (!st || !st.v){ if (Math.abs(b - auto) < .001) b = auto; } };
+    S.frame = (dt, t) => { [roll, pit] = mv(mod(t, HALF)); K.rotation.set(pit * RAD, 0, -roll * RAD); Gm.rotation.set(pit * RAD, 0, 0); ball.rotation.x = 2 * pit * RAD;      // 機体の2倍を同じ向きに回す：機首を上げると、線が下がる
+      const e = ease.inOutCubic(clamp(b)); K.updateMatrixWorld(); m4.lookAt(room0, tg, up); q0.setFromRotationMatrix(m4); p1.set(SX, SY, D).applyQuaternion(K.quaternion); q1.copy(K.quaternion); S.cam.position.copy(room0).lerp(p1, e); if (e > 0 && e < 1) S.cam.position.setLength(lerp(room0.length(), p1.length(), e)); S.cam.quaternion.copy(q0).slerp(q1, e); };
+    S.after = (g, pw) => { const k = pw / w, e = b > .5; g.save(); g.scale(k, k); g.fillStyle = '#22292c'; g.textBaseline = 'alphabetic'; const x = nar ? 14 : 24, say = b > .02 && b < .98 ? '見る場所を移す' : e ? '操縦席から：傾くのは球と部屋' : '部屋から：傾くのは機体'; fitF(g, say, nar ? 17 : 21, w - 66); g.fillText(say, x, nar ? 32 : 40); g.font = `700 14px ${FONT}`; const a = Math.round(Math.abs(roll)), c = Math.round(Math.abs(pit)); g.fillText(a < 1 ? '左右は水平' : (roll > 0 ? '右' : '左') + `に ${a}°`, x, nar ? 56 : 66); g.fillText(c < 3 ? '前後はほぼ水平' : pit > 0 ? `機首上げ ${c}°：${nar ? '' : '線が下がり、'}空が増える` : `機首下げ ${c}°：${nar ? '' : '線が上がり、'}地面が増える`, x, nar ? 77 : 88); g.restore(); };
+  }, { fov:25, orbit:false, env:.62, sun:1.9, sunAt:[-4.5, 8, 6], shadow:6, fit:1.0, still:2.4, cls:'mx-s-meter-ball', label:'翼と尾のある白い飛行機を後ろから見た形。輪切りの胴に、空と地面をぬり分けた球が入っている。機体が左右に傾いても球は傾かず、機首を上げると水平の線が下がって空が増える。操縦席の視点では、球と部屋が傾いて見える' }); st = MX.panel(el, [['v', '見る場所', ['自動で移る', '部屋から', '操縦席から']]]); return stop; },
+  recipe:[['傾き', '左右は 右42° → 左36°、前後は −8〜13°。1回の操縦が 8秒'], ['見る場所', '1.25秒で部屋から操縦席へ移る。その間も機体は動き続ける'], ['球の左右', '部屋に対して回さない（機体から見ると、傾きと逆に回る）'], ['球の前後', '機首を上げると線は下がり、空が増える。下げると線は上がり、地面が増える。作る時は、部屋に対して機体の2倍、同じ向きに回す（上に13°なら26°）'], ['ふちの目もり', '左右に 10・20・30・45・60°'], ['色', '部屋 #b4c5c1・白い機体・空 #5aa3cc・土 #a8622f・印 #f0601a']],
+  reduce:'機体が右に大きく傾いた、部屋からの1枚で止めます。',
+  prompt:`飛行機の「姿勢指示器」のしくみを、three.js の3Dの展示模型として作ってください。伝えたいこと：「左右に傾いているのは球ではなく機体。どこから見るかで、傾いて見える物が変わる」。
+・淡い青緑 #b4c5c1 の展示室。奥の壁に、目の高さの白い線を1本（本物の地平線の役）。床・窓・やわらかい影。
+・主役は、胴を輪切りにして後ろから見た白い機体。胴の丸い口の中に、直径いっぱいの球。球は上半分が空色 #5aa3cc、下半分が土色 #a8622f、境目に白い水平線、上下に10度ごとの線（数字は20と40だけ）と、その間の短い線。口のふちに 10・20・30・45・60度の目もり。球のすぐ前に、オレンジ #f0601a の短い印（左右に、外へのびる短い棒の内側のはしを下へ折ったL字。中央に点。機体に固定）。左右に翼とエンジン。胴の上に尾の板を立て、その上に小さな翼をのせて、後ろから見ても飛行機と分かる形にする。
+・動き：機体のグループだけを、左右（ロール）と前後（ピッチ）に回す。右に42度 → 少し止まる → 左に36度 → 戻る、を8秒で。球は左右には一切回さない。前後は、機体の角度の2倍を、機体と同じ向きに球へかける。こうすると、機首を上げると線は印より下がって空が広く見え、機首を下げると線は上がって地面が広く見える。球を後ろから支えるしんちゅうの枠は、前後の傾きだけ機体に合わせる。
+・見せ場：1回目の操縦は部屋に固定したカメラ、2回目は機体に固定したカメラ（機体の回転をそのままカメラの回転にする）。間は1.25秒かけて、位置と向きの両方をなめらかに移す。操縦席の視点では、印とふちが止まり、球と部屋全体が反対に傾く。
+・左上に「部屋から：傾くのは機体」「操縦席から：傾くのは球と部屋」と、いまの角度、「機首上げ 13°：線が下がり、空が増える」。言葉は、カメラがどちらにあるかで切り替える。
+・ボタンで「自動で移る／部屋から／操縦席から」を選べる。スマホの幅では翼を少し短くし、カメラを引いて、翼の先と尾まで画面に入れる。`,
+  code:`plane.rotation.set(pitch, 0, -roll);        // 動かすのは機体だけ
+ball.rotation.set(2 * pitch, 0, 0);         // 左右は回さない。前後は2倍：機首を上げると、線が下がる
+seat.set(0, .4, 10.8).applyQuaternion(plane.quaternion);
+camera.position.copy(roomView).lerp(seat, k);                 // k：0=部屋、1=操縦席
+camera.quaternion.copy(roomLook).slerp(plane.quaternion, k);  // 機体と同じ回転にすると、球が回って見える` });
+

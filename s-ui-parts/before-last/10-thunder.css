@@ -1,0 +1,14 @@
+
+/* 1. 雷までの距離：雨雲の墨・紙・いなずまの黄 */
+.mx-s-ui-thunder .mx-s-ui-app{ background:#232834; color:#f1ede2; }
+.mx-s-ui-thunder canvas{ position:absolute; left:0; top:0; }
+.mx-s-ui-thunder .side{ position:absolute; left:32px; top:0; bottom:0; width:268px; display:flex; flex-direction:column; justify-content:center; }
+.mx-s-ui-thunder .cap{ font-weight:700; font-size:15px; }
+.mx-s-ui-thunder .num{ font:900 64px/1 var(--fs); letter-spacing:-.03em; white-space:nowrap; margin:6px 0 2px; height:66px; } .mx-s-ui-thunder .num small{ font-size:22px; font-weight:700; letter-spacing:0; margin-left:6px; }
+.mx-s-ui-thunder .msg{ height:92px; font-size:14px; line-height:1.55; } .mx-s-ui-thunder .safe{ height:52px; font-size:14px; line-height:1.5; font-weight:900; color:#ffd21f; } .mx-s-ui-thunder .safe span{ display:inline-block; }
+.mx-s-ui-thunder .go{ height:64px; font-size:22px; font-weight:900; text-align:center; color:#1b1f29; background:#ffd21f; border-radius:32px; }
+.mx-s-ui-thunder .go[data-s=count]{ background:#f1ede2; }
+.mx-s-ui-thunder .go[aria-disabled]{ background:#8f94a3; cursor:default; }
+.mx-s-ui-thunder .no{ align-self:center; min-height:34px; margin-top:6px; padding:4px 12px; font-size:13px; text-decoration:underline; text-underline-offset:4px; }
+.mx-s-ui-thunder .mx-s-ui-app button:focus-visible{ outline:3px solid #fff; outline-offset:3px; }
+@media (max-width:640px){ .mx-s-ui-thunder .side{ left:16px; right:16px; top:auto; bottom:0; width:auto; height:282px; justify-content:flex-start; } .mx-s-ui-thunder .cap{ font-size:14px; } .mx-s-ui-thunder .num{ font-size:46px; height:48px; margin:2px 0; } .mx-s-ui-thunder .num small{ font-size:18px; } .mx-s-ui-thunder .msg{ height:84px; font-size:13px; } .mx-s-ui-thunder .safe{ height:40px; font-size:12px; } .mx-s-ui-thunder .go{ height:52px; font-size:19px; flex:none; } .mx-s-ui-thunder .no{ min-height:32px; margin-top:2px; } }

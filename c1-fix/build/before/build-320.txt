@@ -1,0 +1,7 @@
+✗ 舞台が用意できていない（three.js の読み込みが間に合わない。撮り直す）：跳ね橋が開いて船が通る
+写真: C:\Myapp\_review\mx\c1-eval\build-320-1.jpg
+写真: C:\Myapp\_review\mx\c1-eval\build-320-2.jpg
+写真: C:\Myapp\_review\mx\c1-eval\build-320-3.jpg
+写真: C:\Myapp\_review\mx\c1-eval\build-320-4.jpg
+写真: C:\Myapp\_review\mx\c1-eval\build-320-5.jpg
+10 項目・問題 1 件

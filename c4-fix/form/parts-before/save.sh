@@ -1,0 +1,1 @@
+sh /c/Myapp/_review/mx/d-form-parts/build.sh && cd /c/Myapp/VCD-mx-d-form && git add data/mx-d-form.js data/mx-d-form.css && git commit -qm "3Dの動き表現集：$1" && git auto push -u origin mx/d-form 2>&1 | tail -2

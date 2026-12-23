@@ -1,0 +1,48 @@
+== 1000
+写真: C:\Myapp\_review\mx\d-ui-photos\w1000\ui-1000-1.jpg
+写真: C:\Myapp\_review\mx\d-ui-photos\w1000\ui-1000-2.jpg
+写真: C:\Myapp\_review\mx\d-ui-photos\w1000\ui-1000-3.jpg
+写真: C:\Myapp\_review\mx\d-ui-photos\w1000\ui-1000-4.jpg
+写真: C:\Myapp\_review\mx\d-ui-photos\w1000\ui-1000-5.jpg
+9 項目・問題 0 件
+== 320
+写真: C:\Myapp\_review\mx\d-ui-photos\w320\ui-320-1.jpg
+写真: C:\Myapp\_review\mx\d-ui-photos\w320\ui-320-2.jpg
+写真: C:\Myapp\_review\mx\d-ui-photos\w320\ui-320-3.jpg
+写真: C:\Myapp\_review\mx\d-ui-photos\w320\ui-320-4.jpg
+写真: C:\Myapp\_review\mx\d-ui-photos\w320\ui-320-5.jpg
+9 項目・問題 0 件
+== 271
+写真: C:\Myapp\_review\mx\d-ui-photos\w271\ui-271-1.jpg
+写真: C:\Myapp\_review\mx\d-ui-photos\w271\ui-271-2.jpg
+写真: C:\Myapp\_review\mx\d-ui-photos\w271\ui-271-3.jpg
+写真: C:\Myapp\_review\mx\d-ui-photos\w271\ui-271-4.jpg
+写真: C:\Myapp\_review\mx\d-ui-photos\w271\ui-271-5.jpg
+9 項目・問題 0 件
+== reduce
+写真: C:\Myapp\_review\mx\d-ui-photos\reduce\ui-320-reduce-1.jpg
+写真: C:\Myapp\_review\mx\d-ui-photos\reduce\ui-320-reduce-2.jpg
+写真: C:\Myapp\_review\mx\d-ui-photos\reduce\ui-320-reduce-3.jpg
+写真: C:\Myapp\_review\mx\d-ui-photos\reduce\ui-320-reduce-4.jpg
+写真: C:\Myapp\_review\mx\d-ui-photos\reduce\ui-320-reduce-5.jpg
+9 項目・問題 0 件
+== dark
+△ 動いていない（操作してから動く見本なら問題ない）：3辺がはがれて並ぶ箱
+写真: C:\Myapp\_review\mx\d-ui-photos\dark\ui-1000-dark-1.jpg
+写真: C:\Myapp\_review\mx\d-ui-photos\dark\ui-1000-dark-2.jpg
+写真: C:\Myapp\_review\mx\d-ui-photos\dark\ui-1000-dark-3.jpg
+写真: C:\Myapp\_review\mx\d-ui-photos\dark\ui-1000-dark-4.jpg
+写真: C:\Myapp\_review\mx\d-ui-photos\dark\ui-1000-dark-5.jpg
+9 項目・問題 0 件
+== press
+△ 操作 84 個・動かしても絵が変わらない：E列 4番、役者は93%見えます、おとな … すわる前に、その席から見る劇場
+△ 操作 10 個・動かしても絵が変わらない：A席、左の窓側。日が当たるのは90分のうち0分、行き（南へ） … 日の当たらない席をさがす列車
+△ 操作 5 個・動かしても絵が変わらない：駅から家へ … 坂をさけて道をえらび直す丘
+△ 操作 8 個・動かしても絵が変わらない：そのまま … 角を曲がれるか、運んでみるソファ
+✓ 操作 5 個 … 3辺がはがれて並ぶ箱
+△ 操作 6 個・動かしても絵が変わらない：5号15cm … 人数で切ると皿にのるケーキ
+✓ 操作 5 個 … 家族の水が埋めていく棚
+✓ 操作 4 個 … 本体とインクをのせる天びん
+✓ 操作 3 個 … ふたを上げないと送れないレバー
+9 項目・問題 0 件
+== 終わり

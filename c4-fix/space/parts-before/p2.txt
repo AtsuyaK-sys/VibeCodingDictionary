@@ -1,0 +1,6 @@
+me.adv(5); const o=[]; const cpu=(f,n=60)=>{const a=[];for(let i=0;i<n;i++){const t=performance.now();f();a.push(performance.now()-t);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);}a.sort((x,y)=>x-y);return a[n>>1].toFixed(2)};
+o.push('cpu full '+cpu(()=>me.adv(1/60))); o.push('cpu frame '+cpu(()=>S.frame(1/60,S.t))); const main=F._main; o.push('cpu world '+cpu(()=>{r.setRenderTarget(main);r.render(F.world,S.cam);r.setRenderTarget(null)}));
+o.push('full '+meas(()=>me.adv(1/60),60));
+const c2=document.createElement('canvas').getContext('2d'), cv=st.querySelector('canvas'); const g=()=>{me.adv(1/60);c2.drawImage(cv,0,0,1,1);c2.getImageData(0,0,1,1)}; const aa=[];for(let i=0;i<60;i++){const t=performance.now();g();aa.push(performance.now()-t)}aa.sort((x,y)=>x-y);o.push("tool way "+aa[30].toFixed(1));
+const e=[];for(let i=0;i<30;i++){const t=performance.now();S.sim&&0;const w=performance.now();c2.drawImage(cv,0,0,1,1);c2.getImageData(0,0,1,1);e.push(performance.now()-w)}e.sort((x,y)=>x-y);o.push('readback only '+e[15].toFixed(1));
+return o.join('\n');

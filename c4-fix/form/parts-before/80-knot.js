@@ -1,0 +1,62 @@
+/* ---------- 本結びが締まる（組みひも） ---------- 2本のひもを点の列で計算し、締まるまでの道すじを先に求めておく */
+// 本結びのはじめの形から、4つの端を引いて締まるまでを計算する（R:ひもの半径、DS:点の間かく、X0:端の場所）。upTo(k) で、k枚目の形ができる所まで計算を進める
+const reef = (R, DS, X0, FLOOR) => { const make = (g) => { const P = []; for (let i = 0; i <= 600; i++){ const u = i / 300 - 1, s = Math.sign(u) || 1, a = 1 - Math.abs(u), b = (a - .7) / .3 * PI / 2, x = a < .7 ? lerp(-X0, .3, a / .7) : .3 + Math.sin(b) * 1.2, wd = lerp(.25, .8, sm(-1.6, -.1, x)); P.push([x, a < .7 ? -s * wd : -s * .8 * Math.cos(b), g * lerp(-.27, .27, sm(.15, .85, Math.abs(x))) + lerp(FLOOR - g * .27, 0, sm(-X0, -1.7, x))]); } return P; };
+  const even = (P) => { const o = [P[0]]; let acc = 0; for (let i = 1; i < P.length; i++){ const a = P[i - 1], b = P[i], l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); let at = 0; while (acc + l - at >= DS){ at += DS - acc; acc = 0; const k = at / l; o.push([lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)]); } acc += l - at; } return o; };
+  const A = even(make(1)), B = even(make(-1)), N = Math.min(A.length, B.length), x = new Float64Array(N * 6), FR = [], D = 2 * R, E = [0, N - 1, N, 2 * N - 1]; for (let i = 0; i < N; i++){ x.set(A[i], i * 3); x.set([-B[i][0], B[i][1], B[i][2]], (N + i) * 3); } const o = Float64Array.from(x), y0 = E.map(i => Math.sign(x[i * 3 + 1]) * .19); let pairs = [], pull = 0, strain = 0, st = 0, held = 0;
+  const step = () => { if (st > 30){ if (strain < .009) pull += .004; else if (strain < .022) pull += .0015; else held++; }
+    if (st % 6 === 0){ pairs = []; for (let i = 0; i < 2 * N; i++) for (let j = i + 1; j < 2 * N; j++){ if (i < N === j < N && j - i < 6) continue; const dx = x[i * 3] - x[j * 3]; if (dx > .48 || dx < -.48) continue; const dy = x[i * 3 + 1] - x[j * 3 + 1], dz = x[i * 3 + 2] - x[j * 3 + 2]; if (dx * dx + dy * dy + dz * dz < .23) pairs.push(i * 3, j * 3); } }
+    for (let i = 0; i < 6 * N; i++){ const v = (x[i] - o[i]) * .5; o[i] = x[i]; x[i] += v - (i % 3 === 2 ? .0006 : 0); }
+    for (let it = 0; it < 18; it++){ strain = 0;
+      for (let r = 0; r < 2; r++){ for (let k = 0; k < N - 1; k++){ const i = (r * N + (it & 1 ? N - 2 - k : k)) * 3, j = i + 3, dx = x[j] - x[i], dy = x[j + 1] - x[i + 1], dz = x[j + 2] - x[i + 2], d = Math.sqrt(dx * dx + dy * dy + dz * dz) + 1e-9, f = .5 * (d - DS) / d; strain += d / DS - 1; x[i] += dx * f; x[i + 1] += dy * f; x[i + 2] += dz * f; x[j] -= dx * f; x[j + 1] -= dy * f; x[j + 2] -= dz * f; }
+        for (let k = 2; k < N - 2; k++){ const i = (r * N + k - 2) * 3, j = i + 12, dx = x[j] - x[i], dy = x[j + 1] - x[i + 1], dz = x[j + 2] - x[i + 2], d = Math.sqrt(dx * dx + dy * dy + dz * dz) + 1e-9, m = DS * 3.1; if (d < m){ const f = .22 * (m - d) / d; x[i] -= dx * f; x[i + 1] -= dy * f; x[i + 2] -= dz * f; x[j] += dx * f; x[j + 1] += dy * f; x[j + 2] += dz * f; } } } strain /= 2 * N;
+      for (let c = 0; c < pairs.length; c += 2){ const i = pairs[c], j = pairs[c + 1], dx = x[j] - x[i], dy = x[j + 1] - x[i + 1], dz = x[j + 2] - x[i + 2], d2 = dx * dx + dy * dy + dz * dz; if (d2 < D * D){ const d = Math.sqrt(d2) + 1e-9, f = .5 * (D - d) / d; x[i] -= dx * f; x[i + 1] -= dy * f; x[i + 2] -= dz * f; x[j] += dx * f; x[j + 1] += dy * f; x[j + 2] += dz * f; } }
+      for (let i = 0; i < 2 * N; i++) if (x[i * 3 + 2] < FLOOR) x[i * 3 + 2] = FLOOR;
+      E.forEach((i, k) => { x[i * 3] = (k < 2 ? -1 : 1) * (X0 + pull); x[i * 3 + 1] = y0[k]; x[i * 3 + 2] = FLOOR; }); }
+    if (st >= 24 && st % 10 === 4) FR.push(Float32Array.from(x)); st++; };
+  return { FR, N, upTo(k){ while (FR.length <= k && held < 60 && st < 1500) step(); return FR; } }; };
+items.push({ name:'本結びが締まる：ひもの太さが、形を決める', en:'Tightening Reef Knot', h:440, wide:true, tags:['3D', '組みひも', '結び目', '締まる', '計算の動き'],
+  desc:'赤と生成り、2本の組みひもの<b>本結び</b>が、4本の端を引かれて締まります。結び目の形は手で描かず、「ひもは通りぬけない」「長さは変わらない」という決まりだけで計算しています。だから、引くほど輪がたがいを締め、最後は左右のそろった結び目に落ち着きます。約束・縁・ていねいな包装を伝える場面に使えます。飾りや包みの結び方なので、人や重い荷物を支えるロープの説明には使わないでください。',
+  recipe:[['計算', '1本を97個の点の列にする。となりの点との間は .12、ひもの半径は .17。点どうしが半径の2倍より近づいたら、押し離す'], ['交わり', '6か所。上下の重なり方は、締まるまで入れかわらない（全部の形で数えて確かめた）'], ['時間', '1周13秒。0.3〜4.2秒 締まる、8.6秒まで見せる、12.2秒までにゆるむ（締まった道すじを逆にたどる）'], ['ひも', '12本の糸束を交互にくぐらせた編み目。糸の丸みと細いすじを、面の向きで付ける。12本に1本だけ金糸（金属 .7）'], ['素材', 'ひもは粗さ .50 に、絹のような弱い照り。布は紺 #27406b、粗さ .95 の平織り'], ['光', '左の奥から暖かい日ざし1つ。影のふちは少しやわらかい'], ['カメラ', '画角24度、斜め上約50度から。締まるにつれて、約0.6倍の距離まで近よる']],
+  reduce:'締まりきった結び目の1枚で止めます。',
+  prompt:`three.js で、2本の組みひもの本結びが、端を引かれて締まる見本を作ってください。上から見た、大きく写した絵にします。
+・ひもの計算：1本を97個の点の列にする（間かく .12、半径 .17）。1回ごとに、①となりの点との長さをもどす ②折れすぎた所を広げる ③点どうしが .34 より近いと押し離す ④床より下に行かせない、を18回くり返す。4本の端を、少しずつ左右へ動かす。のびが約2%になったら引くのを止める。通りぬけないように、引く速さは、のびが小さい時だけ速くする。
+・はじめの形：赤は左から入って右でまがり、左へ帰る。生成りはその鏡の形。赤は、自分の足（左）と自分の輪（右）では上、真ん中の2か所では下を通る。交わりは全部で6か所。
+・見せ方：点の列をなめらかな曲線にして、管の形を作る。管の表面に、12本の糸束がななめに交わる編み目を計算で付ける。糸束の丸み、細いすじ、交わりの暗いみぞも入れる。12本に1本は金糸。赤 #a3120f、生成り #efe3cb、金 #d9a545。
+・素材：粗さ .50 に、絹のような弱い照り（sheen）。布は紺 #27406b の平織りで、粗さ .95。まわりへ行くほど暗く。
+・光：左の奥から、暖かい日ざしを1つ（#fff0dc）。影は少しだけやわらかく。写り込みは上に大きな灯り、右に細い灯り。
+・動き：1周13秒。0.3〜4.2秒で締まる → 8.6秒まで見せる → 計算しておいた形を逆にたどって、12.2秒までにゆるめる。
+・カメラ：画角24度、斜め上約50度。締まるにつれて近よる。
+・スマホの幅では、結び目を中心に大きく入れ、ひもの端は画面の外へ出す。動きを減らす設定では、締まりきった1枚で止める。`,
+  code:`// 1回の計算：長さを保ち、太さのぶんだけ離れる
+for (let n = 0; n < 18; n++){
+  for (const [a, b] of neighbors) keepDistance(a, b, 0.12);   // のびない
+  for (const [a, b] of nearPairs)
+    if (distance(a, b) < 0.34) keepDistance(a, b, 0.34);      // 通りぬけない
+  ends.forEach(e => e.x = e.side * (3.4 + pull));             // 端を引く
+}
+if (stretch < 0.009) pull += 0.004;       // ぴんと張るまで引く
+else if (stretch < 0.022) pull += 0.0015;`,
+  init:(el) => MX.view3(el, (S) => {
+    const { T, w, h } = S, nar = w < 600, say = caption(S, '#f3e6cf'), R = .17, DS = .12;
+    studio(S, ['#6e7787', '#141a26'], [[-4, 7, -3, 5, 4, '#fff3e0', 6], [6, 5, 4, 1.4, 6, '#ffffff', 5], [0, 3, 9, 7, 1, '#ffe7d0', 2.5]], .012, .75);
+    const X0 = 3.4, FLOOR = -.41, LAST = 83, K0 = reef(R, DS, X0, FLOOR), { FR, N } = K0; K0.upTo(1);
+    // 描くためのなめらかな線：場所と、ひもの横の向きを、画像の形で頂点シェーダーへわたす
+    const EX = 3.2, M = nar ? 640 : 1100, K = nar ? 18 : 28, data = new Float32Array(M * 4 * 4), tex = new T.DataTexture(data, M, 4, T.RGBAFormat, T.FloatType); tex.needsUpdate = true; S.offs.push(() => tex.dispose());
+    const cur = new Float32Array(N * 6), put = (p) => { const f0 = clamp(p, 0, 1) * LAST; K0.upTo(Math.ceil(f0)); const f = Math.min(f0, FR.length - 1), i = Math.min(FR.length - 2, f | 0), k = f - i, a = FR[i], b = FR[i + 1]; for (let q = 0; q < cur.length; q++) cur[q] = a[q] + (b[q] - a[q]) * k;
+      for (let r = 0; r < 2; r++){ let nx = 0, ny = 0, nz = 1; const O = r * N * 3, at = (i, c) => { i = i < 0 ? 0 : i > N - 1 ? N - 1 : i; return cur[O + i * 3 + c]; }, sp = (u, c) => { if (u < 0) return at(0, c) + (c ? 0 : (r ? 1 : -1) * -u * DS); if (u > N - 1) return at(N - 1, c) + (c ? 0 : (r ? 1 : -1) * (u - N + 1) * DS); const i = Math.min(N - 2, u | 0), k = u - i, a = at(i - 1, c), b = at(i, c), d = at(i + 1, c), e = at(i + 2, c), k2 = k * k, k3 = k2 * k; return ((1 - k) ** 3 * a + (3 * k3 - 6 * k2 + 4) * b + (-3 * k3 + 3 * k2 + 3 * k + 1) * d + k3 * e) / 6; };
+        const E = EX / DS, W = N - 1 + 2 * E; let X = sp(-E, 0), Y = sp(-E, 1), Z = sp(-E, 2); for (let m = 0; m < M; m++){ const u2 = (m + 1) / (M - 1) * W - E, X2 = sp(u2, 0), Y2 = sp(u2, 1), Z2 = sp(u2, 2); let tx = X2 - X, ty = Y2 - Y, tz = Z2 - Z, l = Math.hypot(tx, ty, tz) + 1e-9; tx /= l; ty /= l; tz /= l; const d = nx * tx + ny * ty + nz * tz; nx -= tx * d; ny -= ty * d; nz -= tz * d; l = Math.hypot(nx, ny, nz) + 1e-9; nx /= l; ny /= l; nz /= l;
+          let q = (r * 2 * M + m) * 4; data[q] = X; data[q + 1] = Z; data[q + 2] = -Y; q += M * 4; data[q] = nx; data[q + 1] = nz; data[q + 2] = -ny; X = X2; Y = Y2; Z = Z2; } } tex.needsUpdate = true; };
+    const g = new T.BufferGeometry(), AT = [], I = []; for (let m = 0; m < M; m++) for (let k = 0; k <= K; k++) AT.push(m, k / K); for (let m = 0; m < M - 1; m++) for (let k = 0; k < K; k++){ const a = m * (K + 1) + k, b = a + K + 1; I.push(a, a + 1, b, b, a + 1, b + 1); } g.setAttribute('at', new T.Float32BufferAttribute(AT, 2)); g.setAttribute('position', new T.Float32BufferAttribute(new Float32Array(AT.length / 2 * 3), 3)); g.setAttribute('normal', new T.Float32BufferAttribute(new Float32Array(AT.length / 2 * 3), 3)); g.setIndex(I);
+    const LEN = (N - 1) * DS + 2 * EX, cord = (row, a, b, c) => { const U = { tx:{ value:tex } }, vert = `uniform sampler2D tx; attribute vec2 at; varying vec2 vC; varying vec3 vT, vN3, vW;
+        float braid(vec2 c){ vec2 p = vec2(c.x * 12., c.y * 9.5), q = vec2(p.x + p.y, p.x - p.y), i = floor(q), f = fract(q) - .5; bool o = mod(i.x + i.y, 2.) < .5; float ac = o ? f.y : f.x, al = o ? f.x : f.y; return (1. - 4. * ac * ac) * .55 + (1. - 4. * al * al) * .45; }`,
+        move = `int m = int(at.x); vec3 c0 = texelFetch(tx, ivec2(m, ${row * 2}), 0).xyz, n0 = texelFetch(tx, ivec2(m, ${row * 2 + 1}), 0).xyz, c1 = texelFetch(tx, ivec2(min(m + 1, ${M - 1}), ${row * 2}), 0).xyz, c2 = texelFetch(tx, ivec2(max(m - 1, 0), ${row * 2}), 0).xyz; vec3 t0 = normalize(c1 - c2), b0 = cross(t0, n0); float a = at.y * 6.2831853; vC = vec2(at.y, at.x / ${(M - 1).toFixed(1)} * ${LEN.toFixed(4)}); objectNormal = cos(a) * n0 + sin(a) * b0; transformed = c0 + objectNormal * (${(R - .012).toFixed(3)} + .02 * braid(vC)); vT = t0; vN3 = objectNormal; vW = transformed;`;
+      const m = hook(T, new T.MeshPhysicalMaterial({ color:'#ffffff', roughness:.5, sheen:.5, sheenRoughness:.4, sheenColor:new T.Color(c) }), { U, vert, move, taps:22, frag:`varying vec2 vC; varying vec3 vT, vN3, vW; float gold; float fibre(vec2 c, out vec2 gr, out vec3 id){ vec2 p = vec2(c.x * 12., c.y * 9.5), q = vec2(p.x + p.y, p.x - p.y), i = floor(q), f = fract(q) - .5; bool o = mod(i.x + i.y, 2.) < .5; float ac = o ? f.y : f.x, al = o ? f.x : f.y; float dac = -8. * ac * .55 + .5 * cos(ac * 44.), dal = -8. * al * .3; vec2 dq = o ? vec2(dal, dac) : vec2(dac, dal); gr = vec2(dq.x + dq.y, dq.x - dq.y); id = vec3(mod(o ? i.y : i.x, 12.), o ? 0. : 1., ac); return (1. - 4. * ac * ac) * (1. - 4. * al * al); }`,
+          color:`vec2 gr; vec3 fid; float hh = fibre(vC, gr, fid); gold = step(fid.x, .5); vec3 base = mix(vec3(${new T.Color(a).toArray().map(v => v.toFixed(4))}), vec3(${new T.Color(b).toArray().map(v => v.toFixed(4))}), gold); diffuseColor.rgb = base * (.42 + .62 * smoothstep(0., .5, hh)) * (.93 + .1 * sin(fid.z * 44.));`,
+          normal:`{ vec3 A = normalize(vT), B = normalize(cross(vN3, A)); vec3 nw = normalize(normalize(vN3) - (B * gr.x * -.055 + A * gr.y * .055)); normal = normalize((viewMatrix * vec4(nw, 0.)).xyz); metalnessFactor = gold * .7; }`, rough:'roughnessFactor = mix(roughnessFactor, .34, gold);', ao:`reflectedLight.indirectDiffuse *= .5 + .5 * smoothstep(${(FLOOR - .1).toFixed(2)}, .2, vW.y);` });
+      const me = S.add(g, m); me.frustumCulled = false; depthOf(T, me, { U, vert, move }); return me; };
+    cord(0, '#a3120f', '#d9a545', '#ff6a50'); cord(1, '#efe3cb', '#d9a545', '#fff6e2');
+    // 布：紺の木綿。たて糸とよこ糸の織り目
+    sunAt(S, [-4.6, 6.6, -3.4],   .3, 3, '#fff0dc', 4.4); const cloth = S.add(new T.PlaneGeometry(40, 30), hook(T, new T.MeshStandardMaterial({ color:'#27406b', roughness:.95 }), { taps:26, vert:'varying vec2 vF;', move:'vF = position.xy;', frag:'varying vec2 vF;', color:'{ vec2 p = vF * 26., i = floor(p), f = fract(p) - .5; float o = mod(i.x + i.y, 2.); float k = o < .5 ? 1. - 3. * f.y * f.y : 1. - 3. * f.x * f.x; float r = fract(sin(dot(o < .5 ? vec2(i.y, 1.) : vec2(i.x, 7.), vec2(12.9, 78.2))) * 43758.); diffuseColor.rgb *= (.62 + .45 * k) * (.86 + .28 * r); diffuseColor.rgb *= mix(1., .32, smoothstep(.9, 5.6, length(vF - vec2(-.5, .4)))); }' })); cloth.rotation.x = -PI / 2; cloth.position.y = FLOOR - R + .012; cloth.receiveShadow = true;
+    const LOOP = 13; let was = -1; S.frame = (dt, t) => { const u = mod(t, LOOP), p = track([[0, 0], [.3, 0], [4.2, 1, ease.inOutSine], [8.6, 1], [12.2, 0, ease.inOutSine], [LOOP, 0]], u); if (Math.abs(p - was) > 1e-5){ put(p); was = p; } const z = ease.inOutSine(inv(.15, 1, p)), k = lerp(nar ? 1.02 : .96, nar ? .72 : .6, z); S.cam.position.set(lerp(-.5, .7, z) * k, 7.4 * k, 6.2 * k); S.cam.lookAt(lerp(0, -.04, z), -.2, lerp(.1, .02, z));
+      say(p < .002 ? 'ゆるく組んだ、本結び' : u > 8.6 ? '端を送りもどすと、ゆるむ' : p > .985 ? '左右がそろって、締まった' : p < .55 ? '4本の端を、左右に引く' : '輪が、相手の2本を締めていく'); };
+  }, { cam:[0, 7.4, 6.2], target:[0, -.2, .05], fov:24, fit:1.1, bg:'#0d1626', still:5.4, orbit:false, label:'紺の布の上で、赤と生成りの組みひもの本結びが、4本の端を引かれて締まる' }) });

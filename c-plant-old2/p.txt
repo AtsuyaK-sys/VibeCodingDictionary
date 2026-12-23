@@ -1,0 +1,17 @@
+ひまわりの輪と137.5度 92.8
+  22.88ms 57.3回 drawImage[17x17] 306:144
+  9.59ms 9.2回 drawImage[74x30] 316:188
+  3.78ms 6.1回 drawImage[48x180] 306:144
+  3.18ms 2.0回 drawImage[472x472] 337:144
+  2.41ms 3.0回 drawImage[326x326] 345:85
+  1.52ms 1.0回 drawImage[656x656] 337:144
+  1.39ms 0.5回 drawImage[210x170] 317:136
+  1.27ms 1.0回 clearRect 100:112
+  0.94ms 1.0回 drawImage[328x328] 349:506
+  0.79ms 1.0回 drawImage[298x298] 345:9
+  0.62ms 1.0回 clearRect 341:113
+  0.53ms 0.5回 clearRect 315:59
+  0.45ms 1.0回 fillRect 349:133
+  0.42ms 1.0回 fillRect 349:267
+  0.23ms 1.0回 fillRect 349:196
+0 項目・問題 0 件

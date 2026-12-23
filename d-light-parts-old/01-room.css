@@ -1,0 +1,1 @@
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-light-room){ --stage-h:450px !important; } }

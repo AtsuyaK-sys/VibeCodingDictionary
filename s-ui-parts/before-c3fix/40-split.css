@@ -1,0 +1,13 @@
+
+/* 4. 弦の節で決める割合：くるみの木・真ちゅう・生成りの紙 */
+.mx-s-ui-split .mx-s-ui-app{ background:#4a2a18; color:#f8ecd2; }
+.mx-s-ui-split .mx-s-ui-app > canvas{ position:absolute; left:0; top:0; }
+.mx-s-ui-split .cap{ position:absolute; left:40px; top:18px; font-size:14px; font-weight:700; }
+.mx-s-ui-split .num{ position:absolute; left:40px; top:32px; font:900 42px/1.2 var(--fs); white-space:nowrap; } .mx-s-ui-split .num[data-off]{ color:#cdb48b; }
+.mx-s-ui-split .msg{ position:absolute; left:230px; right:60px; top:48px; height:26px; font-size:16px; font-weight:700; }
+.mx-s-ui-split input{ position:absolute; height:112px; margin:0; background:none; -webkit-appearance:none; appearance:none; outline:0; cursor:ew-resize; touch-action:pan-y; } .mx-s-ui-split input::-webkit-slider-runnable-track{ height:100%; background:none; } .mx-s-ui-split input::-moz-range-track{ background:none; }
+.mx-s-ui-split input::-webkit-slider-thumb{ -webkit-appearance:none; width:44px; height:100%; background:none; border:0; } .mx-s-ui-split input::-moz-range-thumb{ width:44px; height:100%; background:none; border:0; }
+.mx-s-ui-split .page{ position:absolute; top:226px; bottom:16px; display:flex; background:#fbf6ea; color:#2a211a; overflow:hidden; box-shadow:0 10px 22px rgba(20,8,2,.45); }
+.mx-s-ui-split .pic{ flex:none; height:100%; overflow:hidden; border-right:2px solid #fff8e6; }
+.mx-s-ui-split .tx{ flex:1; min-width:0; padding:16px 20px; font-family:var(--mi); font-size:15px; line-height:1.75; overflow:hidden; } .mx-s-ui-split .tx .hd{ font-size:22px; font-weight:700; line-height:1.4; margin-bottom:6px; } .mx-s-ui-split .tx p{ word-break:normal; line-break:strict; }
+@media (max-width:640px){ .mx-s-ui-split .cap{ left:16px; top:14px; } .mx-s-ui-split .num{ left:16px; top:32px; font-size:46px; } .mx-s-ui-split .msg{ left:16px; right:16px; top:92px; height:46px; font-size:14px; } .mx-s-ui-split .page{ top:300px; bottom:16px; } .mx-s-ui-split .tx{ padding:12px 10px; font-size:13px; line-height:1.65; } .mx-s-ui-split .tx .hd{ font-size:17px; } }

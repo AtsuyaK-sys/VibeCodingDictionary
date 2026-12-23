@@ -1,0 +1,1 @@
+cd /c/Myapp/_review/mx/d-material-parts && cat 00-head.js [1-9]*.js zz-tail.js > /c/Myapp/VCD-mx-d-material/data/mx-d-material.js && cp material.css /c/Myapp/VCD-mx-d-material/data/mx-d-material.css && node --check /c/Myapp/VCD-mx-d-material/data/mx-d-material.js && echo ok

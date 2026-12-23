@@ -1,0 +1,2 @@
+.mx-d-light-crane{ cursor:grab; touch-action:pan-y; }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-light-crane){ --stage-h:500px !important; } }

@@ -1,0 +1,2 @@
+cd /c/Myapp/VCD-mx-s-meter; N=/c/Myapp/_review/mx/s-meter-photos/ab-new.js; cp data/mx-s-meter.js $N
+for n in "$@"; do for r in 1 2; do git show 573594f:data/mx-s-meter.js > data/mx-s-meter.js; echo "old $(node tools/sheet.js motion-signals.html meter --only $n --perf --out C:/Myapp/_review/mx/s-meter-photos/perf 2>&1 | grep ms)"; cp $N data/mx-s-meter.js; echo "new $(node tools/sheet.js motion-signals.html meter --only $n --perf --out C:/Myapp/_review/mx/s-meter-photos/perf 2>&1 | grep ms)"; done; done; cp $N data/mx-s-meter.js; git status --short; echo END

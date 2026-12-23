@@ -1,0 +1,1 @@
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-light-rgb){ --stage-h:410px !important; } }

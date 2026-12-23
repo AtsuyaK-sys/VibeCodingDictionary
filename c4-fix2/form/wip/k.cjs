@@ -1,0 +1,3 @@
+const fs=require('fs');const lerp=(a,b,t)=>a+(b-a)*t,sm=(a,b,v)=>{let t=(v-a)/(b-a);t=t<0?0:t>1?1:t;return t*t*(3-2*t)},PI=Math.PI;const R=[];
+for(const f of process.argv.slice(2)){const s=fs.readFileSync(f,'utf8'),i=s.indexOf('const reef ='),j=s.indexOf("items.push({ name:'本結び");const K=new Function('lerp','sm','PI',s.slice(i,j)+';return reef')(lerp,sm,PI)(.17,.12,3.4,-.41);const t=performance.now();K.upTo(83);console.log(f.slice(-28),(performance.now()-t).toFixed(0)+'ms');R.push(K.FR);}
+let m=0;R[0].forEach((a,k)=>a.forEach((v,i)=>m=Math.max(m,Math.abs(v-R[1][k][i]))));console.log('最大の差',m);

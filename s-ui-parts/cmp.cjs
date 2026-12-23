@@ -1,0 +1,2 @@
+const fs=require('fs');const g=(f)=>new Function('TAU',fs.readFileSync(f,'utf8').split('\nconst WIFI =')[0]+';return {field,ROOM}')(Math.PI*2);
+const A=g('wifi-before.txt'),B=g('30-wifi.js');for(const op of [1,0])for(let s=0;s<4;s++){const a=A.field(),b=B.field();a.plan(op);b.plan(op);a.step(s,500);b.step(s,500);console.log(op,s,A.ROOM.devs.map(d=>a.level(d[2],d[3]).toFixed(2)).join(),'|',A.ROOM.devs.map(d=>b.level(d[2],d[3]).toFixed(2)).join())}

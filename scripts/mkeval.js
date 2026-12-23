@@ -1,0 +1,2 @@
+const fs=require('fs');const {loadPage}=require(process.cwd()+'/tools/build-search-index.js');const p=loadPage(process.argv[2]);const out=process.argv[3];
+p.cfg.tabs.forEach(t=>{let s='# '+t.label+'\n';t.sections.forEach(x=>x.items.forEach(i=>{s+=`\n## ${i.name}\n説明: ${i.desc}\n数値のメモ: ${JSON.stringify(i.recipe||[])}\n動きを減らす設定: ${i.reduce||''}\n確かめた程度: ${i.verify||''}\nAIへの指示例: ${i.prompt}\n`}));fs.writeFileSync(out+'/'+t.id+'.md',s)});

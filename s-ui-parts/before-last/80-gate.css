@@ -1,0 +1,12 @@
+
+/* 8. 水門で切り取る待ち時間：石の白・青緑の水・だいだいの水門 */
+.mx-s-ui-gate .mx-s-ui-app{ background:#ece7dc; color:#17302f; }
+.mx-s-ui-gate canvas{ position:absolute; left:0; top:0; }
+.mx-s-ui-gate .cap{ position:absolute; left:32px; top:20px; font-weight:700; font-size:15px; }
+.mx-s-ui-gate .num{ position:absolute; left:32px; top:42px; font:900 44px/1.1 var(--fs); letter-spacing:-.02em; white-space:nowrap; } .mx-s-ui-gate .num span{ font-size:24px; letter-spacing:0; margin-right:14px; } .mx-s-ui-gate .num small{ font-size:22px; }
+.mx-s-ui-gate .best{ position:absolute; right:58px; top:34px; height:52px; padding:0 22px; font-weight:900; font-size:16px; color:#fff; background:#17302f; border-radius:8px; }
+.mx-s-ui-gate .msg{ position:absolute; left:32px; right:32px; bottom:14px; height:24px; font-size:14px; }
+.mx-s-ui-gate input{ position:absolute; margin:0; background:none; -webkit-appearance:none; appearance:none; pointer-events:none; outline:0; touch-action:pan-y; } .mx-s-ui-gate input::-webkit-slider-runnable-track{ height:100%; background:none; } .mx-s-ui-gate input::-moz-range-track{ background:none; }
+.mx-s-ui-gate input::-webkit-slider-thumb{ -webkit-appearance:none; width:32px; height:100%; pointer-events:auto; background:none; border:0; cursor:ew-resize; } .mx-s-ui-gate input::-moz-range-thumb{ width:32px; height:100%; pointer-events:auto; background:none; border:0; cursor:ew-resize; }
+.mx-s-ui-gate .mx-s-ui-app button:focus-visible{ outline:3px solid #d9501f; outline-offset:3px; }
+@media (max-width:640px){ .mx-s-ui-gate .cap{ left:16px; top:14px; font-size:14px; } .mx-s-ui-gate .num{ left:16px; right:16px; top:36px; font-size:40px; } .mx-s-ui-gate .num span{ display:block; font-size:19px; margin:0; } .mx-s-ui-gate .num small{ font-size:20px; } .mx-s-ui-gate .best{ left:16px; right:16px; top:auto; bottom:14px; text-align:center; padding:0; } .mx-s-ui-gate .msg{ left:16px; right:16px; bottom:76px; height:44px; } }

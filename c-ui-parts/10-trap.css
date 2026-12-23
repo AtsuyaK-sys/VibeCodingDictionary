@@ -1,0 +1,17 @@
+/* 1. 二度目で閉じる取り消し：生成り・赤桃・葉の緑 */
+.mx-c-ui-trap .mx-c-ui-app{ display:grid; grid-template-columns:minmax(0,1fr) 316px; background:#f2eedd; color:#2c2a1c; }
+.mx-c-ui-trap canvas{ width:100%; height:100%; min-height:0; }
+.mx-c-ui-trap .side{ display:flex; flex-direction:column; justify-content:center; padding:18px 34px 18px 0; }
+.mx-c-ui-trap .org{ font-size:13px; color:#5d5a42; }
+.mx-c-ui-trap .ttl{ font-size:27px; font-weight:900; line-height:1.3; margin:0 0 10px; }
+.mx-c-ui-trap dl div{ display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-top:1px solid #cfc9ad; } .mx-c-ui-trap dl div:last-child{ border-bottom:1px solid #cfc9ad; }
+.mx-c-ui-trap dl[data-s=shut] div:not(:last-child) dd{ text-decoration:line-through; color:#5d5a42; font-weight:500; }
+.mx-c-ui-trap dt{ color:#5d5a42; } .mx-c-ui-trap dd{ font-weight:700; }
+.mx-c-ui-trap .msg{ min-height:42px; margin:12px 0 10px; font-size:14px; } .mx-c-ui-trap .msg[data-s=prim]{ color:#a3142f; font-weight:700; }
+.mx-c-ui-trap .go{ min-height:48px; padding:6px 16px; text-align:center; font-weight:700; font-size:16px; color:#fff; background:#b3213f; border-radius:24px; } .mx-c-ui-trap .go[data-s=prim]{ background:#7d0f28; } .mx-c-ui-trap .go[data-s=shut]{ background:#47611f; }
+.mx-c-ui-trap .go[aria-disabled]{ background:#655c50; cursor:default; }
+.mx-c-ui-trap .no{ align-self:center; min-height:36px; padding:6px 14px; margin-top:4px; font-size:14px; text-decoration:underline; text-underline-offset:4px; }
+.mx-c-ui-trap button:focus-visible{ outline:3px solid #2c2a1c; outline-offset:3px; }
+@media (max-width:640px){ .mx-c-ui-trap .mx-c-ui-app{ grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; } .mx-c-ui-trap .side{ padding:4px 18px 8px; } .mx-c-ui-trap .org{ display:none; } .mx-c-ui-trap .ttl{ font-size:21px; margin-bottom:4px; } .mx-c-ui-trap dl div{ padding:4px 0; } .mx-c-ui-trap .msg{ margin:8px 0 6px; } }
+
+@media (max-width:360px){ .mx-c-ui-trap .msg{ min-height:63px; line-height:21px; } } @media (max-width:310px){ .mx-c-ui-trap .side{ padding:4px 14px 8px; } .mx-c-ui-trap .go{ padding:6px 4px; font-size:15px; white-space:nowrap; } }

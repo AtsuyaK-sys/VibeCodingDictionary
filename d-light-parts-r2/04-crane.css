@@ -1,0 +1,4 @@
+.mx-d-light-crane{ cursor:grab; touch-action:pan-y; }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-light-crane){ --stage-h:500px !important; } }
+@media (min-width:641px){ .mx-d-light-crane .mx-d-light-cap{ top:auto; bottom:66px; } }
+@media (max-width:640px){ .mx-d-light-crane .mx-d-light-cap{ right:36%; } }

@@ -1,0 +1,1 @@
+cd /c/Myapp/_review/mx/s-video-parts && cat 00.js [1-9]*.js zz.js > /c/Myapp/VCD-mx-s-video/data/mx-s-video.js && cp 0.css /c/Myapp/VCD-mx-s-video/data/mx-s-video.css && node --check /c/Myapp/VCD-mx-s-video/data/mx-s-video.js && echo ok

@@ -1,0 +1,1 @@
+const fs=require('fs');let s=fs.readFileSync('30-wifi.js','utf8');const a="st.vis += ((st.wait > 0 ? 1 : .4) - st.vis)";if(s.split(a).length!==2)throw 1;s=s.replace(a,"if (S.rm) st.vis = .4; else st.vis += ((st.wait > 0 ? 1 : .4) - st.vis)");fs.writeFileSync('30-wifi.js',s);

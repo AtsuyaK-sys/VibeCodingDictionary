@@ -1,0 +1,13 @@
+
+/* 3. 無線の置き場所：青焼きの図面・生成り・戸の黄 */
+.mx-s-ui-wifi .mx-s-ui-app{ background:#12305f; color:#f4f1e4; }
+.mx-s-ui-wifi canvas{ position:absolute; left:0; top:0; }
+.mx-s-ui-wifi .side{ position:absolute; right:52px; top:0; bottom:0; width:318px; display:flex; flex-direction:column; justify-content:center; }
+.mx-s-ui-wifi .cap{ font-weight:700; font-size:15px; }
+.mx-s-ui-wifi .num{ font-size:36px; font-weight:900; line-height:1.25; white-space:nowrap; margin:4px 0 6px; } .mx-s-ui-wifi .num[data-bad]{ color:#ffb79f; }
+.mx-s-ui-wifi .msg{ height:70px; font-size:15px; }
+.mx-s-ui-wifi .seg{ display:grid; grid-template-columns:1fr 1fr; gap:6px; } .mx-s-ui-wifi .seg button{ min-height:44px; text-align:center; font-weight:700; font-size:15px; border:1.5px solid #f4f1e4; border-radius:4px; } .mx-s-ui-wifi .seg button[aria-pressed=true]{ background:#ffcf3f; border-color:#ffcf3f; color:#0d2348; font-weight:900; }
+.mx-s-ui-wifi .door{ display:flex; align-items:center; gap:12px; min-height:44px; margin-top:10px; font-weight:700; font-size:14px; } .mx-s-ui-wifi .door i{ position:relative; flex:none; width:46px; height:26px; border:2px solid #f4f1e4; border-radius:4px; } .mx-s-ui-wifi .door i::after{ content:""; position:absolute; left:3px; top:3px; width:16px; height:16px; background:#f4f1e4; border-radius:2px; transition:transform .25s; } .mx-s-ui-wifi .door[aria-checked=true] i::after{ transform:translateX(20px); background:#ffcf3f; }
+.mx-s-ui-wifi button:focus-visible{ outline:3px solid #fff; outline-offset:3px; }
+@media (prefers-reduced-motion:reduce){ .mx-s-ui-wifi .door i::after{ transition:none; } }
+@media (max-width:640px){ .mx-s-ui-wifi .side{ left:16px; right:16px; top:auto; bottom:14px; width:auto; height:318px; justify-content:flex-start; } .mx-s-ui-wifi .cap{ font-size:14px; } .mx-s-ui-wifi .num{ font-size:28px; margin:2px 0; } .mx-s-ui-wifi .msg{ height:88px; font-size:14px; } .mx-s-ui-wifi .seg button{ font-size:14px; } }

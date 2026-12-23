@@ -1,0 +1,12 @@
+exec(open('ed.py',encoding='utf-8').read().split("# ---- 姿勢の球")[0])
+x=F('50.js')
+x.r("`機首上げ ${c}°：線が下がり、空が増える`","`機首上げ ${c}°：${nar ? '' : '線が下がり、'}空が増える`"); x.r("`機首下げ ${c}°：線が上がり、地面が増える`","`機首下げ ${c}°：${nar ? '' : '線が上がり、'}地面が増える`"); x.w()
+x=F('70.js'); x.r("by - 48 + i * 18","by - 37 + i * 18"); x.w()
+x=F('10.js'); x.cut("c.strokeRect(fx, y + 17, bw, H - 20);","c.stroke(); }","c.strokeRect(fx, y + 1, bw, H - 3); c.beginPath(); c.moveTo(fx, y); c.lineTo(x, zy + ZH); c.moveTo(fx + bw, y); c.lineTo(x + W, zy + ZH); "); x.w()
+x=F('98.js')
+x.cut("'飛行機の姿勢の球：どちらが傾いたのか': {","  '気圧計：","""'飛行機の姿勢の球：どちらが傾いたのか': { checked:CK, source:[['SKYbrary：姿勢の計器の見せ方（英語）', 'https://skybrary.aero/articles/flight-instrument-presentation-aircraft-attitude'], ['米国特許 3911591：機体の中に入れた、大きな姿勢の球（英語）', 'https://patents.google.com/patent/US3911591A/en'], ['米国特許 3769845：歯車で向きを逆にする姿勢の計器（英語）', 'https://patents.google.com/patent/US3769845A/en'], ['SKYbrary：こまを使った飛行計器（英語）', 'https://skybrary.aero/articles/gyroscopic-flight-instruments']], verify:'機首を上げると機体の印が空の側へ入り、左右に傾くと水平の線のほうが傾いて見えることは、SKYbrary と特許の説明のとおりです。前後の動きを帯や歯車で逆向きにすることは、2つの特許で確かめました。同じ角度だけ逆に回す比（1対1）は、特許3911591のふつうの例です。計器の種類によっては作りがちがいます。こまと帯は、見本では見せていません。操縦と球の大きさは見本用です。' },
+""")
+x.r("引っかかりの幅（5.2hPa）と飛び方は大げさにし、","引っかかりの幅（11hPa）と、針が30度ほど飛ぶ動きは、しくみを見せるためにとても大げさにしました。本物の針は、たたいてもわずかに動くだけです。")
+x.r("矢印の動きは、それらしい形になるように作った値で、","矢印の動きは、それらしい形になるように作った値（Pは約0.25mV、Tは約0.45mV）で、")
+x.r("1日の速さ、雲の時刻、焦げの太さは見本用に決めました。","1日の速さ、雲の時刻、焦げの太さ、拡大図の煙と光の強さは見本用に決めました。")
+x.w()

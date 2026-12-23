@@ -1,0 +1,2 @@
+sh /c/Myapp/_review/mx/d-particle-parts/build.sh; cd /c/Myapp/VCD-mx-d-particle; O=C:/Myapp/_review/mx/d-particle-photos
+node tools/sheet.js motion-3d.html particle --out $O/1000 --t 0,1.2,2.4,3.6,5,7.4,9.4,12 2>&1| tail -2; node tools/sheet.js motion-3d.html particle --out $O/271 --w 271 --t 0,2.4,5,9.4 2>&1| tail -2; node tools/sheet.js motion-3d.html particle --out $O/320 --w 320 --t 0,2.4,5,9.4 2>&1| tail -2; echo done

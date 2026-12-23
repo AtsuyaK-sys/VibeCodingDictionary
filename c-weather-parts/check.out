@@ -1,0 +1,19 @@
+1. 辞典の一覧と区分
+  ✓ 61 冊すべて、ファイル・区分・TOC がそろっている
+  ✓ 61 冊すべて、最終更新日と関連する辞典がある
+2. リポジトリの中へのリンク
+  ✓ 1409 本のリンク・読み込みがすべて存在する
+3. 説明文・ファビコン・正式な URL・マニフェスト
+  ✓ 66 ページすべてにある（canonical は 404 以外の 65 ページ）。manifest.webmanifest も読める
+4. 横断検索のデータ
+  ✗ 検索データが古い：start.html（今 155・データ 154）、motion-creatures.html（今 9・データ 86）、html-css.html（今 86・データ 226）、code-reading.html（今 226・データ 139）、web-basics.html（今 139・データ 204）、motion-math.html（今 204・データ 215）、database.html（今 215・データ 214）、git-terminal.html（今 214・データ 273）、security.html（今 273・データ 130）、testing.html（今 130・データ 136）、accessibility.html（今 136・データ 83）、release.html（今 83・データ 84）、deploy.html（今 84・データ 77）、marketing.html（今 77・データ 142）、app-distribution.html（今 142・データ 165）、payments.html（今 165・データ 159）、licenses.html（今 159・データ 156）、ai-daily.html（今 156・データ 59）、documents.html（今 59・データ 180）、ai-basics.html（今 180・データ 166）、spreadsheet.html（今 166・データ 146）、data-analysis.html（今 146・データ 122）、teamwork.html（今 122・データ 1534）、image-prompts.html（今 1534・データ 345）、video.html（今 345・データ 31）、ai-map.html（今 31・データ 50）、meetings.html（今 50・データ 41）、research.html（今 41・データ 37）、images.html（今 37・データ 38）、admin.html（今 38・データ 29）、ideas.html（今 29・データ 33）、life.html（今 33・データ 34）、stories.html（今 34・データ 0） → node tools/build-search-index.js
+5. 説明がない・短い項目
+  ・説明なし 0 項目、15字未満 131 項目（見本や表で伝わる項目もあるので、問題としては数えない）
+6. 項目の段階（初心者向け／発展）
+  ✓ 全 9395 項目に段階がある（初心者向け 3756・発展 5639）。data/levels.js の指定はすべて当たっている
+7. 学習コース
+  ✓ 59 冊のコース（合わせて 295 段階）
+8. 札でしぼり込む（手ざわり・用途など）
+  ✓ motion.html の 170 項目に札がある、motion-machines.html の 64 項目に札がある。対応表の名前と札はすべて当たっている
+
+1 件の問題があります。

@@ -1,0 +1,5 @@
+exec(open('ed.py',encoding='utf-8').read().split("# ---- 姿勢の球")[0])
+x=F('50.js')
+x.cut("    const dome = new","\n","") ; x.r("bake(T, K, [dome]); bake","bake(T, K); bake")
+x.r("球の前にかぶせた透明なガラスに、オレンジ #f0601a の短い印","球のすぐ前に、オレンジ #f0601a の短い印")
+x.w()

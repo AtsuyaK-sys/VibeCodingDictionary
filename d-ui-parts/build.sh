@@ -1,0 +1,1 @@
+cd /c/Myapp/_review/mx/d-ui-parts && cat 00-head.js [1-9][0-8]-*.js zz-tail.js > /c/Myapp/VCD-mx-d-ui/data/mx-d-ui.js && cat 00-head.css [1-9][0-8]-*.css > /c/Myapp/VCD-mx-d-ui/data/mx-d-ui.css && node --check /c/Myapp/VCD-mx-d-ui/data/mx-d-ui.js && echo ok

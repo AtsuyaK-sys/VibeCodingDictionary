@@ -1,0 +1,8 @@
+// ちょうちんの計算だけを取り出し、段の高さを時刻ごとに測る
+const fs=require('fs');const src=fs.readFileSync(process.argv[2],'utf8').replace(/\r/g,'');
+const core=fs.readFileSync('C:/Myapp/VCD-mx-d-form/data/mx-core.js','utf8');global.window=global;global.document={addEventListener(){},documentElement:{},querySelectorAll:()=>[],createElement:()=>({getContext:()=>null,style:{}})};global.matchMedia=()=>({matches:false,addEventListener(){}});global.addEventListener=()=>{};global.IntersectionObserver=class{observe(){}};global.ResizeObserver=class{observe(){}};
+let MX;try{MX=new Function(core+';return typeof MX!=="undefined"?MX:window.MX')();}catch(e){console.log('core',e.message);process.exit(1);}
+const {TAU,clamp,lerp,inv,mod,ease,track}=MX,PI=Math.PI;
+const a=src.indexOf('    const L = (nar'),b=src.indexOf("    veil(S, 'linear"),c=src.indexOf('    const LOOP = 15; const cam0'),d=src.indexOf('    S.sim ='),e=src.indexOf('    S.frame =',d);
+const run=new Function('TAU','clamp','lerp','inv','mod','ease','track','PI','nar','S',src.slice(a,b)+';const LOOP=15;'+src.slice(d,e)+';return L;');
+for(const nar of [false,true]){const S={},L=run(TAU,clamp,lerp,inv,mod,ease,track,PI,nar,S);const want=[0,3,3.5,4,4.5,4.9,5.4,5.8,6.3,6.9,9.5,12,14.9];console.log(nar?'スマホ':'パソコン','各ちょうちんの紙の高さ÷半径÷段');let k=0,done=L.map(()=>null);for(let i=0;i<=15*60*2;i++){const t=i/60;if(i)S.sim(1/60,t);L.forEach((l,j)=>{if(done[j]===null&&t<6&&l.q.every(q=>q>l.t2-.03))done[j]=t;});if(k<want.length&&t>=want[k]-1e-6){console.log(want[k].toFixed(1),L.map(l=>(l.q.reduce((s,q)=>s+l.H(q),0)/l.m).toFixed(3)).join('  '));k++;}}console.log('縮み切った時刻',done.map(x=>x&&x.toFixed(2)).join(' '),'安定な高さ',L.map(l=>l.H(l.t2).toFixed(3)).join(' '));}

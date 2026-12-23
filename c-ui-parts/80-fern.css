@@ -1,0 +1,15 @@
+/* 9. 森の宿の案内：夜明け前の深い緑に、若葉色のシダと細い明朝 */
+.mx-c-ui-fern .mx-c-ui-app{ background:#12241d; color:#f3efdc; font-family:var(--mi); }
+.mx-c-ui-fern .mx-c-ui-app{ isolation:isolate; } .mx-c-ui-fern canvas{ position:absolute; inset:0; } .mx-c-ui-fern .bg{ z-index:-1; }
+.mx-c-ui-fern li:focus-within{ opacity:1 !important; }
+.mx-c-ui-fern .inn{ position:absolute; right:64px; top:14px; font-size:15px; letter-spacing:.06em; }
+.mx-c-ui-fern .page{ position:absolute; left:380px; right:60px; top:50%; transform:translateY(-50%); } .mx-c-ui-fern .page .hd{ margin:0 0 18px; word-break:normal; font:400 50px/1.36 var(--mi); color:#fbf8ea; letter-spacing:0; } .mx-c-ui-fern .page .tx{ max-width:25em; font-size:17px; line-height:1.9; }
+.mx-c-ui-fern .tg{ position:absolute; left:92px; top:118px; width:196px; height:248px; border-radius:12px; } .mx-c-ui-fern .tg span{ position:absolute; left:46px; bottom:8px; min-width:134px; padding:9px 0; text-align:center; font-size:17px; border:1px solid #cfd8a0; border-radius:22px; background:#14281f; } .mx-c-ui-fern .tg:hover span{ background:#2c4a37; }
+.mx-c-ui-fern .tg[data-open="1"]{ left:170px; top:304px; width:130px; height:62px; } .mx-c-ui-fern .tg[data-open="1"] span{ left:8px; min-width:112px; }
+.mx-c-ui-fern li{ position:absolute; white-space:nowrap; } .mx-c-ui-fern li button{ display:flex; align-items:baseline; gap:14px; min-height:44px; padding:0 10px; } .mx-c-ui-fern li b{ font-weight:400; font-size:28px; line-height:44px; color:#fbf8ea; border-bottom:1px solid transparent; } .mx-c-ui-fern li span{ font-size:14px; color:#d5dcb8; } .mx-c-ui-fern li button:hover b, .mx-c-ui-fern li [aria-current] b{ border-color:#cfd8a0; }
+.mx-c-ui-fern button:focus-visible{ outline:2px solid #ffe9a0; outline-offset:2px; }
+@media (max-width:640px){ .mx-c-ui-fern .inn{ left:20px; right:auto; top:16px; font-size:14px; } .mx-c-ui-fern .page{ left:20px; right:16px; top:52px; transform:none; } .mx-c-ui-fern .page .hd{ font-size:33px; margin-bottom:10px; } .mx-c-ui-fern .page .tx{ font-size:15px; line-height:1.75; }
+  .mx-c-ui-fern .tg{ left:12px; top:290px; width:160px; height:256px; } .mx-c-ui-fern .tg[data-open="1"]{ left:44px; top:500px; width:104px; height:60px; } .mx-c-ui-fern .tg span{ left:44px; font-size:16px; } .mx-c-ui-fern .tg[data-open="1"] span{ left:6px; min-width:84px; }
+  .mx-c-ui-fern li button{ display:block; padding:0 4px; } .mx-c-ui-fern li b{ display:inline-block; font-size:23px; line-height:32px; } .mx-c-ui-fern li span{ display:block; font-size:13.5px; line-height:18px; } }
+
+@media (max-width:310px){ .mx-c-ui-fern .page .hd{ font-size:24px; } .mx-c-ui-fern .page .tx{ font-size:14px; } .mx-c-ui-fern li b{ font-size:21px; } .mx-c-ui-fern li span{ font-size:13px; } }

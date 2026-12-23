@@ -1,0 +1,1 @@
+cd /c/Myapp/_review/mx/s-meter-parts && cat $(ls *.js | sort) > /c/Myapp/VCD-mx-s-meter/data/mx-s-meter.js && cp 0.css /c/Myapp/VCD-mx-s-meter/data/mx-s-meter.css && node --check /c/Myapp/VCD-mx-s-meter/data/mx-s-meter.js

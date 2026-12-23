@@ -1,0 +1,15 @@
+/* 7. 糸の色見本：灰白の台に、144色の糸玉 */
+.mx-c-ui-seeds .mx-c-ui-app{ display:grid; grid-template-columns:minmax(0,1.02fr) minmax(0,1fr); gap:0 26px; padding:6px 40px 6px 20px; background:#eceae5; color:#161616; }
+.mx-c-ui-seeds .disc{ min-width:0; min-height:0; display:grid; place-items:center; } .mx-c-ui-seeds .disc canvas{ cursor:pointer; }
+.mx-c-ui-seeds .side{ display:grid; grid-template-columns:minmax(0,1fr) auto; align-content:center; min-width:0; }
+.mx-c-ui-seeds .ttl{ align-self:end; font:700 30px/1.3 var(--mi); padding-bottom:8px; }
+.mx-c-ui-seeds .cnt{ font-size:17px; font-weight:700; line-height:1; } .mx-c-ui-seeds .cnt b{ display:inline-block; min-width:1.75em; text-align:right; font:400 68px/1 Bahnschrift,"DIN Alternate","Noto Sans JP",sans-serif; margin-right:6px; }
+.mx-c-ui-seeds .fam{ grid-column:1 / -1; display:grid; grid-template-columns:repeat(7,minmax(0,auto)); justify-content:space-between; margin-top:14px; border-top:2px solid #161616; border-bottom:1px solid #161616; }
+.mx-c-ui-seeds .fam button{ min-height:46px; padding:0 12px; font-size:15px; text-align:center; white-space:nowrap; } .mx-c-ui-seeds .fam button[aria-checked=true]{ color:#fff; background:#161616; font-weight:700; }
+.mx-c-ui-seeds .stk{ grid-column:1 / -1; display:flex; align-items:center; gap:10px; min-height:46px; font-size:15px; cursor:pointer; } .mx-c-ui-seeds .stk input{ width:20px; height:20px; margin:0; accent-color:#161616; }
+.mx-c-ui-seeds .sel{ grid-column:1 / -1; display:grid; grid-template-columns:84px minmax(0,1fr) 48px 48px; align-items:stretch; height:84px; margin-top:8px; background:#fff; } .mx-c-ui-seeds .sel p{ align-self:center; padding:0 14px; } .mx-c-ui-seeds .sel b{ display:block; font-size:19px; } .mx-c-ui-seeds .sel span{ font-size:14px; } .mx-c-ui-seeds .sel button{ text-align:center; font-weight:700; border-left:1px solid #cfccc4; }
+.mx-c-ui-seeds button:focus-visible, .mx-c-ui-seeds input:focus-visible{ outline:3px solid #0b57d0; outline-offset:-3px; }
+@media (max-width:640px){ .mx-c-ui-seeds .mx-c-ui-app{ grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; padding:8px 14px 12px; gap:4px; } .mx-c-ui-seeds .ttl{ font-size:21px; padding-bottom:3px; } .mx-c-ui-seeds .cnt b{ font-size:40px; } .mx-c-ui-seeds .fam{ grid-template-columns:repeat(4,minmax(0,1fr)); justify-content:stretch; margin-top:4px; } .mx-c-ui-seeds .fam button{ min-height:36px; padding:0; font-size:14px; } .mx-c-ui-seeds .stk{ min-height:36px; } .mx-c-ui-seeds .sel{ height:64px; margin-top:0; grid-template-columns:48px minmax(0,1fr) 44px 44px; } .mx-c-ui-seeds .sel p{ padding:0 10px; } .mx-c-ui-seeds .sel b{ font-size:16px; } .mx-c-ui-seeds .sel span{ font-size:12px; white-space:nowrap; letter-spacing:-.06em; } }
+
+@media (max-width:360px){ .mx-c-ui-seeds .sel{ grid-template-columns:28px minmax(0,1fr) 40px 40px; } .mx-c-ui-seeds .sel p{ padding:0 7px; } .mx-c-ui-seeds .sel b{ font-size:15px; white-space:nowrap; } }
+@media (max-width:310px){ .mx-c-ui-seeds .sel{ grid-template-columns:18px minmax(0,1fr) 34px 34px; } .mx-c-ui-seeds .sel p{ padding:0 5px 0 7px; } }

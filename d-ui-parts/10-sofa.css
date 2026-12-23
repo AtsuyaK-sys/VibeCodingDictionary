@@ -1,0 +1,15 @@
+/* ソファ：青灰の台・白い石こう・からし色 */
+.mx-d-ui-sofa .mx-d-ui-app{ --ink:#1f2d3f; --knob:#fff7e6; --pan:#a9b9c6; background:#8fa3b3; color:#16212f; }
+.mx-d-ui-sofa .side{ position:absolute; left:26px; top:0; bottom:0; width:286px; display:flex; flex-direction:column; justify-content:center; }
+.mx-d-ui-sofa .num{ font-size:44px; margin:2px 0 4px; } .mx-d-ui-sofa .num[data-s=ng]{ color:#7c1408; }
+.mx-d-ui-sofa .msg{ height:46px; margin-bottom:8px; font-weight:500; }
+.mx-d-ui-sofa .rd{ margin-bottom:8px; } .mx-d-ui-sofa .sl{ margin-bottom:1px; }
+.mx-d-ui-sofa .go{ margin-top:8px; min-height:46px; text-align:center; font-weight:900; font-size:16px; color:#fff7e6; background:#1f2d3f; border-radius:8px; }
+.mx-d-ui-sofa .ov{ position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; } .mx-d-ui-sofa .ov path{ stroke:#16212f; stroke-width:1.6; fill:none; } .mx-d-ui-sofa .ov .ld{ stroke-width:1.2; } .mx-d-ui-sofa .ov text{ font:700 13px var(--fs); fill:#16212f; text-anchor:middle; } .mx-d-ui-sofa .ov circle{ fill:rgba(224,49,22,.3); stroke:#e03116; stroke-width:3; }
+.mx-d-ui-sofa .ov .r{ text-anchor:start; }
+.mx-d-ui-sofa .loupe{ position:absolute; left:0; top:0; width:128px; pointer-events:none; text-align:center; } .mx-d-ui-sofa .loupe svg{ display:block; width:116px; height:116px; margin:0 auto; border-radius:50%; border:3px solid #1f2d3f; box-sizing:border-box; background:#b98a5c; } .mx-d-ui-sofa .loupe b{ display:inline-block; margin-top:-12px; position:relative; padding:1px 8px; font-size:13px; font-weight:900; color:#fff7e6; background:#1f2d3f; border-radius:5px; white-space:nowrap; } .mx-d-ui-sofa .loupe[data-s=ng] b{ background:#a51f0c; } .mx-d-ui-sofa .loupe[data-s=ng] svg{ border-color:#a51f0c; }
+.mx-d-ui-sofa .so{ fill:#e0a126; } .mx-d-ui-sofa .wa{ fill:#f3efe7; } .mx-d-ui-sofa .gap{ stroke:#16212f; stroke-width:2.5; }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-ui-sofa){ height:740px; } .mx-d-ui-sofa .mx-d-ui-gl{ bottom:auto; height:290px; } .mx-d-ui-sofa .ov{ height:290px; } .mx-d-ui-sofa .side{ left:0; right:0; width:auto; top:290px; padding:10px 16px 0; justify-content:flex-start; } .mx-d-ui-sofa .num{ font-size:32px; margin:0; } .mx-d-ui-sofa .msg{ height:auto; min-height:44px; font-size:13px; margin:0; } .mx-d-ui-sofa .rd span{ min-height:32px; } .mx-d-ui-sofa .rd{ margin-bottom:4px; } .mx-d-ui-sofa .sl{ margin:0; font-size:13px; } .mx-d-ui-sofa .sl input{ height:24px; } .mx-d-ui-sofa .go{ min-height:42px; margin-top:4px; } .mx-d-ui-sofa .loupe{ width:96px; } .mx-d-ui-sofa .loupe svg{ width:84px; height:84px; } .mx-d-ui-sofa .loupe b{ font-size:12px; padding:1px 6px; } }
+@media (max-width:300px){ .stage:has(> .stage-inner > .mx-d-ui-sofa){ height:776px; } }
+
+@media (max-width:300px){ .mx-d-ui-sofa .msg{ min-height:84px; } }

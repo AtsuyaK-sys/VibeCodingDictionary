@@ -1,0 +1,9 @@
+/* 3Dの動き表現集 — 物を見せる（mx-d-product 接頭辞） */
+.mx-d-product-cap{ position:absolute; left:26px; top:22px; margin:0; max-width:min(44%,340px); font:700 16px/1.55 "Noto Sans JP", system-ui, sans-serif; letter-spacing:.04em; word-break:auto-phrase; text-wrap:balance; pointer-events:none; }
+.mx-d-product-grab{ cursor:grab; touch-action:pan-y; } .mx-d-product-grab:active{ cursor:grabbing; }
+@media (max-width:640px){ .mx-d-product-cap{ left:14px; top:12px; right:14px; max-width:none; font-size:14px; } }
+@media (max-width:640px){ .mx-d-product-strip .mx-d-product-cap{ left:0; right:0; top:0; padding:9px 48px 9px 14px; background:rgba(214,222,222,.92); } }
+@media (max-width:640px){ .mx-d-product-cream .mx-d-product-cap{ background:rgba(243,237,224,.94); } }
+.mx-d-product-cap:empty{ visibility:hidden; }
+@media (max-width:640px){ .mx-d-product-peach .mx-d-product-cap{ background:rgba(206,230,243,.94); } }
+@media (min-width:641px){ .mx-d-product-plate .mx-d-product-cap{ left:16px; top:14px; padding:7px 12px; border-radius:4px; background:rgba(222,230,230,.88); } }

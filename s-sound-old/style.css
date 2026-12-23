@@ -1,0 +1,16 @@
+/* 波・弦・信号の動き表現集 — 音を見せる（mx-s-sound 接頭辞） */
+.mx-s-sound-cap{ position:absolute; left:24px; top:18px; margin:0; font:900 20px/1.35 "Noto Sans JP", system-ui, sans-serif; color:#241a14; pointer-events:none; }
+.mx-s-sound-cap small{ display:block; font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; }
+.mx-s-sound-lt{ color:#f6efe4; }
+.mx-s-sound-btn{ min-height:32px; padding:4px 14px; font:700 12px var(--font); color:var(--text); background:transparent; border:1px solid var(--border-strong); border-radius:7px; cursor:pointer; }
+.mx-s-sound-btn[aria-pressed=true]{ background:var(--text); color:var(--surface); border-color:var(--text); }
+@media (max-width:640px){ .mx-s-sound-cap{ left:14px; top:12px; right:50px; font-size:16px; word-break:auto-phrase; } .mx-s-sound-cap small{ font-size:12px; } }
+@media (max-width:360px){ .mx-s-sound-cap{ font-size:14px; } }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-sound-tall){ --stage-h:520px !important; } }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-sound-ug){ --stage-h:460px !important; } }
+.mx-s-sound-mouth{ left:auto; right:64px; top:18px; color:#33121b; text-align:right; }
+@media (max-width:640px){ .mx-s-sound-mouth{ right:12px; left:12px; top:8px; text-align:left; font-size:14px; } .stage:has(> .stage-inner > .mx-s-sound-kuchi){ --stage-h:560px !important; } }
+.mx-s-sound-band{ left:0; top:0; padding:14px 22px 10px 24px; background:#d8d0c2; }
+@media (max-width:640px){ .mx-s-sound-band{ left:0; right:0; top:0; padding:10px 14px 8px; min-height:44px; } .stage:has(> .stage-inner > .mx-s-sound-pleat){ --stage-h:540px !important; } }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-sound-hall){ --stage-h:520px !important; } }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-s-sound-wd){ --stage-h:440px !important; } }

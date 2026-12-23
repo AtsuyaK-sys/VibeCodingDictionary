@@ -1,0 +1,2 @@
+n(){ powershell -NoProfile -Command "@(Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | ? { \$_.CommandLine -match 'sheet.js' }).Count" | tr -d '\r\n'; }
+cd /c/Myapp/VCD-mx-s-field; for q in "$@"; do ok=0; for i in $(seq 1 60); do a=$(n); if [ "$a" = 0 ]; then r=$(node tools/sheet.js motion-signals.html field --perf --only "$q" --out C:/Myapp/_review/mx/s-field-photos/wip 2>&1 | grep ms); b=$(n); echo "$b $r"; [ "$b" = 0 ] && break; else sleep 3; fi; done; done

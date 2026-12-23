@@ -1,0 +1,15 @@
+
+/* 6. 間を折りたたむ録音：朱の机・白い紙・墨 */
+.mx-s-ui-pleat .mx-s-ui-app{ background:#bd3a24; color:#fff4e8; }
+.mx-s-ui-pleat canvas{ position:absolute; left:0; top:0; }
+.mx-s-ui-pleat .cap{ position:absolute; left:32px; top:18px; font-size:14px; font-weight:700; }
+.mx-s-ui-pleat .num{ position:absolute; left:32px; top:36px; font:900 46px/1.2 var(--fs); letter-spacing:-.02em; white-space:nowrap; } .mx-s-ui-pleat .num small{ font-size:22px; letter-spacing:0; margin-left:4px; } .mx-s-ui-pleat .num s{ font-size:26px; font-weight:700; color:#ffd9c6; margin-right:14px; text-decoration-thickness:2px; } .mx-s-ui-pleat .num b{ font-weight:900; }
+.mx-s-ui-pleat .msg{ position:absolute; left:300px; right:64px; top:36px; height:50px; font-size:15px; font-weight:700; display:flex; align-items:center; }
+.mx-s-ui-pleat .ctl{ position:absolute; left:32px; right:250px; bottom:26px; height:48px; display:flex; align-items:center; gap:16px; font-weight:700; } .mx-s-ui-pleat label{ flex:none; font-size:15px; } .mx-s-ui-pleat output{ flex:none; width:3.2em; font-size:20px; font-weight:900; text-align:right; }
+.mx-s-ui-pleat input{ flex:1; min-width:0; height:44px; margin:0; background:none; -webkit-appearance:none; appearance:none; outline:0; cursor:ew-resize; touch-action:pan-y; } .mx-s-ui-pleat input::-webkit-slider-runnable-track{ height:4px; background:#ffd9c6; border-radius:2px; } .mx-s-ui-pleat input::-moz-range-track{ height:4px; background:#ffd9c6; border-radius:2px; }
+.mx-s-ui-pleat input::-webkit-slider-thumb{ -webkit-appearance:none; width:22px; height:36px; margin-top:-16px; background:#fdf7ea; border:0; border-radius:3px; box-shadow:0 3px 7px rgba(70,8,0,.5), inset 9px 0 0 -1px #e4d5bd; } .mx-s-ui-pleat input::-moz-range-thumb{ width:22px; height:36px; background:#fdf7ea; border:0; border-radius:3px; }
+.mx-s-ui-pleat input:focus-visible::-webkit-slider-thumb{ outline:3px solid #ffe08a; outline-offset:2px; } .mx-s-ui-pleat input:focus-visible::-moz-range-thumb{ outline:3px solid #ffe08a; outline-offset:2px; }
+.mx-s-ui-pleat .raw{ position:absolute; right:32px; bottom:26px; width:186px; height:48px; text-align:center; font-weight:900; font-size:15px; color:#8f2210; background:#fdf7ea; border-radius:4px; }
+.mx-s-ui-pleat .raw:disabled{ background:#e9b9a6; color:#6b1a0c; cursor:default; }
+.mx-s-ui-pleat button:focus-visible{ outline:3px solid #ffe08a; outline-offset:3px; }
+@media (max-width:640px){ .mx-s-ui-pleat .cap{ left:16px; top:12px; } .mx-s-ui-pleat .num{ left:16px; top:30px; font-size:38px; } .mx-s-ui-pleat .num s{ font-size:22px; margin-right:10px; } .mx-s-ui-pleat .msg{ left:16px; right:12px; top:78px; height:40px; font-size:13px; line-height:1.45; align-items:flex-start; } .mx-s-ui-pleat .ctl{ left:16px; right:16px; bottom:70px; gap:10px; } .mx-s-ui-pleat label{ font-size:14px; } .mx-s-ui-pleat output{ font-size:17px; } .mx-s-ui-pleat .raw{ left:16px; right:16px; width:auto; bottom:16px; } }

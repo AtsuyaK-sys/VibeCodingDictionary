@@ -1,0 +1,5 @@
+exec(open('ed.py',encoding='utf-8').read().split("# ---- 姿勢の球")[0])
+x=F('60.js')
+x.r("if (storm < .995) g.drawImage(W0, 0, 0, w, h); if (storm > .005){ g.globalAlpha = storm; g.drawImage(W1, 0, 0, w, h); } g.globalAlpha = 1;","if (storm > .005 && storm < .995 && Math.abs(storm - mixed) > .025){ mixed = storm; mc.globalAlpha = 1; mc.drawImage(W0, 0, 0, w, h); mc.globalAlpha = storm; mc.drawImage(W1, 0, 0, w, h); } g.drawImage(storm <= .005 ? W0 : storm >= .995 ? W1 : MIX, 0, 0, w, h);")
+x.r("    S.frame = (dt, t) => { const p = pr(t), storm","    // 明るい部屋と暗い部屋をまぜた1枚。変わった時だけ作り直す\n    let mc, mixed = 9; const MIX = sprite(w, h, dpr, (c) => { mc = c; });\n    S.frame = (dt, t) => { const p = pr(t), storm")
+x.w()

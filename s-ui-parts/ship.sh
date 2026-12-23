@@ -1,0 +1,1 @@
+bash /c/Myapp/_review/mx/s-ui-parts/build.sh && cd /c/Myapp/VCD-mx-s-ui && git add data/mx-s-ui.js data/mx-s-ui.css && git commit -qm "波・弦・信号の動き表現集：$1" && git auto push -u origin mx/s-ui 2>&1 | tail -2

@@ -1,0 +1,1 @@
+sh /c/Myapp/_review/mx/d-product-parts/build.sh && cd /c/Myapp/VCD-mx-d-product && git add data/mx-d-product.js data/mx-d-product.css && git commit -qm "3Dの動き表現集：$1" && git auto push -u origin mx/d-product 2>&1 | tail -2

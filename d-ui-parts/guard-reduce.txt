@@ -1,0 +1,1 @@
+0;;const zz=(m)=>new Promise(r=>setTimeout(r,m));const B=$$("button");const find=(t)=>B.find(b=>b.textContent.includes(t)&&b.offsetParent);const L=[];const s=()=>L.push($(".num").textContent);s();find("ふたを").click();await zz(150);s();await zz(2000);s();find("レバー").click();await zz(150);s();await zz(2000);s();find("取り消").click();await zz(150);s();return L.join(" > ");;0

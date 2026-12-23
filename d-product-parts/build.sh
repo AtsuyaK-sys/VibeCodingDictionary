@@ -1,0 +1,1 @@
+cd /c/Myapp/_review/mx/d-product-parts && cat 00-head.js [1-9]*.js zz-tail.js > /c/Myapp/VCD-mx-d-product/data/mx-d-product.js && cp product.css /c/Myapp/VCD-mx-d-product/data/mx-d-product.css && node --check /c/Myapp/VCD-mx-d-product/data/mx-d-product.js && echo ok

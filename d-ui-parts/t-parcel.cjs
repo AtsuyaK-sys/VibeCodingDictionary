@@ -1,0 +1,3 @@
+// 全部の大きさ（横71×奥行き51×高さ58）で、出す数字が正しいかを、定義どおりの別の計算とくらべる
+const S=[60,80,100,120,140,160,170],s=require('fs').readFileSync(__dirname+'/50-parcel.js','utf8');const pclass=eval('('+s.match(/const pclass = (.*?);/)[1].replace('PCL','S')+')');let n=0,b=0;
+for(let w=10;w<=80;w++)for(let d=10;d<=60;d++)for(let h=3;h<=60;h++){const t=w+d+h,c=pclass(t);n++;const ref=t<=60?60:t<=80?80:t<=100?100:t<=120?120:t<=140?140:t<=160?160:t<=170?170:0;if(c!==ref)b++;const i=S.indexOf(c);if(c&&i>0){const k=t-S[i-1];if(k<1||pclass(t-k)!==S[i-1]||pclass(t-k+1)!==c)b++;}if(!c&&(pclass(170)!==170||t-170<1))b++;}console.log('大きさ',n,'ちがう',b);

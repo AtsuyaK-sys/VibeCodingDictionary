@@ -1,0 +1,2 @@
+.mx-d-light-cap{ position:absolute; left:26px; top:22px; margin:0; max-width:min(60%,420px); font:700 16px/1.5 "Noto Sans JP", system-ui, sans-serif; letter-spacing:.04em; word-break:auto-phrase; text-wrap:balance; pointer-events:none; }
+@media (max-width:640px){ .mx-d-light-cap{ left:14px; top:12px; right:14px; max-width:none; font-size:14px; } }

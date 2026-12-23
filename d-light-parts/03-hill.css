@@ -1,0 +1,1 @@
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-light-hill){ --stage-h:460px !important; } }

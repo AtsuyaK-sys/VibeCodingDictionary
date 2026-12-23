@@ -1,0 +1,18 @@
+/* 2. 支えをさがす空の状態：レモン色の紙・藍・朱 */
+.mx-c-ui-vine .mx-c-ui-app{ background:#fbf1b8; color:#20225c; }
+.mx-c-ui-vine canvas{ position:absolute; left:0; top:0; }
+.mx-c-ui-vine .say{ position:absolute; left:36px; top:50%; width:270px; transform:translateY(-50%); }
+.mx-c-ui-vine .org{ font-size:14px; font-weight:700; }
+.mx-c-ui-vine .ttl{ font-size:38px; font-weight:900; line-height:1.24; letter-spacing:.01em; margin:8px 0 12px; }
+.mx-c-ui-vine .txt{ max-width:15em; font-size:15px; }
+.mx-c-ui-vine .gear{ position:absolute; right:28px; top:0; bottom:0; width:292px; display:flex; flex-direction:column; justify-content:center; gap:16px; }
+.mx-c-ui-vine li button{ position:relative; display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:0 10px; width:100%; height:100px; padding:0 22px; background:#fffdf0; border-radius:4px 14px 14px 4px; }
+.mx-c-ui-vine li b{ font-size:21px; font-weight:900; } .mx-c-ui-vine li small{ font-size:13px; }
+.mx-c-ui-vine .off{ padding:7px 14px; font-weight:700; color:#fff; background:#20225c; border-radius:18px; }
+.mx-c-ui-vine .val{ display:none; text-align:right; line-height:1.2; font-weight:700; } .mx-c-ui-vine .val em{ font:900 30px/1 var(--fs); font-style:normal; margin-right:3px; letter-spacing:-.02em; } .mx-c-ui-vine .val i{ display:block; font-style:normal; font-weight:500; font-size:12px; margin-top:4px; }
+.mx-c-ui-vine li button[data-on]{ background:#20225c; color:#fffdf0; } .mx-c-ui-vine li button[data-on] .off{ display:none; } .mx-c-ui-vine li button[data-on] .val{ display:block; }
+.mx-c-ui-vine li button:focus-visible{ outline:3px solid #d63d24; outline-offset:3px; }
+@media (max-width:640px){ .mx-c-ui-vine .say{ left:20px; right:20px; top:18px; width:auto; transform:none; } .mx-c-ui-vine .ttl{ font-size:26px; margin:2px 0 4px; } .mx-c-ui-vine .ttl br:last-of-type{ display:none; } .mx-c-ui-vine .txt{ font-size:14px; max-width:none; }
+  .mx-c-ui-vine .gear{ right:14px; width:172px; top:142px; gap:18px; } .mx-c-ui-vine li button{ height:112px; grid-template-columns:auto 1fr; gap:4px 8px; align-content:center; padding:0 14px; } .mx-c-ui-vine .off, .mx-c-ui-vine .val{ grid-column:1 / -1; justify-self:start; text-align:left; } .mx-c-ui-vine .val em{ font-size:28px; } .mx-c-ui-vine li b{ font-size:18px; } }
+
+@media (max-width:310px){ .mx-c-ui-vine .say{ right:12px; } .mx-c-ui-vine .ttl{ font-size:21px; white-space:nowrap; } .mx-c-ui-vine .txt{ font-size:13px; } .mx-c-ui-vine .gear{ right:10px; width:150px; } .mx-c-ui-vine li button{ padding:0 11px; } .mx-c-ui-vine .off{ padding:7px 11px; } }
