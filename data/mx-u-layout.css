@@ -35,3 +35,47 @@
   .mx-u-layout-button .labs span{ font-size:12px; }
   .mx-u-layout-button .labs b{ font-size:17px; margin-left:3px; }
 }
+
+/* 色紙14枚 */
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-layout-paper){ --stage-h:540px !important; } }
+.mx-u-layout-paper{ color:#fbf7ea; }
+.mx-u-layout-paper .head{ position:absolute; left:32px; top:26px; font-size:13px; font-weight:700; }
+.mx-u-layout-paper .head b{ display:block; font-size:19px; font-weight:900; letter-spacing:.04em; }
+.mx-u-layout-paper .kan{ position:absolute; left:20px; top:112px; width:1em; height:1.12em; font-size:212px; font-weight:900; line-height:1.12; }
+.mx-u-layout-paper .kan i{ position:absolute; inset:0; }
+.mx-u-layout-paper .two{ position:absolute; left:32px; top:366px; display:grid; font-size:21px; font-weight:900; line-height:1.5; }
+.mx-u-layout-paper .two span{ grid-area:1 / 1; white-space:nowrap; }
+.mx-u-layout-paper .seg{ position:absolute; left:32px; bottom:30px; display:flex; gap:8px; }
+.mx-u-layout-paper .seg button{ width:52px; height:52px; border:2px solid #fbf7ea; background:none; font-size:20px; font-weight:900; padding:0; }
+.mx-u-layout-paper .seg button[aria-pressed=true]{ background:#fbf7ea; color:#1c3c94; }
+@media (max-width:640px){
+  .mx-u-layout-paper .head{ left:14px; top:10px; font-size:12px; }
+  .mx-u-layout-paper .head b{ font-size:16px; }
+  .mx-u-layout-paper .kan{ left:8px; top:56px; font-size:124px; }
+  .mx-u-layout-paper .two{ left:138px; top:104px; font-size:14px; }
+  .mx-u-layout-paper .seg{ left:14px; bottom:auto; top:196px; }
+  .mx-u-layout-paper .seg button{ width:44px; height:44px; font-size:17px; }
+}
+
+/* 絵の壁 */
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-layout-wall){ --stage-h:640px !important; } }
+.mx-u-layout-wall{ color:#fff1e2; }
+.mx-u-layout-wall .cap{ position:absolute; left:36px; bottom:26px; font-family:"Yu Mincho", YuMincho, "Hiragino Mincho ProN", "Noto Serif JP", "BIZ UDPMincho", serif; }
+.mx-u-layout-wall .cap b{ display:block; font-size:54px; font-weight:500; letter-spacing:.14em; line-height:1.15; }
+.mx-u-layout-wall .cap p{ margin-top:6px; font-size:16px; letter-spacing:.06em; }
+.mx-u-layout-wall .two{ display:grid; }
+.mx-u-layout-wall .two span{ grid-area:1 / 1; }
+.mx-u-layout-wall .seg{ position:absolute; right:36px; bottom:58px; display:flex; }
+.mx-u-layout-wall .seg button{ min-height:44px; padding:6px 18px; border:1px solid #fff1e2; background:none; font-size:14px; font-weight:700; }
+.mx-u-layout-wall .seg button + button{ border-left:0; }
+.mx-u-layout-wall .seg button[aria-pressed=true]{ background:#fff1e2; color:#6d2a1f; }
+.mx-u-layout-wall .date{ position:absolute; right:36px; bottom:26px; font-size:13px; }
+@media (max-width:640px){
+  .mx-u-layout-wall .cap{ left:16px; right:10px; top:14px; bottom:auto; }
+  .mx-u-layout-wall .cap b{ font-size:34px; }
+  .mx-u-layout-wall .cap p{ font-size:13px; letter-spacing:0; margin-top:2px; }
+  .mx-u-layout-wall .seg{ left:14px; right:14px; bottom:54px; flex-direction:column; }
+  .mx-u-layout-wall .seg button + button{ border-left:1px solid #fff1e2; border-top:0; }
+  .mx-u-layout-wall .date{ left:16px; right:10px; bottom:12px; font-size:12px; line-height:1.5; }
+}
+.mx-u-layout-wall .date span{ display:inline-block; }
