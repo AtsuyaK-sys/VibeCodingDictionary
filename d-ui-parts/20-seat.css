@@ -11,7 +11,7 @@
 .mx-d-ui-seat .leg{ display:flex; align-items:center; gap:4px; margin:5px 0 7px; font-size:12px; white-space:nowrap; } .mx-d-ui-seat .leg i{ width:14px; height:12px; border-radius:3px; } .mx-d-ui-seat .leg i + i, .mx-d-ui-seat .leg i:not(:first-child){ margin-left:5px; }
 .mx-d-ui-seat .rd legend{ font-size:12px; margin-bottom:2px; } .mx-d-ui-seat .rd span{ min-height:32px; font-size:13px; }
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-ui-seat){ height:836px; } .mx-d-ui-seat .mx-d-ui-gl{ left:0; bottom:auto; height:270px; } .mx-d-ui-seat .side{ top:270px; width:auto; right:0; padding:10px 16px 0; } .mx-d-ui-seat .msg{ height:auto; min-height:60px; } }
-@media (max-width:300px){ .stage:has(> .stage-inner > .mx-d-ui-seat){ height:862px; } .mx-d-ui-seat .leg{ font-size:12px; letter-spacing:-.04em; gap:3px; } .mx-d-ui-seat .rd span{ font-size:12px; letter-spacing:-.04em; } }
+@media (max-width:300px){ .stage:has(> .stage-inner > .mx-d-ui-seat){ height:884px; } .mx-d-ui-seat .leg{ font-size:12px; letter-spacing:-.04em; gap:3px; } .mx-d-ui-seat .rd span{ font-size:12px; letter-spacing:-.04em; } }
 
-@media (max-width:300px){ .mx-d-ui-seat .msg{ min-height:80px; } }
+@media (max-width:300px){ .mx-d-ui-seat .msg{ min-height:100px; } }
 @media (max-width:300px){ .mx-d-ui-seat .row span{ width:18px; } }
