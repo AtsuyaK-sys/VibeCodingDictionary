@@ -156,10 +156,9 @@
   .mx-u-cut-oto .s2{ font-size:32px; bottom:77px; }
   .mx-u-cut-oto .ad{ left:0; right:0; bottom:12px; text-align:center; font-size:12.5px; line-height:1.45; }
   .mx-u-cut-oto .ad b{ font-size:16px; }
-  .mx-u-cut-oto:has(> .mx-play) .snd{ flex:none; padding:4px 8px; }
+  .mx-u-cut-oto:has(> .mx-play) .snd{ flex:none; padding:4px 5px; font-size:12px; }
   .mx-u-cut-oto:has(> .mx-play) .slow{ flex:1 0 calc(100% - 78px); }
-  .mx-u-cut-oto:has(> .mx-play) .sc{ flex:1 1 0; }
-  .mx-u-cut-oto:has(> .mx-play) .sc label{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .mx-u-cut-oto:has(> .mx-play) .sc{ flex:1 1 0; gap:6px; }
 }
 
 /* 犬の顔 → 見ている物 */
