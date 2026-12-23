@@ -139,8 +139,8 @@
 .mx-x-shop-kasa.has-done .kowa li:has(:checked){ background:#fff; box-shadow:inset 5px 0 0 var(--shu); }
 .mx-x-shop-kasa.has-done .hi .off span{ background:repeating-linear-gradient(135deg, #d5dbdb 0 4px, #e7ebea 4px 8px); border-color:#8b9599; color:#4a5257; cursor:not-allowed; }
 .mx-x-shop-kasa.has-done .fuda.emp .go{ background:none; color:var(--sumi); }
-.mx-x-shop-kasa.has-done :focus-visible{ outline:3px solid var(--sumi); outline-offset:3px; }
-.mx-x-shop-kasa.has-done :is(.hi input, .ato):focus-visible, .mx-x-shop-kasa .ato:focus{ outline:none; }
+.mx-x-shop-kasa.has-done :focus-visible{ outline:3px solid var(--sumi) !important; outline-offset:3px; }
+.mx-x-shop-kasa.has-done :is(.hi input, .ato):focus-visible, .mx-x-shop-kasa .ato:focus{ outline:none !important; }
 .mx-x-shop-kasa.has-done .hi input:focus-visible + span{ outline:3px solid var(--sumi); outline-offset:2px; }
 
 /* せまい幅（600px未満）：傘 → えらぶ → 日 → 票 の縦1列。柄は、票の後ろを通って下に出る */
@@ -182,6 +182,7 @@
 }
 /* とてもせまい幅：値段を名前の下へ。1字だけが次の行に残らないようにする */
 @container (max-width:259px){
+  .mx-x-shop-kasa:not(.has-type) .kyo{ top:64px; }
   .mx-x-shop-kasa .kowa li label{ grid-template-columns:auto auto minmax(0, 1fr); row-gap:0; padding:8px 0; }
   .mx-x-shop-kasa .kowa li :is(input, .n){ grid-row:1 / 3; }
   .mx-x-shop-kasa.has-type .sum{ font-size:31px; }
