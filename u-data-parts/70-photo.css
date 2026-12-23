@@ -17,5 +17,6 @@
   .mx-u-data-photo .tr p{ font-size:12px; line-height:16px; } .mx-u-data-photo .tr small{ display:block; font-size:12px; } .mx-u-data-photo .tr b{ font-size:16px; margin:0; }
   .mx-u-data-photo .sl{ left:14px; right:14px; bottom:44px; width:auto; font-size:13px; } .mx-u-data-photo .sl output{ font-size:19px; }
   .mx-u-data-photo .ft{ left:14px; right:8px; bottom:7px; font-size:12px; line-height:1.4; }
-  .mx-u-data-photo .mx-play{ top:18px; right:8px; }
 }
+.mx-u-data-photo .mx-play{ top:384px; right:3%; }
+@media (max-width:640px){ .mx-u-data-photo .mx-play{ top:366px; right:58px; left:auto; padding-left:8px; padding-right:8px; } }
