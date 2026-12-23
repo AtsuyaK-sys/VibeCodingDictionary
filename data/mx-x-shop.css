@@ -59,6 +59,7 @@
 .mx-x-shop-kasa .obi output{ display:flex; align-items:center; gap:8px; white-space:nowrap; }
 .mx-x-shop-kasa .obi small{ font-size:12px; }
 .mx-x-shop-kasa .obi b{ font-size:20px; font-weight:900; line-height:1.3; font-variant-numeric:tabular-nums; }
+.mx-x-shop-kasa:has(.obi.on:not(.yoko)) :is(input, button){ scroll-margin-bottom:96px; }   /* キーボードで進む時、帯の下にかくれない */
 /* 合計は見えていて、直る所だけが上へかくれた時：窓だけを、傘の左の外（雨の所）に出す */
 .mx-x-shop-kasa .obi.yoko{ --z:min(96px, calc(var(--l) - 26px)); }
 .mx-x-shop-kasa .obi.yoko > div{ left:calc((var(--l) - var(--z)) / 2 - 1px); right:auto; bottom:210px; height:auto; padding:0; }
@@ -93,7 +94,7 @@
 .mx-x-shop-kasa ruby{ ruby-align:center; }
 .mx-x-shop-kasa.has-type .uti dd{ font-weight:700; }
 .mx-x-shop-kasa.has-type .nm rt{ font-size:11px; font-weight:500; letter-spacing:0; }
-.mx-x-shop-kasa.has-type .kowa li:nth-child(4) ruby{ margin:0 -6px; }   /* 4字のふりがなは、左右へはみ出させて、字の頭をそろえる */
+.mx-x-shop-kasa.has-type .kowa li:nth-child(4) ruby{ margin:0 -2px 0 -6px; }   /* 4字のふりがなは、左右へはみ出させて、字の頭をそろえる */
 .mx-x-shop-kasa.has-type :is(.nm, .yen) small{ font-size:12.5px; line-height:1.45; }
 .mx-x-shop-kasa.has-type .yen b{ font-size:16px; font-weight:700; line-height:1.4; font-variant-numeric:tabular-nums; }
 .mx-x-shop-kasa.has-type .hi small{ font-size:12px; line-height:1.2; }
@@ -210,7 +211,7 @@
   .mx-x-shop-kasa.has-type .kyo{ font-size:12px; }
   .mx-x-shop-kasa.has-type legend{ font-size:17px; }
   .mx-x-shop-kasa.has-type .nm b{ font-size:14px; }
-  .mx-x-shop-kasa.has-type .kowa li:nth-child(4) ruby{ margin:0 -8px; } .mx-x-shop-kasa.has-type .kowa li:nth-child(2) ruby{ margin:0 -2.5px; }
+  .mx-x-shop-kasa.has-type .kowa li:nth-child(4) ruby{ margin:0 -3px 0 -8px; } .mx-x-shop-kasa.has-type .kowa li:nth-child(2) ruby{ margin-left:-2.5px; }
   .mx-x-shop-kasa.has-type .yen b{ font-size:14px; }
   .mx-x-shop-kasa.has-type :is(.nm, .yen) small{ font-size:11.5px; }
   .mx-x-shop-kasa.has-type .sum{ font-size:36px; }
@@ -767,6 +768,7 @@
 @container (max-width:259px){
   .mx-x-shop-saka.has-type h3{ font-size:22px; }
   .mx-x-shop-saka .yo{ top:302px; }
+  .mx-x-shop-saka .bai{ width:104px; } .mx-x-shop-saka .bai span{ display:inline-block; }   /* 図書館の印に重ならないよう、2行に */
   .mx-x-shop-saka .ka label{ gap:4px; white-space:nowrap; } .mx-x-shop-saka.has-type .ka span{ font-size:14.5px; }
   .mx-x-shop-saka .ch label{ grid-template-columns:24px minmax(0, 1fr) auto; } .mx-x-shop-saka .ch input{ grid-row:1 / 3; } .mx-x-shop-saka .ch small{ grid-area:2 / 2; } .mx-x-shop-saka .ch em{ grid-area:1 / 3 / 3; }
 }

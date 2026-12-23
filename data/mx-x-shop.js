@@ -1007,7 +1007,7 @@ function saka(S){
   /* 上の帯：何か選んだ後、着く時刻が上へかくれている間だけ */
   let miru = true; const obi = $('.obi'), show = () => obi.classList.toggle('on', !!D.used && !miru && !D.sent);
   S.seen('.tk', (v) => { miru = v || $('.tk').getBoundingClientRect().top > innerHeight / 2; show(); });
-  $('.bai output').textContent = `高さは約${Math.round(YS * 2800 / (X1 - X0))}倍に強調`;
+  $('.bai output').innerHTML = `<span>高さは約${Math.round(YS * 2800 / (X1 - X0))}倍に</span><span>強調</span>`;
   let run = 0;
   function play(){
     const my = ++run, T = sfun(D.b, D.p), all = swa(T), sec = max(1.4, all * .24), pos = (m) => { let s = 0; for (let i = 0; i < T.length; i++){ if (m <= s + T[i]) return lerp(SAKI[i][1], SAKI[i + 1][1], clamp((m - s) / T[i])); s += T[i]; } return SAKI[D.p][1]; };
