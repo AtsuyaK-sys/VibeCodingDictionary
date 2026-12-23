@@ -283,7 +283,7 @@ const KEY = 'ABCDEFGH';
 const two = (f) => [6, 20].flatMap((z) => f(z));
 const BUHIN = [
   { n:'左の側板', d:[-13, 0, 0], b:[[0, 0, 0, 2, 88, 25]], yaw:32, t:'穴のある面を内側に向けて、床に立てる。', s:'左の側板は、穴のある面が右を向く板です。' },
-  { n:'底板', d:[13, 0, 0], b:[[2, 4, 1, 58, 6, 25]], yaw:32, t:'左の側板の下に、右から差しこむ。', s:'底板は、はしの木口に、ねじの穴が2つずつある板です。' },
+  { n:'底板', d:[13, 0, 0], b:[[2, 4, 1, 58, 6, 25]], yaw:32, t:'左の側板の下に、右から差しこむ。', s:'底板は、端の木口に、ねじの穴が2つずつある板です。' },
   { n:'右の側板', d:[24, 0, 0], b:[[58, 0, 0, 60, 88, 25]], yaw:-32, t:'底板の右はしに、右から当てる。', s:'右の側板は、穴のある面が左を向く板です。' },
   { n:'天板', d:[0, 15, 0], b:[[0, 88, 0, 60, 90, 25]], yaw:32, t:'2枚の側板の上に、のせる。', s:'天板は、いちばん長くて、上の面に穴が4つある板です。' },
   { n:'ねじ', d:[1, 1, 0], b:two((z) => [[-.8, 4.4, z - .6, 0, 5.6, z + .6], [60, 4.4, z - .6, 60.8, 5.6, z + .6], [.4, 90, z - .6, 1.6, 90.8, z + .6], [58.4, 90, z - .6, 59.6, 90.8, z + .6]]), e:(b) => b[1] > 80 ? [0, 9, 0] : b[0] < 0 ? [-9, 0, 0] : [9, 0, 0], yaw:-38, t:'横から4本、上から4本。全部を軽くしめてから、順に本じめする。', s:'ねじは、頭に溝のある、金物の8本です。' },
@@ -435,7 +435,7 @@ const T5 = [
   ['最後', '1.5秒で、本が左から順に棚へ入る'],
 ];
 const T6 = [
-  ['ちがう部品', '「それはHの棚板です。いま使うのはB。底板は、はしの木口に、ねじの穴が2つずつある板です。」'],
+  ['ちがう部品', '「それはHの棚板です。いま使うのはB。底板は、端の木口に、ねじの穴が2つずつある板です。」'],
   ['知らせの形', '部品表のすぐ上。青の太さ2pxの枠と「×」の印。赤は使わない'],
   ['済んだ部品', '絵をうすくして、右上に「✓」'],
   ['見分け方', BUHIN.map((p, i) => `${KEY[i]} ${p.s}`)],
@@ -647,7 +647,7 @@ const H5 = [
 const H6 = [
   ['おくれ', '「▲ 22秒おくれ。次へ進む」のように、本当のおくれを数える。黒い地に白い字'],
   ['時間をこえた枚', '帯のその区切りに、ななめのしま'],
-  ['話し終えた時', '「4:54で、話し終えました」「5分まで、あと6秒でした。」（こえたら「5分を、8秒こえました。」）。6枚の、予定（枠）と本当の時間（赤紫の棒）。ボタン「もう一度、練習する」'],
+  ['話し終えた時', '「4:54で、話し終えました」「5分まで、あと6秒でした。」（こえたら「5分を、8秒こえました。」）。6枚の、予定（黒い枠と、右はしの縦線）と本当の時間（赤紫の棒）。ボタン「もう一度、練習する」'],
 ];
 const HN = '[[12]]本の同じ棒だけで、発表の全部の図を作ります。棒が並びかわって、[[バス停・時計・ベンチ・お金]]になり、[[町に、ベンチがほしい]]という1つの話が最後までつながる画面です。';
 IT.happyo = XS.item({
@@ -757,7 +757,7 @@ const shioHTML = `
   <div class="iso">
     <div class="e" data-pic="磯の断面"></div>
     <header data-box><h3>潮が引く、4時間の磯</h3><p>大潮の日の、海辺の断面です。時刻を進めて、水から出た5匹を見つけます。</p></header>
-    ${IKI.map(([n, cm, t], i) => `<article data-box class="iki i${i}"><div class="bun"><h5>${n}</h5><p>${t.replace(/とげは、|ささりやすく|かたまりに/g, '<span class="nb">$&</span>')}</p></div><output class="mizu" aria-hidden="true"></output><div class="sita"><button type="button" value="${i}" aria-pressed="false">見つけた</button><output class="itsu"></output></div><p class="err" hidden></p></article>`).join('')}
+    ${IKI.map(([n, cm, t], i) => `<article data-box class="iki i${i}"><div class="bun"><h5>${n}</h5><p>${t.replace(/とげは、|ささりやすく|かたまりに/g, '<span class="nb">$&</span>')}</p></div><output class="mizu" aria-hidden="true"></output><div class="sita"><button type="button" value="${i}" aria-pressed="false">見つけた</button><output class="itsu"></output><p class="err" hidden></p></div></article>`).join('')}
     <p class="ima"><output class="j"></output></p>
   </div>
   <div class="sou" data-box>
@@ -771,7 +771,7 @@ const marui = (a) => a.map((p, i) => { if (!i) return 'M' + P(...p); const o = a
 function shio(S){
   font('Zen+Old+Mincho:wght@400;700');
   ids(S, 'shio'); const { $, $$, w, nar, data } = S, D = Object.assign(data, { m:data.m || HAJIME, got:data.got || [], hand:data.hand || false });
-  const TOP = nar ? 196 : 190, px = nar ? 8.6 : 7.6, Y = (cm) => TOP + (166 - cm) * px, H = Y(-4), X = (f) => f * w, iso = $('.iso'); iso.style.height = H + 'px';
+  const TOP = nar ? 196 : 190, px = nar ? (w < 280 ? 10.6 : 8.6) : 7.6, Y = (cm) => TOP + (166 - cm) * px, H = Y(-4), X = (f) => f * w, iso = $('.iso'); iso.style.height = H + 'px';
   const k = nar ? .62 : 1, SHELF = nar ? [.64, .645, .635, .63, .56] : [.55, .50, .47, .45, .42];
   /* 岩の輪かく：高い所から、棚を5つ下りる。5つめは水のたまるくぼみ */
   const L = nar ? [[1.02, 163], [.9, 160], [.87, 153], [.62, 152], [.605, 147], [.68, 139], [.80, 128], [.86, 118], [.86, 105], [.62, 104], [.605, 99], [.68, 95], [.84, 90], [.85, 81], [.62, 80], [.61, 76], [.74, 72], [.85, 66], [.84, 57], [.61, 56], [.595, 51], [.66, 46], [.70, 40], [.58, 34], [.55, 31]]
@@ -838,7 +838,7 @@ function shio(S){
   // 読み進むと、時刻も進む。もどっても、時刻はもどらない。目盛りやボタンを使った後は、そちらにまかせる
   const yomu = () => { if (D.hand || !S.has('move') || S.still) return; const b = iso.getBoundingClientRect(), z = clamp((innerHeight * .42 - b.top - Y(114)) / (Y(20) - Y(114))), m = HAJIME + round(z * 24) * 10; if (m > D.m) susumu(m); }; addEventListener('scroll', yomu, { passive:true }); S.offs.push(() => removeEventListener('scroll', yomu));
   S.on('.sita button', 'click', (ev) => { const i = +ev.currentTarget.value, er = EX[i].a.querySelector('.err');
-    if (S.has('done') && !deta(i)){ er.textContent = `まだ水の中です。時刻を${jikoku(ceil(deru(IKI[i][1]) / 10) * 10)}まで進めてください。`; er.hidden = false; S.say(er.textContent); return; }
+    if (S.has('done') && !deta(i)){ er.innerHTML = `<span>まだ水の中です。</span><span>${jikoku(ceil(deru(IKI[i][1]) / 10) * 10)}まで</span><span>進めてください。</span>`; er.hidden = false; S.say(er.textContent); return; }
     D.got = D.got.includes(i) ? D.got.filter((x) => x !== i) : [...D.got, i]; hyoji(); S.say(`${IKI[i][0]}、${D.got.length}匹目`); fin(); });
   function fin(){ const o = $('.owari'), ok = S.has('done') && D.got.length === 5; if (ok && o.hidden){ o.innerHTML = `<h5>5匹、そろいました</h5><p>12:10が干潮。ここから水は上がりはじめ、3時間後には82cmになります。クロフジツボより下は、また水の中です。帰りじたくは、早めに。</p><button type="button" class="mou">満ちた時から、もう一度</button>`; o.hidden = false; o.querySelector('.mou').addEventListener('click', () => { S.at(HAJIME, []); $('.ato').focus({ preventScroll:true }); }); o.focus({ preventScroll:false }); } else if (!ok) o.hidden = true; }
   S.at = (m, got) => { D.m = m; D.hand = true; if (got) D.got = got; EX.forEach((e) => { if (e.stop) e.stop(); }); hyoji(true); sp.set(suii(m)); yu.set(0); kaku(); fin(); };
@@ -880,7 +880,7 @@ const S5 = [
   ['読み進む時', '画面を送った分だけ、時刻も進む。上へもどしても、時刻はもどさない。帯を使った後は、帯だけで動く'],
 ];
 const S6 = [
-  ['水の中で押した時', '「まだ水の中です。時刻を10:00まで進めてください。」（時刻は、生き物ごとに計算して10分きざみに切り上げる）。#8c2412'],
+  ['水の中で押した時', '「まだ水の中です。10:00まで進めてください。」（時刻は、生き物ごとに計算して10分きざみに切り上げる）。「ごろ、水から出る」の所に、#8c2412 の字と左の線で出す'],
   ['まだ押せない印', '「見つけた」の枠を点線に。水から出たら実線'],
   ['5匹そろったら', '「5匹、そろいました」「12:10が干潮。ここから水は上がりはじめ、3時間後には82cmになります。クロフジツボより下は、また水の中です。帰りじたくは、早めに。」ボタン「満ちた時から、もう一度」'],
 ];
@@ -918,7 +918,7 @@ IT.shio = XS.item({
         ['motion-signals/meter', '潮の予測機：5つの輪を、1本の糸が足す', '本当の潮は、いくつもの波の合計です。ここでは、いちばん大きな波1つだけで、水位を計算しました。', '.e'],
         ['motion-math/ui', 'スクロール量を進み具合に変える', '画面を送った量を0〜1に直し、8:10〜12:10に当てはめました。', '.iso']] },
     { id:'done', now:'水の中の生き物を押したら、出てくる時刻を教える。', facts:S6, open:(S) => S.mada(),
-      ask:'まだ見えない物を押した人にも、[[次にすること]]が分かる画面にします。水の中の「見つけた」を押したら、数えずに、ボタンのすぐ下へ、何時まで進めればよいかを書いてください。押せないボタンにはせず、枠を点線にして見分けます。[[5匹そろったら]]、断面の下に、干潮の後は水がもどることと、帰りじたくのすすめを出します。',
+      ask:'まだ見えない物を押した人にも、[[次にすること]]が分かる画面にします。水の中の「見つけた」を押したら、数えずに、ボタンのすぐ横へ、何時まで進めればよいかを書いてください。押せないボタンにはせず、枠を点線にして見分けます。[[5匹そろったら]]、断面の下に、干潮の後は水がもどることと、帰りじたくのすすめを出します。',
       mine:'帰りじたく＝読み終えた人が、本当に出かける時に、知っておくべきこと。',
       changes:[['水の中の知らせ', '.err', '進める時刻', (S) => S.mada()], ['点線の枠', '.sita .mada', 'まだ水の中の印', (S) => S.mada()], ['5匹そろった', '.owari', '水がもどる話', (S) => S.all()]],
       tries:[['水の中で押す', (S) => S.mada(), '.i3'], ['5匹そろえる', (S) => S.all(), '.owari']],
