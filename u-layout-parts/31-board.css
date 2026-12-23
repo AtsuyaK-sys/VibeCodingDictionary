@@ -1,0 +1,10 @@
+/* 黒板 */
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-layout-board){ --stage-h:640px !important; } }
+.mx-u-layout-board{ color:#2a1a08; }
+.mx-u-layout-board .seg{ position:absolute; right:20px; bottom:5px; display:flex; gap:8px; }
+.mx-u-layout-board .seg button{ min-height:42px; padding:4px 16px; border:0; background:#c9b083; font-size:14px; font-weight:700; }
+.mx-u-layout-board .seg button[aria-pressed=true]{ background:#fffdf2; box-shadow:inset 0 -4px 0 #c0392b; font-weight:900; }
+@media (max-width:640px){
+  .mx-u-layout-board .seg{ left:8px; right:8px; bottom:5px; gap:6px; }
+  .mx-u-layout-board .seg button{ flex:1; padding:2px 2px; min-height:44px; font-size:12.5px; }
+}

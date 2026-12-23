@@ -12,7 +12,7 @@
 @media (max-width:640px){
   .mx-u-data-bread h3{ left:7.5%; top:14px; font-size:8.8cqw; line-height:1.35; }
   .mx-u-data-bread .big{ left:7.5%; top:82px; font-size:9cqw; } .mx-u-data-bread .big b{ font-size:23cqw; }
-  .mx-u-data-bread li{ top:0; transform:translateY(-50%); display:flex; align-items:baseline; gap:5px; font-size:13px; }
-  .mx-u-data-bread li b{ font-size:19px; min-width:2.55em; text-align:right; }
+  .mx-u-data-bread li{ top:0; transform:translateY(-50%); display:flex; align-items:baseline; gap:4px; font-size:max(12px, 4.5cqw); }
+  .mx-u-data-bread li b{ font-size:max(17px, 6.6cqw); min-width:2.5em; text-align:right; }
   .mx-u-data-bread .ft{ left:7.5%; right:12px; bottom:7px; line-height:1.4; }
 }

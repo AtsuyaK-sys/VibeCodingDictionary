@@ -1,27 +1,27 @@
-[[4, 22], [20, 8], [-52, -30], [26, -40], [-46, -30], [32, -60], [-14, 34], [36, -50], [4, -130]]
+T1 = ['は　だまって　のぼる', 'は　ゆっくり　まよう', 'は　いっせいに　話しだす', 'は　そのつづきを　海まで話す'];
 >>>
-[[4, 22], [-46, 16], [-54, -34], [-54, -24], [-56, -78], [-40, -70], [34, -22], [-56, -14], [4, -128]]
+T1 = [['は', 'だまって', 'のぼる'], ['は', 'ゆっくり', 'まよう'], ['は', 'いっせいに', '話しだす'], ['は', 'そのつづきを', '海まで話す']];   // 1行を2段に分け、続きは少し下げる
 ===
-Y1 = nar ? 186 : 208,
+const fs = nar ? 18.5 : 34, y = Y1 + F1 * .62; T1.forEach((s, i) => vline(q, s, COLX[i], y, fs, WH, nar ? 1.06 : 1));
 >>>
-Y1 = nar ? 186 : 226,
+const fs = nar ? 25 : 37, y = Y1 + F1 * .62, dx = nar ? 6 : 0; T1.forEach(([a, b, c], i) => { vline(q, a, COLX[i] + dx, y, fs, WH, 1.04); vline(q, b, COLX[i] + dx, y + fs * 1.55, fs, WH, 1.04); vline(q, c, COLX[i] + dx - fs * 1.28, y + fs * 3.9, fs, WH, 1.04); });
 ===
-LEN = nar ? h - 186 - 24 : w - 76,
+ if (!nar) for (let k = 0; k < 3; k++) wob(q, Array.from({ length:60 }, (_, i) => [118 + i * 12.4, H - 30 + k * 9 + sin(i * .5 + k) * 3]), BL, 2.6); rub
 >>>
-LEN = nar ? h - 186 - 24 : w - 60,
+ rub
 ===
-lerp(1, nar ? .95 : 1, m)
+[x - (nar ? 24 : 34), Y1 + F1 * .5, nar ? 50 : 72, H - Y1 - F1 * .5 - (nar ? 0 : 44), 'v', .72]
 >>>
-lerp(1, nar ? .95 : 1.45, m)
+[x - (nar ? 41 : 74), Y1 + F1 * .5, nar ? 62 : 104, H - Y1 - F1 * .5, 'v', .8]
 ===
-for (let i = 0; i <= N; i += 2) g.lineTo(...side(i, 1)); if (!nar || m < .5) g.lineTo(pts[N][0] + 60 * cos(ang[N]), pts[N][1] + 60 * sin(ang[N])); for
+[30, H - 190, 74, 150, 'v', .3], [100, H - 44, nar ? 0 : w - 100, 44, 'h', .4]])]; };
 >>>
-for (let i = 0; i <= N; i += 2) g.lineTo(...side(i, 1)); { const ex = 60 * cos(ang[N]), ey = 60 * sin(ang[N]), a = side(N, 1), b = side(N, -1); g.lineTo(a[0] + ex, a[1] + ey); g.lineTo(b[0] + ex, b[1] + ey); } for
+[30, H - 190, 60, 150, 'v', .3]])]; };
 ===
-y1 = nar ? pts[i][1] - 11 : Y1 + 44, e = sm(.35, 1, K)
+q.fillStyle = `rgba(226,240,228,${.008 + r() * .022})`; const a = 90 + r() * 260, b = 20 + r() * 50; q.fillRect(-a / 2, -b / 2, a, b); q.restore();
 >>>
-y1 = nar ? pts[i][1] - 11 : pts[i][1] + 78, e = sm(.08, .5, K)
+q.fillStyle = `rgba(226,240,228,${.004 + r() * .01})`; const a = 90 + r() * 260, b = 20 + r() * 50; for (let k = 0; k < 4; k++){ q.beginPath(); q.ellipse(0, 0, a * (.35 + k * .1), b * (.35 + k * .14), 0, 0, TAU); q.fill(); } q.restore();
 ===
-z = nar ? .72 : 1; g.save(); g.translate(x, y); g.rotate(ang[a] + .06
+nar ? H - 104 : H - 176, nar ? 14 : 24, PK, 1.1)
 >>>
-z = nar ? .72 : lerp(1, 1.3, m); g.save(); g.translate(x, y); g.rotate(ang[a] + .06
+nar ? H - 92 : H - 150, nar ? 14 : 24, PK, 1.1)

@@ -1,0 +1,16 @@
+/* 画面の演出 表現集 — 流れで伝える（mx-u-story 接頭辞） */
+.mx-u-story{ container-type:size; }
+.mx-u-story-ui{ position:absolute; inset:0; font-family:"Noto Sans JP", system-ui, sans-serif; line-height:1.6; pointer-events:none; }
+.mx-u-story-ui *{ margin:0; box-sizing:border-box; }
+.mx-u-story-ui i{ font-style:normal; }
+.mx-u-story-ui button, .mx-u-story-ui input{ pointer-events:auto; }
+.mx-u-story-ui button{ font:inherit; color:inherit; cursor:pointer; }
+.mx-u-story-ui :focus-visible{ outline:3px solid currentColor; outline-offset:3px; }
+.mx-u-story .mx-play{ z-index:3; left:auto; right:46px; top:8px; bottom:auto; }
+/* 話を進めるつまみ。--tk：みぞの色、--fl：進んだ所の色、--th：つまみの色 */
+.mx-u-story-r{ appearance:none; -webkit-appearance:none; display:block; width:100%; height:34px; background:none; color:inherit; cursor:grab; --tk:rgba(0,0,0,.25); --fl:currentColor; --th:currentColor; }
+.mx-u-story-r::-webkit-slider-runnable-track{ height:4px; border-radius:2px; background:linear-gradient(90deg, var(--fl) var(--v, 0%), var(--tk) var(--v, 0%)); }
+.mx-u-story-r::-moz-range-track{ height:4px; border-radius:2px; background:linear-gradient(90deg, var(--fl) var(--v, 0%), var(--tk) var(--v, 0%)); }
+.mx-u-story-r::-webkit-slider-thumb{ -webkit-appearance:none; width:22px; height:22px; margin-top:-9px; border:0; border-radius:50%; background:var(--th); }
+.mx-u-story-r::-moz-range-thumb{ width:22px; height:22px; border:0; border-radius:50%; background:var(--th); }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-story){ --stage-h:580px !important; } }
