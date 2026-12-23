@@ -1,1 +1,29 @@
 /* 画面の演出 表現集 — 数字を見せる（mx-u-data 接頭辞） */
+.mx-u-data{ container-type:size; }
+.mx-u-data-ui{ position:absolute; inset:0; font-family:"Noto Sans JP", system-ui, sans-serif; line-height:1.6; }
+.mx-u-data-ui *{ margin:0; box-sizing:border-box; }
+.mx-u-data-ui .nb{ display:inline-block; }
+.mx-u-data-ui i, .mx-u-data-ui em{ font-style:normal; }
+.mx-u-data-ui button{ font:inherit; color:inherit; cursor:pointer; }
+.mx-u-data-ui :focus-visible{ outline:3px solid currentColor; outline-offset:3px; }
+.mx-u-data-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.mx-u-data .mx-play{ z-index:4; }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-data){ --stage-h:612px !important; } }
+
+.mx-u-data-rain{ --min:"Yu Mincho", YuMincho, "Hiragino Mincho ProN", "Noto Serif JP", "BIZ UDPMincho", serif; background:#38434a; color:#f5f4ea; }
+.mx-u-data-rain h3{ position:absolute; left:4.5%; right:4.5%; top:274px; font:700 55px/1.2 var(--min); letter-spacing:-.05em; white-space:nowrap; display:flex; }
+.mx-u-data-rain h3 span + span{ color:#ffd21f; }
+.mx-u-data-rain .cnt{ position:absolute; left:4.3%; top:238px; font:400 150px/1 var(--min); letter-spacing:-.04em; }
+.mx-u-data-rain .cnt small{ font-size:30px; margin-left:.5em; }
+.mx-u-data-rain .mo span{ position:absolute; font:500 12px/1.4 var(--min); }
+.mx-u-data-rain .a, .mx-u-data-rain .b{ position:absolute; left:4.5%; font:500 15px/1.6 var(--min); }
+.mx-u-data-rain .a b, .mx-u-data-rain .b b{ font-weight:700; }
+.mx-u-data-rain .a{ color:#ffd21f; }
+.mx-u-data-rain .ft{ position:absolute; right:4.5%; bottom:16px; font:500 12px/1.6 var(--min); }
+@media (max-width:640px){
+  .mx-u-data-rain h3{ left:14px; top:354px; display:block; font-size:11.1cqw; line-height:1.32; letter-spacing:-.05em; }
+  .mx-u-data-rain h3 span{ display:block; }
+  .mx-u-data-rain .cnt{ left:12px; top:356px; font-size:82px; } .mx-u-data-rain .cnt small{ font-size:20px; }
+  .mx-u-data-rain .a, .mx-u-data-rain .b{ left:14px; font-size:14px; }
+  .mx-u-data-rain .ft{ left:14px; right:14px; bottom:9px; font-size:12px; line-height:1.45; } .mx-u-data-rain .ft .lg{ display:none; }
+}
