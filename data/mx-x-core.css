@@ -16,6 +16,7 @@
 .xs-app :is(h3, h5, h6, p, ul, ol, dl, dd, figure, fieldset, legend, table){ margin:0; padding:0; border:0; min-width:0; }
 .xs-app :is(ul, ol){ list-style:none; }
 .xs-app :is(button, input, select, textarea){ font:inherit; }
+.xs-app :is(a, button, input, select, textarea, label){ scroll-margin-bottom:calc(var(--xs-bar, 0px) + 16px); }   /* キーボードで進む時、段階のボタンの下にかくれない */
 .xs-app [hidden]{ display:none !important; }
 /* 文字の段階より前：大きさも太さも、全部同じ */
 .xs-app:not(.has-type) :is(h3, h5, h6, legend, b, strong, th, small, em, i, dt, button, input){ font:inherit; font-style:normal; letter-spacing:0; }
@@ -26,7 +27,7 @@
 /* 絵の段階より前：data-pic を付けた所は、「絵の場所」の箱になる（色の段階では --pic の色） */
 .xs-app:not(.has-art) [data-pic]{ position:relative; background:linear-gradient(to top right, transparent calc(50% - .7px), #9d9d9d 50%, transparent calc(50% + .7px)), linear-gradient(to bottom right, transparent calc(50% - .7px), #9d9d9d 50%, transparent calc(50% + .7px)), #e9e9e9; box-shadow:inset 0 0 0 1.5px #9d9d9d; }
 .xs-app:not(.has-art) [data-pic] > *{ visibility:hidden; }
-.xs-app:not(.has-art) [data-pic]::after{ content:"絵：" attr(data-pic); position:absolute; left:12px; bottom:12px; padding:2px 10px; background:#fff; color:#444; font:400 12px/1.6 system-ui, sans-serif; white-space:nowrap; }
+.xs-app:not(.has-art) [data-pic]::after{ content:"絵：" attr(data-pic); position:absolute; right:12px; bottom:12px; padding:2px 10px; background:#fff; color:#444; font:400 12px/1.6 system-ui, sans-serif; white-space:nowrap; }
 .xs-app.has-color:not(.has-art) [data-pic]{ background:var(--pic, #ccc); box-shadow:none; }
 /* 動きの段階より前と、動きを減らす設定：動かさない */
 .xs-app:not(.has-move) :is(*, ::before, ::after){ transition:none !important; animation:none !important; }
@@ -76,6 +77,8 @@ u.own{ text-decoration:underline; text-decoration-color:var(--accent); text-deco
 .xs-own{ margin:-6px 0 12px !important; font-size:12.5px; color:var(--muted); }
 .xs-own u.own{ color:var(--text); }
 .xs-panel summary{ display:list-item; min-height:44px; padding:10px 0; font-weight:700; cursor:pointer; }
+.xs-more summary{ display:list-item; min-height:44px; padding:10px 0; font-size:13px; font-weight:700; cursor:pointer; }
+.xs-more p{ white-space:pre-wrap; }
 .xs-facts{ margin-top:8px; border-top:1px solid var(--border); }
 .xs-facts summary{ font-size:13px; }
 .xs-facts dl{ margin:0; display:grid; gap:2px; }
@@ -109,6 +112,7 @@ u.own{ text-decoration:underline; text-decoration-color:var(--accent); text-deco
 .intro{ margin:0 0 4px; font-size:13px; }
 .sec, .sec:first-of-type{ margin:8px 0; }
 .sec-title{ font-size:15px; }
+.sec-title .no{ display:none; }
 .xs-index{ display:flex; flex-wrap:wrap; gap:6px; }
 .xs-index button{ min-height:44px; padding:0 14px; border:1px solid var(--border-strong); border-radius:8px; background:var(--surface); color:var(--text); font:700 13px/1.3 var(--font); cursor:pointer; }
 .xs-index button:hover{ border-color:var(--accent); }

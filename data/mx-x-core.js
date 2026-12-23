@@ -164,8 +164,8 @@ function mount(el, x, steps, mem){
   panel.append(body, x.fixes ? h('details', { class:'xs-fixes' }, h('summary', null, `思ったようにならない時の、言い直し（${x.fixes.length}つ）`),
     h('ul', null, x.fixes.map(([bad, good]) => h('li', null, h('p', null, h('b', null, 'こうなったら'), bad), ask('こう言い直す', { ask:good }))))) : null,
     h('p', { class:'xs-last' }, '段階に分けず、1回でまとめて頼む時は、この下の「AIへの指示例」を写します。'));
-  // 下の「AIへの指示例」にも、同じ下線を付ける（文は変えない）
-  { const art = el.closest('.item'), p = art && [...art.querySelectorAll('.prompt > p')].filter((q) => !el.contains(q)); if (p && p.length === 1) p[0].innerHTML = mark(x.prompt) + p[0].textContent.slice(plain(x.prompt).length).replace(/</g, '&lt;'); }
+  // 下の「AIへの指示例」にも、同じ下線を付け、【中身】から後の長い表は折りたたむ（コピーされる文は変えない）
+  { const art = el.closest('.item'), p = art && [...art.querySelectorAll('.prompt > p')].filter((q) => !el.contains(q)); if (p && p.length === 1){ const all = x.prompt + '\n・どの画面にも付ける文：' + COMMON, k = all.indexOf('\n【'); p[0].innerHTML = mark(k < 0 ? all : all.slice(0, k)); if (k >= 0) p[0].after(h('details', { class:'xs-more' }, h('summary', null, '続き：中身・文字・色などの表（全部いっしょにコピーされます）'), h('p', { html:mark(all.slice(k + 1)) }))); } }
   box.append(bar, panel, say); el.append(box);
   build(); paint();
   return () => { turn++; clearTimeout(spotT); if (S) S.free(); };

@@ -149,6 +149,7 @@
   .mx-x-shop-kasa .na{ left:8px; top:8px; padding:4px 6px; }
   .mx-x-shop-kasa .kyo{ right:8px; top:12px; }
   .mx-x-shop-kasa:not(.has-art) .e{ top:96px; }
+  .mx-x-shop-kasa:not(.has-art) .e::after{ right:0; bottom:-26px; }
   .mx-x-shop-kasa h3{ top:104px; }
   .mx-x-shop-kasa form{ grid-template:"uke" "fuda" "e2" / minmax(0, 1fr); padding:0 0 14px; }
   .mx-x-shop-kasa .uke{ padding:0 8px; }
@@ -183,6 +184,7 @@
   .mx-x-shop-kasa.has-art .ana::before{ left:7px; bottom:7px; width:calc(25cqw - 7px); height:40px; margin:0; background:linear-gradient(to bottom right, transparent calc(50% - 1.1px), var(--sumi) calc(50% - 1.1px) calc(50% + 1.1px), transparent calc(50% + 1.1px)); }
   /* 下に付いてくる帯 */
   .mx-x-shop-kasa .obi{ display:block; position:sticky; bottom:var(--xs-bar); z-index:4; height:0; visibility:hidden; }
+  .mx-x-shop-kasa fieldset :is(input, label){ scroll-margin-bottom:calc(var(--xs-bar, 0px) + 100px); }
   .mx-x-shop-kasa .obi.on{ visibility:visible; }
   .mx-x-shop-kasa .obi > div{ position:absolute; left:0; right:0; bottom:0; height:84px; display:grid; grid-template-columns:84px auto auto; justify-content:start; align-items:center; gap:0 14px; background:#fff; border-top:2px solid #555; }
   .mx-x-shop-kasa .obi svg{ width:84px; height:82px; background:#eee; }
