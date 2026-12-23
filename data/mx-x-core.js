@@ -41,7 +41,7 @@ const ID = { frame:'骨組み', type:'文字', color:'色', art:'絵', move:'動
 let frozen = false; { const f0 = MX._freeze; MX._freeze = (v) => { frozen = v; f0(v); document.documentElement.classList.toggle('xs-frozen', v); }; }   // 点検の道具（sheet.js）が時計を止めた時。段階のボタンも、写真の上に重ならない所へ戻す
 const quiet = () => frozen || document.documentElement.classList.contains('xs-frozen');
 // どの画面にも付ける文。仕上げの段階の文と、まとめて頼む文の最後に、型が付ける
-const COMMON = '幅600px未満のスマホでは、横にはみ出さない並びに組みかえ、押す所は高さ44px以上にしてください。キーボードだけで最後まで進めるようにし、いまいる所に太さ3pxの枠を出してください。動きを減らす設定では、動きを出さずに、終わりの形へすぐ替えてください。';
+const COMMON = '幅600px未満のスマホでも横にはみ出さず、押す所は高さ44px以上にしてください。キーボードだけで最後まで進め、いまいる所に太さ3pxの枠を出します。動きを減らす設定では、動かさずに終わりの形へ替えます。';
 // [[…]] = 自分の題材に替える所。plain はコピー用（印を外す）、mark は画面用（下線）
 const plain = (s) => String(s || '').replace(/\[\[|\]\]/g, '');
 const mark = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\[\[/g, '<u class="own">').replace(/\]\]/g, '</u>');
@@ -101,14 +101,15 @@ function mount(el, x, steps, mem){
 
   /* ---- 段階のボタン（画面を見ている間は、下に付いてくる） ---- */
   const btn = (t, f, c) => h('button', { type:'button', class:c || null, onclick:f }, t);
-  const now = h('p', { class:'xs-now' }), acts = h('div', { class:'xs-acts' }), bs = steps.map((s, i) => h('button', { type:'button', 'aria-label':`段階${i + 1} ${s.label}`, onclick:() => go(i + 1, true) }, h('b', null, String(i + 1)), h('span', null, s.label)));
+  const now = h('p', { class:'xs-now' }), acts = h('div', { class:'xs-acts' }), bs = steps.map((s, i) => h('button', { type:'button', 'aria-label':`段階${i + 1} ${s.label}`, onclick:() => { used = true; track(); go(i + 1, true); } }, h('b', null, String(i + 1)), h('span', null, s.label)));
   const phone = wide ? h('button', { type:'button', class:'xs-phone', 'aria-pressed':String(mem.phone), onclick:() => { mem.phone = !mem.phone; phone.setAttribute('aria-pressed', String(mem.phone)); build(); view.scrollIntoView({ block:'nearest' }); } }, 'スマホの幅で見る') : null;
   const rowS = h('div', { class:'xs-steps', role:'group', 'aria-label':'組み立ての段階', style:'--n:' + last }, bs), rowA = h('div', { class:'xs-say' }, now, acts), bar = h('div', { class:'xs-bar' }, rowS, rowA);
   const tools = h('div', { class:'xs-tools' }, phone,
     btn('頼み方を見る', () => roll(panel.getBoundingClientRect().top - rowS.offsetHeight - rowA.offsetHeight - tools.offsetHeight - 14 - Math.min(head(), 110))),
-    btn('はじめから', () => { mem.data = {}; mem.step = last; build(); paint(); }, 'replay'));
-  /* 付いてくるのは、見本の頭が上へかくれてから。スマホでは、番号と名前の1段だけが付いてくる（説明と試すボタンは、画面のすぐ下） */
-  const stickH = () => (matchMedia('(max-width:700px)').matches ? rowS : bar).offsetHeight, top = h('i', { class:'xs-top', 'aria-hidden':'true' }); let follow = false;
+    btn('はじめから', () => { mem.data = {}; mem.step = last; used = false; track(); build(); paint(); }, 'replay'));
+  /* 付いてくるのは、見本の頭が上へかくれてから。段階を1度押した後は、続けて押せるように、ずっと付いてくる。スマホでは、番号と名前の1段だけが付いてくる（説明と試すボタンは、画面のすぐ下） */
+  const stickH = () => (matchMedia('(max-width:700px)').matches ? rowS : bar).offsetHeight, top = h('i', { class:'xs-top', 'aria-hidden':'true' }); let follow = false, past = false, used = false;
+  const track = () => { const on = past || used; if (on !== follow){ follow = on; box.classList.toggle('follow', on); setBar(); } };
   const setBar = () => box.style.setProperty('--xs-bar', (follow ? stickH() : 0) + 'px');
   const [t1, t2] = (x.head || bare(x.name).split('：')), intro = h('p', { class:'xs-head' }, h('b', null, t1), t2 ? h('span', null, t2) : null, h('small', null, `下の1〜${last}を押すと、骨組みからできるまでを見られます`));
 
@@ -173,7 +174,7 @@ function mount(el, x, steps, mem){
   // 下の「AIへの指示例」にも、同じ下線を付け、【中身】から後の長い表は折りたたむ（コピーされる文は変えない）
   { const art = el.closest('.item'), p = art && [...art.querySelectorAll('.prompt > p')].filter((q) => !el.contains(q)); if (p && p.length === 1){ const all = x.prompt + '\n・どの画面にも付ける文：' + COMMON, k = all.indexOf('\n【'); p[0].innerHTML = mark(k < 0 ? all : all.slice(0, k)); if (k >= 0) p[0].after(h('details', { class:'xs-more' }, h('summary', null, '続き：中身・文字・色などの表（全部いっしょにコピーされます）'), h('p', { html:mark(all.slice(k + 1)) }))); } }
   box.prepend(intro); box.append(bar, tools, panel, say); el.append(box);
-  const io = new IntersectionObserver((L) => { const e = L[L.length - 1], on = !e.isIntersecting && e.boundingClientRect.bottom < innerHeight / 2; if (on !== follow){ follow = on; box.classList.toggle('follow', on); setBar(); } }, { rootMargin:'-106px 0px 0px 0px' });
+  const io = new IntersectionObserver((L) => { const e = L[L.length - 1]; past = !e.isIntersecting && e.boundingClientRect.bottom < innerHeight / 2; track(); }, { rootMargin:'-106px 0px 0px 0px' });
   build(); paint(); io.observe(top);
   return () => { turn++; io.disconnect(); clearTimeout(spotT); if (S) S.free(); };
 }
