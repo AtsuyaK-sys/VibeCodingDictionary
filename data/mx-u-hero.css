@@ -1,1 +1,32 @@
 /* 画面の演出 表現集 — 最初の画面（mx-u-hero 接頭辞） */
+.mx-u-hero{ container-type:size; }
+.mx-u-hero-ui{ position:absolute; inset:0; font-family:var(--font); line-height:1.6; }
+.mx-u-hero-ui *{ margin:0; }
+.mx-u-hero-ui i{ font-style:normal; display:inline-block; }
+.mx-u-hero-ui button, .mx-u-hero-ui a{ font:inherit; color:inherit; cursor:pointer; }
+.mx-u-hero-ui :focus-visible{ outline:3px solid currentColor; outline-offset:3px; }
+.mx-u-hero .mx-play{ z-index:3; }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-hero){ --stage-h:580px !important; } }
+
+.mx-u-hero-daikon .nm{ position:absolute; left:4.5cqw; top:20px; font:900 17px/1 var(--font); letter-spacing:.06em; color:#3a1e12; }
+.mx-u-hero-daikon nav{ position:absolute; left:calc(4.5cqw + 150px); top:20px; display:flex; gap:22px; font:700 13px/1 var(--font); color:#3a1e12; }
+.mx-u-hero-daikon h3{ position:absolute; left:4.1cqw; top:calc(var(--gy) + 38px); font:900 10.7cqw/1 var(--font); letter-spacing:-.02em; white-space:nowrap; color:#f9cf57; }
+.mx-u-hero-daikon h3 i:last-child{ margin-right:-.5em; }
+.mx-u-hero-daikon .ld{ position:absolute; left:4.8cqw; top:calc(var(--gy) + 38px + 10.7cqw + 24px); font:700 16px/1.9 var(--font); letter-spacing:.04em; color:#fbf0dc; }
+.mx-u-hero-daikon .hole{ position:absolute; top:var(--gy); overflow:hidden; text-align:center; color:#fbf6e9; padding-top:16px; }
+.mx-u-hero-daikon .k{ font:700 13px/1 var(--font); letter-spacing:.08em; }
+.mx-u-hero-daikon .n{ font:700 16px/1 var(--font); margin-top:8px; }
+.mx-u-hero-daikon .n b{ font-weight:900; font-size:46px; letter-spacing:-.04em; margin-right:3px; color:#f9cf57; }
+.mx-u-hero-daikon button{ margin-top:14px; min-height:44px; width:84%; padding:0 4px; border:0; border-radius:4px; background:#fbf6e9; color:#3a1e12; font:900 14px/1.2 var(--font); }
+.mx-u-hero-daikon button:hover{ background:#f9cf57; }
+.mx-u-hero-daikon button[aria-pressed=true]{ background:#c3d479; }
+.mx-u-hero-daikon .v{ writing-mode:vertical-rl; margin:20px auto 0; font:700 13.5px/1.9 var(--font); letter-spacing:.12em; }
+@media (max-width:640px){
+  .mx-u-hero-daikon nav{ display:none; }
+  .mx-u-hero-daikon .nm{ left:14px; top:16px; }
+  .mx-u-hero-daikon h3{ writing-mode:vertical-rl; left:5cqw; top:calc(var(--gy) + 26px); font-size:22cqw; }
+  .mx-u-hero-daikon .ld{ left:auto; right:12px; top:auto; bottom:44px; font-size:13px; line-height:1.8; letter-spacing:0; white-space:nowrap; }
+  .mx-u-hero-daikon button{ width:92%; font-size:12.5px; white-space:nowrap; padding:0; }
+  .mx-u-hero-daikon .v, .mx-u-hero-daikon button span{ display:none; }
+  .mx-u-hero-daikon .n b{ font-size:40px; }
+}
