@@ -115,20 +115,21 @@ diffuse = gl_FrontFacing ? red : celadon;   // 表と裏で色を変える`,
   }, { cam:[0, 3.7, 8.6], target:[0, 1.3, 0], fov:23, env:1, orbit:true, bg:'#c9b8a3', still:6.4, label:'赤い陶器の球が、上からへこみ、面どうしをすりぬけて、中の青磁の色を外に出して裏返る' });
     MX.panel(el, [['x', '裏返し', 0, 100, 1, 0, v => v + '%']], (q) => { want = q.x / 100; man = now; }); inp = el.querySelector('.mx-ctl input'); return off; } });
 /* ---------- 立方体の輪切り（石） ---------- 対角線に直角な7枚の面で切る。切り口は三角 → 六角 → 三角 */
-items.push({ name:'石の立方体の輪切り：三角が六角になり、また三角にもどる', en:'Sliced Cube', h:420, wide:true, tags:['3D', '石', '断面', '分解して見せる'],
-  desc:'ざらざらした灰色の石の立方体を、<b>角から角へ向かう線に直角</b>に、7か所で切りました。板は端から順にすべって離れ、1枚ずつこちらを向きます。外からは分からない、しま模様の中身が見えます。切り口の形は、三角、六角、また三角。同じ四角い箱でも、切る向きで形が変わります。中身・層・工程を見せる紹介や、分解図に使えます。',
-  recipe:[['切り方', '角と角を結ぶ線（対角線）を8等分し、その線に直角な面で切る。ちょうど真ん中の切り口が正六角形'], ['時間', '1周15秒。0.25〜2.8秒 端から順に離れる、2.3〜4.9秒 1枚ずつ65度回る（0.13秒ずつずらす）、8.3秒からもどり、10.6〜12.2秒 真ん中から順にくっつく'], ['素材', '外の皮は粗さ .86 の灰色＋細かい凹凸。切り口は粗さ .10 にみがいた、桃色・クリーム・さび色のしまと白い筋'], ['もようの作り方', '場所（x, y, z）から色を計算する。だから、切っても隣の板と模様がつながる'], ['台', '黒い鋼のレールに、太さ約4cm相当の真ちゅうの棒が8本。板は棒を軸に回る'], ['カメラ', '画角22度。閉じている間は少し上から、ひらくと正面の低い位置へ下がる']],
+items.push({ name:'石の立方体の輪切り：三角が六角になり、また三角にもどる', en:'Sliced Cube', h:380, wide:true, tags:['3D', '石', '断面', '分解して見せる'],
+  desc:'ざらざらした灰色の石の立方体を、<b>角から角へ向かう線に直角</b>に、7か所で切りました。板は間をあけて1列にならび、1枚ずつこちらを向きます。切り口は小さい三角から始まって、大きな三角、角の切れた六角へと変わり、真ん中は正六角形。そこから先は、また三角へもどります。同じ四角い箱でも、切る向きで形が変わります。中身・層・工程を見せる紹介や、分解図に使えます。',
+  recipe:[['切り方', '角と角を結ぶ線（対角線）を水平に置いて8等分し、その線に直角な面で切る。ちょうど真ん中の切り口が正六角形'], ['ならべ方', 'こちらを向いた時の幅を1枚ずつ計算し、となりと .3 の間をあけて置く。だから8枚が重ならない'], ['向き', '左の4枚は右の面、右の4枚は左の面をこちらへ向ける。真ん中の2枚は、同じ切り口を本のように開いた形'], ['時間', '1周15秒。0.25〜3秒 端から順に離れる、2.5〜4.9秒 1枚ずつ83度回る（0.1秒ずつずらす）、8.6秒からもどり、10.8〜12.5秒 くっつく'], ['素材', '外の皮は粗さ .86 の灰色＋細かい凹凸。切り口は粗さ .10 にみがいた、紺・水色・白のしま（めのうのような石）'], ['もようの作り方', '場所（x, y, z）から色を計算する。だから、切っても隣の板と模様がつながる'], ['カメラ', '画角22度。閉じている間は近くの少し上から。ひらくと約2倍の距離まで引いて、1列を全部入れる']],
   reduce:'8枚がひらいて、切り口が全部こちらを向いた1枚で止めます。',
   prompt:`three.js で、石の立方体を輪切りにして中身を見せる、博物館の展示のような見本を作ってください。
-・形：1辺1.84の立方体を、角と角を結ぶ線に直角な7枚の平面で切り、厚さの等しい8枚の板にする。凸の多角形を平面で切る計算で、面と切り口を作る。角は0.008だけ面取りする。
-・模様：色は、もとの立方体の中の場所（x, y, z）からノイズで計算する。中心を外した点からの距離をゆがめて、桃色・クリーム・さび色のしまにし、白い細い筋を足す。画像は使わない。隣どうしの切り口で模様がつながること。
+・形：1辺1.84の立方体を、角と角を結ぶ線（対角線）に直角な7枚の平面で切り、厚さの等しい8枚の板にする。凸の多角形を平面で切る計算で、面と切り口を作る。角は0.008だけ面取りする。
+・置き方：対角線を水平にして、レールと平行に置く。立方体は、板を1枚ずつ支える8本の真ちゅうの棒で、宙に持ち上げる。
+・模様：色は、もとの立方体の中の場所（x, y, z）からノイズで計算する。中心を外した点からの距離をゆがめて、紺・水色・白の、めのうのようなしまにする。画像は使わない。隣どうしの切り口で模様がつながること。
 ・素材：外の皮は粗さ .86、くすんだ灰色、細かい凹凸。切り口は粗さ .10 にみがく。
-・台：黒い鋼の細長いレール。板は1枚ずつ真ちゅうの細い棒（粗さ .24、金属）で支え、棒はレールの上をすべる。立方体は角を下にして立つ。
-・光：上に大きな白い四角い灯り、左右に細長い灯り、奥にあたたかい灯り。影の光は左上から1つ。背景は青みの灰色 #a9b9b8 の紙を、床から壁へ丸くつなぐ。
-・動き：1周15秒。①0.25秒から、端の板が先に離れ、内側の板が続く（1枚1.7秒、ゆっくり動き出してゆっくり止まる）②2.3秒から左の板から順に0.13秒ずつずらして、棒を軸に65度回り、切り口をこちらへ向ける ③3.4秒間止めて見せる ④8.3秒から向きをもどし、10.6秒から真ん中の板から順に、加速してくっつく。
-・間かくは、真ん中を広く、端をせまくする。六角の切り口がいちばんよく見えるように。
-・カメラ：画角22度。閉じている時は少し上から、ひらいたら正面の低い位置へ下がって全体を入れる。
-・スマホの幅では、レールを左の壁に立て、板を上下にならべる。動きを減らす設定では、全部がこちらを向いた1枚で止める。`,
+・台：黒い鋼の細長いレール。棒（粗さ .24、金属）はレールの上をすべる。
+・光：上に大きな白い四角い灯り、左右に細長い灯り、奥にあたたかい灯り。影の光は左上から1つ。背景は砂色の紙を、床から壁へ丸くつなぐ。
+・動き：1周15秒。①0.25秒から、端の板が先に離れ、内側の板が続く ②2.5秒から0.1秒ずつずらして、棒を軸に83度回り、切り口をこちらへ向ける。左の4枚は右の面、右の4枚は左の面を見せる ③3.7秒間止めて見せる ④8.6秒から向きをもどし、10.8秒から真ん中の板から順に、加速してくっつく。
+・いちばん大事な所：こちらを向いた時の幅を1枚ずつ測り、その幅＋ .3 の間かくでならべる。板どうしが少しも重ならず、左から「三角・三角・六角・正六角・正六角・六角・三角・三角」と読めること。
+・カメラ：画角22度。閉じている時は近くの少し上から、ひらいたら正面へ引いて8枚を全部入れる。
+・スマホの幅では、レールを縦の柱にして奥に置き、板を左右交互に2列にならべる。動きを減らす設定では、全部がこちらを向いた1枚で止める。`,
   code:`// 角から角へ向かう線 d に直角な面で、形を2つに分ける
 function clip(polygon, d, c){              // d・p <= c の側を残す
   const out = [];
@@ -143,9 +144,9 @@ function clip(polygon, d, c){              // d・p <= c の側を残す
 // 模様は「もとの石の中の場所」から決めるので、切っても続く
 color = stripes(positionInsideTheCube);`,
   init:(el) => MX.view3(el, (S) => {
-    const { T, w, h } = S, nar = w < 600, say = caption(S, '#20302f'), N = 8, A = .92, D = new T.Vector3(1, 1, 1).normalize(), V = (x, y, z) => new T.Vector3(x, y, z);
-    studio(S, ['#9fb0b1', '#4e5c5c'], [[0, 7, 1, 9, 5, '#ffffff', 5], [-7, 3, 4, 2, 8, '#fff4e2', 5.5], [6, 1.5, 7, 1.2, 6, '#ffffff', 6], [3, 3, -8, 10, 3, '#ffe2c4', 4]], .012, .8);
-    sunAt(S, [-3.5, 9, 4.5], .55, 2.2, '#fff6ea', 5); const floor = sweep(S, '#a9b9b8', { pool:[0, 0, nar ? 16 : 11, nar ? .7 : .42], back:-6, r:6 });
+    const { T, w, h } = S, nar = w < 600, say = caption(S, '#2b2219'), N = 8, A = .92, D = new T.Vector3(1, 1, 1).normalize(), V = (x, y, z) => new T.Vector3(x, y, z);
+    studio(S, ['#b9b1a4', '#6b5f50'], [[0, 7, 1, 9, 5, '#ffffff', 5], [-7, 3, 4, 2, 8, '#fff4e2', 5.5], [6, 1.5, 7, 1.2, 6, '#ffffff', 6], [3, 3, -8, 10, 3, '#ffe2c4', 4]], .012, .8);
+    sunAt(S, [-3.5, 9, 4.5], .55, 2.3, '#fff6ea', nar ? 7 : 9.6); const floor = sweep(S, '#c9b596', { pool:[0, 0, nar ? 18 : 15, nar ? .75 : .5], back:-6, r:6, w:90 });
     // 凸の立体を平面で切る。面ごとの頂点の輪（外から見て左回り）を持つ
     const cube = () => { const F = []; for (let k = 0; k < 3; k++) for (const s of [-1, 1]){ const u = (k + 1) % 3, v = (k + 2) % 3, L = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const q = [0, 0, 0]; q[k] = s * A; q[u] = a * A; q[v] = b * A; return V(...q); }); if (s < 0) L.reverse(); F.push({ L, n:V(k === 0 ? s : 0, k === 1 ? s : 0, k === 2 ? s : 0), cut:0 }); } return F; };
     const clip = (F, n, c) => { const out = [], rim = []; for (const f of F){ const L = []; for (let i = 0; i < f.L.length; i++){ const a = f.L[i], b = f.L[(i + 1) % f.L.length], da = a.dot(n) - c, db = b.dot(n) - c; if (da <= 1e-7) L.push(a); if (da * db < -1e-14){ const p = a.clone().lerp(b, da / (da - db)); L.push(p); rim.push(p); } else if (Math.abs(da) <= 1e-7) rim.push(a); } if (L.length > 2) out.push({ ...f, L }); }
@@ -162,34 +163,41 @@ color = stripes(positionInsideTheCube);`,
       float h3(vec3 p){ p = fract(p * vec3(.3183099, .3678794, .2718282) + vec3(.1, .37, .71)); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
       float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y), mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }
       float f3(vec3 p){ return n3(p) * .5 + n3(p * 2.03 + 3.) * .25 + n3(p * 4.1 + 7.) * .125 + n3(p * 8.3) * .0625; }
-      vec3 rock(vec3 p, out float vein){ vec3 q = p + 1.1 * vec3(f3(p * 1.1), f3(p * 1.1 + 9.), f3(p * 1.1 + 21.)); float d = length(q - vec3(1.7, .1, -.5)) * 3.1 + .35 * f3(p * 5.); float b = fract(d), k = floor(d), r = h3(vec3(k, 3., 7.));
-        vec3 c1 = vec3(.86, .60, .47), c2 = vec3(.93, .84, .73), c3 = vec3(.52, .17, .10), c4 = vec3(.80, .40, .27); vec3 a = r < .3 ? c1 : r < .55 ? c2 : r < .75 ? c4 : c3; float r2 = h3(vec3(k + 1., 3., 7.)); vec3 e = r2 < .3 ? c1 : r2 < .55 ? c2 : r2 < .75 ? c4 : c3;
-        vec3 c = mix(a, e, smoothstep(.55, 1., b)); c *= .9 + .2 * sin(d * 34.) * .5 + .12 * (f3(p * 9.) - .5); vein = smoothstep(.035, .0, abs(f3(p * 1.6 + 5.) - .47)); c = mix(c, vec3(.95, .92, .86), vein * .75); return c; }`,
-      color:'float vein; vec3 rk = rock(vP, vein); float sp = f3(vP * 26.); float pit = f3(vP * 9.); vec3 skin = mix(vec3(.20, .20, .19), vec3(.34, .33, .30), smoothstep(.3, .62, pit)) * (.72 + .55 * sp); skin = mix(skin, skin * vec3(1.12, .98, .84), smoothstep(.4, .6, f3(vP * 1.7 + 4.))); diffuseColor.rgb = mix(skin, rk, vCut);', rough:'roughnessFactor = mix(.86, .1, vCut);', normal:'if (vCut < .5){ vec3 e = vec3(.012, 0., 0.); float b0 = f3(vP * 14.); vec3 gr = vec3(f3((vP + e.xyy) * 14.) - b0, f3((vP + e.yxy) * 14.) - b0, f3((vP + e.yyx) * 14.) - b0) / .012; normal = normalize(normal - (viewMatrix * vec4(gr, 0.)).xyz * .022); }', emit:'totalEmissiveRadiance += rk * rk * glow * vCut * vec3(1., .82, .62);' });
-    // 台：黒っぽい鋼のレールと、板を1枚ずつ支える真ちゅうの細い棒
-    const root = S.group(), slabs = [], lim = A * Math.sqrt(3), CY = 2.02, brass = S.mat('#c59a55', .24, 1), XO = [.87, 2.24, 3.2, 3.86], TH = 2 * lim / N;
-    const base = S.box3(nar ? 7 : 9, .16, .62, S.mat('#2b2f30', .38, .75), .03, root); base.position.y = .08; const slot = S.box3(nar ? 6.8 : 8.8, .012, .07, S.mat('#0b0c0c', .8, 0), 0, root); slot.position.y = .162; slot.castShadow = false;
-    const q0 = new T.Quaternion().setFromUnitVectors(D, V(1, 0, 0)), top = V(0, 1, 0).addScaledVector(D, -D.y).applyQuaternion(q0), q1 = new T.Quaternion().setFromAxisAngle(V(1, 0, 0), -Math.atan2(top.z, top.y)).multiply(q0), pinG = new T.CylinderGeometry(.021, .021, CY - .16, 12), collar = new T.CylinderGeometry(.05, .062, .05, 20);
-    for (let i = 0; i < N; i++){ let F = cube(); const a = lerp(-lim, lim, i / N), b = lerp(-lim, lim, (i + 1) / N); if (i < N - 1) F = clip(F, D, b); if (i > 0) F = clip(F, D.clone().negate(), -a); const g = solid(F, .008), p = new T.Group(), m = S.add(g, stone, p); m.quaternion.copy(q1); m.position.x = -(a + b) / 2; m.position.y = CY; const pin = S.add(pinG, brass, p); pin.position.y = .16 + (CY - .16) / 2; const co = S.add(collar, brass, p); co.position.y = .185; root.add(p); p.userData.x = (a + b) / 2; slabs.push(p); }
-    const cam0 = S.cam.position.clone(), cam1 = nar ? V(0, 4.3, 14) : V(0, 2.5, 11.5), look = nar ? V(0, 4, 0) : V(0, 1.8, 0); if (nar){ root.rotation.z = -PI / 2; root.position.set(-1.72, 4, 0); S.cam.fov = 32; S.cam.setViewOffset(w, h, 0, -h * .055, w, h); cam0.set(1.4, 5.2, 13.4); S.cam.updateProjectionMatrix(); }  const LOOP = 15, E3 = ease.inOutCubic;
-    S.frame = (dt, t) => { const u = mod(t, LOOP); let op = 0, turn = 0; slabs.forEach((p, i) => { const k = i - (N - 1) / 2, ord = (N / 2 - Math.abs(k) - .5) / (N / 2 - 1), a = .25 + ord * .8, b = 10.6 + (1 - ord) * .75;      // ひらくのは端から、とじるのは真ん中から
-        const o = E3(inv(a, a + 1.7, u)) - ease.inQuad(inv(b, b + .85, u)), r = E3(inv(2.3 + i * .13, 4 + i * .13, u)) - E3(inv(8.3 + i * .13, 10 + i * .13, u)); op += o / N; turn += r / N; p.position.x = lerp(p.userData.x, Math.sign(k) * XO[Math.abs(k) - .5] * (nar ? .8 : 1), o); p.rotation.y = -r * 1.13; });
-      U.glow.value = .02 + turn * .13; if (!nar) root.rotation.y = -.3 * (1 - op); S.cam.position.lerpVectors(cam0, cam1, op); S.cam.lookAt(look); floor.userData.U.blob.value.set(0, 0, 1.2 + 2.4 * op, nar ? 0 : .35);
-      say(turn > .93 ? '切り口は三角、六角、三角' : turn > .02 ? (u < 7 ? '1枚ずつ、こちらを向く' : '1枚ずつ、向きをもどす') : op > .985 ? '7か所で切った、8枚の板' : op > .01 ? (u < 7 ? '端から順に、すべって離れる' : '真ん中から順に、くっつく') : '角で立つ、石の立方体'); };
-  }, { cam:[0, 3.7, 10.2], target:[0, 1.8, 0], fov:22, orbit:false, bg:'#a9b9b8', still:5.8, label:'灰色の石の立方体が8枚に分かれ、1枚ずつ向きを変えて、しま模様の切り口を見せる' }) });
+      vec3 rock(vec3 p, out float vein){ vec3 q = p + 1.1 * vec3(f3(p * 1.1), f3(p * 1.1 + 9.), f3(p * 1.1 + 21.)); float d = length(q - vec3(1.7, .1, -.5)) * 5.6 + .5 * f3(p * 5.); float b = fract(d), k = floor(d), r = h3(vec3(k, 3., 7.));
+        vec3 c1 = vec3(.20, .40, .58), c2 = vec3(.50, .67, .76), c3 = vec3(.012, .045, .16), c4 = vec3(.06, .17, .38); vec3 a = r < .3 ? c1 : r < .55 ? c2 : r < .75 ? c4 : c3; float r2 = h3(vec3(k + 1., 3., 7.)); vec3 e = r2 < .3 ? c1 : r2 < .55 ? c2 : r2 < .75 ? c4 : c3;
+        vec3 c = mix(a, e, smoothstep(.55, 1., b)); c *= .9 + .2 * sin(d * 25.) * .7 + .12 * (f3(p * 9.) - .5); vein = 0.; return c; }`,
+      color:'float vein; vec3 rk = rock(vP, vein); float sp = f3(vP * 26.); float pit = f3(vP * 9.); vec3 skin = mix(vec3(.20, .20, .19), vec3(.34, .33, .30), smoothstep(.3, .62, pit)) * (.72 + .55 * sp); skin = mix(skin, skin * vec3(1.12, .98, .84), smoothstep(.4, .6, f3(vP * 1.7 + 4.))); diffuseColor.rgb = mix(skin, rk, vCut);', rough:'roughnessFactor = mix(.86, .1, vCut);', normal:'if (vCut < .5){ vec3 e = vec3(.012, 0., 0.); float b0 = f3(vP * 14.); vec3 gr = vec3(f3((vP + e.xyy) * 14.) - b0, f3((vP + e.yxy) * 14.) - b0, f3((vP + e.yyx) * 14.) - b0) / .012; normal = normalize(normal - (viewMatrix * vec4(gr, 0.)).xyz * .022); }', emit:'totalEmissiveRadiance += rk * rk * glow * vCut;' });
+    // 台：黒っぽい鋼のレールと、板を1枚ずつ支える真ちゅうの細い棒。スマホでは、奥の柱から棒を出す
+    const root = S.group(), slabs = [], lim = A * Math.sqrt(3), CY = nar ? 0 : 1.86, ZB = nar ? -1.75 : 0, brass = S.mat('#c59a55', .24, 1), steel = S.mat('#2b2f30', .38, .75), TURN = 1.45;
+    const base = S.box3(nar ? 24 : 34, .16, nar ? .3 : .62, steel, .03, root); base.position.set(0, nar ? 0 : .08, ZB); if (!nar){ const slot = S.box3(33, .012, .07, S.mat('#0b0c0c', .8, 0), 0, root); slot.position.y = .162; slot.castShadow = false; }
+    const q0 = new T.Quaternion().setFromUnitVectors(D, V(1, 0, 0)), top = V(0, 1, 0).addScaledVector(D, -D.y).applyQuaternion(q0), q1 = new T.Quaternion().setFromAxisAngle(V(1, 0, 0), -Math.atan2(top.z, top.y)).multiply(q0), pinG = new T.CylinderGeometry(.021, .021, 1, 12), collar = new T.CylinderGeometry(.05, .062, .05, 20), v3 = V(0, 0, 0), UPV = V(0, 1, 0);
+    for (let i = 0; i < N; i++){ let F = cube(); const a = lerp(-lim, lim, i / N), b = lerp(-lim, lim, (i + 1) / N); if (i < N - 1) F = clip(F, D, b); if (i > 0) F = clip(F, D.clone().negate(), -a); const g = solid(F, .008), p = new T.Group(), m = S.add(g, stone, p); m.quaternion.copy(q1); m.position.x = -(a + b) / 2; root.add(p); const pin = S.add(pinG, brass, root), co = S.add(collar, brass, root); if (nar) co.rotation.x = PI / 2;
+      // こちらを向いた時の、左右のはし
+      const P = g.attributes.position, sg = i < N / 2 ? -1 : 1; let lo = 9, hi = -9; for (let k = 0; k < P.count; k++){ v3.fromBufferAttribute(P, k).applyQuaternion(q1); const x = Math.sin(TURN) * sg * v3.z + Math.cos(TURN) * (v3.x - (a + b) / 2); lo = Math.min(lo, x); hi = Math.max(hi, x); } slabs.push({ p, pin, co, sg, x:(a + b) / 2, lo, hi, to:0, y:nar ? (i & 1 ? 1.36 : -1.36) : 0 }); }
+    // 重ならない置き場所：となり（スマホは同じ列のとなり）との間を、必ずあける
+    if (nar){ for (let i = 2; i < N; i += 2) slabs[i].to = slabs[i - 2].to + slabs[i - 2].hi - slabs[i].lo + .24; const C = slabs[6].to + slabs[2].to * .62; for (let i = 1; i < N; i += 2) slabs[i].to = C - slabs[7 - i].to; } else for (let i = 1; i < N; i++) slabs[i].to = slabs[i - 1].to + slabs[i - 1].hi - slabs[i].lo + .3;
+    const L0 = Math.min(...slabs.map(q => q.to + q.lo)), L1 = Math.max(...slabs.map(q => q.to + q.hi)); slabs.forEach(q => { q.to -= (L0 + L1) / 2; }); S.row = L1 - L0;
+    const half = Math.tan((nar ? 16 : 11) * PI / 180), far = nar ? Math.max((L1 - L0) * 1.17 / 2 / half, 5.9 / 2 / half / S.asp) : (L1 - L0 + .7) / 2 / half / S.asp, look = nar ? V(0, 5.4, 0) : V(0, 1.62, 0), cam0 = nar ? V(1.4, 7, 12.6) : V(0, 3.5, 10.2), cam1 = nar ? V(0, 5.6, far) : V(0, 2.5, far); if (nar){ root.rotation.z = -PI / 2; root.position.y = 5.4; S.cam.setViewOffset(w, h, 0, -h * .035, w, h); } S.cam.fov = nar ? 32 : 22; S.cam.updateProjectionMatrix(); const LOOP = 15, E3 = ease.inOutCubic;
+    S.frame = (dt, t) => { const u = mod(t, LOOP); let op = 0, turn = 0; slabs.forEach((q, i) => { const k = i - (N - 1) / 2, ord = (N / 2 - Math.abs(k) - .5) / (N / 2 - 1), a = .25 + ord * .7, b = 10.8 + (1 - ord) * .7;      // ひらくのは端から、とじるのは真ん中から
+        const o = E3(inv(a, a + 2, u)) - ease.inQuad(inv(b, b + 1, u)), r = E3(inv(2.5 + i * .1, 4.2 + i * .1, u)) - E3(inv(8.6 + i * .1, 10.2 + i * .1, u)); op += o / N; turn += r / N; const x = lerp(q.x, q.to, o), y = q.y * o; q.p.position.set(x, CY + y, 0); q.p.rotation.y = q.sg * r * TURN;
+        if (nar){ v3.set(0, y, -ZB); q.pin.position.set(x, y / 2, ZB / 2); q.pin.scale.y = v3.length(); q.pin.quaternion.setFromUnitVectors(UPV, v3.normalize()); q.co.position.set(x, 0, ZB + .17); } else { q.pin.position.set(x, (CY + .16) / 2, 0); q.pin.scale.y = CY - .16; q.co.position.set(x, .185, 0); } });
+      U.glow.value = .02 + turn * .1; if (nar) base.scale.x = (slabs[7].p.position.x - slabs[0].p.position.x + .9) / 24; if (!nar) root.rotation.y = -.3 * (1 - op); S.cam.position.lerpVectors(cam0, cam1, op); S.cam.lookAt(look); floor.userData.U.blob.value.set(0, 0, 1.2 + 5 * op, nar ? 0 : .3);
+      say(turn > .93 ? (nar ? '切り口は三角、六角、三角' : '切り口は、三角から六角になり、また三角へ') : turn > .02 ? (u < 7 ? '1枚ずつ、こちらを向く' : '1枚ずつ、向きをもどす') : op > .985 ? '7か所で切った、8枚の板' : op > .01 ? (u < 7 ? '端から順に、すべって離れる' : '真ん中から順に、くっつく') : nar ? '角で立つ、石の立方体' : '角と角を結ぶ線を、水平にした立方体'); };
+  }, { cam:[0, 3.7, 10.2], target:[0, 1.8, 0], fov:22, orbit:false, bg:'#c9b596', still:5.8, label:'灰色の石の立方体が8枚に分かれ、1枚ずつ向きを変えて、三角と六角の、青いしま模様の切り口を見せる' }) });
 /* ---------- 月と日の彫刻（木の積層） ---------- 高さごとに「正面の字の幅」×「横の字の幅」の四角を置く。光に当たる向きの字が、影になる */
 items.push({ name:'月の彫刻：影は「日」、ななめに見ると「明」', en:'Two-Way Letter Sculpture', h:430, wide:true, tags:['3D', '木', '文字', '影', '見る向き'],
-  desc:'木の板を42枚重ねた彫刻です。正面から見ると「月」、横から朝の光を当てると、壁に「日」の影が落ちます。ゆっくり回すと、ななめでは「日」と「月」がならんで<b>「明」</b>に。さらに回すと正面が「日」、月明かりの影が「月」になります。<b>形は1つも変わっていません</b>。変わるのは見る向きだけです。2つの意味を持つ名前の紹介や、展覧会の入り口、題字の動きに使えます。',
-  recipe:[['形の作り方', '高さ2.4を42段に分ける。段ごとに「月のその高さの横幅」×「日のその高さの横幅」の四角い板を置く。どちらの字も、同じ高さに必ず線があることが条件'], ['壁', '光にもカメラにも45度の、1枚の大きな壁。鏡のように、横を向いた影を正面へ見せる'], ['時間', '1周14秒。1.8〜3.6秒 45度まで回る、3.6〜5.4秒 「明」で止まる、7.2秒で90度、9.6〜12.8秒 もどる'], ['光', '真横（水平）から1つ。朝 #ffb765 → 中間 #ffd9c0 → 月明かり #9dbcff。窓の大きさに切り取る。正面からは弱いやわらかい光'], ['素材', '木は粗さ .42＋うすいつや。段ごとに濃さを変え、段の境目を暗くして、重ねた板に見せる。壁は粗さ .95'], ['カメラ', '画角17度、15離れた正面。遠くから望遠で写すと、字の形がゆがまない']],
+  desc:'木の板を42枚重ねた彫刻です。正面から見ると「月」、横から朝の光を当てると、壁に「日」の影が落ちます。ゆっくり回すと、ななめでは、白くぬった2つの面がならんで<b>「明」</b>に。さらに回すと正面が「日」、月明かりの影が「月」になります。<b>形は1つも変わっていません</b>。変わるのは見る向きだけです。2つの意味を持つ名前の紹介や、展覧会の入り口、題字の動きに使えます。',
+  recipe:[['形の作り方', '高さ2.4を42段に分ける。段ごとに「月のその高さの横幅」×「日のその高さの横幅」の四角い板を置く。どちらの字も、同じ高さに必ず線があることが条件'], ['壁', '光にもカメラにも45度の、1枚の大きな壁。鏡のように、横を向いた影を正面へ見せる'], ['時間', '1周14秒。1.8〜3.6秒 ななめ（カメラから見て45度）まで回る、3.6〜5.6秒 「明」で止まる、7.4秒で90度、9.6〜12.8秒 もどる'], ['ぬり分け', '外側の2つの面（月の面と日の面）だけを白くぬり、ほかは木のまま。2つの面が出会う角は .13 ずつぬり残して、字と字のすき間にする'], ['光', '真横（水平）から1つ。朝 #ffb765 → 中間 #ffd9c0 → 月明かり #9dbcff。窓の大きさに切り取る。「明」の間は横の光をほとんど消し、正面のやわらかい光で白い面だけを見せる（この間の影は、字にならないため）'], ['素材', '木は粗さ .42＋うすいつや。段ごとに濃さを変え、段の境目を暗くして、重ねた板に見せる。壁は粗さ .95'], ['カメラ', '画角17度、15離れた正面。遠くから望遠で写すと、字の形がゆがまない']],
   reduce:'正面が「月」、影が「日」の1枚で止めます。',
   prompt:`three.js で、正面から見ると「月」、横から光を当てると壁の影が「日」、ななめ45度では「明」に見える、木の彫刻を作ってください。
-・形：高さ2.4を42段に分ける。各段の高さで、「月」の線がある横の範囲（x）と、「日」の線がある横の範囲（z）を調べ、その組み合わせ全部に直方体を置く。「月」は左の足を外へ曲げ、右の足にはねを付ける。InstancedMesh で描く。
+・形：高さ2.4を42段に分ける。各段の高さで、「月」の線がある横の範囲（x）と、「日」の線がある横の範囲（z）を調べ、その組み合わせ全部に直方体を置く。「月」は左の足を少しだけ外へ曲げ、右の足にはねを付ける。InstancedMesh で描く。
 ・素材：重ねた木の板。段ごとに #6d3a1c〜#c98a4e の間で濃さを変え、段の境目を細く暗くし、木目のノイズを足す。粗さ .42、うすいつやの層 .35。
+・ぬり分け（いちばん大事）：外側の「月」の面と「日」の面だけを、生成り色 #e6d6b8 にぬる。ほかの面と、窓の中に見える内側は、暗い木のまま。2つの面が出会う角は、両方とも .13 の幅だけぬらずに残し、ななめから見た時の、字と字のすき間にする。
 ・台：黒っぽい丸い台（半径1.25、高さ .34）。床はこげ茶。
 ・壁：彫刻の左うしろに、光にもカメラにも45度の、大きな土壁を1枚。影の字が、正面から見て正しい向きと形になる。
 ・光：右の真横から、水平な光を1つ。画面の外の板で窓の形に切り取る。影のふちは少しだけぼかす。正面からは、弱い大きなやわらかい光。壁の暗い所は、しっかり暗くする。
-・動き：1周14秒。1.8秒で回り始め、3.6秒で45度。「明」で1.8秒止まる。7.2秒で90度になり、正面が「日」、影が「月」。2.4秒見せて、3.2秒かけてもどる。動き出しと止まりはゆっくり。
-・光の色を、回る角度に合わせて朝の #ffb765 から、うすい桃色 #ffd9c0、月明かり #9dbcff へ変え、部屋も少し暗くする。
+・動き：1周14秒。1.8秒で回り始め、3.6秒で、カメラから見て左右の面が同じ幅に見える角度（彫刻が右へずれているぶん、45度より少し手前）。「明」で2秒止まる。7.4秒で90度になり、正面が「日」、影が「月」。2.4秒見せて、3.2秒かけてもどる。動き出しと止まりはゆっくり。
+・光の色を、回る角度に合わせて朝の #ffb765 から、うすい桃色 #ffd9c0、月明かり #9dbcff へ変える。「明」の間は、横の光を4%まで落とし、正面のやわらかい光で白い面を見せる。内側の木は、もっと暗くする。
 ・カメラは動かさない。画角17度で15離れる。左に影、右に彫刻を並べる。左上に、いま何が見えるかを1行。
 ・スマホの幅では、彫刻と壁を近づけて2つとも入れる。動きを減らす設定では、「月」と「日」の影の1枚で止める。`,
   code:`// 段ごとに、2つの字の「線がある範囲」を掛け合わせる
@@ -199,18 +207,23 @@ for (let i = 0; i < 42; i++){
     for (const [z0, z1] of sunAt(y))     // 横の字「日」
       addBox((x0 + x1) / 2, y, (z0 + z1) / 2, x1 - x0, 2.4 / 42, z1 - z0);
 }
+// 外側の2つの面だけを白くぬる。角は細くぬり残す
+const white = (n.z > .5 && p.z > .7 && p.x > left(p.y) + .13)    // 「月」の面
+           || (n.x < -.5 && p.x < left(p.y) + .03 && p.z < .59); // 「日」の面
 sun.position.set(10, 1.6, 0);            // 真横から水平に
 wall.rotation.y = Math.PI / 4;           // 光にもカメラにも45度`,
   init:(el) => MX.view3(el, (S) => {
     const { T, w, h } = S, nar = w < 600, say = caption(S, '#fff3df'), H = 2.4, N = 42, OX = nar ? 1.12 : 1.95, WX = nar ? -1.1 : -1.75;
     const env = studio(S, ['#6b6470', '#3a2c28'], [[3, 7, 4, 7, 5, '#ffe9d2', 2.2], [-6, 4, 6, 3, 5, '#aebbd6', 1.6], [1, 3, 10, 9, 6, '#ffe6cc', 5.5]], .04, .55);
     // 字の形：高さ y での、横の幅（左端, 右端）のならび
-    const moon = (y) => { const k = y < 1 ? (1 - y) : 0, L = -.62 - .36 * k * k, b = (y > 2.12) || (y > 1.44 && y < 1.68) || (y > .8 && y < 1.04); if (b) return [[L, .76]]; const hook = y < .27 ? .76 - .3 - .3 * sm(0, .1, y) * (1 - .3 * sm(.1, .27, y)) : .46; return [[L, L + .31 - .1 * k * k], [hook, y < .05 ? .66 : .76]]; };
+    const moon = (y) => { const k = y < 1 ? (1 - y) : 0, L = -.68 - .2 * k * k, b = (y > 2.12) || (y > 1.44 && y < 1.68) || (y > .8 && y < 1.04); if (b) return [[L, .76]]; const hook = y < .27 ? .76 - .3 - .3 * sm(0, .1, y) * (1 - .3 * sm(.1, .27, y)) : .46; return [[L, L + .27 - .04 * k * k], [hook, y < .05 ? .66 : .76]]; };
     const sun = (y) => (y < .27 || y > 2.12 || (y > 1.06 && y < 1.32)) ? [[-.72, .72]] : [[-.72, -.42], [.42, .72]];
     const B = []; for (let i = 0; i < N; i++){ const y = (i + .5) / N * H; for (const a of moon(y)) for (const b of sun(y)) B.push([(a[0] + a[1]) / 2, y, (b[0] + b[1]) / 2, a[1] - a[0], b[1] - b[0], i]); }
-    const wood = hook(T, new T.MeshPhysicalMaterial({ color:'#fff', roughness:.42, clearcoat:.35, clearcoatRoughness:.3 }), { taps:32, vert:'varying vec3 vP; varying float vK;', move:'vP = (instanceMatrix * vec4(position, 1.)).xyz; vK = position.y;', frag:`varying vec3 vP; varying float vK;
+    const UF = { key:{ value:0 } }, wood = hook(T, new T.MeshPhysicalMaterial({ color:'#fff', roughness:.42, clearcoat:.35, clearcoatRoughness:.3 }), { taps:32, U:UF, vert:'varying vec3 vP, vO; varying float vK;', move:'vP = (instanceMatrix * vec4(position, 1.)).xyz; vK = position.y; vO = normal;', frag:`varying vec3 vP, vO; varying float vK; uniform float key; float pa;
       float h2(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); } float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }`,
-      color:`float ly = floor(vP.y / ${(H / N).toFixed(5)}); vec2 g = mod(ly, 2.) < 1. ? vec2(vP.x * 1.6, vP.z * 26.) : vec2(vP.z * 1.6, vP.x * 26.); float gr = n2(g + ly * 7.3) * .6 + n2(g * vec2(2., 3.1) + ly) * .4; diffuseColor.rgb *= .72 + .5 * gr; diffuseColor.rgb *= mix(1., .35, smoothstep(.40, .5, abs(vK)));`, rough:'roughnessFactor += .2 * gr;' });
+      color:`float ly = floor(vP.y / ${(H / N).toFixed(5)}); vec2 g = mod(ly, 2.) < 1. ? vec2(vP.x * 1.6, vP.z * 26.) : vec2(vP.z * 1.6, vP.x * 26.); float gr = n2(g + ly * 7.3) * .6 + n2(g * vec2(2., 3.1) + ly) * .4; diffuseColor.rgb *= .72 + .5 * gr; diffuseColor.rgb *= mix(1., .35, smoothstep(.40, .5, abs(vK)));
+      // 外側の2つの面だけを、白くぬる。2つの面が出会う角は、ぬらずに残して、字と字のすき間にする
+      { float k = max(0., 1. - vP.y), L = -.68 - .2 * k * k; pa = vO.z > .5 ? step(.7, vP.z) * step(L + .13, vP.x) : vO.x < -.5 ? step(vP.x, L + .03) * step(vP.z, .59) * .86 : 0.; diffuseColor.rgb = pa > 0. ? vec3(.90, .84, .72) * (.93 + .1 * gr) * mix(1., .8, smoothstep(.42, .5, abs(vK))) : diffuseColor.rgb * mix(1., .16, key); }`, ao:'reflectedLight.indirectDiffuse += vec3(.62, .57, .49) * pa * key; if (pa == 0.) reflectedLight.indirectSpecular *= 1. - .8 * key;', rough:'roughnessFactor += .2 * gr;' });
     const mesh = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), wood, B.length), M = new T.Matrix4(), q = new T.Quaternion(), R = rng(5), tone = Array.from({ length:N }, () => R()), c1 = new T.Color('#6d3a1c'), c2 = new T.Color('#c98a4e'), c = new T.Color(); B.forEach((b, i) => { M.compose(new T.Vector3(b[0], b[1], b[2]), q, new T.Vector3(b[3], H / N, b[4])); mesh.setMatrixAt(i, M); mesh.setColorAt(i, c.copy(c1).lerp(c2, b[5] % 2 ? .25 + .3 * tone[b[5]] : .6 + .4 * tone[b[5]])); }); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
     const PH = .34, grp = S.group(); grp.position.set(OX, PH, 0); grp.add(mesh); const pl = S.cyl(1.25, PH - .02, hook(T, new T.MeshStandardMaterial({ color:'#3b3532', roughness:.5 }), {}), 96); pl.position.set(OX, (PH - .02) / 2, 0);
     // 45度の壁と床。壁は、光から見ると鏡のように向きを変える
@@ -220,10 +233,10 @@ wall.rotation.y = Math.PI / 4;           // 光にもカメラにも45度`,
     // 真横からの光。窓の大きさに切り取る
     const s = S.sun; s.position.set(OX + 11, 1.62, 0); s.target.position.set(OX, 1.62, 0); s.shadow.radius = .05; Object.assign(s.shadow.camera, { left:-7, right:7, top:3.6, bottom:-3.6, near:1, far:24 }); s.shadow.bias = -.0008; s.shadow.normalBias = .02;
     const gob = new T.MeshBasicMaterial({ color:0 }), GX = OX + 8, WW = nar ? 1.5 : 1.75, bar = (y, z, a, b) => { const m = new T.Mesh(new T.BoxGeometry(.1, a, b), gob); m.position.set(GX, y, z); m.castShadow = true; S.scene.add(m); }; bar(6.3, 0, 6, 18); bar(0, WW + 4, 14, 8); bar(0, -WW - 4, 14, 8);
-    if (nar) S.cam.setViewOffset(w, h, 0, -h * .1, w, h);
-    const day = new T.Color('#ffb765'), mid = new T.Color('#ffd9c0'), ngt = new T.Color('#9dbcff'), LOOP = 14, way = [[0, 0], [1.8, 0], [3.6, .5, ease.inOutCubic], [5.4, .5], [7.2, 1, ease.inOutCubic], [9.6, 1], [12.8, 0, ease.inOutCubic], [LOOP, 0]];
-    S.frame = (dt, t) => { const u = mod(t, LOOP), r = track(way, u); grp.rotation.y = r * PI / 2; r < .5 ? s.color.copy(day).lerp(mid, sm(0, .5, r)) : s.color.copy(mid).lerp(ngt, sm(.5, 1, r)); s.intensity = lerp(4.2, 3.4, r); S.scene.environmentIntensity = lerp(.9, .5, sm(.3, 1, r));
-      say(r < .01 ? '正面は「月」、影は「日」' + (nar ? '' : '。朝の光') : r > .99 ? '正面は「日」、影は「月」' + (nar ? '' : '。月明かり') : Math.abs(r - .5) < .06 ? nar ? 'ななめに見ると「明」' : 'ななめでは「日」と「月」で「明」' : '同じ木の塊を、ゆっくり回す'); };
+    if (nar) S.cam.setViewOffset(w, h, 0, h * .02, w, h);
+    const day = new T.Color('#ffb765'), mid = new T.Color('#ffd9c0'), ngt = new T.Color('#9dbcff'), LOOP = 14, MID = .5 - Math.atan(OX / 15) / (PI / 2), way = [[0, 0], [1.8, 0], [3.6, MID, ease.inOutCubic], [5.6, MID], [7.4, 1, ease.inOutCubic], [9.6, 1], [12.8, 0, ease.inOutCubic], [LOOP, 0]];
+    S.frame = (dt, t) => { const u = mod(t, LOOP), r = track(way, u); grp.rotation.y = r * PI / 2; r < .5 ? s.color.copy(day).lerp(mid, sm(0, .5, r)) : s.color.copy(mid).lerp(ngt, sm(.5, 1, r)); const mid1 = sm(.1, .36, r) * sm(.88, .55, r); UF.key.value = mid1; s.intensity = lerp(4.2, 3.4, r) * lerp(1, .04, mid1); S.scene.environmentIntensity = lerp(.9, .5, sm(.3, 1, r)) * lerp(1, .6, mid1);
+      say(r < .01 ? '正面は「月」、影は「日」' + (nar ? '' : '。朝の光') : r > .99 ? '正面は「日」、影は「月」' + (nar ? '' : '。月明かり') : Math.abs(r - MID) < .05 ? nar ? 'ななめに見ると「明」' : 'ななめでは「日」と「月」で「明」' : '同じ木の塊を、ゆっくり回す'); };
   }, { cam:[0, 1.75, 15], target:[0, 1.62, 0], fov:17, fit:1.38, bg:'#5b4a40', still:1, orbit:false, label:'木を重ねた「月」の形の彫刻に横から光が当たり、壁に「日」の形の影が落ちる' }) });
 /* ---------- 切り込みの板がドームになる（真ちゅう） ---------- 三角の板が、角でつながったまま回る。中心ほど大きく回し、面積を増やす */
 items.push({ name:'切り込みの板がドームになる：のばさず、回して広げる', en:'Auxetic Dome', h:440, wide:true, tags:['3D', '真ちゅう', '切り込み', '広がる', '影'],
@@ -591,8 +604,8 @@ TABS.push({ id:'form', label:'形の変化', icon:'◩',
 const day = '2026年12月23日';
 VD.annotate(TABS, {
   '球の裏返し：穴をあけずに、中の色が外へ出る':{ source:[['Analytic sphere eversion using ruled surfaces（Bednorz・Bednorz。裏返しの式と数値の表。英語）', 'https://arxiv.org/abs/1711.10466'], ['Sphere eversion（Wikipedia。歴史と「折り目を作らない」という決まり。英語）', 'https://en.wikipedia.org/wiki/Sphere_eversion']], checked:day, verify:'面のすりぬけは許し、穴と、とがった折り目は作らない、という決まりは資料のとおりです。形は論文の式から計算しました。色と陶器の質感、時間、見る向きは、見やすいように決めた物です。本物の陶器では、面がすりぬけないので、この動きはできません。' },
-  '石の立方体の輪切り：三角が六角になり、また三角にもどる':{ source:[['Cube（Wikipedia。対角線に直角な面の、正六角形。英語）', 'https://en.wikipedia.org/wiki/Cube']], checked:day, verify:'真ん中の切り口が正六角形になることは資料のとおりです。ほかの切り口は、多角形を面で切る計算から出しています。石の模様はノイズで作った物で、実在の石の種類ではありません。' },
-  '月の彫刻：影は「日」、ななめに見ると「明」':{ source:[['Ambigram（Wikipedia。見る向きで別の字に見える立体。英語）', 'https://en.wikipedia.org/wiki/Ambigram']], checked:day, verify:'見る向きで別の字に見える立体があることは資料のとおりです。「月」と「日」を組み合わせて「明」に見せる形は、この見本のために作りました。実在の作品をまねた物ではありません。字の形は、直線だけでできた略した形です。' },
+  '石の立方体の輪切り：三角が六角になり、また三角にもどる':{ source:[['Cube（Wikipedia。対角線に直角な面の、正六角形。英語）', 'https://en.wikipedia.org/wiki/Cube']], checked:day, verify:'真ん中の切り口が正六角形になることは資料のとおりです。3枚目と6枚目の切り口は、三角の角が小さく切れた、辺の長さがふぞろいの六角形です。ほかの切り口は、多角形を面で切る計算から出しています。石の模様はノイズで作った物で、実在の石の種類ではありません。' },
+  '月の彫刻：影は「日」、ななめに見ると「明」':{ source:[['Ambigram（Wikipedia。見る向きで別の字に見える立体。英語）', 'https://en.wikipedia.org/wiki/Ambigram']], checked:day, verify:'見る向きで別の字に見える立体があることは資料のとおりです。「月」と「日」を組み合わせて「明」に見せる形は、この見本のために作りました。ななめで読めるように、外側の2つの面だけを白くぬっています。回している途中の影は、字にはなりません。実在の作品をまねた物ではありません。字の形は、直線だけでできた略した形です。' },
   '切り込みの板がドームになる：のばさず、回して広げる':{ source:[['Beyond Developable（Konaković ほか、2016年。三角の板をつないだ、広がる素材の設計。英語・PDF）', 'https://adg.csail.mit.edu/wp-content/uploads/2022/12/2016SIGGRAPH_RegularAuxetics.pdf']], checked:day, verify:'三角の板が角でつながって回り、長さが1〜2倍に広がること、半球まで作れることは資料のとおりです。見本は、曲面の上で角どうしが少しずれるので、つなぎ目を真ん中へ寄せています（三角の1辺の約3〜6％）。本物では、板がわずかに曲がってこのずれを受け持ちます。' },
   '箔の風船の字：のびない膜だから、ふちにしわが寄る':{ source:[['Mylar balloon（Wikipedia。のびない2枚の膜をふくらませた形と、ふちのしわ。英語）', 'https://en.wikipedia.org/wiki/Mylar_balloon_(geometry)']], checked:day, verify:'のびない膜をふくらませると、ふちに近いほどしわが強くなることは資料のとおりです。形は点と点の長さを保つ計算で、計算を軽くした誤差で、平均2〜4％のびています。細かいしわは、面の向きに波を足して描いた物です。字が起き上がる動きと、ゆれは、決めた動きです。' },
   'ねじれて縮むちょうちん：1段ずつ、ぱちんと飛び移る':{ source:[['Harnessing the multi-stability of Kresling origami（Kaufmann・Li、2020年。縮みとねじれが同時に起き、落ち着く形が2つある。英語・PDF）', 'https://arxiv.org/pdf/2008.07421'], ['The delicate memory structure of origami switches（Jules ほか、2021年。段を重ねたクレスリング折りの飛び移り方。英語・PDF）', 'https://arxiv.org/pdf/2106.08243']], checked:day, verify:'縮むと同時にねじれること、伸びた形と縮んだ形の2つで落ち着くことは資料のとおりです。折り目が2.7〜3.3％のびるという数字は、見本の寸法から計算した物です。段ごとのかたさ、力の大きさ、紙のゆれは、1段ずつ見えるように決めました。実在のちょうちんの作り方ではありません。' },
