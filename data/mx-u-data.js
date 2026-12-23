@@ -101,54 +101,57 @@ IT.sec = { name:'ほんとうの1秒：歩く人・走る人・新幹線・音�
   init:(el) => data(el, 'sec', 3.4, `
     <h3><b>1</b>秒<span class="${P}-sr">で進む距離くらべ</span></h3>
     <p class="tt" aria-hidden="true">1秒で進む距離</p>
-    <p class="${P}-sr">同じ縮尺でくらべると、1秒で、歩く人は1.3メートル、100メートル走の世界記録は10.4メートル、新幹線は89メートル、音は340メートル進みます。</p>
-    <ul>${[['歩く人<small>1分80m</small>', '1.3'], ['走る人<small>世界記録</small>', '10.4'], ['新幹線<small><i>時速</i><i>320キロ</i></small>', '89'], ['音<small>気温15℃</small>', '340']].map(([n, v]) => `<li><b>${v}<em>m</em></b><span>${n}</span></li>`).join('')}</ul>
+    <p class="${P}-sr">同じ縮尺でくらべると、1秒で、歩く人は1.3メートル、100メートル走の世界記録は平均で10.4メートル、新幹線は89メートル、音は340メートル進みます。</p>
+    <ul>${[['歩く人<small>1分80m</small>', '1.3'], ['走る人<small><i>100m</i><i>世界記録</i><i>の平均</i></small>', '10.4'], ['新幹線<small><i>時速</i><i>320キロ</i></small>', '89'], ['音<small>気温15℃</small>', '340']].map(([n, v]) => `<li><b>${v}<em>m</em></b><span>${n}</span></li>`).join('')}</ul>
     <p class="lt">光は、もう画面の外。<span class="nb">音の帯を約88万本</span><span class="nb">つないだ先にいます。</span></p>
-    <div class="bt"><button type="button">もう1秒</button><button type="button">10倍ゆっくり</button><output aria-hidden="true">0.00</output></div>`, (S) => {
+    <div class="bt"><button type="button">もう1秒</button><button type="button">10倍ゆっくり</button><output aria-hidden="true">0.00秒</output></div>`, (S) => {
     const { g, w, h, nar, $, $$ } = S, C = { bg:'#ff6d1f', ink:'#17120f', w:'#fffaf0' };
     /* 1秒で進むメートル。歩く：1分80m、走る：100m÷9.58秒、新幹線：時速320km、音：気温15℃の空気の中 */
-    const M = [80 / 60, 100 / 9.58, 320 / 3.6, 340], k = (nar ? h * .69 : w * .905) / 340, gap = nar ? 9 : 14, LH = nar ? (w - 26 - gap * 3) / 4 : 88, base = nar ? h - 136 : 0, px = nar ? (w - LH * 4 - gap * 3) / 2 : 0, py = 34;
+    const M = [80 / 60, 100 / 9.58, 320 / 3.6, 340], x0 = nar ? 0 : 84, k = (nar ? h * .675 : w - x0 - 16) / 340, gap = nar ? 9 : 14, LH = nar ? (w - 26 - gap * 3) / 4 : 88, base = nar ? h - 186 : 0, back = nar ? 36 : x0, px = nar ? (w - LH * 4 - gap * 3) / 2 : 0, py = 34;
     const li = $$('li'), lt = $('.lt'), out = $('output'), one = $('h3'), btn = $$('button');
-    li.forEach((e, i) => { if (nar){ e.style.left = px + i * (LH + gap) - 4 + 'px'; e.style.width = LH + 8 + 'px'; e.style.top = base + 7 + 'px'; } else { e.style.top = py + i * (LH + gap) + 'px'; e.style.height = LH + 'px'; e.style.left = '14px'; } }); const num = li.map(e => e.querySelector('b').firstChild);
+    li.forEach((e, i) => { if (nar){ e.style.left = px + i * (LH + gap) - 4 + 'px'; e.style.width = LH + 8 + 'px'; e.style.top = base + 41 + 'px'; } else { e.style.top = py + i * (LH + gap) + 'px'; e.style.height = LH + 'px'; e.style.left = x0 + 10 + 'px'; } }); const num = li.map(e => e.querySelector('b').firstChild);
     S.chk = { '1mの画素':k, 長さ:M.map(m => m * k), 比:M.map(m => m / M[0]), 光は音の:299792458 / M[3] };
     let t0 = .7, rate = 1; const start = (r) => { if (S.rm) return; t0 = S.T + .35; rate = r; S.redraw(); }; btn[0].onclick = () => start(1); btn[1].onclick = () => start(.1); S.reset = () => { t0 = .7; rate = 1; }; if (S.rm) btn.forEach(b => b.style.display = 'none');
-    /* 長さ L の帯。左（スマホは下）から出て、先のはしが、進んだ距離 */
-    const lane = (i, L) => { if (L <= 0) return;
-      g.save(); if (nar){ g.translate(px + i * (LH + gap), base); g.rotate(-PI / 2); } else g.translate(0, py + i * (LH + gap)); g.beginPath(); g.rect(0, 0, L, LH); g.clip();
+    /* くつの底（上から見た足あと）。つま先が x。歩く人は幅が広くて横のみぞ、走る人は細くてスパイクの点 */
+    const sole = (x, y, l, b, spike) => { g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x, y - b * .62, x - l * .34, y - b * .62, x - l * .5, y - b * .36); g.bezierCurveTo(x - l * .62, y - b * .22, x - l * .74, y - b * .46, x - l * .88, y - b * .42); g.bezierCurveTo(x - l * 1.04, y - b * .36, x - l * 1.04, y + b * .36, x - l * .88, y + b * .42); g.bezierCurveTo(x - l * .74, y + b * .46, x - l * .62, y + b * .3, x - l * .5, y + b * .4); g.bezierCurveTo(x - l * .34, y + b * .6, x, y + b * .56, x, y); g.strokeStyle = C.bg; g.lineWidth = nar ? 2.4 : 4; g.stroke(); g.fillStyle = C.ink; g.fill(); g.fillStyle = C.bg; g.strokeStyle = C.bg;
+      if (spike) for (const [a, c] of [[.12, 0], [.24, -.26], [.24, .26], [.4, -.2], [.4, .2]]){ g.beginPath(); g.arc(x - l * a, y + b * c, nar ? 1.1 : 1.9, 0, TAU); g.fill(); } else for (const a of [.14, .25, .36, .78, .88]) g.fillRect(x - l * a, y - b * .27, nar ? 1.1 : 2, b * .54); };
+    /* 長さ L の帯。走り出しの線から出て、先のはしが、進んだ距離。人のくつと新幹線の車体は、線の後ろへも続く */
+    const lane = (i, L) => {
+      g.save(); if (nar){ g.translate(px + i * (LH + gap), base); g.rotate(-PI / 2); } else g.translate(x0, py + i * (LH + gap)); g.beginPath(); g.rect(-back, 0, L + back, LH); g.clip();
       if (i === 2){   // 新幹線：鼻の先が、進んだ所。車両の継ぎ目は25mごと
-        const n = min(19 * k, L), car = 25 * k; g.fillStyle = C.ink; g.beginPath(); g.moveTo(0, LH * .06); g.lineTo(L - n * 1.7, LH * .06); g.bezierCurveTo(L - n * .9, LH * .1, L - n * .5, LH * .52, L, LH * .8); g.quadraticCurveTo(L + 1, LH * .94, L - n * .3, LH * .94); g.lineTo(0, LH * .94); g.fill(); g.fillStyle = C.bg; g.fillRect(0, LH * .72, L - n * .62, 2);
-        for (let c = 0; c < 5; c++){ const x1 = L - n * 1.75 - c * car; g.fillStyle = C.w; for (let q = 0; q < 7; q++) g.fillRect(x1 - (q + .8) * car / 8.4, LH * .3, car / 14, LH * .17); g.fillStyle = C.bg; g.fillRect(x1 - car * .985, 0, 1.5, LH * .94); } }
-      else { g.fillStyle = i === 3 ? C.w : C.ink; g.fillRect(0, 0, L, LH); if (i === 3){ g.fillStyle = C.bg; for (let x = L - 7, n = 0; x > L - (nar ? 100 : 190); x -= 8 + n * .9, n++) g.fillRect(x, 0, max(.4, 5 - n * .32), LH); } }   // 音の先には、空気のしま
+        const n = 19 * k, car = 25 * k; g.fillStyle = C.ink; g.beginPath(); g.moveTo(-back, LH * .06); g.lineTo(L - n * 1.7, LH * .06); g.bezierCurveTo(L - n * .9, LH * .1, L - n * .5, LH * .52, L, LH * .8); g.quadraticCurveTo(L + 1, LH * .94, L - n * .3, LH * .94); g.lineTo(-back, LH * .94); g.fill(); g.fillStyle = C.bg; g.fillRect(-back, LH * .72, L - n * .62 + back, 2);
+        for (let c = 0; c < 7; c++){ const x1 = L - n * 1.75 - c * car; g.fillStyle = C.w; for (let q = 0; q < 7; q++) g.fillRect(x1 - (q + .8) * car / 8.4, LH * .3, car / 14, LH * .17); g.fillStyle = C.bg; g.fillRect(x1 - car * .985, 0, 1.5, LH * .94); } }
+      else { g.fillStyle = i === 3 ? C.w : C.ink; g.fillRect(0, 0, L, LH); if (i === 3){ g.fillStyle = C.bg; for (let x = L - 7, n = 0; x > 0 && x > L - (nar ? 100 : 190); x -= 8 + n * .9, n++) g.fillRect(x, 0, max(.4, 5 - n * .32), LH); } else { const l = nar ? 25 : 48, b = nar ? LH * (i ? .27 : .33) : i ? 21 : 26, st = i ? (nar ? 10 : 35) : (nar ? 8 : 24); sole(L - st, LH * .75, l, b, i); sole(L, LH * .27, l, b, i); } }   // 音の先には、空気のしま
       g.restore(); };
     S.draw = (t) => {
       const u = S.rm && t >= S.end ? 1 : clamp((t - t0) * rate), te = t0 + 1 / rate;
       g.fillStyle = C.bg; g.fillRect(0, 0, w, h);
-      g.fillStyle = 'rgba(23,18,15,.16)'; for (let i = 0; i < 4; i++) nar ? g.fillRect(px + i * (LH + gap), base, LH, 2) : g.fillRect(0, py + i * (LH + gap), 2, LH);
       for (let i = 0; i < 4; i++) lane(i, M[i] * k * u);
-      say(out, u.toFixed(2)); one.style.setProperty('--u', (100 - u * 100).toFixed(1) + '%');
-      li.forEach((e, i) => { const s = (M[i] * u).toFixed(i < 2 ? 1 : 0); if (num[i].data !== s) num[i].data = s; if (!nar) e.style.transform = `translateX(${i === 3 ? 6 : M[i] * k * u}px)`; }); show(lt, u >= 1 ? pr(t, te + 1, .3) : 0);
+      const ln = (c, a, b) => { g.fillStyle = c; nar ? g.fillRect(a, base, b - a, 2) : g.fillRect(x0 - 2, a, 2, b - a); }, y2 = (i) => (nar ? px : py) + i * (LH + gap); ln(C.ink, (nar ? px : py) - 8, y2(4) - gap + 8); ln(C.w, y2(2) + LH * .06, y2(2) + LH * .94);   // 4本に通した、走り出しの線
+      say(out, u.toFixed(2) + '秒'); one.style.setProperty('--u', (100 - u * 100).toFixed(1) + '%');
+      li.forEach((e, i) => { const s = (M[i] * u).toFixed(i < 2 ? 1 : 0); if (num[i].data !== s) num[i].data = s; if (!nar) e.style.transform = `translateX(${i === 3 ? 0 : M[i] * k * u}px)`; }); show(lt, u >= 1 ? pr(t, te + 1, .3) : 0);
     };
   }) };
 
 Object.assign(IT.sec, {
-  desc:'橙の画面で、4本の帯が左のはしから同時に走り出し、1秒たった所で止まります。動く時間は、本当の1秒です。止まると、歩く人の帯は細い線のまま、走る人は指1本ほど、新幹線は4分の1あたり、音だけが右のはしの近くまで届いています。その間に、大きな「1秒」の字も下から黒く満ちていきます。「秒速何メートル」と言われてもぴんと来ない速さを、時間も長さもごまかさずに体で比べてもらう見せ方です。乗り物・通信・スポーツ・理科の展示など、速さや待ち時間のちがいを伝えたい画面に向きます。',
-  recipe:[['縮尺', '340m＝画面の幅の90.5%。幅950pxなら1m＝約2.5px。4本とも同じ'], ['帯の長さ', '歩く人 1.33m＝3.4px／走る人 10.4m＝26px／新幹線 88.9m＝225px／音 340m＝860px。どの幅でも、条件（1分80m・世界記録・時速320キロ・気温15℃）を名前に添える'], ['時間', '0.7秒待ってから、ちょうど1.0秒。速さは変えない（等速）。「10倍ゆっくり」は10秒'], ['文字の比', '「1秒」は276px、数字は38px、「1秒で進む距離」は30px、名前は15px（すべてゴシックの太字）'], ['新幹線の絵', '鼻の先が、進んだ所。車両の継ぎ目は25mごとで、これも同じ縮尺'], ['スマホ', '帯を縦の柱に変え、340m＝画面の高さの69%。書く文と数は、広い画面と同じ'], ['色', '橙 #ff6d1f、黒 #17120f、白 #fffaf0。黒が人と乗り物、白が音']],
+  desc:'橙の画面で、4本の帯が、同じ走り出しの線から同時に出て、1秒たった所で止まります。動く時間は、本当の1秒です。歩く人と走る人は、上から見たくつの底で見せ、前のつま先が進んだ所です。止まると、歩く人の帯は細い線のまま、走る人は指1本ほど、新幹線は音の4分の1あたり、音だけが右のはしの近くまで届いています。その間に、大きな「1秒」の字も下から黒く満ちていきます。「秒速何メートル」と言われてもぴんと来ない速さを、時間も長さもごまかさずに体で比べてもらう見せ方です。乗り物・通信・スポーツ・理科の展示など、速さや待ち時間のちがいを伝えたい画面に向きます。',
+  recipe:[['縮尺', '走り出しの線は左から84px。そこから右へ、1m＝2.5px（幅950pxのとき）。4本とも同じ'], ['帯の長さ', '歩く人 1.33m＝3.3px／走る人 10.4m＝26px／新幹線 88.9m＝222px／音 340m＝850px。どの幅でも、条件（1分80m・100m世界記録の平均・時速320キロ・気温15℃）を名前に添える'], ['時間', '0.7秒待ってから、ちょうど1.0秒。速さは変えない（等速）。「10倍ゆっくり」は10秒'], ['文字の比', '「1秒」は256px、数字は38px、「1秒で進む距離」は30px、名前は15px（すべてゴシックの太字）'], ['くつの底', '前のつま先が、進んだ所。歩く人は幅が広くて横のみぞ、走る人は細くてスパイクの点。くつの大きさは、見て分かる大きさにしてあり、縮尺とは関係ない'], ['新幹線の絵', '鼻の先が、進んだ所。車両の継ぎ目は25mごとで、これも同じ縮尺'], ['スマホ', '帯を縦の柱に変え、340m＝画面の高さの67.5%。くつと車体は、線の下へ36pxだけ見せる。書く文と数は、広い画面と同じ'], ['色', '橙 #ff6d1f、黒 #17120f、白 #fffaf0。黒が人と乗り物、白が音']],
   reduce:'1秒たって、4本の帯が止まった1枚で見せます。',
   prompt:`「1秒で、どこまで進む？」を見せる、画面1枚の演出を作ってください。いちばん大事な決まりは、本当に1秒で動くことと、4つを同じ縮尺で描くことです。
 
 ・くらべる物と、1秒で進む距離：歩く人 1.33m（1分80m）、走る人 10.4m（100mを9.58秒）、新幹線 88.9m（時速320km）、音 340m（気温15℃）。
-・画面：橙 #ff6d1f を全面に。左のはしから、高さ88pxの帯を4本、上から短い順に置く。いちばん下の音の帯が、画面の幅の90%まで届く。ほかの3本の長さは、必ず「音の帯の長さ × 距離 ÷ 340」で計算する。短すぎて見えにくくても、のばさない。
-・上の3本が短いので、右上に大きな空きができる。そこへ極太のゴシックで「1秒」を、画面の高さの約半分の大きさで置き、その左に「1秒で進む距離」と書く。
-・数字のそばに、名前と条件を必ず書く：歩く人 1分80m／走る人 世界記録／新幹線 時速320キロ／音 気温15℃。スマホでも省かない。
-・帯の絵：歩く人と走る人は黒 #17120f の四角。新幹線は、鼻のとがった横向きの黒い車体（先のはしが進んだ所）。音は白 #fffaf0 で、先の方に空気のしまを入れる。
+・画面：橙 #ff6d1f を全面に。左から84pxの所に、縦の「走り出しの線」を1本引く。その線から右へ、高さ88pxの帯を4本、上から短い順に置く。いちばん下の音の帯が、右のはしの近くまで届く。ほかの3本の長さは、必ず「音の帯の長さ × 距離 ÷ 340」で計算する。短すぎて見えにくくても、のばさない。
+・上の3本が短いので、右上に大きな空きができる。そこへ極太のゴシックで「1秒」を、画面の高さの半分近い大きさで置き（音の帯にふれないように、すき間をあける）、その左に「1秒で進む距離」と書く。
+・数字のそばに、名前と条件を必ず書く：歩く人 1分80m／走る人 100m世界記録の平均／新幹線 時速320キロ／音 気温15℃。スマホでも省かない。
+・帯の絵：歩く人と走る人は、黒 #17120f の帯に、上から見たくつの底を左右2つずつ重ねる（前のつま先が、進んだ所。もう片方は線の後ろ）。歩く人は幅が広くて横のみぞ、走る人は細くてスパイクの点。新幹線は、鼻のとがった横向きの黒い車体（先のはしが進んだ所。後ろの車両は、線の左へも続く）。音は白 #fffaf0 で、先の方に空気のしまを入れる。
 ・動きの順番：0.7秒は止まって待つ → 4本が同時に、同じ速さのまま、ちょうど1.0秒でのびて、ぴたりと止まる（はじめをゆっくりにしたり、行き過ぎてもどしたりしない）。その間に「1秒」の字が、下から黒く満ちる。距離の数字も、同じ割合で増える。
 ・止まってから1秒後に「光は、もう画面の外。音の帯を約88万本つないだ先にいます。」と小さく出す。本数は 299,792,458m ÷ 340m で計算する（画面の幅で変わらない言い方にする）。
-・ボタンは「もう1秒」と「10倍ゆっくり」。
+・ボタンの横に、たった時間を「1.00秒」と単位を付けて出す。ボタンは「もう1秒」と「10倍ゆっくり」。
 ・スマホ：帯を下から上へのびる柱に変え、名前・条件・数字は柱の下、「1秒」と「1秒で進む距離」は左上に置く。
 ・動きを減らす設定では、止まった後の1枚を出す。
 ・入れない物：スピード感を出すための残像や効果線、途中で省いた軸、点滅。`,
   code:`const meters = [80 / 60, 100 / 9.58, 320 / 3.6, 340];   // 1秒で進む距離
-const scale = width * .905 / 340;                      // 1mの長さ。4本とも同じ
+const startX = 84, scale = (width - startX - 16) / 340; // 走り出しの線と、1mの長さ。4本とも同じ
 function draw(seconds){                                // seconds：走り出してからの本当の時間
   const u = Math.min(1, seconds);                      // 等速。なめらかにする式は通さない
   meters.forEach((m, i) => bar(i, m * scale * u));     // 短くても、のばさない
