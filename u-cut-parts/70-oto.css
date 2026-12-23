@@ -1,19 +1,19 @@
 /* 天ぷらの音 → 拍手 */
 .mx-u-cut-oto .mx-u-cut-ui{ --ink:#2a2320; --paper:#f2ead9; }
 .mx-u-cut-oto .pic p{ position:absolute; color:#fff4d8; }
-.mx-u-cut-oto .s1, .mx-u-cut-oto .s2{ left:0; right:0; bottom:78px; text-align:center; font-weight:900; line-height:1.2; white-space:nowrap; }
+.mx-u-cut-oto .s1, .mx-u-cut-oto .s2{ left:0; right:0; bottom:32px; text-align:center; font-weight:900; line-height:1.2; white-space:nowrap; }
 .mx-u-cut-oto .s1{ font-size:32px; }
-.mx-u-cut-oto .s2{ font-size:46px; bottom:72px; }
-.mx-u-cut-oto .ad{ right:26px; bottom:78px; text-align:right; font-size:14px; line-height:1.55; }
+.mx-u-cut-oto .s2{ font-size:46px; bottom:24px; }
+.mx-u-cut-oto .ad{ right:26px; bottom:22px; text-align:right; font-size:14px; line-height:1.55; }
+.mx-u-cut-oto .ad span{ display:block; }
 .mx-u-cut-oto .ad b{ display:block; font-size:22px; font-weight:900; }
 .mx-u-cut-oto .snd{ flex:none; }
 @media (max-width:640px){
-  .mx-u-cut-oto .s1{ font-size:min(20px, 7.4cqw); bottom:78px; }
-  .mx-u-cut-oto .s2{ font-size:34px; bottom:112px; }
-  .mx-u-cut-oto .ad{ left:0; right:0; bottom:69px; text-align:center; font-size:12px; line-height:1.45; }
+  .mx-u-cut-oto .s1{ font-size:min(20px, 7.4cqw); bottom:66px; }
+  .mx-u-cut-oto .s2{ font-size:32px; bottom:77px; }
+  .mx-u-cut-oto .ad{ left:0; right:0; bottom:12px; text-align:center; font-size:12.5px; line-height:1.45; }
   .mx-u-cut-oto .ad b{ font-size:16px; }
-  .mx-u-cut-oto:has(> .mx-play) .snd{ flex:none; padding:4px 8px; }
+  .mx-u-cut-oto:has(> .mx-play) .snd{ flex:none; padding:4px 5px; font-size:12px; }
   .mx-u-cut-oto:has(> .mx-play) .slow{ flex:1 0 calc(100% - 78px); }
-  .mx-u-cut-oto:has(> .mx-play) .sc{ flex:1 1 0; }
-  .mx-u-cut-oto:has(> .mx-play) .sc label{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .mx-u-cut-oto:has(> .mx-play) .sc{ flex:1 1 0; gap:6px; }
 }
