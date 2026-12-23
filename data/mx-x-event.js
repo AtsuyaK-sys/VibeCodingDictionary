@@ -126,9 +126,9 @@ const SAI1 = [
   ['題', '三日月坂中学校 文化祭。2027年10月23日（土）、10時から15時。見出し「廊下は走らない。」'],
   ['案内', '見たい出し物の戸を開けると、床の敷居に1列でならびます。時間がかさなる戸は、ぶつかって入りません。'],
   ['部屋と出し物', ['体育館：軽音部ライブ 10:30〜11:30／劇「三階のくじら」12:30〜13:30／じゃんけん大会 14:00〜14:30', '音楽室：吹奏楽の小さな音楽会 11:00〜11:45・13:45〜14:30', '2年1組：おばけ屋敷 10:00・11:15・13:00・14:00（各30分）', '理科室：光るスライム作り 10:45〜11:30・13:15〜14:00']],
-  ['割り方', '5分を1列にして、10時から15時を60列に。左の96pxは部屋の名前'],
+  ['割り方', '5分を1列にして、10時から15時を60列に。壁の上に「10時」から「15時」。左の96pxは、壁では部屋の名前、床では「わたしの回り方」'],
   ['選び方', '同じ出し物は1つの回だけ。別の回を開けたら、前の回は閉じる'],
-  ['床の下', '選んだ数と合計の時間、あいている時間。ボタンは「3つを、この順に回る」（数は、選んだ数）'],
+  ['床の下', '床と同じ紺のまま、左に選んだ数と合計の時間、あいている時間、右にボタン「3つを、この順に回る」（数は、選んだ数）'],
   ['スマホ', '壁は部屋が4列、時間は上から下（5時間で760px）。敷居は横のまま'],
 ];
 const SAI2 = [
@@ -352,13 +352,13 @@ function radio(S){
   let ac = null, out = null, nz = null, clk = 0; const NOTE = [[0, 4, 7, 12, 7, 4], [0, 7, 9, 12, 9, 7], [0, 2, 4, 7, 4, 2], [12, 9, 7, 4, 7, 9]];
   const tune = () => { if (!ac) return; const t = ac.currentTime, on = D.oto ? min(1, st.ju * 4) : 0; out.gain.setTargetAtTime(on * .16, t, .05); nz.gain.setTargetAtTime((1 - clear()) * .22, t, .04); };
   function beat(){ if (!ac || !D.oto || st.ju <= 0) return; const i = near()[1], q = clear(), t = ac.currentTime + .02, o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = 262 * 2 ** (NOTE[i][clk++ % 6] / 12); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.55 * q, t + .02); g.gain.exponentialRampToValueAtTime(.0008, t + .5); o.connect(g).connect(out); o.start(t); o.stop(t + .55); }
-  const sound = (on) => { D.oto = on; $('.oto').setAttribute('aria-pressed', String(on)); $('.oto output').textContent = on ? '音を止める' : '音を出す'; if (on && !ac){ ac = new AudioContext(); out = ac.createGain(); out.gain.value = 0; out.connect(ac.destination); const b = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), c = b.getChannelData(0); for (let i = 0; i < c.length; i++) c[i] = Math.random() * 2 - 1; const s = ac.createBufferSource(), f = ac.createBiquadFilter(); s.buffer = b; s.loop = true; f.type = 'bandpass'; f.frequency.value = 1800; nz = ac.createGain(); nz.gain.value = 0; s.connect(f).connect(nz).connect(out); s.start(); const iv = setInterval(beat, 290); S.offs.push(() => { clearInterval(iv); ac.close(); ac = null; }); } if (on && ac.state === 'suspended') ac.resume(); tune(); };
+  const sound = (on) => { D.oto = on; $('.oto').setAttribute('aria-pressed', String(on)); $('.oto output').textContent = on ? '音を止める' : '音を出す'; if (on && !ac){ ac = new AudioContext(); out = ac.createGain(); out.gain.value = 0; out.connect(ac.destination); const b = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), c = b.getChannelData(0); for (let i = 0; i < c.length; i++) c[i] = Math.random() * 2 - 1; const s = ac.createBufferSource(), f = ac.createBiquadFilter(); s.buffer = b; s.loop = true; f.type = 'bandpass'; f.frequency.value = 1800; nz = ac.createGain(); nz.gain.value = 0; s.connect(f).connect(nz).connect(out); s.start(); const iv = setInterval(beat, 290); S.offs.push(() => { clearInterval(iv); ac.close().catch(() => {}); ac = null; }); } if (on && ac.state === 'suspended') ac.resume().catch(() => {}); tune(); };
   S.on('.oto', 'click', () => { sound(!D.oto); if (D.oto && st.ju < .1) S.turn(); });
 
   /* 画面の書きかえ */
   function paint(){
     ny(); const [d, i] = near(), k = KYOKU[i], on = d < .25, fs = D.f.toFixed(1); inp.value = D.f; inp.setAttribute('aria-valuetext', `${fs}メガヘルツ。${on ? k[1] + 'の放送' : '雑音'}`);
-    S.root.style.setProperty('--f', pct(D.f) * 100 + '%'); $('.f output').innerHTML = `<b>${fs}</b>${suuji(fs)}`; $('.t output').textContent = on ? k[2] : `ザー……。いちばん近い放送は、${k[0] > D.f ? '右' : '左'}の${k[0].toFixed(1)}です。`;
+    S.root.style.setProperty('--f', pct(D.f) * 100 + '%'); $('.f output').innerHTML = `<b>${fs}</b>${suuji(fs)}`; $$('.me text').forEach((t) => { t.style.opacity = abs(+t.textContent - D.f) < (nar ? 1.4 : .6) ? 0 : 1; }); $('.t output').textContent = on ? k[2] : `ザー……。いちばん近い放送は、${k[0] > D.f ? '右' : '左'}の${k[0].toFixed(1)}です。`;
     $$('.kyoku button').forEach((b, j) => b.setAttribute('aria-pressed', String(on && j === i))); $$('.iro input').forEach((x) => { x.checked = +x.value === D.c; x.disabled = !!D.sent; }); S.root.style.setProperty('--ji', HAKO[D.c][3]); S.root.style.setProperty('--hon', HAKO[D.c][1]); S.root.style.setProperty('--shu', HAKO[D.c][4]);
     $('.go output').textContent = `${HAKO[D.c][0]}・${fs}で予約する`; $('.mae').hidden = !!D.sent; $('.ato').hidden = !D.sent; $('.uti').textContent = `${D.name.trim()}様。${HAKO[D.c][0]}の「ひとまき」を、${fs}MHzに合わせて、9月1日（水）にお届けします。`; $('.nedan output').innerHTML = `<b>14,300円</b>${suuji('14,300')}<i>円</i>`;
     aim(); wave(); tune(); redraw();
@@ -380,7 +380,8 @@ const RADIO1 = [
   ['4つの放送', KYOKU.map(([f, n, t]) => `${f.toFixed(1)}「${n}」：${t}`)],
   ['放送がない所', '「ザー……。いちばん近い放送は、右の89.5です。」'],
   ['ボタン', '「ハンドルをまわす」「音を出す」、その下に「まわすと、鳴ります」'],
-  ['予約', '本体の色（みずいろ・ミルク・れんが）、お名前、ボタン「みずいろ・84.0で予約する」'],
+  ['目もりの下', '左に、大きな周波数と説明。右に、値段・お名前・ボタン「みずいろ・84.0で予約する」'],
+  ['本体の色', 'みずいろ・ミルク・れんが'],
   ['スマホ', '上から、見出し・ラジオ・色・ボタン・目もり・数字と説明・予約'],
 ];
 const RADIO2 = [
@@ -518,14 +519,16 @@ const gasshoHTML = `
   <h3><span>となりの声と、</span><span>ひとつになる。</span></h3>
   <p class="an">楽譜が読めなくても、だいじょうぶです。らくに出る声の高さから、あなたの席をさがします。</p>
   <form novalidate>
+    <div class="shiraberu" data-box>
+      <p class="tsu"><label for="ID-h">らくに出る、高い声</label><output class="oh"></output><input type="range" id="ID-h" class="h" min="0" max="${SHIRO.length - 1}"></p>
+      <p class="tsu"><label for="ID-l">らくに出る、低い声</label><output class="ol"></output><input type="range" id="ID-l" class="l" min="0" max="${SHIRO.length - 1}"></p>
+    </div>
     <div class="ba">
       <svg class="nami" aria-hidden="true"></svg>
       <fieldset class="seki"><legend class="sr-only">歌う席</legend>${KOE.map(([n, k], i) => `<label><input type="radio" name="ID-s" value="${i}"><span><b>${n}</b><small>いま${k}人</small></span></label>`).join('')}</fieldset>
       <p class="fuchi u" aria-hidden="true"><output></output></p><p class="fuchi l" aria-hidden="true"><output></output></p>
     </div>
-    <div class="shiraberu" data-box>
-      <p class="tsu"><label for="ID-h">らくに出る、高い声</label><output class="oh"></output><input type="range" id="ID-h" class="h" min="0" max="${SHIRO.length - 1}"></p>
-      <p class="tsu"><label for="ID-l">らくに出る、低い声</label><output class="ol"></output><input type="range" id="ID-l" class="l" min="0" max="${SHIRO.length - 1}"></p>
+    <div class="erabu" data-box>
       <button type="button" class="oto" aria-pressed="false"><output>音を出して、くらべる</output></button>
       <p class="kotae"><output></output></p>
     </div>
@@ -566,7 +569,7 @@ function gassho(S){
   function ping(f0, f1, sec, gap = 0){ const t = ac.currentTime + .03, o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f0, t); if (gap) o.frequency.linearRampToValueAtTime(f1, t + gap); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.5, t + .06); g.gain.setValueAtTime(.5, t + sec - .3); g.gain.linearRampToValueAtTime(0, t + sec); o.connect(g).connect(out); o.start(t); o.stop(t + sec + .05); kill.push(o); }
   const hush = () => { kill.splice(0).forEach((o) => { try{ o.stop(); }catch(e){} }); };
   function tone(i, beat){ if (!on) return; hush(); const f = hz(mid[i]); ping(f, f, 3.6); ping(f + (beat ? 7 : 0), f, 3.6, 2.6); }   // 差が1秒に7回から0へ。うなりが、だんだんゆっくりになって消える
-  function sound(v){ on = v; $('.oto').setAttribute('aria-pressed', String(v)); $('.oto output').textContent = v ? '音を止める' : '音を出して、くらべる'; if (v && !ac){ ac = new AudioContext(); out = ac.createGain(); out.gain.value = .14; out.connect(ac.destination); S.offs.push(() => { ac.close(); ac = null; on = false; }); } if (v){ if (ac.state === 'suspended') ac.resume(); ping(hz(SHIRO[D.l]), 0, 1); setTimeout(() => { if (on && ac) ping(hz(SHIRO[D.h]), 0, 1); }, 1050); } else hush(); }
+  function sound(v){ on = v; $('.oto').setAttribute('aria-pressed', String(v)); $('.oto output').textContent = v ? '音を止める' : '音を出して、くらべる'; if (v && !ac){ ac = new AudioContext(); out = ac.createGain(); out.gain.value = .14; out.connect(ac.destination); S.offs.push(() => { ac.close().catch(() => {}); ac = null; on = false; }); } if (v){ if (ac.state === 'suspended') ac.resume().catch(() => {}); ping(hz(SHIRO[D.l]), 0, 1); setTimeout(() => { if (on && ac) ping(hz(SHIRO[D.h]), 0, 1); }, 1050); } else hush(); }
   S.on('.oto', 'click', () => sound(!on));
 
   let last = -1;
@@ -593,12 +596,12 @@ const N_GASSHO = '合唱団の見学の募集を、[[声の高さ]]が、その�
 const GASSHO1 = [
   ['催し', '夕凪町合唱団の見学。見出し「となりの声と、ひとつになる。」。楽譜が読めなくてもよい'],
   ['4つの席', ['ソプラノ 9人：まん中のド（262Hz）から2オクターブ', 'アルト 6人：その下のファ（175Hz）から2オクターブ', 'テノール 4人：1つ低いド（131Hz）から2オクターブ', 'バス 5人：さらに低いミ（82Hz）から2オクターブ']],
-  ['縦の位置', '1つの線は、その席の高さのまん中。半音を10px（スマホ8.8px）として、高い声ほど上'],
+  ['縦の位置', '1つの線は、その席の高さのまん中。半音を10px（スマホ8.8px）として、高い声ほど上。席の名前は、線の左はし'],
   ['つまみ', '「らくに出る、高い声」（はじめはミ 659Hz）と「低い声」（ラ 220Hz）。ドレミの白い鍵盤だけ'],
   ['すすめる席', '席の高さのうち、らくに出る所の割合がいちばん大きい席。「あなたの席は、アルトです。」「アルトの高さの79%が、らくに出ます。」。ほかの席も選べる'],
   ['見学の日', '4月10日・17日・24日（満員）・5月8日。2027年の土曜、18時30分から'],
   ['申しこみ', 'お名前と、ボタン「4月17日に、アルトで見学する」'],
-  ['スマホ', '上から、線・つまみ・席の答え・音のボタン・日（2つずつ2段）・名前'],
+  ['スマホ', '上から、つまみ・線・席の答え・音のボタン・日（2つずつ2段）・名前'],
 ];
 const GASSHO2 = [
   ['書体', '明朝（Hiragino Mincho ProN、なければ Yu Mincho）。字の間を0.06字、行の高さは1.8'],
@@ -634,7 +637,7 @@ IT.gassho = XS.item({
   kata:['画面の縦の位置を、[[くらべたい1つの数]]にする。[[行き先]]を、その位置に、横いっぱいの線で引く。', '自分の答えた範囲を、[[明るい帯]]で線に重ねる。いちばん重なった線をすすめる。', '決まったら、[[自分]]と[[行き先]]のずれが、だんだん0になる動きを見せる。', '申しこんだ後は、[[当日にこまる事]]の答えを書く。'],
   steps:[
     { id:'frame', now:'縦の位置を、声の高さにした。帯が重なった所が、自分の席。', facts:GASSHO1,
-      ask:N_GASSHO + '画面の右はしまで通る線を4本、声の高い席から順に、上から下へならべます。線と線の間は、本当の高さの差に合わせます。その下の2つのつまみで、らくに出る高い声と低い声を決めると、その間が、[[横長の明るい帯]]になって線に重なります。いちばんよく重なった席をすすめ、下で見学の日と名前を決めます。まず灰色の線と14pxの文字だけで作ってください。',
+      ask:N_GASSHO + '2つのつまみで、らくに出る高い声と低い声を決めます。すぐ下に、画面の右はしまで通る線を4本、声の高い席から順に、上から下へならべます。線の間は、本当の高さの差に合わせます。つまみで決めた高さは、[[横長の明るい帯]]になって線に重なります。いちばん重なった席をすすめ、下で見学の日と名前を決めます。まず灰色の線と14pxの文字だけで作ってください。',
       mine:'縦の位置＝くらべたい1つの数。背の高さ、標高、辛さの度合いにも使える。',
       uses:[['sound/music', '音域の目安', '4つの席の、低い方と高い方のはしを決める時に見ました。', '.ba'],
         ['sound/music', '音名と周波数', 'つまみの「ラ（220Hz）」は、この計算で出しています。', '.shiraberu'],
@@ -672,7 +675,7 @@ IT.gassho = XS.item({
   recipe:[['音の高さから周波数', '440×2の(番号−69)÷12乗。まん中のドが60番'], ['線の高さ', '半音10px（スマホ8.8px）'], ['波1つの長さ', '32400÷周波数（スマホ17500）px'], ['始まりのずれ', '半音3つ＝周波数で1.19倍'], ['うなりの回数', '2つの音の周波数の差と同じ。7Hzちがえば、1秒に7回'], ['合わせる時間', '画面3.2秒、音2.6秒'], ['色', '青緑 #0f4a50 と #1b6168、珊瑚 #f3b5a2、白 #fff1ea']],
   reduce:'波は流れず、選んだ席の線が、すぐ白く大きな波になります。帯・席の答え・音のボタンは同じです。',
   prompt:`${N_GASSHO}HTML・CSS・JavaScript だけの1ページで、外部の画像は使いません。
-・組み方：画面の右はしまで通る線を4本、声の高い席から上から下へ。線の間は、本当の高さの差。2つのつまみで決めた、らくに出る高さが、[[横長の明るい帯]]になって線に重なる。いちばん重なった席をすすめる。その下に、見学の日と名前。
+・組み方：見出しの下に、つまみを2つ。その下に、画面の右はしまで通る線を4本、声の高い席から上から下へ。線の間は、本当の高さの差。つまみで決めた、らくに出る高さが、[[横長の明るい帯]]になって線に重なる。いちばん重なった席をすすめる。その下に、見学の日と名前。
 ・見出し：明朝を大きく、字の間を広く、2行目を右へずらす。まわりを広くあける。
 ・動き：席が決まると、自分の波が少し高い所から下りてきて、うなりがゆっくりになり、1本の大きな波になる。音は、押した時だけ。
 ・終わり方：名前の欄を、来る時刻・場所・持ち物の文に替える。
@@ -816,11 +819,12 @@ const N_MUSUBI = '結び目の展覧会を、[[1本のひも]]を目でたどれ
 const MUSUBI1 = [
   ['催し', '海辺の民具館「結び目」の展覧会。2027年11月3日（水・祝）から28日（日）。見出し「ほどけるように、結ぶ。」'],
   ['3つの展示室', TENJI.map(([n, t], i) => `第${i + 1}室「${n}」：${t}`)],
-  ['結び目の場所', '左から27%・62%・36%。説明は、ひものすぐ下の空いた所。スマホは3つともまん中'],
+  ['結び目の場所', '横は約300pxと大きく、左から27%・62%・36%。説明は、ひものすぐ下の空いた所。スマホは3つともまん中'],
   ['時刻の穴', '10:00（あと8人）・11:30（6人）・13:00（2人）・14:30（満員）・16:00（5人）'],
   ['人数', '− と ＋ で1人から4人。1人600円'],
   ['行く日', '11月3日（水・祝）・7日（日）・13日（土）・28日（日）'],
   ['ボタン', '「2人分の入場券を作る」。上に「1,200円」'],
+  ['券の並び', '左に、横1列の穴と、たれ下がるひも。その下に人数。右に、日・値段・ボタン'],
   ['スマホ', '券は上から、時刻と穴・人数・値段・日'],
 ];
 const MUSUBI2 = [
