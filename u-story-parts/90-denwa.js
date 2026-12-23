@@ -44,16 +44,18 @@ IT.denwa = { name:'夜の部屋と朝の部屋。電話が切れて、画面の�
       /* 二人 */
       const P1 = (f) => { g.save(); g.translate(lx, H); g.scale(K, K); f(g); g.restore(); }, P2 = (f) => { g.save(); g.translate(rx + shake, H); g.scale(-K, K); f(g); g.restore(); }, low = sad * 12, joy = sm(11.8, 12.1, T), br = 2 * sin(t * 1.6);
       g.save(); g.beginPath(); if (gap > 0 && li <= 0){ g.rect(0, 0, mx - gap / 2, H); g.rect(mx + gap / 2, 0, mx, H); } else g.rect(0, 0, w, H); g.clip();
+      /* 黄色い線。A：母の受話器、B：娘の受話器。つながっている間は、二人の後ろを通す */
+      const tip = (x, s) => { const [hx, hy] = hand(up, 0), a = lerp(.2, -.5, up); return [x + s * K * (hx + 6 - sin(a) * 50), H + K * (hy + cos(a) * 50)]; }, A = tip(lx, 1), B = tip(rx + shake, -1), sag = lerp(H - (nar ? 26 : 34), H - 100 * K, tense), amp = lerp(nar ? 4.5 : 7, 1.2, tense), lw = nar ? 2.6 : 4;
+      if (T < 5.2){ const kx = lerp(.3, .04, tense), ky = lerp(.75, 1, tense), q = [A, [lerp(A[0], mx, kx), lerp(A[1], sag, ky)], [mx - (B[0] - A[0]) * .12, sag], [mx + (B[0] - A[0]) * .12, sag + shake], [lerp(B[0], mx, kx), lerp(B[1], sag, ky)], B]; cord(g, q, amp, lw); }
       P1((g) => { g.translate(0, br); hito(g, true, low, joy); }); P2((g) => { g.translate(0, -br); hito(g, false, low, joy); });
       /* 旅の荷物。スマホでは体の前に置き、近づく時に後ろへ引く */ const kaban = () => { if (out <= 0) return; g.save(); if (out < 1){ g.beginPath(); g.rect(w - (w - mx) * out, 0, w, H); g.clip(); } P2((g) => { const x = nar ? lerp(56, -40, near) : -128; box(g, x - 46, -92, 92, 152, C.kon2); box(g, x - 46, -60, 92, 8, C.momo); line(g, [[x - 20, -92], [x - 20, -122], [x + 20, -122], [x + 20, -92]], 8, C.kon); }); g.restore(); }; if (!nar) kaban();
-      /* 黄色い線。A：母の受話器、B：娘の受話器 */
-      const tip = (x, s) => { const [hx, hy] = hand(up, 0), a = lerp(.2, -.5, up); return [x + s * K * (hx + 6 - sin(a) * 50), H + K * (hy + cos(a) * 50)]; }, A = tip(lx, 1), B = tip(rx + shake, -1), sag = lerp(H - (nar ? 26 : 34), (A[1] + B[1]) / 2, tense), amp = lerp(nar ? 4.5 : 7, 1.2, tense), lw = nar ? 2.6 : 4;
-      if (T < 5.2){ const q = [A, [lerp(A[0], mx, .3), lerp(A[1], sag, .75)], [mx - (B[0] - A[0]) * .12, sag], [mx + (B[0] - A[0]) * .12, sag + shake], [lerp(B[0], mx, .3), lerp(B[1], sag, .75)], B]; cord(g, q, amp, lw); }
-      else { const sw = 10 * exp(-(T - 5.2) * 1.4) * sin((T - 5.2) * 12), am = lerp(1.2, nar ? 5 : 8, clamp(brk)), hang = (E, s) => [E, [E[0] + s * 10 + sw * s, E[1] + 24 * K], [E[0] + s * 4 + sw * s * 2, E[1] + 62 * K], [E[0] + s * 16 + sw * s * 2, E[1] + 104 * K], [E[0] + s * 8, E[1] + 150 * K], [E[0] + s * 20, E[1] + 190 * K]];
+      /* 切れたあとの線は、体の手前にたれる */
+      
+      if (T >= 5.2){ const sw = 10 * exp(-(T - 5.2) * 1.4) * sin((T - 5.2) * 12), am = lerp(1.2, nar ? 5 : 8, clamp(brk)), hang = (E, s) => [E, [E[0] + s * 10 + sw * s, E[1] + 24 * K], [E[0] + s * 4 + sw * s * 2, E[1] + 62 * K], [E[0] + s * 16 + sw * s * 2, E[1] + 104 * K], [E[0] + s * 8, E[1] + 150 * K], [E[0] + s * 20, E[1] + 190 * K]];
         if (ph > 0){ g.globalAlpha = ph; cord(g, hang(A, 1), am, lw); g.globalAlpha = 1; }
         /* 娘の側の切れた線は、首に巻くマフラーになる */
         const fl = 8 * sin(t * 2.2), M = [[42, -158], [6, -140], [-42, -150], [-58, -168], [-86, -120 + fl * .4], [-104 - fl, -40]].map(([x, yy]) => [rx + shake - K * x, H + K * (yy + low - br)]), sp = mixP(hang(B, -1), M, sf); if (sf < 1) cord(g, sp, am * (1 - sf), lerp(lw, 34 * K, sf)); else { g.strokeStyle = C.ki; g.lineWidth = 34 * K; g.lineCap = g.lineJoin = 'round'; g.beginPath(); curve(g, sp); g.stroke(); } }
       P1((g) => { g.translate(0, br); ude(g, true, up, reach, ph); }); P2((g) => { g.translate(0, -br); ude(g, false, up, reach, ph); }); if (nar) kaban(); g.restore();
-      /* 切れた所の火花 */ const z = T - 5.2; if (z > 0 && z < .5) for (let i = 0; i < 9; i++){ const a = i / 9 * TAU + .3, r1 = 20 + 190 * z, r2 = r1 + 34 * (1 - z * 2); line(g, [[mx + cos(a) * r1, sag + sin(a) * r1], [mx + cos(a) * r2, sag + sin(a) * r2]], 5, C.ki); }
+      /* 切れた所の火花 */ const z = T - 5.2; if (z > 0 && z < .5) for (let i = 0; i < 9; i++){ const a = i / 9 * TAU + .3, r1 = (20 + 190 * z) * (nar ? .32 : 1), r2 = r1 + (nar ? 16 : 34) * (1 - z * 2); line(g, [[mx + cos(a) * r1, sag + sin(a) * r1], [mx + cos(a) * r2, sag + sin(a) * r2]], nar ? 3 : 5, C.ki); }
       say(L, T, W0, .3); say(R, T, W0, .3); const c = win(T, 5.7, 8.3, .3); cut.style.opacity = c; cut.style.visibility = c > 0 ? 'visible' : 'hidden'; };
   }) };

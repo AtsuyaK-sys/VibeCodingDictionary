@@ -39,7 +39,7 @@ IT.mizu = { name:'水たまりに映った祭りへ、半回転して入る', en
       stall(nar ? w * .73 : w * .765, nar ? w * 1.12 : w + 40, HZ - (nar ? 66 : 128), '#d9632c', 110, (x, W, y, H) => { for (let i = 0; i < 7; i++){ const X2 = x + W * (.14 + .12 * i), Y2 = y + H * .20; g.strokeStyle = '#a5794e'; g.lineWidth = 2 * U; g.beginPath(); g.moveTo(X2, Y2); g.lineTo(X2, Y2 + H * .14); g.stroke(); wash(g, oval(X2, Y2, H * .05, H * .05, 8), '#d5281f', .97, 130 + i, 1.2, { edge:'#7d0f0b' }); g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.arc(X2 - H * .016, Y2 - H * .018, H * .012, 0, TAU); g.fill(); } });
       wet(g, 1, 2, ['#ffe2a0'], KX, KY - KH * .5, 0, 0, KH * .62, KH * .62, .5);
       // 人（9人）
-      [[.285, 40, .86, '#3b6ea8'], [.335, 26, .78, '#c4527a'], [.395, 14, .66, '#5a4a92'], [.61, 14, .66, '#3f8a72'], [.665, 28, .8, '#c9483a'], [.72, 42, .88, '#43508f'], [.16, 58, .98, '#d98a3a'], [.225, 66, 1.0, '#2f5f8a'], [.80, 66, 1.0, '#a8447a']].forEach(([x, y, s, c], i) => { const X = w * x, Y = HZ + y * U * (nar ? .85 : 1), k = 92 * s * U * (nar ? .8 : 1); g.fillStyle = 'rgba(60,34,70,.30)'; g.beginPath(); g.ellipse(X, Y, k * .22, k * .05, 0, 0, TAU); g.fill(); wash(g, [[X - k * .10, Y - k * .70], [X + k * .10, Y - k * .70], [X + k * .17, Y - k * .4], [X + k * .13, Y], [X - k * .13, Y], [X - k * .17, Y - k * .4]], c, .95, 150 + i, 1.6); g.fillStyle = i % 2 ? '#f3d9a0' : '#e8604a'; g.fillRect(X - k * .125, Y - k * .47, k * .25, k * .08); wash(g, oval(X, Y - k * .82, k * .095, k * .11, 8), '#332730', .97, 170 + i, 1.2); if (i % 3 === 1) wash(g, oval(X, Y - k * .95, k * .055, k * .05, 8), '#332730', .97, 190 + i, 1); });
+      [[.285, 40, .86, '#3b6ea8'], [.335, 26, .78, '#c4527a'], [.395, 14, .66, '#5a4a92'], [.61, 14, .66, '#3f8a72'], [.665, 28, .8, '#c9483a'], [.72, 42, .88, '#43508f'], [.16, 58, .98, '#d98a3a'], [.225, 66, 1.0, '#2f5f8a'], [.80, 66, 1.0, '#a8447a']].forEach(([x, y, s, c], i) => { const X = w * (nar ? [.245, .315, .185, .69, .755, .83, .065, .125, .93][i] : x), Y = HZ + y * U * (nar ? .85 : 1), k = 92 * s * U * (nar ? .8 : 1); g.fillStyle = 'rgba(60,34,70,.30)'; g.beginPath(); g.ellipse(X, Y, k * .22, k * .05, 0, 0, TAU); g.fill(); wash(g, [[X - k * .10, Y - k * .70], [X + k * .10, Y - k * .70], [X + k * .17, Y - k * .4], [X + k * .13, Y], [X - k * .13, Y], [X - k * .17, Y - k * .4]], c, .95, 150 + i, 1.6); g.fillStyle = i % 2 ? '#f3d9a0' : '#e8604a'; g.fillRect(X - k * .125, Y - k * .47, k * .25, k * .08); wash(g, oval(X, Y - k * .82, k * .095, k * .11, 8), '#332730', .97, 170 + i, 1.2); if (i % 3 === 1) wash(g, oval(X, Y - k * .95, k * .055, k * .05, 8), '#332730', .97, 190 + i, 1); });
       // 子ども
       g.fillStyle = 'rgba(50,30,70,.35)'; g.beginPath(); g.ellipse(KX, KY + 2, KH * .24, KH * .035, 0, 0, TAU); g.fill(); g.save(); g.translate(KX, KY); g.scale(KH, KH); kid(g); g.restore();
       grain(g, w + ox, h + oy, .07, 9, 16); });
@@ -56,13 +56,24 @@ IT.mizu = { name:'水たまりに映った祭りへ、半回転して入る', en
       const mx = nar ? w * .98 : w * .955, my = nar ? h * .20 : h * .20, mr = nar ? 44 : 84; g.save(); g.translate(mx, my); g.scale(1, .8); wash(g, oval(0, 0, mr, mr, 16), '#7f868c', .8, 33, 3, { edge:'#474e56' }); g.strokeStyle = 'rgba(60,68,78,.55)'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, mr * .84, 0, TAU); g.stroke(); for (let a = 0; a < 3; a++) for (let i = 0; i < 6 + a * 6; i++){ const t = i / (6 + a * 6) * TAU, q = mr * (.2 + a * .24); g.beginPath(); g.arc(cos(t) * q, sin(t) * q, mr * .065, 0, TAU); g.stroke(); } g.restore();
       for (const [x, y, a, c] of (nar ? [[.10, .245, .4, '#6f8f5a'], [.90, .86, 2, '#b98a3c'], [.13, .86, 1.2, '#6f8f5a']] : [[.10, .36, .4, '#6f8f5a'], [.93, .70, 2, '#b98a3c'], [.07, .80, 1.2, '#6f8f5a']])){ g.save(); g.translate(w * x, h * y); g.rotate(a); wash(g, [[-15, 0], [-5, -6], [8, -5], [17, 0], [7, 6], [-6, 6]], c, .85, 35, 2); g.strokeStyle = 'rgba(40,50,30,.5)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-20, 0); g.lineTo(14, 0); g.stroke(); g.restore(); }
       // 水たまりのふち（ぬれた色）
-      const P2 = PD.map(([x, y]) => [cx - (x - w / 2) * z0, cy - (y - h / 2) * z0]), P3 = P2.map(([x, y]) => [cx + (x - cx) * 1.045, cy + (y - cy) * 1.06]); wash(g, P3, '#6d757e', .5, 37, 6, { edge:'#565f69' }); g.lineWidth = 3; g.strokeStyle = 'rgba(50,58,70,.55)'; g.beginPath(); curve(g, P2, true); g.stroke(); });
+      const P2 = PD.map(([x, y]) => [cx - (x - w / 2) * z0, cy - (y - h / 2) * z0]); const E = (k, n, sd) => P2.map(([x, y], i) => { const q = k + n * noise(i * .9, sd, 2); return [cx + (x - cx) * q, cy + (y - cy) * (q + (k - 1) * .35)]; });
+      // ふちは線で囲まない。ぬれた道の色が、外へだんだんうすくなる
+      const m = nar ? 5 : 9; for (const [k, n, a, b] of [[1.17, .10, .13, 1.5], [1.11, .07, .20, .9], [1.055, .045, .30, .45], [1.02, .02, .42, .2]]){ g.filter = `blur(${m * b}px)`; g.fillStyle = `rgba(74,82,92,${a})`; g.beginPath(); curve(g, E(k, n, k * 40), true); g.fill(); } g.filter = 'none';
+      for (let i = 0; i < 46; i++){ const a = r() * TAU, q = 1.10 + .22 * r() * r(), x = cx + cos(a) * w * .5 * z0 * 1.24 * q, y = cy + sin(a) * h * .5 * z0 * 1.24 * q; g.fillStyle = `rgba(74,82,92,${.18 + .22 * r()})`; g.beginPath(); g.ellipse(x, y, 2 + 9 * r() * r(), 1.5 + 4 * r() * r(), 0, 0, TAU); g.fill(); } });
     const real = sheet(KH * .8, KH * 1.1, D * .8, (g) => { g.translate(KH * .4, KH * 1.04); g.scale(-KH, KH); kid(g); }); // 本物の子（左右が逆の同じ姿）
     /* ---- カメラ ---- 0＝道を見おろす、1＝映った絵が画面と同じ大きさ・同じ向き */
     const cam = (T) => ease.inOutCubic(clamp((T - 2.6) / 2)), RP = [[.3, .42, .0], [1.5, .66, 1.3], [2.5, .28, 2.5]];
+    // 水に映った時だけの見え方。d は 1→0（近づくと消える）
+    const PF = document.createElement('canvas'), fk = D * .8; PF.width = ceil(WW * fk); PF.height = ceil(WH * fk); const pg = PF.getContext('2d');
+    const sheen = sheet(WW, WH, .5, (g) => { const r = rng(44); g.filter = `blur(${26 * U}px)`; for (let i = 0; i < 17; i++){ const x = r() * WW, y = r() * WH, c = hypot((x - WW / 2) / w, (y - WH / 2) / h); g.fillStyle = `rgba(214,222,228,${.10 + .55 * sm(.18, .62, c)})`; g.beginPath(); g.ellipse(x, y, (60 + 150 * r()) * U, (12 + 26 * r()) * U, 0, 0, TAU); g.fill(); } });
+    const mirror = (g, T, d) => { pg.setTransform(fk, 0, 0, fk, ox * fk, oy * fk); festival(pg, T); pg.setTransform(1, 0, 0, 1, 0, 0); pg.globalCompositeOperation = 'saturation'; pg.fillStyle = `rgba(128,128,128,${.42 * d})`; pg.fillRect(0, 0, PF.width, PF.height); pg.globalCompositeOperation = 'multiply'; pg.fillStyle = `rgba(104,120,138,${.62 * d})`; pg.fillRect(0, 0, PF.width, PF.height); pg.globalCompositeOperation = 'source-over';
+      const n = 110, sh = WH / n; for (let i = 0; i < n; i++){ const y = i * sh, A = d * (nar ? 3.4 : 6.5) * (.35 + .65 * noise(i * .13, T * .5) * noise(i * .13, T * .5) + .5 * abs(sin(i * .05 + T * .6))), dx = A * sin(i * .62 + T * 2.6) + A * .5 * sin(i * 1.37 - T * 3.3); g.drawImage(PF, 0, y * fk, PF.width, sh * fk + 1, -ox + dx, -oy + y, WW, sh + 1 / fk); }
+      g.globalAlpha = d; g.drawImage(sheen, -ox + 14 * sin(T * .5), -oy, WW, WH); g.lineCap = 'round'; for (let i = 0; i < 34; i++){ const q = rng(900 + i), X = (q() * 1.24 - .12) * w, Y = (q() * 1.24 - .12) * h, l = (14 + 60 * q()) * U; g.strokeStyle = i % 3 ? 'rgba(226,234,238,.34)' : 'rgba(30,38,60,.30)'; g.lineWidth = 1.4 + 1.4 * q(); g.beginPath(); g.moveTo(X - l + 8 * sin(T + i), Y); g.quadraticCurveTo(X, Y + 4 * sin(T * 1.7 + i), X + l + 8 * sin(T + i), Y); g.stroke(); }
+      // 浅いふち：道の色が水の中へにじむ
+      for (const [k, a] of [[.30, .13], [.20, .16], [.12, .22], [.055, .32], [.02, .4]]){ g.globalAlpha = d * a; g.strokeStyle = '#8d949b'; g.lineWidth = k * (nar ? w * 1.1 : h); g.beginPath(); curve(g, PD, true); g.closePath(); g.stroke(); } g.globalAlpha = 1; };
     S.draw = (g, T) => { const p = cam(T); if (p >= 1) return festival(g, T); const a = PI * p, z = pow(1 / z0, p), x = lerp(cx, w / 2, p), y = lerp(cy, h / 2, p); g.save(); g.translate(x, y); g.rotate(a); g.scale(z, z); g.translate(-cx, -cy);
       if (p < .97) g.drawImage(road, (w - RW) / 2, (h - RH) / 2, RW, RH);
-      g.save(); g.translate(cx, cy); g.rotate(PI); g.scale(z0, z0); g.translate(-w / 2, -h / 2); g.save(); if (p < .97){ g.beginPath(); curve(g, PD, true); g.closePath(); g.clip(); } festival(g, T); const d = 1 - sm(.15, .85, p); if (d > 0){ g.fillStyle = `rgba(112,130,150,${.26 * d})`; g.fillRect(-ox, -oy, WW, WH); // 水の面：雨つぶの輪と、空の光
+      g.save(); g.translate(cx, cy); g.rotate(PI); g.scale(z0, z0); g.translate(-w / 2, -h / 2); g.save(); if (p < .97){ g.beginPath(); curve(g, PD, true); g.closePath(); g.clip(); } const d = 1 - sm(.15, .85, p); if (d <= 0) festival(g, T); else { mirror(g, T, d); // 雨つぶの輪
         g.lineWidth = 2 / z0; for (let i = 0; i < 3; i++){ const u = mod(T * .55 + i / 3, 1), n = floor(T * .55 + i / 3), rx = rng(n * 3 + i + 5), X = w * (.0 + .95 * rx()), Y = h * (.08 + .85 * rx()); for (const q of [1, .55]){ g.strokeStyle = `rgba(240,246,250,${.75 * (1 - u) * d * q})`; g.beginPath(); g.ellipse(X, Y, w * .11 * u * q + 1, w * .06 * u * q + 1, 0, 0, TAU); g.stroke(); } } } g.restore(); g.restore();
       // 水たまりに立つ、本物の子
       if (p < .97){ const fx = cx - (KX - w / 2) * z0, fy = cy - (KY - h / 2) * z0, s = z0; g.strokeStyle = 'rgba(240,246,250,.7)'; g.lineWidth = 1.6; for (const q of [.2, .27]){ g.beginPath(); g.ellipse(fx, fy, KH * s * q, KH * s * q * .22, 0, 0, TAU); g.stroke(); } g.drawImage(real, fx - KH * .4 * s, fy - KH * 1.04 * s, KH * .8 * s, KH * 1.1 * s); }
@@ -76,18 +87,18 @@ IT.mizu = { name:'水たまりに映った祭りへ、半回転して入る', en
 };
 Object.assign(IT.mizu, {
   desc:'灰色の道の水たまりに、夏祭りの灯りがさかさまに映っています。カメラが180度まわりながら近づくと、映っていた絵がまっすぐ立ち、そのまま祭りの広場になります。祭りの絵は1枚だけで、前はそれをさかさまにして水たまりの形に切りぬいたものです。だから、どこで場面が替わったのか分かりません。うつむいた目が上を向く動きと、「顔を上げたら、夏祭り。」のことばも合っています。雨あがりや夜の行事の案内に。',
-  recipe:[['画面', '灰色の道のまん中に、色のある水たまりを1つ。はばは画面の約72%。子は水たまりに立ち、姿が下へさかさまに映る'], ['カメラ', '2.6〜4.6秒の2秒で180度まわり、同時に1.79倍に近づく。はじめと終わりはゆっくり'], ['そろえる物', '祭りの絵1枚。映った子の頭と足もとは、着いた時に、まっすぐの絵と同じ場所になる'], ['水の面', '青灰のうすい膜を26%の濃さで重ね、雨つぶの輪を3つ。近づくあいだに消す'], ['色', '道は灰 #c9cac8 だけ。祭りは群青 #1b2a63 から、だいだい #f2a866 の空。雨がっぱの黄 #f2bd2c'], ['絵のかき方', '水彩ふう。うすい色を3回重ね、ふちに色のたまりを残し、紙のざらつきを足す'], ['文字', '教科書体。はじめの文32px、後の文40pxは子の左右に分ける。案内15px'], ['スマホ', '水たまりのはばは画面の約81%。後の文は子の下に1行']],
+  recipe:[['画面', '灰色の道のまん中に、色のある水たまりを1つ。はばは画面の約72%。子は水たまりに立ち、姿が下へさかさまに映る'], ['カメラ', '2.6〜4.6秒の2秒で180度まわり、同時に1.79倍に近づく。はじめと終わりはゆっくり'], ['そろえる物', '祭りの絵1枚。映った子の頭と足もとは、着いた時に、まっすぐの絵と同じ場所になる'], ['水の面', '映りは色を42%うすくし、青灰を62%の濃さで掛けて暗くする。110本の横の帯を左右へ数pxゆらし、くもり空の光と雨つぶの輪3つを重ねる。近づくあいだに全部消す'], ['水のふち', '線で囲まない。内がわは道の灰色がにじみ、外がわはぬれた色が4段でうすくなる'], ['色', '道は灰 #c9cac8 だけ。祭りは群青 #1b2a63 から、だいだい #f2a866 の空。雨がっぱの黄 #f2bd2c'], ['絵のかき方', '水彩ふう。うすい色を3回重ね、ふちに色のたまりを残し、紙のざらつきを足す'], ['文字', '教科書体。はじめの文32px、後の文40pxは子の左右に分ける。案内15px'], ['スマホ', '水たまりのはばは画面の約81%。後の文は子の下に1行。浴衣の9人は、子の左に5人、右に4人で全員見せる']],
   reduce:'道の水たまりと、夏祭りの広場を並べます。同じ絵がさかさまになっていることが分かります。画面はまわりません。',
   prompt:`夏祭りの案内画面を作ってください。雨あがりの水たまりに映った祭りへ、カメラが半回転しながら入り、まっすぐの祭りの絵になります。HTML・CSS・Canvas（2D）で作り、画像ファイルは使いません。
 ・絵：水彩ふう。うすい色を3回重ね、ふちを少し濃くし、紙のざらつきを足す。
 ・祭りの絵（1枚だけ作る）：群青からだいだいへ変わる夕空。まん中に赤い屋根と紅白幕のやぐら、太鼓をたたく人。やぐらから左右へ4本ずつ、ちょうちんの列が広がる。左右に屋台、浴衣の人が9人。手前のまん中に、黄色い雨がっぱと赤い長ぐつの子が、たたんだ青い傘を持って立つ。
-・前の場面：灰色のぬれた道を見おろす。白線、マンホール、落ち葉。まん中に水たまり。水たまりの中には、祭りの絵を180度まわして0.56倍にしたものを切りぬいて入れる。子は水たまりに立ち、足もとで本物と映った姿がつながる。青灰の膜と、雨つぶの輪を重ねる。
-・つなぎ：2秒で、カメラを180度まわしながら1.79倍に近づける。はじめと終わりはゆっくり。着いた時、祭りの絵がちょうど画面と同じ大きさ・同じ向きになる。別の絵に入れ替えない。
+・前の場面：灰色のぬれた道を見おろす。白線、マンホール、落ち葉。まん中に水たまり。水たまりの中には、祭りの絵を180度まわして0.56倍にしたものを切りぬいて入れる。子は水たまりに立ち、足もとで本物と映った姿がつながる。映りは、色をうすく、青灰で暗くし、横の細い帯ごとに左右へゆらす。くもり空の光と、雨つぶの輪3つも重ねる。ふちは線で囲まず、道の色を水へにじませ、外がわはぬれた色をだんだんうすくする。
+・つなぎ：2秒で、水の暗さとゆらぎを消しながら、カメラを180度まわしながら1.79倍に近づける。はじめと終わりはゆっくり。着いた時、祭りの絵がちょうど画面と同じ大きさ・同じ向きになる。別の絵に入れ替えない。
 ・水たまりの形は、着いた時に画面の四すみより外へ出る大きさにする。
 ・文字：教科書体。前は左上に「雨は、もうあがった。」32px。後は子の左に「顔を上げたら、」、右に「夏祭り。」40px。右下に日時15px。
 ・水に映ると文字は裏返るので、祭りの絵の中に文字を入れない。
 ・操作：「つなぎをゆっくり見る」ボタン（4分の1の速さ。映った子の頭と足もとを白い線で結ぶ）と、前後を行き来するつまみ。
-・スマホ：水たまりを0.63倍、後の文は子の下に1行。
+・スマホ：水たまりを0.63倍、後の文は子の下に1行。浴衣の9人は子のかげに隠さない。
 ・動きを減らす設定：2枚を並べ、画面はまわさない。
 ・入れない物：途中で絵を入れ替えること。丸く広がる切りぬき。`,
   code:`// p は 0→1（2秒）。祭りの絵は1枚だけ
@@ -97,6 +108,6 @@ g.rotate(角); g.scale(倍, 倍); g.translate(-水たまり.x, -水たまり.y);
 道を描く();
 g.save(); g.translate(水たまり.x, 水たまり.y);
 g.rotate(PI); g.scale(0.56, 0.56);          // さかさまの映りこみ
-g.clip(水たまりの形); 祭りの絵を描く();      // p = 1 で、ちょうど画面と重なる
+g.clip(水たまりの形); 祭りの絵を描く(暗さとゆらぎ = 1 - p);      // p = 1 で、ちょうど画面と重なる
 g.restore();`,
 });
