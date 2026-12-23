@@ -8,6 +8,6 @@
 .mx-u-cut-yuki .ad i{ display:block; }
 @media (max-width:640px){
   .mx-u-cut-yuki .pic > p{ font-size:min(19px, 7.4cqw); bottom:26px; letter-spacing:.02em; }
-  .mx-u-cut-yuki .ad{ right:12px; top:12px; font-size:12px; line-height:1.5; }
+  .mx-u-cut-yuki .ad{ right:auto; left:12px; top:10px; text-align:left; font-size:12px; line-height:1.5; }
   .mx-u-cut-yuki .ad h3{ font-size:28px; }
 }

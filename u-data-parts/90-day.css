@@ -20,10 +20,10 @@
   .mx-u-data-day .k span{ font-size:12px; } .mx-u-data-day .k b{ font-size:18px; } .mx-u-data-day .mo span{ font-size:12px; }
   .mx-u-data-day .ci{ left:14px; top:86px; font-size:15px; }
   .mx-u-data-day .no{ left:0; right:0; top:488px; text-align:center; font-size:14px; } .mx-u-data-day .no .nb{ display:inline-block; }
-  .mx-u-data-day .o{ font-size:12px; } .mx-u-data-day .o0{ right:10px; }
+  .mx-u-data-day .o{ font-size:12px; } .mx-u-data-day .o0{ right:10px; } .mx-u-data-day .o1{ transform:none; }
   .mx-u-data-day .al{ font-size:12px; }
-  .mx-u-data-day .sl{ left:14px; right:14px; width:auto; margin:0; bottom:6px; height:98px; font-size:12px; } .mx-u-data-day .sl input{ top:22px; }
+  .mx-u-data-day .sl{ left:14px; right:14px; width:auto; margin:0; bottom:6px; height:98px; font-size:12px; } .mx-u-data-day .sl input{ top:22px; left:22px; width:calc(100% - 44px); }
   .mx-u-data-day .sl label{ right:auto; left:0; } .mx-u-data-day .sl output{ left:auto; right:0; }
-  .mx-u-data-day .sl button{ top:56px; min-height:40px; padding:0 3px; font-size:12px; } .mx-u-data-day .sl button:nth-of-type(2){ left:50%; min-width:44px; } .mx-u-data-day .sl button:first-of-type{ left:0; transform:none; } .mx-u-data-day .sl button:last-of-type{ left:auto; right:0; transform:none; }
+  .mx-u-data-day .sl button{ left:calc(30px + (100% - 60px) * var(--x)); top:56px; min-width:44px; min-height:40px; padding:0 2px; font-size:12px; }
   .mx-u-data-day .mx-play{ top:285px; left:calc(50% - 38px); right:auto; }
 }
