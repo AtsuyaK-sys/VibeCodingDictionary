@@ -27,7 +27,7 @@
 .mx-c-ui-trap .go[aria-disabled]{ background:#655c50; cursor:default; }
 .mx-c-ui-trap .no{ align-self:center; min-height:36px; padding:6px 14px; margin-top:4px; font-size:14px; text-decoration:underline; text-underline-offset:4px; }
 .mx-c-ui-trap button:focus-visible{ outline:3px solid #2c2a1c; outline-offset:3px; }
-@media (max-width:640px){ .mx-c-ui-trap .mx-c-ui-app{ grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; } .mx-c-ui-trap .side{ padding:4px 18px 8px; } .mx-c-ui-trap .org{ display:none; } .mx-c-ui-trap .ttl{ font-size:21px; margin-bottom:4px; } .mx-c-ui-trap dl div{ padding:4px 0; } .mx-c-ui-trap .msg{ margin:8px 0 6px; } }
+@media (max-width:640px){ .mx-c-ui-trap .mx-c-ui-app{ grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; } .mx-c-ui-trap .side{ padding:4px 18px 8px; } .mx-c-ui-trap .org{ font-size:12px; line-height:16px; } .mx-c-ui-trap .ttl{ font-size:21px; margin-bottom:4px; } .mx-c-ui-trap dl div{ padding:4px 0; } .mx-c-ui-trap .msg{ margin:8px 0 6px; } }
 
 @media (max-width:360px){ .mx-c-ui-trap .msg{ min-height:63px; line-height:21px; } } @media (max-width:310px){ .mx-c-ui-trap .side{ padding:4px 14px 8px; } .mx-c-ui-trap .go{ padding:6px 4px; font-size:15px; white-space:nowrap; } }
 /* 2. 支えをさがす空の状態：レモン色の紙・藍・朱 */

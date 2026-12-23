@@ -76,7 +76,7 @@ function stage(el, o, build){
       stop = VD.loop(box, (dt) => { if (frozen || !playing || !seen()) return; R.S.t += dt; const a = performance.now(); R.step(dt); if (++skip < every) return; skip = 0; R.draw();
         // 描くのに時間がかかる端末では、計算はそのまま、描く回数だけを 2回に1回・3回に1回へ減らす
         cost += (performance.now() - a - cost) * .08; every = cost > 26 ? 3 : cost > 13 ? 2 : cost < 9 ? 1 : every; });
-    }).catch(e => { console.error(e); box.insertAdjacentHTML('beforeend', '<p class="mx-err">見本を読み込めませんでした。ネット接続を確かめて、右上の ↻ を押してください。</p>'); });
+    }).catch(e => { console.error(e); box.insertAdjacentHTML('beforeend', '<p class="mx-err">見本を読み込めませんでした。ネット接続を確かめて、見本の ↻ を押してください。</p>'); });
   };
   const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)){ io.disconnect(); start(); } }, { rootMargin:'400px' }); io.observe(box);
   const me = { box, start, adv, ready:() => !!R, S:() => R && R.S }; live.add(me);
