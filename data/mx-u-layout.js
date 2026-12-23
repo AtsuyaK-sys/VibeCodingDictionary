@@ -580,7 +580,7 @@ IT.table = { name:'記録表のます目がほどけて、冬の手紙になる'
       <div class="tb">${LOG.head.map(t => `<i class="hd">${t}</i>`).join('')}${LOG.row.flat().map(t => `<i>${t}</i>`).join('')}</div>
       <div class="tx">${LOG.text.map((s, i) => `<p>${s.split(/(\[.\])/).map(t => t === '[h]' ? '<em class="h">気温</em>' : /^\[/.test(t) ? `<em class="k${t[1]}">${LOG.row[i][+t[1]]}</em>` : [...t].map(c => `<i>${c}</i>`).join('')).join('')}</p>`).join('')}</div>
       <div class="fl">${LOG.row.map((q, i) => q.map((t, k) => `<b class="${i === 3 && k === 3 ? 'you' : ''}">${t}</b>`).join('')).join('')}</div></div>
-    ${seg('見せ方', ['記録表', '手紙'])}`, (S) => {
+    ${seg('見せ方', ['記録表で見る', '手紙で読む'])}`, (S) => {
     const { g, w, h, nar, dpr } = S, NV = '#17324a', RD = [193, 30, 56], IN = [23, 50, 74], sr = S.$('[aria-live]'), tb = S.$('.tb'), tx = S.$('.tx'), cells = S.$$('.tb > i:not(.hd)'), hd = S.$$('.tb > .hd'), ems = S.$$('.tx p').map(q => [0, 1, 2, 3].map(k => q.querySelector('.k' + k))).flat(), hw = S.$('.tx .h'), fly = S.$$('.fl b'), words = S.$$('.tx p').map(q => [...q.querySelectorAll('i')]), r = rng(14);
     let A = [], B = [], M = [], HA, HB;
     /* 2つの組み方で、同じ言葉の場所と大きさを測る。[左, 下, 字の大きさの比, 線の左, 線の幅, 線の高さ, 赤み] */
@@ -589,53 +589,74 @@ IT.table = { name:'記録表のます目がほどけて、冬の手紙になる'
       B = ems.map((e) => { const t = R(e), f = parseFloat(getComputedStyle(e).fontSize); return [t[0], t[1] + t[3] / 2, f / base, t[0], t[2], t[1] + t[3] / 2 + f * .68, 1]; });
       hw.style.transform = 'none'; HA = R(hd[1]); HB = R(hw); { const s = document.createRange(); s.selectNodeContents(hd[1]); const a = R(s); HA[1] = a[1]; HA[3] = a[3]; } if (!M.length) M = A.map(a => new Mv(a)); else M.forEach((m, i) => { m.v = [...(S.cur ? B : A)[i]]; m.a = [...m.v]; m.b = [...m.v]; m.k = 1; }); };
     measure(); document.fonts.ready.then(() => { if (S.box.isConnected && M.every(m => m.k >= 1)){ measure(); S.redraw(); } });
-    let p = 99, snow = 0; const from = { s:0 }; const TS = (i) => nar ? .35 + (3 - (i >> 2)) * .24 + (3 - (i & 3)) * .07 : .35 + (i >> 2) * .6 + (i & 3) * .1;   // スマホは手紙のほうが長いので、下の行から先に動かし、道をあける
-    S.go = (i) => { p = 0; from.s = snow; M.forEach((m, k) => { const row = k >> 2, wait = i ? TS(k) : .35 + (3 - row) * .22 + (k & 3) * .06; m.go(i ? B[k] : A[k], wait, .95, ease.inOutCubic); }); };
+    let p = 99, snow = 0, WT = Array(16).fill(0), T0 = [0, 0, 0, 0]; const from = { s:0 }, DUR = nar ? 1.15 : .95, BASE = 1.55;
+    // スマホは行が詰まっているので、手紙へは「先に下りて、後から横へ」、表へは「先に横へ、後から上へ」動かす。横にすれちがう時の重なりをさける
+    const QX = (k, on) => ease.inOutCubic(nar ? clamp(on ? (k - .4) / .6 : k / .6) : k), QY = (k, on) => ease.inOutCubic(nar ? clamp(on ? k / .6 : (k - .4) / .6) : k);
+    /* 出発の時刻を決める：1つずつ、ほかの言葉（動いている物も、まだ待っている物も）と重ならない、いちばん早い時刻をさがす */
+    const plan = (from, to, order, on) => { const W = fly.map(e => [e.offsetWidth, e.offsetHeight * .74]), box = (i, t) => { const k = clamp(t / DUR), s = lerp(from[i][2], to[i][2], QX(k, on)), x = lerp(from[i][0], to[i][0], QX(k, on)), y = lerp(from[i][1], to[i][1], QY(k, on)); return [x, y - W[i][1] * s / 2, x + W[i][0] * s, y + W[i][1] * s / 2]; };
+      const hit = (a, b) => max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1])), done = {}; let t0 = 0;
+      for (const r of order){ let best = null; for (const cols of [[0, 1, 2, 3], [3, 2, 1, 0], [1, 0, 2, 3], [2, 3, 1, 0], [1, 3, 2, 0], [3, 1, 2, 0]]){ const tr = { ...done }; let sum = 0, last = t0; for (const c of cols){ const i = r * 4 + c; let b = [1e9, 0]; for (let n = 0; n < 16; n++){ const w0 = last + n * .07; let v = n * .6; for (let m = 0; m <= 14; m++){ const t = w0 + DUR * m / 14, me = box(i, t - w0); for (let o = 0; o < 16; o++) if (o !== i) v += hit(me, tr[o] == null ? box(o, 0) : box(o, t - tr[o])) * .5; } if (v < b[0]) b = [v, w0]; } tr[i] = b[1]; last = b[1] + .06; sum += b[0]; } sum += last * 6; if (!best || sum < best[0]) best = [sum, tr, last]; } Object.assign(done, best[1]); t0 = best[2] + .1; }
+      return Array.from({ length:16 }, (_, i) => done[i]); };
+    S.go = (i) => { p = 0; from.s = snow; const q = plan(i ? A : B, i ? B : A, !!i === nar ? [3, 2, 1, 0] : [0, 1, 2, 3], i), b0 = i ? BASE : .35; WT = q.map(v => v + b0); M.forEach((m, k) => m.go(i ? B[k] : A[k], WT[k], DUR, ease.inOutCubic)); const end = max(...WT) + DUR; T0 = [0, 1, 2, 3].map(r => nar ? end - .1 + r * .45 : max(...WT.slice(r * 4, r * 4 + 4)) + DUR + .05); };
     S.say = (i) => { sr.textContent = i ? '手紙の文章にしました。' : '記録の表にしました。'; };
-    S.tick = (dt) => { p += dt; snow = lerp(from.s, S.cur, ease.inOutSine(clamp((p - .1) / 2.8))); M.forEach(m => m.step(dt)); };
-    /* 小屋：丸太の壁、二階の窓、雪をのせた屋根 */
-    const HS = nar ? .62 : 1, HWd = 232, HHt = 440, hut = sheet(HWd * HS, HHt * HS, max(1.25, dpr), (q) => { q.scale(HS, HS); q.fillStyle = '#17324a'; q.fillRect(150, 22, 26, 70); q.fillStyle = '#ffffff'; q.beginPath(); q.roundRect(145, 14, 36, 13, 6); q.fill(); q.fillStyle = '#1d3f5b'; q.beginPath(); q.moveTo(28, 150); q.lineTo(116, 52); q.lineTo(204, 150); q.lineTo(204, HHt); q.lineTo(28, HHt); q.fill(); for (let y = 158; y < HHt; y += 17){ q.fillStyle = 'rgba(150,196,220,.2)'; q.fillRect(28, y, 176, 2); q.fillStyle = '#17324a'; for (const x of [28, 204]){ q.beginPath(); q.arc(x, y + 9, 8, 0, TAU); q.fill(); } }
-      const win = (x, y, a, b) => { q.fillStyle = '#ffc861'; q.fillRect(x, y, a, b); q.fillStyle = 'rgba(255,244,206,.8)'; q.fillRect(x, y + b * .55, a, b * .45); q.fillStyle = '#17324a'; q.fillRect(x + a / 2 - 2, y, 4, b); q.fillRect(x, y + b / 2 - 2, a, 4); q.strokeStyle = '#17324a'; q.lineWidth = 6; q.strokeRect(x, y, a, b); q.fillStyle = '#fff'; q.beginPath(); q.roundRect(x - 7, y + b, a + 14, 9, 4); q.fill(); }; win(88, 168, 56, 58); win(48, 296, 44, 54);
-      q.fillStyle = '#7e2435'; q.fillRect(122, 292, 56, 148); q.fillStyle = 'rgba(255,255,255,.16)'; q.fillRect(130, 302, 40, 40); q.fillStyle = '#ffc861'; q.beginPath(); q.arc(168, 372, 4, 0, TAU); q.fill();
-      q.fillStyle = '#ffffff'; q.beginPath(); q.moveTo(4, 164); q.quadraticCurveTo(-2, 150, 8, 138); q.lineTo(104, 32); q.quadraticCurveTo(116, 22, 128, 32); q.lineTo(224, 138); q.quadraticCurveTo(234, 150, 228, 164); q.quadraticCurveTo(216, 172, 204, 158); q.lineTo(116, 66); q.lineTo(28, 158); q.quadraticCurveTo(16, 172, 4, 164); q.fill(); });
-    const HX = nar ? w - HWd * HS - 8 : w - HWd - 30, S0 = nar ? h - 34 : h - 40, S1 = nar ? 124 : 152, HT0 = S0 - (nar ? 285 * HS : HHt) + (nar ? 0 : 14), HT1 = nar ? S1 - 74 * HS : HT0;
+    // 雪は、言葉より先に積もる。表にもどす時は、言葉が動いた後でとける
+    S.tick = (dt) => { p += dt; snow = lerp(from.s, S.cur, ease.inOutSine(clamp((p - (S.cur ? .05 : 1.9)) / 1.5))); M.forEach(m => { m.step(dt); if (nar){ const x = QX(m.k, S.cur), y = QY(m.k, S.cur); for (const n of [0, 2, 3, 4]) m.v[n] = lerp(m.a[n], m.b[n], x); for (const n of [1, 5]) m.v[n] = lerp(m.a[n], m.b[n], y); } }); };
+    /* 小屋：丸太は1本ずつ丸みを付け、窓の光は雪にも落ちる。屋根の雪は厚みと、かげの青を持つ */
+    const HS = nar ? .6 : 1, HWd = 232, HHt = 440, hut = sheet((HWd + 40) * HS, HHt * HS, max(1.25, dpr), (q) => { q.scale(HS, HS); q.translate(20, 0); const R = rng(77), lin = (y0, y1, ...c) => { const l = q.createLinearGradient(0, y0, 0, y1); c.forEach((v, i) => l.addColorStop(i / (c.length - 1), v)); return l; };
+      // 煙突：石積み
+      q.fillStyle = '#1d3348'; q.fillRect(150, 22, 28, 80); for (let y = 24; y < 96; y += 9) for (let x = 0; x < 2; x++){ q.fillStyle = ['#3c556b', '#2f475d', '#4b647a'][floor(R() * 3)]; q.fillRect(151 + x * 14 - (y / 9 & 1) * 5 + 3, y, 11, 7); } q.fillStyle = '#fff'; q.beginPath(); q.roundRect(144, 10, 40, 17, 8); q.fill(); q.fillStyle = '#b9d3e2'; q.beginPath(); q.roundRect(146, 21, 36, 6, 3); q.fill();
+      // 三角の壁と、丸太
+      q.save(); q.beginPath(); q.moveTo(28, 152); q.lineTo(116, 54); q.lineTo(204, 152); q.lineTo(204, HHt); q.lineTo(28, HHt); q.clip(); for (let y = 50; y < HHt; y += 17){ q.fillStyle = lin(y, y + 17, '#4d6f88', '#2a4a63', '#142b40'); q.fillRect(20, y, 192, 17); for (let i = 0; i < 9; i++){ q.fillStyle = `rgba(${R() < .5 ? '160,195,215' : '8,22,36'},${.1 + R() * .16})`; q.fillRect(28 + R() * 170, y + 3 + R() * 11, 14 + R() * 40, 1); } } q.fillStyle = lin(120, 210, 'rgba(6,18,32,.6)', 'rgba(6,18,32,0)'); q.fillRect(20, 60, 200, 150); q.restore();
+      for (let y = 166; y < HHt; y += 17) for (const x of [26, 206]){ q.fillStyle = '#122a40'; q.beginPath(); q.arc(x, y + 1, 9.4, 0, TAU); q.fill(); q.fillStyle = '#c79a63'; q.beginPath(); q.arc(x, y, 7.6, 0, TAU); q.fill(); q.strokeStyle = 'rgba(96,56,22,.7)'; q.lineWidth = 1; for (const a of [2.2, 4.8]){ q.beginPath(); q.arc(x + .4, y, a, 0, TAU); q.stroke(); } q.fillStyle = '#fff'; q.beginPath(); q.ellipse(x, y - 7.6, 7.4, 2.6, 0, 0, TAU); q.fill(); }
+      // 窓：明かり、さん、カーテン、雪
+      const win = (x, y, a, b) => { const gl = q.createRadialGradient(x + a / 2, y + b / 2, 8, x + a / 2, y + b / 2, a * 1.35); gl.addColorStop(0, 'rgba(255,196,92,.55)'); gl.addColorStop(1, 'rgba(255,196,92,0)'); q.fillStyle = gl; q.fillRect(x - a, y - b, a * 3, b * 3); q.fillStyle = '#6b4322'; q.fillRect(x - 6, y - 6, a + 12, b + 12); q.fillStyle = lin(y, y + b, '#ffd77e', '#ffb23e'); q.fillRect(x, y, a, b); q.fillStyle = '#fff3c8'; q.beginPath(); q.arc(x + a * .52, y + b * .34, a * .13, 0, TAU); q.fill(); q.fillStyle = 'rgba(178,54,48,.9)'; for (const d of [0, 1]){ q.beginPath(); q.moveTo(d ? x + a : x, y); q.lineTo(d ? x + a * .56 : x + a * .44, y); q.quadraticCurveTo(d ? x + a * .84 : x + a * .16, y + b * .45, d ? x + a : x, y + b * .72); q.fill(); } q.fillStyle = '#6b4322'; q.fillRect(x + a / 2 - 2, y, 4, b); q.fillRect(x, y + b / 2 - 2, a, 4); q.fillStyle = '#b9d3e2'; q.beginPath(); q.roundRect(x - 10, y + b + 5, a + 20, 9, 4); q.fill(); q.fillStyle = '#fff'; q.beginPath(); q.roundRect(x - 10, y + b + 1, a + 20, 9, 4.5); q.fill(); }; win(88, 172, 56, 56); win(46, 300, 48, 54);
+      // 戸：板と、かんぬきと、灯り
+      q.fillStyle = '#4a1420'; q.fillRect(118, 288, 66, 152); for (let i = 0; i < 4; i++){ q.fillStyle = ['#9b2b3c', '#8a2434', '#a53346', '#8f2838'][i]; q.fillRect(123 + i * 14.2, 293, 13, 147); } q.fillStyle = 'rgba(40,6,14,.55)'; q.fillRect(123, 322, 56, 6); q.fillRect(123, 402, 56, 6); q.fillStyle = '#ffc861'; q.beginPath(); q.arc(170, 368, 4.4, 0, TAU); q.fill(); { const gl = q.createRadialGradient(194, 284, 2, 194, 284, 46); gl.addColorStop(0, 'rgba(255,208,112,.85)'); gl.addColorStop(1, 'rgba(255,208,112,0)'); q.fillStyle = gl; q.fillRect(148, 238, 92, 92); q.fillStyle = '#ffe6a6'; q.fillRect(189, 277, 10, 14); q.strokeStyle = '#1a2230'; q.lineWidth = 2; q.strokeRect(189, 277, 10, 14); q.beginPath(); q.moveTo(194, 277); q.lineTo(194, 268); q.stroke(); }
+      // 屋根の雪：厚み、かげ、つらら
+      const roof = (d) => { q.beginPath(); q.moveTo(0, 168 + d); q.quadraticCurveTo(-8, 150 + d, 6, 134 + d); q.lineTo(102, 28 + d); q.quadraticCurveTo(116, 16 + d, 130, 28 + d); q.lineTo(226, 134 + d); q.quadraticCurveTo(240, 150 + d, 232, 168 + d); q.quadraticCurveTo(218, 178 + d, 204, 162 + d); q.lineTo(116, 70 + d); q.lineTo(28, 162 + d); q.quadraticCurveTo(14, 178 + d, 0, 168 + d); q.fill(); }; q.fillStyle = 'rgba(8,24,40,.45)'; roof(9); q.fillStyle = '#a9c8da'; roof(4); q.fillStyle = lin(20, 172, '#ffffff', '#f3f9fc', '#dcebf3'); roof(-2); q.strokeStyle = 'rgba(140,178,200,.6)'; q.lineWidth = 2; for (const [a, b, c, d] of [[34, 122, 70, 84], [150, 66, 176, 96], [190, 116, 206, 134]]){ q.beginPath(); q.moveTo(a, b); q.lineTo(c, d); q.stroke(); }
+      for (const [x, y, l] of [[8, 172, 20], [17, 172, 13], [215, 172, 22], [224, 171, 12], [48, 146, 12], [62, 132, 16], [170, 131, 15], [186, 148, 11]]){ q.fillStyle = 'rgba(226,243,250,.95)'; q.beginPath(); q.moveTo(x - 2.6, y - 3); q.lineTo(x + 2.6, y - 3); q.lineTo(x, y + l); q.fill(); } });
+    /* 遠くの山と、雪をのせた木 */
+    const back = sheet(w, h, max(1, dpr), (q) => { const R = rng(5), l = q.createLinearGradient(0, 0, 0, h); l.addColorStop(0, '#a9cde0'); l.addColorStop(.7, '#d3e6ee'); l.addColorStop(1, '#dfedf2'); q.fillStyle = l; q.fillRect(0, 0, w, h); const y0 = nar ? h * .66 : h * .74, ridge = (b, a, f, c, sd) => { q.fillStyle = c; q.beginPath(); q.moveTo(0, h); for (let x = 0; x <= w + 4; x += 4) q.lineTo(x, b - a * (.5 + .5 * fbm(x * f + sd, sd, 0, 4) * 1.7) - a * .5 * sm(.3, 1, x / w)); q.lineTo(w, h); q.fill(); }; ridge(y0, nar ? 70 : 130, nar ? .012 : .005, '#c3dce8', 3); ridge(y0 + 40, nar ? 50 : 90, nar ? .016 : .007, '#b6d3e2', 11);
+      for (let i = 0; i < (nar ? 15 : 34); i++){ const x = R() * w, H = nar ? 30 + R() * 26 : x > w * .66 ? 46 + R() * 46 : 22 + R() * 18, y = h - (nar ? 28 : 34) + R() * 10; for (let k = 0; k < 4; k++){ const a = H * (.12 + k * .075), b = y - H + H * k * .23; q.fillStyle = '#8fb5c9'; q.beginPath(); q.moveTo(x, b); q.lineTo(x + a, b + H * .34); q.lineTo(x - a, b + H * .34); q.fill(); q.fillStyle = '#f4fafc'; q.beginPath(); q.moveTo(x, b); q.lineTo(x + a * .8, b + H * .27); q.quadraticCurveTo(x + a * .1, b + H * .16, x - a * .55, b + H * .2); q.fill(); } } });
+    const HX = nar ? w - HWd * HS - 14 : w - HWd - 40, S0 = nar ? h - 34 : h - 40, S1 = nar ? 136 : 152, HT0 = S0 - HHt * HS + 14 * HS, HT1 = nar ? S1 - 40 * HS : HT0;
     const FL = Array.from({ length:nar ? 34 : 70 }, () => [r() * w, r() * h, .9 + r() * 2.4, 14 + r() * 26, r() * TAU]);
     S.draw = (T) => {
-      g.fillStyle = '#bfdbe8'; g.fillRect(0, 0, w, h);
-      const top = lerp(S0, S1, snow), hy = lerp(HT0, HT1, snow), surf = (x) => top + 9 * sin(x * .009 + 1) + 5 * noise(x * .02, 3) - 10 * exp(-pow((x - HX - HWd * HS * .5) / (120 * HS), 2));
+      g.drawImage(back, 0, 0, w, h);
+      const top = lerp(S0, S1, snow), hy = !nar ? HT0 : snow < .62 ? HT0 : lerp(lerp(S0, S1, snow) + 4, HT1, sm(.7, 1, snow)), surf = (x) => top + 9 * sin(x * .009 + 1) + 5 * noise(x * .02, 3) - 10 * exp(-pow((x - HX - HWd * HS * .5) / (120 * HS), 2));
       // 煙と小屋
-      g.fillStyle = '#f2f8fb'; for (let i = 0; i < 6; i++){ const a = mod(T * .22 + i / 6, 1); g.globalAlpha = .75 * sin(PI * min(1, a * 1.1)); g.beginPath(); g.arc(HX + 163 * HS + 16 * sin(a * 5 + T * .4) * a + a * 26, hy + 12 * HS - a * 74 * (nar ? .8 : 1), (5 + a * 13) * HS, 0, TAU); g.fill(); } g.globalAlpha = 1; g.drawImage(hut, HX, hy, HWd * HS, HHt * HS);
+      g.fillStyle = '#f2f8fb'; for (let i = 0; i < 6; i++){ const a = mod(T * .22 + i / 6, 1); g.globalAlpha = .75 * sin(PI * min(1, a * 1.1)); g.beginPath(); g.arc(HX + 163 * HS + 16 * sin(a * 5 + T * .4) * a + a * 26, hy + 12 * HS - a * 74 * (nar ? .8 : 1), (5 + a * 13) * HS, 0, TAU); g.fill(); } g.globalAlpha = 1; g.drawImage(hut, HX - 20 * HS, hy, (HWd + 40) * HS, HHt * HS);
       // 雪：下から積もり、そのまま便箋になる
       g.fillStyle = '#a9cbdb'; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w + 8; x += 8) g.lineTo(x, surf(x) - 3); g.lineTo(w, h); g.fill(); g.fillStyle = '#f8fbfc'; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w + 8; x += 8) g.lineTo(x, surf(x)); g.lineTo(w, h); g.fill();
       g.fillStyle = '#ffffff'; for (const [x, y, s, v, a] of FL){ const Y = mod(y + T * v, h), X = mod(x + 14 * sin(T * .5 + a), w); if (Y > surf(X)) continue; g.beginPath(); g.arc(X, Y, s, 0, TAU); g.fill(); }
       // 見出しの行
-      const hf = S.cur ? 1 - pr(p, .1, .35) : pr(p, 1.6, .5); hd.forEach((e, i) => { e.style.opacity = i === 1 ? 0 : p > 20 ? +!S.cur : hf; });
+      const w1 = WT[1], kf = p > 20 ? S.cur : S.cur ? clamp((p - w1) / DUR) : 1 - clamp((p - w1) / DUR), hf = S.cur ? 1 - pr(p, w1 - .3, .3) : pr(p, w1 + DUR, .4); hd.forEach((e, i) => { e.style.opacity = i === 1 && !nar ? +(kf <= 0) : p > 20 ? +!S.cur : hf; });
       // 罫線：言葉の下線になる
       const lit = nar ? 1.2 : 1.6; M.forEach((m) => { const v = m.v, c = v[6]; g.fillStyle = `rgb(${IN.map((a, i) => round(lerp(a, RD[i], c))).join()})`; g.globalAlpha = lerp(.55, 1, c); g.fillRect(v[3], v[5], v[4], lerp(lit, lit + .6, c)); }); g.globalAlpha = 1;
-      M.forEach((m, i) => { const v = m.v, up = m.k > 0 && m.k < 1 ? sin(PI * m.k) : 0; fly[i].style.transform = `translate(${v[0].toFixed(2)}px, ${(v[1] - up * 16).toFixed(2)}px) scale(${(v[2] * (1 + up * .12)).toFixed(4)}) translate(0, -50%)`; fly[i].style.color = `rgb(${IN.map((a, k) => round(lerp(a, RD[k], v[6]))).join()})`; });
+      M.forEach((m, i) => { const v = m.v, up = m.k > 0 && m.k < 1 ? sin(PI * m.k) : 0; fly[i].style.transform = `translate(${v[0].toFixed(2)}px, ${(v[1] - up * (nar ? 2 : 16)).toFixed(2)}px) scale(${(v[2] * (1 + up * .12)).toFixed(4)}) translate(0, -50%)`; fly[i].style.color = `rgb(${IN.map((a, k) => round(lerp(a, RD[k], v[6]))).join()})`; });
       // 「気温」は、見出しから最初の文へ
-      { const k = S.cur ? pr(p, .35, .95, ease.inOutCubic) : 1 - pr(p, .5, .95, ease.inOutCubic), kk = p > 20 ? S.cur : k, s0 = nar ? .8 : 14 / 23; hw.style.transform = `translate(${((HA[0] - HB[0]) * (1 - kk)).toFixed(2)}px, ${((HA[1] + HA[3] / 2 - HB[1] - HB[3] / 2) * (1 - kk)).toFixed(2)}px) scale(${lerp(s0, 1, kk).toFixed(3)})`; }
+      { const kk = nar ? +!!S.cur : ease.inOutCubic(kf); hw.style.opacity = nar ? sm(.7, 1, kf) : +(kf > 0); hw.style.fontFamily = kf < .5 ? GO : ''; hw.style.fontWeight = kf < .5 ? 700 : ''; const s0 = nar ? .8 : 14 / 23; hw.style.transform = `translate(${((HA[0] - HB[0]) * (1 - kk)).toFixed(2)}px, ${((HA[1] + HA[3] / 2 - HB[1] - HB[3] / 2) * (1 - kk)).toFixed(2)}px) scale(${lerp(s0, 1, kk).toFixed(3)})`; }
       // つなぎの言葉：その行の言葉が着いたら、1字ずつ書かれる
-      words.forEach((l, i) => { const t0 = nar ? 2.1 + i * .5 : .35 + i * .6 + 1.05; l.forEach((e, k) => { e.style.opacity = p > 20 ? S.cur : S.cur ? pr(p, t0 + k * .026, .22) : 1 - pr(p, 0, .3); }); });
+      words.forEach((l, i) => { const t0 = T0[i]; l.forEach((e, k) => { e.style.opacity = p > 20 ? S.cur : S.cur ? pr(p, t0 + k * .026, .22) : 1 - pr(p, 0, .3); }); });
     };
-  }, { seq:[[3, 1]], still:12 }),
+  }, { seq:[[2.6, 1]], still:13 }),
 };
 
 Object.assign(IT.table, {
-  recipe:[['画面', '左に題（50px）と表、右に雪をかぶった山小屋。手紙では、下から積もった雪がそのまま白い便箋になる'], ['記録表', '4行4列。左から610pxの幅に、日付・気温・雪の深さ・来たものを並べ、各ますの下に線を1本引く'], ['手紙', '同じ16の言葉を、4つの文の中に置く。文は23px、行の高さは1.95倍'], ['書体', '記録はゴシックの太字26px、つなぎの言葉は明朝23px。どれが記録で、どれが後から足した言葉かが分かる'], ['色', '空 #bfdbe8、雪 #f8fbfc、文字は紺 #17324a。手紙の中の記録だけ、椿の赤 #c11e38'], ['移る', '3秒から、1行目の4つ、2行目の4つの順。1行0.6秒ずつ遅らせ、1つを0.95秒で運ぶ'], ['罫線', 'ますの下の線が、言葉と一緒に動いて短くなり、赤い下線になる'], ['言葉を足す', '記録が着いた行から、つなぎの言葉を1字0.026秒ずつ出す'], ['雪', '2.8秒かけて、小屋の足もとから屋根の近くまで積もる。煙突と煙だけが残る']],
-  reduce:'手紙になった1枚で止めます。「記録表」を押すと、動きなしで表にもどります。',
+  recipe:[['画面', '左に題（50px）と表、右に雪をかぶった山小屋、奥に雪山と木。手紙では、下から積もった雪がそのまま白い便箋になる'], ['記録表', '4行4列。左から610pxの幅に、日付・気温・雪の深さ・来たものを並べ、各ますの下に線を1本引く'], ['手紙', '同じ16の言葉を、4つの文の中に置く。文は23px、行の高さは1.95倍'], ['書体', '記録はゴシックの太字26px、つなぎの言葉は明朝23px。どれが記録で、どれが後から足した言葉かが分かる'], ['色', '空 #bfdbe8、雪 #f8fbfc、文字は紺 #17324a。手紙の中の記録だけ、椿の赤 #c11e38'], ['移る', '雪が積もり終わってから、1行目、2行目の順に、1つを0.95秒で運ぶ。出発の時刻は、動く途中でほかの言葉と重ならない、いちばん早い時刻を計算で決める'], ['罫線', 'ますの下の線が、言葉と一緒に動いて短くなり、赤い下線になる'], ['言葉を足す', '記録が着いた行から、つなぎの言葉を1字0.026秒ずつ出す'], ['雪', '言葉より先に、2.6秒から1.5秒かけて、小屋の足もとから屋根の近くまで積もる。煙突と煙だけが残る'], ['切りかえ', '題の右に「記録表で見る」「手紙で読む」。箱にせず、選んだほうの下線を太い赤にする（罫線が下線になる動きと、同じ考え）']],
+  reduce:'手紙になった1枚で止めます。「記録表で見る」を押すと、動きなしで表にもどります。',
   prompt:`山小屋で冬を越した人の記録表が、そのまま手紙に変わる画面を作ってください。HTML・CSS・JavaScript・Canvas だけで作ります。
 ・主役：4行4列の記録の、16の言葉。表の中の言葉と、手紙の中の言葉は、同じ1つの部品として動かす。
 ・記録：12月3日／−4℃／18cm／郵便屋さん、12月19日／−11℃／96cm／だれも来ない、1月8日／−17℃／2m10cm／きつね、2月2日／−9℃／1m74cm／あなた。見出しは、日付・気温・雪の深さ・来たもの。
-・記録表の画面：左上に題「山小屋の冬番」を明朝50px。その下に幅610pxの表を置き、ますの下だけに細い線を引く（縦の線は引かない）。右に、丸太の壁と、明かりのついた窓と、雪をのせた屋根の小屋を立てる。
+・記録表の画面：左上に題「山小屋の冬番」を明朝50px。その下に幅610pxの表を置き、ますの下だけに細い線を引く（縦の線は引かない）。右に、丸太の壁（1本ずつ丸みを付ける）と、カーテンごしに明かりのもれる窓と、厚い雪とつららの屋根の小屋を立てる。奥に、うすい雪山と木を置く。
 ・手紙の画面：雪が画面の上から3割の高さまで積もり、その白い面が便箋になる。小屋は煙突と煙だけが見える。16の言葉を、4つの文の中に置く（例「12月3日、朝の気温は −4℃。庭の雪はまだ 18cm で、郵便屋さん が、今年さいごの手紙を届けてくれました。」）。
 ・文字：記録はゴシックの太字26px、つなぎの言葉は明朝23px、行の高さ1.95倍。
 ・色：空 #bfdbe8、雪 #f8fbfc、文字は紺 #17324a、手紙の中の記録だけ赤 #c11e38。
-・動き：3秒で始める。1行目の4つの言葉から、行ごとに0.6秒ずつ遅らせ、1つを0.95秒で、表のますから文の中へ運ぶ。ますの下の線は、言葉と一緒に動いて、赤い下線になる。
-・言葉が着いた行から、つなぎの言葉を1字ずつ（0.026秒おき）出す。同時に、雪が2.8秒かけて積もる。
+・動き1：2.6秒で始める。先に雪だけが1.5秒で積もり、小屋が煙突まで隠れる。言葉は、まだ動かさない。
+・動き2：雪が積もり終わったら、1行目の言葉から順に、1つを0.95秒で、表のますから文の中へ運ぶ。出発の時刻をずらして、途中でほかの言葉に重ならないようにする。ますの下の線は、言葉と一緒に動いて、赤い下線になる。
+・言葉が着いた行から、つなぎの言葉を1字ずつ（0.026秒おき）出す。
 ・場所は、表と手紙の2つの組み方を見えない所に作って測る。画面の幅が変わっても、測り直す。
-・操作：右上の「記録表／手紙」のボタンで、いつでも行き来できる。
-・スマホ：手紙のほうが長くなるので、下の行から先に動かして、道をあける。小屋は表の下に置く。
+・操作：題の右の「記録表で見る／手紙で読む」で、いつでも行き来できる。箱のボタンにせず、選んだほうに太い赤の下線を引く。
+・スマホ：手紙のほうが長くなるので、下の行から先に動かして、道をあける。言葉は先に下へ、後から横へ動かす。小屋は表の下に置く。
 ・読み上げ用に、本物の table と p を置く。ボタンは button と aria-pressed。動きを減らす設定では、手紙で止める。
 ・入れない物：表と手紙を別々に作って、すっと入れかえること。記録に無い数字を手紙に足すこと。`,
   code:`// 同じ言葉を、表と手紙の2つの組み方で置いて、場所を測る（見えない所で）

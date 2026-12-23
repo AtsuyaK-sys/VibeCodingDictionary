@@ -211,16 +211,16 @@
 .mx-u-layout-table .tx em{ font-family:"Noto Sans JP", system-ui, sans-serif; font-weight:900; font-size:1.1em; color:transparent; white-space:nowrap; margin:0 .18em; }
 .mx-u-layout-table .tx .h{ display:inline-block; transform-origin:0 50%; margin:0; font:inherit; color:#17324a; }
 .mx-u-layout-table .fl b{ position:absolute; left:0; top:0; font-size:26px; font-weight:900; line-height:1.2; white-space:nowrap; transform-origin:0 0; }
-.mx-u-layout-table .seg{ position:absolute; right:58px; top:26px; display:flex; }
-.mx-u-layout-table .seg button{ min-height:44px; min-width:84px; border:2px solid #17324a; background:#dcecf3; font-size:14px; font-weight:900; }
-.mx-u-layout-table .seg button + button{ border-left:0; }
-.mx-u-layout-table .seg button[aria-pressed=true]{ background:#17324a; color:#fff; }
+/* 切りかえは箱にせず、罫線と同じ「下線」で、選んだほうを示す */
+.mx-u-layout-table .seg{ position:absolute; left:396px; top:37px; display:flex; gap:22px; font-family:"Yu Mincho", YuMincho, "Hiragino Mincho ProN", "Noto Serif JP", "BIZ UDPMincho", serif; }
+.mx-u-layout-table .seg button{ min-height:44px; padding:0 2px; border:0; border-bottom:1.5px solid rgba(23,50,74,.4); background:none; font-size:19px; font-weight:700; }
+.mx-u-layout-table .seg button[aria-pressed=true]{ border-bottom:4px solid #c11e38; padding-top:2.5px; color:#a3152d; }
 @media (max-width:640px){
   .mx-u-layout-table .ttl{ left:14px; top:10px; }
   .mx-u-layout-table .ttl b{ font-size:29px; }
   .mx-u-layout-table .ttl span{ font-size:12px; }
-  .mx-u-layout-table .seg{ left:14px; right:auto; top:74px; }
-  .mx-u-layout-table .seg button{ min-height:40px; min-width:70px; font-size:13px; }
+  .mx-u-layout-table .seg{ left:14px; top:70px; gap:16px; }
+  .mx-u-layout-table .seg button{ font-size:15px; }
   .mx-u-layout-table .tb{ left:9px; right:7px; width:auto; top:146px; column-gap:4px; grid-template-columns:52fr 35fr 51fr 71fr; }
   .mx-u-layout-table .tb i{ height:52px; min-width:0; padding-bottom:7px; font-size:clamp(12px, 4.3vw, 13px); letter-spacing:-.05em; }
   .mx-u-layout-table .tb .hd{ height:22px; font-size:12px; }
