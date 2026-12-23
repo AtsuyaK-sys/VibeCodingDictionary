@@ -20,6 +20,8 @@
 .mx-x-read-gyoza .jun button{ width:100%; height:100%; display:grid; place-content:center; justify-items:center; padding:0; border:1px solid #999; background:#fff; color:inherit; cursor:pointer; }
 .mx-x-read-gyoza .naka{ position:absolute; left:50%; top:calc(72px + var(--R)); width:370px; transform:translate(-50%, -50%); display:grid; justify-items:center; gap:8px; padding:8px; text-align:center; }
 .mx-x-read-gyoza .naka:focus{ outline:none !important; }
+.mx-x-read-gyoza.has-done :focus-visible:not([tabindex="-1"]){ outline:3px solid #2e160b !important; outline-offset:2px; }
+.mx-x-read-gyoza.has-done .jun button:focus-visible:not([tabindex="-1"]){ outline-color:#fdf3df !important; }
 .mx-x-read-gyoza .naka p{ text-wrap:balance; }
 .mx-x-read-gyoza .p{ display:grid; justify-items:center; gap:8px; width:100%; }
 .mx-x-read-gyoza .p1 ul{ width:min(100%, 330px); text-align:left; }
@@ -36,7 +38,7 @@
 /* 2 文字 */
 .mx-x-read-gyoza.has-type{ font-size:15px; line-height:1.7; }
 .mx-x-read-gyoza.has-type :is(h3, h5, .ko, .jun b, .ji){ font-family:"Shippori Mincho B1", "Yu Mincho", "Hiragino Mincho ProN", serif; font-weight:800; }
-.mx-x-read-gyoza.has-type h3{ font-size:88px; line-height:1; letter-spacing:-.06em; font-feature-settings:"palt"; }
+.mx-x-read-gyoza.has-type h3{ font-size:80px; line-height:1; letter-spacing:-.06em; font-feature-settings:"palt"; }
 .mx-x-read-gyoza.has-type legend{ font-size:13px; font-weight:700; }
 .mx-x-read-gyoza.has-type .nin span{ font-size:17px; font-weight:700; }
 .mx-x-read-gyoza.has-type .ko{ font-size:54px; line-height:1; font-variant-numeric:tabular-nums; }
@@ -64,6 +66,7 @@
 .mx-x-read-gyoza.has-color input{ accent-color:var(--negi); }
 .mx-x-read-gyoza.has-color .nin span{ border:2px solid var(--shoyu); background:#fffdf8; }
 .mx-x-read-gyoza.has-color .nin input{ opacity:0; }
+.mx-x-read-gyoza.has-color .nin input:focus-visible + span{ outline:3px solid #2e160b; outline-offset:2px; }
 .mx-x-read-gyoza.has-color .nin :checked + span{ background:var(--shoyu); color:#fff; }
 .mx-x-read-gyoza.has-color .naka button{ border:2px solid var(--negi); border-radius:0; background:var(--negi); color:#fff; }
 .mx-x-read-gyoza.has-color .naka :is(.mou, .hakaru){ background:none; border-color:var(--shoyu); color:var(--shoyu); }
@@ -206,6 +209,7 @@
 .mx-x-read-tana.has-done .hyou .sumi::after{ content:""; position:absolute; right:14px; top:9px; width:7px; height:14px; border:solid var(--ao); border-width:0 2px 2px 0; transform:rotate(42deg); }
 .mx-x-read-tana.has-done .hyou button:not(:disabled):hover{ background:var(--mizu); }
 .mx-x-read-tana .ima:focus{ outline:none !important; }
+.mx-x-read-tana.has-done :focus-visible:not([tabindex="-1"]){ outline:3px solid var(--ao) !important; outline-offset:-3px; }
 
 /* せまい幅：手順 → 分解図 → 部品表（4つずつ2段） */
 @container (max-width:599px){
@@ -325,6 +329,8 @@
 .mx-x-read-happyo.has-done .chi.oso::before{ content:"▲ "; }
 .mx-x-read-happyo.has-done .obi .koe i{ background:repeating-linear-gradient(135deg, #d9a9bf 0 6px, #efd9e3 6px 12px); }
 .mx-x-read-happyo .kekka:focus{ outline:none !important; }
+.mx-x-read-happyo.has-done :focus-visible:not([tabindex="-1"]){ outline:3px solid var(--kuro) !important; outline-offset:2px; }
+.mx-x-read-happyo.has-done .obi :focus-visible:not([tabindex="-1"]){ outline-offset:-3px; }
 
 @container (max-width:599px){
   .mx-x-read-happyo .mai{ height:auto; aspect-ratio:320 / 384; }
@@ -454,6 +460,8 @@
 .mx-x-read-shio.has-done .sita .mada{ border-style:dashed; }
 .mx-x-read-shio.has-done .err{ color:#8c2412; background:var(--suna); padding:4px 10px; border-left:4px solid #8c2412; }
 .mx-x-read-shio .owari:focus{ outline:none !important; }
+.mx-x-read-shio.has-done :focus-visible:not([tabindex="-1"]){ outline:3px solid var(--ai) !important; outline-offset:2px; }
+.mx-x-read-shio.has-done .sou :focus-visible:not([tabindex="-1"]){ outline-color:var(--suna) !important; }
 
 @container (max-width:599px){
   .mx-x-read-shio header{ left:44px; right:12px; top:16px; width:auto; }
@@ -478,10 +486,10 @@
   .mx-x-read-shio.has-type :is(.iki h5, .mizu b){ font-size:min(17px, 5.5cqw); white-space:nowrap; }
   .mx-x-read-shio.has-type :is(.iki p, .mizu p){ font-size:14px; line-height:1.55; }
   .mx-x-read-shio.has-type .itsu{ font-size:12.5px; }
-  .mx-x-read-shio.has-type .j2{ font-size:24px; }
+  .mx-x-read-shio.has-type .j2{ font-size:min(24px, 8cqw); }
   .mx-x-read-shio.has-type .sou label{ font-size:12px; line-height:1.3; }
   .mx-x-read-shio.has-type .sou button{ font-size:min(15px, 5cqw); }
-  .mx-x-read-shio.has-type .kazu{ font-size:18px; }
+  .mx-x-read-shio.has-type .kazu{ font-size:min(18px, 6cqw); }
   .mx-x-read-shio.has-type .owari h5{ font-size:25px; }
   .mx-x-read-shio.has-type .owari p{ font-size:16px; }
   .mx-x-read-shio .me text{ font-size:11px; }

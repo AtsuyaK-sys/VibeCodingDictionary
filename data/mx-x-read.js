@@ -107,7 +107,7 @@ function gyoza(S){
   function tick(){
     const all = HUN[D.p], t = D.tm && D.tm.p === D.p ? left() : null; if (!all){ ring(0); return; }
     ji.textContent = mmss(D.go[D.p] ? 0 : t === null ? all : t); ring(D.go[D.p] ? 1 : t === null ? 0 : 1 - t / all);
-    const b = $('.hakaru'); b.textContent = D.go[D.p] ? `${all / 60}分たちました` : t === null ? `${all / 60}分を、はかる` : '時計を止める'; b.disabled = !!D.go[D.p];
+    const b = $('.hakaru'); b.textContent = D.go[D.p] ? `${all / 60}分たちました` : t === null ? `${all / 60}分を、はかる` : '時計を止める'; if (D.go[D.p] && b === document.activeElement) $('.tsugi').focus({ preventScroll:true }); b.disabled = !!D.go[D.p];
     if (t === 0){ D.go[D.p] = true; D.tm = null; beep(); S.say(`${all / 60}分たちました`); note(''); tick(); }
   }
   tm = setInterval(() => { if (D.tm) tick(); }, 250); S.offs.push(() => { clearInterval(tm); if (au) au.close(); });
@@ -161,7 +161,7 @@ const G1 = [
   ['スマホ', '題・人数・皿・いまの手順の縦1列。皿のまん中には、個数だけを入れる'],
 ];
 const G2 = [
-  ['題', '88px、行間1（スマホは幅の20%、58pxまで）'],
+  ['題', '80px、行間1（スマホは幅の20%、58pxまで）'],
   ['いまの手順の名前', '38px（スマホ31px）。表紙は42px、量るは27px'],
   ['残り時間', '84px、数字の幅をそろえる'],
   ['皿のふちの動詞', '23px（スマホ16px）。上に番号13px'],
@@ -203,7 +203,7 @@ IT.gyoza = XS.item({
     { id:'type', now:'題と動詞を、太い明朝に。残り時間は、はなれて読める84px。', facts:G2,
       ask:'手が粉だらけでも、[[台の向こう]]から、いまの手順の名前と残り時間が読めるようにします。題・動詞・個数・残り時間は、[[のれんの字のように太い明朝]]（Shippori Mincho B1、太さ800）。材料と説明は、ゴシック体のまま15〜18pxです。大きい字と説明の差（ジャンプ率）をはっきり付け、量は右にそろえてください。',
       mine:'台の向こう＝使う人が、画面からどれだけはなれているか。はなれるほど、いまの1語を大きくする。',
-      uses:[['color-typography/typo', 'ジャンプ率', '題は、説明の約6倍。まん中では、残り時間がいちばん大きくなります。', 'h3']] },
+      uses:[['color-typography/typo', 'ジャンプ率', '題は、説明の5倍より大きい字です。まん中では、残り時間がいちばん大きくなります。', 'h3']] },
     { id:'color', now:'粉の色の台に、しょうゆ色の皿。緑は、いまの手順だけ。', facts:G3,
       ask:'[[粉をふった台]]の上に、[[しょうゆ色の大皿]]が1枚のっている景色にします。色は[[粉・しょうゆ・ねぎの緑]]の3つと、まん中の白だけです。緑は「いまの手順」と「進むボタン」にだけ使い、次に押す所が探さずに分かるようにします。選んだ人数は、しょうゆ色で塗ってください。',
       mine:'粉・しょうゆ・ねぎ＝その料理の材料から取った色。緑＝いま、押す所。',
@@ -372,6 +372,8 @@ function tana(S){
       draw(state(k, go).L, k, cam, fr, true);
     }, MX.ease.linear);
   }
+  // 押した後に、図の上のはしが帯にかくれていたら下げ、次の部品が窓の下なら、図がかくれない分だけ上げる
+  function mieru(){ const c = (parseFloat(getComputedStyle(S.root).getPropertyValue('--xs-top')) || 0) + 6, y = e.getBoundingClientRect().top - c, b = $$('.hyou button')[min(D.k, 7)].getBoundingClientRect().bottom + 10 - innerHeight, d = y < 0 ? y : b > 0 ? min(b, y) : 0; if (abs(d) > 4) scrollBy({ top:d, behavior:S.still ? 'auto' : 'smooth' }); }
   const er = $('.err'), note = (t) => { er.hidden = !t; er.textContent = t; };
   function paint(){
     const k = D.k; $('.no output').textContent = min(k + 1, 8); $('.bun output').innerHTML = k < 8 ? `<b>${KEY[k]}　${BUHIN[k].n}</b>${BUHIN[k].t}` : '<b>できあがり</b>余った部品はありません。水平な所に置いて使います。';
@@ -385,7 +387,7 @@ function tana(S){
     const m = max((c - a) / 1.5, d - b) * .06; z.innerHTML = `<svg viewBox="${a - m} ${b - m} ${c - a + 2 * m} ${d - b + 2 * m}" aria-hidden="true">${order(L, cam.v).map((q) => box(q.b, cam, 'zumi', k, q.i, q.o)).join('')}</svg>`; });
 
   S.on('.hyou button', 'click', (ev) => { const i = +ev.currentTarget.value, k = D.k;
-    if (i === k){ note(''); put(k); S.say(k < 7 ? `${BUHIN[k].n}を入れました。次は${KEY[k + 1]}、${BUHIN[k + 1].n}` : '組み上がりました'); if (k < 7) $$('.hyou button')[k + 1].focus({ preventScroll:true }); else $('.ima').focus({ preventScroll:true }); }
+    if (i === k){ note(''); put(k); S.say(k < 7 ? `${BUHIN[k].n}を入れました。次は${KEY[k + 1]}、${BUHIN[k + 1].n}` : '組み上がりました'); if (k < 7) $$('.hyou button')[k + 1].focus({ preventScroll:true }); else $('.ima').focus({ preventScroll:true }); mieru(); }
     else if (S.has('done')) wrong(i); });
   // 仕上げの段階で足す：ちがう部品を押した時は、入れずに、見分け方を知らせる
   function wrong(i){ note(`それは${KEY[i]}の${BUHIN[i].n}です。いま使うのは${KEY[D.k]}。${BUHIN[D.k].s}`); }
@@ -592,7 +594,7 @@ function happyo(S){
   function paint(){
     const i = D.i, m = MAI[i]; $('.mai').dataset.i = i; $('.su').textContent = m[0]; $('.ta').textContent = m[1]; $('.mi output').textContent = m[2]; $('.ip output').textContent = m[3]; $('.kotoba output').textContent = m[4];
     $$('.obi button').forEach((b, k) => { b.removeAttribute('aria-current'); if (k === i) b.setAttribute('aria-current', 'step'); });
-    $('.mae').disabled = !i; $('.tsugi').textContent = !D.on && !D.sec ? '話しはじめる' : i < 5 ? `${i + 2}枚目へ` : '話し終える'; $('.tome').textContent = D.on || !D.sec ? '時計を止める' : '時計を動かす'; $('.tome').disabled = !D.sec && !D.on;
+    if (!i && $('.mae') === document.activeElement) $('.tsugi').focus({ preventScroll:true }); $('.mae').disabled = !i; $('.tsugi').textContent = !D.on && !D.sec ? '話しはじめる' : i < 5 ? `${i + 2}枚目へ` : '話し終える'; $('.tome').textContent = D.on || !D.sec ? '時計を止める' : '時計を動かす'; $('.tome').disabled = !D.sec && !D.on;
     e.firstChild.setAttribute('aria-label', ['道にそって並ぶ、12本のバス停', '12か所のうち、3か所だけがベンチ', '12本が輪に並んだ、12分の時計', '12本の板で組んだ、ベンチ1台', '3万円の四角が12個。8個が町の補助、4個が寄付', '12か所が、ぜんぶベンチになった道'][i]);
     clock();
   }
@@ -822,7 +824,7 @@ function shio(S){
   function kiru(){ const y = Y(lv); EX.forEach((e) => { const h = e.b.offsetHeight, c = clamp(y - e.y, -4, h + 4); e.b.style.clipPath = `inset(-4px -20px ${(h - c).toFixed(1)}px -20px)`; e.m.style.clipPath = `inset(${c.toFixed(1)}px -20px -4px -20px)`; }); if (!S.has('art')) EX.forEach((e) => { e.b.style.clipPath = 'none'; }); const im = $('.ima'); im.style.top = clamp(y, Y(160), Y(6)) + 'px'; }
   const deta = (i) => suii(D.m) < IKI[i][1] + .01;
   function hyoji(quiet){
-    $('.j2').textContent = jikoku(D.m); $('.j').innerHTML = `${round(suii(D.m))}<small>cm</small>`; sl.value = D.m; sl.setAttribute('aria-valuetext', `${jikoku(D.m)}、水位${round(suii(D.m))}cm`); $('.ato').disabled = D.m >= OWARI; $('.kazu output').textContent = `${D.got.length}／5匹`;
+    $('.j2').textContent = jikoku(D.m); $('.j').innerHTML = `${round(suii(D.m))}<small>cm</small>`; sl.value = D.m; sl.setAttribute('aria-valuetext', `${jikoku(D.m)}、水位${round(suii(D.m))}cm`); if (D.m >= OWARI && $('.ato') === document.activeElement) sl.focus({ preventScroll:true }); $('.ato').disabled = D.m >= OWARI; $('.kazu output').textContent = `${D.got.length}／5匹`;
     EX.forEach((e, i) => { const o = deta(i), g = D.got.includes(i), bt = e.a.querySelector('button'); e.a.classList.toggle('soto', o); bt.setAttribute('aria-pressed', String(g)); bt.classList.toggle('mada', !o); e.a.querySelector('.itsu').textContent = i ? `${jikoku(deru(IKI[i][1]))}ごろ、水から出る` : 'いつも、水の外';
       if (o) e.a.querySelector('.err').hidden = true;
       if (e.out !== o && i){ e.out = o; if (e.stop) e.stop(); const a = ST[i], b = o ? 1 : 0; if (quiet) { ST[i] = b; } else e.stop = S.tween(.9, (z) => { ST[i] = lerp(a, b, z); if (!S.has('move') || S.still) kaku(); }, MX.ease.linear); } });
