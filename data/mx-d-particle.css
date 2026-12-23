@@ -6,3 +6,5 @@
 @media (max-width:640px){ .mx-d-particle-cap.lab{ left:50%; right:auto; top:auto; bottom:10px; transform:translateX(-50%); width:max-content; max-width:calc(100% - 20px); padding:5px 10px; font-size:12px; } }
 .mx-d-particle-cap.labl{ padding:6px 12px; background:#f6f1e7; box-shadow:0 1px 3px rgba(40,15,5,.4); font-size:13px; }
 @media (max-width:640px){ .mx-d-particle-cap.labl{ padding:4px 9px; font-size:12px; } }
+.mx-d-particle-cap.sky{ padding:5px 11px; background:rgba(255,246,234,.86); border-radius:3px; font-size:13px; }
+@media (max-width:640px){ .mx-d-particle-cap.sky{ padding:4px 9px; font-size:12px; } }
