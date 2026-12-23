@@ -258,13 +258,14 @@ items.push({ name:'金箔：息でふるえ、光に透かすと青緑になる'
     const tw = S.group(); for (const sd of [-1, 1]){ const L = 3, g = new T.BoxGeometry(.060, L, .016, 6, 80, 2), a = g.attributes.position; for (let i = 0; i < a.count; i++){ const x = a.getX(i), y = a.getY(i) + L / 2, z = a.getZ(i), t = y / L; a.setXYZ(i, x * lerp(.42, .80, sm(0, .7, t)) + .02 * Math.sin(t * 2.4) + sd * (.012 + .085 * sm(.12, .9, t)), y, (z * (1 + t) + sd * (.007 + .10 * sm(.36, .9, t))) - (x * x) * sd * 3); } g.computeVertexNormals(); const m = new T.Mesh(g, bm); tw.add(m); }
     tw.rotation.set(0, 0, -PI / 2 + .035);
     // 動き：場所の台本と、息
-    const XS = nar ? .325 : .50, POS = [[0, 0], [3.4, 0], [5.6, -XS], [8.0, -XS], [11.2, XS * 1.12], [14.0, XS * 1.12], [16.4, 0], [17, 0]], LOOP = 17, PUFF = [[1.0, 1.7, .95], [6.0, 1.7, 1.05], [11.9, 1.6, .85]]; let hx = 0, hy = 0, puff = 0, pq = .5, u = 0, man = 0, tm = 0; const BASE = GR.map(i => [(i % NN) / (NN - 1) - .5, .5 - Math.floor(i / NN) / (NN - 1)]);
+    const XS = .50, XR = nar ? .50 : .56, POS = [[0, 0], [3.4, 0], [5.6, -XS], [8.0, -XS], [11.2, XR], [14.0, XR], [16.4, 0], [17, 0]], LOOP = 17, PUFF = [[1.0, 1.7, .95], [6.0, 1.7, 1.05], [11.9, 1.6, .85]]; let hx = 0, hy = 0, puff = 0, pq = .5, u = 0, man = 0, tm = 0; const BASE = GR.map(i => [(i % NN) / (NN - 1) - .5, .5 - Math.floor(i / NN) / (NN - 1)]);
     const drive = (dt) => { hx = track(POS, u, ease.inOutSine); hy = -.035; puff = 0; pq = .5; for (const [a, d, f] of PUFF) if (u > a && u < a + d){ pq = (u - a) / d; puff = f * Math.pow(Math.sin(pq * PI), .7); } if (man > 0){ man -= dt; pq = 1 - man / 1.4; puff = Math.max(puff, Math.min(1, man * 2)); }
       GR.forEach((i, k) => { cl.p[i * 3] = hx + BASE[k][0] * .97; cl.p[i * 3 + 1] = hy + BASE[k][1]; cl.p[i * 3 + 2] = .012 * Math.sin(k * .9); cl.p[i * 3 + 1] += (BASE[k][0] + .56) * .035; }); const pf = puff; let ac = 2; const h = dt / ac; for (let s = 0; s < ac; s++) cl.step(h, { g:5.5, tg:.012, ad:15, it:5, damp:.992, air:(x, y, z, o) => { const n = tm * 2.2, r = x - hx; const e = Math.exp(-((r + .12) * (r + .12) + (y + .55 - .95 * pq) * (y + .55 - .95 * pq)) * 4.2) * pf * (1 + 1.3 * clamp(.1 - y) * (.4 + Math.abs(r))); o[0] = 0; o[1] = 0; o[2] = 0; if (e > .01){ o[0] = e * .8; o[1] = e * .5 * noise(x * 3 - n, y * 3, n); o[2] = -e * (.9 + 2.2 * noise(x * 2.6 - n * 1.3, y * 3.4 + n * 1.6, n * 1.2)); } o[2] += .16 * noise(x * 1.8 + 3, y * 1.8, n * .3); } }); };
     u = LOOP - 1.4; for (let i = 0; i < 84; i++){ u += 1 / 60; drive(1 / 60); } u = 0;
     S.box.style.cursor = 'pointer'; S.box.addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) man = 1.4; });
     S.sim = (dt) => { tm += dt; u = mod(u + dt, LOOP); drive(dt); };
-    S.frame = () => { cl.push(); tw.position.set(hx - .56, hy + .485, 0); const r = (hx - EX) / .5; say(puff > .25 ? '息をかけると、ふるえて光る' : r < -.4 * (nar ? .6 : 1) ? '後ろが暗い時は、金色' : r > .4 * (nar ? .6 : 1) ? '後ろが明るいと、青緑に透ける' : '1枚の箔が、半分は金色、半分は青緑'); };
+    S.frame = () => { cl.push(); if (nar){ const s = hx * .3 / cam.position.z; cu.uZ.value.x = s; cam.filmOffset = s * cam.getFilmWidth(); cam.updateProjectionMatrix(); }      // せまい画面では、箔のほうへ画面をずらす
+      tw.position.set(hx - .56, hy + .485, 0); const r = (hx - EX) / .5; say(puff > .25 ? '息をかけると、ふるえて光る' : r < -.4 * (nar ? .9 : 1) ? '後ろが暗い時は、金色' : r > .4 * (nar ? .9 : 1) ? '後ろが明るいと、青緑に透ける' : '1枚の箔が、半分は金色、半分は青緑'); };
   }, { cam:[0, 0, 3.6], target:[0, .02, 0], fov:21.5, fit:1.3, still:.4, sun:false, orbit:false, cls:'mx-d-material-gold', bg:'#2a1610', label:'竹のはしでつまんだ金箔が、暗い壁の前では金色に、明るい障子の前では青緑に透けて見える' }),
   recipe:[['箔', '1辺1の四角。27×27の点を、縦・横・ななめの長さで保つ布の計算。重さはふつうの布の半分ほど、風を受ける力は強く'], ['はね返る色', '金色（赤1.06・緑.64・青.17）。散らばりは .13 で、小さな面の1つずつが鏡に近い'], ['透ける色', '奥の明るさ × exp(−赤3.3・緑1.18・青1.30 × 厚さ)。折り目は厚さが増えるので、短く角ばった暗い線になる'], ['しわ', 'ゆるく曲がった折り目を、向きと間かくを変えて6種類重ね、所々で消す。その上に、角で折れた短い線をまばらに置く。面の境は少し丸め、もっと細かいちりめんじわを足す'], ['映りこみ', '部屋の明るい所と暗い所を、帯のようにはっきり分ける。しわの面の1つずつがちがう所を映すので、1枚の中に白っぽい金と濃いこげ茶がならぶ'], ['背景', '左は暗い土壁 #2f1d18、右は明るい障子 #f0ece4 と桟 #7d5333。境目が画面のほぼまん中'], ['動き', '1周17秒。0〜3.4秒 境目で止まる、5.6秒 暗い側、11.2秒 明るい側、16.4秒 境目に戻る。息は1.0・6.0・11.9秒に約1.7秒ずつ、下から上へ走る'], ['レンズ', '画角21.5度、正面。箔は画面の高さの約7割']],
   reduce:'箔が境目にあり、半分が金色、半分が青緑に見える1枚で止めます。',
@@ -275,7 +276,7 @@ items.push({ name:'金箔：息でふるえ、光に透かすと青緑になる'
 ・厚さは、箔のむら（細かいノイズ）と折り目で変える。折り目は短く角ばった不ぞろいの暗い線にする（曲がった長い線は、葉の筋に見えるので使わない）。
 ・しわ：丸い模様にしない。ゆるく曲がった折り目を6つの向きで重ね、間かくを不ぞろいにして、所々で消す。その上に、角で折れた短い線をまばらに置く。面の境は少し丸め、面の中にも細かいしわを足す（平らな三角の面にしない）。ふちはわずかに波打つ。
 ・動き：箔は27×27の点の布として計算する。とても軽く、風を強く受ける。1周17秒で、境目 → 暗い側（5.6秒）→ 明るい側（11.2秒）→ 境目。動く時、下のふちが少し遅れてついてくる。止まるたびに約1.7秒の息をかけ、波を下から上へ走らせる。下の角ほど大きくめくれる。画面を押した時も息をかける。
-・スマホでは箔が画面の幅の約8割。左右に動く幅を小さくする。文字は暗い下じきの上に置く。動きを減らす設定では、金色と青緑が半分ずつの1枚で止める。`,
+・スマホでは箔が画面の幅の約6割。箔が左右へ動く時は、画面も箔のほうへ少しずらし、端が切れないようにする。文字は暗い下じきの上に置く。動きを減らす設定では、金色と青緑が半分ずつの1枚で止める。`,
   code:`// 金箔の色（フラグメントシェーダー）：はね返る光 ＋ 透ける光
 float facing = max(dot(-view, normal), .15);
 float thick  = (.80 + .75 * mottled + 1.1 * creaseLine) / facing;   // ななめに見るほど、厚く通る
