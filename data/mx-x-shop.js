@@ -579,6 +579,305 @@ function koma(t){
 }
 </script>`,
 });
+
+/* ---------- 花の店 ひと巻き ---------- 花束を真上から見る。まん中が束、まわりが花、束をとりまく輪が予算。四すみに、理由・予算・受け取り・申しこみ */
+const FL = [   // 名前, 値段, 色の段階で箱をぬる色。上から時計回り
+  ['ラナンキュラス', 350, '#f2937c'], ['ガーベラ', 300, '#f0647a'], ['バラ', 450, '#a01650'], ['カーネーション', 250, '#f3a3b8'],
+  ['トルコキキョウ', 400, '#f4e6c8'], ['アジサイ', 700, '#ab8fc6'], ['かすみ草', 200, '#cdb9ae'], ['ユーカリ', 200, '#7fa08a'],
+];
+const WHY = [   // 理由, おすすめの花, はじめの束
+  ['ありがとう', [2, 3, 6], [2, 3, 6, 3, 2, 6]], ['おめでとう', [1, 0, 7], [1, 0, 1, 7, 0, 1]],
+  ['おつかれさま', [4, 5, 7], [5, 4, 7, 4, 7]], ['ごめんなさい', [4, 6, 3], [4, 6, 3, 6, 4, 6]],
+];
+const HYEN = [2000, 3000, 5000], HDAY = [7, 8, 9, 10], hyen = (n) => n.toLocaleString('ja-JP') + '円', hdow = (d) => '日月火水木金土'[new Date(2027, 4, d).getDay()];
+
+/* 真上から見た花。半径30くらいの大きさで描く */
+const flower = (i) => {
+  const r = rng(40 + i * 9), f = (n) => n.toFixed(1), out = [];
+  const petal = (a, d, rx, ry, c, o = '') => out.push(`<ellipse cx="${f(d)}" rx="${f(rx)}" ry="${f(ry)}" fill="${c}" transform="rotate(${f(a)})"${o}/>`);
+  const ring = (n, d, rx, ry, C, a0 = 0) => { for (let k = 0; k < n; k++) petal(a0 + k * 360 / n + (r() - .5) * 8, d, rx, ry, C[k % C.length]); };
+  const dot = (x, y, s, c) => out.push(`<circle cx="${f(x)}" cy="${f(y)}" r="${f(s)}" fill="${c}"/>`);
+  const frill = (R, n, dep, c, a0) => { let d = ''; for (let k = 0; k <= n * 2; k++){ const a = a0 + k * PI / n, q = k % 2 ? R * (1 - dep) : R * (.93 + r() * .12); d += (k ? 'L' : 'M') + f(cos(a) * q) + ' ' + f(sin(a) * q); } out.push(`<path d="${d}Z" fill="${c}" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/>`); };
+  if (i === 0){ dot(0, 0, 28, '#d9705c'); ring(9, 19, 11, 11.5, ['#f7a78f', '#f29079'], 0); ring(8, 14.5, 9.5, 10.5, ['#e97d68', '#f39a84'], 20); ring(7, 10, 8, 8.5, ['#f7a78f', '#e97d68'], 8); ring(6, 6, 6, 6.5, ['#dc6d5a', '#ee8a74'], 30); dot(0, 0, 5, '#8fa05a'); dot(0, 0, 2.4, '#5f7440'); }
+  if (i === 1){ ring(17, 20, 11, 4.4, ['#e4506b', '#ea5b74'], 10); ring(17, 18, 11, 3.8, ['#f7798c', '#f0647a'], 0); ring(12, 9.5, 4.5, 2.2, ['#ffc1b8'], 6); dot(0, 0, 7.5, '#5a1232'); for (let k = 0; k < 9; k++) dot(cos(k * .698) * 5.2, sin(k * .698) * 5.2, 1.1, '#f4bb55'); }
+  if (i === 2){ ring(5, 15, 14.5, 16, ['#8a1145', '#a01650', '#93134a'], 12); ring(5, 10.5, 11.5, 13, ['#b5245f', '#a01650'], 48); ring(4, 6.5, 8.5, 10, ['#8a1145', '#c23a72'], 20); ring(3, 3.5, 5.5, 6.5, ['#a01650', '#77103c'], 70); out.push('<path d="M-1 3q-5 -1 -4 -5q2 -5 7 -3q5 3 2 8q-4 5 -10 2" fill="none" stroke="#5f0a30" stroke-width="1.7" stroke-linecap="round"/>'); }
+  if (i === 3){ frill(29, 21, .13, '#ee8ba5', 0); frill(24, 17, .17, '#f7b3c5', .3); frill(19, 15, .2, '#ea7f9c', .1); frill(13.5, 11, .24, '#f7b3c5', .5); frill(8, 8, .3, '#e2708f', .2); }
+  if (i === 4){ ring(5, 15.5, 15.5, 16, ['#dcc0e0', '#e7d2ea'], 0); ring(5, 10.5, 11, 12, ['#fffaf0', '#f6ead0'], 36); ring(4, 6, 7.5, 8, ['#f3e2bd', '#fbf1dc'], 10); dot(0, 0, 5.5, '#a9b765'); dot(0, 0, 3, '#f1cf57'); }
+  if (i === 5){ dot(0, 0, 33, '#8d72ad'); for (let k = 0; k < 24; k++){ const a = k * 2.39996, d = 6.9 * Math.sqrt(k), x = cos(a) * d, y = sin(a) * d, c = ['#b79fd0', '#a487c2', '#c9b5dc', '#9b84c4'][k % 4], t = r() * 90; out.push(`<g transform="translate(${f(x)} ${f(y)}) rotate(${f(t)})">${[0, 90, 180, 270].map((q) => `<ellipse cx="4.2" rx="4.1" ry="3.5" fill="${c}" transform="rotate(${q})"/>`).join('')}<circle r="1.3" fill="#fff"/></g>`); } }
+  if (i === 6){ for (let k = 0; k < 15; k++){ const a = k * 2.39996, d = 7.2 * Math.sqrt(k + .3), x = cos(a) * d, y = sin(a) * d; out.unshift(`<path d="M0 0L${f(x)} ${f(y)}" stroke="#7fa08a" stroke-width="1.2"/>`); for (let q = 0; q < 5; q++) dot(x + cos(q * 1.257 + k) * 2.6, y + sin(q * 1.257 + k) * 2.6, 2.3, q % 2 ? '#fff' : '#fdf1f0'); dot(x, y, 1.3, '#e7c9c4'); } }
+  if (i === 7){ for (const [n, d, s, C] of [[7, 21, 9.5, ['#7fa08a', '#8fb09a']], [6, 12, 8.5, ['#a3c0ab', '#7fa08a']], [4, 5, 6, ['#c0d6c3', '#a3c0ab']]]) for (let k = 0; k < n; k++){ const a = k * 360 / n + d * 7; petal(a, d, s, s * .86, C[k % 2]); out.push(`<path d="M${f(cos(a * PI / 180) * (d - s * .7))} ${f(sin(a * PI / 180) * (d - s * .7))}L${f(cos(a * PI / 180) * (d + s * .6))} ${f(sin(a * PI / 180) * (d + s * .6))}" stroke="#5f8270" stroke-width="1"/>`); } }
+  return out.join('');
+};
+
+const hanaHTML = `
+  <form novalidate>
+    <section class="q why" data-box>
+      <header><p>花の店</p><b>ひと巻き</b></header>
+      <h3>花で、<span>なんて言う？</span></h3>
+      <fieldset><legend>贈る理由</legend><div>${WHY.map((x, i) => `<label><input type="radio" name="ID-w" value="${i}"><span>${x[0]}</span></label>`).join('')}</div></fieldset>
+    </section>
+    <section class="q yo" data-box>
+      <fieldset><legend>予算</legend><div>${HYEN.map((y) => `<label><input type="radio" name="ID-y" value="${y}"><span>${hyen(y)}</span></label>`).join('')}</div></fieldset>
+      <p>包み紙とカードは、<span>値段のうちです。</span></p>
+    </section>
+    <div class="wa">
+      <i class="dai" aria-hidden="true"></i>
+      <svg class="me" aria-hidden="true"></svg>
+      <div class="ta" data-pic="花束"><svg role="img"></svg></div>
+      <p class="aki"><output></output></p>
+      <div class="ka" role="group" aria-label="花をたす">${FL.map(([n, y], i) => `<button type="button" class="ca c${i}" value="${i}"><output class="os" aria-live="off"></output><span class="fl" data-pic="花"><svg viewBox="-34 -34 68 68" aria-hidden="true">${flower(i)}</svg></span><b>${n}</b><small>${hyen(y)}</small><output class="ko" aria-live="off"></output></button>`).join('')}</div>
+      <p class="no"><small>のこり</small><output></output></p>
+      <div class="so"><button type="button" class="nu">1本ぬく</button><button type="button" class="om">残りは、おまかせ</button></div>
+    </div>
+    <section class="q uk" data-box>
+      <p><label for="ID-d">受け取る日</label><select id="ID-d">${HDAY.map((d) => `<option value="${d}">5月${d}日（${hdow(d)}）${d === 9 ? '母の日' : ''}</option>`).join('')}</select></p>
+      <div class="cd"><output class="kt"></output><p class="yori"><label for="ID-n">カードの名前</label><input type="text" id="ID-n" autocomplete="name" aria-describedby="ID-e2"><i>より</i></p></div>
+      <p class="err" id="ID-e2" hidden>カードの名前が、まだです。</p>
+    </section>
+    <section class="q ta2" data-box>
+      <div class="mae"><p class="uc"><output></output></p><p class="su"><small>合計</small><output></output></p>
+        <p class="err" id="ID-e1" hidden></p>
+        <button type="submit" class="go">この花束をたのむ</button></div>
+      <div class="ato" hidden tabindex="-1"><p class="ok"></p><p class="uti"></p><button type="button" class="back">内容を変える</button></div>
+      <p class="ka2">店は、架空です</p>
+    </section>
+  </form>`;
+
+function hana(S){
+  const { $, $$, w, nar, data } = S, D = (data.why = data.why ?? 0, data.yo = data.yo || 3000, data.st = data.st || [...WHY[0][2]], data.day = data.day || 8, data.name = data.name || '', data);
+  const uid = uids(S), WA = $('.wa'), TA = $('.ta'), sv = TA.firstChild, me = $('.me');
+  /* 寸法：C = 輪の中心、RB = 包み紙、RG = 予算の輪、花の置き場所 */
+  const RB = nar ? min(73, w * .25 - (w < 260 ? 9 : 0)) : 152, RG = nar ? RB + 9 : 170, WW = nar ? w : 640, HH = nar ? 456 : 640, cx = WW / 2, cy = nar ? 224 : 320, U = RB / 154;
+  const pos = FL.map((_, i) => { const a = (-90 + i * 45) * PI / 180; if (!nar) return [cx + cos(a) * 250, cy + sin(a) * 250]; const X = w * .33, x = [0, X, w / 2 - 33, X, 0, -X, 33 - w / 2, -X][i], y = [-160, -160, 0, 168, 168, 168, 0, -160][i]; return [cx + x, cy + y]; });
+  WA.style.height = HH + (nar ? 66 : 0) + 'px'; S.root.style.setProperty('--cy', cy + 'px');
+  $$('.ca').forEach((b, i) => { b.style.left = pos[i][0] + 'px'; b.style.top = pos[i][1] + 'px'; });
+  Object.assign(TA.style, { left:cx - RB + 'px', top:cy - RB + 'px', width:RB * 2 + 'px', height:RB * 2 + 'px' });
+  for (const s of [sv, me]){ s.setAttribute('viewBox', `${-cx} ${-cy} ${WW} ${HH}`); s.setAttribute('width', WW); s.setAttribute('height', HH); }
+  Object.assign(sv.style, { position:'absolute', left:RB - cx + 'px', top:RB - cy + 'px', overflow:'visible' });
+  $('.no').style.top = cy + RG + 'px';
+
+  /* 包み紙：ひだのある丸い紙。うすい2色を、たがいちがいに */
+  { const n = 30, r = rng(3), P = Array.from({ length:n * 2 }, (_, k) => { const a = k * PI / n, q = RB * (k % 2 ? .93 : 1.02 + r() * .035); return [cos(a) * q, sin(a) * q]; }); let a1 = '', a2 = ''; P.forEach((p, k) => { const z = P[(k + 1) % P.length], s = `M0 0L${p.map((v) => v.toFixed(1)).join(' ')}L${z.map((v) => v.toFixed(1)).join(' ')}Z`; if (k % 2) a2 += s; else a1 += s; });
+    sv.innerHTML = `<defs>${FL.map((_, i) => `<g id="${uid}f${i}">${i < 6 ? '<circle r="31" cy="1.5" fill="#4a0a2a" opacity=".2"/>' : ''}${flower(i)}</g>`).join('')}</defs><g class="kami"><path d="${a1}" fill="#fff"/><path d="${a2}" fill="#f1ccd3"/></g><g class="ha"></g><g class="hon"></g><g class="tobu"></g>`; }
+  { let d = ''; for (let k = 0; k < 18; k++){ const a = k * 100 + (k % 2) * 6, l = RB * (.82 + (k % 3) * .06); d += `<path d="M0 0Q${(l * .55).toFixed(1)} ${(-l * .2).toFixed(1)} ${l.toFixed(1)} 0Q${(l * .55).toFixed(1)} ${(l * .2).toFixed(1)} 0 0Z" fill="${k % 2 ? '#7fa08a' : '#5f8270'}" transform="rotate(${a.toFixed(1)})"/>`; } sv.querySelector('.ha').innerHTML = d; }
+  const kami = sv.querySelector('.kami'), HA = sv.querySelector('.ha'), HON = sv.querySelector('.hon'), TOBU = sv.querySelector('.tobu');
+
+  /* 束。n 本めの場所 = 137.5度ずつ回り、中心からの長さは √n。k = 0（置き場所）〜1（束の中） */
+  const GA = 137.508 * PI / 180, L = [], fit = (N) => min(150, 104 + N * 4) / (27 * Math.sqrt(max(1.6, N)) + 27); let g = fit(D.st.length), rot = 0;
+  const spot = (n) => [n * GA + rot - 1.1, 27 * Math.sqrt(n) * g * U];
+  function place(o){
+    const [a1, r1] = spot(o.n), k = o.k, s = 1.0 * g * U;
+    if (k >= 1){ o.el.setAttribute('transform', `translate(${(cos(a1) * r1).toFixed(2)} ${(sin(a1) * r1).toFixed(2)}) rotate(${((o.n * 47 + rot * 57.3) % 360).toFixed(1)}) scale(${s.toFixed(3)})`); o.kuki.setAttribute('d', ''); return; }
+    const [x0, y0] = pos[o.i], a0 = Math.atan2(y0 - cy, x0 - cx), r0 = Math.hypot(x0 - cx, y0 - cy), turn = ((a1 - a0) % (2 * PI) + 2 * PI) % (2 * PI) + (o.far ? 2 * PI : 0);   // 時計回りに、少なくとも半周まわって入る
+    const at = (q) => { const u = clamp(q), a = a0 + turn * u, r = lerp(r0, r1, u * u * (3 - 2 * u)); return [cos(a) * r, sin(a) * r]; }, [x, y] = at(k), z = lerp(nar ? .9 : 1.25, s, k);
+    o.el.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${((o.n * 47 + rot * 57.3) * k + k * turn * 57.3 * (1 - k)).toFixed(1)}) scale(${z.toFixed(3)})`);
+    const len = .3 * Math.sin(PI * clamp(k * 1.050)); let d = ''; for (let j = 0; j <= 10; j++) d += (j ? 'L' : 'M') + at(k - len * j / 10).map((v) => v.toFixed(1)).join(' '); o.kuki.setAttribute('d', len > .01 ? d : '');   // 茎は、通ってきた道にそって後ろへ
+  }
+  const draw = () => { kami.setAttribute('transform', `rotate(${(rot * 57.3).toFixed(2)})`); HA.setAttribute('transform', `rotate(${(rot * 57.3).toFixed(2)}) scale(${lerp(.72, 1, clamp(D.st.length / 7)).toFixed(3)})`); L.forEach(place); };
+  const gs = S.spring({ x:g, hz:1.6, z:.8 }, (v) => { g = v; draw(); }), rs = S.spring({ x:0, hz:1.3, z:.75 }, (v) => { rot = v; draw(); });
+  const NS = 'http://www.w3.org/2000/svg', mk = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  function push(i, delay = 0, still){
+    const o = { i, n:D.st.length, k:still ? 1 : 0, el:mk('use', { href:`#${uid}f${i}` }), kuki:mk('path', { fill:'none', stroke:'#5f8270', 'stroke-width':nar ? 2.5 : 4, 'stroke-linecap':'round' }) }; { const [x0, y0] = pos[i], a = ((o.n * GA - 1.1 - Math.atan2(y0 - cy, x0 - cx)) % (2 * PI) + 2 * PI) % (2 * PI); o.far = a < PI; }
+    D.st.push(i); L.push(o); if (still){ HON.prepend(o.el); return; }
+    TOBU.append(o.kuki, o.el); const T = 1.05; if (delay) o.el.style.visibility = 'hidden';
+    S.tween(T + delay, (q) => { const k = clamp((q * (T + delay) - delay) / T); if (o.gone) return; if (k > 0) o.el.style.visibility = ''; o.k = k >= 1 ? 1 : MX.ease.inOutSine(k); if (o.k >= 1 && o.el.parentNode === TOBU){ HON.prepend(o.el); o.kuki.remove(); } place(o); }, (k) => k);
+  }
+  function pull(anim = true){
+    const o = L.pop(); if (!o) return; D.st.pop(); o.gone = true; const end = () => { o.el.remove(); o.kuki.remove(); }; if (!anim) return end();
+    TOBU.append(o.kuki, o.el); S.tween(.7, (q) => { o.k = min(.999, 1 - q); place(o); o.el.style.opacity = clamp((1 - q) * 5); if (q >= 1) end(); }, (k) => k);
+  }
+  const settle = () => { gs.to(fit(D.st.length)); rs.to(D.st.length * .35); };
+  function reset(list, anim){ while (L.length) pull(false); list.forEach((i, k) => push(i, anim ? k * .09 : 0, !anim)); settle(); paint(); }
+
+  /* 予算の輪：1周（下の切れ目をのぞく）＝予算。花1本が、値段の分の長さの帯になる */
+  const A0 = PI / 2 + (nar ? .62 : .46), A1 = 2 * PI + PI / 2 - (nar ? .62 : .46), arc = (a, b, R) => `M${(cos(a) * R).toFixed(2)} ${(sin(a) * R).toFixed(2)}A${R} ${R} 0 ${b - a > PI ? 1 : 0} 1 ${(cos(b) * R).toFixed(2)} ${(sin(b) * R).toFixed(2)}`;
+  function gauge(){ let s = 0, h = `<path class="mz" d="${arc(A0, A1, RG)}"/>`; for (const i of D.st){ const p = FL[i][1], a = lerp(A0, A1, min(1, s / D.yo)), b = lerp(A0, A1, min(1, (s + p) / D.yo)); s += p; if (b - a > .001) h += `<path class="ob" d="${arc(a, max(a + .001, b - (nar ? .03 : .018)), RG)}" stroke="${FL[i][2]}"/>`; } me.innerHTML = h; }
+
+  const e1 = $('.ta2 .err'), e2 = $('.uk .err'), nm = $('.yori input'), mae = $('.mae'), ato = $('.ato'), sum = () => D.st.reduce((a, i) => a + FL[i][1], 0), rest = () => D.yo - sum();
+  const count = () => WHY[D.why][1].concat(FL.map((_, i) => i)).filter((i, k, A) => A.indexOf(i) === k).map((i) => [i, D.st.filter((x) => x === i).length]).filter((x) => x[1]), text = () => count().map(([i, n]) => FL[i][0] + n).join('・');
+  const err = (p, inp, on) => { p.hidden = !on; if (inp) inp.setAttribute('aria-invalid', String(on)); };
+  let short = null;
+  function paint(){
+    const s = sum(), left = rest(), N = D.st.length;
+    $$('.why input').forEach((x) => { x.checked = +x.value === D.why; }); $('.kt').textContent = WHY[D.why][0]; $$('.yo input').forEach((x) => { x.checked = +x.value === D.yo; }); $('.uk select').value = D.day;
+    $('.no output').innerHTML = short !== null ? `<b>${hyen(left)}</b><i>${FL[short][0]}には${hyen(FL[short][1] - left)}たりません</i>` : left < 0 ? `<b>${hyen(-left)}</b><i>こえています</i>` : `<b>${hyen(left)}</b>`; $('.no').classList.toggle('over', left < 0);
+    $$('.ca').forEach((b, i) => { const n = D.st.filter((x) => x === i).length, no = FL[i][1] > left; b.querySelector('.os').textContent = WHY[D.why][1].includes(i) ? 'おすすめ' : ''; b.querySelector('.ko').textContent = n ? n + '本' : ''; b.classList.toggle('na', no); if (S.has('done')) b.setAttribute('aria-disabled', String(no)); else b.removeAttribute('aria-disabled'); });
+    $('.nu').disabled = !N; $('.om').disabled = left < 200;
+    $('.uc output').innerHTML = `<span>${N}本</span>` + count().map(([i, n]) => `<span>${FL[i][0]}${n}</span>`).join(''); $('.aki output').textContent = N ? '' : 'まわりの花を押すと、ここに1本ずつ入ります。'; $('.su output').textContent = hyen(s);
+    sv.setAttribute('aria-label', N ? `真上から見た花束。${text()}` : 'まだ何も入っていない包み紙');
+    if (N && left >= 0) err(e1, null, false);
+    mae.hidden = !!D.sent; ato.hidden = !D.sent; $$('fieldset').forEach((x) => { x.disabled = !!D.sent; }); [...$$('.ca'), $('.uk select'), nm].forEach((x) => { x.disabled = !!D.sent; }); if (D.sent) $$('.so button').forEach((x) => { x.disabled = true; });
+    $('.ok').textContent = `5月${D.day}日（${hdow(D.day)}）の3時から、お渡しします。`; $('.uti').innerHTML = `<span>${N}本の花束　${hyen(s)}</span><span>カード「${WHY[D.why][0]}　${esc(D.name.trim()) || '（お名前なし）'}より」</span>`;
+    gauge();
+  }
+  const add = (i) => { if (FL[i][1] > rest()){ short = i; paint(); S.say(`${FL[i][0]}には${hyen(FL[i][1] - rest())}たりません`); return; } short = null; push(i); settle(); paint(); S.say(`${FL[i][0]}を1本。合計${hyen(sum())}、のこり${hyen(rest())}`); };
+  S.on('.ca', 'click', (ev) => add(+ev.currentTarget.value));
+  S.on('.nu', 'click', () => { short = null; const i = D.st[D.st.length - 1]; pull(); settle(); paint(); S.say(`${FL[i][0]}を1本ぬきました。のこり${hyen(rest())}`); });
+  const fill = () => { short = null; const O = WHY[D.why][1]; let k = 0, n = 0, miss = 0; while (miss < 9 && n < 25){ const i = O[[0, 1, 2, 1, 0, 2, 2, 1, 0][k++ % 9]]; if (FL[i][1] <= rest()){ push(i, n++ * .09); miss = 0; } else miss++; } settle(); paint(); };
+  S.on('.om', 'click', () => { fill(); S.say(`おすすめの花でうめました。${D.st.length}本、合計${hyen(sum())}`); });
+  S.on('.why input', 'change', (ev) => { const same = WHY[D.why][2].join() === D.st.join(); D.why = +ev.target.value; short = null; if (same || !D.st.length) reset(WHY[D.why][2], true); else paint(); S.say(`おすすめは、${WHY[D.why][1].map((i) => FL[i][0]).join('、')}`); });
+  S.on('.yo input', 'change', (ev) => { D.yo = +ev.target.value; short = null; paint(); S.say(rest() < 0 ? `予算を${hyen(-rest())}こえています` : `のこり${hyen(rest())}`); });
+  S.on('.uk select', 'change', (ev) => { D.day = +ev.target.value; paint(); });
+  nm.value = D.name; S.on(nm, 'input', () => { D.name = nm.value; if (nm.value.trim()) err(e2, nm, false); });
+  const check = (focus) => { const a = !D.st.length, b = rest() < 0, c = !D.name.trim(); e1.textContent = a ? '花が、まだです。まわりの花を押してください。' : `予算を${hyen(-rest())}こえています。1本ぬくか、予算を上げてください。`; err(e1, null, a || b); err(e2, nm, c); if (focus) (a ? $('.ca') : b ? $('.nu') : c ? nm : document.activeElement).focus(); return !a && !b && !c; };
+  S.on('form', 'submit', (ev) => { ev.preventDefault(); if (!S.has('done')){ VD.toast('たのんだ後の画面は、段階6で足します'); return; } if (!check(true)) return; D.sent = true; short = null; paint(); ato.focus({ preventScroll:true }); ato.scrollIntoView({ block:'center', behavior:MX.still() ? 'auto' : 'smooth' }); });
+  S.on('.back', 'click', () => { D.sent = false; paint(); $('.go').focus({ preventScroll:true }); });
+  S.onStep(() => { err(e1, null, false); err(e2, nm, false); if (D.sent && !S.has('done')) D.sent = false; paint(); });
+  S.check = () => { D.sent = false; D.name = nm.value = ''; reset([], false); check(false); };
+  S.tasu = (i) => { D.sent = false; if (FL[i][1] > rest()) reset(WHY[D.why][2], false); add(i); };
+  S.uzume = () => { D.sent = false; if (rest() < 700) reset(WHY[D.why][2], false); fill(); };
+  S.over = () => { D.sent = false; D.yo = 3000; reset(WHY[D.why][2], false); fill(); D.yo = 2000; paint(); check(false); err(e2, nm, false); };   // 予算いっぱいまで足してから、予算を下げた時
+  S.nuku = () => { if (D.st.length){ pull(); settle(); paint(); } };
+  S.tari = () => { D.sent = false; if (rest() < 0) D.yo = 3000; fill(); add(2); };
+  { const st = D.st; D.st = []; st.forEach((i) => push(i, 0, true)); rot = st.length * .35; rs.set(rot); draw(); } paint();
+}
+
+/* 段階ごとの中身の表 */
+const hname = (L) => L.map((i) => FL[i][0]).join('・'), hcount = (L) => L.filter((i, k) => L.indexOf(i) === k).map((i) => FL[i][0] + L.filter((x) => x === i).length).join('・');
+const HN = [
+  ['左上の面', '「[[花の店 ひと巻き]]」、見出し「[[花で、なんて言う？]]」、「贈る理由」：ラジオボタン4つ'],
+  ['右上の面', '「予算」：[[2,000円・3,000円・5,000円]]（はじめは3,000円）。「包み紙とカードは、値段のうちです。」'],
+  ['左下の面', '「受け取る日」：選ぶ欄（[[5月7日（金）〜10日（月）]]。9日には「母の日」。はじめは8日）。その下にカード：選んだ理由の言葉、「カードの名前」の欄、「より」'],
+  ['右下の面', '「6本　バラ2　カーネーション2　かすみ草2」、「合計」、ボタン「この花束をたのむ」、「店は、架空です」'],
+  ['まわりの花', '上から時計回りに [[' + FL.map((f) => f[0] + hyen(f[1])).join('・') + ']]。入れた数を「2本」と付ける'],
+  ['理由ごとの、はじめの束', WHY.map((x) => `[[${x[0]}：${hcount(x[2])}]]`)],
+  ['おすすめ', 'はじめの束に入っている3種に「おすすめ」の札。理由を替えると、札とカードの言葉が替わる。束をまだいじっていなければ、束も入れ替わる'],
+  ['束の下', '「のこり 1,200円」（予算−合計）。ボタン「1本ぬく」（最後の1本）と「残りは、おまかせ」（おすすめの3種を、入るだけ足す）'],
+  ['足りない時', 'のこりをこえる花は入れず、のこりの下に「バラには250円たりません」'],
+  ['スマホ', '左上・右上・台・左下・右下の縦1列。花は、束の上に3つ、左右に1つずつ、下に3つ'],
+];
+const HM = [
+  ['見出し', '46px、太さ900（スマホ29px）'],
+  ['合計', '42px、太さ900。のこりは25px（スマホ19px）'],
+  ['予算の3つ', '28px、太さ900（スマホ16px）'],
+  ['カードの言葉', '26px、太さ900'],
+  ['花の名前', '14px（スマホ12px）、太さ700。値段は13px'],
+];
+const HI = [
+  ['左上', 'うすい桃 #f9dcdd'],
+  ['右上と左下', '桃 #f2bcc7'],
+  ['右下・札・枠の線', '深い赤紫 #7d1145。その上の文字と、ボタンは白'],
+  ['まん中の丸い台', 'ほとんど白の桃 #fdf0ee。文字は #4a0a2a'],
+  ['予算の輪', '地は #f2d3d6。帯は花の色：' + FL.map((f) => f[0] + ' ' + f[2]).join('、')],
+];
+const HE = [
+  ['花の形', '[[ラナンキュラス＝うすい花びらが何重にも／ガーベラ＝細い花びら17枚とこい芯／バラ＝うずを巻く／カーネーション＝ふちがぎざぎざ／トルコキキョウ＝広い花びら5枚／アジサイ＝4枚の小花が24こ／かすみ草＝白い小花が15こ／ユーカリ＝丸い葉]]'],
+  ['束の並び', 'n本めは、137.5度ずつ回した向き、中心からの長さは√nに比例。中心の花ほど手前に重なる。本数が増えても、包み紙から出ない大きさに縮める'],
+  ['包み紙', '白と #f1ccd3 のひだが、たがいちがいに30組。直径304px。花との間に、緑の葉を放射状に18枚'],
+];
+const HU = [
+  ['道すじ', '花の置き場所から、時計回りに半周から1周半まわりながら、中心へ寄る。1.05秒'],
+  ['茎', '花の後ろに、通ってきた道にそって曲がった緑の線。入ると消える'],
+  ['束', '1本ごとに約20度（0.35ラジアン）回る。ばねは1秒に1.3回、減衰比0.75'],
+  ['まとめて足す時', '1本0.09秒ずつ、ずらす'],
+  ['ぬく時', '同じ道を0.7秒で戻る'],
+];
+const HS = [
+  ['花が空', '「花が、まだです。まわりの花を押してください。」ボタンの上'],
+  ['予算をこえた', '予算を下げた時など。「予算を300円こえています。1本ぬくか、予算を上げてください。」'],
+  ['名前が空', '「カードの名前が、まだです。」カードの下'],
+  ['知らせの形', '白い地に #a01b1b の枠と字、「！」の丸い印'],
+  ['足せない花', '絵を半分の濃さにして、値段に線を引く'],
+  ['たのんだ後の右下', '「5月8日（土）の3時から、お渡しします。」、本数と値段、カードの言葉と名前、ボタン「内容を変える」。ほかの面は止める'],
+];
+const HNE = '[[花束]]を真上から見た丸を画面のまん中に置き、まわりの[[花]]を1本ずつ足して、目の前で組み上がっていく画面にします。';
+
+IT.hana = XS.item({
+  cls:'mx-x-shop-hana', name:'町の花屋：花を1本ずつ足して、予算の中で花束を組む', en:'Spiral Bouquet Counter',
+  head:['花屋の注文', '贈る理由と予算から、花束を組んで頼む'],
+  tags:['注文', '花束', '桃色', '丸ゴシック'],
+  desc:'花屋で、贈る花束を頼む画面です。まん中に、真上から見た花束があります。理由を選ぶと、おすすめの花ではじめの束ができます。まわりの花を押すと、1本ずつらせんに回って束に入り、束をとりまく輪が、使った値段の分だけのびます。輪が1周すると、予算いっぱいです。残りは店におまかせでうめることも、最後の1本をぬくこともできます。',
+  kata:['[[できあがっていく物]]を真上から見た形で、画面のまん中に大きく置く。[[選ぶ部品]]は、そのまわりを囲むように並べる。', '四すみの面に、[[理由・予算・日・申しこみ]]を1つずつ置く。まん中の丸が、4つの面すべてに重なる。', '部品を押すと、置き場所からまん中へ[[回りながら]]入り、できあがりが1つ分だけ変わる。', '[[使える上限]]は、まん中を囲む輪で見せる。1つ足すごとに、その値段の分だけ輪がのびる。'],
+  html:hanaHTML, build:hana,
+  steps:[
+    { id:'frame', now:'まん中に束、まわりに花、四すみに4つの用事。', facts:HN,
+      ask:HNE + '画面を縦横に4つの面に分け、四すみの用事を1つずつにします。左上が[[理由]]、右上が[[予算]]、左下が受け取り、右下が合計と申しこみ。その4つのまん中に、大きな丸い台を重ねます。台の上は、中心に束、束を囲む輪が予算、いちばん外に[[8種の花]]を円周の上に等しく並べます。まず骨組みだけを、灰色の線と14pxの文字で作ってください。足し算と輪は、もう動かします。',
+      mine:'花束＝できあがっていく物。花＝足していく部品。輪＝使える上限。四すみ＝用事4つ。',
+      uses:[['motion-math/ui', '円周上の点', '8種の花の置き場所を、45度ずつの角度から計算しました。', '.c1'],
+        ['ui-components/input', 'チェックボックス／ラジオボタン', '理由も予算も、選べるのは1つだけなので○に。', '.why fieldset']] },
+    { id:'type', now:'丸みのある太い字に。問いかけと、値段が大きい。', facts:HM,
+      ask:'[[花屋]]の人に話しかけられたように感じる文字にします。書体は、角の丸い Zen Maru Gothic だけ。[[問いかけの見出し]]をいちばん大きく、太さ900で1行に置きます。次に大きいのは合計です。花の名前と値段は小さくてもよいので、必ず花の絵のすぐ下に置いてください。かわいくしすぎないよう、文字に色やふちどりは付けません。',
+      mine:'丸い太字＝やさしく話す店。問いかけ＝選ぶ前に、お客さんに思い出してほしい事。',
+      uses:[['color-typography/jpfont', 'Zen Maru Gothic', '見出しから値段まで、この1書体。太さ500・700・900だけで差を付けました。', 'h3']] },
+    { id:'color', now:'桃から赤紫まで、同じ仲間の色。濃い面は、たのむ所だけ。', facts:HI,
+      ask:'[[花]]の色がいちばんきれいに見える画面にします。4つの面は、[[桃色から赤紫]]までの類似色（となりどうしの色）だけでそろえ、左上から右下へ濃くしていきます。いちばん濃い[[赤紫]]の広い面は、申しこむ右下だけ。まん中の台は、ほとんど白にして、花の色とけんかさせないでください。予算の輪は、入れた花の色の帯をつないで見せます。',
+      mine:'面の色＝主役の物に近い色。いちばん濃い面＝最後に押してほしい所。',
+      uses:[['color-typography/theory', '類似色', '面も札も枠も、桃から赤紫まで。ほかの色は、花だけが持っています。', '.ta2']] },
+    { id:'art', now:'花が、1つずつちがう形に。束は、137.5度ずつ回して並べた。', facts:HE,
+      ask:'[[花]]は、真上から見た形で、名前を読まなくても見分けられるようにします。SVG の平らな色の面で、花びらの数・形・重なりを1種ずつ変えてください。束の中は、ひまわりの種と同じ並べ方にします。1本ごとに137.5度ずつ回して外へ広げると、何本でも、すき間なく丸くまとまります。束の下には緑の葉と、ひだのある丸い[[包み紙]]を敷き、紙から花がはみ出さないようにします。',
+      mine:'花＝部品を、上から見た形。並べ方137.5度は、丸くまとめたい物なら何にでも使える。表の「花の形」は、部品8つの見分け方、に書きかえる。',
+      uses:[['motion-creatures/plant', 'ひまわりの輪と137.5度', '種の並び方を、束の花の置き場所に使いました。何本足しても、丸いままです。', '.ta']] },
+    { id:'move', now:'押した花だけが、茎を引いて、らせんに束へ入る。', facts:HU, at:'.c1 .fl', show:(S) => S.tasu(1),
+      ask:'[[花]]を押すと、その1本が、置き場所かららせんを描いて束に入る画面にします。花屋が、茎をななめに回し入れながら束ねる手つきです。まっすぐ飛ばさず、弧（アーク）を描かせ、後ろに曲がった茎を引かせてください。入るのに合わせて、束も少しだけ同じ向きに回り、予算の輪が1本分のびます。押し続けても待たせず、次の1本をすぐ動かします。ほかの花と面は動かしません。',
+      mine:'らせん＝その仕事の、本物の手つき。混ぜる・積む・巻くなど、作り方の動きに替える。表の「道すじ」も、その手つきに書きかえる。',
+      tries:[['もう一度動かす', (S) => S.tasu(1)], ['1本ぬく', (S) => S.nuku(), '.ta'], ['残りは、おまかせ', (S) => S.uzume(), '.ta']],
+      uses:[['motion/tune', 'アーク（弧を描く動き）', 'まっすぐでなく、束のまわりを回って入ります。手で束ねているように見えます。', '.ta']] },
+    { id:'done', now:'足せない花の見分け、こえた時と空の時の知らせ、たのんだ後の画面を足した。', facts:HS, open:(S) => S.check(),
+      ask:'予算の中で迷わず組めて、最後にいつ受け取れるかが分かる画面にします。[[足せない花]]は、押す前に見た目で分かるようにし、押された時は、いくら足りないかを答えます。束が空の時は、紙の上に何をすればよいかを書きます。花か名前が空、または予算をこえたまま頼まれたら、足りない所のそばに、直し方を文と印で出し、そこへ移します。花が増えたことと残りの金額は、読み上げでも伝えてください。頼めたら、[[右下の面]]の中だけを替えます。',
+      mine:'足せない花＝上限をこえる部品。受け取る日＝申しこんだ後に、いちばん知りたい事。',
+      changes:[['足せない花', '.ca.na .fl', 'うすい絵と、値段の線', (S) => S.tari()], ['こえた時', '.ta2 .err', '直し方を2つ書く', (S) => S.over()], ['空の束', '.aki', '次にする事を、紙の上に', (S) => S.check()]],
+      tries:[['空のまま押してみる', (S) => S.check(), '.ta2 .err'], ['予算を下げてみる', (S) => S.over(), '.ta2 .err']],
+      uses:[['ux-writing/states', '空の状態（エンプティステート）', '束が空の時、白い紙の上に、次にする事を1文で書きました。', '.aki'],
+        ['accessibility/aria', '画面の変化を知らせる（ライブリージョン）', '1本足すごとに、花の名前・合計・のこりを読み上げに伝えます。', '.no']] },
+  ],
+  fixes:[
+    ['花の写真のカードが3列に並び、「カートに入れる」ボタンが付いた、通販のページになった。', 'カードと一覧をやめてください。[[真上から見た花束]]をまん中に1つだけ大きく置き、[[花]]はそのまわりを輪になって囲みます。花そのものがボタンです。押すと、その花がまん中の束に入ります。'],
+    ['花を足すと、束の上にぽんと重なるだけで、かたよったり、紙からはみ出したりする。', '[[花]]の置き場所を、計算で決めてください。n本めの向きは n × 137.5度、中心からの長さは √n に比例させます。本数に合わせて全体を縮め、いちばん外の花も[[包み紙]]の内側におさめます。'],
+  ],
+  recipe:[['n本めの向き', 'n × 137.5度'], ['中心からの長さ', '√n に比例'], ['1本が入る時間', '1.05秒。半周から1周半'], ['束が回る角度', '1本ごとに約20度。ばねは1秒に1.3回・減衰比0.75'], ['予算の輪', '1周＝予算。帯の長さ＝花の値段'], ['色', '桃 #f9dcdd・#f2bcc7、赤紫 #7d1145、台 #fdf0ee'], ['書体', 'Zen Maru Gothic の500・700・900']],
+  reduce:'花は飛ばずに、押すとすぐ束の中に現れます。輪・合計・のこり・知らせは、同じように変わります。',
+  prompt:`${HNE}[[町の花屋「花の店 ひと巻き」（架空）]]の注文の画面です。HTML・CSS・JavaScript だけの1ページで、外部の画像は使いません。
+・組み方：画面を縦横に4つの面に分け、左上に[[理由]]、右上に[[予算]]、左下に受け取り、右下に合計と申しこみ。そのまん中に、4つの面すべてに重なる大きな丸い台を置く。台の上は、中心に束、束を囲む輪が予算、いちばん外に[[8種の花]]。
+・束の並び：1本ごとに137.5度ずつ回して、外へ広げる。紙からはみ出させない。
+・動き：押した花だけが、曲がった茎を引いて、らせんに束へ入る。束も少し同じ向きに回り、輪が1本分のびる。
+・色：面は桃から赤紫までの類似色だけ。いちばん濃い広い面は、申しこむ右下だけ。
+・終わり方：花か名前が空、または予算をこえていたら、そのそばに直し方を出し、そこへ移す。頼めたら、右下の面の中だけを替える。
+・入れない物：写真、商品カードの列、紫のグラデーション。
+【中身】
+${XS.list(HN)}
+【文字】丸ゴシック体（Zen Maru Gothic）だけ
+${XS.list(HM)}
+【色】
+${XS.list(HI)}
+【絵】SVG で描く
+${XS.list(HE)}
+【動き】
+${XS.list(HU)}
+【状態】
+${XS.list(HS)}`,
+  code:`<!-- このまま .html として保存すると動く。押すたびに、1本がらせんに回って束に入る -->
+<svg id="e" viewBox="-200 -200 400 400" width="400" style="background:#fdf0ee"><circle r="120" fill="#f1ccd3"/><g id="taba"></g></svg>
+<button id="tasu">1本たす</button>
+<script>
+const NS = 'http://www.w3.org/2000/svg', KAKUDO = 137.5 * Math.PI / 180, IRO = ['#a01650', '#f3a3b8', '#ffffff'];
+const L = [];   // 花の並び。k = 0（置き場所）〜 1（束の中）
+function hana(iro){   // 真上から見た花。花びら5枚
+  const g = document.createElementNS(NS, 'g');
+  g.innerHTML = [0, 72, 144, 216, 288].map((a) => '<ellipse cx="11" rx="12" ry="10" fill="' + iro + '" stroke="#7d1145" transform="rotate(' + a + ')"/>').join('') + '<circle r="5" fill="#7d1145"/>';
+  return g;
+}
+function oku(){
+  const s = Math.min(1, 88 / (20 * Math.sqrt(L.length) + 8));   // 本数が増えたら縮めて、紙の内側におさめる
+  L.forEach((o, n) => {
+    const a1 = n * KAKUDO, r1 = 20 * Math.sqrt(n) * s, u = o.k * o.k * (3 - 2 * o.k);
+    const mawaru = ((a1 + Math.PI / 2) % (2 * Math.PI)) + Math.PI;   // 真上（-90度）から、半周〜1周半まわる
+    const a = a1 - mawaru * (1 - u), r = 170 + (r1 - 170) * u;
+    o.el.setAttribute('transform', 'translate(' + Math.cos(a) * r + ' ' + Math.sin(a) * r + ') scale(' + (1.2 + (s - 1.2) * u) + ')');
+  });
+}
+let ugoku = false, mae = 0;
+tasu.onclick = () => {
+  const o = { k:matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0, el:hana(IRO[L.length % 3]) };
+  L.push(o); taba.prepend(o.el);   // 後から入れた花ほど、下に重なる
+  if (!ugoku){ ugoku = true; mae = performance.now(); requestAnimationFrame(koma); }
+};
+function koma(t){
+  const dt = Math.min(.03, Math.max(0, t - mae) / 1000); mae = t;
+  L.forEach((o) => { o.k = Math.min(1, o.k + dt / 1.05); });
+  oku(); ugoku = L.some((o) => o.k < 1); if (ugoku) requestAnimationFrame(koma);
+}
+</script>`,
+});
 /* ---- ここまで：宿・花屋・貸し自転車 ---- */
 
 const pick = (...k) => k.filter((x) => IT[x]).map((x) => IT[x]);

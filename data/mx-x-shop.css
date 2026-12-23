@@ -453,4 +453,153 @@
   .mx-x-shop-yado.has-type .fd{ font-size:26px; height:116px; }
   .mx-x-shop-yado.has-type .ok{ font-size:17px; }
 }
+
+/* ========== 花の店 ひと巻き ========== 四すみの4つの面のまん中に、丸い台を重ねる。輪の中の位置は JS が計算する */
+/* 1 骨組み */
+.mx-x-shop-hana form{ position:relative; display:grid; grid-template:"why yo" 480px "uk ta" 480px / minmax(0, 1fr) minmax(0, 1fr); }
+.mx-x-shop-hana .q{ padding:28px 34px; display:grid; align-content:start; justify-items:start; }
+.mx-x-shop-hana .why{ grid-area:why; } .mx-x-shop-hana .yo{ grid-area:yo; justify-items:end; } .mx-x-shop-hana .uk{ grid-area:uk; align-content:end; } .mx-x-shop-hana .ta2{ grid-area:ta; align-content:end; justify-items:end; }
+.mx-x-shop-hana header :is(p, b){ display:inline; margin-right:8px; }
+.mx-x-shop-hana .wa{ position:absolute; left:50%; top:160px; width:640px; margin-left:-320px; pointer-events:none; }
+.mx-x-shop-hana .wa > *{ position:absolute; }
+.mx-x-shop-hana .dai{ inset:0; border-radius:50%; background:#fff; border:1px solid #a9a9a9; }
+.mx-x-shop-hana .ta{ z-index:2; border-radius:50%; }
+.mx-x-shop-hana .wa .ka{ inset:0; }
+.mx-x-shop-hana .ca{ position:absolute; z-index:1; width:124px; margin:-62px 0 0 -62px; min-height:124px; padding:0; border:0; background:none; color:inherit; display:grid; justify-items:center; align-content:center; line-height:1.35; cursor:pointer; pointer-events:auto; }
+.mx-x-shop-hana .ca:is(.c2, .c6){ width:104px; margin-left:-52px; }
+.mx-x-shop-hana .fl{ display:block; width:84px; height:84px; border-radius:50%; }
+.mx-x-shop-hana .fl svg{ display:block; width:100%; height:100%; overflow:visible; }
+.mx-x-shop-hana:not(.has-art) .fl[data-pic]::after{ right:50%; bottom:-2px; transform:translateX(50%); padding:0 4px; font-size:11px; }
+.mx-x-shop-hana .os{ position:absolute; z-index:1; top:-6px; left:50%; transform:translateX(-50%); white-space:nowrap; }
+.mx-x-shop-hana .ko{ position:absolute; z-index:1; right:4px; top:58px; }
+.mx-x-shop-hana .wa .no{ z-index:3; left:0; right:0; display:grid; justify-items:center; transform:translateY(-50%); text-align:center; }
+.mx-x-shop-hana .no output :is(b, i){ display:block; }
+.mx-x-shop-hana .wa .so{ left:calc(50% + 50cqw - 192px); top:468px; display:grid; gap:8px; pointer-events:auto; width:158px; }
+.mx-x-shop-hana .so button{ min-height:46px; padding:0 6px; cursor:pointer; }
+.mx-x-shop-hana .why fieldset > div{ display:grid; gap:6px; }
+.mx-x-shop-hana .q label{ cursor:pointer; }
+.mx-x-shop-hana .q fieldset label{ display:flex; align-items:center; gap:8px; min-height:46px; }
+.mx-x-shop-hana .q fieldset input{ width:18px; height:18px; margin:0; }
+.mx-x-shop-hana .yo label{ flex-direction:row-reverse; }
+.mx-x-shop-hana .yo legend{ margin-left:auto; }
+.mx-x-shop-hana .yo p{ text-align:right; margin-top:10px; }
+.mx-x-shop-hana .yo p span{ display:block; }
+.mx-x-shop-hana .uk label{ display:block; }
+.mx-x-shop-hana .uk select{ width:252px; height:48px; padding:0 8px; }
+.mx-x-shop-hana .cd{ width:252px; margin-top:12px; padding:12px 14px; }
+.mx-x-shop-hana .yori{ display:grid; grid-template-columns:minmax(0, 1fr) auto; align-items:center; gap:0 8px; }
+.mx-x-shop-hana .yori label{ grid-column:1 / -1; margin-bottom:5px; }
+.mx-x-shop-hana .yori input{ width:100%; height:46px; padding:0 6px; }
+.mx-x-shop-hana .ta2 > *{ width:252px; }
+.mx-x-shop-hana .go{ width:100%; min-height:58px; margin-top:8px; cursor:pointer; }
+.mx-x-shop-hana .uc span{ display:inline-block; margin-right:10px; }
+.mx-x-shop-hana .su{ display:flex; align-items:baseline; justify-content:space-between; }
+.mx-x-shop-hana .uti{ display:grid; margin:8px 0 12px; }
+.mx-x-shop-hana .back{ min-height:46px; padding:0 16px; cursor:pointer; }
+.mx-x-shop-hana .mz{ fill:none; stroke:#ddd; stroke-width:15; } .mx-x-shop-hana .ob{ fill:none; stroke-width:15; }
+
+/* 2 文字 */
+.mx-x-shop-hana.has-type{ font:500 14px/1.6 "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Noto Sans JP", sans-serif; }
+.mx-x-shop-hana.has-type h3{ font-size:46px; font-weight:900; line-height:1.25; letter-spacing:-.02em; margin:12px 0 14px; white-space:nowrap; }
+.mx-x-shop-hana.has-type header{ font-size:15px; } .mx-x-shop-hana.has-type header b{ font-size:22px; font-weight:900; }
+.mx-x-shop-hana.has-type :is(legend, .uk label){ font-size:14px; font-weight:700; }
+.mx-x-shop-hana.has-type .kt{ display:block; font-size:26px; font-weight:900; line-height:1.3; margin-bottom:4px; }
+.mx-x-shop-hana.has-type .uk .yori label{ font-size:12px; }
+.mx-x-shop-hana.has-type .why label{ font-size:19px; font-weight:700; }
+.mx-x-shop-hana.has-type .yo label{ font-size:28px; font-weight:900; letter-spacing:-.01em; }
+.mx-x-shop-hana.has-type .ca b{ font-size:14px; font-weight:700; letter-spacing:-.03em; } .mx-x-shop-hana.has-type .ca small{ font-size:13px; }
+.mx-x-shop-hana.has-type :is(.os, .ko){ font-size:11.5px; font-weight:700; }
+.mx-x-shop-hana.has-type .no small{ font-size:12px; font-weight:700; line-height:1.2; } .mx-x-shop-hana.has-type .no b{ font-size:25px; font-weight:900; line-height:1.1; } .mx-x-shop-hana.has-type .no i{ font-size:12px; font-style:normal; font-weight:700; }
+.mx-x-shop-hana.has-type .so button{ font-size:14px; font-weight:700; }
+.mx-x-shop-hana.has-type :is(.uk select, .yori input){ font-size:17px; font-weight:700; } .mx-x-shop-hana.has-type .yori i{ font-style:normal; font-weight:700; }
+.mx-x-shop-hana.has-type .su output{ font-size:42px; font-weight:900; line-height:1.2; letter-spacing:-.02em; }
+.mx-x-shop-hana.has-type .go{ font-size:19px; font-weight:900; }
+.mx-x-shop-hana.has-type .ok{ font-size:22px; font-weight:900; line-height:1.45; }
+.mx-x-shop-hana.has-type .ka2{ font-size:12px; margin-top:6px; }
+
+/* 3 色 */
+.mx-x-shop-hana.has-color{ --mo:#f9dcdd; --mo2:#fdf0ee; --aka:#7d1145; --sumi:#4a0a2a; background:var(--mo2); color:var(--sumi); }
+.mx-x-shop-hana.has-color .why{ background:var(--mo); } .mx-x-shop-hana.has-color .yo{ background:#f2bcc7; } .mx-x-shop-hana.has-color .uk{ background:#f2bcc7; } .mx-x-shop-hana.has-color .ta2{ background:var(--aka); color:#fff; }
+.mx-x-shop-hana.has-color .dai{ background:var(--mo2); border:0; }
+.mx-x-shop-hana.has-color .ta{ --pic:#fff; }
+.mx-x-shop-hana.has-color .mz{ stroke:#f2d3d6; }
+.mx-x-shop-hana.has-color input{ accent-color:var(--aka); }
+.mx-x-shop-hana.has-color .os:not(:empty){ padding:1px 7px; border-radius:99px; background:var(--aka); color:#fff; }
+.mx-x-shop-hana.has-color .ko:not(:empty){ min-width:30px; padding:1px 6px; border-radius:99px; background:#fff; border:1.5px solid var(--aka); color:var(--aka); text-align:center; }
+.mx-x-shop-hana.has-color .no{ width:max-content; margin:0 auto; padding:0 12px; background:var(--mo2); }
+.mx-x-shop-hana.has-color .q fieldset input{ appearance:none; -webkit-appearance:none; width:22px; height:22px; border:2px solid var(--aka); border-radius:50%; background:#fff; }
+.mx-x-shop-hana.has-color .q fieldset input:checked{ background:radial-gradient(circle, var(--aka) 0 6px, #fff 6.5px); }
+.mx-x-shop-hana.has-color :is(.uk select, .yori input){ border:2px solid var(--aka); border-radius:14px; background:#fff; color:var(--sumi); }
+.mx-x-shop-hana.has-color .cd{ background:#fff; }
+.mx-x-shop-hana.has-color .yori input{ border-width:0 0 2px; border-radius:0; }
+.mx-x-shop-hana.has-color .go{ border:0; border-radius:99px; background:#fff; color:var(--aka); }
+.mx-x-shop-hana.has-color .so button{ border:2px solid var(--aka); border-radius:99px; background:#fff; color:var(--aka); }
+.mx-x-shop-hana.has-color .back{ border:2px solid #fff; border-radius:99px; background:none; color:#fff; }
+/* 6 仕上げ：状態 */
+.mx-x-shop-hana .aki{ z-index:3; left:50%; top:var(--cy); width:180px; transform:translate(-50%, -50%); text-align:center; }
+.mx-x-shop-hana.has-type .aki{ font-size:16px; font-weight:700; }
+.mx-x-shop-hana.has-art .aki output:not(:empty){ display:block; padding:12px; border-radius:22px; background:#fff; }
+.mx-x-shop-hana .err{ position:relative; margin:8px 0; padding:9px 12px 9px 42px; border:2px solid #a01b1b; border-radius:14px; background:#fff; color:#a01b1b; font-weight:700; font-size:13px; line-height:1.55; }
+.mx-x-shop-hana .err::before{ content:"！"; position:absolute; left:11px; top:9px; width:21px; height:21px; display:grid; place-items:center; border-radius:50%; background:#a01b1b; color:#fff; }
+.mx-x-shop-hana .uk .err{ position:absolute; left:296px; bottom:28px; width:172px; margin:0; }
+.mx-x-shop-hana.has-done .yori input[aria-invalid=true]{ border-color:#a01b1b; border-width:0 0 4px; }
+.mx-x-shop-hana.has-done .na .fl{ opacity:.5; }
+.mx-x-shop-hana.has-done .na small{ text-decoration:line-through; }
+.mx-x-shop-hana.has-done .over b{ color:#a01b1b; }
+.mx-x-shop-hana.has-done .ca:not(.na):hover .fl{ scale:1.08; }
+.mx-x-shop-hana.has-done .ca:not(.na):active .fl{ scale:.94; }
+.mx-x-shop-hana.has-done .so button:hover{ background:#f9dcdd; }
+.mx-x-shop-hana.has-done .so button:disabled{ background:#f2d3d6; border-color:#a86a83; color:#7a4a5e; cursor:not-allowed; }
+.mx-x-shop-hana.has-done .go:hover{ background:#f9dcdd; }
+.mx-x-shop-hana.has-done :focus-visible{ outline:3px solid var(--sumi) !important; outline-offset:3px; }
+.mx-x-shop-hana.has-done .ca:focus-visible{ border-radius:20px; outline-offset:0; }
+.mx-x-shop-hana.has-done .ta2 :focus-visible{ outline-color:#fff !important; }
+.mx-x-shop-hana.has-done .ato:focus-visible, .mx-x-shop-hana .ato:focus{ outline:none !important; }
+
+/* せまい幅 */
+@container (max-width:599px){
+  .mx-x-shop-hana form{ grid-template:"why" "yo" "wa" "uk" "ta" / minmax(0, 1fr); }
+  .mx-x-shop-hana .q{ padding:16px 14px; }
+  .mx-x-shop-hana .wa{ grid-area:wa; position:relative; left:0; top:0; width:100%; margin:0; }
+  .mx-x-shop-hana .dai{ border-radius:0; border-width:0; }
+  .mx-x-shop-hana .ca{ width:92px; margin:-52px 0 0 -46px; min-height:104px; }
+  .mx-x-shop-hana .ca:is(.c2, .c6){ width:64px; margin-left:-32px; }
+  .mx-x-shop-hana .fl{ width:58px; height:58px; }
+  .mx-x-shop-hana .ko{ top:42px; }
+  .mx-x-shop-hana .wa .so{ left:14px; right:14px; top:auto; bottom:14px; margin:0; width:auto; grid-template-columns:2fr 3fr; }
+  .mx-x-shop-hana .why fieldset > div{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:0 8px; }
+  .mx-x-shop-hana .yo, .mx-x-shop-hana .ta2{ justify-items:stretch; }
+  .mx-x-shop-hana .yo legend{ margin-left:0; }
+  .mx-x-shop-hana .yo fieldset > div{ display:grid; grid-template-columns:repeat(3, auto); justify-content:space-between; }
+  .mx-x-shop-hana .yo label{ flex-direction:row; gap:4px; }
+  .mx-x-shop-hana .yo p{ text-align:left; margin-top:2px; } .mx-x-shop-hana .yo p span{ display:inline; }
+  .mx-x-shop-hana .uk{ justify-items:stretch; } .mx-x-shop-hana .uk select, .mx-x-shop-hana .cd{ width:100%; }
+  .mx-x-shop-hana .ta2 > *{ width:100%; }
+  .mx-x-shop-hana.has-type h3{ font-size:29px; margin:4px 0 6px; }
+  .mx-x-shop-hana .q fieldset label{ white-space:nowrap; }
+  .mx-x-shop-hana.has-type .why label{ font-size:15.5px; gap:7px; } .mx-x-shop-hana.has-type .yo label{ font-size:16px; }
+  .mx-x-shop-hana.has-type .ca b{ font-size:12px; letter-spacing:-.05em; white-space:nowrap; } .mx-x-shop-hana.has-type .ca small{ font-size:12px; }
+  .mx-x-shop-hana.has-type .no b{ font-size:19px; } .mx-x-shop-hana.has-type .no i{ font-size:11px; }
+  .mx-x-shop-hana .mz, .mx-x-shop-hana .ob{ stroke-width:9; }
+  .mx-x-shop-hana .aki{ width:124px; }
+  .mx-x-shop-hana:not(.has-type) .ca :is(b, small){ font-size:12px; letter-spacing:-.06em; white-space:nowrap; }
+  .mx-x-shop-hana.has-type .aki{ font-size:13px; line-height:1.45; }
+  .mx-x-shop-hana.has-art .aki output:not(:empty){ padding:8px; border-radius:16px; }
+  .mx-x-shop-hana .uk .err{ position:relative; left:0; bottom:0; width:100%; margin-top:8px; }
+}
+@container (max-width:259px){
+  .mx-x-shop-hana .q{ padding:14px 12px; }
+  .mx-x-shop-hana.has-type h3{ font-size:23px; }
+  .mx-x-shop-hana .yo fieldset > div{ grid-template-columns:repeat(2, auto); justify-content:start; gap:0 18px; }
+  .mx-x-shop-hana.has-type .why label{ font-size:13.5px; gap:4px; letter-spacing:-.04em; }
+  .mx-x-shop-hana.has-color .q fieldset input{ width:20px; height:20px; }
+  .mx-x-shop-hana .ca{ width:78px; margin-left:-39px; }
+  .mx-x-shop-hana .ca:is(.c2, .c6){ width:54px; margin-left:-27px; }
+  .mx-x-shop-hana .fl{ width:50px; height:50px; }
+  .mx-x-shop-hana.has-type .ca b{ font-size:11px; letter-spacing:-.08em; }
+  .mx-x-shop-hana.has-type .os{ font-size:10px; }
+  .mx-x-shop-hana.has-type .so button{ font-size:13px; letter-spacing:-.04em; }
+  .mx-x-shop-hana .wa .so{ left:10px; right:10px; gap:6px; }
+  .mx-x-shop-hana .aki{ width:108px; }
+}
 /* ---- ここまで：宿・花屋・貸し自転車 ---- */
