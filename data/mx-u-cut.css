@@ -108,3 +108,17 @@
   .mx-u-cut-kage .ad{ writing-mode:horizontal-tb; left:14px; right:8px; top:auto; bottom:6px; font-size:11.5px; line-height:1.5; letter-spacing:0; }
   .mx-u-cut-kage .ad b{ font-size:14px; }
 }
+
+/* 冷蔵庫 → 雪の牧場 */
+.mx-u-cut-yuki .mx-u-cut-ui{ --ink:#1a2844; --paper:#eaf0ee; }
+.mx-u-cut-yuki .pic > p{ position:absolute; left:0; right:0; bottom:16px; text-align:center; font-size:27px; font-weight:700; letter-spacing:.06em; line-height:1.3; white-space:nowrap; }
+.mx-u-cut-yuki .s1{ color:#f4f9fb; text-shadow:0 1px 6px rgba(6,12,24,.7); }
+.mx-u-cut-yuki .s2{ color:#1a2844; }
+.mx-u-cut-yuki .ad{ position:absolute; right:26px; top:24px; text-align:right; color:#1a2844; font-size:14px; line-height:1.6; }
+.mx-u-cut-yuki .ad h3{ font-size:44px; font-weight:900; line-height:1.2; letter-spacing:.02em; }
+.mx-u-cut-yuki .ad i{ display:block; }
+@media (max-width:640px){
+  .mx-u-cut-yuki .pic > p{ font-size:min(19px, 7.4cqw); bottom:26px; letter-spacing:.02em; }
+  .mx-u-cut-yuki .ad{ right:12px; top:12px; font-size:12px; line-height:1.5; }
+  .mx-u-cut-yuki .ad h3{ font-size:28px; }
+}
