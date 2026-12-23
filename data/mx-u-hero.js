@@ -483,7 +483,7 @@ IT.print = { name:'木版画の美術館：4枚の版で、魚と題字が1色�
     <div class="in"><p class="nm">渡瀬<span>木版美術館</span></p><p class="ld">木版画展　1月9日 — 3月21日<br>月曜休館　一般 900円</p></div>
     <fieldset><legend>版を1枚ずつ見る</legend>${['墨', '黄', '朱', '藍'].map((c, i) => `<label class="c${i}"><input type="checkbox" checked value="${i}"><span>${c}</span></label>`).join('')}</fieldset>`, (S) => {
     const { w, h, dpr:D, nar, $, $$ } = S, INK = ['#23201e', '#eab02c', '#dd4a2c', '#1f4f7d'], PAPER = '#f4efe3';
-    const F = nar ? { x:w * .485, y:h * .455, s:w / 288 * .395, a:-.2 } : { x:w * .60, y:h * .43, s:min(w / 950, 1.12) * .98, a:-.17 }, seaY = nar ? h * .56 : h * .60, seaB = nar ? h * .735 : h * .865, x0 = nar ? 12 : w * .205, x1 = nar ? w - 12 : w * .965;
+    const F = nar ? { x:w * .485, y:h * .455, s:w / 288 * .395, a:-.2 } : { x:w * .60, y:h * .437, s:min(w / 950, 1.12) * .94, a:-.17 }, seaY = nar ? h * .56 : h * .60, seaB = nar ? h * .735 : h * .865, x0 = nar ? 12 : w * .205, x1 = nar ? w - 12 : w * .965;
     /* 彫った線：点をなめらかにつなぎ、はじめと終わりを細くする */
     const cut = (g, P, wd, t0 = .15, t1 = .15) => { const Q = []; for (let i = 0; i < P.length - 1; i++){ const a = P[max(0, i - 1)], b = P[i], c = P[i + 1], d = P[min(P.length - 1, i + 2)]; for (let k = 0; k < 12; k++){ const t = k / 12, t2 = t * t, t3 = t2 * t; Q.push([0, 1].map(j => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t2 + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t3))); } } Q.push(P[P.length - 1]);
       const n = Q.length - 1, L = [], R = []; Q.forEach((q, i) => { const a = Q[max(0, i - 1)], b = Q[min(n, i + 1)], l = hypot(b[0] - a[0], b[1] - a[1]) || 1, u = i / n, hw = wd * .5 * (t0 ? sm(0, t0, u) * .85 + .15 : 1) * (t1 ? sm(0, t1, 1 - u) * .9 + .1 : 1) * (1 + .07 * sin(i * .9 + P[0][0])); const nx = -(b[1] - a[1]) / l * hw, ny = (b[0] - a[0]) / l * hw; L.push([q[0] + nx, q[1] + ny]); R.push([q[0] - nx, q[1] - ny]); });
@@ -500,7 +500,10 @@ IT.print = { name:'木版画の美術館：4枚の版で、魚と題字が1色�
     const TS = nar ? w * .205 : min(h * .188, w * .11), tpos = (i) => nar ? [w * .055 + TS * 1.08 * i, h * .085] : [w * .045, h * .06 + TS * 1.05 * i], TT = '四版の海';
     const grain = (g, W, H, seed, k) => { const r = rng(seed); g.save(); g.globalCompositeOperation = 'destination-out'; for (let y = -10; y < H + 10; y += 2.2 + r() * 3.4){ g.strokeStyle = `rgba(0,0,0,${k * r()})`; g.lineWidth = .5 + r() * 1.5; g.beginPath(); for (let x = 0; x <= W + 20; x += 24) g.lineTo(x, y + 9 * noise(x * .004 + seed, y * .012)); g.stroke(); } for (let i = 0; i < W * H / 60; i++){ g.fillStyle = `rgba(0,0,0,${.32 * r()})`; const a = r() * 1.7; g.fillRect(r() * W, r() * H, a, a); } g.restore(); };
     const plate = (i, f) => sheet(w, h, D, (g) => { g.fillStyle = g.strokeStyle = INK[i]; g.lineJoin = g.lineCap = 'round'; f(g); g.setTransform(D, 0, 0, D, 0, 0); g.fillStyle = INK[i]; g.font = `900 ${TS}px "Noto Serif JP","Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif`; g.textBaseline = 'top'; const [a, b] = tpos(i); g.fillText(TT[i], a, b); grain(g, w, h, 11 + i, i ? .3 : .18); });
-    const sea = (g, k, dy) => { g.beginPath(); g.moveTo(x0, seaB); for (let x = x0; x <= x1; x += 6) g.lineTo(x, seaY + dy + wv(x, k)); g.lineTo(x1, seaB); g.closePath(); };
+    /* 海の形：上は波。左右は、彫り残した波が舌のようにのびる。下は、波の形に3段に切れる。まっすぐな辺を作らない */
+    const tongue = (g, side, r) => { const u = nar ? .5 : 1, X = side > 0 ? x1 : x0, n = nar ? 9 : 10, st = (seaB - seaY - 14) / n; for (let i = 0; i < n; i++){ const j = side > 0 ? i : n - 1 - i, y0 = seaY + 14 + st * j, a = (12 + r() * 40) * u, b = (30 + r() * 46) * u, ya = side > 0 ? y0 : y0 + st, yb = side > 0 ? y0 + st : y0, ym = (ya + yb) / 2 + (r() - .5) * 3; g.quadraticCurveTo(X - side * b * .4, lerp(ya, ym, .5), X - side * a * .2, ym); g.quadraticCurveTo(X - side * b * .5, lerp(ym, yb, .55), X - side * b, yb); } };
+    const sea = (g, k, dy) => { const r = rng(23), u = nar ? .5 : 1; g.beginPath(); g.moveTo(x0, seaY + dy + wv(x0, k)); for (let x = x0; x <= x1; x += 6) g.lineTo(x, seaY + dy + wv(x, k)); g.lineTo(x1 - 24 * u, seaY + 14); tongue(g, 1, r);
+      const ws = (nar ? [1, .6, 1.4, .8, 1.2] : [.8, 1.5, .6, 1.2, .7, 1.7, .9, .6]), W = (x1 - x0 - 90 * u) / ws.reduce((a, b) => a + b); let x = x1 - 45 * u; for (const q of ws){ const dx = W * q, d = (q > 1 ? 9 : 1) * u + r() * 5 * u; g.quadraticCurveTo(x - dx * .30, seaB + d, x - dx * .62, seaB + d * .35); g.quadraticCurveTo(x - dx * .85, seaB - 8 * u, x - dx, seaB - (10 + r() * 12) * u); x -= dx; } tongue(g, -1, r); g.closePath(); };
     const waves = (g) => { for (const [k, dy, a, b] of nar ? [[0, 0, 0, 1], [1.6, 30, .05, .55], [2.6, 52, .4, 1], [.6, 72, .1, .75]] : [[0, 0, 0, 1], [1.6, 40, .04, .46], [2.6, 58, .5, 1], [.6, 90, .16, .74], [3, 112, 0, .3]]){ const p = []; for (let u = a; u <= b + .001; u += .035) p.push([lerp(x0, x1, u), seaY + dy + wv(lerp(x0, x1, u), k)]); cut(g, p, nar ? 3 : 4.6, dy ? .3 : 0, dy ? .3 : 0); } };   // 波の線。魚に重なる所は、彫り残さない
     const PL = [
       plate(0, (g) => { waves(g); g.save(); g.globalCompositeOperation = 'destination-out'; inFish(g, () => { for (const f of [body, tail, pelv, anal]){ f(g); g.fill(); } }); g.restore(); inFish(g, () => {
@@ -514,6 +517,7 @@ IT.print = { name:'木版画の美術館：4枚の版で、魚と題字が1色�
       plate(1, (g) => { g.beginPath(); g.arc(nar ? w * .80 : w * .845, nar ? h * .285 : h * .235, nar ? 34 : 74, 0, TAU); g.fill(); inFish(g, () => { body(g); g.fill(); tail(g); g.fill(); dors(g); g.fill(); anal(g); g.fill(); pelv(g); g.fill(); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(-214, -36, 20, 0, TAU); g.fill(); g.beginPath(); g.moveTo(-118, 108); g.bezierCurveTo(-60, 108, 20, 100, 96, 70); g.bezierCurveTo(40, 116, -50, 130, -118, 108); g.fill(); }); }),
       plate(2, (g) => { inFish(g, () => { g.save(); body(g); g.clip(); g.beginPath(); g.moveTo(-320, -200); g.lineTo(-320, 18); g.bezierCurveTo(-240, 26, -180, 40, -130, 34); for (let i = 0; i < 13; i++){ const x = -130 + i * 27; g.quadraticCurveTo(x + 13, 58 - i * 1.6, x + 27, 38 - i * 1.6); } g.lineTo(260, -200); g.fill(); g.restore(); tail(g); g.fill(); dors(g); g.fill(); pec(g); g.fill(); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(-214, -36, 21, 0, TAU); g.fill(); for (let i = 0; i < 6; i++) cut(g, [[-150 + i * 46, -126 + abs(i - 1.5) * 5], [-112 + i * 46, -120 + abs(i - 1) * 6]], 5, .4, .4); }); }),
       plate(3, (g) => { sea(g, 0, 3); g.fill(); g.save(); g.globalCompositeOperation = 'destination-out'; const r = rng(4); for (let i = 0; i < (nar ? 26 : 58); i++){ const x = lerp(x0, x1, r()), y = seaY + 22 + r() * (seaB - seaY - 26), l = (nar ? 16 : 34) + r() * (nar ? 26 : 60), k = r() * 6; cut(g, [[x, y + wv(x, k) * .4], [x + l * .5, y + wv(x + l * .5, k) * .4 - 3], [x + l, y + wv(x + l, k) * .4]], nar ? 3.2 : 5, .5, .5); }
+        for (let i = 0; i < (nar ? 7 : 13); i++){ const x = lerp(x0 + 20, x1 - 90, r()), y = seaB - (nar ? 4 : 7) - r() * (nar ? 10 : 20), l = (nar ? 30 : 60) + r() * (nar ? 40 : 90); cut(g, [[x, y + 3], [x + l * .5, y - 3], [x + l, y + 4]], nar ? 4 : 7, .5, .5); }   // 下のふちに近いほど、白い彫りあとをふやす
         inFish(g, () => { g.fillStyle = '#000'; body(g); g.lineWidth = 9; g.fill(); g.stroke(); pelv(g); g.fill(); g.stroke(); anal(g); g.fill(); g.stroke(); tail(g); g.fill(); g.stroke(); }); g.restore();
         inFish(g, () => { for (const [x, y, a] of [[-96, -112, 8], [-52, -128, 9], [-58, -90, 7], [-10, -106, 9], [-20, -66, 6], [36, -110, 8], [38, -74, 7], [82, -78, 8], [84, -46, 6], [126, -50, 7], [160, -30, 5]]){ g.beginPath(); g.ellipse(x, y, a, a * .8, .3, 0, TAU); g.fill(); } g.beginPath(); g.arc(-217, -36, 11, 0, TAU); g.fill(); cut(g, [[-248, 84], [-170, 122], [-60, 128], [70, 104]], 13, .4, .5); });
         const q = rng(17); inFish(g, () => { for (let i = 0; i < 15; i++){ const a = 5 + q() * 11, x = 60 + q() * 260, y = 150 + q() * 60 - (x - 60) * .1; if (i < 9) { g.beginPath(); g.ellipse(-330 + q() * 90, 92 + q() * 110, a * .7, a, .4, 0, TAU); g.fill(); } else { g.beginPath(); g.ellipse(x + 40, y - 40, a * .8, a, -.4, 0, TAU); g.fill(); } } }); }) ];
@@ -543,11 +547,11 @@ IT.print = { name:'木版画の美術館：4枚の版で、魚と題字が1色�
 
 Object.assign(IT.print, {
   desc:'白い和紙に、墨・黄・朱・藍の4枚の版を順に刷る画面です。丸い「ばれん」が通った所だけ色が付くので、線だけの魚が、黄・朱・藍を重ねて1匹の鯛になっていきます。題字「四版の海」も1文字ずつ別の版に彫ってあり、4枚目が終わって、はじめて全部読めます。右下の4つの札は刷り終わった版からうまり、あとから押すと版を1枚ずつ外して見られます。版画展・印刷所・「重ねて作る」ことを見せたい展示に向きます。',
-  recipe:[['画面の割合', '魚は幅の約68%。題字は左の約11%に縦1列。下の約13%は、会期と版の札のための余白'], ['文字の比', '題字は画面の高さの18.8%（約101px、明朝・太さ900）、館の名前17px、会期12.5px。およそ 8：1.4：1'], ['刷る順と時間', '墨0.4〜1.75秒／黄1.93〜3.03秒／朱3.17〜4.15秒／藍4.27〜5.19秒。だんだん短くする'], ['ばれん', '直径148px。左右に4段往復する。通り道の幅は画面の高さの33%'], ['重ね方', '紙の上に「乗算」で重ねる。黄の上の朱は、だいだいがかった赤になる'], ['版のずれ', '朱は右へ1.2px、藍は下へ1.2px。わざと少しだけずらす'], ['色', '和紙 #f4efe3、墨 #23201e、黄 #eab02c、朱 #dd4a2c、藍 #1f4f7d']],
+  recipe:[['画面の割合', '魚は幅の約65%。題字は左の約11%に縦1列。下の約13%は、会期と版の札のための余白'], ['文字の比', '題字は画面の高さの18.8%（約101px、明朝・太さ900）、館の名前17px、会期12.5px。およそ 8：1.4：1'], ['刷る順と時間', '墨0.4〜1.75秒／黄1.93〜3.03秒／朱3.17〜4.15秒／藍4.27〜5.19秒。だんだん短くする'], ['ばれん', '直径148px。左右に4段往復する。通り道の幅は画面の高さの33%'], ['重ね方', '紙の上に「乗算」で重ねる。黄の上の朱は、だいだいがかった赤になる'], ['版のずれ', '朱は右へ1.2px、藍は下へ1.2px。わざと少しだけずらす'], ['色', '和紙 #f4efe3、墨 #23201e、黄 #eab02c、朱 #dd4a2c、藍 #1f4f7d']],
   reduce:'4枚の版が全部重なった1枚で止めます。札を押すと、その版がすぐに消えたり出たりします。',
   prompt:`木版画の美術館のサイトの、最初の画面を作ってください。白い和紙に、墨・黄・朱・藍の4枚の版を1色ずつ刷り重ねて、大きな魚と題字が完成する演出です。絵は写真を使わず、Canvas の図形で描きます。
 
-・画面の組み方：右側の約7割に、海から上半分を出した大きな鯛を1匹（左向き、少し頭を下げる）。左のはしに、題字「四版の海」を縦1列。下の約13%は余白にして、館の名前・会期・4色の四角い札を置く。
+・画面の組み方：右側の約7割に、海の上へはね上がった大きな鯛を1匹（左向き、少し頭を下げる。全身を見せ、腹びれの先だけが波にかかる）。海は画面の下から約4割。海のふちはまっすぐ切らず、左右は波が舌のようにのびた形、下は波の形の彫りあとで終わらせる。左のはしに、題字「四版の海」を縦1列。下の約13%は余白にして、館の名前・会期・4色の四角い札を置く。
 ・色：和紙 #f4efe3、墨 #23201e、黄 #eab02c、朱 #dd4a2c、藍 #1f4f7d。重なりは乗算（multiply）で作り、ほかの色は足さない。
 ・版の分け方：墨＝輪かく線・うろこ・目・波の線。黄＝魚の全身と太陽。朱＝背中側・尾・ひれ（黄に重なって赤が深くなる）。藍＝海と、背中の点。海には、彫り残した白い波の線をたくさん入れる。
 ・題字は1文字ずつ別の版に入れる：四＝墨、版＝黄、の＝朱、海＝藍。太い明朝で、高さの約19%の大きさ。本文は12.5pxで、8倍の差を付ける。
@@ -556,7 +560,7 @@ Object.assign(IT.print, {
 ・1版が終わるたびに、右下の札を1枚ずつその色でうめる。札は本物のチェックボックスにして、押すとその版だけを消したり出したりできるようにする。
 ・スマホ：題字は上に横書き、魚と海は中央、会期と札は下。
 ・動きを減らす設定では、4枚が重なった1枚を最初から出す。
-・入れない物：色がじわっと出るフェード、3Dの紙、実在の浮世絵をまねた構図。`,
+・入れない物：色がじわっと出るフェード、四角く切れた海、3Dの紙、実在の浮世絵をまねた構図。`,
   code:`// 版ごとに、色の付いた透明な絵を先に作っておく。ばれんが通った道の形で切り抜いて、乗算で重ねる
 function rub(plate, progress) {
   tmp.globalCompositeOperation = 'copy';
