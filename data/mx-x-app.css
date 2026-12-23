@@ -205,9 +205,9 @@
   .mx-x-app-mizu .mado{ margin:0; height:auto; }
   .mx-x-app-mizu .youka{ gap:4px; padding:6px 6px 0; }
   .mx-x-app-mizu .youka li{ height:86px; padding:6px 0 6px; grid-template:"d" auto "n" auto "t" 1fr / minmax(0, 1fr); justify-items:center; }
-  .mx-x-app-mizu .tsubu{ flex-direction:column; align-items:center; gap:1px; }
-  .mx-x-app-mizu .tsubu i{ width:5px; height:7px; display:none; }
-  .mx-x-app-mizu .yomi{ margin:0; }
+  .mx-x-app-mizu .tsubu{ flex-wrap:wrap; justify-content:center; align-content:end; gap:2px 1px; }
+  .mx-x-app-mizu .tsubu i{ width:6px; height:9px; }
+  .mx-x-app-mizu .yomi{ flex:0 0 100%; margin:0; text-align:center; line-height:16px; }
   .mx-x-app-mizu .tana{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); padding-top:20px; align-items:end; }
   .mx-x-app-mizu .tana li{ position:relative; left:0; top:0; width:auto; margin:0; }
   .mx-x-app-mizu .tana li::after{ content:""; pointer-events:none; position:absolute; left:0; right:0; top:var(--h); height:8px; border:1px solid #888; background:#ddd; }
@@ -219,7 +219,7 @@
   .mx-x-app-mizu .hashi{ padding:8px 14px; }
   .mx-x-app-mizu .hashi:has(.err:not([hidden])){ flex-wrap:wrap; justify-content:flex-start; gap:8px; }
   .mx-x-app-mizu .err{ flex:1 1 100%; }
-  .mx-x-app-mizu .rei{ display:none; }
+  .mx-x-app-mizu.has-color .tsubu i{ border-width:1px !important; }
   .mx-x-app-mizu footer{ margin:14px 12px; }
 }
 /* 2 文字：細いゴシック。大きな所ほど細く */
@@ -254,6 +254,7 @@
   .mx-x-app-mizu.has-type .h2 .owari{ font-size:22px; line-height:3; }
   .mx-x-app-mizu.has-type .fuda b{ font-size:15px; }
   .mx-x-app-mizu .fuda{ padding-right:0; }
+  .mx-x-app-mizu .tsubu i{ width:5px; }
 }
 /* 3 色：素焼きの茶と、葉の緑。窓の光は、うすい緑の白 */
 .mx-x-app-mizu.has-color{ background:#ccd9bd; color:#1f3d2b; }
