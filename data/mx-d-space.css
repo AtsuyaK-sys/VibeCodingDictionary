@@ -10,3 +10,5 @@
 .mx-d-space-plan .c{ fill:#1f2a38; }
 .mx-d-space-plan text{ font:700 12px var(--font); fill:#1f2a38; paint-order:stroke; stroke:#f3ece1; stroke-width:3px; stroke-linejoin:round; }
 .mx-d-space-dolly .mx-play{ bottom:68px; }
+/* 開く家：スマホでは枠をほぼ正方形にして、家を大きく見せる */
+@media (max-width:640px){ .stage:has(.mx-d-space-house){ height:304px !important; min-height:0 !important; } }
