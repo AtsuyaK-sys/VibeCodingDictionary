@@ -4,7 +4,7 @@ IT.sec = { name:'ほんとうの1秒：歩く人・走る人・新幹線・音�
     <h3><b>1</b>秒<span class="${P}-sr">で進む距離くらべ</span></h3>
     <p class="tt" aria-hidden="true">1秒で進む距離</p>
     <p class="${P}-sr">同じ縮尺でくらべると、1秒で、歩く人は1.3メートル、100メートル走の世界記録は平均で10.4メートル、新幹線は89メートル、音は340メートル進みます。</p>
-    <ul>${[['歩く人<small>1分80m</small>', '1.3'], ['走る人<small><i>100m</i><i>世界記録</i><i>の平均</i></small>', '10.4'], ['新幹線<small><i>時速</i><i>320キロ</i></small>', '89'], ['音<small>気温15℃</small>', '340']].map(([n, v]) => `<li><b>${v}<em>m</em></b><span>${n}</span></li>`).join('')}</ul>
+    <ul>${[['歩く人<small>1分80m</small>', '1.3'], ['走る人<small><i>100m</i><i>世界記録</i><i>平均の速さ</i></small>', '10.4'], ['新幹線<small><i>時速</i><i>320キロ</i></small>', '89'], ['音<small>気温15℃</small>', '340']].map(([n, v]) => `<li><b>${v}<em>m</em></b><span>${n}</span></li>`).join('')}</ul>
     <p class="lt">光は、もう画面の外。<span class="nb">音の帯を約88万本</span><span class="nb">つないだ先にいます。</span></p>
     <div class="bt"><button type="button">もう1秒</button><button type="button">10倍ゆっくり</button><output aria-hidden="true">0.00秒</output></div>`, (S) => {
     const { g, w, h, nar, $, $$ } = S, C = { bg:'#ff6d1f', ink:'#17120f', w:'#fffaf0' };

@@ -1,3 +1,4 @@
+/* 外した項目「二度寝の輪ゴム」のスタイル。data-rubber.js と組で使う */
 .mx-u-data-band{ background:#f4c5c6; color:#2c1518; }
 .mx-u-data-band h3{ position:absolute; left:36px; bottom:62px; font-weight:900; font-size:50px; line-height:1.28; letter-spacing:-.05em; }
 .mx-u-data-band h3 span{ display:block; }
