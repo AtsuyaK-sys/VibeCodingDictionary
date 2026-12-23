@@ -74,3 +74,10 @@
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-ui-hill){ height:664px; } .mx-d-ui-hill .mx-d-ui-gl{ bottom:auto; height:224px; } .mx-d-ui-hill .side{ right:0; width:auto; top:224px; padding:10px 14px 0; justify-content:flex-start; } .mx-d-ui-hill .num{ font-size:36px; } .mx-d-ui-hill .msg{ font-size:13px; } .mx-d-ui-hill .tag{ font-size:12px; padding:0 6px; } }
 @media (max-width:300px){ .stage:has(> .stage-inner > .mx-d-ui-hill){ height:680px; } .mx-d-ui-hill .num{ font-size:32px; } .mx-d-ui-hill .num em{ font-size:21px; } .mx-d-ui-hill .prof text{ font-size:15px; } }
 
+/* 箱：群青の紙・段ボール・3色の帯 */
+.mx-d-ui-parcel .mx-d-ui-app{ --ink:#fff; --knob:#ffc93c; --pan:#1b2f8c; --foc:#ffc93c; background:#2b44b8; color:#fff; }
+.mx-d-ui-parcel .side{ position:absolute; left:26px; top:22px; width:290px; } .mx-d-ui-parcel .num{ font-size:52px; white-space:nowrap; min-height:1.2em; } .mx-d-ui-parcel .num em{ font-style:normal; font-size:32px; } .mx-d-ui-parcel .msg{ min-height:42px; margin-bottom:8px; }
+.mx-d-ui-parcel .sw{ display:inline-block; width:22px; height:10px; margin-right:8px; border-radius:2px; }
+.mx-d-ui-parcel .mk{ position:absolute; left:0; top:0; font-size:13px; line-height:19px; padding:0 3px; border-radius:3px; pointer-events:none; } .mx-d-ui-parcel .mk.on{ background:#ffc93c; color:#101c5c; font-size:15px; } .mx-d-ui-parcel .mk.sum{ background:#fff; color:#101c5c; padding:1px 7px; font-size:14px; }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-ui-parcel){ height:616px; } .mx-d-ui-parcel .mx-d-ui-gl{ bottom:auto; height:232px; } .mx-d-ui-parcel .side{ left:0; right:0; bottom:0; width:auto; top:232px; padding:10px 14px 0; } .mx-d-ui-parcel .num{ font-size:42px; } .mx-d-ui-parcel .mk{ font-size:12px; } .mx-d-ui-parcel .mk.on{ font-size:13px; } }
+@media (max-width:300px){ .stage:has(> .stage-inner > .mx-d-ui-parcel){ height:636px; } }
