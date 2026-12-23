@@ -1,8 +1,0 @@
-.mx-d-space-plan{ position:absolute; left:0; right:0; bottom:0; height:58px; background:#f3ece1; pointer-events:none; }
-.mx-d-space-plan svg{ display:block; }
-.mx-d-space-plan .w{ fill:#e7a21c; fill-opacity:.30; stroke:#8a5a08; stroke-width:1.2; }
-.mx-d-space-plan .b{ stroke:#1f2a38; stroke-width:4; }
-.mx-d-space-plan .m{ fill:#5b7391; }
-.mx-d-space-plan .c{ fill:#1f2a38; }
-.mx-d-space-plan text{ font:700 12px var(--font); fill:#1f2a38; }
-.mx-d-space-dolly .mx-play{ bottom:68px; }

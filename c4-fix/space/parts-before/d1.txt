@@ -1,1 +1,0 @@
-me.adv(2.72); let k=0; const o=[]; F.world.children.forEach(m=>{ if(m.isInstancedMesh){ o.push(k+':'+(m.material.color?m.material.color.getHexString():'flat')+' '+m.geometry.attributes.position.count); if(['efe8dc'].includes(m.material.color&&m.material.color.getHexString())) m.visible=false; k++; } }); me.adv(1/60); return o.join(' ');

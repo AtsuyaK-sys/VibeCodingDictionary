@@ -1,5 +1,0 @@
-me.adv(5); const o=[]; const full=meas(()=>me.adv(1/60)); o.push('full '+full, JSON.stringify(F.info), 'WH '+F.W+'x'+F.H+' verts '+F.count);
-const main=F._main; o.push('world '+meas(()=>{r.setRenderTarget(main);r.render(F.world,S.cam);r.setRenderTarget(null)}));
-const b=new T.MeshBasicMaterial(); F.world.overrideMaterial=b; o.push('basic '+meas(()=>{r.setRenderTarget(main);r.render(F.world,S.cam);r.setRenderTarget(null)})); F.world.overrideMaterial=null;
-for (const m of F.world.children){ m.visible=false; } for (const m of F.world.children){ if(m.isLight) {m.visible=true;continue;} m.visible=true; o.push((m.material&&m.material.color?m.material.color.getHexString():m.type)+' '+meas(()=>{r.setRenderTarget(main);r.render(F.world,S.cam);r.setRenderTarget(null)},12)); m.visible=false; } F.world.children.forEach(m=>m.visible=true);
-return o.join('\n');

@@ -1,1 +1,0 @@
-me.adv(0); return JSON.stringify(F?F.info:0)+' '+(F?F.count+'v '+F.tris+'t':'');
