@@ -416,3 +416,103 @@
   .mx-x-event-gassho.has-type .go{ font-size:15px; }
   .mx-x-event-gassho.has-type .ok{ font-size:21px; }
 }
+
+/* ========== 結び目の展覧会 ========== ひもの座標は JS。文と欄は、ひもの列の間に置く */
+/* 1 骨組み */
+.mx-x-event-musubi{ --mg:56px; }
+.mx-x-event-musubi header{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 24px; margin:22px var(--mg) 0; padding:4px 6px; }
+.mx-x-event-musubi h3{ margin:20px var(--mg) 0; }
+.mx-x-event-musubi .michi{ position:relative; }
+.mx-x-event-musubi .himo{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.mx-x-event-musubi svg path{ fill:none; stroke:#777; stroke-linejoin:round; }
+.mx-x-event-musubi svg .fuchi{ stroke:var(--ji, #fff); }
+.mx-x-event-musubi ol{ list-style:none; margin:0; padding:0; }
+.mx-x-event-musubi li{ position:absolute; margin:0; width:270px; }
+.mx-x-event-musubi li :is(small, b, span){ display:block; }
+.mx-x-event-musubi .h0{ left:52%; top:200px; }
+.mx-x-event-musubi .h1{ left:17%; top:480px; }
+.mx-x-event-musubi .h2{ left:59%; top:738px; width:276px; }
+.mx-x-event-musubi .ken{ position:relative; display:grid; grid-template-columns:minmax(0, 1fr) 320px; gap:0 44px; margin:0 var(--mg) 26px; padding:16px 26px 26px; min-height:520px; border:1px solid #999; background:#fff; }
+.mx-x-event-musubi .toki > div{ display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); }
+.mx-x-event-musubi .toki label{ position:relative; display:grid; justify-items:center; text-align:center; cursor:pointer; }
+.mx-x-event-musubi .toki input{ position:absolute; opacity:0; inset:0; width:100%; height:100%; margin:0; cursor:pointer; }
+.mx-x-event-musubi .toki i{ width:30px; height:30px; margin:8px 0 0; border:2px solid #777; border-radius:50%; }
+.mx-x-event-musubi .toki small{ display:block; }
+.mx-x-event-musubi .mae{ position:absolute; left:0; top:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
+.mx-x-event-musubi .ninzu{ grid-column:1; align-self:end; display:grid; grid-template-columns:52px 84px 52px minmax(0, 1fr); align-items:center; gap:0 6px; text-align:center; }
+.mx-x-event-musubi .koe{ text-align:left; padding-left:12px; }
+.mx-x-event-musubi button{ min-height:48px; padding:4px 12px; cursor:pointer; }
+.mx-x-event-musubi button:disabled{ cursor:default; }
+.mx-x-event-musubi .migi{ grid-column:2; grid-row:1 / 3; display:grid; align-content:space-between; }
+.mx-x-event-musubi .hi label{ display:flex; align-items:center; gap:10px; min-height:44px; cursor:pointer; }
+.mx-x-event-musubi .hi input{ margin:0; }
+.mx-x-event-musubi .kei :is(b, small){ display:inline-block; margin-right:12px; }
+.mx-x-event-musubi .go{ width:100%; min-height:60px; margin-top:12px; }
+.mx-x-event-musubi .uti{ margin:10px 0 16px; }
+.mx-x-event-musubi footer{ padding:0 var(--mg) 20px; }
+
+/* 2 文字：太いゴシックを、広い字間で */
+.mx-x-event-musubi.has-type{ font-family:"Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif; font-weight:500; letter-spacing:.08em; line-height:1.75; }
+.mx-x-event-musubi.has-type header p{ font-size:14px; }
+.mx-x-event-musubi.has-type h3{ margin-top:46px; font-size:52px; font-weight:800; line-height:1.4; letter-spacing:.46em; white-space:nowrap; }
+.mx-x-event-musubi.has-type li small{ font-size:13px; letter-spacing:.2em; }
+.mx-x-event-musubi.has-type li b{ font-size:25px; font-weight:800; letter-spacing:.24em; line-height:1.5; }
+.mx-x-event-musubi.has-type li span{ margin-top:4px; font-size:14.5px; }
+.mx-x-event-musubi.has-type legend{ font-size:15px; font-weight:800; letter-spacing:.16em; }
+.mx-x-event-musubi.has-type .toki b{ font-size:20px; font-weight:800; letter-spacing:.02em; line-height:1.3; }
+.mx-x-event-musubi.has-type .toki small{ font-size:12.5px; letter-spacing:.02em; }
+.mx-x-event-musubi.has-type .ninzu output{ font-size:30px; font-weight:800; line-height:1.2; }
+.mx-x-event-musubi.has-type .ninzu button{ font-size:24px; font-weight:800; }
+.mx-x-event-musubi.has-type .koe{ font-size:13px; line-height:1.6; }
+.mx-x-event-musubi.has-type .hi span{ font-size:19px; font-weight:800; }
+.mx-x-event-musubi.has-type .hi small{ font-size:14px; font-weight:500; }
+.mx-x-event-musubi.has-type .kei b{ font-size:34px; font-weight:800; letter-spacing:.04em; line-height:1.4; }
+.mx-x-event-musubi.has-type .kei small{ font-size:14px; }
+.mx-x-event-musubi.has-type .go{ font-size:17px; font-weight:800; letter-spacing:.12em; }
+.mx-x-event-musubi.has-type .ok{ font-size:24px; font-weight:800; line-height:1.5; letter-spacing:.06em; }
+
+/* 3 色：生成りの麻、墨、藍 */
+.mx-x-event-musubi.has-color{ --ji:#e4d8be; --kami:#f8f2e3; --sumi:#211e1a; --ai:#234a86; background-color:var(--ji); color:var(--sumi); }
+.mx-x-event-musubi.has-color .kuro{ stroke:var(--sumi); }
+.mx-x-event-musubi.has-color .ao{ stroke:var(--ai); }
+.mx-x-event-musubi.has-color .ken{ --ji:var(--kami); background:var(--kami); border:0; }
+.mx-x-event-musubi.has-color .toki i{ background:var(--sumi); border:5px solid #b9a67c; }
+.mx-x-event-musubi.has-color .toki :checked ~ b{ color:var(--ai); }
+.mx-x-event-musubi.has-color input{ accent-color:var(--ai); }
+.mx-x-event-musubi.has-color button{ border:2px solid var(--ai); border-radius:0; background:none; color:var(--ai); }
+.mx-x-event-musubi.has-color .go{ background:var(--ai); color:var(--kami); }
+
+/* 4 ひも：麻の織り目と、よりの筋 */
+.mx-x-event-musubi.has-art{ background-image:repeating-linear-gradient(0deg, rgb(120 96 48 / .1) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgb(120 96 48 / .1) 0 1px, transparent 1px 3px); }
+.mx-x-event-musubi.has-art .suji{ stroke:#f0e6cf; stroke-opacity:.5; stroke-linecap:round; }
+
+/* 6 仕上げ */
+.mx-x-event-musubi .err{ margin-top:8px; padding:8px 12px; border:2px solid #9a1f10; color:#9a1f10; font-size:14px; line-height:1.6; font-weight:700; }
+.mx-x-event-musubi.has-done .off{ cursor:not-allowed; color:#6d6353; }
+.mx-x-event-musubi.has-done .off input{ cursor:not-allowed; }
+.mx-x-event-musubi.has-done .off i{ background:none; border:2px dashed #8d7f63; }
+.mx-x-event-musubi.has-done button:disabled{ border-style:dashed; color:#5f6b80; }
+.mx-x-event-musubi.has-done :focus-visible, .mx-x-event-musubi.has-done .toki input:focus-visible ~ i{ outline:3px solid var(--sumi) !important; outline-offset:3px; }
+.mx-x-event-musubi .ato:focus{ outline:none !important; }
+
+@container (max-width:599px){
+  .mx-x-event-musubi > *, .mx-x-event-musubi form > *{ --mg:16px; }
+  .mx-x-event-musubi.has-type h3{ margin-top:22px; font-size:min(48px, 14.6cqw); letter-spacing:.3em; line-height:1.3; }
+  .mx-x-event-musubi h3 span{ display:block; }
+  .mx-x-event-musubi li{ left:36px !important; right:34px; width:auto !important; }
+  .mx-x-event-musubi .h0{ top:122px; }
+  .mx-x-event-musubi .h1{ top:344px; }
+  .mx-x-event-musubi .h2{ top:562px; }
+  .mx-x-event-musubi.has-type li b{ font-size:19px; letter-spacing:.16em; }
+  .mx-x-event-musubi.has-type li span{ margin-top:0; font-size:13px; line-height:1.6; letter-spacing:.02em; }
+  .mx-x-event-musubi.has-type li small{ font-size:11.5px; }
+  .mx-x-event-musubi .ken{ grid-template-columns:minmax(0, 1fr); margin:0 0 20px; padding:12px 12px 18px; }
+  .mx-x-event-musubi .toki{ height:330px; }
+  .mx-x-event-musubi.has-type .toki b{ font-size:min(15px, 5.2cqw); }
+  .mx-x-event-musubi.has-type .toki small{ font-size:11.5px; letter-spacing:0; }
+  .mx-x-event-musubi .ninzu{ grid-template-columns:48px minmax(0, 1fr) 48px; }
+  .mx-x-event-musubi .koe{ grid-column:1 / 4; padding:6px 0 0; text-align:center; }
+  .mx-x-event-musubi .migi{ grid-column:1; grid-row:auto; margin-top:18px; }
+  .mx-x-event-musubi .hi{ margin-bottom:12px; }
+  .mx-x-event-musubi.has-type .go{ font-size:16px; letter-spacing:.06em; }
+}

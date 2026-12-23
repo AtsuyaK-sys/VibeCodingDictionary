@@ -1,6 +1,6 @@
 /* 実践例集 — 催しと告知。型は data/mx-x-core.js（XS.item）。見本は data/mx-x-shop.js */
 (function(){
-const { clamp, lerp, rng } = MX, { sin, cos, min, max, abs, PI, round } = Math;
+const { clamp, lerp, rng } = MX, { sin, cos, min, max, abs, PI, round, hypot } = Math, yen = (n) => n.toLocaleString('ja-JP') + '円';
 const IT = {};
 const pad = (n) => String(n).padStart(2, '0'), hm = (m) => `${10 + Math.floor(m / 60)}:${pad(m % 60)}`, dur = (m) => (m >= 60 ? Math.floor(m / 60) + '時間' : '') + (m % 60 ? m % 60 + '分' : m ? '' : '0分');
 let uid = 0;
@@ -330,6 +330,104 @@ function gassho(S){
 }
 IT.gassho = XS.item({ cls:'mx-x-event-gassho', name:'合唱団の見学の募集：声の高さがそのまま席になり、2つの波が1つになる', en:'Choir Open Rehearsal', tags:['募集'], desc:'…', html:gasshoHTML, build:gassho,
   steps:[['frame'], ['type'], ['color'], ['art', { label:'波' }], ['move', { at:'.sen.on', show:(S) => S.match() }], ['done', {}]].map(([id, o]) => ({ id, now:'…', ask:'…', ...o })), fixes:[], recipe:[], prompt:'…', code:'' });
+
+/* ---------- 結び目の展覧会 ---------- 1本のひもが、3つの結び目を通って、入場券の穴へ入る。順路も、時刻も、人数も、同じひも */
+/* 結び目の形：通る点を順に書き、なめらかにつなぐ。止め結びと8の字結びは、交わるたびに、上・下・上・下とかわる */
+const NUSHI = {   // 結び目1つの、通る点（単位は、ひもの太さの約2.3倍）
+  tome:[[-2.9, 0], [-1.8, .02], [-.8, .02], [.25, -.04], [1.2, -.32], [1.6, -1.1], [1.15, -1.8], [.2, -2.05], [-.75, -1.75], [-1.12, -1], [-.95, -.1], [-.6, .72], [0, .82], [.32, .1], [.75, -.62], [1.62, -.74], [2.05, -.42], [2.5, -.06], [2.9, 0]],
+  hachi:[[-3.1, 0], [-2.2, 0], [-1.1, .1], [0, .52], [1.2, 1], [2, .72], [2.28, 0], [1.98, -.72], [1.2, -1], [.5, -.5], [0, 0], [-.5, .5], [-1.2, 1], [-1.98, .72], [-2.28, 0], [-2, -.72], [-1.2, -1], [0, -.52], [1.1, -.1], [2.2, 0], [3.1, 0]],
+  hon:[[-3.2, -.28], [-2.2, -.32], [-1.2, -.34], [0, -.56], [1, -.8], [1.72, -.62], [2, 0], [1.72, .62], [1, .8], [0, .56], [-1.2, .34], [-2.2, .36], [-2.9, .62]],   // 左から来るひも。右から来るひもは、左右を返した形
+};
+function sen(P, step = 4){   // 点をなめらかにつなぎ、同じ間かくの点にして返す
+  const R = []; for (let i = 0; i < P.length - 1; i++){ const a = P[max(0, i - 1)], b = P[i], c = P[i + 1], d = P[min(P.length - 1, i + 2)], L = (p, q) => hypot(p[0] - q[0], p[1] - q[1]), ab = L(a, b), bc = L(b, c), cd = L(c, d), m = [0, 1].map((q) => (c[q] - a[q]) / (ab + bc) * bc), n = [0, 1].map((q) => (d[q] - b[q]) / (bc + cd) * bc); for (let k = 0; k < 24; k++){ const t = k / 24, t2 = t * t, t3 = t2 * t; R.push([0, 1].map((q) => (2 * t3 - 3 * t2 + 1) * b[q] + (t3 - 2 * t2 + t) * m[q] + (3 * t2 - 2 * t3) * c[q] + (t3 - t2) * n[q])); } } R.push(P[P.length - 1]);
+  const O = [R[0]]; let rest = step; for (let i = 1; i < R.length; i++){ let [x, y] = R[i - 1], l = hypot(R[i][0] - x, R[i][1] - y); while (l >= rest){ const k = rest / l; x += (R[i][0] - x) * k; y += (R[i][1] - y) * k; O.push([x, y]); l -= rest; rest = step; } rest -= l; } O.push(R[R.length - 1]); return O;
+}
+const oku = (P, x, y, u, dir = 1, tate) => P.map(([a, b]) => tate ? [x - b * u, y + a * u] : [x + a * u * dir, y + b * u]);   // 結び目を、場所と大きさと向きを決めて置く
+function au(A, B){   // 2本（または1本）が交わる所：[A の何番, B の何番, 角度の sin]
+  const R = [], me = A === B; for (let i = 0; i < A.length - 1; i++) for (let j = me ? i + 3 : 0; j < B.length - 1; j++){ const [x, y] = A[i], [X, Y] = B[j]; if (abs(x - X) + abs(y - Y) > 26) continue; const ax = A[i + 1][0] - x, ay = A[i + 1][1] - y, bx = B[j + 1][0] - X, by = B[j + 1][1] - Y, D = ax * by - ay * bx; if (!D) continue; const t = ((X - x) * by - (Y - y) * bx) / D, s = ((X - x) * ay - (Y - y) * ax) / D; if (t >= 0 && t < 1 && s >= 0 && s < 1) R.push([i, j, abs(D) / (hypot(ax, ay) * hypot(bx, by))]); } return R;
+}
+const kawaru = (C) => { const v = C.flatMap(([i, j], n) => [[i, n], [j, n]]).sort((a, b) => a[0] - b[0]), up = {}; v.forEach(([i, n], k) => { if (k % 2 === 0) up[n] = i; }); return C.map(([i, j, s], n) => [up[n], s]); };   // 上・下・上・下
+const HON = [1, 0, 1, 1, 0, 1];   // 本結び：左のひもが、通る順に、上・下・上・上・下・上
+const honGo = (A, B) => au(A, B).sort((a, b) => a[0] - b[0]).map(([i, j, s], k) => [HON[k], HON[k] ? i : j, s]);
+
+const TENJI = [['止め結び', '1本のひもに、こぶを1つ。糸の先が、針の穴から抜けないように。'], ['8の字結び', '止め結びより大きいこぶで、ほどきやすい。船やがけで、つなが抜けるのを止めてきた。'], ['本結び', '2本のひもの、両はしをつなぐ。包帯や小包に。体重をかける所には、使いません。']];
+const HIDUKE = [['11月3日', '水・祝'], ['11月7日', '日'], ['11月13日', '土'], ['11月28日', '日']];   // 2027年
+const JIKAN = [['10:00', 8], ['11:30', 6], ['13:00', 2], ['14:30', 0], ['16:00', 5]];   // 時刻, あと何人
+const RYOKIN = 600, NIN = 4;
+
+const musubiHTML = `
+  <header data-box><p>海辺の民具館　<b>「結び目」の展覧会</b></p><p>2027年11月3日（水・祝）から28日（日）</p></header>
+  <h3><span>ほどける</span><span>ように、</span><span>結ぶ。</span></h3>
+  <form novalidate>
+    <div class="michi"><svg class="himo" aria-hidden="true"></svg><ol>${TENJI.map(([n, t], i) => `<li class="h${i}"><small>第${i + 1}室</small><b>${n}</b><span>${t}</span></li>`).join('')}</ol></div>
+    <div class="ken" data-box>
+      <fieldset class="toki"><legend>時刻の穴に、ひもを通す</legend><div>${JIKAN.map(([t, n], i) => `<label${n ? '' : ' class="off"'}><input type="radio" name="ID-t" value="${i}"${n ? '' : ' disabled'}><b>${t}</b><small>${n ? `あと${n}人` : '満員'}</small><i></i></label>`).join('')}</div></fieldset>
+      <svg class="mae" aria-hidden="true"></svg>
+      <div class="ninzu"><button type="button" class="heru" aria-label="1人へらす">−</button><p><output></output></p><button type="button" class="fuyasu" aria-label="1人ふやす">＋</button><p class="koe">1人ふえるたびに、結び目が1つふえます</p></div>
+      <div class="migi">
+        <fieldset class="hi"><legend>行く日</legend>${HIDUKE.map(([d, y], i) => `<label><input type="radio" name="ID-d" value="${i}"><span>${d}<small>（${y}）</small></span></label>`).join('')}</fieldset>
+        <div class="shime"><p class="kei"><output></output></p><p class="err" hidden></p><button type="submit" class="go"><output></output></button></div>
+        <div class="ato" hidden tabindex="-1"><p class="ok"></p><p class="uti"></p><button type="button" class="back">結びなおす</button></div>
+      </div>
+    </div>
+  </form>
+  <footer><p>館も展覧会も、架空です。結び方は、本当にある物です。</p></footer>`;
+
+function musubi(S){
+  const { $, $$, w, nar, data } = S, D = Object.assign(data, { t:data.t === undefined ? 1 : data.t, d:data.d ?? 1, n:data.n || 2 }), u = 'm' + (++uid); ids(S.root, u);
+  const T = nar ? 13 : 26, U = nar ? min(29, (w - 96) / 6.6) : 60, W = nar ? 9 : 14, Ut = W * (nar ? .92 : .95), Ul = W * (nar ? 1.8 : 1.7), GAP = nar ? 42 : 60, r = nar ? 34 : 88, ROW = nar ? [84, 300, 520, 706] : [170, 450, 712, 900], H = nar ? 742 : 950, LX = nar ? 14 : 58, RX = w - LX;
+  const sv = $('.himo'), mae = $('.mae'), er = $('.err'), go = $('.go'); $('.michi').style.height = H + 'px'; sv.setAttribute('viewBox', `0 0 ${w} ${H}`);
+  const art = () => S.has('art');
+  /* ひもを1本かく：地の色のふち → ひもの色 → よりの筋。交わる所だけ、上になる方を、もう1度かく */
+  const dd = (P) => 'M' + P.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L');
+  function suji(P, a, b, t){ let d = ''; const g = max(2, round(t * .42 / 4)); for (let i = Math.ceil(max(1, a) / g) * g; i < min(P.length - 1, b); i += g){ const x = P[i + 1][0] - P[i - 1][0], y = P[i + 1][1] - P[i - 1][1], l = hypot(x, y) || 1, tx = x / l * t * .26, ty = y / l * t * .26, nx = -y / l * t * .46, ny = x / l * t * .46; d += `M${(P[i][0] - nx - tx).toFixed(1)} ${(P[i][1] - ny - ty).toFixed(1)}L${(P[i][0] + nx + tx).toFixed(1)} ${(P[i][1] + ny + ty).toFixed(1)}`; } return d; }
+  const kaku = (P, c, t, a = 0, b = P.length) => { const d = dd(P.slice(max(0, a), b)); return (a || b < P.length ? `<path class="fuchi" d="${d}" stroke-width="${art() ? t * (t > 15 ? 1.3 : 1.38) : nar ? 7 : 11}"/>` : '') + `<path class="${c}" d="${d}" stroke-width="${art() ? t : 2}"/>` + (art() ? `<path class="suji" d="${suji(P, a, b, t)}" stroke-width="${max(1.2, t * .085)}"/>` : ''); };
+  const ue = (P, c, t, i, s, stop = 1e9) => { const k = art() ? round((t * .62 / max(.42, s) + 3) / 4) : nar ? 2 : 3; return i - k > stop ? '' : kaku(P, c, t, i - k, min(i + k + 1, stop)); };
+  const magari = (x, y0, y1, dir) => [[x - dir * r, y0], [x - dir * r * .45, y0 + r * .1], [x - dir * r * .1, y0 + r * .45], [x, y0 + r], [x, (y0 + y1) / 2], [x, y1 - r], [x - dir * r * .1, y1 - r * .45], [x - dir * r * .45, y1 - r * .1], [x - dir * r, y1]];
+  const KX = nar ? [w / 2, w / 2, w / 2] : [w * .27, w * .62, w * .36], Uh = U * (nar ? 1 : 1.02);
+  const kuro = sen([[-30, ROW[0]], ...oku(NUSHI.tome, KX[0], ROW[0], U), ...magari(RX, ROW[0], ROW[1], 1), ...oku(NUSHI.hachi, KX[1], ROW[1], Uh, -1), ...magari(LX, ROW[1], ROW[2], -1), ...oku(NUSHI.hon, KX[2], ROW[2] + .28 * Uh, Uh)]);
+  const aoAt = (x) => sen([...oku(NUSHI.hon, KX[2], ROW[2] + .28 * Uh, Uh, -1).reverse(), ...magari(RX, ROW[2], ROW[3], 1), ...(RX - r - x > 60 ? [[(RX - r + x + 30) / 2, ROW[3]]] : []), [x + 26, ROW[3]], [x + 7, ROW[3] + 8], [x, ROW[3] + 30], [x, H + 60]]);
+  const kC = kawaru(au(kuro, kuro)), kSvg = () => kaku(kuro, 'kuro', T) + kC.map(([i, s]) => ue(kuro, 'kuro', T, i, s)).join('');
+  sv.innerHTML = '<g class="g0"></g><g class="g1"></g>'; const g0 = sv.querySelector('.g0'), g1 = sv.querySelector('.g1');
+  function ao(x){ const B = aoAt(x), C = honGo(kuro, B); g1.innerHTML = kaku(B, 'ao', T) + C.map(([k, i, s]) => k ? ue(kuro, 'kuro', T, i, s) : ue(B, 'ao', T, i, s)).join(''); }
+
+  /* 券の上のひも：人数だけ、止め結びがならぶ。最後の1つは、ゆるい輪（大きさ Ul）から、締まった形（Ut）まで変わる */
+  const bx = $('.toki > div'), hx = (i) => { const e = $$('.toki i')[i], a = e.getBoundingClientRect(), b = $('.ken').getBoundingClientRect(); return a.left + a.width / 2 - b.left; };
+  let X = 0, Y0 = 0, size = Ut, reveal = 1, shown = D.n;
+  function place(){ const k = $('.ken').getBoundingClientRect(), h = $$('.toki i')[0].getBoundingClientRect(), m = mae.getBoundingClientRect(); Y0 = h.top + h.height / 2 - m.top; }
+  function mk(){
+    const P = [[X, Y0], [X, Y0 + 20]]; let y = Y0 + (nar ? 50 : 66); const top = y - 1.8 * Ut;
+    for (let i = 0; i < shown; i++){ const s = i === shown - 1 ? size : Ut, t = top + i * GAP; P.push(...oku(NUSHI.tome.slice(1, -1), X, t + 1.8 * s, s, 1, true)); }
+    const l = P[P.length - 1]; P.push([l[0], l[1] + 12], [l[0] + 2, l[1] + (nar ? 16 : 24)]);
+    const L = sen(P, 3), last = top + (shown - 1) * GAP, from = L.findIndex((p) => p[1] > last), stop = reveal >= 1 ? L.length : max(2, round(from + (L.length - from) * reveal)), Q = L.slice(0, stop), C = kawaru(au(L, L));
+    mae.innerHTML = D.t == null ? '' : kaku(Q, 'ao', W) + C.map(([i, s]) => i < stop ? ue(Q, 'ao', W, i, s, stop) : '').join('');
+  }
+  const spX = S.spring({ x:0, hz:2.2, z:.5 }, (v) => { X = v; mk(); ao(v + ($('.ken').offsetLeft)); }), spS = S.spring({ x:Ut, hz:2.8, z:.38 }, (v) => { size = v; mk(); });
+  let tw = null, busy = false; const fin = () => { if (tw){ const f = tw; tw = null; f(); } };
+  function ninzu(n){   // 1人ふえる：ひもの先が輪をくぐり（0.6秒）、引かれて締まる
+    n = clamp(n, 1, NIN); if (n === D.n) return; fin(); const plus = n > D.n; D.n = n; er.hidden = true; paint();
+    if (!S.has('move') || S.still){ shown = n; size = Ut; reveal = 1; spS.set(Ut); mk(); return; }
+    if (plus){ shown = n; spS.set(Ul); reveal = 0; tw = S.tween(.62, (k) => { reveal = MX.ease.inOutSine(k); mk(); if (k >= 1){ tw = null; reveal = 1; spS.to(Ut); } }, (k) => k); }
+    else { shown = n + 1; spS.set(Ut); tw = S.tween(.34, (k) => { size = lerp(Ut, Ul, min(1, k * 2.2)); reveal = 1 - MX.ease.inQuad(k); if (k >= 1){ tw = null; shown = n; size = Ut; reveal = 1; } mk(); }, (k) => k); }
+  }
+  function toki(i, now){ D.t = i; er.hidden = true; paint(); if (i == null){ mae.innerHTML = ''; ao(-60 + ($('.ken').offsetLeft)); return; } now ? spX.set(hx(i)) : spX.to(hx(i)); }
+
+  function paint(){
+    const t = D.t == null ? null : JIKAN[D.t], d = HIDUKE[D.d]; $('.ninzu output').textContent = D.n + '人'; $('.heru').disabled = !!D.sent || D.n <= 1; $('.fuyasu').disabled = !!D.sent || D.n >= NIN;
+    $$('.toki input').forEach((x) => { x.checked = +x.value === D.t && D.t != null; x.disabled = !!D.sent || !JIKAN[+x.value][1]; }); $$('.hi input').forEach((x) => { x.checked = +x.value === D.d; x.disabled = !!D.sent; });
+    $('.kei output').innerHTML = `<b>${yen(D.n * RYOKIN)}</b><small>1人${RYOKIN}円 × ${D.n}人</small>`; go.firstChild.textContent = `${D.n}人分の入場券を作る`; $('.shime').hidden = !!D.sent; $('.ato').hidden = !D.sent;
+    if (D.sent){ $('.ok').textContent = `${d[0]}（${d[1]}）${t[0]}、${D.n}人。`; $('.uti').textContent = `入口で、この券を見せてください。結び目${D.n}つが、${D.n}人の印です。お代${yen(D.n * RYOKIN)}は、当日どうぞ。`; }
+  }
+  function err(){ const t = D.t == null ? null : JIKAN[D.t]; const m = t == null ? 'ひもが、どの穴にも通っていません。時刻をえらんでください。' : D.n > t[1] ? `${t[0]}に入れるのは、あと${t[1]}人です。人数をへらすか、ほかの時刻の穴へ通してください。` : ''; er.textContent = m; er.hidden = !m; return m; }
+  S.on('.fuyasu', 'click', () => { ninzu(D.n + 1); S.say(`${D.n}人、${yen(D.n * RYOKIN)}`); }); S.on('.heru', 'click', () => { ninzu(D.n - 1); S.say(`${D.n}人、${yen(D.n * RYOKIN)}`); });
+  S.on('.toki input', 'change', (e) => toki(+e.target.value)); S.on('.hi input', 'change', (e) => { D.d = +e.target.value; paint(); });
+  S.on('form', 'submit', (e) => { e.preventDefault(); if (!S.has('done')) return; if (err()){ ($('.toki input:checked') || $('.toki input')).focus(); return; } D.sent = true; paint(); $('.ato').focus({ preventScroll:true }); });
+  S.on('.back', 'click', () => { D.sent = false; paint(); $('.fuyasu').focus({ preventScroll:true }); });
+  S.tie = () => { if (D.sent) return; fin(); if (D.t == null) toki(1, true); D.n = shown = max(1, D.n - 1); ninzu(D.n + 1); }; S.none = () => { D.sent = false; toki(null); err(); }; S.many = () => { D.sent = false; D.n = shown = 3; toki(2); err(); };
+  S.onStep(() => { fin(); er.hidden = true; if (!S.has('done')) D.sent = false; paint(); place(); g0.innerHTML = kSvg(); toki(D.t, true); }); paint();
+}
+IT.musubi = XS.item({ cls:'mx-x-event-musubi', name:'結び目の展覧会：1本のひもが、順路と時刻と人数をつなぐ', en:'Knot Exhibition', tags:['展覧会'], desc:'…', html:musubiHTML, build:musubi,
+  steps:[['frame'], ['type'], ['color'], ['art', { label:'ひも' }], ['move', { at:'.ninzu', show:(S) => S.tie() }], ['done', {}]].map(([id, o]) => ({ id, now:'…', ask:'…', ...o })), fixes:[], recipe:[], prompt:'…', code:'' });
 
 const pick = (...k) => k.filter((x) => IT[x]).map((x) => IT[x]);
 TABS.push(XS.tab({ id:'event', label:'催しと告知', icon:'※',
