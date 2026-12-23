@@ -80,3 +80,31 @@
   .mx-u-cut-mori .ad b{ font-size:18px; }
   .mx-u-cut-mori .ad i + i{ margin-left:0; }
 }
+
+/* あき店 → 開いた店 */
+.mx-u-cut-truck .mx-u-cut-ui{ --ink:#1e2130; --paper:#f6ecd6; }
+.mx-u-cut-truck .ad{ position:absolute; left:28px; right:28px; bottom:9px; display:flex; justify-content:space-between; align-items:baseline; color:#fff3d9; font-size:16px; font-weight:700; line-height:1.4; }
+.mx-u-cut-truck .ad b{ font-size:25px; font-weight:900; }
+@media (max-width:640px){
+  .mx-u-cut-truck .ad{ left:12px; right:8px; bottom:8px; display:block; font-size:12px; }
+  .mx-u-cut-truck .ad b{ display:block; font-size:16px; }
+  .mx-u-cut-truck .ad span{ display:block; }
+}
+
+/* 影絵の表 → 裏 */
+.mx-u-cut-kage .mx-u-cut-ui{ --ink:#24130d; --paper:#efdcc0; }
+.mx-u-cut-kage .pic{ color:#ffe9c4; font-family:"Yu Mincho", YuMincho, "Hiragino Mincho ProN", "Noto Serif JP", "BIZ UDPMincho", serif; }
+.mx-u-cut-kage h3{ position:absolute; top:30px; font-size:33px; font-weight:600; line-height:1.5; letter-spacing:.1em; writing-mode:vertical-rl; white-space:nowrap; }
+.mx-u-cut-kage .q{ right:26px; }
+.mx-u-cut-kage .q i{ display:block; margin-top:1.6em; }
+.mx-u-cut-kage .a{ right:44px; font-size:52px; line-height:1.2; }
+.mx-u-cut-kage .ad{ position:absolute; left:30px; top:34px; writing-mode:vertical-rl; font-size:14px; line-height:1.75; letter-spacing:.05em; white-space:nowrap; }
+.mx-u-cut-kage .ad b{ display:block; font-size:19px; font-weight:600; }
+.mx-u-cut-kage .ad i{ display:block; }
+@media (max-width:640px){
+  .mx-u-cut-kage h3{ writing-mode:horizontal-tb; top:12px; left:14px; right:auto !important; font-size:21px; line-height:1.4; letter-spacing:.04em; }
+  .mx-u-cut-kage .q i{ margin-top:0; }
+  .mx-u-cut-kage .a{ font-size:32px; }
+  .mx-u-cut-kage .ad{ writing-mode:horizontal-tb; left:14px; right:8px; top:auto; bottom:7px; font-size:12px; line-height:1.55; letter-spacing:0; }
+  .mx-u-cut-kage .ad b{ font-size:15px; }
+}
