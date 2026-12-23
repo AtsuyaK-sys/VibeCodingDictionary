@@ -280,7 +280,7 @@ wall.rotation.y = Math.PI / 4;           // 光にもカメラにも45度`,
 /* ---------- 切り込みの板がドームになる（真ちゅう） ---------- 三角の板が、角でつながったまま回る。中心ほど大きく回し、面積を増やす */
 items.push({ name:'切り込みの板がドームになる：のばさず、回して広げる', en:'Auxetic Dome', h:440, wide:true, tags:['3D', '真ちゅう', '切り込み', '広がる', '影'],
   desc:'切り込みを入れた真ちゅうの丸い板が、半球のドームにふくらみます。<b>金属は少しものびていません</b>。三角の板が、角でつながったまま回り、間にすき間がひらくので、面積だけが増えます。金色の三角と銅色の三角は、逆向きに回ります。真ん中ほど大きく回り、ふちの三角は回りません。ひらいたすき間を通った日ざしが、床の影の中に散らばります。平らな物から器や屋根を作る説明や、少しの力で大きく広がる仕組みの紹介に使えます。',
-  recipe:[['ひらき方', '真ん中は長さが2倍、ふちは1倍（回らない）。その間は 2 ÷（1＋距離²）倍。ふちの輪の大きさは変わらない'], ['三角の回る角度', '真ん中で60度。となり合う三角は、逆向きに回る。向きのちがいが見えるように、金色と銅色に塗り分ける'], ['時間', '1周16秒。0.4〜4.2秒 ふくらむ、その途中の2.2〜3.1秒は近よって、三角が回る所を大きく見せる。6.2〜8.6秒 カメラが上へ回る、10.6〜14.2秒 平らにもどる'], ['素材', '真ちゅう #dda74e と銅 #a5552f、金属1、粗さ .30。上のふちだけ細く面取りし、角ごとに小さなびょう'], ['光と影', '左うしろの高さ約40度から、あたたかい日ざし1つ #ffdca8。影のふちはほとんどぼかさない。床 #3e7472 は青緑で、金色を引き立てる'], ['カメラ', '画角25度。ふくらむ途中で約半分の距離まで近より、離れながら21度まで下がって盛り上がりを見せ、58度へ上がって真ん中のすき間を見せる']],
+  recipe:[['ひらき方', '真ん中は長さが2倍、ふちは1倍（回らない）。その間は 2 ÷（1＋距離²）倍。ふちの輪の大きさは変わらない'], ['三角の回る角度', '真ん中で60度。となり合う三角は、逆向きに回る。向きのちがいが見えるように、金色と銅色に塗り分ける'], ['時間', '1周16秒。0.4〜4.2秒 ふくらむ、その途中の2.2〜3.1秒は少し近よって、三角が回る所を大きく見せる。6.2〜8.6秒 カメラが上へ回る、10.6〜14.2秒 平らにもどる'], ['素材', '真ちゅう #dda74e と銅 #a5552f、金属1、粗さ .30。上のふちだけ細く面取りし、角ごとに小さなびょう'], ['光と影', '左うしろの高さ約40度から、あたたかい日ざし1つ #ffdca8。影のふちはほとんどぼかさない。床 #3e7472 は青緑で、金色を引き立てる'], ['カメラ', '画角25度。ふくらむ途中で約4分の3の距離まで近より（ふちの輪も、画面の中に残す）、離れながら21度まで下がって盛り上がりを見せ、58度へ上がって真ん中のすき間を見せる']],
   reduce:'ふくらみきって、床の影にすき間の模様が出ている1枚で止めます。',
   prompt:`three.js で、切り込みを入れた真ちゅうの丸い板が、のびずに半球のドームへふくらむ見本を作ってください。
 ・しくみ：板は同じ大きさの正三角形（中心から外まで6枚ぶん。小さすぎると、回っているのが見えない）。となりどうしは角でつながり、交互に逆向きに回る。回る角度が大きいほど、間に三つまたの星の形のすき間がひらき、面積が増える。三角の大きさは変えない。
@@ -290,8 +290,8 @@ items.push({ name:'切り込みの板がドームになる：のばさず、回�
 ・素材：金属1、粗さ .30。厚みを付け、上のふちを細く面取り。まわりを、みがいた真ちゅうの輪で押さえる。
 ・光：左うしろ、高さ約40度からあたたかい日ざしを1つ（#ffdca8）。影のふちははっきりさせ、床の影の中に光の粒が散るのを見せる。写り込みは左上に大きな灯り、右に細い青白い灯り。
 ・床：青緑 #3e7472。明るい所はドームのまわりだけにし、奥へ行くほど暗く。
-・動き：1周16秒。0.4〜4.2秒でゆっくりふくらむ。途中の2.2〜3.1秒は、カメラが約半分の距離まで近よって、数枚の三角が回る所を大きく見せる → 離れて全体を2秒見せる → カメラが上へ回って、真ん中の大きなすき間を見せる → 10.6〜14.2秒で平らにもどる。
-・カメラ：画角25度。ふくらむ間は低く、そのあと高く。右に影が入るよう、ドームは少し左に置く。
+・動き：1周16秒。0.4〜4.2秒でゆっくりふくらむ。途中の2.2〜3.1秒は、カメラが約4分の3の距離まで近よって、三角が回る所を大きく見せる（ふちの輪は、画面の外へ切らない） → 離れて全体を2秒見せる → カメラが上へ回って、真ん中の大きなすき間を見せる → 10.6〜14.2秒で平らにもどる。
+・カメラ：画角25度。ふくらむ間は低く、そのあと高く。右に影が入るよう、ドームは少し左に置く。金属の板に灯りがまともに写って白く飛ぶ所は、明るさの上をおさえて、金色を残す。
 ・スマホの幅では三角を5枚ぶんに減らし、全体を入れる。動きを減らす設定では、ふくらんで影が出ている1枚で止める。`,
   code:`// 中心からの距離 r（0〜1）で、のばす倍率と回す角度が決まる
 const scale = Math.pow(2 / (1 + r * r), s);             // s：0 平ら 〜 1 半球
@@ -314,7 +314,7 @@ triangles.forEach(t => {
     const link = []; for (const t of tris) if (!t.k){ const L = [[0, t.i - 1, t.j, 1], [1, t.i - 1, t.j - 1 + 0, 1], [2, t.i, t.j, 0]]; t.L = L; }
     const TB = 160, zt = new Float32Array(TB + 1), rt = new Float32Array(TB + 1), lt = new Float32Array(TB + 1);
     const c0 = new T.Vector3(), er = new T.Vector3(), ef = new T.Vector3(), X = new T.Vector3(), Y = new T.Vector3(), Z = new T.Vector3(), M = new T.Matrix4();
-    const brass = hook(T, new T.MeshPhysicalMaterial({ color:'#ffffff', metalness:1, roughness:.3 }), { taps:20 });
+    const brass = hook(T, new T.MeshPhysicalMaterial({ color:'#ffffff', metalness:1, roughness:.3 }), { taps:20, out:'{ float l = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)); if (l > .8) outgoingLight *= (.8 + .55 * (1. - exp(-(l - .8) / .9))) / l; }' }) /* 灯りがまともに写る板が、白く飛ばないように、明るい所だけおさえる */;
     const mesh = new T.InstancedMesh(plate, brass, tris.length); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; { const cA = new T.Color('#dda74e'), cB = new T.Color('#a5552f'); tris.forEach((t, n) => mesh.setColorAt(n, t.k ? cB : cA)); } const root = S.group(); root.position.y = .16; root.add(mesh);
     let sgn = 1, off = 0; const TH = .044;
     const shape = (s) => { let z = 0; for (let i = 0; i <= TB; i++){ const q = i / TB, l = Math.pow(2 / (1 + q * q), s), g = 1 - 2 * s * q * q / (1 + q * q); lt[i] = l; rt[i] = l * q; if (i){ const qm = (i - .5) / TB, lm = Math.pow(2 / (1 + qm * qm), s), gm = 1 - 2 * s * qm * qm / (1 + qm * qm); z -= lm * Math.sqrt(Math.max(0, 1 - gm * gm)) / TB; } zt[i] = z; } const z0 = -z;
@@ -329,9 +329,9 @@ triangles.forEach(t => {
     const rivet = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), S.mat('#f0c878', .2, 1), pair.length); rivet.castShadow = true; rivet.frustumCulled = false; root.add(rivet); const Q = new T.Quaternion(), SV = new T.Vector3(.034, .034, .034);
     // 板のふちを押さえる輪
     const rg = (() => { const L = [[1.0, -.0], [1.0, .03], [1.008, .042], [1.075, .042], [1.09, .028], [1.09, -.05], [1.0, -.05], [1.0, -.0]].map(q => new T.Vector2(q[0] * RD, q[1])); return new T.LatheGeometry(L, 128); })(); const ring = S.add(rg, hook(T, new T.MeshPhysicalMaterial({ color:'#c98f3f', metalness:1, roughness:.22, side:T.DoubleSide }), {}), root); root.position.y = .06; const lip = new T.Mesh(new T.RingGeometry(.84 * RD, 1.01 * RD, 128), S.mat('#a97a35', .34, 1)); lip.rotation.x = -PI / 2; lip.position.y = -.03; lip.receiveShadow = true; root.add(lip);
-    let was = -1; const LOOP = 16, tx = nar ? .3 : .7;
-    S.frame = (dt, t) => { const u = mod(t, LOOP), s = track([[0, 0], [.4, 0], [4.2, 1, ease.inOutCubic], [10.6, 1], [14.2, 0, ease.inOutCubic], [LOOP, 0]], u), e = track([[0, .62], [.4, .62], [4.4, .36, ease.inOutSine], [6.2, .36], [8.6, 1.02, ease.inOutSine], [10.6, 1.02], [14.2, .62, ease.inOutSine], [LOOP, .62]], u); z = track([[0, 0], [.5, 0], [2.2, 1, ease.inOutSine], [3.1, 1], [5, 0, ease.inOutSine], [LOOP, 0]], u), D0 = lerp(nar ? 8.2 : 10, nar ? 4.9 : 5.4, z), cx = tx * (1 - z); if (Math.abs(s - was) > 1e-5){ put(s); was = s; }
-      S.cam.position.set(cx + Math.sin(.06) * Math.cos(e) * D0, .7 + Math.sin(e) * D0, .25 + Math.cos(e) * D0); S.cam.lookAt(cx, lerp(lerp(.72, .55, sm(.4, 1, e)), .1 + 1.4 * s, z), lerp(.25, .55, z));
+    let was = -1; const LOOP = 16, tx = nar ? .46 : .7; if (nar) S.cam.setViewOffset(w, h, 0, -h * clamp((h / w - 1.2) * .2, .03, .085), w, h);
+    S.frame = (dt, t) => { const u = mod(t, LOOP), s = track([[0, 0], [.4, 0], [4.2, 1, ease.inOutCubic], [10.6, 1], [14.2, 0, ease.inOutCubic], [LOOP, 0]], u), e = track([[0, .62], [.4, .62], [4.4, .36, ease.inOutSine], [6.2, .36], [8.6, 1.02, ease.inOutSine], [10.6, 1.02], [14.2, .62, ease.inOutSine], [LOOP, .62]], u); z = track([[0, 0], [.5, 0], [2.2, 1, ease.inOutSine], [3.1, 1], [5, 0, ease.inOutSine], [LOOP, 0]], u), D0 = lerp(nar ? 8.5 : 10, nar ? 6.9 : 7.5, z), cx = tx * (1 - z); if (Math.abs(s - was) > 1e-5){ put(s); was = s; }
+      S.cam.position.set(cx + Math.sin(.06) * Math.cos(e) * D0, .7 + Math.sin(e) * D0, .25 + Math.cos(e) * D0); S.cam.lookAt(cx, lerp(lerp(.72, .55, sm(.4, 1, e)), .1 + (nar ? .95 : .6) * s, z), lerp(.25, .55, z));
       say(s < .01 ? '切り込みを入れた、平らな板' : s > .99 ? (e > .8 ? '真ん中ほど、すき間は大きい' : 'ふちの輪は、はじめと同じ大きさ') : u < 7 ? '三角が角でつながったまま回り、すき間がひらく' : '三角が逆に回り、すき間がとじる'); };
   }, { cam:[.9, 4.1, 9.6], target:[.75, .72, .25], fov:25, fit:1.5, orbit:false, bg:'#3e7472', still:5.4, label:'切り込みの入った真ちゅうの丸い板がふくらんで半球のドームになり、床の影の中に光の粒が散らばる' }) });
 /* ---------- ねじれて縮むちょうちん（和紙） ---------- 1段は、2つの角度でだけ紙が自然な長さになる。その間は約3%のびるので、ぱちんと飛び移る */
