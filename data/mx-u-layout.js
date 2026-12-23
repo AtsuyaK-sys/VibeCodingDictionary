@@ -504,7 +504,7 @@ IT.river = { name:'曲がった川をまっすぐにのばすと、地図が橋�
     const N = 420, raw = []; for (let i = 0; i < CP.length - 1; i++){ const a = CP[max(0, i - 1)], b = CP[i], c = CP[i + 1], d = CP[min(CP.length - 1, i + 2)]; for (let j = 0; j < 40; j++){ const t = j / 40, f = (k) => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t); raw.push([f(0), f(1)]); } } raw.push(CP[CP.length - 1]);
     const len = [0]; for (let i = 1; i < raw.length; i++) len.push(len[i - 1] + hypot(raw[i][0] - raw[i - 1][0], raw[i][1] - raw[i - 1][1])); const LL = len[len.length - 1], pt = []; for (let i = 0, j = 0; i <= N; i++){ const s = i / N * LL; while (j < len.length - 2 && len[j + 1] < s) j++; const t = inv(len[j], len[j + 1], s); pt.push([lerp(raw[j][0], raw[j + 1][0], t), lerp(raw[j][1], raw[j + 1][1], t)]); }
     const TH = []; for (let i = 0; i < N; i++){ let a = atan2(pt[i + 1][1] - pt[i][1], pt[i + 1][0] - pt[i][0]); if (i) a = TH[i - 1] + mod(a - TH[i - 1] + PI, TAU) - PI; TH.push(a); }
-    const END = nar ? PI / 2 : 0, LEN = nar ? h - 186 - 24 : w - 60, X1 = nar ? 26 : 44, Y1 = nar ? 186 : 226, wid = (s) => (nar ? 3 : 5) + (nar ? 17 : 34) * pow(s, 1.25);
+    const END = nar ? PI / 2 : 0, LEN = nar ? h - 186 - 24 : w - 60, X1 = nar ? 26 : 44, Y1 = nar ? 186 : 218, wid = (s) => (nar ? 3 : 5) + (nar ? 17 : 34) * pow(s, 1.25);
     /* 地図の地：川から離れるほど高い。高さを段に分けて塗る */
     const land = sheet(w, h, 1, (c) => { const Q = 6, cw = ceil(w / Q) + 2, ch = ceil(h / Q) + 2, H = new Float32Array(cw * ch); for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++){ let d = 1e9; for (let k = 0; k < pt.length; k += 5) d = min(d, (pt[k][0] - i * Q) ** 2 + (pt[k][1] - j * Q) ** 2); const u = i * Q / w, v = j * Q / h; H[j * cw + i] = sm(8, nar ? 80 : 120, sqrt(d)) * (.62 - .34 * (nar ? v : u)) + .34 * fbm(i * .055 + 4, j * .055, 0, 3) + .1; }
       const im = c.createImageData(w, h), T = [[207, 201, 234], [194, 187, 227], [179, 171, 218], [162, 153, 207], [144, 134, 194]], L = [.2, .36, .5, .64]; const at2 = (x, y) => { const a = x / Q, b = y / Q, i = a | 0, j = b | 0, u = a - i, v = b - j, o = j * cw + i; return lerp(lerp(H[o], H[o + 1], u), lerp(H[o + cw], H[o + cw + 1], u), v); };
@@ -535,7 +535,7 @@ IT.river = { name:'曲がった川をまっすぐにのばすと、地図が橋�
       g.strokeStyle = 'rgba(150,164,240,.75)'; g.lineWidth = 1.3; for (const [o, ph, ds] of [[.42, 0, 34], [-.4, 20, 46], [0, 44, 60]]){ g.setLineDash([ds * .5, ds]); g.lineDashOffset = -T * 26 - ph; g.beginPath(); for (let i = round(N * .22); i <= N; i += 3) g.lineTo(...side(i, o)); g.stroke(); } g.setLineDash([]);
       // 橋
       KM.forEach((km, b) => { const s = km / TOT, i = round(s * N), a = ang[i], L = W(s) + (nar ? 11 : 20), th = nar ? 6 : 9, near = max(0, 1 - abs(boat - s) / .028); g.save(); g.translate(pts[i][0], pts[i][1]); g.rotate(a); g.fillStyle = 'rgba(20,26,80,.35)'; g.fillRect(-th / 2 + 2, -L / 2 + 3, th, L); g.fillStyle = YE; g.fillRect(-th / 2, -L / 2, th, L); g.fillStyle = '#fffdf4'; g.fillRect(-th / 2, -L / 2, th, 4); g.fillRect(-th / 2, L / 2 - 4, th, 4); g.restore();
-        const q = li[b], [ox, oy] = OFF[b], x0 = pts[i][0] + ox, y0 = pts[i][1] + oy, x1 = nar ? pts[i][0] + 34 : pts[i][0] - 14, y1 = nar ? pts[i][1] - 11 : pts[i][1] + 78, e = sm(.08, .5, K), k = nar ? 1 : lerp(.82, 1, e); q.e.style.transform = `translate(${lerp(x0, x1, e).toFixed(1)}px, ${min(lerp(y0, y1, e), nar ? 1e4 : h - 98).toFixed(1)}px) scale(${k.toFixed(3)})`; const f = S.cur ? pr(p, D - .5 + b * .09, .45) : 1 - pr(p, 0, .3); q.k.style.opacity = q.t.style.opacity = p > 8 ? S.cur : f; q.e.style.setProperty('--on', near.toFixed(2)); });
+        const q = li[b], [ox, oy] = OFF[b], x0 = pts[i][0] + ox, y0 = pts[i][1] + oy, x1 = nar ? pts[i][0] + 32 : pts[i][0] - 16, y1 = nar ? pts[i][1] - 12 : pts[i][1] + 82, e = sm(.08, .5, K), k = nar ? 1 : lerp(.7, 1, e); q.e.style.transform = `translate(${lerp(x0, x1, e).toFixed(1)}px, ${min(lerp(y0, y1, e), nar ? 1e4 : h - 146 * k).toFixed(1)}px) scale(${k.toFixed(3)})`; const f = S.cur ? pr(p, D - .5 + b * .09, .45) : 1 - pr(p, 0, .3); q.k.style.opacity = q.t.style.opacity = p > 8 ? S.cur : f; q.e.style.setProperty('--on', near.toFixed(2)); });
       // 舟
       { const i = boat * N, a = floor(i), t = i - a, x = lerp(pts[a][0], pts[min(N, a + 1)][0], t), y = lerp(pts[a][1], pts[min(N, a + 1)][1], t), z = nar ? .72 : lerp(1, 1.3, m); g.save(); g.translate(x, y); g.rotate(ang[a] + .06 * sin(T * 2)); g.scale(z, z); g.fillStyle = '#fffdf4'; g.strokeStyle = NV; g.lineWidth = 1.6; g.beginPath(); g.moveTo(17, 0); g.quadraticCurveTo(5, -9, -13, -6); g.lineTo(-13, 6); g.quadraticCurveTo(5, 9, 17, 0); g.fill(); g.stroke(); g.fillStyle = '#e2573a'; g.beginPath(); g.arc(-3, 0, 3.6, 0, TAU); g.fill(); g.restore(); }
       two.forEach((e, i) => { e.style.opacity = p > 8 ? +(i === S.cur) : i === S.cur ? pr(p, 1.4, .5) : 1 - pr(p, 0, .3); });
@@ -544,17 +544,17 @@ IT.river = { name:'曲がった川をまっすぐにのばすと、地図が橋�
 };
 
 Object.assign(IT.river, {
-  recipe:[['画面', '上に題（62px）と切りかえ、下は画面の端まで全部が地図。一覧では、上から4割の高さに川が1本の横線で通る'], ['川', '長さの割合を持った1本の線。源の幅5pxから海の幅39pxへ太る。一覧では1.45倍に太くする'], ['橋', '川の線の上に「源から何km」で置く。1.2・4.0・7.1・9.8・13.5・17.2・20.0・24.4・29.0km（全長31km）'], ['色', '地は藤色の5段（#cfc9ea〜#9086c2）、川と文字は紺 #1f2b70、橋は山吹 #f4b323、舟は白'], ['文字', 'ゴシックの縦書き。橋の名前25px、ひとこと14.5px、距離は横書きで13px。地図では名前だけを0.82倍で出す'], ['のばす動き', '2.4秒から2.7秒かけて、上流から順に曲がりがほどける。同時に全体を縮め、画面の外へ出さない'], ['地図の消え方', '川が動き始めると、山と町が先にうすくなる。橋の名前は、いつも自分の橋に付いて動く'], ['言葉の出し方', 'まっすぐになってから、距離とひとことを、上流の橋から0.09秒ずつ遅らせて出す'], ['舟', '源から海へ下る。舟が通る橋の名前に、山吹の線が付く']],
+  recipe:[['画面', '上に題（62px）と切りかえ、下は画面の端まで全部が地図。一覧では、上から4割の高さに川が1本の横線で通る'], ['川', '長さの割合を持った1本の線。源の幅5pxから海の幅39pxへ太る。一覧では1.45倍に太くする'], ['橋', '川の線の上に「源から何km」で置く。1.2・4.0・7.1・9.8・13.5・17.2・20.0・24.4・29.0km（全長31km）'], ['色', '地は藤色の5段（#cfc9ea〜#9086c2）、川と文字は紺 #1f2b70、橋は山吹 #f4b323、舟は白'], ['文字', 'ゴシックの縦書き。橋の名前30px、ひとこと17.5px、距離は横書きで15.5px。地図では名前だけを0.7倍で出す'], ['のばす動き', '2.4秒から2.7秒かけて、上流から順に曲がりがほどける。同時に全体を縮め、画面の外へ出さない'], ['地図の消え方', '川が動き始めると、山と町が先にうすくなる。橋の名前は、いつも自分の橋に付いて動く'], ['言葉の出し方', 'まっすぐになってから、距離とひとことを、上流の橋から0.09秒ずつ遅らせて出す'], ['舟', '源から海へ下る。舟が通る橋の名前に、山吹の線が付く']],
   reduce:'川がまっすぐになった一覧の1枚で止めます。「地図」を押すと、動きなしで地図にもどります。',
   prompt:`架空の川「瀬名川」の、九つの橋をめぐる案内の画面を作ってください。曲がった川の地図が、まっすぐにのびて、そのまま橋の一覧になります。HTML・CSS・Canvas だけで作ります。
 ・主役：源から海まで31kmの1本の川と、9つの橋。橋は「源から何km」で持つ（1.2・4.0・7.1・9.8・13.5・17.2・20.0・24.4・29.0）。
 ・地図の画面：画面の端まで全部を地図にする。川は左の山から右の海へ、大きく4回曲がる。幅は5pxから39pxへ太くする。高い所ほど濃い5段の色で塗り、橋の近くに小さな家、山に木を置く。橋の名前だけを、橋のわきに縦書きで出す。
-・一覧の画面：川を、上から4割の高さに、左から右へ1本の太い横線で通す。橋は線の上の、距離の割合どおりの所。橋の下に、距離（横書き13px）、名前（縦書き25pxの太字）、ひとこと（縦書き14.5px）を置く。
+・一覧の画面：川を、上から4割の高さに、左から右へ1本の太い横線で通す。橋は線の上の、距離の割合どおりの所。橋の下に、距離（横書き15.5px）、名前（縦書き30pxの太字）、ひとこと（縦書き17.5px）を置く。
 ・色：地は藤色 #cfc9ea〜#9086c2、川と文字は紺 #1f2b70、橋は山吹 #f4b323、舟は白。書体はゴシックだけ。題は62pxで左上、「地図／一覧」のボタンは右上。
 ・動き：2.4秒から2.7秒かけて、上流から順に曲がりをほどく。線の長さの割合は変えない（各点の向きの角度を、少しずつ横向きへそろえて、つなぎ直す）。画面からはみ出さないよう、全体を縮めながら動かす。山と町は先に消す。
 ・橋の名前は、消さずに、いつも自分の橋に付いて動かす。まっすぐになってから、距離とひとことを、上流から0.09秒ずつ遅らせて出す。
 ・小さな白い舟が、源から海へゆっくり下る。舟が通っている橋の名前に、山吹の線を付ける。
-・スマホ：川を上から下へまっすぐにのばし、橋の右に名前・距離・ひとことを横書きで置く。
+・スマホ：川を上から下へまっすぐにのばし、橋の右に名前（15px）・距離・ひとこと（13px）を横書きで置く。文は、広い画面と同じ物をぜんぶ出す。
 ・一覧は本物の ol と li、切りかえは button と aria-pressed で作る。動きを減らす設定では、一覧で止める。
 ・入れない物：実在の地図の写し、紙をめくる動き、地図と一覧を別々に作って、すっと入れかえること。`,
   code:`// 川を「同じ長さの短い棒の、向きの並び」で持つ。向きをそろえると、長さの割合を変えずにのびる

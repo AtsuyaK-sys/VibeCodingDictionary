@@ -112,7 +112,7 @@
 
 /* 折りたたみ新聞 */
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-layout-news){ --stage-h:706px !important; } }
-@media (max-width:300px){ .stage:has(> .stage-inner > .mx-u-layout-news){ --stage-h:762px !important; } }
+@media (max-width:300px){ .stage:has(> .stage-inner > .mx-u-layout-news){ --stage-h:782px !important; } }
 .mx-u-layout-news{ --pw:286px; color:#1b1918; }
 .mx-u-layout-news .big b, .mx-u-layout-news .big i{ position:absolute; left:0; top:0; transform-origin:0 0; font-style:normal; font-weight:900; font-size:100px; line-height:1; color:#ee5236; font-family:"Noto Sans JP", system-ui, sans-serif; }
 .mx-u-layout-news .cap{ position:absolute; margin:0; color:#f1ece0; font-size:19px; font-weight:700; white-space:nowrap; }
@@ -166,14 +166,14 @@
   .mx-u-layout-news .seg{ left:10px; right:10px; bottom:8px; gap:4px; }
   .mx-u-layout-news .seg button{ flex:1; padding:2px; min-height:44px; font-size:12.5px; }
 }
-@media (max-width:300px){ .mx-u-layout-news .hb{ height:216px; } .mx-u-layout-news .hc{ height:250px; } .mx-u-layout-news .pp{ height:198px; } }
+@media (max-width:300px){ .mx-u-layout-news .hb{ height:216px; } .mx-u-layout-news .hc{ height:270px; } .mx-u-layout-news .pp{ height:198px; } }
 
 /* 川の地図 */
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-layout-river){ --stage-h:760px !important; } }
 .mx-u-layout-river{ color:#1f2b70; }
 .mx-u-layout-river .ttl{ position:absolute; left:40px; top:24px; }
 .mx-u-layout-river .ttl b{ display:block; font-size:62px; font-weight:900; line-height:1.15; letter-spacing:.02em; }
-.mx-u-layout-river .two{ display:grid; margin-top:4px; font-size:15px; font-weight:700; }
+.mx-u-layout-river .two{ display:grid; margin-top:4px; font-size:17px; font-weight:700; }
 .mx-u-layout-river .two i{ grid-area:1 / 1; }
 .mx-u-layout-river .seg{ position:absolute; right:58px; top:34px; display:flex; }
 .mx-u-layout-river .seg button{ min-height:44px; min-width:84px; border:2px solid #1f2b70; background:#d3cdec; font-size:16px; font-weight:900; }
@@ -181,10 +181,10 @@
 .mx-u-layout-river .seg button[aria-pressed=true]{ background:#1f2b70; color:#fff; }
 .mx-u-layout-river ol{ list-style:none; padding:0; }
 .mx-u-layout-river li{ position:absolute; left:0; top:0; transform-origin:0 0; height:300px; writing-mode:vertical-rl; display:block; line-height:1.3; }
-.mx-u-layout-river li b{ position:absolute; left:0; top:0; padding:3px 0; font-size:25px; font-weight:900; letter-spacing:.08em; white-space:nowrap; }
+.mx-u-layout-river li b{ position:absolute; left:0; top:0; padding:3px 0; font-size:30px; font-weight:900; letter-spacing:.08em; white-space:nowrap; }
 .mx-u-layout-river li b::after{ content:""; position:absolute; right:-5px; top:0; bottom:0; width:5px; background:#f4b323; opacity:var(--on, 0); }
-.mx-u-layout-river li span{ position:absolute; writing-mode:horizontal-tb; left:-6px; top:-22px; font-size:13px; font-weight:700; white-space:nowrap; }
-.mx-u-layout-river li em{ position:absolute; right:3px; top:5px; height:262px; font-size:14.5px; font-weight:400; line-height:1.55; }
+.mx-u-layout-river li span{ position:absolute; writing-mode:horizontal-tb; left:-8px; top:-25px; font-size:15.5px; font-weight:700; white-space:nowrap; }
+.mx-u-layout-river li em{ position:absolute; right:3px; top:5px; height:270px; font-size:17.5px; font-weight:500; line-height:1.5; }
 @media (max-width:640px){
   .mx-u-layout-river .ttl{ left:14px; top:10px; right:8px; }
   .mx-u-layout-river .ttl b{ font-size:42px; }
@@ -192,13 +192,13 @@
   .mx-u-layout-river .seg{ left:14px; right:auto; top:92px; }
   .mx-u-layout-river .seg button{ min-width:70px; font-size:14px; }
   .mx-u-layout-river li{ writing-mode:horizontal-tb; height:auto; }
-  .mx-u-layout-river li b{ font-size:14px; padding:0; letter-spacing:0; }
+  .mx-u-layout-river li b{ font-size:15px; padding:0; letter-spacing:0; }
   .mx-u-layout-river li b::after{ left:0; right:0; top:auto; bottom:-1px; width:auto; height:4px; }
-  .mx-u-layout-river li span{ left:auto; right:auto; top:1px; left:76px; font-size:12px; }
-  .mx-u-layout-river li em{ left:0; right:auto; top:19px; height:auto; width:max-content; font-size:12px; line-height:1.3; }
+  .mx-u-layout-river li span{ left:auto; right:auto; top:1px; left:82px; font-size:13px; }
+  .mx-u-layout-river li em{ left:0; right:auto; top:21px; height:auto; width:max-content; font-size:13px; line-height:1.3; }
 }
-.mx-u-layout-river .two u{ text-decoration:none; }
-@media (max-width:640px){ .mx-u-layout-river .two u{ display:none; } }
+.mx-u-layout-river .two u{ display:inline-block; text-decoration:none; }
+@media (max-width:300px){ .mx-u-layout-river .two i{ line-height:1.35; } .mx-u-layout-river .seg{ top:100px; } .mx-u-layout-river li em{ font-size:12px; } }
 
 /* 記録表と手紙 */
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-layout-table){ --stage-h:760px !important; } }
