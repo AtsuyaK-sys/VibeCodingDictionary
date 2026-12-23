@@ -6,7 +6,7 @@ let uid = 0;
 // id・for・name などの「ID-」を、作り直しやほかの件と重ならない名前に替える
 const ids = (root, u) => root.querySelectorAll('[id^="ID-"],[for^="ID-"],[name^="ID-"],[aria-describedby],[aria-labelledby]').forEach((n) => ['id', 'for', 'name', 'aria-describedby', 'aria-labelledby'].forEach((a) => { const v = n.getAttribute(a); if (v) n.setAttribute(a, v.replace(/ID-/g, u + '-')); }));
 // 押した後に出た物が、上の帯か画面の下にかくれていたら、見える所まで送る。el の上から el2 の下まで。入りきらない時は、下を優先
-const intoView = (S, el, el2 = el, pad = 10) => { const a = el.getBoundingClientRect().top, b = el2.getBoundingClientRect().bottom, t = (parseFloat(getComputedStyle(S.root).getPropertyValue('--xs-top')) || 0) + pad, u = innerHeight - pad, d = b > u ? b - u : a < t ? max(a - t, b - u) : 0; if (abs(d) > 1 && !document.documentElement.classList.contains('xs-frozen')) window.scrollBy({ top:d, behavior:S.still ? 'auto' : 'smooth' }); };
+const intoView = (S, el, el2 = el, pad = 10) => { const a = el.getBoundingClientRect().top, b = el2.getBoundingClientRect().bottom, o = S.root.closest('.xs').querySelector('.xs-bar'), t = max(parseFloat(getComputedStyle(S.root).getPropertyValue('--xs-top')) || 0, o ? (parseFloat(getComputedStyle(o).top) || 0) + o.offsetHeight : 0) + pad, u = innerHeight - pad, d = b > u ? b - u : a < t ? max(a - t, b - u) : 0; if (abs(d) > 1 && !document.documentElement.classList.contains('xs-frozen')) window.scrollBy({ top:d, behavior:S.still ? 'auto' : 'smooth' }); };
 
 /* ---------- 分数くらべ ---------- 同じ長さの2本のようかん。答えると、同じ大きさに切りなおされ、同じ分だけ消えて、ちがいだけが残る */
 const TOI = [[[1, 2], [2, 3]], [[3, 4], [2, 3]], [[2, 4], [3, 6]], [[3, 5], [1, 2]], [[7, 9], [5, 6]]];   // [上, 下]。どれも、ちがいは切りなおした1切れ分か、0
@@ -368,6 +368,156 @@ function utsuwa(S){
   S.check = () => { D.sent = false; D.name = nm.value = ''; paint(); err(true); }; S.many = () => { D.sent = false; D.n = 5; D.k = 1; paint(); }; S.order = () => { D.name = nm.value = '見本 たろう'; err(false); D.n = 2; D.k = 0; D.sent = true; paint(); };
   S.onStep(() => { err(false); if (!S.has('done')) D.sent = false; paint(); redraw(); }); paint();
 }
+
+/* ---------- もぐらの郵便屋 ---------- 地面の断面。部屋がトンネルでつながり、始めると、もぐらが掘った先が次の画面になる */
+const JI = {   // 題字。16×16のドットを、この画面のために1字ずつ打った
+  も:'......##........|......##........|......##........|..##########....|......##........|......##........|......##........|..##########....|......##........|......##......##|......##......##|......##......##|......###....##.|.......#######..|........####....|................',
+  ぐ:'..........##.#.#|.........##..#.#|........##...#.#|.......##.......|......##........|.....##.........|....##..........|...##...........|...##...........|....##..........|.....##.........|......##........|.......##.......|........##......|.........##.....|..........##....',
+  ら:'.....###........|.......####.....|................|...##...........|...##...........|...##..#####....|...##.##...##...|...####.....##..|...###......##..|............##..|............##..|...........##...|..........###...|.......####.....|....####........|................',
+  ゆ:'..........##....|..........##....|..##....######..|..##..##..##.##.|..##.##...##..##|..####....##..##|..###.....##..##|..##......##..##|..##......##..##|..##......##.##.|..##...#######..|..........##....|.........###....|........###.....|......###.......|................',
+  う:'.....#####......|.........###....|................|.....######.....|...###....###...|...........###..|............##..|............##..|............##..|............##..|...........##...|..........###...|.........###....|.......###......|.....###........|................',
+  び:'.............#.#|..######.....#.#|......##..#..#.#|.....##...##....|....##....###...|...##.....####..|..##......##.##.|..##......##..##|..##......##....|..##......##....|..##.....##.....|..##.....##.....|...##...##......|....#####.......|................|................',
+  ん:'.......##.......|.......##.......|......##........|......##........|.....##.........|.....##.........|....#####.......|....##..##......|...##...##......|...##...##....##|..##....##....##|..##....##...##.|..##....##..##..|.##......#####..|.##.......###...|................',
+};
+const MOGU = ['....rrrrr........', '...rrrrrrr.......', '...rrrrrrrrrr....', '..bbbbbbbbb......', '.bbbbbbbbkbbb....', 'bbbbbbbbbbbbbbb..', 'bbyybbbbbbbbbbbnn', 'byyyybbbbbbbbb.n.', 'byyyybbbbbbbb....', 'bbyybbbbbppp.....', 'kbbbbbbbbppppp...', '.kkkkkkkkk.ppp...', '..ppp..ppp.......'];
+const EMAKI = { r:'#d3322a', b:'#5b4347', k:'#33232a', p:'#f3a7a0', n:'#d9524f', y:'#f2b632', w:'#ffffff', s:'#a99a8c', t:'#7d6f66', u:'#d3c7b8', l:'#cfe0ea' };
+const TEGAMI = ['wwwwwwwwwww', 'wkwwwwwwwkw', 'wwkwwwwwkww', 'wwwkwwwkwww', 'wwwwkrkwwww', 'wwwwwrwwwww', 'wwwwwwwwwww'], ISI = ['...uuuss....', '..uusssssst.', '.uussssssstt', '.usssssssstt', 'uusssssssstt', 'usssssstsstt', 'ussstsssstt.', 'sssssssssttt', '.sssssstttt.', '..tttttttt..'],
+  POST = ['..rrrrrrrr..', '.rrrrrrrrrr.', '.rrrrrrrrrr.', '.rkkkkkkkkr.', '.rrrrrrrrrr.', '.rrwwwwwwrr.', '.rrwrrrrwrr.', '.rrwwwwwwrr.', '.rrrrrrrrrr.', '.rrrrrrrrrr.', '...kkkkkk...', '...kkkkkk...'];
+const KOTE = ['kkkkkkkk', 'kwwwwwwk', 'kwkwwkwk', 'kwwkkwwk', 'kwwwwwwk', 'kkkkkkkk'];
+const LV = [['やさしい', 3, .07, '石は少し'], ['ふつう', 4, .14, '石は多め'], ['むずかしい', 5, .21, '石だらけ']], KEY = ['矢印キー', '十字ボタン'];
+const moguraHTML = `
+  <div class="mado">
+    <div class="iri">
+      <h3><span class="ji">もぐら</span><span class="ji">ゆうびん</span></h3>
+      <p class="osu">土の中へ、手紙をとどけるゲーム</p>
+      <i class="ana a0"></i><i class="ana a1"></i><i class="ana a2"></i><i class="ana a3"></i>
+      <div class="heya r1" data-box><label for="ID-n">なまえ</label><input type="text" id="ID-n" maxlength="6" autocomplete="nickname" aria-describedby="ID-h"><small id="ID-h">6文字まで。空なら「もぐら」</small><i class="s" data-pic="もぐら"></i></div>
+      <fieldset class="heya r2" data-box><legend>むずかしさ</legend><i class="s"></i><div class="era">${LV.map(([n, c, , t], i) => `<label><input type="radio" name="ID-l" value="${i}"><span><b>${n}</b><i class="te" style="--n:${c}"></i><small>手紙${c}通<br>${t}</small></span></label>`).join('')}</div></fieldset>
+      <fieldset class="heya r3" data-box><legend>うごかしかた</legend><i class="s"></i><div class="era">${KEY.map((n, i) => `<label><input type="radio" name="ID-k" value="${i}"><span><b>${n}</b></span></label>`).join('')}</div></fieldset>
+      <div class="heya r4" data-box><i class="s"></i><button type="button" class="go">掘りはじめる</button></div>
+    </div>
+    <div class="tuti" aria-hidden="true"></div>
+    <div class="tugi" hidden>
+      <div class="kaban"><p class="ka"><output></output></p><p class="si"><output></output></p></div>
+      <div class="hata" tabindex="0" role="group"></div>
+      <div class="juji" role="group" aria-label="もぐらを動かす">${[['←', '左', -1, 0], ['↑', '上', 0, -1], ['↓', '下', 0, 1], ['→', '右', 1, 0]].map(([c, n, x, y]) => `<button type="button" data-x="${x}" data-y="${y}" aria-label="${n}へ掘る"><output aria-live="off">${c}</output></button>`).join('')}</div>
+      <div class="owari" hidden><button type="button" class="mou"><output>もう一度</output></button><button type="button" class="modoru"><output>入口へもどる</output></button></div>
+    </div>
+  </div>
+  <footer><p>ゲームも、もぐらの郵便屋も、架空です。</p></footer>`;
+
+function mogura(S){
+  const { $, $$, w, nar, data:D } = S, u = 'm' + (++uid); ids(S.root, u);
+  if (D.lv == null) Object.assign(D, { name:'', lv:1, key:nar ? 1 : 0, at:0 });
+  $('.tugi').hidden = false; const P = nar ? 3 : 4, T = 12, mado = $('.mado'), H = mado.clientHeight, aw = Math.ceil(w / P), ah = Math.ceil(H / P), N2 = ah * 2, GY = round($('.a0').offsetTop / P) + 2, box = $('.tuti'), tugi = $('.tugi'), iri = $('.iri');
+  const cv = document.createElement('canvas'), g = cv.getContext('2d'), wc = document.createElement('canvas'), wg = wc.getContext('2d'); cv.width = wc.width = aw; cv.height = ah; wc.height = N2; cv.style.cssText = `width:${aw * P}px;height:${ah * P}px`; box.append(cv);
+  const hx = (c) => (255 << 24 | parseInt(c.slice(5, 7), 16) << 16 | parseInt(c.slice(3, 5), 16) << 8 | parseInt(c.slice(1, 3), 16)) >>> 0, hs = (x, y) => { let n = Math.imul(x + 911, 374761393) + Math.imul(y + 77, 668265263) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967296; };
+
+  /* 題字：1つの四角を P の倍数でならべる */
+  const JP = nar ? 3 : 6;
+  $$('.ji').forEach((e) => { const t = e.textContent; let d = ''; [...t].forEach((c, i) => JI[c].split('|').forEach((r, y) => { for (const m of r.matchAll(/#+/g)) d += `M${i * 17 + m.index} ${y}h${m[0].length}v1h-${m[0].length}z`; })); const W = [...t].length * 17; e.innerHTML = `<span class="yomu">${t}</span><svg viewBox="0 0 ${W} 17" width="${W * JP}" height="${17 * JP}" shape-rendering="crispEdges" aria-hidden="true"><path class="kage" transform="translate(1 1)" d="${d}"/><path d="${d}"/></svg>`; });
+  $$('.te').forEach((e) => { const c = document.createElement('canvas'); c.width = 9; c.height = 6; paste(c.getContext('2d'), KOTE, 0, 0); e.style.setProperty('--te', `url(${c.toDataURL()})`); });
+
+  /* 土の絵：1ドットずつ、空・草・土の層・穴を決める。穴の形は、画面の部屋とトンネルの置き場所から取る */
+  const SO = [['#c2603a', 0], ['#ab4e2d', 40], ['#944026', 88], ['#7e3520', 150], ['#6b2c1c', 215]].map(([c, d]) => [hx(c), d]), C = Object.fromEntries(Object.entries({ sora:'#7accf4', sora2:'#a9e0fa', kumo:'#ffffff', kusa:'#4fa335', kusa2:'#2f7a2c', heya:'#fbe8c4', ana:'#e2b27c', kage:'#c98f5c', fuchi:'#4a1d12', tubu:'#d98659', kuro:'#5a2416', isi:'#d8c3a5' }).map(([k, c]) => [k, hx(c)]));
+  let shapes = [], ready = false;
+  const rrect = (x, y, a, b, r) => (px, py) => { const qx = abs(px - x - a / 2) - a / 2 + r, qy = abs(py - y - b / 2) - b / 2 + r; return Math.hypot(max(qx, 0), max(qy, 0)) + min(max(qx, qy), 0) - r; };
+  const line = (x, y, x2, y2, r) => { const dx = x2 - x, dy = y2 - y, L = dx * dx + dy * dy || 1; return (px, py) => { const t = clamp(((px - x) * dx + (py - y) * dy) / L); return Math.hypot(px - x - dx * t, py - y - dy * t) - r; }; };
+  const fromEl = (el, y0 = 0) => { const x = el.offsetLeft / P, y = (el.offsetTop + y0) / P, a = el.offsetWidth / P, b = el.offsetHeight / P; return [x, y, a, b]; };
+  const add = (f, x0, y0, x1, y1, room) => { shapes.push({ f, x0:x0 - 4, y0:y0 - 4, x1:x1 + 4, y1:y1 + 4, room }); };
+  const addR = ([x, y, a, b], room, r) => add(rrect(x, y, a, b, r), x, y, x + a, y + b, room), addL = (x, y, x2, y2, r) => add(line(x, y, x2, y2, r), min(x, x2) - r, min(y, y2) - r, max(x, x2) + r, max(y, y2) + r, false);
+  function ground(x, y){   // 穴の無い時の色
+    const e = GY + round(MX.noise(x * .05, 3) * 1.6), bl = hs(x, 5) < .4 ? 2 : hs(x, 9) < .5 ? 1 : 0;
+    if (y < e - bl){ const k = kumo(x, y); return k ? C.kumo : y > GY * .62 + MX.noise(x * .03, 9) * 5 ? C.sora2 : C.sora; }
+    if (y < e + 3) return y < e + 1 ? C.kusa : hs(x, y) < .5 ? C.kusa : C.kusa2; if (y < e + 4 && hs(x, 21) < .6) return C.kusa2;
+    const d = y - GY + MX.noise(x * .035, y * .05) * 11 + MX.noise(x * .16, y * .2, 4) * 2; let c = SO[0][0]; for (const [q, v] of SO) if (d >= v) c = q;
+    const h = hs(x >> 1, y), p = MX.noise(x * .31, y * .42, 8); return p > .87 ? C.isi : p < -.86 ? C.kuro : h < .008 ? C.tubu : h > .988 ? C.kuro : c;
+  }
+  const kumo = (x, y) => [[.08, .2, 9], [.13, .16, 12], [.18, .21, 8], [.86, .3, 10], [.91, .25, 13], [.97, .31, 9]].some(([a, b, r]) => { const X = x - a * aw, Y = (y - b * GY) * 1.9; return X * X + Y * Y < r * r && y < b * GY + 3; });
+  function bake(x0, y0, x1, y1){
+    x0 = max(0, floor(x0)); y0 = max(0, floor(y0)); x1 = min(aw, Math.ceil(x1)); y1 = min(N2, Math.ceil(y1)); const W = x1 - x0, h = y1 - y0; if (W < 1 || h < 1) return; const im = wg.createImageData(W, h), a = new Uint32Array(im.data.buffer), L = shapes.filter((s) => s.x0 < x1 && s.x1 > x0 && s.y0 < y1 && s.y1 > y0);
+    const at = (x, y) => { let d = 9, room = false; for (const s of L){ if (x < s.x0 || x > s.x1 || y < s.y0 || y > s.y1) continue; const v = s.f(x + .5, y + .5); if (s.room && v < -.5) room = true; if (v < d) d = v; } return [d + (d < 4 ? MX.noise(x * .3, y * .3, 2) * .9 : 0), room]; };
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++){ const [d, room] = at(x, y); a[(y - y0) * W + x - x0] = d < 0 ? (at(x, y - 2)[0] >= 0 ? C.kage : room ? C.heya : C.ana) : d < 1.3 && y > GY + 1 ? C.fuchi : ground(x, y); }
+    wg.putImageData(im, x0, y0);
+  }
+
+  /* 部屋から部屋への道。もぐらは、この線の上だけを歩く */
+  const spot = (i) => { const r = $('.r' + (i + 1)), s = r.querySelector('.s'); return [(r.offsetLeft + r.clientLeft + s.offsetLeft + s.offsetWidth / 2) / P, (r.offsetTop + r.clientTop + s.offsetTop + s.offsetHeight / 2) / P]; };
+  const SP = [0, 1, 2, 3].map(spot), MITI = [];
+  const ends = (el, a, b) => { const [x, y, c, d] = fromEl(el); return c > d ? (a[0] < b[0] ? [[x, y + d / 2], [x + c, y + d / 2]] : [[x + c, y + d / 2], [x, y + d / 2]]) : [[x + c / 2, y], [x + c / 2, y + d]]; };
+  SP.forEach((p, i) => { MITI.push({ p, i }); if (i < 3) ends($('.a' + (i + 1)), p, SP[i + 1]).forEach((q) => MITI.push({ p:q })); });
+  const LEN = [0]; MITI.slice(1).forEach((m, i) => LEN.push(LEN[i] + Math.hypot(m.p[0] - MITI[i].p[0], m.p[1] - MITI[i].p[1])));
+  const node = (i) => LEN[MITI.findIndex((m) => m.i === i)], along = (s) => { let i = 1; while (i < LEN.length - 1 && LEN[i] < s) i++; const k = clamp((s - LEN[i - 1]) / (LEN[i] - LEN[i - 1] || 1)), a = MITI[i - 1].p, b = MITI[i].p; return [lerp(a[0], b[0], k), lerp(a[1], b[1], k), b[0] - a[0], b[1] - a[1]]; };
+  const M = { s:node(D.at), x:0, y:0, dir:1, rot:0, foot:0 }; let cy = 0, dust = [], tok = 0, play = null;
+  function put(){ const [x, y] = along(M.s); M.x = x; M.y = y; }
+
+  function paste(c, A, x, y, o = {}){ const W = A[0].length, h = A.length; for (let j = 0; j < h; j++) for (let i = 0; i < W; i++){ const q = A[j][i]; if (q === '.') continue; let a = i, b = j; if (o.flip) a = W - 1 - i; if (o.rot){ const X = i - W / 2 + .5, Y = j - h / 2 + .5; a = o.rot > 0 ? -Y + W / 2 - .5 : Y + W / 2 - .5; b = o.rot > 0 ? X + h / 2 - .5 : -X + h / 2 - .5; } c.fillStyle = EMAKI[q]; c.fillRect(round(x + a), round(y + b), 1, 1); } }
+  function render(){
+    if (!ready) return; const c = round(cy / P); g.clearRect(0, 0, aw, ah); g.drawImage(wc, 0, -c);
+    if (w > 259) paste(g, POST, round(aw * (nar ? .86 : .8)), GY - 11 - c);
+    if (play){ const o = play; for (const k of o.te) if (!k.got) paste(g, TEGAMI, ox + k.x * T, oy + k.y * T + 3 - c); for (const k of o.isi) paste(g, ISI, ox + k[0] * T, oy + k[1] * T + 1 - c); paste(g, POST, ox + o.po[0] * T, oy + o.po[1] * T - c); }
+    const A = MOGU.slice(); if (M.foot % 2) A[12] = '....ppppp........'; paste(g, A, round(M.x - 8), round(M.y - 6.5) - c, { flip:M.dir < 0, rot:M.rot });
+    for (const p of dust){ g.fillStyle = p.c; g.fillRect(round(p.x), round(p.y) - c, p.r, p.r); }
+    iri.style.transform = `translateY(${-c * P}px)`; tugi.style.transform = `translateY(${-c * P}px)`;
+  }
+  const go = (sec, f, done, e = MX.ease.linear) => { const my = ++tok; S.tween(sec, (k) => { if (my !== tok) return; f(k); render(); if (k >= 1 && done){ tok++; done(); } }, e); };
+
+  /* 入口：さわった部屋へ歩く */
+  function walk(i, then){ D.at = i; if (play) return; const a = M.s, b = node(i), d = abs(b - a); if (!S.has('move') || d < .5){ M.s = b; put(); render(); then && then(); return; } go(max(.25, d * P / 560), (k) => { const x0 = M.x; M.s = lerp(a, b, k); put(); M.foot = floor(abs(M.s - a) / 3); const [, , dx, dy] = along(M.s + (b > a ? .01 : -.01)), v = b > a ? 1 : -1; M.rot = abs(dy) > abs(dx) * 1.2 ? (dy * v > 0 ? 1 : -1) : 0; if (!M.rot && abs(M.x - x0) > .01) M.dir = M.x > x0 ? 1 : -1; if (M.rot) M.dir = 1; if (k >= 1){ M.rot = 0; M.foot = 0; } }, then, MX.ease.inOutSine); }
+
+  /* 掘った先：畑のます目 */
+  const rows = nar ? 11 : 7, cols = floor((aw - 4) / T), ox = floor((aw - cols * T) / 2), oy = floor((H + $('.hata').offsetTop) / P);
+  function gen(lv, seed){
+    const [, n, ri] = LV[lv]; for (;; seed++){ const r = rng(seed), k = (x, y) => y * cols + x, isi = new Set(), sc = clamp(floor((M.x - ox) / T), 1, cols - 2), po = [floor(r() * cols), rows - 1], te = []; while (isi.size < round(cols * rows * ri)){ const x = floor(r() * cols), y = floor(r() * rows); if ((abs(x - sc) > 1 || y > 1) && k(x, y) !== k(...po)) isi.add(k(x, y)); }
+      for (let c = 0; te.length < n && c < 300; c++){ const x = floor(r() * cols), y = 1 + floor(r() * (rows - 1)); if (isi.has(k(x, y)) || k(x, y) === k(...po) || abs(x - sc) + y < 3 || te.some((t) => abs(t.x - x) + abs(t.y - y) < 4)) continue; te.push({ x, y }); }
+      const see = new Set([k(sc, 0)]), q = [[sc, 0]]; for (const [x, y] of q) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const X = x + a, Y = y + b; if (X < 0 || Y < 0 || X >= cols || Y >= rows || isi.has(k(X, Y)) || see.has(k(X, Y)) || k(X, Y) === k(...po)) continue; see.add(k(X, Y)); q.push([X, Y]); }   // 歩いて行ける所を全部たどり、手紙とポストにとどく時だけ使う
+      if (te.length === n && te.every((t) => see.has(k(t.x, t.y))) && [[1, 0], [-1, 0], [0, -1]].some(([a, b]) => po[0] + a >= 0 && po[0] + a < cols && see.has(k(po[0] + a, po[1] + b)))) return { te, isi:[...isi].map((v) => [v % cols, floor(v / cols)]), has:isi, k, po, x:sc, y:0, n, got:0, hori:0, end:false };
+    }
+  }
+  const cx = (x) => ox + x * T + T / 2, cyy = (y) => oy + y * T + T / 2, nm = () => D.name.trim() || 'もぐら';
+  const tell = (m) => { $('.si output').textContent = m; S.say(m); }, bag = () => { $('.ka output').innerHTML = `${esc(nm())}の<span class="nb">かばん　<b>${play ? play.got : 0}／${LV[D.lv][1]}</b>通</span>`; }, esc = (t) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  function scene2(on){ tugi.hidden = !on; iri.inert = on; $('.owari').hidden = true; $('.juji').hidden = D.key === 0; $('.hata').setAttribute('aria-label', '畑。矢印キーで、上下左右に掘る'); }
+  let base = 0;
+  function start(seed = 5 + D.lv * 40){
+    if (play || !ready) return; const my0 = $('.r4'); walk(3, () => {
+      scene2(true); const x = M.x, y = M.y, K = fromEl($('.kaban'), H), y2 = K[1] + K[3] - 9; play = gen(D.lv, seed); const o = play, sx = cx(o.x); base = shapes.length; bag(); $('.si output').textContent = S.has('done') ? '手紙をぜんぶ拾って、下のポストへ。' : '畑に着きました。'; addR(K, true, 7); bake(0, K[1] - 6, aw, K[1] + K[3] + 6); let py = y; const r = rng(8); M.rot = 1; M.dir = 1;
+      const c0 = iri; c0.style.pointerEvents = 'none'; { const m = mado.getBoundingClientRect(), k = $('.kaban').offsetTop, e = D.key ? $('.juji') : $('.hata'), b = e.offsetTop + e.offsetHeight; intoView(S, { getBoundingClientRect:() => ({ top:m.top + k, bottom:m.top + b }) }); }
+      go(2.1, (k) => { const a = MX.ease.inOutSine(clamp(k / .86)), b = clamp((k - .86) / .14), ny = lerp(y, y2, a); if (ny - py > 1.5 || k >= .86 && py < y2){ addL(x, py, x, ny, 6.4); bake(x - 11, py - 11, x + 11, ny + 11); for (let i = 0; i < 5; i++) dust.push({ x:x + (r() - .5) * 12, y:ny + 5, vx:(r() - .5) * 2.6, vy:-1 - r() * 1.6, r:1 + floor(r() * 2), c:['#c2603a', '#7e3520', '#e2b27c'][i % 3], t:0 }); py = ny; }
+        M.y = lerp(y2, cyy(0), b); M.y = b > 0 ? M.y : ny; M.x = b > 0 ? lerp(x, sx, b) : x; M.foot = floor(k * 40); cy = H * MX.ease.inOutCubic(clamp((k - .1) / .76)); dust = dust.filter((p) => (p.t++, p.x += p.vx, p.y += p.vy, p.vy += .22, p.t < 26)); }, () => { M.rot = 0; M.foot = 0; dust = []; M.x = sx; M.y = cyy(0); cy = H; dig(sx, cyy(0) - 8, sx, cyy(0)); render(); c0.style.pointerEvents = ''; (D.key === 0 ? $('.hata') : $('.juji button:nth-child(3)')).focus({ preventScroll:true }); S.say(`${nm()}が、畑に着きました。手紙は${play.n}通です`); });
+    });
+  }
+  function dig(x, y, x2, y2){ addL(x, y, x2, y2, 5.2); bake(min(x, x2) - 9, min(y, y2) - 9, max(x, x2) + 9, max(y, y2) + 9); }
+  let next = null, busy = false;
+  function move(dx, dy){
+    const o = play; if (!o || o.end || cy < H) return; if (busy){ next = [dx, dy]; return; } const X = o.x + dx, Y = o.y + dy, out = X < 0 || Y < 0 || X >= cols || Y >= rows, st = !out && o.has.has(o.k(X, Y)), po = !out && X === o.po[0] && Y === o.po[1], left = o.n - o.got; M.rot = dy ? dy : 0; if (dx) M.dir = dx; else M.dir = 1;
+    const fin = () => { busy = false; M.rot = dy && !po ? M.rot : 0; render(); if (next){ const n = next; next = null; move(...n); } };
+    if (out || st || (po && left)){ const x = M.x, y = M.y; busy = true; if (S.has('done')) tell(po ? `あと${left}通。ひろってから、ポストへ。` : st ? '石です。よけて掘ろう。' : 'ここから先は、となりの畑です。'); go(.16, (k) => { const q = sin(k * PI) * 3; M.x = x + dx * q; M.y = y + dy * q; }, () => { M.x = x; M.y = y; fin(); }); return; }
+    const x = M.x, y = M.y; busy = true; o.x = X; o.y = Y; o.hori++; if (!po) dig(cx(X - dx), cyy(Y - dy), cx(X), cyy(Y));
+    go(.13, (k) => { M.x = lerp(x, cx(X), po ? k * .5 : k); M.y = lerp(y, cyy(Y), po ? k * .5 : k); M.foot = k > .5 ? 1 : 0; }, () => { const t = o.te.find((t) => !t.got && t.x === X && t.y === Y); if (t){ t.got = true; o.got++; bag(); tell(o.got < o.n ? `ひろいました。あと${o.n - o.got}通。` : 'そろいました。ポストへ。'); } if (po) finish(); fin(); });
+  }
+  function finish(){ const o = play; o.end = true; tell(`${o.n}通、とどけました。${o.hori}マス掘りました。`); if (!S.has('done')) return; $('.juji').hidden = true; $('.owari').hidden = false; $('.mou').focus({ preventScroll:true }); intoView(S, $('.kaban'), $('.owari')); }
+  function back(quiet){ if (!play) return; play = null; busy = false; next = null; tok++; dust = []; const top = cy; cy = 0; shapes.length = base; if (ready) bake(0, 0, aw, N2); D.at = 3; M.s = node(3); M.rot = 0; M.dir = 1; put(); scene2(false); if (quiet){ render(); return; } go(.7, (k) => { cy = top * (1 - k); }, () => { cy = 0; render(); $('.go').focus({ preventScroll:true }); intoView(S, mado); }, MX.ease.inOutCubic); }
+  const again = () => { const s = 5 + D.lv * 40 + (D.kai = (D.kai || 0) + 7); back(true); start(s); };
+
+  $$('.heya').forEach((r, i) => { S.on(r, 'focusin', () => { if (S.has('move')) walk(i); }); S.on(r, 'pointerdown', () => { if (S.has('move')) walk(i); }); });
+  const inp = $('.r1 input'); inp.value = D.name; S.on(inp, 'input', () => { D.name = inp.value; });
+  $$('.r2 input').forEach((x, i) => { x.checked = i === D.lv; }); $$('.r3 input').forEach((x, i) => { x.checked = i === D.key; });
+  S.on('.r2 input', 'change', (e) => { D.lv = +e.target.value; }); S.on('.r3 input', 'change', (e) => { D.key = +e.target.value; });
+  S.on('.go', 'click', () => { if (!S.has('move')){ VD.toast('掘った先の画面は、段階5で足します'); return; } start(); });
+  S.on(tugi, 'keydown', (e) => { const v = { ArrowLeft:[-1, 0], ArrowRight:[1, 0], ArrowUp:[0, -1], ArrowDown:[0, 1] }[e.key]; if (!v) return; e.preventDefault(); move(...v); });
+  $$('.juji button').forEach((b) => { let t = 0; const v = [+b.dataset.x, +b.dataset.y], stop = () => { clearInterval(t); t = 0; }; S.on(b, 'pointerdown', () => { move(...v); stop(); t = setInterval(() => move(...v), 190); }); S.on(b, 'click', (e) => { if (e.detail === 0) move(...v); }); for (const k of ['pointerup', 'pointerleave', 'pointercancel']) S.on(b, k, stop); S.offs.push(stop); });
+  S.on('.mou', 'click', again); S.on('.modoru', 'click', () => back());
+
+  function art(){ if (ready || !S.has('art')) return; ready = true; shapes = []; [0, 1, 2, 3].forEach((i) => addR(fromEl($('.a' + i)), false, 4)); [1, 2, 3, 4].forEach((i) => addR(fromEl($('.r' + i)), true, 7)); bake(0, 0, aw, N2); }
+  S.play = () => { back(true); D.at = 0; M.s = node(0); put(); walk(3, () => start()); }; S.walkAll = () => { back(true); M.s = node(0); put(); walk(3); }; S.begin = () => { back(true); start(); };
+  // 近い手紙へ順に行き、さいごにポストへ（「とどけた後」を見せる時と、点検用）
+  S.auto = (all) => { const o = play; if (!o) return; const way = (tx, ty) => { const from = new Map([[o.k(o.x, o.y), null]]), q = [[o.x, o.y]]; for (const [x, y] of q){ if (x === tx && y === ty) break; for (const [a, b] of [[0, 1], [1, 0], [-1, 0], [0, -1]]){ const X = x + a, Y = y + b, k = o.k(X, Y); if (X < 0 || Y < 0 || X >= cols || Y >= rows || o.has.has(k) || from.has(k) || (X === o.po[0] && Y === o.po[1] && !(tx === X && ty === Y))) continue; from.set(k, [x, y]); q.push([X, Y]); } } const L = []; let p = [tx, ty]; while (from.get(o.k(...p))){ L.unshift(p); p = from.get(o.k(...p)); } return L; };
+    const hop = ([x, y]) => { dig(cx(o.x), cyy(o.y), cx(x), cyy(y)); o.x = x; o.y = y; o.hori++; const t = o.te.find((t) => !t.got && t.x === x && t.y === y); if (t){ t.got = true; o.got++; } };
+    for (;;){ const L = o.te.filter((t) => !t.got).map((t) => way(t.x, t.y)).sort((a, b) => a.length - b.length)[0]; if (!L) break; L.forEach(hop); if (!all) break; } if (all){ const L = way(...o.po); L.slice(0, -1).forEach(hop); o.hori++; M.x = cx(o.x); M.y = cyy(o.y); bag(); finish(); } else { M.x = cx(o.x); M.y = cyy(o.y); bag(); tell(`ひろいました。あと${o.n - o.got}通。`); } render(); };
+  S.now = (all) => { back(true); const f = S.tween; S.tween = (s, d) => { d(1); return () => {}; }; start(); S.tween = f; if (all != null) S.auto(all); };
+  S.bump = () => { S.now(); const o = play; for (const [x, y] of o.isi){ const b = [[0, -1, 0, 1], [-1, 0, 1, 0], [1, 0, -1, 0]].find(([a, c]) => x + a >= 0 && x + a < cols && y + c >= 0 && !o.has.has(o.k(x + a, y + c))); if (b && y < 5){ o.x = x + b[0]; o.y = y + b[1]; M.x = cx(o.x); M.y = cyy(o.y); dig(M.x, M.y, M.x, M.y); move(b[2], b[3]); break; } } };
+  S.onStep(() => { back(true); art(); if (!S.has('move')){ D.at = 0; M.s = node(0); } put(); render(); }); scene2(false); art(); put(); render();
+}
 const U_NERAI = '[[焼き物の作品集]]を、窯から出したばかりの棚に見せます。[[器]]を1つずつ手に取って中までながめ、気に入ったら、同じ物を頼める1ページにします。';
 const U1 = [
   ['6つの器', UTSU.map(([n, y, d, h, p, t]) => `[[${n}]]　${y}　口の径${d}cm　高さ${h}cm　${en(p)}　「${t}」`)],
@@ -502,6 +652,139 @@ r.setAnimationLoop(() => {
   wan.rotation.x = .1 + k * .8; wan.rotation.y = k * 8;  // 口をこちらへ向けながら、回る
   r.render(scene, cam);
 });
+</script>`,
+});
+const M_NERAI = '[[ゲームの入口]]を、地面をたてに切った絵で見せます。決めることを1つずつ土の中の部屋に入れ、[[もぐら]]が部屋から部屋へ歩き、そのまま次の画面まで掘っていきます。';
+const M1 = [
+  ['題と説明', '「[[もぐらゆうびん]]」「[[土の中へ、手紙をとどけるゲーム]]」'],
+  ['1の部屋', '「なまえ」。6文字まで。空なら「もぐら」'],
+  ['2の部屋', '「むずかしさ」。[[やさしい（手紙3通、石は少し）]]、[[ふつう（手紙4通、石は多め）]]、[[むずかしい（手紙5通、石だらけ）]]。はじめは「ふつう」'],
+  ['3の部屋', '「うごかしかた」。矢印キーか、十字ボタン。はじめは、パソコンなら矢印キー、スマホなら十字ボタン'],
+  ['4の部屋', '「掘りはじめる」のボタンだけ'],
+  ['ならべ方', '上の段の左に1、右に2。下の段の左に3、右に4。1→2は横、2→3はたて、3→4は横のトンネル'],
+  ['スマホ', '4つの部屋をたて1列に。右がわの1本のたて穴でつなぐ'],
+  ['いちばん下', '「ゲームも、もぐらの郵便屋も、架空です。」'],
+];
+const M2 = [
+  ['題字', '1字16×16のドット。1ドットは6px（スマホ3pxで、「もぐら」「ゆうびん」の2行）'],
+  ['読む字', 'BIZ UDPGothic の太字。無ければヒラギノ角ゴ、Noto Sans JP'],
+  ['大きさ', '部屋の名前18px、選ぶ言葉17px、ボタン22px、小さい説明12px（スマホは15・13・19・11px）'],
+];
+const M3 = [
+  ['空と草', '空 #7accf4、草 #4fa335。地面の線は、上から160px（スマホ124px）'],
+  ['土', '赤茶 #ab4e2d。深い所は #7e3520'],
+  ['部屋', '灯りのついた、うすい黄 #fbe8c4。トンネルは #e2b27c'],
+  ['字と枠', 'こげ茶 #3a1610。選んだ物は、この色でぬりつぶして白い字'],
+  ['赤', '#d3322a。「掘りはじめる」だけ'],
+];
+const M4 = [
+  ['ドット', '土・草・空・もぐらは、全部同じ大きさの4px（スマホ3px）の四角。角は丸めず、ぼかさない'],
+  ['土の層', '上から #c2603a、#ab4e2d、#944026、#7e3520、#6b2c1c。境目はゆるく波うつ'],
+  ['部屋とトンネル', 'ふちは、でこぼこのこげ茶。天井の下に、うすい影'],
+  ['もぐら', '横17×たて13ドット。赤いぼうし、黄色のかばん、桃色の鼻と手'],
+  ['地上', '雲と、赤いポスト。むずかしさには、手紙の絵を通数だけならべる'],
+];
+const M5 = [
+  ['部屋をさわる', 'もぐらが、トンネルを通ってその部屋へ歩く。1秒に560px'],
+  ['始める', '全体2.1秒。4の部屋の床を真下へ掘り、画面ごと下へ送る'],
+  ['掘ったあと', '通った所が、部屋とつながるトンネルとして残る。土のつぶが、上へとんで落ちる'],
+  ['着いた所', '細長い部屋に「〇〇のかばん 0／4通」。その下に、手紙・石・ポストの畑'],
+];
+const M6 = [
+  ['畑', '1ます48px、たて7ます（スマホ36px、たて11ます）。横は、幅に入るだけ'],
+  ['石の数', 'ます目の7%・14%・21%'],
+  ['動かす', '1回で1ます掘る。矢印キー、または下の4つのボタン（押したままで続けて掘る）'],
+  ['知らせ', '石「石です。よけて掘ろう。」、早いポスト「あと2通。ひろってから、ポストへ。」'],
+  ['終わり', '「4通、とどけました。31マス掘りました。」と「もう一度」「入口へもどる」。名前や選んだ物は残す'],
+];
+IT.mogura = XS.item({
+  cls:'mx-x-learn-mogura', name:'もぐらのゲームの入口：掘った先が、次の画面になる', en:'Mole Post Title Screen',
+  head:['もぐらのゲームの入口', '名前・むずかしさ・動かし方を決めて、始める'],
+  kata:['[[地面]]をたてに切った絵の中に、決めることを1つずつ[[部屋]]にして置く。', '部屋どうしを[[トンネル]]でつなぎ、つながりで、決める順番を見せる。', '[[主人公]]が、いまさわっている部屋にいる。', '始めると、[[主人公]]が道を作りながら進み、その先が次の画面になる。'],
+  tags:['ゲーム', 'ドット絵', '赤茶と空色', '子ども向け'],
+  desc:'ゲームを始める前の画面です。地面の中の部屋で、名前・むずかしさ・動かし方を決めます。さわった部屋へ、もぐらがトンネルを通って来ます。始めると、もぐらが床を掘り、画面ごと下へもぐって、掘った先がそのまま次の画面になります。手紙を拾ってポストへとどける、短い1場面まで遊べます。',
+  html:moguraHTML, build:mogura,
+  steps:[
+    { id:'frame', now:'地面の線の下に、4つの部屋。トンネルのつながりが、決める順番。', facts:M1,
+      ask:M_NERAI + '上の4分の1が[[空と題]]、残りが土です。部屋は4つで、そろえて格子にせず、少しずつずらします。となりの部屋とは、同じ太さの[[トンネル]]でつなぎ、地上からの入口も1本あけます。最後の部屋には、始めるボタンだけを置きます。まず灰色の線と14pxの文字だけで作ってください。',
+      mine:'部屋＝決めること1つ。船の中、木の枝、ビルの階でも同じ。順番があるので、道でつなぐ。',
+      uses:[['ui-components/input', 'チェックボックス／ラジオボタン', '1つだけ選ぶ物なので、ラジオボタンを大きなタイルにしました。', '.r2']] },
+    { id:'type', now:'題字だけを大きなドットに。読む字は、読みやすい太字のまま。', facts:M2,
+      ask:'[[昔のゲーム機]]のような題字と、[[子どもにも読める字]]を、はっきり分けます。題字は、16×16のドットで1字ずつ打ち、空いっぱいの大きさにします。それ以外は、ドットにせず、線の太さがそろったゴシックの太字です。部屋の名前、選ぶ言葉、説明の順に小さくします。',
+      mine:'ドット＝その世界らしさ。題だけに使い、読む字と混ぜない。',
+      uses:[['color-typography/jpfont', 'DotGothic16', '自分で打つのが大変な時は、この書体で近い題字になります。', 'h3']] },
+    { id:'color', now:'空の明るい青と、土の赤茶。赤は、始めるボタンだけ。', facts:M3,
+      ask:'[[晴れた日の地面]]を切った色にします。空は明るい青、草は緑の細い帯、その下は赤茶の[[土]]です。部屋の中は、灯りがついたうすい黄色にして、こげ茶の字を読みやすくします。いちばん目立つ赤は、[[始めるボタン]]だけに使い、最後に行く所を先に見せてください。',
+      mine:'部屋の色＝字を読む所なので、いちばん明るく。赤＝最後に押す所。',
+      uses:[['game-dev/patterns', '視線の誘導', '画面に赤は1つ。説明が無くても、行き先が分かります。', '.go']] },
+    { id:'art', now:'部屋もトンネルも、掘った穴に。全部が、同じ大きさのドット。', facts:M4,
+      ask:'四角い部屋を、[[もぐらが手で掘った穴]]に見せます。canvas に、全部同じ大きさの四角でかく、ドット絵にします。部屋とトンネルは1つにつながった穴で、ふちはでこぼこです。土は、深いほど濃い5つの層にします。字の後ろには、もようを入れません。[[もぐら]]は、ぼうしとかばんで、郵便屋だと分かるようにしてください。',
+      mine:'もぐら＝使う人の代わりに動く主人公。持ち物で、仕事が分かるようにする。',
+      uses:[['image-prompts/style', 'pixel art / 16-bit / 8-bit', '絵をAIに頼む時の言葉です。ここでは、同じ考えを canvas でかきました。', '.mado']] },
+    { id:'move', now:'さわった部屋へ歩く → 始めると床を掘る → 掘った先が次の画面。', facts:M5, at:'.mado', show:(S) => S.play(),
+      ask:'画面の切りかえを、[[もぐらが掘って進むこと]]で見せます。部屋をさわると、もぐらがトンネルを通って、そこへ歩いて来ます。始めると、最後の部屋の床を真下へ掘りだし、画面は[[もぐら]]を追って下へもぐります。通った後には、本当に穴が残ります。暗くしたり、ぱっと替えたりせず、掘った先に、次の場面の畑が見えてくるようにしてください。',
+      mine:'掘って進む＝主人公のいつもの仕事。船なら進む、エレベーターなら下りる。',
+      tries:[['もう一度動かす', (S) => S.play()], ['部屋を順に歩く', (S) => S.walkAll()]],
+      uses:[['motion-machines/build', 'シールド掘進機の掘る・組む', '進んだ分だけ後ろにトンネルができる見せ方を、もぐらに使いました。', '.mado'],
+        ['game-dev/mech', 'カメラ追従', '画面は、もぐらより少し遅れて動きだし、着く少し前に止まります。', '.mado']] },
+    { id:'done', now:'1場面だけ遊べて、終わったら、同じ設定でもう一度か、入口へ。', facts:M6, open:(S) => S.bump(),
+      ask:'掘った先で、[[手紙を拾ってポストへとどける]]1場面だけを遊べるようにします。時間の制限も、失敗もありません。[[石]]に当たったら、少しはね返り、どうすればよいかを上の部屋に1行で出します。石は乱数で置き、作った後に、手紙とポストの全部へ行けるかを、道をたどって確かめ、だめなら作りなおします。とどけ終わったら、下のボタンを「もう一度」と「入口へもどる」に替えてください。',
+      mine:'1場面＝おためし。1分で終わる長さにして、続きを作りたくなった所で止める。',
+      changes:[['石に当たった時', '.kaban', 'どうすればよいかを1行で', (S) => S.bump()], ['ぜんぶとどけた後', '.owari', 'もう一度と、入口へもどる', (S) => S.now(true)]],
+      tries:[['石に当たってみる', (S) => S.bump(), '.tugi'], ['とどけた後を見る', (S) => S.now(true), '.tugi']],
+      uses:[['game-dev/mech', '経路探索（A*）', 'ここでは近い順にたどる簡単な方法で、行けない手紙が無いかを確かめます。', '.hata'],
+        ['accessibility/keyboard', '矢印キー', '畑を選んでいる間だけ、画面を送らずに、もぐらを動かします。', '.hata']] },
+  ],
+  fixes:[
+    ['まん中に題とボタンがたてにならび、後ろに土の絵をしいただけになった。', '入力欄を、絵の上に重ねないでください。[[土]]の中に穴を4つ掘り、[[名前・むずかしさ・動かし方・始める]]を1つずつ入れて、トンネルでつなぎます。穴のふちはでこぼこにし、部屋と土を、同じ1枚の絵にしてください。'],
+    ['始めると暗くなって、次の画面がぱっと出る。', '暗くするのをやめてください。次の画面を、入口のすぐ下につなげて置きます。[[もぐら]]が床を掘って下りるのに合わせて、画面を2.1秒で1枚分だけ下へ送り、[[掘った穴]]は消さずに残してください。'],
+  ],
+  recipe:[['ドット', '4px（スマホ3px）。題字だけ6px（スマホ3px）'], ['画面の高さ', '入口も次の場面も560px（スマホ644px）。たてに2枚つなげる'], ['時間', '歩くのは1秒に560px。掘るのは2.1秒、1ますは0.13秒'], ['色', '空 #7accf4、草 #4fa335、土 #ab4e2d、部屋 #fbe8c4、赤 #d3322a'], ['石', 'ます目の7%・14%・21%。かならず全部とどく']],
+  reduce:'もぐらは歩かず、さわった部屋にすぐ移ります。始めると、掘る動きを見せずに、掘り終わった穴と次の場面へ替わります。',
+  prompt:`${M_NERAI}HTML・CSS・JavaScript と canvas だけの1ページです。外部の画像は使いません。
+・組み方：上の4分の1が空と題、残りが土。部屋を4つ、少しずつずらして置き、同じ太さのトンネルでつなぐ。最後の部屋は、始めるボタンだけ。
+・文字：題字だけ16×16のドットで大きく。読む字は、太いゴシックのまま。
+・絵：全部同じ大きさの四角でかくドット絵。部屋とトンネルは1つにつながった、でこぼこの穴。
+・動き：さわった部屋へ、もぐらが歩く。始めると床を掘り、画面がもぐらを追って下へもぐる。掘った穴は残り、その先が次の場面になる。
+・次の場面：手紙を拾ってポストへとどける1場面だけ。石は乱数で置き、全部へ行けることを確かめる。時間の制限と失敗は無い。
+・入れない物：暗転、角丸のカード、点数の順位、課金の案内。
+【中身】
+${XS.list(M1)}
+【文字】
+${XS.list(M2)}
+【色】
+${XS.list(M3)}
+【絵】
+${XS.list(M4)}
+【動き】
+${XS.list(M5)}
+【次の場面】
+${XS.list(M6)}`,
+  code:`<!-- このまま .html として保存すると動く。もぐらが掘った先が、次の画面になる -->
+<style>
+  body{ margin:0; } .mado{ position:relative; width:600px; height:400px; overflow:hidden; }
+  canvas{ position:absolute; left:0; top:0; image-rendering:pixelated; width:600px; height:800px; }
+  .heya{ position:absolute; left:40px; top:200px; font:700 18px sans-serif; } .heya button{ padding:12px 20px; }
+</style>
+<div class="mado"><div id="sekai"><canvas id="e" width="150" height="200"></canvas>
+  <div class="heya"><button id="hajime">掘りはじめる</button></div>
+  <p class="heya" style="top:540px">ここが、次の画面です</p></div></div>
+<script>
+const P = 4, g = e.getContext('2d'), ana = [[8, 46, 84, 28], [8, 126, 134, 26]];      // 部屋：左, 上, 幅, 高さ（1ドット＝4px）
+const iro = (x, y) => y < 24 ? '#7accf4' : y < 27 ? '#4fa335' : ['#ab4e2d', '#944026', '#7e3520'][Math.min(2, y / 70 | 0)];
+const naka = (x, y) => ana.some(([a, b, w, h]) => { const d = Math.sin(x * .9) + Math.sin(y * 1.1); return x > a + d && x < a + w + d && y > b + d && y < b + h + d; });   // ふちを、でこぼこに
+function kaku(y0 = 0, y1 = 200){ for (let y = y0; y < y1; y++) for (let x = 0; x < 150; x++){ g.fillStyle = naka(x, y) ? '#fbe8c4' : iro(x, y); g.fillRect(x, y, 1, 1); } }
+const mogura = (x, y) => { g.fillStyle = '#5b4347'; g.fillRect(x - 6, y - 5, 12, 10); g.fillStyle = '#d3322a'; g.fillRect(x - 5, y - 8, 9, 3); g.fillStyle = '#f3a7a0'; g.fillRect(x - 3, y + 5, 6, 3); };
+kaku(); mogura(78, 64);
+hajime.onclick = () => {
+  hajime.disabled = true; const t0 = performance.now(), miti = [71, 60, 14, 4]; ana.push(miti);   // 掘った道も、穴の1つ
+  requestAnimationFrame(function f(now){
+    const k = Math.min(1, (now - t0) / 2100), s = k * k * (3 - 2 * k), y = 64 + s * 76;
+    miti[3] = y - 60; kaku(50, 160); mogura(78, Math.round(y));
+    sekai.style.transform = 'translateY(' + -Math.round(s * 100) * P + 'px)';                    // 画面が、もぐらを追う
+    if (k < 1) requestAnimationFrame(f);
+  });
+};
 </script>`,
 });
 const pick = (...k) => k.filter((x) => IT[x]).map((x) => IT[x]);

@@ -260,3 +260,167 @@
   .mx-x-learn-utsuwa .uke{ font-size:18px; }
   .mx-x-learn-utsuwa.has-type h3{ font-size:14px; letter-spacing:.08em; }
 }
+
+/* ========== もぐらゆうびん ========== */
+/* 1 骨組み：4つの部屋と、つなぐトンネル */
+.mx-x-learn-mogura .mado{ position:relative; height:560px; overflow:hidden; overflow:clip; }
+.mx-x-learn-mogura .iri, .mx-x-learn-mogura .tugi{ position:absolute; left:0; right:0; top:0; height:560px; z-index:1; }
+.mx-x-learn-mogura .tugi{ top:560px; }
+.mx-x-learn-mogura .tuti{ position:absolute; inset:0; }
+.mx-x-learn-mogura .tuti canvas{ display:block; image-rendering:pixelated; }
+.mx-x-learn-mogura:not(.has-art) .tuti{ visibility:hidden; }
+.mx-x-learn-mogura h3{ position:absolute; left:4%; top:46px; display:flex; }
+.mx-x-learn-mogura h3 svg{ display:none; }
+.mx-x-learn-mogura .osu{ position:absolute; left:4%; top:16px; }
+.mx-x-learn-mogura .ana{ position:absolute; box-sizing:border-box; border:1px solid #999; }
+.mx-x-learn-mogura .heya{ position:absolute; box-sizing:border-box; margin:0; border:1px solid #999; padding:14px 20px; background:#fff; }
+.mx-x-learn-mogura .r1{ left:4%; width:35%; top:206px; height:122px; }
+.mx-x-learn-mogura .r2{ left:46%; width:50%; top:206px; height:166px; }
+.mx-x-learn-mogura .r3{ left:4%; width:46%; top:424px; height:116px; }
+.mx-x-learn-mogura .r4{ left:61%; width:35%; top:434px; height:104px; }
+.mx-x-learn-mogura .a0{ left:31%; width:52px; top:148px; height:74px; }
+.mx-x-learn-mogura .a1{ left:37%; width:11%; top:262px; height:52px; }
+.mx-x-learn-mogura .a2{ left:47%; width:52px; margin-left:-2px; top:360px; height:80px; }
+.mx-x-learn-mogura .a3{ left:48%; width:15%; top:470px; height:52px; }
+.mx-x-learn-mogura .heya .s{ position:absolute; width:64px; height:52px; }
+.mx-x-learn-mogura .r1 .s{ right:14px; bottom:12px; }
+.mx-x-learn-mogura .r2 .s{ left:8px; bottom:36px; }
+.mx-x-learn-mogura .r3 .s{ right:10px; bottom:18px; }
+.mx-x-learn-mogura .r4 .s{ left:10px; bottom:16px; }
+.mx-x-learn-mogura:not(.has-art) .r1 .s::after{ right:0; bottom:100%; padding:0 2px; }
+.mx-x-learn-mogura legend{ float:left; }
+.mx-x-learn-mogura .r1 :is(label, small){ display:block; }
+.mx-x-learn-mogura .r1 input{ width:calc(100% - 84px); height:44px; padding:0 10px; }
+.mx-x-learn-mogura .era{ clear:both; display:grid; gap:10px; }
+.mx-x-learn-mogura .r2 .era{ grid-template-columns:repeat(3, minmax(0, 1fr)); margin-left:62px; padding-top:4px; }
+.mx-x-learn-mogura .r3 .era{ grid-template-columns:repeat(2, minmax(0, 1fr)); margin-right:72px; padding-top:4px; }
+.mx-x-learn-mogura .era label{ position:relative; display:block; cursor:pointer; }
+.mx-x-learn-mogura .era label > span{ display:grid; align-content:center; box-sizing:border-box; height:100%; min-height:48px; padding:4px 6px 4px 24px; border:1px solid #888; }
+.mx-x-learn-mogura .era input{ position:absolute; left:6px; top:12px; margin:0; }
+.mx-x-learn-mogura .te{ display:none; }
+.mx-x-learn-mogura .era small{ line-height:1.45; }
+.mx-x-learn-mogura .go{ position:absolute; left:88px; right:18px; top:22px; bottom:22px; border:1px solid #777; background:#ddd; color:inherit; cursor:pointer; }
+.mx-x-learn-mogura .kaban{ position:absolute; left:4%; right:4%; top:14px; height:66px; box-sizing:border-box; padding:12px 24px; display:flex; flex-wrap:wrap; align-content:center; justify-content:space-between; align-items:center; gap:2px 20px; }
+.mx-x-learn-mogura .hata{ position:absolute; left:0; right:0; top:92px; height:336px; }
+.mx-x-learn-mogura .juji, .mx-x-learn-mogura .owari{ position:absolute; left:0; right:0; top:438px; display:flex; justify-content:center; gap:12px; }
+.mx-x-learn-mogura .juji button{ width:72px; height:52px; padding:0; cursor:pointer; }
+.mx-x-learn-mogura .owari button{ min-width:150px; height:56px; padding:0 20px; cursor:pointer; }
+.mx-x-learn-mogura .nb{ white-space:nowrap; }
+.mx-x-learn-mogura [hidden]{ display:none; }
+.mx-x-learn-mogura footer{ padding:10px 4% 12px; }
+
+/* 2 文字：題字だけドット。読む字は、太いゴシック */
+.mx-x-learn-mogura.has-type{ font-family:"BIZ UDPGothic", "BIZ UDGothic", "Hiragino Sans", "Noto Sans JP", sans-serif; font-weight:700; font-size:15px; line-height:1.5; }
+.mx-x-learn-mogura.has-type h3 svg{ display:block; }
+.mx-x-learn-mogura.has-type h3 .yomu{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.mx-x-learn-mogura h3 .kage{ fill:none; }
+.mx-x-learn-mogura.has-type .osu{ font-size:16px; }
+.mx-x-learn-mogura h3 path:not(.kage){ fill:currentColor; stroke:currentColor; stroke-width:.4; }
+.mx-x-learn-mogura.has-type :is(legend, .r1 label){ font-size:18px; line-height:1.4; }
+.mx-x-learn-mogura.has-type .r1 input{ font-size:20px; font-weight:700; }
+.mx-x-learn-mogura.has-type .era b{ font-size:17px; }
+.mx-x-learn-mogura.has-type small{ font-size:12px; font-weight:400; }
+.mx-x-learn-mogura.has-type .go{ font-size:22px; font-weight:700; }
+.mx-x-learn-mogura.has-type .ka{ font-size:20px; }
+.mx-x-learn-mogura.has-type .ka b{ font-size:28px; }
+.mx-x-learn-mogura.has-type .si{ font-size:16px; }
+.mx-x-learn-mogura.has-type :is(.juji, .owari) button{ font-size:20px; font-weight:700; }
+.mx-x-learn-mogura.has-type footer{ font-size:12px; font-weight:400; }
+
+/* 3 色 */
+.mx-x-learn-mogura.has-color{ --kuro:#3a1610; --kuri:#fbe8c4; --aka:#d3322a; color:var(--kuro); background:#7e3520; }
+.mx-x-learn-mogura.has-color .mado{ background:linear-gradient(#7accf4 160px, #4fa335 160px 172px, #ab4e2d 172px); }
+.mx-x-learn-mogura.has-color h3 path{ fill:var(--kuro); }
+.mx-x-learn-mogura.has-color h3 .kage{ fill:#ffffff; }
+.mx-x-learn-mogura.has-color .heya{ border-color:#0000; background:var(--kuri); }
+.mx-x-learn-mogura.has-color .ana{ border:0; background:#e2b27c; }
+.mx-x-learn-mogura.has-color .r1 .s{ --pic:#5b4347; }
+.mx-x-learn-mogura.has-color .r1 input{ border:3px solid var(--kuro); border-radius:0; background:#fff; color:inherit; }
+.mx-x-learn-mogura.has-color .era input{ appearance:none; -webkit-appearance:none; }
+.mx-x-learn-mogura.has-color .era label > span{ padding-left:10px; border:3px solid var(--kuro); background:#fff; }
+.mx-x-learn-mogura.has-color .era input:checked + span{ background:var(--kuro); color:#fff; }
+.mx-x-learn-mogura.has-color :is(.go, .owari .mou){ border:0; border-radius:0; background:var(--aka); color:#fff; box-shadow:inset 0 -6px 0 #8f1d1a; }
+.mx-x-learn-mogura.has-color :is(.juji button, .owari .modoru){ border:0; border-radius:0; background:var(--kuri); color:var(--kuro); box-shadow:inset 0 -6px 0 #c98f5c; }
+.mx-x-learn-mogura.has-color .kaban{ color:var(--kuro); }
+.mx-x-learn-mogura.has-color footer{ color:#fbe8c4; }
+
+/* 4 絵：土も草も部屋も、1枚のドット絵へ */
+.mx-x-learn-mogura.has-art .mado{ background:#7e3520; }
+.mx-x-learn-mogura.has-art .heya{ background:none; }
+.mx-x-learn-mogura.has-art .ana{ visibility:hidden; }
+.mx-x-learn-mogura.has-art .r1 .s{ visibility:hidden; }
+.mx-x-learn-mogura.has-art .te{ display:block; width:calc(var(--n) * 18px); height:12px; margin:4px 0 3px; background:var(--te) 0 0/18px 12px repeat-x; image-rendering:pixelated; }
+
+/* 6 仕上げ */
+.mx-x-learn-mogura.has-done :focus-visible{ outline:3px solid var(--kuro) !important; outline-offset:3px; box-shadow:0 0 0 3px #fff; }
+.mx-x-learn-mogura.has-done .era input:focus-visible{ outline:none !important; box-shadow:none; }
+.mx-x-learn-mogura.has-done .era input:focus-visible + span{ outline:3px solid var(--aka); outline-offset:2px; }
+.mx-x-learn-mogura.has-done .r1 input:focus-visible{ outline-offset:0; box-shadow:none; }
+.mx-x-learn-mogura.has-done .tugi button:focus-visible{ outline-color:#fff !important; box-shadow:none; }
+.mx-x-learn-mogura.has-done .hata:focus-visible{ outline:3px solid #fff !important; outline-offset:-4px; box-shadow:none; }
+.mx-x-learn-mogura.has-done .era label:hover > span{ border-color:var(--aka); }
+
+@container (max-width:599px){
+  .mx-x-learn-mogura .mado, .mx-x-learn-mogura .iri, .mx-x-learn-mogura .tugi{ height:644px; }
+  .mx-x-learn-mogura .tugi{ top:644px; }
+  .mx-x-learn-mogura .osu{ left:12px; top:4px; }
+  .mx-x-learn-mogura h3{ left:12px; top:30px; display:block; }
+  .mx-x-learn-mogura h3 .ji{ display:block; }
+  .mx-x-learn-mogura .heya{ left:9px; width:auto; right:9px; padding:8px 12px; }
+  .mx-x-learn-mogura .r1{ top:160px; height:100px; }
+  .mx-x-learn-mogura .r2{ top:290px; height:130px; }
+  .mx-x-learn-mogura .r3{ top:450px; height:84px; }
+  .mx-x-learn-mogura .r4{ top:564px; height:68px; }
+  .mx-x-learn-mogura .ana{ left:auto; right:22px; width:46px; margin:0; }
+  .mx-x-learn-mogura .a0{ top:118px; height:54px; }
+  .mx-x-learn-mogura .a1{ top:250px; height:52px; }
+  .mx-x-learn-mogura .a2{ top:410px; height:52px; }
+  .mx-x-learn-mogura .a3{ top:524px; height:52px; }
+  .mx-x-learn-mogura .heya .s{ left:auto; right:11px; bottom:12px; width:48px; height:39px; }
+  .mx-x-learn-mogura :is(.r2, .r3) .s{ bottom:auto; top:-2px; }
+  .mx-x-learn-mogura .r1 input{ width:calc(100% - 58px); height:44px; }
+  .mx-x-learn-mogura .r2 .era{ margin-left:0; gap:6px; }
+  .mx-x-learn-mogura .r3 .era{ margin-right:0; gap:6px; }
+  .mx-x-learn-mogura .era label > span{ padding:2px 2px 2px 22px; min-height:44px; }
+  .mx-x-learn-mogura .r2 .era label > span{ padding:20px 0 0 3px; line-height:1.3; }
+  .mx-x-learn-mogura:not(.has-type) .r2 .era small{ line-height:1.3; }
+  .mx-x-learn-mogura .r2 .era input{ left:4px; top:5px; }
+  .mx-x-learn-mogura.has-color .r2 .era label > span{ padding:2px 3px; }
+  .mx-x-learn-mogura.has-color .r3 .era label > span{ padding:2px 8px; }
+  .mx-x-learn-mogura .go{ left:12px; right:66px; top:8px; bottom:12px; }
+  .mx-x-learn-mogura .kaban{ left:9px; right:9px; top:12px; height:78px; padding:6px 14px; }
+  .mx-x-learn-mogura .hata{ top:100px; height:396px; }
+  .mx-x-learn-mogura .juji, .mx-x-learn-mogura .owari{ top:510px; gap:8px; padding:0 9px; }
+  .mx-x-learn-mogura .juji button{ flex:1; width:auto; }
+  .mx-x-learn-mogura .owari button{ flex:1; min-width:0; padding:0 6px; }
+  .mx-x-learn-mogura.has-type .osu{ font-size:14px; }
+  .mx-x-learn-mogura.has-type :is(legend, .r1 label){ font-size:15px; }
+  .mx-x-learn-mogura.has-type .era b{ font-size:13px; }
+  .mx-x-learn-mogura.has-type .era small{ font-size:11px; line-height:1.35; }
+  .mx-x-learn-mogura.has-type .r1 input{ font-size:18px; }
+  .mx-x-learn-mogura.has-type .go{ font-size:19px; }
+  .mx-x-learn-mogura.has-type .ka{ font-size:16px; }
+  .mx-x-learn-mogura.has-type .ka b{ font-size:22px; }
+  .mx-x-learn-mogura.has-type .si{ font-size:14px; }
+  .mx-x-learn-mogura.has-type .owari button{ font-size:16px; }
+  .mx-x-learn-mogura.has-color .mado{ background:linear-gradient(#7accf4 124px, #4fa335 124px 134px, #ab4e2d 134px); }
+  .mx-x-learn-mogura.has-art .mado{ background:#7e3520; }
+  .mx-x-learn-mogura.has-art .te{ width:calc(var(--n) * 12px); height:8px; background-size:12px 8px; }
+}
+@container (max-width:259px){
+  .mx-x-learn-mogura .mado, .mx-x-learn-mogura .iri, .mx-x-learn-mogura .tugi{ height:704px; }
+  .mx-x-learn-mogura .tugi{ top:704px; }
+  .mx-x-learn-mogura .r2{ height:190px; }
+  .mx-x-learn-mogura .a2{ top:470px; }
+  .mx-x-learn-mogura .r3{ top:510px; }
+  .mx-x-learn-mogura .a3{ top:584px; }
+  .mx-x-learn-mogura .r4{ top:624px; }
+  .mx-x-learn-mogura .r2 .era{ grid-template-columns:minmax(0, 1fr); gap:5px; }
+  .mx-x-learn-mogura .r2 .era label > span{ display:flex; align-items:center; justify-content:space-between; padding:2px 6px 2px 24px; }
+  .mx-x-learn-mogura .r2 .era input{ left:6px; top:14px; }
+  .mx-x-learn-mogura.has-color .r2 .era label > span{ padding:2px 8px; }
+  .mx-x-learn-mogura.has-art .te{ display:none; }
+  .mx-x-learn-mogura .kaban{ padding:6px 12px; }
+  .mx-x-learn-mogura.has-type .si{ font-size:12px; }
+  .mx-x-learn-mogura.has-type .owari button{ font-size:14px; }
+}
