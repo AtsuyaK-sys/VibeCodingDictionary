@@ -36,7 +36,7 @@
 /* 2 文字 */
 .mx-x-read-gyoza.has-type{ font-size:15px; line-height:1.7; }
 .mx-x-read-gyoza.has-type :is(h3, h5, .ko, .jun b, .ji){ font-family:"Shippori Mincho B1", "Yu Mincho", "Hiragino Mincho ProN", serif; font-weight:800; }
-.mx-x-read-gyoza.has-type h3{ font-size:88px; line-height:1; letter-spacing:-.03em; }
+.mx-x-read-gyoza.has-type h3{ font-size:88px; line-height:1; letter-spacing:-.06em; font-feature-settings:"palt"; }
 .mx-x-read-gyoza.has-type legend{ font-size:13px; font-weight:700; }
 .mx-x-read-gyoza.has-type .nin span{ font-size:17px; font-weight:700; }
 .mx-x-read-gyoza.has-type .ko{ font-size:54px; line-height:1; font-variant-numeric:tabular-nums; }
@@ -135,7 +135,7 @@
 .mx-x-read-tana .mawasu input{ flex:0 1 300px; min-width:0; height:44px; margin:0; }
 .mx-x-read-tana .mawasu label{ margin-left:auto; white-space:nowrap; }
 .mx-x-read-tana button{ cursor:pointer; }
-.mx-x-read-tana .mawasu button{ min-height:44px; padding:4px 14px; }
+.mx-x-read-tana .mawasu button{ min-height:44px; padding:4px 12px; white-space:nowrap; }
 .mx-x-read-tana .mawasu .hajime{ margin-left:auto; }
 .mx-x-read-tana .hyou{ grid-area:hyou; padding-top:8px; }
 .mx-x-read-tana .hyou ul{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); }
@@ -350,14 +350,14 @@
   .mx-x-read-happyo.has-type .ta{ font-size:26px; margin-left:6px; }
   .mx-x-read-happyo.has-type .mi{ font-size:24px; }
   .mx-x-read-happyo.has-type .ip{ font-size:13px; }
-  .mx-x-read-happyo.has-type [data-i="2"] .su{ font-size:62px; }
+  .mx-x-read-happyo.has-type [data-i="2"] .su{ font-size:min(62px, 20cqw); }
   .mx-x-read-happyo.has-type [data-i="2"] .ta{ font-size:17px; margin-left:2px; }
   .mx-x-read-happyo.has-type .nedan text{ font-size:14px; }
   .mx-x-read-happyo.has-type .obi small{ font-size:12px; line-height:1.2; }
   .mx-x-read-happyo.has-type .kotoba{ font-size:19px; line-height:1.7; }
-  .mx-x-read-happyo.has-type .n1{ font-size:68px; }
-  .mx-x-read-happyo.has-type .n1.koe{ font-size:56px; }
-  .mx-x-read-happyo.has-type .n2{ font-size:34px; }
+  .mx-x-read-happyo.has-type .n1{ font-size:min(68px, 22.5cqw); }
+  .mx-x-read-happyo.has-type .n1.koe{ font-size:min(56px, 18.5cqw); }
+  .mx-x-read-happyo.has-type .n2{ font-size:min(34px, 11cqw); }
   .mx-x-read-happyo.has-type .chi{ font-size:15px; }
   .mx-x-read-happyo.has-type .kekka h5{ font-size:27px; }
   .mx-x-read-happyo.has-type .kekka p{ font-size:16px; }
@@ -374,6 +374,7 @@
 .mx-x-read-shio .i1{ width:330px; }
 .mx-x-read-shio .i4{ width:270px; }
 .mx-x-read-shio .bun{ position:relative; }
+.mx-x-read-shio .nb{ white-space:nowrap; }
 .mx-x-read-shio :is(.iki, header) p{ word-break:auto-phrase; }
 .mx-x-read-shio .mizu{ position:absolute; left:9px; top:0; width:100%; pointer-events:none; display:none; }
 .mx-x-read-shio .mizu b{ display:block; }
@@ -381,7 +382,7 @@
 .mx-x-read-shio .sita button{ min-height:44px; padding:2px 16px; cursor:pointer; white-space:nowrap; }
 .mx-x-read-shio .err{ margin-top:4px; }
 .mx-x-read-shio .ima{ position:absolute; z-index:1; right:26px; text-align:right; }
-.mx-x-read-shio .sou{ position:sticky; bottom:0; z-index:2; display:grid; grid-template-columns:auto auto minmax(0, 1fr) auto auto; align-items:center; gap:6px 16px; padding:12px 26px; background:#fff; }
+.mx-x-read-shio .sou{ position:sticky; bottom:0; z-index:2; display:grid; grid-template-columns:auto auto minmax(0, 1fr) auto auto; align-items:center; gap:6px 16px; padding:12px 62px 12px 26px; background:#fff; }
 .mx-x-read-shio .sou input{ width:100%; min-height:44px; }
 .mx-x-read-shio .sou button{ min-height:48px; padding:4px 22px; cursor:pointer; }
 .mx-x-read-shio .owari{ padding:40px 96px 48px; }
@@ -457,14 +458,15 @@
 @container (max-width:599px){
   .mx-x-read-shio header{ left:44px; right:12px; top:16px; width:auto; }
   .mx-x-read-shio .iki, .mx-x-read-shio .i0, .mx-x-read-shio .i1, .mx-x-read-shio .i4{ left:40px; width:50cqw; }
-  .mx-x-read-shio .i4{ width:46cqw; }
+  .mx-x-read-shio .i4{ width:44cqw; }
+  .mx-x-read-shio .i4 .itsu{ white-space:normal; width:7em; }
   .mx-x-read-shio .sou input{ min-height:44px; width:calc(100% - 44px); }
   .mx-x-read-shio .mizu{ left:5px; }
   .mx-x-read-shio .sita{ display:block; }
   .mx-x-read-shio .itsu{ display:block; white-space:nowrap; }
   .mx-x-read-shio .sita button{ padding:2px 12px; }
   .mx-x-read-shio .ima{ display:none; }
-  .mx-x-read-shio .sou{ grid-template:"n t a k" "i i i i" / auto auto auto minmax(0, 1fr); gap:2px 10px; padding:8px 12px 2px; }
+  .mx-x-read-shio .sou{ grid-template:"n a k" "t a k" "i i i" / auto auto minmax(0, 1fr); gap:0 10px; padding:8px 12px 2px; }
   .mx-x-read-shio .sou label{ grid-area:n; }
   .mx-x-read-shio .sou .j2{ grid-area:t; }
   .mx-x-read-shio .sou .kazu{ grid-area:k; white-space:nowrap; }
@@ -473,11 +475,12 @@
   .mx-x-read-shio .owari{ padding:26px 16px 30px; }
   .mx-x-read-shio.has-type h3{ font-size:27px; }
   .mx-x-read-shio.has-type header p{ font-size:14px; line-height:1.6; }
-  .mx-x-read-shio.has-type :is(.iki h5, .mizu b){ font-size:17px; white-space:nowrap; }
+  .mx-x-read-shio.has-type :is(.iki h5, .mizu b){ font-size:min(17px, 5.5cqw); white-space:nowrap; }
   .mx-x-read-shio.has-type :is(.iki p, .mizu p){ font-size:14px; line-height:1.55; }
   .mx-x-read-shio.has-type .itsu{ font-size:12.5px; }
   .mx-x-read-shio.has-type .j2{ font-size:24px; }
-  .mx-x-read-shio.has-type .sou button{ font-size:15px; }
+  .mx-x-read-shio.has-type .sou label{ font-size:12px; line-height:1.3; }
+  .mx-x-read-shio.has-type .sou button{ font-size:min(15px, 5cqw); }
   .mx-x-read-shio.has-type .kazu{ font-size:18px; }
   .mx-x-read-shio.has-type .owari h5{ font-size:25px; }
   .mx-x-read-shio.has-type .owari p{ font-size:16px; }
