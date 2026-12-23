@@ -1,27 +1,16 @@
 ok
 ほかの撮影が動いているので、順番を待っています
+15枚
+(3825, 2969)
+ok
+4枚
+(1912, 1570)
+ok
 9枚
-(2295, 2093)
+(2295, 1877)
 ok
-ほかの撮影が動いているので、順番を待っています
-4枚
-(1530, 1214)
+8枚
+(1912, 2093)
 ok
-10枚
-(1912, 2584)
-ok
-4枚
-(1388, 1125)
-ok
-Error: TypeError: Cannot set properties of undefined (setting 'checked')
-    at pick (<anonymous>:1:423)
-    at <anonymous>:1:686
-    at <anonymous>:1:716
-    at js (C:\Myapp\_review\mx\d-ui-parts\pic.cjs:25:181)
-    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
-    at async C:\Myapp\_review\mx\d-ui-parts\pic.cjs:39:657
-Traceback (most recent call last):
-  File "C:\Myapp\_review\mx\d-ui-parts\join.py", line 6, in <module>
-    f=[x for x in open(O+o+'.txt').read().split('\n') if f'{o}-{w}-' in x]
-                  ~~~~^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: 'C:/Myapp/_review/mx/d-ui-photos/wip/w-seat.txt'
+6枚
+(2295, 923)

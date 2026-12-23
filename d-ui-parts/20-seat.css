@@ -14,4 +14,4 @@
 @media (max-width:300px){ .stage:has(> .stage-inner > .mx-d-ui-seat){ height:884px; } .mx-d-ui-seat .leg{ font-size:12px; letter-spacing:-.04em; gap:3px; } .mx-d-ui-seat .rd span{ font-size:12px; letter-spacing:-.04em; } }
 
 @media (max-width:300px){ .mx-d-ui-seat .msg{ min-height:100px; } }
-@media (max-width:300px){ .mx-d-ui-seat .row span{ width:18px; } }
+@media (max-width:300px){ .mx-d-ui-seat .row span{ width:20px; } .mx-d-ui-seat .map{ margin:4px -9px 0; } .mx-d-ui-seat .row{ grid-template-columns:14px repeat(4, minmax(24px, 1fr)) 4px repeat(4, minmax(24px, 1fr)); } .mx-d-ui-seat .stg{ margin-left:14px; } }

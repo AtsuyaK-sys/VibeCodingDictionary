@@ -44,7 +44,7 @@ function seat(el){ return app(el, 'seat', '席を選んで、そこからの舞�
   R.L.shadow.autoUpdate = false;   // 動くのはカメラだけ。影は、すわる席を変えた時だけ描き直す
   const mine = (i) => { R.L.shadow.needsUpdate = true; if (gone >= 0) put(gone, true); put(gone = i, false); top.instanceMatrix.needsUpdate = bod.instanceMatrix.needsUpdate = true; };
   const nm = (i) => `${SROW[i >> 3]}列 ${i % 8 + 1}番`;
-  const read = () => { const o = look[st.k][st.i], p = floor(o.see * 100 + 1e-6), [w, v] = Object.entries(o.why).sort((a, b) => b[1] - a[1])[0]; html(num, `${SROW[st.i >> 3]}<small>列</small>${st.i % 8 + 1}<small>番</small>`); const why = !v ? '5人とも、足もとまで見えます。' : w === 'head' ? (p >= 95 ? '前の人の頭が、少し重なります。' : '前の人の頭が、役者に重なります。') : w === 'rail' ? '手すりに、足がかくれます。' : '舞台のふちに、足がかくれます。'; const a = `役者の体の${p}%が見え、距離は${o.dist.toFixed(1)}m。`, tn = o.span > 60 ? '両はしは、顔を向けると見えます。' : ''; html(msg, st.fly ? lines('席へ移っています。') : lines(a, why, tn));
+  const read = () => { const o = look[st.k][st.i], p = floor(o.see * 100 + 1e-6), [w, v] = Object.entries(o.why).sort((a, b) => b[1] - a[1])[0]; html(num, `${SROW[st.i >> 3]}<small>列</small>${st.i % 8 + 1}<small>番</small>`); const why = !v ? '5人とも、足もとまで見えます。' : w === 'head' ? (p >= 95 ? '前の人の頭が、少し重なります。' : '前の人の頭が、役者に重なります。') : w === 'rail' ? '手すりに、足がかくれます。' : '舞台のふちに、足がかくれます。'; const a = `役者の体の${p}%が見える。${o.dist.toFixed(1)}m先。`, tn = o.span > 60 ? '両はしは、顔を向けると見えます。' : ''; html(msg, st.fly ? lines('席へ移っています。') : lines(a, why, tn));
     look[st.k].forEach((q, i) => { const s = rs[i].nextElementSibling, g = q.see >= .95 ? 2 : q.see >= .8 ? 1 : 0; s.dataset.g = g; rs[i].setAttribute('aria-label', `${nm(i)}、役者は${floor(q.see * 100 + 1e-6)}%見えます`); }); return nm(st.i) + '。' + a + why + tn; };
   const move = (ms) => { const e = look[st.k][st.i].e; from.copy(cam); to.set(...e); mine(st.i); const d = from.distanceTo(to), up = d < .6 ? 0 : min(1.5, .5 + d * .16), y0 = R.tgt.y, y1 = ty(e); S.go('fly', ms ?? clamp(700 + d * 190, 700, 2000), (k) => { cam.lerpVectors(from, to, k); cam.y += up * sin(PI * k); R.tgt.y = lerp(y0, y1, k); }, { ease:ease.inOutSine, done:() => { st.fly = false; read(); } }); S.set(); };
   const choose = (i, ms) => { st.i = i; st.fly = true; rs[i].checked = true; S.say(read()); move(ms); };   // 「何%見える」は、絵がその席に着いてから出す
@@ -64,7 +64,7 @@ IT.seat = { name:'すわる前に、その席から見る劇場', en:'Preview Fr
 【光】舞台の奥の高い所から客席へ向けた逆光を1つだけ影付きで置き、前の人の頭のふちを光らせます。舞台の手前に、だいだいの足もとの灯り。客席は暗いままにします。
 【カメラ】すわった人の目の高さ（おとな1.22m・子ども0.99m）に置き、画角は44度。5人の全身が画面に入らない近い席だけ、入るまで広げます。席を選ぶと、0.7〜2秒で弧をえがいて移ります。遠い席ほど長く、高く。移っている間は「席へ移っています。」とだけ出し、見える割合の文は着いてから出します（絵と数字をずらさない）。
 【見える割合】目から、役者の体の135か所（5人×高さ9段×横3か所）へ線を引き、頭・肩・手すり・舞台のふちに当たらない割合を出します。描いた頭と同じ大きさ・場所で計算してください。
-【画面】左に座席表。95%以上・80%以上・それより下を、ぬりつぶし・下半分・わくだけの3つの形で分けます。矢印キーで、となりと前後の席へ動けるようにします。上に「E列4番」「役者の体の93%が見え、距離は9.2m。前の人の頭が、役者に重なります。」と出します。左はしから右はしの役者までが60度をこえる席では、「両はしは、顔を向けると見えます。」も足します。スマホでは、上270pxに舞台、下に座席表。動きを減らす設定では、カメラを飛ばさずに切り替えます。`,
+【画面】左に座席表。95%以上・80%以上・それより下を、ぬりつぶし・下半分・わくだけの3つの形で分けます。矢印キーで、となりと前後の席へ動けるようにします。上に「E列4番」「役者の体の93%が見える。9.2m先。前の人の頭が、役者に重なります。」と出します。左はしから右はしの役者までが60度をこえる席では、「両はしは、顔を向けると見えます。」も足します。スマホでは、上270pxに舞台、下に座席表。動きを減らす設定では、カメラを飛ばさずに切り替えます。`,
   code:`// 目 e から点 p への線が、前の人の頭（中心 c・半径 r）に当たるか
 const blocked = (e, p, c, r) => {
   const o = [0,1,2].map(i => (e[i] - c[i]) / r[i]);

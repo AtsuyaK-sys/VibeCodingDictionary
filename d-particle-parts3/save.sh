@@ -1,0 +1,1 @@
+sh /c/Myapp/_review/mx/d-particle-parts3/build.sh && cd /c/Myapp/VCD-mx-d-particle && git add data/mx-d-particle.js data/mx-d-particle.css && git commit -qm "3Dの動き表現集：$1" && git auto push -u origin mx/d-particle 2>&1 | tail -2
