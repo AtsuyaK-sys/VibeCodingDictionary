@@ -26,3 +26,17 @@ function hero(el, name, end, html, build, o = {}){
   return off;
 }
 const put = (e, x, y, a = 1, x2 = '') => { e.style.transform = `translate(${x}px, ${y}px) ${x2}`; e.style.opacity = a; };
+/* シェーダーで描く画面の土台。U：シェーダーに渡す値（数か配列）、build(S) で S.draw = (T, dt) => {}（文字の位置と、渡す値を決める） */
+function heroGL(el, name, end, html, frag, U, build, o = {}){
+  const rm = MX.still();
+  return MX.shade(el, frag, { cls:`${P} ${P}-${name}`, still:o.still ?? end, dpr:o.dpr || 1.5, uniforms:U, setup:(S) => {
+    const ui = document.createElement('div'); ui.className = P + '-ui'; ui.innerHTML = html; S.box.append(ui); const w = S.box.clientWidth, h = S.box.clientHeight;
+    const set = (k, ...v) => { const u = S.U[k]; v.length > 1 ? u.value.set(...v) : u.value = v[0]; };
+    Object.assign(S, { ui, w, h, set, T:0, end, rm, nar:w < 600, $:(q) => ui.querySelector(q), $$:(q) => [...ui.querySelectorAll(q)],
+      redraw(){ S.draw(S.T, 0); for (const m of MX._live) if (m.box === S.box) m.adv(0); }, skip(){ if (S.T < end){ S.T = end; S.redraw(); } } });
+    let go = rm; build(S); S.draw(0, 0);
+    S.sim = (dt) => { if (!go){ const b = S.box.getBoundingClientRect(); if (min(b.bottom, innerHeight) - max(b.top, 0) < min(b.height, innerHeight) * .5) return; go = true; } S.T += dt; S.draw(S.T, dt); };
+    ui.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) S.skip(); });
+    S.box.addEventListener('click', (e) => { const b = e.target.closest('.mx-play'); if (b && /止/.test(b.textContent) && S.T >= end){ S.T = 0; if (S.reset) S.reset(); } });
+  } });
+}

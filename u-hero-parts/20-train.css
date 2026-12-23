@@ -29,3 +29,8 @@
   .mx-u-hero-train .ln{ grid-column:1 / -1; grid-row:2; margin-top:16px; }
   .mx-u-hero-train button{ min-height:44px; padding:0 10px; font-size:13px; }
 }
+@container (max-width:262px){
+  .mx-u-hero-train .ft{ grid-template-columns:auto minmax(0, 1fr); column-gap:8px; padding-inline:11px; }
+  .mx-u-hero-train .clk b{ font-size:32px; min-width:72px; }
+  .mx-u-hero-train button{ padding:0 4px; font-size:12px; }
+}

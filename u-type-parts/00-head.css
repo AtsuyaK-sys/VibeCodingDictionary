@@ -1,0 +1,8 @@
+/* 画面の演出 表現集 — 文字が主役（mx-u-type 接頭辞） */
+.mx-u-type-ui{ position:absolute; inset:0; font-family:"Noto Sans JP", system-ui, sans-serif; line-height:1.6; }
+.mx-u-type-ui *{ margin:0; box-sizing:border-box; }
+.mx-u-type-ui i{ font-style:normal; }
+.mx-u-type-ui button{ font:inherit; color:inherit; cursor:pointer; }
+.mx-u-type-ui :focus-visible{ outline:3px solid currentColor; outline-offset:3px; }
+.mx-u-type-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.mx-u-type .mx-play{ z-index:4; }
