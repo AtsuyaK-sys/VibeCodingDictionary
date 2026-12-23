@@ -36,8 +36,8 @@ async function takeTurn(waitMin, perf){
 }
 
 async function enough(){
-  const others = () => SLOTS.some(f => held(f) && !mineIs(f)), need = () => MEM + (others() ? .5 : 0);   // ほかが動いている間は、多めに残し、終わるまであきらめずに待つ
-  for (let i = 0; os.freemem() < need() * GB; i++){ if (others() && i > 1) i = 1; if (i === 0) console.error(`空きメモリが ${(os.freemem() / GB).toFixed(1)}GB しかないので、${need()}GB になるまで待っています`); if (i > 60) throw new Error(`空きメモリが足りないので始めませんでした（${(os.freemem() / GB).toFixed(1)}GB）。ほかのアプリを閉じてから動かしてください`); await sleep(5000); }
+  const others = () => SLOTS.some(f => held(f) && !mineIs(f));   // ほかの撮影が動いている間は、終われば空くので、あきらめずに待つ
+  for (let i = 0; os.freemem() < MEM * GB; i++){ if (others() && i > 1) i = 1; if (i === 0) console.error(`空きメモリが ${(os.freemem() / GB).toFixed(1)}GB しかないので、${MEM}GB になるまで待っています`); if (i > 60) throw new Error(`空きメモリが足りないので始めませんでした（${(os.freemem() / GB).toFixed(1)}GB）。ほかのアプリを閉じてから動かしてください`); await sleep(5000); }
   const s = fs.statfsSync(TMP), free = s.bavail * s.bsize / GB; if (free < DISK) throw new Error(`ディスクの空きが足りないので始めませんでした（${free.toFixed(1)}GB）`);
 }
 // 消えるまで確かめながら消す。消えたら true
