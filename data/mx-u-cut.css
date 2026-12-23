@@ -28,6 +28,7 @@
 /* 動きを減らす設定：前と後の2枚と、同じ物の説明 */
 .mx-u-cut-ui .pair{ position:absolute; left:var(--g); right:var(--g); top:calc(var(--py) + 8px); display:grid; grid-template-columns:var(--pw) var(--pw); gap:8px var(--g); font-size:14px; line-height:1.55; }
 .mx-u-cut-ui .pair b{ margin-right:.7em; }
+.mx-u-cut-ui .pair i{ white-space:nowrap; }   /* 名前の途中で折らない */
 .mx-u-cut-ui .pair .why{ grid-column:1 / -1; border-top:1px solid; padding-top:7px; }
 .mx-u-cut-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .mx-u-cut .mx-play{ z-index:4; left:16px; bottom:8px; min-height:36px; box-sizing:border-box; border-radius:0; }
