@@ -620,7 +620,7 @@ IT.yuki = { name:'冷蔵庫の光で真っ白になり、雪の牧場へ出る',
     S.B = (g, T) => { const t = T - S.c; g.drawImage(farm, 0, 0, w, h); cow(g, w * (nar ? .17 : .70), HZ + (nar ? 94 : 146), nar ? .40 : .62, T, 2); cow(g, w * (nar ? .20 : .905), HZ + (nar ? 152 : 192), nar ? .56 : .92, T, 0);   // 牛は、さくの手前に離して置く
       // 白は、牛乳のまわりから外へひいていく
       const q = wB(T), m = 1 - q, R = hypot(w, h); if (q < 1){ const e = q * q * (3 - 2 * q), r1 = R * 1.25 * e + 40 * k, gr = g.createRadialGradient(BX, BY, max(0, r1 - R * .45 * (.3 + e)), BX, BY, r1); gr.addColorStop(0, `rgba(238,243,242,${1 - sm(0, .25, q)})`); gr.addColorStop(1, WH); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
-      const box2 = sm(0, .2, q); if (box2 < 1){ /* 缶は、びんの輪かくから */ g.globalAlpha = 1 - box2; bottle(g); } g.globalAlpha = 1; layer(g, box2, z => can(z, BX, 1, 1)); layer(g, .07 + .93 * sm(.0, .24, q), z => man(z, 1, T));
+      can(g, BX, 1, 1); /* びんから缶へは、1コマで替える（重ねて薄くすると、ふたが二重に見える） */ layer(g, .07 + .93 * sm(.0, .24, q), z => man(z, 1, T));
       // 白い息
       const u = mod(t, 3) / 1.8; if (u < 1 && m < .3){ g.fillStyle = `rgba(255,255,255,${.75 * (1 - u) * sm(0, .15, u)})`; for (let i = 0; i < 4; i++){ g.beginPath(); g.arc(PX + PH * (.10 + .10 * u + .03 * i), PY - PH * (.89 + .03 * u + .012 * (i % 2)), PH * (.015 + .03 * u + .005 * i), 0, TAU); g.fill(); } }
       g.fillStyle = '#fff'; for (const [a, b, z, p] of SN){ g.globalAlpha = (.5 + .5 * p) * (1 - m); const X = mod(a * w + T * (10 + 14 * p) + 14 * sin(T * .7 + p * 9), w + 20) - 10, Y = mod(b * h + T * (22 + z * 11), h + 20) - 10; g.beginPath(); g.arc(X, Y, z, 0, TAU); g.fill(); if (z > 2.6){ g.globalAlpha *= .4; g.fillStyle = '#9db8ca'; g.beginPath(); g.arc(X + .8, Y + 1, z * .8, 0, TAU); g.fill(); g.fillStyle = '#fff'; } } g.globalAlpha = 1; };
