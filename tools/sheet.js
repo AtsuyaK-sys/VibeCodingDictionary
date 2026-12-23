@@ -5,50 +5,22 @@
    - あわせて、エラー・はみ出し（横）・動いていない見本（全部のコマが同じ）を文字で出す。--only なしで動かし、最後に「問題 0 件」になることを確かめる
    - --perf：写真の代わりに、1コマの計算と描画にかかる時間を測る（CPU を4倍遅くして、弱いスマホに近づける）。16ms を超える物に印を付ける。ほかの重い作業をしていないときに測る
    - --press：写真の代わりに、見本のボタンとつまみを1つずつ動かし、エラーが出ないか・絵が変わるかを確かめる
-   ブラウザの場所は環境変数 VD_BROWSER で変えられる */
-const fs = require('fs'), path = require('path'), http = require('http'), cp = require('child_process'), os = require('os'), crypto = require('crypto');
+   ブラウザは tools/headless.js から開く。同時に動くのは PC 全体で1つだけで、ほかは順番を待つ。場所は環境変数 VD_BROWSER で変えられる */
+const fs = require('fs'), path = require('path'), http = require('http'), os = require('os'), crypto = require('crypto'), { open, sleep } = require('./headless.js');
 const root = path.join(__dirname, '..'), A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf('--' + k); return i < 0 ? d : A[i + 1]; }, flag = (k) => A.includes('--' + k);
 const page = A[0], tab = A[1]; if (!page || !tab){ console.error('例: node tools/sheet.js motion-machines.html vehicle'); process.exit(1); }
 const W = +opt('w', 1000), T = opt('t', '0,.5,1,1.5,2,2.5,3,4').split(',').map(Number), only = opt('only', ''); // --port は前の書き方のために受け取るだけ（番号は自動で選ぶ）
 const OUT = path.resolve(opt('out', path.join(os.tmpdir(), 'vd-sheet'))); fs.mkdirSync(OUT, { recursive:true });
-const BR = process.env.VD_BROWSER || ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find(fs.existsSync);
 const MIME = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.webmanifest':'application/json' };
-const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-// 残ったブラウザを片づける。コマンドラインに、この道具が作ったプロフィールの名前がある物だけを止める
-function killProfiles(names){
-  if (!names.length || process.platform !== 'win32') return;
-  const re = names.join('|');   // 名前は英数字とハイフンだけ（mkdtemp）
-  cp.spawnSync('powershell', ['-NoProfile', '-Command', "Get-CimInstance Win32_Process -Filter \"Name='msedge.exe' or Name='chrome.exe'\" | Where-Object { $_.CommandLine -match '" + re + "' -and $_.CommandLine -notmatch '--type=' } | ForEach-Object { & taskkill.exe /PID $_.ProcessId /T /F }"], { stdio:'ignore', timeout:30000 });
-}
-// 前の実行が途中で止められていたら、ここで片づける（owner.json の node がもう居ない物だけ）
-function sweep(){
-  const alive = (p) => { try{ process.kill(p, 0); return true; }catch(e){ return e.code === 'EPERM'; } }, old = [];
-  for (const d of fs.readdirSync(os.tmpdir()).filter(n => /^vd-sheet-prof-\w+$/.test(n))){ try{ if (!alive(JSON.parse(fs.readFileSync(path.join(os.tmpdir(), d, 'owner.json'), 'utf8')).node)) old.push(d); }catch(e){} }
-  killProfiles(old); for (const d of old) try{ fs.rmSync(path.join(os.tmpdir(), d), { recursive:true, force:true, maxRetries:2 }); }catch(e){}
-}
 let cleanUp = null;
 (async () => {
-  sweep();
   const srv = http.createServer((q, s) => { const f = path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (!f.startsWith(root) || !fs.existsSync(f) || !fs.statSync(f).isFile()){ s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type':(MIME[path.extname(f)] || 'application/octet-stream') + ';charset=utf-8', 'Cache-Control':'no-store' }); fs.createReadStream(f).pipe(s); });
   await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = 'http://127.0.0.1:' + srv.address().port + '/';
-  const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-sheet-prof-')); fs.writeFileSync(path.join(prof, 'owner.json'), JSON.stringify({ node:process.pid }));
-  const br = cp.spawn(BR, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + prof, '--no-first-run', '--mute-audio', '--hide-scrollbars', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(flag('perf') ? ['--use-angle=d3d11'] : []), 'about:blank'], { stdio:'ignore' });
-  let bad = 0, bpid = 0; const gone = () => { try{ process.kill(bpid, 0); return false; }catch(e){ return true; } };
-  const done = async (c) => { try{ await Promise.race([send('Browser.close'), sleep(1500)]); }catch(e){} for (let i = 0; i < 15 && bpid && !gone(); i++) await sleep(200); if (!bpid || !gone()) killProfiles([path.basename(prof)]); br.kill(); srv.close(); try{ fs.rmSync(prof, { recursive:true, force:true, maxRetries:5 }); }catch(e){} process.exit(c); };
-  cleanUp = done;
-  // ポートは空いている番号をブラウザに選ばせ、自分のプロフィールから読む（前に残った別のブラウザにつながらないように）
-  let ver; for (let i = 0; i < 200 && !ver; i++){ try{ const p = +fs.readFileSync(path.join(prof, 'DevToolsActivePort'), 'utf8').split('\n')[0]; ver = await (await fetch(`http://127.0.0.1:${p}/json/version`)).json(); }catch(e){ await sleep(200); } }
-  if (!ver){ console.error('ブラウザが起動しませんでした'); br.kill(); killProfiles([path.basename(prof)]); process.exit(1); }
-  const ws = new WebSocket(ver.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r);
-  let id = 0; const pend = new Map(), logs = [];
-  ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id){ const p = pend.get(d.id); pend.delete(d.id); if (p) d.error ? p[1](new Error(d.error.message)) : p[0](d.result); return; }
-    if (d.method === 'Runtime.exceptionThrown') logs.push('例外: ' + (d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text).split('\n').slice(0, 3).join(' | '));
-    if (d.method === 'Runtime.consoleAPICalled' && /error/.test(d.params.type)) logs.push('console.error: ' + d.params.args.map(a => a.value ?? a.description ?? '').join(' ').slice(0, 400)); };
-  // ブラウザが固まる・PCが休止すると返事が来ないまま待ち続けるので、3分で打ち切って片づける（終了コード 1）
-  function send(method, params = {}, sessionId){ return new Promise((a, b) => { const i = ++id, tm = setTimeout(() => { pend.delete(i); b(new Error('ブラウザから3分返事がありません（' + method + '）。もう一度動かしてください')); }, 180000);
-    pend.set(i, [(v) => { clearTimeout(tm); a(v); }, (e) => { clearTimeout(tm); b(e); }]); ws.send(JSON.stringify({ id:i, method, params, sessionId })); }); }
-  ws.onclose = () => { for (const p of pend.values()) p[1](new Error('ブラウザとの接続が切れました')); pend.clear(); };
-  bpid = ((await send('SystemInfo.getProcessInfo')).processInfo.find(p => p.type === 'browser') || {}).id || 0;
+  let bad = 0; const logs = [], B = await open({ perf:flag('perf'), limitMin:+opt('limit', 15) }), send = B.send;
+  const done = async (c) => { srv.close(); await B.close(); process.exit(c); }; cleanUp = done;
+  B.on((m, p) => {
+    if (m === 'Runtime.exceptionThrown') logs.push('例外: ' + (p.exceptionDetails.exception?.description || p.exceptionDetails.text).split('\n').slice(0, 3).join(' | '));
+    if (m === 'Runtime.consoleAPICalled' && /error/.test(p.type)) logs.push('console.error: ' + p.args.map(a => a.value ?? a.description ?? '').join(' ').slice(0, 400)); });
   const { targetId } = await send('Target.createTarget', { url:'about:blank' }), { sessionId:S } = await send('Target.attachToTarget', { targetId, flatten:true });
   const js = async (e) => { const r = await send('Runtime.evaluate', { expression:`(async()=>{${e}})()`, awaitPromise:true, returnByValue:true }, S); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
   await send('Page.enable', {}, S); await send('Runtime.enable', {}, S);
