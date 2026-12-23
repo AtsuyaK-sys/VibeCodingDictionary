@@ -22,9 +22,9 @@
 .mx-x-read-gyoza .naka:focus{ outline:none !important; }
 .mx-x-read-gyoza .naka p{ text-wrap:balance; }
 .mx-x-read-gyoza .p{ display:grid; justify-items:center; gap:8px; width:100%; }
-.mx-x-read-gyoza .p1 ul{ width:100%; text-align:left; }
+.mx-x-read-gyoza .p1 ul{ width:min(100%, 330px); text-align:left; }
 .mx-x-read-gyoza .p1{ gap:2px; }
-.mx-x-read-gyoza .p1 label{ display:grid; grid-template-columns:auto minmax(0, 1fr) auto; align-items:center; gap:10px; min-height:31px; cursor:pointer; }
+.mx-x-read-gyoza .p1 label{ display:grid; grid-template-columns:auto minmax(0, 1fr) auto; align-items:center; gap:10px; min-height:44px; cursor:pointer; }
 .mx-x-read-gyoza .p1 input{ width:20px; height:20px; margin:0; }
 .mx-x-read-gyoza .hida{ min-height:150px; }
 .mx-x-read-gyoza .toki{ display:grid; justify-items:center; gap:6px; }
@@ -101,7 +101,7 @@
   .mx-x-read-gyoza .ko{ right:0; left:0; top:calc(50% - 21px); text-align:center; }
   .mx-x-read-gyoza .jun li{ width:48px; height:44px; margin:-22px 0 0 -24px; }
   .mx-x-read-gyoza .naka{ width:auto; margin:10px 8px 0; transform:none; padding:14px 10px 16px; }
-  .mx-x-read-gyoza .p1 label{ min-height:44px; }
+  .mx-x-read-gyoza .p1 ul{ width:100%; }
   .mx-x-read-gyoza .naka .tsugi{ width:100%; min-height:52px; }
   .mx-x-read-gyoza footer{ width:auto; margin:10px 8px 0; display:block; }
   .mx-x-read-gyoza footer p, .mx-x-read-gyoza footer p + p{ width:auto; text-align:left; }
@@ -123,13 +123,13 @@
 /* ========== 本棚 ========== 1枚の図面。色は青1色で、太さと濃さだけで見分ける */
 /* 1 骨組み */
 .mx-x-read-tana .waku{ position:absolute; inset:12px; border:1px solid #999; pointer-events:none; }
-.mx-x-read-tana .zu{ padding:28px 30px 22px; display:grid; grid-template:"ima hyo" "e e" "mawasu mawasu" "hyou hyou" "foot foot" / minmax(0, 1fr) 320px; gap:0 20px; }
+.mx-x-read-tana .zu{ padding:28px 30px 22px; display:grid; grid-template:"ima hyo" auto "e hyou" auto "mawasu hyou" auto "foot foot" auto / minmax(0, 1fr) 330px; gap:0 20px; }
 .mx-x-read-tana .ima{ grid-area:ima; display:flex; align-items:start; gap:18px; padding:6px 10px; min-height:104px; }
 .mx-x-read-tana .no{ white-space:nowrap; min-width:132px; }
 .mx-x-read-tana .bun b{ display:block; }
 .mx-x-read-tana .hyo{ grid-area:hyo; align-self:start; padding:6px 10px; }
 .mx-x-read-tana .hyo dl > div{ display:grid; grid-template-columns:44px minmax(0, 1fr); }
-.mx-x-read-tana .e{ grid-area:e; margin:0 -30px; }
+.mx-x-read-tana .e{ grid-area:e; margin:0 0 0 -30px; min-width:0; }
 .mx-x-read-tana .e svg{ display:block; }
 .mx-x-read-tana .mawasu{ grid-area:mawasu; display:flex; align-items:center; gap:14px; padding:4px 0 14px; }
 .mx-x-read-tana .mawasu input{ flex:0 1 300px; min-width:0; height:44px; margin:0; }
@@ -137,12 +137,12 @@
 .mx-x-read-tana button{ cursor:pointer; }
 .mx-x-read-tana .mawasu button{ min-height:44px; padding:4px 14px; }
 .mx-x-read-tana .mawasu .hajime{ margin-left:auto; }
-.mx-x-read-tana .hyou{ grid-area:hyou; }
-.mx-x-read-tana .hyou ul{ display:grid; grid-template-columns:repeat(8, minmax(0, 1fr)); }
+.mx-x-read-tana .hyou{ grid-area:hyou; padding-top:8px; }
+.mx-x-read-tana .hyou ul{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); }
 .mx-x-read-tana .hyou li{ display:grid; border:1px solid #999; margin:0 0 -1px -1px; }
-.mx-x-read-tana .hyou button{ position:relative; display:grid; grid-template-rows:auto 1fr auto auto; justify-items:center; gap:2px; padding:8px 4px; border:0; background:none; color:inherit; }
+.mx-x-read-tana .hyou button{ position:relative; display:grid; grid-template-rows:auto 1fr auto auto; justify-items:center; gap:2px; padding:7px 4px 8px; border:0; background:none; color:inherit; }
 .mx-x-read-tana .hyou button > b{ justify-self:start; padding-left:6px; }
-.mx-x-read-tana .z{ display:block; width:84px; height:84px; }
+.mx-x-read-tana .z{ display:block; width:84px; height:62px; margin-top:-16px; }
 .mx-x-read-tana .z::after{ display:none; }
 .mx-x-read-tana .z svg{ width:100%; height:100%; display:block; }
 .mx-x-read-tana footer{ grid-area:foot; padding-top:10px; }
@@ -217,7 +217,8 @@
   .mx-x-read-tana .hyou ul{ grid-template-columns:repeat(4, minmax(0, 1fr)); }
   .mx-x-read-tana .hyou button{ padding:5px 1px 6px; gap:0; }
   .mx-x-read-tana .hyou button > b{ padding-left:4px; }
-  .mx-x-read-tana .z{ width:44px; height:42px; }
+  .mx-x-read-tana .z{ width:44px; height:42px; margin:0; }
+  .mx-x-read-tana .hyou{ padding:0; }
   .mx-x-read-tana .mawasu{ display:grid; grid-template:"l r r" "m m h" / auto minmax(0, .5fr) minmax(0, 1fr); gap:4px 8px; padding:6px 0 0; }
   .mx-x-read-tana .mawasu label{ grid-area:l; margin:0; }
   .mx-x-read-tana .mawasu input{ grid-area:r; width:100%; }
@@ -237,32 +238,38 @@
 
 /* ========== 発表 ========== 上が見せる1枚、下が話す人の手もと。図は12本の棒だけ */
 /* 1 骨組み */
-.mx-x-read-happyo .mai{ position:relative; height:500px; overflow:clip; }
+.mx-x-read-happyo .mai{ position:relative; aspect-ratio:800 / 337; overflow:clip; }
 .mx-x-read-happyo .mai .e.e{ position:absolute; inset:0; }
 .mx-x-read-happyo .e svg{ display:block; width:100%; height:100%; }
 .mx-x-read-happyo .mai > :not(.e){ position:absolute; z-index:1; }
-.mx-x-read-happyo .kazu{ left:34px; top:22px; white-space:nowrap; }
-.mx-x-read-happyo .mi{ left:56%; top:64px; width:370px; }
+.mx-x-read-happyo .kazu{ left:34px; top:16px; white-space:nowrap; }
+.mx-x-read-happyo .mi{ left:56%; top:44px; width:40%; }
 .mx-x-read-happyo .ip{ margin-top:12px; }
-.mx-x-read-happyo [data-i="2"] .kazu{ left:32.75%; top:50%; transform:translate(-50%, -50%); }
-.mx-x-read-happyo [data-i="2"] .mi{ left:61%; top:40%; width:330px; }
-.mx-x-read-happyo [data-i="3"] .mi{ left:44px; top:262px; width:290px; }
+.mx-x-read-happyo [data-i="2"] .kazu{ left:26.25%; top:50%; transform:translate(-50%, -50%); }
+.mx-x-read-happyo [data-i="2"] .mi{ left:53%; top:36%; }
+.mx-x-read-happyo [data-i="3"] .mi{ left:44px; top:58%; width:34%; }
 .mx-x-read-happyo .obi ol{ display:flex; }
 .mx-x-read-happyo .obi li{ flex:var(--s) 1 0; min-width:0; }
-.mx-x-read-happyo .obi button{ position:relative; width:100%; height:52px; display:flex; align-items:center; justify-content:space-between; padding:0 12px; border:0; border-right:1px solid #999; border-radius:0; background:#fff; color:inherit; cursor:pointer; overflow:clip; }
+.mx-x-read-happyo .obi button{ position:relative; width:100%; height:46px; display:flex; align-items:center; justify-content:space-between; padding:0 12px; border:0; border-right:1px solid #999; border-radius:0; background:#fff; color:inherit; cursor:pointer; overflow:clip; }
 .mx-x-read-happyo .obi i{ position:absolute; inset:0; transform:scaleX(0); transform-origin:left; background:#ccc; }
 .mx-x-read-happyo .obi :is(b, small){ position:relative; }
-.mx-x-read-happyo .te{ display:grid; grid-template:"dai toki" auto "koto toki" 1fr "so so" auto / minmax(0, 1fr) 290px; gap:6px 40px; padding:22px 34px 28px; }
-.mx-x-read-happyo h3{ grid-area:dai; }
-.mx-x-read-happyo .kotoba{ grid-area:koto; min-height:150px; }
-.mx-x-read-happyo .toki{ grid-area:toki; }
+.mx-x-read-happyo .te{ display:grid; grid-template:"koto koto koto koto" "mae tsugi toki tome" / 104px minmax(0, 1fr) auto auto; align-items:center; gap:8px 14px; padding:11px 24px 14px; }
+.mx-x-read-happyo h3{ position:absolute; z-index:1; right:24px; top:14px; }
+.mx-x-read-happyo .kotoba{ grid-area:koto; min-height:31px; }
+.mx-x-read-happyo .toki{ grid-area:toki; display:grid; grid-template:"a b" "a c" / 172px 150px; gap:0 12px; align-items:end; }
+.mx-x-read-happyo .nokori{ grid-area:a; }
+.mx-x-read-happyo .zen{ grid-area:b; display:flex; align-items:baseline; gap:8px; }
+.mx-x-read-happyo .chi{ grid-area:c; }
 .mx-x-read-happyo .toki :is(small, .n1, .n2){ display:block; white-space:nowrap; }
-.mx-x-read-happyo .so{ grid-area:so; display:grid; grid-template-columns:140px minmax(0, 1fr) 190px; gap:10px; }
+.mx-x-read-happyo .so{ display:contents; }
+.mx-x-read-happyo .mae{ grid-area:mae; }
+.mx-x-read-happyo .tsugi{ grid-area:tsugi; }
+.mx-x-read-happyo .tome{ grid-area:tome; }
 .mx-x-read-happyo .so button{ min-height:60px; padding:4px 10px; cursor:pointer; }
-.mx-x-read-happyo .kekka{ position:absolute; inset:0; z-index:3; background:#fff; padding:44px 60px; overflow:auto; display:grid; align-content:center; justify-items:start; }
+.mx-x-read-happyo .kekka{ position:absolute; inset:0; z-index:3; background:#fff; padding:24px 60px; overflow:auto; display:grid; align-content:center; justify-items:start; }
 .mx-x-read-happyo .kekka ol{ width:100%; }
-.mx-x-read-happyo .kekka ol{ margin:26px 0; }
-.mx-x-read-happyo .kekka li{ display:grid; grid-template-columns:30px minmax(0, 1fr) 140px; align-items:center; gap:16px; min-height:64px; }
+.mx-x-read-happyo .kekka ol{ margin:12px 0 18px; }
+.mx-x-read-happyo .kekka li{ display:grid; grid-template-columns:30px minmax(0, 1fr) 140px; align-items:center; gap:16px; min-height:54px; }
 .mx-x-read-happyo .yo{ position:relative; height:30px; }
 .mx-x-read-happyo .yo::before{ content:""; position:absolute; left:0; top:0; bottom:0; width:calc(var(--w) * 1%); box-shadow:inset 0 0 0 2px currentColor; }
 .mx-x-read-happyo .yo i{ position:absolute; left:0; top:0; bottom:0; width:calc(var(--w) * 1%); background:#ccc; }
@@ -271,22 +278,22 @@
 /* 2 文字 */
 .mx-x-read-happyo.has-type{ font-size:15px; font-feature-settings:"palt"; }
 .mx-x-read-happyo.has-type :is(.su, .n1, .n2){ font-family:"Archivo Black", "Noto Sans JP", sans-serif; font-weight:400; font-feature-settings:"tnum"; }
-.mx-x-read-happyo.has-type .su{ font-size:250px; line-height:.86; letter-spacing:-.06em; }
-.mx-x-read-happyo.has-type .ta{ font-size:46px; font-weight:900; margin-left:12px; }
-.mx-x-read-happyo.has-type .mi{ font-size:40px; font-weight:900; line-height:1.35; }
+.mx-x-read-happyo.has-type .su{ font-size:min(200px, 21cqw); line-height:.86; letter-spacing:-.06em; }
+.mx-x-read-happyo.has-type .ta{ font-size:min(40px, 4.2cqw); font-weight:900; margin-left:12px; }
+.mx-x-read-happyo.has-type .mi{ font-size:min(38px, 4cqw); font-weight:900; line-height:1.35; }
 .mx-x-read-happyo.has-type .ip{ font-size:16px; font-weight:700; }
-.mx-x-read-happyo.has-type [data-i="2"] .su{ font-size:116px; }
-.mx-x-read-happyo.has-type [data-i="2"] .ta{ font-size:28px; margin-left:4px; }
+.mx-x-read-happyo.has-type [data-i="2"] .su{ font-size:min(92px, 9.6cqw); }
+.mx-x-read-happyo.has-type [data-i="2"] .ta{ font-size:24px; margin-left:4px; }
 .mx-x-read-happyo.has-type .nedan text{ font-size:17px; font-weight:700; }
 .mx-x-read-happyo.has-type .obi b{ font-size:19px; font-weight:900; }
 .mx-x-read-happyo.has-type .obi small{ font-size:13px; }
 .mx-x-read-happyo.has-type h3{ font-size:14px; font-weight:700; }
-.mx-x-read-happyo.has-type .kotoba{ font-size:25px; font-weight:700; line-height:1.75; }
+.mx-x-read-happyo.has-type .kotoba{ font-size:min(18px, 1.9cqw); font-weight:700; line-height:1.7; }
 .mx-x-read-happyo.has-type .toki small{ font-size:13px; font-weight:700; }
-.mx-x-read-happyo.has-type .n1{ font-size:104px; line-height:1; letter-spacing:-.04em; }
-.mx-x-read-happyo.has-type .n1.koe{ font-size:92px; }
-.mx-x-read-happyo.has-type .n2{ font-size:34px; line-height:1.1; }
-.mx-x-read-happyo.has-type .chi{ font-size:15px; font-weight:700; }
+.mx-x-read-happyo.has-type .n1{ font-size:62px; line-height:1; letter-spacing:-.04em; }
+.mx-x-read-happyo.has-type .n1.koe{ font-size:54px; }
+.mx-x-read-happyo.has-type .n2{ font-size:22px; line-height:1.1; }
+.mx-x-read-happyo.has-type .chi{ font-size:13px; font-weight:700; }
 .mx-x-read-happyo.has-type .so button{ font-size:16px; font-weight:700; }
 .mx-x-read-happyo.has-type .so .tsugi{ font-size:22px; font-weight:900; }
 .mx-x-read-happyo.has-type .kekka h5{ font-size:40px; font-weight:900; line-height:1.3; }
@@ -330,13 +337,13 @@
   .mx-x-read-happyo [data-i="3"] .mi{ left:14px; top:116px; width:auto; }
   .mx-x-read-happyo .obi li{ min-width:min(44px, 16.6%); }
   .mx-x-read-happyo .obi button{ flex-direction:column; justify-content:center; padding:0 2px 6px; gap:0; height:54px; }
-  .mx-x-read-happyo .te{ grid-template:"dai" "so" "toki" "koto" / minmax(0, 1fr); gap:12px; padding:14px 14px 20px; }
-  .mx-x-read-happyo .so{ grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:8px; }
+  .mx-x-read-happyo .te{ grid-template:"tsugi tsugi" "mae tome" "toki toki" "koto koto" "dai dai" / minmax(0, 1fr) minmax(0, 1fr); gap:8px; padding:12px 14px 20px; }
   .mx-x-read-happyo .so button{ min-height:46px; }
-  .mx-x-read-happyo .so .tsugi{ grid-column:1 / -1; grid-row:1; min-height:56px; }
-  .mx-x-read-happyo .toki{ display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:4px 12px; align-items:end; }
-  .mx-x-read-happyo .chi{ grid-column:1 / -1; }
-  .mx-x-read-happyo .kekka{ padding:22px 16px; }
+  .mx-x-read-happyo h3{ grid-area:dai; position:static; }
+  .mx-x-read-happyo .so .tsugi{ min-height:56px; }
+  .mx-x-read-happyo .toki{ grid-template:"a b" "c c" / minmax(0, 1fr) auto; gap:4px 12px; margin-top:8px; }
+  .mx-x-read-happyo .zen{ display:block; }
+  .mx-x-read-happyo .kekka{ padding:22px 16px; align-content:start; }
   .mx-x-read-happyo .kekka li{ grid-template-columns:16px minmax(0, 1fr) 84px; gap:10px; min-height:50px; }
   .mx-x-read-happyo .kekka .mou{ width:100%; }
   .mx-x-read-happyo.has-type .su{ font-size:112px; }
@@ -350,6 +357,8 @@
   .mx-x-read-happyo.has-type .kotoba{ font-size:19px; line-height:1.7; }
   .mx-x-read-happyo.has-type .n1{ font-size:68px; }
   .mx-x-read-happyo.has-type .n1.koe{ font-size:56px; }
+  .mx-x-read-happyo.has-type .n2{ font-size:34px; }
+  .mx-x-read-happyo.has-type .chi{ font-size:15px; }
   .mx-x-read-happyo.has-type .kekka h5{ font-size:27px; }
   .mx-x-read-happyo.has-type .kekka p{ font-size:16px; }
 }
@@ -365,14 +374,14 @@
 .mx-x-read-shio .i1{ width:330px; }
 .mx-x-read-shio .i4{ width:270px; }
 .mx-x-read-shio .bun{ position:relative; }
+.mx-x-read-shio :is(.iki, header) p{ word-break:auto-phrase; }
 .mx-x-read-shio .mizu{ position:absolute; left:9px; top:0; width:100%; pointer-events:none; display:none; }
 .mx-x-read-shio .mizu b{ display:block; }
 .mx-x-read-shio .sita{ display:flex; align-items:center; gap:12px; margin-top:6px; }
 .mx-x-read-shio .sita button{ min-height:44px; padding:2px 16px; cursor:pointer; white-space:nowrap; }
 .mx-x-read-shio .err{ margin-top:4px; }
 .mx-x-read-shio .ima{ position:absolute; z-index:1; right:26px; text-align:right; }
-.mx-x-read-shio .ima output{ display:block; }
-.mx-x-read-shio .sou{ position:sticky; bottom:0; z-index:2; display:grid; grid-template-columns:auto auto 6em minmax(0, 1fr) auto auto; align-items:center; gap:6px 16px; padding:12px 26px; background:#fff; }
+.mx-x-read-shio .sou{ position:sticky; bottom:0; z-index:2; display:grid; grid-template-columns:auto auto minmax(0, 1fr) auto auto; align-items:center; gap:6px 16px; padding:12px 26px; background:#fff; }
 .mx-x-read-shio .sou input{ width:100%; min-height:44px; }
 .mx-x-read-shio .sou button{ min-height:48px; padding:4px 22px; cursor:pointer; }
 .mx-x-read-shio .owari{ padding:40px 96px 48px; }
@@ -386,7 +395,7 @@
 .mx-x-read-shio.has-type .itsu{ font-size:14px; }
 .mx-x-read-shio.has-type .err{ font-size:15px; font-weight:700; }
 .mx-x-read-shio.has-type .j{ font-size:68px; font-weight:700; line-height:1; }
-.mx-x-read-shio.has-type .c{ font-size:16px; line-height:1.6; }
+.mx-x-read-shio.has-type .j small{ font-size:22px; margin-left:4px; }
 .mx-x-read-shio.has-type .j2{ font-size:30px; font-weight:700; line-height:1; }
 .mx-x-read-shio.has-type .sou button{ font-size:17px; font-weight:700; }
 .mx-x-read-shio.has-type .kazu{ font-size:24px; font-weight:700; }
@@ -406,13 +415,14 @@
 .mx-x-read-shio.has-color:not(.has-art) .ima{ color:var(--ai); }
 
 /* 4 絵 */
-.mx-x-read-shio.has-art .mizu{ display:block; color:#0d5059; }
+.mx-x-read-shio.has-art .mizu{ display:block; color:#063a41; }
 .mx-x-read-shio .mi{ fill:#a9d2cb; }
 .mx-x-read-shio .men{ fill:none; stroke:#fffdf6; stroke-width:3; }
 .mx-x-read-shio .iwa{ fill:#c9ad7f; }
 .mx-x-read-shio .nure{ fill:#6d5b45; }
 .mx-x-read-shio .suji{ fill:none; stroke:#3d3226; stroke-width:1.5; opacity:.28; }
 .mx-x-read-shio .ten{ fill:none; stroke:#2f261c; stroke-width:1.4; stroke-linecap:round; opacity:.34; }
+.mx-x-read-shio .ware{ fill:none; stroke:#2f261c; stroke-width:1.8; stroke-linejoin:round; opacity:.38; }
 .mx-x-read-shio .fuchi{ fill:none; stroke:#3d3226; stroke-width:3; stroke-linejoin:round; }
 .mx-x-read-shio .ana{ fill:#a9d2cb; stroke:#3d3226; stroke-width:2.5; }
 .mx-x-read-shio .me path{ stroke:#0b3f45; stroke-width:1.3; }
@@ -447,25 +457,25 @@
 @container (max-width:599px){
   .mx-x-read-shio header{ left:44px; right:12px; top:16px; width:auto; }
   .mx-x-read-shio .iki, .mx-x-read-shio .i0, .mx-x-read-shio .i1, .mx-x-read-shio .i4{ left:40px; width:50cqw; }
+  .mx-x-read-shio .i4{ width:46cqw; }
+  .mx-x-read-shio .sou input{ min-height:44px; width:calc(100% - 44px); }
   .mx-x-read-shio .mizu{ left:5px; }
   .mx-x-read-shio .sita{ display:block; }
-  .mx-x-read-shio .itsu{ display:block; }
+  .mx-x-read-shio .itsu{ display:block; white-space:nowrap; }
   .mx-x-read-shio .sita button{ padding:2px 12px; }
   .mx-x-read-shio .ima{ display:none; }
-  .mx-x-read-shio .sou{ grid-template:"n t c a" "k i i i" / auto auto minmax(0, 1fr) auto; gap:2px 10px; padding:8px 12px 4px; }
+  .mx-x-read-shio .sou{ grid-template:"n t a k" "i i i i" / auto auto auto minmax(0, 1fr); gap:2px 10px; padding:8px 12px 2px; }
   .mx-x-read-shio .sou label{ grid-area:n; }
   .mx-x-read-shio .sou .j2{ grid-area:t; }
-  .mx-x-read-shio .sou .c2{ grid-area:c; }
   .mx-x-read-shio .sou .kazu{ grid-area:k; white-space:nowrap; }
   .mx-x-read-shio .sou .ato{ grid-area:a; min-height:44px; padding:4px 12px; }
   .mx-x-read-shio .sou input{ grid-area:i; }
   .mx-x-read-shio .owari{ padding:26px 16px 30px; }
   .mx-x-read-shio.has-type h3{ font-size:27px; }
   .mx-x-read-shio.has-type header p{ font-size:14px; line-height:1.6; }
-  .mx-x-read-shio.has-type :is(.iki h5, .mizu b){ font-size:18px; }
+  .mx-x-read-shio.has-type :is(.iki h5, .mizu b){ font-size:17px; white-space:nowrap; }
   .mx-x-read-shio.has-type :is(.iki p, .mizu p){ font-size:14px; line-height:1.55; }
   .mx-x-read-shio.has-type .itsu{ font-size:12.5px; }
-  .mx-x-read-shio.has-type .c2{ font-size:13px; }
   .mx-x-read-shio.has-type .j2{ font-size:24px; }
   .mx-x-read-shio.has-type .sou button{ font-size:15px; }
   .mx-x-read-shio.has-type .kazu{ font-size:18px; }
