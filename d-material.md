@@ -69,3 +69,6 @@
 
 ## 3回目の直し（c4-eval5 の採点への対応、最後のコミット 267ec1a）
 絹を外した（`dropped\material-silk.js`）。金箔・湖の氷・はちみつ・うわぐすり・吹きガラス・厚い絵の具を直した。直す前後の写真は `c4-fix5\material\before`・`after`。重さ（--perf、中央の値）：金箔11.5・氷9.0・ガラス5.6・うわぐすり11.4・絵の具4.8・はちみつ8.0ms。
+
+## 4回目の直し（c4-eval6 の採点への対応）
+金箔を外した（`dropped\material-goldleaf.js`。Cloth・SPLINE もここ）。残り7件を小さく直した。写真は `c4-fix6\material\`（`before` が直す前）。

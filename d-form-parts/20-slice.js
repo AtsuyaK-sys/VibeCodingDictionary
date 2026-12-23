@@ -12,7 +12,7 @@ items.push({ name:'石の立方体の輪切り：三角が六角になり、ま�
 ・外の皮：黄土色と灰色のざらざらした石。粗さ .88、細かい凹凸。
 ・光：左の手前から、窓を通った日ざし1つ。桟の影が、台・壁・石に同じ形で落ちる。板の下には、短く濃い影を足す。壁は暗い灰紫 #5b5563。
 ・動き：1周15秒。①台に置いた立方体が、対角線にそって同じ間かくで離れる ②1枚ずつ時間をずらして、横へ離れ、段より高く上がり、最後に奥へ入って台座に立つ。板どうしも、板と段も、すりぬけないようにする（全部の時刻で重なりの深さを計算し、出る時刻・持ち上げ・手前への逃げを1枚ずつ決める）。台座は、板が着く直前に出す ③約4秒、カメラを少しだけ横へ動かして見せる ④同じ道を逆にもどり、立方体に合わさる。
-・スマホの幅では、4段の階段に左右2列で置く。上から、角・三角・大きな三角・六角。動きを減らす設定では、全部が立った1枚で止める。`,
+・スマホの幅では、4段の階段に左右2列で置く。上から、角・三角・大きな三角・六角。カメラは、板が離れきってから引き、もどる時は、板が合わさるのに合わせて近よる（早く近よると、左右の板が画面から切れる）。動きを減らす設定では、全部が立った1枚で止める。`,
   code:`// 角から角へ向かう線 d に直角な面で、形を2つに分ける
 function clip(polygon, d, c){              // d・p <= c の側を残す
   const out = [];
@@ -87,6 +87,6 @@ color = stripes(positionInsideTheCube);`,
       : { D:1.75, d:[.49, .04, .65, .9, 1.15, .94, .7, .45], y:[.2, .05, .41, .2, .88, .56, .24, .82], z:[.14, .05, .18, .04, -.03, -.01, -.1, -.05], c:[1, 1, 1, 1, 1, 1, 1, 1], f:[0, 0, 0, 0, 0, 0, 0, 0], a:[.85, .58, .5, .86, .91, .75, .68, .87], b:[.1, .38, .54, .12, .23, .19, .19, .43], r:[.3, .42, .16, .48, .47, .44, .26, .25], e:[.66, .57, .84, .7, .81, .78, .62, .89] };
     S.frame = (dt, t) => { const u = mod(t, LOOP), open = E3(inv(.3, 1.7, u)) - E3(inv(11.6, 12.9, u)); let go = 0; slabs.forEach((q, i) => { const d = WAY.d[i], s = inv(1.55 + d, 1.55 + d + WAY.D, u) - inv(11.75 - d - WAY.D, 11.75 - d, u), g = E3(s), r = E3(inv(WAY.r[i], WAY.e[i], s)); go += g / N;
         v3.copy(C0).add(q.mid).addScaledVector(axis, i * (nar ? .19 : .26) * open); if (nar) v3.x -= axis.x * .72 * open; q.p.position.set(lerp(v3.x, q.to.x, E3(inv(0, WAY.c[i], s))), lerp(v3.y, q.to.y, E3(inv(WAY.f[i], WAY.a[i], s))) + Math.sin(E3(inv(WAY.f[i], 1, s)) * PI) * WAY.y[i], lerp(v3.z, q.to.z, E3(inv(WAY.b[i], 1, s))) + Math.sin(g * PI) * WAY.z[i]); q.p.quaternion.slerpQuaternions(qc, q.q1, r); FOOT[i].set(q.p.position.x, g > .5 ? q.y0 : C0.y - A, q.p.position.z, g > .5 ? .8 * sm(.8, 1, g) : .28 * (1 - open)); if (q.st) q.st.position.y = q.y0 - .11 + .18 * sm(.8, 1, s); });
-      const c = E3(inv(nar ? .4 : .7, nar ? 2.8 : 3.1, u)) - E3(inv(9.9, 12.3, u)); WIN.slide.value = lerp(-1, 1, inv(0, LOOP, u)) * 2.1; S.cam.position.lerpVectors(cam0, cam1, c); S.cam.position.x += (nar ? .5 : .55) * Math.sin((u - 6.4) * .32) * c; S.cam.lookAt(look.lerpVectors(look0, look1, c));
+      const c = E3(inv(nar ? 1.1 : .7, 3.1, u)) - E3(inv(nar ? 10.2 : 9.9, nar ? 13 : 12.3, u)); WIN.slide.value = lerp(-1, 1, inv(0, LOOP, u)) * 2.1; S.cam.position.lerpVectors(cam0, cam1, c); S.cam.position.x += (nar ? .5 : .55) * Math.sin((u - 6.4) * .32) * c; S.cam.lookAt(look.lerpVectors(look0, look1, c));
       say(go > .985 ? (nar ? '切り口は三角、六角、三角' : '切り口は、三角から六角になり、また三角へ') : go > .02 ? (u < 7 ? '1枚ずつ、切り口を見せて立つ' : '1枚ずつ、もとの場所へもどる') : open > .02 ? (u < 7 ? '角から角への線にそって、離れる' : 'もとの立方体に、合わさる') : 'ざらざらした、石の立方体'); };
   }, { cam:[0, 2.5, 7.6], target:[0, 1.5, 0], fov:34, orbit:false, bg:'#5b5563', still:6.4, label:'ざらざらした石の立方体が8つに分かれ、1枚ずつ向きを変えて立ち、みがかれた青いしま模様の、三角と六角の切り口を見せる' }) });
