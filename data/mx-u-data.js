@@ -100,16 +100,17 @@ NOTE.rain = { verify:'町・雨の量・日付は、この見本のために作�
 IT.sec = { name:'ほんとうの1秒：歩く人・走る人・新幹線・音が、同時に走り出す', en:'One Real Second', h:540, wide:true, tags:['長さ', '速さ', '実際の時間', '本当の数字'],
   init:(el) => data(el, 'sec', 3.4, `
     <h3><b>1</b>秒<span class="${P}-sr">で進む距離くらべ</span></h3>
+    <p class="tt" aria-hidden="true">1秒で進む距離</p>
     <p class="${P}-sr">同じ縮尺でくらべると、1秒で、歩く人は1.3メートル、100メートル走の世界記録は10.4メートル、新幹線は89メートル、音は340メートル進みます。</p>
-    <ul>${[['歩く人', '1.3'], ['走る人<small>（世界記録）</small>', '10.4'], ['新幹線<small>（時速320キロ）</small>', '89'], ['音', '340']].map(([n, v]) => `<li><b>${v}<em>m</em></b><span>${n}</span></li>`).join('')}</ul>
-    <p class="lt">光は、もう画面の外。<span class="nb">この画面を<b></b>枚</span><span class="nb">ならべた先にいます。</span></p>
+    <ul>${[['歩く人<small>1分80m</small>', '1.3'], ['走る人<small>世界記録</small>', '10.4'], ['新幹線<small><i>時速</i><i>320キロ</i></small>', '89'], ['音<small>気温15℃</small>', '340']].map(([n, v]) => `<li><b>${v}<em>m</em></b><span>${n}</span></li>`).join('')}</ul>
+    <p class="lt">光は、もう画面の外。<span class="nb">音の帯を約88万本</span><span class="nb">つないだ先にいます。</span></p>
     <div class="bt"><button type="button">もう1秒</button><button type="button">10倍ゆっくり</button><output aria-hidden="true">0.00</output></div>`, (S) => {
     const { g, w, h, nar, $, $$ } = S, C = { bg:'#ff6d1f', ink:'#17120f', w:'#fffaf0' };
     /* 1秒で進むメートル。歩く：1分80m、走る：100m÷9.58秒、新幹線：時速320km、音：気温15℃の空気の中 */
-    const M = [80 / 60, 100 / 9.58, 320 / 3.6, 340], k = (nar ? h * .735 : w * .905) / 340, gap = nar ? 9 : 14, LH = nar ? (w - 26 - gap * 3) / 4 : 88, base = nar ? h - 116 : 0, px = nar ? (w - LH * 4 - gap * 3) / 2 : 0, py = 34;
-    const li = $$('li'), lt = $('.lt'), out = $('output'), one = $('h3'), btn = $$('button'); $('.lt b').textContent = `約${round(299792458 / ((nar ? h : w) / k) / 1e4)}万`;
+    const M = [80 / 60, 100 / 9.58, 320 / 3.6, 340], k = (nar ? h * .69 : w * .905) / 340, gap = nar ? 9 : 14, LH = nar ? (w - 26 - gap * 3) / 4 : 88, base = nar ? h - 136 : 0, px = nar ? (w - LH * 4 - gap * 3) / 2 : 0, py = 34;
+    const li = $$('li'), lt = $('.lt'), out = $('output'), one = $('h3'), btn = $$('button');
     li.forEach((e, i) => { if (nar){ e.style.left = px + i * (LH + gap) - 4 + 'px'; e.style.width = LH + 8 + 'px'; e.style.top = base + 7 + 'px'; } else { e.style.top = py + i * (LH + gap) + 'px'; e.style.height = LH + 'px'; e.style.left = '14px'; } }); const num = li.map(e => e.querySelector('b').firstChild);
-    S.chk = { '1mの画素':k, 長さ:M.map(m => m * k), 比:M.map(m => m / M[0]) };
+    S.chk = { '1mの画素':k, 長さ:M.map(m => m * k), 比:M.map(m => m / M[0]), 光は音の:299792458 / M[3] };
     let t0 = .7, rate = 1; const start = (r) => { if (S.rm) return; t0 = S.T + .35; rate = r; S.redraw(); }; btn[0].onclick = () => start(1); btn[1].onclick = () => start(.1); S.reset = () => { t0 = .7; rate = 1; }; if (S.rm) btn.forEach(b => b.style.display = 'none');
     /* 長さ L の帯。左（スマホは下）から出て、先のはしが、進んだ距離 */
     const lane = (i, L) => { if (L <= 0) return;
@@ -122,7 +123,7 @@ IT.sec = { name:'ほんとうの1秒：歩く人・走る人・新幹線・音�
     S.draw = (t) => {
       const u = S.rm && t >= S.end ? 1 : clamp((t - t0) * rate), te = t0 + 1 / rate;
       g.fillStyle = C.bg; g.fillRect(0, 0, w, h);
-      g.fillStyle = 'rgba(23,18,15,.35)'; for (let i = 0; i < 4; i++) nar ? g.fillRect(px + i * (LH + gap), base, LH, 2) : g.fillRect(0, py + i * (LH + gap), 2, LH);
+      g.fillStyle = 'rgba(23,18,15,.16)'; for (let i = 0; i < 4; i++) nar ? g.fillRect(px + i * (LH + gap), base, LH, 2) : g.fillRect(0, py + i * (LH + gap), 2, LH);
       for (let i = 0; i < 4; i++) lane(i, M[i] * k * u);
       say(out, u.toFixed(2)); one.style.setProperty('--u', (100 - u * 100).toFixed(1) + '%');
       li.forEach((e, i) => { const s = (M[i] * u).toFixed(i < 2 ? 1 : 0); if (num[i].data !== s) num[i].data = s; if (!nar) e.style.transform = `translateX(${i === 3 ? 6 : M[i] * k * u}px)`; }); show(lt, u >= 1 ? pr(t, te + 1, .3) : 0);
@@ -131,18 +132,19 @@ IT.sec = { name:'ほんとうの1秒：歩く人・走る人・新幹線・音�
 
 Object.assign(IT.sec, {
   desc:'橙の画面で、4本の帯が左のはしから同時に走り出し、1秒たった所で止まります。動く時間は、本当の1秒です。止まると、歩く人の帯は細い線のまま、走る人は指1本ほど、新幹線は4分の1あたり、音だけが右のはしの近くまで届いています。その間に、大きな「1秒」の字も下から黒く満ちていきます。「秒速何メートル」と言われてもぴんと来ない速さを、時間も長さもごまかさずに体で比べてもらう見せ方です。乗り物・通信・スポーツ・理科の展示など、速さや待ち時間のちがいを伝えたい画面に向きます。',
-  recipe:[['縮尺', '340m＝画面の幅の90.5%。幅950pxなら1m＝約2.5px。4本とも同じ'], ['帯の長さ', '歩く人 1.33m＝3.4px／走る人 10.4m＝26px／新幹線 88.9m＝225px／音 340m＝860px'], ['時間', '0.7秒待ってから、ちょうど1.0秒。速さは変えない（等速）。「10倍ゆっくり」は10秒'], ['文字の比', '「1秒」は276px、数字は38px、名前は15px（すべてゴシックの太字）'], ['新幹線の絵', '鼻の先が、進んだ所。車両の継ぎ目は25mごとで、これも同じ縮尺'], ['スマホ', '帯を縦の柱に変え、340m＝画面の高さの73.5%'], ['色', '橙 #ff6d1f、黒 #17120f、白 #fffaf0。黒が人と乗り物、白が音']],
+  recipe:[['縮尺', '340m＝画面の幅の90.5%。幅950pxなら1m＝約2.5px。4本とも同じ'], ['帯の長さ', '歩く人 1.33m＝3.4px／走る人 10.4m＝26px／新幹線 88.9m＝225px／音 340m＝860px。どの幅でも、条件（1分80m・世界記録・時速320キロ・気温15℃）を名前に添える'], ['時間', '0.7秒待ってから、ちょうど1.0秒。速さは変えない（等速）。「10倍ゆっくり」は10秒'], ['文字の比', '「1秒」は276px、数字は38px、「1秒で進む距離」は30px、名前は15px（すべてゴシックの太字）'], ['新幹線の絵', '鼻の先が、進んだ所。車両の継ぎ目は25mごとで、これも同じ縮尺'], ['スマホ', '帯を縦の柱に変え、340m＝画面の高さの69%。書く文と数は、広い画面と同じ'], ['色', '橙 #ff6d1f、黒 #17120f、白 #fffaf0。黒が人と乗り物、白が音']],
   reduce:'1秒たって、4本の帯が止まった1枚で見せます。',
   prompt:`「1秒で、どこまで進む？」を見せる、画面1枚の演出を作ってください。いちばん大事な決まりは、本当に1秒で動くことと、4つを同じ縮尺で描くことです。
 
 ・くらべる物と、1秒で進む距離：歩く人 1.33m（1分80m）、走る人 10.4m（100mを9.58秒）、新幹線 88.9m（時速320km）、音 340m（気温15℃）。
 ・画面：橙 #ff6d1f を全面に。左のはしから、高さ88pxの帯を4本、上から短い順に置く。いちばん下の音の帯が、画面の幅の90%まで届く。ほかの3本の長さは、必ず「音の帯の長さ × 距離 ÷ 340」で計算する。短すぎて見えにくくても、のばさない。
-・上の3本が短いので、右上に大きな空きができる。そこへ極太のゴシックで「1秒」を、画面の高さの約半分の大きさで置く。
+・上の3本が短いので、右上に大きな空きができる。そこへ極太のゴシックで「1秒」を、画面の高さの約半分の大きさで置き、その左に「1秒で進む距離」と書く。
+・数字のそばに、名前と条件を必ず書く：歩く人 1分80m／走る人 世界記録／新幹線 時速320キロ／音 気温15℃。スマホでも省かない。
 ・帯の絵：歩く人と走る人は黒 #17120f の四角。新幹線は、鼻のとがった横向きの黒い車体（先のはしが進んだ所）。音は白 #fffaf0 で、先の方に空気のしまを入れる。
 ・動きの順番：0.7秒は止まって待つ → 4本が同時に、同じ速さのまま、ちょうど1.0秒でのびて、ぴたりと止まる（はじめをゆっくりにしたり、行き過ぎてもどしたりしない）。その間に「1秒」の字が、下から黒く満ちる。距離の数字も、同じ割合で増える。
-・止まってから1秒後に「光は、もう画面の外。この画面を約80万枚ならべた先にいます。」と小さく出す。枚数は 299,792,458m ÷ 画面の幅が表す距離 で計算する。
+・止まってから1秒後に「光は、もう画面の外。音の帯を約88万本つないだ先にいます。」と小さく出す。本数は 299,792,458m ÷ 340m で計算する（画面の幅で変わらない言い方にする）。
 ・ボタンは「もう1秒」と「10倍ゆっくり」。
-・スマホ：帯を下から上へのびる柱に変え、名前と数字は柱の下、「1秒」は左上に置く。
+・スマホ：帯を下から上へのびる柱に変え、名前・条件・数字は柱の下、「1秒」と「1秒で進む距離」は左上に置く。
 ・動きを減らす設定では、止まった後の1枚を出す。
 ・入れない物：スピード感を出すための残像や効果線、途中で省いた軸、点滅。`,
   code:`const meters = [80 / 60, 100 / 9.58, 320 / 3.6, 340];   // 1秒で進む距離
@@ -152,7 +154,7 @@ function draw(seconds){                                // seconds：走り出し
   meters.forEach((m, i) => bar(i, m * scale * u));     // 短くても、のばさない
   title.style.setProperty('--u', (100 - u * 100) + '%');
 }` });
-NOTE.sec = { source:[['東北新幹線の最高速度 320km/h（JR東日本）', 'https://event.jreast.co.jp/pages/tohoku_shinkansen_703'], ['100m 9.58秒の記録（World Athletics）', 'https://worldathletics.org/news/news/bolt-again-958-world-record-in-berlin-updat'], ['徒歩1分＝80mの決まり（用語集・三井住友トラスト不動産）', 'https://smtrc.jp/useful/glossary/detail/n/2217']], checked:CK, verify:'走る人は100mの平均の速さ、音は気温15℃の空気での約340m/s（331.5＋0.6×気温）で計算しています。光は定義の値、毎秒299,792,458mです。' };
+NOTE.sec = { source:[['東北新幹線の最高速度 320km/h（JR東日本）', 'https://event.jreast.co.jp/pages/tohoku_shinkansen_703'], ['100m 9.58秒の記録（World Athletics）', 'https://worldathletics.org/news/news/bolt-again-958-world-record-in-berlin-updat'], ['徒歩1分＝80mの決まり（用語集・三井住友トラスト不動産）', 'https://smtrc.jp/useful/glossary/detail/n/2217']], checked:CK, verify:'走る人は100mの平均の速さ、音は気温15℃の空気での約340m/s（331.5＋0.6×気温）で計算しています。光は定義の値、毎秒299,792,458mで、340mの約88万倍です。' };
 
 /* ---------- 食パン ---------- 360円の食パンを1本のパンに見立て、1円を同じ厚みにして、行き先ごとに切る */
 IT.bread = { name:'360円の食パンを、お金の行き先で切り分ける', en:'Slicing the Price', h:540, wide:true, tags:['厚み', '内訳', 'お金', '架空の数字'],
@@ -234,54 +236,56 @@ IT.band = { name:'二度寝の輪ゴム：4分のおくれが、教室で31分�
   init:(el) => data(el, 'band', 6.6, `
     <h3><span>四分の二度寝が、</span><span>教室で三十一分。</span></h3>
     <p class="${P}-sr">予定とのずれは、起きた時に4分、家を出た時に6分、バスに乗った時に18分、電車に乗った時に27分、教室に着いた時に31分。始業は8時25分なので、予定なら間に合い、本当は20分おくれました。架空の朝です。</p>
-    <div class="ev" aria-hidden="true">${[['起きる', '二度寝した'], ['家を出る', 'くつ下がない'], ['バス', '目の前で出た'], ['電車', 'これも次を待つ'], ['教室', '遅刻の届け']].map(([a, b]) => `<p class="n">${a}</p><p class="r"><b></b><span>${b}</span></p>`).join('')}</div>
-    <p class="big" aria-hidden="true"><b>31</b>分<small>おくれ</small></p>
+    <div class="ev" aria-hidden="true">${[['起きる', '二度寝した'], ['家を出る', 'くつ下がない'], ['バス', '目の前で出た'], ['電車', '次の電車を待つ'], ['教室', '遅刻の届け']].map(([a, b]) => `<p class="n">${a}</p><p class="r"><b></b><span>${b}</span></p>`).join('')}</div>
+    <p class="big" aria-hidden="true"><b>31</b>分<small>予定より<br>おくれ</small></p>
     <p class="ky" aria-hidden="true"><i class="p"></i>予定<i class="q"></i>本当</p>
-    <p class="ft">長さが、おくれた分。<span class="nb">架空の朝です。</span></p>`, (S) => {
+    <p class="ft"><span class="nb">輪ゴムの長さが、</span><span class="nb">おくれた分。</span><span class="nb">架空の朝です。</span></p>`, (S) => {
     const { g, w, h, nar, dpr, $, $$ } = S, hm = (a, b) => a * 60 + b, C = { bg:'#f4c5c6', ink:'#2c1518', gum:'#a80f2c' };
     const PL = [hm(6, 50), hm(7, 25), hm(7, 34), hm(7, 53), hm(8, 14)], RE = [hm(6, 54), hm(7, 31), hm(7, 52), hm(8, 20), hm(8, 45)], DL = RE.map((v, i) => v - PL[i]), T0 = hm(6, 45);
-    const m0 = nar ? 44 : 44, k = nar ? min(3.15, (h - 262) / 124) : (w - 118) / 124, R = nar ? 7 : 14, at = (m) => m0 + (m - T0) * k, row = (i) => nar ? 14 + (w - 28) * (i + .5) / 5 : 100 + i * 78;
+    const m0 = nar ? 44 : 44, k = nar ? min(3.15, (h - 262) / 124) : (w - 118) / 124, HH = nar ? 11 : 19, PT = nar ? 3.4 : 8, TH = nar ? 1.8 : 4, at = (m) => m0 + (m - T0) * k, row = (i) => nar ? 14 + (w - 28) * (i + .5) / 5 : 100 + i * 78;
     const XY = (m, i) => nar ? [row(i), at(m)] : [at(m), row(i)];
-    S.chk = { '1分の画素':k, おくれ:DL, のびた長さ:DL.map(d => d * k) };
+    S.chk = { '1分の画素':k, おくれ:DL, 輪の外から外まで:DL.map(d => d * k) };
     const ev = $$('.ev p'), h3 = $$('h3 span'), big = $('.big'), num = $$('.r b');
     /* 板・時刻の目もり・始業の線は、動かないので先に描く */
     const bg = sheet(w, h, dpr, (c) => { c.fillStyle = C.bg; c.fillRect(0, 0, w, h); c.fillStyle = '#e99aa1'; { const p = at(hm(8, 25)); nar ? c.fillRect(0, p, w, h) : c.fillRect(p, 0, w, h); } c.font = `700 12px "JetBrains Mono", monospace`; c.textBaseline = 'middle';
-      for (let m = hm(6, 45); m <= hm(8, 50); m += 5){ const big = m % 30 === 0, p = at(m); if (p > (nar ? h : w) - 6) break; c.fillStyle = big ? 'rgba(44,21,24,.28)' : 'rgba(44,21,24,.5)'; if (nar){ c.fillRect(0, p - .5, big ? w : 5, 1); } else c.fillRect(p - .5, 0, 1, big ? h : 7); if (big){ c.fillStyle = C.ink; const s = floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); if (nar){ c.textAlign = 'left'; if (m < hm(8, 25)) c.fillText(s, m === hm(7, 0) ? 58 : 8, p - 9); } else { c.textAlign = 'left'; c.fillText(s, p + 6, 14); } } }
-      const p = at(hm(8, 25)); c.fillStyle = C.ink; c.font = `900 ${nar ? 12 : 13}px "Noto Sans JP", sans-serif`; if (nar){ c.fillRect(0, p - 1.5, w, 3); c.textAlign = 'left'; c.fillText('8:25 始業', 8, p + 13); } else { c.fillRect(p - 1.5, 0, 3, h); c.textAlign = 'right'; c.fillText('8:25 始業のチャイム', p - 10, 48); c.textAlign = 'left'; c.fillText('ここから、遅刻', p + 11, 48); } });
-    const sh = (x, y, r, a) => { g.fillStyle = `rgba(90,20,30,${a})`; g.beginPath(); g.ellipse(x + r * .5, y + r * .62, r * 1.05, r, .5, 0, TAU); g.fill(); };
-    const pegP = (x, y, s) => { g.save(); g.translate(x, y); g.scale(s, s); g.lineWidth = R * .34; g.strokeStyle = C.ink; g.fillStyle = C.bg; g.beginPath(); g.arc(0, 0, R * .8, 0, TAU); g.fill(); g.stroke(); g.restore(); };   // 予定：中の空いた輪
-    const pegR = (x, y) => { sh(x, y, R, .3); g.fillStyle = '#8a5429'; g.beginPath(); g.arc(x + R * .16, y + R * .2, R, 0, TAU); g.fill(); g.fillStyle = '#e2ad71'; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill(); g.strokeStyle = 'rgba(138,84,41,.6)'; g.lineWidth = 1; for (const q of [.34, .66]){ g.beginPath(); g.arc(x, y, R * q, 0, TAU); g.stroke(); } };   // 本当：木の杭
-    /* 輪ゴム：2つの杭に回した輪。のびるほど細い（太さ×長さが変わらない）。vib は、はじかれたゆれ */
-    const gum = (x0, y0, L, vib) => { const th = clamp((nar ? 3.9 : 8) * sqrt(TAU * R * 1.6 / (2 * L + TAU * R)), 2, 9), q = R + th * .3; g.save(); g.translate(x0, y0); if (nar) g.rotate(PI / 2); const path = () => { g.beginPath(); g.arc(0, 0, q, PI / 2, PI * 1.5); if (L > 2){ g.quadraticCurveTo(L / 2, -q + vib, L, -q); g.arc(L, 0, q, -PI / 2, PI / 2); g.quadraticCurveTo(L / 2, q + vib * .8, 0, q); } g.closePath(); };
-      g.save(); g.translate(nar ? 4 : 2, nar ? -2 : 5); path(); g.strokeStyle = 'rgba(90,20,30,.22)'; g.lineWidth = th; g.stroke(); g.restore(); path(); g.strokeStyle = C.gum; g.lineWidth = th; g.stroke(); path(); g.strokeStyle = 'rgba(255,190,190,.5)'; g.lineWidth = max(.7, th * .16); g.stroke(); g.restore(); };
+      for (let m = hm(6, 45); m <= hm(8, 50); m += 5){ const big = m % 30 === 0, p = at(m); if (p > (nar ? h : w) - 6) break; c.fillStyle = big ? 'rgba(44,21,24,.28)' : 'rgba(44,21,24,.5)'; if (nar){ c.fillRect(0, p - .5, big ? w : 5, 1); } else c.fillRect(p - .5, 0, 1, big ? h : 7); if (big){ c.fillStyle = C.ink; const s = floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); if (nar){ c.textAlign = 'left'; c.fillText(s, m === hm(7, 0) ? 58 : 8, p + (m > hm(8, 25) ? 9 : -9)); } else { c.textAlign = 'left'; c.fillText(s, p + 6, 14); } } }
+      const p = at(hm(8, 25)); c.fillStyle = C.ink; c.font = `900 ${nar ? 12 : 13}px "Noto Sans JP", sans-serif`; if (nar){ c.fillRect(0, p - 1.5, w, 3); c.textAlign = 'left'; c.fillText('8:25 始業', 8, p - 10); c.fillText('ここから遅刻', 48, p + 23); } else { c.fillRect(p - 1.5, 0, 3, h); c.textAlign = 'right'; c.fillText('8:25 始業', p - 10, 48); c.textAlign = 'left'; c.fillText('ここから遅刻', p + 11, 48); } });
+    /* 板の杭：予定は中の空いた枠、本当は木。輪ゴムの内がわに立つので、輪の外のはし＝時刻になる。p は時刻の向きの位置（杭のまん中） */
+    const box = (p, y, a, b) => nar ? [y - b, p - a, b * 2, a * 2] : [p - a, y - b, a * 2, b * 2], rr = (r, q) => { g.beginPath(); g.roundRect(...r, q); };
+    const pegP = (p, y, s) => { const b = (HH - TH) * s, a = PT / 2 * s; rr(box(p, y, a, b), a); g.fillStyle = C.ink; g.fill(); const q = nar ? 1 : 2.2; rr(box(p, y, max(.1, a - q), max(.1, b - q)), a); g.fillStyle = '#fff6f2'; g.fill(); };
+    const pegR = (p, y) => { const b = HH - TH, a = PT / 2; g.save(); g.translate(nar ? 1 : 2, nar ? 1 : 3); rr(box(p, y, a, b), a); g.fillStyle = 'rgba(90,20,30,.35)'; g.fill(); g.restore(); rr(box(p, y, a, b), a); g.fillStyle = '#8a5429'; g.fill(); rr(nar ? [y - b, p - a, b * 2, a * 1.5] : [p - a, y - b, a * 1.5, b * 2], a); g.fillStyle = '#e8b57a'; g.fill(); };
+    /* 輪ゴム：外のはしから外のはしまでが、ちょうど L（＝分×1分の長さ）。のびると、まん中が少しくびれる。vib は、はじかれたゆれ */
+    const gum = (x0, y0, L, vib) => { const e = TH / 2, a = e, b = max(e + .1, L - e), H = HH - e, q = min(nar ? 3.5 : 8, (b - a) / 2), pin = min(nar ? 3 : 6, L * .05); g.save(); g.translate(x0, y0); if (nar) g.transform(0, 1, 1, 0, 0, 0);
+      const path = () => { const m = (a + b) / 2; g.beginPath(); g.moveTo(a + q, -H); g.quadraticCurveTo(m, -H + pin * 2 + vib, b - q, -H); g.quadraticCurveTo(b, -H, b, -H + q); g.lineTo(b, H - q); g.quadraticCurveTo(b, H, b - q, H); g.quadraticCurveTo(m, H - pin * 2 + vib, a + q, H); g.quadraticCurveTo(a, H, a, H - q); g.lineTo(a, -H + q); g.quadraticCurveTo(a, -H, a + q, -H); g.closePath(); };
+      g.save(); g.translate(nar ? 1 : 2, nar ? 2 : 5); path(); g.strokeStyle = 'rgba(90,20,30,.22)'; g.lineWidth = TH; g.stroke(); g.restore(); path(); g.strokeStyle = C.gum; g.lineWidth = TH; g.stroke(); if (!nar){ path(); g.strokeStyle = 'rgba(255,190,190,.5)'; g.lineWidth = .8; g.stroke(); } g.restore(); };
     const s0 = (i) => 1 + i * .95, late = (i, t) => { const a = i ? DL[i - 1] : 0; return a * pr(t, s0(i), .3, ease.inOutQuad) + (DL[i] - a) * pr(t, s0(i) + .36, .32, ease.inOutQuad); };   // まず前のおくれを受けつぎ、次に、その場のおくれを足す
-    if (!nar) for (let i = 0; i < 5; i++){ const [x, y] = XY(PL[i], i), [x2] = XY(RE[i], i); ev[i * 2].style.left = x - 12 + 'px'; ev[i * 2].style.top = y - 48 + 'px'; ev[i * 2 + 1].style.left = (i === 3 ? max(x2 + 25, at(hm(8, 25)) + 14) : x2 + 25) + 'px'; ev[i * 2 + 1].style.top = y - 17 + 'px'; }
+    if (!nar) for (let i = 0; i < 5; i++){ const [x, y] = XY(PL[i], i), [x2] = XY(RE[i], i); ev[i * 2].style.left = x - 12 + 'px'; ev[i * 2].style.top = y - 48 + 'px'; const r = ev[i * 2 + 1].style; if (i === 3){ r.left = at(hm(8, 25)) - 14 + 'px'; r.transform = 'translateX(-100%)'; r.top = y - 53 + 'px'; } else { r.left = x2 + 12 + 'px'; r.top = y - 17 + 'px'; } }
     else for (let i = 0; i < 5; i++){ const [x, y] = XY(PL[i], i); ev[i * 2].style.left = x + 'px'; ev[i * 2].style.top = y - 31 + 'px'; ev[i * 2 + 1].style.top = 19 + i * 21.5 + 'px'; }
     S.draw = (t) => {
       g.drawImage(bg, 0, 0, w, h);
       for (let i = 0; i < 5; i++){ const [x, y] = XY(PL[i], i), a = pr(t, -.1 + i * .12, .25, ease.outBack), n = late(i, t), L = n * k, te = t - s0(i) - .68, vib = te > 0 && t < S.end ? sin(te * 34) * exp(-te * 5.5) * min(9, L * .07) : 0; if (a <= 0) continue;
-        const on = t > s0(i); if (on) gum(x, y, L, vib); pegP(x, y, a); if (on) nar ? pegR(x, y + L) : pegR(x + L, y);
-        show(ev[i * 2], clamp(a)); const r = ev[i * 2 + 1]; show(r, pr(t, s0(i) + .4, .2)); say(num[i], nar ? `＋${DL[i] - (i ? DL[i - 1] : 0)}分` : `${round(n)}分`); }
+        const on = t > s0(i); const p = nar ? y : x, c = nar ? x : y, ins = TH + PT / 2; pegP(p + ins, c, a); if (on){ pegR(max(p + ins, p + L - ins), c); gum(x, y, L, vib); }
+        show(ev[i * 2], clamp(a)); const r = ev[i * 2 + 1]; show(r, pr(t, s0(i) + .4, .2)); say(num[i], `${round(n)}分`); }
       show(h3[0], pr(t, 1.5, .4)); show(h3[1], pr(t, 5.6, .4)); show(big, pr(t, 5.6, .25)); };
   }) };
 
 Object.assign(IT.band, {
-  desc:'朝の支度の予定が、白い輪の杭として、ななめに並んでいます。本当の時刻の木の杭が1つずつ現れ、予定の杭から右へ離れていくと、間にかかった赤い輪ゴムがのびます。のびた長さが、そのまま「おくれた分」です。どの輪ゴムも、まず前の段のおくれを受けつぎ、一息おいてから新しいおくれの分だけもう一度のびるので、4分・6分・18分・27分・31分とふくらむようすが分かります。最後の1本だけが、始業の線をこえます。工事の遅れ・配達・開発の予定など、小さなずれが後ろで大きくなる話に向きます。',
-  recipe:[['縮尺', '幅950pxの画面で、1分＝約6.7px。上の時刻の目もりと、輪ゴムの長さは同じ縮尺'], ['予定（架空）', '6:50 起きる／7:25 家を出る／7:34 バス／7:53 電車／8:14 教室'], ['本当（架空）', '6:54／7:31／7:52／8:20／8:45。始業は8:25'], ['のび方', '1段0.95秒おき。前のおくれの分を0.3秒、0.06秒止まって、新しい分を0.32秒'], ['輪ゴム', '長くなるほど細い（8px前後→4px前後）。止まった後、約0.5秒ふるえる'], ['文字の比', '「31」は100px、題50px、途中の分28px、理由14px'], ['色', '桃 #f4c5c6、遅刻の側 #e99aa1、輪ゴム #a80f2c、杭の木 #e2ad71、文字 #2c1518']],
+  desc:'朝の支度の予定が、中の空いた杭として、ななめに並んでいます。本当の時刻の木の杭が1つずつ現れ、予定の杭から右へ離れていくと、間にかかった赤い輪ゴムがのびます。輪の外のはしから外のはしまでの長さが、そのまま「おくれた分」です。4分の輪と31分の輪は、見た目も約1対7.8になります。どの輪ゴムも、まず前の段のおくれを受けつぎ、一息おいてから新しいおくれの分だけもう一度のびるので、4分・6分・18分・27分・31分とふくらむようすが分かります。最後の1本だけが、始業の線をこえます。工事の遅れ・配達・開発の予定など、小さなずれが後ろで大きくなる話に向きます。',
+  recipe:[['縮尺', '幅950pxの画面で、1分＝約6.7px。輪の左のはし＝予定、右のはし＝本当の時刻。杭は輪の内がわに収める（4分＝26.8px、31分＝208px）'], ['予定（架空）', '6:50 起きる／7:25 家を出る／7:34 バス／7:53 電車／8:14 教室'], ['本当（架空）', '6:54／7:31／7:52／8:20／8:45。始業は8:25'], ['のび方', '1段0.95秒おき。前のおくれの分を0.3秒、0.06秒止まって、新しい分を0.32秒'], ['輪ゴム', '太さ4px、高さ38px。長くなるほど、まん中が少しくびれる。止まった後、約0.5秒ふるえる'], ['文字の比', '「31」は92px、題50px、途中の分28px、理由14px'], ['色', '桃 #f4c5c6、遅刻の側 #e99aa1、輪ゴム #a80f2c、杭の木 #e2ad71、文字 #2c1518']],
   reduce:'5本ともおくれの分までのび、題と「31分」が出た1枚で止めます。',
   prompt:`「小さな遅れが、後ろで大きくなる」ことを見せる、画面1枚の演出を作ってください。題は「四分の二度寝が、教室で三十一分。」です。
 
 ・数（架空の朝）：予定は 6:50 起きる／7:25 家を出る／7:34 バス／7:53 電車／8:14 教室。本当は 6:54／7:31／7:52／8:20／8:45。始業は 8:25。画面に「架空の朝です」と書く。
-・画面：左右が時刻（6:45〜8:50）。上のはしに5分ごとの短い目もりと、30分ごとの細い縦線。8:25 に太い縦線を引き、右側をひとつ濃い桃色 #e99aa1 にして「ここから、遅刻」と書く。地の色は桃 #f4c5c6。
+・画面：左右が時刻（6:45〜8:50）。上のはしに5分ごとの短い目もりと、30分ごとの細い縦線。8:25 に太い縦線を引き、右側をひとつ濃い桃色 #e99aa1 にして「ここから遅刻」と書く。地の色は桃 #f4c5c6。
 ・5つの出来事を、上から78pxずつ下げて並べる。左上から右下へ、ななめの列になる。空いた左下に、題を太いゴシック50pxで2行。
-・予定の杭は、中の空いた輪。本当の杭は、木の丸い杭。形を変えて、色が見分けにくい人にも分かるようにする。
-・2つの杭に、赤い輪ゴム #a80f2c を輪のまま回してかける。長さは「おくれた分 × 1分の長さ」。のびるほど細くする。
+・予定の杭は、中の空いた細長い枠。本当の杭は、同じ形の木の板。見た目を変えて、色が見分けにくい人にも分かるようにする。
+・2つの杭に、赤い輪ゴム #a80f2c を輪のまま回してかける。輪の「外のはしから外のはしまで」を「おくれた分 × 1分の長さ」にする。杭の太さが長さに足されないよう、杭は輪の内がわに立てる。のびるほど、まん中を少しくびれさせる。
 ・動きの順番：
  1) 0.6秒で、予定の杭が5つ出る。
  2) 1秒から、0.95秒おきに1段ずつ。本当の杭が予定の所に現れ、まず前の段と同じ分だけ右へ動き（0.3秒）、ほんの少し止まり、新しいおくれの分だけもう一度動く（0.32秒）。止まったら、輪ゴムが小さくふるえておさまる。
  3) 横に「18分　目の前で出た」のように、おくれの合計と理由を出す。
- 4) 最後の段で「31分おくれ」を、画面でいちばん大きく（100px）出す。
-・スマホ：時刻を上から下へ取り、輪ゴムは縦にのばす。理由は右上に「＋12分 目の前で出た」と一覧にする。
+ 4) 最後の段で「31分 予定よりおくれ」を、画面でいちばん大きく（92px）出す。
+・スマホ：時刻を上から下へ取り、輪ゴムは縦にのばす。理由は右上に「18分 目の前で出た」と一覧にする。数はどの幅でも、予定からのおくれの合計にそろえる。
 ・動きを減らす設定では、全部のびた1枚を出す。
 ・入れない物：棒グラフの箱、時計の絵、赤い警告の点滅。`,
   code:`const x = (min) => left + (min - start) * perMin;     // 時刻 → 横の位置
@@ -290,8 +294,8 @@ function lateNow(i, t){                               // いま何分のびて�
   const before = i ? late[i - 1] : 0;                 // 前の段から受けつぐ分
   return before * ease(t / .3) + (late[i] - before) * ease((t - .36) / .32);
 }
-rubberBand(x(plan[i]), rowY(i), lateNow(i, t) * perMin);` });
-NOTE.band = { verify:'時刻と理由は、この見本のために作った架空の朝です。輪ゴムの長さが、分の差と同じ割合になることを計算で確かめました。輪ゴムの太さとふるえは、それらしく見える値です。' };
+rubberBand({ outerLeft:x(plan[i]), outerWidth:lateNow(i, t) * perMin, y:rowY(i) });   // 外のはしで測る` });
+NOTE.band = { verify:'時刻と理由は、この見本のために作った架空の朝です。輪ゴムの外のはしから外のはしまでの長さが、分の差と同じ割合になることを、計算と画素で確かめました。輪ゴムの太さ・くびれ・ふるえは、それらしく見える値です。' };
 
 /* ---------- 灯台の投票 ---------- 1票＝紙1枚。積もった紙が、そのまま灯台の高さになる。多い方に灯りがつく */
 IT.vote = { name:'灯台を何色にぬる？　票の紙が積もって、灯台になる', en:'A Lighthouse of Votes', h:540, wide:true, tags:['高さ', '投票', '参加できる', '架空の数字'],
