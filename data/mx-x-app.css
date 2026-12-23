@@ -456,6 +456,7 @@
   .mx-x-app-tori .hako{ margin:0 10px; padding:10px 10px 0; }
   .mx-x-app-tori .hako ol{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
   .mx-x-app-tori .hako li{ --hh:118px; padding:8px; }
+  .mx-x-app-tori .hako .mi{ padding-top:10px; }
   .mx-x-app-tori .hako small{ position:absolute; left:8px; top:6px; }
   .mx-x-app-tori .mae{ margin:10px -10px 0; }
   .mx-x-app-tori footer{ margin:14px 10px; }
@@ -479,6 +480,12 @@
   .mx-x-app-tori.has-type .hako b{ font-size:15px; letter-spacing:0; }
   .mx-x-app-tori.has-type .byo{ font-size:17px; }
   .mx-x-app-tori.has-type .ok{ font-size:16px; }
+}
+@container (max-width:259px){
+  .mx-x-app-tori .hako li{ padding:8px 5px; }
+  .mx-x-app-tori .hako li p{ gap:2px; }
+  .mx-x-app-tori.has-type .hako b{ font-size:13px; }
+  .mx-x-app-tori.has-type .hako li :is(small, span){ font-size:11.5px; }
 }
 /* 3 色：うすい灰緑に、墨。黄緑は、はさんだ所と、その札だけ */
 .mx-x-app-tori.has-color{ background:#d5dbce; color:#20251f; }
