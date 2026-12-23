@@ -6,11 +6,12 @@
      cls:'mx-x-shop-kasa',                     // 画面のいちばん外側に付くクラス。CSS はこの名前で始める
      name, en, tags, desc, recipe, reduce, code,   // ほかの辞典と同じ欄（showcase でも同じ場所に出る）
      head:['傘の修理屋の予約', 'こわれた所を選んで、持っていく日を決める'],   // 画面の上に出す、題と1行の案内（無ければ name を「：」で分けて使う）
+     kata:['[[いちばん見せたい物]]を…に見立て、用事は全部その内側に入れる。', '…'],   // この組み方の型（穴うめ）。3〜4行。[[…]] は ［…］ と出て、そのままコピーされる
      prompt:'…',                               // 1回でまとめて頼む文。最後に「どの画面にも付ける文」が自動で付く
      html:'…',                                 // 完成した画面の HTML。段階で書きかえない
      build(S){ … },                            // 動き・計算・状態。段階ごとに呼び直さない（1回だけ）
      steps:[ { id:'frame', label:'骨組み', now:'この段階で変わった所を1文で', ask:'AIへ送る文（250字まで。1文目は「何を、どう見せたいか」、2文目から組み方。細かい値は facts へ）',
-               mine:'絵＝いちばん見せたい物／部品＝お客さんが選ぶ物',   // 自分の題材なら、どう読みかえるか。1行
+               mine:'絵＝いちばん見せたい物／部品＝お客さんが選ぶ物',   // 自分の題材なら、どう読みかえるか。1行。表が題材専用の時は、書きかえの例も1つ
                facts:[['見出し', '中身'], ['見出し', ['行', '行']]],   // 中身の表。文の下に折りたたみで出て、文といっしょにコピーされる。段階1には必ず書く
                uses:[['color-typography/typo', 'ジャンプ率', '画面のどこで、どう使ったか', '.css-selector']],
                at:'.e', show(S){},             // 段階を押した時に動かす物と、動く場所。見える位置まで移ってから動く
@@ -32,7 +33,7 @@
      S.root 画面の外側 / S.$(q) S.$$(q) 中をさがす / S.w 幅 / S.nar 幅600px未満か / S.still 動きを減らす設定か
      S.has('move') その段階まで来ているか / S.data 選んだ物の置き場所（スマホの幅へ切りかえても残る） / S.onStep(fn) 段階が変わった時
      S.on(要素か名前, 'click', fn) / S.say('…') 読み上げに伝える / S.offs.push(fn) 片づけ
-     S.seen(要素, (見えているか) => {…}) 上の帯と段階のボタンにかくれていない所に、その要素があるか。画面の下に付いてくる物は bottom:var(--xs-bar)
+     S.seen(要素, (見えているか) => {…}) 上の帯と段階のボタンにかくれていない所に、その要素があるか。画面の下に付いてくる物は bottom:var(--xs-bar)、上に付いてくる物は top:var(--xs-top)
      S.spring({ x:1, hz:3, z:.2 }, (v) => {…}) ばね。.to(0) で動く。動きの段階より前と、動きを減らす設定では、すぐ終わりの値になる
      S.tween(秒, (k) => {…}, MX.ease.outCubic) 0→1 を1回。同じく、動かさない時はすぐ 1
      S.loop((dt, t) => {…}) 毎フレーム（画面の外と、動きを減らす設定では止まる） */
@@ -47,13 +48,14 @@ const plain = (s) => String(s || '').replace(/\[\[|\]\]/g, '');
 const mark = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\[\[/g, '<u class="own">').replace(/\]\]/g, '</u>');
 const factText = (L) => L.map(([k, v]) => '・' + k + '：' + (Array.isArray(v) ? '\n' + v.map((x) => '　- ' + x).join('\n') : v)).join('\n');
 const askText = (s) => [plain(s.ask), s.facts ? '【中身】\n' + plain(factText(s.facts)) : '', s.id === 'done' ? COMMON : ''].filter(Boolean).join('\n\n');   // コピーされる文
+const blank = (s) => String(s || '').replace(/\[\[/g, '［').replace(/\]\]/g, '］'), kataText = (x) => [].concat(x.kata || []).join('\n');   // 穴うめの型。［ ］ は残す
 const bare = (s) => String(s || '').replace(/<[^>]+>/g, '');
 const split = (u) => { const [f, tab] = u[0].split('/'); return { file:f + '.html', tab, name:u[1], how:u[2], at:u[3] }; };
 
 function item(x){
   const steps = x.steps.map((s) => ({ label:ID[s.id], uses:[], ...s })), mem = { step:steps.length, data:{}, phone:false, seen:{} };
-  const search = [steps.map((s) => [s.label, s.now, askText(s), s.mine, s.uses.map((u) => u[1] + ' ' + u[2]).join(' ')].join(' ')).join(' '), plain((x.fixes || []).flat().join(' '))].join(' ');
-  return { wide:true, replay:false, ...x, prompt:plain(x.prompt) + '\n・どの画面にも付ける文：' + COMMON, html:undefined, build:undefined, steps:undefined, fixes:undefined, xs:{ ...x, steps, asks:steps.map(askText) }, search, init:(el) => mount(el, x, steps, mem) };
+  const search = [steps.map((s) => [s.label, s.now, askText(s), s.mine, s.uses.map((u) => u[1] + ' ' + u[2]).join(' ')].join(' ')).join(' '), plain((x.fixes || []).flat().join(' ')), blank(kataText(x))].join(' ');
+  return { wide:true, replay:false, ...x, prompt:plain(x.prompt) + '\n・どの画面にも付ける文：' + COMMON, html:undefined, build:undefined, steps:undefined, fixes:undefined, xs:{ ...x, steps, asks:steps.map(askText), kataText:blank(kataText(x)) }, search, init:(el) => mount(el, x, steps, mem) };
 }
 
 function mount(el, x, steps, mem){
@@ -65,7 +67,7 @@ function mount(el, x, steps, mem){
   function build(){
     if (S) S.free();
     const root = h('div', { class:'xs-app ' + x.cls, html:x.html });
-    view.classList.toggle('phone', mem.phone); view.replaceChildren(root, top); spot = null;
+    view.classList.toggle('phone', mem.phone); view.replaceChildren(root); spot = null;
     const fns = [], stepFns = [], offs = []; let t = 0, stop = null;
     const add = (f) => { fns.push(f); if (!stop && !S.still) stop = VD.loop(root, (dt) => { if (!frozen && seen()) run(dt); }); };   // 動く物が1つも無い画面では、時計を回さない
     const run = (dt) => { t += dt; [...fns].forEach((f) => f(dt, t)); };
@@ -76,7 +78,7 @@ function mount(el, x, steps, mem){
       on:(q, ev, fn) => (typeof q === 'string' ? [...root.querySelectorAll(q)] : [q]).forEach((e) => e.addEventListener(ev, fn)),
       onStep:(fn) => stepFns.push(fn), say:(m) => { say.textContent = ''; setTimeout(() => { say.textContent = m; }, 60); },
       loop:add,
-      seen(q, fn){ const io = new IntersectionObserver((L) => fn(L[L.length - 1].isIntersecting), { rootMargin:`-${Math.round(head())}px 0px -${stickH()}px 0px`, threshold:.35 }); io.observe(typeof q === 'string' ? root.querySelector(q) : q); offs.push(() => io.disconnect()); },
+      seen(q, fn){ const io = new IntersectionObserver((L) => fn(L[L.length - 1].isIntersecting), { rootMargin:`-${Math.round(cover())}px 0px 0px 0px`, threshold:.35 }); io.observe(typeof q === 'string' ? root.querySelector(q) : q); offs.push(() => io.disconnect()); },
       spring(o, draw){
         const p = new MX.Spring(o.x || 0, o.hz || 3, o.z ?? .3); let live = false;
         add((dt) => { if (!live) return; p.step(dt); if (Math.abs(p.x - p.to) < .0008 && Math.abs(p.v) < .01){ p.x = p.to; p.v = 0; live = false; } draw(p.x, p); });
@@ -99,25 +101,26 @@ function mount(el, x, steps, mem){
   // いまの段階までのクラスを、全部付ける
   function layers(){ S.step = mem.step; steps.forEach((s, i) => S.root.classList.toggle('has-' + s.id, i < mem.step)); S.root.dataset.step = mem.step; }
 
-  /* ---- 段階のボタン（画面を見ている間は、下に付いてくる） ---- */
+  /* ---- 段階のボタン（見本の上。進むと、上の帯のすぐ下に付いてくる） ---- */
   const btn = (t, f, c) => h('button', { type:'button', class:c || null, onclick:f }, t);
-  const now = h('p', { class:'xs-now' }), acts = h('div', { class:'xs-acts' }), bs = steps.map((s, i) => h('button', { type:'button', 'aria-label':`段階${i + 1} ${s.label}`, onclick:() => { used = true; track(); go(i + 1, true); } }, h('b', null, String(i + 1)), h('span', null, s.label)));
-  const phone = wide ? h('button', { type:'button', class:'xs-phone', 'aria-pressed':String(mem.phone), onclick:() => { mem.phone = !mem.phone; phone.setAttribute('aria-pressed', String(mem.phone)); build(); view.scrollIntoView({ block:'nearest' }); } }, 'スマホの幅で見る') : null;
+  const now = h('p', { class:'xs-now' }), acts = h('div', { class:'xs-acts' }), bs = steps.map((s, i) => h('button', { type:'button', 'aria-label':`段階${i + 1} ${s.label}`, onclick:() => go(i + 1, true) }, h('b', null, String(i + 1)), h('span', null, s.label)));
+  const phone = wide ? h('button', { type:'button', class:'xs-phone', 'aria-pressed':String(mem.phone), onclick:() => { mem.phone = !mem.phone; phone.setAttribute('aria-pressed', String(mem.phone)); build(); if (view.getBoundingClientRect().top < cover()) roll(view.getBoundingClientRect().top - cover()); } }, 'スマホの幅で見る') : null;
   const rowS = h('div', { class:'xs-steps', role:'group', 'aria-label':'組み立ての段階', style:'--n:' + last }, bs), rowA = h('div', { class:'xs-say' }, now, acts), bar = h('div', { class:'xs-bar' }, rowS, rowA);
   const tools = h('div', { class:'xs-tools' }, phone,
-    btn('頼み方を見る', () => roll(panel.getBoundingClientRect().top - rowS.offsetHeight - rowA.offsetHeight - tools.offsetHeight - 14 - Math.min(head(), 110))),
-    btn('はじめから', () => { mem.data = {}; mem.step = last; used = false; track(); build(); paint(); }, 'replay'));
-  /* 付いてくるのは、見本の頭が上へかくれてから。段階を1度押した後は、続けて押せるように、ずっと付いてくる。スマホでは、番号と名前の1段だけが付いてくる（説明と試すボタンは、画面のすぐ下） */
-  const stickH = () => (matchMedia('(max-width:700px)').matches ? rowS : bar).offsetHeight, top = h('i', { class:'xs-top', 'aria-hidden':'true' }); let follow = false, past = false, used = false;
-  const track = () => { const on = past || used; if (on !== follow){ follow = on; box.classList.toggle('follow', on); setBar(); } };
-  const setBar = () => box.style.setProperty('--xs-bar', (follow ? stickH() : 0) + 'px');
-  const [t1, t2] = (x.head || bare(x.name).split('：')), intro = h('p', { class:'xs-head' }, h('b', null, t1), t2 ? h('span', null, t2) : null, h('small', null, `下の1〜${last}を押すと、骨組みからできるまでを見られます`));
+    btn('頼み方を見る', () => toPanel()),
+    btn('はじめから', () => { mem.data = {}; mem.step = last; paint(); build(); }, 'replay'));
+  /* cover() ＝ 付いてくる物（検索・タブ・段階のボタン）が、窓の上をふさぐ高さ。説明と試すボタンは、広い窓ではボタンと同じ帯、せまい窓では画面のすぐ下 */
+  const mq = matchMedia('(max-width:700px)'), cover = () => head() + bar.offsetHeight;
+  const place = () => { if (mq.matches) view.after(rowA); else bar.append(rowA); size(); };
+  const size = () => { box.style.setProperty('--xs-head', head() - 1 + 'px'); box.style.setProperty('--xs-top', cover() + 'px'); };
+  const toPanel = () => roll(panel.getBoundingClientRect().top - cover());
+  const [t1, t2] = (x.head || bare(x.name).split('：')), intro = h('p', { class:'xs-head' }, h('b', null, t1), t2 ? h('span', null, t2) : null, h('small', null, `1〜${last}を押すと、骨組みからできるまでを見られます`));
 
-  /* ---- 画面を送る：上の帯（検索とタブ）と、下の段階のボタンに、かくれない所まで ---- */
-  const head = () => { const t = document.querySelector('.tabs'); return t ? Math.max(0, t.getBoundingClientRect().bottom) : 0; };
+  /* ---- 画面を送る：上の帯（検索・タブ・段階のボタン）に、かくれない所まで ---- */
+  const head = () => { const t = document.querySelector('.tabs'); return t ? (parseFloat(getComputedStyle(t).top) || 0) + t.offsetHeight : 0; };   // 付いてきている時の、タブの帯の下の端
   const roll = (d) => window.scrollBy({ top:d, behavior:MX.still() ? 'auto' : 'smooth' });
   const area = (L) => { const r = L.map((e) => e.getBoundingClientRect()); return { left:Math.min(...r.map((b) => b.left)), top:Math.min(...r.map((b) => b.top)), right:Math.max(...r.map((b) => b.right)), bottom:Math.max(...r.map((b) => b.bottom)) }; };
-  const see = (L) => { const b = area(L), H = b.bottom - b.top, t = Math.min(head(), 110) + 30, u = innerHeight - stickH() - 14; if (b.top >= t && b.bottom <= u) return false; roll(H > u - t ? b.top - t : (b.top + b.bottom) / 2 - (t + u) / 2); return true; };
+  const see = (L) => { const b = area(L), H = b.bottom - b.top, t = cover() + 30, u = innerHeight - 14; if (b.top >= t && b.bottom <= u) return false; roll(H > u - t ? b.top - t : (b.top + b.bottom) / 2 - (t + u) / 2); return true; };
   // L（要素の並び）が見える所まで送り、止まってから fn。first の時は、先にわくで「ここが動きます」と示す
   function bring(L, fn, first){
     const my = ++turn; if (quiet() || !L.length) return fn();
@@ -138,7 +141,7 @@ function mount(el, x, steps, mem){
     now.replaceChildren(h('b', null, `${mem.step} ${s.label}`), s.now);
     acts.replaceChildren(...[s.changes ? h('span', null, '変わった所') : null, ...(s.changes || []).map(([t, q, how, f]) => btn(t, () => { if (f) f(S); point(q, how || t); }, 'chg')),
       ...(s.tries || []).map(([t, f, q]) => btn(t, () => { clear(); bring(q || s.at ? S.$$(q || s.at) : [], () => f(S)); }, 'do'))].filter(Boolean));
-    box.classList.toggle('acting', !!acts.children.length); setBar();
+    box.classList.toggle('acting', !!acts.children.length); size();
     body.replaceChildren(
       h('h5', null, `段階${mem.step}　${s.label}`), h('p', { class:'xs-own' }, h('u', { class:'own' }, '下線の所'), 'を、自分の題材に替えて使います。'),
       h('div', { class:'xs-cols' },
@@ -165,6 +168,7 @@ function mount(el, x, steps, mem){
     mem.step = n; layers(); clear(); turn++; paint(); S._step();
     if (!byUser) return;
     const s = steps[n - 1]; S.say(`段階${n} ${s.label}。${bare(s.now)}`);
+    if (!quiet() && view.getBoundingClientRect().bottom < cover() + 60){ if (s.show) s.show(S); toPanel(); return; }   // 頼み方を読んでいる時は、画面へ戻さず、その段階の文を見せる
     if (s.show || s.at){ const first = !mem.seen[n]; mem.seen[n] = true; bring(s.at ? S.$$(s.at) : [], () => { if (s.show) s.show(S); }, first && !!s.at); }
   }
 
@@ -173,10 +177,11 @@ function mount(el, x, steps, mem){
     h('p', { class:'xs-last' }, '段階に分けず、1回でまとめて頼む時は、この下の「AIへの指示例」を写します。'));
   // 下の「AIへの指示例」にも、同じ下線を付け、【中身】から後の長い表は折りたたむ（コピーされる文は変えない）
   { const art = el.closest('.item'), p = art && [...art.querySelectorAll('.prompt > p')].filter((q) => !el.contains(q)); if (p && p.length === 1){ const all = x.prompt + '\n・どの画面にも付ける文：' + COMMON, k = all.indexOf('\n【'); p[0].innerHTML = mark(k < 0 ? all : all.slice(0, k)); if (k >= 0) p[0].after(h('details', { class:'xs-more' }, h('summary', null, '続き：中身・文字・色などの表（全部いっしょにコピーされます）'), h('p', { html:mark(all.slice(k + 1)) }))); } }
-  box.prepend(intro); box.append(bar, tools, panel, say); el.append(box);
-  const io = new IntersectionObserver((L) => { const e = L[L.length - 1]; past = !e.isIntersecting && e.boundingClientRect.bottom < innerHeight / 2; track(); }, { rootMargin:'-106px 0px 0px 0px' });
-  build(); paint(); io.observe(top);
-  return () => { turn++; io.disconnect(); clearTimeout(spotT); if (S) S.free(); };
+  const kata = x.kata ? h('div', { class:'prompt xs-kata' }, h('div', { class:'prompt-head' }, h('span', null, 'この組み方の型（［ ］を、自分の題材でうめる）'), copyBtn(blank(kataText(x)))), h('ul', null, [].concat(x.kata).map((t) => h('li', { html:mark(t).replace(/<u class="own">/g, '<u class="own">［').replace(/<\/u>/g, '］</u>') })))) : null;
+  box.prepend(intro, bar); box.append(...[tools, kata, panel, say].filter(Boolean)); el.append(box);
+  place(); mq.addEventListener('change', place); addEventListener('resize', size);
+  paint(); build();   // 先に説明と試すボタンを入れて、帯の高さを決める（S.seen が使う）
+  return () => { turn++; mq.removeEventListener('change', place); removeEventListener('resize', size); clearTimeout(spotT); if (S) S.free(); };
 }
 // タブ1つ。2件以上ある時は、先頭に題だけの一覧を付ける（押すと、その件へ移る。1件ずつ開く形にはしない）
 function tab(t){
