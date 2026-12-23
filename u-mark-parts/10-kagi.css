@@ -1,0 +1,11 @@
+.mx-u-mark-kagi{ background:#f3aaa0; color:#4d1127; }
+.mx-u-mark-kagi .ft{ position:absolute; left:0; right:0; bottom:0; height:70px; padding:0 34px 0 196px; display:flex; align-items:center; justify-content:space-between; color:#fff1e8; }
+.mx-u-mark-kagi .ft b{ font-weight:900; font-size:24px; letter-spacing:.06em; white-space:nowrap; }
+.mx-u-mark-kagi .ft p{ font-weight:700; font-size:14px; white-space:nowrap; }
+.mx-u-mark-kagi .mx-play{ top:194px; bottom:auto; left:44px; }
+@media (max-width:640px){
+  .mx-u-mark-kagi .ft{ height:84px; padding:0 14px 0 14px; display:block; padding-top:42px; }
+  .mx-u-mark-kagi .ft b{ position:absolute; right:14px; top:8px; font-size:17px; }
+  .mx-u-mark-kagi .ft p{ font-size:12.5px; }
+  .mx-u-mark-kagi .mx-play{ top:226px; left:14px; }
+}

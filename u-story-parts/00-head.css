@@ -3,6 +3,7 @@
 .mx-u-story-ui{ position:absolute; inset:0; font-family:"Noto Sans JP", system-ui, sans-serif; line-height:1.6; pointer-events:none; }
 .mx-u-story-ui *{ margin:0; box-sizing:border-box; }
 .mx-u-story-ui i{ font-style:normal; }
+.mx-u-story-ui p{ text-wrap:balance; word-break:auto-phrase; }
 .mx-u-story-ui button, .mx-u-story-ui input{ pointer-events:auto; }
 .mx-u-story-ui button{ font:inherit; color:inherit; cursor:pointer; }
 .mx-u-story-ui :focus-visible{ outline:3px solid currentColor; outline-offset:3px; }

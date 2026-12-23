@@ -1,0 +1,93 @@
+<<<
+    <h3 aria-label="抜きたて。">${chars('抜きたて。')}</h3>
+===
+    <div class="wd"><h3 aria-label="抜きたて。">${chars('抜きたて。')}</h3></div>
+>>>
+<<<
+L = nar ? w * .84 : min(w * .42, h * .8), R = L * (nar ? .222 : .195)
+===
+L = nar ? w * .62 : min(w * .42, h * .8), R = L * (nar ? .262 : .195)
+>>>
+<<<
+    const bg = sheet(w, h, D, (g) => { const r = rng(9); g.fillStyle = C.sky; g.fillRect(0, 0, w, h);
+===
+    const bx = w * .32, by = gy - 140, bw = w * 1.86, bh = h - by, bg = sheet(bw, bh, D, (g) => { const r = rng(9); g.translate(bx, -by); g.fillStyle = C.sky; g.fillRect(-bx, by, bw, bh);   // カメラが引いても足りるように、左右に広く描いておく
+>>>
+<<<
+g.moveTo(-20, h + 20); for (let x = -20; x <= w + 20; x += 9) g.lineTo(x, wav(x, a, k, s)); g.lineTo(w + 20, h + 20); g.fill(); g.restore(); };
+===
+g.moveTo(-bx - 20, h + 20); for (let x = -bx - 20; x <= bw - bx + 20; x += 9) g.lineTo(x, wav(x, a, k, s)); g.lineTo(bw - bx + 20, h + 20); g.fill(); g.restore(); };
+>>>
+<<<
+      for (let i = 0; i < (nar ? 16 : 46); i++){ const x = r() * w,
+===
+      for (let i = 0; i < (nar ? 28 : 84); i++){ const x = r() * bw - bx,
+>>>
+<<<
+      paper(g, w * D, h * D, .09, 5); });
+===
+      g.setTransform(1, 0, 0, 1, 0, 0); paper(g, bw * D, bh * D, .09, 5); });
+>>>
+<<<
+    const cx0 = hx, fin =
+===
+    /* カメラ：抜ける時だけ引いて、大根・葉・手をまるごと画面に入れる。落ちるのと一緒に、もとの大きさへもどる */
+    const cam = (t) => { const k = track([[1.98, 0], [2.5, 1, ease.inOutQuad], [2.86, 1], [3.36, 0, ease.inOutQuad]], t), z = lerp(1, nar ? .9 : .6, k); return [z, lerp(hx, w * (nar ? .56 : .6), k) - hx * z, lerp(gy, h * (nar ? .6 : .775), k) - gy * z]; };
+    const cx0 = hx, fin =
+>>>
+<<<
+    S.draw = (t) => { const g = S.g; g.drawImage(bg, 0, 0, w, h);
+===
+    S.draw = (t) => { const g = S.g, [z, zx, zy] = cam(t); g.fillStyle = C.sky; g.fillRect(0, 0, w, h); g.save(); g.translate(zx, zy); g.scale(z, z); g.drawImage(bg, -bx, by, bw, bh); wd.style.transform = `translate(${zx}px, ${zy}px) scale(${z})`;
+>>>
+<<<
+g.drawImage(dk, -(R * 1.3 + M), -M, R * 2.6 + M * 2, L + M * 2); g.restore(); }
+      const up = -PI / 2 + th, sq = t > 3.36 ? .25 * sin((t - 3.36) * 15) * exp(-(t - 3.36) * 4) : 0; leaves(g, ox + jit + cos(up) * 3, oy + sin(up) * 3, up + sq, grip, lerp(.75, .8, sw), t, lerp(1, .9, sw));
+===
+g.drawImage(dk, -(R * 1.3 + M), -M, R * 2.6 + M * 2, L + M * 2); g.restore(); }
+      const up = -PI / 2 + th, sq = t > 3.36 ? .25 * sin((t - 3.36) * 15) * exp(-(t - 3.36) * 4) : 0; leaves(g, ox + jit + cos(up) * 3, oy + sin(up) * 3, up + sq - .34 * sw, max(grip, .4 * sw), lerp(.75, .42, sw), t, lerp(nar ? .8 : .86, nar ? .82 : .9, sw));   // 横たわった葉は、束ねぎみにして題字にかけない
+>>>
+<<<
+      ti.forEach((e, i) => { const q = nar ? .1 * i : .05 + abs(i - 4) * .07, k
+===
+      g.restore();
+      ti.forEach((e, i) => { const q = .04 + i * .07, k
+>>>
+<<<
+    const ti = $$('h3 i'),
+===
+    const wd = $('.wd'), ti = $$('h3 i'),
+>>>
+<<<
+手が葉をつかみ、2回引いて、こらえて、すぽんと抜けます。大根が地面にどすんと横たわると、その揺れで、土にうまっていた題字「抜きたて。」が近い字から順に黄色くなり、
+===
+手が葉をつかみ、2回引いて、こらえて、すぽんと抜けます。抜ける所だけ画面が少し引いて、葉の先から根の先までが見えます。大根が地面にどすんと横たわると、その揺れで、土にうまっていた題字「抜きたて。」が「抜」から順に黄色くなり、
+>>>
+<<<
+['揺れの伝わり', '題字は、葉の側の字から1文字0.07秒おきに黄色へ。12px下から行き過ぎて止まる'],
+===
+['カメラ', '1.98〜2.5秒で0.6倍まで引き、2.86〜3.36秒でもとの大きさへ。大根が横たわるのと同時に止める（スマホは0.9倍で、地面を上から60%まで下げる）'], ['揺れの伝わり', '題字は「抜」から読む順に、1文字0.07秒おきに黄色へ。12px下から行き過ぎて止まる'],
+>>>
+<<<
+土のかけらは重力で落とす。
+・着地した瞬間に、題字を大根の葉に近い字から0.07秒おきに黄色 #f9cf57 へ変える。
+===
+土のかけらは重力で落とす。
+・カメラ：こらえている間（2.0〜2.5秒）に、画面全体を穴を中心に0.6倍まで引き、抜けた大根・葉・手がまるごと入るようにする。落ちる間に、もとの大きさへもどす。
+・着地した瞬間に、題字を「抜」から読む順に、0.07秒おきに黄色 #f9cf57 へ変える。横たわった葉は、題字にかぶらないように右上へ向ける。
+>>>
+<<<
+・スマホ：題字を縦書きにして左に置き、穴は右。大根は画面の幅の84%の長さで、地面に横たわる。
+===
+・スマホ：題字を縦書きにして左に置き、穴は右。大根は画面の幅の62%の長さで、葉まで入れて地面に横たわらせる。穴の中は「次の金曜便」「14本」と「取り置く」（「1本、」を省いた短いボタン）だけにし、縦書きの「空いた穴から、次の種をまきます。」と、上のメニューは出さない。
+>>>
+<<<
+// 着地した時刻 HIT から、近い字ほど早く色が変わる
+===
+// 着地した時刻 HIT から、読む順に色が変わる
+>>>
+<<<
+clamp((t - HIT - .05 - (last - i) * .07) / .5);
+===
+clamp((t - HIT - .04 - i * .07) / .5);
+>>>

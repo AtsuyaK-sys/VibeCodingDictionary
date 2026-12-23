@@ -1,0 +1,44 @@
+/* ---------- 灯台の投票 ---------- 1票＝紙1枚。積もった紙が、そのまま灯台の高さになる。多い方に灯りがつく */
+IT.vote = { name:'灯台を何色にぬる？　票の紙が積もって、灯台になる', en:'A Lighthouse of Votes', h:540, wide:true, tags:['高さ', '投票', '参加できる', '架空の数字'],
+  init:(el) => data(el, 'vote', 5.6, `
+    <h3><span>灯台を、</span><span>何色にぬる？</span></h3>
+    <p class="st" aria-live="polite"><span></span><b></b><span></span></p>
+    <p class="nt">紙1枚が、1票。<span class="nb">高さの差が、票の差です。</span><br><span class="nb">架空の町の投票です。</span></p>
+    <p class="c c0" aria-hidden="true"></p><p class="c c1" aria-hidden="true"></p>
+    <div class="b b0"><button type="button">赤に1票</button></div><div class="b b1"><button type="button">白に1票</button></div>
+    <p class="me" aria-hidden="true">あなたの1枚</p>`, (S) => {
+    const { g, w, h, nar, dpr, $, $$ } = S, C = { sky:'#8db4b8', ink:'#12283b', sea:'#17324a', red:'#cf3523', wh:'#fbf6ea', lamp:'#ffe27a' };
+    const U = nar ? 2.8 : 3.2, TW = nar ? w * .23 : 104, base = h - (nar ? 132 : 122), X = nar ? [w * .27, w * .73] : [w * .585, w * .845], sea = h - (nar ? 104 : 92), LH = nar ? 48 : 66;   // U：紙1枚の厚み（画素）
+    const N0 = [96, 91], n = [0, 0], my = [], fall = [], r = rng(8), jit = [...Array(400)].map(() => (r() - .5) * (nar ? 2 : 3)), lift = [new Spring(0, 5, .5), new Spring(0, 5, .5)], lit = [0, 0]; let lead = -1, swap = -9, last = null, meAt = -9;
+    /* 開票の順：はじめは白が先に進み、あとから赤が追いぬく。間かくは、だんだん短く */
+    const seq = []; { const q = rng(3); let a = N0[0], b = N0[1]; while (a + b){ const p = seq.length < 60 ? .4 : a / (a + b); if ((q() < p && a) || !b){ seq.push(0); a--; } else { seq.push(1); b--; } } } const tm = seq.map((_, i) => .3 + 4.3 * pow(i / (seq.length - 1), .62));
+    const btn = $$('button'), st = $('.st'), sb = $('.st b'), ss = $$('.st span'), ct = [$('.c0'), $('.c1')], me = $('.me'); let k = 0;
+    btn.forEach((b, i) => { b.parentNode.style.left = X[i] + 'px'; });
+    S.chk = { '紙1枚の画素':U, 票:N0, 高さ:N0.map(v => v * U), 開票の列:[seq.filter(v => !v).length, seq.filter(v => v).length] };
+    const setup = () => { n[0] = n[1] = 0; k = 0; my.length = fall.length = 0; last = null; lead = -1; swap = -9; meAt = -9; }, all = () => { while (k < seq.length) n[seq[k++]]++; }; S.reset = setup;
+    btn.forEach((b, i) => b.onclick = () => { S.skip(); all(); fall.length = 0; n[i]++; my.push([i, n[i]]); last = [i, n[i]]; meAt = S.T; lift[i].v = S.rm ? 0 : (nar ? 260 : 360); judge(true); if (S.rm){ lift[i].x = 0; lit[0] = +(lead !== 1); lit[1] = +(lead !== 0); } S.redraw(); });
+    const judge = (now) => { const v = n[0] === n[1] ? 2 : n[0] > n[1] ? 0 : 1; if (v !== lead && (now || S.T - swap > .8)){ lead = v; swap = S.T; } };
+    S.tick = (dt, t) => { while (k < seq.length && t >= tm[k]){ const s = seq[k++]; fall.push({ s, i:n[s]++, t }); lift[s].v = max(lift[s].v, 40); } while (fall.length && t - fall[0].t > .3) fall.shift(); if (t < S.end - .6) judge(false); else if (lead !== (n[0] === n[1] ? 2 : n[0] > n[1] ? 0 : 1)) judge(true); for (const l of lift) l.step(dt); for (let i = 0; i < 2; i++) lit[i] = damp(lit[i], lead === 2 || lead === i ? 1 : 0, 9, dt); };
+    const bg = sheet(w, h, dpr, (c) => { c.fillStyle = C.sky; c.fillRect(0, 0, w, h); c.fillStyle = '#a5c5c5'; for (const [x, y, a] of nar ? [[.1, .30, 70], [.62, .24, 90]] : [[.36, .075, 150], [.68, .3, 130], [.36, .60, 170]]){ c.beginPath(); c.roundRect(w * x, h * y, a, nar ? 9 : 14, 9); c.roundRect(w * x + a * .24, h * y - (nar ? 8 : 12), a * .5, nar ? 9 : 14, 9); c.fill(); }
+      c.fillStyle = C.sea; c.fillRect(0, sea, w, h); c.strokeStyle = '#2c5270'; c.lineWidth = 2; c.lineCap = 'round'; const q = rng(5); for (let i = 0; i < (nar ? 16 : 40); i++){ const x = q() * w, y = sea + 9 + q() * (h - sea - 16), l = 14 + q() * 40; c.beginPath(); c.moveTo(x, y); c.lineTo(x + l, y); c.stroke(); }
+      for (const x of X){ c.fillStyle = '#22333b'; c.beginPath(); c.moveTo(x - TW * 1.02, sea + 7); c.lineTo(x - TW * .86, base + 16); c.lineTo(x - TW * .6, base + 9); c.lineTo(x - TW * .56, base); c.lineTo(x + TW * .56, base); c.lineTo(x + TW * .66, base + 12); c.lineTo(x + TW * .9, base + 14); c.lineTo(x + TW * 1.05, sea + 7); c.fill(); c.fillStyle = '#3f555c'; c.beginPath(); c.moveTo(x - TW * .56, base); c.lineTo(x + TW * .56, base); c.lineTo(x + TW * .5, base + 7); c.lineTo(x - TW * .5, base + 7); c.fill(); } });
+    const slip = (i, x, y, j, mine) => { const c = i ? C.wh : C.red; g.fillStyle = mine ? '#1f6fd0' : c; g.fillRect(x - TW / 2 + jit[j % 400], y - U, TW, U); g.fillStyle = i ? 'rgba(70,90,96,.42)' : 'rgba(70,6,0,.38)'; g.fillRect(x - TW / 2 + jit[j % 400], y - U * .28, TW, U * .28); };
+    /* 灯りの部屋（票には数えない） */
+    const lamp = (x, y, on, s) => { g.save(); g.translate(x, y); const a = TW * .5, z = LH / 66; g.fillStyle = C.ink; g.fillRect(-a * 1.16, -7 * z, a * 2.32, 7 * z); g.strokeStyle = C.ink; g.lineWidth = 1.6; g.beginPath(); for (let i = -4; i <= 4; i++){ g.moveTo(i * a * .28, -7 * z); g.lineTo(i * a * .28, -19 * z); } g.moveTo(-a * 1.12, -19 * z); g.lineTo(a * 1.12, -19 * z); g.stroke();
+      g.fillStyle = '#5b7f88'; g.fillRect(-a * .58, -42 * z, a * 1.16, 35 * z); g.globalAlpha = on; g.fillStyle = C.lamp; g.fillRect(-a * .58, -42 * z, a * 1.16, 35 * z); g.globalAlpha = 1; g.fillStyle = on > .5 ? '#fffdf0' : '#3e5c66'; g.beginPath(); g.arc(0, -25 * z, a * .2, 0, TAU); g.fill(); g.strokeStyle = C.ink; g.lineWidth = 2; g.beginPath(); for (const i of [-.58, -.2, .2, .58]){ g.moveTo(i * a, -42 * z); g.lineTo(i * a, -7 * z); } g.stroke(); g.fillStyle = s ? C.wh : C.red; g.strokeStyle = C.ink; g.lineWidth = 2; g.beginPath(); g.moveTo(-a * .74, -42 * z); g.quadraticCurveTo(-a * .5, -58 * z, 0, -61 * z); g.quadraticCurveTo(a * .5, -58 * z, a * .74, -42 * z); g.closePath(); g.fill(); g.stroke(); g.beginPath(); g.moveTo(0, -61 * z); g.lineTo(0, -68 * z); g.stroke(); g.restore(); };
+    S.draw = (t) => {
+      if (t >= S.end) all();
+      g.drawImage(bg, 0, 0, w, h); const top = [0, 1].map(i => base - n[i] * U), up = lift.map(l => max(0, l.x));
+      /* 光の帯：横へゆっくり回る（1周9秒） */
+      for (let i = 0; i < 2; i++) if (lit[i] > .02){ const x = X[i], y = top[i] - up[i] - LH * .38, a = t * TAU / 9 + .5; for (const s of [0, PI]){ const c = cos(a + s), len = w * 1.1 * abs(c), wd = lerp(90, 34, abs(c)) * (nar ? .6 : 1), d = c < 0 ? -1 : 1; const q = g.createLinearGradient(x, 0, x + d * max(40, len), 0); q.addColorStop(0, `rgba(255,240,170,${.85 * lit[i]})`); q.addColorStop(1, 'rgba(255,240,170,0)'); g.fillStyle = q; g.beginPath(); g.moveTo(x, y - 4); g.lineTo(x + d * len, y - wd); g.lineTo(x + d * len, y + wd); g.lineTo(x, y + 4); g.fill(); }
+        g.fillStyle = `rgba(255,226,122,${.55 * lit[i]})`; for (let q = 0; q < 7; q++){ const l = TW * (.8 - q * .06) * (.8 + .2 * sin(t * 2 + q * 2)); g.fillRect(x - l / 2, sea + 12 + q * (h - sea) / 9, l, 2.5); } }
+      for (let i = 0; i < 2; i++){ const fl = new Set(fall.filter(f => f.s === i).map(f => f.i)); for (let j = 0; j < n[i]; j++) if (!fl.has(j)) slip(i, X[i], base - j * U, j + i * 180, my.some(m => m[0] === i && m[1] === j + 1)); }
+      for (const f of fall){ const u = clamp((t - f.t) / .3), e = 1 - u * u, y = base - f.i * U; g.save(); g.translate(X[f.s] + e * (f.i % 2 ? 1 : -1) * TW * 1.05, y - e * 16); g.rotate(e * (f.i % 2 ? .22 : -.22)); g.fillStyle = f.s ? C.wh : C.red; g.fillRect(-TW / 2, -U, TW, U + 1); g.restore(); }
+      if (last && !S.rm){ const u = clamp((t - meAt) / .28); if (u < 1){ const [i, j] = last, y = base - (j - 1) * U; g.fillStyle = C.sky; g.fillRect(X[i] - TW * .6, y - U - .5, TW * 1.2, U + 1); g.fillStyle = '#1f6fd0'; g.fillRect(X[i] - TW / 2 + (1 - ease.outCubic(u)) * TW * (i ? -1.6 : 1.6), y - U, TW, U); } }
+      /* 差の線：低い方の上のはしから、高い方の上のはしまで */
+      const dn = sm(S.end - .8, S.end - .4, t); if (dn && n[0] !== n[1]){ const lo = n[0] < n[1] ? 0 : 1, m = (X[0] + X[1]) / 2 + (lo ? 1 : -1) * (nar ? 0 : 20), s = lo ? 1 : -1; g.globalAlpha = dn; g.strokeStyle = C.ink; g.lineWidth = 1.5; g.setLineDash([4, 4]); for (let i = 0; i < 2; i++){ g.beginPath(); g.moveTo(X[i] + (i ? -1 : 1) * TW * .52, top[i]); g.lineTo(m + (i ? -8 : 8), top[i]); g.stroke(); } g.setLineDash([]); g.lineWidth = 3; g.beginPath(); g.moveTo(m, top[0]); g.lineTo(m, top[1]); g.stroke(); g.globalAlpha = 1; }
+      for (let i = 0; i < 2; i++){ lamp(X[i], top[i] - up[i], lit[i], i); say(ct[i], n[i] + '票'); ct[i].style.transform = `translate(${X[i]}px, ${base + (nar ? 8 : 4)}px) translate(-50%, 0)`; }
+      const d = abs(n[0] - n[1]); show(st, sm(S.end - .5, S.end - .2, t)); if (t >= S.end - .5){ say(ss[0], d ? `${n[0] > n[1] ? '赤' : '白'}が、` : ''); say(sb, d ? `${d}票` : '同じ数。'); say(ss[1], d ? '多い。' : '両方に灯りがつく。'); }
+      if (last){ const [i, j] = last; say(me, nar ? 'あなた' : `あなたの${my.filter(m => m[0] === i).length}枚`); me.style.transform = `translate(${X[i] + (i ? -1 : 1) * TW * .56}px, ${base - j * U}px) translate(${i ? '-100%' : '0'}, -50%)`; show(me, S.rm ? 1 : pr(t, meAt + .25, .2)); } else show(me, 0);
+    };
+  }) };

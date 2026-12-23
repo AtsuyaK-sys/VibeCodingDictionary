@@ -1,0 +1,27 @@
+<<<
+g.fillStyle = 'rgba(120,135,150,.07)'; g.fillRect(x, 0, 34, H); }
+===
+g.fillStyle = i % 4 ? 'rgba(120,135,150,.09)' : 'rgba(150,165,180,.17)'; g.fillRect(x, 0, 34, H); }
+      for (let i = 0; i < 9; i++){ const x = k0 - 190 - i * 620, y = H * (nar ? .50 : .80); if (x < -60 || x > W) continue; g.fillStyle = '#cfc6b4'; g.fillRect(x, y, 44, 24); g.fillStyle = '#18202e'; g.font = '700 14px "Noto Sans JP",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(i * 20 + 10), x + 22, y + 13); }   // 出口までの距離の札。数字がへっていく
+>>>
+<<<
+    const E = (t) => W + V * (OUT - t);
+===
+    /* 窓に映る車内：天井の明かり・荷物だな・となりの座席。うすく重ねる */
+    const cab = sheet(W, H, D, (g) => { const a = nar ? W * .02 + 100 : W * .6 + 150, s = nar ? .8 : 1; for (const [y, k] of [[H * .055, .5], [H * .10, .2]]){ const G = g.createLinearGradient(0, 0, W, 0); G.addColorStop(0, 'rgba(255,220,160,0)'); G.addColorStop(.5, `rgba(255,220,160,${k})`); G.addColorStop(1, `rgba(255,220,160,${k * .5})`); g.fillStyle = G; g.fillRect(0, y, W, 5); }
+      g.fillStyle = 'rgba(150,72,48,.85)'; for (const x of [a - 96 * s, a + 116 * s + 60]){ g.beginPath(); g.roundRect(x - 78 * s, H - 232 * s, 156 * s, 260 * s, 30 * s); g.fill(); } g.fillStyle = 'rgba(214,196,160,.8)'; for (const x of [a - 96 * s, a + 116 * s + 60]){ g.beginPath(); g.roundRect(x - 52 * s, H - 222 * s, 104 * s, 54 * s, 10 * s); g.fill(); } });
+    const E = (t) => W + V * (OUT - t);
+>>>
+<<<
+g.globalAlpha = .62; const a = nar ? 200 : 300, b = nar ? 260 : 330; g.drawImage(me, nar ? W * .02 : W * .6, H - b + 2 + sin(t * 9) * .6, a, b); g.restore(); spill(g, e); }
+===
+const a = nar ? 200 : 300, b = nar ? 260 : 330, X = (nar ? W * .02 : W * .6) + 2.5 * sin(t * 2.1), Y = H - b + 2 + sin(t * 9) * .8, lx = mod(X + a / 2 - e - 130 + 310, 620) - 310, lamp = exp(-lx * lx / 26000);   // lamp：壁の明かりが、顔のうしろを通る強さ。外が明るいほど、映りはうすくなる
+        g.globalAlpha = .34 - .12 * lamp; g.drawImage(cab, 3 * sin(t * 2.1), 0, W, H); g.globalAlpha = .15; g.drawImage(me, X + 10, Y - 5, a, b); g.globalAlpha = .56 - .24 * lamp; g.drawImage(me, X, Y, a, b);
+        const sc = b / 330; g.lineCap = 'round'; for (let i = 0; i < 3; i++){ const q = mod(t * .45 + i / 3, 1); g.globalAlpha = .34 * sin(PI * q); g.strokeStyle = '#f3e6cf'; g.lineWidth = 3; g.beginPath(); const x0 = X + (138 + i * 13) * sc, y0 = Y + (250 - q * 46) * sc; g.moveTo(x0, y0); g.quadraticCurveTo(x0 + 7 * sin(t * 2 + i * 2), y0 - 11 * sc, x0, y0 - 22 * sc); g.stroke(); }
+        g.restore(); spill(g, e); }
+>>>
+<<<
+はじめはトンネルの中で、窓には自分の姿が映っています。
+===
+はじめはトンネルの中で、壁の明かりと「出口まで」の札が後ろへ流れ、窓には、湯気の立つカップを持った自分と座席がうすく二重に映っています。
+>>>

@@ -1,0 +1,42 @@
+<<<
+    /* 客船。原点は、船の中心の水面 */
+    const ship = (g, x, y, t, mv) => { g.save(); g.translate(x, y + 2 * sin(t * 1.9) * k); g.rotate(.010 * sin(t * 1.5) - mv * .012); g.scale(k, k);
+===
+    /* 客船。原点は、船の中心の水面。f：1＝右向き（出る船）、-1＝左向き（入ってくる船） */
+    const ship = (g, x, y, t, mv, f) => { g.save(); g.translate(x, y + 2 * sin(t * 1.9) * k); g.scale(k * f, k); g.rotate(.010 * sin(t * 1.5) - mv * .012);
+>>>
+<<<
+wh = H * min(1, v * 1.7), sea = y0 + wh; if (v > .002)
+===
+wh = H * (i === sel ? 1 : sm(.02, .3, v)), sea = y0 + wh, gone = i === 0 && t >= TD; if (v > .002)
+>>>
+<<<
+          let x = SX, mv = 0; if (i === sel && prev >= 0){ const u = clamp((q - (user ? .1 : .95)) / (user ? 1.3 : 2.0)), e = ease.outCubic(u); x = lerp(-SW * .7, SX, e); mv = (1 - u) * (1 - u); } if (i === prev && !user){ x = SX + 250 * q * q * (nar ? .6 : 1.25); mv = clamp(q); } if (i === prev && user) x = SX + 500 * q * q;
+          const base = sea - (last ? 14 : 5); if (H > BIG * .4) { ship(g, x, base, t, mv); if (mv > .02){ g.strokeStyle = C.bk; g.lineWidth = 2.4; for (let n = 0; n < 3; n++){ const L = (40 + 40 * n) * k * (.4 + mv), X = x - SW * (.52 + .16 * n); g.beginPath(); g.moveTo(X, base - 3 - n * 4); g.lineTo(X - L, base - 3 - n * 4); g.stroke(); } } }
+          g.fillStyle = C.red; g.beginPath(); g.moveTo(0, y0 + H + 8); for (let X = 0; X <= w + 8; X += 8) g.lineTo(X, base + 1 + wv(X, t, 2.6 * min(1, v * 2))); g.lineTo(w + 8, y0 + H + 8); g.fill(); g.restore(); }
+===
+          /* 出る船は右へ。次の船は、行がのび終わってから、右の沖から左向きで入ってくる。どちらも数字の上を通らない */
+          let x = SX, mv = 0, f = 1, see = !gone; if (i === sel && prev >= 0){ const u = clamp((q - (user ? .75 : 1.8)) / (user ? 1.1 : 1.45)), e = ease.outCubic(u); x = lerp(w + SW * .75, SX, e); mv = (1 - u) * (1 - u); f = -1; } if (i === prev){ if (user) see = false; else { see = q < 1.4; x = SX + 250 * q * q * (nar ? 1 : 1.6); mv = clamp(q); } }
+          const base = sea - (last ? 14 : 5); if (see && H > BIG * .4) { ship(g, x, base, t, mv, f); if (mv > .02){ g.strokeStyle = C.bk; g.lineWidth = 2.4; for (let n = 0; n < 3; n++){ const L = (40 + 40 * n) * k * (.4 + mv), X = x - f * SW * (.52 + .16 * n); g.beginPath(); g.moveTo(X, base - 3 - n * 4); g.lineTo(X - f * L, base - 3 - n * 4); g.stroke(); } } }
+          if (i === sel || prev < 0 || v > .97 || v < .3){ g.fillStyle = C.red; g.beginPath(); g.moveTo(0, y0 + H + 8); for (let X = 0; X <= w + 8; X += 8) g.lineTo(X, base + 1 + wv(X, t, 2.6 * min(1, v * 2))); g.lineTo(w + 8, y0 + H + 8); g.fill(); } g.restore(); }
+>>>
+<<<
+ty = lerp((TH - ch) / 2 + 1, nar ? 16 : BIG * .085, v);
+===
+ty = lerp((TH - (nar ? 17 : 23)) / 2 + 1, nar ? 16 : BIG * .085, v);
+>>>
+<<<
+if (o[i - 1] < .02) g.fillRect(0, y0 - 1, w, 2); }
+===
+if (o[i - 1] < .02 || (i - 1 === prev && o[i - 1] < .97 && o[i - 1] > .3) || (i === prev && v < .97 && i - 1 === sel)) g.fillRect(0, y0 - 1, w, 2); }
+>>>
+<<<
+const a = 1 - sm(0, .15, v), gone = i === 0 && t >= TD; for
+===
+const a = 1 - sm(0, .15, v); for
+>>>
+<<<
+return hero(el, 'port', 5, `
+===
+return hero(el, 'port', 5.2, `
+>>>

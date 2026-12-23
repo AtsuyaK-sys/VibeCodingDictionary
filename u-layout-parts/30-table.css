@@ -1,0 +1,30 @@
+/* 記録表と手紙 */
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-layout-table){ --stage-h:760px !important; } }
+.mx-u-layout-table{ color:#17324a; }
+.mx-u-layout-table .ttl{ position:absolute; left:40px; top:26px; font-family:"Yu Mincho", YuMincho, "Hiragino Mincho ProN", "Noto Serif JP", "BIZ UDPMincho", serif; }
+.mx-u-layout-table .ttl b{ display:block; font-size:50px; font-weight:700; line-height:1.15; letter-spacing:.06em; }
+.mx-u-layout-table .ttl span{ font-size:14px; font-weight:700; }
+.mx-u-layout-table .tb{ position:absolute; left:40px; top:150px; width:610px; display:grid; grid-template-columns:1fr .9fr 1fr 1.35fr; column-gap:16px; }
+.mx-u-layout-table .tb i{ height:80px; padding-bottom:12px; display:flex; align-items:flex-end; font-size:26px; font-weight:900; line-height:1.2; white-space:nowrap; color:transparent; }
+.mx-u-layout-table .tb .hd{ height:34px; padding:0; font-size:14px; font-weight:700; color:#17324a; }
+.mx-u-layout-table .tx{ position:absolute; left:40px; right:40px; top:180px; font-family:"Yu Mincho", YuMincho, "Hiragino Mincho ProN", "Noto Serif JP", "BIZ UDPMincho", serif; font-size:23px; font-weight:500; line-height:1.95; }
+.mx-u-layout-table .tx em{ font-family:"Noto Sans JP", system-ui, sans-serif; font-weight:900; font-size:1.1em; color:transparent; white-space:nowrap; margin:0 .18em; }
+.mx-u-layout-table .tx .h{ display:inline-block; transform-origin:0 50%; margin:0; font:inherit; color:#17324a; }
+.mx-u-layout-table .fl b{ position:absolute; left:0; top:0; font-size:26px; font-weight:900; line-height:1.2; white-space:nowrap; transform-origin:0 0; }
+.mx-u-layout-table .seg{ position:absolute; right:58px; top:26px; display:flex; }
+.mx-u-layout-table .seg button{ min-height:44px; min-width:84px; border:2px solid #17324a; background:#dcecf3; font-size:14px; font-weight:900; }
+.mx-u-layout-table .seg button + button{ border-left:0; }
+.mx-u-layout-table .seg button[aria-pressed=true]{ background:#17324a; color:#fff; }
+@media (max-width:640px){
+  .mx-u-layout-table .ttl{ left:14px; top:10px; }
+  .mx-u-layout-table .ttl b{ font-size:29px; }
+  .mx-u-layout-table .ttl span{ font-size:12px; }
+  .mx-u-layout-table .seg{ left:14px; right:auto; top:74px; }
+  .mx-u-layout-table .seg button{ min-height:40px; min-width:70px; font-size:13px; }
+  .mx-u-layout-table .tb{ left:9px; right:7px; width:auto; top:146px; column-gap:4px; grid-template-columns:52fr 35fr 51fr 71fr; }
+  .mx-u-layout-table .tb i{ height:52px; min-width:0; padding-bottom:7px; font-size:clamp(12px, 4.3vw, 13px); letter-spacing:-.05em; }
+  .mx-u-layout-table .tb .hd{ height:22px; font-size:12px; }
+  .mx-u-layout-table .tx{ left:14px; right:10px; top:152px; font-size:15px; line-height:1.9; }
+  .mx-u-layout-table .fl b{ font-size:16.5px; letter-spacing:-.04em; }
+  .mx-u-layout-table .tx em{ letter-spacing:-.04em; }
+}

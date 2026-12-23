@@ -1,3 +1,4 @@
+.mx-u-hero-daikon .wd{ position:absolute; inset:0; transform-origin:0 0; pointer-events:none; }
 .mx-u-hero-daikon .nm{ position:absolute; left:4.5cqw; top:20px; font:900 17px/1 var(--font); letter-spacing:.06em; color:#3a1e12; }
 .mx-u-hero-daikon nav{ position:absolute; left:calc(4.5cqw + 150px); top:20px; display:flex; gap:22px; font:700 13px/1 var(--font); color:#3a1e12; }
 .mx-u-hero-daikon h3{ position:absolute; left:4.1cqw; top:calc(var(--gy) + 38px); font:900 10.7cqw/1 var(--font); letter-spacing:-.02em; white-space:nowrap; color:#f9cf57; }
@@ -16,7 +17,10 @@
   .mx-u-hero-daikon .nm{ left:14px; top:16px; }
   .mx-u-hero-daikon h3{ writing-mode:vertical-rl; left:5cqw; top:calc(var(--gy) + 26px); font-size:22cqw; }
   .mx-u-hero-daikon .ld{ left:auto; right:12px; top:auto; bottom:44px; font-size:13px; line-height:1.8; letter-spacing:0; white-space:nowrap; }
-  .mx-u-hero-daikon .mx-u-hero-ui button{ width:92%; font-size:12.5px; white-space:nowrap; padding:0; }
+  .mx-u-hero-daikon .mx-u-hero-ui button{ width:92%; font-size:12.5px; white-space:nowrap; padding:0; margin-top:7px; }
   .mx-u-hero-daikon .v, .mx-u-hero-daikon .mx-u-hero-ui button span{ display:none; }
-  .mx-u-hero-daikon .n b{ font-size:40px; }
+  .mx-u-hero-daikon .hole{ padding-top:11px; }
+  .mx-u-hero-daikon .k{ font-size:12px; letter-spacing:0; white-space:nowrap; }
+  .mx-u-hero-daikon .n{ margin-top:5px; font-size:14px; }
+  .mx-u-hero-daikon .n b{ font-size:34px; }
 }

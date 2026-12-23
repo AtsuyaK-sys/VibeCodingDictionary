@@ -16,13 +16,14 @@
 .mx-u-hero-glasses .mx-u-hero-ui button{ position:absolute; z-index:3; left:76.2cqw; bottom:16cqh; transform:translateX(-50%); min-height:48px; padding:0 24px; border:0; border-radius:3px; background:#14201b; color:#fff; font:700 15px/1 var(--font); white-space:nowrap; }
 .mx-u-hero-glasses .mx-u-hero-ui button:hover{ background:#7a3d14; }
 @media (max-width:640px){
-  .mx-u-hero-glasses .blur > *{ filter:blur(7px); }
+  .mx-u-hero-glasses .blur > *{ filter:blur(6px); }
   .mx-u-hero-glasses .bg{ width:150cqw; height:150cqw; margin:-75cqw 0 0 -75cqw; }
-  .mx-u-hero-glasses .L{ left:7cqw; top:13cqh; transform:none; }
+  .mx-u-hero-glasses .L{ left:50%; top:23.8cqh; transform:translate(-50%, -50%); }
   .mx-u-hero-glasses .nm{ font-size:13px; }
-  .mx-u-hero-glasses .h{ margin:12px 0 12px -.05em; font-size:18.4cqw; }
-  .mx-u-hero-glasses .ld{ font-size:13px; line-height:1.75; letter-spacing:-.01em; }
-  .mx-u-hero-glasses .R{ left:50cqw; top:auto; bottom:22cqh; }
-  .mx-u-hero-glasses .c1{ font-size:70px; } .mx-u-hero-glasses .c2{ font-size:36px; margin-top:10px !important; } .mx-u-hero-glasses .c3{ font-size:19px; margin-top:10px !important; }
-  .mx-u-hero-glasses .mx-u-hero-ui button{ left:50%; bottom:9cqh; }
+  .mx-u-hero-glasses .h{ margin:12px 0 12px -.05em; font-size:15.6cqw; }
+  .mx-u-hero-glasses .ld{ font-size:12.5px; line-height:1.7; letter-spacing:-.02em; }
+  .mx-u-hero-glasses .R{ left:50cqw; top:57.5cqh; }
+  .mx-u-hero-glasses .c1{ font-size:66px; } .mx-u-hero-glasses .c2{ font-size:34px; margin-top:9px !important; } .mx-u-hero-glasses .c3{ font-size:18px; margin-top:9px !important; }
+  .mx-u-hero-glasses .mx-u-hero-ui button{ left:50%; bottom:9.5cqh; min-height:46px; }
 }
+@container (max-width:262px){ .mx-u-hero-glasses .ld{ font-size:12px; letter-spacing:-.06em; } }

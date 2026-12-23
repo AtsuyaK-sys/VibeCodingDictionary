@@ -18,7 +18,8 @@ IT.train = { name:'夜行列車のトンネル出口で、題字の色が夜か�
     const nW = W * 2.3, nh = nar ? 130 : 170, near = strip(nW, nh, (g, q) => { g.fillStyle = '#16232b'; g.beginPath(); g.moveTo(0, nh); g.lineTo(0, nh - 20); for (let x = 0; x <= nW; x += 12) g.lineTo(x, nh - 20 - 9 * sin(x / nW * TAU * 3) - 4 * sin(x / nW * TAU * 8)); g.lineTo(nW, nh); g.fill(); for (const [x, s] of nar ? [[.2, 84], [.29, 60], [.76, 92]] : [[.1, 100], [.145, 76], [.62, 128], [.665, 88], [.9, 70]]) pine(g, nW * x, nh - 16, s, q() < .5 ? 1 : -1); });
     /* トンネルの壁：出口からの距離で描く（明かり 620px おき、ケーブルの留め具 310px おき） */
     const wl = W * 1.35, wall = (g, E) => { g.save(); g.beginPath(); g.rect(0, 0, max(0, E), H); g.clip(); g.fillStyle = '#0c1017'; g.fillRect(0, 0, W, H); const k0 = E;
-      for (let i = 0; i < 40; i++){ const x = k0 - 30 - i * 155; if (x < -60 || x > W) continue; g.fillStyle = 'rgba(120,135,150,.07)'; g.fillRect(x, 0, 34, H); }
+      for (let i = 0; i < 40; i++){ const x = k0 - 30 - i * 155; if (x < -60 || x > W) continue; g.fillStyle = i % 4 ? 'rgba(120,135,150,.09)' : 'rgba(150,165,180,.17)'; g.fillRect(x, 0, 34, H); }
+      for (let i = 0; i < 9; i++){ const x = k0 - 190 - i * 620, y = H * (nar ? .50 : .80); if (x < -60 || x > W) continue; g.fillStyle = '#cfc6b4'; g.fillRect(x, y, 86, 25); g.fillStyle = '#18202e'; g.font = '700 14px "Noto Sans JP",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`出口 ${i * 20 + 10}m`, x + 43, y + 13.5); }   // 出口までの距離の札。数字がへっていく
       g.lineWidth = 3; for (const [y, sag, c] of [[.60, 20, '#2b323b'], [.65, 25, '#232a33'], [.71, 17, '#303842']]){ g.strokeStyle = c; g.beginPath(); for (let i = 0; i < 26; i++){ const a = k0 - 40 - i * 310, b = a - 310; if (a < -20 || b > W + 20) continue; g.moveTo(a, H * y); g.quadraticCurveTo((a + b) / 2, H * y + sag * 2, b, H * y); } g.stroke(); }
       for (let i = 1; i < 12; i++){ const x = k0 + 130 - i * 620; if (x < -260 || x > W + 260) continue; const G = g.createLinearGradient(x - 150, 0, x + 150, 0); G.addColorStop(0, 'rgba(255,196,120,0)'); G.addColorStop(.5, 'rgba(255,206,140,1)'); G.addColorStop(1, 'rgba(255,196,120,0)'); g.fillStyle = G; g.fillRect(x - 150, H * .5 - 3, 300, 6); const R = g.createRadialGradient(x, H * .5, 0, x, H * .5, 170); R.addColorStop(0, 'rgba(255,180,100,.2)'); R.addColorStop(1, 'rgba(255,180,100,0)'); g.fillStyle = R; g.fillRect(x - 170, H * .5 - 170, 340, 340); }
       g.restore(); };
@@ -30,6 +31,9 @@ IT.train = { name:'夜行列車のトンネル出口で、題字の色が夜か�
       g.fillStyle = '#3a271f'; g.beginPath(); g.moveTo(94, 178); g.bezierCurveTo(78, 60, 112, 40, 150, 40); g.bezierCurveTo(192, 40, 220, 64, 204, 178); g.quadraticCurveTo(190, 188, 182, 176); g.quadraticCurveTo(196, 120, 176, 92); g.quadraticCurveTo(140, 104, 116, 90); g.quadraticCurveTo(100, 126, 116, 176); g.quadraticCurveTo(106, 188, 94, 178); g.fill();
       g.strokeStyle = '#5b3a28'; g.lineWidth = 3.4; g.lineCap = 'round'; for (const x of [131, 168]){ g.beginPath(); g.moveTo(x - 9, 122); g.quadraticCurveTo(x, 128, x + 9, 122); g.stroke(); } g.beginPath(); g.moveTo(150, 128); g.lineTo(147, 142); g.moveTo(142, 156); g.quadraticCurveTo(150, 160, 158, 155); g.stroke();
       g.fillStyle = '#d9b98f'; g.beginPath(); g.roundRect(120, 258, 60, 52, 6); g.fill(); g.strokeStyle = '#d9b98f'; g.lineWidth = 7; g.beginPath(); g.arc(186, 282, 14, -PI / 2, PI / 2); g.stroke(); g.fillStyle = '#a97650'; for (let i = 0; i < 4; i++){ g.beginPath(); g.roundRect(102, 262 + i * 11, 34, 10, 5); g.fill(); } });
+    /* 窓に映る車内：天井の明かり・荷物だな・となりの座席。うすく重ねる */
+    const cab = sheet(W, H, D, (g) => { const a = nar ? W * .02 + 100 : W * .6 + 150, s = nar ? .8 : 1; for (const [y, k] of [[H * .055, .5], [H * .10, .2]]){ const G = g.createLinearGradient(0, 0, W, 0); G.addColorStop(0, 'rgba(255,220,160,0)'); G.addColorStop(.5, `rgba(255,220,160,${k})`); G.addColorStop(1, `rgba(255,220,160,${k * .5})`); g.fillStyle = G; g.fillRect(0, y, W, 5); }
+      g.fillStyle = 'rgba(150,72,48,.85)'; for (const x of [a - 96 * s, a + 116 * s + 60]){ g.beginPath(); g.roundRect(x - 78 * s, H - 232 * s, 156 * s, 260 * s, 30 * s); g.fill(); } g.fillStyle = 'rgba(214,196,160,.8)'; for (const x of [a - 96 * s, a + 116 * s + 60]){ g.beginPath(); g.roundRect(x - 52 * s, H - 222 * s, 104 * s, 54 * s, 10 * s); g.fill(); } });
     const E = (t) => W + V * (OUT - t);
     const ni = $('.ni'), mo = $('.mo'), clk = $('.clk b'), mk = $('.me'), on = $('.on'), pl = $('.clk span'), btn = $('button'); let ck = '', was = '';
     btn.onclick = () => { S.skip(); const p = btn.classList.toggle('ok'); btn.textContent = p ? '7号車 左の窓・4番' : '左の窓の席をとる'; };
@@ -45,21 +49,24 @@ IT.train = { name:'夜行列車のトンネル出口で、題字の色が夜か�
         roll(g, isl, isW, 70, 60 + q * 26, ho + 12 - 58); roll(g, near, nW, nh, nW * .3 + q * 170, H - nh + 6);
         g.fillStyle = 'rgba(14,20,26,.9)'; for (let i = 0; i < 40; i++){ const x = mod(i * 260 - q * V, 40 * 260) - 260; if (x < W) g.fillRect(x, H - 30, 26, 30); } g.fillRect(0, H - 34, W, 7);   // 線路のわきの、低い柵
         g.restore(); }
-      if (e > 0){ wall(g, e); g.save(); g.beginPath(); g.rect(0, 0, e, H); g.clip(); g.globalAlpha = .62; const a = nar ? 200 : 300, b = nar ? 260 : 330; g.drawImage(me, nar ? W * .02 : W * .6, H - b + 2 + sin(t * 9) * .6, a, b); g.restore(); spill(g, e); }
+      if (e > 0){ wall(g, e); g.save(); g.beginPath(); g.rect(0, 0, e, H); g.clip(); const a = nar ? 200 : 300, b = nar ? 260 : 330, X = (nar ? W * .02 : W * .6) + 2.5 * sin(t * 2.1), Y = H - b + 2 + sin(t * 9) * .8, lx = mod(X + a / 2 - e - 130 + 310, 620) - 310, lamp = exp(-lx * lx / 26000);   // lamp：壁の明かりが、顔のうしろを通る強さ。外が明るいほど、映りはうすくなる
+        g.globalAlpha = .34 - .12 * lamp; g.drawImage(cab, 3 * sin(t * 2.1), 0, W, H); g.globalAlpha = .15; g.drawImage(me, X + 10, Y - 5, a, b); g.globalAlpha = .56 - .24 * lamp; g.drawImage(me, X, Y, a, b);
+        const sc = b / 330; g.lineCap = 'round'; for (let i = 0; i < 3; i++){ const q = mod(t * .45 + i / 3, 1); g.globalAlpha = .34 * sin(PI * q); g.strokeStyle = '#f3e6cf'; g.lineWidth = 3; g.beginPath(); const x0 = X + (138 + i * 13) * sc, y0 = Y + (250 - q * 46) * sc; g.moveTo(x0, y0); g.quadraticCurveTo(x0 + 7 * sin(t * 2 + i * 2), y0 - 11 * sc, x0, y0 - 22 * sc); g.stroke(); }
+        g.restore(); spill(g, e); }
       g.restore();
       const cut = clamp(e / W); ni.style.clipPath = `inset(0 ${((1 - cut) * 100).toFixed(2)}% 0 0)`; mo.style.clipPath = `inset(0 0 0 ${(cut * 100).toFixed(2)}%)`;
       const mi = 48 + floor(clamp((t - OUT) / 3.6, 0, 1) * 4), s = `5:${mi}`; if (s !== ck){ ck = s; clk.textContent = s; }
       const st = t < OUT + .5 ? 'トンネルの中' : mi < 52 ? 'まもなく灘ノ浦' : '灘ノ浦'; if (st !== was) pl.textContent = was = st;
       const pos = t < OUT ? lerp(.5, .55, t / OUT) : lerp(.55, .62, clamp((t - OUT) / 3.6)); mk.style.left = pos * 100 + '%'; on.style.width = pos * 100 + '%'; };
   }); },
-  desc:'画面そのものを、列車の窓に見立てます。はじめはトンネルの中で、窓には自分の姿が映っています。右から出口の石のふちが横切ると、通った所から朝の海に変わり、白い題字は同じ線を境に紺へ変わります。外が明るくなるので、映っていた自分も消えます。下の路線図では、赤い丸がトンネルの印を抜けて次の駅へ進みます。旅行・宿・夜から朝へ移る企画の、最初の画面に向きます。',
+  desc:'画面そのものを、列車の窓に見立てます。はじめはトンネルの中で、壁の明かりと「出口まで」の札が後ろへ流れ、窓には、湯気の立つカップを持った自分と座席がうすく二重に映っています。右から出口の石のふちが横切ると、通った所から朝の海に変わり、白い題字は同じ線を境に紺へ変わります。外が明るくなるので、映っていた自分も消えます。下の路線図では、赤い丸がトンネルの印を抜けて次の駅へ進みます。旅行・宿・夜から朝へ移る企画の、最初の画面に向きます。',
   recipe:[['画面の割合', '窓が約75%、下の帯が約23%（122px）。スマホは窓が約70%で、題字を縦書きにする'], ['文字の比', '題字は幅の8.4%（幅950pxで約80px、太さ400、字間0.06）、時刻50px、小さい字13〜14px'], ['ふちの速さ', '1秒に窓の幅の1.2倍。2.5秒に右端から入り、約0.83秒で左端へ抜ける'], ['景色の速さ', '近い物ほど速い。壁と柵＝窓の幅の1.2倍／秒、松170px／秒、島26px／秒、岬7px／秒、太陽は動かない'], ['日の出', '2.7秒から3.6秒かけて、太陽の半径の1.55倍だけ上がる。最後はゆっくり'], ['色', '夜 #0c1017、紺 #1a2740、朝の空 #f7e4ca → #f0a071（4段の平らな帯）、太陽 #e0452a、海 #35596a']],
   reduce:'太陽がのぼりきった、朝の1枚で止めます。',
   prompt:`夜行列車の予約サイトの、最初の画面を作ってください。画面を列車の窓に見立て、トンネルの出口のふちが横切ると、夜から朝へ変わる演出です。
 
 ・画面の組み方：外側は紺 #18202e の車内。上の約75%を、角の丸い窓（まわりに14pxの余白）にする。下の約23%は、左に大きな時刻、中央に路線図の線、右にボタン。
 ・文字：ゴシックの細め（太さ400）で、題字「朝は、左の窓から。」を2行、画面の幅の8.4%の大きさ、字間を少し広く。時刻は50px、小さい字は13px。
-・はじめの2.5秒：トンネルの中。ほぼ黒の壁に、橙色の明かりが1秒に2個ほど流れ、たるんだ3本のケーブルが上下にゆれて見える。窓には、カップを持った人がうすく映る。題字は白。
+・はじめの2.5秒：トンネルの中。ほぼ黒の壁に、橙色の明かりが1秒に2個ほど流れ、たるんだ3本のケーブルが上下にゆれて見える。「出口 50m」「出口 30m」と数がへる札も流す。窓には、湯気の立つカップを持った人と座席・天井の明かりがうすく映る。人は10pxずらした、もっとうすい像を重ねて、二重ガラスの映りにする。壁の明かりが後ろを通る時は、映りを少しうすくする。題字は白。
 ・2.5秒：トンネルの出口（石を積んだ縦のふち）が右端から入り、0.8秒で左へ通り抜ける。ふちの右側だけを朝の景色にし、題字も同じ線を境に白から紺 #1a2740 へ変える（同じ題字を2枚重ね、clip-path で切り分ける）。映っていた人は、ふちより左の暗い所にだけ残す。
 ・朝の景色：空はなめらかなぼかしにせず、クリーム色 #f7e4ca から橙 #f0a071 まで4段の平らな帯。海は青緑 #35596a。朱色 #e0452a の太陽が3.6秒かけて水平線から上がり、だんだんゆっくりになる。海には横線の照り返し。
 ・奥行き：近い物ほど速く左へ流す（柵が最速、松、島、岬の順におそく）。太陽と空は動かさない。

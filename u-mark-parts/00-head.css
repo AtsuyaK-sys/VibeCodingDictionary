@@ -1,0 +1,10 @@
+/* 画面の演出 表現集 — しるし・題字（mx-u-mark 接頭辞） */
+.mx-u-mark-ui{ position:absolute; inset:0; font-family:"Noto Sans JP", system-ui, sans-serif; line-height:1.6; pointer-events:none; }
+.mx-u-mark-ui *{ margin:0; box-sizing:border-box; }
+.mx-u-mark-ui i{ font-style:normal; }
+.mx-u-mark-ui button{ font:inherit; color:inherit; cursor:pointer; }
+.mx-u-mark-ui button, .mx-u-mark-ui input, .mx-u-mark-ui label{ pointer-events:auto; }
+.mx-u-mark-ui :focus-visible{ outline:3px solid currentColor; outline-offset:3px; }
+.mx-u-mark-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.mx-u-mark .mx-play{ z-index:4; }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-mark){ --stage-h:560px !important; } }

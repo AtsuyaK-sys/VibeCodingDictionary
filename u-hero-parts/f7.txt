@@ -1,0 +1,48 @@
+<<<
+cs = nar ? .78 : 1.12,
+===
+cs = nar ? .82 : 1.24,
+>>>
+<<<
+      const bar = (pts, lw, a, b) => {
+===
+      /* 木目：形の中だけに、細い線と節を重ねる。d は線の向き */
+      const wood = (path, x0, y0, W, H, d, seed) => { const r = rng(seed); g.save(); path(); g.clip(); for (let i = 0; i < 26; i++){ const u = i / 25, wv = (r() - .5) * 5, dark = r() < .7; g.strokeStyle = dark ? `rgba(74,30,8,${.16 + .26 * r()})` : `rgba(255,232,186,${.12 + .2 * r()})`; g.lineWidth = .6 + r() * 1.3; g.beginPath(); if (d){ const x = x0 + W * u; g.moveTo(x, y0); g.bezierCurveTo(x + wv, y0 + H * .3, x - wv, y0 + H * .7, x + wv * .4, y0 + H); } else { const y = y0 + H * u; g.moveTo(x0, y); g.bezierCurveTo(x0 + W * .3, y + wv, x0 + W * .7, y - wv, x0 + W, y + wv * .3); } g.stroke(); } g.restore(); };
+      const bar = (pts, lw, a, b) => {
+>>>
+<<<
+path(-lw * .22); g.strokeStyle = b; g.lineWidth = lw * .3; g.stroke(); };
+===
+path(lw * .30); g.strokeStyle = 'rgba(30,10,2,.45)'; g.lineWidth = lw * .34; g.stroke(); path(-lw * .22); g.strokeStyle = b; g.lineWidth = lw * .3; g.stroke(); path(-lw * .30); g.strokeStyle = 'rgba(255,238,200,.5)'; g.lineWidth = lw * .1; g.stroke(); if (pts.length === 2 && abs(pts[1][1] - pts[0][1]) > 60){ g.save(); const [a0, b0] = pts, G = g.createLinearGradient(0, a0[1], 0, b0[1]); G.addColorStop(0, 'rgba(24,8,0,.62)'); G.addColorStop(.3, 'rgba(24,8,0,.12)'); G.addColorStop(1, 'rgba(24,8,0,.30)'); path(0); g.strokeStyle = G; g.lineWidth = lw; g.lineCap = 'butt'; g.stroke(); g.restore(); } };
+>>>
+<<<
+g.closePath(); g.fillStyle = '#8d5229'; g.fill(); g.beginPath(); g.moveTo(-50, -231);
+===
+g.closePath(); { const Gb = g.createLinearGradient(0, -246, 0, -206); Gb.addColorStop(0, '#c07a42'); Gb.addColorStop(.45, '#935528'); Gb.addColorStop(1, '#5d2f13'); g.fillStyle = Gb; } g.fill(); wood(() => { g.beginPath(); g.moveTo(-53, -206); g.quadraticCurveTo(0, -222, 53, -206); g.lineTo(51, -232); g.quadraticCurveTo(0, -250, -51, -232); g.closePath(); }, -54, -250, 108, 46, 0, 5); g.beginPath(); g.moveTo(-50, -231);
+>>>
+<<<
+g.closePath(); g.fillStyle = '#6e3d1d'; g.fill();
+===
+g.closePath(); { const Gf = g.createLinearGradient(0, -90, 0, -72); Gf.addColorStop(0, '#94562a'); Gf.addColorStop(1, '#4a240e'); g.fillStyle = Gf; } g.fill();
+>>>
+<<<
+T.addColorStop(1, '#dca765'); g.fillStyle = T; g.fill(); }));
+===
+T.addColorStop(1, '#dca765'); g.fillStyle = T; g.fill();
+      const seat = () => { g.beginPath(); g.moveTo(-43, -108); g.quadraticCurveTo(0, -112, 43, -108); g.quadraticCurveTo(53, -104, 57, -90); g.quadraticCurveTo(0, -83, -57, -90); g.quadraticCurveTo(-53, -104, -43, -108); g.closePath(); }; wood(seat, -58, -112, 116, 28, 0, 12); g.save(); seat(); g.clip(); for (const x of [-22, 0, 22]){ g.strokeStyle = 'rgba(70,26,4,.34)'; g.lineWidth = 6; g.beginPath(); g.moveTo(x, -110); g.lineTo(x * 1.12, -97); g.stroke(); } const Gs = g.createRadialGradient(0, -96, 4, 0, -96, 52); Gs.addColorStop(0, 'rgba(110,52,14,.30)'); Gs.addColorStop(1, 'rgba(110,52,14,0)'); g.fillStyle = Gs; g.fillRect(-60, -112, 120, 30); g.restore(); g.strokeStyle = 'rgba(255,240,206,.85)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-56, -89.5); g.quadraticCurveTo(0, -82.5, 56, -89.5); g.stroke(); }));
+>>>
+<<<
+    /* 席をとると置かれる、麦わら帽子 */
+===
+    /* 席をとると置かれる、冬のフェルト帽 */
+>>>
+<<<
+f(0, 48, 10, '#fff0c4', '#d9b06a'); const G = g.createLinearGradient(-26, 0, 26, 0); G.addColorStop(0, '#d9ad66'); G.addColorStop(.35, '#fff2cc'); G.addColorStop(1, '#b98a48'); g.fillStyle = G; g.beginPath(); g.moveTo(-27, 0); g.lineTo(-24, -28); g.quadraticCurveTo(0, -36, 24, -28); g.lineTo(27, 0); g.quadraticCurveTo(0, 7, -27, 0); g.fill(); g.fillStyle = '#1a2340'; g.beginPath(); g.moveTo(-27, 0); g.lineTo(-26, -11); g.quadraticCurveTo(0, -4, 26, -11); g.lineTo(27, 0); g.quadraticCurveTo(0, 7, -27, 0); g.fill(); f(-28.5, 23.6, 4.2, '#fff8df', '#eccd8e'); g.restore(); }));
+===
+f(1, 48, 9.5, '#5a6076', '#1a1d2b'); f(-.4, 45, 7.6, '#474d63', '#262a3b'); const G = g.createLinearGradient(-28, 0, 28, 0); G.addColorStop(0, '#2b2f42'); G.addColorStop(.36, '#6a718a'); G.addColorStop(1, '#171a27'); g.fillStyle = G; g.beginPath(); g.moveTo(-28, 0); g.bezierCurveTo(-27, -14, -25, -26, -18, -34); g.bezierCurveTo(-10, -40, -4, -33, 1, -31); g.bezierCurveTo(7, -34, 14, -39, 20, -32); g.bezierCurveTo(26, -24, 27, -12, 28, 0); g.quadraticCurveTo(0, 7, -28, 0); g.fill(); g.strokeStyle = 'rgba(10,12,20,.55)'; g.lineWidth = 2.2; g.lineCap = 'round'; g.beginPath(); g.moveTo(1, -30); g.quadraticCurveTo(-1, -22, 2, -14); g.stroke(); g.fillStyle = '#dc951d'; g.beginPath(); g.moveTo(-28, 0); g.lineTo(-27, -9); g.quadraticCurveTo(0, -2, 27, -9); g.lineTo(28, 0); g.quadraticCurveTo(0, 7, -28, 0); g.fill(); g.restore(); }));
+>>>
+<<<
+pr(t, 3.7 + i * .3, .16, ease.linear)
+===
+pr(t, 3.3 + i * .3, .16, ease.linear)
+>>>
