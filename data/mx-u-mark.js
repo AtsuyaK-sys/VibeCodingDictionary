@@ -635,8 +635,8 @@ NOTE.hako = { verify:'店の名前は架空です。この見本は紙の厚み�
 IT.yaki = { name:'燻製小屋の焼き印：押す秒数で、しるしの濃さとにじみが変わる', en:'Branded for Three Seconds', h:540, wide:true, tags:['しるし', '焼き印', '木目', '時間'],
   init:(el) => mark(el, 'yaki', 8.6, `
     <p class="tm"><b></b><span>うすい</span></p><p class="tm"><b></b><span>ちょうどいい</span></p><p class="tm"><b></b><span>つぶれた</span></p>
-    <h3 class="bg">三秒で、魚になる。</h3><p class="sb"><b>燻製小屋けむりだな</b><br>木箱の焼き印は、一つずつ手で。</p>`, (S) => {
-    const { w, h, nar, $, $$, dpr } = S, k = nar ? min(w / 3 / 104, 250 / 300) : 1.04, TOP = nar ? 26 : 20, FX = nar ? [w / 6, w / 2, w * 5 / 6] : [w * .19, w * .5, w * .81], SEC = [1, 3, 6], T0 = 1.1, q = min(dpr, 2) * k, PAD = 26, W = ceil((100 + PAD * 2) * q), H = ceil((300 + PAD * 2) * q);
+    <h3 class="bg">3秒で、魚になる。</h3><p class="sb"><b>燻製小屋けむりだな</b><br>木箱の焼き印は、一つずつ手で。</p>`, (S) => {
+    const { w, h, nar, $, $$, dpr } = S, k = nar ? min(w / 3 / 104, 250 / 300) : 1.04, TOP = nar ? 54 : 27, FX = nar ? [w / 6, w / 2, w * 5 / 6] : [w * .19, w * .5, w * .81], SEC = [1, 3, 6], T0 = 1.1, q = min(dpr, 2) * k, PAD = 26, W = ceil((100 + PAD * 2) * q), H = ceil((300 + PAD * 2) * q);
     /* しるし。高さ300：つり輪、尾、体。体に煙の形のすき間が3本（幅9） */
     const smoke = [34, 50, 66].map((x, i) => `M${x} ${[104, 92, 104][i]} c-9 20 9 34 0 54 s9 34 0 ${[52, 60, 52][i]}`), BODY = 'M50 62 C60 78 92 128 92 190 C92 236 70 272 50 292 C30 272 8 236 8 190 C8 128 40 78 50 62Z', TAIL = 'M50 84 C44 62 26 44 14 32 C28 28 42 32 50 42 C58 32 72 28 86 32 C74 44 56 62 50 84Z';
     const fish = (g, c) => { g.fillStyle = g.strokeStyle = c; g.fill(new Path2D(BODY)); g.fill(new Path2D(TAIL)); g.lineWidth = 7.5; g.beginPath(); g.arc(50, 16, 10.5, 0, TAU); g.stroke(); g.beginPath(); g.moveTo(50, 26); g.lineTo(50, 48); g.stroke(); g.globalCompositeOperation = 'destination-out'; g.lineCap = 'round'; g.lineWidth = 9; for (const d of smoke) g.stroke(new Path2D(d)); g.beginPath(); g.moveTo(22, 236); g.quadraticCurveTo(50, 252, 78, 236); g.stroke(); g.beginPath(); g.arc(61, 262, 5, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over'; };
@@ -645,20 +645,21 @@ IT.yaki = { name:'燻製小屋の焼き印：押す秒数で、しるしの濃�
       for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++){ const i = y * W + x; s(i, i - 1, 1); s(i, i - W, 1); s(i, i - W - 1, 1.41); s(i, i - W + 1, 1.41); }
       for (let y = H - 2; y > 0; y--) for (let x = W - 2; x > 0; x--){ const i = y * W + x; s(i, i + 1, 1); s(i, i + W, 1); s(i, i + W + 1, 1.41); s(i, i + W - 1, 1.41); } return D; }, OUT = dist(false), INN = dist(true);
     /* 杉板：木目は横に長いので、横だけ粗く計算して引きのばす */
-    const PL = nar ? 5 : 4, ph = h / PL, wood = sheet(w, h, dpr, (g) => { const st = 3, nx = ceil(w / st), ny = ceil(h * 1.5), im = new ImageData(nx, ny), D = im.data;
+    const PL = 4, ph = h / PL, wood = sheet(w, h, dpr, (g) => { const st = 3, nx = ceil(w / st), ny = ceil(h * 1.5), im = new ImageData(nx, ny), D = im.data;
       for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++){ const x = i * st, y = j / 1.5, p = floor(y / ph), Y = y - p * ph, cy = ph * [.42, 1.15, .3, .75, .5][p % 5], cx = w * [.25, .7, .55, .1, .8][p % 5], R = hypot(Y - cy, (x - cx) * .05) * .115 + 1.5 * noise(x * .004, y * .012, p * 7) + .35 * noise(x * .016, y * .05, p + 30), f = mod(R, 1), late = f * f * f * .85, fib = noise(x * .02, y * 1.5, 5) - .5, bl = noise(x * .006, y * .02, 90 + p) - .5, v = late * .72 + fib * .30 + bl * .28 + [0, .10, -.05, .07, -.02][p % 5], o = (j * nx + i) * 4; D[o] = 226 - v * 74; D[o + 1] = 180 - v * 92; D[o + 2] = 122 - v * 84; D[o + 3] = 255; }
       const c = document.createElement('canvas'); c.width = nx; c.height = ny; c.getContext('2d').putImageData(im, 0, 0); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, w, h);
       for (let p = 1; p < PL; p++){ g.fillStyle = 'rgba(58,28,8,.75)'; g.fillRect(0, p * ph - 1, w, 2); g.fillStyle = 'rgba(255,232,190,.35)'; g.fillRect(0, p * ph + 1, w, 1.2); g.fillStyle = 'rgba(80,42,14,.12)'; g.fillRect(0, p * ph - 6, w, 5); } });
-    /* 焦げ。中は時間で濃くなり、外は時間の分だけにじむ */
-    const burn = SEC.map((sec, n) => sheet(W, H, 1, (g) => { const im = g.createImageData(W, H), D = im.data, core = [.60, .93, 1][n], sp = [.55, 1.25, 6][n] * q, halo = [2, 5, 9][n] * q;
+    /* 焦げ。中は時間で濃くなり、外は時間の分だけにじむ。6秒は、黒 → こげ茶 → 茶の段で、ふちから不ぞろいに広がる */
+    const burn = SEC.map((sec, n) => sheet(W, H, 1, (g) => { const im = g.createImageData(W, H), D = im.data, core = [.60, .93, 1][n], sp = [.55, 1.25, 1][n] * q, halo = [2, 5, 1][n] * q;
       for (let i = 0; i < N; i++){ const u = (i % W) / q, v = floor(i / W) / q, gr = noise(u * .03, v * .75, n * 9 + 2), pt = noise(u * .035, v * .03, n * 5 + 40), o = i * 4; let a, b;
         if (OUT[i] < .5){ const ed = exp(-INN[i] / (2.6 * q)); a = n ? core * (1 - .10 * gr) + ed * .06 : core * (.55 + .55 * gr) * (.62 + .7 * pt) + ed * .20; b = [0, .72 + .28 * ed - .22 * gr, .95 - .12 * gr][n]; }
-        else { const d = OUT[i] * (.75 + .6 * gr); a = max(core * exp(-pow(d / sp, 2) * .7), [.12, .34, .62][n] * (exp(-d / halo) - .056)); b = n === 2 ? .85 * exp(-pow(d / sp, 2)) : .3 * exp(-d / sp); }
+        else if (n === 2){ const d = OUT[i] / q / max(.45, 1 + .55 * noise(u * .05, v * .10, 61) + .22 * noise(u * .05, v * .42, 7)), blk = 1 - sm(2.2, 6.2, d), br = 1 - sm(5.5, 10.5, d), tan = exp(-d / 7.5); a = max(blk, .80 * br, .62 * tan - .06); b = max(blk * .95, .34 * br); }
+        else { const d = OUT[i] * (.75 + .6 * gr); a = max(core * exp(-pow(d / sp, 2) * .7), [.12, .34][n] * (exp(-d / halo) - .056)); b = .3 * exp(-d / sp); }
         D[o] = lerp(112, 26, b); D[o + 1] = lerp(56, 13, b); D[o + 2] = lerp(20, 7, b); D[o + 3] = 255 * clamp(a); } g.putImageData(im, 0, 0); }));
     /* 焼けた鉄。形そのものの枠なので、裏から見ても同じ形 */
-    const iron = sheet(W, H, 1, (g) => { g.drawImage(mask, 0, 0); g.globalCompositeOperation = 'source-in'; const l = g.createLinearGradient(0, 0, W, H); l.addColorStop(0, '#ff8a2e'); l.addColorStop(.45, '#f0481a'); l.addColorStop(1, '#a81c0c'); g.fillStyle = l; g.fillRect(0, 0, W, H); const im = g.getImageData(0, 0, W, H), D = im.data;
+    const iron = sheet(W, H, 1, (g) => { g.drawImage(mask, 0, 0); g.globalCompositeOperation = 'source-in'; const l = g.createLinearGradient(0, 0, W, H); l.addColorStop(0, '#d9581c'); l.addColorStop(.45, '#b8340f'); l.addColorStop(1, '#6e1408'); g.fillStyle = l; g.fillRect(0, 0, W, H); const im = g.getImageData(0, 0, W, H), D = im.data;
       for (let i = 0; i < N; i++) if (D[i * 4 + 3]){ const e = exp(-INN[i] / (2.2 * q)), m = noise((i % W) / q * .06, floor(i / W) / q * .06, 3); D[i * 4] = min(255, D[i * 4] + e * 70 - m * 26); D[i * 4 + 1] = min(255, D[i * 4 + 1] + e * 120 - m * 26); D[i * 4 + 2] = min(255, D[i * 4 + 2] + e * 60); } g.putImageData(im, 0, 0); });
-    const blurred = (c, b, n) => sheet(W, H, 1, (g) => { g.shadowColor = c; g.shadowBlur = b * q; g.shadowOffsetX = W * 2; for (let i = 0; i < n; i++) g.drawImage(mask, -W * 2, 0); }), shadow = blurred('#2a0d02', 10, 1), glow = blurred('#ff6a1c', 15, 2);
+    const blurred = (c, b, n) => sheet(W, H, 1, (g) => { g.shadowColor = c; g.shadowBlur = b * q; g.shadowOffsetX = W * 2; for (let i = 0; i < n; i++) g.drawImage(mask, -W * 2, 0); }), shadow = blurred('#2a0d02', 10, 1), glow = blurred('#ff6a1c', 13, 1), hole = sheet(W, H, 1, (g) => { g.scale(q, q); g.translate(PAD, PAD); g.fillStyle = 'rgba(52,20,6,.86)'; g.fill(new Path2D(BODY)); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-out'; g.drawImage(mask, 0, 0); });   // 鉄のすき間：かげになった板が見える
     const puff = sheet(64, 64, 1, (g) => { const l = g.createRadialGradient(32, 32, 2, 32, 32, 31); l.addColorStop(0, 'rgba(250,244,236,.5)'); l.addColorStop(.5, 'rgba(244,236,226,.2)'); l.addColorStop(1, 'rgba(240,232,222,0)'); g.fillStyle = l; g.fillRect(0, 0, 64, 64); });
     const dw = W / q * k, dh = H / q * k, tm = $$('.tm'), num = tm.map(e => e.firstChild), wd = tm.map(e => e.lastChild), LY = TOP + 300 * k + (nar ? 10 : 4), bg = $('.bg');
     S.draw = (t) => { const g = S.g; g.drawImage(wood, 0, 0, w, h);
@@ -666,7 +667,7 @@ IT.yaki = { name:'燻製小屋の焼き印：押す秒数で、しるしの濃�
         if (t >= off) g.drawImage(burn[n], x0, y0, dw, dh); else if (on){ g.globalAlpha = .2 * heat + .75 * heat * SEC[n] / 6; g.drawImage(shadow, x0, y0, dw, dh); g.globalAlpha = 1; }
         /* 離したすぐ後は、まだ赤い */
         const em = t >= off ? exp(-(t - off) * 2.6) : 0; if (em > .02){ g.globalCompositeOperation = 'lighter'; g.globalAlpha = em * .55; g.drawImage(iron, x0, y0, dw, dh); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
-        if (li < 1){ const up = z + li, sc = 1 + .07 * up + .5 * li, oy = -li * (h * .95) - z * 9, X = x0 - dw * (sc - 1) / 2, Y = y0 - dh * (sc - 1) / 2 + oy; if (up > 0){ g.globalAlpha = .55 * (1 - li); g.drawImage(shadow, x0 + 13 * up * k, y0 + 24 * up * k + oy * .5, dw, dh); } g.globalAlpha = .75 + .15 * sin(t * 5 + n); g.drawImage(glow, X, Y, dw * sc, dh * sc); g.globalAlpha = 1; g.drawImage(iron, X, Y, dw * sc, dh * sc); }
+        if (li < 1){ const up = z + li, sc = 1 + .07 * up + .5 * li, oy = -li * (h * .95) - z * 3, X = x0 - dw * (sc - 1) / 2, Y = y0 - dh * (sc - 1) * lerp(.14, .5, li) + oy; if (up > 0){ g.globalAlpha = .55 * (1 - li); g.drawImage(shadow, x0 + 13 * up * k, y0 + 24 * up * k + oy * .5, dw, dh); } g.globalAlpha = .75 + .15 * sin(t * 5 + n); g.drawImage(glow, X, Y, dw * sc, dh * sc); g.globalAlpha = 1; g.drawImage(hole, X, Y, dw * sc, dh * sc); g.drawImage(iron, X, Y, dw * sc, dh * sc); }
         /* 煙。押している間と、離して少しの間 */
         if (t > T0 && t < off + 2.2) for (let i = 0; i < 9; i++){ const r = mod(t * .55 + i / 9 + n * .3, 1), b = t - r / .55; if (b < T0 || b > off + .4) continue; const s = (34 + 70 * r) * k; g.globalAlpha = .85 * sin(PI * pow(r, .6)); g.drawImage(puff, x + (mod(i * 37, 60) - 30 + 16 * sin(r * 5 + i)) * k - s / 2, TOP + (230 - mod(i * 53, 150) - 170 * r) * k - s / 2, s, s); } g.globalAlpha = 1;
         const s = (t < T0 ? 0 : min(SEC[n], floor(t - T0 + 1e-6))) + '秒'; if (num[n].textContent !== s) num[n].textContent = s; tm[n].style.transform = `translate(${x}px, ${LY}px) translateX(-50%)`; wd[n].style.opacity = pr(t, off + .35, .4); });
@@ -675,33 +676,34 @@ IT.yaki = { name:'燻製小屋の焼き印：押す秒数で、しるしの濃�
 
 Object.assign(IT.yaki, {
   desc:'同じ焼き印を3つ同時に押し、離す時だけを変えて見くらべる見本です。赤く焼けた鉄が、杉の板に当たります。1秒で離すとうすく、木目のほうが目立ちます。3秒だと、つり輪・尾・体の3本の煙まで読めます。6秒では、焦げがとなりへ広がって、煙のすき間がほとんどふさがります。魚のしるしのすき間を広めに取った理由が、作り方から分かります。焼き印のほか、判子・布への印刷・型押しなど、インクや熱がにじむ物のしるしを決める時に向きます。',
-  recipe:[['しるしの形', '高さ300に対して、煙のすき間の幅は9、つり輪の太さ7.5。すき間を、線より太くする'], ['押す時間', '1.1秒に3つ同時に当て、1秒・3秒・6秒で離す。画面の秒数も本当の時間と同じ'], ['焦げの濃さ', '1秒は約6割で、むらが出る。3秒は約9割、6秒はほぼ黒'], ['にじみ', '形のふちからの距離で決める。3秒は1〜2px、6秒は約6px外まで黒い。横の木目にそって、少しのびる'], ['画面の割合', '魚3つの高さは画面の約6割。その下に秒数、いちばん下に題字と店の名前'], ['文字の比', '題字54px、秒数30px、店の名前21px、説明16px。およそ3.4：1.9：1.3：1'], ['題字の出る時', '4.5秒。3秒の鉄が離れて、しるしが見えたすぐ後'], ['色', '板 #e2b47a、焦げ #1a0d07、焼けた鉄 #ff8a2e〜#a81c0c']],
+  recipe:[['しるしの形', '高さ300に対して、煙のすき間の幅は9、つり輪の太さ7.5。すき間を、線より太くする'], ['押す時間', '1.1秒に3つ同時に当て、1秒・3秒・6秒で離す。画面の秒数も本当の時間と同じ'], ['焦げの濃さ', '1秒は約6割で、むらが出る。3秒は約9割、6秒はほぼ黒'], ['にじみ', '形のふちからの距離で決める。3秒は1〜2px、6秒は約2〜6px外まで黒く、その外にこげ茶、うすい茶の段が続く（約10〜15px）。広がり方は、場所ごとに変える'], ['画面の割合', '魚3つの高さは画面の約6割。その下に秒数、いちばん下に題字と店の名前'], ['文字の比', '題字54px、秒数30px、店の名前21px、説明16px。およそ3.4：1.9：1.3：1'], ['題字の出る時', '4.5秒。3秒の鉄が離れて、しるしが見えたすぐ後'], ['色', '板 #e2b47a、焦げ #1a0d07、焼けた鉄 #d9581c〜#6e1408']],
   reduce:'3つとも鉄を離した後の1枚で止めます。1秒・3秒・6秒のちがいは、そのまま見くらべられます。',
   prompt:`架空の「燻製小屋けむりだな」の焼き印を、押す秒数を変えて見くらべる画面を作ってください。主役は、同じしるしが1秒・3秒・6秒でどう変わるかです。Canvas で描きます。
 
 ・しるし：頭を下にしてつるした魚。上から、つり輪、二またの尾、細長い体。体の中に、煙の形の波線を3本、白くぬく。えらの線1本と、目の点も白くぬく。高さ300に対して、波線の幅は9。輪かくの線は使わず、塗りつぶした形にする。
 ・板：杉の板を横に4枚ならべる。明るい茶色 #e2b47a に、横に長い木目。画面いっぱいに敷く。
-・画面の組み方：魚を横に3つ、同じ大きさで並べる（高さは画面の約6割）。それぞれの下に秒数を30pxで置く。いちばん下の左に題字「三秒で、魚になる。」54px、右に店の名前21pxと短い説明16px。書体は太い明朝、色は焦げ茶 #2b1408。
-・動き：0秒では、赤く焼けた魚形の鉄が3つ、板の少し上に浮いて、かげを落としている。1.1秒で3つ同時に板へ当てる。薄い煙が上がる。左は1秒、まん中は3秒、右は6秒で離し、鉄は上へ出ていく。秒数は本当の時間で数え、離した所で止める。離したすぐ後は焦げが赤く光り、1秒ほどで消える。
+・画面の組み方：魚を横に3つ、同じ大きさで並べる（高さは画面の約6割）。それぞれの下に秒数を30pxで置く。いちばん下の左に題字「3秒で、魚になる。」54px、右に店の名前21pxと短い説明16px。書体は太い明朝、色は焦げ茶 #2b1408。
+・動き：0秒では、赤く焼けた魚形の鉄が3つ、板の少し上に浮いて、かげを落としている。すき間には、かげになった板が見えていて、しるしの柄が読める。1.1秒で3つ同時に板へ当てる。薄い煙が上がる。左は1秒、まん中は3秒、右は6秒で離し、鉄は上へ出ていく。秒数は本当の時間で数え、離した所で止める。離したすぐ後は焦げが赤く光り、1秒ほどで消える。
 ・焦げの作り方：形のふちからの距離を先に計算しておく。形の中は時間で濃くし、外は時間の分だけにじませる。
   1秒＝約6割の濃さで、むらがある。「うすい」。
   3秒＝濃い焦げ茶で、すき間がはっきり残る。「ちょうどいい」。
-  6秒＝ほぼ黒。外へ約6pxにじみ、波線がほとんどふさがる。「つぶれた」。
-・焦げは木目にそって、横へ少しのばす。
+  6秒＝ほぼ黒。ふちから外へ、黒、こげ茶、うすい茶の順に、場所ごとにちがう幅でにじみ、波線がほとんどふさがる。「つぶれた」。
+・にじみは、ゆるいむらで不ぞろいにする。横一方向に細かくのばすと、写真のぶれに見えるので、しない。
 ・題字は、まん中の鉄が離れた後（4.5秒）に出す。
 ・スマホ：魚は3つとも横に並べたまま小さくし、題字と店の名前をその下に置く。数と文は変えない。
 ・動きを減らす設定では、3つとも離した後の1枚で止める。
 ・入れない物：炎、火花、手の絵、板の写真。`,
   code:`// 形のふちからの距離 d（中は0）と、押した秒数 s だけで、焦げを決める
-const spread = [0.55, 1.25, 6];               // 1秒・3秒・6秒で、にじむ広さ（px）
+const spread = [0.55, 1.25, 4];               // 1秒・3秒・6秒で、にじむ広さ（px）
 const core   = [0.6, 0.93, 1];                // 形の中の濃さ
 for (const p of pixels) {
-  const grain = noise(p.x * .03, p.y * .75);  // 横に長い木目
-  const d = p.distance * (.75 + .6 * grain);  // 木目にそって、のびたり縮んだり
+  const uneven = noise(p.x * .045, p.y * .11); // ゆるいむら（−1〜1）。横に少し長い
+  const d = p.distance / (1 + .55 * uneven); // 場所ごとに、広がり方を変える
   const a = p.inside
-    ? core[n] * (1 - .1 * grain)
+    ? core[n] * (1 - .1 * uneven)
     : core[n] * Math.exp(-((d / spread[n]) ** 2) * .7);
-  setAlpha(p, a);                             // すき間がせまいと、両側のにじみがつながる
+  setAlpha(p, a);                             // 6秒は、この外に茶色の段を2つ足す
+  //                              // すき間がせまいと、両側のにじみがつながる
 }` });
 NOTE.yaki = { source:[['焼き印の使い方（Fine Woodworking、英語）', 'https://www.finewoodworking.com/2019/08/30/how-to-use-a-branding-iron'], ['焼き印を押す時の目安（BrandingIrons.com、英語）', 'https://brandingirons.com/blogs/make-your-mark/making-your-mark-a-reference-guide-for-electric-branding-irons']], checked:CK, verify:'焼きすぎると絵のふちがぼやけること、木の硬さで当てる時間が変わること、小さい印ほど細かい形が出にくいことを、上の資料で確かめました。1秒・3秒・6秒と、すき間の幅は、この見本で決めた値です。本物は、鉄の温度と木の種類で変わるので、同じ木の切れはしで試します。店の名前は架空です。' };
 

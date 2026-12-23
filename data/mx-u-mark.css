@@ -161,8 +161,8 @@
 @media (max-width:640px){
   .mx-u-mark-yaki .tm{ font-size:13.5px; }
   .mx-u-mark-yaki .tm b{ font-size:23px; }
-  .mx-u-mark-yaki .bg{ left:18px; bottom:72px; font-size:min(30px, 8.5vw); }
-  .mx-u-mark-yaki .sb{ left:18px; right:auto; bottom:18px; font-size:13px; line-height:1.65; text-align:left; }
+  .mx-u-mark-yaki .bg{ left:18px; bottom:87px; font-size:min(32px, 9vw); }
+  .mx-u-mark-yaki .sb{ left:18px; right:auto; bottom:30px; font-size:13px; line-height:1.65; text-align:left; }
   .mx-u-mark-yaki .sb b{ font-size:17px; }
-  .mx-u-mark-yaki .mx-play{ right:14px; bottom:122px; padding:2px 8px; min-height:0; }
+  .mx-u-mark-yaki .mx-play{ right:14px; bottom:144px; padding:2px 8px; min-height:0; }
 }
