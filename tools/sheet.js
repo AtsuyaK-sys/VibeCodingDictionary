@@ -5,7 +5,7 @@
    - あわせて、エラー・はみ出し（横）・動いていない見本（全部のコマが同じ）を文字で出す。--only なしで動かし、最後に「問題 0 件」になることを確かめる
    - --perf：写真の代わりに、1コマの計算と描画にかかる時間を測る（CPU を4倍遅くして、弱いスマホに近づける）。16ms を超える物に印を付ける。ほかの重い作業をしていないときに測る
    - --press：写真の代わりに、見本のボタンとつまみを1つずつ動かし、エラーが出ないか・絵が変わるかを確かめる
-   ブラウザは tools/headless.js から開く。同時に動くのは PC 全体で1つだけで、ほかは順番を待つ。場所は環境変数 VD_BROWSER で変えられる */
+   ブラウザは tools/headless.js から開く。同時に動くのは PC 全体で3つまでで、ほかは順番を待つ（--perf は1つだけで動く）。場所は環境変数 VD_BROWSER で変えられる */
 const fs = require('fs'), path = require('path'), http = require('http'), os = require('os'), crypto = require('crypto'), { open, sleep } = require('./headless.js');
 const root = path.join(__dirname, '..'), A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf('--' + k); return i < 0 ? d : A[i + 1]; }, flag = (k) => A.includes('--' + k);
 const page = A[0], tab = A[1]; if (!page || !tab){ console.error('例: node tools/sheet.js motion-machines.html vehicle'); process.exit(1); }
@@ -26,11 +26,17 @@ let cleanUp = null;
   await send('Page.enable', {}, S); await send('Runtime.enable', {}, S);
   await send('Emulation.setDeviceMetricsOverride', { width:W, height:900, deviceScaleFactor:1, mobile:W < 600 }, S);
   await send('Emulation.setEmulatedMedia', { features:[{ name:'prefers-color-scheme', value:flag('dark') ? 'dark' : 'light' }, { name:'prefers-reduced-motion', value:flag('reduce') ? 'reduce' : 'no-preference' }] }, S);
-  await send('Page.navigate', { url:base + page + '#' + tab }, S); await sleep(400);
-  for (let i = 0; i < 100; i++){ if (await js('return document.readyState==="complete" && !!document.querySelector(".panel.on article")').catch(() => 0)) break; await sleep(200); }   // 項目が並ぶまで待つ（遅いPC・遅い通信のため）
+  const load = async () => {
+    await send('Page.navigate', { url:base + page + '#' + tab }, S); await sleep(400);
+    for (let i = 0; i < 100; i++){ if (await js('return document.readyState==="complete" && !!document.querySelector(".panel.on article")').catch(() => 0)) break; await sleep(200); }   // 項目が並ぶまで待つ（遅いPC・遅い通信のため）
+    await js('await document.fonts.ready');
+  };
+  await load();
   const L = await js(`await document.fonts.ready; return [...document.querySelectorAll('.panel.on article')].map((a,i)=>({i,n:a.querySelector('h4')?.textContent||'',st:!!a.querySelector('.stage')})).filter(x=>x.st)`);
   const cells = [];
+  let used = 0;
   for (const it of L){ if (only && !it.n.includes(only)) continue;
+    if (used++){ await send('Page.navigate', { url:'about:blank' }, S); await sleep(300); await load(); }   // 前の見本の 3D のメモリを返してから次へ（開いたままだと、1タブで 1.5GB までたまる）
     const sel = `const a=document.querySelectorAll('.panel.on article')[${it.i}],st=a.querySelector('.stage'),bx=st.querySelector('.mx-box');`;
     const rdy = await js(`${sel} st.scrollIntoView({block:'center',behavior:'instant'}); if(window.MX) MX._freeze(true); if(bx) for(let k=0;k<200&&!bx.dataset.ready;k++) await new Promise(r=>setTimeout(r,100)); st.querySelector('.replay')?.click(); await new Promise(r=>setTimeout(r,250)); const b2=st.querySelector('.mx-box'); if(b2) for(let k=0;k<200&&!b2.dataset.ready;k++) await new Promise(r=>setTimeout(r,100)); st.getAnimations({subtree:true}).forEach(x=>{x.pause()}); return !b2||!!b2.dataset.ready||!(window.MX&&[...MX._live].some(m=>m.box===b2));`); if (!rdy){ console.log('✗ 舞台が用意できていない（three.js の読み込みが間に合わない。撮り直す）：' + it.n); bad++; }
     if (flag("perf")){ await send("Emulation.setCPUThrottlingRate", { rate:4 }, S); const m = await js(`${sel} const g=[...(window.MX?MX._live:[])].filter(m=>m.box.isConnected&&st.contains(m.box)); if(!g.length) return null; const px=document.createElement("canvas").getContext("2d"); const ms=[]; for(let i=0;i<70;i++){ const t=performance.now(); g.forEach(m=>m.adv(1/60)); const c=st.querySelector("canvas"); if(c){ px.drawImage(c,0,0,1,1); px.getImageData(0,0,1,1); } ms.push(performance.now()-t); if(i%10===9) await new Promise(r=>setTimeout(r,0)); } ms.splice(0,10); ms.sort((x,y)=>x-y); return [ms[30],ms[54]]`); await send("Emulation.setCPUThrottlingRate", { rate:1 }, S); console.log(m ? `${m[0] > 16 ? "△" : "✓"} ${m[0].toFixed(1)}ms（遅いとき ${m[1].toFixed(1)}ms） ${it.n}` : "－ 測れない（CSS・WAAPI の見本） " + it.n); continue; }
