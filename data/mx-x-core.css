@@ -153,3 +153,5 @@ u.own{ text-decoration:underline; text-decoration-color:var(--accent); text-deco
   .xs-cols, .xs-fixes ul{ grid-template-columns:minmax(0, 1fr); }
   .xs-panel{ padding:14px 10px 16px; }
 }
+/* 見本が右下に見えている間は、ページの「↑」をかくす。頼み方の所まで進むと、また出る */
+body.xs-onapp .to-top{ display:none; }
