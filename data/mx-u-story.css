@@ -1,0 +1,170 @@
+/* 画面の演出 表現集 — 流れで伝える（mx-u-story 接頭辞） */
+.mx-u-story{ container-type:size; }
+.mx-u-story-ui{ position:absolute; inset:0; font-family:"Noto Sans JP", system-ui, sans-serif; line-height:1.6; pointer-events:none; }
+.mx-u-story-ui *{ margin:0; box-sizing:border-box; }
+.mx-u-story-ui i{ font-style:normal; }
+.mx-u-story-ui p{ text-wrap:balance; word-break:auto-phrase; }
+.mx-u-story-ui button, .mx-u-story-ui input{ pointer-events:auto; }
+.mx-u-story-ui button{ font:inherit; color:inherit; cursor:pointer; }
+.mx-u-story-ui :focus-visible{ outline:3px solid currentColor; outline-offset:3px; }
+.mx-u-story .mx-play{ z-index:3; left:auto; right:46px; top:8px; bottom:auto; }
+/* 話を進めるつまみ。--tk：みぞの色、--fl：進んだ所の色、--th：つまみの色 */
+.mx-u-story-r{ appearance:none; -webkit-appearance:none; display:block; width:100%; height:34px; background:none; color:inherit; cursor:grab; --tk:rgba(0,0,0,.25); --fl:currentColor; --th:currentColor; }
+.mx-u-story-r::-webkit-slider-runnable-track{ height:4px; border-radius:2px; background:linear-gradient(90deg, var(--fl) var(--v, 0%), var(--tk) var(--v, 0%)); }
+.mx-u-story-r::-moz-range-track{ height:4px; border-radius:2px; background:linear-gradient(90deg, var(--fl) var(--v, 0%), var(--tk) var(--v, 0%)); }
+.mx-u-story-r::-webkit-slider-thumb{ -webkit-appearance:none; width:22px; height:22px; margin-top:-9px; border:0; border-radius:50%; background:var(--th); }
+.mx-u-story-r::-moz-range-thumb{ width:22px; height:22px; border:0; border-radius:50%; background:var(--th); }
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-story){ --stage-h:580px !important; } }
+
+.mx-u-story-neko-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.mx-u-story-neko{ color:#fdf6e4; }
+.mx-u-story-neko .d{ position:absolute; left:calc(var(--pr) + 4cqw); right:3cqw; bottom:calc(100cqh - var(--pb) + 118px); display:flex; align-items:baseline; gap:.1em; line-height:.8; white-space:nowrap; }
+.mx-u-story-neko .d b{ font:900 230px/.74 "Noto Sans JP", system-ui, sans-serif; letter-spacing:-.06em; font-variant-numeric:tabular-nums; }
+.mx-u-story-neko .d span{ font-size:34px; font-weight:900; padding-left:.35em; }
+.mx-u-story-neko .ln{ position:absolute; left:calc(var(--pr) + 4.6cqw); right:4cqw; bottom:76px; height:30px; }
+.mx-u-story-neko .ln p{ position:absolute; left:0; bottom:0; font-size:17px; font-weight:700; line-height:1.6; }
+.mx-u-story-neko .mx-u-story-r{ position:absolute; left:calc(var(--pr) + 4.6cqw); right:5cqw; width:auto; bottom:26px; --tk:rgba(253,246,228,.32); --th:#e2331d; }
+@media (max-width:640px){
+  .mx-u-story-neko .d{ left:18px; bottom:112px; }
+  .mx-u-story-neko .d b{ font-size:78px; }
+  .mx-u-story-neko .d span{ font-size:20px; }
+  .mx-u-story-neko .ln{ left:20px; right:16px; bottom:56px; height:46px; }
+  .mx-u-story-neko .ln p{ font-size:14px; line-height:1.55; bottom:auto; top:0; }
+  .mx-u-story-neko .mx-u-story-r{ left:18px; right:18px; bottom:12px; }
+}
+
+.mx-u-story-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.mx-u-story-hashira{ color:#4a2a18; }
+.mx-u-story-hashira .n{ position:absolute; left:56cqw; top:24cqh; white-space:nowrap; line-height:1; font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho","YuMincho",serif; }
+.mx-u-story-hashira .n b{ font-weight:400; font-size:148px; letter-spacing:-.05em; font-variant-numeric:tabular-nums lining-nums; }
+.mx-u-story-hashira .n span{ font-size:18px; margin-left:.9em; }
+.mx-u-story-hashira .ln{ position:absolute; left:56.6cqw; right:20px; top:calc(24cqh + 168px); height:80px; font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho","YuMincho",serif; }
+.mx-u-story-hashira .ln p{ position:absolute; left:0; top:0; font-size:24px; font-weight:600; line-height:1.7; letter-spacing:.03em; }
+.mx-u-story-hashira .ag{ position:absolute; left:55.4cqw; bottom:9px; display:flex; gap:2px; color:#ffeedb; }
+.mx-u-story-hashira .ag button{ min-width:44px; height:42px; padding:0 6px; border:0; background:none; font:500 18px/1 "Noto Serif JP","Hiragino Mincho ProN","Yu Mincho","YuMincho",serif; border-top:2px solid rgba(255,238,219,.35); }
+.mx-u-story-hashira .ag button[aria-current]{ border-top:5px solid #ffd84f; color:#ffd84f; font-weight:700; }
+.mx-u-story-hashira .ag i{ font-size:11px; }
+@media (max-width:640px){
+  .mx-u-story-hashira .n{ left:16px; top:calc(61.5cqh + 14px); color:#ffeedb; }
+  .mx-u-story-hashira .n b{ font-size:66px; }
+  .mx-u-story-hashira .n span{ font-size:13px; margin-left:.6em; }
+  .mx-u-story-hashira .ln{ left:18px; right:12px; top:calc(61.5cqh + 86px); height:52px; color:#ffeedb; }
+  .mx-u-story-hashira .ln p{ font-size:15.5px; line-height:1.6; }
+  .mx-u-story-hashira .ag{ left:10px; right:10px; bottom:8px; gap:0; }
+  .mx-u-story-hashira .ag button{ flex:1; min-width:0; padding:0; font-size:16px; }
+}
+
+.mx-u-story-teiden{ color:#fff3d9; background:#04070f; }
+.mx-u-story-teiden .tm{ position:absolute; left:4cqw; top:22px; font:400 128px/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing:-.07em; white-space:nowrap; }
+.mx-u-story-teiden .tm b{ font-weight:400; }
+.mx-u-story-teiden .tm i{ margin:0 -.14em; }
+.mx-u-story-teiden .ln{ position:absolute; right:7.5cqw; left:52cqw; top:44px; height:40px; }
+.mx-u-story-teiden .ln p{ position:absolute; left:0; font-size:22px; font-weight:400; letter-spacing:.06em; }
+.mx-u-story-teiden .mx-u-story-r{ position:absolute; left:52cqw; right:7.5cqw; width:auto; top:92px; --tk:rgba(255,243,217,.32); --th:#ffd070; }
+@media (max-width:640px){
+  .mx-u-story-teiden .tm{ left:14px; top:16px; font-size:76px; }
+  .mx-u-story-teiden .ln{ left:18px; right:12px; top:98px; height:30px; }
+  .mx-u-story-teiden .ln p{ font-size:15px; letter-spacing:.02em; }
+  .mx-u-story-teiden .mx-u-story-ui::after{ content:''; position:absolute; inset:auto 0 0; height:50px; background:#0b1020; z-index:0; }
+  .mx-u-story-teiden .mx-u-story-r{ left:18px; right:18px; top:auto; bottom:8px; z-index:1; }
+}
+
+.mx-u-story-manga{ color:#171615; }
+.mx-u-story-manga .bar{ position:absolute; left:13px; right:13px; bottom:0; height:48px; display:flex; align-items:center; gap:12px; }
+.mx-u-story-manga .ti{ font-size:26px; font-weight:900; letter-spacing:.02em; line-height:1; margin-left:auto; order:4; }
+.mx-u-story-manga .no{ font-size:13px; font-weight:700; order:3; min-width:74px; padding-left:8px; }
+.mx-u-story-manga .no b{ font-size:20px; font-weight:900; }
+.mx-u-story-manga .bar button{ height:34px; padding:0 16px; border:2.5px solid #171615; background:#fff; font-size:14px; font-weight:900; }
+.mx-u-story-manga .bar .nx{ background:#171615; color:#fff; }
+.mx-u-story-manga .bar button:disabled{ opacity:.35; cursor:default; }
+@media (max-width:640px){
+  .mx-u-story-manga .bar{ left:8px; right:8px; gap:7px; }
+  .mx-u-story-manga .bar{ height:78px; flex-wrap:wrap; align-content:center; row-gap:6px; }
+  .mx-u-story-manga .ti{ order:0; width:100%; margin:0; font-size:18px; }
+  .mx-u-story-manga .no{ min-width:0; margin-left:auto; padding:0; }
+  .mx-u-story-manga .bar button{ padding:0 12px; font-size:13px; }
+}
+
+.mx-u-story-nuno{ color:#1b2c47; background:#efe9da; }
+.mx-u-story-nuno .mx-u-story-ui{ color:var(--ink, #1b2c47); font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif CJK JP",serif; }
+.mx-u-story-nuno .ln{ position:absolute; right:7cqw; top:44px; height:360px; }
+.mx-u-story-nuno .ln p{ position:absolute; right:0; top:0; writing-mode:vertical-rl; font-size:22px; line-height:1; letter-spacing:.16em; white-space:nowrap; }
+.mx-u-story-nuno .ln b{ display:block; font-size:74px; font-weight:500; letter-spacing:.02em; margin-left:30px; }
+.mx-u-story-nuno .bt{ position:absolute; left:4cqw; right:7cqw; bottom:16px; display:flex; justify-content:flex-start; gap:30px; }
+.mx-u-story-nuno .bt button{ min-height:44px; padding:0 1px; border:0; background:none; font-size:18px; font-weight:600; letter-spacing:.04em; border-top:1px solid transparent; }
+.mx-u-story-nuno .bt button[aria-current]{ font-weight:900; border-top:3px solid #d89a1e; }
+@media (max-width:640px){
+  .mx-u-story-nuno .ln{ right:16px; top:46px; }
+  .mx-u-story-nuno .ln p{ font-size:16px; letter-spacing:.1em; }
+  .mx-u-story-nuno .ln b{ font-size:46px; margin-left:12px; }
+  .mx-u-story-nuno .bt{ left:12px; right:12px; bottom:8px; gap:0; justify-content:space-between; }
+  .mx-u-story-nuno .bt button{ font-size:min(14px, 5.2cqw); letter-spacing:0; min-width:26px; white-space:nowrap; }
+}
+
+.mx-u-story-umi{ color:#fff; background:#030e1e; }
+.mx-u-story-umi .ln{ position:absolute; left:5cqw; top:262px; width:40cqw; height:60px; }
+.mx-u-story-umi .ln p{ position:absolute; left:0; top:0; font-size:23px; font-weight:400; letter-spacing:.05em; white-space:nowrap; }
+.mx-u-story-umi .ln br{ display:none; }
+.mx-u-story-umi .bt{ position:absolute; left:5cqw; bottom:26px; display:flex; gap:22px; align-items:flex-end; }
+.mx-u-story-umi .bt button{ min-height:44px; padding:0 2px; border:0; border-bottom:1.5px solid currentColor; background:none; color:var(--ub, #fff); font-size:17px; font-weight:600; }
+.mx-u-story-umi .bt i{ font-size:12px; margin-left:1px; }
+.mx-u-story-umi .bt button[aria-current]{ border-bottom:4px solid currentColor; }
+.mx-u-story-umi .bt .on{ padding:0 16px; margin-left:10px; border:1.5px solid #ffe2a0; background:#0a2a3e; color:#ffe2a0; }
+.mx-u-story-umi .bt .on[aria-current]{ border:1.5px solid #ffe2a0; background:#ffe2a0; color:#1b1408; }
+@media (max-width:640px){
+  .mx-u-story-umi .ln{ left:18px; top:132px; width:auto; height:30px; }
+  .mx-u-story-umi .ln p{ font-size:min(16px, 5.6cqw); letter-spacing:.01em; }
+  .mx-u-story-umi .ln p{ line-height:1.5; }
+  .mx-u-story-umi .ln p:first-child{ top:64px; }
+  .mx-u-story-umi .ln br{ display:inline; }
+  .mx-u-story-umi .bt{ left:14px; right:14px; bottom:14px; gap:0; justify-content:space-between; }
+  .mx-u-story-umi .bt button{ font-size:15px; }
+  .mx-u-story-umi .bt .on{ padding:0 10px; margin-left:0; }
+}
+
+.mx-u-story-hitotsubu{ color:#fffaf0; background:#c8321f; }
+.mx-u-story-hitotsubu .mx-u-story-ui::after{ content:''; position:absolute; inset:auto 0 0; height:104px; background:#c8321f; z-index:0; }
+.mx-u-story-hitotsubu .ln{ position:absolute; left:4.5cqw; bottom:42px; width:60cqw; height:44px; z-index:1; }
+.mx-u-story-hitotsubu .ln p{ position:absolute; left:0; bottom:0; font-size:33px; font-weight:900; line-height:1.25; letter-spacing:.02em; white-space:nowrap; }
+.mx-u-story-hitotsubu .mx-u-story-r{ position:absolute; left:4.5cqw; right:4.5cqw; width:auto; bottom:6px; z-index:1; --tk:rgba(255,250,240,.35); }
+.mx-u-story-hitotsubu .mx-u-story-r::-webkit-slider-thumb{ width:32px; height:18px; margin-top:-7px; border-radius:50%; }
+.mx-u-story-hitotsubu .mx-u-story-r::-moz-range-thumb{ width:32px; height:18px; border-radius:50%; }
+@media (max-width:640px){
+  .mx-u-story-hitotsubu .mx-u-story-ui::after{ height:92px; }
+  .mx-u-story-hitotsubu .ln{ left:16px; width:auto; bottom:42px; height:32px; }
+  .mx-u-story-hitotsubu .ln p{ font-size:min(19px, 6.3cqw); letter-spacing:0; }
+  .mx-u-story-hitotsubu .mx-u-story-r{ left:16px; right:16px; }
+}
+
+.mx-u-story-denwa{ color:#1c2760; background:#fff8f1; }
+.mx-u-story-denwa .l, .mx-u-story-denwa .r{ position:absolute; top:26px; height:44px; font-weight:900; font-size:30px; line-height:1.3; letter-spacing:-.01em; }
+.mx-u-story-denwa .l{ left:30px; right:52%; color:#fff8f1; }
+.mx-u-story-denwa .r{ right:54px; left:52%; text-align:right; }
+.mx-u-story-denwa .l p{ position:absolute; left:0; top:0; white-space:nowrap; }
+.mx-u-story-denwa .r p{ position:absolute; right:0; top:0; white-space:nowrap; }
+.mx-u-story-denwa .l .d, .mx-u-story-denwa .r .d{ color:#1c2760; font-size:40px; top:-10px; }
+.mx-u-story-denwa .cut{ position:absolute; left:50%; top:calc(50% - 34px); transform:translate(-50%, -50%); writing-mode:vertical-rl; font-weight:900; font-size:26px; letter-spacing:.2em; white-space:nowrap; }
+.mx-u-story-denwa .bt{ position:absolute; left:0; right:0; bottom:0; height:68px; display:flex; justify-content:center; align-items:center; gap:12px; background:#fff8f1; }
+.mx-u-story-denwa .bt button{ min-height:44px; padding:0 20px; border:2.5px solid #1c2760; background:none; font-size:16px; font-weight:900; white-space:nowrap; }
+.mx-u-story-denwa .bt button[aria-current]{ background:#ffd21f; }
+.mx-u-story-denwa .mx-play{ top:auto; bottom:20px; right:18px; }
+@media (max-width:640px){
+  .mx-u-story-denwa .mx-play{ top:6px; bottom:auto; right:46px; }
+  .mx-u-story-denwa .l, .mx-u-story-denwa .r{ top:36px; font-size:17px; }
+  .mx-u-story-denwa .l p i, .mx-u-story-denwa .r p i{ display:block; }
+  .mx-u-story-denwa .l{ left:10px; }
+  .mx-u-story-denwa .r{ right:10px; }
+  .mx-u-story-denwa .l .d, .mx-u-story-denwa .r .d{ font-size:min(22px, 8.4cqw); top:6px; }
+  .mx-u-story-denwa .cut{ font-size:17px; }
+  .mx-u-story-denwa .bt{ height:62px; gap:6px; }
+  .mx-u-story-denwa .bt button{ padding:0 8px; font-size:min(14px, 5cqw); }
+}
+
+/* 動きを減らす設定の「動かす」：スマホでは、文字のない所へ */
+@media (max-width:640px){
+  .mx-u-story-neko .mx-play{ top:auto; bottom:146px; right:12px; }
+  .mx-u-story-hashira .mx-play{ top:auto; bottom:109px; right:8px; }
+  .mx-u-story-teiden .mx-play{ top:172px; right:12px; }
+  .mx-u-story-manga .mx-play, .mx-u-story-nuno .mx-play{ right:auto; left:14px; top:14px; }
+  .mx-u-story-umi .mx-play{ right:auto; left:18px; top:164px; }
+}
