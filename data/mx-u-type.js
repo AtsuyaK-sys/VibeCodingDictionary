@@ -310,7 +310,7 @@ y = lerp(流れる時のy, 椀の中のy, easeInOutCubic(clamp((t - t0) / 0.95))
 /* ---------- 歩いて書く「町」 ---------- 1000の長さ＝1km。「町」の7画を、町じゅうの道の一部にまぎれさせておき、筆順どおりに歩く */
 IT.machi = { name:'筆順どおりに歩くと、地図に「町」の字が残る', en:'Writing a Kanji on Foot', h:580, wide:true, tags:['漢字', '地図', '筆順', '引きのカメラ'],
   desc:'赤い点が、町の道を歩いていきます。近くで見ると、ただの散歩です。地図が引いていくと、歩いた跡が、筆順どおりに書いた大きな「町」の1字だったと分かります。どの道も本物の道の続きなので、赤い線がなければ字は見つかりません。街歩きや地域の催しの案内、道順そのものを題名にしたい画面に。',
-  init:(el) => type(el, 'machi', 11.2, `
+  init:(el) => type(el, 'machi', 11.8, `
     <p class="mx-u-type-sr">地図の上に、赤い線で「町」の字が書かれています。</p>
     <div class="pan"><h3>町を、<br>書く。</h3><p class="d">第12回 まちあるき<br>5月9日（日）9時　駅前に集合</p>
       <ol>${['とうふ屋の角から', '柿の木坂へ', '床屋のうらを抜け', '銭湯の前を東へ', '川ぞいの土手', '朝顔商店街', '公園で、はねる'].map((t, i) => `<li><b>${i + 1}</b>${t}</li>`).join('')}</ol>
@@ -334,24 +334,26 @@ IT.machi = { name:'筆順どおりに歩くと、地図に「町」の字が残�
     /* 近くで見えている時だけ出す、店と道の名前 */
     const TAG = [[150, 300, 'とうふ さいとう'], [150, 420, 'ポストの角'], [150, 610, 'うどん 丸や'], [300, 205, '柿の木坂'], [448, 330, 'かなもの店'], [448, 560, '井戸'], [300, 380, 'とこや'], [155, 535, 'たばこ'], [300, 455, '銭湯 つるの湯'], [230, 795, '土手の道'], [600, 170, '朝顔商店街'], [800, 245, 'パン'], [775, 420, '古本 二階堂'], [775, 610, '第二小学校'], [610, 880, 'けやき公園'], [0, 420, '畑'], [-30, 640, '車庫']].map(([x, y, s]) => [...wp(x, y), s]);
     /* 歩く時間割：1画は長さに比例、画と画の間（バス）は短く */
-    const LEN = ST.map(s => { let d = 0; const a = [0]; for (let i = 1; i < s.length; i++){ d += hypot(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1]); a.push(d); } return a; }), SUM = LEN.reduce((a, b) => a + b[b.length - 1], 0), T0 = .5, HOP = .26, WALK = 7.6, TM = []; { let t = T0; ST.forEach((s, i) => { const d = LEN[i][s.length - 1] / SUM * WALK; TM.push([t, t + d]); t += d + HOP; }); } const TE = TM[6][1];
+    const LEN = ST.map(s => { let d = 0; const a = [0]; for (let i = 1; i < s.length; i++){ d += hypot(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1]); a.push(d); } return a; }), SUM = LEN.reduce((a, b) => a + b[b.length - 1], 0), T0 = .5, HOP = .42, WALK = 7.2, TM = []; { let t = T0; ST.forEach((s, i) => { const d = LEN[i][s.length - 1] / SUM * WALK; TM.push([t, t + d]); t += d + HOP; }); } const TE = TM[6][1];
     const upto = (i, k) => { const s = ST[i], a = LEN[i], d = a[a.length - 1] * k, o = [s[0]]; for (let n = 1; n < s.length; n++){ if (a[n] <= d) o.push(s[n]); else { const q = (d - a[n - 1]) / (a[n] - a[n - 1]); o.push([lerp(s[n - 1][0], s[n][0], q), lerp(s[n - 1][1], s[n][1], q)]); break; } } return o; };
     const where = (T) => { for (let i = 0; i < 7; i++){ if (T < TM[i][1]) { if (T >= TM[i][0] || !i) return [i, clamp((T - TM[i][0]) / (TM[i][1] - TM[i][0])), 0]; return [i - 1, 1, clamp((T - TM[i - 1][1]) / HOP)]; } } return [6, 1, 0]; };
     const K1 = nar ? min(MW / 1010, MH / 850) : min(MW / 1060, MH / 760), K0 = nar ? 1.9 : 2.7, CC = wp(538, 526);
     S.draw = (T) => {
       const [i, k, hop] = where(T), pts = upto(i, k), tip = pts[pts.length - 1], pos = hop && i < 6 ? [lerp(tip[0], ST[i + 1][0][0], ease.inOutSine(hop)), lerp(tip[1], ST[i + 1][0][1], ease.inOutSine(hop))] : tip;
       // カメラ：はじめは歩く人を追い、だんだん引く。引くほど、「町」のまん中へ寄せる
-      const z = pr(T, 1.6, TE - 1.6 + .5, ease.inOutSine), sc = K0 * pow(K1 / K0, z), f = pow(z, 2.2), c = [lerp(pos[0], CC[0], f), lerp(pos[1], CC[1], f)]; S.cam = S.cam && T > .05 && S.camT < T ? [damp(S.cam[0], c[0], 9, min(.1, T - S.camT)), damp(S.cam[1], c[1], 9, min(.1, T - S.camT))] : c; S.camT = T; const [cx, cy] = z >= 1 ? [lerp(S.cam[0], CC[0], pr(T, TE, 1)), lerp(S.cam[1], CC[1], pr(T, TE, 1))] : S.cam;
+      const z = pr(T, 1.6, TE - 1.6 + .5, ease.inOutSine), sc = K0 * pow(K1 / K0, z), f = pow(z, 2.2), c = [lerp(pos[0], CC[0], f), lerp(pos[1], CC[1], f)]; S.cam = S.cam && T > .05 && S.camT < T ? [damp(S.cam[0], c[0], 9, min(.1, T - S.camT)), damp(S.cam[1], c[1], 9, min(.1, T - S.camT))] : c; S.camT = T;
+      { const mx = (MW / 2 - 34) / sc, my = (MH / 2 - 40) / sc; S.cam[0] = clamp(S.cam[0], pos[0] - mx, pos[0] + mx); S.cam[1] = clamp(S.cam[1], pos[1] - my, pos[1] + my); }   // 歩く人（バスの間も）を、いつも画面の中に
+      const [cx, cy] = z >= 1 ? [lerp(S.cam[0], CC[0], pr(T, TE, 1)), lerp(S.cam[1], CC[1], pr(T, TE, 1))] : S.cam;
       const ox = MX0 + MW / 2, oy = MH / 2, X = (p) => ox + (p[0] - cx) * sc, Y = (p) => oy + (p[1] - cy) * sc;
       g.save(); g.beginPath(); g.rect(MX0, 0, MW, MH); g.clip(); g.fillStyle = LAND; g.fillRect(MX0, 0, MW, MH); g.save(); g.translate(ox, oy); g.scale(sc, sc); g.translate(-cx, -cy); g.lineJoin = g.lineCap = 'round';
       g.fillStyle = '#a5c391'; g.fill(parks); g.fillStyle = HOUSE; g.fill(houses);
       g.strokeStyle = '#8dbacb'; g.lineWidth = 58; g.stroke(RV); g.strokeStyle = ROAD; g.lineWidth = 11; g.stroke(RP[2]); g.lineWidth = 16; g.stroke(RP[0]); g.lineWidth = 21; g.stroke(RP[1]);
       g.strokeStyle = '#5d6a62'; g.lineWidth = 7; g.stroke(RAIL); g.strokeStyle = ROAD; g.lineWidth = 4; g.setLineDash([16, 16]); g.lineCap = 'butt'; g.stroke(RAIL); g.setLineDash([]); g.lineCap = 'round'; g.restore();
       // 店と道の名前
-      const la = sm(1.0, 1.45, sc); if (la > .01){ g.globalAlpha = la; g.font = `700 13px ${GO}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineWidth = 4; g.strokeStyle = LAND; g.fillStyle = INK; for (const [x, y, s] of TAG){ const a = X([x, y]), b = Y([x, y]); if (a < MX0 - 120 || a > w || b < 0 || b > MH) continue; g.strokeText(s, a, b); g.fillText(s, a, b); } g.globalAlpha = 1; }
+      const la = sm(1.0, 1.45, sc); if (la > .01){ g.globalAlpha = la; g.font = `700 13px ${GO}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineWidth = 4; g.strokeStyle = LAND; g.fillStyle = INK; for (const [x, y, s] of TAG){ const a = X([x, y]), b = Y([x, y]); const e = clamp(min(a - MX0 - 4, w - 6 - a - g.measureText(s).width, b - 8, MH - 46 - b) / 18); if (e <= 0) continue; g.globalAlpha = la * e; g.strokeText(s, a, b); g.fillText(s, a, b); } g.globalAlpha = 1; }
       // 歩いた道。書き終わると太くなり、字として読める
-      const ink = pr(T, TE + .1, .9, ease.inOutCubic), lw = lerp(nar ? 7 : 9, nar ? 17 : 38, ink), draw = (P2) => { g.beginPath(); P2.forEach((p, n) => n ? g.lineTo(X(p), Y(p)) : g.moveTo(X(p), Y(p))); g.stroke(); }; g.lineJoin = 'round'; g.lineCap = 'round';
-      for (let n = 0; n < i; n++){ g.strokeStyle = RED; g.lineWidth = 1.6; g.setLineDash([2, 6]); g.globalAlpha = .75 * (1 - ink); const a = ST[n][ST[n].length - 1], b = ST[n + 1][0]; g.beginPath(); g.moveTo(X(a), Y(a)); g.lineTo(X(b), Y(b)); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }
+      const ink = pr(T, TE + .1, .9, ease.inOutCubic), lw = lerp(nar ? 7 : 9, nar ? 15 : 28, ink), draw = (P2) => { g.beginPath(); P2.forEach((p, n) => n ? g.lineTo(X(p), Y(p)) : g.moveTo(X(p), Y(p))); g.stroke(); }; g.lineJoin = 'round'; g.lineCap = 'round';
+      for (let n = 0; n < i + (hop > 0 && i < 6 ? 1 : 0); n++){ g.strokeStyle = RED; g.lineWidth = 1.6; g.setLineDash([2, 6]); g.globalAlpha = .75 * (1 - ink); const a = ST[n][ST[n].length - 1], b = n === i ? pos : ST[n + 1][0]; g.beginPath(); g.moveTo(X(a), Y(a)); g.lineTo(X(b), Y(b)); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }
       for (const [c1, d] of [[ROAD, 5 * (1 - ink)], [RED, 0]]){ if (c1 === ROAD && ink >= 1) continue; g.strokeStyle = c1; g.lineWidth = lw + d; for (let n = 0; n < i; n++) draw(ST[n]); if (T > T0) draw(pts); }
       if (ink < 1){ g.globalAlpha = 1 - ink; g.fillStyle = ROAD; g.beginPath(); g.arc(X(pos), Y(pos), 13, 0, TAU); g.fill(); g.fillStyle = RED; g.beginPath(); g.arc(X(pos), Y(pos), 9, 0, TAU); g.fill(); g.globalAlpha = 1; }
       // 画の番号と、ものさし
@@ -361,17 +363,17 @@ IT.machi = { name:'筆順どおりに歩くと、地図に「町」の字が残�
     };
     S.reset = () => { S.cam = null; };
   }),
-  recipe:[['画面', '左の31%が案内（題42px、集合、7つの道順、歩いた長さ）。右の69%が地図。スマホは上が地図、下250pxが案内'], ['町', '道は縦17本・横18本を、ゆるく曲げて引く。「町」の画になる道は、画の先も町のはしまで続ける。家はすき間を残してびっしり、川と線路が1本ずつ、公園が6つ'], ['色', '土地 #d7dcc8、家 #bfc7ae、道 #fcfbf5、字と線路 #22302b。歩いた線だけ赤 #e0342a。川と公園は、くすんだ青と緑'], ['歩く', '0.5〜9.7秒で7画。1画の時間は、長さに比例させる。画から次の画への移動は0.26秒で、細い点線（バス）'], ['引き', 'はじめは道1本が大きく見える近さ。1.6〜10.2秒で、約4分の1まで引く。はじめは歩く人をまん中に置き、引くほど「町」のまん中へ寄せる'], ['仕上げ', '9.8〜10.7秒で、赤い線を9pxから38pxへ太くして、筆順の数字1〜7を出す'], ['長さ', '線の長さを足した値を、そのまま出す（全部で3.6km）']],
-  reduce:'7画を歩き終わり、「町」の字が読める、11.2秒の1枚で止めます。',
+  recipe:[['画面', '左の31%が案内（題42px、集合、7つの道順、歩いた長さ）。右の69%が地図。スマホは上が地図、下250pxが案内'], ['町', '道は縦17本・横18本を、ゆるく曲げて引く。「町」の画になる道は、画の先も町のはしまで続ける。家はすき間を残してびっしり、川と線路が1本ずつ、公園が6つ'], ['色', '土地 #d7dcc8、家 #bfc7ae、道 #fcfbf5、字と線路 #22302b。歩いた線だけ赤 #e0342a。川と公園は、くすんだ青と緑'], ['歩く', '0.5〜10.2秒で7画。1画の時間は、長さに比例させる。画から次の画への移動は0.42秒で、細い点線（バス）'], ['引き', 'はじめは道1本が大きく見える近さ。1.6〜10.7秒で、約4分の1まで引く。はじめは歩く人をまん中に置き、引くほど「町」のまん中へ寄せる。歩く人は、バスの間も画面の外へ出さない'], ['仕上げ', '10.3〜11.2秒で、赤い線を9pxから28pxへ太くして、筆順の数字1〜7を出す'], ['長さ', '線の長さを足した値を、そのまま出す（全部で3.6km）']],
+  reduce:'7画を歩き終わり、「町」の字が読める、11.8秒の1枚で止めます。',
   prompt:`街歩きの会の案内画面を作ってください。地図の上を歩いた赤い線が、筆順どおりに進んで、最後に大きな「町」の1字になります。地図は Canvas で、自分で作った架空の町を描きます。
 ・主役：赤い線で書く「町」。はじめは近くだけを見せて、字を書いているとは分からないようにする。
 ・組み方：左の31%が案内のわく、右の69%が地図。わくには、42pxの題「町を、書く。」、集合の日時、番号つきの道順を7行、「歩いた長さ」。歩き始めた画の行だけ、濃く太い字に変える。
 ・町：道は縦横に17本ほどずつ。まっすぐにせず、ゆるく曲げる。家は小さな四角と L 字。川、線路、公園も入れる。
 ・いちばん大事：「町」の画が通る道を、画の先でも町のはしまで続ける。道の太さも色も、ほかの大通りと同じにする。赤い線がない時に、字の形が見えてはいけない。
 ・筆順：「田」は、左の縦 → 上の横から右の縦へ折れる → 中の縦 → 中の横 → 下の横。「丁」は、横 → 縦から左上へはねる。全部で7画。
-・歩く：0.5〜9.7秒。先頭に赤い丸。1画の時間は長さに比例。画と画の間は0.26秒で、細い点線（バスに乗った所）。
-・カメラ：1.6〜10.2秒で、約4分の1まで休まずゆっくり引く。はじめは歩く人を追い、引くにつれて字のまん中へ寄せる。店の名前は、近い時だけ見せる。右下のものさし（20m〜）も、引きに合わせて変える。
-・仕上げ：歩き終わったら0.9秒で線を太くし、1〜7の筆順の数字を白で置く。
+・歩く：0.5〜10.2秒。先頭に赤い丸。1画の時間は長さに比例。画と画の間は0.42秒で、細い点線（バスに乗った所）。
+・カメラ：1.6〜10.7秒で、約4分の1まで休まずゆっくり引く。はじめは歩く人を追い、引くにつれて字のまん中へ寄せる。歩く点は、いつも画面のはしから30px以上内側に置く。店の名前は、近い時だけ見せ、はしで切れそうな名前は消す。右下のものさし（20m〜）も、引きに合わせて変える。
+・仕上げ：歩き終わったら0.9秒で線を28pxまで太くし、1〜7の筆順の数字を白で置く。
 ・長さ：線の長さから計算した km を出す。見た目だけの数字にしない。
 ・色：土地 #d7dcc8、家 #bfc7ae、道 #fcfbf5、文字 #22302b。赤 #e0342a は、歩いた線と、進んだ番号だけ。
 ・スマホ：上に地図、下に案内。はじめの近さは弱めにする。
