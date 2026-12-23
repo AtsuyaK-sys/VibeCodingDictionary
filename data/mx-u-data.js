@@ -455,20 +455,24 @@ IT.photo = { name:'島の小学校の卒業写真：48人が、ひとりにな�
   init:(el) => data(el, 'photo', 9, `
     <h3>島の小学校、<span class="nb">卒業写真。</span></h3>
     <p class="ls" aria-hidden="true"><span class="nb">1964年は、48人。</span><span class="nb">2024年は、ひとり。</span></p>
-    <div class="tr" aria-hidden="true">${[48, 31, 19, 11, 6, 3, 1].map(n => `<b>${n}</b>`).join('')}</div>
+    <div class="tr" aria-hidden="true">${[48, 31, 19, 11, 6, 3, 1].map((n, i) => `<p><small>${1964 + i * 10}年</small> <b>${n}</b>人</p>`).join('')}</div>
     <p class="${P}-sr">架空の島の小学校の卒業生は、1964年の48人から、31人、19人、11人、6人、3人とへり、2024年はひとりになりました。</p>
     <p class="n" aria-hidden="true"><b>48</b>人</p>
     <div class="sl"><label for="ID">写した年</label><input type="range" id="ID" min="0" max="6" step="1" value="0"><output for="ID">1964年</output></div>
     <p class="ft"><span class="nb">写真の中の子どもの数が、</span><span class="nb">その年の人数。</span><span class="nb">架空の島です。</span></p>`.replaceAll('ID', 'mx-u-data-ph' + (photoId++)), (S) => {
     const { g, w, h, nar, dpr, $, $$ } = S, Y = [[1964, 48], [1974, 31], [1984, 19], [1994, 11], [2004, 6], [2014, 3], [2024, 1]];
     const ROW = nar ? [[8, 8, 8, 8, 8, 8], [7, 8, 8, 8], [6, 6, 7], [5, 6], [6], [3], [1]] : [[12, 12, 12, 12], [10, 11, 10], [9, 10], [5, 6], [6], [3], [1]];   // 前の列から
-    const B = nar ? 7 : 11, PW = nar ? w - 28 : w - 118, PH = nar ? 372 : 398, px = nar ? 14 : 42, py = nar ? 14 : 24, FS = nar ? .58 : .68, FX = PW * (1 - FS) / 6, FY = (PH * (1 - FS) - (nar ? 22 : 24)) / 6, W = PW - B * 2, H = PH - B * 2, z = nar ? .56 : 1, dx = W / (nar ? 8.6 : 13), dy = nar ? 29 : 44, gy = H - (nar ? 26 : 34), D = min(dpr, 1.6);
+    const B = nar ? 7 : 11, PW = nar ? w - 28 : w - 118, PH = nar ? 372 : 398, px = nar ? 14 : 42, py = nar ? 14 : 24, FS = .33, W = PW - B * 2, H = PH - B * 2, z = nar ? .56 : 1, dx = W / (nar ? 8.6 : 13), dy = nar ? 29 : 44, gy = H - (nar ? 26 : 34), PWb = PW, PHb = PH, Bb = B, zb = z, dxb = dx, dyb = dy, gyb = gy, ROWb = ROW, Db = min(dpr, 1.6);
+    /* 終わりの並べ方。広い画面は3列の格子（写真の空と下のはしを切って、縮める）。スマホは、写真を「子どもが立っている所」だけに切って縦に積む。どちらも、7枚の子どもの大きさは同じ */
+    const CUT = [[12, 12, 12, 12], [10, 11, 10], [9, 10], [11], [6], [3], [1]], cz = .23, cw = w - 28 - 44, cdy = 14, ch = (k) => 42 + (CUT[k].length - 1) * cdy, cy = (k) => 12 + sum(CUT.slice(0, k).map((_, i) => ch(i) + 2));
+    const cell = (k) => nar ? [14, cy(k), cw, ch(k)] : [px + (k % 3) * (PW - W * FS - 6) / 2, 14 + floor(k / 3) * 137, W * FS + 6, (H - 52) * FS + 6], face = {}; let FQ;
     S.chk = { 人数:Y.map(y => y[1]), 描いた数:ROW.map(sum) };
     const SAT = [0, .06, .42, .6, .78, .92, 1], SEP = [1, .8, .34, .18, .06, 0, 0];
     /* 1枚の写真。古いほど、色がなくて茶色い */
-    const make = (k) => sheet(PW, PH, D, (c) => {
+    const make = (k, cut) => { const PW = cut ? cw : PWb, PH = cut ? ch(k) : PHb, B = cut ? 2 : Bb, W = PW - B * 2, H = PH - B * 2, z = cut ? cz : zb, dx = cut ? W / 12.3 : dxb, dy = cut ? cdy : dyb, gy = cut ? H - 5 : gyb, ROW = cut ? CUT : ROWb, D = cut ? min(dpr, 3) : Db; FQ = face[k + (cut ? 'c' : '')] = []; return sheet(PW, PH, D, (c) => {
       const T = (x) => { const v = [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), l = v[0] * .3 + v[1] * .59 + v[2] * .11, se = [l * 1.02 + 16, l * .93 + 11, l * .78 + 5], s = SAT[k], p = SEP[k]; return `rgb(${v.map((q, i) => round(clamp(lerp(lerp(l, q, s), lerp(se[i], q, s * .5), p), 0, 255))).join(',')})`; }, F = (x) => { c.fillStyle = T(x); }, r = rng(40 + k);
       c.fillStyle = k < 3 ? '#f3ead6' : '#fbfaf6'; c.fillRect(0, 0, PW, PH); c.save(); c.beginPath(); c.rect(B, B, W, H); c.clip(); c.translate(B, B);
+      if (!cut){
       /* 空・海・山 */
       const q = c.createLinearGradient(0, 0, 0, H * .5); q.addColorStop(0, T('#9cc7dc')); q.addColorStop(1, T('#dcebea')); c.fillStyle = q; c.fillRect(0, 0, W, H); F('#5f93a6'); c.fillRect(0, H * .43, W, H * .57); F('#7d9b78'); c.beginPath(); c.moveTo(W * .74, H * .5); c.quadraticCurveTo(W * .84, H * .2, W * .93, H * .27); c.quadraticCurveTo(W * 1.02, H * .3, W * 1.1, H * .5); c.fill();
       /* 木の校舎 */
@@ -478,10 +482,12 @@ IT.photo = { name:'島の小学校の卒業写真：48人が、ひとりにな�
       /* 桜 */
       if (nar){ c.strokeStyle = T('#5b463c'); c.lineWidth = 3; c.beginPath(); c.moveTo(W * 1.02, H * .05); c.quadraticCurveTo(W * .86, H * .05, W * .72, H * .11); c.stroke(); for (let i = 0; i < 34; i++){ F(['#f0b9c3', '#f6d0d6', '#e8a5b3'][i % 3]); const a = r() * TAU, d = sqrt(r()); c.beginPath(); c.arc(W * .9 + cos(a) * d * W * .2, H * .075 + sin(a) * d * H * .06, 5 + r() * 7, 0, TAU); c.fill(); } }
       if (!nar){ F('#5b463c'); c.beginPath(); c.moveTo(W * .885, gy); c.quadraticCurveTo(W * .895, H * .5, W * .87, H * .32); c.lineTo(W * .892, H * .32); c.quadraticCurveTo(W * .915, H * .5, W * .912, gy); c.fill(); for (let i = 0; i < 60; i++){ F(['#f0b9c3', '#f6d0d6', '#e8a5b3'][i % 3]); const a = r() * TAU, d = sqrt(r()); c.beginPath(); c.arc(W * .885 + cos(a) * d * W * .105, H * .25 + sin(a) * d * H * .19, 9 + r() * 15, 0, TAU); c.fill(); } }
-      F('#cdb992'); c.fillRect(0, gy - 8, W, H); c.fillStyle = 'rgba(80,55,30,.10)'; for (let i = 0; i < 70; i++) c.fillRect(r() * W, gy + r() * (H - gy), 20 + r() * 50, 1.5);
-      /* 段の台。人が減っても、台はそのまま */
-      const tiers = ROW[0].length - 1, tw = dx * (ROW[0][0] + .5); for (let i = tiers; i >= 1; i--){ const y = gy - 12 * z - i * dy; F('#a98a64'); c.fillRect(W / 2 - tw / 2, y, tw, dy + 2); F('#d3b58b'); c.fillRect(W / 2 - tw / 2, y, tw, 6 * z); c.fillStyle = 'rgba(50,30,15,.18)'; c.fillRect(W / 2 - tw / 2, y + 6 * z, tw, 3 * z); }
-      const kid = (x, y) => { const s = z * (.9 + r() * .2), lean = (r() - .5) * .07, nap = k < 5 && r() < .09, girl = r() < .5, old = k < 3; c.save(); c.translate(x, y); c.rotate(lean); c.scale(s, s); const skin = T(['#f0c8a4', '#e8b890', '#f4d2b2'][floor(r() * 3)]), hair = T(k > 4 && r() < .4 ? '#4a332a' : '#26201f'), top = T(k === 6 ? '#e2452c' : old ? (girl ? '#2c3a5a' : '#2a2b33') : ['#c8502f', '#2f6f9f', '#dfa436', '#5b8a5c', '#8b5573', '#e6dfd0', '#3c4a66'][floor(r() * 7)]), bot = T(old ? '#2a2b33' : ['#3a4256', '#6a5a4c', '#2f2f38'][floor(r() * 3)]);
+      }
+      if (!cut){ F('#cdb992'); c.fillRect(0, gy - 8, W, H); } c.fillStyle = 'rgba(80,55,30,.10)'; for (let i = 0; i < 70; i++) c.fillRect(r() * W, gy + r() * (H - gy), 20 + r() * 50, 1.5);
+      /* ひな段。上の面は明るく、前の面は暗い板。上の段ほど、はばがせまい。人が減っても、段はそのまま */
+      if (cut){ F('#b99a78'); c.fillRect(0, 0, W, H); c.strokeStyle = 'rgba(60,40,25,.2)'; c.lineWidth = 1; for (let y = 4; y < H; y += 6){ c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); } F('#cdb992'); c.fillRect(0, gy - 7, W, 20); }
+      const tiers = (cut ? ROW[k] : ROW[0]).length - 1; for (let i = tiers; i >= 1; i--){ const y = gy - 12 * z - i * dy, tw = min(W, dx * (ROW[0][0] + .15) + (tiers - i) * 18 * z), x = W / 2 - tw / 2, tp = dy * .36, e = y + tp * .62; F('#e3cba0'); c.fillRect(x, y - tp * .38, tw, tp); F('#7d5c3b'); c.fillRect(x, e, tw, dy - tp * .6); c.fillStyle = 'rgba(25,12,4,.34)'; c.fillRect(x, e, tw, dy * .12); c.fillStyle = 'rgba(25,12,4,.3)'; for (let q = 1; q < 12; q++) c.fillRect(x + tw * q / 12, e, max(.5, 1.6 * z), dy - tp * .6); F('#f3e2bf'); c.fillRect(x, e - 2.2 * z, tw, 2.2 * z); }
+      let kn = 0; const kid = (x, y) => { const r = rng(900 + k * 60 + kn++), s = z * (cut ? .94 + r() * .12 : .9 + r() * .2), lean = (r() - .5) * .07, nap = k < 5 && r() < .09, girl = r() < .5, old = k < 3; FQ.push([x + sin(lean) * 113 * s + B, y - cos(lean) * 113 * s + B, 16 * s]); c.save(); c.translate(x, y); c.rotate(lean); c.scale(s, s); const skin = T(['#f0c8a4', '#e8b890', '#f4d2b2'][floor(r() * 3)]), hair = T(k > 4 && r() < .4 ? '#4a332a' : '#26201f'), top = T(k === 6 ? '#e2452c' : old ? (girl ? '#2c3a5a' : '#2a2b33') : ['#c8502f', '#2f6f9f', '#dfa436', '#5b8a5c', '#8b5573', '#e6dfd0', '#3c4a66'][floor(r() * 7)]), bot = T(old ? '#2a2b33' : ['#3a4256', '#6a5a4c', '#2f2f38'][floor(r() * 3)]);
         c.fillStyle = 'rgba(40,20,10,.22)'; c.beginPath(); c.ellipse(5, 1, 25, 5, 0, 0, TAU); c.fill();
         c.fillStyle = girl ? skin : bot; c.fillRect(-12, -42, 10, 40); c.fillRect(2, -42, 10, 40); c.fillStyle = T('#f4f0e6'); c.fillRect(-12, -14, 10, 10); c.fillRect(2, -14, 10, 10); c.fillStyle = T('#2e2623'); c.beginPath(); c.roundRect(-15, -6, 13, 7, 3); c.roundRect(2, -6, 13, 7, 3); c.fill();
         if (girl){ c.fillStyle = bot; c.beginPath(); c.moveTo(-15, -62); c.lineTo(15, -62); c.lineTo(21, -30); c.lineTo(-21, -30); c.fill(); } else { c.fillStyle = bot; c.fillRect(-14, -60, 28, 22); }
@@ -493,44 +499,47 @@ IT.photo = { name:'島の小学校の卒業写真：48人が、ひとりにな�
         c.fillStyle = c.strokeStyle = T('#2b201d'); if (nap){ c.lineWidth = 1.4; for (const e of [-5.6, 5.6]){ c.beginPath(); c.arc(e, -116, 2.4, .3, PI - .3); c.stroke(); } } else { c.beginPath(); c.arc(-5.6, -115, 1.7, 0, TAU); c.arc(5.6, -115, 1.7, 0, TAU); c.fill(); } c.strokeStyle = T('#8a4a38'); c.lineWidth = 1.5; c.beginPath(); c.arc(0, -111.5, 4, .25, PI - .25); c.stroke();
         if (k === 6){ c.fillStyle = '#4f8a55'; c.fillRect(9.4, -80, 2, 10); c.fillStyle = '#f6c62f'; for (let i = 0; i < 6; i++){ c.beginPath(); c.arc(10.4 + cos(i * TAU / 6) * 3.6, -82 + sin(i * TAU / 6) * 3.6, 2.7, 0, TAU); c.fill(); } c.fillStyle = '#fffaf0'; c.beginPath(); c.arc(10.4, -82, 2.2, 0, TAU); c.fill(); c.fillStyle = '#2e2825'; c.save(); c.translate(-22, -50); c.rotate(-.12); c.fillRect(-4, -32, 8, 42); c.fillStyle = '#d9b45a'; c.fillRect(-4, -20, 8, 3); c.restore(); }   // 胸の花と、卒業証書の筒
         c.restore(); };
-      const R = ROW[k]; for (let j = R.length - 1; j >= 0; j--) for (let i = 0; i < R[j]; i++) kid(W / 2 + (i - (R[j] - 1) / 2) * dx + (r() - .5) * 5 * z, gy - (j ? 12 * z + j * dy - 4 * z : -9 * z));
+      const R = ROW[k]; for (let j = R.length - 1; j >= 0; j--) for (let i = 0; i < R[j]; i++) kid(W / 2 + (i - (R[j] - 1) / 2) * dx + (R.length > 1 ? (j % 2 ? 1 : -1) * dx * (nar ? .1 : .15) : 0) + (r() - .5) * 4 * z, gy - (j ? 12 * z + j * dy - 4 * z : -9 * z));
       /* 古い写真ほど、四すみが暗い */
-      const v = c.createRadialGradient(W / 2, H * .5, H * .5, W / 2, H * .5, W * .62); v.addColorStop(0, 'rgba(50,25,8,0)'); v.addColorStop(1, `rgba(50,25,8,${[.42, .34, .24, .16, .1, .06, .03][k]})`); c.fillStyle = v; c.fillRect(0, 0, W, H); c.restore(); });
-    const pic = [], get = (k) => pic[k] || (pic[k] = make(k)), rot = [-.012, .010, -.007, .013, -.010, .007, 0], AT = [-9, 1.4, 2.4, 3.4, 4.4, 5.4, 6.5];
-    const num = $('.n b'), sl = $('input'), out = $('output'), h3 = $('h3'), ls = $('.ls'), tr = $$('.tr b'); let cur = 0, at = -9, hand = false, down = -1;
+      const v = c.createRadialGradient(W / 2, H * .5, H * .5, W / 2, H * .5, W * .62); v.addColorStop(0, 'rgba(50,25,8,0)'); v.addColorStop(1, `rgba(50,25,8,${[.42, .34, .24, .16, .1, .06, .03][k]})`); c.fillStyle = v; if (!cut) c.fillRect(0, 0, W, H); c.restore(); }); };
+    const pic = [], get = (k) => pic[k] || (pic[k] = make(k)), cuts = [], getC = (k) => cuts[k] || (cuts[k] = make(k, true)), rot = [-.012, .010, -.007, .013, -.010, .007, 0], AT = [-9, 1.4, 2.4, 3.4, 4.4, 5.4, 6.5];
+    const num = $('.n b'), sl = $('input'), out = $('output'), h3 = $('h3'), ls = $('.ls'), tr = $$('.tr p'); let cur = 0, at = -9, hand = false, down = -1;
     const go = (k) => { if (k === cur) return; at = k > cur ? S.T : -9; cur = k; sl.value = k; label(); }, label = () => { say(out, Y[cur][0] + '年'); sl.setAttribute('aria-valuetext', `${Y[cur][0]}年、${Y[cur][1]}人`); say(num, String(Y[cur][1])); }; label();
     sl.oninput = () => { if (S.T < S.end) S.T = S.end; hand = true; go(+sl.value); S.redraw(); }; S.reset = () => { hand = false; cur = 0; at = -9; sl.value = 0; label(); };
     S.tick = (dt, t) => { if (hand) return; let k = 0; for (let i = 1; i < 7; i++) if (t >= AT[i]) k = i; if (k > cur) go(k); };
     const cloth = sheet(w, h, dpr, (c) => { c.fillStyle = '#5e352b'; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(255,220,190,.045)'; for (let x = 0; x < w; x += 4) c.fillRect(x, 0, 1.4, h); c.fillStyle = 'rgba(20,5,0,.07)'; for (let y = 0; y < h; y += 4) c.fillRect(0, y, w, 1.4); });
-    /* f：0＝重ねた山、1＝左上から右下へずらして広げた形。広げると、前の年の左はしの子どもたちが残って見える */
-    tr.forEach((e, i) => { e.style.left = px + i * FX + FX / 2 + 'px'; e.style.top = py + i * FY + PH * FS + (nar ? 3 : 5) + 'px'; });
-    const lay = (k, u, f) => { const p = get(k), e = ease.outCubic(u), z2 = lerp(1, FS, f); g.save(); g.translate(lerp(px + PW / 2, px + k * FX + PW * FS / 2, f) + (1 - e) * w * -.05, lerp(py + PH / 2, py + k * FY + PH * FS / 2, f) - (1 - e) * h * .5); g.rotate(rot[k] * (1 - f) + (1 - e) * .16); g.scale(z2 * (1 + (1 - e) * .1), z2 * (1 + (1 - e) * .1)); g.globalAlpha = min(1, u * 20); g.fillStyle = 'rgba(25,6,0,.34)'; const o = 4 + (1 - e) * 26; g.fillRect(-PW / 2 - f * 5, -PH / 2 + o, PW + o * .6, PH); g.drawImage(p, -PW / 2, -PH / 2, PW, PH); g.restore(); };
+    /* f：0＝重ねた山、1＝全部を並べた形。7枚とも、全員が見える */
+    tr.forEach((e, i) => { const [x, y, a, b] = cell(i); e.style.left = nar ? x + a + 5 + 'px' : x + 'px'; e.style.top = nar ? y + b / 2 - 16 + 'px' : y + b + 1 + 'px'; });
+    const shade = (x, y, a, b, o) => { g.fillStyle = 'rgba(25,6,0,.34)'; g.fillRect(x, y + o, a + o * .6, b); };
+    const lay = (k, u, f) => { const p = get(k), e = ease.outCubic(u), q = nar ? 0 : ease.inOutCubic(clamp(f * 1.3 - k * .05)), [x, y, a, b] = cell(k), z2 = lerp(1, FS, q), bd = lerp(B, 3 / FS, q), hh = H - 52 * q, A = W + bd * 2, C = hh + bd * 2, dp = p.width / PW; g.save(); g.globalAlpha = nar ? clamp(1 - f * 2.6) : min(1, u * 20); g.translate(lerp(px + PW / 2, x + a / 2, q) + (1 - e) * w * -.05, lerp(py + PH / 2, y + b / 2, q) - (1 - e) * h * .5); g.rotate(rot[k] * (1 - q) + (1 - e) * .16); g.scale(z2 * (1 + (1 - e) * .1), z2 * (1 + (1 - e) * .1)); shade(-A / 2, -C / 2, A, C, (4 + (1 - e) * 26) / z2); g.fillStyle = k < 3 ? '#f3ead6' : '#fbfaf6'; g.fillRect(-A / 2, -C / 2, A, C); g.drawImage(p, B * dp, (B + 44 * q) * dp, W * dp, hh * dp, -W / 2, -hh / 2, W, hh); g.restore(); };
+    const strip = (k, f) => { const u = ease.outCubic(clamp(f * 2 - .6 - k * .06)); if (u <= 0) return; const [x, y, a, b] = cell(k); g.save(); g.globalAlpha = u; g.translate(0, (1 - u) * 40); shade(x, y, a, b, 2); g.drawImage(getC(k), x, y, a, b); g.restore(); };
+    S.faces = (k) => { const [x, y] = cell(k); nar ? getC(k) : get(k); return face[k + (nar ? 'c' : '')].map(([u, v, r]) => nar ? [x + u, y + v, r] : [x + 3 + (u - B) * FS, y + 3 + (v - B - 44) * FS, r * FS]); };   // 点検用：終わりの1枚での、顔の場所
     S.draw = (t) => {
-      const u = S.rm && !(at > .1 && S.T < S.end) ? 1 : clamp((t - at) / .5), f = hand || (S.rm && t >= S.end) ? 1 : pr(t, 7.4, .8, ease.inOutCubic); g.drawImage(cloth, 0, 0, w, h);
-      for (let k = f > 0 ? 0 : max(0, cur - 2); k < cur; k++) lay(k, 1, f); lay(cur, u, f);
-      if (cur < 6 && t < 7 && u >= 1 && t > .2) get(cur + 1);   // 次の写真は、止まっている間に焼いておく
-      tr.forEach((e, i) => show(e, i <= cur ? sm(.7, 1, f) : 0)); show(ls, cur !== 6 ? 0 : S.rm && t >= S.end ? 1 : hand ? pr(t, at + .4, .3) : pr(t, 8.2, .4)); };
+      const u = S.rm && !(at > .1 && S.T < S.end) ? 1 : clamp((t - at) / .5), f = hand || (S.rm && t >= S.end) ? 1 : clamp(t - 7.4); g.drawImage(cloth, 0, 0, w, h);
+      if (!nar || f < .6){ for (let k = f > 0 && !nar ? 0 : max(0, cur - 2); k < cur; k++) lay(k, 1, f); lay(cur, f ? 1 : u, f); } if (nar && f) for (let k = 0; k <= cur; k++) strip(k, f);
+      if (cur < 6 && t < 7 && u >= 1 && t > .2) get(cur + 1); if (nar && t < 7.4 && u >= 1 && t > .4) getC(cur);   // 次の写真は、止まっている間に焼いておく
+      tr.forEach((e, i) => show(e, i <= cur ? sm(.75, 1, f) : 0)); show(ls, cur !== 6 ? 0 : S.rm && t >= S.end ? 1 : hand ? pr(t, at + .4, .3) : pr(t, 8.3, .4)); };
   }) };
 
 Object.assign(IT.photo, {
-  desc:'ある島の小学校の卒業写真が、10年おきに1枚ずつ重なっていきます。1964年は48人がぎっしり並び、31人、19人、11人と減って、2024年はひとりだけです。最後に7枚の写真が左上から右下へ広がり、前の年の子どもたちが少しずつ見えたまま、下に「48・31・19・11・6・3・1」と人数が残ります。人数をグラフにせず、写真の中の子どもの数でそのまま見せます。後ろの段の台と、子どもの大きさは最後まで変えないので、空いた場所の広さが目に残ります。写真の色も、茶色い白黒から今の色へ少しずつ変わります。つまみを動かすと、好きな年にもどれます。地域の記録・ドキュメンタリー・寄付や移住の案内など、「へった」ことを静かに伝えたいサイトや映像に向きます。',
-  recipe:[['数（架空）', '1964年から10年おきに 48・31・19・11・6・3・1人。絵の子どもの数も同じ'], ['変えない物', '段の台、校舎、子どもの大きさ（1人ずつの差は前後10%まで。体のかたむきと、目をつぶった子を少しまぜる）'], ['写真が落ちる動き', '上から0.5秒。少し大きく、ななめから、かたむき1度以内に落ち着く'], ['間', '1.4秒から1秒おき。最後の1枚だけ1.1秒あける'], ['広がる終わり', '7.4秒から0.8秒。写真を68%の大きさにして、横44px・下17pxずつずらす（1000pxの画面）。8.2秒に「1964年は、48人。2024年は、ひとり。」'], ['写真の色', '茶色の白黒 → 色のうすい写真 → 今の色。四すみの暗さも年ごとに弱く'], ['文字の比', '人数102px、最後の文25px、題23px（縦書き）、説明13px'], ['色', '布の地 #5e352b、文字 #fbf3e4、つまみと胸の花 #f6c62f、最後の服 #e2452c']],
-  reduce:'7枚が広がり、ひとりの写真と7つの人数が出た1枚で止めます。つまみを動かすと、写真が落ちる動きなしで、すぐにかわります。',
+  desc:'ある島の小学校の卒業写真が、10年おきに1枚ずつ重なっていきます。1964年は48人がぎっしり並び、31人、19人、11人と減って、2024年はひとりだけです。最後に、重なった7枚が小さくなってならび、7枚の子どもが全員見える1枚で終わります。それぞれに「1964年 48人」のように年と人数が付きます。人数をグラフにせず、写真の中の子どもの数でそのまま見せます。ひな段の大きさと、子どもの大きさは変えないので、だれも立っていない段の広さが目に残ります。スマホの終わりでは、写真を子どもの立っている所だけに細長く切って、縦に7枚積みます。人が多い年ほど、帯が太くなります。写真の色も、茶色い白黒から今の色へ少しずつ変わります。つまみを動かすと、好きな年にもどれます。地域の記録・ドキュメンタリー・寄付や移住の案内など、「へった」ことを静かに伝えたいサイトや映像に向きます。',
+  recipe:[['数（架空）', '1964年から10年おきに 48・31・19・11・6・3・1人。絵の子どもの数も同じ'], ['変えない物', 'ひな段、校舎、子どもの大きさ（1人ずつの差は前後10%まで。体のかたむきと、目をつぶった子を少しまぜる）'], ['写真が落ちる動き', '上から0.5秒。少し大きく、ななめから、かたむき1度以内に落ち着く'], ['間', '1.4秒から1秒おき。最後の1枚だけ1.1秒あける'], ['ならぶ終わり', '7.4秒から1秒。写真を33%に縮め、3列×3段にならべる（1000pxの画面）。どの写真も同じ縮め方なので、子どもの大きさは7枚で同じ。8.3秒に、空いた2ます分へ「1964年は、48人。2024年は、ひとり。」'], ['ひな段', '上の面は明るい木 #e3cba0、前の面は暗い板 #7d5c3b。上の段ほど、はばをせまくする'], ['写真の色', '茶色の白黒 → 色のうすい写真 → 今の色。四すみの暗さも年ごとに弱く'], ['文字の比', '人数102px、最後の文38px、題23px（縦書き）、ならべた写真の人数20px、説明13px'], ['色', '布の地 #5e352b、文字 #fbf3e4、つまみと胸の花 #f6c62f、最後の服 #e2452c']],
+  reduce:'7枚がならび、全員と7つの人数が見える1枚で止めます。つまみを動かすと、写真が落ちる動きなしで、すぐにかわります。',
   prompt:`島の小学校の卒業生が減っていくことを、グラフを使わず、卒業写真で伝える画面を作ってください。題は「島の小学校、卒業写真。」です。
 
 ・数（架空）：1964年48人、1974年31人、1984年19人、1994年11人、2004年6人、2014年3人、2024年1人。写真の中の子どもの絵を、必ずこの数だけ描く。画面に「架空の島です」と書く。
 ・画面：こげ茶の布 #5e352b の上に、白いふちの横長の写真を大きく1枚。右に題を縦書きの明朝23px。左下に「48人」を102pxで、右下に年を選ぶつまみを置く。
-・写真の中：木の校舎、丸い時計、桜、海。手前に4段の木の台。前の列から順に子どもを並べる。
-・人が減っても、台・校舎・子どもの大きさは変えない。空いた段をそのまま見せる。
+・写真の中：木の校舎、丸い時計、桜、海。手前に木のひな段。上の面を明るく、前の面を暗くぬり、上の段ほどはばをせまくして、へいではなく段だと分かるようにする。前の列から順に子どもを並べ、後ろの列の顔が前の子にかくれないよう、列ごとに少し横へずらす。
+・人が減っても、ひな段・校舎・子どもの大きさは変えない。空いた段をそのまま見せる。
 ・写真の古さ：1964年は茶色い白黒で、四すみが暗い。年が進むほど色がつき、2024年は今の色。古い年は制服、新しい年は色のちがう服。
 ・動きの順番：
  1) 1964年の写真から始める。
  2) 1.4秒から1秒おきに、次の年の写真が上から落ちて重なる（0.5秒で、すっと止まる）。人数と年も同時にかえる。
  3) 最後の2024年だけ少し長く待ってから落とす。胸に黄色い花を付けた子がひとり。
- 4) 7.4秒から、重なった7枚を少し小さくし、左上（1964年）から右下（2024年）へ階段のようにずらして広げる。前の年の写真の左はしと、そこに並ぶ子どもを残して見せ、それぞれの下に 48・31・19・11・6・3・1 と人数を書く。「1964年は、48人。2024年は、ひとり。」と出して止まる。最後の1枚だけを見ても、減ったことが分かるようにする。
-・つまみは本物の input type="range"。7つの年で止まり、「1984年、19人」と読み上げる。選んだ年までの写真と人数を、広げたまま見せる。
-・スマホ：写真は縦長にして6段の台にする。題・人数・つまみは写真の下に、上から順に置く。
-・動きを減らす設定では、7枚を広げた形を出し、つまみでは落ちる動きなしで切りかえる。
+ 4) 7.4秒から、重なった7枚を全部同じ割合で縮めながら、3列×3段の格子にならべる。1枚も重ねず、全員の顔が見えるようにする。写真の下に「1964年 48人」「1974年 31人」と年と人数を書く。空いた2ます分に「1964年は、48人。2024年は、ひとり。」と大きく出して止まる。最後の1枚だけを見ても、減ったことが分かるようにする。
+・つまみは本物の input type="range"。7つの年で止まり、「1984年、19人」と読み上げる。選んだ年までの写真と人数を、ならべたまま見せる。
+・スマホ：写真は縦長にして、ひな段を5段にする。題・人数・つまみは写真の下に、上から順に置く。終わりは、写真を「子どもが立っている所」だけに切り、1列12人までで並べ直して、縦に7枚積む。子どもの大きさは7枚で同じにし、右に年と人数を書く。
+・動きを減らす設定では、7枚をならべた形を出し、つまみでは落ちる動きなしで切りかえる。
 ・入れない物：折れ線グラフ、減った割合の％、泣いている顔、暗い音楽。`,
   code:`const years = [[1964, 48], [1974, 31], [1984, 19], [1994, 11], [2004, 6], [2014, 3], [2024, 1]];
 const rows  = [[12,12,12,12], [10,11,10], [9,10], [5,6], [6], [3], [1]];   // 前の列から。合計＝人数
@@ -541,7 +550,7 @@ range.oninput = () => {
   show(+range.value);                                        // その年の写真を、上に重ねる
   range.setAttribute('aria-valuetext', \`\${year}年、\${count}人\`);
 };` });
-NOTE.photo = { verify:'島・学校・人数は架空です。写真はすべてコードで描いた絵で、本物の写真や人物は使っていません。絵の子どもの数が、書いた人数と同じになることを確かめました。' };
+NOTE.photo = { verify:'島・学校・人数は架空です。写真はすべてコードで描いた絵で、本物の写真や人物は使っていません。絵の子どもの数が書いた人数と同じになること、終わりの1枚で全員の顔が見えることを、広い画面とスマホで数えて確かめました。' };
 
 /* ---------- 地球の水 ---------- 画面の広さ＝地球の水ぜんぶ。淡水も、川や湖も、その画素数の割合で描く */
 IT.water = { name:'地球の水：画面いっぱいの海と、川や湖のひと粒', en:'All the Water on Earth', h:540, wide:true, tags:['面積', '割合', '拡大', '本当の数字'],
