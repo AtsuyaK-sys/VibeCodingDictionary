@@ -15,7 +15,7 @@ IT.comma = { name:'読点を1字ぶん動かすと、「知りたい」が「走
     const END = nar ? (h - 60) / fs : (w - w * .046) / fs + 1;
     [...K, ...HA].forEach(e => { e.style.fontSize = fs + 'px'; });
     // 読点の形：細い書き始めから、太く丸い終わりへ（k＝1字の大きさ）
-    const cm = (k) => { const a = -.13 * k, b = .05 * k, r1 = .036 * k, r2 = .1 * k, q = Math.acos((r1 - r2) / hypot(b - a, b - a)), at = (o, r, t) => `${(o + r * cos(t)).toFixed(2)},${(o + r * sin(t)).toFixed(2)}`, u = PI / 4; return `M${at(a, r1, u - q)} L${at(b, r2, u - q)} A${r2},${r2} 0 1 1 ${at(b, r2, u + q)} L${at(a, r1, u + q)} A${r1},${r1} 0 0 1 ${at(a, r1, u - q)} Z`; };
+    const cm = (k) => { const a = -.13 * k, b = .05 * k, r1 = .048 * k, r2 = .102 * k, q = Math.acos((r1 - r2) / hypot(b - a, b - a)), at = (o, r, t) => `${(o + r * cos(t)).toFixed(2)},${(o + r * sin(t)).toFixed(2)}`, u = PI / 4; return `M${at(a, r1, u - q)} L${at(b, r2, u - q)} A${r2},${r2} 0 1 1 ${at(b, r2, u + q)} L${at(a, r1, u + q)} A${r1},${r1} 0 0 1 ${at(a, r1, u - q)} Z`; };
     tp.setAttribute('d', cm(fs * 1.5)); const big = new Path2D(cm(fs * 1.5));
     // 読点の置き場所：前の字のすぐ後ろ
     const at = (m) => { const [x, y] = L(0, m ? 3 : 4); return nar ? [x + fs * .3, y - fs * .28] : [x - fs * .26, y + fs * .3]; };

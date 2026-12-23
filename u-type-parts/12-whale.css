@@ -1,0 +1,8 @@
+/* 鯨 */
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-type-whale){ --stage-h:560px !important; } }
+.mx-u-type-whale{ color:#fff; }
+.mx-u-type-whale .ttl{ position:absolute; writing-mode:vertical-rl; white-space:nowrap; font-family:"Yu Mincho", YuMincho, "Hiragino Mincho ProN", "Noto Serif JP", "BIZ UDPMincho", serif; font-weight:600; opacity:0; }
+.mx-u-type-whale .ttl b{ display:block; font-size:34px; line-height:1.5; letter-spacing:.08em; font-weight:600; }
+.mx-u-type-whale .ttl span{ display:block; font-size:14px; line-height:1.9; letter-spacing:.06em; color:#ffc9b5; }
+.mx-u-type-whale .ttl span i{ text-combine-upright:all; }
+@media (max-width:640px){ .mx-u-type-whale .ttl b{ font-size:23px; } .mx-u-type-whale .ttl span{ font-size:12.5px; line-height:1.75; } }

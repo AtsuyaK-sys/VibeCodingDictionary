@@ -3,7 +3,7 @@ IT.bath = { name:'銭湯に湯がたまり、浮いた桶が回って、開店�
   init:(el) => heroGL(el, 'bath', 7.4, `
     <h3 class="sr-only">うきぐも湯。きょうは15時から。</h3>
     <div class="bk" aria-hidden="true"><p class="fa">準備中</p><p class="fb">15:00<small>から</small></p></div>
-    <div class="pl"><p class="nm">うきぐも湯</p><p class="ad">大人 480円　薪で沸かしています</p><button type="button" aria-expanded="false">道順を見る</button><p class="rt">鳴瀬川ぞいに、駅から歩いて6分</p></div>`, `
+    <div class="pl"><p class="nm">うきぐも湯</p><p class="ad">大人 480円・薪で沸かした湯</p><button type="button" aria-expanded="false">道順を見る</button><p class="rt">鳴瀬川ぞいに、駅から歩いて6分</p></div>`, `
 uniform sampler2D tx;
 float h1(float p){ return fract(sin(p * 127.1) * 43758.5453); }
 float h2(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -40,7 +40,7 @@ void mainImage(out vec4 o, in vec2 fc){
   float sx = p.x - uSx, sw = uB * .11 * (1. - .22 * smoothstep(H, uL, p.y)), st = step(abs(sx), sw + 1.4 * sin(p.y * .05 + uT * 13.)) * step(uL, p.y) * step(H * 1.02 - uFall * H * 1.05, p.y) * step(p.y, H * uEnd);
   vec4 b = tubAt(p); float sh = tubAt(p + vec2(-uB * .1, uB * .06)).a;
   if (p.y > s0){
-    c *= 1. - .16 * sh; if (st > .5){ float v = sx / sw, a = n2(vec2(v * 3., p.y * .013 + uT * 7.)), d = pow(abs(v), 3.); vec3 wt = tiles(q + vec2(v * 16., 0.)); c = mix(wt * vec3(.50, .74, .76), vec3(1.), .12 + .8 * smoothstep(.45, .72, a) * (1. - d)); c *= 1. - .3 * d; }
+    c *= 1. - .16 * sh; if (st > .5){ float v = sx / sw, a = n2(vec2(v * 3., p.y * .013 + uT * 7.)), d = pow(abs(v), 3.); vec3 wt = tiles(q + vec2(v * 16., 0.)); c = mix(wt * vec3(.50, .74, .76), vec3(1.), .12 + .8 * smoothstep(.45, .72, a) * (1. - d)); c *= 1. - .12 * d; }
     if (p.y < back && uL > 2.){ float v = (p.y - s0) / band; vec2 m = vec2(q.x + 7. * uA * sin(p.y * .6 + uT * 3. + p.x * .02), H - (uL + band + (1. - v) * band * 9.)); vec3 rf = tiles(m); vec4 br = tubAt(vec2(m.x, uL + band + (1. - v) * uB * .5)); rf = mix(rf, br.rgb, br.a * .8); c = mix(vec3(.30, .60, .61), rf, .42 + .25 * v); c += .3 * smoothstep(.75, 1., n2(vec2(p.x * .05 + uT * .7, v * 3. + uT))) ; }
     c = mix(c, b.rgb, b.a);
     if (p.y < s0 + 2.2 && uL > 2.) c = mix(c, vec3(1.), .75);
@@ -60,7 +60,7 @@ void mainImage(out vec4 o, in vec2 fc){
 }`, { uH:540, uTile:21.6, uOrg:[3, 3], uL:0, uA:0, uB:100, uBp:[0, 0], uTilt:0, uSpin:0, uSx:0, uFall:0, uEnd:2, uF:0, uSt:0 }, (S) => {
     const { T3, w, h, nar, $, set } = S, YU = '........####.......|.........###.......|.###.....###.......|####....#######....|####..###########..|###..#############.|########.####.####.|#######..####..####|######...####..####|#####....####..####|####..#..####..####|####.###.####..####|####.#############.|####..############.|####...##########..|.###...########....|.......####........|......#####........|......####.........|.......##..........'.split('|');
     const px = new Uint8Array(19 * 20 * 4); YU.forEach((s, y) => [...s].forEach((c, x) => { px[(y * 19 + x) * 4] = c === '#' ? 255 : 0; px[(y * 19 + x) * 4 + 3] = 255; })); const tx = new T3.DataTexture(px, 19, 20); tx.magFilter = tx.minFilter = T3.NearestFilter; tx.needsUpdate = true; S.U.tx = { value:tx };
-    const tile = nar ? w / 21 : w / 44, B = nar ? 64 : 112, bh = B * .98, bx = w * (nar ? .5 : .72), full = h * (nar ? .33 : .44), sx = w * (nar ? .88 : .925);
+    const tile = nar ? w / 21 : w / 44, B = nar ? 62 : 112, bh = B * .98, bx = w * (nar ? .69 : .72), full = h * (nar ? .59 : .44), sx = w * (nar ? .88 : .925);
     set('uH', h); set('uTile', tile); set('uOrg', nar ? 1 : 3, nar ? 3 : 3); set('uB', B); set('uSx', sx);
     const bk = $('.bk'), pl = $('.pl'), btn = $('button'), rt = $('.rt'), tl = new Spring(0, .62, .16), by = new Spring(0, 1.1, .3); bk.style.setProperty('--r', B * .98 + 'px'); let bump = 0;
     btn.onclick = () => { S.skip(); const p = btn.getAttribute('aria-expanded') !== 'true'; btn.setAttribute('aria-expanded', p); rt.classList.toggle('on', p); };
@@ -71,5 +71,33 @@ void mainImage(out vec4 o, in vec2 fc){
       const y = max(floorY, fl) + on * A * 5 * sin(t * 2.1), x = bx + on * (nar ? 5 : 14) * sin(t * .8 - 1) - on * F * 6, sp = pr(t, 3.0, 2.5, ease.inOutSine) * PI + on * .05 * sin(t * .9);
       set('uL', L); set('uA', A); set('uF', F); set('uBp', x, y); set('uTilt', tl.x); set('uSpin', sp); set('uFall', clamp((t - .2) / .38)); set('uEnd', 1.05 - 1.1 * clamp((t - 5) / .4) * (1)); set('uSt', .62 * sm(1.4, 5.5, t));
       bk.style.transform = `translate(${x}px, ${h - y}px) rotate(${-tl.x}rad)`; bk.style.setProperty('--a', sp + 'rad');
-      const k = pr(t, 5.5, .9, ease.outQuint); pl.style.transform = `translateY(${(1 - k) * -120}%)`; pl.style.visibility = k > 0 ? 'visible' : 'hidden'; };
-  }) };
+      const k = pr(t, 5.5, .9, ease.outQuint); pl.style.transform = `translateY(${(1 - k) * (nar ? 120 : -120)}%)`; pl.style.visibility = k > 0 ? 'visible' : 'hidden'; };
+  }),
+  desc:'白いタイルの壁に、紺のタイルで「ゆ」の字。右から湯が落ちて水面が上がると、湯につかった所だけ字が横にずれて、ゆらゆら曲がって見えます。床に置いてあった桶は、水面が届くと浮き上がり、くるりと回って「準備中」の裏の「15:00から」を見せます。水面の高さを、待ち時間の目盛りとして使う演出です。銭湯・温泉宿・プールなど、水のある場所のサイトに向きます。',
+  recipe:[['画面の割合', '「ゆ」は横19×縦20枚のタイルで、画面の高さの約8割。水面は下から44%（スマホは59%）で止まる'], ['タイル', '1枚は画面の幅の44分の1（幅950pxで約21.6px）。目地は1枚の約6%。枚ごとに白さを少し変える'], ['文字の比', '「ゆ」約430px：桶の時刻50px：店の名前42px：小さい字13px'], ['時間', '0.5〜5.4秒 湯がたまる（はじめと終わりがゆっくり）／3.0〜5.5秒 桶が半回転／5.5〜6.4秒 名前の板が下りる'], ['湯の中の見え方', '横へ高さの約3%ずらし、波で±約1.6%ゆらす。深いほど青緑に。細い光の網を重ねる'], ['桶の浮き方', '高さの27%だけ沈む。傾きは、行き過ぎてもどるばね（1秒に0.62回・減衰0.16）'], ['色', '白 #fdfdf8、紺 #17305f、湯の青緑（約 #7cc9c2）、桶の木（約 #dcb380）']],
+  reduce:'湯がたまり、桶が「15:00から」を見せている1枚で止めます。',
+  prompt:`銭湯のサイトの、最初の画面を作ってください。正面から見たタイルの壁に湯がたまっていき、浮いた桶が開店の時刻を見せる演出です。1枚のフラグメントシェーダーで壁・湯・桶を描き、文字は上に重ねた HTML で出します。
+
+・画面の組み方：画面の全部を正方形の白いタイル（幅の44分の1）でうめ、左寄りに紺 #17305f のタイルで大きな「ゆ」を組む（横19×縦20枚、画面の高さの約8割）。右側はタイルのまま空けておく。
+・色：白、紺、湯の青緑、桶の木の色。この4色だけ。
+・文字：太いゴシック1種類。桶の時刻50px、店の名前42px、小さい字13px。
+・0秒：かわいた壁。右の床に木の桶があり、「準備中」と書いてある。
+・0.5秒：右の端で、上から湯が細く落ちはじめる。水面は5.4秒までかけて下から44%まで上がる。落ちている間は波を立て、止まったら静める。
+・湯につかった所：タイルの絵を横へ高さの3%ずらし、波の形にゆらす。深い所ほど青緑を濃くし、細い光の網をゆっくり動かす。水面のすぐ上に、うすい奥行きの帯を付けて、壁を逆さに映す。
+・桶：水面が底に届くまでは床に付いたまま。浮く時に1回大きく傾き、だんだん落ち着く。3.0〜5.5秒で、たての軸まわりに半回転し、裏に書いた「15:00から」が正面に来る（文字は rotateY で桶の丸みにそわせる）。
+・5.5秒：店の名前・料金・「道順を見る」のボタンを書いた白い板が、上から0.9秒で下りて止まる。湯気はうすく。
+・スマホ：「ゆ」を画面の幅いっぱい、水面は下から59%、桶は右。名前の板は下から出す。
+・動きを減らす設定では、湯がたまった1枚を最初から出す。
+・入れない物：青い光の玉、泡の粒を大量に浮かべること、すりガラスのカード。`,
+  code:`// 水面より下だけ、壁を読む場所をずらす（屈折）。p.y は下からの画素
+float surface = level + wave(p.x);
+vec2 q = p;
+if (p.y < surface) {
+  float d = surface - p.y;                            // 深さ
+  q.x += H * .03 + H * .016 * sin(p.y * .055 + t * 2.1);
+  q.y += 4. * sin(p.x * .03 + t * 1.7) + d * .1;      // 浅く見える
+}
+vec3 c = tiles(q);
+// 桶：床に付いている間は床の高さ、浮いたら水面の高さ
+// float tubY = max(floorY, level + tubH * .5 - tubH * .27);` };
+NOTE.bath = { verify:'店の名前・料金・時刻は架空です。湯のたまる速さと、曲がって見える大きさは、見やすさで決めた値です（光の曲がり方を正しく計算した物ではありません）。' };

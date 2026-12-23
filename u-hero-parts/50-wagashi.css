@@ -1,0 +1,28 @@
+.mx-u-hero-wagashi{ --min:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif CJK JP",serif; color:#f8ecdd; }
+.mx-u-hero-wagashi .mx-u-hero-ui{ font-family:var(--min); }
+.mx-u-hero-wagashi .h{ position:absolute; left:12.6cqw; top:46px; writing-mode:vertical-rl; font:600 74px/1.42 var(--min); letter-spacing:.04em; white-space:nowrap; }
+.mx-u-hero-wagashi .nm{ position:absolute; left:3cqw; top:52px; writing-mode:vertical-rl; font:600 17px/1 var(--min); letter-spacing:.3em; }
+.mx-u-hero-wagashi .ld{ position:absolute; left:6.2cqw; top:52px; writing-mode:vertical-rl; font:500 14px/2 var(--min); letter-spacing:.12em; }
+.mx-u-hero-wagashi fieldset{ position:absolute; right:22px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:14px; padding:0; border:0; min-width:0; }
+.mx-u-hero-wagashi label{ position:relative; display:block; cursor:pointer; }
+.mx-u-hero-wagashi input{ position:absolute; inset:0; opacity:0; margin:0; width:100%; height:100%; cursor:pointer; }
+.mx-u-hero-wagashi label span{ display:flex; flex-direction:column; align-items:center; justify-content:center; width:64px; height:64px; border-radius:50%; font:500 12px/1.3 var(--min); border:1px solid transparent; }
+.mx-u-hero-wagashi label b{ font-size:20px; font-weight:600; line-height:1.2; }
+.mx-u-hero-wagashi input:checked + span{ background:#f8ecdd; color:#5a1f24; }
+.mx-u-hero-wagashi input:hover:not(:checked) + span{ border-color:#f8ecdd; }
+.mx-u-hero-wagashi input:focus-visible + span{ outline:3px solid #f8ecdd; outline-offset:3px; }
+@media (max-width:640px){
+  .mx-u-hero-wagashi .h{ left:auto; right:14px; top:20px; font-size:42px; line-height:1.34; letter-spacing:0; }
+  .mx-u-hero-wagashi .h span::before{ content:"\A"; white-space:pre; }
+  .mx-u-hero-wagashi .lg{ font-size:35px; }
+  .mx-u-hero-wagashi .nm{ left:14px; top:22px; font-size:14px; letter-spacing:.2em; }
+  .mx-u-hero-wagashi .ld{ left:38px; top:22px; font-size:12px; line-height:1.8; letter-spacing:.04em; }
+  .mx-u-hero-wagashi fieldset{ right:0; left:0; top:auto; bottom:8px; transform:none; flex-direction:row; justify-content:center; gap:10px; }
+  .mx-u-hero-wagashi label span{ width:58px; height:58px; }
+}
+@container (max-width:262px){
+  .mx-u-hero-wagashi .h{ right:10px; font-size:35px; }
+  .mx-u-hero-wagashi .lg{ font-size:32px; }
+  .mx-u-hero-wagashi .nm{ left:10px; }
+  .mx-u-hero-wagashi .ld{ left:31px; line-height:1.7; }
+}

@@ -13,4 +13,9 @@
   .mx-u-hero-bath .bk p{ font-size:23px; margin-top:-27px; }
   .mx-u-hero-bath .bk .fb{ font-size:28px; }
   .mx-u-hero-bath .bk small{ font-size:12px; }
+  .mx-u-hero-bath .pl{ left:12px; right:12px; top:auto; bottom:0; width:auto; padding:14px 14px 12px; border-top:4px solid #17305f; border-bottom:0; border-radius:8px 8px 0 0; }
+  .mx-u-hero-bath .nm{ font-size:29px; }
+  .mx-u-hero-bath .ad{ margin-top:8px; }
+  .mx-u-hero-bath button{ margin-top:8px; }
+  .mx-u-hero-bath .rt{ margin-top:8px; }
 }

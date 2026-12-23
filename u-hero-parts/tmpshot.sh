@@ -1,0 +1,2 @@
+# tmpshot.sh 名前 時刻 幅 'sed式' 出力名
+cd /c/Myapp/VCD-mx-u-hero && node C:/Myapp/_review/mx/u-hero-parts/join.js && sed -i "$4" data/mx-u-hero.js && node tools/sheet.js motion-design.html hero --only "$1" --t "$2" --w $3 --out C:/Myapp/_review/mx/u-hero-photos | tail -1; mv C:/Myapp/_review/mx/u-hero-photos/hero-$3-only-1.jpg C:/Myapp/_review/mx/u-hero-photos/$5.jpg; node C:/Myapp/_review/mx/u-hero-parts/join.js

@@ -1,0 +1,18 @@
+/* 点字 */
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-type-tenji){ --stage-h:560px !important; } }
+.mx-u-type-tenji{ color:#33322f; }
+.mx-u-type-tenji .top{ position:absolute; left:4.6%; right:4.6%; top:26px; display:flex; justify-content:space-between; align-items:baseline; gap:4px 24px; padding-right:34px; }
+.mx-u-type-tenji .top b{ font-size:26px; font-weight:700; letter-spacing:.1em; line-height:1.4; }
+.mx-u-type-tenji .top span{ font-size:14px; line-height:1.6; }
+.mx-u-type-tenji .kana{ position:absolute; left:0; top:0; width:2em; margin:-.5em 0 0 -1em; text-align:center; font-weight:400; line-height:1; opacity:0; }
+.mx-u-type-tenji .num{ position:absolute; left:0; top:0; width:120px; margin-left:-60px; text-align:center; font-size:13px; letter-spacing:.06em; color:#605c54; opacity:0; white-space:nowrap; }
+.mx-u-type-tenji .sl{ position:absolute; left:4.6%; right:4.6%; bottom:20px; display:flex; align-items:center; gap:16px; font-size:14px; }
+.mx-u-type-tenji .sl label{ white-space:nowrap; }
+.mx-u-type-tenji .sl input{ flex:1; min-width:0; height:28px; accent-color:#c93d22; }
+@media (max-width:640px){
+  .mx-u-type-tenji .top{ display:block; padding:0; top:18px; }
+  .mx-u-type-tenji .top b{ display:block; font-size:22px; }
+  .mx-u-type-tenji .top span{ font-size:12.5px; }
+  .mx-u-type-tenji .num{ font-size:12px; letter-spacing:0; }
+  .mx-u-type-tenji .sl{ bottom:12px; font-size:12.5px; gap:10px; }
+}

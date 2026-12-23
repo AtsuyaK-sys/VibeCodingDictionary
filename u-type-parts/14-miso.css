@@ -1,0 +1,13 @@
+/* みそ汁のエンドロール */
+@media (max-width:640px){ .stage:has(> .stage-inner > .mx-u-type-miso){ --stage-h:620px !important; } }
+.mx-u-type-miso{ color:#fbe9cf; }
+.mx-u-type-miso .mx-u-type-ui{ font-family:"Yu Mincho", YuMincho, "Hiragino Mincho ProN", "Noto Serif JP", "BIZ UDPMincho", serif; }
+.mx-u-type-miso .ita{ position:absolute; right:8%; top:50%; transform:translateY(-50%); writing-mode:vertical-rl; white-space:nowrap; font-size:58px; line-height:1; letter-spacing:.14em; font-weight:600; opacity:0; }
+.mx-u-type-miso .film{ position:absolute; left:4.6%; top:42px; writing-mode:vertical-rl; white-space:nowrap; font-size:14px; line-height:1.9; letter-spacing:.06em; font-weight:600; opacity:0; }
+.mx-u-type-miso .film b{ display:block; font-size:21px; line-height:1.9; font-weight:600; }
+.mx-u-type-miso .film i{ text-combine-upright:all; }
+@media (max-width:640px){
+  .mx-u-type-miso .ita{ right:auto; left:0; width:100%; top:auto; bottom:84px; transform:none; writing-mode:horizontal-tb; text-align:center; font-size:30px; text-indent:.14em; }
+  .mx-u-type-miso .film{ left:0; right:0; top:auto; bottom:12px; writing-mode:horizontal-tb; text-align:center; font-size:12.5px; line-height:1.6; }
+  .mx-u-type-miso .film b{ font-size:15px; }
+}
