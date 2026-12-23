@@ -68,7 +68,7 @@ IT.comma = { name:'読点を1字ぶん動かすと、「知りたい」が「走
       const q = first ? 0 : mode ? pr(p, .1, .62, ease.inOutCubic) : 1 - pr(p, 0, .42, ease.inOutCubic), run = mode ? pr(p, 1.1, .35) * (1 - pr(p, 3.3, .9, ease.inOutSine)) : 0, lean = mode ? pr(p, .95, .45, ease.outBack) : first ? 0 : 1 - pr(p, 0, .35);
       // 走る：1歩ずつ、となりの字と足をたがえて跳ねる
       const step = (i) => [-fs * .035 * sin((p - 1.1) * PI * 5 - i * PI) * run, -abs(sin((p - 1.1) * PI * 2.5 - i * PI * .5)) * fs * .13 * run], sk = `skewX(${-13 * lean}deg)`;
-      const wa = L(0, 3 + q * (END - 2.4)), wb = L(1, -1.6 + q * 1.6), s0 = step(0); put(HA[0], ...wa, nar ? clamp((foot.offsetTop - fs * .1 - wa[1]) / (fs * .45)) : 1); put(HA[1], wb[0] + s0[0], wb[1] + s0[1], 1, sk);
+      const wa = L(0, 3 + q * (END - 2.4)), wb = L(1, -1.6 + q * 1.6), s0 = step(0); put(HA[0], ...wa, nar ? clamp((foot.offsetTop - fs * .1 - wa[1]) / (fs * .45)) : q < 1 ? 1 : 0); put(HA[1], wb[0] + s0[0], wb[1] + s0[1], 1, sk);
       const lab = first ? pr(p, .6, .3) : pr(p, 1, .3); HA[0].lastChild.textContent = 'わ'; HA[1].lastChild.textContent = 'は'; HA[0].lastChild.style.opacity = mode ? 0 : lab; HA[1].lastChild.style.opacity = mode ? lab : 0;
       const hit = p > land && p < land + 1 ? exp(-(p - land) * 7) * sin((p - land) * 24) * fs * .05 : 0;    // 点が落ちた衝撃が、前の字へ伝わる
       for (let i = 0; i < 7; i++){ const l = i < 3 ? 0 : 1, c = i < 3 ? i : i - 2, [px, py] = L(l, c); let dx = 0, dy = 0, sc = 1, m = '';
