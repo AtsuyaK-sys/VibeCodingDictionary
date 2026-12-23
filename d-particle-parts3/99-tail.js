@@ -8,6 +8,8 @@ VD.annotate(TABS, {
   '毛糸のほどけ：編み目が1つずつ抜け、糸が波を覚えている': { source:[['編み物のほどけ方の研究（arXiv・英語）', 'https://arxiv.org/abs/2604.20580']], checked:D, verify:'この資料は、要旨だけを読みました。見本の速さと糸の波の形は、見やすいように選んだ物です。' },
   'つむじ風：掃き集めた落ち葉の山が、立ち上がって踊る': { source:[['つむじ風（Wikipedia・英語）', 'https://en.wikipedia.org/wiki/Whirlwind']], checked:D, verify:'本物のつむじ風は、葉をもとの山にはもどしません。くり返して見せるための演出です。' },
   '花いかだ：笹舟が、花びらの川に1本の線を引く': { source:[['水に浮く物が寄りあう現象（Wikipedia・英語）', 'https://en.wikipedia.org/wiki/Cheerios_effect']], checked:D, verify:'浮く物が寄りあうのは、本当の現象です。線が約1〜2秒で閉じる速さは、見やすいように速めた物です。' },
-  '糸の絵：1本の黒い糸が、釘を行き来して猫になる': { source:[['糸の肖像の計算方法（Hackaday・英語）', 'https://hackaday.com/2021/03/18/an-algorithm-for-art-thread-portraits']], checked:D, verify:'資料の釘は約300本です。見本は240本で、目と鼻を重く数える工夫を足しました。本物を作る時は、糸の太さで濃さが変わるので、小さく試してください。' }
+  '糸の絵：1本の黒い糸が、釘を行き来して猫になる': { source:[['糸の肖像の計算方法（Hackaday・英語）', 'https://hackaday.com/2021/03/18/an-algorithm-for-art-thread-portraits']], checked:D, verify:'資料の釘は約300本です。見本は240本で、目と鼻を重く数える工夫を足しました。本物を作る時は、糸の太さで濃さが変わるので、小さく試してください。' },
+  '熱気球の輪：低い風と高い風が、空に丸い道を描く': { source:[['気球の祭りと2つの風（アメリカ国立気象局・英語）', 'https://www.weather.gov/abq/clifeatures_balloonfiesta']], checked:D, verify:'朝の谷で、低い所と高い所の風が逆を向き、気球が出発した所の近くへもどれることは、資料にあります。いつでも起きる風ではありません。見本は時間をとても短くし、きれいな輪になるように道を式で決めています。' },
+  '石のアーチ：最後の1個を入れると、支えがいらなくなる': { source:[['半円の石のアーチの、いちばんうすい厚さ（アストン大学の研究紹介・英語）', 'https://research.aston.ac.uk/en/publications/the-effect-of-stereotomy-on-the-shape-of-the-thrust-line-and-the-']], checked:D, verify:'0.1075倍は、石のつぎ目が円の中心を向き、石がすべらず、岸が動かない時の計算の値です。資料は要旨だけを読み、同じ値になることを自分でも計算して確かめました。見本はその約2.3倍厚くしました。沈む大きさと速さは、見やすいように選んだ物です。本物の橋の設計には使えません。' }
 });
 })();

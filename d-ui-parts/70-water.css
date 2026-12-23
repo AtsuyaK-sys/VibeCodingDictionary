@@ -6,3 +6,4 @@
 .mx-d-ui-water .num{ font-size:60px; min-height:1.1em; } .mx-d-ui-water .num small:first-child{ margin-left:0; } .mx-d-ui-water .msg{ min-height:84px; margin-bottom:6px; }
 @media (max-width:640px){ .stage:has(> .stage-inner > .mx-d-ui-water){ height:706px; } .mx-d-ui-water .mx-d-ui-gl{ bottom:auto; height:320px; } .mx-d-ui-water .side{ right:0; width:auto; top:320px; padding:10px 14px 0; justify-content:flex-start; } .mx-d-ui-water .num{ font-size:46px; } .mx-d-ui-water .msg{ min-height:63px; } }
 @media (max-width:300px){ .stage:has(> .stage-inner > .mx-d-ui-water){ height:730px; } }
+@media (max-width:300px){ .mx-d-ui-water .msg{ min-height:84px; } }
