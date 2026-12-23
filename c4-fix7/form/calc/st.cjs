@@ -1,0 +1,2 @@
+const X=require('./way3.cjs');const S=X.scene(false);const P=[0,1,2,3,4,5,6,7].map(i=>({d:0,y:0,z:0,a:1,b:0,r:0,e:1,c:1,f:0}));P.D=1.75;const Q=P.map((_,i)=>X.pose(S,P,7,i));
+Q.forEach((q,i)=>{const x=q.W.map(v=>v[0]),y=q.W.map(v=>v[1]),z=q.W.map(v=>v[2]);console.log(i,'x',Math.min(...x).toFixed(2),Math.max(...x).toFixed(2),'y',Math.max(...y).toFixed(2),'z',Math.min(...z).toFixed(2),Math.max(...z).toFixed(2),i<7?'次と '+X.depth(q,Q[i+1]).toFixed(3):'','段 '+S.bx.map(b=>X.sat(q,b).toFixed(2)))})
