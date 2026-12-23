@@ -43,7 +43,7 @@ const ID = { frame:'骨組み', type:'文字', color:'色', art:'絵', move:'動
 let frozen = false; { const f0 = MX._freeze; MX._freeze = (v) => { frozen = v; f0(v); document.documentElement.classList.toggle('xs-frozen', v); }; }   // 点検の道具（sheet.js）が時計を止めた時。段階のボタンも、写真の上に重ならない所へ戻す
 const quiet = () => frozen || document.documentElement.classList.contains('xs-frozen');
 // どの画面にも付ける文。仕上げの段階の文と、まとめて頼む文の最後に、型が付ける
-const COMMON = '幅600px未満のスマホでも横にはみ出さず、押す所は高さ44px以上にしてください。キーボードだけで最後まで進め、いまいる所に太さ3pxの枠を出します。動きを減らす設定では、動かさずに終わりの形へ替えます。';
+const COMMON = '幅600px未満のスマホでも横にはみ出さず、940pxまではその組み方を幅480pxで中央に出し、押す所は高さ44px以上にしてください。キーボードだけで最後まで進め、いまいる所に太さ3pxの枠を出します。動きを減らす設定では、動かさずに終わりの形へ替えます。';
 // [[…]] = 自分の題材に替える所。plain はコピー用（印を外す）、mark は画面用（下線）
 const plain = (s) => String(s || '').replace(/\[\[|\]\]/g, '');
 const mark = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\[\[/g, '<u class="own">').replace(/\]\]/g, '</u>');
@@ -60,15 +60,18 @@ function item(x){
 }
 
 function mount(el, x, steps, mem){
-  const { h, copyBtn } = VD, wide = el.clientWidth >= 600, last = steps.length;
+  const { h, copyBtn } = VD, last = steps.length;
   const view = h('div', { class:'xs-view' }), box = h('div', { class:'xs' }, view), say = h('p', { class:'sr-only', role:'status' });
-  let S = null, spot = null, spotT = 0, turn = 0;
+  let S = null, spot = null, spotT = 0, turn = 0, size3 = '';
+  // 中間の幅（スマホより広く、PCの組み方には足りない600〜939px。タブレットなど）：スマホの組み方を、読みやすい幅で中央に出す
+  const sizeOf = () => { const w = box.clientWidth || el.clientWidth; return w < 600 ? 'small' : w < 940 ? 'mid' : 'wide'; };
 
   /* ---- 完成した画面 ---- */
   function build(){
     if (S) S.free();
     const root = h('div', { class:'xs-app ' + x.cls, html:x.html });
-    view.classList.toggle('phone', mem.phone); view.replaceChildren(root); spot = null;
+    size3 = sizeOf(); view.classList.toggle('mid', size3 === 'mid'); phone.hidden = size3 !== 'wide';
+    view.classList.toggle('phone', mem.phone && size3 === 'wide'); view.replaceChildren(root); spot = null;
     const fns = [], stepFns = [], offs = []; let t = 0, stop = null;
     const add = (f) => { fns.push(f); if (!stop && !S.still) stop = VD.loop(root, (dt) => { if (!frozen && seen()) run(dt); }); };   // 動く物が1つも無い画面では、時計を回さない
     const run = (dt) => { t += dt; [...fns].forEach((f) => f(dt, t)); };
@@ -105,7 +108,7 @@ function mount(el, x, steps, mem){
   /* ---- 段階のボタン（見本の上。進むと、上の帯のすぐ下に付いてくる） ---- */
   const btn = (t, f, c) => h('button', { type:'button', class:c || null, onclick:f }, t);
   const now = h('p', { class:'xs-now' }), acts = h('div', { class:'xs-acts' }), bs = steps.map((s, i) => h('button', { type:'button', 'aria-label':`段階${i + 1} ${s.label}`, onclick:() => go(i + 1, true) }, h('b', null, String(i + 1)), h('span', null, s.label)));
-  const phone = wide ? h('button', { type:'button', class:'xs-phone', 'aria-pressed':String(mem.phone), onclick:() => { mem.phone = !mem.phone; phone.setAttribute('aria-pressed', String(mem.phone)); build(); if (view.getBoundingClientRect().top < cover()) roll(view.getBoundingClientRect().top - cover()); } }, 'スマホの幅で見る') : null;
+  const phone = h('button', { type:'button', class:'xs-phone', 'aria-pressed':String(mem.phone), onclick:() => { mem.phone = !mem.phone; phone.setAttribute('aria-pressed', String(mem.phone)); build(); if (view.getBoundingClientRect().top < cover()) roll(view.getBoundingClientRect().top - cover()); } }, 'スマホの幅で見る');
   const rowS = h('div', { class:'xs-steps', role:'group', 'aria-label':'組み立ての段階', style:'--n:' + last }, bs), rowA = h('div', { class:'xs-say' }, now, acts), bar = h('div', { class:'xs-bar' }, rowS, rowA);
   const tools = h('div', { class:'xs-tools' }, phone,
     btn('頼み方を見る', () => toPanel()),
@@ -113,7 +116,7 @@ function mount(el, x, steps, mem){
   /* cover() ＝ 付いてくる物（検索・タブ・段階のボタン）が、窓の上をふさぐ高さ。説明と試すボタンは、広い窓ではボタンと同じ帯、せまい窓では画面のすぐ下 */
   const mq = matchMedia('(max-width:700px)'), cover = () => head() + bar.offsetHeight;
   const place = () => { if (mq.matches) view.after(rowA); else bar.append(rowA); size(); };
-  const size = () => { box.style.setProperty('--xs-head', head() - 1 + 'px'); box.style.setProperty('--xs-top', cover() + 'px'); };
+  const size = () => { if (S && sizeOf() !== size3) build(); box.style.setProperty('--xs-head', head() - 1 + 'px'); box.style.setProperty('--xs-top', cover() + 'px'); };
   const toPanel = () => roll(panel.getBoundingClientRect().top - cover());
   const [t1, t2] = (x.head || bare(x.name).split('：')), intro = h('p', { class:'xs-head' }, h('b', null, t1), t2 ? h('span', null, t2) : null, h('small', null, `1〜${last}を押すと、骨組みからできるまでを見られます`));
 

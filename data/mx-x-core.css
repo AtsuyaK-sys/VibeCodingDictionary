@@ -11,6 +11,8 @@
 .xs-view{ position:relative; }
 .xs-view.phone{ padding:22px 0; background:var(--stage); }
 .xs-view.phone .xs-app{ width:320px; margin:0 auto; box-shadow:0 0 0 7px #17181b; border-radius:3px; }
+.xs-view.mid{ padding:26px 0; background:var(--stage); }
+.xs-view.mid .xs-app{ width:480px; margin:0 auto; box-shadow:0 0 0 1px rgb(0 0 0 / .16); }
 .xs-app{ position:relative; overflow:clip; container-type:inline-size; color-scheme:light; background:#fff; color:#222; font:400 14px/1.6 "Noto Sans JP", system-ui, sans-serif; word-break:keep-all; word-break:auto-phrase; overflow-wrap:anywhere; }
 .xs-app *{ box-sizing:border-box; }
 .xs-app :is(h3, h5, h6, p, ul, ol, dl, dd, figure, fieldset, legend, table){ margin:0; padding:0; border:0; min-width:0; }
@@ -153,5 +155,6 @@ u.own{ text-decoration:underline; text-decoration-color:var(--accent); text-deco
   .xs-cols, .xs-fixes ul{ grid-template-columns:minmax(0, 1fr); }
   .xs-panel{ padding:14px 10px 16px; }
 }
+.xs .xs-tools [hidden]{ display:none; }
 /* 見本が右下に見えている間は、ページの「↑」をかくす。頼み方の所まで進むと、また出る */
 body.xs-onapp .to-top{ display:none; }
