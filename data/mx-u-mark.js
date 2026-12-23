@@ -96,42 +96,61 @@ drawKey(flatLine);                        // まだの所は、平らな板
 ctx.restore();` });
 NOTE.kagi = { source:[['Key duplication（Wikipedia 英語版）', 'https://en.wikipedia.org/wiki/Key_duplication']], checked:CK, verify:'元の鍵をガイドに当てて動かすと、合わせて動く新しい鍵が刃で削られる、という機械のしくみは上の資料で確かめました。町をなぞって鍵にするのは、このしるしのための作り話です。店の名前・時間・色は架空です。' };
 
-/* ---------- ブラシ店：はりねずみの毛が、小さくなるほど2本ずつまとまる ---------- 大きさが半分になるたびに毛も半分。画面の上の毛の太さは、いつも同じ */
+/* ---------- ブラシ店：はりねずみの毛が、小さくなるほど2本ずつまとまる ---------- 大きさが半分になるたびに毛も半分。小さい段は、鼻・背の山・毛の3つだけで読める形に描き分ける */
 IT.hari = { name:'ブラシ店のはりねずみ：半分に縮むたび、毛も半分にへる', en:'Fewer Bristles When Small', h:540, wide:true, tags:['ロゴ', '小さく使う', '黒一色', '切り替え'],
   init:(el) => { const LB = [['看板', 32], ['箱', 16], ['値札', 8], ['シール', 4], ['タブ', 2]], B0 = '毛を32本のまま縮める', B1 = '毛をへらした形にもどす';
     return mark(el, 'hari', 5.6, `
-    <h3 class="mx-u-mark-sr">小さい時は、毛をへらす。</h3><p class="nm">ちくり刷子店</p>
+    <h3 class="mx-u-mark-sr">縮めるなら、毛をへらす。</h3><p class="nm">ちくり刷子店<span>ほうき・たわし・洋服ブラシ</span></p>
     ${LB.map(([a]) => `<p class="lb"><b>${a}</b><em></em></p>`).join('')}
+    <p class="zm">2倍に拡大</p><p class="zm">4倍に拡大</p>
     <button type="button" class="tg" aria-pressed="false">${B0}</button>`, (S) => {
-    const { w, h, nar, $, $$ } = S, BK = '#17130a', BG = '#ffd21f', A0 = .03, SP = 2.52, lb = $$('.lb'), em = $$('.lb em'), btn = $('.tg');
-    /* 1ぴき。原点は体のまん中の地面、R は毛の先までの長さ。n 本の毛を、m（0〜1）だけ2本ずつまとめる */
-    const hog = (g, x, y, R, n, m, st = 0, jig = 0) => { g.save(); g.translate(x, y); const lift = .10 * R, ro = min(5, R * .09); g.fillStyle = BG; g.beginPath(); g.arc(0, -lift, R + ro, -SP - .1, 0); g.lineTo(R + ro, -2); g.lineTo(-.95 * R - ro, -2); g.lineTo(-1.0 * R - ro, -.36 * R); g.closePath(); g.fill(); g.fillStyle = BK; const on = st ? 1 : 0;
-      for (const [fx, q] of [[-.33, 0], [.34, 1]]){ const up = on * max(0, sin(st + q * PI)) * .09 * R; g.beginPath(); g.ellipse(fx * R + on * cos(st + q * PI) * .05 * R, -.075 * R - up, .115 * R, .075 * R, 0, 0, TAU); g.fill(); }
-      g.translate(0, -lift - on * abs(sin(st)) * .025 * R); g.beginPath(); g.arc(0, 0, .46 * R, PI, TAU); g.quadraticCurveTo(.46 * R, .055 * R, .36 * R, .055 * R); g.lineTo(-.7 * R, .055 * R); g.closePath(); g.fill();
-      const da = SP / n, hw = da * .29; g.beginPath(); for (let i = 0; i < n; i++){ const s = i % 2 ? -1 : 1, a = -(A0 + (i + .5) * da) - s * da * .5 * m, H = hw * (1 + m), j = jig ? jig * sin(i * .55 - jig * 9) : 0, c0 = a - H, c1 = a + H; g.moveTo(cos(c0) * .44 * R, sin(c0) * .44 * R); g.arc(0, 0, R, c0 + j, c1 + j); g.lineTo(cos(c1) * .44 * R, sin(c1) * .44 * R); g.closePath(); } g.fill();
-      g.beginPath(); g.moveTo(-.2 * R, .055 * R); g.lineTo(-.2 * R, -.414 * R); g.bezierCurveTo(-.46 * R, -.52 * R, -.62 * R, -.30 * R, -.90 * R, -.20 * R); g.lineTo(-.90 * R, -.04 * R); g.quadraticCurveTo(-.80 * R, .055 * R, -.62 * R, .055 * R); g.closePath(); g.fill(); g.beginPath(); g.arc(-.93 * R, -.135 * R, .085 * R, 0, TAU); g.fill();
-      if (R > 16){ g.fillStyle = BG; g.beginPath(); g.arc(-.60 * R, -.17 * R, max(.040 * R, 1.6), 0, TAU); g.fill(); }
-      if (R > 34){ g.lineWidth = max(.028 * R, 2); g.strokeStyle = BG; g.lineCap = 'round'; g.beginPath(); g.arc(-.345 * R, -.255 * R, .095 * R, -PI * .9, PI * .3); g.stroke(); } g.restore(); };
-    /* 置き場所。幅の広い画面は1列、スマホは2段 */
-    const R0 = nar ? w * .40 : w * .188, RR = [1, .5, .25, .125, .0625].map(q => q * R0), GY = nar ? [h * .565, h * .765] : [h - 112, h - 112];
-    const wide = () => { const W = [2.09 * R0, 1.045 * R0, 92, 92, 104], gap = (w - 56 - W.reduce((a, b) => a + b)) / 4; let x = 28; return W.map((v, i) => { const c = x + (i < 2 ? RR[i] * 1.07 : v / 2); x += v + gap; return c; }); };
-    const PX = nar ? [w * .485, w * .24, w * .575, w * .755, w * .915] : wide(), PY = [GY[0], GY[1], GY[1], GY[1], GY[1]];
-    const T = [0, .7, 1.65, 2.45, 3.1], D = [1, 1.05, .9, .75, .65], HT = ['小さい時は、', '毛をへらす。'], fs = nar ? (w - 28) / 5.72 : w * .094, hx = nar ? 14 : w - 34 - fs * 5.62, hy = nar ? 48 : 34;
+    const { w, h, nar, $, $$ } = S, BK = '#17130a', BG = '#ffd21f', A0 = .03, SP = 2.52, lb = $$('.lb'), em = $$('.lb em'), btn = $('.tg'), zm = $$('.zm');
+    /* 1ぴき。原点は体のまん中の地面、R は毛の先までの長さ。鼻は右を向く。n 本の毛を、m（0〜1）だけ2本ずつまとめる。
+       v は作り分けの段（0＝看板 … 4＝タブ）。小さい段ほど、背の山と鼻を大きくし、耳・足・目の順に消す */
+    const V = (a, v) => { const i = min(3, floor(v)); return lerp(a[i], a[i + 1], v - i); };
+    const hog = (g, x, y, R, n, m, v = 0, st = 0, jig = 0) => {
+      const on = st ? 1 : 0, lift = V([.10, .10, .10, .05, 0], v) * R, bot = min(.055 * R, lift), b = V([.46, .47, .52, .62, .62], v) * R, cx = V([0, 0, .03, .13, .2], v) * R, leg = V([1, 1, 1, 0, 0], v), nr = V([.085, .09, .105, .14, .19], v) * R, ny = -V([.135, .135, .14, .16, .19], v) * R, k = sm(1.4, 3, v), ro = min(5, R * .09);
+      g.save(); g.translate(x, y); g.scale(-1, 1);
+      g.fillStyle = BG; g.beginPath(); g.arc(cx, -lift, R + ro, -SP - .1, 0); g.lineTo(cx + R + ro, -2); g.lineTo(-.95 * R - ro, -2); g.lineTo(-1.0 * R - ro, -.36 * R); g.closePath(); g.fill(); g.fillStyle = BK;
+      if (leg > .02) for (const [fx, q] of [[-.33, 0], [.34, 1]]){ const up = on * max(0, sin(st + q * PI)) * .09 * R; g.beginPath(); g.ellipse(fx * R + on * cos(st + q * PI) * .05 * R, -.075 * R - up, .115 * R * leg, .075 * R, 0, 0, TAU); g.fill(); }
+      g.translate(0, -lift - on * abs(sin(st)) * .025 * R); g.beginPath(); g.arc(cx, 0, b, PI, TAU); g.quadraticCurveTo(cx + b, bot, cx + b - .1 * R, bot); g.lineTo(-.7 * R, bot); g.closePath(); g.fill();
+      const da = SP / n, hw = da * .29, b0 = b - .02 * R; g.beginPath();
+      for (let i = 0; i < n; i++){ const s = i % 2 ? -1 : 1, a = -(A0 + (i + .5) * da) - s * da * .5 * m, H = hw * (1 + m), j = jig ? jig * sin(i * .55 - jig * 9) : 0, c0 = a - H, c1 = a + H; g.moveTo(cx + cos(c0) * b0, sin(c0) * b0); g.arc(cx, 0, R, c0 + j, c1 + j); g.lineTo(cx + cos(c1) * b0, sin(c1) * b0); g.closePath(); } g.fill();
+      const L = (p, q) => lerp(p * R, q, k); g.beginPath(); g.moveTo(cx, bot); g.lineTo(L(-.2, cx - .72 * b), L(-.414, -.69 * b)); g.bezierCurveTo(L(-.46, cx - 1.02 * b), L(-.52, -.52 * b), L(-.62, -.72 * R), L(-.30, ny - nr * 1.1), -.93 * R, ny - nr * .86); g.lineTo(-.93 * R, ny + nr); g.quadraticCurveTo(-.80 * R, bot, -.62 * R, bot); g.closePath(); g.fill(); g.beginPath(); g.arc(-.93 * R, ny, nr, 0, TAU); g.fill();
+      const ey = V([.04, .045, .065, .095, 0], v) * R; if (ey > .3){ g.fillStyle = BG; g.beginPath(); g.arc(V([-.60, -.60, -.60, -.56, -.5], v) * R, -V([.17, .17, .19, .27, .3], v) * R, ey, 0, TAU); g.fill(); }
+      const er = 1 - sm(1.2, 1.9, v); if (er > .02){ g.lineWidth = .028 * R * er; g.strokeStyle = BG; g.lineCap = 'round'; g.beginPath(); g.arc(-.345 * R, -.255 * R, .095 * R, -PI * .9, PI * .3); g.stroke(); }
+      g.restore(); };
+    const HT = ['縮めるなら、', '毛をへらす。'], fs = nar ? (w - 28) / 5.72 : w * .084, hx = nar ? 14 : w - 34 - fs * 5.62, hy = nar ? 58 : 24;
+    /* 置き場所。幅の広い画面は1列。スマホは2段で、上の段に親、下の段に子 */
+    const R0 = nar ? w * .40 : w * .1805, RR = [1, .5, .25, .125, .0625].map(q => q * R0), G0 = hy + fs * 2.17 + R0 * 1.12 + 4, GY = nar ? [G0, h - 108] : [h - 112, h - 112], LR = R0 * .315;
+    const wide = () => { const W = [2.09 * R0, 1.045 * R0, 92, 112, 112], gap = (w - 52 - W.reduce((a, b) => a + b)) / 4; let x = 26; return W.map((v) => { const c = x + v / 2; x += v + gap; return c; }); };
+    const PX = nar ? [w * .47, w * .23, w * .565, w * .755, w * .915] : wide(), PY = [GY[0], GY[1], GY[1], GY[1], GY[1]];
+    /* 虫めがね：実際の大きさ（1px を2つに割った細かさ）で描いた絵を、点のまま大きくする。つぶれ方も、そのまま大きく見える */
+    const LX = nar ? [w * .635, w - 10 - LR] : [PX[3], PX[4]], LY = nar ? (GY[0] + GY[1]) / 2 - 8 : GY[1] - 98, SM = [3, 4].map(i => sheet(ceil(RR[i] * 2.7), ceil(RR[i] * 1.5), 2, () => {}));
+    const lens = (q, a, n, m, v) => { if (a <= 0) return;
+      const g = S.g, i = q + 3, c = SM[q], o = c.getContext('2d'), W = c.width / 2, H = c.height / 2, z = 2 << q, r = LR * a, X = PX[i], Y = PY[i] - RR[i] * 1.25 - 3, d = atan2(Y - LY, X - LX[q]);
+      o.clearRect(0, 0, W, H); hog(o, W / 2, H - RR[i] * .16, RR[i], n, m, v);
+      g.save(); g.strokeStyle = BK; g.lineWidth = nar ? 1.5 : 2; g.beginPath(); g.moveTo(LX[q] + cos(d) * r, LY + sin(d) * r); g.lineTo(X, Y); g.stroke(); g.beginPath(); g.arc(LX[q], LY, r, 0, TAU); g.fillStyle = BG; g.fill(); g.lineWidth = nar ? 2.5 : 3.5; g.stroke(); g.clip(); g.imageSmoothingEnabled = false; g.drawImage(c, LX[q] - W * z / 2 * a, LY - H * z * .56 * a, W * z * a, H * z * a); g.restore(); };
+    zm.forEach((e, q) => { e.style.left = LX[q] + 'px'; e.style.top = LY - LR - (nar ? 18 : 22) + 'px'; });
+    const T = [0, .7, 1.65, 2.45, 3.1], D = [1, 1.05, .9, .75, .65], TE = Array.from({ length:32 }, (_, i) => rng(i + 5)());
     let keep = false, kt = -9; const show = () => { btn.setAttribute('aria-pressed', keep); btn.textContent = keep ? B1 : B0; };
     btn.onclick = () => { S.skip(); keep = !keep; kt = S.T; show(); S.redraw(); };
     S.reset = () => { keep = false; kt = -9; show(); };
     S.draw = (t) => { const g = S.g; g.fillStyle = BG; g.fillRect(0, 0, w, h);
       const kq = S.rm ? 1 : clamp((t - kt) / .7), K = keep ? kq : kt < 0 ? 0 : 1 - kq, idle = t > S.end ? mod(t - S.end, 5) : -1;
-      for (let i = 4; i >= 0; i--){ if (i && t < T[i]){ lb[i].style.opacity = 0; continue; }
-        const u = i ? clamp((t - T[i]) / D[i]) : 1, e = ease.inOutCubic(u), j = max(0, i - 1), x = lerp(PX[j], PX[i], e), y = lerp(PY[j], PY[i], e), R = lerp(RR[j], RR[i], e), n = 32 >> j, m = i ? sm(.42, .95, u) : 0;
+      for (let i = 4; i >= 0; i--){ const la = i > 2 ? t - T[i] - D[i] : 0; if (i > 2) zm[i - 3].style.opacity = S.rm ? 1 : sm(.3, .6, la); if (i && t < T[i]){ lb[i].style.opacity = 0; continue; }
+        const up = nar && i === 1, u = i ? clamp((t - T[i]) / D[i]) : 1, e = ease.inOutCubic(u), j = max(0, i - 1), R = up ? RR[1] : lerp(RR[j], RR[i], e), x = up ? PX[1] : lerp(PX[j], PX[i], e), y = up ? PY[1] + (1 - ease.outCubic(clamp(u * 1.5))) * R * 1.2 : lerp(PY[j], PY[i], e), n = 32 >> j, m = i ? sm(.42, .95, u) : 0;
         const sh = i ? 0 : t > .15 && t < 1 ? (1 - (t - .15) / .85) * .10 : idle >= 0 && idle < .8 ? (1 - idle / .8) * .07 : 0;
-        if (K > 0 && i){ const lv = i * K, a = floor(lv + 1e-6), f = lv - a, nn = min(32, (32 >> i) << (a + (f > 0 ? 1 : 0))); hog(g, x, y, R, nn, f > 0 ? 1 - f : 0); } else hog(g, x, y, R, n, m, u < 1 && i ? u * 26 : 0, sh);
+        const lv = i * K, a = floor(lv + 1e-6), f = lv - a, big = K > 0 && i > 0, N = big ? min(32, (32 >> i) << (a + (f > 0 ? 1 : 0))) : n, M = big ? (f > 0 ? 1 - f : 0) : m, v = min(i, big ? i - lv : j + m);
+        g.save(); if (up){ g.beginPath(); g.rect(0, 0, w, PY[1]); g.clip(); }   /* スマホの下の段：親をまたがず、下の線の裏から出る */
+        hog(g, x, y, R, N, M, v, u < 1 && i && !up && !K ? u * 26 : 0, sh); g.restore();
+        if (i > 2) lens(i - 3, S.rm ? 1 : ease.outBack(clamp(la / .45)), N, M, v);
         const o = i ? sm(.8, 1, u) : 1, s = `毛${K > .5 ? 32 : LB[i][1]}本`; if (em[i].textContent !== s) em[i].textContent = s; const W = lb[i].offsetWidth;
         if (!nar) put(lb[i], clamp(PX[i] - W / 2, 20, w - W - 14), PY[i] + 16, o); else put(lb[i], clamp(PX[i] - W / 2, 6, w - W - 6), PY[i] + 6, o); }
       g.fillStyle = BK; g.fillRect(0, GY[0], w, nar ? 2 : 3); if (nar) g.fillRect(0, GY[1], w, 2);
-      /* 題字：32本の毛先でなでた跡で、左から塗られる */
-      const p = clamp((t - 3.7) / 1.15);
-      if (p > 0){ g.save(); if (p < 1){ g.beginPath(); const H = fs * 2.5 / 32; for (let i = 0; i < 32; i++){ const q = clamp(p * 1.7 - (i > 15 ? .42 : 0) - .22 * (.5 + .5 * sin(i * 2.4))), W = fs * 6 * ease.inOutSine(q); if (W > 0) g.rect(hx - 6, hy + i * H, W, H * (q < 1 ? .72 : 1.02)); } g.clip(); }
+      /* 題字：左から、ふちが毛先のようにそろわない1なでで塗る */
+      const p = clamp((t - 3.9) / .75);
+      if (p > 0){ g.save(); if (p < 1){ const H = fs * 2.5 / 32, X = lerp(-.7 * fs, fs * 6.2, ease.inOutSine(p)); g.beginPath(); TE.forEach((q, i) => g.rect(hx - 6, hy + i * H, max(0, X + fs * .6 * q), H + .6)); g.clip(); }
         g.font = `900 ${fs}px ${GO}`; g.textBaseline = 'alphabetic'; HT.forEach((s, i) => { let x = hx; for (const c of s){ g.fillText(c, x, hy + fs * (.95 + i * 1.17)); x += fs * ('、。'.includes(c) ? .6 : .99); } }); g.restore(); }
       btn.style.opacity = sm(4.6, 5, t); btn.style.visibility = t > 4.6 ? 'visible' : 'hidden'; };
   }); } };
@@ -316,11 +335,14 @@ IT.zoo = { name:'動物園の案内板：4つの矢印が、行き先の動物�
     <p class="ft">くるみ丘動物園<span>北口の分かれ道</span></p>`, (S) => {
     const { w, h, nar, $$ } = S, OR = '#ff7a1c', BK = '#20140a', WH = '#fff3e0', FT = nar ? 44 : 58, H = h - FT, pn = $$('.pn'), nm = $$('.pn .nm');
     const c = round(w * .265), PN = nar ? [[0, H * .26, w / 2, H * .48], [0, 0, w, H * .26], [0, H * .74, w, H * .26], [w / 2, H * .26, w / 2, H * .48]] : [[0, 0, c, H], [c, 0, w - 2 * c, H / 2], [c, H / 2, w - 2 * c, H / 2], [w - c, 0, c, H]];
-    const COL = [[OR, BK], [WH, BK], [BK, OR], [OR, BK]]; if (nar) COL[3] = [WH, BK], COL[1] = [OR, BK], COL[0] = [WH, BK], COL[3] = [OR, BK];
+    const COL = [[OR, BK], [WH, BK], [BK, OR], [OR, BK]];
     PN.forEach(([x, y, W, HH], i) => { Object.assign(pn[i].style, { left:x + 'px', top:y + 'px', width:W + 'px', height:HH + 'px', color:COL[i][1] }); });
     /* 輪かくを、矢印（q=0）と動物（q=1）の間で動かす。角は、同じ色の太さ8の線で丸める */
     const fin = (g) => { g.closePath(); g.fill(); g.stroke(); }, dot = (g, x, y, r) => { if (r > .2){ g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); } };
     const mir = (g, f) => { for (const s of [1, -1]){ g.save(); g.scale(s, 1); f(); g.restore(); } };
+    const NS = document.createElementNS('http://www.w3.org/2000/svg', 'path'), pts = (d, n = 26) => { NS.setAttribute('d', d); const l = NS.getTotalLength(), a = []; for (let i = 0; i < n; i++){ const p = NS.getPointAtLength(l * i / (n - 1)); a.push([p.x, p.y]); } return a; };
+    const PGA = ['M0 170L95 20', 'M95 20L22 20', 'M22 20V-170', 'M22 -170H-22', 'M-22 -170V20', 'M-22 20H-95', 'M-95 20L0 170'].flatMap(d => pts(d));
+    const PGB = ['M0 170L9 142C34 138 44 110 43 84C43 68 48 58 60 48C84 30 104 4 110 -22C113 -38 104 -42 96 -34', 'M96 -34C84 -18 70 -8 56 -2', 'M56 -2C60 -56 46 -108 24 -134L28 -164', 'M28 -164L8 -146L0 -160L-10 -152L-20 -160L-22 -136', 'M-22 -136C-50 -108 -66 -56 -60 -2', 'M-60 -2C-72 -8 -84 -16 -92 -28', 'M-92 -28C-100 -36 -108 -30 -105 -16C-98 8 -82 32 -60 48C-46 58 -42 68 -42 84C-42 110 -34 138 -9 142L0 170'].flatMap(d => pts(d));
     const DRAW = [
       /* エイ：先の三角がひれに、軸が尾になる */
       (g, q, t, bg) => { const L = (a, b) => a + (b - a) * q, fl = q * 13 * sin(t * 3.2), sw = q * 17 * sin(t * 3.2 - 1.4); mir(g, () => { g.beginPath(); g.moveTo(0, -170); g.bezierCurveTo(L(31.7, 44), L(-120, -160), L(63.3, 82), L(-70, -92) + fl * .4, L(95, 116), L(-20, -34) + fl); g.bezierCurveTo(L(70, 84), L(-20, -8) + fl * .6, L(46, 34), L(-20, 24), L(22, 9), L(-20, 66)); g.lineTo(0, L(-20, 66)); fin(g); }); g.beginPath(); g.moveTo(-L(22, 9), L(-24, 60)); g.bezierCurveTo(-L(22, 7), 100, -L(22, 5) + sw * .4, 130, -L(22, 1) + sw, 170); g.lineTo(L(22, 1) + sw, 170); g.bezierCurveTo(L(22, 5) + sw * .4, 130, L(22, 7), 100, L(22, 9), L(-24, 60)); fin(g); g.fillStyle = bg; mir(g, () => { dot(g, 19, -116, 6.5 * q); dot(g, 52, -56, 6 * q); dot(g, 76, -46 + fl * .5, 4.5 * q); dot(g, 40, -28, 4.5 * q); }); },
@@ -331,25 +353,25 @@ IT.zoo = { name:'動物園の案内板：4つの矢印が、行き先の動物�
         g.lineWidth = 5; jaw(op * .35, [[66, 0], [200, 0], [170, 17], [120, 46], [66, 77]], [[66, 2], [194, 3], [198, 14], [122, 34], [60, 38]], [98, 124, 150, 176], -1);
         jaw(-op, [[66, 0], [200, 0], [160, -23], [130, -40], [110, -52], [90, -63], [66, -77]], [[62, -1], [204, -2], [206, -20], [132, -34], [116, -58], [84, -62], [58, -38]], [86, 112, 138, 164, 190], 1); g.fillStyle = bg; g.save(); g.translate(72, 0); g.rotate(-op); g.translate(-72, 0); dot(g, 100, -44, 7 * q); dot(g, 190, -13, 3.4 * q); g.restore(); },
       /* ヘビ：軸が波うって、しっぽがのびる */
-      (g, q, t, bg, f) => { const N = 64, Z = [[-206, 86], [-176, 104], [-146, 78], [-136, 22], [-112, -38], [-62, -58], [-6, -44], [62, -56]], P = []; for (let i = 0; i <= N; i++){ const u = i / N, l0 = 110, l1 = 78.5, l2 = 120, s = u * (l0 + l1 + l2); let x, y; if (s < l0){ x = -110; y = 104 - s; } else if (s < l0 + l1){ const a = (s - l0) / 50; x = -60 - 50 * cos(a); y = -6 - 50 * sin(a); } else { x = -60 + (s - l0 - l1); y = -56; }
-          const v = u * (Z.length - 1), j = min(Z.length - 2, floor(v)), k = v - j, p = [Z[max(0, j - 1)], Z[j], Z[j + 1], Z[min(Z.length - 1, j + 2)]], cr = (a, b, c2, d) => .5 * (2 * b + (c2 - a) * k + (2 * a - 5 * b + 4 * c2 - d) * k * k + (3 * b - a - 3 * c2 + d) * k * k * k), wv = 9 * (1 - u) * sin(t * 4 - u * 9); P.push([lerp(x, cr(...p.map(a => a[0])), q), lerp(y, cr(...p.map(a => a[1])) + wv, q), lerp(22, 3 + 19 * sm(0, .5, u), q)]); }
+      (g, q, t, bg, f) => { const N = 64, Z = [[-214, 66], [-196, 100], [-154, 106], [-116, 82], [-104, 34], [-114, -14], [-88, -52], [-40, -58], [10, -56], [62, -56]], P = []; for (let i = 0; i <= N; i++){ const u = i / N, l0 = 110, l1 = 78.5, l2 = 120, s = u * (l0 + l1 + l2); let x, y; if (s < l0){ x = -110; y = 104 - s; } else if (s < l0 + l1){ const a = (s - l0) / 50; x = -60 - 50 * cos(a); y = -6 - 50 * sin(a); } else { x = -60 + (s - l0 - l1); y = -56; }
+          const v = u * (Z.length - 1), j = min(Z.length - 2, floor(v)), k = v - j, p = [Z[max(0, j - 1)], Z[j], Z[j + 1], Z[min(Z.length - 1, j + 2)]], cr = (a, b, c2, d) => .5 * (2 * b + (c2 - a) * k + (2 * a - 5 * b + 4 * c2 - d) * k * k + (3 * b - a - 3 * c2 + d) * k * k * k), wv = 5 * (1 - u) * sin(t * 4 - u * 9), up = sm(.24, .36, u) * (1 - sm(.5, .62, u)); P.push([lerp(x, cr(...p.map(a => a[0])) + wv * up, q), lerp(y, cr(...p.map(a => a[1])) + wv * (1 - up) * (1 - sm(.6, .75, u)), q), lerp(22, 3 + 19 * sm(0, .5, u), q)]); }
         const E = P.map(([x, y, r], i) => { const a = P[max(0, i - 1)], b = P[min(N, i + 1)], d = hypot(b[0] - a[0], b[1] - a[1]) || 1; return [x, y, -(b[1] - a[1]) / d * r, (b[0] - a[0]) / d * r]; }); g.beginPath(); E.forEach(([x, y, nx, ny], i) => i ? g.lineTo(x + nx, y + ny) : g.moveTo(x + nx, y + ny)); E.reverse().forEach(([x, y, nx, ny]) => g.lineTo(x - nx, y - ny)); fin(g);
         const L = (a, b) => a + (b - a) * q, hy = P[N][1]; g.save(); g.translate(0, hy); for (const s of [1, -1]){ g.save(); g.scale(1, s); g.beginPath(); g.moveTo(176, 0); g.bezierCurveTo(L(139, 164), L(-22, -30), L(101, 112), L(-44, -54), L(64, 78), L(-66, -46)); g.lineTo(L(64, 48), L(-20, -21)); g.lineTo(L(64, 48), 0); fin(g); g.restore(); }
         const tg = q * (22 + 20 * max(0, sin(t * 5)) + 14 * f); if (q > .4){ g.beginPath(); g.lineWidth = 6; g.lineCap = 'round'; g.moveTo(176, 0); g.lineTo(176 + tg * .6, 0); g.lineTo(176 + tg, -9); g.moveTo(176 + tg * .6, 0); g.lineTo(176 + tg, 9); g.stroke(); } g.fillStyle = bg; dot(g, 124, -23, 6.5 * q); dot(g, 124, 23, 6.5 * q); g.restore(); for (let i = 14; i < N - 2; i += 8) dot(g, P[i][0], P[i][1], q * min(6.5, P[i][2] * .34)); },
-      /* ペンギン：先の三角の角が、つばさになる */
-      (g, q, t, bg) => { const L = (a, b) => a + (b - a) * q, fl = q * 12 * sin(t * 4); mir(g, () => { g.beginPath(); g.moveTo(0, 170); g.bezierCurveTo(L(31.7, 14), L(120, 142), L(50, 40), L(91, 138), L(54, 44), L(85, 74)); g.bezierCurveTo(L(68, 84), L(63, 46), L(82, 112), L(41, 6) + fl * .5, L(95, 116), L(20, -48) + fl); g.bezierCurveTo(L(76, 88), L(20, -28) + fl * .5, L(46, 66), L(20, 2), L(22, 48), L(20, 14)); g.bezierCurveTo(L(22, 56), L(-40, -50), L(22, 42), L(-110, -122), L(22, 13), L(-170, -160)); g.lineTo(0, L(-170, -160)); fin(g); if (q > .05){ g.beginPath(); [[6, -150], [5, -190], [13, -182], [20, -196], [28, -183], [38, -186], [20, -148]].forEach(([x, y], i) => i ? g.lineTo(x * q, -150 + (y + 150) * q) : g.moveTo(x * q, y)); g.lineWidth = 5; fin(g); g.lineWidth = 8; } });
-        g.fillStyle = bg; if (q > .05) mir(g, () => { g.beginPath(); g.moveTo(-1, 76); g.bezierCurveTo(26 * q, 74, 33 * q, 30, 33 * q, -10); g.bezierCurveTo(33 * q, -70, 20 * q, -112, -1, -124); g.closePath(); g.fill(); dot(g, 19, 104, 5.5 * q); }); }];
-    const DIR = [[0, -1], [1, 0], [1, 0], [0, 1]], ORD = [1.95, .9, 2.95, 3.95], SZ = [[250, 380], [430, 170], [440, 218], [250, 380]], k = PN.map(([, , W, HH], i) => min(W * (nar ? .92 : .88) / SZ[i][0], HH * (i % 3 ? (nar ? .72 : .80) : (nar ? .68 : .74)) / SZ[i][1]));
+      /* ペンギン：矢印と動物の輪かくを、同じ7つの区間に分けて点を対応させる。横顔（目は1つ、腹は片側） */
+      (g, q, t, bg) => { const fl = q * 12 * sin(t * 4); g.beginPath(); PGA.forEach(([x, y], i) => { const [X, Y] = PGB[i], k = sm(44, 112, abs(X)); g.lineTo(lerp(x, X, q), lerp(y, Y, q) + fl * k); }); fin(g);
+        if (q > .05){ g.fillStyle = bg; g.beginPath(); const B = (x, y) => [-14 + (x + 14) * q, y]; g.moveTo(...B(-27, 100)); g.bezierCurveTo(...B(-34, 66), ...B(-50, 40), ...B(-50, -10)); g.bezierCurveTo(...B(-52, -60), ...B(-40, -100), ...B(-20, -122)); g.bezierCurveTo(...B(8, -90), ...B(14, -10), ...B(4, 46)); g.bezierCurveTo(...B(0, 74), ...B(-10, 92), ...B(-27, 100)); g.closePath(); g.fill(); dot(g, 5, 112, 7 * q); } }];
+    const DIR = [[0, -1], [1, 0], [1, 0], [0, 1]], ORD = [1.95, .9, 2.95, 3.95], SZ = [[250, 380], [430, 170], [440, 218], [250, 380]], k = PN.map(([, , W, HH], i) => min(W * (nar && i % 3 === 0 ? .92 : .88) / SZ[i][0], (i % 3 ? HH * (nar ? .70 : .80) : nar ? HH - 98 : HH * .74) / SZ[i][1]));
     const hit = [-9, -9, -9, -9]; pn.forEach((b, i) => b.onclick = () => { S.skip(); hit[i] = S.T; if (S.rm){ S.flip = S.flip === i ? -1 : i; } S.redraw(); }); S.flip = -1; S.reset = () => { hit.fill(-9); S.flip = -1; };
     S.draw = (t) => { const g = S.g; PN.forEach(([x, y, W, HH], i) => { const [bg, fg] = COL[i], u = t - hit[i], again = hit[i] > 0 && u < 9; let q = pr(t, ORD[i], .62, ease.outBack), a = t - ORD[i] - .5; if (again && !S.rm){ q = u < .35 ? 1 - ease.inOutCubic(u / .35) : pr(u, .6, .55, ease.outBack); a = u - 1.1; } if (S.rm) q = S.flip === i ? 0 : 1;
           const go = !S.rm && a > 0 && a < 1.2 ? sin(PI * clamp(a / 1.2)) * (1 - a / 1.2) : 0, bite = !S.rm && a > 0 && a < 1.3 ? sin(PI * clamp(a / .75)) ** 2 + (a > .8 ? .5 * sin(PI * (a - .8) / .5) ** 2 : 0) : S.rm ? .75 : mod(t - 5, 4) < .7 && t > 7 ? sin(PI * mod(t - 5, 4) / .7) ** 2 : .32 * sm(1.3, 1.9, a);
-          g.save(); g.beginPath(); g.rect(x, y, W, HH); g.clip(); g.fillStyle = bg; g.fillRect(x, y, W, HH); const nx = i === 1 ? (nar ? 0 : 6) : i === 2 ? -6 : 0, ny = i === 1 ? (nar ? 4 : 2) : i === 2 ? (nar ? 0 : -4) : i === 0 ? (nar ? 2 : 0) : (nar ? 4 : 6); g.translate(x + W / 2 + nx + DIR[i][0] * go * (nar ? 8 : 46), y + HH / 2 + ny + DIR[i][1] * go * (nar ? 14 : 28)); g.scale(k[i], k[i]); g.fillStyle = g.strokeStyle = fg; g.lineWidth = 8; g.lineJoin = 'round'; DRAW[i](g, q, S.rm ? 1.2 : t, bg, bite); g.restore(); const o = S.rm ? 1 : again ? 1 : sm(ORD[i] + .15, ORD[i] + .5, t); nm[i].style.opacity = o; });
+          g.save(); g.beginPath(); g.rect(x, y, W, HH); g.clip(); g.fillStyle = bg; g.fillRect(x, y, W, HH); const nx = i === 1 ? (nar ? 4 : 6) : i === 2 ? -6 : 0, ny = i === 1 ? (nar ? -1 : 2) : i === 2 ? (nar ? 0 : -4) : nar ? -10 : i ? 2 : 0; g.translate(x + W / 2 + nx + DIR[i][0] * go * (nar ? 8 : 46), y + HH / 2 + ny + DIR[i][1] * go * (nar ? 12 : 28)); g.scale(k[i], k[i]); g.fillStyle = g.strokeStyle = fg; g.lineWidth = 8; g.lineJoin = 'round'; DRAW[i](g, q, S.rm ? 1.2 : t, bg, bite); g.restore(); const o = S.rm ? 1 : again ? 1 : sm(ORD[i] + .15, ORD[i] + .5, t); nm[i].style.opacity = o; });
       g.fillStyle = BK; if (nar){ g.fillRect(0, PN[0][1] - 1.5, w, 3); g.fillRect(0, PN[2][1] - 1.5, w, 3); g.fillRect(w / 2 - 1.5, PN[0][1], 3, PN[0][3]); } else { g.fillRect(c - 2, 0, 4, H); g.fillRect(w - c - 2, 0, 4, H); } g.fillStyle = WH; g.fillRect(0, H, w, FT); g.fillStyle = BK; g.fillRect(0, H - 2, w, nar ? 3 : 4); };
   }); } };
 
 Object.assign(IT.zoo, {
   desc:'案内板の絵文字を、1つの決まりから何種類も作る見本です。はじめは、太い矢印が4つあるだけ。向きはもう読めます。次に、ワニ・エイ・ヘビ・ペンギンの順に、矢印が1つずつ動物に変わります。先の三角はあごやつばさに、軸は胴や尾になり、行き先が分かります。どの動物も、矢印の先と軸の向きを残しているので、変わったあとも矢印として読めます。変わった動物は、案内する向きへ少しだけ進みます。押すと、矢印にもどって、もう一度変わります。動物園・水族館・校舎・駅などの案内や、地図アプリの絵文字に向きます。',
-  recipe:[['そろえた物', '長さ340〜400、軸の太さ40〜44、先の三角の幅はその3〜4倍、角の丸みは半径4。4つとも同じ作り方'], ['残した物', '矢印の先の位置と、軸の向き。ここを動かすと、矢印に見えなくなる'], ['変えた所', 'エイ＝三角のふちをふくらませ、軸を細い尾に／ワニ＝三角を上下のあごに割り、足とせなかのとげを足す／ヘビ＝軸を波うたせ、尾をのばす／ペンギン＝三角の角をつばさに'], ['画面の割合', '左右の縦長の面が幅の26.5%ずつ、中央の47%を上下に2つ。動物は面の高さの約7〜8割'], ['文字の比', '動物の名前34px、距離22px、向きの言葉16px、園の名前21px'], ['時間', '0.9・1.95・2.95・3.95秒に1つずつ。1回0.62秒で、少し行き過ぎて止まる'], ['変わった後', '1.2秒で、向きの方へ最大約30px進んで戻る。ワニは1回かむ'], ['色', '橙 #ff7a1c、黒 #20140a、生成り #fff3e0。面ごとに地と絵の色を入れ替える']],
+  recipe:[['そろえた物', '長さ340〜400、軸の太さ40〜44、先の三角の幅はその3〜4倍、角の丸みは半径4。4つとも同じ作り方'], ['残した物', '矢印の先の位置と、軸の向き。ここを動かすと、矢印に見えなくなる'], ['変えた所', 'エイ＝三角のふちをふくらませ、軸を細い尾に／ワニ＝三角を上下のあごに割り、足とせなかのとげを足す／ヘビ＝曲がり角は残し、尾だけをくねらせる／ペンギン＝三角の角をつばさに、軸を太い胴に。目は1つ、腹は片側だけぬいて横顔に'], ['画面の割合', '左右の縦長の面が幅の26.5%ずつ、中央の47%を上下に2つ。動物は面の高さの約7〜8割。スマホは、動物を文字の手前で止め、進んで戻る分のすき間も空ける'], ['文字の比', '動物の名前34px、距離22px、向きの言葉16px、園の名前21px'], ['時間', '0.9・1.95・2.95・3.95秒に1つずつ。1回0.62秒で、少し行き過ぎて止まる'], ['変わった後', '1.2秒で、向きの方へ最大約27px（スマホは約7px）進んで戻る。ワニは1回かむ'], ['色', '橙 #ff7a1c、黒 #20140a、生成り #fff3e0。ワニは生成りに黒、ヘビは黒に橙、エイとペンギンは橙に黒。どの幅でも同じ']],
   reduce:'4つとも動物になった1枚で止めます。押すと、その面だけ矢印と動物が入れ替わります。',
   prompt:`架空の「くるみ丘動物園」の分かれ道に立つ案内板を、画面いっぱいに作ってください。矢印が、そのまま行き先の動物になる絵文字を4つ使います。Canvas か SVG の図形で描きます。
 
@@ -358,13 +380,13 @@ Object.assign(IT.zoo, {
 ・動物の形：矢印の「先の位置」と「軸の向き」は動かさない。
   エイ＝先の三角の両わきを外へふくらませてひれに、軸を細い尾に。目と、背中の点。
   ワニ＝横から見た形。三角を上あごと下あごに分けて口を開け、歯を付ける。軸は胴になり、左のはしが細い尾に。背中のとげ、足2本、目。
-  ヘビ＝真上から見た形。軸の線を波うたせて尾をのばす。三角は丸みのある頭に。目2つと、二またの舌。
-  ペンギン＝もぐって泳ぐ姿を腹側から。三角の先がくちばし、三角の両角が後ろへのびてつばさ、軸が太って胴に。腹は地の色でぬく。
+  ヘビ＝真上から見た形。曲がり角と、そこから先はまっすぐのまま残し、尾だけをくねらせて細くする。三角は丸みのある頭に。目2つと、二またの舌。
+  ペンギン＝真下へもぐる横顔。三角の先が細いくちばし、三角の両角が先の丸いつばさ、軸が太って胴に。目は1つ。腹は、体の片側だけを地の色でぬく（まん中に大きくぬくと、虫に見える）。足は短く。
 ・画面の組み方：左右に幅26.5%の縦長の面（上向きと下向き）、中央47%を上下に2つ（右へ・右に曲がる）。面の間は4pxの黒い線。各面の左上に動物の名前34px、下に向きの言葉16pxと距離22px。いちばん下に高さ58pxの帯で、園の名前。文字は太いゴシック。
-・色：橙 #ff7a1c、黒 #20140a、生成り #fff3e0 の3色だけ。左右は橙に黒、中央の上は生成りに黒、下は黒に橙。
+・色：橙 #ff7a1c、黒 #20140a、生成り #fff3e0 の3色だけ。エイとペンギンは橙に黒、ワニは生成りに黒、ヘビは黒に橙。画面の幅が変わっても、同じ動物は同じ色。
 ・動き：0秒では矢印と、向き・距離だけを見せる。0.9秒からワニ、エイ、ヘビ、ペンギンの順に約1秒おきに、0.62秒で形を変え、少し行き過ぎて止める。変わる途中も1つの形のまま、点の位置を動かす（2枚の絵の重ねがえにしない）。名前は形が変わる時に出す。変わった動物は、案内する向きへ少し進んで戻る。
 ・各面は本物のボタン。押すと、矢印にもどって、もう一度動物になる。
-・スマホ：上から、右へ／（まっすぐ・階段を下りる）を左右に／右に曲がる、の3段。
+・スマホ：上から、右へ／（まっすぐ・階段を下りる）を左右に／右に曲がる、の3段。動物は、名前と向きの言葉の間に収め、進んで戻る時も文字に重ねない。
 ・動きを減らす設定では、4つとも動物の1枚で止める。
 ・入れない物：実在の動物園や標識の絵文字に似せること、影、グラデーション、毛やうろこの細かい模様。`,
   code:`// 輪かくの点を、矢印の位置 a から動物の位置 b へ、同じ割合 q で動かす
