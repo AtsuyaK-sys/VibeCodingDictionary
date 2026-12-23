@@ -403,3 +403,126 @@
 .mx-x-app-asa button:focus-visible{ outline:3px solid #1d1a16 !important; outline-offset:-3px !important; }
 .mx-x-app-asa :is(.go, .bt button):focus-visible{ outline-offset:3px !important; }
 /*</asa>*/
+/*<tori>*/
+/* ========== 鳥の声の標本箱 ==========
+   上は、横いっぱいの声の波。下は、標本の引き出し。--a・--b はさんだ所の左右のはし、--nh 波の高さ は JS が入れる */
+/* 1 骨組み */
+.mx-x-app-tori .wa{ position:relative; }
+.mx-x-app-tori header{ margin:28px 24px 26px; padding:4px 8px; display:grid; grid-template-columns:minmax(0, 1fr) auto auto; gap:4px 40px; align-items:baseline; }
+.mx-x-app-tori .nami{ position:relative; height:var(--nh); }
+.mx-x-app-tori .e{ position:absolute; inset:0; z-index:1; pointer-events:none; }
+.mx-x-app-tori:not(.has-art) .e{ position:absolute; inset:44px 24px; z-index:0; }
+.mx-x-app-tori .e svg{ display:block; }
+.mx-x-app-tori .hasa{ position:absolute; top:0; bottom:0; left:var(--a); width:calc(var(--b) - var(--a)); border:solid #555; border-width:0 2px; background:#0001; }
+.mx-x-app-tori .byo{ position:absolute; z-index:2; left:var(--b); bottom:12px; margin-left:12px; white-space:nowrap; }
+.mx-x-app-tori .nami input{ position:absolute; z-index:3; left:2px; width:calc(100% - 4px); height:44px; margin:0; background:none; -webkit-appearance:none; appearance:none; pointer-events:none; }
+.mx-x-app-tori .r0{ top:0; }
+.mx-x-app-tori .r1{ bottom:0; }
+.mx-x-app-tori .nami input::-webkit-slider-runnable-track{ height:44px; background:none; }
+.mx-x-app-tori .nami input::-moz-range-track{ height:44px; background:none; }
+.mx-x-app-tori .nami input::-webkit-slider-thumb{ -webkit-appearance:none; box-sizing:border-box; width:44px; height:44px; border:15px solid transparent; border-width:9px 16px; border-radius:0; background:linear-gradient(#444 0 0) padding-box; pointer-events:auto; cursor:ew-resize; }
+.mx-x-app-tori .nami input::-moz-range-thumb{ box-sizing:border-box; width:44px; height:44px; border:solid transparent; border-width:9px 16px; border-radius:0; background:linear-gradient(#444 0 0) padding-box; pointer-events:auto; cursor:ew-resize; }
+.mx-x-app-tori.hashi .byo{ left:auto; right:calc(100% - var(--a)); margin:0 12px 0 0; }
+.mx-x-app-tori .ok{ align-self:center; }
+.mx-x-app-tori .me{ position:relative; height:26px; margin:6px 24px 0; }
+.mx-x-app-tori .me li{ white-space:nowrap; position:absolute; left:calc(var(--k) * 100%); transform:translateX(-50%); }
+.mx-x-app-tori form{ margin:22px 24px 26px; padding:8px; display:grid; grid-template:"k n g" auto "e e e" minmax(52px, auto) / auto minmax(0, 1fr) auto; gap:8px 20px; align-items:start; }
+.mx-x-app-tori .kiku{ grid-area:k; }
+.mx-x-app-tori .go{ grid-area:g; }
+.mx-x-app-tori :is(.err, .ok){ grid-area:e; }
+.mx-x-app-tori .nm{ grid-area:n; display:grid; grid-template-columns:auto minmax(0, 1fr); gap:4px 14px; align-items:center; }
+.mx-x-app-tori .nm input{ height:52px; min-width:0; width:100%; padding:0 12px; border:1px solid #777; border-radius:0; background:#fff; color:inherit; }
+.mx-x-app-tori .nm small{ grid-column:2; }
+.mx-x-app-tori :is(.kiku, .go){ min-height:52px; padding:0 20px; border:1px solid #777; border-radius:0; background:#eee; color:inherit; cursor:pointer; }
+.mx-x-app-tori .hako{ margin:0 24px; padding:16px 16px 0; border:1px solid #888; }
+.mx-x-app-tori .hako ol{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; }
+.mx-x-app-tori .hako li{ --hh:150px; position:relative; height:var(--hh); padding:10px 12px; display:grid; grid-template-rows:minmax(0, 1fr) auto auto; border:1px solid #999; }
+.mx-x-app-tori .hako li p{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; white-space:nowrap; }
+.mx-x-app-tori .hako b{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.mx-x-app-tori .kara p{ grid-row:2; }
+.mx-x-app-tori .mi{ min-height:0; }
+.mx-x-app-tori .mi svg, .mx-x-app-tori .tobu svg{ display:block; width:100%; height:100%; }
+.mx-x-app-tori .mae{ margin:16px -16px 0; min-height:52px; display:grid; place-items:center; border-top:1px solid #888; }
+.mx-x-app-tori .tobu{ position:absolute; z-index:4; left:0; top:0; transform-origin:0 0; visibility:hidden; }
+.mx-x-app-tori footer{ margin:22px 24px 26px; padding:4px 8px; }
+.mx-x-app-tori path{ fill:none; stroke:#444; stroke-width:2; }
+.mx-x-app-tori :is(.mi, .tobu) path{ stroke-width:.55; }
+.mx-x-app-tori:not(.has-art) .mi svg{ opacity:.35; }
+@container (max-width:599px){
+  .mx-x-app-tori header{ margin:12px 10px 14px; grid-template-columns:minmax(0, 1fr); }
+  .mx-x-app-tori form{ margin:10px 10px 16px; padding:6px; grid-template:"k" auto "n" auto "e" auto "g" auto / minmax(0, 1fr); gap:10px; }
+  .mx-x-app-tori .nm{ grid-template-columns:minmax(0, 1fr); }
+  .mx-x-app-tori .nm small{ grid-column:1; }
+  .mx-x-app-tori .hako{ margin:0 10px; padding:10px 10px 0; }
+  .mx-x-app-tori .hako ol{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+  .mx-x-app-tori .hako li{ --hh:118px; padding:8px; }
+  .mx-x-app-tori .hako small{ position:absolute; left:8px; top:6px; }
+  .mx-x-app-tori .mae{ margin:10px -10px 0; }
+  .mx-x-app-tori footer{ margin:14px 10px; }
+}
+/* 2 文字：明朝を、小さく。大きな字は使わず、余白で読ませる */
+.mx-x-app-tori.has-type{ --min:"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; }
+.mx-x-app-tori.has-type h3{ font:600 24px/1.4 var(--min); letter-spacing:.12em; }
+.mx-x-app-tori.has-type header p{ font-size:13px; letter-spacing:.04em; }
+.mx-x-app-tori.has-type .byo{ font:600 20px/1 var(--min); }
+.mx-x-app-tori.has-type .me{ font-size:12px; }
+.mx-x-app-tori.has-type .nm label{ font:600 17px/1.4 var(--min); letter-spacing:.06em; }
+.mx-x-app-tori.has-type .nm input{ font:600 20px/1.4 var(--min); }
+.mx-x-app-tori.has-type .nm small{ font-size:12px; }
+.mx-x-app-tori.has-type :is(.kiku, .go){ font-size:15px; font-weight:700; }
+.mx-x-app-tori.has-type .hako b{ font:600 18px/1.5 var(--min); letter-spacing:.06em; }
+.mx-x-app-tori.has-type .hako li :is(small, span){ font-size:12px; }
+.mx-x-app-tori.has-type .mae span{ font:600 14px/1.4 var(--min); letter-spacing:.16em; }
+.mx-x-app-tori.has-type .ok{ font:600 18px/1.6 var(--min); }
+@container (max-width:599px){
+  .mx-x-app-tori.has-type h3{ font-size:21px; }
+  .mx-x-app-tori.has-type .hako b{ font-size:15px; letter-spacing:0; }
+  .mx-x-app-tori.has-type .byo{ font-size:17px; }
+  .mx-x-app-tori.has-type .ok{ font-size:16px; }
+}
+/* 3 色：うすい灰緑に、墨。黄緑は、はさんだ所と、その札だけ */
+.mx-x-app-tori.has-color{ background:#d5dbce; color:#20251f; }
+.mx-x-app-tori.has-color .hasa{ border-color:#20251f; background:#c6dc35; }
+.mx-x-app-tori.has-color .e{ --pic:#b9c2b0; }
+.mx-x-app-tori.has-color .nami input::-webkit-slider-thumb{ background-image:linear-gradient(#20251f 0 0); }
+.mx-x-app-tori.has-color .nami input::-moz-range-thumb{ background-image:linear-gradient(#20251f 0 0); }
+.mx-x-app-tori.has-color .byo{ padding:4px 0; background:#d5dbce; }
+.mx-x-app-tori.has-color path{ stroke:#20251f; }
+.mx-x-app-tori.has-color .soto{ stroke:#76826e; }
+.mx-x-app-tori.has-color .kiku{ border:2px solid #20251f; background:transparent; }
+.mx-x-app-tori.has-color .go{ border-color:#20251f; background:#20251f; color:#f4f6ef; }
+.mx-x-app-tori.has-color .nm input{ border:0; border-bottom:2px solid #20251f; background:#f4f6ef; }
+.mx-x-app-tori.has-color .hako{ border:0; background:#8d9983; }
+.mx-x-app-tori.has-color .hako li{ border:0; background:#7b8771; }
+.mx-x-app-tori.has-color .hako .fuda{ background:#f4f6ef; }
+.mx-x-app-tori.has-color .hako .new, .mx-x-app-tori.has-color .tobu{ background:#c6dc35; }
+.mx-x-app-tori.has-color .hako .kara{ color:#fff; }
+.mx-x-app-tori.has-color .mae{ border:0; background:#5f6b57; }
+.mx-x-app-tori.has-color .mae span{ padding:5px 18px; background:#f4f6ef; }
+/* 4 絵：岸の木立と、水にうつる影のような波。引き出しの仕切りと、虫ピン */
+.mx-x-app-tori .mizu2{ opacity:.42; }
+.mx-x-app-tori .kishi{ stroke-width:1 !important; }
+.mx-x-app-tori .hari{ stroke-width:2; }
+.mx-x-app-tori .ato2{ stroke-width:7; stroke-dasharray:2 4; }
+.mx-x-app-tori.has-art .hako{ box-shadow:inset 0 0 0 5px #6f7b66; }
+.mx-x-app-tori.has-art .hako li{ box-shadow:inset 0 6px #6a755f; }
+.mx-x-app-tori.has-art .hako .fuda{ margin:4px; height:calc(var(--hh) - 8px); box-shadow:none; outline:4px solid #7b8771; }
+.mx-x-app-tori.has-art .fuda::before{ content:""; position:absolute; left:50%; top:7px; width:8px; height:8px; margin-left:-4px; border-radius:50%; background:#20251f; box-shadow:2px 3px 0 #20251f33; }
+.mx-x-app-tori.has-art .mae{ position:relative; box-shadow:inset 0 4px #4c5745; }
+/* 5 動き */
+.mx-x-app-tori.nuke .hasa{ background:none; border-color:#76826e; border-style:dashed; }
+.mx-x-app-tori .hako .matsu > *, .mx-x-app-tori .matsu::before{ visibility:hidden; }
+.mx-x-app-tori.has-color .hako .matsu{ background:#7b8771; }
+.mx-x-app-tori.tobi .tobu{ visibility:visible; }
+/* 6 仕上げ */
+.mx-x-app-tori .err{ display:flex; align-items:center; gap:10px; padding:10px 12px; border:2px solid #8c2a12; background:#f4f6ef; color:#7d230d; font-weight:700; }
+.mx-x-app-tori .err::before{ content:"!"; flex:none; width:24px; height:24px; border-radius:50%; background:#8c2a12; color:#fff; text-align:center; line-height:24px; }
+.mx-x-app-tori.has-done .nm input[aria-invalid=true]{ box-shadow:0 0 0 3px #8c2a12; }
+.mx-x-app-tori.has-done .kara:first-child{ outline:2px dashed #f4f6ef; outline-offset:-8px; }
+.mx-x-app-tori.has-done .kiku:hover{ background:#f4f6ef; }
+.mx-x-app-tori.has-done .go:hover{ background:#3c4539; }
+.mx-x-app-tori :is(.kiku, .go, .nm input):focus-visible{ outline:3px solid #20251f !important; outline-offset:3px !important; }
+.mx-x-app-tori .nami input:focus-visible{ outline:0 !important; }
+.mx-x-app-tori .nami input:focus-visible::-webkit-slider-thumb{ outline:3px solid #20251f; outline-offset:-3px; }
+.mx-x-app-tori .nami input:focus-visible::-moz-range-thumb{ outline:3px solid #20251f; outline-offset:-3px; }
+/*</tori>*/

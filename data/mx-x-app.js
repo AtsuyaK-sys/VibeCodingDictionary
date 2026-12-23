@@ -288,6 +288,112 @@ IT.asa = XS.item({
 });
 
 /*</asa>*/
+/*<tori>*/
+/* ---------- 鳥の声の標本箱 ---------- 12秒の録音を、横いっぱいの波で見せる。1か所をはさんで切り出すと、その波だけが残って札になり、下の引き出しへ入る */
+const REC = 12, HANE = .4;   // 録音の長さ、はさめるいちばん短い長さ（秒）
+const KOE = [   // 声。[秒, 高さHz, 大きさ0〜1] を直線でつなぐ。絵の波と、鳴らす音の、両方のもと
+  [[1.2, 1500, 0], [1.35, 1500, .28], [2.1, 1500, .55], [2.4, 1500, .5], [2.45, 1500, 0], [2.55, 2900, 0], [2.6, 3000, .7], [2.72, 4100, 1], [2.8, 1500, .85], [2.92, 1100, .4], [3, 900, 0]],
+  [0, 1, 2, 3, 4].flatMap((i) => { const t = 5 + i * .4; return [[t, 5200, 0], [t + .03, 5200, .5], [t + .1, 5000, .55], [t + .13, 5000, 0], [t + .17, 3700, 0], [t + .2, 3700, .85], [t + .3, 3600, .78], [t + .35, 3600, 0]]; }),
+  [[8.9, 3300, 0], [8.98, 3400, .62], [9.5, 3200, .85], [9.75, 2500, .6], [10, 2800, .78], [10.25, 2300, .3], [10.35, 2200, 0]],
+];
+const kaze = (t) => .05 + .1 * Math.exp(-((t - 4.1) ** 2) / .35) + .08 * Math.exp(-((t - 11.2) ** 2) / .3) + .05 * Math.exp(-((t - .4) ** 2) / .2);
+const at3 = (P, t) => { for (let i = 1; i < P.length; i++) if (t <= P[i][0] && t >= P[i - 1][0]){ const a = P[i - 1], b = P[i], k = (t - a[0]) / (b[0] - a[0] || 1); return [lerp(a[1], b[1], k), lerp(a[2], b[2], k)]; } return [0, 0]; };
+const koe = (t) => max(...KOE.map((P) => at3(P, t)[1]));
+const NAMI = (() => { const r = rng(12); return Array.from({ length:1200 }, (_, i) => { const t = i / 100, v = koe(t); return min(1, v * (.66 + .34 * r()) + kaze(t) * (.35 + .65 * r())); }); })();   // 100分の1秒ごとの、波の高さ
+const HAKO = [   // 前にしまった札（新しい順）：名前、日、秒、波のもと（山の [まん中, 幅, 高さ]）
+  ['キジ', '4月10日', 1.1, [[.2, .07, 1], [.42, .08, .8], [.7, .16, .34]]], ['ヒバリ', '4月4日', 3.6, Array.from({ length:15 }, (_, i) => [.05 + i * .064, .02, .45 + .5 * abs(sin(i * 1.3))])],
+  ['ツグミ', '3月28日', .9, [[.25, .09, .7], [.7, .09, .9]]], ['メジロ', '3月21日', 2.4, Array.from({ length:9 }, (_, i) => [.07 + i * .108, .034, .4 + .55 * abs(cos(i * .9))])],
+];
+const toriHTML = `<div class="wa">
+  <header data-box><h3>鳥の声の標本箱</h3><p>2027年4月11日（日）　5時42分</p><p>沢の橋で、12秒</p></header>
+  <div class="nami"><div class="e" data-pic="声の波形"></div><i class="hasa" aria-hidden="true"></i><p class="byo"><output></output></p>
+    <input class="r0" type="range" min="0" max="${REC}" step="0.1" aria-label="切り出す所の、はじめ"><input class="r1" type="range" min="0" max="${REC}" step="0.1" aria-label="切り出す所の、おわり"></div>
+  <ol class="me" aria-hidden="true">${[0, 2, 4, 6, 8, 10, 12].map((n) => `<li style="--k:${n / REC}">${n}</li>`).join('')}</ol>
+  <form novalidate data-box><button type="button" class="kiku"><output>はさんだ所を聞く</output></button>
+    <p class="nm"><label for="ID-n">だれの声</label><input id="ID-n" type="text" maxlength="8" autocomplete="off" aria-describedby="ID-h ID-e"><small id="ID-h">分からない時は「ツピツピ」のように、聞こえたまま</small></p>
+    <button type="submit" class="go">札にして、しまう</button><p class="err" id="ID-e" hidden></p><p class="ok" hidden><output></output></p></form>
+  <section class="hako" data-box aria-label="標本箱"><ol></ol><p class="mae"><span>2027年　春の声</span></p></section>
+  <div class="tobu" aria-hidden="true"></div>
+  <footer data-box><p>録音も記録も、架空です。音は、ボタンを押した時だけ出ます。</p></footer></div>`;
+
+function tori(S){
+  const { $, $$, w, nar, data } = S, D = data; D.a = D.a ?? 4; D.b = D.b ?? 8; D.nm = D.nm || ''; D.add = D.add || []; D.cut = D.cut || [];
+  ids(S); const M = 24, W = w - M * 2, H = nar ? 210 : 380, X = (t) => M + t / REC * W, st = nar ? 3 : 4, base = H * .62, form = $('form'), r0 = $('.r0'), r1 = $('.r1'), nm = $('.nm input'), er = $('.err'), ok = $('.ok'), ol = $('.hako ol'), tobu = $('.tobu'), kiku = $('.kiku');
+  S.root.style.setProperty('--nh', H + 'px');
+  const e = $('.e'); e.innerHTML = `<svg viewBox="0 0 ${w} ${H}" width="${w}" height="${H}" role="img" aria-label="12秒の録音の波。声は3か所"><path class="soto"/><path class="soto mizu2"/><path class="uchi"/><path class="uchi mizu2"/><path class="kishi" d="M0 ${base}H${w}"/><path class="ato2"/><path class="hari"/></svg>`;
+  const [so, so2, u, u2, , ato, hari] = e.querySelectorAll('path'), N = floor(W / st);
+  const takasa = (t0, t1) => { let m = 0; for (let i = floor(t0 * 100); i < min(1200, ceil(t1 * 100)); i++) m = max(m, NAMI[i]); return m; };
+  const bars = Array.from({ length:N }, (_, i) => [i / N * REC + REC / N / 2, takasa(i / N * REC, (i + 1) / N * REC)]);
+  const kitta = (t) => D.cut.some(([a, b]) => t > a && t < b);
+  function draw(f){   // f(t) = その時刻の波を、何倍で描くか（切り出した所と、消えていく所は小さくなる）
+    const s = ['', '', '', '']; for (const [t, v] of bars){ const k = (f ? f(t) : 1) * (kitta(t) ? 0 : 1), h = max(1, v * base * .92 * k), x = P1(X(t)), i = t > D.a && t < D.b ? 2 : 0; s[i] += `M${x} ${P1(base - 1)}v${P1(-h)}`; s[i + 1] += `M${x} ${P1(base + 4)}v${P1(max(1, h * .5))}`; }
+    [so, so2, u, u2].forEach((p, i) => p.setAttribute('d', s[i])); ato.setAttribute('d', D.cut.map(([a, b]) => `M${P1(X(a))} ${base}h${P1(X(b) - X(a))}`).join(''));
+  }
+  const mini = (vals) => { const n = vals.length; return `<svg viewBox="0 0 ${n} 100" preserveAspectRatio="none" aria-hidden="true"><path d="${vals.map((v, i) => `M${i + .5} ${P1(64 - max(1.5, v * 60))}V${P1(64 + max(1, v * 30))}`).join('')}"/></svg>`; };
+  const cutVals = (a, b, n = 44) => Array.from({ length:n }, (_, i) => takasa(lerp(a, b, i / n), lerp(a, b, (i + 1) / n))), oldVals = (P, s) => { const r = rng(s); return Array.from({ length:44 }, (_, i) => max(.04 * r(), ...P.map(([c, wd, h]) => h * Math.exp(-(((i + .5) / 44 - c) ** 2) / (wd * wd)) * (.7 + .3 * r())))); };
+  const itsu = (r) => r.setAttribute('aria-valuetext', (+r.value).toFixed(1) + '秒');
+  function waku(){ r0.value = D.a; r1.value = D.b; itsu(r0); itsu(r1); S.root.style.setProperty('--a', P1(X(D.a)) + 'px'); S.root.style.setProperty('--b', P1(X(D.b)) + 'px'); $('.byo output').textContent = (D.b - D.a).toFixed(1) + '秒'; S.root.classList.toggle('hashi', X(D.b) > w - 90); S.root.classList.toggle('nuke', kitta((D.a + D.b) / 2)); }
+  function paint(){   // 標本箱：新しい札が、いつも最初の仕切りに入る
+    const L = [...D.add.map((q) => [q.n, '4月11日', q.b - q.a, cutVals(q.a, q.b)]), ...HAKO.map((q, i) => [q[0], q[1], q[2], oldVals(q[3], i + 3)])], open = D.add.length ? 0 : 1, T = L.length;
+    ol.innerHTML = Array.from({ length:8 }, (_, i) => { const q = L[i - open]; return q ? `<li class="fuda${i < D.add.length ? ' new' : ''}"><div class="mi">${mini(q[3])}</div><p><b><output>${esc(q[0])}</output></b><small><output>${T - i + open}</output></small></p><p><span><output>${q[1]}</output></span><span><output>${q[2].toFixed(1)}秒</output></span></p></li>` : `<li class="kara">${i ? '' : '<p><output>つぎは、ここ</output></p>'}</li>`; }).join('');
+    waku();
+  }
+  const quiet = () => { er.hidden = ok.hidden = true; nm.setAttribute('aria-invalid', 'false'); }, bad = (t, f) => { ok.hidden = true; er.textContent = t; er.hidden = false; nm.setAttribute('aria-invalid', String(f === nm)); };
+  /* 切り出す動き：外がわの波が、遠い所から順に沈む → 残った所が札になって、引き出しへ入る */
+  let stop = () => {};
+  const rect = (n) => { const a = n.getBoundingClientRect(), b = $('.wa').getBoundingClientRect(); return [a.left - b.left, a.top - b.top, a.width, a.height]; };
+  function kiru(n){
+    tomeru(); stop(); quiet(); const [a, b] = [D.a, D.b], maeno = D.add.length ? [...ol.children].map(rect) : null;
+    D.add.unshift({ n, a, b }); D.cut.push([a, b]); D.nm = nm.value = ''; paint(); ok.firstChild.textContent = `${HAKO.length + D.add.length}番に「${n}」を、しまいました。`; ok.hidden = !S.has('done');
+    const lis = [...ol.children], li = lis[0], ato2 = lis.map(rect), far = max(a, REC - b), T1 = .6, T2 = .75, sec = T1 + T2 + .5;
+    const pad = nar ? [8, 8, 46] : [10, 12, 50], p = rect($('.hasa')), z = ato2[0]; tobu.innerHTML = mini(cutVals(a, b)); tobu.style.width = z[2] + 'px'; tobu.style.height = z[3] + 'px';
+    stop = S.tween(sec, (k) => {
+      const t = k * sec, last = k >= 1, f = clamp((t - T1) / T2), q = f < .5 ? 4 * f * f * f : 1 - Math.pow(-2 * f + 2, 3) / 2, up = clamp((t - T1 - T2) / .4);
+      draw((x) => { const d = (x < a ? a - x : x - b) / far; return last ? 1 : max(1 - clamp((t - .3 * (1 - d)) / .25), up * (2 - up)); });   // 遠い所から順に沈み、札が入ると、また起きる
+      S.root.classList.toggle('tobi', f < 1 && !last); li.classList.toggle('matsu', f < 1 && !last); tobu.style.padding = pad.map((v) => P1(v * q) + 'px').join(' ');
+      tobu.style.transform = `translate(${P1(lerp(p[0], z[0], q))}px,${P1(lerp(p[1], z[1], q))}px) scale(${lerp(p[2] / z[2], 1, q).toFixed(4)},${lerp(p[3] / z[3], 1, q).toFixed(4)})`;
+      if (maeno) lis.forEach((m, i) => { if (!i) return; const u = Math.pow(1 - clamp(t / .45), 3), o = maeno[i - 1], s = ato2[i]; m.style.transform = u > 0 && !last ? `translate(${P1((o[0] - s[0]) * u)}px,${P1((o[1] - s[1]) * u)}px)` : ''; });   // 前の札は、1つずつとなりへ
+    }, line);
+    S.say(ok.textContent);
+  }
+  /* 音：押した時だけ。絵の波と同じ表から作る。鳴らしている間、細い線が進む */
+  let ac = null, snd = null, clock = false;
+  function tomeru(){ if (!snd) return; const s = snd; snd = null; try{ s.g.gain.cancelScheduledValues(ac.currentTime); s.g.gain.setTargetAtTime(0, ac.currentTime, .02); s.L.forEach((o) => o.stop(ac.currentTime + .12)); }catch(x){} hari.setAttribute('d', ''); kiku.querySelector('output').textContent = 'はさんだ所を聞く'; }
+  function narasu(){
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ac = ac || new AC(); if (ac.state === 'suspended') ac.resume();
+    const t0 = ac.currentTime + .05, a = D.a, len = D.b - a, g = ac.createGain(), L = []; g.gain.value = .22; g.connect(ac.destination);
+    KOE.forEach((P) => { if (P[P.length - 1][0] < a || P[0][0] > D.b) return; const o = ac.createOscillator(), v = ac.createGain(), s = at3(P, a); o.type = 'sine'; v.gain.setValueAtTime(s[1], t0); o.frequency.setValueAtTime(s[0] || P[0][1], t0); P.forEach(([t, f, z]) => { if (t > a && t < D.b){ o.frequency.linearRampToValueAtTime(f, t0 + t - a); v.gain.linearRampToValueAtTime(z, t0 + t - a); } }); o.connect(v).connect(g); o.start(t0); o.stop(t0 + len); L.push(o); });
+    { const n = ac.sampleRate * len | 0, b = ac.createBuffer(1, n, ac.sampleRate), c = b.getChannelData(0), r = rng(3); let y = 0; for (let i = 0; i < n; i++){ y += (r() * 2 - 1 - y) * .06; c[i] = y * kaze(a + i / ac.sampleRate) * 5; } const o = ac.createBufferSource(); o.buffer = b; o.connect(g); o.start(t0); L.push(o); }
+    snd = { t0, len, L, g }; kiku.querySelector('output').textContent = '止める';
+    if (!clock){ clock = true; S.loop(() => { if (!snd) return; const t = ac.currentTime - snd.t0; if (t >= snd.len) return tomeru(); hari.setAttribute('d', `M${P1(X(D.a + max(0, t)))} 0V${H}`); }); }
+    const me = snd; setTimeout(() => { if (snd === me) tomeru(); }, len * 1000 + 200);   // 動きを減らす設定でも、終わったらボタンを戻す
+  }
+  S.offs.push(() => { tomeru(); if (ac) ac.close(); });
+  const move = (r) => { tomeru(); quiet(); if (r === r0) D.a = max(0, min(+r0.value, +(D.b - HANE).toFixed(1))); else D.b = min(REC, max(+r1.value, +(D.a + HANE).toFixed(1))); waku(); if (!S.root.classList.contains('tobi')) draw(); };
+  S.on('.nami input', 'input', (ev) => move(ev.target)); S.on(kiku, 'click', () => { if (snd) tomeru(); else narasu(); });
+  S.on(nm, 'input', () => { D.nm = nm.value; if (nm.value.trim()) quiet(); });
+  const aru = () => { let n = 0; for (let t = D.a; t < D.b; t += .01) if (koe(t) > .2 && !kitta(t)) n++; return n >= 15; };   // 声が0.15秒より長く入っているか
+  const check = () => { if (HAKO.length + D.add.length >= 8){ bad('標本箱は、いっぱいです。', null); return kiku; } if (!aru()){ bad('ここには、声が入っていません。波の高い所を、はさんでください。', r0); return r0; } if (!nm.value.trim()){ bad('だれの声かが、まだです。聞こえたままの言葉でも、かまいません。', nm); return nm; } return null; };
+  S.on(form, 'submit', (ev) => { ev.preventDefault(); if (S.root.classList.contains('tobi')) return; if (S.has('done')){ const n = check(); if (n){ n.focus({ preventScroll:n === r0 }); S.say(er.textContent); return; } } if (kitta((D.a + D.b) / 2) || HAKO.length + D.add.length >= 8) return; kiru(nm.value.trim() || '名前なし'); });
+  const zero = () => { stop(); tomeru(); D.add = []; D.cut = []; D.a = 4; D.b = 8; D.nm = nm.value = ''; S.root.classList.remove('tobi'); quiet(); paint(); draw(); };
+  S.shimau = (a = 4.9, b = 7.1, n = 'シジュウカラ') => { zero(); D.a = a; D.b = b; nm.value = D.nm = n; paint(); draw(); kiru(n); };
+  S.nashi = () => { zero(); nm.value = D.nm = ''; check(); };
+  S.kaze = () => { zero(); D.a = 6.9; D.b = 8.7; paint(); draw(); check(); };
+  S.futatsu = () => { S.shimau(); stop(); D.a = 8.7; D.b = 10.5; nm.value = D.nm = 'ツバメ'; paint(); draw(); kiru('ツバメ'); };
+  S.onStep(() => { quiet(); });
+  nm.value = D.nm; paint(); draw();
+}
+
+IT.tori = XS.item({
+  cls:'mx-x-app-tori', name:'鳥の声の標本箱：はさんだ波だけが残り、札になって引き出しへ入る', en:'Birdsong Specimen Drawer',
+  tags:['録音', '記録', '波形', '明朝'], desc:'…', html:toriHTML, build:tori,
+  steps:[
+    { id:'frame', now:'…', ask:'…。…。', facts:[['a', 'b']], uses:[] }, { id:'type', now:'…', ask:'…。…。', uses:[] }, { id:'color', now:'…', ask:'…。…。', uses:[] }, { id:'art', now:'…', ask:'…。…。', uses:[] },
+    { id:'move', now:'…', ask:'…。…。', at:'.nami, .hako li:first-child', show:(S) => S.shimau(), uses:[] }, { id:'done', now:'…', ask:'…。…。', uses:[], open:(S) => S.nashi() } ],
+  fixes:[], recipe:[], reduce:'', prompt:'…', code:'',
+});
+
+/*</tori>*/
 const pick = (...k) => k.filter((x) => IT[x]).map((x) => IT[x]);
 TABS.push(XS.tab({ id:'app', label:'道具とアプリ', icon:'▢',
   intro:'毎日くり返し使う<b>道具の画面</b>です（中身はすべて架空）。',
