@@ -148,3 +148,115 @@
 @container (max-width:289px){
   .mx-x-learn-bunsu .ozara{ grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px 4px; }
 }
+
+/* ========== 器の作品集 ========== */
+/* 1 骨組み */
+.mx-x-learn-utsuwa header{ display:flex; justify-content:space-between; gap:12px; margin:0 40px; padding:18px 0; }
+.mx-x-learn-utsuwa .na small{ margin-left:1em; }
+.mx-x-learn-utsuwa .tana{ position:relative; height:514px; }
+.mx-x-learn-utsuwa .mise{ position:absolute; inset:0; cursor:grab; }
+.mx-x-learn-utsuwa .mise .mx-box{ position:absolute; inset:0; width:100%; height:100%; margin:0; border:0; border-radius:0; background:none; }
+.mx-x-learn-utsuwa .mx-play{ display:none; }   /* 動きを減らす設定でも、選ぶたびに描きなおすので要らない */
+.mx-x-learn-utsuwa .mise canvas{ display:block; width:100%; height:100%; }
+.mx-x-learn-utsuwa:not(.has-art) .mise{ visibility:hidden; }
+.mx-x-learn-utsuwa .tana > [data-pic]{ position:absolute; }
+.mx-x-learn-utsuwa .p1{ left:40px; right:40px; top:46px; height:120px; }
+.mx-x-learn-utsuwa .p2{ left:20%; width:35%; top:236px; height:262px; }
+.mx-x-learn-utsuwa h3{ position:absolute; left:40px; top:6px; }
+.mx-x-learn-utsuwa .narabi{ position:absolute; left:0; right:0; top:44px; height:164px; padding:0 40px; display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); background:linear-gradient(var(--ita, #0000), var(--ita, #0000)) 0 100%/100% 36px no-repeat; }
+.mx-x-learn-utsuwa .narabi label{ display:grid; grid-template-rows:1fr 36px; justify-items:center; align-items:center; cursor:pointer; }
+.mx-x-learn-utsuwa .narabi input{ grid-row:2; grid-column:1; justify-self:start; margin:0 0 0 14px; }
+.mx-x-learn-utsuwa .narabi span{ grid-row:2; grid-column:1; padding:0 12px; }
+.mx-x-learn-utsuwa .hanasi{ position:absolute; left:62%; right:40px; top:240px; }
+.mx-x-learn-utsuwa .sousa{ margin-top:18px; }
+.mx-x-learn-utsuwa .naka{ min-height:44px; padding:0 18px; border:1px solid #777; background:none; color:inherit; cursor:pointer; }
+.mx-x-learn-utsuwa .mawasu{ display:flex; align-items:center; gap:14px; min-height:48px; margin-top:4px; }
+.mx-x-learn-utsuwa .mawasu input{ flex:1; min-width:0; height:44px; margin:0; }
+.mx-x-learn-utsuwa .tanomu{ position:relative; display:grid; grid-template:"h h h h" auto "kazu kama nam go" auto / 150px 270px minmax(0, 1fr) auto; gap:14px 34px; align-items:start; padding:40px 40px 30px; }
+.mx-x-learn-utsuwa .tanomu h5{ grid-area:h; }
+.mx-x-learn-utsuwa .kazu > div{ display:flex; align-items:center; }
+.mx-x-learn-utsuwa .kazu button{ width:44px; height:44px; border:1px solid #777; background:none; color:inherit; cursor:pointer; }
+.mx-x-learn-utsuwa .n{ width:52px; text-align:center; font-variant-numeric:tabular-nums; }
+.mx-x-learn-utsuwa .kama > div{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); }
+.mx-x-learn-utsuwa .kama legend{ float:left; width:100%; }
+.mx-x-learn-utsuwa .kama > div{ clear:both; }
+.mx-x-learn-utsuwa .kama label{ position:relative; display:grid; min-height:62px; cursor:pointer; }
+.mx-x-learn-utsuwa .kama input{ position:absolute; left:0; top:7px; margin:0; }
+.mx-x-learn-utsuwa .kama span{ padding-left:20px; }
+.mx-x-learn-utsuwa .kama :is(b, small){ display:block; }
+.mx-x-learn-utsuwa .nam > label{ display:block; }
+.mx-x-learn-utsuwa .nam input{ width:100%; height:44px; padding:0 8px; }
+.mx-x-learn-utsuwa .go{ min-height:44px; margin-top:22px; padding:8px 20px; border:1px solid #777; background:#ddd; color:inherit; cursor:pointer; }
+.mx-x-learn-utsuwa footer{ display:flex; justify-content:space-between; gap:20px; margin:0 40px; padding:26px 0 24px; }
+
+.mx-x-learn-utsuwa .nb{ white-space:nowrap; }
+.mx-x-learn-utsuwa:not(.has-color) .narabi span{ background:#fff; }
+
+/* 2 文字：ぜんぶ小さく、行の間を広く */
+.mx-x-learn-utsuwa.has-type{ font-family:"Hiragino Sans", "Yu Gothic", YuGothic, "Noto Sans JP", sans-serif; font-weight:500; font-size:13px; line-height:2; letter-spacing:.08em; }
+.mx-x-learn-utsuwa.has-type .na{ font-size:16px; font-weight:700; letter-spacing:.2em; }
+.mx-x-learn-utsuwa.has-type .na small{ font-size:13px; font-weight:500; }
+.mx-x-learn-utsuwa.has-type h3{ font-size:16px; font-weight:500; letter-spacing:.14em; }
+.mx-x-learn-utsuwa.has-type .mei{ font-size:22px; font-weight:700; letter-spacing:.2em; line-height:1.6; }
+.mx-x-learn-utsuwa.has-type .hanasu{ margin:10px 0; }
+.mx-x-learn-utsuwa.has-type .tanomu h5{ font-size:16px; font-weight:700; letter-spacing:.12em; }
+.mx-x-learn-utsuwa.has-type .n{ font-size:22px; letter-spacing:0; }
+.mx-x-learn-utsuwa.has-type .kei{ font-size:16px; font-weight:700; letter-spacing:.04em; }
+.mx-x-learn-utsuwa.has-type .kama b{ font-size:16px; line-height:1.7; }
+.mx-x-learn-utsuwa.has-type .kama small{ font-size:12px; line-height:1.6; }
+.mx-x-learn-utsuwa.has-type .nam input{ font-size:16px; }
+.mx-x-learn-utsuwa.has-type :is(.go, .naka){ font-weight:700; letter-spacing:.08em; line-height:1.6; }
+.mx-x-learn-utsuwa.has-type footer{ font-size:12px; line-height:1.9; letter-spacing:.05em; }
+
+/* 3 色 */
+.mx-x-learn-utsuwa.has-color{ --kai:#e5e3de; --tetu:#211c19; --ame:#a5540f; --ita:#4a423b; background:var(--kai); color:var(--tetu); }
+.mx-x-learn-utsuwa.has-color .p1{ --pic:#4a423b; }
+.mx-x-learn-utsuwa.has-color .p2{ --pic:var(--ame); }
+.mx-x-learn-utsuwa.has-color input{ accent-color:var(--ame); }
+.mx-x-learn-utsuwa.has-color .narabi input{ appearance:none; -webkit-appearance:none; }
+.mx-x-learn-utsuwa.has-color .narabi span{ color:#fff; }
+.mx-x-learn-utsuwa.has-color .narabi input:checked + span{ background:var(--kai); color:var(--tetu); }
+.mx-x-learn-utsuwa.has-color :is(.naka, .kazu button){ border-color:var(--tetu); border-radius:0; }
+.mx-x-learn-utsuwa.has-color .naka[aria-pressed=true]{ background:var(--tetu); color:#fff; }
+.mx-x-learn-utsuwa.has-color .go{ border:0; border-radius:0; background:var(--tetu); color:#fff; }
+.mx-x-learn-utsuwa.has-color .nam input{ border:0; border-bottom:1px solid var(--tetu); border-radius:0; background:#f3f2ef; color:inherit; }
+.mx-x-learn-utsuwa.has-color .tanomu::before, .mx-x-learn-utsuwa.has-color .ato::before{ content:""; position:absolute; left:0; right:0; top:0; height:11px; background:#4a423b; }
+
+/* 4 絵 */
+.mx-x-learn-utsuwa.has-art .tana > [data-pic]{ display:none; }
+
+/* 6 仕上げ */
+.mx-x-learn-utsuwa .err{ margin-top:6px; padding-left:12px; border-left:4px solid #9c2f12; color:#8a2509; line-height:1.7; }
+.mx-x-learn-utsuwa.has-done .kama .off span{ color:#6a635c; }
+.mx-x-learn-utsuwa.has-done .kama .off b{ text-decoration:line-through; }
+.mx-x-learn-utsuwa.has-done .kazu button:disabled{ border-style:dashed; color:#6a635c; }
+.mx-x-learn-utsuwa.has-done .narabi label:hover span{ box-shadow:inset 0 -2px 0 currentColor; }
+.mx-x-learn-utsuwa .ato{ position:relative; padding:44px 40px 30px; }
+.mx-x-learn-utsuwa .uke{ font-size:22px; font-weight:700; line-height:1.7; }
+.mx-x-learn-utsuwa .back{ min-height:44px; margin-top:14px; padding:0 20px; border:1px solid var(--tetu); background:none; color:inherit; cursor:pointer; }
+.mx-x-learn-utsuwa.has-done :focus-visible{ outline:3px solid var(--ame) !important; outline-offset:3px; }
+.mx-x-learn-utsuwa.has-done .narabi input:focus-visible{ outline:none !important; }
+.mx-x-learn-utsuwa.has-done .narabi input:focus-visible + span{ outline:3px solid #f0b45c; outline-offset:2px; }
+.mx-x-learn-utsuwa .ato:focus{ outline:none !important; }
+
+@container (max-width:599px){
+  .mx-x-learn-utsuwa header{ margin:0 14px; padding:12px 0 8px; flex-wrap:wrap; gap:0 10px; }
+  .mx-x-learn-utsuwa .tana{ height:auto; padding-top:428px; }
+  .mx-x-learn-utsuwa .mise{ bottom:auto; height:428px; }
+  .mx-x-learn-utsuwa h3{ left:16px; top:2px; }
+  .mx-x-learn-utsuwa .p1{ left:14px; right:14px; top:34px; height:160px; }
+  .mx-x-learn-utsuwa .p2{ left:18%; width:64%; top:250px; height:166px; }
+  .mx-x-learn-utsuwa .narabi{ top:26px; height:216px; padding:0 6px; grid-template-columns:repeat(3, minmax(0, 1fr)); background-image:linear-gradient(var(--ita, #0000), var(--ita, #0000)), linear-gradient(var(--ita, #0000), var(--ita, #0000)); background-position:0 80px, 0 100%; background-size:100% 28px; }
+  .mx-x-learn-utsuwa .narabi label{ grid-template-rows:1fr 28px; }
+  .mx-x-learn-utsuwa .narabi input{ margin-left:4px; }
+  .mx-x-learn-utsuwa .hanasi{ position:static; margin:0 14px; }
+  .mx-x-learn-utsuwa .sousa{ margin-top:8px; }
+  .mx-x-learn-utsuwa .tanomu{ grid-template:"h" "kazu" "kama" "nam" "go" / minmax(0, 1fr); gap:14px; margin-top:18px; padding:30px 14px 20px; }
+  .mx-x-learn-utsuwa .kazu{ display:grid; grid-template-columns:auto auto minmax(0, 1fr); align-items:center; gap:0 14px; }
+  .mx-x-learn-utsuwa .kei{ text-align:right; }
+  .mx-x-learn-utsuwa .go{ margin-top:4px; min-height:52px; }
+  .mx-x-learn-utsuwa footer{ display:block; margin:0 14px; padding:10px 0 18px; }
+  .mx-x-learn-utsuwa .ato{ margin-top:18px; padding:34px 14px 24px; }
+  .mx-x-learn-utsuwa .uke{ font-size:18px; }
+  .mx-x-learn-utsuwa.has-type h3{ font-size:14px; letter-spacing:.08em; }
+}

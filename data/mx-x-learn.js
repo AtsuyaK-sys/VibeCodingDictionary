@@ -240,12 +240,277 @@ oku.onclick = () => {
 };
 </script>`,
 });
+
+/* ---------- 器の作品集 ---------- 窯から出したばかりの棚。1つ手に取ると、大きくなって回り、内側の釉薬が見える */
+const UTSU = [   // 名前, 釉薬, 口の径cm, 高さcm, 値段, 話, 使い道
+  ['飯碗', '飴釉', 12, 6.2, 3800, '内も外も、あめ色です。釉のうすいふちだけ、こげ茶になりました。'],
+  ['湯のみ', '外は焼き締め、中は灰釉', 7.6, 8.8, 3200, '外は、釉をかけない土のまま。中には、うす緑の灰釉がたまっています。'],
+  ['片口', '外は黒釉、中は粉引', 13, 7.4, 6500, '外は鉄の黒、中は白。つぐ物の色が、よく見えます。'],
+  ['鉢', '黒釉に、飴釉のかけ分け', 21, 8.2, 9800, 'まっ黒な鉢の中へ、飴釉をかけました。流れて、底にたまっています。'],
+  ['皿', '飴釉と灰釉', 24, 3.6, 5800, '灰釉の皿のまん中に、飴釉を丸く。境目は、溶けてにじみました。'],
+  ['花入れ', '外は灰釉、中は黒釉', 6.4, 20, 12000, '肩から灰釉が流れました。口をのぞくと、中は黒です。'],
+];
+const KAMA = [['6月', 4], ['8月', 12], ['10月', 30]], en = (n) => n.toLocaleString('ja-JP') + '円';
+const utsuwaHTML = `
+  <header data-box><p class="na">鳴砂 みのり<small>器</small></p><p class="toki">2027年4月の窯出し　6点</p></header>
+  <div class="tana">
+    <div class="p1" data-pic="窯の棚の6点"></div><div class="p2" data-pic="手に取った器"></div>
+    <div class="mise"></div>
+    <h3>どうぞ、手に取ってください。</h3>
+    <div class="narabi" role="radiogroup" aria-label="棚の器。選ぶと、手に取ります">${UTSU.map(([n], i) => `<label><input type="radio" name="ID-u" value="${i}"><span>${n}</span></label>`).join('')}</div>
+    <div class="hanasi" data-box><p class="mei"><output></output></p><p class="yu"><output></output></p><p class="hanasu"><output></output></p><p class="sun"><output></output></p>
+      <div class="sousa"><button type="button" class="naka" aria-pressed="true">中を見る</button><p class="mawasu"><label for="ID-m">まわす</label><input type="range" id="ID-m" min="0" max="360" step="5" value="0"></p></div></div>
+  </div>
+  <form class="tanomu" novalidate>
+    <h5><output></output></h5>
+    <div class="kazu" role="group" aria-label="数"><p>数</p><div><button type="button" class="hera" aria-label="1つへらす">−</button><output class="n"></output><button type="button" class="fuya" aria-label="1つふやす">＋</button></div><p class="kei"><output></output></p></div>
+    <fieldset class="kama"><legend>入れる窯</legend><div>${KAMA.map(([m], i) => `<label><input type="radio" name="ID-k" value="${i}"><span><b>${m}</b><small><output></output></small></span></label>`).join('')}</div></fieldset>
+    <div class="nam"><label for="ID-n">お名前</label><input type="text" id="ID-n" autocomplete="name" aria-describedby="ID-e"><p class="err" id="ID-e" hidden>お名前が、まだです。器の箱に書きます。</p></div>
+    <button type="submit" class="go"><output></output></button>
+  </form>
+  <div class="ato" hidden tabindex="-1"><p class="uke"></p><p class="uti"></p><button type="button" class="back">内容を変える</button></div>
+  <footer><p>釉（うわぐすり）は、焼くと溶けてガラスになる、器の衣です。灰に鉄をまぜた釉は、あめ色にも、黒にもなります。</p><p>作り手も器も、架空です。</p></footer>`;
+
+function utsuwa(S){
+  const { $, $$, w, nar, data:D } = S, u = 'u' + (++uid); ids(S.root, u);
+  if (D.i == null) Object.assign(D, { i:0, n:2, k:0, name:'', naka:true, yaw:0 });
+  const box = $('.mise'), W = w, H = box.clientHeight, PX = 100, COL = nar ? 3 : 6, TH = 13 * PI / 180, CM = nar ? .034 : .052;   // CM = 棚の上での、1cmの大きさ
+  // 置き場所（画面の px）。棚板の上の面の高さと、手に取った時のまん中
+  const TANA = nar ? [92, 200] : [152], HAND = nar ? [W * .5, 330] : [W * .36, 364], BIG = nar ? [180, 152] : [330, 246];
+  const X = (px) => (px - W / 2) / PX, Y = (py) => (H / 2 - py) / PX / cos(TH), SEKI = UTSU.map((_, i) => { const c = i % COL, r = floor(i / COL), m = nar ? 6 : 40; return [X(m + (W - m * 2) * (c + .5) / COL), Y(TANA[r])]; });
+  const st = UTSU.map((_, i) => ({ k:i === D.i ? 1 : 0, mesh:null })), cam = { yaw:0, tilt:D.naka ? 1 : 0, spin:0 };
+  let G3 = null;
+
+  /* 釉薬の絵：横が1周、縦が断面の線。下地のグラデーションに、流れたすじと、鉄の点を重ねる */
+  function tex(T, seed, stops, o = {}){
+    const cw = nar ? 768 : 1024, ch = cw / 2, cv = document.createElement('canvas'), g = cv.getContext('2d'), r = rng(seed); cv.width = cw; cv.height = ch;
+    const gr = g.createLinearGradient(0, 0, 0, ch); stops.forEach(([p, c]) => gr.addColorStop(p, c)); g.fillStyle = gr; g.fillRect(0, 0, cw, ch);
+    const wrap = (x, f) => { f(x); f(x - cw); f(x + cw); };
+    for (const [n, c, a, y0, y1, wd] of o.suji || []) for (let i = 0; i < n; i++){ const x = r() * cw, s = (y0 + r() * .06) * ch, e = lerp(y0, y1, .35 + r() * .65) * ch, b = wd * (.4 + r()) * cw / 1024; wrap(x, (q) => { const h = g.createLinearGradient(0, s, 0, e); h.addColorStop(0, c + '00'); h.addColorStop(.25, c + a); h.addColorStop(.85, c + a); h.addColorStop(1, c + '00'); g.fillStyle = h; g.beginPath(); g.ellipse(q, (s + e) / 2, b, abs(e - s) / 2, 0, 0, 7); g.fill(); }); }
+    if (o.tama){ const [c, y0] = o.tama, n = 96; g.fillStyle = c; for (let d = -.09; d < .1; d += .012){ g.globalAlpha = .16; g.beginPath(); g.moveTo(0, ch); for (let i = 0; i <= n; i++){ const a = i / n * PI * 2; g.lineTo(i / n * cw, (y0 + d + MX.noise(sin(a) * 1.6 + seed, cos(a) * 1.6) * .1 + MX.noise(sin(a) * 6, cos(a) * 6 + seed) * .035) * ch); } g.lineTo(cw, ch); g.fill(); } g.globalAlpha = 1; }   // 底に、釉がたまる
+    for (let i = 0; i < (o.mura || 0); i++){ const x = r() * cw, y = r() * ch, q = (20 + r() * 90) * cw / 1024; wrap(x, (z) => { const h = g.createRadialGradient(z, y, 0, z, y, q); h.addColorStop(0, (r() < .5 ? '#ffffff' : '#000000') + '12'); h.addColorStop(1, '#00000000'); g.fillStyle = h; g.fillRect(z - q, y - q, q * 2, q * 2); }); }
+    for (let i = 0; i < (o.ten || 0); i++){ g.fillStyle = o.tenC || '#3a2418'; g.globalAlpha = .25 + r() * .55; g.beginPath(); g.arc(r() * cw, r() * ch, (.5 + r() ** 4 * 2.6) * cw / 1024, 0, 7); g.fill(); } g.globalAlpha = 1;
+    { const c2 = document.createElement('canvas'), k = c2.getContext('2d'); c2.width = cw; c2.height = ch; k.drawImage(cv, 0, 0); g.clearRect(0, 0, cw, ch); for (let y = 0; y < ch; y += 2){ const d = MX.noise(y / ch * 5, seed) * cw * .022 + MX.noise(y / ch * 17, seed + 5) * cw * .004; for (const q of [-cw, 0, cw]) g.drawImage(c2, 0, y, cw, 2, q + d, y, cw, 2); } }   // まっすぐな すじを、少しゆらす
+    const t = new T.CanvasTexture(cv); if (o.naka) t.flipY = false; t.colorSpace = T.SRGBColorSpace; t.wrapS = T.RepeatWrapping; t.anisotropy = 8; return t;
+  }
+  const off = MX.view3(box, (G) => {
+    G3 = G; const { T } = G;
+    const yaki = (t) => new T.MeshPhysicalMaterial({ map:t, roughness:.34, clearcoat:.8, clearcoatRoughness:.2, side:T.FrontSide }), tuti = (t) => new T.MeshStandardMaterial({ map:t, roughness:.95 });
+    // 断面の線：外側（底からふちへ）と、内側（ふちから底のまん中へ）。cm
+    const sen = (L, n) => new T.CatmullRomCurve3(L.map(([a, b]) => new T.Vector3(a, b, 0)), false, 'centripetal').getPoints(n).map((p) => new T.Vector2(max(0, p.x), p.y));
+    const KATA = [
+      { o:[[2.6, 0], [2.7, .7], [2.9, .75], [4.4, 1.7], [5.6, 3.6], [6, 6.1]], i:[[6, 6.1], [5.86, 6.18], [5.66, 5.9], [5.2, 3.7], [4, 1.9], [2, 1.15], [0, 1]], foot:[2.6, .5] },
+      { o:[[2.8, 0], [2.9, .5], [3.3, .7], [3.65, 2.4], [3.7, 5.6], [3.8, 8.7]], i:[[3.8, 8.7], [3.68, 8.8], [3.5, 8.5], [3.38, 5.6], [3.3, 2.4], [2.2, 1.1], [0, .95]], foot:[2.8, .4] },
+      { o:[[3, 0], [3.1, .7], [3.5, .8], [5.6, 2.4], [6.4, 4.8], [6.4, 7.3]], i:[[6.4, 7.3], [6.24, 7.4], [6.02, 7.1], [6, 4.8], [5.1, 2.6], [2.6, 1.2], [0, 1.05]], foot:[3, .5], kuti:1 },
+      { o:[[4.2, 0], [4.3, .9], [4.8, 1], [8.2, 3], [10, 5.8], [10.5, 8.1]], i:[[10.5, 8.1], [10.32, 8.22], [10.05, 7.9], [9.5, 5.9], [7.6, 3.2], [4, 1.6], [0, 1.3]], foot:[4.2, .7] },
+      { o:[[5.6, 0], [5.7, .6], [6.3, .7], [9.6, 1.4], [11.6, 2.6], [12, 3.5]], i:[[12, 3.5], [11.8, 3.62], [11.5, 3.35], [9.6, 1.95], [6, 1.25], [3, 1.15], [0, 1.1]], foot:[5.6, .45] },
+      { o:[[3.4, 0], [3.6, .4], [5, 3.2], [5.6, 8], [4.9, 12.4], [2.6, 15.6], [2.2, 17.6], [3.2, 19.9]], i:[[3.2, 19.9], [3.06, 20], [2.86, 19.7], [1.8, 17.5], [2.2, 15.4], [4.4, 12], [4.8, 7], [0, 3]], foot:[3.4, .2] },
+    ];
+    const AME = [[0, '#3b1c0c'], [.1, '#6d3410'], [.34, '#b8661b'], [.75, '#a4530f'], [1, '#6e2f08']], KURO = [[0, '#4a2412'], [.09, '#2a1711'], [.25, '#17120f'], [1, '#120e0d']], HAI = [[0, '#8d8a68'], [.12, '#b9b893'], [.6, '#a9ae88'], [1, '#7c8a63']], SHIRO = [[0, '#b9a78c'], [.08, '#e4ddcd'], [1, '#ded6c4']], TUTI = [[0, '#7c6757'], [.5, '#8a6d59'], [1, '#6f5747']];
+        // [外の釉, 外の釉が止まる高さ（0〜1。1なら土のまま）, 中の釉]
+    const NURI = [
+      [AME, .3, AME, { suji:[[26, '#e59a3c', '55', .05, .95, 6], [18, '#5c2709', '66', .1, 1, 9]], mura:30, ten:260 }, { suji:[[34, '#f0a94a', '3c', 0, .6, 8], [16, '#4f2107', '44', 0, .5, 12]], tama:['#7c380b', .68], mura:44, ten:260 }],
+      [null, 1, HAI, {}, { suji:[[34, '#e6e6c4', '66', 0, .6, 7]], tama:['#5e7a55', .66], mura:26, ten:160 }],
+      [KURO, .27, SHIRO, { suji:[[20, '#5b3018', '55', 0, .5, 7]], mura:10, ten:60, tenC:'#7a4a26' }, { mura:50, ten:420, tenC:'#80552f' }],
+      [KURO, .24, KURO, { suji:[[22, '#5b3018', '55', 0, .55, 9]], mura:10 }, { suji:[[17, '#8a4310', 'dd', 0, .74, 34], [15, '#c8741d', 'cc', 0, .66, 19], [22, '#e8a046', '88', .02, .5, 6]], tama:['#93480f', .64], mura:40, ten:200, tenC:'#3a1a08' }],
+      [null, 1, [[0, '#8d8a68'], [.1, '#bab994'], [.5, '#a9ae88'], [1, '#8f9a72']], {}, { suji:[[30, '#e2e2bd', '55', .02, .45, 7]], tama:['#8f4108', .52], mura:60, ten:420 }],
+      [[[0, '#7d6f4c'], [.12, '#c0bf99'], [.42, '#b3b38a'], [.72, '#8f9a72'], [1, '#5f6f50']], .3, KURO, { suji:[[44, '#dfe0bd', '88', .12, .9, 7], [34, '#6c7c50', '77', .3, .75, 9], [14, '#8a5a26', '66', .4, .96, 6]], mura:24, ten:320 }, { mura:8 }],
+    ];
+    const SEG = nar ? 96 : 144;
+    UTSU.forEach((U, i) => {
+      const K = KATA[i], N = NURI[i], gp = G.group(), in1 = G.group(gp), o = sen(K.o, 60), n = sen(K.i, 60), mid = K.o[K.o.length - 1][1] / 2, r = rng(40 + i);
+      const lathe = (P, f) => { const g = new T.LatheGeometry(P.map((p) => new T.Vector2(p.x, p.y)), SEG), a = g.attributes.position, np = P.length; for (let s = 0; s <= SEG; s++) for (let j = 0; j < np; j++){ const q = s * np + j, th = s / SEG * PI * 2, y = a.getY(q), rr = Math.hypot(a.getX(q), a.getZ(q)), wob = 1 + .006 * sin(th * 2 + i) + .0035 * sin(y * 5.2 + th); let R = rr * wob, dy = 0; if (f) [R, dy] = f(R, y, th, j, np); let x = sin(th) * R, z = cos(th) * R;
+        if (K.kuti && y > 4.6){ const e = clamp((y - 4.6) / 2.8), d = Math.atan2(sin(th - PI / 2), cos(th - PI / 2)), c = Math.exp(-((d / .27) ** 2)) * e * e; x += c * 2.3; dy -= c * .15; x += 0; z *= 1 - c * .25; }   // 片口：ふちの1か所を、つまんで外へ引く
+        a.setXYZ(q, x, y + dy, z); } g.computeVertexNormals(); { const nn = g.attributes.normal; for (let j = 0; j < np; j++){ const p = j, q = SEG * np + j, x = nn.getX(p) + nn.getX(q), y = nn.getY(p) + nn.getY(q), z = nn.getZ(p) + nn.getZ(q), l = Math.hypot(x, y, z) || 1; nn.setXYZ(p, x / l, y / l, z / l); nn.setXYZ(q, x / l, y / l, z / l); } } return g; };
+      const add = (g, m) => { const x = G.add(g, m, in1); return x; };
+      add(lathe(o), tuti(tex(T, 7 + i, TUTI, { mura:60, ten:700, tenC:'#2d1c13', suji:[[10, '#a5846a', '44', 0, 1, 20]] })));
+      if (N[0]) add(lathe(o.slice(floor(o.length * N[1])), (R, y, th, j) => { const k = j === 0 ? MX.noise(sin(th) * 2.2 + i * 9, cos(th) * 2.2) * .5 + MX.noise(sin(th) * 6, cos(th) * 6 + i) * .28 : 0; return [R + (j === 0 ? .012 : .055), -max(0, k) * 1.5]; }), yaki(tex(T, 21 + i, N[0], N[3])));   // 釉は、土より少し外にあり、下のはしが波うつ
+      add(lathe(n), yaki(tex(T, 61 + i, N[2], { ...N[4], naka:true })));
+      { const f = K.foot, b = add(new T.LatheGeometry([[0, .35], [f[0] - .7, .35], [f[0] - .55, .02], [f[0], 0]].map(([a, c]) => new T.Vector2(a, c)), SEG), tuti(tex(T, 80, TUTI, { ten:200 }))); b.material.side = T.DoubleSide; }
+      in1.position.y = -mid; in1.rotation.y = 0; const hw = max(U[2] / 2, 5.6 * (i === 5)), hh = U[3]; st[i] = { ...st[i], gp, mid, big:min(BIG[0] / PX / (hw * 2), BIG[1] / PX / (i === 5 ? hh * .92 + 2 : hh * .4 + hw * 1.84)) };
+      const wa = G.add(new T.RingGeometry(K.foot[0] - .5, K.foot[0] + .25, 64), new T.MeshBasicMaterial({ color:'#d8d2c6', transparent:true, opacity:.0 })); wa.rotation.x = -PI / 2; wa.scale.setScalar(CM); wa.position.set(SEKI[i][0], SEKI[i][1] + .004, 0); wa.castShadow = wa.receiveShadow = false; st[i].wa = wa;
+    });
+    // 棚板と、つっかえの柱
+    const ita = G.mat('#4a423b', .92), hasira = G.mat('#6b6056', .95); TANA.forEach((py, r) => { const b = G.box3(W / PX + 3, .13, nar ? 1.15 : 1.75, ita, .02); b.position.set(0, Y(py) - .065, 0); for (const px of nar ? [0, 1] : [0, 1]){ const c = G.cyl(nar ? .07 : .12, nar ? 1.6 : 2.6, hasira, 24); const x = X(px ? W - (nar ? 5 : 18) : (nar ? 5 : 18)); c.position.set(x, Y(py) + (nar ? .8 : 1.3), nar ? -.3 : -.5); c.rotation.z = x * sin(TH) / (H / PX / 2 / Math.tan(8 * PI / 180)); } });
+    const hx = X(HAND[0]), hz = 2.4, q0 = new T.Vector3(), q1 = new T.Vector3(hx * .9, Y(HAND[1]) * .9 + hz * Math.tan(TH) * .92, hz);
+    G.frame = () => { st.forEach((s, i) => { const k = s.k, e = clamp(k), [sx, sy] = SEKI[i]; q0.set(sx, sy + s.mid * CM, 0); s.gp.position.lerpVectors(q0, q1, k); s.gp.position.z += sin(e * PI) * .9; s.gp.scale.setScalar(lerp(CM, s.big, k)); const ti = lerp(.16, .92, cam.tilt) - (i === 5 ? .1 : 0); s.gp.rotation.set(ti * e, 0, 0); s.gp.children[0].rotation.y = (cam.yaw + cam.spin * (i === D.i ? 1 : 0)) * e; s.wa.material.opacity = .55 * e; }); };
+  }, { cam:(() => { const d = H / PX / 2 / Math.tan(8 * PI / 180); return [0, d * sin(TH), d * cos(TH)]; })(), target:[0, 0, 0], fov:16, fit:.01, env:.55, sun:2.5, sunAt:[-4.5, 8, 6], shadow:6, floor:false, orbit:false, label:'窯の棚にならんだ6つの器と、手に取った1つ' });
+  S.offs.push(off);
+  const redraw = () => { if (S.still || !S.has('move')) for (const m of MX._live) if (m.adv && m.box !== S.root && S.root.contains(m.box)) m.adv(1 / 60); };
+
+  /* 手に取る動き：前へ出て大きくなり、回りながら、口をこちらへ向ける */
+  const sp = UTSU.map((_, i) => S.spring({ x:i === D.i ? 1 : 0, hz:.95, z:.86 }, (v) => { st[i].k = v; })), ts = S.spring({ x:D.naka ? 1 : 0, hz:.8, z:.9 }, (v) => { cam.tilt = v; }), ys = S.spring({ x:D.yaw * PI / 180, hz:2.2, z:1 }, (v) => { cam.yaw = v; }), ss = S.spring({ x:0, hz:.42, z:1 }, (v) => { cam.spin = v; });
+  function take(i, talk){
+    const old = D.i; D.i = i; D.yaw = 0; $('.mawasu input').value = 0; ys.set(0); sp.forEach((p, j) => p.to(j === i ? 1 : 0)); if (i !== old || talk === 'again'){ if (talk === 'again') sp[i].set(0), sp[i].to(1); ss.set(-PI * 2.6); ss.to(0); ts.set(0); ts.to(D.naka ? 1 : 0); } paint(); redraw(); if (talk === true){ nar ? intoView(S, $$('.narabi label')[i], $('.hanasu')) : intoView(S, $('.tana'), $('.sousa')); S.say(`${UTSU[i][0]}を手に取りました。${UTSU[i][5]}`); }
+  }
+  S.on('.narabi input', 'change', (e) => take(+e.target.value, true));
+  S.on('.naka', 'click', () => { D.naka = !D.naka; ts.to(D.naka ? 1 : 0); paint(); redraw(); });
+  S.on('.mawasu input', 'input', (e) => { D.yaw = +e.target.value; ys.to(D.yaw * PI / 180); redraw(); });
+  // 器を指で左右になでても回る
+  { let x0 = null, y0 = 0; box.style.touchAction = 'pan-y'; const up = () => { x0 = null; }; box.addEventListener('pointerdown', (e) => { x0 = e.clientX; y0 = D.yaw; }); box.addEventListener('pointermove', (e) => { if (x0 == null) return; D.yaw = (((y0 + (e.clientX - x0) * .9) % 360) + 360) % 360; $('.mawasu input').value = D.yaw; ys.set(D.yaw * PI / 180); redraw(); }); addEventListener('pointerup', up); S.offs.push(() => removeEventListener('pointerup', up)); }
+
+  /* 頼む所：窯に残っている場所より多い数は、その窯に入らない */
+  const nm = $('.nam input'), er = $('.err'), err = (on) => { er.hidden = !on; nm.setAttribute('aria-invalid', String(on)); };
+  function paint(){
+    const U = UTSU[D.i]; if (KAMA[D.k][1] < D.n) D.k = KAMA.findIndex((k) => k[1] >= D.n);
+    $$('.narabi input').forEach((x, i) => { x.checked = i === D.i; }); $('.mei output').textContent = U[0]; $('.yu output').textContent = U[1]; $('.hanasu output').textContent = U[5]; $('.sun output').innerHTML = [`口の径${U[2]}cm`, `高さ${U[3]}cm`, en(U[4])].map((x) => `<span class="nb">${x}</span>`).join('　');
+    $('.naka').setAttribute('aria-pressed', String(D.naka)); $('.tanomu h5 output').textContent = `この${U[0]}と、同じ物を頼む`; $('.n').textContent = D.n; $('.kei output').textContent = `${en(U[4] * D.n)}`; $('.hera').disabled = D.n <= 1; $('.fuya').disabled = D.n >= 30;
+    $$('.kama label').forEach((l, i) => { const ok = KAMA[i][1] >= D.n; l.classList.toggle('off', !ok); const x = l.querySelector('input'); x.disabled = !ok; x.checked = i === D.k; l.querySelector('output').textContent = ok ? `あと${KAMA[i][1]}点` : `${KAMA[i][1]}点まで`; });
+    $('.go output').textContent = `${U[0]}を${D.n}点、${KAMA[D.k][0]}の窯で頼む`;
+    $('.tanomu').hidden = !!D.sent; $('.ato').hidden = !D.sent; $('.uke').textContent = `${KAMA[D.k][0]}の窯に、${D.n}点分の場所を取りました。`; $('.uti').textContent = `${D.name.trim()}様　${U[0]}（${U[1]}）　${en(U[4] * D.n)}。焼き上がったら、棚の写真をお送りします。`; $$('.narabi input').forEach((x) => { x.disabled = !!D.sent; });
+  }
+  const step = (d) => { D.n = clamp(D.n + d, 1, 30); paint(); const b = $(d > 0 ? '.fuya' : '.hera'); if (b.disabled) $(d > 0 ? '.hera' : '.fuya').focus(); S.say(`${D.n}点。${$('.kei').textContent}。${KAMA[D.k][0]}の窯に入ります`); };
+  S.on('.hera', 'click', () => step(-1)); S.on('.fuya', 'click', () => step(1)); S.on('.kama input', 'change', (e) => { D.k = +e.target.value; paint(); });
+  nm.value = D.name; S.on(nm, 'input', () => { D.name = nm.value; if (nm.value.trim()) err(false); });
+  S.on('.tanomu', 'submit', (e) => { e.preventDefault(); if (!S.has('done')){ VD.toast('頼んだ後の画面は、段階6で足します'); return; } if (!D.name.trim()){ err(true); nm.focus(); return; } D.sent = true; paint(); $('.ato').focus({ preventScroll:true }); intoView(S, $('.ato')); S.say($('.uke').textContent); });
+  S.on('.back', 'click', () => { D.sent = false; paint(); nm.focus({ preventScroll:true }); });
+  S.take = take; S.look = (v) => { D.naka = v; ts.set(v ? 0 : 1); ts.to(v ? 1 : 0); paint(); };
+  S.check = () => { D.sent = false; D.name = nm.value = ''; paint(); err(true); }; S.many = () => { D.sent = false; D.n = 5; D.k = 1; paint(); }; S.order = () => { D.name = nm.value = '見本 たろう'; err(false); D.n = 2; D.k = 0; D.sent = true; paint(); };
+  S.onStep(() => { err(false); if (!S.has('done')) D.sent = false; paint(); redraw(); }); paint();
+}
+const U_NERAI = '[[焼き物の作品集]]を、窯から出したばかりの棚に見せます。[[器]]を1つずつ手に取って中までながめ、気に入ったら、同じ物を頼める1ページにします。';
+const U1 = [
+  ['6つの器', UTSU.map(([n, y, d, h, p, t]) => `[[${n}]]　${y}　口の径${d}cm　高さ${h}cm　${en(p)}　「${t}」`)],
+  ['いちばん上', '左に「[[鳴砂 みのり]]　器」、右に「2027年4月の窯出し　6点」'],
+  ['棚の左上', '「どうぞ、手に取ってください。」'],
+  ['手に取った器', '左に大きく。右に、名前・釉薬・話・寸法と値段、「中を見る」「まわす」'],
+  ['頼む所', '「この飯碗と、同じ物を頼む」。数（1〜30）、入れる窯、お名前'],
+  ['入れる窯', '6月 あと4点、8月 あと12点、10月 あと30点'],
+  ['ボタン', '「飯碗を2点、6月の窯で頼む」。選んだ物に合わせて替わる'],
+  ['いちばん下', '「釉（うわぐすり）は、焼くと溶けてガラスになる、器の衣です。灰に鉄をまぜた釉は、あめ色にも、黒にもなります。」「作り手も器も、架空です。」'],
+  ['スマホ', '棚は3つずつの2段。その下に、手に取った器、話、頼む所の1列'],
+];
+const U2 = [
+  ['書体', 'ヒラギノ角ゴ。無ければ Yu Gothic、Noto Sans JP'],
+  ['本文', '13px、行の高さ2、字間0.08em'],
+  ['作り手の名前・棚の言葉', '16px、字間0.2emと0.14em'],
+  ['器の名前', '22px、太字、字間0.2em。この画面で、いちばん大きい字'],
+];
+const U3 = [
+  ['地', '灰白 #e5e3de'],
+  ['字・ボタン', '鉄の黒 #211c19'],
+  ['棚板', '灰をかぶった茶 #4a423b。はしからはしまで通し、前のふちに、器の名前を白い字で'],
+  ['選んだ印', 'あめ色 #a5540f。選んだ器の名前だけ、灰白の札にする'],
+  ['角と影', '角は丸めない。影は、器が棚に落とす物だけ'],
+];
+const U4 = [
+  ['作り方', 'three.js の LatheGeometry。外と中の断面の線を別々に回し、土と釉も別の面にする'],
+  ['大きさ', '6つとも、表の寸法どおり、同じ縮尺'],
+  ['釉のつや', 'ざらつき0.34、上にうすいガラスの層。土は0.95で、つやなし'],
+  ['釉の流れ', '下のはしは波うち、高台（底の輪）の手前で止まる。中は、底にたまって色が濃い'],
+  ['手仕事のゆらぎ', '円を0.6%だけゆがめ、横に、ろくろの細い目を付ける'],
+  ['光と向き', '左上から1つ。13度見下ろし、遠くから写した細い画角16度'],
+];
+const U5 = [
+  ['選んだ時', '棚から前へ出て、大きくなる。約1秒'],
+  ['回り方', '1回と3割ほど回り、だんだんゆっくりになって止まる'],
+  ['かたむき', '横から見た形から、口がこちらを向くまで、約50度'],
+  ['空いた場所', '棚に、高台のあとが丸く残る。前の器は、そこへもどる'],
+  ['自分で回す', '器を横になでるか、「まわす」のつまみ。「中を見る」で、横からの形にもどる'],
+];
+const U6 = [
+  ['窯に入らない数', '残りより多い窯は、線を引いて「4点まで」。入る窯へ、自動で移る'],
+  ['名前が空', '「お名前が、まだです。器の箱に書きます。」を、欄のすぐ下に'],
+  ['頼んだ後', '「6月の窯に、2点分の場所を取りました。」「〇〇様　飯碗（飴釉）　7,600円。焼き上がったら、棚の写真をお送りします。」と「内容を変える」'],
+];
+IT.utsuwa = XS.item({
+  cls:'mx-x-learn-utsuwa', name:'器の作品集：手に取ると回って、内側の釉薬が見える', en:'Potter’s Shelf',
+  head:['器の作品集', '器を手に取って見て、同じ物を頼む'],
+  kata:['[[作品]]を、いつも置いてある[[棚や台]]に、同じ縮尺でならべる。名前は、棚のふちに小さく。', '1つ選ぶと、[[その作品]]だけが前へ出て、大きくなる。元の場所は、空けておく。', '写真では見えない[[内側や裏]]を、回して見せる。', '見ている[[作品]]の名前が、そのまま下の頼む文に入る。'],
+  tags:['作品集', '3D', '灰白とあめ色', '余白'],
+  desc:'焼き物の作り手の作品集です。窯から出したばかりの棚に、6つの器がならびます。1つ選ぶと、棚から出てきて、回りながら口をこちらへ向け、内側にたまった釉薬が見えます。指でなでても、つまみでも回せます。気に入ったら、数と窯を選んで、同じ物を頼めます。',
+  html:utsuwaHTML, build:utsuwa,
+  steps:[
+    { id:'frame', now:'上に棚、その下に手に取った1つ。頼む所も、同じ器の名前で続く。', facts:U1,
+      ask:U_NERAI + '棚は1本の[[板]]で、画面の左右のはしまで通し、器を横1列に置きます。名前は、板の前のふちに書きます。選んだ器だけを、棚の下に大きく見せ、横に話をそえます。その下も、もう1段の棚のように区切り、頼む所にします。まず灰色の四角と14pxの文字だけで作ってください。',
+      mine:'板＝作品が、ふだん置かれている場所。本なら本棚、服なら1本のさお。',
+      uses:[['ui-components/input', '数量ステッパー', '数は「−」「＋」で1つずつ。30点までなので、これで足ります。', '.kazu']] },
+    { id:'type', now:'字は、いちばん大きくても22px。間を広くあける。', facts:U2,
+      ask:'字を小さくして、[[器]]がいちばん大きく見えるようにします。展示の部屋の、[[作品の横の小さな札]]と同じです。見出しも大きくせず、強弱は、字と字の間の広さで付けます。いちばん大きい字は、手に取った器の名前です。行の間も広くあけてください。',
+      mine:'小さな札＝主役でない物の大きさ。作品がことば（詩や文）の時は、逆に字を大きくする。',
+      uses:[['web-design/style', 'ミニマル', '飾りをへらし、余白と、わずかな大きさの差だけで見せます。', '.tana'],
+        ['color-typography/typo', '字間（文字の間隔）', '名前は0.2emあけました。小さい字でも、見出しに見えます。', '.mei']] },
+    { id:'color', now:'灰白の地に、鉄の黒。あめ色は、選んだ印だけ。', facts:U3,
+      ask:'色は、[[焼き物の材料]]から取ります。地は、灰のような白。字とボタンは、鉄の黒。目を引く[[あめ色]]は、選んだ印だけに使います。板は、灰をかぶった茶色です。器の色がいちばんきれいに見えるよう、ほかの色は足さないでください。',
+      mine:'材料の色＝作品が、何でできているか。3色で止める。',
+      uses:[['color-typography/theory', 'モノクロマティック（単色）', '地も字も板も、同じ茶色みの濃い・うすい。色の数がふえません。', '.tanomu']] },
+    { id:'art', now:'形は断面の線を回して。土はざらざら、釉だけがつやつや。', facts:U4,
+      ask:'[[土と釉のちがい]]が、さわれそうに見える絵にします。three.js で、ろくろと同じように、断面の線をぐるりと回して形を作ります。[[土]]はざらざら、[[釉]]はガラスのようにつやつやです。釉は、流れて、底の手前で波うって止まり、中では底に濃くたまります。6つとも、本当の寸法の比で、同じ棚に置いてください。',
+      mine:'土と釉＝その作品の、2つの手ざわり。木と金具、布と糸でも同じ。',
+      uses:[['3d/material', 'PBR：金属っぽさと粗さ', '同じ茶色でも、ざらつきの数だけで、土と釉に分かれます。', '.mise'],
+        ['motion-3d/material', 'うわぐすり：溶けて流れ、しずくのまま固まる', '焼く時の釉の流れ方を見て、止まった後の波うつふちにしました。', '.mise']] },
+    { id:'move', now:'棚から前へ → 回りながら口がこちらへ → 中が見えて止まる。', facts:U5, at:'.tana', show:(S) => S.take(S.data.i, 'again'),
+      ask:'お店で[[器を手に取った時]]の、見方の順を動きにします。選ぶと、器が棚から前へ出て、近づいた分だけ大きくなります。回りながら、口をゆっくりこちらへ向け、[[内側]]が見える所で止まります。棚には、底のあとだけが残ります。別の器を選んだら、前の器は元の場所へもどします。動くのは、手に取った器だけです。',
+      mine:'手に取った時の見方＝全体、横、中の順。道具なら、全体、横、動く所。',
+      tries:[['もう一度手に取る', (S) => S.take(S.data.i, 'again')], ['鉢の中を見る', (S) => S.take(3)], ['花入れの口をのぞく', (S) => S.take(5)]],
+      uses:[['motion/tune', 'ステージング（見せたい物を目立たせる）', 'ほかの5つは動きません。目が、手に取った1つへ行きます。', '.mise'],
+        ['accessibility/keyboard', 'ドラッグの代わり', 'なでて回せない人にも、つまみと「中を見る」のボタンがあります。', '.sousa']] },
+    { id:'done', now:'窯に入る数だけ選べて、頼んだ内容が、その場に残る。', facts:U6, open:(S) => S.many(),
+      ask:'作り手が[[守れる約束]]だけを、受けられるようにします。[[窯]]に残った場所より多く頼まれたら、その窯を選べなくし、入る窯へ移します。名前が空の時は、何に使うかも書いて、欄の下で知らせます。頼んだ後は、その場所を、取れた窯と数の控えに替え、手に取った器は、そのまま見せておきます。',
+      mine:'窯＝一度に作れる数。席や、手のあいた日でも同じ。',
+      changes:[['5点にした時', '.kama', '6月の窯が、選べなくなる', (S) => S.many()], ['名前が空の時', '.nam', '何に使うかも書いて知らせる', (S) => S.check()], ['頼んだ後', '.ato', '取れた窯と数の控えになる', (S) => S.order()]],
+      tries:[['5点にする', (S) => S.many(), '.tanomu'], ['頼んだ後を見る', (S) => S.order(), '.ato']],
+      uses:[['accessibility/forms', 'エラーの特定と説明', '赤い枠だけにせず、何が足りないかと、使い道を文で書きました。', '.nam']] },
+  ],
+  fixes:[
+    ['器の写真が、影の付いた四角いカードで、3列にならんだだけになった。', 'カードはやめてください。[[1本の棚板]]を画面のはしからはしまで通し、[[器]]を本当の寸法の比で、じかに置きます。名前は棚板のふちに書き、値段は、手に取った時だけ見せます。'],
+    ['器がプラスチックのように、全部同じつやで光っている。', '[[土の所]]と[[釉の所]]を、別の面に分けてください。土はざらつきを0.95にして、つやを消します。釉だけを0.34にし、下のはしを波うたせ、底の手前で止めます。中は、底へ行くほど色を濃くします。'],
+  ],
+  recipe:[['棚', '板の前のふち36px（スマホ28pxの2段）'], ['縮尺', '棚の上は1cmが5.2px（スマホ3.4px）。手に取ると、幅330px・高さ246pxに収まる大きさ'], ['カメラ', '画角16度、13度見下ろす'], ['動き', '前へ出るのに約1秒。1.3回まわって、口が約50度こちらへ'], ['色', '灰白 #e5e3de、鉄 #211c19、あめ #a5540f、棚板 #4a423b']],
+  reduce:'前へ出る動きと、回る動きは出ません。選んだ器が、口をこちらへ向けた形に、すぐ替わります。「まわす」のつまみは、同じように使えます。',
+  prompt:`${U_NERAI}作り手は[[鳴砂 みのり]]。HTML・CSS・JavaScript と three.js の1ページです。写真は使いません。
+・組み方：1本の棚板を画面のはしまで通し、器を横1列に置く。名前は板のふち。選んだ器を棚の下に大きく見せ、横に話。その下に、頼む所。
+・文字：小さくする。強弱は、字と字の間の広さで付ける。
+・立体：断面の線を回して作る。土はざらざら、釉はつやつや。釉は底の手前で波うって止まり、中では底にたまる。
+・動き：選ぶと棚から前へ出て、回りながら口をこちらへ向ける。棚には底のあとが残る。動くのは、手に取った器だけ。
+・操作：横になでる、つまみ、ボタンの、どれでも回して見られる。
+・頼む所：窯に残った場所より多い数は、その窯を選べなくする。頼んだ後は、控えに替える。
+・入れない物：カード、角丸、器にさわる物以外の影、星の評価。
+【中身】
+${XS.list(U1)}
+【文字】
+${XS.list(U2)}
+【色】
+${XS.list(U3)}
+【立体】
+${XS.list(U4)}
+【動き】
+${XS.list(U5)}
+【状態】
+${XS.list(U6)}`,
+  code:`<!-- このまま .html として保存すると動く（ネット接続が要る）。断面の線を回して碗を作り、押すと中を見せる -->
+<style>body{ margin:0; background:#e5e3de; } button{ position:fixed; left:20px; top:20px; padding:12px 20px; }</style>
+<button id="naka">中を見る</button>
+<script type="importmap">{ "imports":{ "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+const r = new THREE.WebGLRenderer({ antialias:true, alpha:true }); r.setSize(innerWidth, innerHeight); document.body.append(r.domElement);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(16, innerWidth / innerHeight, 1, 200);
+cam.position.set(0, 14, 62); cam.lookAt(0, 0, 0);
+const hi = new THREE.DirectionalLight('#fff4e2', 3); hi.position.set(-8, 14, 12); scene.add(hi, new THREE.HemisphereLight('#ffffff', '#8a7a68', 1.6));
+// 断面の線（中心からの距離, 高さ。cm）。外と中を別々に回す
+const wan = new THREE.Group(); scene.add(wan);
+const mawasu = (sen, iro, zara) => wan.add(new THREE.Mesh(
+  new THREE.LatheGeometry(new THREE.SplineCurve(sen.map(([x, y]) => new THREE.Vector2(x, y - 3))).getPoints(50), 96),
+  new THREE.MeshPhysicalMaterial({ color:iro, roughness:zara, clearcoat:zara < .5 ? .8 : 0, side:THREE.DoubleSide })));
+mawasu([[2.6, 0], [2.8, .7], [4.4, 1.7], [5.6, 3.6], [6, 6.1]], '#8a6d59', .95);        // 外は土。つやなし
+mawasu([[6, 6.1], [5.7, 5.9], [5.2, 3.7], [4, 1.9], [2, 1.15], [0, 1]], '#a5540f', .34);  // 中は釉。つやあり
+let miru = false, k = 0;
+naka.onclick = () => { miru = !miru; naka.textContent = miru ? '横から見る' : '中を見る'; };
+r.setAnimationLoop(() => {
+  k += ((miru ? 1 : 0) - k) * .06;                       // 目標へ、少しずつ近づける
+  wan.rotation.x = .1 + k * .8; wan.rotation.y = k * 8;  // 口をこちらへ向けながら、回る
+  r.render(scene, cam);
+});
+</script>`,
+});
 const pick = (...k) => k.filter((x) => IT[x]).map((x) => IT[x]);
 TABS.push(XS.tab({ id:'learn', label:'学びと作品', icon:'✎',
   intro:'さわって覚える・見せる<b>学びと作品の画面</b>です（中身はすべて架空）。',
   sections:[{ title:'', items:pick('bunsu', 'utsuwa', 'mogura', 'tango') }] }));
 const NOTE = {
   bunsu:{ source:[['文部科学省「小学校学習指導要領解説 算数編」', 'https://www.mext.go.jp/content/20211102-mxt_kyoiku02-100002607_04.pdf']], checked:'2026年12月24日', verify:'分母のちがう分数の大小は、資料では第5学年の内容です。5問の答えは、分母をそろえる計算と、小数に直す計算の2通りで確かめました。学校での習う順番は、教科書で確かめてください。' },
+  utsuwa:{ source:[['JAANUS「釉薬」（コロンビア大学）', 'https://projects.mcah.columbia.edu/jaanus/node/103'], ['JAANUS「茶碗」（コロンビア大学）', 'https://projects.mcah.columbia.edu/jaanus/record/chawan']], checked:'2026年12月24日', verify:'鉄をふくむ釉が黒・茶・あめ色・黄色になること、飴釉が灰に鉄を足した釉であること、器の内側や底の呼び名は、上の資料で確かめました。色や流れ方は、土・温度・窯で変わります。作り手、器の寸法、値段は架空です。' },
 };
 VD.annotate(TABS, Object.fromEntries(Object.keys(NOTE).filter((k) => IT[k]).map((k) => [IT[k].name, NOTE[k]])));
 })();
