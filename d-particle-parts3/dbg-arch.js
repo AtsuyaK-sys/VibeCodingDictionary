@@ -1,0 +1,1 @@
+const {load}=require('./run.js');for(const W of [1000,271]){const S=load('91-arch.js',W,470);let n=0;for(let t=0;t<48;t+=1/60){S.sim(1/60);S.frame();n++;}console.log(W,'ok',n,'LOOP',S.dbg('LOOP').toFixed(2),'T0',S.dbg('T0'),'LOCK',S.dbg('LOCK').toFixed(2));}

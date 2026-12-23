@@ -12,7 +12,7 @@ const page = 'motion-3d.html', tab = 'ui'; if (0){ console.error('例: node tool
 const Ws = opt('w', '1000').split(',').map(Number); let W = Ws[0]; const T = [], only = opt('only', ''); // --port は前の書き方のために受け取るだけ（番号は自動で選ぶ）
 const OUT = path.resolve(opt('out', path.join(os.tmpdir(), 'vd-sheet'))); fs.mkdirSync(OUT, { recursive:true });
 const MIME = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.webmanifest':'application/json' };
-const { open, sleep } = require('C:/Myapp/VCD-motion-3d/tools/headless.js');
+const { open, sleep } = require('C:/Myapp/VCD-mx-d-ui/tools/headless.js');
 let PROF = '';
 (async () => {
   const srv = http.createServer((q, s) => { let f = path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname)); const vr = opt('ver', ''), vm = vr && /mx-d-ui\.(js|css)$/.exec(f); if (vm){ s.writeHead(200, { 'Content-Type':MIME['.' + vm[1]] + ';charset=utf-8', 'Cache-Control':'no-store' }); return s.end(fs.readFileSync('C:/Myapp/_review/mx/d-ui-parts/ver/' + vr + '.' + vm[1], 'utf8').replace(/ S\.auto = \[\[/g, ' S.box._e = (x) => eval(x); S.auto = [[')); } if (!f.startsWith(root) || !fs.existsSync(f) || !fs.statSync(f).isFile()){ s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type':(MIME[path.extname(f)] || 'application/octet-stream') + ';charset=utf-8', 'Cache-Control':'no-store' }); if (/mx-d-ui\.js$/.test(f)) return s.end(fs.readFileSync(f, 'utf8').replace(/ S\.auto = \[\[/g, ' S.box._e = (x) => eval(x); S.auto = [[')); fs.createReadStream(f).pipe(s); });
