@@ -294,7 +294,7 @@
 /* ========== 朝のしたくの逆算 ==========
    上から見た1本の帯。左のはし（スマホは上）がふとん、右のはし（スマホは下）が玄関。--L 帯の長さ、--to 玄関の幅、--st 札の列が始まる所 は JS が入れる */
 /* 1 骨組み */
-.mx-x-app-asa .wa{ display:grid; grid-template:"hd hd" auto "ok ok" auto "he he" auto "nm dr" auto "kk dr" 1fr "ft ft" auto / minmax(0, 1fr) minmax(0, 1fr); }
+.mx-x-app-asa .wa{ display:grid; grid-template:"hd hd" auto "ok ok" auto "he he" auto "er dr" auto "nm dr" auto "kt dr" auto "go dr" 1fr "ft ft" auto / minmax(0, 1fr) minmax(0, 1fr); }
 .mx-x-app-asa header{ grid-area:hd; margin:24px 32px 0; padding:4px 8px; display:flex; justify-content:space-between; }
 .mx-x-app-asa .oki{ grid-area:ok; margin-left:var(--st); padding:14px 0 14px 14px; border-left:3px solid #777; justify-self:start; }
 .mx-x-app-asa :is(.oki, .deru) span{ display:block; }
@@ -314,9 +314,12 @@
 .mx-x-app-asa .bt{ display:flex; justify-content:flex-end; gap:8px; margin-top:10px; padding-bottom:4px; }
 .mx-x-app-asa :is(.bt button, .go){ min-height:48px; padding:0 18px; border:1px solid #777; border-radius:0; background:#eee; color:inherit; cursor:pointer; }
 .mx-x-app-asa .nemu{ grid-area:nm; margin:22px 0 0 32px; padding:4px 8px; justify-self:start; }
-.mx-x-app-asa .kake{ grid-area:kk; margin:14px 0 0 40px; }
+.mx-x-app-asa .kake{ display:contents; }
+.mx-x-app-asa .kake > *{ justify-self:start; align-self:start; margin:14px 0 0 40px; }
+.mx-x-app-asa .err{ grid-area:er; }
+.mx-x-app-asa .ok{ grid-area:kt; }
+.mx-x-app-asa .go{ grid-area:go; }
 .mx-x-app-asa .go{ min-height:60px; padding:0 26px; }
-.mx-x-app-asa :is(.err, .ok){ margin-bottom:10px; }
 .mx-x-app-asa footer{ grid-area:ft; margin:26px 32px 24px; padding:4px 8px; }
 @container (max-width:599px){
   .mx-x-app-asa .wa{ grid-template:"hd" auto "ok" auto "he" auto "dr" auto "nm" auto "ft" auto "kk" auto / minmax(0, 1fr); }
@@ -333,7 +336,8 @@
   .mx-x-app-asa .deru{ margin:0; padding:10px 14px; border:0; justify-self:stretch; }
   .mx-x-app-asa .nemu{ margin:8px 10px 0; padding:4px; }
   .mx-x-app-asa footer{ margin:12px 10px; padding:4px; }
-  .mx-x-app-asa .kake{ position:sticky; z-index:3; bottom:var(--xs-bar, 0px); margin:0; padding:8px 10px; background:#fff; border-top:1px solid #888; }
+  .mx-x-app-asa .kake > *{ margin:0; }
+  .mx-x-app-asa .kake{ grid-area:kk; display:block; position:sticky; z-index:3; bottom:var(--xs-bar, 0px); margin:0; padding:8px 10px; background:#fff; border-top:1px solid #888; }
   .mx-x-app-asa .go{ width:100%; padding:0 8px; min-height:52px; }
   .mx-x-app-asa :is(.err, .ok){ margin-bottom:6px; }
 }

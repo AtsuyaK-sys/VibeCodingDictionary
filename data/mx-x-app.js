@@ -565,11 +565,11 @@ IT.asa = XS.item({
       tries:[['もう一度動かす', (S) => S.nobasu(4, 10)], ['右はしの札をのばす', (S) => S.nobasu(5, 10), 'ol li:nth-child(6)'], ['朝ごはんを15分ちぢめる', (S) => S.nobasu(1, -15), 'ol li:nth-child(2)']],
       uses:[['motion-machines/vehicle', '貨物列車の連結の遊び', 'すき間がつまってから、次が動く順番を使いました。', 'ol li:nth-child(3)'], ['motion-math/spring', '減衰', '札は少し行き過ぎ、すぐ止まります。', 'ol li:nth-child(5)']] },
     { id:'done', now:'ねむりが足りない時の知らせと、目ざましをかけた後を足した。', facts:A6, open:(S) => S.mijikai(),
-      ask:'無理な予定のまま、[[目ざまし]]をかけてしまうのを防ぎます。ねむりが7時間より短い時は、すぐにはかけず、何時間になるかと、どこを直せばよいかを、ボタンのすぐ上に出してください。それでもよい時は、もう1度押せばかかります。かけた後は、かかったことを文で出し、札のボタンは押せなくします。直したい時のボタンも置きます。',
+      ask:'無理な予定のまま、[[目ざまし]]をかけてしまうのを防ぎます。ねむりが7時間より短い時は、すぐにはかけず、何時間になるかと、どこを直せばよいかを、帯のすぐ下に出してください（スマホでは、ボタンのすぐ上）。それでもよい時は、もう1度押せばかかります。かけた後は、かかったことを文で出し、札のボタンは押せなくします。直したい時のボタンも置きます。',
       mine:'7時間＝自分の題材の「これより少ないと困る」境目。',
-      changes:[['ねむりが短い', '.kake', '理由と直し方を出し、ボタンの言葉も変わる', (S) => S.mijikai()], ['かけた後', '.kake', 'かかった知らせと「時刻をなおす」', (S) => S.kakeru()], ['80分まで', '.kake', 'これ以上のばせない理由を出す', (S) => S.saidai()], ['押せない「－」', 'ol li:nth-child(3) .minus', '5分の札は、しま模様に']],
-      tries:[['6:00に出る日', (S) => S.mijikai(), '.kake'], ['目ざましをかける', (S) => S.kakeru(), '.kake']],
-      uses:[['ux-writing/errors', '責めない言い方', '「だめです」と言わず、何時間になるかと、直せる所を書きました。', '.kake']] },
+      changes:[['ねむりが短い', '.err', '理由と直し方を出し、ボタンの言葉も変わる', (S) => S.mijikai()], ['かけた後', '.go', 'かかった知らせと「時刻をなおす」', (S) => S.kakeru()], ['80分まで', '.err', 'これ以上のばせない理由を出す', (S) => S.saidai()], ['押せない「－」', 'ol li:nth-child(3) .minus', '5分の札は、しま模様に']],
+      tries:[['6:00に出る日', (S) => S.mijikai(), '.err'], ['目ざましをかける', (S) => S.kakeru(), '.go']],
+      uses:[['ux-writing/errors', '責めない言い方', '「だめです」と言わず、何時間になるかと、直せる所を書きました。', '.err']] },
   ],
   fixes:[
     ['時刻が縦に並んだ、予定表の一覧になった。', '一覧の表にしないでください。朝全部を、画面の横いっぱいの1本の帯にします。[[用事]]の札の長さを、1分＝9.6pxで決め、すき間なく並べます。残った左がわは全部[[ふとん]]にし、右のはしの[[玄関]]は動かしません。'],
@@ -708,7 +708,7 @@ function tori(S){
   let ac = null, snd = null, clock = false;
   function tomeru(){ if (!snd) return; const s = snd; snd = null; try{ s.g.gain.cancelScheduledValues(ac.currentTime); s.g.gain.setTargetAtTime(0, ac.currentTime, .02); s.L.forEach((o) => o.stop(ac.currentTime + .12)); }catch(x){} hari.setAttribute('d', ''); kiku.querySelector('output').textContent = 'はさんだ所を聞く'; }
   function narasu(){
-    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ac = ac || new AC(); if (ac.state === 'suspended') ac.resume();
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ac = ac || new AC(); if (ac.state === 'suspended') ac.resume().catch(() => {});
     const t0 = ac.currentTime + .05, a = D.a, len = D.b - a, g = ac.createGain(), L = []; g.gain.value = .22; g.connect(ac.destination);
     KOE.forEach((P) => { if (P[P.length - 1][0] < a || P[0][0] > D.b) return; const o = ac.createOscillator(), v = ac.createGain(), s = at3(P, a); o.type = 'sine'; v.gain.setValueAtTime(s[1], t0); o.frequency.setValueAtTime(s[0] || P[0][1], t0); P.forEach(([t, f, z]) => { if (t > a && t < D.b){ o.frequency.linearRampToValueAtTime(f, t0 + t - a); v.gain.linearRampToValueAtTime(z, t0 + t - a); } }); o.connect(v).connect(g); o.start(t0); o.stop(t0 + len); L.push(o); });
     { const n = ac.sampleRate * len | 0, b = ac.createBuffer(1, n, ac.sampleRate), c = b.getChannelData(0), r = rng(3); let y = 0; for (let i = 0; i < n; i++){ y += (r() * 2 - 1 - y) * .06; c[i] = y * kaze(a + i / ac.sampleRate) * 5; } const o = ac.createBufferSource(); o.buffer = b; o.connect(g); o.start(t0); L.push(o); }
