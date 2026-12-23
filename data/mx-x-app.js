@@ -45,12 +45,12 @@ function kaimono(S){
     const f = clamp(1 - out / MOTO), r = sqrt(C * C + (R * R - C * C) * f);
     box(T[0], mid - r, mid + r); box(T[1], mid - r, mid - r * .82); box(T[2], mid + r * .55, mid + r * .84); box(T[3], mid + r * .84, mid + r); aka.forEach((a) => box(a, mid - r, H)); hs.forEach((n, i) => { const q = i === 6 ? C : i ? r - (r - C) * i / 6 : r; n.setAttribute('cx', X + PW); n.setAttribute('cy', mid); n.setAttribute('rx', q * Q); n.setAttribute('ry', q); });
     let d = ''; const o = (out * KY) % GYO; for (let s = -3 * r; s < 3 * r; s += GYO){ const a = (floor(s / GYO) * GYO + o) / r; if (abs(a) < PI / 2) d += `M${X} ${(mid + sin(a) * r).toFixed(1)}h${PW}`; } kei.setAttribute('d', d);
-    $('.left').innerHTML = big(MOTO - round(out)); S.root.classList.toggle('low', MOTO - out < 1000);
+    { const o = round(out); $('.left').innerHTML = big(MOTO - o); $('.used').innerHTML = big(o); $('.per').innerHTML = big(max(0, floor((MOTO - o) / NOKORI_HI))); } S.root.classList.toggle('low', MOTO - out < 1000);
   }
   function lineOf([d, k, n, y], i){ return `<li style="--h:${tall(y)}px"${i < D.add.length ? ' class="new"' : ''}><i class="gara g${k}" aria-hidden="true"></i><p><output>${d}日</output><output class="hn">${esc(n)}</output><b><output>${comma(y)}円</output></b></p></li>`; }
   function paint(){
     const L = all(), u = used(), left = MOTO - u; ol.innerHTML = L.map(lineOf).join('');
-    $('.per').innerHTML = big(max(0, floor(left / NOKORI_HI))); $('.used').innerHTML = big(u);
+    
     KIND.forEach((k, i) => { $('.s' + i).textContent = comma(L.filter((a) => a[1] === i).reduce((s, a) => s + a[3], 0)) + '円'; });
     const max1 = floor(u * KY / 200); $('.mono').innerHTML = Array.from({ length:max(1, max1) }, (_, i) => `<span style="top:${(i + 1) * 200}px"><output>${(i + 1) * 1000}</output></span>`).join('') + `<i style="height:${u * KY}px"></i>`;
     $$('.ka input').forEach((x) => { x.checked = +x.value === D.k; }); undo.hidden = !D.add.length || !!D.typing;
