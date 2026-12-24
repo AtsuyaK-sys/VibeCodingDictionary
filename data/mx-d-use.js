@@ -1126,6 +1126,150 @@ IT.drop = US.item({
 【動きを減らす設定】途中を省き、持ち上がった形だけ見せる。`,
 });
 
+IT.floor = US.item({
+  cls:'ud-hall', name:'建物の階から選ぶ会議室の予約', en:'Floor and room picker', tags:['予約', '見取り図', '選択'],
+  desc:'市の交流館の、部屋を借りる画面です。<b>階を選ぶと、その階の床が建物から手前へすべり出て、同じ形の見取り図が右に起き上がります。</b>「どの階の、どのあたりの部屋か」が、当日に迷わない形で頭に残ります。満室の部屋を押すと、次に空いている時間を教え、その場で替えられます。',
+  html:`
+    <div class="page">
+      <div class="pickers">
+        <h3>部屋を借りる</h3><p class="when">2月10日（水）</p>
+        <fieldset class="time"><legend>時間</legend></fieldset>
+        <fieldset class="levels"><legend>階</legend><div class="rowsF"></div><div class="tower" aria-hidden="true"></div></fieldset>
+      </div>
+      <div class="floor">
+        <h4 aria-live="polite"></h4>
+        <div class="space"><div class="plan" role="group" aria-label="見取り図"></div></div>
+        <div class="deal"><p role="status"></p><div class="acts"><button type="button" class="alt2" hidden></button><button type="button" class="book">予約を申し込む</button></div></div>
+      </div>
+    </div>`,
+  css:`
+    .ud-hall{
+      --ink:#14181c; --sub:#50585f; --wall:#14181c;
+      --pick:#ffd21f;        /* 選んだ所。画面でこの色はここだけ */
+      --full:#dfe3e6;        /* 満室の床 */
+      --bad:#b00020; --focus:#0050c8;
+      --rowh:52px;           /* 1階ぶんの高さ。左の行と、右の床がそろう */
+      --out:48px;            /* すべり出る長さ */
+      --t:.4s; --ease:cubic-bezier(.2, .8, .2, 1);
+      color:var(--ink); background:#fff; font-family:"BIZ UDPGothic", system-ui, sans-serif;
+    }
+    .ud-hall .page{ display:grid; grid-template-columns:minmax(0, 424px) minmax(0, 1fr); } .ud-hall .pickers{ padding:28px 0 60px 32px; border-right:2px solid var(--ink); } .ud-hall .floor{ display:flex; flex-direction:column; padding:28px 32px 24px; }
+    .ud-hall h3{ display:inline; font-size:22px; line-height:1.4; } .ud-hall .when{ display:inline; margin:0 0 0 14px; font-size:16px; } .ud-hall h4{ margin:0 0 14px; font-size:20px; line-height:1.5; }
+    .ud-hall fieldset{ margin:0; padding:0; border:0; min-width:0; } .ud-hall legend{ padding:0; font-size:14px; color:var(--sub); }
+    .ud-hall .time{ display:flex; margin:16px 32px 18px 0; } .ud-hall .time legend{ margin-bottom:4px; }
+    .ud-hall .time label{ position:relative; flex:1; margin-right:-2px; padding:6px 4px; border:2px solid var(--ink); font-size:15px; line-height:1.4; text-align:center; cursor:pointer; }
+    .ud-hall .time label:has(:checked){ background:var(--ink); color:#fff; } .ud-hall .time small{ display:block; font-size:12px; }
+    .ud-hall label input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; } .ud-hall label:has(:focus-visible){ outline:3px solid var(--focus); outline-offset:2px; z-index:3; }
+    .ud-hall .levels{ position:relative; }
+    .ud-hall .rowsF label{ position:relative; display:flex; flex-direction:column; justify-content:center; width:168px; height:var(--rowh); padding:0 12px; border-bottom:1px solid #aeb6bc; line-height:1.4; cursor:pointer; }
+    .ud-hall .rowsF b{ font-size:16px; } .ud-hall .rowsF span{ font-size:13px; color:var(--sub); } .ud-hall .rowsF label:hover{ background:#f1f3f4; }
+    .ud-hall .rowsF label:has(:checked){ background:var(--pick); border-color:var(--ink); } .ud-hall .rowsF :checked ~ span{ color:var(--ink); }
+    /* 建物。床を1枚ずつ、同じ向きにたおして重ねる（遠近を付けない図なので、何階でも同じ大きさ） */
+    .ud-hall .tower{ position:absolute; left:168px; right:0; top:22px; bottom:0; }
+    .ud-hall .plate{ position:absolute; left:50%; width:158px; height:104px; margin:-66px 0 0 -72px; background:#fff; outline:2px solid var(--wall); transform-style:preserve-3d; transform:rotateX(58deg) rotateZ(-36deg); transition:transform var(--t) var(--ease), background-color .2s; cursor:pointer; }
+    .ud-hall .plate::before, .ud-hall .plate::after{ content:""; position:absolute; background:#6c757c; outline:2px solid var(--wall); }
+    .ud-hall .plate::before{ left:0; right:0; top:100%; height:11px; transform-origin:0 0; transform:rotateX(-90deg); }
+    .ud-hall .plate::after{ top:0; bottom:0; left:0; width:11px; transform-origin:0 0; transform:rotateY(90deg); background:#3c444a; }
+    .ud-hall .plate.picked{ background:var(--pick); transform:rotateX(58deg) rotateZ(-36deg) translateY(var(--out)); } .ud-hall .plate:hover{ background-color:#f1f3f4; } .ud-hall .plate.picked:hover{ background-color:var(--pick); }
+    .ud-hall .plate i{ position:absolute; outline:1.5px solid var(--wall); } .ud-hall .plate i.full{ background:repeating-linear-gradient(45deg, #8d979e 0 2px, transparent 2px 6px); } .ud-hall .plate i.me{ background:var(--ink); }
+    /* 見取り図。すべり出た床が起き上がる */
+    .ud-hall .space{ perspective:1100px; } .ud-hall .plan{ position:relative; height:280px; outline:3px solid var(--wall); background:#fff; } .ud-hall .plan.rise{ animation:ud-hall-rise .45s var(--ease); }
+    @keyframes ud-hall-rise{ from{ opacity:0; transform:translate(-190px, 60px) rotateX(52deg) rotateZ(-26deg) scale(.5); } 45%{ opacity:1; } }
+    .ud-hall .rm{ position:absolute; display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; padding:12px 14px; border:0; outline:2px solid var(--wall); background:#fff; color:inherit; text-align:left; font-size:14px; line-height:1.5; cursor:pointer; overflow:hidden; }
+    .ud-hall .rm b{ display:block; font-size:16px; } .ud-hall .rm em{ font-style:normal; font-weight:700; } .ud-hall .rm:hover{ background:#fff6cf; }
+    .ud-hall .rm.full{ background:repeating-linear-gradient(45deg, #cdd3d7 0 1.5px, transparent 1.5px 9px), var(--full); color:#3c444a; }
+    .ud-hall .rm.full :is(b, span, em){ background:inherit; background-image:none; } .ud-hall .rm[aria-pressed=true]{ background-color:var(--pick); color:var(--ink); }
+    .ud-hall .rm.full[aria-pressed=true]{ background-image:repeating-linear-gradient(45deg, #b89300 0 1.5px, transparent 1.5px 9px); } .ud-hall .rm i{ font-style:normal; display:inline-block; white-space:nowrap; } .ud-hall .rm i:first-of-type{ margin-right:8px; }
+    .ud-hall .rm.me{ background:var(--ink); color:#fff; } .ud-hall .pub{ position:absolute; display:grid; place-items:center; font-size:14px; color:var(--sub); }
+    .ud-hall .deal{ display:flex; align-items:center; gap:12px 20px; margin-top:auto; padding-top:18px; min-height:84px; } .ud-hall .deal p{ flex:1; margin:0; font-size:15px; line-height:1.6; }
+    .ud-hall .deal p b{ display:block; font-size:17px; } .ud-hall .deal.err p b{ color:var(--bad); } .ud-hall .acts{ display:flex; gap:8px; }
+    .ud-hall .deal button{ min-height:52px; padding:0 20px; border:2px solid var(--ink); border-radius:0; background:var(--ink); color:#fff; font-size:16px; font-weight:700; white-space:nowrap; cursor:pointer; }
+    .ud-hall .deal button:hover{ background:#3c444a; } .ud-hall .deal .book[aria-disabled=true]{ background:#e6e9eb; border-color:#e6e9eb; color:#555e65; cursor:default; }
+    .ud-hall .deal .book.back2{ background:#fff; color:var(--ink); }
+    .ud-hall button:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; } .ud-hall .rm:focus-visible{ outline-offset:-5px; z-index:2; } .ud-hall [hidden]{ display:none; }
+    @container (max-width:860px){ .ud-hall .page{ grid-template-columns:minmax(0, 1fr); } .ud-hall .pickers{ padding:24px 24px 20px; border-right:0; border-bottom:2px solid var(--ink); } .ud-hall .time{ margin-right:0; } .ud-hall .floor{ padding:20px 24px 24px; } }
+    @container (max-width:480px){
+      .ud-hall .pickers{ padding:20px 16px 40px; } .ud-hall .floor{ padding:18px 16px 20px; } .ud-hall .rowsF label{ width:136px; padding:0 8px; } .ud-hall .rowsF span{ font-size:12px; } .ud-hall .tower{ left:136px; }
+      .ud-hall .plate{ width:96px; height:64px; margin:-39px 0 0 -49px; } .ud-hall .page{ --out:28px; } .ud-hall .plan{ height:300px; } .ud-hall .rm{ padding:8px 6px; font-size:13px; }
+      .ud-hall .rm b{ font-size:13px; line-height:1.4; } .ud-hall .rm i{ display:block; } .ud-hall .deal{ flex-direction:column; align-items:stretch; } .ud-hall .acts > *{ flex:1; } .ud-hall .deal button{ padding:0 8px; font-size:15px; }
+    }
+    @media (prefers-reduced-motion:reduce){ .ud-hall{ --t:.01s; } .ud-hall .plan.rise{ animation:none; } }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), $$ = (q) => [...root.querySelectorAll(q)], SLOT = [['午前', '9〜12時'], ['午後', '13〜17時'], ['夜', '18〜21時']], yen = (n) => n.toLocaleString('ja-JP') + '円';
+    // 部屋：名前、定員、1こまの料金、場所（左・上・幅・高さを％で）、満室の時間（0午前 1午後 2夜）。料金が無い所は借りられない
+    const FLOOR = [
+      { t:'4階', s:'ホール', r:[['ホール', 300, 18000, [0, 0, 72, 100], [1]], ['控え室1', 10, 1200, [72, 0, 28, 50], []], ['控え室2', 10, 1200, [72, 50, 28, 50], [1]]] },
+      { t:'3階', s:'会議室・和室', r:[['会議室 301', 24, 2400, [0, 0, 36, 55], [1, 0]], ['会議室 302', 24, 2400, [36, 0, 36, 55], []], ['和室', 20, 2000, [72, 0, 28, 100], [2]], ['会議室 303', 12, 1500, [0, 55, 36, 45], []], ['ろうか', 0, 0, [36, 55, 36, 45]]] },
+      { t:'2階', s:'会議室・工作室', r:[['工作室', 30, 3200, [0, 0, 50, 100], [0]], ['会議室 201', 16, 1800, [50, 0, 50, 50], [1]], ['会議室 202', 16, 1800, [50, 50, 50, 50], []]] },
+      { t:'1階', s:'展示室・相談室', r:[['展示室', 60, 5400, [0, 0, 60, 60], [0, 1, 2]], ['相談室', 6, 800, [60, 0, 40, 60], []], ['受付と入り口', 0, 0, [0, 60, 100, 40]]] },
+      { t:'地下1階', s:'音楽室', r:[['音楽室 大', 15, 2800, [0, 0, 58, 100], [1, 2]], ['音楽室 小', 6, 1600, [58, 0, 42, 100], [1]]] },
+    ];
+    let slot = 1, lv = 1, room = -1, mine = null, busy = false, timer = 0, bad = '';
+    const full = (r, s = slot) => r[4]?.includes(s), isMine = (l, i) => mine && mine.join() === [l, i, slot].join(), pos = ([x, y, w, h]) => `left:${x}%;top:${y}%;width:${w}%;height:${h}%`;
+
+    $('.time').insertAdjacentHTML('beforeend', SLOT.map(([a, b], i) => `<label><input type="radio" name="ud-hall-s" value="${i}"${i === slot ? ' checked' : ''}>${a}<small>${b}</small></label>`).join(''));
+    $('.rowsF').innerHTML = FLOOR.map((f, i) => `<label><input type="radio" name="ud-hall-f" id="ud-hall-f${i}" value="${i}"${i === lv ? ' checked' : ''}><b>${f.t}</b><span></span></label>`).join('');
+    $('.tower').innerHTML = FLOOR.map((f, i) => `<label class="plate" for="ud-hall-f${i}" style="top:calc(var(--rowh) * ${i + .5});z-index:${9 - i}">${f.r.map((r) => `<i style="${pos(r[3])}"></i>`).join('')}</label>`).join('');
+
+    function paint(rise){
+      const f = FLOOR[lv];
+      FLOOR.forEach((g, l) => { const free = g.r.filter((r, i) => r[2] && !full(r) && !isMine(l, i)).length; $$('.rowsF span')[l].textContent = free ? `${g.s}　空き${free}` : `${g.s}　満室`; const p = $$('.plate')[l]; p.classList.toggle('picked', l === lv); [...p.children].forEach((e, i) => { e.className = isMine(l, i) ? 'me' : full(g.r[i]) ? 'full' : ''; }); });
+      $('h4').textContent = `${f.t}の見取り図（${SLOT[slot][0]}）`;
+      const plan = $('.plan'), had = plan.contains(document.activeElement) ? document.activeElement.dataset.i : null;
+      plan.innerHTML = f.r.map((r, i) => !r[2] ? `<div class="pub" style="${pos(r[3])}">${r[0]}</div>`
+        : `<button type="button" class="rm${isMine(lv, i) ? ' me' : full(r) ? ' full' : ''}" data-i="${i}" aria-pressed="${i === room}" style="${pos(r[3])}"><span><b>${r[0]}</b><i>${r[1]}人</i><i>${yen(r[2])}</i></span>
+          <em>${isMine(lv, i) ? 'あなたの予約' : full(r) ? '満室' : i === room ? '選んでいます' : '空き'}</em></button>`).join('');
+      if (had) plan.querySelector(`[data-i="${had}"]`)?.focus({ preventScroll:true });
+      if (rise){ plan.classList.remove('rise'); void plan.offsetWidth; plan.classList.add('rise'); }
+      deal();
+    }
+    function deal(){
+      const r = FLOOR[lv].r[room], p = $('.deal p'), book = $('.book'), alt = $('.alt2'), place = r ? `${FLOOR[lv].t} ${r[0]}` : ''; let head = '借りる部屋を選んでください', more = 'しまの部屋は、この時間は満室です。', can = false; alt.hidden = true;
+      if (bad){ head = bad; more = 'ほかの部屋か、ほかの時間を選んでください。料金はかかっていません。'; }
+      else if (r && isMine(lv, room)){ head = '予約を受け付けました'; more = `${place}、2月10日（水）${SLOT[slot].join('（')}）。前の日まで、料金なしで取り消せます。`; }
+      else if (r && full(r)){ const next = [0, 1, 2].filter((s) => !full(r, s)); head = `${r[0]}は、${SLOT[slot][0]}は満室です`;
+        more = next.length ? `${next.map((s) => SLOT[s].join('（') + '）').join('と')}は空いています。` : 'この日は、どの時間も空いていません。';
+        if (next.length){ alt.hidden = false; alt.textContent = SLOT[next[0]][0] + 'に替える'; alt.dataset.s = next[0]; } }
+      else if (r){ head = `${place}　${yen(r[2])}`; more = `${SLOT[slot].join('（')}）、定員${r[1]}人`; can = true; }
+      $('.deal').classList.toggle('err', !!bad); p.innerHTML = `<b>${head}</b>${more}`; const own = r && isMine(lv, room);
+      book.textContent = busy ? '申し込んでいます' : own ? '予約を取り消す' : '予約を申し込む'; book.className = 'book' + (own ? ' back2' : ''); book.setAttribute('aria-disabled', String(busy || !(can || own))); book.hidden = !alt.hidden;
+    }
+    const change = (f, rise) => { if (busy) return; bad = ''; f(); paint(rise); };
+    $$('[name=ud-hall-f]').forEach((i) => i.addEventListener('change', () => { if (busy){ $$('[name=ud-hall-f]')[lv].checked = true; return; } change(() => { lv = +i.value; room = -1; }, true); }));
+    $$('[name=ud-hall-s]').forEach((i) => i.addEventListener('change', () => { if (busy){ $$('[name=ud-hall-s]')[slot].checked = true; return; } change(() => { slot = +i.value; }); }));
+    $('.plan').addEventListener('click', (e) => { const b = e.target.closest('.rm'); if (b) change(() => { room = +b.dataset.i; }); });
+    $('.alt2').addEventListener('click', (e) => { change(() => { slot = +e.target.dataset.s; $$('[name=ud-hall-s]')[slot].checked = true; }); $('.book').focus({ preventScroll:true }); });
+    $('.book').addEventListener('click', () => {
+      if ($('.book').getAttribute('aria-disabled') === 'true') return;
+      if (isMine(lv, room)){ change(() => { mine = null; }); return; }
+      busy = true; deal();
+      // ここを、自分のサーバーへ申し込む処理に替える（data-race="on" にすると、先に取られた時を試せる）
+      timer = setTimeout(() => { busy = false; const r = FLOOR[lv].r[room]; if (root.dataset.race === 'on'){ r[4].push(slot); bad = `${r[0]}は、今ほかの人が先に予約しました`; room = -1; } else mine = [lv, room, slot]; paint(); }, 1200);
+    });
+    paint();
+    return () => clearTimeout(timer);
+  },
+  states:[
+    { t:'3階を見ている', note:'黄色い床が、右の見取り図と同じ物です。行の右の数は、空いている部屋の数。' },
+    { t:'階を選んだ', note:'床がすべり出て、見取り図が起き上がります。矢印キーでも階を替えられます。', do:async (u) => { await u.wait(80); u.click('#ud-hall-f4'); await u.wait(500); } },
+    { t:'部屋を選んだ', note:'選んだ部屋の料金と時間が、下にそろいます。', do:(u) => { u.click('[data-i="1"]'); } },
+    { t:'満室の部屋', note:'断るだけでなく、同じ部屋が空いている時間を出し、1回で替えられます。', do:(u) => { u.click('[data-i="0"]'); } },
+    { t:'申し込んでいる', note:'返事が来るまで、階も時間も変わりません（1.2秒で終わります）。', do:(u) => { u.click('[data-i="1"]'); u.click('.book'); } },
+    { t:'先に取られた', note:'何が起きたかと、料金がかかっていないことを書きます。', do:async (u) => { u.root.dataset.race = 'on'; u.click('[data-i="1"]'); u.click('.book'); await u.wait(1300); delete u.root.dataset.race; } },
+    { t:'予約した', note:'自分の部屋は黒くなり、建物の図でも同じ場所が黒くなります。', do:async (u) => { u.click('[data-i="1"]'); u.click('.book'); await u.wait(1300); } },
+  ],
+  from:[['motion-3d/space', '開く家：窓の灯りの正体が、部屋ごとに分かる', '建物の外の形と、中の部屋の場所を、ぴったり合わせて見せる'], ['motion-3d/ui', 'すわる前に、その席から見る劇場', '予約する前に、その場所を先に見せる']],
+  recipe:[['床の向き', '58度たおし、36度回す（遠近は付けない）'], ['すべり出る長さ', '床の手前へ48px（スマホ28px）'], ['すべり出る速さ', '0.4秒、cubic-bezier(.2, .8, .2, 1)'], ['見取り図が起きる動き', '0.45秒。52度たおれた所から、まっすぐへ'], ['1階ぶんの高さ', '52px。左の行と床がそろう'], ['色', '選んだ所 #ffd21f／線 #14181c／満室 #dfe3e6 にしま']],
+  reduce:'床がすべる途中と、見取り図が起き上がる動きを省き、選んだ形にすぐ変わります。',
+  prompt:`市の交流館の、会議室を予約する画面を作ってください。HTML・CSS・JavaScriptだけで作ります。
+【形】左に時間（午前・午後・夜）と階の一覧、その横に5枚の床を重ねた建物の図。床は58度たおして36度回し、遠近は付けない。1階ぶんを52pxにして、一覧の行と床の高さをそろえる。右に、選んだ階の見取り図と、申し込む所を置く。
+【動き】階を選ぶと、その床だけが0.4秒で手前へ48pxすべり出て黄色になり、同時に、同じ形の見取り図が52度たおれた所から0.45秒で起き上がる。
+【状態】空きの部屋は白、満室はしま模様と「満室」の字、選んだ部屋は黄色と「選んでいます」、予約した部屋は黒と「あなたの予約」。満室の部屋を押したら、同じ部屋が空いている時間を書き、「夜に替える」を1回で押せるようにする。申し込んでいる間は二重に送らない。先に取られた時は、その部屋を満室に変え、料金がかかっていないことを書く。予約は取り消せる。
+【使いやすさ】階と時間はラジオボタン、部屋はボタンで作り、キーボードだけで予約まで進める。階の行に、空いている部屋の数を書く。
+【見た目】白地に黒の2pxの線、角は丸めない。強い色は黄色（#ffd21f）だけ。スマホでは上下に並べる。
+【動きを減らす設定】途中を省き、すぐ形を変える。`,
+});
+
 
 const pick = (...k) => k.filter((x) => IT[x]).map((x) => IT[x]);
 TABS.push(US.tab({
