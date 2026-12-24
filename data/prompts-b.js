@@ -46,7 +46,7 @@ const COMPARE = { id:'compare', label:'悪い例と良い例', icon:'🔁',
         desc:'良い例は長く見えますが、<b>足しているのは「目的・条件・範囲・確かめ方」</b>のどれかです。毎回すべてを書く必要はなく、<b>AIが推測で埋めてしまいそうな所</b>を先回りして書くのがコツです。',
         prompt:'次の指示文を、AIが推測で埋めてしまいそうな所がなくなるように直して。足した部分が分かるように【】で囲んで、なぜ足したかも短く説明して。\n【指示文】' },
       { name:'自分の指示文をチェック', en:'Prompt self-check', h:440, wide:true, tags:['体験','実践'],
-        demo:'<div class="pb"><textarea class="pb-in" aria-label="指示文">おしゃれなサイトを作って</textarea><div class="pb-score"><b class="sc"></b><div class="pb-meter"><i></i></div><button type="button" class="ex" style="border:1px solid var(--border-strong);background:var(--surface);color:var(--text);border-radius:8px;padding:3px 9px;font:700 11.5px var(--font);cursor:pointer">良い例を入れる</button></div><ul class="pb-list"></ul></div>',
+        demo:'<div class="pb"><textarea class="pb-in" aria-label="指示文">おしゃれなサイトを作って</textarea><div class="pb-score"><b class="sc"></b><div class="pb-meter"><i></i></div><button type="button" class="ex">良い例を入れる</button></div><ul class="pb-list"></ul></div>',
         init:(el) => { const ta = $(el, 'textarea');
           const up = () => { const v = ta.value, hit = CHECKS.map(([, re]) => re.test(v)), n = hit.filter(Boolean).length; $(el, '.sc').textContent = `${n} / ${CHECKS.length}`; $(el, '.pb-meter i').style.width = (n / CHECKS.length * 100) + '%';
             $(el, '.pb-list').innerHTML = CHECKS.map(([l, , tip], i) => `<li class="${hit[i] ? 'ok' : 'no'}"><i>${hit[i] ? '✓' : '・'}</i><span><b>${l}</b>${hit[i] ? '' : `<br>${tip}`}</span></li>`).join(''); };
@@ -71,7 +71,7 @@ const LONGTAB = { id:'long', label:'長い作業・画像で伝える', icon:'�
     { title:'触って理解する', items:[
       { name:'長い作業の進め方（6段階）', en:'Long tasks', h:440, wide:true, tags:['最重要','エージェント'],
         demo:'<div class="pb"><div class="pb-steps"></div><div class="pb-nav"><button type="button" class="pv">◀ 戻る</button><button type="button" class="pri nx">次へ ▶</button><span class="pg"></span></div></div>',
-        init:(el) => { let k = 0; const box = $(el, '.pb-steps'); box.innerHTML = LONG.map(([t, d, p]) => `<div><b>${t}</b><br>${d}<pre>${esc(p)}</pre></div>`).join('');
+        init:(el) => { let k = 0; const box = $(el, '.pb-steps'); box.innerHTML = LONG.map(([t, d, p]) => `<div><b>${t}</b><p>${d}</p><pre>${esc(p)}</pre></div>`).join('');
           const ds = $$(box, ':scope > div'); const draw = () => { ds.forEach((d, i) => { d.classList.toggle('on', i === k); d.classList.toggle('done', i < k); }); $(el, '.pg').textContent = `${k + 1} / ${ds.length}`; $(el, '.nx').textContent = k >= ds.length - 1 ? '最初から ↺' : '次へ ▶'; box.scrollTop = Math.max(0, ds[k].offsetTop - box.offsetTop - 10); };
           $(el, '.pv').onclick = () => { if (k > 0){ k--; draw(); } }; $(el, '.nx').onclick = () => { k = k >= ds.length - 1 ? 0 : k + 1; draw(); }; draw(); },
         desc:'Claude Code・Cursor・Codex などのエージェントは長い作業も自分で進めますが、<b>計画を確認してから任せる・区切りで確かめる</b>のは同じです。プロジェクトのルールは CLAUDE.md などに書いておくと、毎回伝えずに済みます（<a href="ai-workflow.html">要件定義・AI開発の進め方辞典</a>）。',
