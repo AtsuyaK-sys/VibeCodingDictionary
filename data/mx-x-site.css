@@ -1,1 +1,192 @@
-/* 実践例集：お店と会社のサイト（制作中） */
+/* 実践例集 — お店と会社のサイト（mx-x-site- 接頭辞）。段階の名前のクラス（.has-frame … .has-done）ごとに、上へ積む */
+
+/* ========== みぎひだり（靴下の通販） ==========
+   商品の絵を、すき間なく並べた壁が主役。文字は絵の下に2行。角は丸めない。色は商品が持ち、画面の部品は黒と白、知らせだけ赤 */
+/* 1 骨組み */
+.mx-x-site-kutsu > *{ --m:24px; }
+.mx-x-site-kutsu i{ font-style:normal; }
+.mx-x-site-kutsu button{ cursor:pointer; color:inherit; background:none; border:0; border-radius:0; padding:0; text-align:left; }
+.mx-x-site-kutsu .na{ position:sticky; top:var(--xs-top); z-index:3; display:flex; align-items:center; gap:4px 18px; min-height:64px; padding:0 var(--m); background:#fff; border-bottom:1px solid #999; }
+.mx-x-site-kutsu .na h3 i{ display:inline-block; width:.42em; }
+.mx-x-site-kutsu .na p{ flex:1; }
+.mx-x-site-kutsu .kago{ display:flex; align-items:center; gap:10px; min-height:44px; padding:0 0 0 14px; border:1px solid #333; }
+.mx-x-site-kutsu .kago output{ display:block; min-width:40px; line-height:42px; text-align:center; border-left:1px solid #333; }
+.mx-x-site-kutsu .osu{ display:flex; align-items:flex-end; gap:8px 20px; padding:26px var(--m) 18px; }
+.mx-x-site-kutsu .hazu, .mx-x-site-kutsu .modo, .mx-x-site-kutsu .dasu{ min-height:44px; text-decoration:underline; text-underline-offset:4px; }
+.mx-x-site-kutsu .jun{ margin-left:auto; display:flex; align-items:center; gap:10px; }
+.mx-x-site-kutsu select{ height:44px; padding:0 8px; border:1px solid #888; border-radius:0; background:#fff; color:inherit; }
+.mx-x-site-kutsu .jo{ display:grid; grid-template-columns:4fr 4fr 3fr; gap:14px 22px; padding:0 var(--m) 24px; }
+.mx-x-site-kutsu .jo legend{ padding-bottom:6px; }
+.mx-x-site-kutsu .jo fieldset > div{ display:flex; }
+.mx-x-site-kutsu .jo label{ position:relative; flex:1 1 auto; min-height:44px; padding:0 8px; margin-left:-1px; display:flex; align-items:center; justify-content:center; gap:5px; border:1px solid #888; white-space:nowrap; cursor:pointer; }
+.mx-x-site-kutsu .jo label:first-child{ margin-left:0; }
+.mx-x-site-kutsu :is(.jo, .sz) input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.mx-x-site-kutsu :is(.jo, .sz) label:has(:checked){ outline:2px solid #222; outline-offset:-2px; }
+.mx-x-site-kutsu .kabe{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); }
+.mx-x-site-kutsu .kabe li{ position:relative; z-index:1; background:#fff; }
+.mx-x-site-kutsu .kabe button{ display:block; width:100%; }
+.mx-x-site-kutsu .e{ display:grid; place-items:center; aspect-ratio:1 / 1.08; background:#eee; overflow:hidden; }
+.mx-x-site-kutsu .e svg{ display:block; width:86%; height:88%; }
+.mx-x-site-kutsu .t{ display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:1px 4px; padding:11px 12px 24px; align-items:baseline; }
+.mx-x-site-kutsu .t i{ text-align:right; }
+.mx-x-site-kutsu .t small{ grid-column:1; }
+.mx-x-site-kutsu .t small span{ display:inline-block; margin-right:3px; }
+.mx-x-site-kutsu .t output{ display:block; text-align:right; white-space:nowrap; }
+.mx-x-site-kutsu .t output:empty{ display:none; }
+.mx-x-site-kutsu footer{ margin:0 var(--m) 28px; }
+.mx-x-site-kutsu footer dl{ display:grid; grid-template-columns:2.2fr 1.1fr 1fr; gap:0 28px; border-top:1px solid #999; padding-top:14px; }
+/* 商品 */
+.mx-x-site-kutsu .v-item .modo{ position:absolute; margin:12px; padding:0 12px; z-index:1; background:#fff; }
+.mx-x-site-kutsu .v-item .futa{ display:grid; grid-template-columns:minmax(0, 1.08fr) minmax(0, 1fr); }
+.mx-x-site-kutsu .v-item .ee{ position:relative; display:grid; place-items:center; min-height:600px; background:#eee; }
+.mx-x-site-kutsu .v-item .ee svg{ position:absolute; inset:56px 1% 24px; width:98%; height:calc(100% - 80px); }
+.mx-x-site-kutsu .v-item form{ padding:28px var(--m) 32px 36px; }
+.mx-x-site-kutsu .ne{ display:flex; align-items:baseline; gap:8px; }
+.mx-x-site-kutsu .tx{ margin-top:10px; }
+.mx-x-site-kutsu .v-item dl{ margin:14px 0 18px; border-top:1px solid #bbb; }
+.mx-x-site-kutsu .v-item dl div{ display:grid; grid-template-columns:64px minmax(0, 1fr); padding:7px 0; border-bottom:1px solid #bbb; }
+.mx-x-site-kutsu .sz legend{ padding-bottom:6px; }
+.mx-x-site-kutsu .sz > div{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+.mx-x-site-kutsu .sz label{ position:relative; display:grid; align-content:center; min-height:58px; padding:6px 12px; border:1px solid #888; cursor:pointer; }
+.mx-x-site-kutsu .kazu{ display:flex; align-items:center; gap:14px; margin:16px 0; }
+.mx-x-site-kutsu :is(.kazu > div, .kz){ display:grid; grid-template-columns:44px 44px 44px; border:1px solid #888; }
+.mx-x-site-kutsu :is(.kazu > div, .kz) > *{ min-height:44px; display:grid; place-items:center; text-align:center; }
+.mx-x-site-kutsu .go{ display:block; width:100%; min-height:56px; padding:0 16px; text-align:center; border:1px solid #333; }
+.mx-x-site-kutsu .ok{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:12px; }
+.mx-x-site-kutsu .miru{ flex:none; min-height:44px; padding:0 16px; border:1px solid #333; }
+.mx-x-site-kutsu .nai{ display:grid; gap:12px; margin-top:18px; padding:14px; border:1px solid #888; }
+/* 箱の中 */
+.mx-x-site-kutsu .hako{ margin-top:18px; }
+.mx-x-site-kutsu .hk{ display:flex; justify-content:space-between; align-items:baseline; }
+.mx-x-site-kutsu .ire{ position:relative; display:flex; height:74px; margin:4px 0 6px; padding:0 3px; border:3px solid #333; border-top:0; overflow:hidden; background:repeating-linear-gradient(90deg, transparent 0 calc(var(--me) - 1px), #ddd 0 var(--me)); }
+.mx-x-site-kutsu .ire i{ flex:none; height:66px; margin-top:5px; border-right:2px solid #fff; border-radius:9px 9px 0 0; background:#999; }
+.mx-x-site-kutsu .ire .mato{ display:grid; place-items:center; border:2px dashed #777; border-bottom:0; background:#fff; }
+.mx-x-site-kutsu .ire em{ font-style:normal; font-size:12px; line-height:1.35; text-align:center; white-space:nowrap; }
+.mx-x-site-kutsu .ire s{ position:absolute; top:0; bottom:0; width:0; border-left:3px dashed #333; text-decoration:none; }
+.mx-x-site-kutsu .ire s em{ position:absolute; right:5px; bottom:2px; padding:0 4px; background:#fff; }
+/* かご・注文のあと */
+.mx-x-site-kutsu .v-cart{ padding:6px var(--m) 36px; min-height:560px; }
+.mx-x-site-kutsu .v-cart h5{ display:flex; gap:.5em; align-items:baseline; padding:8px 0 16px; }
+.mx-x-site-kutsu .v-cart .futa{ display:grid; grid-template-columns:minmax(0, 1.35fr) minmax(0, 1fr); gap:0 40px; align-items:start; }
+.mx-x-site-kutsu .v-cart li{ display:grid; grid-template:"e n s" auto "e k d" 1fr / 104px minmax(0, 1fr) auto; gap:4px 16px; padding:14px 0; border-top:1px solid #999; }
+.mx-x-site-kutsu .v-cart li .ee{ grid-area:e; display:grid; place-items:center; height:112px; background:#eee; }
+.mx-x-site-kutsu :is(.v-cart, .v-done) .ee svg{ width:84%; height:88%; }
+.mx-x-site-kutsu .na2{ grid-area:n; display:grid; }
+.mx-x-site-kutsu .kz{ grid-area:k; align-self:end; justify-self:start; }
+.mx-x-site-kutsu .sy{ grid-area:s; text-align:right; }
+.mx-x-site-kutsu .dasu{ grid-area:d; align-self:end; }
+.mx-x-site-kutsu .ue{ grid-column:2 / 4; }
+.mx-x-site-kutsu .ue:empty{ display:none; }
+.mx-x-site-kutsu .kei{ padding-top:0; }
+.mx-x-site-kutsu .kei .hako{ margin-top:0; }
+.mx-x-site-kutsu .kei dl{ margin-top:12px; border-top:1px solid #999; }
+.mx-x-site-kutsu .kei dl div{ display:flex; justify-content:space-between; align-items:baseline; padding:7px 0; border-bottom:1px solid #ccc; }
+.mx-x-site-kutsu :is(.ato, .hi, .saki){ margin-top:10px; }
+.mx-x-site-kutsu .kei .go{ margin-top:14px; }
+.mx-x-site-kutsu .mds{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; padding:0 0 0 14px; border:1px solid #333; }
+.mx-x-site-kutsu .undo{ flex:none; white-space:nowrap; min-height:44px; padding:0 16px; border-left:1px solid #333; }
+.mx-x-site-kutsu .kara{ display:grid; justify-items:start; gap:10px; padding:26px 0; border-top:1px solid #999; }
+.mx-x-site-kutsu :is(.usu, .niru, .modo2){ min-height:48px; padding:0 20px; border:1px solid #333; }
+.mx-x-site-kutsu .sumi{ max-width:620px; padding:32px var(--m) 44px; min-height:560px; }
+.mx-x-site-kutsu .ban{ margin:10px 0 14px; }
+.mx-x-site-kutsu .sumi ul{ display:flex; flex-wrap:wrap; gap:16px; margin:20px 0; }
+.mx-x-site-kutsu .sumi li{ width:128px; display:grid; }
+.mx-x-site-kutsu .sumi .ee{ display:grid; place-items:center; height:138px; margin-bottom:6px; background:#eee; }
+.mx-x-site-kutsu .go-kei2{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:10px 0; margin-bottom:22px; border-top:1px solid #999; border-bottom:1px solid #999; }
+@container (max-width:599px){
+  .mx-x-site-kutsu > *{ --m:14px; }
+  .mx-x-site-kutsu .na{ display:grid; grid-template-columns:minmax(0, 1fr) auto; min-height:60px; gap:0 10px; align-content:center; }
+  .mx-x-site-kutsu .na .kago{ grid-area:1 / 2 / 3 / 3; }
+  .mx-x-site-kutsu .na p{ grid-row:2; }
+  .mx-x-site-kutsu .osu{ flex-wrap:wrap; padding:16px var(--m) 12px; }
+  .mx-x-site-kutsu .osu h5{ flex:1 1 auto; }
+  .mx-x-site-kutsu .jun{ flex:1 0 100%; margin:0; }
+  .mx-x-site-kutsu .jun select{ flex:1; }
+  .mx-x-site-kutsu .jo{ grid-template-columns:minmax(0, 1fr); gap:10px; padding-bottom:16px; }
+  .mx-x-site-kutsu .jo label{ padding:0 2px; gap:3px; }
+  .mx-x-site-kutsu .kabe{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  .mx-x-site-kutsu .t{ grid-template-columns:minmax(0, 1fr); gap:0; padding:9px 10px 18px; }
+  .mx-x-site-kutsu .t :is(i, output){ text-align:left; }
+  .mx-x-site-kutsu footer dl{ grid-template-columns:minmax(0, 1fr); gap:10px; }
+  .mx-x-site-kutsu .v-item .futa{ grid-template-columns:minmax(0, 1fr); }
+  .mx-x-site-kutsu .v-item .ee{ min-height:290px; }
+  .mx-x-site-kutsu .v-item .ee svg{ inset:56px 6% 6px; width:88%; height:calc(100% - 62px); }
+  .mx-x-site-kutsu .v-item form{ padding:18px var(--m) 26px; }
+  .mx-x-site-kutsu .v-cart .futa{ grid-template-columns:minmax(0, 1fr); gap:22px; }
+  .mx-x-site-kutsu .v-cart li{ grid-template-columns:84px minmax(0, 1fr) auto; gap:4px 12px; }
+  .mx-x-site-kutsu .v-cart li .ee{ height:100px; }
+  .mx-x-site-kutsu .v-cart li .dasu{ grid-column:2 / 4; grid-row:3; justify-self:start; }
+  .mx-x-site-kutsu .v-cart li .kz{ grid-column:2 / 4; }
+  .mx-x-site-kutsu .v-cart li .ee{ grid-row:1 / 4; }
+}
+/* 2 文字：題は大きく細め、値段と名前だけ太く。数字は幅をそろえる */
+.mx-x-site-kutsu.has-type{ font:400 14px/1.6 "Zen Kaku Gothic Antique", "Hiragino Sans", "Noto Sans JP", sans-serif; font-variant-numeric:tabular-nums; }
+.mx-x-site-kutsu.has-type .na h3{ font-size:25px; font-weight:700; letter-spacing:.06em; line-height:1.2; white-space:nowrap; }
+.mx-x-site-kutsu.has-type .na p{ font-size:13px; letter-spacing:.08em; }
+.mx-x-site-kutsu.has-type :is(.kago, .go, .miru, .usu, .niru, .modo2, .undo){ font-weight:700; }
+.mx-x-site-kutsu.has-type .nan, .mx-x-site-kutsu.has-type .v-cart h5, .mx-x-site-kutsu.has-type .sumi h5{ font-size:38px; font-weight:400; line-height:1.2; letter-spacing:.01em; }
+.mx-x-site-kutsu.has-type .nan b{ margin-left:.4em; }
+.mx-x-site-kutsu.has-type h5 b{ font-weight:400; }
+.mx-x-site-kutsu.has-type :is(legend, .jun span, .kazu > span, footer dt, .v-item dt){ font-size:13px; font-weight:500; }
+.mx-x-site-kutsu.has-type .jo output{ font-size:12px; }
+.mx-x-site-kutsu.has-type .jo label:has(:checked){ font-weight:700; }
+.mx-x-site-kutsu.has-type .t :is(small, output){ line-height:20px; }
+.mx-x-site-kutsu.has-type .t :is(b, i){ font-size:16px; font-weight:700; line-height:1.45; }
+.mx-x-site-kutsu.has-type :is(.t small, .t output, .sz small, .na2 small, .sumi small, .kazu small, .ue, .ne small){ font-size:12.5px; }
+.mx-x-site-kutsu.has-type .v-item h5{ font-size:38px; font-weight:400; line-height:1.25; }
+.mx-x-site-kutsu.has-type .ne{ font-size:22px; font-weight:700; }
+.mx-x-site-kutsu.has-type .ne small{ font-weight:400; }
+.mx-x-site-kutsu.has-type .tx{ font-size:15px; }
+.mx-x-site-kutsu.has-type .go{ font-size:17px; }
+.mx-x-site-kutsu.has-type .hk span b{ font-size:24px; line-height:1; margin-right:2px; }
+.mx-x-site-kutsu.has-type .ht{ font-weight:500; }
+.mx-x-site-kutsu.has-type :is(.na2 b, .sy){ font-size:16px; font-weight:700; }
+.mx-x-site-kutsu.has-type .go-kei dd{ font-size:28px; font-weight:700; line-height:1.2; }
+.mx-x-site-kutsu.has-type .hi b{ font-size:17px; }
+.mx-x-site-kutsu.has-type .hi2 b{ font-size:22px; }
+.mx-x-site-kutsu.has-type .kara p:first-child{ font-size:20px; }
+.mx-x-site-kutsu.has-type .go-kei2 b{ font-size:22px; }
+@container (max-width:599px){
+  .mx-x-site-kutsu.has-type .na h3{ font-size:20px; }
+  .mx-x-site-kutsu.has-type .na p{ font-size:12px; letter-spacing:0; }
+  .mx-x-site-kutsu.has-type .nan, .mx-x-site-kutsu.has-type .v-cart h5, .mx-x-site-kutsu.has-type .sumi h5, .mx-x-site-kutsu.has-type .v-item h5{ font-size:28px; }
+  .mx-x-site-kutsu.has-type .t :is(b, i){ font-size:15px; }
+}
+/* 3 色：商品の地の色だけが色。部品は墨と白 */
+.mx-x-site-kutsu.has-color{ color:#1b1a18; background:#fff; }
+.mx-x-site-kutsu.has-color .na{ border-color:#1b1a18; }
+.mx-x-site-kutsu.has-color .kago{ border-color:#1b1a18; }
+.mx-x-site-kutsu.has-color .kago output{ border-color:#1b1a18; }
+.mx-x-site-kutsu.has-color .kago.aru output{ background:#c4311d; color:#fff; border-color:#c4311d; }
+.mx-x-site-kutsu.has-color :is(.t small, .jo output, .sz small, .na2 small, .sumi small, .ne small, .saki, footer dd, .na p, .v-item dt){ color:#66625b; }
+.mx-x-site-kutsu.has-color :is(select, .jo label, .sz label, .kazu > div, .kz){ border-color:#8f8b83; }
+.mx-x-site-kutsu.has-color :is(.jo label:has(:checked)){ background:#1b1a18; color:#fff; border-color:#1b1a18; outline:0; }
+.mx-x-site-kutsu.has-color .jo label:has(:checked) output{ color:#fff; }
+.mx-x-site-kutsu.has-color .sz label:has(:checked){ outline:0; border-color:#1b1a18; box-shadow:inset 0 0 0 2px #1b1a18; }
+.mx-x-site-kutsu.has-color :is(.e, .v .ee, .v li .ee){ background:var(--pic); }
+.mx-x-site-kutsu.has-color .t output{ color:#b32a17; font-weight:700; }
+.mx-x-site-kutsu.has-color .go{ background:#1b1a18; color:#fff; border-color:#1b1a18; }
+.mx-x-site-kutsu.has-color :is(.miru, .undo, .usu, .niru, .modo2, .mds, .nai){ border-color:#1b1a18; }
+.mx-x-site-kutsu.has-color :is(footer dl, .v-item dl, .v-item dl div, .kei dl, .kei dl div, .v-cart li, .kara, .go-kei2){ border-color:#d6d3cc; }
+.mx-x-site-kutsu.has-color .ire{ border-color:#1b1a18; background-image:repeating-linear-gradient(90deg, transparent 0 calc(var(--me) - 1px), #e3e0d9 0 var(--me)); }
+.mx-x-site-kutsu.has-color .ire .mato{ border-color:#66625b; }
+.mx-x-site-kutsu.has-color .ire.koe s{ border-color:#c4311d; }
+.mx-x-site-kutsu.has-color .ato{ color:#b32a17; font-weight:700; }
+/* 4 絵 */
+.mx-x-site-kutsu.has-art .kabe button:hover .e svg{ transform:scale(1.05); }
+/* 5 動き：しぼると、残りが席をつめる（JS） */
+.mx-x-site-kutsu.has-move .e svg{ transition:transform .25s cubic-bezier(.2, .7, .3, 1); }
+/* 6 仕上げ：売り切れ・選べない・まちがい */
+.mx-x-site-kutsu.has-done .kire .e svg{ opacity:.42; filter:grayscale(.7); }
+.mx-x-site-kutsu.has-done .kire .t :is(b, i){ color:#66625b; }
+.mx-x-site-kutsu.has-done :is(.jo, .sz) label.no{ color:#77736b; background:repeating-linear-gradient(135deg, #f0eeea 0 5px, #fff 5px 10px); cursor:not-allowed; }
+.mx-x-site-kutsu.has-done :is(.jo, .sz) label.no :is(input, output, small){ cursor:not-allowed; color:#66625b; }
+.mx-x-site-kutsu.has-done :is(.kazu, .kz) button:disabled{ color:#a29e96; background:#f0eeea; cursor:not-allowed; }
+.mx-x-site-kutsu.has-done :is(.kago, .miru, .usu, .niru, .modo2, .undo, .kz button, .kazu button):not(:disabled):hover{ background:#1b1a18; color:#fff; }
+.mx-x-site-kutsu.has-done .go:hover{ background:#3a3833; }
+.mx-x-site-kutsu.has-done .jo label:not(.no):not(:has(:checked)):hover{ background:#f0eeea; }
+.mx-x-site-kutsu.has-done .err{ margin-top:8px; padding:9px 12px; background:#c4311d; color:#fff; font-weight:700; }
+.mx-x-site-kutsu.has-done .sz:has(.err:not([hidden])) label:not(.no){ outline:3px solid #c4311d; outline-offset:-3px; }
+.mx-x-site-kutsu.has-done .ok{ padding:0 0 0 12px; border:1px solid #1b1a18; }
+.mx-x-site-kutsu.has-done :is(.jo, .sz) label:has(:focus-visible){ outline:3px solid #1f56a8 !important; outline-offset:2px; z-index:1; }
+.mx-x-site-kutsu :is(h5, .sumi):focus-visible{ outline:0 !important; }
