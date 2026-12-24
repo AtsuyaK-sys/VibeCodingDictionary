@@ -5,10 +5,10 @@ const { C, S, T, verdict, codeify, lookHtml, stageTab, V } = IGH;
 
 /* ---- 画風の見本：キャンバスに描いた絵を加工する ---- */
 function paint(c){ const g = c.getContext('2d'), W = c.width, H = c.height;
-  const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#60a5fa'); sky.addColorStop(1, '#fde68a'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#fbbf24'; g.beginPath(); g.arc(W * .78, H * .25, H * .1, 0, 7); g.fill();
+  const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#93c9e8'); sky.addColorStop(1, '#fbe6b8'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#efbb35'; g.beginPath(); g.arc(W * .78, H * .25, H * .1, 0, 7); g.fill();
   g.fillStyle = '#64748b'; g.beginPath(); g.moveTo(0, H * .7); g.lineTo(W * .3, H * .35); g.lineTo(W * .6, H * .7); g.fill(); g.fillStyle = '#94a3b8'; g.beginPath(); g.moveTo(W * .35, H * .7); g.lineTo(W * .68, H * .42); g.lineTo(W, H * .7); g.fill();
-  g.fillStyle = '#4d7c0f'; g.fillRect(0, H * .7, W, H * .3);
+  g.fillStyle = '#7f9c2c'; g.fillRect(0, H * .7, W, H * .3);
   g.fillStyle = '#fef3c7'; g.fillRect(W * .12, H * .55, W * .18, H * .2); g.fillStyle = '#dc2626'; g.beginPath(); g.moveTo(W * .1, H * .56); g.lineTo(W * .21, H * .42); g.lineTo(W * .32, H * .56); g.fill(); g.fillStyle = '#7c2d12'; g.fillRect(W * .19, H * .64, W * .04, H * .11);
   g.fillStyle = '#78350f'; g.fillRect(W * .74, H * .58, W * .03, H * .18); g.fillStyle = '#166534'; g.beginPath(); g.arc(W * .755, H * .52, H * .12, 0, 7); g.fill(); }
 function styled(src, dst, kind){
@@ -17,7 +17,7 @@ function styled(src, dst, kind){
   const img = src.getContext('2d').getImageData(0, 0, W, H), p = img.data, out = d.createImageData(W, H), o = out.data, L = (i) => .299 * p[i] + .587 * p[i + 1] + .114 * p[i + 2];
   if (kind === 'poster'){ for (let i = 0; i < p.length; i += 4){ for (let k = 0; k < 3; k++) o[i + k] = Math.round(p[i + k] / 255 * 3) / 3 * 255; o[i + 3] = 255; } d.putImageData(out, 0, 0); return; }
   if (kind === 'line'){ for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++){ const i = (y * W + x) * 4, gx = L(i + 4) - L(i - 4), gy = L(i + W * 4) - L(i - W * 4), e = Math.min(255, Math.hypot(gx, gy) * 3), v = 255 - e; o[i] = o[i + 1] = o[i + 2] = v > 200 ? 252 : v; o[i + 3] = 255; } d.putImageData(out, 0, 0); return; }
-  if (kind === 'halftone'){ d.fillStyle = '#fffbeb'; d.fillRect(0, 0, W, H); const st = 7; for (let y = 0; y < H; y += st) for (let x = 0; x < W; x += st){ const i = (Math.min(H - 1, y + 3) * W + Math.min(W - 1, x + 3)) * 4, r = (1 - L(i) / 255) * st * .62; d.fillStyle = `rgb(${p[i] * .6},${p[i + 1] * .6},${p[i + 2] * .6})`; d.beginPath(); d.arc(x + st / 2, y + st / 2, Math.max(.4, r), 0, 7); d.fill(); } return; }
+  if (kind === 'halftone'){ d.fillStyle = '#fffbeb'; d.fillRect(0, 0, W, H); const st = 10; for (let y = 0; y < H; y += st) for (let x = 0; x < W; x += st){ const i = (Math.min(H - 1, y + 3) * W + Math.min(W - 1, x + 3)) * 4, r = (1 - L(i) / 255) * st * .62; d.fillStyle = `rgb(${p[i] * .6},${p[i + 1] * .6},${p[i + 2] * .6})`; d.beginPath(); d.arc(x + st / 2, y + st / 2, Math.max(.4, r), 0, 7); d.fill(); } return; }
   if (kind === 'water'){ d.filter = 'blur(2.2px) saturate(.85)'; d.drawImage(src, 0, 0); d.filter = 'none'; d.globalAlpha = .18; for (let k = 0; k < 900; k++){ d.fillStyle = k % 2 ? '#fff' : '#d6d3d1'; d.fillRect((k * 97) % W, (k * 61) % H, 2, 2); } d.globalAlpha = 1; return; }
   d.drawImage(src, 0, 0);
 }
@@ -25,9 +25,9 @@ const STY = [['元の絵', '', ''], ['ピクセルアート', 'pixel', 'pixel ar
 stageTab({ id:'style', label:'画風', icon:'🖌', si:5,
   intro:'画風は<b>プロンプトの冒頭で1つだけ宣言</b>するのが基本です。写真・絵画・イラスト・3D・デザインと、同じ被写体でもまったく違う絵になります。相反する語（photorealistic と anime）を同時に書くと画風が混ざります（第五段階）。',
   demos:[
-    { name:'同じ絵を画風で変える', en:'Style comparison', h:460, tags:['体験'],
+    { name:'同じ絵を画風で変える', en:'Style comparison', h:0, tags:['体験'], wide:true,
       demo:'<div class="kt"><span class="sw"></span><div class="ig-canvas"><div>元の絵<canvas class="a"></canvas></div><div class="lb">加工後<canvas class="b"></canvas></div></div><div class="kt-verdict res"></div></div>',
-      init:(el) => { const a = $(el, '.a'), b = $(el, '.b'); a.width = 240; a.height = 160; paint(a);
+      init:(el) => { const a = $(el, '.a'), b = $(el, '.b'); a.width = 480; a.height = 320; paint(a);
         $(el, '.sw').replaceWith(seg(STY.map(s => s[0]), i => { styled(a, b, STY[i][1]); verdict($(el, '.res'), '', STY[i][2] ? lookHtml(5, STY[i][2]) + '<br><span style="color:var(--muted)">※見本はプログラムで近い雰囲気に加工したもの。実際の画像生成では、その画風で一から描かれます。</span>' : '元の絵です。画風のボタンを押して比べましょう。'); }, 1).el); },
       desc:'同じ「山と家と木の風景」でも、画風の語で印象が大きく変わります。<code>pixel art</code>（ドット絵）、<code>line art</code>（線画）、<code>halftone</code>（印刷の網点）、<code>flat illustration</code>（平塗り）、<code>watercolor</code>（水彩）…。画風は<b>文の最初</b>に置くと効きやすくなります。',
       prompt:'自分のアプリのアイコン（ねこと本）を、フラットイラスト・ピクセルアート・水彩画・3Dのクレイ風の4つの画風で作る英語プロンプトを書いて。画風の宣言は文の最初に置き、画風以外の説明は同じにして。' },
@@ -38,11 +38,11 @@ const MOOD = [['穏やか', 'serene', ['#e0f2fe', '#bae6fd', '#d9f99d', '#fef9c3
 stageTab({ id:'mood', label:'雰囲気・物語', icon:'🌫', si:6,
   intro:'雰囲気（ムード）の語は、<b>光・色・天候・時間帯とセット</b>で書くと効きます。ムード語だけでは弱いことが多いので、「なぜそう感じるか」の要素を足しましょう（第六段階・第十段階 第3章）。',
   demos:[
-    { name:'ムードと色・言葉の組み合わせ', en:'Mood palettes', h:440, tags:['体験'],
-      demo:'<div class="kt"><span class="sw"></span><div class="ig-pal pl"></div><div class="ig-words wd"></div><div class="gr" style="flex:1;min-height:0;border-radius:10px"></div><div class="kt-verdict res"></div></div>',
+    { name:'ムードと色・言葉の組み合わせ', en:'Mood palettes', h:0, tags:['体験'],
+      demo:'<div class="kt"><span class="sw"></span><div class="ig-pal pl"></div><div class="ig-words wd"></div><div class="gr"></div><div class="kt-verdict res"></div></div>',
       init:(el) => { $(el, '.sw').replaceWith(seg(MOOD.map(m => m[0]), i => { const [, key, cols, words] = MOOD[i];
-          $(el, '.pl').innerHTML = cols.map(c => `<i style="background:${c}">${c}</i>`).join(''); $(el, '.wd').innerHTML = words.map(w => `<span data-c="${w}" title="クリックでコピー">${w}</span>`).join('');
-          $(el, '.gr').style.background = `linear-gradient(160deg, ${cols.join(', ')})`; verdict($(el, '.res'), '', lookHtml(6, key) + '<br>単語はクリックでコピーできます。'); }).el); },
+          $(el, '.pl').innerHTML = cols.map(c => `<i style="--c:${c}">${c}</i>`).join(''); $(el, '.wd').innerHTML = words.map(w => `<span data-c="${w}" title="クリックでコピー">${w}</span>`).join('');
+          $(el, '.gr').innerHTML = `<svg viewBox="0 0 440 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="440" height="150" fill="${cols[0]}"/><circle cx="330" cy="52" r="26" fill="${cols[3]}"/><path d="M0 112L95 40L190 112L262 66L340 112V150H0z" fill="${cols[1]}"/><path d="M150 150L300 84L440 128V150z" fill="${cols[2]}"/><rect y="134" width="440" height="16" fill="${cols[4]}"/></svg>`; verdict($(el, '.res'), '', lookHtml(6, key) + '<br>単語はクリックでコピーできます。'); }).el); },
       desc:'「懐かしい」を伝えたいなら <code>nostalgic</code> だけでなく、暖かい色（<code>warm</code>）、<code>golden hour</code>、<code>faded film look</code>、粒子感（<code>grainy</code>）を一緒に書くと、AIが「なぜ懐かしいのか」を絵にできます。ムードごとの<b>色の組み合わせ</b>と<b>言葉のセット</b>の例です。',
       prompt:'「雨の日の夕方、少し寂しいけれど温かい」雰囲気の画像を作りたい。ムード語・光・色調・天候・時間帯・小物（物語を感じさせる要素）を組み合わせた英語プロンプトを、日本語の解説付きで書いて。' },
   ]});
@@ -56,19 +56,19 @@ const FONTS = [['bold sans-serif', '900 ', 'sans-serif'], ['elegant serif', '700
 stageTab({ id:'text', label:'文字・透明画像', icon:'🔤', si:8,
   intro:'画像の中の文字は<b>引用符 "..." で囲み</b>、「何に・どこに・どんな書体と色で」書かれているかを指定します。背景が透明な画像（RGBA）は、ステッカー・アイコン・切り抜き素材に便利です（第八段階）。',
   demos:[
-    { name:'文字入りポスターの指示', en:'Text rendering prompt', h:500, tags:['体験','定番'],
+    { name:'文字入りポスターの指示', en:'Text rendering prompt', h:0, tags:['体験','定番'],
       demo:'<div class="kt"><div class="ig-two"><div><div class="ig-sel fm"></div><span class="s1"></span><span class="s2"></span><div class="ig-out out" style="flex:1"></div></div><div style="align-items:center"><div class="ig-poster ps"></div></div></div></div>',
       init:(el) => { let f = 0, pos = 0; $(el, '.fm').innerHTML = '<b>文字</b><input class="tx" value="VISIT JAPAN" aria-label="文字"><b>色</b><input type="color" class="cl" value="#b91c1c" aria-label="色">';
         const run = () => { const t = $(el, '.tx').value || 'SALE', col = $(el, '.cl').value, [fn, w, fam] = FONTS[f], P = ['At the top', 'In the center', 'At the bottom'][pos];
           const cname = { '#b91c1c':'red', '#ffffff':'white' }[col] || 'colored';
           el._t = `A minimalist vintage travel poster in flat illustration style. A red Mount Fuji rises above a calm blue lake. ${P}, ${fn} ${cname} text reads "${t}".`;
           $(el, '.out').textContent = el._t;
-          $(el, '.ps').innerHTML = `<div style="flex:1;display:flex;flex-direction:column;justify-content:${['flex-start', 'center', 'flex-end'][pos]};align-items:center;position:relative;z-index:2"><span class="tx" style="font:${w}${Math.max(14, 34 - [...t].length)}px ${fam};color:${col};${f === 3 ? `text-shadow:0 0 6px ${col},0 0 14px ${col};` : ''}text-align:center">${esc(t)}</span></div><svg viewBox="0 0 100 150" style="position:absolute;inset:0;width:100%;height:100%"><path d="M10,110 L50,55 L90,110Z" fill="#dc2626"/><path d="M38,72 L50,55 L62,72 L56,70 L50,75 L44,70Z" fill="#fff"/><rect y="108" width="100" height="42" fill="#2563eb"/></svg>`; };
+          $(el, '.ps').innerHTML = `<div style="flex:1;display:flex;flex-direction:column;justify-content:${['flex-start', 'center', 'flex-end'][pos]};align-items:center;position:relative;z-index:2"><span class="tx" style="font:${w}${Math.max(14, 34 - [...t].length)}px ${fam};color:${col};${f === 3 ? `text-shadow:0 0 6px ${col},0 0 14px ${col};` : ''}text-align:center">${esc(t)}</span></div><svg viewBox="0 0 100 150" style="position:absolute;inset:0;width:100%;height:100%"><path d="M10,110 L50,55 L90,110Z" fill="#d63d22"/><path d="M38,72 L50,55 L62,72 L56,70 L50,75 L44,70Z" fill="#fff"/><rect y="108" width="100" height="42" fill="#233f9f"/></svg>`; };
         $(el, '.s1').replaceWith(seg(FONTS.map(x => x[0].split(' ').pop()), i => { f = i; run(); }).el); $(el, '.s2').replaceWith(seg(['上', '中央', '下'], i => { pos = i; run(); }).el); $$(el, '.fm input').forEach(x => x.oninput = run); },
       desc:'文字を正確に描かせるコツは、①<b>引用符で囲む</b>、②<b>位置</b>（At the top）、③<b>書体</b>（bold sans-serif）と<b>色</b>、④<b>短く</b>。長い文や画数の多い漢字は崩れやすいので、大事な文字は英数字や短い語句にするのが安定します。崩れたらシードを変えて何枚か作りましょう。',
       prompt:'カフェの開店告知ポスターの英語プロンプトを作って。上部に大きく「GRAND OPEN」、下部に小さく「10.27 SAT」、それぞれ書体・色・大きさを指定し、文字は引用符で囲む。背景はコーヒーカップのフラットイラストで、文字の部分は余白にして。' },
-    { name:'透明背景（RGBA）の画像', en:'Transparent images', h:420, tags:['体験'],
-      demo:'<div class="kt"><span class="sw"></span><div class="bx" style="flex:1;min-height:0;border-radius:10px;display:grid;place-items:center;border:1px solid var(--border)"><div style="font-size:70px;filter:drop-shadow(0 4px 6px rgb(0 0 0 / .25))">🐈🍡</div></div><div class="ig-out out"></div><div class="kt-verdict res"></div></div>',
+    { name:'透明背景（RGBA）の画像', en:'Transparent images', h:440, tags:['体験'],
+      demo:'<div class="kt"><span class="sw"></span><div class="bx" style="flex:1;min-height:170px;border-radius:4px;display:grid;place-items:center"><div style="font-size:84px;line-height:1.2">🐈🍡</div></div><div class="ig-out out"></div><div class="kt-verdict res"></div></div>',
       init:(el) => { $(el, '.sw').replaceWith(seg(['普通に生成', '透明（RGBA）で生成'], i => { const bx = $(el, '.bx'); bx.className = 'bx' + (i ? ' ig-checker' : ''); bx.style.background = i ? '' : '#ffffff';
           $(el, '.out').textContent = (i ? 'This is an RGBA image with transparency. ' : '') + 'A chibi-style die-cut sticker of a sleepy calico cat curled up on a strawberry daifuku, thick white border, soft pastel colors, clean vector lines.';
           verdict($(el, '.res'), i ? 'ok' : '', i ? '✓ 背景が透明（市松模様は透明の印）。そのままWebやスライドに重ねられる。影を残したいときは <code>with a soft drop shadow</code>。' : '白い背景ごと描かれるので、使うときに切り抜きが必要。'); }).el); },
@@ -82,10 +82,10 @@ const KEEP = [['face', '顔'], ['pose', 'ポーズ'], ['the background', '背景
 stageTab({ id:'edit', label:'画像編集', icon:'✂', si:9,
   intro:'画像編集の指示は<b>「動詞 ＋ 対象 ＋ 変更内容 ＋ 保持する要素」</b>の形で書くと安定します。変えたくない所（顔・ポーズ・背景）を<b>明記して守る</b>のがコツです（第九段階）。',
   demos:[
-    { name:'編集の指示を組み立てる', en:'Edit instruction builder', h:460, tags:['体験','定番'],
-      demo:'<div class="kt"><div class="ig-sel fm"></div><div class="ck" style="display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px"></div><div class="ig-out out kt-grow"></div><div class="kt-verdict res"></div></div>',
+    { name:'編集の指示を組み立てる', en:'Edit instruction builder', h:0, tags:['体験','定番'],
+      demo:'<div class="kt"><div class="ig-sel fm"></div><div class="ck" style="display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13.5px"></div><div class="ig-out out kt-grow"></div><div class="kt-verdict res"></div></div>',
       init:(el) => { $(el, '.fm').innerHTML = `<b>変える対象</b><select class="tg" aria-label="対象">${EDT.map((e, i) => `<option value="${i}">${e[1]}</option>`).join('')}</select><b>変更内容</b><input class="to" aria-label="変更内容">`;
-        $(el, '.ck').innerHTML = '<b style="font-size:11px;color:var(--muted)">変えない：</b>' + KEEP.map(([k, l], i) => `<label><input type="checkbox" data-k="${k}"${i < 3 ? ' checked' : ''}>${l}</label>`).join('');
+        $(el, '.ck').innerHTML = '<b>変えない：</b>' + KEEP.map(([k, l], i) => `<label><input type="checkbox" data-k="${k}"${i < 3 ? ' checked' : ''}>${l}</label>`).join('');
         const run = () => { const e = EDT[+$(el, '.tg').value], keep = $$(el, '.ck input').filter(i => i.checked).map(i => i.dataset.k).filter(k => !(k === 'the background' && e[0].includes('background')));
           const ks = keep.length ? ` Keep ${keep.length > 1 ? keep.slice(0, -1).join(', ') + ' and ' + keep.slice(-1) : keep[0]} unchanged.` : '';
           $(el, '.out').textContent = `Change ${e[0]} ${$(el, '.to').value || e[2]}.${ks}`; verdict($(el, '.res'), keep.length ? 'ok' : 'warn', keep.length ? '✓ 「変える所」と「変えない所」が両方書かれています。' : '⚠ 変えない所を書かないと、顔や構図まで変わってしまうことがあります。'); };
@@ -99,7 +99,7 @@ const NEGS = [['no people', 'an empty street, deserted, no one around'], ['no bl
 stageTab({ id:'quality', label:'品質・トラブル', icon:'🛠', si:10,
   intro:'Qwen-Image-2.1 は基本的にネガティブプロンプトの効きが限られる設計です。<b>入れてほしくないものは、本文で肯定形に言い換える</b>のが基本。失敗したら「シードを固定 → 1語だけ変える → 比べる」で原因を探します（第十段階）。',
   demos:[
-    { name:'否定形を肯定形に言い換える', en:'Negative → positive', h:440, tags:['体験','最重要'],
+    { name:'否定形を肯定形に言い換える', en:'Negative → positive', h:0, tags:['体験','最重要'],
       demo:'<div class="kt"><textarea class="kt-in tx" rows="3" spellcheck="false" aria-label="プロンプト">A street photo of a quiet alley at night, no people, not crowded, no blur.</textarea><div class="ig-out out kt-grow"></div><div class="kt-verdict res"></div></div>',
       init:(el) => { const run = () => { const t = $(el, '.tx').value; let o = t, hits = []; NEGS.forEach(([n, p]) => { const re = new RegExp('\\b' + n.replace(/ /g, '\\s+') + '\\b', 'gi'); if (re.test(o)){ hits.push([n, p]); o = o.replace(re, p); } });
           const rest = (o.match(/\b(no|not|without|never)\s+\w+/gi) || []);
@@ -114,7 +114,7 @@ const TPL = (() => { const st = V[11]; if (!st || !st.ch[0]) return []; return s
 stageTab({ id:'templates', label:'テンプレートと作例', icon:'📋', si:11,
   intro:'最初は<b>テンプレートの空欄を埋める</b>だけで十分です。慣れたら作例を1語ずつ書き換えて、自分の文体を作っていきましょう（第十一段階）。プロンプト例は「コピー」ボタンでそのまま使えます。',
   demos:[
-    { name:'テンプレートの穴埋め', en:'Fill in a template', h:540, tags:['体験','定番'], wide:true,
+    { name:'テンプレートの穴埋め', en:'Fill in a template', h:0, tags:['体験','定番'], wide:true,
       demo:'<div class="kt"><span class="sw"></span><div class="ig-two"><div class="ig-sel fm" style="align-content:start"></div><div><span class="kt-lbl">できあがり</span><div class="ig-out out" style="flex:1"></div><div class="kt-row"><button type="button" class="kt-btn pri cp">コピー</button></div></div></div></div>',
       init:(el) => { let k = 0; const run = () => { const tpl = TPL[k][1]; let i = 0; el._t = tpl.replace(/\[([^\]]+)\]/g, (m, inner) => { const inp = $$(el, '.fm input')[i++]; const v = inp && inp.value.trim(); return v || (inner.includes(':') ? inner.split(':').slice(1).join(':').trim().split(' / ')[0] : `[${inner}]`); }); $(el, '.out').textContent = el._t; };
         const build = () => { const slots = [...TPL[k][1].matchAll(/\[([^\]]+)\]/g)].map(m => m[1]); $(el, '.fm').innerHTML = slots.map((s, j) => { const [lab, ex] = s.includes(':') ? [s.split(':')[0], s.split(':').slice(1).join(':').trim()] : [s, '']; return `<b>${esc(lab)}</b><input data-j="${j}" placeholder="${esc(ex || lab)}" aria-label="${esc(lab)}">`; }).join(''); $$(el, '.fm input').forEach(x => x.oninput = run); run(); };
@@ -133,15 +133,15 @@ TABS.push({ id:'web', label:'Webで使う・他のAI', icon:'🌐',
   intro:'作った画像をWebで使うときの<b>形式・大きさ・代替テキスト</b>、<b>他の画像生成AIとの書き方の違い</b>、そして<b>権利の注意</b>をまとめます。ここは元のPDFにはない、この辞典で追加した内容です。<br><span style="color:var(--muted)">※権利の話は一般的な情報で、法律の助言ではありません。仕様や規約は変わるので、各サービスと文化庁などの公式情報で確認してください。</span>',
   sections:[
     C('触って理解する', [
-      { name:'画像の大きさと形式', en:'Image size & format', h:460, tags:['体験','Web'],
-        demo:'<div class="kt"><div class="kt-row" style="font-size:11.5px"><label>表示する幅 <input type="number" class="kt-in w" value="800" style="width:80px" aria-label="幅">px</label><label>高さ <input type="number" class="kt-in h" value="533" style="width:80px" aria-label="高さ">px</label></div><div class="br" style="display:grid;grid-template-columns:auto 1fr auto;gap:5px 8px;align-items:center;font-size:11.5px;flex:1;align-content:center"></div><div class="kt-verdict res"></div></div>',
+      { name:'画像の大きさと形式', en:'Image size & format', h:440, tags:['体験','Web'],
+        demo:'<div class="kt"><div class="kt-row" style="font-size:13px"><label>表示する幅 <input type="number" class="kt-in w" value="800" style="width:80px" aria-label="幅">px</label><label>高さ <input type="number" class="kt-in h" value="533" style="width:80px" aria-label="高さ">px</label></div><div class="br" style="display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;font-size:13px;flex:1;align-content:center"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const run = () => { const w = +$(el, '.w').value || 1, h = +$(el, '.h').value || 1, px = w * 2 * h * 2, R = [['生成したままのPNG（2048px）', 2048 * 2048 * 1.4 / 1024], ['JPEG（2倍の大きさ）', px * .22 / 1024], ['WebP（2倍の大きさ）', px * .14 / 1024], ['AVIF（2倍の大きさ）', px * .1 / 1024]], mx = Math.max(...R.map(r => r[1]));
-            $(el, '.br').innerHTML = R.map(([n, kb], i) => `<span>${n}</span><i style="display:block;height:14px;border-radius:0 4px 4px 0;background:${i ? 'var(--accent)' : 'var(--bad)'};width:${kb / mx * 100}%"></i><b class="kt-mono">${kb > 1024 ? (kb / 1024).toFixed(1) + 'MB' : Math.round(kb) + 'KB'}</b>`).join('');
+            $(el, '.br').innerHTML = R.map(([n, kb], i) => `<span>${n}</span><i style="display:block;height:18px;background:${i ? 'var(--accent)' : 'var(--bad)'};width:${kb / mx * 100}%"></i><b class="kt-mono">${kb > 1024 ? (kb / 1024).toFixed(1) + 'MB' : Math.round(kb) + 'KB'}</b>`).join('');
             verdict($(el, '.res'), '', `表示する幅 ${w}px なら、くっきり見える<b>2倍の ${w * 2}×${h * 2}px</b> を用意し、<b>WebP</b> で書き出すのが目安（大きさは写真の内容で変わる概算）。生成したままの大きなPNGを置くと、ページが重くなります。<br><code>&lt;img src="hero.webp" width="${w}" height="${h}" alt="…"&gt;</code> のように大きさも指定してレイアウトのずれを防ぐ。`); };
           $$(el, 'input').forEach(i => i.oninput = run); run(); },
         desc:'画像生成AIの出力は2000px以上の大きなPNGが多く、そのままWebに置くと<b>ページがとても重く</b>なります。表示する大きさの<b>2倍</b>程度に縮め、<b>WebP</b>（またはAVIF）で書き出すのが基本。<code>width</code>・<code>height</code> を書いて、読み込み中のずれも防ぎましょう。',
         prompt:'public/images にあるAI生成の画像（PNG・2048px）を、表示サイズの2倍に縮小して WebP に変換するスクリプトを書いて（sharp を使用）。Next.js では next/image で表示し、ファーストビューの画像だけ priority を付けて。' },
-      { name:'代替テキスト（alt）', en:'Alt text for generated images', h:400, tags:['体験','アクセシビリティ'],
+      { name:'代替テキスト（alt）', en:'Alt text for generated images', h:440, tags:['体験','アクセシビリティ'],
         demo:'<div class="kt"><span class="sw"></span><div class="ig-out out kt-grow"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const A = [['alt="image"', 'bad', '何の画像か分かりません。'], ['alt="A cinematic photograph of a young woman with shoulder-length wavy chestnut hair, wearing a cream cable-knit sweater, sitting by the window…"', 'warn', '<b>プロンプトをそのまま</b>入れると長すぎ・英語・撮影の指示（85mmなど）まで読み上げられます。'], ['alt="窓辺で本を読みながら微笑む女性"', 'ok', '✓ ページの中で<b>その画像が伝えたいこと</b>を短い日本語で。飾りの画像なら <code>alt=""</code>。']];
           $(el, '.sw').replaceWith(seg(['適当', 'プロンプトのまま', '内容を短く'], i => { $(el, '.out').textContent = `<img src="hero.webp" ${A[i][0]}>`; verdict($(el, '.res'), A[i][1], A[i][2]); }).el); },
