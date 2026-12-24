@@ -10,7 +10,7 @@ const MK = (a) => `<span class="dp-mk ${a}">${{ ok:'○', warn:'△', bad:'×' }
 window.DPH = { S, C, T, L, verdict, MK };
 
 /* ================= 1. 公開の全体像 ================= */
-const NODES = [['💻', '手元で作る', 'localhost'], ['🐙', 'GitHub に保存', 'push'], ['🔧', 'ビルド', '本番用に変換'], ['☁', 'ホスティング', 'CDN で配る'], ['🗄', 'サーバー・DB', 'データ・処理'], ['🌐', '利用者のブラウザ', 'URL で開く']];
+const NODES = [['手元で作る', 'localhost'], ['GitHub に保存', 'push'], ['ビルド', '本番用に変換'], ['ホスティング', 'CDN で配る'], ['サーバー・DB', 'データ・処理'], ['利用者のブラウザ', 'URL で開く']];
 const KINDS = [
   { l:'静的サイト（HTML・CSS・JS）', on:[0, 1, 3, 5], note:'作ったファイルを<b>そのまま配る</b>だけ。ビルドもサーバーもいらないので、いちばん簡単で、速く、安く、安全です。この辞典そのものもこの形です。' },
   { l:'Webアプリ（Next.js・React など）', on:[0, 1, 2, 3, 5], note:'公開する前に<b>ビルド</b>（本番用のファイルに変換・圧縮）が必要です。ホスティングが GitHub から取ってきて、自動でビルドしてくれます。' },
@@ -23,7 +23,7 @@ TABS.push({ id:'basics', label:'公開の全体像', icon:'🗺',
       { name:'作ったものの種類と、公開までの道のり', en:'Deploy pipeline', h:330, wide:true, tags:['基本','最重要'],
         demo:'<div class="kt"><div class="sg"></div><div class="dp-flow"></div><div class="kt-verdict note"></div></div>',
         init:(el) => $(el, '.sg').append(seg(KINDS.map(k => k.l), (i) => { const k = KINDS[i];
-          $(el, '.dp-flow').innerHTML = NODES.map((n, j) => `<div class="dp-node ${k.on.includes(j) ? 'on' : 'off'}"><i>${n[0]}</i><b>${n[1]}</b><small>${n[2]}</small></div>`).join('<span class="dp-arrow">›</span>');
+          $(el, '.dp-flow').innerHTML = NODES.map((n, j) => `<div class="dp-node ${k.on.includes(j) ? 'on' : 'off'}"><b>${n[0]}</b><small>${n[1]}</small></div>`).join('');
           verdict($(el, '.note'), '', k.note); }, 0).el),
         desc:'薄くなった段階は、その種類では必要ないもの。<b>まずは静的サイトとして公開できないか</b>を考えると、失敗が少なくなります。データの保存が必要なら、サーバーを自分で持たずに済むサービス（Supabase・Firebase）を組み合わせるのが今の定番です。',
         prompt:'私が作ったもの【内容と使っている技術】を公開したい。これは静的サイト・ビルドが必要なWebアプリ・サーバーが必要なもの、のどれにあたる？ 理由と、いちばん簡単な公開先の候補を2つ教えて。' },
@@ -98,17 +98,17 @@ TABS.push({ id:'pages', label:'GitHub Pages', icon:'🐙',
   intro:'GitHub Pages は、GitHub のリポジトリをそのまま Web サイトとして公開できる無料の機能です。<b>静的サイト（HTML・CSS・JS）</b>ならいちばん手軽。この「Vibe Coding 辞典」も、GitHub Pages で公開できる作りになっています。',
   sections:[
     C('触って理解する', [
-      { name:'GitHub Pages で公開する6ステップ', en:'Publishing with GitHub Pages', h:380, tags:['基本','最重要'], demo:'<div class="stp"></div>', init:(el) => stepper($(el, '.stp'), GP, { title:'リポジトリ → 設定 → 公開' }),
+      { name:'GitHub Pages で公開する6ステップ', en:'Publishing with GitHub Pages', h:380, tags:['基本','最重要'], init:(el) => stepper(el, GP.map(s => s.replace(/^<b>[①-⑥] /, '<b>')), { title:'リポジトリ → 設定 → 公開' }),
         desc:'<code>ユーザー名.github.io</code> という名前のリポジトリを作ると、<code>https://ユーザー名.github.io/</code> の直下に公開される「ユーザーサイト」になります。それ以外のリポジトリは <code>/リポジトリ名/</code> の下に公開される「プロジェクトサイト」です。',
         prompt:'このリポジトリを GitHub Pages で公開したい。必要な設定の手順と、公開後に画像や CSS が読み込めなくなりそうな所（パスの書き方）を確認して。ビルドが必要なら GitHub Actions のワークフローも用意して。' },
       { name:'パスの書き方で、読み込めるかが変わる', en:'Relative vs absolute paths', h:470, wide:true, tags:['体験','よくある失敗'],
-        demo:'<div class="kt"><div class="dp-form"><span>ユーザー名</span><input class="kt-in u" value="atsuya"><span>リポジトリ名</span><input class="kt-in r" value="my-site"><span>開いているページ</span><input class="kt-in p" value="blog/index.html"></div><div class="kt-note base"></div><ul class="dp-urls"></ul></div>',
+        demo:'<div class="kt"><div class="dp-form f3"><span>ユーザー名</span><input class="kt-in u" value="user-name"><span>リポジトリ名</span><input class="kt-in r" value="my-site"><span>開いているページ</span><input class="kt-in p" value="blog/index.html"></div><div class="kt-note base"></div><ul class="dp-urls"></ul></div>',
         init:(el) => { const up = () => { const u = $(el, '.u').value.trim() || 'user', r = $(el, '.r').value.trim() || 'repo', p = $(el, '.p').value.trim().replace(/^\//, ''), user = r.toLowerCase() === `${u.toLowerCase()}.github.io`, root = `https://${u}.github.io/${user ? '' : r + '/'}`;
             let page; try{ page = new URL(p, root); }catch(e){ page = new URL(root); }
             $(el, '.base').innerHTML = `このページの URL：<code>${esc(page.href)}</code>　サイトのいちばん上：<code>${esc(root)}</code>`;
             $(el, '.dp-urls').innerHTML = HREFS.map(h => { const to = new URL(h, page), ext = to.origin !== page.origin, ok = ext || to.href.startsWith(root);
               const tip = ext ? '外部のサイトなのでそのまま読み込める' : ok ? (h.startsWith('/') ? 'ユーザーサイトなので、/ から始めても大丈夫' : '相対パスなので、ページの場所から正しくたどれる') : (h.startsWith('/') ? '<b>/ から始めると、リポジトリ名の部分が飛ばされます</b>。プロジェクトサイトでは読み込めません' : 'サイトの外に出てしまいます');
-              return `<li class="${ok ? 'ok' : 'bad'}">${ok ? '○' : '×'}<span><code>${esc(h)}</code> → <code>${esc(to.href)}</code><small>${tip}</small></span></li>`; }).join(''); };
+              return `<li class="${ok ? 'ok' : 'bad'}">${MK(ok ? 'ok' : 'bad')}<span><code>${esc(h)}</code> → <code>${esc(to.href)}</code><small>${tip}</small></span></li>`; }).join(''); };
           $$(el, 'input').forEach(i => i.oninput = up); up(); },
         desc:'URL の計算は、ブラウザと同じ仕組み（<code>new URL()</code>）で行っています。プロジェクトサイトでは、<b><code>/</code> から始まるパス</b>はリポジトリ名を飛ばしてしまうので、相対パス（<code>./</code> や何も付けない）を使うか、ビルドツールの「base」の設定にリポジトリ名を入れます。リポジトリ名を「<code>ユーザー名.github.io</code>」にすると違いを確かめられます。',
         prompt:'このサイトを GitHub Pages（https://【ユーザー名】.github.io/【リポジトリ名】/）で公開すると、/ から始まるパスで画像や CSS が読み込めなくなります。全ファイルのパスを確認して、相対パスに直すか、Vite の base 設定で対応して。',

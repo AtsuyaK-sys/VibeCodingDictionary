@@ -1,65 +1,104 @@
 /* =========================================================
    公開のしかた辞典（dp- 接頭辞）
    ========================================================= */
-.dp-mk{ display:inline-grid; place-items:center; min-width:1.6em; height:1.6em; border-radius:999px; font:900 11px var(--font); color:#fff; flex:none; }
+/* 見本の枠は、中身の高さに合わせる（余らない） */
+.stage{ min-height:0; }
+.kt-lbl{ font-size:13px; line-height:1.5; letter-spacing:0; color:var(--stage-ink); }
+.kt-row > .kt-lbl:first-child:not(:last-child){ min-width:4.2em; }
+.kt-row > .kt-lbl.sc{ font-size:14px; }
+.kt-in{ min-height:38px; font-size:14px; }
+.kt-note{ font-size:13px; line-height:1.8; color:var(--stage-ink); }
+:is(.kt-verdict, .kt-note, .kt-steps, .dp-tbl, .dp-urls, .dp-var, .dp-sym) code{ padding:0; background:none; overflow-wrap:anywhere; }
+@media (min-width:641px){ .kt > .kt-verdict.note{ min-height:65px; } }
+
+/* 順番に読む手順 */
+.kt-steps{ gap:0; border-radius:4px; background:var(--surface); overflow:hidden; }
+.kt-steps > div{ padding:10px 14px 10px 46px; border:0; border-radius:0; font-size:13.5px; line-height:1.65; color:var(--text); }
+.kt-steps > div + div{ border-top:1px solid var(--border); }
+.kt-steps > div::before{ left:14px; top:10px; width:22px; height:22px; border-radius:4px; background:var(--stage); color:var(--stage-ink); font-size:13px; }
+.kt-steps > div.on{ background:var(--accent-soft); }
+.kt-steps > div.done::before{ color:var(--surface); }
+
+/* 判定の印（○ △ ×） */
+.dp-mk{ display:inline-grid; flex:none; place-items:center; width:22px; height:22px; border-radius:4px; font:900 13px/1 var(--font); color:var(--surface); }
 .dp-mk.ok{ background:var(--ok); } .dp-mk.warn{ background:var(--warn); } .dp-mk.bad{ background:var(--bad); }
 
-/* 公開の流れ図 */
-.dp-flow{ display:flex; align-items:stretch; gap:4px; flex-wrap:wrap; justify-content:center; }
-.dp-node{ flex:1 1 90px; min-width:84px; max-width:150px; border:1.5px solid var(--border-strong); background:var(--surface); border-radius:10px; padding:6px 7px; text-align:center; font-size:11.5px; line-height:1.4; color:var(--text); transition:border-color .2s, background .2s, opacity .2s; }
-.dp-node i{ display:block; font-style:normal; font-size:18px; }
-.dp-node small{ display:block; color:var(--muted); font-size:10px; }
-.dp-node.on{ border-color:var(--accent); background:color-mix(in srgb, var(--accent) 10%, var(--surface)); }
-.dp-node.off{ opacity:.3; }
-.dp-arrow{ align-self:center; color:var(--muted); font-weight:900; }
+/* 公開の流れ図：使う段は色つき、使わない段は地の色 */
+.dp-flow{ display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:4px; counter-reset:dp; }
+.dp-node{ display:flex; flex-direction:column; justify-content:center; gap:2px; min-height:92px; padding:10px 14px 10px 30px; background:color-mix(in srgb, var(--stage-ink) 7%, var(--stage)); color:var(--muted); font-size:14px; line-height:1.45; clip-path:polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%, 16px 50%); }
+.dp-node:first-child{ padding-left:16px; clip-path:polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%); }
+.dp-node:last-child{ clip-path:polygon(0 0, 100% 0, 100% 100%, 0 100%, 16px 50%); }
+.dp-node b{ word-break:auto-phrase; }
+.dp-node small{ font-size:13px; line-height:1.5; }
+.dp-node.on{ background:var(--accent); color:var(--accent-ink); }
+@media (max-width:860px){
+  .dp-flow{ grid-template-columns:minmax(0, 1fr); }
+  .dp-node, .dp-node:first-child, .dp-node:last-child{ flex-direction:row; align-items:baseline; justify-content:space-between; gap:12px; min-height:0; padding:9px 14px; clip-path:none; border-radius:4px; }
+}
 
-/* 道の選び方（ルート） */
-.dp-chips{ display:flex; flex-wrap:wrap; gap:4px; }
-.dp-chip{ border:1.5px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:999px; padding:3px 10px; font:700 11.5px var(--font); cursor:pointer; }
+/* 道の選び方 */
+.dp-chips{ display:flex; flex-wrap:wrap; gap:8px; }
+.dp-chip{ min-height:38px; padding:6px 14px; border:1px solid var(--border-strong); border-radius:4px; background:var(--surface); color:var(--text); font:700 13.5px/1.5 var(--font); cursor:pointer; }
+.dp-chip:hover{ border-color:var(--accent); }
 .dp-chip.on{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
-.dp-cards{ flex:1; min-height:0; overflow:auto; display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:6px; align-content:start; }
-.dp-card{ border:1.5px solid var(--border); background:var(--surface); border-radius:10px; padding:7px 9px; font-size:11.5px; line-height:1.55; color:var(--text); transition:opacity .2s, border-color .2s; }
-.dp-card b{ font-size:13px; display:block; }
-.dp-card .fit{ float:right; font:800 10px var(--font); color:var(--accent); }
-.dp-card.fit{ border-color:var(--accent); background:color-mix(in srgb, var(--accent) 6%, var(--surface)); }
-.dp-card.dim{ opacity:.45; }
-.dp-card dl{ margin:3px 0 0; display:grid; grid-template-columns:auto 1fr; gap:1px 6px; }
+.dp-cards{ display:grid; grid-template-columns:minmax(0, 1fr); gap:8px; }
+@media (min-width:641px){ .dp-cards{ grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+@media (min-width:1160px){ .dp-cards{ grid-template-columns:repeat(4, minmax(0, 1fr)); } .dp-card{ padding:14px; } }
+.dp-card{ padding:14px 16px; border-radius:4px; background:var(--surface); color:var(--text); font-size:13px; line-height:1.65; }
+.dp-card b{ display:block; font-size:15px; line-height:1.5; }
+.dp-card .fit{ display:block; color:var(--accent); font-size:13px; font-weight:800; }
+.dp-card.fit{ box-shadow:inset 0 0 0 2px var(--accent); }
+.dp-card.dim{ background:none; box-shadow:inset 0 0 0 1px var(--border-strong); color:var(--muted); }
+.dp-card dl{ display:grid; grid-template-columns:auto minmax(0, 1fr); gap:4px 10px; margin:8px 0 0; }
 .dp-card dt{ color:var(--muted); font-weight:700; white-space:nowrap; }
 .dp-card dd{ margin:0; }
 
 /* URL の解決 */
-.dp-form{ display:grid; grid-template-columns:auto 1fr; gap:4px 8px; align-items:center; font-size:11.5px; }
-.dp-form > span{ color:var(--muted); font-weight:700; white-space:nowrap; }
-.dp-form .kt-in{ padding:4px 8px; font:12px var(--mono); }
-.dp-urls{ margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:4px; overflow:auto; min-height:0; flex:1; }
-.dp-urls li{ display:flex; gap:6px; align-items:flex-start; padding:5px 8px; border-radius:8px; border:1px solid var(--border); background:var(--surface); font-size:11.5px; line-height:1.5; }
-.dp-urls li.ok{ border-color:color-mix(in srgb, var(--ok) 45%, var(--border)); }
-.dp-urls li.bad{ border-color:color-mix(in srgb, var(--bad) 45%, var(--border)); background:color-mix(in srgb, var(--bad) 5%, var(--surface)); }
-.dp-urls code{ font-size:11px; overflow-wrap:anywhere; }
-.dp-urls small{ display:block; color:var(--muted); }
+.dp-form{ display:grid; grid-template-columns:auto minmax(0, 1fr); gap:8px 12px; align-items:center; font-size:13px; font-weight:700; }
+.dp-form > span{ white-space:nowrap; }
+.dp-form .kt-in{ font:14px var(--mono); }
+@media (min-width:860px){ .dp-form.f3{ grid-template-columns:auto minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1.2fr); } .dp-form.f3 .kt-in:not(:last-child){ margin-right:8px; } }
+.dp-urls{ margin:0; padding:0; list-style:none; border-radius:4px; background:var(--surface); color:var(--text); overflow:hidden; }
+.dp-urls li{ display:flex; gap:12px; align-items:flex-start; padding:9px 14px; font-size:13.5px; line-height:1.6; }
+.dp-urls li + li{ border-top:1px solid var(--border); }
+.dp-urls li.bad{ background:color-mix(in srgb, var(--bad) 7%, var(--surface)); }
+.dp-urls li > span:last-child{ min-width:0; }
+.dp-urls code{ font-size:13.5px; font-weight:700; } .dp-urls code + code{ font-weight:400; }
+.dp-urls small{ display:block; font-size:13px; line-height:1.6; }
 
 /* 設定・レコードの表 */
-.dp-tbl{ flex:1; min-height:0; overflow:auto; border:1px solid var(--border); border-radius:9px; background:var(--surface); }
-.dp-tbl table{ width:100%; border-collapse:collapse; font-size:11.5px; }
-.dp-tbl th, .dp-tbl td{ padding:4px 8px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top; }
-.dp-tbl th{ background:var(--surface-2); color:var(--muted); font-size:10.5px; position:sticky; top:0; white-space:nowrap; }
-.dp-tbl td code{ font-size:11px; overflow-wrap:anywhere; }
+.dp-tbl{ border-radius:4px; background:var(--surface); color:var(--text); overflow:auto; }
+.dp-tbl table{ width:100%; border-collapse:collapse; font-size:13.5px; line-height:1.6; }
+.dp-tbl th, .dp-tbl td{ padding:9px 14px; text-align:left; vertical-align:top; }
+.dp-tbl tr + tr > *, .dp-tbl thead + tbody tr > *{ border-top:1px solid var(--border); }
+.dp-tbl th{ background:var(--surface-2); color:var(--muted); font-size:13px; white-space:nowrap; }
+.dp-tbl td code{ font-size:13.5px; }
 .dp-tbl td:first-child{ white-space:nowrap; font-weight:700; }
 
 /* 判定（環境変数） */
-.dp-vars{ display:flex; flex-direction:column; gap:5px; overflow:auto; min-height:0; flex:1; }
-.dp-var{ border:1px solid var(--border); background:var(--surface); border-radius:9px; padding:5px 8px; display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; font-size:11.5px; }
-.dp-var code{ font:700 11.5px var(--mono); flex:1 1 200px; overflow-wrap:anywhere; }
-.dp-var .pk{ display:flex; gap:3px; }
-.dp-var .pk button{ border:1px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:7px; padding:2px 7px; font:700 10.5px var(--font); cursor:pointer; }
-.dp-var .pk button.ok{ background:var(--ok); border-color:var(--ok); color:#fff; }
-.dp-var .pk button.ng{ background:var(--bad); border-color:var(--bad); color:#fff; }
-.dp-var .why{ flex:1 1 100%; color:var(--muted); line-height:1.5; display:none; }
+.dp-vars{ border-radius:4px; background:var(--surface); color:var(--text); overflow:hidden; }
+.dp-var{ display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; padding:8px 14px; font-size:13.5px; }
+.dp-var + .dp-var{ border-top:1px solid var(--border); }
+.dp-var > code{ flex:1 1 250px; font:700 14px/1.5 var(--mono); }
+.dp-var .pk{ display:flex; gap:6px; }
+.dp-var .pk button{ word-break:auto-phrase; min-height:36px; padding:5px 12px; border:1px solid var(--border-strong); border-radius:4px; background:var(--surface); color:var(--text); font:700 13px/1.4 var(--font); cursor:pointer; }
+.dp-var .pk button:hover{ border-color:var(--accent); }
+.dp-var .pk button.ok{ background:var(--ok); border-color:var(--ok); color:var(--surface); }
+.dp-var .pk button.ng{ background:var(--bad); border-color:var(--bad); color:var(--surface); }
+.dp-var .why{ flex:1 1 100%; display:none; line-height:1.65; }
+.dp-var .why .dp-mk{ margin-right:4px; vertical-align:-5px; }
 .dp-var.done .why{ display:block; }
 
 /* 症状 → 原因 */
-.dp-sym{ display:flex; flex-direction:column; gap:5px; overflow:auto; min-height:0; flex:1; }
-.dp-sym > div{ border:1px solid var(--border); border-radius:9px; background:var(--surface); padding:6px 9px; font-size:11.5px; line-height:1.6; color:var(--text); }
-.dp-sym b{ font-size:12px; }
-.dp-sym pre{ margin:4px 0 0; font:11px/1.55 var(--mono); background:var(--code-bg); border-radius:7px; padding:5px 8px; white-space:pre-wrap; overflow-wrap:anywhere; }
-@media (max-width:420px){ .dp-tbl td:first-child, .dp-tbl th{ white-space:normal; } .dp-tbl th, .dp-tbl td{ padding:4px 5px; } }
+.dp-sym{ display:flex; flex-wrap:wrap; gap:10px; }
+.dp-sym > div{ flex:1 1 380px; min-width:0; padding:14px 16px; border-radius:4px; background:var(--surface); color:var(--text); font-size:13.5px; line-height:1.7; }
+.dp-sym b{ font-size:14px; }
+.dp-sym li + li{ margin-top:4px; }
+.dp-sym pre{ margin:8px 0 0; font:13.5px/1.75 var(--font); white-space:pre-wrap; overflow-wrap:anywhere; }
+.dp-sym pre.cd{ font:13px/1.7 var(--mono); }
+@media (max-width:640px){
+  .dp-sym > div{ flex-basis:100%; }
+  .dp-var .pk{ width:100%; } .dp-var .pk button{ flex:1 1 auto; padding-inline:6px; }
+  .dp-tbl th, .dp-tbl td{ padding:8px 6px; } .dp-tbl :is(th, td):first-child{ padding-left:10px; } .dp-tbl td:first-child, .dp-tbl th{ white-space:normal; word-break:auto-phrase; } .dp-tbl td code{ font-size:12px; }
+}
+@media (min-width:361px) and (max-width:640px){ .dp-tbl td code{ overflow-wrap:break-word; } }
