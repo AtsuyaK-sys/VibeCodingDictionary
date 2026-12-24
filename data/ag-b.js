@@ -33,7 +33,7 @@ TABS.push({ id:'hooks', label:'フック', icon:'⚡',
         desc:'フックは「いつ動くか（イベント）」と「何を動かすか（コマンド）」の組で設定します。道具の前後（<code>PreToolUse</code>・<code>PostToolUse</code>）がいちばんよく使われます。ほかにも、権限で断られたとき・サブエージェントが終わったとき・ファイルが変わったときなど、たくさんのイベントがあります。',
         prompt:'Claude が返事を終えたとき（Stop）に、npm test が通っていなければ続けさせるフックを作って。何度もくり返さないよう、止める条件も入れて。' },
       { name:'危ないコマンドを止める', en:'Block with exit code 2', h:500, wide:true, tags:['体験','安全'],
-        demo:'<div class="kt"><div class="kt-row"><b class="ag-k">Claude が打とうとした</b><input class="kt-in mono cm" value="git push origin main" aria-label="コマンド" style="flex:1;min-width:150px"></div><div class="ag-chips ps"></div><div class="ag-flow3"><div><div class="ag-lbl">① フックに届く（標準入力）</div><pre class="ag-code in"></pre></div><div><div class="ag-lbl">② フックの答え</div><pre class="ag-code out"></pre></div></div><div class="kt-verdict res kt-grow"></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><b class="ag-k">Claude が打とうとした</b><input class="kt-in mono cm" value="git push origin main" aria-label="コマンド"></div><div class="ag-chips ps"></div><div class="ag-flow3"><div><div class="ag-lbl">① フックに届く（標準入力）</div><pre class="ag-code in"></pre></div><div><div class="ag-lbl">② フックの答え</div><pre class="ag-code out"></pre></div></div><div class="kt-verdict res kt-grow"></div></div>',
         init:(el) => { $(el, '.ps').innerHTML = GPRE.map(p => `<button type="button" class="kt-btn sm">${esc(p)}</button>`).join('');
           const run = () => { const c = $(el, '.cm').value, r = AGC.guardHook(c);
             $(el, '.in').textContent = JSON.stringify({ hook_event_name:'PreToolUse', tool_name:'Bash', tool_input:{ command:c } }, null, 2);
@@ -45,7 +45,7 @@ TABS.push({ id:'hooks', label:'フック', icon:'⚡',
         desc:'フックには、今の場面の情報が <b>JSON で標準入力</b>に届きます（どの道具を・どんな中身で使おうとしているか）。<code>PreToolUse</code> のフックが<b>終了コード 2</b> で終わると、その操作は止まり、標準エラーに書いた理由が Claude に伝わります。0 なら通常どおり。それ以外のコードは「フックのエラー」として扱われ、操作は止まりません。',
         prompt:'PreToolUse で Bash に付けるフックを Node.js で作って。rm -rf・main への git push・.env を表示するコマンドを終了コード 2 で止め、理由を日本語で返して。.claude/settings.json への登録もして。' },
       { name:'フックの設定をつくる', en:'Hook config builder', h:520, tags:['体験','コマンド'],
-        demo:'<div class="kt"><div class="kt-row"><b class="ag-k">いつ</b><select class="kt-in ev" aria-label="イベント"></select></div><div class="kt-row mrow"><b class="ag-k">どの道具</b><input class="kt-in mono mt" value="Edit|Write" aria-label="matcher" style="flex:1;min-width:100px"></div><div class="kt-row"><b class="ag-k">何を</b><input class="kt-in mono cm" value="npx prettier --write ." aria-label="コマンド" style="flex:1;min-width:150px"></div><pre class="ag-code out kt-grow"></pre><div class="kt-row mrow"><b class="ag-k">試す道具</b><input class="kt-in mono tt" value="Write" aria-label="試す道具の名前" style="flex:1;min-width:100px"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><b class="ag-k">いつ</b><select class="kt-in ev" aria-label="イベント"></select></div><div class="kt-row mrow"><b class="ag-k">どの道具</b><input class="kt-in mono mt" value="Edit|Write" aria-label="matcher"></div><div class="kt-row"><b class="ag-k">何を</b><input class="kt-in mono cm" value="npx prettier --write ." aria-label="コマンド"></div><pre class="ag-code out kt-grow"></pre><div class="kt-row mrow"><b class="ag-k">試す道具</b><input class="kt-in mono tt" value="Write" aria-label="試す道具の名前"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { $(el, '.ev').innerHTML = HEV.map(([n]) => `<option>${n}</option>`).join('');
           $(el, '.ev').value = 'PostToolUse';
           const run = () => { const ev = $(el, '.ev').value, tool = HEV.find(h => h[0] === ev)[1], m = $(el, '.mt').value, entry = { hooks:[{ type:'command', command:$(el, '.cm').value }] };
@@ -75,7 +75,7 @@ TABS.push({ id:'subagents', label:'サブエージェント・並行作業', ico
   sections:[
     C('触って理解する', [
       { name:'任せると会話が軽くなる', en:'Context isolation', h:430, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="kt-row"><b class="ag-k">調べるファイルの数</b><input type="range" class="n" min="5" max="60" value="30" aria-label="調べるファイルの数" style="flex:1;min-width:120px;accent-color:var(--accent)"><b class="ag-k nv"></b></div><div class="ag-two kt-grow"><div><div class="ag-lbl">自分で調べる</div><div class="ag-bars a"></div></div><div><div class="ag-lbl">サブエージェントに任せる</div><div class="ag-bars b"></div></div></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><b class="ag-k">調べるファイルの数</b><input type="range" class="n" min="5" max="60" value="30" aria-label="調べるファイルの数" style="accent-color:var(--accent)"><b class="ag-k nv"></b></div><div class="ag-two kt-grow"><div><div class="ag-lbl">自分で調べる</div><div class="ag-bars a"></div></div><div><div class="ag-lbl">サブエージェントに任せる</div><div class="ag-bars b"></div></div></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const bar = (n, p, cls) => `<div class="r"><span>${n}</span><div class="tk"><i class="${cls || ''}" style="width:${Math.min(100, p)}%"></i></div><em>${Math.min(100, p)}%</em></div>`;
           const run = () => { const n = +$(el, '.n').value, read = Math.round(n * 1.5), base = 15, sum = 3; $(el, '.nv').textContent = n + '個';
             $(el, '.a').innerHTML = bar('メインの会話', base + read, base + read >= 80 ? 'bad' : base + read >= 50 ? 'warn' : '');
@@ -85,7 +85,7 @@ TABS.push({ id:'subagents', label:'サブエージェント・並行作業', ico
         desc:'サブエージェントは<b>自分だけのコンテキスト</b>で動き、終わったら結果の要約だけを返します。たくさんのファイルを読む調べもの・テストの実行・レビューを任せると、メインの会話が汚れません。そのかわり、助手は<b>メインの会話の流れを知らない</b>ので、目的・範囲・返してほしい形をはっきり渡します。',
         prompt:'サブエージェントを使って、このリポジトリで「日付」を扱っている所をすべて調べて。返すのは、ファイル名・行・使っている書き方の表だけにして。まだ何も直さないで。' },
       { name:'サブエージェントを定義する', en:'.claude/agents/*.md', h:540, wide:true, tags:['体験','テンプレ'],
-        demo:'<div class="kt"><div class="kt-row kt-split" style="align-items:stretch;flex-wrap:wrap;gap:10px;flex:1;min-height:0"><div class="ag-f" style="flex:1 1 220px"><b>名前</b><input class="kt-in mono nm" value="code-reviewer" aria-label="名前"><b>説明（いつ任せる）</b><textarea class="kt-in ds" rows="2" aria-label="説明">コードを変えたあとのレビュー。変更が終わったら使う。</textarea><b>使える道具</b><div class="ag-chips tl"></div><b>モデル</b><select class="kt-in md" aria-label="モデル"><option value="inherit">inherit（メインと同じ）</option><option>sonnet</option><option>haiku</option><option>opus</option></select><b>役割と手順</b><textarea class="kt-in bd" rows="3" aria-label="役割">あなたはレビュー担当です。git diff を読み、バグ・抜け・読みにくい所を、重い順に3つまで挙げてください。直すのは担当ではありません。</textarea></div><div style="flex:1 1 220px;display:flex;flex-direction:column;gap:4px;min-height:0"><pre class="ag-code out kt-grow"></pre><div class="kt-verdict res"></div></div></div></div>',
+        demo:'<div class="kt"><div class="ag-split"><div class="ag-f"><b>名前</b><input class="kt-in mono nm" value="code-reviewer" aria-label="名前"><b>説明（いつ任せる）</b><textarea class="kt-in ds" rows="2" aria-label="説明">コードを変えたあとのレビュー。変更が終わったら使う。</textarea><b>使える道具</b><div class="ag-chips tl"></div><b>モデル</b><select class="kt-in md" aria-label="モデル"><option value="inherit">inherit（メインと同じ）</option><option>sonnet</option><option>haiku</option><option>opus</option></select><b>役割と手順</b><textarea class="kt-in bd" rows="3" aria-label="役割">あなたはレビュー担当です。git diff を読み、バグ・抜け・読みにくい所を、重い順に3つまで挙げてください。直すのは担当ではありません。</textarea></div><div class="ag-o"><pre class="ag-code out kt-grow"></pre><div class="kt-verdict res"></div></div></div></div>',
         init:(el) => { const on = new Set(['Read', 'Grep', 'Glob', 'Bash']);
           $(el, '.tl').innerHTML = TOOLS.map(t => `<label class="ag-tg"><input type="checkbox" value="${t}" ${on.has(t) ? 'checked' : ''}> ${t}</label>`).join('');
           const run = () => { const n = $(el, '.nm').value.trim(), tl = $$(el, '.tl input').filter(x => x.checked).map(x => x.value), md = $(el, '.md').value;
@@ -100,8 +100,8 @@ TABS.push({ id:'subagents', label:'サブエージェント・並行作業', ico
         demo:'<div class="kt"><span class="s1"></span><div class="ag-par pv kt-grow"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const draw = (i) => {
             $(el, '.pv').innerHTML = i === 0
-              ? '<div class="col"><b>📁 myapp（1つのフォルダ）</b><div class="tk bad">🤖A：header.tsx を編集中</div><div class="tk bad">🤖B：header.tsx を編集中</div><div class="tk">🤖B：npm test → A の途中の変更で失敗</div></div>'
-              : '<div class="col"><b>📁 myapp（main）</b><div class="tk">あなた：レビューとマージ</div></div><div class="col"><b>📁 worktree：feature-login</b><div class="tk ok">🤖A：ログイン画面</div></div><div class="col"><b>📁 worktree：fix-header</b><div class="tk ok">🤖B：header.tsx を修正</div></div>';
+              ? '<div class="col"><b>myapp（1つのフォルダ）</b><div class="tk bad">A：header.tsx を編集中</div><div class="tk bad">B：header.tsx を編集中</div><div class="tk">B：npm test → A の途中の変更で失敗</div></div>'
+              : '<div class="col"><b>myapp（main）</b><div class="tk">あなた：レビューとマージ</div></div><div class="col"><b>worktree：feature-login</b><div class="tk ok">A：ログイン画面</div></div><div class="col"><b>worktree：fix-header</b><div class="tk ok">B：header.tsx を修正</div></div>';
             verdict($(el, '.res'), i === 0 ? 'bad' : 'ok', i === 0 ? '<b>同じフォルダで2つ同時</b>だと、同じファイルを上書きし合い、テストもお互いの途中の変更で失敗します。' : '<b>ワークツリー</b>は、同じリポジトリの別のブランチを、別のフォルダに取り出す Git の機能です。作業がぶつからず、終わったらブランチごとにレビューしてマージします。'); };
           $(el, '.s1').replaceWith(seg(['同じフォルダで同時に', 'ワークツリーで分ける'], draw).el); },
         code:'claude --worktree feature-login   # 新しいワークツリーで起動\n# 別のターミナルで\nclaude --worktree fix-header',
@@ -124,7 +124,7 @@ TABS.push({ id:'auto', label:'自動で動かす', icon:'⏱',
   sections:[
     C('触って理解する', [
       { name:'claude -p を組み立てる', en:'Headless mode', h:520, wide:true, tags:['体験','コマンド'],
-        demo:'<div class="kt"><div class="kt-row"><b class="ag-k">頼むこと</b><input class="kt-in pr" value="src/ の中の TODO を一覧にして" aria-label="頼むこと" style="flex:1;min-width:150px"></div><div class="kt-row"><b class="ag-k">結果の形</b><span class="s1"></span></div><div class="kt-row"><b class="ag-k">使える道具</b><input class="kt-in mono al" value="Read,Grep,Glob" aria-label="使える道具" style="flex:1;min-width:120px"></div><div class="kt-row"><b class="ag-k">費用の上限（ドル）</b><input class="kt-in mono bg" value="1" aria-label="費用の上限" style="width:70px"></div><pre class="ag-code out"></pre><div class="ag-lbl">出てくる結果（見本）</div><pre class="ag-code ex kt-grow"></pre></div>',
+        demo:'<div class="kt"><div class="kt-row"><b class="ag-k">頼むこと</b><input class="kt-in pr" value="src/ の中の TODO を一覧にして" aria-label="頼むこと"></div><div class="kt-row"><b class="ag-k">結果の形</b><span class="s1"></span></div><div class="kt-row"><b class="ag-k">使える道具</b><input class="kt-in mono al" value="Read,Grep,Glob" aria-label="使える道具"></div><div class="kt-row"><b class="ag-k">費用の上限（ドル）</b><input class="kt-in mono bg" value="1" aria-label="費用の上限" style="width:70px"></div><pre class="ag-code out"></pre><div class="ag-lbl">出てくる結果（見本）</div><pre class="ag-code ex kt-grow"></pre></div>',
         init:(el) => { let fmt = 'text';
           const run = () => { const p = $(el, '.pr').value.replace(/"/g, '\\"'), al = $(el, '.al').value.trim(), bg = $(el, '.bg').value.trim();
             $(el, '.out').textContent = `claude -p "${p}"` + (fmt !== 'text' ? ` --output-format ${fmt}` : '') + (fmt === 'stream-json' ? ' --verbose' : '') + (al ? ` --allowedTools "${al}"` : '') + (bg ? ` --max-budget-usd ${bg}` : '');
@@ -134,7 +134,7 @@ TABS.push({ id:'auto', label:'自動で動かす', icon:'⏱',
         desc:'<code>claude -p "頼むこと"</code> は、1回だけ動いて結果を出して終わります。スクリプトやCIから使えます。<code>--output-format json</code> にすると、結果をプログラムで読みやすい形で受け取れます（<code>stream-json</code> は途中の様子も順に流す）。<b>確認の画面が出ない</b>ので、<code>--allowedTools</code> で使える道具を絞り、<code>--max-budget-usd</code> で費用の上限を決めます。',
         prompt:'毎朝 claude -p で、前日にマージされたプルリクエストの要約を作るスクリプトを書いて。使える道具は読むだけにして、結果は JSON で受け取り、要約の文だけを daily.md に追記して。' },
       { name:'GitHub で @claude に頼む', en:'GitHub Actions', h:470, tags:['仕組み','チーム'],
-        init:(el) => seq(el, { actors:[{ icon:'🧑', label:'あなた' }, { icon:'🐙', label:'GitHub' }, { icon:'⚙', label:'Actions の Claude' }], steps:[
+        init:(el) => seq(el, { actors:[{ label:'あなた' }, { label:'GitHub' }, { label:'Actions の Claude' }], steps:[
           { f:0, t:1, label:'Issue に「@claude この不具合を直して」', note:'Issue やプルリクエストのコメントで、<code>@claude</code> と書いて頼みます。' },
           { f:1, t:2, label:'ワークフローが起動', note:'GitHub Actions の中で、Claude Code が動き始めます。' },
           { f:2, t:2, label:'コードを読んで直し、テスト', note:'動くのは GitHub のサーバーの中です。あなたのパソコンは閉じていても大丈夫。' },
@@ -198,7 +198,7 @@ TABS.push({ id:'browser', label:'ブラウザ・パソコンの操作', icon:'�
         desc:'同じ「ブラウザを動かす」でも、目的で道具が変わります。<b>見て確かめる</b>なら Claude in Chrome やブラウザ操作の MCP、<b>くり返し確かめる</b>ならテストのコード、<b>ブラウザ以外</b>なら computer use、<b>毎日の決まった作業</b>なら API やスクリプト。',
         prompt:'開発サーバー（http://localhost:3000）を開いて、幅 375px と 1280px でスクリーンショットを撮り、はみ出し・重なり・コンソールのエラーがないか確かめて。見つけたら直して、直したあとの画像も見せて。' },
       { name:'見て直すループ', en:'See → fix → verify', h:450, tags:['仕組み','おすすめ'],
-        init:(el) => seq(el, { actors:[{ icon:'🧑', label:'あなた' }, { icon:'🤖', label:'Claude' }, { icon:'🌐', label:'ブラウザ' }], steps:[
+        init:(el) => seq(el, { actors:[{ label:'あなた' }, { label:'Claude' }, { label:'ブラウザ' }], steps:[
           { f:0, t:1, label:'「スマホでボタンがはみ出る」', note:'見た目の不具合は、言葉だけだと伝わりにくい物です。' },
           { f:1, t:2, label:'幅 375px でページを開く', note:'問題が起きる条件をそろえます。' },
           { f:2, t:1, label:'スクリーンショット', dash:true, note:'Claude が自分の目で、はみ出しを見ます。' },

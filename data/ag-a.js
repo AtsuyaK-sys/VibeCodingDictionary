@@ -28,7 +28,7 @@ TABS.push({ id:'loop', label:'しくみと基本操作', icon:'↻',
   sections:[
     C('触って理解する', [
       { name:'エージェントループ', en:'Agent loop', h:470, wide:true, tags:['最重要','仕組み'],
-        init:(el) => seq(el, { actors:[{ icon:'🧑', label:'あなた' }, { icon:'🤖', label:'Claude' }, { icon:'🧰', label:'道具（ファイル・コマンド）' }], steps:[
+        init:(el) => seq(el, { actors:[{ label:'あなた' }, { label:'Claude' }, { label:'道具（ファイル・コマンド）' }], steps:[
           { f:0, t:1, label:'「保存ボタンが2回押せてしまうのを直して」', note:'頼むのは1回です。ここから先は、Claude が<b>自分で道具を選んで</b>進めます。' },
           { f:1, t:2, label:'Grep：「保存」のコードを探す', note:'まず探して読みます。<b>読むだけの道具</b>は、確認なしで使えます。' },
           { f:1, t:2, label:'Read：SaveButton.tsx を読む', note:'関係するファイルを読んで、原因の見当をつけます。' },
@@ -149,7 +149,7 @@ TABS.push({ id:'perm', label:'権限と安全', icon:'🛡',
   sections:[
     C('触って理解する', [
       { name:'許可ルールの判定機', en:'Permission rules', h:600, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="ag-rules"><label><b class="bad">禁止 deny</b><textarea class="kt-in mono dn" rows="3" aria-label="禁止のルール">Bash(git push *)\nRead(./.env)\nRead(./secrets/**)</textarea></label><label><b class="warn">確認 ask</b><textarea class="kt-in mono ak" rows="3" aria-label="確認のルール">Bash(npm install *)</textarea></label><label><b class="ok">許可 allow</b><textarea class="kt-in mono al" rows="3" aria-label="許可のルール">Bash(npm run *)\nBash(git status)\nBash(git diff *)</textarea></label></div><div class="kt-row"><b class="ag-k">モード</b><select class="kt-in md" aria-label="モード"></select><b class="ag-k">試す操作</b><input class="kt-in mono cl" aria-label="試す操作" value="Bash(git push origin main)" style="flex:1;min-width:150px"></div><div class="ag-chips ps"></div><div class="kt-verdict res"></div><details class="ag-det"><summary>settings.json にすると</summary><pre class="ag-code js"></pre></details></div>',
+        demo:'<div class="kt"><div class="ag-rules"><label><b class="bad">禁止 deny</b><textarea class="kt-in mono dn" rows="3" aria-label="禁止のルール">Bash(git push *)\nRead(./.env)\nRead(./secrets/**)</textarea></label><label><b class="warn">確認 ask</b><textarea class="kt-in mono ak" rows="3" aria-label="確認のルール">Bash(npm install *)</textarea></label><label><b class="ok">許可 allow</b><textarea class="kt-in mono al" rows="3" aria-label="許可のルール">Bash(npm run *)\nBash(git status)\nBash(git diff *)</textarea></label></div><div class="kt-row"><b class="ag-k">モード</b><select class="kt-in md" aria-label="モード"></select><b class="ag-k">試す操作</b><input class="kt-in mono cl" aria-label="試す操作" value="Bash(git push origin main)"></div><div class="ag-chips ps"></div><div class="kt-verdict res"></div><details class="ag-det"><summary>settings.json にすると</summary><pre class="ag-code js"></pre></details></div>',
         init:(el) => { const lines = (s) => $(el, s).value.split('\n').map(x => x.trim()).filter(Boolean);
           $(el, '.md').innerHTML = Object.entries(AGC.MODES).map(([k, m]) => `<option value="${k}">${m.label}</option>`).join('');
           $(el, '.ps').innerHTML = PRESETS.map(p => `<button type="button" class="kt-btn sm">${esc(p)}</button>`).join('');
@@ -199,7 +199,7 @@ TABS.push({ id:'mcp', label:'MCP・外の道具とつなぐ', icon:'🔌',
   sections:[
     C('触って理解する', [
       { name:'MCP のしくみ', en:'How MCP works', h:470, wide:true, tags:['仕組み','最重要'],
-        init:(el) => seq(el, { actors:[{ icon:'🧑', label:'あなた' }, { icon:'🤖', label:'Claude Code' }, { icon:'🔌', label:'MCPサーバー' }, { icon:'🐙', label:'GitHub' }], steps:[
+        init:(el) => seq(el, { actors:[{ label:'あなた' }, { label:'Claude Code' }, { label:'MCPサーバー' }, { label:'GitHub' }], steps:[
           { f:1, t:2, label:'使える道具の一覧をもらう', note:'起動のとき、サーバーが「使える道具」（Issue を読む・PRを作る…）の名前と説明を渡します。道具の説明もコンテキストを使います。' },
           { f:0, t:1, label:'「Issue #42 を読んで直して」', note:'あなたは、ふつうに頼むだけです。' },
           { f:1, t:2, label:'get_issue(42)', note:'Claude が道具を選んで呼びます。道具の名前は <code>mcp__github__get_issue</code> のようになり、権限のルールにも使えます。' },
@@ -214,7 +214,7 @@ TABS.push({ id:'mcp', label:'MCP・外の道具とつなぐ', icon:'🔌',
         desc:'MCP サーバーは、外のサービスの機能を「道具」の形にして Claude に渡す仲介役です。Claude は道具の名前と説明を見て、必要なときに呼びます。道具の名前は <code>mcp__サーバー名__道具名</code> で、<code>mcp__github__*</code> のように権限のルールにも書けます。',
         prompt:'GitHub の MCP サーバーを使って、ラベル「bug」の Issue を一覧にして、直しやすい順に並べて。まだ何も変更しないで。' },
       { name:'追加のコマンドを組み立てる', en:'claude mcp add', h:500, tags:['体験','コマンド'],
-        demo:'<div class="kt"><div class="kt-row"><b class="ag-k">種類</b><span class="s1"></span></div><div class="kt-row"><b class="ag-k">名前</b><input class="kt-in mono nm" value="notion" aria-label="名前" style="flex:1;min-width:100px"></div><div class="kt-row"><b class="ag-k tl">URL</b><input class="kt-in mono tg" value="https://mcp.notion.com/mcp" aria-label="URL またはコマンド" style="flex:1;min-width:150px"></div><div class="kt-row"><b class="ag-k">使う範囲</b><span class="s2"></span></div><pre class="ag-code out"></pre><div class="kt-verdict res kt-grow"></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><b class="ag-k">種類</b><span class="s1"></span></div><div class="kt-row"><b class="ag-k">名前</b><input class="kt-in mono nm" value="notion" aria-label="名前"></div><div class="kt-row"><b class="ag-k tl">URL</b><input class="kt-in mono tg" value="https://mcp.notion.com/mcp" aria-label="URL またはコマンド"></div><div class="kt-row"><b class="ag-k">使う範囲</b><span class="s2"></span></div><pre class="ag-code out"></pre><div class="kt-verdict res kt-grow"></div></div>',
         init:(el) => { let tr = 'http', sc = 'local';
           const run = () => { const o = { transport:tr, name:$(el, '.nm').value, target:$(el, '.tg').value, scope:sc }, S2 = AGC.SCOPE[sc];
             $(el, '.out').textContent = AGC.mcpCmd(o); $(el, '.tl').textContent = tr === 'http' ? 'URL' : '起動コマンド';
@@ -264,7 +264,7 @@ TABS.push({ id:'skills', label:'スキル・プラグイン', icon:'📘',
   sections:[
     C('触って理解する', [
       { name:'SKILL.md をつくる', en:'Write a skill', h:560, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="kt-row kt-split" style="align-items:stretch;flex-wrap:wrap;gap:10px;flex:1;min-height:0"><div class="ag-f fm" style="flex:1 1 220px"><b>名前</b><input class="kt-in mono nm" value="release-check" aria-label="名前"><b>説明（何をする・いつ使う）</b><textarea class="kt-in ds" rows="2" aria-label="説明">公開の前の点検をする。公開・リリース・デプロイの前に使う。</textarea><b>手順</b><textarea class="kt-in st" rows="4" aria-label="手順">npm run build が通るか確かめる\nnpm test を実行する\n.env や鍵がコミットに入っていないか確かめる\n結果を表にして報告する（直すのは頼まれてから）</textarea><label><input type="checkbox" class="mn"> /名前 で呼んだときだけ使う</label><label><input type="checkbox" class="gt"> git の確認コマンドは確認なしで</label></div><div style="flex:1 1 220px;display:flex;flex-direction:column;gap:4px;min-height:0"><pre class="ag-code out kt-grow"></pre><div class="kt-verdict res"></div></div></div></div>',
+        demo:'<div class="kt"><div class="ag-split"><div class="ag-f fm"><b>名前</b><input class="kt-in mono nm" value="release-check" aria-label="名前"><b>説明（何をする・いつ使う）</b><textarea class="kt-in ds" rows="2" aria-label="説明">公開の前の点検をする。公開・リリース・デプロイの前に使う。</textarea><b>手順</b><textarea class="kt-in st" rows="4" aria-label="手順">npm run build が通るか確かめる\nnpm test を実行する\n.env や鍵がコミットに入っていないか確かめる\n結果を表にして報告する（直すのは頼まれてから）</textarea><label><input type="checkbox" class="mn"> /名前 で呼んだときだけ使う</label><label><input type="checkbox" class="gt"> git の確認コマンドは確認なしで</label></div><div class="ag-o"><pre class="ag-code out kt-grow"></pre><div class="kt-verdict res"></div></div></div></div>',
         init:(el) => { const run = () => { const n = $(el, '.nm').value.trim(), d = $(el, '.ds').value.trim(), steps = $(el, '.st').value.split('\n').map(s => s.trim()).filter(Boolean), fm = ['---', `name: ${n}`, `description: ${d}`];
             if ($(el, '.mn').checked) fm.push('disable-model-invocation: true'); if ($(el, '.gt').checked) fm.push('allowed-tools: Bash(git status *) Bash(git diff *) Bash(git log *)'); fm.push('---');
             $(el, '.out').textContent = `# .claude/skills/${n || '名前'}/SKILL.md\n` + fm.join('\n') + `\n\n## 手順\n${steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}`;
