@@ -56,11 +56,11 @@ button{ font:inherit; color:inherit; }
 @media (max-width:640px){ .wrap{ padding:0 18px; } }
 
 /* ---------- 表紙（VD.cover） ---------- */
-.cv{ container-type:inline-size; position:relative; display:block; width:100%; aspect-ratio:5 / 7; overflow:hidden; border-radius:2px; background:var(--g); color:var(--i); }
-.cv-t{ position:absolute; left:8.5cqw; right:4cqw; top:8cqw; font-weight:900; font-size:var(--s, 13cqw); line-height:1.22; font-feature-settings:"palt"; white-space:nowrap; }
-.cv-t span{ display:block; }
-.cv svg{ position:absolute; left:0; bottom:0; width:100%; height:auto; aspect-ratio:1; display:block; }
-.cv.no-t{ aspect-ratio:1; }
+.vd-cv{ container-type:inline-size; position:relative; display:block; width:100%; aspect-ratio:5 / 7; overflow:hidden; border-radius:2px; background:var(--g); color:var(--i); }
+.vd-cv-t{ position:absolute; left:8.5cqw; right:4cqw; top:8cqw; font-weight:900; font-size:var(--s, 13cqw); line-height:1.22; font-feature-settings:"palt"; white-space:nowrap; }
+.vd-cv-t span{ display:block; }
+.vd-cv svg{ position:absolute; left:0; bottom:0; width:100%; height:auto; aspect-ratio:1; display:block; }
+.vd-cv.no-t{ aspect-ratio:1; }
 
 /* ---------- 上の帯：表紙の地の色のまま ---------- */
 .topbar{ position:sticky; top:0; z-index:50; height:var(--topbar-h); background:var(--g); color:var(--i); --focus:var(--i); }
@@ -378,7 +378,7 @@ td > .fav-btn{ width:26px; height:26px; font-size:16px; vertical-align:-5px; mar
 @media (max-width:640px){ .related .rel-list{ display:flex; gap:14px; overflow-x:auto; margin:0 -18px; padding:0 18px 8px; scroll-padding:18px; } .related .rel-list li{ flex:0 0 132px; } }
 .next-book{ padding:28px 0 72px; }
 .next-book .wrap > a{ display:grid; grid-template-columns:132px minmax(0, 1fr); gap:4px 22px; align-items:center; max-width:640px; color:var(--text); text-decoration:none; }
-.next-book .wrap > a .cv{ grid-row:1 / span 2; }
+.next-book .wrap > a .vd-cv{ grid-row:1 / span 2; }
 .next-book .wrap > a b{ align-self:end; font-size:20px; font-weight:900; line-height:1.4; font-feature-settings:"palt"; }
 .next-book .wrap > a > span:last-child{ align-self:start; }
 .next-book .nb-sub{ display:flex; flex-wrap:wrap; gap:4px 20px; margin:18px 0 0; font-size:14px; }
@@ -418,12 +418,12 @@ td > .fav-btn{ width:26px; height:26px; font-size:16px; vertical-align:-5px; mar
 }
 
 /* ---------- 読み物・記録のページ（about・favorites・progress） ---------- */
-.pg{ padding-top:56px; padding-bottom:40px; }
-.pg > *{ max-width:46em; }
-.pg h1{ margin:0 0 14px; font-size:clamp(32px, 4.6vw, 54px); line-height:1.2; }
-.pg h2{ margin:56px 0 10px; font-size:24px; }
-.pg .lead{ margin:0 0 22px; font-size:16px; }
-:where(.pg ul){ padding-left:1.3em; } .pg ul.how li{ margin:6px 0; }
+.wrap.pg{ padding-top:56px; padding-bottom:40px; }
+.wrap.pg > *{ max-width:46em; }
+.wrap.pg h1{ margin:0 0 14px; font-size:clamp(32px, 4.6vw, 54px); line-height:1.2; }
+.wrap.pg h2{ margin:56px 0 10px; font-size:24px; }
+.wrap.pg .lead{ margin:0 0 22px; font-size:16px; }
+:where(.wrap.pg ul){ padding-left:1.3em; } .wrap.pg ul.how li{ margin:6px 0; }
 .pg-tools{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
 .pg-tools button, .pg-tools label{ display:inline-flex; align-items:center; min-height:44px; padding:4px 18px; border:1px solid var(--border-strong); border-radius:4px; background:var(--surface); color:var(--text); font-size:14px; font-weight:700; cursor:pointer; }
 .pg-tools button:not([disabled]):hover, .pg-tools label:hover{ background:var(--surface-2); border-color:var(--text); }
@@ -434,4 +434,14 @@ td > .fav-btn{ width:26px; height:26px; font-size:16px; vertical-align:-5px; mar
 .pg-msg{ font-size:14px; margin:8px 0 0; min-height:1.8em; }
 .pg-sum{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 26px; margin:0 0 30px; }
 .pg-sum b{ font-size:20px; font-weight:900; font-variant-numeric:tabular-nums; }
-@media (max-width:640px){ .pg{ padding-top:32px; } .pg h2{ margin-top:44px; font-size:21px; } }
+@media (max-width:640px){ .wrap.pg{ padding-top:32px; } .wrap.pg h2{ margin-top:44px; font-size:21px; } }
+
+/* 見本の中の部品が、ページの部品と同じ名前（.hero・.foot・.tag など）を使う時は、ページの見た目を当てない */
+:where(.stage) .wrap{ max-width:1240px; padding:0 24px; }
+:where(.stage) .hero{ padding:44px 0 26px; background:none; color:inherit; overflow:visible; }
+:where(.stage) .foot{ padding:28px 0 40px; background:none; color:var(--faint); font-size:12.5px; line-height:inherit; }
+:where(.stage) .sec{ margin:30px 0 8px; }
+:where(.stage) .grid{ gap:14px; margin-top:12px; }
+:where(.stage) .tag{ padding:1px 8px; border-radius:3px; background:var(--surface-2); font-size:12px; white-space:nowrap; }
+:where(.stage) .meta{ gap:6px; font-size:inherit; }
+:where(.stage) .links{ gap:6px 14px; font-size:12.5px; }

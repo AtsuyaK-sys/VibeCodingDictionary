@@ -49,7 +49,7 @@
   .p-res .cnt{ padding:12px 16px 8px; font-size:13.5px; color:var(--muted); }
   .p-res a{ display:grid; grid-template-columns:36px minmax(0, 1fr); gap:0 14px; align-items:center; padding:9px 16px; color:var(--text); text-decoration:none; }
   .p-res a:hover, .p-res a:focus-visible{ background:var(--surface-2); }
-  .p-res .cv{ grid-row:1 / span 2; border-radius:2px; }
+  .p-res .vd-cv{ grid-row:1 / span 2; border-radius:2px; }
   .p-res .nm{ font-weight:700; line-height:1.5; overflow-wrap:anywhere; }
   .p-res .en{ margin-left:10px; font-weight:500; }
   .p-res .wh{ font-size:13px; line-height:1.5; color:var(--muted); }
@@ -102,16 +102,16 @@
   .p-area > h3{ margin:30px 0 14px; font-size:18px; }
   .p-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(168px, 1fr)); gap:32px 24px; }
   .p-card{ display:flex; flex-direction:column; gap:10px; color:var(--text); text-decoration:none; }
-  .p-card .cv{ transition:transform .18s ease-out; }
-  .p-card:hover .cv{ transform:translateY(-4px); }
+  .p-card .vd-cv{ transition:transform .18s ease-out; }
+  .p-card:hover .vd-cv{ transform:translateY(-4px); }
   .p-card .tx > b, .p-card .more{ display:none; }
   .p-card p{ margin:0; font-size:14px; line-height:1.65; }
   /* 1冊だけの分野は、表紙の横に説明を置く */
-  .p-area.one .p-grid{ grid-template-columns:minmax(0, 720px); } .p-area.one .p-card{ flex-direction:row; align-items:center; gap:28px; } .p-area.one .p-card .cv{ flex:0 0 184px; width:184px; }
+  .p-area.one .p-grid{ grid-template-columns:minmax(0, 720px); } .p-area.one .p-card{ flex-direction:row; align-items:center; gap:28px; } .p-area.one .p-card .vd-cv{ flex:0 0 184px; width:184px; }
   .p-area.one .p-card .tx > b{ display:block; margin-bottom:6px; font-size:22px; font-weight:900; } .p-area.one .p-card p{ font-size:15px; } .p-area.one .p-card .more{ display:block; margin-top:8px; color:var(--muted); }
   .p-card:hover p{ text-decoration:underline; text-underline-offset:.22em; }
   .p-card .lp{ font-size:13px; color:var(--ok); font-weight:700; }
-  @media (prefers-reduced-motion: reduce){ .p-card .cv{ transition:none; } .p-card:hover .cv{ transform:none; } }
+  @media (prefers-reduced-motion: reduce){ .p-card .vd-cv{ transition:none; } .p-card:hover .vd-cv{ transform:none; } }
   .p-empty{ display:none; padding:48px 0; }
   /* 使い方・フォルダ */
   .p-sec{ margin-top:88px; }
@@ -139,7 +139,7 @@
     .p-filter{ position:static; } .p-filter button{ padding:0 12px; font-size:14px; }
     .p-grid{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:24px 16px; }
     .p-card p{ font-size:13.5px; }
-    .p-area.one .p-card{ gap:18px; align-items:flex-start; } .p-area.one .p-card .cv{ flex-basis:44%; } .p-area.one .p-card .more{ display:none; } .p-area.one .p-card .tx > b{ font-size:19px; }
+    .p-area.one .p-card{ gap:18px; align-items:flex-start; } .p-area.one .p-card .vd-cv{ flex-basis:44%; } .p-area.one .p-card .more{ display:none; } .p-area.one .p-card .tx > b{ font-size:19px; }
     .p-part > .hd h2{ font-size:25px; } .p-part > .hd h2 small{ display:block; margin:0; }
     .p-sec{ margin-top:60px; }
   }

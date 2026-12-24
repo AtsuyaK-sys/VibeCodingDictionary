@@ -4,7 +4,7 @@
    dict.css（今のデザイン）の代わりに読み込む。ふだんの画面では使わない。新しい部品はここに足さない。
    ========================================================= */
 /* 今のデザインで足した部品は、ここでは出さない・箱を作らない */
-.hero-art, .cv, .stage .replay svg, .rp-1{ display:none; }
+.hero-art, .vd-cv, .stage .replay svg, .rp-1{ display:none; }
 .dp-in, .ib-a, .ib-b, .guide > .wrap > .howto-d{ display:contents; }
 .guide > .wrap > .howto-d{ display:block; }
 :root{
