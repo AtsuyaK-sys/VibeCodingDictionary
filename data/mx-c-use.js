@@ -1591,6 +1591,215 @@ IT.save = US.item({
 【動きを減らす設定】色と数をすぐ替え、飛ぶしおりは出さない。`,
 });
 
+IT.skel = US.item({
+  cls:'uc-skel', name:'読み込み中の骨組み（スケルトン）', en:'Skeleton screen', tags:['読み込み中', '失敗', '一覧'],
+  desc:'高速バスの空席を調べる画面です。<b>待っている間は、便の行と同じ大きさの灰色の帯を4行並べ、2秒に1回、そろってゆっくり明るくします。</b>帯は、本物の行の字を色に替えただけなので、読み込みが終わっても1pxもずれません。遅い時は、待つか、やめるかを選べるようにし、読み込めない時も同じ高さの中で知らせます。',
+  html:`
+    <div class="app">
+      <header>
+        <h3>東京から長野</h3>
+        <p>3月　大人1人</p>
+        <fieldset>
+          <legend>乗る日</legend>
+          <label><input type="radio" name="uc-skel-day" value="12"><span><b>12</b>金</span></label>
+          <label><input type="radio" name="uc-skel-day" value="13" checked><span><b>13</b>土</span></label>
+          <label><input type="radio" name="uc-skel-day" value="14"><span><b>14</b>日</span></label>
+          <label><input type="radio" name="uc-skel-day" value="15"><span><b>15</b>月</span></label>
+        </fieldset>
+      </header>
+      <div class="say"><p role="status"></p><button type="button" hidden>やめる</button></div>
+      <ul class="runs"></ul>
+      <div class="end" hidden><h4></h4><p></p><button type="button"></button></div>
+    </div>`,
+  css:`
+    .uc-skel{
+      --main:#1b2a5c;        /* 会社の色 */
+      --act:#1b2a5c; --bone:#c8cfde;   /* 押す所／骨組みの帯 */
+      --ink:#161b2b; --soft:#586077; --line:#ccd1dd; --focus:#0b63ce;
+      --row:68px;            /* 1行の高さ */
+      --breath:2s;           /* 骨組みの、1回の息 */
+      --late:200ms;          /* これより早く届いた時は、骨組みを出さない */
+      color:var(--ink); background:#fff;
+    }
+    .uc-skel header{ display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:0 20px; padding:16px 32px; background:var(--main); color:#fff; }
+    .uc-skel h3{ margin:0; font-size:26px; font-weight:700; line-height:1.4; }
+    .uc-skel header p{ margin:6px 0 0; font-size:15px; }
+    .uc-skel fieldset{ display:flex; gap:4px; min-width:0; margin:0; padding:0; border:0; }
+    .uc-skel legend{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .uc-skel label{ position:relative; cursor:pointer; }
+    .uc-skel input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+    .uc-skel label span{ display:flex; align-items:baseline; justify-content:center; gap:4px; min-width:68px; height:44px; border:1px solid #7c87ac; border-radius:3px; font-size:14px; line-height:42px; }
+    .uc-skel label b{ font-size:19px; font-variant-numeric:tabular-nums; }
+    .uc-skel :checked + span{ border-color:#fff; background:#fff; color:var(--main); font-weight:700; }
+    .uc-skel :focus-visible + span{ outline:3px solid #ffd76b; outline-offset:2px; }
+
+    .uc-skel .say{ display:flex; align-items:center; gap:16px; min-height:52px; padding:0 32px; font-size:15px; }
+    .uc-skel .say p{ margin:0; line-height:1.5; word-break:auto-phrase; }
+    .uc-skel .say button{ min-width:44px; min-height:44px; padding:0; border:0; background:none; color:var(--act); font-weight:700; text-decoration:underline; text-underline-offset:4px; white-space:nowrap; cursor:pointer; }
+    .uc-skel button:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+
+    /* 場所は、いつも4行分とっておく */
+    .uc-skel .runs{ min-height:calc(var(--row) * 4 + 1px); margin:0 32px 28px; padding:0; border-top:1px solid var(--line); list-style:none; }
+    .uc-skel .runs li{ display:grid; grid-template-columns:80px 1.1fr 1fr 80px 84px 128px; align-items:center; gap:0 16px; height:var(--row); border-bottom:1px solid var(--line); font-size:15px; font-variant-numeric:tabular-nums; }
+    .uc-skel .from{ justify-self:start; font-size:24px; font-weight:700; line-height:1.3; }
+    .uc-skel .runs span, .uc-skel .runs b{ justify-self:start; }
+    .uc-skel .to, .uc-skel .bus{ color:var(--soft); font-size:14px; }
+    .uc-skel .runs .yen{ justify-self:end; font-size:18px; }
+    .uc-skel .few{ font-weight:700; }
+    .uc-skel .runs button{ justify-self:end; width:104px; min-height:44px; padding:0; border:2px solid var(--act); border-radius:3px; background:#fff; color:var(--act); font-size:15px; font-weight:700; cursor:pointer; }
+    .uc-skel .runs button[aria-pressed=true]{ background:var(--act); color:#fff; }
+    .uc-skel .runs button:disabled{ border-color:var(--line); color:var(--soft); cursor:default; }
+
+    /* 骨組み。行のHTMLは同じまま、字を透明にして、帯の色だけを見せる。行の高さは変えず、上下を切って細く見せる */
+    .uc-skel .wait{ animation:uc-skel-in 160ms var(--late) both; }
+    .uc-skel .wait li{ animation:uc-skel-breath var(--breath) ease-in-out infinite; }   /* 4行とも同じ時に始めて、そろえる */
+    .uc-skel .wait :is(b, span){ background:var(--bone); clip-path:inset(calc(50% - .58em) 0 round 3px); color:transparent; user-select:none; }
+    .uc-skel .wait button:disabled{ border-color:transparent; background:var(--bone); color:transparent; }
+    @keyframes uc-skel-in{ from{ opacity:0; } }
+    @keyframes uc-skel-breath{ 50%{ opacity:.5; } }
+
+    .uc-skel .end{ min-height:calc(var(--row) * 4 + 1px); margin:0 32px 28px; padding-top:40px; border-top:1px solid var(--line); }
+    .uc-skel h4{ margin:0; font-size:22px; line-height:1.5; word-break:auto-phrase; }
+    .uc-skel .end p{ margin:4px 0 20px; font-size:15px; word-break:auto-phrase; }
+    .uc-skel .end button{ min-height:48px; padding:0 24px; border:0; border-radius:3px; background:var(--act); color:#fff; font-size:16px; font-weight:700; cursor:pointer; }
+    .uc-skel [hidden]{ display:none; }
+
+    @container (max-width:760px){
+      .uc-skel{ --row:104px; }
+      .uc-skel .app{ --row:104px; }
+      .uc-skel header{ grid-template-columns:1fr auto; gap:8px 12px; padding:12px 16px; }
+      .uc-skel h3{ font-size:21px; }
+      .uc-skel header p{ margin-top:4px; font-size:14px; }
+      .uc-skel fieldset{ grid-column:1 / -1; }
+      .uc-skel label{ flex:1; }
+      .uc-skel label span{ min-width:0; }
+      .uc-skel .say{ padding:0 16px; }
+      .uc-skel .runs, .uc-skel .end{ margin:0 16px 20px; }
+      /* 1段目：出る時刻・残り・値段。2段目と3段目：着く時刻と会社、右に押す所 */
+      .uc-skel .runs li{ grid-template-columns:auto 1fr 104px; grid-template-rows:32px 24px 24px; align-content:center; gap:0 12px; }
+      .uc-skel .from{ grid-area:1 / 1; }
+      .uc-skel .left{ grid-area:1 / 2; }
+      .uc-skel .yen{ grid-area:1 / 3; }
+      .uc-skel .to{ grid-area:2 / 1 / 3 / 3; }
+      .uc-skel .bus{ grid-area:3 / 1 / 4 / 3; }
+      .uc-skel .runs button{ grid-area:2 / 3 / 4 / 4; }
+    }
+    @media (prefers-reduced-motion:reduce){
+      .uc-skel .wait li{ animation:none; }
+    }`,
+  js:(root) => {
+    const runs = root.querySelector('.runs'), end = root.querySelector('.end'), say = root.querySelector('.say p'), stop = root.querySelector('.say button');
+    const days = [...root.querySelectorAll('input')], calm = matchMedia('(prefers-reduced-motion:reduce)');
+    // 出る時刻、着く時刻、会社と座席、残り、値段
+    const BUS = {
+      12:[
+        ['7:10', '10:52着　3時間42分', '北信バス　3列', 14, 4200],
+        ['9:30', '13:15着　3時間45分', 'みすず観光　4列', 22, 3300],
+        ['14:00', '17:40着　3時間40分', '北信バス　3列', 9, 4200],
+        ['18:20', '22:05着　3時間45分', 'みすず観光　4列', 17, 3300],
+      ],
+      13:[
+        ['7:10', '10:52着　3時間42分', '北信バス　3列', 3, 4800],
+        ['8:40', '12:30着　3時間50分', 'みすず観光　4列', 11, 3900],
+        ['13:05', '16:50着　3時間45分', '北信バス　3列', 0, 4800],
+        ['17:30', '21:20着　3時間50分', 'みすず観光　4列', 8, 3900],
+      ],
+      14:[
+        ['8:40', '12:30着　3時間50分', 'みすず観光　4列', 2, 3900],
+        ['13:05', '16:50着　3時間45分', '北信バス　3列', 6, 4800],
+        ['17:30', '21:20着　3時間50分', 'みすず観光　4列', 19, 3900],
+      ],
+      15:[],
+    };
+    const NAME = { 12:'12日（金）', 13:'13日（土）', 14:'14日（日）', 15:'15日（月）' };
+    let turn = 0, day = '13', arrive = 0, slow = 0;
+
+    // 1行のHTML。骨組みにも、本物にも、同じ物を使う
+    const row = ([from, to, bus, left, yen], bone) => `<li><b class="from">${from}</b><span class="to">${to}</span><span class="bus">${bus}</span>` +
+      `<span class="left${left < 5 ? ' few' : ''}">${left ? `残り${left}席` : '満席'}</span><b class="yen">${yen.toLocaleString()}円</b>` +
+      `<button type="button" aria-pressed="false" aria-label="${from}発を選ぶ"${bone || !left ? ' disabled' : ''}>選ぶ</button></li>`;
+
+    // ここを、本物の通信に替える。試す時は data-wait で待つ長さ、data-fail で次の1回の失敗を決める
+    const ask = (d) => new Promise((ok, ng) => {
+      arrive = setTimeout(() => {
+        if (root.dataset.fail){ delete root.dataset.fail; ng(new Error('fail')); } else ok(BUS[d]);
+      }, +root.dataset.wait || 1500);
+    });
+
+    async function load(d){
+      const me = ++turn;
+      day = d;
+      clearTimeout(arrive); clearTimeout(slow);
+      runs.innerHTML = row(['00:00', '00:00着　3時間00分', '〇〇バス　3列', 10, 4000], true).repeat(4);
+      runs.className = 'runs wait'; runs.setAttribute('aria-busy', 'true'); runs.inert = true;
+      runs.hidden = false; end.hidden = true; stop.hidden = true;
+      say.textContent = `${NAME[d]}の空席を調べています`;
+      slow = setTimeout(() => {
+        say.textContent = '時間がかかっています。待つか、別の日も選べます';
+        stop.hidden = false;
+      }, +root.dataset.slow || 4000);
+      let list;
+      try{ list = await ask(d); }
+      catch(e){
+        if (me === turn) finish('空席を読み込めませんでした', '通信を確かめて、もう一度調べてください。日と人数は、そのままです。', 'もう一度調べる', d, `${NAME[d]}の空席は、まだ分かりません`);
+        return;
+      }
+      if (me !== turn) return;                               // 待っている間に別の日を選んだら、前の答えは捨てる
+      if (!list.length) return finish(`${NAME[d]}の便は、売り切れました`, '前の日の14日（日）には、空席が3便あります。', '14日（日）を見る', '14', `${NAME[d]}は0便です`);
+      settle();
+      say.textContent = `${NAME[d]}は${list.length}便。空席は${list.filter((x) => x[3]).length}便です`;
+      runs.innerHTML = list.map((x) => row(x)).join('');
+      if (!calm.matches) [...runs.children].forEach((li, i) => li.animate({ opacity:[.2, 1] }, { duration:220, delay:i * 50, fill:'backwards' }));
+    }
+    function settle(){
+      clearTimeout(slow); clearTimeout(arrive);
+      runs.className = 'runs'; runs.removeAttribute('aria-busy'); runs.inert = false;
+      stop.hidden = true;
+    }
+    function finish(head, words, act, to, short){
+      const focused = root.contains(document.activeElement) && document.activeElement === stop;
+      settle();
+      runs.hidden = true; end.hidden = false; say.textContent = short;
+      end.querySelector('h4').textContent = head;
+      end.querySelector('p').textContent = words;
+      const b = end.querySelector('button');
+      b.textContent = act;
+      b.onclick = () => { const r = days.find((x) => x.value === to); r.checked = true; r.focus({ preventScroll:true }); load(to); };
+      if (focused) b.focus({ preventScroll:true });
+    }
+
+    days.forEach((r) => r.addEventListener('change', () => load(r.value)));
+    stop.addEventListener('click', () => { turn++; finish('調べるのをやめました', '日を選び直すか、もう一度調べてください。', 'もう一度調べる', day, `${NAME[day]}の空席は、まだ分かりません`); });
+    runs.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      const on = b.getAttribute('aria-pressed') !== 'true', li = b.closest('li');
+      runs.querySelectorAll('button:not(:disabled)').forEach((x) => { x.setAttribute('aria-pressed', 'false'); x.textContent = '選ぶ'; });
+      b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '選んだ便' : '選ぶ';
+      say.textContent = on ? `${NAME[day]} ${li.querySelector('.from').textContent}発を選びました。${li.querySelector('.yen').textContent}` : '選ぶのをやめました';
+    });
+    load(day);
+    return () => { turn++; clearTimeout(arrive); clearTimeout(slow); };
+  },
+  states:[
+    { t:'読み込み中', note:'日を替えると、また調べ直します。早く押しても、最後に選んだ日だけが出ます。', do:async (u) => { u.root.dataset.wait = 600000; u.root.dataset.slow = 600000; u.click('[value="13"]'); u.set('[value="13"]', '13'); await u.wait(500); } },
+    { t:'できた', note:'骨組みと同じ場所に、上の行から0.05秒ずつおくれて出ます。', do:async (u) => { u.root.dataset.wait = 1200; u.set('[value="13"]', '13'); await u.wait(1500); } },
+    { t:'遅い時', note:'見本では4秒で出します。本物では、いつもの速さの2〜3倍を目安に決めます。', do:async (u) => { u.root.dataset.wait = 600000; u.root.dataset.slow = 900; u.set('[value="13"]', '13'); await u.wait(1100); } },
+    { t:'読み込めない', do:async (u) => { u.root.dataset.fail = 1; u.root.dataset.wait = 700; u.set('[value="13"]', '13'); await u.wait(1000); } },
+    { t:'便が無い', note:'行き止まりにせず、いちばん近い日へ進めるようにします。', do:async (u) => { u.root.dataset.wait = 500; u.click('[value="15"]'); await u.wait(900); } },
+  ],
+  from:[['motion-creatures/small', 'ばらばらの光がそろうホタル', '2秒に1回、みんなで同時に明るくなると、1つの物に見える']],
+  recipe:[['骨組みの息', '2秒で1回。濃さは100%から50%まで'], ['そろえ方', '4行とも同じ時に始める。右へ流れる光は使わない'], ['骨組みを出すまで', '200ミリ秒。それより早く届いた時は、出さない'], ['本物が出る', '220ミリ秒。上の行から50ミリ秒ずつおくれる'], ['遅い時の知らせ', '見本では4秒'], ['高さ', '1行68px（せまい画面は104px）で、いつも4行分'], ['色', '会社の色 #1b2a5c／帯 #c8cfde']],
+  reduce:'骨組みは、明るさを変えずに止めて見せます。本物の行も、すぐに出します。',
+  prompt:`高速バスの空席を調べる画面に、読み込み中の骨組み（スケルトン）を付けてください。HTML・CSS・JavaScriptだけで作ります。上に「東京から長野」と、乗る日を4つのラジオボタンで。下に便の一覧（出る時刻・着く時刻・会社と座席・残りの席・値段・選ぶボタン）。
+【骨組み】本物の行と同じHTMLを4行使い、文字を透明にして、灰色の帯の背景だけを見せる。別の形を作らないので、読み込みが終わっても高さがずれない。4行そろえて、2秒に1回、濃さを100%から50%まで変える。右へ流れる光は使わない。200ミリ秒より早く届いた時は、骨組みを出さない。
+【できた時】同じ場所に、上の行から50ミリ秒ずつおくらせて220ミリ秒で出す。
+【遅い時】4秒たったら「時間がかかっています。待つか、別の日も選べます」と出し、「やめる」を付ける。
+【読み込めない・0便】同じ高さの中に、起きたことと、次にすることをボタンで出す。0便の時は、空きのある近い日をすすめる。
+【使いやすさ】待っている間は aria-busy と inert を付け、結果は role="status" で「4便。空席は3便です」と読み上げる。待っている間に別の日を選んだら、前の答えは捨てる。
+【動きを減らす設定】明るさを変えずに止める。`,
+});
+
 TABS.push(US.tab({
   intro:'どのサイトやアプリにもある部品に、生き物の動きを1つずつ移しました。上のボタンで<b>途中・失敗・空などの状態</b>を見比べ、コードはそのまま1つのファイルとして使えます。',
   sections:[
