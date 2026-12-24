@@ -24,7 +24,7 @@ const css = (t) => `:root {\n${Object.entries(t.sc).map(([k, v]) => `  --brand-$
 const card = (m, nm) => `<div class="tg-card" style="background:${m.bg};color:${m.text};border-color:${m.border}"><small style="color:${m.muted}">${nm}</small><div class="tg-in" style="background:${m.surface};border-color:${m.border}"><b>お知らせ</b><span style="color:${m.muted}">新しいプランを始めました。</span><span class="tg-tag" style="background:${m['primary-soft']};color:${m.text}">NEW</span><button style="background:${m.primary};color:${m['on-primary']}">申し込む</button></div></div>`;
 function gen(el){ const inp = $(el, 'input[type=color]'), hx = $(el, '.hx');
   const up = (v) => { const t = build(v);
-    $(el, '.tg-scale').innerHTML = Object.entries(t.sc).map(([k, c]) => `<span style="background:${c};color:${lum(c) > .35 ? '#111' : '#fff'}" title="${c}">${k}</span>`).join('');
+    $(el, '.tg-scale').innerHTML = Object.entries(t.sc).map(([k, c]) => `<span style="background:${c};color:${ratio(c, '#ffffff') >= 4.5 ? '#ffffff' : '#000000'}" title="${c}">${k}</span>`).join('');
     $(el, '.tg-prev').innerHTML = card(t.light, 'ライト') + card(t.dark, 'ダーク');
     const chk = [['ライト：文字と背景', ratio(t.light.text, t.light.bg), 4.5], ['ライト：ボタンの文字', ratio(t.light['on-primary'], t.light.primary), 4.5], ['ダーク：文字と背景', ratio(t.dark.text, t.dark.bg), 4.5], ['ダーク：ボタンの文字', ratio(t.dark['on-primary'], t.dark.primary), 4.5]];
     $(el, '.tg-chk').innerHTML = chk.map(([n, r, need]) => `<span class="${r >= need ? 'ok' : 'ng'}">${r >= need ? '✓' : '✕'} ${n} ${r.toFixed(1)}:1</span>`).join('');
@@ -37,7 +37,7 @@ function gen(el){ const inp = $(el, 'input[type=color]'), hx = $(el, '.hx');
 
 const tk = TABS.find(t => t.id === 'tokens');
 if (tk) tk.sections.unshift({ title:'1色からトークンを作る', items:[
-  { name:'デザイントークン・ジェネレーター', en:'Token generator', h:520, wide:true, tags:['体験','最重要'],
+  { name:'デザイントークン・ジェネレーター', en:'Token generator', h:540, wide:true, tags:['体験','最重要'],
     demo:'<div class="tg"><div class="tg-row"><span>ブランドの色</span><input type="color" value="#0f8b8d" aria-label="ブランドの色"><input class="hx" value="#0f8b8d" aria-label="色の16進数"><span class="tg-pre"><button type="button" data-c="#0f8b8d" style="background:#0f8b8d"></button><button type="button" data-c="#e2562b" style="background:#e2562b"></button><button type="button" data-c="#6d4cff" style="background:#6d4cff"></button><button type="button" data-c="#d97706" style="background:#d97706"></button><button type="button" data-c="#be185d" style="background:#be185d"></button></span></div><div class="tg-scale"></div><div class="tg-two"><div class="tg-prev"></div><div class="tg-right"><pre class="tg-code"></pre><button type="button" class="cp tg-btn">CSS をコピー</button></div></div><div class="tg-chk"></div></div>',
     init:(el) => gen(el),
     desc:'ブランドの色を1つ決めると、<b>明るさの段階（50〜900のスケール）</b>と、<b>役割の名前の付いた色（背景・文字・ボタンなど）</b>をライトとダークの両方で作ります。画面のコードでは <code>--color-primary</code> のような<b>役割の名前</b>だけを使うのがコツ。ブランドの色を変えても、全体がそろって変わります。ボタンの色は、黄色や水色のように明るく見える色ほど濃い段階が必要なので、<b>文字とのコントラストが 4.5:1 以上になる段階</b>を自動で選んでいます。',

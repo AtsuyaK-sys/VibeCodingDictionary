@@ -4,19 +4,21 @@ const $ = (el, s) => el.querySelector(s), $$ = (el, s) => [...el.querySelectorAl
 function hsl2hex(h, s, l){ s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l); const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))); return '#' + [f(0), f(8), f(4)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join(''); }
 function lum(hex){ const c = hex.replace('#', '').match(/../g).map(x => parseInt(x, 16) / 255).map(v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4)); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
 const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
-const sw = (cols, tall) => `<div class="sw ${tall ? 'tall' : ''}">${cols.map(c => `<div style="background:${c}" data-c="${c}" title="クリックでコピー">${c}</div>`).join('')}</div>`;
+// 色の上に置く文字：4.5:1 以上になる方を選ぶ
+const on = (c) => ratio(c, '#ffffff') >= 4.5 ? '#ffffff' : ratio(c, '#1f2328') >= 4.5 ? '#1f2328' : '#000000';
+const sw = (cols, v) => `<div class="sw ${v ? 'v' : ''}">${cols.map(c => `<div style="background:${c};color:${on(c)}" data-c="${c}" title="クリックでコピー">${c}</div>`).join('')}</div>`;
 const bindCopy = (el) => $$(el, '[data-c]').forEach(d => d.onclick = () => VD.copyText(d.dataset.c));
 const H = (h) => hsl2hex(((h % 360) + 360) % 360, 70, 55);
-const harmony = (offsets, base = 200) => ({ demo:`<div class="c-split"><div class="wheel">${offsets.map(o => { const a = (base + o - 90) * Math.PI / 180; return `<i style="background:${H(base + o)};transform:translate(${Math.cos(a) * 46}px, ${Math.sin(a) * 46}px)"></i>`; }).join('')}</div>${sw(offsets.map(o => H(base + o)))}</div>`, init: bindCopy });
+const harmony = (offsets, base = 200) => ({ h:168, replay:false, demo:`<div class="c-split"><div class="wheel">${offsets.map(o => { const a = (base + o - 90) * Math.PI / 180; return `<i style="background:${H(base + o)};transform:translate(${Math.cos(a) * 47}px, ${Math.sin(a) * 47}px)"></i>`; }).join('')}</div>${sw(offsets.map(o => H(base + o)), true)}</div>`, init: bindCopy });
 
 TABS.push({
   id:'theory', label:'配色の基本', icon:'◐',
   intro:'色は<b>色相（H：何色か）・彩度（S：鮮やかさ）・明度（L：明るさ）</b>の3つで考えると扱いやすくなります。配色の型を知っていると「ブランドカラーに合う色を足して」とAIに具体的に頼めます。色見本はクリックでHEXをコピーできます。',
   sections:[
     { title:'色の3要素を触ってみる', items:[
-      { name:'HSL（色相・彩度・明度）', en:'Hue / Saturation / Lightness', h:190, wide:true, stage:'free',
-        demo:'<div style="position:absolute;inset:0;display:grid;place-items:center"><div class="hsl"><div class="chip"></div><div style="display:flex;flex-direction:column;gap:6px"><label>H<input type="range" min="0" max="360" value="168" data-k="h"><span></span></label><label>S<input type="range" min="0" max="100" value="80" data-k="s"><span></span></label><label>L<input type="range" min="0" max="100" value="38" data-k="l"><span></span></label></div><div class="hex"></div></div></div>',
-        init:(el) => { const ins = $$(el, 'input'), chip = $(el, '.chip'), hex = $(el, '.hex'); const up = () => { const [h, s, l] = ins.map(i => +i.value); ins.forEach(i => i.nextElementSibling.textContent = i.value); const x = hsl2hex(h, s, l); chip.style.background = x; hex.textContent = `hsl(${h} ${s}% ${l}%)  =  ${x}`; }; ins.forEach(i => i.oninput = up); up(); hex.style.cursor = 'pointer'; hex.onclick = () => VD.copyText(hex.textContent.split('=  ')[1]); },
+      { name:'HSL（色相・彩度・明度）', en:'Hue / Saturation / Lightness', h:200, wide:true, stage:'free',
+        demo:'<div class="hsl"><div class="chip"></div><div class="hsl-c"><label>H<input type="range" min="0" max="360" value="168" data-k="h"><span></span></label><label>S<input type="range" min="0" max="100" value="80" data-k="s"><span></span></label><label>L<input type="range" min="0" max="100" value="38" data-k="l"><span></span></label><div class="hex"></div></div></div>',
+        init:(el) => { const ins = $$(el, 'input'), chip = $(el, '.chip'), hex = $(el, '.hex'); const up = () => { const [h, s, l] = ins.map(i => +i.value); ins.forEach(i => i.nextElementSibling.textContent = i.value); const x = hsl2hex(h, s, l); chip.style.background = x; [`hsl(0 85% 50%), hsl(60 85% 50%), hsl(120 85% 40%), hsl(180 85% 42%), hsl(240 85% 60%), hsl(300 85% 50%), hsl(360 85% 50%)`, `hsl(${h} 0% ${l}%), hsl(${h} 100% ${l}%)`, `#000, hsl(${h} ${s}% 50%), #fff`].forEach((g, i) => ins[i].style.setProperty('--tr', `linear-gradient(90deg, ${g})`)); hex.textContent = `hsl(${h} ${s}% ${l}%)  =  ${x}`; }; ins.forEach(i => i.oninput = up); up(); hex.style.cursor = 'pointer'; hex.onclick = () => VD.copyText(hex.textContent.split('=  ')[1]); },
         desc:'<b>H</b>＝色の種類（0赤→120緑→240青→360赤）、<b>S</b>＝鮮やかさ（0で灰色）、<b>L</b>＝明るさ（0黒〜100白）。CSSでは <code>hsl(168 80% 38%)</code> と書ける。<b>色相を固定して明度だけ変えると、同じ系統の色の段階（50〜900）が作れる</b>。', prompt:'ブランドカラー hsl(168 80% 38%) を基準に、明度だけを変えた10段階（50〜900）のカラースケールをCSS変数で作って。' },
     ]},
     { title:'配色の型（カラーハーモニー）', note:'色相環（色の輪）の上での位置関係で、相性の良い組み合わせが決まります。', items:[
@@ -25,18 +27,18 @@ TABS.push({
       Object.assign({ name:'トライアド', en:'Triadic', tags:['にぎやか','バランス'], desc:'色相環を<b>3等分</b>した3色。カラフルでもバランスが取れる。子ども向け・ポップなデザインに。1色を主役、他を控えめに。', prompt:'トライアド配色（色相120度ずつ）で、1色をメイン、残り2色をアクセントにしたポップなデザインにして。' }, harmony([0, 120, 240])),
       Object.assign({ name:'スプリット・コンプリメンタリー', en:'Split Complementary', tags:['補色より穏やか'], desc:'基本色と、その補色の<b>両隣</b>の2色。補色の対比を保ちつつ、きつくなりすぎない。', prompt:'スプリット・コンプリメンタリー配色で、メインカラーと2つのアクセントカラーを決めて。' }, harmony([0, 150, 210])),
       Object.assign({ name:'テトラード（4色）', en:'Tetradic / Square', tags:['上級'], desc:'色相環上の<b>四角形</b>の4色。色数が多く華やかだが、まとめるのが難しい。1色を主役に、他は面積を小さく。' }, harmony([0, 90, 180, 270])),
-      { name:'モノクロマティック（単色）', en:'Monochromatic', tags:['統一感','上品'], h:150, demo: sw([hsl2hex(168,70,90), hsl2hex(168,70,75), hsl2hex(168,70,55), hsl2hex(168,70,38), hsl2hex(168,70,22)]), init: bindCopy,
+      { name:'モノクロマティック（単色）', en:'Monochromatic', tags:['統一感','上品'], h:168, replay:false, demo: sw([hsl2hex(168,70,90), hsl2hex(168,70,75), hsl2hex(168,70,55), hsl2hex(168,70,38), hsl2hex(168,70,22)]), init: bindCopy,
         desc:'<b>1つの色相</b>で明度・彩度だけを変える。失敗しにくく上品。迷ったらこれ＋グレーで始めるとよい。', prompt:'ブランドカラー1色の明度違いだけで配色して、背景は薄い色、文字は濃い色、ボタンは中間の色にして。' },
     ]},
     { title:'配色の実践ルール', items:[
-      { name:'60:30:10の法則', en:'60-30-10 Rule', h:140, demo:'<div class="rule603010"><div style="flex:60;background:#f1ede4;color:#555">60% ベース</div><div style="flex:30;background:#264653">30% メイン</div><div style="flex:10;background:#e76f51">10%</div></div>', tags:['面積比'],
+      { name:'60:30:10の法則', en:'60-30-10 Rule', h:180, replay:false, demo:'<div class="rule603010"><div style="flex:60;background:#f1ede4;color:#1f2328">60% ベース</div><div style="flex:30;background:#264653;color:#fff">30% メイン</div><div style="flex:10;background:#e76f51;color:#1f2328">10%</div></div>', tags:['面積比'],
         desc:'<b>ベースカラー60%（背景）、メインカラー30%（見出し・面）、アクセント10%（ボタン・強調）</b>の面積比にすると、まとまりつつメリハリが出る。', prompt:'配色を60:30:10の法則で組んで。ベース=オフホワイト、メイン=濃い青緑、アクセント=オレンジ（ボタンと重要な数字だけ）。' },
       { name:'コントラスト比（読みやすさ）', en:'WCAG Contrast Ratio', h:210, stage:'free', wide:true,
-        demo:'<div style="position:absolute;inset:0;display:grid;place-items:center"><div class="cc"><div class="pv">この文字は読みやすいですか？<small>小さな文字は特にコントラストが必要です（14px）</small></div><div class="ctrl"><label>文字 <input type="color" value="#7c8a99" data-k="fg"></label><label>背景 <input type="color" value="#ffffff" data-k="bg"></label><span class="ratio"></span><span class="res"></span></div></div></div>',
+        demo:'<div class="cc"><div class="pv">この文字は読みやすいですか？<small>小さな文字は特にコントラストが必要です（14px）</small></div><div class="ctrl"><label>文字 <input type="color" value="#7c8a99" data-k="fg"></label><label>背景 <input type="color" value="#ffffff" data-k="bg"></label><span class="ratio"></span><span class="res"></span></div></div>',
         init:(el) => { const fg = $(el, '[data-k=fg]'), bg = $(el, '[data-k=bg]'), pv = $(el, '.pv'), r = $(el, '.ratio'), res = $(el, '.res'); const up = () => { pv.style.color = fg.value; pv.style.background = bg.value; const x = ratio(fg.value, bg.value); r.textContent = x.toFixed(2) + ' : 1'; const p = (ok, t) => `<span class="pass ${ok ? 'y' : 'n'}">${t} ${ok ? '合格' : '不合格'}</span>`; res.innerHTML = p(x >= 4.5, 'AA') + p(x >= 7, 'AAA') + p(x >= 3, '大きな文字AA'); }; fg.oninput = bg.oninput = up; up(); },
         tags:['アクセシビリティ','超重要'],
         desc:'文字と背景の明るさの差。<b>本文は4.5:1以上（WCAG AA）</b>、大きな文字（18px以上の太字等）は3:1以上が基準。薄いグレーの文字はおしゃれに見えても読めない人が多い。見本の色を変えて確かめられる。', prompt:'サイト全体の文字色と背景色の組み合わせが、WCAG AAのコントラスト比（本文4.5:1以上）を満たしているかチェックして、満たしていない箇所を修正して。' },
-      { name:'トーン（色の調子）', en:'Tone: Vivid / Pastel / Dull / Dark', h:160, demo:'<div class="tones">' + [['ビビッド', 90, 50], ['パステル', 70, 85], ['ダル（くすみ）', 25, 55], ['ダーク', 60, 25]].map(t => `<div>${[0, 45, 160, 220, 280].map(h => `<span style="background:${hsl2hex(h, t[1], t[2])}"></span>`).join('')}${t[0]}</div>`).join('') + '</div>', tags:['雰囲気'],
+      { name:'トーン（色の調子）', en:'Tone: Vivid / Pastel / Dull / Dark', h:180, replay:false, demo:'<div class="tones">' + [['ビビッド', 90, 50], ['パステル', 70, 85], ['ダル（くすみ）', 25, 55], ['ダーク', 60, 25]].map(t => `<div><b>${t[0]}</b>${[0, 45, 160, 220, 280].map(h => `<span style="background:${hsl2hex(h, t[1], t[2])}"></span>`).join('')}</div>`).join('') + '</div>', tags:['雰囲気'],
         desc:'彩度と明度の組み合わせ（トーン）を揃えると、色相が違ってもまとまる。<b>ビビッド</b>＝元気、<b>パステル</b>＝やさしい、<b>ダル（くすみ）</b>＝落ち着き・大人っぽい、<b>ダーク</b>＝重厚。', prompt:'くすみカラー（彩度を落としたダルトーン）で統一した、大人っぽく落ち着いた配色にして。' },
       { name:'色が与える印象', en:'Color Psychology', layout:'rows', h:0, tags:['ブランド'],
         desc:'<b>赤</b>＝情熱・緊急・食欲／<b>オレンジ</b>＝親しみ・元気／<b>黄</b>＝明るさ・注意／<b>緑</b>＝自然・安心・成功／<b>青</b>＝信頼・誠実・冷静（金融・IT・医療に多い）／<b>紫</b>＝高貴・神秘・創造／<b>ピンク</b>＝やさしさ・かわいさ／<b>黒</b>＝高級・力強さ／<b>白</b>＝清潔・シンプル。', prompt:'「信頼できるけど堅すぎない」家計簿アプリにしたいので、それに合う配色を理由付きで3案出して。' },
@@ -76,8 +78,8 @@ const PAL_MOCK = `<div class="pal-mock"><div class="pal-nav"><b>◆ Palette</b><
   <div style="display:flex;gap:8px"><button class="btn">無料で試す</button><button class="btn alt">詳しく見る</button></div>
   <div class="pal-cards"><div><i>NEW</i><b>カード 1</b>サーフェス色</div><div><i>人気</i><b>カード 2</b>アクセントのタグ</div><div><i>限定</i><b>カード 3</b>本文テキスト</div></div>
   <div class="pal-chips"></div></div>`;
-const palOpts = PAL.map(p => { const [bg, sf, pr, ac, tx] = p[2]; const on = lum(pr) > .45 ? '#111' : '#fff'; return { label:p[0], en:p[1], desc:p[3] + `<br><br><b>背景</b> ${bg}　<b>面</b> ${sf}<br><b>メイン</b> ${pr}　<b>アクセント</b> ${ac}<br><b>文字</b> ${tx}`, style:`--c-bg:${bg};--c-surface:${sf};--c-primary:${pr};--c-accent:${ac};--c-text:${tx};--c-on:${on}`,
-  apply:(pv) => { const box = $(pv, '.pal-chips'); box.innerHTML = p[2].map(c => `<span style="background:${c}" title="クリックでコピー">${c}</span>`).join(''); $$(box, 'span').forEach((s, i) => s.onclick = () => VD.copyText(p[2][i])); },
+const palOpts = PAL.map(p => { const [bg, sf, pr, ac, tx] = p[2]; return { label:p[0], en:p[1], desc:p[3] + `<br><br><b>背景</b> ${bg}　<b>面</b> ${sf}<br><b>メイン</b> ${pr}　<b>アクセント</b> ${ac}<br><b>文字</b> ${tx}`, style:`--c-bg:${bg};--c-surface:${sf};--c-primary:${pr};--c-accent:${ac};--c-text:${tx};--c-on:${on(pr)}`,
+  apply:(pv) => { const box = $(pv, '.pal-chips'); box.innerHTML = p[2].map(c => `<span style="background:${c};color:${on(c)}" title="クリックでコピー">${c}</span>`).join(''); $$(box, 'span').forEach((s, i) => s.onclick = () => VD.copyText(p[2][i])); },
   prompt:`配色を「${p[0]}」の雰囲気で、背景${bg}・カード${sf}・メインカラー${pr}・アクセント${ac}・文字${tx}にして。CSS変数で定義して。`,
   code:`:root {\n  --color-bg: ${bg};\n  --color-surface: ${sf};\n  --color-primary: ${pr};\n  --color-accent: ${ac};\n  --color-text: ${tx};\n}` }; });
 
@@ -104,7 +106,7 @@ TABS.push({
   id:'wairo', label:'和色（日本の伝統色）', icon:'和',
   intro:'日本の伝統色の名前とカラーコード。和風サイトの配色や、AI画像生成・デザイン指示で<b>「臙脂色」「浅葱色」のように名前で雰囲気を伝える</b>のに使えます。カードをクリックするとHEXをコピーできます（値は代表的なものの一例です）。',
   sections:[
-    { title:'赤・橙・黄・茶・緑・青・紫・無彩色', items: WA.map(w => ({ name:w[0], en:w[1] + '　' + w[2], desc:WA_D[w[0]], h:110, stage:'free', search:w[2],
+    { title:'赤・橙・黄・茶・緑・青・紫・無彩色', items: WA.map(w => ({ name:w[0], en:w[1] + '　' + w[2], desc:WA_D[w[0]], h:140, replay:false, stage:'free', search:w[2],
       demo:`<div class="wa" data-c="${w[2]}" style="cursor:pointer"><div class="c" style="background:${w[2]}"></div></div>`, init: bindCopy })) },
     { title:'和色を使った配色例', layout:'rows', items:[
       { name:'藍 × 生成り × 朱', en:'#165e83 / #fbfaf5 / #eb6101', desc:'藍染めと和紙に朱印。伝統的で引き締まった和の定番。', prompt:'藍色(#165e83)をメイン、生成り色(#fbfaf5)を背景、朱色(#eb6101)をアクセントにした和風の配色にして。' },
@@ -123,7 +125,7 @@ TABS.push({
   id:'gradient', label:'グラデーション集', icon:'▧',
   intro:'背景・ボタン・文字に使えるグラデーション。<b>同系色の2色</b>なら上品に、<b>色相が離れた多色</b>なら華やかになります。2色の間がくすむ場合は中間色を1つ足すと鮮やかさを保てます。',
   sections:[
-    { title:'コピーして使えるグラデーション', items: GR.map(g => ({ name:g[0], desc:GR_D[g[0]], h:110, stage:'free', demo:`<div class="grad" style="background:${g[1]}"></div>`, code:`background: ${g[1]};`, codeLabel:'CSS', search:g[1] })) },
+    { title:'コピーして使えるグラデーション', items: GR.map(g => ({ name:g[0], desc:GR_D[g[0]], h:140, replay:false, stage:'free', demo:`<div class="grad" style="background:${g[1]}"></div>`, code:`background: ${g[1]};`, codeLabel:'CSS', search:g[1] })) },
     { title:'グラデーションのコツ', layout:'rows', items:[
       { name:'角度と方向', en:'135deg / to right', desc:'<code>135deg</code>（左上→右下）が最も自然に見えやすい。<code>to right</code> は左→右。', prompt:'ボタンの背景を135度の2色グラデーションにして、ホバーで角度が少し回転するようにして。' },
       { name:'くすみを防ぐ', en:'Avoid gray dead zone', desc:'補色同士（青→黄など）をそのままつなぐと中間が灰色っぽくなる。<b>中間色を足す</b>か、<code>in oklch</code> で補間すると鮮やかなまま。', code:'background: linear-gradient(in oklch 90deg, blue, yellow);' },
@@ -189,14 +191,14 @@ function loadFonts(){
 const DEF_JP = '吾輩は猫である。名前はまだ無い。', DEF_EN = 'The quick brown fox jumps over the lazy dog. 0123';
 function fontItem(f, jp){
   const fam = `'${f[0]}'`;
-  return { name:f[0], en:f[1], h:130, stage:'free', search:f[1] + ' ' + f[2], tags:[f[1]],
-    demo:`<div class="ff"><div class="big ffs ${jp ? 'jp' : 'en'}" style="font-family:${fam}, sans-serif">${jp ? DEF_JP : DEF_EN}</div>${jp ? `<div class="sm" style="font-family:${fam}, sans-serif">あいうえお アイウエオ 漢字 ABC abc 123</div>` : ''}</div>`,
+  return { name:f[0], en:f[1], h:160, replay:false, stage:'free', search:f[1] + ' ' + f[2], tags:[f[1]],
+    demo:`<div class="ff"><div class="big ffs ${jp ? 'jp' : 'en'}" style="font-family:${fam}, sans-serif${f[0] === 'Press Start 2P' ? ';font-size:17px' : ''}">${jp ? DEF_JP : DEF_EN}</div>${jp ? `<div class="sm" style="font-family:${fam}, sans-serif">あいうえお アイウエオ 漢字 ABC abc 123</div>` : ''}</div>`,
     desc:f[2], prompt: f[0] === 'Inter' ? '見出しと本文のフォントを Google Fonts の「Inter」にそろえて。見出しは太さ 700、本文は 400 にして。' : `見出しのフォントをGoogle Fontsの「${f[0]}」にして。本文は読みやすさを優先して${jp ? 'Noto Sans JP' : 'Inter'}のままで。`,
     code:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${f[0].replace(/ /g, '+')}:wght@${f[3]}&display=swap">\n\nh1 { font-family: "${f[0]}", ${/^等幅/.test(f[1]) ? 'monospace' : /^スクリプト/.test(f[1]) ? 'cursive' : /明朝|^セリフ/.test(f[1]) ? 'serif' : 'sans-serif'}; }`, codeLabel:'読み込み方' };
 }
 function fontControl(el, jp){
   loadFonts();
-  el.innerHTML = `<div class="ff-ctl"><input type="text" value="${jp ? DEF_JP : DEF_EN}" aria-label="見本の文字"><label>サイズ <input type="range" min="16" max="56" value="30"></label></div>`;
+  el.innerHTML = `<div class="ff-ctl"><input type="text" value="${jp ? DEF_JP : DEF_EN}" aria-label="見本の文字"><label>サイズ <input type="range" min="16" max="56" value="${jp ? 30 : 26}"></label></div>`;
   const t = $(el, 'input[type=text]'), s = $(el, 'input[type=range]'), panel = el.closest('.panel');
   t.oninput = () => $$(panel, '.ffs').forEach(x => x.textContent = t.value || (jp ? DEF_JP : DEF_EN));
   s.oninput = () => $$(panel, '.ffs').forEach(x => x.style.fontSize = s.value + 'px');
@@ -238,17 +240,17 @@ TABS.push({
   intro:'文字の大きさ・太さ・行間・字間の調整（タイポグラフィ）。<b>読みやすさの9割は行間と文字サイズで決まる</b>と言われます。',
   sections:[
     { title:'サイズ・太さ・間隔', items:[
-      { name:'タイプスケール（文字サイズの段階）', en:'Type Scale', h:200, stage:'free', demo:'<div class="ty">' + [[46, 'H1'], [37, 'H2'], [29, 'H3'], [23, 'H4'], [19, 'Large'], [15, 'Body'], [12, 'Small']].map(s => `<div class="row"><small>${s[1]} ${s[0]}px</small><span style="font-size:${s[0] * .62}px;font-weight:${s[0] > 20 ? 800 : 400}">見出しと本文</span></div>`).join('') + '</div>', tags:['設計'],
+      { name:'タイプスケール（文字サイズの段階）', en:'Type Scale', h:310, wide:true, replay:false, stage:'free', demo:'<div class="ty scale">' + [[46, 'H1'], [37, 'H2'], [29, 'H3'], [23, 'H4'], [19, 'Large'], [15, 'Body'], [12, 'Small']].map(s => `<div class="row"><small>${s[1]} ${s[0]}px</small><span style="--fs:${s[0]}px;font-weight:${s[0] > 20 ? 800 : 400}">見出しと本文</span></div>`).join('') + '</div>', tags:['設計'],
         desc:'文字サイズを<b>一定の比率（1.25倍など）で段階的に</b>決める。バラバラなサイズを使わないことで統一感が出る。', prompt:'文字サイズを本文15pxから1.25倍ずつのタイプスケール（12/15/19/23/29/37/46px）でCSS変数として定義して、見出しと本文に割り当てて。' },
-      { name:'ウェイト（太さ）', en:'Font Weight 100–900', h:200, stage:'free', demo:'<div class="ty" style="font-family:\'Noto Sans JP\'">' + [100, 300, 400, 500, 700, 900].map(w => `<div class="row"><small>${w}</small><span style="font-weight:${w};font-size:20px">文字の太さ Weight</span></div>`).join('') + '</div>', tags:['強弱'],
+      { name:'ウェイト（太さ）', en:'Font Weight 100–900', h:226, replay:false, stage:'free', demo:'<div class="ty" style="font-family:\'Noto Sans JP\'">' + [100, 300, 400, 500, 700, 900].map(w => `<div class="row"><small>${w}</small><span style="font-weight:${w};font-size:20px">文字の太さ Weight</span></div>`).join('') + '</div>', tags:['強弱'],
         desc:'100（Thin）〜900（Black）。本文は400（Regular）、強調は700（Bold）が基本。<b>使う太さは2〜3種類</b>に絞ると締まる。フォントに無い太さは擬似的に太らされて汚くなる。', prompt:'太さは400（本文）・700（見出し・強調）・900（ヒーローの大見出し）の3種類だけを使って。' },
-      { name:'行間（行の高さ）', en:'Line Height', h:180, stage:'free', demo:'<div class="ty"><div class="ty-lh">' + [1.2, 1.7, 2.2].map(l => `<p style="line-height:${l}"><small>line-height: ${l}</small>行間が狭すぎると読みにくく、広すぎると行のつながりが分かりにくくなります。</p>`).join('') + '</div></div>', tags:['読みやすさ最重要'],
+      { name:'行間（行の高さ）', en:'Line Height', h:150, wide:true, replay:false, stage:'free', demo:'<div class="ty"><div class="ty-lh">' + [1.2, 1.7, 2.2].map(l => `<p style="line-height:${l}"><small>line-height: ${l}</small>行間が狭すぎると読みにくく、広すぎると行のつながりが分かりにくくなります。</p>`).join('') + '</div></div>', tags:['読みやすさ最重要'],
         desc:'日本語の本文は<b>1.7〜1.9</b>が読みやすい（英語は1.5前後）。見出しは1.2〜1.4と詰める。', prompt:'本文の行間を1.8、見出しの行間を1.3にして、段落の間に1.2emの余白を入れて。', code:'body { line-height: 1.8; }\nh1, h2 { line-height: 1.3; }' },
-      { name:'字間（文字の間隔）', en:'Letter Spacing / Tracking', h:170, stage:'free', demo:'<div class="ty">' + [['-0.02em', '詰める（大見出し）'], ['0', '標準'], ['0.08em', '少し広げる（本文・和文）'], ['0.3em', '広げる（ロゴ・ラベル）']].map(s => `<div class="row"><small>${s[0]}</small><span style="letter-spacing:${s[0]};font-size:16px">${s[1]} DESIGN</span></div>`).join('') + '</div>', tags:['上品さ'],
+      { name:'字間（文字の間隔）', en:'Letter Spacing / Tracking', h:230, replay:false, stage:'free', demo:'<div class="ty">' + [['-0.02em', '詰める（大見出し）'], ['0', '標準'], ['0.08em', '少し広げる（本文・和文）'], ['0.3em', '広げる（ロゴ・ラベル）']].map(s => `<div class="row"><small>${s[0]}</small><span style="letter-spacing:${s[0]};font-size:16px">${s[1]} DESIGN</span></div>`).join('') + '</div>', tags:['上品さ'],
         desc:'大きな見出しは少し詰め、小さな英字ラベルやロゴは広げると洗練される。和文の本文は <code>0.04〜0.08em</code> 程度広げると読みやすいことが多い。', code:'h1 { letter-spacing: -0.02em; }\n.label { letter-spacing: .2em; text-transform: uppercase; }' },
-      { name:'プロポーショナル字詰め（palt）', en:'font-feature-settings: "palt"', h:160, stage:'free', demo:'<div class="ty"><div class="ty-cmp" style="font-family:\'Noto Sans JP\';font-size:17px;font-weight:700"><div><small>通常（全角の幅のまま）</small>「アップデート」のお知らせ。</div><div style="font-feature-settings:\'palt\'"><small>palt（詰め組み）</small>「アップデート」のお知らせ。</div></div></div>', tags:['日本語特有','見出しに'],
+      { name:'プロポーショナル字詰め（palt）', en:'font-feature-settings: "palt"', h:230, replay:false, stage:'free', demo:'<div class="ty"><div class="ty-cmp one" style="font-family:\'Noto Sans JP\';font-size:17px;font-weight:700"><div><small>通常（全角の幅のまま）</small>「アップデート」のお知らせ。</div><div style="font-feature-settings:\'palt\'"><small>palt（詰め組み）</small>「アップデート」のお知らせ。</div></div></div>', tags:['日本語特有','見出しに'],
         desc:'日本語は1文字ずつ同じ幅で並ぶため、カタカナや括弧の周りが空いて見える。<code>palt</code> を指定すると<b>文字ごとの幅で詰めて</b>、見出しが引き締まる（本文には使わない方が読みやすい）。', prompt:'見出しにだけ font-feature-settings: "palt" を指定して、カタカナや括弧の周りの余分な空きを詰めて。', code:'h1, h2 { font-feature-settings: "palt"; letter-spacing: .02em; }' },
-      { name:'ジャンプ率', en:'Jump Ratio (heading vs body size)', h:170, stage:'free', demo:'<div class="ty"><div class="ty-cmp"><div><small>ジャンプ率 低（上品・落ち着き）</small><b style="font-size:17px">見出しテキスト</b><div style="font-size:12px">本文テキストが続きます。</div></div><div><small>ジャンプ率 高（元気・インパクト）</small><b style="font-size:30px;line-height:1.1">見出し</b><div style="font-size:11px">本文テキストが続きます。</div></div></div></div>', tags:['印象'],
+      { name:'ジャンプ率', en:'Jump Ratio (heading vs body size)', h:230, replay:false, stage:'free', demo:'<div class="ty"><div class="ty-cmp"><div><small>ジャンプ率 低（上品・落ち着き）</small><b style="font-size:17px">見出しテキスト</b><div style="font-size:13px;line-height:1.6">本文テキストが続きます。</div></div><div><small>ジャンプ率 高（元気・インパクト）</small><b style="font-size:38px;line-height:1.1">見出し</b><div style="font-size:12px;line-height:1.6">本文テキストが続きます。</div></div></div></div>', tags:['印象'],
         desc:'本文に対する見出しの大きさの比率。<b>高い＝元気・インパクト（LP・広告）</b>、<b>低い＝上品・落ち着き（高級ブランド・文学）</b>。', prompt:'ヒーローの見出しを本文の4倍くらいの大きさにして、ジャンプ率を高くしてインパクトを出して。' },
     ]},
     { title:'用語集', layout:'rows', items:[
@@ -272,11 +274,11 @@ TABS.push({
   intro:'色・余白・角丸・影などの値に名前を付けて管理するのが<b>デザイントークン</b>。最初に決めておくと、AIに作らせる画面の統一感が劇的に上がります。',
   sections:[
     { title:'スケールの見本', items:[
-      { name:'余白のスケール（8pxグリッド）', en:'Spacing Scale / 8pt Grid', h:200, stage:'free', demo:'<div class="tk">' + [4, 8, 12, 16, 24, 32, 48, 64].map(s => `<div class="r"><span style="width:44px">${s}px</span><i style="width:${s * 2.4}px"></i></div>`).join('') + '</div>', tags:['統一感'],
+      { name:'余白のスケール（8pxグリッド）', en:'Spacing Scale / 8pt Grid', h:226, replay:false, stage:'free', demo:'<div class="tk">' + [4, 8, 12, 16, 24, 32, 48, 64].map(s => `<div class="r"><span style="width:44px">${s}px</span><i style="width:${s * 2.4}px"></i></div>`).join('') + '</div>', tags:['統一感'],
         desc:'余白を<b>4や8の倍数</b>だけで決める。バラバラな値（13px、22px）を使わないことで整って見える。Tailwindの <code>p-4</code>（16px）なども4px単位。', prompt:'余白は4pxの倍数（4/8/12/16/24/32/48/64）だけを使うようにCSS変数で定義して、全体の余白をそれに揃えて。' },
-      { name:'角丸のスケール', en:'Border Radius Scale', h:160, stage:'free', demo:'<div class="tk"><div class="tk-rad">' + [0, 4, 8, 12, 16, 24, 999].map(r => `<div><span style="border-radius:${r === 999 ? 23 : r}px"></span>${r === 999 ? 'full' : r}</div>`).join('') + '</div></div>', tags:['印象'],
+      { name:'角丸のスケール', en:'Border Radius Scale', h:226, replay:false, stage:'free', demo:'<div class="tk"><div class="tk-rad">' + [0, 4, 8, 12, 16, 24, 999].map(r => `<div><span style="border-radius:${r === 999 ? 23 : r}px"></span>${r === 999 ? 'full' : r}</div>`).join('') + '</div></div>', tags:['印象'],
         desc:'角丸が<b>小さいほど堅実・ビジネス的、大きいほど親しみ・やさしさ</b>。ボタン・カード・入力欄で値を揃える。中の要素の角丸は外側より小さくする（外側 − 余白）。', prompt:'角丸を sm=6px / md=10px / lg=16px / full=999px のトークンにして、ボタンはfull、カードはlg、入力欄はmdに統一して。' },
-      { name:'ダークモードの配色', en:'Dark Mode Colors', h:170, demo:'<div class="tk-dark"><div style="background:#ffffff;color:#111;border:1px solid #e5e7eb"><b>ライト</b><div class="card" style="background:#f4f4f5">面 #f4f4f5</div><span style="color:#2563eb">リンク #2563eb</span></div><div style="background:#0f0f12;color:#ececf0"><b>ダーク</b><div class="card" style="background:#1c1c21">面 #1c1c21</div><span style="color:#60a5fa">リンク #60a5fa</span></div></div>', tags:['単純反転はNG'],
+      { name:'ダークモードの配色', en:'Dark Mode Colors', h:226, replay:false, demo:'<div class="tk-dark"><div style="background:#ffffff;color:#111"><b>ライト</b><div class="card" style="background:#f4f4f5">面 #f4f4f5</div><span style="color:#2563eb">リンク #2563eb</span></div><div style="background:#0f0f12;color:#ececf0"><b>ダーク</b><div class="card" style="background:#1c1c21">面 #1c1c21</div><span style="color:#60a5fa">リンク #60a5fa</span></div></div>', tags:['単純反転はNG'],
         desc:'ダークモードは<b>白黒を反転するだけでは不十分</b>。真っ黒（#000）より少し明るい黒、純白より少し暗い文字、鮮やかな色は明るめに調整する。影の代わりに面の明るさで階層を表す。', prompt:'ダークモードの配色を作って。背景#0f0f12、カードは少し明るい#1c1c21、文字は#ececf0、アクセントカラーはライトより明るい色味に調整して。' },
     ]},
     { title:'デザイントークンの考え方', layout:'rows', items:[
