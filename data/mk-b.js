@@ -18,17 +18,17 @@ TABS.push({ id:'measure', label:'アクセス解析', icon:'📊',
   sections:[
     C('触って理解する', [
       { name:'行動はすべて「イベント」', en:'GA4 events', h:470, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="mk-chips as"></div><div class="mk-log lg kt-grow"></div><div class="kt-row"><button type="button" class="kt-btn sm cl">記録を消す</button></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="mk-chips as"></div><div class="mk-log lg"></div><div class="kt-row"><button type="button" class="kt-btn cl">記録を消す</button></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const log = [];
-          $(el, '.as').innerHTML = ACT.map(([n], i) => `<button type="button" class="kt-btn sm" data-i="${i}">${n}</button>`).join('');
-          const draw = () => { $(el, '.lg').innerHTML = log.length ? log.map(([n, p, how, key]) => `<div class="${key ? 'key' : ''}"><code>${n}</code>${key ? ' <b>★ キーイベント</b>' : ''} <small>${esc(how)}</small><span>${esc(JSON.stringify(p))}</span></div>`).join('') : '<p>上のボタンで、来た人の行動をまねてください。</p>';
+          $(el, '.as').innerHTML = ACT.map(([n], i) => `<button type="button" class="kt-btn" data-i="${i}">${n}</button>`).join('');
+          const draw = () => { $(el, '.lg').innerHTML = log.length ? log.map(([n, p, how, key]) => `<div class="${key ? 'key' : ''}"><code>${n}</code>${key ? ' <b>キーイベント</b>' : ''} <small>${esc(how)}</small><span>${esc(JSON.stringify(p))}</span></div>`).join('') : '<p>上のボタンで、来た人の行動をまねてください。</p>';
             const k = log.filter(x => x[3]).length; verdict($(el, '.res'), k ? 'ok' : '', `イベント ${log.length} 件、うちキーイベント ${k} 件。GA4 では、ページを見たことも買ったことも、すべて「名前＋くわしい情報」のイベントとして記録されます。`); };
           $$(el, '.as button').forEach(b => b.onclick = () => { const a = ACT[+b.dataset.i]; log.unshift([a[1], a[2], a[3], a[4]]); if (log.length > 8) log.pop(); draw(); });
           $(el, '.cl').onclick = () => { log.length = 0; draw(); }; draw(); },
         desc:'GA4 は、来た人の行動をすべて<b>イベント</b>として記録します。ページの表示・スクロール・外へのリンクなどは<b>自動</b>で、登録（<code>sign_up</code>）や購入（<code>purchase</code>）は、決まった名前で<b>自分で送ります</b>。大事なイベントに印を付けると<b>キーイベント</b>になり、集計の中心になります。',
         prompt:'このサイトに GA4 を入れて、登録が終わったときに sign_up、購入が終わったときに purchase（value・currency・transaction_id 付き）のイベントを送るようにして。sign_up と purchase をキーイベントにする手順も教えて。' },
-      { name:'数字の名前', en:'Metrics vocabulary', h:470, tags:['クイズ'],
-        demo:'<div class="kt"><div class="mk-qs qz kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
+      { name:'数字の名前', en:'Metrics vocabulary', h:470, wide:true, tags:['クイズ'],
+        demo:'<div class="kt"><div class="mk-qs qz"></div><div class="kt-verdict res"></div></div>',
         init:(el) => sorter(el, WQ, WORDS),
         desc:'解析の画面には似た数字が並びます。<b>人（ユーザー）・訪問（セッション）・表示（ページビュー）</b>の3つを区別できると、「人は増えていないのに表示だけ増えた」のような変化が読めるようになります。',
         prompt:'GA4 の画面で、先月と今月の「ユーザー・セッション・表示回数・エンゲージメント率・キーイベント」を比べる手順を教えて。変わった数字があったら、原因を探す順番も。' },
@@ -50,14 +50,14 @@ TABS.push({ id:'utm', label:'流入元を知る（UTM）', icon:'🔗',
   sections:[
     C('触って理解する', [
       { name:'UTM 付きの URL をつくる', en:'UTM builder', h:520, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="mk-f"><b>行き先の URL</b><input class="kt-in mono bs" value="https://mamecho.example/lp" aria-label="行き先の URL"><b>utm_source（どこから）</b><input class="kt-in mono s" value="newsletter" aria-label="utm_source"><b>utm_medium（どんな手段）</b><input class="kt-in mono m" value="email" aria-label="utm_medium"><b>utm_campaign（何の企画）</b><input class="kt-in mono c" value="2027-newyear" aria-label="utm_campaign"><b>utm_content（どのリンク。任意）</b><input class="kt-in mono t" value="header-button" aria-label="utm_content"></div><pre class="mk-code out"></pre><div class="kt-verdict res kt-grow"></div></div>',
+        demo:'<div class="kt"><div class="mk-f"><b>行き先の URL</b><input class="kt-in mono bs" value="https://mamecho.example/lp" aria-label="行き先の URL"><b>utm_source（どこから）</b><input class="kt-in mono s" value="newsletter" aria-label="utm_source"><b>utm_medium（どんな手段）</b><input class="kt-in mono m" value="email" aria-label="utm_medium"><b>utm_campaign（何の企画）</b><input class="kt-in mono c" value="2027-newyear" aria-label="utm_campaign"><b>utm_content（どのリンク。任意）</b><input class="kt-in mono t" value="header-button" aria-label="utm_content"></div><pre class="mk-code out"></pre><div class="kt-verdict res"></div></div>',
         init:(el) => { const run = () => { const r = MKC.utm($(el, '.bs').value, { utm_source:$(el, '.s').value, utm_medium:$(el, '.m').value, utm_campaign:$(el, '.c').value, utm_content:$(el, '.t').value });
             $(el, '.out').textContent = r.url || '—'; verdict($(el, '.res'), r.warn.length ? 'warn' : 'ok', r.warn.length ? r.warn.map(x => '⚠ ' + esc(x)).join('<br>') : '✓ そろった目印です。この URL をメールのリンクに使うと、GA4 で「newsletter / email」から来た人として数えられます。'); };
           $$(el, 'input').forEach(x => x.oninput = run); run(); },
         desc:'<b>source</b>＝どこから（newsletter・x・instagram）、<b>medium</b>＝どんな手段（email・social・cpc）、<b>campaign</b>＝何の企画、の3つは必ずそろえます。<b>大文字と小文字は別の物</b>として数えられるので、小文字にそろえます。試しに source を「Newsletter」に変えてみてください。',
         prompt:'来月のキャンペーンで使う UTM の表をスプレッドシートで作って。列は 置く場所・行き先の URL・utm_source・utm_medium・utm_campaign・utm_content・完成した URL。すべて小文字で、medium は email・social・cpc・referral から選ぶ決まりにして。' },
       { name:'名前がばらばらだと', en:'Inconsistent naming', h:420, tags:['体験','注意'],
-        demo:'<div class="kt"><span class="s1"></span><div class="mk-fn tb kt-grow"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><span class="s1"></span><div class="mk-fn nm tb"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const draw = (norm) => { const m = new Map(); RAW.forEach(s => { const k = norm ? MKC.normSource(s).replace(/^news-letter$/, 'newsletter') : s; m.set(k, (m.get(k) || 0) + 12); });
             const mx = Math.max(...m.values()); $(el, '.tb').innerHTML = [...m].sort((a, b) => b[1] - a[1]).map(([k, n]) => `<div class="r"><span>${esc(JSON.stringify(k))}</span><div class="tk"><i style="width:${n / mx * 100}%"></i></div><em>${n} 人</em></div>`).join('');
             verdict($(el, '.res'), norm ? 'ok' : 'bad', norm ? `<b>${m.size} 行</b>にまとまりました。どこから来た人が多いかが、ひと目で分かります。` : `同じ所から来た人が <b>${m.size} 行</b>に分かれています。「X から来た人は何人？」に答えられません。`); };
@@ -80,7 +80,7 @@ TABS.push({ id:'test', label:'改善と A/B テスト', icon:'🆚',
   sections:[
     C('触って理解する', [
       { name:'何人で比べればいい？', en:'Sample size', h:450, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt">' + sliders(AB) + '<div class="mk-big bg kt-grow"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt">' + sliders(AB) + '<div class="mk-big bg"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const run = () => { const v = readS(el, AB), n = MKC.sampleSize(v.p / 100, v.lift / 100), days = Math.ceil(n * 2 / v.daily);
             $(el, '.bg').innerHTML = `<div><small>A・B それぞれ</small><b>${fmt(n)} 人</b></div><div><small>合わせて</small><b>${fmt(n * 2)} 人</b></div><div><small>かかる日数</small><b>${fmt(days)} 日</b></div>`;
             verdict($(el, '.res'), days > 56 ? 'bad' : days > 28 ? 'warn' : 'ok', `登録率 ${v.p}% を ${(v.p * (1 + v.lift / 100)).toFixed(2)}% に上げる差を見つけるには、片方 ${fmt(n)} 人。${days > 56 ? '<b>2か月以上かかります</b>。来る人が少ないうちは、A/B テストより、大きく作り直す・利用者に話を聞く方が早く学べます。' : days > 28 ? '1か月以上かかります。見つけたい差を大きくする（大きな変更を試す）と、人数は減ります。' : '現実的な期間です。<b>決めた日数は、途中で結果が良く見えても止めずに</b>続けます。'}<br><small>有意水準5%・検出力80%で計算。</small>`); };
@@ -108,14 +108,14 @@ TABS.push({ id:'mail', label:'メール・SNS・口コミ', icon:'✉',
   sections:[
     C('触って理解する', [
       { name:'Gmail に届くための決まり', en:'Gmail sender requirements', h:520, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="kt-row"><b class="mk-k">1日に送る数</b><span class="s1"></span></div><div class="mk-chk ck"><label><input type="checkbox" data-k="spf" checked> SPF</label><label><input type="checkbox" data-k="dkim"> DKIM</label><label><input type="checkbox" data-k="dmarc"> DMARC</label><label><input type="checkbox" data-k="oneClick"> ワンクリックで配信停止</label><label><input type="checkbox" data-k="marketing" checked> お知らせ・宣伝のメール</label></div><div class="kt-row"><b class="mk-k">迷惑メールと報告される率</b><input type="range" class="sp" min="0" max="0.6" step="0.05" value="0.15" aria-label="迷惑メールの率" style="flex:1;min-width:120px;accent-color:var(--accent)"><b class="mk-k sv"></b></div><div class="mk-list ls kt-grow"></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><b class="mk-k">1日に送る数</b><span class="s1"></span></div><div class="mk-chk ck"><label><input type="checkbox" data-k="spf" checked> SPF</label><label><input type="checkbox" data-k="dkim"> DKIM</label><label><input type="checkbox" data-k="dmarc"> DMARC</label><label><input type="checkbox" data-k="oneClick"> ワンクリックで配信停止</label><label><input type="checkbox" data-k="marketing" checked> お知らせ・宣伝のメール</label></div><div class="kt-row"><b class="mk-k">迷惑メールと報告される率</b><input type="range" class="sp" min="0" max="0.6" step="0.05" value="0.15" aria-label="迷惑メールの率"><b class="mk-k sv"></b></div><div class="mk-list ls"></div></div>',
         init:(el) => { let per = 300; const run = () => { const st = { perDay:per, spam:+$(el, '.sp').value }; $(el, '.sv').textContent = st.spam.toFixed(2) + '%'; $$(el, '.ck input').forEach(x => st[x.dataset.k] = x.checked); const r = MKC.gmail(st); list($(el, '.ls'), [['', r.bulk ? '<b>1日5,000通以上</b>の送信者の決まりで判定しています。' : '<b>すべての送信者</b>の決まりで判定しています。']].concat(r.list)); };
           $(el, '.s1').replaceWith(seg(['300通', '8,000通'], i => { per = i ? 8000 : 300; run(); }).el);
           $$(el, 'input').forEach(x => x.oninput = x.onchange = run); run(); },
         desc:'Gmail は2024年2月から、送る側に決まりを求めています。<b>すべての送信者</b>は SPF か DKIM の設定と、迷惑メールの率を 0.3% 未満に。<b>1日5,000通以上</b>なら、SPF と DKIM の両方・DMARC・宣伝メールのワンクリックでの配信停止も必要です。SPF・DKIM・DMARC は、送った人がなりすましでないことを示す DNS の設定です（<a href="web-basics.html">Webのしくみ辞典</a>）。',
         prompt:'このドメイン（例：mamecho.example）からお知らせメールを送りたい。使っている配信サービス（〇〇）に合わせて、SPF・DKIM・DMARC の DNS の設定と、ワンクリックで配信停止できるヘッダーの付け方を教えて。' },
       { name:'宣伝メールの法律の点検', en:'Japan anti-spam law', h:440, tags:['体験','法律'],
-        demo:'<div class="kt"><div class="mk-chk col ck kt-grow"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="mk-chk col ck"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { $(el, '.ck').innerHTML = LAW.map(([t], i) => `<label><input type="checkbox" data-i="${i}"> ${t}</label>`).join('');
           const run = () => { const miss = $$(el, '.ck input').filter(x => !x.checked).map(x => LAW[+x.dataset.i][0]);
             verdict($(el, '.res'), miss.length ? (miss.length > 2 ? 'bad' : 'warn') : 'ok', miss.length ? `<b>まだ送れません</b>：${esc(miss[0])}${miss.length > 1 ? ` ほか ${miss.length - 1} 件` : ''}。` : '✓ 主な決まりを満たしています。'); };
@@ -141,7 +141,7 @@ TABS.push({ id:'ai', label:'AI と集客', icon:'🤖',
   sections:[
     C('触って理解する', [
       { name:'載せる前の記事の点検', en:'Content quality check', h:440, wide:true, tags:['体験','注意'],
-        demo:'<div class="kt"><div class="mk-chk col ck kt-grow"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="mk-chk col ck"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { $(el, '.ck').innerHTML = QC.map(([t], i) => `<label><input type="checkbox" data-i="${i}"> ${t}</label>`).join('');
           const run = () => { const miss = $$(el, '.ck input').filter(x => !x.checked && QC[+x.dataset.i][1] === 2).map(x => QC[+x.dataset.i][0]), all = $$(el, '.ck input').every(x => x.checked);
             verdict($(el, '.res'), miss.length ? 'bad' : all ? 'ok' : 'warn', miss.length ? `<b>まだ載せない方がよい</b>：「${esc(miss[0])}」が済んでいません。` : all ? '✓ 載せてよい状態です。' : '大事な点は済みました。残りも整えると、さらに信頼されます。'); };
