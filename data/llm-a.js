@@ -94,12 +94,13 @@ TABS.push({ id:'api', label:'APIの呼び方', icon:'⇄',
       { name:'会話は毎回ぜんぶ送る', en:'Stateless conversation', h:430, tags:['体験','最重要'],
         demo:'<div class="kt"><div class="lm-send"><div class="lm-chat ch"></div><div class="lm-req rq"></div></div><div class="lm-row"><input class="kt-in ip" value="鶏肉がない場合は？" aria-label="メッセージ"><button type="button" class="kt-btn pri sd">送信</button></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const msgs = [], SYS = 'あなたはレシピの専門家です。'; let n = 0;
-          const draw = () => { $(el, '.ch').innerHTML = '<div class="b sys">（システム）' + SYS + '</div>' + msgs.map(m => `<div class="b ${m.role === 'user' ? 'u' : 'a'}">${esc(m.content)}</div>`).join(''); $(el, '.ch').scrollTop = 1e6;
+          const more = () => $(el, '.ch').classList.toggle('more', $(el, '.ch').scrollTop > 4); $(el, '.ch').onscroll = more;
+          const draw = () => { $(el, '.ch').innerHTML = '<div class="b sys">（システム）' + SYS + '</div>' + msgs.map(m => `<div class="b ${m.role === 'user' ? 'u' : 'a'}">${esc(m.content)}</div>`).join(''); $(el, '.ch').scrollTop = 1e6; more();
             $(el, '.rq').innerHTML = `<span class="n">// ${msgs.filter(m => m.role === 'user').length}回目に送るリクエスト</span>\n{\n  "system": "${SYS}",\n  "messages": [\n` + msgs.map((m, i) => `    ${i === msgs.length - 1 ? '<span class="r">' : ''}{ "role": "${m.role}", "content": "${esc(m.content)}" }${i === msgs.length - 1 ? '</span>' : ''}`).join(',\n') + '\n  ]\n}'; $(el, '.rq').scrollTop = 1e6;
             const tok = roughTokens(SYS + msgs.map(m => m.content).join('')).length; verdict($(el, '.res'), msgs.length > 8 ? 'warn' : '', `送るトークン（目安）：<b>${tok}</b>。会話が長くなるほど、<b>毎回送る量と料金が増えていきます</b>。` + (msgs.length > 8 ? '古いやりとりの要約・削除を検討しましょう。' : '')); };
           $(el, '.sd').onclick = () => { const t = $(el, '.ip').value.trim() || '他には？'; msgs.push({ role:'user', content:t }); draw(); setTimeout(() => { msgs.push({ role:'assistant', content:REPLIES[n++ % REPLIES.length] }); draw(); }, 350); $(el, '.ip').value = ['他のアイデアは？', '10分で作れるものは？', 'お弁当向きなのは？'][n % 3]; };
           msgs.push({ role:'user', content:'冷蔵庫に卵と玉ねぎがあります' }, { role:'assistant', content:'親子丼や玉子丼はいかがでしょう。' }); draw(); },
-        desc:'APIは<b>前の会話を覚えていません</b>。会話を続けるには、これまでのやりとりを全部まとめて毎回送ります（右側の赤い行が今回の追加分）。つまり会話が長くなるほど、1回の料金と待ち時間が増えます。長い会話は、要約して短くする・古い部分を捨てる・<b>プロンプトキャッシュ</b>で同じ部分を安くする、で対策します。',
+        desc:'APIは<b>前の会話を覚えていません</b>。会話を続けるには、これまでのやりとりを全部まとめて毎回送ります（赤い行が今回の追加分）。つまり会話が長くなるほど、1回の料金と待ち時間が増えます。長い会話は、要約して短くする・古い部分を捨てる・<b>プロンプトキャッシュ</b>で同じ部分を安くする、で対策します。',
         prompt:'チャット機能の会話履歴を、DBに保存して毎回 messages として送る形で実装して。20往復を超えたら古い部分を要約して短くし、システムプロンプトと過去の履歴はプロンプトキャッシュが効くようにして。' },
       { name:'ストリーミング（少しずつ表示）', en:'Streaming', h:400, tags:['体験','UX'],
         demo:'<div class="kt"><div class="lm-two"><div class="lm-pane a"><b>一括で受け取る</b><div class="t"></div></div><div class="lm-pane b"><b>ストリーミング</b><div class="t"></div></div></div><div class="lm-ev ev"></div><div class="kt-row"><button type="button" class="kt-btn pri go">同時に送信</button></div></div>',

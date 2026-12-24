@@ -17,14 +17,18 @@
 .kt-steps > div::before, .kt-steps > div.done::before{ content:counter(kt); left:12px; top:11px; width:22px; height:22px; border-radius:4px; background:var(--surface-2); color:var(--text); font-size:13px; }
 .kt-steps > div.on{ background:var(--accent-soft); }
 .kt-steps > div.on::before{ background:var(--accent); color:var(--accent-ink); }
-/* 指示と返答の例は1段ずつ見せる。いちばん長い段の高さにそろえて、押しても枠が動かない */
-.kt-steps:has(.ad-chat){ display:grid; background:none; }
-.kt-steps:has(.ad-chat) > div{ grid-area:1 / 1; visibility:hidden; padding:0; border:0; background:none; }
+/* 指示と返答の例は1段ずつ見せる。段ごとに長さが違うので、ボタンは上に置き、押しても動かないようにする */
+.kt-steps:has(.ad-chat){ background:none; }
+.kt:has(.ad-chat) > .kt-lbl{ order:-2; }
+.kt:has(.ad-chat) > .kt-row{ order:-1; }
+.kt-steps:has(.ad-chat) > div{ display:none; padding:0; border:0; background:none; }
 .kt-steps:has(.ad-chat) > div::before{ display:none; }
-.kt-steps:has(.ad-chat) > div.on{ visibility:visible; }
+.kt-steps:has(.ad-chat) > div.on{ display:block; }
 
 /* 道（ルート）の選び方：左に道の一覧、右に進め方 */
 .ad-sits{ display:flex; flex-direction:column; gap:8px; }
+.ad-sits .nb{ display:inline-block; }
+.ad-route :is(b, small), .ad-steps li, .ad-pc > div, .ad-modes :is(.q, .ng){ word-break:auto-phrase; text-wrap:pretty; }
 .ad-chips{ display:flex; flex-wrap:wrap; gap:6px; }
 .ad-chip{ min-height:34px; padding:4px 14px; border:1px solid var(--border-strong); border-radius:4px; background:var(--surface); color:var(--text); font:700 13px/1.4 var(--font); cursor:pointer; }
 .ad-chip:hover{ border-color:var(--text); }
@@ -41,8 +45,8 @@
 .ad-route.cur, .ad-route.cur b, .ad-route.cur small, .ad-route.cur .m{ color:var(--accent-ink); }
 .ad-route.cur b{ font-weight:700; }
 .ad-det{ min-width:0; padding:16px 22px 18px; font-size:14px; line-height:1.75; }
-.ad-dh{ font-size:18px; font-weight:700; line-height:1.5; }
-.ad-hint{ font-size:13px; line-height:1.65; color:var(--muted); }
+.ad-dh{ font-size:18px; font-weight:700; line-height:1.5; word-break:auto-phrase; text-wrap:balance; }
+.ad-hint{ text-wrap:pretty; font-size:13px; line-height:1.65; color:var(--muted); }
 .ad-steps{ margin:12px 0 14px; padding-inline-start:1.5em; }
 .ad-steps li{ margin:2px 0; }
 .ad-pc{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:0 24px; padding-top:12px; border-top:1px solid var(--border); }
@@ -96,5 +100,9 @@
 
 /* 道の一覧の表：道の名前の下の説明 */
 table.data td small{ font-size:13px; font-weight:500; color:var(--muted); }
-@media (min-width:641px){ table.data td:first-child{ width:32%; min-width:11em; white-space:normal; } table.data td:first-child + td{ min-width:8em; } }
+@media (min-width:641px){ table.data td:first-child{ width:32%; min-width:11em; white-space:normal; } table.data td:first-child + td{ min-width:8em; }
+  /* 1列目が「用途」の表：用途は細く、道の名前を広く */
+  table.data tr:has(> td + td > small) > td:first-child{ width:15%; min-width:9.5em; word-break:auto-phrase; }
+  table.data tr:has(> td + td > small) > td:nth-child(2){ width:25%; }
+}
 .kt .note{ margin:0; max-width:none; } .kt .note b{ margin:0; }   /* 共通の「注」の余白を、見本の中では使わない */

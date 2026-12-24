@@ -35,12 +35,15 @@ TABS.push({ id:'rag', label:'RAG（資料を検索して答える）', icon:'�
         prompt:'このマニュアル（Markdown）を、見出しと段落の区切りを優先して、400〜800文字程度・前後100文字重ねて分割するスクリプトを書いて。各チャンクに見出しのパス（章 > 節）と出典URLをメタデータとして付けて。' },
       { name:'意味で探す（ベクトル検索）', en:'Semantic vs keyword search', h:420, tags:['体験','仕組み'],
         demo:'<div class="kt"><div class="kt-row"><span class="kt-lbl">質問</span><span class="sw"></span></div><div class="lm-map mp"><svg></svg></div><div class="kt-verdict res"></div></div>',
-        init:(el) => { const mp = $(el, '.mp'); MAP.forEach(([n, x, y]) => mp.insertAdjacentHTML('beforeend', `<span class="d" style="left:${x}%;top:${y}%">${n}</span>`)); mp.insertAdjacentHTML('beforeend', '<span class="q"></span>');
-          $(el, '.sw').replaceWith(seg(QUERIES.map(q => q[0]), i => { const [q, qx, qy, words] = QUERIES[i]; const qe = $(mp, '.q'); qe.textContent = q; qe.style.left = qx + '%'; qe.style.top = qy + '%';
+        init:(el) => { const mp = $(el, '.mp');
+          // 絵の中の場所（上からの%）。近さの計算は MAP の座標のまま。質問は、資料の列のすきまの反対側に置いて、名札と線が重ならないようにする
+          const DY = [17, 7, 27, 37, 43, 53, 63, 84, 94, 68, 78], QY = [22.5, 47.5, 88.5, 72.5], side = (x, a, b) => x < 50 ? a : b;
+          MAP.forEach(([n, x], k) => mp.insertAdjacentHTML('beforeend', `<span class="d" style="${side(x, 'right', 'left')}:59%;top:${DY[k]}%">${n}</span>`)); mp.insertAdjacentHTML('beforeend', '<span class="q"></span>');
+          $(el, '.sw').replaceWith(seg(QUERIES.map(q => q[0]), i => { const [q, qx, qy, words] = QUERIES[i]; const qe = $(mp, '.q'); qe.textContent = q; qe.style.left = side(qx, '49%', 'auto'); qe.style.right = side(qx, 'auto', '49%'); qe.style.top = QY[i] + '%';
             const dist = MAP.map(([n, x, y], k) => [k, Math.hypot(x - qx, y - qy)]).sort((a, b) => a[1] - b[1]), top = dist.slice(0, 3);
             const kw = MAP.map(([n, , , tag], k) => words.some(w => n.includes(w) || tag.includes(w)) ? k : -1).filter(k => k >= 0);
             $$(mp, '.d').forEach((d, k) => { d.classList.toggle('hit', top.some(t => t[0] === k)); d.classList.toggle('kw', kw.includes(k)); });
-            $(mp, 'svg').innerHTML = top.map(([k]) => `<line x1="${qx}%" y1="${qy}%" x2="${MAP[k][1]}%" y2="${MAP[k][2]}%"/>`).join('');
+            $(mp, 'svg').innerHTML = top.map(([k]) => `<line x1="${side(qx, 49, 51)}%" y1="${QY[i]}%" x2="${side(qx, 41, 59)}%" y2="${DY[k]}%"/>`).join('');
             verdict($(el, '.res'), kw.length ? '' : 'warn', `<b>意味で探す</b>：${top.map(([k, d]) => `${MAP[k][0]}（近さ ${Math.round((1 - d / 100) * 100)}%）`).join('・')}<br><b>文字で探す</b>：${kw.length ? kw.map(k => MAP[k][0]).join('・') + '（点線）' : '<span style="color:var(--bad)">0件</span> — 同じ言葉が資料にないと見つからない'}`); }).el); },
         desc:'<b>ベクトル検索</b>は、言葉が違っても<b>意味が近い</b>資料を見つけます（「お金を返してほしい」→「返金のタイミング」）。従来の文字の一致で探す検索は、同じ言葉がないと見つかりません。逆に、型番や固有名詞の検索は文字検索の方が得意なので、両方を組み合わせる<b>ハイブリッド検索</b>がよく使われます。',
         prompt:'FAQ検索を、ベクトル検索（pgvector）と全文検索（PostgreSQL の全文検索または pg_trgm）を組み合わせたハイブリッド検索にして。両方の結果を統合して上位5件を返す関数を書いて。' },

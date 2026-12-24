@@ -35,7 +35,7 @@ TABS.push({ id:'shader', label:'シェーダー', icon:'✨',
   sections:[
     C('触って理解する', [
       { name:'シェーダーの遊び場', en:'Fragment shader playground', h:430, tags:['体験','GLSL','定番'], wide:true,
-        demo:'<div class="kt"><div class="kt-row ps"></div><div class="t3-play kt-grow"><div class="t3-side"><div class="t3-cv kt-grow"></div><div class="t3-cap"><span class="tip">マウスを動かすと u_mouse が変わる</span></div></div><div class="t3-side"><textarea class="kt-in t3-code src" rows="15" spellcheck="false" aria-label="シェーダーのコード"></textarea><div class="t3-err er"></div></div></div></div>',
+        demo:'<div class="kt"><div class="kt-row ps"></div><div class="t3-play kt-grow"><div class="t3-side"><div class="t3-cv kt-grow"></div><div class="t3-cap"><span class="tip">マウスを動かすと u_mouse が変わる</span></div></div><div class="t3-side"><textarea class="kt-in t3-code src" rows="12" spellcheck="false" aria-label="シェーダーのコード"></textarea><div class="t3-err er"></div></div></div></div>',
         init:(el) => { let apply = () => {}, k = 0; const src = $(el, '.src');
           $(el, '.ps').append(seg(PRESETS.map(p => p[0]), i => { k = i; src.value = PRESETS[i][1]; apply(); }).el);
           let tm = null; src.oninput = () => { clearTimeout(tm); tm = setTimeout(() => apply(), 350); };

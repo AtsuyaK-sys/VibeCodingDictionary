@@ -1,12 +1,15 @@
 /* =========================================================
    AIでできること地図（mp- 接頭辞）
    ========================================================= */
+/* 見本の枠は、中身の高さに合わせる（切れない・余らない） */
+.stage{ min-height:0; }
 /* 前の見た目（学習コースの「直す前」）では、右上の ↻ をよける */
 :root[data-look="before"] :is(.kt > .kt-row:first-child, .kt > .mp-map:first-child, .kt > .mp-qs:first-child, .kt > .mp-ck:first-child, .kt > .mp-form:first-child){ margin-right:34px; }
 
 /* 任せ方のクイズ：左に仕事、右に3つの答え */
 .mp-qs{ display:flex; flex-direction:column; gap:4px; }
 .mp-qi{ flex:none; display:grid; grid-template-columns:minmax(0, 1fr) auto; align-items:center; gap:2px 16px; padding:6px 8px 6px 14px; border-radius:4px; background:var(--surface); color:var(--text); font-size:14px; line-height:1.5; }
+.mp-qi > span, .mp-tl li span, .mp-ck label{ word-break:auto-phrase; text-wrap:pretty; }
 .mp-qb{ display:flex; gap:4px; }
 .mp-qb button{ min-height:32px; padding:3px 12px; border:1px solid var(--border-strong); border-radius:4px; background:var(--surface); color:var(--text); font:500 13px var(--font); cursor:pointer; }
 .mp-qb button:hover{ background:var(--surface-2); }
@@ -58,7 +61,3 @@ pre.mp-out{ max-height:none; margin:0; padding:10px 14px; background:var(--surfa
   .kt:has(> .mp-form){ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); grid-template-rows:minmax(0, 1fr) auto; gap:12px 20px; }
   .kt:has(> .mp-form) > .res{ grid-column:1 / -1; }
 }
-
-/* 幅が狭いと中身が縦に伸びる見本は、枠も伸ばして、全部を一度に見せる */
-@media (max-width:860px){ .stage:has(.mp-map){ height:650px; } .stage:has(.mp-tl){ height:390px; } }
-@media (max-width:560px){ .stage:has(.mp-map){ height:910px; } .stage:has(.mp-tl){ height:560px; } .stage:has(.mp-form){ height:470px; } }

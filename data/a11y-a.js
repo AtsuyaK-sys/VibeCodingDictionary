@@ -96,12 +96,12 @@ window.AXH = { S, C, T, L, verdict, MK, sample, noNav, roleOf, nameOf, textOf, a
 /* ================= 1. 基本と体験 ================= */
 const MODES = [['そのまま', ''], ['ぼやけて見える', 'ax-blur'], ['まぶしい・暗い', 'ax-dim'], ['1型色覚（赤）', 'ax-p'], ['2型色覚（緑）', 'ax-d'], ['画面を見ない', 'ax-hide']];
 const MODE_NOTE = [
-  'ふだんの見え方です。下のボタンで、いろいろな見え方・使い方に切り替えてみてください。',
+  'ふだんの見え方です。「見え方」のボタンで、いろいろな見え方・使い方に切り替えてみてください。',
   '視力が弱い（ロービジョン）、メガネを外している、疲れ目のときの見え方の例。<b>小さい文字・薄い文字</b>から読めなくなります。拡大して使う人も多くいます。',
   '屋外の日差しの下、画面の明るさを下げているときなど。<b>コントラストが低い色</b>は、誰にとっても読みにくくなります。',
   '赤が暗く見え、赤と緑の区別がつきにくい見え方の近似。日本人男性の約5%が、なんらかの色覚の特性を持つといわれます。<b>「●在庫あり／●在庫なし」を色だけで区別</b>すると伝わりません。',
   '緑と赤の区別がつきにくい見え方の近似（色覚の特性でもっとも多いタイプ）。',
-  '目の見えない人は、<b>スクリーンリーダー</b>（読み上げソフト）で、ページの中身を上から順に音声で聞きます。右に、このページがどう読まれるかの例を出しています。',
+  '目の見えない人は、<b>スクリーンリーダー</b>（読み上げソフト）で、ページの中身を上から順に音声で聞きます。「読み上げの例」に、このページがどう読まれるかを出しています。',
 ];
 TABS.push({ id:'basics', label:'基本と体験', icon:'🧭',
   intro:'アクセシビリティは、<b>障害のある人・高齢の人・一時的にけがをしている人・まぶしい屋外にいる人</b>など、いろいろな状況の人が<b>同じように使える</b>ようにすることです。特別な機能を足すことより、<b>正しい HTML・十分なコントラスト・キーボードで操作できる</b>といった基本を守ることがほとんどです。公開前の短いチェックは <a href="release.html">公開・品質チェック辞典</a>、テストの方法は <a href="testing.html">テスト・品質辞典</a> にもあります。',
@@ -178,7 +178,7 @@ TABS.push({ id:'sr', label:'読み上げ', icon:'🔊',
   sections:[
     C('触って理解する', [
       { name:'スクリーンリーダーにはこう聞こえる', en:'What a screen reader hears', h:500, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="kt-row"><span class="sg"></span><button type="button" class="kt-btn sm sp" style="margin-left:auto">声で聞く</button><button type="button" class="kt-btn sm st">■ 止める</button></div><div class="ax-split"><div class="ax-frame fr"></div><div><span class="kt-lbl">読み上げの例（上から順に）</span><ol class="ax-say"></ol></div></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><span class="sg"></span><span class="ax-acts"><button type="button" class="kt-btn sm sp">声で聞く</button><button type="button" class="kt-btn sm st">■ 止める</button></span></div><div class="ax-split"><div class="ax-frame fr"></div><div><span class="kt-lbl">読み上げの例（上から順に）</span><ol class="ax-say"></ol></div></div></div>',
         init:(el) => { const fr = $(el, '.fr'); noNav(fr);
           $(el, '.sg').append(seg(['よくない作り', '配慮した作り'], (i) => { hush(); fr.innerHTML = sample(i); $(el, '.ax-say').innerHTML = sayList(announce($(fr, '.ax-mini'))); }, 0).el);
           $(el, '.sp').onclick = () => speak(announce($(fr, '.ax-mini')).map(x => x.t).join('、')); $(el, '.st').onclick = hush; return hush; },
@@ -307,7 +307,7 @@ TABS.push({ id:'keyboard', label:'キーボードとフォーカス', icon:'⌨'
         desc:'見本の中をクリックしてから、<b>Tab（戻るときは Shift＋Tab）</b>を押して自分でも試せます。紫の番号が Tab で移動する順番です。フォーカスの枠は WCAG 2.4.7（見える）・2.4.3（順番）の基準です。',
         prompt:'このページをキーボードだけで操作したときの Tab の順番を、HTML から書き出して。順番が見た目とずれる所、Tab で止まらない操作部品（div のボタンなど）、フォーカスの枠が消えている CSS（outline:none）を指摘して直して。\n【HTML/CSS】' },
       { name:'モーダルとフォーカスの閉じ込め', en:'Modal focus', h:380, tags:['体験'],
-        demo:'<div class="kt"><div class="kt-row"><button type="button" class="kt-btn sm o1">div で作ったモーダル</button><button type="button" class="kt-btn sm pri o2">&lt;dialog&gt; のモーダル</button></div><div class="ax-frame" style="background:var(--surface)"><div class="kt-note" style="padding:12px 14px;line-height:2.6">開いたあと、<b>Tab</b> を何回か押してみてください。<br>（後ろのボタン：<button type="button" class="kt-btn sm">後ろのボタンA</button> <button type="button" class="kt-btn sm">後ろのボタンB</button>）</div></div><div class="ax-status now">いまのフォーカス：—</div><div class="kt-verdict note">2種類のモーダルを開いて比べます。</div></div>',
+        demo:'<div class="kt"><div class="kt-row"><button type="button" class="kt-btn sm o1">div で作ったモーダル</button><button type="button" class="kt-btn sm pri o2">&lt;dialog&gt; のモーダル</button></div><div class="ax-frame" style="background:var(--surface)"><div class="kt-note" style="padding:12px 14px">開いたあと、<b>Tab</b> を何回か押してみてください。<div class="ax-back"><button type="button" class="kt-btn sm">後ろのボタンA</button><button type="button" class="kt-btn sm">後ろのボタンB</button></div></div></div><div class="ax-status now">いまのフォーカス：—</div><div class="kt-verdict note">2種類のモーダルを開いて比べます。</div></div>',
         init:(el) => { const kt = $(el, '.kt'); let dlg = null;
           const onf = () => { const a = document.activeElement; $(el, '.now').textContent = 'いまのフォーカス：' + (a && a !== document.body ? (a.textContent.trim().slice(0, 16) || a.getAttribute('aria-label') || a.tagName.toLowerCase()) + (a.closest('.ax-dlg') ? '（モーダルの中）' : '（モーダルの外）') : 'なし'); };
           document.addEventListener('focusin', onf);

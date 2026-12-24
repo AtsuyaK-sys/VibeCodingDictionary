@@ -23,14 +23,15 @@
 .t3-sw button{ width:28px; height:28px; padding:0; border:0; border-radius:50%; box-shadow:inset 0 0 0 1px rgb(127 127 127 / .45); cursor:pointer; }
 .t3-sw button.on{ box-shadow:0 0 0 3px var(--stage), 0 0 0 5px var(--accent); }
 .kt-verdict.res{ min-height:3.4em; }
-/* シェーダーの編集：左に絵、右にコード */
-.t3-play{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:14px; }
+/* シェーダーの編集：左に絵、右にコード。コードの説明（コメント）が折れない幅にする */
+.stage:has(.t3-play){ min-height:0; }
+.t3-play{ display:grid; grid-template-columns:minmax(0, 5fr) minmax(0, 9fr); gap:14px; }
 .t3-side{ display:flex; flex-direction:column; gap:12px; min-width:0; }
 .t3-side .t3-cap{ margin:-6px 0 0; }
 .t3-code{ flex:1; font:12.5px/1.65 var(--mono); tab-size:2; min-height:200px; resize:vertical; }
 .t3-err{ font:12.5px/1.6 var(--mono); color:var(--bad); white-space:pre-wrap; max-height:80px; overflow:auto; }
 .t3-err:empty{ display:none; }
-@media (max-width:760px){ .t3-play{ grid-template-columns:minmax(0, 1fr); } }
+@media (max-width:760px){ .t3-play{ grid-template-columns:minmax(0, 1fr); } .t3-code{ text-wrap:pretty; } }
 /* 2Dの図（画素・グラフ・距離） */
 .kt-grow.cvb{ min-height:230px; }
 /* スクロール連動 */
@@ -76,7 +77,7 @@
 .t3-anat .k{ color:var(--accent); font-weight:700; cursor:pointer; border-radius:2px; padding:2px 3px; margin:0 -3px; text-decoration:underline; text-underline-offset:.25em; }
 .t3-anat .k:hover{ background:var(--surface); } .t3-anat .k.on{ background:var(--accent); color:var(--accent-ink); text-decoration:none; }
 .t3-anat .s{ color:var(--ok); }
-@media (max-width:760px){ .t3-anat{ white-space:pre-wrap; overflow-wrap:anywhere; padding:12px; } }
+@media (max-width:1000px){ .t3-anat{ white-space:pre-wrap; overflow-wrap:anywhere; padding:12px; } }
 /* 手順の図・コードの字 */
 .stage .kt-steps > div{ padding:9px 12px 9px 40px; border:0; font-size:13px; line-height:1.65; }
 .stage .kt-steps > div::before{ left:10px; top:10px; width:20px; height:20px; border-radius:2px; }

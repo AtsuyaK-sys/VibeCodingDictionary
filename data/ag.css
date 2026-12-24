@@ -20,7 +20,13 @@
 .ag-q.ok small{ color:var(--ok); } .ag-q.bad small{ color:var(--bad); }
 .ag-q small:empty{ display:none; }
 @container (max-width:560px){ .ag-q{ grid-template-columns:minmax(0, 1fr); gap:8px; padding:12px; } .ag-qb button{ min-height:38px; } }
-@container (max-width:380px){ .ag-qb button{ flex:1 1 auto; padding:3px 6px; } }
+/* せまい時は、答えのボタンの幅をそろえる（3つなら1段、5つなら3つ＋2つ） */
+@container (max-width:460px){
+  .ag-qb{ display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); }
+  .ag-qb button{ grid-column:span 2; padding:3px 4px; }
+  .ag-qb button:nth-child(n+4){ grid-column:span 3; }
+}
+@container (max-width:280px){ .ag-qb{ gap:5px; } .ag-qb button{ padding-inline:0; font-size:12px; letter-spacing:-.01em; } }
 
 /* やり取りの図：最初から全部読めるようにして、今の段だけ色を付ける。長い言葉は折り返す */
 .kt-lbl, .ag-lbl{ margin:0; font-size:13px; font-weight:700; line-height:1.5; letter-spacing:0; color:var(--stage-ink); }
@@ -36,6 +42,7 @@ textarea.kt-in{ resize:none; field-sizing:content; line-height:1.7; }
 /* 名前と入力の組：名前の幅をそろえて、入力の左はしをそろえる */
 .kt-row:has(> .ag-k){ display:grid; grid-template-columns:9em minmax(0, 1fr); gap:6px 14px; align-items:center; }
 .kt-row:has(> .nv){ grid-template-columns:auto minmax(0, 1fr) auto; }
+.kt-row:has(> .ag-k):has(+ .ag-chips){ grid-template-columns:max-content minmax(0, 1fr); }
 .kt-row > .ag-k{ font-size:13px; font-weight:700; line-height:1.4; }
 .kt-row > .kt-seg{ justify-self:start; }
 .kt-row > input[type=range]{ height:34px; margin:0; }
@@ -53,8 +60,10 @@ textarea.kt-in{ resize:none; field-sizing:content; line-height:1.7; }
 
 /* 2列の一覧：1枚の面に、線で区切って並べる */
 .ag-two, .ag-flow3{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px 20px; }
-.ag-two > div, .ag-flow3 > div{ min-width:0; display:flex; flex-direction:column; gap:5px; }
-.ag-flow3 .ag-code{ flex:1; }
+/* 見出しが片方だけ2行になっても、下の箱の上の線がそろう */
+.ag-two > div, .ag-flow3 > div{ min-width:0; display:grid; grid-row:span 2; grid-template-rows:subgrid; gap:5px; align-items:stretch; }
+.ag-list > div, .ag-q > span{ word-break:auto-phrase; text-wrap:pretty; }
+.ag-two > div > .ag-lbl, .ag-flow3 > div > .ag-lbl{ align-self:end; word-break:auto-phrase; text-wrap:balance; }
 .ag-list{ border-radius:4px; background:var(--surface); color:var(--text); }
 .ag-list > div{ padding:8px 12px; font-size:13px; line-height:1.55; overflow-wrap:anywhere; }
 .ag-list > div + div{ border-top:1px solid var(--border); }
@@ -79,7 +88,8 @@ textarea.kt-in{ resize:none; field-sizing:content; line-height:1.7; }
 .ag-files > .touch > i{ color:var(--accent); }
 .ag-files > .off code{ font-weight:500; }
 .ag-files > .off :is(code, small){ color:var(--muted); }
-.ag-legend{ font-size:13px; }
+.ag-files small, .ag-files em{ text-wrap:pretty; word-break:auto-phrase; }
+.ag-legend{ font-size:13px; line-height:1.7; text-wrap:balance; word-break:auto-phrase; }
 @media (max-width:640px){ .ag-files > div{ gap:10px; padding:9px 12px 10px; } .ag-files > div > div{ grid-template-columns:minmax(0, 1fr); } }
 
 /* 権限ルール */

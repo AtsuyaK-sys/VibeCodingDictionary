@@ -12,6 +12,7 @@
 .of-qs{ border-radius:4px; background:var(--surface); color:var(--text); overflow:visible; }
 .of-q{ display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:2px 24px; align-items:center; padding:10px 14px; font-size:14px; line-height:1.6; }
 .of-q + .of-q{ border-top:1px solid var(--border); }
+.of-q > span, .of-iss p, .of-pr .ls span, .of-pr .qd span{ word-break:auto-phrase; text-wrap:pretty; }
 .of-qb{ display:flex; flex-wrap:wrap; gap:6px; }
 .of-qb button{ min-height:34px; padding:3px 14px; border:1px solid var(--border-strong); border-radius:4px; background:var(--surface); color:var(--text); font:700 13px/1.4 var(--font); cursor:pointer; }
 .of-qb button:hover{ border-color:var(--text); background:var(--surface-2); }
@@ -41,7 +42,7 @@ textarea.of-body{ min-height:208px; resize:none; field-sizing:content; font:14px
 .of-sch{ overflow:hidden; border-radius:4px; background:var(--surface); }
 .of-sch table{ width:100%; border-collapse:collapse; table-layout:fixed; font-size:13.5px; line-height:1.5; color:var(--text); }
 .of-sch th, .of-sch td{ padding:0 8px; border-top:1px solid var(--border); text-align:center; }
-.of-sch thead th{ padding:8px; border-top:0; font-weight:700; }
+.of-sch thead th{ padding:8px; border-top:0; font-weight:700; text-wrap:balance; }
 .of-sch tbody th{ font-weight:500; white-space:nowrap; }
 .of-sch td:has(button){ padding:0; }
 .of-sch button{ display:block; width:100%; min-height:34px; border:0; background:none; font:700 17px/1 var(--font); color:var(--muted); cursor:pointer; }
@@ -62,6 +63,7 @@ textarea.of-body{ min-height:208px; resize:none; field-sizing:content; font:14px
 .of-pr .ls input{ width:18px; height:18px; margin:0; accent-color:var(--accent); }
 .of-pr .qd{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); grid-auto-rows:minmax(128px, auto); gap:4px; }
 .of-pr .qd > div{ display:flex; flex-direction:column; gap:4px; padding:9px 12px 12px; border-radius:4px; background:var(--surface); color:var(--text); }
+.of-pr .qd :is(b, small){ word-break:auto-phrase; text-wrap:balance; }
 .of-pr .qd b{ font-size:14px; line-height:1.4; } .of-pr .qd .warn b{ color:var(--warn); } .of-pr .qd .bad b{ color:var(--bad); }
 .of-pr .qd small{ margin-bottom:2px; font-size:12px; line-height:1.4; color:var(--muted); }
 .of-pr .qd span{ padding:3px 8px; border-radius:3px; background:var(--surface-2); font-size:13px; line-height:1.5; }

@@ -205,7 +205,7 @@ function fontControl(el, jp){
 }
 TABS.push({
   id:'jpfont', label:'日本語フォント', icon:'あ',
-  intro:'Google Fontsで<b>無料・商用利用可</b>の日本語フォント。上の入力欄に好きな文字を入れると、全フォントの見本が書き換わります。日本語フォントはデータが大きいので、<b>1サイトで使うのは2〜3書体まで</b>が目安です。',
+  intro:'Google Fontsで<b>無料・商用利用可</b>の日本語フォント。「見本の文字を変える」の入力欄に好きな文字を入れると、全フォントの見本が書き換わります。日本語フォントはデータが大きいので、<b>1サイトで使うのは2〜3書体まで</b>が目安です。',
   sections:[
     { title:'見本の文字を変える', custom:(el) => fontControl(el, true) },
     { title:'ゴシック・UD', items: JP.slice(0, 8).map(f => fontItem(f, true)) },

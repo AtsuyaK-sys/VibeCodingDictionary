@@ -16,6 +16,10 @@
 .ax-mk.ok{ background:var(--ok); } .ax-mk.warn{ background:var(--warn); } .ax-mk.bad{ background:var(--bad); }
 .ax-row2{ display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; }
 .ax-row2 > .kt-lbl{ min-width:3.4em; }
+/* 「声で聞く」「止める」のような組のボタンは、いつも並べる */
+.ax-acts{ display:inline-flex; gap:8px; margin-inline-start:auto; }
+@media (max-width:480px){ .ax-acts{ margin-inline-start:0; } }
+.ax-back{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
 .ax-row2 input[type=range]{ height:34px; margin:0; }
 .ax-row2 .zv{ min-width:4ch; text-align:end; font-size:15px !important; }
 
@@ -57,6 +61,7 @@
 .ax-say li + li, .ax-res li + li{ border-top:1px solid var(--border); }
 .ax-say li .n{ flex:none; min-width:1.5em; text-align:end; font:13px/1.65 var(--mono); color:var(--muted); }
 .ax-say li .v{ font-weight:700; }
+.ax-say li{ text-wrap:pretty; }
 .ax-say li small{ display:block; font-size:13px; line-height:1.6; }
 .ax-say li .ax-mk{ width:19px; height:19px; font-size:12px; vertical-align:-3px; }
 .ax-say li.bad{ background:color-mix(in srgb, var(--bad) 8%, var(--surface)); }
@@ -74,6 +79,7 @@
 .ax-cc .kt-in{ font:13.5px var(--mono); }
 .ax-cc .kt-lbl:nth-of-type(n+2){ margin-inline-start:8px; }
 .ax-prev{ padding:14px 16px; border-radius:4px; }
+.ax-prev{ text-wrap:pretty; }
 .ax-prev .s{ font-size:16px; line-height:1.7; } .ax-prev .l{ font-size:24px; font-weight:700; line-height:1.5; }
 .ax-ratio{ font:700 30px/1.3 var(--mono); }
 .ax-badges{ display:flex; flex-wrap:wrap; gap:6px; }

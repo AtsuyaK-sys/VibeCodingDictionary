@@ -7,7 +7,7 @@
 .grid.cards > .item:not(.wide, .solo){ display:grid; grid-template-columns:minmax(0, 1fr); grid-row:span 2; grid-template-rows:subgrid; row-gap:0; }
 .kt{ position:relative; min-width:0; gap:12px; padding:16px; font-size:13px; overflow:visible; }
 @media (max-width:480px){ .kt{ padding:12px; } }
-.kt-lbl{ font-size:13px; line-height:1.55; letter-spacing:0; color:var(--stage-ink); }
+.kt-lbl{ font-size:13px; line-height:1.55; letter-spacing:0; color:var(--stage-ink); word-break:auto-phrase; text-wrap:pretty; }
 .kt-note{ font-size:13px; line-height:1.7; }
 .kt-verdict{ border:0; background:var(--surface); }
 .kt-verdict.ok{ background:color-mix(in srgb, var(--ok) 11%, var(--surface)); }

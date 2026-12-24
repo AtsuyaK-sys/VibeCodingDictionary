@@ -95,7 +95,7 @@ TABS.push({ id:'gas', label:'Google Apps Script', icon:'📗',
   sections:[
     C('触って理解する', [
       { name:'スプレッドシートを自動で整える', en:'Spreadsheet automation', h:520, tags:['GAS','体験','定番'], wide:true,
-        demo:'<div class="kt"><div class="kt-row bts"></div><div class="au-two sht"><div class="au-sh sh"></div><div class="kt-code cd"></div></div><div class="kt-verdict res">ボタンを押すと、右のコードを実行したときの結果が左の表に反映されます。</div></div>',
+        demo:'<div class="kt"><div class="kt-row bts"></div><div class="au-two sht"><div class="au-sh sh"></div><div class="kt-code cd"></div></div><div class="kt-verdict res">ボタンを押すと、コードを実行したときの結果が表に反映されます。</div></div>',
         init:(el) => { let rows = SHEET0.map(r => ({ v:[...r], cls:'' })), drafts = [];
           const draw = () => { $(el, '.sh').innerHTML = `<table class="au-sheet"><tr><th class="rn"></th>${['A 名前', 'B メール', 'C 期限', 'D 金額', 'E 状態'].map(h => `<th>${h}</th>`).join('')}</tr>${rows.map((r, i) => `<tr class="${r.cls}"><td class="rn">${i + 2}</td>${r.v.map((c, j) => `<td class="${j === 3 ? 'n' : ''}">${c === '' ? '' : j === 3 && typeof c === 'number' ? c.toLocaleString() : esc(c)}</td>`).join('')}</tr>`).join('')}</table>`; };
           $(el, '.bts').innerHTML = GSCR.map((g, i) => `<button type="button" class="kt-btn sm" data-i="${i}">▶ ${g[0]}</button>`).join('') + '<button type="button" class="kt-btn sm rs">元に戻す</button>';
