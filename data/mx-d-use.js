@@ -44,7 +44,7 @@ IT.viewer = US.item({
         <p class="stock"></p>
         <button type="button" class="buy"></button>
         <p class="result" role="status"></p>
-        <dl><dt>重さ</dt><dd>2.9kg</dd><dt>入る量</dt><dd>36L（2〜3泊の荷物）</dd><dt>外がわ</dt><dd>ポリカーボネート</dd><dt>保証</dt><dd>5年。車輪と引き手は何度でも修理</dd></dl>
+        <dl><dt>重さ</dt><dd>2.9kg</dd><dt>入る量</dt><dd>36L（2〜3泊の荷物）</dd><dt>外がわ</dt><dd>ポリカーボネート</dd><dt>保証</dt><dd>5年。車輪は何度でも修理</dd></dl>
       </div>
     </div>`,
   css:`
@@ -112,6 +112,8 @@ IT.viewer = US.item({
     }
     @container (max-width:480px){
       .ud-case .turn{ grid-template-columns:1fr; }
+      .ud-case .view{ height:350px; }
+      .ud-case .pic, .ud-case canvas{ top:30px; height:calc(100% - 30px); }      /* 左上の文に、取っ手が重ならないように */
       .ud-case .views button{ flex:1; min-width:0; padding:0 4px; }
       .ud-case h3{ font-size:20px; }
       .ud-case .say{ flex-wrap:wrap; padding:12px 16px; }
@@ -206,7 +208,7 @@ IT.viewer = US.item({
       const floor = new T.Mesh(new T.CircleGeometry(14, 40), new T.ShadowMaterial({ opacity:.26 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -H / 2 - .65; floor.receiveShadow = true; scene.add(floor);   // 底から見る時は、裏がわなので消える
 
       const to = new T.Color(color); let raf = 0, last = 0;
-      const fit = () => { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); paint(); };
+      const fit = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); paint(); };
       const paint = () => { const u = now.up * Math.PI / 180, dist = 18.8 / Math.min(1, cam.aspect * 1.1); bag.rotation.y = now.yaw * Math.PI / 180; cam.position.set(0, Math.sin(u) * dist + .26, Math.cos(u) * dist); cam.lookAt(0, .26, 0); r.render(scene, cam); };
       // 目標へなめらかに近づき、着いたら描くのを止める（電池を使わない）
       const tick = (t) => {
@@ -215,7 +217,7 @@ IT.viewer = US.item({
         const more = Math.abs(dy) > .05 || Math.abs(du) > .05 || Math.abs(shell.color.r - to.r) + Math.abs(shell.color.g - to.g) + Math.abs(shell.color.b - to.b) > .002; raf = more ? requestAnimationFrame(tick) : 0;
       };
       const draw = () => { if (!raf){ last = performance.now(); raf = requestAnimationFrame(tick); } };
-      const ro = new ResizeObserver(fit); ro.observe(stage);
+      const ro = new ResizeObserver(fit); ro.observe(canvas);
       let hold = null;
       canvas.addEventListener('pointerdown', (e) => { hold = { x:e.clientX, yaw:aim.yaw }; try{ canvas.setPointerCapture(e.pointerId); }catch(_){} });
       canvas.addEventListener('pointermove', (e) => { if (hold){ turn(hold.yaw + (e.clientX - hold.x) * .55, 7); msg.textContent = ''; } });
@@ -389,7 +391,7 @@ IT.dialog = US.item({
     });
     form.addEventListener('submit', async (e) => {
       e.preventDefault(); if (send.getAttribute('aria-disabled') === 'true') return;                                       // 二重に送らない
-      if (!text.value.trim()){ say('伝えることを1文以上書いてください。'); text.focus({ preventScroll:true }); return; }
+      if (!text.value.trim()){ say('伝えることを書いてください。'); text.focus({ preventScroll:true }); return; }
       const me = ++busy, li = who; wait(true); say('');
       try{ await post(); if (me !== busy) return; li.dataset.sent = '16:20'; delete draft[li.dataset.n]; li.classList.remove('fresh'); void li.offsetWidth; li.classList.add('fresh'); leave(); }
       catch(_){ if (me !== busy) return; wait(false); say('送れませんでした。電波を確かめて、もう一度送ってください。文は残っています。', false); }
@@ -429,7 +431,7 @@ IT.stack = US.item({
       </div>
       <div class="order">
         <h3>注文の内容</h3>
-        <dl><dt>桃とミモザの枝もの</dt><dd>5,400円</dd><dt>手書きのカード「お誕生日おめでとう」</dt><dd>0円</dd><dt>配達　1月20日（水）の午前</dt><dd>880円</dd></dl>
+        <dl><dt>桃とミモザの枝もの</dt><dd>5,400円</dd><dt>手書きのカード「お誕生日おめでとう」</dt><dd>0円</dd><dt>配達　1月20日（水）午前</dt><dd>880円</dd></dl>
         <p class="total"><span>合計</span><b>6,280円</b></p>
         <p class="how" role="status"></p>
         <button type="button" class="pay">6,280円を払う</button>
@@ -659,7 +661,7 @@ IT.card = US.item({
       busy = true; send.textContent = 'カード会社に確かめています'; send.setAttribute('aria-disabled', 'true'); send.focus({ preventScroll:true });
       timer = setTimeout(() => {
         busy = false; send.textContent = 'このカードを登録する'; send.setAttribute('aria-disabled', 'false');
-        if (only(I.num.value) === DENY){ all.textContent = 'カード会社に断られました。別のカードにするか、カードの裏の電話番号に問い合わせてください。月会費はまだ払われていません。'; return; }
+        if (only(I.num.value) === DENY){ all.textContent = 'カード会社に断られました。別のカードにするか、カード会社に問い合わせてください。月会費はまだ払っていません。'; return; }
         $('.num').textContent = '•••• •••• •••• ' + only(I.num.value).slice(-4); $('.cvc').textContent = '•••'; I.num.value = I.cvc.value = '';      // 番号は画面にも残さない
         form.hidden = true; $('.ok2').hidden = false; $('.ok2 h3').focus({ preventScroll:true });
       }, 1400);
@@ -888,7 +890,7 @@ IT.photo = US.item({
     .ud-pot .look .hold2.yes{ background:none; color:var(--on); }
     .ud-pot .nav{ display:flex; gap:8px; margin-top:auto; } .ud-pot .nav .shut{ margin-left:auto; border-color:transparent; padding:0 4px; text-decoration:underline; text-underline-offset:5px; }
     .ud-pot :is(h4, .look):focus{ outline:none !important; } .ud-pot .look.off{ pointer-events:none; } .ud-pot button:focus-visible{ outline:3px solid var(--focus); outline-offset:3px; } .ud-pot [hidden]{ display:none; }
-    @container (max-width:940px){ .ud-pot .shelf{ grid-template-columns:minmax(0, 1fr); gap:20px; padding:24px; } .ud-pot .photo{ width:min(46cqi, 462px); } .ud-pot .look{ gap:0 24px; padding:24px; } .ud-pot .nav{ flex-wrap:wrap; } .ud-pot .nav .shut{ margin-left:0; } }
+    @container (max-width:860px){ .ud-pot .shelf{ grid-template-columns:minmax(0, 1fr); gap:20px; padding:24px; } .ud-pot .photo{ width:min(48cqi, 462px); align-self:start; } .ud-pot .look{ gap:0 24px; padding:24px; } .ud-pot .nav{ flex-wrap:wrap; } .ud-pot .nav .shut{ margin-left:0; } }
     @container (max-width:600px){
       .ud-pot .shelf{ height:640px; padding:24px 16px; overflow:auto; align-content:start; } .ud-pot ul{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
       .ud-pot .look{ grid-template-columns:minmax(0, 1fr); grid-template-rows:auto 1fr; padding:0; } .ud-pot .photo{ width:auto; height:270px; aspect-ratio:auto; } .ud-pot .about{ padding:14px 16px 16px; }
@@ -905,7 +907,7 @@ IT.photo = US.item({
       { n:'藍の平皿', s:'直径 21.0cm／高さ 3.4cm', y:'6,500円', t:'ふちだけ釉が流れて、うすい輪になりました。焼き魚が1尾のる大きさです。', p:[[0, 40], [5, 44], [10, 72], [20, 86]], k:.3, c:['#7d6a5a', '#2f4d68'], g:0, bg:'#d2d4d2', z:.96 },
       { n:'緑釉の花入れ', s:'胴 8.2cm／高さ 19.8cm', y:'9,800円', t:'1輪だけ挿す形です。緑の釉が肩から流れ、途中で止まった所が濃く残りました。', p:[[0, 25], [28, 39], [58, 34], [84, 13], [112, 8], [122, 11]], k:.2, c:['#b2977b', '#4a6b58'], g:.44, bg:'#c9ccc6', z:1 },
       { n:'ふた付きの塩つぼ', s:'胴 10.4cm／高さ 11.0cm', y:'8,400円', t:'ふたの裏と口には釉をかけていません。しめった日は、土が水気を吸います。', p:[[0, 32], [10, 46], [38, 52], [52, 50], [56, 47], [66, 36], [73, 15], [77, 9], [86, 10], [91, 5]], k:.2, c:['#93765f', '#c7b98f'], g:.1, seam:[54, 49], bg:'#9da9ad', z:1.05 },
-      { n:'灰かぶりの大鉢', s:'口 24.0cm／高さ 9.6cm', y:'15,000円', t:'窯の火の通り道に置いたので、片がわにだけ薪の灰がかかりました。', p:[[0, 27], [8, 31], [28, 63], [54, 82]], k:.26, c:['#7a6250', '#a39c86'], g:.34, bg:'#b7bdc2', z:1 },
+      { n:'灰かぶりの大鉢', s:'口 24.0cm／高さ 9.6cm', y:'15,000円', t:'火の通り道に置いたので、片がわに薪の灰がかかりました。', p:[[0, 27], [8, 31], [28, 63], [54, 82]], k:.26, c:['#7a6250', '#a39c86'], g:.34, bg:'#b7bdc2', z:1 },
       { n:'雪色のぐい呑み', s:'口 6.0cm／高さ 4.2cm', y:'2,800円', t:'厚くかけた白い釉が、ちぢれて小さな粒になりました。持つと少しざらりとします。', p:[[0, 20], [5, 23], [22, 42], [46, 47]], k:.24, c:['#8a6f5d', '#e6e6e1'], g:.22, bg:'#7f8b8f', z:1.05 },
     ];
     // 写真の代わりの絵。big の時だけ、ろくろの筋と土の粒まで描く（本番では、小さい写真と大きい写真の2つを用意する）
@@ -1175,22 +1177,22 @@ IT.floor = US.item({
     /* 見取り図。すべり出た床が起き上がる */
     .ud-hall .space{ perspective:1100px; } .ud-hall .plan{ position:relative; height:280px; outline:3px solid var(--wall); background:#fff; } .ud-hall .plan.rise{ animation:ud-hall-rise .45s var(--ease); }
     @keyframes ud-hall-rise{ from{ opacity:0; transform:translate(-190px, 60px) rotateX(52deg) rotateZ(-26deg) scale(.5); } 45%{ opacity:1; } }
-    .ud-hall .rm{ position:absolute; display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; padding:12px 14px; border:0; outline:2px solid var(--wall); background:#fff; color:inherit; text-align:left; font-size:14px; line-height:1.5; cursor:pointer; overflow:hidden; }
+    .ud-hall .rm{ position:absolute; display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; padding:12px 14px; border:0; outline:2px solid var(--wall); outline-offset:-1px; background:#fff; color:inherit; text-align:left; font-size:14px; line-height:1.5; cursor:pointer; overflow:hidden; }
     .ud-hall .rm b{ display:block; font-size:16px; } .ud-hall .rm em{ font-style:normal; font-weight:700; } .ud-hall .rm:hover{ background:#fff6cf; }
     .ud-hall .rm.full{ background:repeating-linear-gradient(45deg, #cdd3d7 0 1.5px, transparent 1.5px 9px), var(--full); color:#3c444a; }
     .ud-hall .rm.full :is(b, span, em){ background:inherit; background-image:none; } .ud-hall .rm[aria-pressed=true]{ background-color:var(--pick); color:var(--ink); }
     .ud-hall .rm.full[aria-pressed=true]{ background-image:repeating-linear-gradient(45deg, #b89300 0 1.5px, transparent 1.5px 9px); } .ud-hall .rm i{ font-style:normal; display:inline-block; white-space:nowrap; } .ud-hall .rm i:first-of-type{ margin-right:8px; }
-    .ud-hall .rm.me{ background:var(--ink); color:#fff; } .ud-hall .pub{ position:absolute; display:grid; place-items:center; font-size:14px; color:var(--sub); }
+    .ud-hall .rm.me{ background:var(--ink); color:#fff; } .ud-hall .pub{ position:absolute; display:grid; place-items:center; outline:2px solid var(--wall); outline-offset:-1px; background:#fff; font-size:14px; color:var(--sub); }
     .ud-hall .deal{ display:flex; align-items:center; gap:12px 20px; margin-top:auto; padding-top:18px; min-height:84px; } .ud-hall .deal p{ flex:1; margin:0; font-size:15px; line-height:1.6; }
     .ud-hall .deal p b{ display:block; font-size:17px; } .ud-hall .deal.err p b{ color:var(--bad); } .ud-hall .acts{ display:flex; gap:8px; }
     .ud-hall .deal button{ min-height:52px; padding:0 20px; border:2px solid var(--ink); border-radius:0; background:var(--ink); color:#fff; font-size:16px; font-weight:700; white-space:nowrap; cursor:pointer; }
     .ud-hall .deal button:hover{ background:#3c444a; } .ud-hall .deal .book[aria-disabled=true]{ background:#e6e9eb; border-color:#e6e9eb; color:#555e65; cursor:default; }
     .ud-hall .deal .book.back2{ background:#fff; color:var(--ink); }
     .ud-hall button:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; } .ud-hall .rm:focus-visible{ outline-offset:-5px; z-index:2; } .ud-hall [hidden]{ display:none; }
-    @container (max-width:860px){ .ud-hall .page{ grid-template-columns:minmax(0, 1fr); } .ud-hall .pickers{ padding:24px 24px 20px; border-right:0; border-bottom:2px solid var(--ink); } .ud-hall .time{ margin-right:0; } .ud-hall .floor{ padding:20px 24px 24px; } }
+    @container (max-width:860px){ .ud-hall .page{ grid-template-columns:minmax(0, 1fr); } .ud-hall .pickers{ padding:24px 24px 72px; border-right:0; border-bottom:2px solid var(--ink); } .ud-hall .time{ margin-right:0; } .ud-hall .floor{ padding:20px 24px 24px; } }
     @container (max-width:480px){
       .ud-hall .pickers{ padding:20px 16px 40px; } .ud-hall .floor{ padding:18px 16px 20px; } .ud-hall .rowsF label{ width:136px; padding:0 8px; } .ud-hall .rowsF span{ font-size:12px; } .ud-hall .tower{ left:136px; }
-      .ud-hall .plate{ width:96px; height:64px; margin:-39px 0 0 -49px; } .ud-hall .page{ --out:28px; } .ud-hall .plan{ height:300px; } .ud-hall .rm{ padding:8px 6px; font-size:13px; }
+      .ud-hall .plate{ width:96px; height:64px; margin:-39px 0 0 -49px; } .ud-hall .page{ --out:20px; } .ud-hall .plan{ height:300px; } .ud-hall .rm{ padding:8px 6px; font-size:13px; }
       .ud-hall .rm b{ font-size:13px; line-height:1.4; } .ud-hall .rm i{ display:block; } .ud-hall .deal{ flex-direction:column; align-items:stretch; } .ud-hall .acts > *{ flex:1; } .ud-hall .deal button{ padding:0 8px; font-size:15px; }
     }
     @media (prefers-reduced-motion:reduce){ .ud-hall{ --t:.01s; } .ud-hall .plan.rise{ animation:none; } }`,
@@ -1244,7 +1246,7 @@ IT.floor = US.item({
       if (isMine(lv, room)){ change(() => { mine = null; }); return; }
       busy = true; deal();
       // ここを、自分のサーバーへ申し込む処理に替える（data-race="on" にすると、先に取られた時を試せる）
-      timer = setTimeout(() => { busy = false; const r = FLOOR[lv].r[room]; if (root.dataset.race === 'on'){ r[4].push(slot); bad = `${r[0]}は、今ほかの人が先に予約しました`; room = -1; } else mine = [lv, room, slot]; paint(); }, 1200);
+      timer = setTimeout(() => { busy = false; const r = FLOOR[lv].r[room]; if (root.dataset.race === 'on'){ r[4].push(slot); bad = `${r[0]}は、今埋まりました`; room = -1; } else mine = [lv, room, slot]; paint(); }, 1200);
     });
     paint();
     return () => clearTimeout(timer);
@@ -1259,7 +1261,7 @@ IT.floor = US.item({
     { t:'予約した', note:'自分の部屋は黒くなり、建物の図でも同じ場所が黒くなります。', do:async (u) => { u.click('[data-i="1"]'); u.click('.book'); await u.wait(1300); } },
   ],
   from:[['motion-3d/space', '開く家：窓の灯りの正体が、部屋ごとに分かる', '建物の外の形と、中の部屋の場所を、ぴったり合わせて見せる'], ['motion-3d/ui', 'すわる前に、その席から見る劇場', '予約する前に、その場所を先に見せる']],
-  recipe:[['床の向き', '58度たおし、36度回す（遠近は付けない）'], ['すべり出る長さ', '床の手前へ48px（スマホ28px）'], ['すべり出る速さ', '0.4秒、cubic-bezier(.2, .8, .2, 1)'], ['見取り図が起きる動き', '0.45秒。52度たおれた所から、まっすぐへ'], ['1階ぶんの高さ', '52px。左の行と床がそろう'], ['色', '選んだ所 #ffd21f／線 #14181c／満室 #dfe3e6 にしま']],
+  recipe:[['床の向き', '58度たおし、36度回す（遠近は付けない）'], ['すべり出る長さ', '床の手前へ48px（スマホ20px）'], ['すべり出る速さ', '0.4秒、cubic-bezier(.2, .8, .2, 1)'], ['見取り図が起きる動き', '0.45秒。52度たおれた所から、まっすぐへ'], ['1階ぶんの高さ', '52px。左の行と床がそろう'], ['色', '選んだ所 #ffd21f／線 #14181c／満室 #dfe3e6 にしま']],
   reduce:'床がすべる途中と、見取り図が起き上がる動きを省き、選んだ形にすぐ変わります。',
   prompt:`市の交流館の、会議室を予約する画面を作ってください。HTML・CSS・JavaScriptだけで作ります。
 【形】左に時間（午前・午後・夜）と階の一覧、その横に5枚の床を重ねた建物の図。床は58度たおして36度回し、遠近は付けない。1階ぶんを52pxにして、一覧の行と床の高さをそろえる。右に、選んだ階の見取り図と、申し込む所を置く。
@@ -1348,7 +1350,9 @@ IT.parcel = US.item({
     .ud-box button:focus-visible, .ud-box .dims input:focus-visible, .ud-box .up2 input:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
     @container (max-width:760px){ .ud-box .page{ grid-template-columns:minmax(0, 1fr); } .ud-box .right{ border-left:0; border-top:1px solid var(--line); } }
     @container (max-width:480px){
-      .ud-box .page{ --cm:2px; } .ud-box .stand{ height:230px; } .ud-box .ground{ left:55%; top:67%; } .ud-box .size2 b{ font-size:28px; } .ud-box .dims{ gap:0 12px; padding:16px 16px 0; } .ud-box .num1 input{ width:100%; min-width:0; padding:0 8px; }
+      .ud-box .page{ --cm:1.9px; } .ud-box .carton b{ padding:0 3px; }
+      .ud-box .carton .d2{ transform:translate3d(calc(var(--w) / -2), calc(var(--h) / -2), calc(var(--d) / 2)) rotateY(34deg) rotateX(26deg) translate(calc(-100% - 2px), -50%); } .ud-box .stand{ height:230px; }
+      .ud-box .ground{ left:55%; top:67%; } .ud-box .size2 b{ font-size:28px; } .ud-box .dims{ gap:0 12px; padding:16px 16px 0; } .ud-box .num1 input{ width:100%; min-width:0; padding:0 8px; }
       .ud-box .up2{ margin:0 16px 12px; } .ud-box .right{ padding:20px 16px; }
     }
     @media (prefers-reduced-motion:reduce){ .ud-box{ --t:.01s; } }`,
@@ -1404,7 +1408,7 @@ IT.parcel = US.item({
     { t:'申し込んだ', note:'いつまでに、どこへ持っていくかを書きます。', do:(u) => { u.click('.ship'); } },
   ],
   from:[['motion-3d/ui', '3辺がはがれて並ぶ箱', '箱をしばる前に、あと何cmで1つ下の大きさになるかを見せる'], ['motion-3d/ui', '角を曲がれるか、運んでみるソファ', '数字だけでは分からない「入るか」を、同じ縮尺の形で確かめる']],
-  recipe:[['縮尺', '1cm＝3.9px（スマホ2px）。箱も荷物もA4の紙も同じ'], ['大きさの変わり方', '0.36秒、cubic-bezier(.3, 1.3, .5, 1)'], ['見る向き', '上から26度、左へ34度（perspective 1,300px）'], ['すかす面', '手前の2面。段ボール色を16%だけ'], ['すき間', '両がわに1cmずつ'], ['料金と箱', '見本のための架空の値']],
+  recipe:[['縮尺', '1cm＝3.9px（スマホ1.9px）。箱も荷物もA4の紙も同じ'], ['大きさの変わり方', '0.36秒、cubic-bezier(.3, 1.3, .5, 1)'], ['見る向き', '上から26度、左へ34度（perspective 1,300px）'], ['すかす面', '手前の2面。段ボール色を16%だけ'], ['すき間', '両がわに1cmずつ'], ['料金と箱', '見本のための架空の値']],
   reduce:'箱がのび縮みする途中を省き、合う大きさにすぐ変わります。',
   prompt:`町の発送窓口の、箱の大きさと料金が分かる画面を作ってください。HTML・CSS・JavaScriptだけで作ります。
 【形】左の上に立体の図、その下に横・奥行き・高さの欄（数字とつまみ）、右に料金の表を置く。箱はCSSの preserve-3d で、段ボール色（#c8995c）の開いた箱にする。手前の2面は16%の濃さにして、中の青い荷物とのすき間を見せる。1cm＝3.9pxで描き、横に同じ縮尺のA4の紙を置く。
@@ -1427,7 +1431,7 @@ IT.level = US.item({
           <div class="pc" data-lv="2"><i></i><u></u><button type="button" class="el"><b>布テープ</b>残り7。月曜に20届きます</button></div>
           <div class="pc" data-lv="3"><i></i><u></u><div class="el"><span>数を直す</span><span>場所を移す</span><span>札を刷る</span></div></div>
           <div class="pc" data-lv="4"><i></i><u></u><div class="el">出荷しました</div></div>
-          <div class="pc" data-lv="5"><i></i><u></u><div class="el"><b>棚を空にしますか</b>5種類、362個を0にします。<span>空にする</span></div></div>
+          <div class="pc" data-lv="5"><i></i><u></u><div class="el"><b>棚を空にしますか</b>362個を0にします。<span>空にする</span></div></div>
         </div></div>
         <div class="looks" role="group" aria-label="見え方"><label><input type="checkbox" name="tilt">ななめから見る</label><label><input type="checkbox" name="dark">暗い画面</label><label><input type="checkbox" name="same">全部同じ影にする</label></div>
       </div>
@@ -1526,7 +1530,7 @@ IT.level = US.item({
       try {
         if (root.dataset.clip === 'off') throw 0;      // data-clip="off" で、写せない時を試せる
         await navigator.clipboard.writeText(css()); box.hidden = true; $('.took').textContent = '写しました。CSSのいちばん上にはって使います。'; timer = setTimeout(() => { $('.took').textContent = ''; }, 5000);
-      } catch { $('.took').textContent = 'ブラウザに止められて、写せませんでした。下の文を選んであるので、Ctrl＋C（MacはCommand＋C）で写してください。'; box.value = css(); box.hidden = false; box.focus({ preventScroll:true }); box.select(); }
+      } catch { $('.took').textContent = '自動では写せませんでした。下の文を選んであるので、Ctrl＋C（MacはCommand＋C）で写してください。'; box.value = css(); box.hidden = false; box.focus({ preventScroll:true }); box.select(); }
     });
     paint();
     return () => clearTimeout(timer);
