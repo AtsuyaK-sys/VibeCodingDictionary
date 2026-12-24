@@ -203,7 +203,7 @@ main:focus{ outline:none; }
 .item-body{ display:flex; flex-direction:column; gap:10px; flex:1; min-width:0; padding-top:14px; }
 .item-head{ display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; }
 .item-head.has-fav{ position:relative; padding-right:36px; }
-.item h4{ margin:0; font-size:18px; line-height:1.45; min-width:0; overflow-wrap:anywhere; word-break:auto-phrase; text-wrap:pretty; }
+.item-head h4{ margin:0; font-size:18px; line-height:1.45; min-width:0; overflow-wrap:anywhere; word-break:auto-phrase; text-wrap:pretty; }
 .en{ font-size:13px; color:var(--muted); min-width:0; overflow-wrap:anywhere; }
 .desc{ margin:0; }
 .desc ul, .desc ol{ margin:4px 0; padding-left:1.3em; }
@@ -216,7 +216,7 @@ main:focus{ outline:none; }
   .item.wide:has(> .stage) .item-head{ grid-column:1 / -1; }
   .item.wide:has(> .stage) .ib-a, .item.wide:has(> .stage) .ib-b{ display:flex; flex-direction:column; gap:12px; min-width:0; }
   .item.wide:has(> .stage) .ib-a:only-of-type{ grid-column:1 / -1; }
-  .item.wide:has(> .stage) h4{ font-size:22px; }
+  .item.wide:has(> .stage) > .item-head h4{ font-size:22px; }
 }
 /* 1つだけ残った見本：左に見本、右に説明 */
 .item.solo{ grid-column:1 / -1; display:grid; grid-template-columns:var(--sw) minmax(0, 1fr); gap:0 28px; align-items:start; }
@@ -288,7 +288,7 @@ pre.out{ border-radius:4px; background:var(--code-bg); max-height:260px; }
 
 /* 点検の項目 */
 input.chk{ width:24px; height:24px; margin:0; accent-color:var(--accent); cursor:pointer; align-self:center; flex:none; }
-.item.done h4{ color:var(--muted); text-decoration:line-through; text-decoration-thickness:2px; }
+.item.done > .item-head h4{ color:var(--muted); text-decoration:line-through; text-decoration-thickness:2px; }
 .progress-box{ display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; padding:16px 0; }
 .progress-box .bar{ flex:1; min-width:180px; height:12px; background:var(--stage); border-radius:2px; overflow:hidden; }
 .progress-box .bar i{ display:block; height:100%; background:var(--accent); transition:width .3s; }
