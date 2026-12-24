@@ -335,3 +335,165 @@
 .mx-x-work-kokyaku .ichi > li > button:focus-visible{ outline-offset:-3px; }
 .mx-x-work-kokyaku :is(.jun, .syu) input:focus-visible + span{ outline:3px solid #b98a26; outline-offset:3px; }
 /*@end k2*/
+
+/*@k3*/
+/* ========== 進行表 ==========
+   5人×6日の板。PCは人が行・日が列、スマホは日が行・人が列。棒の場所は、人 --r・日 --s・日数 --n・重なりの段 --l（全部で --m 段）から決まる */
+/* 1 骨組み */
+.mx-x-work-shinko{ line-height:22px; }
+.mx-x-work-shinko .ue{ display:flex; align-items:baseline; gap:24px; padding:16px 32px 12px; }
+.mx-x-work-shinko .mati{ padding:10px 32px 16px; }
+.mx-x-work-shinko .mati ul{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); }
+.mx-x-work-shinko .mati li{ padding-right:16px; }
+.mx-x-work-shinko .e{ position:relative; height:134px; margin:4px 0 8px; }
+.mx-x-work-shinko .e svg{ position:absolute; inset:0; width:100%; height:100%; }
+.mx-x-work-shinko .nm{ display:flex; align-items:center; gap:8px; }
+.mx-x-work-shinko .iro{ padding:0 8px; border:1px solid #777; }
+.mx-x-work-shinko .naosu{ display:grid; grid-template-columns:104px minmax(0, 1fr); align-items:start; padding:14px 32px 12px; }
+.mx-x-work-shinko .naosu h5{ line-height:36px; }
+.mx-x-work-shinko .naosu ul{ min-height:76px; display:grid; grid-template-columns:max-content minmax(0, 1fr); gap:4px 20px; align-content:start; align-items:center; }
+.mx-x-work-shinko .naosu li{ display:contents; }
+.mx-x-work-shinko .naosu li span{ line-height:34px; }
+.mx-x-work-shinko .naosu li button{ justify-self:start; }
+.mx-x-work-shinko :is(.naosu, .oki) button{ min-height:34px; padding:0 14px; border:1px solid #777; border-radius:0; background:#fff; color:inherit; white-space:nowrap; cursor:pointer; }
+.mx-x-work-shinko .hyo{ display:grid; grid-template:"k h" auto "n b" 325px / 104px minmax(0, 1fr); padding:12px 32px 16px; }
+.mx-x-work-shinko .hibi{ grid-area:h; display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); }
+.mx-x-work-shinko .hibi li{ padding:0 0 6px 8px; }
+.mx-x-work-shinko .hata{ display:block; width:fit-content; max-width:100%; }
+.mx-x-work-shinko .hito{ grid-area:n; display:grid; grid-template-rows:repeat(5, minmax(0, 1fr)); }
+.mx-x-work-shinko .hito li{ display:flex; flex-direction:column; justify-content:center; border-top:1px solid #777; }
+.mx-x-work-shinko .ba{ grid-area:b; position:relative; display:grid; grid-template:repeat(5, minmax(0, 1fr)) / repeat(6, minmax(0, 1fr)); background:#fff; border-bottom:1px solid #777; }
+.mx-x-work-shinko .ma{ grid-area:calc(var(--r) + 1) / calc(var(--d) + 1); display:grid; place-items:center; border:solid #ccc; border-width:0 0 0 1px; box-shadow:inset 0 1px 0 #777; font-style:normal; }
+.mx-x-work-shinko .sen{ position:absolute; z-index:1; top:0; bottom:0; left:calc(var(--d) * 100% / 6); border-left:2px dashed #777; pointer-events:none; }
+.mx-x-work-shinko .bo{ position:absolute; z-index:2; left:calc(var(--s) * 100% / 6 + 4px); width:calc(var(--n) * 100% / 6 - 7px); top:calc((var(--r) + var(--l) / var(--m)) * 20% + 5px / var(--m)); height:calc(20% / var(--m) - 9px / var(--m)); display:flex; align-items:center; gap:6px; padding:0 10px; border:1px solid #777; border-radius:0; background:#eee; color:inherit; text-align:left; white-space:nowrap; cursor:pointer; touch-action:manipulation; }
+.mx-x-work-shinko .bo.on{ z-index:4; outline:3px solid #22262a; outline-offset:1px; }
+.mx-x-work-shinko .ato{ position:absolute; z-index:1; left:calc(var(--s) * 100% / 6 + 2px); width:calc(var(--n) * 100% / 6 - 3px); top:calc(var(--r) * 20% + 3px); height:calc(20% - 5px); border:2px solid #22262a; pointer-events:none; }
+.mx-x-work-shinko .sita{ display:grid; grid-template-columns:minmax(0, 1fr) 300px; gap:24px; align-items:start; padding:14px 32px 18px; }
+.mx-x-work-shinko .sita.era{ position:sticky; bottom:var(--xs-bar); z-index:8; }
+.mx-x-work-shinko .wa:has(.hiku) .sita{ position:static; }
+.mx-x-work-shinko .ugo{ min-height:72px; }
+.mx-x-work-shinko .oki{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+.mx-x-work-shinko .go{ width:100%; min-height:52px; border:1px solid #333; border-radius:0; background:#ddd; color:inherit; cursor:pointer; }
+.mx-x-work-shinko .err{ margin-top:8px; }
+.mx-x-work-shinko footer{ padding:10px 32px 18px; }
+@container (max-width:599px){
+  .mx-x-work-shinko .ue{ display:block; padding:12px 14px; }
+  .mx-x-work-shinko .mati{ padding:8px 14px 12px; }
+  .mx-x-work-shinko .mati ul{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px 12px; }
+  .mx-x-work-shinko .mati li{ padding:0; }
+  .mx-x-work-shinko .e{ height:88px; }
+  .mx-x-work-shinko .nm{ flex-wrap:wrap; gap:0 6px; }
+  .mx-x-work-shinko .naosu{ display:block; padding:12px 14px; }
+  .mx-x-work-shinko .naosu ul{ grid-template-columns:minmax(0, 1fr); min-height:0; gap:0; }
+  .mx-x-work-shinko .naosu li span{ line-height:22px; padding:6px 0; }
+  .mx-x-work-shinko .naosu li button{ margin-bottom:10px; }
+  .mx-x-work-shinko :is(.naosu, .oki) button{ min-height:44px; }
+  .mx-x-work-shinko .hyo{ grid-template:"k n" auto "h b" 504px / 58px minmax(0, 1fr); padding:12px 14px 16px 10px; }
+  .mx-x-work-shinko .hibi{ grid-template:repeat(6, minmax(0, 1fr)) / minmax(0, 1fr); }
+  .mx-x-work-shinko .hibi li{ padding:3px 2px 0 0; border-top:1px solid #777; white-space:nowrap; }
+  .mx-x-work-shinko .hata{ white-space:normal; line-height:16px; }
+  .mx-x-work-shinko .hito{ grid-template:auto / repeat(5, minmax(0, 1fr)); }
+  .mx-x-work-shinko .hito span{ max-width:30px; }
+  .mx-x-work-shinko.has-type .hito span{ max-width:26px; }
+  .mx-x-work-shinko .hito li{ border:0; align-items:center; text-align:center; padding-bottom:6px; }
+  .mx-x-work-shinko .ba{ grid-template:repeat(6, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr)); }
+  .mx-x-work-shinko .ma{ grid-area:calc(var(--d) + 1) / calc(var(--r) + 1); }
+  .mx-x-work-shinko .sen{ left:0; right:0; bottom:auto; top:calc(var(--d) * 100% / 6 - 1px); border:0; border-top:2px dashed #777; }
+  .mx-x-work-shinko .bo{ writing-mode:vertical-rl; top:calc(var(--s) * 100% / 6 + 3px); height:calc(var(--n) * 100% / 6 - 5px); left:calc((var(--r) + var(--l) / var(--m)) * 20% + 3px); width:calc(20% / var(--m) - 5px); padding:5px 0; gap:3px; justify-content:start; line-height:1.2; }
+  .mx-x-work-shinko .ato{ top:calc(var(--s) * 100% / 6 + 1px); height:calc(var(--n) * 100% / 6 - 1px); left:calc(var(--r) * 20% + 1px); width:calc(20% - 1px); }
+  .mx-x-work-shinko .sita{ display:block; padding:12px 14px 16px; }
+  .mx-x-work-shinko .ugo{ min-height:0; margin-bottom:14px; }
+  .mx-x-work-shinko .sita.era{ display:contents; }
+  .mx-x-work-shinko .era .ugo{ position:sticky; bottom:var(--xs-bar); z-index:8; margin:0; padding:10px 14px 12px; background:#fff; border-top:3px solid #22262a; border-bottom:1px solid #777; }
+  .mx-x-work-shinko .era .siru{ padding:12px 14px 16px; }
+  .mx-x-work-shinko footer{ padding:10px 14px 16px; }
+}
+/* 2 文字：Zen角ゴシック。日にちの数字と、直す所の数だけを大きく */
+.mx-x-work-shinko.has-type{ font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif; font-weight:500; font-size:15px; }
+.mx-x-work-shinko.has-type :is(.mise, .nm b, .hito b, .go){ font-weight:700; font-size:16px; }
+.mx-x-work-shinko.has-type h3{ font-size:26px; line-height:36px; font-weight:900; }
+.mx-x-work-shinko.has-type .naosu h5{ font-size:16px; font-weight:700; white-space:nowrap; }
+.mx-x-work-shinko.has-type .naosu h5 b{ font-size:32px; font-weight:900; margin-left:4px; }
+.mx-x-work-shinko.has-type .hibi b{ font-size:28px; line-height:34px; font-weight:900; margin-right:1px; }
+.mx-x-work-shinko.has-type :is(.yu, .lm, .iro, .hito span, footer, .ma){ font-size:13px; line-height:20px; }
+.mx-x-work-shinko.has-type .hata{ font-size:12px; line-height:20px; font-weight:700; }
+.mx-x-work-shinko.has-type .bo b{ font-weight:700; }
+.mx-x-work-shinko.has-type .oki button{ font-weight:700; }
+.mx-x-work-shinko.has-type .err{ font-weight:700; }
+@container (max-width:599px){
+  .mx-x-work-shinko.has-type h3{ font-size:22px; line-height:30px; }
+  .mx-x-work-shinko.has-type .hibi li{ font-size:13px; }
+  .mx-x-work-shinko.has-type .hibi b{ font-size:20px; line-height:24px; }
+  .mx-x-work-shinko.has-type .hata{ line-height:15px; }
+  .mx-x-work-shinko.has-type .bo{ font-size:12px; }
+  .mx-x-work-shinko.has-type .hito span{ font-size:12px; line-height:15px; }
+}
+@container (max-width:279px){
+  .mx-x-work-shinko.has-type .hyo{ grid-template-columns:52px minmax(0, 1fr); padding-right:10px; }
+  .mx-x-work-shinko.has-type .bo{ font-size:11px; }
+}
+/* 3 色：道具は墨と灰。色が付くのは、家に塗る色だけ。赤は、直す所だけ */
+.mx-x-work-shinko.has-color{ --sumi:#22262a; --hai:#eceeed; --aka:#c8201c; --sen:#b9bfc2; color:var(--sumi); background:#fff; }
+.mx-x-work-shinko.has-color :is(.ue, .mati){ background:var(--hai); }
+.mx-x-work-shinko.has-color :is(.yu, .lm, .hito span, footer, .yasu){ color:#565d63; }
+.mx-x-work-shinko.has-color .iro{ background:var(--c); border-color:var(--c); color:var(--t); }
+.mx-x-work-shinko.has-color .hata{ background:var(--c); color:var(--t); padding:0 5px; }
+.mx-x-work-shinko.has-color .naosu:not(.nasi) :is(h5, li span){ color:var(--aka); }
+.mx-x-work-shinko.has-color .naosu li span{ font-weight:700; }
+.mx-x-work-shinko.has-color :is(.naosu, .oki) button{ border-color:var(--sumi); }
+.mx-x-work-shinko.has-color .hito li{ border-color:var(--sumi); }
+.mx-x-work-shinko.has-color .ma{ border-color:var(--sen); box-shadow:inset 0 1px 0 var(--sumi); }
+.mx-x-work-shinko.has-color .yasu{ background:repeating-linear-gradient(135deg, #e3e6e6 0 5px, #f3f4f4 5px 10px); }
+.mx-x-work-shinko.has-color .sen{ border-color:var(--c); }
+.mx-x-work-shinko.has-color .bo{ border:2px solid var(--c); background:#fff; }
+.mx-x-work-shinko.has-color .w1{ background:var(--c1); }
+.mx-x-work-shinko.has-color .w2{ background:var(--c2); border-color:var(--c2); }
+.mx-x-work-shinko.has-color .w3{ background:var(--c); color:var(--t); }
+.mx-x-work-shinko.has-color .kasa{ background:#f6cfcb; }
+.mx-x-work-shinko.has-color .go{ background:var(--sumi); border-color:var(--sumi); color:#fff; }
+.mx-x-work-shinko.has-color .go:disabled{ background:#fff; color:var(--sumi); cursor:default; }
+.mx-x-work-shinko.has-color .sita{ background:var(--hai); }
+.mx-x-work-shinko.has-color .e{ --pic:var(--c2); }
+.mx-x-work-shinko .ma.ok{ background:repeating-linear-gradient(90deg, #22262a 0 2px, transparent 2px 6px) 0 0 / 100% 3px no-repeat, #f0f0f0; cursor:pointer; }
+.mx-x-work-shinko.has-color .ma.ok{ background:color-mix(in srgb, var(--c) 26%, #fff); box-shadow:inset 0 1px 0 var(--sumi), inset 0 0 0 3px #fff, inset 0 0 0 5px var(--c); }
+/* 4 絵：4軒の家と足場。棒の右はしは、刷毛の跡 */
+.mx-x-work-shinko .kabe{ fill:#fff; stroke:#22262a; stroke-width:1.500; }
+.mx-x-work-shinko li[data-w="1"] .kabe{ fill:var(--c1); }
+.mx-x-work-shinko li[data-w="2"] .kabe{ fill:var(--c2); }
+.mx-x-work-shinko li[data-w="3"] .kabe{ fill:var(--c); }
+.mx-x-work-shinko .yn{ fill:#41474d; }
+.mx-x-work-shinko .md{ fill:#f6f8f8; stroke:#22262a; stroke-width:1.500; }
+.mx-x-work-shinko .ms{ stroke:#22262a; stroke-width:1.200; }
+.mx-x-work-shinko .to{ fill:#41474d; }
+.mx-x-work-shinko .ji{ stroke:#22262a; stroke-width:2; }
+.mx-x-work-shinko .pl{ fill:none; stroke:#7c858b; stroke-width:2.200; }
+.mx-x-work-shinko .pl.t{ stroke-width:1.200; }
+.mx-x-work-shinko .bd{ stroke:#7c858b; stroke-width:4; }
+.mx-x-work-shinko .late :is(.pl, .bd){ stroke:#c8201c; }
+.mx-x-work-shinko.has-color .late .lm{ color:var(--aka); font-weight:700; }
+.mx-x-work-shinko.has-art .bo{ border-radius:0; }
+.mx-x-work-shinko.has-art :is(.w2, .w3){ background:none; border-color:transparent; }
+.mx-x-work-shinko.has-art :is(.w2, .w3)::before{ content:""; position:absolute; inset:-2px; z-index:-1; background:var(--c2); clip-path:polygon(0 0, calc(100% - 3px) 0, 100% 9%, calc(100% - 7px) 17%, calc(100% - 1px) 27%, calc(100% - 5px) 38%, calc(100% - 9px) 46%, 100% 58%, calc(100% - 4px) 68%, calc(100% - 8px) 78%, calc(100% - 1px) 88%, calc(100% - 5px) 100%, 0 100%); }
+.mx-x-work-shinko.has-art .w3::before{ background:var(--c); }
+@container (max-width:599px){
+  .mx-x-work-shinko.has-art :is(.w2, .w3)::before{ clip-path:polygon(0 0, 100% 0, 100% calc(100% - 3px), 90% 100%, 82% calc(100% - 6px), 72% calc(100% - 1px), 61% calc(100% - 4px), 53% calc(100% - 8px), 41% 100%, 31% calc(100% - 4px), 21% calc(100% - 7px), 11% calc(100% - 1px), 0 calc(100% - 5px)); }
+}
+/* 直す所のある棒 */
+.mx-x-work-shinko.has-color .ng{ padding-left:34px; }
+.mx-x-work-shinko.has-color .ng::after{ content:"!"; position:absolute; top:-2px; bottom:-2px; left:-2px; width:24px; display:grid; place-items:center; background:var(--aka); color:#fff; font:900 16px/1 "Zen Kaku Gothic New", sans-serif; writing-mode:horizontal-tb; }
+@container (max-width:599px){
+  .mx-x-work-shinko.has-color .ng{ padding:20px 0 0; }
+  .mx-x-work-shinko.has-color .ng::after{ right:-2px; bottom:auto; width:auto; height:18px; font-size:14px; }
+}
+/* 5 動き */
+.mx-x-work-shinko.has-move .bo{ cursor:grab; }
+.mx-x-work-shinko.has-move .hiku, .mx-x-work-shinko.has-move .hiku .bo{ cursor:grabbing; }
+/* 6 仕上げ */
+.mx-x-work-shinko .err{ display:flex; gap:8px; color:#b01a16; font-weight:700; }
+.mx-x-work-shinko .err::before{ content:"!"; flex:none; width:22px; height:22px; background:#b01a16; color:#fff; text-align:center; }
+.mx-x-work-shinko.has-done :is(.naosu, .oki) button:hover{ background:#dfe3e3; }
+.mx-x-work-shinko.has-done .go:not(:disabled):hover{ background:#41474d; }
+.mx-x-work-shinko.has-done .sumi .hito b::after{ content:""; display:inline-block; width:11px; height:6px; margin-left:8px; border:solid #22262a; border-width:0 0 3px 3px; transform:translateY(-4px) rotate(-45deg); }
+.mx-x-work-shinko :focus-visible{ outline:3px solid #22262a !important; outline-offset:3px; }
+.mx-x-work-shinko .go:focus-visible{ outline-offset:3px; }
+/*@end k3*/

@@ -9,10 +9,10 @@ const fonts = new Set(), font = (q) => { if (fonts.has(q)) return; fonts.add(q);
 let uid = 0;   // id が、作り直しやほかの件と重ならないようにする
 const ids = (S) => { const u = 'wk' + (++uid); S.uid = u; S.root.querySelectorAll('*').forEach((n) => ['id', 'for', 'name', 'aria-describedby', 'aria-labelledby', 'aria-controls'].forEach((a) => { const v = n.getAttribute(a); if (v && v.includes('ID-')) n.setAttribute(a, v.replace(/ID-/g, u + '-')); })); };
 // 並びが変わる時：前の場所を覚えておき、変えた後に、前の場所から今の場所へ動かす。q = 動く物（data-k が名札）。新しい物は、うすく出る（data-new があれば、上のふちの下から出てくる）
-function flip(S, q, change, sec = .28){
+function flip(S, q, change, sec = .28, e0){
   const was = new Map(S.$$(q).map((e) => [e.dataset.k, e.getBoundingClientRect()])); if (S._flip) S._flip(); change();
   const L = S.$$(q).map((e) => { const a = was.get(e.dataset.k), b = e.getBoundingClientRect(); return { e, a, x:a ? a.left - b.left : 0, y:a ? a.top - b.top : e.dataset.new ? -b.height : 0 }; }).filter((o) => !o.a || abs(o.x) + abs(o.y) > 1);
-  S._flip = S.tween(sec, (k) => L.forEach(({ e, a, x, y }) => { if (a || y) e.style.transform = k < 1 ? `translate(${x * (1 - k)}px,${y * (1 - k)}px)` : ''; else e.style.opacity = k < 1 ? k : ''; }));
+  S._flip = S.tween(sec, (k) => L.forEach(({ e, a, x, y }) => { if (a || y) e.style.transform = k < 1 ? `translate(${x * (1 - k)}px,${y * (1 - k)}px)` : ''; else e.style.opacity = k < 1 ? k : ''; }), e0);
 }
 
 /* ---------- 受注の管理画面 ---------- 干物の通販。14件の注文を、箱14個に見立てる。箱は「出せない・出せる・発送済み」の3つの場所のどこかに必ずあり、しぼり込みのボタンと、次にする事が、その場所に付いている */
@@ -514,6 +514,231 @@ kaku();
 <\/script>`,
 });
 /*@end k2*/
+
+/*@k3*/
+/* ---------- 進行表 ---------- 塗装店の1週間。5人×6日の板に、作業の棒を置く。色が付くのは、家に塗る色だけ。洗い・下塗り・中塗り・上塗りの順に、棒の色が濃くなる */
+const HI = [12, 13, 14, 15, 16, 17], hiT = (d) => `${HI[d]}日（${wd(2027, 4, HI[d])}）`, HITO = ['戸川', '真壁', '水口', '平田', '小笹'], NURI = ['洗い', '下塗り', '中塗り', '上塗り'], YASUMI = { '2-0':1, '0-5':1 };   // 休み：水口の12日、戸川の17日
+const IE = [   // 家, 色の名前, 塗る色, 上塗りの字の色, 足場をはずす日（何番目の日の朝か。8より先は来週）, 足場をはずす日の書き方
+  { na:'白浜', iro:'青ねず', c:'#3f6685', t:'#fff', lim:4 }, { na:'大谷', iro:'こげ茶', c:'#7a4a2c', t:'#fff', lim:5 }, { na:'杉江', iro:'からし', c:'#e0a81e', t:'#22262a', lim:8, raw:20 }, { na:'西村', iro:'灰みどり', c:'#547a5e', t:'#fff', lim:11, raw:23 } ];
+const SIGOTO = [   // 家, 作業, 人, 何番目の日から, 何日
+  [0, 2, 1, 0, 2], [0, 3, 0, 3, 2], [1, 1, 0, 0, 2], [1, 2, 2, 2, 1], [1, 3, 2, 3, 2], [2, 0, 3, 0, 1], [2, 1, 3, 1, 2], [2, 2, 4, 3, 2], [3, 0, 4, 0, 1], [3, 1, 1, 1, 2], [3, 2, 3, 4, 2],
+].map(([h, w, r, s, n], i) => ({ id:'b' + i, h, w, r, s, n }));
+const limT = (h) => h.raw ? `${h.raw}日（${wd(2027, 4, h.raw)}）` : hiT(h.lim), mixW = (c, k) => '#' + [1, 3, 5].map((i) => round(255 + (parseInt(c.slice(i, i + 2), 16) - 255) * k).toString(16).padStart(2, '0')).join('');
+const MADO = (x, y, w, h) => `<path class="md" d="M${x} ${y}h${w}v${h}h-${w}Z"/><path class="ms" d="M${x + w / 2} ${y}v${h}"/>`, TO = (x, y, w, h) => `<path class="to" d="M${x} ${y}h${w}v${h}h-${w}Z"/>`;
+const IEZU = [   // 200×130。地面は122。塗る壁（kabe）だけに、家の色が付く
+  `<path class="kabe" d="M50 122V60L100 34l50 26v62Z"/><path class="yn" d="M36 66 100 30l64 36-4 6L100 39 40 72Z"/>${MADO(64, 68, 24, 18)}${MADO(112, 68, 24, 18)}${MADO(62, 98, 34, 16)}${TO(114, 95, 20, 27)}`,
+  `<path class="kabe" d="M30 122V78h140v44Z"/><path class="yn" d="M18 80 42 50h116l24 30ZM126 40h12v14h-12Z"/>${MADO(44, 90, 34, 20)}${MADO(88, 90, 34, 20)}${TO(134, 90, 22, 32)}`,
+  `<path class="kabe" d="M40 122V44h72v36h52v42Z"/><path class="yn" d="M34 38h84v7H34ZM112 75h58v6h-58Z"/>${MADO(52, 56, 20, 16)}${MADO(82, 56, 20, 16)}${MADO(50, 92, 34, 18)}${MADO(128, 92, 26, 16)}${TO(92, 94, 16, 28)}`,
+  `<path class="kabe" d="M48 122V46l106 24v52Z"/><path class="yn" d="M38 34 166 63v9L38 43Z"/>${MADO(62, 62, 22, 18)}${MADO(100, 72, 22, 16)}${MADO(96, 98, 42, 14)}${TO(62, 94, 20, 28)}` ];
+const ASIBA = `<path class="pl" d="${[22, 61, 100, 139, 178].map((x) => `M${x} 26V122`).join('')}"/><path class="bd" d="M18 54h164M18 88h164"/><path class="pl t" d="M18 42h164M18 76h164M18 110h164M22 88 61 54M61 122 100 88M139 54 178 88M100 88 139 122"/>`;
+const siHTML = `<div class="wa">
+  <header class="ue" data-box><p class="mise">あおば塗装店</p><h3>4月12日（${wd(2027, 4, 12)}）から17日（${wd(2027, 4, 17)}）の進行表</h3></header>
+  <section class="mati" aria-label="4軒の家" data-box><p class="yu">土曜の夕方には、こうなります。</p><ul>${IE.map((h, i) => `<li style="--c:${h.c};--c1:${mixW(h.c, .2)};--c2:${mixW(h.c, .55)};--t:${h.t}"><div class="e" data-pic="${h.na}さん邸"><svg viewBox="0 0 200 130" aria-hidden="true">${IEZU[i]}<path class="ji" d="M0 122.500h200"/></svg><svg class="asi" viewBox="0 0 200 130" aria-hidden="true">${ASIBA}</svg></div><p class="nm"><b>${h.na}さん邸</b><span class="iro">${h.iro}</span></p><p class="lm">足場をはずす日 ${limT(h)}</p></li>`).join('')}</ul></section>
+  <section class="naosu" aria-label="直す所" data-box><h5>直す所 <b><output></output></b></h5><ul></ul></section>
+  <section class="hyo" aria-label="人ごとの予定" data-box>
+    <ol class="hibi">${HI.map((d, i) => { const h = IE.find((x) => x.lim === i); return `<li><b>${d}</b>日 ${wd(2027, 4, d)}${h ? `<span class="hata" style="--c:${h.c};--t:${h.t}">${h.na}の足場をはずす</span>` : ''}</li>`; }).join('')}</ol>
+    <ul class="hito">${HITO.map((t) => `<li><b>${t}</b><span>あき<output></output>日</span></li>`).join('')}</ul>
+    <div class="ba">${HITO.map((_, r) => HI.map((_, d) => `<i class="ma${YASUMI[r + '-' + d] ? ' yasu' : ''}" data-r="${r}" data-d="${d}" style="--r:${r};--d:${d}">${YASUMI[r + '-' + d] ? '休み' : ''}</i>`).join('')).join('')}${IE.filter((h) => h.lim < 6).map((h) => `<i class="sen" style="--d:${h.lim};--c:${h.c}"></i>`).join('')}<i class="ato" hidden></i></div>
+  </section>
+  <section class="sita" aria-label="動かす・知らせる" data-box><div class="ugo"><p><output></output></p><div class="oki"></div></div><div class="siru"><button type="button" class="go"><output></output></button><p class="err" role="alert" hidden></p></div></section>
+  <footer><p>店・人・家は架空です。塗る順と日数は、この画面のために決めた値です。</p></footer></div>`;
+
+function shinko(S){
+  font('Zen+Kaku+Gothic+New:wght@500;700;900');
+  const { $, $$, nar, data:D } = S, ba = $('.ba'), er = $('.err'), pos0 = () => Object.fromEntries(SIGOTO.map((j) => [j.id, { r:j.r, s:j.s }]));
+  if (!D.pos) Object.assign(D, { pos:pos0(), sel:null, hist:[], sent:null, msg:'' });
+  const J = Object.fromEntries(SIGOTO.map((j) => [j.id, j])), at = (j) => D.pos[j.id], end = (j) => at(j).s + j.n - 1, name = (j) => `${IE[j.h].na}さん邸の${NURI[j.w]}`;
+  const onDay = (r, d, but) => SIGOTO.filter((j) => j !== but && at(j).r === r && d >= at(j).s && d <= end(j));
+  /* その場所に置いて、問題が出ないか：休み・ほかの棒・足場をはずす日・塗る順 */
+  const fits = (j, r, s) => { for (let d = s; d < s + j.n; d++) if (d > 5 || YASUMI[r + '-' + d] || onDay(r, d, j).length) return false; if (s + j.n > IE[j.h].lim) return false; return !SIGOTO.some((o) => o.h === j.h && (o.w < j.w && end(o) >= s || o.w > j.w && at(o).s < s + j.n)); };
+  const places = (j) => HITO.flatMap((_, r) => HI.map((_, s) => ({ r, s }))).filter((p) => !(p.r === at(j).r && p.s === at(j).s) && fits(j, p.r, p.s)).sort((a, b) => (a.r !== at(j).r) - (b.r !== at(j).r) || abs(a.s - at(j).s) - abs(b.s - at(j).s));
+  function check(){
+    const L = [];
+    HITO.forEach((t, r) => { const ds = HI.map((_, d) => d).filter((d) => onDay(r, d).length > 1); if (ds.length){ const js = [...new Set(ds.flatMap((d) => onDay(r, d)))].sort((a, b) => at(b).s - at(a).s); L.push({ t:`${t}さんの${hiT(ds[0])}${ds.length > 1 ? 'から' : ''}に、${onDay(r, ds[0]).length}つの仕事が重なっています。`, id:(js.find((j) => places(j).length) || js[0]).id, js, ds:ds.map((d) => r + '-' + d) }); }
+      HI.forEach((_, d) => { if (YASUMI[r + '-' + d] && onDay(r, d).length) L.push({ t:`${t}さんは、${hiT(d)}が休みです。`, id:onDay(r, d)[0].id, js:onDay(r, d), ds:[r + '-' + d] }); }); });
+    SIGOTO.forEach((j) => { if (end(j) >= IE[j.h].lim) L.push({ t:`${name(j)}が、足場をはずす${hiT(IE[j.h].lim)}にかかっています。`, id:j.id, js:[j], ds:[], late:j.h });
+      const p = SIGOTO.find((o) => o.h === j.h && o.w === j.w - 1); if (p && end(p) >= at(j).s) L.push({ t:`${name(j)}が、${NURI[p.w]}の終わる前に始まります。`, id:j.id, js:[j], ds:[] }); });
+    return L;
+  }
+  const bar = new Map(SIGOTO.map((j) => { const h = IE[j.h], b = document.createElement('button'); b.type = 'button'; b.className = 'bo w' + j.w; b.dataset.k = j.id; b.style.cssText = `--n:${j.n};--c:${h.c};--c1:${mixW(h.c, .2)};--c2:${mixW(h.c, .55)};--t:${h.t}`; b.innerHTML = `<b>${h.na}</b> <span>${NURI[j.w]}</span>`; ba.append(b); return [j.id, b]; }));
+  let was = {}, stopA = () => {};
+  function paint(){
+    const L = check(), bad = new Set(L.flatMap((x) => x.js.map((j) => j.id))), sel = D.sel && J[D.sel], P = sel ? places(sel) : [], ok = new Set(P.flatMap((p) => Array.from({ length:sel.n }, (_, i) => p.r + '-' + (p.s + i)))), kasa = new Set(L.flatMap((x) => x.ds));
+    /* 棒の場所。同じ人の同じ日に2つあれば、半分の太さで並べる */
+    HITO.forEach((_, r) => { const js = SIGOTO.filter((j) => at(j).r === r).sort((a, b) => at(a).s - at(b).s || a.w - b.w), lane = []; js.forEach((j) => { let l = 0; while (lane[l] !== undefined && lane[l] >= at(j).s) l++; lane[l] = end(j); j.l = l; }); js.forEach((j) => { j.m = max(...HI.map((_, d) => d >= at(j).s && d <= end(j) ? max(...onDay(r, d).map((o) => o.l)) + 1 : 1)); }); });
+    SIGOTO.forEach((j) => { const b = bar.get(j.id), p = at(j), s = b.style; s.setProperty('--r', p.r); s.setProperty('--s', p.s); s.setProperty('--l', j.l); s.setProperty('--m', j.m); b.classList.toggle('ng', bad.has(j.id)); b.classList.toggle('on', D.sel === j.id); b.setAttribute('aria-pressed', String(D.sel === j.id)); b.setAttribute('aria-label', `${name(j)}。${HITO[p.r]}さん、${hiT(p.s)}から${j.n}日${bad.has(j.id) ? '。直す所あり' : ''}`); });
+    ba.style.setProperty('--c', sel ? IE[sel.h].c : ''); $$('.ma').forEach((m) => { const k = m.dataset.r + '-' + m.dataset.d; m.classList.toggle('ok', ok.has(k)); m.classList.toggle('kasa', kasa.has(k)); });
+    $$('.hito li').forEach((n, r) => { n.querySelector('output').textContent = HI.filter((_, d) => !YASUMI[r + '-' + d] && !onDay(r, d).length).length; });
+    /* 直す所 */
+    const ul = $('.naosu ul'); $('.naosu h5 output').textContent = L.length; $('.naosu').classList.toggle('nasi', !L.length);
+    ul.replaceChildren(...(L.length ? L.map((x) => { const li = document.createElement('li'); li.innerHTML = `<span><output>${x.t}</output></span><button type="button" data-j="${x.id}" aria-label="${x.t}動かせる日を見る"><output>動かせる日を見る</output></button>`; return li; }) : [Object.assign(document.createElement('li'), { innerHTML:'<span><output>重なりも、期限すぎもありません。</output></span>' })]));
+    /* 家の絵：土曜の夕方に終わっている塗りの色。期限に間に合えば、足場がはずれる */
+    $$('.mati li').forEach((n, i) => { const h = IE[i], done = max(-1, ...SIGOTO.filter((j) => j.h === i && end(j) < h.lim).map((j) => j.w)), late = L.some((x) => x.late === i), off = h.lim < 6 && done === 3 && !late, a = n.querySelector('.asi'), k = i; n.dataset.w = done < 0 && i === 0 ? 1 : done; n.classList.toggle('late', late);
+      if (off && was[k] === false){ stopA(); stopA = S.tween(.5, (t) => { a.style.clipPath = `inset(${(t * 100).toFixed(1)}% 0 0 0)`; }, ease.inOutCubic || undefined); } else a.style.clipPath = off ? 'inset(100% 0 0 0)' : ''; was[k] = off; });
+    /* 下の帯 */
+    const u = $('.ugo output'), oki = $('.oki'); $('.sita').classList.toggle('era', !!sel); oki.replaceChildren();
+    const add = (t, c, d) => { const b = document.createElement('button'); b.type = 'button'; b.className = c; Object.assign(b.dataset, d); b.append(Object.assign(document.createElement('output'), { textContent:t })); oki.append(b); };
+    if (sel){ u.textContent = P.length ? `${name(sel)}（${sel.n}日）を、どこへ移しますか。` : `${name(sel)}（${sel.n}日）は、今のままでは置ける所がありません。先に、ほかの棒を動かしてください。`; P.slice(0, 4).forEach((p) => add(`${HITO[p.r]}さん ${HI[p.s]}日から`, 'ok', { r:p.r, s:p.s })); add('やめる', 'ya', {}); }
+    else { u.textContent = D.msg || '棒を押すと、動かせる日が見えます。'; if (D.hist.length) add('元にもどす', 'mo', {}); }
+    const g = $('.go'), ch = D.sent ? HITO.filter((_, r) => SIGOTO.some((j) => (D.sent[j.id].r === r || at(j).r === r) && (D.sent[j.id].r !== at(j).r || D.sent[j.id].s !== at(j).s))) : HITO; g.disabled = !!D.sent && !ch.length; $('.hyo').classList.toggle('sumi', g.disabled); g.firstChild.textContent = !D.sent ? 'この予定を、5人に知らせる' : ch.length ? `変わった${ch.length}人に、知らせる` : '5人に知らせました';
+  }
+  const quiet = () => { er.hidden = true; }, sel = (id) => { quiet(); D.sel = id; D.msg = ''; paint(); if (id) S.say($('.ugo output').textContent); };
+  /* はまる動き：近くまで来て、いちど遅くなり、最後のすき間でぴたっと入る */
+  const hama = (k) => k < .7 ? .92 * ease.outCubic(k / .7) : .92 + .08 * ((k - .7) / .3) ** 2;
+  function move(id, r, s, keep){
+    const j = J[id], p = at(j); r = clamp(r, 0, 4); s = clamp(s, 0, 6 - j.n); const same = r === p.r && s === p.s; quiet();
+    flip(S, '.bo', () => { bar.get(id).style.transform = ''; if (!same){ D.hist.push([id, p.r, p.s]); D.pos[id] = { r, s }; D.msg = `${name(j)}を、${HITO[r]}さんの${hiT(s)}からに移しました。`; } if (!keep) D.sel = null; paint(); }, .36, hama);
+    bar.get(id).style.zIndex = 5; S._flipEnd = setTimeout(() => { if (bar.get(id)) bar.get(id).style.zIndex = ''; }, 500);
+    if (!same) S.say(D.msg + (check().length ? `直す所は、あと${check().length}つです。` : '直す所は、なくなりました。')); return !same;
+  }
+  S.offs.push(() => clearTimeout(S._flipEnd));
+  /* 押して選び、板の空いた所を押して移す。矢印キーでも1日ずつ動く */
+  let drag = null, skip = false;
+  bar.forEach((b, id) => {
+    S.on(b, 'click', (e) => { e.stopPropagation(); if (skip){ skip = false; return; } sel(D.sel === id ? null : id); });
+    S.on(b, 'keydown', (e) => { if (e.key === 'Escape') return sel(null); const v = { ArrowLeft:[-1, 0], ArrowRight:[1, 0], ArrowUp:[0, -1], ArrowDown:[0, 1] }[e.key]; if (!v) return; e.preventDefault(); const [dd, dr] = nar ? [v[1], v[0]] : v, p = D.pos[id]; if (D.sel !== id) sel(id); if (!move(id, p.r + dr, p.s + dd, true)) S.say('これより先へは、動かせません。'); });
+    S.on(b, 'pointerdown', (e) => { if (e.pointerType !== 'mouse' || e.button) return; drag = { id, x:e.clientX, y:e.clientY, on:false }; });
+  });
+  const cell = () => { const w = ba.clientWidth, h = ba.clientHeight; return nar ? { d:h / 6, r:w / 5 } : { d:w / 6, r:h / 5 }; }, tame = (u) => { const n = round(u), f = u - n; return n + f * (.2 + 1.6 * abs(f)); };   // 1ますの近くで重くなり、吸い寄せられる
+  const go = (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y, j = J[drag.id], p = at(j), c = cell(); if (!drag.on){ if (Math.hypot(dx, dy) < 5) return; drag.on = true; if (S._flip) S._flip(); sel(drag.id); $('.ato').hidden = false; ba.classList.add('hiku'); }
+    const ud = clamp((nar ? dy : dx) / c.d, -p.s, 6 - j.n - p.s), ur = clamp((nar ? dx : dy) / c.r, -p.r, 4 - p.r), a = $('.ato'); drag.s = p.s + round(ud); drag.r = p.r + round(ur); const X = (nar ? tame(ur) * c.r : tame(ud) * c.d), Y = (nar ? tame(ud) * c.d : tame(ur) * c.r);
+    bar.get(drag.id).style.transform = `translate(${X}px,${Y}px)`; bar.get(drag.id).style.zIndex = 6; a.style.cssText = `--n:${j.n};--r:${drag.r};--s:${drag.s}`; };
+  const up = () => { if (!drag) return; const g = drag; drag = null; if (!g.on) return; skip = true; setTimeout(() => { skip = false; }, 0); $('.ato').hidden = true; ba.classList.remove('hiku'); move(g.id, g.r, g.s); };
+  addEventListener('pointermove', go); addEventListener('pointerup', up); addEventListener('pointercancel', up); S.offs.push(() => { removeEventListener('pointermove', go); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); });
+  S.on(ba, 'click', (e) => { const m = e.target.closest('.ma'); if (!m || !D.sel) return; const j = J[D.sel], r = +m.dataset.r, d = +m.dataset.d; let s = d; if (!fits(j, r, d)) for (let i = 1; i < j.n; i++) if (d - i >= 0 && fits(j, r, d - i)){ s = d - i; break; } move(j.id, r, s); });
+  const modosu = () => { const [id, r, s] = D.hist.pop(); flip(S, '.bo', () => { D.pos[id] = { r, s }; D.sel = null; D.msg = '1つ前にもどしました。'; paint(); }, .36, hama); S.say(D.msg); };
+  S.on($('.oki'), 'click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.className === 'ok'){ const id = D.sel; move(id, +b.dataset.r, +b.dataset.s); bar.get(id).focus({ preventScroll:true }); } else if (b.className === 'mo') modosu(); else { const id = D.sel; sel(null); bar.get(id).focus({ preventScroll:true }); } });
+  S.on($('.naosu ul'), 'click', (e) => { const b = e.target.closest('button'); if (!b) return; sel(b.dataset.j); bar.get(b.dataset.j).focus({ preventScroll:!nar }); });
+  S.on('.go', 'click', () => { const L = check(); if (L.length){ sel(L[0].id); if (S.has('done')){ er.textContent = `直す所が、あと${L.length}つあります。1つめの棒を選びました。`; er.hidden = false; } return; } D.sent = JSON.parse(JSON.stringify(D.pos)); D.sel = null; D.hist = []; D.msg = '5人のスマホに、自分の行だけを送りました。'; paint(); S.say(D.msg); });
+  const zero = () => { if (S._flip) S._flip(); stopA(); was = {}; Object.assign(D, { pos:pos0(), sel:null, hist:[], sent:null, msg:'' }); quiet(); paint(); };
+  S.play = () => { zero(); move('b1', 0, 2); };
+  S.era = () => { zero(); sel('b9'); };
+  S.naosita = () => { zero(); D.pos.b1 = { r:0, s:2 }; D.pos.b9 = { r:4, s:1 }; paint(); };
+  S.mada = () => { zero(); $('.go').click(); };
+  S.okuru = () => { S.naosita(); $('.go').click(); };
+  S.nai = () => { zero(); sel('b5'); };
+  S.onStep(() => { quiet(); }); paint();
+}
+/* 頼み方の文：shinko */
+const S_NERAI = '[[塗装店]]の1週間の予定から、重なりと期限すぎを見つけ、その場で動かして、5人に知らせられる画面にします。';
+const S1 = [
+  ['画面の文字', '「[[あおば塗装店]]」「4月12日（月）から17日（土）の進行表」「土曜の夕方には、こうなります。」「棒を押すと、動かせる日が見えます。」「この予定を、5人に知らせる」「店・人・家は架空です。塗る順と日数は、この画面のために決めた値です。」'],
+  ['家（足場をはずす日）', IE.map((h) => `${h.na}さん邸　${h.iro}　${limT(h)}`)],
+  ['仕事（はじめの置き方）', HITO.map((t, r) => `${t}　${SIGOTO.filter((j) => j.r === r).map((j) => `${IE[j.h].na}の${NURI[j.w]}＝${HI[j.s]}日${j.n > 1 ? `と${HI[j.s] + 1}日` : ''}`).join('、')}${r === 2 ? '、12日は休み' : r === 0 ? '、17日は休み' : ''}`)],
+  ['置いてよい所', '休みでない、ほかの仕事と重ならない、足場をはずす前の日までに終わる、洗い・下塗り・中塗り・上塗りの順が守られる'],
+  ['直す所（2つ）', '「真壁さんの13日（火）に、2つの仕事が重なっています。」「白浜さん邸の上塗りが、足場をはずす16日（金）にかかっています。」。横に「動かせる日を見る」'],
+  ['選んだ時', '「西村さん邸の下塗り（2日）を、どこへ移しますか。」「真壁さん 14日から」「小笹さん 13日から」「やめる」'],
+  ['スマホ', '縦と横を入れかえ、列が人、行が日。棒の字は縦書き。移す先のボタンは、画面の下に付いてくる'],
+];
+const S2 = [['書体', 'Zen Kaku Gothic New の500・700・900'], ['大きさ', '「直す所」の数32px、日にちの数字28px（スマホ20px）、題26px、棒と人の名前15〜16px、説明13px'], ['棒の字', '家の名前は700、作業は500']];
+const S3 = [['墨', '#22262a。文字、線、ボタン'], ['灰', '#eceeed。上と下の帯'], ['家の色', IE.map((h) => `${h.iro} ${h.c}`).join('、')], ['棒', '洗い＝白に色のふち、下塗り＝色20%にふち、中塗り＝色55%、上塗り＝色100%'], ['赤', '#c8201c。直す所の文、棒の左の「!」、期限にかかる家']];
+const S4 = [['家', 'SVG。三角の屋根・平屋・2階と平屋・片流れの4つ。屋根と戸は #41474d'], ['足場', '灰色の柱5本と、板2段と筋かい'], ['棒の右はし', '3〜9pxのぎざぎざ。中塗りと上塗りだけ']];
+const S5 = [['棒', '0.36秒。7割の時間で92%まで進み、残りの8%を速くなりながら進む'], ['マウスで引く時', '1ますからのずれ f を f×(0.2＋1.6×|f|) にする'], ['足場', '0.5秒。上から下へ消える']];
+const S6 = [
+  ['直す所があるのに押した', '「直す所が、あと2つあります。1つめの棒を選びました。」'], ['置ける所がない', '「杉江さん邸の洗い（1日）は、今のままでは置ける所がありません。先に、ほかの棒を動かしてください。」'],
+  ['直し終えた', '「重なりも、期限すぎもありません。」'], ['移した後', '「白浜さん邸の上塗りを、戸川さんの14日（水）からに移しました。」と「元にもどす」'],
+  ['知らせた後', '「5人に知らせました」。また動かしたら「変わった2人に、知らせる」'], ['キー', '矢印で1日・1人ずつ動く。Esc でやめる'],
+];
+IT.shinko = XS.item({
+  cls:'mx-x-work-shinko', name:'進行表：人ごとの1週間から、重なりと期限すぎを見つけて動かす', en:'Weekly Crew Schedule',
+  head:['進行表', '人ごとの1週間から、重なりと期限すぎを見つけて動かす'],
+  kata:['[[人]]を行、[[日]]を列にした板に、[[仕事]]を棒で置く。期限は、日にちの下の旗と、縦の点線で見せる。', '板の上に、[[直す所]]を文で並べる。押すと、その棒が選ばれ、置ける所だけに色が付く。', '棒の色は[[行き先]]で決め、[[進み具合]]は色の濃さで見せる。', '直す所が0になったら、[[予定が変わった人]]だけに知らせる。'],
+  tags:['予定', '進行表', '重なり', '期限', 'ドラッグ', '1週間'],
+  desc:'塗装店の5人の、1週間の予定です。棒の色は、その家に塗る色。洗い・下塗り・中塗り・上塗りと進むほど、濃くなります。「直す所」を押すと棒が選ばれ、置ける所に色が付きます。そこを押すか、棒をマウスで引くと移せます。白浜さん邸の上塗りが間に合うと、上の絵で壁がぬり終わり、足場がはずれます。直す所が0になったら、5人に知らせます。',
+  html:siHTML, build:shinko,
+  steps:[
+    { id:'frame', now:'上に4軒の家、次に直す所、その下に5人×6日の板。', facts:S1,
+      ask:S_NERAI + '上から、4軒の家、「直す所」、5人×6日の板、知らせるボタンです。板は、人が行、日が列で、仕事を日数の長さの棒で置きます。同じ日に2つある人の行では、棒を半分の太さにして上下に並べ、行の高さは変えません。足場をはずす日は、日にちの下に旗を立て、板の中へ縦の点線を引きます。棒を押すと、置いてよい所だけが分かるようにし、そこを押すと移ります。まず線と14pxの文字だけで作り、家は四角にします。',
+      mine:'足場をはずす日＝動かせない日（納品、会場を返す日）。塗る順＝先に終わらせる仕事の順。この2つを、自分の仕事に書きかえる。',
+      uses:[['teamwork/plan', '締め切りから逆に引く', '足場をはずす日を先に立て、その前に上塗りが終わるかを見ます。', '.sen'],
+        ['ux-writing/errors', '防ぐ設計', '置いてよい所を先に見せるので、置いてから断られることがありません。', '.naosu']] },
+    { id:'type', now:'日にちと、直す所の数だけが大きい。', facts:S2,
+      ask:'離れて見ても、「何日か」と「直す所がいくつか」が読める、作業場の壁の[[予定表]]のような字にします。角のすっきりしたゴシック1種類だけで、大きさと太さの差で見せます。日にちの数字と、直す所の数だけを、いちばん太く大きくしてください。棒の中は、家の名前を太く、作業の名前をふつうの太さにして、1行に並べます。説明の字は小さくしますが、細くはしません。',
+      mine:'大きくする2つ＝「いつ」と「あといくつ」。ほかは大きくしない。',
+      uses:[['color-typography/jpfont', 'Zen Kaku Gothic New', '太さの種類が多いので、1つの書体だけで、数字と説明の差を付けられます。', '.hibi']] },
+    { id:'color', now:'画面の部品は墨と灰。色は、家に塗る色だけ。', facts:S3,
+      ask:'[[塗る色]]が主役に見える画面にします。文字・線・ボタンは、墨と灰だけ。色は、[[4軒の家]]に塗る色だけに使い、その家の棒・色の名札・旗を、同じ色でそろえます。棒は、洗いから上塗りへ進むほど、同じ色を濃くしてください。塗り重ねる回数が、そのまま見えます。赤は、直す所だけに使います。直す所は、色だけでなく「!」の印と文でも伝えます。棒を選んだ時は、置ける所を、その家の色でうすくぬります。',
+      mine:'家の色＝品物や行き先の色（路線、教室、店）。部品に色を使わない決まりは、残す。',
+      uses:[['dataviz/basic', '凡例', '家の絵の下の、色の名札が凡例です。棒にも家の名前を書いたので、見くらべずに読めます。', '.mati'],
+        ['accessibility/color', '色だけで伝えない', '直す所は、赤と「!」と文の3つで知らせます。', '.naosu']] },
+    { id:'art', now:'土曜の夕方の、4軒の姿。間に合わない家は、足場が赤い。', facts:S4,
+      ask:'予定を動かすと[[現場]]がどうなるかを、上の絵で見せます。4軒を、形のちがう家として正面から描き、同じ地面の線に並べます。壁だけに、土曜の夕方までに終わる塗りの濃さで色を付けてください。屋根・窓・戸は、墨と白です。足場をはずす日が来週の家と、間に合わない家には、足場を重ねます。間に合わない家の足場は、赤にします。中塗りと上塗りの棒は、右はしを、刷毛で塗り終えたようなぎざぎざにします。',
+      mine:'家の絵＝予定どおりに終わった時の、出来上がりの姿（会場、畑、棚）。飾りの絵にしない。',
+      uses:[['motion-3d/ui', '家族の水が埋めていく棚', '借りたのは、決めた事の結果が、絵の中の物の姿で見える所です。棒を動かすと、壁と足場が変わります。', '.mati']] },
+    { id:'move', now:'棒が、ますにぴたっとはまる。間に合うと、足場がはずれる。', facts:S5, at:'.ba', show:(S) => S.play(),
+      ask:'[[棒]]を動かした時に、はまった手ごたえと、その結果が分かる動きにします。移す棒は、今の場所から新しい場所へまっすぐ動き、近くでいちど遅くなってから、最後のすき間をぴたっと詰めます。はね返りは付けません。マウスで引いている間は、ますの近くで重くなり、行き先のますを墨の枠で囲みます。期限に間に合うようになった家では、同時に、足場が上からはずれていきます。ほかの棒は動かしません。',
+      mine:'足場がはずれる動き＝「これで間に合う」と分かる変化。例「準備が済んだ会場に、あかりがつく」',
+      tries:[['もう一度動かす', (S) => S.play()]],
+      uses:[['motion-machines/ui', '掛け金がはまる並べ替え', '借りたのは、入れる所の近くで重くなり、吸い寄せられてはまる所です。', '.ba'],
+        ['motion-math/ui', 'スナップと吸い付き', 'いちばん近い日へ、四捨五入で合わせています。', '.bo.w3']] },
+    { id:'done', now:'直す所が残っていれば止める。引かなくても、ボタンとキーで動かせる。', facts:S6, open:(S) => S.mada(),
+      ask:'直し忘れたまま[[5人]]に送ってしまわない画面にします。直す所が残っている時に「知らせる」を押したら、数を言って、1つめの棒を選びます。置ける所が無い棒では、先に何をすればよいかを言います。移すたびに「元にもどす」を出してください。知らせた後にまた動かしたら、予定が変わった人の数をボタンに出し、その人だけに知らせます。マウスで引けない人のために、行き先のボタンと矢印キーでも、同じ事ができるようにします。',
+      mine:'知らせる相手は「変わった人だけ」。全員に毎回送ると、読まれなくなる。',
+      changes:[['置ける所がない', '.ugo', '次にする事を言う', (S) => S.nai()], ['直し終えた', '.naosu', '0になった時の文', (S) => S.naosita()], ['知らせた後', '.siru', '同じ事を2回送らせない', (S) => S.okuru()]],
+      tries:[['残ったまま押す', (S) => S.mada(), '.siru']],
+      uses:[['accessibility/keyboard', 'ドラッグの代わり', 'マウスで引けなくても、ボタンか矢印キーで移せます。', '.ugo'],
+        ['ux-writing/buttons', '取り消し（元に戻す）', '移すたびに出るので、ためしに動かしてみることができます。', '.ugo']] },
+  ],
+  fixes:[
+    ['全員の仕事が同じ色の棒で並び、どこがおかしいのか、自分でさがすことになる。', '板の上に「直す所」の数と文を出してください。「だれの・何日に・何が起きているか」を1行で書き、押すと、その棒が選ばれるようにします。棒の色は[[家]]ごとに決めた色、直す所だけに赤い「!」を付けます。'],
+    ['スマホで横に長い表になり、右へ送らないと、週の後半が見えない。', 'スマホでは、縦と横を入れかえてください。列が5人、行が6日です。棒は縦に伸ばし、字を縦書きにして、1週間が横に送らずに見えるようにします。移す先は、画面の下に付いてくるボタンで選びます。'],
+  ],
+  recipe:[['板', '5行×6列。1行65px、スマホは1日84px'], ['重なり', '棒を半分の太さにして、上下に並べる'], ['棒の濃さ', '白・20%・55%・100%'], ['動き', '0.36秒。最後の8%で、ぴたっと詰める'], ['色', '墨 #22262a、灰 #eceeed、赤 #c8201c と、家の4色'], ['書体', 'Zen Kaku Gothic New']],
+  reduce:'棒はすぐ新しい場所に替わり、足場も、すぐ消えた形になります。',
+  prompt:`${S_NERAI}[[家の壁を塗る、5人の小さな店（架空）]]の、1週間の進行表です。HTML・CSS・JavaScript だけの1ページで、外部の画像は使いません。
+・組み方：上から、4軒の家の絵、直す所の文、5人×6日の板、知らせるボタン。人が行、日が列。同じ日に2つある人は、棒を半分の太さで上下に並べる。スマホは縦と横を入れかえる。
+・見せ方：部品は墨と灰だけ。色は家に塗る色だけで、作業が進むほど濃くする。足場をはずす日は、旗と縦の点線。
+・動き：棒は、ますの近くで遅くなり、ぴたっとはまる。期限に間に合うと、絵の中の足場が上からはずれる。
+・終わり方：直す所が0になったら、5人に知らせる。後から動かしたら、変わった人だけに知らせる。
+・入れない物：横に送る表、仕事ごとのカード、人の丸い写真。
+【中身】
+${XS.list(S1)}
+【文字】
+${XS.list(S2)}
+【色】
+${XS.list(S3)}
+【絵】SVG で描く
+${XS.list(S4)}
+【動き】
+${XS.list(S5)}
+【状態】
+${XS.list(S6)}`,
+  code:`<!-- このまま .html として保存すると動く。棒を押すと置ける所に色が付き、押すとそこへはまる -->
+<style>
+body{ margin:0; padding:20px; font:500 15px/1.5 "Zen Kaku Gothic New", sans-serif; color:#22262a; }
+#ita{ position:relative; display:grid; grid-template:repeat(3, 64px) / repeat(6, 1fr); max-width:760px; border-bottom:1px solid #22262a; }
+#ita i{ border-top:1px solid #22262a; border-left:1px solid #b9bfc2; font-style:normal; }
+#ita i.ok{ background:#c9d5de; box-shadow:inset 0 0 0 3px #fff, inset 0 0 0 5px #3f6685; cursor:pointer; }
+.bo{ position:absolute; left:calc(var(--s) * 100% / 6 + 4px); width:calc(var(--n) * 100% / 6 - 7px); top:calc(var(--r) * 100% / 3 + 5px); height:54px;
+  border:0; background:var(--c); color:#fff; font:700 15px "Zen Kaku Gothic New", sans-serif; cursor:pointer; }
+.bo.on{ outline:3px solid #22262a; outline-offset:1px; } .bo.ng{ box-shadow:inset 8px 0 #c8201c; }
+</style>
+<p id="sirase" role="status"></p><div id="ita"></div><p>行＝戸川・真壁・水口　列＝12日から17日。白浜は、16日の朝に足場をはずす。</p>
+<script>
+const HITO = ['戸川', '真壁', '水口'];
+// r = だれ, s = 何番目の日から, n = 何日, lim = この日より前に終わらせる
+const bo = [{ na:'白浜 上塗り', r:0, s:3, n:2, lim:4, c:'#3f6685' }, { na:'大谷 上塗り', r:2, s:3, n:2, lim:5, c:'#7a4a2c' }, { na:'西村 下塗り', r:1, s:1, n:2, lim:6, c:'#547a5e' }];
+const okeru = (b, r, s) => s + b.n <= b.lim && !bo.some((o) => o !== b && o.r === r && o.s < s + b.n && s < o.s + o.n);   // そこに置いてよいか
+let ima = null;
+for (let r = 0; r < 3; r++) for (let d = 0; d < 6; d++){ const m = document.createElement('i'); m.style.gridArea = (r + 1) + '/' + (d + 1); m.dataset.r = r; m.dataset.d = d; m.onclick = () => utusu(r, d); ita.append(m); }
+bo.forEach((b) => { b.el = document.createElement('button'); b.el.className = 'bo'; b.el.textContent = b.na; b.el.style.setProperty('--n', b.n); b.el.style.setProperty('--c', b.c);
+  b.el.onclick = () => { ima = ima === b ? null : b; kaku(); };
+  b.el.onkeydown = (e) => { const v = { ArrowLeft:-1, ArrowRight:1 }[e.key]; if (v){ e.preventDefault(); ima = b; utusu(b.r, b.s + v); } }; ita.append(b.el); });
+function kaku(){
+  bo.forEach((b) => { b.el.style.setProperty('--r', b.r); b.el.style.setProperty('--s', b.s); b.el.classList.toggle('on', b === ima); b.el.classList.toggle('ng', b.s + b.n > b.lim); });
+  document.querySelectorAll('#ita i').forEach((m) => { let ok = false; if (ima) for (let k = 0; k < ima.n; k++) ok = ok || (m.dataset.d - k >= 0 && okeru(ima, +m.dataset.r, m.dataset.d - k)); m.classList.toggle('ok', ok); });
+  const n = bo.filter((b) => b.s + b.n > b.lim).length;
+  sirase.textContent = n ? '直す所が、' + n + 'つあります。' : '期限すぎは、ありません。';
+}
+function utusu(r, d){
+  if (!ima) return; const b = ima; let s = Math.max(0, d); while (s > d - b.n + 1 && s > 0 && !okeru(b, r, s)) s--;
+  if (!okeru(b, r, s)) return; const a = b.el.getBoundingClientRect(); b.r = r; b.s = s; ima = null; kaku(); const z = b.el.getBoundingClientRect(), x = a.left - z.left, y = a.top - z.top;
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) b.el.animate([{ transform:'translate(' + x + 'px,' + y + 'px)', easing:'ease-out' }, { transform:'translate(' + x * .08 + 'px,' + y * .08 + 'px)', offset:.7, easing:'ease-in' }, { transform:'none' }], 360);   // 近くで遅くなり、最後にぴたっと詰める
+}
+kaku();
+<\/script>`,
+});
+/*@end k3*/
 
 const pick = (...k) => k.filter((x) => IT[x]).map((x) => IT[x]);
 TABS.push(XS.tab({ id:'work', label:'仕事の画面', icon:'▤',
