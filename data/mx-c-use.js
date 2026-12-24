@@ -890,6 +890,181 @@ IT.tags = US.item({
 【動きを減らす設定】動かさずにすぐ並べる。`,
 });
 
+IT.filter = US.item({
+  cls:'uc-filter', name:'絞りこむと並び直る一覧', en:'Filterable grid with animated reordering', tags:['一覧', '絞りこみ', '並べかえ'],
+  desc:'布の切り売り店の一覧です。<b>条件を選ぶと、合わない物はその場で消え、残った物だけが新しい場所へ動きます。</b>動いた道すじが見えるので、さっき見ていた布を見失いません。1つも残らない時は、どの条件を外せば何点出るかを書いて、押せるようにします。',
+  html:`
+    <div class="app">
+      <header><h3>切り売りの布</h3><p class="count" role="status"></p></header>
+      <form>
+        <fieldset>
+          <legend>柄</legend>
+          <label><input type="radio" name="look" value="" checked><span>すべて</span></label>
+          <label><input type="radio" name="look" value="しま"><span>しま</span></label>
+          <label><input type="radio" name="look" value="格子"><span>格子</span></label>
+          <label><input type="radio" name="look" value="水玉"><span>水玉</span></label>
+          <label><input type="radio" name="look" value="無地"><span>無地</span></label>
+        </fieldset>
+        <fieldset>
+          <legend>素材</legend>
+          <label><input type="radio" name="made" value="" checked><span>すべて</span></label>
+          <label><input type="radio" name="made" value="綿"><span>綿</span></label>
+          <label><input type="radio" name="made" value="麻"><span>麻</span></label>
+          <label><input type="radio" name="made" value="毛"><span>毛</span></label>
+        </fieldset>
+        <div class="sort">
+          <label for="uc-filter-sort">並び</label>
+          <select id="uc-filter-sort" name="sort"><option value="new">入荷が新しい</option><option value="cheap">安い</option><option value="wide">幅が広い</option></select>
+        </div>
+      </form>
+      <div class="none" hidden><p></p><button type="button"></button></div>
+      <ul class="shelf"></ul>
+    </div>`,
+  css:`
+    .uc-filter{
+      --ink:#161616;         /* 文字と線。色は布だけに付ける */
+      --soft:#5e5e5e; --line:#c9c9c9; --focus:#1a5fb4;
+      --move:460ms;          /* 残った布が動く速さ */
+      --gone:140ms;          /* 消える布 */
+      --next:18ms;           /* となりより、少しずつ遅れて動き出す */
+      color:var(--ink); background:#fff;
+    }
+    .uc-filter .app{ padding:24px 32px 32px; }
+    .uc-filter header{ display:flex; align-items:baseline; gap:16px; }
+    .uc-filter h3{ margin:0; font-size:24px; font-weight:400; line-height:1.4; letter-spacing:.06em; }
+    .uc-filter .count{ margin:0; font-size:14px; }
+    .uc-filter form{ display:flex; flex-wrap:wrap; gap:8px 40px; margin:8px 0 20px; padding-bottom:8px; border-bottom:1px solid var(--ink); }
+    .uc-filter fieldset{ display:flex; align-items:center; gap:0 4px; min-width:0; margin:0; padding:0; border:0; }
+    .uc-filter legend{ float:left; padding:0 12px 0 0; }
+    .uc-filter legend, .uc-filter .sort label{ font-size:13px; line-height:44px; color:var(--soft); }
+    .uc-filter fieldset label{ position:relative; cursor:pointer; }
+    .uc-filter fieldset input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+    .uc-filter fieldset span{ display:grid; place-items:center; min-width:44px; height:44px; padding:0 8px; font-size:15px; white-space:nowrap; }
+    .uc-filter fieldset :checked + span{ font-weight:700; box-shadow:inset 0 -3px 0 var(--ink); }
+    .uc-filter fieldset :focus-visible + span, .uc-filter :is(select, button):focus-visible{ outline:3px solid var(--focus); outline-offset:1px; }
+    .uc-filter .sort{ display:flex; align-items:center; gap:12px; margin-left:auto; }
+    .uc-filter select{ height:44px; padding:0 8px; border:1px solid var(--ink); border-radius:0; background:#fff; font-family:inherit; font-size:15px; }
+
+    .uc-filter .shelf{ position:relative; display:grid; grid-template-columns:repeat(4, 1fr); gap:20px 16px; min-height:348px; align-content:start; margin:0; padding:0; list-style:none; }
+    .uc-filter .shelf li{ background:#fff; }
+    .uc-filter .cloth{ display:block; height:112px; margin-bottom:8px; background-color:var(--a); }
+    .uc-filter .shelf b{ display:block; font-size:15px; line-height:1.5; }
+    .uc-filter .shelf small{ display:flex; justify-content:space-between; gap:8px; font-size:13px; line-height:1.6; color:var(--soft); font-variant-numeric:tabular-nums; }
+    .uc-filter .shelf small span:last-child{ color:var(--ink); }
+
+    /* 布の柄。小さなますに2色（--a と --b）で線を引き、くり返す */
+    .uc-filter .stripe{ background-image:linear-gradient(90deg, var(--b) 50%, transparent 50%); background-size:18px 18px; }
+    .uc-filter .pin{ background-image:linear-gradient(90deg, var(--b) 2px, transparent 2px); background-size:14px 14px; }
+    .uc-filter .gingham{ --m:color-mix(in srgb, var(--b) 55%, transparent); background-image:linear-gradient(90deg, var(--m) 50%, transparent 50%), linear-gradient(var(--m) 50%, transparent 50%); background-size:24px 24px; }
+    .uc-filter .tartan{ --m:color-mix(in srgb, var(--b) 60%, transparent); background-image:linear-gradient(90deg, transparent 8px, var(--c) 8px 10px, transparent 10px 22px, var(--m) 22px), linear-gradient(transparent 8px, var(--c) 8px 10px, transparent 10px 22px, var(--m) 22px); background-size:44px 44px; }
+    .uc-filter .dot{ background-image:radial-gradient(circle, var(--b) 4.5px, transparent 5px), radial-gradient(circle, var(--b) 4.5px, transparent 5px); background-size:28px 28px; background-position:0 0, 14px 14px; }
+    .uc-filter .weave{ --m:color-mix(in srgb, var(--b) 24%, transparent); background-image:linear-gradient(90deg, var(--m) 1px, transparent 1px), linear-gradient(var(--m) 1px, transparent 1px); background-size:3px 3px; }
+
+    .uc-filter .none{ position:absolute; z-index:1; margin-top:24px; }
+    .uc-filter .none p{ margin:0 0 12px; font-size:18px; font-weight:700; }
+    .uc-filter .none button{ min-height:48px; padding:0 20px; border:1px solid var(--ink); border-radius:0; background:var(--ink); color:#fff; font-size:15px; font-weight:700; cursor:pointer; }
+    .uc-filter [hidden]{ display:none; }
+
+    @container (max-width:760px){
+      .uc-filter .sort{ margin-left:0; }
+      .uc-filter .shelf{ grid-template-columns:repeat(3, 1fr); }
+    }
+    @container (max-width:520px){
+      .uc-filter .app{ padding:12px 16px 24px; }
+      .uc-filter form{ gap:0; }
+      .uc-filter fieldset{ gap:0; width:100%; }
+      .uc-filter legend{ width:36px; padding:0; }
+      .uc-filter fieldset span{ padding:0 6px; }
+      .uc-filter .sort{ margin-top:8px; }
+      .uc-filter .shelf{ grid-template-columns:repeat(2, 1fr); gap:16px 12px; }
+      .uc-filter .cloth{ height:104px; }
+      .uc-filter .shelf small{ display:block; }
+      .uc-filter .shelf small span{ display:block; }
+    }`,
+  js:(root) => {
+    const form = root.querySelector('form'), shelf = root.querySelector('.shelf'), count = root.querySelector('.count'), none = root.querySelector('.none');
+    const calm = matchMedia('(prefers-reduced-motion:reduce)');
+    const ms = (name) => parseFloat(getComputedStyle(root).getPropertyValue(name));
+    // 名前、柄、素材、幅（cm）、1mの値段、布の見た目
+    const CLOTH = [
+      ['ストライプ 藍', 'しま', '綿', 110, 1180, 'stripe', '--a:#f7f7f4; --b:#2b4a7d'],
+      ['ギンガム 赤', '格子', '綿', 108, 980, 'gingham', '--a:#fbfaf6; --b:#b93a32'],
+      ['麻 からし', '無地', '麻', 135, 1980, 'weave', '--a:#c99a2e; --b:#5c420a'],
+      ['水玉 紺', '水玉', '綿', 112, 880, 'dot', '--a:#23304d; --b:#f6f4ec'],
+      ['タータン 緑', '格子', '毛', 148, 2680, 'tartan', '--a:#2f5b48; --b:#16283c; --c:#e0c25a'],
+      ['帆布 墨', '無地', '綿', 114, 1340, 'weave', '--a:#3a3b3c; --b:#c8c8c8'],
+      ['細じま 若草', 'しま', '麻', 140, 2140, 'pin', '--a:#dfe5c8; --b:#5f7a35'],
+      ['フラノ 灰', '無地', '毛', 150, 2450, 'weave', '--a:#a9aaab; --b:#4e5052'],
+    ].map(([name, look, made, wide, yen, cls, colors], i) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<i class="cloth ${cls}" style="${colors}"></i><b>${name}</b><small><span>${made}・幅${wide}cm</span><span>${yen.toLocaleString()}円／m</span></small>`;
+      return { li, name, look, made, wide, yen, i };
+    });
+    const ORDER = { new:(a, b) => a.i - b.i, cheap:(a, b) => a.yen - b.yen, wide:(a, b) => b.wide - a.wide };
+    const match = (look, made) => CLOTH.filter((c) => (!look || c.look === look) && (!made || c.made === made));
+
+    function show(first){
+      const { look, made, sort } = form.elements, hit = match(look.value, made.value).sort(ORDER[sort.value]);
+      const box = shelf.getBoundingClientRect(), old = new Map();
+      for (const li of shelf.children) if (!li.dataset.out) old.set(li, li.getBoundingClientRect());      // 動いている途中なら、その途中の場所
+      const keep = new Set(hit.map((c) => c.li));
+
+      // 合わない布は、その場に置いたまま消す。並びからは先に外れるので、残った布がすぐ動ける
+      for (const [li, r] of old) if (!keep.has(li)){
+        if (calm.matches || first){ li.remove(); continue; }
+        const ghost = li.cloneNode(true);
+        ghost.dataset.out = '1'; ghost.setAttribute('aria-hidden', 'true');
+        ghost.style.cssText = `position:absolute; left:${r.left - box.left}px; top:${r.top - box.top}px; width:${r.width}px`;
+        li.replaceWith(ghost);
+        ghost.animate({ opacity:[1, 0], transform:['none', 'scale(.94)'] }, { duration:ms('--gone'), fill:'forwards' }).finished.then(() => ghost.remove());
+      }
+      hit.forEach((c) => shelf.append(c.li));
+
+      // 残った布は、前の場所から今の場所へ。長く動く布ほど、少し早く出て、列がそろったまま動く
+      if (!first && !calm.matches) hit.forEach(({ li }, n) => {
+        li.getAnimations().forEach((a) => a.cancel());
+        const a = old.get(li), b = li.getBoundingClientRect(), delay = n * ms('--next');
+        if (!a) li.animate({ opacity:[0, 1], transform:['scale(.94)', 'none'] }, { duration:240, delay:ms('--gone') + delay, easing:'ease-out', fill:'backwards' });
+        else if (a.left !== b.left || a.top !== b.top) li.animate({ transform:[`translate(${a.left - b.left}px, ${a.top - b.top}px)`, 'none'] }, { duration:ms('--move'), delay, easing:'cubic-bezier(.3, .9, .3, 1)', fill:'backwards' });
+      });
+
+      count.textContent = hit.length === CLOTH.length ? `全${CLOTH.length}点` : `${CLOTH.length}点のうち${hit.length}点`;
+      none.hidden = !!hit.length;
+      if (!hit.length) offer(look.value, made.value);
+    }
+
+    // 0点の時：柄か素材のどちらかを外して、多く残る方をすすめる
+    function offer(look, made){
+      const onlyLook = match(look, '').length, onlyMade = match('', made).length, dropMade = onlyLook >= onlyMade;
+      none.querySelector('p').textContent = `${made}の${look}は、いま店にありません`;
+      const b = none.querySelector('button');
+      b.textContent = dropMade ? `素材を選ばずに、${look}を${onlyLook}点見る` : `柄を選ばずに、${made}を${onlyMade}点見る`;
+      b.onclick = () => {
+        const all = form.querySelector(`[name=${dropMade ? 'made' : 'look'}][value=""]`);
+        all.checked = true; show(); all.focus({ preventScroll:true });
+      };
+    }
+    form.addEventListener('change', () => show());
+    form.addEventListener('submit', (e) => e.preventDefault());
+    show(true);
+  },
+  states:[
+    { t:'ふつう', note:'柄か素材を選んでください。動いている途中で別の条件に変えても、その場所から動き直します。' },
+    { t:'しまだけ', do:async (u) => { await u.wait(300); u.click('[value=しま]'); await u.wait(400); } },
+    { t:'麻だけ', note:'残った2枚が左へつめ、ほかはその場で消えます。', do:async (u) => { await u.wait(300); u.click('[value=麻]'); await u.wait(400); } },
+    { t:'安い順', note:'8枚とも残して、場所だけを入れかえます。', do:async (u) => { await u.wait(300); u.set('select', 'cheap'); await u.wait(400); } },
+    { t:'0点', note:'外すと何点出るかを、ボタンにします。', do:async (u) => { u.click('[value=水玉]'); u.click('[value=麻]'); await u.wait(300); } },
+  ],
+  from:[['motion-creatures/swim', '群れが裂けて、後ろで閉じる', '抜けた所を、残った物がとなりどうしの並びを保ったまま、つめて閉じる']],
+  recipe:[['残った布が動く', '460ミリ秒、cubic-bezier(.3, .9, .3, 1)'], ['動き出しのずれ', '前から18ミリ秒ずつ'], ['合わない布が消える', '140ミリ秒。その場で、大きさを94%にしながら'], ['新しく出る布', '140ミリ秒待ってから、240ミリ秒'], ['並び', '広い画面4列・760pxより下で3列・520pxより下で2列'], ['色', '画面は黒 #161616 と白だけ。色は布に付ける']],
+  reduce:'動かさずに、すぐ並べかえます。何点残ったかは、文でも出します。',
+  prompt:`布の切り売り店の一覧に、絞りこみと並べかえを付けてください。HTML・CSS・JavaScriptだけで作ります。柄（すべて・しま・格子・水玉・無地）と素材（すべて・綿・麻・毛）をラジオボタンで、並び（入荷が新しい・安い・幅が広い）を選択欄で。布は8枚で、写真の代わりにCSSの線と点の重なりで柄を描きます。画面は黒と白だけにし、色は布にだけ付けます。
+【動き】変える前の場所をおぼえ、並べ直した後の場所との差を translate で入れて、0へ戻す（FLIP）。残った布は460ミリ秒、前から18ミリ秒ずつずらす。合わない布は、その場で140ミリ秒で消す。新しく出る布は、140ミリ秒待ってから240ミリ秒で出す。動いている途中で条件を変えても、その場所から動き直す。
+【0点の時】「麻の水玉は、いま店にありません」と書き、「素材を選ばずに、水玉を1点見る」のように、外すと何点出るかをボタンにする。
+【使いやすさ】何点残ったかを role="status" で出す。選んだ条件は、太い字と下の線で示す。一覧の高さは、数が減っても急に縮めない。
+【動きを減らす設定】動かさずに並べかえる。`,
+});
+
 TABS.push(US.tab({
   intro:'どのサイトやアプリにもある部品に、生き物の動きを1つずつ移しました。上のボタンで<b>途中・失敗・空などの状態</b>を見比べ、コードはそのまま1つのファイルとして使えます。',
   sections:[
