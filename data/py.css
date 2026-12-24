@@ -1,60 +1,186 @@
 /* =========================================================
    決済・収益化辞典（py- 接頭辞）
    ========================================================= */
-.py-form{ display:grid; grid-template-columns:auto 1fr; gap:4px 8px; align-items:center; font-size:11.5px; }
-.py-form .kt-in{ padding:4px 8px; font-size:12px; }
-.py-big{ display:flex; gap:8px; flex-wrap:wrap; }
-.py-big > div{ flex:1 1 110px; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:6px 10px; min-width:0; }
-.py-big small{ display:block; font-size:10.5px; color:var(--muted); font-weight:700; }
-.py-big b{ font-size:17px; font-weight:900; font-variant-numeric:tabular-nums; }
-.py-chart{ flex:1; min-height:0; width:100%; display:block; }
-.py-chart text{ font:10.5px var(--font); fill:var(--muted); }
+/* 見本の枠は、中身の高さに合わせて伸びる（切れない・余らない） */
+.stage{ height:auto; min-height:0; display:grid; }
+.stage > .stage-inner{ position:static; min-width:0; place-items:stretch; container-type:inline-size; }
+.kt{ position:relative; min-width:0; gap:12px; padding:16px; font-size:13px; overflow:visible; }
+@media (max-width:480px){ .kt{ padding:12px; } }
+.kt-lbl, .kt-row > .kt-lbl{ font-size:13px; line-height:1.5; letter-spacing:0; color:var(--stage-ink); }
+.kt-note{ font-size:13px; line-height:1.7; }
+.kt-verdict code{ padding:0; background:none; }
+.kt-verdict:empty{ display:none; }
+.kt .kt-btn.bad{ color:var(--surface); }
+.kt-code{ padding:12px 16px; border:0; background:var(--surface); font-size:13px; line-height:1.75; }
+
+/* 入力の組：名前の左はしと、入力の右はしをそろえる */
+.py-form{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 11em); gap:6px 14px; align-items:center; font-size:14px; line-height:1.5; }
+.py-form .kt-in{ min-height:36px; padding:5px 10px; font-size:14px; font-variant-numeric:tabular-nums; }
+.py-form .kt-in[type=number], .kt-row > .kt-in[type=number]{ text-align:right; }
+.kt-row > .kt-in[type=number]{ width:92px; min-height:36px; padding:5px 10px; }
+.kt-row > .kt-in.qt{ width:72px; }
+.py-two .py-form:has([data-k="boss"]){ grid-template-columns:11em minmax(0, 1fr); font-size:13.5px; }
+@container (max-width:420px){ .py-two .py-form:has([data-k="boss"]){ grid-template-columns:minmax(0, 1fr); gap:2px; } .py-two .py-form:has([data-k="boss"]) .kt-in{ margin-bottom:6px; } }
+
+/* 印を付ける行 */
+.py-ck, .py-cks label{ display:flex; gap:9px; align-items:flex-start; min-height:32px; padding:4px 0; font-size:14px; line-height:1.7; cursor:pointer; }
+.py-ck input, .py-cks input{ flex:none; width:18px; height:18px; margin:3px 0 0; accent-color:var(--accent); }
+.py-cks{ display:flex; flex-wrap:wrap; gap:0 20px; }
+.py-cks.col{ flex-direction:column; flex-wrap:nowrap; }
+
+/* 結果の数字：小さな名前と、大きな数 */
+.py-big{ display:flex; flex-wrap:wrap; gap:4px; }
+.py-big > div{ flex:1 1 150px; min-width:0; padding:10px 14px 11px; border-radius:4px; background:var(--surface); color:var(--text); }
+.py-big small{ display:block; font-size:12.5px; line-height:1.5; color:var(--muted); }
+.py-big b{ font-size:20px; font-weight:900; line-height:1.4; font-variant-numeric:tabular-nums; }
+
+/* 折れ線 */
+.py-chart{ flex:none; display:block; width:100%; height:200px; border-radius:4px; background:var(--surface); }
+.py-chart text{ font:12px var(--font); fill:var(--muted); font-variant-numeric:tabular-nums; }
+
+/* 横の棒 */
+.py-bars{ display:grid; grid-template-columns:auto minmax(0, 1fr) auto; gap:8px 12px; align-items:center; font-size:14px; line-height:1.5; }
+.py-bars i{ display:block; height:20px; min-width:2px; border-radius:0 2px 2px 0; background:var(--accent); transition:width .3s; }
+.py-bars b{ font-size:15px; font-variant-numeric:tabular-nums; text-align:right; }
+@container (max-width:360px){ .py-bars{ font-size:13px; gap:8px; } .py-bars > span{ max-width:7em; } }
+
+/* 左右に並べる */
+.py-two{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:12px 20px; }
+.py-two > *{ min-width:0; display:flex; flex-direction:column; gap:12px; }
+.py-two .py-chart{ flex:1; min-height:200px; }
+@container (max-width:640px){ .py-two{ grid-template-columns:minmax(0, 1fr); } }
+
 /* 料金表 */
-.py-plans{ display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:8px; flex:1; min-height:0; align-content:start; }
-.py-plan{ position:relative; background:var(--surface); border:1.5px solid var(--border); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:4px; font-size:11.5px; min-width:0; }
-.py-plan.rec{ border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
-.py-plan .rb{ position:absolute; top:-9px; left:50%; transform:translateX(-50%); background:var(--accent); color:var(--accent-ink); font-size:10px; font-weight:800; padding:1px 8px; border-radius:9px; white-space:nowrap; }
-.py-plan h5{ margin:0; font-size:13px; }
-.py-plan .pr{ font-size:20px; font-weight:900; font-variant-numeric:tabular-nums; line-height:1.15; }
-.py-plan .pr small{ font-size:10.5px; font-weight:600; color:var(--muted); }
-.py-plan .tx{ font-size:10px; color:var(--muted); }
-.py-plan ul{ margin:2px 0 0; padding-left:14px; color:var(--muted); line-height:1.6; }
-.py-plan .save{ color:var(--ok); font-weight:800; font-size:10.5px; }
-/* 状態遷移 */
-.py-sm{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; align-content:center; }
-.py-st{ border-radius:999px; padding:5px 11px; font:700 11.5px var(--mono); border:1.5px solid var(--border-strong); background:var(--surface); transition:all .25s; }
-.py-st.on{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); transform:scale(1.08); box-shadow:0 4px 12px color-mix(in srgb, var(--accent) 35%, transparent); }
-.py-st.ok.on{ background:var(--ok); border-color:var(--ok); } .py-st.bad.on{ background:var(--bad); border-color:var(--bad); } .py-st.warn.on{ background:var(--warn); border-color:var(--warn); }
-.py-st.was{ border-style:dashed; opacity:.7; }
+.py-plans{ display:grid; grid-template-columns:repeat(auto-fit, minmax(110px, 1fr)); gap:8px; }
+.py-plan{ position:relative; min-width:0; padding:14px 16px 16px; display:flex; flex-direction:column; gap:4px; border-radius:4px; background:var(--surface); color:var(--text); font-size:13px; line-height:1.6; }
+.py-plan.rec{ box-shadow:inset 0 0 0 2px var(--accent); }
+.py-plan .rb{ position:absolute; top:0; right:0; padding:3px 10px; border-radius:0 4px 0 4px; background:var(--accent); color:var(--accent-ink); font-size:12px; font-weight:700; line-height:1.5; }
+.py-plan h5{ margin:0; font-size:14px; line-height:1.5; }
+.py-plan .pr{ font-size:26px; font-weight:900; line-height:1.25; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.py-plan .pr small{ margin-left:2px; font-size:13px; font-weight:500; color:var(--muted); }
+.py-plan .tx{ font-size:12.5px; color:var(--muted); }
+.py-plan .tx .ng{ color:var(--bad); font-weight:700; }
+.py-plan ul{ margin:6px 0 14px; padding-left:1.2em; font-size:13.5px; line-height:1.75; }
+.py-plan .save{ color:var(--ok); font-weight:700; }
+.py-plan .kt-btn{ margin-top:auto; display:grid; place-items:center; text-align:center; }
+.py-plans + .py-bars{ margin-top:4px; }
+.py-plans:has(+ .py-bars) .py-plan{ padding:10px 12px 12px; gap:0; }
+.py-plans:has(+ .py-bars) .pr{ font-size:18px; }
+@container (max-width:560px){ .py-plans:not(:has(+ .py-bars)){ grid-template-columns:minmax(0, 1fr); } .py-plans:has(+ .py-bars) .pr small{ display:block; margin:0; font-size:12px; line-height:1.3; } .py-plans{ gap:6px; } }
+
+/* 状態の移り変わり */
+.py-sm{ display:grid; grid-template-columns:repeat(auto-fit, minmax(min(196px, 100%), 1fr)); gap:4px; }
+.py-sm:not(:has(> :nth-child(5))){ grid-template-columns:repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
+@container (max-width:640px){ .py-sm:not(:has(> :nth-child(5))){ grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+.py-st{ padding:8px 12px; border-radius:4px; background:var(--surface); color:var(--muted); font:700 13px/1.5 var(--mono); text-align:center; transition:background .2s, color .2s; }
+.py-st.was{ color:var(--text); }
+.py-st.on{ background:var(--accent); color:var(--accent-ink); }
+.py-st.ok.on{ background:var(--ok); color:var(--surface); } .py-st.bad.on{ background:var(--bad); color:var(--surface); } .py-st.warn.on{ background:var(--warn); color:var(--surface); }
+/* 記録：行が増えても、枠の高さは変えない */
+.py-log{ height:136px; overflow:auto; padding:10px 14px; border-radius:4px; background:var(--surface); color:var(--text); font-size:13px; line-height:1.75; overflow-wrap:anywhere; }
+.py-log b{ font-family:var(--mono); }
+.py-log:empty::before{ content:"ボタンを押すと、送った記録がここに出ます"; color:var(--muted); }
+.py-sm + .py-log{ height:208px; }
+
 /* カード入力 */
-.py-card{ background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:6px; max-width:340px; width:100%; margin:0 auto; box-shadow:0 4px 14px rgb(0 0 0 / .08); }
-.py-card .row{ display:flex; gap:6px; } .py-card .row > *{ flex:1; min-width:0; }
-.py-card label{ font-size:10.5px; color:var(--muted); font-weight:700; }
-.py-card .kt-in{ font-family:var(--mono); }
-.py-card .lock{ font-size:10px; color:var(--muted); text-align:center; }
-.py-paybtn{ border:0; border-radius:8px; background:#635bff; color:#fff; font:800 12.5px var(--font); padding:8px; cursor:pointer; }
+.kt .tc{ display:grid; grid-template-columns:repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap:6px; }
+@container (min-width:440px) and (max-width:900px){ .kt .tc{ grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+.kt .tc .kt-btn{ padding:6px 10px; font:700 13px/1.5 var(--mono); white-space:normal; }
+.kt .tc small{ font:500 12.5px/1.5 var(--font); color:var(--muted); }
+.py-card{ padding:16px; display:flex; flex-direction:column; gap:6px; border-radius:4px; background:var(--surface); color:var(--text); }
+.py-card .row{ display:flex; gap:12px; margin:4px 0 8px; } .py-card .row > *{ flex:1; min-width:0; display:flex; flex-direction:column; gap:6px; }
+.py-card label{ font-size:13px; font-weight:700; line-height:1.5; }
+.py-card .kt-in{ min-height:40px; font:15px var(--mono); }
+.py-card .lock{ font-size:12.5px; line-height:1.6; color:var(--muted); }
+.py-paybtn{ min-height:42px; padding:6px 14px; border:0; border-radius:4px; background:var(--accent); color:var(--accent-ink); font:700 14px var(--font); cursor:pointer; }
+.py-paybtn:hover{ filter:brightness(1.1); }
 .py-paybtn[disabled]{ opacity:.5; cursor:default; }
 /* 3Dセキュアの画面 */
-.py-3ds{ border:1px dashed var(--border-strong); border-radius:10px; padding:8px; font-size:11px; text-align:center; background:var(--surface-2); }
-/* 表記・明細 */
-.py-doc{ background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px 10px; font-size:11.5px; overflow:auto; min-height:0; }
-.py-doc table{ border-collapse:collapse; width:100%; }
-.py-doc th, .py-doc td{ border-bottom:1px solid var(--border); padding:4px 6px; text-align:left; vertical-align:top; }
-.py-doc th{ width:34%; color:var(--muted); font-weight:700; font-size:10.5px; }
+.py-3ds{ padding:12px 14px 14px; border-radius:4px; background:var(--surface-2); font-size:13.5px; line-height:1.7; }
+.py-3ds .kt-row{ margin-top:8px; }
+
+/* 日割り */
+.py-tl{ display:flex; gap:4px; }
+.py-tl > div{ flex:0 1 0; min-width:max-content; padding:8px 10px; border-radius:2px; background:var(--border-strong); color:#111114; font-size:13px; font-weight:700; line-height:1.5; text-align:center; }
+.py-tl > div.nw{ background:var(--accent); color:var(--accent-ink); }
+:root[data-theme="dark"] .py-tl > div:not(.nw){ background:var(--border-strong); color:var(--text); }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .py-tl > div:not(.nw){ color:var(--text); } }
+
+/* 順番のある手順（解約の道のり） */
+.py-flow{ margin:0; padding:4px 0; list-style:none; counter-reset:py; border-radius:4px; background:var(--surface); color:var(--text); }
+.py-flow li{ counter-increment:py; display:grid; grid-template-columns:22px minmax(0, 1fr); gap:10px; padding:8px 14px; font-size:14px; line-height:1.6; }
+.py-flow li + li{ border-top:1px solid var(--border); }
+.py-flow li::before{ content:counter(py); font-weight:900; text-align:right; }
+.py-flow li.bad::before{ color:var(--bad); } .py-flow li.ok::before{ color:var(--ok); }
+
+/* カード番号の通り道 */
+.py-way{ display:flex; gap:10px; align-items:stretch; }
+.py-way .kt-box{ flex:1 1 0; min-width:0; display:grid; place-content:center; padding:16px 12px; border:0; font-size:15px; line-height:1.5; color:var(--text); }
+.py-way .kt-box small{ margin-top:2px; font-size:13px; line-height:1.5; }
+.py-way .kt-box.ok{ background:var(--ok); color:var(--surface); } .py-way .kt-box.bad{ background:var(--bad); color:var(--surface); }
+.py-way .kt-box:is(.ok, .bad) small{ color:inherit; }
+.py-way .kt-arrow{ flex:none; align-self:center; max-width:6.5em; font-size:13px; font-weight:700; line-height:1.5; text-align:center; color:var(--stage-ink); }
+.py-way .kt-arrow i{ display:block; font-style:normal; }
+@container (max-width:620px){ .py-way{ flex-direction:column; gap:6px; } .py-way .kt-box{ padding:10px 12px; } .py-way .kt-arrow{ max-width:none; } .py-way .kt-arrow i{ display:inline-block; transform:rotate(90deg); } }
+
+/* 表記・注文の確認 */
+.py-doc{ padding:16px 18px 18px; border-radius:4px; background:var(--surface); color:var(--text); font-size:13.5px; line-height:1.65; }
+.py-doc > b{ display:block; margin-bottom:6px; font-size:15px; }
+.py-doc table{ width:100%; border-collapse:collapse; }
+.py-doc th, .py-doc td{ padding:7px 0; border-top:1px solid var(--border); text-align:left; vertical-align:top; overflow-wrap:anywhere; }
+.py-doc th{ width:36%; padding-right:12px; color:var(--muted); font-weight:500; }
 .py-doc td.miss{ color:var(--bad); font-weight:700; }
-.py-rcpt{ font:11.5px/1.6 var(--mono); background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:8px 12px; box-shadow:0 2px 8px rgb(0 0 0 / .08); max-width:320px; margin:0 auto; width:100%; }
-.py-rcpt .c{ text-align:center; font-weight:800; }
-.py-rcpt .r{ display:flex; justify-content:space-between; gap:8px; }
-.py-rcpt .miss{ background:color-mix(in srgb, var(--bad) 18%, transparent); color:var(--bad); border-radius:3px; }
-.py-rcpt hr{ border:0; border-top:1px dashed var(--border-strong); margin:4px 0; }
-/* 2列 */
-.py-two{ display:grid; grid-template-columns:1fr 1fr; gap:8px; flex:1; min-height:0; }
-.py-two > *{ min-height:0; min-width:0; display:flex; flex-direction:column; gap:4px; }
-@media (max-width:520px){ .py-two{ grid-template-columns:1fr; } }
-/* 広告の見本 */
-.py-page{ flex:1; min-height:0; border:1px solid var(--border); border-radius:10px; background:var(--surface); padding:8px; display:flex; flex-direction:column; gap:5px; overflow:hidden; font-size:10.5px; }
-.py-page .ad{ border-radius:6px; background:repeating-linear-gradient(45deg, color-mix(in srgb, var(--warn) 22%, var(--surface)) 0 6px, color-mix(in srgb, var(--warn) 10%, var(--surface)) 6px 12px); display:grid; place-items:center; font-weight:800; color:var(--warn); min-height:22px; }
-.py-page .tx{ height:7px; border-radius:3px; background:var(--surface-2); }
-.py-page .h{ height:12px; width:70%; border-radius:4px; background:color-mix(in srgb, var(--stage-ink) 20%, transparent); }
-.py-risk{ display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:4px 8px; font-size:11.5px; overflow:auto; min-height:0; align-content:start; }
-.py-risk > span{ padding:3px 0; border-bottom:1px solid var(--border); }
+.py-doc .go{ margin-top:14px; text-align:center; }
+.py-doc .go .kt-btn{ display:inline-grid; place-items:center; min-width:60%; min-height:42px; font-size:14px; }
+
+/* 請求書 */
+.py-rcpt{ padding:18px 20px; border-radius:4px; background:var(--surface); color:var(--text); font-size:13.5px; line-height:1.8; font-variant-numeric:tabular-nums; }
+.py-two > .py-rcpt{ display:block; }
+.py-rcpt .c{ margin-bottom:4px; font-size:16px; font-weight:900; text-align:center; letter-spacing:.3em; }
+.py-rcpt .r{ display:flex; justify-content:space-between; gap:12px; }
+.py-rcpt .sum{ margin-top:6px; padding-top:6px; border-top:2px solid var(--text); font-size:15px; font-weight:900; }
+.py-rcpt .nt{ font-size:12.5px; color:var(--muted); }
+.py-rcpt .miss{ background:color-mix(in srgb, var(--bad) 12%, var(--surface)); color:var(--bad); font-weight:700; }
+.py-rcpt hr{ margin:8px 0; border:0; border-top:1px solid var(--border-strong); }
+
+/* 並べて選ぶ一覧（支払い方法・怪しい注文） */
+.py-risk{ display:grid; grid-template-columns:minmax(0, 1fr) auto; border-radius:4px; background:var(--surface); color:var(--text); font-size:14px; line-height:1.6; }
+.py-risk > span{ padding:8px 14px; border-top:1px solid var(--border); }
+.py-risk > span:nth-child(-n+2){ border-top:0; }
+.py-risk > span:nth-child(even){ display:flex; gap:10px; align-items:center; justify-content:flex-end; padding-left:0; }
+@container (min-width:720px){ .py-risk.two{ grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr) auto; } .py-risk.two > span:nth-child(-n+4){ border-top:0; } }
+.py-risk small{ display:block; font-size:13px; line-height:1.55; color:var(--muted); }
+.py-risk .kt-badge{ font-size:13px; line-height:1.6; }
+.py-risk .sc{ min-width:2.4em; font-size:15px; text-align:right; font-variant-numeric:tabular-nums; }
+.kt-row > .th{ flex:1; min-width:120px; min-height:28px; accent-color:var(--accent); }
+.kt-row > .tv{ min-width:2.6em; font-size:16px; text-align:right; font-variant-numeric:tabular-nums; }
+
+/* 順番に送る手順 */
+.kt-steps{ gap:0; border-radius:4px; background:var(--surface); overflow:hidden; }
+.kt-steps > div{ padding:10px 16px 10px 52px; border:0; border-radius:0; background:none; font-size:14px; line-height:1.7; color:var(--text); }
+.kt-steps > div + div{ border-top:1px solid var(--border); }
+.kt-steps > div::before{ left:16px; top:11px; width:22px; height:22px; border-radius:4px; font:700 13px/1 var(--font); }
+.kt-steps > div.on{ background:var(--accent-soft); }
+.kt-steps > div.done::before{ color:var(--surface); }
+
+/* 自分で販売 と 販売代理 の比べる表 */
+.tb .kt-tbl{ font-size:13.5px; line-height:1.6; box-shadow:none; }
+.tb .kt-tbl th, .tb .kt-tbl td{ padding:9px 14px; white-space:normal; vertical-align:top; }
+.tb .kt-tbl th{ background:var(--surface); color:var(--text); font-size:13.5px; border-bottom:2px solid var(--text); }
+.tb .kt-tbl td:first-child{ width:34%; font-weight:700; }
+@media (max-width:480px){ .tb .kt-tbl th, .tb .kt-tbl td{ padding:8px; font-size:13px; } }
+
+/* 広告の見本：記事の中の、広告の置き方 */
+.py-page{ min-height:300px; padding:18px 20px; display:flex; flex-direction:column; gap:9px; border-radius:4px; background:var(--surface); }
+.py-page .ad{ display:grid; place-items:center; border-radius:2px; background:color-mix(in srgb, var(--warn) 22%, var(--surface)); color:var(--warn); font-size:13px; font-weight:700; }
+.py-page .tx{ height:8px; border-radius:1px; background:var(--border); }
+.py-page .h{ height:18px; width:70%; border-radius:1px; background:var(--border-strong); }
+
+@media (prefers-reduced-motion:reduce){ .py-bars i, .py-st{ transition:none; } }
+
+/* つまみの行：狭い時は「名前と値」を1行目、つまみを2行目にする */
+@container (max-width:480px){
+  .kt-row:has(> input[type=range]){ display:grid; grid-template-columns:minmax(0, 1fr) auto; grid-auto-flow:dense; gap:0 12px; align-items:center; }
+  .kt-row:has(> input[type=range]) > input[type=range]{ grid-column:1 / -1; grid-row:2; width:100%; min-height:28px; margin:0; }
+}
+.py-cks label, .py-ck{ text-wrap:pretty; }

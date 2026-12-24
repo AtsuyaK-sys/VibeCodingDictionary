@@ -15,7 +15,7 @@ TABS.push({ id:'law', label:'日本の法律とルール', icon:'⚖',
   sections:[
     C('触って理解する', [
       { name:'特定商取引法に基づく表記を作る', en:'Tokushoho disclosure', h:560, tags:['法律','体験','必須'], wide:true,
-        demo:'<div class="kt"><div class="py-two"><div style="overflow:auto"><div class="fm"></div><label style="font-size:11.5px;margin-top:4px"><input type="checkbox" class="pv">個人事業者で、住所・電話は「請求があれば遅滞なく開示」とする</label></div><div class="py-doc dc"></div></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="py-two"><div><div class="fm"></div><label class="py-ck"><input type="checkbox" class="pv">個人事業者で、住所・電話は「請求があれば遅滞なく開示」とする</label></div><div class="py-doc dc"></div></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const st = {}; $(el, '.fm').classList.add('py-form'); $(el, '.fm').innerHTML = TOKU.map(([k, l, v]) => (st[k] = v, `<span>${l}</span><input class="kt-in" data-k="${k}" value="${esc(v)}" aria-label="${l}">`)).join('');
           const run = () => { const pv = $(el, '.pv').checked, miss = TOKU.filter(([k, , , req]) => req && !st[k] && !(pv && (k === 'addr' || k === 'tel')));
             $(el, '.dc').innerHTML = `<b>特定商取引法に基づく表記</b><table>${TOKU.map(([k, l]) => { const v = st[k] || (pv && (k === 'addr' || k === 'tel') ? 'ご請求があれば遅滞なく開示いたします' : ''); return `<tr><th>${l}</th><td class="${v ? '' : 'miss'}">${v ? esc(v) : '（未記入）'}</td></tr>`; }).join('')}</table>`;
@@ -23,17 +23,17 @@ TABS.push({ id:'law', label:'日本の法律とルール', icon:'⚖',
           $$(el, '.fm input').forEach(i => i.oninput = () => { st[i.dataset.k] = i.value.trim(); run(); }); $(el, '.pv').onchange = run; run(); },
         desc:'ネットで物やサービスを売るなら、<b>特定商取引法</b>で決められた事項（事業者名・住所・電話番号・価格・送料・支払方法と時期・引渡時期・返品やキャンセルの条件など）の表示が必要です。個人事業者は、住所・電話番号を「請求があれば遅滞なく開示する」形にする方法もよく使われます（条件は消費者庁の資料で確認）。',
         prompt:'このサイト（サブスクのWebサービス）の「特定商取引法に基づく表記」ページを作って。必要な項目を一覧にして、デジタルサービスの返品・解約の書き方、個人事業者の場合の住所・電話番号の扱いも説明して。最終的な内容は専門家に確認する前提で下書きを。' },
-      { name:'申込みの最終確認画面', en:'Final confirmation screen', h:500, tags:['法律','体験','2022〜'],
-        demo:'<div class="kt"><div class="py-two"><div><span class="kt-lbl">表示している項目にチェック</span><div class="cks" style="display:flex;flex-direction:column;gap:3px;font-size:11.5px"></div></div><div class="py-doc pvw" style="flex:1"></div></div><div class="kt-verdict res"></div></div>',
+      { name:'申込みの最終確認画面', en:'Final confirmation screen', h:500, tags:['法律','体験','2022〜'], wide:true,
+        demo:'<div class="kt"><div class="py-two"><div><span class="kt-lbl">表示している項目にチェック</span><div class="py-cks col cks"></div></div><div class="py-doc pvw"></div></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const F = [['qty', '分量（数量・回数・期間）', 'スタンダードプラン（1か月ごとの自動更新）'], ['price', '価格（税込）・送料など', '月額 1,078円（税込）'], ['pay', '支払の時期と方法', '本日カード決済、以後毎月◯日に自動決済'], ['deliv', '提供の時期', '決済完了後すぐにご利用いただけます'], ['term', '申込みの期間（ある場合）', 'キャンペーン価格は11月30日まで'], ['cancel', '解約・キャンセルの条件と方法', 'マイページからいつでも解約可。次回更新日の前日までに解約すれば翌月分はかかりません']];
           $(el, '.cks').innerHTML = F.map(([k, l], i) => `<label><input type="checkbox" data-i="${i}"${i < 3 ? ' checked' : ''}> ${l}</label>`).join('');
-          const run = () => { const on = $$(el, '.cks input').map(i => i.checked); $(el, '.pvw').innerHTML = `<b>ご注文内容の確認</b><table>${F.map(([, l, v], i) => on[i] ? `<tr><th>${l}</th><td>${v}</td></tr>` : '').join('')}</table><div style="text-align:center;margin-top:8px"><span class="kt-btn pri">この内容で申し込む</span></div>`;
+          const run = () => { const on = $$(el, '.cks input').map(i => i.checked); $(el, '.pvw').innerHTML = `<b>ご注文内容の確認</b><table>${F.map(([, l, v], i) => on[i] ? `<tr><th>${l}</th><td>${v}</td></tr>` : '').join('')}</table><div class="go"><span class="kt-btn pri">この内容で申し込む</span></div>`;
             const miss = F.filter((f, i) => !on[i] && f[0] !== 'term'); verdict($(el, '.res'), miss.length ? 'bad' : 'ok', miss.length ? `不足：<b>${miss.map(m => m[1]).join('・')}</b>。<br>2022年6月施行の改正特定商取引法で、通信販売の<b>最終確認画面</b>にこれらを表示する義務ができました。定期購入なのに「お試し」だけを強調する表示などは禁止。` : '✓ 申込みボタンの直前で、契約の大事な条件がひと目で分かります。'); };
           $$(el, '.cks input').forEach(i => i.onchange = run); run(); },
         desc:'2022年6月の改正特定商取引法で、ネットの申込みの<b>最終確認画面</b>に、分量・価格・支払の時期と方法・提供の時期・申込期間・<b>解約やキャンセルの条件</b>を表示することが義務になりました。「初回だけ安い定期購入」を分かりにくくするような表示は禁止です。',
         prompt:'サブスクの申込みの最終確認画面を作って。プラン名・更新の周期・税込の金額・初回と2回目以降の金額の違い・決済日・解約方法と期限を、申込みボタンの直前にまとめて表示し、利用規約と特商法の表記へのリンクも置いて。' },
       { name:'その表示、大丈夫？（景品表示法）', en:'Misleading representations', h:420, tags:['法律','体験','広告'],
-        demo:'<div class="kt"><span class="sw"></span><div class="kt-verdict res kt-grow"></div></div>',
+        demo:'<div class="kt"><span class="sw"></span><div class="kt-verdict res"></div></div>',
         init:(el) => { $(el, '.sw').replaceWith(seg(KEIHYO.map((k, i) => ['二重価格', '今だけ', 'No.1', 'ステマ', '打消し表示'][i]), i => { const [ex, msg, cls] = KEIHYO[i]; verdict($(el, '.res'), cls, `<b>例：${ex}</b><br><br>${msg}`); }).el); },
         desc:'<b>景品表示法</b>は、実際より良く見せる表示（優良誤認）・お得に見せる表示（有利誤認）を禁じています。架空の「通常価格」、終わらない「今だけ」、根拠のない「No.1」はよくある違反例。2023年10月からは<b>ステルスマーケティング</b>（広告だと隠した宣伝）も規制対象になりました。',
         prompt:'このLPの文言を景品表示法の観点でチェックして。二重価格・期間限定・No.1・効果の表現・インフルエンサーの紹介文について、問題になりそうな箇所と、言い換えの案を出して（最終判断は専門家に確認する前提で）。' },
@@ -44,11 +44,11 @@ TABS.push({ id:'law', label:'日本の法律とルール', icon:'⚖',
             verdict($(el, '.res'), short ? 'ok' : over ? 'bad' : 'warn', short ? '有効期限が<b>6か月以内</b>のものは、資金決済法の前払式支払手段の規制の対象外とされています。' : over ? `未使用残高が<b>1,000万円を超えている</b>ので、自社で使うポイント（自家型）でも<b>届出</b>と、残高の<b>半分以上の供託など</b>（発行保証金）が必要になります。` : '今は1,000万円以下ですが、<b>基準日の未使用残高</b>を毎回確認しましょう。<b>無料でもらったポイント</b>（おまけ）は対象外ですが、混ぜて管理すると分からなくなります。'); }); },
         desc:'<b>お金で買うポイント・チャージ式の残高・プリペイドカード</b>は、資金決済法の「前払式支払手段」に当たります。自社だけで使えるもの（自家型）でも、基準日（3月末・9月末）の未使用残高が<b>1,000万円を超える</b>と届出や供託などが必要に。<b>無料でもらうポイント</b>（購入のおまけ）は通常は対象外です。',
         prompt:'アプリ内で「お金でコインを買って、コンテンツを買う」仕組みを作りたい。資金決済法の前払式支払手段に当たるか、届出や供託が必要になる条件、有料コインと無料コインを分けて管理するデータ設計を教えて（専門家に確認する前提で）。' },
-      { name:'インボイス（適格請求書）の項目', en:'Qualified invoice', h:480, tags:['税','体験','BtoB'],
-        demo:'<div class="kt"><div class="py-two"><div><span class="kt-lbl">入っている項目にチェック</span><div class="cks" style="display:flex;flex-direction:column;gap:3px;font-size:11.5px"></div></div><div class="py-rcpt rc"></div></div><div class="kt-verdict res"></div></div>',
+      { name:'インボイス（適格請求書）の項目', en:'Qualified invoice', h:480, tags:['税','体験','BtoB'], wide:true,
+        demo:'<div class="kt"><div class="py-two"><div><span class="kt-lbl">入っている項目にチェック</span><div class="py-cks col cks"></div></div><div class="py-rcpt rc"></div></div><div class="kt-verdict res"></div></div>',
         init:(el) => { $(el, '.cks').innerHTML = INV.map(([k, l]) => `<label><input type="checkbox" data-k="${k}"${k !== 'reg' && k !== 'tax' ? ' checked' : ''}> ${l}</label>`).join('');
           const run = () => { const on = {}; $$(el, '.cks input').forEach(i => on[i.dataset.k] = i.checked); const m = (k, html) => on[k] ? html : `<span class="miss">${html.replace(/<[^>]+>/g, '')}（なし）</span>`;
-            $(el, '.rc').innerHTML = `<div class="c">請求書</div>${m('to', '株式会社クライアント 御中')}<hr><div>${m('reg', '株式会社サンプル　登録番号 T1234567890123')}</div><div>${m('date', '取引日：2026年10月27日')}</div><hr><div class="r"><span>${m('item', 'Webサイト制作')}</span><span>110,000</span></div><div class="r"><span>${m('item', 'コーヒー豆 ※')}</span><span>2,160</span></div><hr><div class="r"><span>${m('rate', '10%対象 100,000円')}</span><span>${m('tax', '消費税 10,000円')}</span></div><div class="r"><span>${m('rate', '8%対象 2,000円')}</span><span>${m('tax', '消費税 160円')}</span></div><div class="r" style="font-weight:800"><span>合計</span><span>112,160円</span></div><div style="font-size:10px">※は軽減税率の対象</div>`;
+            $(el, '.rc').innerHTML = `<div class="c">請求書</div>${m('to', '株式会社クライアント 御中')}<hr><div>${m('reg', '株式会社サンプル　登録番号 T1234567890123')}</div><div>${m('date', '取引日：2026年10月27日')}</div><hr><div class="r"><span>${m('item', 'Webサイト制作')}</span><span>110,000</span></div><div class="r"><span>${m('item', 'コーヒー豆 ※')}</span><span>2,160</span></div><hr><div class="r"><span>${m('rate', '10%対象 100,000円')}</span><span>${m('tax', '消費税 10,000円')}</span></div><div class="r"><span>${m('rate', '8%対象 2,000円')}</span><span>${m('tax', '消費税 160円')}</span></div><div class="r sum"><span>合計</span><span>112,160円</span></div><div class="nt">※は軽減税率の対象</div>`;
             const miss = INV.filter(([k]) => !on[k]); verdict($(el, '.res'), miss.length ? 'bad' : 'ok', miss.length ? `不足：<b>${miss.map(x => x[1]).join('・')}</b>。これがないと、受け取った会社が消費税を差し引けません（仕入税額控除）。` : '✓ 適格請求書の6つの項目がそろっています。レジのレシートなど（適格簡易請求書）は宛名などを省略できます。'); };
           $$(el, '.cks input').forEach(i => i.onchange = run); run(); },
         desc:'2023年10月から始まった<b>インボイス制度</b>では、買い手の会社が消費税を差し引く（仕入税額控除）ために、<b>登録番号など6つの項目</b>が入った「適格請求書」が必要です。BtoB のサービスでは、請求書・領収書のPDFをこの形で出せるようにしましょう。Stripe の請求書にも登録番号を設定できます。',
@@ -79,20 +79,20 @@ TABS.push({ id:'methods', label:'支払い方法', icon:'🏦',
   intro:'お客さまが<b>使いたい支払い方法がない</b>と、そこで購入をやめてしまいます。カードに加えて、日本では <b>PayPay・コンビニ払い・後払い</b>なども人気。どの決済代行サービスを選ぶかで、使える支払い方法・手数料・入金のタイミング・審査が変わります。',
   sections:[
     C('触って理解する', [
-      { name:'お客さまに合う支払い方法', en:'Choosing payment methods', h:480, tags:['判断','体験'],
-        demo:'<div class="kt"><span class="kt-lbl">お客さまの特徴（複数選べる）</span><div class="cks" style="display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px"></div><div class="py-risk ls kt-grow"></div><div class="kt-verdict res"></div></div>',
+      { name:'お客さまに合う支払い方法', en:'Choosing payment methods', h:480, wide:true, tags:['判断','体験'],
+        demo:'<div class="kt"><span class="kt-lbl">お客さまの特徴（複数選べる）</span><div class="py-cks cks"></div><div class="py-risk two ls"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const A = [['young', '10〜20代が多い'], ['nocard', 'カードを持たない人も多い'], ['biz', '会社（BtoB）'], ['high', '高額（数万円〜）'], ['mobile', 'ほとんどスマホから']];
           $(el, '.cks').innerHTML = A.map(([k, l]) => `<label><input type="checkbox" data-k="${k}">${l}</label>`).join('');
           const run = () => { const s = {}; $$(el, '.cks input').forEach(i => s[i.dataset.k] = i.checked);
             const score = (m) => { const n = m[0]; let v = n === 'クレジットカード' ? 5 : 1; if (s.young && /PayPay|後払い|キャリア/.test(n)) v += 3; if (s.nocard && /PayPay|コンビニ|後払い|キャリア/.test(n)) v += 3; if (s.biz && /銀行振込|請求書/.test(n)) v += 4; if (s.biz && /PayPay|キャリア|コンビニ/.test(n)) v -= 2; if (s.high && /銀行振込|後払い/.test(n)) v += 2; if (s.mobile && /Apple Pay|PayPay/.test(n)) v += 3; return v; };
             const r = METHODS.map(m => [m, score(m)]).sort((a, b) => b[1] - a[1]);
-            $(el, '.ls').innerHTML = r.map(([m, v], i) => `<span>${i < 3 ? '⭐ ' : ''}<b>${m[0]}</b><br><span style="color:var(--muted)">${m[2]}</span></span><span>${i < 3 ? '<span class="kt-badge ok">おすすめ</span>' : ''}</span>`).join('');
+            $(el, '.ls').innerHTML = r.map(([m, v], i) => `<span><b>${m[0]}</b><small>${m[2]}</small></span><span>${i < 3 ? '<span class="kt-badge ok">おすすめ</span>' : ''}</span>`).join('');
             verdict($(el, '.res'), '', `まずは <b>${r.slice(0, 3).map(x => x[0][0]).join('・')}</b>。支払い方法が多すぎると迷うので、<b>3〜4個</b>に絞って、よく使われる順に並べましょう。`); };
           $$(el, '.cks input').forEach(i => i.onchange = run); run(); },
         desc:'支払い方法は<b>お客さまに合わせて</b>選びます。若い人やカードを持たない人が多ければ PayPay・コンビニ・後払い、会社向けなら銀行振込・請求書払い、スマホ中心なら Apple Pay / Google Pay。ただし多すぎると迷うので、<b>3〜4個に絞る</b>のがコツです。',
         prompt:'このECサイトの客層（20代中心・スマホ9割）に合わせて、支払い方法を見直して。Stripe で使える支払い方法（カード・Apple Pay・Google Pay・PayPay・コンビニ）を有効にし、支払い画面ではよく使われる順に表示して。コンビニ払いは入金確認まで発送を待つ処理も入れて。' },
-      { name:'自分で売るか、販売代理（MoR）か', en:'Merchant of Record', h:450, tags:['比較','体験','海外'],
-        demo:'<div class="kt"><span class="sw"></span><div class="tb kt-tblwrap kt-grow"></div><div class="kt-verdict res"></div></div>',
+      { name:'自分で売るか、販売代理（MoR）か', en:'Merchant of Record', h:450, wide:true, tags:['比較','体験','海外'],
+        demo:'<div class="kt"><span class="sw"></span><div class="tb kt-tblwrap"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const R = [['売り手（契約の相手）', '自分', '販売代理の会社'], ['消費税・海外の税金（VAT など）の計算と納付', '自分でする', '<b>代わりにやってくれる</b>'], ['請求書・領収書', '自分で発行', '代わりに発行'], ['返金・チャージバックの対応', '自分', '代わりに対応'], ['手数料', '低め（例：Stripe 国内カード3.6%）', '<b>高め</b>（税の手間を含むため）'], ['お客さまとの関係', '直接', '画面や明細に代理の会社名が出る']];
           $(el, '.sw').remove(); $(el, '.tb').innerHTML = tbl(['', '自分で販売（Stripe など）', '販売代理（Paddle など）'], R.map(r => r.map(x => x.replace(/<[^>]+>/g, '')))); verdict($(el, '.res'), '', '国内だけで売るなら<b>自分で販売</b>で十分。<b>世界中に売るソフト・SaaS</b>で、各国の税金の手続きを任せたいなら<b>販売代理（MoR）</b>が楽。'); },
         desc:'決済サービスには、<b>自分が売り手になって決済だけ任せる</b>もの（Stripe など）と、<b>販売代理（MoR）として売り手ごと引き受ける</b>もの（Paddle・Lemon Squeezy など）があります。MoR は海外の税金や請求書まで任せられる代わりに、手数料は高め。どこに売るかで選びましょう。',
@@ -123,15 +123,15 @@ TABS.push({ id:'security', label:'決済のセキュリティ', icon:'🔒',
   intro:'決済で一番大事なのは、<b>カード番号を自分のサーバーで扱わない</b>こと（非保持化）。そして<b>金額は必ずサーバーで決める</b>、<b>3Dセキュアで本人確認</b>、<b>不正な注文に気づく</b>。日本では、ネットショップは2025年3月末までに EMV 3-Dセキュアを導入することが原則とされました。',
   sections:[
     C('触って理解する', [
-      { name:'カード番号はどこを通る？', en:'Card data non-retention', h:440, tags:['セキュリティ','体験','最重要'],
-        demo:'<div class="kt"><span class="sw"></span><div class="kt-flow fl kt-grow" style="align-content:center"></div><div class="kt-verdict res"></div></div>',
+      { name:'カード番号はどこを通る？', en:'Card data non-retention', h:440, wide:true, tags:['セキュリティ','体験','最重要'],
+        demo:'<div class="kt"><span class="sw"></span><div class="py-way fl"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { $(el, '.sw').replaceWith(seg(['自分のサーバーを通す（NG）', '決済サービスの部品で入力（OK）'], i => {
-            $(el, '.fl').innerHTML = i ? '<div class="kt-box">🧑 お客さま<small>カード番号を入力</small></div><span class="kt-arrow">→</span><div class="kt-box ok">💳 決済サービス<small>Stripe の部品・画面</small></div><span class="kt-arrow">→ トークンだけ</span><div class="kt-box">🖥 自分のサーバー<small>番号は見えない</small></div>' : '<div class="kt-box">🧑 お客さま<small>カード番号を入力</small></div><span class="kt-arrow">→ 番号そのもの</span><div class="kt-box bad">🖥 自分のサーバー<small>番号が通る・ログに残る</small></div><span class="kt-arrow">→</span><div class="kt-box">💳 決済サービス</div>';
-            verdict($(el, '.res'), i ? 'ok' : 'bad', i ? '✓ カード番号は<b>決済サービスに直接</b>送られ、自分のサーバーには使い捨ての印（トークン）だけが来る。これが<b>非保持化</b>。日本の EC では原則として求められます。' : '❌ 自分のサーバーにカード番号が通ると、<b>PCI DSS</b> という厳しい基準を満たす必要があり、漏れたときの責任も重大。ログやエラー通知に番号が残る事故も多い。'); }).el); },
+            $(el, '.fl').innerHTML = i ? '<div class="kt-box">お客さま<small>カード番号を入力</small></div><span class="kt-arrow"><i>→</i></span><div class="kt-box ok">決済サービス<small>Stripe の部品・画面</small></div><span class="kt-arrow"><i>→</i> トークンだけ</span><div class="kt-box">自分のサーバー<small>番号は見えない</small></div>' : '<div class="kt-box">お客さま<small>カード番号を入力</small></div><span class="kt-arrow"><i>→</i> 番号そのもの</span><div class="kt-box bad">自分のサーバー<small>番号が通る・ログに残る</small></div><span class="kt-arrow"><i>→</i></span><div class="kt-box">決済サービス</div>';
+            verdict($(el, '.res'), i ? 'ok' : 'bad', i ? '✓ カード番号は<b>決済サービスに直接</b>送られ、自分のサーバーには使い捨ての印（トークン）だけが来る。これが<b>非保持化</b>。日本の EC では原則として求められます。' : '× 自分のサーバーにカード番号が通ると、<b>PCI DSS</b> という厳しい基準を満たす必要があり、漏れたときの責任も重大。ログやエラー通知に番号が残る事故も多い。'); }).el); },
         desc:'カード番号を<b>自分のサーバーに通さない・保存しない</b>（非保持化）のが今の基本です。Stripe Checkout や Payment Element のように、<b>決済サービスの画面や部品</b>で入力してもらえば、番号は決済サービスに直接送られ、自分のところには「トークン」という使い捨ての印だけが届きます。',
         prompt:'このサイトの決済フォームで、カード番号が自分のサーバーを通っていないか確認して。もし通っていたら、Stripe の Payment Element（または Checkout）に置き換え、サーバーのログ・エラー監視（Sentry など）にカード情報が残らないことも確かめて。' },
       { name:'3Dセキュア（本人確認）', en:'EMV 3-D Secure', h:480, tags:['セキュリティ','体験'],
-        init:(el) => seq(el, { actors:[{ label:'お客さま', icon:'🧑' }, { label:'ショップ（決済サービス）', icon:'🛒' }, { label:'カード会社', icon:'🏦' }], steps:[
+        init:(el) => seq(el, { actors:[{ label:'お客さま' }, { label:'ショップ（決済サービス）' }, { label:'カード会社' }], steps:[
           { f:0, t:1, label:'カード情報を入力して購入', note:'見た目はいつもの購入と同じ。' },
           { f:1, t:2, label:'端末・購入の情報を送ってリスク判定', note:'EMV 3-Dセキュアは、端末・購入履歴などの<b>多くの情報</b>でリスクを判定する。' },
           { f:2, t:1, label:'低リスク → そのまま承認', dash:true, good:true, note:'多くの購入は<b>追加の操作なし</b>で通る（フリクションレス）。' },
@@ -142,16 +142,16 @@ TABS.push({ id:'security', label:'決済のセキュリティ', icon:'🔒',
         desc:'<b>3Dセキュア</b>は、カード会社が「本当に本人か」を確認する仕組み。今の <b>EMV 3-Dセキュア</b>は、怪しい取引のときだけ追加の本人確認を求めるので、多くのお客さまは手間が増えません。日本のクレジットカード・セキュリティガイドラインで、<b>EC加盟店は2025年3月末までに導入</b>が原則とされました。Stripe などは自動で対応します。',
         prompt:'このECサイトで EMV 3-Dセキュアが有効になっているか確認して。Stripe の場合、Radar のルールや payment_method_options で3Dセキュアの扱いを確認し、本人確認の画面が出たときと失敗したときの表示を、テストカードで試せるようにして。' },
       { name:'金額は必ずサーバーで決める', en:'Never trust client prices', h:430, tags:['セキュリティ','体験','よくある失敗'],
-        demo:'<div class="kt"><label class="kt-row" style="font-size:11.5px"><input type="checkbox" class="sv">サーバーで商品IDから価格を調べ直す</label><div class="kt-code cd" style="white-space:pre"></div><div class="kt-row"><button type="button" class="kt-btn bad go">金額を1円に書き換えて送信</button></div><div class="kt-verdict res kt-grow"></div></div>',
-        init:(el) => { const run = () => { const sv = $(el, '.sv').checked; $(el, '.cd').textContent = `POST /api/checkout\n{ "productId": "bag-01", "price": 1 }   ← ブラウザから送られた値\n\n// サーバー\n${sv ? 'const product = await db.products.find(body.productId);\nconst amount = product.price;   // 49800（DBの正しい価格）' : 'const amount = body.price;      // ❌ 送られてきた金額をそのまま使う'}`; };
-          $(el, '.sv').onchange = run; $(el, '.go').onclick = () => { const sv = $(el, '.sv').checked; verdict($(el, '.res'), sv ? 'ok' : 'bad', sv ? '✓ 送られた price は無視して、<b>DBの価格（49,800円）</b>で請求。書き換えは効きません。' : '❌ <b>1円で4万9,800円のバッグが買えてしまいました</b>。ブラウザから送られる値は、誰でも自由に書き換えられます。'); }; run(); },
+        demo:'<div class="kt"><label class="py-ck"><input type="checkbox" class="sv">サーバーで商品IDから価格を調べ直す</label><div class="kt-code cd"></div><div class="kt-row"><button type="button" class="kt-btn bad go">金額を1円に書き換えて送信</button></div><div class="kt-verdict res"></div></div>',
+        init:(el) => { const run = () => { const sv = $(el, '.sv').checked; $(el, '.cd').textContent = `POST /api/checkout\n{ "productId": "bag-01", "price": 1 }   ← ブラウザから送られた値\n\n// サーバー\n${sv ? 'const product = await db.products.find(body.productId);\nconst amount = product.price;   // 49800（DBの正しい価格）' : 'const amount = body.price;      // × 送られてきた金額をそのまま使う'}`; };
+          $(el, '.sv').onchange = run; $(el, '.go').onclick = () => { const sv = $(el, '.sv').checked; verdict($(el, '.res'), sv ? 'ok' : 'bad', sv ? '✓ 送られた price は無視して、<b>DBの価格（49,800円）</b>で請求。書き換えは効きません。' : '× <b>1円で4万9,800円のバッグが買えてしまいました</b>。ブラウザから送られる値は、誰でも自由に書き換えられます。'); }; run(); },
         desc:'ブラウザから送られてくる値は、<b>開発者ツールで誰でも書き換えられます</b>。金額・割引率・送料・数量の上限などをブラウザから受け取ってそのまま使うと、1円で買われてしまいます。サーバーは<b>商品IDだけ</b>を受け取り、<b>価格はDBから</b>調べ直すのが鉄則です。',
         prompt:'このECサイトの決済処理で、ブラウザから送られた金額・割引・送料を信じている箇所を探して、すべてサーバー側でDBの値から計算し直すように直して。クーポンの有効性・在庫数・購入数の上限もサーバーで確認して。' },
       { name:'怪しい注文に気づく', en:'Fraud signals', h:470, tags:['不正対策','体験'],
-        demo:'<div class="kt"><div class="kt-row"><span class="kt-lbl">保留にするリスクの下限</span><input type="range" min="1" max="6" value="3" class="th" style="flex:1" aria-label="しきい値"><b class="kt-mono tv"></b></div><div class="py-risk ls kt-grow"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><span class="kt-lbl">保留にするリスクの下限</span><input type="range" min="1" max="6" value="3" class="th" aria-label="しきい値"><b class="tv"></b></div><div class="py-risk ls"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const run = () => { const th = +$(el, '.th').value; $(el, '.tv').textContent = th + '点'; let held = 0;
             $(el, '.ls').innerHTML = ORDERS.map(([id, amt, bill, ship, cards, ip, newAcc]) => { const sig = []; if (amt >= 50000) sig.push('高額'); if (bill !== ship) sig.push('請求先と届け先が違う'); if (cards > 1) sig.push(`短時間に${cards}枚のカードを試した`); if (ip !== 'JP') sig.push('海外からのアクセス'); if (newAcc) sig.push('作ったばかりのアカウント'); if (/転送/.test(ship)) sig.push('転送業者の住所'); const sc = sig.length, h = sc >= th; if (h) held++;
-              return `<span><b>${id}</b> ${yen(amt)}<br><span style="color:var(--muted);font-size:10.5px">${sig.join('・') || 'とくになし'}</span></span><span>${h ? '<span class="kt-badge bad">保留して確認</span>' : '<span class="kt-badge ok">発送</span>'} <b class="kt-mono">${sc}点</b></span>`; }).join('');
+              return `<span><b>${id}</b> ${yen(amt)}<small>${sig.join('・') || 'とくになし'}</small></span><span>${h ? '<span class="kt-badge bad">保留して確認</span>' : '<span class="kt-badge ok">発送</span>'} <b class="sc">${sc}点</b></span>`; }).join('');
             verdict($(el, '.res'), '', `保留 <b>${held}件</b>。下限を下げるほど不正は減るが、<b>普通のお客さまも待たせる</b>。Stripe Radar などは、機械学習でこうした判定を自動で行います。転売されやすい高額品・ゲーム内通貨・ギフトカードは特に狙われます。`); };
           $(el, '.th').oninput = run; run(); },
         desc:'盗まれたカードによる不正な注文には、<b>高額・請求先と届け先が違う・短時間に何枚もカードを試す・海外から・作ったばかりのアカウント</b>などの兆候があります。点数を付けて、高いものは<b>発送前に保留して確認</b>。不正に使われると、売上の取り消し（チャージバック）と商品の両方を失います。',
@@ -193,7 +193,7 @@ TABS.push({ id:'ads', label:'広告・その他', icon:'📣',
         desc:'表示型の広告は「<b>PV ÷ 1000 × RPM</b>」、アフィリエイトは「<b>PV × クリック率 × 購入率 × 価格 × 報酬率</b>」で見積もれます。どちらも数字は分野で大きく変わりますが、<b>1万PVでは大きな収益にならない</b>ことが多い、という感覚を持っておくと計画が立てやすくなります。',
         prompt:'このブログ（月10万PV・ガジェット系）の収益を、表示型広告とアフィリエイトでそれぞれ試算して。仮の数字（RPM・クリック率・購入率・報酬率）を明示した上で、収益を増やすために記事・導線で改善できる点を提案して。' },
       { name:'アフィリエイトの仕組みと表示', en:'Affiliate flow & disclosure', h:480, tags:['仕組み','法律'],
-        init:(el) => seq(el, { actors:[{ label:'読者', icon:'🧑' }, { label:'あなたの記事', icon:'📝' }, { label:'ASP', icon:'🔗' }, { label:'ショップ', icon:'🛒' }], steps:[
+        init:(el) => seq(el, { actors:[{ label:'読者' }, { label:'あなたの記事' }, { label:'ASP' }, { label:'ショップ' }], steps:[
           { f:1, t:0, label:'「PR」表示のある紹介記事', good:true, note:'2023年10月から、広告なのに広告と分からない表示（ステマ）は景品表示法違反。<b>記事の冒頭など分かる場所に「広告」「PR」</b>。' },
           { f:0, t:2, label:'紹介リンクをクリック（ID付き）', note:'リンクには、紹介した人を表す ID が入っている。' },
           { f:2, t:3, label:'ショップへ移動（記録）', note:'ASP（アフィリエイトの仲介会社）が、誰の紹介で来たかを記録する。' },
@@ -207,7 +207,7 @@ TABS.push({ id:'ads', label:'広告・その他', icon:'📣',
         demo:'<div class="kt"><span class="sw"></span><div class="py-page pg"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { $(el, '.sw').replaceWith(seg(['入れすぎ', 'ほどほど'], i => { const ad = (h) => `<div class="ad" style="min-height:${h}px">広告</div>`, tx = '<div class="tx"></div><div class="tx"></div><div class="tx" style="width:80%"></div>';
             $(el, '.pg').innerHTML = i ? `<div class="h"></div>${tx}${tx}${ad(36)}${tx}${tx}<div class="tx" style="width:60%"></div>` : `${ad(28)}<div class="h"></div>${ad(40)}${tx}${ad(30)}<div class="tx"></div>${ad(36)}`;
-            verdict($(el, '.res'), i ? 'ok' : 'bad', i ? '✓ 本文を読む流れを邪魔しない場所に、<b>枠の大きさを先に確保して</b>表示。読者が戻ってきてくれる。' : '❌ 本文より広告が目立ち、読み込みのたびに広告が差し込まれて<b>文字がずれる（CLS）</b>。検索の評価（Core Web Vitals）も、読者の信頼も下がります。'); }).el); },
+            verdict($(el, '.res'), i ? 'ok' : 'bad', i ? '✓ 本文を読む流れを邪魔しない場所に、<b>枠の大きさを先に確保して</b>表示。読者が戻ってきてくれる。' : '× 本文より広告が目立ち、読み込みのたびに広告が差し込まれて<b>文字がずれる（CLS）</b>。検索の評価（Core Web Vitals）も、読者の信頼も下がります。'); }).el); },
         desc:'広告を増やすほど短期の収益は増えますが、<b>読みにくさ・表示の遅さ・レイアウトのずれ</b>で読者が離れ、検索の評価も下がります。広告の枠は<b>先に大きさを確保</b>してずれを防ぎ、本文を読む流れを邪魔しない場所に置きましょう。',
         prompt:'このブログの広告の配置を見直して。本文の最初の画面には広告を置かず、記事の途中と末尾に最大2つ、広告枠は min-height で大きさを先に確保して CLS を防ぎ、自動広告は無効にして。Core Web Vitals を計測して改善前後を比べて。' },
     ], null, true),
