@@ -1,6 +1,6 @@
 # 変わりやすい情報の定期点検リスト
 
-> 自動生成（`node tools/checklist.js`）。手で編集しない。作成日：2026年12月23日
+> 自動生成（`node tools/checklist.js`）。手で編集しない。作成日：2026年12月24日
 
 料金・無料枠・AIモデルの名前や機能・法律や制度・公的な窓口・規格は、書いたあとに変わります。
 この一覧は、辞典の中のそうした所を集めて、**いつ見直すか**を決めたものです。
@@ -32,10 +32,10 @@
 |---|---:|---:|---:|---:|---:|
 | [料金・無料枠](#price) | 25 | 4 | 37 | 66 | 0 |
 | [AIモデル・ツールの機能](#ai) | 29 | 3 | 0 | 32 | 0 |
-| [法律・制度・公的な窓口](#law) | 18 | 4 | 62 | 84 | 0 |
+| [法律・制度・公的な窓口](#law) | 24 | 4 | 62 | 90 | 0 |
 | [規格・仕様](#std) | 36 | 3 | 27 | 66 | 0 |
-| [その他（サービスの提供状況・画面など）](#other) | 311 | 27 | 0 | 338 | 0 |
-| 合計 | 419 | 41 | 126 | 586 | 0 |
+| [その他（サービスの提供状況・画面など）](#other) | 317 | 27 | 0 | 344 | 0 |
+| 合計 | 431 | 41 | 126 | 598 | 0 |
 
 <a id="price"></a>
 
@@ -185,6 +185,12 @@
 | 3Dの動き | [画面の中の立体](https://atsuyak-sys.github.io/VibeCodingDictionary/motion-3d.html#ui) | 家族の水が埋めていく棚<br><sub>1人1日3Lは、飲む水と調理に使う水の目安です（上の案内では最低3日分）。手洗いや洗い物に使う水は入っていません。赤ちゃん・お年寄り・ペットのいる家や、暑い時期は、もっと必要になることがあります。棚に置ける重さは、使う棚の説明で必ず確かめてください。</sub> | [農林水産省：災害時にそなえた食品ストックガイド（水）](https://www.maff.go.jp/j/zyukyu/foodstock/imadoki/imadoki02_10.html) | 2026年12月23日 | 2027年6月23日 |
 | 画面の演出 | [数字を見せる](https://atsuyak-sys.github.io/VibeCodingDictionary/motion-design.html#data) | 地球の水：画面いっぱいの海と、川や湖のひと粒<br><sub>川や湖などの0.01%は、資料でも「約」と書かれた、丸めた数です。塩水などの97.47%には、海のほかに塩気のある地下水や湖も入ります。氷の形の右半分や、土の中の小石は絵のかざりで、広さは外側の形で合わせています。</sub> | [国土交通省「世界の水資源」](https://www.mlit.go.jp/mizukokudo/mizsei/mizukokudo_mizsei_tk2_000020.html)<br>[国土交通省の資料（地球上の水の量、PDF）](https://www.mlit.go.jp/mizukokudo/mizsei/content/001521357.pdf) | 2026年12月23日 | 2027年6月23日 |
 | 画面の演出 | [しるし・題字](https://atsuyak-sys.github.io/VibeCodingDictionary/motion-design.html#mark) | 渡し場のしるし：潮が引いて道が出ると、2つの丸がつながる<br><sub>潮が大きく引くと島が陸続きになる地形があること、多くの場所で満潮と干潮が1日に2回ずつあることは、上の資料で確かめました。島の名前・形・時刻は架空です。本物の海では、日によって時刻も高さも変わります。渡る時は、必ずその場所の案内を見てください。</sub> | [江の島のトンボロの解説（神奈川県）](https://www.pref.kanagawa.jp/docs/ph7/cnt/f7631/2024shokuin-memo-enoshimatonboro.html)<br>[潮汐の解説（気象庁）](https://www.data.jma.go.jp/kaiyou/db/tide/knowledge/tide/choseki.html) | 2026年12月23日 | 2027年6月23日 |
+| 実践例集 | [読み物と資料](https://atsuyak-sys.github.io/VibeCodingDictionary/showcase.html#read) | ぎょうざの作り方：大皿が手順の時計になり、食べる数だけ、皿の上で包まれていく<br><sub>分量は、資料の割合を参考にした作例です。焼く時間は、火の強さとフライパンで変わります。火が通ったかは、1個を割り、まん中の色が変わったかで確かめてください。中心を75℃で1分、またはそれと同じだけ熱することが必要とされています。</sub> | [農林水産省「モロヘイヤ餃子」](https://www.maff.go.jp/j/seisan/ryutu/engei/IYFV2021/IYFV2021_menu/2_14.html)<br>[厚生労働省「食肉の加熱条件に関するQ&A」](https://www.mhlw.go.jp/content/11130500/000365043.pdf)<br>[厚生労働省（生のひき肉を使った製品）](https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000151354.html) | 2026年12月24日 | 2027年6月24日 |
+| 実践例集 | [読み物と資料](https://atsuyak-sys.github.io/VibeCodingDictionary/showcase.html#read) | 潮だまりの読み物：時刻を進めると、ページの水が引いて、生き物が順に出てくる<br><sub>水位・時刻・生き物のいる高さ（cm）は、見本のための数字です。本当の潮の時刻は、場所と日で変わります。磯へ行く前に、気象庁の潮位表で確かめてください。生き物をとる事には、その海の決まりがあります。</sub> | [気象庁「潮汐の仕組み」](https://www.data.jma.go.jp/kaiyou/db/tide/knowledge/tide/choseki.html)<br>[環境省 せとうちネット（磯の生き物）](https://www.env.go.jp/water/heisa/heisa_net/setouchiNet/seto/g1/g1chapter4/g1chapter4-2/isoikimono.html)<br>[新江ノ島水族館「江の島むせきつい海岸どうぶつ図鑑」イソギンチャク](https://www.enosui.com/zukan/data/isoginchaku.pdf)<br>[同 ウニ](https://www.enosui.com/zukan/data/hitode.pdf)<br>[米国国立公園局（フジツボ）](https://www.nps.gov/articles/netn-species-spotlight-acorn-barnacle.htm) | 2026年12月24日 | 2027年6月24日 |
+| 実践例集 | [学びと作品](https://atsuyak-sys.github.io/VibeCodingDictionary/showcase.html#learn) | 分数くらべの教材：同じ分だけ消えて、長さのちがいが1切れ残る<br><sub>分母のちがう分数の大小は、資料では第5学年の内容です。5問の答えは、分母をそろえる計算と、小数に直す計算の2通りで確かめました。学校での習う順番は、教科書で確かめてください。</sub> | [文部科学省「小学校学習指導要領解説 算数編」](https://www.mext.go.jp/content/20211102-mxt_kyoiku02-100002607_04.pdf) | 2026年12月24日 | 2027年6月24日 |
+| 実践例集 | [数と見守り](https://atsuyak-sys.github.io/VibeCodingDictionary/showcase.html#data) | いちごハウスの見守り：暑すぎる棟の天窓をあけると、熱い空気が逃げて、温度が下がる<br><sub>「18〜25℃」は、資料の「いちごの生育温度は昼で18〜25℃」によります。資料は北海道の施設のためのもので、品種・時期・地域で変わります。農園、棟ごとの温度、下がる速さは架空です。栽培の判断には使えません。</sub> | [大規模いちご生産技術導入マニュアル（北海道農政部ほか・農研機構のサイト）](https://www.naro.go.jp/publicity_report/publication/files/Large-scale_facility_gardening_manual_Strawberry.pdf) | 2026年12月24日 | 2027年6月24日 |
+| 実践例集 | [数と見守り](https://atsuyak-sys.github.io/VibeCodingDictionary/showcase.html#data) | ロープウェイの運行盤：風の記録が山なみになり、もう動かしてよいかが分かる<br><sub>省令は、風などで危険のおそれがある時に運転を一時中止する等の処置を求めていますが、風速の数は書いていません。止める風速や再開の手順は、会社ごとに決めています。この画面の「15m/sより弱い風が10分」「ゆれ3度」「20m/sで停止」は、画面のために作った架空の決まりです。本当の安全の判断には使えません。</sub> | [索道施設に関する技術上の基準を定める省令（e-Gov 法令検索）](https://laws.e-gov.go.jp/law/362M50000800016)<br>[スキー場のリフトは風速何メートルで止まる？（ウェザーニュース、2025年12月）](https://weathernews.jp/news/202512/170136/) | 2026年12月24日 | 2027年6月24日 |
+| 実践例集 | [催しと告知](https://atsuyak-sys.github.io/VibeCodingDictionary/showcase.html#event) | 手回しラジオの新発売：ハンドルをまわすと、針が起きて、音の波が画面のはしまで出ていく<br><sub>商品・放送・鳴る時間は架空です。目もりの範囲（76〜99MHz）だけは、総務省の案内にある、2025年5月19日からのFMの周波数帯に合わせました。実際の放送局の周波数ではありません。</sub> | [総務省のFM放送の案内](https://www.soumu.go.jp/menu_seisaku/ictseisaku/housou_suishin/fm-seibi.html) | なし | — |
 
 <details>
 <summary>出典なし・要確認の候補（62 件）</summary>
@@ -681,3 +687,9 @@
 | 画面の演出 | [しるし・題字](https://atsuyak-sys.github.io/VibeCodingDictionary/motion-design.html#mark) | ブラシ店のはりねずみ：半分に縮むたび、毛も半分にへる<br><sub>小さい時に細かい所をへらすのは、広く使われている考え方です。上の資料には、製品のアイコンは48pxより小さくなると、読みやすさのために細部を簡単にすると書かれています。「半分ごとに毛も半分」は、この見本で決めた規則です。店の名前は架空です。</sub> | [Iconography（Fluent 2 Design System・Microsoft）](https://fluent2.microsoft.design/iconography) | 2026年12月23日 | 2027年6月23日 |
 | 画面の演出 | [しるし・題字](https://atsuyak-sys.github.io/VibeCodingDictionary/motion-design.html#mark) | 山小屋の刺しゅうのしるし：白い布に白い糸、光で現れるオコジョ<br><sub>冬に全身が白くなり、尾の先は黒いことを、上の資料で確かめました。小屋の名前と営業の期間は架空です。本物の刺しゅうでは、使える糸の太さや針の長さに限りがあるので、作る所に小さな見本をぬってもらって確かめます。</sub> | [オコジョの解説（岐阜県）](https://www.pref.gifu.lg.jp/kurashi/kankyo/shizenhogo/c11265/okojo.html) | 2026年12月23日 | 2027年6月23日 |
 | 画面の演出 | [しるし・題字](https://atsuyak-sys.github.io/VibeCodingDictionary/motion-design.html#mark) | 燻製小屋の焼き印：押す秒数で、しるしの濃さとにじみが変わる<br><sub>焼きすぎると絵のふちがぼやけること、木の硬さで当てる時間が変わること、小さい印ほど細かい形が出にくいことを、上の資料で確かめました。1秒・3秒・6秒と、すき間の幅は、この見本で決めた値です。本物は、鉄の温度と木の種類で変わるので、同じ木の切れはしで試します。店の名前は架空です。</sub> | [焼き印の使い方（Fine Woodworking、英語）](https://www.finewoodworking.com/2019/08/30/how-to-use-a-branding-iron)<br>[焼き印を押す時の目安（BrandingIrons.com、英語）](https://brandingirons.com/blogs/make-your-mark/making-your-mark-a-reference-guide-for-electric-branding-irons) | 2026年12月23日 | 2027年6月23日 |
+| 実践例集 | [読み物と資料](https://atsuyak-sys.github.io/VibeCodingDictionary/showcase.html#read) | 本棚の組み立て説明書：部品を押すと、分解図の中で、まっすぐ入って組み上がる<br><sub>架空の本棚です。本物の家具は、付いてきた説明書の順番・ねじの種類・壁への固定のしかたに、したがってください。</sub> | なし | 2026年12月24日 | 2027年6月24日 |
+| 実践例集 | [読み物と資料](https://atsuyak-sys.github.io/VibeCodingDictionary/showcase.html#read) | 2分の発表：同じ12本の棒が、バス停・時計・ベンチ・お金の図に並びかわる<br><sub>バス停の数・時刻・補助金の額は、すべて架空です。話す速さは人でちがうので、声に出して、自分の秒を計ってください。</sub> | なし | 2026年12月24日 | 2027年6月24日 |
+| 実践例集 | [学びと作品](https://atsuyak-sys.github.io/VibeCodingDictionary/showcase.html#learn) | 器の作品集：手に取ると回って、内側の釉薬が見える<br><sub>鉄をふくむ釉が黒・茶・あめ色・黄色になること、飴釉が灰に鉄を足した釉であること、器の内側や底の呼び名、焼き締めが釉をかけずに焼いた物であること、粉引が白い化粧土をかけた物であることは、上の資料で確かめました。色や流れ方は、土・温度・窯で変わります。作り手、器の寸法、値段は架空です。</sub> | [JAANUS「釉薬」（コロンビア大学）](https://projects.mcah.columbia.edu/jaanus/node/103)<br>[JAANUS「茶碗」（コロンビア大学）](https://projects.mcah.columbia.edu/jaanus/record/chawan)<br>[長崎県「やきものプロ養成講座」やきもの用語（PDF）](https://www.pref.nagasaki.jp/yogyo/yakimono/pdf/05yogo.pdf)<br>[アイダホ大学図書館「Kohiki（粉引）」](https://www.lib.uidaho.edu/digital/hjccc/glossary/kohiki-slip-dipped.html) | 2026年12月24日 | 2027年6月24日 |
+| 実践例集 | [学びと作品](https://atsuyak-sys.github.io/VibeCodingDictionary/showcase.html#learn) | 単語カード：紙がしなって裏返り、左右の山が高くなる<br><sub>10語の意味は、上の辞典の単語ごとのページで確かめました。どの語にも、ほかの意味があります（例：dusk は「薄暗がり」、thaw は「解ける」）。短い文は、この見本のために作りました。覚える前に、お使いの辞書でも確かめてください。</sub> | [Weblio英和辞典（単語ごとのページ。例：drizzle）](https://ejje.weblio.jp/content/drizzle) | 2026年12月24日 | 2027年6月24日 |
+| 実践例集 | [催しと告知](https://atsuyak-sys.github.io/VibeCodingDictionary/showcase.html#event) | 合唱団の見学の募集：声の高さがそのまま席になり、2つの波が合って1つになる<br><sub>合唱団は架空です。4つの席の高さは、資料にある目安の2オクターブで、声には個人差があります。うなりの回数が2つの周波数の差になることは、高校物理の教科書（ウィキブックス）でも確かめました。画面の波は、見えるように遅くしています。</sub> | [Wikipedia「Voice type」（英語）](https://en.wikipedia.org/wiki/Voice_type) | なし | — |
+| 実践例集 | [催しと告知](https://atsuyak-sys.github.io/VibeCodingDictionary/showcase.html#event) | 結び目の展覧会：1本のひもが順路になり、入場券では人数だけ結び目が締まる<br><sub>館と展覧会は架空です。3つの結び目は、かいた線の上下から計算して、本当にその結び方になっていること（本結びは、まちがえやすい「たて結び」でないこと）を確かめました。使い道は、止め結び・8の字結び・本結びの、それぞれの資料によります。</sub> | [Wikipedia「Reef knot」（英語）](https://en.wikipedia.org/wiki/Reef_knot) | なし | — |
