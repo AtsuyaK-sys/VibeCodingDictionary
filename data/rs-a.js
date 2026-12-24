@@ -30,7 +30,7 @@ TABS.push({ id:'start', label:'はじめる', icon:'▶',
   intro:'AI は、<b>調べものの道のりを短く</b>してくれます。言葉の意味を知る・地図をつかむ・たくさん読んで比べる、は得意です。一方で、<b>もっともらしいまちがい</b>や<b>古い情報</b>も出すので、大事な所は<b>元の資料</b>で確かめます。',
   sections:[
     C('触って理解する', [
-      { name:'AI に任せてよい？', en:'What to delegate', h:380, wide:true, tags:['クイズ','最重要'],
+      { name:'AI に任せてよい？', en:'What to delegate', h:0, wide:true, tags:['クイズ','最重要'],
         demo:'<div class="kt"><div class="rs-qs qz kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
         init:(el) => sorter(el, GOOD, ['AI で速くなる', '元で確かめる']),
         desc:'<b>地図をつかむ・読んで比べる・まとめる</b>は AI に、<b>数字・引用・出典・命や健康やお金にかかわること</b>は元の資料や専門家で確かめます。AI の答えは「どこを確かめればよいか」の案内として使うと安全です。',
@@ -49,7 +49,7 @@ TABS.push({ id:'ask', label:'問いを立てる', icon:'?',
   intro:'調べものの質は、<b>問いの立て方</b>でほとんど決まります。「空き家について教えて」より、<b>何のために・どこの・いつの・どんな出どころで</b>を足すと、AI の答えも、自分の検索も、ずっとしぼれます。',
   sections:[
     C('触って理解する', [
-      { name:'問いを組み立てる', en:'Build a research question', h:400, wide:true, tags:['体験','最重要'],
+      { name:'問いを組み立てる', en:'Build a research question', h:0, wide:true, tags:['体験','最重要'],
         demo:'<div class="kt"><div class="rs-form fm"></div><pre class="rs-out out kt-grow"></pre><div class="kt-verdict res"></div></div>',
         init:(el) => { const ex = { topic:'日本の空き家の数', purpose:'市の会議で、空き家が増えているかを説明する', area:'', period:'', sources:'', form:'' };
           const ph = { topic:'例：日本の空き家の数', purpose:'例：市の会議で説明する', area:'例：日本全国と、〇〇市', period:'例：2013年から今まで', sources:'例：国の統計（e-Stat）', form:'例：年ごとの表と、3行の要点' };
@@ -83,7 +83,7 @@ TABS.push({ id:'search', label:'探す', icon:'🔍',
   intro:'AI の答えを確かめるにも、自分で探すにも、<b>検索の小さな技</b>と<b>元の資料がある場所</b>を知っていると速くなります。',
   sections:[
     C('触って理解する', [
-      { name:'検索の文を組み立てる', en:'Search operators', h:390, wide:true, tags:['体験','最重要'],
+      { name:'検索の文を組み立てる', en:'Search operators', h:0, wide:true, tags:['体験','最重要'],
         demo:'<div class="kt"><div class="rs-form rs-q2 fm"></div><div class="rs-qr"><code class="out"></code><a class="kt-btn sm go" target="_blank" rel="noopener">Google で開く</a></div><div class="rs-ops ops kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const F = [['words', 'ふつうの言葉', '空き家 推移'], ['exact', 'この言葉そのまま', '住宅・土地統計調査'], ['minus', 'ふくめない言葉', 'まとめ ランキング'], ['site', 'このサイトの中だけ', 'stat.go.jp'], ['filetype', 'ファイルの種類', 'pdf']];
           $(el, '.fm').innerHTML = F.map(([k, l, v]) => `<label><b>${l}</b><input class="kt-in" data-k="${k}" value="${esc(v)}"></label>`).join('');

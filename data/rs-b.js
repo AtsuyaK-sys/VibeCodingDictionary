@@ -15,7 +15,7 @@ TABS.push({ id:'sources', label:'出典を確かめる', icon:'🔗',
   intro:'AI の答えに出典が付いていても、<b>開いて、本当にそう書いてあるか</b>を確かめるまでが調べものです。出どころの種類で、確かめ方が変わります。',
   sections:[
     C('触って理解する', [
-      { name:'出どころの種類を見分ける', en:'Source types', h:465, wide:true, tags:['体験','最重要'],
+      { name:'出どころの種類を見分ける', en:'Source types', h:0, wide:true, tags:['体験','最重要'],
         demo:'<div class="kt"><textarea class="kt-in mono src rs-urls" spellcheck="false" aria-label="URL（1行に1つ）"></textarea><div class="rs-src sv kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const ta = $(el, '.src'); ta.value = URLS;
           const run = () => { const rows = ta.value.split('\n').map(s => s.trim()).filter(Boolean).map(u => Object.assign({ u }, RSC.source(u)));
@@ -25,7 +25,7 @@ TABS.push({ id:'sources', label:'出典を確かめる', icon:'🔗',
           ta.oninput = run; run(); },
         desc:'この見本は、URL のドメイン（<code>go.jp</code> など）から<b>出どころのおおよその種類</b>を出します。ドメインだけでは正しさは決まりませんが、<b>どう確かめるか</b>の目安になります。URL に古い年が入っていたら、新しい版がないかも見ます。',
         prompt:'さっきの答えの主張を、1つずつ表にして。列は「主張」「出典の URL」「その出典のどこに書いてあるか（引用）」「出典の日付」。出典に書いていない主張は「出典なし」と書いて。' },
-      { name:'SIFT：4つの動き', en:'SIFT', h:380, tags:['手順'],
+      { name:'SIFT：4つの動き', en:'SIFT', h:0, tags:['手順'],
         init:(el) => KIT.stepper(el, SIFT, { title:'うわさや話題の情報を確かめる4つの動き' }),
         desc:'<b>SIFT</b> は、Mike Caulfield さんがまとめた、ネットの情報を確かめる4つの動きです。1つのページを深く読みこむより、<b>そのページの外で</b>確かめるほうが速く確かだ、という考え方です。',
         prompt:null },
@@ -44,7 +44,7 @@ TABS.push({ id:'compare', label:'比べて決める', icon:'⚖',
   intro:'調べた結果を<b>比べて決める</b>ときは、決め手（基準）と、その大事さ（重み）を先に決めます。AI に「どれがよい？」と聞くより、<b>自分の決め手で点を付ける</b>ほうが、納得して決められます。',
   sections:[
     C('触って理解する', [
-      { name:'重みを付けて比べる', en:'Decision matrix', h:260, wide:true, tags:['体験','最重要'],
+      { name:'重みを付けて比べる', en:'Decision matrix', h:0, wide:true, tags:['体験','最重要'],
         demo:'<div class="kt"><div class="rs-mx mx kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const w = CRIT.map(c => c[1]), sc = SC.map(r => r.slice());
           const draw = () => { const r = RSC.matrix(OPT, CRIT.map((c, j) => ({ n:c[0], w:w[j] })), sc), best = r.rank[0].name;
@@ -82,7 +82,7 @@ TABS.push({ id:'ai', label:'AI に頼む', icon:'🤖',
   intro:'調べもので AI を上手に使うこつは、<b>答えではなく、確かめやすい形</b>で出してもらうことです。主張ごとの出典・日付・「分からない」の印があれば、確かめる時間がぐっと減ります。',
   sections:[
     C('触って理解する', [
-      { name:'その答え、そのまま使う？', en:'Check AI answers', h:370, wide:true, tags:['クイズ','最重要'],
+      { name:'その答え、そのまま使う？', en:'Check AI answers', h:0, wide:true, tags:['クイズ','最重要'],
         demo:'<div class="kt"><div class="rs-qs qz kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
         init:(el) => sorter(el, AIQ, ['よい使い方', '確かめ直す']),
         desc:'頼むときは、<b>問い（何を・何のために）・範囲・出どころ・形</b>を伝え、<b>主張ごとの出典と日付</b>と、<b>分からないことは分からないと書く</b>ことを頼みます。確かめるときは、リンクを開いて元の資料を見ます。',
