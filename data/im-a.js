@@ -30,8 +30,8 @@ TABS.push({ id:'start', label:'はじめる', icon:'▶',
   intro:'画像で AI ができることは、<b>読み取る・説明する・直す・作る</b>の4つに分けられます。どれも便利ですが、<b>読みまちがい</b>・<b>写っている人や情報</b>・<b>権利</b>に気をつけます。',
   sections:[
     C('触って理解する', [
-      { name:'どの仕事？', en:'Four kinds of image tasks', h:400, wide:true, tags:['クイズ','最重要'],
-        demo:'<div class="kt"><div class="im-qs qz kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
+      { name:'どの仕事？', en:'Four kinds of image tasks', wide:true, tags:['クイズ','最重要'],
+        demo:'<div class="kt"><div class="im-qs qz"></div><div class="kt-verdict res"></div></div>',
         init:(el) => sorter(el, KIND, ['読み取る', '説明する', '直す', '作る']),
         desc:'<b>読み取る</b>は写真の中の字や表を取り出すこと、<b>説明する</b>は画像の中身を文にすること、<b>直す</b>は切り抜き・明るさ・モザイクなど、<b>作る</b>は新しい画像を生み出すことです。',
         prompt:'この写真（貼る）に写っている物を、上から順に箇条書きにして。字が写っていれば、そのまま書き出して。読み取れない所は［読めない］と書いて。' },
@@ -50,8 +50,8 @@ TABS.push({ id:'read', label:'読み取る', icon:'🔍',
   intro:'写真から字を読み取ると、<b>形の似た字</b>をまちがえます。<b>O（オー）と 0（ゼロ）</b>、<b>カタカナの「カ」と漢字の「力」</b>などです。とくに<b>金額・日付・番号</b>は、元の写真と見比べます。',
   sections:[
     C('触って理解する', [
-      { name:'読みまちがいを探す', en:'Find OCR mistakes', h:290, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><textarea class="kt-in src im-src" spellcheck="false" aria-label="読み取った文字"></textarea><div class="im-ocr out kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
+      { name:'読みまちがいを探す', en:'Find OCR mistakes', wide:true, tags:['体験','最重要'],
+        demo:'<div class="kt"><div class="im-two"><textarea class="kt-in src im-src" spellcheck="false" aria-label="読み取った文字"></textarea><div class="im-ocr out"></div></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const ta = $(el, '.src'); ta.value = OCR;
           const run = () => { const f = IMC.confuse(ta.value), at = new Map(f.map(x => [x.i, x])); const s = [...ta.value];
             $(el, '.out').innerHTML = s.map((c, i) => at.has(i) ? `<mark title="${esc(at.get(i).why)}">${esc(c)}<sub>${esc(at.get(i).sug)}</sub></mark>` : esc(c)).join('');
@@ -70,16 +70,16 @@ TABS.push({ id:'read', label:'読み取る', icon:'🔍',
 
 /* ================= 3. 説明する（alt） ================= */
 const SAMPLES = [
-  { k:'chart', name:'売上のグラフ', alt:'売上のグラフ', svg:'<svg viewBox="0 0 120 70" aria-hidden="true"><rect x="10" y="45" width="16" height="20" /><rect x="34" y="35" width="16" height="30" /><rect x="58" y="22" width="16" height="43" /><rect x="82" y="10" width="16" height="55" /><text x="18" y="69">春</text><text x="42" y="69">夏</text><text x="66" y="69">秋</text><text x="90" y="69">冬</text></svg>' },
-  { k:'info', name:'商品の写真', alt:'写真：りんご', svg:'<svg viewBox="0 0 120 70" aria-hidden="true"><circle cx="60" cy="40" r="22" class="ap"/><path d="M60 18 q4 -10 12 -10" class="st"/><text x="40" y="68">1個 120円</text></svg>' },
-  { k:'deco', name:'飾りの線', alt:'飾り', svg:'<svg viewBox="0 0 120 70" aria-hidden="true"><path d="M5 35 q15 -20 30 0 t30 0 t30 0 t30 0" class="wv"/></svg>' },
+  { k:'chart', name:'売上のグラフ', alt:'売上のグラフ', svg:'<svg viewBox="0 0 120 77" aria-hidden="true"><rect x="10" y="45" width="16" height="20" /><rect x="34" y="35" width="16" height="30" /><rect x="58" y="22" width="16" height="43" /><rect x="82" y="10" width="16" height="55" /><text x="18" y="74">春</text><text x="42" y="74">夏</text><text x="66" y="74">秋</text><text x="90" y="74">冬</text></svg>' },
+  { k:'info', name:'商品の写真', alt:'写真：りんご', svg:'<svg viewBox="0 0 120 77" aria-hidden="true"><circle cx="60" cy="40" r="22" class="ap"/><path d="M60 18 q4 -10 12 -10" class="st"/><text x="40" y="74">1個 120円</text></svg>' },
+  { k:'deco', name:'飾りの線', alt:'飾り', svg:'<svg viewBox="0 0 120 77" aria-hidden="true"><path d="M5 38 q15 -20 30 0 t30 0 t30 0 t30 0" class="wv"/></svg>' },
 ];
 TABS.push({ id:'alt', label:'説明する', icon:'💬',
   intro:'Web ページやメールの画像には、目の見えない人のために<b>代わりの文（alt）</b>を付けます。AI に下書きを頼めますが、<b>その画像で何を伝えたいか</b>は、使う人にしか分かりません。',
   sections:[
     C('触って理解する', [
-      { name:'代わりの文（alt）を書く', en:'Alt text', h:320, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="kt-row"><b class="im-k">画像</b><span class="s1"></span></div><div class="im-alt kt-grow"><div class="pic"></div><div class="col"><label><b>alt</b><input class="kt-in a" aria-label="代わりの文"></label><div class="ms"></div></div></div><div class="kt-verdict res"></div></div>',
+      { name:'代わりの文（alt）を書く', en:'Alt text', wide:true, tags:['体験','最重要'],
+        demo:'<div class="kt"><div class="kt-row"><b class="im-k">画像</b><span class="s1"></span></div><div class="im-alt"><div class="pic"></div><div class="col"><label><b>alt</b><input class="kt-in a" aria-label="代わりの文"></label><div class="ms"></div></div></div><div class="kt-verdict res"></div></div>',
         init:(el) => { let cur = SAMPLES[0];
           const run = () => { const r = IMC.alt($(el, '.a').value, cur.k);
             $(el, '.ms').innerHTML = r.msgs.slice(1).map(m => `<p class="${m[0]}">${esc(m[1])}</p>`).join('');
