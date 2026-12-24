@@ -187,3 +187,151 @@
 .mx-x-work-juchu :focus-visible{ outline:3px solid #0a7fb8 !important; outline-offset:2px; }
 .mx-x-work-juchu .c0 input:focus-visible + i{ outline:3px solid #0a7fb8; outline-offset:2px; }
 .mx-x-work-juchu .dasu.sumi .yame:focus-visible{ outline-color:#8fd0f0 !important; }
+
+/*@k2*/
+/* ========== 顧客の一覧と詳細 ==========
+   左は一覧、右は選んだ人の1ページ。選んだ行の地の色が、右のページの地とつながる。スマホでは、選んだ行のすぐ下にページが開く */
+/* 1 骨組み */
+.mx-x-work-kokyaku{ line-height:22px; }
+.mx-x-work-kokyaku .ue{ display:flex; justify-content:space-between; padding:14px 32px; }
+.mx-x-work-kokyaku .naka{ display:grid; grid-template-columns:minmax(0, 13fr) minmax(0, 17fr); align-items:stretch; }
+.mx-x-work-kokyaku .hida{ padding:20px 0 24px; }
+.mx-x-work-kokyaku .hida > :not(ul){ margin-left:32px; margin-right:24px; }
+.mx-x-work-kokyaku h3{ display:flex; align-items:baseline; gap:8px; }
+.mx-x-work-kokyaku .sagasu{ display:flex; align-items:center; gap:12px; margin-top:16px; }
+.mx-x-work-kokyaku input[type=search]{ flex:1; min-width:0; height:40px; padding:0 10px; border:0; border-bottom:1px solid #777; border-radius:0; background:none; color:inherit; }
+.mx-x-work-kokyaku .jun{ margin-top:12px; margin-bottom:10px; }
+.mx-x-work-kokyaku :is(.jun, .syu){ display:flex; align-items:center; gap:0 12px; }
+.mx-x-work-kokyaku :is(.jun, .syu) legend{ float:left; }
+.mx-x-work-kokyaku :is(.jun, .syu) > div{ display:flex; gap:4px 16px; flex-wrap:wrap; }
+.mx-x-work-kokyaku :is(.jun, .syu) label{ position:relative; display:flex; align-items:center; min-height:36px; cursor:pointer; white-space:nowrap; }
+.mx-x-work-kokyaku :is(.jun, .syu) input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.mx-x-work-kokyaku :is(.jun, .syu) span{ border-bottom:2px solid transparent; }
+.mx-x-work-kokyaku :is(.jun, .syu) :checked + span{ border-color:currentColor; }
+.mx-x-work-kokyaku .ichi > li{ border-top:1px solid #ccc; }
+.mx-x-work-kokyaku .ichi > li:last-child{ border-bottom:1px solid #ccc; }
+.mx-x-work-kokyaku .ichi > li.on{ position:relative; z-index:1; background:#e2e2e2; }
+.mx-x-work-kokyaku .ichi > li > button{ width:100%; min-height:58px; padding:7px 24px 7px 32px; display:grid; grid-template:"na ho" 22px "ma jt" 20px / minmax(0, 1fr) 176px; gap:0 12px; align-items:center; border:0; background:none; color:inherit; text-align:left; cursor:pointer; }
+.mx-x-work-kokyaku .na1{ grid-area:na; }
+.mx-x-work-kokyaku .ma1{ grid-area:ma; }
+.mx-x-work-kokyaku .tm1{ grid-area:ma; justify-self:end; }
+.mx-x-work-kokyaku .ho{ grid-area:ho; height:14px; }
+.mx-x-work-kokyaku .ho svg{ display:none; }
+.mx-x-work-kokyaku .jt{ grid-area:jt; white-space:nowrap; }
+.mx-x-work-kokyaku .nasi{ padding:24px 0; display:grid; gap:12px; justify-items:start; }
+.mx-x-work-kokyaku :is(.nasi, .kekka) button{ min-height:36px; padding:0 14px; border:1px solid #777; border-radius:0; background:none; color:inherit; cursor:pointer; white-space:nowrap; }
+.mx-x-work-kokyaku .migi{ padding:24px 32px 28px; }
+.mx-x-work-kokyaku .kao{ display:grid; grid-template-columns:minmax(0, 1fr) 176px; gap:16px; align-items:end; }
+.mx-x-work-kokyaku .e{ height:137px; }
+.mx-x-work-kokyaku .e svg{ display:block; width:100%; height:100%; }
+.mx-x-work-kokyaku .koto{ margin-top:14px; }
+.mx-x-work-kokyaku .koto > div{ display:grid; grid-template-columns:86px minmax(0, 1fr); padding:7px 0; border-top:1px solid #ccc; }
+.mx-x-work-kokyaku .obi{ padding:10px 0 0; border-top:1px solid #ccc; }
+.mx-x-work-kokyaku .ken{ height:74px; margin-top:8px; }
+.mx-x-work-kokyaku form{ display:grid; grid-template:"syu syu" auto "f1 f1" auto "f2 go" auto "er er" auto / minmax(0, 1fr) 190px; gap:8px 16px; align-items:end; margin-top:18px; padding:12px 16px 16px; background:#fff; border:1px solid #777; }
+.mx-x-work-kokyaku .syu{ grid-area:syu; }
+.mx-x-work-kokyaku .f{ display:grid; gap:2px; }
+.mx-x-work-kokyaku .f1{ grid-area:f1; }
+.mx-x-work-kokyaku .f2{ grid-area:f2; }
+.mx-x-work-kokyaku :is(textarea, input[type=date]){ width:100%; min-width:0; padding:8px 10px; border:1px solid #777; border-radius:0; background:#fff; color:inherit; }
+.mx-x-work-kokyaku textarea{ display:block; height:64px; line-height:22px; resize:vertical; }
+.mx-x-work-kokyaku input[type=date]{ height:44px; }
+.mx-x-work-kokyaku .go{ grid-area:go; min-height:44px; border:1px solid #333; border-radius:0; background:#ddd; color:inherit; cursor:pointer; }
+.mx-x-work-kokyaku form .err{ grid-area:er; }
+.mx-x-work-kokyaku .kekka{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:60px; padding:8px 0; }
+.mx-x-work-kokyaku .kiroku{ overflow:clip; }
+.mx-x-work-kokyaku .kiroku li{ display:grid; grid-template-columns:128px 56px minmax(0, 1fr); padding:9px 0; border-top:1px solid #ccc; }
+.mx-x-work-kokyaku footer{ padding:14px 32px 18px; }
+@container (max-width:599px){
+  .mx-x-work-kokyaku .ue{ padding:12px 14px; flex-wrap:wrap; }
+  .mx-x-work-kokyaku .naka{ display:block; }
+  .mx-x-work-kokyaku .hida{ padding:14px 0 0; }
+  .mx-x-work-kokyaku .hida > :not(ul){ margin-left:14px; margin-right:14px; }
+  .mx-x-work-kokyaku input[type=search]{ height:44px; font-size:16px; }
+  .mx-x-work-kokyaku :is(.jun, .syu){ display:block; }
+  .mx-x-work-kokyaku :is(.jun, .syu) legend{ float:none; }
+  .mx-x-work-kokyaku :is(.jun, .syu) > div{ gap:0 18px; }
+  .mx-x-work-kokyaku :is(.jun, .syu) label{ min-height:44px; }
+  .mx-x-work-kokyaku .ichi > li > button{ padding:9px 14px; min-height:62px; grid-template-columns:minmax(0, 1fr) 132px; gap:0 8px; }
+  .mx-x-work-kokyaku .migi{ padding:8px 14px 20px; }
+  .mx-x-work-kokyaku .kao{ grid-template-columns:minmax(0, 1fr) 116px; gap:8px; }
+  .mx-x-work-kokyaku .e{ height:90px; }
+  .mx-x-work-kokyaku .koto > div{ grid-template-columns:76px minmax(0, 1fr); }
+  .mx-x-work-kokyaku .ken{ height:62px; }
+  .mx-x-work-kokyaku form{ grid-template:"syu" auto "f1" auto "f2" auto "er" auto "go" auto / minmax(0, 1fr); padding:12px; }
+  .mx-x-work-kokyaku :is(textarea, input[type=date]){ font-size:16px !important; }
+  .mx-x-work-kokyaku .go{ min-height:48px; }
+  .mx-x-work-kokyaku :is(.nasi, .kekka) button{ min-height:44px; }
+  .mx-x-work-kokyaku .kiroku li{ grid-template-columns:128px minmax(0, 1fr); }
+  .mx-x-work-kokyaku .kiroku span{ grid-column:1 / -1; }
+  .mx-x-work-kokyaku footer{ padding:14px; }
+}
+@container (max-width:279px){
+  .mx-x-work-kokyaku .ichi > li > button{ grid-template:"na na" 24px "ma tm" 20px "ho ho" 16px "jt jt" 20px / auto minmax(0, 1fr); }
+  .mx-x-work-kokyaku .tm1{ grid-area:tm; justify-self:start; }
+  .mx-x-work-kokyaku .kao{ grid-template-columns:minmax(0, 1fr) 72px; }
+  .mx-x-work-kokyaku .e{ height:56px; }
+  .mx-x-work-kokyaku .kekka{ flex-wrap:wrap; }
+}
+/* 2 文字：名前と題は BIZ UDP明朝、ほかは BIZ UDPゴシック */
+.mx-x-work-kokyaku.has-type{ --min:"BIZ UDPMincho", "Yu Mincho", "Hiragino Mincho ProN", serif; font-family:"BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP", sans-serif; font-size:14px; }
+.mx-x-work-kokyaku.has-type :is(.mise, h3, .na1, .na, .syu legend, .kekka p){ font-family:var(--min); font-weight:400; }
+.mx-x-work-kokyaku.has-type .mise{ font-size:18px; letter-spacing:.06em; }
+.mx-x-work-kokyaku.has-type h3{ font-size:22px; line-height:52px; }
+.mx-x-work-kokyaku.has-type h3 b{ font-size:52px; font-weight:400; }
+.mx-x-work-kokyaku.has-type .na1{ font-size:18px; }
+.mx-x-work-kokyaku.has-type :is(.ma1, .tm1, .jt, .setu, .kana, .jun, .kiroku time, .sagasu label, .f label, dt, footer){ font-size:13px; }
+.mx-x-work-kokyaku.has-type .den .jt{ font-weight:700; }
+.mx-x-work-kokyaku.has-type .na{ font-size:38px; line-height:52px; }
+.mx-x-work-kokyaku.has-type :is(.syu legend, .kekka p){ font-size:18px; }
+.mx-x-work-kokyaku.has-type .kekka p:has(+ button:not([hidden])){ font:700 14px/22px "BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+.mx-x-work-kokyaku.has-type .go{ font-size:16px; font-weight:700; }
+@container (max-width:599px){
+  .mx-x-work-kokyaku.has-type .na{ font-size:28px; line-height:40px; }
+  .mx-x-work-kokyaku.has-type h3 b{ font-size:44px; }
+}
+/* 3 色：ピアノの深い緑と、金具の金色 */
+.mx-x-work-kokyaku.has-color{ --mi:#17382d; --usu:#e9f0ec; --kin:#8a6210; --sen:#bccbc3; color:var(--mi); }
+.mx-x-work-kokyaku.has-color .ue{ background:var(--mi); color:#fff; }
+.mx-x-work-kokyaku.has-color :is(.migi, .ichi > li.on){ background:var(--usu); }
+.mx-x-work-kokyaku.has-color :is(.ichi > li, .koto > div, .obi, .kiroku li){ border-color:var(--sen); }
+.mx-x-work-kokyaku.has-color .den .jt{ color:var(--kin); }
+.mx-x-work-kokyaku.has-color :is(.ma1, .tm1, .mada .jt, .setu, .kana, dt, footer, time){ color:#4b6459; }
+.mx-x-work-kokyaku.has-color :is(.jun, .syu) :checked + span{ border-color:var(--kin); }
+.mx-x-work-kokyaku.has-color :is(form, textarea, input){ border-color:#6f877c; }
+.mx-x-work-kokyaku.has-color .go{ background:var(--mi); border-color:var(--mi); color:#fff; }
+.mx-x-work-kokyaku.has-color :is(.nasi, .kekka) button{ border-color:var(--mi); }
+.mx-x-work-kokyaku.has-color :is(.e, .ken){ --pic:#c9d8d0; }
+/* 4 絵：ピアノ・月の鍵盤・一覧の小さな鍵盤 */
+.mx-x-work-kokyaku.has-art .ho svg{ display:block; }
+.mx-x-work-kokyaku .ho .ok{ fill:#8fa99d; }
+.mx-x-work-kokyaku .ho .su{ fill:#5e8676; }
+.mx-x-work-kokyaku .den .ho .su{ fill:#b98a26; }
+.mx-x-work-kokyaku .ho .me{ stroke:#17382d; stroke-width:1; }
+.mx-x-work-kokyaku .k1{ fill:#17382d; }
+.mx-x-work-kokyaku .k2{ fill:#24513f; }
+.mx-x-work-kokyaku .k3{ fill:none; stroke:#5e8676; stroke-width:1; }
+.mx-x-work-kokyaku .k4{ fill:#fff; }
+.mx-x-work-kokyaku .k5{ stroke:#17382d; stroke-width:1; }
+.mx-x-work-kokyaku .k6{ fill:none; stroke:#b98a26; stroke-width:2.500; }
+.mx-x-work-kokyaku .ken svg{ display:block; overflow:visible; }
+.mx-x-work-kokyaku .fe{ fill:#17382d; }
+.mx-x-work-kokyaku .ken rect{ fill:#fff; stroke:#8fa99d; stroke-width:1; }
+.mx-x-work-kokyaku .ken .tyo{ fill:#24513f; stroke:#17382d; }
+.mx-x-work-kokyaku .ken .yak{ fill:#b98a26; stroke:#8a6210; }
+.mx-x-work-kokyaku .ken .me{ stroke:#8a6210; stroke-width:2; }
+.mx-x-work-kokyaku .ken .ya{ fill:#17382d; }
+.mx-x-work-kokyaku .ken text{ font-size:12px; fill:#4b6459; }
+.mx-x-work-kokyaku .ken .im{ fill:#17382d; font-weight:700; }
+/* 6 仕上げ */
+.mx-x-work-kokyaku .err{ display:flex; gap:8px; color:#9b2c14; font-weight:700; }
+.mx-x-work-kokyaku .err::before{ content:"!"; flex:none; width:22px; height:22px; background:#9b2c14; color:#fff; text-align:center; }
+.mx-x-work-kokyaku [aria-invalid]{ border:2px solid #9b2c14 !important; }
+.mx-x-work-kokyaku.has-done .ichi > li:not(.on) > button:hover{ background:#f4f8f5; }
+.mx-x-work-kokyaku.has-done .go:hover{ background:#24513f; }
+.mx-x-work-kokyaku.has-done :is(.nasi, .kekka) button:hover{ background:#fff; }
+.mx-x-work-kokyaku.has-done .kiroku .new time{ color:#8a6210; font-weight:700; }
+.mx-x-work-kokyaku :focus-visible{ outline:3px solid #b98a26 !important; outline-offset:2px; }
+.mx-x-work-kokyaku .ichi > li > button:focus-visible{ outline-offset:-3px; }
+.mx-x-work-kokyaku :is(.jun, .syu) input:focus-visible + span{ outline:3px solid #b98a26; outline-offset:3px; }
+/*@end k2*/
