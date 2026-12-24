@@ -292,6 +292,228 @@ shiboru('すべて');
 </script>`,
 });
 
+/* ---------- かぞえどき（棚おろしの道具の紹介） ---------- 道具そのものを、ページのいちばん上で動かせるようにした。棚からぬけた穴の数が、そのまま注文の数になる */
+const SHINA = [   // 品名, 数え方, 置く数, いまの数, 1つの値段, 絵の幅, 形（ふち）, 中の線
+  ['牛乳 1L', '本', 10, 6, 240, 29, 'M3 60V20L8 8V2H21V8L26 20V60Z', '<path d="M3 20H26M8 8H21"/><path class="ku" d="M3 32H26V46H3z"/>'],
+  ['紙コップ 50個', '本', 8, 7, 420, 36, 'M4 4H32L28 60H8Z', '<path d="M4.5 11H31.5M5 18H31M5.5 25H30.5"/><path class="ku" d="M6.2 34H29.8L28.9 46H7.1z"/>'],
+  ['コーヒー豆 500g', '袋', 6, 2, 1480, 48, 'M6 4H42V14L45 60H3L6 14Z', '<path class="ku" d="M6 4H42V14H6z"/><ellipse class="ku" cx="24" cy="38" rx="7" ry="10" transform="rotate(28 24 38)"/><path class="nuki" d="M20 30Q29 36 27 46"/>'],
+  ['砂糖 1kg', '箱', 5, 5, 260, 58, 'M4 14H54V60H4Z', '<path d="M4 24H54"/><path class="ku" d="M18 32H40V52H18z"/>'],
+].map(([n, u, cap, now, yen, w, d, naka]) => ({ n, u, cap, now, yen, w, d, naka }));
+const RYO = [   // 名前, 1店の月額, 何店から, 何店まで, できること
+  { n:'ひとり', y:0, from:1, to:1, t:'品物は30まで。使う人は1人' }, { n:'みせ', y:1800, from:1, to:20, t:'品物はいくつでも。使う人は5人まで' }, { n:'なんてんも', y:1400, from:3, to:20, t:'品物も人も、いくつでも。店どうしの在庫をくらべる' }];
+const TANA0 = [2027, 6, 1];
+const tanaSvg = (k) => { const W = 290, p = W / k.cap; return `<svg viewBox="0 0 ${W} 62" aria-hidden="true">${Array.from({ length:k.cap }, (_, i) => `<g transform="translate(${(i * p + (p - k.w) / 2).toFixed(1)} 0)"><path class="ana" d="${k.d}"/><g class="m"><path class="ka" d="${k.d}"/>${k.naka}</g></g>`).join('')}</svg>`; };
+const tanaHTML = `
+<header class="na" data-box><h3 class="logo">かぞえどき</h3><nav aria-label="ページの中"><button type="button" data-to=".ryo">料金</button><button type="button" class="mo" data-to=".moshi">30日ためす</button></nav></header>
+<section class="ue" data-box aria-label="ためしに数える">
+  <h5 class="dai"><span>棚を数えると、</span><span>注文書ができている。</span></h5>
+  <p class="lead">かぞえどきは、お店の棚おろしの道具です。いまある数を打つだけで、足りない分を計算し、注文書にします。スマホ1台、1人で終わります。</p>
+  <div class="tana"><p class="yobi">まず、この棚を数えてみてください。ぬけている所が、注文する数です。</p><div class="dan">${SHINA.map((k, i) => `<div class="hin" role="group" aria-label="${k.n}" data-i="${i}"><p class="hn"><b>${k.n}</b><span>${k.cap}${k.u}置く棚</span></p><div class="e" data-pic="${k.n.split(' ')[0]}">${tanaSvg(k)}</div>
+    <div class="ka2"><button type="button" class="he" aria-label="${k.n}を1つへらす">−</button><p><output class="ima"></output><span>${k.u}ある</span></p><button type="button" class="fu" aria-label="${k.n}を1つふやす">＋</button><p class="tari"><output></output></p></div></div>`).join('')}</div></div>
+  <div class="den"><div class="kami"><h6>注文書</h6><p class="hizu">2027年${nichi(...TANA0)}</p><ul>${SHINA.map((k) => `<li><span>${k.n}</span><output class="q"></output><output class="y"></output></li>`).join('')}</ul><p class="go"><span>合計</span><output></output></p></div><button type="button" class="okuru">この注文書を送る</button><p class="ato"><output></output></p></div>
+</section>
+<section class="toi" data-box aria-label="よく聞かれること"><h5>使う前に、よく聞かれること</h5><dl>
+  <div><dt>いまの在庫表は、使えますか。</dt><dd>表計算ソフトの表を、そのまま読みこめます。品名と数の列を選ぶだけです。</dd></div>
+  <div><dt>倉庫に電波がありません。</dt><dd>つながらない所でも数えられます。電波がもどった時に、まとめて送ります。</dd></div>
+  <div><dt>アルバイトにも、まかせられますか。</dt><dd>数を打つだけの人と、注文を送れる人を、分けられます。</dd></div>
+  <div><dt>やめたくなったら。</dt><dd>設定の「やめる」を押すと、その月で終わります。記録は表にして持ち出せます。</dd></div></dl></section>
+<section class="ryo" data-box aria-label="料金"><h5>料金は、お店の数で決まります</h5>
+  <div class="kime"><div class="mise"><span id="ID-m">お店の数</span><div role="group" aria-labelledby="ID-m"><button type="button" class="he" aria-label="1店へらす">−</button><p><output class="ms"></output>店</p><button type="button" class="fu" aria-label="1店ふやす">＋</button></div></div>
+    <fieldset class="harai"><legend>支払い</legend><div><label><input type="radio" name="ID-h" value="0" checked><span>月ごと</span></label><label><input type="radio" name="ID-h" value="1"><span>年ごと（10か月分の値段）</span></label></div></fieldset></div>
+  <div class="hyo" role="radiogroup" aria-label="プラン">${RYO.map((r, i) => `<label data-i="${i}"><input type="radio" name="ID-p" value="${i}"><span class="maru" aria-hidden="true"></span><b>${r.n}</b><span class="de">${r.t.split(/(?<=。)/).map((t) => `<i>${t}</i>`).join('')}</span><span class="ta">${r.y ? `1店 月${comma(r.y)}円` : 'ずっと0円'}</span><span class="kei"><output></output></span><output class="hu"></output></label>`).join('')}</div></section>
+<section class="moshi" data-box aria-label="申し込み"><div class="mae"><h5>はじめの30日は、無料です</h5><p class="ma"><output></output></p><dl><div><dt>きょう</dt><dd>${nichi(...TANA0)}から使えます</dd></div><div><dt>${nichi(...TANA0, 29)}</dt><dd>無料はこの日まで。前の週にメールで知らせます</dd></div><div><dt>${nichi(...TANA0, 30)}</dt><dd><output class="hajime"></output></dd></div></dl></div>
+  <form novalidate><p class="f"><label for="ID-n">お店の名前</label><input id="ID-n" type="text" autocomplete="organization" aria-describedby="ID-en"></p><p class="err" id="ID-en" hidden></p><p class="f"><label for="ID-e">メール</label><input id="ID-e" type="email" autocomplete="email" inputmode="email" aria-describedby="ID-ee"></p><p class="err" id="ID-ee" hidden></p><button type="submit">30日ためす</button><p class="ki">カードの番号は、まだ要りません。</p></form>
+  <div class="sumi" tabindex="-1" hidden></div></section>
+<footer>かぞえどきは、架空の道具です。</footer>`;
+
+function tana(S){
+  font('M+PLUS+1:wght@400;700;900');
+  const { $, $$, data:D } = S, root = S.root; ids(S); D.now = D.now || SHINA.map((k) => k.now); D.ms = D.ms || 1; D.h = D.h || 0; if (D.p === undefined) D.p = 1; D.f = D.f || ['', ''];
+  const hin = $$('.hin'), li = $$('.den li'), tari = (i) => SHINA[i].cap - D.now[i], gokei = () => SHINA.reduce((a, k, i) => a + tari(i) * k.yen, 0), kin = (n) => comma(n) + '円';
+  const bar = (o, n) => { if (o.textContent !== n) o.textContent = n; };
+  function paint(){
+    SHINA.forEach((k, i) => { const h = hin[i], t = tari(i); bar(h.querySelector('.ima'), String(D.now[i])); h.querySelector('.tari output').innerHTML = t ? `<b>${t}</b>${k.u} 注文` : '注文なし'; h.classList.toggle('mita', !t); h.querySelectorAll('.m').forEach((m, j) => m.classList.toggle('off', j >= D.now[i])); h.querySelector('.he').disabled = D.now[i] <= 0; h.querySelector('.fu').disabled = D.now[i] >= k.cap;
+      bar(li[i].querySelector('.q'), t ? t + k.u : '—'); bar(li[i].querySelector('.y'), t ? kin(t * k.yen) : ''); li[i].classList.toggle('nashi', !t); });
+    bar($('.den .go output'), kin(gokei())); const none = !gokei(); $('.okuru').disabled = none && S.has('done'); $('.kami').classList.toggle('okutta', !!D.sent);
+    $('.okuru').hidden = !!D.sent; bar($('.ato output'), D.sent ? D.sent : none ? '棚がいっぱいなので、注文はありません。' : '見本なので、どこにも届きません。'); $('.ato').classList.toggle('dekita', !!D.sent);
+  }
+  /* 穴のふちが、棚から注文書の行へ動く（足した時は、注文書から棚へ戻る） */
+  let ima = null;
+  function tobu(i, slot, back){
+    if (ima) ima(); const a = hin[i].querySelectorAll('.ana')[slot].getBoundingClientRect(), b = li[i].querySelector('.q').getBoundingClientRect(), r = root.getBoundingClientRect(), k = SHINA[i];
+    const g = document.createElement('div'); g.className = 'tobu'; g.setAttribute('aria-hidden', 'true'); g.innerHTML = `<svg viewBox="-2 -1 ${k.w + 2} 63" width="${a.width + 4}" height="${a.height + 4}"><path d="${k.d}"/></svg>`; root.append(g);
+    const p = [a.left - r.left, a.top - r.top, 1], q = [b.right - r.left - 14 - a.width * .21, b.top + b.height / 2 - r.top - a.height * .21, .42]; const [s, t] = back ? [q, p] : [p, q];
+    const off = S.tween(.44, (v) => { const m = s.map((x, j) => lerp(x, t[j], v)); g.style.transform = `translate(${m[0].toFixed(1)}px,${(m[1] - sin(v * PI) * 26).toFixed(1)}px) scale(${m[2].toFixed(3)})`; if (v >= 1){ g.remove(); } });
+    ima = () => { off(); g.remove(); ima = null; }; if (!S.has('move') || S.still) g.remove();
+  }
+  function kazoe(i, d){
+    const n = clamp(D.now[i] + d, 0, SHINA[i].cap); if (n === D.now[i]) return; if (!D.t0) D.t0 = Date.now(); D.sent = ''; const slot = d < 0 ? n : D.now[i]; D.now[i] = n; paint(); tobu(i, slot, d > 0);
+    S.say(`${SHINA[i].n}は${n}${SHINA[i].u}。注文は${tari(i)}${SHINA[i].u}。合計${kin(gokei())}。`);
+  }
+
+  /* ---- 料金 ---- */
+  const oku = (r) => r.y * D.ms * (D.h ? 10 : 1), dekiru = (r) => D.ms >= r.from && D.ms <= r.to, uni = () => D.h ? '年' : '月';
+  function ryokin(){
+    if (!dekiru(RYO[D.p])) D.p = D.ms > 1 ? (D.ms >= 3 ? 2 : 1) : 1;
+    $('.ms').textContent = D.ms; $('.mise .he').disabled = D.ms <= 1; $('.mise .fu').disabled = D.ms >= 20; $$('.harai input').forEach((x, i) => { x.checked = i === D.h; });
+    $$('.hyo label').forEach((l, i) => { const r = RYO[i], ok = dekiru(r), x = l.querySelector('input'); x.checked = D.p === i; x.disabled = !ok; l.classList.toggle('no', !ok); l.querySelector('.kei output').innerHTML = ok ? (r.y ? `${uni()}<b>${comma(oku(r))}</b>円` : '<b>0</b>円') : r.to < D.ms ? '1店だけの時に' : `${r.from}店から`; l.querySelector('.hu').textContent = ok && i === 2 ? `「みせ」より${uni()}${comma(oku(RYO[1]) - oku(r))}円安い` : ''; });
+    const r = RYO[D.p]; $('.ma output').innerHTML = `<b>${r.n}</b>プラン・${D.ms}店`; $('.hajime').innerHTML = r.y ? `ここから${uni()}${comma(oku(r))}円。つづけない時は、何もしなくて終わります` : 'その先も、ずっと0円です';
+  }
+
+  /* ---- 申し込み ---- */
+  const inp = $$('.moshi input'), er = $$('.moshi .err');
+  const bad = (i, t) => { er[i].textContent = t; er[i].hidden = !t; inp[i].setAttribute('aria-invalid', String(!!t)); };
+  const miru = [() => inp[0].value.trim() ? '' : 'お店の名前を入れてください。注文書のいちばん上に入ります。', () => { const v = half(inp[1].value).trim(); return !v ? 'メールを入れてください。始めるためのボタンを送ります。' : mailOk(v) ? '' : v.includes('@') ? '「@」の後ろを確かめてください。例：namae@example.com' : '「@」がありません。例：namae@example.com'; }];
+  function okuri(){
+    if (S.has('done')){ const e = miru.map((f) => f()); e.forEach((t, i) => bad(i, t)); const j = e.findIndex(Boolean); if (j >= 0){ inp[j].focus({ preventScroll:true }); toSee(S, inp[j].closest('.f'), 40); S.say(e[j]); return false; } }
+    D.fin = [inp[0].value.trim() || 'お店', half(inp[1].value).trim() || 'namae@example.com']; fin(); $('.moshi .sumi').focus({ preventScroll:true }); toSee(S, $('.moshi .sumi')); return true;
+  }
+  function fin(){ const s = $('.moshi .sumi'), on = !!D.fin; s.hidden = !on; $('.moshi form').hidden = on; if (on) s.innerHTML = `<h6>${esc(D.fin[0])}の棚を、用意しました</h6><p><b>${esc(D.fin[1])}</b> に、始めるためのボタンを送りました。</p><ol><li>メールのボタンを押す</li><li>棚の写真を1枚とる</li><li>写真の順に、数を打つ</li></ol><button type="button" class="nao">入れた内容を直す</button>`; }
+
+  S.on(root, 'click', (e) => {
+    const b = e.target.closest('button'); if (!b) return; const is = (c) => b.classList.contains(c), h = b.closest('.hin'), d = is('fu') ? 1 : -1;
+    if (b.dataset.to){ const t = $(b.dataset.to); window.scrollBy({ top:t.getBoundingClientRect().top - cover(S), behavior:S.still ? 'auto' : 'smooth' }); if (b.dataset.to === '.moshi') (D.fin ? $('.moshi .sumi') : inp[0]).focus({ preventScroll:true }); else $('.ryo .mise .fu').focus({ preventScroll:true }); return; }
+    if (h && (is('he') || is('fu'))){ kazoe(+h.dataset.i, d); if (b.disabled) h.querySelector(d > 0 ? '.he' : '.fu').focus({ preventScroll:true }); return; }
+    if (b.closest('.mise')){ D.ms = clamp(D.ms + d, 1, 20); ryokin(); if (b.disabled) $(d > 0 ? '.mise .he' : '.mise .fu').focus({ preventScroll:true }); S.say(`${D.ms}店。${$('.ma output').textContent}。`); return; }
+    if (is('okuru')) return send();
+    if (is('nao')){ D.fin = null; fin(); inp[0].focus({ preventScroll:true }); toSee(S, $('.moshi form')); }
+  });
+  function send(){
+    if (!gokei()) return; const s = D.t0 ? max(1, round((Date.now() - D.t0) / 1000)) : 0; D.t0 = 0;
+    D.sent = s && s < 600 ? `できました。数え始めてから${s}秒です。${s >= 8 ? `品物が50なら、この速さで約${max(1, round(s / 4 * 50 / 60))}分。` : '本物では、仕入れ先のメールに届きます。'}` : 'できました。本物では、仕入れ先のメールに届きます。'; paint(); S.say(D.sent); S.tween(.3, (k) => { $('.kami').style.transform = k < 1 ? `translateY(${(-10 * sin(k * PI)).toFixed(1)}px)` : ''; });
+  }
+  S.on('.harai input', 'change', (e) => { D.h = +e.target.value; ryokin(); }); S.on('.hyo input', 'change', (e) => { D.p = +e.target.value; ryokin(); });
+  inp.forEach((x, i) => { x.value = D.f[i]; S.on(x, 'input', () => { D.f[i] = x.value; if (!er[i].hidden) bad(i, miru[i]()); }); }); S.on('.moshi form', 'submit', (e) => { e.preventDefault(); okuri(); });
+  S.onStep(() => { er.forEach((_, i) => bad(i, '')); paint(); });
+  const zero = () => { D.now = SHINA.map((k) => k.now); D.sent = ''; D.t0 = 0; D.fin = null; inp.forEach((x, i) => { x.value = D.f[i] = ''; bad(i, ''); }); fin(); paint(); };
+  S.nuku = () => { if (D.now[0] < 2) zero(); kazoe(0, -1); };
+  S.modosu = () => { if (tari(2) < 1) zero(); kazoe(2, 1); };
+  S.ippai = () => { zero(); D.now = SHINA.map((k) => k.cap); paint(); };
+  S.kara = () => { zero(); okuri(); };
+  S.san = () => { D.ms = 3; D.p = 2; ryokin(); };
+  paint(); ryokin(); fin();
+}
+
+const TA1 = [
+  ['題と説明', '「[[棚を数えると、注文書ができている。]]」「[[かぞえどきは、お店の棚おろしの道具です。]]いまある数を打つだけで、足りない分を計算し、注文書にします。[[スマホ1台、1人で終わります。]]」'],
+  ['棚の品物', SHINA.map((k) => `[[${k.n}：${k.cap}${k.u}置く棚に、いま${k.now}${k.u}。1${k.u} ${comma(k.yen)}円]]`)],
+  ['計算', '注文＝置く数−いまある数。値段をかけて、合計も出す。はじめの合計は7,300円'],
+  ['注文書', '日付[[2027年6月1日（火）]]、品名・数・金額の行、合計、ボタン「この注文書を送る」'],
+  ['聞かれること', ['[[いまの在庫表は、使えますか。表計算ソフトの表を、そのまま読みこめます]]', '[[倉庫に電波がありません。つながらない所でも数えられます]]', '[[アルバイトにも、まかせられますか。数を打つだけの人を分けられます]]', '[[やめたくなったら。その月で終わります。記録は表にして持ち出せます]]']],
+  ['料金（お店の数は1〜20）', ['[[ひとり：0円。1店だけ。品物は30まで]]', '[[みせ：1店 月1,800円。使う人は5人まで]]', '[[なんてんも：1店 月1,400円。3店から]]', '年ごとに払うと、10か月分の値段']],
+  ['申し込み', '左に、選んだプランと店の数、6月30日（水）まで無料、7月1日（木）からの金額。右に、お店の名前・メール・ボタン「30日ためす」'],
+  ['スマホ', '題・説明・棚・注文書の順に、縦1列。棚の1段ごとに「4本 注文」を出し、注文書が見えなくても分かるようにする'],
+];
+const TA2 = [['書体', 'M PLUS 1。太さは900と700と400だけ'], ['題', '88px、行の高さ1.1、字間−0.05em（スマホは幅の12.5%）'], ['節の題', '36px（スマホ26px）'], ['数', 'いまある数30px、注文の数22px、合計30px、お店の数36px'], ['そのほか', '説明17px、本文15px、細かい字13px']];
+const TA3 = [['だいだい', '#ff8124。いちばん上の面、選んだプラン、申し込むボタン'], ['黒', '#17130e。文字・線・送るボタン・いちばん下の面'], ['白', '注文書、入力の欄、間の節'], ['うすい線と補足の字', '#c9c3ba と #6b645b']];
+const TA4 = [['品物', '[[牛乳のびん、重ねた紙コップ、豆の袋、砂糖の箱]]。太さ2pxの黒い線、中は白、帯だけ黒'], ['空いた所', '同じ形の、点線のふちだけ'], ['棚の板', '太さ7pxの黒い線1本。場所は、置く数だけ同じ間かくに分ける']];
+const TA5 = [['品物', '0.28秒で、上へ22pxぬけて消える'], ['穴のふち', '写しを1つ作り、0.44秒で、山なりに注文書の行へ動く。大きさは0.42倍まで小さくなる'], ['足した時', '注文書の行から棚へ、同じ道を戻る'], ['数と合計', '押した時に、すぐ替わる']];
+const TA6 = [
+  ['棚がいっぱい', '注文の行は「—」、合計0円。送るボタンは点線のふちにして押せない。「棚がいっぱいなので、注文はありません。」'], ['送った後', '注文書を黒に反転し、「数え始めてから38秒です。品物が50なら、この速さで約8分。」のように、その人の時間で書く'],
+  ['選べないプラン', 'ななめのしまにして「3店から」「1店だけの時に」。3店からは「みせ」よりいくら安いか'], ['まちがい', '「お店の名前を入れてください。注文書のいちばん上に入ります。」「「@」がありません。例：namae@example.com」。欄に太い赤 #ff6a52 の枠'],
+  ['申し込んだ後', '「喫茶みほんの棚を、用意しました」と、次にする3つ。「入れた内容を直す」で戻れる'],
+];
+const TAN = '読むより先に[[道具]]を自分で動かして、1分で何の[[道具]]か分かる、紹介のページにします。';
+
+IT.tana = XS.item({
+  cls:'mx-x-site-tana', name:'棚おろしの道具の紹介：棚の空きが注文書になり、使ってから申し込める', en:'Product Landing Page',
+  head:['棚おろしの道具の紹介', '動かして何の道具か知り、料金を決めて、30日ためす'],
+  kata:['いちばん上の大きな面に、[[道具]]の説明ではなく、[[道具]]そのものを置く。[[品物4つ]]で、すぐ動かせる大きさにする。', '左で[[数を減らす]]と、右の[[注文書]]の行が1つ増える。[[空いた所]]1つが、答えの1つにつながって見えるようにする。', '下は、[[聞かれること]]・料金・申し込みの順に1本の流れにする。選んだプランと金額は、申し込みの欄にも入れておく。', '使い終わったら、その人が[[かかった時間]]を見せて、良さの証拠にする。'],
+  tags:['紹介ページ', '料金', '申し込み', '動かせる見本'],
+  desc:'お店の棚おろしを手伝う道具の、紹介のページです。いちばん上で棚の数を増やしたり減らしたりでき、空いた所の数が、そのまま右の注文書に入ります。続けて、聞かれること、店の数で変わる料金、30日の申し込みまで進めます。料金と日付は計算で合わせてあり、選んだプランは申し込みの欄に引きつがれます。',
+  html:tanaHTML, build:tana,
+  steps:[
+    { id:'frame', now:'上に動かせる棚と注文書、下に料金と申し込みを置いた。', facts:TA1,
+      ask:TAN + '上から、名前と行き先のボタン、大きな題、説明1文。その下の左に、数を増減できる[[棚]]を2列2段、右に、できあがっていく[[注文書]]を1枚置きます。空いた所の数が、そのまま注文の数です。続けて、よく聞かれること4つ、料金3つ、申し込みを、線だけで区切って縦につなげます。お店の数を変えると料金を計算し直し、選んだプランを申し込みの欄にも入れてください。まず灰色の線と14pxの文字だけで作ります。',
+      mine:'棚＝お客さんが自分の手で動かす物。注文書＝その場でできる答え。品物は「名前・いっぱいの数・いまの数・値段」を4つだけ選ぶ。',
+      uses:[['web-design/layout', 'ランディングページの構成', '何か分かる、心配が消える、料金、申し込み、の順にしました。', '.toi'], ['payments/pricing', '料金表を作る', '店の数を変えると、3つのプランの合計が並びます。', '.hyo']] },
+    { id:'type', now:'いちばん太い字だけで、題を面いっぱいに。', facts:TA2,
+      ask:'倉庫の札のように、遠くからでも読める文字にします。題と数字に、いちばん太い字を使います。題は字の間をつめて2行にし、面の幅いっぱい近くまで大きくしてください。次に大きいのは、[[数える数と合計の金額]]です。「本」「円」のような単位は小さくして、数だけを目立たせます。説明は本文より少し大きく、太めにします。',
+      mine:'太い字＝その場で動かす数と、答え。説明の文までは太くしない。',
+      uses:[['color-typography/typo', 'ジャンプ率', '題88pxと本文15pxの差で、最初に読む所を決めました。', '.dai']] },
+    { id:'color', now:'だいだい1色と、黒と白だけ。', facts:TA3,
+      ask:'[[仕事の道具]]らしい、はっきりした色にします。色はだいだい1つだけ。いちばん上の動かせる面を、まるごとだいだいでぬります。あとは、選んだプランと、申し込むボタンだけに使ってください。だいだいの上の字は、読めるように、白でなく黒にします。いちばん下の申し込みは黒でぬり、間の節は白のままにして、始まりと終わりを強くします。',
+      mine:'だいだい＝手を動かす所。同じ色を、読むだけの所には使わない。',
+      uses:[['color-typography/theory', 'コントラスト比（読みやすさ）', 'だいだいの面には、白でなく黒の字をのせました。', '.lead']] },
+    { id:'art', now:'品物の絵と、点線の空きで、数が見えるようになった。', facts:TA4,
+      ask:'数字を読まなくても、どれが足りないか分かる棚にします。SVG で、置く数だけ場所を分けて、いまある分だけ品物を描いてください。足りない分は、同じ形の点線のふちだけを残します。品物は、同じ太さの黒い線と、白い面で描きます。影やぼかしは付けません。1段ごとに太い線を1本引いて、棚の板にします。',
+      mine:'品物＝数えられる物なら何でもよい。席、残りの券、宿題のページ。点線＝足りない分。',
+      uses:[['web-design/style', 'フラット', '影もぼかしも使わず、線と面だけで描きました。', '.dan']] },
+    { id:'move', now:'品物がぬけると、空いたふちが、注文書の行へ飛んでいく。', facts:TA5, at:'.hin:first-child, .den li:first-child', show:(S) => S.nuku(),
+      ask:'空いた所1つが、注文1つになることを、動きで見せます。−を押すと、右はしの品物が上へぬけて、点線のふちが残ります。同時に、そのふちの写しが、棚から注文書のその行へ、山なりに飛んで小さくなります。＋を押した時は、注文書から棚へ戻ります。数と合計は、動きを待たずに、押したその時に替えてください。続けて押したら、前の写しはすぐ消します。',
+      mine:'飛ぶ物＝「どこが、どこにつながるか」を1回で伝える印。2つの場所の、因果がある時だけ使う。',
+      tries:[['もう1つぬく', (S) => S.nuku()], ['1つ足す', (S) => S.modosu(), '.hin:nth-child(3), .den li:nth-child(3)']],
+      uses:[['motion-design/hero', '大根の農園：抜いた穴が、申しこみの窓口になる', 'ぬけた穴に次の役目を持たせる考え方を、注文の数に使いました。', '.dan'], ['motion/press', 'カートに飛んでいく', 'どの棚の分が、注文書のどの行に入ったかを見せます。', '.den']] },
+    { id:'done', now:'注文なし、選べないプラン、書きまちがい、送った後を足した。', facts:TA6, open:(S) => S.kara(),
+      ask:'最後まで迷わず申し込めるようにします。棚がいっぱいの時は、注文書を送れなくして、理由を書きます。送った後は、その人が何秒で数えたかを見せます。店の数に合わないプランは、押せなくして「3店から」と書いてください。申し込みで足りない欄があれば、欄のすぐ下に直し方を書き、そこへ移します。申し込んだ後は、欄を、次にする3つの事に替えます。',
+      mine:'その人の秒数＝作った側の「速い」より、信じてもらえる数。',
+      changes:[['注文なし', '.den', '送れない理由を書く', (S) => S.ippai()], ['選べないプラン', '.hyo .no', '何店からかを書く'], ['安くなる額', '.hyo label:last-child', '3店から、いくら安いか', (S) => S.san()], ['まちがい', '.moshi form', '欄のすぐ下に、直し方', (S) => S.kara()]],
+      tries:[['空のまま申し込む', (S) => S.kara(), '.moshi form']],
+      uses:[['ux-writing/errors', 'エラーの3要素', '何が足りず、入れると何に使うかまで書きました。', '.moshi form'], ['payments/pricing', '無料トライアルの設計', 'いつまで無料で、いつからいくらかを、日付で書きました。', '.mae']] },
+  ],
+  fixes:[
+    ['まん中に大きな題とボタン2つ、その下に絵文字つきのカード3つ、という、よくある形になった。', '題は左にそろえ、カードは使わないでください。題のすぐ下の左に[[数を増減できる棚]]、右に[[注文書]]を置き、押すと右の数が変わるようにします。良い所を3つ書く代わりに、動かして分かってもらいます。'],
+    ['棚と注文書が、別々の飾りに見える。押しても、つながりが分からない。', '棚の空いた所の数と、注文書のその行の数を、同じ計算から出してください。−を押したら、空いた所の点線のふちを写し、0.44秒で注文書のその行まで動かします。動く先は、画面の上の場所をその場ではかって決めます。'],
+  ],
+  recipe:[['題', '88px・太さ900・字間−0.05em。スマホは幅の12.5%'], ['色', 'だいだい #ff8124、黒 #17130e、白'], ['線', '大きな区切り3px、棚の板7px、細い線1px'], ['穴のふち', '0.44秒で動き、0.42倍になる'], ['料金', '店の数×1店の月額。年ごとは10倍']],
+  reduce:'品物はすぐ消え、ふちは飛びません。数・合計・料金は、同じように替わります。',
+  prompt:`${TAN}HTML・CSS・JavaScript だけの1ページで、外部の画像は使いません。
+・組み方：大きな題を左にそろえて2行。その下の左に、数を増減できる棚を2列2段、右に注文書を1枚。続けて、聞かれること、料金3つ、申し込みを、線だけで区切って縦につなげる。選んだプランと金額は、申し込みの欄にも入れる。
+・動き：−を押すと、品物が上へぬけ、空いた所の点線のふちが、注文書のその行へ飛ぶ。＋はその逆。
+・終わり方：申し込むと、欄が、次にする3つの事に替わる。
+・入れない物：まん中にそろえた大見出し、絵文字のアイコン、カード3つ、影、グラデーション、お客さんの声、確かめられない「◯%速い」。
+【中身】
+${XS.list(TA1)}
+【文字】
+${XS.list(TA2)}
+【色】
+${XS.list(TA3)}
+【絵】SVG で描く
+${XS.list(TA4)}
+【動き】
+${XS.list(TA5)}
+【状態】
+${XS.list(TA6)}`,
+  code:`<!-- このまま .html として保存すると動く。棚の空きが、注文書へ飛ぶ所だけの、いちばん小さい形 -->
+<style>
+  body{ margin:0; padding:24px; background:#ff8124; color:#17130e; font:700 15px/1.6 sans-serif; }
+  #tana{ display:flex; gap:4px; width:280px; border-bottom:7px solid; }
+  #tana i{ flex:1; height:56px; border:2px dashed; box-sizing:border-box; }
+  #tana i.aru{ border-style:solid; background:#fff; }
+  button{ width:44px; height:44px; margin:12px 8px 0 0; border:2px solid; background:#fff; font:900 20px sans-serif; }
+  #kami{ width:240px; margin-top:20px; padding:12px 16px; background:#fff; border:3px solid; }
+  #tobu{ position:fixed; left:0; top:0; border:2px dashed; box-sizing:border-box; transform-origin:0 0; pointer-events:none; }
+</style>
+<div id="tana"></div>
+<button id="he" aria-label="1つへらす">−</button><button id="fu" aria-label="1つふやす">＋</button> いま <b id="ima"></b>本
+<p id="kami" role="status">注文書　牛乳 <b id="q"></b>本　<b id="yen"></b>円</p>
+<div id="tobu" hidden></div>
+<script>
+const OKU = 10, NEDAN = 240; let aru = 6;
+tana.innerHTML = '<i></i>'.repeat(OKU);
+// 注文の数は、いつも「置く数 − いまある数」から出す
+function kaku(){
+  [...tana.children].forEach((e, n) => e.classList.toggle('aru', n < aru));
+  ima.textContent = aru; q.textContent = OKU - aru; yen.textContent = ((OKU - aru) * NEDAN).toLocaleString();
+  he.disabled = aru === 0; fu.disabled = aru === OKU;
+}
+// 空いた所のふちを写して、注文書の数の所まで動かす。gyaku = 注文書から棚へ戻る
+function tobasu(n, gyaku){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const a = tana.children[n].getBoundingClientRect(), b = q.getBoundingClientRect();
+  tobu.hidden = false; tobu.style.width = a.width + 'px'; tobu.style.height = a.height + 'px';
+  const koma = [{ transform:'translate(' + a.left + 'px,' + a.top + 'px)' },
+    { transform:'translate(' + (a.left + b.left) / 2 + 'px,' + ((a.top + b.top) / 2 - 26) + 'px) scale(.7)' },
+    { transform:'translate(' + b.left + 'px,' + b.top + 'px) scale(.42)' }];
+  tobu.getAnimations().forEach((m) => m.cancel());
+  tobu.animate(gyaku ? koma.reverse() : koma, { duration:440, easing:'ease-out' }).onfinish = () => { tobu.hidden = true; };
+}
+he.onclick = () => { aru--; kaku(); tobasu(aru); };
+fu.onclick = () => { aru++; kaku(); tobasu(aru - 1, true); };
+kaku();
+</script>`,
+});
+
 const pick = (...k) => k.filter((x) => IT[x]).map((x) => IT[x]);
 TABS.push(XS.tab({ id:'site', label:'お店と会社のサイト', icon:'▤',
   intro:'どの会社でも作る<b>定番のページ</b>です（店・会社・人・数字は、すべて架空）。',
