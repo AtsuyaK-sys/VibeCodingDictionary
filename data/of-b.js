@@ -9,8 +9,8 @@ TABS.push({ id:'priority', label:'やることの整理', icon:'🗂',
   intro:'やることが多いときは、<b>急ぎか</b>と<b>大事か</b>の2つで分けると、何から手をつけるかが決まります。<b>大事だが急がない</b>ことを、予定に入れて守るのがこつです。',
   sections:[
     C('触って理解する', [
-      { name:'急ぎ × 大事 で分ける', en:'Urgent / important', h:380, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="of-pr pr kt-grow"><div class="ls"></div><div class="qd"></div></div><div class="kt-verdict res"></div></div>',
+      { name:'急ぎ × 大事 で分ける', en:'Urgent / important', wide:true, tags:['体験','最重要'],
+        demo:'<div class="kt"><div class="of-pr pr"><div class="ls"></div><div class="qd"></div></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const t = TASKS.map(x => ({ n:x[0], u:x[1], i:x[2] }));
           $(el, '.ls').innerHTML = t.map((x, k) => `<div><span>${esc(x.n)}</span><label><input type="checkbox" data-k="${k}" data-f="u" ${x.u ? 'checked' : ''}> 急ぎ</label><label><input type="checkbox" data-k="${k}" data-f="i" ${x.i ? 'checked' : ''}> 大事</label></div>`).join('');
           const draw = () => { const q = OFC.QUAD.map(() => []); t.forEach(x => q[OFC.quad(x.u, x.i)].push(x.n));
@@ -68,8 +68,8 @@ TABS.push({ id:'ai', label:'AI に頼む', icon:'🤖',
   intro:'事務の AI は、<b>形は AI、事実と送ることは人</b>、と分けると安心して使えます。とくに<b>日付・宛先・金額・個人の情報</b>の4つは、自分で確かめます。',
   sections:[
     C('触って理解する', [
-      { name:'その使い方、だいじょうぶ？', en:'Check your use', h:380, wide:true, tags:['クイズ','最重要'],
-        demo:'<div class="kt"><div class="of-qs qz kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
+      { name:'その使い方、だいじょうぶ？', en:'Check your use', wide:true, tags:['クイズ','最重要'],
+        demo:'<div class="kt"><div class="of-qs qz"></div><div class="kt-verdict res"></div></div>',
         init:(el) => sorter(el, AIQ, ['だいじょうぶ', '直したほうがよい']),
         desc:'頼むときは、<b>相手・用件・期限・言い方</b>を伝え、<b>書いていないことは足さない</b>、<b>足りない情報は先に質問する</b>を付けます。できたものは、日付・宛先・金額・名前を確かめてから使います。',
         prompt:'（相手）への（用件）のメールを書いて。期限は（日付）。言い方は（ていねい／社内向けに短く）。私が書いていない事実や約束は足さないで。足りない情報があれば、先に質問して。' },
