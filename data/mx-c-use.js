@@ -1800,6 +1800,208 @@ IT.skel = US.item({
 【動きを減らす設定】明るさを変えずに止める。`,
 });
 
+IT.bar = US.item({
+  cls:'uc-bar', name:'読むと縮む、上の帯（ヘッダー）', en:'Collapsing sticky header', tags:['ヘッダー', 'スクロール', '目次'],
+  desc:'楽器店の読み物です。<b>読み進めると上の帯が半分の高さに縮み、本文を広く見せます。はっきり戻すと、また出ます。</b>指が少しぶれたくらいでは、出たり消えたりしません。縮んだ帯にも、いまの章と、読み終わるまでの分数と、目次が残ります。下の線は、読んだ割合です。',
+  html:`
+    <div class="app">
+      <div class="page" tabindex="0" role="region" aria-label="読み物">
+        <header>
+          <p class="shop"><b>つぐみ楽器</b>お手入れの読み物</p>
+          <button type="button" class="mark" aria-label="はじめに戻る"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29C11 26 3 14 4 8 5 4 11 3 16 3s11 1 12 5c1 6-7 18-12 21z"/></svg></button>
+          <div class="now">
+            <button type="button" class="toc" aria-expanded="false" aria-controls="uc-bar-list"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg><span></span></button>
+            <span class="left"></span>
+          </div>
+          <i class="line"></i>
+          <nav id="uc-bar-list" aria-label="目次" hidden><p role="status"></p><ol></ol></nav>
+        </header>
+        <article>
+          <h3>アコースティックギターの弦を張り替える</h3>
+          <p>音がこもってきたり、弦がざらついてきたら、替えどきです。はじめての人でも、40分あればできます。最後の<a href="#tune">音を合わせる</a>まで、机の上で続けて作業します。</p>
+          <svg class="figure" viewBox="0 0 720 230" role="img" aria-label="ギターの弦をとめる所。6本の弦が、丸いピンで1本ずつとめてある" preserveAspectRatio="xMinYMid slice">
+            <rect width="720" height="230" fill="#c98f4e"/>
+            <path d="M0 28H720M0 74H720M0 118H720M0 166H720M0 206H720" stroke="#bd8242" stroke-width="3"/>
+            <circle cx="690" cy="115" r="150" fill="#6d3f1c"/><circle cx="690" cy="115" r="132" fill="#1d120b"/>
+            <path d="M120 20c30-10 90-10 120 0v190c-30 10-90 10-120 0z" fill="#3a2114"/><rect x="214" y="24" width="8" height="182" rx="3" fill="#f3ead8"/>
+            <g class="strings"></g>
+          </svg>
+          <section id="tools"><h4 tabindex="-1">用意する物</h4><p>新しい弦を1組、弦を切るニッパー、音を合わせるチューナー。弦を巻く小さなハンドルがあると、手が疲れません。机にはタオルを広げ、ギターの裏と机のへりが当たらないようにします。</p><p>弦の太さは、いま張ってある物と同じにしておくと、弾いた感じが変わりません。袋に書いてある数字を見くらべてください。</p></section>
+          <section id="off"><h4 tabindex="-1">古い弦をはずす</h4><p>つまみを回して、弦がだらりとするまでゆるめます。張ったまま切ると、はねて手や顔に当たることがあるので、必ず先にゆるめてください。</p><p>ゆるんだら、弦のまん中を切ります。手前のピンは、ハンドルの切り欠きにはめて、まっすぐ上へ引くと抜けます。ペンチではさむと傷になります。</p></section>
+          <section id="pin"><h4 tabindex="-1">ピンでとめる</h4><p>弦の、輪の付いた方を穴に入れ、ピンの溝を弦に合わせて差しこみます。差したら弦を軽く上へ引き、輪がピンの先に引っかかる手ごたえを確かめてください。</p><p>ピンが浮いてくる時は、輪がピンの先に乗っています。いちど抜いて、輪を少し曲げてからやり直します。</p></section>
+          <section id="wind"><h4 tabindex="-1">弦を巻く</h4><p>つまみの穴に弦を通し、少したるませてから巻きはじめます。巻いた弦は、上から下へ、重ならないように並べます。</p><p>張りすぎると切れます。6本を少しずつ、同じくらいの強さまで順に上げていくと、ギターにかかる力がかたよりません。</p></section>
+          <section id="tune"><h4 tabindex="-1">音を合わせる</h4><p>チューナーを見ながら、低い音から順に合わせます。新しい弦はのびるので、合わせても、すぐに下がります。弦を指で軽く持ち上げてなじませ、2回か3回くり返してください。</p><p>次の日にもう一度合わせると、落ち着きます。余った先は、つまみから少し残して切ります。</p></section>
+          <p class="done">これで終わりです。切った弦は、紙に包んで捨ててください。</p>
+        </article>
+      </div>
+    </div>`,
+  css:`
+    .uc-bar{
+      --main:#e0a458;        /* あめ色。読んだ線と、いまの章だけ */
+      --bar:#1b1b1b; --ink:#1f1c19; --soft:#5f5952;
+      --row:48px;            /* 帯の1段。2段あり、縮むと1段になる */
+      --snap:280ms;
+      /* はじめはほとんど動かず、途中から一気に裏返る */
+      --flip:linear(0, .02 10%, .07 20%, .2 30%, .62 44%, .86 56%, .96 70%, 1);
+      color:var(--ink); background:#fff;
+    }
+    .uc-bar .page{ position:relative; height:500px; overflow-y:auto; overscroll-behavior:contain; }
+    .uc-bar .page:focus-visible{ outline-offset:-4px; }
+
+    .uc-bar header{ position:sticky; top:0; z-index:2; height:calc(var(--row) * 2); background:var(--bar); color:#fff; transition:transform var(--snap) var(--flip); }
+    .uc-bar .shop{ display:flex; align-items:baseline; gap:16px; margin:0; padding:12px 24px 0 76px; font-size:14px; line-height:28px; color:#cfcac3; transition:opacity 140ms; }
+    .uc-bar .shop b{ font-size:21px; color:#fff; letter-spacing:.06em; }
+    .uc-bar .now{ display:flex; align-items:center; justify-content:space-between; gap:12px; height:var(--row); margin-top:8px; padding:0 24px; transition:padding-left 0s; }
+    .uc-bar header button{ min-height:44px; border:0; background:none; color:inherit; cursor:pointer; }
+    .uc-bar header button:focus-visible{ outline:3px solid var(--main); outline-offset:-3px; }
+    .uc-bar .toc{ display:flex; align-items:center; gap:10px; min-width:0; margin-left:0; padding:0 8px 0 4px; font-size:16px; font-weight:700; text-align:left; transition:transform var(--snap) var(--flip); }
+    .uc-bar .toc span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .uc-bar .toc svg{ flex:none; width:14px; height:14px; fill:none; stroke:var(--main); stroke-width:2; transition:transform 160ms; }
+    .uc-bar .toc[aria-expanded=true] svg{ transform:rotate(180deg); }
+    .uc-bar .left{ flex:none; font-size:14px; font-variant-numeric:tabular-nums; }
+    .uc-bar .mark{ position:absolute; left:20px; top:4px; width:44px; padding:0; transition:transform var(--snap) var(--flip); }
+    .uc-bar .mark svg{ display:block; width:32px; height:32px; margin:auto; fill:var(--main); transition:transform var(--snap) var(--flip); }
+    .uc-bar .line{ position:absolute; inset:auto 0 0; height:3px; background:var(--main); transform:scaleX(var(--read, 0)); transform-origin:0 50%; }
+
+    /* 縮んだ時。帯を1段ぶん上へ送り、店の印だけは、その場に残す */
+    .uc-bar .small header{ transform:translateY(calc(var(--row) * -1)); }
+    .uc-bar .small .shop{ opacity:0; }
+    .uc-bar .small .mark{ transform:translateY(calc(var(--row) - 1px)); }
+    .uc-bar .small .mark svg{ transform:scale(.75); }
+    .uc-bar .small .toc{ transform:translateX(44px); }
+
+    .uc-bar nav{ position:absolute; left:16px; top:calc(100% + 4px); width:min(360px, 100cqw - 32px); padding:8px 0; background:#fff; color:var(--ink); border:2px solid var(--bar); }
+    .uc-bar nav ol{ margin:0; padding:0; list-style:none; }
+    .uc-bar nav p{ margin:0; padding:8px 16px 12px; font-size:15px; font-weight:700; line-height:1.6; word-break:auto-phrase; }
+    .uc-bar nav p:empty{ display:none; }
+    .uc-bar nav li button{ display:flex; justify-content:space-between; align-items:center; gap:16px; width:100%; padding:0 16px; font-size:16px; text-align:left; }
+    .uc-bar nav li button:hover{ background:#f3eee6; }
+    .uc-bar nav [aria-current]{ font-weight:700; box-shadow:inset 0 0 0 2px var(--main); }
+    .uc-bar nav small{ font-size:13px; font-weight:400; color:var(--soft); }
+    .uc-bar [hidden]{ display:none; }
+
+    .uc-bar article{ max-width:680px; margin:0 auto; padding:32px 24px 40px; }
+    .uc-bar h3{ margin:0 0 16px; font-size:32px; line-height:1.4; word-break:auto-phrase; }
+    .uc-bar article p{ margin:0 0 16px; font-size:16px; line-height:1.95; }
+    .uc-bar a{ padding:12px 0; color:inherit; font-weight:700; text-decoration:underline; text-decoration-color:#a86a1c; text-decoration-thickness:2px; text-underline-offset:5px; }
+    .uc-bar .figure{ display:block; width:100%; height:210px; margin:8px 0 32px; }
+    .uc-bar h4{ margin:40px 0 8px; font-size:22px; line-height:1.5; scroll-margin-top:68px; }
+    .uc-bar h4:focus{ outline:0; }
+    .uc-bar .done{ padding-top:20px; border-top:1px solid #cfc8be; }
+
+    @container (max-width:520px){
+      .uc-bar .shop{ gap:10px; padding-left:64px; font-size:13px; }
+      .uc-bar .shop b{ font-size:18px; }
+      .uc-bar .now{ padding:0 16px; }
+      .uc-bar .mark{ left:10px; }
+      .uc-bar article{ padding:24px 16px 32px; }
+      .uc-bar h3{ font-size:25px; }
+      .uc-bar .figure{ height:150px; }
+    }
+    @media (prefers-reduced-motion:reduce){
+      .uc-bar header, .uc-bar header *{ transition:none; }
+    }`,
+  js:(root) => {
+    const app = root.querySelector('.app'), page = root.querySelector('.page'), toc = root.querySelector('.toc'), nav = root.querySelector('nav');
+    const parts = [...root.querySelectorAll('section')], told = nav.querySelector('p');
+    const DOWN = 56, UP = 28, MINUTES = 5;                    // 縮むまでに下へ動かす量、出るまでに戻す量、読むのにかかる分
+    let last = 0, sum = 0, jump = 0;
+
+    // 弦と、とめるピン
+    root.querySelector('.strings').innerHTML = [0, 1, 2, 3, 4, 5].map((i) => {
+      const y = 45 + i * 28, thick = 5 - i * .6, color = i < 4 ? '#e3b877' : '#eceae6';
+      return `<path d="M168 ${y + 5}H720" stroke="#2a1a10" stroke-opacity=".35" stroke-width="${thick + 1}"/>
+        <path d="M168 ${y}H720" stroke="${color}" stroke-width="${thick}"/>
+        <circle cx="164" cy="${y}" r="9" fill="#f3ead8"/><circle cx="164" cy="${y}" r="3.5" fill="#1d120b"/>`;
+    }).join('');
+
+    const small = (on) => app.classList.toggle('small', on);
+    const nameOf = (s) => s.querySelector('h4').textContent;
+    function current(){
+      const y = page.scrollTop + 140, end = page.scrollTop + page.clientHeight >= page.scrollHeight - 8;
+      return end ? parts.at(-1) : parts.findLast((s) => s.offsetTop <= y);    // 最後の章は短く、上まで来ないことがある
+    }
+    function draw(){
+      const read = Math.min(1, page.scrollTop / Math.max(1, page.scrollHeight - page.clientHeight - 8));
+      const now = current(), rest = Math.ceil(MINUTES * (1 - read));
+      root.querySelector('header').style.setProperty('--read', read.toFixed(4));
+      toc.querySelector('span').textContent = now ? nameOf(now) : '目次';
+      toc.setAttribute('aria-label', now ? `目次。いまは「${nameOf(now)}」` : '目次');
+      root.querySelector('.left').textContent = rest ? `あと${rest}分` : '読み終わり';
+      nav.querySelectorAll('li button').forEach((b, i) => { if (parts[i] === now) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    }
+
+    // 同じ向きに動いた量をためて、はっきり動かしたと分かってから変える
+    function move(){
+      const y = page.scrollTop, d = y - last;
+      last = y;
+      draw();
+      if (y < 16){ sum = 0; return small(false); }             // いちばん上では、必ず出す
+      if (jump) return;                                       // 目次で移っている間は、変えない
+      sum = Math.sign(d) === Math.sign(sum) ? sum + d : d;
+      if (sum > DOWN) small(true);
+      if (sum < -UP) small(false);
+    }
+    page.addEventListener('scroll', move, { passive:true });
+
+    function list(on, words = ''){
+      told.textContent = words;
+      nav.hidden = !on; toc.setAttribute('aria-expanded', String(on));
+    }
+    function go(id){
+      const s = parts.find((x) => x.id === id);
+      if (!s){ list(true, 'その章は、いまはありません。下から選んでください。'); nav.querySelector('li button').focus({ preventScroll:true }); return; }
+      list(false); small(true);
+      clearTimeout(jump);
+      jump = setTimeout(land, 1200);
+      const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+      page.scrollTo({ top:s.querySelector('h4').offsetTop - 68, behavior:calm ? 'instant' : 'smooth' });
+      s.querySelector('h4').focus({ preventScroll:true });
+    }
+    function land(){ clearTimeout(jump); jump = 0; sum = 0; }
+    page.addEventListener('scrollend', () => { if (jump) land(); });
+
+    parts.forEach((s) => {
+      const li = document.createElement('li');
+      li.innerHTML = '<button type="button"></button>';
+      li.firstChild.textContent = nameOf(s);
+      li.firstChild.addEventListener('click', () => go(s.id));
+      nav.querySelector('ol').append(li);
+    });
+    toc.addEventListener('click', () => list(nav.hidden));
+    root.querySelector('.mark').addEventListener('click', () => {
+      list(false);
+      page.scrollTo({ top:0, behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth' });
+    });
+    root.querySelector('article').addEventListener('click', (e) => {
+      const a = e.target.closest('a');
+      if (a){ e.preventDefault(); go(a.hash.slice(1)); } else list(false);
+    });
+    root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !nav.hidden){ list(false); toc.focus({ preventScroll:true }); } });
+    draw();
+    return () => clearTimeout(jump);
+  },
+  states:[
+    { t:'はじめ', note:'中を下へ送ってください。56px動かした所で縮みます。' },
+    { t:'読み進めた', do:async (u) => { for (const y of [120, 280, 440, 560]){ u.scroll('.page', y); await u.wait(60); } await u.wait(400); } },
+    { t:'指が少しぶれた', note:'20px戻しただけなので、まだ出しません。ここで出すと、文字を追う目のじゃまになります。', do:async (u) => { for (const y of [280, 560, 550, 540]){ u.scroll('.page', y); await u.wait(60); } await u.wait(400); } },
+    { t:'はっきり戻した', do:async (u) => { for (const y of [280, 560, 530, 490]){ u.scroll('.page', y); await u.wait(60); } await u.wait(400); } },
+    { t:'目次', note:'選ぶとその章へ移り、帯は縮んだままにして見出しをかくしません。', do:async (u) => { for (const y of [280, 560]){ u.scroll('.page', y); await u.wait(60); } await u.wait(350); u.click('.toc'); await u.wait(200); } },
+    { t:'章が無い', note:'文中のリンクの先が消えていた時。目次を開いて、代わりに選べるようにします。', do:async (u) => { await u.wait(100); u.$('article a').setAttribute('href', '#capo'); u.click('article a'); await u.wait(300); } },
+    { t:'読み終わり', do:async (u) => { for (const y of [400, 900, 5000]){ u.scroll('.page', y); await u.wait(60); } await u.wait(400); } },
+  ],
+  from:[['motion-creatures/plant', 'ハエトリソウの反りが裏返る', '小さな合図では動かず、はっきりした合図がたまったら、一気に裏返る']],
+  recipe:[['縮むまで', '同じ向きに56px'], ['また出るまで', '戻す向きに28px。いちばん上では必ず出す'], ['縮む動き', '280ミリ秒。はじめの3割で2割だけ動き、そこから一気に進む'], ['帯の高さ', '96pxから48px。場所は変えずに、上へ48px送るだけ'], ['読んだ線', '太さ3px。指の動きにそのまま付いてくる'], ['色', '帯 #1b1b1b／あめ色 #e0a458／文字 #1f1c19']],
+  reduce:'帯は、動かさずにすぐ高さを替えます。読んだ線と、縮む・出るの決まりは同じです。',
+  prompt:`楽器店の読み物のページに、読み進めると縮む上の帯（ヘッダー）を付けてください。HTML・CSS・JavaScriptだけで作ります。帯は黒、強い色はあめ色（#e0a458）だけにします。
+【帯の中身】1段目に店の印と店の名前。2段目に、いまの章の名前（押すと目次が開く）と「あと3分」。いちばん下に、読んだ割合の細い線（3px）。
+【縮む・出る】同じ向きに動いた量をためて決める。下へ56px動いたら1段目をかくし、上へ28px戻したら、また出す。それより小さいぶれでは変えない。いちばん上では必ず出す。
+【動き】280ミリ秒。はじめはほとんど動かず、途中から一気に変わる。帯の高さは変えず、transformで上へ48px送る。店の印だけはその場に残し、75%の大きさにする。本文は、がたつかせない。
+【目次】章を選ぶと、その見出しまで動き、見出しに焦点を移す。動いている間は、帯の形を変えない。無い章へのリンクを押した時は、目次を開いて「その章は、いまはありません。下から選んでください。」と出す。
+【使いやすさ】目次のボタンは aria-expanded、いまの章は aria-current。Escで閉じ、ボタンに焦点を戻す。押す所の高さは44px以上。
+【動きを減らす設定】帯はすぐ替え、章へもすぐ移る。`,
+});
+
 TABS.push(US.tab({
   intro:'どのサイトやアプリにもある部品に、生き物の動きを1つずつ移しました。上のボタンで<b>途中・失敗・空などの状態</b>を見比べ、コードはそのまま1つのファイルとして使えます。',
   sections:[
