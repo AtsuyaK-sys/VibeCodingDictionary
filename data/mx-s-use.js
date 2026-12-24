@@ -1,1 +1,1717 @@
-/* 実務のUI（制作中） */
+/* 波・弦・信号の動き表現集 — 実務のUI
+   静まる・越える・ならす・同期する、という波や計器の性格を、どの仕事の画面にもある部品へ移した見本。
+   型の使い方は data/mx-use-core.js の先頭。 */
+(function(){
+const IT = {};
+
+IT.save = US.item({
+  cls:'uw-save', name:'自動保存の表示', en:'Autosave status', tags:['保存', 'フォーム', '失敗', '状態の表示'],
+  desc:'新聞社の記者が、原稿を書く画面です。書いている間は、題の横の線が波打ちます。<b>手が止まって1.2秒で保存が始まり、波が静まって平らになったら、全部残っています。</b>「保存しました」を大きく出さなくても、線を見れば分かります。保存できない時は線が切れ、本文の下に理由と次にすることを出します。書いている所は動かず、文も消えません。',
+  html:`
+    <section class="page">
+      <div class="bar">
+        <p class="desk">社会面・2月6日（土）朝刊</p>
+        <div class="state">
+          <svg viewBox="0 0 56 20" aria-hidden="true"><path class="wave" d=""/><path class="gap" d="M0 10h20M36 10h20M24 4l8 12M32 4l-8 12"/></svg>
+          <span role="status">13:05 に保存しました</span>
+        </div>
+      </div>
+      <label class="name" for="uw-save-title">見出し</label>
+      <input class="title" id="uw-save-title" type="text" autocomplete="off" value="港の朝市、10年ぶりに再開">
+      <label class="name" for="uw-save-body">本文</label>
+      <textarea class="body" id="uw-save-body" rows="6">潮見町の漁港で6日、朝市が10年ぶりに開かれる。地元の漁師と農家の23組が出店し、水揚げしたばかりのカレイやワカメ、冬野菜を並べる。
+
+町によると、前の朝市は出店する人が減り、2017年に終わった。昨年の春、町の高校生が「もう一度見たい」と漁協に手紙を書いたのが、再開のきっかけになった。</textarea>
+      <div class="alert" role="alert" hidden>
+        <p><b>保存できていません。</b><span></span></p>
+        <button type="button">いま保存する</button>
+      </div>
+      <div class="info">
+        <p class="count"><b></b>（1行12字）<span></span></p>
+        <p class="keys">Ctrl＋S ですぐ保存</p>
+      </div>
+    </section>`,
+  css:`
+    .uw-save{
+      --ink:#16181b; --sub:#565c63; --line:#c9ced4;
+      --desk:#e9ecef;        /* 机（画面の地） */
+      --calm:#16181b;        /* 静まった線 */
+      --bad:#b4141e; --focus:#0b57a4;
+      --settle:.45s;         /* 波が平らになるまで */
+      color:var(--ink); background:var(--desk);
+    }
+    .uw-save .page{ padding:0 0 20px; }
+    .uw-save p{ margin:0; }
+    .uw-save .bar{ display:flex; align-items:center; justify-content:space-between; gap:8px 24px; padding:12px 32px; background:var(--ink); color:#fff; font-size:14px; line-height:1.5; --calm:#fff; }
+    .uw-save .desk{ font-weight:700; }
+    .uw-save .state{ display:flex; align-items:center; gap:12px; font-variant-numeric:tabular-nums; }
+    .uw-save .state svg{ flex:none; width:56px; height:20px; overflow:hidden; fill:none; stroke:var(--calm); stroke-width:2; }
+    /* 線：書いている間は波が左へ流れ、保存が始まると高さが0になって平らに静まる */
+    .uw-save .wave{ transform:scaleY(.01); transform-origin:0 10px; transition:transform var(--settle) cubic-bezier(.2, .7, .2, 1); vector-effect:non-scaling-stroke; }
+    .uw-save .writing .wave{ transform:scaleY(1); transition-duration:.15s; }
+    .uw-save .saving .wave{ transform:scaleY(.35); }
+    .uw-save :is(.writing, .saving) .wave{ animation:uw-save-flow .6s linear infinite; }
+    @keyframes uw-save-flow{ to{ translate:-28px 0; } }
+    .uw-save .gap{ display:none; }
+    .uw-save .failed .wave{ display:none; }
+    .uw-save .failed .gap{ display:block; }
+    .uw-save .alert{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 24px; margin:16px 32px 4px; padding:12px 16px; background:#fff; border:2px solid var(--bad); border-radius:2px; font-size:15px; line-height:1.6; }
+    .uw-save .alert p{ flex:1 1 320px; }
+    .uw-save .alert b{ color:var(--bad); }
+    .uw-save .alert button{ min-height:44px; padding:0 20px; border:0; border-radius:2px; background:var(--bad); color:#fff; font-size:15px; font-weight:700; cursor:pointer; }
+    .uw-save .alert button:disabled{ background:#777d84; cursor:default; }
+    .uw-save .name{ display:block; margin:16px 32px 4px; font-size:13px; color:var(--sub); }
+    .uw-save .title, .uw-save .body{ display:block; width:calc(100% - 64px); margin:0 32px; padding:12px 16px; border:1px solid var(--line); border-radius:2px; background:#fff; }
+    .uw-save .title{ font-size:22px; font-weight:700; line-height:1.4; }
+    .uw-save .body{ font-size:16px; line-height:1.9; resize:vertical; }
+    .uw-save :is(input, textarea, button):focus-visible{ outline:3px solid var(--focus); outline-offset:1px; }
+    .uw-save .info{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 24px; padding:12px 32px 0; font-size:14px; color:var(--sub); font-variant-numeric:tabular-nums; }
+    .uw-save .count b{ font-size:16px; color:var(--ink); }
+    .uw-save [hidden]{ display:none; }
+    @container (max-width:600px){
+      .uw-save .bar{ flex-direction:column; align-items:flex-start; padding:12px 16px; }
+      .uw-save .alert{ margin-inline:16px; padding:12px; }
+      .uw-save .alert button{ width:100%; }
+      .uw-save .name{ margin-inline:16px; }
+      .uw-save .title, .uw-save .body{ width:calc(100% - 32px); margin-inline:16px; padding:12px; }
+      .uw-save .title{ font-size:19px; }
+      .uw-save .body{ height:264px; line-height:1.8; }
+      .uw-save .info{ padding-inline:16px; }
+    }
+    @media (prefers-reduced-motion:reduce){
+      .uw-save .wave{ animation:none !important; transition:none; }   /* 波は流さず、形（波・低い波・平ら・切れ）だけで伝える */
+    }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), state = $('.state'), word = state.querySelector('span'), alert = $('.alert'), again = alert.querySelector('button');
+    const title = $('.title'), body = $('.body');
+    // 保存する所。ここを、自分のサーバーへ送る fetch に替える。見本は0.9秒待つだけ（data-net="off" の時は失敗させる）
+    const send = () => new Promise((ok, no) => setTimeout(() => root.dataset.net === 'off' ? no() : ok(), root.dataset.wait || 900));
+    const text = () => title.value + '\n' + body.value;
+    let wait = 0, saved = text(), busy = false, minute = 13 * 60 + 8;   // 見本の時計（本物は new Date()）
+    const time = () => Math.floor(minute / 60) + ':' + String(minute % 60).padStart(2, '0');
+
+    // 波の形：1つの波が28px。はみ出す分も描いておき、流してもとぎれないようにする
+    let d = 'M0 10';
+    for (let x = 2; x <= 88; x += 2) d += `L${x} ${(10 + 7 * Math.sin(x / 28 * 2 * Math.PI)).toFixed(2)}`;
+    $('.wave').setAttribute('d', d);
+
+    function show(name, say){
+      state.className = 'state ' + name;
+      if (word.textContent !== say) word.textContent = say;
+      if (name === 'failed'){
+        alert.querySelector('span').textContent = `最後に保存できたのは ${last} です。書いた文はこの画面に残っています。閉じずに、つながりを確かめてください。`;
+        alert.hidden = false;
+      }
+      if (name === 'saved') alert.hidden = true;
+      again.disabled = name === 'saving'; again.textContent = name === 'saving' ? '保存しています' : 'いま保存する';
+    }
+    let last = '13:05';
+    function touched(){
+      count(); clearTimeout(wait);
+      if (text() === saved && !busy) return show('saved', last + ' に保存しました');   // 元の文に戻した時は、保存し直さない
+      show('writing', '書いています');
+      wait = setTimeout(save, 1200);           // 手が止まって1.2秒で保存する
+    }
+    async function save(){
+      clearTimeout(wait); if (busy) return;    // 送っている間は重ねて送らない。終わった後に、変わっていればもう一度
+      const now = text(); busy = true; show('saving', '保存しています');
+      try{ await send(); busy = false; saved = now; last = time(); }
+      catch(e){ busy = false; return show('failed', '保存できていません'); }
+      if (text() === saved) show('saved', last + ' に保存しました'); else touched();
+    }
+    function count(){
+      // 1行12字で数える。空の行は数えない
+      const n = body.value.split('\n').reduce((a, p) => a + Math.ceil([...p].length / 12), 0), want = 15;
+      $('.count b').textContent = n + '行';
+      $('.count span').textContent = n === want ? `予定の${want}行ちょうど` : n < want ? `予定の${want}行まで、あと${want - n}行` : `予定の${want}行より${n - want}行多い`;
+    }
+    [title, body].forEach((e) => e.addEventListener('input', touched));
+    again.addEventListener('click', () => { save(); body.focus({ preventScroll:true }); });
+    const key = (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's'){ e.preventDefault(); save(); } };
+    const online = () => { if (text() !== saved) save(); };   // つながり直したら、自分で保存する
+    root.addEventListener('keydown', key); addEventListener('online', online);
+    show('saved', last + ' に保存しました'); count();
+    return () => { clearTimeout(wait); removeEventListener('online', online); };
+  },
+  states:[
+    { t:'保存ずみ', note:'線が平らなら、全部残っています。本文に何か書いてみてください。' },
+    { t:'書いている', note:'波が流れている間は、まだ保存していない文があります。', do:async (u) => { const t = u.$('.body'); t.setSelectionRange(t.value.length, t.value.length); const go = async () => { for (let i = 0; i < 4; i++) await u.type('.body', '初日は午前6時から正午まで。雨の時は屋根のある荷さばき所で開く。', 110); }; go().catch(() => 0); await u.wait(900); } },
+    { t:'保存している', note:'手が止まって1.2秒。波が低くなり、保存が終わると平らになります。', do:async (u) => { u.root.dataset.wait = 8000; await u.type('.body', '駐車場は80台。', 30); await u.wait(1250); } },
+    { t:'保存した', note:'時刻が新しくなりました。', do:async (u) => { await u.type('.body', '駐車場は80台。', 30); await u.wait(2500); } },
+    { t:'保存できない', note:'上の線が切れ、本文の下に理由と「いま保存する」が出ます。書いている所は動きません。', do:async (u) => { u.root.dataset.net = 'off'; await u.type('.body', '駐車場は80台。', 30); await u.wait(2300); u.root.dataset.net = 'on'; } },
+    { t:'もう一度保存した', note:'「いま保存する」を押した後。赤い囲みが消え、線が平らに戻ります。', do:async (u) => { u.root.dataset.net = 'off'; await u.type('.body', '駐車場は80台。', 20); await u.wait(2200); u.root.dataset.net = 'on'; await u.wait(400); u.click('.alert button'); await u.wait(1100); } },
+  ],
+  from:[['motion-signals/ui', '水門で切り取る、待ち時間の平均', 'ゆれている間は答えを出さず、静まった時に「決まった」と伝える'], ['motion-signals/string', 'はじいた弦：角が2つに分かれて走る', '触った時だけ線がゆれ、手を離すと静まる']],
+  recipe:[['保存を始める時', '最後の入力から1.2秒後。Ctrl＋S なら、すぐ'], ['波', '1つの長さ28px・高さ14px。0.6秒で1つ分流れる'], ['静まる', '0.45秒、cubic-bezier(.2, .7, .2, 1) で高さを0へ'], ['送っている間の入力', '重ねて送らない。終わった後に、変わっていればもう一度'], ['保存できない時', '本文の下の赤い枠に、最後に保存できた時刻と、することを出す'], ['色', '地 #e9ecef／黒 #16181b／失敗 #b4141e']],
+  reduce:'波を流しません。波の形・低い波・平らな線・切れた線の4つの形と、文だけで伝えます。',
+  prompt:`文を書く画面に、自動保存の表示を付けてください。HTML・CSS・JavaScriptだけで作ります。
+【場面】新聞社の原稿の画面。黒い帯の右はしに、幅56pxの線と「13:05 に保存しました」を並べる。下に見出しと本文の欄。
+【動き】書いている間は、線が小さな波になって左へ流れる（1つ28px、0.6秒）。最後の入力から1.2秒たったら保存を始め、波を低くする。保存が終わったら0.45秒で平らにして、新しい時刻を出す。
+【状態】保存ずみ／書いている／保存している／保存できない。できない時は線の真ん中を切って×を出し、本文の下の赤い枠に「保存できていません。最後に保存できたのは13:05です。書いた文はこの画面に残っています」と「いま保存する」ボタンを出す。
+【決まり】送っている間は重ねて送らない。その間に書いた分は、終わってからもう一度保存する。元の文に戻した時は保存しない。Ctrl＋S ですぐ保存する。つながり直したら自分で保存する。
+【使いやすさ】状態の文は role="status"、失敗の枠は role="alert" にする。枠が出ても、書いている欄の位置を動かさない。
+【動きを減らす設定】波を流さず、線の形と文だけで伝える。`,
+});
+
+IT.offline = US.item({
+  cls:'uw-off', name:'つながらない時の帯と、つなぎ直し', en:'Offline banner with backoff', tags:['通信', 'お知らせの帯', '再接続', '失敗'],
+  desc:'食堂の人が持つ、注文の端末です。無線が切れても注文は止まりません。<b>端末に預かっておき、つながったら古い順に厨房へ送ります。</b>つなぎ直しは2・4・8・16・30秒と間をのばします。帯の線は、その間かくを同じ縮尺で描いた物。黒い線が次の目もりに届くと、もう一度つなぎます。「いつまで待つのか」が見えるので、同じボタンを何度も押さずにすみます。',
+  html:`
+    <section class="page">
+      <div class="top"><b>山ねこ食堂</b><span class="link"></span></div>
+      <div class="band">
+        <div class="in">
+          <p class="msg" role="status"><b></b><span></span></p>
+          <p class="next"><span>次のつなぎ直し<b></b></span><button type="button">今すぐつなぐ</button></p>
+          <div class="line" aria-hidden="true"><i class="fill"></i></div>
+        </div>
+      </div>
+      <div class="cols">
+        <form class="order">
+          <h3><b class="no"></b>番テーブル</h3>
+          <ul class="items"></ul>
+          <button type="submit" class="send">この注文を厨房へ送る</button>
+        </form>
+        <div class="past">
+          <h3>送った注文</h3>
+          <ol class="log"></ol>
+        </div>
+      </div>
+    </section>`,
+  css:`
+    .uw-off{
+      --ink:#141414; --sub:#5b5b57; --line:#d9d9d4;
+      --warn:#ffd21a;        /* つながらない時だけ使う色 */
+      --focus:#0a58ca;
+      color:var(--ink); background:#fff;
+    }
+    .uw-off :is(p, h3, ol, ul){ margin:0; padding:0; list-style:none; }
+    .uw-off .top{ display:flex; justify-content:space-between; gap:16px; padding:12px 24px; background:var(--ink); color:#fff; font-size:15px; font-variant-numeric:tabular-nums; }
+    /* 帯：高さ0から開く。閉じている間は、中のボタンも押せなくする */
+    .uw-off .band{ display:grid; grid-template-rows:0fr; visibility:hidden; background:var(--warn); transition:grid-template-rows .3s cubic-bezier(.2, .7, .2, 1), visibility .3s; }
+    .uw-off .band.on{ grid-template-rows:1fr; visibility:visible; }
+    .uw-off .in{ min-height:0; overflow:hidden; display:grid; grid-template-columns:1fr auto; gap:0 24px; align-items:center; padding:0 24px; }
+    .uw-off .msg{ padding:12px 0; font-size:15px; line-height:1.6; }
+    .uw-off .msg b{ display:block; font-size:19px; line-height:1.4; }
+    .uw-off .next{ display:flex; align-items:center; gap:20px; font-size:13px; line-height:1.4; font-variant-numeric:tabular-nums; }
+    .uw-off .next b{ display:block; font-size:24px; line-height:1.25; }
+    .uw-off .next button{ min-width:136px; min-height:48px; border:2px solid var(--ink); border-radius:4px; background:transparent; font-size:16px; font-weight:700; cursor:pointer; }
+    .uw-off .next button:hover{ background:var(--ink); color:#fff; }
+    .uw-off .next button[aria-disabled=true]{ border-color:transparent; background:transparent; color:var(--ink); cursor:default; }
+    /* 間かくの線。目もりの場所は、本当の秒数に比べて置く */
+    .uw-off .line{ grid-column:1 / -1; position:relative; height:36px; margin-bottom:4px; font-size:12px; line-height:1; font-variant-numeric:tabular-nums; }
+    .uw-off .line::before, .uw-off .fill{ content:""; position:absolute; left:0; right:0; top:6px; height:4px; background:rgb(0 0 0 / .18); }
+    .uw-off .fill{ background:var(--ink); transform:scaleX(0); transform-origin:left; }
+    .uw-off .line u{ position:absolute; top:0; width:3px; height:16px; margin-left:-3px; background:var(--ink); opacity:.4; text-decoration:none; }
+    .uw-off .line u:first-of-type{ margin-left:0; }
+    .uw-off .line u.did{ opacity:1; }
+    .uw-off .line span{ position:absolute; top:20px; transform:translateX(-50%); white-space:nowrap; }
+    .uw-off .ok{ background:#e7e7e2; }
+    .uw-off .ok :is(.next, .line){ display:none; }
+    .uw-off .cols{ display:grid; grid-template-columns:minmax(0, 5fr) minmax(0, 7fr); }
+    .uw-off .order{ display:flex; flex-direction:column; padding:20px 24px 24px; border-right:1px solid var(--line); }
+    .uw-off h3{ font-size:16px; line-height:40px; }
+    .uw-off .no{ margin-right:4px; font-size:36px; font-weight:800; vertical-align:-2px; }
+    .uw-off .items{ margin:8px 0 20px; }
+    .uw-off .items li{ display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--line); font-size:17px; }
+    .uw-off .items b{ font-variant-numeric:tabular-nums; }
+    .uw-off .send{ min-height:56px; border:0; border-radius:4px; background:var(--ink); color:#fff; font-size:17px; font-weight:700; cursor:pointer; }
+    .uw-off .send:hover{ background:#3a3a38; }
+    .uw-off .past{ padding:20px 24px 24px; }
+    .uw-off .log{ margin-top:8px; }
+    .uw-off .log li{ display:grid; grid-template-columns:52px 56px 1fr auto; align-items:center; gap:12px; min-height:48px; border-bottom:1px solid var(--line); font-size:15px; font-variant-numeric:tabular-nums; }
+    .uw-off .log b{ font-size:17px; }
+    .uw-off .log span{ color:var(--sub); }
+    .uw-off .log em{ font-style:normal; font-size:14px; }
+    .uw-off .log .hold em{ padding:4px 12px; background:var(--warn); font-weight:700; }
+    .uw-off :is(.send, .next button):focus-visible{ outline:3px solid var(--focus); outline-offset:3px; }
+    @container (max-width:640px){
+      .uw-off .top{ padding:12px 16px; }
+      .uw-off .in{ grid-template-columns:1fr; padding:0 16px; }
+      .uw-off .next{ justify-content:space-between; padding-bottom:12px; }
+      .uw-off .cols{ grid-template-columns:1fr; }
+      .uw-off .order{ padding:12px 16px 20px; border-right:0; border-bottom:8px solid #ecece8; }
+      .uw-off .past{ padding:12px 16px 16px; }
+      .uw-off .log li{ grid-template-columns:44px 44px 1fr auto; gap:8px; }
+    }
+    @media (prefers-reduced-motion:reduce){ .uw-off .band{ transition:none; } }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), band = $('.band'), line = $('.line'), fill = $('.fill'), again = $('.next button');
+    const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    // つながるかを確かめる所。本物では、自分のサーバーの軽いページを fetch する（見本は data-net="off" の間、つながらない）
+    const reach = () => new Promise((ok) => setTimeout(() => ok(navigator.onLine && root.dataset.net !== 'off'), 800));
+    const GAP = [2, 4, 8, 16, 30];              // つなぎ直すまでの秒。30秒より先は、のばさない
+    const at = GAP.reduce((a, s) => [...a, a.at(-1) + s], [0]), ALL = at.at(-1), pc = (s) => s / ALL * 100 + '%';
+    at.forEach((s, i) => line.insertAdjacentHTML('beforeend', `<u style="left:${pc(s)}"></u>` + (GAP[i] >= 8 ? `<span style="left:${pc(s + GAP[i] / 2)}">${GAP[i]}秒</span>` : '')));
+    const ticks = [...line.querySelectorAll('u')];
+    let online = true, tries = 0, until = 0, timer = 0, clock = 0, run = null, alive = true, flow = false;
+
+    /* ---- つながり ---- */
+    function say(title, text){ $('.msg b').textContent = title; $('.msg span').textContent = text; }
+    const held = () => log.filter((o) => o.state !== 'sent');
+    const keep = () => say('つながっていません', held().length ? `注文${held().length}件を、この端末に預かっています。つながったら順に送ります。` : '注文はそのまま取れます。端末に預かり、つながったら送ります。');
+    function lost(){
+      if (!online) return keep();
+      online = false; tries = 0; clearTimeout(clock); band.className = 'band on'; keep(); plan(); paint();
+    }
+    function plan(){                             // 次につなぐ時を決めて、線をそこまで伸ばす
+      const k = Math.min(tries, GAP.length - 1); tries++;
+      until = Date.now() + GAP[k] * 1000; clearTimeout(timer); timer = setTimeout(retry, GAP[k] * 1000);
+      ticks.forEach((t, i) => t.classList.toggle('did', i <= k));
+      run?.cancel();
+      run = fill.animate([{ transform:`scaleX(${at[k] / ALL})` }, { transform:`scaleX(${at[k + 1] / ALL})` }], { duration:GAP[k] * 1000, fill:'forwards', easing:calm ? `steps(${Math.min(GAP[k], 8)})` : 'linear' });
+      again.removeAttribute('aria-disabled'); again.textContent = '今すぐつなぐ'; count();
+    }
+    const count = () => { if (!online && until) $('.next b').textContent = Math.max(1, Math.ceil((until - Date.now()) / 1000)) + '秒後'; };
+    async function retry(){
+      if (online || !until) return;
+      clearTimeout(timer); until = 0; run.finish(); ticks[Math.min(tries, GAP.length)].classList.add('did');
+      again.setAttribute('aria-disabled', 'true'); again.textContent = 'ためしています'; $('.next b').textContent = 'いま';
+      const ok = await reach(); if (!alive) return;
+      ok ? back() : plan();
+    }
+    async function back(){
+      online = true; band.classList.add('ok'); paint();
+      if (band.contains(document.activeElement)) $('.send').focus({ preventScroll:true });
+      const n = held().length;
+      say('つながりました', n ? `預かっていた注文${n}件を、古い順に送っています。` : '注文は、すぐ厨房へ届きます。');
+      await flush(); if (!alive || !online) return;
+      if (n) say('つながりました', `預かっていた注文${n}件を、厨房へ送りました。`);
+      clock = setTimeout(() => { band.className = 'band'; }, 3000);
+    }
+
+    /* ---- 注文 ---- */
+    const NEXT = [['5', '肉豆腐 2|ポテトサラダ 1|瓶ビール 2'], ['2', '焼きおにぎり 3|豚汁 3|冷やしトマト 1'], ['8', 'さばの塩焼き 1|ごはん 1|麦茶 2']].map(([no, s]) => ({ no, items:s.split('|').map((x) => x.split(' ')) }));
+    const log = [['18:31', '1', 4], ['18:36', '7', 2], ['18:40', '3', 5]].map(([time, no, n]) => ({ time, no, n, state:'sent' }));
+    let next = 0, minute = 18 * 60 + 44;         // 見本の時計（本物は new Date()）
+    const time = () => Math.floor(minute / 60) + ':' + String(minute % 60).padStart(2, '0');
+    const WORD = { sent:'送った', going:'送っています', hold:'預かり中' };
+    function paint(){
+      const o = NEXT[next % NEXT.length];
+      $('.no').textContent = o.no;
+      $('.items').innerHTML = o.items.map(([name, n]) => `<li>${name}<b>${n}</b></li>`).join('');
+      $('.log').innerHTML = log.slice(-5).reverse().map((x) => `<li class="${x.state}">${x.time}<b>${x.no}番</b><span>${x.n}品</span><em>${WORD[x.state]}</em></li>`).join('');
+      $('.link').textContent = online ? '厨房とつながっています' : '厨房とつながっていません';
+    }
+    $('.order').addEventListener('submit', (e) => {
+      e.preventDefault(); const o = NEXT[next++ % NEXT.length];
+      log.push({ time:time(), no:o.no, n:o.items.reduce((a, x) => a + +x[1], 0), state:online ? 'going' : 'hold' }); minute++;
+      paint(); online ? flush() : keep();
+    });
+    async function flush(){                      // 古い順に、1件ずつ送る。とちゅうで切れたら、残りは預かる
+      if (flow) return; flow = true;
+      for (let o; online && (o = held()[0]);){
+        o.state = 'going'; paint();
+        const ok = await reach(); if (!alive) return;
+        o.state = ok ? 'sent' : 'hold'; paint();
+        if (!ok){ held().forEach((x) => { x.state = 'hold'; }); lost(); }
+      }
+      flow = false;
+    }
+    again.addEventListener('click', () => { if (again.getAttribute('aria-disabled') !== 'true') retry(); });
+    addEventListener('offline', lost); addEventListener('online', retry);
+    const tick = setInterval(count, 250); paint();
+    return () => { alive = false; clearInterval(tick); clearTimeout(timer); clearTimeout(clock); removeEventListener('offline', lost); removeEventListener('online', retry); };
+  },
+  states:[
+    { t:'つながっている', note:'帯は出しません。右上に小さく「つながっています」とだけ書きます。' },
+    { t:'切れた', note:'黄色い帯が出ます。黒い線が次の目もりに届くと、つなぎ直します。注文の続きも取れます。', do:async (u) => { u.root.dataset.net = 'off'; u.click('.send'); await u.wait(2000); } },
+    { t:'何度も失敗した', note:'2・4・8秒と失敗したあと。間がのび、注文は2件たまりました。', do:async (u) => { u.root.dataset.net = 'off'; u.click('.send'); await u.wait(850); u.click('.send'); for (let i = 0; i < 3; i++){ await u.wait(120); u.click('.next button'); await u.wait(850); } await u.wait(2500); } },
+    { t:'ためしている', note:'「今すぐつなぐ」を押した所。結果が出るまでは、重ねて押せません。', do:async (u) => { u.root.dataset.net = 'off'; u.click('.send'); await u.wait(1700); u.click('.next button'); } },
+    { t:'つながった', note:'預かっていた注文を、古い順に送ります。', do:async (u) => { u.root.dataset.net = 'off'; u.click('.send'); await u.wait(850); u.click('.send'); await u.wait(200); u.root.dataset.net = 'on'; u.click('.next button'); await u.wait(950); } },
+    { t:'全部送った', note:'送り終えて3秒たつと、帯は閉じます。', do:async (u) => { u.root.dataset.net = 'off'; u.click('.send'); await u.wait(850); u.click('.send'); await u.wait(200); u.root.dataset.net = 'on'; u.click('.next button'); await u.wait(2700); } },
+  ],
+  from:[['motion-signals/sound', 'ホールの響き：1回の拍手が、折れて重なる', '届いた時刻を、時間の線の上に1本ずつ立てる'], ['motion-signals/meter', '船のレーダー：線が通った所だけ、新しくなる', '線が目もりに届いた時に、状態が新しくなる']],
+  recipe:[['つなぎ直す間かく', '2・4・8・16・30秒。その後は30秒ごと'], ['線の目もり', '合計60秒を帯の幅いっぱいに。0・2・6・14・30・60秒の所'], ['帯の開閉', '0.3秒、cubic-bezier(.2, .7, .2, 1)'], ['送る順', '古い順に1件ずつ。途中で切れたら、残りは預かる'], ['帯を閉じる', '送り終えて3秒後'], ['色', '黄 #ffd21a はつながらない時だけ。ほかは黒 #141414 と白']],
+  reduce:'帯はすぐ出します。線はなめらかに伸ばさず、1目もり分を2〜8段で進めます。残りの秒数は同じように出ます。',
+  prompt:`通信が切れた時に出る帯と、自動のつなぎ直しを作ってください。HTML・CSS・JavaScriptだけで作ります。
+【場面】食堂の注文の端末。左にいまのテーブルの注文と「この注文を厨房へ送る」、右に送った注文の一覧。
+【切れた時】画面の上に黄色い帯（#ffd21a、黒い字）を0.3秒で開く。「つながっていません」「注文2件を、この端末に預かっています。つながったら順に送ります」「次のつなぎ直し 8秒後」と、「今すぐつなぐ」ボタンを置く。注文は止めず、一覧で「預かり中」と出す。
+【つなぎ直し】2・4・8・16・30秒と間をのばし、その後は30秒ごと。帯の下に60秒分の線を引き、つなぐ時刻に目もりを立て、黒い線を同じ速さで伸ばす。目もりの場所は本当の秒数に合わせる。
+【つながった時】帯を灰色に変え、預かった注文を古い順に1件ずつ送る。途中で切れたら残りはまた預かる。全部送って3秒後に閉じる。
+【使いやすさ】帯の文だけを role="status" にし、秒数は読み上げない。ためしている間はボタンを重ねて押せなくする。offline・online の出来事でも動かす。
+【動きを減らす設定】帯はすぐ出し、線は段で進める。`,
+});
+
+IT.upload = US.item({
+  cls:'uw-up', name:'大きなファイルの送信と残り時間', en:'Upload with steady time left', tags:['送信', '残り時間', '進み具合', '続きから'],
+  desc:'印刷会社へ、1.8GBのデータを送る画面です。通信の速さは1秒ごとに大きくゆれるので、そのまま計算すると、残り時間が「1分」「4分」と飛びはねます。<b>20秒の平均で速さをならし、ふだんは1秒に1秒ずつ減らします。</b>ずれが3秒続いた時だけ、数字を直します。グラフの細い線がその時の速さ、太い線がならした速さです。止めても切れても、続きから送れます。',
+  html:`
+    <section class="page">
+      <div class="job">
+        <h3>展覧会図録・本文の入稿</h3>
+        <p>A4・128ページ<span>締め切り 2月26日（金）17:00</span></p>
+      </div>
+      <div class="cols">
+        <div class="main">
+          <p class="file"><b>zuroku-honbun.pdf</b><span>1,800MB</span></p>
+          <p class="left"><small></small><b></b></p>
+          <div class="bar" role="progressbar" aria-label="送った量" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+          <p class="sum"><span class="sent"></span><span class="pct"></span></p>
+          <p class="say" role="status"></p>
+          <div class="btns">
+            <button type="button" class="go">このデータを送る</button>
+            <button type="button" class="quit" hidden>送るのをやめる</button>
+          </div>
+        </div>
+        <figure class="speed">
+          <figcaption>通信の速さ<span>MB／秒</span></figcaption>
+          <div class="plot">
+            <svg viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true"><path class="rule" d="M0 0H600M0 40H600M0 80H600M0 120H600"/><g><path class="raw"/><path class="avg"/></g></svg>
+            <u style="top:0">30</u><u style="top:33.33%">20</u><u style="top:66.67%">10</u><u style="top:100%">0</u>
+            <em>60秒前</em><em>いま</em>
+          </div>
+          <p class="key"><span><i></i>1秒ごと</span><span><i class="thick"></i>20秒の平均</span></p>
+        </figure>
+      </div>
+    </section>`,
+  css:`
+    .uw-up{
+      --main:#b4005a;        /* 送った量と、いちばん大事なボタン */
+      --ink:#1b1b1a; --sub:#5d5d5a; --line:#d8d8d4; --track:#e6e6e2; --focus:#0061a8;
+      color:var(--ink); background:#fff; font-variant-numeric:tabular-nums;
+    }
+    .uw-up .page{ padding:28px 36px 32px; }
+    .uw-up :is(h3, p, figure){ margin:0; }
+    .uw-up .job{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:4px 24px; padding-bottom:16px; border-bottom:3px solid var(--ink); }
+    .uw-up h3{ font-size:20px; line-height:1.4; }
+    .uw-up .job p{ font-size:14px; }
+    .uw-up .job span{ margin-left:16px; font-weight:700; }
+    .uw-up .cols{ display:grid; grid-template-columns:minmax(0, 7fr) minmax(0, 5fr); gap:48px; padding-top:20px; }
+    .uw-up .file{ display:flex; justify-content:space-between; gap:16px; font-size:15px; overflow-wrap:anywhere; }
+    .uw-up .file span{ white-space:nowrap; color:var(--sub); }
+    .uw-up .left{ display:flex; align-items:baseline; gap:12px; min-height:68px; padding-top:12px; }
+    .uw-up .left small{ font-size:15px; }
+    .uw-up .left small:empty{ display:none; }
+    .uw-up .left b{ font-size:44px; line-height:1.25; letter-spacing:-.01em; }
+    .uw-up .left b i{ margin:0 2px; font-size:22px; font-style:normal; }
+    .uw-up .bar{ height:12px; margin-top:4px; background:var(--track); overflow:hidden; }
+    .uw-up .bar i{ display:block; height:100%; background:var(--main); transform:scaleX(0); transform-origin:left; transition:transform 1s linear; }
+    .uw-up .hold .bar i{ background:var(--sub); transition-duration:.2s; }
+    .uw-up .sum{ display:flex; justify-content:space-between; margin-top:6px; font-size:14px; color:var(--sub); }
+    .uw-up .say{ min-height:52px; margin-top:12px; font-size:15px; line-height:1.7; }
+    .uw-up .btns{ display:flex; flex-wrap:wrap; gap:12px; margin-top:8px; }
+    .uw-up button{ min-width:168px; min-height:48px; padding:0 24px; border:2px solid var(--ink); border-radius:0; background:#fff; font-weight:700; cursor:pointer; }
+    .uw-up button:hover{ background:#f1f1ee; }
+    .uw-up .go.first{ border-color:var(--main); background:var(--main); color:#fff; }
+    .uw-up .go.first:hover{ background:#8f0047; }
+    .uw-up .quit{ min-width:0; padding:0 8px; border-color:transparent; text-decoration:underline; text-underline-offset:4px; font-weight:400; }
+    .uw-up button:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+    .uw-up figcaption{ display:flex; justify-content:space-between; font-size:15px; font-weight:700; }
+    .uw-up figcaption span{ font-size:13px; font-weight:400; color:var(--sub); }
+    .uw-up .plot{ position:relative; height:168px; margin:16px 0 28px 28px; }
+    .uw-up .plot svg{ display:block; width:100%; height:100%; overflow:hidden; fill:none; }
+    .uw-up .plot path{ vector-effect:non-scaling-stroke; stroke-linejoin:round; }
+    .uw-up .rule{ stroke:var(--line); stroke-width:1; }
+    .uw-up .raw{ stroke:#8b8b86; stroke-width:1; }
+    .uw-up .avg{ stroke:var(--main); stroke-width:3; }
+    .uw-up .plot u{ position:absolute; right:calc(100% + 8px); font-size:12px; line-height:1; text-decoration:none; transform:translateY(-50%); color:var(--sub); }
+    .uw-up .plot em{ position:absolute; top:calc(100% + 8px); left:0; font-size:12px; font-style:normal; line-height:1.4; color:var(--sub); }
+    .uw-up .plot em + em{ left:auto; right:0; }
+    .uw-up .key{ display:flex; gap:20px; margin-left:28px; font-size:13px; color:var(--sub); }
+    .uw-up .key span{ display:flex; align-items:center; gap:8px; }
+    .uw-up .key i{ width:20px; height:1px; background:#6f6f6b; }
+    .uw-up .key .thick{ height:3px; background:var(--main); }
+    .uw-up [hidden]{ display:none; }
+    @container (max-width:680px){
+      .uw-up .page{ padding:20px 16px 24px; }
+      .uw-up .job span{ display:block; margin:0; }
+      .uw-up .cols{ grid-template-columns:minmax(0, 1fr); gap:28px; padding-top:16px; }
+      .uw-up .left b{ font-size:38px; }
+      .uw-up .go{ width:100%; }
+      .uw-up .plot{ height:120px; }
+    }
+    @media (prefers-reduced-motion:reduce){ .uw-up .bar i{ transition:none; } }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), page = $('.page'), go = $('.go'), quit = $('.quit'), say = $('.say'), left = $('.left b'), lead = $('.left small');
+    const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const SIZE = 1800, WINDOW = 20;              // ファイルの大きさ（MB）、ならす長さ（秒）
+    let sent = 0, t = 0, speeds = [], means = [], shown = 0, off = 0, best = 0, state = 'ready', timer = 0;
+
+    // 1秒で送れた量（MB）。本物では、送る処理の progress の出来事から、1秒ごとに求める
+    function net(){
+      if (root.dataset.net === 'off') return null;
+      const v = 14 + 7 * Math.sin(t * 1.9) + 4 * Math.sin(t * .63 + 1) + 4 * Math.sin(t * 4.1 + 2);
+      return Math.max(1, root.dataset.net === 'slow' ? v * .22 : v);
+    }
+    function step(){
+      const v = net(); if (v === null) return halt('cut');
+      t++; sent = Math.min(SIZE, sent + v); speeds.push(v);
+      const last = speeds.slice(-WINDOW), avg = last.reduce((a, b) => a + b, 0) / last.length; means.push(avg); best = Math.max(best, avg);
+      // 残り時間。ふだんは1秒ずつ減らし、計算とのずれ（15%か5秒）が3秒続いた時だけ直す
+      const real = (SIZE - sent) / avg; shown = Math.max(0, shown - 1);
+      off = Math.abs(real - shown) > Math.max(5, shown * .15) ? off + 1 : 0;
+      if (off >= 3 || t === 3){ shown = real; off = 0; }
+      if (sent >= SIZE){ state = 'done'; clearInterval(timer); }
+    }
+    // 読みやすい単位にまるめる：1分以上は10秒きざみ、1分より短い時は5秒きざみ
+    const words = (s) => { const n = Math.ceil(s / (s > 60 ? 10 : 5)) * (s > 60 ? 10 : 5), m = Math.floor(n / 60), r = n % 60; return (m ? `${m}<i>分</i>` : '') + (r || !m ? `${r}<i>秒</i>` : ''); };
+    const mb = (n) => Math.floor(n).toLocaleString('ja-JP') + 'MB';
+
+    function draw(){
+      const run = state === 'send', pct = Math.floor(sent / SIZE * 100), slow = run && means.at(-1) < best * .45;
+      page.classList.toggle('hold', state === 'stop' || state === 'cut');
+      lead.textContent = run ? (t < 3 ? '' : 'あと 約') : '';
+      left.innerHTML = { ready:'送る前', send:t < 3 ? '計算しています' : shown <= 5 ? 'まもなく終わります' : words(shown), stop:'止めています', cut:'切れました', done:'受け付けました' }[state];
+      $('.bar i').style.transform = `scaleX(${sent / SIZE})`;
+      $('.bar').setAttribute('aria-valuenow', pct);
+      $('.sent').textContent = `${mb(sent)} ／ ${mb(SIZE)}`; $('.pct').textContent = pct + '%';
+      const text = { ready:'送っている間も、この画面のほかは使えます。途中で切れても、続きから送れます。',
+        send:slow ? '通信が遅くなっています。このまま待つか、いったん止めて、あとで続きから送れます。' : '',
+        stop:`${mb(sent)}まで届いています。続きから送れます。`,
+        cut:`通信が切れました。${mb(sent)}まで届いています。つながりを確かめてから、続きを送ってください。`,
+        done:'受付番号 2-0318。データを調べて、25日（木）の正午までにメールで知らせます。' }[state];
+      if (say.textContent !== text) say.textContent = text;
+      go.textContent = { ready:'このデータを送る', send:'止める', stop:'続きから送る', cut:'続きから送る', done:'次のデータを送る' }[state];
+      go.classList.toggle('first', !run && state !== 'done'); quit.hidden = state !== 'stop' && state !== 'cut';
+      // グラフ：右はしが「いま」。1秒が10、1MB/秒が4
+      const line = (a) => a.slice(-62).map((v, i, b) => `${i ? 'L' : 'M'}${600 - (b.length - 1 - i) * 10} ${(120 - v * 4).toFixed(1)}`).join('');
+      $('.raw').setAttribute('d', line(speeds)); $('.avg').setAttribute('d', line(means));
+      if (run && !calm) $('svg g').animate([{ transform:'translateX(10px)' }, { transform:'none' }], 1000);
+    }
+    function start(){
+      state = 'send';
+      for (let i = +root.dataset.skip || 0; i > 0 && state === 'send'; i--) step();   // 見本の早送り（本物では要らない）
+      delete root.dataset.skip; clearInterval(timer);
+      if (state === 'send') timer = setInterval(() => { step(); draw(); }, 1000);
+      draw();
+    }
+    function halt(why){ state = why; clearInterval(timer); draw(); }
+    function reset(){ sent = t = shown = off = best = 0; speeds = []; means = []; halt('ready'); }
+    go.addEventListener('click', () => { if (state === 'send') return halt('stop'); if (state === 'done') reset(); else start(); });
+    quit.addEventListener('click', () => { reset(); say.textContent = '送るのをやめました。届いていた分は消しました。'; go.focus({ preventScroll:true }); });
+    const cut = () => { if (state === 'send') halt('cut'); };
+    addEventListener('offline', cut); draw();
+    return () => { clearInterval(timer); removeEventListener('offline', cut); };
+  },
+  states:[
+    { t:'送る前', note:'「このデータを送る」を押すと始まります。全部で2分ほどかかる速さです。' },
+    { t:'送っている', note:'細い線は大きくゆれますが、残り時間は静かに減ります。', do:(u) => { u.root.dataset.skip = 52; u.click('.go'); } },
+    { t:'遅くなった', note:'平均が下がったので、残り時間を直しました。待つか止めるかを選べます。', do:(u) => { u.root.dataset.skip = 40; u.click('.go'); u.click('.go'); u.root.dataset.net = 'slow'; u.root.dataset.skip = 26; u.click('.go'); } },
+    { t:'止めた', note:'どこまで届いたかを出します。「送るのをやめる」は、止めた後だけに出します。', do:(u) => { u.root.dataset.skip = 66; u.click('.go'); u.click('.go'); } },
+    { t:'切れた', note:'何が起きたか、どこまで届いたか、次にすることを書きます。', do:async (u) => { u.root.dataset.skip = 74; u.click('.go'); u.root.dataset.net = 'off'; await u.wait(1100); u.root.dataset.net = 'on'; } },
+    { t:'届いた', note:'受付番号と、次に何が起きるかを書きます。', do:(u) => { u.root.dataset.skip = 400; u.click('.go'); } },
+  ],
+  from:[['motion-signals/ui', '水門で切り取る、待ち時間の平均', 'でこぼこの値を、選んだ長さで平らにならして読む'], ['motion-signals/meter', '地震計：動かない針が、ゆれを描く', '動く線と、動かない基準の線を重ねて見せる']],
+  recipe:[['ならす長さ', '20秒の平均'], ['残り時間の直し方', '1秒に1秒ずつ減らす。計算と15%（または5秒）ずれた時が3秒続いたら直す'], ['きざみ', '1分以上は10秒、1分より短い時は5秒。5秒以下は「まもなく終わります」'], ['「遅い」と言う線', '平均が、いちばん速かった時の45%より下'], ['棒とグラフの動き', '1秒ごとの値を、1秒かけて同じ速さでつなぐ'], ['色', '赤紫 #b4005a は、進んだ量とならした線と大事なボタンだけ']],
+  reduce:'棒とグラフは、1秒ごとに次の値へ切りかわります。残り時間の出し方は同じです。',
+  prompt:`大きなファイルを送る画面に、ばたつかない残り時間を付けてください。HTML・CSS・JavaScriptだけで作ります。
+【場面】印刷会社へ1.8GBのPDFを送る入稿の画面。左に残り時間（44pxの太字）、進み具合の棒、送った量。右に最近60秒の速さのグラフ（縦は0〜30MB／秒）。
+【残り時間】直前の20秒の平均の速さで計算する。画面の数字は1秒に1秒ずつ減らし、計算と15%以上ずれた時が3秒続いたら直す。1分以上は10秒きざみ、短い時は5秒きざみ、5秒以下は「まもなく終わります」。
+【動き】棒は1秒ごとの値を1秒かけて同じ速さでつなぐ。グラフは左へ流す。細い灰色が1秒ごと、太い赤紫（#b4005a）が平均。
+【状態】送る前／計算中／送っている／遅くなった（待つか止めるか）／止めた／切れた／受け付けた（受付番号と次の連絡）。止めても切れても「続きから送る」で再開する。「送るのをやめる」は止めた後だけ出す。
+【使いやすさ】棒は role="progressbar"、状態の文は role="status"。毎秒の数字は読み上げない。
+【動きを減らす設定】棒とグラフは1秒ごとに切りかえる。`,
+});
+
+IT.voice = US.item({
+  cls:'uw-voice', name:'音声メッセージの再生と波形', en:'Voice message player', tags:['音声', '再生', 'スライダー', '波形'],
+  desc:'訪問看護の人が、次の担当へ声で残した申し送りです。<b>波形のくぼみは、話の切れ目。</b>押すとその場所から聞けるので、聞きのがした1文へすぐ戻れます。針が通った所だけ濃くなり、飛ばした所は薄いまま残るので、聞きのがしが残りません。音を出せない場所のために、話した文も一緒に進みます（見本は音を鳴らさず、時間だけを進めます）。',
+  html:`
+    <section class="page">
+    <div class="top">
+      <div><h3>柏木さんの申し送り</h3><p>1月12日（火）・音声3件</p></div>
+      <fieldset class="speed">
+        <legend>速さ</legend>
+        <label><input type="radio" name="uw-voice-speed" value="1" checked><span>1倍</span></label>
+        <label><input type="radio" name="uw-voice-speed" value="1.5"><span>1.5倍</span></label>
+        <label><input type="radio" name="uw-voice-speed" value="2"><span>2倍</span></label>
+      </fieldset>
+    </div>
+    <ul class="list">
+      <li data-who="大谷">
+        <p class="head"><b>大谷</b>9:20　朝の訪問</p>
+        <p class="said"><span>朝の血圧は128と76でした。</span><span>脈は68、熱は36度4分です。</span><span>右足のむくみは、きのうより引いています。</span><span>昼の薬は、台所の青い箱に入れました。</span><span>飲んだかどうかを、昼の担当の人が確かめてください。</span></p>
+      </li>
+      <li data-who="進藤">
+        <p class="head"><b>進藤</b>13:45　昼の訪問</p>
+        <p class="said"><span>昼の薬は、13時10分に飲みました。</span><span>廊下を、手すりにつかまって2往復しています。</span><span>そのあと立ちくらみが1回ありました。</span><span>座って3分ほどで治まっています。</span></p>
+      </li>
+      <li data-who="久保">
+        <p class="head"><b>久保</b>17:30　夕方の訪問</p>
+        <p class="said"><span>夕食は7割ほど食べました。</span><span>立ちくらみは、夕方は出ていません。</span><span>次の訪問は、14日の木曜、朝の9時です。</span></p>
+      </li>
+    </ul>
+    </section>`,
+  css:`
+    /* 再生の位置（0〜1）。針は、この数だけで動く */
+    @property --uw-voice-at{ syntax:'<number>'; inherits:true; initial-value:0; }
+    .uw-voice{
+      --main:#0a6658;      /* 聞いた所・ボタン */
+      --yet:#c6d6d1;       /* まだの所 */
+      --ink:#152b27; --sub:#51655f; --line:#dde6e3; --bad:#a3281c; --focus:#c25a00;
+      color:var(--ink); background:#fff;
+    }
+    .uw-voice .page{ padding:28px 32px 16px; }
+    .uw-voice h3, .uw-voice p{ margin:0; }
+    .uw-voice .top{ display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:12px 24px; padding-bottom:16px; }
+    .uw-voice h3{ font-size:22px; line-height:1.35; }
+    .uw-voice .top p{ font-size:14px; color:var(--sub); }
+    .uw-voice .speed{ display:flex; margin:0; padding:0; border:0; }
+    .uw-voice legend{ float:left; padding:0 12px 0 0; font-size:14px; line-height:44px; color:var(--sub); }
+    .uw-voice .speed label{ position:relative; min-width:52px; text-align:center; font-size:14px; line-height:44px; cursor:pointer; }
+    .uw-voice .speed input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+    .uw-voice .speed span{ display:block; border-bottom:2px solid var(--line); line-height:42px; }
+    .uw-voice .speed input:checked + span{ border-color:var(--main); color:var(--main); font-weight:700; }
+    .uw-voice .speed input:focus-visible + span{ outline:3px solid var(--focus); outline-offset:-3px; }
+    .uw-voice .list{ list-style:none; margin:0; padding:0; }
+    .uw-voice li{ display:grid; grid-template-columns:48px 1fr auto; grid-template-areas:"play head info" "play wave wave" ". said said"; column-gap:16px; align-items:center; padding:12px 0; border-top:1px solid var(--line); }
+    .uw-voice .play{ grid-area:play; position:relative; width:48px; height:48px; padding:0; border:0; border-radius:50%; background:var(--main); color:#fff; cursor:pointer; }
+    .uw-voice .play:hover{ background:#084f44; }
+    .uw-voice .play svg{ display:block; width:24px; height:24px; margin:auto; fill:currentColor; }
+    .uw-voice .play .bars, .uw-voice :is(.playing, .loading) .tri{ display:none; }
+    .uw-voice :is(.playing, .loading) .bars{ display:block; }
+    .uw-voice .loading .play::after{ content:""; position:absolute; inset:-5px; border:2px solid var(--yet); border-top-color:var(--main); border-radius:50%; animation:uw-voice-turn .9s linear infinite; }
+    @keyframes uw-voice-turn{ to{ transform:rotate(1turn); } }
+    .uw-voice .head{ grid-area:head; font-size:14px; color:var(--sub); }
+    .uw-voice .head b{ margin-right:12px; font-size:16px; color:var(--ink); }
+    .uw-voice .info{ grid-area:info; display:flex; gap:16px; font-size:14px; color:var(--sub); font-variant-numeric:tabular-nums; }
+    .uw-voice .info .new{ color:var(--main); font-weight:700; }
+    .uw-voice .wave{ grid-area:wave; position:relative; height:44px; cursor:pointer; touch-action:pan-y; border-radius:4px; }
+    .uw-voice .wave svg{ display:block; width:100%; height:44px; padding:4px 0; overflow:visible; }
+    .uw-voice .wave path{ stroke:var(--yet); stroke-width:3px; vector-effect:non-scaling-stroke; transition:stroke .15s; }
+    .uw-voice .wave path.ok{ stroke:var(--main); }
+    .uw-voice .wave i{ position:absolute; top:0; bottom:0; left:calc(var(--uw-voice-at) * 100%); width:2px; margin-left:-1px; background:var(--ink); opacity:0; }
+    .uw-voice .open .wave i{ opacity:1; }
+    .uw-voice .said{ grid-area:said; display:none; padding:4px 0 8px; font-size:15px; line-height:1.8; color:var(--sub); }
+    .uw-voice .open .said{ display:block; }
+    .uw-voice .said .on{ color:var(--ink); background:#dcebe7; box-shadow:0 0 0 3px #dcebe7; }
+    .uw-voice .err{ grid-area:said; display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; font-size:15px; color:var(--bad); }
+    .uw-voice .err button{ min-height:44px; padding:0 16px; border:1px solid var(--bad); border-radius:8px; background:#fff; font-size:14px; font-weight:700; cursor:pointer; }
+    .uw-voice :is(button, .wave):focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+    .uw-voice [hidden], .uw-voice .open .said[hidden]{ display:none; }
+    @container (max-width:600px){
+      .uw-voice .page{ padding:20px 16px 8px; }
+      .uw-voice li{ grid-template-columns:48px 1fr; column-gap:12px; grid-template-areas:"play head" "play wave" ". info" "said said"; }
+      .uw-voice .info{ justify-content:space-between; }
+      .uw-voice .wave path{ stroke-width:1.5px; }
+    }
+    @media (prefers-reduced-motion:reduce){ .uw-voice .loading .play::after{ animation-timing-function:steps(4); animation-duration:4s; } }`,
+  js:(root) => {
+    // 本物では、ここで音のファイルを読みこむ。見本は0.7秒待つだけ（data-net="off" の時は失敗させる）
+    const load = () => new Promise((ok, no) => setTimeout(() => root.dataset.net === 'off' ? no() : ok(), root.dataset.wait || 700));
+    const clock = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+    const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    let speed = 1;
+    const all = [...root.querySelectorAll('.list li')].map(player);
+    const timer = setInterval(() => all.forEach((p) => p.draw()), 200);
+    root.querySelectorAll('.speed input').forEach((r) => r.addEventListener('change', () => { speed = +r.value; all.forEach((p) => p.rate()); }));
+
+    function player(li){
+      const who = li.dataset.who, words = [...li.querySelectorAll('.said span')];
+      li.querySelector('.head').insertAdjacentHTML('beforebegin', '<button type="button" class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tri" d="M8 5l12 7-12 7z"/><path class="bars" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>');
+      li.querySelector('.head').insertAdjacentHTML('afterend', '<p class="info"><span class="mark"></span><span class="time"></span></p><div class="wave" role="slider" tabindex="0" aria-valuemin="0"></div>');
+      li.insertAdjacentHTML('beforeend', '<p class="err" role="alert" hidden>読み込めませんでした。電波のよい所で、もう一度ためしてください。<button type="button">もう一度読み込む</button></p>');
+      const $ = (q) => li.querySelector(q), wave = $('.wave'), play = $('.play'), err = $('.err'), mark = $('.mark');
+
+      // 話の長さ：1秒に7文字、文と文の間は0.6秒。波形も同じ長さから描く（本物では、録音の大きさを使う）
+      let len = 0;
+      const from = words.map((w) => { const t = len; len += w.textContent.length / 7 + .6; return t; });
+      let bars = '';
+      for (let i = 0; i < 96; i++){
+        const t = (i + .5) / 96 * len, k = from.findLastIndex((s) => s <= t), u = (t - from[k]) / (words[k].textContent.length / 7);
+        const h = u >= 1 ? 1 : 3 + 15 * Math.sin(Math.PI * Math.min(1, u * .9 + .1)) ** .5 * (.35 + .65 * Math.abs(Math.sin(i * 1.9) * Math.cos(i * .7 + k)));
+        bars += `<path d="M${i * 10 + 5} ${(18 - h).toFixed(1)}v${(h * 2).toFixed(1)}"/>`;
+      }
+      wave.innerHTML = `<svg viewBox="0 0 960 36" preserveAspectRatio="none" aria-hidden="true">${bars}</svg><i></i>`;
+      bars = [...wave.querySelectorAll('path')];
+      wave.setAttribute('aria-label', who + 'さんの声の位置'); wave.setAttribute('aria-valuemax', Math.floor(len));
+
+      // 位置は、1つのアニメーションに持たせる。止める・速さを変える・飛ぶが、そのまま時計になる
+      const clip = wave.animate({ '--uw-voice-at':[0, 1] }, { duration:len * 1000, fill:'both', easing:calm ? `steps(${Math.round(len)})` : 'linear' });
+      clip.pause();
+      let state = '', ready = false, last = 0;
+      const now = () => (clip.currentTime || 0) / 1000;
+      const set = (s) => {
+        state = s; ['loading', 'playing'].forEach((c) => li.classList.toggle(c, c === s));
+        err.hidden = s !== 'error'; $('.said').hidden = s === 'error';
+        play.setAttribute('aria-label', who + 'さんの声を' + (s === 'playing' || s === 'loading' ? '止める' : s === 'done' ? 'もう一度聞く' : '再生する'));
+        draw();
+      };
+      function draw(){
+        const t = Math.min(len, now());
+        // 前に見た時から、いままでに針が通った棒だけを濃くする。飛ばした所は薄いまま
+        if (state === 'playing') for (let i = Math.floor(last / len * 96); i < t / len * 96 - .5; i++) bars[i].classList.add('ok');
+        last = t;
+        const rest = bars.filter((b) => !b.classList.contains('ok')).length;
+        words.forEach((w, i) => w.classList.toggle('on', t > 0 && state !== 'done' && t >= from[i] && t < (from[i + 1] ?? len + 1)));
+        mark.textContent = state === 'loading' ? '読み込み中' : !rest ? '聞いた' : rest === 96 ? '未再生' : 'まだの所 ' + clock(Math.ceil(rest / 96 * len));
+        mark.classList.toggle('new', !!rest);
+        $('.time').textContent = (t > 0 ? clock(t) + ' / ' : '') + clock(len);
+        wave.setAttribute('aria-valuenow', Math.floor(t)); wave.setAttribute('aria-valuetext', `${clock(len)}のうち${clock(t)}`);
+      }
+      function open(){ all.forEach((p) => p.li.classList.toggle('open', p.li === li)); }
+      function pause(){ if (state === 'playing' || state === 'loading'){ clip.pause(); set('paused'); } }
+      async function start(){
+        all.forEach((p) => p.li !== li && p.pause()); open();
+        if (!ready){
+          set('loading');
+          try{ await load(); ready = true; }catch(e){ if (state === 'loading') set('error'); return; }
+          if (state !== 'loading') return;   // 待っている間に止めた
+        }
+        if (now() >= len - .05) clip.currentTime = 0;
+        last = now(); clip.playbackRate = speed; clip.play(); set('playing');
+      }
+      function seek(t){ open(); clip.currentTime = Math.max(0, Math.min(len - .01, t)) * 1000; last = now(); if (state === 'done') set('paused'); draw(); }
+
+      clip.onfinish = () => { draw(); set('done'); };
+      play.addEventListener('click', () => state === 'playing' || state === 'loading' ? pause() : start());
+      err.querySelector('button').addEventListener('click', () => { play.focus(); start(); });
+      const point = (e) => { const r = wave.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * len); };
+      wave.addEventListener('pointerdown', (e) => { if (e.button) return; try{ wave.setPointerCapture(e.pointerId); }catch(x){} wave.dataset.drag = 1; point(e); });
+      wave.addEventListener('pointermove', (e) => { if (wave.dataset.drag) point(e); });
+      ['pointerup', 'pointercancel'].forEach((n) => wave.addEventListener(n, () => { delete wave.dataset.drag; }));
+      wave.addEventListener('keydown', (e) => {
+        const to = { ArrowRight:now() + 1, ArrowUp:now() + 1, ArrowLeft:now() - 1, ArrowDown:now() - 1, PageUp:now() + 5, PageDown:now() - 5, Home:0, End:len }[e.key];
+        if (to !== undefined){ e.preventDefault(); seek(to); }
+      });
+      set('ready');
+      return { li, draw, pause, rate:() => { clip.playbackRate = speed; }, off:() => clip.cancel() };
+    }
+    return () => { clearInterval(timer); all.forEach((p) => p.off()); };
+  },
+  states:[
+    { t:'ふつう', note:'丸いボタンで再生します。波形を押すか、左右の矢印キーで、聞く場所を動かせます。' },
+    { t:'再生中', note:'針が通った所が濃くなり、いま話している文に色が付きます。', do:async (u) => { u.click('li .play'); await u.wait(760); u.root.querySelector('.wave').getAnimations()[0].currentTime = 0; u.click('.speed label:last-child input'); await u.wait(3300); } },
+    { t:'先へ飛ばした', note:'飛ばした所は薄いまま。「まだの所」の秒数も残るので、聞きのがしに気づけます。', do:async (u) => { u.click('.speed label:last-child input'); u.click('li .play'); await u.wait(3300); const w = u.$('.wave'), r = w.getBoundingClientRect(); w.dispatchEvent(new PointerEvent('pointerdown', { bubbles:true, clientX:r.left + r.width * .7, clientY:r.top + 20, pointerId:1 })); u.up('.wave'); await u.wait(1100); u.click('li .play'); } },
+    { t:'聞き終えた', note:'全部の所を聞くと「聞いた」に変わります。', do:async (u) => { u.click('li:last-child .play'); await u.wait(760); const c = u.$('li:last-child .wave').getAnimations()[0]; c.playbackRate = 6; await u.wait(2200); } },
+    { t:'読み込み中', note:'押してすぐ、ボタンが「止める」に変わります。もう一度押せば、読み込みを取りやめます。', do:(u) => { u.root.dataset.wait = 20000; u.click('li:nth-child(2) .play'); } },
+    { t:'読み込めない', note:'電波が切れた時。何が起きたかと、することを、その行の中に出します。', do:async (u) => { u.root.dataset.net = 'off'; u.click('li:nth-child(2) .play'); await u.wait(800); u.root.dataset.net = 'on'; } },
+  ],
+  from:[['motion-signals/sound', 'うぐいすの声を、筆が書く', '声の強さを線の高さに、息つぎを線の切れ目にする'], ['motion-signals/meter', '日照計：太陽が自分で線を焼く', '通った所だけに跡が残り、とぎれた所はとぎれたまま残す']],
+  recipe:[['波形', '96本。録音の長さを96に分け、その時の声の強さを高さにする'], ['色', 'まだ #c6d6d1／聞いた #0a6658。0.15秒で変わる'], ['矢印キー', '左右で1秒、PageUp・PageDown で5秒、Home・End で端へ'], ['速さ', '1倍・1.5倍・2倍。途中で変えても、場所はずれない'], ['「聞いた」の決まり', '針が通った棒だけを数える。96本そろうと「聞いた」'], ['ボタンの大きさ', '48×48px。波形の押せる高さは44px']],
+  reduce:'針をなめらかに流さず、1秒ごとに1目もりずつ進めます。読み込み中の輪は、1秒に4分の1ずつ進めます。',
+  prompt:`音声メッセージの一覧に、波形つきの再生の部品を作ってください。HTML・CSS・JavaScriptだけで作ります。
+【場面】訪問看護の申し送り。名前、時刻、丸い再生ボタン（48px）、波形、時間、話した文を1行ずつ並べる。
+【波形】録音の長さを96に分け、声の強さを縦の線の高さにする。まだの所は薄い灰緑、再生して針が通った棒だけを濃い緑にする。飛ばした所は薄いまま残す。
+【動き】位置は1つのアニメーション（element.animate）に持たせ、再生・停止・速さ（1倍・1.5倍・2倍）・場所の移動を、そのアニメーションの操作で行う。再生中の文だけ背景に薄い色を付ける。
+【決まり】1つを再生したら、ほかは止める。まだの所が残っている間は「まだの所 0:07」、全部聞いたら「聞いた」と出す。
+【状態】まだ／読み込み中／再生中／聞き終えた／読み込めない（理由と「もう一度読み込む」ボタンをその行に出す）。
+【使いやすさ】波形は role="slider" にし、左右キーで1秒、PageUp・PageDownで5秒、Home・Endで端へ動かす。aria-valuetext は「0:24のうち0:05」の形にする。スマホでは時間を波形の下へ移す。
+【動きを減らす設定】針は1秒ごとに進める。`,
+});
+
+IT.meet = US.item({
+  cls:'uw-meet', name:'オンライン会議の参加者の一覧', en:'Meeting participant tiles', tags:['会議', '話している人', 'マイク', '手をあげる'],
+  desc:'スペイン語教室の、オンラインの授業です。声の大きさだけで枠を光らせると、言葉の切れ目やせきのたびに点いたり消えたりします。<b>大きい音が0.2秒続いたら点け、静かな時が0.9秒続いてから消す。</b>点ける線と消す線を分けるだけで、話している人が落ち着いて見えます。マイクを切ったまま話すと、直すボタンのすぐ横で知らせます。手をあげた人には、順番を付けます。',
+  html:`
+    <section class="page">
+      <div class="head">
+        <h3>スペイン語入門　第4回</h3>
+        <p>2月10日（水）19:30〜20:15</p>
+      </div>
+      <ul class="tiles"></ul>
+      <p class="caption"><b></b><span lang="es"></span></p>
+      <div class="ctrl">
+        <button type="button" class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/><path class="cut" d="M4 3l16 18"/></svg><span></span></button>
+        <button type="button" class="hand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18M6 4h12l-3 4 3 4H6"/></svg><span></span></button>
+        <p class="tell" role="status"></p>
+      </div>
+    </section>`,
+  css:`
+    .uw-meet{
+      --speak:#f07a1a;       /* 話している枠と、気づいてほしい所だけ */
+      --ink:#1f2a1c; --sub:#55614f; --tile:#34432d; --pale:#dbe4d2;
+      --in:.12s; --out:.45s; /* 枠は、すぐ点いて、ゆっくり消える */
+      --focus:#0b5cad;
+      color:var(--ink); background:#fff;
+    }
+    .uw-meet .page{ padding:20px 24px 24px; }
+    .uw-meet :is(h3, p, ul){ margin:0; padding:0; }
+    .uw-meet .head{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:0 24px; }
+    .uw-meet h3{ font-size:18px; line-height:1.5; }
+    .uw-meet .head p{ font-size:14px; color:var(--sub); font-variant-numeric:tabular-nums; }
+    .uw-meet .tiles{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; margin-top:16px; list-style:none; }
+    .uw-meet li{ position:relative; display:grid; place-items:center; height:148px; border-radius:10px; background:var(--tile); color:#fff; overflow:hidden; }
+    .uw-meet li::after{ content:""; position:absolute; inset:0; border:4px solid var(--speak); border-radius:inherit; opacity:0; transition:opacity var(--out) ease-out; }
+    .uw-meet .talk::after{ opacity:1; transition-duration:var(--in); }
+    .uw-meet .face{ display:grid; place-items:center; width:68px; height:68px; margin-bottom:24px; border-radius:50%; background:var(--pale); color:var(--ink); font-size:28px; font-weight:700; line-height:1; }
+    .uw-meet .who{ position:absolute; left:12px; right:12px; bottom:10px; display:flex; align-items:center; gap:8px; font-size:15px; font-weight:700; line-height:1.4; }
+    .uw-meet .who span{ margin-left:auto; font-size:13px; font-weight:400; white-space:nowrap; }
+    /* 声の大きさ。話している間だけ出す3本の棒 */
+    .uw-meet .voice{ display:none; align-items:center; gap:2px; height:16px; }
+    .uw-meet .talk .voice{ display:flex; }
+    .uw-meet .voice i{ width:4px; height:100%; border-radius:2px; background:var(--speak); transform:scaleY(calc(.25 + var(--level, 0) * var(--k))); transition:transform .1s linear; --k:.55; }
+    .uw-meet .voice i:nth-child(2){ --k:.75; }
+    .uw-meet .voice i:nth-child(3){ --k:.4; }
+    .uw-meet .turn{ position:absolute; top:0; right:0; padding:0 12px; border:solid var(--tile); border-width:2px 2px 0 0; border-radius:0 8px 0 10px; background:#fff; color:var(--ink); font-size:13px; line-height:26px; font-weight:700; }
+    .uw-meet .poor .face{ opacity:.4; }
+    .uw-meet .caption{ display:flex; align-items:baseline; gap:16px; min-height:30px; margin-top:16px; font-size:20px; line-height:1.5; }
+    .uw-meet .caption b{ flex:none; font-size:14px; color:var(--sub); }
+    .uw-meet .ctrl{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:16px; }
+    .uw-meet button{ display:flex; align-items:center; justify-content:center; gap:10px; min-width:172px; min-height:52px; padding:0 16px; border:2px solid var(--ink); border-radius:10px; background:#fff; font-size:16px; font-weight:700; white-space:nowrap; cursor:pointer; }
+    .uw-meet button:hover{ background:var(--pale); }
+    .uw-meet button.set{ background:var(--ink); color:#fff; }
+    .uw-meet button.set:hover{ background:#38462f; }
+    .uw-meet svg{ width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .uw-meet .cut{ display:none; }
+    .uw-meet .mic.set .cut{ display:block; }
+    .uw-meet .mic.look{ box-shadow:0 0 0 4px var(--speak); }
+    .uw-meet button:focus-visible{ outline:3px solid var(--focus); outline-offset:3px; }
+    .uw-meet .tell{ flex:1 1 240px; min-height:27px; font-size:15px; line-height:1.6; }
+    .uw-meet .tell.warn{ color:#a03f00; font-weight:700; }
+    @container (max-width:640px){
+      .uw-meet .page{ padding:16px 16px 20px; }
+      .uw-meet .tiles{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+      .uw-meet li{ height:112px; }
+      .uw-meet .face{ width:44px; height:44px; margin-bottom:12px; font-size:19px; }
+      .uw-meet .turn{ padding:0 8px; font-size:12px; line-height:22px; }
+      .uw-meet .who{ left:10px; right:10px; font-size:14px; gap:6px; }
+      .uw-meet .caption{ display:block; min-height:74px; font-size:17px; }
+      .uw-meet .caption b{ display:block; }
+      .uw-meet .ctrl{ display:grid; grid-template-columns:7fr 6fr; margin-top:8px; }
+      .uw-meet button{ min-width:0; padding:0 6px; gap:4px; font-size:14px; }
+      .uw-meet svg{ width:20px; height:20px; }
+      .uw-meet .tell{ grid-column:1 / -1; min-height:48px; }
+    }
+    @media (prefers-reduced-motion:reduce){ .uw-meet li::after{ transition:none; } .uw-meet .voice i{ transition:none; transform:scaleY(calc(.4 + var(--k) * .6)); } }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q);
+    const ON = .5, ON_FOR = .2, OFF = .3, OFF_FOR = .9;      // 点ける大きさと長さ、消す大きさと長さ（秒）
+    const PEOPLE = ['マリア先生', '小林', 'ハン', 'オルガ', '田口', 'わたし'], ME = 'わたし';
+    // 見本の授業（30秒でくり返す）：[だれ, 始まり, 終わり, 字幕]。字幕の無い短い音は、せき
+    const TALK = [
+      ['マリア先生', .5, 5, '¿Qué comiste ayer por la noche?'], ['ハン', 6, 9.6, 'Comí sopa de miso y arroz.'], ['オルガ', 7.4, 7.5, ''],
+      ['マリア先生', 10.4, 14, 'Muy bien. ¿Y tú, Kobayashi?'], ['小林', 13, 17, 'Yo comí curry con mi familia.'],
+      ['わたし', 18.4, 22.6, 'Yo comí pescado.'], ['マリア先生', 23.6, 27, '¡Qué rico! Vamos a la página diez.'],
+    ];
+    // 声の大きさ（0〜1）。本物では、Web Audio の AnalyserNode で測った値を使う。言葉の切れ目では小さくなる
+    const level = (who, t) => {
+      const s = TALK.find((x) => x[0] === who && t >= x[1] && t < x[2]);
+      if (!s) return .06;
+      return (t - s[1]) % 1.3 > 1 ? .1 : .62 + .38 * Math.abs(Math.sin(t * 8 + who.length));
+    };
+    const list = PEOPLE.map((name) => {
+      const el = document.createElement('li');
+      el.innerHTML = `<span class="face" aria-hidden="true">${name[0]}</span><b class="turn" hidden></b><p class="who"><i class="voice" aria-hidden="true"><i></i><i></i><i></i></i>${name}<span></span></p>`;
+      $('.tiles').append(el);
+      return { name, el, talk:false, run:0 };
+    });
+    let t = 0, mic = true, hands = [], warn = 0;
+
+    function tick(){
+      if (root.dataset.t){ t = +root.dataset.t; delete root.dataset.t; }   // 見本の早送り
+      t = (t + .1) % 30;
+      for (const p of list){
+        const v = level(p.name, t), near = p.talk ? v < OFF : v > ON;      // 点いている時は「静か」、消えている時は「大きい」を数える
+        p.run = near ? p.run + .1 : 0;
+        if (p.run >= (p.talk ? OFF_FOR : ON_FOR) - .01){ p.talk = !p.talk; p.run = 0; }
+        const show = p.talk && (p.name !== ME || mic);
+        p.el.classList.toggle('talk', show); p.el.style.setProperty('--level', v.toFixed(2));
+      }
+      const me = list.at(-1);
+      warn = mic ? 0 : me.talk ? 30 : Math.max(0, warn - 1);               // 話し終えても3秒は知らせを残す
+      if (me.talk && mic && hands.includes(ME)) hands = hands.filter((n) => n !== ME);   // 話し始めたら、手をおろす
+      if (t > 7 && t < 7.2 && !hands.includes('田口')) hands.push('田口');
+      if (t > 25 && t < 25.2) hands = hands.filter((n) => n !== '田口');
+      const now = TALK.findLast((s) => s[3] && t >= s[1] && t < s[2] + 1 && (s[0] !== ME || mic));
+      put('.caption b', now ? now[0] : 'だれも話していません'); put('.caption span', now ? now[3] : '');
+      list.find((p) => p.name === 'オルガ').weak = t > 13 && t < 21;
+      draw();
+    }
+    const put = (q, s) => { const e = typeof q === 'string' ? $(q) : q; if (e.textContent !== s) e.textContent = s; };   // 変わった時だけ書く（読み上げをくり返さない）
+    function draw(){
+      list.forEach((p) => {
+        const n = hands.indexOf(p.name) + 1, turn = p.el.querySelector('.turn');
+        turn.hidden = !n; put(turn, n ? `手をあげた ${n}` : '');
+        put(p.el.querySelector('.who span'), p.weak ? '通信が弱い' : p.name === ME && !mic ? 'マイク切' : '');
+        p.el.classList.toggle('poor', !!p.weak);
+      });
+      const up = hands.indexOf(ME) + 1;
+      $('.mic').classList.toggle('set', !mic); put('.mic span', mic ? 'マイクを切る' : 'マイクを入れる'); $('.mic').classList.toggle('look', warn > 0);
+      $('.hand').classList.toggle('set', up > 0); put('.hand span', up ? '手をおろす' : '手をあげる');
+      $('.tell').classList.toggle('warn', warn > 0);
+      put('.tell', warn > 0 ? 'マイクが切れています。いまの声は、みんなに届いていません。' : up ? `手をあげました。あなたは${up}番目です。` : '');
+    }
+    $('.mic').addEventListener('click', () => { mic = !mic; warn = 0; draw(); });
+    $('.hand').addEventListener('click', () => { hands = hands.includes(ME) ? hands.filter((n) => n !== ME) : [...hands, ME]; draw(); });
+    const timer = setInterval(tick, 100); draw();
+    return () => clearInterval(timer);
+  },
+  states:[
+    { t:'話している', note:'言葉の切れ目で声が小さくなっても、枠は消えません。', do:async (u) => { u.root.dataset.t = 1; await u.wait(500); } },
+    { t:'2人が重なった', note:'返事が重なる時は、2人とも枠が付きます。先に話した人は0.9秒後に消えます。', do:async (u) => { u.root.dataset.t = 12.7; await u.wait(700); } },
+    { t:'マイクを切ったまま話した', note:'声を拾った時だけ、「マイクを入れる」ボタンの横で知らせます。', do:async (u) => { u.click('.mic'); u.root.dataset.t = 18.2; await u.wait(900); } },
+    { t:'手をあげた', note:'先にあげた田口さんが1番、自分が2番。話し始めると、自動でおります。', do:async (u) => { u.root.dataset.t = 6.9; await u.wait(600); u.click('.hand'); await u.wait(200); } },
+    { t:'通信が弱い人がいる', note:'オルガさんの枠に出します。色のほかに、文でも伝えます。', do:async (u) => { u.root.dataset.t = 14.6; await u.wait(700); } },
+    { t:'だれも話していない', note:'枠も字幕も消えます。字幕の場所は残すので、下のボタンは動きません。', do:async (u) => { u.root.dataset.t = 28.2; await u.wait(300); } },
+  ],
+  from:[['motion-signals/ui', '鳴りすぎない知らせの、幅決め', '点ける線と消す線を分けて、点いたり消えたりを防ぐ']],
+  recipe:[['点ける', '声の大きさが0.5をこえて、0.2秒続いた時（せきでは点かない）'], ['消す', '0.3より小さい時が、0.9秒続いた時'], ['枠の動き', '点く時0.12秒、消える時0.45秒。太さ4px'], ['声の棒', '3本。0.1秒ごとに高さを変える'], ['マイク切の知らせ', '話している間と、話し終えて3秒'], ['色', '枠と知らせ #f07a1a／参加者の地 #34432d／字とボタン #1f2a1c']],
+  reduce:'枠はすぐ点いて、すぐ消えます。声の棒は動かさず、出ているか、いないかだけで伝えます。',
+  prompt:`オンライン会議の参加者の一覧を作ってください。HTML・CSS・JavaScriptだけで作ります。
+【場面】語学教室の授業。3列×2段（スマホは2列×3段）の角丸10pxの枠に、濃い緑の地で名前と頭の1文字。下に字幕、マイクと手をあげるボタン。
+【話している人】声の大きさ（0〜1）を0.1秒ごとに調べ、0.5をこえる時が0.2秒続いたら枠（#f07a1a、4px）を点け、0.3より小さい時が0.9秒続いたら消す。点く時は0.12秒、消える時は0.45秒。名前の左に、声の大きさで伸びる3本の棒も出す。
+【マイク】切ったまま話したら、ボタンを同じ色で囲み、横に「マイクが切れています。いまの声は、みんなに届いていません。」と出す。話し終えて3秒で消す。
+【手をあげる】あげた順に「手をあげた 1」「手をあげた 2」と付ける。自分の番号も文で出し、話し始めたら自動でおろす。
+【状態】話している／2人が重なった／マイク切で話した／手をあげた／通信が弱い／だれも話していない。
+【使いやすさ】ボタンの字は「マイクを切る」「マイクを入れる」と、押すと起きることを書く。知らせだけを role="status" にする。
+【動きを減らす設定】枠はすぐ切りかえ、声の棒は動かさない。`,
+});
+
+IT.volume = US.item({
+  cls:'uw-vol', name:'音量の調節と消音', en:'Volume and mute', tags:['音量', 'スライダー', '消音', '再生'],
+  desc:'町のラジオ局の、聴くための画面です。消音を押すと、<b>つまみは前の値に残ったまま、棒の色だけが右から順に抜けます。</b>「8だったのを、いま消している」が見えるので、解いた時に急に鳴って驚きません。消音中につまみを動かすと、その音量で鳴り始めます。0まで下げてから解いた時も、下げる前の音量へ戻ります。見本は音を鳴らしません。',
+  html:`
+    <section class="page">
+      <div class="show">
+        <p class="on">ラジオ汐見<span></span></p>
+        <h3>夕方の便り</h3>
+        <p class="who">16:00〜18:00　話し手 瀬戸なぎさ</p>
+        <p class="song">いまの曲　葉山ノート「坂と自転車」</p>
+        <div class="listen">
+          <button type="button" class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tri" d="M7 4l13 8-13 8z"/><path class="sq" d="M5 5h14v14H5z"/></svg><span></span></button>
+          <p class="msg" role="status"></p>
+        </div>
+      </div>
+      <div class="vol">
+        <div class="cap"><label for="uw-vol-range">音量</label><output for="uw-vol-range"></output></div>
+        <div class="slide">
+          <div class="bars" aria-hidden="true"></div>
+          <input type="range" id="uw-vol-range" min="0" max="20" step="1" value="8">
+        </div>
+        <button type="button" class="mute" aria-pressed="false"><svg viewBox="0 0 28 24" aria-hidden="true"><path class="box" d="M3 9h4l6-5v16l-6-5H3z"/><path class="w1" d="M17 9q2 3 0 6"/><path class="w2" d="M20 6q4 6 0 12"/><path class="x" d="M17 9l7 6M24 9l-7 6"/></svg><span>消音</span></button>
+        <p class="tell"></p>
+      </div>
+    </section>`,
+  css:`
+    .uw-vol{
+      --sky:#cfe4ec;         /* 地 */
+      --ink:#0d2a3e;         /* 字と、鳴っている棒 */
+      --go:#c2331f;          /* 聴くボタンだけに使う */
+      --off:#a9c6d1;         /* 鳴っていない棒 */
+      --step:12ms;           /* 棒1本ごとのずれ。20本で0.24秒 */
+      --focus:#c2331f;
+      color:var(--ink); background:var(--sky);
+    }
+    .uw-vol .page{ display:grid; grid-template-columns:minmax(0, 1fr) 360px; }
+    .uw-vol :is(h3, p){ margin:0; }
+    .uw-vol .show{ padding:32px 40px 36px; }
+    .uw-vol .on{ display:flex; align-items:center; gap:16px; font-size:15px; font-weight:700; }
+    .uw-vol .on span{ font-weight:400; }
+    .uw-vol h3{ margin-top:32px; font-size:40px; font-weight:800; line-height:1.25; letter-spacing:.02em; }
+    .uw-vol .who{ margin-top:8px; font-size:16px; font-variant-numeric:tabular-nums; }
+    .uw-vol .song{ font-size:16px; }
+    .uw-vol .listen{ display:flex; align-items:center; gap:20px; min-height:84px; margin-top:28px; }
+    .uw-vol .play{ display:flex; align-items:center; justify-content:center; gap:12px; flex:none; width:148px; height:60px; border:0; border-radius:8px; background:var(--go); color:#fff; font-size:18px; font-weight:700; cursor:pointer; }
+    .uw-vol .play:hover{ background:#a02715; }
+    .uw-vol .play svg{ width:22px; height:22px; fill:currentColor; }
+    .uw-vol .play .sq, .uw-vol .playing .play .tri, .uw-vol .joining .play .tri{ display:none; }
+    .uw-vol :is(.playing, .joining) .play .sq{ display:block; }
+    .uw-vol .msg{ font-size:15px; line-height:1.6; }
+    .uw-vol .vol{ display:flex; flex-direction:column; padding:32px 32px 28px; background:#fff; }
+    .uw-vol .cap{ display:flex; align-items:baseline; justify-content:space-between; }
+    .uw-vol .cap label{ font-size:16px; font-weight:700; }
+    .uw-vol output{ font-size:40px; font-weight:800; line-height:1.1; font-variant-numeric:tabular-nums; }
+    .uw-vol .slide{ position:relative; margin:20px 0 16px; }
+    /* 棒は20本。右へ行くほど高い。鳴っている棒だけ、下から色が入る */
+    .uw-vol .bars{ display:flex; align-items:flex-end; gap:4px; height:72px; margin:0 12px; }
+    .uw-vol .bars i{ position:relative; flex:1; height:calc(12% + var(--i) * 4.4%); background:var(--off); overflow:hidden; }
+    .uw-vol .bars i::after{ content:""; position:absolute; inset:0; background:var(--ink); transform:scaleY(0); transform-origin:bottom; transition:transform .12s ease-out; }
+    .uw-vol .bars i.on::after{ transform:none; }
+    /* 消音を押した時だけ、1本ずつずらす：消す時は右から、戻す時は左から */
+    .uw-vol .wave .bars i::after{ transition-delay:calc(var(--i) * var(--step)); }
+    .uw-vol .wave.off .bars i::after{ transition-delay:calc((20 - var(--i)) * var(--step)); }
+    .uw-vol input{ display:block; width:100%; height:44px; margin:0; appearance:none; -webkit-appearance:none; background:linear-gradient(var(--ink), var(--ink)) center / calc(100% - 24px) 2px no-repeat; cursor:pointer; outline:none; }
+    .uw-vol input::-webkit-slider-thumb{ -webkit-appearance:none; width:24px; height:24px; border:4px solid var(--ink); border-radius:50%; background:var(--ink); }
+    .uw-vol input::-moz-range-thumb{ box-sizing:border-box; width:24px; height:24px; border:4px solid var(--ink); border-radius:50%; background:var(--ink); }
+    .uw-vol .off input::-webkit-slider-thumb{ background:#fff; }
+    .uw-vol .off input::-moz-range-thumb{ background:#fff; }
+    .uw-vol .slide:has(input:focus-visible){ outline:3px solid var(--focus); outline-offset:4px; }
+    .uw-vol .mute{ display:flex; align-items:center; justify-content:center; gap:12px; min-height:52px; border:2px solid var(--ink); border-radius:8px; background:#fff; font-size:16px; font-weight:700; cursor:pointer; }
+    .uw-vol .mute svg{ width:28px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .uw-vol .mute .box{ fill:currentColor; }
+    .uw-vol .mute .x, .uw-vol .off .mute :is(.w1, .w2), .uw-vol .low .mute .w2{ display:none; }
+    .uw-vol .off .mute .x{ display:block; }
+    .uw-vol .off .mute{ background:var(--ink); color:#fff; }
+    .uw-vol button:focus-visible{ outline:3px solid var(--focus); outline-offset:3px; }
+    .uw-vol .play:focus-visible{ outline-color:var(--ink); }
+    .uw-vol .tell{ min-height:48px; margin-top:12px; font-size:14px; line-height:1.7; }
+    @container (max-width:720px){
+      .uw-vol .page{ grid-template-columns:minmax(0, 1fr); }
+      .uw-vol .show{ padding:20px 16px 16px; }
+      .uw-vol h3{ margin-top:16px; font-size:32px; }
+      .uw-vol .listen{ flex-wrap:wrap; gap:8px 20px; margin-top:12px; }
+      .uw-vol .fail .listen{ margin-top:20px; min-height:0; }
+      .uw-vol .fail .msg{ flex-basis:100%; }
+      .uw-vol .vol{ padding:20px 16px 16px; }
+    }
+    @media (prefers-reduced-motion:reduce){ .uw-vol .bars i::after{ transition:none; } }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), page = $('.page'), vol = $('.vol'), range = $('input'), mute = $('.mute'), play = $('.play');
+    // 放送につなぐ所。本物では audio.play() を待つ（見本は1秒待つだけ。data-net="off" の時は失敗させる）
+    const join = () => new Promise((ok, no) => setTimeout(() => root.dataset.net === 'off' ? no() : ok(), 1000));
+    const MAX = 20;
+    for (let i = 1; i <= MAX; i++) $('.bars').insertAdjacentHTML('beforeend', `<i style="--i:${i}"></i>`);
+    const bars = [...root.querySelectorAll('.bars i')];
+    let muted = false, before = +range.value, keep = 0, state = 'stop', alive = true, turn = 0;
+
+    function draw(){
+      const v = +range.value, off = muted || v === 0;
+      vol.classList.toggle('off', off); vol.classList.toggle('low', v <= 8);
+      bars.forEach((b, i) => b.classList.toggle('on', !off && i < v));
+      $('output').textContent = off ? '0' : v;
+      range.setAttribute('aria-valuetext', off ? (v ? `消音中。解くと${v}` : '0。音は出ていません') : `${v}／${MAX}`);
+      mute.setAttribute('aria-pressed', String(off));
+      $('.tell').textContent = off ? `解くと、${v || before}に戻ります。放送は続いています。` : v >= 17 ? '大きな音です。ヘッドホンの時は、下げてから聴いてください。' : '';
+      // 本物では、ここで audio.volume = off ? 0 : (v / MAX) ** 2。2乗すると、小さい音の側を細かく調節できる
+    }
+    function toggle(){
+      const off = muted || +range.value === 0;
+      if (off && +range.value === 0) range.value = before;
+      muted = !off; vol.classList.add('wave'); draw();
+    }
+    range.addEventListener('input', () => {
+      muted = false; vol.classList.remove('wave'); draw();
+      clearTimeout(keep); keep = setTimeout(() => { if (+range.value) before = +range.value; }, 1000);   // 下げていく途中の値は覚えない
+    });
+    mute.addEventListener('click', toggle);
+    root.addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'm' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) toggle(); });
+
+    function show(s){
+      state = s; page.classList.toggle('playing', s === 'play'); page.classList.toggle('joining', s === 'join'); page.classList.toggle('fail', s === 'fail');
+      play.querySelector('span').textContent = { stop:'聴く', join:'止める', play:'止める', fail:'つなぎ直す' }[s];
+      $('.on span').textContent = s === 'play' ? '放送中・17:20' : '17:20';
+      $('.msg').textContent = { stop:'', join:'つないでいます', play:'', fail:'放送につながりません。電波の強い所で、もう一度つないでください。' }[s];
+    }
+    play.addEventListener('click', async () => {
+      const me = ++turn;
+      if (state === 'join' || state === 'play') return show('stop');
+      show('join');
+      let ok = true; try{ await join(); }catch(e){ ok = false; }
+      if (alive && me === turn) show(ok ? 'play' : 'fail');
+    });
+    show('stop'); draw();
+    return () => { alive = false; clearTimeout(keep); };
+  },
+  states:[
+    { t:'聴いている', note:'つまみは矢印キーで1つずつ、PageUp・PageDown で大きく動きます。M キーで消音です。', do:async (u) => { u.click('.play'); await u.wait(1050); } },
+    { t:'消音', note:'棒の色が右から抜けます。つまみは8の所に、白抜きで残ります。', do:async (u) => { u.click('.play'); await u.wait(1050); u.click('.mute'); } },
+    { t:'消音を解いた', note:'左から色が戻り、前と同じ8で止まります。', do:async (u) => { u.click('.play'); await u.wait(1050); u.click('.mute'); await u.wait(700); u.click('.mute'); } },
+    { t:'いちばん大きい', note:'17から上は、注意の文を出します。', do:async (u) => { u.click('.play'); await u.wait(1050); u.set('input', 20); } },
+    { t:'0まで下げた', note:'消音と同じ扱いです。消音を解くと、下げる前の8に戻ります。', do:async (u) => { u.click('.play'); await u.wait(1050); for (const v of [6, 4, 2, 1, 0]){ u.set('input', v); await u.wait(60); } } },
+    { t:'つないでいる', note:'押してすぐ「止める」に変わるので、待つのをやめられます。', do:async (u) => { u.click('.play'); } },
+    { t:'つながらない', note:'理由と、次にすることを出します。ボタンは「つなぎ直す」に変わります。', do:async (u) => { u.root.dataset.net = 'off'; u.click('.play'); await u.wait(1050); u.root.dataset.net = 'on'; } },
+  ],
+  from:[['motion-signals/sound', 'ホールの響き：1回の拍手が、折れて重なる', '幕を下ろすと、並んだ棒が後ろから順に消える']],
+  recipe:[['目もり', '0〜20。棒も20本で、高さは16〜100%'], ['消音の動き', '1本0.12秒。12ミリ秒ずつずらし、20本で0.36秒。消す時は右から、戻す時は左から'], ['つまみを動かした時', 'ずらさず、すぐ0.12秒で変える'], ['覚えておく音量', '0でなく、1秒より長くそのままだった、最後の音量'], ['実際の音の大きさ', '（目もり÷20）の2乗を audio.volume に渡す'], ['色', '地 #cfe4ec／字と棒 #0d2a3e／聴くボタン #c2331f']],
+  reduce:'棒はずらさず、まとめて切りかえます。つまみが残ること、数と文は同じです。',
+  prompt:`音量の調節と消音の部品を作ってください。HTML・CSS・JavaScriptだけで作ります。
+【場面】町のラジオ局の聴く画面。水色の地（#cfe4ec）に番組名を大きく出し、右の白い所に音量を置く。赤（#c2331f）は「聴く」ボタンだけに使う。
+【音量】0〜20の本物の input type="range"。上に高さの違う棒を20本並べ、いまの値までを紺で塗る。数字も大きく出す。
+【消音】ボタンかMキーで切りかえる。棒の色が右から1本12ミリ秒ずつずれて抜け、つまみは前の値に白抜きで残る。「解くと、8に戻ります」と書く。解くと左から色が戻る。
+【決まり】消音中につまみを動かしたら、消音を解いてその音量にする。0まで下げた時も消音と同じ扱いにし、解いたら下げる前の音量（1秒より長くそのままだった、0でない値）へ戻す。17以上では、ヘッドホンの注意を出す。
+【状態】聴いている／消音／最大／0／つないでいる／つながらない（「つなぎ直す」）。
+【使いやすさ】aria-valuetext に「消音中。解くと8」を入れる。消音のボタンは aria-pressed を付ける。
+【動きを減らす設定】棒をずらさず、まとめて切りかえる。`,
+});
+
+IT.pass = US.item({
+  cls:'uw-pass', name:'新しいパスワードの強さの目もり', en:'Password strength meter', tags:['パスワード', 'フォーム', '目もり', '見せる・かくす'],
+  desc:'図書館の利用者が、パスワードを決め直す画面です。強さは文字数で測り、<b>「あと何文字で変えられるか」を、目もりの上の針と文で同時に出します。</b>「aaaa」や「1234」のような並びは1文字と数えるので、文字を足したのに針が動かず、弱いわけに気づけます。針は少し行き過ぎてから止まるので、1文字ごとに変わったことが目に入ります。記号や大文字を混ぜる決まりは付けません。',
+  html:`
+    <section class="page">
+      <p class="place">月岡市立図書館　利用者のページ</p>
+      <form class="form" novalidate>
+        <h3>新しいパスワードを決める</h3>
+        <label class="lab" for="uw-pass-id">利用者番号</label>
+        <input class="who" id="uw-pass-id" name="username" autocomplete="username" value="2041-7736" readonly>
+        <label class="lab" for="uw-pass-new">新しいパスワード</label>
+        <div class="row">
+          <input class="new" id="uw-pass-new" type="password" name="new-password" autocomplete="new-password" aria-describedby="uw-pass-say" autocapitalize="off" spellcheck="false">
+          <button type="button" class="eye" aria-pressed="false">見せる</button>
+        </div>
+        <div class="scale" aria-hidden="true">
+          <i class="bar"></i><i class="needle"></i>
+          <span class="z0">弱い<b>0〜14文字</b></span><span class="z1">ふつう<b>15〜19</b></span><span class="z2">強い<b>20〜</b></span>
+        </div>
+        <p class="say" id="uw-pass-say"></p>
+        <p class="why" hidden></p>
+        <button type="submit" class="go">このパスワードに変える</button>
+        <p class="fail" role="alert"></p>
+        <p class="sr" role="status"></p>
+      </form>
+      <div class="done" hidden>
+        <h3 tabindex="-1">パスワードを変えました</h3>
+        <p>ほかの端末では、次に開いた時にもう一度ログインします。予約した本や借りている本は、そのまま残っています。</p>
+        <button type="button">別のパスワードに変え直す</button>
+      </div>
+      <aside class="tips">
+        <h4>覚えやすくて強い作り方</h4>
+        <p>関係のない言葉を3つか4つ、続けて書きます。場所・食べ物・色・動きから1つずつ選ぶと、作りやすくなります。</p>
+        <p>ほかのサイトで使っている物は、ここでは使わないでください。</p>
+      </aside>
+    </section>`,
+  css:`
+    .uw-pass{
+      --main:#17509c;        /* ボタンと、足りている時の色 */
+      --ink:#111; --sub:#4d4d4d; --rule:#b9bec6; --pale:#eef2f8; --bad:#b3190f; --focus:#c25b00;
+      /* 5%だけ行き過ぎて、2回ゆれて止まる針 */
+      --settle:.5s linear(0, .24 7%, .72 17%, 1 26%, 1.05 34%, 1.035 42%, .99 56%, .988 64%, 1.002 80%, 1);
+      color:var(--ink); background:#fff; font-size:17px;
+    }
+    .uw-pass .page{ display:grid; grid-template-columns:minmax(0, 1fr) 264px; column-gap:56px; padding:0 40px 36px; }
+    .uw-pass :is(h3, h4, p){ margin:0; }
+    .uw-pass .place{ grid-column:1 / -1; margin:0 -40px; padding:12px 40px; border-bottom:4px solid var(--main); font-size:15px; font-weight:700; }
+    .uw-pass .done{ min-height:280px; }
+    .uw-pass .done:not([hidden]) + .tips{ display:none; }
+    .uw-pass .tips{ align-self:start; margin-top:32px; padding:20px; background:var(--pale); font-size:15px; line-height:1.75; }
+    .uw-pass .tips h4{ font-size:16px; }
+    .uw-pass .tips p{ margin-top:8px; }
+    .uw-pass h3{ padding:24px 0 8px; font-size:28px; line-height:1.4; }
+    .uw-pass .done h3:focus-visible{ outline:none !important; }   /* 読み上げのために焦点を移すだけなので、枠は出さない */
+    .uw-pass .lab{ display:block; margin-top:8px; font-weight:700; line-height:1.6; }
+    .uw-pass .who{ width:100%; height:44px; padding:0; border:0; background:none; color:var(--sub); font-size:17px; font-variant-numeric:tabular-nums; }
+    .uw-pass .row{ display:flex; margin-top:4px; }
+    .uw-pass .new{ flex:1; min-width:0; height:52px; padding:0 12px; border:2px solid var(--ink); border-radius:0; background:#fff; font-size:19px; }
+    .uw-pass .eye{ width:96px; border:2px solid var(--ink); border-left:0; background:var(--pale); font-size:16px; font-weight:700; cursor:pointer; }
+    .uw-pass .new[aria-invalid=true]{ border-color:var(--bad); box-shadow:inset 0 0 0 1px var(--bad); }
+    /* 目もり：左はしが0文字、右はしが24文字。15と20に線を引く */
+    .uw-pass .scale{ container-type:inline-size; position:relative; height:64px; margin-top:20px; }
+    .uw-pass .scale::before{ content:""; position:absolute; inset:8px 0 auto; height:10px; background:linear-gradient(90deg, #fff 0 2px, transparent 0) 0 / calc(100% / 24) 100% #d5dae2; }
+    .uw-pass .bar{ position:absolute; inset:8px 0 auto; height:10px; background:var(--sub); transform:scaleX(var(--at, 0)); transform-origin:left; transition:transform var(--settle), background .15s; }
+    .uw-pass .needle{ position:absolute; left:-2px; top:0; width:4px; height:26px; background:var(--ink); transform:translateX(calc(var(--at, 0) * 100cqw)); transition:transform var(--settle); }
+    .uw-pass .enough .bar{ background:var(--main); }
+    .uw-pass .scale span{ position:absolute; top:26px; padding-left:8px; border-left:2px solid var(--rule); font-size:15px; line-height:1.4; color:var(--sub); }
+    .uw-pass .scale b{ display:block; font-size:12px; font-weight:400; }
+    .uw-pass .z0{ left:0; } .uw-pass .z1{ left:62.5%; } .uw-pass .z2{ left:83.33%; }
+    .uw-pass .scale .on{ border-color:var(--ink); color:var(--ink); font-weight:700; }
+    .uw-pass .say{ min-height:29px; margin-top:12px; line-height:1.7; }
+    .uw-pass .ng .say{ color:var(--bad); font-weight:700; }
+    .uw-pass .why{ font-size:15px; color:var(--sub); }
+    .uw-pass .go, .uw-pass .done button{ min-height:52px; margin-top:20px; padding:0 28px; border:2px solid var(--main); border-radius:0; background:var(--main); color:#fff; font-size:17px; font-weight:700; cursor:pointer; }
+    .uw-pass .go:hover{ background:#0f3b77; }
+    .uw-pass .go[aria-disabled=true]{ border-color:#666; background:#666; cursor:default; }
+    .uw-pass .done button{ background:#fff; color:var(--main); }
+    .uw-pass .fail{ margin-top:12px; color:var(--bad); font-weight:700; }
+    .uw-pass .fail:empty{ display:none; }
+    .uw-pass :is(button, input):focus-visible{ position:relative; outline:4px solid var(--focus); outline-offset:1px; }
+    .uw-pass .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+    .uw-pass [hidden]{ display:none; }
+    @container (max-width:680px){
+      .uw-pass .page{ grid-template-columns:minmax(0, 1fr); padding:0 16px 24px; }
+      .uw-pass .place{ margin:0 -16px; padding:12px 16px; }
+      .uw-pass h3{ font-size:23px; }
+      .uw-pass .eye{ width:76px; }
+      .uw-pass .scale span{ padding-left:5px; font-size:14px; }
+      .uw-pass .go{ width:100%; padding:0 12px; }
+      .uw-pass .done{ min-height:0; }
+    }
+    @media (prefers-reduced-motion:reduce){ .uw-pass{ --settle:0s linear; } }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), form = $('.form'), box = $('.new'), eye = $('.eye'), go = $('.go'), fail = $('.fail');
+    // 変える所。ここを、自分のサーバーへ送る fetch に替える（見本は1.2秒待つだけ。data-net="off" の時は失敗させる）
+    const send = () => new Promise((ok, no) => setTimeout(() => root.dataset.net === 'off' ? no() : ok(), 1200));
+    const NEED = 15, STRONG = 20, MAX = 24;
+    const COMMON = /password|passw0rd|qwerty|asdfgh|zxcvbn|letmein|welcome|library|tosyokan|toshokan/gi;   // よく使われる言葉。本物では、もっと長い一覧で調べる
+    let busy = false, quiet = 0, alive = true;
+
+    // 何文字ぶんの強さか。よくある言葉と、3文字以上の並び（aaa・123・cba）は1文字と数える
+    function measure(s){
+      const c = [...s.replace(COMMON, '\u0000')].map((x) => x.codePointAt(0)), why = [];
+      if (c.includes(0)) why.push('よくある言葉');
+      let n = 0;
+      for (let i = 0; i < c.length; n++){
+        const step = c[i + 1] - c[i]; let j = i + 1;
+        if (Math.abs(step) <= 1) while (c[j + 1] - c[j] === step) j++; else j = i;
+        if (j - i >= 2){ why.push(step ? '続いた並び（1234 など）' : '同じ文字のくり返し'); i = j + 1; } else i++;
+      }
+      return { n, why:[...new Set(why)] };
+    }
+    function draw(){
+      const { n, why } = measure(box.value), k = n >= STRONG ? 2 : n >= NEED ? 1 : 0;
+      form.style.setProperty('--at', Math.min(n, MAX) / MAX);
+      form.classList.toggle('enough', k > 0);
+      ['.z0', '.z1', '.z2'].forEach((q, i) => $(q).classList.toggle('on', !!n && i === k));
+      const say = !n ? `${NEED}文字以上にしてください。記号や大文字は、入れなくてもかまいません。`
+        : k === 0 ? `あと${NEED - n}文字で、変えられるようになります。`
+        : k === 1 ? `変えられます。あと${STRONG - n}文字で「強い」になります。` : '変えられます。じゅうぶんに強いパスワードです。';
+      $('.say').textContent = say;
+      $('.why').textContent = why.length ? why.join('と') + 'は、まとめて1文字と数えています。' : ''; $('.why').hidden = !why.length;
+      clearTimeout(quiet); quiet = setTimeout(() => { $('.sr').textContent = n ? say + $('.why').textContent : ''; }, 800);   // 読み上げは、手が止まってから
+      return k > 0;
+    }
+    function hide(on){ box.type = on ? 'password' : 'text'; eye.textContent = on ? '見せる' : 'かくす'; eye.setAttribute('aria-pressed', String(!on)); }
+    box.addEventListener('input', () => { fail.textContent = ''; form.classList.remove('ng'); box.removeAttribute('aria-invalid'); draw(); });
+    eye.addEventListener('click', () => { const [a, b] = [box.selectionStart, box.selectionEnd]; hide(box.type === 'text'); box.focus({ preventScroll:true }); box.setSelectionRange(a, b); });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault(); if (busy) return;
+      if (!draw()){
+        const n = NEED - measure(box.value).n;
+        $('.say').textContent = $('.sr').textContent = box.value ? `まだ変えられません。あと${n}文字足りないので、関係のない言葉を足してください。` : '新しいパスワードを入れてください。';
+        clearTimeout(quiet); form.classList.add('ng');
+        box.setAttribute('aria-invalid', 'true'); return box.focus({ preventScroll:true });
+      }
+      busy = true; fail.textContent = ''; hide(true); box.readOnly = true; go.setAttribute('aria-disabled', 'true'); go.textContent = '変えています';
+      let ok = true; try{ await send(); }catch(x){ ok = false; }
+      if (!alive) return;
+      busy = false; box.readOnly = false; go.removeAttribute('aria-disabled'); go.textContent = 'このパスワードに変える';
+      if (!ok) return void (fail.textContent = '変えられませんでした。いまのパスワードは、前のままです。通信を確かめて、もう一度押してください。');
+      box.value = ''; draw(); form.hidden = true; $('.done').hidden = false; $('.done h3').focus({ preventScroll:true });
+    });
+    $('.done button').addEventListener('click', () => { $('.done').hidden = true; form.hidden = false; box.focus({ preventScroll:true }); });
+    draw();
+    return () => { alive = false; clearTimeout(quiet); };
+  },
+  states:[
+    { t:'書く前', note:'欄に文字を入れてみてください。貼り付けや、パスワードの管理アプリからの入力もできます。' },
+    { t:'足りない', note:'針が15の線より手前。あと何文字かを文でも出します。', do:async (u) => { await u.type('.new', 'yuyake-de', 45); } },
+    { t:'並びが多い', note:'13文字入れても、5文字ぶんにしかなりません。1文字と数えたわけを出します。', do:async (u) => { u.click('.eye'); await u.type('.new', 'kaze123456789', 45); } },
+    { t:'ふつう', note:'線をこえると、棒が青に変わり、変えられるようになります。', do:async (u) => { u.click('.eye'); await u.type('.new', 'yuyake-densha-ko', 45); } },
+    { t:'短いまま押した', note:'欄を赤い枠にし、足りない文字数を出して、欄へ戻します。', do:async (u) => { await u.type('.new', 'yuyake-de', 30); u.click('.go'); } },
+    { t:'送れなかった', note:'通信の失敗。入れた文字は残るので、もう一度押すだけです。', do:async (u) => { u.root.dataset.net = 'off'; u.set('.new', 'yuyake-densha-koneko-7'); u.click('.go'); await u.wait(1300); u.root.dataset.net = 'on'; } },
+    { t:'変えた', note:'次に何が起きるかを書きます。', do:async (u) => { u.set('.new', 'yuyake-densha-koneko-7'); u.click('.go'); await u.wait(1300); } },
+  ],
+  from:[['motion-signals/meter', '気圧計：たたくと針が飛んで追いつく', '針が少し行き過ぎ、ゆれながら本当の値で止まる']],
+  recipe:[['目もり', '0〜24文字。15文字から変えられ、20文字から「強い」'], ['針の動き', '0.5秒。5%行き過ぎて、2回ゆれて止まる（CSS の linear()）'], ['数え方（この見本の決まり）', '3文字以上の並び・くり返しと、よくある言葉は1文字'], ['読み上げ', '手が止まって0.8秒後に、1回だけ'], ['文字の欄', '高さ52px、線2px、字19px'], ['色', '青 #17509c／足りない間の棒 #4d4d4d／まちがい #b3190f']],
+  reduce:'針と棒は、ゆれずにその場所へすぐ移ります。文と数え方は同じです。',
+  prompt:`新しいパスワードを決める画面に、強さの目もりを付けてください。HTML・CSS・JavaScriptだけで作ります。
+【場面】市立図書館の利用者のページ。白地に黒い字、欄は2pxの黒い線で角は丸めない。青（#17509c）はボタンと、足りた時の棒だけに使う。
+【目もり】横の棒を24文字分とし、15文字（ふつう・ここから変えられる）と20文字（強い）に線と名前を置く。いまの長さに棒と針を合わせる。
+【動き】1文字入れるたびに、針が0.5秒で動き、5%だけ行き過ぎてから止まる。
+【数え方】文字数で測る。同じ文字や1234のような3文字以上の並び、よくある言葉は1文字と数え、その理由を下に出す。大文字や記号を混ぜる決まりは付けない。
+【文】「あと6文字で、変えられるようになります」のように、次にすることを書く。
+【状態】書く前／足りない／ふつう／強い／短いまま押した（欄へ戻す）／変えている／送れなかった（文字を残す）／変えた。
+【使いやすさ】見せる・かくすのボタンを付け、貼り付けを止めない。autocomplete="new-password" を付ける。読み上げは手が止まってから1回だけ。
+【動きを減らす設定】針はすぐその場所へ移す。`,
+});
+
+IT.code = US.item({
+  cls:'uw-code', name:'確認コードの6けたと残り時間', en:'One-time code input', tags:['確認コード', 'ログイン', '残り時間', '貼り付け'],
+  desc:'信用金庫で、新しいスマホを登録する画面です。見た目は6つのますですが、中は1つの入力欄なので、<b>貼り付け・全部消す・スマホの自動入力がそのまま使えます。</b>残り時間は、10秒ごとに1本ずつ消える30本の印と、分と秒で出します。番号がちがう時は、ますが横に3回だけ小さくゆれて静まり、打ち直すと新しい番号に入れかわります。見本の正しい番号は <b>482913</b> です。',
+  html:`
+    <section class="page">
+      <p class="bank">つきはし信用金庫</p>
+      <div class="sheet">
+        <form class="form" novalidate>
+          <h3>メールの番号を入れてください</h3>
+          <p class="to"><b>h.mori@example.com</b> に、6けたの番号を送りました。</p>
+          <label class="sr" for="uw-code-in">6けたの番号</label>
+          <div class="box">
+            <div class="cells" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <input id="uw-code-in" type="text" inputmode="numeric" autocomplete="one-time-code" aria-describedby="uw-code-say">
+          </div>
+          <div class="ticks" aria-hidden="true"></div>
+          <div class="time"><p role="timer" aria-live="off">残り <b></b></p><button type="button" class="clear">全部消す</button></div>
+          <p class="say" id="uw-code-say" role="status"></p>
+          <p class="again"><span>届かない時は、迷惑メールの中も見てください。</span><button type="button"></button></p>
+        </form>
+        <div class="done" hidden>
+          <h3 tabindex="-1">このスマホを登録しました</h3>
+          <dl><dt>端末</dt><dd>森さんのスマホ</dd><dt>登録した日</dt><dd>2027年4月6日（火）</dd><dt>控え</dt><dd>h.mori@example.com に送りました</dd></dl>
+          <p>次からは、番号を入れずにログインできます。登録をやめたい時は「設定」の「登録した端末」から消せます。</p>
+        </div>
+      </div>
+    </section>`,
+  css:`
+    .uw-code{
+      --main:#7b1f31;        /* 名前の帯・残り時間・いま入れるます */
+      --ink:#222426; --sub:#5a5f63; --line:#b9bec2; --desk:#e8ebec; --bad:#b3190f; --focus:#1c5fae;
+      color:var(--ink); background:var(--desk);
+    }
+    .uw-code :is(h3, p){ margin:0; }
+    .uw-code .bank{ padding:12px 24px; background:var(--main); color:#fff; font-size:15px; font-weight:700; letter-spacing:.04em; }
+    .uw-code .sheet{ max-width:560px; min-height:456px; margin:0 auto; padding:32px 56px 28px; background:#fff; }
+    .uw-code h3{ font-size:22px; line-height:1.45; }
+    .uw-code .to{ margin-top:8px; font-size:15px; overflow-wrap:anywhere; }
+    .uw-code .box{ position:relative; margin-top:20px; }
+    .uw-code .cells{ display:grid; grid-template-columns:repeat(3, 1fr) 8px repeat(3, 1fr); gap:8px; }
+    .uw-code .cells i{ display:grid; place-items:center; height:72px; border:1px solid var(--line); border-radius:4px; background:#fff; font-size:36px; font-style:normal; font-weight:700; line-height:1; font-variant-numeric:tabular-nums; }
+    .uw-code .cells i:nth-child(4){ grid-column:5; }      /* 3けた目の後だけ、間を広げる */
+    .uw-code .box:focus-within .now{ border-color:var(--main); box-shadow:inset 0 -4px 0 var(--main); }
+    /* 本物の入力欄。ますの上に、透明にして重ねる */
+    .uw-code input{ position:absolute; inset:0; width:100%; height:100%; padding:0; border:0; background:none; color:transparent; caret-color:transparent; font-size:16px; outline:none !important; cursor:text; }   /* 枠は、外がわの .box に出す */
+    .uw-code input::selection{ background:none; }
+    .uw-code .box:has(input:focus-visible){ outline:3px solid var(--focus); outline-offset:6px; border-radius:4px; }
+    .uw-code .checking .cells i{ border-color:transparent; background:#f1f3f4; }
+    .uw-code .wrong .cells i{ border-color:var(--bad); color:var(--bad); }
+    .uw-code .wrong .cells{ animation:uw-code-shake .42s ease-out; }
+    @keyframes uw-code-shake{ 0%, 100%{ transform:none; } 14%{ transform:translateX(-8px); } 32%{ transform:translateX(6px); } 50%{ transform:translateX(-4px); } 68%{ transform:translateX(2px); } 84%{ transform:translateX(-1px); } }
+    .uw-code .over .cells i{ background:#f1f3f4; color:var(--sub); }
+    .uw-code .ticks{ display:grid; grid-template-columns:repeat(30, 1fr); gap:3px; margin-top:20px; }
+    .uw-code .ticks i{ height:12px; background:var(--line); transform:scaleY(.25); transform-origin:bottom; transition:transform .2s ease-out, background .2s; }
+    .uw-code .ticks .rest{ background:var(--main); transform:none; }
+    .uw-code .time{ display:flex; align-items:center; justify-content:space-between; min-height:44px; margin-top:4px; font-size:15px; font-variant-numeric:tabular-nums; }
+    .uw-code .time b{ margin-left:4px; font-size:20px; }
+    .uw-code button{ min-height:44px; padding:0 4px; border:0; background:none; color:var(--main); font-size:15px; font-weight:700; text-decoration:underline; text-underline-offset:4px; cursor:pointer; }
+    .uw-code button:focus-visible{ outline:3px solid var(--focus); outline-offset:0; }
+    .uw-code .say{ min-height:60px; margin-top:8px; font-size:15px; }
+    .uw-code :is(.wrong, .over) .say{ color:var(--bad); font-weight:700; }
+    .uw-code .again{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 16px; padding-top:8px; border-top:1px solid #d9dde0; font-size:14px; color:var(--sub); }
+    .uw-code .again button[aria-disabled=true]{ color:var(--sub); font-weight:400; text-decoration:none; cursor:default; }
+    .uw-code .over .again button{ flex-basis:100%; min-height:52px; margin-top:8px; border-radius:4px; background:var(--main); color:#fff; font-size:16px; text-decoration:none; }
+    .uw-code dl{ display:grid; grid-template-columns:auto 1fr; margin:20px 0 0; border-top:2px solid var(--main); font-size:15px; }
+    .uw-code :is(dt, dd){ margin:0; padding:12px 24px 12px 0; border-bottom:1px solid #d9dde0; overflow-wrap:anywhere; }
+    .uw-code dt{ color:var(--sub); } .uw-code dd{ padding-right:0; }
+    .uw-code .done p{ margin-top:16px; font-size:15px; line-height:1.8; }
+    .uw-code .done h3:focus-visible{ outline:none !important; }   /* 読み上げのために焦点を移すだけ */
+    .uw-code .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .uw-code [hidden]{ display:none; }
+    @container (max-width:560px){
+      .uw-code .bank{ padding:12px 16px; }
+      .uw-code .sheet{ padding:24px 16px 20px; }
+      .uw-code h3{ font-size:20px; }
+      .uw-code .cells{ grid-template-columns:repeat(3, 1fr) 4px repeat(3, 1fr); gap:5px; } .uw-code .cells i{ height:60px; font-size:30px; }
+      .uw-code .ticks{ gap:2px; }
+      .uw-code .form:not(.over) .again button{ margin-left:-4px; }
+    }
+    @media (prefers-reduced-motion:reduce){ .uw-code .wrong .cells{ animation:none; } .uw-code .ticks i{ transition:none; } }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), form = $('.form'), box = $('input'), say = $('.say'), again = $('.again button');
+    const cells = [...root.querySelectorAll('.cells i')];
+    // 確かめる所。本物では、入れた番号をサーバーへ送って調べる（正しい番号を画面の側に置かない）。見本は 482913
+    const check = (code) => new Promise((ok) => setTimeout(() => ok(code === '482913'), 1000));
+    const LIFE = 300, WAIT = 30, TRIES = 5;       // 番号が使える秒、送り直せるまでの秒、ためせる回数
+    for (let i = 0; i < 30; i++) $('.ticks').append(document.createElement('i'));
+    const ticks = [...root.querySelectorAll('.ticks i')];
+    let end = Date.now() + LIFE * 1000, free = Date.now() + WAIT * 1000, tries = TRIES, state = 'enter', warned = false, alive = true;
+
+    const set = (s, text) => { state = s; form.className = 'form ' + s; say.textContent = text; box.readOnly = s === 'checking' || s === 'over'; box.setAttribute('aria-invalid', String(s === 'wrong')); draw(); };
+    function draw(){
+      const v = box.value, now = Date.now(), left = state === 'over' ? 0 : Math.max(0, Math.ceil((end - now) / 1000)), wait = Math.ceil((free - now) / 1000);
+      cells.forEach((c, i) => { if (c.textContent !== (v[i] || '')) c.textContent = v[i] || ''; c.classList.toggle('now', state === 'enter' && i === Math.min(v.length, 5)); });
+      ticks.forEach((t, i) => t.classList.toggle('rest', i < Math.ceil(left / (LIFE / 30))));
+      $('.time b').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+      $('.clear').hidden = !v || state === 'checking' || state === 'over';
+      const can = state === 'over' || wait <= 0;
+      again.setAttribute('aria-disabled', String(!can)); again.textContent = state === 'over' ? '新しい番号を送る' : can ? '番号を送り直す' : `${wait}秒たつと送り直せます`;
+      return left;
+    }
+    function tick(){
+      if (root.dataset.left){ end = Date.now() + root.dataset.left * 1000; free = 0; delete root.dataset.left; }   // 見本の早送り
+      const left = draw();
+      if (state === 'over' || state === 'checking' || state === 'done') return;
+      if (!left) return set('over', '時間がたったので、この番号は使えなくなりました。');
+      if (left <= 60 && !warned){ warned = true; if (state === 'enter') say.textContent = 'あと1分で、この番号は使えなくなります。'; }
+    }
+    // ちがった後に打ち始めたら、前の番号を消して新しく入れる（1字ずつ消して直すこともできる）
+    box.addEventListener('beforeinput', (e) => { if (state === 'wrong' && !e.isComposing && e.inputType.startsWith('insert')) box.value = ''; });
+    box.addEventListener('compositionstart', () => { if (state === 'wrong') box.value = ''; });
+    const read = () => {
+      const raw = box.value.normalize('NFKC'), v = raw.replace(/\D/g, '').slice(0, 6);   // 全角の数字や「482-913」もそのまま受ける
+      box.value = v; set('enter', raw && !v ? '数字だけを入れてください。' : '');
+      if (v.length === 6) submit();
+    };
+    box.addEventListener('input', (e) => { if (!e.isComposing) read(); });             // 日本語入力の途中は待ち、決まってから読む
+    box.addEventListener('compositionend', read);
+    const tail = () => requestAnimationFrame(() => box.setSelectionRange(6, 6));       // 文字の入る所は、いつも最後
+    box.addEventListener('focus', tail); box.addEventListener('click', tail);
+    async function submit(){
+      set('checking', '確かめています');
+      const ok = await check(box.value); if (!alive) return;
+      if (ok){ state = 'done'; form.hidden = true; $('.done').hidden = false; return $('.done h3').focus({ preventScroll:true }); }
+      tries--;
+      if (tries) set('wrong', `番号がちがいます。いちばん新しいメールを見てください。あと${tries}回ためせます。`);
+      else set('over', `${TRIES}回ちがったので、この番号は使えなくなりました。`);
+      box.focus({ preventScroll:true });
+    }
+    form.addEventListener('submit', (e) => { e.preventDefault(); if (state === 'enter') say.textContent = `あと${6 - box.value.length}けた入れてください。`; });
+    $('.clear').addEventListener('click', () => { box.value = ''; set('enter', ''); box.focus({ preventScroll:true }); });
+    again.addEventListener('click', () => {
+      if (again.getAttribute('aria-disabled') === 'true' || state === 'checking') return;
+      end = Date.now() + LIFE * 1000; free = Date.now() + WAIT * 1000; tries = TRIES; warned = false; box.value = '';
+      set('enter', '新しい番号を送りました。前の番号は使えません。'); box.focus({ preventScroll:true });
+    });
+    const timer = setInterval(tick, 250); draw();
+    return () => { alive = false; clearInterval(timer); };
+  },
+  states:[
+    { t:'入力の途中', note:'見本の番号は 482913 です。貼り付けや「482-913」の形でも入ります。', do:async (u) => { u.focus('input'); await u.type('input', '482', 90); } },
+    { t:'確かめている', note:'6けたそろうと、ボタンを押さなくても確かめ始めます。', do:async (u) => { u.focus('input'); u.set('input', '482913'); } },
+    { t:'番号がちがう', note:'ますが小さくゆれて止まります。続けて打つと、新しい番号に入れかわります。', do:async (u) => { u.focus('input'); u.set('input', '482931'); await u.wait(1100); } },
+    { t:'残り1分', note:'印が6本まで減り、文でも1回だけ知らせます。', do:async (u) => { u.focus('input'); await u.type('input', '48', 60); u.root.dataset.left = 58; await u.wait(300); } },
+    { t:'時間切れ', note:'入力を止め、次にすることを大きなボタンにします。', do:async (u) => { await u.type('input', '4829', 40); u.root.dataset.left = 1; await u.wait(1500); } },
+    { t:'送り直した', note:'5分に戻ります。前の番号が使えないことも書きます。', do:async (u) => { u.root.dataset.left = 1; await u.wait(1500); u.click('.again button'); } },
+    { t:'登録できた', note:'次からどうなるかと、やめ方を書きます。', do:async (u) => { u.set('input', '482913'); await u.wait(1100); } },
+  ],
+  from:[['motion-signals/string', '振り子の列：波になり、分かれ、またそろう', '流れる時間を、同じ間かくの印に刻んで見せる'], ['motion-signals/string', 'はじいた弦：角が2つに分かれて走る', '左右のゆれが、だんだん小さくなって静まる']],
+  recipe:[['残り時間', '5分。印は30本で、1本が10秒。0.2秒で低くなる'], ['ちがう時のゆれ', '0.42秒。左右へ 8・6・4・2・1px と小さくなって止まる'], ['ためせる回数', '5回。なくなったら、新しい番号を送る'], ['送り直し', '30秒たってから。前の番号は使えなくなる'], ['ます', '6つ・高さ72px・数字36px。3けた目の後だけ、間を広げる'], ['色', 'えんじ #7b1f31／地 #e8ebec／まちがい #b3190f']],
+  reduce:'ますはゆらさず、枠と字の色、文だけで伝えます。残り時間の印は、動きを付けずに切りかえます。',
+  prompt:`メールで届く6けたの確認コードを入れる画面を作ってください。HTML・CSS・JavaScriptだけで作ります。
+【場面】信用金庫で、新しいスマホを登録する。えんじ（#7b1f31）の帯に名前、白い紙に見出しと、送った先のメール。
+【入力】見た目は6つのます（3けた目の後だけ間を広げる）。中は1つの input にし、inputmode="numeric" と autocomplete="one-time-code" を付けて、透明にしてますに重ねる。全角の数字や「482-913」も受ける。6けたで自動で確かめる。
+【残り時間】5分。10秒を1本とする30本の印と「残り 4:32」。残り1分で1回だけ文で知らせる。毎秒は読み上げない。
+【動き】ちがう時は、ますを0.42秒、左右へだんだん小さくゆらす。次に打ち始めたら前の番号を消す。
+【状態】入力中／確かめている／ちがう（あと何回か）／残り1分／時間切れ（入力を止め「新しい番号を送る」を大きく）／送り直した／登録できた。送り直しは30秒たってから。
+【使いやすさ】「全部消す」を置く。まちがいは色と文の両方で伝える。正しい番号は画面の側に置かない。
+【動きを減らす設定】ゆらさず、色と文だけにする。`,
+});
+
+IT.table = US.item({
+  cls:'uw-tab', name:'小さな折れ線つきの売り上げの表', en:'Table with sparklines', tags:['表', '折れ線', '並べかえ', '値なし'],
+  desc:'パン屋の6店の、2週間の売り上げです。どれかの線を触るか、上のつまみを動かすと、<b>全部の行に同じ日の縦線が立ち、その日の値と、前の週の同じ曜日との差がそろって出ます。</b>「土曜だけ落ちた店」のような、ほかとちがう動きを見つけるための表です。休みの日は0円にせず、線を切って「休み」と書きます。まだ届いていない日は、別の言葉で出して、取りこみ直せるようにします。',
+  html:`
+    <section class="page">
+      <div class="head">
+        <div><h3>お店ごとの売り上げ</h3><p>ベーカリー山鳩　3月1日〜14日</p></div>
+        <label class="sort">並べ方
+          <select>
+            <option value="shop">お店の番号順</option>
+            <option value="day">選んだ日が多い順</option>
+            <option value="diff">前の週より伸びた順</option>
+            <option value="sum">2週間の合計が多い順</option>
+          </select>
+        </label>
+      </div>
+      <table role="table">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" class="c1">お店</th>
+            <th role="columnheader" class="c2">
+              <input type="range" min="0" max="13" step="1" value="12" aria-label="見る日">
+              <span class="days" aria-hidden="true"><u>1日</u><u>8日</u><u>14日</u></span>
+            </th>
+            <th role="columnheader" class="c3"><span class="day"></span></th>
+            <th role="columnheader" class="c4">前の週<wbr>との差</th>
+            <th role="columnheader" class="c5">2週間の<wbr>合計</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup"></tbody>
+      </table>
+      <div class="late" hidden><p role="status"></p><button type="button">もう一度取りこむ</button></div>
+      <p class="memo">金額は円。線の高さは店ごとで、いちばん少ない日が下のはし、いちばん多い日が上のはしです。</p>
+    </section>`,
+  css:`
+    .uw-tab{
+      --mark:#b5420a;        /* 選んだ日の線と点 */
+      --ink:#2b1d13; --sub:#6b5a4d; --line:#e8dfd7; --focus:#1f5fa8;
+      color:var(--ink); background:#fff; font-variant-numeric:tabular-nums;
+    }
+    .uw-tab .page{ padding:28px 32px 24px; }
+    .uw-tab :is(h3, p){ margin:0; }
+    .uw-tab .head{ display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:12px 24px; }
+    .uw-tab h3{ font-size:22px; line-height:1.4; }
+    .uw-tab .head p{ font-size:14px; color:var(--sub); }
+    .uw-tab .sort{ display:flex; align-items:center; gap:12px; font-size:14px; }
+    .uw-tab select{ min-height:44px; padding:0 8px; border:1px solid var(--sub); border-radius:4px; background:#fff; font-size:15px; }
+    .uw-tab table{ width:100%; margin-top:12px; border-collapse:collapse; }
+    .uw-tab :is(th, td){ padding:0; border-bottom:1px solid var(--line); text-align:right; font-weight:400; white-space:nowrap; }
+    .uw-tab thead th{ border-bottom:2px solid var(--ink); font-size:13px; line-height:1.4; color:var(--sub); vertical-align:bottom; padding-bottom:8px; }
+    .uw-tab .c1{ width:104px; text-align:left; }
+    .uw-tab tbody .c1{ font-size:16px; font-weight:700; }
+    .uw-tab .c2{ width:auto; }
+    .uw-tab .c3{ width:136px; font-size:17px; }
+    .uw-tab .c4{ width:116px; }
+    .uw-tab .c5{ width:128px; color:var(--sub); }
+    .uw-tab .day{ font-size:16px; font-weight:700; color:var(--mark); }
+    .uw-tab tbody tr{ height:46px; background:#fff; }
+    /* 折れ線。縦線と点は、全部の行で同じ --d（選んだ日）を見る */
+    .uw-tab .spark{ --pad:7px; position:relative; height:46px; cursor:crosshair; touch-action:pan-y; }
+    .uw-tab .spark svg{ position:absolute; inset:var(--pad) 0; width:100%; height:calc(100% - 2 * var(--pad)); overflow:visible; fill:none; stroke:var(--ink); stroke-width:1.5; stroke-linejoin:round; stroke-linecap:round; }
+    .uw-tab .spark path{ vector-effect:non-scaling-stroke; }
+    .uw-tab .spark i{ position:absolute; top:0; bottom:-1px; left:calc(var(--d) / 13 * 100%); width:1px; background:var(--mark); transition:left .12s ease-out; }
+    .uw-tab .spark b{ position:absolute; left:calc(var(--d) / 13 * 100%); top:var(--y); width:9px; height:9px; margin:-4.5px 0 0 -4px; border-radius:50%; background:var(--mark); transition:left .12s ease-out, top .12s ease-out; }
+    .uw-tab .none{ font-size:14px; color:var(--sub); }
+    /* 日を選ぶつまみ。左右を9pxずつ広げて、つまみの中心を線の点と合わせる */
+    .uw-tab input{ display:block; width:calc(100% + 18px); height:44px; margin:0 -9px; appearance:none; -webkit-appearance:none; background:linear-gradient(var(--sub), var(--sub)) center / calc(100% - 18px) 1px no-repeat; cursor:ew-resize; }
+    .uw-tab input::-webkit-slider-thumb{ -webkit-appearance:none; width:18px; height:24px; border:0; border-radius:3px; background:var(--mark); }
+    .uw-tab input::-moz-range-thumb{ width:18px; height:24px; border:0; border-radius:3px; background:var(--mark); }
+    .uw-tab .days{ position:relative; display:block; height:18px; }
+    .uw-tab .days u{ position:absolute; left:0; text-decoration:none; }
+    .uw-tab .days u:nth-child(2){ left:calc(7 / 13 * 100%); transform:translateX(-50%); }
+    .uw-tab .days u:nth-child(3){ left:auto; right:0; }
+    .uw-tab :is(select, button, input):focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+    .uw-tab input:focus-visible{ outline-offset:-2px; }
+    .uw-tab .late{ display:flex; flex-wrap:wrap; align-items:center; min-height:60px; gap:8px 20px; margin-top:16px; padding:8px 8px 8px 16px; background:#fbeee4; font-size:15px; }
+    .uw-tab .late p{ flex:1 1 260px; }
+    .uw-tab .late button{ min-height:44px; padding:0 16px; border:1px solid var(--ink); border-radius:4px; background:#fff; font-size:15px; font-weight:700; cursor:pointer; }
+    .uw-tab .late button[aria-disabled=true]{ border-color:transparent; background:none; cursor:default; }
+    .uw-tab .memo{ margin-top:12px; font-size:13px; line-height:1.7; color:var(--sub); }
+    .uw-tab [hidden]{ display:none; }
+    @container (max-width:680px){
+      .uw-tab .page{ padding:20px 16px; }
+      .uw-tab .sort{ width:100%; } .uw-tab select{ flex:1; min-width:0; }
+      .uw-tab table, .uw-tab :is(thead, tbody){ display:block; }
+      /* 1段目に店・合計・差・金額、2段目にはばいっぱいの折れ線 */
+      .uw-tab tr{ display:grid; grid-template:"a e d c" auto "b b b b" auto / 60px 56px 48px minmax(0, 1fr); column-gap:8px; align-items:end; border-bottom:1px solid var(--line); }
+      .uw-tab thead tr{ border-bottom:2px solid var(--ink); }
+      .uw-tab tbody tr{ height:78px; align-content:center; align-items:baseline; }
+      .uw-tab tr :is(.c1, .c2, .c3, .c4, .c5){ width:auto; padding:0; border:0; }
+      .uw-tab .c1{ grid-area:a; } .uw-tab .c2{ grid-area:b; } .uw-tab .c3{ grid-area:c; font-size:16px; } .uw-tab .c4{ grid-area:d; font-size:13px; } .uw-tab .c5{ grid-area:e; font-size:12px; }
+      .uw-tab thead :is(.c4, .c5){ font-size:12px; } .uw-tab thead th{ white-space:normal; word-break:keep-all; }      /* <wbr> の所だけで折る */
+      .uw-tab tbody .c1{ font-size:15px; } .uw-tab .day{ font-size:13px; } .uw-tab .c4 .none{ font-size:12px; }
+      .uw-tab .spark{ height:44px; }
+    }
+    @media (prefers-reduced-motion:reduce){ .uw-tab .spark :is(i, b){ transition:none; } }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), body = $('tbody'), pick = $('input'), sort = $('select'), late = $('.late'), again = late.querySelector('button');
+    const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    // 売り上げ（百円）。null は休みの日。3月1日（月）から14日分
+    const SHOPS = [
+      ['本店', [2000, 2169, 1952, 2040, 2471, 2983, 2714, 2274, 2168, 2067, 2228, 2492, 3166, 2737]],
+      ['港町店', [1454, 1445, 1410, 1354, 1660, 1988, 1972, 1527, 1315, 1360, 1513, 1643, 2015, 1862]],
+      ['大学前店', [2038, 2011, 1844, 1878, 1932, 1207, null, 1902, 1918, 1928, 1937, 2030, 1292, null]],
+      ['丘の上店', [null, null, null, 1007, 1167, 1300, 1268, 1052, 1003, 981, 1011, 1268, 1405, 1388]],
+      ['北口店', [1281, 1267, 1279, 1269, 1348, 1717, 1569, 1244, 1186, 1140, 1230, 1390, 1328, 1653]],
+      ['市場店', [1183, 1190, null, 1194, 1342, 1635, 1526, 1235, 1215, null, 1167, 1370, 1691, 1560]],
+    ].map(([name, v], no) => ({ name, v, no, wait:no === 1 ? 13 : -1 }));      // 見本：港町店の14日分だけ、まだ届いていない
+    // 取りこむ所。本物では fetch に替える（見本は1秒待つだけ。data-net="off" の時は失敗させる）
+    const load = () => new Promise((ok, no) => setTimeout(() => root.dataset.net === 'off' ? no() : ok(), 1000));
+    const at = (s, i) => i === s.wait ? null : s.v[i] ?? null;
+    const yen = (n) => (n * 100).toLocaleString('ja-JP');
+    const date = (i) => `3月${i + 1}日（${'月火水木金土日'[i % 7]}）`;
+    const sum = (s) => s.v.reduce((a, v, i) => a + (at(s, i) ?? 0), 0);
+    const diff = (s, i) => i > 6 && at(s, i) && at(s, i - 7) ? Math.round((at(s, i) / at(s, i - 7) - 1) * 100) : null;
+    let day = 12, busy = false, got = false, alive = true;
+
+    for (const s of SHOPS){
+      s.tr = document.createElement('tr'); s.tr.setAttribute('role', 'row');
+      s.tr.innerHTML = `<th scope="row" role="rowheader" class="c1">${s.name}</th><td role="cell" class="c2"><div class="spark" aria-hidden="true"><svg viewBox="0 0 130 100" preserveAspectRatio="none"><path/></svg><i></i><b></b></div></td><td role="cell" class="c3"></td><td role="cell" class="c4"></td><td role="cell" class="c5"></td>`;
+      body.append(s.tr);
+    }
+    function lines(){                                  // 線を描く。値の無い日で切る
+      for (const s of SHOPS){
+        const all = s.v.map((_, i) => at(s, i)).filter((v) => v !== null), min = Math.min(...all), max = Math.max(...all);
+        s.up = (v) => (v - min) / (max - min);         // 0がいちばん少ない日、1がいちばん多い日
+        let d = '', pen = 'M';
+        s.v.forEach((_, i) => { const v = at(s, i); if (v === null) pen = 'M'; else { d += `${pen}${i * 10} ${(100 - s.up(v) * 100).toFixed(1)}`; pen = 'L'; } });
+        s.tr.querySelector('path').setAttribute('d', d);
+        s.tr.querySelector('.c5').textContent = yen(sum(s));
+      }
+    }
+    function draw(){
+      root.style.setProperty('--d', day); pick.value = day; pick.setAttribute('aria-valuetext', date(day)); $('.day').innerHTML = date(day).replace('（', '<wbr>（');
+      for (const s of SHOPS){
+        const v = at(s, day), k = diff(s, day), c3 = s.tr.querySelector('.c3'), dot = s.tr.querySelector('.spark b');
+        c3.innerHTML = v === null ? `<span class="none">${day === s.wait ? '未着' : s.no === 3 && day < 3 ? '開店前' : '休み'}</span>` : yen(v);
+        s.tr.querySelector('.c4').innerHTML = v === null ? '' : k === null ? '<span class="none">前週なし</span>' : (k > 0 ? '+' : k < 0 ? '−' : '±') + Math.abs(k) + '%';
+        dot.hidden = v === null; if (v !== null) dot.style.setProperty('--y', `calc(var(--pad) + ${(1 - s.up(v)).toFixed(3)} * (100% - 2 * var(--pad)))`);
+      }
+      const w = SHOPS.find((s) => s.wait >= 0); late.hidden = !w && !got; again.hidden = !w;
+      if (w && !busy && !late.dataset.failed) $('.late p').textContent = `${w.name}の${date(w.wait)}の分がまだ届かず、合計にも入っていません。`;
+    }
+    function order(){                                  // 並べかえ。前の場所から0.35秒で動かして、どの行がどこへ行ったかを見せる
+      const key = { shop:(s) => -s.no, day:(s) => at(s, day) ?? -1, diff:(s) => diff(s, day) ?? -999, sum }[sort.value];
+      const old = new Map(SHOPS.map((s) => [s, s.tr.getBoundingClientRect().top]));
+      [...SHOPS].sort((a, b) => key(b) - key(a) || a.no - b.no).forEach((s) => body.append(s.tr));
+      if (!calm) SHOPS.forEach((s) => { const dy = old.get(s) - s.tr.getBoundingClientRect().top; if (dy) s.tr.animate([{ transform:`translateY(${dy}px)` }, { transform:'none' }], { duration:350, easing:'cubic-bezier(.2, .7, .2, 1)' }); });
+    }
+    const choose = (i) => { i = Math.max(0, Math.min(13, i)); if (i === day) return; day = i; draw(); };
+    pick.addEventListener('input', () => choose(+pick.value));
+    pick.addEventListener('change', () => { if (sort.value === 'day' || sort.value === 'diff') order(); });   // 並べかえは、つまみを離してから
+    const point = (e) => { const c = e.target.closest('.spark'); if (!c) return; const r = c.getBoundingClientRect(); choose(Math.round((e.clientX - r.left) / r.width * 13)); };
+    body.addEventListener('pointermove', point); body.addEventListener('pointerdown', point);
+    sort.addEventListener('change', order);
+    again.addEventListener('click', async () => {
+      if (busy) return; busy = true; again.setAttribute('aria-disabled', 'true'); again.textContent = '取りこんでいます';
+      let ok = true; try{ await load(); }catch(e){ ok = false; } if (!alive) return;
+      busy = false; again.removeAttribute('aria-disabled'); again.textContent = 'もう一度取りこむ';
+      const w = SHOPS.find((s) => s.wait >= 0);
+      if (ok){ got = true; $('.late p').textContent = `${w.name}の${date(w.wait)}の分が入りました。合計も新しくなりました。`; w.wait = -1; lines(); draw(); pick.focus({ preventScroll:true }); }
+      else { late.dataset.failed = 1; $('.late p').textContent = `取りこめませんでした。${w.name}のレジの電源と、つながりを確かめてください。`; }
+    });
+    lines(); draw();
+    return () => { alive = false; };
+  },
+  states:[
+    { t:'土曜を選んだ', note:'線を触るか、上のつまみを左右の矢印キーで動かしてください。北口店だけが、前の週より下がっています。' },
+    { t:'休みの日', note:'大学前店は日曜が休み。0円とは書かず、線も切ります。', do:async (u) => { u.set('input', 6); } },
+    { t:'まだ届かない日', note:'「休み」とは別に「未着」と出し、取りこみ直せるようにします。', do:async (u) => { u.set('input', 13); } },
+    { t:'取りこめない', note:'何を確かめればよいかを書きます。', do:async (u) => { u.root.dataset.net = 'off'; u.set('input', 13); u.click('.late button'); await u.wait(1100); u.root.dataset.net = 'on'; } },
+    { t:'取りこんだ', note:'線の続きと、差と、合計がそろって入ります。', do:async (u) => { u.set('input', 13); u.click('.late button'); await u.wait(1100); } },
+    { t:'伸びた順に並べた', note:'行が前の場所から動くので、どの店が上がったかを目で追えます。', do:async (u) => { u.set('select', 'diff'); } },
+  ],
+  from:[['motion-signals/meter', '心電図：1本の矢印の影が、3本の波になる', '同じ時刻を、並んだいくつもの線の上で同時に指す'], ['motion-signals/ui', '字幕のずれを、しまで合わせる', '縦にそろえた1本の線で、ずれている行を見つける']],
+  recipe:[['縦線と点', '選んだ日へ0.12秒で移る。全部の行が、同じ1つの変数（--d）を見る'], ['並べかえ', '0.35秒、cubic-bezier(.2, .7, .2, 1)。つまみを離してから'], ['線の高さ', '店ごと。いちばん少ない日が下、いちばん多い日が上'], ['前の週との差', '7日前の同じ曜日とくらべ、1%にまるめる'], ['値が無い時', '「休み」「開店前」「未着」を分ける。線は切る'], ['行の高さ', '46px。スマホは2段の78pxにし、折れ線をはばいっぱいにする']],
+  reduce:'縦線と点は、選んだ日へすぐ移ります。並べかえも動かさず、すぐ入れかえます。',
+  prompt:`数の表に、小さな折れ線と、全部の行をそろえて指す縦線を付けてください。HTML・CSS・JavaScriptだけで作ります。
+【場面】パン屋6店の、2週間の売り上げ。列は、お店・14日の折れ線・選んだ日の金額・前の週の同じ曜日との差（%）・2週間の合計。
+【動き】折れ線の列の見出しに input type="range" を置き、線の点と横の位置を合わせる。動かすか、どれかの線を触ると、全部の行に同じ日の縦線（#b5420a、1px）と点が立ち、金額と差が変わる。移る動きは0.12秒。
+【並べかえ】番号順／選んだ日が多い順／伸びた順／合計順。行は前の場所から0.35秒で動かす。つまみを動かしている間は並べかえない。
+【値が無い日】0円にしない。線を切り、「休み」「開店前」「未着」を書き分ける。届いていない分は合計に入れず、表の下に「もう一度取りこむ」ボタンを出す。失敗したら、確かめる所を書く。
+【スマホ】1行を2段にする。上に店名・合計・差・金額、下にはばいっぱいの折れ線。数は減らさない。
+【使いやすさ】本物の table を使い、つまみの aria-valuetext は「3月13日（土）」にする。上がり下がりは＋と−で書く。
+【動きを減らす設定】縦線も並べかえも、すぐ切りかえる。`,
+});
+
+IT.alarm = US.item({
+  cls:'uw-alarm', name:'知らせる線を決めるグラフ', en:'Alert threshold chart', tags:['グラフ', 'しきい値', 'スライダー', '通知の設定'],
+  desc:'いちご農家が、ハウスの冷えを知らせる温度を決める画面です。「何度にするか」だけ聞かれても、ちょうどよい値は分かりません。<b>先週の温度のグラフに線を重ね、「この線なら、先週は何回鳴ったか」をその場で数えます。</b>線を動かすと、線より冷えた所が赤くなり、鳴っている間だけ線が太くなって、曜日の下に回数が出ます。鳴ったあと、線より1℃上がるまでは同じ1回と数えるので、線のあたりで温度がゆれても、何度も鳴り直しません。',
+  html:`
+    <section class="page">
+      <div class="head">
+        <h3>2号ハウス　冷えの知らせ</h3>
+        <p>先週の記録：2月1日（月）〜7日（日）</p>
+      </div>
+      <div class="chart">
+        <div class="plot">
+          <svg viewBox="0 0 336 300" preserveAspectRatio="none" aria-hidden="true"><path class="rule" d=""/><path class="temp" d=""/></svg>
+          <svg class="cold" viewBox="0 0 336 300" preserveAspectRatio="none" aria-hidden="true"><path class="temp" d=""/></svg>
+          <p class="was"><span></span></p>
+          <div class="line">
+            <div class="marks" aria-hidden="true"></div>
+            <div class="grip" role="slider" tabindex="0" aria-label="知らせる温度" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="15"></div>
+          </div>
+          <u style="top:0">30℃</u><u style="top:33.33%">20</u><u style="top:66.67%">10</u><u style="top:100%">0</u>
+        </div>
+        <ol class="days" aria-hidden="true"></ol>
+      </div>
+      <div class="side">
+        <p class="count">この線なら、先週は<b></b></p>
+        <p class="tell"></p>
+        <label class="num">知らせる温度<span><input type="number" min="0" max="15" step="0.5" inputmode="decimal">℃</span></label>
+        <button type="button" class="save"></button>
+        <button type="button" class="best">週3回までの線にする</button>
+        <p class="say" role="status"></p>
+      </div>
+    </section>`,
+  css:`
+    .uw-alarm{
+      --hot:#c01f35;         /* 知らせる線と、線より冷えた所 */
+      --ink:#20301f; --sub:#5a6857; --line:#dde3d8; --leaf:#4f7a4a; --focus:#1b5fb0;
+      color:var(--ink); background:#fff; font-variant-numeric:tabular-nums;
+    }
+    .uw-alarm .page{ display:grid; grid-template-columns:minmax(0, 1fr) 248px; grid-template-areas:"head head" "chart side"; gap:20px 32px; padding:28px 32px; }
+    .uw-alarm :is(h3, p, ol){ margin:0; padding:0; }
+    .uw-alarm .head{ grid-area:head; display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:0 24px; }
+    .uw-alarm h3{ font-size:20px; line-height:1.5; }
+    .uw-alarm .head p{ font-size:14px; color:var(--sub); }
+    .uw-alarm .chart{ grid-area:chart; padding:10px 84px 0 40px; }
+    .uw-alarm .plot{ --h:300px; position:relative; height:var(--h); }
+    .uw-alarm svg{ position:absolute; inset:0; width:100%; height:100%; fill:none; }
+    .uw-alarm path{ vector-effect:non-scaling-stroke; stroke-linejoin:round; }
+    .uw-alarm .rule{ stroke:var(--line); stroke-width:1; }
+    .uw-alarm .temp{ stroke:var(--leaf); stroke-width:1.5; }
+    /* 赤い折れ線は、同じ線をもう1枚重ね、知らせる線より下だけを見せた物 */
+    .uw-alarm .cold{ --top:calc((30 - var(--t)) / 30 * 100%); clip-path:inset(var(--top) 0 0 0); }
+    .uw-alarm .cold .temp{ stroke:var(--hot); stroke-width:4; }
+    .uw-alarm .line{ position:absolute; left:0; right:0; top:calc((30 - var(--t)) / 30 * 100%); height:0; border-top:2px solid var(--hot); margin-top:-1px; cursor:ns-resize; touch-action:none; }
+    .uw-alarm .line::before{ content:""; position:absolute; inset:-16px 0; }
+    .uw-alarm .glide :is(.line, .cold){ transition:top .2s ease-out, clip-path .2s ease-out; }
+    .uw-alarm .grip{ position:absolute; left:100%; top:-1px; width:80px; height:44px; margin-top:-22px; padding-left:16px; background:var(--hot); color:#fff; font-size:16px; font-weight:700; line-height:44px; clip-path:polygon(0 50%, 12px 0, 100% 0, 100% 100%, 12px 100%); user-select:none; -webkit-user-select:none; }
+    .uw-alarm .marks b{ position:absolute; top:-6px; min-width:3px; height:10px; background:var(--hot); }   /* 鳴っている間だけ、線を太くする */
+    .uw-alarm .was{ position:absolute; left:0; right:0; border-top:2px dashed var(--sub); margin-top:-1px; font-size:13px; line-height:1; color:var(--sub); white-space:nowrap; }
+    /* 「いま」の字は、赤い札と重ならない所まで、上か下へよける（--gap は2本の線のへだたり） */
+    .uw-alarm .was span{ --gap:calc((var(--t) - var(--kept)) / 30 * var(--h)); position:absolute; left:calc(100% + 6px); top:min(-7px, calc(-43px - var(--gap))); }
+    .uw-alarm .was.under span{ top:max(-7px, calc(30px - var(--gap))); }
+    .uw-alarm .plot u{ position:absolute; right:calc(100% + 8px); font-size:12px; line-height:1; text-decoration:none; transform:translateY(-50%); color:var(--sub); white-space:nowrap; }
+    .uw-alarm .days{ display:grid; grid-template-columns:repeat(7, 1fr); padding-top:8px; list-style:none; font-size:13px; line-height:1.4; text-align:center; color:var(--sub); }
+    .uw-alarm .days b{ display:block; min-height:1.4em; color:var(--hot); }
+    .uw-alarm .side{ grid-area:side; display:flex; flex-direction:column; }
+    .uw-alarm .count{ font-size:15px; }
+    .uw-alarm .count b{ display:block; font-size:48px; line-height:1.2; }
+    .uw-alarm .count b i{ margin-left:4px; font-size:22px; font-style:normal; }
+    .uw-alarm .tell{ min-height:72px; margin-top:4px; font-size:14px; line-height:1.7; }
+    .uw-alarm .num{ display:flex; align-items:center; justify-content:space-between; margin:8px 0 12px; font-size:15px; }
+    .uw-alarm input{ width:84px; height:44px; margin-right:6px; padding:0 8px; border:1px solid var(--sub); border-radius:6px; background:#fff; font-size:17px; text-align:right; }
+    .uw-alarm button{ min-height:48px; margin-bottom:8px; border:1px solid var(--ink); border-radius:6px; background:#fff; font-size:15px; font-weight:700; cursor:pointer; }
+    .uw-alarm .save{ background:var(--ink); color:#fff; }
+    .uw-alarm .save[aria-disabled=true]{ border-color:var(--line); background:#eef1ec; color:var(--sub); cursor:default; }
+    .uw-alarm .say{ min-height:72px; font-size:14px; line-height:1.7; }
+    .uw-alarm .say.bad{ color:var(--hot); font-weight:700; }
+    .uw-alarm :is(button, input):focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+    .uw-alarm .grip:focus-visible{ clip-path:none; outline:3px solid var(--focus); outline-offset:2px; }
+    .uw-alarm [hidden]{ display:none; }
+    @container (max-width:720px){
+      .uw-alarm .page{ grid-template-columns:minmax(0, 1fr); grid-template-areas:"head" "chart" "side"; gap:12px; padding:20px 16px; }
+      .uw-alarm .chart{ padding:10px 56px 0 28px; }
+      .uw-alarm .plot{ --h:240px; } .uw-alarm .plot u{ right:calc(100% + 4px); }
+      .uw-alarm .grip{ width:56px; padding-left:14px; font-size:14px; } .uw-alarm .was{ font-size:12px; }
+      .uw-alarm .cold .temp{ stroke-width:2.5; }
+      .uw-alarm .days{ font-size:12px; }
+    }
+    @media (prefers-reduced-motion:reduce){ .uw-alarm .glide :is(.line, .cold){ transition:none; } }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), page = $('.page'), grip = $('.grip'), num = $('input'), save = $('.save'), say = $('.say');
+    const TOP = 30, MAX = 15, BACK = 1, WEEK = '月火水木金土日';   // グラフの上はし（℃）、線の上限、静まるまでの幅（℃）
+    // 保存する所。本物では fetch に替える（見本は1秒待つだけ。data-net="off" の時は失敗させる）
+    const send = () => new Promise((ok, no) => setTimeout(() => root.dataset.net === 'off' ? no() : ok(), 1000));
+
+    // 見本の温度：30分ごとに7日分。朝6時がいちばん低く、14時がいちばん高い。暖房が入り切りする小さなゆれも足す
+    const low = [6.4, 5.2, 7.6, 2.6, 4.1, 8.3, 5.4, 6.8], high = [22, 24.5, 19, 23, 25.5, 18.5, 21.5];
+    const temp = Array.from({ length:336 }, (_, i) => {
+      const d = Math.floor(i / 48), h = i / 2 % 24, night = h < 7 || h > 19;
+      const fall = (from, to, u) => to + (from - to) * (1 - u) ** 2.2;
+      const base = h < 6 ? fall(d ? high[d - 1] : 20, low[d], (h + 10) / 16) : h < 14 ? low[d] + (high[d] - low[d]) * (1 - Math.cos(Math.PI * (h - 6) / 8)) / 2 : fall(high[d], low[d + 1], (h - 14) / 16);
+      return Math.round((base + (night ? .75 : .3) * Math.sin(i * 1.35) + .35 * Math.sin(i * 2.9 + 1)) * 10) / 10;
+    });
+    // 線に届いたら鳴り始め、線より1℃上がるまでを1回と数える
+    function rings(line){
+      const out = []; let on = false;
+      temp.forEach((v, i) => { if (!on && v <= line){ on = true; out.push({ i, n:0 }); } else if (on && v >= line + BACK) on = false; if (on) out.at(-1).n++; });
+      return out;
+    }
+    const y = (v) => TOP * 10 - v * 10, path = temp.map((v, i) => `${i ? 'L' : 'M'}${i} ${y(v).toFixed(0)}`).join('');
+    root.querySelectorAll('.temp').forEach((p) => p.setAttribute('d', path));
+    $('.rule').setAttribute('d', [0, 10, 20, 30].map((v) => `M0 ${y(v)}H336`).join('') + [1, 2, 3, 4, 5, 6].map((d) => `M${d * 48} 0V300`).join(''));
+    const least = temp.indexOf(Math.min(...temp)), when = (i) => `${Math.floor(i / 48) + 1}日（${WEEK[Math.floor(i / 48)]}）${Math.floor(i / 2 % 24)}:${i % 2 ? '30' : '00'}`;
+    const span = (n) => (n >= 2 ? Math.floor(n / 2) + '時間' : '') + (n % 2 ? '30分' : '');
+    let line = 5, kept = 5, busy = false, alive = true;
+
+    function draw(){
+      const r = rings(line), n = r.length, t = line.toFixed(1) + '℃';
+      root.style.setProperty('--t', line); root.style.setProperty('--kept', kept);
+      grip.textContent = t; grip.setAttribute('aria-valuenow', line); grip.setAttribute('aria-valuetext', `${t}。先週なら${n}回鳴ります`);
+      if (document.activeElement !== num) num.value = line.toFixed(1);
+      $('.marks').innerHTML = r.map((x) => `<b style="left:${x.i / 336 * 100}%; width:${x.n / 336 * 100}%"></b>`).join('');
+      $('.days').innerHTML = [...WEEK].map((w, d) => { const k = r.filter((x) => Math.floor(x.i / 48) === d).length; return `<li>${d + 1}日<br>${w}<b>${k ? k + '回' : ''}</b></li>`; }).join('');
+      $('.count b').innerHTML = `${n}<i>回</i>`;
+      $('.tell').textContent = n === 0 ? `1回も鳴りません。いちばん冷えた${when(least)}は${temp[least].toFixed(1)}℃でした。もっと冷えるまで気づけません。`
+        : `鳴っていた時間は合わせて${span(r.reduce((a, x) => a + x.n, 0))}。` + (n >= 7 ? 'ほぼ毎晩です。多すぎると、本当に危ない夜に気づきにくくなります。' : '回数は、鳴り始めた日に入れています。');
+      $('.was').style.top = (TOP - kept) / TOP * 100 + '%'; $('.was').hidden = kept === line; $('.was span').textContent = `いま${kept.toFixed(1)}℃`; $('.was').classList.toggle('under', line > kept);
+      const same = kept === line;
+      save.setAttribute('aria-disabled', String(same || busy)); save.textContent = busy ? '保存しています' : same ? `${kept.toFixed(1)}℃で知らせています` : `${t}で知らせる`;
+    }
+    function tell(text, bad = false){ say.textContent = text; say.classList.toggle('bad', bad); }
+    function move(v, glide = true){ line = Math.max(0, Math.min(MAX, Math.round(v * 2) / 2)); page.classList.toggle('glide', glide); tell(''); draw(); }
+
+    let from = null;                                  // 線を引っぱる。つかんだ所とのずれを保つ
+    $('.line').addEventListener('pointerdown', (e) => { if (e.button) return; e.preventDefault(); from = { y:e.clientY, v:line }; try{ $('.line').setPointerCapture(e.pointerId); }catch(x){} grip.focus({ preventScroll:true }); });
+    $('.line').addEventListener('pointermove', (e) => { if (from) move(from.v - (e.clientY - from.y) / $('.plot').clientHeight * TOP, false); });
+    ['pointerup', 'pointercancel'].forEach((n) => $('.line').addEventListener(n, () => { from = null; }));
+    grip.addEventListener('keydown', (e) => {
+      const to = { ArrowUp:line + .5, ArrowRight:line + .5, ArrowDown:line - .5, ArrowLeft:line - .5, PageUp:line + 2, PageDown:line - 2, Home:0, End:MAX }[e.key];
+      if (to !== undefined){ e.preventDefault(); move(to); }
+    });
+    num.addEventListener('input', () => { if (num.value !== '' && num.checkValidity()) move(+num.value); });
+    num.addEventListener('blur', () => { if (num.value !== '') move(+num.value); draw(); });
+    $('.best').addEventListener('click', () => {      // 3回までにおさまる、いちばん高い線をさがす
+      let v = MAX; while (v > 0 && rings(v).length > 3) v -= .5;
+      move(v); tell(`${v.toFixed(1)}℃なら、3回までにおさまります。`);
+    });
+    save.addEventListener('click', async () => {
+      if (busy || kept === line) return;
+      const v = line; busy = true; tell(''); draw();
+      let ok = true; try{ await send(); }catch(e){ ok = false; } if (!alive) return;
+      busy = false; if (ok) kept = v; draw();
+      tell(ok ? `保存しました。${v.toFixed(1)}℃まで冷えたら、スマホに知らせます。` : `保存できませんでした。いまも${kept.toFixed(1)}℃で知らせています。つながりを確かめて、もう一度押してください。`, !ok);
+    });
+    draw();
+    return () => { alive = false; };
+  },
+  states:[
+    { t:'いまの線', note:'赤い札を上下に引っぱるか、上下の矢印キーで0.5℃ずつ動かせます。' },
+    { t:'動かしている', note:'点線は、いま使っている線。動かす前とくらべられます。', do:async (u) => { await u.drag('.grip', 0, 10, 350, false); } },
+    { t:'0回', note:'鳴らない線の時は、いちばん冷えた時の温度を出して、低すぎると知らせます。', do:async (u) => { u.set('input', 1); } },
+    { t:'多すぎる', note:'ほぼ毎晩鳴る線です。なぜ困るのかを書きます。', do:async (u) => { u.set('input', 9); } },
+    { t:'週3回までにした', note:'3回までにおさまる線の中で、いちばん高い線へ動きます。', do:async (u) => { u.set('input', 9); await u.wait(250); u.click('.best'); } },
+    { t:'保存した', note:'何度になったら、どこへ知らせるかを書きます。', do:async (u) => { u.click('.best'); u.click('.save'); await u.wait(1100); } },
+    { t:'保存できない', note:'いまはどの線で動いているかも書きます。', do:async (u) => { u.root.dataset.net = 'off'; u.click('.best'); u.click('.save'); await u.wait(1100); u.root.dataset.net = 'on'; } },
+  ],
+  from:[['motion-signals/ui', '鳴りすぎない知らせの、幅決め', '鳴り始める線と静まる線を分け、過去の記録で回数を数える'], ['motion-signals/meter', '地震計：動かない針が、ゆれを描く', '動く線のそばに、動かない基準の線を残す']],
+  recipe:[['数え方', '線に届いたら鳴り始め、線より1℃上がるまでを1回'], ['線のきざみ', '0.5℃（0〜15℃）。PageUp・PageDown は2℃'], ['線の動き', '引っぱる間は指と同じ。キーとボタンの時は0.2秒'], ['「多すぎる」の線', '週に7回から'], ['見本の温度', '30分ごと・336個。いちばん低いのは4日（木）4:30 の1.8℃'], ['見本の回数', '5.0℃で5回、4.0℃で3回、9.0℃で8回、1.0℃で0回']],
+  reduce:'線はすべらせず、すぐ次の場所へ移します。数え方と、赤くなる所は同じです。',
+  prompt:`知らせる値（しきい値）を、過去の記録のグラフの上で決める画面を作ってください。HTML・CSS・JavaScriptだけで作ります。
+【場面】いちご農家の、ハウスの冷えの知らせ。先週7日分・30分ごとの温度の折れ線（0〜30℃、横は日と曜日）。
+【線】赤い横線（#c01f35）と、右はしに「4.0℃」の札。札を上下に引っぱると0.5℃ずつ動く。折れ線は、線より下の所だけ太い赤にする。鳴っている間は、横線を10pxに太くする。曜日の下に、その日の回数を書く。
+【数え方】線に届いたら鳴り始め、線より1℃上がるまでを1回と数える。「この線なら、先週は3回」と大きく出し、鳴っていた時間の合計も出す。
+【動き】引っぱる間は指と同時、キーとボタンでは0.2秒で動かす。いま使っている線は、灰色の点線で残す。
+【状態】0回（いちばん冷えた時の温度を出して、低すぎると知らせる）／7回以上（多すぎるわけを書く）／保存中／保存した／保存できない（いまの線を書く）。「週3回までの線にする」ボタンも置く。
+【使いやすさ】札は role="slider"（縦向き）で、上下キー・PageUp・Home に対応する。数字の欄でも入れられる。
+【動きを減らす設定】線はすぐ移す。`,
+});
+
+TABS.push(US.tab({
+  intro:'波や計器には、<b>静まる・越える・ならす・そろう</b>という性格があります。それを、保存の表示、残り時間、グラフの線など、毎日の画面にある部品へ1つずつ移しました。上のボタンで、途中・失敗・空などの状態を見比べられます。',
+  sections:[
+    { title:'いまの状態を知らせる', items:[IT.save, IT.offline, IT.upload] },
+    { title:'音と声をあつかう', items:[IT.voice, IT.meet, IT.volume] },
+    { title:'確かめて入れる', items:[IT.pass, IT.code] },
+    { title:'数を読んで決める', items:[IT.table, IT.alarm] },
+  ],
+}));
+VD.annotate(TABS, {
+  '新しいパスワードの強さの目もり':{ source:[['NIST SP 800-63B-4：パスワード（英語）', 'https://pages.nist.gov/800-63-4/sp800-63b.html']], checked:'2026年12月25日' },
+});
+
+})();
