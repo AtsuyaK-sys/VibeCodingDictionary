@@ -7,51 +7,51 @@ const T = (name, en, desc, prompt, tags) => ({ name, en, desc, prompt, tags });
 
 /* 崩れた見本と、直した見本を切り替える。B = [崩れたHTML, 直したHTML], FIX = 直し方のCSS */
 const flip = (B, FIX) => (el) => { const box = $(el, '.er-box'), fx = $(el, '.er-fix');
-  $(el, '.sw').replaceWith(seg(['崩れている', '直した'], i => { box.innerHTML = `<span class="er-tag ${i ? 'ok' : ''}">${i ? '直した' : '崩れている'}</span>` + B[i]; fx.innerHTML = FIX[i]; }).el); };
-const D = '<div class="kt"><span class="sw"></span><div class="er-box"></div><div class="er-fix"></div></div>';
+  $(el, '.sw').replaceWith(seg(['崩れている', '直した'], i => { box.innerHTML = B[i]; fx.innerHTML = FIX[i]; fx.classList.toggle('code', !!i); }).el); };
+const D = '<div class="kt er-flip"><span class="sw"></span><div class="er-box"></div><div class="er-fix"></div></div>';
 const URL = 'https://example.com/very/long/path/to/some/page?utm_source=newsletter&utm_campaign=autumn';
 // 正方形の「写真」。none ＝ 枠に合わせて引きのばす（つぶれる）、slice ＝ 比率を保って切り取る（object-fit: cover と同じ）
-const PHOTO = (fit, w) => `<svg viewBox="0 0 100 100" preserveAspectRatio="${fit}" style="width:${w};flex:${w === 'auto' ? 1 : 'none'};min-width:0;height:100%;border-radius:6px;display:block"><rect width="100" height="100" fill="#7dd3fc"/><rect y="68" width="100" height="32" fill="#65a30d"/><circle cx="50" cy="44" r="22" fill="#fde68a" stroke="#fff" stroke-width="3"/><circle cx="43" cy="40" r="2.5" fill="#1e293b"/><circle cx="57" cy="40" r="2.5" fill="#1e293b"/><path d="M42 51 Q50 58 58 51" stroke="#1e293b" stroke-width="2.5" fill="none"/></svg>`;
-const IMG = (style) => `<div style="${style};background:linear-gradient(135deg,#f97316 0 50%,#2563eb 50%);position:relative"><span style="position:absolute;left:50%;top:50%;translate:-50% -50%;width:34%;aspect-ratio:1;border-radius:50%;background:#fde68a;border:3px solid #fff"></span></div>`;
+const PHOTO = (fit, w) => `<svg viewBox="0 0 100 100" preserveAspectRatio="${fit}" style="width:${w};flex:${w === 'auto' ? 1 : 'none'};min-width:0;height:100%;display:block"><rect width="100" height="100" fill="#93c9e8"/><rect y="68" width="100" height="32" fill="#1d5a45"/><circle cx="50" cy="44" r="24" fill="#efbb35"/><circle cx="42" cy="40" r="3" fill="#1f2328"/><circle cx="58" cy="40" r="3" fill="#1f2328"/><path d="M41 51 Q50 60 59 51" stroke="#1f2328" stroke-width="2.5" fill="none"/></svg>`;
+const IMG = (style) => `<div style="${style};background:#93c9e8;position:relative"><span style="position:absolute;left:50%;top:50%;translate:-50% -50%;width:34%;aspect-ratio:1;border-radius:50%;background:#efbb35"></span></div>`;
 
 /* ================= 表示が崩れる（CSS） ================= */
 TABS.push({ id:'css', label:'表示が崩れる（CSS）', icon:'🧱',
   intro:'見た目の崩れは<b>エラーが出ない</b>ので、原因を見つけにくいトラブルです。よくある崩れ方を、<b>崩れた状態と直した状態を切り替えて</b>見比べられるようにしました。どれに似ているかが分かれば、AIへの伝え方も具体的になります。ブラウザで右クリック →「検証」を開き、崩れている部品を選ぶと、効いているCSSが見られます。',
   sections:[
     { title:'崩れ方を見比べる', layout:'cards', items:[
-      { name:'横にはみ出す・横スクロールが出る', en:'Horizontal overflow', h:330, tags:['よくある', 'スマホ'], demo:D,
-        init:flip([`<div class="er-phone"><div class="er-card">参考：${URL}</div>${IMG('width:260px;height:70px;margin-top:6px')}</div>`, `<div class="er-phone"><div class="er-card" style="overflow-wrap:anywhere">参考：${URL}</div>${IMG('width:260px;max-width:100%;height:70px;margin-top:6px')}</div>`],
+      { name:'横にはみ出す・横スクロールが出る', en:'Horizontal overflow', h:340, tags:['よくある', 'スマホ'], demo:D,
+        init:flip([`<div class="er-phone"><div class="er-card">参考：${URL}</div>${IMG('width:260px;height:58px;margin-top:4px')}</div>`, `<div class="er-phone"><div class="er-card" style="overflow-wrap:anywhere">参考：${URL}</div>${IMG('width:260px;max-width:100%;height:58px;margin-top:4px')}</div>`],
           ['長いURLや英単語は<b>折り返されない</b>。画像は<b>固定の幅</b>のままはみ出す。', '.card { <b>overflow-wrap: anywhere;</b> }  /* 長い文字も折り返す */\nimg   { <b>max-width: 100%;</b> height: auto; }']),
         desc:'スマホで横にスクロールできてしまう原因の多くは、<b>折り返せない長い文字（URL・英数字）</b>か、<b>幅を固定した画像や表</b>です。開発者ツールで画面の右端より外に出ている部品を探します。',
         prompt:'スマホ（幅375px）で見ると、ページが横にスクロールしてしまう。はみ出している要素を探す方法を教えて、原因の要素を直して。長いURLは折り返し、画像は画面の幅に収まるようにして。' },
-      { name:'真ん中にそろわない', en:'Centering fails', h:300, tags:['よくある'], demo:D,
-        init:flip(['<div style="height:100%;background:#f1f5f9;text-align:center"><button style="padding:6px 14px">申し込む</button></div>', '<div style="height:100%;background:#f1f5f9;display:grid;place-items:center"><button style="padding:6px 14px">申し込む</button></div>'],
+      { name:'真ん中にそろわない', en:'Centering fails', h:340, tags:['よくある'], demo:D,
+        init:flip(['<div style="height:100%;background:#e3e7ea;text-align:center"><button type="button">申し込む</button></div>', '<div style="height:100%;background:#e3e7ea;display:grid;place-items:center"><button type="button">申し込む</button></div>'],
           ['<b>text-align: center</b> は横だけ。縦は真ん中にならない。', '.wrap { <b>display: grid; place-items: center;</b> }\n/* または display:flex; justify-content:center; align-items:center; */']),
         desc:'「真ん中にしたい」は、<b>横だけなのか、縦も含めてなのか</b>で書き方が変わります。親の箱に <code>display:grid; place-items:center</code> を付けるのが一番かんたんです。',
         prompt:'このボタンを、親の箱の縦横どちらも真ん中に置きたい。今の書き方で真ん中にならない理由も説明して。' },
-      { name:'後ろに隠れる・重なり順がおかしい', en:'z-index & stacking', h:310, tags:['よくある'], demo:D,
-        init:flip(['<div style="position:relative;height:100%"><div style="background:#fef3c7;padding:6px;height:40px;position:relative;z-index:2">ヘッダー（z-index:2）</div><div style="position:relative;z-index:1"><div style="position:absolute;top:-24px;left:30px;width:140px;background:#fff;border:1px solid #94a3b8;border-radius:6px;padding:6px;z-index:999;box-shadow:0 6px 16px #0003">メニュー（z-index:999）<br>…なのに隠れる</div></div></div>', '<div style="position:relative;height:100%"><div style="background:#fef3c7;padding:6px;height:40px;position:relative;z-index:2">ヘッダー（z-index:2）</div><div style="position:relative;z-index:3"><div style="position:absolute;top:-24px;left:30px;width:140px;background:#fff;border:1px solid #94a3b8;border-radius:6px;padding:6px;box-shadow:0 6px 16px #0003">メニュー<br>前に出た</div></div></div>'],
+      { name:'後ろに隠れる・重なり順がおかしい', en:'z-index & stacking', h:340, tags:['よくある'], demo:D,
+        init:flip(['<div style="position:relative;height:100%"><div style="background:#efbb35;padding:8px 10px;height:40px;position:relative;z-index:2">ヘッダー（z-index:2）</div><div style="position:relative;z-index:1"><div style="position:absolute;top:-24px;left:30px;width:170px;background:#1f2328;color:#fff;border-radius:2px;padding:8px 10px;z-index:999">メニュー（z-index:999）<br>…なのに隠れる</div></div></div>', '<div style="position:relative;height:100%"><div style="background:#efbb35;padding:8px 10px;height:40px;position:relative;z-index:2">ヘッダー（z-index:2）</div><div style="position:relative;z-index:3"><div style="position:absolute;top:-24px;left:30px;width:170px;background:#1f2328;color:#fff;border-radius:2px;padding:8px 10px">メニュー<br>前に出た</div></div></div>'],
           ['メニューの z-index が 999 でも、<b>親の z-index:1</b> の中に閉じ込められている（重なりのグループ）。', '/* 比べられるのは「同じグループの中」だけ */\n.menu-parent { z-index: <b>3</b>; }  /* 親を前に出す */\n/* または メニューを body の直下に出す（ポータル） */']),
         desc:'z-index を 9999 にしても前に出ないのは、<b>親が作った重なりのグループ</b>の中でしか比べられないためです。親に <code>z-index</code>・<code>transform</code>・<code>opacity</code> などがあるとグループが作られます。モーダルやメニューは、ページの一番外側に出すのが確実です。',
         prompt:'ドロップダウンメニューが、z-index を大きくしてもヘッダーの後ろに隠れる。重なりのグループ（stacking context）の観点から原因を調べて、確実に前に出る形に直して。' },
-      { name:'画像がつぶれる・伸びる', en:'Distorted images', h:300, tags:['よくある'], demo:D,
+      { name:'画像がつぶれる・伸びる', en:'Distorted images', h:340, tags:['よくある'], demo:D,
         init:flip([`<div style="display:flex;gap:8px;height:100%">${PHOTO('none', '90px')}${PHOTO('none', 'auto')}</div>`, `<div style="display:flex;gap:8px;height:100%">${PHOTO('xMidYMid slice', '90px')}${PHOTO('xMidYMid slice', 'auto')}</div>`],
           ['幅と高さを両方決めると、<b>縦横の比率がくずれて</b>顔がつぶれたり伸びたりする。', 'img { width: 100%; height: 200px; <b>object-fit: cover;</b> }\n/* 比率を保ったまま、はみ出た所を切る */']),
         desc:'写真に幅と高さの両方を指定すると、元の比率と違うときに<b>つぶれたり伸びたり</b>します。<code>object-fit: cover</code> を付けると、比率を保ったまま箱いっぱいに広げて、はみ出た部分を切り取ります。全体を見せたいときは <code>contain</code>。',
         prompt:'商品一覧の写真が、カードによってつぶれたり伸びたりして見える。すべて同じ高さの枠に、比率を保ったまま切り取って表示するように直して。' },
-      { name:'幅を指定したのに大きくなる', en:'box-sizing', h:290, tags:['よくある'], demo:D,
-        init:flip(['<div style="width:200px;max-width:100%;border:2px dashed #94a3b8;padding:4px"><div style="width:100%;padding:0 20px;border:6px solid #2563eb;background:#dbeafe;box-sizing:content-box">width:100% なのに<br>はみ出す</div></div>', '<div style="width:200px;max-width:100%;border:2px dashed #94a3b8;padding:4px"><div style="width:100%;padding:0 20px;border:6px solid #2563eb;background:#dbeafe;box-sizing:border-box">ちょうど収まる</div></div>'],
+      { name:'幅を指定したのに大きくなる', en:'box-sizing', h:340, tags:['よくある'], demo:D,
+        init:flip(['<div style="width:200px;max-width:100%;margin:26px auto 0;border:2px dashed #545c66;padding:4px"><div style="width:100%;padding:0 20px;border:6px solid #233f9f;background:#93c9e8;box-sizing:content-box">width:100% なのに<br>はみ出す</div></div>', '<div style="width:200px;max-width:100%;margin:26px auto 0;border:2px dashed #545c66;padding:4px"><div style="width:100%;padding:0 20px;border:6px solid #233f9f;background:#93c9e8;box-sizing:border-box">ちょうど収まる</div></div>'],
           ['幅100% ＋ 内側の余白 40px ＋ 枠線 12px ＝ <b>はみ出す</b>。', '*, *::before, *::after { <b>box-sizing: border-box;</b> }\n/* 幅に、余白と枠線を含めて計算する */']),
         desc:'CSSの初期の決まりでは、<code>width</code> は中身だけの幅で、<b>余白（padding）と枠線は外側に足される</b>ため、指定より大きくなります。ページの最初に <code>box-sizing: border-box</code> を全体へ付けておくのが定番です。',
         prompt:'入力欄に width:100% を付けたのに、親の箱からはみ出す。原因を説明して、ページ全体で box-sizing: border-box を使う形に直して。' },
-      { name:'並べた中身が縮まずにはみ出す', en:'Flex items & min-width', h:280, tags:['よくある'], demo:D,
-        init:flip([`<div style="display:flex;gap:6px;width:100%;border:1px solid #94a3b8;padding:6px;border-radius:8px"><span style="width:28px;height:28px;border-radius:50%;background:#94a3b8;flex:none"></span><div><b>山田さん</b><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${URL}</div></div></div>`, `<div style="display:flex;gap:6px;width:100%;border:1px solid #94a3b8;padding:6px;border-radius:8px"><span style="width:28px;height:28px;border-radius:50%;background:#94a3b8;flex:none"></span><div style="min-width:0"><b>山田さん</b><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${URL}</div></div></div>`],
+      { name:'並べた中身が縮まずにはみ出す', en:'Flex items & min-width', h:340, tags:['よくある'], demo:D,
+        init:flip([`<div style="display:flex;gap:6px;width:100%;background:#e3e7ea;padding:8px;border-radius:2px"><span style="width:28px;height:28px;border-radius:50%;background:#233f9f;flex:none"></span><div><b>山田さん</b><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${URL}</div></div></div>`, `<div style="display:flex;gap:6px;width:100%;background:#e3e7ea;padding:8px;border-radius:2px"><span style="width:28px;height:28px;border-radius:50%;background:#233f9f;flex:none"></span><div style="min-width:0"><b>山田さん</b><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${URL}</div></div></div>`],
           ['横並び（flex）の中身は、<b>中の文字より小さく縮まない</b>決まりがある。「…」で省略されない。', '.row > .text { <b>min-width: 0;</b> }\n/* これで縮めるようになり、… の省略が効く */']),
         desc:'<code>display:flex</code> で横に並べた中身は、初期の決まりで<b>中の文字の長さより小さくならない</b>ため、省略（…）が効かずにはみ出します。縮めたい側に <code>min-width: 0</code> を付けるのが決まり文句です。',
         prompt:'アイコンと文字を横並びにしたリストで、長い文字が「…」で省略されずに外へはみ出す。flex の min-width の観点から直して。' },
-      { name:'上に固定（sticky）が効かない', en:'position: sticky not working', h:300, tags:['よくある'], demo:D,
-        init:(el) => { const box = $(el, '.er-box'), fx = $(el, '.er-fix'), list = Array.from({ length:14 }, (_, i) => `<div style="padding:4px 8px;border-bottom:1px solid #e2e8f0">項目 ${i + 1}</div>`).join('');
-          $(el, '.sw').replaceWith(seg(['崩れている', '直した'], i => { box.classList.add('scroll'); box.scrollTop = 0; box.innerHTML = `<span class="er-tag ${i ? 'ok' : ''}" style="position:sticky;float:right;top:0">${i ? '直した' : '崩れている'}</span><div style="${i ? '' : 'overflow:hidden;'}"><div style="position:sticky;top:0;background:#1e293b;color:#fff;padding:6px 8px;font-weight:700">見出し（sticky）</div>${list}</div>`; fx.innerHTML = i ? '/* 親から <b>overflow: hidden を外す</b>と、スクロールに合わせて止まる */' : '枠の中をスクロールしてみてください。見出しが一緒に流れていきます。<b>親に overflow: hidden</b> があると sticky は効きません。'; }).el); },
+      { name:'上に固定（sticky）が効かない', en:'position: sticky not working', h:340, tags:['よくある'], demo:D,
+        init:(el) => { const box = $(el, '.er-box'), fx = $(el, '.er-fix'), list = Array.from({ length:14 }, (_, i) => `<div style="padding:5px 12px;border-bottom:1px solid #dde1e6">項目 ${i + 1}</div>`).join('');
+          $(el, '.sw').replaceWith(seg(['崩れている', '直した'], i => { box.classList.add('scroll'); box.scrollTop = 0; box.innerHTML = `<div style="${i ? '' : 'overflow:hidden;'}"><div style="position:sticky;top:0;background:#1f2328;color:#fff;padding:8px 12px;font-weight:700">見出し（sticky）</div>${list}</div>`; fx.classList.toggle('code', !!i); fx.innerHTML = i ? '/* 親から <b>overflow: hidden を外す</b>と、スクロールに合わせて止まる */' : '枠の中をスクロールしてみてください。見出しが一緒に流れていきます。<b>親に overflow: hidden</b> があると sticky は効きません。'; }).el); },
         desc:'<code>position: sticky</code> が効かない原因の多くは、<b>途中の親に overflow（hidden・auto）が付いている</b>ことです。ほかに、<code>top</code> の指定忘れ、親の高さが足りない、も定番です。',
         prompt:'見出しに position: sticky; top: 0; を付けたのに、スクロールすると一緒に流れてしまう。親要素のどれが原因かを調べる方法を教えて、直して。' },
     ] },
@@ -123,12 +123,12 @@ TABS.push({ id:'read', label:'エラーを読む練習', icon:'🔍',
   intro:'長いエラーの中で、<b>見るべき所は2か所だけ</b>です。「何のエラーか」と「自分のファイルのどの行か」。実物そっくりのエラーで、どの行が大事かを練習しましょう。行を押すと説明が出ます。',
   sections:[
     { title:'行を押して読む', layout:'cards lg', items:[
-      { name:'スタックトレースを読む', en:'Reading a stack trace', h:520, tags:['体験','最重要'], wide:true,
+      { name:'スタックトレースを読む', en:'Reading a stack trace', h:400, tags:['体験','最重要'], wide:true,
         demo:'<div class="kt"><span class="sw"></span><div class="er-trace tr"></div><div class="kt-verdict res"></div><div class="kt-row"><button type="button" class="kt-btn sm all">大事な行に印を付ける</button></div></div>',
         init:(el) => { let k = 0, marked = false; const res = $(el, '.res');
           const show = () => { const t = TRACES[k]; $(el, '.tr').innerHTML = t.lines.map((l, i) => `<div data-i="${i}" class="${marked ? l[0] : ''}">${l[1].replace(/</g, '&lt;')}</div>`).join(''); res.classList.remove('ok'); res.innerHTML = '気になる行を押してください。どの行が「何のエラーか」で、どの行が「自分のファイル」でしょう？';
             $$(el, '.tr div').forEach(d => d.onclick = () => { $$(el, '.tr div').forEach(x => x.classList.toggle('on', x === d)); res.innerHTML = t.lines[+d.dataset.i][2]; }); };
-          $(el, '.all').onclick = () => { marked = !marked; show(); if (marked){ res.classList.add('ok'); res.innerHTML = '<span style="color:#dc2626">■</span> 何のエラーか　<span style="color:#ca8a04">■</span> 自分のファイル　<span style="color:#64748b">■</span> ライブラリ（読み飛ばしてOK）<br>' + TRACES[k].tip; } $(el, '.all').textContent = marked ? '印を消す' : '大事な行に印を付ける'; };
+          $(el, '.all').onclick = () => { marked = !marked; show(); if (marked){ res.classList.add('ok'); res.innerHTML = '<i class="er-k"></i> 何のエラーか　<i class="er-k mine"></i> 自分のファイル　<i class="er-k lib"></i> ライブラリ（読み飛ばしてOK）<br>' + TRACES[k].tip; } $(el, '.all').textContent = marked ? '印を消す' : '大事な行に印を付ける'; };
           $(el, '.sw').replaceWith(seg(TRACES.map(t => t.name), i => { k = i; show(); }).el); },
         desc:'エラーの中の長い行のつながりを<b>スタックトレース</b>と言います。「どの関数が、どの関数を呼んで、どこで失敗したか」の記録です。<b>ライブラリの中（node_modules・site-packages）の行はほとんど読み飛ばしてよく</b>、自分のファイル名が出てくる行を探します。Python は下から、Node.js やブラウザは上から読むのがコツです。',
         prompt:'このエラーのスタックトレースを読んで、①何のエラーか ②自分のコードのどのファイルの何行目が原因の可能性が高いか ③ライブラリの行は無視してよいか、を順に説明して。そのうえで直して。\n\n【エラーの全文を貼る】' },
