@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://atsuyak-sys.github.io/VibeCodingDictionary/favorites.html">
 <meta property="og:image" content="https://atsuyak-sys.github.io/VibeCodingDictionary/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#1a1a1e">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -24,43 +24,28 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
 <link rel="stylesheet" href="assets/dict.css">
 <style>
-  .pg{ max-width:880px; padding:36px 0 40px; }
-  .pg h1{ font-size:clamp(26px, 4vw, 34px); margin:0 0 8px; font-weight:900; }
-  .pg .lead{ color:var(--muted); margin:0 0 18px; }
-  .pg h2{ font-size:18px; margin:30px 0 8px; font-weight:900; }
-  .fv-sum{ display:flex; flex-wrap:wrap; gap:6px 18px; font-size:14px; margin:0 0 14px; }
-  .fv-list{ display:flex; flex-direction:column; gap:14px; }
-  .fv-group{ border:1px solid var(--border); border-radius:12px; background:var(--surface); padding:12px 14px 6px; }
-  .fv-group h2{ margin:0 0 6px; font-size:16px; display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; }
-  .fv-group h2 a{ color:var(--c, var(--accent)); text-decoration:underline; text-underline-offset:3px; }
-  .fv-group h2 .ic{ font-size:15px; }
-  .fv-group h2 .n{ font-size:12.5px; font-weight:400; color:var(--muted); }
+  .fv-list{ display:flex; flex-direction:column; gap:44px; }
+  .fv-group{ display:grid; grid-template-columns:96px minmax(0, 1fr); gap:0 24px; align-items:start; }
+  .fv-group > .cv{ grid-row:1 / span 2; }
+  .fv-group h2{ margin:0 0 4px; font-size:20px; display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 14px; }
+  .fv-group h2 a{ color:inherit; }
+  .fv-group h2 .ic, .fv-group h2 .part-badge{ display:none; }
+  .fv-group h2 .n{ font-size:14px; font-weight:500; color:var(--muted); }
   .fv-items{ list-style:none; margin:0; padding:0; }
-  .fv-item{ display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:2px 12px; align-items:center; padding:8px 0; border-top:1px solid var(--border); }
-  .fv-item:first-child{ border-top:0; }
-  .fv-item .go{ font-weight:700; color:var(--text); text-decoration:underline; text-decoration-color:var(--border-strong); text-underline-offset:3px; overflow-wrap:anywhere; min-height:24px; }
-  .fv-item .go:hover{ color:var(--c, var(--accent)); text-decoration-color:currentColor; }
-  .fv-item .sub{ grid-column:1; display:flex; flex-wrap:wrap; align-items:center; gap:2px 10px; font-size:12.5px; color:var(--muted); overflow-wrap:anywhere; }
-  .fv-item .sub .en{ font-size:12px; }
-  .fv-item .rm{ grid-column:2; grid-row:1 / span 2; border:1px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:8px; padding:4px 12px; font-size:13px; cursor:pointer; min-height:32px; white-space:nowrap; }
+  .fv-item{ display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:0 14px; align-items:center; padding:10px 0; border-top:1px solid var(--border); }
+  .fv-item .go{ font-weight:700; color:var(--text); overflow-wrap:anywhere; min-height:28px; }
+  .fv-item .sub{ grid-column:1; display:flex; flex-wrap:wrap; align-items:center; gap:0 14px; font-size:13px; color:var(--muted); overflow-wrap:anywhere; }
+  .fv-item .rm{ grid-column:2; grid-row:1 / span 2; min-height:40px; padding:4px 14px; border:1px solid var(--border-strong); border-radius:4px; background:var(--surface); color:var(--text); font-size:13.5px; font-weight:700; cursor:pointer; white-space:nowrap; }
   .fv-item .rm:hover{ border-color:var(--bad); color:var(--bad); }
   .fv-item.miss .nm{ font-weight:700; color:var(--muted); overflow-wrap:anywhere; }
   .fv-item.miss .why{ color:var(--warn); font-weight:700; }
-  .fv-item.miss .sub a{ color:var(--muted); text-decoration:underline; }
-  .fv-empty{ border:1px dashed var(--border-strong); border-radius:12px; padding:14px 18px; background:var(--surface); }
+  .fv-item.miss .sub a{ color:var(--muted); }
+  .fv-empty{ padding:24px 26px; border-radius:4px; background:var(--surface-2); }
   .fv-empty p{ margin:0 0 6px; }
   .fv-empty ol{ margin:0; padding-left:1.4em; }
   .fv-empty li{ margin:4px 0; }
-  .fv-star{ color:var(--warn); font-weight:700; }
-  .fv-tools{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-  .fv-tools button, .fv-tools label{ border:1px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:8px; padding:6px 14px; font-size:13.5px; cursor:pointer; min-height:34px; display:inline-flex; align-items:center; }
-  .fv-tools button[disabled]{ opacity:.55; cursor:not-allowed; }
-  .fv-tools .danger{ border-color:var(--bad); color:var(--bad); }
-  .fv-tools input[type=file]{ position:absolute; width:1px; height:1px; opacity:0; }
-  .fv-tools label:focus-within{ outline:2px solid var(--focus); outline-offset:2px; }
-  .fv-msg{ font-size:13.5px; margin:8px 0 0; min-height:1.5em; }
-  .pg ul.how li{ margin:4px 0; }
-  @media (max-width:480px){ .fv-item{ grid-template-columns:minmax(0, 1fr); } .fv-item .rm{ grid-column:1; grid-row:auto; justify-self:start; margin-top:4px; } }
+  .fv-star{ font-weight:700; }
+  @media (max-width:640px){ .fv-group{ grid-template-columns:56px minmax(0, 1fr); gap:0 14px; } .fv-group > .fv-items{ grid-column:1 / -1; margin-top:10px; } .fv-group > .cv{ grid-row:1; } }
 </style>
 </head>
 <body>
@@ -79,7 +64,7 @@
 <main id="main" tabindex="-1"><div class="wrap pg">
   <h1 tabindex="-1" id="top">お気に入り</h1>
   <p class="lead">各辞典の項目で <span class="fv-star" aria-hidden="true">☆</span>（お気に入り）を押した項目を、辞典ごとにまとめています。名前を押すと、その項目のところへ飛びます。</p>
-  <div class="fv-sum" id="sum" aria-live="polite"></div>
+  <div class="pg-sum" id="sum" aria-live="polite"></div>
   <div class="fv-list" id="list"><p>読み込み中…</p></div>
 
   <h2 id="save">お気に入りの保存のしかた</h2>
@@ -93,12 +78,12 @@
   <p><a href="progress.html">学習の記録</a>（学習コースの進み具合）も、同じようにこのブラウザの中だけに保存しています。</p>
 
   <h2 id="tools">書き出す・読み込む・消す</h2>
-  <div class="fv-tools">
+  <div class="pg-tools">
     <button type="button" id="exp">お気に入りを書き出す（JSON ファイル）</button>
     <label>お気に入りを読み込む<input type="file" id="imp" accept="application/json,.json"></label>
     <button type="button" class="danger" id="clr">お気に入りをすべて消す</button>
   </div>
-  <p class="fv-msg" id="msg" role="status" aria-live="polite"></p>
+  <p class="pg-msg" id="msg" role="status" aria-live="polite"></p>
 </div></main>
 <footer class="foot"><div class="wrap"><span id="updated">Vibe Coding 辞典</span><span class="foot-links"><a href="index.html">辞典の一覧へ</a><a href="progress.html">学習の記録</a><a href="about.html">この辞典について</a></span></div></footer>
 <script>
@@ -180,7 +165,7 @@
             rm));
         }
       });
-      list.append(h('section', { class:'fv-group', style:d ? VD.toneStyle(d.accent) : null, 'aria-label':(d ? d.title : f) + 'のお気に入り' },
+      list.append(h('section', { class:'fv-group', 'aria-label':(d ? d.title : f) + 'のお気に入り' }, VD.cover(f) || h('span'),
         h('h2', null, d ? h('span', { class:'ic', 'aria-hidden':'true' }, d.icon) : null, d ? h('a', { href:d.file }, d.title) : h('span', null, f), p ? VD.partBadge(p) : null, h('span', { class:'n' }, rows.length + ' 件')),
         ul));
     });

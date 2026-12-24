@@ -82,6 +82,8 @@ function cover(file, noTitle){
   const len = Math.max(...c.t.map(x => [...x].reduce((n, ch) => n + (ch.charCodeAt(0) > 255 ? 1 : /[A-Z]/.test(ch) ? .72 : .58), 0)));
   return h('span', { class:'cv' + (noTitle ? ' no-t' : ''), 'aria-hidden':'true', style:`--g:${c.g};--i:${c.i};--s:${Math.min(c.t.length > 1 ? 13.5 : 16, 86 / len).toFixed(2)}cqw`, html:(noTitle ? '' : `<span class="cv-t">${c.t.map(x => `<span>${x}</span>`).join('')}</span>`) + artOf(c) });
 }
+// 題名のかっこ書き（例：動きの計算辞典（数学・物理））は、小さく次の行へ
+const titleParts = (t) => { const m = /^(.+?)（(.+)）$/.exec(t); return m ? [m[1], h('span', { class:'h-sub' }, m[2])] : [t]; };
 let pageAccent = null;
 function paint(){
   const root = document.documentElement, c = root.dataset.look === 'before' ? null : coverOf(location.pathname.split('/').pop());
@@ -402,6 +404,15 @@ function nextBook(){
 }
 
 /* ---- 項目 ---- */
+// 並びの最後などに1つだけ残った見本は、横長（左に見本、右に説明）にして、右の空きを残さない
+function soloMark(grid){
+  const cs = getComputedStyle(grid), cols = grid.clientWidth ? cs.gridTemplateColumns.split(' ') : [];
+  let row = [];
+  const end = () => { if (row.length === 1 && cols.length > 1 && row[0].querySelector(':scope > .stage')){ row[0].classList.add('solo'); row[0].style.setProperty('--sw', cols[0]); } row = []; };
+  const items = [...grid.children].filter(e => { e.classList.remove('solo'); return e.offsetWidth; });
+  items.forEach(e => { if (e.classList.contains('wide')) return end(); row.push(e); if (row.length === cols.length) row = []; });
+  end();
+}
 function renderItem(it, layout){
   const isRow = layout === 'rows';
   const art = h('article', { class:'item' + (isRow ? ' row' : '') + (it.wide ? ' wide' : ''), id: it.id || null });
@@ -627,11 +638,12 @@ function render(cfg){
       }
       if (sec.html) s.append(h('div', { class:'custom-block', html: sec.html }));
       if (sec.table){
-        const tbl = h('table', { class:'data' });
-        tbl.append(h('thead', null, h('tr', null, sec.table.head.map(x => h('th', { html:x })))));
-        const tb2 = h('tbody');
+        // スマホでは1行を1つのまとまりに積む（dict.css）。積んでも表として読み上げられるよう、役目を書いておく
+        const heads = sec.table.head.map(strip), tbl = h('table', { class:'data' + (heads.length > 3 ? ' many' : ''), role:'table' });
+        tbl.append(h('thead', { role:'rowgroup' }, h('tr', { role:'row' }, sec.table.head.map(x => h('th', { role:'columnheader', html:x })))));
+        const tb2 = h('tbody', { role:'rowgroup' });
         sec.table.rows.forEach((r, ri) => {
-          const tr = h('tr', null, r.map(x => h('td', { html: String(x) })));
+          const tr = h('tr', { role:'row' }, r.map((x, i) => h('td', { role:'cell', 'data-l':i ? heads[i] || null : null, html: String(x) })));
           tr.dataset.s = norm(r.join(' '));
           const lv = sec._lvRows && sec._lvRows[ri];
           if (isLv(lv)){ tr.dataset.lv = lv; if (tr.firstChild) tr.firstChild.append(levelBadge(lv)); }
@@ -652,6 +664,7 @@ function render(cfg){
           count++;
         });
         s.append(grid);
+        if (layout !== 'rows') watchResize(grid, () => soloMark(grid));
       }
       if (sec.after) s.append(h('div', { class:'note ' + (sec.after.type || 'point'), html: '<b>' + (sec.after.label || 'ポイント') + '</b>' + sec.after.text }));
       wrap.append(s);
@@ -671,7 +684,7 @@ function render(cfg){
     here && coverOf(here.file) ? h('div', { class:'hero-art', 'aria-hidden':'true', html:artOf(coverOf(here.file)) }) : null,
     part ? h('p', { class:'where' }, h('a', { href:'index.html#' + part.id, title:part.label + 'の一覧を見る' }, partBadge(part)), h('span', null, h('span', { class:'pn' }, part.name + ' › '), here.group)) : null,
     h('p', { class:'eyebrow' }, (cfg.icon ? cfg.icon + '  ' : '') + (cfg.en || '')),
-    h('h1', null, cfg.title),
+    h('h1', null, ...titleParts(cfg.title)),
     part ? h('p', { class:'doing', style:'--c:' + part.color }, h('b', null, 'ここですること'), h('span', null, here.use), part.id === 'extra' ? h('small', null, 'この辞典は別冊で、バイブコーディングの本編とは別のテーマです。', here.rel ? 'つながり：' + here.rel + '。' : null) : part.id === 'other' ? h('small', null, 'この辞典は「その他」で、語彙の辞典ではなく、AIで用事を進める手順をまとめています。') : part.id === 'base' ? h('small', null, '本編で作ったものを、理解・点検・公開するときに使います。') : null) : null,
     cfg.lead ? leadBlock(cfg.lead) : null,
     h('div', { class:'stats' },
