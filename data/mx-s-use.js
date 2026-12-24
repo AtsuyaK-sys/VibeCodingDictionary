@@ -333,6 +333,177 @@ IT.offline = US.item({
 【動きを減らす設定】帯はすぐ出し、線は段で進める。`,
 });
 
+IT.upload = US.item({
+  cls:'uw-up', name:'大きなファイルの送信と残り時間', en:'Upload with steady time left', tags:['送信', '残り時間', '進み具合', '続きから'],
+  desc:'印刷会社へ、1.8GBのデータを送る画面です。通信の速さは1秒ごとに大きくゆれるので、そのまま計算すると、残り時間が「1分」「4分」と飛びはねます。<b>20秒の平均で速さをならし、ふだんは1秒に1秒ずつ減らします。</b>ずれが3秒続いた時だけ、数字を直します。グラフの細い線がその時の速さ、太い線がならした速さです。止めても切れても、続きから送れます。',
+  html:`
+    <section class="page">
+      <div class="job">
+        <h3>展覧会図録・本文の入稿</h3>
+        <p>A4・128ページ<span>締め切り 2月26日（金）17:00</span></p>
+      </div>
+      <div class="cols">
+        <div class="main">
+          <p class="file"><b>zuroku-honbun.pdf</b><span>1,800MB</span></p>
+          <p class="left"><small></small><b></b></p>
+          <div class="bar" role="progressbar" aria-label="送った量" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+          <p class="sum"><span class="sent"></span><span class="pct"></span></p>
+          <p class="say" role="status"></p>
+          <div class="btns">
+            <button type="button" class="go">このデータを送る</button>
+            <button type="button" class="quit" hidden>送るのをやめる</button>
+          </div>
+        </div>
+        <figure class="speed">
+          <figcaption>通信の速さ<span>MB／秒</span></figcaption>
+          <div class="plot">
+            <svg viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true"><path class="rule" d="M0 0H600M0 40H600M0 80H600M0 120H600"/><g><path class="raw"/><path class="avg"/></g></svg>
+            <u style="top:0">30</u><u style="top:33.33%">20</u><u style="top:66.67%">10</u><u style="top:100%">0</u>
+            <em>60秒前</em><em>いま</em>
+          </div>
+          <p class="key"><span><i></i>1秒ごと</span><span><i class="thick"></i>20秒の平均</span></p>
+        </figure>
+      </div>
+    </section>`,
+  css:`
+    .uw-up{
+      --main:#b4005a;        /* 送った量と、いちばん大事なボタン */
+      --ink:#1b1b1a; --sub:#5d5d5a; --line:#d8d8d4; --track:#e6e6e2; --focus:#0061a8;
+      color:var(--ink); background:#fff; font-variant-numeric:tabular-nums;
+    }
+    .uw-up .page{ padding:28px 36px 32px; }
+    .uw-up :is(h3, p, figure){ margin:0; }
+    .uw-up .job{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:4px 24px; padding-bottom:16px; border-bottom:3px solid var(--ink); }
+    .uw-up h3{ font-size:20px; line-height:1.4; }
+    .uw-up .job p{ font-size:14px; }
+    .uw-up .job span{ margin-left:16px; font-weight:700; }
+    .uw-up .cols{ display:grid; grid-template-columns:minmax(0, 7fr) minmax(0, 5fr); gap:48px; padding-top:20px; }
+    .uw-up .file{ display:flex; justify-content:space-between; gap:16px; font-size:15px; overflow-wrap:anywhere; }
+    .uw-up .file span{ white-space:nowrap; color:var(--sub); }
+    .uw-up .left{ display:flex; align-items:baseline; gap:12px; min-height:68px; padding-top:12px; }
+    .uw-up .left small{ font-size:15px; }
+    .uw-up .left small:empty{ display:none; }
+    .uw-up .left b{ font-size:44px; line-height:1.25; letter-spacing:-.01em; }
+    .uw-up .left b i{ margin:0 2px; font-size:22px; font-style:normal; }
+    .uw-up .bar{ height:12px; margin-top:4px; background:var(--track); overflow:hidden; }
+    .uw-up .bar i{ display:block; height:100%; background:var(--main); transform:scaleX(0); transform-origin:left; transition:transform 1s linear; }
+    .uw-up .hold .bar i{ background:var(--sub); transition-duration:.2s; }
+    .uw-up .sum{ display:flex; justify-content:space-between; margin-top:6px; font-size:14px; color:var(--sub); }
+    .uw-up .say{ min-height:52px; margin-top:12px; font-size:15px; line-height:1.7; }
+    .uw-up .btns{ display:flex; flex-wrap:wrap; gap:12px; margin-top:8px; }
+    .uw-up button{ min-width:168px; min-height:48px; padding:0 24px; border:2px solid var(--ink); border-radius:0; background:#fff; font-weight:700; cursor:pointer; }
+    .uw-up button:hover{ background:#f1f1ee; }
+    .uw-up .go.first{ border-color:var(--main); background:var(--main); color:#fff; }
+    .uw-up .go.first:hover{ background:#8f0047; }
+    .uw-up .quit{ min-width:0; padding:0 8px; border-color:transparent; text-decoration:underline; text-underline-offset:4px; font-weight:400; }
+    .uw-up button:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+    .uw-up figcaption{ display:flex; justify-content:space-between; font-size:15px; font-weight:700; }
+    .uw-up figcaption span{ font-size:13px; font-weight:400; color:var(--sub); }
+    .uw-up .plot{ position:relative; height:168px; margin:16px 0 28px 28px; }
+    .uw-up .plot svg{ display:block; width:100%; height:100%; overflow:hidden; fill:none; }
+    .uw-up .plot path{ vector-effect:non-scaling-stroke; stroke-linejoin:round; }
+    .uw-up .rule{ stroke:var(--line); stroke-width:1; }
+    .uw-up .raw{ stroke:#8b8b86; stroke-width:1; }
+    .uw-up .avg{ stroke:var(--main); stroke-width:3; }
+    .uw-up .plot u{ position:absolute; right:calc(100% + 8px); font-size:12px; line-height:1; text-decoration:none; transform:translateY(-50%); color:var(--sub); }
+    .uw-up .plot em{ position:absolute; top:calc(100% + 8px); left:0; font-size:12px; font-style:normal; line-height:1.4; color:var(--sub); }
+    .uw-up .plot em + em{ left:auto; right:0; }
+    .uw-up .key{ display:flex; gap:20px; margin-left:28px; font-size:13px; color:var(--sub); }
+    .uw-up .key span{ display:flex; align-items:center; gap:8px; }
+    .uw-up .key i{ width:20px; height:1px; background:#6f6f6b; }
+    .uw-up .key .thick{ height:3px; background:var(--main); }
+    .uw-up [hidden]{ display:none; }
+    @container (max-width:680px){
+      .uw-up .page{ padding:20px 16px 24px; }
+      .uw-up .job span{ display:block; margin:0; }
+      .uw-up .cols{ grid-template-columns:minmax(0, 1fr); gap:28px; padding-top:16px; }
+      .uw-up .left b{ font-size:38px; }
+      .uw-up .go{ width:100%; }
+      .uw-up .plot{ height:120px; }
+    }
+    @media (prefers-reduced-motion:reduce){ .uw-up .bar i{ transition:none; } }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), page = $('.page'), go = $('.go'), quit = $('.quit'), say = $('.say'), left = $('.left b'), lead = $('.left small');
+    const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const SIZE = 1800, WINDOW = 20;              // ファイルの大きさ（MB）、ならす長さ（秒）
+    let sent = 0, t = 0, speeds = [], means = [], shown = 0, off = 0, best = 0, state = 'ready', timer = 0;
+
+    // 1秒で送れた量（MB）。本物では、送る処理の progress の出来事から、1秒ごとに求める
+    function net(){
+      if (root.dataset.net === 'off') return null;
+      const v = 14 + 7 * Math.sin(t * 1.9) + 4 * Math.sin(t * .63 + 1) + 4 * Math.sin(t * 4.1 + 2);
+      return Math.max(1, root.dataset.net === 'slow' ? v * .22 : v);
+    }
+    function step(){
+      const v = net(); if (v === null) return halt('cut');
+      t++; sent = Math.min(SIZE, sent + v); speeds.push(v);
+      const last = speeds.slice(-WINDOW), avg = last.reduce((a, b) => a + b, 0) / last.length; means.push(avg); best = Math.max(best, avg);
+      // 残り時間。ふだんは1秒ずつ減らし、計算とのずれ（15%か5秒）が3秒続いた時だけ直す
+      const real = (SIZE - sent) / avg; shown = Math.max(0, shown - 1);
+      off = Math.abs(real - shown) > Math.max(5, shown * .15) ? off + 1 : 0;
+      if (off >= 3 || t === 3){ shown = real; off = 0; }
+      if (sent >= SIZE){ state = 'done'; clearInterval(timer); }
+    }
+    // 読みやすい単位にまるめる：1分以上は10秒きざみ、1分より短い時は5秒きざみ
+    const words = (s) => { const n = Math.ceil(s / (s > 60 ? 10 : 5)) * (s > 60 ? 10 : 5), m = Math.floor(n / 60), r = n % 60; return (m ? `${m}<i>分</i>` : '') + (r || !m ? `${r}<i>秒</i>` : ''); };
+    const mb = (n) => Math.floor(n).toLocaleString('ja-JP') + 'MB';
+
+    function draw(){
+      const run = state === 'send', pct = Math.floor(sent / SIZE * 100), slow = run && means.at(-1) < best * .45;
+      page.classList.toggle('hold', state === 'stop' || state === 'cut');
+      lead.textContent = run ? (t < 3 ? '' : 'あと 約') : '';
+      left.innerHTML = { ready:'送る前', send:t < 3 ? '計算しています' : shown <= 5 ? 'まもなく終わります' : words(shown), stop:'止めています', cut:'切れました', done:'受け付けました' }[state];
+      $('.bar i').style.transform = `scaleX(${sent / SIZE})`;
+      $('.bar').setAttribute('aria-valuenow', pct);
+      $('.sent').textContent = `${mb(sent)} ／ ${mb(SIZE)}`; $('.pct').textContent = pct + '%';
+      const text = { ready:'送っている間も、この画面のほかは使えます。途中で切れても、続きから送れます。',
+        send:slow ? '通信が遅くなっています。このまま待つか、いったん止めて、あとで続きから送れます。' : '',
+        stop:`${mb(sent)}まで届いています。続きから送れます。`,
+        cut:`通信が切れました。${mb(sent)}まで届いています。つながりを確かめてから、続きを送ってください。`,
+        done:'受付番号 2-0318。データを調べて、25日（木）の正午までにメールで知らせます。' }[state];
+      if (say.textContent !== text) say.textContent = text;
+      go.textContent = { ready:'このデータを送る', send:'止める', stop:'続きから送る', cut:'続きから送る', done:'次のデータを送る' }[state];
+      go.classList.toggle('first', !run && state !== 'done'); quit.hidden = state !== 'stop' && state !== 'cut';
+      // グラフ：右はしが「いま」。1秒が10、1MB/秒が4
+      const line = (a) => a.slice(-62).map((v, i, b) => `${i ? 'L' : 'M'}${600 - (b.length - 1 - i) * 10} ${(120 - v * 4).toFixed(1)}`).join('');
+      $('.raw').setAttribute('d', line(speeds)); $('.avg').setAttribute('d', line(means));
+      if (run && !calm) $('svg g').animate([{ transform:'translateX(10px)' }, { transform:'none' }], 1000);
+    }
+    function start(){
+      state = 'send';
+      for (let i = +root.dataset.skip || 0; i > 0 && state === 'send'; i--) step();   // 見本の早送り（本物では要らない）
+      delete root.dataset.skip; clearInterval(timer);
+      if (state === 'send') timer = setInterval(() => { step(); draw(); }, 1000);
+      draw();
+    }
+    function halt(why){ state = why; clearInterval(timer); draw(); }
+    function reset(){ sent = t = shown = off = best = 0; speeds = []; means = []; halt('ready'); }
+    go.addEventListener('click', () => { if (state === 'send') return halt('stop'); if (state === 'done') reset(); else start(); });
+    quit.addEventListener('click', () => { reset(); say.textContent = '送るのをやめました。届いていた分は消しました。'; go.focus({ preventScroll:true }); });
+    const cut = () => { if (state === 'send') halt('cut'); };
+    addEventListener('offline', cut); draw();
+    return () => { clearInterval(timer); removeEventListener('offline', cut); };
+  },
+  states:[
+    { t:'送る前', note:'「このデータを送る」を押すと始まります。全部で2分ほどかかる速さです。' },
+    { t:'送っている', note:'細い線は大きくゆれますが、残り時間は静かに減ります。', do:(u) => { u.root.dataset.skip = 52; u.click('.go'); } },
+    { t:'遅くなった', note:'平均が下がったので、残り時間を直しました。待つか止めるかを選べます。', do:(u) => { u.root.dataset.skip = 40; u.click('.go'); u.click('.go'); u.root.dataset.net = 'slow'; u.root.dataset.skip = 26; u.click('.go'); } },
+    { t:'止めた', note:'どこまで届いたかを出します。「送るのをやめる」は、止めた後だけに出します。', do:(u) => { u.root.dataset.skip = 66; u.click('.go'); u.click('.go'); } },
+    { t:'切れた', note:'何が起きたか、どこまで届いたか、次にすることを書きます。', do:async (u) => { u.root.dataset.skip = 74; u.click('.go'); u.root.dataset.net = 'off'; await u.wait(1100); u.root.dataset.net = 'on'; } },
+    { t:'届いた', note:'受付番号と、次に何が起きるかを書きます。', do:(u) => { u.root.dataset.skip = 400; u.click('.go'); } },
+  ],
+  from:[['motion-signals/ui', '水門で切り取る、待ち時間の平均', 'でこぼこの値を、選んだ長さで平らにならして読む'], ['motion-signals/meter', '地震計：動かない針が、ゆれを描く', '動く線と、動かない基準の線を重ねて見せる']],
+  recipe:[['ならす長さ', '20秒の平均'], ['残り時間の直し方', '1秒に1秒ずつ減らす。計算と15%（または5秒）ずれた時が3秒続いたら直す'], ['きざみ', '1分以上は10秒、1分より短い時は5秒。5秒以下は「まもなく終わります」'], ['「遅い」と言う線', '平均が、いちばん速かった時の45%より下'], ['棒とグラフの動き', '1秒ごとの値を、1秒かけて同じ速さでつなぐ'], ['色', '赤紫 #b4005a は、進んだ量とならした線と大事なボタンだけ']],
+  reduce:'棒とグラフは、1秒ごとに次の値へ切りかわります。残り時間の出し方は同じです。',
+  prompt:`大きなファイルを送る画面に、ばたつかない残り時間を付けてください。HTML・CSS・JavaScriptだけで作ります。
+【場面】印刷会社へ1.8GBのPDFを送る入稿の画面。左に残り時間（44pxの太字）、進み具合の棒、送った量。右に最近60秒の速さのグラフ（縦は0〜30MB／秒）。
+【残り時間】直前の20秒の平均の速さで計算する。画面の数字は1秒に1秒ずつ減らし、計算と15%以上ずれた時が3秒続いたら直す。1分以上は10秒きざみ、短い時は5秒きざみ、5秒以下は「まもなく終わります」。
+【動き】棒は1秒ごとの値を1秒かけて同じ速さでつなぐ。グラフは左へ流す。細い灰色が1秒ごと、太い赤紫（#b4005a）が平均。
+【状態】送る前／計算中／送っている／遅くなった（待つか止めるか）／止めた／切れた／受け付けた（受付番号と次の連絡）。止めても切れても「続きから送る」で再開する。「送るのをやめる」は止めた後だけ出す。
+【使いやすさ】棒は role="progressbar"、状態の文は role="status"。毎秒の数字は読み上げない。
+【動きを減らす設定】棒とグラフは1秒ごとに切りかえる。`,
+});
+
 IT.voice = US.item({
   cls:'uw-voice', name:'音声メッセージの再生と波形', en:'Voice message player', tags:['音声', '再生', 'スライダー', '波形'],
   desc:'訪問看護の人が、次の担当へ声で残した申し送りです。<b>波形のくぼみは、話の切れ目。</b>押すとその場所から聞けるので、聞きのがした1文へすぐ戻れます。針が通った所だけ濃くなり、飛ばした所は薄いまま残るので、聞きのがしが残りません。音を出せない場所のために、話した文も一緒に進みます（見本は音を鳴らさず、時間だけを進めます）。',
@@ -520,11 +691,186 @@ IT.voice = US.item({
 【動きを減らす設定】針は1秒ごとに進める。`,
 });
 
+IT.pass = US.item({
+  cls:'uw-pass', name:'新しいパスワードの強さの目もり', en:'Password strength meter', tags:['パスワード', 'フォーム', '目もり', '見せる・かくす'],
+  desc:'図書館の利用者が、パスワードを決め直す画面です。強さは文字数で測り、<b>「あと何文字で変えられるか」を、目もりの上の針と文で同時に出します。</b>「aaaa」や「1234」のような並びは1文字と数えるので、文字を足したのに針が動かず、弱いわけに気づけます。針は少し行き過ぎてから止まるので、1文字ごとに変わったことが目に入ります。記号や大文字を混ぜる決まりは付けません。',
+  html:`
+    <section class="page">
+      <p class="place">月岡市立図書館　利用者のページ</p>
+      <form class="form" novalidate>
+        <h3>新しいパスワードを決める</h3>
+        <label class="lab" for="uw-pass-id">利用者番号</label>
+        <input class="who" id="uw-pass-id" name="username" autocomplete="username" value="2041-7736" readonly>
+        <label class="lab" for="uw-pass-new">新しいパスワード</label>
+        <div class="row">
+          <input class="new" id="uw-pass-new" type="password" name="new-password" autocomplete="new-password" aria-describedby="uw-pass-say" autocapitalize="off" spellcheck="false">
+          <button type="button" class="eye" aria-pressed="false">見せる</button>
+        </div>
+        <div class="scale" aria-hidden="true">
+          <i class="bar"></i><i class="needle"></i>
+          <span class="z0">弱い<b>0〜14文字</b></span><span class="z1">ふつう<b>15〜19</b></span><span class="z2">強い<b>20〜</b></span>
+        </div>
+        <p class="say" id="uw-pass-say"></p>
+        <p class="why" hidden></p>
+        <button type="submit" class="go">このパスワードに変える</button>
+        <p class="fail" role="alert"></p>
+        <p class="sr" role="status"></p>
+      </form>
+      <div class="done" hidden>
+        <h3 tabindex="-1">パスワードを変えました</h3>
+        <p>ほかの端末では、次に開いた時にもう一度ログインします。予約した本や借りている本は、そのまま残っています。</p>
+        <button type="button">別のパスワードに変え直す</button>
+      </div>
+      <aside class="tips">
+        <h4>覚えやすくて強い作り方</h4>
+        <p>関係のない言葉を3つか4つ、続けて書きます。場所・食べ物・色・動きから1つずつ選ぶと、作りやすくなります。</p>
+        <p>ほかのサイトで使っている物は、ここでは使わないでください。</p>
+      </aside>
+    </section>`,
+  css:`
+    .uw-pass{
+      --main:#17509c;        /* ボタンと、足りている時の色 */
+      --ink:#111; --sub:#4d4d4d; --rule:#b9bec6; --pale:#eef2f8; --bad:#b3190f; --focus:#c25b00;
+      /* 5%だけ行き過ぎて、2回ゆれて止まる針 */
+      --settle:.5s linear(0, .24 7%, .72 17%, 1 26%, 1.05 34%, 1.035 42%, .99 56%, .988 64%, 1.002 80%, 1);
+      color:var(--ink); background:#fff; font-size:17px;
+    }
+    .uw-pass .page{ display:grid; grid-template-columns:minmax(0, 1fr) 264px; column-gap:56px; padding:0 40px 36px; }
+    .uw-pass :is(h3, h4, p){ margin:0; }
+    .uw-pass .place{ grid-column:1 / -1; margin:0 -40px; padding:12px 40px; border-bottom:4px solid var(--main); font-size:15px; font-weight:700; }
+    .uw-pass .done{ min-height:280px; }
+    .uw-pass .done:not([hidden]) + .tips{ display:none; }
+    .uw-pass .tips{ align-self:start; margin-top:32px; padding:20px; background:var(--pale); font-size:15px; line-height:1.75; }
+    .uw-pass .tips h4{ font-size:16px; }
+    .uw-pass .tips p{ margin-top:8px; }
+    .uw-pass h3{ padding:24px 0 8px; font-size:28px; line-height:1.4; }
+    .uw-pass .done h3:focus-visible{ outline:none !important; }   /* 読み上げのために焦点を移すだけなので、枠は出さない */
+    .uw-pass .lab{ display:block; margin-top:8px; font-weight:700; line-height:1.6; }
+    .uw-pass .who{ width:100%; height:44px; padding:0; border:0; background:none; color:var(--sub); font-size:17px; font-variant-numeric:tabular-nums; }
+    .uw-pass .row{ display:flex; margin-top:4px; }
+    .uw-pass .new{ flex:1; min-width:0; height:52px; padding:0 12px; border:2px solid var(--ink); border-radius:0; background:#fff; font-size:19px; }
+    .uw-pass .eye{ width:96px; border:2px solid var(--ink); border-left:0; background:var(--pale); font-size:16px; font-weight:700; cursor:pointer; }
+    .uw-pass .new[aria-invalid=true]{ border-color:var(--bad); box-shadow:inset 0 0 0 1px var(--bad); }
+    /* 目もり：左はしが0文字、右はしが24文字。15と20に線を引く */
+    .uw-pass .scale{ container-type:inline-size; position:relative; height:64px; margin-top:20px; }
+    .uw-pass .scale::before{ content:""; position:absolute; inset:8px 0 auto; height:10px; background:linear-gradient(90deg, #fff 0 2px, transparent 0) 0 / calc(100% / 24) 100% #d5dae2; }
+    .uw-pass .bar{ position:absolute; inset:8px 0 auto; height:10px; background:var(--sub); transform:scaleX(var(--at, 0)); transform-origin:left; transition:transform var(--settle), background .15s; }
+    .uw-pass .needle{ position:absolute; left:-2px; top:0; width:4px; height:26px; background:var(--ink); transform:translateX(calc(var(--at, 0) * 100cqw)); transition:transform var(--settle); }
+    .uw-pass .enough .bar{ background:var(--main); }
+    .uw-pass .scale span{ position:absolute; top:26px; padding-left:8px; border-left:2px solid var(--rule); font-size:15px; line-height:1.4; color:var(--sub); }
+    .uw-pass .scale b{ display:block; font-size:12px; font-weight:400; }
+    .uw-pass .z0{ left:0; } .uw-pass .z1{ left:62.5%; } .uw-pass .z2{ left:83.33%; }
+    .uw-pass .scale .on{ border-color:var(--ink); color:var(--ink); font-weight:700; }
+    .uw-pass .say{ min-height:29px; margin-top:12px; line-height:1.7; }
+    .uw-pass .ng .say{ color:var(--bad); font-weight:700; }
+    .uw-pass .why{ font-size:15px; color:var(--sub); }
+    .uw-pass .go, .uw-pass .done button{ min-height:52px; margin-top:20px; padding:0 28px; border:2px solid var(--main); border-radius:0; background:var(--main); color:#fff; font-size:17px; font-weight:700; cursor:pointer; }
+    .uw-pass .go:hover{ background:#0f3b77; }
+    .uw-pass .go[aria-disabled=true]{ border-color:#666; background:#666; cursor:default; }
+    .uw-pass .done button{ background:#fff; color:var(--main); }
+    .uw-pass .fail{ margin-top:12px; color:var(--bad); font-weight:700; }
+    .uw-pass .fail:empty{ display:none; }
+    .uw-pass :is(button, input):focus-visible{ position:relative; outline:4px solid var(--focus); outline-offset:1px; }
+    .uw-pass .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+    .uw-pass [hidden]{ display:none; }
+    @container (max-width:680px){
+      .uw-pass .page{ grid-template-columns:minmax(0, 1fr); padding:0 16px 24px; }
+      .uw-pass .place{ margin:0 -16px; padding:12px 16px; }
+      .uw-pass h3{ font-size:23px; }
+      .uw-pass .eye{ width:76px; }
+      .uw-pass .scale span{ padding-left:5px; font-size:14px; }
+      .uw-pass .go{ width:100%; padding:0 12px; }
+      .uw-pass .done{ min-height:0; }
+    }
+    @media (prefers-reduced-motion:reduce){ .uw-pass{ --settle:0s linear; } }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), form = $('.form'), box = $('.new'), eye = $('.eye'), go = $('.go'), fail = $('.fail');
+    // 変える所。ここを、自分のサーバーへ送る fetch に替える（見本は1.2秒待つだけ。data-net="off" の時は失敗させる）
+    const send = () => new Promise((ok, no) => setTimeout(() => root.dataset.net === 'off' ? no() : ok(), 1200));
+    const NEED = 15, STRONG = 20, MAX = 24;
+    const COMMON = /password|passw0rd|qwerty|asdfgh|zxcvbn|letmein|welcome|library|tosyokan|toshokan/gi;   // よく使われる言葉。本物では、もっと長い一覧で調べる
+    let busy = false, quiet = 0, alive = true;
+
+    // 何文字ぶんの強さか。よくある言葉と、3文字以上の並び（aaa・123・cba）は1文字と数える
+    function measure(s){
+      const c = [...s.replace(COMMON, '\\u0000')].map((x) => x.codePointAt(0)), why = [];
+      if (c.includes(0)) why.push('よくある言葉');
+      let n = 0;
+      for (let i = 0; i < c.length; n++){
+        const step = c[i + 1] - c[i]; let j = i + 1;
+        if (Math.abs(step) <= 1) while (c[j + 1] - c[j] === step) j++; else j = i;
+        if (j - i >= 2){ why.push(step ? '続いた並び（1234 など）' : '同じ文字のくり返し'); i = j + 1; } else i++;
+      }
+      return { n, why:[...new Set(why)] };
+    }
+    function draw(){
+      const { n, why } = measure(box.value), k = n >= STRONG ? 2 : n >= NEED ? 1 : 0;
+      form.style.setProperty('--at', Math.min(n, MAX) / MAX);
+      form.classList.toggle('enough', k > 0);
+      ['.z0', '.z1', '.z2'].forEach((q, i) => $(q).classList.toggle('on', !!n && i === k));
+      const say = !n ? `${NEED}文字以上にしてください。記号や大文字は、入れなくてもかまいません。`
+        : k === 0 ? `あと${NEED - n}文字で、変えられるようになります。`
+        : k === 1 ? `変えられます。あと${STRONG - n}文字で「強い」になります。` : '変えられます。じゅうぶんに強いパスワードです。';
+      $('.say').textContent = say;
+      $('.why').textContent = why.length ? why.join('と') + 'は、まとめて1文字と数えています。' : ''; $('.why').hidden = !why.length;
+      clearTimeout(quiet); quiet = setTimeout(() => { $('.sr').textContent = n ? say + $('.why').textContent : ''; }, 800);   // 読み上げは、手が止まってから
+      return k > 0;
+    }
+    function hide(on){ box.type = on ? 'password' : 'text'; eye.textContent = on ? '見せる' : 'かくす'; eye.setAttribute('aria-pressed', String(!on)); }
+    box.addEventListener('input', () => { fail.textContent = ''; form.classList.remove('ng'); box.removeAttribute('aria-invalid'); draw(); });
+    eye.addEventListener('click', () => { const [a, b] = [box.selectionStart, box.selectionEnd]; hide(box.type === 'text'); box.focus({ preventScroll:true }); box.setSelectionRange(a, b); });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault(); if (busy) return;
+      if (!draw()){
+        const n = NEED - measure(box.value).n;
+        $('.say').textContent = $('.sr').textContent = box.value ? `まだ変えられません。あと${n}文字足りないので、関係のない言葉を足してください。` : '新しいパスワードを入れてください。';
+        clearTimeout(quiet); form.classList.add('ng');
+        box.setAttribute('aria-invalid', 'true'); return box.focus({ preventScroll:true });
+      }
+      busy = true; fail.textContent = ''; hide(true); box.readOnly = true; go.setAttribute('aria-disabled', 'true'); go.textContent = '変えています';
+      let ok = true; try{ await send(); }catch(x){ ok = false; }
+      if (!alive) return;
+      busy = false; box.readOnly = false; go.removeAttribute('aria-disabled'); go.textContent = 'このパスワードに変える';
+      if (!ok) return void (fail.textContent = '変えられませんでした。いまのパスワードは、前のままです。通信を確かめて、もう一度押してください。');
+      box.value = ''; draw(); form.hidden = true; $('.done').hidden = false; $('.done h3').focus({ preventScroll:true });
+    });
+    $('.done button').addEventListener('click', () => { $('.done').hidden = true; form.hidden = false; box.focus({ preventScroll:true }); });
+    draw();
+    return () => { alive = false; clearTimeout(quiet); };
+  },
+  states:[
+    { t:'書く前', note:'欄に文字を入れてみてください。貼り付けや、パスワードの管理アプリからの入力もできます。' },
+    { t:'足りない', note:'針が15の線より手前。あと何文字かを文でも出します。', do:async (u) => { await u.type('.new', 'yuyake-de', 45); } },
+    { t:'並びが多い', note:'13文字入れても、5文字ぶんにしかなりません。1文字と数えたわけを出します。', do:async (u) => { u.click('.eye'); await u.type('.new', 'kaze123456789', 45); } },
+    { t:'ふつう', note:'線をこえると、棒が青に変わり、変えられるようになります。', do:async (u) => { u.click('.eye'); await u.type('.new', 'yuyake-densha-ko', 45); } },
+    { t:'短いまま押した', note:'欄を赤い枠にし、足りない文字数を出して、欄へ戻します。', do:async (u) => { await u.type('.new', 'yuyake-de', 30); u.click('.go'); } },
+    { t:'送れなかった', note:'通信の失敗。入れた文字は残るので、もう一度押すだけです。', do:async (u) => { u.root.dataset.net = 'off'; u.set('.new', 'yuyake-densha-koneko-7'); u.click('.go'); await u.wait(1300); u.root.dataset.net = 'on'; } },
+    { t:'変えた', note:'次に何が起きるかを書きます。', do:async (u) => { u.set('.new', 'yuyake-densha-koneko-7'); u.click('.go'); await u.wait(1300); } },
+  ],
+  from:[['motion-signals/meter', '気圧計：たたくと針が飛んで追いつく', '針が少し行き過ぎ、ゆれながら本当の値で止まる']],
+  recipe:[['目もり', '0〜24文字。15文字から変えられ、20文字から「強い」'], ['針の動き', '0.5秒。5%行き過ぎて、2回ゆれて止まる（CSS の linear()）'], ['数え方（この見本の決まり）', '3文字以上の並び・くり返しと、よくある言葉は1文字'], ['読み上げ', '手が止まって0.8秒後に、1回だけ'], ['文字の欄', '高さ52px、線2px、字19px'], ['色', '青 #17509c／足りない間の棒 #4d4d4d／まちがい #b3190f']],
+  reduce:'針と棒は、ゆれずにその場所へすぐ移ります。文と数え方は同じです。',
+  prompt:`新しいパスワードを決める画面に、強さの目もりを付けてください。HTML・CSS・JavaScriptだけで作ります。
+【場面】市立図書館の利用者のページ。白地に黒い字、欄は2pxの黒い線で角は丸めない。青（#17509c）はボタンと、足りた時の棒だけに使う。
+【目もり】横の棒を24文字分とし、15文字（ふつう・ここから変えられる）と20文字（強い）に線と名前を置く。いまの長さに棒と針を合わせる。
+【動き】1文字入れるたびに、針が0.5秒で動き、5%だけ行き過ぎてから止まる。
+【数え方】文字数で測る。同じ文字や1234のような3文字以上の並び、よくある言葉は1文字と数え、その理由を下に出す。大文字や記号を混ぜる決まりは付けない。
+【文】「あと6文字で、変えられるようになります」のように、次にすることを書く。
+【状態】書く前／足りない／ふつう／強い／短いまま押した（欄へ戻す）／変えている／送れなかった（文字を残す）／変えた。
+【使いやすさ】見せる・かくすのボタンを付け、貼り付けを止めない。autocomplete="new-password" を付ける。読み上げは手が止まってから1回だけ。
+【動きを減らす設定】針はすぐその場所へ移す。`,
+});
+
 TABS.push(US.tab({
   intro:'波や計器には、<b>静まる・越える・ならす・そろう</b>という性格があります。それを、保存の表示、残り時間、グラフの線など、毎日の画面にある部品へ1つずつ移しました。上のボタンで、途中・失敗・空などの状態を見比べられます。',
   sections:[
-    { title:'いまの状態を知らせる', items:[IT.save, IT.offline] },
+    { title:'いまの状態を知らせる', items:[IT.save, IT.offline, IT.upload] },
     { title:'音と声をあつかう', items:[IT.voice] },
+    { title:'確かめて入れる', items:[IT.pass] },
   ],
 }));
+VD.annotate(TABS, {
+  '新しいパスワードの強さの目もり':{ source:[['NIST SP 800-63B-4：パスワード（英語）', 'https://pages.nist.gov/800-63-4/sp800-63b.html']], checked:'2026年12月25日' },
+});
+
 })();
