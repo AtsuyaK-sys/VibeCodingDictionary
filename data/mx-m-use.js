@@ -807,6 +807,232 @@ IT.import = US.item({
 【動きを減らす設定】札は飛ばさず、枠の色をすぐ替える。`,
 });
 
+IT.board = US.item({
+  cls:'um-board', name:'カードを動かす進み具合の板', en:'Kanban board', tags:['並べて動かす', 'ドラッグ', 'キーボード'],
+  desc:'靴の修理屋で、預かった靴がどの工程にあるかを見る板です。<b>札をつかむと、動かした向きと反対へ少し傾き、置くと傾きが消えてぴたりと収まります。</b>「修理中」は3足まで。いっぱいの列や、工程を飛ばす置き方は、置く前に理由が出ます。押して選ぶ方法と、キーボードでも同じことができます。',
+  html:`
+    <div class="box">
+      <h3 class="ttl">修理の進み具合</h3>
+      <div class="cols">
+        <section class="col" aria-labelledby="um-board-1"><h4 id="um-board-1">受けつけ</h4><span class="n"></span><ul>
+          <li><button type="button" class="card"><b>214</b><span class="k">茶の革靴</span><span class="w">かかとの交換</span><span class="d">1月16日（土）</span><i class="grip"></i></button></li>
+          <li><button type="button" class="card"><b>215</b><span class="k">白いスニーカー</span><span class="w">底のはり直し</span><span class="d">1月18日（月）</span><i class="grip"></i></button></li></ul></section>
+        <section class="col" data-max="3" aria-labelledby="um-board-2"><h4 id="um-board-2">修理中</h4><span class="n"></span><ul>
+          <li><button type="button" class="card"><b>208</b><span class="k">黒のブーツ</span><span class="w">ファスナーの交換</span><span class="d">1月15日（金）</span><i class="grip"></i></button></li>
+          <li><button type="button" class="card"><b>211</b><span class="k">赤いパンプス</span><span class="w">かかとの交換</span><span class="d">1月15日（金）</span><i class="grip"></i></button></li>
+          <li><button type="button" class="card"><b>212</b><span class="k">登山靴</span><span class="w">底の張りかえ</span><span class="d">1月20日（水）</span><i class="grip"></i></button></li></ul></section>
+        <section class="col" aria-labelledby="um-board-3"><h4 id="um-board-3">仕上げ</h4><span class="n"></span><ul>
+          <li><button type="button" class="card"><b>206</b><span class="k">紺のローファー</span><span class="w">ぬい直し</span><span class="d">1月14日（木）</span><i class="grip"></i></button></li></ul></section>
+        <section class="col" aria-labelledby="um-board-4"><h4 id="um-board-4">お渡し</h4><span class="n"></span><ul></ul></section>
+      </div>
+      <div class="say"><p role="status"></p><button type="button" class="undo" hidden>元に戻す</button></div>
+    </div>`,
+  css:`
+    .um-board{
+      --held:#7b1e2e;      /* つかんでいる札と、断る時 */
+      --ink:#1e2327; --base:#dfe4e6; --line:#a9b2b7; --sub:#4a555c; --focus:#0a5fd0;
+      --settle:260ms;      /* 札が収まる長さ */
+      color:var(--ink); background:var(--base);
+    }
+    .um-board .box{ position:relative; }
+    .um-board .ttl{ margin:0; padding:20px 24px 14px; font-size:22px; line-height:1.4; }
+    .um-board .cols{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); padding:0 12px; }
+    .um-board .col{ display:grid; grid-template-columns:1fr auto; grid-template-rows:auto 1fr; min-height:392px; padding:0 12px 12px; border-left:1px solid var(--line); }
+    .um-board .col:first-child{ border-left:0; }
+    .um-board h4{ margin:0; font-size:16px; line-height:32px; } .um-board .n{ font-size:14px; line-height:32px; font-variant-numeric:tabular-nums; }
+    .um-board .col.full .n{ font-weight:700; }
+    .um-board ul{ grid-column:1 / -1; display:grid; align-content:start; gap:8px; margin:0; padding:4px 0 0; list-style:none; }
+    .um-board li{ min-width:0; }
+    /* 札。左上の角を落とし、ひもの穴をあける */
+    .um-board .card{ position:relative; display:grid; grid-template-columns:auto 1fr; gap:0 10px; width:100%; min-height:84px; padding:10px 8px 10px 28px;
+      border:0; background:#fff; color:inherit; font:inherit; font-size:14px; line-height:1.5; text-align:left; cursor:grab; user-select:none; -webkit-user-select:none; }
+    .um-board .card::before{ content:""; position:absolute; left:0; top:0; width:24px; height:30px;
+      background:radial-gradient(circle at 14px 21px, var(--base) 4.5px, transparent 5px), linear-gradient(135deg, var(--base) 9px, transparent 9.5px); }
+    .um-board .card b{ font-size:22px; line-height:24px; font-variant-numeric:tabular-nums; } .um-board .d{ align-self:center; font-size:13px; }
+    .um-board .k, .um-board .w{ grid-column:1 / -1; } .um-board .k{ order:2; font-size:15px; font-weight:700; } .um-board .w{ order:3; }
+    .um-board .grip{ position:absolute; right:0; top:0; width:44px; height:44px; padding:12px 15px 11px; background:radial-gradient(circle, var(--sub) 1.5px, transparent 2px) 0 0 / 7px 7px content-box content-box; touch-action:none; }   /* 指で引く時は、この点の所 */
+    .um-board .card:hover{ box-shadow:0 0 0 1px var(--ink); }
+    .um-board .card[aria-pressed=true], .um-board .ghost .card{ background:var(--held); color:#fff; }
+    .um-board [aria-pressed=true] .grip, .um-board .ghost .grip{ --sub:#fff; }
+    /* 引っぱっている間：元の札はかくし、行き先に同じ大きさの空きを作る */
+    .um-board .away{ display:none; } .um-board .wait{ visibility:hidden; }
+    .um-board .gap{ min-height:84px; border:2px dashed var(--held); }
+    .um-board .ghost{ position:absolute; z-index:5; left:0; top:0; pointer-events:none; transform-origin:50% 0; }
+    .um-board .ghost .card{ cursor:grabbing; box-shadow:0 8px 14px rgb(30 35 39 / .3); }
+    .um-board .why{ margin:0; padding:10px; border:2px solid var(--held); color:var(--held); font-size:14px; font-weight:700; line-height:1.55; word-break:auto-phrase; }
+    .um-board .here{ min-height:48px; width:100%; border:2px dashed var(--held); background:none; color:var(--held); font-weight:700; cursor:pointer; } .um-board .here:hover{ background:#fff; }
+    .um-board .empty{ padding:12px 0; font-size:14px; color:var(--sub); }
+    .um-board .say{ position:sticky; z-index:4; bottom:0; display:flex; align-items:center; gap:16px; min-height:56px; padding:4px 24px; background:var(--ink); color:#fff; font-size:15px; --focus:#fff; }
+    .um-board .say p{ flex:1; margin:0; line-height:1.55; word-break:auto-phrase; }
+    .um-board .undo{ min-height:44px; padding:0 16px; border:1px solid #fff; background:none; font-weight:700; white-space:nowrap; cursor:pointer; }
+    .um-board button:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; } .um-board [hidden]{ display:none; }
+    @container (max-width:640px){
+      .um-board .ttl{ padding:16px 16px 8px; } .um-board .cols{ grid-template-columns:minmax(0, 1fr); padding:0 16px 16px; }
+      .um-board .col{ min-height:0; padding:6px 0 14px; border-left:0; border-top:1px solid var(--line); }
+      .um-board ul{ grid-template-columns:repeat(2, minmax(0, 1fr)); } .um-board .say{ padding:4px 16px; }
+      .um-board .card{ padding:10px 4px 10px 26px; } .um-board .d{ grid-column:1 / -1; order:4; }
+      .um-board .full-row{ grid-column:1 / -1; }
+    }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), $$ = (q, e = root) => [...e.querySelectorAll(q)];
+    const box = $('.box'), cols = $$('.col'), say = $('.say p'), undo = $('.undo'), calm = matchMedia('(prefers-reduced-motion:reduce)');
+    const NAME = cols.map((c) => c.querySelector('h4').textContent), HOW = '札を引くか、押して選んで動かします。スペースキーと矢印キーでも動かせます。';
+    const at = (li) => cols.indexOf(li.closest('.col')), num = (li) => li.querySelector('b').textContent;
+    const cards = (c) => $$('li:not(.gap, .away)', c).filter((x) => x.querySelector('.card'));       // その列に、いまある札
+    let held = null, drag = null, last = null;        // 押して選んだ札・引っぱっている札・元に戻すための控え
+
+    // 置けない理由。置けるなら空の文字
+    function why(from, to){
+      if (to === from) return '';
+      if (to > from + 1) return '先に「' + NAME[from + 1] + '」へ動かしてください';
+      const max = +cols[to].dataset.max; return max && cards(cols[to]).length >= max ? max + '足でいっぱいです。1足を先へ進めると置けます' : '';
+    }
+    // 並びを変える時、変わる前の場所から今の場所へすべらせる
+    function flip(change){
+      const all = $$('li'), was = new Map(all.map((e) => [e, e.getBoundingClientRect()])); change(); if (calm.matches) return;
+      all.forEach((e) => {
+        const a = was.get(e), b = e.getBoundingClientRect(), x = a.left - b.left, y = a.top - b.top; if (!a.width || !b.width || (!x && !y)) return;
+        e.animate({ transform:[`translate(${x}px, ${y}px)`, 'none'] }, { duration:220, easing:'cubic-bezier(.2, .7, .3, 1)' });
+      });
+    }
+    function draw(){
+      $$('.why, .here, .empty').forEach((e) => (e.closest('li') || e).remove());
+      cols.forEach((c, k) => {
+        const n = cards(c).length, max = +c.dataset.max; c.querySelector('.n').textContent = n + (max ? '／' + max : '') + '足'; c.classList.toggle('full', !!max && n >= max);
+        const no = (drag || held) && why((drag || held).from, k);
+        if (no && (held || drag.over === k)) row(c, 'p', 'why', no);
+        else if (held && k !== at(held.li)) row(c, 'button', 'here', 'ここへ置く').addEventListener('click', () => { flip(() => c.querySelector('ul').append(held.li)); put(); });
+        else if (!n && !c.querySelector('.gap')) row(c, 'p', 'empty', k === 3 ? '渡せる靴はまだありません' : '靴はありません');
+      });
+    }
+    function row(c, tag, cls, text){
+      const li = document.createElement('li'), e = document.createElement(tag); if (tag === 'button') e.type = 'button';
+      e.className = cls; e.textContent = text; li.className = 'full-row'; li.append(e); c.querySelector('ul').append(li); return e;
+    }
+    const tell = (text, back = false) => { say.textContent = text; undo.hidden = !back; };
+
+    /* 押して選ぶ・キーボード */
+    function hold(li){
+      held = { li, from:at(li), next:li.nextElementSibling }; li.querySelector('.card').setAttribute('aria-pressed', 'true'); draw();
+      tell(num(li) + 'を選びました。「ここへ置く」を押すか、矢印キーで動かしてスペースで置きます。Escでやめます');
+    }
+    function put(){
+      const { li, from, next } = held, to = at(li); held = null; li.querySelector('.card').removeAttribute('aria-pressed');
+      if (to !== from){ last = { li, from, next }; tell(num(li) + 'を「' + NAME[from] + '」から「' + NAME[to] + '」へ動かしました', true); } else tell(num(li) + 'を置きました');
+      draw(); li.querySelector('.card').focus({ preventScroll:true });
+    }
+    function cancel(){
+      const { li, from, next } = held; held = null; li.querySelector('.card').removeAttribute('aria-pressed');
+      flip(() => { back(li, from, next); draw(); }); tell(num(li) + 'を元の場所に戻しました'); li.querySelector('.card').focus({ preventScroll:true });
+    }
+    // 元の列の、元の順番へ戻す（next は、すぐ後ろにあった札）
+    const back = (li, from, next) => { const ul = cols[from].querySelector('ul'); ul.insertBefore(li, next && next.parentNode === ul ? next : null); };
+    root.addEventListener('keydown', (e) => {
+      if (!held || !e.target.closest('.card')) return;
+      const { li, from } = held, k = at(li), side = { ArrowLeft:-1, ArrowRight:1 }[e.key], up = { ArrowUp:-1, ArrowDown:1 }[e.key];
+      if (e.key === 'Escape'){ e.preventDefault(); return cancel(); }
+      if (!side && !up) return; e.preventDefault();
+      if (side && cols[k + side]){
+        const no = why(from, k + side);
+        if (no){                                         // 置けない列へは、少し動いて戻る
+          if (!calm.matches) li.animate({ transform:['none', `translateX(${10 * side}px)`, 'none'] }, { duration:220, easing:'ease-out' });
+          return tell('「' + NAME[k + side] + '」には置けません。' + no);
+        }
+        flip(() => { cols[k + side].querySelector('ul').append(li); draw(); }); tell('「' + NAME[k + side] + '」の' + cards(cols[k + side]).length + '番目');
+      }
+      const list = cards(cols[k]), i = list.indexOf(li) + up;
+      if (up && list[i]){ flip(() => up < 0 ? list[i].before(li) : list[i].after(li)); tell('「' + NAME[k] + '」の' + (i + 1) + '番目'); }
+      li.querySelector('.card').focus({ preventScroll:true });
+    });
+
+    /* 引っぱる */
+    function start(e, li){
+      const r = li.getBoundingClientRect(), g = document.createElement('div'), gap = document.createElement('li'); if (held) cancel();
+      g.className = 'ghost'; g.style.width = r.width + 'px'; g.setAttribute('aria-hidden', 'true');           // 指についてくる札（写し）
+      g.append(li.querySelector('.card').cloneNode(true)); g.firstChild.tabIndex = -1; box.append(g);
+      cols.forEach((c) => { c.style.minHeight = c.offsetHeight + 'px'; });       // 縦に積んだ時、札が抜けた列が縮んで、下の列が逃げないようにする
+      gap.className = 'gap'; gap.style.height = r.height + 'px'; li.after(gap); li.classList.add('away');
+      drag = { li, g, gap, from:at(li), next:gap.nextElementSibling, over:at(li), dx:e.clientX - r.left, dy:e.clientY - r.top,
+        x:r.left, y:r.top, px:r.left, a:0, v:0, t:performance.now() };                      // 今の場所・1コマ前の横の場所・傾き・傾く速さ・時刻
+      tell(num(li) + 'を動かしています'); draw(); drag.raf = requestAnimationFrame(swing);
+    }
+    // 札の傾き。横の速さに遅れてついてくる、ばね（指についてくる動きなので、ここだけ毎コマ計算する）
+    function swing(now){
+      if (!drag) return;
+      const d = drag, dt = Math.max(.004, Math.min(.032, (now - d.t) / 1000)), speed = (d.x - d.px) / dt, B = box.getBoundingClientRect(); d.t = now; d.px = d.x;
+      const aim = calm.matches ? 0 : Math.max(-9, Math.min(9, -speed * .012));
+      d.v += ((aim - d.a) * 190 - d.v * 17) * dt; d.a += d.v * dt;
+      d.now = `translate(${d.x - B.left}px, ${d.y - B.top}px) rotate(${d.a.toFixed(2)}deg)`; d.g.style.transform = d.now; d.raf = requestAnimationFrame(swing);
+    }
+    function move(e){
+      const d = drag, x = e.clientX, y = e.clientY; d.x = x - d.dx; d.y = y - d.dy;
+      const over = cols.findIndex((c) => { const r = c.getBoundingClientRect(); return x >= r.left && x < r.right && y >= r.top && y < r.bottom; }); if (over < 0) return;
+      const no = why(d.from, over), wide = cols[0].offsetTop === cols[1].offsetTop;           // wide：列が横に並んでいるか
+      if (over !== d.over){ d.over = over; tell(no ? '「' + NAME[over] + '」には置けません。' + no : num(d.li) + 'を「' + NAME[over] + '」へ'); }
+      const after = (c) => { const r = c.getBoundingClientRect(); return y < r.top || (y < r.bottom && (wide ? y < r.top + r.height / 2 : x < r.left + r.width / 2)); };
+      const to = no ? d.from : over, before = no ? d.next : cards(cols[to]).find(after) || null;
+      if (d.to === to && d.before === before && d.no === no) return;
+      d.to = to; d.before = before; d.no = no; flip(() => { back(d.gap, to, before); draw(); });
+    }
+    function drop(ok){
+      const d = drag, over = d.over, no = why(d.from, over); drag = null; cancelAnimationFrame(d.raf);
+      if (!ok) back(d.gap, d.from, d.next);
+      d.li.classList.remove('away'); d.gap.replaceWith(d.li); const to = at(d.li); cols.forEach((c) => { c.style.minHeight = ''; });
+      if (ok && no) tell('「' + NAME[over] + '」には置けません。' + no);
+      else if (ok && to !== d.from){ last = { li:d.li, from:d.from, next:d.next }; tell(num(d.li) + 'を「' + NAME[d.from] + '」から「' + NAME[to] + '」へ動かしました', true); }
+      else tell(HOW);
+      draw(); const B = box.getBoundingClientRect(), r = d.li.getBoundingClientRect();
+      const end = () => { d.g.remove(); d.li.classList.remove('wait'); d.li.querySelector('.card').focus({ preventScroll:true }); };
+      if (calm.matches) return end(); d.li.classList.add('wait');
+      const goal = `translate(${r.left - B.left}px, ${r.top - B.top}px) rotate(0deg)`;
+      d.g.animate({ transform:[d.now || goal, goal] }, { duration:260, easing:'cubic-bezier(.2, .8, .3, 1)', fill:'forwards' }).onfinish = end;
+    }
+    let press = null, skip = false;
+    root.addEventListener('pointerdown', (e) => {
+      const card = e.target.closest('.card'); skip = false;
+      if (!card || e.button || drag || (e.pointerType === 'touch' && !e.target.closest('.grip'))) return;      // 指の時は、点の印だけ引ける
+      press = { li:card.closest('li'), x:e.clientX, y:e.clientY };
+    });
+    const onMove = (e) => {
+      if (drag) return move(e); if (!press || Math.hypot(e.clientX - press.x, e.clientY - press.y) < 5) return;
+      start({ clientX:press.x, clientY:press.y }, press.li); press = null; move(e);
+    };
+    const onUp = () => { press = null; if (drag){ skip = true; drop(true); } }, onStop = () => { press = null; if (drag) drop(false); };
+    const onKey = (e) => { if (e.key === 'Escape') onStop(); };
+    const outside = [['pointermove', onMove], ['pointerup', onUp], ['pointercancel', onStop], ['keydown', onKey]];
+    outside.forEach(([n, f]) => document.addEventListener(n, f));
+    root.addEventListener('click', (e) => {
+      const card = e.target.closest('.card'); if (!card || skip){ skip = false; return; }                      // 引いて置いた直後の click は使わない
+      const li = card.closest('li'); if (held && held.li === li) return put(); if (held) cancel(); hold(li);
+    });
+
+    undo.addEventListener('click', () => {
+      const { li, from, next } = last; flip(() => { back(li, from, next); draw(); });
+      tell(num(li) + 'を「' + NAME[from] + '」に戻しました'); li.querySelector('.card').focus({ preventScroll:true });
+    });
+    tell(HOW); draw();
+    return () => { if (drag) cancelAnimationFrame(drag.raf); outside.forEach(([n, f]) => document.removeEventListener(n, f)); };
+  },
+  states:[
+    { t:'ふつう', note:'「修理中」は3足でいっぱい。「お渡し」はまだ空です。' },
+    { t:'動かしている途中', note:'行き先に、札と同じ大きさの空きができます。離すと、そこへ収まります。', do:async (u) => { const c = u.$$('.card')[2], a = c.getBoundingClientRect(), b = u.$$('.col')[2].getBoundingClientRect(); await u.drag(c, b.left - a.left + 34, b.top - a.top + 30, 500, false); } },
+    { t:'いっぱいの列', note:'重ねた時点で、置けない理由と、どうすれば置けるかが出ます。', do:async (u) => { const c = u.$$('.card')[0], a = c.getBoundingClientRect(), b = u.$$('.col')[1].getBoundingClientRect(); await u.drag(c, b.left - a.left + 40, b.top - a.top + 60, 500, false); } },
+    { t:'置いた後', note:'どこからどこへ動かしたかを書き、「元に戻す」を出します。', do:async (u) => { const c = u.$$('.card')[2], a = c.getBoundingClientRect(), b = u.$$('.col')[2].getBoundingClientRect(); await u.drag(c, b.left - a.left + 14, b.top - a.top + 20, 400); await u.wait(350); } },
+    { t:'押して選んだ', note:'引っぱれない人のための道です。置ける列に「ここへ置く」が出ます。', do:async (u) => { u.click(u.$$('.card')[5]); } },
+    { t:'キーボードで動かした', note:'スペースでつかみ、右の矢印で「仕上げ」へ動かした所。Esc で元に戻ります。', do:async (u) => { const c = u.$$('.card')[3]; u.focus(c); u.click(c); await u.wait(200); u.key(c, 'ArrowRight'); await u.wait(300); } },
+  ],
+  from:[['motion-machines/build', 'タワークレーンの荷振れと止め方', 'つった荷は遅れて傾き、止める時に揺れを残さない']],
+  recipe:[['札の傾き', '横の速さの逆へ、最大9度。ばね 190・減衰 17（行きすぎは小さい）'], ['収まる', '260ミリ秒、cubic-bezier(.2, .8, .3, 1)。傾きも同時に0度へ'], ['ほかの札がよける', '220ミリ秒、cubic-bezier(.2, .7, .3, 1)'], ['置けない時', 'キーボードでは10px動いて220ミリ秒で戻る'], ['つかみ始め', '5px動いてから（ただ押しただけなら「選ぶ」になる）'], ['色', 'つかんだ札 #7b1e2e／文字 #1e2327／地 #dfe4e6']],
+  reduce:'札は傾けず、すべらせずに、すぐ場所を替えます。行き先の空きと、理由の文は同じに出ます。',
+  prompt:`靴の修理屋の「進み具合の板」を作ってください。HTML・CSS・JavaScriptだけで作ります。
+【組み方】列は「受けつけ」「修理中」「仕上げ」「お渡し」の4つ。札には番号・靴・直す所・渡す日を書く。640pxより狭い時は列を縦に積み、札を横2枚で並べる。
+【動き】つかんだ札は指についてきて、動かした向きと反対へ最大9度傾く。行き先には同じ大きさの空きを作り、ほかの札は0.22秒でよける。離すと0.26秒で収まり、傾きも同時に消える。
+【決まり】「修理中」は3足まで。工程は1つずつしか先へ進めない。置けない列に重ねたら、置く前に「3足でいっぱいです。1足を先へ進めると置けます」と理由を出し、離したら元へ戻す。
+【ほかの動かし方】札を押すと、置ける列に「ここへ置く」のボタンを出す。キーボードは、スペースでつかみ、矢印で列と順番を変え、スペースで置き、Escでやめる。
+【使いやすさ】動かしたら「208を「修理中」から「仕上げ」へ動かしました」と書き、元に戻すボタンを付ける。スマホでは、つかむ印だけを引っぱれるようにして、画面のスクロールをじゃましない。
+【動きを減らす設定】傾きとすべりを無くし、すぐ場所を替える。`,
+});
+
 const has = (...k) => k.map((n) => IT[n]).filter(Boolean);
 TABS.push(US.tab({
   intro:'どのサイトやアプリにもある部品に、機械の動きを1つずつ移しました。上のボタンで<b>途中・失敗・空などの状態</b>を見比べ、コードはそのまま1つのファイルとして使えます。',
