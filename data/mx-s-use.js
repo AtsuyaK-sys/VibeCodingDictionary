@@ -691,6 +691,163 @@ IT.voice = US.item({
 【動きを減らす設定】針は1秒ごとに進める。`,
 });
 
+IT.volume = US.item({
+  cls:'uw-vol', name:'音量の調節と消音', en:'Volume and mute', tags:['音量', 'スライダー', '消音', '再生'],
+  desc:'町のラジオ局の、聴くための画面です。消音を押すと、<b>つまみは前の値に残ったまま、棒の色だけが右から順に抜けます。</b>「8だったのを、いま消している」が見えるので、解いた時に急に鳴って驚きません。消音中につまみを動かすと、その音量で鳴り始めます。0まで下げてから解いた時も、下げる前の音量へ戻ります。見本は音を鳴らしません。',
+  html:`
+    <section class="page">
+      <div class="show">
+        <p class="on">ラジオ汐見<span></span></p>
+        <h3>夕方の便り</h3>
+        <p class="who">16:00〜18:00　話し手 瀬戸なぎさ</p>
+        <p class="song">いまの曲　葉山ノート「坂と自転車」</p>
+        <div class="listen">
+          <button type="button" class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tri" d="M7 4l13 8-13 8z"/><path class="sq" d="M5 5h14v14H5z"/></svg><span></span></button>
+          <p class="msg" role="status"></p>
+        </div>
+      </div>
+      <div class="vol">
+        <div class="cap"><label for="uw-vol-range">音量</label><output for="uw-vol-range"></output></div>
+        <div class="slide">
+          <div class="bars" aria-hidden="true"></div>
+          <input type="range" id="uw-vol-range" min="0" max="20" step="1" value="8">
+        </div>
+        <button type="button" class="mute" aria-pressed="false"><svg viewBox="0 0 28 24" aria-hidden="true"><path class="box" d="M3 9h4l6-5v16l-6-5H3z"/><path class="w1" d="M17 9q2 3 0 6"/><path class="w2" d="M20 6q4 6 0 12"/><path class="x" d="M17 9l7 6M24 9l-7 6"/></svg><span>消音</span></button>
+        <p class="tell"></p>
+      </div>
+    </section>`,
+  css:`
+    .uw-vol{
+      --sky:#cfe4ec;         /* 地 */
+      --ink:#0d2a3e;         /* 字と、鳴っている棒 */
+      --go:#c2331f;          /* 聴くボタンだけに使う */
+      --off:#a9c6d1;         /* 鳴っていない棒 */
+      --step:12ms;           /* 棒1本ごとのずれ。20本で0.24秒 */
+      --focus:#c2331f;
+      color:var(--ink); background:var(--sky);
+    }
+    .uw-vol .page{ display:grid; grid-template-columns:minmax(0, 1fr) 360px; }
+    .uw-vol :is(h3, p){ margin:0; }
+    .uw-vol .show{ padding:32px 40px 36px; }
+    .uw-vol .on{ display:flex; align-items:center; gap:16px; font-size:15px; font-weight:700; }
+    .uw-vol .on span{ font-weight:400; }
+    .uw-vol h3{ margin-top:32px; font-size:40px; font-weight:800; line-height:1.25; letter-spacing:.02em; }
+    .uw-vol .who{ margin-top:8px; font-size:16px; font-variant-numeric:tabular-nums; }
+    .uw-vol .song{ font-size:16px; }
+    .uw-vol .listen{ display:flex; align-items:center; gap:20px; min-height:84px; margin-top:28px; }
+    .uw-vol .play{ display:flex; align-items:center; justify-content:center; gap:12px; flex:none; width:148px; height:60px; border:0; border-radius:8px; background:var(--go); color:#fff; font-size:18px; font-weight:700; cursor:pointer; }
+    .uw-vol .play:hover{ background:#a02715; }
+    .uw-vol .play svg{ width:22px; height:22px; fill:currentColor; }
+    .uw-vol .play .sq, .uw-vol .playing .play .tri, .uw-vol .joining .play .tri{ display:none; }
+    .uw-vol :is(.playing, .joining) .play .sq{ display:block; }
+    .uw-vol .msg{ font-size:15px; line-height:1.6; }
+    .uw-vol .vol{ display:flex; flex-direction:column; padding:32px 32px 28px; background:#fff; }
+    .uw-vol .cap{ display:flex; align-items:baseline; justify-content:space-between; }
+    .uw-vol .cap label{ font-size:16px; font-weight:700; }
+    .uw-vol output{ font-size:40px; font-weight:800; line-height:1.1; font-variant-numeric:tabular-nums; }
+    .uw-vol .slide{ position:relative; margin:20px 0 16px; }
+    /* 棒は20本。右へ行くほど高い。鳴っている棒だけ、下から色が入る */
+    .uw-vol .bars{ display:flex; align-items:flex-end; gap:4px; height:72px; margin:0 12px; }
+    .uw-vol .bars i{ position:relative; flex:1; height:calc(12% + var(--i) * 4.4%); background:var(--off); overflow:hidden; }
+    .uw-vol .bars i::after{ content:""; position:absolute; inset:0; background:var(--ink); transform:scaleY(0); transform-origin:bottom; transition:transform .12s ease-out; }
+    .uw-vol .bars i.on::after{ transform:none; }
+    /* 消音を押した時だけ、1本ずつずらす：消す時は右から、戻す時は左から */
+    .uw-vol .wave .bars i::after{ transition-delay:calc(var(--i) * var(--step)); }
+    .uw-vol .wave.off .bars i::after{ transition-delay:calc((20 - var(--i)) * var(--step)); }
+    .uw-vol input{ display:block; width:100%; height:44px; margin:0; appearance:none; -webkit-appearance:none; background:linear-gradient(var(--ink), var(--ink)) center / calc(100% - 24px) 2px no-repeat; cursor:pointer; outline:none; }
+    .uw-vol input::-webkit-slider-thumb{ -webkit-appearance:none; width:24px; height:24px; border:4px solid var(--ink); border-radius:50%; background:var(--ink); }
+    .uw-vol input::-moz-range-thumb{ box-sizing:border-box; width:24px; height:24px; border:4px solid var(--ink); border-radius:50%; background:var(--ink); }
+    .uw-vol .off input::-webkit-slider-thumb{ background:#fff; }
+    .uw-vol .off input::-moz-range-thumb{ background:#fff; }
+    .uw-vol .slide:has(input:focus-visible){ outline:3px solid var(--focus); outline-offset:4px; }
+    .uw-vol .mute{ display:flex; align-items:center; justify-content:center; gap:12px; min-height:52px; border:2px solid var(--ink); border-radius:8px; background:#fff; font-size:16px; font-weight:700; cursor:pointer; }
+    .uw-vol .mute svg{ width:28px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .uw-vol .mute .box{ fill:currentColor; }
+    .uw-vol .mute .x, .uw-vol .off .mute :is(.w1, .w2), .uw-vol .low .mute .w2{ display:none; }
+    .uw-vol .off .mute .x{ display:block; }
+    .uw-vol .off .mute{ background:var(--ink); color:#fff; }
+    .uw-vol button:focus-visible{ outline:3px solid var(--focus); outline-offset:3px; }
+    .uw-vol .play:focus-visible{ outline-color:var(--ink); }
+    .uw-vol .tell{ min-height:48px; margin-top:12px; font-size:14px; line-height:1.7; }
+    @container (max-width:720px){
+      .uw-vol .page{ grid-template-columns:minmax(0, 1fr); }
+      .uw-vol .show{ padding:20px 16px 16px; }
+      .uw-vol h3{ margin-top:16px; font-size:32px; }
+      .uw-vol .listen{ flex-wrap:wrap; gap:8px 20px; margin-top:12px; }
+      .uw-vol .fail .listen{ margin-top:20px; min-height:0; }
+      .uw-vol .fail .msg{ flex-basis:100%; }
+      .uw-vol .vol{ padding:20px 16px 16px; }
+    }
+    @media (prefers-reduced-motion:reduce){ .uw-vol .bars i::after{ transition:none; } }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), page = $('.page'), vol = $('.vol'), range = $('input'), mute = $('.mute'), play = $('.play');
+    // 放送につなぐ所。本物では audio.play() を待つ（見本は1秒待つだけ。data-net="off" の時は失敗させる）
+    const join = () => new Promise((ok, no) => setTimeout(() => root.dataset.net === 'off' ? no() : ok(), 1000));
+    const MAX = 20;
+    for (let i = 1; i <= MAX; i++) $('.bars').insertAdjacentHTML('beforeend', `<i style="--i:${i}"></i>`);
+    const bars = [...root.querySelectorAll('.bars i')];
+    let muted = false, before = +range.value, keep = 0, state = 'stop', alive = true, turn = 0;
+
+    function draw(){
+      const v = +range.value, off = muted || v === 0;
+      vol.classList.toggle('off', off); vol.classList.toggle('low', v <= 8);
+      bars.forEach((b, i) => b.classList.toggle('on', !off && i < v));
+      $('output').textContent = off ? '0' : v;
+      range.setAttribute('aria-valuetext', off ? (v ? `消音中。解くと${v}` : '0。音は出ていません') : `${v}／${MAX}`);
+      mute.setAttribute('aria-pressed', String(off));
+      $('.tell').textContent = off ? `解くと、${v || before}に戻ります。放送は続いています。` : v >= 17 ? '大きな音です。ヘッドホンの時は、下げてから聴いてください。' : '';
+      // 本物では、ここで audio.volume = off ? 0 : (v / MAX) ** 2。2乗すると、小さい音の側を細かく調節できる
+    }
+    function toggle(){
+      const off = muted || +range.value === 0;
+      if (off && +range.value === 0) range.value = before;
+      muted = !off; vol.classList.add('wave'); draw();
+    }
+    range.addEventListener('input', () => {
+      muted = false; vol.classList.remove('wave'); draw();
+      clearTimeout(keep); keep = setTimeout(() => { if (+range.value) before = +range.value; }, 1000);   // 下げていく途中の値は覚えない
+    });
+    mute.addEventListener('click', toggle);
+    root.addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'm' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) toggle(); });
+
+    function show(s){
+      state = s; page.classList.toggle('playing', s === 'play'); page.classList.toggle('joining', s === 'join'); page.classList.toggle('fail', s === 'fail');
+      play.querySelector('span').textContent = { stop:'聴く', join:'止める', play:'止める', fail:'つなぎ直す' }[s];
+      $('.on span').textContent = s === 'play' ? '放送中・17:20' : '17:20';
+      $('.msg').textContent = { stop:'', join:'つないでいます', play:'', fail:'放送につながりません。電波の強い所で、もう一度つないでください。' }[s];
+    }
+    play.addEventListener('click', async () => {
+      const me = ++turn;
+      if (state === 'join' || state === 'play') return show('stop');
+      show('join');
+      let ok = true; try{ await join(); }catch(e){ ok = false; }
+      if (alive && me === turn) show(ok ? 'play' : 'fail');
+    });
+    show('stop'); draw();
+    return () => { alive = false; clearTimeout(keep); };
+  },
+  states:[
+    { t:'聴いている', note:'つまみは矢印キーで1つずつ、PageUp・PageDown で大きく動きます。M キーで消音です。', do:async (u) => { u.click('.play'); await u.wait(1050); } },
+    { t:'消音', note:'棒の色が右から抜けます。つまみは8の所に、白抜きで残ります。', do:async (u) => { u.click('.play'); await u.wait(1050); u.click('.mute'); } },
+    { t:'消音を解いた', note:'左から色が戻り、前と同じ8で止まります。', do:async (u) => { u.click('.play'); await u.wait(1050); u.click('.mute'); await u.wait(700); u.click('.mute'); } },
+    { t:'いちばん大きい', note:'17から上は、注意の文を出します。', do:async (u) => { u.click('.play'); await u.wait(1050); u.set('input', 20); } },
+    { t:'0まで下げた', note:'消音と同じ扱いです。消音を解くと、下げる前の8に戻ります。', do:async (u) => { u.click('.play'); await u.wait(1050); for (const v of [6, 4, 2, 1, 0]){ u.set('input', v); await u.wait(60); } } },
+    { t:'つないでいる', note:'押してすぐ「止める」に変わるので、待つのをやめられます。', do:async (u) => { u.click('.play'); } },
+    { t:'つながらない', note:'理由と、次にすることを出します。ボタンは「つなぎ直す」に変わります。', do:async (u) => { u.root.dataset.net = 'off'; u.click('.play'); await u.wait(1050); u.root.dataset.net = 'on'; } },
+  ],
+  from:[['motion-signals/sound', 'ホールの響き：1回の拍手が、折れて重なる', '幕を下ろすと、並んだ棒が後ろから順に消える']],
+  recipe:[['目もり', '0〜20。棒も20本で、高さは16〜100%'], ['消音の動き', '1本0.12秒。12ミリ秒ずつずらし、20本で0.36秒。消す時は右から、戻す時は左から'], ['つまみを動かした時', 'ずらさず、すぐ0.12秒で変える'], ['覚えておく音量', '0でなく、1秒より長くそのままだった、最後の音量'], ['実際の音の大きさ', '（目もり÷20）の2乗を audio.volume に渡す'], ['色', '地 #cfe4ec／字と棒 #0d2a3e／聴くボタン #c2331f']],
+  reduce:'棒はずらさず、まとめて切りかえます。つまみが残ること、数と文は同じです。',
+  prompt:`音量の調節と消音の部品を作ってください。HTML・CSS・JavaScriptだけで作ります。
+【場面】町のラジオ局の聴く画面。水色の地（#cfe4ec）に番組名を大きく出し、右の白い所に音量を置く。赤（#c2331f）は「聴く」ボタンだけに使う。
+【音量】0〜20の本物の input type="range"。上に高さの違う棒を20本並べ、いまの値までを紺で塗る。数字も大きく出す。
+【消音】ボタンかMキーで切りかえる。棒の色が右から1本12ミリ秒ずつずれて抜け、つまみは前の値に白抜きで残る。「解くと、8に戻ります」と書く。解くと左から色が戻る。
+【決まり】消音中につまみを動かしたら、消音を解いてその音量にする。0まで下げた時も消音と同じ扱いにし、解いたら下げる前の音量（1秒より長くそのままだった、0でない値）へ戻す。17以上では、ヘッドホンの注意を出す。
+【状態】聴いている／消音／最大／0／つないでいる／つながらない（「つなぎ直す」）。
+【使いやすさ】aria-valuetext に「消音中。解くと8」を入れる。消音のボタンは aria-pressed を付ける。
+【動きを減らす設定】棒をずらさず、まとめて切りかえる。`,
+});
+
 IT.pass = US.item({
   cls:'uw-pass', name:'新しいパスワードの強さの目もり', en:'Password strength meter', tags:['パスワード', 'フォーム', '目もり', '見せる・かくす'],
   desc:'図書館の利用者が、パスワードを決め直す画面です。強さは文字数で測り、<b>「あと何文字で変えられるか」を、目もりの上の針と文で同時に出します。</b>「aaaa」や「1234」のような並びは1文字と数えるので、文字を足したのに針が動かず、弱いわけに気づけます。針は少し行き過ぎてから止まるので、1文字ごとに変わったことが目に入ります。記号や大文字を混ぜる決まりは付けません。',
@@ -793,7 +950,7 @@ IT.pass = US.item({
 
     // 何文字ぶんの強さか。よくある言葉と、3文字以上の並び（aaa・123・cba）は1文字と数える
     function measure(s){
-      const c = [...s.replace(COMMON, '\\u0000')].map((x) => x.codePointAt(0)), why = [];
+      const c = [...s.replace(COMMON, '\u0000')].map((x) => x.codePointAt(0)), why = [];
       if (c.includes(0)) why.push('よくある言葉');
       let n = 0;
       for (let i = 0; i < c.length; n++){
@@ -865,7 +1022,7 @@ TABS.push(US.tab({
   intro:'波や計器には、<b>静まる・越える・ならす・そろう</b>という性格があります。それを、保存の表示、残り時間、グラフの線など、毎日の画面にある部品へ1つずつ移しました。上のボタンで、途中・失敗・空などの状態を見比べられます。',
   sections:[
     { title:'いまの状態を知らせる', items:[IT.save, IT.offline, IT.upload] },
-    { title:'音と声をあつかう', items:[IT.voice] },
+    { title:'音と声をあつかう', items:[IT.voice, IT.volume] },
     { title:'確かめて入れる', items:[IT.pass] },
   ],
 }));
