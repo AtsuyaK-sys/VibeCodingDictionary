@@ -684,6 +684,132 @@ IT.card = US.item({
 【動きを減らす設定】回る途中を見せず、すぐ入れかえる。`,
 });
 
+IT.nest = US.item({
+  cls:'ud-room', name:'奥へ進む3段の設定メニュー', en:'Nested settings with depth', tags:['設定', '階層', 'パンくず'],
+  desc:'いちご農園の、温室を見張るアプリの設定です。<b>項目を選ぶと次の画面が奥から近づいて、通ってきた画面は外わくになって残ります。</b>わくの数を見れば何段目にいるかが分かり、わくの上の名前を押せば、そこまで一度に戻れます。設定を変えると、左の温室の表示がその場で変わります。',
+  html:`
+    <div class="page">
+      <section class="farm" aria-label="温室の今"><h3>温室の今<span>1月18日（月）13:40</span></h3><ul></ul><p class="tell"></p></section>
+      <div class="hall" role="group" aria-label="設定"></div>
+    </div>`,
+  css:`
+    .ud-room{
+      --w1:#17352a; --w2:#2b5a46; --w3:#43765e;      /* 外わくの色。奥へ行くほど明るい */
+      --ink:#14241c; --sub:#52635a; --line:#cfdad3; --hot:#ad3a12; --cold:#1f5f8b; --focus:#d97706;
+      --bar:46px;            /* 残る外わくの、上の高さ */
+      --side:12px;           /* 残る外わくの、横の幅 */
+      --far:-280px;          /* 次の画面が出てくる奥行き */
+      --t:.38s; --ease:cubic-bezier(.2, .8, .2, 1);
+      color:var(--ink); background:#e9f0eb;
+    }
+    .ud-room .page{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 440px); }
+    .ud-room .farm{ padding:26px 32px; display:flex; flex-direction:column; } .ud-room h3{ margin:0 0 12px; font-size:18px; line-height:1.5; } .ud-room h3 span{ margin-left:16px; font-size:14px; font-weight:400; color:var(--sub); }
+    .ud-room ul{ list-style:none; margin:0; padding:0; } .ud-room .farm li{ padding:14px 0 16px; border-top:1px solid #b9c8bf; }
+    .ud-room .row1{ display:flex; align-items:baseline; gap:12px; } .ud-room .row1 b{ font-size:16px; } .ud-room .row1 em{ flex:none; font-style:normal; font-size:14px; font-weight:700; color:var(--hot); } .ud-room .cold em{ color:var(--cold); } .ud-room .row1 strong{ margin-left:auto; font-size:30px; line-height:1.2; font-weight:600; font-variant-numeric:tabular-nums; } .ud-room .hot strong{ color:var(--hot); } .ud-room .cold strong{ color:var(--cold); }
+    /* 0〜45℃のものさし。線は、知らせる温度 */
+    .ud-room .rule{ position:relative; height:8px; margin:10px 0 20px; background:#c9d7ce; } .ud-room .rule i{ position:absolute; top:-4px; width:2px; height:16px; background:var(--ink); transition:left .2s; } .ud-room .rule small{ position:absolute; top:12px; font-size:12px; line-height:1.4; color:var(--sub); font-variant-numeric:tabular-nums; } .ud-room .rule small:first-of-type{ transform:translateX(-100%); } .ud-room .rule u{ position:absolute; top:-3px; width:14px; height:14px; margin-left:-7px; border-radius:50%; background:var(--w2); } .ud-room .hot u{ background:var(--hot); } .ud-room .cold u{ background:var(--cold); }
+    .ud-room .tell{ margin:auto 0 0; padding-top:12px; font-size:14px; line-height:1.7; color:var(--sub); }
+    /* 設定。--lv は何段目か */
+    .ud-room .hall{ position:relative; height:500px; background:var(--w1); perspective:800px; overflow:hidden; }
+    .ud-room .room{ position:absolute; top:calc(var(--lv) * var(--bar)); left:calc(var(--lv) * var(--side)); right:calc(var(--lv) * var(--side)); bottom:0; display:flex; flex-direction:column; background:#fff; transition:transform var(--t) var(--ease), opacity .22s, background-color var(--t); }
+    .ud-room .room.far{ transform:translateZ(var(--far)); opacity:0; }
+    .ud-room .room header{ position:relative; flex:none; height:var(--bar); display:flex; align-items:center; gap:8px; padding:0 20px; background:var(--w1); color:#fff; } .ud-room .room[data-lv="1"] header{ background:var(--w2); } .ud-room .room[data-lv="2"] header{ background:var(--w3); }
+    .ud-room h4{ margin:0; font-size:16px; line-height:1.5; outline:none; } .ud-room header svg{ width:0; opacity:0; transition:width .2s, opacity .2s; } .ud-room .passed header svg{ width:18px; opacity:1; }
+    .ud-room .up{ position:absolute; inset:0; border:0; background:none; cursor:pointer; } .ud-room .up:hover{ background:rgb(255 255 255 / .12); } .ud-room .up[hidden]{ display:none; }
+    .ud-room .body{ flex:1; padding:12px 20px 20px; overflow:auto; transition:transform var(--t) var(--ease), opacity .2s; }
+    .ud-room .passed{ background:var(--w1); } .ud-room .passed[data-lv="1"]{ background:var(--w2); } .ud-room .passed .body{ transform:scale(1.12); opacity:0; visibility:hidden; transition:transform var(--t) var(--ease), opacity .2s, visibility 0s .2s; }      /* 通りすぎた部屋は、中身が大きくなりながら消える */
+    .ud-room .go{ display:grid; grid-template-columns:1fr auto 18px; align-items:center; gap:0 12px; width:100%; min-height:58px; padding:6px 0; border:0; border-bottom:1px solid var(--line); background:none; color:inherit; text-align:left; cursor:pointer; } .ud-room .go:hover b{ text-decoration:underline; text-underline-offset:4px; } .ud-room .go b{ font-size:16px; line-height:1.5; } .ud-room .go span{ font-size:14px; color:var(--sub); font-variant-numeric:tabular-nums; } .ud-room .go small{ display:block; font-size:13px; font-weight:400; color:var(--sub); }
+    .ud-room svg{ width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; }
+    .ud-room .find{ display:block; padding-bottom:8px; font-size:14px; color:var(--sub); } .ud-room .find input, .ud-room .nm input{ display:block; width:100%; height:44px; margin-top:4px; padding:0 12px; border:1px solid #74867c; border-radius:3px; background:#fff; color:var(--ink); font:inherit; font-size:16px; } .ud-room input[aria-invalid=true]{ border:2px solid var(--hot); }
+    .ud-room .body .big{ margin:16px 0 4px; font-size:56px; line-height:1.2; font-weight:600; font-variant-numeric:tabular-nums; } .ud-room .step{ display:flex; align-items:center; gap:12px; margin:8px 0 12px; } .ud-room .step input{ flex:1; min-width:0; height:44px; margin:0; accent-color:var(--w2); } .ud-room .step button{ width:48px; height:48px; border:1px solid var(--w2); border-radius:3px; background:#fff; color:var(--w2); font-size:22px; line-height:1; cursor:pointer; } .ud-room .step button:hover{ background:#e9f0eb; }
+    .ud-room .body p{ margin:0 0 8px; font-size:15px; line-height:1.7; } .ud-room .er{ color:var(--hot); font-weight:700; } .ud-room .rad{ display:flex; align-items:center; gap:12px; min-height:54px; border-bottom:1px solid var(--line); cursor:pointer; } .ud-room .rad input{ width:20px; height:20px; margin:0; accent-color:var(--w2); } .ud-room .nm{ display:block; margin:12px 0; font-size:14px; color:var(--sub); }
+    .ud-room button:focus-visible, .ud-room input:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; } .ud-room .up:focus-visible{ outline-offset:-4px; } .ud-room h4:focus-visible{ outline:none !important; }
+    @container (max-width:760px){ .ud-room .page{ grid-template-columns:minmax(0, 1fr); } .ud-room .farm{ padding:20px 16px 16px; } .ud-room .hall{ height:480px; } .ud-room{ --side:7px; } .ud-room .body{ padding:10px 16px 16px; } .ud-room .room header{ padding:0 16px; } .ud-room h3 span{ margin-left:12px; font-size:13px; } }
+    @container (max-width:480px){ .ud-room .row1{ gap:8px; } .ud-room .row1 strong{ font-size:26px; } }
+    @media (prefers-reduced-motion:reduce){ .ud-room{ --t:.01s; --far:0px; } }`,
+  js:(root) => {
+    const hall = root.querySelector('.hall'), farm = root.querySelector('.farm ul'), h = (t, a = {}, ...c) => { const e = document.createElement(t); for (const k in a) k.startsWith('on') ? e.addEventListener(k.slice(2), a[k]) : e.setAttribute(k, a[k]); e.append(...c); return e; };
+    const icon = (d) => { const s = h('span'); s.innerHTML = `<svg viewBox="0 0 18 18" aria-hidden="true"><path d="${d}"/></svg>`; return s.firstChild; }, NEXT = 'M6.5 3.5 12 9l-5.5 5.5', BACK = 'M11.5 3.5 6 9l5.5 5.5';
+    // 今の設定と、温室の今の温度
+    const S = { high:32, low:8, when:'いつでも', unit:'℃', sort:'番号の順' }, HOUSE = [{ name:'1号　実をとる棟', now:24.8 }, { name:'2号　実をとる棟', now:29.4 }, { name:'3号　苗の棟', now:18.2 }];
+    const deg = (c, d = 0) => S.unit === '℃' ? c.toFixed(d) + '℃' : (c * 9 / 5 + 32).toFixed(d) + '°F';
+    // 設定の木。kids があれば次の段、無ければその場で変える画面
+    const TREE = { t:'設定', kids:[
+      { t:'知らせ', now:() => `${deg(S.low)}〜${deg(S.high)}`, kids:[
+        { t:'高温の知らせ', now:() => deg(S.high), view:() => number('high', 20, 40, 'この温度を超えると知らせます。') },
+        { t:'低温の知らせ', now:() => deg(S.low), view:() => number('low', 0, 30, 'この温度を下回ると知らせます。') },
+        { t:'知らせる時間', now:() => S.when, view:() => radios('when', ['いつでも', '5時から21時まで', '知らせない']) }] },
+      { t:'温室の名前', now:() => HOUSE.length + '棟', kids:HOUSE.map((x, i) => ({ get t(){ return `${i + 1}つ目の温室`; }, now:() => x.name, view:() => rename(x) })) },
+      { t:'見え方', now:() => S.unit, kids:[
+        { t:'温度の単位', now:() => S.unit, view:() => radios('unit', ['℃', '°F']) },
+        { t:'並べ方', now:() => S.sort, view:() => radios('sort', ['番号の順', '温度の高い順']) }] }] };
+
+    function number(key, min, max, text){
+      const big = h('p', { class:'big' }), er = h('p', { class:'er', role:'alert' }), r = h('input', { type:'range', min, max, step:1, value:S[key], 'aria-label':'知らせる温度' });
+      const put = (v) => { v = Math.max(min, Math.min(max, v)); r.value = v; const bad = key === 'high' ? v <= S.low : v >= S.high; big.textContent = deg(v); r.setAttribute('aria-valuetext', deg(v)); r.setAttribute('aria-invalid', String(bad));
+        er.textContent = bad ? (key === 'high' ? `低温の知らせ（${deg(S.low)}）より高くしてください。` : `高温の知らせ（${deg(S.high)}）より低くしてください。`) + 'まだ変えていません。' : ''; if (!bad){ S[key] = v; paint(); } };
+      r.addEventListener('input', () => put(+r.value)); const box = [big, h('div', { class:'step' }, h('button', { type:'button', 'aria-label':'1度下げる', onclick:() => put(+r.value - 1) }, '−'), r, h('button', { type:'button', 'aria-label':'1度上げる', onclick:() => put(+r.value + 1) }, '＋')), er, h('p', {}, text)]; put(S[key]); return box;
+    }
+    const radios = (key, of) => of.map((v) => { const i = h('input', { type:'radio', name:'ud-room-' + key, onchange:() => { S[key] = v; paint(); } }); i.checked = S[key] === v; return h('label', { class:'rad' }, i, v); });
+    function rename(x){ const er = h('p', { class:'er', role:'alert' }), i = h('input', { maxlength:12, autocomplete:'off' }); i.value = x.name; i.addEventListener('input', () => { const v = i.value.trim(); i.setAttribute('aria-invalid', String(!v)); er.textContent = v ? '' : '名前を1字以上入れてください。それまでは前の名前を使います。'; if (v){ x.name = v; paint(); } }); return [h('label', { class:'nm' }, '名前（12字まで）', i), er]; }
+
+    /* ---- 部屋。path は通ってきた項目の並び ---- */
+    let path = [TREE], timer = [];
+    const later = (f, ms) => timer.push(setTimeout(f, ms));
+    const row = (x, go, note) => { const b = h('button', { type:'button', class:'go', onclick:go }, h('b', {}, x.t, ...(note ? [h('small', {}, note)] : [])), h('span', {}, x.now ? x.now() : ''), icon(NEXT)); b.dataset.t = x.t; return b; };
+    function body(x, lv){
+      if (x.view) return x.view(); const rows = () => x.kids.map((k) => row(k, () => enter([...path.slice(0, lv + 1), k]))); if (lv) return rows();
+      const list = h('div', {}, ...rows()), i = h('input', { type:'search', autocomplete:'off' });
+      i.addEventListener('input', () => { const q = i.value.trim(), hit = x.kids.flatMap((a) => a.kids.map((b) => [a, b])).filter(([a, b]) => (a.t + b.t + b.now()).includes(q));      // 2段目・3段目をまとめて探す
+        list.replaceChildren(...(!q ? rows() : hit.length ? hit.map(([a, b]) => row(b, () => enter([x, a, b]), `「${a.t}」の中`)) : [h('p', { style:'padding-top:12px' }, `「${q}」に合う設定はありません。「温度」「名前」「時間」などで探せます。`)])); });
+      return [h('label', { class:'find' }, '設定を探す', i), list];
+    }
+    function make(x, lv){ const r = h('section', { class:'room far', 'data-lv':lv, style:`--lv:${lv}` }, h('header', {}, icon(BACK), h('h4', { tabindex:-1 }, x.t), h('button', { type:'button', class:'up', hidden:'', 'aria-label':`${x.t}へ戻る`, onclick:() => leave(lv) })), h('div', { class:'body' }, ...body(x, lv))); r.item = x; return r; }
+    const rooms = () => [...hall.querySelectorAll('.room:not(.gone)')];
+    function sync(){ rooms().forEach((r, i, a) => { const passed = i < a.length - 1; r.classList.toggle('passed', passed); r.querySelector('.up').hidden = !passed; }); }
+    function enter(p){      // 奥から近づく
+      const from = path.length; path = p; p.slice(from).forEach((x, i) => { const r = make(x, from + i); hall.append(r); void r.offsetWidth; r.style.transitionDelay = i * .09 + 's'; r.classList.remove('far'); });
+      sync(); rooms().at(-1).querySelector('h4').focus({ preventScroll:true });
+    }
+    function leave(lv){      // 奥へ帰っていき、わくだった画面が元に戻る
+      const a = rooms(), was = path[lv + 1]; if (!was) return; path = path.slice(0, lv + 1);
+      a.slice(lv + 1).forEach((r) => { r.classList.add('far', 'gone'); r.inert = true; later(() => r.remove(), 380); });
+      const r = a[lv]; if (!r.querySelector('.find input')?.value) r.querySelector('.body').replaceChildren(...body(path[lv], lv)); sync();
+      ([...r.querySelectorAll('.go')].find((b) => b.dataset.t === was.t) || r.querySelector('h4')).focus({ preventScroll:true });      // 入ってきた行へ焦点を戻す
+    }
+    hall.addEventListener('keydown', (e) => { if (e.key === 'Escape' && path.length > 1){ e.preventDefault(); leave(path.length - 2); } });
+
+    /* ---- 左の、温室の今 ---- */
+    function paint(){
+      const list = S.sort === '番号の順' ? HOUSE : [...HOUSE].sort((a, b) => b.now - a.now), at = (c) => `left:${c / 45 * 100}%`;
+      farm.innerHTML = list.map((x) => { const k = x.now > S.high ? 'hot' : x.now < S.low ? 'cold' : ''; return `<li class="${k}"><div class="row1"><b></b><em>${k === 'hot' ? '高すぎ' : k ? '低すぎ' : ''}</em><strong>${deg(x.now, 1)}</strong></div><div class="rule" aria-hidden="true"><i style="${at(S.low)}"></i><i style="${at(S.high)}"></i><small style="${at(S.low)}">${deg(S.low)}</small><small style="${at(S.high)}">${deg(S.high)}</small><u style="${at(x.now)}"></u></div></li>`; }).join('');
+      farm.querySelectorAll('b').forEach((b, i) => { b.textContent = list[i].name; });
+      root.querySelector('.tell').textContent = S.when === '知らせない' ? '知らせは止めています。温度が外れても、だれにも届きません。' : `${deg(S.low)}を下回るか、${deg(S.high)}を超えると、${S.when === 'いつでも' ? 'いつでも' : S.when + '、'}森田さんの電話に知らせます。`;
+    }
+    const first = make(TREE, 0); first.classList.remove('far'); hall.append(first); paint();
+    return () => timer.forEach(clearTimeout);
+  },
+  states:[
+    { t:'1段目', note:'行の右に、今の値が出ています。上の欄で、奥の設定まで探せます。' },
+    { t:'2段目', note:'1段目は外わくになって残ります。わくの「設定」を押すと戻ります。', do:async (u) => { await u.wait(80); u.click('[data-t="知らせ"]'); await u.wait(400); } },
+    { t:'3段目', note:'わくが2つなので、3段目。温度を下げると、左の2号が「高すぎ」に変わります。', do:async (u) => { await u.wait(80); u.click('[data-t="知らせ"]'); await u.wait(420); u.click('[data-t="高温の知らせ"]'); await u.wait(500); u.set('[data-lv="2"] input', 28); } },
+    { t:'さかさまの値', note:'高温が低温より低くなる時は、変えずに理由を書きます。', do:async (u) => { await u.wait(80); u.click('[data-t="知らせ"]'); u.click('[data-t="高温の知らせ"]'); await u.wait(480); u.click('[aria-label="知らせへ戻る"]'); u.click('[data-lv="1"] [data-t="低温の知らせ"]'); await u.wait(420); u.set('[data-lv="2"]:not(.gone) input', 26); u.click('[aria-label="知らせへ戻る"]'); await u.wait(420); u.click('[data-lv="1"] [data-t="高温の知らせ"]'); await u.wait(420); u.set('[data-lv="2"]:not(.gone) input', 24); } },
+    { t:'探す', note:'見つかった設定は、どの段の中にあるかも書きます。押すと、わくごと一度に進みます。', do:async (u) => { await u.type('.find input', '温', 60); } },
+    { t:'見つからない', note:'次に試せる言葉を書きます。', do:async (u) => { await u.type('.find input', '湿度', 60); } },
+  ],
+  from:[['motion-3d/space', '続き間：ふすまが順に開き、庭の光が走ってくる', '通ってきた枠が手前に残るので、いくつ奥にいるかが分かる'], ['motion-3d/space', '額の中へ：絵だと思った部屋に、入っていく', '次の部屋が、同じ形のまま奥から近づいてくる']],
+  recipe:[['次の画面が出る奥行き', '280px 奥（perspective 800px。約74%の大きさ）から'], ['進む・戻る', '0.38秒、cubic-bezier(.2, .8, .2, 1)'], ['通りすぎる画面', '中身が1.12倍になりながら0.2秒で消える'], ['残る外わく', '上46px、横12px（スマホは横7px）'], ['わくの色', '#17352a、#2b5a46、#43765e と、奥ほど明るい'], ['2段まとめて進む時', '2枚目を0.09秒おくらせる']],
+  reduce:'奥から近づく動きを省き、次の画面がすぐ出ます。外わくは同じように残るので、何段目かは分かります。',
+  prompt:`温室を見張るアプリの設定メニューを、3段の階層で作ってください。HTML・CSS・JavaScriptだけで作ります。
+【動き】項目を選ぶと、次の画面が280px奥（perspective 800px）から0.38秒で近づいて止まる。通ってきた画面は、中身を1.12倍にしながら0.2秒で消し、上46px・横12pxの外わくとして残す。奥の段ほど緑を明るくする（#17352a、#2b5a46、#43765e）。戻る時は逆に、奥へ帰っていく。
+【戻り方】わくの上の名前がそのまま戻るボタン。1段目のわくを押せば、一度に1段目まで戻る。Escキーは1段だけ戻る。戻ったら、入ってきた行に焦点を置く。
+【探す】1段目の欄で、奥の設定までまとめて探せる。結果には「『知らせ』の中」と場所を書き、押したらわくごと一度に進む。見つからない時は、次に試せる言葉を書く。
+【設定の中身】温度・時間・名前・単位を本当に変えられるようにし、変えたら左の温室の表示もすぐ変える。高温の値が低温より低い時は、変えずに理由を書く。
+【使いやすさ】行の右に今の値を書く。通りすぎた画面は、押せない・読み上げないようにする。行の高さは58px。
+【見た目】広い画面では左に温室の今、右に設定。スマホでは上下に並べる。
+【動きを減らす設定】近づく動きを省き、外わくだけ残す。`,
+});
+
 
 const pick = (...k) => k.filter((x) => IT[x]).map((x) => IT[x]);
 TABS.push(US.tab({
