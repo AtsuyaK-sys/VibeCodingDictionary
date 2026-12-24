@@ -260,6 +260,157 @@ IT.viewer = US.item({
 【動きを減らす設定】途中を見せず、すぐその向きにする。`,
 });
 
+IT.dialog = US.item({
+  cls:'ud-dlg', name:'うしろの画面が下がるダイアログ', en:'Dialog with receding background', tags:['ダイアログ', '下書き', '確認'],
+  desc:'保育園の先生が、家へ連絡を書く場面です。<b>書く画面が手前に来るのと同時に、名簿の画面が1段うしろへ下がります。</b>書きかけで閉じようとすると、書く画面も1段下がり、確認がいちばん手前に出ます。いま答える相手はいつも1つで、閉じれば元の場所へ戻ると、見ただけで分かります。',
+  html:`
+    <div class="scene">
+      <div class="back">
+        <header><h3>ことり組の連絡帳</h3><p>1月13日（水）</p><p class="sum" role="status"></p></header>
+        <ul>
+          <li data-n="あおい"><b>あおい</b><span class="in">8:12 登園</span><span class="temp">36.5℃</span><span class="st"></span><button type="button">書く</button></li>
+          <li data-n="そうた" data-sent="14:05"><b>そうた</b><span class="in">8:30 登園</span><span class="temp">36.7℃</span><span class="st"></span><button type="button">書く</button></li>
+          <li data-n="つむぎ"><b>つむぎ</b><span class="in">8:41 登園</span><span class="temp">36.4℃</span><span class="st"></span><button type="button">書く</button></li>
+          <li data-n="ひなの" data-sent="14:20"><b>ひなの</b><span class="in">9:05 登園</span><span class="temp">36.9℃</span><span class="st"></span><button type="button">書く</button></li>
+          <li data-n="りく"><b>りく</b><span class="in">9:10 登園</span><span class="temp">36.6℃</span><span class="st"></span><button type="button">書く</button></li>
+        </ul>
+      </div>
+      <dialog class="write" aria-labelledby="ud-dlg-h">
+        <form novalidate>
+          <h4 id="ud-dlg-h"></h4>
+          <fieldset><legend>何の連絡ですか</legend>
+            <label><input type="radio" name="ud-dlg-k" value="ようす" checked> ようす</label><label><input type="radio" name="ud-dlg-k" value="体調"> 体調</label><label><input type="radio" name="ud-dlg-k" value="持ち物"> 持ち物</label>
+          </fieldset>
+          <label class="lead-in" for="ud-dlg-t">家の人へ伝えること</label>
+          <textarea id="ud-dlg-t" rows="4" maxlength="200" aria-describedby="ud-dlg-e ud-dlg-c"></textarea>
+          <p class="under"><span class="err" id="ud-dlg-e" role="alert"></span><span class="count" id="ud-dlg-c"></span></p>
+          <div class="ends"><button type="button" class="close">閉じる</button><button type="submit" class="main">送る</button></div>
+        </form>
+      </dialog>
+      <dialog class="ask" role="alertdialog" aria-labelledby="ud-dlg-a" aria-describedby="ud-dlg-b">
+        <h4 id="ud-dlg-a">書きかけの文があります</h4>
+        <p id="ud-dlg-b">下書きに残すと、この名簿からいつでも続きを書けます。</p>
+        <button type="button" class="main" data-a="stay">続きを書く</button><button type="button" data-a="keep">下書きに残して閉じる</button><button type="button" class="drop" data-a="drop">文を消して閉じる</button>
+      </dialog>
+    </div>`,
+  css:`
+    .ud-dlg{
+      --main:#0a6b73;        /* 園の色 */
+      --deep:#073f45;        /* 画面が下がった時に、まわりに見える色 */
+      --ink:#1d2b2d; --sub:#56676a; --line:#d5dfe0; --bad:#b3261e; --focus:#e08a00;
+      --r:12px;              /* 角の丸さ。小さい物は半分 */
+      --step:90px;           /* 1段で下がる奥行き */
+      --t:.34s; --ease:cubic-bezier(.2, .8, .2, 1);
+      color:var(--ink); background:var(--deep); font-family:"BIZ UDPGothic", "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+    }
+    .ud-dlg .scene{ position:relative; min-height:500px; display:grid; perspective:1000px; overflow:hidden; }
+    /* うしろの画面。data-depth の数だけ奥へ下がる */
+    .ud-dlg .back{ position:relative; background:#fff; overflow:hidden; transition:transform var(--t) var(--ease), border-radius var(--t); }
+    .ud-dlg .back::after, .ud-dlg .write::after{ content:""; position:absolute; inset:0; background:var(--deep); opacity:0; pointer-events:none; transition:opacity var(--t); }
+    .ud-dlg[data-depth="1"] .back{ transform:translateZ(calc(var(--step) * -1)); border-radius:var(--r); }
+    .ud-dlg[data-depth="2"] .back{ transform:translateZ(calc(var(--step) * -2)); border-radius:var(--r); }
+    .ud-dlg[data-depth="1"] .back::after{ opacity:.45; } .ud-dlg[data-depth="2"] .back::after{ opacity:.68; }
+    .ud-dlg header{ display:flex; flex-wrap:wrap; align-items:baseline; gap:0 20px; padding:22px 32px 18px; background:var(--main); color:#fff; }
+    .ud-dlg h3{ margin:0; font-size:22px; line-height:1.4; } .ud-dlg header p{ margin:0; font-size:15px; } .ud-dlg .sum{ margin-left:auto; }
+    .ud-dlg ul{ list-style:none; margin:0; padding:8px 32px 20px; }
+    .ud-dlg li{ display:grid; grid-template-columns:minmax(90px, 1.2fr) 1fr .8fr 1.4fr auto; align-items:center; gap:0 16px; min-height:72px; border-bottom:1px solid var(--line); font-size:15px; font-variant-numeric:tabular-nums; }
+    .ud-dlg li:last-child{ border-bottom:0; } .ud-dlg li b{ font-size:18px; }
+    .ud-dlg li .in, .ud-dlg li .temp{ color:var(--sub); }
+    .ud-dlg li[data-sent] .st{ color:var(--main); } .ud-dlg li.fresh .st{ animation:ud-dlg-fresh 1.2s; }
+    .ud-dlg button{ min-height:44px; padding:0 20px; border:2px solid var(--main); border-radius:calc(var(--r) / 2); background:#fff; color:var(--main); font-weight:700; font-size:15px; cursor:pointer; }
+    .ud-dlg li button{ min-width:104px; padding:0 8px; }
+    .ud-dlg button:hover{ background:#e6f2f3; } .ud-dlg .main{ background:var(--main); color:#fff; } .ud-dlg .main:hover{ background:#08575e; }
+    /* ダイアログ。手前（目に近い所）から、置き場所へおりてくる */
+    .ud-dlg dialog{ position:absolute; inset:0; margin:auto; width:min(540px, 100% - 24px); height:fit-content; max-height:calc(100% - 24px); padding:26px 28px 24px; border:0; border-radius:var(--r); background:#fff; color:var(--ink); overflow:auto; box-shadow:0 24px 60px rgb(3 32 35 / .45);
+      opacity:0; transform:translate3d(0, 24px, 80px); transition:opacity .2s, transform var(--t) var(--ease), display var(--t) allow-discrete; }
+    .ud-dlg dialog[open]{ opacity:1; transform:none; }
+    @starting-style{ .ud-dlg dialog[open]{ opacity:0; transform:translate3d(0, 24px, 80px); } }
+    .ud-dlg[data-depth="2"] .write[open]{ transform:translateZ(calc(var(--step) * -1)); overflow:hidden; } .ud-dlg[data-depth="2"] .write::after{ opacity:.45; }
+    .ud-dlg h4{ margin:0 0 14px; font-size:20px; line-height:1.5; }
+    .ud-dlg fieldset{ display:flex; flex-wrap:wrap; gap:0 24px; margin:0 0 8px; padding:0; border:0; } .ud-dlg legend{ padding:0; font-size:14px; color:var(--sub); }
+    .ud-dlg fieldset label{ display:flex; align-items:center; gap:8px; min-height:44px; cursor:pointer; } .ud-dlg input{ width:20px; height:20px; margin:0; accent-color:var(--main); }
+    .ud-dlg .lead-in{ display:block; font-size:14px; color:var(--sub); }
+    .ud-dlg textarea{ display:block; width:100%; margin-top:6px; padding:12px 14px; border:2px solid #8fa3a6; border-radius:calc(var(--r) / 2); background:#fff; font:inherit; resize:none; }
+    .ud-dlg textarea[aria-invalid=true]{ border-color:var(--bad); }
+    .ud-dlg .under{ display:flex; justify-content:space-between; gap:16px; min-height:1.7em; margin:6px 0 14px; font-size:14px; } .ud-dlg .err{ color:var(--bad); font-weight:700; } .ud-dlg .count{ flex:none; margin-left:auto; color:var(--sub); font-variant-numeric:tabular-nums; }
+    .ud-dlg .ends{ display:flex; justify-content:space-between; gap:12px; } .ud-dlg .close{ border-color:transparent; padding:0 12px; margin-left:-12px; } .ud-dlg .ends .main{ min-width:200px; }
+    .ud-dlg .ask{ width:min(400px, 100% - 40px); } .ud-dlg .ask h4{ margin-bottom:6px; } .ud-dlg .ask p{ margin:0 0 18px; font-size:15px; } .ud-dlg .ask button{ display:block; width:100%; margin-top:10px; } .ud-dlg .drop{ border-color:transparent; color:var(--bad); }
+    .ud-dlg button:focus-visible, .ud-dlg textarea:focus-visible, .ud-dlg input:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+    @keyframes ud-dlg-fresh{ from{ background:#ffe39a; } to{ background:transparent; } }
+    @container (max-width:640px){
+      .ud-dlg header{ padding:18px 16px 14px; } .ud-dlg .sum{ width:100%; margin:4px 0 0; } .ud-dlg ul{ padding:4px 16px 12px; }
+      .ud-dlg li{ grid-template-columns:auto 1fr auto; gap:0 12px; padding:12px 0; font-size:14px; line-height:1.6; white-space:nowrap; }
+      .ud-dlg li b, .ud-dlg li .st{ grid-column:1 / 3; } .ud-dlg li button{ grid-column:3; grid-row:1 / 4; min-width:92px; }
+      .ud-dlg dialog{ padding:20px 16px 16px; } .ud-dlg h4{ font-size:18px; } .ud-dlg fieldset{ gap:0 14px; } .ud-dlg fieldset label{ gap:6px; }
+      .ud-dlg .under{ flex-wrap:wrap; } .ud-dlg .err:not(:empty){ flex-basis:100%; } .ud-dlg .ends .main{ min-width:0; flex:1; }
+    }
+    @media (prefers-reduced-motion:reduce){ .ud-dlg{ --t:.01s; } .ud-dlg li.fresh .st{ animation:none; } }   /* 下がった後の大きさの差は残し、途中だけ省く */`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), back = $('.back'), write = $('.write'), ask = $('.ask'), form = $('form'), text = $('textarea'), err = $('.err'), send = $('.write .main');
+    const draft = {}; let who = null, busy = 0;
+    // 奥行きの段を変える：0 名簿、1 書く画面、2 確認。うしろの段は inert にして、押せない・読み上げない
+    // （画面全体で使う時は、show() を showModal() に替えると、うしろを止める仕事はブラウザがしてくれる）
+    function depth(n){
+      root.dataset.depth = n; back.inert = n > 0; write.inert = n > 1;
+      if (n > 0 && !write.open) write.show(); if (n === 0 && write.open) write.close();
+      if (n > 1 && !ask.open) ask.show(); if (n < 2 && ask.open) ask.close();
+    }
+    function list(){
+      const li = [...root.querySelectorAll('li')];
+      li.forEach((x) => { const n = x.dataset.n; x.querySelector('.st').textContent = draft[n] ? '下書きがあります' : x.dataset.sent ? x.dataset.sent + ' に送りました' : 'まだ書いていません';
+        const b = x.querySelector('button'); b.textContent = draft[n] ? '続き' : x.dataset.sent ? 'もう1通' : '書く'; b.setAttribute('aria-label', `${n}さんの家への連絡を${draft[n] ? '続きから' : ''}書く`); });
+      $('.sum').textContent = `5人のうち${li.filter((x) => x.dataset.sent).length}人に送りました`;
+    }
+    const count = () => { $('.count').textContent = `${text.value.length} / 200字`; };
+    const say = (s, wrong = !!s) => { err.textContent = s; text.setAttribute('aria-invalid', String(wrong)); };
+    const wait = (on) => { send.textContent = on ? '送っています' : '送る'; send.setAttribute('aria-disabled', String(on)); text.readOnly = on; };
+    function openFor(li){ who = li; $('h4').textContent = `${li.dataset.n}さんの家へ`; text.value = draft[li.dataset.n] || ''; say(''); count(); wait(false); depth(1); text.focus({ preventScroll:true }); }
+    function leave(){ busy++; wait(false); depth(0); list(); who.querySelector('button').focus({ preventScroll:true }); }      // 開いた時のボタンへ戻る
+    function tryClose(){ if (text.value.trim() && text.value !== draft[who.dataset.n]){ depth(2); $('[data-a=stay]').focus({ preventScroll:true }); } else leave(); }
+    // ここを、自分のサーバーへ送る処理に替える（data-net="off" にすると、送れない時を試せる）
+    const post = () => new Promise((ok, no) => setTimeout(root.dataset.net === 'off' ? no : ok, 1200));
+
+    root.querySelectorAll('li button').forEach((b) => b.addEventListener('click', () => openFor(b.closest('li'))));
+    text.addEventListener('input', () => { count(); say(''); });
+    $('.close').addEventListener('click', tryClose);
+    root.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || e.isComposing) return; if (ask.open){ depth(1); text.focus({ preventScroll:true }); } else if (write.open) tryClose(); });
+    ask.addEventListener('click', (e) => {
+      const a = e.target.dataset.a; if (!a) return;
+      if (a === 'stay'){ depth(1); text.focus({ preventScroll:true }); return; }
+      if (a === 'keep') draft[who.dataset.n] = text.value; else delete draft[who.dataset.n];
+      leave();
+    });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault(); if (send.getAttribute('aria-disabled') === 'true') return;                                       // 二重に送らない
+      if (!text.value.trim()){ say('伝えることを1文以上書いてください。'); text.focus({ preventScroll:true }); return; }
+      const me = ++busy, li = who; wait(true); say('');
+      try{ await post(); if (me !== busy) return; li.dataset.sent = '16:20'; delete draft[li.dataset.n]; li.classList.remove('fresh'); void li.offsetWidth; li.classList.add('fresh'); leave(); }
+      catch(_){ if (me !== busy) return; wait(false); say('送れませんでした。電波を確かめて、もう一度送ってください。文は残っています。', false); }
+    });
+    root.dataset.depth = 0; list();
+    return () => { busy++; };
+  },
+  states:[
+    { t:'名簿', note:'「書く」を押すと、書く画面が手前に来ます。' },
+    { t:'書いている', note:'名簿は1段うしろへ下がり、押せません。Esc キーでも閉じられます。', do:async (u) => { await u.wait(80); u.click('li button'); await u.wait(350); await u.type('textarea', '園庭でこおりを見つけて、手にのせて見せてくれました。', 14); } },
+    { t:'書かずに送った', note:'欄の下に、足りない事を書きます。画面は閉じません。', do:async (u) => { await u.wait(80); u.click('li button'); await u.wait(300); u.click('.write .main'); } },
+    { t:'書きかけで閉じた', note:'書く画面も1段下がり、答えるのは手前の確認だけになります。', do:async (u) => { await u.wait(80); u.click('li button'); u.set('textarea', '園庭でこおりを見つけて、手にのせて見せてくれました。'); await u.wait(500); u.click('.close'); await u.wait(350); } },
+    { t:'送っている', note:'文はそのまま見えていて、二重には送れません（1.2秒で終わります）。', do:async (u) => { u.click('li button'); u.set('textarea', '園庭でこおりを見つけて、手にのせて見せてくれました。'); await u.wait(350); u.click('.write .main'); } },
+    { t:'送れなかった', note:'文を残したまま、もう一度送れます。', do:async (u) => { u.root.dataset.net = 'off'; u.click('li button'); u.set('textarea', '園庭でこおりを見つけて、手にのせて見せてくれました。'); await u.wait(300); u.click('.write .main'); await u.wait(1300); delete u.root.dataset.net; } },
+    { t:'送った', note:'名簿が元の位置へ戻り、押したボタンに焦点が戻ります。', do:async (u) => { u.click('li button'); u.set('textarea', '園庭でこおりを見つけて、手にのせて見せてくれました。'); await u.wait(300); u.click('.write .main'); await u.wait(1300); } },
+  ],
+  from:[['motion-3d/space', '山が迫る：離れながら望遠にすると、背景が伸びる', '主役の大きさは変えず、うしろとの奥行きの差だけで、見る所を決める']],
+  recipe:[['1段の奥行き', '90px（perspective 1,000px の中で、約92%の大きさに見える）'], ['下がる・出てくる', '0.34秒、cubic-bezier(.2, .8, .2, 1)'], ['うすさ', '0.2秒で現れる'], ['うしろの暗さ', '1段で45%、2段で68%'], ['角の丸さ', '画面とダイアログ 12px／ボタンと欄 6px'], ['色', '園の色 #0a6b73／奥の色 #073f45／まちがい #b3261e']],
+  reduce:'下がる途中を見せません。うしろが小さく暗くなった結果だけは残し、どれが手前かは同じように分かります。',
+  prompt:`保育園の連絡帳の画面に、家への連絡を書くダイアログを作ってください。HTML・CSS・JavaScriptだけで作ります。
+【動き】名簿の行の「書く」を押すと、書く画面が手前（少し大きい所）から0.34秒で置き場所へおりる。同時に、うしろの名簿全体が perspective 1000px の中で90px奥へ下がり、角が丸くなって45%暗くなる。閉じると逆の動きで元に戻る。
+【未保存の確認】文を書きかけて閉じようとしたら、書く画面も90px下げ、その手前に「続きを書く／下書きに残して閉じる／文を消して閉じる」を出す。
+【状態】何も書かずに送ったら欄の下に足りない事を書く。送っている間は「送っています」にして二重に送らない。送れない時は文を残したまま、理由と、もう一度送れることを書く。送れたら閉じて、行に送った時刻を出す。
+【使いやすさ】dialog要素を使い、うしろは inert で押せなくする。開いたら文の欄に、閉じたら開いた時のボタンに焦点を置く。Escキーは手前の1枚だけを閉じる。ボタンは44px以上。
+【見た目】青緑（#0a6b73）を1色だけ強く使い、角は12pxと6pxの2種類。
+【動きを減らす設定】途中を見せず、下がった結果だけを見せる。`,
+});
+
 
 const pick = (...k) => k.filter((x) => IT[x]).map((x) => IT[x]);
 TABS.push(US.tab({
