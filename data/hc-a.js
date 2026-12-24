@@ -16,12 +16,12 @@ window.HCH = { S, C, T, L, verdict, page, sliders };
 /* ================= 1. しくみとライブエディタ ================= */
 const PRESETS = [
   ['はじめてのページ', L('<h1>こんにちは！</h1>', '<p>これは <strong>はじめての</strong> Webページです。</p>', '<ul>', '  <li>HTML は中身と構造</li>', '  <li>CSS は見た目</li>', '</ul>', '<a href="#">リンク</a>'), L('h1 {', '  color: #1971c2;', '}', 'p {', '  line-height: 1.8;', '}')],
-  ['カード', L('<div class="card">', '  <h2>手作りジャム</h2>', '  <p>旬のいちごで作りました。</p>', '  <button>カートに入れる</button>', '</div>'), L('.card {', '  max-width: 260px;', '  padding: 16px;', '  border-radius: 12px;', '  box-shadow: 0 4px 16px rgb(0 0 0 / .12);', '}', 'button {', '  background: #1971c2;', '  color: white;', '  border: 0;', '  padding: 8px 14px;', '  border-radius: 8px;', '}')],
+  ['カード', L('<div class="card">', '  <h2>手作りジャム</h2>', '  <p>旬のいちごで作りました。</p>', '  <button>カートに入れる</button>', '</div>'), L('.card {', '  max-width: 260px;', '  padding: 16px;', '  border: 1px solid #ccc;', '  border-radius: 6px;', '}', 'button {', '  background: #1971c2;', '  color: white;', '  border: 0;', '  padding: 8px 14px;', '  border-radius: 4px;', '}')],
   ['横に並べる', L('<nav class="menu">', '  <a href="#">ホーム</a>', '  <a href="#">商品</a>', '  <a href="#">お問い合わせ</a>', '</nav>'), L('.menu {', '  display: flex;', '  gap: 16px;', '  background: #f1f3f5;', '  padding: 12px;', '}', '.menu a {', '  color: #333;', '  text-decoration: none;', '}')],
 ];
 const ROLES = [
   ['HTMLだけ', '', '<b>HTML</b> は「これは見出し」「これは段落」「これはボタン」という<b>中身と構造</b>。CSS がないと、ブラウザの標準の見た目（黒い文字・青い下線のリンク）になります。'],
-  ['HTML＋CSS', '.hero{background:linear-gradient(135deg,#1971c2,#7048e8);color:#fff;padding:20px;border-radius:14px}.hero h1{margin:0 0 6px;font-size:22px}.hero p{margin:0 0 12px;opacity:.9}.hero button{background:#fff;color:#1971c2;border:0;border-radius:999px;padding:8px 16px;font-weight:700}nav{display:flex;gap:14px;margin-bottom:12px}nav a{color:#495057;text-decoration:none;font-weight:600}', '同じ HTML に <b>CSS</b> を足すと、色・大きさ・並び方が変わります。HTML を1文字も変えずに、見た目だけを作り変えられるのが CSS です。'],
+  ['HTML＋CSS', '.hero{background:#1971c2;color:#fff;padding:20px;border-radius:4px}.hero h1{margin:0 0 6px;font-size:22px}.hero p{margin:0 0 12px}.hero button{background:#fff;color:#1971c2;border:0;border-radius:4px;padding:8px 16px;font-weight:700}nav{display:flex;gap:14px;margin-bottom:12px}nav a{color:#495057;text-decoration:none;font-weight:600}', '同じ HTML に <b>CSS</b> を足すと、色・大きさ・並び方が変わります。HTML を1文字も変えずに、見た目だけを作り変えられるのが CSS です。'],
 ];
 const ROLE_HTML = '<nav><a href="#">ホーム</a><a href="#">商品</a><a href="#">会社</a></nav><section class="hero"><h1>サンプル商店</h1><p>旬の果物で作る、手作りジャムのお店です。</p><button>商品を見る</button></section>';
 TABS.push({ id:'how', label:'しくみとエディタ', icon:'🧱',
@@ -37,7 +37,7 @@ TABS.push({ id:'how', label:'しくみとエディタ', icon:'🧱',
           return () => clearTimeout(tm); },
         desc:'色の値（<code>#1971c2</code>）を変える、<code>gap</code> の数字を変える、タグを1つ足す……のように<b>1か所ずつ変えて結果を見る</b>のが、いちばん早い覚え方です。結果の表示は、スクリプトを動かさない安全な枠（sandbox）の中です。',
         prompt:'次の HTML と CSS が、それぞれ何をしているか1行ずつ説明して。そのあと、【変えたいこと：例 カードを横に3つ並べたい】ためには、どこをどう変えればよいかを教えて。\n【HTML】\n【CSS】' },
-      { name:'HTML と CSS の役割', en:'Structure vs style', h:330, tags:['基本'],
+      { name:'HTML と CSS の役割', en:'Structure vs style', h:400, tags:['基本'],
         demo:'<div class="kt"><div class="sg"></div><iframe class="hc-frame" sandbox="allow-same-origin" title="見本"></iframe><div class="kt-verdict note"></div></div>',
         init:(el) => $(el, '.sg').append(seg(ROLES.map(r => r[0]), (i) => { $(el, 'iframe').srcdoc = page(ROLE_HTML, ROLES[i][1]); verdict($(el, '.note'), '', ROLES[i][2]); }, 0).el),
         desc:'AIに直してほしいとき、「見た目」なら CSS、「並ぶ順番や中身」なら HTML、「押したときの動き」なら JavaScript、と分けて伝えると、関係ない所まで書き換えられにくくなります。',
@@ -109,7 +109,7 @@ TABS.push({ id:'selector', label:'セレクタと優先順位', icon:'🎯',
   intro:'CSS の<b>セレクタ</b>は「どの要素に効かせるか」を選ぶ書き方です。同じ要素に複数のルールが当たったときは、<b>より具体的なセレクタ（優先順位が高い方）</b>が勝ちます。「CSS を書いたのに効かない」の多くは、この優先順位の問題です。',
   sections:[
     C('触って理解する', [
-      { name:'セレクタの実験台', en:'Selector tester', h:500, wide:true, tags:['体験','最重要'],
+      { name:'セレクタの実験台', en:'Selector tester', h:630, wide:true, tags:['体験','最重要'],
         demo:'<div class="kt"><input class="hc-in" value=".card" aria-label="セレクタ"><div class="hc-chips"></div><div class="kt-note res"></div><div class="hc-dom"></div></div>',
         init:(el) => { const dom = $(el, '.hc-dom'), inp = $(el, 'input'); dom.innerHTML = DOM; dom.addEventListener('click', (e) => { if (e.target.closest('a')) e.preventDefault(); });
           $(el, '.hc-chips').innerHTML = SELS.map(s => `<button type="button">${esc(s)}</button>`).join('');
@@ -119,8 +119,8 @@ TABS.push({ id:'selector', label:'セレクタと優先順位', icon:'🎯',
           inp.oninput = run; $$(el, '.hc-chips button').forEach(b => b.onclick = () => { inp.value = b.textContent; run(); }); run(); },
         desc:'色の付いた箱が、そのセレクタで選ばれる要素です。箱の左上に、タグ名・class・id を書いてあります。判定はこのブラウザの <code>querySelectorAll</code> で実際に行っています。',
         prompt:'この CSS のセレクタが、HTML のどの要素に当たるかを説明して。意図しない要素まで当たっている所や、どこにも当たっていないセレクタがあれば指摘して。\n【HTML】\n【CSS】' },
-      { name:'どちらのルールが勝つ？', en:'Specificity', h:380, tags:['体験'],
-        demo:'<div class="kt"><div class="hc-spec"><input class="hc-in s1" value="nav a" aria-label="ルール1のセレクタ"><span class="sc o1"></span><input class="hc-in s2" value=".link" aria-label="ルール2のセレクタ"><span class="sc o2"></span></div><div class="kt-verdict note"></div><pre class="hc-code">優先順位は (ID の数, クラス・属性・疑似クラスの数, 要素の数) で比べる\n左の数字から順に比べて、大きい方が勝ち。同じなら、あとに書いた方が勝ち。</pre></div>',
+      { name:'どちらのルールが勝つ？', en:'Specificity', h:240, tags:['体験'],
+        demo:'<div class="kt"><div class="hc-spec"><input class="hc-in s1" value="nav a" aria-label="ルール1のセレクタ"><span class="sc o1"></span><input class="hc-in s2" value=".link" aria-label="ルール2のセレクタ"><span class="sc o2"></span></div><div class="kt-verdict note"></div><div class="kt-note hc-rule">優先順位は (ID の数, クラス・属性・疑似クラスの数, 要素の数) で比べる\n左の数字から順に比べて、大きい方が勝ち。同じなら、あとに書いた方が勝ち。</div></div>',
         init:(el) => { const up = () => { const a = $(el, '.s1').value.trim(), b = $(el, '.s2').value.trim(), x = spec(a), y = spec(b), r = cmp(x, y);
             $(el, '.o1').innerHTML = `(${x.join(', ')})`; $(el, '.o2').innerHTML = `(${y.join(', ')})`; $(el, '.s1').classList.toggle('hc-win', r > 0); $(el, '.s2').classList.toggle('hc-win', r < 0);
             verdict($(el, '.note'), 'ok', r > 0 ? `<b>ルール1（${esc(a)}）が勝ち</b>。` : r < 0 ? `<b>ルール2（${esc(b)}）が勝ち</b>。` : '<b>同じ強さ</b>。CSS ファイルで<b>あとに書いた方</b>が勝ちます。'); };
@@ -157,8 +157,8 @@ TABS.push({ id:'box', label:'ボックスモデル', icon:'📦',
   intro:'すべての要素は<b>四角い箱</b>です。箱は内側から <b>中身（content）→ 内側の余白（padding）→ 枠線（border）→ 外側の余白（margin）</b>の4層でできています。「思ったより幅が広い」「余白が効かない」は、この4層を意識すると解決します。',
   sections:[
     C('触って理解する', [
-      { name:'箱の4層を動かす', en:'Box model', h:480, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="hc-legend"><span style="--c:color-mix(in srgb,#f59e0b 40%,transparent)">margin（外側の余白）</span><span style="--c:#64748b">border（枠線）</span><span style="--c:color-mix(in srgb,#22c55e 40%,#fff)">padding（内側の余白）</span><span style="--c:color-mix(in srgb,#3b82f6 45%,#fff)">content（中身）</span></div><div class="hc-ctl sl"></div><div class="kt-row"><span class="kt-lbl">box-sizing</span><span class="sg"></span></div><div class="hc-boxstage"><div class="hc-m"><div class="hc-b"><div class="hc-p"><div class="hc-c"></div></div></div></div></div><pre class="hc-code out"></pre></div>',
+      { name:'箱の4層を動かす', en:'Box model', h:540, wide:true, tags:['体験','最重要'],
+        demo:'<div class="kt"><div class="hc-legend"><span style="--c:color-mix(in srgb,#f59e0b 30%,var(--surface))">margin（外側の余白）</span><span style="--c:#64748b">border（枠線）</span><span style="--c:color-mix(in srgb,#22c55e 30%,var(--surface))">padding（内側の余白）</span><span style="--c:color-mix(in srgb,#3b82f6 35%,var(--surface))">content（中身）</span></div><div class="hc-ctl sl"></div><div class="kt-row"><span class="kt-lbl">box-sizing</span><span class="sg"></span></div><div class="hc-boxstage"><div class="hc-m"><div class="hc-b"><div class="hc-p"><div class="hc-c"></div></div></div></div></div><pre class="hc-code out"></pre></div>',
         init:(el) => { let bb = 0;
           const draw = (st) => { const { w, p, b, m } = st, cw = bb ? Math.max(0, w - 2 * p - 2 * b) : w, total = bb ? w : w + 2 * p + 2 * b;
             Object.assign($(el, '.hc-m').style, { padding:m + 'px' }); Object.assign($(el, '.hc-b').style, { padding:b + 'px' }); Object.assign($(el, '.hc-p').style, { padding:p + 'px' }); Object.assign($(el, '.hc-c').style, { width:cw + 'px' });
