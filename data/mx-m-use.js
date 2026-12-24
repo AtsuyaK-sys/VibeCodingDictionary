@@ -711,7 +711,7 @@ IT.import = US.item({
     function add(files){
       files.forEach(([name, mb, cut]) => {
         const j = { name, mb, cut, p:0, s:'wait', li:document.createElement('li'), slot:document.createElement('li') };
-        if (mb > MAX){ j.s = 'bad'; j.why = MAX + 'MBを超えています。短く切って、選び直してください'; }
+        if (mb > MAX){ j.s = 'bad'; j.why = MAX + 'MBまでです。短く切って、選び直してください'; }
         else if (!/\.(jpe?g|png|heic|webp|gif|mp4|mov)$/i.test(name)){ j.s = 'bad'; j.why = '写真と動画だけ入れられます'; }
         j.li.innerHTML = '<span class="no"></span><div class="nm"><b></b><small></small></div><div class="tr"><i></i></div>'
           + '<span class="st"></span><button type="button" class="act"></button>';
@@ -1031,6 +1031,168 @@ IT.board = US.item({
 【ほかの動かし方】札を押すと、置ける列に「ここへ置く」のボタンを出す。キーボードは、スペースでつかみ、矢印で列と順番を変え、スペースで置き、Escでやめる。
 【使いやすさ】動かしたら「208を「修理中」から「仕上げ」へ動かしました」と書き、元に戻すボタンを付ける。スマホでは、つかむ印だけを引っぱれるようにして、画面のスクロールをじゃましない。
 【動きを減らす設定】傾きとすべりを無くし、すぐ場所を替える。`,
+});
+
+IT.range = US.item({
+  cls:'um-range', name:'値段の範囲を決める2つのつまみ', en:'Price range slider', tags:['数の入力', 'しぼりこみ', 'スライダー'],
+  desc:'賃貸の部屋さがしで、家賃の下と上を決める所です。<b>2つのつまみは平らな面が向き合っていて、いちばんせまい幅まで寄せると、かみ合って1つの塊になります。</b>それ以上は進みません。棒の高さで「どの家賃に何件あるか」が先に見えるので、0件の所へ動かす前に気づけます。数字を書いても決められます。',
+  html:`
+    <div class="box">
+      <form class="pick" novalidate>
+        <h3 class="ttl">家賃</h3>
+        <p class="now"></p>
+        <div class="sl">
+          <div class="bars" aria-hidden="true"></div>
+          <div class="road"><i class="fill"></i>
+            <input type="range" class="lo" min="3" max="15" step=".5" value="5" aria-label="家賃の下"><i class="th a"></i>
+            <input type="range" class="hi" min="3" max="15" step=".5" value="7.5" aria-label="家賃の上"><i class="th b"></i></div>
+          <div class="ends" aria-hidden="true"><span>3万円</span><span>9万円</span><span>15万円</span></div>
+        </div>
+        <div class="nums"><label>下<span><input type="text" inputmode="decimal" class="nlo" aria-label="下の家賃（万円）" autocomplete="off">万円</span></label><label>上<span><input type="text" inputmode="decimal" class="nhi" aria-label="上の家賃（万円）" autocomplete="off">万円</span></label><button type="button" class="wide">しぼらない</button></div>
+        <p class="msg" role="status"></p>
+      </form>
+      <section class="res" aria-labelledby="um-range-n"><h3 class="num" id="um-range-n" role="status"></h3><ul class="list" aria-label="部屋の一覧"></ul>
+        <div class="zero" hidden><p></p><button type="button" class="near"></button></div><button type="button" class="more" hidden></button></section>
+    </div>`,
+  css:`
+    .um-range{
+      --main:#c24600;      /* つまみと、選んだ範囲 */
+      --ink:#1d2526; --sub:#566062; --line:#d5dadb; --off:#cfd5d6; --focus:#0a5fd0;
+      --k:28px;            /* つまみの幅 */
+      --meet:160ms;        /* かみ合う長さ */
+      color:var(--ink); background:#fff; font-variant-numeric:tabular-nums;
+    }
+    .um-range :is(button, input){ font:inherit; color:inherit; }
+    .um-range .box{ display:grid; grid-template-columns:minmax(0, 420px) minmax(0, 1fr); }
+    .um-range .pick{ padding:24px 32px; border-right:1px solid var(--line); }
+    .um-range h3{ margin:0; font-size:16px; line-height:1.5; }
+    .um-range .now{ margin:0 0 16px; font-size:30px; font-weight:700; line-height:1.4; letter-spacing:-.01em; } .um-range .now small{ font-size:16px; letter-spacing:0; }
+    .um-range .sl{ padding:0 var(--k); }
+    .um-range .bars{ display:flex; align-items:flex-end; gap:2px; height:88px; }
+    .um-range .bars i{ flex:1; height:calc(var(--h) * 20px + 2px); background:var(--off); transition:background var(--meet); }
+    .um-range .bars .on{ background:var(--main); }
+    .um-range .road{ position:relative; height:44px; }
+    .um-range .road::before{ content:""; position:absolute; left:0; right:0; top:20px; height:4px; background:var(--off); }
+    /* 選んだ範囲。ふだんは細い線、いちばんせまい時は、つまみと同じ高さになって1つにつながる */
+    .um-range .fill{ position:absolute; inset:4px 0; background:var(--main); clip-path:inset(16px calc((1 - var(--b)) * 100%) 16px calc(var(--a) * 100%)); transition:clip-path 90ms; }
+    .um-range .meet .fill{ clip-path:inset(0 calc((1 - var(--b)) * 100%) 0 calc(var(--a) * 100%)); transition:clip-path var(--meet) cubic-bezier(.2, .8, .3, 1); }
+    /* つまみ。下は右の面、上は左の面が平らで、その面がちょうど値の場所 */
+    .um-range .th{ position:absolute; top:4px; width:var(--k); height:36px; background:var(--main); pointer-events:none; }
+    .um-range .th::after{ content:""; position:absolute; left:50%; top:11px; width:2px; height:14px; margin-left:-1px; background:#fff; }
+    .um-range .th.a{ left:calc(var(--a) * 100% - var(--k)); border-radius:16px 0 0 16px; }
+    .um-range .th.b{ left:calc(var(--b) * 100%); border-radius:0 16px 16px 0; }
+    /* 本物のつまみは見えなくして、絵のつまみと同じ場所に重ねる。左右にずらすので、寄せても重ならない */
+    .um-range .road input{ position:absolute; top:0; box-sizing:border-box; width:calc(100% + var(--k)); max-width:none; height:44px; margin:0; padding:0; opacity:0; pointer-events:none; appearance:none; -webkit-appearance:none; }
+    .um-range .lo{ left:calc(var(--k) * -1); } .um-range .hi{ left:0; }
+    .um-range .road input::-webkit-slider-thumb{ appearance:none; -webkit-appearance:none; width:var(--k); height:44px; pointer-events:auto; cursor:grab; touch-action:none; }
+    .um-range .road input::-moz-range-thumb{ width:var(--k); height:44px; border:0; pointer-events:auto; cursor:grab; touch-action:none; }
+    .um-range .road input:focus-visible + .th{ outline:3px solid var(--focus); outline-offset:2px; }
+    .um-range .ends{ display:flex; justify-content:space-between; margin:0 calc(var(--k) * -.5); font-size:13px; color:var(--sub); }
+    .um-range .nums{ display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px; margin-top:16px; }
+    .um-range .nums label{ font-size:14px; } .um-range .nums label span{ display:flex; align-items:center; gap:6px; font-size:16px; }
+    .um-range .nums input{ width:72px; height:44px; padding:0 10px; border:1px solid #7b8587; border-radius:4px; text-align:right; }
+    .um-range .wide, .um-range .near, .um-range .more{ min-height:44px; padding:0 14px; border:1px solid #7b8587; border-radius:4px; background:#fff; font-weight:700; cursor:pointer; } .um-range .wide{ margin-left:auto; } .um-range :is(.wide, .near, .more):hover{ background:#f0f2f2; }
+    .um-range .msg{ min-height:44px; margin:10px 0 0; font-size:14px; line-height:1.55; word-break:auto-phrase; }
+    .um-range .res{ min-height:392px; padding:24px 32px; }
+    .um-range .num{ font-size:20px; line-height:1.4; }
+    .um-range .list{ margin:12px 0 0; padding:0; list-style:none; border-top:1px solid var(--line); }
+    .um-range .list li{ display:grid; grid-template-columns:72px 1fr; gap:0 16px; align-items:center; min-height:84px; padding:10px 0; border-bottom:1px solid var(--line); }
+    .um-range svg{ width:72px; height:54px; margin-left:-7px; fill:none; stroke:var(--ink); stroke-width:2; }
+    .um-range .list b{ display:block; font-size:20px; line-height:1.4; } .um-range .list span{ display:inline-block; margin-right:14px; font-size:14px; color:var(--sub); }
+    .um-range .list.all{ height:296px; overflow-y:auto; }      /* 全部出した時は、この中で送る。4件目が半分見えて、続きがあると分かる */
+    .um-range .more{ margin-top:12px; } .um-range .zero{ margin-top:12px; padding-top:16px; border-top:1px solid var(--line); } .um-range .zero p{ margin:0 0 12px; word-break:auto-phrase; }
+    .um-range .near{ border-color:var(--main); background:var(--main); color:#fff; } .um-range .near:hover{ background:#a03a00; }
+    .um-range :is(button, .nums input, .list):focus-visible{ outline:3px solid var(--focus); outline-offset:2px; } .um-range [hidden]{ display:none; }
+    @container (max-width:760px){
+      .um-range .box{ grid-template-columns:minmax(0, 1fr); } .um-range .pick{ padding:16px 16px 4px; border-right:0; border-bottom:1px solid var(--line); }
+      .um-range .now{ font-size:26px; } .um-range .list.all{ height:372px; } .um-range .res{ min-height:380px; padding:16px; } .um-range .nums input{ width:64px; padding:0 8px; } .um-range .wide{ margin-left:0; }
+    }
+    @media (prefers-reduced-motion:reduce){ .um-range :is(.fill, .bars i){ transition:none; } }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), road = $('.road'), lo = $('.lo'), hi = $('.hi'), nlo = $('.nlo'), nhi = $('.nhi'), msg = $('.msg'), list = $('.list'), more = $('.more'), near = $('.near');
+    const MIN = 3, MAX = 15, STEP = .5, calm = matchMedia('(prefers-reduced-motion:reduce)');
+    // 家賃（万円）・間取り・広さ・駅から何分・築何年
+    const ROOMS = [[3.8, '1R', 16, 18, 41], [4.3, '1R', 18, 12, 35], [4.7, '1K', 20, 15, 33], [4.9, '1K', 21, 9, 30], [5.2, '1K', 22, 13, 27], [5.4, '1K', 23, 7, 29], [5.7, '1K', 24, 10, 22], [5.8, '1K', 24, 6, 25], [5.9, '1DK', 28, 14, 26], [6.2, '1K', 25, 5, 18], [6.3, '1DK', 30, 11, 24], [6.4, '1K', 26, 8, 12],
+      [6.8, '1DK', 31, 9, 19], [6.9, '1DK', 33, 12, 15], [7.2, '1LDK', 36, 15, 21], [7.4, '1DK', 32, 4, 14], [7.8, '1LDK', 38, 10, 17], [8.3, '1LDK', 40, 8, 11], [8.7, '1LDK', 41, 6, 9], [9.4, '2DK', 46, 13, 20], [9.8, '1LDK', 44, 5, 4], [11.6, '2DK', 52, 9, 10], [12.4, '2LDK', 58, 7, 6], [14.2, '2LDK', 62, 4, 3]];
+    const PLAN = {                                     // 間取りの絵（外の壁と、中のしきり）
+      '1R':'M8 4h48v40H8zM8 28h16v16M24 34v4', '1K':'M8 4h48v40H8zM26 4v22M26 34v10M8 24h18', '1DK':'M8 4h48v40H8zM34 4v14M34 28v16M8 30h14v14',
+      '1LDK':'M6 4h52v40H6zM38 4v14M38 28v16M6 30h14v14M20 24h18', '2DK':'M6 4h52v40H6zM32 4v10M32 22v22M32 25h26M6 30h14v14', '2LDK':'M4 3h56v42H4zM36 3v8M36 19v26M36 24h24M4 32h14v13M18 3v14H4',
+    };
+    const yen = (v) => (+v).toFixed(1), num = (s) => parseFloat(String(s).normalize('NFKC'));
+    let open = false, was = [];                        // 全部見ているか・前のつまみの場所（0から1）
+
+    // 0.5万円ごとの部屋の数を、棒にする
+    const bars = Array.from({ length:(MAX - MIN) / STEP }, (_, k) => {
+      const i = document.createElement('i'); i.style.setProperty('--h', ROOMS.filter(([p]) => Math.floor((p - MIN) / STEP) === k).length);
+      $('.bars').append(i); return i;
+    });
+
+    function draw(text = ''){
+      const a = +lo.value, b = +hi.value, hit = ROOMS.filter(([p]) => p >= a && p <= b);
+      [a, b].forEach((v, k) => {                       // つまみは新しい場所に置いてから、前の場所からすべらせる
+        const to = (v - MIN) / (MAX - MIN), d = (was[k] - to) * road.clientWidth; was[k] = to; road.style.setProperty(k ? '--b' : '--a', to);
+        if (d && !calm.matches) $(k ? '.th.b' : '.th.a').animate({ transform:[`translateX(${d}px)`, 'none'] }, { duration:90, easing:'ease' });
+      });
+      road.classList.toggle('meet', b - a <= STEP);
+      bars.forEach((i, k) => i.classList.toggle('on', MIN + k * STEP >= a && MIN + (k + 1) * STEP <= b));
+      nlo.value = yen(a); nhi.value = yen(b); lo.setAttribute('aria-valuetext', yen(a) + '万円'); hi.setAttribute('aria-valuetext', yen(b) + '万円');
+      $('.now').innerHTML = yen(a) + '<small>万円から</small> ' + yen(b) + '<small>万円まで</small>'; msg.textContent = text;
+      $('.num').textContent = hit.length ? hit.length + '件' : 'この家賃の部屋はありません';
+      list.innerHTML = hit.slice(0, open ? 99 : 3).map(([p, type, m2, walk, age]) => '<li><svg viewBox="0 0 64 48" aria-hidden="true"><path d="' + PLAN[type] + '"/></svg>'
+        + '<div><b>' + yen(p) + '万円</b><span>' + [type, m2 + '㎡', '駅から' + walk + '分', '築' + age + '年'].join('</span><span>') + '</span></div></li>').join('');
+      list.classList.toggle('all', open && hit.length > 3); list.tabIndex = open && hit.length > 3 ? 0 : -1; list.hidden = !hit.length; more.hidden = hit.length <= 3; more.textContent = open ? '3件だけ見る' : 'ほかの' + (hit.length - 3) + '件も見る';
+      // 0件の時は、いちばん近い部屋までの広げ方を出す
+      $('.zero').hidden = !!hit.length; if (hit.length) return;
+      const gap = ([p]) => p < a ? a - p : p - b, best = ROOMS.reduce((m, r) => gap(r) < gap(m) ? r : m), down = best[0] < a, me = down ? lo : hi;
+      const to = (down ? Math.floor : Math.ceil)(best[0] / STEP) * STEP;
+      $('.zero p').textContent = 'いちばん近いのは、' + yen(best[0]) + '万円の' + best[1] + 'です。'; near.textContent = (down ? '下を' : '上を') + yen(to) + '万円に広げる';
+      near.onclick = () => { me.value = to; draw(); me.focus({ preventScroll:true }); };
+    }
+    // つまみを動かす。相手に当たったら、そこで止めて、かたまりごと少しだけ押す
+    function slide(me){
+      const a = +lo.value, b = +hi.value, text = b - a <= STEP ? 'これ以上はせまくできません（0.5万円の幅）' : ''; if (b - a >= STEP) return draw(text);
+      if (me === lo) lo.value = b - STEP; else hi.value = a + STEP; draw(text);
+      if (!calm.matches && !road.getAnimations().length) road.animate({ transform:['none', 'translateX(' + (me === lo ? 4 : -4) + 'px)', 'none'] }, { duration:200, easing:'ease-out' });
+    }
+    lo.addEventListener('input', () => slide(lo)); hi.addEventListener('input', () => slide(hi));
+    // 線の上を押したら、近いほうのつまみが来る
+    road.addEventListener('pointerdown', (e) => {
+      if (e.target !== road && e.target !== $('.fill')) return; const r = road.getBoundingClientRect();
+      const v = Math.round((MIN + (e.clientX - r.left) / r.width * (MAX - MIN)) / STEP) * STEP, me = Math.abs(v - lo.value) < Math.abs(v - hi.value) ? lo : hi;
+      e.preventDefault(); me.value = v; slide(me); me.focus({ preventScroll:true });
+    });
+    // 数字で書いた時。直した事は、かならず言う
+    [nlo, nhi].forEach((n) => n.addEventListener('change', () => {
+      let a = num(nlo.value), b = num(nhi.value), say = '';
+      if (Number.isNaN(a) || Number.isNaN(b)) return draw('数字で書いてください。例：6.5');
+      const fit = (v) => Math.min(MAX, Math.max(MIN, Math.round(v / STEP) * STEP));
+      if (fit(a) !== a || fit(b) !== b) say = '3万円から15万円の間を、0.5万円ずつで選べます。近い数に直しました'; a = fit(a); b = fit(b);
+      if (a > b){ [a, b] = [b, a]; say = '下のほうが高かったので、' + yen(b) + 'と' + yen(a) + 'を入れかえました'; }
+      if (b - a < STEP){ if (b + STEP <= MAX) b += STEP; else a -= STEP; say = '幅が0になるので、0.5万円だけ広げました'; }
+      lo.value = MIN; hi.value = b; lo.value = a; draw(say);
+    }));
+    $('.pick').addEventListener('submit', (e) => e.preventDefault());
+    $('.wide').addEventListener('click', () => { lo.value = MIN; hi.value = MAX; draw('全部の部屋を出しています'); });
+    more.addEventListener('click', () => { open = !open; draw(); list.scrollTop = 0; });
+    draw();
+  },
+  states:[
+    { t:'ふつう', note:'灰色の棒は、いまの範囲に入らない部屋の数です。' },
+    { t:'上へ広げた', note:'棒と件数が、動かすのと同時に変わります。', do:async (u) => { for (const v of [8, 8.5, 9, 9.5, 10]){ u.set('.hi', v); await u.wait(60); } u.focus('.hi'); } },
+    { t:'つまみが当たった', note:'間の線がつまみと同じ高さになり、1つの塊に見えます。ここから先は動きません。', do:async (u) => { for (const v of [5.5, 6, 6.5, 7, 7.5]){ u.set('.lo', v); await u.wait(60); } } },
+    { t:'0件', note:'「ありません」で終わらせず、いちばん近い部屋と、そこまで広げるボタンを出します。', do:async (u) => { u.set('.hi', 11.5); u.set('.lo', 10); } },
+    { t:'逆に書いた', note:'下に9、上に6と書いた時。入れかえて、そのことを文で伝えます。', do:async (u) => { const a = u.$('.nlo'); a.value = '9'; u.set('.nhi', '6'); } },
+    { t:'全部見る', note:'「しぼらない」と「ほかの21件も見る」を押した所。24件は、右の枠の中で送れます。', do:async (u) => { u.click('.wide'); u.click('.more'); } },
+  ],
+  from:[['motion-machines/everyday', '端から順にかみ合うファスナー', '左右の形が向き合い、寄せるとすき間なくはまる']],
+  recipe:[['つまみ', '幅28px・高さ36px（押せる高さは44px）。片側だけ角を丸くし、平らな面が値の場所'], ['かみ合う', '間の線が高さ4pxから36pxへ、160ミリ秒、cubic-bezier(.2, .8, .3, 1)'], ['当たった時', '4pxだけ押して、200ミリ秒で戻る'], ['刻み', '0.5万円。いちばんせまい幅も0.5万円'], ['棒', '1件につき20px'], ['色', 'つまみ #c24600／範囲の外 #cfd5d6／文字 #1d2526']],
+  reduce:'つまみは目盛りから目盛りへすぐ移り、かみ合う時も、すぐ1つの塊になります。',
+  prompt:`賃貸の部屋さがしに、家賃の下と上を決めるつまみを作ってください。HTML・CSS・JavaScriptだけで作ります。
+【組み方】上に、0.5万円ごとの部屋の数を棒で並べる。その下に線を1本引き、つまみを2つ置く。左のつまみは右の面が平ら、右のつまみは左の面が平ら。平らな面が値の場所になる。横に「下」「上」の数字の欄も付ける。右に、部屋の一覧と件数。
+【動き】動かすと、範囲の中の棒だけ色（#c24600）が付き、件数もすぐ変わる。0.5万円まで寄せたら止め、間の線を0.16秒でつまみと同じ高さにして、1つの塊に見せる。まだ押したら、4pxだけ動いて戻る。
+【状態】0件の時は「いちばん近いのは、9.8万円の1LDKです」と書き、「下を9.5万円に広げる」ボタンを出す。下のほうが高く書かれたら、入れかえて、そのことを書く。
+【使いやすさ】中身は本物の input type="range" を2つ使い、矢印キーで動かせるようにする。2つを左右にずらして重ねず、どちらもつかめるようにする。線を押したら、近いほうのつまみが来る。読み上げは「6.5万円」のように単位を付ける。
+【動きを減らす設定】すべらせずに、すぐ移す。`,
 });
 
 const has = (...k) => k.map((n) => IT[n]).filter(Boolean);
