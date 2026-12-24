@@ -32,7 +32,7 @@ function chart(el){ const hist = [];
     $(el, '.tc-path').innerHTML = hist.length ? hist.map(h => `<span>${h[1]}</span>`).join('') : '<span>スタート</span>';
     body.innerHTML = n.r ? `<div class="tc-res"><b>${n.nm}</b><dl><dt>代表的なもの</dt><dd>${n.stack}</dd><dt>向いている人</dt><dd>${n.host}</dd><dt>お金</dt><dd>${n.cost}</dd></dl><p>${n.next}</p></div>`
       : `<div class="tc-q">${n.q}</div><div class="tc-opts">${n.opts.map((o, i) => `<button type="button" data-i="${i}">${o[0]}</button>`).join('')}</div>`;
-    if (!n.r) $$(body, '.tc-opts button').forEach(b => b.onclick = () => { const o = n.opts[+b.dataset.i]; go(o[1], o[0].slice(0, 14)); });
+    if (!n.r) $$(body, '.tc-opts button').forEach(b => b.onclick = () => { const o = n.opts[+b.dataset.i]; go(o[1], o[0]); });
     $(el, '.bk').disabled = !hist.length; };
   $(el, '.bk').onclick = () => { hist.pop(); go(hist.length ? hist[hist.length - 1][0] : 'root'); };
   $(el, '.rs').onclick = () => { hist.length = 0; go('root'); };
@@ -40,7 +40,7 @@ function chart(el){ const hist = [];
 
 TABS.unshift({ id:'choose', label:'選び方', icon:'🧭', intro:'AIツールは数が多く、名前や機能が数か月で変わります。そこで、<b>サービスの名前ではなく「種類」から選ぶ</b>のがおすすめです。種類が決まれば、その中で今いちばん評判のよいものを、公式サイトや最新の比較で確かめます。<b>このタブの内容は2026年11月時点</b>のものです。', sections:[
   { title:'目的から選ぶ', items:[
-    { name:'目的 → AIの種類', en:'Tool chooser', h:420, wide:true, tags:['体験','最重要'], demo:'<div class="tc"><div class="tc-path"></div><div class="tc-body"></div><div class="tc-nav"><button type="button" class="bk">◀ 1つ戻る</button><button type="button" class="rs">最初から</button></div></div>', init:(el) => chart(el),
+    { name:'目的 → AIの種類', en:'Tool chooser', h:340, wide:true, tags:['体験','最重要'], demo:'<div class="tc"><div class="tc-path"></div><div class="tc-body"></div><div class="tc-nav"><button type="button" class="bk">◀ 1つ戻る</button><button type="button" class="rs">最初から</button></div></div>', init:(el) => chart(el),
       desc:'1つに決める必要はありません。ふだんは汎用チャット、コードはエディタ型、仕事の資料は会社のAI、のように<b>場面で使い分ける</b>のが現実的です。',
       prompt:'私は【用途】のためにAIツールを選びたい。条件は【予算・扱う情報の秘密度・自分の経験・使う頻度】です。合いそうな種類のツールを2〜3つ挙げ、それぞれの代表的なサービス・料金のかかり方・データの扱い（学習に使われるか）を表にして。最新の情報は公式サイトで確認するよう、確認先も示して。' },
   ] },
