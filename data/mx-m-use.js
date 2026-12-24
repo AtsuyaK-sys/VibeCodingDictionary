@@ -192,7 +192,7 @@ IT.steps = US.item({
     .um-steps .f label, .um-steps .lb{ display:block; font-size:17px; font-weight:700; }
     .um-steps .f > input, .um-steps select{ width:100%; height:46px; padding:0 12px; border:2px solid var(--ink); border-radius:0; background:#fff; font-size:17px; }
     .um-steps .w > input, .um-steps .w > select{ max-width:260px; }
-    .um-steps .h{ margin:4px 0 0; font-size:14px; line-height:1.6; color:var(--sub); }
+    .um-steps .h{ margin:4px 0 0; font-size:14px; line-height:1.6; color:var(--sub); word-break:auto-phrase; }
     .um-steps .f.ng > input, .um-steps .f.ng > select{ border-color:var(--bad); box-shadow:inset 0 0 0 1px var(--bad); }
     .um-steps .f.ng .h{ color:var(--bad); font-weight:700; }
     .um-steps .rs{ display:flex; flex-wrap:wrap; gap:0 28px; }
@@ -210,7 +210,7 @@ IT.steps = US.item({
     .um-steps .back:disabled{ display:none; }
     .um-steps .keep{ margin:0 0 0 auto; }
     .um-steps .end h4{ --focus:transparent; margin:0 0 8px; font-size:24px; line-height:1.4; outline:0; }
-    .um-steps .end p{ margin:0 0 20px; max-width:34em; white-space:pre-line; }
+    .um-steps .end p{ margin:0 0 20px; max-width:34em; white-space:pre-line; word-break:auto-phrase; }
     .um-steps .end .keep{ margin:0; }
     .um-steps :is(button, input, select):focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
     .um-steps .rail button:focus-visible{ outline-offset:-4px; }
@@ -301,6 +301,202 @@ IT.steps = US.item({
 【状態】足りない欄は、欄の下の説明を「番地を書いてください。例：3-4-12」のような直し方に替え、最初の欄へ移る。直ったら、すぐ消す。「保存して閉じる」と「続きから書く」。確かめる段には「直す」を付け、直したら確かめる段へ帰る。送る間はボタンを押せなくし、終わったら受付番号と次に起きることを書く。
 【使いやすさ】通った段は押して戻れ、書いた物は消えない。見えていない段は inert にする。段が替わったら見出しへ焦点を移す。
 【動きを減らす設定】すべらせずに、すぐ替える。`,
+});
+
+IT.qty = US.item({
+  cls:'um-qty', name:'在庫の上限で止まる数量の欄', en:'Quantity stepper', tags:['数の入力', '通販', '上限'],
+  desc:'お菓子の材料の通販で、かごの数を直す所です。<b>1回押すと、数字がちょうど1つ分だけ送られます。</b>残りの数まで来ると、窓の上に止め棒が出て、数字は少し動いてから押し戻され、理由の文が出ます。ボタンを灰色にするだけでは伝わらない「なぜ増えないか」が分かります。',
+  html:`
+    <h3 class="ttl">かご</h3>
+    <ul class="list">
+      <li class="row" data-name="発酵バター" data-price="1480" data-max="4" data-why="残りは4個です">
+        <svg class="art" viewBox="0 0 72 72" aria-hidden="true"><path d="M12 30h48v24H12zM12 30l8-10h32l8 10M26 20v34M46 20v34"/></svg>
+        <div class="who"><b>発酵バター（無塩）450g</b><span class="yen">1,480円</span><button type="button" class="out" aria-label="発酵バターをかごから出す">かごから出す</button></div>
+        <div class="set" role="group" aria-label="発酵バターの数">
+          <button type="button" class="less" aria-label="1つ減らす"><i></i></button><span class="win"><input type="number" inputmode="numeric" min="1" value="1" aria-label="発酵バターの数"></span><button type="button" class="more" aria-label="1つ増やす"><i></i></button>
+          <p class="msg" role="status"></p></div>
+        <b class="sum"></b>
+      </li>
+      <li class="row" data-name="強力粉" data-price="1120" data-max="5" data-why="お1人5袋までです">
+        <svg class="art" viewBox="0 0 72 72" aria-hidden="true"><path d="M20 24h32l4 34H16zM20 24l3-10h26l3 10M23 14l4 4 4-4 5 4 5-4 4 4 4-4M26 38h20M29 46h14"/></svg>
+        <div class="who"><b>北国の強力粉 2.5kg</b><span class="yen">1,120円</span><button type="button" class="out" aria-label="強力粉をかごから出す">かごから出す</button></div>
+        <div class="set" role="group" aria-label="強力粉の数">
+          <button type="button" class="less" aria-label="1つ減らす"><i></i></button><span class="win"><input type="number" inputmode="numeric" min="1" value="2" aria-label="強力粉の数"></span><button type="button" class="more" aria-label="1つ増やす"><i></i></button>
+          <p class="msg" role="status"></p></div>
+        <b class="sum"></b>
+      </li>
+      <li class="row sold" data-name="バニラビーンズ">
+        <svg class="art" viewBox="0 0 72 72" aria-hidden="true"><path d="M26 16h20v44H26zM26 24h20M32 30c-2 9 3 15 1 24M39 30c2 9-3 15-1 24"/></svg>
+        <div class="who"><b>バニラビーンズ 2本入り</b><span class="yen">1,780円</span><button type="button" class="out" aria-label="バニラビーンズをかごから出す">かごから出す</button></div>
+        <div class="set"><button type="button" class="tell" aria-pressed="false">入ったら知らせる</button><p class="msg" role="status">次の入荷は3月上旬の予定です</p></div>
+        <b class="sum">売り切れ</b>
+      </li>
+    </ul>
+    <div class="pay">
+      <dl><div><dt>小計</dt><dd class="s1"></dd></div><div><dt>送料<small>（8,000円から無料）</small></dt><dd class="s2"></dd></div><div class="all"><dt>合計</dt><dd class="s3"></dd></div></dl>
+      <div class="act"><button type="button" class="buy">注文に進む</button><p class="ask" role="status"></p></div>
+    </div>`,
+  css:`
+    .um-qty{
+      --ink:#33190f;       /* 文字・線・ボタン（ココア色） */
+      --butter:#ffd55c;    /* 絵の台と、合計の帯 */
+      --line:#dccfc8; --sub:#6d5449; --focus:#0a62c9; --r:8px;
+      --notch:160ms;       /* 数字が1つ送られる長さ */
+      color:var(--ink); background:#fff;
+    }
+    .um-qty .ttl{ margin:0; padding:24px 32px 12px; font-size:26px; line-height:1.3; }
+    .um-qty .list{ list-style:none; margin:0; padding:0 32px; }
+    .um-qty .row{ display:grid; grid-template-columns:80px minmax(0, 1fr) 208px 104px; gap:0 20px; align-items:start; padding:16px 0; border-top:1px solid var(--line); }
+    .um-qty .art{ width:80px; height:80px; border-radius:var(--r); background:var(--butter); fill:#fff; stroke:var(--ink); stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
+    .um-qty .who b{ display:block; font-size:17px; line-height:1.5; }
+    .um-qty .yen{ display:block; font-size:15px; font-variant-numeric:tabular-nums; }
+    .um-qty .out, .um-qty .back{ min-height:32px; padding:0; border:0; background:none; color:var(--sub); font-size:14px; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+    .um-qty .set{ display:grid; grid-template-columns:44px 64px 44px 1fr; align-content:start; }
+    .um-qty .less, .um-qty .more{ position:relative; height:44px; padding:0; border:2px solid var(--ink); background:#fff; cursor:pointer; }
+    .um-qty .less{ border-radius:var(--r) 0 0 var(--r); } .um-qty .more{ border-radius:0 var(--r) var(--r) 0; }
+    .um-qty .less:hover, .um-qty .more:hover{ background:#fff3cf; }
+    .um-qty .less:active, .um-qty .more:active{ background:var(--butter); }
+    .um-qty .less i, .um-qty .more i, .um-qty .more i::after{ position:absolute; left:50%; top:50%; width:16px; height:2px; margin:-1px 0 0 -8px; background:currentColor; }
+    .um-qty .more i::after{ content:""; left:0; top:0; margin:0; transform:rotate(90deg); }
+    .um-qty [aria-disabled=true] i{ opacity:.32; }
+    /* 数字の窓。はみ出した分は見えない */
+    .um-qty .win{ position:relative; height:44px; box-shadow:inset 0 2px var(--ink), inset 0 -2px var(--ink); overflow:clip; }
+    .um-qty .win input, .um-qty .old{ display:block; width:100%; height:44px; margin:0; padding:0; border:0; background:none; font-size:20px; font-weight:700; line-height:44px; text-align:center; font-variant-numeric:tabular-nums; appearance:textfield; -moz-appearance:textfield; }
+    .um-qty .win input::-webkit-inner-spin-button{ appearance:none; margin:0; }
+    .um-qty .old{ position:absolute; left:0; top:0; }
+    /* 止め棒。上限なら上、下限なら下に出る */
+    .um-qty .win::before, .um-qty .win::after{ content:""; position:absolute; z-index:1; left:0; right:0; height:6px; background:var(--ink); transform:scaleX(0); transition:transform var(--notch) cubic-bezier(.2, .8, .3, 1); }
+    .um-qty .win::before{ top:0; } .um-qty .win::after{ bottom:0; }
+    .um-qty .at-max::before, .um-qty .at-min::after{ transform:none; }
+    .um-qty .msg{ grid-column:1 / -1; min-height:44px; margin:6px 0 0; font-size:14px; line-height:1.55; color:var(--sub); word-break:auto-phrase; }
+    .um-qty .msg.on{ color:var(--ink); font-weight:700; }
+    .um-qty .sum{ padding-top:7px; font-size:18px; text-align:right; font-variant-numeric:tabular-nums; }
+    .um-qty .sold .art{ background:#eee8e5; } .um-qty .sold .sum{ font-size:16px; }
+    .um-qty .tell{ grid-column:1 / 4; min-height:44px; padding:0 12px; border:2px solid var(--ink); border-radius:var(--r); background:#fff; font-weight:700; cursor:pointer; }
+    .um-qty .tell[aria-pressed=true]{ background:#fff3cf; }
+    .um-qty .gone{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px 16px; font-size:15px; }
+    .um-qty .gone > :not(.undo){ display:none; } .um-qty .undo{ display:contents; } .um-qty .back{ min-height:44px; color:var(--ink); font-weight:700; }
+    .um-qty .pay{ display:flex; justify-content:space-between; gap:24px 40px; padding:20px 32px 24px; background:var(--butter); }
+    .um-qty dl{ flex:0 1 340px; margin:0; font-size:15px; }
+    .um-qty dl > div{ display:flex; justify-content:space-between; gap:12px; } .um-qty dd{ margin:0; font-variant-numeric:tabular-nums; } .um-qty small{ font-size:13px; }
+    .um-qty .all{ align-items:baseline; margin-top:4px; font-size:16px; font-weight:700; } .um-qty .all dd{ font-size:24px; line-height:1.3; }
+    .um-qty .act{ flex:0 0 332px; }
+    .um-qty .buy{ width:100%; min-height:52px; border:0; border-radius:var(--r); background:var(--ink); color:#fff; font-size:17px; font-weight:700; cursor:pointer; }
+    .um-qty .buy:hover{ background:#52301f; }
+    .um-qty .ask{ margin:6px 0 0; font-size:14px; line-height:1.55; word-break:auto-phrase; }
+    .um-qty :is(button, input):focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+    .um-qty .win:has(:focus-visible){ outline:3px solid var(--focus); outline-offset:2px; z-index:1; } .um-qty .win input{ --focus:transparent; }   /* 枠は、窓のほうに出す */
+    @container (max-width:700px){
+      .um-qty .ttl{ padding:16px 16px 10px; font-size:23px; }
+      .um-qty .list{ padding:0 16px; }
+      .um-qty .row{ grid-template-columns:64px minmax(0, 1fr) auto; gap:8px 14px; }
+      .um-qty .art{ width:64px; height:64px; }
+      .um-qty .who{ grid-column:2 / -1; } .um-qty .set{ grid-area:2 / 1 / 3 / -1; } .um-qty .sum{ grid-area:2 / 3; }
+      .um-qty .out{ min-height:44px; }
+      .um-qty .pay{ flex-direction:column; padding:16px 16px 12px; } .um-qty dl, .um-qty .act{ flex:none; }
+    }
+    @media (prefers-reduced-motion:reduce){ .um-qty .win::before, .um-qty .win::after{ transition:none; } }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), rows = [...root.querySelectorAll('.row:not(.sold)')], buy = $('.buy'), ask = $('.ask');
+    const calm = matchMedia('(prefers-reduced-motion:reduce)'), yen = (n) => n.toLocaleString('ja-JP') + '円';
+    const NOTCH = { duration:160, easing:'cubic-bezier(.3, .7, .3, 1)' };
+    let timer = 0;
+
+    const parts = (row) => ({ input:row.querySelector('input'), win:row.querySelector('.win'), msg:row.querySelector('.msg'), max:+row.dataset.max });
+    function tell(row, text, strong){ const { msg } = parts(row); msg.textContent = text || row.dataset.why; msg.classList.toggle('on', !!strong); }
+
+    // 数を n にする。上限と下限の間へ入れ、動いた向きへ数字を1つ分だけ送る
+    function put(row, n, text){
+      const { input, win, max } = parts(row), was = +row.dataset.n, now = Math.min(max, Math.max(1, n)), up = now > was ? 1 : -1;
+      input.value = row.dataset.n = now;
+      if (now !== was && !calm.matches){
+        win.querySelectorAll('.old').forEach((o) => o.remove());
+        const old = document.createElement('span'); old.className = 'old'; old.textContent = was; old.setAttribute('aria-hidden', 'true'); win.append(old);
+        old.animate({ transform:['none', 'translateY(' + -44 * up + 'px)'] }, { ...NOTCH, fill:'forwards' }).onfinish = () => old.remove();
+        input.animate({ transform:['translateY(' + 44 * up + 'px)', 'none'] }, NOTCH);
+      }
+      tell(row, text, !!text); total();
+    }
+    // 止め棒に当たった時：1つ分の4分の1だけ動いて、押し戻される
+    function knock(row, dir, text){
+      const { input } = parts(row);
+      if (!calm.matches) input.animate([{ transform:'none' }, { transform:'translateY(' + -11 * dir + 'px)', offset:.3, easing:'cubic-bezier(.3, 0, .4, 1)' }, { transform:'translateY(' + 2 * dir + 'px)', offset:.7 }, { transform:'none' }], { duration:240, easing:'ease-out' });
+      tell(row, text, true);
+    }
+    function step(row, dir){
+      const { max } = parts(row), n = +row.dataset.n + dir;
+      if (n > max) return knock(row, 1, row.dataset.why + '。これ以上は入れられません');
+      if (n < 1) return knock(row, -1, 'やめる時は「かごから出す」を押してください');
+      put(row, n);
+    }
+    function total(){
+      let sum = 0;
+      rows.forEach((row) => {
+        const { win, max } = parts(row), n = +row.dataset.n, price = n * row.dataset.price, live = !row.classList.contains('gone');
+        row.querySelector('.sum').textContent = yen(price); if (live) sum += price;
+        win.classList.toggle('at-max', n >= max); win.classList.toggle('at-min', n <= 1);
+        row.querySelector('.more').setAttribute('aria-disabled', String(n >= max)); row.querySelector('.less').setAttribute('aria-disabled', String(n <= 1));
+      });
+      const ship = sum && sum < 8000 ? 640 : 0;
+      $('.s1').textContent = yen(sum); $('.s2').textContent = yen(ship); $('.s3').textContent = yen(sum + ship);
+      clearTimeout(timer); buy.textContent = '注文に進む'; ask.textContent = '';       // 数を直したら、確かめ直す
+      return sum;
+    }
+
+    rows.forEach((row) => {
+      const { input, max } = parts(row); row.dataset.n = input.value; input.max = max; tell(row);
+      row.querySelector('.more').addEventListener('click', () => step(row, 1));
+      row.querySelector('.less').addEventListener('click', () => step(row, -1));
+      input.addEventListener('focus', () => input.select());
+      input.addEventListener('keydown', (e) => { const d = { ArrowUp:1, ArrowDown:-1 }[e.key]; if (d){ e.preventDefault(); step(row, d); } });
+      input.addEventListener('change', () => {
+        const n = Math.floor(Number(input.value)), was = +row.dataset.n;
+        if (!input.value || !Number.isFinite(n)) put(row, was, '数字で書いてください。' + was + 'に戻しました');
+        else if (n > max) put(row, max, n + 'と書かれましたが、' + row.dataset.why + '。' + max + 'にしました');
+        else if (n < 1) put(row, 1, '1より少なくできません。やめる時は「かごから出す」を押してください');
+        else put(row, n);
+      });
+    });
+    root.querySelectorAll('.out').forEach((b) => b.addEventListener('click', () => {
+      const row = b.closest('.row'), line = document.createElement('div'); line.className = 'undo';
+      line.innerHTML = '<span></span><button type="button" class="back">元に戻す</button>'; line.firstChild.textContent = row.dataset.name + 'を、かごから出しました';
+      row.append(line); row.classList.add('gone'); total(); line.lastChild.focus({ preventScroll:true });
+      line.lastChild.addEventListener('click', () => { line.remove(); row.classList.remove('gone'); total(); b.focus({ preventScroll:true }); });
+    }));
+    $('.tell').addEventListener('click', (e) => {
+      const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', String(on));
+      e.currentTarget.textContent = on ? '知らせるのをやめる' : '入ったら知らせる'; $('.sold .msg').textContent = on ? '入荷した日に、メールで知らせます' : '次の入荷は3月上旬の予定です';
+    });
+    // 注文の前に、もう一度在庫を確かめる（見本では、その間にバターが残り2個になる）
+    buy.addEventListener('click', () => {
+      if (!total()){ ask.textContent = 'かごに何も入っていません'; return; }
+      buy.textContent = '在庫を確かめています';
+      timer = setTimeout(() => {
+        const row = rows[0], n = +row.dataset.n; row.dataset.max = 2; row.dataset.why = '残りは2個です'; parts(row).input.max = 2;
+        if (n > 2 && !row.classList.contains('gone')){ put(row, 2, 'ほかの注文で残りが2個になり、' + n + '個から2個に減らしました'); ask.textContent = '数が変わりました。確かめて、もう一度押してください'; }
+        else{ total(); buy.textContent = '取り置きました'; ask.textContent = '15分のあいだ取り置きます。数を直すと、取り置きは外れます'; }
+      }, 900);
+    });
+    total();
+    return () => clearTimeout(timer);
+  },
+  states:[
+    { t:'ふつう', note:'数字の窓の下の棒は「これより減らない」、上の棒は「これより増えない」の印です。' },
+    { t:'上限で止まった', note:'数字が少し動いて押し戻され、増えない理由が下に出ます。', do:async (u) => { const b = u.$$('.more')[0]; for (let i = 0; i < 4; i++){ u.click(b); await u.wait(190); } } },
+    { t:'下限で止まった', note:'1より減らそうとした時は、やめ方を伝えます。', do:async (u) => { u.click('.less'); } },
+    { t:'20と書いた', note:'書いた数と、直した数の両方を言います。', do:async (u) => { const i = u.$$('.win input')[1]; u.focus(i); u.set(i, '20'); } },
+    { t:'注文の前に減った', note:'だまって減らさず、どの品がいくつ減ったかを、その欄の下に書きます。', do:async (u) => { const b = u.$$('.more')[0]; u.click(b); u.click(b); await u.wait(250); u.click('.buy'); await u.wait(1000); } },
+    { t:'かごから出した', note:'出した後も、同じ場所で元に戻せます。入荷の知らせは、もう一度押すとやめられます。', do:async (u) => { u.click('.tell'); u.click('.out'); } },
+  ],
+  from:[['motion-machines/gear', '振り子の刻み：止まる・押す・落ちる', '1回に1つ分だけ進み、止め面に当たるとぴたりと止まる']],
+  recipe:[['1つ送る', '160ミリ秒、cubic-bezier(.3, .7, .3, 1)。増やすと上へ、減らすと下へ 44px'], ['止め棒に当たる', '11px（1つ分の4分の1）動いて、240ミリ秒で戻る'], ['ボタンと窓', '44×44px・64×44px'], ['在庫を確かめる', '0.9秒（見本の待ち時間）'], ['色', '文字と線 #33190f／合計の帯 #ffd55c／線 #dccfc8']],
+  reduce:'数字をすべらせず、その場で替えます。止まった時は、止め棒と文だけで伝えます。',
+  prompt:`お菓子の材料の通販の「かご」に、数を直す欄を作ってください。HTML・CSS・JavaScriptだけで作ります。
+【部品】減らすボタン・数の窓・増やすボタンを横につなげる。44×44px、64×44px、44×44px。窓には数字を直接書ける。下に、残りの数を書く場所を2行分とっておく。
+【動き】1回押すと、数字が0.16秒でちょうど1つ分（44px）だけ送られる。増やすと上へ、減らすと下へ。上限では、窓の上のふちに太い棒を出し、数字は11pxだけ動いて0.24秒で押し戻す。下限では、下のふちに棒を出す。
+【状態】上限は「残りは4個です。これ以上は入れられません」、下限は「やめる時は「かごから出す」を押してください」。20と書かれたら上限の数に直し、書いた数と直した数の両方を言う。売り切れは「入ったら知らせる」に替える。注文の前に在庫が減っていたら、いくつからいくつに減らしたかを書く。
+【使いやすさ】矢印キーの上下でも同じに動かす。上限でもボタンは押せるままにして、押したら理由を出す（aria-disabled）。出した品は、同じ場所で元に戻せる。
+【動きを減らす設定】数字はすぐ替え、棒と文だけで伝える。`,
 });
 
 const has = (...k) => k.map((n) => IT[n]).filter(Boolean);
