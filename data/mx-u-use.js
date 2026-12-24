@@ -1214,7 +1214,7 @@ IT.dead = US.item({
       <div class="bar"><b>みどり座</b><p>スクリーン2つ、椅子112</p></div>
       <div class="scene" data-s="lost"><h3 tabindex="-1">このページは、<br>上映を終えました</h3>
         <div class="next"><p>アドレスが変わったか、作品の上映が終わっています。題名で探すと、次の上映日が分かります。</p>
-          <form class="find" role="search" novalidate><label>作品の題名<input type="search" autocomplete="off"></label><button>探す</button></form>
+          <form class="find" role="search" novalidate><label><span>作品の題名</span><input type="search" autocomplete="off"></label><button>探す</button></form>
           <ul class="list" aria-live="polite"></ul></div></div>
       <div class="scene" data-s="done" hidden><h3 tabindex="-1">席を、<br>取りました</h3>
         <div class="next"><dl><div><dt>作品</dt><dd>灯台守の休日</dd></div><div><dt>日時</dt><dd>1月23日（土） 14:10から</dd></div><div><dt>席</dt><dd>D列の7番と8番</dd></div><div><dt>予約番号</dt><dd class="code">MD 4082 17</dd></div></dl>
@@ -1222,7 +1222,7 @@ IT.dead = US.item({
           <div class="acts"><button type="button" class="copy">番号をコピー</button><button type="button" class="line" data-go="lost">ほかの作品を探す</button></div><p class="say" role="status"></p></div></div>
       <div class="scene" data-s="work" hidden><h3 tabindex="-1">予約の画面を、<br>直しています</h3>
         <div class="next"><p>1月20日（水）の15:00に終わる予定です。今日の席は、窓口でも買えます。</p><i class="time"><b></b></i><p class="left">あと1時間20分。13:00に始めました。</p>
-          <form class="mail" novalidate><label>終わったら知らせるメール<input type="email" autocomplete="email" placeholder="name@example.com" aria-describedby="uu-dead-e"></label><button>知らせてもらう</button><p class="err" id="uu-dead-e" role="alert"></p></form></div></div>
+          <form class="mail" novalidate><label><span>終わったら知らせるメール</span><input type="email" autocomplete="email" placeholder="name@example.com" aria-describedby="uu-dead-e"></label><button>知らせてもらう</button><p class="err" id="uu-dead-e" role="alert"></p></form></div></div>
       <div class="curtain" aria-hidden="true"><i></i><i></i></div>
     </div>
     <fieldset class="demo"><legend>どの画面を見るか</legend><label><input type="radio" name="uu-dead-s" value="lost" checked>ページが無い</label><label><input type="radio" name="uu-dead-s" value="done">予約ができた</label><label><input type="radio" name="uu-dead-s" value="work">工事中</label></fieldset>`,
@@ -1236,12 +1236,12 @@ IT.dead = US.item({
     }
     .uu-dead h3, .uu-dead p, .uu-dead ul, .uu-dead dl, .uu-dead dd, .uu-dead fieldset{ margin:0; padding:0; border:0; }
     .uu-dead [hidden]{ display:none !important; }
-    .uu-dead .box{ position:relative; display:grid; grid-template-rows:auto 1fr; min-height:500px; overflow:hidden; }
+    .uu-dead .box{ position:relative; display:grid; grid-template-rows:auto 1fr; min-height:472px; overflow:hidden; }
     .uu-dead .bar{ display:flex; justify-content:space-between; align-items:baseline; gap:16px; padding:20px 36px 0; font-size:14px; } .uu-dead .bar b{ font-size:18px; }
-    .uu-dead .scene{ display:grid; grid-template-rows:1fr auto; gap:24px; padding:20px 36px 32px; }
-    .uu-dead h3{ align-self:end; font-size:84px; line-height:1.2; font-weight:800; letter-spacing:-.02em; outline:0; }
-    .uu-dead .next{ display:grid; grid-template-columns:1fr 1fr; gap:12px 40px; align-items:start; padding-top:20px; border-top:3px solid #fff; font-size:15px; line-height:1.75; }
-    .uu-dead form{ display:grid; grid-template-columns:1fr auto; gap:0 8px; align-items:end; } .uu-dead form label{ font-size:14px; }
+    .uu-dead .scene{ display:grid; grid-template-rows:1fr auto; gap:20px; padding:12px 36px 20px; }
+    .uu-dead h3{ align-self:end; font-size:78px; line-height:1.18; font-weight:800; letter-spacing:-.02em; --focus:transparent; }        /* 題は読み上げのために焦点を受けるだけなので、枠は出さない */
+    .uu-dead .next{ display:grid; grid-template-columns:1fr 1fr; gap:12px 40px; align-items:start; padding-top:16px; border-top:3px solid #fff; font-size:15px; line-height:1.75; }
+    .uu-dead form{ display:grid; grid-template-columns:1fr auto; gap:0 8px; align-items:end; } .uu-dead form label{ display:contents; } .uu-dead form span{ grid-column:1 / 3; font-size:14px; }
     .uu-dead form input{ display:block; box-sizing:border-box; width:100%; height:48px; margin-top:4px; padding:0 12px; border:0; border-radius:0; background:#fff; color:var(--ink); font-size:16px; }
     .uu-dead form button, .uu-dead .acts button{ min-height:48px; padding:0 20px; border:2px solid var(--ink); border-radius:0; background:var(--ink); color:#fff; font-size:15px; font-weight:700; cursor:pointer; }
     .uu-dead form button:hover, .uu-dead .acts button:hover{ background:#fff; color:var(--ink); border-color:#fff; } .uu-dead .acts .line{ border-color:#fff; background:none; }
@@ -1249,19 +1249,19 @@ IT.dead = US.item({
     .uu-dead .list{ grid-column:1 / 3; display:grid; grid-template-columns:repeat(3, 1fr); gap:0 24px; min-height:78px; list-style:none; }
     .uu-dead .list button{ display:block; width:100%; min-height:64px; padding:6px 0; border:0; background:none; color:#fff; font-size:17px; font-weight:700; line-height:1.5; text-align:left; cursor:pointer; } .uu-dead .list button span{ display:block; font-size:14px; font-weight:400; } .uu-dead .list button:hover b{ text-decoration:underline; text-underline-offset:4px; }
     .uu-dead .list .wide{ grid-column:1 / 4; }
-    .uu-dead dl{ grid-row:1 / 4; } .uu-dead dl div{ display:flex; gap:16px; } .uu-dead dt{ width:72px; font-size:14px; } .uu-dead dd{ font-weight:700; } .uu-dead .code{ font-size:24px; line-height:1.4; font-variant-numeric:tabular-nums; }
+    .uu-dead dl{ grid-row:1 / 4; } .uu-dead dl div{ display:flex; align-items:baseline; gap:16px; } .uu-dead dt{ width:72px; font-size:14px; } .uu-dead dd{ font-weight:700; } .uu-dead .code{ font-size:24px; line-height:1.4; font-variant-numeric:tabular-nums; }
     .uu-dead .acts{ display:flex; flex-wrap:wrap; gap:8px; } .uu-dead .say{ min-height:26px; }
     .uu-dead .time{ align-self:center; height:12px; background:var(--fold); } .uu-dead .time b{ display:block; width:33%; height:100%; background:#fff; }
     .uu-dead .left{ grid-column:2; grid-row:2; font-variant-numeric:tabular-nums; } .uu-dead .mail{ grid-column:1; grid-row:2 / 4; } .uu-dead .err{ grid-column:1 / 3; min-height:26px; font-weight:700; }
     .uu-dead form input[aria-invalid=true]{ box-shadow:0 0 0 3px var(--ink); }
     /* 幕。2枚を外に出しておき、まん中まで寄せて閉じる */
-    .uu-dead .curtain{ position:absolute; inset:0; pointer-events:none; } .uu-dead .curtain i{ position:absolute; top:0; bottom:0; left:0; width:50.2%; transform:translateX(-102%); background:repeating-linear-gradient(90deg, var(--fold) 0 14px, var(--red) 14px 40px, #a50d25 40px 52px); } .uu-dead .curtain i + i{ left:auto; right:0; transform:translateX(102%) scaleX(-1); }
+    .uu-dead .curtain{ position:absolute; inset:0; pointer-events:none; } .uu-dead .curtain i{ position:absolute; top:0; bottom:0; left:0; width:50.2%; transform:translateX(-102%); background:repeating-linear-gradient(270deg, var(--fold) 0 14px, var(--red) 14px 40px, #a50d25 40px 52px); } .uu-dead .curtain i + i{ left:auto; right:0; transform:translateX(102%) scaleX(-1); }
     .uu-dead .demo{ display:flex; flex-wrap:wrap; align-items:center; gap:0 24px; padding:4px 36px; background:var(--ink); font-size:14px; } .uu-dead .demo legend{ float:left; padding:0; margin-right:8px; } .uu-dead .demo label{ display:flex; align-items:center; gap:8px; min-height:44px; cursor:pointer; } .uu-dead .demo input{ width:18px; height:18px; margin:0; accent-color:#fff; }
-    @container (max-width:820px){ .uu-dead h3{ font-size:10.4cqw; } }
+    @container (max-width:820px){ .uu-dead h3{ font-size:9.6cqw; } }
     @container (max-width:600px){
       .uu-dead .bar{ padding:16px 16px 0; font-size:13px; } .uu-dead .scene{ padding:16px 16px 24px; gap:16px; } .uu-dead h3{ font-size:11.6cqw; }
       .uu-dead .next{ display:flex; flex-direction:column; align-items:stretch; } .uu-dead .list{ grid-template-columns:1fr; } .uu-dead .list .wide{ grid-column:auto; } .uu-dead .time{ order:0; flex:none; align-self:stretch; }
-      .uu-dead .demo{ padding:4px 16px; gap:0 16px; } .uu-dead .demo legend{ width:100%; padding-top:8px; }
+      .uu-dead .acts button{ flex:1 1 auto; } .uu-dead .demo{ padding:4px 16px; gap:0 8px; font-size:13px; } .uu-dead .demo label{ gap:4px; } .uu-dead .mail{ grid-template-columns:1fr; gap:8px; } .uu-dead .mail span, .uu-dead .err{ grid-column:auto; } .uu-dead .demo legend{ width:100%; padding-top:8px; }
     }`,
   js:(root) => {
     const $ = (q) => root.querySelector(q), scenes = [...root.querySelectorAll('.scene')], still = matchMedia('(prefers-reduced-motion:reduce)');
@@ -1269,53 +1269,179 @@ IT.dead = US.item({
     let run = 0;
 
     // 幕を閉じる、かくれている間に中身を替える、幕を開く
-    async function go(id){
+    async function go(id, jump){
       const me = ++run, [l, r] = root.querySelectorAll('.curtain i'), out = ['translateX(-102%)', 'translateX(102%) scaleX(-1)'], shut = ['none', 'scaleX(-1)'];
       root.querySelectorAll('.demo input').forEach((x) => { x.checked = x.value === id; });
-      const swap = () => { scenes.forEach((s) => { s.hidden = s.dataset.s !== id; }); $('.scene:not([hidden]) h3').focus({ preventScroll:true }); };   // 読み上げが、新しい題から始まる
+      const swap = () => { scenes.forEach((s) => { s.hidden = s.dataset.s !== id; }); if (jump) $('.scene:not([hidden]) h3').focus({ preventScroll:true }); };   // 画面の中のボタンで進んだ時は、読み上げを新しい題から始める
       if (still.matches) return swap();
       const move = (to, duration, easing) => Promise.all([l, r].map((e, i) => { const from = getComputedStyle(e).transform; e.getAnimations().forEach((a) => a.cancel()); return e.animate([{ transform:from }, { transform:to[i] }], { duration, easing, fill:'forwards' }).finished; })).then(() => true, () => false);
       if (!await move(shut, 260, 'cubic-bezier(.5, 0, .9, .6)') || me !== run) return;
       swap(); await move(out, 340, 'cubic-bezier(.2, .7, .3, 1)');
     }
-    root.querySelectorAll('.demo input').forEach((r) => r.addEventListener('change', () => go(r.value).then(() => 0)));
-    root.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
+    root.querySelectorAll('.demo input').forEach((r) => r.addEventListener('change', () => go(r.value)));
+    root.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go, true)));
 
     // 探す。漢字でも、ひらがなでも見つかる
     function find(word){
-      const w = word.trim().replace(/\\s|、/g, ''), hit = FILM.filter((f) => !w || f[0].replace(/、/g, '').includes(w) || f[2].includes(w)), list = $('.list'); list.textContent = '';
+      const w = word.trim().replace(/\s|、/g, ''), hit = FILM.filter((f) => !w || f[0].replace(/、/g, '').includes(w) || f[2].includes(w)), list = $('.list'); list.textContent = '';
       if (!hit.length){ const li = document.createElement('li'); li.className = 'wide'; li.textContent = '「' + word.trim() + '」に合う作品は、2月までの上映にありません。短い言葉にするか、下から選んでください。'; list.append(li); }
-      (hit.length ? hit : FILM).slice(0, 3).forEach((f) => { const li = document.createElement('li'); li.innerHTML = '<button type="button"><b>' + f[0] + '</b><span>' + f[1] + '</span></button>'; li.firstChild.addEventListener('click', () => { const dd = root.querySelectorAll('dd'); dd[0].textContent = f[0]; dd[1].textContent = f[1] + 'から'; go('done'); }); list.append(li); });
+      (hit.length ? hit : FILM).slice(0, 3).forEach((f) => { const li = document.createElement('li'); li.innerHTML = '<button type="button"><b>' + f[0] + '</b><span>' + f[1] + '</span></button>'; li.firstChild.addEventListener('click', () => { const dd = root.querySelectorAll('dd'); dd[0].textContent = f[0]; dd[1].textContent = f[1] + 'から'; go('done', true); }); list.append(li); });
     }
     $('.find').addEventListener('submit', (e) => { e.preventDefault(); find($('.find input').value); });
     $('.find input').addEventListener('input', (e) => { if (!e.target.value) find(''); });
     $('.copy').addEventListener('click', async () => { const s = $('.scene[data-s=done] .say'); try { await navigator.clipboard.writeText($('.code').textContent); s.textContent = '予約番号をコピーしました。'; } catch { s.textContent = 'コピーできませんでした。番号を長押しして選んでください。'; } });
     $('.mail').addEventListener('submit', (e) => {
-      e.preventDefault(); const f = $('.mail input'), v = f.value.trim(), bad = !v ? 'メールアドレスを入れてください。' : !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(v) ? '@の後ろまで、全部入れてください。例：name@example.com' : '';
+      e.preventDefault(); const f = $('.mail input'), v = f.value.trim(), bad = !v ? 'メールアドレスを入れてください。' : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) ? '@の後ろまで、全部入れてください。例：name@example.com' : '';
       f.setAttribute('aria-invalid', !!bad); $('.err').textContent = bad || '15:00に終わったら、' + v + 'へ1回だけ送ります。'; if (bad) f.focus({ preventScroll:true });
     });
     find('');
   },
   states:[
     { t:'ページが無い', note:'「404」とは書かず、何が起きたかと、今やっている作品を出します。' },
-    { t:'探しても無い', note:'0件の時も、行き先は消しません。', do:async (u) => { await u.wait(60); u.type('.find input', '月の缶詰'); u.click('.find button'); } },
+    { t:'探しても無い', note:'0件の時も、行き先は消しません。', do:async (u) => { await u.wait(60); await u.type('.find input', '月の缶詰'); u.click('.find button'); } },
     { t:'幕が閉じる途中', note:'0.2秒の所。閉じきった時に、裏で中身を替えます。', do:async (u) => { await u.wait(60); u.click('[value="done"]'); u.root.getAnimations({ subtree:true }).forEach((a) => { a.pause(); a.currentTime = 200; }); } },
     { t:'予約ができた', note:'終わりの画面にも、番号・持ち物・次にできる事を書きます。', do:async (u) => { await u.wait(60); u.click('[value="done"]'); await u.wait(700); } },
     { t:'工事中', note:'いつ終わるかと、待たずに買える所を先に書きます。', do:async (u) => { await u.wait(60); u.click('[value="work"]'); await u.wait(700); } },
-    { t:'メールのまちがい', note:'何が足りないかを、書き方の例と一緒に出します。', do:async (u) => { await u.wait(60); u.click('[value="work"]'); await u.wait(700); u.type('.mail input', 'aoki@'); u.click('.mail button'); } },
+    { t:'メールのまちがい', note:'何が足りないかを、書き方の例と一緒に出します。', do:async (u) => { await u.wait(60); u.click('[value="work"]'); await u.wait(700); await u.type('.mail input', 'aoki@'); u.click('.mail button'); } },
   ],
   from:[['motion-design/hero', '劇場の幕：題字がひだに畳まれ、灯りの下に空いた椅子が残る', '場面の変わり目を幕でかくし、その間に中身を入れかえる']],
-  recipe:[['幕が閉じる', '260ミリ秒、cubic-bezier(.5, 0, .9, .6)'], ['幕が開く', '340ミリ秒、cubic-bezier(.2, .7, .3, 1)'], ['題の大きさ', '84px・太さ800（せまい画面は幅の11.6%）'], ['区切りの線', '3px'], ['色', '赤 #b80f2a／ひだ #8f0a1f／黒 #1d1113／白']],
+  recipe:[['幕が閉じる', '260ミリ秒、cubic-bezier(.5, 0, .9, .6)'], ['幕が開く', '340ミリ秒、cubic-bezier(.2, .7, .3, 1)'], ['題の大きさ', '78px・太さ800（せまい画面は幅の11.6%）'], ['区切りの線', '3px'], ['色', '赤 #b80f2a／ひだ #8f0a1f／黒 #1d1113／白']],
   reduce:'幕を使わず、画面をすぐに入れかえます。',
   prompt:`小さな映画館のサイトに、「ページが無い」「予約ができた」「工事中」の3つの画面を、HTML・CSS・JavaScriptだけで作ってください。
-【組み方】3つとも同じ形。地は赤（#b80f2a）、白い84pxの太い題を2行で大きく置き、3pxの白い線の下に次の行き先を並べる。ボタンは黒。絵は使わない。
+【組み方】3つとも同じ形。地は赤（#b80f2a）、白い78pxの太い題を2行で大きく置き、3pxの白い線の下に次の行き先を並べる。ボタンは黒。絵は使わない。
 【ページが無い】「このページは、上映を終えました」。作品を探す欄と、近い上映を3つ。0件でも、上映中の作品を出す。漢字でもひらがなでも探せる。
 【予約ができた】作品・日時・席・予約番号。番号はコピーできる。入口で何を見せるかを書く。
 【工事中】終わる時刻、進み具合の棒、待たずに買える所、終わったら知らせるメールの欄。まちがいは、足りない所と例を書く。
 【動き】3つを切りかえる時は、ひだのある赤い幕が左右から0.26秒で閉じ、かくれている間に中身を替え、0.34秒で開く。途中で別の画面を選んでも、最後に選んだ画面が出る。
-【使いやすさ】切りかえたら新しい題へ焦点を移す。コピーの結果とまちがいは読み上げる。スマホでは1列にする。
+【使いやすさ】画面の中のボタンで進んだら、新しい題へ焦点を移す。コピーの結果とまちがいは読み上げる。スマホでは1列にする。
 【動きを減らす設定】幕を使わず、すぐに替える。
 【本番】3つを別々のページにし、ページが無い時は404、工事中は503をサーバーから返す。`,
+});
+
+/* ---------- 10 記録（Cookie）の同意の帯（園芸用品の通販） ---------- */
+IT.consent = US.item({
+  cls:'uu-consent', name:'Cookie の記録を取ってよいか聞く帯', en:'Cookie consent bar', tags:['Cookie', '同意', '設定を変える'],
+  desc:'種と苗の通販サイトです。帯は画面の下から出て、ページにかぶさらず、ページの方が縮んで場所をゆずります。「必要な分だけ」と「3つとも許す」は<b>同じ大きさ・同じ色</b>にして、断る方を小さくしていません。くわしく見たい人にだけ、折った紙を開くように帯が広がり、答えると1行にたたまれて、いつでも変えられます。',
+  html:`
+    <div class="box">
+      <div class="page" tabindex="0" role="region" aria-label="ページの中身">
+        <div class="shop"><b>土曜の畑</b><p>かご　2点　3,160円</p></div>
+        <h3>春の苗と種、届く時期</h3>
+        <div class="months" aria-hidden="true"><span>1月</span><span>2月</span><span>3月</span><span>4月</span><span>5月</span><span>6月</span></div>
+        <ul>
+          <li><p><b>種いも 1kg</b>680円</p><i style="--a:4;--b:7">2月中旬から3月末</i></li>
+          <li><p><b>ブルーベリーの苗木</b>2,480円</p><i style="--a:3;--b:7">2月初めから3月末</i></li>
+          <li><p><b>ねぎの苗 50本</b>1,180円</p><i style="--a:6;--b:10">3月中旬から5月中旬</i></li>
+          <li><p><b>ミニトマトの苗 3本</b>990円</p><i style="--a:8;--b:11">4月中旬から5月末</i></li>
+          <li><p><b>さつまいもの苗 10本</b>1,350円</p><i style="--a:9;--b:12">5月初めから6月中旬</i></li>
+          <li><p><b>バジルの種</b>260円</p><i style="--a:1;--b:12">1月から6月まで、いつでも</i></li>
+        </ul>
+      </div>
+      <section class="ask" aria-label="記録の設定"><div class="in">
+        <div class="q"><h4>買い物のほかに、使い方の記録も取ってよいですか</h4><p>かごの中身を覚える記録は、買い物に要るので使います。ほかの2つは、断っても同じように買えます。</p></div>
+        <div class="pick" id="uu-consent-pick" hidden>
+          <div><b>買い物</b><p>かごの中身とログイン。30日で消えます。</p><span class="lock">いつも使います</span></div>
+          <label><b>使い方の集計</b><p>読まれたページを数えます。名前とは結びつけません。1年で消えます。</p><span class="sw"><input type="checkbox" role="switch" value="使い方の集計"><em></em></span></label>
+          <label><b>おすすめ</b><p>見た種や道具から、次の品を選びます。90日で消えます。</p><span class="sw"><input type="checkbox" role="switch" value="おすすめ"><em></em></span></label>
+        </div>
+        <p class="err" role="alert"></p>
+        <div class="acts"><button type="button" class="min">必要な分だけ</button><button type="button" class="max">3つとも許す</button><button type="button" class="more" aria-expanded="false" aria-controls="uu-consent-pick">1つずつ選ぶ</button></div>
+        <div class="row" hidden><p role="status"></p><button type="button" class="edit">変える</button></div>
+      </div></section>
+    </div>`,
+  css:`
+    .uu-consent{
+      --green:#1c4429;       /* 帯 */
+      --bar:#a9c94f;         /* 届く時期の棒と、入れたスイッチ */
+      --ink:#16281b; --line:#cfd9c8; --focus:#0b63d6;
+      --open:320ms;          /* 帯が広がる時間。たたむ時は 240ms */
+      color:var(--ink); background:#fff;
+    }
+    .uu-consent h3, .uu-consent h4, .uu-consent p, .uu-consent ul{ margin:0; padding:0; }
+    .uu-consent [hidden]{ display:none !important; }
+    .uu-consent :focus-visible{ outline:3px solid var(--focus); outline-offset:2px; } .uu-consent .ask{ --focus:#fff; }
+    /* 上がページ、下が帯。帯が高くなった分だけ、ページが縮む。自分のサイトでは height を 100dvh にする */
+    .uu-consent .box{ display:grid; grid-template-rows:minmax(0, 1fr) auto; height:540px; overflow:hidden; }
+    .uu-consent .page{ overflow:auto; padding:20px 36px 28px; } .uu-consent .page:focus-visible{ outline-offset:-3px; }
+    .uu-consent .shop{ display:flex; justify-content:space-between; font-size:14px; } .uu-consent .shop b{ font-size:16px; }
+    .uu-consent h3{ margin:24px 0 16px; font-size:32px; line-height:1.4; }
+    .uu-consent .months{ display:grid; grid-template-columns:repeat(6, 1fr); margin-left:260px; font-size:13px; }
+    .uu-consent .page ul{ list-style:none; border-top:1px solid var(--ink); } .uu-consent li{ display:grid; grid-template-columns:260px 1fr; align-items:center; border-bottom:1px solid var(--line); font-size:14px; }
+    .uu-consent li p{ line-height:1.5; font-variant-numeric:tabular-nums; } .uu-consent li b{ display:block; font-size:15px; }
+    .uu-consent li i{ margin:7px 0 7px calc((var(--a) - 1) / 12 * 100%); width:calc((var(--b) - var(--a) + 1) / 12 * 100%); box-sizing:border-box; padding:0 12px; background:var(--bar); font-style:normal; font-size:13px; line-height:40px; white-space:nowrap; }
+    .uu-consent .ask{ position:relative; }
+    /* border-image で帯の下を同じ緑でうめておく。たたむ時に、すき間が見えない */
+    .uu-consent .in{ padding:22px 36px; background:var(--green); border-image:linear-gradient(var(--green) 0 0) fill 0 / 0 / 0 0 500px; color:#fff; box-sizing:border-box; max-height:456px; overflow:auto; }
+    .uu-consent .q{ display:grid; grid-template-columns:5fr 6fr; gap:4px 32px; } .uu-consent h4{ font-size:20px; line-height:1.55; word-break:auto-phrase; } .uu-consent .ask p{ font-size:14px; line-height:1.75; }
+    .uu-consent .acts{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-top:16px; }
+    .uu-consent .ask button{ min-height:48px; padding:0 20px; border:2px solid #fff; border-radius:4px; background:#fff; color:var(--green); font-size:15px; font-weight:700; cursor:pointer; }
+    .uu-consent .ask button:hover{ background:var(--bar); border-color:var(--bar); color:var(--ink); } .uu-consent .ask .more[aria-expanded=false], .uu-consent .ask .edit{ background:none; color:#fff; } .uu-consent .ask button[aria-disabled=true]{ opacity:.6; cursor:default; }
+    .uu-consent .pick{ display:grid; grid-template-columns:repeat(3, 1fr); gap:0 24px; margin-top:16px; } .uu-consent .pick > *{ display:grid; grid-template-rows:auto 1fr auto; gap:4px; padding-top:12px; border-top:1px solid #7f9a86; }
+    .uu-consent .pick label{ cursor:pointer; } .uu-consent .pick b{ font-size:16px; } .uu-consent .sw, .uu-consent .lock{ display:flex; align-items:center; gap:12px; min-height:44px; font-size:14px; }
+    .uu-consent .sw input{ appearance:none; position:relative; flex:none; width:52px; height:30px; margin:0; border:2px solid #fff; border-radius:15px; background:none; cursor:pointer; }
+    .uu-consent .sw input::before{ content:""; position:absolute; left:4px; top:4px; width:18px; height:18px; border-radius:50%; background:#fff; transition:transform .16s; } .uu-consent .sw input:checked{ background:var(--bar); border-color:var(--bar); } .uu-consent .sw input:checked::before{ background:var(--green); transform:translateX(22px); }
+    .uu-consent .sw em{ font-style:normal; } .uu-consent .sw em::before{ content:"使わない"; } .uu-consent .sw input:checked + em::before{ content:"使う"; }
+    .uu-consent .err:not(:empty){ margin-top:12px; padding:8px 12px; background:#fff; color:#a3200f; font-weight:700; }
+    .uu-consent .row{ display:flex; align-items:center; justify-content:space-between; gap:16px; margin:-14px 0; } .uu-consent .ask .edit{ min-height:44px; }
+    @container (max-width:700px){
+      .uu-consent .box{ height:680px; } .uu-consent .page{ padding:16px 16px 24px; } .uu-consent h3{ margin:16px 0 12px; font-size:24px; } .uu-consent .months{ margin-left:0; }
+      .uu-consent li{ grid-template-columns:1fr; padding-top:8px; } .uu-consent li p{ display:flex; justify-content:space-between; align-items:baseline; } .uu-consent li i{ margin-top:4px; padding:4px 6px; line-height:18px; font-size:12px; white-space:normal; word-break:auto-phrase; }
+      .uu-consent .in{ max-height:616px; padding:16px; } .uu-consent .q{ grid-template-columns:1fr; } .uu-consent h4{ font-size:18px; } .uu-consent .acts{ grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; } .uu-consent .acts .more{ grid-column:1 / 3; } .uu-consent .ask button{ padding:0 8px; }
+      .uu-consent .pick{ grid-template-columns:1fr; margin-top:12px; } .uu-consent .pick > *{ grid-template:auto auto / 1fr auto; gap:0 12px; padding:8px 0; align-items:center; } .uu-consent .pick p{ grid-column:1; } .uu-consent .sw, .uu-consent .lock{ grid-area:1 / 2 / 3 / 3; flex-direction:column; justify-content:center; gap:2px; font-size:12px; width:72px; text-align:center; }
+      .uu-consent .row{ margin:-8px 0; } .uu-consent .ask .edit{ padding:0 20px; white-space:nowrap; }
+    }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), page = $('.page'), ask = $('.ask'), inn = $('.in'), more = $('.more'), boxes = [...root.querySelectorAll('.sw input')], still = matchMedia('(prefers-reduced-motion:reduce)');
+    let saved = null, busy = 0, tries = 0;                               // saved … 答えた内容。null の間は、買い物の記録だけで動かす
+
+    // 高さが変わる時の動き。先に新しい高さにしてから、差の分だけずらした所から戻す
+    function change(fn){
+      const y = new DOMMatrix(getComputedStyle(inn).transform).m42, h = ask.offsetHeight; fn(); const from = y + ask.offsetHeight - h;
+      [inn, page].forEach((e) => e.getAnimations().forEach((a) => a.cancel())); if (still.matches || !from) return;
+      const o = { duration:from > 0 ? 320 : 240, easing:'cubic-bezier(.2, .7, .2, 1)' };
+      inn.animate([{ transform:'translateY(' + from + 'px)' }, { transform:'none' }], o);
+      if (from > 0) page.animate([{ marginBottom:-from + 'px' }, { marginBottom:-from + 'px' }], o);   // 帯が上がりきるまで、ページは縮めない
+    }
+    function show(mode){                                                 // ask 聞く／pick 1つずつ選ぶ／done 答えた後の1行
+      $('.q').hidden = $('.acts').hidden = mode === 'done'; $('.row').hidden = mode !== 'done'; $('.pick').hidden = mode !== 'pick'; $('.err').textContent = '';
+      more.setAttribute('aria-expanded', mode === 'pick'); more.textContent = mode === 'pick' ? '選んだ内容で保存' : '1つずつ選ぶ'; inn.scrollTop = 0;
+      if (saved) $('.row p').textContent = '取っている記録：' + ['買い物', ...saved].join('・');
+    }
+    function save(list, slow){
+      if (busy) return; const end = () => { saved = list; boxes.forEach((b) => { b.checked = list.includes(b.value); }); change(() => show('done')); $('.edit').focus({ preventScroll:true }); };
+      if (!slow) return end();                                           // 本番では、ここで Cookie かサーバーに保存する
+      $('.err').textContent = ''; more.textContent = '保存しています'; root.querySelectorAll('.acts button').forEach((b) => b.setAttribute('aria-disabled', 'true'));
+      busy = setTimeout(() => {
+        busy = 0; root.querySelectorAll('.acts button').forEach((b) => b.removeAttribute('aria-disabled'));
+        if (tries++) return end();                                       // 見本では、1回目だけ失敗させている
+        change(() => { more.textContent = 'もう一度保存する'; $('.err').textContent = '選んだ内容を保存できませんでした。通信を確かめて、もう一度保存してください。今は、買い物の記録だけを使っています。'; }); inn.scrollTop = inn.scrollHeight;   // せまい画面でも、知らせとボタンが見える所まで送る
+      }, 1000);
+    }
+    const chosen = () => boxes.filter((b) => b.checked).map((b) => b.value);
+    $('.min').addEventListener('click', () => save([])); $('.max').addEventListener('click', () => save(boxes.map((b) => b.value)));
+    more.addEventListener('click', () => { if (more.getAttribute('aria-expanded') === 'true') save(chosen(), true); else change(() => show('pick')); });
+    $('.edit').addEventListener('click', () => { change(() => show('pick')); boxes[0].focus({ preventScroll:true }); });
+    ask.hidden = true; const h = () => change(() => { ask.hidden = false; show('ask'); }); if (still.matches) h(); else setTimeout(h, 300);   // ページが見えてから、下から出す
+  },
+  states:[
+    { t:'聞いている', do:async (u) => { await u.wait(700); }, note:'断るボタンを先に、同じ大きさで置きます。答えるまでは、買い物の記録だけを使います。' },
+    { t:'広がる途中', do:async (u) => { await u.wait(700); u.click('.more'); u.root.getAnimations({ subtree:true }).forEach((a) => { a.pause(); a.currentTime = 70; }); }, note:'0.07秒の所。帯が上がりきるまで、ページの文は動きません。' },
+    { t:'1つずつ選ぶ', do:async (u) => { await u.wait(700); u.click('.more'); await u.wait(400); u.click('[value="使い方の集計"]'); }, note:'はじめは全部「使わない」です。何に使い、いつ消えるかを、それぞれに書きます。' },
+    { t:'保存できない', do:async (u) => { await u.wait(700); u.click('.more'); await u.wait(400); u.click('[value="使い方の集計"]'); u.click('.more'); await u.wait(1500); }, note:'選んだ内容は残し、今どうなっているかも書きます。' },
+    { t:'答えた後', do:async (u) => { await u.wait(700); u.click('.min'); await u.wait(400); }, note:'帯は1行にたたまれます。何を選んだかが見え、「変える」でいつでも戻れます。' },
+  ],
+  from:[['motion-design/layout', 'たたんだ新聞を開くたび、3秒・30秒・3分の紙面になる', 'はじめは短く見せ、くわしく知りたい人にだけ広げる']],
+  recipe:[['帯が広がる', '320ミリ秒、cubic-bezier(.2, .7, .2, 1)'], ['帯がたたまれる', '240ミリ秒、同じ曲線'], ['出てくる時', 'ページが見えてから300ミリ秒後'], ['ボタン', '断る・許すとも、高さ48px・同じ幅・白'], ['色', '緑 #1c4429／黄緑 #a9c94f／文字 #16281b／白']],
+  reduce:'帯をすべらせず、その場で出し、高さもすぐに変えます。',
+  prompt:`種と苗の通販サイトに、Cookie の記録を取ってよいか聞く帯を、HTML・CSS・JavaScriptだけで作ってください。
+【組み方】画面の下に濃い緑（#1c4429）の帯。左に「買い物のほかに、使い方の記録も取ってよいですか」、右に短い説明。その下に「必要な分だけ」「3つとも許す」を同じ大きさ・同じ色で並べ、断る方を先に置く。もう1つ、線だけのボタン「1つずつ選ぶ」を置く。
+【場所】帯はページにかぶせず、帯の高さの分だけページを縮める。
+【動き】ページが出て0.3秒後に、下から0.32秒で上がる。「1つずつ選ぶ」で帯が上へ広がり、買い物・使い方の集計・おすすめの3つが出る。それぞれに、何に使うかと、いつ消えるかを書く。はじめは、買い物のほかは全部「使わない」にする。
+【答えた後】帯を1行にたたみ、「取っている記録：買い物」と「変える」のボタンを残す。
+【状態】保存している間は二重に押せない。保存できない時は、選んだ内容を残し、理由と、今はどの記録だけを使っているかを書く。
+【使いやすさ】帯が出ても焦点は動かさない。スイッチはrole="switch"で、「使う・使わない」の文字も出す。
+【動きを減らす設定】すべらせずに、すぐ出す。
+【本番】答えるまで、買い物のほかの記録を始めない。帯はbodyの最後に置き、position:stickyで画面の下にとめる。`,
 });
 
 const pick = (...k) => k.map((x) => IT[x]).filter(Boolean);
@@ -1328,4 +1454,5 @@ TABS.push(US.tab({
     { title:'入力と同意で、つまずかせない', items:pick('login', 'consent') },
   ].filter((s) => s.items.length),
 }));
+VD.annotate(TABS, { [IT.dead.name]:{ checked:CK, source:[['MDN：404 Not Found', 'https://developer.mozilla.org/ja/docs/Web/HTTP/Reference/Status/404'], ['MDN：503 Service Unavailable', 'https://developer.mozilla.org/ja/docs/Web/HTTP/Reference/Status/503']] } });
 })();
