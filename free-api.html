@@ -26,23 +26,29 @@
 <link rel="stylesheet" href="data/free-api-d.css">
 <link rel="stylesheet" href="assets/learn.css">
 <style>
-  /* ブラウザ内蔵APIのライブデモ */
-  .ba{ position:absolute; inset:0; padding:12px 14px; display:flex; flex-direction:column; gap:8px; justify-content:center; background:var(--stage); }
+  /* ブラウザ内蔵APIのライブデモ（見本の枠は、中身の高さに合わせる） */
+  .stage:has(> .stage-inner > .ba){ height:auto; min-height:0; display:grid; }
+  .stage:has(> .stage-inner > .ba) > .stage-inner{ position:static; min-width:0; }
+  .ba{ min-width:0; padding:16px; display:flex; flex-direction:column; gap:12px; justify-content:center; background:var(--stage); color:var(--stage-ink); }
   .ba-row{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-  .ba-btn{ border:0; background:var(--accent); color:#fff; font:600 12.5px var(--font); padding:7px 12px; border-radius:8px; cursor:pointer; }
-  .ba-btn.ghost{ background:var(--surface); color:var(--text); border:1px solid var(--border); }
-  .ba-in{ flex:1; min-width:0; font:13px var(--font); padding:6px 9px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); resize:none; width:100%; }
-  .ba-row .ba-in{ width:auto; }
-  .ba-out{ font:12px/1.5 var(--mono); color:var(--muted); min-height:1.5em; word-break:break-all; }
-  .ba-mini{ font-size:11.5px; color:var(--muted); display:flex; align-items:center; gap:6px; }
-  .ba-video{ width:100%; height:110px; background:#000; border-radius:8px; object-fit:cover; }
-  .ba-swatch{ width:30px; height:30px; border-radius:8px; border:1px solid var(--border); background:repeating-conic-gradient(#ccc 0 25%, #fff 0 50%) 0 0/10px 10px; }
-  .ba-tbl{ width:100%; font-size:12px; border-collapse:collapse; }
-  .ba-tbl th{ text-align:left; color:var(--muted); font-weight:500; padding:3px 8px 3px 0; white-space:nowrap; vertical-align:top; }
-  .ba-tbl td{ padding:3px 0; color:var(--text); }
-  .ba-drop{ border:2px dashed var(--border-strong); border-radius:10px; padding:16px; text-align:center; font-size:12.5px; color:var(--muted); cursor:pointer; background:var(--surface); }
+  .ba-btn{ min-height:38px; padding:6px 14px; border:0; border-radius:4px; background:var(--accent); color:var(--accent-ink); font:700 13.5px/1.4 var(--font); cursor:pointer; }
+  .ba-btn.ghost{ background:var(--surface); color:var(--text); border:1px solid var(--border-strong); }
+  .ba-in{ flex:1; min-width:0; min-height:38px; width:100%; padding:7px 10px; border:1px solid var(--border-strong); border-radius:4px; background:var(--surface); color:var(--text); font:14px/1.6 var(--font); resize:none; }
+  .ba-row .ba-in{ flex:1 1 110px; width:auto; }
+  .ba-out{ font:13px/1.65 var(--mono); color:var(--stage-ink); word-break:break-all; }
+  .ba-out:empty{ display:none; }
+  .ba-mini{ font-size:13px; display:flex; align-items:center; gap:8px; }
+  label.ba-mini{ flex:1 1 150px; min-width:0; white-space:nowrap; }
+  .ba-mini input{ flex:1; min-width:0; accent-color:var(--accent); }
+  .ba-video{ width:100%; aspect-ratio:16 / 9; background:#1f2328; border-radius:4px; object-fit:cover; }
+  .ba-swatch{ width:38px; height:38px; border-radius:4px; border:1px solid var(--border-strong); background:repeating-conic-gradient(#ccc 0 25%, #fff 0 50%) 0 0/10px 10px; }
+  .ba-tbl{ width:100%; border-radius:4px; background:var(--surface); color:var(--text); font-size:13px; line-height:1.6; border-collapse:collapse; }
+  .ba-tbl th, .ba-tbl td{ padding:6px 12px; text-align:left; vertical-align:top; }
+  .ba-tbl th{ padding-right:0; color:var(--muted); font-weight:500; white-space:nowrap; }
+  .ba-tbl tr + tr > *{ border-top:1px solid var(--border); }
+  .ba-drop{ padding:24px 16px; border:2px dashed var(--border-strong); border-radius:4px; background:var(--surface); color:var(--text); font-size:13.5px; line-height:1.6; text-align:center; cursor:pointer; }
   .ba-drop.on{ border-color:var(--accent); color:var(--accent); }
-  .ba-canvas{ width:100%; flex:1; min-height:0; background:var(--surface); border-radius:8px; border:1px solid var(--border); touch-action:none; cursor:crosshair; }
+  .ba-canvas{ display:block; width:100%; height:150px; border:1px solid var(--border-strong); border-radius:4px; background:var(--surface); touch-action:none; cursor:crosshair; }
 </style>
 </head>
 <body>
