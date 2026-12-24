@@ -3,6 +3,7 @@
    型の使い方は data/mx-use-core.js の先頭。 */
 (function(){
 const IT = {}, CK = '2026年12月25日';
+const hold = () => clearTimeout(setTimeout(() => {}, 0) - 1);   // states で「待っている間」を見せ続ける時に使う。直前に始まった待ち時間を止める
 
 /* ---------- 1 画面いっぱいに開くメニュー（美術館） ---------- */
 IT.menu = US.item({
@@ -262,9 +263,13 @@ IT.price = US.item({
     .uu-price .over > :not(.why, button){ opacity:.4; }
     .uu-price .done{ display:flex; align-items:center; gap:16px; min-height:44px; margin-top:16px; font-size:14px; } .uu-price .done button{ padding:0 16px; white-space:nowrap; }
     .uu-price [hidden]{ display:none; }
-    @container (max-width:720px){
-      .uu-price .box{ padding:20px 16px; }
-      .uu-price h3{ flex-basis:100%; } .uu-price .field, .uu-price .pay{ flex:1 1 100%; justify-content:space-between; }
+    @container (max-width:760px){                 /* 3列のまま、少しつめる */
+      .uu-price .box{ padding:20px; } .uu-price h3{ flex-basis:100%; } .uu-price .pay{ margin-left:auto; }
+      .uu-price .plan{ padding:0 14px 20px; } .uu-price .why{ font-size:13px; } .uu-price .yen b{ font-size:36px; }
+    }
+    @container (max-width:640px){                 /* たてに積み、枠は上下にすべる */
+      .uu-price .box{ padding:20px 16px; } .uu-price .why{ font-size:14px; } .uu-price .yen b{ font-size:44px; }
+      .uu-price .field, .uu-price .pay{ flex:1 1 100%; justify-content:space-between; }
       .uu-price .pay legend{ margin-right:auto; } .uu-price .err{ text-align:left; }
       .uu-price .plans{ grid-template-columns:1fr; grid-auto-rows:1fr; }
       .uu-price .frame{ top:0; bottom:auto; left:-2px; width:calc(100% + 4px); height:33.3333%; border-top-width:40px; transform:translateY(calc(var(--at, 1) * 100%)); }
@@ -479,7 +484,7 @@ IT.story = US.item({
     { t:'一覧', note:'絵か題を押してください。記事では、Esc キーでも戻れます。' },
     { t:'つながる途中', note:'0.1秒の所。絵と題だけが動き、ほかの物はうすく消えます。', do:async (u) => { await u.wait(60); u.click('.list li:nth-child(3) a'); u.$('.art').getAnimations({ subtree:true }).forEach((a) => { a.pause(); a.currentTime = 100; }); } },
     { t:'記事', do:async (u) => { await u.wait(60); u.click('.list li:nth-child(2) a'); await u.wait(900); }, note:'絵は一覧と同じ3：2のまま、大きさだけが変わりました。' },
-    { t:'本文を待つ間', note:'題と絵は先に出し、本文の場所だけを灰色の線で取っておきます。', do:async (u) => { await u.wait(60); u.click('.list li:nth-child(3) a'); await u.wait(100); } },
+    { t:'本文を待つ間', note:'題と絵は先に出し、本文の場所だけを灰色の線で取っておきます。', do:async (u) => { await u.wait(60); u.click('.list li:nth-child(3) a'); hold(); } },
     { t:'本文が読めない', note:'絵と題は残し、本文だけをもう一度読み込めます。', do:async (u) => { await u.wait(60); u.root.dataset.fail = '1'; u.click('.list li:nth-child(3) a'); await u.wait(900); } },
     { t:'戻った', note:'下のほうの記事から戻っても、読んでいた高さと、押した場所に帰ります。', do:async (u) => { await u.wait(60); u.scroll('.list', 260); u.click('.list li:nth-child(5) a'); await u.wait(900); u.click('.back'); await u.wait(350); } },
   ],
@@ -765,7 +770,7 @@ IT.login = US.item({
     { t:'パスワードがちがう', note:'どちらがちがうかは書きません（だれのメールが登録ずみかを、教えないため）。', do:async (u) => { u.set('[name=mail]', 'ruri@example.com'); u.set('[name=pass]', 'mizu'); await u.wait(80); u.click('[type=submit]'); await u.wait(1300); } },
     { t:'登録の足りない所', note:'まちがいは欄のすぐ下に書き、直しはじめたらすぐに消します。', do:async (u) => { u.click('[data-go=join]'); u.set('[name=mail]', 'aoi@example'); u.set('[name=pass]', 'nami25'); await u.wait(80); u.click('[type=submit]'); } },
     { t:'もう登録ずみ', note:'メールとパスワードを持ったまま、ログインへ切りかえられます。', do:async (u) => { u.click('[data-go=join]'); u.set('[name=name]', '入江るり'); u.set('[name=mail]', 'ruri@example.com'); u.set('[name=pass]', 'oyogu-25-metre'); await u.wait(80); u.click('[type=submit]'); await u.wait(1300); } },
-    { t:'送っている間', note:'ボタンの大きさは変えず、下の線で進みを見せます。', do:async (u) => { u.click('[data-go=forgot]'); u.set('[name=mail]', 'ruri@example.com'); await u.wait(80); u.click('[type=submit]'); await u.wait(500); u.$('[type=submit]').getAnimations({ subtree:true }).forEach((a) => a.pause()); } },
+    { t:'送っている間', note:'ボタンの大きさは変えず、下の線で進みを見せます。', do:async (u) => { u.click('[data-go=forgot]'); u.set('[name=mail]', 'ruri@example.com'); await u.wait(80); u.click('[type=submit]'); hold(); await u.wait(500); u.$('[type=submit]').getAnimations({ subtree:true }).forEach((a) => a.pause()); } },
     { t:'メールを送った', do:async (u) => { u.click('[data-go=forgot]'); u.set('[name=mail]', 'ruri@example.com'); await u.wait(80); u.click('[type=submit]'); await u.wait(1300); }, note:'いつまで使えるかと、届かない時の理由を書きます。' },
   ],
   from:[['motion-design/layout', '消さずに残した4字が、理科の横書きから、国語の縦書きへ移る', '両方で使う物は消さず、場所だけを移して、次の組み方へつなぐ']],
@@ -863,10 +868,10 @@ IT.voice = US.item({
     function cross(old, now, dir){
       root.querySelectorAll('li svg, li > div').forEach((e) => e.getAnimations().forEach((a) => a.cancel())); if (still.matches || !old || old === now) return;
       const o = { duration:360, easing:'cubic-bezier(.3, .6, .2, 1)' };
-      [['figure > svg', -1, 100, 1], ['div', 1, 24, .5]].forEach(([q, side, size, out]) => {   // out … 出て行く物が消え終わる時
+      [['figure > svg', -1, 100, 1], ['div', 1, 24, .45]].forEach(([q, side, size, out]) => {   // out … 出て行く物が消え終わる時
         const fade = out < 1 ? 0 : 1;
         const x = 'translateX(' + dir * side * size + '%)', back = 'translateX(' + -dir * side * size + '%)';
-        now.querySelector(':scope > ' + q).animate([{ transform:x, opacity:fade }, { transform:'none', opacity:1 }], o);
+        now.querySelector(':scope > ' + q).animate([{ transform:x, opacity:fade }, { opacity:fade, offset:.35 }, { transform:'none', opacity:1 }], o);
         old.querySelector(':scope > ' + q).animate([{ visibility:'visible', transform:'none', opacity:1 }, { visibility:'visible', opacity:fade, offset:out < 1 ? out : .99 }, { visibility:'visible', transform:back, opacity:fade }], o);
       });
     }
@@ -891,7 +896,7 @@ IT.voice = US.item({
   },
   states:[
     { t:'1人目', note:'前の声が無いので、左のボタンは押せません。読む時間は、文字の数から出しています。' },
-    { t:'すれちがう途中', note:'0.06秒の所。言葉は左へ、図面は右へ動きます。', do:async (u) => { await u.wait(80); u.click('[data-d="1"]'); u.root.getAnimations({ subtree:true }).forEach((a) => { a.pause(); a.currentTime = 60; }); } },
+    { t:'すれちがう途中', note:'0.04秒の所。言葉は左へ、図面は右へ動きます。', do:async (u) => { await u.wait(80); u.click('[data-d="1"]'); u.root.getAnimations({ subtree:true }).forEach((a) => { a.pause(); a.currentTime = 40; }); } },
     { t:'次の人', do:async (u) => { await u.wait(80); u.click('[data-d="1"]'); }, note:'声の長さがちがっても、ボタンの場所は動きません。' },
     { t:'最後の人', do:async (u) => { await u.wait(80); for (let i = 0; i < 5; i++) u.click('[data-d="1"]'); }, note:'最後まで来たら止まります。続けて押しても、はじめには戻りません。' },
     { t:'一覧', do:async (u) => { await u.wait(80); u.click('.mode'); }, note:'急いでいる人は、全部を1度に読めます。' },
@@ -1072,32 +1077,38 @@ IT.stats = US.item({
   cls:'uu-stats', name:'数が数え上がって止まる実績の欄', en:'Animated statistics section', tags:['数字', '実績', '数え上げ'],
   desc:'市の水道局が、1年の仕事を数で知らせる欄です。数字が0から数え上がるのに合わせて、<b>右のます目に、下から水がたまります。</b>ます目1つが25mプール1杯。大きな数が、目で数えられる量になります。何の数か、いつの数か、何とくらべるかを、どの数にも付けました。',
   html:`
-    <div class="box">
+    <div class="box" style="--uu-stats-water:182400;--uu-stats-rate:964;--uu-stats-pipe:382">
       <div class="top"><h3>沢見市の水道</h3>
         <fieldset><legend class="say">いつの数を見るか</legend>
           <label><input type="radio" name="uu-stats-y" value="2024"><span>2024年度</span></label><label><input type="radio" name="uu-stats-y" value="2025" checked><span>2025年度</span></label><label><input type="radio" name="uu-stats-y" value="now"><span>今日</span></label>
         </fieldset></div>
       <div class="main">
         <div class="info"><p class="when" role="status"></p><button type="button" class="again" hidden>もう一度読む</button></div>
-        <div class="one"><h4 class="name">1日に送った水</h4><p class="big"><b data-k="water">182,400</b><span>m³</span></p><p class="tell" data-t="water"></p></div>
-        <div class="two"><h4>もれずに届いた水</h4><p class="mid"><b data-k="rate">96.4</b><span>%</span></p><i class="bar" data-b="rate"></i><p class="tell" data-t="rate"></p></div>
-        <div class="two"><h4>新しくした管</h4><p class="mid"><b data-k="pipe">38.2</b><span>km</span></p><i class="bar" data-b="pipe"></i><p class="tell" data-t="pipe"></p></div>
+        <div class="one"><h4 class="name">1日に送った水</h4><p class="big"><b data-k="water"><span class="say">182,400</span></b><span>m³</span></p><p class="tell" data-t="water"></p></div>
+        <div class="two"><h4>もれずに届いた水</h4><p class="mid"><b data-k="rate"><span class="say">96.4</span></b><span>%</span></p><i class="bar"></i><p class="tell" data-t="rate"></p></div>
+        <div class="two"><h4>新しくした管</h4><p class="mid"><b data-k="pipe"><span class="say">38.2</span></b><span>km</span></p><i class="bar km"></i><p class="tell" data-t="pipe"></p></div>
       </div>
       <div class="pool" aria-hidden="true"><i></i><b></b></div>
     </div>`,
   css:`
+    /* 数を CSS の変数として登録すると、transition で数え上げられる。rate と pipe は10倍した整数 */
+    @property --uu-stats-water{ syntax:"<integer>"; inherits:true; initial-value:0; }
+    @property --uu-stats-rate{ syntax:"<integer>"; inherits:true; initial-value:0; }
+    @property --uu-stats-pipe{ syntax:"<integer>"; inherits:true; initial-value:0; }
+    @counter-style uu-stats-3{ system:extends decimal; pad:3 "0"; }          /* けた区切りの後ろを、いつも3けたにする */
     .uu-stats{
       --deep:#0a3450;        /* 地 */
       --water:#93d3f0;       /* たまった水と、棒 */
       --empty:#1b4d6e;       /* まだ空のます目 */
       --warn:#ffc978; --focus:#fff;
       --cell:20px;           /* ます目1つの大きさ（横20×縦19） */
+      --count:900ms;         /* 数え上げる時間 */
       color:#fff; background:var(--deep);
     }
     .uu-stats h3, .uu-stats h4, .uu-stats p, .uu-stats fieldset{ margin:0; padding:0; border:0; }
     .uu-stats [hidden]{ display:none !important; }
     .uu-stats .say{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-    .uu-stats .box{ display:grid; grid-template:auto 1fr / minmax(0, 1fr) auto; gap:0 40px; padding-left:36px; }
+    .uu-stats .box{ display:grid; grid-template:auto 1fr / minmax(0, 1fr) auto; gap:0 40px; padding-left:36px; transition:--uu-stats-water var(--count) var(--ease), --uu-stats-rate var(--count) var(--ease), --uu-stats-pipe var(--count) var(--ease); --ease:cubic-bezier(.2, .7, .2, 1); }
     .uu-stats .top{ grid-column:1 / 3; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 24px; padding:16px 36px 16px 0; }
     .uu-stats h3{ font-size:20px; }
     .uu-stats fieldset{ display:flex; } .uu-stats label{ position:relative; cursor:pointer; }
@@ -1112,16 +1123,20 @@ IT.stats = US.item({
     .uu-stats .one{ grid-column:1 / 3; margin-bottom:24px; }
     /* 数字は、けたごとの幅がそろう書体の設定にする。数えている間も、横にゆれない */
     .uu-stats .big, .uu-stats .mid{ display:flex; align-items:baseline; gap:8px; font-family:"Segoe UI", "Helvetica Neue", system-ui, sans-serif; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .uu-stats [data-k]::before{ content:counter(a) "." counter(b) / ""; counter-reset:a round(down, var(--uu-stats-rate) / 10, 1) b mod(var(--uu-stats-rate), 10); }      /* 読み上げには渡さない */
+    .uu-stats [data-k=pipe]::before{ counter-reset:a round(down, var(--uu-stats-pipe) / 10, 1) b mod(var(--uu-stats-pipe), 10); }
+    .uu-stats [data-k=water]::before{ content:counter(a) "," counter(b, uu-stats-3) / ""; counter-reset:a round(down, var(--uu-stats-water) / 1000, 1) b mod(var(--uu-stats-water), 1000); }
     .uu-stats .big b{ font-size:112px; font-weight:300; line-height:1.1; letter-spacing:-.03em; } .uu-stats .big span{ font-size:28px; }
     .uu-stats .mid b{ font-size:44px; font-weight:300; line-height:1.3; } .uu-stats .mid span{ font-size:18px; }
     .uu-stats .tell{ font-size:14px; line-height:1.65; word-break:auto-phrase; color:#d5e8f3; }
-    .uu-stats .bar{ display:block; height:6px; margin:4px 0 8px; background:linear-gradient(var(--water) 0 0) 0 / calc(var(--v, 0) * 100%) 100% no-repeat var(--empty); }
-    .uu-stats .none b{ font-size:22px; font-weight:400; line-height:2.6; }  .uu-stats .none span{ display:none; }
+    .uu-stats .bar{ display:block; height:6px; margin:4px 0 8px; background:linear-gradient(var(--water) 0 0) 0 / calc(var(--v) * 1%) 100% no-repeat var(--empty); --v:var(--uu-stats-rate) / 10; } .uu-stats .bar.km{ --v:var(--uu-stats-pipe) / 4; }
+    .uu-stats .none b::before{ content:none; } .uu-stats .none b{ font-size:22px; font-weight:400; line-height:2.6; }  .uu-stats .none span{ display:none; }
     .uu-stats .one, .uu-stats .two{ transition:opacity .2s; } .uu-stats .busy .one, .uu-stats .busy .two{ opacity:.45; }
     /* ます目は1枚の絵。水の入った絵を重ねて、見せる所だけを切りぬく */
-    .uu-stats .pool{ position:relative; align-self:end; width:calc(var(--cell) * 20); height:calc(var(--cell) * 19); --grid:linear-gradient(var(--deep) 3px, transparent 0) 0 0 / 100% var(--cell), linear-gradient(90deg, var(--deep) 3px, transparent 0) 0 0 / var(--cell) 100%; background:var(--grid), var(--empty); }
-    .uu-stats .pool i{ position:absolute; inset:0; background:var(--grid), var(--water); }
-    .uu-stats .pool b{ position:absolute; left:3px; top:calc(var(--row, 0) * var(--cell) + 3px); width:calc(var(--cell) - 3px); height:calc(var(--cell) - 3px); background:#fff; opacity:0; }
+    .uu-stats .pool{ --n:round(var(--uu-stats-water) / 480, 1); --full:round(down, var(--n) / 20, 1); --y:calc((19 - var(--full)) / 19 * 100%); --up:calc((18 - var(--full)) / 19 * 100%); --x:calc(mod(var(--n), 20) * 5%);        /* n プール何杯分／full いっぱいの段／x 途中の段の右はし */
+      position:relative; align-self:end; width:calc(var(--cell) * 20); height:calc(var(--cell) * 19); --grid:linear-gradient(var(--deep) 3px, transparent 0) 0 0 / 100% var(--cell), linear-gradient(90deg, var(--deep) 3px, transparent 0) 0 0 / var(--cell) 100%; background:var(--grid), var(--empty); }
+    .uu-stats .pool i{ position:absolute; inset:0; background:var(--grid), var(--water); clip-path:polygon(0 100%, 0 var(--up), var(--x) var(--up), var(--x) var(--y), 100% var(--y), 100% 100%); }
+    .uu-stats .pool b{ position:absolute; left:3px; top:calc(max(0, 18 - var(--full)) * var(--cell) + 3px); width:calc(var(--cell) - 3px); height:calc(var(--cell) - 3px); background:#fff; opacity:0; }
     .uu-stats .busy .pool b{ opacity:1; animation:uu-stats-walk 1.2s steps(19) infinite; }
     @keyframes uu-stats-walk{ to{ transform:translateX(calc(var(--cell) * 19)); } }
     @container (max-width:900px){ .uu-stats .pool{ --cell:15px; } .uu-stats .box{ gap:0 28px; padding-left:28px; } .uu-stats .big b{ font-size:88px; } }
@@ -1133,63 +1148,46 @@ IT.stats = US.item({
       .uu-stats .big b{ font-size:min(76px, 22cqw); } .uu-stats .big span{ font-size:20px; } .uu-stats .mid b{ font-size:36px; } .uu-stats .none b{ font-size:18px; line-height:2.6; }
       .uu-stats .pool{ --cell:calc((100cqw - 32px) / 20); }
     }
-    @media (prefers-reduced-motion:reduce){ .uu-stats .busy .pool b{ animation:none !important; } }`,
+    @media (prefers-reduced-motion:reduce){ .uu-stats .box{ transition:none !important; } .uu-stats .busy .pool b{ animation:none !important; } }`,
   js:(root) => {
-    const $ = (q) => root.querySelector(q), box = $('.box'), still = matchMedia('(prefers-reduced-motion:reduce)');
-    // 本番では、ここをサーバーから受け取る。pool はプール1杯の水の量（m³）
-    const POOL = 480, GOAL = 40, DATA = {
+    const $ = (q) => root.querySelector(q), box = $('.box');
+    // 本番では、ここをサーバーから受け取る
+    const GOAL = 40, DATA = {
       2024:{ water:177600, rate:95.8, pipe:34.6, when:'2024年4月から2025年3月まで。水の量は、1日の平均です。', low:'0.3' },
       2025:{ water:182400, rate:96.4, pipe:38.2, when:'2025年4月から2026年3月まで。水の量は、1日の平均です。', low:'0.6' },
       now:{ water:96960, rate:null, pipe:27.5, when:'2027年1月20日（水）14時までの数です。管は、この年度の初めから数えています。' },
     };
-    let shown = { water:0, rate:0, pipe:0 }, year = '2025', clock = null, timer = 0, tries = 0;
-    const put = (k, v) => k === 'water' ? Math.round(v).toLocaleString('ja-JP') : v.toFixed(1);
+    let year = '2025', timer = 0, tries = 0;
+    const count = (d) => { for (const k of ['water', 'rate', 'pipe']) box.style.setProperty('--uu-stats-' + k, k === 'water' ? d[k] : Math.round(d[k] * 10)); };   // 今出ている数から新しい数まで、CSS が数える
 
-    function paint(){                                                 // 今の数を、数字・ます目・棒に同時に出す
-      for (const k in shown) if (DATA[year][k] !== null) $('[data-k="' + k + '"]').textContent = put(k, shown[k]);
-      const n = Math.round(shown.water / POOL), full = Math.floor(n / 20), x = n % 20 / 20 * 100, y = 100 - full / 19 * 100, up = y - 100 / 19;   // full いっぱいの段／x 途中の段の右はし
-      $('.pool i').style.clipPath = 'polygon(0 100%, 0 ' + (x ? up : y) + '%, ' + x + '% ' + (x ? up : y) + '%, ' + x + '% ' + y + '%, 100% ' + y + '%, 100% 100%)';
-      $('.pool').style.setProperty('--row', Math.max(0, 18 - full));
-      $('[data-b="rate"]').style.setProperty('--v', shown.rate / 100); $('[data-b="pipe"]').style.setProperty('--v', shown.pipe / GOAL);
-    }
-    function count(){                                                 // 今出ている数から、新しい数まで数える。はじめは速く、終わりはゆっくり
-      const to = DATA[year], from = { ...shown }; if (clock) clock.cancel();
-      const step = (p) => { for (const k in shown) shown[k] = from[k] + ((to[k] || 0) - from[k]) * p; paint(); };
-      if (still.matches) return step(1);
-      const c = clock = box.animate([{}, {}], { duration:900, easing:'cubic-bezier(.2, .7, .2, 1)', fill:'forwards' });   // 時計の代わり
-      (function tick(){ if (c !== clock) return; const p = c.effect.getComputedTiming().progress; step(p === null ? 1 : p); if (c.playState !== 'finished') requestAnimationFrame(tick); else step(1); })();
-    }
-    function write(){                                                 // 説明の文。読み上げには、数え終わった数だけを渡す
-      const d = DATA[year], none = d.rate === null, n = Math.round(d.water / POOL);
-      $('.when').textContent = d.when; $('.name').textContent = year === 'now' ? '今日送った水' : '1日に送った水'; $('.when').classList.remove('ng'); $('.again').hidden = true; box.classList.remove('busy');
-      root.querySelectorAll('[data-k]').forEach((b) => b.setAttribute('aria-hidden', 'true'));
-      $('[data-t="water"]').innerHTML = '25mプール <b>' + n + '杯分</b>。ます目1つが、プール1杯です。';
+    function write(){                                                 // 説明の文と、読み上げに渡す終わりの数
+      const d = DATA[year], none = d.rate === null, k = $('.when');
+      k.textContent = d.when; k.classList.remove('ng'); $('.again').hidden = true; box.classList.remove('busy'); $('.name').textContent = year === 'now' ? '今日送った水' : '1日に送った水';
+      $('[data-t="water"]').innerHTML = '25mプール <b>' + d.water / 480 + '杯分</b>。ます目1つが、プール1杯です。';
       $('[data-t="rate"]').textContent = none ? '1年分がそろう、2027年6月に出します。' : 'もれた水は' + (100 - d.rate).toFixed(1) + '%。前の年度より' + d.low + 'ポイント減。';
       $('[data-t="pipe"]').textContent = '目標の' + GOAL + 'kmまで、あと' + (GOAL - d.pipe).toFixed(1) + 'km。';
-      $('[data-k="rate"]').parentElement.classList.toggle('none', none); if (none) $('[data-k="rate"]').textContent = 'まだ出ていません';
-      root.querySelectorAll('.say.n').forEach((e) => e.remove());
-      root.querySelectorAll('[data-k]').forEach((b) => { if (d[b.dataset.k] !== null) b.insertAdjacentHTML('beforebegin', '<span class="say n">' + put(b.dataset.k, d[b.dataset.k]) + '</span>'); });
+      root.querySelectorAll('[data-k]').forEach((b) => { const v = d[b.dataset.k]; b.parentElement.classList.toggle('none', v === null); b.innerHTML = v === null ? 'まだ出ていません' : '<span class="say">' + v.toLocaleString('ja-JP') + '</span>'; });
     }
     function load(){                                                  // 今日の数だけは、その場で読みに行く
       box.classList.add('busy'); $('.again').hidden = true; $('.when').classList.remove('ng'); $('.when').textContent = '今日の数を読んでいます。';
       timer = setTimeout(() => {
-        if (tries++) { year = 'now'; write(); count(); return; }      // 見本では、1回目だけ失敗させている
+        if (tries++) { year = 'now'; write(); count(DATA.now); return; }      // 見本では、1回目だけ失敗させている
         box.classList.remove('busy'); $('.when').classList.add('ng'); $('.when').textContent = '今日の数を読めませんでした。通信を確かめてください。下は' + year + '年度の数です。'; $('.again').hidden = false;
       }, 1200);
     }
     root.querySelectorAll('input').forEach((r) => r.addEventListener('change', () => {
       clearTimeout(timer); if (r.value === 'now'){ if (year === 'now') year = '2025'; return load(); }
-      year = r.value; write(); count();
+      year = r.value; write(); count(DATA[year]);
     }));
     $('.again').addEventListener('click', () => { $('input:checked').focus({ preventScroll:true }); load(); });
-    write(); paint();
-    new IntersectionObserver((e, io) => { if (e.some((x) => x.isIntersecting)){ io.disconnect(); count(); } }, { threshold:.3 }).observe($('.big'));   // 見える所に来たら、1回だけ数える
+    write(); box.style.transition = 'none'; count({ water:0, rate:0, pipe:0 }); box.offsetWidth; box.style.transition = '';   // JavaScript が動かない時は、本当の数が出たままになる
+    new IntersectionObserver((e, io) => { if (e.some((x) => x.isIntersecting)){ io.disconnect(); count(DATA[year]); } }, { threshold:.3 }).observe($('.big'));   // 見える所に来たら、1回だけ数える
   },
   states:[
     { t:'数え終わった', do:async (u) => { await u.wait(1100); }, note:'見える所に来た時に1回だけ数えます。戻って来ても、数え直しません。' },
-    { t:'数えている途中', note:'0.18秒の所。数字とます目と棒が、同じ割合で進みます。', do:async (u) => { for (let i = 0; i < 40; i++){ const c = u.$('.box').getAnimations()[0]; if (c){ c.pause(); c.currentTime = 180; break; } await u.wait(25); } } },
+    { t:'数えている途中', note:'0.18秒の所。数字とます目と棒が、同じ割合で進みます。', do:async (u) => { for (let i = 0; i < 40; i++){ const c = u.$('.box').getAnimations(); if (c.length){ c.forEach((a) => { a.pause(); a.currentTime = 180; }); break; } await u.wait(25); } } },
     { t:'前の年度', note:'0には戻さず、今の数から減らします。ます目が10減るのが見えます。', do:async (u) => { await u.wait(60); u.click('[value="2024"]'); await u.wait(1100); } },
-    { t:'読んでいる途中', note:'前の数をうすく残し、白います目を水面の上で歩かせます。', do:async (u) => { await u.wait(1000); u.click('[value="now"]'); } },
+    { t:'読んでいる途中', note:'前の数をうすく残し、白います目を水面の上で歩かせます。', do:async (u) => { await u.wait(1000); u.click('[value="now"]'); hold(); } },
     { t:'読めない', note:'今日の数が読めない時は、どの年度の数が残っているかを書きます。', do:async (u) => { await u.wait(60); u.click('[value="now"]'); await u.wait(1300); } },
     { t:'まだ出ていない数がある', note:'0%とは書かず、いつ出るかを書きます。', do:async (u) => { await u.wait(60); u.click('[value="now"]'); await u.wait(1300); u.click('.again'); await u.wait(2400); } },
   ],
@@ -1198,7 +1196,7 @@ IT.stats = US.item({
   reduce:'数え上げず、数え終わった数とます目を、はじめから出します。',
   prompt:`市の水道局のサイトに、実績を数で見せる欄を、HTML・CSS・JavaScriptだけで作ってください。
 【組み方】地は紺（#0a3450）。左に、1日に送った水「182,400m³」を112pxの細い数字で大きく。下に「もれずに届いた水 96.4%」「新しくした管 38.2km」を、短い棒グラフ付きで並べる。右には、横20×縦19のます目。1つが25mプール1杯で、下から水色（#93d3f0）でうまる。
-【動き】見える所に来たら1回だけ、0から0.9秒で数え上げる。はじめは速く、終わりはゆっくり。数字・ます目・棒は同じ割合で進める。年度を変えた時は、0に戻さず今の数から動かす。数字はtabular-numsで、横にゆれないようにする。
+【動き】見える所に来たら1回だけ、0から0.9秒で数え上げる。はじめは速く、終わりはゆっくり。数字・ます目・棒は同じ割合で進める。年度を変えた時は、0に戻さず今の数から動かす。数は@propertyで整数の変数にして、CSSのtransitionで動かす。数字はtabular-numsで、横にゆれないようにする。
 【文】どの数にも、何の数か、いつの数か、何とくらべるか（プール何杯分、前の年度との差、目標まであとどれだけ）を書く。
 【状態】読んでいる間は前の数をうすく残す。読めない時は、理由と「もう一度読む」を出し、残っている数がいつの物かを書く。まだ無い数は0にせず、いつ出るかを書く。
 【使いやすさ】HTMLには、はじめから本当の数を書いておく。読み上げには、数えている途中の数を渡さず、終わりの数だけを渡す。スマホではます目を大きな数のすぐ下に置く。
