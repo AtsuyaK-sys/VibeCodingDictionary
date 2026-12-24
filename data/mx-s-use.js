@@ -41,7 +41,7 @@ IT.save = US.item({
       color:var(--ink); background:var(--desk);
     }
     .uw-save .page{ padding:0 0 20px; }
-    .uw-save p{ margin:0; }
+    .uw-save p{ margin:0; text-wrap:pretty; }
     .uw-save .bar{ display:flex; align-items:center; justify-content:space-between; gap:8px 24px; padding:12px 32px; background:var(--ink); color:#fff; font-size:14px; line-height:1.5; --calm:#fff; }
     .uw-save .desk{ font-weight:700; }
     .uw-save .state{ display:flex; align-items:center; gap:12px; font-variant-numeric:tabular-nums; }
@@ -74,7 +74,8 @@ IT.save = US.item({
       .uw-save .alert button{ width:100%; }
       .uw-save .name{ margin-inline:16px; }
       .uw-save .title, .uw-save .body{ width:calc(100% - 32px); margin-inline:16px; padding:12px; }
-      .uw-save .title{ font-size:19px; }
+      .uw-save .title{ font-size:18px; }
+      .uw-save .count span{ display:block; }
       .uw-save .body{ height:264px; line-height:1.8; }
       .uw-save .info{ padding-inline:16px; }
     }
@@ -185,7 +186,7 @@ IT.offline = US.item({
       --focus:#0a58ca;
       color:var(--ink); background:#fff;
     }
-    .uw-off :is(p, h3, ol, ul){ margin:0; padding:0; list-style:none; }
+    .uw-off :is(p, h3, ol, ul){ margin:0; padding:0; list-style:none; text-wrap:pretty; }
     .uw-off .top{ display:flex; justify-content:space-between; gap:16px; padding:12px 24px; background:var(--ink); color:#fff; font-size:15px; font-variant-numeric:tabular-nums; }
     /* 帯：高さ0から開く。閉じている間は、中のボタンも押せなくする */
     .uw-off .band{ display:grid; grid-template-rows:0fr; visibility:hidden; background:var(--warn); transition:grid-template-rows .3s cubic-bezier(.2, .7, .2, 1), visibility .3s; }
@@ -372,7 +373,7 @@ IT.upload = US.item({
       color:var(--ink); background:#fff; font-variant-numeric:tabular-nums;
     }
     .uw-up .page{ padding:28px 36px 32px; }
-    .uw-up :is(h3, p, figure){ margin:0; }
+    .uw-up :is(h3, p, figure){ margin:0; text-wrap:pretty; }
     .uw-up .job{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:4px 24px; padding-bottom:16px; border-bottom:3px solid var(--ink); }
     .uw-up h3{ font-size:20px; line-height:1.4; }
     .uw-up .job p{ font-size:14px; }
@@ -457,10 +458,10 @@ IT.upload = US.item({
       $('.bar').setAttribute('aria-valuenow', pct);
       $('.sent').textContent = `${mb(sent)} ／ ${mb(SIZE)}`; $('.pct').textContent = pct + '%';
       const text = { ready:'送っている間も、この画面のほかは使えます。途中で切れても、続きから送れます。',
-        send:slow ? '通信が遅くなっています。このまま待つか、いったん止めて、あとで続きから送れます。' : '',
+        send:slow ? '通信が遅くなっています。待つか、いったん止めて、あとで続きから送れます。' : '',
         stop:`${mb(sent)}まで届いています。続きから送れます。`,
         cut:`通信が切れました。${mb(sent)}まで届いています。つながりを確かめてから、続きを送ってください。`,
-        done:'受付番号 2-0318。データを調べて、25日（木）の正午までにメールで知らせます。' }[state];
+        done:'受付番号 2-0318。データを調べ、25日（木）正午までにメールで知らせます。' }[state];
       if (say.textContent !== text) say.textContent = text;
       go.textContent = { ready:'このデータを送る', send:'止める', stop:'続きから送る', cut:'続きから送る', done:'次のデータを送る' }[state];
       go.classList.toggle('first', !run && state !== 'done'); quit.hidden = state !== 'stop' && state !== 'cut';
@@ -543,7 +544,7 @@ IT.voice = US.item({
       color:var(--ink); background:#fff;
     }
     .uw-voice .page{ padding:28px 32px 16px; }
-    .uw-voice h3, .uw-voice p{ margin:0; }
+    .uw-voice h3, .uw-voice p{ margin:0; text-wrap:pretty; }
     .uw-voice .top{ display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:12px 24px; padding-bottom:16px; }
     .uw-voice h3{ font-size:22px; line-height:1.35; }
     .uw-voice .top p{ font-size:14px; color:var(--sub); }
@@ -717,7 +718,7 @@ IT.meet = US.item({
       color:var(--ink); background:#fff;
     }
     .uw-meet .page{ padding:20px 24px 24px; }
-    .uw-meet :is(h3, p, ul){ margin:0; padding:0; }
+    .uw-meet :is(h3, p, ul){ margin:0; padding:0; text-wrap:pretty; }
     .uw-meet .head{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:0 24px; }
     .uw-meet h3{ font-size:18px; line-height:1.5; }
     .uw-meet .head p{ font-size:14px; color:var(--sub); font-variant-numeric:tabular-nums; }
@@ -880,12 +881,12 @@ IT.volume = US.item({
       --ink:#0d2a3e;         /* 字と、鳴っている棒 */
       --go:#c2331f;          /* 聴くボタンだけに使う */
       --off:#a9c6d1;         /* 鳴っていない棒 */
-      --step:12ms;           /* 棒1本ごとのずれ。20本で0.24秒 */
+      --step:12ms;           /* 棒1本ごとのずれ。20本でも0.24秒 */
       --focus:#c2331f;
       color:var(--ink); background:var(--sky);
     }
     .uw-vol .page{ display:grid; grid-template-columns:minmax(0, 1fr) 360px; }
-    .uw-vol :is(h3, p){ margin:0; }
+    .uw-vol :is(h3, p){ margin:0; text-wrap:pretty; }
     .uw-vol .show{ padding:32px 40px 36px; }
     .uw-vol .on{ display:flex; align-items:center; gap:16px; font-size:15px; font-weight:700; }
     .uw-vol .on span{ font-weight:400; }
@@ -911,7 +912,7 @@ IT.volume = US.item({
     .uw-vol .bars i.on::after{ transform:none; }
     /* 消音を押した時だけ、1本ずつずらす：消す時は右から、戻す時は左から */
     .uw-vol .wave .bars i::after{ transition-delay:calc(var(--i) * var(--step)); }
-    .uw-vol .wave.off .bars i::after{ transition-delay:calc((20 - var(--i)) * var(--step)); }
+    .uw-vol .wave.off .bars i::after{ transition-delay:calc((var(--top) - var(--i)) * var(--step)); }   /* --top は、いま鳴っているいちばん右の棒 */
     .uw-vol input{ display:block; width:100%; height:44px; margin:0; appearance:none; -webkit-appearance:none; background:linear-gradient(var(--ink), var(--ink)) center / calc(100% - 24px) 2px no-repeat; cursor:pointer; outline:none; }
     .uw-vol input::-webkit-slider-thumb{ -webkit-appearance:none; width:24px; height:24px; border:4px solid var(--ink); border-radius:50%; background:var(--ink); }
     .uw-vol input::-moz-range-thumb{ box-sizing:border-box; width:24px; height:24px; border:4px solid var(--ink); border-radius:50%; background:var(--ink); }
@@ -927,7 +928,13 @@ IT.volume = US.item({
     .uw-vol button:focus-visible{ outline:3px solid var(--focus); outline-offset:3px; }
     .uw-vol .play:focus-visible{ outline-color:var(--ink); }
     .uw-vol .tell{ min-height:48px; margin-top:12px; font-size:14px; line-height:1.7; }
-    @container (max-width:720px){
+    @container (min-width:600px) and (max-width:800px){
+      .uw-vol .page{ grid-template-columns:minmax(0, 1fr) 288px; }
+      .uw-vol .show{ padding:28px 24px; }
+      .uw-vol h3{ margin-top:24px; font-size:32px; }
+      .uw-vol .vol{ padding:28px 24px 20px; }
+    }
+    @container (max-width:599px){
       .uw-vol .page{ grid-template-columns:minmax(0, 1fr); }
       .uw-vol .show{ padding:20px 16px 16px; }
       .uw-vol h3{ margin-top:16px; font-size:32px; }
@@ -948,12 +955,12 @@ IT.volume = US.item({
 
     function draw(){
       const v = +range.value, off = muted || v === 0;
-      vol.classList.toggle('off', off); vol.classList.toggle('low', v <= 8);
+      vol.style.setProperty('--top', v); vol.classList.toggle('off', off); vol.classList.toggle('low', v <= 8);
       bars.forEach((b, i) => b.classList.toggle('on', !off && i < v));
       $('output').textContent = off ? '0' : v;
       range.setAttribute('aria-valuetext', off ? (v ? `消音中。解くと${v}` : '0。音は出ていません') : `${v}／${MAX}`);
       mute.setAttribute('aria-pressed', String(off));
-      $('.tell').textContent = off ? `解くと、${v || before}に戻ります。放送は続いています。` : v >= 17 ? '大きな音です。ヘッドホンの時は、下げてから聴いてください。' : '';
+      $('.tell').textContent = off ? `解くと、${v || before}に戻ります。放送は続いています。` : v >= 17 ? '大きな音です。ヘッドホンでは、下げて聴いてください。' : '';
       // 本物では、ここで audio.volume = off ? 0 : (v / MAX) ** 2。2乗すると、小さい音の側を細かく調節できる
     }
     function toggle(){
@@ -994,12 +1001,12 @@ IT.volume = US.item({
     { t:'つながらない', note:'理由と、次にすることを出します。ボタンは「つなぎ直す」に変わります。', do:async (u) => { u.root.dataset.net = 'off'; u.click('.play'); await u.wait(1050); u.root.dataset.net = 'on'; } },
   ],
   from:[['motion-signals/sound', 'ホールの響き：1回の拍手が、折れて重なる', '幕を下ろすと、並んだ棒が後ろから順に消える']],
-  recipe:[['目もり', '0〜20。棒も20本で、高さは16〜100%'], ['消音の動き', '1本0.12秒。12ミリ秒ずつずらし、20本で0.36秒。消す時は右から、戻す時は左から'], ['つまみを動かした時', 'ずらさず、すぐ0.12秒で変える'], ['覚えておく音量', '0でなく、1秒より長くそのままだった、最後の音量'], ['実際の音の大きさ', '（目もり÷20）の2乗を audio.volume に渡す'], ['色', '地 #cfe4ec／字と棒 #0d2a3e／聴くボタン #c2331f']],
+  recipe:[['目もり', '0〜20。棒も20本で、高さは16〜100%'], ['消音の動き', '1本0.12秒。12ミリ秒ずつずらし、8なら0.2秒、20でも0.36秒。消す時は鳴っている右はしから、戻す時は左から'], ['つまみを動かした時', 'ずらさず、すぐ0.12秒で変える'], ['覚えておく音量', '0でなく、1秒より長くそのままだった、最後の音量'], ['実際の音の大きさ', '（目もり÷20）の2乗を audio.volume に渡す'], ['色', '地 #cfe4ec／字と棒 #0d2a3e／聴くボタン #c2331f']],
   reduce:'棒はずらさず、まとめて切りかえます。つまみが残ること、数と文は同じです。',
   prompt:`音量の調節と消音の部品を作ってください。HTML・CSS・JavaScriptだけで作ります。
 【場面】町のラジオ局の聴く画面。水色の地（#cfe4ec）に番組名を大きく出し、右の白い所に音量を置く。赤（#c2331f）は「聴く」ボタンだけに使う。
 【音量】0〜20の本物の input type="range"。上に高さの違う棒を20本並べ、いまの値までを紺で塗る。数字も大きく出す。
-【消音】ボタンかMキーで切りかえる。棒の色が右から1本12ミリ秒ずつずれて抜け、つまみは前の値に白抜きで残る。「解くと、8に戻ります」と書く。解くと左から色が戻る。
+【消音】ボタンかMキーで切りかえる。棒の色が、鳴っている右はしから1本12ミリ秒ずつずれて抜け、つまみは前の値に白抜きで残る。「解くと、8に戻ります」と書く。解くと左から色が戻る。
 【決まり】消音中につまみを動かしたら、消音を解いてその音量にする。0まで下げた時も消音と同じ扱いにし、解いたら下げる前の音量（1秒より長くそのままだった、0でない値）へ戻す。17以上では、ヘッドホンの注意を出す。
 【状態】聴いている／消音／最大／0／つないでいる／つながらない（「つなぎ直す」）。
 【使いやすさ】aria-valuetext に「消音中。解くと8」を入れる。消音のボタンは aria-pressed を付ける。
@@ -1051,12 +1058,12 @@ IT.pass = US.item({
       color:var(--ink); background:#fff; font-size:17px;
     }
     .uw-pass .page{ display:grid; grid-template-columns:minmax(0, 1fr) 264px; column-gap:56px; padding:0 40px 36px; }
-    .uw-pass :is(h3, h4, p){ margin:0; }
+    .uw-pass :is(h3, h4, p){ margin:0; text-wrap:pretty; }
     .uw-pass .place{ grid-column:1 / -1; margin:0 -40px; padding:12px 40px; border-bottom:4px solid var(--main); font-size:15px; font-weight:700; }
     .uw-pass .done{ min-height:280px; }
     .uw-pass .done:not([hidden]) + .tips{ display:none; }
     .uw-pass .tips{ align-self:start; margin-top:32px; padding:20px; background:var(--pale); font-size:15px; line-height:1.75; }
-    .uw-pass .tips h4{ font-size:16px; }
+    .uw-pass .page aside.tips h4{ font-size:16px; font-weight:700; line-height:1.5; }
     .uw-pass .tips p{ margin-top:8px; }
     .uw-pass h3{ padding:24px 0 8px; font-size:28px; line-height:1.4; }
     .uw-pass .done h3:focus-visible{ outline:none !important; }   /* 読み上げのために焦点を移すだけなので、枠は出さない */
@@ -1092,6 +1099,7 @@ IT.pass = US.item({
       .uw-pass .page{ grid-template-columns:minmax(0, 1fr); padding:0 16px 24px; }
       .uw-pass .place{ margin:0 -16px; padding:12px 16px; }
       .uw-pass h3{ font-size:23px; }
+      .uw-pass .new{ font-size:17px; }
       .uw-pass .eye{ width:76px; }
       .uw-pass .scale span{ padding-left:5px; font-size:14px; }
       .uw-pass .go{ width:100%; padding:0 12px; }
@@ -1178,7 +1186,7 @@ IT.pass = US.item({
 
 IT.code = US.item({
   cls:'uw-code', name:'確認コードの6けたと残り時間', en:'One-time code input', tags:['確認コード', 'ログイン', '残り時間', '貼り付け'],
-  desc:'信用金庫で、新しいスマホを登録する画面です。見た目は6つのますですが、中は1つの入力欄なので、<b>貼り付け・全部消す・スマホの自動入力がそのまま使えます。</b>残り時間は、10秒ごとに1本ずつ消える30本の印と、分と秒で出します。番号がちがう時は、ますが横に3回だけ小さくゆれて静まり、打ち直すと新しい番号に入れかわります。見本の正しい番号は <b>482913</b> です。',
+  desc:'信用金庫で、新しいスマホを登録する画面です。見た目は6つのますですが、中は1つの入力欄なので、<b>貼り付けも、全部消すのも、1回でできます。</b>スマホが届いた番号を見つけた時は、自動入力の候補も出せます。残り時間は、10秒ごとに1本ずつ消える30本の印と、分と秒で出します。番号がちがう時は、ますが横に3回だけ小さくゆれて静まり、打ち直すと新しい番号に入れかわります。見本の正しい番号は <b>482913</b> です。',
   html:`
     <section class="page">
       <p class="bank">つきはし信用金庫</p>
@@ -1209,7 +1217,7 @@ IT.code = US.item({
       --ink:#222426; --sub:#5a5f63; --line:#b9bec2; --desk:#e8ebec; --bad:#b3190f; --focus:#1c5fae;
       color:var(--ink); background:var(--desk);
     }
-    .uw-code :is(h3, p){ margin:0; }
+    .uw-code :is(h3, p){ margin:0; text-wrap:pretty; }
     .uw-code .bank{ padding:12px 24px; background:var(--main); color:#fff; font-size:15px; font-weight:700; letter-spacing:.04em; }
     .uw-code .sheet{ max-width:560px; min-height:456px; margin:0 auto; padding:32px 56px 28px; background:#fff; }
     .uw-code h3{ font-size:22px; line-height:1.45; }
@@ -1378,7 +1386,7 @@ IT.table = US.item({
       color:var(--ink); background:#fff; font-variant-numeric:tabular-nums;
     }
     .uw-tab .page{ padding:28px 32px 24px; }
-    .uw-tab :is(h3, p){ margin:0; }
+    .uw-tab :is(h3, p){ margin:0; text-wrap:pretty; }
     .uw-tab .head{ display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:12px 24px; }
     .uw-tab h3{ font-size:22px; line-height:1.4; }
     .uw-tab .head p{ font-size:14px; color:var(--sub); }
@@ -1394,7 +1402,7 @@ IT.table = US.item({
     .uw-tab .c4{ width:116px; }
     .uw-tab .c5{ width:128px; color:var(--sub); }
     .uw-tab .day{ font-size:16px; font-weight:700; color:var(--mark); }
-    .uw-tab tbody tr{ height:46px; background:#fff; }
+    .uw-tab tbody tr{ position:relative; height:46px; background:#fff; }
     /* 折れ線。縦線と点は、全部の行で同じ --d（選んだ日）を見る */
     .uw-tab .spark{ --pad:7px; position:relative; height:46px; cursor:crosshair; touch-action:pan-y; }
     .uw-tab .spark svg{ position:absolute; inset:var(--pad) 0; width:100%; height:calc(100% - 2 * var(--pad)); overflow:visible; fill:none; stroke:var(--ink); stroke-width:1.5; stroke-linejoin:round; stroke-linecap:round; }
@@ -1480,11 +1488,11 @@ IT.table = US.item({
       const w = SHOPS.find((s) => s.wait >= 0); late.hidden = !w && !got; again.hidden = !w;
       if (w && !busy && !late.dataset.failed) $('.late p').textContent = `${w.name}の${date(w.wait)}の分がまだ届かず、合計にも入っていません。`;
     }
-    function order(){                                  // 並べかえ。前の場所から0.35秒で動かして、どの行がどこへ行ったかを見せる
+    function order(){                                  // 並べかえ。前の場所から0.35秒で動かす。上がる行を手前にして、どこへ行ったかを見せる
       const key = { shop:(s) => -s.no, day:(s) => at(s, day) ?? -1, diff:(s) => diff(s, day) ?? -999, sum }[sort.value];
       const old = new Map(SHOPS.map((s) => [s, s.tr.getBoundingClientRect().top]));
       [...SHOPS].sort((a, b) => key(b) - key(a) || a.no - b.no).forEach((s) => body.append(s.tr));
-      if (!calm) SHOPS.forEach((s) => { const dy = old.get(s) - s.tr.getBoundingClientRect().top; if (dy) s.tr.animate([{ transform:`translateY(${dy}px)` }, { transform:'none' }], { duration:350, easing:'cubic-bezier(.2, .7, .2, 1)' }); });
+      if (!calm) SHOPS.forEach((s) => { const dy = old.get(s) - s.tr.getBoundingClientRect().top; const z = 7 + Math.round(dy / s.tr.offsetHeight); /* 大きく上がる行ほど、手前に */ if (dy) s.tr.animate([{ transform:`translateY(${dy}px)`, zIndex:z }, { transform:'none', zIndex:z }], { duration:350, easing:'cubic-bezier(.2, .7, .2, 1)' }); });
     }
     const choose = (i) => { i = Math.max(0, Math.min(13, i)); if (i === day) return; day = i; draw(); };
     pick.addEventListener('input', () => choose(+pick.value));
@@ -1540,7 +1548,7 @@ IT.alarm = US.item({
           <p class="was"><span></span></p>
           <div class="line">
             <div class="marks" aria-hidden="true"></div>
-            <div class="grip" role="slider" tabindex="0" aria-label="知らせる温度" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="15"></div>
+            <div class="grip" role="slider" tabindex="0" aria-label="知らせる線" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="15"></div>
           </div>
           <u style="top:0">30℃</u><u style="top:33.33%">20</u><u style="top:66.67%">10</u><u style="top:100%">0</u>
         </div>
@@ -1562,7 +1570,7 @@ IT.alarm = US.item({
       color:var(--ink); background:#fff; font-variant-numeric:tabular-nums;
     }
     .uw-alarm .page{ display:grid; grid-template-columns:minmax(0, 1fr) 248px; grid-template-areas:"head head" "chart side"; gap:20px 32px; padding:28px 32px; }
-    .uw-alarm :is(h3, p, ol){ margin:0; padding:0; }
+    .uw-alarm :is(h3, p, ol){ margin:0; padding:0; text-wrap:pretty; }
     .uw-alarm .head{ grid-area:head; display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:0 24px; }
     .uw-alarm h3{ font-size:20px; line-height:1.5; }
     .uw-alarm .head p{ font-size:14px; color:var(--sub); }
@@ -1609,6 +1617,11 @@ IT.alarm = US.item({
       .uw-alarm .grip{ width:56px; padding-left:14px; font-size:14px; } .uw-alarm .was{ font-size:12px; }
       .uw-alarm .cold .temp{ stroke-width:2.5; }
       .uw-alarm .days{ font-size:12px; }
+    }
+    @container (min-width:520px) and (max-width:720px){      /* 中くらいのはば：グラフの下を、左に回数、右に決める所の2列にする */
+      .uw-alarm .side{ display:grid; grid-template:"count num" auto "count save" auto "tell best" auto "tell say" auto / 1fr 1fr; gap:0 32px; }
+      .uw-alarm .count{ grid-area:count; } .uw-alarm .tell{ grid-area:tell; } .uw-alarm .num{ grid-area:num; margin-top:0; }
+      .uw-alarm .save{ grid-area:save; } .uw-alarm .best{ grid-area:best; } .uw-alarm .say{ grid-area:say; }
     }
     @media (prefers-reduced-motion:reduce){ .uw-alarm .glide :is(.line, .cold){ transition:none; } }`,
   js:(root) => {
@@ -1712,6 +1725,8 @@ TABS.push(US.tab({
 }));
 VD.annotate(TABS, {
   '新しいパスワードの強さの目もり':{ source:[['NIST SP 800-63B-4：パスワード（英語）', 'https://pages.nist.gov/800-63-4/sp800-63b.html']], checked:'2026年12月25日' },
+  '確認コードの6けたと残り時間':{ source:[['web.dev：確認コードの入力欄の作り方（英語）', 'https://web.dev/articles/sms-otp-form'], ['MDN：autocomplete の one-time-code（英語）', 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete']], checked:'2026年12月25日' },
+  '知らせる線を決めるグラフ':{ source:[['W3C：スライダーの作り方とキーの決まり（英語）', 'https://www.w3.org/WAI/ARIA/apg/patterns/slider/']], checked:'2026年12月25日' },
 });
 
 })();
