@@ -203,7 +203,7 @@ main:focus{ outline:none; }
 .item-body{ display:flex; flex-direction:column; gap:10px; flex:1; min-width:0; padding-top:14px; }
 .item-head{ display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; }
 .item-head.has-fav{ position:relative; padding-right:36px; }
-.item h4{ margin:0; font-size:18px; line-height:1.45; min-width:0; overflow-wrap:anywhere; }
+.item h4{ margin:0; font-size:18px; line-height:1.45; min-width:0; overflow-wrap:anywhere; word-break:auto-phrase; text-wrap:pretty; }
 .en{ font-size:13px; color:var(--muted); min-width:0; overflow-wrap:anywhere; }
 .desc{ margin:0; }
 .desc ul, .desc ol{ margin:4px 0; padding-left:1.3em; }
@@ -222,8 +222,8 @@ main:focus{ outline:none; }
 .item.solo{ grid-column:1 / -1; display:grid; grid-template-columns:var(--sw) minmax(0, 1fr); gap:0 28px; align-items:start; }
 .item.solo > .item-body{ padding-top:0; }
 /* 印を付ける項目：四角と名前をそろえる */
-.item-head:has(> .chk){ display:grid; grid-template-columns:24px minmax(0, 1fr); gap:0 12px; justify-items:start; }
-.item-head:has(> .chk) > :not(.chk){ grid-column:2; } .item-head > .chk{ grid-row:1; margin-top:1px; align-self:start; }
+.item-head:has(> .chk){ position:relative; padding-left:36px; }
+.item-head > .chk{ position:absolute; left:0; top:1px; }
 .item-head:has(> .chk) + .tags{ padding-left:36px; }
 /* 言葉の項目：左に見出し語、右に説明 */
 .item.row{ display:grid; grid-template-columns:236px minmax(0, 1fr); gap:0 32px; padding:22px 0 24px; border-top:1px solid var(--border); }
@@ -360,7 +360,7 @@ main:not(.searching) .sec.lvmiss{ display:none; }
 .fav-btn:hover{ background:var(--surface-2); color:var(--text); }
 .fav-btn[aria-pressed="true"]{ color:var(--warn); }
 .item-head > .fav-btn{ position:absolute; top:-3px; right:-6px; }
-td > .fav-btn{ width:26px; height:26px; font-size:16px; vertical-align:-5px; margin-left:2px; }
+td > .fav-btn{ width:26px; height:26px; font-size:16px; vertical-align:-1px; margin-left:2px; }
 
 /* 前の見た目（before.css）でだけ使う部品 */
 .rp-0, .part-badge .pm, .hero .where .pn, .hero-mark, .related .ic{ display:none; }

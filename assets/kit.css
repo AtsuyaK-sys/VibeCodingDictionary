@@ -79,7 +79,7 @@ textarea.kt-in{ resize:vertical; line-height:1.5; }
 .kt-seq .lanes{ position:relative; flex:1; min-height:0; overflow:auto; scroll-behavior:smooth; }
 .kt-seq .lanes .ln{ position:absolute; top:0; bottom:0; width:0; border-left:1.5px dashed color-mix(in srgb, var(--stage-ink) 22%, transparent); }
 .kt-seq .msg{ position:relative; height:30px; opacity:0; transform:translateY(6px); transition:opacity .3s, transform .3s; }
-.kt-seq .msg.show{ opacity:.55; transform:none; }
+.kt-seq .msg.show{ opacity:.8; transform:none; }
 .kt-seq .msg.cur{ opacity:1; }
 .kt-seq .msg .ar{ position:absolute; top:19px; height:2px; background:var(--stage-ink); }
 .kt-seq .msg .ar::after{ content:""; position:absolute; top:-4px; border:5px solid transparent; }
@@ -101,11 +101,11 @@ textarea.kt-in{ resize:vertical; line-height:1.5; }
 
 /* 縦に並ぶ手順（タイムライン） */
 .kt-steps{ display:flex; flex-direction:column; gap:6px; counter-reset:kt; }
-.kt-steps > div{ position:relative; padding:6px 8px 6px 34px; border-radius:4px; background:var(--surface); border:1px solid var(--border); font-size:12px; line-height:1.5; opacity:.45; transition:opacity .25s, border-color .25s; }
+.kt-steps > div{ position:relative; padding:6px 8px 6px 34px; border-radius:4px; background:var(--surface); border:1px solid var(--border); font-size:12px; line-height:1.5; color:var(--muted); transition:color .25s, border-color .25s; }
 .kt-steps > div::before{ counter-increment:kt; content:counter(kt); position:absolute; left:8px; top:7px; width:18px; height:18px; border-radius:50%; display:grid; place-items:center; background:color-mix(in srgb, var(--stage-ink) 15%, transparent); font:700 12px var(--mono); }
-.kt-steps > div.on{ opacity:1; border-color:var(--accent); }
+.kt-steps > div.on{ color:var(--text); border-color:var(--accent); }
 .kt-steps > div.on::before{ background:var(--accent); color:var(--accent-ink); }
-.kt-steps > div.done{ opacity:.85; }
+.kt-steps > div.done{ color:var(--text); }
 .kt-steps > div.done::before{ content:"✓"; background:var(--ok); color:#fff; }
 
 /* 説明用の吹き出し */
