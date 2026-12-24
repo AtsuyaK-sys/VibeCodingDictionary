@@ -1,7 +1,7 @@
 /* AI・機械学習のしくみ辞典 — B: ニューラルネット / 文章を作るAI / 画像・音声を作るAI / 限界と付き合い方 */
 (function(){
 const { $, $$, seg } = KIT;
-const { S, C, T, verdict, clamp, f2, pct, cv, sliders, pos, dot, line, rng, gauss, BLUE, ORANGE } = ABH;
+const { S, C, T, verdict, clamp, f2, pct, cv, sliders, pos, dot, line, rng, gauss } = ABH;
 
 /* ================= 5. ニューラルネット ================= */
 const ACT = [['階段', (z) => (z > 0 ? 1 : 0), '0 より大きければ 1、そうでなければ 0'], ['シグモイド', (z) => 1 / (1 + Math.exp(-z)), '1 ÷ (1 + e^(−z))。0〜1 のなめらかな値'], ['ReLU', (z) => Math.max(0, z), 'マイナスは 0、プラスはそのまま。今の主流']];
@@ -21,26 +21,26 @@ TABS.push({ id:'nn', label:'ニューラルネット', icon:'🕸',
         init:(el) => { let a = 1; const st = sliders($(el, '.sl'), [['x1', '入力 x₁', -1, 1, .05, .8], ['x2', '入力 x₂', -1, 1, .05, -.4], ['w1', '重み w₁', -3, 3, .1, 1.5], ['w2', '重み w₂', -3, 3, .1, -2], ['b', 'バイアス b', -2, 2, .1, .2]], () => draw());
           const wline = (w) => `stroke="${w >= 0 ? 'var(--accent)' : 'var(--bad)'}" stroke-width="${1 + Math.abs(w) * 2.2}"`;
           const draw = () => { const z = st.x1 * st.w1 + st.x2 * st.w2 + st.b, o = ACT[a][1](z);
-            $(el, '.ab-neuron').innerHTML = `<svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid meet"><g font-family="sans-serif" font-size="12" text-anchor="middle"><line x1="70" y1="45" x2="200" y2="85" ${wline(st.w1)}/><line x1="70" y1="125" x2="200" y2="85" ${wline(st.w2)}/><line x1="236" y1="85" x2="330" y2="85" stroke="var(--border-strong)" stroke-width="3"/>
-              <circle cx="50" cy="45" r="24" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><text x="50" y="42" fill="var(--muted)" font-size="10">x₁</text><text x="50" y="56" font-weight="700" fill="var(--stage-ink)">${f2(st.x1)}</text>
-              <circle cx="50" cy="125" r="24" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><text x="50" y="122" fill="var(--muted)" font-size="10">x₂</text><text x="50" y="136" font-weight="700" fill="var(--stage-ink)">${f2(st.x2)}</text>
-              <text x="132" y="52" fill="var(--muted)">× ${f2(st.w1, 1)}</text><text x="132" y="128" fill="var(--muted)">× ${f2(st.w2, 1)}</text>
-              <circle cx="200" cy="85" r="36" fill="color-mix(in srgb, var(--accent) 14%, var(--surface))" stroke="var(--accent)" stroke-width="2.5"/><text x="200" y="76" fill="var(--muted)" font-size="10">足して + b</text><text x="200" y="94" font-weight="700" font-size="15" fill="var(--stage-ink)">${f2(z)}</text><text x="200" y="108" fill="var(--muted)" font-size="9">→ ${ACT[a][0]}</text>
-              <circle cx="350" cy="85" r="${10 + clamp(Math.abs(o), 0, 2) * 9}" fill="var(--accent)" opacity="${.25 + clamp(o, 0, 1) * .75}"/><text x="350" y="89" font-weight="800" font-size="13" fill="var(--stage-ink)">${f2(o)}</text><text x="350" y="150" fill="var(--muted)" font-size="10">出力</text></g></svg>`;
+            $(el, '.ab-neuron').innerHTML = `<svg viewBox="0 0 340 196"><g font-size="13" text-anchor="middle" fill="var(--stage-ink)"><line x1="58" y1="46" x2="170" y2="92" ${wline(st.w1)}/><line x1="58" y1="146" x2="170" y2="92" ${wline(st.w2)}/><line x1="214" y1="92" x2="286" y2="92" stroke="var(--border-strong)" stroke-width="3"/>
+              <circle cx="38" cy="46" r="30" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><text x="38" y="41">x₁</text><text x="38" y="59" font-weight="700" font-size="15">${f2(st.x1)}</text>
+              <circle cx="38" cy="146" r="30" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2"/><text x="38" y="141">x₂</text><text x="38" y="159" font-weight="700" font-size="15">${f2(st.x2)}</text>
+              <text x="112" y="44" font-weight="700">× ${f2(st.w1, 1)}</text><text x="98" y="156" font-weight="700">× ${f2(st.w2, 1)}</text>
+              <circle cx="172" cy="92" r="44" fill="var(--surface)" stroke="var(--accent)" stroke-width="3"/><text x="172" y="82">足して + b</text><text x="172" y="106" font-weight="700" font-size="19">${f2(z)}</text><text x="180" y="158">→ ${ACT[a][0]}</text>
+              <text x="302" y="46">出力</text><circle cx="302" cy="92" r="${8 + clamp(Math.abs(o), 0, 2) * 10}" fill="var(--accent)" opacity="${.3 + clamp(o, 0, 1) * .7}"/><text x="302" y="144" font-weight="700" font-size="19">${f2(o)}</text></g></svg>`;
             $(el, '.out').innerHTML = `① 足し合わせ：${f2(st.x1)} × ${f2(st.w1, 1)} + ${f2(st.x2)} × ${f2(st.w2, 1)} + ${f2(st.b, 1)} = <b>${f2(z)}</b>\n② 活性化関数（${ACT[a][0]}：${ACT[a][2]}）→ 出力 <b>${f2(o)}</b>`; };
           $(el, '.sw').replaceWith(seg(ACT.map(x => x[0]), i => { a = i; draw(); }, 1).el); },
         desc:'ニューロンの計算は2段階だけです。①入力に<b>重み</b>を掛けて足し、<b>バイアス</b>を加える。②その結果を<b>活性化関数</b>に通す。線の太さが重みの大きさ、赤い線はマイナスの重みです。学習とは、この<b>重みとバイアスを少しずつ直すこと</b>。活性化関数がないと、何層重ねても直線しか表せません。',
         prompt:'ニューラルネットのニューロン1個が何を計算しているかを、「入力」「重み」「バイアス」「活性化関数」の言葉を使って、具体的な数字の例で説明して。JavaScript で10行以内のコードにもして。',
         code:'// ニューロン1個（ReLU）\nfunction neuron(inputs, weights, bias) {\n  let z = bias;\n  for (let i = 0; i < inputs.length; i++) z += inputs[i] * weights[i];\n  return Math.max(0, z);          // 活性化関数\n}\nneuron([0.8, -0.4], [1.5, -2.0], 0.2);   // → 2.2' },
       { name:'層を重ねると曲がった境界が引ける', en:'A tiny neural network you can train', h:480, tags:['体験','最重要'], wide:true,
-        demo:'<div class="kt"><span class="sw"></span><div class="ab-two"><div><div class="ab-cv"></div></div><div><div class="sl"></div><div class="kt-row"><button type="button" class="kt-btn pri go">▶ 学習する</button><button type="button" class="kt-btn sm rs">重みを作り直す</button></div><div class="ab-kpi k" style="grid-template-columns:repeat(3, 1fr)"></div><div class="kt-verdict res"></div></div></div></div>',
+        demo:'<div class="kt"><span class="sw"></span><div class="ab-two"><div><div class="ab-cv sq"></div></div><div><div class="sl"></div><div class="kt-row"><button type="button" class="kt-btn pri go">▶ 学習する</button><button type="button" class="kt-btn sm rs">重みを作り直す</button></div><div class="ab-kpi k"></div><div class="kt-verdict res"></div></div></div></div>',
         init:(el) => { let di = 0, D, net, on = false, ep = 0, loss = 0, sd = 1, good = false; const c = cv(el), g = c.ctx;
           const st = sliders($(el, '.sl'), [['h', '隠れ層のニューロンの数', 1, 8, 1, 4]], () => reset());
           const reset = () => { net = makeNet(st.h, rng(sd++ * 7 + st.h)); ep = 0; on = false; loss = 0; draw(); };
           const setData = (i) => { di = i; D = DATA[i](rng(40 + i)); reset(); };
           const draw = () => { g.clearRect(0, 0, c.w, c.h); const G = 9, S0 = Math.min(c.w, c.h), ox = (c.w - S0) / 2, oy = (c.h - S0) / 2;
-            for (let x = 0; x < S0; x += G) for (let y = 0; y < S0; y += G){ const o = forward(net, (x + G / 2) / S0 * 2 - 1, (y + G / 2) / S0 * 2 - 1).o; g.globalAlpha = .08 + Math.abs(o - .5) * .6; g.fillStyle = o > .5 ? ORANGE : BLUE; g.fillRect(ox + x, oy + y, G, G); } g.globalAlpha = 1;
-            let ok = 0; D.forEach(p => { const o = forward(net, p[0], p[1]).o; if ((o > .5) === !!p[2]) ok++; dot(g, ox + (p[0] + 1) / 2 * S0, oy + (p[1] + 1) / 2 * S0, 4, p[2] ? ORANGE : BLUE); g.strokeStyle = '#fff'; g.lineWidth = 1.2; g.stroke(); });
+            for (let x = 0; x < S0; x += G) for (let y = 0; y < S0; y += G){ const o = forward(net, (x + G / 2) / S0 * 2 - 1, (y + G / 2) / S0 * 2 - 1).o; g.globalAlpha = .08 + Math.abs(o - .5) * .6; g.fillStyle = o > .5 ? c.cols[1] : c.cols[0]; g.fillRect(ox + x, oy + y, G, G); } g.globalAlpha = 1;
+            let ok = 0; D.forEach(p => { const o = forward(net, p[0], p[1]).o; if ((o > .5) === !!p[2]) ok++; dot(g, ox + (p[0] + 1) / 2 * S0, oy + (p[1] + 1) / 2 * S0, 4.5, p[2] ? c.cols[1] : c.cols[0]); g.strokeStyle = c.surf; g.lineWidth = 1.2; g.stroke(); });
             $(el, '.k').innerHTML = `<div>学習の回数<b>${ep}</b></div><div>誤差<b>${ep ? f2(loss) : '—'}</b></div><div>正解率<b>${pct(ok / D.length)}</b></div>`;
             const acc = ok / D.length, few = di < 2 && st.h < (di === 1 ? 3 : 2); good = acc > .95;
             verdict($(el, '.res'), good ? 'ok' : (ep > 400 ? 'warn' : ''), good ? `✓ ニューロン ${st.h} 個で、点をほぼ分けられました。背景の色の境目が、AIが引いた境界です。` : ep > 400 ? (few ? `ニューロンが ${st.h} 個では、この形は<b>分けきれません</b>（引ける線の数が足りない）。数を増やして、もう一度学習してみましょう。` : 'なかなか進まないときは「重みを作り直す」を押して、別のスタート地点から試してみましょう。最初の重みしだいで、うまくいかないこともあります。') : ep ? '学習中… 重みが少しずつ直されて、境界の形が変わっていきます。' : '「学習する」を押すと、でたらめな重みから始めて、点の色を当てられるように直していきます。'); };
@@ -88,10 +88,10 @@ TABS.push({ id:'llm', label:'文章を作るAI', icon:'💬',
   sections:[
     C('触って理解する', [
       { name:'次の言葉を1つずつ選ぶ', en:'Next-token prediction', h:540, tags:['基本','体験','最重要'],
-        demo:'<div class="kt"><span class="sw"></span><div class="ab-toks tx"></div><div class="ab-bars br" style="flex:1;align-content:start;overflow:auto"></div><div class="sl"></div><div class="kt-row"><button type="button" class="kt-btn pri nx">次の言葉を選ぶ</button><button type="button" class="kt-btn au">▶ 文の終わりまで</button><button type="button" class="kt-btn sm rs">最初から</button></div></div>',
+        demo:'<div class="kt"><span class="sw"></span><div class="ab-toks tx"></div><div class="ab-bars br"></div><div class="sl"></div><div class="kt-row"><button type="button" class="kt-btn pri nx">次の言葉を選ぶ</button><button type="button" class="kt-btn au">▶ 文の終わりまで</button><button type="button" class="kt-btn sm rs">最初から</button></div></div>',
         init:(el) => { let seq, auto = false, acc = 0, si = 0; const st = sliders($(el, '.sl'), [['t', '温度（選び方のばらつき）', .1, 2, .1, 1]], () => show());
           const show = (isNew) => { const d = nextDist(seq[seq.length - 1], st.t); $(el, '.tx').innerHTML = seq.map((w, i) => `<span class="${isNew && i === seq.length - 1 ? 'new' : ''}">${w}</span>`).join('');
-            $(el, '.br').innerHTML = d.length ? `<span style="grid-column:1/-1;color:var(--muted);font-size:11px">「${seq[seq.length - 1]}」の次に来る言葉の確率（15個の例文から数えたもの）</span>` + bars(d) : '<span style="grid-column:1/-1;color:var(--muted)">文が終わりました。「最初から」でもう一度。</span>'; return d; };
+            $(el, '.br').innerHTML = d.length ? `<span class="all">「${seq[seq.length - 1]}」の次に来る言葉の確率（15個の例文から数えたもの）</span>` + bars(d) : '<span class="all">文が終わりました。「最初から」でもう一度。</span>'; return d; };
           const step = () => { const d = nextDist(seq[seq.length - 1], st.t); if (!d.length || seq.length > 22){ auto = false; show(); return; } seq.push(sample(d)); show(true); if (seq[seq.length - 1] === '。') auto = false; };
           const reset = () => { seq = [STARTS[si]]; auto = false; show(); };
           $(el, '.nx').onclick = () => { auto = false; step(); }; $(el, '.au').onclick = () => { if (!(BI[seq[seq.length - 1]])) reset(); auto = true; acc = 1; }; $(el, '.rs').onclick = reset;
@@ -100,20 +100,20 @@ TABS.push({ id:'llm', label:'文章を作るAI', icon:'💬',
         desc:'これは15個の例文から「ある言葉の次に来た言葉」を数えただけの、世界一小さな言語モデルです。棒は次の言葉の<b>確率</b>。ボタンを押すたびに、確率に従って1つ選んで文に足します。<b>意味を理解して書いているのではなく、続きそうな言葉をつないでいる</b>ので、「猫は散歩が好きです」のような、例文にない（でもありそうな）文も出てきます。本物のLLMは、直前の1語ではなく<b>何万語も前まで</b>見て、はるかに賢く確率を出しています。',
         prompt:'LLM が文章を作るしくみを、「次のトークンの確率を出して1つ選ぶ、をくり返す」という流れで、プログラミングを知らない人向けに説明して。なぜ同じ質問でも毎回少し違う答えになるのかも含めて。' },
       { name:'温度と top-p（選び方の調整）', en:'Temperature & top-p sampling', h:540, tags:['体験'],
-        demo:'<div class="kt"><div class="ab-note">「週末は ＿＿ に行きたい」の ＿＿ に入る言葉</div><div class="ab-bars br" style="flex:1;align-content:start"></div><div class="sl"></div><div class="kt-row"><button type="button" class="kt-btn pri go">この設定で20回選ぶ</button></div><div class="ab-toks tx"></div></div>',
+        demo:'<div class="kt"><div class="ab-note">「週末は ＿＿ に行きたい」の ＿＿ に入る言葉</div><div class="ab-bars br"></div><div class="sl"></div><div class="kt-row"><button type="button" class="kt-btn pri go">この設定で20回選ぶ</button></div><div class="ab-toks tx"></div></div>',
         init:(el) => { const st = sliders($(el, '.sl'), [['t', '温度', .1, 2, .1, 1], ['p', 'top-p（上位の合計）', .1, 1, .05, 1, (v) => pct(v)]], () => show());
           const dist = () => { const q = TOPP.map(([k, p]) => [k, Math.pow(p, 1 / st.t)]), s = q.reduce((a, b) => a + b[1], 0); let cum = 0; const out = q.map(([k, v]) => [k, v / s]).map(([k, v]) => { const keep = cum < st.p - 1e-9; cum += v; return [k, v, keep]; }); const ks = out.filter(o => o[2]).reduce((a, b) => a + b[1], 0); return out.map(([k, v, keep]) => [k, v, keep, keep ? v / ks : 0]); };
-          const show = () => { const d = dist(); $(el, '.br').innerHTML = d.map(([k, v, keep]) => `<span style="${keep ? '' : 'opacity:.45'}">${k}</span><span class="bar"><i class="${keep ? '' : 'cut'}" style="width:${Math.max(1.5, v * 100)}%"></i></span><span>${keep ? pct(v) : '除外'}</span>`).join(''); $(el, '.tx').innerHTML = `<span style="background:none;border:0;color:var(--muted);font-size:11.5px">${st.t <= .3 ? '温度が低い：いつも一番ありそうな言葉を選ぶ（安定・単調）' : st.t >= 1.6 ? '温度が高い：めずらしい言葉も選ばれやすい（多様・不安定）' : 'ボタンを押すと、今の設定で20回選んだ結果が並びます'}</span>`; };
+          const show = () => { const d = dist(); $(el, '.br').innerHTML = d.map(([k, v, keep]) => `<span>${k}</span><span class="bar${keep ? '' : ' off'}"><i class="${keep ? '' : 'cut'}" style="width:${Math.max(1.5, v * 100)}%"></i></span><span>${keep ? pct(v) : '除外'}</span>`).join(''); $(el, '.tx').innerHTML = `<span class="say">${st.t <= .3 ? '温度が低い：いつも一番ありそうな言葉を選ぶ（安定・単調）' : st.t >= 1.6 ? '温度が高い：めずらしい言葉も選ばれやすい（多様・不安定）' : 'ボタンを押すと、今の設定で20回選んだ結果が並びます'}</span>`; };
           $(el, '.go').onclick = () => { const d = dist().filter(o => o[2]).map(o => [o[0], o[3]]), odd = new Set(['宇宙', '冷蔵庫', '過去']); $(el, '.tx').innerHTML = Array.from({ length:20 }, () => sample(d)).map(w => `<span class="${odd.has(w) ? 'new' : ''}">${w}</span>`).join(''); };
           show(); },
         desc:'<b>温度</b>は確率の差を強めたり弱めたりするつまみです。低いと「公園」ばかり、高いと「冷蔵庫」のような変わった言葉も出てきます。<b>top-p</b> は「確率の高い順に合計が p になるまで」だけを候補に残し、変な言葉を足切りします。正確さが欲しい作業（データの抜き出し・分類）は低め、アイデア出しや創作は高めが目安です。ただし最近のモデルの中には、温度や top-p を<b>自分で変えられない</b>ものもあります（たとえば最新の Claude。考える深さなど別の設定で調整します）。',
         prompt:'LLM の API を使うとき、temperature と top_p をどう設定すればいいか教えて。「請求書から項目を抜き出す」「キャッチコピーを10案出す」「コードを書く」の3つの場面で、おすすめの値と理由を表にして。使うモデルでこの2つを変えられるかどうかも、公式の資料で確かめて。' },
       { name:'言葉を数の並びにする（埋め込み）', en:'Embeddings', h:500, tags:['体験'],
         demo:'<div class="kt"><div class="ab-cv"><span class="tip">言葉をクリック</span></div><div class="ab-f out"></div></div>',
-        init:(el) => { const c = cv(el), g = c.ctx, CL = ['#2563eb', '#ea580c', '#16a34a', '#9333ea']; let sel = 0;
+        init:(el) => { const c = cv(el), g = c.ctx; let sel = 0;
           const draw = () => { g.clearRect(0, 0, c.w, c.h); const me = EMB[sel], near = EMB.map((e, i) => [Math.hypot(e[1] - me[1], e[2] - me[2]), i]).filter(x => x[1] !== sel).sort((a, b) => a[0] - b[0]);
             near.slice(0, 3).forEach(([, i]) => { g.strokeStyle = c.mut; g.lineWidth = 1.5; g.setLineDash([3, 3]); line(g, [[me[1] * c.w, me[2] * c.h], [EMB[i][1] * c.w, EMB[i][2] * c.h]]); g.setLineDash([]); });
-            EMB.forEach((e, i) => { const x = e[1] * c.w, y = e[2] * c.h; dot(g, x, y, i === sel ? 8 : 5, CL[e[3]]); g.fillStyle = c.ink; g.font = `${i === sel ? '800 13px' : '12px'} sans-serif`; g.fillText(e[0], x + 9, y + 4); });
+            EMB.forEach((e, i) => { const x = e[1] * c.w, y = e[2] * c.h; dot(g, x, y, i === sel ? 8 : 5, c.cols[e[3]]); g.fillStyle = c.ink; g.font = `${i === sel ? '700 15px' : '13px'} ${c.ff}`; g.fillText(e[0], x + 11, y + 5); });
             $(el, '.out').innerHTML = `「<b>${me[0]}</b>」に近い言葉：${near.slice(0, 3).map(([d, i]) => `${EMB[i][0]}（距離 ${f2(d)}）`).join('、')}\n一番遠い言葉：${EMB[near[near.length - 1][1]][0]}　※ 見本用に作った2次元の地図です`; };
           c.box.addEventListener('pointerdown', (e) => { const [x, y] = pos(c.box, e); let b = 0, bd = 1e9; EMB.forEach((m, i) => { const d = Math.hypot(m[1] * c.w - x, m[2] * c.h - y); if (d < bd){ bd = d; b = i; } }); sel = b; draw(); });
           c.redraw = draw; draw(); },
@@ -210,7 +210,7 @@ TABS.push({ id:'risk', label:'限界と付き合い方', icon:'🧭',
   sections:[
     C('触って理解する', [
       { name:'AIの○×クイズ', en:'True or false: how AI really works', h:420, tags:['体験','基本'],
-        demo:'<div class="kt"><div class="ab-quiz"><div class="q"></div><div class="ans"><button type="button" class="kt-btn" data-a="1">○ 正しい</button><button type="button" class="kt-btn" data-a="0">× まちがい</button></div><div class="kt-verdict res" style="flex:1"></div><div class="kt-row"><button type="button" class="kt-btn pri nx">次の問題 →</button><span class="sc" style="font-size:12px;color:var(--muted)"></span></div></div></div>',
+        demo:'<div class="kt"><div class="ab-quiz"><div class="q"></div><div class="ans"><button type="button" class="kt-btn" data-a="1">○ 正しい</button><button type="button" class="kt-btn" data-a="0">× まちがい</button></div><div class="kt-verdict res"></div><div class="kt-row"><button type="button" class="kt-btn pri nx">次の問題 →</button><span class="sc"></span></div></div></div>',
         init:(el) => { let i = 0, ok = 0, done = false;
           const show = () => { done = false; $(el, '.q').innerHTML = `<small>第 ${i + 1} 問 / ${QUIZ.length}</small>${QUIZ[i][0]}`; verdict($(el, '.res'), '', '○ か × を選んでください。'); $(el, '.sc').textContent = `正解 ${ok} 問`; $(el, '.nx').textContent = i === QUIZ.length - 1 ? '最初からもう一度' : '次の問題 →'; };
           $$(el, '.ans button').forEach(b => b.onclick = () => { if (done) return; done = true; const right = +b.dataset.a === QUIZ[i][1]; if (right) ok++; verdict($(el, '.res'), right ? 'ok' : 'bad', `${right ? '✓ 正解！' : '× ざんねん。'}答えは「<b>${QUIZ[i][1] ? '○ 正しい' : '× まちがい'}</b>」。<br>${QUIZ[i][2]}`); $(el, '.sc').textContent = `正解 ${ok} 問` + (i === QUIZ.length - 1 ? ` ／ ${QUIZ.length} 問中` : ''); });
