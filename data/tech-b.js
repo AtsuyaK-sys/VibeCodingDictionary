@@ -32,7 +32,7 @@ function chart(el){ const hist = [];
     body.innerHTML = n.r ? `<div class="tc-res"><b>${n.nm}</b><dl><dt>構成</dt><dd>${n.stack}</dd><dt>公開先</dt><dd>${n.host}</dd><dt>費用の目安</dt><dd>${n.cost}</dd></dl><p>${n.next}</p><button type="button" class="tc-cp">この構成で AI に頼む指示をコピー</button></div>`
       : `<div class="tc-q">${n.q}</div><div class="tc-opts">${n.opts.map((o, i) => `<button type="button" data-i="${i}">${o[0]}</button>`).join('')}</div>`;
     if (n.r) $(body, '.tc-cp').onclick = () => VD.copyText(`【作りたいもの】を作りたい。構成は「${n.stack.replace(/<[^>]+>/g, '')}」、公開先は「${n.host.replace(/<[^>]+>/g, '')}」にして。まずフォルダ構成と手順を計画として出して、私の確認を待って。`);
-    else $$(body, '.tc-opts button').forEach(b => b.onclick = () => { const o = n.opts[+b.dataset.i]; go(o[1], o[0].slice(0, 14)); });
+    else $$(body, '.tc-opts button').forEach(b => b.onclick = () => { const o = n.opts[+b.dataset.i]; go(o[1], o[0]); });
     $(el, '.bk').disabled = !hist.length; };
   $(el, '.bk').onclick = () => { hist.pop(); go(hist.length ? hist[hist.length - 1][0] : 'root'); };
   $(el, '.rs').onclick = () => { hist.length = 0; go('root'); };
@@ -41,7 +41,7 @@ function chart(el){ const hist = [];
 const combo = TABS.find(t => t.id === 'combo');
 if (combo){
   combo.sections.unshift({ title:'質問に答えて選ぶ', items:[
-    { name:'作りたいもの → おすすめ構成', en:'Stack chooser', h:420, wide:true, tags:['体験','最重要'], demo:'<div class="tc"><div class="tc-path"></div><div class="tc-body"></div><div class="tc-nav"><button type="button" class="bk">◀ 1つ戻る</button><button type="button" class="rs">最初から</button></div></div>', init:(el) => chart(el),
+    { name:'作りたいもの → おすすめ構成', en:'Stack chooser', h:346, wide:true, tags:['体験','最重要'], demo:'<div class="tc"><div class="tc-path"></div><div class="tc-body"></div><div class="tc-nav"><button type="button" class="bk">◀ 1つ戻る</button><button type="button" class="rs">最初から</button></div></div>', init:(el) => chart(el),
       desc:'2〜3問で、定番の組み合わせにたどり着きます。<b>答え方を変えれば別の道</b>も見られます。ここで出る構成は「AIの知識が豊富で、つまずいたときに情報が見つかりやすい」ものを優先しています。',
       prompt:'私が作りたいのは【作りたいもの】です。条件は【予算・自分の経験・公開したい時期・使う人数】。おすすめの技術の組み合わせを2案出して、それぞれの良い所・注意点・費用の目安を表で比べて。' },
   ] });

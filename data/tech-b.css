@@ -1,20 +1,29 @@
-/* 技術スタック辞典 — 追加分（tc- 接頭辞）：構成を選ぶチャート */
-.tc{ position:absolute; inset:0; display:flex; flex-direction:column; gap:8px; padding:10px 12px; color:var(--stage-ink); }
-.tc-path{ display:flex; flex-wrap:wrap; gap:4px; font-size:10.5px; color:var(--muted); }
-.tc-path span{ padding:1px 7px; border-radius:999px; background:color-mix(in srgb, var(--stage-ink) 7%, transparent); }
-.tc-body{ flex:1; min-height:0; overflow:auto; display:flex; flex-direction:column; gap:8px; }
-.tc-q{ font:800 14px/1.5 var(--font); }
-.tc-opts{ display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:6px; }
-.tc-opts button{ text-align:left; border:1.5px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:10px; padding:8px 11px; font:700 12.5px/1.45 var(--font); cursor:pointer; }
-.tc-opts button:hover{ border-color:var(--accent); background:color-mix(in srgb, var(--accent) 6%, var(--surface)); }
-.tc-res{ border:2px solid var(--accent); border-radius:12px; padding:10px 13px; background:color-mix(in srgb, var(--accent) 5%, var(--surface)); font-size:12.5px; line-height:1.6; color:var(--text); }
-.tc-res > b{ font:900 16px var(--font); color:var(--accent); display:block; margin-bottom:4px; }
-.tc-res dl{ margin:0 0 6px; display:grid; grid-template-columns:auto 1fr; gap:3px 10px; }
-.tc-res dt{ color:var(--muted); font-weight:700; white-space:nowrap; }
+/* 質問に答えて選ぶチャート（tc- 接頭辞）。技術スタック辞典と AIツール辞典の2冊で使う */
+.tc{ position:absolute; inset:0; display:flex; flex-direction:column; gap:12px; padding:16px 18px 12px; color:var(--stage-ink); }
+.tc-path{ display:flex; flex-wrap:wrap; font-size:13px; line-height:1.5; color:var(--muted); }
+.tc-path span + span::before{ content:"›"; margin:0 .6em; }
+.tc-body{ flex:1; min-height:0; overflow:auto; display:flex; flex-direction:column; gap:12px; }
+.tc-q{ font:900 20px/1.4 var(--font); font-feature-settings:"palt"; }
+.tc-opts{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap:6px; }
+.tc-opts button{ min-height:60px; text-align:left; border:0; background:var(--surface); color:var(--text); border-radius:4px; padding:10px 14px; font:700 14px/1.5 var(--font); word-break:auto-phrase; cursor:pointer; }
+.tc-opts button:hover{ box-shadow:inset 0 0 0 2px var(--accent); }
+.tc-res{ border-radius:4px; padding:16px 20px 18px; background:var(--surface); font-size:14px; line-height:1.7; color:var(--text); }
+.tc-res > b{ display:block; word-break:auto-phrase; margin-bottom:8px; font:900 20px/1.4 var(--font); font-feature-settings:"palt"; }
+.tc-res dl{ margin:0 0 10px; display:grid; grid-template-columns:auto minmax(0, 1fr); gap:4px 18px; }
+.tc-res dt{ color:var(--muted); white-space:nowrap; }
 .tc-res dd{ margin:0; }
-.tc-res p{ margin:0 0 8px; }
-.tc-cp, .tc-nav button{ border:1px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:8px; padding:4px 10px; font:700 11.5px var(--font); cursor:pointer; }
-.tc-cp{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+.tc-res dd:first-of-type{ font-weight:700; }
+.tc-res p{ margin:0; }
+.tc-cp, .tc-nav button{ min-height:36px; border:1px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:4px; padding:4px 14px; font:700 13px var(--font); cursor:pointer; }
+.tc-cp{ margin-top:14px; background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
 .tc-nav{ display:flex; gap:6px; }
 .tc-nav button[disabled]{ opacity:.45; cursor:default; }
-@media (max-width:420px){ .tc-res dl{ grid-template-columns:1fr; } }
+@media (max-width:900px){ .stage:has(.tc){ height:380px; } }
+@media (max-width:560px){
+  .stage:has(.tc){ height:540px; }
+  .tc{ padding:14px 14px 12px; }
+  .tc-opts button{ min-height:52px; }
+  .tc-res{ padding:14px 16px 16px; }
+  .tc-res dl{ grid-template-columns:1fr; gap:0; }
+  .tc-res dd{ margin-bottom:6px; }
+}
