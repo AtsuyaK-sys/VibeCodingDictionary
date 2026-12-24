@@ -36,7 +36,7 @@ function showResult(box, db, sql, opts = {}){
 }
 // SQLプレイグラウンド：書き換えて実行できる。デモごとに新しいDBを使うので何をしても大丈夫
 function sqlBox(el, sql, opts = {}){
-  el.innerHTML = `<div class="kt"><textarea class="kt-in db-sql" rows="${opts.rows || Math.min(8, sql.split('\n').length + 1)}" spellcheck="false" aria-label="SQL">${esc(sql)}</textarea><div class="kt-row"><button type="button" class="kt-btn pri run">▶ 実行</button><button type="button" class="kt-btn sm rs">元に戻す</button><button type="button" class="kt-btn sm tb">テーブル一覧</button><span class="kt-lbl" style="margin-left:auto">Ctrl+Enterでも実行</span></div><div class="db-res kt-grow"><div class="db-loading">SQLエンジンを読み込み中…</div></div></div>`;
+  el.innerHTML = `<div class="kt"><textarea class="kt-in db-sql" rows="${opts.rows || Math.min(9, sql.split('\n').length)}" spellcheck="false" aria-label="SQL">${esc(sql)}</textarea><div class="kt-row"><button type="button" class="kt-btn pri run">▶ 実行</button><button type="button" class="kt-btn sm rs">元に戻す</button><button type="button" class="kt-btn sm tb">テーブル一覧</button><span class="kt-lbl db-key">Ctrl+Enterでも実行</span></div><div class="db-res kt-grow"><div class="db-loading">SQLエンジンを読み込み中…</div></div></div>`;
   const ta = $(el, 'textarea'), res = $(el, '.db-res'); let db = null;
   const reset = async () => { try{ db && db.close(); db = await newDB(opts.pre || '', opts.base); return true; }catch(e){ res.innerHTML = '<div class="err">SQLエンジン（sql.js）を読み込めませんでした。インターネットに接続してから再読み込みしてください。</div>'; return false; } };
   const run = () => { if (db) showResult(res, db, ta.value, opts); };
@@ -52,15 +52,19 @@ const Q = (name, en, sql, desc, prompt, opts = {}) => ({ name, en, desc, prompt,
 
 /* ---- ER図 ---- */
 function erd(el, spec){
-  el.innerHTML = `<div class="kt"><div class="db-er"><svg></svg>${spec.ents.map(e => `<div class="db-ent" data-id="${e.id}" style="left:${e.x}%;top:${e.y}%"><b>${e.id}${e.ja ? ` <small style="font-weight:500;color:var(--muted)">${e.ja}</small>` : ''}</b>${e.f.map(f => { const pk = / PK$/.test(f), fk = / FK$/.test(f); return `<div class="${pk ? 'pk' : fk ? 'fk' : ''}">${esc(f.replace(/ (PK|FK)$/, ''))}${pk ? ' 🔑' : fk ? ' →' : ''}</div>`; }).join('')}</div>`).join('')}</div><div class="kt-note nt">${spec.note || '表をクリックすると、つながりが強調されます。🔑主キー　→外部キー'}</div></div>`;
+  el.innerHTML = `<div class="kt"><div class="db-er"><svg></svg>${spec.ents.map(e => `<div class="db-ent" data-id="${e.id}" style="left:${e.x}%;top:${e.y}%"><b>${e.id}${e.ja ? ` <small style="font-weight:500">${e.ja}</small>` : ''}</b>${e.f.map(f => { const pk = / PK$/.test(f), fk = / FK$/.test(f); return `<div class="${pk ? 'pk' : fk ? 'fk' : ''}">${esc(f.replace(/ (PK|FK)$/, ''))}${pk ? ' 🔑' : fk ? ' →' : ''}</div>`; }).join('')}</div>`).join('')}</div><div class="kt-note nt">${spec.note || '表をクリックすると、つながりが強調されます。🔑主キー　→外部キー'}</div></div>`;
   const box = $(el, '.db-er'), svg = $(el, 'svg');
   const edge = (r, tx, ty) => { const cx = r.x + r.w / 2, cy = r.y + r.h / 2, dx = tx - cx, dy = ty - cy; const k = Math.min(Math.abs(r.w / 2 / (dx || 1e-6)), Math.abs(r.h / 2 / (dy || 1e-6))); return [cx + dx * k, cy + dy * k]; };
   const rect = (id) => { const b = box.getBoundingClientRect(), r = $(box, `[data-id="${id}"]`).getBoundingClientRect(); return { x:r.left - b.left, y:r.top - b.top, w:r.width, h:r.height }; };
-  let s = ''; spec.rels.forEach(([a, b, k], i) => { const A = rect(a), B = rect(b); const pa = edge(A, B.x + B.w / 2, B.y + B.h / 2), pb = edge(B, A.x + A.w / 2, A.y + A.h / 2);
-    const la = k === 'N:M' ? 'N' : '1', lb = k === '1:1' ? '1' : k === 'N:M' ? 'M' : 'N', off = (p, q) => [p[0] + (q[0] - p[0]) * .12, p[1] + (q[1] - p[1]) * .12 - 4];
+  // 表の幅は、となりの列との間から決める。枠の高さは、上下の表が重ならず、下も切れない大きさにする
+  const xs = [...new Set(spec.ents.map(e => e.x))].sort((a, b) => a - b); box.style.setProperty('--w', Math.min(34, ...xs.map((x, i) => (i < xs.length - 1 ? xs[i + 1] - 5 : 98) - x)) + '%');
+  const fit = () => { let H = 0; const es = $$(box, '.db-ent').map((e, i) => ({ x:spec.ents[i].x, y:spec.ents[i].y / 100, h:e.offsetHeight }));
+    es.forEach(a => { H = Math.max(H, (a.h + 4) / (1 - a.y)); es.forEach(b => { if (b.x === a.x && b.y > a.y) H = Math.max(H, (a.h + 40) / (b.y - a.y)); }); }); box.style.height = Math.ceil(H) + 'px'; };
+  const draw = () => { fit(); let s = ''; spec.rels.forEach(([a, b, k], i) => { const A = rect(a), B = rect(b); const pa = edge(A, B.x + B.w / 2, B.y + B.h / 2), pb = edge(B, A.x + A.w / 2, A.y + A.h / 2);
+    const la = k === 'N:M' ? 'N' : '1', lb = k === '1:1' ? '1' : k === 'N:M' ? 'M' : 'N', off = (p, q) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, t = Math.min(12, d * .3) / d; return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; };
     const ta = off(pa, pb), tb2 = off(pb, pa);
-    s += `<line data-a="${a}" data-b="${b}" x1="${pa[0]}" y1="${pa[1]}" x2="${pb[0]}" y2="${pb[1]}"></line><text x="${ta[0]}" y="${ta[1]}">${la}</text><text x="${tb2[0]}" y="${tb2[1]}">${lb}</text>`; });
-  svg.innerHTML = s;
+    s += `<line data-a="${a}" data-b="${b}" x1="${pa[0]}" y1="${pa[1]}" x2="${pb[0]}" y2="${pb[1]}"></line><text x="${ta[0]}" y="${ta[1]}">${la}</text><text x="${tb2[0]}" y="${tb2[1]}">${lb}</text>`; }); svg.innerHTML = s; };
+  draw(); if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => { if (box.isConnected) draw(); });
   $$(box, '.db-ent').forEach(en => en.onclick = () => { const id = en.dataset.id, on = !en.classList.contains('on'), rel = new Set([id]);
     $$(svg, 'line').forEach(l => { const hit = on && (l.dataset.a === id || l.dataset.b === id); l.classList.toggle('on', hit); if (hit){ rel.add(l.dataset.a); rel.add(l.dataset.b); } });
     $$(box, '.db-ent').forEach(x => { x.classList.toggle('on', on && x.dataset.id === id); x.classList.toggle('dim', on && !rel.has(x.dataset.id)); });
@@ -72,15 +76,15 @@ window.DBH = { S, C, T, Q, sqlBox, newDB, showResult, erd, SEED };
 const ANAT = { cols:['id', 'name', 'email', 'age'], rows:[[1, '佐藤', 'sato@example.com', 28], [2, '鈴木', 'suzuki@example.com', 35], [3, '高橋', 'takahashi@example.com', 22], [5, '伊藤', 'ito@example.com', null]] };
 const KINDS = [
   { l:'リレーショナル', note:'<b>表（テーブル）と表を、IDでつなぐ</b>形。データの整合性を保ちやすく、複雑な集計も得意。迷ったらこれ。<br>例：PostgreSQL（Supabase・Neon）、MySQL、SQLite',
-    html:() => `<div class="kt-row" style="align-items:flex-start;flex-wrap:nowrap;gap:6px"><div style="flex:1;min-width:0"><div class="kt-lbl">users</div>${tbl(['id', 'name'], [[1, '佐藤'], [2, '鈴木']])}</div><div style="flex:1.4;min-width:0"><div class="kt-lbl">posts</div>${tbl(['id', 'user_id', 'title'], [[1, 1, 'はじめての…'], [2, 1, 'Supabase…'], [3, 2, 'CSS入門']])}</div></div>` },
+    html:() => `<div class="db-2"><div><div class="kt-lbl">users</div>${tbl(['id', 'name'], [[1, '佐藤'], [2, '鈴木']])}</div><div style="flex:1.8"><div class="kt-lbl">posts</div>${tbl(['id', 'user_id', 'title'], [[1, 1, 'はじめての…'], [2, 1, 'Supabase…'], [3, 2, 'CSS入門']])}</div></div>` },
   { l:'ドキュメント', note:'<b>JSONのような入れ子のデータ</b>をそのまま保存。1回の読み込みで画面に必要なデータが揃う。項目を後から自由に足せる。<br>例：Firestore、MongoDB',
     html:() => `<div class="kt-code db-doc">users/sato {\n  name: "佐藤",\n  posts: [\n    { title: "はじめての…", likes: 42 },\n    { title: "Supabase…", likes: 128 }\n  ]\n}</div>` },
   { l:'キー・バリュー', note:'<b>「キー → 値」だけ</b>の超高速な保存場所。ログイン状態・キャッシュ・回数制限のカウンターなどに。<br>例：Redis（Upstash）、Cloudflare KV',
     html:() => `<div class="db-kv"><div><b>session:8f3a</b><i>→ user:1（30分で消える）</i></div><div><b>ratelimit:user1</b><i>→ 12（今日の回数）</i></div><div><b>cache:/api/posts</b><i>→ [{...},{...}]（60秒）</i></div></div>` },
   { l:'ベクトル', note:'文章や画像を<b>数値の並び（ベクトル）</b>に変換して保存し、「意味が近いもの」を探す。AIのRAG（資料検索）で使う。<br>例：pgvector（Supabase）、Pinecone',
-    html:() => { const P = [[30, 30, 'CSS入門'], [42, 24, 'アニメ'], [70, 66, 'SQL'], [78, 56, 'RLS'], [64, 74, '設計'], [22, 70, '個人開発']], q = [72, 62]; return `<svg class="db-svg" viewBox="0 0 100 92" style="height:120px">${P.map(([x, y, t]) => { const hit = Math.hypot(x - q[0], y - q[1]) < 14; return `<circle class="dot ${hit ? 'hit' : ''}" cx="${x}" cy="${y}" r="4"/><text x="${x + 5}" y="${y + 3}">${t}</text>`; }).join('')}<circle class="q" cx="${q[0]}" cy="${q[1]}" r="3.5"/><circle cx="${q[0]}" cy="${q[1]}" r="14" fill="none" stroke="var(--bad)" stroke-dasharray="2 2"/><text x="50" y="90" text-anchor="middle">●「データベースの安全」に近い記事</text></svg>`; } },
+    html:() => { const P = [[30, 30, 'CSS入門'], [42, 24, 'アニメ'], [70, 66, 'SQL'], [78, 56, 'RLS'], [64, 74, '設計'], [22, 70, '個人開発']], q = [72, 62]; const X = (x) => x * 3.6 - 20, Y = (y) => (y - 18) * 2.7; return `<svg class="db-svg" viewBox="0 0 320 196"><circle class="rg" cx="${X(q[0])}" cy="${Y(q[1])}" r="52"/>${P.map(([x, y, t]) => { const hit = Math.hypot(x - q[0], y - q[1]) < 14; return `<circle class="dot ${hit ? 'hit' : ''}" cx="${X(x)}" cy="${Y(y)}" r="6"/><text x="${X(x) + 11}" y="${Y(y) + 5}">${t}</text>`; }).join('')}<circle class="q" cx="${X(q[0])}" cy="${Y(q[1])}" r="6"/><text x="160" y="190" text-anchor="middle"><tspan style="fill:var(--bad)">●</tspan>「データベースの安全」に近い記事</text></svg>`; } },
   { l:'グラフ', note:'<b>点（人・物）と線（関係）</b>で保存。「友達の友達」「おすすめ」のような、つながりをたどる検索が得意。<br>例：Neo4j',
-    html:() => { const N = [[20, 25, '佐藤'], [55, 15, '鈴木'], [82, 40, '高橋'], [40, 62, '田中'], [72, 75, '伊藤']], E = [[0, 1], [1, 2], [0, 3], [3, 4], [2, 4], [1, 3]]; return `<svg class="db-svg" viewBox="0 0 100 90" style="height:120px">${E.map(([a, b]) => `<line class="edge" x1="${N[a][0]}" y1="${N[a][1]}" x2="${N[b][0]}" y2="${N[b][1]}"/>`).join('')}${N.map(([x, y, t]) => `<circle class="node" cx="${x}" cy="${y}" r="7"/><text x="${x}" y="${y + 17}" text-anchor="middle">${t}</text>`).join('')}</svg>`; } },
+    html:() => { const N = [[20, 25, '佐藤'], [55, 15, '鈴木'], [82, 40, '高橋'], [40, 62, '田中'], [72, 75, '伊藤']], E = [[0, 1], [1, 2], [0, 3], [3, 4], [2, 4], [1, 3]]; const X = (x) => x * 3.2, Y = (y) => (y - 8) * 2.2; return `<svg class="db-svg" viewBox="0 0 320 184">${E.map(([a, b]) => `<line class="edge" x1="${X(N[a][0])}" y1="${Y(N[a][1])}" x2="${X(N[b][0])}" y2="${Y(N[b][1])}"/>`).join('')}${N.map(([x, y, t]) => `<circle class="node" cx="${X(x)}" cy="${Y(y)}" r="12"/><text x="${X(x)}" y="${Y(y) + 29}" text-anchor="middle" style="stroke:var(--stage);stroke-width:4px;paint-order:stroke">${t}</text>`).join('')}</svg>`; } },
 ];
 const URLP = [['postgresql://', 'スキーム', 'DBの種類。postgres:// / mysql:// / file:（SQLite）など。'], ['postgres.abcdefgh', 'ユーザー名', 'DBに接続するユーザー。Supabaseのプーラー経由では「postgres.プロジェクトID」の形。'], [':', '', ''], ['パスワード', 'パスワード', '<b>秘密情報</b>。この文字列全体を .env に入れ、Gitに入れない。記号を含むとURLエンコードが必要なことがある。'], ['@aws-0-ap-northeast-1.pooler.supabase.com', 'ホスト', 'DBサーバーの住所。「pooler」が付くのは接続をまとめる中継（プーラー）。'], [':6543', 'ポート', 'Supabaseでは 6543＝プーラー（トランザクションモード、サーバーレス向け）、5432＝直接接続 or セッションモード。'], ['/postgres', 'DB名', '接続するデータベースの名前。'], ['?sslmode=require', 'オプション', '暗号化（SSL）を必須にするなどの追加設定。']];
 
@@ -100,7 +104,7 @@ TABS.push({ id:'basics', label:'データベースの基本', icon:'⛁',
         desc:'データベースのデータは<b>表（テーブル）</b>に入ります。横1行が<b>1件のデータ（行・レコード）</b>、縦1列が<b>項目（列・カラム）</b>。各行を特定する番号が<b>主キー</b>です。AIに設計を頼むときも、この言葉で会話します。',
         prompt:'このアプリで保存が必要なデータを洗い出して、テーブルごとに「列名・型・必須か・重複不可か・説明」の表にして提案して。' },
       { name:'データベースの種類', en:'Types of databases', h:330, tags:['選び方','体験'],
-        demo:'<div class="kt"><span class="sw"></span><div class="v kt-grow" style="min-height:0;overflow:auto"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><span class="sw"></span><div class="v kt-grow" style="min-height:196px"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { $(el, '.sw').replaceWith(seg(KINDS.map(k => k.l), i => { $(el, '.v').innerHTML = KINDS[i].html(); $(el, '.res').innerHTML = KINDS[i].note; }).el); },
         desc:'同じ「ユーザーと投稿」のデータも、DBの種類によって保存の形が違います。Webアプリの中心にはまず<b>リレーショナルDB（PostgreSQLなど）</b>を選び、必要に応じてキャッシュ（Redis）や検索（ベクトル）を足すのが定番です。',
         prompt:'このアプリの要件（扱うデータ・利用者数・リアルタイム性・予算）から、リレーショナルDB・ドキュメントDB・BaaS（Supabase / Firebase）のどれが向いているか、理由とあわせて比較して。' },
@@ -203,17 +207,17 @@ TABS.push({ id:'design', label:'テーブル設計', icon:'▦',
   sections:[
     C('関係（リレーション）と正規化', [
       { name:'リレーションの3種類', en:'1:1 / 1:N / N:M', h:400, tags:['基本','体験'],
-        demo:'<div class="kt"><span class="sw"></span><div class="er" style="position:relative;height:120px"></div><div class="db-rel rel kt-grow"></div><div class="kt-note rn"></div></div>',
-        init:(el) => { $(el, '.sw').replaceWith(seg(REL.map(r => r.l), i => { const R = REL[i]; erd($(el, '.er'), Object.assign({ note:' ' }, R.er)); $(el, '.er .kt').style.padding = '0';
+        demo:'<div class="kt"><span class="sw"></span><div class="er"></div><div class="db-rel rel kt-grow"></div><div class="kt-note rn"></div></div>',
+        init:(el) => { $(el, '.sw').replaceWith(seg(REL.map(r => r.l), i => { const R = REL[i]; erd($(el, '.er'), Object.assign({ note:' ' }, R.er));
           $(el, '.rel').innerHTML = `<div><div class="kt-lbl">${R.L[0]}</div>${tbl(R.L[1], R.L[2])}</div><div><div class="kt-lbl">${R.R[0]}</div>${tbl(R.R[1], R.R[2])}</div>`; $(el, '.rn').innerHTML = R.note + '<br>左の行をクリックすると、つながる行が光ります。';
           const lr = $$(el, '.rel > div:first-child tr').slice(1), rr = $$(el, '.rel > div:last-child tr').slice(1);
           lr.forEach((tr, a) => tr.onclick = () => { lr.forEach((x, k) => x.classList.toggle('hl', k === a)); rr.forEach((x, k) => x.classList.toggle('ok', R.key(R.L[2][a], R.R[2][k]))); }); }).el); },
         desc:'テーブル同士の関係は3種類だけ。<b>1対1</b>・<b>1対多</b>（最も多い）・<b>多対多</b>（中間テーブルで2つの1対多に分ける）。AIに設計を頼むときも「ユーザーと投稿は1対多」のように伝えると正確になります。',
         prompt:'このアプリのデータの関係を、1対1・1対多・多対多で整理して、多対多には中間テーブルを入れたER図を Mermaid の erDiagram で書いて。' },
       { name:'正規化を順番に見る', en:'Normalization', h:440, tags:['設計の基本','体験'],
-        demo:'<div class="kt"><div class="kt-row"><span class="sw"></span></div><div class="kt-grow tb" style="min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px"></div><div class="kt-verdict nt"></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><span class="sw"></span></div><div class="kt-grow tb"></div><div class="kt-verdict nt"></div></div>',
         init:(el) => { $(el, '.sw').replaceWith(seg(NORM.map(n => n.t), i => { const N = NORM[i];
-          $(el, '.tb').innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start">${N.tables.map(([name, head, rows, dupCols]) => `<div style="flex:1;min-width:150px"><div class="kt-lbl">${name}</div>${tbl(head, rows, { colCls:(j) => dupCols.includes(j) ? 'hl' : '' })}</div>`).join('')}</div>`;
+          $(el, '.tb').innerHTML = `<div class="db-norm">${N.tables.map(([name, head, rows, dupCols]) => `<div><div class="kt-lbl">${name}</div>${tbl(head, rows, { colCls:(j) => dupCols.includes(j) ? 'hl' : '' })}</div>`).join('')}</div>`;
           $(el, '.nt').innerHTML = N.note; }).el); },
         desc:'<b>正規化</b>は、データの重複をなくして矛盾を防ぐ手順です。色の付いた列が「同じ情報が何度も出てくる」場所。分けていくと、変更が1か所で済むようになります。実務では<b>第3正規形まで</b>が目安で、速さのためにあえて崩す（非正規化）こともあります。',
         prompt:'このスプレッドシートの列構成（〇〇・〇〇・〇〇）を、第3正規形のテーブル設計に分解して。それぞれのテーブルの主キー・外部キーと、分けた理由も説明して。' },
@@ -231,7 +235,7 @@ INSERT INTO posts VALUES (1,1,'はじめての…'),(2,1,'Supabase…'),(3,2,'CS
         desc:'外部キーには「<b>相手が消されたらどうするか</b>」を決められます。<b>CASCADE</b>＝一緒に消す（コメントや明細向け）、<b>SET NULL</b>＝つながりだけ外す（作成者が退会しても記事は残す）、<b>RESTRICT</b>＝消させない（注文履歴がある顧客など）。決めておかないと、退会処理などで想定外の事故が起きます。',
         prompt:'このスキーマのすべての外部キーについて、親が削除されたときの動作（CASCADE / SET NULL / RESTRICT）を、データの意味から提案して。退会したユーザーの投稿・注文・コメントをどう扱うかも決めて。' },
       { name:'主キー（ID）の種類', en:'Serial / UUID / ULID / nanoid', h:390, tags:['体験','設計'],
-        demo:'<div class="kt"><div class="kt-row"><button type="button" class="kt-btn pri gen">IDを作る</button><span class="kt-lbl">押すたびに新しいIDが増えます</span></div><div class="db-ids ids kt-grow"></div><div class="kt-tblwrap cmp"></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><button type="button" class="kt-btn pri gen">IDを作る</button><span class="kt-lbl">押すたびに新しいIDが増えます</span></div><div class="db-ids ids"></div><div class="kt-tblwrap db-wrap cmp"></div></div>',
         init:(el) => { let n = 1000; const add = () => { n++; $(el, '.ids').insertAdjacentHTML('afterbegin', `<div><b>連番</b><span>${n}</span></div><div><b>UUID v4</b><span>${crypto.randomUUID()}</span></div><div><b>UUID v7</b><span>${uuid7()}</span></div><div><b>ULID</b><span>${ulid()}</span></div><div><b>nanoid</b><span>${nano()}</span></div>`); const d = $(el, '.ids'); while (d.children.length > 15) d.lastChild.remove(); };
           $(el, '.cmp').innerHTML = tbl(['種類', '推測されにくさ', '時間順に並ぶ', '向いている場面'], [['連番', '×', '○', '社内向け・URLに出さないID'], ['UUID v4', '◎', '×', '一般的な外部公開ID'], ['UUID v7', '○', '○', '新しめの定番（DBにも優しい）'], ['ULID', '○', '○', '短め・並び順が欲しい'], ['nanoid', '◎', '×', 'URL・共有コード（短い）']]);
           $(el, '.gen').onclick = add; add(); add(); },
