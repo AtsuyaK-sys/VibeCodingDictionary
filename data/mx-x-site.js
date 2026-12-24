@@ -1008,6 +1008,252 @@ kazu.oninput = () => {
 </script>`,
 });
 
+/* ---------- かど（読み物サイトのトップと記事） ---------- 題字と見出しを縦に組んだ紙面。記事の長さを線の数で見せ、読んだ所まで線が赤くなる。字の大きさを変えても、読んでいた行は動かない */
+const KD0 = [2027, 11, 9], BUN2 = ['食べもの', '直す', '町を動かす'], JI = [16, 18, 22];
+const YOMI = [   // b = 分類, d = 何日前, t = 題（縦に組む時の切れ目は /）, s = はじめの文, h = 本文（# は小見出し）
+  { b:0, d:0, t:'午前4時の豆腐屋は、/水の音から始まる', s:'坂下町の角に、夜明け前から明かりがつく店がある。豆が水を飲む音を聞いて、その日の仕事を決める人がいる。', h:['坂下町の角に、一軒だけ、夜明け前から明かりがつく店がある。午前4時。戸を開けて最初に聞こえるのは、話し声でも、機械の音でもない。水の音だ。', '店主の水野たえさんは、長ぐつのまま床を流し、それから大豆の桶をのぞく。ゆうべ水につけた豆が、倍よりも重くなっている。「豆がどれだけ水を飲んだかで、今日の仕事が決まるの」', '#冬の豆は、よく眠る', '豆を水につける時間は、毎日ちがう。夏は8時間ほど、冬は15時間をこえる日もある。寒い夜は、豆が水を飲むのに時間がかかるからだ。水野さんは、これを「冬の豆は、よく眠る」と言う。', '目安は、豆を2つに割って決める。割った面が平らなら、ちょうどよい。まん中がくぼんでいれば、まだ早い。親指のつめで割る小さな音が、暗い店にひびく。', '#さわらない2分', 'すりつぶした豆を煮て、しぼる。白い湯気の向こうで、豆乳と、おからに分かれる。ここまでは、機械が手つだってくれる。けれど、にがりを入れる所だけは、30年、人にまかせたことがない。', '木のへらを1回、底から大きく返して、止める。その中へ、にがりを落とす。あとは、さわらない。「まぜたくなるのを、がまんする。豆腐を作るのは、その2分だけ」', '静かな2分の後、水面がゆっくりと割れて、白い雲のようなかたまりが浮いてくる。水野さんは、ようやく息をはいた。', '#最初のお客さんは、5時40分', '型に入れ、重しをのせ、水に放す。切り分けるころ、シャッターの下から、自転車の前輪が見えた。新聞配達の帰りの人が、毎朝きぬを1丁買っていく。あいさつは「今日は固い?」「今日はやわらかい」。それだけだ。', '7時になると、学校へ行く子どもが、店の前のみぞの水を飛びこえていく。水野さんが4時に流した水だ。道のはしを光りながら下って、坂の下の川へ入る。', '「店をしめた後に、いちばん好きな時間がある」と水野さんは言う。夜8時、洗った桶に新しい水をはり、明日の豆を入れる。ざあっという音が、しばらくして、ぽつ、ぽつ、という小さな音に替わる。豆が、水を飲み始めた音だ。'] },
+  { b:1, d:3, t:'時計屋が、時計を/合わせない理由', h:['その店には、時計が41個ある。どれも動いているのに、どれも少しずつ、ちがう時刻を指している。', '直した時計は、一度だけ合わせて、あとは1週間さわらない。進むのか、おくれるのか。そのくせを見るためだ。「毎朝合わせてしまうと、どの子が病気か、分からなくなる」と、店主は言う。', '正しい時刻をたずねると、店主は壁ではなく、窓の外を指した。向かいの学校の時計が、ちょうど鳴るところだった。'] },
+  { b:2, d:5, t:'渡し船の船長は、/川の色で休みを決める', h:['対岸まで120メートル。橋ができた後も、朝と夕方だけ、渡し船が残った。乗るのは、自転車の高校生と、買い物帰りの人だ。', '船長は、天気予報より先に川を見る。上流で雨がふると、半日おくれて、水が茶色くなる。「緑なら出す。茶色なら休む。間の色の日が、いちばんむずかしい」', '休みの日は、船着き場に黄色い旗が立つ。それを見た高校生は、あきらめて、2キロ先の橋へ向かってペダルをふむ。'] },
+  { b:0, d:8, t:'定食屋の黒板は、/11時20分に消される', h:['朝の黒板には「さば」と書いてある。それが11時20分になると、消される。港から、昼の魚が届く時刻だからだ。', '「さばのつもりで来た人には悪いけど、もっといいのが来たら、そっちを出したい」。主人は、ぬれた布で字をふき、「いわし」と書きなおす。', '常連は、11時25分に来る。黒板がかわいていないうちが、いちばん新しい。'] },
+  { b:1, d:11, t:'かさを直す人は、/雨の日に休む', h:['かさの修理の店は、雨の日にお客さんが来ない。みんな、かさを使っているからだ。', 'いそがしいのは、晴れた次の日。骨の折れたかさが、15本ほど並ぶ。「骨は、1本だけ折れることは少ない。となりの骨が、がんばりすぎて曲がっている」', 'だから、折れていない2本も、かならず外して、さわってみる。'] },
+  { b:2, d:15, t:'銭湯のえんとつは、/3時に細くなる', h:['昼の1時、銭湯のえんとつから、太いけむりが上がる。湯をわかし始めた合図だ。', '3時になると、けむりは糸のように細くなる。火が落ちついて、湯が42度に近づいたしるしだ。近所の人は、時計を見ない。けむりを見て、手ぬぐいを持つ。', '「けむりが太いうちに来た人には、もう少し待って、と言うんだ」と、かまの前の人が笑った。'] },
+  { b:0, d:18, t:'パン屋の裏口に、/9時に来る人', h:['朝の9時、パン屋の裏口に、軽トラックが止まる。おりてきた人は、パンを買わない。食パンの耳を、ふくろに3つ、もらって帰る。', '行き先は、町はずれの、にわとり小屋だ。40羽が、耳をつつく。次の週、軽トラックは、卵を積んでパン屋へもどってくる。', 'その卵で焼いた丸いパンは、名札に「先週の耳」と書いて、棚の右はしに並んでいる。'] },
+  { b:1, d:22, t:'ピアノの調律師は、/最後に窓をしめる', h:['調律は、2時間かかる。88のけんばんの奥に、弦が200本よりも多くある。1本ずつ、張りを直していく。', '全部が終わると、調律師は立ち上がり、窓をしめる。カーテンを引き、家の人に「いつもの所に、すわってください」とたのむ。', '部屋の音は、人が1人すわるだけで変わる。弾く人と、聞く人がそろって、はじめて最後の1本が決まる。'] },
+  { b:2, d:26, t:'郵便配達は、/坂の上から配る', h:['坂下町の配達は、いちばん上の家から始まる。重いかばんで登るのは、損に見える。', '「下りながら配ると、犬に会う時間が、毎日同じになるんです」。上から配れば、信号で止まることがない。すると、どの家にも、だいたい決まった時刻に着く。', '10時12分、まん中の家の犬が、門の前に出てきた。配達の人が角を曲がったのは、その30秒後だった。'] },
+];
+YOMI.forEach((k) => { k.n = k.h.reduce((a, x) => a + x.length, 0); k.f = max(1, round(k.n / 400)); k.dai = k.t.replace('/', ''); k.s = k.s || k.h[0]; });
+/* ---- 絵：420×280。墨・臙脂・灰・白の、2色刷り ---- */
+const tokei = (x, y, r, h, m, c = 'w') => `<g transform="translate(${x} ${y})"><circle class="k" r="${r}"/><circle class="${c}" r="${r - 6}"/>${Array.from({ length:12 }, (_, i) => `<path class="${c === 'w' ? 'sk' : 'sw'}" d="M0 ${-(r - 11)}V${-(r - 11 - r * .1)}" transform="rotate(${i * 30})"/>`).join('')}<path class="${c === 'w' ? 'sk5' : 'sw5'}" d="M0 0V${-r * .46}" transform="rotate(${h * 30 + m / 2})"/><path class="${c === 'w' ? 'sk' : 'sw'}" d="M0 0V${-r * .66}" transform="rotate(${m * 6})"/></g>`;
+const nami = (y, c, n = 9) => `<path class="${c}" d="M-20 ${y}${'q13 -9 26 0t26 0'.repeat(n)}"/>`;
+const ESH = [
+  `<rect class="k" width="420" height="280"/><path class="g" d="M210 44L352 236H68Z" opacity=".34"/><path class="sw" d="M210 0V30"/><path class="e" d="M176 52C178 26 242 26 244 52Z"/><circle class="w" cx="210" cy="54" r="9"/><path class="e" d="M78 186H342L322 270H98Z"/><path class="sk" d="M88 224H332M130 186L140 270M185 186L188 270M236 186L232 270M290 186L280 270"/><ellipse class="w" cx="210" cy="186" rx="132" ry="27"/><ellipse class="g" cx="210" cy="187" rx="118" ry="21"/><path class="sw5" d="M118 187a92 14 0 0 0 184 0M148 184a62 9 0 0 0 124 0"/><path class="w" d="M172 126L236 116L262 130V164L198 176L172 160Z"/><path class="g" d="M172 126L198 140V176L172 160Z"/><path class="sk" d="M172 126L236 116L262 130L198 140ZM198 140V176"/><g class="sw"><path d="M52 24V92M72 60V140M344 40V122M386 12V70M334 84V146M96 10V44"/></g>`,
+  `<rect class="g" width="420" height="280"/>${tokei(96, 98, 70, 10, 8)}${tokei(236, 70, 46, 7, 52)}${tokei(340, 108, 62, 3, 24, 'e')}${tokei(188, 196, 54, 1, 41)}${tokei(66, 226, 38, 5, 15)}${tokei(300, 226, 40, 11, 33)}${tokei(388, 226, 30, 8, 2)}`,
+  `<rect class="e" width="420" height="280"/><circle class="w" cx="318" cy="82" r="44"/><path class="k" d="M0 132Q70 96 150 122T300 116T420 104V150H0Z"/><rect class="g" y="148" width="420" height="132"/>${nami(172, 'sw5')}${nami(206, 'sw5')}<path class="k" d="M62 182H322Q314 226 268 228H122Q80 226 62 182Z"/><path class="w" d="M78 194H308L304 204H84Z"/><path class="sk5" d="M266 58L330 250"/><path class="k" d="M236 182V128Q238 106 256 106T276 130V182Z"/><circle class="w" cx="257" cy="90" r="15"/><path class="k" d="M234 84H280L270 70H246Z"/><path class="sk5" d="M262 122L284 116"/><path class="k" d="M128 182V150Q130 136 142 136T156 150V182Z"/><circle class="w" cx="142" cy="124" r="11"/><path class="k" d="M131 122Q142 106 153 122Z"/>${nami(240, 'sk')}${nami(264, 'sw5')}`,
+  `<rect class="w" width="420" height="280"/><rect class="g" y="208" width="420" height="72"/><path class="e" d="M70 16H350V212H70Z"/><rect class="k" x="84" y="30" width="252" height="168"/><path class="sw" d="M108 64H172M108 84H150" opacity=".55"/><path class="g" opacity=".3" d="M112 108Q206 88 312 104Q322 138 310 176Q204 164 116 180Q104 144 112 108Z"/><path class="w" d="M150 138Q198 100 252 132L282 112V164L252 146Q198 176 150 138Z"/><circle class="k" cx="174" cy="134" r="4"/><path class="sk" d="M194 122Q202 138 194 154M216 124L230 124M212 138H238M216 150H230"/><path class="w" d="M250 188H282V200H250Z"/><path class="e" d="M296 176H352V204H296Z"/><path class="g" d="M296 200H352V212H296Z"/><path class="k" d="M20 236H150L140 256H30Z"/><path class="w" d="M34 236Q84 208 136 236Z"/>`,
+  `<rect class="w" width="420" height="280"/><g transform="translate(206 142) rotate(10)">${Array.from({ length:8 }, (_, i) => `<path class="${i % 2 ? 'g' : 'e'}" d="M0 0L${(136 * cos((i * 45 - 22.5) * PI / 180)).toFixed(1)} ${(136 * sin((i * 45 - 22.5) * PI / 180)).toFixed(1)}Q${(118 * cos(i * 45 * PI / 180)).toFixed(1)} ${(118 * sin(i * 45 * PI / 180)).toFixed(1)} ${(136 * cos((i * 45 + 22.5) * PI / 180)).toFixed(1)} ${(136 * sin((i * 45 + 22.5) * PI / 180)).toFixed(1)}Z"/>`).join('')}${Array.from({ length:8 }, (_, i) => i === 6 ? '<path class="sk5" d="M0 0L-24 -70L-2 -92L-38 -146"/>' : `<path class="sk" d="M0 0L${(142 * cos((i * 45 + 22.5) * PI / 180)).toFixed(1)} ${(142 * sin((i * 45 + 22.5) * PI / 180)).toFixed(1)}"/>`).join('')}<circle class="k" r="9"/></g><g class="k"><circle cx="40" cy="44" r="5"/><circle cx="66" cy="84" r="5"/><circle cx="372" cy="60" r="5"/><circle cx="388" cy="214" r="5"/><circle cx="34" cy="222" r="5"/></g>`,
+  `<rect class="g" width="420" height="280"/><path class="k" d="M286 58C250 26 214 60 176 34S96 44 60 12L52 0H200C230 16 262 4 288 34Z"/><path class="e" d="M272 58H314L322 232H264Z"/><path class="w" d="M271 84H315L316 100H270ZM269 126H317L318 142H268Z"/><path class="k" d="M20 184L116 120L212 184ZM196 214L304 160L412 214Z"/><path class="w" d="M36 184H196V280H36ZM212 214H396V280H212Z"/><path class="e" d="M74 206H158V280H74Z"/><path class="w" d="M116 220a15 15 0 1 1 -.1 0M100 256q16 -10 32 0"/><path class="sk" d="M116 206V280M232 232H262V256H232ZM276 232H306V256H276ZM346 232H376V256H346Z"/>`,
+  `<rect class="k" width="420" height="280"/><path class="w" d="M118 176C96 120 120 84 150 78C152 52 190 46 198 74L214 86L198 96C200 122 224 128 262 118C296 108 306 84 322 78C336 130 318 206 244 214H176C146 212 126 200 118 176Z"/><path class="e" d="M150 72C140 52 156 44 162 54C164 38 182 38 182 52C194 44 202 56 192 68ZM190 96Q202 98 196 114Q184 110 190 96Z"/><circle class="k" cx="174" cy="76" r="4.500"/><path class="sk" d="M176 150Q214 184 262 150M190 166Q218 188 248 168"/><path class="se" d="M204 214V244M190 246H220M240 214V244M226 246H256"/><g transform="translate(46 208) rotate(-12)"><path class="e" d="M0 12Q-6 -8 16 -8H54Q74 -8 68 12V50H0Z"/><path class="g" d="M7 14Q4 0 18 0H50Q62 0 60 14V43H7Z"/></g><g transform="translate(320 214) rotate(14)"><path class="e" d="M0 12Q-6 -8 16 -8H54Q74 -8 68 12V50H0Z"/><path class="g" d="M7 14Q4 0 18 0H50Q62 0 60 14V43H7Z"/></g>`,
+  `<rect class="e" width="420" height="280"/><g transform="rotate(-14 210 140)">${Array.from({ length:12 }, (_, i) => `<rect class="w" x="${-60 + i * 46}" y="96" width="43" height="230"/>`).join('')}${[0, 1, 3, 4, 5, 7, 8, 10].map((i) => `<rect class="k" x="${-60 + i * 46 + 30}" y="96" width="28" height="128"/>`).join('')}<rect class="k" x="-80" y="70" width="620" height="28"/></g><g transform="translate(300 34) rotate(24)"><path class="sk9" d="M-22 0V66Q-22 92 0 92T22 66V0M0 92V166"/></g>`,
+  `<rect class="w" width="420" height="280"/><path class="g" d="M0 280V210L120 178L250 116L420 40V280Z"/><path class="k" d="M0 280V244L140 208L270 146L420 74V96L276 168L146 230L30 260V280Z"/>${[[24, 176, 58, 'e'], [116, 142, 54, 'k'], [214, 92, 54, 'e'], [312, 40, 58, 'k']].map(([x, y, w, c]) => `<path class="w" d="M${x} ${y}H${x + w}V${y + 54}H${x}Z"/><path class="${c}" d="M${x - 8} ${y}L${x + w / 2} ${y - 28}L${x + w + 8} ${y}Z"/><path class="sk" d="M${x} ${y}V${y + 50}M${x + w} ${y}V${y + 34}M${x + w / 2 - 8} ${y + 14}h16v16h-16z"/>`).join('')}<g transform="translate(226 184) rotate(-26)"><circle class="wk" cx="-26" cy="0" r="17"/><circle class="wk" cx="34" cy="0" r="17"/><path class="sk5" d="M-26 0L-6 -26H22L34 0M-6 -26L6 0L22 -26M22 -26L26 -38"/><path class="e" d="M-40 -46H-12V-24H-40Z"/><path class="k" d="M-12 -30L0 -66Q10 -76 18 -62L28 -40L22 -36L10 -52L4 -30Z"/><circle class="w" cx="14" cy="-80" r="11"/><path class="k" d="M2 -82Q14 -100 28 -80Z"/></g><path class="e" d="M356 196H396V252H356Z"/><path class="w" d="M362 206H390V213H362Z"/>`,
+];
+const eK = (i) => `<svg viewBox="0 0 420 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ESH[i]}</svg>`;
+const hon = (i) => { const n = max(3, round(YOMI[i].n / 50)); return `<span class="hon" aria-hidden="true">${Array.from({ length:n }, (_, j) => `<i${j === n - 1 ? ' class="o"' : ''}></i>`).join('')}</span>`; };   // 線1本 ＝ 50文字
+const tate = (s) => s.split('/').map((l) => `<span>${l.replace(/\d+/g, (d) => `<i>${d}</i>`)}</span>`).join(''), yoko2 = (s) => s.split('/').map((l) => `<span>${l}</span>`).join('');
+const kiji = (i) => { const k = YOMI[i]; return `<button type="button" class="ki" data-i="${i}"><span class="pic">${eK(i)}</span><b class="kt">${yoko2(k.t)}</b><span class="mt">${hon(i)}<span>${BUN2[k.b]}<br>約${k.f}分</span></span></button>`; };
+const kadoHTML = `
+<div class="top"><header class="dai" data-box><h3><span>か</span><span>ど</span></h3><p class="an">町の角の、小さな仕事を読む</p><p class="hiz">2027年<br>${nichi(...KD0)}</p></header>
+  <section class="ichi" data-box aria-label="今週の1本"><button type="button" class="ki1" data-i="0"><b class="ti">${tate(YOMI[0].t)}</b><span class="pic" data-pic="夜明け前の豆腐屋">${eK(0)}</span><span class="li">${YOMI[0].s}</span><span class="mt">${hon(0)}<span>${BUN2[0]}<br>約${YOMI[0].f}分</span></span><span class="yo"><output>読む</output></span></button></section>
+  <section class="hoka" data-box aria-label="ほかの記事"><div class="saga"><h5>ほかの8本</h5><div class="bu" role="radiogroup" aria-label="分類">${['すべて', ...BUN2].map((n, i) => `<label><input type="radio" name="ID-b" value="${i - 1}"><span>${n}<small>${i ? YOMI.filter((k, j) => j && k.b === i - 1).length : YOMI.length - 1}</small></span></label>`).join('')}</div><p class="sg"><label for="ID-q">言葉でさがす</label><input id="ID-q" type="search" autocomplete="off" enterkeyhint="search"></p></div>
+    <p class="nan"><output></output></p><ul class="nar">${YOMI.map((_, i) => `<li data-i="${i}"${i ? '' : ' hidden'}>${kiji(i)}</li>`).join('')}</ul><div class="nashi" hidden></div></section></div>
+<article class="yomu" data-box hidden></article>
+<footer>「かど」と、出てくる町・店・人は、すべて架空です。</footer>`;
+
+function kado(S){
+  font('Kaisei+Tokumin:wght@800&family=Zen+Old+Mincho:wght@400;700');
+  const { $, $$, data:D } = S, root = S.root; ids(S); if (!D.y) Object.assign(D, { y:YOMI.map(() => 0), b:-1, q:'', j:1, i:-1 });   // y ＝ どこまで読んだか（0〜1）
+  const bar = (o, n) => { if (o.textContent !== n) o.textContent = n; }, li = $$('.nar li'), q = $('.sg input'), yo = $('.yomu'), top = $('.top');
+  const nuru = (e, k) => { const L = e.querySelectorAll('i'), n = k >= .99 ? L.length : floor(k * L.length); L.forEach((x, i) => x.classList.toggle('on', i < n)); };
+  const nokori = (i) => max(1, ceil(YOMI[i].f * (1 - D.y[i])));
+
+  /* ---- 一覧：分類と言葉でしぼる ---- */
+  const atari = (i) => { const w = half(D.q).trim().toLowerCase(), k = YOMI[i]; if (w) return half(k.dai + k.h.join('') + BUN2[k.b]).toLowerCase().includes(w); return i > 0 && (D.b < 0 || k.b === D.b); };
+  function narabe(ugoku){
+    const go = () => { li.forEach((e, i) => { e.hidden = !atari(i); }); };
+    if (ugoku) flip(S, () => li.filter((e) => !e.hidden || atari(+e.dataset.i)), go, .38); else go();
+    const w = half(D.q).trim(), n = li.filter((e) => !e.hidden).length; $$('.bu input').forEach((x) => { x.checked = !w && +x.value === D.b; });
+    bar($('.nan output'), w && n ? `「${w}」が出てくる記事は、${n}本です。` : ''); $('.nan').hidden = !(w && n);
+    const z = $('.nashi'); z.hidden = n > 0; $('.nar').hidden = !n; if (!n) z.innerHTML = `<h6>「${esc(w)}」が出てくる記事は、まだありません</h6><p>題と本文の、どちらもさがしました。この町では、次の言葉ならあります。</p><div>${['水', '音', '魚', '雨'].map((x) => `<button type="button" class="ko" data-w="${x}">${x}<small>${YOMI.filter((k) => (k.dai + k.h.join('')).includes(x)).length}</small></button>`).join('')}<button type="button" class="ko" data-w="">全部を見る</button></div>`;
+    return n;
+  }
+  function shirushi(){ $$('.top .ki1, .top .ki').forEach((b) => { const i = +b.dataset.i, y = D.y[i]; nuru(b.querySelector('.hon'), y); b.classList.toggle('sumi', y >= .99); }); const y = D.y[0]; bar($('.yo output'), y >= .99 ? 'もう一度読む' : y > .04 ? `続きから読む（あと約${nokori(0)}分）` : '読む'); }
+
+  /* ---- 記事 ---- */
+  function kaku(i){
+    const k = YOMI[i], L = [...YOMI.keys()].filter((j) => j !== i), rel = [...L.filter((j) => YOMI[j].b === k.b), ...L.filter((j) => YOMI[j].b !== k.b && !D.y[j])].slice(0, 3);
+    yo.innerHTML = `<div class="ue"><button type="button" class="modo">一覧へ戻る</button><div class="ji" role="radiogroup" aria-label="文字の大きさ">${['小', '中', '大'].map((t, j) => `<label><input type="radio" name="kd-ji${uid}" value="${j}" ${j === D.j ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></div>
+      <div class="hd"><h5 tabindex="-1">${yoko2(k.t)}</h5><p class="ks">${BUN2[k.b]}・${nichi(...KD0, -k.d)}・約${k.f}分</p></div><div class="pic" data-pic="記事の絵">${eK(i)}</div>
+      <div class="wa"><div class="sd">${hon(i)}<p><output></output></p></div><div class="hon2">${k.h.map((t) => t[0] === '#' ? `<h6>${t.slice(1)}</h6>` : `<p>${t.replace(/((?:午前|午後|夜|朝の|昼の)?\d+時(?:\d+分)?)/g, '<span class="nb">$1</span>')}</p>`).join('')}<p class="owa">（おわり）</p></div></div>
+      <div class="tsugi"><h6>次に読むなら</h6><ul>${rel.map((j) => `<li>${kiji(j)}</li>`).join('')}</ul></div><span class="koko" aria-hidden="true"></span>`;
+    $$('.tsugi .ki').forEach((b) => { nuru(b.querySelector('.hon'), D.y[+b.dataset.i]); b.classList.toggle('sumi', D.y[+b.dataset.i] >= .99); }); moji(D.j); okuri();
+  }
+  const moji = (j) => { D.j = j; root.style.setProperty('--ji', JI[j] + 'px'); };
+  /* 読んだ所：窓の上から6割の線を、本文のどこまでが通ったか */
+  function okuri(){
+    if (D.i < 0) return; const h = $('.hon2').getBoundingClientRect(), k = h.height ? clamp((innerHeight * .62 - h.top) / h.height, 0, 1) : 0; if (yo.getBoundingClientRect().bottom > cover(S)) D.y[D.i] = max(D.y[D.i], k > .97 ? 1 : k);
+    nuru($('.sd .hon'), k > .97 ? 1 : k); bar($('.sd output'), k > .97 ? '読み終えました' : k > .02 ? `あと約${max(1, ceil(YOMI[D.i].f * (1 - k)))}分` : `約${YOMI[D.i].f}分`);
+  }
+  /* 絵が、一覧の場所から記事の場所へ（戻る時は逆へ）動く。同じ3対2なので、ゆがまない */
+  let eOff = null;
+  function utsusu(from, to, rest){
+    if (eOff) eOff(); if (!from || !to) return; const b = to.getBoundingClientRect(), z = from.width / b.width; if (!b.width || from.bottom < 0 || from.top > innerHeight) return; to.style.zIndex = 3; to.style.transformOrigin = '0 0';
+    eOff = S.tween(.46, (k) => { to.style.transform = k < 1 ? `translate(${((from.left - b.left) * (1 - k)).toFixed(1)}px,${((from.top - b.top) * (1 - k)).toFixed(1)}px) scale(${lerp(z, 1, k).toFixed(4)})` : ''; rest.forEach((e) => { e.style.opacity = k < 1 ? clamp(k * 2 - 1, 0, 1).toFixed(2) : ''; }); if (k >= 1) to.style.zIndex = ''; }, MX.ease.inOutCubic);
+  }
+  let modoY = 0;
+  function hiraku(i, src, sc = true){
+    const from = src && src.querySelector('.pic').getBoundingClientRect(); if (D.i < 0) modoY = root.getBoundingClientRect().top; D.i = i; kaku(i); top.hidden = true; yo.hidden = false; const y0 = D.y[i];
+    if (sc) toTop(S); utsusu(from, yo.querySelector('.pic'), [$('.hd'), $('.wa'), $('.tsugi')]); if (sc) $('.hd h5').focus({ preventScroll:true });
+    if (sc && y0 > .04 && y0 < .97 && S.has('done')){ const h = $('.hon2').getBoundingClientRect(); window.scrollBy({ top:h.top + h.height * y0 - innerHeight * .62, behavior:'instant' }); const p = [...$('.hon2').children].find((e) => e.getBoundingClientRect().bottom > innerHeight * .5); if (p) koko(p.getBoundingClientRect().top, parseFloat(getComputedStyle(p).lineHeight)); S.say('前に読んだ所から始めます。'); }
+    okuri();
+  }
+  function modoru(sc = true){
+    if (D.i < 0) return; const i = D.i, from = yo.querySelector('.pic').getBoundingClientRect(); okuri(); D.i = -1; yo.hidden = true; top.hidden = false; shirushi(); const b = i ? li[i].querySelector('.ki') : $('.ki1');
+    if (sc && !(modoY > cover(S))) window.scrollBy({ top:root.getBoundingClientRect().top - modoY, behavior:'instant' }); utsusu(from, b.querySelector('.pic'), []); if (sc) b.focus({ preventScroll:true });
+  }
+  /* 文字の大きさ：窓のまん中の行を覚え、替えた後に、同じ高さへ戻す */
+  function gyo(){
+    const h = $('.hon2').getBoundingClientRect(), y = clamp(innerHeight * .46, cover(S) + 40, innerHeight - 40), x = h.left + 6; if (h.top > y || h.bottom < y) return null;
+    let r = null; if (document.caretPositionFromPoint){ const c = document.caretPositionFromPoint(x, y); if (c){ r = document.createRange(); r.setStart(c.offsetNode, c.offset); } } else if (document.caretRangeFromPoint) r = document.caretRangeFromPoint(x, y);
+    if (!r || !$('.hon2').contains(r.startContainer) || r.startContainer.nodeType !== 3) return null; r.setEnd(r.startContainer, min(r.startContainer.length, r.startOffset + 1)); return r;
+  }
+  let kOff = null; function koko(y, h){ const e = $('.koko'); if (!e) return; const b = $('.hon2').getBoundingClientRect(), r = root.getBoundingClientRect(); e.style.left = b.left - r.left - (S.nar ? 9 : 16) + 'px'; e.style.top = y - r.top + 'px'; e.style.height = h + 'px'; e.style.opacity = 1; clearTimeout(kOff); kOff = setTimeout(() => { e.style.opacity = 0; }, 1500); }
+  let jOff = null;
+  function kaeru(j){
+    if (jOff) jOff(); const g = gyo(), a = JI[D.j], b = JI[j], y0 = g && g.getBoundingClientRect().top; D.j = j;
+    const awase = () => { if (!g) return; const d = g.getBoundingClientRect().top - y0; if (abs(d) > .5) window.scrollBy({ top:d, behavior:'instant' }); };
+    jOff = S.tween(.32, (k) => { root.style.setProperty('--ji', (k >= 1 ? b : lerp(a, b, k)).toFixed(2) + 'px'); awase(); if (g){ const r = g.getBoundingClientRect(); koko(r.top - 5, r.height + 10); } if (k >= 1) okuri(); });
+    S.say(`文字を「${'小中大'[j]}」にしました。`);
+  }
+
+  S.on('.bu input', 'change', (e) => { D.b = +e.target.value; D.q = q.value = ''; narabe(true); S.say(`${D.b < 0 ? 'すべて' : BUN2[D.b]}。${li.filter((x) => !x.hidden).length}本。`); });
+  let sT = 0; S.on(q, 'input', () => { D.q = q.value; const n = narabe(true); clearTimeout(sT); sT = setTimeout(() => S.say(n ? `${n}本あります。` : 'ありません。'), 600); });
+  S.on(root, 'click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.i) return hiraku(+b.dataset.i, b); if (b.classList.contains('modo')) return modoru(); if ('w' in b.dataset){ D.q = q.value = b.dataset.w; if (!D.q) D.b = -1; narabe(true); q.focus({ preventScroll:true }); } });
+  S.on(root, 'change', (e) => { if (e.target.closest('.ji')) kaeru(+e.target.value); });
+  const roll = () => okuri(); window.addEventListener('scroll', roll, { passive:true }); S.offs.push(() => window.removeEventListener('scroll', roll));
+  q.value = D.q; narabe(); moji(D.j); if (D.i >= 0){ kaku(D.i); top.hidden = true; yo.hidden = false; okuri(); } shirushi();
+
+  const zero = () => { if (D.i >= 0) modoru(false); D.y.fill(0); D.b = -1; D.q = q.value = ''; moji(1); narabe(); shirushi(); };
+  let rt = 0; const ato = (f, t) => { clearTimeout(rt); rt = setTimeout(f, t); };
+  S.on(root, 'pointerdown', () => clearTimeout(rt)); S.on(root, 'click', (e) => { if (e.isTrusted) clearTimeout(rt); });   // 見本の動きの途中でさわったら、その人の操作を先に
+  S.miseru = () => { zero(); hiraku(0, $('.ki1'), false); D.y[0] = 0; ato(() => { if (D.i === 0){ modoru(false); D.y[0] = 0; shirushi(); } }, 900); };
+  S.wake = (b) => { zero(); D.b = b; narabe(true); };
+  S.sagasu = (w) => { zero(); D.q = q.value = w; narabe(true); };
+  S.yomikake = () => { zero(); D.y = [.42, 1, 0, 0, 1, 0, 0, .5, 0]; shirushi(); };
+  S.moji = (j) => { if (D.i < 0){ zero(); hiraku(0, null, false); } const f = () => { const x = $$('.ji input')[j]; if (!x) return; const h = $('.hon2').getBoundingClientRect(); if (h.top > innerHeight * .4 || h.bottom < innerHeight * .6) window.scrollBy({ top:h.top - cover(S) - 70, behavior:'instant' }); x.checked = true; kaeru(j); }; if (S.has('move') && !S.still) ato(f, 500); else f(); };
+  return () => { clearTimeout(rt); clearTimeout(kOff); clearTimeout(sT); };
+}
+
+const KK1 = [
+  ['題字', '「[[かど]]」、そえる文「[[町の角の、小さな仕事を読む]]」、2027年11月9日（火）。架空の坂下町の、仕事の読み物'],
+  ['今週の1本', '食べもの「[[午前4時の豆腐屋は、水の音から始まる]]」。はじめの文「[[豆が水を飲む音を聞いて、その日の仕事を決める人がいる。]]」。本文は約840字、小見出し3つ'],
+  ['食べもの2本', '「[[定食屋の黒板は、11時20分に消される]]」「[[パン屋の裏口に、9時に来る人]]」'],
+  ['直す3本', '「[[時計屋が、時計を合わせない理由]]」「[[かさを直す人は、雨の日に休む]]」「[[ピアノの調律師は、最後に窓をしめる]]」'],
+  ['町を動かす3本', '「[[渡し船の船長は、川の色で休みを決める]]」「[[銭湯のえんとつは、3時に細くなる]]」「[[郵便配達は、坂の上から配る]]」。この8本の本文は、どれも140〜190字'],
+  ['一覧の組み方', '右はしに縦の題字、その左に縦の見出しと大きな絵。下に8本を4列で。区切りは線だけ'],
+  ['記事の組み方', '左に残りの時間、右に本文（1行37字まで）。終わりに「次に読むなら」を3本'],
+  ['長さの印', '細い横線の束。線1本が50文字。読む時間は、1分に400文字で計算'],
+  ['スマホ', '題字は横にして上へ。1本目だけ縦の見出しを残し、8本は絵を左に置いた1列'],
+];
+const KK2 = [['見出し', 'Kaisei Tokumin 800。題字104px、1本目44px、記事の題42px、一覧18px'], ['本文', 'Zen Old Mincho 400。18px、行の高さ2.05'], ['そえる字', '13px。分類・日付・読む時間'], ['スマホ', '題字50px、1本目30px、記事の題25px']];
+const KK3 = [['紙', '#ffffff。生成りにはしない'], ['墨', '#1d1b1a。字と、線と、「読む」のボタン'], ['臙脂（えんじ。暗い赤）', '#9b1c31。題字、読んだ所の線、選んでいる物'], ['そえる字', '#5c5751']];
+const KK4 = [['絵9枚', '[[桶の豆腐、ばらばらの時刻の時計、渡し船、魚と黒板、骨の折れたかさ、銭湯のえんとつ、パンの耳とにわとり、けんばん、坂を下る自転車]]。墨・臙脂・灰 #dedbd6・白の4つだけ。縦2・横3の割合']];
+const KK5 = [['文字の大きさ', '16・18・22px を0.32秒でつなぐ。その間ずっと、読んでいた行を同じ高さに保つ'], ['行の印', '左はしに臙脂の縦線。1.5秒で消える'], ['記事を開く', '一覧の絵が、記事の絵の場所まで0.46秒で動く。戻る時は逆'], ['しぼりこみ', '残る記事が、0.38秒で新しい場所へ動く']];
+const KK6 = [
+  ['読みかけ', '線の束が、読んだ所まで赤い。ボタンは「続きから読む（あと約2分）」。押すと、前の所から始まる'], ['読み終えた', '線が全部赤くなり、題の字が少しうすくなる'],
+  ['さがす', '題と本文の両方から。全角でも半角でも同じ'], ['見つからない', '「[[「ラーメン」が出てくる記事は、まだありません]]」。この町にある言葉（[[水・音・魚・雨]]）を、本数といっしょに出す'],
+  ['一覧へ戻る', '開く前に見ていた所へ戻る'],
+];
+const KKN = '架空の町の仕事を書いた、読み物サイト「[[かど]]」の、トップと記事のページを作ります。';
+
+IT.kado = XS.item({
+  cls:'mx-x-site-kado', name:'町の読み物サイト：長さを線の数で見せ、文字を大きくしても、読んでいた行が動かない', en:'Editorial Site',
+  head:['町の読み物サイト', '1本選んで、最後まで読む'],
+  kata:['いちばん読んでほしい[[1本]]を、とびぬけて大きく置く。残りは同じ大きさで並べる。', '記事の[[長さ]]を、開く前に、目で見て分かる形にする。', '読んだ所は、その[[長さの印]]の中で色を変え、続きから読めるようにする。', '文字の大きさは読む人が決める。替えても、[[読んでいた行]]は動かさない。'],
+  tags:['読み物', '記事', '縦書き', '文字の大きさ'],
+  desc:'町の小さな仕事を書いた記事が9本ある、読み物サイトです。全部、最後まで読めます。細い線の束は記事の長さで、読んだ所まで赤くなります。記事を開いて文字の大きさを替えても、読んでいた行は、画面の同じ高さに残ります。',
+  html:kadoHTML, build:kado,
+  steps:[
+    { id:'frame', now:'大きい1本と、同じ大きさの8本。区切りは線だけ。', facts:KK1,
+      ask:KKN + '新聞の1面のように、[[1本だけ]]を大きく、残りの8本は同じ大きさの4列にします。題字と[[1本目]]の見出しは縦書き。囲みの箱は使わず、細い線だけで区切ります。どの記事にも、長さを表す[[横線の束]]を付けてください。線1本が50文字です。押すと同じページの中で記事が開き、「一覧へ戻る」で元の所へ戻ります。まず灰色の箱と14pxの文字だけで作ります。',
+      mine:'かど＝自分のサイトの名前。1本目＝今週いちばん読んでほしい物。線の束＝動画の分数、曲の長さ、料理の手順の数。',
+      uses:[['motion-design/layout', 'たたんだ新聞を開くたび、3秒・30秒・3分の紙面になる', '読むのにかかる長さを、紙面の形で見せる考えを借りました。', '.hoka, .yomu'], ['web-design/text', '縦書き', '題字と1本目の見出しだけを縦に。数字は、寝かせずに立てました。', '.ichi, .yomu']] },
+    { id:'type', now:'見出しは黒々と、本文は細く広く。', facts:KK2,
+      ask:'文字だけで、読み物の顔を作ります。見出しは、線の太い所と細い所がはっきりした明朝を、いちばん太く。[[題字]]は思いきって大きく、一覧の見出しの5倍より大きくします。本文は細めの明朝で、行の間を広くとってください。1行は37字までにすると、次の行の頭を見失いません。読む時間や日付は小さくまとめます。',
+      mine:'太い明朝＝読み物の顔になる書体。見出しにだけ使い、本文は読みやすい細い物に分ける。',
+      uses:[['color-typography/typo', '行間（行の高さ）', '長い文なので、字の大きさの2倍より少し広くしました。', '.hoka, .yomu']] },
+    { id:'color', now:'白い紙に、墨と臙脂の2色だけ。', facts:KK3,
+      ask:'2色で刷った印刷物のようにします。紙はまっ白、字は墨、強い色は[[臙脂]]1つだけ。臙脂を使うのは、題字と、「読んだ所」と、選んでいる物です。リンクやボタンの色を、ほかに増やさないでください。',
+      mine:'臙脂＝「あなたが読んだ所」の色。だから、飾りには使わない。',
+      uses:[['glossary/design', 'メインカラー・アクセントカラー', '強い色を1つにしぼり、使う所を3つに決めました。', '.dai, .yomu']] },
+    { id:'art', now:'9本に1枚ずつ、2色刷りの絵が入った。', facts:KK4,
+      ask:'記事ごとに1枚、その店の道具を大きく描きます。SVG で、[[墨・臙脂・灰・白]]だけ。人の顔は描かず、[[桶の豆腐]]や[[骨の折れたかさ]]のように、話の中心の物を画面いっぱいに置いてください。同じ色で9枚そろえると、どの記事も同じ雑誌に見えます。',
+      mine:'店の道具＝話の中心にある物。写真がある時は、2色に変えてから並べると、同じようにそろう。',
+      uses:[['motion-design/hero', '木版画の美術館：4枚の版で、魚と題字が1色ずつそろう', '版画のように、少ない色を重ねて絵にしました。', '.ichi, .yomu']] },
+    { id:'move', now:'絵が記事へ動き、文字を替えても行が残る。', facts:KK5, at:'.ichi, .yomu', show:(S) => S.miseru(),
+      ask:'読む人の目を、迷わせない動きだけを付けます。記事を開く時は、一覧の絵が、そのまま記事の絵の場所へ動きます。[[文字の大きさ]]を替えた時は、画面のまん中あたりで読んでいた1文字を覚えておき、大きさが変わる間ずっと、その字が同じ高さにあるように、ページの位置を直してください。どの行かは、左はしの短い[[縦線]]で知らせます。',
+      mine:'読んでいた行＝いま見ている物。地図の広さや、表の行の高さを替える時も、見ている所を動かさない。',
+      tries:[['文字を大きくする', (S) => S.moji(2), '.yomu, .ichi'], ['「直す」だけにする', (S) => S.wake(1), '.hoka, .yomu']],
+      uses:[['motion-creatures/ui', '読んでいる行だけ動かない連絡板', 'まわりが変わっても、読んでいる行は動かさない考えです。', '.yomu, .ichi'], ['motion/loop', '読む場所の近くでは動かさない', '本文の中には、動く物を1つも置きません。', '.yomu, .hoka']] },
+    { id:'done', now:'続きから読める。見つからない時も、次の言葉がある。', facts:KK6, open:(S) => S.yomikake(),
+      ask:'戻ってきた人のための状態を足します。読みかけの記事は、[[線の束]]が読んだ所まで赤くなり、「続きから読む」で前の所から始まります。言葉でさがす欄は、題だけでなく本文も調べてください。見つからない時は「ありません」で終わらせず、この町で見つかる言葉を、本数つきのボタンで出します。記事の終わりには、同じ分類のまだ読んでいない記事を先に並べます。',
+      mine:'見つからない時の言葉＝自分のサイトに、かならずある物。押せば1本は見つかるようにする。',
+      changes:[['読みかけ', '.ichi, .yomu', '続きと、残りの分が分かる', (S) => S.yomikake()], ['「水」でさがす', '.hoka, .yomu', '本文の中の言葉も見つかる', (S) => S.sagasu('水')], ['見つからない', '.hoka, .yomu', 'この町にある言葉をすすめる', (S) => S.sagasu('ラーメン')], ['大きい文字', '.yomu, .ichi', '読んでいた行は、そのまま', (S) => S.moji(2)]],
+      uses:[['ui-components/display', '空の状態', '見つからない時に、次に押す物を置きました。', '.hoka, .yomu'], ['release/a11y', '文字サイズを拡大しても崩れない', '本文だけでなく、小見出しも同じ割合で大きくなります。', '.yomu, .ichi']] },
+  ],
+  fixes:[
+    ['角の丸い白い箱に、写真と題が入って3列に並ぶ、よくあるブログの一覧になった。', '箱、影、丸い角をやめてください。1本目だけを横幅いっぱいに大きくし、見出しを縦書きに。残りは4列にして、列の間に細い[[縦線]]を1本ずつ引いて区切ります。'],
+    ['文字を大きくすると、読んでいた所が、画面の外へ行ってしまう。', '替える前に、画面のまん中の1文字を caretPositionFromPoint で調べ、その高さを覚えます。替えた後にもう一度高さを測り、差の分だけ、すぐに（なめらかにせず）スクロールしてください。'],
+  ],
+  recipe:[['題字', '104px、縦書き。一覧の見出しの約6倍'], ['本文', '18px、行の高さ2.05、1行37字まで'], ['文字の大きさ', '16・18・22px、0.32秒'], ['長さの印', '太さ2px、間2px。線1本が50文字'], ['絵', '縦2・横3。墨・臙脂・灰・白']],
+  reduce:'絵は動かず、記事がすぐに開きます。文字の大きさもすぐに替わり、読んでいた行は、同じ高さに残ります。',
+  prompt:`${KKN}HTML・CSS・JavaScript だけの1ページで、外部の画像は使いません。
+・組み方：新聞の1面のように、1本だけ大きく、8本は4列。題字と1本目の見出しは縦書き。区切りは細い線だけ。
+・動き：文字の大きさを替えても、読んでいた行が、画面の同じ高さに残る。
+・終わり方：最後まで読むと、長さの印が全部赤くなり、まだ読んでいない3本が出る。
+・入れない物：角の丸い箱、影、生成り色の背景、題の上の小さな英語、本文の中で動く物。
+【中身】本文も、短い段落に分けて全部書く
+${XS.list(KK1)}
+【文字】
+${XS.list(KK2)}
+【色】
+${XS.list(KK3)}
+【絵】SVG で描く
+${XS.list(KK4)}
+【動き】
+${XS.list(KK5)}
+【状態】
+${XS.list(KK6)}`,
+  code:`<!-- このまま .html として保存すると動く。文字の大きさを替えても、読んでいた行が動かない所だけの、いちばん小さい形 -->
+<style>
+  html{ overflow-anchor:none; }               /* ブラウザの自動の位置合わせと、けんかさせない */
+  body{ margin:0; color:#1d1b1a; font:16px/1.8 serif; }
+  .ue{ position:sticky; top:0; z-index:1; display:flex; gap:8px; padding:8px 24px; background:#fff; border-bottom:1px solid; }
+  .ue button{ min-width:48px; min-height:44px; font:inherit; color:inherit; background:none; border:0; border-bottom:3px solid transparent; }
+  .ue [aria-pressed=true]{ color:#9b1c31; border-color:#9b1c31; }
+  #hon{ max-width:37em; padding:8px 24px 60vh; font-size:18px; line-height:2.05; }
+  #koko{ position:fixed; left:10px; width:4px; background:#9b1c31; opacity:0; transition:opacity .25s; }
+</style>
+<div class="ue" role="group" aria-label="文字の大きさ"><button data-p="16">小</button><button data-p="18">中</button><button data-p="22">大</button></div>
+<article id="hon"></article><i id="koko"></i>
+<script>
+const BUN = ['戸を開けて最初に聞こえるのは、水の音だ。ゆうべ水につけた豆が、倍よりも重くなっている。', '夏は8時間ほど、冬は15時間をこえる日もある。寒い夜は、豆が水を飲むのに時間がかかるからだ。', 'にがりを落としたら、あとは、さわらない。豆腐を作るのは、その2分だけだ。'];
+hon.innerHTML = Array.from({ length:15 }, (_, i) => '<p>' + (i + 1) + '　' + BUN[i % 3] + '</p>').join('');
+let px = 18, ban = 0, kesu = 0;
+function gyo(){                                // 画面のまん中あたりにある1文字
+  const x = hon.getBoundingClientRect().left + 40, y = innerHeight * .46, d = document;
+  const c = d.caretPositionFromPoint?.(x, y), q = c ? null : d.caretRangeFromPoint?.(x, y);
+  const n = c ? c.offsetNode : q?.startContainer, o = c ? c.offset : q?.startOffset;
+  if (!n || n.nodeType !== 3 || !hon.contains(n)) return null;
+  const r = d.createRange(); r.setStart(n, o); r.setEnd(n, Math.min(n.length, o + 1)); return r;
+}
+function kaeru(to){
+  const g = gyo(), y0 = g?.getBoundingClientRect().top, from = px, t0 = performance.now(), me = ++ban;
+  const sec = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 320;
+  (function koma(t){
+    if (me !== ban) return;
+    const k = sec ? Math.min(1, Math.max(0, t - t0) / sec) : 1; px = from + (to - from) * k; hon.style.fontSize = px + 'px';
+    if (g){                                    // 動いた分だけ、ページを戻す
+      scrollBy({ top:g.getBoundingClientRect().top - y0, behavior:'instant' });
+      const b = g.getBoundingClientRect(); koko.style.cssText = 'opacity:1;top:' + (b.top - 4) + 'px;height:' + (b.height + 8) + 'px';
+    }
+    if (k < 1) requestAnimationFrame(koma); else { clearTimeout(kesu); kesu = setTimeout(() => { koko.style.opacity = 0; }, 1500); }
+  })(t0);
+}
+const ue = document.querySelector('.ue'), mark = (p) => ue.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.p === p));
+ue.onclick = (e) => { const p = +e.target.dataset.p; if (p){ mark(p); kaeru(p); } };
+mark(18);
+</script>`,
+});
+
 const pick = (...k) => k.filter((x) => IT[x]).map((x) => IT[x]);
 TABS.push(XS.tab({ id:'site', label:'お店と会社のサイト', icon:'▤',
   intro:'どの会社でも作る<b>定番のページ</b>です（店・会社・人・数字は、すべて架空）。',
