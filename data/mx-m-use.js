@@ -1195,6 +1195,179 @@ IT.range = US.item({
 【動きを減らす設定】すべらせずに、すぐ移す。`,
 });
 
+IT.cols = US.item({
+  cls:'um-cols', name:'列の幅の変更と、列の固定ができる表', en:'Resizable and pinned table columns', tags:['表', '列', 'ドラッグ'],
+  desc:'野菜の卸の出荷表です。<b>見出しの右はしを引くと列の幅が変わり、いちばんせまい所では、線が太くなって手応えが返ります。</b>固定した列は左へすべって集まり、横へ送っても残ります。固定しすぎて動く所が無くなる時は、断って理由を出します。引っぱらずに、上のボタンでも全部できます。',
+  html:`
+    <div class="box">
+      <div class="top"><h3>6月8日（火）の出荷</h3><p>7品・296箱</p><button type="button" class="reset">はじめの形に戻す</button></div>
+      <div class="tool"><p class="say" role="status"></p>
+        <div class="btns" role="group" aria-label="選んだ列"><button type="button" data-do="narrow">せまく</button><button type="button" data-do="widen">広く</button><button type="button" data-do="fit">字に合わせる</button><button type="button" data-do="pin">左に固定する</button></div></div>
+      <div class="scr" role="region" aria-label="出荷表。横に動かせます" tabindex="0"><table></table><i class="rail" hidden><b></b></i></div>
+    </div>`,
+  css:`
+    .um-cols{
+      --main:#1f5a2b;      /* 見出しの行 */
+      --pick:#e6f0e2;      /* 選んだ列 */
+      --ink:#16211a; --line:#c6d0c4; --sub:#4f5d52; --stop:#a8420c; --focus:#0a5fd0;
+      --side:24px;         /* 左右の余白 */
+      --ease:cubic-bezier(.2, .7, .3, 1);
+      color:var(--ink); background:#fff; font-size:14px; font-variant-numeric:tabular-nums;
+    }
+    .um-cols button{ font:inherit; color:inherit; }
+    .um-cols .top{ display:flex; flex-wrap:wrap; align-items:baseline; gap:0 16px; padding:16px var(--side) 8px; } .um-cols h3{ margin:0; font-size:20px; line-height:1.5; } .um-cols p{ margin:0; }
+    .um-cols .reset{ margin-left:auto; min-height:44px; padding:0; border:0; background:none; text-decoration:underline; text-underline-offset:4px; cursor:pointer; }
+    .um-cols .tool{ display:flex; align-items:center; gap:8px 16px; min-height:60px; padding:8px var(--side); border-top:1px solid var(--line); }
+    .um-cols .say{ flex:1; min-width:0; line-height:1.55; word-break:auto-phrase; } .um-cols .say.ng{ color:var(--stop); font-weight:700; }
+    .um-cols .btns{ display:flex; } .um-cols .btns button{ min-height:44px; margin-left:-1px; padding:0 14px; border:1px solid var(--main); background:#fff; color:var(--main); font-weight:700; white-space:nowrap; cursor:pointer; } .um-cols .btns button:hover{ background:var(--pick); }
+    .um-cols .btns [data-do=pin]{ min-width:124px; }
+    .um-cols .scr{ position:relative; overflow-x:auto; border-top:2px solid var(--main); }
+    .um-cols table{ width:0; table-layout:fixed; border-collapse:separate; border-spacing:0; line-height:1.4; }
+    .um-cols th, .um-cols td{ position:relative; height:44px; padding:0 12px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); background:#fff; text-align:left; font-weight:400; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .um-cols .r{ text-align:right; }
+    .um-cols thead th{ padding:0; border-color:#52805b; background:var(--main); color:#fff; overflow:visible; }
+    .um-cols .soft thead th{ transition:width .22s var(--ease); }
+    .um-cols .nm{ display:block; width:100%; height:44px; padding:0 12px; border:0; background:none; font-weight:700; text-align:inherit; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; } .um-cols .nm:hover{ text-decoration:underline; text-underline-offset:4px; }
+    .um-cols tbody tr > :first-child, .um-cols th:first-child .nm{ padding-left:var(--side); }      /* いちばん左の字を、上の見出しとそろえる */
+    .um-cols .on{ background:var(--pick); } .um-cols thead .on{ background:var(--pick); color:var(--ink); }
+    /* 引く所。見た目は細い線、つかめる幅は24px */
+    .um-cols .rz{ position:absolute; z-index:1; top:0; right:-12px; width:24px; height:44px; cursor:col-resize; touch-action:none; }
+    .um-cols .rz::after{ content:""; position:absolute; left:11px; top:12px; width:2px; height:20px; background:#fff; } .um-cols .on .rz::after{ background:var(--main); }
+    .um-cols .rz:hover::after{ top:0; height:44px; }
+    .um-cols tr :last-child .rz{ right:0; } 
+    /* 固定した列。横へ送っても左に残る */
+    .um-cols .pin{ position:sticky; z-index:2; } .um-cols thead .pin{ z-index:3; } .um-cols .edge{ border-right:3px solid var(--main); }
+    /* 引いている間の、縦の線と、幅の札 */
+    .um-cols .rail{ position:absolute; z-index:4; top:0; bottom:0; left:0; width:2px; margin-left:-2px; background:var(--ink); pointer-events:none; }
+    .um-cols .rail b{ position:absolute; top:52px; left:10px; padding:2px 8px; background:var(--ink); color:#fff; font-size:13px; font-style:normal; white-space:nowrap; } .um-cols .rail.left b{ left:auto; right:10px; }
+    .um-cols .rail.hit{ width:6px; margin-left:-4px; background:var(--stop); } .um-cols .rail.hit b{ background:var(--stop); }
+    .um-cols .scr:focus-visible{ outline:3px solid var(--focus); outline-offset:-3px; } .um-cols button:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; } .um-cols .nm:focus-visible{ outline-offset:-4px; --focus:#fff; } .um-cols .on .nm:focus-visible{ --focus:#0a5fd0; }
+    .um-cols [hidden]{ display:none; }
+    @container (max-width:760px){
+      .um-cols .box{ --side:16px; } .um-cols .top{ padding-top:12px; } .um-cols .tool{ flex-direction:column; align-items:stretch; } .um-cols .say{ min-height:44px; }
+      .um-cols .btns{ display:grid; grid-template-columns:1fr 1fr; gap:8px; } .um-cols .btns button{ margin:0; }
+    }
+    @media (prefers-reduced-motion:reduce){ .um-cols .soft thead th{ transition:none; } }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), $$ = (q) => [...root.querySelectorAll(q)], table = $('table'), wrap = $('.scr'), rail = $('.rail'), say = $('.say'), calm = matchMedia('(prefers-reduced-motion:reduce)');
+    // 列の名前・はじめの幅・1なら右にそろえる
+    const MIN = 72, MAX = 360, COLS = [['品名', 132], ['産地', 104], ['規格', 112], ['箱', 72, 1], ['1箱の値段', 104, 1], ['出荷先', 160], ['積みこみ', 104], ['備考', 236]];
+    const DATA = [
+      ['トマト', '日向沢', 'M・4kg', 62, '1,480円', '中央市場 東棟', '4:30', '赤みの強い物を上の段に'],
+      ['きゅうり', '高瀬', 'A・5kg', 48, '1,150円', '中央市場 東棟', '4:30', ''],
+      ['なす', '西の谷', 'L・4kg', 35, '1,320円', '中央市場 西棟', '5:00', ''],
+      ['レタス', '北の原', '16玉', 54, '1,680円', '港の青果センター', '3:50', '保冷車。下に重い箱を置かない'],
+      ['とうもろこし', '北の原', '2L・20本', 40, '2,240円', '港の青果センター', '3:50', '朝どり。昼までに届ける'],
+      ['枝豆', '砂丘', '200g・20袋', 36, '3,100円', '駅前の直売所', '6:15', ''],
+      ['メロン', '砂丘', '2L・5玉', 21, '4,800円', '駅前の直売所', '6:15', '1箱ずつ緩衝材を入れる'],
+    ];
+    let w, pins, now, drag = null;      // 列の幅・固定した列（固定した順）・選んでいる列
+
+    const attr = (k) => ' data-c="' + k + '"' + (COLS[k][2] ? ' class="r"' : '');
+    table.innerHTML = '<thead><tr>' + COLS.map(([n], k) => '<th scope="col"' + attr(k) + '><button type="button" class="nm" aria-pressed="false">' + n + '</button><span class="rz" aria-hidden="true"></span></th>').join('') + '</tr></thead>'
+      + '<tbody>' + DATA.map((d) => '<tr>' + d.map((v, k) => k ? '<td' + attr(k) + ' title="' + v + '">' + v + '</td>' : '<th scope="row"' + attr(k) + ' title="' + v + '">' + v + '</th>').join('') + '</tr>').join('') + '</tbody>';
+    const cells = (k) => $$('[data-c="' + k + '"]'), head = (k) => cells(k)[0], tell = (t, bad) => { say.textContent = t; say.classList.toggle('ng', !!bad); };
+    const order = () => [...pins, ...COLS.map((_, k) => k).filter((k) => !pins.includes(k))];
+
+    function draw(){
+      let left = 0;
+      COLS.forEach((_, k) => {
+        head(k).style.width = w[k] + 'px'; head(k).firstChild.setAttribute('aria-pressed', String(k === now));
+        cells(k).forEach((c) => { c.classList.toggle('on', k === now); c.classList.toggle('pin', pins.includes(k)); c.classList.toggle('edge', k === pins.at(-1)); c.style.left = ''; });
+      });
+      pins.forEach((k) => { cells(k).forEach((c) => { c.style.left = left + 'px'; }); left += w[k]; }); wrap.style.scrollPaddingLeft = left + 'px';
+      $('[data-do=pin]').textContent = pins.includes(now) ? '固定を外す' : '左に固定する';
+    }
+    // 幅をなめらかに替える（ボタンから替えた時だけ。引いている間は、指にそのままついていく）
+    function size(k, v){ const to = Math.round(Math.min(MAX, Math.max(MIN, v))); table.classList.add('soft'); w[k] = to; draw(); return to; }
+    // 列の並びを替えて、前の場所からすべらせる
+    function sort(change){
+      const was = COLS.map((_, k) => head(k).getBoundingClientRect().left); change();
+      $$('tr').forEach((tr) => tr.append(...order().map((k) => tr.querySelector('[data-c="' + k + '"]')))); draw(); if (calm.matches) return;
+      COLS.forEach((_, k) => {
+        const d = was[k] - head(k).getBoundingClientRect().left; if (!d) return;
+        cells(k).forEach((c) => c.animate({ transform:[`translateX(${d}px)`, 'none'] }, { duration:320, easing:'cubic-bezier(.3, .7, .2, 1)' }));
+      });
+    }
+    function choose(k, see){
+      now = k; draw(); if (see && !pins.includes(k)) head(k).scrollIntoView({ block:'nearest', inline:'nearest' });      // 半分かくれた列を押したら、全部見せる
+      tell('「' + COLS[k][0] + '」の列　幅' + w[k] + 'px' + (pins.includes(k) ? '・固定中' : ''));
+    }
+    function pin(){
+      const name = COLS[now][0];
+      if (pins.includes(now)){ sort(() => { pins = pins.filter((k) => k !== now); }); return tell('「' + name + '」の固定を外し、元の場所に戻しました'); }
+      const rest = wrap.clientWidth - pins.reduce((s, k) => s + w[k], 0) - w[now];
+      if (rest < wrap.clientWidth / 4){        // 横に動く所が4分の1より少なくなるなら、断る
+        if (!calm.matches) cells(now).forEach((c) => c.animate({ transform:['none', 'translateX(-9px)', 'none'] }, { duration:240, easing:'ease-out' }));
+        return tell('横に動く所が足りなくなります。先に「' + COLS[pins.at(-1) ?? now][0] + '」' + (pins.length ? 'の固定を外してください' : 'をせまくしてください'), true);
+      }
+      sort(() => { pins = [...pins, now]; }); tell('「' + name + '」を左に固定しました。横へ送っても残ります');
+    }
+    // その列でいちばん長い字の幅を測る
+    function fit(k){
+      const r = document.createRange();
+      return Math.max(...cells(k).map((c, i) => { r.selectNodeContents(i ? c : c.firstChild); return Math.ceil(r.getBoundingClientRect().width); })) + (order()[0] === k ? 38 : 26);      // 足す分は、左右の余白
+    }
+
+    $('.btns').addEventListener('click', (e) => {
+      const d = e.target.dataset.do, name = '「' + COLS[now][0] + '」'; if (!d) return; if (d === 'pin') return pin();
+      const was = w[now], to = size(now, d === 'fit' ? fit(now) : was + (d === 'widen' ? 24 : -24)), stuck = to === was && d !== 'fit';
+      tell(stuck ? name + 'は、これより' + (to === MIN ? 'せまく' : '広く') + 'できません（' + to + 'px）' : name + 'の幅を' + to + 'pxにしました', stuck);
+    });
+    table.addEventListener('click', (e) => { const b = e.target.closest('.nm'); if (b) choose(+b.parentNode.dataset.c, true); });
+    table.addEventListener('dblclick', (e) => {
+      const z = e.target.closest('.rz'); if (!z) return;
+      choose(+z.parentNode.dataset.c); tell('「' + COLS[now][0] + '」の幅を、字に合わせて' + size(now, fit(now)) + 'pxにしました');
+    });
+
+    // 見出しの右はしを引く
+    const rule = () => {                                  // 縦の線を、列の右はしに合わせる。札は、はみ出す側なら左に出す
+      const r = head(drag.k).getBoundingClientRect(), W = wrap.getBoundingClientRect();
+      rail.style.transform = `translateX(${r.right - W.left + wrap.scrollLeft}px)`; rail.classList.toggle('left', r.right - W.left > wrap.clientWidth - 150);
+    };
+    table.addEventListener('pointerdown', (e) => {
+      const z = e.target.closest('.rz'); if (!z || e.button) return; e.preventDefault();
+      const k = +z.parentNode.dataset.c; table.classList.remove('soft'); choose(k); drag = { k, x:e.clientX, w:w[k], hit:false }; try{ z.setPointerCapture(e.pointerId); }catch{}
+      rail.hidden = false; rail.className = 'rail'; rail.firstChild.textContent = w[k] + 'px'; rule();
+    });
+    table.addEventListener('pointermove', (e) => {
+      if (!drag) return; const want = drag.w + e.clientX - drag.x, v = Math.round(Math.min(MAX, Math.max(MIN, want))), hit = want < MIN || want > MAX;
+      w[drag.k] = v; draw(); rule(); rail.classList.toggle('hit', hit);
+      say.textContent = '「' + COLS[drag.k][0] + '」の列　幅' + v + 'px' + (hit ? v === MIN ? '（いちばんせまい）' : '（いちばん広い）' : ''); rail.firstChild.textContent = v + 'px';
+      if (hit && !drag.hit && !calm.matches) rail.animate({ translate:['0', (v === MIN ? '-7px' : '7px'), '0'] }, { duration:200, easing:'ease-out' });   // 当たった瞬間だけ、少し行きすぎて戻る
+      drag.hit = hit;
+    });
+    const end = () => {
+      if (!drag) return; const { k, hit } = drag; drag = null; rail.hidden = true;
+      tell('「' + COLS[k][0] + '」の幅を' + w[k] + 'pxにしました' + (hit ? '。これがいちばん' + (w[k] === MIN ? 'せまい' : '広い') + '幅です' : ''));
+    };
+    table.addEventListener('pointerup', end); table.addEventListener('pointercancel', end);
+    $('.reset').addEventListener('click', () => {
+      table.classList.add('soft'); sort(() => { w = COLS.map((c) => c[1]); pins = [0]; });
+      wrap.scrollTo({ left:0, behavior:calm.matches ? 'auto' : 'smooth' }); tell('幅と固定を、はじめの形に戻しました');
+    });
+
+    w = COLS.map((c) => c[1]); pins = [0]; now = 5; draw(); tell('見出しを押して列を選ぶか、見出しの右はしを引いてください');
+  },
+  states:[
+    { t:'ふつう', note:'「品名」は固定してあります。色の付いた列が、上のボタンで変える相手です。' },
+    { t:'引いている途中', note:'縦の線と幅の数が出て、下の行まで同時に動きます。', do:async (u) => { await u.drag(u.$$('.rz')[1], 44, 0, 400, false); } },
+    { t:'いちばんせまい', note:'72pxで止まります。線が太くなり、指がその先へ行っても、列は動きません。', do:async (u) => { await u.drag(u.$$('.rz')[1], -64, 0, 400, false); } },
+    { t:'字に合わせた', note:'いちばん長い字が、ちょうど入る幅です。見出しの右はしを2回押しても同じです。', do:async (u) => { u.click(u.$$('.nm')[7]); u.click('[data-do=fit]'); await u.wait(300); } },
+    { t:'2列を固定して送った', note:'「品名」と「箱」が左に残り、ほかの列は下をくぐります。', do:async (u) => { u.click(u.$$('.nm')[3]); u.click('[data-do=pin]'); await u.wait(350); u.$('.scr').scrollLeft = 260; } },
+    { t:'固定しすぎ', note:'横に動く所が4分の1より少なくなる時は、列が少し動いて戻り、先にすることを書きます。', do:async (u) => { for (const n of ['出荷先', '備考', '産地', '規格']){ u.click(u.$$('.nm').find((b) => b.textContent === n)); u.click('[data-do=pin]'); await u.wait(60); } } },
+  ],
+  from:[['motion-machines/vehicle', '貨物列車の連結の遊び', '1つを引くと、つながった先まで順にずれ、遊びが無くなった所で止まる']],
+  recipe:[['列の幅', 'いちばんせまい72px・いちばん広い360px。ボタンは24pxずつ'], ['引く所', '見た目は2pxの線、つかめる幅は24px'], ['止まった時', '線を2pxから6pxに太くし、7px行きすぎて200ミリ秒で戻す'], ['ボタンで幅を替える', '220ミリ秒、cubic-bezier(.2, .7, .3, 1)'], ['固定する列が集まる', '320ミリ秒、cubic-bezier(.3, .7, .2, 1)'], ['固定できる量', '横に動く所が、見えている幅の4分の1より多く残るまで'], ['色', '見出し #1f5a2b／選んだ列 #e6f0e2／止まった線 #a8420c']],
+  reduce:'幅も列の並びも、すべらせずにすぐ替えます。引いている間は、指と同じに動きます。',
+  prompt:`野菜の出荷表で、列の幅を変えたり、列を左に固定したりできるようにしてください。HTML・CSS・JavaScriptだけで作ります。
+【組み方】本物の table を table-layout:fixed で作り、横に動かせる枠に入れる。見出しを押すと、その列が選ばれる。表の上に「せまく」「広く」「字に合わせる」「左に固定する」のボタンを置く。
+【動き】見出しの右はしを引くと、幅が指についてくる。縦の線と「148px」の札を出す。72pxで止め、線を太く（2pxから6px）して7pxだけ行きすぎて0.2秒で戻す。固定した列は0.32秒で左へすべって集まり、position:sticky で残る。
+【状態】いちばんせまい・いちばん広い時は、そのことを文で伝える。固定しすぎて横に動く所が4分の1より少なくなる時は断り、「先に「品名」の固定を外してください」と書く。「はじめの形に戻す」を付ける。
+【使いやすさ】引っぱらなくても、上のボタンで全部できるようにする。引く所の幅は24px。切れた字は title で読めるようにし、右はしを2回押すと字に合わせる。
+【動きを減らす設定】すべらせずに、すぐ替える。`,
+});
+
 const has = (...k) => k.map((n) => IT[n]).filter(Boolean);
 TABS.push(US.tab({
   intro:'どのサイトやアプリにもある部品に、機械の動きを1つずつ移しました。上のボタンで<b>途中・失敗・空などの状態</b>を見比べ、コードはそのまま1つのファイルとして使えます。',
