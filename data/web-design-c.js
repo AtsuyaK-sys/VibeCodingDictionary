@@ -13,9 +13,15 @@ function curveSvg(shape){
   else body = `<polyline class="curve" points="${toPoly(shape.fn)}"/>`;
   return `<svg viewBox="-6 -28 102 146"><rect class="axis" x="0" y="0" width="90" height="90"/>${body}</svg>`;
 }
+// 行きすぎる動き（back・elastic・バネ）で玉が枠の外へ出ないよう、行きすぎる分だけ始めと終わりを内側にする
+function room(shape){
+  const y = Array.from({ length:61 }, (_, i) => { const t = i / 60; if (shape.fn) return shape.fn(t); if (!shape.bez) return t; const [, b, , d] = shape.bez; return 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * d + t ** 3; });
+  const pc = (v) => (Math.max(0, v) * 100).toFixed(1);
+  return `--g0:calc(3px + ${pc(-Math.min(...y))}%);--gap:calc(23px + ${pc(Math.max(...y) - 1)}%)`;
+}
 function ease(name, en, css, shape, desc, prompt, tags){
   return { name, en, tags, desc, prompt, stage:'free', h:130,
-    demo:`<div class="ez">${curveSvg(shape)}<div class="track" style="--ez:${css}"><i></i></div></div>`,
+    demo:`<div class="ez">${curveSvg(shape)}<div class="track" style="--ez:${css};${room(shape)}"><i></i></div></div>`,
     code: css.startsWith('linear(') ? 'transition: transform .6s linear(\n' + css.slice(7, -1).split(', ').reduce((r, v, i) => r + (i % 10 ? ', ' : (i ? ',\n  ' : '  ')) + v, '') + '\n);' : `transition: transform .6s ${css};`, search: css };
 }
 const BOUNCE = toLinear(easeOutBounce, 60), ELASTIC = toLinear(easeOutElastic, 60), SPRING = toLinear(spring, 60);
@@ -81,10 +87,10 @@ TABS.push({
       { name:'ヒーローセクション', en:'hero section', demo:`<div class="wf wf-hero"><div class="nav"><b></b><span><b></b><b></b><b></b></span></div><div class="body"><div class="txt"><b style="height:16px;width:90%"></b><b style="height:16px;width:70%"></b>${U(2, [80, 60])}<i style="height:16px;width:50%;margin-top:4px"></i></div><b style="height:90%"></b></div></div>`, tags:['ファーストビュー'],
         desc:'ページを開いて最初に見える大きな領域。<b>キャッチコピー・サブコピー・CTAボタン・メインビジュアル</b>で構成する。ここで「何のサイトか」を3秒で伝える。', prompt:'ヒーローセクションを作って。左にキャッチコピー（大見出し）、サブコピー、「無料ではじめる」CTAボタン、右にメインビジュアル。スマホでは縦積みにして。',
         code:'.hero { display:grid; grid-template-columns: 1fr 1fr; align-items:center; min-height: 80vh; gap: 48px; }\n@media (max-width: 768px) { .hero { grid-template-columns: 1fr; } }' },
-      { name:'ランディングページの構成', en:'landing page structure', h:260, demo:'<div class="wf wf-lp"><i>ヒーロー（キャッチ＋CTA）</i><b>導入企業ロゴ</b><b>課題提起・特徴</b><b>機能紹介</b><b>お客様の声</b><b>料金プラン</b><b>FAQ</b><i>最後のCTA＋フッター</i></div>', tags:['LP','定番の流れ'],
+      { name:'ランディングページの構成', en:'landing page structure', h:290, demo:'<div class="wf wf-lp"><i>ヒーロー（キャッチ＋CTA）</i><b>導入企業ロゴ</b><b>課題提起・特徴</b><b>機能紹介</b><b>お客様の声</b><b>料金プラン</b><b>FAQ</b><i>最後のCTA＋フッター</i></div>', tags:['LP','定番の流れ'],
         desc:'LPの王道の流れ：<b>ヒーロー→社会的証明（ロゴ・実績）→課題→解決策（特徴）→機能→お客様の声→料金→FAQ→最後のCTA→フッター</b>。この順番を伝えるとAIは一気にLPを組み立てられる。', prompt:'以下の順でランディングページを作って：ヒーロー／導入企業ロゴ帯／こんな悩みありませんか／3つの特徴／機能紹介／お客様の声（3件）／料金プラン（3段階）／よくある質問（アコーディオン）／最後のCTA／フッター。',
         code:'<header>…</header>\n<main>\n  <section id="hero"></section> <section id="logos"></section>\n  <section id="features"></section> <section id="testimonials"></section>\n  <section id="pricing"></section> <section id="faq"></section> <section id="cta"></section>\n</main>\n<footer>…</footer>' },
-      { name:'スプリットスクリーン', en:'split screen', demo:`<div class="wf wf-split"><b style="border-radius:6px 0 0 6px"></b><div class="txt"><b style="height:14px;width:80%"></b>${U(3, [95, 85, 60])}<i style="height:14px;width:45%"></i></div></div>`, tags:['左右二分割'],
+      { name:'スプリットスクリーン', en:'split screen', demo:`<div class="wf wf-split"><b style="border-radius:2px 0 0 2px"></b><div class="txt"><b style="height:14px;width:80%"></b>${U(3, [95, 85, 60])}<i style="height:14px;width:45%"></i></div></div>`, tags:['左右二分割'],
         desc:'画面を左右半分に分け、片方に大きな画像、もう片方に文章やフォーム。ログイン画面や対比（Before/After）に。', prompt:'ログイン画面を左右2分割にして、左半分は全面写真、右半分にログインフォームを中央配置して。',
         code:'.split { display:grid; grid-template-columns: 1fr 1fr; min-height:100vh; }' },
       { name:'ジグザグ（交互配置）', en:'zigzag / alternating features', demo:`<div class="wf wf-zig">${[0,1,2].map(() => `<div><b style="height:100%"></b><div class="txt"><b style="height:9px;width:70%"></b>${U(2, [95, 75])}</div></div>`).join('')}</div>`, tags:['機能紹介'],
@@ -95,7 +101,7 @@ TABS.push({
         code:'.plans { display:grid; grid-template-columns:repeat(3,1fr); align-items:center; gap:16px; }\n.plan.featured { transform: scale(1.05); border:2px solid var(--accent); }' },
       { name:'タイムライン', en:'timeline', demo:'<div class="wf wf-time">' + '<div><b></b></div>'.repeat(4) + '</div>', tags:['沿革','手順'],
         desc:'縦線の左右に出来事を交互に配置。会社の沿革、ロードマップ、利用の流れに。', prompt:'会社の沿革を縦のタイムラインで表示して。中央に縦線、左右交互に年とできごとのカード、線上に丸いマーカー。スマホでは片側に寄せて。' },
-      { name:'フルスクリーンセクション', en:'full-screen sections', demo:'<div class="wf wf-full"><i style="background:var(--accent)">SECTION 1（100vh）</i><b style="background:#ff6b9a">SECTION 2</b><b style="background:#ffb703">SECTION 3</b></div>', tags:['100vh','scroll-snap'],
+      { name:'フルスクリーンセクション', en:'full-screen sections', demo:'<div class="wf wf-full"><i style="background:#4a2b58">SECTION 1（100vh）</i><b style="background:#d63d22">SECTION 2</b><b style="background:#137687">SECTION 3</b></div>', tags:['100vh','scroll-snap'],
         desc:'1セクション＝1画面の高さ。スクロールするたびに1画面ずつ切り替わる（scroll-snapやfullPage.js）。プレゼン型サイトや作品紹介に。', prompt:'各セクションを画面いっぱいの高さ（100dvh）にして、縦スクロールで1セクションずつピタッと止まるようにして（scroll-snap）。',
         code:'html { scroll-snap-type: y mandatory; }\nsection { height: 100dvh; scroll-snap-align: start; }' },
       { name:'フッター（大型）', en:'mega footer', demo:`<div class="wf wf-footer"><div class="cols"><div><i style="height:12px;width:60%"></i>${U(2, [90, 70])}</div>${[0,1,2,3].map(() => `<div><b style="height:7px;width:60%"></b>${U(3, [80, 60, 70])}</div>`).join('')}</div><u style="width:40%;margin:auto"></u></div>`, tags:['サイトマップ'],
@@ -128,7 +134,7 @@ TABS.push({
         code:'.page { min-height:100dvh; display:grid; place-items:center; }' },
       { name:'カンバンボード', en:'kanban board', demo:'<div class="wf wf-kanban">' + [3, 2, 4].map(n => `<div><u style="width:50%"></u>${'<b></b>'.repeat(n)}</div>`).join('') + '</div>', tags:['タスク管理','ドラッグ&ドロップ'],
         desc:'「未着手／進行中／完了」の列にカードを並べ、ドラッグで移動する。Trello風。', prompt:'タスク管理アプリをカンバンボードで作って。「未着手」「進行中」「完了」の3列で、カードをドラッグ&ドロップで列間移動でき、localStorageに保存されるようにして（SortableJS使用可）。' },
-      { name:'チャット画面', en:'chat layout', demo:'<div class="wf wf-chat"><div class="msgs"><b></b><i></i><b style="width:40%"></b><i style="width:60%"></i></div><b style="border-radius:999px"></b></div>', tags:['AIチャット'],
+      { name:'チャット画面', en:'chat layout', demo:'<div class="wf wf-chat"><div class="msgs"><b></b><i></i><b style="width:40%"></b><i style="width:60%"></i></div><b></b></div>', tags:['AIチャット'],
         desc:'下に入力欄を固定し、メッセージは下から積み上がる。相手は左・自分は右の吹き出し。', prompt:'AIチャット画面を作って。入力欄は画面下に固定、自分のメッセージは右寄せの紫の吹き出し、AIは左寄せのグレーの吹き出し。新しいメッセージが来たら自動で最下部へスクロール。Enterで送信、Shift+Enterで改行。' },
       { name:'スマホアプリ（タブバー）', en:'mobile app with bottom tab bar', demo:'<div class="wf-phone"><b style="height:10px;width:50%"></b><b style="height:40px"></b><b style="height:24px"></b><b style="height:24px"></b><div class="tabbar"><i></i><b></b><b></b><b></b></div></div>', tags:['PWA','モバイル'],
         desc:'画面下部に4〜5個のタブ（ホーム・検索・投稿・通知・マイページ）。親指で押しやすい。iPhoneの下部の安全領域（セーフエリア）に注意。', prompt:'スマホ向けアプリ風に、画面下部に固定のタブバー（ホーム／検索／お気に入り／マイページのアイコン＋ラベル）を付けて。iPhoneのホームバーに被らないよう env(safe-area-inset-bottom) で余白を取って。',
@@ -165,9 +171,9 @@ TABS.push({
       { name:'mask（マスク）', en:'mask-image', demo:'<div class="c-mask wd-art"></div>', tags:['フェード'],
         desc:'グラデーションや画像の形で要素を透かす。端をフェードアウトさせる、横スクロールの両端をぼかすなどに。', prompt:'横スクロールのリストの左右端を、mask-imageのグラデーションでフェードアウトさせて。',
         code:'.fade-edges { mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); }' },
-      { name:'z-index（重なり順）', en:'z-index / stacking context', demo:'<div class="c-z"><div style="background:#6d4cff;left:0;top:0;z-index:1">z-index:1</div><div style="background:#ff6b9a;left:45px;top:25px;z-index:3">z-index:3</div><div style="background:#ffb703;left:90px;top:50px;z-index:2">z-index:2</div></div>', tags:['よくハマる'],
+      { name:'z-index（重なり順）', en:'z-index / stacking context', demo:'<div class="c-z"><div style="background:#4a2b58;left:0;top:0;z-index:1">z-index:1</div><div style="background:#d63d22;left:45px;top:25px;z-index:3">z-index:3</div><div style="background:#137687;left:90px;top:50px;z-index:2">z-index:2</div></div>', tags:['よくハマる'],
         desc:'大きい数字ほど手前。ただし<code>position</code>指定がないと効かず、親に<code>transform</code>や<code>opacity</code>があると新しい重なりのグループ（スタッキングコンテキスト）ができて外に出られない。<b>「モーダルが後ろに隠れる」原因の大半</b>。', prompt:'モーダルが他の要素の後ろに隠れてしまう。z-indexとスタッキングコンテキストの問題を調べて、モーダルをbody直下に移す（ポータル）などで直して。' },
-      { name:'position（配置方法）', en:'static / relative / absolute / fixed / sticky', demo:'<div class="c-pos"><i style="left:8px;top:8px">relative（基準）</i><i style="right:8px;bottom:8px;background:#ff6b9a">absolute（基準から配置）</i><i style="right:8px;top:8px;background:#22c55e">fixed/sticky</i></div>', tags:['基本'],
+      { name:'position（配置方法）', en:'static / relative / absolute / fixed / sticky', demo:'<div class="c-pos"><i style="left:8px;top:8px">relative（基準）</i><i style="right:8px;bottom:8px;background:#d63d22;color:#fff">absolute（基準から配置）</i><i style="right:8px;top:8px;background:#137687;color:#fff">fixed/sticky</i></div>', tags:['基本'],
         desc:'<b>relative</b>＝基準になる／<b>absolute</b>＝基準の親の中で自由配置／<b>fixed</b>＝画面に固定／<b>sticky</b>＝スクロールで貼り付く。「absoluteがずれる」ときは親にrelativeを付け忘れていることが多い。', prompt:'カード右上に「NEW」バッジを重ねて。カードを position: relative、バッジを position: absolute; top: 8px; right: 8px で。' },
       { name:'mix-blend-mode（描画モード）', en:'mix-blend-mode', demo:'<div class="c-blend"><b>BLEND</b></div>', tags:['Photoshop的'],
         desc:'Photoshopのレイヤー描画モードと同じ。<code>difference</code>で背景に応じて文字色が反転、<code>multiply</code>で白を透過、<code>screen</code>で黒を透過。', prompt:'固定ヘッダーのロゴを mix-blend-mode: difference にして、白い背景でも黒い背景でも見えるようにして。', code:'.logo { mix-blend-mode: difference; color: #fff; }' },
@@ -183,7 +189,7 @@ TABS.push({
         desc:'ぼかし・白黒・セピア・色相回転・彩度・コントラスト・反転などを画像や要素に適用する。複数を組み合わせて写真の雰囲気を変えられる。', prompt:'アーカイブページの古い写真には filter: sepia(.6) contrast(1.1) をかけてレトロな雰囲気にして。', code:'img { filter: grayscale(1) contrast(1.1); }\nimg:hover { filter: none; }' },
       { name:'backdrop-filter（背景ぼかし）', en:'backdrop-filter', stage:'free', demo:'<div class="c-backdrop"><div>Frosted Glass</div></div>', tags:['すりガラス'],
         desc:'要素の<b>後ろにあるもの</b>をぼかす。グラスモーフィズムや、半透明の固定ヘッダーに。', prompt:'固定ヘッダーを半透明の白（rgba(255,255,255,.7)）にして、backdrop-filter: blur(12px) で後ろのコンテンツをぼかして。', code:'.header { background: rgb(255 255 255 / .7); backdrop-filter: blur(12px); }' },
-      { name:'CSS変数（カスタムプロパティ）', en:'custom properties', demo:'<div class="c-vars"><div class="chip">CSS変数で変わる</div><label style="font-size:12px">色相 <input type="range" min="0" max="360" value="255" class="hue"></label><label style="font-size:12px">角丸 <input type="range" min="0" max="30" value="10" class="rad"></label></div>', tags:['テーマ','おすすめ'],
+      { name:'CSS変数（カスタムプロパティ）', en:'custom properties', demo:'<div class="c-vars"><div class="chip">CSS変数で変わる</div><label style="font-size:13px">色相 <input type="range" min="0" max="360" value="255" class="hue"></label><label style="font-size:13px">角丸 <input type="range" min="0" max="30" value="10" class="rad"></label></div>', tags:['テーマ','おすすめ'],
         init:(el) => { const c = el.querySelector('.chip'); el.querySelector('.hue').oninput = (e) => c.style.setProperty('--hue', e.target.value); el.querySelector('.rad').oninput = (e) => c.style.setProperty('--r', e.target.value + 'px'); },
         desc:'<code>--color-primary: #6d4cff;</code> のように値に名前を付けて使い回す。色やサイズを1か所変えるだけで全体が変わる。<b>ダークモードやテーマ切替の基礎</b>。', prompt:'色・角丸・余白をすべてCSS変数（:rootにデザイントークンとして定義）で管理して、後からブランドカラーを1か所変えるだけで全体が変わるようにして。',
         code:':root { --primary: #6d4cff; --radius: 12px; }\n.btn { background: var(--primary); border-radius: var(--radius); }' },
