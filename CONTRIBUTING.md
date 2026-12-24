@@ -48,11 +48,11 @@ GitHub 上で **Pull Request** を作ると、変更の差分をページ単位�
 | `game-dev.html` | `game.js` `game-b.js` `game-b.css` |
 | `image-prompts.html` | `ig-vocab.js` `ig-a.js` `ig-b.js` `ig-c.js` `ig.css` |
 | `3d.html` | `threed-a.js` `threed-b.js` `threed.css` |
-| `motion-machines.html` | `mx-core.js`（共通の舞台） `mx-facets.js`（しぼり込みの札） `mx.css` `mx-m-*.js` `mx-m-*.css`（1タブ1ファイル。作り方：`docs/design/motion-cycles.md`） |
-| `motion-creatures.html` | `mx-core.js`（共通の舞台） `mx.css` `mx-c-*.js` `mx-c-*.css`（1タブ1ファイル。作り方：`docs/design/motion-cycles.md`） |
-| `motion-signals.html` | `mx-core.js`（共通の舞台） `mx.css` `mx-s-*.js` `mx-s-*.css`（1タブ1ファイル。作り方：`docs/design/motion-cycles.md`） |
-| `motion-3d.html` | `mx-core.js`（共通の舞台） `mx.css` `mx-d-*.js` `mx-d-*.css`（1タブ1ファイル。作り方：`docs/design/motion-cycles.md`） |
-| `motion-design.html` | `mx-core.js`（共通の舞台） `mx.css` `mx-u-*.js` `mx-u-*.css`（1タブ1ファイル。作り方：`docs/design/motion-cycles.md`） |
+| `motion-machines.html` | `mx-core.js`（共通の舞台） `mx-facets.js`（しぼり込みの札） `mx.css` `mx-m-*.js` `mx-m-*.css`（1タブ1ファイル。「実務のUI」は `mx-m-use.js` と共通の型 `mx-use-core.js`・`.css`。作り方：`docs/design/motion-cycles.md`） |
+| `motion-creatures.html` | `mx-core.js`（共通の舞台） `mx.css` `mx-c-*.js` `mx-c-*.css`（1タブ1ファイル。「実務のUI」は `mx-c-use.js` と共通の型 `mx-use-core.js`・`.css`。作り方：`docs/design/motion-cycles.md`） |
+| `motion-signals.html` | `mx-core.js`（共通の舞台） `mx.css` `mx-s-*.js` `mx-s-*.css`（1タブ1ファイル。「実務のUI」は `mx-s-use.js` と共通の型 `mx-use-core.js`・`.css`。作り方：`docs/design/motion-cycles.md`） |
+| `motion-3d.html` | `mx-core.js`（共通の舞台） `mx.css` `mx-d-*.js` `mx-d-*.css`（1タブ1ファイル。「実務のUI」は `mx-d-use.js` と共通の型 `mx-use-core.js`・`.css`。作り方：`docs/design/motion-cycles.md`） |
+| `motion-design.html` | `mx-core.js`（共通の舞台） `mx.css` `mx-u-*.js` `mx-u-*.css`（1タブ1ファイル。「実務のUI」は `mx-u-use.js` と共通の型 `mx-use-core.js`・`.css`。作り方：`docs/design/motion-cycles.md`） |
 | `showcase.html` | `mx-core.js`（共通の舞台） `mx.css` `mx-x-core.js` `mx-x-core.css`（段階と頼み方の型） `mx-x-*.js` `mx-x-*.css`（1タブ1ファイル） |
 | `web-basics.html` | `wb-core.js`（判定のしくみ） `wb-a.js` `wb-b.js` `wb.css` |
 | `spreadsheet.html` | `ss-core.js`（表計算エンジン） `ss-a.js` `ss-b.js` `ss.css` |
