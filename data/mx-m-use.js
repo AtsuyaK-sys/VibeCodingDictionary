@@ -633,6 +633,180 @@ IT.send = US.item({
 【動きを減らす設定】字はすぐ替え、線は流さずに出したままにする。`,
 });
 
+IT.import = US.item({
+  cls:'um-import', name:'ファイルをまとめて取り込む一覧', en:'Batch upload queue', tags:['取り込み', '進み具合', 'やり直し'],
+  desc:'橋の工事の写真を、台帳へまとめて入れる所です。上の枠が、1件ずつの行き先です。<b>1件が終わると黄色い札が自分の枠へ入り、0.2秒あけて次が動き出します。</b>1件が失敗しても列は止まりません。止めた物も失敗した物も、続きから送れます。',
+  html:`
+    <div class="box">
+      <div class="head"><h3>工事写真を台帳に入れる</h3><p>北川橋 補修工事　2027年2月分</p><ol class="slots" aria-hidden="true"></ol></div>
+      <div class="bar"><p class="sum">まだ選んでいません</p>
+        <label class="pick">写真を選ぶ<input type="file" multiple accept="image/*,video/*"></label><button type="button" class="all" hidden></button></div>
+      <div class="none"><p>写真をここへ落とすか、「写真を選ぶ」を押してください。</p><p class="lim">1件200MBまで。写真と動画だけ</p><button type="button" class="demo">見本の6件を入れる</button></div>
+      <ul class="list"></ul>
+      <p class="say" role="status"></p>
+    </div>`,
+  css:`
+    .um-import{
+      --mark:#ffcb05;      /* 進んだ分と、枠に入った札 */
+      --ink:#17191c; --base:#e9ebec; --line:#b9bfc3; --sub:#4d555b; --bad:#b01212; --focus:#0a5fd0;
+      --fly:420ms;         /* 札が枠へ入る長さ */
+      color:var(--ink); background:var(--base); font-variant-numeric:tabular-nums;
+    }
+    .um-import .head{ display:grid; grid-template-columns:auto 1fr; align-items:baseline; gap:0 20px; padding:18px 24px 16px; background:var(--ink); color:#fff; }
+    .um-import h3{ margin:0; font-size:20px; line-height:1.5; } .um-import .head p{ margin:0; font-size:14px; }
+    .um-import .slots{ grid-column:1 / -1; display:flex; gap:4px; height:36px; margin:12px 0 0; padding:0; list-style:none; }
+    .um-import .slots li{ position:relative; flex:1; min-width:0; border:2px solid #6b7278; font-size:14px; font-weight:700; line-height:32px; text-align:center; }
+    .um-import .slots:empty::before{ content:""; flex:1; border:2px dashed #6b7278; }
+    .um-import .slots .run{ border-color:var(--mark); }
+    .um-import .slots .done{ border-color:var(--mark); background:var(--mark); color:var(--ink); }
+    .um-import .slots :is(.fail, .bad){ border-color:#fff; } .um-import .slots :is(.fail, .bad)::after{ content:"！"; }
+    .um-import .bar{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px 24px; border-bottom:2px solid var(--ink); }
+    .um-import .sum{ flex:1 1 280px; margin:0; font-weight:700; }
+    .um-import .pick, .um-import .all, .um-import .demo, .um-import .act{ position:relative; display:inline-grid; place-items:center; min-height:44px; padding:0 18px; border:2px solid var(--ink); border-radius:2px; background:transparent; font-size:15px; font-weight:700; white-space:nowrap; cursor:pointer; }
+    .um-import .all, .um-import .demo{ background:var(--ink); color:#fff; }
+    .um-import :is(.pick, .act):hover{ background:#fff; } .um-import :is(.all, .demo):hover{ background:#3a4046; }
+    .um-import .pick input{ position:absolute; inset:0; width:100%; opacity:0; font-size:0; cursor:pointer; }
+    .um-import .list{ margin:0; padding:0 24px 12px; list-style:none; }
+    .um-import .list li{ display:grid; grid-template-columns:28px minmax(0, 1fr) 200px 176px 96px; align-items:center; gap:0 16px; min-height:56px; border-bottom:1px solid var(--line); }
+    .um-import .no{ font-weight:700; } .um-import .nm b{ display:block; font-size:15px; line-height:1.4; overflow-wrap:anywhere; } .um-import .nm small{ font-size:13px; line-height:1.4; color:var(--sub); }
+    .um-import .tr{ height:10px; background:#c9ced1; } .um-import .tr i{ display:block; height:100%; background:var(--mark); box-shadow:inset 0 0 0 1px rgb(23 25 28 / .55); transform-origin:left; transform:scaleX(var(--p, 0)); transition:transform .1s linear; }
+    .um-import .st{ font-size:14px; line-height:1.5; }
+    .um-import .act{ min-height:40px; padding:0 8px; border-width:1px; font-size:14px; }
+    .um-import li.stop .tr i{ background:repeating-linear-gradient(-45deg, var(--mark) 0 6px, #fff 6px 10px); }   /* 止めた分は、しま模様 */
+    .um-import .list .done .tr{ visibility:hidden; } .um-import li.done .act{ display:none; }
+    .um-import .list :is(.fail, .bad) .st{ color:var(--bad); font-weight:700; }
+    .um-import .list .bad .tr{ display:none; } .um-import .list .bad .st{ grid-column:3 / 5; word-break:auto-phrase; }
+    .um-import .none{ display:grid; justify-items:center; align-content:center; gap:4px; min-height:300px; margin:16px 24px 24px; padding:16px; border:2px dashed #7b848a; text-align:center; }
+    .um-import .none p{ margin:0; word-break:auto-phrase; } .um-import .lim{ font-size:14px; color:var(--sub); } .um-import .demo{ margin-top:16px; }
+    .um-import .over .none{ border-style:solid; border-color:var(--ink); background:#fff; }
+    .um-import .fly{ position:absolute; z-index:2; left:0; top:0; background:var(--mark); transform-origin:0 0; pointer-events:none; }
+    .um-import .say{ position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip-path:inset(50%); }
+    .um-import button:focus-visible, .um-import .pick:has(:focus-visible){ outline:3px solid var(--focus); outline-offset:2px; }
+    .um-import .box{ position:relative; } .um-import [hidden]{ display:none; }
+    @container (max-width:760px){
+      .um-import .head{ grid-template-columns:1fr; padding:14px 16px; } .um-import .bar{ padding:10px 16px; } .um-import .bar .pick, .um-import .bar .all{ flex:1 1 auto; padding:0 8px; }
+      .um-import .list{ padding:0 16px 8px; } .um-import .none{ margin:16px; }
+      .um-import .list li{ grid-template-columns:16px minmax(0, 1fr) 84px; gap:4px 12px; padding:10px 0; }
+      .um-import .no, .um-import .nm{ line-height:21px; } .um-import .no{ align-self:start; } .um-import .nm{ grid-column:2 / -1; } .um-import .nm b{ display:inline; margin-right:8px; }
+      .um-import .tr{ grid-area:2 / 2; align-self:end; } .um-import .st, .um-import .list .bad .st{ grid-area:3 / 2; } .um-import .list .bad .st{ grid-row:2 / 4; } .um-import .act{ grid-area:2 / 3 / 4 / 4; min-height:44px; }
+      .um-import .list .done .tr{ display:none; }
+    }
+    @media (prefers-reduced-motion:reduce){ .um-import .tr i{ transition:none; } }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), box = $('.box'), list = $('.list'), slots = $('.slots'), sum = $('.sum'), all = $('.all'), none = $('.none'), say = $('.say');
+    const calm = matchMedia('(prefers-reduced-motion:reduce)'), MAX = 200, GAP = 200;     // 1件の上限（MB）・次を始めるまでの間（ミリ秒）
+    const DEMO = [['01_着工前_全景.jpg', 8.2], ['02_足場_北側.jpg', 7.6], ['03_ひび割れ_P2橋脚.jpg', 9.1, .58], ['04_断面修復_完了.jpg', 6.8], ['05_コンクリート打設.mp4', 1240], ['06_検査_立ち会い.jpg', 7.3]];
+    let jobs = [], hold = false, rest = 0, page = 40, last = performance.now();
+
+    const size = (mb) => mb >= 1000 ? (mb / 1000).toFixed(1) + 'GB' : mb.toFixed(1) + 'MB';
+    const pct = (j) => Math.round(j.p * 100) + '%', left = (j) => (1 - j.p) * (700 + j.mb * 60) / 1000;      // 進んだ割合・残りの秒
+    // j.s（今の様子）ごとの、文とボタンの字
+    const WORD = {
+      wait:(j) => hold ? '止めています' : j.p ? pct(j) + 'の続きから' : '順番を待っています',
+      run:(j) => pct(j) + '　あと' + Math.ceil(left(j)) + '秒', stop:(j) => pct(j) + 'で止めています',
+      fail:(j) => pct(j) + 'で通信が切れた', bad:(j) => j.why, done:(j) => '台帳の' + j.page + '枚目に入った',
+    };
+    const ACT = { wait:'外す', run:'止める', stop:'続ける', fail:'やり直す', bad:'外す', done:'' };
+
+    function add(files){
+      files.forEach(([name, mb, cut]) => {
+        const j = { name, mb, cut, p:0, s:'wait', li:document.createElement('li'), slot:document.createElement('li') };
+        if (mb > MAX){ j.s = 'bad'; j.why = MAX + 'MBを超えています。短く切って、選び直してください'; }
+        else if (!/\.(jpe?g|png|heic|webp|gif|mp4|mov)$/i.test(name)){ j.s = 'bad'; j.why = '写真と動画だけ入れられます'; }
+        j.li.innerHTML = '<span class="no"></span><div class="nm"><b></b><small></small></div><div class="tr"><i></i></div>'
+          + '<span class="st"></span><button type="button" class="act"></button>';
+        j.li.querySelector('b').textContent = name; j.li.querySelector('small').textContent = size(mb);
+        j.li.querySelector('.act').addEventListener('click', () => act(j));
+        jobs.push(j); list.append(j.li); slots.append(j.slot);
+      });
+      draw(); say.textContent = files.length + '件を加えました';
+    }
+    function act(j){
+      if (j.s === 'run') j.s = 'stop';
+      else if (j.s === 'stop' || j.s === 'fail'){ j.s = 'wait'; hold = false; }                 // 続きから。止まった所は j.p に残っている
+      else{                                                                                      // 外す
+        const k = jobs.indexOf(j), next = jobs[k + 1] || jobs[k - 1]; jobs.splice(k, 1); j.li.remove(); j.slot.remove();
+        (next && next.s !== 'done' ? next.li.querySelector('.act') : $('.pick input')).focus({ preventScroll:true });
+      }
+      draw();
+    }
+    // 終わったら、札が一覧から自分の枠へ入る
+    function finish(j){
+      j.p = 1; j.s = 'done'; j.page = ++page; say.textContent = j.name + 'を台帳に入れました';
+      if (calm.matches) return draw();
+      const B = box.getBoundingClientRect(), a = j.li.querySelector('.tr').getBoundingClientRect(), b = j.slot.getBoundingClientRect(), f = document.createElement('i');
+      f.className = 'fly'; f.style.width = b.width + 'px'; f.style.height = b.height + 'px'; box.append(f); draw(); j.slot.className = 'run';
+      const from = `translate(${a.left - B.left}px, ${a.top - B.top}px) scale(${a.width / b.width}, ${a.height / b.height})`, to = `translate(${b.left - B.left}px, ${b.top - B.top}px)`;
+      f.animate({ transform:[from, to] }, { duration:420, easing:'cubic-bezier(.45, 0, .2, 1)' }).onfinish = () => { f.remove(); j.slot.className = j.s; };
+    }
+    function draw(){
+      const n = (s) => jobs.filter((j) => j.s === s).length, done = n('done'), live = n('run') + n('wait');
+      const sec = jobs.filter((j) => j.s === 'run' || j.s === 'wait').reduce((t, j) => t + left(j) + GAP / 1000, 0);
+      jobs.forEach((j, k) => {
+        const no = String(k + 1), b = j.li.querySelector('.act'); j.li.className = j.slot.className = j.s; j.li.style.setProperty('--p', j.p);
+        j.li.querySelector('.no').textContent = j.slot.textContent = no; j.li.querySelector('.st').textContent = WORD[j.s](j);
+        if (b.textContent !== ACT[j.s]){ b.textContent = ACT[j.s]; b.setAttribute('aria-label', j.name + 'を' + ACT[j.s]); }
+      });
+      none.hidden = !!jobs.length; all.hidden = !jobs.length;
+      const out = jobs.length - done, halt = hold || (!live && n('stop')), of = jobs.length + '件のうち' + done + '件';
+      sum.textContent = !jobs.length ? 'まだ選んでいません'
+        : !out ? done + '件を全部、台帳に入れました'
+        : halt ? of + 'で止めています'
+        : live ? of + 'がすみました。あと' + Math.ceil(sec) + '秒'
+        : done + '件を入れました。' + out + '件は入っていません';
+      const word = halt ? '続きから始める' : live ? '全部止める' : n('fail') ? '切れた物をやり直す' : '一覧を片づける';
+      if (all.textContent !== word) all.textContent = word;
+    }
+    all.addEventListener('click', () => {
+      const w = all.textContent;
+      if (w === '全部止める'){ hold = true; jobs.forEach((j) => { if (j.s === 'run') j.s = 'stop'; }); }
+      else if (w === '一覧を片づける'){ jobs = []; list.replaceChildren(); slots.replaceChildren(); hold = false; $('.pick input').focus({ preventScroll:true }); }
+      else{ hold = false; jobs.forEach((j) => { if (j.s === 'stop' || j.s === 'fail') j.s = 'wait'; }); }
+      draw();
+    });
+
+    // 1件ずつ送る。本番では、ここを fetch や XMLHttpRequest の進み具合に替える
+    const timer = setInterval(() => {
+      const now = performance.now(), dt = Math.min(200, now - last); last = now; if (hold || !jobs.length) return;
+      const j = jobs.find((x) => x.s === 'run');
+      if (!j){                                          // 間をあけてから、次の1件を始める
+        rest += dt; const next = jobs.find((x) => x.s === 'wait');
+        if (next && rest >= GAP){ next.s = 'run'; draw(); } return;
+      }
+      rest = 0; j.p += dt / (700 + j.mb * 60);
+      if (j.cut && j.p >= j.cut){ j.p = j.cut; j.cut = 0; j.s = 'fail'; say.textContent = j.name + 'は、通信が切れて止まりました'; }
+      else if (j.p >= 1) return finish(j);
+      draw();
+    }, 100);
+
+    const read = (files) => add([...files].map((f) => [f.name, f.size / 1e6]));
+    $('.demo').addEventListener('click', () => { add(DEMO); all.focus({ preventScroll:true }); });
+    $('.pick input').addEventListener('change', (e) => { read(e.target.files); e.target.value = ''; });
+    box.addEventListener('dragover', (e) => { e.preventDefault(); box.classList.add('over'); });
+    box.addEventListener('dragleave', (e) => { if (!box.contains(e.relatedTarget)) box.classList.remove('over'); });
+    box.addEventListener('drop', (e) => { e.preventDefault(); box.classList.remove('over'); read(e.dataTransfer.files); });
+    draw();
+    return () => clearInterval(timer);
+  },
+  states:[
+    { t:'何も無い', note:'手元の写真を選んでも動きます。写真はこの画面の中で数えるだけで、どこへも送りません。' },
+    { t:'取り込み中', note:'動くのは1件だけ。上の枠の番号と、一覧の番号は同じです。', do:async (u) => { u.click('.demo'); await u.wait(2000); } },
+    { t:'全部止めた', note:'止めた所の割合が残り、「続きから始める」で同じ所から進みます。', do:async (u) => { u.click('.demo'); await u.wait(2300); u.click('.all'); } },
+    { t:'1件失敗した', note:'3件目は途中で切れましたが、次の写真は進んでいます。', do:async (u) => { u.click('.demo'); await u.wait(4100); } },
+    { t:'終わった（2件残り）', note:'入らなかった物だけが赤い字で残り、1件ずつ直し方が出ています。', do:async (u) => { u.click('.demo'); await u.wait(7400); } },
+    { t:'全部入った', note:'切れた物をやり直し、大きすぎる動画を外した所です。', do:async (u) => { u.click('.demo'); await u.wait(7300); u.click('.all'); u.click('.bad .act'); await u.wait(1400); } },
+  ],
+  from:[['motion-machines/factory', 'コンベヤの合流と間隔の調整', '行き先の枠を先に決め、間をあけて1つずつ入れる']],
+  recipe:[['次を始めるまでの間', '0.2秒'], ['札が枠へ入る', '420ミリ秒、cubic-bezier(.45, 0, .2, 1)'], ['進みの線', '0.1秒ごとに数え、その間を同じ速さでつなぐ'], ['見本の速さ', '1件につき、0.7秒＋1MBあたり0.06秒'], ['1件の上限', '200MB'], ['色', '進んだ分 #ffcb05／文字 #17191c／地 #e9ebec／直す物 #b01212']],
+  reduce:'札は飛ばさず、枠の色をすぐ替えます。進みの線は、0.1秒ごとに伸びます。',
+  prompt:`工事写真をまとめて台帳に取り込む一覧を作ってください。HTML・CSS・JavaScriptだけで作ります。
+【組み方】上の黒い帯に、件数と同じ数の番号つきの枠を並べる。その下に、合計の文と「写真を選ぶ」「全部止める」。一覧の1行は、番号・名前と大きさ・進みの線・今の様子・ボタン1つ。
+【動き】1件ずつ進める。終わったら、黄色（#ffcb05）の札が線の場所から同じ番号の枠へ0.42秒で入り、0.2秒あけて次を始める。
+【状態】待っている・42%とあと何秒・止めた・途中で切れた・大きすぎる・入った。1件が切れても、次へ進む。止めた物と切れた物は、止まった割合の続きから送る。200MBをこえる物は送る前に断り、「短く切って、選び直してください」と書く。終わったら、入った数と入っていない数を両方言う。
+【使いやすさ】大きいボタンは「全部止める」「続きから始める」「切れた物をやり直す」「一覧を片づける」と、その時にすることへ字を替える。落として入れる方法と、選ぶボタンの両方を用意する。読み上げは、1件が終わった時と切れた時だけ。
+【動きを減らす設定】札は飛ばさず、枠の色をすぐ替える。`,
+});
+
 const has = (...k) => k.map((n) => IT[n]).filter(Boolean);
 TABS.push(US.tab({
   intro:'どのサイトやアプリにもある部品に、機械の動きを1つずつ移しました。上のボタンで<b>途中・失敗・空などの状態</b>を見比べ、コードはそのまま1つのファイルとして使えます。',
