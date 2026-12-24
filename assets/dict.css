@@ -174,7 +174,7 @@ main:focus{ outline:none; }
   body > nav.tabs ~ .foot{ grid-row:8; }
   body > nav.tabs ~ main .wrap, body > nav.tabs ~ .related .wrap, body > nav.tabs ~ .next-book .wrap{ max-width:none; padding-left:0; padding-right:0; }
   nav.tabs .tabs-inner{ flex-direction:column; gap:2px; padding:0; margin:0; max-width:none; }
-  .tab{ width:100%; padding:8px 12px; }
+  .tab{ width:100%; padding:8px 12px; word-break:auto-phrase; text-wrap:balance; }
   .tab .n{ margin-left:auto; }
 }
 @media (max-width:1099px){
@@ -211,6 +211,8 @@ main:focus{ outline:none; }
 .item-head h4{ margin:0; font-size:18px; line-height:1.45; min-width:0; overflow-wrap:anywhere; word-break:auto-phrase; text-wrap:pretty; }
 .en{ font-size:13px; color:var(--muted); min-width:0; overflow-wrap:anywhere; }
 .desc{ margin:0; }
+/* 最後の行に1文字だけ残さない（見本の中には効かせない） */
+.desc, .lead-box .lead, .sec-note, .prompt p, table.data td, .lead, .lv-status, .fc-status{ text-wrap:pretty; }
 .desc ul, .desc ol{ margin:4px 0; padding-left:1.3em; }
 .tags{ display:flex; flex-wrap:wrap; gap:0 14px; }
 .tag{ font-size:13px; color:var(--muted); }

@@ -19,7 +19,7 @@
 .kt-btn:hover{ border-color:var(--accent); }
 .kt-btn:active{ transform:scale(.96); }
 .kt-btn.pri{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
-.kt-btn.bad{ background:var(--bad); border-color:var(--bad); color:#fff; }
+.kt-btn.bad{ background:var(--bad); border-color:var(--bad); color:var(--surface); }
 .kt-btn.sm{ padding:3px 8px; font-size:12px; }
 .kt-btn[disabled]{ opacity:.45; cursor:default; transform:none; }
 
@@ -53,7 +53,7 @@ textarea.kt-in{ resize:vertical; line-height:1.5; }
 .kt-tbl tr.hl td{ background:color-mix(in srgb, var(--accent) 12%, var(--surface)); }
 .kt-tbl tr.bad td{ background:color-mix(in srgb, var(--bad) 11%, var(--surface)); }
 .kt-tbl tr.ok td{ background:color-mix(in srgb, var(--ok) 11%, var(--surface)); }
-.kt-tbl tr.dim td{ opacity:.35; }
+.kt-tbl tr.dim td{ color:var(--muted); }
 .kt-tbl td.hl, .kt-tbl th.hl{ background:color-mix(in srgb, var(--accent) 16%, var(--surface)); }
 .kt-tbl .null{ color:var(--faint); font-style:italic; }
 .kt-tblwrap{ overflow:auto; min-height:0; border-radius:4px; }
@@ -106,7 +106,7 @@ textarea.kt-in{ resize:vertical; line-height:1.5; }
 .kt-steps > div.on{ color:var(--text); border-color:var(--accent); }
 .kt-steps > div.on::before{ background:var(--accent); color:var(--accent-ink); }
 .kt-steps > div.done{ color:var(--text); }
-.kt-steps > div.done::before{ content:"✓"; background:var(--ok); color:#fff; }
+.kt-steps > div.done::before{ content:"✓"; background:var(--ok); color:var(--surface); }
 
 /* 説明用の吹き出し */
 .kt-tip{ font-size:12px; padding:5px 9px; border-radius:4px; background:var(--stage-ink); color:var(--stage); line-height:1.5; }
@@ -127,6 +127,8 @@ textarea.kt-in{ resize:vertical; line-height:1.5; }
 .stage:where(:has(> .stage-inner > .kt, > .stage-inner > .kt-seq)) > .stage-inner{ position:static; min-width:0; place-items:stretch; }
 :where(.stage > .stage-inner) > .kt{ position:relative; inset:auto; min-width:0; gap:12px; padding:16px; font-size:13px; overflow:visible; }
 .kt-verdict{ padding:9px 14px; font-size:13.5px; line-height:1.65; }
+.kt-verdict:empty{ display:none; }
+.kt-verdict, .kt-steps > div{ text-wrap:pretty; }
 .kt .kt-seg{ align-self:flex-start; }
 .kt .kt-seg button{ min-height:32px; padding:3px 12px; font-size:13px; line-height:1.35; white-space:normal; text-align:start; }
 .kt .kt-btn{ min-height:34px; padding:4px 14px; font-size:13px; line-height:1.4; }
@@ -138,7 +140,7 @@ textarea.kt-in{ resize:vertical; line-height:1.5; }
 /* やり取りの図：全部の段を最初から見せ、いまの段だけ色を付ける。長い言葉は折り返す */
 .kt-seq{ position:relative; min-width:0; padding:16px; gap:12px; font-size:13px; }
 .kt-seq .act{ gap:6px; }
-.kt-seq .act div{ display:grid; place-items:center; padding:8px 4px; border:0; border-radius:4px; font-size:14px; font-weight:700; line-height:1.4; }
+.kt-seq .act div{ display:grid; place-items:center; padding:8px 4px; border:0; border-radius:4px; font-size:14px; font-weight:700; line-height:1.4; text-wrap:balance; word-break:auto-phrase; }
 .kt-seq .lanes{ flex:none; overflow:hidden; padding-bottom:6px; }
 .kt-seq .msg{ height:auto; padding:7px 0 13px; opacity:1; transform:none; }
 .kt-seq .msg.show, .kt-seq .msg.cur{ opacity:1; }
