@@ -335,6 +335,164 @@ IT.price = US.item({
 【動きを減らす設定】枠も金額も、すぐに切りかえる。`,
 });
 
+/* ---------- 3 一覧から記事へつながる切りかえ（私鉄の沿線だより） ---------- */
+IT.story = US.item({
+  cls:'uu-story', name:'一覧から記事へ、絵と題がつながる切りかえ', en:'List to detail transition', tags:['一覧と記事', '画面の切りかえ', '戻る'],
+  desc:'私鉄の沿線だよりの、一覧と記事です。押した絵と題が、<b>そのまま大きくなって記事の先頭に入り、戻ると元の場所へ帰ります。</b>「どれを開いたか」「どこへ戻ったか」を、目で追えます。絵と題は一覧にもうあるので、待たせずに先に動かし、本文はその間に読み込みます。途中で戻っても、その場所から向きを変えます。',
+  html:`
+    <svg class="defs" width="0" height="0" aria-hidden="true">
+      <symbol id="uu-story-t" viewBox="0 0 72 20"><path fill="#de4526" d="M2 1h66q4 8 4 16H0V3q0-2 2-2z"/><path fill="#eef3f1" d="M5 4h8v6H5zm11 0h8v6h-8zm11 0h8v6h-8zm11 0h8v6h-8zm11 0h8v6h-8zm11 0h6l2 6h-8z"/><path fill="#122b45" d="M0 17h72v2H0z"/></symbol>
+      <symbol id="uu-story-1" viewBox="0 0 300 200"><path fill="#cfe0e4" d="M0 0h300v200H0z"/><path fill="#8fb3b5" d="M0 104l60-52 46 34 62-60 74 62 58-34v90H0z"/><path fill="#2f6f5b" d="M0 118h96l24 82H0zM300 112h-70l-34 88h104z"/><path fill="#eef3f1" d="M96 138h122l-14 62H118z"/><path fill="#8fb3b5" d="M110 160h64v3h-64zm50 18h40v3h-40z"/><path fill="#122b45" d="M0 78h300v7H0zM106 85h12v66h-12zm84 0h12v66h-12z"/><path fill="none" stroke="#122b45" stroke-width="3" d="M0 40h300M0 78l38-38 37 38 38-38 37 38 38-38 37 38 38-38 37 38"/><use href="#uu-story-t" x="112" y="54" width="86" height="24"/></symbol>
+      <symbol id="uu-story-2" viewBox="0 0 300 200"><path fill="#cfe0e4" d="M0 0h300v200H0z"/><path fill="#8fb3b5" d="M0 74q90-56 170-20t130-6v60H0z"/><use href="#uu-story-t" x="22" y="58" width="58" height="16"/><path fill="#122b45" d="M0 74h300v3H0z"/><path fill="#2f6f5b" d="M0 77h300v123H0z"/><path fill="none" stroke="#7fa88c" stroke-width="7" d="M-10 104q90-26 170-4t150-12M-10 126q90-28 170-4t150-14M-10 150q90-30 170-4t150-16M-10 176q90-32 170-4t150-18M-10 204q90-34 170-4t150-20"/><path fill="#122b45" d="M236 100h4v46h-4zm-12-6h28l-6-12h-16z"/></symbol>
+      <symbol id="uu-story-3" viewBox="0 0 300 200"><path fill="#cfe0e4" d="M0 0h300v200H0z"/><path fill="#1f5672" d="M0 72h300v80H0z"/><path fill="#8fb3b5" d="M10 82h64v3H10zm132 0h40v3h-40zm112 34h46v3h-46zM136 128h44v3h-44z"/><path fill="#eef3f1" d="M0 146h300v54H0z"/><path fill="#8fb3b5" d="M0 160h300v5H0z"/><path fill="#122b45" d="M60 96h5v50h-5zm52 0h5v50h-5zM50 88h77v10H50zM74 128h34v5H74zm4 5h4v13h-4zm22 0h4v13h-4zM206 104h4v42h-4z"/><path fill="#fff" d="M182 90h52v20h-52z"/><path fill="#122b45" d="M190 98h36v4h-36z"/><circle cx="246" cy="36" r="15" fill="#eef3f1"/></symbol>
+      <symbol id="uu-story-4" viewBox="0 0 300 200"><path fill="#cfe0e4" d="M0 0h300v200H0z"/><path fill="#2f6f5b" d="M0 200V96q70-62 160-60t140 48v116z"/><path fill="none" stroke="#7fa88c" stroke-width="5" d="M84 60q80-24 150 0M66 74q96-28 188 0M50 88q110-30 214 2"/><path fill="#8fb3b5" d="M88 200v-46a62 62 0 0 1 124 0v46z"/><path fill="#122b45" d="M100 200v-44a50 50 0 0 1 100 0v44z"/><path fill="#de4526" d="M120 200v-50q0-14 30-14t30 14v50z"/><path fill="#eef3f1" d="M127 152q0-7 21-7v23h-21zm46 0q0-7-21-7v23h21zM127 178h8v5h-8zm38 0h8v5h-8z"/></symbol>
+      <symbol id="uu-story-5" viewBox="0 0 300 200"><path fill="#cfe0e4" d="M0 0h300v200H0z"/><path fill="#eef3f1" d="M196 0q-22 14-6 26t-2 24q-10 8-4 16h14q-2-8 10-18t-2-24 18-24z"/><path fill="#122b45" d="M184 62h16v80h-16z"/><path fill="#8fb3b5" d="M0 116l42-24 42 24v44H0zM214 120l44-26 42 24v42h-86z"/><path fill="#122b45" d="M80 112l66-34 66 34v8H80z"/><path fill="#eef3f1" d="M90 120h112v40H90z"/><path fill="#2f6f5b" d="M126 130h40v30h-40z"/><path fill="#8fb3b5" d="M0 160h300v40H0z"/><path fill="#122b45" d="M0 182h300v3H0z"/><use href="#uu-story-t" x="-14" y="154" width="104" height="29"/><path fill="#122b45" d="M236 118h4v74h-4z"/><path fill="none" stroke="#122b45" stroke-width="5" d="M224 112l28 20m0-20l-28 20"/><path fill="#de4526" d="M225 140h9v9h-9zm17 0h9v9h-9z"/></symbol>
+      <symbol id="uu-story-6" viewBox="0 0 300 200"><path fill="#122b45" d="M0 0h300v200H0z"/><path fill="#1f5672" d="M0 92l70-36 60 26 70-44 100 46v30H0z"/><circle cx="60" cy="34" r="12" fill="#eef3f1"/><path fill="#0b1d30" d="M0 112h300v88H0z"/><path fill="none" stroke="#8fb3b5" stroke-width="3" d="M150 112L20 200M156 112L92 200M164 112l44 88M170 112l112 88"/><use href="#uu-story-t" x="176" y="96" width="62" height="18"/><path fill="#eef3f1" d="M248 60h3v54h-3zm-9-4h21v6h-21zM60 74h3v40h-3zm-8-4h19v5H52z"/></symbol>
+    </svg>
+    <div class="list">
+      <div class="top"><h3>渡瀬線だより</h3><p>2027年 春の号　電車を降りて歩く、6つの道</p></div>
+      <ul>
+        <li><a href="#1" data-f="歩く長さ 0.9km|上り ほとんど無い|帰りの電車 1時間に2本"><svg class="pic" viewBox="0 0 300 200" aria-hidden="true"><use href="#uu-story-1"/></svg><h4>鉄橋の下で、川を待つ</h4><p>大瀬駅から歩いて12分</p></a></li>
+        <li><a href="#2" data-f="歩く長さ 1.8km|上り 110m|帰りの電車 1時間に1本"><svg class="pic" viewBox="0 0 300 200" aria-hidden="true"><use href="#uu-story-2"/></svg><h4>茶畑の段を、のぼる</h4><p>上野原駅から歩いて25分</p></a></li>
+        <li><a href="#3" data-f="歩く長さ 8m|上り 無い|帰りの電車 1時間に2本"><svg class="pic" viewBox="0 0 300 200" aria-hidden="true"><use href="#uu-story-3"/></svg><h4>海まで12歩の駅</h4><p>磯辺駅のホームから</p></a></li>
+        <li><a href="#4" data-f="歩く長さ 1.2km|上り 75m|帰りの電車 1時間に1本"><svg class="pic" viewBox="0 0 300 200" aria-hidden="true"><use href="#uu-story-4"/></svg><h4>トンネルの上の畑</h4><p>北峠駅から歩いて18分</p></a></li>
+        <li><a href="#5" data-f="歩く長さ 0.3km|上り 無い|帰りの電車 1時間に3本"><svg class="pic" viewBox="0 0 300 200" aria-hidden="true"><use href="#uu-story-5"/></svg><h4>湯けむりと踏切</h4><p>湯本駅から歩いて4分</p></a></li>
+        <li><a href="#6" data-f="歩く長さ 0.1km|上り 無い|帰りの電車 朝の4時50分"><svg class="pic" viewBox="0 0 300 200" aria-hidden="true"><use href="#uu-story-6"/></svg><h4>最後の電車を見送る</h4><p>渡瀬駅の車庫で、23時48分</p></a></li>
+      </ul>
+    </div>
+    <article class="art" inert>
+      <button type="button" class="back">一覧へ戻る</button>
+      <svg class="pic" viewBox="0 0 300 200" aria-hidden="true"><use/></svg>
+      <div class="txt"><h3 class="ttl" tabindex="-1"></h3><p class="meta"></p><div class="body" aria-live="polite"></div></div>
+      <dl class="facts"></dl>
+    </article>`,
+  css:`
+    .uu-story{
+      --ink:#122b45; --sub:#4d6072; --line:#c3cdd4; --main:#de4526; --focus:#b32a10;
+      --go:420ms;            /* 一覧から記事へ */
+      --back:320ms;          /* 記事から一覧へ */
+      --serif:"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+      position:relative; height:560px; overflow:hidden; color:var(--ink); background:#fff;
+    }
+    .uu-story h3, .uu-story h4, .uu-story p, .uu-story ul{ margin:0; padding:0; }
+    .uu-story h3, .uu-story h4{ font-family:var(--serif); font-weight:700; }
+    .uu-story :focus-visible{ outline:3px solid var(--focus); outline-offset:3px; }
+    .uu-story .defs{ position:absolute; }
+    .uu-story .pic{ display:block; width:100%; aspect-ratio:3 / 2; }
+    .uu-story .list, .uu-story .art{ position:absolute; inset:0; overflow:auto; padding:0 32px 32px; }
+    .uu-story .top, .uu-story li{ transition:opacity 180ms; }
+    .uu-story.open .list{ visibility:hidden; transition:visibility 0s 140ms; }   /* 消しても、読んでいた高さは残る */
+    .uu-story.open .top, .uu-story.open li{ opacity:0; transition-duration:140ms; }
+    .uu-story li.gone{ visibility:hidden; }          /* 押した物は記事のほうで動くので、一覧では先に消す */
+    .uu-story .top{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:0 24px; padding:20px 0 12px; margin-bottom:20px; border-bottom:1px solid var(--ink); }
+    .uu-story .top h3{ font-size:28px; line-height:1.4; } .uu-story .top p{ font-size:14px; }
+    .uu-story ul{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:32px 24px; list-style:none; }
+    .uu-story li{ position:relative; } .uu-story li.fly{ z-index:1; transition:none; }   /* 戻って来る物は、うすくしない */
+    .uu-story a{ display:block; color:inherit; text-decoration:none; }
+    .uu-story h4, .uu-story .ttl{ width:fit-content; white-space:nowrap; line-height:1.5; }   /* 題は1行。大きさだけが変わる */
+    .uu-story h4{ margin-top:12px; font-size:20px; }
+    .uu-story a:hover h4{ text-decoration:underline; text-decoration-color:var(--main); text-decoration-thickness:2px; text-underline-offset:5px; }
+    .uu-story a p, .uu-story .meta{ font-size:14px; color:var(--sub); }
+    .uu-story a.read p::after{ content:"　読みました"; }
+    /* 記事 */
+    .uu-story .art{ display:grid; grid-template-columns:minmax(0, 57fr) minmax(0, 43fr); align-content:start; gap:0 32px; visibility:hidden; }
+    .uu-story.open .art{ visibility:visible; }
+    .uu-story .back{ grid-column:1 / -1; justify-self:start; display:flex; align-items:center; gap:10px; min-height:44px; margin:12px 0; padding:0 8px 0 4px; border:0; background:none; font-size:15px; font-weight:700; cursor:pointer; }
+    .uu-story .back::before{ content:""; width:8px; height:8px; border:solid currentColor; border-width:0 0 2px 2px; transform:rotate(45deg); }
+    .uu-story .back:hover{ text-decoration:underline; text-underline-offset:4px; }
+    .uu-story .ttl{ --focus:transparent; margin-top:-8px; font-size:34px; }
+    .uu-story .meta{ padding-bottom:16px; margin-bottom:16px; border-bottom:1px solid var(--line); }
+    .uu-story .body p{ margin-bottom:12px; font-size:15px; line-height:1.95; }
+    .uu-story .facts{ grid-column:1 / -1; display:grid; grid-template-columns:repeat(3, auto) 1fr; gap:0 40px; margin:20px 0 0; font-size:14px; }
+    .uu-story .facts div{ display:flex; gap:12px; } .uu-story dt{ color:var(--sub); } .uu-story dd{ margin:0; font-weight:700; }
+    .uu-story .body i{ display:block; height:12px; margin:9px 0 18px; background:#e3e9ec; } .uu-story .body i:last-child{ width:60%; }
+    .uu-story .body button{ min-height:44px; padding:0 20px; border:1px solid var(--ink); border-radius:0; background:#fff; font-size:15px; font-weight:700; cursor:pointer; }
+    .uu-story .body button:hover{ background:var(--ink); color:#fff; }
+    @container (max-width:720px){
+      .uu-story{ height:600px; }
+      .uu-story .list, .uu-story .art{ padding:0 16px 24px; }
+      .uu-story .top{ padding-top:12px; margin-bottom:16px; } .uu-story .top h3{ font-size:24px; }
+      .uu-story ul{ grid-template-columns:repeat(auto-fill, minmax(min(100%, 272px), 1fr)); gap:28px 20px; }
+      .uu-story .art{ display:block; } .uu-story .back{ margin:4px 0; }
+      .uu-story .ttl{ margin-top:16px; font-size:27px; }
+      .uu-story .facts{ display:block; margin-top:8px; padding-top:12px; border-top:1px solid var(--line); } .uu-story dt{ width:88px; }
+    }`,
+  js:(root) => {
+    const TEXT = [                                                   // 本番では、記事ごとにサーバーから読み込む
+      ['大瀬駅の改札を左に出て、川ぞいの道を下ります。12分歩くと、鉄橋の真下に出ます。', '鉄橋ができたのは94年前。川の石で作った2本の橋脚は、大水の時も動きませんでした。', '電車は1時間に2本。通る少し前に、鉄のけたが先に鳴りはじめます。'],
+      ['上野原駅からは、ずっと上りです。段々の茶畑の間を、軽トラックの幅の道がぬけていきます。', '新しい芽が出るのは4月の終わり。つむ前の2週間は、黒い布をかけて日をさえぎります。', 'いちばん上の段にベンチが1つ。線路が、糸のように見えます。'],
+      ['磯辺駅は、ホームのさくの向こうがすぐ海です。改札を出て石段まで、大人の足で12歩でした。', '駅員はいません。ホームのベンチは、となりの町の中学生が毎年ぬり直しています。', '夕方の5時台は、日がしずむ方へ電車が走ります。'],
+      ['北峠のトンネルは長さ640メートル。その真上に、そば畑があります。', '掘った時に出た土を、畑に運び上げたそうです。だから、ここだけ土の色が少し赤い。', '耳をすますと、足の下を電車が通るのが分かります。'],
+      ['湯本駅の前の踏切をわたると、銭湯の煙突が見えます。朝の6時から開いています。', '湯船の窓は、ちょうど電車の窓の高さ。くもりガラスごしに、赤い色が横切ります。', '湯上がりの牛乳は、番台の横の冷蔵庫から。'],
+      ['23時48分、最後の電車が渡瀬駅に着きます。車庫の人が、5人で待っています。', '1両ずつ車輪をたたいて音を聞き、床をふき、忘れ物を集めます。いちばん多いのは、傘です。', '4時50分には、同じ電車が始発になって出ていきます。'],
+    ];
+    const list = root.querySelector('.list'), art = root.querySelector('.art'), links = [...root.querySelectorAll('.list a')];
+    const pic = art.querySelector('.pic'), ttl = art.querySelector('.ttl'), body = art.querySelector('.body'), still = matchMedia('(prefers-reduced-motion:reduce)');
+    const css = (k) => parseFloat(getComputedStyle(root).getPropertyValue(k));
+    let now = -1, timer = 0;
+
+    // 前にあった場所（四角）から、今の場所へ動かす。縦と横の比が同じなので、大きさは1つの倍率で済む
+    function fly(el, from, ms){
+      el.getAnimations().forEach((a) => a.cancel()); if (still.matches) return;
+      const to = el.getBoundingClientRect();
+      el.animate([{ transformOrigin:'0 0', transform:'translate(' + (from.left - to.left) + 'px,' + (from.top - to.top) + 'px) scale(' + from.width / to.width + ')' }, { transformOrigin:'0 0', transform:'none' }], { duration:ms, easing:'cubic-bezier(.3, .7, .1, 1)' });
+    }
+    const show = (el, ms) => still.matches || el.animate([{ opacity:0 }, { opacity:1 }], { duration:200, delay:ms, fill:'backwards' });
+
+    function open(i){
+      const a = links[i], p = a.querySelector('.pic').getBoundingClientRect(), t = a.querySelector('h4').getBoundingClientRect();   // 先に、今の場所を測る
+      now = i; pic.firstElementChild.setAttribute('href', '#uu-story-' + (i + 1)); ttl.textContent = a.querySelector('h4').textContent;
+      art.querySelector('.meta').textContent = a.querySelector('p').textContent;
+      art.querySelector('.facts').innerHTML = a.dataset.f.split('|').map((s) => '<div><dt>' + s.replace(' ', '</dt><dd>') + '</dd></div>').join('');
+      links.forEach((x) => x.parentElement.classList.toggle('gone', x === a));
+      root.classList.add('open'); art.inert = false; list.inert = true; art.scrollTop = 0; a.classList.add('read');
+      fly(pic, p, css('--go')); fly(ttl, t, css('--go')); [art.querySelector('.back'), art.querySelector('.meta'), art.querySelector('.facts'), body].forEach((e) => show(e, 160));
+      ttl.focus({ preventScroll:true }); load();
+    }
+    function load(){
+      body.innerHTML = '<i></i><i></i><i></i><i></i>'; body.setAttribute('aria-busy', 'true'); clearTimeout(timer);
+      timer = setTimeout(() => {                                     // 本番では、ここを fetch にする
+        body.removeAttribute('aria-busy'); body.innerHTML = '';
+        if (root.dataset.fail){
+          delete root.dataset.fail;
+          body.innerHTML = '<p>本文を読み込めませんでした。電波のとどく所で、もう一度ためしてください。</p><button type="button">もう一度読み込む</button>';
+          body.querySelector('button').addEventListener('click', () => { load(); ttl.focus({ preventScroll:true }); });
+        } else TEXT[now].forEach((s) => body.append(Object.assign(document.createElement('p'), { textContent:s })));
+        show(body, 0);
+      }, 700);
+    }
+    function back(){
+      if (now < 0) return;
+      const a = links[now], p = pic.getBoundingClientRect(), t = ttl.getBoundingClientRect(); now = -1; clearTimeout(timer);         // 動いている途中でも、見えている場所から戻す
+      links.forEach((x) => { x.parentElement.classList.remove('gone'); x.parentElement.classList.toggle('fly', x === a); });
+      root.classList.remove('open'); art.inert = true; list.inert = false; a.focus({ preventScroll:true });
+      fly(a.querySelector('.pic'), p, css('--back')); fly(a.querySelector('h4'), t, css('--back'));
+    }
+    links.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); open(i); }));
+    art.querySelector('.back').addEventListener('click', back);
+    root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && now >= 0){ e.preventDefault(); back(); } });
+    return () => clearTimeout(timer);
+  },
+  states:[
+    { t:'一覧', note:'絵か題を押してください。記事では、Esc キーでも戻れます。' },
+    { t:'つながる途中', note:'0.1秒の所。絵と題だけが動き、ほかの物はうすく消えます。', do:async (u) => { await u.wait(60); u.click('.list li:nth-child(3) a'); u.$('.art').getAnimations({ subtree:true }).forEach((a) => { a.pause(); a.currentTime = 100; }); } },
+    { t:'記事', do:async (u) => { await u.wait(60); u.click('.list li:nth-child(2) a'); await u.wait(900); }, note:'絵は一覧と同じ3：2のまま、大きさだけが変わりました。' },
+    { t:'本文を待つ間', note:'題と絵は先に出し、本文の場所だけを灰色の線で取っておきます。', do:async (u) => { await u.wait(60); u.click('.list li:nth-child(3) a'); await u.wait(100); } },
+    { t:'本文が読めない', note:'絵と題は残し、本文だけをもう一度読み込めます。', do:async (u) => { await u.wait(60); u.root.dataset.fail = '1'; u.click('.list li:nth-child(3) a'); await u.wait(900); } },
+    { t:'戻った', note:'下のほうの記事から戻っても、読んでいた高さと、押した場所に帰ります。', do:async (u) => { await u.wait(60); u.scroll('.list', 260); u.click('.list li:nth-child(5) a'); await u.wait(900); u.click('.back'); await u.wait(350); } },
+  ],
+  from:[['motion-design/cut', '黄身の場所に朝日を置いて、1コマで替える', '前と後で、同じ形の物を同じ場所に重ねると、目が迷わない']],
+  recipe:[['一覧から記事へ', '420ミリ秒、cubic-bezier(.3, .7, .1, 1)'], ['記事から一覧へ', '320ミリ秒'], ['ほかの物', '一覧は140ミリ秒で消え、記事の字は160ミリ秒待って200ミリ秒で出る'], ['絵の比', '一覧も記事も3：2。題は1行にして、20px から34px へ（スマホは27px）'], ['色', '紺 #122b45／朱 #de4526（電車だけ）／空 #cfe0e4／緑 #2f6f5b']],
+  reduce:'絵と題を動かさず、一覧と記事をすぐに入れかえます。',
+  prompt:`記事の一覧と記事の画面を、絵と題がつながって動く形で作ってください。HTML・CSS・JavaScriptだけで、私鉄の沿線だよりを例にします。
+【組み方】一覧は3列（スマホは1列）で、3：2の絵、明朝の題（20px、1行）、駅からの時間。記事は左に大きな絵、右に題（34px）と本文。絵の比は一覧と記事で同じにする。
+【動き】押した絵と題が、一覧の場所から記事の場所へ0.42秒で動きながら大きくなる。押す前の四角をgetBoundingClientRectで測り、transformのtranslateとscaleだけで動かす（FLIP）。ほかの記事は0.14秒で消し、本文は0.16秒おくれて出す。戻る時は0.32秒で元の場所へ。動いている途中で戻っても、見えている場所から向きを変える。
+【状態】本文は後から読み込み、待つ間は灰色の線で場所を取る。読み込めない時は、絵と題を残して「もう一度読み込む」を出す。戻った時は、読んでいた高さを変えず、読んだ記事に「読みました」と書く。
+【使いやすさ】開いたら記事の題へ、戻ったら押したリンクへフォーカスを移す。Escキーでも戻れる。見えていないほうの画面はinertにする。
+【動きを減らす設定】動かさずに、すぐ入れかえる。
+【本番】記事ごとにURLを変え、ブラウザの「戻る」でも同じに動かす。`,
+});
+
 const pick = (...k) => k.map((x) => IT[x]).filter(Boolean);
 TABS.push(US.tab({
   intro:'どのサイトやアプリにもある部品に、画面の演出の考え方（目を運ぶ・組みかえる・つなぐ）を1つずつ移しました。上のボタンで<b>途中・失敗・空などの状態</b>を見比べ、コードはそのまま1つのファイルとして使えます。',
