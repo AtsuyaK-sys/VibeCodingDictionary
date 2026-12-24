@@ -495,3 +495,8 @@ main:not(.searching) .sec.lvmiss{ display:none; }
 .item-head > .fav-btn{ position:absolute; top:-3px; right:-5px; }
 /* 表の行では名前のすぐ後ろに小さく置く */
 td > .fav-btn{ width:24px; height:24px; font-size:15px; vertical-align:-5px; margin-left:2px; }
+
+/* 右上の「もう一度」が、図解の1行目に重ならないように空ける */
+.stage-inner > .kt > :first-child{ margin-right:34px; }
+.stage-inner > .kt-seq{ padding-top:42px; }
+.hero h1 .h-sub{ margin-left:.5em; }

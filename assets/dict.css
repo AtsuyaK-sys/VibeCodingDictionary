@@ -238,13 +238,13 @@ main:focus{ outline:none; }
 .stage-inner{ position:absolute; inset:0; display:grid; place-items:center; grid-template-columns:minmax(0, 1fr); }
 .stage.free .stage-inner{ display:block; }
 /* 見本の道具（もう一度・速さ・一時停止）。枠の下の端に帯を足して置き、見本の上には重ねない。見本の場所（.stage-inner）の大きさは変えない */
-.stage:has(> .replay), .stage.has-spd{ box-sizing:content-box; padding-bottom:36px; }
-.stage:has(> .replay) > .stage-inner, .stage.has-spd > .stage-inner{ bottom:36px; overflow:clip; }
+.stage:has(> .replay, > .hint), .stage.has-spd{ box-sizing:content-box; padding-bottom:36px; }
+.stage:has(> .replay, > .hint) > .stage-inner, .stage.has-spd > .stage-inner{ bottom:36px; overflow:clip; }
 .stage .replay{ position:absolute; z-index:6; left:4px; bottom:4px; height:28px; padding:0 10px 0 6px; display:inline-flex; align-items:center; gap:4px; border:0; border-radius:4px; background:transparent; color:var(--muted); font:700 12.5px/1 var(--font); cursor:pointer; }
 .stage .replay:hover{ background:var(--surface); color:var(--text); }
 .stage .replay svg{ width:18px; height:18px; }
-.stage .hint{ position:absolute; z-index:5; left:8px; bottom:8px; padding:4px 8px; border-radius:4px; background:var(--surface); color:var(--text); font-size:12px; line-height:1.3; pointer-events:none; }
-.stage:has(> .replay) > .hint, .stage.has-spd > .hint{ bottom:44px; }
+.stage > .hint{ position:absolute; z-index:5; left:12px; bottom:0; max-width:calc(100% - 24px); overflow:hidden; text-overflow:ellipsis; color:var(--stage-ink); font-size:12px; font-weight:700; line-height:36px; white-space:nowrap; pointer-events:none; }
+.stage:has(> .replay) > .hint{ left:92px; max-width:calc(100% - 104px); }
 .stage .spd{ position:absolute; z-index:5; left:0; right:0; bottom:0; height:36px; padding:0 4px; display:flex; align-items:center; justify-content:flex-end; gap:2px; }
 .stage .spd button{ height:28px; min-width:30px; padding:0 8px; border:0; border-radius:4px; background:transparent; color:var(--muted); font:700 12px/1 var(--font); cursor:pointer; white-space:nowrap; }
 .stage .spd .spd-pause{ font-size:11px; letter-spacing:-1px; }
@@ -287,7 +287,7 @@ pre.out{ border-radius:4px; background:var(--code-bg); max-height:260px; }
 .item .checked .verify, .sec > .checked .verify{ color:var(--warn); }
 
 /* 点検の項目 */
-.chk{ width:24px; height:24px; margin:0; accent-color:var(--accent); cursor:pointer; align-self:center; flex:none; }
+input.chk{ width:24px; height:24px; margin:0; accent-color:var(--accent); cursor:pointer; align-self:center; flex:none; }
 .item.done h4{ color:var(--muted); text-decoration:line-through; text-decoration-thickness:2px; }
 .progress-box{ display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; padding:16px 0; }
 .progress-box .bar{ flex:1; min-width:180px; height:12px; background:var(--stage); border-radius:2px; overflow:hidden; }
@@ -302,7 +302,9 @@ pre.out{ border-radius:4px; background:var(--code-bg); max-height:260px; }
 table.data{ width:100%; border-collapse:collapse; font-size:14px; line-height:1.7; min-width:560px; }
 table.data th, table.data td{ text-align:left; padding:11px 20px 11px 0; border-bottom:1px solid var(--border); vertical-align:top; }
 table.data th{ font-size:13px; font-weight:700; color:var(--muted); border-bottom-color:var(--border-strong); background:var(--bg); position:sticky; top:0; }
-table.data td:first-child{ font-weight:700; white-space:nowrap; }
+table.data td:first-child{ min-width:7em; font-weight:700; word-break:auto-phrase; }
+@media (min-width:1000px){ table.data td:first-child{ white-space:nowrap; } }
+table.data td small{ font-size:13px; }
 table.data td code{ white-space:nowrap; }
 @media (max-width:640px){
   table.data, table.data tbody, table.data tr, table.data td{ display:block; }
@@ -373,7 +375,7 @@ td > .fav-btn{ width:26px; height:26px; font-size:16px; vertical-align:-1px; mar
 .related .rel-list{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:24px 20px; }
 .related .rel-list a{ display:flex; flex-direction:column; gap:10px; color:var(--text); text-decoration:none; }
 .related .rt b{ display:none; } .related .rt .part-badge{ display:none; }
-.related .rt small{ display:block; font-size:13.5px; line-height:1.65; }
+.related .rt small{ display:block; font-size:13.5px; line-height:1.65; word-break:auto-phrase; text-wrap:pretty; }
 .related a:hover .rt small, .next-book a:hover b{ text-decoration:underline; text-underline-offset:.22em; }
 @media (max-width:640px){ .related .rel-list{ display:flex; gap:14px; overflow-x:auto; margin:0 -18px; padding:0 18px 8px; scroll-padding:18px; } .related .rel-list li{ flex:0 0 132px; } }
 .next-book{ padding:28px 0 72px; }
@@ -381,6 +383,7 @@ td > .fav-btn{ width:26px; height:26px; font-size:16px; vertical-align:-1px; mar
 .next-book .wrap > a .vd-cv{ grid-row:1 / span 2; }
 .next-book .wrap > a b{ align-self:end; font-size:20px; font-weight:900; line-height:1.4; font-feature-settings:"palt"; }
 .next-book .wrap > a > span:last-child{ align-self:start; }
+.next-book .wrap > a b, .next-book .wrap > a > span{ word-break:auto-phrase; text-wrap:pretty; }
 .next-book .nb-sub{ display:flex; flex-wrap:wrap; gap:4px 20px; margin:18px 0 0; font-size:14px; }
 .next-book .nb-sub a{ display:inline-flex; align-items:center; min-height:32px; }
 .next-book .nb-sub .part-badge{ display:none; }
@@ -445,3 +448,5 @@ td > .fav-btn{ width:26px; height:26px; font-size:16px; vertical-align:-1px; mar
 :where(.stage) .tag{ padding:1px 8px; border-radius:3px; background:var(--surface-2); font-size:12px; white-space:nowrap; }
 :where(.stage) .meta{ gap:6px; font-size:inherit; }
 :where(.stage) .links{ gap:6px 14px; font-size:12.5px; }
+:where(.stage) .note{ margin:0; }
+:where(.stage) .note b:first-child{ margin-right:0; }
