@@ -691,6 +691,164 @@ IT.voice = US.item({
 【動きを減らす設定】針は1秒ごとに進める。`,
 });
 
+IT.meet = US.item({
+  cls:'uw-meet', name:'オンライン会議の参加者の一覧', en:'Meeting participant tiles', tags:['会議', '話している人', 'マイク', '手をあげる'],
+  desc:'スペイン語教室の、オンラインの授業です。声の大きさだけで枠を光らせると、言葉の切れ目やせきのたびに点いたり消えたりします。<b>大きい音が0.2秒続いたら点け、静かな時が0.9秒続いてから消す。</b>点ける線と消す線を分けるだけで、話している人が落ち着いて見えます。マイクを切ったまま話すと、直すボタンのすぐ横で知らせます。手をあげた人には、順番を付けます。',
+  html:`
+    <section class="page">
+      <div class="head">
+        <h3>スペイン語入門　第4回</h3>
+        <p>2月10日（水）19:30〜20:15</p>
+      </div>
+      <ul class="tiles"></ul>
+      <p class="caption"><b></b><span lang="es"></span></p>
+      <div class="ctrl">
+        <button type="button" class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/><path class="cut" d="M4 3l16 18"/></svg><span></span></button>
+        <button type="button" class="hand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18M6 4h12l-3 4 3 4H6"/></svg><span></span></button>
+        <p class="tell" role="status"></p>
+      </div>
+    </section>`,
+  css:`
+    .uw-meet{
+      --speak:#f07a1a;       /* 話している枠と、気づいてほしい所だけ */
+      --ink:#1f2a1c; --sub:#55614f; --tile:#34432d; --pale:#dbe4d2;
+      --in:.12s; --out:.45s; /* 枠は、すぐ点いて、ゆっくり消える */
+      --focus:#0b5cad;
+      color:var(--ink); background:#fff;
+    }
+    .uw-meet .page{ padding:20px 24px 24px; }
+    .uw-meet :is(h3, p, ul){ margin:0; padding:0; }
+    .uw-meet .head{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:0 24px; }
+    .uw-meet h3{ font-size:18px; line-height:1.5; }
+    .uw-meet .head p{ font-size:14px; color:var(--sub); font-variant-numeric:tabular-nums; }
+    .uw-meet .tiles{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; margin-top:16px; list-style:none; }
+    .uw-meet li{ position:relative; display:grid; place-items:center; height:148px; border-radius:10px; background:var(--tile); color:#fff; overflow:hidden; }
+    .uw-meet li::after{ content:""; position:absolute; inset:0; border:4px solid var(--speak); border-radius:inherit; opacity:0; transition:opacity var(--out) ease-out; }
+    .uw-meet .talk::after{ opacity:1; transition-duration:var(--in); }
+    .uw-meet .face{ display:grid; place-items:center; width:68px; height:68px; margin-bottom:24px; border-radius:50%; background:var(--pale); color:var(--ink); font-size:28px; font-weight:700; line-height:1; }
+    .uw-meet .who{ position:absolute; left:12px; right:12px; bottom:10px; display:flex; align-items:center; gap:8px; font-size:15px; font-weight:700; line-height:1.4; }
+    .uw-meet .who span{ margin-left:auto; font-size:13px; font-weight:400; white-space:nowrap; }
+    /* 声の大きさ。話している間だけ出す3本の棒 */
+    .uw-meet .voice{ display:none; align-items:center; gap:2px; height:16px; }
+    .uw-meet .talk .voice{ display:flex; }
+    .uw-meet .voice i{ width:4px; height:100%; border-radius:2px; background:var(--speak); transform:scaleY(calc(.25 + var(--level, 0) * var(--k))); transition:transform .1s linear; --k:.55; }
+    .uw-meet .voice i:nth-child(2){ --k:.75; }
+    .uw-meet .voice i:nth-child(3){ --k:.4; }
+    .uw-meet .turn{ position:absolute; top:0; right:0; padding:0 12px; border:solid var(--tile); border-width:2px 2px 0 0; border-radius:0 8px 0 10px; background:#fff; color:var(--ink); font-size:13px; line-height:26px; font-weight:700; }
+    .uw-meet .poor .face{ opacity:.4; }
+    .uw-meet .caption{ display:flex; align-items:baseline; gap:16px; min-height:30px; margin-top:16px; font-size:20px; line-height:1.5; }
+    .uw-meet .caption b{ flex:none; font-size:14px; color:var(--sub); }
+    .uw-meet .ctrl{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:16px; }
+    .uw-meet button{ display:flex; align-items:center; justify-content:center; gap:10px; min-width:172px; min-height:52px; padding:0 16px; border:2px solid var(--ink); border-radius:10px; background:#fff; font-size:16px; font-weight:700; white-space:nowrap; cursor:pointer; }
+    .uw-meet button:hover{ background:var(--pale); }
+    .uw-meet button.set{ background:var(--ink); color:#fff; }
+    .uw-meet button.set:hover{ background:#38462f; }
+    .uw-meet svg{ width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .uw-meet .cut{ display:none; }
+    .uw-meet .mic.set .cut{ display:block; }
+    .uw-meet .mic.look{ box-shadow:0 0 0 4px var(--speak); }
+    .uw-meet button:focus-visible{ outline:3px solid var(--focus); outline-offset:3px; }
+    .uw-meet .tell{ flex:1 1 240px; min-height:27px; font-size:15px; line-height:1.6; }
+    .uw-meet .tell.warn{ color:#a03f00; font-weight:700; }
+    @container (max-width:640px){
+      .uw-meet .page{ padding:16px 16px 20px; }
+      .uw-meet .tiles{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+      .uw-meet li{ height:112px; }
+      .uw-meet .face{ width:44px; height:44px; margin-bottom:12px; font-size:19px; }
+      .uw-meet .turn{ padding:0 8px; font-size:12px; line-height:22px; }
+      .uw-meet .who{ left:10px; right:10px; font-size:14px; gap:6px; }
+      .uw-meet .caption{ display:block; min-height:74px; font-size:17px; }
+      .uw-meet .caption b{ display:block; }
+      .uw-meet .ctrl{ display:grid; grid-template-columns:7fr 6fr; margin-top:8px; }
+      .uw-meet button{ min-width:0; padding:0 6px; gap:4px; font-size:14px; }
+      .uw-meet svg{ width:20px; height:20px; }
+      .uw-meet .tell{ grid-column:1 / -1; min-height:48px; }
+    }
+    @media (prefers-reduced-motion:reduce){ .uw-meet li::after{ transition:none; } .uw-meet .voice i{ transition:none; transform:scaleY(calc(.4 + var(--k) * .6)); } }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q);
+    const ON = .5, ON_FOR = .2, OFF = .3, OFF_FOR = .9;      // 点ける大きさと長さ、消す大きさと長さ（秒）
+    const PEOPLE = ['マリア先生', '小林', 'ハン', 'オルガ', '田口', 'わたし'], ME = 'わたし';
+    // 見本の授業（30秒でくり返す）：[だれ, 始まり, 終わり, 字幕]。字幕の無い短い音は、せき
+    const TALK = [
+      ['マリア先生', .5, 5, '¿Qué comiste ayer por la noche?'], ['ハン', 6, 9.6, 'Comí sopa de miso y arroz.'], ['オルガ', 7.4, 7.5, ''],
+      ['マリア先生', 10.4, 14, 'Muy bien. ¿Y tú, Kobayashi?'], ['小林', 13, 17, 'Yo comí curry con mi familia.'],
+      ['わたし', 18.4, 22.6, 'Yo comí pescado.'], ['マリア先生', 23.6, 27, '¡Qué rico! Vamos a la página diez.'],
+    ];
+    // 声の大きさ（0〜1）。本物では、Web Audio の AnalyserNode で測った値を使う。言葉の切れ目では小さくなる
+    const level = (who, t) => {
+      const s = TALK.find((x) => x[0] === who && t >= x[1] && t < x[2]);
+      if (!s) return .06;
+      return (t - s[1]) % 1.3 > 1 ? .1 : .62 + .38 * Math.abs(Math.sin(t * 8 + who.length));
+    };
+    const list = PEOPLE.map((name) => {
+      const el = document.createElement('li');
+      el.innerHTML = `<span class="face" aria-hidden="true">${name[0]}</span><b class="turn" hidden></b><p class="who"><i class="voice" aria-hidden="true"><i></i><i></i><i></i></i>${name}<span></span></p>`;
+      $('.tiles').append(el);
+      return { name, el, talk:false, run:0 };
+    });
+    let t = 0, mic = true, hands = [], warn = 0;
+
+    function tick(){
+      if (root.dataset.t){ t = +root.dataset.t; delete root.dataset.t; }   // 見本の早送り
+      t = (t + .1) % 30;
+      for (const p of list){
+        const v = level(p.name, t), near = p.talk ? v < OFF : v > ON;      // 点いている時は「静か」、消えている時は「大きい」を数える
+        p.run = near ? p.run + .1 : 0;
+        if (p.run >= (p.talk ? OFF_FOR : ON_FOR) - .01){ p.talk = !p.talk; p.run = 0; }
+        const show = p.talk && (p.name !== ME || mic);
+        p.el.classList.toggle('talk', show); p.el.style.setProperty('--level', v.toFixed(2));
+      }
+      const me = list.at(-1);
+      warn = mic ? 0 : me.talk ? 30 : Math.max(0, warn - 1);               // 話し終えても3秒は知らせを残す
+      if (me.talk && mic && hands.includes(ME)) hands = hands.filter((n) => n !== ME);   // 話し始めたら、手をおろす
+      if (t > 7 && t < 7.2 && !hands.includes('田口')) hands.push('田口');
+      if (t > 25 && t < 25.2) hands = hands.filter((n) => n !== '田口');
+      const now = TALK.findLast((s) => s[3] && t >= s[1] && t < s[2] + 1 && (s[0] !== ME || mic));
+      put('.caption b', now ? now[0] : 'だれも話していません'); put('.caption span', now ? now[3] : '');
+      list.find((p) => p.name === 'オルガ').weak = t > 13 && t < 21;
+      draw();
+    }
+    const put = (q, s) => { const e = typeof q === 'string' ? $(q) : q; if (e.textContent !== s) e.textContent = s; };   // 変わった時だけ書く（読み上げをくり返さない）
+    function draw(){
+      list.forEach((p) => {
+        const n = hands.indexOf(p.name) + 1, turn = p.el.querySelector('.turn');
+        turn.hidden = !n; put(turn, n ? `手をあげた ${n}` : '');
+        put(p.el.querySelector('.who span'), p.weak ? '通信が弱い' : p.name === ME && !mic ? 'マイク切' : '');
+        p.el.classList.toggle('poor', !!p.weak);
+      });
+      const up = hands.indexOf(ME) + 1;
+      $('.mic').classList.toggle('set', !mic); put('.mic span', mic ? 'マイクを切る' : 'マイクを入れる'); $('.mic').classList.toggle('look', warn > 0);
+      $('.hand').classList.toggle('set', up > 0); put('.hand span', up ? '手をおろす' : '手をあげる');
+      $('.tell').classList.toggle('warn', warn > 0);
+      put('.tell', warn > 0 ? 'マイクが切れています。いまの声は、みんなに届いていません。' : up ? `手をあげました。あなたは${up}番目です。` : '');
+    }
+    $('.mic').addEventListener('click', () => { mic = !mic; warn = 0; draw(); });
+    $('.hand').addEventListener('click', () => { hands = hands.includes(ME) ? hands.filter((n) => n !== ME) : [...hands, ME]; draw(); });
+    const timer = setInterval(tick, 100); draw();
+    return () => clearInterval(timer);
+  },
+  states:[
+    { t:'話している', note:'言葉の切れ目で声が小さくなっても、枠は消えません。', do:async (u) => { u.root.dataset.t = 1; await u.wait(500); } },
+    { t:'2人が重なった', note:'返事が重なる時は、2人とも枠が付きます。先に話した人は0.9秒後に消えます。', do:async (u) => { u.root.dataset.t = 12.7; await u.wait(700); } },
+    { t:'マイクを切ったまま話した', note:'声を拾った時だけ、「マイクを入れる」ボタンの横で知らせます。', do:async (u) => { u.click('.mic'); u.root.dataset.t = 18.2; await u.wait(900); } },
+    { t:'手をあげた', note:'先にあげた田口さんが1番、自分が2番。話し始めると、自動でおります。', do:async (u) => { u.root.dataset.t = 6.9; await u.wait(600); u.click('.hand'); await u.wait(200); } },
+    { t:'通信が弱い人がいる', note:'オルガさんの枠に出します。色のほかに、文でも伝えます。', do:async (u) => { u.root.dataset.t = 14.6; await u.wait(700); } },
+    { t:'だれも話していない', note:'枠も字幕も消えます。字幕の場所は残すので、下のボタンは動きません。', do:async (u) => { u.root.dataset.t = 28.2; await u.wait(300); } },
+  ],
+  from:[['motion-signals/ui', '鳴りすぎない知らせの、幅決め', '点ける線と消す線を分けて、点いたり消えたりを防ぐ']],
+  recipe:[['点ける', '声の大きさが0.5をこえて、0.2秒続いた時（せきでは点かない）'], ['消す', '0.3より小さい時が、0.9秒続いた時'], ['枠の動き', '点く時0.12秒、消える時0.45秒。太さ4px'], ['声の棒', '3本。0.1秒ごとに高さを変える'], ['マイク切の知らせ', '話している間と、話し終えて3秒'], ['色', '枠と知らせ #f07a1a／参加者の地 #34432d／字とボタン #1f2a1c']],
+  reduce:'枠はすぐ点いて、すぐ消えます。声の棒は動かさず、出ているか、いないかだけで伝えます。',
+  prompt:`オンライン会議の参加者の一覧を作ってください。HTML・CSS・JavaScriptだけで作ります。
+【場面】語学教室の授業。3列×2段（スマホは2列×3段）の角丸10pxの枠に、濃い緑の地で名前と頭の1文字。下に字幕、マイクと手をあげるボタン。
+【話している人】声の大きさ（0〜1）を0.1秒ごとに調べ、0.5をこえる時が0.2秒続いたら枠（#f07a1a、4px）を点け、0.3より小さい時が0.9秒続いたら消す。点く時は0.12秒、消える時は0.45秒。名前の左に、声の大きさで伸びる3本の棒も出す。
+【マイク】切ったまま話したら、ボタンを同じ色で囲み、横に「マイクが切れています。いまの声は、みんなに届いていません。」と出す。話し終えて3秒で消す。
+【手をあげる】あげた順に「手をあげた 1」「手をあげた 2」と付ける。自分の番号も文で出し、話し始めたら自動でおろす。
+【状態】話している／2人が重なった／マイク切で話した／手をあげた／通信が弱い／だれも話していない。
+【使いやすさ】ボタンの字は「マイクを切る」「マイクを入れる」と、押すと起きることを書く。知らせだけを role="status" にする。
+【動きを減らす設定】枠はすぐ切りかえ、声の棒は動かさない。`,
+});
+
 IT.volume = US.item({
   cls:'uw-vol', name:'音量の調節と消音', en:'Volume and mute', tags:['音量', 'スライダー', '消音', '再生'],
   desc:'町のラジオ局の、聴くための画面です。消音を押すと、<b>つまみは前の値に残ったまま、棒の色だけが右から順に抜けます。</b>「8だったのを、いま消している」が見えるので、解いた時に急に鳴って驚きません。消音中につまみを動かすと、その音量で鳴り始めます。0まで下げてから解いた時も、下げる前の音量へ戻ります。見本は音を鳴らしません。',
@@ -1022,7 +1180,7 @@ TABS.push(US.tab({
   intro:'波や計器には、<b>静まる・越える・ならす・そろう</b>という性格があります。それを、保存の表示、残り時間、グラフの線など、毎日の画面にある部品へ1つずつ移しました。上のボタンで、途中・失敗・空などの状態を見比べられます。',
   sections:[
     { title:'いまの状態を知らせる', items:[IT.save, IT.offline, IT.upload] },
-    { title:'音と声をあつかう', items:[IT.voice, IT.volume] },
+    { title:'音と声をあつかう', items:[IT.voice, IT.meet, IT.volume] },
     { title:'確かめて入れる', items:[IT.pass] },
   ],
 }));
