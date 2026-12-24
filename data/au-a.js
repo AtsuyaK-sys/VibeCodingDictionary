@@ -9,11 +9,13 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const rng = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 const log = (box, cls, text) => { box.insertAdjacentHTML('beforeend', `<div class="${cls}">${text}</div>`); box.scrollTop = 1e6; };
 const form = (box, defs, on) => { const st = {}; box.classList.add('au-form'); box.innerHTML = defs.map(([k, l, v, type]) => (st[k] = v, `<span>${l}</span><input class="kt-in" type="${type || 'number'}" data-k="${k}" value="${esc(v)}" aria-label="${l}">`)).join(''); $$(box, 'input').forEach(i => i.oninput = () => { st[i.dataset.k] = i.type === 'number' ? +i.value : i.value; on(st); }); on(st); return st; };
-window.AUH = { S, C, T, verdict, sleep, rng, log, form };
+// 時間の帯の目もり。両はしは、枠の外に出ないように寄せる
+const tick = (p, t) => `<span${p < 3 ? ' class="s"' : p > 95 ? ' class="e"' : ''} style="left:${p}%">${t}</span>`;
+window.AUH = { S, C, T, verdict, sleep, rng, log, form, tick };
 
 /* ================= 1. 自動化の基本 ================= */
-const TRIG = [['フォーム送信', '📝', 'フォームに回答が届いたら'], ['毎朝9時', '⏰', '毎朝9時になったら'], ['メール受信', '✉', '件名に「請求書」を含むメールが届いたら'], ['Webhook', '🔗', '決済サービスから「支払い完了」の通知が届いたら'], ['ボタン', '👆', 'スマホのボタンを押したら']];
-const ACT = [['シートに追記', '📊', 'スプレッドシートに1行追加して'], ['Slackに通知', '💬', 'Slack の #通知 チャンネルに知らせて'], ['メール送信', '📧', '相手にお礼のメールを送って'], ['AIで要約', '✨', 'AIで内容を3行に要約して'], ['LINEに送る', '🟩', 'LINE に通知して'], ['カレンダー登録', '📅', 'Googleカレンダーに予定を入れて']];
+const TRIG = [['フォーム送信', 'フォームに回答が届いたら'], ['毎朝9時', '毎朝9時になったら'], ['メール受信', '件名に「請求書」を含むメールが届いたら'], ['Webhook', '決済サービスから「支払い完了」の通知が届いたら'], ['ボタン', 'スマホのボタンを押したら']];
+const ACT = [['シートに追記', 'スプレッドシートに1行追加して'], ['Slackに通知', 'Slack の #通知 チャンネルに知らせて'], ['メール送信', '相手にお礼のメールを送って'], ['AIで要約', 'AIで内容を3行に要約して'], ['LINEに送る', 'LINE に通知して'], ['カレンダー登録', 'Googleカレンダーに予定を入れて']];
 const TOOL = (t, acts) => t === 1 || t === 0 ? 'Google Apps Script（無料・Googleのサービス同士なら一番手軽）' : t === 3 ? 'n8n / Make / Zapier、または自分のサーバー（署名の確認が必要）' : acts.includes(3) ? 'n8n / Make（AIのノードがある）または GAS ＋ AIのAPI' : 'Zapier / Make / Power Automate（ノーコード）';
 const MEANS = [['ノーコード（Zapier・Make・n8n）', '画面でつなぐ', '★☆☆', 'サービス同士の連携。数分で作れる。回数で料金がかかる'], ['Google Apps Script', 'JavaScriptを少し書く', '★★☆', 'Googleのサービス（シート・Gmail・カレンダー）。無料'], ['自分のプログラム（Node.js・Python）', 'コードを書いてサーバーで動かす', '★★★', '複雑な処理・大量データ・独自のルール'], ['RPA（Power Automate Desktop など）', '画面の操作を記録して再生', '★★☆', 'APIがない古いシステム・社内ツール'], ['AIエージェント', 'やりたいことを文章で伝える', '★★☆', '毎回少しずつ違う作業。判断が要る作業（確認を挟む）']];
 
@@ -21,37 +23,37 @@ TABS.push({ id:'basics', label:'自動化の基本', icon:'⚙',
   intro:'自動化は<b>「いつ（トリガー）」→「何をする（アクション）」</b>の組み合わせです。「フォームが送られたら → シートに追記して → Slackに知らせる」のように、くり返しの作業を仕組みに任せます。作る前に<b>元が取れるか</b>、作った後に<b>失敗したら気づけるか</b>も考えましょう。',
   sections:[
     C('触って理解する', [
-      { name:'トリガーとアクションを組み合わせる', en:'Trigger → Actions', h:500, tags:['基本','体験','最重要'],
-        demo:'<div class="kt"><div class="kt-lbl">① いつ（トリガー）</div><span class="sw"></span><div class="kt-lbl">② 何をする（アクション・順番に実行）</div><div class="kt-row ac"></div><div class="au-flow fl kt-grow" style="align-content:center"></div><div class="kt-row"><button type="button" class="kt-btn pri go">▶ 動かしてみる</button></div><div class="kt-verdict res"></div></div>',
+      { name:'トリガーとアクションを組み合わせる', en:'Trigger → Actions', h:500, tags:['基本','体験','最重要'], wide:true,
+        demo:'<div class="kt"><div class="kt-lbl">① いつ（トリガー）</div><span class="sw"></span><div class="kt-lbl">② 何をする（アクション・順番に実行）</div><div class="kt-row ac"></div><div class="au-flow fl"></div><div class="kt-row"><button type="button" class="kt-btn pri go">▶ 動かしてみる</button></div><div class="kt-verdict res"></div></div>',
         init:(el) => { let t = 0, acts = [0, 1], busy = 0;
-          const draw = () => { $(el, '.ac').innerHTML = ACT.map((a, i) => `<button type="button" class="kt-btn sm${acts.includes(i) ? ' pri' : ''}" data-i="${i}">${a[1]} ${a[0]}</button>`).join('');
+          const draw = () => { $(el, '.ac').innerHTML = ACT.map((a, i) => `<button type="button" class="kt-btn sm${acts.includes(i) ? ' pri' : ''}" data-i="${i}">${a[0]}</button>`).join('');
             $$(el, '.ac button').forEach(b => b.onclick = () => { const i = +b.dataset.i; acts = acts.includes(i) ? acts.filter(x => x !== i) : acts.length < 4 ? [...acts, i] : acts; draw(); });
-            $(el, '.fl').innerHTML = `<div class="au-node trig"><i>${TRIG[t][1]}</i>${TRIG[t][0]}<small>トリガー</small></div>` + acts.map(i => `<span class="au-arr">→</span><div class="au-node"><i>${ACT[i][1]}</i>${ACT[i][0]}</div>`).join('');
-            const sentence = `${TRIG[t][2]}、${acts.map(i => ACT[i][2]).join('、それから')}${acts.length ? '' : '（アクションを選んでください）'}。`;
+            $(el, '.fl').innerHTML = `<div class="au-node trig">${TRIG[t][0]}<small>トリガー</small></div>` + acts.map(i => `<span class="au-arr">→</span><div class="au-node">${ACT[i][0]}</div>`).join('');
+            const sentence = `${TRIG[t][1]}、${acts.map(i => ACT[i][1]).join('、それから')}${acts.length ? '' : '（アクションを選んでください）'}。`;
             verdict($(el, '.res'), '', `<b>AIへの頼み方：</b>「${sentence}」<br><b>向いている道具：</b>${TOOL(t, acts)}`); };
-          $(el, '.sw').replaceWith(seg(TRIG.map(x => x[1] + ' ' + x[0]), i => { t = i; draw(); }).el);
+          $(el, '.sw').replaceWith(seg(TRIG.map(x => x[0]), i => { t = i; draw(); }).el);
           $(el, '.go').onclick = async () => { const run = ++busy, ns = $$(el, '.fl .au-node'); ns.forEach(n => n.classList.remove('on', 'ok')); for (const n of ns){ if (run !== busy || !el.isConnected) return; n.classList.add('on'); await sleep(550); n.classList.remove('on'); n.classList.add('ok'); } }; },
         desc:'自動化は<b>トリガー（きっかけ）</b>と<b>アクション（やること）</b>の組み合わせで考えます。きっかけは「時間」「何かが届いた」「ボタン」のどれか。アクションは上から順に実行されます。この形で文章にすると、そのまま<b>AIへの頼み方</b>になります。',
         prompt:'Googleフォームに問い合わせが届いたら、①スプレッドシートに1行追加、②AIで内容を3行に要約、③要約を Slack の #問い合わせ に通知、する自動化を Google Apps Script で作って。Slack の Webhook URL はスクリプトプロパティに保存して。' },
       { name:'自動化すると元が取れる？', en:'Time-saved calculator', h:430, tags:['判断','体験'],
-        demo:'<div class="kt"><div class="fm"></div><div class="au-big bg"></div><svg class="ch" style="flex:1;min-height:0;width:100%" aria-hidden="true"></svg><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="fm"></div><div class="au-big bg"></div><div class="au-ch"><p><span style="--c:var(--bad)">手作業の合計時間</span><span style="--c:var(--ok)">自動化（作る＋見守る）</span></p><svg class="ch" aria-hidden="true"></svg></div><div class="kt-verdict res"></div></div>',
         init:(el) => { form($(el, '.fm'), [['min', '1回の作業（分）', 10], ['per', '1週間の回数', 15], ['build', '作るのにかかる時間（時間）', 4], ['keep', '直す・見守る（分/月）', 30]], (st) => {
             const wk = st.min * st.per / 60, mk = st.keep / 60 / 4.33, net = wk - mk, pay = net > 0 ? st.build / net : Infinity, year = Math.max(0, net * 52 - st.build);
             $(el, '.bg').innerHTML = `<div><small>手作業：1年で</small><b>${Math.round(wk * 52)}時間</b></div><div><small>元が取れるまで</small><b>${isFinite(pay) ? (pay < 1 ? '1週間以内' : Math.ceil(pay) + '週間') : '取れない'}</b></div><div><small>1年で浮く時間</small><b>${Math.round(year)}時間</b></div>`;
-            const svg = $(el, '.ch'), W = svg.clientWidth || 300, H = svg.clientHeight || 90, wks = 26, mx = Math.max(wk * wks, st.build + mk * wks, 1), x = (w) => 6 + w / wks * (W - 12), y = (v) => H - 14 - v / mx * (H - 22);
-            svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = `<path d="M${x(0)},${y(0)}L${x(wks)},${y(wk * wks)}" style="stroke:var(--bad);stroke-width:2;fill:none"/><path d="M${x(0)},${y(st.build)}L${x(wks)},${y(st.build + mk * wks)}" style="stroke:var(--ok);stroke-width:2;fill:none"/><text x="${x(wks) - 4}" y="${y(wk * wks) - 4}" text-anchor="end" style="font-size:10.5px;fill:var(--bad);font-weight:700">手作業の合計時間</text><text x="${x(wks) - 4}" y="${y(st.build + mk * wks) + 13}" text-anchor="end" style="font-size:10.5px;fill:var(--ok);font-weight:700">自動化（作る＋見守る）</text><text x="6" y="${H - 2}" style="font-size:10px;fill:var(--faint)">0週</text><text x="${W - 6}" y="${H - 2}" text-anchor="end" style="font-size:10px;fill:var(--faint)">26週</text>`;
-            verdict($(el, '.res'), pay <= 8 ? 'ok' : pay < 52 ? 'warn' : 'bad', pay <= 8 ? '✓ すぐに元が取れます。<b>自動化しましょう</b>。' : pay < 52 ? '△ 元は取れますが時間がかかります。ミスが減る・気が楽になる効果も含めて判断を。' : '❌ 時間だけで見ると割に合いません。<b>回数が少ない作業は手作業のまま</b>の方が良いことも。'); }); },
+            const svg = $(el, '.ch'), W = svg.clientWidth || 300, H = svg.clientHeight || 150, wks = 26, mx = Math.max(wk * wks, st.build + mk * wks, 1), x = (w) => 6 + w / wks * (W - 12), y = (v) => H - 22 - v / mx * (H - 30);
+            svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = `<path d="M${x(0)},${y(0)}L${x(wks)},${y(wk * wks)}" style="stroke:var(--bad);stroke-width:4;fill:none"/><path d="M${x(0)},${y(st.build)}L${x(wks)},${y(st.build + mk * wks)}" style="stroke:var(--ok);stroke-width:4;fill:none"/><text x="6" y="${H - 5}">0週</text><text x="${W - 6}" y="${H - 5}" text-anchor="end">26週</text>`;
+            verdict($(el, '.res'), pay <= 8 ? 'ok' : pay < 52 ? 'warn' : 'bad', pay <= 8 ? '✓ すぐに元が取れます。<b>自動化しましょう</b>。' : pay < 52 ? '△ 元は取れますが時間がかかります。ミスが減る・気が楽になる効果も含めて判断を。' : '✗ 時間だけで見ると割に合いません。<b>回数が少ない作業は手作業のまま</b>の方が良いことも。'); }); },
         desc:'自動化は作る時間と、壊れたときに直す時間がかかります。<b>「1回の時間 × 回数」が「作る時間＋見守る時間」を上回るか</b>で判断しましょう。時間以外にも、<b>ミスがなくなる・忘れない・夜中でも動く</b>のが自動化の大きな価値です。',
         prompt:'毎週やっている作業（売上CSVをダウンロード → 集計 → 上司にメール）を自動化する価値があるか判断したい。1回20分・週1回です。作る手間と、壊れたときのリスクも含めて、自動化するならどの方法がいいか提案して。' },
       { name:'失敗したら気づけるか', en:'Retries & alerts', h:460, tags:['運用','体験','最重要'],
-        demo:'<div class="kt"><div class="kt-row ck" style="font-size:11.5px;gap:12px"><label><input type="checkbox" class="rt">失敗したら3回まで再試行</label><label><input type="checkbox" class="nt">失敗をSlackに通知</label></div><div class="kt-row"><button type="button" class="kt-btn pri go">▶ 12日分を実行</button></div><div class="au-log lg kt-grow"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="au-cks ck"><label><input type="checkbox" class="rt">失敗したら3回まで再試行</label><label><input type="checkbox" class="nt">失敗をSlackに通知</label></div><div class="kt-row"><button type="button" class="kt-btn pri go">▶ 12日分を実行</button></div><div class="au-log lg"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { let run = 0;
           $(el, '.go').onclick = async () => { const me = ++run, lg = $(el, '.lg'), rt = $(el, '.rt').checked, nt = $(el, '.nt').checked, r = rng(7); lg.innerHTML = ''; let ok = 0, fail = 0, silent = 0;
             for (let d = 1; d <= 12; d++){ if (me !== run || !el.isConnected) return; let done = false, tries = rt ? 3 : 1;
               for (let k = 1; k <= tries; k++){ const f = r() < .3; if (!f){ log(lg, 'ok', `${d}日目 ${k > 1 ? `（${k}回目）` : ''}✓ 成功`); done = true; break; } log(lg, k < tries ? 'warn' : 'bad', `${d}日目 ${k > 1 ? `（${k}回目）` : ''}× 失敗：相手のサーバーが一時的に応答なし`); await sleep(60); }
-              if (done) ok++; else { fail++; if (nt) log(lg, 'warn', '　→ 💬 Slackに「失敗しました」と通知'); else { silent++; log(lg, 'dim', '　→ （誰も気づかない…）'); } }
+              if (done) ok++; else { fail++; if (nt) log(lg, 'warn', '　→ Slackに「失敗しました」と通知'); else { silent++; log(lg, 'dim', '　→ （誰も気づかない…）'); } }
               await sleep(140); }
-            verdict($(el, '.res'), silent ? 'bad' : fail ? 'warn' : 'ok', `成功 <b>${ok}</b>回 ／ 最終的に失敗 <b>${fail}</b>回` + (silent ? `<br>❌ そのうち <b>${silent}回は誰も気づいていません</b>。数日後に「データが入っていない！」と発覚するパターンです。` : fail ? '<br>△ 失敗はしたが、通知で気づけるので対応できます。' : '<br>✓ 一時的な失敗は、再試行でほとんど解決します。')); }; },
+            verdict($(el, '.res'), silent ? 'bad' : fail ? 'warn' : 'ok', `成功 <b>${ok}</b>回 ／ 最終的に失敗 <b>${fail}</b>回` + (silent ? `<br>✗ そのうち <b>${silent}回は誰も気づいていません</b>。数日後に「データが入っていない！」と発覚するパターンです。` : fail ? '<br>△ 失敗はしたが、通知で気づけるので対応できます。' : '<br>✓ 一時的な失敗は、再試行でほとんど解決します。')); }; },
         desc:'自動化は<b>いつか必ず失敗します</b>（相手のサーバーの不調・パスワード変更・入力の形の変化）。一時的な失敗は<b>再試行</b>で、直らない失敗は<b>通知</b>で気づけるようにしておかないと、何日も止まったまま誰も気づきません。「静かに失敗する自動化」は手作業より危険です。',
         prompt:'このGASの自動化に、失敗したときの仕組みを入れて。一時的なエラーは間隔をあけて3回まで再試行、それでも失敗したら Slack とメールにエラー内容と時刻を通知、実行結果はシートの「ログ」タブに1行ずつ残すようにして。' },
     ], null, true),
@@ -93,7 +95,7 @@ TABS.push({ id:'gas', label:'Google Apps Script', icon:'📗',
   sections:[
     C('触って理解する', [
       { name:'スプレッドシートを自動で整える', en:'Spreadsheet automation', h:520, tags:['GAS','体験','定番'], wide:true,
-        demo:'<div class="kt"><div class="kt-row bts"></div><div class="au-two"><div style="overflow:auto" class="sh"></div><div><div class="kt-code cd" style="flex:1;overflow:auto;white-space:pre"></div></div></div><div class="kt-verdict res">ボタンを押すと、右のコードを実行したときの結果が左の表に反映されます。</div></div>',
+        demo:'<div class="kt"><div class="kt-row bts"></div><div class="au-two sht"><div class="au-sh sh"></div><div class="kt-code cd"></div></div><div class="kt-verdict res">ボタンを押すと、右のコードを実行したときの結果が左の表に反映されます。</div></div>',
         init:(el) => { let rows = SHEET0.map(r => ({ v:[...r], cls:'' })), drafts = [];
           const draw = () => { $(el, '.sh').innerHTML = `<table class="au-sheet"><tr><th class="rn"></th>${['A 名前', 'B メール', 'C 期限', 'D 金額', 'E 状態'].map(h => `<th>${h}</th>`).join('')}</tr>${rows.map((r, i) => `<tr class="${r.cls}"><td class="rn">${i + 2}</td>${r.v.map((c, j) => `<td class="${j === 3 ? 'n' : ''}">${c === '' ? '' : j === 3 && typeof c === 'number' ? c.toLocaleString() : esc(c)}</td>`).join('')}</tr>`).join('')}</table>`; };
           $(el, '.bts').innerHTML = GSCR.map((g, i) => `<button type="button" class="kt-btn sm" data-i="${i}">▶ ${g[0]}</button>`).join('') + '<button type="button" class="kt-btn sm rs">元に戻す</button>';
@@ -101,24 +103,24 @@ TABS.push({ id:'gas', label:'Google Apps Script', icon:'📗',
             if (i === 0){ rows.forEach(r => { if (r.v.join('') === '') r.cls = 'gone'; }); draw(); await sleep(450); rows = rows.filter(r => r.cls !== 'gone'); draw(); verdict($(el, '.res'), 'ok', '空の行を削除しました。<b>下から順に消す</b>のがコツ（上から消すと行番号がずれて、消し残しが出ます）。'); }
             if (i === 1){ rows.forEach(r => { if (r.v[4] === '未払い' && r.v[2] && r.v[2] < TODAY) r.cls = 'late'; }); draw(); verdict($(el, '.res'), 'warn', `今日（${TODAY}）より期限が前で、未払いの行に色を付けました。`); }
             if (i === 2){ rows = rows.filter(r => r.cls !== 'tot'); const t = rows.filter(r => r.v[4] === '未払い').reduce((a, r) => a + Number(r.v[3] || 0), 0); rows.push({ v:['合計（未払い）', '', '', t, ''], cls:'tot' }); draw(); verdict($(el, '.res'), 'ok', `未払いの合計 <b>${t.toLocaleString()}円</b> を最後の行に追加しました。`); }
-            if (i === 3){ drafts = rows.filter(r => r.v[4] === '未払い' && r.v[2] && r.v[2] < TODAY).map(r => `📧 ${r.v[1]}：「${r.v[0]}様 ${Number(r.v[3]).toLocaleString()}円のお支払い期限（${r.v[2]}）を過ぎております…」`); verdict($(el, '.res'), drafts.length ? 'ok' : '', drafts.length ? `<b>${drafts.length}件の下書き</b>を作りました（送信はしていません）。<br>${drafts.map(esc).join('<br>')}` : '対象がありません。'); } });
+            if (i === 3){ drafts = rows.filter(r => r.v[4] === '未払い' && r.v[2] && r.v[2] < TODAY).map(r => `${r.v[1]}：「${r.v[0]}様 ${Number(r.v[3]).toLocaleString()}円のお支払い期限（${r.v[2]}）を過ぎております…」`); verdict($(el, '.res'), drafts.length ? 'ok' : '', drafts.length ? `<b>${drafts.length}件の下書き</b>を作りました（送信はしていません）。<br>${drafts.map(esc).join('<br>')}` : '対象がありません。'); } });
           $(el, '.rs').onclick = () => { rows = SHEET0.map(r => ({ v:[...r], cls:'' })); draw(); verdict($(el, '.res'), '', '元に戻しました。'); };
           $(el, '.cd').textContent = GSCR[0][1]; draw(); },
         desc:'スプレッドシートの面倒な作業は、GAS の数行のコードで自動化できます。<code>getDataRange().getValues()</code> で表を配列として読み、ループで調べて、色を付ける・行を消す・追記する。メールは<b>いきなり送らず下書き</b>にして、人が確認してから送ると安全です。',
         prompt:'このスプレッドシート（A:名前 B:メール C:期限 D:金額 E:状態）用の GAS を書いて。期限切れで未払いの行に色を付け、その人あての催促メールを Gmail の下書きに作る。シートを開いたときに「自動化」メニューから実行できるようにして。' },
       { name:'トリガーの種類', en:'Apps Script triggers', h:420, tags:['GAS','体験'],
-        demo:'<div class="kt"><span class="sw"></span><div class="kt-lbl">1日の中でいつ動くか（例）</div><div class="au-tl tl"></div><div class="kt-code cd" style="white-space:pre;overflow:auto"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><span class="sw"></span><div class="kt-lbl">1日の中でいつ動くか（例）</div><div class="au-tl tl"></div><div class="kt-code au-pre cd"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { $(el, '.sw').replaceWith(seg(GTRIG.map(g => g[0]), i => { const [n, when, code, hs] = GTRIG[i]; $(el, '.cd').textContent = code;
-            $(el, '.tl').innerHTML = [0, 6, 12, 18, 24].map(h => `<span style="left:${h / 24 * 100}%">${h}時</span>`).join('') + hs.map(h => `<i style="left:${h / 24 * 100}%"></i>`).join('');
+            $(el, '.tl').innerHTML = [0, 6, 12, 18, 24].map(h => tick(h / 24 * 100, h + '時')).join('') + hs.map(h => `<i style="left:${h / 24 * 100}%"></i>`).join('');
             verdict($(el, '.res'), '', `<b>${n}</b>：${when}。` + (i === 0 ? '時間は「9時台のどこか」で、ぴったり9:00ではありません。' : i === 1 ? '<b>フォームの回答と同時</b>に動きます。トリガーの設定画面で「フォーム送信時」を選ぶ。' : i === 2 ? '<b>人が手で編集したときだけ</b>動きます（スクリプトやAPIからの変更では動かない）。' : 'ファイルを開いた人に独自のメニューを表示できます。')); }).el); },
         desc:'GAS は<b>トリガー</b>で動き出します。決まった時間に動く「時間主導型」、フォームの回答・シートの編集・ファイルを開いたときに動くものがあります。<code>onEdit</code> や <code>onOpen</code> のように<b>名前を決めるだけで動く</b>もの（シンプルトリガー）と、設定画面で登録するもの（インストール型）があります。',
         prompt:'GASで、毎朝9時にスプレッドシートの「今日の予定」をまとめて Slack に送る自動化を作って。時間主導型トリガーをコードで1回だけ作る関数（setupTrigger）も用意して、重複して作られないように既存のトリガーを確認して。' },
       { name:'6分の壁（実行時間の上限）', en:'Execution time limit', h:400, tags:['GAS','制限','体験'],
-        demo:'<div class="kt"><div class="fm"></div><div class="au-tl tl" style="height:40px"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="fm"></div><div class="au-tl tl"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { form($(el, '.fm'), [['rows', '処理する行数', 3000], ['ms', '1行あたりの時間（ミリ秒）', 150]], (st) => {
             const sec = st.rows * st.ms / 1000, lim = 360, batches = Math.ceil(sec / (lim * .8)), pct = Math.min(1, lim / Math.max(sec, 1));
-            $(el, '.tl').innerHTML = `<b style="left:0;width:${Math.min(100, sec / Math.max(sec, lim) * 100)}%;background:${sec > lim ? 'var(--bad)' : 'var(--ok)'}">${Math.round(sec)}秒</b><i style="left:${lim / Math.max(sec, lim) * 100}%;background:var(--stage-ink);width:2px"></i><span style="left:${Math.min(96, lim / Math.max(sec, lim) * 100)}%">6分</span>`;
-            verdict($(el, '.res'), sec > lim ? 'bad' : sec > lim * .7 ? 'warn' : 'ok', sec > lim ? `❌ ${Math.round(sec / 60 * 10) / 10}分かかり、<b>6分で強制終了</b>します（途中までしか処理されない）。<br>対策：①<b>getValues / setValues でまとめて読み書き</b>（1行ずつのアクセスは遅い）②${batches}回に分けて、続きを次のトリガーで処理（どこまで終わったかを PropertiesService に保存）。` : sec > lim * .7 ? '△ ぎりぎりです。データが増えると止まります。' : '✓ 余裕があります。'); }); },
+            $(el, '.tl').innerHTML = `<b style="left:0;width:${Math.min(100, sec / Math.max(sec, lim) * 100)}%;background:${sec > lim ? 'var(--bad)' : 'var(--ok)'}">${Math.round(sec)}秒</b><i style="left:${lim / Math.max(sec, lim) * 100}%" class="lim"></i>${tick(lim / Math.max(sec, lim) * 100, '6分')}`;
+            verdict($(el, '.res'), sec > lim ? 'bad' : sec > lim * .7 ? 'warn' : 'ok', sec > lim ? `✗ ${Math.round(sec / 60 * 10) / 10}分かかり、<b>6分で強制終了</b>します（途中までしか処理されない）。<br>対策：①<b>getValues / setValues でまとめて読み書き</b>（1行ずつのアクセスは遅い）②${batches}回に分けて、続きを次のトリガーで処理（どこまで終わったかを PropertiesService に保存）。` : sec > lim * .7 ? '△ ぎりぎりです。データが増えると止まります。' : '✓ 余裕があります。'); }); },
         desc:'GAS には<b>1回の実行は6分まで</b>などの上限があります（無料のGoogleアカウントの場合。上限は公式の「割り当て」を確認）。1行ずつシートを読み書きするととても遅いので、<b>まとめて読んでまとめて書く</b>のが基本。それでも長いときは、何回かに分けて続きから処理します。',
         prompt:'このGASが「最大実行時間を超えました」で止まります。シートの読み書きを getValues / setValues でまとめて行うように直し、それでも5分を超えそうなら途中で止めて、続きの行番号を PropertiesService に保存し、1分後のトリガーで続きから再開するようにして。' },
     ], null, true),
@@ -140,7 +142,7 @@ TABS.push({ id:'gas', label:'Google Apps Script', icon:'📗',
   ]});
 
 /* ================= 3. ノーコード自動化 ================= */
-const NODES = [{ id:'wh', x:12, y:50, i:'🔗', n:'Webhook', s:'注文が届く' }, { id:'set', x:34, y:50, i:'🧮', n:'データ整形', s:'税込にする' }, { id:'if', x:56, y:50, i:'🔀', n:'IF', s:'1万円以上？' }, { id:'sl', x:82, y:24, i:'💬', n:'Slack', s:'大口注文を通知' }, { id:'sh', x:82, y:76, i:'📊', n:'シート', s:'記録だけ' }];
+const NODES = [{ id:'wh', x:12.5, y:50, mx:50, my:10, n:'Webhook', s:'注文が届く' }, { id:'set', x:35, y:50, mx:50, my:35, n:'データ整形', s:'税込にする' }, { id:'if', x:57.5, y:50, mx:50, my:60, n:'IF', s:'1万円以上？' }, { id:'sl', x:87.5, y:22, mx:25, my:89, n:'Slack', s:'大口注文を通知' }, { id:'sh', x:87.5, y:78, mx:75, my:89, n:'シート', s:'記録だけ' }];
 const EDGES = [['wh', 'set'], ['set', 'if'], ['if', 'sl', 'true'], ['if', 'sh', 'false']];
 const ORDERS = [{ id:'A-1001', name:'佐藤', price:12000, item:'レザーバッグ' }, { id:'A-1002', name:'鈴木', price:1800, item:'ハンカチ' }];
 const NOCODE = [['Zapier', 'とても簡単。連携できるサービスが最多（数千）', '「タスク」（実行したアクション数）で料金', '英語が中心。単純な連携をすぐ作りたい'], ['Make', '画面で分岐・くり返しを組める。表現力が高い', '「クレジット」数で料金（以前は「オペレーション」）', '少し複雑な流れ・コスパ重視'], ['n8n', 'ノード型。<b>自分のサーバーで無料で動かせる</b>（公式クラウドは有料）', 'クラウドは実行回数、自前なら自分のサーバー代', 'AI連携・社内データ・コード併用'], ['Power Automate', 'Microsoft 365 との連携が強い。デスクトップ操作（RPA）も', 'Microsoft のライセンス', 'Excel・Teams・Outlook の会社'], ['IFTTT', 'スマホ・家電・SNS の簡単な「もし〜なら」', '無料枠あり・有料プラン', '個人の生活の自動化'], ['Pipedream', 'コード（JS・Python）も書ける開発者向け', '実行回数・時間', 'エンジニアの素早い連携']];
@@ -150,11 +152,13 @@ TABS.push({ id:'nocode', label:'ノーコード自動化', icon:'🧩',
   sections:[
     C('触って理解する', [
       { name:'ノードをつないだ流れ（n8n 風）', en:'Node-based workflow', h:500, tags:['ノーコード','体験','定番'], wide:true,
-        demo:'<div class="kt"><div class="kt-row"><span class="kt-lbl">届くデータ</span><span class="sw"></span><button type="button" class="kt-btn pri go">▶ 実行</button></div><div class="au-canvas cv"><svg></svg></div><div class="kt-code out" style="max-height:110px;overflow:auto;white-space:pre"></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><span class="kt-lbl">届くデータ</span><span class="sw"></span><button type="button" class="kt-btn pri go">▶ 実行</button></div><div class="au-canvas cv"><svg></svg></div><div class="kt-code au-pre out"></div></div>',
         init:(el) => { const cv = $(el, '.cv'); let k = 0, outs = {}, busy = 0;
-          cv.insertAdjacentHTML('beforeend', NODES.map(n => `<div class="au-node${n.id === 'wh' ? ' trig' : ''}" data-id="${n.id}" style="left:${n.x}%;top:${n.y}%"><i>${n.i}</i>${n.n}<small>${n.s}</small></div>`).join(''));
-          const pos = (id) => { const n = $(cv, `[data-id="${id}"]`), r = cv.getBoundingClientRect(), b = n.getBoundingClientRect(); return { l:b.left - r.left, r:b.right - r.left, y:b.top - r.top + b.height / 2 }; };
-          const lines = () => { $(cv, 'svg').innerHTML = EDGES.map(([a, b, lab]) => { const A = pos(a), B = pos(b), mx = (A.r + B.l) / 2; return `<path data-e="${a}-${b}" d="M${A.r},${A.y}C${mx},${A.y} ${mx},${B.y} ${B.l},${B.y}"/>${lab ? `<text x="${mx}" y="${(A.y + B.y) / 2 - 4}" text-anchor="middle" style="font:700 10px var(--mono);fill:var(--muted)">${lab}</text>` : ''}`; }).join(''); };
+          cv.insertAdjacentHTML('beforeend', NODES.map(n => `<div class="au-node${n.id === 'wh' ? ' trig' : ''}" data-id="${n.id}" style="--x:${n.x}%;--y:${n.y}%;--mx:${n.mx}%;--my:${n.my}%">${n.n}<small>${n.s}</small></div>`).join(''));
+          const pos = (id) => { const n = $(cv, `[data-id="${id}"]`), r = cv.getBoundingClientRect(), b = n.getBoundingClientRect(); return { l:b.left - r.left, r:b.right - r.left, t:b.top - r.top, b:b.bottom - r.top, x:b.left - r.left + b.width / 2, y:b.top - r.top + b.height / 2 }; };
+          const lines = () => { const tall = cv.clientHeight > 300; $(cv, 'svg').innerHTML = EDGES.map(([a, b, lab]) => { const A = pos(a), B = pos(b), mx = (A.r + B.l) / 2, my = (A.b + B.t) / 2;
+            if (tall) return `<path data-e="${a}-${b}" d="M${A.x},${A.b}C${A.x},${my} ${B.x},${my} ${B.x},${B.t}"/>${lab ? `<text x="${B.x + (B.x < A.x ? -8 : 8)}" y="${B.t - 10}" text-anchor="${B.x < A.x ? 'end' : 'start'}">${lab}</text>` : ''}`;
+            return `<path data-e="${a}-${b}" d="M${A.r},${A.y}C${mx},${A.y} ${mx},${B.y} ${B.l},${B.y}"/>${lab ? `<text x="${B.l - 10}" y="${B.y + (B.y < A.y ? -8 : 20)}" text-anchor="end">${lab}</text>` : ''}`; }).join(''); };
           const show = (id) => { $$(cv, '.au-node').forEach(n => n.classList.toggle('sel', n.dataset.id === id)); $(el, '.out').textContent = outs[id] ? `// ${NODES.find(n => n.id === id).n} の出力\n${JSON.stringify(outs[id], null, 2)}` : '// まだ実行されていません（▶ 実行 を押す）'; };
           $$(cv, '.au-node').forEach(n => n.onclick = () => show(n.dataset.id));
           const flow = async (a, b) => { const p = $(cv, `[data-e="${a}-${b}"]`); p.classList.add('hot'); const L = p.getTotalLength(), dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); dot.setAttribute('r', 5); $(cv, 'svg').append(dot); for (let t = 0; t <= 1; t += .08){ const q = p.getPointAtLength(L * t); dot.setAttribute('cx', q.x); dot.setAttribute('cy', q.y); await sleep(24); } dot.remove(); };
@@ -162,16 +166,16 @@ TABS.push({ id:'nocode', label:'ノーコード自動化', icon:'🧩',
           $(el, '.go').onclick = async () => { const me = ++busy, o = ORDERS[k]; outs = {}; $$(cv, 'path').forEach(p => p.classList.remove('hot')); $$(cv, '.au-node').forEach(n => n.classList.remove('ok'));
             outs.wh = { body:o }; await on('wh'); if (me !== busy) return; await flow('wh', 'set'); outs.set = { ...o, priceWithTax:Math.round(o.price * 1.1) }; await on('set'); await flow('set', 'if');
             const big = outs.set.priceWithTax >= 10000; outs.if = { ...outs.set, '条件': 'priceWithTax >= 10000', '結果':big }; await on('if'); const to = big ? 'sl' : 'sh'; await flow('if', to);
-            outs[to] = big ? { channel:'#大口注文', text:`🎉 ${o.name}様から ${outs.set.priceWithTax.toLocaleString()}円（${o.item}）のご注文` } : { sheet:'注文ログ', row:[o.id, o.name, o.item, outs.set.priceWithTax] }; await on(to); if (me === busy){ $(cv, `[data-id="${to}"]`).classList.add('ok'); show(to); } };
-          $(el, '.sw').replaceWith(seg(ORDERS.map(o => `${o.item}（${o.price.toLocaleString()}円）`), i => { k = i; }).el); requestAnimationFrame(lines); show('wh'); },
+            outs[to] = big ? { channel:'#大口注文', text:`${o.name}様から ${outs.set.priceWithTax.toLocaleString()}円（${o.item}）のご注文` } : { sheet:'注文ログ', row:[o.id, o.name, o.item, outs.set.priceWithTax] }; await on(to); if (me === busy){ $(cv, `[data-id="${to}"]`).classList.add('ok'); show(to); } };
+          $(el, '.sw').replaceWith(seg(ORDERS.map(o => `${o.item}（${o.price.toLocaleString()}円）`), i => { k = i; }).el); show('wh'); const ro = new ResizeObserver(lines); ro.observe(cv); return () => ro.disconnect(); },
         desc:'n8n や Make では、1つ1つの処理を<b>ノード（箱）</b>にして線でつなぎます。前のノードの<b>出力（JSON）</b>が次のノードに渡され、IF ノードで条件分岐。ノードをクリックすると、その時点のデータが見られます。うまく動かないときは、<b>どのノードでデータが想定と違うか</b>を1つずつ確かめるのがコツです。',
         prompt:'n8n で、Shopify の注文の Webhook を受けて、税込金額が1万円以上なら Slack の #大口注文 に通知、それ以外はスプレッドシートに記録するワークフローを作りたい。必要なノードと、各ノードの設定（式の書き方）を順番に教えて。' },
-      { name:'前のデータを差し込む（マッピング）', en:'Field mapping', h:440, tags:['ノーコード','体験'],
-        demo:'<div class="kt"><div class="au-two"><div><span class="kt-lbl">トリガーの出力（フォームの回答）</span><div class="kt-code" style="white-space:pre;flex:1">{\n  "name": "佐藤 花子",\n  "email": "hanako@example.com",\n  "plan": "スタンダード",\n  "amount": 4980,\n  "date": "2026-10-27"\n}</div></div><div><span class="kt-lbl">メールの文面（差し込む項目を選ぶ）</span><div class="mp au-form"></div></div></div><div class="kt-verdict res"></div></div>',
+      { name:'前のデータを差し込む（マッピング）', en:'Field mapping', h:440, tags:['ノーコード','体験'], wide:true,
+        demo:'<div class="kt"><div class="au-two"><div><span class="kt-lbl">トリガーの出力（フォームの回答）</span><div class="kt-code">{\n  "name": "佐藤 花子",\n  "email": "hanako@example.com",\n  "plan": "スタンダード",\n  "amount": 4980,\n  "date": "2026-10-27"\n}</div></div><div><span class="kt-lbl">メールの文面（差し込む項目を選ぶ）</span><div class="mp au-form"></div></div></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const D = { name:'佐藤 花子', email:'hanako@example.com', plan:'スタンダード', amount:4980, date:'2026-10-27' }, F = Object.keys(D), sl = [['宛名', 'name'], ['プラン', 'plan'], ['金額', 'amount']];
           $(el, '.mp').innerHTML = sl.map(([l, v], i) => `<span>{{${l}}}</span><select class="kt-in" data-i="${i}">${F.map(f => `<option${f === v ? ' selected' : ''}>${f}</option>`).join('')}</select>`).join('');
           const run = () => { const m = $$(el, '.mp select').map(s => s.value), val = (f) => f === 'amount' ? Number(D[f]).toLocaleString() + '円' : D[f], wrong = m[0] !== 'name' || m[2] !== 'amount';
-            verdict($(el, '.res'), wrong ? 'warn' : 'ok', `<b>件名：</b>ご登録ありがとうございます<br>${esc(val(m[0]))} 様<br>${esc(val(m[1]))}プランへのご登録を受け付けました。月額 ${esc(val(m[2]))} です。` + (wrong ? '<br><b>⚠ 差し込む項目がずれています。</b>テスト送信で必ず確認しましょう。' : '<br><span style="color:var(--muted)">Zapier なら項目を選ぶだけ、n8n なら <code>{{ $json.name }}</code> のような式で差し込みます。</span>')); };
+            verdict($(el, '.res'), wrong ? 'warn' : 'ok', `<b>件名：</b>ご登録ありがとうございます<br>${esc(val(m[0]))} 様<br>${esc(val(m[1]))}プランへのご登録を受け付けました。月額 ${esc(val(m[2]))} です。` + (wrong ? '<br><b>⚠ 差し込む項目がずれています。</b>テスト送信で必ず確認しましょう。' : '<br><span class="sub">Zapier なら項目を選ぶだけ、n8n なら <code>{{ $json.name }}</code> のような式で差し込みます。</span>')); };
           $$(el, '.mp select').forEach(s => s.onchange = run); run(); },
         desc:'ノーコードツールの肝は、<b>前のステップの出力を、次のステップの入力に差し込む</b>こと（マッピング）。「宛名」に name、「金額」に amount のように対応させます。項目を取り違えると、他人の名前でメールが届くような事故になるので、<b>テスト実行で中身を確認</b>してから本番に切り替えましょう。',
         prompt:'Zapier で、Googleフォームの申し込み（名前・メール・プラン・金額）が届いたら、申込者に確認メールを送る Zap を作りたい。各項目をどうマッピングするか、金額を「4,980円」の形に整える方法、テストの手順を教えて。' },
@@ -210,17 +214,17 @@ TABS.push({ id:'webhook', label:'Webhook・API連携', icon:'🔗',
   sections:[
     C('触って理解する', [
       { name:'ポーリングと Webhook', en:'Polling vs Webhook', h:460, tags:['基本','体験'],
-        demo:'<div class="kt" style="padding:0"><div style="padding:10px 12px 0"><span class="sw"></span></div><div class="sq" style="position:relative;flex:1;min-height:0"></div></div>',
-        init:(el) => { let stop = null; const A = [{ label:'自分のサーバー', icon:'🖥' }, { label:'決済サービス', icon:'💳' }];
+        demo:'<div class="kt"><span class="sw"></span><div class="au-sq sq"></div></div>',
+        init:(el) => { let stop = null; const A = [{ label:'自分のサーバー' }, { label:'決済サービス' }];
           const P = [{ f:0, t:1, label:'支払い終わった？', note:'<b>ポーリング</b>：自分から何度も聞きに行く。' }, { f:1, t:0, label:'まだです', dash:true }, { f:0, t:1, label:'（1分後）終わった？' }, { f:1, t:0, label:'まだです', dash:true }, { f:0, t:1, label:'（1分後）終わった？' }, { f:1, t:0, label:'終わりました！', dash:true, good:true, note:'気づくのが最大1分遅れ、ほとんどの問い合わせは<b>空振り</b>。' }];
           const W = [{ f:1, t:1, label:'お客さまが支払い完了', note:'<b>Webhook</b>：何かが起きたら相手から知らせてくれる。' }, { f:1, t:0, label:'POST /api/webhook（支払い完了）', good:true, note:'<b>その瞬間に</b>届く。事前に「知らせてほしいURL」を相手に登録しておく。' }, { f:0, t:0, label:'署名を確認・記録', note:'本物か確かめてから処理する（次のデモ）。' }, { f:0, t:1, label:'200 OK（受け取りました）', dash:true, note:'すぐに返事をする。返事がないと、相手は<b>失敗したと思って再送</b>してくる。' }];
           $(el, '.sw').replaceWith(seg(['ポーリング（何度も聞く）', 'Webhook（知らせてもらう）'], i => { if (stop) stop(); stop = seq($(el, '.sq'), { actors:A, steps:i ? W : P }); }).el); return () => stop && stop(); },
         desc:'新しいことが起きたかを知る方法は2つ。自分から何度も聞きに行く<b>ポーリング</b>と、相手から知らせてもらう<b>Webhook</b>。Webhook の方が<b>速くて無駄がない</b>ので、決済・チャット・Gitの連携の多くはこちらです。そのかわり、受け取るための<b>公開されたURL</b>が必要です。',
         prompt:'Stripe の「支払い完了」を Webhook で受け取って、注文を「支払い済み」に更新する仕組みを Next.js の Route Handler で作って。Stripe の管理画面での Webhook の登録方法と、ローカル開発で試す方法（Stripe CLI）も教えて。' },
       { name:'Webhook の受け取り方（署名・二重処理）', en:'Signature & idempotency', h:540, tags:['セキュリティ','体験','最重要'], wide:true,
-        demo:'<div class="kt"><div class="kt-row bts"></div><div class="au-two"><div><span class="kt-lbl">届いたリクエスト</span><div class="kt-code rq" style="flex:1;overflow:auto;white-space:pre"></div></div><div><span class="kt-lbl">受け取る側のチェック</span><div class="au-log lg" style="flex:1"></div></div></div><div class="kt-verdict res">ボタンを押して、いろいろなリクエストを送ってみましょう。</div></div>',
+        demo:'<div class="kt"><div class="kt-row bts"></div><div class="au-two"><div><span class="kt-lbl">届いたリクエスト</span><div class="kt-code rq"></div></div><div><span class="kt-lbl">受け取る側のチェック</span><div class="au-log lg"></div></div></div><div class="kt-verdict res">ボタンを押して、いろいろなリクエストを送ってみましょう。</div></div>',
         init:(el) => { const SECRET = 'whsec_demo_秘密の値', seen = new Set(); let n = 0, last = null;
-          const B = [['✓ 正しいイベント', 'ok'], ['✎ 中身を改ざん', 'tamper'], ['↻ 同じイベントを再送', 'dup'], ['⌛ 10分前のイベント', 'old'], ['🔑 署名なし', 'nosig']];
+          const B = [['正しいイベント', 'ok'], ['中身を改ざん', 'tamper'], ['同じイベントを再送', 'dup'], ['10分前のイベント', 'old'], ['署名なし', 'nosig']];
           $(el, '.bts').innerHTML = B.map((b, i) => `<button type="button" class="kt-btn sm" data-i="${i}">${b[0]}</button>`).join('');
           $$(el, '.bts button').forEach(btn => btn.onclick = async () => { const kind = B[+btn.dataset.i][1], now = Math.floor(Date.now() / 1000);
             let ev = kind === 'dup' && last ? last : { id:`evt_${1000 + (++n)}`, type:'payment.succeeded', amount:4980, order:`A-${2000 + n}` };
@@ -237,20 +241,20 @@ TABS.push({ id:'webhook', label:'Webhook・API連携', icon:'🔗',
         prompt:'Webhook の受け口（Next.js の app/api/webhook/route.ts）を安全にして。ヘッダーの署名を HMAC-SHA256 で検証（比較はタイミング攻撃に強い方法で）、5分より古いものは拒否、イベントIDをDBに保存して二重処理を防ぎ、重い処理はキューに入れてすぐ200を返して。',
         code:'// Next.js の Route Handler（例：Stripe の場合は公式SDKの constructEvent を使う）\nimport crypto from "node:crypto";\n\nexport async function POST(req: Request) {\n  const body = await req.text();                 // 署名の確認には「生の文字列」が必要\n  const [t, v1] = parseSig(req.headers.get("x-signature"));\n  const expected = crypto.createHmac("sha256", process.env.WEBHOOK_SECRET!)\n    .update(`${t}.${body}`).digest("hex");\n  if (!v1 || v1.length !== expected.length ||          // 長さが違うと timingSafeEqual が例外になる\n      !crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(v1)))\n    return new Response("bad signature", { status: 400 });\n  if (Date.now() / 1000 - Number(t) > 300) return new Response("too old", { status: 400 });\n\n  const event = JSON.parse(body);\n  const fresh = await db.processedEvents.insertIfAbsent(event.id); // 二重処理を防ぐ\n  if (fresh) await queue.enqueue(event);          // 重い処理は後で\n  return new Response("ok");                      // すぐ 200 を返す\n}' },
       { name:'返事が遅いと再送される', en:'Retries & timeouts', h:430, tags:['運用','体験'],
-        demo:'<div class="kt"><span class="sw"></span><div class="au-tl tl" style="height:44px"></div><div class="au-log lg kt-grow"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><span class="sw"></span><div class="au-tl tl"></div><div class="au-log st lg"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { $(el, '.sw').replaceWith(seg(['すぐ200を返す', 'エラー（500）', '重い処理で30秒かかる'], i => { const at = [0, 1, 5, 30, 120, 360], lab = ['0分', '1分後', '5分後', '30分後', '2時間後', '6時間後'], lg = $(el, '.lg'); lg.innerHTML = ''; let html = '';
             const tries = i === 0 ? 1 : at.length; for (let k = 0; k < tries; k++){ html += `<i style="left:${2 + at[k] / 360 * 94}%;background:${i === 0 ? 'var(--ok)' : 'var(--bad)'}"></i>`; log(lg, i === 0 ? 'ok' : 'bad', `${lab[k]}：送信 → ${i === 0 ? '200 OK（受け取り完了）' : i === 1 ? '500 エラー → 相手は「届かなかった」と判断' : '30秒待っても返事なし → タイムアウト → 失敗扱い'}`); }
             if (i === 2) log(lg, 'warn', '⚠ でも処理自体は裏で完了していた → <b>同じ注文が6回処理される</b>危険');
-            $(el, '.tl').innerHTML = html + ['0', '1h', '3h', '6h'].map((t, j) => `<span style="left:${2 + [0, 60, 180, 360][j] / 360 * 94}%">${t}</span>`).join('');
+            $(el, '.tl').innerHTML = html + ['0', '1h', '3h', '6h'].map((t, j) => tick(2 + [0, 60, 180, 360][j] / 360 * 94, t)).join('');
             verdict($(el, '.res'), i === 0 ? 'ok' : 'bad', i === 0 ? '✓ 1回で終わります。' : i === 1 ? '相手は<b>時間を空けながら何度も再送</b>してきます（間隔や回数はサービスごとに違う）。何日も失敗が続くと、Webhook 自体を止められることも。' : '<b>返事が遅いとタイムアウト</b>で失敗扱い。処理は終わっているのに再送され、二重処理の原因に。<b>先に200を返し、重い処理は後で</b>（キュー）。'); }).el); },
         desc:'Webhook を送る側は、<b>2xx（成功）の返事が来ないと失敗とみなして再送</b>します。エラーはもちろん、<b>処理が遅くてタイムアウト</b>した場合も再送されます。だから受け取る側は「すぐ返事」と「二重処理の防止」がセットで必要です。',
         prompt:'Webhook を受けたあとにメール送信とPDF作成をしていて、タイムアウトで再送が起きています。受け取ったら記録してすぐ200を返し、重い処理はキュー（Vercel なら Queue／Inngest／Supabase のジョブなど）で後から実行する形に作り直して。' },
       { name:'使いすぎたら待つ（バックオフ）', en:'Rate limits & backoff', h:420, tags:['運用','体験'],
-        demo:'<div class="kt"><span class="sw"></span><div class="au-tl tl" style="height:44px"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><span class="sw"></span><div class="au-tl tl"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { $(el, '.sw').replaceWith(seg(['すぐ再試行', '毎回1秒待つ', '指数バックオフ＋ゆらぎ'], i => { const r = rng(3), at = []; let t = 0; for (let k = 0; k < 7; k++){ at.push(t); t += i === 0 ? .15 : i === 1 ? 1 : Math.pow(2, k) * .5 * (.6 + r() * .8); }
             const mx = Math.max(16, t), okAt = i === 2 ? 4 : -1;
-            $(el, '.tl').innerHTML = at.map((a, k) => `<i style="left:${2 + a / mx * 94}%;background:${k === okAt ? 'var(--ok)' : 'var(--bad)'}"></i>`).join('') + [0, 4, 8, 12, 16].map(s => `<span style="left:${2 + s / mx * 94}%">${s}秒</span>`).join('');
-            verdict($(el, '.res'), i === 2 ? 'ok' : 'bad', i === 0 ? '❌ 「429：多すぎます」と言われているのに連打。<b>さらに制限が延びる</b>・ブロックされることも。' : i === 1 ? '△ 少しはましですが、みんなが同じ間隔で再試行すると<b>同時に押し寄せて</b>また失敗します。' : '✓ 待つ時間を <b>0.5 → 1 → 2 → 4秒…と倍に</b>し、少しずつ<b>ランダムにずらす</b>。相手の回復を待てて、同時アクセスも避けられます。<code>Retry-After</code> ヘッダーがあればその秒数を待つ。'); }).el); },
+            $(el, '.tl').innerHTML = at.map((a, k) => `<i style="left:${2 + a / mx * 94}%;background:${k === okAt ? 'var(--ok)' : 'var(--bad)'}"></i>`).join('') + [0, 4, 8, 12, 16].map(s => tick(2 + s / mx * 94, s + '秒')).join('');
+            verdict($(el, '.res'), i === 2 ? 'ok' : 'bad', i === 0 ? '✗ 「429：多すぎます」と言われているのに連打。<b>さらに制限が延びる</b>・ブロックされることも。' : i === 1 ? '△ 少しはましですが、みんなが同じ間隔で再試行すると<b>同時に押し寄せて</b>また失敗します。' : '✓ 待つ時間を <b>0.5 → 1 → 2 → 4秒…と倍に</b>し、少しずつ<b>ランダムにずらす</b>。相手の回復を待てて、同時アクセスも避けられます。<code>Retry-After</code> ヘッダーがあればその秒数を待つ。'); }).el); },
         desc:'APIには<b>短時間に呼べる回数の上限（レート制限）</b>があり、超えると <code>429 Too Many Requests</code> が返ります。すぐ再試行するのは逆効果。待ち時間を倍々に増やす<b>指数バックオフ</b>と、少しずらす<b>ゆらぎ（ジッター）</b>が定番の対策です。大量に送るなら、そもそも間隔を空けて送りましょう。',
         prompt:'外部APIを1000件連続で呼ぶ処理で 429 エラーが出ます。1秒あたりの呼び出し数を制限し、429 や 5xx のときは Retry-After ヘッダーを優先、なければ指数バックオフ＋ジッターで最大5回再試行する関数を TypeScript で書いて。' },
     ], null, true),

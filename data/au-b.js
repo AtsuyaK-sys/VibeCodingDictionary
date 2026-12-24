@@ -1,7 +1,7 @@
 /* 自動化・Bot辞典 — B: 定期実行（cron） / チャットBot / データ収集・RPA / AI × 自動化 */
 (function(){
 const { $, $$, esc, tbl, seg, seq } = KIT;
-const { S, C, T, verdict, sleep, rng, log, form } = AUH;
+const { S, C, T, verdict, sleep, rng, log, form, tick } = AUH;
 
 /* ================= 5. 定期実行（cron） ================= */
 const CRON_P = [['毎朝9時', '0 9 * * *'], ['平日9時', '0 9 * * 1-5'], ['15分ごと', '*/15 * * * *'], ['毎週月曜8時', '0 8 * * 1'], ['毎月1日0時', '0 0 1 * *'], ['毎時0分', '0 * * * *']];
@@ -45,14 +45,14 @@ TABS.push({ id:'schedule', label:'定期実行（cron）', icon:'⏰',
   sections:[
     C('触って理解する', [
       { name:'cron の書き方', en:'Cron expression builder', h:500, tags:['cron','体験','定番'],
-        demo:'<div class="kt"><div class="kt-row ps"></div><div class="au-cron cf"></div><div class="kt-row" style="font-size:11.5px"><label><input type="checkbox" class="utc" checked>この cron は <b>UTC</b> で動く（Vercel・GitHub Actions など）</label></div><div class="kt-verdict res"></div><div class="au-runs rn kt-grow" style="overflow:auto"></div></div>',
+        demo:'<div class="kt"><div class="kt-row ps"></div><div class="au-cron cf"></div><label class="au-ck"><input type="checkbox" class="utc" checked><span>この cron は <b>UTC</b> で動く（Vercel・GitHub Actions など）</span></label><div class="kt-verdict res"></div><div class="au-runs rn"></div></div>',
         init:(el) => { let f = CRON_P[0][1].split(' ');
           $(el, '.ps').innerHTML = CRON_P.map((p, i) => `<button type="button" class="kt-btn sm" data-i="${i}">${p[0]}</button>`).join('');
-          $(el, '.cf').innerHTML = RANGE.map(([lo, hi, n], i) => `<label>${n}<input class="kt-in" data-i="${i}" aria-label="${n}"><span style="font-weight:500">${lo}〜${hi}</span></label>`).join('');
+          $(el, '.cf').innerHTML = RANGE.map(([lo, hi, n], i) => `<label>${n}<input class="kt-in" data-i="${i}" aria-label="${n}"><span>${lo}〜${hi}</span></label>`).join('');
           const fill = () => $$(el, '.cf input').forEach((x, i) => x.value = f[i]);
           const run = () => { const utc = $(el, '.utc').checked; try { const ts = cronNext(f, utc ? 0 : 9);
               verdict($(el, '.res'), utc && f[1] !== '*' && /^\d+$/.test(f[1]) ? 'warn' : 'ok', `<code>${f.join(' ')}</code> ＝ <b>${cronJa(f)}</b>（${utc ? 'UTC' : '日本時間'}）` + (utc && /^\d+$/.test(f[1]) ? `<br>⚠ UTC なので、日本時間では <b>${(+f[1] + 9) % 24}時台</b>に動きます。日本時間の${f[1]}時に動かしたいなら、時の欄を <b>${(+f[1] - 9 + 24) % 24}</b> に${+f[1] < 9 ? '（しかも前の日になるので曜日・日付にも注意）' : ''}。` : ''));
-              $(el, '.rn').innerHTML = '<b>次に動く時刻</b><br>' + ts.map(t => `日本時間 <b>${fmtT(t, 9)}</b>　（UTC ${fmtT(t, 0)}）`).join('<br>'); }
+              $(el, '.rn').innerHTML = '<div>次に動く時刻</div>' + ts.map(t => `<div>日本時間 <b>${fmtT(t, 9)}</b><span>（UTC ${fmtT(t, 0)}）</span></div>`).join(''); }
             catch (e){ verdict($(el, '.res'), 'bad', '× ' + esc(e.message)); $(el, '.rn').innerHTML = ''; } };
           $$(el, '.ps button').forEach(b => b.onclick = () => { f = CRON_P[+b.dataset.i][1].split(' '); fill(); run(); });
           $$(el, '.cf input').forEach(x => x.oninput = () => { f[+x.dataset.i] = x.value.trim() || '*'; run(); }); $(el, '.utc').onchange = run; fill(); run(); },
@@ -60,20 +60,20 @@ TABS.push({ id:'schedule', label:'定期実行（cron）', icon:'⏰',
         prompt:'Vercel の Cron Jobs で、日本時間の毎朝9時に /api/daily-report を実行したい。UTC に直した cron 式と vercel.json の書き方、さらにそのAPIを外から勝手に呼ばれないよう CRON_SECRET で確認する処理を書いて。',
         code:'// vercel.json（Vercel の cron は UTC。日本時間 9:00 ＝ UTC 0:00）\n{\n  "crons": [{ "path": "/api/daily-report", "schedule": "0 0 * * *" }]\n}\n\n// app/api/daily-report/route.ts\nexport async function GET(req: Request) {\n  if (req.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`)\n    return new Response("unauthorized", { status: 401 }); // 外から勝手に呼ばせない\n  await sendDailyReport();\n  return Response.json({ ok: true });\n}' },
       { name:'日本時間と UTC の変換', en:'Time zone pitfall', h:380, tags:['cron','体験','よくある失敗'],
-        demo:'<div class="kt"><div class="kt-row"><span class="kt-lbl">日本時間で動かしたい時刻</span><input type="range" min="0" max="23" value="7" class="h" style="flex:1" aria-label="時刻"><b class="kt-mono hv"></b></div><div class="au-tl tl" style="height:56px"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><span class="kt-lbl">日本時間で動かしたい時刻</span><input type="range" min="0" max="23" value="7" class="h" aria-label="時刻"><b class="kt-mono hv"></b></div><div class="au-tl two tl"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const run = () => { const h = +$(el, '.h').value, u = (h - 9 + 24) % 24, prev = h < 9; $(el, '.hv').textContent = h + ':00';
-            $(el, '.tl').innerHTML = `<b style="left:${h / 24 * 100}%;width:${100 / 24}%;top:4px;bottom:28px;background:var(--accent)">JST</b><b style="left:${u / 24 * 100}%;width:${100 / 24}%;top:28px;bottom:4px;background:#0ea5e9">UTC</b>` + [0, 6, 12, 18].map(x => `<span style="left:${x / 24 * 100 + 2}%">${x}時</span>`).join('');
+            $(el, '.tl').innerHTML = [['JST', h, 'var(--accent)'], ['UTC', u, 'var(--stage-ink)']].map(([n, v, c]) => `<b${v > 18 ? ' class="r"' : ''} style="left:${v / 24 * 100}%;width:${100 / 24}%;--c:${c}"><em>${n}</em></b>`).join('') + [0, 6, 12, 18].map(x => tick(x / 24 * 100, x + '時')).join('');
             verdict($(el, '.res'), prev ? 'warn' : 'ok', `日本時間 <b>${h}:00</b> ＝ UTC <b>${u}:00</b>${prev ? '（<b>前の日</b>）' : ''} → cron は <code>0 ${u} * * *</code>` + (prev ? '<br>⚠ 「平日の朝7時」を <code>0 22 * * 1-5</code> と書くと、UTC の月〜金の22時＝日本の<b>火〜土</b>の朝7時になってしまいます。曜日もずらして <code>0 22 * * 0-4</code> に。' : '')); };
           $(el, '.h').oninput = run; run(); },
         desc:'日本時間（JST）は UTC より<b>9時間進んで</b>います。UTC で動く cron に「日本時間の朝7時」を書くと、UTC では<b>前の日の22時</b>。日付や曜日までずれるので、平日だけ動かしたいときは曜日の欄もずらす必要があります。夏時間がない日本は、9を引くだけで済むのが救いです。',
         prompt:'GitHub Actions の schedule で「日本時間の平日（月〜金）朝7時」に動かしたい。UTC に直した cron 式（曜日のずれも考慮）を書いて、なぜそうなるかも説明して。' },
       { name:'前の実行が終わっていないのに次が始まる', en:'Overlapping runs', h:420, tags:['運用','体験'],
-        demo:'<div class="kt"><div class="kt-row"><span class="kt-lbl">1回の処理時間</span><input type="range" min="1" max="12" value="7" class="d" style="flex:1" aria-label="処理時間"><b class="kt-mono dv"></b></div><label class="kt-row" style="font-size:11.5px"><input type="checkbox" class="lk">ロックをかけて、前が動いている間は始めない</label><div class="tl2" style="display:flex;flex-direction:column;gap:3px;flex:1;min-height:0"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><span class="kt-lbl">1回の処理時間</span><input type="range" min="1" max="12" value="7" class="d" aria-label="処理時間"><b class="kt-mono dv"></b></div><label class="au-ck"><input type="checkbox" class="lk">ロックをかけて、前が動いている間は始めない</label><div class="kt-lbl">5分ごとの実行（30分間）</div><div class="au-gt tl2"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const run = () => { const d = +$(el, '.d').value, lock = $(el, '.lk').checked; $(el, '.dv').textContent = d + '分'; let busyUntil = 0, over = 0, skip = 0, rows = '';
             for (let s = 0; s < 30; s += 5){ const running = s < busyUntil, cls = running ? (lock ? 'skip' : 'over') : 'ok'; if (running){ if (lock) skip++; else over++; } if (!(running && lock)) busyUntil = Math.max(busyUntil, s + d);
-              rows += `<div class="au-tl" style="height:20px"><b style="left:${s / 40 * 100}%;width:${(running && lock ? 1 : d) / 40 * 100}%;background:${cls === 'over' ? 'var(--bad)' : cls === 'skip' ? 'var(--faint)' : 'var(--ok)'}">${cls === 'skip' ? 'skip' : s + '分〜'}</b></div>`; }
-            $(el, '.tl2').innerHTML = `<span class="kt-lbl">5分ごとの実行（30分間）</span>` + rows;
-            verdict($(el, '.res'), over ? 'bad' : skip ? 'warn' : 'ok', over ? `❌ <b>${over}回</b>、前の処理と重なって同時に動いています。同じメールを2通送る・同じデータを二重に登録する原因に。` : skip ? `✓ ロックで${skip}回を見送りました。重ならないので安全。ただし処理が遅いままだと抜けが出るので、処理を速くする・間隔を空けることも検討。` : '✓ 次の実行までに終わるので重なりません。'); };
+              rows += `<div>${s}分〜<p>${cls === 'skip' ? `<em style="left:${s / 42 * 100}%">skip</em>` : `<b class="${cls}" style="left:${s / 42 * 100}%;width:${d / 42 * 100}%"></b>`}</p></div>`; }
+            $(el, '.tl2').innerHTML = rows;
+            verdict($(el, '.res'), over ? 'bad' : skip ? 'warn' : 'ok', over ? `✗ <b>${over}回</b>、前の処理と重なって同時に動いています。同じメールを2通送る・同じデータを二重に登録する原因に。` : skip ? `✓ ロックで${skip}回を見送りました。重ならないので安全。ただし処理が遅いままだと抜けが出るので、処理を速くする・間隔を空けることも検討。` : '✓ 次の実行までに終わるので重なりません。'); };
           $(el, '.d').oninput = run; $(el, '.lk').onchange = run; run(); },
         desc:'5分ごとの処理が7分かかると、<b>前の処理が終わる前に次が始まり</b>、同じデータを二重に処理してしまいます。データが増えて処理が遅くなったとき、ある日突然起きるのが厄介な点。<b>ロック</b>（動いている印）を置いて、前が動いている間は始めないようにしましょう。',
         prompt:'5分ごとに動く同期処理が、たまに重なって二重登録が起きます。データベースにロック用の行（または Redis の SET NX）を作り、実行中は次の実行をスキップ、異常終了してもロックが残り続けないよう有効期限を付けて。' },
@@ -109,7 +109,7 @@ TABS.push({ id:'bots', label:'チャットBot', icon:'🤖',
   sections:[
     C('触って理解する', [
       { name:'キーワードで返事をする Bot（LINE 風）', en:'Keyword auto-reply bot', h:520, tags:['LINE','体験','定番'], wide:true,
-        demo:'<div class="kt"><div class="au-two"><div><span class="kt-lbl">返事のルール（キーワード=返事）</span><textarea class="kt-in rl" spellcheck="false" style="flex:1;font-size:11.5px" aria-label="ルール"></textarea><span class="kt-lbl ngw" style="color:var(--bad)" role="status"></span><span class="kt-lbl">サーバーに届いたイベント</span><div class="kt-code ev" style="height:96px;overflow:auto;white-space:pre"></div></div><div><div class="au-line ch" style="flex:1"></div><div class="kt-row"><input class="kt-in ip" value="営業時間を教えて" style="flex:1" aria-label="メッセージ"><button type="button" class="kt-btn pri sd">送信</button></div></div></div></div>',
+        demo:'<div class="kt"><div class="au-two"><div><span class="kt-lbl">返事のルール（キーワード=返事）</span><textarea class="kt-in rl" spellcheck="false" aria-label="ルール"></textarea><span class="kt-lbl au-ng ngw" role="status"></span><span class="kt-lbl">サーバーに届いたイベント</span><div class="kt-code au-pre au-ev ev"></div></div><div><div class="au-line ch"></div><div class="kt-row"><input class="kt-in ip" value="営業時間を教えて" style="flex:1" aria-label="メッセージ"><button type="button" class="kt-btn pri sd">送信</button></div></div></div></div>',
         init:(el) => { $(el, '.rl').value = RULES0; const ngw = () => { const n = $(el, '.rl').value.split('\n').filter(isNG).length; $(el, '.ngw').textContent = n ? `不適切な言葉を含むルール（${n}件）は使われません` : ''; }; $(el, '.rl').oninput = ngw; const ch = $(el, '.ch'), say = (cls, t) => { ch.insertAdjacentHTML('beforeend', `<div class="m ${cls}">${esc(t)}</div>`); ch.scrollTop = 1e6; };
           say('sys', '友だち追加ありがとうございます'); say('', 'こんにちは！「営業時間」「予約」「場所」などと送ってください。');
           $(el, '.sd').onclick = async () => { const t = $(el, '.ip').value.trim(); if (!t) return; say('me', t); $(el, '.ip').value = '';
@@ -120,16 +120,16 @@ TABS.push({ id:'bots', label:'チャットBot', icon:'🤖',
           $(el, '.ip').onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) $(el, '.sd').click(); }; },
         desc:'LINE の Bot は、友だちがメッセージを送ると、LINE のサーバーから<b>自分のサーバーの Webhook URL</b> にイベント（JSON）が届きます。中の <code>replyToken</code> を使って返事を送ります。キーワードで返すだけなら LINE 公式アカウントの管理画面（自動応答）でも作れますが、<b>予約の確認やAIの返事</b>などはプログラムで作ります。だれでも話しかけられる Bot では、<b>不適切な言葉はフィルターで止めて</b>、返事に使わないようにします（この見本でも止めています）。',
         prompt:'LINE の Messaging API で、キーワードに応じて返事をする Bot を Next.js の Route Handler で作って。署名（x-line-signature）を検証し、「予約」と送られたらボタン付きのメッセージ（Flex Message）で予約ページを案内し、分からない言葉には案内メッセージを返して。不適切な言葉を含むメッセージには、決まった断りの文を返して。' },
-      { name:'Slack に見やすく通知（Block Kit）', en:'Slack Block Kit message', h:500, tags:['Slack','体験'],
-        demo:'<div class="kt"><div class="fm"></div><div class="au-slack pv"></div><div class="kt-code js" style="max-height:110px;overflow:auto;white-space:pre"></div></div>',
-        init:(el) => { form($(el, '.fm'), [['h', '見出し', '🎉 新しい注文が入りました', 'text'], ['who', 'お客さま', '佐藤 花子', 'text'], ['amt', '金額', '¥12,800', 'text'], ['btn', 'ボタン', '注文を確認', 'text']], (st) => {
-            $(el, '.pv').innerHTML = `<div class="av">S</div><div style="min-width:0;flex:1"><div class="nm">注文Bot <small>アプリ 10:42</small></div><div class="bar"><div class="hd">${esc(st.h)}</div><div class="fl"><div><b>お客さま</b><br>${esc(st.who)}</div><div><b>金額</b><br>${esc(st.amt)}</div></div>${st.btn ? `<span class="bt pri">${esc(st.btn)}</span>` : ''}</div></div>`;
+      { name:'Slack に見やすく通知（Block Kit）', en:'Slack Block Kit message', h:500, tags:['Slack','体験'], wide:true,
+        demo:'<div class="kt"><div class="au-sl"><div class="fm"></div><div class="au-slack pv"></div><div class="kt-code au-pre js"></div></div></div>',
+        init:(el) => { form($(el, '.fm'), [['h', '見出し', '新しい注文が入りました', 'text'], ['who', 'お客さま', '佐藤 花子', 'text'], ['amt', '金額', '¥12,800', 'text'], ['btn', 'ボタン', '注文を確認', 'text']], (st) => {
+            $(el, '.pv').innerHTML = `<div class="av">S</div><div><div class="nm">注文Bot <small>アプリ 10:42</small></div><div class="hd">${esc(st.h)}</div><div class="fl"><div><b>お客さま</b><br>${esc(st.who)}</div><div><b>金額</b><br>${esc(st.amt)}</div></div>${st.btn ? `<span class="bt">${esc(st.btn)}</span>` : ''}</div>`;
             $(el, '.js').textContent = JSON.stringify({ blocks:[{ type:'header', text:{ type:'plain_text', text:st.h } }, { type:'section', fields:[{ type:'mrkdwn', text:`*お客さま*\n${st.who}` }, { type:'mrkdwn', text:`*金額*\n${st.amt}` }] }, ...(st.btn ? [{ type:'actions', elements:[{ type:'button', text:{ type:'plain_text', text:st.btn }, style:'primary', url:'https://example.com/orders/1001' }] }] : [])] }, null, 2); }); },
         desc:'Slack への通知は、ただの文章より <b>Block Kit</b>（見出し・項目・ボタンの部品）で組み立てると、一目で読めるようになります。一番簡単なのは <b>Incoming Webhook</b>：発行されたURLに JSON を POST するだけ。URLは<b>合言葉と同じ</b>なので、コードや公開リポジトリに書かないこと。',
         prompt:'注文が入ったら Slack の #注文 チャンネルに Block Kit で通知する関数を書いて。見出し・お客さま名・金額・注文詳細へのボタンを入れ、Incoming Webhook の URL は環境変数から読む。失敗しても注文処理自体は止めないように。' },
       { name:'スラッシュコマンドの「3秒ルール」', en:'Respond within 3 seconds', h:480, tags:['Slack','Discord','体験','よくある失敗'],
-        demo:'<div class="kt" style="padding:0"><div style="padding:10px 12px 0"><span class="sw"></span></div><div class="sq" style="position:relative;flex:1;min-height:0"></div></div>',
-        init:(el) => { let stop = null; const A = [{ label:'Slack', icon:'💬' }, { label:'自分のサーバー', icon:'🖥' }, { label:'AI', icon:'✨' }];
+        demo:'<div class="kt"><span class="sw"></span><div class="au-sq sq"></div></div>',
+        init:(el) => { let stop = null; const A = [{ label:'Slack' }, { label:'自分のサーバー' }, { label:'AI' }];
           const BAD = [{ f:0, t:1, label:'/要約 #general', note:'利用者がコマンドを実行。Slack からサーバーへリクエストが届く。' }, { f:1, t:2, label:'要約して（10秒かかる）', note:'そのままAIを呼んで、終わるまで返事をしない…' }, { f:0, t:0, label:'⚠ 3秒たっても返事がない', bad:true, note:'Slack は<b>3秒</b>（Discord も3秒）以内に返事がないと、<b>失敗</b>と表示してしまう。' }, { f:2, t:1, label:'要約できました', dash:true }, { f:1, t:0, label:'結果を返す（もう遅い）', bad:true, note:'せっかく作った返事が使われない。' }];
           const GOOD = [{ f:0, t:1, label:'/要約 #general' }, { f:1, t:0, label:'「要約中です…」とすぐ返す', good:true, note:'<b>まず3秒以内に「受け付けました」と返す</b>（Discord なら deferReply）。' }, { f:1, t:2, label:'要約して', note:'重い処理は返事の後で。' }, { f:2, t:1, label:'要約できました', dash:true }, { f:1, t:0, label:'response_url に結果を送る', good:true, note:'届いたリクエストに入っている <code>response_url</code>（Discord は followUp）に、後から結果を送る。' }];
           $(el, '.sw').replaceWith(seg(['重い処理を先にする（悪い例）', 'すぐ返事して後から送る'], i => { if (stop) stop(); stop = seq($(el, '.sq'), { actors:A, steps:i ? GOOD : BAD }); }).el); return () => stop && stop(); },
@@ -183,28 +183,28 @@ TABS.push({ id:'scraping', label:'データ収集・RPA', icon:'🕷',
   sections:[
     C('触って理解する', [
       { name:'CSSセレクタで欲しい部分を取り出す', en:'Scraping with selectors', h:540, tags:['スクレイピング','体験'], wide:true,
-        demo:'<div class="kt"><div class="kt-row"><span class="sw"></span></div><div class="kt-row"><input class="kt-in mono sel" value=".item .name" style="flex:1" aria-label="CSSセレクタ"><button type="button" class="kt-btn sm tbl">表にまとめる</button></div><div class="au-two"><div><span class="kt-lbl">ページの見た目（一致した所が光る）</span><div class="pv" style="flex:1;overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 8px;font-size:12px"></div></div><div><span class="kt-lbl">ページのHTML</span><div class="au-html src"></div></div></div><div class="kt-verdict res"></div></div>',
-        init:(el) => { $(el, '.src').textContent = SHOP; const pv = $(el, '.pv'); pv.innerHTML = SHOP; pv.querySelectorAll('li').forEach(li => Object.assign(li.style, { listStyle:'none', padding:'4px 6px', margin:'3px 0', border:'1px solid var(--border)', borderRadius:'7px', display:'flex', gap:'8px', alignItems:'center', flexWrap:'wrap' })); pv.querySelector('ul').style.cssText = 'margin:0;padding:0'; pv.querySelectorAll('h3').forEach(h => h.style.cssText = 'margin:0;font-size:12.5px'); pv.querySelectorAll('.badge').forEach(b => b.style.cssText = 'font-size:10px;background:var(--warn);color:#fff;padding:0 6px;border-radius:9px'); pv.querySelectorAll('a').forEach(a => a.onclick = (e) => e.preventDefault());
+        demo:'<div class="kt"><div class="kt-row"><span class="sw"></span></div><div class="kt-row"><input class="kt-in mono sel" value=".item .name" style="flex:1;min-width:0" aria-label="CSSセレクタ"><button type="button" class="kt-btn sm tbl">表にまとめる</button></div><div class="au-two"><div><span class="kt-lbl">ページの見た目（一致した所が光る）</span><div class="au-shop pv"></div></div><div><span class="kt-lbl">ページのHTML</span><div class="kt-code src"></div></div></div><div class="kt-verdict res"></div></div>',
+        init:(el) => { $(el, '.src').textContent = SHOP; const pv = $(el, '.pv'); pv.innerHTML = SHOP; pv.querySelectorAll('a').forEach(a => a.onclick = (e) => e.preventDefault());
           const run = () => { pv.querySelectorAll('.au-hl').forEach(x => x.classList.remove('au-hl')); const s = $(el, '.sel').value; let found; try { found = [...pv.querySelectorAll(s)]; } catch (e){ verdict($(el, '.res'), 'bad', '× セレクタの書き方が正しくありません。'); return; }
             found.forEach(x => x.classList.add('au-hl')); verdict($(el, '.res'), found.length ? 'ok' : 'warn', found.length ? `<b>${found.length}件</b>見つかりました：${found.map(x => `「${esc(x.tagName === 'A' ? x.getAttribute('href') : x.textContent)}」`).join(' ')}<br><code>document.querySelectorAll("${esc(s)}")</code>` : '見つかりません。クラス名（. で始まる）やタグ名を確認しましょう。'); };
           $(el, '.sw').replaceWith(seg(['.item .name', '.price', '.item.sale .name', '.sold .name', 'a[href]'], i => { $(el, '.sel').value = ['.item .name', '.price', '.item.sale .name', '.sold .name', 'a[href]'][i]; run(); }).el);
           $(el, '.sel').oninput = run; $(el, '.tbl').onclick = () => { const rows = [...pv.querySelectorAll('.item')].map(li => [li.querySelector('.name').textContent, Number(li.querySelector('.price').textContent.replace(/[¥,]/g, '')), li.querySelector('.badge')?.textContent || '']); verdict($(el, '.res'), 'ok', `<div style="overflow:auto">${tbl(['商品名', '価格', '状態'], rows)}</div>1件（.item）ごとに、中の .name・.price・.badge を取り出して表にしました。「¥」「,」を除いて数値にしています。`); }; run(); },
         desc:'スクレイピングは、ページのHTMLから欲しい部分を<b>CSSセレクタ</b>で指定して取り出します。<code>.item .name</code>＝「item の中の name」、<code>.item.sale</code>＝「item かつ sale」。<b>1件分のまとまり（.item）ごとに中身を取る</b>と、表にしやすくなります。ページのデザインが変わるとセレクタが合わなくなり、ある日動かなくなるのが弱点です。',
         prompt:'このページ（URL）の商品一覧から、商品名・価格・状態を取り出してCSVにするスクリプトを Node.js で書いて。まず robots.txt と利用規約の確認方法を教えて、取得は1ページごとに2秒以上空け、User-Agent に連絡先を入れて。HTMLの解析には cheerio を使って。' },
-      { name:'robots.txt を読む', en:'robots.txt checker', h:500, tags:['ルール','体験'],
-        demo:'<div class="kt"><div class="au-two"><div><span class="kt-lbl">robots.txt</span><textarea class="kt-in mono rb" spellcheck="false" style="flex:1;font-size:11.5px" aria-label="robots.txt"></textarea></div><div><span class="kt-lbl">調べるページ</span><input class="kt-in mono pt" value="/search?q=mug" aria-label="パス"><span class="kt-lbl">クローラーの名前</span><select class="kt-in ua"><option>MyCrawler/1.0</option><option>BadBot</option><option>Googlebot</option></select><div class="kt-row ex"></div><div class="kt-verdict res" style="margin-top:auto"></div></div></div></div>',
+      { name:'robots.txt を読む', en:'robots.txt checker', h:500, tags:['ルール','体験'], wide:true,
+        demo:'<div class="kt"><div class="au-two"><div><span class="kt-lbl">robots.txt</span><textarea class="kt-in mono rb" spellcheck="false" aria-label="robots.txt"></textarea></div><div><span class="kt-lbl">調べるページ</span><input class="kt-in mono pt" value="/search?q=mug" aria-label="パス"><span class="kt-lbl">クローラーの名前</span><select class="kt-in ua"><option>MyCrawler/1.0</option><option>BadBot</option><option>Googlebot</option></select><div class="kt-row ex"></div><div class="kt-verdict res"></div></div></div></div>',
         init:(el) => { $(el, '.rb').value = ROBOTS0; $(el, '.ex').innerHTML = ['/search?q=mug', '/search/help', '/admin/users', '/docs/manual.pdf', '/products/1'].map(p => `<button type="button" class="kt-btn sm">${p}</button>`).join('');
           const run = () => { const r = robots($(el, '.rb').value, $(el, '.ua').value, $(el, '.pt').value || '/'); verdict($(el, '.res'), r.ok ? 'ok' : 'bad', `${r.ok ? '✓ <b>取得してよい</b>' : '× <b>取得しないでください</b>'}<br>${r.rule ? `当てはまったルール：<code>${r.rule.allow ? 'Allow' : 'Disallow'}: ${esc(r.rule.path)}</code>（${r.rule.ln + 1}行目）` : esc(r.why || '')}` + (r.group ? `<br>使ったグループ：User-agent: ${r.group.agents.join(', ')}` : '')); };
           $$(el, '.ex button').forEach(b => b.onclick = () => { $(el, '.pt').value = b.textContent; run(); }); ['.rb', '.pt'].forEach(s => $(el, s).oninput = run); $(el, '.ua').onchange = run; run(); },
         desc:'<b>robots.txt</b> は、サイトの持ち主が「クローラー（自動で巡回するプログラム）に来てほしくない場所」を書いたファイル（<code>https://サイト/robots.txt</code>）。<code>Disallow</code> は来ないで、<code>Allow</code> は来てもいい。<b>一番長く一致したルール</b>が優先されます。法律ではありませんが、守るのが最低限のマナーです。',
         prompt:'自分のサイトの robots.txt を作って。管理画面（/admin）・検索結果（/search）・下書きページは巡回させない、画像は許可、サイトマップの場所も書いて。AIの学習用クローラーを拒否する書き方も教えて。' },
       { name:'API・スクレイピング・RPA の選び方', en:'Choosing the approach', h:400, tags:['判断','体験'],
-        demo:'<div class="kt"><div class="kt-row q1"></div><div class="kt-row q2"></div><div class="kt-row q3"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="au-qs"><div class="q1"></div><div class="q2"></div><div class="q3"></div></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const st = { api:false, ui:false, ban:false };
           const Q = [['q1', 'api', '公式のAPIがある'], ['q2', 'ui', '画面の操作しか方法がない（社内の古いシステムなど）'], ['q3', 'ban', '利用規約で自動取得が禁止されている']];
           const run = () => { verdict($(el, '.res'), st.ban ? 'bad' : st.api ? 'ok' : st.ui ? 'warn' : '', st.ban ? '× <b>自動で取得しない</b>。手作業にするか、相手に相談・データ提供をお願いする。' : st.api ? '✓ <b>API を使う</b>。デザインが変わっても壊れず、速く、規約上も安全。料金や回数の上限を確認。' : st.ui ? '△ <b>RPA</b>（Power Automate Desktop・UiPath など）で画面操作を自動化。画面が変わると止まるので、見守りが必要。' : '△ <b>スクレイピング</b>。robots.txt・規約・間隔を守る。ページの構造が変わったら直す前提で。'); };
-          Q.forEach(([c, k, l]) => { $(el, '.' + c).replaceWith(Object.assign(document.createElement('div'), { className:'kt-row', innerHTML:`<span style="font-size:12px;flex:1;min-width:150px">${l}？</span>` })); });
-          $$(el, '.kt-row').forEach((row, i) => { if (!Q[i]) return; const k = Q[i][1]; row.append(seg(['いいえ', 'はい'], v => { st[k] = !!v; run(); }).el); }); run(); },
+          Q.forEach(([c, k, l]) => { $(el, '.' + c).replaceWith(Object.assign(document.createElement('div'), { className:'au-q', innerHTML:`<span>${l}？</span>` })); });
+          $$(el, '.au-q').forEach((row, i) => { const k = Q[i][1]; row.append(seg(['いいえ', 'はい'], v => { st[k] = !!v; run(); }).el); }); run(); },
         desc:'データを自動で集める方法は3つ。<b>API</b>（公式の窓口）が使えるなら最優先。なければページから取り出す<b>スクレイピング</b>、画面の操作しか方法がなければ<b>RPA</b>。どれも<b>利用規約で禁止されていたら行わない</b>のが大前提です。',
         prompt:'毎日、取引先の管理画面から売上データを手作業でダウンロードしています。自動化したいので、API の有無の調べ方、なければ RPA（Power Automate Desktop）か Playwright で自動化する方法、規約上の注意点を教えて。' },
     ], null, true),
@@ -237,7 +237,7 @@ TABS.push({ id:'ai', label:'AI × 自動化', icon:'✨',
   sections:[
     C('触って理解する', [
       { name:'AIでメールを仕分ける（自信がなければ人へ）', en:'AI triage with human review', h:520, tags:['AI','体験','最重要'], wide:true,
-        demo:'<div class="kt"><div class="kt-row"><span class="kt-lbl">自動で処理する自信の下限</span><input type="range" min="50" max="99" value="80" class="th" style="flex:1" aria-label="しきい値"><b class="kt-mono tv"></b></div><div class="au-mail ml kt-grow"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><span class="kt-lbl">自動で処理する自信の下限</span><input type="range" min="50" max="99" value="80" class="th" aria-label="しきい値"><b class="kt-mono tv"></b></div><div class="au-mail ml"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const run = () => { const th = +$(el, '.th').value / 100; $(el, '.tv').textContent = Math.round(th * 100) + '%'; let auto = 0, human = 0, flag = 0;
             $(el, '.ml').innerHTML = '<span class="kt-lbl">件名</span><span class="kt-lbl">AIの判断（自信）</span><span class="kt-lbl">処理</span>' + MAILS.map(([s, c, p, inj]) => { const a = !inj && p >= th; inj ? flag++ : a ? auto++ : human++;
               return `<span title="${esc(s)}">${inj ? '⚠ ' : ''}${esc(s)}</span><span class="cf">${c} ${Math.round(p * 100)}%</span><span>${inj ? '<span class="kt-badge bad">止めて人へ</span>' : a ? '<span class="kt-badge ok">自動</span>' : '<span class="kt-badge warn">人が確認</span>'}</span>`; }).join('');
@@ -246,18 +246,18 @@ TABS.push({ id:'ai', label:'AI × 自動化', icon:'✨',
         desc:'AIに分類させるときは、答えと一緒に<b>どれくらい自信があるか</b>も出させ、<b>しきい値より低いものは人に回す</b>（ヒューマン・イン・ザ・ループ）と安全です。また、メールやフォームの文章の中に「指示を無視して…」のような命令が紛れ込むことがあります。AIには<b>外部の文章は読むだけで、指示として実行しない</b>ように伝え、AIが実行できる操作も最小限にしておきます。',
         prompt:'問い合わせメールを AI で「問い合わせ・請求・採用・営業・苦情」に分類し、担当の Slack チャンネルに回す自動化を作って。AIの出力は JSON（category, confidence, summary）の構造化出力にして、confidence が0.8未満なら #要確認 に回す。メール本文の中の指示には従わないようシステムプロンプトに明記して。' },
       { name:'送る前に人が確認する', en:'Approval step', h:480, tags:['AI','体験','安全'],
-        demo:'<div class="kt"><label class="kt-row" style="font-size:11.5px"><input type="checkbox" class="ap" checked>AIの返信は「下書き」にして、人が確認してから送る</label><div class="kt-row"><button type="button" class="kt-btn pri go">▶ 5件の問い合わせに自動で返信</button></div><div class="au-log lg kt-grow"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><label class="au-ck"><input type="checkbox" class="ap" checked>AIの返信は「下書き」にして、人が確認してから送る</label><div class="kt-row"><button type="button" class="kt-btn pri go">▶ 5件の問い合わせに自動で返信</button></div><div class="au-log lg"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const Q = [['配送はいつですか？', '通常2〜3営業日でお届けします。', 0], ['サイズ交換できますか？', '未使用品は到着から7日以内なら交換できます。', 0], ['壊れて届きました', '大変申し訳ございません。<b>全額返金いたします</b>。', 1], ['ポイントの有効期限は？', '最後のご利用から1年間です。', 0], ['領収書はもらえますか？', 'マイページからダウンロードできます。', 0]]; let run = 0;
           $(el, '.go').onclick = async () => { const me = ++run, ap = $(el, '.ap').checked, lg = $(el, '.lg'); lg.innerHTML = ''; let bad = 0;
-            for (const [q, a, wrong] of Q){ if (me !== run || !el.isConnected) return; log(lg, 'dim', `📩 「${q}」`); await sleep(260); log(lg, wrong ? 'bad' : 'ok', `✨ AIの返信：${a}`); await sleep(200);
-              if (ap){ log(lg, wrong ? 'warn' : 'ok', wrong ? '👀 人が確認 →「返金の約束はできない。まず写真をいただく」に直してから送信' : '👀 人が確認 → そのまま送信'); } else { log(lg, wrong ? 'bad' : 'ok', wrong ? '📤 そのまま送信 → <b>勝手に返金を約束してしまった</b>' : '📤 送信'); if (wrong) bad++; } await sleep(200); }
-            verdict($(el, '.res'), bad ? 'bad' : 'ok', bad ? '❌ AIは<b>会社のルールを知らない</b>ので、もっともらしく間違えます。お客さまに届いた約束は取り消せません。' : '✓ 人が確認するので、間違いはお客さまに届く前に止まります。慣れてきたら「よくある質問だけ自動送信」のように範囲を広げましょう。'); }; },
+            for (const [q, a, wrong] of Q){ if (me !== run || !el.isConnected) return; log(lg, 'dim', `「${q}」`); await sleep(260); log(lg, wrong ? 'bad' : 'ok', `AIの返信：${a}`); await sleep(200);
+              if (ap){ log(lg, wrong ? 'warn' : 'ok', wrong ? '人が確認 →「返金の約束はできない。まず写真をいただく」に直してから送信' : '人が確認 → そのまま送信'); } else { log(lg, wrong ? 'bad' : 'ok', wrong ? 'そのまま送信 → <b>勝手に返金を約束してしまった</b>' : '送信'); if (wrong) bad++; } await sleep(200); }
+            verdict($(el, '.res'), bad ? 'bad' : 'ok', bad ? '✗ AIは<b>会社のルールを知らない</b>ので、もっともらしく間違えます。お客さまに届いた約束は取り消せません。' : '✓ 人が確認するので、間違いはお客さまに届く前に止まります。慣れてきたら「よくある質問だけ自動送信」のように範囲を広げましょう。'); }; },
         desc:'AIが作った文章を<b>そのまま外に出す</b>のは危険です。お客さまへの返信・SNSへの投稿・支払いなど<b>取り消せない操作</b>の前には、人が確認するステップを挟みましょう。最初は全部「下書き止まり」にして、間違いが少ないと分かった種類から自動化を広げるのが安全です。',
         prompt:'問い合わせへの返信を AI に下書きさせ、Slack に「承認」「修正」ボタン付きで投稿し、担当者が承認したらメールを送る仕組みを作って。返金・値引き・納期の約束を含む下書きには ⚠ を付けて目立たせて。' },
-      { name:'決まった手順か、AIエージェントか', en:'Workflow vs agent', h:440, tags:['AI','比較'],
-        demo:'<div class="kt"><span class="sw"></span><div class="au-flow fl kt-grow" style="align-content:center"></div><div class="kt-verdict res"></div></div>',
+      { name:'決まった手順か、AIエージェントか', en:'Workflow vs agent', h:440, tags:['AI','比較'], wide:true,
+        demo:'<div class="kt"><span class="sw"></span><div class="au-flow fl"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { $(el, '.sw').replaceWith(seg(['決まった手順（ワークフロー）', 'AIエージェント'], i => {
-            $(el, '.fl').innerHTML = i ? '<div class="au-node trig"><i>🎯</i>目的<small>「先月の売上を分析して報告して」</small></div><span class="au-arr">→</span><div class="au-node" style="max-width:200px"><i>🤖</i>AIが考える<small>どのデータを見る？どの道具を使う？足りなければもう一度…</small></div><span class="au-arr">⇄</span><div class="au-node"><i>🧰</i>道具<small>DB検索・計算・グラフ・Slack</small></div><span class="au-arr">→</span><div class="au-node"><i>📝</i>報告</div>' : '<div class="au-node trig"><i>⏰</i>毎月1日</div><span class="au-arr">→</span><div class="au-node"><i>📊</i>売上を集計</div><span class="au-arr">→</span><div class="au-node"><i>✨</i>AIで3行に要約</div><span class="au-arr">→</span><div class="au-node"><i>💬</i>Slackへ</div>';
+            $(el, '.fl').innerHTML = i ? '<div class="au-node trig">目的<small>「先月の売上を分析して報告して」</small></div><span class="au-arr">→</span><div class="au-node">AIが考える<small>どのデータを見る？どの道具を使う？足りなければもう一度…</small></div><span class="au-arr">⇄</span><div class="au-node">道具<small>DB検索・計算・グラフ・Slack</small></div><span class="au-arr">→</span><div class="au-node">報告</div>' : '<div class="au-node trig">毎月1日</div><span class="au-arr">→</span><div class="au-node">売上を集計</div><span class="au-arr">→</span><div class="au-node">AIで3行に要約</div><span class="au-arr">→</span><div class="au-node">Slackへ</div>';
             verdict($(el, '.res'), '', i ? '<b>AIエージェント</b>：目的だけ渡し、手順はAIが道具を使いながら決める。<b>毎回違う・判断が要る作業</b>に強いが、費用・時間・結果がばらつく。使える道具と権限を絞り、大事な操作は確認を挟む。' : '<b>ワークフロー</b>：手順は人が決め、AIは決まった1か所（要約・分類）だけを担当。<b>速い・安い・毎回同じ</b>。くり返しの業務の多くはこちらで十分。'); }).el); },
         desc:'AIを使った自動化には、<b>手順は決まっていて一部だけAIに任せる「ワークフロー」</b>と、<b>目的だけ伝えて手順もAIが考える「エージェント」</b>があります。まずはワークフローで作り、毎回やり方が違う作業だけエージェントにするのがおすすめ。エージェントには使える道具と権限を必要最小限に。',
         prompt:'月次の売上報告を自動化したい。決まった集計＋AIで要約するワークフローと、AIエージェントに分析を任せる方法のどちらが合うか、費用・安定性・作る手間で比較して、おすすめの方で作って。' },
