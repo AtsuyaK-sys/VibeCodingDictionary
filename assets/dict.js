@@ -80,7 +80,7 @@ const artOf = (c) => `<svg viewBox="0 0 400 400" aria-hidden="true" focusable="f
 function cover(file, noTitle){
   const c = coverOf(file); if (!c) return null;
   const len = Math.max(...c.t.map(x => [...x].reduce((n, ch) => n + (ch.charCodeAt(0) > 255 ? 1 : /[A-Z]/.test(ch) ? .72 : .58), 0)));
-  return h('span', { class:'vd-cv' + (noTitle ? ' no-t' : ''), 'aria-hidden':'true', style:`--g:${c.g};--i:${c.i};--s:${Math.min(c.t.length > 1 ? 13.5 : 16, 86 / len).toFixed(2)}cqw`, html:(noTitle ? '' : `<span class="cv-t">${c.t.map(x => `<span>${x}</span>`).join('')}</span>`) + artOf(c) });
+  return h('span', { class:'vd-cv' + (noTitle ? ' no-t' : ''), 'aria-hidden':'true', style:`--g:${c.g};--i:${c.i};--s:${Math.min(c.t.length > 1 ? 13.5 : 16, 86 / len).toFixed(2)}cqw`, html:(noTitle ? '' : `<span class="vd-cv-t">${c.t.map(x => `<span>${x}</span>`).join('')}</span>`) + artOf(c) });
 }
 // 題名のかっこ書き（例：動きの計算辞典（数学・物理））は、小さく次の行へ
 const titleParts = (t) => { const m = /^(.+?)（(.+)）$/.exec(t); return m ? [m[1], h('span', { class:'h-sub' }, m[2])] : [t]; };

@@ -418,12 +418,12 @@ td > .fav-btn{ width:26px; height:26px; font-size:16px; vertical-align:-5px; mar
 }
 
 /* ---------- 読み物・記録のページ（about・favorites・progress） ---------- */
-.wrap.pg{ padding-top:56px; padding-bottom:40px; }
-.wrap.pg > *{ max-width:46em; }
-.wrap.pg h1{ margin:0 0 14px; font-size:clamp(32px, 4.6vw, 54px); line-height:1.2; }
-.wrap.pg h2{ margin:56px 0 10px; font-size:24px; }
-.wrap.pg .lead{ margin:0 0 22px; font-size:16px; }
-:where(.wrap.pg ul){ padding-left:1.3em; } .wrap.pg ul.how li{ margin:6px 0; }
+:where(.wrap).pg{ padding-top:56px; padding-bottom:40px; }
+:where(.wrap).pg > *{ max-width:46em; }
+:where(.wrap).pg h1{ margin:0 0 14px; font-size:clamp(32px, 4.6vw, 54px); line-height:1.2; }
+:where(.wrap).pg h2{ margin:56px 0 10px; font-size:24px; }
+:where(.wrap).pg .lead{ margin:0 0 22px; font-size:16px; }
+:where(.wrap.pg ul){ padding-left:1.3em; } :where(.wrap).pg ul.how li{ margin:6px 0; }
 .pg-tools{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
 .pg-tools button, .pg-tools label{ display:inline-flex; align-items:center; min-height:44px; padding:4px 18px; border:1px solid var(--border-strong); border-radius:4px; background:var(--surface); color:var(--text); font-size:14px; font-weight:700; cursor:pointer; }
 .pg-tools button:not([disabled]):hover, .pg-tools label:hover{ background:var(--surface-2); border-color:var(--text); }
@@ -434,7 +434,7 @@ td > .fav-btn{ width:26px; height:26px; font-size:16px; vertical-align:-5px; mar
 .pg-msg{ font-size:14px; margin:8px 0 0; min-height:1.8em; }
 .pg-sum{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 26px; margin:0 0 30px; }
 .pg-sum b{ font-size:20px; font-weight:900; font-variant-numeric:tabular-nums; }
-@media (max-width:640px){ .wrap.pg{ padding-top:32px; } .wrap.pg h2{ margin-top:44px; font-size:21px; } }
+@media (max-width:640px){ :where(.wrap).pg{ padding-top:32px; } :where(.wrap).pg h2{ margin-top:44px; font-size:21px; } }
 
 /* 見本の中の部品が、ページの部品と同じ名前（.hero・.foot・.tag など）を使う時は、ページの見た目を当てない */
 :where(.stage) .wrap{ max-width:1240px; padding:0 24px; }
