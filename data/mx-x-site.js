@@ -775,6 +775,239 @@ kaku(440);
 </script>`,
 });
 
+/* ---------- ひとこと便（会員登録と最初の案内） ---------- 登録で入れた物が、そのまま1枚目のはがきになる。名前は差出人、確認の数字は消印、最初の案内は絵とひとこと */
+const HA0 = [2027, 3, 2], KODO = ['482913', '170526', '935048'], NAGA = 45;
+const wave = (y, n, c) => `<path class="${c}" d="M-10 ${y}${Array.from({ length:n }, () => 'q14 -11 28 0t28 0').join('')}"/>`;
+const ume = (x, y, r, c, a = 0) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${r / 20})">${[0, 72, 144, 216, 288].map((d) => `<circle class="${c}" cx="${(11 * sin(d * PI / 180)).toFixed(1)}" cy="${(-11 * cos(d * PI / 180)).toFixed(1)}" r="9.500"/>`).join('')}<circle class="${c === 's' ? 'w' : 's'}" r="4.500"/></g>`;
+const EH = [   // 名前, 440×297の絵。色は、空・紺・朱・白だけ
+  ['船', `<rect class="u" width="440" height="297"/><circle class="w" cx="352" cy="82" r="38"/><g class="w"><circle cx="196" cy="70" r="17"/><circle cx="168" cy="58" r="22"/><circle cx="130" cy="52" r="27"/><circle cx="82" cy="50" r="33"/><circle cx="26" cy="54" r="38"/></g><rect class="n" x="210" y="84" width="32" height="62"/><rect class="w" x="210" y="98" width="32" height="13"/><path class="w" d="M150 138H304V188H150Z"/><path class="n" d="M164 152H184V170H164ZM194 152H214V170H194ZM224 152H244V170H224ZM254 152H290V170H254Z"/><path class="s" d="M92 184H366L330 252H128Z"/><path class="w" d="M99 197H359L354 206H104Z"/><path class="n2" d="M330 184V96M330 100L360 112L330 124"/><path class="s" d="M330 98L362 111L330 124Z"/><rect class="n" y="234" width="440" height="63"/>${wave(236, 9, 'w4')}${wave(262, 9, 'u4')}${wave(286, 9, 'u4')}`],
+  ['梅', `<rect class="w" width="440" height="297"/><rect class="u" width="440" height="297"/><path class="n9" d="M-8 262C70 238 108 196 168 184S282 158 322 96L352 34"/><path class="n5" d="M120 204C118 160 132 122 166 88M206 176C240 196 280 204 330 196M284 138C300 150 340 152 372 134M66 236C70 210 60 184 44 166"/>${ume(166, 84, 25, 's', 10)}${ume(130, 142, 20, 'w', 40)}${ume(44, 160, 21, 's', 20)}${ume(332, 198, 25, 'w', 5)}${ume(268, 200, 17, 's', 30)}${ume(376, 130, 22, 's', 60)}${ume(352, 34, 24, 'w', 15)}${ume(316, 104, 17, 's', 0)}${ume(226, 156, 15, 'w', 20)}<circle class="s" cx="96" cy="222" r="7"/><circle class="s" cx="296" cy="66" r="7"/><path class="n" d="M196 176C186 146 204 124 230 122C250 104 276 112 278 128L292 134L277 138C274 164 244 178 214 176L176 196Z"/><circle class="w" cx="262" cy="126" r="6"/><circle class="n" cx="263" cy="126" r="3"/><path class="w" d="M208 164C214 146 232 140 248 146C240 162 226 168 208 164Z"/>`],
+  ['山', `<rect class="u" width="440" height="297"/><circle class="s" cx="112" cy="92" r="42"/><path class="n" d="M58 256L226 58Q240 44 254 58L432 256Z"/><path class="w" d="M172 122L226 58Q240 44 254 58L312 123L290 116L270 142L246 116L224 146L200 118Z"/><g class="w"><path d="M-20 148H96a13 13 0 0 1 0 26H-20ZM330 176H460V204H330a14 14 0 0 1 0-28Z"/><path d="M60 196H232a12 12 0 0 1 0 24H60a12 12 0 0 1 0-24Z"/></g><path class="n" d="M0 240Q110 214 220 238T440 230V297H0Z"/><path class="u" d="M0 262Q120 240 240 262T440 256V297H0Z"/><path class="s" d="M336 236L362 214L388 236V262H336Z"/><path class="w" d="M352 242H372V262H352Z"/><g class="n"><path d="M40 266L54 226L68 266ZM72 270L84 238L96 270ZM404 264L416 230L428 264Z"/></g>`],
+  ['ねこ', `<rect class="s" width="440" height="297"/><rect class="w" x="92" y="28" width="256" height="212"/><rect class="u" x="104" y="40" width="232" height="188"/><path class="w" d="M214 40H226V228H214ZM104 122H336V132H104Z"/><circle class="w" cx="290" cy="82" r="20"/><g class="w"><path d="M118 92H168a9 9 0 0 1 0 18H118ZM250 178H336V198H250a10 10 0 0 1 0-20Z"/></g><rect class="w" x="70" y="232" width="300" height="16"/><path class="n" d="M168 234C160 178 180 148 196 138C184 118 184 96 188 78L206 94H234L252 78C256 96 256 118 244 138C262 150 282 178 272 234Z"/><path class="n9" d="M262 226C306 236 320 214 304 190"/><path class="s" d="M193 136Q220 152 247 136L249 145Q220 162 191 145Z"/><path class="n" d="M112 232H146L150 200H108Z"/><path class="n5" d="M129 200C128 176 116 168 108 160M129 200C130 172 142 166 150 154M129 198V150"/>`]];
+const eSvg = (i) => `<svg viewBox="0 0 440 297" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${EH[i][1]}</svg>`;
+const KESHI = `<svg viewBox="0 0 160 90" aria-hidden="true"><circle cx="46" cy="45" r="38"/><circle cx="46" cy="45" r="25"/><path d="M24 34H68M24 56H68M90 22q9 -9 18 0t18 0t18 0M91 37q9 -9 18 0t18 0t18 0M91 52q9 -9 18 0t18 0t18 0M90 67q9 -9 18 0t18 0t18 0"/><text x="46" y="50" text-anchor="middle">27.3.2</text></svg>`;
+const hagakiHTML = `
+<div class="ba"><header data-box><h3 class="logo">ひとこと便</h3><ol class="dan" aria-label="進み具合">${['登録', '確認', '1枚目'].map((t) => `<li><span>${t}</span></li>`).join('')}</ol></header>
+<div class="hi" data-box>
+  <form class="g g0" novalidate><h5><span>登録しながら、</span><span>1枚目のはがきを作ります</span></h5><p class="setsu">スマホで書いたひとことを、紙の<span class="nb">はがき</span>にして届けます。1枚目は0円、2枚目からは1枚220円です。</p>
+    <p class="f"><label for="ID-n">名前</label><input id="ID-n" type="text" autocomplete="nickname" aria-describedby="ID-h0 ID-e0"><small id="ID-h0">はがきの差出人になります。ふだんの呼び名でかまいません。</small></p><p class="err" id="ID-e0" hidden></p>
+    <p class="f"><label for="ID-m">メール</label><input id="ID-m" type="email" autocomplete="email" inputmode="email" aria-describedby="ID-e1"></p><p class="err" id="ID-e1" hidden></p>
+    <p class="f pw"><label for="ID-p">パスワード</label><input id="ID-p" type="password" autocomplete="new-password" aria-describedby="ID-h2 ID-e2"><button type="button" class="mise" aria-pressed="false">見せる</button><small id="ID-h2"><output></output></small></p><p class="err" id="ID-e2" hidden></p>
+    <button type="submit" class="go">確認の数字を受けとる</button></form>
+  <form class="g g1" novalidate hidden><h5 tabindex="-1">メールに、6けたの数字を送りました</h5><p class="setsu"><output class="mto"></output> <button type="button" class="tx nao">メールを直す</button></p>
+    <div class="mihon"><p>見本なので、届いたメールをここに出しています</p><p class="mk">ひとこと便の確認<b><output class="kd"></output></b></p><button type="button" class="utsu">数字を写す</button></div>
+    <p class="f kf"><label for="ID-c">6けたの数字</label><input id="ID-c" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="12" aria-describedby="ID-e3"></p><p class="err" id="ID-e3" hidden></p>
+    <button type="submit" class="go">確かめて、消印を押す</button><button type="button" class="tx sai"></button></form>
+  <form class="g g2" novalidate hidden><h5 tabindex="-1">1枚目を、だれに出しますか</h5><p class="setsu">住所は、知らなくてもだいじょうぶです。できたリンクを送ると、相手が自分で書きます。</p>
+    <fieldset class="es"><legend>絵</legend><div>${EH.map(([n], i) => `<label><input type="radio" name="ID-e" value="${i}"><span class="es1" data-n="${n}">${eSvg(i)}</span><span>${n}</span></label>`).join('')}</div></fieldset>
+    <p class="f"><label for="ID-a">相手の名前</label><input id="ID-a" type="text" autocomplete="off" aria-describedby="ID-e4"></p><p class="err" id="ID-e4" hidden></p>
+    <p class="f"><label for="ID-t">ひとこと</label><textarea id="ID-t" rows="3" aria-describedby="ID-h5 ID-e5"></textarea><small id="ID-h5"><output></output></small></p><p class="err" id="ID-e5" hidden></p>
+    <div class="dashi" role="group" aria-label="書き出しを入れる">${['元気ですか。', 'ありがとう。', '会いに行きます。'].map((t) => `<button type="button">${t}</button>`).join('')}</div>
+    <button type="submit" class="go">この1枚を作る</button><button type="button" class="tx ato">今は書かずに、あとで書く</button></form>
+  <div class="g g3" hidden></div>
+</div>
+<div class="mi" data-box><div class="ha"><div class="card">
+    <div class="ka omo" data-pic="はがきの絵"></div>
+    <div class="ka ate"><p class="hito"></p><i class="sen"></i><div class="kitte"></div><div class="keshi">${KESHI}</div><p class="yubin" aria-hidden="true">${'<i></i>'.repeat(7)}</p><p class="ato2"></p><p class="sashi"></p></div></div></div>
+  <button type="button" class="ura"></button></div>
+<footer>ひとこと便は、架空のサービスです。</footer></div>`;
+
+function hagaki(S){
+  font('Zen+Maru+Gothic:wght@500;700&family=Klee+One:wght@600');
+  const { $, $$, data:D } = S, root = S.root; ids(S); if (!D.v) Object.assign(D, { v:['', '', '', '', ''], s:0, e:0, k:0, mis:0, men:0 });   // v ＝ 名前・メール・パスワード・相手・ひとこと
+  const g = $$('.g'), inp = [...$$('.g0 .f input'), $('.g2 .f input'), $('.g2 textarea')], kd = $('.kf input'), er = $$('.err'), card = $('.card'), ke = $('.keshi');
+  const bar = (o, n) => { if (o.textContent !== n) o.textContent = n; };
+  const bad = (i, t) => { er[i].textContent = t; er[i].hidden = !t; [inp[0], inp[1], inp[2], kd, inp[3], inp[4]][i].setAttribute('aria-invalid', String(!!t)); };
+  /* 入れた物を、はがきへ写す */
+  function kaku(){
+    const [n, , p, a, t] = D.v, c = $('.ate'); bar($('.sashi'), n.trim() ? `${n.trim()}より` : 'あなたの名前'); $('.sashi').classList.toggle('kara', !n.trim());
+    bar($('.ato2'), a.trim() ? `${a.trim()} 様` : '相手の名前'); $('.ato2').classList.toggle('kara', !a.trim()); $('.ato2').style.fontSize = min(6.4, 40 / ([...a.trim()].length + 1.4)).toFixed(2) + 'cqw'; $('.sashi').style.fontSize = min(4.7, 40 / ([...n.trim()].length + 2.2)).toFixed(2) + 'cqw'; bar($('.hito'), t.trim() || 'ここに、ひとことが入ります'); $('.hito').classList.toggle('kara', !t.trim()); c.classList.toggle('nagai', [...t].length > NAGA);
+    bar($('.pw small output'), p.length >= 8 ? '8文字以上あります' : p ? `あと${8 - p.length}文字` : '8文字以上。長いほど、見やぶられにくくなります'); $('.pw').classList.toggle('ok', p.length >= 8);
+    const r = NAGA - [...t].length; bar($('.g2 small output'), r >= 0 ? `あと${r}文字` : `${-r}文字多いです`);
+    if ($('.omo').dataset.e !== String(D.e)){ $('.omo').dataset.e = D.e; $('.omo').innerHTML = eSvg(D.e); $('.kitte').innerHTML = eSvg(D.e); }
+    $$('.es input').forEach((x, i) => { x.checked = i === D.e; });
+  }
+  const men = (m) => { D.men = m; card.classList.toggle('uragae', !!m); bar($('.ura'), m ? '絵の面を見る' : '宛名の面を見る'); $('.omo').setAttribute('aria-hidden', String(!!m)); $('.ate').setAttribute('aria-hidden', String(!m)); };   // 0 ＝ 絵、1 ＝ 宛名
+  /* 消印：上から下りて、当たった時に、はがきが少ししずむ */
+  let osuOff = null;
+  function osu(){ if (osuOff) osuOff(); ke.classList.add('on'); osuOff = S.tween(.46, (k) => { const a = clamp(k / .38, 0, 1), b = clamp((k - .38) / .62, 0, 1), z = lerp(1.9, 1, a * a); ke.style.transform = k < 1 ? `rotate(-9deg) scale(${z.toFixed(3)})` : ''; ke.style.opacity = k < 1 ? (.15 + .85 * a * a).toFixed(2) : ''; $('.ha').style.transform = k < 1 && b > 0 ? `translateY(${(9 * sin(b * PI) * (1 - b)).toFixed(1)}px) rotate(${(-1.3 * sin(b * PI * 2) * (1 - b)).toFixed(2)}deg)` : ''; }, (k) => k); }
+
+  /* ---- もう一度送るまでの待ち ---- */
+  let tm = 0; const sai = () => { const n = D.mat ? max(0, ceil((D.mat - Date.now()) / 1000)) : 0; bar($('.sai'), n ? `もう一度送る（あと${n}秒）` : '数字をもう一度送る'); $('.sai').disabled = n > 0; if (!n){ clearInterval(tm); tm = 0; } };
+  const matsu = (sec) => { D.mat = S.has('done') ? Date.now() + sec * 1000 : 0; clearInterval(tm); tm = D.mat ? setInterval(sai, 500) : 0; sai(); };
+  function okuru(){ D.k = D.sent ? (D.k + 1) % KODO.length : D.k; D.sent = 1; D.mis = 0; kd.value = ''; bad(3, ''); bar($('.kd'), KODO[D.k].replace(/(...)/, '$1 ')); matsu(20); }
+
+  function gamen(s, focus){
+    D.s = s; g.forEach((x, i) => { x.hidden = i !== s; }); $$('.dan li').forEach((x, i) => { x.className = i < s ? 'sumi' : i === s ? 'ima' : ''; if (i === s) x.setAttribute('aria-current', 'step'); else x.removeAttribute('aria-current'); });
+    ke.classList.toggle('on', s >= 2); bar($('.mto'), `${half(D.v[1]).trim() || 'namae@example.com'} に届いた数字を入れてください。`); bar($('.kd'), KODO[D.k].replace(/(...)/, '$1 ')); sai();
+    if (s === 3) owari(); if (focus){ const h = g[s].querySelector('h5'); if (h){ h.focus({ preventScroll:true }); toTop(S); } }
+  }
+  function owari(){
+    const a = D.v[3].trim() || '相手';
+    g[3].innerHTML = D.ato ? `<h5 tabindex="-1">登録ができました</h5><p class="setsu">書きかけの1枚は、そのまま取ってあります。1枚目が0円なのは、いつ書いても同じです。</p><button type="button" class="go kaki">1枚目を書く</button>`
+      : `<h5 tabindex="-1">${esc(a)}への1枚が、できました</h5><p class="setsu">このリンクを${esc(a)}に送ってください。住所を書いてもらうと、印刷に回ります。</p><div class="rin"><p>hitokoto.example/tk4m</p><button type="button" class="utsu">リンクを写す</button></div><dl><div><dt>届く日</dt><dd>きょう住所がそろえば、${nichi(...HA0, 3)}</dd></div><div><dt>書き直し</dt><dd>住所がそろうまで、何度でも</dd></div><div><dt>お金</dt><dd>0円。2枚目から、1枚220円</dd></div></dl><button type="button" class="go mou">もう1枚書く</button><button type="button" class="tx kaki">ひとことを直す</button>`;
+  }
+  const mail = (v) => !v ? 'メールを入れてください。確認の数字を送ります。' : mailOk(v) ? '' : v.includes('@') ? '「@」の後ろを確かめてください。例：namae@example.com' : '「@」がありません。例：namae@example.com';
+  const miru = [() => D.v[0].trim() ? '' : '名前を入れてください。はがきの差出人になります。', () => mail(half(D.v[1]).trim()), () => D.v[2].length >= 8 ? '' : D.v[2] ? `あと${8 - D.v[2].length}文字足してください。` : 'パスワードを決めてください。8文字以上です。', null, () => D.v[3].trim() ? '' : '相手の名前を入れてください。宛名になります。', () => { const n = [...D.v[4]].length; return !D.v[4].trim() ? 'ひとことを書いてください。下の書き出しも使えます。' : n > NAGA ? `${n - NAGA}文字へらしてください。はがきの左半分に入りきりません。` : ''; }];
+  const shiraberu = (L) => { if (!S.has('done')) return true; const e = L.map((i) => miru[i]()); L.forEach((i, j) => bad(i, e[j])); const j = e.findIndex(Boolean); if (j < 0) return true; const x = [inp[0], inp[1], inp[2], kd, inp[3], inp[4]][L[j]]; x.focus({ preventScroll:true }); toSee(S, x.closest('.f'), 40); S.say(e[j]); return false; };
+
+  S.on('.g0', 'submit', (e) => { e.preventDefault(); if (!shiraberu([0, 1, 2])) return; okuru(); gamen(1, true); men(1); });
+  S.on('.g1', 'submit', (e) => { e.preventDefault(); kakunin(); });
+  S.on('.g2', 'submit', (e) => { e.preventDefault(); if (!shiraberu([4, 5])) return; D.ato = 0; gamen(3, true); men(1); });
+  function kakunin(){
+    const c = half(kd.value).replace(/\D/g, '');
+    if (S.has('done') && c !== KODO[D.k]){ if (c.length === 6) D.mis++; const n = 5 - D.mis; bad(3, D.mis >= 5 ? '5回ちがったので、この数字は使えなくなりました。新しい数字を送ってください。' : c.length < 6 ? `あと${6 - c.length}けたです。` : `数字がちがいます。いちばん新しいメールを見てください。あと${n}回試せます。`); if (D.mis >= 5){ D.mat = 0; sai(); } kd.focus({ preventScroll:true }); S.say(er[3].textContent); return; }
+    gamen(2, true); men(1); osu(); S.say('確認できました。消印を押しました。'); clearTimeout(ftm); ftm = setTimeout(() => { if (D.s === 2 && !D.v[3] && !D.v[4]) men(0); }, S.still || !S.has('move') ? 0 : 1100);
+  }
+  let ftm = 0;
+  inp.forEach((x, i) => { x.value = D.v[i]; S.on(x, 'input', () => { D.v[i] = x.value; const j = i > 2 ? i + 1 : i; if (!er[j].hidden) bad(j, miru[j]()); kaku(); }); S.on(x, 'focus', () => { if (i === 0 || i > 2) men(1); }); });
+  S.on(kd, 'input', () => { if (!er[3].hidden && D.mis < 5) bad(3, ''); if (half(kd.value).replace(/\D/g, '').length === 6 && D.mis < 5) kakunin(); });
+  S.on('.es input', 'change', (e) => { D.e = +e.target.value; kaku(); men(0); });
+  S.on(root, 'click', (e) => {
+    const b = e.target.closest('button'); if (!b) return; const is = (c) => b.classList.contains(c);
+    if (is('mise')){ const on = inp[2].type === 'password'; inp[2].type = on ? 'text' : 'password'; bar(b, on ? 'かくす' : '見せる'); b.setAttribute('aria-pressed', String(on)); return; }
+    if (is('ura')) return men(1 - D.men);
+    if (is('nao')){ gamen(0, false); inp[1].focus({ preventScroll:true }); toSee(S, inp[1].closest('.f'), 40); return; }
+    if (is('sai')){ okuru(); kd.focus({ preventScroll:true }); S.say('新しい数字を送りました。'); return; }
+    if (is('ato')){ D.ato = 1; gamen(3, true); return; }
+    if (is('kaki') || is('mou')){ if (is('mou')){ D.v[3] = D.v[4] = inp[3].value = inp[4].value = ''; D.e = (D.e + 1) % EH.length; } D.ato = 0; gamen(2, true); kaku(); men(is('mou') ? 0 : 1); return; }
+    if (is('utsu')){ if (b.closest('.mihon')){ kd.value = KODO[D.k]; if (D.mis < 5) kakunin(); else kd.focus({ preventScroll:true }); return; } const t = b.closest('.rin').querySelector('p').textContent; if (navigator.clipboard) navigator.clipboard.writeText(t).catch(() => {}); bar(b, '写しました'); S.say('リンクを写しました。'); return; }
+    if (b.closest('.dashi')){ const t = inp[4], v = D.v[4].trim(); D.v[4] = t.value = v ? v + b.textContent : b.textContent; if (!er[5].hidden) bad(5, miru[5]()); kaku(); men(1); t.focus({ preventScroll:true }); t.setSelectionRange(t.value.length, t.value.length); }
+  });
+  S.onStep(() => { er.forEach((_, i) => bad(i, '')); if (!S.has('done')){ D.mat = 0; } sai(); if (!D.te) men(D.s ? D.men : 0); });
+
+  const mi0 = ['はな', 'hana@example.com', 'ume-to-tori', 'おばあちゃん', '梅が咲きました。来週、いっしょに見に行きましょう。'];
+  const ire = (L) => { L.forEach((i) => { D.v[i] = inp[i].value = mi0[i]; }); kaku(); };
+  const zero = () => { clearTimeout(ftm); D.v = ['', '', '', '', '']; inp.forEach((x) => { x.value = ''; }); D.e = 0; D.mis = 0; D.k = 0; D.sent = 0; D.ato = 0; er.forEach((_, i) => bad(i, '')); gamen(0); kaku(); men(0); };
+  let rt = 0;
+  S.osu = () => { clearTimeout(rt); if (D.s === 0){ men(1); rt = setTimeout(() => { osu(); rt = setTimeout(() => { if (D.s === 0){ men(0); ke.classList.remove('on'); } }, 760); }, 430); } else { men(1); osu(); } };
+  S.kaesu = () => men(1 - D.men);
+  S.namae = () => { zero(); ire([0]); men(1); };
+  S.kara = () => { zero(); shiraberu([0, 1, 2]); };
+  S.chigau = () => { zero(); ire([0, 1, 2]); okuru(); gamen(1); men(1); kd.value = '482931'; kakunin(); };
+  S.ichimai = () => { zero(); ire([0, 1, 2, 3, 4]); D.e = 1; kaku(); gamen(2); men(1); };
+  S.dekita = () => { S.ichimai(); gamen(3); };
+  S.atode = () => { zero(); ire([0, 1, 2]); D.ato = 1; gamen(3); };
+  kaku(); gamen(D.s); men(D.men); D.te = 1;
+  return () => { clearInterval(tm); clearTimeout(ftm); clearTimeout(rt); };
+}
+
+const HK1 = [
+  ['進み方', '登録、確認、1枚目、の3つ。1画面に、する事は1つ'],
+  ['登録', '題「[[登録しながら、1枚目のはがきを作ります]]」、説明「[[スマホで書いたひとことを、紙のはがきにして届けます。1枚目は0円、2枚目からは1枚220円です。]]」。欄は名前・メール・パスワード（8文字以上）。ボタンは「[[確認の数字を受けとる]]」'],
+  ['確認', '6けたの数字の欄1つ。「メールを直す」「数字をもう一度送る」。見本なので、届いたメールの中身も画面に出す'],
+  ['1枚目', '[[絵を4つ（船・梅・山・ねこ）から選ぶ]]、[[相手の名前]]、[[ひとこと（45文字まで）]]。書き出しの札は[[「元気ですか。」「ありがとう。」「会いに行きます。」]]。「今は書かずに、あとで書く」も置く'],
+  ['できた後', '[[相手に送るリンク。相手が住所を書く]]。[[きょう住所がそろえば、3月5日（金）に届く]]（きょうは2027年3月2日）。書き直しは、住所がそろうまで何度でも'],
+  ['はがき', '横148・縦100の割合。絵の面と、宛名の面（左半分にひとこと、右半分に切手・郵便番号のわく・相手の名前・差出人）'],
+  ['つながり', '名前は差出人、絵は切手にも、確認の数字は消印になる'],
+  ['スマホ', '上に空色の面とはがき、下に欄。縦1列'],
+];
+const HK2 = [['画面の書体', 'Zen Maru Gothic。太さは700と500'], ['はがきの書体', 'Klee One 600。はがきの中だけ'], ['題', '30px（スマホ23px）'], ['欄の字', '17px。確認の数字は26pxで、字の間を広げる'], ['説明', '15px。欄の下の説明は13px'], ['はがきの字', 'はがきの幅の4.7%。相手の名前は6.4%で、長い時は入る大きさまで小さくする']];
+const HK3 = [['空色', '#b5daee。はがきを置く面だけ'], ['紺', '#14305f。字と、押すボタン'], ['朱', '#d8401f。消印、郵便番号のわく、絵の中'], ['白', '欄の面と、はがき'], ['まちがいの字', '#b92f12']];
+const HK4 = [['絵4つ', '[[けむりを出す船、枝の梅と鳥、雪の山と朱の日、窓べのねこ]]。空・紺・朱・白の4色だけ。線でふち取りしない'], ['切手', '選んだ絵の小さい写し。ふちに、切り取りの穴'], ['消印', '二重の丸に「27.3.2」、右に波の線4本。朱']];
+const HK5 = [['裏返り', '0.55秒。名前や相手を書く時は宛名の面、絵を選ぶ時は絵の面'], ['消印', '0.46秒。1.9倍の大きさから下り、0.17秒で当たる'], ['当たった後', 'はがきが9pxしずみ、1.3度かたむいて戻る'], ['裏に戻るまで', '消印を見せてから、1.1秒で絵の面へ']];
+const HK6 = [
+  ['パスワード', '打つたびに「あと3文字」。「見せる」で中身を出せる'], ['数字がちがう', '「数字がちがいます。いちばん新しいメールを見てください。あと4回試せます。」5回ちがったら、新しい数字を送ってもらう'],
+  ['もう一度送る', '20秒待つと押せる。残りの秒を出す'], ['登録ずみのメール', '同じ文と同じ画面で進める。だれが登録しているかを、外から分からないようにする'],
+  ['長いひとこと', '切らずに「3文字多いです」。はがきの字も赤くする'], ['あとで書く', '書きかけを取っておき、「1枚目を書く」だけを出す'],
+];
+const HKN = '登録で入れた物が、そのまま[[1枚目のはがき]]になる、会員登録と最初の案内を作ります。';
+
+IT.hagaki = XS.item({
+  cls:'mx-x-site-hagaki', name:'はがきの会員登録：入れた名前が差出人になり、確認の数字で消印が押される', en:'Sign Up and Onboarding',
+  head:['はがきの会員登録', '登録と確認をすませて、1枚目を作る'],
+  kata:['左に、いまする事を1つだけ。右に、[[できあがっていく物]]を1つ置く。', '登録で入れた物を、むだにしない。[[名前]]も[[絵]]も、右の物の中にすぐ表れる。', '進み具合の棒の代わりに、[[はがき]]が少しずつうまっていく。', '使い方の説明は見せず、登録が終わった時に、最初の[[1枚]]ができているようにする。'],
+  tags:['会員登録', '確認の数字', '最初の案内', '入力'],
+  desc:'書いたひとことを紙のはがきにして届けるサービスの、会員登録です。名前・メール・パスワードを入れると、名前が右のはがきの差出人になり、メールに届いた6けたの数字を入れると、消印が押されます。続けて絵・相手・ひとことを選ぶと、最初の1枚ができて、相手に送るリンクが出ます。',
+  html:hagakiHTML, build:hagaki,
+  steps:[
+    { id:'frame', now:'左に欄、右にはがき。1画面でする事は1つ。', facts:HK1,
+      ask:HKN + '画面を左右に分け、左は入力、右は[[はがき]]1枚です。左は、登録、メールの確認、[[1枚目]]を書く、の3つの画面を、同じ場所で順に出します。いまどこかを、上に3つの言葉で見せてください。右の[[はがき]]には、名前を打つと差出人が、絵を選ぶと絵と切手が、すぐ入ります。登録が終わったら、使い方の説明ではなく、[[1枚目]]を書く画面へ進めます。まず灰色の線と14pxの文字だけで作ります。',
+      mine:'はがき＝その人が最初に作る物（1曲目、最初の予定、最初の写真）。差出人＝登録の名前が使われる場所。',
+      uses:[['ui-components/nav', 'ステッパー（進捗ステップ）', '登録・確認・1枚目の、いまいる所だけを濃くしました。', '.dan'], ['ux-writing/notices', 'はじめての案内（オンボーディング）', '説明の画面の代わりに、1枚目を作ってもらいます。', '.mi']] },
+    { id:'type', now:'画面は丸い書体、はがきの中だけ、手で書いたような書体。', facts:HK2,
+      ask:'画面の文字と、[[はがき]]の文字を、書体で分けます。画面は、角の丸いゴシックで、やわらかく読みやすく。[[はがき]]の中だけは、鉛筆で書いたような書体にして、「自分が書いた」感じを出してください。欄の字は大きめの17px。確認の数字は、6つを数えやすいように、もっと大きくして間を広げます。',
+      mine:'手書きの書体＝その人の言葉が入る所だけ。ボタンや説明には使わない。',
+      uses:[['ui-components/mobile', '入力欄の文字は 16px 以上', '欄を押した時に、スマホの画面が勝手に大きくなりません。', '.g0 .f input']] },
+    { id:'color', now:'空色の面に、白いはがきが置かれた。', facts:HK3,
+      ask:'空の下でポストに入れるような、明るい色にします。右の面だけを空色でぬり、白い[[はがき]]が目立つようにします。左は白のままで、字とボタンは紺です。朱は、郵便のしるしの色として、[[消印]]と郵便番号のわくだけに使ってください。まちがいの文は、朱より暗い赤にして、読みやすくします。',
+      mine:'空色＝できあがっていく物を置く場所の色。左の入力の所にはぬらない。',
+      uses:[['color-typography/theory', 'コントラスト比（読みやすさ）', '朱の明るさでは小さい字が読みにくいので、まちがいの文は暗い赤にしました。', '.yubin']] },
+    { id:'art', now:'4色だけの絵が入り、同じ絵が切手にもなった。', facts:HK4,
+      ask:'出したくなる絵を4つ、SVG で描きます。色は、画面と同じ空・紺・朱・白だけ。ふち取りの線は引かず、色の面を重ねて、版画のように見せてください。選んだ絵は、小さくして切手にも使います。[[消印]]は、二重の丸の中に日付、右に波の線。切手に少し重ねて置きます。',
+      mine:'絵を選ぶ＝最初の「自分の物」になる決めごと。色は4つまでにすると、どれを選んでも画面に合う。',
+      uses:[['motion-design/hero', '木版画の美術館：4枚の版で、魚と題字が1色ずつそろう', '版画のように、少ない色の面を重ねて絵にしました。', '.omo']] },
+    { id:'move', now:'はがきが裏返り、上から消印が押される。', facts:HK5, at:'.mi', show:(S) => S.osu(),
+      ask:'確認が終わった合図を、[[はがき]]の上で見せます。数字が合ったら、大きな[[消印]]が上から下りてきて、切手に当たり、はがきが少しだけしずんで戻ります。それから、次に使う絵の面へ裏返ります。名前や相手を書き始めたら、宛名の面へ。絵を選んだら、絵の面へ。見たい面に、手でも裏返せるボタンを下に置いてください。',
+      mine:'消印＝「確かめました」の印。合格の丸、改札の穴、封ろうに替えても同じ。',
+      tries:[['裏返す', (S) => S.kaesu(), '.mi'], ['名前を入れてみる', (S) => S.namae(), '.g0, .mi']],
+      uses:[['motion-design/mark', '燻製小屋の焼き印：押す秒数で、しるしの濃さとにじみが変わる', '上から押しつけて、しるしを残す動きを借りました。', '.mi'], ['showcase/learn', '単語カード：紙がしなって裏返り、左右の山が高くなる', '1枚の紙の両面として、表と裏をつなげました。', '.ura']] },
+    { id:'done', now:'数字のまちがい、長すぎるひとこと、あとで書く時を足した。', facts:HK6, open:(S) => S.kara(),
+      ask:'途中でやめたくなる所を、先に直します。パスワードは、打つたびに、あと何文字かを出します。数字がちがう時は、どのメールを見るかと、あと何回試せるかを書いてください。「もう一度送る」は、すぐには押せなくして、残りの秒を見せます。ひとことが長い時は、勝手に切らず、何文字多いかを出します。「あとで書く」を選んでも、登録はできています。',
+      mine:'「あとで」の道＝急いでいる人も、登録までは終えられる。戻る所を1つ残しておく。',
+      changes:[['数字ちがい', '.g1, .g0', '何を見て、あと何回か', (S) => S.chigau()], ['1枚目を書く', '.g2, .g1', '書いた物が、右にすぐ入る', (S) => S.ichimai()], ['できた', '.g3, .g2', '相手に送るリンクと、届く日', (S) => S.dekita()], ['あとで書く', '.g3, .g2', '登録だけで終えても、困らない', (S) => S.atode()]],
+      tries:[['空のまま進む', (S) => S.kara(), '.g0']],
+      uses:[['ui-components/input', '認証コード入力（OTP）', '6けたは1つの欄にまとめ、写して貼れるようにしました。', '.g0'], ['security/auth', 'メールアドレスの確認', '本人のメールと分かってから、登録を終わらせます。', '.g0'], ['motion/state', '入力エラー（震え＋メッセージ）', '震えは使わず、欄のわくと、すぐ下の文だけで伝えます。', '.g0']] },
+  ],
+  fixes:[
+    ['まん中に白い箱が1つ、その中に欄が並ぶだけの、どこにでもある登録の画面になった。', '白い箱は使わず、画面を左右に分けてください。右に、この人が最初に作る[[はがき]]を大きく1枚置きます。左の欄に打った字を、その場で[[はがき]]の決まった場所へ写します。'],
+    ['裏返した時に、裏の字が左右逆に見えたり、両方の面が重なって見えたりする。', '表と裏を同じ場所に重ね、裏の面だけを先に Y の向きへ180度回しておきます。両方に「backface-visibility: hidden」、親に「transform-style: preserve-3d」を付け、回すのは親だけにしてください。'],
+  ],
+  recipe:[['左右の割合', '48対52。空色の面は、下まで続ける'], ['はがき', '幅440px、2度かたむける'], ['裏返り', '0.55秒、cubic-bezier(.4, .05, .2, 1)'], ['消印', '1.9倍から1倍へ、0.17秒。9度かたむける'], ['書体', '画面は Zen Maru Gothic、はがきは Klee One']],
+  reduce:'はがきは、すぐに裏の面へ替わります。消印は、下りてくる動きなしで付きます。',
+  prompt:`${HKN}HTML・CSS・JavaScript だけの1ページで、外部の画像は使いません。
+・組み方：画面を左右に分け、左は入力、右は空色の面に、はがき1枚。左は、登録、メールの確認、1枚目を書く、できた、の順に、同じ場所で替わる。
+・動き：確認の数字が合うと、大きな消印が上から下りて切手に当たる。はがきは、書く欄に合わせて裏返る。
+・終わり方：最初の1枚ができていて、相手に送るリンクが出る。
+・入れない物：まん中の白い箱、影、紫のグラデーション、使い方の説明を何枚もめくらせる画面、紙ふぶき。
+【中身】
+${XS.list(HK1)}
+【文字】
+${XS.list(HK2)}
+【色】
+${XS.list(HK3)}
+【絵】SVG で描く
+${XS.list(HK4)}
+【動き】
+${XS.list(HK5)}
+【状態】
+${XS.list(HK6)}`,
+  code:`<!-- このまま .html として保存すると動く。名前が差出人になり、数字が合うと消印が押される所だけの、いちばん小さい形 -->
+<style>
+  body{ margin:0; padding:24px; background:#b5daee; color:#14305f; font:16px/1.7 sans-serif; }
+  .ha{ max-width:360px; perspective:1200px; }
+  .card{ position:relative; aspect-ratio:148 / 100; transform-style:preserve-3d; transition:transform .55s cubic-bezier(.4, .05, .2, 1); }
+  .card.ura{ transform:rotateY(180deg); }
+  .men{ position:absolute; inset:0; padding:20px; box-sizing:border-box; background:#fff; backface-visibility:hidden; }
+  .e{ background:linear-gradient(#a8d3ea 62%, #14305f 62%); border:12px solid #fff; }
+  .ate{ transform:rotateY(180deg); }          /* 裏の面だけ、先に回しておく */
+  #sashi{ position:absolute; right:20px; bottom:16px; font-size:20px; }
+  #keshi{ position:absolute; right:26px; top:18px; width:76px; line-height:76px; text-align:center; color:#d8401f; border:4px double; border-radius:50%; opacity:0; rotate:-9deg; }
+  input, button{ min-height:48px; padding:0 12px; font:inherit; box-sizing:border-box; } label{ display:block; margin-top:16px; }
+  @media (prefers-reduced-motion:reduce){ .card{ transition:none; } }
+</style>
+<div class="ha"><div class="card" id="card"><div class="men e"></div>
+  <div class="men ate"><span id="keshi">27.3.2</span><span id="sashi"></span></div></div></div>
+<label>名前<br><input id="na" autocomplete="nickname"></label>
+<label>6けたの数字（見本は 482913）<br><input id="kazu" inputmode="numeric" autocomplete="one-time-code"></label>
+<p id="hen" role="status"></p><button id="kaesu">裏返す</button>
+<script>
+const men = (ura) => card.classList.toggle('ura', ura);
+na.onfocus = () => men(true);
+na.oninput = () => { sashi.textContent = na.value.trim() ? na.value.trim() + 'より' : ''; };
+kaesu.onclick = () => men(!card.classList.contains('ura'));
+kazu.oninput = () => {
+  const c = kazu.value.normalize('NFKC').replace(/[^0-9]/g, '');   // 全角でも、間が空いていても読む
+  if (c.length < 6){ hen.textContent = 'あと' + (6 - c.length) + 'けた'; return; }
+  if (c !== '482913'){ hen.textContent = '数字がちがいます。いちばん新しいメールを見てください。'; return; }
+  hen.textContent = '確認できました。'; men(true); keshi.style.opacity = 1;
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  keshi.animate([{ scale:1.9, opacity:.15 }, { scale:1, opacity:1 }], { duration:170, easing:'ease-in' });
+  document.querySelector('.ha').animate([{ translate:'0 0' }, { translate:'0 9px', rotate:'-1.3deg' }, { translate:'0 0' }], { duration:290, delay:170, easing:'ease-out' });
+};
+</script>`,
+});
+
 const pick = (...k) => k.filter((x) => IT[x]).map((x) => IT[x]);
 TABS.push(XS.tab({ id:'site', label:'お店と会社のサイト', icon:'▤',
   intro:'どの会社でも作る<b>定番のページ</b>です（店・会社・人・数字は、すべて架空）。',

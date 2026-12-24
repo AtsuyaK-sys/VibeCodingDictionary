@@ -605,3 +605,150 @@
 .mx-x-site-bus.has-done .me:has(:focus-visible) .hata{ outline:3px solid #fff; outline-offset:3px; }
 .mx-x-site-bus.has-done .ken .sumi:focus-visible{ outline:0 !important; }
 .mx-x-site-bus.has-done .naga:focus-visible{ outline:3px solid #ffd021 !important; outline-offset:3px; }
+
+/* ========== ひとこと便（会員登録と最初の案内） ==========
+   左は白い面に、いまする事だけを1つ。右は空色の面に、はがきが1枚。はがきの中の大きさは、はがきの幅（cqw）で決める */
+/* 1 骨組み */
+.mx-x-site-hagaki > *{ --m:40px; }
+.mx-x-site-hagaki button{ cursor:pointer; color:inherit; background:none; border:0; border-radius:0; padding:0; }
+.mx-x-site-hagaki .ba{ position:relative; display:grid; grid-template:"head mi" auto "hi mi" 1fr / 48% 52%; min-height:700px; }
+.mx-x-site-hagaki .nb{ white-space:nowrap; }
+.mx-x-site-hagaki .hi{ grid-area:hi; padding:40px var(--m) 40px; background:#fff; }
+.mx-x-site-hagaki .mi{ grid-area:mi; display:grid; align-content:center; justify-items:center; gap:30px; padding:0 34px; border-left:1px solid #999; }
+.mx-x-site-hagaki header{ grid-area:head; padding:28px var(--m) 0; background:#fff; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.mx-x-site-hagaki .dan{ display:flex; gap:18px; }
+.mx-x-site-hagaki .dan li{ position:relative; padding-bottom:5px; border-bottom:3px solid #ccc; white-space:nowrap; }
+.mx-x-site-hagaki .dan :is(.ima, .sumi){ border-color:#444; }
+.mx-x-site-hagaki h5 span{ display:inline-block; }
+.mx-x-site-hagaki .setsu{ margin-top:10px; }
+.mx-x-site-hagaki .f{ position:relative; margin-top:20px; }
+.mx-x-site-hagaki .f label, .mx-x-site-hagaki legend{ display:block; padding-bottom:5px; }
+.mx-x-site-hagaki .f :is(input, textarea){ display:block; width:100%; height:52px; padding:0 14px; background:#fff; border:1.5px solid #444; border-radius:4px; }
+.mx-x-site-hagaki .f textarea{ field-sizing:content; min-height:100px; height:auto; padding:10px 14px; resize:none; }
+.mx-x-site-hagaki .f small{ display:block; margin-top:5px; }
+.mx-x-site-hagaki .pw input{ padding-right:92px; }
+.mx-x-site-hagaki .mise{ position:absolute; right:4px; top:32px; width:80px; height:44px; }
+.mx-x-site-hagaki .go{ display:block; width:100%; min-height:58px; margin-top:26px; border:1.5px solid #444; border-radius:4px; }
+.mx-x-site-hagaki .tx{ min-height:44px; text-decoration:underline; text-underline-offset:4px; }
+.mx-x-site-hagaki .g > .tx{ margin-top:10px; }
+.mx-x-site-hagaki .mihon{ display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:4px 12px; align-items:center; margin-top:16px; padding:12px 14px 14px; border:1.5px dashed #888; }
+.mx-x-site-hagaki .mihon p:first-child{ grid-column:1 / -1; }
+.mx-x-site-hagaki .mk b{ display:block; }
+.mx-x-site-hagaki .utsu{ min-height:44px; padding:0 14px; border:1.5px solid #444; border-radius:4px; white-space:nowrap; }
+.mx-x-site-hagaki .es{ margin-top:20px; }
+.mx-x-site-hagaki .es div{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; }
+.mx-x-site-hagaki .es label{ position:relative; display:grid; gap:4px; text-align:center; cursor:pointer; }
+.mx-x-site-hagaki .es input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.mx-x-site-hagaki .es1{ display:block; aspect-ratio:440 / 297; background:#ddd; }
+.mx-x-site-hagaki .es1 svg{ display:block; width:100%; height:100%; }
+.mx-x-site-hagaki .es label:has(:checked) .es1{ outline:3px solid #444; outline-offset:2px; }
+.mx-x-site-hagaki .dashi{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.mx-x-site-hagaki .dashi button{ min-height:44px; padding:0 12px; border:1.5px solid #999; border-radius:4px; }
+.mx-x-site-hagaki .rin{ display:grid; grid-template-columns:minmax(0, 1fr) auto; align-items:center; gap:8px; margin-top:20px; padding:6px 6px 6px 14px; border:1.5px solid #444; border-radius:4px; }
+.mx-x-site-hagaki .g3 dl{ margin-top:20px; border-bottom:1px solid #999; }
+.mx-x-site-hagaki .g3 dl div{ display:grid; grid-template-columns:5.6em minmax(0, 1fr); padding:11px 0; border-top:1px solid #999; }
+/* はがき */
+.mx-x-site-hagaki .ha{ width:100%; max-width:440px; container-type:inline-size; perspective:1400px; }
+.mx-x-site-hagaki .card{ position:relative; aspect-ratio:148 / 100; transform:rotate(-2deg); transform-style:preserve-3d; }
+.mx-x-site-hagaki .uragae{ transform:rotate(-2deg) rotateY(180deg); }
+.mx-x-site-hagaki .ka{ position:absolute; inset:0; overflow:hidden; background:#fff; outline:1px solid #999; backface-visibility:hidden; }
+.mx-x-site-hagaki .omo > svg{ display:block; width:100%; height:100%; }
+.mx-x-site-hagaki .ate{ transform:rotateY(180deg); }
+.mx-x-site-hagaki .ate > *{ position:absolute; }
+.mx-x-site-hagaki .sen{ left:50%; top:9%; bottom:9%; width:1px; background:#777; }
+.mx-x-site-hagaki .hito{ left:5cqw; top:8cqw; width:41cqw; white-space:pre-wrap; word-break:normal; line-break:strict; }
+.mx-x-site-hagaki .kitte{ right:4.6cqw; top:4.6cqw; width:15cqw; height:18cqw; overflow:hidden; background:#ddd; }
+.mx-x-site-hagaki .kitte svg{ display:block; width:100%; height:100%; }
+.mx-x-site-hagaki .keshi{ right:9cqw; top:6cqw; width:33cqw; opacity:0; transform:rotate(-9deg); }
+.mx-x-site-hagaki .keshi.on{ opacity:1; }
+.mx-x-site-hagaki .keshi svg{ display:block; width:100%; }
+.mx-x-site-hagaki .keshi :is(circle, path){ fill:none; stroke:#444; stroke-width:2.6; }
+.mx-x-site-hagaki .keshi text{ fill:#444; font:700 14px system-ui, sans-serif; }
+.mx-x-site-hagaki .yubin{ left:54cqw; top:27cqw; display:flex; gap:1cqw; }
+.mx-x-site-hagaki .yubin i{ width:4.4cqw; height:5.6cqw; border:1.5px solid #777; }
+.mx-x-site-hagaki .yubin i:nth-child(3){ margin-right:1.4cqw; }
+.mx-x-site-hagaki .ato2{ left:54cqw; right:4.6cqw; top:37cqw; padding-bottom:1cqw; border-bottom:1px solid #777; white-space:nowrap; overflow:hidden; }
+.mx-x-site-hagaki .sashi{ right:4.6cqw; bottom:5cqw; max-width:41cqw; text-align:right; white-space:nowrap; overflow:hidden; }
+.mx-x-site-hagaki .ura{ min-width:172px; min-height:44px; padding:0 18px; background:#fff; border:1.5px solid #444; border-radius:4px; }
+.mx-x-site-hagaki footer{ position:absolute; right:34px; bottom:14px; }
+@container (max-width:599px){
+  .mx-x-site-hagaki > *{ --m:14px; }
+  .mx-x-site-hagaki .ba{ grid-template:"head" auto "mi" auto "hi" auto "foot" auto / minmax(0, 1fr); min-height:0; }
+  .mx-x-site-hagaki header{ padding:16px var(--m) 14px; }
+  .mx-x-site-hagaki .hi{ padding:26px var(--m) 30px; }
+  .mx-x-site-hagaki .mi{ gap:18px; padding:26px var(--m) 16px; border-left:0; border-bottom:1px solid #999; }
+  .mx-x-site-hagaki .dan{ gap:10px; }
+  .mx-x-site-hagaki footer{ grid-area:foot; position:static; padding:0 var(--m) 22px; }
+  .mx-x-site-hagaki .rin{ grid-template-columns:minmax(0, 1fr); padding:10px; }
+}
+/* 2 文字：画面は丸い書体、はがきの中だけ、鉛筆で書いたような書体 */
+.mx-x-site-hagaki.has-type{ font-family:"Zen Maru Gothic", "Noto Sans JP", sans-serif; font-weight:500; font-size:15px; line-height:1.75; }
+.mx-x-site-hagaki.has-type .logo{ font-size:21px; font-weight:700; letter-spacing:.02em; white-space:nowrap; }
+.mx-x-site-hagaki.has-type .dan{ font-size:13px; font-weight:700; line-height:1.5; }
+.mx-x-site-hagaki.has-type h5{ font-size:30px; font-weight:700; line-height:1.45; letter-spacing:-.01em; }
+.mx-x-site-hagaki.has-type :is(.f label, legend, dt){ font-weight:700; }
+.mx-x-site-hagaki.has-type .f :is(input, textarea){ font-size:17px; line-height:1.6; }
+.mx-x-site-hagaki.has-type .f small, .mx-x-site-hagaki.has-type :is(.mihon p:first-child, footer, .mk){ font-size:13px; line-height:1.6; }
+.mx-x-site-hagaki.has-type .mk b{ font-size:28px; font-weight:700; line-height:1.3; letter-spacing:.08em; font-variant-numeric:tabular-nums; }
+.mx-x-site-hagaki.has-type .kf input{ font-size:26px; font-weight:700; letter-spacing:.32em; }
+.mx-x-site-hagaki.has-type .go{ font-size:17px; font-weight:700; }
+.mx-x-site-hagaki.has-type :is(.utsu, .ura, .mise, .dashi button, .tx){ font-size:14px; font-weight:700; }
+.mx-x-site-hagaki.has-type .es label{ font-size:13px; }
+.mx-x-site-hagaki.has-type .rin p{ font-size:16px; font-weight:700; }
+.mx-x-site-hagaki .ate{ font-size:4.7cqw; line-height:1.7; }
+.mx-x-site-hagaki.has-type .ate{ font-family:"Klee One", "Zen Maru Gothic", sans-serif; font-weight:600; }
+.mx-x-site-hagaki.has-type .ato2{ font-size:6.4cqw; line-height:1.5; }
+@container (max-width:599px){
+  .mx-x-site-hagaki.has-type h5{ font-size:23px; }
+  .mx-x-site-hagaki.has-type .logo{ font-size:19px; }
+}
+/* 3 色：空色の面・白いはがき・紺の字。朱は、消印と郵便番号のわくと、まちがいだけ */
+.mx-x-site-hagaki.has-color{ color:#14305f; background:#fff; }
+.mx-x-site-hagaki.has-color .mi{ background:#b5daee; border-color:#b5daee; }
+.mx-x-site-hagaki.has-color .dan li{ color:#5b6b88; border-color:#d3dce8; }
+.mx-x-site-hagaki.has-color .dan .ima{ color:#14305f; border-color:#14305f; }
+.mx-x-site-hagaki.has-color .dan .sumi{ color:#14305f; border-color:#b5daee; }
+.mx-x-site-hagaki.has-color .f :is(input, textarea){ border-color:#7d8fae; color:#14305f; }
+.mx-x-site-hagaki.has-color :is(.f small, .setsu, .mihon p:first-child, footer){ color:#465775; }
+.mx-x-site-hagaki.has-color .mi ~ footer{ color:#2c4470; }
+.mx-x-site-hagaki.has-color .go{ background:#14305f; border-color:#14305f; color:#fff; }
+.mx-x-site-hagaki.has-color :is(.utsu, .ura, .rin){ border-color:#14305f; }
+.mx-x-site-hagaki.has-color .dashi button{ border-color:#7d8fae; }
+.mx-x-site-hagaki.has-color .mihon{ border-color:#7d8fae; background:#eef6fb; }
+.mx-x-site-hagaki.has-color .mihon .utsu{ background:#fff; }
+.mx-x-site-hagaki.has-color .g3 :is(dl, dl div){ border-color:#c9d5e4; }
+.mx-x-site-hagaki.has-color .es label:has(:checked) .es1{ outline-color:#14305f; }
+.mx-x-site-hagaki.has-color .ka{ outline-color:#8fbcd6; }
+.mx-x-site-hagaki.has-color :is(.sen){ background:#9fb4cc; }
+.mx-x-site-hagaki.has-color .ato2{ border-color:#9fb4cc; }
+.mx-x-site-hagaki.has-color .yubin i{ border-color:#d8401f; }
+.mx-x-site-hagaki.has-color .kara{ color:#5b7093; }
+.mx-x-site-hagaki.has-color .omo{ --pic:#dcedf7; }
+.mx-x-site-hagaki.has-color .keshi :is(circle, path){ stroke:#d8401f; }
+.mx-x-site-hagaki.has-color .keshi text{ fill:#d8401f; }
+/* 4 絵：空・紺・朱・白の4色だけで刷ったような、線のない絵 */
+.mx-x-site-hagaki:not(.has-art) :is(.es1, .kitte) svg{ visibility:hidden; }
+.mx-x-site-hagaki svg .w{ fill:#fff; }
+.mx-x-site-hagaki svg .u{ fill:#a8d3ea; }
+.mx-x-site-hagaki svg .n{ fill:#14305f; }
+.mx-x-site-hagaki svg .s{ fill:#d8401f; }
+.mx-x-site-hagaki svg :is(.w4, .u4, .n2, .n5, .n9){ fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.mx-x-site-hagaki svg .w4{ stroke:#fff; stroke-width:5; }
+.mx-x-site-hagaki svg .u4{ stroke:#6f9fc4; stroke-width:4; }
+.mx-x-site-hagaki svg .n2{ stroke:#14305f; stroke-width:4; }
+.mx-x-site-hagaki svg .n5{ stroke:#14305f; stroke-width:6; }
+.mx-x-site-hagaki svg .n9{ stroke:#14305f; stroke-width:13; }
+.mx-x-site-hagaki.has-art .omo{ border:3.4cqw solid #fff; }
+.mx-x-site-hagaki.has-art .kitte{ padding:1.3cqw; background:radial-gradient(circle at 50% 50%, #b9cbdd 0 .62cqw, transparent .66cqw) -.95cqw -.95cqw / 1.9cqw 1.9cqw #fff; }
+.mx-x-site-hagaki.has-art .kitte svg{ position:relative; outline:.6cqw solid #fff; }
+/* 5 動き：はがきが裏返る。消印は、上から下りて当たる（JS） */
+.mx-x-site-hagaki.has-move .card{ transition:transform .55s cubic-bezier(.4, .05, .2, 1); }
+/* 6 仕上げ */
+.mx-x-site-hagaki.has-done button:not(:disabled):active{ transform:translateY(1px); }
+.mx-x-site-hagaki.has-done .sai:disabled{ color:#5b6b88; text-decoration:none; cursor:default; }
+.mx-x-site-hagaki.has-done .pw.ok small{ color:#14305f; font-weight:700; }
+.mx-x-site-hagaki.has-done .err{ margin-top:6px; color:#b92f12; font-size:14px; font-weight:700; line-height:1.6; }
+.mx-x-site-hagaki.has-done .f [aria-invalid=true]{ border-color:#b92f12; box-shadow:0 0 0 1.5px #b92f12; }
+.mx-x-site-hagaki h5:is(:focus, :focus-visible){ outline:0 !important; }
+.mx-x-site-hagaki.has-done .nagai .hito{ color:#b92f12; }
+.mx-x-site-hagaki.has-done .es label:has(:focus-visible) .es1{ outline:3px solid #1c4fd0; outline-offset:3px; }
