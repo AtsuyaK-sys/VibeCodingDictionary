@@ -51,7 +51,7 @@ TABS.push({ id:'start', label:'はじめる', icon:'▶',
   sections:[
     C('触って理解する', [
       { name:'どのボードを選ぶ？', en:'Pick a board', h:380, wide:true, tags:['クイズ','最重要'],
-        demo:'<div class="kt"><div class="hw-qs qz kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="hw-qs qz"></div><div class="kt-verdict res"></div></div>',
         init:(el) => sorter(el, PQ, PICK),
         desc:'作りたい物によって、合うボードがちがいます。大きなちがいは <b>動く電圧（5V か 3.3V）</b>・<b>Wi-Fi や Bluetooth があるか</b>・<b>書く言葉</b>（Arduino の C++ か MicroPython か）・<b>マイコンか、Linux が動くパソコンか</b>です。下の表で比べられます。',
         prompt:'作りたい物（内容を書く）に合うマイコンのボードを、Arduino UNO R4・ESP32・Raspberry Pi Pico 2 W・micro:bit・Raspberry Pi 5 から選んで。電圧・無線・書く言葉・入手しやすさで比べて、理由も書いて。' },
@@ -98,7 +98,7 @@ TABS.push({ id:'circuit', label:'回路の基本', icon:'⚡',
         desc:'LED は、決まった電圧（<b>順方向電圧</b>、赤で約 2V・青や白で約 3V）を超えると急に電流が流れるので、<b>抵抗で電流をしぼります</b>。抵抗 ＝（電源の電圧 − LED の電圧）÷ 電流。売っている抵抗の値（E12 系列）から、計算より<b>大きい方</b>を選びます。ピン1本に流せる電流にも上限があります（UNO R4 は 8 mA）。',
         prompt:'5V の Arduino UNO R4 で赤い LED を光らせたい。ピン1本の上限 8 mA を超えないように、付ける抵抗の値を計算して。計算の式と、つなぎ方（どの足をどこへ）も書いて。' },
       { name:'電圧を下げる（分圧）', en:'Voltage divider', h:290, tags:['体験'],
-        demo:'<div class="kt"><div class="hw-ctl"><b>入る電圧</b><input type="range" class="vi" min="3.3" max="12" step="0.1" value="5" aria-label="入る電圧"><em></em><b>R1（上）</b><input type="range" class="r1" min="1" max="47" step="1" value="10" aria-label="R1"><em></em><b>R2（下）</b><input type="range" class="r2" min="1" max="47" step="1" value="20" aria-label="R2"><em></em></div><div class="hw-div dv kt-grow"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="hw-ctl"><b>入る電圧</b><input type="range" class="vi" min="3.3" max="12" step="0.1" value="5" aria-label="入る電圧"><em></em><b>R1（上）</b><input type="range" class="r1" min="1" max="47" step="1" value="10" aria-label="R1"><em></em><b>R2（下）</b><input type="range" class="r2" min="1" max="47" step="1" value="20" aria-label="R2"><em></em></div><div class="hw-div dv"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const run = () => { const vi = +$(el, '.vi').value, r1 = +$(el, '.r1').value, r2 = +$(el, '.r2').value; $(el, '.vi').nextElementSibling.textContent = vi + ' V'; $(el, '.r1').nextElementSibling.textContent = r1 + ' kΩ'; $(el, '.r2').nextElementSibling.textContent = r2 + ' kΩ';
             const d = HWC.divider(vi, r1 * 1000, r2 * 1000);
             $(el, '.dv').innerHTML = `<div><span>${vi} V</span><i class="r">R1 ${r1} kΩ</i><b>${d.vout.toFixed(2)} V → ピンへ</b><i class="r">R2 ${r2} kΩ</i><span>GND 0 V</span></div>`;
@@ -143,7 +143,7 @@ TABS.push({ id:'io', label:'入力と出力', icon:'⇅',
         desc:'デジタルのピンは本当は ON か OFF しか出せません。<b>PWM</b> は、とても速く ON・OFF を切り替え、<b>ON の時間の割合（デューティ比）</b>で、LED の明るさやモーターの速さを変えます。Arduino では <code>analogWrite(ピン, 0〜255)</code>。',
         prompt:'Arduino で LED を、2秒かけてだんだん明るく・だんだん暗くする（呼吸するように）プログラムを、PWM で書いて。delay を使わず millis() で。' },
       { name:'電圧を数にする ADC', en:'Analog to digital', h:250, tags:['体験'],
-        demo:'<div class="kt"><div class="kt-row"><span class="s1"></span></div><div class="hw-ctl"><b>センサーの電圧</b><input type="range" class="vv" min="0" max="5" step="0.01" value="1.65" aria-label="センサーの電圧"><em></em></div><div class="hw-adc ad kt-grow"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><span class="s1"></span></div><div class="hw-ctl"><b>センサーの電圧</b><input type="range" class="vv" min="0" max="5" step="0.01" value="1.65" aria-label="センサーの電圧"><em></em></div><div class="hw-adc ad"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { let bits = 10, vref = 5;
           const run = () => { const v = +$(el, '.vv').value; $(el, '.vv').nextElementSibling.textContent = v.toFixed(2) + ' V'; const r = HWC.adc(v, bits, vref);
             $(el, '.ad').innerHTML = `<div class="bar"><i style="width:${r.n / r.max * 100}%"></i></div><b>${r.n}</b><small>/ ${r.max}（${bits} ビット・基準 ${vref} V）</small>`;
@@ -153,11 +153,11 @@ TABS.push({ id:'io', label:'入力と出力', icon:'⇅',
         desc:'<b>ADC</b> はアナログの電圧を、0〜最大値の<b>数</b>に変えます。10 ビットなら 0〜1023、12 ビットなら 0〜4095。ビット数が多いほど細かく測れます。UNO R4 は初期設定では 10 ビットで、<code>analogReadResolution(14)</code> で 14 ビットにできます。ESP32 の ADC は端のほうで値がずれやすいので、精度が要るときは専用の部品を使います。',
         prompt:'ESP32 で、ボリューム（可変抵抗）の値を読んで 0〜100% に直してシリアルに表示するプログラムを書いて。値がふらつく場合のならし方も入れて。' },
       { name:'ボタンのチャタリング', en:'Debounce', h:310, tags:['体験'],
-        demo:'<div class="kt"><div class="kt-row"><b class="hw-k">待つ時間</b><span class="s1"></span></div><svg class="hw-sig sg" viewBox="0 0 320 118" preserveAspectRatio="none" aria-hidden="true"></svg><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><b class="hw-k">待つ時間</b><span class="s1"></span></div><div class="hw-sig sg"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const sig = HWC.pressSignal(80);
           const path = (a, y0) => { let p = ''; a.forEach((v, i) => { const x = i * 4, y = y0 - v * 30; p += (i ? ` H${x} V${y}` : `M0 ${y}`); }); return p + ' H320'; };
           const run = (w) => { const r = HWC.bounce(sig, w);
-            $(el, '.sg').innerHTML = `<text x="4" y="11">押した信号（生）</text><path class="raw" d="${path(sig, 52)}"/><text x="4" y="70">プログラムが受け取る値</text><path class="db" d="${path(r.out, 110)}"/>`;
+            $(el, '.sg').innerHTML = `<b>押した信号（生）</b><svg viewBox="0 0 320 40" preserveAspectRatio="none" aria-hidden="true"><path class="raw" d="${path(sig, 35)}"/></svg><b>プログラムが受け取る値</b><svg viewBox="0 0 320 40" preserveAspectRatio="none" aria-hidden="true"><path class="db" d="${path(r.out, 35)}"/></svg>`;
             verdict($(el, '.res'), r.presses === 1 ? 'ok' : 'bad', r.presses === 1 ? `✓ 1回押して、<b>1回</b>と数えました。値が ${w} ms 続いてから変化を認めています。` : `1回押しただけなのに、<b>${r.presses} 回</b>と数えました。金属の接点がはね返り、ON と OFF が何度も入れ替わるためです。`); };
           $(el, '.s1').replaceWith(seg(['0 ms（そのまま）', '5 ms 待つ', '20 ms 待つ'], i => run([0, 5, 20][i])).el); },
         desc:'ボタンを押した瞬間、金属がはね返って ON・OFF が細かく入れ替わります（<b>チャタリング</b>）。そのまま数えると、1回押しても何回も押したことになります。<b>しばらく同じ値が続いてから認める</b>（デバウンス）ことで防ぎます。<code>INPUT_PULLUP</code> で、つないでいないときの値も決めておきます。',
@@ -179,10 +179,10 @@ TABS.push({ id:'parts', label:'センサーとモーター', icon:'🌡',
   sections:[
     C('触って理解する', [
       { name:'I2C の住所がぶつかる', en:'I2C address conflict', h:290, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="hw-i2c ic kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="hw-i2c ic"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const st = { bme280:[true, 0], sht31:[false, 0], oled:[true, 0], mpu6050:[true, 0], rtc:[true, 0] };
           const run = () => { const list = DEV.filter(k => st[k][0]).map(k => ({ id:k, pick:st[k][1] })), r = HWC.i2c(list), bad = new Set(r.clash.flatMap(c => c.who.map(w => w.id)));
-            $(el, '.ic').innerHTML = HWC.I2C.map(d => { const u = r.used.find(x => x.id === d.id); return `<div class="${bad.has(d.id) ? 'bad' : ''} ${st[d.id][0] ? '' : 'off'}"><label><input type="checkbox" data-k="${d.id}" ${st[d.id][0] ? 'checked' : ''}> ${d.name}</label><span>${d.addr.length > 1 ? `<button type="button" class="kt-btn sm" data-a="${d.id}">${r.hex(d.addr[st[d.id][1]])}</button>` : `<code>${r.hex(d.addr[0])}</code>`}</span></div>`; }).join('');
+            $(el, '.ic').innerHTML = HWC.I2C.map(d => { const u = r.used.find(x => x.id === d.id); return `<div class="${bad.has(d.id) ? 'bad' : ''} ${st[d.id][0] ? '' : 'off'}"><label><input type="checkbox" data-k="${d.id}" ${st[d.id][0] ? 'checked' : ''}> ${d.name}</label><span>${d.addr.length > 1 ? `<button type="button" class="kt-btn" data-a="${d.id}">${r.hex(d.addr[st[d.id][1]])}</button>` : `<code>${r.hex(d.addr[0])}</code>`}</span></div>`; }).join('');
             $$(el, '.ic input').forEach(x => x.onchange = () => { st[x.dataset.k][0] = x.checked; run(); });
             $$(el, '.ic [data-a]').forEach(b => b.onclick = () => { st[b.dataset.a][1] ^= 1; run(); });
             verdict($(el, '.res'), r.clash.length ? 'bad' : 'ok', r.clash.length ? r.clash.map(c => `<b>${r.hex(c.addr)}</b> を ${c.who.map(w => w.name).join(' と ')} が使っています。片方の住所を変えるか（ボタンで切り替え）、別の線（I2C の2つ目の系統・マルチプレクサ）に分けます。`).join('<br>') : `✓ ${r.used.length} 個の部品が、別々の住所で同じ2本の線を使えます。`); };
@@ -219,7 +219,7 @@ TABS.push({ id:'power', label:'電源と安全', icon:'🔋',
   sections:[
     C('触って理解する', [
       { name:'電池でどれだけ動く？', en:'Battery life', h:285, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt">' + sliders(BAT) + '<div class="kt-row"><b class="hw-k">測っていない間</b><span class="s1"></span></div><div class="hw-big bg kt-grow"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt">' + sliders(BAT) + '<div class="kt-row"><b class="hw-k">測っていない間</b><span class="s1"></span></div><div class="hw-big bg"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { let sleep = true;
           const run = () => { const v = readS(el, BAT), r = HWC.battery(v.mah, v.act, 2, sleep ? 10 : v.act * 1000, v.every);
             $(el, '.bg').innerHTML = `<div><small>平均の電流</small><b>${r.avg < 1 ? r.avg.toFixed(3) : r.avg.toFixed(1)} mA</b></div><div><small>動く時間の目安</small><b>${r.days >= 2 ? Math.floor(r.days) + ' 日' : r.hours.toFixed(1) + ' 時間'}</b></div>`;
@@ -229,7 +229,7 @@ TABS.push({ id:'power', label:'電源と安全', icon:'🔋',
         desc:'電池で長く動かすコツは、<b>平均の電流を下げる</b>こと。Wi-Fi を使うマイコンは起きている間に数十〜百 mA 以上を使いますが、<b>ディープスリープ</b>（深い眠り）では µA（1000分の1 mA）の単位まで下がります。計算は目安で、実際は電池の温度や、ボードに付いた LED・電源の部品でも変わります（ここでは容量の 80% が使えるとしています）。',
         prompt:'ESP32 で温度を10分ごとに測って送り、あとはディープスリープで眠るプログラムを書いて。単3電池2本か LiPo でどのくらい持つかの見積もりと、ボード側で電気を食う部品（電源の LED など）の減らし方も教えて。' },
       { name:'電源を入れる前の点検', en:'Safety checklist', h:300, tags:['体験','注意'],
-        demo:'<div class="kt"><div class="hw-chk col ck kt-grow"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="hw-chk col ck"></div><div class="kt-verdict res"></div></div>',
         init:(el) => checklist(el, SAFE, [(t, n) => `<b>まだ電源を入れない</b>：「${esc(t)}」${n > 1 ? `ほか ${n - 1} 件` : ''}。`, '大事な点は済みました。', '✓ 電源を入れてよい状態です。']),
         desc:'AI のプログラムは何度でも直せますが、<b>燃えた部品や けがは戻りません</b>。とくに<b>コンセントの 100V</b>・<b>リチウムイオン電池</b>・<b>ショート</b>の3つは、AI が「大丈夫」と言っても自分で確かめます。',
         prompt:null },
