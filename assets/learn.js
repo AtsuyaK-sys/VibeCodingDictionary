@@ -26,7 +26,8 @@ const day0 = Date.UTC(2026, 0, 1);
 const START_HASH = location.hash;
 
 /* ---------- 記録の読み書き ---------- */
-function blank(){ return { v:1, opt:{ full:false }, c:{} }; }
+// opt.grow … 学習の進み具合に合わせて見た目を育てるか（はじめは false＝いつも今のデザイン）。opt.full は、前の版で書き出した記録の印を確かめるためだけに残す
+function blank(){ return { v:1, opt:{ full:false, grow:false }, c:{} }; }
 function readLS(){ try{ const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.v === 1 && s.c) return s; }catch(e){} return null; }
 function readCookie(){
   if (!isHttp) return null;
@@ -34,12 +35,12 @@ function readCookie(){
   if (!m) return null;
   try{ return JSON.parse(decodeURIComponent(m.slice(CK.length + 1))); }catch(e){ return null; }
 }
-// クッキーは小さく：{ 辞典id:[終えた段階の数, 最後の日（2026-01-01 からの日数）], _f:完成版を見るか }
+// クッキーは小さく：{ 辞典id:[終えた段階の数, 最後の日（2026-01-01 からの日数）], _g:見た目を育てるか }
 function writeCookie(st){
   if (!isHttp) return;
   const o = {};
   Object.keys(st.c).forEach(id => { const n = doneCount(st, id); if (n) o[id] = [n, Math.round((Date.parse(st.c[id].last || nowISO()) - day0) / 864e5)]; });
-  if (st.opt.full) o._f = 1;
+  if (st.opt.grow) o._g = 1;
   const v = encodeURIComponent(JSON.stringify(o));
   if (v.length > 3800) return;   // クッキーの大きさの上限を超えないように
   document.cookie = CK + '=' + v + '; path=/; max-age=31536000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
@@ -50,7 +51,7 @@ function load(){
   let restored = false;
   // どちらかに残っていれば復元する（多く進んでいる方を使う）
   if (ck) Object.keys(ck).forEach(id => {
-    if (id === '_f'){ st.opt.full = st.opt.full || !!ck._f; return; }
+    if (id[0] === '_'){ if (id === '_g') st.opt.grow = st.opt.grow || !!ck._g; return; }
     const [n, d] = ck[id] || [];
     const c = st.c[id] || (st.c[id] = { done:{} });
     const when = new Date(day0 + (d || 0) * 864e5).toISOString();
@@ -78,7 +79,7 @@ const LAYERS = [
   { fx:'masthead', name:'扉',         change:'題名が大きく組み直され、辞典を表す大きな1文字（章の印）が右に入り、使い方が手順の列になる。' },
   { fx:'toc',      name:'目次',       change:'広い画面では、タブが左の縦の目次になり、右の端に色の「つめ見出し」が付く。' },
   { fx:'entries',  name:'項目の組版', change:'箱の羅列をやめ、辞書の項目のように組まれる（見出し語・読み・語釈・用例。節は線で区切る）。' },
-  { fx:'cover',    name:'表紙の色',   change:'地の色が辞典の色に変わり、題名・上・下の帯が辞典の色の濃い面になる。' },
+  { fx:'cover',    name:'仕上げ',     change:'この辞典の表紙の色と絵が入り、書体・余白・見本の並べ方まで、今の公開版のデザインになる。' },
 ];
 // 段階 k（1〜N）に重なる大きな変化。段階の数が5でなくても、最後の段階で「表紙の色」になるように割り当てる
 const layerOf = (k, N) => LAYERS[Math.min(LAYERS.length, Math.max(1, Math.round(k * LAYERS.length / N))) - 1];
@@ -96,21 +97,34 @@ let cur = null;         // この画面のコース
 let preview = null;     // 段階を見比べているとき、その段階（null なら自分の段階）
 
 /* ---------- 見た目の段階を html に付ける ---------- */
-function level(){ if (!cur) return 0; const N = cur.stages.length; if (preview != null) return preview; return ST.opt.full ? N : Math.min(N, doneCount(ST, cur.id)); }
+function level(){ if (!cur) return 0; const N = cur.stages.length; if (preview != null) return preview; return ST.opt.grow ? Math.min(N, doneCount(ST, cur.id)) : N; }
 function applyStage(anim){
   if (!cur) return;
-  const L = level(), fx = layersUpTo(L, cur.stages.length);
-  cur.stages.slice(0, L).forEach(s => (s.fx || []).forEach(x => fx.add(x)));
+  const N = cur.stages.length, L = level(), before = L < N, fx = before ? layersUpTo(L, N) : new Set();
+  if (before) cur.stages.slice(0, L).forEach(s => (s.fx || []).forEach(x => fx.add(x)));
   if (anim && !matchMedia('(prefers-reduced-motion: reduce)').matches){
     root.classList.add('learn-anim'); clearTimeout(applyStage.t); applyStage.t = setTimeout(() => root.classList.remove('learn-anim'), 900);
   }
   root.setAttribute('data-learn', cur.id);
   root.setAttribute('data-learn-stage', String(L));
-  root.setAttribute('data-learn-upto', Array.from({ length:L }, (_, i) => i + 1).join(' '));
+  root.setAttribute('data-learn-upto', before ? Array.from({ length:L }, (_, i) => i + 1).join(' ') : '');
   root.setAttribute('data-learn-fx', [...fx].join(' '));
+  look(before);
   if (cur.onStage){ try{ cur.onStage(L); }catch(e){ console.error(e); } }
   document.dispatchEvent(new CustomEvent('vd-learn-stage', { detail:{ level:L } }));
   if (ui) ui.refresh();
+}
+
+// 「直す前〜完成の1つ前」は、前の共通CSS（before.css）に学習の段階を重ねて見せる。完成は、今のデザイン（dict.css）そのもの
+function look(before){
+  root.dataset.look = before ? 'before' : 'now';
+  const now = document.querySelector('link[href$="assets/dict.css"]'); let old = document.getElementById('vd-before');
+  if (now && before && !old){
+    old = document.createElement('link'); old.id = 'vd-before'; old.rel = 'stylesheet'; old.href = 'assets/before.css';
+    old.onload = () => { now.disabled = root.dataset.look === 'before'; };
+    now.after(old);
+  } else if (now && old){ old.disabled = !before; now.disabled = before && !!old.sheet; }
+  if (window.VD && window.VD.paint) window.VD.paint();
 }
 
 /* ---------- コースの登録 ---------- */
@@ -191,17 +205,18 @@ function mount(ctx){
   head.append(H('h2', { id:'learn-h' }, '学習コース'), prog, dots, vmini, openBtn);
   const view = H('div', { class:'learn-view' });
   const seg = H('div', { class:'learn-seg', role:'group', 'aria-label':'見た目の段階を選んで見比べる' });
-  for (let i = 0; i <= N; i++) seg.append(H('button', { type:'button', 'data-i':String(i), onclick:() => { preview = i === mine() && !ST.opt.full ? null : i; applyStage(true); } }, stageName(i)));
-  const back = H('button', { type:'button', class:'learn-back', onclick:() => { preview = null; applyStage(true); } }, '自分の段階に戻す');
-  const full = H('input', { type:'checkbox', onchange:() => { ST.opt.full = full.checked; preview = null; save(ST); applyStage(true); } });
+  for (let i = 0; i <= N; i++) seg.append(H('button', { type:'button', 'data-i':String(i), onclick:() => { preview = i === base() ? null : i; applyStage(true); } }, stageName(i)));
+  const back = H('button', { type:'button', class:'learn-back', onclick:() => { preview = null; applyStage(true); } }, '見比べるのをやめる');
+  const base = () => ST.opt.grow ? mine() : N;
+  const grow = H('input', { type:'checkbox', onchange:() => { ST.opt.grow = grow.checked; preview = null; save(ST); applyStage(true); } });
   const info = H('p', { class:'learn-info', 'aria-live':'polite' });
-  view.append(H('div', { class:'learn-row' }, H('span', { class:'learn-lbl' }, 'この辞典の見た目'), seg, back),
-    info, H('label', { class:'learn-full' }, full, 'いつも完成版で見る（学習を進めなくても、完成した見た目で読めます）'));
+  view.append(H('div', { class:'learn-row' }, H('span', { class:'learn-lbl' }, '見た目を見比べる'), seg, back),
+    info, H('label', { class:'learn-full' }, grow, '学習に合わせて見た目を育てる（「直す前」の見た目から始めて、段階を終えるたびに1つずつ良くなります）'));
   const body = H('div', { class:'learn-body', id:'learn-body', hidden:true });
   bar.append(head, view, body);
-  // 題名まわり（hero）の最後に置く
-  const hw = ctx.hero.querySelector('.wrap') || ctx.hero;
-  hw.append(bar);
+  // 題名の面の下（使い方の次）に置く
+  const hw = ctx.hero.querySelector('.wrap') || ctx.hero, gw = ctx.guide && ctx.guide.querySelector('.wrap');
+  (gw || hw).append(bar);
   // 章の印（段階2「扉」から見える。読み上げには出さない）
   if (MARKS[cur.id]) hw.prepend(H('span', { class:'hero-mark', 'aria-hidden':'true' }, MARKS[cur.id]));
   openBtn.addEventListener('click', () => toggle(body.hidden));
@@ -210,7 +225,7 @@ function mount(ctx){
 
   function drawBody(){
     body.textContent = '';
-    if (cur.intro) body.append(H('p', { class:'learn-intro', html:cur.intro }));
+    if (cur.intro) body.append(H('p', { class:'learn-intro', html:cur.intro }), ST.opt.grow ? '' : H('p', { class:'learn-intro learn-now' }, '今は、完成した見た目で表示しています。段階ごとの変わり方は、上の「見た目を見比べる」で見られます。'));
     const ol = H('ol', { class:'learn-steps' });
     const n = mine();
     cur.stages.forEach((s, i) => {
@@ -262,11 +277,11 @@ function mount(ctx){
     back.hidden = preview == null;
     vmini.textContent = '見た目：' + stageName(L) + (bar.classList.contains('vopen') ? ' ▴' : ' ▾');
     vmini.setAttribute('aria-expanded', String(bar.classList.contains('vopen')));
-    full.checked = !!ST.opt.full;
+    grow.checked = !!ST.opt.grow;
     const s = L > 0 ? cur.stages[L - 1] : null, nx = cur.stages[L];
     info.textContent = '';
     info.append(H('b', null, '今：' + stageName(L) + (s ? '「' + (s.short || s.title) + '」' : '')),
-      s ? H('span', null, '変わった所：' + changeText(L)) : H('span', null, '学習を始める前の見た目です。'),
+      s ? H('span', null, '変わった所：' + changeText(L)) : H('span', null, '学習で直していく前の見た目です。どこが読みにくいか、探してみてください。'),
       nx ? H('span', null, '次で変わる所：' + changeText(L + 1)) : H('span', null, 'これが完成の見た目です。'));
   }
   ui = { refresh };

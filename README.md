@@ -211,6 +211,8 @@ index.html          辞典の一覧（ここから開く）
 <辞典名>.html        各辞典のページ（中身は data/ から読み込む）
 assets/dict.js      全ページ共通の表示のしくみ・辞典の一覧（DICTS）
 assets/dict.css     全ページ共通の見た目
+assets/covers.js    1冊ごとの表紙（色と絵。一覧・各ページの一番上・関連する辞典で使う）
+assets/before.css   前の見た目（学習コースの「直す前」〜「完成の1つ前」を見る時だけ使う）
 assets/kit.js/.css  図や表・切り替えボタンなど共通の部品
 data/<名前>.js       各辞典の中身（タブ・項目・見本・AIへの指示例）
 data/<名前>.css      その辞典だけで使う見た目
