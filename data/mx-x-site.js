@@ -163,8 +163,9 @@ ${msg ? `<p class="ok"><b>${msg}</b><button type="button" class="miru">かごを
 
   /* ---- 段階のボタンから呼ぶ ---- */
   const zero = () => { D.cart = []; D.f = [-1, -1, -1]; D.jun = 0; D.del = null; D.i = undefined; view('list'); kagoN(); };
-  let modo = 0; S.offs.push(() => clearTimeout(modo)); S.on(root, 'pointerdown', () => clearTimeout(modo)); S.on(root, 'keydown', () => clearTimeout(modo));
-  S.shibo = (kaesu) => { clearTimeout(modo); zero(); erabu(1, 2); if (kaesu) modo = setTimeout(() => { if (D.v === 'list') erabu(1, -1); }, 1000); };
+  let modo = 0; const yameru = () => { const m = modo; clearTimeout(modo); modo = 0; return m; }; S.offs.push(yameru); S.on(root, 'pointerdown', yameru); S.on(root, 'keydown', yameru);
+  S.onStep(() => { if (yameru()) zero(); });   // 見本の動きの途中で段階が替わったら、はじめの数へ戻す
+  S.shibo = (kaesu) => { yameru(); zero(); erabu(1, 2); if (kaesu) modo = setTimeout(() => { modo = 0; if (D.v === 'list') erabu(1, -1); }, 1000); };
   S.hazusu = () => { if (D.v !== 'list') view('list'); erabu(1, -1); };
   S.ire = () => { zero(); D.cart = [{ i:9, s:0, n:1 }]; D.i = 0; D.s = 1; D.n = 1; view('item'); ireru(); };
   S.miss = () => { zero(); D.i = 3; D.s = -1; D.n = 1; view('item'); ireru(); };
@@ -386,7 +387,9 @@ function tana(S){
   inp.forEach((x, i) => { x.value = D.f[i]; S.on(x, 'input', () => { D.f[i] = x.value; if (!er[i].hidden) bad(i, miru[i]()); }); }); S.on('.moshi form', 'submit', (e) => { e.preventDefault(); okuri(); });
   S.onStep(() => { er.forEach((_, i) => bad(i, '')); paint(); });
   const zero = () => { D.now = SHINA.map((k) => k.now); D.sent = ''; D.t0 = 0; D.fin = null; inp.forEach((x, i) => { x.value = D.f[i] = ''; bad(i, ''); }); fin(); paint(); };
-  S.nuku = () => { if (D.now[0] < 2) zero(); kazoe(0, -1); };
+  let modo = 0; const yameru = () => { const m = modo; clearTimeout(modo); modo = 0; return m; }; S.offs.push(yameru); S.on(root, 'pointerdown', yameru); S.on(root, 'keydown', yameru);
+  S.onStep(() => { if (yameru()){ D.now[0]++; D.t0 = 0; paint(); } });   // 見本の動きの途中で段階が替わったら、はじめの数へ戻す
+  S.nuku = (kaesu) => { if (yameru()) D.now[0]++; if (D.now[0] < 2) zero(); kazoe(0, -1); if (kaesu) modo = setTimeout(() => { modo = 0; kazoe(0, 1); D.t0 = 0; }, 1000); };
   S.modosu = () => { if (tari(2) < 1) zero(); kazoe(2, 1); };
   S.ippai = () => { zero(); D.now = SHINA.map((k) => k.cap); paint(); };
   S.kara = () => { zero(); okuri(); };
@@ -439,7 +442,7 @@ IT.tana = XS.item({
       ask:'数字を読まなくても、どれが足りないか分かる棚にします。SVG で、置く数だけ場所を分けて、いまある分だけ品物を描いてください。足りない分は、同じ形の点線のふちだけを残します。品物は、同じ太さの黒い線と、白い面で描きます。影やぼかしは付けません。1段ごとに太い線を1本引いて、棚の板にします。',
       mine:'品物＝数えられる物なら何でもよい。席、残りの券、宿題のページ。点線＝足りない分。',
       uses:[['web-design/style', 'フラット', '影もぼかしも使わず、線と面だけで描きました。', '.dan']] },
-    { id:'move', now:'品物がぬけると、空いたふちが、注文書の行へ飛んでいく。', facts:TA5, at:'.hin:first-child, .den li:first-child', show:(S) => S.nuku(),
+    { id:'move', now:'品物がぬけると、空いたふちが、注文書の行へ飛んでいく。', facts:TA5, at:'.hin:first-child, .den li:first-child', show:(S) => S.nuku(true),
       ask:'空いた所1つが、注文1つになることを、動きで見せます。−を押すと、右はしの品物が上へぬけて、点線のふちが残ります。同時に、そのふちの写しが、棚から注文書のその行へ、山なりに飛んで小さくなります。＋を押した時は、注文書から棚へ戻ります。数と合計は、動きを待たずに、押したその時に替えてください。続けて押したら、前の写しはすぐ消します。',
       mine:'飛ぶ物＝「どこが、どこにつながるか」を1回で伝える印。2つの場所の、因果がある時だけ使う。',
       tries:[['もう1つぬく', (S) => S.nuku()], ['1つ足す', (S) => S.modosu(), '.hin:nth-child(3), .den li:nth-child(3)']],
@@ -619,7 +622,7 @@ function busui(S){
 
   /* 流す：時刻を進めるだけ。描くのは toki1 */
   let tomeru = null, sayT = 0; const na = (on) => { bar(nagaB, S.still ? '次の予定へ' : on ? '止める' : '1日を流して見る'); nagaB.classList.toggle('on', on); };
-  function stop(){ if (!tomeru) return; const f = tomeru; tomeru = null; f(); na(false); }
+  let asaF = false; function stop(){ asaF = false; if (!tomeru) return; const f = tomeru; tomeru = null; f(); na(false); }
   function nagasu(a, b, sec, e){
     stop(); let live = true, t = a; const off = S.tween(sec, (k) => { if (!live) return; t = lerp(a, b, k); D.t = k >= 1 ? b : round(t); toki1(k >= 1 ? b : t); if (k >= 1){ live = false; tomeru = null; na(false); } }, e || ((k) => k));
     if (live) tomeru = () => { live = false; off(); D.t = round(t / 5) * 5; toki1(D.t); };
@@ -649,9 +652,9 @@ function busui(S){
   S.on('.hi input', 'change', (e) => { D.h = +e.target.value; if (!er[0].hidden) bad(0, ''); });
   inp.forEach((x, i) => { x.value = D.f[i]; S.on(x, 'input', () => { D.f[i] = x.value; if (!er[i + 1].hidden) bad(i + 1, miru[i + 1]()); }); }); S.on('.ken form', 'submit', (e) => { e.preventDefault(); okuri(); });
   hiI.forEach((x, i) => { x.checked = D.h === i; });
-  S.onStep(() => { stop(); na(false); er.forEach((_, i) => bad(i, '')); hiI.forEach((x) => { x.disabled = S.has('done') && 'full' in x.dataset; }); toki1(D.t); });
+  S.onStep(() => { const a = asaF && tomeru; stop(); if (a) D.t = HAJI; na(false); er.forEach((_, i) => bad(i, '')); hiI.forEach((x) => { x.disabled = S.has('done') && 'full' in x.dataset; }); toki1(D.t); });
   const zero = () => { stop(); D.fin = null; D.h = -1; hiI.forEach((x) => { x.checked = false; }); inp.forEach((x, i) => { x.value = D.f[i] = ''; }); er.forEach((_, i) => bad(i, '')); fin(); };
-  S.asa = () => nagasu(fun(5, 10), HAJI, 1.4, MX.ease.inOutCubic || undefined);
+  S.asa = () => { nagasu(fun(5, 10), HAJI, 1.4, MX.ease.inOutCubic || undefined); asaF = true; };
   S.hiru = () => nagasu(D.t >= fun(13) ? fun(9) : D.t, fun(13, 25), 3);
   S.au = () => { stop(); D.t = fun(5, 20); toki1(D.t); };
   S.yoru = () => { stop(); D.t = fun(17, 50); toki1(D.t); };
@@ -879,8 +882,8 @@ function hagaki(S){
   const mi0 = ['はな', 'hana@example.com', 'ume-to-tori', 'おばあちゃん', '梅が咲きました。来週、いっしょに見に行きましょう。'];
   const ire = (L) => { L.forEach((i) => { D.v[i] = inp[i].value = mi0[i]; }); kaku(); };
   const zero = () => { clearTimeout(ftm); D.v = ['', '', '', '', '']; inp.forEach((x) => { x.value = ''; }); D.e = 0; D.mis = 0; D.k = 0; D.sent = 0; D.ato = 0; er.forEach((_, i) => bad(i, '')); gamen(0); kaku(); men(0); };
-  let rt = 0;
-  S.osu = () => { clearTimeout(rt); if (D.s === 0){ men(1); rt = setTimeout(() => { osu(); rt = setTimeout(() => { if (D.s === 0){ men(0); ke.classList.remove('on'); } }, 760); }, 430); } else { men(1); osu(); } };
+  let rt = 0, mihon = 0; S.onStep(() => { if (mihon && D.s === 0){ clearTimeout(rt); men(0); ke.classList.remove('on'); } mihon = 0; });
+  S.osu = () => { clearTimeout(rt); if (D.s === 0){ mihon = 1; men(1); rt = setTimeout(() => { osu(); rt = setTimeout(() => { mihon = 0; if (D.s === 0){ men(0); ke.classList.remove('on'); } }, 760); }, 430); } else { men(1); osu(); } };
   S.kaesu = () => men(1 - D.men);
   S.namae = () => { zero(); ire([0]); men(1); };
   S.kara = () => { zero(); shiraberu([0, 1, 2]); };
@@ -1121,10 +1124,11 @@ function kado(S){
   const roll = () => okuri(); window.addEventListener('scroll', roll, { passive:true }); S.offs.push(() => window.removeEventListener('scroll', roll));
   q.value = D.q; narabe(); moji(D.j); if (D.i >= 0){ kaku(D.i); top.hidden = true; yo.hidden = false; okuri(); } shirushi();
 
-  const zero = () => { if (D.i >= 0) modoru(false); D.y.fill(0); D.b = -1; D.q = q.value = ''; moji(1); narabe(); shirushi(); };
+  const zero = () => { mihon = 0; if (D.i >= 0) modoru(false); D.y.fill(0); D.b = -1; D.q = q.value = ''; moji(1); narabe(); shirushi(); };
   let rt = 0; const ato = (f, t) => { clearTimeout(rt); rt = setTimeout(f, t); };
-  S.on(root, 'pointerdown', () => clearTimeout(rt)); S.on(root, 'click', (e) => { if (e.isTrusted) clearTimeout(rt); });   // 見本の動きの途中でさわったら、その人の操作を先に
-  S.miseru = () => { zero(); hiraku(0, $('.ki1'), false); D.y[0] = 0; ato(() => { if (D.i === 0){ modoru(false); D.y[0] = 0; shirushi(); } }, 900); };
+  let mihon = 0; const yameru = (e) => { if (!e.isTrusted) return; clearTimeout(rt); mihon = 0; }; S.on(root, 'pointerdown', yameru); S.on(root, 'keydown', yameru);   // 見本の動きの途中でさわったら、その人の操作を先に
+  const tojiru = () => { mihon = 0; clearTimeout(rt); if (D.i === 0){ modoru(false); D.y[0] = 0; shirushi(); } }; S.onStep(() => { if (mihon) tojiru(); });
+  S.miseru = () => { zero(); hiraku(0, $('.ki1'), false); D.y[0] = 0; mihon = 1; ato(tojiru, 900); };
   S.wake = (b) => { zero(); D.b = b; narabe(true); };
   S.sagasu = (w) => { zero(); D.q = q.value = w; narabe(true); };
   S.yomikake = () => { zero(); D.y = [.42, 1, 0, 0, 1, 0, 0, .5, 0]; shirushi(); };
