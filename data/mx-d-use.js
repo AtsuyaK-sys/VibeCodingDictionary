@@ -1415,6 +1415,145 @@ IT.parcel = US.item({
 【動きを減らす設定】途中を省く。`,
 });
 
+IT.level = US.item({
+  cls:'ud-lift', name:'影で高さを伝える5段階の決まり', en:'Elevation scale', tags:['影', 'デザインの決まり', '明暗'],
+  desc:'倉庫の在庫システムで使う、影の決まりです。<b>「ななめから見る」にすると、同じ画面の部品が決まりの高さに浮き、どれが手前かを横から確かめられます。</b>影は5段階だけ。押せる物は、押すと1段下がります。暗い画面では影が見えにくいので、高い物ほど面を明るくします。5つの値は、そのままCSSで写せます。',
+  html:`
+    <div class="page">
+      <div class="sample">
+        <div class="view3"><div class="board">
+          <div class="base"><b>3番の棚</b><span>段ボール<em>42</em></span><span>気泡シート<em>18</em></span><span>あて名の紙<em>260</em></span><span>すき間の紙<em>35</em></span></div>
+          <div class="pc" data-lv="1"><i></i><u></u><button type="button" class="el">出荷する</button></div>
+          <div class="pc" data-lv="2"><i></i><u></u><button type="button" class="el"><b>布テープ</b>残り7。月曜に20届きます</button></div>
+          <div class="pc" data-lv="3"><i></i><u></u><div class="el"><span>数を直す</span><span>場所を移す</span><span>札を刷る</span></div></div>
+          <div class="pc" data-lv="4"><i></i><u></u><div class="el">出荷しました</div></div>
+          <div class="pc" data-lv="5"><i></i><u></u><div class="el"><b>棚を空にしますか</b>5種類、362個を0にします。<span>空にする</span></div></div>
+        </div></div>
+        <div class="looks" role="group" aria-label="見え方"><label><input type="checkbox" name="tilt">ななめから見る</label><label><input type="checkbox" name="dark">暗い画面</label><label><input type="checkbox" name="same">全部同じ影にする</label></div>
+      </div>
+      <div class="rules">
+        <h3>影の高さの決まり</h3>
+        <p class="sum">光は真上から。高い物ほど、影は下へずれてぼけます。ぼけは、ずれの2倍です。</p>
+        <fieldset><legend>高さ</legend></fieldset>
+        <p class="use" role="status"></p>
+        <button type="button" class="take">5段階のCSSを写す</button>
+        <p class="took" role="status"></p>
+        <textarea readonly rows="8" wrap="off" aria-label="5段階のCSS" hidden></textarea>
+      </div>
+    </div>`,
+  css:`
+    .ud-lift{
+      /* 影の5段階。下へのずれ：ぼけ＝1：2 */
+      --lv1:0 1px 2px rgb(18 24 30 / .34);
+      --lv2:0 3px 6px rgb(18 24 30 / .26);
+      --lv3:0 8px 16px rgb(18 24 30 / .28);
+      --lv4:0 14px 28px rgb(18 24 30 / .32);
+      --lv5:0 24px 48px rgb(18 24 30 / .4);
+      --safe:#c43c06;        /* 押せる物の色（安全色のだいだい） */
+      --ink:#1a1f24; --sub:#525b63; --line:#c9ced3; --floor:#e4e7ea; --top:#fff; --focus:#0b57d0;
+      --t:.55s; --ease:cubic-bezier(.3, .9, .25, 1);
+      color:var(--ink); background:#fff;
+    }
+    .ud-lift .page{ display:grid; grid-template-columns:minmax(0, 1.35fr) minmax(330px, 1fr); }
+    .ud-lift .sample{ display:flex; flex-direction:column; background:#cfd4d8; overflow:hidden; } .ud-lift .view3{ flex:1; display:grid; place-items:center; min-height:420px; padding:24px; perspective:1600px; }
+    .ud-lift .board{ position:relative; width:min(100%, 480px); height:400px; background:var(--floor); transform-style:preserve-3d; transition:transform var(--t) var(--ease), background-color .25s; }
+    .ud-lift .page:has([name=tilt]:checked) .board{ transform:translate(0, 52px) rotateX(56deg) rotateZ(-34deg) scale(.86); --k:1; }
+    .ud-lift .base{ padding:16px 24px; font-size:15px; color:var(--ink); } .ud-lift .base b{ display:block; margin-bottom:104px; font-size:19px; line-height:36px; }
+    .ud-lift .base span{ display:flex; justify-content:space-between; width:50%; padding:8px 0; border-top:1px solid var(--line); line-height:24px; }
+    .ud-lift em{ font-style:normal; font-variant-numeric:tabular-nums; }
+    /* 部品1つ。i は床に落ちる形、u は床からの高さの線、.el が持ち上がる */
+    .ud-lift .pc{ position:absolute; transform-style:preserve-3d; --lift:calc(var(--z) * var(--k, 0)); } .ud-lift .pc > i{ position:absolute; inset:0; background:#12181e; opacity:0; transition:opacity .3s; } .ud-lift .page:has([name=tilt]:checked) .pc > i{ opacity:.2; }
+    .ud-lift .pc > u{ position:absolute; left:0; bottom:0; width:2px; height:var(--z); background:var(--sub); transform-origin:50% 100%; transform:rotateX(-90deg) scaleY(var(--k, 0)); transition:transform var(--t) var(--ease); }
+    .ud-lift .el{ position:relative; display:block; width:100%; padding:0; border:0; border-radius:3px; background:var(--face, var(--top)); color:var(--ink); font-size:14px; line-height:1.6; text-align:left; box-shadow:var(--sh); transform:translateZ(var(--lift)); transition:transform var(--t) var(--ease), box-shadow .15s, background-color .25s; }
+    .ud-lift .el b{ display:block; font-size:15px; }
+    .ud-lift [data-lv="1"]{ --z:16px; --sh:var(--lv1); right:5%; bottom:20px; width:43%; } .ud-lift [data-lv="1"] .el{ height:44px; background:var(--safe); color:#fff; font-size:15px; font-weight:700; text-align:center; cursor:pointer; }
+    .ud-lift [data-lv="2"]{ --z:42px; --sh:var(--lv2); left:5%; top:62px; width:52%; } .ud-lift [data-lv="2"] .el{ padding:12px 16px; cursor:pointer; }
+    .ud-lift [data-lv="3"]{ --z:78px; --sh:var(--lv3); right:5%; bottom:74px; width:34%; } .ud-lift [data-lv="3"] .el{ padding:8px 0; } .ud-lift [data-lv="3"] span{ display:block; padding:6px 16px; }
+    .ud-lift [data-lv="4"]{ --z:118px; --sh:var(--lv4); left:5%; bottom:20px; width:43%; } .ud-lift [data-lv="4"] .el{ padding:12px 16px; }
+    .ud-lift [data-lv="5"]{ --z:162px; --sh:var(--lv5); right:5%; top:20px; width:43%; } .ud-lift [data-lv="5"] .el{ padding:16px; }
+    .ud-lift [data-lv="5"] span{ display:block; width:fit-content; margin-top:12px; padding:6px 16px; border:1px solid var(--safe); border-radius:3px; color:var(--safe); font-weight:700; }
+    .ud-lift button.el:active{ transform:translateZ(var(--lift)) translateY(1px); } .ud-lift [data-lv="1"] .el:active{ box-shadow:none; } .ud-lift [data-lv="2"] .el:active{ box-shadow:var(--lv1); }      /* 押すと1段下がる */
+    .ud-lift .chosen .el{ outline:2px solid var(--safe); outline-offset:3px; } .ud-lift .chosen > u{ background:var(--safe); width:4px; }
+    .ud-lift .page:has([name=same]:checked) .pc{ --z:78px; --sh:var(--lv3); }
+    /* 暗い画面。影は濃くし、面を1段ごとに明るくする */
+    .ud-lift .page:has([name=dark]:checked) .sample{ --lv1:0 1px 2px rgb(0 0 0 / .6); --lv2:0 3px 6px rgb(0 0 0 / .6); --lv3:0 8px 16px rgb(0 0 0 / .6); --lv4:0 14px 28px rgb(0 0 0 / .6); --lv5:0 24px 48px rgb(0 0 0 / .6); --ink:#eef1f3; --sub:#aeb7be; --line:#3a4248; --floor:#1b2024; background:#0f1214; }
+    .ud-lift .page:has([name=dark]:checked) .sample :is([data-lv="2"], [data-lv="3"], [data-lv="4"], [data-lv="5"]){ --face:#262c31; } .ud-lift .page:has([name=dark]:checked) .sample [data-lv="3"]{ --face:#30373d; }
+    .ud-lift .page:has([name=dark]:checked) .sample [data-lv="4"]{ --face:#3a4249; } .ud-lift .page:has([name=dark]:checked) .sample [data-lv="5"]{ --face:#454e56; }
+    .ud-lift .page:has([name=dark]:checked) [data-lv="5"] span{ border-color:#ffb08a; color:#ffc4a6; } .ud-lift .page:has([name=dark]:checked) .chosen .el{ outline-color:#ff9a68; }
+    .ud-lift .looks{ display:flex; flex-wrap:wrap; gap:0 24px; padding:8px 24px; background:#fff; border-top:1px solid #c9ced3; color:#1a1f24; font-size:15px; }
+    .ud-lift .looks label{ display:flex; align-items:center; gap:8px; min-height:44px; cursor:pointer; } .ud-lift .looks input{ width:20px; height:20px; margin:0; accent-color:#c43c06; }
+    .ud-lift .rules{ display:flex; flex-direction:column; padding:26px 28px 24px; } .ud-lift h3{ margin:0; font-size:21px; line-height:1.4; } .ud-lift .sum{ margin:4px 0 14px; font-size:14px; line-height:1.7; color:var(--sub); }
+    .ud-lift fieldset{ margin:0; padding:0; border:0; } .ud-lift legend{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .ud-lift .lvl{ position:relative; display:grid; grid-template-columns:44px 100px 1fr; align-items:center; min-height:52px; border-bottom:1px solid var(--line); font-size:16px; font-weight:700; cursor:pointer; }
+    .ud-lift .lvl:first-of-type{ border-top:1px solid var(--line); } .ud-lift .lvl input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+    .ud-lift .lvl span{ font-size:14px; font-weight:400; color:var(--sub); font-variant-numeric:tabular-nums; }
+    .ud-lift .lvl i{ display:grid; place-items:center; width:28px; height:28px; margin-left:4px; border-radius:3px; background:#fff; font-style:normal; font-size:14px; } .ud-lift .lvl:hover{ background:#f3f5f6; }
+    .ud-lift .lvl:has(:checked){ background:#fbe7dd; } .ud-lift .lvl:has(:checked) span{ color:var(--ink); }
+    .ud-lift .use{ margin:14px 0 16px; min-height:3.4em; font-size:15px; line-height:1.7; }
+    .ud-lift .take{ min-height:48px; margin-top:auto; border:0; border-radius:3px; background:var(--safe); color:#fff; font-size:16px; font-weight:700; cursor:pointer; box-shadow:var(--lv1); }
+    .ud-lift .take:hover{ background:#a53204; } .ud-lift .take:active{ box-shadow:none; transform:translateY(1px); }
+    .ud-lift .took{ margin:8px 0 0; font-size:14px; line-height:1.6; } .ud-lift .took:empty{ display:none; }
+    .ud-lift .rules textarea{ width:100%; margin-top:8px; padding:8px 12px; border:1px solid #7b858d; border-radius:3px; background:#fff; color:var(--ink); font:13px/1.6 ui-monospace, Consolas, monospace; white-space:pre; resize:none; }
+    .ud-lift [hidden]{ display:none; }
+    .ud-lift :is(button, textarea):focus-visible, .ud-lift .looks input:focus-visible, .ud-lift .lvl:has(:focus-visible){ outline:3px solid var(--focus); outline-offset:2px; }
+    @container (max-width:800px){ .ud-lift .page{ grid-template-columns:minmax(0, 1fr); } }
+    @container (max-width:480px){
+      .ud-lift .view3{ min-height:400px; padding:16px 12px; } .ud-lift .base{ padding:16px 14px; font-size:14px; } .ud-lift .base b{ margin-bottom:112px; } .ud-lift [data-lv="1"] .el{ height:52px; }
+      .ud-lift .page:has([name=tilt]:checked) .board{ transform:translate(-2px, 62px) rotateX(56deg) rotateZ(-34deg) scale(.66); } .ud-lift .el{ font-size:13px; } .ud-lift .el b{ font-size:14px; }
+      .ud-lift .base span{ width:46%; } .ud-lift [data-lv="3"]{ bottom:84px; width:40%; } .ud-lift [data-lv="3"] span{ padding:6px 12px; } .ud-lift [data-lv="2"]{ width:48%; }
+      .ud-lift [data-lv="2"] .el, .ud-lift [data-lv="4"] .el, .ud-lift [data-lv="5"] .el{ padding:10px 12px; } .ud-lift [data-lv="5"]{ width:45%; } .ud-lift .looks{ padding:8px 16px; }
+      .ud-lift .rules{ padding:20px 16px; } .ud-lift .lvl{ grid-template-columns:44px 88px 1fr; }
+    }
+    @media (prefers-reduced-motion:reduce){ .ud-lift{ --t:.01s; } }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), $$ = (q) => [...root.querySelectorAll(q)];
+    const LV = [['ボタン', 'その場で押す物。押すと影が消え、床に着きます。'],
+      ['カード', '押せるかたまり。押すと、1の高さまで下がります。'],
+      ['メニュー', '一時だけ開く物。外を押すと閉じます。'],
+      ['知らせ', '画面の上に、しばらく出る物。下の画面はそのまま使えます。'],
+      ['ダイアログ', '答えるまで、下の画面を使えなくする物。いつもいちばん手前です。']];
+    const val = (i) => getComputedStyle(root).getPropertyValue('--lv' + i).trim(), css = () => ':root{\n' + LV.map((l, i) => `  --lv${i + 1}: ${val(i + 1)};  /* ${l[0]} */`).join('\n') + '\n}';      // 値はCSSに1か所だけ。表も、写す文も、そこから作る
+    let now = 3, timer = 0;
+    $('fieldset').insertAdjacentHTML('beforeend', LV.map((l, i) => `<label class="lvl"><input type="radio" name="ud-lift-l" value="${i + 1}"${i + 1 === now ? ' checked' : ''}><i style="box-shadow:var(--lv${i + 1})">${i + 1}</i>${l[0]}<span>ずれ${val(i + 1).split(' ')[1]}、ぼけ${val(i + 1).split(' ')[2]}</span></label>`).join(''));
+    function paint(){
+      const same = $('[name=same]').checked; $$('.pc').forEach((p) => p.classList.toggle('chosen', +p.dataset.lv === now)); $$('.lvl input')[now - 1].checked = true;
+      $('.use').textContent = same ? '全部を3の影にした、まちがいの例です。メニューとダイアログのどちらが手前か、影では分かりません。' : LV[now - 1][1] + ($('[name=dark]').checked && now > 1 ? '暗い画面では、面も1段ぶん明るくします。' : '');
+    }
+    const choose = (n) => { now = n; paint(); };
+    $$('.lvl input').forEach((r) => r.addEventListener('change', () => choose(+r.value))); $$('button.el').forEach((b) => b.addEventListener('click', () => choose(+b.parentNode.dataset.lv))); $$('.looks input').forEach((c) => c.addEventListener('change', paint));
+    $('.take').addEventListener('click', async () => {
+      clearTimeout(timer); const box = $('textarea');
+      try {
+        if (root.dataset.clip === 'off') throw 0;      // data-clip="off" で、写せない時を試せる
+        await navigator.clipboard.writeText(css()); box.hidden = true; $('.took').textContent = '写しました。CSSのいちばん上にはって使います。'; timer = setTimeout(() => { $('.took').textContent = ''; }, 5000);
+      } catch { $('.took').textContent = 'ブラウザに止められて、写せませんでした。下の文を選んであるので、Ctrl＋C（MacはCommand＋C）で写してください。'; box.value = css(); box.hidden = false; box.focus({ preventScroll:true }); box.select(); }
+    });
+    paint();
+    return () => clearTimeout(timer);
+  },
+  states:[
+    { t:'正面', note:'高い物ほど、影が下へずれて、ぼけます。「出荷する」と「布テープ」は、押すと1段下がります。' },
+    { t:'ななめから見た', note:'同じ画面を横から見た形。線の長さが、床からの高さです。', do:async (u) => { await u.wait(80); u.check('[name=tilt]', true); await u.wait(600); } },
+    { t:'ダイアログを選んだ', note:'選んだ段の部品に、だいだいの枠が付きます。', do:async (u) => { await u.wait(80); u.check('[name=tilt]', true); u.click('.lvl input[value="5"]'); await u.wait(600); } },
+    { t:'まちがいの例', note:'全部を同じ影にすると、重なりの順が分からなくなります。', do:async (u) => { await u.wait(80); u.check('[name=same]', true); await u.wait(200); } },
+    { t:'暗い画面', note:'影だけでは見えにくいので、高い物ほど面を明るくします。', do:async (u) => { await u.wait(80); u.check('[name=dark]', true); u.click('.lvl input[value="4"]'); await u.wait(300); } },
+    { t:'写せない', note:'ブラウザに止められた時は、文を選んだ形で出し、手で写せるようにします。', do:async (u) => { u.root.dataset.clip = 'off'; u.click('.take'); await u.wait(80); delete u.root.dataset.clip; } },
+  ],
+  from:[['motion-3d/light', '白い壁に、低い光が船と波をうかび上がらせる', '色を変えずに、影だけで高さを見せる'], ['motion-3d/light', 'ろうそくが短くなると、積み木の村が大きな街になる', '光は1つ。どの影も、同じ光の向きにそろえる']],
+  recipe:[['影のずれ', '1・3・8・14・24px（真下だけ）'], ['影のぼけ', 'ずれの2倍（2・6・16・28・48px）'], ['影の濃さ', '34・26・28・32・40%。暗い画面は60%'], ['暗い画面の面', '床 #1b2024 から、#262c31、#30373d、#3a4249、#454e56'], ['ななめの向き', '56度たおし、34度回す。0.55秒'], ['押した時', '1段下の影にして、1px下げる']],
+  reduce:'ななめへ変わる途中を省き、向きだけがすぐ変わります。影の値は同じです。',
+  prompt:`倉庫の在庫システムのために、影の高さの決まりを見せるページを作ってください。HTML・CSS・JavaScriptだけで作ります。
+【決まり】影は5段階だけ。1ボタン、2カード、3メニュー、4知らせ、5ダイアログ。光は真上から。下へのずれは1・3・8・14・24px、ぼけはその2倍。値はCSSの変数5つに1か所だけ書き、表も見本もそこから作る。
+【見本】左に、在庫の一覧の上へ5つの部品を置いた画面を出す。「ななめから見る」を入れると、画面が56度たおれて34度回り、部品が決まりの高さまで0.55秒で浮く。床には部品の形の影、床から部品までは高さの線を引く。
+【表】右に5段階を並べ、選ぶと見本の同じ部品にだいだい色の枠を付け、使い方を1文で書く。
+【切りかえ】「暗い画面」では影を濃くし、高い物ほど面を明るくする。「全部同じ影にする」では、重なりの順が分からなくなるまちがいの例を見せる。
+【押した時】ボタンとカードは、押すと1段下の影になり1px下がる。
+【写す】ボタンで5つの変数をまとめて写す。ブラウザに止められたら、文を選んだ形で出して、手で写せるようにする。
+【使いやすさ】段はラジオボタン、切りかえはチェックで作り、キーボードで全部動く。
+【見た目】灰色の面に、強い色は安全色のだいだい（#c43c06）だけ。角は3px。
+【動きを減らす設定】途中を省く。`,
+});
+
 
 const pick = (...k) => k.filter((x) => IT[x]).map((x) => IT[x]);
 TABS.push(US.tab({
