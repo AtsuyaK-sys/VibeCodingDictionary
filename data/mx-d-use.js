@@ -456,7 +456,8 @@ IT.stack = US.item({
     .ud-pile .slip input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
     .ud-pile .slip:has(:focus-visible){ outline:3px solid var(--focus); outline-offset:-5px; box-shadow:inset 0 0 0 7px #fff; }
     .ud-pile .top{ display:flex; align-items:center; gap:12px; height:var(--strip); font-size:15px; line-height:1.4; } .ud-pile .top em{ font-style:normal; } .ud-pile .top span{ margin-left:auto; font-size:14px; font-variant-numeric:tabular-nums; text-align:right; }
-    .ud-pile .dot{ flex:none; width:20px; height:20px; border:2px solid currentColor; border-radius:50%; display:grid; place-items:center; } .ud-pile .dot::after{ content:""; width:10px; height:10px; border-radius:50%; background:currentColor; transform:scale(0); transition:transform .16s; } .ud-pile :checked ~ .top .dot::after{ transform:none; }
+    .ud-pile .dot{ flex:none; width:20px; height:20px; border:2px solid currentColor; border-radius:50%; display:grid; place-items:center; }
+    .ud-pile .dot::after{ content:""; width:10px; height:10px; border-radius:50%; background:currentColor; transform:scale(0); transition:transform .16s; } .ud-pile :checked ~ .top .dot::after{ transform:none; }
     .ud-pile .big{ position:absolute; left:20px; bottom:30px; margin:0; font-size:30px; line-height:1.3; font-weight:600; letter-spacing:.04em; font-variant-numeric:tabular-nums; } .ud-pile .big small{ display:block; font-size:13px; font-weight:400; letter-spacing:0; }
     .ud-pile .slip svg{ position:absolute; right:-6px; bottom:-22px; width:150px; height:150px; fill:none; stroke:currentColor; stroke-width:1.5; opacity:.42; pointer-events:none; }
     .ud-pile .add{ padding-top:16px; border-top:2px solid var(--main); } .ud-pile .add label{ font-size:14px; color:var(--sub); } .ud-pile .add div{ display:flex; gap:8px; margin-top:6px; }
@@ -466,7 +467,8 @@ IT.stack = US.item({
     .ud-pile dl{ display:grid; grid-template-columns:1fr auto; margin:0; font-size:15px; } .ud-pile dt, .ud-pile dd{ margin:0; padding:10px 0; border-top:1px solid var(--line); } .ud-pile dt{ padding-right:16px; } .ud-pile dd{ text-align:right; font-variant-numeric:tabular-nums; }
     .ud-pile .total{ display:flex; justify-content:space-between; align-items:baseline; margin:0; padding:12px 0; border-top:2px solid var(--ink); font-size:15px; } .ud-pile .total b{ font-size:28px; line-height:1.4; font-variant-numeric:tabular-nums; }
     .ud-pile .how{ margin:auto 0 16px; padding-top:16px; min-height:5.8em; font-size:15px; line-height:1.7; } .ud-pile .how b{ display:block; font-size:17px; } .ud-pile .how.err b{ color:var(--bad); }
-    .ud-pile .pay{ min-height:54px; border:1px solid var(--main); border-radius:6px; background:var(--main); color:#fff; font-size:17px; font-weight:700; cursor:pointer; } .ud-pile .pay:hover{ background:#163629; } .ud-pile .pay[aria-disabled=true]{ background:#e3e7e4; border-color:#e3e7e4; color:#56635b; cursor:not-allowed; } .ud-pile .pay.back{ background:#fff; color:var(--main); }
+    .ud-pile .pay{ min-height:54px; border:1px solid var(--main); border-radius:6px; background:var(--main); color:#fff; font-size:17px; font-weight:700; cursor:pointer; } .ud-pile .pay:hover{ background:#163629; }
+    .ud-pile .pay[aria-disabled=true]{ background:#e3e7e4; border-color:#e3e7e4; color:#56635b; cursor:not-allowed; } .ud-pile .pay.back{ background:#fff; color:var(--main); }
     .ud-pile button:focus-visible, .ud-pile .add input:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
     @container (max-width:720px){ .ud-pile .page{ grid-template-columns:minmax(0, 1fr); } .ud-pile .left{ padding:20px 24px; } .ud-pile .order{ padding:20px 24px 24px; } .ud-pile .how{ margin-top:0; } }
     @container (max-width:400px){ .ud-pile .left, .ud-pile .order{ padding-inline:16px; } .ud-pile .slip{ padding:0 14px; } .ud-pile .big{ left:14px; font-size:26px; }
@@ -588,7 +590,8 @@ IT.card = US.item({
     .ud-flip .front, .ud-flip .rear{ background:var(--main); color:#fff; backface-visibility:hidden; -webkit-backface-visibility:hidden; overflow:hidden; } .ud-flip .front{ transform:translateZ(2.5px); } .ud-flip .rear{ transform:rotateY(180deg) translateZ(2.5px); }
     .ud-flip .plastic p{ position:absolute; margin:0; padding:2px 6px; border-radius:3px; line-height:1.3; white-space:nowrap; font-variant-numeric:tabular-nums; outline:2px solid transparent; transition:outline-color .15s; }
     .ud-flip .chip{ position:absolute; left:8%; top:17%; width:13%; aspect-ratio:1.3; border-radius:5px; background:linear-gradient(90deg, transparent 32%, #8a94a0 32% 35%, transparent 35% 65%, #8a94a0 65% 68%, transparent 68%), linear-gradient(transparent 47%, #8a94a0 47% 52%, transparent 52%), #cfd6dc; }
-    .ud-flip .num{ left:6.5%; top:43%; font-size:clamp(17px, 6.1cqi, 28px); font-weight:600; letter-spacing:.02em; } .ud-flip .who, .ud-flip .till{ bottom:9%; font-size:15px; letter-spacing:.04em; } .ud-flip .who{ left:6.5%; max-width:62%; overflow:hidden; text-overflow:clip; } .ud-flip .till{ right:6.5%; }
+    .ud-flip .num{ left:6.5%; top:43%; font-size:clamp(17px, 6.1cqi, 28px); font-weight:600; letter-spacing:.02em; } .ud-flip .who, .ud-flip .till{ bottom:9%; font-size:15px; letter-spacing:.04em; }
+    .ud-flip .who{ left:6.5%; max-width:62%; overflow:hidden; text-overflow:clip; } .ud-flip .till{ right:6.5%; }
     .ud-flip .plastic span.no{ opacity:.55; }
     .ud-flip .rope{ position:absolute; left:0; right:0; top:71%; height:5px; background:repeating-linear-gradient(90deg, #fff 0 18px, var(--rope) 18px 36px); }
     .ud-flip .band{ position:absolute; left:0; right:0; top:12%; height:19%; background:#0b1a28; } .ud-flip .rear .sign{ left:7%; right:7%; top:44%; height:17%; background:#fff; color:var(--ink); display:flex; align-items:center; justify-content:flex-end; font-size:20px; }
@@ -599,10 +602,12 @@ IT.card = US.item({
     .ud-flip form, .ud-flip .ok2{ padding:32px 36px 28px; } .ud-flip .ok2{ align-self:center; }
     .ud-flip h3{ margin:0; font-size:24px; line-height:1.4; font-weight:800; outline:none; } .ud-flip .plan{ margin:4px 0 18px; font-size:15px; color:var(--sub); }
     .ud-flip .f label{ font-size:14px; font-weight:700; } .ud-flip .two{ display:grid; grid-template-columns:1fr 1fr; gap:0 16px; }
-    .ud-flip input{ display:block; width:100%; height:46px; margin-top:4px; padding:0 12px; border:0; border-bottom:2px solid var(--ink); border-radius:0; background:var(--field); font:inherit; font-size:18px; font-variant-numeric:tabular-nums; } .ud-flip input[aria-invalid=true]{ border-bottom:4px solid var(--bad); background:#fdeeee; }
+    .ud-flip input{ display:block; width:100%; height:46px; margin-top:4px; padding:0 12px; border:0; border-bottom:2px solid var(--ink); border-radius:0; background:var(--field); font:inherit; font-size:18px; font-variant-numeric:tabular-nums; }
+    .ud-flip input[aria-invalid=true]{ border-bottom:4px solid var(--bad); background:#fdeeee; }
     .ud-flip .er{ margin:3px 0 8px; min-height:20px; font-size:13px; line-height:1.5; font-weight:700; color:var(--bad); }
     .ud-flip .all{ margin:0; font-size:14px; line-height:1.6; color:var(--bad); font-weight:700; } .ud-flip .all:not(:empty){ margin-bottom:12px; }
-    .ud-flip .go2, .ud-flip .again{ min-height:52px; padding:0 24px; border:0; border-radius:4px; background:var(--main); color:#fff; font-size:17px; font-weight:800; cursor:pointer; } .ud-flip .go2{ width:100%; } .ud-flip .go2:hover, .ud-flip .again:hover{ background:#00427c; } .ud-flip .go2[aria-disabled=true]{ background:#5d7387; cursor:default; }
+    .ud-flip .go2, .ud-flip .again{ min-height:52px; padding:0 24px; border:0; border-radius:4px; background:var(--main); color:#fff; font-size:17px; font-weight:800; cursor:pointer; } .ud-flip .go2{ width:100%; }
+    .ud-flip .go2:hover, .ud-flip .again:hover{ background:#00427c; } .ud-flip .go2[aria-disabled=true]{ background:#5d7387; cursor:default; }
     .ud-flip .care{ margin:10px 0 0; font-size:13px; line-height:1.6; color:var(--sub); } .ud-flip .ok2 p{ margin:8px 0 20px; }
     .ud-flip button:focus-visible, .ud-flip input:focus-visible{ outline:3px solid var(--focus); outline-offset:3px; } .ud-flip input:focus-visible{ outline-offset:0; }
     .ud-flip h3:focus-visible{ outline:none !important; } .ud-flip [hidden]{ display:none; }
@@ -705,9 +710,14 @@ IT.nest = US.item({
     .ud-room .page{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 440px); }
     .ud-room .farm{ padding:26px 32px; display:flex; flex-direction:column; } .ud-room h3{ margin:0 0 12px; font-size:18px; line-height:1.5; } .ud-room h3 span{ margin-left:16px; font-size:14px; font-weight:400; color:var(--sub); }
     .ud-room ul{ list-style:none; margin:0; padding:0; } .ud-room .farm li{ padding:14px 0 16px; border-top:1px solid #b9c8bf; }
-    .ud-room .row1{ display:flex; align-items:baseline; gap:12px; } .ud-room .row1 b{ font-size:16px; } .ud-room .row1 em{ flex:none; font-style:normal; font-size:14px; font-weight:700; color:var(--hot); } .ud-room .cold em{ color:var(--cold); } .ud-room .row1 strong{ margin-left:auto; font-size:30px; line-height:1.2; font-weight:600; font-variant-numeric:tabular-nums; } .ud-room .hot strong{ color:var(--hot); } .ud-room .cold strong{ color:var(--cold); }
+    .ud-room .row1{ display:flex; align-items:baseline; gap:12px; } .ud-room .row1 b{ font-size:16px; } .ud-room .row1 em{ flex:none; font-style:normal; font-size:14px; font-weight:700; color:var(--hot); }
+    .ud-room .cold em{ color:var(--cold); } .ud-room .row1 strong{ margin-left:auto; font-size:30px; line-height:1.2; font-weight:600; font-variant-numeric:tabular-nums; } .ud-room .hot strong{ color:var(--hot); }
+    .ud-room .cold strong{ color:var(--cold); }
     /* 0〜45℃のものさし。線は、知らせる温度 */
-    .ud-room .rule{ position:relative; height:8px; margin:10px 0 20px; background:#c9d7ce; } .ud-room .rule i{ position:absolute; top:-4px; width:2px; height:16px; background:var(--ink); transition:left .2s; } .ud-room .rule small{ position:absolute; top:12px; font-size:12px; line-height:1.4; color:var(--sub); font-variant-numeric:tabular-nums; } .ud-room .rule small:first-of-type{ transform:translateX(-100%); } .ud-room .rule u{ position:absolute; top:-3px; width:14px; height:14px; margin-left:-7px; border-radius:50%; background:var(--w2); } .ud-room .hot u{ background:var(--hot); } .ud-room .cold u{ background:var(--cold); }
+    .ud-room .rule{ position:relative; height:8px; margin:10px 0 20px; background:#c9d7ce; } .ud-room .rule i{ position:absolute; top:-4px; width:2px; height:16px; background:var(--ink); transition:left .2s; }
+    .ud-room .rule small{ position:absolute; top:12px; font-size:12px; line-height:1.4; color:var(--sub); font-variant-numeric:tabular-nums; } .ud-room .rule small:first-of-type{ transform:translateX(-100%); }
+    .ud-room .rule u{ position:absolute; top:-3px; width:14px; height:14px; margin-left:-7px; border-radius:50%; background:var(--w2); } .ud-room .hot u{ background:var(--hot); }
+    .ud-room .cold u{ background:var(--cold); }
     .ud-room .tell{ margin:auto 0 0; padding-top:12px; font-size:14px; line-height:1.7; color:var(--sub); }
     /* 設定。--lv は何段目か */
     .ud-room .hall{ position:relative; height:500px; background:var(--w1); perspective:800px; overflow:hidden; }
@@ -718,13 +728,25 @@ IT.nest = US.item({
     .ud-room .up{ position:absolute; inset:0; border:0; background:none; cursor:pointer; } .ud-room .up:hover{ background:rgb(255 255 255 / .12); } .ud-room .up[hidden]{ display:none; }
     .ud-room .body{ flex:1; padding:12px 20px 20px; overflow:auto; transition:transform var(--t) var(--ease), opacity .2s; }
     .ud-room .passed{ background:var(--w1); } .ud-room .passed[data-lv="1"]{ background:var(--w2); } .ud-room .passed .body{ transform:scale(1.12); opacity:0; visibility:hidden; transition:transform var(--t) var(--ease), opacity .2s, visibility 0s .2s; }      /* 通りすぎた部屋は、中身が大きくなりながら消える */
-    .ud-room .go{ display:grid; grid-template-columns:1fr auto 18px; align-items:center; gap:0 12px; width:100%; min-height:58px; padding:6px 0; border:0; border-bottom:1px solid var(--line); background:none; color:inherit; text-align:left; cursor:pointer; } .ud-room .go:hover b{ text-decoration:underline; text-underline-offset:4px; } .ud-room .go b{ font-size:16px; line-height:1.5; } .ud-room .go span{ font-size:14px; color:var(--sub); font-variant-numeric:tabular-nums; } .ud-room .go small{ display:block; font-size:13px; font-weight:400; color:var(--sub); }
+    .ud-room .go{ display:grid; grid-template-columns:1fr auto 18px; align-items:center; gap:0 12px; width:100%; min-height:58px; padding:6px 0; border:0; border-bottom:1px solid var(--line); background:none; color:inherit; text-align:left; cursor:pointer; }
+    .ud-room .go:hover b{ text-decoration:underline; text-underline-offset:4px; } .ud-room .go b{ font-size:16px; line-height:1.5; }
+    .ud-room .go span{ font-size:14px; color:var(--sub); font-variant-numeric:tabular-nums; } .ud-room .go small{ display:block; font-size:13px; font-weight:400; color:var(--sub); }
     .ud-room svg{ width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; }
-    .ud-room .find{ display:block; padding-bottom:8px; font-size:14px; color:var(--sub); } .ud-room .find input, .ud-room .nm input{ display:block; width:100%; height:44px; margin-top:4px; padding:0 12px; border:1px solid #74867c; border-radius:3px; background:#fff; color:var(--ink); font:inherit; font-size:16px; } .ud-room input[aria-invalid=true]{ border:2px solid var(--hot); }
-    .ud-room .body .big{ margin:16px 0 4px; font-size:56px; line-height:1.2; font-weight:600; font-variant-numeric:tabular-nums; } .ud-room .step{ display:flex; align-items:center; gap:12px; margin:8px 0 12px; } .ud-room .step input{ flex:1; min-width:0; height:44px; margin:0; accent-color:var(--w2); } .ud-room .step button{ width:48px; height:48px; border:1px solid var(--w2); border-radius:3px; background:#fff; color:var(--w2); font-size:22px; line-height:1; cursor:pointer; } .ud-room .step button:hover{ background:#e9f0eb; }
-    .ud-room .body p{ margin:0 0 8px; font-size:15px; line-height:1.7; } .ud-room .er{ color:var(--hot); font-weight:700; } .ud-room .rad{ display:flex; align-items:center; gap:12px; min-height:54px; border-bottom:1px solid var(--line); cursor:pointer; } .ud-room .rad input{ width:20px; height:20px; margin:0; accent-color:var(--w2); } .ud-room .nm{ display:block; margin:12px 0; font-size:14px; color:var(--sub); }
+    .ud-room .find{ display:block; padding-bottom:8px; font-size:14px; color:var(--sub); }
+    .ud-room .find input, .ud-room .nm input{ display:block; width:100%; height:44px; margin-top:4px; padding:0 12px; border:1px solid #74867c; border-radius:3px; background:#fff; color:var(--ink); font:inherit; font-size:16px; }
+    .ud-room input[aria-invalid=true]{ border:2px solid var(--hot); }
+    .ud-room .body .big{ margin:16px 0 4px; font-size:56px; line-height:1.2; font-weight:600; font-variant-numeric:tabular-nums; } .ud-room .step{ display:flex; align-items:center; gap:12px; margin:8px 0 12px; }
+    .ud-room .step input{ flex:1; min-width:0; height:44px; margin:0; accent-color:var(--w2); }
+    .ud-room .step button{ width:48px; height:48px; border:1px solid var(--w2); border-radius:3px; background:#fff; color:var(--w2); font-size:22px; line-height:1; cursor:pointer; }
+    .ud-room .step button:hover{ background:#e9f0eb; }
+    .ud-room .body p{ margin:0 0 8px; font-size:15px; line-height:1.7; } .ud-room .er{ color:var(--hot); font-weight:700; }
+    .ud-room .rad{ display:flex; align-items:center; gap:12px; min-height:54px; border-bottom:1px solid var(--line); cursor:pointer; }
+    .ud-room .rad input{ width:20px; height:20px; margin:0; accent-color:var(--w2); } .ud-room .nm{ display:block; margin:12px 0; font-size:14px; color:var(--sub); }
     .ud-room button:focus-visible, .ud-room input:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; } .ud-room .up:focus-visible{ outline-offset:-4px; } .ud-room h4:focus-visible{ outline:none !important; }
-    @container (max-width:760px){ .ud-room .page{ grid-template-columns:minmax(0, 1fr); } .ud-room .farm{ padding:20px 16px 16px; } .ud-room .hall{ height:480px; } .ud-room .page{ --side:7px; } .ud-room .body{ padding:10px 16px 16px; } .ud-room .room header{ padding:0 16px; } .ud-room h3 span{ margin-left:12px; font-size:13px; } }
+    @container (max-width:760px){
+      .ud-room .page{ grid-template-columns:minmax(0, 1fr); } .ud-room .farm{ padding:20px 16px 16px; } .ud-room .hall{ height:480px; } .ud-room .page{ --side:7px; } .ud-room .body{ padding:10px 16px 16px; }
+      .ud-room .room header{ padding:0 16px; } .ud-room h3 span{ margin-left:12px; font-size:13px; }
+    }
     @container (max-width:480px){ .ud-room .row1{ gap:8px; } .ud-room .row1 strong{ font-size:26px; } }
     @media (prefers-reduced-motion:reduce){ .ud-room{ --t:.01s; --far:0px; } }`,
   js:(root) => {
@@ -751,7 +773,9 @@ IT.nest = US.item({
       r.addEventListener('input', () => put(+r.value)); const box = [big, h('div', { class:'step' }, h('button', { type:'button', 'aria-label':'1度下げる', onclick:() => put(+r.value - 1) }, '−'), r, h('button', { type:'button', 'aria-label':'1度上げる', onclick:() => put(+r.value + 1) }, '＋')), er, h('p', {}, text)]; put(S[key]); return box;
     }
     const radios = (key, of) => of.map((v) => { const i = h('input', { type:'radio', name:'ud-room-' + key, onchange:() => { S[key] = v; paint(); } }); i.checked = S[key] === v; return h('label', { class:'rad' }, i, v); });
-    function rename(x){ const er = h('p', { class:'er', role:'alert' }), i = h('input', { maxlength:12, autocomplete:'off' }); i.value = x.name; i.addEventListener('input', () => { const v = i.value.trim(); i.setAttribute('aria-invalid', String(!v)); er.textContent = v ? '' : '名前を1字以上入れてください。それまでは前の名前を使います。'; if (v){ x.name = v; paint(); } }); return [h('label', { class:'nm' }, '名前（12字まで）', i), er]; }
+    function rename(x){ const er = h('p', { class:'er', role:'alert' }), i = h('input', { maxlength:12, autocomplete:'off' }); i.value = x.name;
+      i.addEventListener('input', () => { const v = i.value.trim(); i.setAttribute('aria-invalid', String(!v)); er.textContent = v ? '' : '名前を1字以上入れてください。それまでは前の名前を使います。'; if (v){ x.name = v; paint(); } });
+      return [h('label', { class:'nm' }, '名前（12字まで）', i), er]; }
 
     /* ---- 部屋。path は通ってきた項目の並び ---- */
     let path = [TREE], timer = [];
@@ -782,7 +806,10 @@ IT.nest = US.item({
     /* ---- 左の、温室の今 ---- */
     function paint(){
       const list = S.sort === '番号の順' ? HOUSE : [...HOUSE].sort((a, b) => b.now - a.now), at = (c) => `left:${c / 45 * 100}%`;
-      farm.innerHTML = list.map((x) => { const k = x.now > S.high ? 'hot' : x.now < S.low ? 'cold' : ''; return `<li class="${k}"><div class="row1"><b></b><em>${k === 'hot' ? '高すぎ' : k ? '低すぎ' : ''}</em><strong>${deg(x.now, 1)}</strong></div><div class="rule" aria-hidden="true"><i style="${at(S.low)}"></i><i style="${at(S.high)}"></i><small style="${at(S.low)}">${deg(S.low)}</small><small style="${at(S.high)}">${deg(S.high)}</small><u style="${at(x.now)}"></u></div></li>`; }).join('');
+      farm.innerHTML = list.map((x) => { const k = x.now > S.high ? 'hot' : x.now < S.low ? 'cold' : '';
+        return `<li class="${k}"><div class="row1"><b></b><em>${k === 'hot' ? '高すぎ' : k ? '低すぎ' : ''}</em><strong>${deg(x.now, 1)}</strong></div>
+          <div class="rule" aria-hidden="true"><i style="${at(S.low)}"></i><i style="${at(S.high)}"></i><small style="${at(S.low)}">${deg(S.low)}</small><small style="${at(S.high)}">${deg(S.high)}</small>
+          <u style="${at(x.now)}"></u></div></li>`; }).join('');
       farm.querySelectorAll('b').forEach((b, i) => { b.textContent = list[i].name; });
       root.querySelector('.tell').textContent = S.when === '知らせない' ? '知らせは止めています。温度が外れても、だれにも届きません。' : `${deg(S.low)}を下回るか、${deg(S.high)}を超えると、${S.when === 'いつでも' ? 'いつでも' : S.when + '、'}森田さんの電話に知らせます。`;
     }
@@ -844,7 +871,8 @@ IT.photo = US.item({
     .ud-pot .shelf.near{ transform:scale(var(--near)); opacity:0; }
     .ud-pot h3{ margin:0 0 16px; font-size:26px; line-height:1.4; font-weight:400; letter-spacing:.06em; } .ud-pot .lead1 p{ margin:0; font-size:14px; line-height:1.9; color:var(--sub); }
     .ud-pot ul{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:16px 12px; }
-    .ud-pot li button{ display:block; width:100%; padding:0; border:0; background:none; color:inherit; text-align:left; cursor:pointer; } .ud-pot li .im{ display:block; aspect-ratio:1; overflow:hidden; } .ud-pot li svg{ transition:transform .3s var(--ease); } .ud-pot li button:hover svg{ transform:scale(1.05); }
+    .ud-pot li button{ display:block; width:100%; padding:0; border:0; background:none; color:inherit; text-align:left; cursor:pointer; } .ud-pot li .im{ display:block; aspect-ratio:1; overflow:hidden; }
+    .ud-pot li svg{ transition:transform .3s var(--ease); } .ud-pot li button:hover svg{ transform:scale(1.05); }
     .ud-pot li b{ display:block; margin-top:8px; font-size:14px; line-height:1.5; font-weight:600; } .ud-pot li span:last-child{ font-size:13px; line-height:1.5; color:var(--sub); }
     .ud-pot svg{ display:block; width:100%; height:100%; }
     .ud-pot .look{ position:absolute; inset:0; display:grid; grid-template-columns:auto minmax(0, 1fr); gap:0 40px; padding:24px 40px 24px 24px; color:var(--on); --focus:#8fc1ff; }
@@ -852,15 +880,19 @@ IT.photo = US.item({
     .ud-pot .photo > div{ position:absolute; inset:0; } .ud-pot .fine{ opacity:0; transition:opacity .25s; } .ud-pot .fine.in{ opacity:1; }
     .ud-pot .lost{ position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:14px; margin:0; background:#33393b; font-size:15px; } .ud-pot .lost button{ background:none; }
     .ud-pot .about{ display:flex; flex-direction:column; padding:8px 0; transition:opacity .24s .14s, transform .3s .1s var(--ease); } .ud-pot .look.off .about{ opacity:0; transform:translateY(12px); transition-delay:0s; }
-    .ud-pot .nth, .ud-pot .size{ margin:0; font-size:14px; color:var(--on-sub); font-variant-numeric:tabular-nums; } .ud-pot h4{ margin:6px 0 4px; font-size:30px; line-height:1.4; font-weight:400; letter-spacing:.05em; outline:none; } .ud-pot .text1{ margin:20px 0; font-size:15px; line-height:1.95; }
+    .ud-pot .nth, .ud-pot .size{ margin:0; font-size:14px; color:var(--on-sub); font-variant-numeric:tabular-nums; }
+    .ud-pot h4{ margin:6px 0 4px; font-size:30px; line-height:1.4; font-weight:400; letter-spacing:.05em; outline:none; } .ud-pot .text1{ margin:20px 0; font-size:15px; line-height:1.95; }
     .ud-pot .keep p{ margin:8px 0 0; min-height:1.7em; font-size:14px; color:var(--on-sub); }
-    .ud-pot .look button{ min-height:46px; padding:0 18px; border:1px solid var(--on); border-radius:0; background:none; color:var(--on); font-size:15px; cursor:pointer; } .ud-pot .look button:hover{ background:rgb(255 255 255 / .12); } .ud-pot .look .hold2{ background:var(--on); color:var(--dark); } .ud-pot .look .hold2:hover{ background:#fff; } .ud-pot .look .hold2.yes{ background:none; color:var(--on); }
+    .ud-pot .look button{ min-height:46px; padding:0 18px; border:1px solid var(--on); border-radius:0; background:none; color:var(--on); font-size:15px; cursor:pointer; }
+    .ud-pot .look button:hover{ background:rgb(255 255 255 / .12); } .ud-pot .look .hold2{ background:var(--on); color:var(--dark); } .ud-pot .look .hold2:hover{ background:#fff; }
+    .ud-pot .look .hold2.yes{ background:none; color:var(--on); }
     .ud-pot .nav{ display:flex; gap:8px; margin-top:auto; } .ud-pot .nav .shut{ margin-left:auto; border-color:transparent; padding:0 4px; text-decoration:underline; text-underline-offset:5px; }
     .ud-pot :is(h4, .look):focus{ outline:none !important; } .ud-pot .look.off{ pointer-events:none; } .ud-pot button:focus-visible{ outline:3px solid var(--focus); outline-offset:3px; } .ud-pot [hidden]{ display:none; }
     @container (max-width:940px){ .ud-pot .shelf{ grid-template-columns:minmax(0, 1fr); gap:20px; padding:24px; } .ud-pot .photo{ width:min(46cqi, 462px); } .ud-pot .look{ gap:0 24px; padding:24px; } .ud-pot .nav{ flex-wrap:wrap; } .ud-pot .nav .shut{ margin-left:0; } }
     @container (max-width:600px){
       .ud-pot .shelf{ height:640px; padding:24px 16px; overflow:auto; align-content:start; } .ud-pot ul{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
-      .ud-pot .look{ grid-template-columns:minmax(0, 1fr); grid-template-rows:auto 1fr; padding:0; } .ud-pot .photo{ width:auto; height:270px; aspect-ratio:auto; } .ud-pot .about{ padding:14px 16px 16px; } .ud-pot h4{ margin:2px 0; font-size:22px; } .ud-pot .text1{ margin:10px 0; font-size:14px; line-height:1.75; } .ud-pot .nav button{ flex:1; padding:0 4px; white-space:nowrap; font-size:14px; }
+      .ud-pot .look{ grid-template-columns:minmax(0, 1fr); grid-template-rows:auto 1fr; padding:0; } .ud-pot .photo{ width:auto; height:270px; aspect-ratio:auto; } .ud-pot .about{ padding:14px 16px 16px; }
+      .ud-pot h4{ margin:2px 0; font-size:22px; } .ud-pot .text1{ margin:10px 0; font-size:14px; line-height:1.75; } .ud-pot .nav button{ flex:1; padding:0 4px; white-space:nowrap; font-size:14px; }
     }
     @media (prefers-reduced-motion:reduce){ .ud-pot{ --t:.01s; --near:1; } .ud-pot .look.off .about{ transform:none; } }`,
   js:(root) => {
@@ -944,6 +976,154 @@ IT.photo = US.item({
 【使いやすさ】開いている間は一覧を押せなくし、Escキーで閉じる。閉じたら、その作品のボタンに焦点を戻す。
 【見た目】一覧は明るい灰色（#e3e5e4）に4列、見る画面は墨色（#1b1e1f）。スマホは2列で、写真を上、説明を下にする。
 【動きを減らす設定】大きくなる途中を省き、すぐ切りかえる。`,
+});
+
+IT.drop = US.item({
+  cls:'ud-drop', name:'近づくと紙が持ち上がるファイルの受け取り枠', en:'File drop zone with lift', tags:['ファイル', 'ドラッグ', '送信'],
+  desc:'印刷会社に、両面チラシのPDFを渡す画面です。<b>ファイルを近づけると、その下の紙だけが机から持ち上がり、影が離れます。</b>「放すとここに入る」場所が、放す前に分かります。写真など受け取れない物を近づけた時は、紙は持ち上がらず、理由がすぐ出ます。紙を押せばファイルを選べるので、スマホでもキーボードでも同じに使えます。',
+  html:`
+    <div class="page">
+      <div class="table">
+        <div class="desk">
+          <div class="slot" data-k="front"><i class="cast"></i>
+            <button type="button" class="sheet"><span class="mark"></span><span class="side">おもて</span>
+              <svg class="art" viewBox="0 0 100 141" aria-hidden="true"><path class="c" d="M0 0h100v62H0z"/><circle cx="72" cy="34" r="17" fill="#fff"/><path d="M10 76h62M10 86h44" stroke="#15191c" stroke-width="5"/><path d="M10 101h80M10 108h80M10 115h56" stroke="#8b969d" stroke-width="2"/><path class="c" d="M10 124h34v9H10z"/></svg></button></div>
+          <div class="slot" data-k="back"><i class="cast"></i>
+            <button type="button" class="sheet"><span class="mark"></span><span class="side">うら</span>
+              <svg class="art" viewBox="0 0 100 141" aria-hidden="true"><path d="M10 13h50" stroke="#15191c" stroke-width="5"/><path d="M10 26h80M10 38h80M10 50h80M10 62h80" stroke="#8b969d" stroke-width="1.5"/><path d="M10 32h30M10 44h36M10 56h26" stroke="#5b666d" stroke-width="3"/>
+                <path d="M10 74h80v44H10z" fill="#dfe6ea"/><path d="M10 98h80M58 74v44" stroke="#fff" stroke-width="5"/><circle class="c" cx="38" cy="88" r="5"/><path class="c" d="M10 126h80v7H10z"/></svg></button></div>
+        </div>
+        <p class="hintline" role="status"></p>
+        <input type="file" accept="application/pdf,.pdf" tabindex="-1" aria-label="PDFを選ぶ" hidden>
+      </div>
+      <div class="job">
+        <h3>両面チラシの入稿</h3>
+        <p class="spec">A4　2,000枚　2月3日（水）発送<b>18,400円</b></p>
+        <ul></ul>
+        <p class="why" role="status"></p>
+        <button type="button" class="submit"></button>
+      </div>
+    </div>`,
+  css:`
+    .ud-drop{
+      --main:#00739a;        /* 会社の色（藍のインキ） */
+      --ink:#15191c; --sub:#535e65; --line:#c3cbd0; --table:#cfd6da; --bad:#b4123f; --focus:#0f62fe;
+      --up:64px;             /* 近づいた時に持ち上がる高さ */
+      --t:.26s; --ease:cubic-bezier(.2, .9, .25, 1);
+      color:var(--ink); background:#fff;
+    }
+    .ud-drop .page{ display:grid; grid-template-columns:minmax(0, 1.25fr) minmax(300px, 1fr); min-height:470px; }
+    .ud-drop .table{ display:grid; grid-template-rows:1fr auto; background:var(--table); perspective:900px; overflow:hidden; }
+    /* 机の面を52度たおし、その上で紙を持ち上げる。影は机に残るので、離れた高さが分かる */
+    .ud-drop .desk{ display:flex; justify-content:center; align-items:center; gap:44px; transform-style:preserve-3d; transform:translateY(16px) rotateX(48deg); }
+    .ud-drop .slot{ position:relative; width:min(190px, 34cqi); aspect-ratio:1 / 1.414; transform-style:preserve-3d; } .ud-drop .slot:first-child{ rotate:-3deg; } .ud-drop .slot:last-child{ rotate:2.5deg; }
+    .ud-drop .cast{ position:absolute; inset:1px; background:#1d3038; opacity:.42; filter:blur(3px); transform:translate(2px, 3px); transition:transform var(--t) var(--ease), opacity var(--t), filter var(--t); }
+    .ud-drop .sheet{ position:absolute; inset:0; padding:0; border:0; border-radius:1px; background:#fff; color:var(--ink); cursor:pointer; transform-origin:50% 100%; transform:translateZ(1px); transition:transform var(--t) var(--ease); }
+    .ud-drop .sheet:hover{ transform:translateZ(10px); } .ud-drop .slot:hover .cast{ transform:translate(6px, 8px); filter:blur(6px); }
+    .ud-drop .up .sheet{ transform:translateZ(var(--up)) rotateX(-14deg); } .ud-drop .up .cast{ transform:translate(26px, 30px) scale(1.03); opacity:.24; filter:blur(15px); }
+    .ud-drop .refuse .sheet{ transform:translateZ(1px); background:#eef0f1; } .ud-drop .refuse .side{ text-decoration:line-through; text-decoration-thickness:2px; }
+    /* 断ち切りの印（トンボ） */
+    .ud-drop .mark{ position:absolute; inset:9px;
+      background:linear-gradient(var(--ink), var(--ink)) 0 12px / 12px 1px, linear-gradient(var(--ink), var(--ink)) 12px 0 / 1px 12px,
+        linear-gradient(var(--ink), var(--ink)) 100% 12px / 12px 1px, linear-gradient(var(--ink), var(--ink)) calc(100% - 12px) 0 / 1px 12px,
+        linear-gradient(var(--ink), var(--ink)) 0 calc(100% - 12px) / 12px 1px, linear-gradient(var(--ink), var(--ink)) 12px 100% / 1px 12px,
+        linear-gradient(var(--ink), var(--ink)) 100% calc(100% - 12px) / 12px 1px, linear-gradient(var(--ink), var(--ink)) calc(100% - 12px) 100% / 1px 12px; background-repeat:no-repeat; }
+    .ud-drop .side{ position:absolute; inset:0; display:grid; place-items:center; font-size:26px; font-weight:700; letter-spacing:.08em; }
+    .ud-drop .art{ position:absolute; inset:0; width:100%; height:100%; display:none; background:#fff; } .ud-drop .art .c{ fill:var(--main); } .ud-drop .has .art{ display:block; }
+    .ud-drop .has .side{ inset:auto auto 8px 8px; padding:0 6px; background:var(--ink); color:#fff; font-size:14px; letter-spacing:0; }
+    .ud-drop .hintline{ margin:0; padding:0 28px 24px; min-height:5.4em; font-size:15px; line-height:1.7; text-align:center; } .ud-drop .hintline b{ display:block; font-size:18px; } .ud-drop .hintline.bad b{ color:var(--bad); }
+    .ud-drop .job{ display:flex; flex-direction:column; padding:28px 32px; } .ud-drop h3{ margin:0; font-size:22px; line-height:1.4; }
+    .ud-drop .spec{ display:flex; flex-wrap:wrap; justify-content:space-between; margin:4px 0 20px; font-size:14px; color:var(--sub); }
+    .ud-drop .spec b{ color:var(--ink); font-size:16px; font-variant-numeric:tabular-nums; }
+    .ud-drop ul{ list-style:none; margin:0; padding:0; border-top:2px solid var(--ink); }
+    .ud-drop li{ position:relative; display:grid; grid-template-columns:64px minmax(0, 1fr) auto; align-items:center; gap:0 8px; min-height:76px; border-bottom:1px solid var(--line); font-size:14px; line-height:1.55; }
+    .ud-drop li > b{ font-size:15px; } .ud-drop li strong{ display:block; font-size:15px; font-weight:600; overflow-wrap:anywhere; } .ud-drop li span{ color:var(--sub); font-variant-numeric:tabular-nums; }
+    .ud-drop li i{ position:absolute; left:0; right:0; bottom:-2px; height:3px; background:var(--main); transform-origin:left; transform:scaleX(0); }
+    .ud-drop li button{ min-width:44px; min-height:44px; padding:0 8px; margin-right:-8px; border:0; background:none; color:var(--main); font-size:14px; font-weight:700; text-decoration:underline; text-underline-offset:4px; cursor:pointer; }
+    .ud-drop .why{ margin:auto 0 12px; padding-top:20px; font-size:14px; line-height:1.7; }
+    .ud-drop .submit{ min-height:52px; border:1px solid var(--main); border-radius:2px; background:var(--main); color:#fff; font-size:16px; font-weight:700; cursor:pointer; }
+    .ud-drop .submit:hover{ background:#005a79; } .ud-drop .submit[aria-disabled=true]{ background:#e4e8ea; border-color:#e4e8ea; color:#57626a; cursor:default; }
+    .ud-drop .submit.undo2{ background:#fff; color:var(--main); }
+    .ud-drop button:focus-visible{ outline:3px solid var(--focus); outline-offset:3px; }
+    @container (max-width:760px){
+      .ud-drop .page{ grid-template-columns:minmax(0, 1fr); } .ud-drop .table{ grid-template-rows:auto auto; } .ud-drop .desk{ --up:44px; gap:24px; margin:20px 0 4px; } .ud-drop .hintline{ padding:0 16px 16px; }
+      .ud-drop .job{ padding:24px 16px; } .ud-drop .side{ font-size:22px; } .ud-drop li{ grid-template-columns:48px minmax(0, 1fr) auto; }
+    }
+    @media (prefers-reduced-motion:reduce){ .ud-drop{ --t:.01s; } }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), table = $('.table'), hint = $('.hintline'), pick = $('input'), submit = $('.submit'), LIMIT = 20e6, SIDE = { front:'おもて', back:'うら' }, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const files = { front:null, back:null }, slot = (k) => $(`.slot[data-k=${k}]`), mb = (n) => (n / 1e6).toFixed(1) + 'MB'; let asked = 'front', sent = false;
+    const say = (b, s = '', bad) => { hint.className = 'hintline' + (bad ? ' bad' : ''); hint.replaceChildren(Object.assign(document.createElement('b'), { textContent:b }), s); };
+    const rest = () => say('PDFを紙の上へ落とす', '紙を押して選べます。1つ20MBまで。');
+
+    /* ---- 右の一覧 ---- */
+    function paint(){
+      $('ul').replaceChildren(...Object.keys(SIDE).map((k) => {
+        const f = files[k], li = document.createElement('li'); li.dataset.k = k; li.innerHTML = '<b></b><div><strong></strong><span></span></div><button type="button"></button><i></i>';
+        li.querySelector('b').textContent = SIDE[k]; li.querySelector('strong').textContent = f ? f.name : 'まだありません'; li.querySelector('span').textContent = !f ? 'PDF、A4、塗り足し3mm' : f.up ? `送っています　${mb(f.size)}` : `届きました　${mb(f.size)}`;
+        const b = li.querySelector('button'); b.textContent = !f ? '選ぶ' : f.up ? 'やめる' : 'はずす'; b.setAttribute('aria-label', `${SIDE[k]}のPDFを${b.textContent}`); b.hidden = sent; b.addEventListener('click', () => f ? take(k) : ask(k)); return li;
+      }));
+      for (const k in SIDE){ slot(k).classList.toggle('has', !!files[k]); slot(k).querySelector('.sheet').setAttribute('aria-label', files[k] ? `${SIDE[k]}：${files[k].name}。押すと別のPDFに替えられます` : `${SIDE[k]}のPDFを選ぶ`); }
+      const lack = Object.keys(SIDE).filter((k) => !files[k] || files[k].up); submit.className = 'submit' + (sent ? ' undo2' : ''); submit.setAttribute('aria-disabled', String(!sent && lack.length > 0)); submit.textContent = sent ? '入稿を取り消す' : 'この2つで入稿する';
+      $('.why').textContent = sent ? '入稿を受け付けました。1月29日（金）までに、刷る前の確かめの絵を送ります。' : lack.length ? `${lack.map((k) => SIDE[k]).join('と')}のPDFがそろうと、入稿できます。` : 'おもてとうらがそろいました。';
+    }
+    const ask = (k) => { if (sent) return; asked = k; pick.value = ''; pick.click(); };
+    function take(k){ if (files[k]?.run) files[k].run.cancel(); files[k] = null; paint(); rest(); $(`li[data-k=${k}] button`).focus({ preventScroll:true }); }
+
+    /* ---- 受け取る。at は落とした場所（無ければ、上から置く） ---- */
+    async function put(k, f, at){
+      settle(); const kind = (f.name.split('.').pop() || '').toUpperCase();
+      if (kind !== 'PDF') return say(`${kind}は受け取れません`, 'PDFに書き出してから、もう一度落としてください。', true);
+      if (f.size > LIMIT) return say(`${mb(f.size)}は大きすぎます`, '20MBまでです。写真の細かさを350dpiにすると、小さくなります。', true);
+      if (!(await f.slice(0, 5).text()).startsWith('%PDF')) return say('PDFとして開けません', 'ファイルがこわれているか、名前だけがPDFです。書き出し直してください。', true);
+      if (files[k]?.run) files[k].run.cancel();
+      const me = files[k] = { name:f.name, size:f.size, up:true }; paint(); land(k, at); say(`「${SIDE[k]}」に置きました`, f.name);
+      // ここを、自分のサーバーへ送る処理に替える（この見本では1.6秒で届いたことにする）
+      me.run = $(`li[data-k=${k}] i`).animate([{ transform:'scaleX(0)' }, { transform:'scaleX(1)' }], { duration:1600, easing:'linear' });
+      me.run.onfinish = () => { if (files[k] !== me) return; me.up = false; me.run = null; paint(); if (Object.values(files).every((x) => x && !x.up)) say('2枚ともそろいました', '紙を押すと、別のPDFに替えられます。'); };
+    }
+    function land(k, at){      // 落とした場所から、机の上の紙へおりて、影がくっつく
+      if (calm) return; const s = slot(k), r = s.getBoundingClientRect(), dx = at ? at.x - r.x - r.width / 2 : 0, dy = at ? at.y - r.y - r.height / 2 : 0, o = { duration:340, easing:'cubic-bezier(.3, .1, .25, 1)' };
+      s.querySelector('.sheet').animate([{ transform:`translate(${dx}px, ${dy}px) translateZ(88px) rotateX(-24deg)` }, { transform:'translateZ(1px)' }], o);
+      s.querySelector('.cast').animate([{ transform:`translate(${dx + 40}px, ${dy + 46}px)`, opacity:.12, filter:'blur(20px)' }, {}], o);
+    }
+    /* ---- 近づいた時 ---- */
+    let depth = 0; const settle = () => { depth = 0; root.querySelectorAll('.slot').forEach((s) => s.classList.remove('up', 'refuse')); };
+    const near = (e) => ['front', 'back'].map((k) => { const r = slot(k).getBoundingClientRect(); return [k, Math.abs(e.clientX - r.x - r.width / 2)]; }).sort((a, b) => a[1] - b[1])[0][0];
+    table.addEventListener('dragenter', (e) => { e.preventDefault(); depth++; });
+    table.addEventListener('dragleave', () => { if (--depth <= 0){ settle(); rest(); } });
+    table.addEventListener('dragover', (e) => {
+      e.preventDefault(); if (sent) return; const item = [...e.dataTransfer.items].find((i) => i.kind === 'file'), k = near(e), type = item ? item.type : '', ok = !type || type === 'application/pdf'; e.dataTransfer.dropEffect = ok ? 'copy' : 'none';
+      root.querySelectorAll('.slot').forEach((s) => { s.classList.toggle('up', ok && s.dataset.k === k); s.classList.toggle('refuse', !ok); });
+      if (ok) say(`放すと「${SIDE[k]}」に入ります`, files[k] ? `今の ${files[k].name} と入れかわります。` : ''); else say(`${(type.split('/')[1] || 'この種類').toUpperCase()}は受け取れません`, 'PDFに書き出してから、持ってきてください。', true);
+    });
+    table.addEventListener('drop', (e) => { e.preventDefault(); if (sent) return; const f = e.dataTransfer.files[0], k = near(e); if (f) put(k, f, { x:e.clientX, y:e.clientY }); else { settle(); rest(); } });
+    for (const n of ['dragover', 'drop']) root.addEventListener(n, (e) => e.preventDefault());      // 枠の外に落としても、画面が切りかわらない
+    root.querySelectorAll('.sheet').forEach((b) => b.addEventListener('click', () => ask(b.closest('.slot').dataset.k)));
+    pick.addEventListener('change', () => { if (pick.files[0]) put(asked, pick.files[0]); });
+    submit.addEventListener('click', () => { if (submit.getAttribute('aria-disabled') === 'true') return; sent = !sent; paint(); sent ? say('印刷の準備を始めます', '') : rest(); });
+    rest(); paint();
+    return () => { for (const k in files) if (files[k]?.run) files[k].run.cancel(); };
+  },
+  states:[
+    { t:'何もない', note:'紙を押すか、パソコンのPDFを引っぱってきて、試せます。' },
+    { t:'近づいた', note:'入る側の紙だけが64px持ち上がり、影が離れてぼけます。', do:async (u) => { await u.wait(80); bring(u, '春まつり_おもて.pdf', 'application/pdf', 2.4e6, 'dragover'); } },
+    { t:'ちがう種類', note:'放す前に断ります。紙は持ち上がりません。', do:async (u) => { await u.wait(80); bring(u, '店の写真.jpg', 'image/jpeg', 3e6, 'dragover'); } },
+    { t:'置いた', note:'紙が机へおりて影がくっつき、送り始めます。「やめる」で取り消せます。', do:async (u) => { await u.wait(80); bring(u, '春まつり_おもて.pdf', 'application/pdf', 2.4e6, 'dragover'); await u.wait(300); bring(u, '春まつり_おもて.pdf', 'application/pdf', 2.4e6, 'drop'); await u.wait(500); } },
+    { t:'大きすぎる', note:'今の大きさと上限、小さくする方法を書きます。', do:async (u) => { bring(u, '春まつり_高画質.pdf', 'application/pdf', 21.6e6, 'drop'); await u.wait(150); } },
+    { t:'2枚そろった', note:'そろうまで押せなかった「入稿する」が、押せるようになります。', do:async (u) => { bring(u, '春まつり_おもて.pdf', 'application/pdf', 2.4e6, 'drop'); await u.wait(120); bring(u, '春まつり_うら.pdf', 'application/pdf', 1.1e6, 'drop', '[data-k=back]'); await u.wait(1900); } },
+    { t:'入稿した', note:'次に何が届くかと、日にちを書きます。', do:async (u) => { bring(u, '春まつり_おもて.pdf', 'application/pdf', 2.4e6, 'drop'); await u.wait(120); bring(u, '春まつり_うら.pdf', 'application/pdf', 1.1e6, 'drop', '[data-k=back]'); await u.wait(1900); u.click('.submit'); } },
+  ],
+  from:[['motion-3d/space', 'らせん階段：はずむボールを、真上から追いかける', '離れると影がずれて薄くなり、着くと影がくっつくので、高さが分かる'], ['motion-3d/ui', '3辺がはがれて並ぶ箱', '決める前に、それで合うかを見せる']],
+  recipe:[['机のかたむき', '48度（perspective 900px）'], ['持ち上がる高さ', '64px（スマホ44px）。手前を14度起こす'], ['持ち上がる速さ', '0.26秒、cubic-bezier(.2, .9, .25, 1)'], ['影', '置いた時は2px・ぼけ3px・濃さ42%。持ち上がると26px・ぼけ15px・24%'], ['置く動き', '88pxの高さから0.34秒'], ['送る時間', '1.6秒（見本の値）'], ['大きさの上限', '1つ20MB']],
+  reduce:'持ち上がる途中と、おりる動きを省きます。持ち上がった形と影は出るので、どちらに入るかは分かります。',
+  prompt:`印刷会社の入稿画面に、PDFを落とす枠を作ってください。HTML・CSS・JavaScriptだけで作ります。
+【形】48度たおした机（perspective 900px）の上に、断ち切りの印が付いたA4の紙を2枚、「おもて」「うら」と書いて並べる。右に注文の内容と、2つのファイルの一覧を置く。
+【動き】ファイルを近づけると、近い方の紙だけが0.26秒で64px持ち上がり、机の影が離れてぼける。放すと0.34秒で机におりて、影がくっつく。
+【状態】PDFでない物を近づけたら、放す前に紙を動かさず理由を出す。20MBをこえる物、中身がPDFでない物は、直し方まで書いて断る。送っている間は一覧に細い進みの線を出し、「やめる」で止められる。送った後は「はずす」で外せる。2枚そろうまで「入稿する」は押せず、足りない側を書く。入稿したら、次に届く物と日にちを出す。
+【使いやすさ】紙は本物のボタンにし、押すとファイルを選べる（スマホとキーボードのため）。枠の外に落としても、画面が切りかわらないようにする。知らせは読み上げる。
+【見た目】机は青みの灰色（#cfd6da）、強い色は藍（#00739a）だけ。角は丸めない。スマホでは紙を上、一覧を下にする。
+【動きを減らす設定】途中を省き、持ち上がった形だけ見せる。`,
 });
 
 
