@@ -111,7 +111,7 @@ IT.steps = US.item({
   html:`
     <div class="box">
       <p class="org">みなも町 水道課</p>
-      <h3 class="ttl">水道を使い始める申し込み</h3>
+      <h2 class="ttl">水道を使い始める申し込み</h2>
       <div class="body">
         <div class="rail">
           <i class="mark" aria-hidden="true"></i>
@@ -157,7 +157,7 @@ IT.steps = US.item({
           </div>
           <div class="nav"><button type="submit" class="next">次へ</button><button type="button" class="back">戻る</button><button type="button" class="keep">保存して閉じる</button></div>
         </form>
-        <div class="end" hidden><h4 tabindex="-1"></h4><p></p><div class="nav"><button type="button" class="next go"></button><button type="button" class="keep re" hidden>消して、はじめから書く</button></div></div>
+        <div class="end" hidden><h3 tabindex="-1"></h3><p></p><div class="nav"><button type="button" class="next go"></button><button type="button" class="keep re" hidden>消して、はじめから書く</button></div></div>
       </div>
       <p class="say" role="status"></p>
     </div>`,
@@ -172,23 +172,23 @@ IT.steps = US.item({
     }
     .um-steps :is(button, input, select){ font:inherit; color:inherit; }
     .um-steps .org{ margin:0; padding:9px 32px; background:var(--ink); color:#fff; font-size:15px; font-weight:700; }
-    .um-steps .ttl{ margin:24px 32px 20px; font-size:28px; line-height:1.35; }
-    .um-steps .body{ display:grid; grid-template-columns:200px minmax(0, 600px); gap:0 48px; padding:0 32px 28px; }
+    .um-steps .ttl{ margin:16px 32px 12px; font-size:28px; font-weight:700; line-height:1.35; }
+    .um-steps .body{ display:grid; grid-template-columns:200px minmax(0, 600px); gap:0 48px; padding:0 32px 24px; }
     .um-steps .rail{ position:relative; align-self:start; border-left:2px solid var(--ink); overflow:clip; }
     .um-steps ol{ list-style:none; margin:0; padding:0; }
     .um-steps .rail button{ display:flex; align-items:center; gap:10px; width:100%; height:56px; padding:0 0 0 20px; border:0; background:none; font-size:17px; text-align:left; cursor:pointer; }
     .um-steps .rail button:disabled{ color:var(--sub); cursor:default; }
     .um-steps .rail button:not(:disabled):hover span{ text-decoration:underline; text-underline-offset:4px; }
     .um-steps .rail [aria-current]{ font-weight:700; }
-    .um-steps .rail b{ width:20px; font-variant-numeric:tabular-nums; }
+    .um-steps .rail b{ width:20px; font-weight:700; font-variant-numeric:tabular-nums; }
     .um-steps .rail .ok b{ position:relative; visibility:hidden; }                     /* すんだ段は、番号を印に替える */
     .um-steps .rail .ok b::before{ content:""; visibility:visible; position:absolute; left:3px; top:50%; width:7px; height:13px; margin-top:-9px; border:solid var(--main); border-width:0 3px 3px 0; transform:rotate(42deg); }
     .um-steps .mark{ position:absolute; left:0; top:0; width:8px; height:56px; background:var(--main); transform:translateY(calc(var(--i, 0) * 100%)); transition:transform var(--step) var(--geneva); }
     /* 4段を同じ場所に重ね、番号の差の分だけずらす。高さは、いちばん高い段にそろう */
     .um-steps .film{ display:grid; margin:0 -8px; padding:0 8px; overflow:clip; }
-    .um-steps .p{ grid-area:1 / 1; min-width:0; margin:0; padding:0 0 8px; border:0; transform:translateY(calc((var(--n) - var(--i, 0)) * 100%)); transition:transform var(--step) var(--geneva), visibility 0s; }
+    .um-steps .p{ grid-area:1 / 1; min-width:0; margin:0; padding:0; border:0; transform:translateY(calc((var(--n) - var(--i, 0)) * 100%)); transition:transform var(--step) var(--geneva), visibility 0s; }
     .um-steps .p[inert]{ visibility:hidden; transition:transform var(--step) var(--geneva), visibility 0s var(--step); }
-    .um-steps legend{ --focus:transparent; padding:0; margin-bottom:12px; font-size:22px; font-weight:700; line-height:1.4; outline:0; }
+    .um-steps legend{ --focus:transparent; padding:0; margin-bottom:8px; font-size:22px; font-weight:700; line-height:1.4; outline:0; }
     .um-steps .f{ margin-bottom:12px; }
     .um-steps .f label, .um-steps .lb{ display:block; font-size:17px; font-weight:700; }
     .um-steps .f > input, .um-steps select{ width:100%; height:46px; padding:0 12px; border:2px solid var(--ink); border-radius:0; background:#fff; font-size:17px; }
@@ -210,7 +210,7 @@ IT.steps = US.item({
     .um-steps .back{ border-color:var(--ink); background:#fff; color:var(--ink); }
     .um-steps .back:disabled{ display:none; }
     .um-steps .keep{ margin:0 0 0 auto; }
-    .um-steps .end h4{ --focus:transparent; margin:0 0 8px; font-size:24px; line-height:1.4; outline:0; }
+    .um-steps .end h3{ --focus:transparent; margin:0 0 8px; font-size:24px; font-weight:700; line-height:1.4; outline:0; }
     .um-steps .end p{ margin:0 0 20px; max-width:34em; white-space:pre-line; word-break:auto-phrase; }
     .um-steps .end .keep{ margin:0; }
     .um-steps :is(button, input, select):focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
@@ -227,8 +227,8 @@ IT.steps = US.item({
       .um-steps .mark{ width:25%; height:8px; transform:translateX(calc(var(--i, 0) * 100%)); }
       .um-steps .p{ transform:translateX(calc((var(--n) - var(--i, 0)) * 100%)); }
       .um-steps .sum > div{ grid-template-columns:minmax(0, 1fr) auto; } .um-steps dd{ grid-row:2; } .um-steps .sum button{ grid-row:1 / 3; grid-column:2; margin:0; }
-      .um-steps .next{ flex:1 0 100%; padding:0 12px; }
     }
+    @container (max-width:480px){ .um-steps .next{ flex:1 0 100%; padding:0 12px; } }
     @media (prefers-reduced-motion:reduce){ .um-steps .mark, .um-steps .p, .um-steps .p[inert]{ transition:none; } }`,
   js:(root) => {
     const $ = (q) => root.querySelector(q), $$ = (q) => [...root.querySelectorAll(q)];
@@ -263,8 +263,8 @@ IT.steps = US.item({
       if (n < 4){ say.textContent = '4つのうち ' + (n + 1) + 'つ目'; if (focus) panels[n].querySelector('legend').focus({ preventScroll:true }); }
     }
     function finish(title, text, button, again){
-      form.hidden = true; end.hidden = false; end.querySelector('h4').textContent = title; end.querySelector('p').textContent = text;
-      $('.end .go').textContent = button; $('.re').hidden = !again; end.querySelector('h4').focus({ preventScroll:true });
+      form.hidden = true; end.hidden = false; end.querySelector('h3').textContent = title; end.querySelector('p').textContent = text;
+      $('.end .go').textContent = button; $('.re').hidden = !again; end.querySelector('h3').focus({ preventScroll:true });
     }
     function reset(){ form.reset(); $$('.f').forEach((f) => { f.classList.remove('ng'); }); hint.forEach((t, h) => { h.textContent = t; }); far = 0; fix = false; next.disabled = false; open(0); }
     function open(n){ form.hidden = false; end.hidden = true; go(n); }
@@ -346,9 +346,9 @@ IT.qty = US.item({
       color:var(--ink); background:#fff;
     }
     .um-qty :is(button, input, select){ font:inherit; color:inherit; }
-    .um-qty .ttl{ margin:0; padding:24px 32px 12px; font-size:26px; line-height:1.3; }
+    .um-qty .ttl{ margin:0; padding:20px 32px 12px; font-size:26px; font-weight:700; line-height:1.3; }
     .um-qty .list{ list-style:none; margin:0; padding:0 32px; }
-    .um-qty .row{ display:grid; grid-template-columns:80px minmax(0, 1fr) 208px 104px; gap:0 20px; align-items:start; padding:16px 0; border-top:1px solid var(--line); }
+    .um-qty .row{ display:grid; grid-template-columns:80px minmax(0, 1fr) 208px 104px; gap:0 20px; align-items:start; padding:12px 0; border-top:1px solid var(--line); }
     .um-qty .art{ width:80px; height:80px; border-radius:var(--r); background:var(--butter); fill:#fff; stroke:var(--ink); stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
     .um-qty .who b{ display:block; font-size:17px; line-height:1.5; }
     .um-qty .yen{ display:block; font-size:15px; font-variant-numeric:tabular-nums; }
@@ -391,7 +391,7 @@ IT.qty = US.item({
     @container (max-width:700px){
       .um-qty .ttl{ padding:16px 16px 10px; font-size:23px; }
       .um-qty .list{ padding:0 16px; }
-      .um-qty .row{ grid-template-columns:64px minmax(0, 1fr) auto; gap:8px 14px; }
+      .um-qty .row{ grid-template-columns:64px minmax(0, 1fr) auto; gap:8px 14px; padding:16px 0; }
       .um-qty .art{ width:64px; height:64px; }
       .um-qty .who{ grid-column:2 / -1; } .um-qty .set{ grid-area:2 / 1 / 3 / -1; } .um-qty .sum{ grid-area:2 / 3; }
       .um-qty .out{ min-height:44px; }
@@ -454,7 +454,7 @@ IT.qty = US.item({
       input.addEventListener('change', () => {
         const n = Math.floor(Number(input.value)), was = +row.dataset.n;
         if (!input.value || !Number.isFinite(n)) put(row, was, '数字で書いてください。' + was + 'に戻しました');
-        else if (n > max) put(row, max, n + 'と書かれましたが、' + row.dataset.why + '。' + max + 'にしました');
+        else if (n > max) put(row, max, row.dataset.why.replace('です', 'なので、') + n + 'を' + max + 'に直しました');
         else if (n < 1) put(row, 1, '1より少なくできません。やめる時は「かごから出す」を押してください');
         else put(row, n);
       });
@@ -507,7 +507,7 @@ IT.send = US.item({
   html:`
     <div class="box">
       <form class="form" novalidate>
-        <h3 class="ttl">きょうの連絡</h3>
+        <h2 class="ttl">きょうの連絡</h2>
         <p class="day">3月9日（火）　ひよこ組　そうた</p>
         <fieldset class="kind"><legend>連絡の種類</legend><div class="seg">
           <label><input type="radio" name="um-send-kind" value="休みます" checked>休む</label><label><input type="radio" name="um-send-kind" value="遅れます">遅れる</label><label><input type="radio" name="um-send-kind" value="早く帰ります">早く帰る</label></div></fieldset>
@@ -517,7 +517,7 @@ IT.send = US.item({
           <span class="tx"><span data-s="ready">園に送る</span><span data-s="busy">送っています</span><span data-s="done"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>届きました</span><span data-s="fail">もう一度送る</span></span><i class="road"><i class="load"></i></i></button>
         <p class="msg" id="um-send-msg" role="status"></p>
       </form>
-      <section class="log" aria-labelledby="um-send-log"><h4 id="um-send-log">園に届いた連絡</h4><p class="none">まだありません</p><ol></ol></section>
+      <section class="log" aria-labelledby="um-send-log"><h3 id="um-send-log">園に届いた連絡</h3><p class="none">まだありません</p><ol></ol></section>
       <fieldset class="net"><legend>見本の通信</legend><label><input type="radio" name="um-send-net" checked>つながっている</label><label><input type="radio" name="um-send-net" class="cut">切れている</label></fieldset>
     </div>`,
   css:`
@@ -531,7 +531,7 @@ IT.send = US.item({
     .um-send :is(button, textarea){ font:inherit; color:inherit; }
     .um-send .box{ display:grid; grid-template-columns:minmax(0, 1fr) 316px; }
     .um-send .form{ padding:28px 40px 8px 32px; }
-    .um-send .ttl{ margin:0; font-size:26px; line-height:1.35; }
+    .um-send .ttl{ margin:0; font-size:26px; font-weight:700; line-height:1.35; }
     .um-send .day{ margin:2px 0 16px; font-size:15px; }
     .um-send fieldset{ min-width:0; margin:0; padding:0; border:0; }
     .um-send .seg{ display:grid; grid-template-columns:repeat(3, 1fr); border-radius:var(--r); background:#fff; }
@@ -540,7 +540,7 @@ IT.send = US.item({
     .um-send .kind input{ position:absolute; inset:0; margin:0; opacity:0; cursor:pointer; }
     .um-send .kind label:has(:checked){ background:var(--ink); color:#fff; }
     .um-send .lb{ margin-top:16px; }
-    .um-send textarea{ display:block; width:100%; margin:0; padding:12px 16px; border:2px solid transparent; border-radius:var(--r); background:#fff; line-height:1.6; resize:vertical; }
+    .um-send textarea{ display:block; width:100%; margin:0; padding:12px 16px; border:2px solid transparent; border-radius:var(--r); background:#fff; line-height:1.6; word-break:auto-phrase; resize:vertical; }
     .um-send textarea[aria-invalid=true]{ border-color:var(--bad); }
     /* 字を全部同じ場所に重ねるので、幅はいちばん長い字で決まり、途中で変わらない */
     .um-send .go{ position:relative; display:block; margin-top:16px; min-height:56px; padding:0 36px; border:0; border-radius:var(--r); background:var(--ink); color:#fff; font-size:18px; font-weight:700; cursor:pointer; overflow:hidden; }
@@ -564,7 +564,7 @@ IT.send = US.item({
     .um-send .msg{ min-height:52px; margin:8px 0 0; font-size:15px; line-height:1.7; word-break:auto-phrase; }
     .um-send .msg.ng{ color:var(--bad); font-weight:700; }
     .um-send .log{ padding:36px 32px 24px 24px; background:#fbc3ae; }
-    .um-send .log h4{ margin:0 0 8px; font-size:15px; }
+    .um-send .log h3{ margin:0 0 8px; font-size:15px; font-weight:700; line-height:1.7; }
     .um-send ol{ list-style:none; margin:0; padding:0; }
     .um-send li{ margin-bottom:8px; padding:12px 16px; border-radius:4px var(--r) var(--r) var(--r); background:#fff; animation:um-send-in .28s cubic-bezier(.2, .8, .3, 1) backwards; }
     @keyframes um-send-in{ from{ opacity:0; transform:translateX(-24px); } }
@@ -653,7 +653,7 @@ IT.import = US.item({
       color:var(--ink); background:var(--base); font-variant-numeric:tabular-nums;
     }
     .um-import .head{ display:grid; grid-template-columns:auto 1fr; align-items:baseline; gap:0 20px; padding:18px 24px 16px; background:var(--ink); color:#fff; }
-    .um-import h3{ margin:0; font-size:20px; line-height:1.5; } .um-import .head p{ margin:0; font-size:14px; }
+    .um-import h3{ margin:0; font-size:20px; font-weight:700; line-height:1.5; } .um-import .head p{ margin:0; font-size:14px; }
     .um-import .slots{ grid-column:1 / -1; display:flex; gap:4px; height:36px; margin:12px 0 0; padding:0; list-style:none; }
     .um-import .slots li{ position:relative; flex:1; min-width:0; border:2px solid #6b7278; font-size:14px; font-weight:700; line-height:32px; text-align:center; }
     .um-import .slots:empty::before{ content:""; flex:1; border:2px dashed #6b7278; }
@@ -711,7 +711,7 @@ IT.import = US.item({
     function add(files){
       files.forEach(([name, mb, cut]) => {
         const j = { name, mb, cut, p:0, s:'wait', li:document.createElement('li'), slot:document.createElement('li') };
-        if (mb > MAX){ j.s = 'bad'; j.why = MAX + 'MBまでです。短くして選び直してください'; }
+        if (mb > MAX){ j.s = 'bad'; j.why = MAX + 'MBまでです。短く切ってください'; }
         else if (!/\.(jpe?g|png|heic|webp|gif|mp4|mov)$/i.test(name)){ j.s = 'bad'; j.why = '写真と動画だけ入れられます'; }
         j.li.innerHTML = '<span class="no"></span><div class="nm"><b></b><small></small></div><div class="tr"><i></i></div>'
           + '<span class="st"></span><button type="button" class="act"></button>';
@@ -802,7 +802,7 @@ IT.import = US.item({
   prompt:`工事写真をまとめて台帳に取り込む一覧を作ってください。HTML・CSS・JavaScriptだけで作ります。
 【組み方】上の黒い帯に、件数と同じ数の番号つきの枠を並べる。その下に、合計の文と「写真を選ぶ」「全部止める」。一覧の1行は、番号・名前と大きさ・進みの線・今の様子・ボタン1つ。
 【動き】1件ずつ進める。終わったら、黄色（#ffcb05）の札が線の場所から同じ番号の枠へ0.42秒で入り、0.2秒あけて次を始める。
-【状態】待っている・42%とあと何秒・止めた・途中で切れた・大きすぎる・入った。1件が切れても、次へ進む。止めた物と切れた物は、止まった割合の続きから送る。200MBをこえる物は送る前に断り、「短くして選び直してください」と書く。終わったら、入った数と入っていない数を両方言う。
+【状態】待っている・42%とあと何秒・止めた・途中で切れた・大きすぎる・入った。1件が切れても、次へ進む。止めた物と切れた物は、止まった割合の続きから送る。200MBをこえる物は送る前に断り、「短く切ってください」と書く。終わったら、入った数と入っていない数を両方言う。
 【使いやすさ】大きいボタンは「全部止める」「続きから始める」「切れた物をやり直す」「一覧を片づける」と、その時にすることへ字を替える。落として入れる方法と、選ぶボタンの両方を用意する。読み上げは、1件が終わった時と切れた時だけ。
 【動きを減らす設定】札は飛ばさず、枠の色をすぐ替える。`,
 });
@@ -812,18 +812,18 @@ IT.board = US.item({
   desc:'靴の修理屋で、預かった靴がどの工程にあるかを見る板です。<b>札をつかむと、動かした向きと反対へ少し傾き、置くと傾きが消えてぴたりと収まります。</b>「修理中」は3足まで。いっぱいの列や、工程を飛ばす置き方は、置く前に理由が出ます。押して選ぶ方法と、キーボードでも同じことができます。',
   html:`
     <div class="box">
-      <h3 class="ttl">修理の進み具合</h3>
+      <h2 class="ttl">修理の進み具合</h2>
       <div class="cols">
-        <section class="col" aria-labelledby="um-board-1"><h4 id="um-board-1">受けつけ</h4><span class="n"></span><ul>
+        <section class="col" aria-labelledby="um-board-1"><h3 id="um-board-1">受けつけ</h3><span class="n"></span><ul>
           <li><button type="button" class="card"><b>214</b><span class="k">茶の革靴</span><span class="w">かかとの交換</span><span class="d">1月16日（土）</span><i class="grip"></i></button></li>
           <li><button type="button" class="card"><b>215</b><span class="k">白いスニーカー</span><span class="w">底のはり直し</span><span class="d">1月18日（月）</span><i class="grip"></i></button></li></ul></section>
-        <section class="col" data-max="3" aria-labelledby="um-board-2"><h4 id="um-board-2">修理中</h4><span class="n"></span><ul>
+        <section class="col" data-max="3" aria-labelledby="um-board-2"><h3 id="um-board-2">修理中</h3><span class="n"></span><ul>
           <li><button type="button" class="card"><b>208</b><span class="k">黒のブーツ</span><span class="w">ファスナーの交換</span><span class="d">1月15日（金）</span><i class="grip"></i></button></li>
           <li><button type="button" class="card"><b>211</b><span class="k">赤いパンプス</span><span class="w">かかとの交換</span><span class="d">1月15日（金）</span><i class="grip"></i></button></li>
           <li><button type="button" class="card"><b>212</b><span class="k">登山靴</span><span class="w">底の張りかえ</span><span class="d">1月20日（水）</span><i class="grip"></i></button></li></ul></section>
-        <section class="col" aria-labelledby="um-board-3"><h4 id="um-board-3">仕上げ</h4><span class="n"></span><ul>
+        <section class="col" aria-labelledby="um-board-3"><h3 id="um-board-3">仕上げ</h3><span class="n"></span><ul>
           <li><button type="button" class="card"><b>206</b><span class="k">紺のローファー</span><span class="w">ぬい直し</span><span class="d">1月14日（木）</span><i class="grip"></i></button></li></ul></section>
-        <section class="col" aria-labelledby="um-board-4"><h4 id="um-board-4">お渡し</h4><span class="n"></span><ul></ul></section>
+        <section class="col" aria-labelledby="um-board-4"><h3 id="um-board-4">お渡し</h3><span class="n"></span><ul></ul></section>
       </div>
       <div class="say"><p role="status"></p><button type="button" class="undo" hidden>元に戻す</button></div>
     </div>`,
@@ -835,11 +835,11 @@ IT.board = US.item({
       color:var(--ink); background:var(--base);
     }
     .um-board .box{ position:relative; }
-    .um-board .ttl{ margin:0; padding:20px 24px 14px; font-size:22px; line-height:1.4; }
+    .um-board .ttl{ margin:0; padding:20px 24px 14px; font-size:22px; font-weight:700; line-height:1.4; }
     .um-board .cols{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); padding:0 12px; }
-    .um-board .col{ display:grid; grid-template-columns:1fr auto; grid-template-rows:auto 1fr; min-height:392px; padding:0 12px 12px; border-left:1px solid var(--line); }
+    .um-board .col{ display:grid; grid-template-columns:1fr auto; grid-template-rows:auto 1fr; min-height:404px; padding:0 12px 12px; border-left:1px solid var(--line); }
     .um-board .col:first-child{ border-left:0; }
-    .um-board h4{ margin:0; font-size:16px; line-height:32px; } .um-board .n{ font-size:14px; line-height:32px; font-variant-numeric:tabular-nums; }
+    .um-board h3{ margin:0; font-size:16px; font-weight:700; line-height:32px; } .um-board .n{ font-size:14px; line-height:32px; font-variant-numeric:tabular-nums; }
     .um-board .col.full .n{ font-weight:700; }
     .um-board ul{ grid-column:1 / -1; display:grid; align-content:start; gap:8px; margin:0; padding:4px 0 0; list-style:none; }
     .um-board li{ min-width:0; }
@@ -866,17 +866,18 @@ IT.board = US.item({
     .um-board .say p{ flex:1; margin:0; line-height:1.55; word-break:auto-phrase; }
     .um-board .undo{ min-height:44px; padding:0 16px; border:1px solid #fff; background:none; font-weight:700; white-space:nowrap; cursor:pointer; }
     .um-board button:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; } .um-board [hidden]{ display:none; }
+    @container (max-width:920px){ .um-board .d{ grid-column:1 / -1; order:4; } .um-board .col{ min-height:484px; } }      /* せまい時は、日にちを下の行へ */
     @container (max-width:640px){
       .um-board .ttl{ padding:16px 16px 8px; } .um-board .cols{ grid-template-columns:minmax(0, 1fr); padding:0 16px 16px; }
       .um-board .col{ min-height:0; padding:6px 0 14px; border-left:0; border-top:1px solid var(--line); }
       .um-board ul{ grid-template-columns:repeat(2, minmax(0, 1fr)); } .um-board .say{ padding:4px 16px; }
-      .um-board .card{ padding:10px 4px 10px 26px; } .um-board .d{ grid-column:1 / -1; order:4; }
+      .um-board .card{ padding:10px 4px 10px 26px; }
       .um-board .full-row{ grid-column:1 / -1; }
     }`,
   js:(root) => {
     const $ = (q) => root.querySelector(q), $$ = (q, e = root) => [...e.querySelectorAll(q)];
     const box = $('.box'), cols = $$('.col'), say = $('.say p'), undo = $('.undo'), calm = matchMedia('(prefers-reduced-motion:reduce)');
-    const NAME = cols.map((c) => c.querySelector('h4').textContent), HOW = '札を引くか、押して選んで動かします。スペースキーと矢印キーでも動かせます。';
+    const NAME = cols.map((c) => c.querySelector('h3').textContent), HOW = '札を引くか、押して選んで動かします。スペースキーと矢印キーでも動かせます。';
     const at = (li) => cols.indexOf(li.closest('.col')), num = (li) => li.querySelector('b').textContent;
     const cards = (c) => $$('li:not(.gap, .away)', c).filter((x) => x.querySelector('.card'));       // その列に、いまある札
     let held = null, drag = null, last = null;        // 押して選んだ札・引っぱっている札・元に戻すための控え
@@ -1065,7 +1066,7 @@ IT.range = US.item({
     .um-range :is(button, input){ font:inherit; color:inherit; }
     .um-range .box{ display:grid; grid-template-columns:minmax(0, 420px) minmax(0, 1fr); }
     .um-range .pick{ padding:24px 32px; border-right:1px solid var(--line); }
-    .um-range h3{ margin:0; font-size:16px; line-height:1.5; }
+    .um-range h3{ margin:0; font-size:16px; font-weight:700; line-height:1.5; }
     .um-range .now{ margin:0 0 16px; font-size:30px; font-weight:700; line-height:1.4; letter-spacing:-.01em; } .um-range .now small{ font-size:16px; letter-spacing:0; }
     .um-range .sl{ padding:0 var(--k); }
     .um-range .bars{ display:flex; align-items:flex-end; gap:2px; height:88px; }
@@ -1215,7 +1216,7 @@ IT.cols = US.item({
       color:var(--ink); background:#fff; font-size:14px; font-variant-numeric:tabular-nums;
     }
     .um-cols button{ font:inherit; color:inherit; }
-    .um-cols .top{ display:flex; flex-wrap:wrap; align-items:baseline; gap:0 16px; padding:16px var(--side) 8px; } .um-cols h3{ margin:0; font-size:20px; line-height:1.5; } .um-cols p{ margin:0; }
+    .um-cols .top{ display:flex; flex-wrap:wrap; align-items:baseline; gap:0 16px; padding:16px var(--side) 8px; } .um-cols h3{ margin:0; font-size:20px; font-weight:700; line-height:1.5; } .um-cols p{ margin:0; }
     .um-cols .reset{ margin-left:auto; min-height:44px; padding:0; border:0; background:none; text-decoration:underline; text-underline-offset:4px; cursor:pointer; }
     .um-cols .tool{ display:flex; align-items:center; gap:8px 16px; min-height:60px; padding:8px var(--side); border-top:1px solid var(--line); }
     .um-cols .say{ flex:1; min-width:0; line-height:1.55; word-break:auto-phrase; } .um-cols .say.ng{ color:var(--stop); font-weight:700; }
@@ -1245,8 +1246,9 @@ IT.cols = US.item({
     .um-cols [hidden]{ display:none; }
     @container (max-width:760px){
       .um-cols .box{ --side:16px; } .um-cols .top{ padding-top:12px; } .um-cols .tool{ flex-direction:column; align-items:stretch; } .um-cols .say{ min-height:44px; }
-      .um-cols .btns{ display:grid; grid-template-columns:1fr 1fr; gap:8px; } .um-cols .btns button{ margin:0; }
+      .um-cols .btns{ display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; } .um-cols .btns button{ margin:0; }
     }
+    @container (max-width:560px){ .um-cols .btns{ grid-template-columns:1fr 1fr; } }
     @media (prefers-reduced-motion:reduce){ .um-cols .soft thead th{ transition:none; } }`,
   js:(root) => {
     const $ = (q) => root.querySelector(q), $$ = (q) => [...root.querySelectorAll(q)], table = $('table'), wrap = $('.scr'), rail = $('.rail'), say = $('.say'), calm = matchMedia('(prefers-reduced-motion:reduce)');
@@ -1417,7 +1419,7 @@ IT.guard = US.item({
     .um-guard .bolt{ position:absolute; right:-20px; top:18px; width:46px; height:14px; border-radius:2px; background:var(--bolt); transition:transform 180ms cubic-bezier(.3, .7, .3, 1); } .um-guard .bolt + .bolt{ top:auto; bottom:18px; }
     .um-guard .bolt.off{ transform:translateX(-32px); }
     .um-guard .left{ position:absolute; z-index:3; left:0; right:0; bottom:0; height:6px; background:var(--bolt); transform:scaleX(0); transform-origin:left; }
-    .um-guard .under{ display:flex; justify-content:space-between; align-items:flex-start; gap:8px 24px; margin-top:10px; } .um-guard .msg{ flex:1; min-height:52px; padding-top:8px; line-height:1.6; word-break:auto-phrase; } .um-guard .msg.ng{ color:#9c1f0a; font-weight:700; }
+    .um-guard .under{ display:flex; justify-content:space-between; align-items:flex-start; gap:8px 24px; margin-top:10px; } .um-guard .msg{ flex:1; min-height:60px; padding-top:8px; line-height:1.6; word-break:auto-phrase; } .um-guard .msg.ng{ color:#9c1f0a; font-weight:700; }
     .um-guard .set{ display:flex; align-items:center; gap:10px; font-size:14px; white-space:nowrap; } .um-guard select{ height:44px; padding:0 8px; border:1px solid var(--sub); border-radius:4px; background:#fff; }
     .um-guard :is(button, input, select):focus-visible{ outline:3px solid var(--focus); outline-offset:2px; } .um-guard .lock button:focus-visible{ outline-offset:-7px; } .um-guard .fire:focus-visible{ --focus:#fff; }
     @container (max-width:640px){
@@ -1531,7 +1533,7 @@ IT.drum = US.item({
     .um-drum .drum{ height:calc(var(--row) * var(--n)); padding:calc(var(--row) * (var(--n) - 1) / 2) 0; overflow-y:auto; scroll-snap-type:y mandatory; scrollbar-width:none; overscroll-behavior:contain; cursor:grab; user-select:none; -webkit-user-select:none; }
     .um-drum .drum::-webkit-scrollbar{ display:none; } .um-drum .drum.loose{ scroll-snap-type:none; } .um-drum .drum.held{ cursor:grabbing; }
     .um-drum .t{ height:var(--row); font-size:26px; font-weight:700; scroll-snap-align:center; }
-    .um-drum .t > span{ display:grid; grid-template-columns:72px 32px; place-content:center; align-items:center; gap:16px; height:100%; } .um-drum .t b{ text-align:right; } .um-drum .t small{ font-size:14px; font-weight:400; color:var(--sub); }
+    .um-drum .t > span{ display:grid; grid-template-columns:72px 32px; place-content:center; align-items:center; gap:16px; height:100%; } .um-drum .t b{ font-weight:700; text-align:right; } .um-drum .t small{ font-size:14px; font-weight:400; color:var(--sub); }
     .um-drum .full{ scroll-snap-align:none; color:#9db5ac; font-weight:400; } .um-drum .full b{ font-weight:400; text-decoration:line-through; text-decoration-thickness:1px; }
     .um-drum .sel{ color:var(--gold); } .um-drum .sel small{ color:var(--gold); }
     .um-drum .bar{ position:absolute; left:0; right:0; top:calc(var(--row) * (var(--n) - 1) / 2); height:var(--row); border:solid var(--gold); border-width:2px 0; pointer-events:none; }
