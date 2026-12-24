@@ -38,7 +38,7 @@ TABS.push({ id:'start', label:'はじめる', icon:'▶',
   sections:[
     C('触って理解する', [
       { name:'翻訳の前に、直すところ', en:'Readiness check', h:255, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="ln-chk col ck kt-grow"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="ln-chk col ck"></div><div class="kt-verdict res"></div></div>',
         init:(el) => checklist(el, BAD.map(([t, h]) => ['直した：' + t, h]), [(t, n) => `まず「${t.replace('直した：', '')}」を直します${n > 1 ? `（ほか ${n - 1} 件）` : ''}。翻訳はその後です。`, '大事な所は直りました。残りは、崩れが見つかったときに。', '✓ 翻訳を始められる状態です。']),
         desc:'言語を足すたびにコードを書き換えるのは大変です。<b>文字は翻訳ファイルへ</b>・<b>文は丸ごと翻訳する</b>・<b>日付や数は Intl に任せる</b>・<b>幅と向きに余裕を持たせる</b>。この4つを先に済ませておくと、2つ目以降の言語はファイルを足すだけになります。',
         prompt:'このアプリ（フォルダ構成を貼る）を多言語対応にしたい。まず日本語の文字を全部翻訳ファイル（ja.json）に移して、コードからはキーで読むようにして。使うライブラリは、私のフレームワーク（名前）に合う物を選んで理由も書いて。' },
@@ -60,7 +60,7 @@ TABS.push({ id:'text', label:'文字と長さ', icon:'Aa',
   sections:[
     C('触って理解する', [
       { name:'言語で長さが変わる', en:'Text expansion', h:260, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="kt-row"><b class="ln-k">言語</b><span class="s1"></span></div><div class="ln-btns bt kt-grow"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><b class="ln-k">言語</b><span class="s1"></span></div><div class="ln-btns bt"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const run = (i) => {
             $(el, '.bt').innerHTML = LEN.map(r => `<div><button type="button" tabindex="-1" class="fix">${i === 4 ? esc(LNC.pseudo(r[1])) : esc(r[i])}</button><button type="button" tabindex="-1" class="flex">${i === 4 ? esc(LNC.pseudo(r[1])) : esc(r[i])}</button></div>`).join('');
             const over = $$(el, '.bt .fix').filter(b => b.scrollWidth > b.clientWidth + 1).length;
@@ -69,7 +69,7 @@ TABS.push({ id:'text', label:'文字と長さ', icon:'Aa',
         desc:'翻訳すると、文の長さは大きく変わります。英語から見て、ドイツ語やフランス語は<b>3割ほど長く</b>なることがあります。ボタンや見出しは幅を決めず、<b>伸びる・折り返す</b>作りにします。翻訳が届く前に、<b>疑似翻訳</b>（文字を少し変えて長くした仮の言語）で崩れを探せます。',
         prompt:'このアプリに、英語を元に「文字を変えて 40% 長くした」疑似翻訳の言語（例：en-XA）を足して。開発中だけ選べるようにし、はみ出す・切れる・訳し忘れの場所を見つけやすくして。' },
       { name:'見た目の1文字を数える', en:'Grapheme clusters', h:330, tags:['体験'],
-        demo:'<div class="kt"><input class="kt-in tx" value="家族👨‍👩‍👧と🇯🇵へ" aria-label="数える文字" spellcheck="false"><div class="ln-cnt ct kt-grow"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><input class="kt-in tx" value="家族👨‍👩‍👧と🇯🇵へ" aria-label="数える文字" spellcheck="false"><div class="ln-cnt ct"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const tx = $(el, '.tx'); const run = () => { const v = tx.value, c = LNC.chars(v), cut = LNC.cut(v, 3);
             $(el, '.ct').innerHTML = `<div><small>見た目の文字</small><b>${c.graphemes}</b></div><div><small>コードポイント</small><b>${c.codePoints}</b></div><div><small>.length</small><b>${c.length}</b></div><p>3文字で切ると：ふつう <code>${esc(v.slice(0, 3))}</code> ／ 正しく <code>${esc(cut.safe)}</code></p>`;
             verdict($(el, '.res'), c.length !== c.graphemes ? 'warn' : 'ok', c.length !== c.graphemes ? `<code>.length</code> は <b>${c.length}</b> ですが、見た目は <b>${c.graphemes}</b> 文字です。文字数の上限や切り取りは <code>Intl.Segmenter</code> で数えます。` : '✓ この文字なら、どの数え方でも同じです。'); };
@@ -95,7 +95,7 @@ TABS.push({ id:'format', label:'日付・数・お金', icon:'¥',
   sections:[
     C('触って理解する', [
       { name:'同じ値を、言語ごとに表示', en:'Intl formatting', h:380, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="kt-row"><b class="ln-k">時間帯</b><span class="s1"></span></div><div class="ln-fm fm kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><b class="ln-k">時間帯</b><span class="s1"></span></div><div class="ln-fm fm"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const TZ = ['Asia/Tokyo', 'America/New_York', 'UTC'];
           const run = (z) => { const tz = TZ[z];
             $(el, '.fm').innerHTML = `<table><thead><tr><th>ロケール</th><th>日付と時刻</th><th>数</th><th>お金</th></tr></thead><tbody>${LOCS.map(l => `<tr><th><code>${l}</code></th><td dir="auto">${new Intl.DateTimeFormat(l, { dateStyle:'medium', timeStyle:'short', timeZone:tz }).format(AT)}</td><td dir="auto">${new Intl.NumberFormat(l).format(1234567.891)}</td><td dir="auto">${new Intl.NumberFormat(l, { style:'currency', currency:l === 'ja-JP' ? 'JPY' : l === 'en-GB' ? 'GBP' : l === 'en-US' ? 'USD' : l === 'ar-EG' ? 'EGP' : l === 'hi-IN' ? 'INR' : 'EUR' }).format(12345.6)}</td></tr>`).join('')}</tbody></table>`;
@@ -125,7 +125,7 @@ TABS.push({ id:'plural', label:'複数形と語順', icon:'#',
   sections:[
     C('触って理解する', [
       { name:'数で変わる文を作る', en:'ICU MessageFormat', h:255, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="kt-row"><b class="ln-k">言語</b><span class="s1"></span></div><textarea class="kt-in mono ln-src src" spellcheck="false" aria-label="翻訳の文（ICU MessageFormat）"></textarea><div class="ln-ctl"><b>count</b><input type="range" class="ct" min="0" max="25" step="1" value="1" aria-label="count"><em></em></div><div class="ln-out out kt-grow" dir="auto"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><b class="ln-k">言語</b><span class="s1"></span></div><textarea class="kt-in mono ln-src src" spellcheck="false" aria-label="翻訳の文（ICU MessageFormat）"></textarea><div class="ln-ctl"><b>count</b><input type="range" class="ct" min="0" max="25" step="1" value="1" aria-label="count"><em></em></div><div class="ln-out out" dir="auto"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { let loc = 'ja'; const src = $(el, '.src');
           const run = () => { const n = +$(el, '.ct').value; $(el, '.ct').nextElementSibling.textContent = n;
             try { const r = LNC.icu(src.value, { name:'Ana', count:n }, loc), cat = new Intl.PluralRules(loc).select(n);
@@ -152,10 +152,10 @@ TABS.push({ id:'rtl', label:'右から左', icon:'⇆',
   sections:[
     C('触って理解する', [
       { name:'左右ではなく、始まりと終わり', en:'Logical properties', h:270, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="kt-row"><b class="ln-k">向き</b><span class="s1"></span><b class="ln-k">CSS</b><span class="s2"></span></div><div class="ln-rtl rv kt-grow"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="kt-row ln-two2"><b class="ln-k">向き</b><span class="s1"></span><b class="ln-k">CSS</b><span class="s2"></span></div><div class="ln-rtl rv"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { let rtl = false, logical = true;
           const run = () => { const tx = rtl ? { t:'الإعدادات', s:'تغيير اللغة والإشعارات', b:'حفظ' } : { t:'Settings', s:'Change language and notifications', b:'Save' };
-            $(el, '.rv').innerHTML = `<div class="card ${logical ? 'lg' : 'ph'}" dir="${rtl ? 'rtl' : 'ltr'}" lang="${rtl ? 'ar' : 'en'}"><span class="ic">⚙</span><div><b>${tx.t}</b><small>${tx.s}</small></div><span class="ar">${logical ? '›' : '→'}</span><button type="button" tabindex="-1">${tx.b}</button></div><code>${logical ? '.icon { margin-inline-end: 12px; }\n.text { text-align: start; }' : '.icon { margin-right: 12px; }\n.text { text-align: left; }'}</code>`;
+            $(el, '.rv').innerHTML = `<div class="card ${logical ? 'lg' : 'ph'}" dir="${rtl ? 'rtl' : 'ltr'}" lang="${rtl ? 'ar' : 'en'}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" d="M3 7h18M3 17h18"/><circle cx="8" cy="7" r="3.6" fill="currentColor"/><circle cx="16" cy="17" r="3.6" fill="currentColor"/></svg><div><b>${tx.t}</b><small>${tx.s}</small></div><span class="ar">${logical ? '›' : '→'}</span><button type="button" tabindex="-1">${tx.b}</button></div><code>${logical ? '.icon { margin-inline-end: 12px; }\n.text { text-align: start; }' : '.icon { margin-right: 12px; }\n.text { text-align: left; }'}</code>`;
             const bad = rtl && !logical; verdict($(el, '.rv').nextElementSibling, bad ? 'bad' : 'ok', bad ? '<b>左右で書いた CSS</b> は入れかわらないので、絵の後ろの余白や文字のそろえが反対側に残り、矢印も逆を向いたままです。' : rtl ? '✓ 始まり・終わりで書いたので、<code>dir="rtl"</code> だけで並びが自然に入れかわりました。矢印などの向きのある絵は、別に反転させます。' : '左から右の言語では、どちらの書き方でも同じに見えます。'); };
           $(el, '.s1').replaceWith(seg(['左から右（英語）', '右から左（アラビア語）'], i => { rtl = i === 1; run(); }).el);
           $(el, '.s2').replaceWith(seg(['始まり・終わり', '左・右'], i => { logical = i === 0; run(); }).el); run(); },
