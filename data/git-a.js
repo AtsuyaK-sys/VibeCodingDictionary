@@ -92,7 +92,7 @@ TABS.push({ id:'git', label:'Gitの基本', icon:'⑂',
           const run = () => { const rules = $(el, '.gi').value.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#')).map(l => { const neg = l.startsWith('!'); return Object.assign({ neg }, ignoreRe(neg ? l.slice(1) : l)); });
             const res = GI_FILES.map(f => [f, ignored(f, rules)]); $(el, '.fl').innerHTML = res.map(([f, ig]) => `<div class="${ig ? 'ign' : 'trk'}">${f}<span class="st">${ig ? '除外' : '管理する'}</span></div>`).join('');
             const leak = res.filter(([f, ig]) => !ig && /(^|\/)(\.env(\.local)?|secret\.key)$/.test(f)).map(x => x[0]);
-            verdict($(el, '.res'), leak.length ? 'bad' : 'ok', leak.length ? `❌ <b>${leak.join('・')}</b> がGitに入ります。秘密情報を除外してください。` : '✅ 秘密情報・依存・ビルド結果は除外され、必要なファイルだけが管理されます。'); };
+            verdict($(el, '.res'), leak.length ? 'bad' : 'ok', leak.length ? `✗ <b>${leak.join('・')}</b> がGitに入ります。秘密情報を除外してください。` : '✓ 秘密情報・依存・ビルド結果は除外され、必要なファイルだけが管理されます。'); };
           $(el, '.gi').oninput = run; run(); },
         desc:'<code>.gitignore</code> に書いたファイルは、Gitの管理から外れます（GitHubにも上がらない）。<code>node_modules/</code>（容量が大きく、package.jsonから再現できる）、<code>dist/</code>（ビルド結果）、<b><code>.env</code>（秘密情報）</b>、ログは必ず除外。<code>*</code> は「何でも」、<code>/</code> で終わるとフォルダ、<code>!</code> で「やっぱり含める」。すでにコミット済みのファイルは、書き足しても除外されない点に注意。',
         prompt:'このプロジェクト（Next.js / Python など）に合った .gitignore を作って。すでにGitで管理されてしまっている .env や node_modules があれば、管理から外すコマンド（git rm --cached）も教えて。' },
@@ -256,7 +256,7 @@ TABS.push({ id:'github', label:'GitHub・共同作業', icon:'☁',
           { f:0, t:1, label:'git push -u origin feature/search', note:'ブランチをGitHubに送ります。' },
           { f:0, t:1, label:'プルリクエスト（PR）を作成', note:'「このブランチを main に取り込んでください」という依頼。何を・なぜ変えたかを書きます。<code>gh pr create</code> でも作れます。' },
           { f:1, t:2, label:'GitHub Actions が自動実行', dash:true, note:'テスト・型チェック・リンター・プレビュー環境のデプロイ（Vercelなど）が自動で走ります。' },
-          { f:2, t:1, label:'❌ テスト失敗・レビューの指摘', bad:true, note:'失敗やレビューコメント（人やAIレビュー）が付きます。' },
+          { f:2, t:1, label:'✗ テスト失敗・レビューの指摘', bad:true, note:'失敗やレビューコメント（人やAIレビュー）が付きます。' },
           { f:0, t:1, label:'修正してもう一度push', note:'同じブランチに追加でpushすれば、PRに自動で反映されます。' },
           { f:2, t:1, label:'✓ すべて合格・承認', good:true, dash:true, note:'テストが通り、レビューで承認されました。' },
           { f:0, t:1, label:'Squash and merge → ブランチ削除', good:true, note:'main に取り込み、作業ブランチは削除。main への取り込みで本番デプロイが自動実行されることも。' },

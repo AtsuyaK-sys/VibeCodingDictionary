@@ -148,7 +148,7 @@ TABS.push({ id:'interp', label:'補間とイージング', icon:'〰',
           let mode = 0; const draw = () => { g.clearRect(0, 0, c.w, c.h); const m = 30, W = c.w - m - 10, H = c.h - 40, X = (t) => m + t / 1 * W, Y = (v) => 10 + H - v * H;
               g.strokeStyle = c.bd; g.strokeRect(m, 10, W, H); g.fillStyle = c.mut; g.font = '500 12.5px "Zen Kaku Gothic New", sans-serif'; g.fillText('0秒', m, c.h - 14); g.fillText('1秒', m + W - 20, c.h - 14); g.fillText('目標', m + 4, 22);
               FPS.forEach(([fps, col], i) => { let x = 0; const dt = 1 / fps; g.strokeStyle = col; g.lineWidth = 2.5; g.beginPath(); g.moveTo(X(0), Y(0)); for (let t = dt; t <= 1.0001; t += dt){ x += (1 - x) * (mode ? 1 - Math.exp(-6.3 * dt) : .1); g.lineTo(X(t), Y(x)); } g.stroke(); g.fillStyle = col; g.fillText(`${fps}fps`, m + W - 44, Y(.5) + i * 14); });
-              verdict($(el, '.res'), mode ? 'ok' : 'bad', mode ? '✓ <code>1 − Math.exp(−速さ × dt)</code> を係数に使うと、<b>どのフレームレートでも同じ速さ</b>で近づきます。' : '❌ 「毎フレーム10%近づく」は、<b>144Hzの画面では速く、30fpsでは遅く</b>なります（3本の線がばらばら）。'); };
+              verdict($(el, '.res'), mode ? 'ok' : 'bad', mode ? '✓ <code>1 − Math.exp(−速さ × dt)</code> を係数に使うと、<b>どのフレームレートでも同じ速さ</b>で近づきます。' : '✗ 「毎フレーム10%近づく」は、<b>144Hzの画面では速く、30fpsでは遅く</b>なります（3本の線がばらばら）。'); };
           c.redraw = draw; $(el, '.sw').replaceWith(seg(['毎フレーム10%近づく', '時間で補正する'], (i) => { mode = i; draw(); }).el); },
         desc:'「毎フレーム、目標との差の10%だけ近づく」書き方は手軽ですが、<b>画面のリフレッシュレートで速さが変わります</b>（120Hz・144Hz のスマホやモニターでは倍速に）。経過時間 dt を使って係数を <code>1 − exp(−k × dt)</code> にすると、どの端末でも同じ動きになります。',
         prompt:'このコードで「位置 += (目標 − 位置) × 0.1」としているマウス追従を、フレームレートに依存しない形（係数 = 1 − Math.exp(−速さ × 経過秒数)）に直して。経過秒数は requestAnimationFrame のタイムスタンプから計算して。',

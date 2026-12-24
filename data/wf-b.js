@@ -25,7 +25,7 @@ TABS.push({ id:'ai-dev', label:'AIとの開発サイクル', icon:'🔁',
         init:(el) => { let cap = 200, items = [];
           const draw = () => { const used = items.reduce((a, x) => a + x[1], 0); $(el, '.bar').innerHTML = items.map(([n, v, c]) => `<i style="width:${Math.min(100, v / cap * 100)}%;background:${c}"></i>`).join('');
             const groups = {}; items.forEach(([n, v, c]) => { groups[n] = groups[n] || [0, c]; groups[n][0] += v; }); $(el, '.lg').innerHTML = Object.entries(groups).map(([n, [v, c]]) => `<span style="--c:${c}">${n} ${v}k</span>`).join('') + `<span class="wf-tot">${used}k / ${cap}k</span>`;
-            const r = used / cap; verdict($(el, '.res'), r > 1 ? 'bad' : r > .75 ? 'warn' : 'ok', r > 1 ? '❌ <b>入りきりません</b>。古い内容が自動で要約され、細かい指示や途中の決定が抜け落ちます。' : r > .75 ? '⚠ 残りわずか。長い会話の後半は、最初の指示を忘れたような動きが増えます。区切りのいいところで新しい会話へ。' : '✅ 余裕があります。必要なファイルだけを読ませると、AIの注意が散らばりません。'); };
+            const r = used / cap; verdict($(el, '.res'), r > 1 ? 'bad' : r > .75 ? 'warn' : 'ok', r > 1 ? '✗ <b>入りきりません</b>。古い内容が自動で要約され、細かい指示や途中の決定が抜け落ちます。' : r > .75 ? '⚠ 残りわずか。長い会話の後半は、最初の指示を忘れたような動きが増えます。区切りのいいところで新しい会話へ。' : '✓ 余裕があります。必要なファイルだけを読ませると、AIの注意が散らばりません。'); };
           $(el, '.sw').replaceWith(seg(['20万トークン', '100万トークン'], k => { cap = k ? 1000 : 200; draw(); }).el);
           $(el, '.ad').innerHTML = '<span class="kt-lbl">追加：</span>' + CTX.map(([n, v], i) => `<button type="button" class="kt-btn sm" data-i="${i}">＋${n}（${v}k）</button>`).join('');
           $$(el, '.ad button').forEach(b => b.onclick = () => { items.push(CTX[+b.dataset.i]); draw(); });
@@ -40,7 +40,7 @@ TABS.push({ id:'ai-dev', label:'AIとの開発サイクル', icon:'🔁',
           const run = () => { const v = {}; let n = 0; $$(el, '.fm textarea').forEach(t => { v[t.dataset.k] = t.value.trim(); if (v[t.dataset.k]) n++; });
             const parts = [['目的', v.goal], ['背景', v.why], ['やること', v.what], ['制約', v.rule], ['完了条件', v.done], ['確認方法', v.check]].filter(x => x[1]);
             docOut($(el, '.out'), parts.map(([h, b]) => `## ${h}\n${b}`).join('\n') + '\n## 進め方\n実装の前に、変更するファイルと手順の計画を見せてください。', 'AIへの依頼文');
-            verdict($(el, '.res'), n >= 6 ? 'ok' : n >= 4 ? 'warn' : 'bad', n >= 6 ? '✅ 6つそろった依頼です。AIが<b>自分で完了を確かめられる</b>ので、手戻りが減ります。' : `⚠ ${6 - n}つの要素が空です。特に「完了条件」と「確認方法」がないと、AIは「できました」と言うだけで止まります。`); };
+            verdict($(el, '.res'), n >= 6 ? 'ok' : n >= 4 ? 'warn' : 'bad', n >= 6 ? '✓ 6つそろった依頼です。AIが<b>自分で完了を確かめられる</b>ので、手戻りが減ります。' : `⚠ ${6 - n}つの要素が空です。特に「完了条件」と「確認方法」がないと、AIは「できました」と言うだけで止まります。`); };
           $$(el, '.fm textarea').forEach(t => t.oninput = run); run(); },
         desc:'コーディングの依頼は<b>目的・背景・やること・制約・完了条件・確認方法</b>の6つがそろうと、ぐっと正確になります。特に「完了条件」と「確認方法」を書くと、AIがテストを実行して自分で確かめてから報告してくれます。左を書き換えて試してください。',
         prompt:'次の依頼を、目的・背景・やること・制約・完了条件・確認方法の6つの要素に整理し直して、足りない要素があれば質問して：（依頼文）' },
@@ -60,7 +60,7 @@ TABS.push({ id:'ai-dev', label:'AIとの開発サイクル', icon:'🔁',
       { name:'AIの「もっともらしい間違い」', en:'Spotting hallucinations', h:420, tags:['体験','注意'],
         demo:'<div class="kt"><div class="kt-lbl">AIの発言。クリックして本当か確かめる</div><div class="wf-claims ls"></div><div class="kt-verdict res">AIは自信満々に間違えることがあります。</div></div>',
         init:(el) => { $(el, '.ls').innerHTML = CLAIMS.map(([t], i) => `<button type="button" data-i="${i}">${esc(t).replace(/`([^`]+)`/g, '<code>$1</code>')}</button>`).join('');
-          $$(el, '.ls button').forEach(b => b.onclick = () => { const [, v, h] = CLAIMS[+b.dataset.i]; b.classList.add(v); verdict($(el, '.res'), v, (v === 'ok' ? '✅ ' : '❌ ') + h); }); },
+          $$(el, '.ls button').forEach(b => b.onclick = () => { const [, v, h] = CLAIMS[+b.dataset.i]; b.classList.add(v); verdict($(el, '.res'), v, (v === 'ok' ? '✓ ' : '✗ ') + h); }); },
         desc:'AIの間違いは「明らかに変」ではなく、<b>存在しそうなパッケージ名・関数・オプション・古い書き方</b>として出てきます。対策は、①使っているバージョンを伝える ②公式ドキュメントのURLを渡す・読ませる ③型チェックやテストで機械的に確かめる ④新しい依存を入れる前に確認する。',
         prompt:'今の回答で使っているライブラリの関数・オプション・設定項目が、このプロジェクトのバージョン（package.json を確認）に本当に存在するか、公式ドキュメントを根拠に確認して。確認できないものは「未確認」と明記して。' },
       { name:'詰まったときの抜け出し方', en:'When AI gets stuck', h:380, tags:['手順'],

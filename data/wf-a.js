@@ -36,7 +36,7 @@ TABS.push({ id:'plan', label:'作るものを決める', icon:'🎯',
             $$(el, '.cs button').forEach(b => b.onclick = () => { const i = +b.dataset.i; st[i] = ORDER[(ORDER.indexOf(st[i]) + 1) % 4]; draw(); });
             const sum = (k) => FEATS.reduce((a, f, i) => a + (st[i] === k ? f[1] : 0), 0), m = sum('m'), cap = 12, tot = Math.max(cap, m);
             $(el, '.bar').innerHTML = `<i style="width:${Math.min(m, cap) / tot * 100}%;background:var(--ok)"></i><i style="width:${Math.max(0, m - cap) / tot * 100}%;background:var(--bad)"></i>`;
-            verdict($(el, '.res'), m > cap ? 'bad' : m < 6 ? 'warn' : 'ok', m > cap ? `❌ Must が <b>${m}ポイント</b>。1か月に収まりません。「これがないと使う意味がない」ものだけ残しましょう。` : m < 6 ? `⚠ Must が ${m}ポイント。少なすぎて、価値が伝わらないかもしれません。` : `✅ Must ${m}ポイント。まずはこれを作って、実際に使ってもらいましょう。Should 以下は使われ方を見てから。`); };
+            verdict($(el, '.res'), m > cap ? 'bad' : m < 6 ? 'warn' : 'ok', m > cap ? `✗ Must が <b>${m}ポイント</b>。1か月に収まりません。「これがないと使う意味がない」ものだけ残しましょう。` : m < 6 ? `⚠ Must が ${m}ポイント。少なすぎて、価値が伝わらないかもしれません。` : `✓ Must ${m}ポイント。まずはこれを作って、実際に使ってもらいましょう。Should 以下は使われ方を見てから。`); };
           draw(); },
         desc:'機能を <b>Must（ないと成り立たない）・Should（できれば）・Could（余裕があれば）・Won\'t（今回はやらない）</b> に分けます。最初に作るのは Must だけ。AIに頼むと何でも作れてしまうので、<b>作らないことを決める</b>のが一番の仕事です。カードをクリックして、1か月に収まるMVPを作ってみてください。',
         prompt:'この機能一覧を MoSCoW（Must / Should / Could / Won\'t）で分類して。「Must がないとこのアプリを使う意味がない」という基準で、最初のバージョンを1か月で作れる量まで削って、理由も添えて。' },
@@ -79,7 +79,7 @@ TABS.push({ id:'req', label:'要件を書く', icon:'📝',
         demo:'<div class="kt"><span class="sw"></span><div class="kt-code p"></div><div class="kt-lbl lb"></div><div class="wf-rows ls"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { $(el, '.sw').replaceWith(seg(['曖昧な依頼', '具体的な依頼'], k => { $(el, '.p').textContent = k ? CLEAR : VAGUE.prompt; $(el, '.lb').textContent = k ? '決まっていること' : 'AIが勝手に決めてしまうこと';
           $(el, '.ls').innerHTML = VAGUE.items.map(([a, b]) => `<div><b>${a}</b><span>${k ? '決定済み' : b}</span><em class="${k ? 'ok' : ''}">${k ? '✓' : '推測'}</em></div>`).join('');
-          verdict($(el, '.res'), k ? 'ok' : 'bad', k ? '✅ 9つの判断がすべて言葉になっています。<b>完了条件</b>まで書いてあるので、AIも自分で確認できます。' : '❌ 1行の依頼の裏に、<b>9つの未決事項</b>があります。AIはそれぞれを推測で決め、気に入らなければ作り直しになります。'); }).el); },
+          verdict($(el, '.res'), k ? 'ok' : 'bad', k ? '✓ 9つの判断がすべて言葉になっています。<b>完了条件</b>まで書いてあるので、AIも自分で確認できます。' : '✗ 1行の依頼の裏に、<b>9つの未決事項</b>があります。AIはそれぞれを推測で決め、気に入らなければ作り直しになります。'); }).el); },
         desc:'同じ「ログイン機能」でも、決めるべきことは山ほどあります。全部を自分で書けなくても大丈夫。<b>「作る前に、決めるべきことを質問して」</b>と頼むと、AIが未決事項を洗い出してくれます。決まったことは <code>docs/spec.md</code> に残しましょう。',
         prompt:'〇〇機能を作りたいです。すぐにコードを書かずに、まず実装に必要な判断（方法・画面・データ・エラー時の動き・権限・見た目・使うサービス）を質問リストにして。私が答えたら、その内容を仕様書（docs/spec.md）にまとめてから実装して。' },
       { name:'ユーザーストーリーと受け入れ条件', en:'User story + acceptance criteria', h:520, wide:true, tags:['体験','テンプレ'],
@@ -188,11 +188,11 @@ TABS.push({ id:'design', label:'画面と流れを設計する', icon:'🗺',
         init:(el) => seq(el, { actors:[{ label:'利用者' }, { label:'画面' }, { label:'サーバー' }], steps:[
           { f:0, t:1, label:'メールとパスワードを入力', note:'入力した瞬間に、形式の間違い（@がない・短すぎ）を<b>画面側で</b>知らせる。' },
           { f:1, t:2, label:'登録を送信', note:'ボタンは送信中は押せないようにする（二重登録の防止）。' },
-          { f:2, t:1, label:'❌ すでに登録済み', bad:true, dash:true, note:'<b>失敗の流れ①</b>：「このメールでは登録できません。ログインまたはパスワード再設定へ」と案内。登録の有無を明かしすぎない（セキュリティ辞典参照）。' },
+          { f:2, t:1, label:'✗ すでに登録済み', bad:true, dash:true, note:'<b>失敗の流れ①</b>：「このメールでは登録できません。ログインまたはパスワード再設定へ」と案内。登録の有無を明かしすぎない（セキュリティ辞典参照）。' },
           { f:2, t:1, label:'✓ 仮登録・確認メール送信', dash:true, good:true, note:'仮登録して、確認メールを送ります。' },
           { f:1, t:0, label:'「メールを確認してください」', dash:true, note:'次にやることをはっきり伝える。「届かない場合は迷惑メールフォルダ／再送ボタン」も。' },
           { f:0, t:2, label:'メールのリンクを開く', note:'リンクを開くと本登録。' },
-          { f:2, t:1, label:'❌ リンクの期限切れ', bad:true, dash:true, note:'<b>失敗の流れ②</b>：「期限が切れました。もう一度送信」ボタンを出す。' },
+          { f:2, t:1, label:'✗ リンクの期限切れ', bad:true, dash:true, note:'<b>失敗の流れ②</b>：「期限が切れました。もう一度送信」ボタンを出す。' },
           { f:2, t:1, label:'✓ 本登録 → 初期設定へ', good:true, dash:true, note:'登録完了。いきなり空っぽの画面ではなく、<b>最初の1歩</b>（プロフィール設定・使い方）に案内する。' },
         ]}),
         desc:'1つの機能にも、<b>うまくいく流れ（ハッピーパス）と、失敗したときの流れ</b>があります。失敗の流れでは「何が起きたか」と「次に何をすればいいか」を必ず示すこと。設計の段階で書き出しておくと、AIへの指示に漏れがなくなります。',
@@ -228,7 +228,7 @@ TABS.push({ id:'tasks', label:'作業を分けて進める', icon:'🧩',
           const render = (nodes, path) => nodes.map(([n, lv, sz, ch], i) => { const id = path + i; if (!ch) leaves.push([id, n, sz]); return `<div class="lv${lv}" data-id="${id}" style="padding-inline-start:${lv * 18 + 4}px">${ch ? `<span class="tg" data-t="${id}">▾</span>` : '<span class="tg">・</span>'}${esc(n)}${sz ? `<span class="sz ${sz}">${sz}</span>` : ''}</div>${ch ? `<div data-k="${id}">${render(ch, id + '-')}</div>` : ''}`; }).join('');
           $(el, '.t').innerHTML = render(TREE, ''); $$(el, '[data-t]').forEach(t => t.onclick = () => { const b = $(el, `[data-k="${t.dataset.t}"]`), open = b.style.display !== 'none'; b.style.display = open ? 'none' : ''; t.textContent = open ? '▸' : '▾'; });
           $(el, '.ord').onclick = () => { let k = 0; $$(el, '.t div[data-id]').forEach(d => d.classList.remove('hl')); const seqL = leaves.filter(l => !/グラフ|AIで/.test(l[1])).concat(leaves.filter(l => /グラフ|AIで/.test(l[1])));
-            const iv = setInterval(() => { if (k >= seqL.length){ clearInterval(iv); verdict($(el, '.res'), 'ok', '✅ 機能ごとに上から順に、<b>1つ終わるたびに動作確認とコミット</b>。大きい（L）タスクは最後に、さらに分けてから。'); return; } const d = $(el, `[data-id="${seqL[k][0]}"]`); d.classList.add('hl'); verdict($(el, '.res'), '', `${k + 1}. ${esc(seqL[k][1])}`); k++; }, 380); };
+            const iv = setInterval(() => { if (k >= seqL.length){ clearInterval(iv); verdict($(el, '.res'), 'ok', '✓ 機能ごとに上から順に、<b>1つ終わるたびに動作確認とコミット</b>。大きい（L）タスクは最後に、さらに分けてから。'); return; } const d = $(el, `[data-id="${seqL[k][0]}"]`); d.classList.add('hl'); verdict($(el, '.res'), '', `${k + 1}. ${esc(seqL[k][1])}`); k++; }, 380); };
         },
         desc:'大きな目標（エピック）→ 機能 → タスクと、<b>1回の依頼で終わる大きさ</b>まで分けます。目安は「AIの変更を自分で読んで確認できる量」。大きいタスク（L）はさらに分けるか、まず調査だけ頼みます。分解自体もAIに手伝ってもらえます。',
         prompt:'このアプリのMVPを作るためのタスクを、機能ごとに分解して。各タスクは「1回の依頼で実装でき、変更を目で確認できる大きさ」にして、S/M/L の大きさと、依存関係を考えた実施順を付けて。GitHub の Issue として登録できる形（タイトル・説明・受け入れ条件）でお願い。' },
@@ -238,7 +238,7 @@ TABS.push({ id:'tasks', label:'作業を分けて進める', icon:'🧩',
           const order = () => mode ? F.flatMap((_, f) => [2, 1, 0].map(l => [l, f])) : [2, 1, 0].flatMap(l => F.map((_, f) => [l, f]));
           const draw = () => { const done = order().slice(0, w), set = new Set(done.map(([l, f]) => l + '-' + f)); const works = F.filter((_, f) => L.every((_, l) => set.has(l + '-' + f)));
             $(el, '.g').innerHTML = '<b></b>' + F.map(f => `<b>${f}</b>`).join('') + L.map((l, li) => `<b>${l}</b>` + F.map((f, fi) => `<i class="${set.has(li + '-' + fi) ? 'done' + (works.includes(f) ? ' ok' : '') : ''}">${set.has(li + '-' + fi) ? '✓' : ''}</i>`).join('')).join('');
-            $(el, '.wk').textContent = `${w}週目`; verdict($(el, '.res'), works.length ? 'ok' : w ? 'warn' : '', w === 0 ? '「1週間進める」を押してください。' : works.length ? `✅ 使える機能：<b>${works.join('・')}</b>（緑）。動くものを見て、早めに方向修正できます。` : `⚠ ${w}週間作業したのに、<b>まだ使える機能が0個</b>。全部そろうまで、方向が合っているか確かめられません。`); };
+            $(el, '.wk').textContent = `${w}週目`; verdict($(el, '.res'), works.length ? 'ok' : w ? 'warn' : '', w === 0 ? '「1週間進める」を押してください。' : works.length ? `✓ 使える機能：<b>${works.join('・')}</b>（緑）。動くものを見て、早めに方向修正できます。` : `⚠ ${w}週間作業したのに、<b>まだ使える機能が0個</b>。全部そろうまで、方向が合っているか確かめられません。`); };
           $(el, '.sw').replaceWith(seg(['横に切る（層ごと）', '縦に切る（機能ごと）'], k => { mode = k; w = 0; draw(); }).el);
           $(el, '.nx').onclick = () => { if (w < 9){ w++; draw(); } }; $(el, '.rs').onclick = () => { w = 0; draw(); }; },
         desc:'<b>横に切る</b>＝DBを全部 → APIを全部 → 画面を全部、の順。最後まで何も動きません。<b>縦に切る</b>＝1つの機能をDB・API・画面まで一気に通す。毎回「動くもの」ができるので、確かめながら進められます。AIとの開発では<b>縦切りが基本</b>です。',
@@ -248,7 +248,7 @@ TABS.push({ id:'tasks', label:'作業を分けて進める', icon:'🧩',
         init:(el) => { const st = KB0.map(k => [...k]);
           const draw = () => { const cols = ['todo', 'doing', 'done']; cols.forEach((c, ci) => { const box = $(el, '.' + c), head = box.firstElementChild; box.innerHTML = ''; box.append(head); st.forEach((s, i) => { if (s[1] === ci){ const d = document.createElement('div'); d.className = 'card'; d.textContent = s[0]; d.onclick = () => { if (s[1] < 2){ s[1]++; draw(); } }; box.append(d); } }); });
             const doing = st.filter(s => s[1] === 1).length; $(el, '.doing').classList.toggle('over', doing > 2);
-            verdict($(el, '.res'), doing > 2 ? 'bad' : st.every(s => s[1] === 2) ? 'ok' : '', doing > 2 ? `❌ 作業中が <b>${doing}個</b>。AIとの会話・ブランチ・確認が混ざって、どれも終わらなくなります。1つ終わらせてから次へ。` : st.every(s => s[1] === 2) ? '✅ すべて完了！' : 'カードをクリックすると右の列へ進みます。'); };
+            verdict($(el, '.res'), doing > 2 ? 'bad' : st.every(s => s[1] === 2) ? 'ok' : '', doing > 2 ? `✗ 作業中が <b>${doing}個</b>。AIとの会話・ブランチ・確認が混ざって、どれも終わらなくなります。1つ終わらせてから次へ。` : st.every(s => s[1] === 2) ? '✓ すべて完了！' : 'カードをクリックすると右の列へ進みます。'); };
           draw(); },
         desc:'<b>かんばん</b>は「やること・作業中・完了」の3列でタスクを見える化する方法。大事なのは<b>作業中の数に上限（WIP制限）</b>を設けること。AIに並行して複数のことを頼むと、変更が混ざって確認できなくなります。1つ終わらせてから次へ。GitHub Projects・Trello・Notion で作れます。',
         prompt:'GitHub Projects でかんばんボード（Todo / In Progress / Done）を作り、MVPのタスクをIssueとして登録して。In Progress は同時に2つまでのルールで進めたいので、今やるべき2つを選んで。' },

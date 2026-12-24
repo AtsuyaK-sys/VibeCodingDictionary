@@ -118,7 +118,7 @@ TABS.push({ id:'learn', label:'学習のしくみ', icon:'📈',
           const draw = () => { g.clearRect(0, 0, c.w, c.h); g.strokeStyle = c.bd; g.lineWidth = 2; const cur = []; for (let w = -2.2; w <= 4.2; w += .05) cur.push([X(w), Y(f(w))]); line(g, cur); g.fillStyle = c.mut; g.font = `12px ${c.ff}`; g.fillText('誤差 ↑', 8, 16); g.textAlign = 'center'; g.fillText('← モデルの数字（重み）→', X(1), c.h - 8); g.fillText('ここが一番小さい', X(1), Y(0) + 22); g.textAlign = 'left';
             g.strokeStyle = c.acc; g.lineWidth = 1.5; line(g, tr.map(w => [X(clamp(w, -2.2, 4.2)), Y(f(w))])); tr.forEach((w, i) => dot(g, X(clamp(w, -2.2, 4.2)), Y(f(w)), i === tr.length - 1 ? 7 : 3.5, i === tr.length - 1 ? c.bad : c.acc));
             const w = tr[tr.length - 1], n = tr.length - 1, done = Math.abs(w - 1) < .02, out = Math.abs(w) > 6;
-            verdict($(el, '.res'), out ? 'bad' : done ? 'ok' : st.lr >= 1 ? 'bad' : '', `${n} 歩目　誤差 = <b>${f2(f(w))}</b>　` + (out ? '❌ 学習率が大きすぎて、谷を飛び越えるたびに遠ざかっています（<b>発散</b>）。' : done ? `✓ ${n} 歩で谷の底に着きました。${st.lr < .08 ? '学習率が小さいと、着くまでに時間がかかります。' : ''}` : st.lr >= 1 ? '学習率が大きすぎて、谷の両側を行ったり来たりしています。' : '坂の傾きを見て、下る向きに「傾き × 学習率」だけ進みます。')); };
+            verdict($(el, '.res'), out ? 'bad' : done ? 'ok' : st.lr >= 1 ? 'bad' : '', `${n} 歩目　誤差 = <b>${f2(f(w))}</b>　` + (out ? '✗ 学習率が大きすぎて、谷を飛び越えるたびに遠ざかっています（<b>発散</b>）。' : done ? `✓ ${n} 歩で谷の底に着きました。${st.lr < .08 ? '学習率が小さいと、着くまでに時間がかかります。' : ''}` : st.lr >= 1 ? '学習率が大きすぎて、谷の両側を行ったり来たりしています。' : '坂の傾きを見て、下る向きに「傾き × 学習率」だけ進みます。')); };
           $(el, '.go').onclick = () => { tr = [W0]; on = true; acc = 0; draw(); }; c.redraw = draw; draw();
           return VD.loop(c.box, (dt) => { if (!on) return; acc += dt; if (acc < .22) return; acc = 0; const w = tr[tr.length - 1]; tr.push(w - st.lr * 2 * (w - 1)); if (Math.abs(tr[tr.length - 1] - 1) < .02 || Math.abs(tr[tr.length - 1]) > 6 || tr.length > 40) on = false; draw(); }); },
         desc:'学習は、霧の中で<b>足元の傾きだけを頼りに谷底を目指す</b>ようなものです。1歩の大きさを決めるのが<b>学習率</b>。小さすぎるといつまでも着かず、大きすぎると谷を飛び越えて行ったり来たりし、さらに大きいとどんどん遠ざかります。スライダーを 0.05・0.5・1.05 にして比べてみてください。',
@@ -135,7 +135,7 @@ TABS.push({ id:'learn', label:'学習のしくみ', icon:'📈',
             g.fillStyle = c.mut; g.font = `12px ${c.ff}`; ['● 学習に使った点　○ 初めて見る点（テスト）', '点線 = 本当の関係'].forEach((s, i) => g.fillText(s, 8, 18 + i * 18));
             $(el, '.k').innerHTML = `<div>学習データの誤差<b>${f2(a * 100, 1)}</b></div><div>テストの誤差<b>${f2(b * 100, 1)}</b></div><div>テスト ÷ 学習<b>${a < .0005 ? '∞' : f2(b / a, 1) + '倍'}</b></div><div>調整できる数字<b>${st.d + 1}個</b></div>`;
             const over = st.d >= 6 && b > a * 2.5, under = a > .1;
-            verdict($(el, '.res'), over ? 'bad' : under ? 'warn' : 'ok', over ? '❌ <b>過学習</b>：学習に使った点にはぴったりなのに、初めて見る点では大きく外れます。点の<b>たまたまのゆれ</b>まで覚えてしまいました。' : under ? '単純すぎて、学習に使った点にも合っていません（<b>未学習</b>）。' : '✓ ちょうどよい複雑さ。初めて見る点にもよく合っています（<b>汎化</b>できている）。'); };
+            verdict($(el, '.res'), over ? 'bad' : under ? 'warn' : 'ok', over ? '✗ <b>過学習</b>：学習に使った点にはぴったりなのに、初めて見る点では大きく外れます。点の<b>たまたまのゆれ</b>まで覚えてしまいました。' : under ? '単純すぎて、学習に使った点にも合っていません（<b>未学習</b>）。' : '✓ ちょうどよい複雑さ。初めて見る点にもよく合っています（<b>汎化</b>できている）。'); };
           c.redraw = draw; draw(); },
         desc:'モデルを複雑にするほど、<b>学習に使ったデータ</b>にはよく合います。でも、複雑にしすぎると、データのたまたまのゆれまで丸暗記してしまい、<b>初めて見るデータ</b>で外れます。これが<b>過学習</b>。だからデータを「学習用」と「テスト用」に分け、<b>テスト用での成績</b>で良し悪しを決めます。次数を 1 → 3 → 9 と動かしてみてください。',
         prompt:'機械学習のモデルで、学習データでは正解率98%なのにテストデータでは70%しか出ない。過学習だと思うので、考えられる原因と対策（データを増やす・モデルを単純にする・正則化・早期終了 など）を、試しやすい順に教えて。' },

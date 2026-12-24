@@ -125,7 +125,7 @@ TABS.push({ id:'perf', label:'速さ・インデックス', icon:'⚡',
         init:(el) => { const run = () => { const n = +$(el, '.n').value, l = +$(el, '.l').value, a = (n + 1) * l, b = 2 * l; $(el, '.nv').textContent = n + '件'; $(el, '.lv').textContent = l + 'ms';
             $(el, '.a').style.width = '100%'; $(el, '.b').style.width = (b / a * 100) + '%'; $(el, '.at').textContent = a.toLocaleString() + 'ms'; $(el, '.bt').textContent = b + 'ms';
             $(el, '.qs').innerHTML = '<i></i>' + '<i class="bad"></i>'.repeat(n) + `<span class="kt-lbl">${n + 1}回 → まとめれば2回</span>`; };
-          $(el, '.code').textContent = '// ❌ N+1：記事ごとに作者を取りに行く\nconst posts = await db.post.findMany();\nfor (const p of posts) p.author = await db.user.findUnique({ where: { id: p.userId } });\n\n// ✅ 1回でつないで取る\nconst posts = await db.post.findMany({ include: { author: true } });';
+          $(el, '.code').textContent = '// ✗ N+1：記事ごとに作者を取りに行く\nconst posts = await db.post.findMany();\nfor (const p of posts) p.author = await db.user.findUnique({ where: { id: p.userId } });\n\n// ✓ 1回でつないで取る\nconst posts = await db.post.findMany({ include: { author: true } });';
           $$(el, 'input').forEach(x => x.oninput = run); run(); },
         desc:'一覧を取ったあと、<b>1件ずつループの中で関連データを取りに行く</b>と、件数分の問い合わせが発生します（1＋N回）。ローカルでは気づかず、本番（DBが離れた場所）で急に遅くなる典型。<b>JOIN・include・IN でまとめて取得</b>します。AIが書いたコードの <code>for</code> や <code>map</code> の中の <code>await</code> は要チェック。',
         prompt:'このコードにN+1問題がないか確認して。ループの中でDBやAPIを呼んでいる箇所を探し、JOIN・include（Prisma）・select の埋め込み（Supabase）・IN 句でまとめて取得する形に直して。' },

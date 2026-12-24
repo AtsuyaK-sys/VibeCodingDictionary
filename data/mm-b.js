@@ -150,7 +150,7 @@ TABS.push({ id:'collision', label:'当たり判定', icon:'💥',
             g.globalAlpha = .35; b.tr.slice(0, -1).forEach(x => dot(g, x, y, r, c.mut)); g.globalAlpha = 1; dot(g, b.x, y, r, b.hit ? c.bad : c.blue);
             const head = `1フレームに進む距離 = 速さ × dt = <b>${Math.round(step)}</b>px（壁 ${ww}px ＋ 弾 ${r * 2}px = ${ww + r * 2}px）\n`;
             if (b.hit) setOut(el, '.res', head + (k ? '✓ 前の位置から今の位置への<b>線分</b>が壁をまたいだかで判定するので、どんなに速くても当たります（連続的な衝突判定）。' : '当たりました。速さを上げて、1フレームの移動が壁＋弾の大きさを超えると…？'), 'ok');
-            else if (b.out) setOut(el, '.res', head + '❌ 弾の位置が壁の<b>手前と向こう側</b>にしか来なかったので、<b>すり抜けました</b>。', 'bad');
+            else if (b.out) setOut(el, '.res', head + '✗ 弾の位置が壁の<b>手前と向こう側</b>にしか来なかったので、<b>すり抜けました</b>。', 'bad');
             else setOut(el, '.res', head + '飛んでいます…', ''); }); },
         desc:'当たり判定を「各フレームの位置」だけで行うと、<b>1フレームに進む距離が壁より大きい</b>とき、弾は壁の手前→向こう側へワープして<b>すり抜けます</b>（トンネリング）。対策は ①前の位置から今の位置への<b>線分</b>で判定する（連続的な衝突判定）②1フレームを細かく分けて何回か判定する ③壁を厚くする・速さに上限を付ける。',
         prompt:'このゲームで、速い弾が薄い壁や敵をすり抜けてしまう。前フレームの位置から今の位置への線分と、壁や敵の四角が交わるかで判定する方法（レイキャスト）に直して。当たった場合は、当たった地点も返して。' },
@@ -238,7 +238,7 @@ TABS.push({ id:'curves', label:'曲線と経路', icon:'➰',
             const t = T(s), t2 = Math.min(1, t + .01), p = B(t), p1 = B(t2 - .01), p2 = B(t2), ang = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]);
             g.save(); g.translate(p[0], p[1]); g.rotate(ang); g.fillStyle = c.bad; g.beginPath(); g.moveTo(14, 0); g.lineTo(-10, -9); g.lineTo(-10, 9); g.closePath(); g.fill(); g.restore(); P.forEach(q => dot(g, q[0], q[1], 6, c.mut));
             const mx = Math.max(...ds), mn = Math.min(...ds);
-            setOut(el, '.res', k ? `✓ 曲線の長さの表（全長 ${Math.round(lut[200])}px を200区間で測定）から<b>距離 → t</b> を逆引き。点の間隔がそろい（${Math.round(mn)}〜${Math.round(mx)}px）、<b>一定の速さ</b>で進みます。向きは少し先の点との差の atan2。` : `❌ t を一定に増やすと、制御点が近い所で詰まり、離れた所で間延びします。点の間隔が <b>${Math.round(mn)}〜${Math.round(mx)}px</b>（最大 ${f2(mx / (mn || 1), 1)} 倍）＝<b>速さが変わる</b>。`, k ? 'ok' : 'bad'); }); },
+            setOut(el, '.res', k ? `✓ 曲線の長さの表（全長 ${Math.round(lut[200])}px を200区間で測定）から<b>距離 → t</b> を逆引き。点の間隔がそろい（${Math.round(mn)}〜${Math.round(mx)}px）、<b>一定の速さ</b>で進みます。向きは少し先の点との差の atan2。` : `✗ t を一定に増やすと、制御点が近い所で詰まり、離れた所で間延びします。点の間隔が <b>${Math.round(mn)}〜${Math.round(mx)}px</b>（最大 ${f2(mx / (mn || 1), 1)} 倍）＝<b>速さが変わる</b>。`, k ? 'ok' : 'bad'); }); },
         desc:'ベジェ曲線の t を一定に増やしても、<b>一定の速さにはなりません</b>（制御点が近い所ではゆっくり、遠い所では速い）。等速で動かしたいときは、曲線を細かく区切って<b>長さの表（LUT）</b>を作り、「進んだ距離 → t」を逆引きします。SVG なら <code>path.getTotalLength()</code> と <code>getPointAtLength()</code> がこの計算を代わりにやってくれます。',
         prompt:'SVG の曲線のパスに沿って、飛行機のアイコンを一定の速さで飛ばしたい。path.getTotalLength() と getPointAtLength() で位置を求め、少し先の点との差から角度を出して、アイコンを進行方向に向けて。',
         code:"const path = document.querySelector('#route');\nconst total = path.getTotalLength();\n\nfunction place(progress) {                 // 0〜1（距離の割合 ＝ 等速）\n  const d = progress * total;\n  const p = path.getPointAtLength(d);\n  const q = path.getPointAtLength(Math.min(total, d + 1));\n  const deg = Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI;\n  plane.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${deg})`);\n}" },

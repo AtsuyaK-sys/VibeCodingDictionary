@@ -27,7 +27,7 @@ TABS.push({ id:'safety', label:'データを守る・変更する', icon:'🛡',
             const ok = err ? step("UPDATE accounts SET balance = balance + 1000 WHERE nme = 'B';  -- 打ち間違い") : step("UPDATE accounts SET balance = balance + 1000 WHERE name = 'B';");
             if (tx) step(ok ? 'COMMIT;' : 'ROLLBACK;  -- 途中で失敗したので全部取り消し');
             show(); const tot = db.exec('SELECT SUM(balance) FROM accounts')[0].values[0][0];
-            log(tot === 15000 ? 'ok' : 'bad', tot === 15000 ? (ok ? '→ 送金完了。合計は15,000円のまま' : '→ 取り消されたので、お金は消えていない') : `→ ❌ 1,000円が消えた！（合計 ${tot.toLocaleString()}円）`); $(el, '.log').scrollTop = 1e6; };
+            log(tot === 15000 ? 'ok' : 'bad', tot === 15000 ? (ok ? '→ 送金完了。合計は15,000円のまま' : '→ 取り消されたので、お金は消えていない') : `→ ✗ 1,000円が消えた！（合計 ${tot.toLocaleString()}円）`); $(el, '.log').scrollTop = 1e6; };
           $(el, '.rs').onclick = reset; reset(); return () => db && db.close(); },
         desc:'「Aの残高を減らす」と「Bの残高を増やす」の間で失敗すると、<b>お金が消えます</b>。<b>トランザクション</b>でまとめると、途中で失敗したら <code>ROLLBACK</code> で全部なかったことにでき、成功したら <code>COMMIT</code> で確定します。注文と在庫、ポイントの付与と消費など、<b>2つ以上の書き込みがセットの処理</b>には必ず使います。',
         prompt:'注文の確定処理（注文の作成・在庫の減算・ポイントの消費）を1つのトランザクションにまとめて、どこかで失敗したら全部取り消されるようにして。Supabaseなら、この処理をPostgreSQLの関数（RPC）にして呼び出す形で。' },
@@ -90,7 +90,7 @@ TABS.push({ id:'types', label:'データ型・日付・お金', icon:'🔢',
     C('ずれる・おかしくなる理由を見る', [
       { name:'お金を小数で計算すると', en:'Floating point money', h:330, tags:['体験','事故注意'],
         demo:'<div class="kt"><div class="kt-row"><button type="button" class="kt-btn pri add">0.1ドルの商品をカートに追加</button><button type="button" class="kt-btn sm rs">空にする</button></div><div class="db-len"><div><span>小数（float）で合計</span><b class="f">0</b></div><div><span>整数（セント）で合計</span><b class="i">0</b></div></div><div class="kt-code js"></div><div class="kt-verdict res">何回か押してみてください。</div></div>',
-        init:(el) => { let f = 0, c = 0, n = 0; const draw = () => { $(el, '.f').textContent = String(f); $(el, '.i').textContent = (c / 100).toFixed(2) + `（${c}セント）`; $(el, '.js').textContent = `// JavaScript\n0.1 + 0.2        // → ${0.1 + 0.2}\n0.1 * 3 === 0.3  // → ${0.1 * 3 === 0.3}`; const bad = Math.abs(f - c / 100) > 0 && String(f) !== (c / 100).toString(); $(el, '.res').className = 'kt-verdict res ' + (bad ? 'bad' : ''); $(el, '.res').innerHTML = n ? (bad ? `❌ ${n}個で <b>${f}</b>。小数は2進数で正確に表せないため、ごくわずかにずれます。合計・比較・端数処理で事故になります。` : `${n}個。今はたまたま一致していますが、もう少し押すと…`) : '何回か押してみてください。'; };
+        init:(el) => { let f = 0, c = 0, n = 0; const draw = () => { $(el, '.f').textContent = String(f); $(el, '.i').textContent = (c / 100).toFixed(2) + `（${c}セント）`; $(el, '.js').textContent = `// JavaScript\n0.1 + 0.2        // → ${0.1 + 0.2}\n0.1 * 3 === 0.3  // → ${0.1 * 3 === 0.3}`; const bad = Math.abs(f - c / 100) > 0 && String(f) !== (c / 100).toString(); $(el, '.res').className = 'kt-verdict res ' + (bad ? 'bad' : ''); $(el, '.res').innerHTML = n ? (bad ? `✗ ${n}個で <b>${f}</b>。小数は2進数で正確に表せないため、ごくわずかにずれます。合計・比較・端数処理で事故になります。` : `${n}個。今はたまたま一致していますが、もう少し押すと…`) : '何回か押してみてください。'; };
           $(el, '.add').onclick = () => { f += 0.1; c += 10; n++; draw(); }; $(el, '.rs').onclick = () => { f = 0; c = 0; n = 0; draw(); }; draw(); },
         desc:'コンピューターの小数（float / double / JavaScriptのnumber）は、<b>0.1 を正確に表せません</b>。お金は<b>最小単位の整数</b>（円・セント）で持つか、DBでは <code>numeric</code> / <code>decimal</code> 型を使います。消費税などの<b>端数処理（切り捨て・四捨五入）をいつ・どこで行うか</b>も決めて、計算結果を保存します。',
         prompt:'金額を扱っている箇所をすべて確認して、DBは integer（円）または numeric、JavaScript側も整数で計算するように直して。消費税の端数処理（切り捨て）のタイミングを統一し、関数にまとめて。' },
@@ -102,7 +102,7 @@ TABS.push({ id:'types', label:'データ型・日付・お金', icon:'🔢',
             const real = Date.UTC(y, mo - 1, da, h - 9, mi); const shown = tz ? real : Date.UTC(y, mo - 1, da, h, mi); // タイムゾーンなしの値を、サーバー（UTC）がUTCとして読んでしまう
             $(el, '.st').textContent = tz ? `保存される値：${new Date(real).toISOString().replace('.000', '')}（UTCに直して保存。いつの時点かが一意に決まる）` : `保存される値：${d} ${t}:00（ゾーン情報なし）\n→ UTCで動くサーバーは「UTCの${t}」と解釈する`;
             $(el, '.tz').innerHTML = C3.map(([n, z], i) => `<div class="${!tz && i === 0 ? 'bad' : ''}">${n}<b>${fmt(shown, z)}</b></div>`).join('');
-            $(el, '.res').className = 'kt-verdict res ' + (tz ? 'ok' : 'bad'); $(el, '.res').innerHTML = tz ? '✅ 東京では入力どおりの時刻、ほかの国ではその国の時刻で正しく表示されます。' : `❌ 東京の表示が <b>9時間後</b> にずれました。日本時間のつもりの値が、UTCとして扱われたためです。`; };
+            $(el, '.res').className = 'kt-verdict res ' + (tz ? 'ok' : 'bad'); $(el, '.res').innerHTML = tz ? '✓ 東京では入力どおりの時刻、ほかの国ではその国の時刻で正しく表示されます。' : `✗ 東京の表示が <b>9時間後</b> にずれました。日本時間のつもりの値が、UTCとして扱われたためです。`; };
           $(el, '.sw').replaceWith(seg(['timestamp（ゾーンなし）', 'timestamptz'], k => { tz = k; run(); }, 1).el); $(el, '.dt').oninput = run; },
         desc:'日時は<b>「いつの瞬間か」が一意に決まる形</b>で保存します。PostgreSQLでは <code>timestamptz</code>（timestamp with time zone）を使い、内部的にはUTCで保存、表示するときに利用者のタイムゾーンに変換します。サーバー（Vercelなど）は普通UTCで動くので、ゾーンなしの値は日本時間とずれる原因になります。',
         prompt:'日時を扱う列をすべて timestamptz に統一し、保存はUTC、画面表示は利用者のタイムゾーン（日本なら Asia/Tokyo）で行うようにして。日付だけを扱う誕生日のような列は date 型にして。' },
