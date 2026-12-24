@@ -41,12 +41,12 @@
 .xs-head small{ margin-left:auto; font-size:12.5px; color:var(--muted); }
 /* 上の帯のすぐ下に付いてくる。下には付けない（画面の側の、下の帯とぶつからない）。--xs-bar は、下をふさぐ高さで、いつも0 */
 .xs{ --xs-bar:0px; }
-.xs-bar{ position:sticky; top:var(--xs-head, 103px); z-index:6; display:flex; align-items:center; gap:4px 14px; padding:5px 12px; background:var(--surface); border-bottom:1px solid var(--border-strong); color:var(--text); }
+.xs-bar{ position:sticky; top:var(--xs-head, 103px); z-index:6; display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; padding:5px 12px; background:var(--surface); border-bottom:1px solid var(--border-strong); color:var(--text); }
 .xs-bar .xs-steps{ flex:0 0 430px; }
-.xs-bar .xs-say{ flex:1 1 0; min-width:0; }
+.xs-bar .xs-say{ flex:1 1 620px; min-width:0; }   /* 1段に入らない幅では、説明と試すボタンが2段目へ */
 .xs-frozen .xs .xs-bar{ position:static; }
 .xs-steps{ display:grid; grid-template-columns:repeat(var(--n), minmax(0, 1fr)); gap:4px; }
-.xs :is(.xs-bar, .xs-say, .xs-tools, .xs-panel) button{ min-height:44px; border:1px solid var(--border-strong); border-radius:8px; background:var(--surface); color:var(--text); font:700 13px/1.3 var(--font); cursor:pointer; }
+.xs :is(.xs-bar, .xs-say, .xs-tools, .xs-panel) button{ min-height:44px; border:1px solid var(--border-strong); border-radius:3px; background:var(--surface); color:var(--text); font:700 13px/1.3 var(--font); cursor:pointer; }
 .xs-steps button{ display:flex; align-items:center; justify-content:center; gap:5px; padding:0; white-space:nowrap; }
 .xs-steps button b{ font:700 12px/1 var(--mono); color:var(--muted); }
 .xs-steps button.past{ background:var(--accent-soft); border-color:var(--accent-line); }
@@ -60,10 +60,10 @@
 .xs-acts span{ font-size:12px; font-weight:700; color:var(--muted); white-space:nowrap; }
 .xs-acts button{ padding:0 10px !important; white-space:nowrap; font-size:12.5px !important; }
 .xs .xs-acts button.do{ background:var(--accent-soft); border:2px solid var(--accent); color:var(--text); }
-.xs .xs-acts button.chg{ border-radius:999px; }
+.xs .xs-acts button.chg{ padding:0 6px !important; border-color:transparent; background:none; text-decoration:underline; text-decoration-color:var(--border-strong); text-underline-offset:5px; }
 .xs-now b{ margin-right:.7em; color:var(--accent); }
 .xs-tools{ display:flex; flex-wrap:wrap; justify-content:flex-end; gap:0 4px; padding:2px 12px; background:var(--surface); border-bottom:1px solid var(--border); }
-.xs .xs-tools button{ position:static; width:auto; height:auto; min-height:44px; padding:0 12px; border-color:transparent; border-radius:8px; opacity:1; background:none; font-size:12.5px; color:var(--muted); text-decoration:underline; text-underline-offset:4px; white-space:nowrap; }
+.xs .xs-tools button{ position:static; width:auto; height:auto; min-height:44px; padding:0 12px; border-color:transparent; border-radius:3px; opacity:1; background:none; font-size:12.5px; color:var(--muted); text-decoration:underline; text-underline-offset:4px; white-space:nowrap; }
 .xs .xs-tools button[aria-pressed=true]{ color:var(--accent-ink); background:var(--accent); text-decoration:none; }
 
 /* この組み方の型（穴うめ） */
@@ -101,8 +101,8 @@ u.own{ text-decoration:underline; text-decoration-color:var(--accent); text-deco
 .xs-facts dd{ margin:0; font-size:12.5px; line-height:1.7; }
 .xs-facts li{ padding-left:1em; text-indent:-1em; }
 .xs-facts li::before{ content:"・"; }
-.xs-panel .xs-mine{ margin-top:10px; padding:8px 12px; border-left:4px solid var(--accent); background:var(--accent-soft); font-size:13px; }
-.xs-mine b{ display:block; font-size:12px; color:var(--accent); }
+.xs-panel .xs-mine{ margin-top:14px; padding:10px 0 0; border-top:2px solid var(--text); font-size:13px; }
+.xs-mine b{ display:block; font-size:12px; }
 .xs-panel .xs-common{ margin-top:10px; padding-top:10px; border-top:1px solid var(--border); }
 .xs-common b{ display:block; font-size:12px; color:var(--muted); }
 .xs-fixes{ margin-top:18px; border-top:1px solid var(--border-strong); border-bottom:1px solid var(--border); }
@@ -115,28 +115,11 @@ u.own{ text-decoration:underline; text-decoration-color:var(--accent); text-deco
 .xs-spot.r span{ left:auto; right:-3px; }
 .xs-spot.in span{ bottom:auto; top:0; }
 
-/* ---- このページだけ：最初の画面に、見本の上の方が見えるようにつめる ---- */
-.hero{ padding:14px 0 0; }
-.tabs-inner{ padding-top:2px; }
-.hero h1{ font-size:26px; margin:0 0 4px; }
-.hero :is(.eyebrow, .stats, .where, .doing){ display:none; }   /* 区分は上の「辞典一覧」から行ける */
-.hero .lead{ display:block; margin:0; font-size:14px; }
+/* ---- このページだけ：説明は短いので「続きを読む」は出さない。例の名前のボタン ---- */
 .hero .lead-more{ display:none; }
-.panel{ padding-top:10px; }
-.panel-title{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }   /* タブの名前と同じ文なので、目には出さない */
-.searching .panel-title{ position:static; width:auto; height:auto; clip-path:none; }
-.intro{ margin:0 0 4px; font-size:13px; }
-.sec, .sec:first-of-type{ margin:8px 0; }
-.sec-title{ font-size:15px; }
-.sec-title .no{ display:none; }
-.xs-index{ display:flex; flex-wrap:wrap; gap:6px; }
-.xs-index button{ min-height:44px; padding:0 14px; border:1px solid var(--border-strong); border-radius:8px; background:var(--surface); color:var(--text); font:700 13px/1.3 var(--font); cursor:pointer; }
+.xs-index{ display:flex; flex-wrap:wrap; gap:6px; margin:0 0 30px; }
+.xs-index button{ min-height:44px; padding:0 14px; border:1px solid var(--border-strong); border-radius:3px; background:var(--surface); color:var(--text); font:700 13px/1.3 var(--font); cursor:pointer; }
 .xs-index button:hover{ border-color:var(--accent); }
-/* 1段に入らない幅の窓では、説明と試すボタンを2段目へ */
-@media (min-width:701px) and (max-width:1179px){
-  .xs-bar{ flex-wrap:wrap; }
-  .xs-bar :is(.xs-steps, .xs-say){ flex:1 0 100%; }
-}
 @media (max-width:700px){
   .xs-head{ padding:6px 10px !important; font-size:12.5px; line-height:1.5; }
   .xs-head :is(b, span, small){ flex-basis:100%; margin:0; }

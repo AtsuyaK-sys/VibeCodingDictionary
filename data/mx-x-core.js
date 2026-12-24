@@ -56,7 +56,9 @@ const split = (u) => { const [f, tab] = u[0].split('/'); return { file:f + '.htm
 function item(x){
   const steps = x.steps.map((s) => ({ label:ID[s.id], uses:[], ...s })), mem = { step:steps.length, data:{}, phone:false, seen:{} };
   const search = [steps.map((s) => [s.label, s.now, askText(s), s.mine, s.uses.map((u) => u[1] + ' ' + u[2]).join(' ')].join(' ')).join(' '), plain((x.fixes || []).flat().join(' ')), blank(kataText(x))].join(' ');
-  return { wide:true, replay:false, ...x, prompt:plain(x.prompt) + '\n・どの画面にも付ける文：' + COMMON, html:undefined, build:undefined, steps:undefined, fixes:undefined, xs:{ ...x, steps, asks:steps.map(askText), kataText:blank(kataText(x)) }, search, init:(el) => mount(el, x, steps, mem) };
+  // コピーするコードの頭に、文字化けと、スマホで縮んで出るのを防ぐ行を付ける
+  const code = x.code && (/<!doctype/i.test(x.code) ? x.code : `<!DOCTYPE html>\n<html lang="ja">\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n${x.code}`);
+  return { wide:true, replay:false, ...x, code, prompt:plain(x.prompt) + '\n・どの画面にも付ける文：' + COMMON, html:undefined, build:undefined, steps:undefined, fixes:undefined, xs:{ ...x, steps, asks:steps.map(askText), kataText:blank(kataText(x)) }, search, init:(el) => mount(el, x, steps, mem) };
 }
 
 function mount(el, x, steps, mem){
