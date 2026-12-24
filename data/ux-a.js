@@ -6,6 +6,14 @@ const C = (title, items, note, lg) => ({ title, note, layout:lg ? 'cards lg' : '
 const T = (name, en, desc, prompt, tags, more) => Object.assign({ name, en, desc, prompt, tags }, more || {});
 const verdict = (el, cls, html) => { el.classList.remove('ok', 'bad', 'warn'); if (cls) el.classList.add(cls); el.innerHTML = html; };
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+// 空の画面などに置く、小さな絵（地の色と文字の色だけで描く）
+const ic = (k) => `<svg class="ic" viewBox="0 0 48 48" aria-hidden="true">${{
+  note:'<path fill="currentColor" d="M9 4h30v40H9z"/><path stroke="var(--surface)" stroke-width="3" d="M16 15h16M16 23h16M16 31h9"/>',
+  find:'<circle cx="20" cy="20" r="13" fill="none" stroke="currentColor" stroke-width="5"/><path stroke="currentColor" stroke-width="7" d="M30 30l13 13"/>',
+  done:'<circle cx="24" cy="24" r="20" fill="currentColor"/><path fill="none" stroke="var(--surface)" stroke-width="5" d="M14 25l7 7 14-15"/>',
+  wait:'<circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="5"/><path fill="none" stroke="currentColor" stroke-width="4" d="M24 13v12l8 5"/>',
+  lost:'<path fill="currentColor" d="M21 3h6v42h-6zM8 8h26l7 6-7 6H8zM40 24H16l-7 6 7 6h24z"/>',
+}[k]}</svg>`;
 const ba = (bad, good) => `<div class="ux-ba"><div class="bad">${bad}</div><div class="good">${good}</div></div>`;
 // 文章の中の指定範囲に印を付ける（重なりは先に見つかった方を優先）
 function marks(text, spans){
@@ -41,7 +49,7 @@ TABS.push({ id:'basics', label:'UXライティングの基本', icon:'✍',
   sections:[
     C('触って理解する', [
       { name:'読みやすさチェッカー', en:'Readability checker', h:540, tags:['体験','定番','最重要'], wide:true,
-        demo:'<div class="kt"><textarea class="kt-in tx" rows="4" spellcheck="false" aria-label="文章"></textarea><div class="ux-stats st"></div><div class="ux-out out kt-grow"></div><div class="kt-note">印にマウスを乗せると理由が出ます。黄色＝注意、赤＝直したい、青＝確認。</div></div>',
+        demo:'<div class="kt"><textarea class="kt-in tx" rows="4" spellcheck="false" aria-label="文章"></textarea><div class="ux-stats st"></div><div class="ux-out out"></div><div class="kt-note">印にマウスを乗せると理由が出ます。黄色＝注意、赤＝直したい、青＝確認。</div></div>',
         init:(el) => { const tx = $(el, '.tx'); tx.value = SAMPLE; const run = () => { const t = tx.value, a = analyze(t);
             const st = (c, html) => `<span class="${c}">${html}</span>`;
             $(el, '.st').innerHTML = st(a.avg > 60 ? 'bad' : a.avg > 45 ? 'warn' : 'ok', `1文の平均 <b>${Math.round(a.avg)}</b>字`) + st(Math.max(0, ...a.sents) > 80 ? 'bad' : 'ok', `最長 <b>${Math.max(0, ...a.sents)}</b>字`) + st(a.kanjiRate > 35 ? 'warn' : 'ok', `漢字 <b>${Math.round(a.kanjiRate)}</b>%（目安20〜30%）`) + st(a.kata > 5 ? 'warn' : 'ok', `長いカタカナ語 <b>${a.kata}</b>`) + st(a.spans.length > 6 ? 'bad' : a.spans.length ? 'warn' : 'ok', `気になる所 <b>${a.spans.length}</b>`);
@@ -57,7 +65,7 @@ TABS.push({ id:'basics', label:'UXライティングの基本', icon:'✍',
       { name:'大事なことを先に書く', en:'Front-loading', h:400, tags:['体験','通知'],
         demo:'<div class="kt"><span class="sw"></span><div class="ux-lock lk"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const V = [['いつもご利用いただきありがとうございます。さて、ご予約いただいております11月3日（月）15:00のカットのご予約について、担当者の都合により…', 'bad', '前置きが長く、通知では<b>大事な日時と用件が見えません</b>。'], ['【予約変更のお願い】11/3（月）15:00 のカットは担当の都合で変更が必要です。ご都合の良い日時を選んでください。', 'ok', '✓ <b>用件と日時を先頭</b>に。通知・メールの件名・ボタンは、最初の数文字しか読まれません。']];
-          $(el, '.sw').replaceWith(seg(['前置きから書く', '用件を先に書く'], i => { $(el, '.lk').innerHTML = `<div class="ux-notif"><i>✂</i><b>ヘアサロン ABC</b><span>${esc(V[i][0])}</span></div>`; verdict($(el, '.res'), V[i][1], V[i][2]); }).el); },
+          $(el, '.sw').replaceWith(seg(['前置きから書く', '用件を先に書く'], i => { $(el, '.lk').innerHTML = `<div class="ux-notif"><i>A</i><b>ヘアサロン ABC</b><span>${esc(V[i][0])}</span></div>`; verdict($(el, '.res'), V[i][1], V[i][2]); }).el); },
         desc:'通知・メールの件名・ボタン・見出しは、<b>最初の数文字</b>で読むかどうかが決まります。日本語の手紙のような前置き（「いつも〜ありがとうございます」）は画面では後回しに。<b>結論・用件・数字</b>を先頭に置く（フロントローディング）と、途中で切れても意味が伝わります。',
         prompt:'このアプリのプッシュ通知とメールの件名を見直して、用件・日時・金額など大事な情報が最初の15文字以内に入るように書き直して。前置きのあいさつは本文に回して。' },
     ], null, true),
@@ -89,29 +97,29 @@ TABS.push({ id:'buttons', label:'ボタン・ラベル', icon:'🔘',
   sections:[
     C('触って理解する', [
       { name:'ボタンの言葉を選ぶ', en:'Button labels', h:430, tags:['体験','定番'],
-        demo:'<div class="kt"><span class="sw"></span><div class="kt-lbl ctx"></div><div class="ux-btnrow bs"></div><div class="kt-verdict res kt-grow"></div></div>',
+        demo:'<div class="kt"><span class="sw"></span><div class="kt-lbl ctx"></div><div class="ux-btnrow bs"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { let k = 0; const draw = () => { const [ctx, opts] = BTN[k]; $(el, '.ctx').textContent = `場面：${ctx}`; $(el, '.bs').innerHTML = opts.map(([l, c], i) => `<button type="button" class="ux-b${c === 'ok' && /削除/.test(l) ? ' danger' : ''}" data-i="${i}">${l}</button>`).join('');
             $$(el, '.bs button').forEach(b => b.onclick = () => { const o = opts[+b.dataset.i]; verdict($(el, '.res'), o[1], `「<b>${o[0]}</b>」：${o[2]}`); }); verdict($(el, '.res'), '', 'ボタンを押して、言葉ごとの評価を見てみましょう。'); };
           $(el, '.sw').replaceWith(seg(BTN.map(b => b[0]), i => { k = i; draw(); }).el); },
         desc:'ボタンの言葉は<b>動詞（〜する）</b>で、押した後に何が起きるかを表します。「OK」「はい」は前の文を読まないと意味が分からず、拾い読みでは伝わりません。お金がかかる操作・取り消せない操作は、<b>金額や対象</b>までボタンに書くと、誤操作とトラブルが減ります。',
         prompt:'このアプリのボタンの文言を全部洗い出して、「OK」「はい」「送信」「完了」のような曖昧なものを、押した結果が分かる動詞（保存する・申し込む・削除する）に変えて。お金がかかるボタンには金額を、削除のボタンには対象を入れて。' },
       { name:'確認ダイアログ', en:'Confirmation dialogs', h:430, tags:['体験','最重要'],
-        demo:'<div class="kt"><span class="sw"></span><div class="ux-scr sc"><div class="bar">旅行プラン一覧</div><div style="padding:10px;font-size:12px;color:var(--muted)">・沖縄 3泊4日<br>・京都 日帰り</div></div><div class="kt-verdict res"></div></div>',
-        init:(el) => { const V = [['本当によろしいですか？', '', [['いいえ', ''], ['はい', 'pri']], 'bad', '❌ 何を確認されているのか分かりません。「はい」「いいえ」は質問文を読まないと押せない。'], ['キャンセルしますか？', '予約のキャンセル手続きを中止しますか？', [['キャンセル', ''], ['OK', 'pri']], 'bad', '❌ 「キャンセル」が2つの意味（予約の取り消し／この画面を閉じる）で使われ、どちらを押せばいいか分かりません。'], ['「沖縄 3泊4日」を削除しますか？', '削除すると元に戻せません。共有している2人も見られなくなります。', [['やめる', ''], ['削除する', 'danger']], 'ok', '✓ <b>何が・どうなるか</b>を見出しに。取り消せないことと影響範囲を説明。ボタンは「削除する」と赤色で、もう一方は「やめる」。']];
+        demo:'<div class="kt"><span class="sw"></span><div class="ux-scr sc"><div class="bar">旅行プラン一覧</div><div class="ln">沖縄 3泊4日</div><div class="ln">京都 日帰り</div></div><div class="kt-verdict res"></div></div>',
+        init:(el) => { const V = [['本当によろしいですか？', '', [['いいえ', ''], ['はい', 'pri']], 'bad', '× 何を確認されているのか分かりません。「はい」「いいえ」は質問文を読まないと押せない。'], ['キャンセルしますか？', '予約のキャンセル手続きを中止しますか？', [['キャンセル', ''], ['OK', 'pri']], 'bad', '× 「キャンセル」が2つの意味（予約の取り消し／この画面を閉じる）で使われ、どちらを押せばいいか分かりません。'], ['「沖縄 3泊4日」を削除しますか？', '削除すると元に戻せません。共有している2人も見られなくなります。', [['やめる', ''], ['削除する', 'danger']], 'ok', '✓ <b>何が・どうなるか</b>を見出しに。取り消せないことと影響範囲を説明。ボタンは「削除する」と赤色で、もう一方は「やめる」。']];
           $(el, '.sw').replaceWith(seg(['よくある例', '紛らわしい例', '良い例'], i => { const [h, p, bs, c, msg] = V[i]; $$(el, '.ux-dim').forEach(x => x.remove()); $(el, '.sc').insertAdjacentHTML('beforeend', `<div class="ux-dim"><div class="ux-dlg"><h5>${h}</h5>${p ? `<div>${p}</div>` : ''}<div class="bt">${bs.map(([l, k]) => `<span class="ux-b ${k}">${l}</span>`).join('')}</div></div></div>`); verdict($(el, '.res'), c, msg); }).el); },
         desc:'確認ダイアログは、<b>見出しだけで何を確認しているか</b>分かるように書きます。ボタンは「はい／いいえ」ではなく「削除する／やめる」のように<b>動作</b>で。取り消せない操作は、影響（元に戻せない・共有相手も見られなくなる）も添えます。そもそも確認が多すぎると読まずに押されるので、<b>取り消し（元に戻す）</b>で済むなら確認自体をなくすのも手です。',
         prompt:'このアプリの確認ダイアログを全部見直して、見出しに対象と操作（「〇〇を削除しますか？」）、本文に影響（元に戻せない等）、ボタンは動作の言葉（削除する／やめる）にして。取り消し（元に戻す）で済む操作は、確認をやめてトーストの「元に戻す」に置き換えて。' },
       { name:'「こちら」をやめる', en:'Descriptive link text', h:430, tags:['体験','アクセシビリティ'],
         demo:'<div class="kt"><span class="sw"></span><div class="ux-out pg"></div><div class="kt-lbl">スクリーンリーダーの「リンク一覧」で聞こえる言葉</div><div class="ux-list ls"></div><div class="kt-verdict res"></div></div>',
-        init:(el) => { const V = [['料金については<u>こちら</u>をご覧ください。解約の方法は<u>こちら</u>。よくある質問は<u>ここ</u>をクリック。', ['こちら', 'こちら', 'ここ'], 'bad', '❌ リンクだけを読み上げる機能で聞くと、全部「こちら」で<b>区別できません</b>。拾い読みでも行き先が分からない。'], ['<u>料金プランを見る</u>。<u>解約の方法</u>も確認できます。困ったときは<u>よくある質問</u>へ。', ['料金プランを見る', '解約の方法', 'よくある質問'], 'ok', '✓ リンクの文字だけで<b>行き先が分かる</b>。目の不自由な人にも、拾い読みする人にも親切。']];
+        init:(el) => { const V = [['料金については<u>こちら</u>をご覧ください。解約の方法は<u>こちら</u>。よくある質問は<u>ここ</u>をクリック。', ['こちら', 'こちら', 'ここ'], 'bad', '× リンクだけを読み上げる機能で聞くと、全部「こちら」で<b>区別できません</b>。拾い読みでも行き先が分からない。'], ['<u>料金プランを見る</u>。<u>解約の方法</u>も確認できます。困ったときは<u>よくある質問</u>へ。', ['料金プランを見る', '解約の方法', 'よくある質問'], 'ok', '✓ リンクの文字だけで<b>行き先が分かる</b>。目の不自由な人にも、拾い読みする人にも親切。']];
           $(el, '.sw').replaceWith(seg(['「こちら」型', '行き先を書く'], i => { $(el, '.pg').innerHTML = V[i][0]; $(el, '.ls').innerHTML = V[i][1].map((l, k) => `<div>リンク ${k + 1}：「${l}」</div>`).join(''); verdict($(el, '.res'), V[i][2], V[i][3]); }).el); },
         desc:'「詳しくは<b>こちら</b>」のリンクは、リンクの部分だけ見ても行き先が分かりません。スクリーンリーダーにはリンクだけを一覧で読み上げる機能があり、そこでは「こちら、こちら、ここ」としか聞こえません。<b>リンクの文字そのものに行き先</b>を書きましょう。',
         prompt:'サイト内の「こちら」「ここ」「詳細」だけのリンクを探して、リンクの文字だけで行き先が分かる言葉（「料金プランを見る」など）に書き換えて。文章の流れも自然になるように前後も直して。' },
       { name:'ラベルとプレースホルダー', en:'Labels vs placeholders', h:460, tags:['体験','フォーム'],
-        demo:'<div class="kt"><span class="sw"></span><div class="ux-scr fm" style="padding:10px;gap:8px;justify-content:flex-start"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><span class="sw"></span><div class="ux-scr pad fm"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { $(el, '.sw').replaceWith(seg(['プレースホルダーだけ', 'ラベル＋補足'], i => {
             $(el, '.fm').innerHTML = i ? '<div class="ux-field"><label for="ux-pw">パスワード</label><input id="ux-pw" type="text" placeholder="例：sakura2026"><span class="help">8文字以上で、英字と数字を両方入れてください</span></div><div class="ux-field"><label for="ux-tel">電話番号（ハイフンなし）</label><input id="ux-tel" type="text" placeholder="09012345678"></div>' : '<div class="ux-field"><input type="text" placeholder="パスワード（8文字以上・英数字を含む）" aria-label="パスワード"></div><div class="ux-field"><input type="text" placeholder="電話番号（ハイフンなし）" aria-label="電話番号"></div>';
-            $$(el, '.fm input').forEach(x => x.oninput = () => { if (!i) verdict($(el, '.res'), 'bad', '❌ 入力し始めた瞬間に<b>条件が消えました</b>。「何文字以上だっけ？」と分からなくなり、入力済みの欄は何の欄かも見えません。'); });
+            $$(el, '.fm input').forEach(x => x.oninput = () => { if (!i) verdict($(el, '.res'), 'bad', '× 入力し始めた瞬間に<b>条件が消えました</b>。「何文字以上だっけ？」と分からなくなり、入力済みの欄は何の欄かも見えません。'); });
             verdict($(el, '.res'), i ? 'ok' : 'warn', i ? '✓ ラベルは常に表示、条件は<b>入力前に</b>補足で。プレースホルダーは入力例だけ。' : '入力欄に何か打ってみましょう。'); }).el); },
         desc:'入力欄の中の薄い文字（プレースホルダー）は、<b>入力すると消えます</b>。条件やラベルをそこに書くと、入力中に見えなくなり、見直しもできません。また薄い文字は読みにくく、入力済みと見間違えることも。<b>ラベルは欄の上に常に表示</b>し、条件は欄の下に補足として書きます。',
         prompt:'このフォームで、プレースホルダーをラベル代わりにしている入力欄を、上に常に表示するラベル（label要素で関連付け）に直して。入力の条件（文字数・形式）は欄の下の補足テキストに出し、aria-describedby で結びつけて。' },
@@ -141,11 +149,11 @@ TABS.push({ id:'errors', label:'エラーメッセージ', icon:'⚠',
   sections:[
     C('触って理解する', [
       { name:'エラーメッセージを組み立てる', en:'Error message builder', h:500, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="fm" style="display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;font-size:11.5px"></div><div class="ux-scr" style="flex:none;padding:10px"><div class="pv" style="border-radius:9px;padding:9px 11px;font-size:12.5px;line-height:1.6;background:color-mix(in srgb, var(--bad) 8%, var(--surface));border:1px solid color-mix(in srgb, var(--bad) 35%, var(--border))"></div></div><div class="ux-stats st"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="ux-form fm"></div><div class="ux-err pv"></div><div class="ux-stats st"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const F = [['what', '何が起きた', '画像をアップロードできませんでした。'], ['why', 'なぜ', '画像の大きさが10MBを超えています。'], ['how', 'どうすれば', '10MB以下に小さくしてから、もう一度選んでください。'], ['code', 'コード（任意）', 'IMG-413']];
           $(el, '.fm').innerHTML = F.map(([k, l, v]) => `<span>${l}</span><input class="kt-in" data-k="${k}" value="${esc(v)}" aria-label="${l}">`).join('');
           const run = () => { const v = {}; $$(el, '.fm input').forEach(i => v[i.dataset.k] = i.value.trim()); const all = v.what + v.why + v.how;
-            $(el, '.pv').innerHTML = `<b>⚠ ${esc(v.what || '（何が起きたか）')}</b><br>${esc(v.why)} ${esc(v.how)}${v.code ? `<br><span style="font-size:11px;color:var(--muted)">エラーコード：${esc(v.code)}</span>` : ''}`;
+            $(el, '.pv').innerHTML = `<b>${esc(v.what || '（何が起きたか）')}</b><br>${esc(v.why)} ${esc(v.how)}${v.code ? `<br><span>エラーコード：${esc(v.code)}</span>` : ''}`;
             const ck = [[!!v.what, '何が起きたか'], [!!v.why, '理由'], [!!v.how, '次にすること'], [!/不正|無効|違反|禁止|失敗しました。$/.test(all), '責める言葉なし'], [!/^[A-Z0-9\-]+$/.test(v.what), 'コードだけにしない']];
             $(el, '.st').innerHTML = ck.map(([ok, l]) => `<span class="${ok ? 'ok' : 'bad'}">${ok ? '✓' : '×'} ${l}</span>`).join('');
             const n = ck.filter(c => c[0]).length; verdict($(el, '.res'), n === 5 ? 'ok' : n >= 3 ? 'warn' : 'bad', n === 5 ? '✓ 困っている人が、自分で解決できるメッセージです。' : '欠けている要素を足してみましょう。特に<b>「どうすれば」</b>が一番大事です。'); };
@@ -153,11 +161,11 @@ TABS.push({ id:'errors', label:'エラーメッセージ', icon:'⚠',
         desc:'良いエラーメッセージは<b>3つの部品</b>でできています。①何が起きたか（見出し）②なぜか（分かる範囲で）③どうすればいいか（次の行動）。エラーコードは問い合わせのときに役立つので消さずに、<b>最後に小さく</b>。欄を書き換えて、チェックがどう変わるか試してみましょう。',
         prompt:'このアプリのエラーメッセージを全部一覧にして、「何が起きたか・なぜか・どうすればいいか」の3つがそろうように書き直して。技術的なエラーコードは最後に小さく残し、「不正」「無効」のような責める言葉は使わないで。' },
       { name:'フォームのエラーの出し方', en:'Inline validation', h:470, tags:['体験','フォーム'],
-        demo:'<div class="kt"><div class="kt-row"><span class="s1"></span></div><div class="kt-row"><span class="s2"></span></div><div class="ux-scr" style="padding:10px;gap:6px;flex:none"><div class="ux-field"><label for="ux-em">メールアドレス</label><input id="ux-em" class="em" type="text" value="hanako.example.com" autocomplete="off"><span class="err ms"></span></div><button type="button" class="ux-b pri sb" style="align-self:flex-start">登録する</button></div><div class="kt-verdict res kt-grow"></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><span class="s1"></span></div><div class="kt-row"><span class="s2"></span></div><div class="ux-scr pad"><div class="ux-field"><label for="ux-em">メールアドレス</label><input id="ux-em" class="em" type="text" value="hanako.example.com" autocomplete="off"><span class="err ms"></span></div><button type="button" class="ux-b pri sb">登録する</button></div><div class="kt-verdict res"></div></div>',
         init:(el) => { let when = 1, good = 1; const msg = (v) => !v ? (good ? 'メールアドレスを入力してください' : '必須項目です') : !v.includes('@') ? (good ? 'メールアドレスに「@」が入っていません（例：hanako@example.com）' : '無効な形式です') : !/\.[a-z]{2,}$/i.test(v) ? (good ? '「@」のあとが途中で終わっているようです（例：@example.com）' : '無効な形式です') : '';
           const show = () => { const v = $(el, '.em').value.trim(), m = msg(v); $(el, '.ms').textContent = m ? '⚠ ' + m : ''; $(el, '.em').classList.toggle('bad', !!m); return m; };
           const hide = () => { $(el, '.ms').textContent = ''; $(el, '.em').classList.remove('bad'); };
-          const desc = () => verdict($(el, '.res'), when === 0 ? 'bad' : 'ok', (when === 0 ? '❌ <b>入力の途中</b>でエラーを出すと、まだ打っている最中なのに怒られている気分に。' : when === 1 ? '✓ <b>欄を離れたとき</b>に確認するのが基本。直し始めたら、正しくなった時点ですぐ消す。' : '△ 送信時だけだと、最後にまとめて直すことになる。<b>送信時にも全体を確認</b>し、最初のエラーの欄に移動する。') + (good ? '' : '<br>「無効な形式です」は<b>どう直せばいいか</b>が分かりません。'));
+          const desc = () => verdict($(el, '.res'), when === 0 ? 'bad' : 'ok', (when === 0 ? '× <b>入力の途中</b>でエラーを出すと、まだ打っている最中なのに怒られている気分に。' : when === 1 ? '✓ <b>欄を離れたとき</b>に確認するのが基本。直し始めたら、正しくなった時点ですぐ消す。' : '△ 送信時だけだと、最後にまとめて直すことになる。<b>送信時にも全体を確認</b>し、最初のエラーの欄に移動する。') + (good ? '' : '<br>「無効な形式です」は<b>どう直せばいいか</b>が分かりません。'));
           $(el, '.s1').replaceWith(seg(['入力中すぐ', '欄を離れたとき', '送信したとき'], i => { when = i; hide(); desc(); }, 1).el); $(el, '.s2').replaceWith(seg(['不親切な文', '具体的な文'], i => { good = i; if ($(el, '.ms').textContent) show(); desc(); }, 1).el);
           $(el, '.em').oninput = () => { if (when === 0 || $(el, '.ms').textContent) show(); }; $(el, '.em').onblur = () => { if (when === 1) show(); }; $(el, '.sb').onclick = () => { if (show()) $(el, '.em').focus(); else verdict($(el, '.res'), 'ok', '✓ 登録できる形です。'); }; },
         desc:'フォームのエラーは、<b>いつ出すか</b>と<b>何と書くか</b>で使い心地が大きく変わります。入力の途中で出すと邪魔、送信時だけだと手戻りが大きい。<b>欄を離れたときに確認し、直ったらすぐ消す</b>のが基本です。文は「無効な形式です」ではなく、<b>何が足りないか・例</b>を書きます。',
@@ -190,30 +198,30 @@ TABS.push({ id:'states', label:'空・読み込み・完了', icon:'⏳',
     C('触って理解する', [
       { name:'空の状態（エンプティステート）', en:'Empty states', h:440, tags:['体験','定番'],
         demo:'<div class="kt"><span class="sw"></span><div class="ux-scr sc"></div><div class="kt-verdict res"></div></div>',
-        init:(el) => { const V = [['はじめて', '📝', 'まだメモがありません', '思いついたことを、すぐに書き留めましょう。', '最初のメモを書く', '✓ <b>はじめての人</b>には、何ができるかと最初の一歩のボタン。'], ['検索で0件', '🔍', '「ぶどう」に一致するメモはありません', '言葉を短くするか、別の言葉で探してみてください。', '検索条件をクリア', '✓ <b>なぜ0件か</b>と、次に試すこと。入力した言葉も表示する。'], ['全部終わった', '🎉', 'すべてのタスクが完了しました', 'おつかれさまでした。明日のタスクを追加しますか？', 'タスクを追加', '✓ <b>達成</b>を一緒に喜ぶ。空っぽでもうれしい状態。'], ['悪い例', '', 'データがありません', '', '', '❌ 何もない理由も、次にすることも分かりません。壊れているのかと不安になります。']];
-          $(el, '.sw').replaceWith(seg(V.map(v => v[0]), i => { const [, ic, h, p, b, msg] = V[i]; $(el, '.sc').innerHTML = `<div class="bar">メモ</div><div class="ux-empty">${ic ? `<span class="ic">${ic}</span>` : ''}<b>${h}</b>${p ? `<span>${p}</span>` : ''}${b ? `<span class="ux-b pri" style="margin-top:4px">${b}</span>` : ''}</div>`; verdict($(el, '.res'), i === 3 ? 'bad' : 'ok', msg); }).el); },
+        init:(el) => { const V = [['はじめて', 'note', 'まだメモがありません', '思いついたことを、すぐに書き留めましょう。', '最初のメモを書く', '✓ <b>はじめての人</b>には、何ができるかと最初の一歩のボタン。'], ['検索で0件', 'find', '「ぶどう」に一致するメモはありません', '言葉を短くするか、別の言葉で探してみてください。', '検索条件をクリア', '✓ <b>なぜ0件か</b>と、次に試すこと。入力した言葉も表示する。'], ['全部終わった', 'done', 'すべてのタスクが完了しました', 'おつかれさまでした。明日のタスクを追加しますか？', 'タスクを追加', '✓ <b>達成</b>を一緒に喜ぶ。空っぽでもうれしい状態。'], ['悪い例', '', 'データがありません', '', '', '× 何もない理由も、次にすることも分かりません。壊れているのかと不安になります。']];
+          $(el, '.sw').replaceWith(seg(V.map(v => v[0]), i => { const [, k, h, p, b, msg] = V[i]; $(el, '.sc').innerHTML = `<div class="bar">メモ</div><div class="ux-empty">${k ? ic(k) : ''}<b>${h}</b>${p ? `<span>${p}</span>` : ''}${b ? `<span class="ux-b pri">${b}</span>` : ''}</div>`; verdict($(el, '.res'), i === 3 ? 'bad' : 'ok', msg); }).el); },
         desc:'データがまだない画面（<b>空の状態</b>）は、ただ「データがありません」と出すと不安になります。<b>はじめて</b>なら何ができるかと最初の一歩、<b>検索で0件</b>なら理由と別の探し方、<b>全部終わった</b>ならお祝い。状況に合わせて言葉を変えます。',
         prompt:'このアプリの一覧画面すべてに、空の状態を作って。初めて使う人向け（説明と最初の一歩のボタン）、検索・絞り込みで0件のとき（入力した条件と、条件をクリアするボタン）、全部完了したとき（お祝い）の3種類を、イラスト（絵文字でも可）付きで。' },
       { name:'待ち時間に合わせた伝え方', en:'Loading feedback', h:440, tags:['体験','読み込み'],
-        demo:'<div class="kt"><div class="kt-row"><span class="kt-lbl">待ち時間</span><input type="range" min="0" max="30" step="0.5" value="0.5" class="t" style="flex:1" aria-label="待ち時間"><b class="kt-mono tv"></b></div><div class="ux-scr sc"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><span class="kt-lbl">待ち時間</span><input type="range" min="0" max="30" step="0.5" value="0.5" class="t" aria-label="待ち時間"><b class="tv"></b></div><div class="ux-scr sc"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const run = () => { const t = +$(el, '.t').value; $(el, '.tv').textContent = t + '秒'; let html, msg;
             if (t < 1){ html = '<div class="ux-empty"><b>すぐに表示</b></div>'; msg = '<b>1秒未満</b>：何も出さない。くるくるが一瞬だけ出ると、かえってチカチカする。'; }
-            else if (t < 3){ html = '<div style="padding:10px;display:flex;flex-direction:column;gap:6px">' + '<div style="height:12px;border-radius:5px;background:var(--surface-2)"></div>'.repeat(4) + '</div>'; msg = '<b>1〜3秒</b>：形だけの灰色の枠（スケルトン）や小さな回転マーク。言葉はいらない。'; }
-            else if (t < 10){ html = '<div class="ux-empty"><span class="ic">⏳</span><b>写真を読み込んでいます…</b></div>'; msg = '<b>3〜10秒</b>：<b>何をしているか</b>を言葉で。「読み込み中」より「写真を読み込んでいます」。'; }
-            else { const p = Math.min(95, Math.round(t / 30 * 100)); html = `<div class="ux-empty"><b>動画を書き出しています（${p}%）</b><div style="width:80%;height:8px;border-radius:5px;background:var(--surface-2);overflow:hidden"><div style="width:${p}%;height:100%;background:var(--accent)"></div></div><span>あと${Math.max(1, Math.round(30 - t))}秒ほどかかります。画面を閉じても続きます。</span><span class="ux-b" style="margin-top:4px">キャンセル</span></div>`; msg = '<b>10秒以上</b>：進み具合（％）・残り時間の目安・<b>閉じても大丈夫か</b>・キャンセルの方法。'; }
+            else if (t < 3){ html = '<div class="sk">' + '<i></i>'.repeat(5) + '</div>'; msg = '<b>1〜3秒</b>：形だけの灰色の枠（スケルトン）や小さな回転マーク。言葉はいらない。'; }
+            else if (t < 10){ html = '<div class="ux-empty">' + ic('wait') + '<b>写真を読み込んでいます…</b></div>'; msg = '<b>3〜10秒</b>：<b>何をしているか</b>を言葉で。「読み込み中」より「写真を読み込んでいます」。'; }
+            else { const p = Math.min(95, Math.round(t / 30 * 100)); html = `<div class="ux-empty"><b>動画を書き出しています（${p}%）</b><div class="pb"><i style="width:${p}%"></i></div><span>あと${Math.max(1, Math.round(30 - t))}秒ほどかかります。画面を閉じても続きます。</span><span class="ux-b">キャンセル</span></div>`; msg = '<b>10秒以上</b>：進み具合（％）・残り時間の目安・<b>閉じても大丈夫か</b>・キャンセルの方法。'; }
             $(el, '.sc').innerHTML = `<div class="bar">アルバム</div>${html}`; verdict($(el, '.res'), '', msg); };
           $(el, '.t').oninput = run; run(); },
         desc:'待っている間の伝え方は、<b>待ち時間</b>で変えます。1秒未満なら何も出さず、数秒なら形だけの枠（スケルトン）、それ以上なら<b>何をしているか</b>を言葉で、さらに長ければ<b>進み具合・残り時間・キャンセル</b>。「読み込み中…」だけが長く続くと、止まったのかと不安になります。',
         prompt:'このアプリの読み込み表示を、待ち時間に応じて出し分けて。1秒未満は表示しない（遅延して出す）、1〜3秒はスケルトン、3秒以上は何を処理しているかの文言、10秒以上かかる書き出し処理は進み具合・残り時間・キャンセルボタン・「閉じても続きます」の説明を表示して。' },
       { name:'完了とお知らせ（トースト）', en:'Success & toasts', h:430, tags:['体験'],
-        demo:'<div class="kt"><span class="sw"></span><div class="ux-scr sc"><div class="bar">受信箱</div><div style="padding:10px;font-size:12px;color:var(--muted)">・請求書のお知らせ<br>・ミーティングの件</div></div><div class="kt-verdict res"></div></div>',
-        init:(el) => { const V = [['処理が正常に完了しました。', '', 'bad', '❌ 何が完了したのか分かりません。「正常に」も不要な言葉。'], ['メールを1件削除しました', '元に戻す', 'ok', '✓ <b>何をしたか</b>を具体的に。取り消せる操作は「元に戻す」を付けると、確認ダイアログがいらなくなる。'], ['送信できませんでした', 'もう一度送る', 'warn', '失敗のトーストは<b>自動で消さない</b>か長めに表示し、再試行の方法を付ける。']];
-          $(el, '.sw').replaceWith(seg(['よくある完了', '取り消し付き', '失敗'], i => { const [t, a, c, msg] = V[i]; $$(el, '.ux-toast').forEach(x => x.remove()); $(el, '.sc').insertAdjacentHTML('beforeend', `<div class="ux-toast ${c === 'warn' ? 'err' : ''}">${c === 'ok' ? '✓ ' : c === 'warn' ? '⚠ ' : ''}${t}${a ? `<u>${a}</u>` : ''}</div>`); verdict($(el, '.res'), c === 'warn' ? 'warn' : c, msg); }).el); },
+        demo:'<div class="kt"><span class="sw"></span><div class="ux-scr sc"><div class="bar">受信箱</div><div class="ln">請求書のお知らせ</div><div class="ln">ミーティングの件</div></div><div class="kt-verdict res"></div></div>',
+        init:(el) => { const V = [['処理が正常に完了しました。', '', 'bad', '× 何が完了したのか分かりません。「正常に」も不要な言葉。'], ['メールを1件削除しました', '元に戻す', 'ok', '✓ <b>何をしたか</b>を具体的に。取り消せる操作は「元に戻す」を付けると、確認ダイアログがいらなくなる。'], ['送信できませんでした', 'もう一度送る', 'warn', '失敗のトーストは<b>自動で消さない</b>か長めに表示し、再試行の方法を付ける。']];
+          $(el, '.sw').replaceWith(seg(['よくある完了', '取り消し付き', '失敗'], i => { const [t, a, c, msg] = V[i]; $$(el, '.ux-toast').forEach(x => x.remove()); $(el, '.sc').insertAdjacentHTML('beforeend', `<div class="ux-toast ${c === 'warn' ? 'err' : ''}">${t}${a ? `<u>${a}</u>` : ''}</div>`); verdict($(el, '.res'), c === 'warn' ? 'warn' : c, msg); }).el); },
         desc:'操作が終わったことを知らせる小さな通知（<b>トースト</b>）は、<b>何をしたか</b>を具体的に書きます。「処理が正常に完了しました」より「メールを1件削除しました」。取り消せる操作には「<b>元に戻す</b>」を付けると、確認ダイアログを減らせます。失敗のお知らせは、すぐ消えないように。',
         prompt:'このアプリのトースト通知の文言を「何をしたか」が分かる形にそろえて（例：「メモを保存しました」「1件削除しました」）。削除・アーカイブには「元に戻す」ボタンを付け、失敗のトーストは自動で消さずに再試行ボタンを表示して。' },
       { name:'404ページ', en:'Not found page', h:420, tags:['体験'],
         demo:'<div class="kt"><span class="sw"></span><div class="ux-scr sc"></div><div class="kt-verdict res"></div></div>',
-        init:(el) => { $(el, '.sw').replaceWith(seg(['不親切', '親切'], i => { $(el, '.sc').innerHTML = i ? '<div class="ux-empty"><span class="ic">🧭</span><b>ページが見つかりませんでした</b><span>URLが変わったか、ページが削除された可能性があります。</span><input class="kt-in" placeholder="サイト内を検索" style="max-width:220px" aria-label="検索"><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"><span class="ux-b pri">トップページへ</span><span class="ux-b">人気の記事を見る</span></span></div>' : '<div class="ux-empty"><b style="font-size:26px">404 Not Found</b><span>The requested URL was not found on this server.</span></div>'; verdict($(el, '.res'), i ? 'ok' : 'bad', i ? '✓ 何が起きたかをやさしく説明し、<b>検索・トップ・人気のページ</b>への道を用意。サイトのデザインのまま表示する。' : '❌ 英語の技術的な表示だけで、どこにも行けません。多くの人はここでサイトを離れます。'); }).el); },
+        init:(el) => { $(el, '.sw').replaceWith(seg(['不親切', '親切'], i => { $(el, '.sc').innerHTML = i ? '<div class="ux-empty">' + ic('lost') + '<b>ページが見つかりませんでした</b><span>URLが変わったか、ページが削除された可能性があります。</span><input class="kt-in" placeholder="サイト内を検索" aria-label="検索"><span class="bs"><span class="ux-b pri">トップページへ</span><span class="ux-b">人気の記事を見る</span></span></div>' : '<div class="ux-empty"><b class="nf">404 Not Found</b><span>The requested URL was not found on this server.</span></div>'; verdict($(el, '.res'), i ? 'ok' : 'bad', i ? '✓ 何が起きたかをやさしく説明し、<b>検索・トップ・人気のページ</b>への道を用意。サイトのデザインのまま表示する。' : '× 英語の技術的な表示だけで、どこにも行けません。多くの人はここでサイトを離れます。'); }).el); },
         desc:'リンク切れや入力ミスでたどり着く<b>404ページ</b>は、迷子の案内所です。何が起きたかを分かりやすく伝え、<b>検索・トップページ・よく見られているページ</b>への道を用意しましょう。サイトの見た目のまま表示するのも大事です（技術的な英語の画面だと、サイトが壊れたように見えます）。',
         prompt:'Next.js の app/not-found.tsx で、サイトのデザインに合わせた404ページを作って。やさしい説明文、サイト内検索、トップページと人気記事へのリンクを置き、どのURLで404になったかをアクセス解析に送るようにして。' },
     ], null, true),

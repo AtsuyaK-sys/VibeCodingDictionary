@@ -9,11 +9,11 @@ TABS.push({ id:'notices', label:'通知・メール・案内', icon:'🔔',
   sections:[
     C('触って理解する', [
       { name:'プッシュ通知のプレビュー', en:'Push notification copy', h:470, tags:['体験','通知'],
-        demo:'<div class="kt"><div class="fm" style="display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;font-size:11.5px"></div><div class="ux-lock lk"></div><div class="ux-stats st"></div><div class="kt-note">※表示される文字数は端末・設定で変わります。<b>最初の15〜20文字で用件が伝わる</b>ように書くのが目安です。</div></div>',
+        demo:'<div class="kt"><div class="ux-form fm"></div><div class="ux-lock lk"></div><div class="ux-stats st"></div><div class="kt-note">※表示される文字数は端末・設定で変わります。<b>最初の15〜20文字で用件が伝わる</b>ように書くのが目安です。</div></div>',
         init:(el) => { const F = [['t', 'タイトル', 'お知らせ'], ['b', '本文', 'いつもご利用ありがとうございます。新しい機能が追加されましたので、ぜひアプリを開いてご確認ください。']];
-          $(el, '.fm').innerHTML = F.map(([k, l, v]) => `<span>${l}</span><input class="kt-in" data-k="${k}" value="${esc(v)}" aria-label="${l}">`).join('') + '<span></span><span class="kt-row" style="gap:4px"><button type="button" class="kt-btn sm ex">良い例を入れる</button></span>';
+          $(el, '.fm').innerHTML = F.map(([k, l, v]) => `<span>${l}</span><input class="kt-in" data-k="${k}" value="${esc(v)}" aria-label="${l}">`).join('') + '<span></span><span class="kt-row"><button type="button" class="kt-btn ex">良い例を入れる</button></span>';
           const run = () => { const t = $(el, '[data-k=t]').value, b = $(el, '[data-k=b]').value;
-            $(el, '.lk').innerHTML = `<div class="ux-notif"><i>📦</i><b>${esc(t)}</b><span>${esc(b)}</span></div><div class="ux-notif" style="opacity:.6"><i>💬</i><b>メッセージ</b><span>山田さん：明日の件、了解です！</span></div>`;
+            $(el, '.lk').innerHTML = `<div class="ux-notif"><i>A</i><b>${esc(t)}</b><span>${esc(b)}</span></div><div class="ux-notif old"><i>M</i><b>メッセージ</b><span>山田さん：明日の件、了解です！</span></div>`;
             const ck = [[!/^(お知らせ|通知|ご案内|重要)$/.test(t.trim()), 'タイトルが具体的'], [!/いつも|ありがとう|ぜひ|ご確認ください/.test([...b].slice(0, 20).join('')), '最初に前置きがない'], [/\d|[0-9０-９]|今日|明日|まで/.test(b + t), '数字・期限が入っている'], [[...b].length <= 60, '本文が60文字以内']];
             $(el, '.st').innerHTML = ck.map(([ok, l]) => `<span class="${ok ? 'ok' : 'warn'}">${ok ? '✓' : '△'} ${l}</span>`).join(''); };
           $$(el, '.fm input').forEach(i => i.oninput = run); $(el, '.ex').onclick = () => { $(el, '[data-k=t]').value = '📦 ご注文の品が今日届きます'; $(el, '[data-k=b]').value = '14〜16時にお届け予定です。不在の場合は、アプリから再配達の日時を選べます。'; run(); }; run(); },
@@ -22,16 +22,16 @@ TABS.push({ id:'notices', label:'通知・メール・案内', icon:'🔔',
       { name:'メールの件名', en:'Email subject lines', h:430, tags:['体験','メール'],
         demo:'<div class="kt"><input class="kt-in sj" value="【ABCストア】いつもご利用いただき誠にありがとうございます。11月のお得なキャンペーンのお知らせ" aria-label="件名"><div class="ux-inbox ib"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const run = () => { const s = $(el, '.sj').value, n = [...s].length;
-            $(el, '.ib').innerHTML = `<div><b>山田 花子</b><small style="color:var(--muted)">9:12</small><span>来週の打ち合わせについて</span></div><div class="me"><b>ABCストア</b><small style="color:var(--muted)">8:30</small><span>${esc([...s].slice(0, 22).join(''))}${n > 22 ? '…' : ''}</span></div><div><b>カード会社</b><small style="color:var(--muted)">昨日</small><span>ご利用代金確定のお知らせ</span></div>`;
-            verdict($(el, '.res'), n > 30 || /いつも|誠に/.test([...s].slice(0, 15).join('')) ? 'bad' : 'ok', `件名 <b>${n}文字</b>。スマホの受信箱では<b>20文字前後</b>で切れることが多い（目安）。` + (/いつも|誠に/.test([...s].slice(0, 15).join('')) ? '<br>❌ あいさつで始まると、用件が見えません。<br>例：「<b>【11/30まで】冬物20%オフ｜ABCストア</b>」' : '<br>✓ 用件が先頭にあります。')); };
+            $(el, '.ib').innerHTML = `<div><b>山田 花子</b><small>9:12</small><span>来週の打ち合わせについて</span></div><div class="me"><b>ABCストア</b><small>8:30</small><span>${esc([...s].slice(0, 22).join(''))}${n > 22 ? '…' : ''}</span></div><div><b>カード会社</b><small>昨日</small><span>ご利用代金確定のお知らせ</span></div>`;
+            verdict($(el, '.res'), n > 30 || /いつも|誠に/.test([...s].slice(0, 15).join('')) ? 'bad' : 'ok', `件名 <b>${n}文字</b>。スマホの受信箱では<b>20文字前後</b>で切れることが多い（目安）。` + (/いつも|誠に/.test([...s].slice(0, 15).join('')) ? '<br>× あいさつで始まると、用件が見えません。<br>例：「<b>【11/30まで】冬物20%オフ｜ABCストア</b>」' : '<br>✓ 用件が先頭にあります。')); };
           $(el, '.sj').oninput = run; run(); },
         desc:'メールの件名は、受信箱で<b>最初の20文字前後</b>しか見えないことが多いです（目安）。あいさつや会社名から始めると、用件が見えません。<b>用件・期限・数字</b>を先に、送り主の名前は送信者名か件名の最後に。開封されるかは、ほぼ件名で決まります。',
         prompt:'サービスから送るメール（会員登録完了・パスワード再設定・注文確認・発送・キャンペーン）の件名を、用件が最初の15文字で分かる形に作り直して。それぞれ本文の最初の1行（プレビューに出る部分）も書いて。' },
       { name:'はじめての案内（オンボーディング）', en:'Onboarding copy', h:450, tags:['体験'],
-        demo:'<div class="kt"><span class="sw"></span><div class="st" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));gap:6px"></div><div class="kt-verdict res"></div></div>',
-        init:(el) => { const V = [[['📊 高機能なグラフ機能', 'さまざまな種類のグラフに対応しています。'], ['☁ クラウド同期', '最新の同期エンジンを搭載。'], ['🔒 セキュリティ', '暗号化技術を採用しています。']], [['💰 お金の流れが一目で', '何にいくら使ったか、毎月自動でグラフにします。'], ['📱 どの端末でも続きから', 'スマホで入れた記録を、PCでもすぐ見られます。'], ['🔒 家族にも見られない', 'あなただけが見られるよう、しっかり守ります。']]];
-          $(el, '.sw').replaceWith(seg(['機能の説明', '利用者の得'], i => { $(el, '.st').innerHTML = V[i].map(([h, p], k) => `<div class="ux-scr" style="padding:10px;gap:4px;flex:none"><span class="kt-lbl">${k + 1} / 3</span><b style="font-size:13px">${h}</b><span style="font-size:12px;color:var(--muted)">${p}</span></div>`).join('');
-            verdict($(el, '.res'), i ? 'ok' : 'bad', i ? '✓ <b>使うと自分にどんな良いことがあるか</b>を書いています。読み飛ばされても、見出しだけで伝わる。最後の画面は「最初の記録をつける」など行動で終わる。' : '❌ <b>作り手の自慢</b>（機能・技術）になっています。利用者が知りたいのは「自分にとって何が良いか」。'); }).el); },
+        demo:'<div class="kt"><span class="sw"></span><div class="ux-on st"></div><div class="kt-verdict res"></div></div>',
+        init:(el) => { const V = [[['高機能なグラフ機能', 'さまざまな種類のグラフに対応しています。'], ['クラウド同期', '最新の同期エンジンを搭載。'], ['セキュリティ', '暗号化技術を採用しています。']], [['お金の流れが一目で', '何にいくら使ったか、毎月自動でグラフにします。'], ['どの端末でも続きから', 'スマホで入れた記録を、PCでもすぐ見られます。'], ['家族にも見られない', 'あなただけが見られるよう、しっかり守ります。']]];
+          $(el, '.sw').replaceWith(seg(['機能の説明', '利用者の得'], i => { $(el, '.st').innerHTML = V[i].map(([h, p], k) => `<div><small>${k + 1} / 3</small><b>${h}</b><span>${p}</span></div>`).join('');
+            verdict($(el, '.res'), i ? 'ok' : 'bad', i ? '✓ <b>使うと自分にどんな良いことがあるか</b>を書いています。読み飛ばされても、見出しだけで伝わる。最後の画面は「最初の記録をつける」など行動で終わる。' : '× <b>作り手の自慢</b>（機能・技術）になっています。利用者が知りたいのは「自分にとって何が良いか」。'); }).el); },
         desc:'はじめての案内は<b>読み飛ばされる</b>前提で、見出しだけで伝わるように書きます。「高機能なグラフ」「最新の同期エンジン」のような<b>機能の説明</b>ではなく、「お金の流れが一目で」のような<b>利用者の得</b>を。枚数は3枚程度まで、最後は最初の行動に誘います。',
         prompt:'このアプリの初回起動時の案内（3画面）を作り直して。各画面は「利用者にとっての得」を見出しに（機能名ではなく）、説明は1〜2行、いつでもスキップでき、最後の画面は最初の行動（「最初の記録をつける」）のボタンで終わるように。' },
     ], null, true),
@@ -57,7 +57,7 @@ TABS.push({ id:'tone', label:'トーン', icon:'🎚',
   intro:'<b>ボイス</b>（サービスの人柄）は変えず、<b>トーン</b>（話し方の調子）は場面で変えます。成功は明るく、失敗や謝罪は落ち着いて、お金や安全は正確に。日本語では<b>敬語の強さ</b>もトーンの大きな要素です。丁寧すぎると冷たく遠く、くだけすぎると軽く見えます。',
   sections:[
     C('触って理解する', [
-      { name:'トーンの地図', en:'Tone matrix', h:500, tags:['体験','定番'],
+      { name:'トーンの地図', en:'Tone matrix', h:500, tags:['体験','定番'], wide:true,
         demo:'<div class="kt"><span class="sw"></span><div class="ux-grid gr"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { let k = 'save', sel = [1, 1]; const draw = () => { $(el, '.gr').innerHTML = '<b></b>' + COLS.map(c => `<b>${c}</b>`).join('') + ROWS.map((r, i) => `<b>${r}</b>` + COLS.map((c, j) => `<button type="button" data-r="${i}" data-c="${j}" class="${sel[0] === i && sel[1] === j ? 'on' : ''}">${esc(TONE[k][j][i])}</button>`).join('')).join('');
             $$(el, '.gr button').forEach(b => b.onclick = () => { sel = [+b.dataset.r, +b.dataset.c]; draw(); }); const [r, c] = sel;
@@ -67,7 +67,7 @@ TABS.push({ id:'tone', label:'トーン', icon:'🎚',
         desc:'同じ「保存しました」でも、<b>丁寧さ</b>（かしこまった〜くだけた）と<b>温度</b>（淡々〜元気）の組み合わせで印象が大きく変わります。サービス全体の基本の位置を決めたうえで、<b>失敗や謝罪のときは落ち着かせる</b>など場面で調整します。マスをクリックして比べてみましょう。',
         prompt:'このアプリのボイス＆トーンのガイドを作って。サービスの人柄を3つの形容詞で定義し、場面（成功・失敗・お金・待ち時間・お祝い・謝罪）ごとのトーンの調整と、使う言葉・使わない言葉の例を表にして。既存の文言を3つ、このガイドで書き直した例も付けて。' },
       { name:'敬語のチェック', en:'Keigo checker', h:440, tags:['体験','日本語'],
-        demo:'<div class="kt"><textarea class="kt-in tx" rows="3" spellcheck="false" aria-label="文章"></textarea><div class="ux-out out kt-grow"></div><div class="ux-list ls" style="max-height:30%"></div></div>',
+        demo:'<div class="kt"><textarea class="kt-in tx" rows="3" spellcheck="false" aria-label="文章"></textarea><div class="ux-out out"></div><div class="ux-list ls"></div></div>',
         init:(el) => { const tx = $(el, '.tx'); tx.value = 'ご注文の商品は明日のお届けになります。お支払いのほうはカードでよろしかったでしょうか。担当者がおっしゃられたとおり、確認させていただきます。'; const run = () => { const t = tx.value, sp = []; KEIGO.forEach(([r, c, m]) => sp.push(...findAll(t, r, c, m))); $(el, '.out').innerHTML = marks(t, sp); $(el, '.ls').innerHTML = sp.length ? sp.map(s => `<div><b>「${esc(t.slice(s.s, s.e))}」</b>：${esc(s.m)}</div>`).join('') : '<div><i>✓ 気になる表現は見つかりませんでした</i></div>'; };
           let tm; tx.oninput = () => { clearTimeout(tm); tm = setTimeout(run, 200); }; run(); },
         desc:'丁寧にしようとして、<b>二重敬語</b>（おっしゃられる）、<b>「させていただく」の連発</b>、<b>アルバイト敬語</b>（〜になります・よろしかったでしょうか・〜のほう）になりがちです。画面の言葉は<b>「です・ます」で十分</b>なことがほとんど。丁寧さより、分かりやすさを優先しましょう。',
@@ -103,7 +103,7 @@ TABS.push({ id:'japanese', label:'日本語の表記', icon:'あ',
   sections:[
     C('触って理解する', [
       { name:'表記ゆれチェッカー', en:'Notation consistency checker', h:540, tags:['体験','定番','最重要'], wide:true,
-        demo:'<div class="kt"><textarea class="kt-in tx" rows="4" spellcheck="false" aria-label="文章"></textarea><div class="ux-two"><div><span class="kt-lbl">印を付けた文章</span><div class="ux-out out" style="flex:1"></div></div><div><span class="kt-lbl">見つかったこと</span><div class="ux-list ls" style="flex:1"></div></div></div><div class="kt-row"><button type="button" class="kt-btn pri fx">ルールどおりに直す</button></div></div>',
+        demo:'<div class="kt"><textarea class="kt-in tx" rows="4" spellcheck="false" aria-label="文章"></textarea><div class="ux-two"><div><span class="kt-lbl">印を付けた文章</span><div class="ux-out out"></div></div><div><span class="kt-lbl">見つかったこと</span><div class="ux-list ls"></div></div></div><div class="kt-row"><button type="button" class="kt-btn pri fx">ルールどおりに直す</button></div></div>',
         init:(el) => { const tx = $(el, '.tx'); tx.value = SAMPLE2;
           // 好ましい表記 a に対する、ゆれた表記 b（サーバ のように a の途中までの場合は、後ろに「ー」が続かないものだけ）
           const varRe = (a, b) => new RegExp(b + (a.startsWith(b) ? `(?!${a.slice(b.length)})` : ''), 'g');
@@ -118,8 +118,8 @@ TABS.push({ id:'japanese', label:'日本語の表記', icon:'あ',
           let tm; tx.oninput = () => { clearTimeout(tm); tm = setTimeout(run, 200); }; $(el, '.fx').onclick = () => { tx.value = fix(tx.value); run(); }; run(); },
         desc:'1つの画面に「サーバー」と「サーバ」、「下さい」と「ください」が混ざると、読む人は無意識に引っかかります。<b>長音（ー）を付けるか</b>、<b>補助動詞・形式名詞はひらがな</b>（〜してください・ことができる・ときは）、<b>英数字は半角</b>、<b>句読点は「、。」</b>、<b>半角カタカナは使わない</b>、などのルールを決めて統一します。',
         prompt:'このリポジトリの画面の文言（日本語）から表記ゆれを洗い出して。長音の有無（サーバー/サーバ）、補助動詞・形式名詞の漢字（下さい・出来る・事・時）、全角英数字、半角カタカナ、句読点の種類をチェックし、表記ルールを1つ決めて統一して。決めたルールは docs/writing-rules.md にまとめて。' },
-      { name:'数字・日付・時刻の書き方', en:'Numbers, dates & times', h:440, tags:['体験'],
-        demo:'<div class="kt"><div class="kt-row"><input type="datetime-local" class="kt-in dt" style="max-width:220px" aria-label="日時"><input type="number" class="kt-in nm" value="12345678" style="max-width:150px" aria-label="数"></div><div class="tb kt-tblwrap kt-grow"></div></div>',
+      { name:'数字・日付・時刻の書き方', en:'Numbers, dates & times', h:440, wide:true, tags:['体験'],
+        demo:'<div class="kt"><div class="kt-row"><input type="datetime-local" class="kt-in dt" aria-label="日時"><input type="number" class="kt-in nm" value="12345678" aria-label="数"></div><div class="tb kt-tblwrap"></div></div>',
         init:(el) => { const d0 = new Date(2026, 10, 3, 19, 30); $(el, '.dt').value = '2026-11-03T19:30';
           const run = () => { const d = new Date($(el, '.dt').value || d0), n = +$(el, '.nm').value || 0, wd = '日月火水木金土'[d.getDay()], today = new Date(2026, 9, 27), diff = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - today) / 864e5);
             const R = [['日付（本文）', `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日（${wd}）`, '曜日は全角かっこで'], ['日付（短く）', `${d.getMonth() + 1}/${d.getDate()}（${wd}）`, '表・カード・通知に。今年なら年は省く'], ['日時', `${d.getMonth() + 1}月${d.getDate()}日（${wd}）${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`, '時刻は24時間制が誤解が少ない'], ['相対表示', diff === 0 ? '今日' : diff === 1 ? '明日' : diff === -1 ? '昨日' : diff > 0 ? `${diff}日後` : `${-diff}日前`, '近い日付は「明日」「3日前」が分かりやすい。正確な日時はマウスを乗せたら出す'], ['金額', `${n.toLocaleString('ja-JP')}円`, '3桁区切り。「¥」か「円」かを統一'], ['大きな数', n >= 1e8 ? `${(n / 1e8).toFixed(1).replace(/\.0$/, '')}億` : n >= 1e4 ? `${(n / 1e4).toFixed(1).replace(/\.0$/, '')}万` : `${n}`, '「1.2万人」のように丸めると読みやすい（正確さが必要な所は除く）'], ['範囲', `${Math.round(n / 1000).toLocaleString()}〜${Math.round(n / 500).toLocaleString()}件`, '範囲は「〜」。「-」は引き算と紛らわしい'], ['単位', '3MB・10分・25℃', '数字と単位の間はあけない（またはルールで統一）']];
@@ -152,27 +152,27 @@ TABS.push({ id:'ai', label:'AI・多言語', icon:'🌐',
   sections:[
     C('触って理解する', [
       { name:'文言をまとめてレビュー', en:'Microcopy lint', h:470, tags:['体験','AI'],
-        demo:'<div class="kt"><div class="ux-list ls kt-grow"></div><div class="kt-verdict res"></div></div>',
-        init:(el) => { let n = 0; $(el, '.ls').innerHTML = STRINGS.map(([k, s]) => { const hit = LINT.find(([r]) => r.test(s)); if (hit) n++; return `<div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap"><span><span class="kt-badge">${k}</span> 「${esc(s)}」</span>${hit ? `<b>⚠ ${hit[1]}</b>` : '<i>✓ OK</i>'}</div>`; }).join('');
+        demo:'<div class="kt"><div class="ux-list tw ls"></div><div class="kt-verdict res"></div></div>',
+        init:(el) => { let n = 0; $(el, '.ls').innerHTML = STRINGS.map(([k, s]) => { const hit = LINT.find(([r]) => r.test(s)); if (hit) n++; return `<div><span><small>${k}</small>「${esc(s)}」</span>${hit ? `<b>${hit[1]}</b>` : '<i>✓ OK</i>'}</div>`; }).join('');
           verdict($(el, '.res'), 'warn', `10個のうち <b>${n}個</b>に改善の余地。こうした機械的なチェックはルール化して、<b>textlint</b> や AIのレビューで自動化できます。最後は実際の画面の流れの中で読んで確かめましょう。`); },
         desc:'文言を1つずつ見るより、<b>画面の文言を全部一覧にしてまとめて見る</b>と、曖昧なボタン・責める言葉・こちらリンクなどのパターンがすぐ見つかります。ルールが決まったら、<b>AIにルールごと渡して</b>レビューと書き直しを頼むのが効率的です。',
         prompt:'このリポジトリの画面に表示される日本語の文字列を全部抜き出して表にして（ファイル・種類・文言）。その上で、UXライティングのルール（押した結果が分かるボタン・エラーは何が/なぜ/どうする・こちらリンク禁止・責める言葉禁止・表記ルール）に照らして問題のある文言と書き直し案を出して。' },
       { name:'言語で長さが変わる', en:'Text expansion in i18n', h:430, tags:['体験','多言語'],
-        demo:'<div class="kt"><label class="kt-row" style="font-size:11.5px"><input type="checkbox" class="fl">ボタンの幅を文字に合わせる（固定しない）</label><div class="rw" style="display:flex;flex-direction:column;gap:6px;flex:1;overflow:auto"></div><div class="kt-verdict res"></div></div>',
-        init:(el) => { const run = () => { const flex = $(el, '.fl').checked; $(el, '.rw').innerHTML = I18N.map(([l, a, b]) => `<div style="display:flex;gap:8px;align-items:center;font-size:11.5px"><b class="kt-mono" style="width:24px">${l}</b><span class="ux-fix" style="${flex ? '' : 'width:84px'}">${esc(a)}</span><span class="ux-fix" style="${flex ? '' : 'width:84px'};background:var(--surface-2);color:var(--text)">${esc(b)}</span></div>`).join('');
-            verdict($(el, '.res'), flex ? 'ok' : 'bad', flex ? '✓ 文字に合わせて広がるので、どの言語でも切れません。日本語の画面を基準に作ると、<b>英語は1.5〜2倍、ドイツ語はさらに長く</b>なりがち。' : '❌ 日本語に合わせた固定の幅だと、ドイツ語やフランス語で<b>文字が切れます</b>。'); };
+        demo:'<div class="kt"><label class="ux-ck"><input type="checkbox" class="fl">ボタンの幅を文字に合わせる（固定しない）</label><div class="ux-rw rw"></div><div class="kt-verdict res"></div></div>',
+        init:(el) => { const run = () => { const flex = $(el, '.fl').checked; $(el, '.rw').innerHTML = I18N.map(([l, a, b]) => `<div><b>${l}</b><span class="ux-fix" style="${flex ? '' : 'width:84px'}">${esc(a)}</span><span class="ux-fix sub" style="${flex ? '' : 'width:84px'}">${esc(b)}</span></div>`).join('');
+            verdict($(el, '.res'), flex ? 'ok' : 'bad', flex ? '✓ 文字に合わせて広がるので、どの言語でも切れません。日本語の画面を基準に作ると、<b>英語は1.5〜2倍、ドイツ語はさらに長く</b>なりがち。' : '× 日本語に合わせた固定の幅だと、ドイツ語やフランス語で<b>文字が切れます</b>。'); };
           $(el, '.fl').onchange = run; run(); },
         desc:'日本語は短く書けるので、日本語に合わせて作った画面は、<b>翻訳すると文字があふれる</b>ことがよくあります。ボタン・タブ・表の見出しは<b>幅を固定しない</b>、改行や省略を想定しておく、翻訳前に<b>わざと長い仮の文字（疑似翻訳）</b>で崩れないか確かめる、が定番の対策です。',
         prompt:'このアプリを英語にも対応させたい。画面の文字列を next-intl（または i18next）の辞書ファイル（ja.json / en.json）に切り出し、日時・数・通貨は Intl で言語に合わせて表示。ボタンやタブの幅が固定されている所を、英語・ドイツ語でも崩れないように直して。' },
       { name:'数や変数の入った文', en:'Plurals & placeholders', h:430, tags:['体験','多言語'],
-        demo:'<div class="kt"><div class="kt-row"><span class="kt-lbl">件数</span><input type="range" min="0" max="12" value="1" class="n" style="flex:1" aria-label="件数"><b class="kt-mono nv"></b></div><div class="tb kt-tblwrap kt-grow"></div><div class="kt-code">{count, plural, =0 {No new messages} one {# new message} other {# new messages}}</div></div>',
+        demo:'<div class="kt"><div class="kt-row"><span class="kt-lbl">件数</span><input type="range" min="0" max="12" value="1" class="n" aria-label="件数"><b class="nv"></b></div><div class="tb kt-tblwrap"></div><div class="kt-code">{count, plural, =0 {No new messages} one {# new message} other {# new messages}}</div></div>',
         init:(el) => { const run = () => { const n = +$(el, '.n').value; $(el, '.nv').textContent = n; const en = n === 0 ? 'No new messages' : n === 1 ? '1 new message' : `${n} new messages`;
-            $(el, '.tb').innerHTML = tbl(['書き方', '表示'], [['❌ 文字をつなげるだけ（英語）', `${n} new message(s)`], ['✓ 複数形のルール（英語）', en], ['❌ 0件でも数字（日本語）', `新しいメッセージが${n}件あります`], ['✓ 0件は別の文（日本語）', n === 0 ? '新しいメッセージはありません' : `新しいメッセージが${n}件あります`]]); };
+            $(el, '.tb').innerHTML = tbl(['書き方', '表示'], [['× 文字をつなげるだけ（英語）', `${n} new message(s)`], ['✓ 複数形のルール（英語）', en], ['× 0件でも数字（日本語）', `新しいメッセージが${n}件あります`], ['✓ 0件は別の文（日本語）', n === 0 ? '新しいメッセージはありません' : `新しいメッセージが${n}件あります`]]); };
           $(el, '.n').oninput = run; run(); },
         desc:'「新しいメッセージが{数}件」のような<b>変数入りの文</b>は、言語によって数の扱いが違います。英語は1つと複数で形が変わり、ロシア語やアラビア語はさらに細かい。<b>文字をつなげて文を作らず</b>、ICU メッセージ形式などで<b>文全体を言語ごとに用意</b>します。日本語でも0件のときは別の言い方にすると自然です。',
         prompt:'通知の件数・カートの商品数など、数が入る文言を ICU メッセージ形式（plural）で書き直して。日本語・英語の辞書ファイルを用意し、0件のときは別の文、英語は単数・複数を正しく出し分けて。文字列の連結で文を作っている箇所もなくして。' },
       { name:'AIに文言を頼むとき', en:'Prompting for microcopy', h:450, tags:['AI','体験'],
-        demo:'<div class="kt"><div class="ck" style="display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px"></div><div class="kt-code out kt-grow" style="white-space:pre-wrap;overflow:auto"></div><div class="kt-row"><button type="button" class="kt-btn sm cp">コピー</button></div></div>',
+        demo:'<div class="kt"><div class="ux-cks ck"></div><div class="kt-code out"></div><div class="kt-row"><button type="button" class="kt-btn cp">コピー</button></div></div>',
         init:(el) => { const O = [['who', '誰が使うか（利用者像）を書く', true], ['where', 'どの画面の、どの場面か', true], ['tone', 'トーン（です・ます、絵文字なし など）', true], ['len', '文字数の上限（ボタン6文字・通知60文字）', true], ['rule', '表記ルール（サーバー・ください 等）', true], ['err', 'エラーは「何が/なぜ/どうする」', false], ['alt', '案を3つ出して、理由も書く', true]];
           $(el, '.ck').innerHTML = O.map(([k, l, v]) => `<label><input type="checkbox" data-k="${k}"${v ? ' checked' : ''}>${l}</label>`).join('');
           const run = () => { const on = new Set($$(el, '.ck input').filter(i => i.checked).map(i => i.dataset.k));
