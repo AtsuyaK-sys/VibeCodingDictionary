@@ -373,3 +373,235 @@
 .mx-x-site-tana.has-done .moshi :focus-visible{ outline:3px solid #fff !important; outline-offset:3px; }
 .mx-x-site-tana.has-done .moshi .sumi:focus-visible{ outline:0 !important; }
 .mx-x-site-tana.has-done :is(.harai, .hyo) label:has(:focus-visible){ outline:3px solid #1c4fd0 !important; outline-offset:2px; z-index:1; }
+
+/* ========== 川なみ交通（採用のページ） ==========
+   景色の地面と、下の帯の面が、同じ濃い緑でつながる。黄色は、いまの時刻と明かりだけ。細い線で区切った、つまった組み方 */
+/* 1 骨組み */
+.mx-x-site-bus > *{ --m:28px; --la:326px; --gh:86px; }
+.mx-x-site-bus button{ cursor:pointer; color:inherit; background:none; border:0; border-radius:0; padding:0; }
+.mx-x-site-bus .na{ position:sticky; top:var(--xs-top); z-index:4; display:flex; align-items:center; gap:0 14px; min-height:56px; padding:0 var(--m); background:#fff; border-bottom:1px solid #999; }
+.mx-x-site-bus .na nav{ margin-left:auto; display:flex; gap:8px; }
+.mx-x-site-bus .na button{ min-height:44px; padding:0 14px; white-space:nowrap; }
+.mx-x-site-bus .na .mo{ border:1px solid #444; }
+.mx-x-site-bus .ta{ display:grid; grid-template-columns:auto minmax(0, 1fr); gap:0 40px; align-items:end; padding:34px var(--m) 26px; }
+.mx-x-site-bus .dai span{ display:block; }
+.mx-x-site-bus .kei{ height:230px; overflow:hidden; }
+.mx-x-site-bus .kei svg{ display:block; width:100%; height:100%; }
+.mx-x-site-bus .daiya{ position:relative; padding:0 var(--m) 14px; }
+.mx-x-site-bus .jiku{ display:grid; grid-template-columns:var(--la) minmax(0, 1fr); align-items:center; }
+.mx-x-site-bus .naga{ justify-self:start; min-width:158px; min-height:44px; padding:0 16px; border:1px solid #444; }
+.mx-x-site-bus .me{ position:relative; height:76px; }
+.mx-x-site-bus .me > span{ position:absolute; bottom:4px; transform:translateX(-50%); white-space:nowrap; }
+.mx-x-site-bus .me > span:first-child{ transform:none; }
+.mx-x-site-bus .me > span:nth-child(8){ transform:translateX(-100%); }
+.mx-x-site-bus .hata{ position:absolute; top:6px; min-width:84px; height:42px; padding:0 8px; display:grid; place-items:center; border:1px solid #444; background:#fff; }
+.mx-x-site-bus .me input{ position:absolute; inset:0 -14px; width:calc(100% + 28px); height:100%; margin:0; opacity:0; cursor:ew-resize; }
+.mx-x-site-bus .gyo{ position:relative; display:grid; grid-template-columns:var(--la) minmax(0, 1fr); height:var(--gh); border-top:1px solid #999; }
+.mx-x-site-bus .gyo label{ position:absolute; inset:0 auto 0 0; width:calc(var(--la) - 14px); cursor:pointer; }
+.mx-x-site-bus .gyo input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.mx-x-site-bus .ko{ position:absolute; left:8px; top:12px; width:52px; height:62px; overflow:hidden; background:#ddd; }
+.mx-x-site-bus .ko svg{ display:block; width:60px; margin:-2px 0 0 -4px; }
+.mx-x-site-bus .na2{ position:absolute; left:74px; top:11px; display:flex; gap:10px; align-items:baseline; white-space:nowrap; }
+.mx-x-site-bus .ima{ position:absolute; left:74px; top:37px; width:calc(var(--la) - 92px); pointer-events:none; }
+.mx-x-site-bus .ob{ grid-column:2; position:relative; }
+.mx-x-site-bus .ob i{ position:absolute; top:33px; height:20px; border:solid #f4f4f4; border-width:0 1px 0 0; background:#999; }
+.mx-x-site-bus .ob .yasu{ top:42px; height:2px; border:0; }
+.mx-x-site-bus .ob u{ position:absolute; z-index:1; width:2px; margin-left:-1px; height:var(--gh); background:#444; }
+.mx-x-site-bus .ob .ue2{ top:calc(43px - var(--gh)); }
+.mx-x-site-bus .ob .shi{ top:43px; }
+.mx-x-site-bus .ob u::before, .mx-x-site-bus .ob u::after{ content:""; position:absolute; left:-4px; width:10px; height:10px; border-radius:50%; background:#fff; border:2px solid #444; }
+.mx-x-site-bus .ob u::before{ top:-5px; }
+.mx-x-site-bus .ob u::after{ bottom:-5px; }
+.mx-x-site-bus .nuno{ position:absolute; left:calc(var(--m) + var(--la)); right:var(--m); top:48px; bottom:14px; pointer-events:none; z-index:2; }
+.mx-x-site-bus .nuno i{ position:absolute; top:0; bottom:0; width:3px; margin-left:-1.5px; background:#444; }
+.mx-x-site-bus .hito{ display:grid; grid-template-columns:minmax(0, 1fr) 340px; gap:0 44px; padding:44px var(--m) 0; }
+.mx-x-site-bus .ichi{ margin-top:16px; border-bottom:1px solid #999; }
+.mx-x-site-bus .ichi li{ display:grid; grid-template-columns:66px 9.2em minmax(0, 1fr); gap:0 12px; align-items:center; min-height:44px; padding:6px 0; border-top:1px solid #999; }
+.mx-x-site-bus .ichi time{ padding-left:8px; }
+.mx-x-site-bus :is(time, .logo, .na p, .hata, .pro b){ white-space:nowrap; }
+.mx-x-site-bus .migi{ display:grid; grid-template-columns:132px minmax(0, 1fr); gap:0 18px; align-content:start; }
+.mx-x-site-bus .kao{ height:160px; overflow:hidden; background:#ddd; }
+.mx-x-site-bus .kao svg{ display:block; width:132px; height:160px; }
+.mx-x-site-bus .pro{ align-self:end; }
+.mx-x-site-bus .pro b{ display:block; }
+.mx-x-site-bus .migi dl, .mx-x-site-bus .dt, .mx-x-site-bus .dog{ grid-column:1 / -1; }
+.mx-x-site-bus .migi dl{ margin-top:16px; }
+.mx-x-site-bus .migi dl div{ padding:10px 0; border-top:1px solid #999; }
+.mx-x-site-bus .dt{ padding-top:10px; border-top:1px solid #999; }
+.mx-x-site-bus .dog{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; margin-top:8px; }
+.mx-x-site-bus .dog li{ text-align:center; }
+.mx-x-site-bus .dog svg{ display:block; width:60px; height:60px; margin:0 auto 4px; }
+.mx-x-site-bus .jo{ padding:48px var(--m) 0; }
+.mx-x-site-bus .hyo{ margin-top:14px; border-bottom:1px solid #999; }
+.mx-x-site-bus .hyo > div{ display:grid; grid-template-columns:150px repeat(3, minmax(0, 1fr)); border-top:1px solid #999; }
+.mx-x-site-bus .hyo > div > *{ padding:11px 14px; }
+.mx-x-site-bus .hyo > div > :first-child{ padding-left:0; }
+.mx-x-site-bus .hyo .r0{ border-top:0; }
+.mx-x-site-bus .hyo .r0 > .sr-only{ position:static !important; clip:auto !important; clip-path:none !important; visibility:hidden; }
+.mx-x-site-bus .ken{ display:grid; grid-template-columns:minmax(0, .82fr) minmax(0, 1fr); gap:0 48px; margin-top:52px; padding:40px var(--m) 44px; }
+.mx-x-site-bus .nag > p{ margin-top:8px; }
+.mx-x-site-bus .nag ol{ margin-top:18px; border-bottom:1px solid #999; }
+.mx-x-site-bus .nag li{ display:grid; grid-template-columns:58px minmax(0, 1fr); gap:0 10px; padding:11px 0; border-top:1px solid #999; }
+.mx-x-site-bus .an{ position:relative; min-height:76px; margin-top:18px; padding:8px 0 0 72px; }
+.mx-x-site-bus .an .ko{ left:0; top:0; }
+.mx-x-site-bus .an b{ display:block; }
+.mx-x-site-bus .ken legend, .mx-x-site-bus .f label{ display:block; padding-bottom:6px; }
+.mx-x-site-bus .sg div, .mx-x-site-bus .hi div{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); }
+.mx-x-site-bus .ken label:has([type=radio]){ position:relative; display:grid; place-items:center; align-content:center; min-height:46px; padding:4px; background:#fff; border:1px solid #444; margin-left:-1px; text-align:center; cursor:pointer; }
+.mx-x-site-bus .ken label:has([type=radio]):first-child{ margin-left:0; }
+.mx-x-site-bus .hi label:has([type=radio]){ min-height:64px; }
+.mx-x-site-bus .ken [type=radio]{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:inherit; }
+.mx-x-site-bus .ken label:has(:checked){ outline:2px solid #222; outline-offset:-3px; }
+.mx-x-site-bus :is(.hi, .f){ margin-top:16px; }
+.mx-x-site-bus .f input{ display:block; width:100%; height:48px; padding:0 12px; background:#fff; border:1px solid #444; border-radius:0; }
+.mx-x-site-bus form button{ display:block; width:100%; min-height:56px; margin-top:20px; border:1px solid #444; }
+.mx-x-site-bus .sumi{ outline:0; align-self:start; padding:22px 24px 14px; background:#fff; border:1px solid #444; }
+.mx-x-site-bus .sumi p{ margin-top:8px; }
+.mx-x-site-bus .sumi dl{ margin-top:16px; }
+.mx-x-site-bus .sumi dl div{ display:grid; grid-template-columns:7em minmax(0, 1fr); padding:10px 0; border-top:1px solid #999; }
+.mx-x-site-bus .nao{ min-height:44px; text-decoration:underline; text-underline-offset:4px; }
+.mx-x-site-bus footer{ padding:18px var(--m) 24px; }
+@container (max-width:599px){
+  .mx-x-site-bus > *{ --m:14px; --la:0px; --gh:122px; }
+  .mx-x-site-bus .na button{ padding:0 10px; }
+  .mx-x-site-bus .na{ gap:0 8px; }
+  .mx-x-site-bus .na nav{ gap:2px; }
+  .mx-x-site-bus :is(.na2, .ima, .ko){ z-index:3; }
+  .mx-x-site-bus :is(.na2, .ima){ background:var(--gb, #f4f4f4); }
+  .mx-x-site-bus .ta{ grid-template-columns:minmax(0, 1fr); gap:12px; padding:24px var(--m) 18px; }
+  .mx-x-site-bus .kei{ height:199px; }
+  .mx-x-site-bus .jiku{ grid-template-columns:minmax(0, 1fr); padding-top:12px; }
+  .mx-x-site-bus .naga{ justify-self:stretch; }
+  .mx-x-site-bus .me > span:nth-child(8){ transform:translateX(-66%); }
+  .mx-x-site-bus .gyo{ grid-template-columns:minmax(0, 1fr); }
+  .mx-x-site-bus .gyo label{ width:100%; }
+  .mx-x-site-bus .ob{ grid-column:1; }
+  .mx-x-site-bus .ko{ top:10px; left:0; }
+  .mx-x-site-bus .na2{ left:68px; top:9px; }
+  .mx-x-site-bus .ima{ left:68px; right:0; top:34px; width:auto; }
+  .mx-x-site-bus .ob i{ top:86px; height:18px; }
+  .mx-x-site-bus .ob .yasu{ top:94px; }
+  .mx-x-site-bus .ob .ue2{ top:calc(95px - var(--gh)); }
+  .mx-x-site-bus .ob .shi{ top:95px; }
+  .mx-x-site-bus .nuno{ top:104px; }
+  .mx-x-site-bus .hito{ grid-template-columns:minmax(0, 1fr); gap:28px; padding-top:32px; }
+  .mx-x-site-bus .ichi li{ grid-template-columns:60px minmax(0, 1fr); gap:0 8px; padding:8px 0; }
+  .mx-x-site-bus .ichi li span{ grid-column:2; }
+  .mx-x-site-bus .jo{ padding-top:36px; }
+  .mx-x-site-bus .hyo > div{ grid-template-columns:repeat(3, minmax(0, 1fr)); }
+  .mx-x-site-bus .hyo > div > *{ padding:4px 6px 10px; }
+  .mx-x-site-bus .hyo > div > :first-child{ grid-column:1 / -1; padding:8px 0 0; }
+  .mx-x-site-bus .hyo .r0 > .sr-only{ position:absolute !important; }
+  .mx-x-site-bus .ken{ grid-template-columns:minmax(0, 1fr); gap:26px; margin-top:36px; padding:28px var(--m) 32px; }
+  .mx-x-site-bus .sumi{ padding:18px 14px 8px; }
+}
+/* 2 文字：駅の案内板のように、同じ書体の太い・ふつうだけ。時刻を大きく */
+.mx-x-site-bus.has-type{ font-family:"BIZ UDPGothic", "BIZ UDPゴシック", "Noto Sans JP", sans-serif; font-size:15px; line-height:1.7; }
+.mx-x-site-bus.has-type :is(h3, h5, h6, b, dt, legend, .dt, .f label){ font-weight:700; }
+.mx-x-site-bus.has-type .gyo{ --gb:#fff; }
+.mx-x-site-bus.has-type .logo{ font-size:20px; letter-spacing:.02em; }
+.mx-x-site-bus.has-type .na button{ font-size:14px; font-weight:700; }
+.mx-x-site-bus.has-type .dai{ font-size:46px; line-height:1.3; letter-spacing:-.02em; }
+.mx-x-site-bus.has-type .lead{ font-size:16px; line-height:1.85; padding-bottom:6px; }
+.mx-x-site-bus.has-type .naga{ font-weight:700; }
+.mx-x-site-bus.has-type .me > span{ font-size:13px; }
+.mx-x-site-bus.has-type .hata{ font-size:26px; font-weight:700; line-height:1; }
+.mx-x-site-bus.has-type .na2{ font-size:14px; line-height:1.6; }
+.mx-x-site-bus.has-type .na2 b{ font-size:17px; }
+.mx-x-site-bus.has-type .ima{ font-size:13px; line-height:1.55; }
+.mx-x-site-bus.has-type :is(.hito, .jo, .ken) h5{ font-size:26px; line-height:1.4; }
+.mx-x-site-bus.has-type .ichi time, .mx-x-site-bus.has-type .nag time{ font-size:16px; font-weight:700; }
+.mx-x-site-bus.has-type .ichi span{ font-size:14px; }
+.mx-x-site-bus.has-type .pro{ font-size:14px; }
+.mx-x-site-bus.has-type .pro b{ font-size:22px; line-height:1.4; }
+.mx-x-site-bus.has-type :is(.dog, .hi label span, .na p, footer){ font-size:13px; }
+.mx-x-site-bus.has-type .migi :is(dt, .dt){ font-size:13px; }
+.mx-x-site-bus.has-type .migi dd{ font-size:16px; line-height:1.75; }
+.mx-x-site-bus.has-type .an{ font-size:13px; }
+.mx-x-site-bus.has-type .an b{ font-size:17px; }
+.mx-x-site-bus.has-type .hyo{ font-size:15px; line-height:1.6; }
+.mx-x-site-bus.has-type .hyo b{ font-size:17px; }
+.mx-x-site-bus.has-type .f input{ font-size:16px; }
+.mx-x-site-bus.has-type form button{ font-size:17px; font-weight:700; }
+.mx-x-site-bus.has-type .sumi h6{ font-size:22px; line-height:1.5; }
+@container (max-width:599px){
+  .mx-x-site-bus.has-type .logo{ font-size:18px; letter-spacing:0; }
+  .mx-x-site-bus.has-type .pro b{ font-size:19px; }
+  .mx-x-site-bus.has-type .dai{ font-size:32px; }
+  .mx-x-site-bus.has-type .me > span{ font-size:12px; letter-spacing:-.03em; }
+  .mx-x-site-bus.has-type .lead{ font-size:15px; }
+  .mx-x-site-bus.has-type :is(.hito, .jo, .ken) h5{ font-size:22px; }
+  .mx-x-site-bus.has-type .hyo{ font-size:13px; }
+  .mx-x-site-bus.has-type .hyo b{ font-size:14px; }
+  .mx-x-site-bus.has-type .hi label b{ font-size:13px; }
+  .mx-x-site-bus.has-type .sumi h6{ font-size:19px; }
+}
+/* 3 色：濃い緑の面と白。黄色は、いまの時刻だけ */
+.mx-x-site-bus.has-color{ color:#10281e; background:#fff; }
+.mx-x-site-bus.has-color :is(.na, .ichi, .ichi li, .migi dl div, .dt, .hyo, .hyo > div, .sumi dl div){ border-color:#c3d3ca; }
+.mx-x-site-bus.has-color .logo{ color:#0d4a33; }
+.mx-x-site-bus.has-color :is(.na p, .migi dt, .dt, footer){ color:#4a6156; }
+.mx-x-site-bus.has-color :is(.na .mo, form button){ background:#0d4a33; border-color:#0d4a33; color:#fff; }
+.mx-x-site-bus.has-color .daiya{ background:#0d4a33; color:#fff; }
+.mx-x-site-bus.has-color .naga{ border-color:#fff; }
+.mx-x-site-bus.has-color .gyo{ --gb:#0d4a33; border-color:#3a6f59; }
+.mx-x-site-bus.has-color .gyo .na2 > span{ color:#d3e4da; }
+.mx-x-site-bus.has-color .ob i{ background:#7ba591; border-color:#0d4a33; }
+.mx-x-site-bus.has-color .gyo.on{ --gb:#17573e; background:#17573e; }
+.mx-x-site-bus.has-color .on .ob i{ background:#fff; border-color:#17573e; }
+.mx-x-site-bus.has-color .ob u{ background:#fff; }
+.mx-x-site-bus.has-color .ob u::before, .mx-x-site-bus.has-color .ob u::after{ background:#0d4a33; border-color:#fff; }
+.mx-x-site-bus.has-color .hata{ background:#ffd021; border-color:#ffd021; color:#10281e; }
+.mx-x-site-bus.has-color .nuno i{ background:#ffd021; }
+.mx-x-site-bus.has-color :is(.kei, .kao){ --pic:#d7e7dd; }
+.mx-x-site-bus.has-color :is(.ko, .kao){ background:#d7e7dd; }
+.mx-x-site-bus.has-color .hyo .on{ background:#e6f0ea; }
+.mx-x-site-bus.has-color .ken{ background:#e6f0ea; }
+.mx-x-site-bus.has-color :is(.nag ol, .nag li){ border-color:#a9c2b5; }
+.mx-x-site-bus.has-color :is(.ken label:has([type=radio]), .f input, .sumi){ border-color:#0d4a33; }
+.mx-x-site-bus.has-color .ken label:has(:checked){ background:#0d4a33; color:#fff; outline:0; }
+/* 4 絵：線は濃い緑の2px、面は白とうすい緑。明かりだけ黄色 */
+.mx-x-site-bus:not(.has-art) :is(.ko, .dog) svg{ visibility:hidden; }
+.mx-x-site-bus:not(.has-art) .dog li{ background:linear-gradient(#e4e4e4, #e4e4e4) 50% 0 / 60px 60px no-repeat; }
+.mx-x-site-bus svg :is(.w, .m, .k, .l, .n){ stroke:#10382a; stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
+.mx-x-site-bus svg .w{ fill:#fff; }
+.mx-x-site-bus svg .m{ fill:#7fb598; }
+.mx-x-site-bus svg .k{ fill:#10382a; }
+.mx-x-site-bus svg :is(.l, .n){ fill:none; }
+.mx-x-site-bus svg .n{ fill:rgb(255 255 255 / .5); }
+.mx-x-site-bus svg .y{ fill:#ffd021; stroke:#10382a; stroke-width:1.5; }
+.mx-x-site-bus .sora{ fill:#d7e7dd; }
+.mx-x-site-bus .yama{ fill:#bcd6c7; }
+.mx-x-site-bus .yama2{ fill:#a3c7b3; }
+.mx-x-site-bus .ha{ fill:#5b9a7c; }
+.mx-x-site-bus .mado, .mx-x-site-bus .ma{ fill:#a9c9b8; stroke:#10382a; stroke-width:1.5; }
+.mx-x-site-bus .naka{ fill:#2c6850; stroke:#10382a; stroke-width:2; }
+.mx-x-site-bus .l3{ fill:none; stroke:#fff; stroke-width:4; }
+.mx-x-site-bus .hel{ fill:#fff; stroke:#10382a; stroke-width:1.5; }
+.mx-x-site-bus .akari{ fill:#ffd021; }
+.mx-x-site-bus .yoru{ fill:#07402b; opacity:0; }
+.mx-x-site-bus .hi g, .mx-x-site-bus svg .hi{ opacity:0; }
+.mx-x-site-bus .tsuchi{ fill:#0d4a33; }
+.mx-x-site-bus .mizu{ fill:#5b9a7c; }
+.mx-x-site-bus .nami{ fill:none; stroke:#d7e7dd; stroke-width:2; stroke-linecap:round; }
+.mx-x-site-bus .hashi{ fill:none; stroke:#0d4a33; stroke-width:5; }
+.mx-x-site-bus .beam{ fill:#ffd021; opacity:0; }
+.mx-x-site-bus .mi, .mx-x-site-bus .hr{ stroke-width:2.500; }
+.mx-x-site-bus .kei text{ fill:#fff; font:700 14px "BIZ UDPGothic", sans-serif; }
+/* 5 動き：時刻だけを進める。いまの行がのびる（JS＋この変わり方） */
+.mx-x-site-bus .ichi .ima2{ min-height:62px; }
+.mx-x-site-bus.has-type .ichi .ima2 b{ font-size:18px; }
+.mx-x-site-bus.has-color .ichi .ima2{ background:#e6f0ea; }
+.mx-x-site-bus.has-color .ichi .ima2 time{ align-self:stretch; display:grid; align-items:center; margin:-6px 0; background:#ffd021; }
+.mx-x-site-bus.has-move .ichi li{ transition:min-height .2s cubic-bezier(.2, .7, .3, 1); }
+/* 6 仕上げ：満員・まちがい・終わった後 */
+.mx-x-site-bus.has-done button:active{ transform:translateY(1px); }
+.mx-x-site-bus.has-done .hi .no{ color:#4a6156; background:repeating-linear-gradient(135deg, #d3dfd8 0 5px, #edf3ef 5px 10px); cursor:not-allowed; }
+.mx-x-site-bus.has-done .err{ margin-top:6px; padding:7px 10px; background:#fff; color:#a81c12; font-size:14px; font-weight:700; border-left:0; }
+.mx-x-site-bus.has-done .f input[aria-invalid=true]{ border-color:#a81c12; box-shadow:0 0 0 2px #a81c12; }
+.mx-x-site-bus.has-done .hi:has([aria-invalid=true]) label:not(.no){ border-color:#a81c12; box-shadow:inset 0 0 0 1px #a81c12; }
+.mx-x-site-bus.has-done .ken label:has(:focus-visible){ outline:3px solid #1c4fd0 !important; outline-offset:2px; z-index:1; }
+.mx-x-site-bus.has-done .gyo:has(:focus-visible){ outline:3px solid #ffd021; outline-offset:-3px; }
+.mx-x-site-bus.has-done .me:has(:focus-visible) .hata{ outline:3px solid #fff; outline-offset:3px; }
+.mx-x-site-bus.has-done .ken .sumi:focus-visible{ outline:0 !important; }
+.mx-x-site-bus.has-done .naga:focus-visible{ outline:3px solid #ffd021 !important; outline-offset:3px; }

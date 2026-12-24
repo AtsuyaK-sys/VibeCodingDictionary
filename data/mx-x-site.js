@@ -514,6 +514,267 @@ kaku();
 </script>`,
 });
 
+/* ---------- 川なみ交通（採用のページ） ---------- 1台のバスの1日を、3人の帯と景色で同時に見せる。時刻を動かすと、バス・いまの行・3人の仕事が、同じ計算でそろって進む */
+const HI0 = [2027, 10, 12], T0 = 240, T1 = 1080, HAJI = 440;   // 帯は4時〜18時。はじめは7時20分
+const fun = (h, m = 0) => h * 60 + m, toki = (t) => `${floor(t / 60)}:${String(t % 60).padStart(2, '0')}`, tokiJ = (t) => `${floor(t / 60)}時${t % 60 ? t % 60 + '分' : ''}`, nagasa = (n) => `${floor(n / 60)}時間${n % 60 ? n % 60 + '分' : ''}`;
+const HITO = [   // y = 予定 [始まり, 名前, くわしく, 休み = 1]。最後の行は、帰る時刻
+  { s:'運行管理', n:'遠野あき', nen:2, mae:'ホテルの予約係', y:[[fun(4, 50), '出勤', '雨と工事の知らせを読む'], [fun(5, 20), '点呼', '白石さんの顔色と、息の検査を見る'], [fun(5, 52), '始発を送り出す', '無線で、14台の場所を追う'], [fun(8, 30), '休み', '日の当たる机で、おにぎり', 1], [fun(9), '来週の勤務表', '41人の休みの希望を、1枚に組む'], [fun(11), '昼休み', '白石さんと食堂。火曜はカレー', 1], [fun(12), 'う回路の下見', '工事で通れない道を、車で回る'], [fun(13, 45), '終わりの点呼', '白石さんから、道の様子を聞く'], [fun(14), '引きつぎ', '夜の人へ、遅れた便を伝える'], [fun(14, 10), '帰る', '']],
+    q:[['きつい所', '早番の前の日は、夜9時に寝ます。雪の日は、電話が鳴りやみません。'], ['続ける理由', '自分で引いた線のとおりに、町でバスがすれちがいます。']], dog:['無線機', '三角定規', '色えんぴつ', '市内の地図'],
+    ken:[[fun(10), '車庫の入口に集まる'], [fun(10, 10), '無線の部屋で、14台の場所を見る'], [fun(10, 40), '色えんぴつで、便を1本引いてみる'], [fun(11, 10), '遠野に、何でも聞く']] },
+  { s:'運転士', n:'白石みなと', nen:4, mae:'パン屋', y:[[fun(5, 10), '出勤', '制服に着がえて、今日の便を見る'], [fun(5, 20), '点呼', '遠野さんと向かい合い、息の検査'], [fun(5, 30), 'バスの点検', '1周して、24か所を見てさわる'], [fun(5, 52), '始発と、朝の便', '高校生で満席。立つ人を待って出る'], [fun(8, 40), '駅で休む', 'のりばの横の部屋で、足をのばす', 1], [fun(9, 20), '昼の便', '病院へ行く人が、すわってから動かす'], [fun(11, 5), '昼休み', '車庫の食堂。火曜はカレー', 1], [fun(12, 5), '昼の便', '駅まで1往復'], [fun(13, 20), '給油と洗車', 'ブレーキの音を、大沢さんに伝える'], [fun(13, 45), '終わりの点呼', 'あした乗る人へ、気づいた事を書く'], [fun(14), '帰る', '']],
+    q:[['きつい所', '同じ道を1日に10回走ります。10回目も1回目と同じに、ゆっくり止まる。それがむずかしい。'], ['続ける理由', '小学生が、おりる時に名前で呼んでくれます。']], dog:['手ぶくろ', '懐中時計', '水とう', 'のどあめ'],
+    ken:[[fun(10), '車庫の入口に集まる'], [fun(10, 10), '車庫の中で、運転席にすわる'], [fun(10, 40), '駅まで、いちばん前の席に乗る'], [fun(11, 15), '駅で、白石に何でも聞く']] },
+  { s:'整備士', n:'大沢ゆう', nen:9, mae:'自転車屋', y:[[fun(8, 30), '出勤', '夜に入った車の、直す所を読む'], [fun(8, 40), '3か月の点検', '1台を持ち上げて、下から見る'], [fun(12), '昼休み', '冬は、ストーブでもちを焼く', 1], [fun(13), 'タイヤの交換', '後ろの4本を、新しくする'], [fun(13, 20), 'ブレーキの音を聞く', '白石さんのバス。小石がはさまっていた'], [fun(14, 10), '部品の注文', '来月に替える物を、先にたのむ'], [fun(15), '休み', '外の風に当たる', 1], [fun(15, 15), '車検の用意', '2台分の書類と、部品をそろえる'], [fun(17, 10), '記録を書く', 'さわった所を、全部残す'], [fun(17, 30), '帰る', '']],
+    q:[['きつい所', '夏の車庫は暑いです。水を1日に3リットル飲みます。'], ['続ける理由', '音だけで、悪い所が当たった時。今日は、小石1つでした。']], dog:['点検ハンマー', '頭のライト', '布', 'チョーク'],
+    ken:[[fun(10), '車庫の入口に集まる'], [fun(10, 10), '持ち上げたバスを、下から見る'], [fun(10, 40), 'タイヤのナットを、1つしめる'], [fun(11, 10), '大沢に、何でも聞く']] }];
+const jitsu = (h) => h.y.reduce((a, r, i) => a + (i < h.y.length - 1 && !r[3] ? h.y[i + 1][0] - r[0] : 0), 0);   // 実働 ＝ 休みをのぞいた時間
+const JOKEN = [['はじめの月給', ['23.8万円', '26.4万円', '25.2万円']], ['この日の実働', HITO.map((h) => nagasa(jitsu(h)))], ['休み', ['年118日', '年115日', '年118日']], ['夜の番', ['月4回', '月5回', 'なし']], ['入る時に要る物', ['普通免許', '普通免許を取って3年', '特になし']], ['入ってから取る物', ['運行管理者', '大型二種', '3級整備士']]];
+const KENGAKU = [[11, 4], [15, 0], [18, 2]];   // 今日から何日後, 残り何人
+/* バスのいる所：車庫 0 〜 駅 1。片道35分ほどで、朝5本・昼3本・昼すぎ2本 */
+const BIN = [[fun(5, 52), fun(8, 40), 5, 0], [fun(9, 20), fun(11, 5), 3, 1], [fun(12, 5), fun(13, 20), 2, 0]];
+function bus1(t){ for (const [a, b, n, s] of BIN) if (t >= a && t < b){ const u = (t - a) / (b - a) * n, i = floor(u), f = clamp((u - i) * 1.12 - .06, 0, 1), k = f * f * (3 - 2 * f), go = (i + s) % 2 === 0; return { x:go ? k : 1 - k, go, run:f > 0 && f < 1 }; } return { x:t >= fun(8, 40) && t < fun(9, 20) ? 1 : 0, go:t < fun(8, 40) || t >= fun(11, 5), run:false }; }
+
+/* ---- 絵。線は濃い緑2px、面は白とうすい緑だけ。黄色は、明かりにだけ使う ---- */
+const KAMI = ['<path class="k" d="M34 62C28 30 44 14 62 14S96 30 90 62L86 84H78V56C64 56 52 50 46 40C46 50 44 56 42 58V84H36Z"/>', '<path class="k" d="M38 50V62L43 66V50H81V66L86 62V50Z"/>', '<path class="k" d="M38 46V64L43 68V48H81V68L86 64V46Z"/>'];
+const FUKU = ['<path class="w" d="M16 150C18 118 34 106 50 102L62 114L74 102C90 106 106 118 108 150Z"/><path class="m" d="M16 150C18 118 34 106 46 103L54 150Z"/><path class="m" d="M108 150C106 118 90 106 78 103L70 150Z"/>', '<path class="k" d="M16 150C18 118 34 106 50 102L62 116L74 102C90 106 106 118 108 150Z"/><path class="w" d="M50 102L62 116L74 102L78 106L62 134L46 106Z"/><path class="m" d="M59 116H65L68 142L62 148L56 142Z"/>', '<path class="w" d="M16 150C18 118 34 106 50 102L62 112L74 102C90 106 106 118 108 150Z"/><path class="m" d="M38 150V106L46 103V124H78V103L86 106V150Z"/><circle class="w" cx="46" cy="126" r="3"/><circle class="w" cx="78" cy="126" r="3"/>'];
+const BOSHI = ['<path class="l" d="M36 60C34 22 90 22 88 60"/><rect class="k" x="32" y="56" width="10" height="17" rx="4"/><rect class="k" x="82" y="56" width="10" height="17" rx="4"/><path class="l" d="M37 73C38 86 46 89 54 88"/><circle class="k" cx="55" cy="88" r="3"/>', '<path class="k" d="M34 42C32 24 44 16 62 16S92 24 90 42Z"/><path class="w" d="M36 42H88V48H36Z"/><path class="k" d="M40 48H84C82 56 42 56 40 48Z"/><circle class="w" cx="62" cy="31" r="5"/>', '<path class="w" d="M36 48C34 26 46 16 62 16S90 26 88 48Z"/><path class="l" d="M54 17V40M70 17V40"/><path class="m" d="M30 48H94V54H30Z"/><path class="l" d="M46 66H57M67 66H78M57 65H67"/><circle class="n" cx="51" cy="67" r="7"/><circle class="n" cx="73" cy="67" r="7"/>'];
+const kao = (i) => `<svg viewBox="0 0 124 150" aria-hidden="true">${i === 0 ? '<path class="k" d="M34 60C28 30 44 12 62 12S96 30 90 60L92 94H32Z"/>' : ''}<path class="w" d="M52 84H72V104L62 114L52 104Z"/><path class="w" d="M41 48C41 82 48 94 62 94S83 82 83 48C80 34 44 34 41 48Z"/>${KAMI[i]}<circle class="k" cx="53" cy="67" r="2.4"/><circle class="k" cx="71" cy="67" r="2.4"/><path class="l" d="M54 80Q62 86 70 80M62 68L60 75H63"/>${FUKU[i]}${BOSHI[i]}</svg>`;
+const DOG = {
+  無線機:'<path class="l" d="M25 18V4"/><rect class="w" x="19" y="17" width="27" height="43" rx="4"/><rect class="m" x="24" y="22" width="17" height="10"/><path class="l" d="M25 39H40M25 44H40M25 49H40"/><circle class="k" cx="38" cy="12" r="3"/>',
+  三角定規:'<path class="w" d="M7 55H58L7 9Z"/><path class="m" d="M17 46H36L17 29Z"/><path class="l" d="M14 55V51M22 55V51M30 55V51M38 55V51M46 55V51"/>',
+  色えんぴつ:'<g transform="rotate(14 32 34)"><path class="w" d="M10 24L16 10L22 24V58H10Z"/><path class="k" d="M13.5 16L16 10L18.5 16Z"/><path class="m" d="M26 24L32 10L38 24V58H26Z"/><path class="k" d="M29.5 16L32 10L34.500 16Z"/><path class="w" d="M42 24L48 10L54 24V58H42Z"/><path class="m" d="M45.5 16L48 10L50.5 16Z"/></g>',
+  市内の地図:'<path class="w" d="M5 16L23 9V49L5 56ZM41 16L59 9V49L41 56Z"/><path class="m" d="M23 9L41 16V56L23 49Z"/><path class="l" d="M10 44L18 30L31 36L38 24L53 28" stroke-dasharray="4 3"/><circle class="k" cx="53" cy="28" r="3.500"/>',
+  手ぶくろ:'<path class="w" d="M19 50V37L10 27C7 22 13 18 17 22L22 28V12C22 7 29 7 29 12V24V9C29 4 36 4 36 9V24V11C36 6 43 6 43 11V26V17C43 12 50 12 50 17V38L47 50Z"/><path class="l" d="M29 12V26M36 9V26M43 13V27"/><rect class="m" x="17" y="49" width="32" height="10"/>',
+  懐中時計:'<circle class="l" cx="32" cy="10" r="5"/><path class="k" d="M28 14H36V20H28Z"/><circle class="w" cx="32" cy="39" r="20"/><circle class="m" cx="32" cy="39" r="3"/><path class="l" d="M32 39V26M32 39L41 44M32 22V24M32 54V56M15 39H17M47 39H49"/>',
+  水とう:'<path class="l" d="M22 16C8 24 8 48 20 56"/><rect class="k" x="25" y="5" width="16" height="11" rx="2"/><rect class="w" x="21" y="16" width="24" height="43" rx="4"/><path class="m" d="M21 30H45V46H21Z"/>',
+  のどあめ:'<path class="w" d="M20 34L5 22V46ZM44 34L59 22V46Z"/><ellipse class="m" cx="32" cy="34" rx="15" ry="12"/><path class="l" d="M26 24C22 30 22 38 26 44M36 23C32 30 32 38 36 45"/>',
+  点検ハンマー:'<g transform="rotate(42 32 32)"><rect class="w" x="28.500" y="16" width="7" height="46" rx="3"/><path class="k" d="M18 6H42L47 11L42 18H18Z"/><path class="m" d="M28.500 46H35.500V62H28.500Z"/></g>',
+  頭のライト:'<path class="w" d="M6 34C6 14 58 14 58 34V42C58 24 6 24 6 42Z"/><circle class="k" cx="32" cy="34" r="14"/><circle class="y" cx="32" cy="34" r="8.500"/><path class="l" d="M32 54V60M18 50L14 55M46 50L50 55"/>',
+  布:'<path class="w" d="M8 22L40 12L56 26V50L22 58L8 46Z"/><path class="m" d="M8 22L22 34L56 26L40 12Z"/><path class="l" d="M22 34V58M30 40L48 36M30 47L48 43"/>',
+  チョーク:'<g transform="rotate(-36 32 26)"><rect class="w" x="8" y="19" width="42" height="13" rx="2"/><path class="m" d="M8 19H24V32H8Z"/></g><path class="l" d="M10 56C16 50 20 60 26 54S38 58 44 52"/>',
+};
+const ki = (x, y, r) => `<path class="l" d="M${x} ${y}V186"/><circle class="ha" cx="${x}" cy="${y}" r="${r}"/>`, ie = (x, w, h, n) => `<path class="w" d="M${x} 186V${186 - h}L${x + w / 2} ${186 - h - w * .34}L${x + w} ${186 - h}V186Z"/>${Array.from({ length:n }, (_, i) => `<rect class="mado" x="${x + w * (i + .5) / n - 5}" y="${186 - h + 7}" width="10" height="11"/>`).join('')}`;
+const nin = (x, c = 'k') => `<g transform="translate(${x} 186)"><path class="${c}" d="M-6 0V-13L-7 -15V-25Q0 -31 7 -25V-15L6 -13V0H1V-11H-1V0Z"/><circle class="w" cx="0" cy="-34" r="5.500"/><path class="k" d="M-6 -35Q0 -45 6 -35Z"/></g>`;
+const KEI = `<svg viewBox="0 0 950 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <rect class="sora" width="950" height="230"/><path class="yama" d="M0 150Q110 84 250 128T520 112T740 126T950 92V230H0Z"/><path class="yama2" d="M0 172Q170 128 330 160T640 150T950 156V230H0Z"/>
+  ${ki(336, 142, 17)}${ie(352, 48, 32, 2)}${ie(408, 40, 44, 1)}${ki(462, 148, 14)}${ie(662, 42, 36, 1)}${ki(722, 138, 18)}
+  <path class="w" d="M24 186V112H212V186Z"/><path class="k" d="M24 112V90L71 112V90L118 112V90L165 112V90L212 112Z"/><path class="naka" d="M34 186V124H112V186ZM122 186V124H202V186Z"/>
+  <g class="kosho"><path class="l3" d="M44 186V160M102 186V160M40 160H106"/><g transform="translate(73 159) scale(.62)"><path class="w" d="M-50 -46H46Q50 -46 50 -42V-6H-50Z"/><path class="m" d="M-50 -20H50V-14H-50Z"/><path class="ma" d="M-45 -40H-31V-26H-45ZM-28 -40H-14V-26H-28ZM-11 -40H3V-26H-11ZM8 -40H22V-26H8ZM29 -40H46V-26H29Z"/><circle class="k" cx="-28" cy="-5" r="8"/><circle class="k" cx="30" cy="-5" r="8"/></g></g><g class="seibi">${nin(73, 'm')}<path class="hel" d="M66 151Q73 140 80 151Z"/></g>
+  <g class="shutter"><path class="w" d="M34 186V124H112V186Z"/><path class="l" d="M34 134H112M34 144H112M34 154H112M34 164H112M34 174H112"/></g>
+  <path class="w" d="M222 186V96H306V186Z"/><path class="k" d="M216 90H312V98H216Z"/><path class="ma" d="M230 158H256V186H230ZM266 156H298V174H266Z"/><path class="l" d="M298 90V66M292 72H304"/>
+  <rect class="ma" x="230" y="110" width="68" height="32"/>
+  <path class="w" d="M778 186V122H938V186Z"/><path class="k" d="M768 122L800 104H916L948 122Z"/><path class="w" d="M834 122V92L858 74L882 92V122Z"/><path class="k" d="M828 96L858 70L888 96L884 99L858 77L832 99Z"/><circle class="w" cx="858" cy="101" r="13"/><path class="l hr"/><path class="l mi"/><rect class="k" x="806" y="128" width="104" height="22"/><text x="858" y="144" text-anchor="middle">川なみ駅</text><path class="ma" d="M790 158H822V186H790ZM842 158H874V186H842ZM894 158H926V186H894Z"/>
+  <g class="machi">${nin(748)}${nin(730, 'm')}${nin(713)}</g><path class="l" d="M764 186V142"/><circle class="m" cx="764" cy="138" r="8"/>
+  <rect class="yoru" width="950" height="230"/><rect class="akari" x="230" y="110" width="68" height="32"/><g class="kanri"><path class="k" d="M252 142V134Q264 124 276 134V142Z"/><circle class="w" cx="264" cy="123" r="6.500"/><path class="k" d="M257 122Q264 110 271 122Z"/><path class="l" d="M270 122V127L265 129"/></g><path class="l" d="M230 110H298V142H230Z"/><g class="hi">${[[352, 48, 32, 2], [408, 40, 44, 1], [662, 42, 36, 1]].map(([x, w, h, n]) => Array.from({ length:n }, (_, i) => `<rect class="y" x="${x + w * (i + .5) / n - 5}" y="${186 - h + 7}" width="10" height="11"/>`).join('')).join('')}<path class="y" d="M790 158H822V186H790ZM842 158H874V186H842ZM894 158H926V186H894Z"/></g>
+  <path class="tsuchi" d="M0 186H480V230H0ZM640 186H950V230H640Z"/><rect class="mizu" x="480" y="196" width="160" height="34"/><path class="nami" d="M490 208q8 -5 16 0t16 0M548 216q8 -5 16 0t16 0M592 206q8 -5 16 0t16 0"/><path class="tsuchi" d="M470 186H650V197H470ZM476 186L488 214H480ZM644 186L632 214H640Z"/><path class="hashi" d="M480 186Q560 108 640 186M506 186V166M533 186V152M560 186V147M587 186V152M614 186V166"/>
+  <g class="basu"><path class="beam" d="M50 -17L128 -34V-1H50Z"/><path class="w" d="M-50 -48H45Q50 -48 50 -43V-6H-50Z"/><path class="k" d="M-50 -20H50V-13H-50Z"/><path class="ma" d="M-45 -42H-31V-26H-45ZM-28 -42H-14V-26H-28ZM-11 -42H3V-26H-11ZM8 -42H23V-8H8ZM29 -42H47V-24H29Z"/><g class="kyaku"><circle class="k" cx="-38" cy="-30" r="4"/><circle class="k" cx="-21" cy="-30" r="4"/><circle class="k" cx="-4" cy="-30" r="4"/><circle class="k" cx="15" cy="-32" r="4"/></g><g class="unten"><circle class="w" cx="38" cy="-31" r="4.500"/><path class="k" d="M32 -33Q38 -41 45 -33ZM31 -24Q38 -30 45 -24Z"/></g><circle class="k" cx="-28" cy="-5" r="8"/><circle class="k" cx="30" cy="-5" r="8"/><circle class="w" cx="-28" cy="-5" r="3"/><circle class="w" cx="30" cy="-5" r="3"/><rect class="y" x="46" y="-19" width="5" height="6"/></g></svg>`;
+const pc = (t) => ((t - T0) / (T1 - T0) * 100).toFixed(2);
+const obi = (h) => h.y.slice(0, -1).map((r, i) => `<i class="${r[3] ? 'yasu' : ''}" style="left:${pc(r[0])}%;width:${(pc(h.y[i + 1][0]) - pc(r[0])).toFixed(2)}%"></i>`).join('');
+const busHTML = `
+<header class="na" data-box><h3 class="logo">川なみ交通</h3><p>採用</p><nav aria-label="ページの中"><button type="button" data-to=".jo">条件</button><button type="button" class="mo" data-to=".ken">見学する</button></nav></header>
+<section class="ue" data-box aria-label="3人の1日"><div class="ta"><h5 class="dai"><span>1台のバスを、</span><span>3人で走らせる。</span></h5><p class="lead">川なみ交通は、市内を14台で走るバス会社です。運行管理・運転士・整備士を、1人ずつ募集します。2028年1月に入社できる人を待っています。</p></div>
+  <div class="kei" data-pic="車庫から駅までの道と、走るバス">${KEI}</div>
+  <div class="daiya"><div class="jiku"><button type="button" class="naga"></button><div class="me">${[4, 6, 8, 10, 12, 14, 16, 18].map((h) => `<span style="left:${pc(h * 60)}%">${h}時</span>`).join('')}<div class="hata"><output></output></div><input type="range" min="${T0}" max="${T1}" step="5" aria-label="時刻"></div></div>
+    <fieldset><legend class="sr-only">くわしく見る仕事</legend>${HITO.map((h, i) => `<div class="gyo"><label><input type="radio" name="ID-g" value="${i}"><span class="ko">${kao(i)}</span><span class="na2"><b>${h.s}</b><span>${h.n}</span></span></label><p class="ima"><output></output></p><div class="ob" aria-hidden="true">${obi(h)}${i === 1 ? `<u class="ue2" style="left:${pc(fun(5, 20))}%"></u><u class="ue2" style="left:${pc(fun(13, 45))}%"></u><u class="shi" style="left:${pc(fun(13, 20))}%"></u>` : ''}</div></div>`).join('')}</fieldset>
+    <div class="nuno" aria-hidden="true"><i></i></div></div>
+</section>
+<section class="hito" data-box aria-label="この人の1日"><div class="hidari"><h5><output class="ht"></output></h5><ol class="ichi"></ol></div><div class="migi"><div class="kao" data-pic="この人の顔"></div><p class="pro"><output></output></p><dl></dl><p class="dt">いつも持っている物</p><ul class="dog"></ul></div></section>
+<section class="jo" data-box aria-label="条件"><h5>3つの仕事の条件</h5><div class="hyo" role="table" aria-label="3つの仕事の条件"><div role="row" class="r0"><span role="columnheader" class="sr-only">項目</span>${HITO.map((h) => `<b role="columnheader">${h.s}</b>`).join('')}</div>${JOKEN.map(([k, v]) => `<div role="row"><span role="rowheader">${k}</span>${v.map((x) => `<span role="cell">${x}</span>`).join('')}</div>`).join('')}</div></section>
+<section class="ken" data-box aria-label="見学の申し込み"><div class="nag"><h5>まず、見に来てください</h5><p>10時から11時半まで。履歴書は要りません。</p><ol></ol><div class="an"><span class="ko"></span><p><output></output></p></div></div>
+  <form novalidate><fieldset class="sg"><legend>見たい仕事</legend><div>${HITO.map((h, i) => `<label><input type="radio" name="ID-s" value="${i}"><span>${h.s}</span></label>`).join('')}</div></fieldset>
+    <fieldset class="hi"><legend>日</legend><div>${KENGAKU.map(([d, n], i) => `<label class="${n ? '' : 'no'}"><input type="radio" name="ID-d" value="${i}" ${n ? '' : 'data-full'} aria-describedby="ID-e0"><b>${nichi(...HI0, d)}</b><span>${n ? `あと${n}人` : '満員'}</span></label>`).join('')}</div></fieldset><p class="err" id="ID-e0" hidden></p>
+    <p class="f"><label for="ID-n">名前</label><input id="ID-n" type="text" autocomplete="name" aria-describedby="ID-e1"></p><p class="err" id="ID-e1" hidden></p>
+    <p class="f"><label for="ID-m">メール</label><input id="ID-m" type="email" autocomplete="email" inputmode="email" aria-describedby="ID-e2"></p><p class="err" id="ID-e2" hidden></p>
+    <button type="submit">見学を申し込む</button></form><div class="sumi" tabindex="-1" hidden></div></section>
+<footer>川なみ交通は、架空の会社です。</footer>`;
+
+function busui(S){
+  font('BIZ+UDPGothic:wght@400;700');
+  const { $, $$, data:D } = S, root = S.root; ids(S); if (D.t === undefined) D.t = HAJI; if (D.j === undefined) D.j = 1; if (D.h === undefined) D.h = -1; D.f = D.f || ['', ''];
+  const bar = (o, n) => { if (o.textContent !== n) o.textContent = n; }, vis = (q, on) => { const e = $('.kei ' + q); if (e.style.visibility !== (on ? '' : 'hidden')) e.style.visibility = on ? '' : 'hidden'; };
+  const at = (h, t) => { let k = -1; h.y.forEach((r, i) => { if (t >= r[0]) k = i; }); return k; }, iru = (h, t) => { const k = at(h, t); return k >= 0 && k < h.y.length - 1; };
+  const svg = $('.kei svg'), basu = $('.basu'), ima = $$('.ima output'), hari = $('.nuno i'), hata = $('.hata'), sl = $('.me input'), nagaB = $('.naga'); let rows = [];
+  const VW = S.nar ? round(230 * S.w / 199) : 950;   // スマホの幅では、バスのまわりだけを映す
+
+  /* 時刻を1つ受けとって、景色・3人のいま・この人の行を、全部そろえる */
+  function toki1(t){
+    const m = round(t), p = pc(t), b = bus1(t), x = lerp(160, 690, b.x), dark = clamp(t < 600 ? (365 - t) / 45 : (t - 1015) / 45, 0, 1);
+    basu.setAttribute('transform', `translate(${x.toFixed(1)} 186) scale(${b.go ? 1 : -1} 1)`); if (S.nar) svg.setAttribute('viewBox', `${clamp(x - VW / 2, 0, 950 - VW).toFixed(1)} 0 ${VW} 230`);
+    $('.yoru').style.opacity = (dark * .74).toFixed(2); $('.hi').style.opacity = dark.toFixed(2); $('.beam').style.opacity = (t >= 330 && t < 800 ? dark * .5 : 0).toFixed(2);
+    vis('.kyaku', t >= 352 && t < 800 && b.run); vis('.machi', t >= 340 && t < 800 && b.x < .9); vis('.unten', t >= 330 && t < 800 && !(t >= 520 && t < 560) && !(t >= 665 && t < 725));
+    const k0 = at(HITO[0], t), k2 = at(HITO[2], t), kan = iru(HITO[0], t) && ![5, 6].includes(k0), sei = iru(HITO[2], t); vis('.kanri', kan); vis('.akari', kan); vis('.seibi', sei && !HITO[2].y[k2][3]); vis('.kosho', sei); vis('.shutter', !sei);
+    [['.hr', t / 720, 7], ['.mi', t / 60, 10]].forEach(([q, a, l]) => $('.kei ' + q).setAttribute('d', `M858 101L${(858 + sin(a * PI * 2) * l).toFixed(1)} ${(101 - cos(a * PI * 2) * l).toFixed(1)}`));
+    hari.style.left = hata.style.left = p + '%'; hata.style.transform = `translateX(-${p}%)`; bar($('.hata output'), toki(m)); if (+sl.value !== m) sl.value = m; sl.setAttribute('aria-valuetext', tokiJ(m));
+    HITO.forEach((h, i) => { const k = at(h, t), r = h.y[k]; bar(ima[i], k < 0 ? `まだ来ていません。${tokiJ(h.y[0][0])}に出勤` : k === h.y.length - 1 ? '帰りました' : `${r[1]}。${r[2]}`); });
+    const k = at(HITO[D.j], t); rows.forEach((r, i) => r.classList.toggle('ima2', i === k));
+  }
+  /* 選んだ仕事に、1日の表・顔・持ち物・見学の中身を、全部そろえる */
+  function hito(){
+    const h = HITO[D.j]; $$('.gyo').forEach((g, i) => { g.classList.toggle('on', i === D.j); g.querySelector('input').checked = i === D.j; }); $$('.sg input').forEach((x, i) => { x.checked = i === D.j; });
+    $('.ht').textContent = `${h.s}・${h.n}の1日`; $('.ichi').innerHTML = h.y.map((r) => `<li class="${r[3] ? 'yasu' : ''}"><time>${toki(r[0])}</time><b>${r[1]}</b><span>${r[2]}</span></li>`).join(''); rows = $$('.ichi li');
+    $('.kao').innerHTML = kao(D.j); $('.pro output').innerHTML = `<b>${h.n}</b>${h.s}・${h.nen}年目。前は${h.mae}。`; $('.migi dl').innerHTML = h.q.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join(''); $('.dog').innerHTML = h.dog.map((n) => `<li><svg viewBox="0 0 64 64" aria-hidden="true">${DOG[n]}</svg><span>${n}</span></li>`).join('');
+    $$('.hyo > div').forEach((r) => [...r.children].forEach((c, i) => c.classList.toggle('on', i === D.j + 1))); $('.an .ko').innerHTML = kao(D.j); $('.an output').innerHTML = `案内する人<b>${h.s}の${h.n}</b>`; $('.nag ol').innerHTML = h.ken.map(([t, x]) => `<li><time>${toki(t)}</time><span>${x}</span></li>`).join(''); toki1(D.t);
+  }
+  const erabu = (j) => { D.j = j; hito(); if (D.fin) fin(); S.say(`${HITO[j].s}の${HITO[j].n}に替えました。`); };
+
+  /* 流す：時刻を進めるだけ。描くのは toki1 */
+  let tomeru = null, sayT = 0; const na = (on) => { bar(nagaB, S.still ? '次の予定へ' : on ? '止める' : '1日を流して見る'); nagaB.classList.toggle('on', on); };
+  function stop(){ if (!tomeru) return; const f = tomeru; tomeru = null; f(); na(false); }
+  function nagasu(a, b, sec, e){
+    stop(); let live = true, t = a; const off = S.tween(sec, (k) => { if (!live) return; t = lerp(a, b, k); D.t = k >= 1 ? b : round(t); toki1(k >= 1 ? b : t); if (k >= 1){ live = false; tomeru = null; na(false); } }, e || ((k) => k));
+    if (live) tomeru = () => { live = false; off(); D.t = round(t / 5) * 5; toki1(D.t); };
+  }
+  const tsugi = () => { const y = HITO[D.j].y, n = y.find((r) => r[0] > D.t); stop(); D.t = n ? n[0] : y[0][0]; toki1(D.t); S.say(`${tokiJ(D.t)}。${ima[D.j].textContent}`); };
+  S.on(nagaB, 'click', () => { if (tomeru) return stop(); if (S.still || !S.has('move')) return tsugi(); const a = D.t >= 1060 ? 270 : D.t; nagasu(a, T1, (T1 - a) / 75); na(true); });
+  S.on(sl, 'input', () => { stop(); D.t = +sl.value; toki1(D.t); clearTimeout(sayT); sayT = setTimeout(() => S.say(`${tokiJ(D.t)}。${HITO[D.j].s}は、${ima[D.j].textContent}`), 700); });
+  S.on('.gyo input', 'change', (e) => erabu(+e.target.value)); S.on('.sg input', 'change', (e) => erabu(+e.target.value));
+
+  /* ---- 見学の申し込み ---- */
+  const inp = $$('.f input'), hiI = $$('.hi input'), er = $$('.ken .err');
+  const bad = (i, t) => { er[i].textContent = t; er[i].hidden = !t; (i ? [inp[i - 1]] : hiI).forEach((x) => x.setAttribute('aria-invalid', String(!!t))); };
+  const miru = [() => D.h < 0 ? '日を選んでください。10時に、車庫の入口で待っています。' : '', () => inp[0].value.trim() ? '' : '名前を入れてください。当日、名札を用意します。', () => { const v = half(inp[1].value).trim(); return !v ? 'メールを入れてください。車庫までの地図を送ります。' : mailOk(v) ? '' : v.includes('@') ? '「@」の後ろを確かめてください。例：namae@example.com' : '「@」がありません。例：namae@example.com'; }];
+  function okuri(){
+    if (S.has('done')){ const e = miru.map((f) => f()); e.forEach((t, i) => bad(i, t)); const j = e.findIndex(Boolean); if (j >= 0){ const x = j ? inp[j - 1] : hiI.find((q) => !q.disabled); x.focus({ preventScroll:true }); toSee(S, j ? x.closest('.f') : $('.hi'), 40); S.say(e[j]); return; } }
+    D.fin = [max(0, D.h), inp[0].value.trim() || '名前', half(inp[1].value).trim() || 'namae@example.com']; fin(); $('.sumi').focus({ preventScroll:true }); toSee(S, $('.sumi'));
+  }
+  function fin(){
+    const s = $('.sumi'), on = !!D.fin; s.hidden = !on; $('.ken form').hidden = on; if (!on) return; const h = HITO[D.j], [d, n, m] = D.fin;
+    s.innerHTML = `<h6>${nichi(...HI0, KENGAKU[d][0])}10時、車庫の入口で待っています</h6><p>${esc(n)}さんの案内は、${h.s}の${h.n}がします。</p><dl><div><dt>地図</dt><dd>${esc(m)} へ送りました</dd></div><div><dt>服</dt><dd>${['ふだんの服', 'ふだんの服と、平らなくつ', 'よごれてもよい服と、平らなくつ'][D.j]}</dd></div><div><dt>来られない時</dt><dd>送ったメールに、返事をください</dd></div></dl><button type="button" class="nao">日や名前を直す</button>`;
+  }
+  S.on(root, 'click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.to) window.scrollBy({ top:$(b.dataset.to).getBoundingClientRect().top - cover(S), behavior:S.still ? 'auto' : 'smooth' });
+    if (b.classList.contains('nao')){ D.fin = null; fin(); inp[0].focus({ preventScroll:true }); toSee(S, $('.ken form')); }
+  });
+  S.on('.hi input', 'change', (e) => { D.h = +e.target.value; if (!er[0].hidden) bad(0, ''); });
+  inp.forEach((x, i) => { x.value = D.f[i]; S.on(x, 'input', () => { D.f[i] = x.value; if (!er[i + 1].hidden) bad(i + 1, miru[i + 1]()); }); }); S.on('.ken form', 'submit', (e) => { e.preventDefault(); okuri(); });
+  hiI.forEach((x, i) => { x.checked = D.h === i; });
+  S.onStep(() => { stop(); na(false); er.forEach((_, i) => bad(i, '')); hiI.forEach((x) => { x.disabled = S.has('done') && 'full' in x.dataset; }); toki1(D.t); });
+  const zero = () => { stop(); D.fin = null; D.h = -1; hiI.forEach((x) => { x.checked = false; }); inp.forEach((x, i) => { x.value = D.f[i] = ''; }); er.forEach((_, i) => bad(i, '')); fin(); };
+  S.asa = () => nagasu(fun(5, 10), HAJI, 1.4, MX.ease.inOutCubic || undefined);
+  S.hiru = () => nagasu(D.t >= fun(13) ? fun(9) : D.t, fun(13, 25), 3);
+  S.au = () => { stop(); D.t = fun(5, 20); toki1(D.t); };
+  S.yoru = () => { stop(); D.t = fun(17, 50); toki1(D.t); };
+  S.kae = (j) => erabu(j);
+  S.kara = () => { zero(); okuri(); };
+  hito(); fin();
+  return () => clearTimeout(sayT);
+}
+
+const BU1 = [
+  ['題と説明', '「[[1台のバスを、3人で走らせる。]]」「[[川なみ交通は、市内を14台で走るバス会社です。]]運行管理・運転士・整備士を、1人ずつ募集します。2028年1月に入社できる人を待っています。」'],
+  ['3人の1日（4時〜18時の帯）', HITO.map((h) => `[[${h.s} ${h.n}（${h.nen}年目、前は${h.mae}）]]：${h.y.map((r) => toki(r[0]) + ' ' + r[1]).join('、')}`)],
+  ['受けわたし', '5:20と13:45は運行管理と運転士、13:20は運転士と整備士。帯どうしを縦の線で結ぶ'],
+  ['バス', '車庫と駅を、片道35分ほどで走る。5:52から5本、9:20から3本、12:05から2本'],
+  ['人の話', '[[きつい所]]1つ、[[続ける理由]]1つ、[[いつも持っている物]]4つ。良い事だけを書かない'],
+  ['条件の表', JOKEN.map(([k, v]) => `[[${k}：${v.join('・')}]]`)],
+  ['見学', `2027年の${KENGAKU.map(([d, n]) => `[[${nichi(...HI0, d)}${n ? `あと${n}人` : '満員'}]]`).join('、')}。10時から11時半まで。欄は、見たい仕事・日・名前・メール`],
+  ['スマホ', '縦1列。景色は、バスのまわりだけを大きく映す。条件は、項目の名前の下に3つ並べる'],
+];
+const BU2 = [['書体', 'BIZ UDPGothic。太さは700と400だけ'], ['題', '46px（スマホ32px）'], ['時刻', '動かす時刻26px、表の時刻16px。太字'], ['節の題', '26px（スマホ22px）'], ['そのほか', '本文15px、人の話16px、帯の横の説明13px']];
+const BU3 = [['濃い緑', '#0d4a33。景色の地面と、その下の帯の面、押すボタン'], ['うすい緑', '#d7e7dd の空、#e6f0ea の選んだ列と、見学の面'], ['黄', '#ffd021。いまの時刻と、窓や前の明かりだけ'], ['帯', '選んだ人は白、ほかの2人は #7ba591']];
+const BU4 = [['景色', '[[車庫、運行管理の部屋、家、橋、駅]]。幅950・高さ230の1枚。地面は、下の帯の面と同じ色でつなげる'], ['人', '[[帽子の運転士、ヘルメットの整備士、髪の長い運行管理]]。肩から上。同じ顔を、帯・紹介・見学の3か所で使う'], ['線', '#10382a の2px。面は白と緑だけで、肌の色は塗らない']];
+const BU5 = [['計算', '時刻1つから、バスの場所、3人のいま、時計の針、空の明るさを出す'], ['つまみ', '5分きざみ。動かしたその時に、全部替わる'], ['流す', '時計の1時間15分を、1秒で進める。バスは、駅と車庫の前で速さを落とす'], ['いまの行', '高さ44pxが62pxへ、0.2秒でのびる'], ['夜明けと日暮れ', '45分かけて、暗さを替える']];
+const BU6 = [['来る前・帰った後', '「まだ来ていません。8時30分に出勤」「帰りました」。部屋の明かりを消し、車庫の戸を閉める'], ['満員の日', 'ななめのしまにして、押せない。「満員」と書く'], ['まちがい', '「日を選んでください。10時に、車庫の入口で待っています。」のように、何に使うかまで書く。枠は赤 #a81c12'], ['申し込んだ後', '「10月23日（土）10時、車庫の入口で待っています」と、案内する人・服・来られない時。「日や名前を直す」で戻れる']];
+const BUN = '1台のバスを支える[[3人の1日]]を、時刻を動かして見くらべられる、採用のページにします。';
+
+IT.bus = XS.item({
+  cls:'mx-x-site-bus', name:'バス会社の採用：時刻を動かすと、1台のバスを走らせる3人の1日が進む', en:'Recruiting Page',
+  head:['バス会社の採用', '3人の1日を見くらべて、見学を申し込む'],
+  kata:['仕事の説明を、文でなく[[1日の時刻]]で見せる。[[3人の1日]]を、同じ目もりの帯にして上下に並べる。', '時刻のつまみを1つだけ置く。[[景色]]も、[[3人のいま]]も、1日の表も、そのつまみだけで動かす。', '仕事を1つ選んだら、人の紹介・条件・[[見学の中身]]まで、全部その仕事に替える。', '[[きつい所]]と、人が会う時刻も書く。来てから「思っていたのとちがう」を減らす。'],
+  tags:['採用', '1日の時間', '条件の表', '見学の申し込み'],
+  desc:'バス会社の、採用のページです。4時から18時までの帯に、運行管理・運転士・整備士の1日が並び、時刻を動かすと、上の景色でバスが走って、3人がその時していることが替わります。仕事を選ぶと、人の紹介、条件の列、見学の中身がそろって替わり、そのまま見学の日を申し込めます。働く時間は、1日の予定から計算しています。',
+  html:busHTML, build:busui,
+  steps:[
+    { id:'frame', now:'景色の下に3人の帯。その下に、人・条件・見学。', facts:BU1,
+      ask:BUN + '上から、題と説明、横長の[[景色]]、4時から18時までの帯を3人分、上下にそろえて置きます。帯の上に時刻のつまみを1つ。続けて、選んだ1人の1日の表と人の紹介、3つの仕事の条件の表、見学の申し込みを並べてください。仕事を選ぶと、表も紹介も見学の中身も、その仕事に替わります。働いた時間は、予定から休みを引いて計算します。まず灰色の線と14pxの文字だけで作ります。',
+      mine:'バス＝みんなで動かしている物（料理、劇、授業）。3人＝役目のちがう人。帯＝同じ目もりの1日。',
+      uses:[['ui-components/input', 'スライダー', '時刻のつまみ1つで、景色・帯・表を同時に替えます。', '.me'], ['web-design/layout', 'タイムライン', '選んだ人の1日を、時刻の順に縦へ並べました。', '.ichi']] },
+    { id:'type', now:'駅の案内板のような書体で、時刻がいちばん先に目に入る。', facts:BU2,
+      ask:'駅やバス停の案内板のように、読みまちがえない文字にします。書体は1つだけで、太字とふつうの2つを使い分けてください。いちばん大きいのは題、次が、いま動かしている時刻です。表の時刻も太字にして、縦にそろえます。人の話した言葉は、まわりの説明より少し大きくします。',
+      mine:'時刻＝その仕事でいちばん大事な数。値段・気温・人数でも、数だけを太くそろえる。',
+      uses:[['ux-writing/japanese', '数字・日付・時刻の書き方', '表は「7:20」、文の中は「8時30分」に決めました。', '.ichi']] },
+    { id:'color', now:'地面と帯が、同じ濃い緑でつながった。', facts:BU3,
+      ask:'色は緑の濃い・うすいと、白だけにします。[[景色]]の地面と、下の帯の面を同じ濃い緑でぬって、1枚の絵のようにつなげてください。黄色は、[[いまの時刻]]と、明かりだけに使います。選んだ人の帯は白、ほかの2人の帯は少し暗い緑にします。申し込みの所は、うすい緑の面にして、読む所と分けます。',
+      mine:'黄色＝「いま」の印。ほかの飾りには使わないと決めると、どこを見ればよいか迷わない。',
+      uses:[['glossary/design', 'メインカラー・アクセントカラー', '緑を広く、黄色は「いま」だけに使いました。', '.hata']] },
+    { id:'art', now:'車庫から駅までの景色と、3人の顔が入った。', facts:BU4,
+      ask:'写真の代わりに、SVG で町の[[景色]]を1枚描きます。左のはしに車庫、右のはしに駅、間に家と橋。人が働いている部屋の窓には、中の人が見えるようにしてください。3人の顔は、帽子やヘルメットで仕事が分かるように、肩から上を描きます。持ち物も、同じ太さの線で4つずつ。線は1つの太さ、色は緑と白だけです。',
+      mine:'左のはしと右のはし＝仕事の始まりと届け先。畑と食卓、工場と店でもよい。',
+      uses:[['mobile-ui/media', 'アイコンは SVG', '景色も顔も持ち物も、線と面で描いたので、大きさを変えてもぼやけません。', '.dog']] },
+    { id:'move', now:'時刻が進むと、バス・時計・明かり・いまの行が、そろって動く。', facts:BU5, at:'.kei, .daiya', show:(S) => S.asa(),
+      ask:'動かすのは時刻だけにします。時刻から、バスの場所、駅の時計の針、部屋の明かり、3人が[[いましていること]]を計算して、全部いっしょに替えてください。1日の表では、いまの行だけが少しのびて、時刻が黄色になります。「1日を流して見る」を押すと、つまみがひとりでに進みます。進んでいる間は、同じボタンが「止める」になります。手でつまみを動かしたら、そこで止めます。',
+      mine:'時刻＝全部を動かす、たった1つの数。気温や、ページのめくりでも同じに作れる。',
+      tries:[['昼まで流す', (S) => S.hiru()], ['2人が会う時刻へ', (S) => S.au()]],
+      uses:[['motion-design/hero', '港の時刻表：船が出ると、次の便の行がのび上がる', '「いまの行だけがのびる」所を、1日の表に使いました。', '.ichi'], ['motion/state', '昼 ⇄ 夜のトグル', '夜明けと日暮れに、景色の暗さをなめらかに替えます。', '.kei'], ['motion/loop', '5秒以上動くなら止められるように', '流している間は、同じボタンで止められます。', '.naga']] },
+    { id:'done', now:'来る前と帰った後、満員の日、書きまちがい、申し込んだ後を足した。', facts:BU6, open:(S) => S.kara(),
+      ask:'どの時刻でも、どの日でも、困らないようにします。出勤の前と帰った後は、その事を文で書き、部屋の明かりも消してください。満員の日は、押せなくして「満員」と見せます。申し込みで足りない欄があれば、すぐ下に、何のために要るかを書いて、そこへ移します。申し込んだ後は、欄を消して、日と時刻、案内する人、服を出してください。',
+      mine:'「来られない時」まで書く＝申し込む前の、いちばんの心配を先に消す。',
+      changes:[['帰った後', '.kei, .daiya', '17:50は、3人とも帰った後', (S) => S.yoru()], ['満員の日', '.hi .no', '押せない理由を、その場所に書く'], ['見学の中身', '.nag', '選んだ仕事に合わせて替わる', (S) => S.kae(2)], ['まちがい', '.ken form', '何に使うかまで書く', (S) => S.kara()]],
+      tries:[['空のまま申し込む', (S) => S.kara(), '.ken form']],
+      uses:[['ux-writing/errors', 'フォームのエラーの出し方', '足りない欄のすぐ下に、理由と直し方を出します。', '.ken form']] },
+  ],
+  fixes:[
+    ['笑顔の写真と「アットホームな職場です」が並び、どこの会社か分からない。', '写真と、会社をほめる言葉は使わないでください。代わりに、3人の1日を、4時から18時までの同じ目もりの帯にして上下に並べます。1日の予定は、上の表の時刻をそのまま使います。'],
+    ['バスは動くが、下の表や3人の説明と、時刻が合っていない。', '時刻を入れておく場所を1つだけにしてください。その数を受けとって、バスの場所・3人の説明・表の行・時計を描く関数を1つ作り、つまみを動かした時も、流している時も、必ずその関数だけを呼びます。'],
+  ],
+  recipe:[['色', '濃い緑 #0d4a33、うすい緑 #d7e7dd、黄 #ffd021'], ['帯', '4時〜18時。高さ20px、休みは2pxの線'], ['流す速さ', '1秒で、時計の75分'], ['いまの行', '44pxが62pxへ、0.2秒'], ['線', '2px。角と端は丸い']],
+  reduce:'ボタンが「次の予定へ」に替わり、押すたびに、選んだ人の次の予定の時刻へ、すぐ移ります。',
+  prompt:`${BUN}HTML・CSS・JavaScript だけの1ページで、外部の画像は使いません。
+・組み方：題と説明、横長の景色、3人の帯（時刻のつまみ1つ）、選んだ1人の1日の表と紹介、3つの仕事の条件の表、見学の申し込みの順。
+・動き：時刻の数を1つだけ持ち、そこから、バスの場所・時計の針・明かり・3人のいま・表の行を、1つの関数で描く。「1日を流して見る」で、ひとりでに進む。
+・終わり方：見学を申し込むと、日と時刻、案内する人、服が出る。
+・入れない物：握手や笑顔の写真、「アットホーム」「成長できる」、大きな数字だけの実績、角の丸いカード、影、グラデーション。
+【中身】
+${XS.list(BU1)}
+【文字】
+${XS.list(BU2)}
+【色】
+${XS.list(BU3)}
+【絵】SVG で描く
+${XS.list(BU4)}
+【動き】
+${XS.list(BU5)}
+【状態】
+${XS.list(BU6)}`,
+  code:`<!-- このまま .html として保存すると動く。時刻1つで、帯・説明・バスが動く所だけの、いちばん小さい形 -->
+<style>
+  body{ margin:0; padding:24px; background:#0d4a33; color:#fff; font:15px/1.6 sans-serif; }
+  #michi{ height:40px; border-bottom:3px solid #fff; }
+  #basu{ width:46px; height:22px; margin-top:14px; float:left; background:#fff; border-radius:3px; }
+  #obi{ position:relative; margin:16px 0; }
+  #obi div{ position:relative; height:44px; border-top:1px solid #3a6f59; }
+  #obi div i{ position:absolute; top:12px; height:20px; background:#fff; border-right:1px solid #0d4a33; box-sizing:border-box; }
+  #hari{ position:absolute; top:0; bottom:0; width:3px; background:#ffd021; }
+  #t{ width:100%; height:44px; margin:0; } #ji{ background:#ffd021; color:#10281e; padding:2px 10px; font-size:24px; }
+  button{ min-height:44px; padding:0 16px; margin-left:12px; font:inherit; }
+</style>
+<div id="michi"><div id="basu"></div></div>
+<div id="obi"><b id="hari"></b></div>
+<input id="t" type="range" min="240" max="1080" step="5" value="440" aria-label="時刻">
+<p><b id="ji"></b><button id="naga">流して見る</button></p><ul id="ima"></ul>
+<script>
+// [始まり（分）, していること, 終わり]
+const HITO = { 運行管理:[[290, '点呼'], [352, '始発を送り出す'], [540, '勤務表'], [850]], 運転士:[[310, '点検'], [352, '朝の便'], [560, '昼の便'], [840]], 整備士:[[510, '点検'], [800, 'ブレーキを見る'], [1050]] };
+const yoko = (m) => (m - 240) / 840 * 100 + '%';
+for (const y of Object.values(HITO)) obi.insertAdjacentHTML('beforeend', '<div>' + y.slice(0, -1).map((r, i) => '<i style="left:' + yoko(r[0]) + ';width:calc(' + yoko(y[i + 1][0]) + ' - ' + yoko(r[0]) + ')"></i>').join('') + '</div>');
+// 描くのは、この1つだけ。時刻 m から、全部を出す
+function kaku(m){
+  t.value = m; hari.style.left = yoko(m); ji.textContent = Math.floor(m / 60) + ':' + String(Math.floor(m % 60)).padStart(2, '0');
+  const u = Math.min(1, Math.max(0, (m - 352) / 448)) * 10, ofuku = Math.abs((u + 1) % 2 - 1);   // 10本で、行ったり来たり
+  basu.style.marginLeft = 'calc((100% - 46px) * ' + ofuku + ')';
+  ima.innerHTML = Object.entries(HITO).map(([n, y]) => { const r = y.filter((x) => x[0] <= m).pop(); return '<li>' + n + '：' + (!r ? 'まだ来ていません' : r[1] || '帰りました') + '</li>'; }).join('');
+}
+let id = 0; const tomeru = () => { cancelAnimationFrame(id); id = 0; naga.textContent = '流して見る'; };
+t.oninput = () => { tomeru(); kaku(+t.value); };
+naga.onclick = () => {
+  if (id) return tomeru(); naga.textContent = '止める'; let mae = performance.now(), m = +t.value >= 1080 ? 270 : +t.value;
+  const susumu = (now) => { m += (now - mae) / 1000 * 75; mae = now; kaku(Math.min(1080, m)); if (m >= 1080) return tomeru(); id = requestAnimationFrame(susumu); }; id = requestAnimationFrame(susumu);
+};
+kaku(440);
+</script>`,
+});
+
 const pick = (...k) => k.filter((x) => IT[x]).map((x) => IT[x]);
 TABS.push(XS.tab({ id:'site', label:'お店と会社のサイト', icon:'▤',
   intro:'どの会社でも作る<b>定番のページ</b>です（店・会社・人・数字は、すべて架空）。',
