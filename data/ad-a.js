@@ -134,12 +134,12 @@ TABS.push({ id:'prompt', label:'伝え方', icon:'✍',
         desc:'返答は例です。指示に情報を<b>1つ足すごとに</b>、AIが想像で埋める部分が減ります。ただし、いつも5段階すべてが必要なわけではありません。<b>答えを見て、足りないものだけを足す</b>のが現実的です。',
         prompt:'次の指示文を、AIが誤解しにくいように直して。足りない情報（目的・読み手・材料・形・調子）を指摘して、直した指示文を出して。私に質問が必要なら先に聞いて。\n【指示文】' },
       { name:'指示文メーカー（3つの書き方）', en:'Prompt builder', h:500, wide:true, tags:['体験','実践'],
-        demo:'<div class="kt"><div class="kt-split" style="display:flex;gap:8px;flex:1;min-height:0"><div class="ad-form" style="flex:1 1 0"></div><div style="flex:1 1 0;display:flex;flex-direction:column;gap:5px;min-height:0"><div class="sg"></div><pre class="ad-out"></pre><div class="kt-row"><button type="button" class="kt-btn sm pri cp">コピー</button><span class="kt-note miss" style="flex:1"></span></div></div></div></div>',
+        demo:'<div class="kt"><div class="ad-make"><div class="ad-form"></div><div class="ad-res"><div class="sg"></div><pre class="ad-out"></pre><div class="kt-row"><button type="button" class="kt-btn sm pri cp">コピー</button><span class="kt-note miss"></span></div></div></div></div>',
         init:(el) => { let st = 0; const f = $(el, '.ad-form');
-          f.innerHTML = BUILD.map(([k, l, p]) => `<span>${l}</span><input class="kt-in" data-k="${k}" placeholder="${esc(p)}" aria-label="${l}">`).join('');
+          f.innerHTML = BUILD.map(([k, l, p]) => `<span>${l}</span><textarea class="kt-in" rows="1" data-k="${k}" placeholder="${esc(p)}" aria-label="${l}"></textarea>`).join('');
           const ex = { goal:'勉強会の案内メールを書いて', who:'AIに詳しくない営業部の20人', ctx:'参加のハードルを下げたい', src:'12月3日（水）15時から30分、会議室B、テーマ「AIで議事録を作る」', fmt:'件名＋本文200字以内、日時と場所は箇条書き', ex:'やわらかい、です・ます調', chk:'足りない情報があれば書く前に質問して' };
-          $$(f, 'input').forEach(i => { i.value = ex[i.dataset.k]; i.oninput = up; });
-          function up(){ const v = {}; $$(f, 'input').forEach(i => v[i.dataset.k] = i.value.trim()); $(el, '.ad-out').textContent = STYLES[st][1](v) || '（左に入力してください）';
+          $$(f, 'textarea').forEach(i => { i.value = ex[i.dataset.k]; i.oninput = up; });
+          function up(){ const v = {}; $$(f, 'textarea').forEach(i => v[i.dataset.k] = i.value.trim()); $(el, '.ad-out').textContent = STYLES[st][1](v) || '（左に入力してください）';
             const miss = BUILD.filter(([k]) => !v[k] && ['goal', 'ctx', 'fmt'].includes(k)).map(b => b[1]); $(el, '.miss').textContent = !v.goal ? '「してほしいこと」は必ず書きます。' : miss.length ? `足すとよくなるかも：${miss.join('・')}` : '要点がそろっています。'; }
           $(el, '.sg').append(seg(STYLES.map(s => s[0]), (i) => { st = i; up(); }, 0).el);
           $(el, '.cp').onclick = () => VD.copyText($(el, '.ad-out').textContent); },
