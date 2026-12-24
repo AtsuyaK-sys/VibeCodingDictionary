@@ -965,8 +965,8 @@ TABS.push(XS.tab({ id:'event', label:'催しと告知', icon:'※',
   sections:[{ title:'', items:pick('sai', 'radio', 'gassho', 'musubi') }] }));
 VD.annotate(TABS, {
   [IT.sai.name]:{ verify:'学校・出し物・時刻は架空です。日付の曜日は計算で確かめ、出し物のすべての組み合わせの「かさなり」が、歩く5分もふくめて正しく出ることを確かめました。' },
-  [IT.radio.name]:{ checked:'2026-12-24', source:'https://www.soumu.go.jp/menu_seisaku/ictseisaku/housou_suishin/fm-seibi.html', verify:'商品・放送・鳴る時間は架空です。目もりの範囲（76〜99MHz）だけは、総務省の案内にある、2025年5月19日からのFMの周波数帯に合わせました。実際の放送局の周波数ではありません。' },
-  [IT.gassho.name]:{ checked:'2026-12-24', source:'https://en.wikipedia.org/wiki/Voice_type', verify:'合唱団は架空です。4つの席の高さは、資料にある目安の2オクターブで、声には個人差があります。うなりの回数が2つの周波数の差になることは、高校物理の教科書（ウィキブックス）でも確かめました。画面の波は、見えるように遅くしています。' },
-  [IT.musubi.name]:{ checked:'2026-12-24', source:'https://en.wikipedia.org/wiki/Reef_knot', verify:'館と展覧会は架空です。3つの結び目は、かいた線の上下から計算して、本当にその結び方になっていること（本結びは、まちがえやすい「たて結び」でないこと）を確かめました。使い道は、止め結び・8の字結び・本結びの、それぞれの資料によります。' },
+  [IT.radio.name]:{ checked:'2026-12-24', source:[['総務省のFM放送の案内', 'https://www.soumu.go.jp/menu_seisaku/ictseisaku/housou_suishin/fm-seibi.html']], verify:'商品・放送・鳴る時間は架空です。目もりの範囲（76〜99MHz）だけは、総務省の案内にある、2025年5月19日からのFMの周波数帯に合わせました。実際の放送局の周波数ではありません。' },
+  [IT.gassho.name]:{ checked:'2026-12-24', source:[['Wikipedia「Voice type」（英語）', 'https://en.wikipedia.org/wiki/Voice_type']], verify:'合唱団は架空です。4つの席の高さは、資料にある目安の2オクターブで、声には個人差があります。うなりの回数が2つの周波数の差になることは、高校物理の教科書（ウィキブックス）でも確かめました。画面の波は、見えるように遅くしています。' },
+  [IT.musubi.name]:{ checked:'2026-12-24', source:[['Wikipedia「Reef knot」（英語）', 'https://en.wikipedia.org/wiki/Reef_knot']], verify:'館と展覧会は架空です。3つの結び目は、かいた線の上下から計算して、本当にその結び方になっていること（本結びは、まちがえやすい「たて結び」でないこと）を確かめました。使い道は、止め結び・8の字結び・本結びの、それぞれの資料によります。' },
 });
 })();
