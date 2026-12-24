@@ -189,6 +189,7 @@ IT.price = US.item({
   cls:'uu-price', name:'月払いと年払いを切りかえる料金表', en:'Pricing table', tags:['料金表', 'くらべる', '人数で変わる'],
   desc:'飲食店のシフトを作るソフトの料金表です。<b>人数を変えると、「いちばん安い」の枠が、合うプランへすべって移ります。</b>おすすめの理由はいつも計算で決まり、ほかの2つには「いくら高いか」が出ます。年払いにすると、12か月のうち2か月分のます目が空になり、安くなる額が形で分かります。',
   html:`
+    <div class="box">
     <div class="head">
       <h3>シフト帳の料金</h3>
       <div class="field"><label for="uu-price-n">働く人の数</label>
@@ -204,15 +205,17 @@ IT.price = US.item({
       <section class="plan"><p class="why"></p><h4>スタンダード</h4><p class="yen"><b><span></span></b>円／月</p><p class="sum"></p><div class="year" aria-hidden="true"></div><ul><li>ライトでできること全部</li><li>給与の計算と、人件費の見込み</li><li>150人まで</li></ul><button type="button"></button></section>
       <section class="plan"><p class="why"></p><h4>チェーン</h4><p class="yen"><b><span></span></b>円／月</p><p class="sum"></p><div class="year" aria-hidden="true"></div><ul><li>スタンダードでできること全部</li><li>ほかの店への応援を組む</li><li>300人まで</li></ul><button type="button"></button></section>
     </div>
-    <div class="done" role="status"><p>年払いは、10か月分の料金で12か月使えます。途中でやめた時は、残りの月の分をお返しします。</p><button type="button" hidden>取り消す</button></div>`,
+    <div class="done" role="status"><p>年払いは、10か月分の料金で12か月使えます。途中でやめた時は、残りの月の分をお返しします。</p><button type="button" hidden>取り消す</button></div>
+    </div>`,
   css:`
     .uu-price{
       --main:#c2300f;        /* おすすめの枠。ここだけに使う */
       --ink:#1f1b19; --sub:#5f5854; --line:#cfcac6; --focus:#0b57d0;
       --move:320ms;          /* 枠が移る時間 */
       --ease:cubic-bezier(.3, .7, .1, 1);
-      padding:28px 32px 24px; color:var(--ink); background:#fff;
+      color:var(--ink); background:#fff;
     }
+    .uu-price .box{ padding:28px 32px 24px; }
     .uu-price p, .uu-price h3, .uu-price h4, .uu-price ul{ margin:0; padding:0; }
     .uu-price :focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
     .uu-price .head{ display:flex; flex-wrap:wrap; align-items:center; gap:12px 32px; }
@@ -260,7 +263,7 @@ IT.price = US.item({
     .uu-price .done{ display:flex; align-items:center; gap:16px; min-height:44px; margin-top:16px; font-size:14px; } .uu-price .done button{ padding:0 16px; white-space:nowrap; }
     .uu-price [hidden]{ display:none; }
     @container (max-width:720px){
-      .uu-price{ padding:20px 16px; }
+      .uu-price .box{ padding:20px 16px; }
       .uu-price h3{ flex-basis:100%; } .uu-price .field, .uu-price .pay{ flex:1 1 100%; justify-content:space-between; }
       .uu-price .pay legend{ margin-right:auto; } .uu-price .err{ text-align:left; }
       .uu-price .plans{ grid-template-columns:1fr; grid-auto-rows:1fr; }
@@ -409,7 +412,6 @@ IT.story = US.item({
     .uu-story .body button{ min-height:44px; padding:0 20px; border:1px solid var(--ink); border-radius:0; background:#fff; font-size:15px; font-weight:700; cursor:pointer; }
     .uu-story .body button:hover{ background:var(--ink); color:#fff; }
     @container (max-width:720px){
-      .uu-story{ height:600px; }
       .uu-story .list, .uu-story .art{ padding:0 16px 24px; }
       .uu-story .top{ padding-top:12px; margin-bottom:16px; } .uu-story .top h3{ font-size:24px; }
       .uu-story ul{ grid-template-columns:repeat(auto-fill, minmax(min(100%, 272px), 1fr)); gap:28px 20px; }
@@ -491,6 +493,143 @@ IT.story = US.item({
 【使いやすさ】開いたら記事の題へ、戻ったら押したリンクへフォーカスを移す。Escキーでも戻れる。見えていないほうの画面はinertにする。
 【動きを減らす設定】動かさずに、すぐ入れかえる。
 【本番】記事ごとにURLを変え、ブラウザの「戻る」でも同じに動かす。`,
+});
+
+/* ---------- 4 機能の説明と画面の図が連動するタブ（動物病院の受付ソフト） ---------- */
+IT.tabs = US.item({
+  cls:'uu-tabs', name:'機能の説明と画面の図が連動するタブ', en:'Feature tabs with synced screenshot', tags:['タブ', '機能の説明', '図に近づく'],
+  desc:'動物病院の受付ソフトを紹介する所です。4つのタブは別々の絵ではなく、<b>1枚の同じ画面のどこを見るか</b>を選びます。押すと、画面の図がその場所へ寄り、犬のコタロウの青い札が、予約・待合・会計・お知らせへと移ります。機能がばらばらにならず、1つの仕事の順番として伝わります。自動では進みません。',
+  html:`
+    <div class="box"><div class="side">
+      <h3>犬のコタロウの1日で見る、受付の画面</h3>
+      <div class="tabbar" role="tablist" aria-label="受付の仕事" aria-orientation="vertical">
+        <span class="now"></span>
+        <button type="button" role="tab" id="uu-tabs-t0" aria-controls="uu-tabs-p" aria-selected="true"><span>9:12</span>予約を受ける</button>
+        <button type="button" role="tab" id="uu-tabs-t1" aria-controls="uu-tabs-p" aria-selected="false" tabindex="-1"><span>10:16</span>順番を知らせる</button>
+        <button type="button" role="tab" id="uu-tabs-t2" aria-controls="uu-tabs-p" aria-selected="false" tabindex="-1"><span>10:41</span>会計をすませる</button>
+        <button type="button" role="tab" id="uu-tabs-t3" aria-controls="uu-tabs-p" aria-selected="false" tabindex="-1"><span>17:30</span>お知らせを送る</button>
+      </div>
+    </div>
+    <div class="pane" role="tabpanel" id="uu-tabs-p" aria-labelledby="uu-tabs-t0" tabindex="0">
+      <div class="view"><svg viewBox="0 0 760 480" aria-hidden="true">
+        <path fill="#fff" d="M0 0h760v480H0z"/><path fill="#17242e" d="M0 0h760v44H0z"/>
+        <g fill="#fff"><text x="18" y="28" class="b">まちあい</text><text x="110" y="28">3月12日（金）</text><text x="742" y="28" text-anchor="end" class="b clock">9:12</text></g>
+        <path fill="none" stroke="#b9c5ce" d="M250 44v436M505 44v286M250 330h510"/>
+        <g class="g"><path class="hot" d="M62 184h180v48H62z"/><text x="18" y="74" class="b">予約</text>
+          <path fill="none" stroke="#dce3e8" d="M18 88h224M18 136h224M18 184h224M18 232h224M18 280h224M18 328h224M18 376h224M18 424h224"/>
+          <text x="18" y="117">9:40</text><text x="74" y="117">ミケ　ねこ</text><text x="18" y="165">10:00</text><text x="74" y="165">ハナ　いぬ</text><text x="18" y="213">10:20</text><text x="74" y="213" class="s from1">受付をすませました</text>
+          <text x="18" y="261">10:40</text><text x="74" y="261" class="s">空いています</text><text x="18" y="309">11:00</text><text x="74" y="309">ポン　うさぎ</text><text x="18" y="357">11:20</text><text x="74" y="357" class="s">空いています</text><text x="18" y="405">11:40</text><text x="74" y="405">シロ　ねこ</text></g>
+        <g class="g"><path class="hot" d="M268 178h180v48H268z"/><text x="268" y="74" class="b">待合</text><text x="268" y="104" class="s">診察中</text><text x="268" y="128">ハナ　いぬ</text><text x="268" y="166" class="s">次の方</text><text x="280" y="207" class="s to1">まだいません</text><text x="280" y="207" class="s from2">診察がすみました</text>
+          <text x="268" y="256" class="b only1">あと8分ほどで呼びます</text><path fill="none" stroke="#dce3e8" d="M268 272h220"/><text x="268" y="298" class="s">その次</text><text x="330" y="298">ポン　うさぎ</text></g>
+        <g class="g"><path class="hot" d="M523 86h180v48H523z"/><text x="523" y="74" class="b">会計</text><text x="535" y="115" class="s to2">待っている人はいません</text><text x="535" y="115" class="s from3">受け取りました</text>
+          <g class="from2"><text x="523" y="164">診察料</text><text x="742" y="164" text-anchor="end">1,500円</text><text x="523" y="192">混合ワクチン</text><text x="742" y="192" text-anchor="end">4,500円</text><path stroke="#17242e" d="M523 206h219"/><text x="523" y="234">合計</text><text x="742" y="236" text-anchor="end" class="b" style="font-size:22px">6,000円</text></g>
+          <g class="only2"><rect x="523" y="258" width="219" height="42" rx="4" fill="#17242e"/><text x="632" y="284" text-anchor="middle" class="b" fill="#fff">カードで受け取る</text></g></g>
+        <g class="g"><path class="hot" d="M268 372h180v48H268z"/><text x="268" y="360" class="b">飼い主さんへのお知らせ</text><text x="280" y="401" class="s to3">今日の分は送りました</text><g class="from3"><text x="268" y="444" class="b">4月9日（金）に、2回目の接種</text><text x="268" y="466" class="s">前の日の17時に送ります</text></g></g>
+        <g class="dog"><rect width="180" height="48" rx="4" fill="#1d4fd7"/><text x="12" y="30" class="b" fill="#fff">コタロウ　いぬ・3さい</text></g>
+      </svg></div>
+      <div class="say"><p aria-live="polite"></p><div><button type="button" class="next"></button><button type="button" class="all" aria-pressed="false">画面の全体を見る</button></div></div>
+    </div></div>`,
+  css:`
+    .uu-tabs{
+      --main:#1d4fd7;        /* コタロウの札と、キーボードの枠だけに使う */
+      --ink:#17242e; --sub:#52636f; --bg:#dfe7ed; --focus:#1d4fd7;
+      --move:480ms;          /* 図が寄る時間。札も同じ時間で移る */
+      --ease:cubic-bezier(.4, .1, .1, 1);
+      color:var(--ink); background:var(--bg);
+    }
+    .uu-tabs .box{ display:grid; grid-template-columns:304px minmax(0, 1fr); }
+    .uu-tabs h3, .uu-tabs p{ margin:0; }
+    .uu-tabs :focus-visible{ outline:3px solid var(--focus); outline-offset:-3px; }
+    .uu-tabs .side{ display:flex; flex-direction:column; justify-content:space-between; gap:24px; padding:32px 0 24px; }
+    .uu-tabs h3{ padding:0 24px 0 32px; font-size:26px; line-height:1.45; word-break:auto-phrase; }
+    /* 選んだタブの白い面。右の説明の白とつながったまま、上下にすべる */
+    .uu-tabs .tabbar{ position:relative; display:grid; grid-auto-rows:64px; }
+    .uu-tabs .now{ position:absolute; inset:0 0 auto; height:64px; background:#fff; transform:translateY(calc(var(--at, 0) * 100%)); transition:transform 240ms var(--ease); }
+    .uu-tabs [role=tab]{ position:relative; display:flex; align-items:center; gap:12px; padding:0 16px 0 32px; border:0; background:none; font-size:17px; text-align:left; cursor:pointer; }
+    .uu-tabs [role=tab] span{ width:44px; font-size:14px; color:var(--sub); font-variant-numeric:tabular-nums; }
+    .uu-tabs [role=tab]:hover{ text-decoration:underline; text-underline-offset:5px; } .uu-tabs [aria-selected=true]{ font-weight:700; }
+    .uu-tabs .pane{ display:flex; flex-direction:column; padding:24px 24px 20px; background:#fff; }
+    /* 画面の図。中の1枚を、動かして寄せる */
+    .uu-tabs .view{ position:relative; aspect-ratio:760 / 480; overflow:hidden; border:1px solid var(--ink); border-radius:4px; background:var(--bg); }
+    .uu-tabs svg{ position:absolute; left:0; top:0; width:100%; height:auto; transform-origin:0 0; transition:transform var(--move) var(--ease); }
+    .uu-tabs svg text{ font-size:15px; fill:currentColor; } .uu-tabs svg [fill="#fff"] text, .uu-tabs svg text[fill="#fff"]{ fill:#fff; }
+    .uu-tabs svg .b{ font-weight:700; } .uu-tabs svg .s{ font-size:14px; fill:var(--sub); }
+    .uu-tabs .hot{ fill:#eef2f5; }
+    .uu-tabs .g{ opacity:.3; transition:opacity 200ms; } .uu-tabs .g.on, .uu-tabs .whole .g{ opacity:1; }
+    .uu-tabs .dog{ transition:transform var(--move) var(--ease); }
+    .uu-tabs svg :is(.from1, .from2, .from3, .to1, .to2, .to3, .only1, .only2){ opacity:0; transition:opacity 200ms; }
+    .uu-tabs svg.show :is(.v){ opacity:1; transition-delay:180ms; }
+    .uu-tabs .say{ display:grid; grid-template-columns:minmax(0, 1fr) auto; align-items:end; gap:16px 24px; padding-top:16px; }
+    .uu-tabs .say p{ align-self:start; font-size:15px; line-height:1.8; }
+    .uu-tabs .say div{ display:grid; justify-items:end; }
+    .uu-tabs .say button{ min-height:44px; padding:0 4px; border:0; background:none; font-size:14px; text-decoration:underline; text-underline-offset:4px; cursor:pointer; }
+    .uu-tabs .say .next{ font-weight:700; } .uu-tabs .say button:hover{ text-decoration-thickness:2px; }
+    @container (max-width:760px){
+      .uu-tabs .box{ display:block; }
+      .uu-tabs .side{ gap:16px; padding:24px 0 0; } .uu-tabs h3{ padding:0 16px; font-size:22px; }
+      .uu-tabs .tabbar{ grid-template-columns:1fr 1fr; }
+      .uu-tabs .now{ width:50%; transform:translate(calc(mod(var(--at, 0), 2) * 100%), calc(round(down, var(--at, 0) / 2, 1) * 100%)); }
+      .uu-tabs [role=tab]{ flex-direction:column; align-items:flex-start; justify-content:center; gap:0; padding:0 8px 0 16px; font-size:15px; line-height:1.4; } .uu-tabs [role=tab] span{ font-size:13px; }
+      .uu-tabs .pane{ padding:16px 16px 12px; } .uu-tabs .view{ aspect-ratio:1 / 1; max-height:420px; width:100%; }
+      .uu-tabs .say{ grid-template-columns:1fr; } .uu-tabs .say p{ min-height:81px; } .uu-tabs .say div{ display:flex; flex-wrap:wrap; justify-content:space-between; }
+    }
+    @media (prefers-reduced-motion:reduce){ .uu-tabs *{ transition:none !important; } }`,
+  js:(root) => {
+    const TAB = [                                             // time … 図の時計／at … 寄る四角 [左, 上, 幅, 高さ]／dog … 札の場所（図の目もりで）
+      { time:'9:12', at:[0, 44, 256, 292], dog:[62, 184], say:'電話でもネットでも、同じ表に入ります。飼い主さんには空いている時間だけが見えるので、予約が重なりません。' },
+      { time:'10:16', at:[250, 44, 256, 286], dog:[268, 178], say:'受付で札を押すと、待合へ移ります。あと何分かは飼い主さんのスマホにも出るので、車の中で待ってもらえます。' },
+      { time:'10:41', at:[505, 44, 256, 286], dog:[523, 86], say:'先生がカルテに書いた処置が、そのまま金額になります。受付で打ち直す物はありません。' },
+      { time:'17:30', at:[250, 330, 300, 150], dog:[268, 372], say:'次に来る日を決めておくと、前の日に飼い主さんへ届きます。送る前なら、文も日も直せます。' },
+    ];
+    const $ = (q) => root.querySelector(q), tabs = [...root.querySelectorAll('[role=tab]')], svg = $('svg'), view = $('.view'), all = $('.all');
+    let now = 0, whole = false;
+
+    function look(){                                          // 四角が枠に入る大きさで、まん中へ寄せる
+      const W = view.clientWidth, H = view.clientHeight, k = W / 760, [x, y, w, h] = whole ? [0, 0, 760, 480] : TAB[now].at;
+      const s = whole ? 1 : Math.min(W / (w * k) * .96, H / (h * k) * .96, 1.3 / k), keep = (v, size, box) => size * s < box ? (box - size * s) / 2 : Math.min(0, Math.max(box - size * s, v));
+      svg.style.transform = 'translate(' + keep(W / 2 - (x + w / 2) * k * s, W, W) + 'px,' + keep(H / 2 - (y + h / 2) * k * s, 480 * k, H) + 'px) scale(' + s + ')';
+    }
+    function pick(i, focus){
+      now = i; const t = TAB[i];
+      tabs.forEach((b, k) => { b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1; });
+      if (focus) tabs[i].focus({ preventScroll:true });
+      root.style.setProperty('--at', i); $('.pane').setAttribute('aria-labelledby', tabs[i].id);
+      root.querySelectorAll('.g').forEach((g, k) => g.classList.toggle('on', k === i));
+      $('.dog').style.transform = 'translate(' + t.dog[0] + 'px,' + t.dog[1] + 'px)'; $('.clock').textContent = t.time;
+      for (const n of [1, 2, 3]) for (const [c, on] of [['from', i >= n], ['to', i < n], ['only', i === n]]) root.querySelectorAll('.' + c + n).forEach((e) => e.classList.toggle('v', on));
+      $('.say p').textContent = t.say; $('.next').textContent = i < 3 ? '次へ：' + tabs[i + 1].lastChild.textContent : 'はじめから見る';
+      look();
+    }
+    tabs.forEach((b, i) => {
+      b.addEventListener('click', () => pick(i));
+      b.addEventListener('keydown', (e) => {                  // 矢印キーで前後、Home・End ではしへ
+        const to = { ArrowDown:i + 1, ArrowRight:i + 1, ArrowUp:i - 1, ArrowLeft:i - 1, Home:0, End:3 }[e.key];
+        if (to !== undefined){ e.preventDefault(); pick((to + 4) % 4, true); }
+      });
+    });
+    $('.next').addEventListener('click', () => pick((now + 1) % 4));
+    all.addEventListener('click', () => { whole = !whole; svg.classList.toggle('whole', whole); all.setAttribute('aria-pressed', whole); all.textContent = whole ? '近づいて見る' : '画面の全体を見る'; look(); });
+    svg.classList.add('show'); pick(0);
+    const ro = new ResizeObserver(() => { svg.style.transition = 'none'; look(); svg.getBoundingClientRect(); svg.style.transition = ''; }); ro.observe(view);   // 幅が変わった時は、動かさずに合わせる
+    return () => ro.disconnect();
+  },
+  states:[
+    { t:'予約', note:'タブか、図の下の「次へ」を押してください。矢印キーでも選べます。' },
+    { t:'順番', note:'青い札が、予約の表から待合へ移りました。予約の所には「受付をすませました」と残ります。', do:async (u) => { await u.wait(80); u.click('#uu-tabs-t1'); } },
+    { t:'会計へ移る途中', note:'0.15秒の所。図が右へ寄るのと同じ時間で、札も待合から会計へ移ります。', do:async (u) => { await u.wait(80); u.click('#uu-tabs-t1'); await u.wait(600); u.click('#uu-tabs-t2'); await u.wait(10); u.$('svg').getAnimations({ subtree:true }).concat(u.$('.now').getAnimations()).forEach((a) => { a.pause(); a.currentTime = 150; }); } },
+    { t:'会計', do:async (u) => { await u.wait(80); u.click('#uu-tabs-t2'); }, note:'前のタブで見た事（受付・診察）は、図の中にすんだ物として残ります。' },
+    { t:'お知らせ', note:'自動では進まないので、最後まで来たら「はじめから見る」で戻れます。', do:async (u) => { await u.wait(80); u.click('#uu-tabs-t3'); } },
+    { t:'画面の全体', note:'引くと、4つの場所が1枚の画面だったと分かります。', do:async (u) => { await u.wait(80); u.click('#uu-tabs-t1'); u.click('.all'); } },
+  ],
+  from:[['motion-design/story', '茶わんに残した、ひと粒。引いていくと田んぼまで続いていた', '場面を替えず、1枚の絵に近づく・引くだけで話を進める']],
+  recipe:[['図が寄る', '480ミリ秒、cubic-bezier(.4, .1, .1, 1)。コタロウの札も同じ時間で移る'], ['寄る大きさ', '見せたい四角が、枠の96%に入る倍率を計算する。大きくしすぎないよう、図の1目もりは1.3pxまで'], ['タブの白い面', '240ミリ秒で上下にすべる'], ['ほかの場所', '濃さ30%にする'], ['字の大きさ', '見出し26px・タブ17px・説明15px'], ['色', '青 #1d4fd7（札だけ）／文字 #17242e／地 #dfe7ed']],
+  reduce:'図を寄せる動きをなくし、選んだ場所をすぐに見せます。',
+  prompt:`動物病院の受付ソフトを紹介する、タブと画面の図が連動する部品を、HTML・CSS・JavaScriptだけで作ってください。
+【組み方】左に見出しと縦に4つのタブ（時刻つき：予約を受ける／順番を知らせる／会計をすませる／お知らせを送る）、右に白い面。白い面の上に画面の図、下に2文の説明を置く。図は画像にせず、受付の画面1枚をSVGで描く（予約の表・待合・会計・お知らせの4つの場所）。
+【動き】タブを押すと、図がその場所へ0.48秒で寄る（transformのtranslateとscale）。ほかの場所は濃さ30%にする。犬のコタロウの青い札（#1d4fd7）が、同じ0.48秒で次の場所へ移り、1ぴきの1日が順番に進むように見せる。選んだタブの白い面は0.24秒で上下にすべる。自動では進めない。
+【状態】すんだ所には「受付をすませました」などを残す。「次へ：順番を知らせる」のように書いたボタンで、順に進める。「画面の全体を見る」で引いて、もう一度押すと寄る。
+【使いやすさ】tablist・tab・tabpanelを使い、上下左右の矢印キーとHome・Endで選べるようにする。スマホではタブを2×2に並べ、図は正方形の枠にして、字が読める大きさまで寄せる。
+【動きを減らす設定】寄せずに、すぐ切りかえる。`,
 });
 
 const pick = (...k) => k.map((x) => IT[x]).filter(Boolean);
