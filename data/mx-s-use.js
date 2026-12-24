@@ -1176,6 +1176,167 @@ IT.pass = US.item({
 【動きを減らす設定】針はすぐその場所へ移す。`,
 });
 
+IT.code = US.item({
+  cls:'uw-code', name:'確認コードの6けたと残り時間', en:'One-time code input', tags:['確認コード', 'ログイン', '残り時間', '貼り付け'],
+  desc:'信用金庫で、新しいスマホを登録する画面です。見た目は6つのますですが、中は1つの入力欄なので、<b>貼り付け・全部消す・スマホの自動入力がそのまま使えます。</b>残り時間は、10秒ごとに1本ずつ消える30本の印と、分と秒で出します。番号がちがう時は、ますが横に3回だけ小さくゆれて静まり、打ち直すと新しい番号に入れかわります。見本の正しい番号は <b>482913</b> です。',
+  html:`
+    <section class="page">
+      <p class="bank">つきはし信用金庫</p>
+      <div class="sheet">
+        <form class="form" novalidate>
+          <h3>メールの番号を入れてください</h3>
+          <p class="to"><b>h.mori@example.com</b> に、6けたの番号を送りました。</p>
+          <label class="sr" for="uw-code-in">6けたの番号</label>
+          <div class="box">
+            <div class="cells" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <input id="uw-code-in" type="text" inputmode="numeric" autocomplete="one-time-code" aria-describedby="uw-code-say">
+          </div>
+          <div class="ticks" aria-hidden="true"></div>
+          <div class="time"><p role="timer" aria-live="off">残り <b></b></p><button type="button" class="clear">全部消す</button></div>
+          <p class="say" id="uw-code-say" role="status"></p>
+          <p class="again"><span>届かない時は、迷惑メールの中も見てください。</span><button type="button"></button></p>
+        </form>
+        <div class="done" hidden>
+          <h3 tabindex="-1">このスマホを登録しました</h3>
+          <dl><dt>端末</dt><dd>森さんのスマホ</dd><dt>登録した日</dt><dd>2027年4月6日（火）</dd><dt>控え</dt><dd>h.mori@example.com に送りました</dd></dl>
+          <p>次からは、番号を入れずにログインできます。登録をやめたい時は「設定」の「登録した端末」から消せます。</p>
+        </div>
+      </div>
+    </section>`,
+  css:`
+    .uw-code{
+      --main:#7b1f31;        /* 名前の帯・残り時間・いま入れるます */
+      --ink:#222426; --sub:#5a5f63; --line:#b9bec2; --desk:#e8ebec; --bad:#b3190f; --focus:#1c5fae;
+      color:var(--ink); background:var(--desk);
+    }
+    .uw-code :is(h3, p){ margin:0; }
+    .uw-code .bank{ padding:12px 24px; background:var(--main); color:#fff; font-size:15px; font-weight:700; letter-spacing:.04em; }
+    .uw-code .sheet{ max-width:560px; min-height:456px; margin:0 auto; padding:32px 56px 28px; background:#fff; }
+    .uw-code h3{ font-size:22px; line-height:1.45; }
+    .uw-code .to{ margin-top:8px; font-size:15px; overflow-wrap:anywhere; }
+    .uw-code .box{ position:relative; margin-top:20px; }
+    .uw-code .cells{ display:grid; grid-template-columns:repeat(3, 1fr) 8px repeat(3, 1fr); gap:8px; }
+    .uw-code .cells i{ display:grid; place-items:center; height:72px; border:1px solid var(--line); border-radius:4px; background:#fff; font-size:36px; font-style:normal; font-weight:700; line-height:1; font-variant-numeric:tabular-nums; }
+    .uw-code .cells i:nth-child(4){ grid-column:5; }      /* 3けた目の後だけ、間を広げる */
+    .uw-code .box:focus-within .now{ border-color:var(--main); box-shadow:inset 0 -4px 0 var(--main); }
+    /* 本物の入力欄。ますの上に、透明にして重ねる */
+    .uw-code input{ position:absolute; inset:0; width:100%; height:100%; padding:0; border:0; background:none; color:transparent; caret-color:transparent; font-size:16px; outline:none !important; cursor:text; }   /* 枠は、外がわの .box に出す */
+    .uw-code input::selection{ background:none; }
+    .uw-code .box:has(input:focus-visible){ outline:3px solid var(--focus); outline-offset:6px; border-radius:4px; }
+    .uw-code .checking .cells i{ border-color:transparent; background:#f1f3f4; }
+    .uw-code .wrong .cells i{ border-color:var(--bad); color:var(--bad); }
+    .uw-code .wrong .cells{ animation:uw-code-shake .42s ease-out; }
+    @keyframes uw-code-shake{ 0%, 100%{ transform:none; } 14%{ transform:translateX(-8px); } 32%{ transform:translateX(6px); } 50%{ transform:translateX(-4px); } 68%{ transform:translateX(2px); } 84%{ transform:translateX(-1px); } }
+    .uw-code .over .cells i{ background:#f1f3f4; color:var(--sub); }
+    .uw-code .ticks{ display:grid; grid-template-columns:repeat(30, 1fr); gap:3px; margin-top:20px; }
+    .uw-code .ticks i{ height:12px; background:var(--line); transform:scaleY(.25); transform-origin:bottom; transition:transform .2s ease-out, background .2s; }
+    .uw-code .ticks .rest{ background:var(--main); transform:none; }
+    .uw-code .time{ display:flex; align-items:center; justify-content:space-between; min-height:44px; margin-top:4px; font-size:15px; font-variant-numeric:tabular-nums; }
+    .uw-code .time b{ margin-left:4px; font-size:20px; }
+    .uw-code button{ min-height:44px; padding:0 4px; border:0; background:none; color:var(--main); font-size:15px; font-weight:700; text-decoration:underline; text-underline-offset:4px; cursor:pointer; }
+    .uw-code button:focus-visible{ outline:3px solid var(--focus); outline-offset:0; }
+    .uw-code .say{ min-height:60px; margin-top:8px; font-size:15px; }
+    .uw-code :is(.wrong, .over) .say{ color:var(--bad); font-weight:700; }
+    .uw-code .again{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 16px; padding-top:8px; border-top:1px solid #d9dde0; font-size:14px; color:var(--sub); }
+    .uw-code .again button[aria-disabled=true]{ color:var(--sub); font-weight:400; text-decoration:none; cursor:default; }
+    .uw-code .over .again button{ flex-basis:100%; min-height:52px; margin-top:8px; border-radius:4px; background:var(--main); color:#fff; font-size:16px; text-decoration:none; }
+    .uw-code dl{ display:grid; grid-template-columns:auto 1fr; margin:20px 0 0; border-top:2px solid var(--main); font-size:15px; }
+    .uw-code :is(dt, dd){ margin:0; padding:12px 24px 12px 0; border-bottom:1px solid #d9dde0; overflow-wrap:anywhere; }
+    .uw-code dt{ color:var(--sub); } .uw-code dd{ padding-right:0; }
+    .uw-code .done p{ margin-top:16px; font-size:15px; line-height:1.8; }
+    .uw-code .done h3:focus-visible{ outline:none !important; }   /* 読み上げのために焦点を移すだけ */
+    .uw-code .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .uw-code [hidden]{ display:none; }
+    @container (max-width:560px){
+      .uw-code .bank{ padding:12px 16px; }
+      .uw-code .sheet{ padding:24px 16px 20px; }
+      .uw-code h3{ font-size:20px; }
+      .uw-code .cells{ grid-template-columns:repeat(3, 1fr) 4px repeat(3, 1fr); gap:5px; } .uw-code .cells i{ height:60px; font-size:30px; }
+      .uw-code .ticks{ gap:2px; }
+      .uw-code .form:not(.over) .again button{ margin-left:-4px; }
+    }
+    @media (prefers-reduced-motion:reduce){ .uw-code .wrong .cells{ animation:none; } .uw-code .ticks i{ transition:none; } }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), form = $('.form'), box = $('input'), say = $('.say'), again = $('.again button');
+    const cells = [...root.querySelectorAll('.cells i')];
+    // 確かめる所。本物では、入れた番号をサーバーへ送って調べる（正しい番号を画面の側に置かない）。見本は 482913
+    const check = (code) => new Promise((ok) => setTimeout(() => ok(code === '482913'), 1000));
+    const LIFE = 300, WAIT = 30, TRIES = 5;       // 番号が使える秒、送り直せるまでの秒、ためせる回数
+    for (let i = 0; i < 30; i++) $('.ticks').append(document.createElement('i'));
+    const ticks = [...root.querySelectorAll('.ticks i')];
+    let end = Date.now() + LIFE * 1000, free = Date.now() + WAIT * 1000, tries = TRIES, state = 'enter', warned = false, alive = true;
+
+    const set = (s, text) => { state = s; form.className = 'form ' + s; say.textContent = text; box.readOnly = s === 'checking' || s === 'over'; box.setAttribute('aria-invalid', String(s === 'wrong')); draw(); };
+    function draw(){
+      const v = box.value, now = Date.now(), left = state === 'over' ? 0 : Math.max(0, Math.ceil((end - now) / 1000)), wait = Math.ceil((free - now) / 1000);
+      cells.forEach((c, i) => { if (c.textContent !== (v[i] || '')) c.textContent = v[i] || ''; c.classList.toggle('now', state === 'enter' && i === Math.min(v.length, 5)); });
+      ticks.forEach((t, i) => t.classList.toggle('rest', i < Math.ceil(left / (LIFE / 30))));
+      $('.time b').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+      $('.clear').hidden = !v || state === 'checking' || state === 'over';
+      const can = state === 'over' || wait <= 0;
+      again.setAttribute('aria-disabled', String(!can)); again.textContent = state === 'over' ? '新しい番号を送る' : can ? '番号を送り直す' : `${wait}秒たつと送り直せます`;
+      return left;
+    }
+    function tick(){
+      if (root.dataset.left){ end = Date.now() + root.dataset.left * 1000; free = 0; delete root.dataset.left; }   // 見本の早送り
+      const left = draw();
+      if (state === 'over' || state === 'checking' || state === 'done') return;
+      if (!left) return set('over', '時間がたったので、この番号は使えなくなりました。');
+      if (left <= 60 && !warned){ warned = true; if (state === 'enter') say.textContent = 'あと1分で、この番号は使えなくなります。'; }
+    }
+    // ちがった後に打ち始めたら、前の番号を消して新しく入れる（1字ずつ消して直すこともできる）
+    box.addEventListener('beforeinput', (e) => { if (state === 'wrong' && !e.isComposing && e.inputType.startsWith('insert')) box.value = ''; });
+    box.addEventListener('compositionstart', () => { if (state === 'wrong') box.value = ''; });
+    const read = () => {
+      const raw = box.value.normalize('NFKC'), v = raw.replace(/\D/g, '').slice(0, 6);   // 全角の数字や「482-913」もそのまま受ける
+      box.value = v; set('enter', raw && !v ? '数字だけを入れてください。' : '');
+      if (v.length === 6) submit();
+    };
+    box.addEventListener('input', (e) => { if (!e.isComposing) read(); });             // 日本語入力の途中は待ち、決まってから読む
+    box.addEventListener('compositionend', read);
+    const tail = () => requestAnimationFrame(() => box.setSelectionRange(6, 6));       // 文字の入る所は、いつも最後
+    box.addEventListener('focus', tail); box.addEventListener('click', tail);
+    async function submit(){
+      set('checking', '確かめています');
+      const ok = await check(box.value); if (!alive) return;
+      if (ok){ state = 'done'; form.hidden = true; $('.done').hidden = false; return $('.done h3').focus({ preventScroll:true }); }
+      tries--;
+      if (tries) set('wrong', `番号がちがいます。いちばん新しいメールを見てください。あと${tries}回ためせます。`);
+      else set('over', `${TRIES}回ちがったので、この番号は使えなくなりました。`);
+      box.focus({ preventScroll:true });
+    }
+    form.addEventListener('submit', (e) => { e.preventDefault(); if (state === 'enter') say.textContent = `あと${6 - box.value.length}けた入れてください。`; });
+    $('.clear').addEventListener('click', () => { box.value = ''; set('enter', ''); box.focus({ preventScroll:true }); });
+    again.addEventListener('click', () => {
+      if (again.getAttribute('aria-disabled') === 'true' || state === 'checking') return;
+      end = Date.now() + LIFE * 1000; free = Date.now() + WAIT * 1000; tries = TRIES; warned = false; box.value = '';
+      set('enter', '新しい番号を送りました。前の番号は使えません。'); box.focus({ preventScroll:true });
+    });
+    const timer = setInterval(tick, 250); draw();
+    return () => { alive = false; clearInterval(timer); };
+  },
+  states:[
+    { t:'入力の途中', note:'見本の番号は 482913 です。貼り付けや「482-913」の形でも入ります。', do:async (u) => { u.focus('input'); await u.type('input', '482', 90); } },
+    { t:'確かめている', note:'6けたそろうと、ボタンを押さなくても確かめ始めます。', do:async (u) => { u.focus('input'); u.set('input', '482913'); } },
+    { t:'番号がちがう', note:'ますが小さくゆれて止まります。続けて打つと、新しい番号に入れかわります。', do:async (u) => { u.focus('input'); u.set('input', '482931'); await u.wait(1100); } },
+    { t:'残り1分', note:'印が6本まで減り、文でも1回だけ知らせます。', do:async (u) => { u.focus('input'); await u.type('input', '48', 60); u.root.dataset.left = 58; await u.wait(300); } },
+    { t:'時間切れ', note:'入力を止め、次にすることを大きなボタンにします。', do:async (u) => { await u.type('input', '4829', 40); u.root.dataset.left = 1; await u.wait(1500); } },
+    { t:'送り直した', note:'5分に戻ります。前の番号が使えないことも書きます。', do:async (u) => { u.root.dataset.left = 1; await u.wait(1500); u.click('.again button'); } },
+    { t:'登録できた', note:'次からどうなるかと、やめ方を書きます。', do:async (u) => { u.set('input', '482913'); await u.wait(1100); } },
+  ],
+  from:[['motion-signals/string', '振り子の列：波になり、分かれ、またそろう', '流れる時間を、同じ間かくの印に刻んで見せる'], ['motion-signals/string', 'はじいた弦：角が2つに分かれて走る', '左右のゆれが、だんだん小さくなって静まる']],
+  recipe:[['残り時間', '5分。印は30本で、1本が10秒。0.2秒で低くなる'], ['ちがう時のゆれ', '0.42秒。左右へ 8・6・4・2・1px と小さくなって止まる'], ['ためせる回数', '5回。なくなったら、新しい番号を送る'], ['送り直し', '30秒たってから。前の番号は使えなくなる'], ['ます', '6つ・高さ72px・数字36px。3けた目の後だけ、間を広げる'], ['色', 'えんじ #7b1f31／地 #e8ebec／まちがい #b3190f']],
+  reduce:'ますはゆらさず、枠と字の色、文だけで伝えます。残り時間の印は、動きを付けずに切りかえます。',
+  prompt:`メールで届く6けたの確認コードを入れる画面を作ってください。HTML・CSS・JavaScriptだけで作ります。
+【場面】信用金庫で、新しいスマホを登録する。えんじ（#7b1f31）の帯に名前、白い紙に見出しと、送った先のメール。
+【入力】見た目は6つのます（3けた目の後だけ間を広げる）。中は1つの input にし、inputmode="numeric" と autocomplete="one-time-code" を付けて、透明にしてますに重ねる。全角の数字や「482-913」も受ける。6けたで自動で確かめる。
+【残り時間】5分。10秒を1本とする30本の印と「残り 4:32」。残り1分で1回だけ文で知らせる。毎秒は読み上げない。
+【動き】ちがう時は、ますを0.42秒、左右へだんだん小さくゆらす。次に打ち始めたら前の番号を消す。
+【状態】入力中／確かめている／ちがう（あと何回か）／残り1分／時間切れ（入力を止め「新しい番号を送る」を大きく）／送り直した／登録できた。送り直しは30秒たってから。
+【使いやすさ】「全部消す」を置く。まちがいは色と文の両方で伝える。正しい番号は画面の側に置かない。
+【動きを減らす設定】ゆらさず、色と文だけにする。`,
+});
+
 IT.table = US.item({
   cls:'uw-tab', name:'小さな折れ線つきの売り上げの表', en:'Table with sparklines', tags:['表', '折れ線', '並べかえ', '値なし'],
   desc:'パン屋の6店の、2週間の売り上げです。どれかの線を触るか、上のつまみを動かすと、<b>全部の行に同じ日の縦線が立ち、その日の値と、前の週の同じ曜日との差がそろって出ます。</b>「土曜だけ落ちた店」のような、ほかとちがう動きを見つけるための表です。休みの日は0円にせず、線を切って「休み」と書きます。まだ届いていない日は、別の言葉で出して、取りこみ直せるようにします。',
@@ -1368,7 +1529,7 @@ TABS.push(US.tab({
   sections:[
     { title:'いまの状態を知らせる', items:[IT.save, IT.offline, IT.upload] },
     { title:'音と声をあつかう', items:[IT.voice, IT.meet, IT.volume] },
-    { title:'確かめて入れる', items:[IT.pass] },
+    { title:'確かめて入れる', items:[IT.pass, IT.code] },
     { title:'数を読んで決める', items:[IT.table] },
   ],
 }));
