@@ -1,7 +1,7 @@
 /* グラフ・データ可視化辞典 — B: ダッシュボードとKPI / データの準備 / ライブラリとツール / 地図と応用 */
 (function(){
 const { $, $$, esc, seg, tbl } = KIT;
-const { keep, S, C, T, verdict, SER, SEQ, seq5, DIVR, DIVB, STATUS, isDark, nf, lin, ticks, niceMax, rng, gauss, quart, mean, size, rbar, tip, showTip, draw, sw, leg, gridY, barChart, lineChart, donut, scatter, corr, spark, PREF, tileMap } = DVH;
+const { tw, keep, S, C, T, verdict, SER, SEQ, seq5, DIVR, DIVB, STATUS, isDark, nf, lin, ticks, niceMax, rng, gauss, quart, mean, size, rbar, tip, showTip, draw, sw, leg, gridY, barChart, lineChart, donut, scatter, corr, spark, PREF, tileMap } = DVH;
 const MONTHS = Array.from({ length:12 }, (_, i) => `${i + 1}月`);
 
 /* ================= 5. ダッシュボードとKPI ================= */
@@ -17,7 +17,7 @@ TABS.push({ id:'dashboard', label:'ダッシュボード', icon:'🧭',
   intro:'ダッシュボードは「<b>状況を一目で判断して、次の行動を決める</b>」ための画面です。一番上に大事な数字（KPI）、次に推移、下に詳細、という<b>読む順番</b>が基本。目標との比較・継続率（コホート）・ファネルなど、サービス運営でよく使う見せ方をまとめます。',
   sections:[
     C('触って理解する', [
-      { name:'KPIタイル', en:'KPI tiles', h:450, tags:['KPI','体験','定番'],
+      { name:'KPIタイル', en:'KPI tiles', h:400, tags:['KPI','体験','定番'],
         demo:'<div class="kt"><span class="sw"></span><div class="dv-kpis ks"></div><div class="kt-verdict res">解約率は<b>下がると良い</b>指標なので、下がったときに緑になります。</div></div>',
         init:(el) => { $(el, '.sw').replaceWith(seg(['今月', '先月'], (p) => { $(el, '.ks').innerHTML = KPIS.map(([k, vals, f, inv, sp]) => { const cur = p ? vals[0] : vals[1], prev = p ? vals[0] * (1 - .05) : vals[0], d = (cur - prev) / prev * 100, up = d >= 0, good = inv ? !up : up, isPt = k === '解約率';
               return `<div class="dv-kpi"><span class="k">${k}</span><span class="v">${f(cur)}</span><span class="d ${good ? 'up' : 'down'}">${up ? '▲' : '▼'} ${isPt ? Math.abs(cur - prev).toFixed(1) + 'pt' : Math.abs(d).toFixed(1) + '%'} <span style="color:var(--dv-muted);font-weight:500">前月比</span></span>${spark(p ? sp.slice(0, -1) : sp, SER[0])}</div>`; }).join(''); }).el); },
@@ -36,32 +36,32 @@ TABS.push({ id:'dashboard', label:'ダッシュボード', icon:'🧭',
           const RD = (i) => { const box = $(el, '.pl'); keep(box, () => RD(i)); const { W, H } = size(box); let g = '';
             if (!i){ const n = G.length, cw = W / Math.min(n, W < 420 ? 2 : 4), rows = Math.ceil(n / Math.floor(W / cw)), ch = H / rows, R = Math.min(cw / 2 - 12, ch * .55);
               G.forEach(([k, v, t, u], j) => { const col = j % Math.floor(W / cw), row = Math.floor(j / Math.floor(W / cw)), cx = col * cw + cw / 2, cy = row * ch + ch * .62, p = Math.min(1.2, v / t) / 1.2, a = Math.PI * (1 - p), arc = (a0, a1, c, w) => `<path d="M${cx + Math.cos(a0) * R},${cy - Math.sin(a0) * R}A${R},${R} 0 0 1 ${cx + Math.cos(a1) * R},${cy - Math.sin(a1) * R}" style="fill:none;stroke:${c};stroke-width:${w}"/>`;
-                g += arc(Math.PI, 0, 'var(--dv-grid)', 10) + arc(Math.PI, a, SER[0], 10) + `<text x="${cx}" y="${cy - 4}" text-anchor="middle" style="font-size:15px;font-weight:800;fill:var(--dv-ink)">${nf(v / t * 100)}%</text><text x="${cx}" y="${cy + 14}" text-anchor="middle" class="dv-lbl">${k}</text>`; });
+                g += arc(Math.PI, 0, 'var(--dv-grid)', 10) + arc(Math.PI, a, SER[0], 10) + `<text x="${cx}" y="${cy - 4}" text-anchor="middle" style="font-size:17px;font-weight:800;fill:var(--dv-ink)">${nf(v / t * 100)}%</text><text x="${cx}" y="${cy + 18}" text-anchor="middle">${k}</text>`; });
               verdict($(el, '.res'), 'warn', '半円のゲージは<b>場所を取るわりに、目標までの差が読み取りにくい</b>。4つ並べると画面の大半を使います。'); }
-            else { const m = { l:86, r:16, t:6, b:4 }, rh = (H - m.t - m.b) / G.length, iw = W - m.l - m.r;
+            else { const m = { l:98, r:16, t:6, b:4 }, rh = (H - m.t - m.b) / G.length, iw = W - m.l - m.r;
               G.forEach(([k, v, t, u], j) => { const mx = t * 1.25, x = lin(0, mx, m.l, m.l + iw), y0 = m.t + j * rh, bh = Math.min(26, rh * .5), yc = y0 + rh / 2;
                 g += [[mx, 'var(--dv-grid)'], [t, 'color-mix(in srgb, var(--dv-ink) 12%, var(--dv-surface))'], [t * .7, 'color-mix(in srgb, var(--dv-ink) 20%, var(--dv-surface))']].map(([e, c]) => `<rect x="${m.l}" y="${yc - bh / 2}" width="${x(e) - m.l}" height="${bh}" style="fill:${c}"/>`).join('');
                 g += `<path d="${rbar(m.l, yc - bh / 6, x(Math.min(v, mx)) - m.l, bh / 3, 'r', 2)}" style="fill:${SER[0]}" data-tip="${esc(`<b>${k}</b><br>実績 <b>${nf(v, 1)}${u}</b><br>目標 <b>${nf(t, 1)}${u}</b>（${nf(v / t * 100)}%）`)}"/><line x1="${x(t)}" x2="${x(t)}" y1="${yc - bh / 2 - 2}" y2="${yc + bh / 2 + 2}" style="stroke:var(--dv-ink);stroke-width:2.5"/>`;
-                g += `<text x="${m.l - 8}" y="${yc - 2}" text-anchor="end" style="font-weight:700;fill:var(--dv-ink)">${k}</text><text x="${m.l - 8}" y="${yc + 11}" text-anchor="end" class="dv-lbl">${nf(v / t * 100)}%</text>`; });
+                g += `<text x="${m.l - 8}" y="${yc - 2}" text-anchor="end" style="font-weight:700;fill:var(--dv-ink)">${k}</text><text x="${m.l - 8}" y="${yc + 13}" text-anchor="end" class="dv-lbl">${nf(v / t * 100)}%</text>`; });
               verdict($(el, '.res'), 'ok', '✓ <b>バレットチャート</b>：青い棒＝実績、黒い縦線＝目標、背景の濃淡＝「悪い・普通・良い」の範囲。<b>コンパクトに並べて比べられます</b>。'); }
             draw(box, W, H, g); }; $(el, '.sw').replaceWith(seg(['ゲージ', 'バレットチャート'], RD).el); },
         desc:'目標に対する進み具合は、車のメーターのような<b>ゲージ</b>より、<b>バレットチャート</b>（棒＋目標線＋背景の範囲）の方が、少ない場所で正確に伝わります。複数の目標を縦に並べて比べられるのも利点。単純な進捗なら、細い<b>進捗バー</b>だけでも十分です。',
         prompt:'営業目標の達成状況をバレットチャートで表示して。各行に「実績の棒・目標の縦線・背景に3段階（未達・ほぼ達成・達成）の濃淡」、左に項目名と達成率、ホバーで実績と目標の数値を表示して。' },
       { name:'ファネル（どこで離脱しているか）', en:'Conversion funnel', h:430, tags:['分析','体験'],
-        demo:'<div class="kt"><label class="kt-row" style="font-size:11.5px"><input type="checkbox" class="imp">カート→購入手続きを改善（+30%）したら？</label><div class="dv-surf dv-pad"><div class="dv-funnel fn" style="position:relative;display:flex;flex-direction:column;justify-content:space-around;flex:1"></div></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><label class="kt-row" style="font-size:13px"><input type="checkbox" class="imp">カート→購入手続きを改善（+30%）したら？</label><div class="dv-surf dv-pad"><div class="dv-funnel fn" style="position:relative;display:flex;flex-direction:column;justify-content:space-around;flex:1"></div></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const ST = [['サイト訪問', 10000], ['商品を見た', 4200], ['カートに入れた', 1300], ['購入手続きへ', 620], ['購入完了', 410]];
           const run = () => { const imp = $(el, '.imp').checked, v = ST.map(s => s[1]); if (imp){ v[3] = Math.round(v[3] * 1.3); v[4] = Math.round(v[4] * 1.3); } const mx = v[0];
-            $(el, '.fn').innerHTML = ST.map(([n], i) => `<div><span style="width:96px;flex:none;text-align:right;font-weight:700">${n}</span><i style="width:${Math.max(1, v[i] / mx * 100) * .62}%;${imp && i >= 3 ? 'background:var(--dv3)' : ''}" data-tip="${esc(`${n}：<b>${nf(v[i])}人</b>`)}"></i><span><b>${nf(v[i])}</b>人</span>${i ? `<span class="drop">${i === 2 || (i === 3 && !imp) ? '⚠ ' : ''}次へ ${nf(v[i] / v[i - 1] * 100)}%</span>` : ''}</div>`).join(''); tip($(el, '.fn'));
+            $(el, '.fn').innerHTML = ST.map(([n], i) => `<div><span style="width:96px;flex:none;text-align:right;font-weight:700">${n}</span><i style="width:${Math.max(1, v[i] / mx * 100) * .55}%;${imp && i >= 3 ? 'background:var(--dv3)' : ''}" data-tip="${esc(`${n}：<b>${nf(v[i])}人</b>`)}"></i><span><b>${nf(v[i])}</b>人</span>${i ? `<span class="drop">${i === 2 || (i === 3 && !imp) ? '⚠ ' : ''}次へ ${nf(v[i] / v[i - 1] * 100)}%</span>` : ''}</div>`).join(''); tip($(el, '.fn'));
             verdict($(el, '.res'), imp ? 'ok' : 'warn', imp ? `購入は <b>${nf(v[4])}人</b>（+${nf(v[4] - 410)}人）。一番細くなっている段を改善すると、最後の数字が大きく変わります。` : '一番大きく減っているのは「商品を見た → カート」（31%）と「カート → 購入手続き」（48%）。<b>どこを直せば一番効くか</b>が分かります。'); };
           $(el, '.imp').onchange = run; run(); },
         desc:'訪問から購入までの<b>段階ごとの人数</b>を並べ、どこで多くの人が去っているか（離脱）を見つけるグラフ。各段の「次へ進んだ割合」を添えると、改善すべき場所がはっきりします。一番細くなっている段を直すと、最終的な成果が大きく変わります。',
         prompt:'ECサイトの購入ファネル（訪問→商品閲覧→カート→購入手続き→購入完了）を、アクセス解析のイベントから集計して横棒で表示して。各段に前の段からの通過率を表示し、通過率が一番低い段を強調して。' },
       { name:'継続率（コホート表）', en:'Cohort retention', h:440, tags:['分析','体験'],
         demo:'<div class="kt"><div class="dv-surf dv-pad"><div class="dv-title">登録月ごとの継続率（%）</div><div class="dv-plot pl"></div></div><div class="kt-verdict res">右へ行くほど登録からの経過月。<b>下の行（最近の登録）ほど色が濃い＝続いている</b>なら、改善が効いています。</div></div>',
-        init:(el) => { const box = $(el, '.pl'), { W, H } = size(box), rows = ['1月', '2月', '3月', '4月', '5月', '6月'], cols = seq5(box), dark = isDark(box), m = { l:40, t:18 }, cw = (W - m.l) / 6, ch = (H - m.t) / 6;
-          let g = Array.from({ length:6 }, (_, k) => `<text class="dv-lbl" x="${m.l + k * cw + cw / 2}" y="12" text-anchor="middle">${k}か月後</text>`).join('');
-          rows.forEach((r, i) => { g += `<text class="dv-lbl" x="${m.l - 6}" y="${m.t + i * ch + ch / 2 + 4}" text-anchor="end">${r}登録</text>`; for (let k = 0; k < 6 - i; k++){ const v = k ? Math.round(100 * (0.42 + i * .025) * Math.pow(.86 + i * .012, k - 1)) : 100, c = Math.min(4, Math.floor(v / 21)), light = dark ? c >= 3 : c <= 1;
-              g += `<rect x="${m.l + k * cw + 1}" y="${m.t + i * ch + 1}" width="${cw - 2}" height="${ch - 2}" rx="3" style="fill:${cols[c]}" data-tip="${esc(`${r}に登録した人の<br>${k}か月後の継続率：<b>${v}%</b>`)}"/>${cw > 30 ? `<text x="${m.l + k * cw + cw / 2}" y="${m.t + i * ch + ch / 2 + 4}" text-anchor="middle" style="fill:${light ? '#0b0b0b' : '#fff'};font-weight:700" pointer-events="none">${v}</text>` : ''}`; } });
+        init:(el) => { const box = $(el, '.pl'), { W, H } = size(box), rows = ['1月', '2月', '3月', '4月', '5月', '6月'], cols = seq5(box), dark = isDark(box), m = { l:52, t:20 }, cw = (W - m.l) / 6, ch = (H - m.t) / 6;
+          let g = Array.from({ length:6 }, (_, k) => `<text class="dv-lbl" x="${m.l + k * cw + cw / 2}" y="13" text-anchor="middle">${k}か月${cw < 46 ? '' : '後'}</text>`).join('');
+          rows.forEach((r, i) => { g += `<text class="dv-lbl" x="${m.l - 6}" y="${m.t + i * ch + ch / 2 + 4}" text-anchor="end">${r}登録</text>`; for (let k = 0; k < 6 - i; k++){ const v = k ? Math.round(100 * (0.42 + i * .025) * Math.pow(.86 + i * .012, k - 1)) : 100, c = Math.min(4, Math.floor(v / 21)), light = dark ? c >= 2 : c <= 2;
+              g += `<rect x="${m.l + k * cw + 1}" y="${m.t + i * ch + 1}" width="${cw - 2}" height="${ch - 2}" rx="2" style="fill:${cols[c]}" data-tip="${esc(`${r}に登録した人の<br>${k}か月後の継続率：<b>${v}%</b>`)}"/>${cw > 30 ? `<text x="${m.l + k * cw + cw / 2}" y="${m.t + i * ch + ch / 2 + 4}" text-anchor="middle" style="fill:${light ? '#0b0b0b' : '#fff'};font-weight:700" pointer-events="none">${v}</text>` : ''}`; } });
           draw(box, W, H, g); },
         desc:'同じ月に登録した人たち（<b>コホート</b>）が、その後何%残っているかを並べた表。行が登録月、列が経過月です。サービスの改善が「最近の登録者ほど長く使ってくれる」形で効いているかが分かります。サブスク・アプリの健康診断に欠かせません。',
         prompt:'ユーザーの登録月ごとの継続率（コホート表）を作って。users テーブルの created_at と、activity テーブルの最終利用月から、登録月×経過月の継続率をSQLで集計し、1色の濃淡のヒートマップで表示して。' },
@@ -102,7 +102,7 @@ TABS.push({ id:'data', label:'データの準備', icon:'🧹',
   sections:[
     C('触って理解する', [
       { name:'CSVを貼り付けてグラフに', en:'CSV to chart', h:500, tags:['体験','CSV'], wide:true,
-        demo:'<div class="kt"><div class="dv-two" style="grid-template-columns:minmax(0, 2fr) minmax(0, 3fr)"><div style="padding:0"><span class="kt-lbl">CSV（1行目は見出し）</span><textarea class="kt-in dv-csv tx" spellcheck="false" style="flex:1" aria-label="CSV"></textarea></div><div class="dv-surf" style="padding:8px"><span class="sw"></span><div class="lg"></div><div class="dv-plot pl"></div></div></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="dv-two w23"><div style="padding:0"><span class="kt-lbl">CSV（1行目は見出し）</span><textarea class="kt-in dv-csv tx" spellcheck="false" style="flex:1" aria-label="CSV"></textarea></div><div class="dv-surf" style="padding:8px"><span class="sw"></span><div class="lg"></div><div class="dv-plot pl"></div></div></div><div class="kt-verdict res"></div></div>',
         init:(el) => { let kind = 0, tm; const tx = $(el, '.tx'); tx.value = CSV0;
           const run = () => { const { head, data, bad, cols, num } = parseCSV(tx.value), nc = cols.filter(c => c.numeric).slice(0, 8); if (!data.length || !nc.length){ $(el, '.pl')._last = null; $(el, '.pl').innerHTML = ''; $(el, '.lg').innerHTML = ''; verdict($(el, '.res'), 'bad', '数値の列が見つかりません。1列目に項目名、2列目以降に数字を入れてください。'); return; }
             const ser = nc.map((c, i) => ({ n:c.h, c:SER[i], v:data.map(r => num(r[c.j])) })), cats = data.map(r => r[0]); $(el, '.lg').innerHTML = ser.length > 1 ? leg(ser) : `<div class="dv-title">${esc(ser[0].n)}</div>`;
@@ -112,12 +112,12 @@ TABS.push({ id:'data', label:'データの準備', icon:'🧹',
         desc:'表計算ソフトやサービスから書き出した <b>CSV</b>（カンマ区切りの表）は、グラフの材料の基本形です。<b>1行目に見出し、1列目に項目名（月など）、2列目以降に数字</b>の形にしておくと、どのグラフツールでもそのまま使えます。数字に「円」「,」が混ざる・列の数がずれる、がよくあるつまずきです。',
         prompt:'CSVファイルをアップロードすると、自動でグラフを作る画面を作って。1列目を横軸、数値の列を系列として折れ線か棒を選べるようにし、「¥」「,」「%」は取り除いて数値にする。列数が合わない行や数値にできない値は、何行目かを表示して知らせて。' },
       { name:'集計（グループ化）', en:'Group by & aggregate', h:470, tags:['集計','体験'],
-        demo:'<div class="kt"><div class="kt-row"><span class="g1"></span><span class="g2"></span></div><div class="kt-code cd"></div><div class="dv-two"><div class="kt-tblwrap tb" style="padding:0"></div><div class="dv-surf" style="padding:6px"><div class="dv-plot pl"></div></div></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><span class="g1"></span><span class="g2"></span></div><div class="kt-code cd"></div><div class="dv-two agg"><div class="kt-tblwrap tb" style="padding:0"></div><div class="dv-surf" style="padding:6px"><div class="dv-plot pl"></div></div></div></div>',
         init:(el) => { let by = 1, ag = 0; const BY = ['月', '商品', '地域'], AG = [['合計', 'SUM'], ['平均', 'AVG'], ['件数', 'COUNT']];
           const run = () => { const g = {}; ORD.forEach(r => { const k = r[by]; (g[k] = g[k] || []).push(r[3]); }); const keys = Object.keys(g), val = (a) => ag === 0 ? a.reduce((x, y) => x + y, 0) : ag === 1 ? Math.round(mean(a)) : a.length;
             $(el, '.cd').innerHTML = `<span class="k">SELECT</span> ${BY[by]}, <span class="k">${AG[ag][1]}</span>(${ag === 2 ? '*' : '金額'}) <span class="k">FROM</span> 注文 <span class="k">GROUP BY</span> ${BY[by]};`;
             $(el, '.tb').innerHTML = tbl(['月', '商品', '地域', '金額'], ORD, { colCls:(j) => j === by ? 'hl' : '' });
-            barChart($(el, '.pl'), { cats:keys, series:[{ n:AG[ag][0], c:SER[0], v:keys.map(k => val(g[k])) }], vlab:true, unit:ag === 2 ? '件' : '円', ml:40 }); };
+            barChart($(el, '.pl'), { cats:keys, series:[{ n:AG[ag][0], c:SER[0], v:keys.map(k => val(g[k])) }], vlab:true, unit:ag === 2 ? '件' : '円', ml:46 }); };
           $(el, '.g1').replaceWith(seg(BY.map(b => b + 'ごと'), i => { by = i; run(); }, 1).el); $(el, '.g2').replaceWith(seg(AG.map(a => a[0]), i => { ag = i; run(); }).el); },
         desc:'1件ずつの記録（注文）を、<b>切り口（商品・地域・月）ごとにまとめて</b>、合計・平均・件数を出すのが集計です。グラフの多くは「集計した結果」を描いたもの。SQL なら <code>GROUP BY</code>、表計算ならピボットテーブル、JavaScript なら <code>reduce</code> で行います。',
         prompt:'注文データ（日付・商品・地域・金額）を、選んだ切り口（月・商品・地域）と集計方法（合計・平均・件数）で集計して棒グラフにする関数を TypeScript で書いて。同じ集計を Supabase の SQL で行う版も付けて。' },
@@ -128,8 +128,8 @@ TABS.push({ id:'data', label:'データの準備', icon:'🧹',
           $(el, '.sw').replaceWith(seg(V.map(v => v[0]), i => { lineChart($(el, '.pl'), { xs, series:[{ n:'注文数', c:SER[0], v:V[i][1], dash:i === 2 }], unit:'件', lblW:30 }); verdict($(el, '.res'), V[i][2], V[i][3]); }).el); },
         desc:'計測漏れ・停止などで<b>データが欠けている</b>とき、0で埋めると「本当に0だった」ように見えてしまいます。基本は<b>線を切って空白にする</b>。補う（前後から推測する）なら、点線や注記で推測だと分かるようにします。データベースでは NULL と 0 を区別して保存しましょう。',
         prompt:'日別の集計で、データがない日が0として表示されてしまいます。データがない日は null のままにして、グラフでは線を切って表示し、ツールチップに「データなし」と出るように直して（Recharts なら connectNulls={false}）。' },
-      { name:'平均と中央値', en:'Mean vs median', h:400, tags:['統計','体験'],
-        demo:'<div class="kt"><label class="kt-row" style="font-size:11.5px"><input type="checkbox" class="ad">年収5,000万円の社長を加える</label><div class="dv-surf dv-pad"><div class="dv-title">社員の年収（万円）</div><div class="dv-plot pl"></div></div><div class="kt-verdict res"></div></div>',
+      { name:'平均と中央値', en:'Mean vs median', h:350, tags:['統計','体験'],
+        demo:'<div class="kt"><label class="kt-row" style="font-size:13px"><input type="checkbox" class="ad">年収5,000万円の社長を加える</label><div class="dv-surf dv-pad"><div class="dv-title">社員の年収（万円）</div><div class="dv-plot pl"></div></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const base = [320, 350, 380, 400, 420, 450, 480, 520, 600];
           const run = () => { keep($(el, '.pl'), run); const v = $(el, '.ad').checked ? [...base, 5000] : base, mu = mean(v), md = quart(v).med, box = $(el, '.pl'), { W, H } = size(box), m = { l:14, r:14 }, mx = niceMax(Math.max(...v) * 1.05, 5), x = lin(0, mx, m.l, W - m.r), cy = H * .5;
             let g = ticks(0, mx, Math.max(2, Math.floor(W / 80))).map(t => `<line class="dv-grid" x1="${x(t)}" x2="${x(t)}" y1="${cy - 30}" y2="${cy + 30}"/><text class="dv-lbl" x="${x(t)}" y="${cy + 44}" text-anchor="middle">${nf(t)}</text>`).join('');
@@ -204,7 +204,7 @@ TABS.push({ id:'libs', label:'ライブラリとツール', icon:'📚',
   sections:[
     C('触って理解する', [
       { name:'同じグラフを各ライブラリで', en:'Same chart, six libraries', h:520, tags:['ライブラリ','比較'], wide:true,
-        demo:'<div class="kt"><span class="sw"></span><div class="dv-two" style="grid-template-columns:minmax(0, 3fr) minmax(0, 2fr)"><div class="kt-code cd" style="overflow:auto;white-space:pre;padding:8px 10px"></div><div class="dv-surf"><div class="dv-title">できあがり（イメージ）</div><div class="dv-plot pl"></div></div></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><span class="sw"></span><div class="dv-two w32"><div class="kt-code cd" style="overflow:auto;white-space:pre;padding:8px 10px"></div><div class="dv-surf"><div class="dv-title">できあがり（イメージ）</div><div class="dv-plot pl"></div></div></div><div class="kt-verdict res"></div></div>',
         init:(el) => { $(el, '.sw').replaceWith(seg(LIBCODE.map(l => l[0]), i => { $(el, '.cd').textContent = LIBCODE[i][1]; verdict($(el, '.res'), '', `<b>${LIBCODE[i][0]}</b>：${LIBCODE[i][2]}`); if (!$(el, '.pl svg')) lineChart($(el, '.pl'), { xs:['1月', '2月', '3月', '4月'], series:[{ n:'売上', c:SER[0], v:[120, 135, 150, 160] }] }); }).el); },
         desc:'同じ「4か月の売上の折れ線」を、代表的なライブラリで書いた例です。<b>設定を渡すだけ</b>（Chart.js・ECharts）、<b>Reactの部品</b>（Recharts）、<b>部品から組み立てる</b>（D3）、<b>JSONで宣言</b>（Vega-Lite）と書き方はさまざま。React のサイトなら Recharts、大量データなら ECharts、が迷ったときの目安です。',
         prompt:'Next.js（App Router）のダッシュボードにグラフを入れたい。Recharts と ECharts のどちらが合うか、データ量（最大5万点）・必要な操作（ズーム・ツールチップ）・SSR の扱いを踏まえて比較して、選んだ方で売上の折れ線グラフを実装して。' },
@@ -228,11 +228,11 @@ TABS.push({ id:'libs', label:'ライブラリとツール', icon:'📚',
         desc:'画面の幅は数百〜千数百ピクセルしかないので、何万点も描いても見た目は変わらず、重くなるだけです。点を減らす（<b>ダウンサンプリング</b>）と軽くなりますが、単純に間引くと大事な山や谷を見落とします。<b>LTTB</b> などの「形を残す」方法を使いましょう。ECharts には組み込まれています。',
         prompt:'1日分の秒単位のデータ（8万点）を折れ線グラフで表示するとブラウザが重いです。サーバー側で LTTB アルゴリズムを使って画面の幅に合わせた点数（約1000点）に間引いてから返すAPIにして、ズームしたら細かいデータを取り直すようにして。' },
       { name:'スマホでのグラフ', en:'Responsive charts', h:430, tags:['スマホ','体験'],
-        demo:'<div class="kt"><span class="sw"></span><div style="flex:1;display:grid;place-items:center;min-height:0"><div class="ph" style="width:min(230px, 100%);height:100%;border:6px solid var(--stage-ink);border-radius:22px;padding:8px 6px;display:flex;flex-direction:column;gap:4px;background:var(--dv-surf, var(--dv-surface))"><div class="dv-title" style="font-size:11px">月別の売上</div><div class="dv-plot pl"></div></div></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><span class="sw"></span><div style="flex:1;display:grid;place-items:center;min-height:0"><div class="ph" style="width:min(230px, 100%);height:100%;border:5px solid var(--stage-ink);border-radius:16px;padding:10px 6px;display:flex;flex-direction:column;gap:4px;background:var(--dv-surf, var(--dv-surface))"><div class="dv-title">月別の売上</div><div class="dv-plot pl"></div></div></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const v = [120, 135, 150, 160, 155, 170, 190, 210, 200, 215, 230, 260];
           $(el, '.sw').replaceWith(seg(['PCのまま縮小', 'スマホ向けに作り直し'], i => { const box = $(el, '.pl');
             if (!i){ const { W, H } = size(box), m = { l:34, b:30 }, bw = (W - m.l - 4) / 12, y = lin(0, 300, H - m.b, 6); let g = gridY(y, [0, 100, 200, 300], m.l, W - 2, nf); v.forEach((d, j) => { g += `<rect x="${m.l + j * bw + 1}" y="${y(d)}" width="${bw - 2}" height="${y(0) - y(d)}" style="fill:${SER[0]}"/><text x="${m.l + j * bw + bw / 2}" y="${H - m.b + 10}" transform="rotate(55 ${m.l + j * bw + bw / 2} ${H - m.b + 10})" style="font-size:7px">2025年${j + 1}月</text>`; }); draw(box, W, H, g); verdict($(el, '.res'), 'bad', '❌ 文字が小さく斜めで読めない、棒が細すぎて<b>指でタップできない</b>。'); }
-            else { barChart(box, { cats:MONTHS, series:[{ n:'売上', c:SER[0], v }], horiz:true, vlab:true, lw:30 }); verdict($(el, '.res'), 'ok', '✓ <b>横棒</b>にして縦にスクロール、ラベルは短く（「1月」）、値は棒の横に。<b>指で押せる大きさ</b>になります。'); } }).el); },
+            else { barChart(box, { cats:MONTHS, series:[{ n:'売上', c:SER[0], v }], horiz:true, vlab:true, lw:38 }); verdict($(el, '.res'), 'ok', '✓ <b>横棒</b>にして縦にスクロール、ラベルは短く（「1月」）、値は棒の横に。<b>指で押せる大きさ</b>になります。'); } }).el); },
         desc:'PC向けのグラフをそのまま縮めると、文字が読めず指でも押せません。スマホでは<b>横棒に変える・ラベルを短くする・表示する期間や系列を減らす・値は直接書く</b>などの作り直しが必要です。画面幅に応じて、グラフの種類や設定を切り替えましょう。',
         prompt:'このダッシュボードのグラフをスマホ対応にして。画面幅が600px未満のときは、縦棒を横棒に、凡例は下に、ラベルは短縮形に、表示期間は直近6か月に切り替えて。ツールチップはタップで表示されるように。' },
     ], null, true),
@@ -272,8 +272,8 @@ TABS.push({ id:'more', label:'地図と応用', icon:'🗾',
   intro:'地域の違いを見せる<b>地図</b>、内訳を面積で見せる<b>ツリーマップ</b>、毎日の記録の<b>カレンダー</b>、増減の理由を見せる<b>ウォーターフォール</b>、流れを見せる<b>サンキー</b>、順位の変化の<b>スロープ</b>。目的がはっきりしたときに効く、一歩進んだグラフです。',
   sections:[
     C('触って理解する', [
-      { name:'タイルグリッド地図', en:'Tile grid map of Japan', h:500, tags:['地図','体験'],
-        demo:'<div class="kt"><span class="sw"></span><div class="dv-surf dv-pad"><div class="dv-plot pl"></div></div><div class="kt-verdict res"></div></div>',
+      { name:'タイルグリッド地図', en:'Tile grid map of Japan', h:540, tags:['地図','体験'],
+        demo:'<div class="kt dv-map"><span class="sw"></span><div class="dv-surf dv-pad"><div class="dv-plot pl"></div></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const r = rng(5), STORES = PREF.map(p => Math.round(p[3] * (0.6 + r() * .9) / 10)), PER = PREF.map((p, i) => STORES[i] / p[3] * 10);
           const V = [['人口', { label:'人口', unit:'万人' }, '', '2020年国勢調査の人口（概数）。<b>大都市圏が濃く</b>なります。'], ['架空：店舗数', { vals:STORES, label:'店舗数（架空）', fmt:(v) => nf(v) + '店' }, 'warn', '店舗数をそのまま塗ると、<b>人口の地図とほぼ同じ</b>に。「人が多い所に店が多い」以上のことは分かりません。'], ['架空：人口10万人あたり', { vals:PER, label:'10万人あたりの店舗数（架空）', fmt:(v) => v.toFixed(1) + '店' }, 'ok', '✓ <b>人口で割る（正規化）</b>と、本当に店が「多い・少ない」地域が見えます。']];
           $(el, '.sw').replaceWith(seg(V.map(v => v[0]), i => { tileMap($(el, '.pl'), V[i][1]); verdict($(el, '.res'), V[i][2], V[i][3] + '<br>本物の形の地図だと面積の大きい北海道が目立つので、<b>全都道府県を同じ大きさのマス</b>にしています。'); }).el); },
@@ -281,13 +281,12 @@ TABS.push({ id:'more', label:'地図と応用', icon:'🗾',
         prompt:'都道府県別の会員数を、タイルグリッド地図（47個の同じ大きさのマス）で表示して。値は人口10万人あたりに直して、1色の濃淡5段階で塗り、マスにマウスを乗せると県名と実数・割合を表示して。' },
       { name:'ツリーマップ', en:'Treemap', h:440, tags:['内訳','体験'],
         demo:'<div class="kt"><div class="dv-surf dv-pad"><div class="lg"></div><div class="dv-plot pl"></div></div></div>',
-        init:(el) => { const G = ['マーケ', '開発', '運営'], col = (g) => SER[G.indexOf(g)], box = $(el, '.pl'), { W, H } = size(box), tot = BUDGET.reduce((a, b) => a + b[2], 0);
+        init:(el) => { const G = ['マーケ', '開発', '運営'], col = (g) => SER[G.indexOf(g)]; $(el, '.lg').innerHTML = leg(G.map(g => ({ n:g, c:col(g) }))); const box = $(el, '.pl'), { W, H } = size(box), tot = BUDGET.reduce((a, b) => a + b[2], 0);
           const rects = squarify([...BUDGET].sort((a, b) => b[2] - a[2]).map(([n, g, v]) => ({ n, g, v })), 0, 0, W, H);
-          draw(box, W, H, rects.map(r => `<rect x="${r.x + 1}" y="${r.y + 1}" width="${Math.max(0, r.w - 2)}" height="${Math.max(0, r.h - 2)}" rx="4" style="fill:${col(r.g)}" data-tip="${esc(`${sw(col(r.g))}${r.g} › <b>${r.n}</b><br>${nf(r.v)}万円（${nf(r.v / tot * 100, 1)}%）`)}"/>${r.w > 54 && r.h > 30 ? `<text x="${r.x + 7}" y="${r.y + 17}" style="fill:#fff;font-weight:800;font-size:11.5px" pointer-events="none">${r.n}</text><text x="${r.x + 7}" y="${r.y + 31}" style="fill:#fff;font-size:10.5px" pointer-events="none">${nf(r.v)}万円</text>` : ''}`).join(''));
-          $(el, '.lg').innerHTML = leg(G.map(g => ({ n:g, c:col(g) }))); },
+          draw(box, W, H, rects.map(r => `<rect x="${r.x + 1}" y="${r.y + 1}" width="${Math.max(0, r.w - 2)}" height="${Math.max(0, r.h - 2)}" rx="4" style="fill:${col(r.g)}" data-tip="${esc(`${sw(col(r.g))}${r.g} › <b>${r.n}</b><br>${nf(r.v)}万円（${nf(r.v / tot * 100, 1)}%）`)}"/>${r.w > tw(r.n) * 1.1 + 12 && r.h > 42 ? `<text x="${r.x + 8}" y="${r.y + 20}" style="fill:#000;font-weight:700;font-size:13px" pointer-events="none">${r.n}</text><text x="${r.x + 8}" y="${r.y + 37}" style="fill:#000" pointer-events="none">${nf(r.v)}万円</text>` : ''}`).join('')); },
         desc:'内訳を<b>面積</b>で表すグラフ。項目が多くても1つの四角に収まり、「何が大きな割合を占めているか」が一目で分かります。色でグループ（部門）を分けると、階層も表せます。細かい値の比較は苦手なので、ツールチップで数字を補います。',
         prompt:'予算の内訳（部門 › 項目 › 金額）をツリーマップで表示して。部門ごとに色を分け、四角の中に項目名と金額（小さすぎる四角は省略）、マウスを乗せると割合も表示。クリックするとその部門だけに拡大できるようにして。' },
-      { name:'カレンダーのヒートマップ', en:'Calendar heatmap', h:330, tags:['時系列','体験'],
+      { name:'カレンダーのヒートマップ', en:'Calendar heatmap', h:270, tags:['時系列','体験'], wide:true,
         demo:'<div class="kt"><div class="dv-surf dv-pad" style="justify-content:center"><div class="dv-title">1年間の学習記録（日ごとの分数）</div><div class="cal" style="position:relative;overflow-x:auto;padding-bottom:4px"></div><div class="dv-ramp rp"></div></div></div>',
         init:(el) => { const r = rng(13), cols = seq5(el), dark = isDark(el), start = new Date(2025, 0, 1), off = start.getDay(); let cells = '';
           for (let i = 0; i < off; i++) cells += '<i style="visibility:hidden"></i>';
@@ -299,11 +298,11 @@ TABS.push({ id:'more', label:'地図と応用', icon:'🗾',
         prompt:'習慣記録アプリに、GitHub の草のようなカレンダーのヒートマップを付けて。1年分を週ごとの列に並べ、記録の量で5段階の濃淡、記録がない日は薄い灰色、マスにマウスを乗せると日付と量を表示して。' },
       { name:'ウォーターフォール（増減の内訳）', en:'Waterfall chart', h:430, tags:['増減','体験'],
         demo:'<div class="kt"><div class="dv-surf dv-pad"><div class="dv-title">先月から今月へ、売上はなぜ変わった？（万円）</div><div class="dv-plot pl"></div></div></div>',
-        init:(el) => { const ST = [['先月', 1000, 't'], ['新規', 180], ['既存の増加', 90], ['解約', -120], ['値引き', -40], ['今月', null, 't']], box = $(el, '.pl'), { W, H } = size(box), m = { l:44, r:8, t:18, b:22 }, iw = W - m.l - m.r, ih = H - m.t - m.b, bw = iw / ST.length, y = lin(0, 1200, m.t + ih, m.t);
-          let acc = 0, g = gridY(y, ticks(0, 1200, 4), m.l, W - m.r, nf), prevTop = null;
+        init:(el) => { const ST = [['先月', 1000, 't'], ['新規', 180], ['既存の増加', 90], ['解約', -120], ['値引き', -40], ['今月', null, 't']], box = $(el, '.pl'), { W, H } = size(box), two = tw('既存の増加') > (W - 54) / ST.length, m = { l:46, r:8, t:18, b:two ? 38 : 22 }, iw = W - m.l - m.r, ih = H - m.t - m.b, bw = iw / ST.length, y = lin(0, 1400, m.t + ih, m.t);
+          let acc = 0, g = gridY(y, ticks(0, 1400, 4), m.l, W - m.r, nf), prevTop = null;
           ST.forEach(([n, v, t], i) => { const x = m.l + i * bw + bw * .18, w = bw * .64; let a, b, c, lab;
             if (t){ if (v != null) acc = v; a = 0; b = acc; c = 'var(--dv-ink2)'; lab = nf(acc); } else { a = acc; b = acc + v; acc = b; c = v >= 0 ? DIVB[3] : DIVR[2]; lab = (v > 0 ? '+' : '') + v; }
-            const top = Math.max(a, b), bot = Math.min(a, b); g += `<path d="${rbar(x, y(top), w, y(bot) - y(top), t ? 't' : v >= 0 ? 't' : 'b', 3)}" style="fill:${c}" data-tip="${esc(`<b>${n}</b>：${lab}万円`)}"/><text class="dv-dl" x="${x + w / 2}" y="${(t || v >= 0 ? y(top) - 5 : y(bot) + 13)}" text-anchor="middle">${lab}</text><text class="dv-lbl" x="${x + w / 2}" y="${H - 6}" text-anchor="middle">${n}</text>`;
+            const top = Math.max(a, b), bot = Math.min(a, b); g += `<path d="${rbar(x, y(top), w, y(bot) - y(top), t ? 't' : v >= 0 ? 't' : 'b', 3)}" style="fill:${c}" data-tip="${esc(`<b>${n}</b>：${lab}万円`)}"/><text class="dv-dl" x="${x + w / 2}" y="${(t || v >= 0 ? y(top) - 5 : y(bot) + 14)}" text-anchor="middle">${lab}</text><text class="dv-lbl" x="${x + w / 2}" y="${H - 6 - (two && i % 2 === 0 ? 15 : 0)}" text-anchor="middle">${n}</text>`;
             if (prevTop != null) g += `<line x1="${x - bw * .36}" x2="${x}" y1="${y(prevTop)}" y2="${y(prevTop)}" style="stroke:var(--dv-muted);stroke-dasharray:3 3"/>`; prevTop = acc; });
           draw(box, W, H, g + `<line class="dv-base" x1="${m.l}" x2="${W - m.r}" y1="${y(0)}" y2="${y(0)}"/>`); },
         desc:'「先月1,000万円 → 今月1,110万円」の<b>差がどこから生まれたか</b>を、増えた分（青）と減った分（赤）の積み重ねで見せるグラフ。最初と最後の合計の間に、増減の内訳が階段状に並びます。売上・利益・会員数の変化の説明に便利です。',
@@ -316,18 +315,18 @@ TABS.push({ id:'more', label:'地図と応用', icon:'🗾',
           const NC = (i) => i < 3 ? SER[i] : i === 6 ? SER[2] : 'var(--dv-gray)'; let g = '';
           L.forEach(([a, b, v]) => { const s = pos[a], t = pos[b], h = v * k, y0 = s.y + s.o, y1 = t.y + t.ii, x0 = s.x + nw, x1 = t.x, xm = (x0 + x1) / 2; s.o += h; t.ii += h; const src = a < 3 ? a : N[a][0] === '商品ページ' ? 3 : 4;
             g += `<path d="M${x0},${y0}C${xm},${y0} ${xm},${y1} ${x1},${y1}L${x1},${y1 + h}C${xm},${y1 + h} ${xm},${y0 + h} ${x0},${y0 + h}Z" style="fill:${a < 3 ? SER[a] : 'var(--dv-gray)'};opacity:.38" class="lk" data-tip="${esc(`${N[a][0]} → ${N[b][0]}：<b>${nf(v)}人</b>`)}"/>`; });
-          N.forEach((n, i) => { const p = pos[i]; g += `<rect x="${p.x}" y="${p.y}" width="${nw}" height="${Math.max(1, p.h)}" rx="3" style="fill:${NC(i)}" data-tip="${esc(`<b>${n[0]}</b>：${nf(val[i])}人`)}"/><text x="${n[1] === 0 ? p.x - 5 : p.x + nw + 5}" y="${p.y + p.h / 2 + 4}" text-anchor="${n[1] === 0 ? 'end' : 'start'}" style="fill:var(--dv-ink);font-weight:700;font-size:11px">${n[0]}</text>`; });
+          N.forEach((n, i) => { const p = pos[i]; g += `<rect x="${p.x}" y="${p.y}" width="${nw}" height="${Math.max(1, p.h)}" rx="2" style="fill:${NC(i)}" data-tip="${esc(`<b>${n[0]}</b>：${nf(val[i])}人`)}"/><text x="${n[1] === 0 ? p.x - 5 : p.x + nw + 5}" y="${p.y + p.h / 2 + 4}" text-anchor="${n[1] === 0 ? 'end' : 'start'}" style="fill:var(--dv-ink);font-weight:700">${n[0]}</text>`; });
           const svg = draw(box, W, H, g); svg.insertAdjacentHTML('afterbegin', '<style>.lk:hover{opacity:.75 !important}</style>'); },
         desc:'「どこから来て、どこへ流れたか」を、<b>帯の太さ＝人数</b>で表す図。流入元ごとに、商品ページに進んだ人・ブログを読んだ人・すぐ帰った人の流れが一目で分かります。お金の流れ・エネルギーの流れにも使われます。段が多すぎると読めなくなるので3段くらいまでに。',
         prompt:'アクセス解析のデータから「流入元 → 最初に見たページ → 購入/離脱」の流れをサンキー図で表示して。ECharts の sankey を使い、帯にマウスを乗せると人数と割合を表示し、流入元ごとに色を分けて。' },
       { name:'スロープグラフ（順位の変化）', en:'Slope chart', h:440, tags:['比較','体験'],
         demo:'<div class="kt"><div class="dv-surf dv-pad"><div class="dv-title">人気の機能ランキング　2024年 → 2025年（利用率%）</div><div class="dv-plot pl"></div></div></div>',
-        init:(el) => { const D = [['検索', 62, 58], ['お気に入り', 48, 55], ['通知', 45, 31], ['ダークモード', 22, 41], ['共有', 30, 34], ['レビュー', 26, 19]], box = $(el, '.pl'), { W, H } = size(box), m = { t:22, b:10 }, nar = W < 380, lw = Math.min(110, W * .3), x0 = nar ? 30 : lw, x1 = W - (nar ? Math.min(110, W * .45) : lw), y = lin(10, 65, H - m.b, m.t);
-          const place = (vals) => { const o = vals.map((v, i) => ({ i, y:y(v) })).sort((a, b) => a.y - b.y); for (let i = 1; i < o.length; i++) if (o[i].y - o[i - 1].y < 14) o[i].y = o[i - 1].y + 14; const r = []; o.forEach(z => r[z.i] = z.y); return r; };
+        init:(el) => { const D = [['検索', 62, 58], ['お気に入り', 48, 55], ['通知', 45, 31], ['ダークモード', 22, 41], ['共有', 30, 34], ['レビュー', 26, 19]], box = $(el, '.pl'), { W, H } = size(box), m = { t:22, b:10 }, nar = W < 380, lw = Math.min(120, W * .3), x0 = nar ? 30 : lw, x1 = W - (nar ? Math.min(110, W * .45) : lw), y = lin(10, 65, H - m.b, m.t);
+          const place = (vals) => { const o = vals.map((v, i) => ({ i, y:y(v) })).sort((a, b) => a.y - b.y); for (let i = 1; i < o.length; i++) if (o[i].y - o[i - 1].y < 16) o[i].y = o[i - 1].y + 16; const r = []; o.forEach(z => r[z.i] = z.y); return r; };
           const la = place(D.map(d => d[1])), lb = place(D.map(d => d[2]));
           let g = `<text class="dv-lbl" x="${x0}" y="12" text-anchor="middle">2024年</text><text class="dv-lbl" x="${x1}" y="12" text-anchor="middle">2025年</text><line class="dv-base" x1="${x0}" x2="${x0}" y1="${m.t - 4}" y2="${H - m.b}"/><line class="dv-base" x1="${x1}" x2="${x1}" y1="${m.t - 4}" y2="${H - m.b}"/>`;
           D.forEach(([n, a, b], i) => { const d = b - a, c = Math.abs(d) < 5 ? 'var(--dv-gray)' : d > 0 ? DIVB[3] : DIVR[2], tp = esc(`<b>${n}</b><br>${a}% → ${b}%（${d > 0 ? '+' : ''}${d}ポイント）`);
-            g += `<line x1="${x0}" y1="${y(a)}" x2="${x1}" y2="${y(b)}" style="stroke:${c};stroke-width:${Math.abs(d) < 5 ? 1.5 : 2.5}" data-tip="${tp}"/><circle cx="${x0}" cy="${y(a)}" r="4" class="mk" style="fill:${c}"/><circle cx="${x1}" cy="${y(b)}" r="4" class="mk" style="fill:${c}"/><text x="${x0 - 8}" y="${la[i] + 4}" text-anchor="end" style="font-size:11px">${nar ? '' : n + ' '}<tspan style="font-weight:700;fill:var(--dv-ink)">${a}</tspan></text><text x="${x1 + 8}" y="${lb[i] + 4}" style="font-size:11px"><tspan style="font-weight:700;fill:var(--dv-ink)">${b}</tspan> ${n}</text>`; });
+            g += `<line x1="${x0}" y1="${y(a)}" x2="${x1}" y2="${y(b)}" style="stroke:${c};stroke-width:${Math.abs(d) < 5 ? 1.5 : 2.5}" data-tip="${tp}"/><circle cx="${x0}" cy="${y(a)}" r="4" class="mk" style="fill:${c}"/><circle cx="${x1}" cy="${y(b)}" r="4" class="mk" style="fill:${c}"/><text x="${x0 - 8}" y="${la[i] + 4}" text-anchor="end">${nar ? '' : n + ' '}<tspan style="font-weight:700;fill:var(--dv-ink)">${a}</tspan></text><text x="${x1 + 8}" y="${lb[i] + 4}"><tspan style="font-weight:700;fill:var(--dv-ink)">${b}</tspan> ${n}</text>`; });
           draw(box, W, H, g); },
         desc:'2つの時点の値を左右に置いて線で結ぶグラフ。<b>線の傾き</b>で、増えた（青）・減った（赤）・ほぼ同じ（灰色）が一目で分かり、<b>順位の入れ替わり</b>も見えます。ビフォー・アフターや、前年との比較に便利です。',
         prompt:'アンケートの「よく使う機能」の結果を、昨年と今年のスロープグラフで比較して。5ポイント以上増えた線は青、減った線は赤、それ以外は灰色の細い線にして、左右に機能名と値を、重ならないように並べて。' },
