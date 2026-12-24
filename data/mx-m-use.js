@@ -6,108 +6,130 @@ const IT = {}, CK = '2026年12月25日';
 
 IT.hold = US.item({
   cls:'um-hold', name:'長押しで消すボタン', en:'Hold to delete', tags:['ボタン', '確認', '取り消し'],
-  desc:'請求書の下書きを消す場面です。<b>1.2秒押し続けると、赤い帯が右はしまで届いて消えます。</b>途中で離すと、帯はすぐ戻って何も起きません。「本当に消しますか？」の画面を1枚減らしながら、うっかり押した時は守れます。消した後も8秒は元に戻せます。',
+  desc:'請求書の下書きを消す場面です。<b>押し続けると、赤い二重線がその行を左から引いていき、1.2秒で右はしまで届くと消えます。</b>帳簿の訂正と同じ消し方なので、どの行が消えるのかが、押している間に見えます。途中で離すと線は戻り、何も起きません。消した行は8秒その場に残り、1件ずつ元に戻せます。',
   html:`
-    <h3 class="ttl">請求書の下書き</h3>
-    <ul class="list">
-      <li><div class="who"><b>小森製作所</b><span>12月分・4件</span></div><span class="yen">184,800円</span>
-        <button type="button" class="del" aria-label="小森製作所の下書きを、長押しで消す"><i></i><span class="t">長押しで消す</span></button></li>
-      <li><div class="who"><b>みなと図書館</b><span>什器の修理</span></div><span class="yen">52,300円</span>
-        <button type="button" class="del" aria-label="みなと図書館の下書きを、長押しで消す"><i></i><span class="t">長押しで消す</span></button></li>
-      <li><div class="who"><b>喫茶ひなた</b><span>看板の塗りかえ</span></div><span class="yen">96,000円</span>
-        <button type="button" class="del" aria-label="喫茶ひなたの下書きを、長押しで消す"><i></i><span class="t">長押しで消す</span></button></li>
-    </ul>
-    <p class="empty" hidden>下書きはありません。新しい請求書は「作成」から始められます。</p>
-    <label class="alt"><input type="checkbox"> 長押しをせず、1回押すだけで消す</label>
-    <div class="undo" role="status" hidden><span></span><button type="button">元に戻す</button></div>`,
+    <div class="box">
+      <div class="top"><h3>請求書の下書き</h3><p class="cnt"></p></div>
+      <div class="hd" aria-hidden="true"><span>宛先</span><span>内容</span><span>金額</span></div>
+      <ul class="list" data-keep="8"></ul>
+      <div class="empty" hidden><p>下書きはありません</p><button type="button" class="copy">先月の3件を写して始める</button></div>
+      <div class="total"><b>合計</b><span class="yen"></span></div>
+      <div class="end"><p class="say" role="status"></p><label class="alt"><input type="checkbox">長押しをせず、1回押すだけで消す</label></div>
+    </div>`,
   css:`
     .um-hold{
-      --danger:#b3261e;      /* 消す時の色 */
-      --ink:#20242b; --line:#dcdfe4; --focus:#1a5fb4;
-      --hold:1200ms;         /* 押し続ける長さ。0.8〜1.5秒の間で */
-      --back:220ms;          /* 離した時に戻る速さ */
-      padding:28px 28px 76px; color:var(--ink); background:#fff;
+      --cancel:#c4161c;    /* 二重線と、消すボタン */
+      --rule:#8fb6c7;      /* 帳簿の罫線 */
+      --ink:#16262e; --sub:#4a616c; --base:#d5e6ee; --focus:#0a5fd0;
+      --hold:1200ms;       /* 押し続ける長さ。0.8〜1.5秒の間で */
+      --back:220ms;        /* 離した時に、線が戻る長さ */
+      color:var(--ink); background:var(--base);
     }
-    .um-hold .ttl{ margin:0 0 10px; font-size:18px; line-height:1.4; }
-    .um-hold .list{ list-style:none; margin:0; padding:0; border-top:1px solid var(--line); }
-    .um-hold li{ display:grid; grid-template-columns:1fr auto 148px; align-items:center; gap:20px; padding:12px 0; border-bottom:1px solid var(--line); }
-    .um-hold .who b{ display:block; font-size:16px; line-height:1.5; }
-    .um-hold .who span{ font-size:14px; color:#5a616b; }
-    .um-hold .yen{ font-size:16px; font-variant-numeric:tabular-nums; }
-    .um-hold .del{ position:relative; min-height:44px; padding:0 14px; border:1px solid #c9a5a2; border-radius:6px; background:#fff; color:var(--danger); font-size:14px; font-weight:700; cursor:pointer; overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
-    .um-hold .del:hover{ border-color:var(--danger); }
-    .um-hold .del:focus-visible, .um-hold .undo button:focus-visible, .um-hold .alt input:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
-    /* 赤い帯。押している間は1.2秒で右へ、離すと0.22秒で戻る */
-    .um-hold .del i{ position:absolute; inset:0; background:var(--danger); transform:scaleX(0); transform-origin:left; transition:transform var(--back) cubic-bezier(.2, .7, .3, 1); }
-    .um-hold .del .t{ position:relative; display:inline-block; }
-    .um-hold .del.on i{ transform:scaleX(1); transition:transform var(--hold) linear; }
-    /* 帯の上の字は、帯が来た所から白にする（同じ字を重ねて切りぬく） */
-    .um-hold .del .t::after{ content:attr(data-t); position:absolute; inset:0; color:#fff; clip-path:inset(0 100% 0 0); transition:clip-path var(--back) cubic-bezier(.2, .7, .3, 1); }
-    .um-hold .del.on .t::after{ clip-path:inset(0 0 0 0); transition:clip-path calc(var(--hold) * .72) linear calc(var(--hold) * .14); }
-    .um-hold .empty{ margin:16px 0 0; font-size:15px; color:#5a616b; }
-    .um-hold .alt{ display:inline-flex; align-items:center; gap:8px; min-height:44px; margin-top:8px; font-size:14px; cursor:pointer; }
-    .um-hold .alt input{ width:20px; height:20px; margin:0; accent-color:var(--ink); }
-    .um-hold .undo{ position:absolute; left:28px; right:28px; bottom:16px; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:4px 6px 4px 18px; border-radius:6px; background:var(--ink); color:#fff; font-size:14px; }
-    .um-hold .undo button{ min-height:44px; padding:0 14px; border:0; background:none; color:#ffd9a0; font-weight:700; white-space:nowrap; cursor:pointer; }
-    .um-hold .undo{ --focus:#ffd9a0; }
-    .um-hold [hidden]{ display:none; }
-    @container (max-width:560px){
-      .um-hold .ttl{ margin-top:-8px; }
-      .um-hold li{ grid-template-columns:1fr auto; gap:4px 12px; }
-      .um-hold .del{ grid-column:1 / -1; }
-      .um-hold .undo{ left:12px; right:12px; bottom:14px; }
+    .um-hold button{ font:inherit; color:inherit; } .um-hold p{ margin:0; }
+    /* とじ穴のある、請求書の控え */
+    .um-hold .box{ max-width:920px; margin:0 auto; padding:20px 28px 12px 64px; background:radial-gradient(circle at 28px 34%, var(--base) 9px, transparent 10px), radial-gradient(circle at 28px 66%, var(--base) 9px, transparent 10px), #fff; }
+    .um-hold .top{ display:flex; align-items:baseline; justify-content:space-between; gap:16px; padding-bottom:10px; } .um-hold h3{ margin:0; font-size:22px; font-weight:700; line-height:1.5; }
+    .um-hold .list{ list-style:none; margin:0; padding:0; }
+    .um-hold :is(.hd, .total, li){ display:grid; grid-template-columns:minmax(0, 1.1fr) minmax(0, 1fr) 155px 148px; gap:0 20px; align-items:center; border-bottom:1px solid var(--rule); }
+    .um-hold .hd{ border-top:2px solid var(--ink); font-size:14px; line-height:32px; color:var(--sub); } .um-hold li{ min-height:60px; }
+    .um-hold li > *{ grid-row:1; } .um-hold li b{ grid-column:1; } .um-hold .what{ grid-column:2; font-size:15px; } .um-hold li .yen{ grid-column:3; } .um-hold li button{ grid-column:4; }
+    /* 金額は、1けたずつの枠に入れる。3けたごとの線だけ太い */
+    .um-hold .yen{ align-self:stretch; display:grid; grid-template-columns:repeat(7, 1fr); border-left:2px solid var(--rule); font-size:19px; font-variant-numeric:tabular-nums; }
+    .um-hold .yen i{ display:grid; place-items:center; border-right:1px solid var(--rule); font-style:normal; } .um-hold .yen i:nth-child(3n + 2){ border-right-width:2px; }
+    .um-hold .total{ min-height:52px; border-bottom:2px solid var(--ink); } .um-hold .total .yen{ grid-column:3; font-weight:700; }
+    /* 二重線。押している間は1.2秒で右へ、離すと0.22秒で戻る */
+    .um-hold .line{ z-index:1; grid-column:1 / 4; height:8px; margin:0 -8px; border:solid var(--cancel); border-width:2px 0; transform:scaleX(0); transform-origin:left; transition:transform var(--back) cubic-bezier(.2, .7, .3, 1); pointer-events:none; }
+    .um-hold .on .line{ transform:none; transition:transform var(--hold) linear; }
+    .um-hold .gone .line{ transform:none; } .um-hold .gone{ background:#eef4f7; color:var(--sub); } .um-hold .shut{ min-height:0; overflow:hidden; }
+    .um-hold li button, .um-hold .copy{ min-height:44px; padding:0 8px; border:2px solid var(--cancel); border-radius:4px; background:#fff; color:var(--cancel); font-size:15px; font-weight:700; cursor:pointer; }
+    .um-hold .del{ touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; } .um-hold .del:hover{ background:#fdeeee; }
+    .um-hold .on .del{ background:var(--cancel); color:#fff; }
+    .um-hold li .back, .um-hold .copy{ border-color:var(--ink); color:var(--ink); } .um-hold :is(.back, .copy):hover{ background:var(--base); }
+    .um-hold .empty{ display:grid; justify-items:center; align-content:center; gap:12px; min-height:180px; border-bottom:1px solid var(--rule); } .um-hold .copy{ padding:0 20px; }
+    .um-hold .end{ display:flex; align-items:center; justify-content:space-between; gap:4px 24px; min-height:64px; font-size:15px; } .um-hold .say{ flex:1; line-height:1.6; word-break:auto-phrase; }
+    .um-hold .alt{ display:flex; align-items:center; gap:8px; min-height:44px; font-size:14px; cursor:pointer; } .um-hold .alt input{ flex:none; width:20px; height:20px; margin:0; accent-color:var(--ink); }
+    .um-hold :is(button, input):focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+    .um-hold .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } .um-hold [hidden]{ display:none; }
+    @container (max-width:760px){ .um-hold .box{ padding-left:28px; background:#fff; } .um-hold .end{ flex-direction:column; align-items:stretch; } .um-hold .say{ min-height:56px; padding-top:8px; } }
+    @container (max-width:640px){
+      .um-hold .box{ padding:14px 16px 8px; } .um-hold :is(.hd, .total, li){ grid-template-columns:minmax(0, 1fr) 128px; gap:0 8px; } .um-hold .hd :nth-child(2){ display:none; }
+      .um-hold li{ grid-template-rows:40px 52px; } .um-hold .yen{ font-size:16px; } .um-hold li .yen, .um-hold .total .yen{ grid-column:2; } .um-hold .line{ grid-column:1 / 3; }
+      .um-hold .what{ grid-area:2 / 1; font-size:14px; line-height:1.4; } .um-hold li button{ grid-area:2 / 2; }
     }
-    @media (prefers-reduced-motion:reduce){
-      .um-hold .del i, .um-hold .del .t::after{ transition-timing-function:steps(4, end); }  /* なめらかに伸ばさず、4段で進みだけ伝える */
-    }`,
+    @media (prefers-reduced-motion:reduce){ .um-hold .line, .um-hold .on .line{ transition-timing-function:steps(4, end); } }      /* なめらかに引かず、4段で進みだけ伝える */`,
   js:(root) => {
-    const list = root.querySelector('.list'), undo = root.querySelector('.undo'), empty = root.querySelector('.empty'), once = root.querySelector('.alt input');
-    let last = null, timer = 0;
-    root.querySelectorAll('.del').forEach((b) => {
-      const t = b.querySelector('.t'); t.dataset.t = t.textContent;
-      const start = () => { if (!once.checked) b.classList.add('on'); };
-      const stop = () => b.classList.remove('on');
-      b.addEventListener('pointerdown', (e) => { if (e.button === 0) start(); });
-      ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach((n) => b.addEventListener(n, stop));
-      b.addEventListener('keydown', (e) => { if (e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); if (once.checked) remove(b); else if (!e.repeat) start(); });
-      b.addEventListener('keyup', stop);
-      b.addEventListener('click', () => { if (once.checked) remove(b); });
-      b.addEventListener('contextmenu', (e) => e.preventDefault());                       // スマホの長押しメニューを出さない
-      b.querySelector('i').addEventListener('transitionend', () => { if (b.classList.contains('on')) remove(b); });   // 右はしまで届いた時だけ消す
-    });
-    once.addEventListener('change', () => root.querySelectorAll('.t').forEach((t) => { t.textContent = t.dataset.t = once.checked ? '消す' : '長押しで消す'; }));
-    function remove(b){
-      const li = b.closest('li'), next = li.nextElementSibling || li.previousElementSibling;
-      b.classList.remove('on'); last = { li, after:li.previousElementSibling }; li.remove(); empty.hidden = !!list.children.length;
-      undo.querySelector('span').textContent = li.querySelector('b').textContent + 'の下書きを消しました'; undo.hidden = false;
-      (next ? next.querySelector('.del') : undo.querySelector('button')).focus({ preventScroll:true });
-      clearTimeout(timer); timer = setTimeout(() => { undo.hidden = true; last = null; }, 8000);
+    const $ = (q) => root.querySelector(q), list = $('.list'), once = $('.alt input'), say = $('.say'), calm = matchMedia('(prefers-reduced-motion:reduce)'), timers = new Set();
+    // 宛先・内容・金額。本番では、サーバーから受け取る
+    const DRAFTS = [['小森製作所', '部品の加工 4件', 184800], ['みなと図書館', '什器の修理', 52300], ['喫茶ひなた', '看板の塗りかえ', 96000]];
+    // 金額を1けたずつ枠に入れる。読み上げには、ふつうの書き方で渡す
+    const cells = (n) => '<span class="sr">' + n.toLocaleString('ja-JP') + '円</span>' + ('¥' + n).padStart(7).split('').map((c) => '<i aria-hidden="true">' + c + '</i>').join('');
+    const label = (b) => { b.textContent = once.checked ? '消す' : '長押しで消す'; b.setAttribute('aria-label', b.dataset.name + 'の下書きを' + b.textContent); };
+
+    function add([name, what, price]){
+      const li = document.createElement('li'); let timer = 0;
+      li.innerHTML = '<b></b><span class="what"></span><span class="yen">' + cells(price) + '</span><i class="line"></i><button type="button" class="del"></button><button type="button" class="back">元に戻す</button>';
+      const [del, back] = li.querySelectorAll('button'), line = li.querySelector('.line');
+      li.dataset.yen = price; li.children[0].textContent = name; li.children[1].textContent = what; back.remove(); back.setAttribute('aria-label', name + 'の下書きを元に戻す'); del.dataset.name = name; label(del); list.append(li);
+
+      const start = () => { if (once.checked) return; li.classList.add('on'); del.textContent = '離すとやめる'; };
+      const stop = () => { if (!li.classList.contains('on')) return; li.classList.remove('on'); label(del); say.textContent = name + 'は消していません。消す時は、線が右はしに届くまで押し続けてください'; };
+      line.addEventListener('transitionend', () => { if (li.classList.contains('on')) cancel(); });          // 右はしまで届いた時だけ消す
+      del.addEventListener('pointerdown', (e) => { if (e.button === 0) start(); });
+      ['pointerup', 'pointerleave', 'pointercancel', 'blur', 'keyup'].forEach((n) => del.addEventListener(n, stop));
+      del.addEventListener('keydown', (e) => { if (e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); if (!e.repeat) once.checked ? cancel() : start(); });
+      del.addEventListener('click', () => { if (once.checked) cancel(); });
+      del.addEventListener('contextmenu', (e) => e.preventDefault());                                       // スマホの長押しメニューを出さない
+
+      // 線を引いた行は、8秒だけその場に残す
+      function cancel(){
+        li.classList.remove('on'); li.classList.add('gone'); del.replaceWith(back); back.focus({ preventScroll:true }); total();
+        const n = list.querySelectorAll('.gone').length; say.textContent = (n > 1 ? n + '件を消しました。1件ずつ、' : name + 'の下書きを消しました。') + list.dataset.keep + '秒のあいだは元に戻せます';
+        if (!calm.matches) li.animate({ transform:['none', 'translateY(4px)', 'none'] }, { duration:180, easing:'ease-out' });      // 届いた手ごたえ
+        timer = setTimeout(shut, list.dataset.keep * 1000); timers.add(timer);
+      }
+      back.addEventListener('keydown', (e) => { if (e.repeat) e.preventDefault(); });                       // 長押しのキーが、そのまま「元に戻す」を押さないように
+      back.addEventListener('click', () => {
+        clearTimeout(timer); li.classList.remove('gone'); back.replaceWith(del); label(del); total(); say.textContent = name + 'の下書きを元に戻しました'; del.focus({ preventScroll:true });
+      });
+      function shut(){
+        const end = () => {
+          const had = li.contains(document.activeElement), next = li.nextElementSibling || li.previousElementSibling; li.remove(); total();
+          if (!list.querySelector('.gone')) say.textContent = '元に戻せる時間が過ぎたので、消した行を片づけました';
+          if (had) (next ? next.querySelector('button') : $('.copy')).focus({ preventScroll:true });
+        };
+        const h = li.offsetHeight; li.classList.add('shut'); if (calm.matches) return end();
+        li.animate({ height:[h + 'px', '0px'] }, { duration:200, easing:'cubic-bezier(.4, 0, .2, 1)', fill:'forwards' }).onfinish = end;
+      }
     }
-    undo.querySelector('button').addEventListener('click', () => {
-      if (!last) return; last.after ? last.after.after(last.li) : list.prepend(last.li);
-      empty.hidden = true; undo.hidden = true; clearTimeout(timer); last.li.querySelector('.del').focus({ preventScroll:true }); last = null;
-    });
-    return () => clearTimeout(timer);
+    function total(){
+      const live = [...list.querySelectorAll('li:not(.gone)')]; $('.cnt').textContent = live.length + '件'; $('.empty').hidden = !!list.children.length;
+      $('.total .yen').innerHTML = cells(live.reduce((s, li) => s + +li.dataset.yen, 0));
+    }
+    once.addEventListener('change', () => list.querySelectorAll('.del').forEach(label));
+    $('.copy').addEventListener('click', () => { DRAFTS.forEach(add); total(); say.textContent = '先月の3件を写しました'; $('.del').focus({ preventScroll:true }); });
+    DRAFTS.forEach(add); total(); return () => timers.forEach(clearTimeout);
   },
   states:[
     { t:'ふつう', note:'ボタンを押し続けてください。Enter キーかスペースキーの長押しでも動きます。' },
-    { t:'押している途中', note:'0.7秒たった所。ここで離せば、何も消えません。', do:async (u) => { u.down('.del'); await u.wait(700); u.$('.del i').getAnimations().forEach((a) => a.pause()); u.$('.del .t').getAnimations({ subtree:true }).forEach((a) => a.pause()); } },
-    { t:'消した後', note:'8秒のあいだは「元に戻す」で、同じ場所に戻ります。', do:async (u) => { u.down('.del'); await u.wait(1350); } },
-    { t:'全部消した', note:'空になった時は、次にすることを書きます。', do:async (u) => { u.check('.alt input'); for (let i = 0; i < 3; i++) u.click('.del'); u.check('.alt input', false); } },
+    { t:'押している途中', note:'0.7秒たった所。線の先は、内容の所まで来ています。ここで離せば、何も消えません。', do:async (u) => { u.down('.del'); await u.wait(700); u.$('.line').getAnimations().forEach((a) => a.pause()); } },
+    { t:'途中で離した', note:'線は左へ戻り、消えていない事と、消し方が下に出ます。', do:async (u) => { u.down('.del'); await u.wait(500); u.up('.del'); await u.wait(300); } },
+    { t:'2件を消した', note:'消した行は8秒その場に残り、1件ずつ元に戻せます。合計は、消えた時点で変わります。', do:async (u) => { u.down('.del'); await u.wait(1350); u.down('.del'); await u.wait(1450); } },
+    { t:'全部消した', note:'3件とも、元に戻せる時間が過ぎた後です（見本では、8秒を0.3秒に縮めています）。', do:async (u) => { u.$('.list').dataset.keep = '.3'; u.check('.alt input'); for (let i = 0; i < 3; i++) u.click('.del'); u.check('.alt input', false); await u.wait(800); u.$('.list').dataset.keep = '8'; } },
   ],
   from:[['motion-machines/gear', '水車の時計：満ちて、外れて、1つ進む', '満ちるまでは何も起きず、満ちた時に1つだけ進む']],
-  recipe:[['押し続ける長さ', '1,200ミリ秒（同じ速さで進む）'], ['離して戻る', '220ミリ秒、cubic-bezier(.2, .7, .3, 1)'], ['元に戻せる時間', '8秒'], ['ボタンの大きさ', '148×44px（スマホは横いっぱい）'], ['色', '消す #b3261e／文字 #20242b／線 #dcdfe4']],
-  reduce:'帯をなめらかに伸ばさず、4段に分けて進みだけを伝えます。押し続ける長さは同じです。',
-  prompt:`一覧の行を消すボタンを、確認の画面を出さずに「長押しで消す」形にしてください。HTML・CSS・JavaScriptだけで作ります。
-【動き】押している間だけ、ボタンの中を赤い帯（#b3261e）が左から右へ同じ速さで1.2秒かけて伸びる。右はしまで届いたら消す。途中で離したら、0.22秒で左へ戻り、何も起きない。帯が通った所の文字だけ白くする。
-【消した後】行を消し、画面の下に「○○の下書きを消しました　元に戻す」を8秒出す。元に戻すと、同じ場所に戻す。全部消えたら、次にすることを1文で出す。
-【使いやすさ】Enterキーとスペースキーの長押しでも同じに動かす。長押しができない人のために「1回押すだけで消す」に切りかえるチェックを付ける。スマホで長押しメニューが出ないようにする。ボタンの高さは44px以上。読み上げ用の名前に、消す相手の名前を入れる。
-【動きを減らす設定】帯はなめらかに伸ばさず、4段で進める。`,
+  recipe:[['押し続ける長さ', '1,200ミリ秒（同じ速さで進む）'], ['離して戻る', '220ミリ秒、cubic-bezier(.2, .7, .3, 1)'], ['二重線', '太さ2pxの線を2本、間は4px。行の文字と金額の上に引く'], ['届いた時', '行が4px下がって、180ミリ秒で戻る'], ['元に戻せる時間', '8秒（行ごとに数える）'], ['ボタンの大きさ', '148×44px'], ['色', '二重線 #c4161c／罫線 #8fb6c7／文字 #16262e']],
+  reduce:'二重線をなめらかに引かず、4段に分けて進みだけを伝えます。押し続ける長さは同じです。',
+  prompt:`請求書の下書きの一覧で、行を消すボタンを、確認の画面を出さない「長押しで消す」形にしてください。HTML・CSS・JavaScriptだけで作ります。
+【組み方】帳簿のように、1行に宛先・内容・金額・ボタンを置く。金額は1けたずつ枠に入れ、いちばん下に合計を出す。
+【動き】押している間だけ、赤い二重線（#c4161c）がその行の文字の上を、左から右へ同じ速さで1.2秒かけて伸びる。右はしに届いたら消す。途中で離したら0.22秒で左へ戻り、「小森製作所は消していません」と書く。押している間、ボタンの字は「離すとやめる」にする。
+【消した後】行は線を引いたまま8秒残し、ボタンを「元に戻す」に替える。8秒は行ごとに数え、続けて何件消しても1件ずつ戻せるようにする。合計はすぐ直す。全部消えたら「先月の3件を写して始める」ボタンを出す。
+【使いやすさ】Enterキーとスペースキーの長押しでも同じに動かす。「1回押すだけで消す」に切りかえるチェックを付ける。スマホで長押しメニューが出ないようにする。読み上げ用のボタンの名前に、宛先を入れる。
+【動きを減らす設定】線はなめらかに伸ばさず、4段で進める。`,
 });
 
 IT.steps = US.item({
-  cls:'um-steps', name:'段階に分けた申し込みフォーム', en:'Multi-step form', tags:['フォーム', '段階', '途中保存'],
-  desc:'町の水道を使い始める申し込みです。<b>「次へ」を1回押すと、必ず1段だけ進み、着いた所でぴたりと止まります。</b>足りない欄がある時は、目印が少し動いて元へ戻り、どこを直すかが出ます。通った段へは、いつでも戻れます。',
+  cls:'um-steps', name:'段階に分けた申し込みフォーム', en:'Multi-step form', tags:['フォーム', '段階', '確かめ直し'],
+  desc:'町の水道を使い始める申し込みです。<b>「次へ」を1回押すと、必ず1段だけ進み、着いた所でぴたりと止まります。</b>足りない欄がある時は、目印が少し動いて元へ戻り、どこを直すかが出ます。申し込む時は全部の段を調べ直すので、戻って消してしまった欄も見のがしません。',
   html:`
     <div class="box">
       <p class="org">みなも町 水道課</p>
@@ -155,7 +177,7 @@ IT.steps = US.item({
               </dl>
             </fieldset>
           </div>
-          <div class="nav"><button type="submit" class="next">次へ</button><button type="button" class="back">戻る</button><button type="button" class="keep">保存して閉じる</button></div>
+          <div class="nav"><button type="submit" class="next">次へ</button><button type="button" class="back">戻る</button><button type="button" class="keep">いったん閉じる</button></div>
         </form>
         <div class="end" hidden><h3 tabindex="-1"></h3><p></p><div class="nav"><button type="button" class="next go"></button><button type="button" class="keep re" hidden>消して、はじめから書く</button></div></div>
       </div>
@@ -184,10 +206,10 @@ IT.steps = US.item({
     .um-steps .rail .ok b{ position:relative; visibility:hidden; }                     /* すんだ段は、番号を印に替える */
     .um-steps .rail .ok b::before{ content:""; visibility:visible; position:absolute; left:3px; top:50%; width:7px; height:13px; margin-top:-9px; border:solid var(--main); border-width:0 3px 3px 0; transform:rotate(42deg); }
     .um-steps .mark{ position:absolute; left:0; top:0; width:8px; height:56px; background:var(--main); transform:translateY(calc(var(--i, 0) * 100%)); transition:transform var(--step) var(--geneva); }
-    /* 4段を同じ場所に重ね、番号の差の分だけずらす。高さは、いちばん高い段にそろう */
+    /* 4段を同じ場所に重ね、目印と同じ向きの境目で、前の段から次の段へ入れかえる。紙ごと送らないので、途中で白く抜けない */
     .um-steps .film{ display:grid; margin:0 -8px; padding:0 8px; overflow:clip; }
-    .um-steps .p{ grid-area:1 / 1; min-width:0; margin:0; padding:0; border:0; transform:translateY(calc((var(--n) - var(--i, 0)) * 100%)); transition:transform var(--step) var(--geneva), visibility 0s; }
-    .um-steps .p[inert]{ visibility:hidden; transition:transform var(--step) var(--geneva), visibility 0s var(--step); }
+    .um-steps .p{ grid-area:1 / 1; min-width:0; margin:0; padding:0; border:0; --in:calc(clamp(0, var(--n) - var(--i, 0), 1) * (100% + 16px) - 8px); --out:calc(clamp(0, var(--i, 0) - var(--n), 1) * (100% + 16px) - 8px); clip-path:inset(var(--out) -8px var(--in)); transition:clip-path var(--step) var(--geneva), visibility 0s; }
+    .um-steps .p[inert]{ visibility:hidden; transition:clip-path var(--step) var(--geneva), visibility 0s var(--step); }
     .um-steps legend{ --focus:transparent; padding:0; margin-bottom:8px; font-size:22px; font-weight:700; line-height:1.4; outline:0; }
     .um-steps .f{ margin-bottom:12px; }
     .um-steps .f label, .um-steps .lb{ display:block; font-size:17px; font-weight:700; }
@@ -225,7 +247,7 @@ IT.steps = US.item({
       .um-steps ol{ display:grid; grid-template-columns:repeat(4, 1fr); }
       .um-steps .rail button{ flex-direction:column; align-items:flex-start; justify-content:center; gap:0; height:64px; padding:8px 0 0; font-size:14px; line-height:1.5; }
       .um-steps .mark{ width:25%; height:8px; transform:translateX(calc(var(--i, 0) * 100%)); }
-      .um-steps .p{ transform:translateX(calc((var(--n) - var(--i, 0)) * 100%)); }
+      .um-steps .p{ clip-path:inset(-8px var(--in) -8px var(--out)); }
       .um-steps .sum > div{ grid-template-columns:minmax(0, 1fr) auto; } .um-steps dd{ grid-row:2; } .um-steps .sum button{ grid-row:1 / 3; grid-column:2; margin:0; }
     }
     @container (max-width:480px){ .um-steps .next{ flex:1 0 100%; padding:0 12px; } }
@@ -234,6 +256,7 @@ IT.steps = US.item({
     const $ = (q) => root.querySelector(q), $$ = (q) => [...root.querySelectorAll(q)];
     const box = $('.box'), form = $('.form'), end = $('.end'), panels = $$('.p'), tabs = $$('.rail button'), next = $('.form .next'), back = $('.back'), say = $('.say'), el = form.elements;
     const calm = matchMedia('(prefers-reduced-motion:reduce)'), hint = new Map($$('.h').map((h) => [h, h.textContent]));
+    const STEP = tabs.map((t) => t.querySelector('span').textContent);
     let now = 0, far = 0, fix = false, timer = 0;       // 今の段・いちばん先まで進んだ段・確かめる画面から直しに来たか
 
     // 足りない時に出す文。何を書けばよいかまで言う
@@ -246,10 +269,13 @@ IT.steps = US.item({
       const f = input.closest('.f'), h = f.querySelector('.h');
       f.classList.toggle('ng', !!text); input.setAttribute('aria-invalid', String(!!text)); h.textContent = text || hint.get(h);
     }
-    function check(){
-      const bad = Object.entries(CHECK[now]).filter(([k, f]) => { const t = f(el[k].value.trim()); mark(el[k], t); return t; }).map(([k]) => el[k]);
-      if (!bad.length) return true;
-      bad[0].focus(); say.textContent = '足りない所が' + bad.length + 'つあります';
+    const lack = (n) => Object.entries(CHECK[n]).filter(([k, f]) => f(el[k].value.trim())).map(([k]) => k);      // その段の、足りない欄の名前
+    // n 段目へ進む前に、手前の段を全部調べ直す。足りない段があれば、そこへ連れて行く
+    function ready(n){
+      const k = [0, 1, 2].find((x) => x < n && lack(x).length); if (k === undefined) return true;
+      if (k !== now){ fix = far > 2; go(k, false); }
+      const bad = lack(k); Object.entries(CHECK[k]).forEach(([x, f]) => mark(el[x], f(el[x].value.trim())));
+      el[bad[0]].focus({ preventScroll:true }); say.textContent = '「' + STEP[k] + '」に、足りない所が' + bad.length + 'つあります';
       // かみ合わず、少しだけ動いて戻る
       if (!calm.matches){ const m = $('.mark'), wide = m.offsetHeight > m.offsetWidth, d = wide ? '0 7px' : '9px 0'; m.animate({ translate:['0 0', d, '0 0'] }, { duration:280, easing:'cubic-bezier(.3, .7, .4, 1)' }); }
       return false;
@@ -257,7 +283,7 @@ IT.steps = US.item({
     function go(n, focus = true){
       now = n; far = Math.max(far, n); box.style.setProperty('--i', n);
       panels.forEach((p, k) => { p.inert = k !== n; });
-      tabs.forEach((t, k) => { t.disabled = k > far || n > 3; t.classList.toggle('ok', k < far); k === n ? t.setAttribute('aria-current', 'step') : t.removeAttribute('aria-current'); });
+      tabs.forEach((t, k) => { t.disabled = k > far || n > 3; t.classList.toggle('ok', k < far && !lack(k).length); k === n ? t.setAttribute('aria-current', 'step') : t.removeAttribute('aria-current'); });
       back.disabled = n === 0; next.textContent = n === 3 ? 'この内容で申し込む' : fix ? '確かめるへ' : '次へ';
       if (n === 3) [[el.machi.value + ' ' + el.banchi.value, el.heya.value], [el.namae.value, el.mail.value], [el.hi.value, el.tachi.value]].forEach((a, k) => { $('dd[data-k="' + k + '"]').textContent = a.filter(Boolean).join('\n'); });
       if (n < 4){ say.textContent = '4つのうち ' + (n + 1) + 'つ目'; if (focus) panels[n].querySelector('legend').focus({ preventScroll:true }); }
@@ -270,16 +296,16 @@ IT.steps = US.item({
     function open(n){ form.hidden = false; end.hidden = true; go(n); }
 
     form.addEventListener('submit', (e) => {
-      e.preventDefault(); if (next.disabled || !check()) return;
-      if (now < 3){ const to = fix ? 3 : now + 1; fix = false; return go(to); }
+      e.preventDefault(); if (next.disabled) return; const to = fix ? 3 : now + 1; if (!ready(to)) return;
+      if (now < 3){ fix = false; return go(to); }
       next.disabled = true; next.textContent = '送っています';                  // 本番では、ここでサーバーへ送る
       timer = setTimeout(() => { far = 4; go(4); finish('申し込みを受けつけました', '受付番号　M-0401-183\n' + el.hi.value + '、' + el.tachi.value + '形でうかがいます。控えを ' + el.mail.value + ' に送りました。', '別の家の申し込みを書く', false); }, 1000);
     });
     form.addEventListener('input', (e) => { if (e.target.closest('.ng') && !CHECK[now][e.target.name]?.(e.target.value.trim())) mark(e.target, ''); });   // 直ったら、すぐ消す
     back.addEventListener('click', () => { if (!next.disabled) go(now - 1); });
-    tabs.forEach((t, k) => t.addEventListener('click', () => { if (form.hidden || next.disabled) return; if (k <= now || check()) go(k); }));
+    tabs.forEach((t, k) => t.addEventListener('click', () => { if (form.hidden || next.disabled) return; if (k <= now || ready(k)) go(k); }));
     $$('.sum button').forEach((b, k) => b.addEventListener('click', () => { if (next.disabled) return; fix = true; go(k); }));
-    $('.form .keep').addEventListener('click', () => { if (next.disabled) return; finish('途中まで保存しました', '「' + tabs[now].querySelector('span').textContent + '」まで書いた分を、4月30日（金）まで残します。', '続きから書く', true); });   // 本番では localStorage かサーバーに残す
+    $('.form .keep').addEventListener('click', () => { if (next.disabled) return; finish('いったん閉じました', '「' + STEP[now] + '」まで書いた分は、この画面を開いている間だけ残ります。\n画面を閉じるか、読みこみ直すと消えます。', '続きから書く', true); });   // 日をまたいで残すなら、ここでサーバーへ送る
     $('.end .go').addEventListener('click', () => { now > 3 ? reset() : open(now); });
     $('.re').addEventListener('click', reset);
     go(0, false);
@@ -289,19 +315,21 @@ IT.steps = US.item({
     { t:'1段目', note:'「次へ」を押すと、足りない欄を調べてから1段だけ進みます。' },
     { t:'足りない欄', note:'目印が少し動いて戻り、足りない欄へ移ります。説明の文が、直し方に替わります。', do:async (u) => { u.set('[name=machi]', '汐見'); await u.wait(300); u.click('.form .next'); } },
     { t:'3段目', note:'通った段には印が付き、押すと戻れます。書いた物は残っています。', do:async (u) => { u.set('[name=machi]', '汐見'); u.set('[name=banchi]', '3-4-12'); u.click('.form .next'); await u.wait(150); u.set('[name=namae]', '早瀬 みのり'); u.set('[name=mail]', 'hayase@example.com'); u.click('.form .next'); await u.wait(450); } },
-    { t:'保存して閉じた', note:'「続きから書く」で、同じ段に戻ります。', do:async (u) => { u.set('[name=machi]', '汐見'); u.set('[name=banchi]', '3-4-12'); u.click('.form .next'); await u.wait(450); u.set('[name=namae]', '早瀬 みのり'); u.click('.form .keep'); } },
+    { t:'いったん閉じた', note:'いつまで残るかを書きます。「続きから書く」で、同じ段に戻ります。', do:async (u) => { u.set('[name=machi]', '汐見'); u.set('[name=banchi]', '3-4-12'); u.click('.form .next'); await u.wait(450); u.set('[name=namae]', '早瀬 みのり'); u.click('.form .keep'); } },
     { t:'確かめる', note:'「直す」で戻った後は、間の段を通らずにここへ帰ります。', do:async (u) => { u.set('[name=machi]', '汐見'); u.set('[name=banchi]', '3-4-12'); u.set('[name=heya]', 'みどり荘 201'); u.click('.form .next'); u.set('[name=namae]', '早瀬 みのり'); u.set('[name=mail]', 'hayase@example.com'); u.click('.form .next'); u.set('[name=hi]', '4月1日（木）'); u.click('.form .next'); await u.wait(450); } },
+    { t:'消した欄が見つかった', note:'2段目の名前を消したまま、「確かめる」へ行こうとした所。その段へ連れて行きます。', do:async (u) => { u.set('[name=machi]', '汐見'); u.set('[name=banchi]', '3-4-12'); u.click('.form .next'); u.set('[name=namae]', '早瀬 みのり'); u.set('[name=mail]', 'hayase@example.com'); u.click('.form .next'); u.set('[name=hi]', '4月1日（木）'); u.click('.form .next'); const t = u.$$('.rail button'); u.click(t[1]); u.set('[name=namae]', ''); u.click(t[0]); await u.wait(450); u.click(t[3]); await u.wait(450); } },
     { t:'申し込んだ', note:'受付番号と、次に何が起きるかを書きます。', do:async (u) => { u.set('[name=machi]', '汐見'); u.set('[name=banchi]', '3-4-12'); u.click('.form .next'); u.set('[name=namae]', '早瀬 みのり'); u.set('[name=mail]', 'hayase@example.com'); u.click('.form .next'); u.set('[name=hi]', '4月1日（木）'); u.click('.form .next'); await u.wait(200); u.click('.form .next'); await u.wait(1450); } },
   ],
   from:[['motion-machines/linkage', 'ジェネバ機構の映写機（止まる・送る）', '1回で必ず1コマだけ送り、動いた後はしっかり止まる']],
-  recipe:[['1段送る', '400ミリ秒。ジェネバの送りの速さを linear() で書いた物（20%までと80%からは、ほとんど動かない）'], ['足りない時', '目印だけが 7〜9px 動いて戻る。280ミリ秒'], ['送る向き', '広い画面は縦、720pxより狭い時は横（段の並びと同じ向き）'], ['高さ', '4段を同じ場所に重ね、いちばん高い段にそろえる'], ['色', '目印とボタン #00596b／文字 #0b0c0c／まちがい #b0002a']],
-  reduce:'すべらせずに、すぐ次の段へ替えます。足りない欄がある時も、目印は動かさず、文と枠で伝えます。',
-  prompt:`水道を使い始める申し込みのフォームを、4段階（使う場所・使う人・始める日・確かめる）に分けて作ってください。HTML・CSS・JavaScriptだけで作ります。
-【組み方】広い画面は左に段の名前を縦に並べ、右に欄を置く。720pxより狭い時は、段の名前を上に横4つで並べる。4段は同じ場所に重ねて、画面の高さが段ごとに変わらないようにする。
-【動き】「次へ」1回で1段だけ進む。目印と中身を同じ0.4秒で動かし、初めと終わりはほとんど止まり、真ん中だけ速くする。足りない欄がある時は、目印が7pxだけ動いて0.28秒で戻る。
-【状態】足りない欄は、欄の下の説明を「番地を書いてください。例：3-4-12」のような直し方に替え、最初の欄へ移る。直ったら、すぐ消す。「保存して閉じる」と「続きから書く」。確かめる段には「直す」を付け、直したら確かめる段へ帰る。送る間はボタンを押せなくし、終わったら受付番号と次に起きることを書く。
-【使いやすさ】通った段は押して戻れ、書いた物は消えない。見えていない段は inert にする。段が替わったら見出しへ焦点を移す。
-【動きを減らす設定】すべらせずに、すぐ替える。`,
+  recipe:[['1段送る', '400ミリ秒。ジェネバの送りの速さを linear() で書いた物（20%までと80%からは、ほとんど動かない）'], ['足りない時', '目印だけが 7〜9px 動いて戻る。280ミリ秒'], ['入れかわる向き', '広い画面は上から下、720pxより狭い時は左から右。目印と同じ向きに clip-path の境目が動く'], ['高さ', '4段を同じ場所に重ね、いちばん高い段にそろえる'], ['色', '目印とボタン #00596b／文字 #0b0c0c／まちがい #b0002a']],
+  reduce:'入れかわる途中を見せず、すぐ次の段へ替えます。足りない欄がある時も、目印は動かさず、文と枠で伝えます。',
+  prompt:`水道を使い始める申し込みのフォームを、4段階に分けて作ってください。HTML・CSS・JavaScriptだけで作ります。
+【欄】使う場所（町名・番地・建物の名前と部屋）、使う人（お名前・メールアドレス）、始める日（水を出す日・立ち会い）、確かめる。
+【組み方】広い画面は左に段の名前を縦に並べ、右に欄。720pxより狭い時は、段の名前を上に横4つ。4段は同じ場所に重ね、高さが変わらないようにする。
+【動き】「次へ」1回で1段だけ進む。目印は0.4秒で、初めと終わりはほとんど止まり、真ん中だけ速い。中身は clip-path で、目印と同じ向きに次の段へ入れかえ、途中に空白を見せない。足りない欄がある時は、目印が7px動いて戻る。
+【状態】足りない欄は、下の説明を「番地を書いてください。例：3-4-12」のような直し方に替え、直ったらすぐ消す。送る前に全部の段を調べ直し、足りない段へ連れて行く。確かめる段の「直す」で直したら、確かめる段へ帰る。「いったん閉じる」と「続きから書く」。送る間は押せなくし、終わったら受付番号と次に起きることを書く。
+【使いやすさ】通った段は押して戻れ、書いた物は消えない。見えない段は inert。段が替わったら見出しへ焦点を移す。
+【動きを減らす設定】すぐ替える。`,
 });
 
 IT.qty = US.item({
@@ -342,7 +370,7 @@ IT.qty = US.item({
       --ink:#33190f;       /* 文字・線・ボタン（ココア色） */
       --butter:#ffd55c;    /* 絵の台と、合計の帯 */
       --line:#dccfc8; --sub:#6d5449; --focus:#0a62c9; --r:8px;
-      --notch:160ms;       /* 数字が1つ送られる長さ */
+      --notch:240ms;       /* 数字が1つ送られる長さ */
       color:var(--ink); background:#fff;
     }
     .um-qty :is(button, input, select){ font:inherit; color:inherit; }
@@ -363,7 +391,7 @@ IT.qty = US.item({
     .um-qty [aria-disabled=true] i{ opacity:.32; }
     /* 数字の窓。はみ出した分は見えない */
     .um-qty .win{ position:relative; height:44px; box-shadow:inset 0 2px var(--ink), inset 0 -2px var(--ink); overflow:clip; }
-    .um-qty .win input, .um-qty .old{ display:block; width:100%; height:44px; margin:0; padding:0; border:0; background:none; font-size:20px; font-weight:700; line-height:44px; text-align:center; font-variant-numeric:tabular-nums; appearance:textfield; -moz-appearance:textfield; }
+    .um-qty .win input, .um-qty .old{ display:block; width:100%; height:44px; margin:0; padding:0; border:0; background:none; font-size:26px; font-weight:700; line-height:44px; text-align:center; font-variant-numeric:tabular-nums; appearance:textfield; -moz-appearance:textfield; }
     .um-qty .win input::-webkit-inner-spin-button{ appearance:none; margin:0; }
     .um-qty .old{ position:absolute; left:0; top:0; }
     /* 止め棒。上限なら上、下限なら下に出る */
@@ -401,7 +429,7 @@ IT.qty = US.item({
   js:(root) => {
     const $ = (q) => root.querySelector(q), rows = [...root.querySelectorAll('.row:not(.sold)')], buy = $('.buy'), ask = $('.ask');
     const calm = matchMedia('(prefers-reduced-motion:reduce)'), yen = (n) => n.toLocaleString('ja-JP') + '円';
-    const NOTCH = { duration:160, easing:'cubic-bezier(.3, .7, .3, 1)' };
+    const NOTCH = { duration:240, easing:'cubic-bezier(.3, .7, .3, 1)' };
     let timer = 0;
 
     const parts = (row) => ({ input:row.querySelector('input'), win:row.querySelector('.win'), msg:row.querySelector('.msg'), max:+row.dataset.max });
@@ -416,6 +444,7 @@ IT.qty = US.item({
         const old = document.createElement('span'); old.className = 'old'; old.textContent = was; old.setAttribute('aria-hidden', 'true'); win.append(old);
         old.animate({ transform:['none', 'translateY(' + -44 * up + 'px)'] }, { ...NOTCH, fill:'forwards' }).onfinish = () => old.remove();
         input.animate({ transform:['translateY(' + 44 * up + 'px)', 'none'] }, NOTCH);
+        win.animate({ backgroundColor:['#ffd55c', '#ffd55c', 'transparent'] }, { duration:480, easing:'ease-out' });      // 変わった窓を、少しの間だけ塗る
       }
       tell(row, text, !!text); total();
     }
@@ -491,11 +520,11 @@ IT.qty = US.item({
     { t:'かごから出した', note:'出した後も、同じ場所で元に戻せます。入荷の知らせは、もう一度押すとやめられます。', do:async (u) => { u.click('.tell'); u.click('.out'); } },
   ],
   from:[['motion-machines/gear', '振り子の刻み：止まる・押す・落ちる', '1回に1つ分だけ進み、止め面に当たるとぴたりと止まる']],
-  recipe:[['1つ送る', '160ミリ秒、cubic-bezier(.3, .7, .3, 1)。増やすと上へ、減らすと下へ 44px'], ['止め棒に当たる', '11px（1つ分の4分の1）動いて、240ミリ秒で戻る'], ['ボタンと窓', '44×44px・64×44px'], ['在庫を確かめる', '0.9秒（見本の待ち時間）'], ['色', '文字と線 #33190f／合計の帯 #ffd55c／線 #dccfc8']],
+  recipe:[['1つ送る', '240ミリ秒、cubic-bezier(.3, .7, .3, 1)。増やすと上へ、減らすと下へ 44px。数字は26px'], ['変わった窓', '#ffd55c に塗り、480ミリ秒で消える'], ['止め棒に当たる', '11px（1つ分の4分の1）動いて、240ミリ秒で戻る'], ['ボタンと窓', '44×44px・64×44px'], ['在庫を確かめる', '0.9秒（見本の待ち時間）'], ['色', '文字と線 #33190f／合計の帯 #ffd55c／線 #dccfc8']],
   reduce:'数字をすべらせず、その場で替えます。止まった時は、止め棒と文だけで伝えます。',
   prompt:`お菓子の材料の通販の「かご」に、数を直す欄を作ってください。HTML・CSS・JavaScriptだけで作ります。
 【部品】減らすボタン・数の窓・増やすボタンを横につなげる。44×44px、64×44px、44×44px。窓には数字を直接書ける。下に、残りの数を書く場所を2行分とっておく。
-【動き】1回押すと、数字が0.16秒でちょうど1つ分（44px）だけ送られる。増やすと上へ、減らすと下へ。上限では、窓の上のふちに太い棒を出し、数字は11pxだけ動いて0.24秒で押し戻す。下限では、下のふちに棒を出す。
+【動き】1回押すと、26pxの数字が0.24秒でちょうど1つ分（44px）だけ送られ、窓が黄色（#ffd55c）に塗られて0.48秒で消える。増やすと上へ、減らすと下へ。上限では、窓の上のふちに太い棒を出し、数字は11pxだけ動いて0.24秒で押し戻す。下限では、下のふちに棒を出す。
 【状態】上限は「残りは4個です。これ以上は入れられません」、下限は「やめる時は「かごから出す」を押してください」。20と書かれたら上限の数に直し、書いた数と直した数の両方を言う。売り切れは「入ったら知らせる」に替える。注文の前に在庫が減っていたら、いくつからいくつに減らしたかを書く。
 【使いやすさ】矢印キーの上下でも同じに動かす。上限でもボタンは押せるままにして、押したら理由を出す（aria-disabled）。出した品は、同じ場所で元に戻せる。
 【動きを減らす設定】数字はすぐ替え、棒と文だけで伝える。`,
@@ -503,7 +532,7 @@ IT.qty = US.item({
 
 IT.send = US.item({
   cls:'um-send', name:'送信ボタン（送る・届いた・送り直す）', en:'Submit button with states', tags:['ボタン', '送信', '失敗'],
-  desc:'保育園へ、朝の欠席を知らせる画面です。<b>ボタンの字が「園に送る」から「送っています」「届きました」へ、同じ大きさのまま入れ替わります。</b>下の短い線は送っている物です。届くとボタンいっぱいに広がり、失敗するとその場で止まって「もう一度送る」に替わります。何回押しても、届くのは1通です。',
+  desc:'保育園へ、朝の欠席を知らせる画面です。<b>ボタンの字が「園に送る」から「送っています」「届きました」へ、同じ大きさのまま入れ替わります。</b>下の短い線は送っている物です。届くとボタンいっぱいに広がり、失敗すると、その場で止まって先の道が途切れます。何回押しても、届くのは1通です。送っている間に書き直した時は、その分がまだ届いていないと伝えます。',
   html:`
     <div class="box">
       <form class="form" novalidate>
@@ -556,7 +585,9 @@ IT.send = US.item({
     .um-send :is(.busy, .fail) .road{ opacity:1; }
     .um-send .load{ display:block; width:30%; height:100%; border-radius:2px; background:#fff; transform:translateX(-100%); }
     .um-send :is(.busy, .fail) .load{ animation:um-send-load 1.2s linear infinite; }
-    .um-send .fail .load{ animation-play-state:paused; }
+    /* 失敗：線は止まって赤みがかり、その先の道が点々に途切れる。止まった絵でも、送っている時と見分けがつく */
+    .um-send .fail .load{ background:#ff9f8f; animation-play-state:paused; }
+    .um-send .fail .road{ background:repeating-linear-gradient(90deg, rgb(255 255 255 / .6) 0 4px, transparent 4px 12px); }
     @keyframes um-send-load{ to{ transform:translateX(334%); } }
     /* 届いたら、下の線から上へ広がって満ちる */
     .um-send .fill{ position:absolute; inset:0; background:var(--ok); clip-path:inset(100% 0 0 0); }
@@ -594,18 +625,21 @@ IT.send = US.item({
     // 本番では、ここを fetch に替える。同じ連絡には同じ番号を付けておくと、送り直しても園では1通にまとめられる
     const post = (data) => new Promise((ok, ng) => { timer = setTimeout(() => cut.checked ? ng(new Error('offline')) : ok(data), 1800); });
 
+    const read = () => ({ kind:form.querySelector('.kind :checked').value, text:text.value.trim() });
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (state === 'busy') return;                                    // 送っている間に押しても、2通目は出さない
       if (state === 'done'){ msg.textContent = 'もう届いています。直して送る時は、上を書きかえてください。'; return; }
       if (!text.value.trim()){ text.setAttribute('aria-invalid', 'true'); show(state, 'ようすを書いてください。例：37.8度の熱があります', true); text.focus(); return; }
-      const data = { kind:form.querySelector('.kind :checked').value, text:text.value.trim() };
-      show('busy');
+      const data = read(); show('busy');
       try{
         await post(data); const time = '8時' + (12 + sent * 2) + '分'; sent++;
         const li = document.createElement('li'); li.innerHTML = '<b></b><p></p><small></small>';
         li.children[0].textContent = data.kind; li.children[1].textContent = data.text; li.children[2].textContent = time + (sent > 1 ? '（直した連絡）' : '');
         list.prepend(li); $('.none').hidden = true;
+        // 送っている間に書きかえていたら、「届きました」とは言わず、もう一度送れる形にする
+        const next = read(); if (next.kind !== data.kind || next.text !== data.text) return show('ready', time + 'に届いたのは、直す前の分です。もう一度送ってください。', true);
         show('done', time + 'に届きました。先生が読むと、お知らせが出ます。');
       }catch{ show('fail', '電波が切れていて、まだ届いていません。書いた物は残っています。', true); }
     });
@@ -619,23 +653,24 @@ IT.send = US.item({
     { t:'送っています', note:'字だけが入れ替わり、ボタンの大きさと場所は変わりません。', do:async (u) => { u.click('.go'); await u.wait(500); u.$('.load').getAnimations().forEach((a) => a.pause()); } },
     { t:'届いた', note:'ボタンの下の文に、届いた時刻と、次に起きることを書きます。', do:async (u) => { u.click('.go'); await u.wait(2100); } },
     { t:'届かなかった', note:'書いた物を残したまま、同じボタンが「もう一度送る」に替わります。', do:async (u) => { u.check('.cut'); u.click('.go'); await u.wait(2100); } },
+    { t:'送る間に書き直した', note:'届いたのは、書き直す前の分です。右の「園に届いた連絡」と見くらべられます。', do:async (u) => { u.click('.go'); await u.wait(600); u.set('textarea', '熱が38.9度に上がりました。病院へ行きます。'); await u.wait(1500); } },
     { t:'3回続けて押した', note:'続けて押しても、園に届くのは1通です。', do:async (u) => { u.click('.go'); await u.wait(120); u.click('.go'); await u.wait(120); u.click('.go'); await u.wait(1900); } },
     { t:'書かずに押した', note:'送る前に、何を書けばよいかを例つきで伝えます。', do:async (u) => { u.set('textarea', ''); u.click('.go'); } },
   ],
   from:[['motion-machines/factory', '2台のロボットの受け渡し', '前の字と次の字が同じ速さで並んで動く間に入れ替わり、ボタンが空になる瞬間が無い']],
-  recipe:[['字の入れ替え', '240ミリ秒、cubic-bezier(.3, .7, .2, 1)。前の字は上へ、次の字は下から'], ['送っている線', '高さ4px、長さは道の30%。1.2秒で左から右へ'], ['届いた時', '緑が下から240ミリ秒で広がる'], ['見本の待ち時間', '1.8秒'], ['ボタン', '高さ56px・角14px。幅は、いちばん長い字に合わせて固定'], ['色', '地 #ffd9cb／文字とボタン #2a2838／届いた #1b6a45／届かない #a3142c']],
+  recipe:[['字の入れ替え', '240ミリ秒、cubic-bezier(.3, .7, .2, 1)。前の字は上へ、次の字は下から'], ['送っている線', '高さ4px、長さは道の30%。1.2秒で左から右へ。失敗したら止まり、#ff9f8f に替わって、先の道が点々になる'], ['届いた時', '緑が下から240ミリ秒で広がる'], ['見本の待ち時間', '1.8秒'], ['ボタン', '高さ56px・角14px。幅は、いちばん長い字に合わせて固定'], ['色', '地 #ffd9cb／文字とボタン #2a2838／届いた #1b6a45／届かない #a3142c']],
   reduce:'字はすべらせずに、その場で替えます。送っている間は、線を流さず、半分まで出したままにします。',
   prompt:`保育園に欠席を知らせる画面の、送信ボタンを作ってください。HTML・CSS・JavaScriptだけで作ります。
-【組み方】「園に送る」「送っています」「届きました」「もう一度送る」の4つの字を、ボタンの中の同じ場所に重ねる。幅はいちばん長い字で決まり、途中で変わらない。高さ56px。
-【動き】押すと、前の字が上へ、次の字が下から、0.24秒で同時に入れ替わる。送っている間は、字の下を短い線（高さ4px）が1.2秒で左から右へ流れる。届いたら、緑（#1b6a45）が下から広がる。失敗したら、線がその場で止まる。
-【状態】送っている間と届いた後は、押しても2通目を送らない（aria-disabled）。届いたら「8時12分に届きました」と、次に起きることを書く。失敗したら「電波が切れていて、まだ届いていません。書いた物は残っています。」と書き、同じボタンで送り直せる。何も書いていない時は、例つきで伝えて欄へ移る。届いた後に書きかえたら、また送れる形に戻す。
-【使いやすさ】結果の文は role="status" で読み上げる。文の場所は先に空けておき、下がずれないようにする。
+【組み方】左に「連絡の種類」（休む・遅れる・早く帰る）と「ようす」の欄、その下に送信ボタン。右に「園に届いた連絡」の一覧。ボタンは「園に送る」「送っています」「届きました」「もう一度送る」の4つの字を同じ場所に重ね、幅が途中で変わらない。高さ56px。
+【動き】押すと、前の字が上へ、次の字が下から、0.24秒で同時に入れ替わる。送っている間は、字の下を短い線（高さ4px）が1.2秒で左から右へ流れる。届いたら、緑（#1b6a45）が下から広がる。失敗したら、線が止まって赤みがかり、先の道が点々に途切れる。
+【状態】送っている間と届いた後は、押しても2通目を送らない（aria-disabled）。届いたら「8時12分に届きました」と、次に起きることを書く。送っている間に書き直されたら「届いたのは、直す前の分です」と言い、もう一度送れる形にする。失敗したら、書いた物を残して同じボタンで送り直せる。何も書いていない時は、例つきで伝えて欄へ移る。
+【使いやすさ】結果の文は role="status" で読み上げる。文の場所は先に空けておく。
 【動きを減らす設定】字はすぐ替え、線は流さずに出したままにする。`,
 });
 
 IT.import = US.item({
   cls:'um-import', name:'ファイルをまとめて取り込む一覧', en:'Batch upload queue', tags:['取り込み', '進み具合', 'やり直し'],
-  desc:'橋の工事の写真を、台帳へまとめて入れる所です。上の枠が、1件ずつの行き先です。<b>1件が終わると黄色い札が自分の枠へ入り、0.2秒あけて次が動き出します。</b>1件が失敗しても列は止まりません。止めた物も失敗した物も、続きから送れます。',
+  desc:'橋の工事の写真を、台帳へまとめて入れる所です。上の枠が、1件ずつの行き先です。<b>1件が終わると黄色い札が自分の枠へ入り、0.2秒あけて次が動き出します。</b>枠が塗られるのは、札が着いた時です。1件が失敗しても列は止まりません。止めた物も切れた物も、続きから送るか、外すかを選べます。',
   html:`
     <div class="box">
       <div class="head"><h3>工事写真を台帳に入れる</h3><p>北川橋 補修工事　2027年2月分</p><ol class="slots" aria-hidden="true"></ol></div>
@@ -667,15 +702,16 @@ IT.import = US.item({
     .um-import :is(.pick, .act):hover{ background:#fff; } .um-import :is(.all, .demo):hover{ background:#3a4046; }
     .um-import .pick input{ position:absolute; inset:0; width:100%; opacity:0; font-size:0; cursor:pointer; }
     .um-import .list{ margin:0; padding:0 24px 12px; list-style:none; }
-    .um-import .list li{ display:grid; grid-template-columns:28px minmax(0, 1fr) 200px 176px 96px; align-items:center; gap:0 16px; min-height:56px; border-bottom:1px solid var(--line); }
+    .um-import .list li{ display:grid; grid-template-columns:28px minmax(0, 1fr) 200px 168px 96px 44px; align-items:center; gap:0 12px; min-height:56px; border-bottom:1px solid var(--line); }
     .um-import .no{ font-weight:700; } .um-import .nm b{ display:block; font-size:15px; line-height:1.4; overflow-wrap:anywhere; } .um-import .nm small{ font-size:13px; line-height:1.4; color:var(--sub); }
     .um-import .tr{ height:10px; background:#c9ced1; } .um-import .tr i{ display:block; height:100%; background:var(--mark); box-shadow:inset 0 0 0 1px rgb(23 25 28 / .55); transform-origin:left; transform:scaleX(var(--p, 0)); transition:transform .1s linear; }
     .um-import .st{ font-size:14px; line-height:1.5; }
-    .um-import .act{ min-height:40px; padding:0 8px; border-width:1px; font-size:14px; }
+    .um-import .act{ min-height:44px; padding:0 8px; border-width:1px; font-size:14px; }
+    .um-import .out{ grid-column:-2; min-height:44px; padding:0; border:0; background:none; font-size:14px; text-decoration:underline; text-underline-offset:4px; cursor:pointer; } .um-import .out:hover{ background:#fff; }
     .um-import li.stop .tr i{ background:repeating-linear-gradient(-45deg, var(--mark) 0 6px, #fff 6px 10px); }   /* 止めた分は、しま模様 */
-    .um-import .list .done .tr{ visibility:hidden; } .um-import li.done .act{ display:none; }
+    .um-import .list .done .tr{ visibility:hidden; } .um-import li.done .out{ display:none; }
     .um-import .list :is(.fail, .bad) .st{ color:var(--bad); font-weight:700; }
-    .um-import .list .bad .tr{ display:none; } .um-import .list .bad .st{ grid-column:3 / 5; word-break:auto-phrase; }
+    .um-import .list .bad .tr{ display:none; } .um-import .list .bad .st{ grid-column:3 / 6; word-break:auto-phrase; }
     .um-import .none{ display:grid; justify-items:center; align-content:center; gap:4px; min-height:300px; margin:16px 24px 24px; padding:16px; border:2px dashed #7b848a; text-align:center; }
     .um-import .none p{ margin:0; word-break:auto-phrase; } .um-import .lim{ font-size:14px; color:var(--sub); } .um-import .demo{ margin-top:16px; }
     .um-import .over .none{ border-style:solid; border-color:var(--ink); background:#fff; }
@@ -686,10 +722,9 @@ IT.import = US.item({
     @container (max-width:760px){
       .um-import .head{ grid-template-columns:1fr; padding:14px 16px; } .um-import .bar{ padding:10px 16px; } .um-import .bar .pick, .um-import .bar .all{ flex:1 1 auto; padding:0 8px; }
       .um-import .list{ padding:0 16px 8px; } .um-import .none{ margin:16px; }
-      .um-import .list li{ grid-template-columns:16px minmax(0, 1fr) 84px; gap:4px 12px; padding:10px 0; }
+      .um-import .list li{ grid-template:minmax(21px, auto) 10px 44px / 16px minmax(0, 1fr) 76px 44px; gap:4px 10px; padding:10px 0 6px; }      /* 様子が変わっても、行の高さは同じ */
       .um-import .no, .um-import .nm{ line-height:21px; } .um-import .no{ align-self:start; } .um-import .nm{ grid-column:2 / -1; } .um-import .nm b{ display:inline; margin-right:8px; }
-      .um-import .tr{ grid-area:2 / 2; align-self:end; } .um-import .st, .um-import .list .bad .st{ grid-area:3 / 2; } .um-import .list .bad .st{ grid-row:2 / 4; } .um-import .act{ grid-area:2 / 3 / 4 / 4; min-height:44px; }
-      .um-import .list .done .tr{ display:none; }
+      .um-import .tr{ grid-area:2 / 2 / 3 / -1; } .um-import .st{ grid-area:3 / 2; } .um-import .list :is(.wait, .done) .st{ grid-column:2 / 4; } .um-import .list .bad .st{ grid-area:2 / 2 / 4 / 4; } .um-import .list .done .st{ grid-row:2; } .um-import .act{ grid-area:3 / 3; } .um-import .out{ grid-area:3 / 4; }
     }
     @media (prefers-reduced-motion:reduce){ .um-import .tr i{ transition:none; } }`,
   js:(root) => {
@@ -706,7 +741,7 @@ IT.import = US.item({
       run:(j) => pct(j) + '　あと' + Math.ceil(left(j)) + '秒', stop:(j) => pct(j) + 'で止めています',
       fail:(j) => pct(j) + 'で通信が切れた', bad:(j) => j.why, done:(j) => '台帳の' + j.page + '枚目に入った',
     };
-    const ACT = { wait:'外す', run:'止める', stop:'続ける', fail:'やり直す', bad:'外す', done:'' };
+    const ACT = { run:'止める', stop:'続ける', fail:'やり直す' };
 
     function add(files){
       files.forEach(([name, mb, cut]) => {
@@ -714,38 +749,39 @@ IT.import = US.item({
         if (mb > MAX){ j.s = 'bad'; j.why = MAX + 'MBまでです。短く切ってください'; }
         else if (!/\.(jpe?g|png|heic|webp|gif|mp4|mov)$/i.test(name)){ j.s = 'bad'; j.why = '写真と動画だけ入れられます'; }
         j.li.innerHTML = '<span class="no"></span><div class="nm"><b></b><small></small></div><div class="tr"><i></i></div>'
-          + '<span class="st"></span><button type="button" class="act"></button>';
+          + '<span class="st"></span><button type="button" class="act"></button><button type="button" class="out">外す</button>';
         j.li.querySelector('b').textContent = name; j.li.querySelector('small').textContent = size(mb);
-        j.li.querySelector('.act').addEventListener('click', () => act(j));
+        j.li.querySelector('.act').addEventListener('click', () => act(j)); const x = j.li.querySelector('.out'); x.addEventListener('click', () => out(j)); x.setAttribute('aria-label', name + 'を外す');
         jobs.push(j); list.append(j.li); slots.append(j.slot);
       });
-      draw(); say.textContent = files.length + '件を加えました';
+      land(); draw(); say.textContent = files.length + '件を加えました';
     }
     function act(j){
-      if (j.s === 'run') j.s = 'stop';
-      else if (j.s === 'stop' || j.s === 'fail'){ j.s = 'wait'; hold = false; }                 // 続きから。止まった所は j.p に残っている
-      else{                                                                                      // 外す
-        const k = jobs.indexOf(j), next = jobs[k + 1] || jobs[k - 1]; jobs.splice(k, 1); j.li.remove(); j.slot.remove();
-        (next && next.s !== 'done' ? next.li.querySelector('.act') : $('.pick input')).focus({ preventScroll:true });
-      }
-      draw();
+      if (j.s === 'run') j.s = 'stop'; else{ j.s = 'wait'; hold = false; }                      // 続きから。止まった所は j.p に残っている
+      draw(); if (j.s === 'wait') j.li.querySelector('.out').focus({ preventScroll:true });
     }
-    // 終わったら、札が一覧から自分の枠へ入る
+    function out(j){
+      const k = jobs.indexOf(j), next = jobs[k + 1] || jobs[k - 1]; jobs.splice(k, 1); j.li.remove(); j.slot.remove(); land(); draw(); say.textContent = j.name + 'を外しました';
+      (next && next.s !== 'done' ? next.li.querySelector('.out') : $('.pick input')).focus({ preventScroll:true });
+    }
+    const land = () => { jobs.forEach((j) => { j.fly = false; }); box.querySelectorAll('.fly').forEach((f) => f.remove()); };      // 枠の数が変わる時は、飛んでいる札をすぐ収める
+    // 終わったら、札が一覧から自分の枠へ入る。枠は、札が着いてから塗る（j.fly の間は、次の1件が始まっても塗らない）
     function finish(j){
       j.p = 1; j.s = 'done'; j.page = ++page; say.textContent = j.name + 'を台帳に入れました';
       if (calm.matches) return draw();
       const B = box.getBoundingClientRect(), a = j.li.querySelector('.tr').getBoundingClientRect(), b = j.slot.getBoundingClientRect(), f = document.createElement('i');
-      f.className = 'fly'; f.style.width = b.width + 'px'; f.style.height = b.height + 'px'; box.append(f); draw(); j.slot.className = 'run';
+      f.className = 'fly'; f.style.width = b.width + 'px'; f.style.height = b.height + 'px'; box.append(f); j.fly = true; draw();
       const from = `translate(${a.left - B.left}px, ${a.top - B.top}px) scale(${a.width / b.width}, ${a.height / b.height})`, to = `translate(${b.left - B.left}px, ${b.top - B.top}px)`;
-      f.animate({ transform:[from, to] }, { duration:420, easing:'cubic-bezier(.45, 0, .2, 1)' }).onfinish = () => { f.remove(); j.slot.className = j.s; };
+      f.animate({ transform:[from, to] }, { duration:420, easing:'cubic-bezier(.45, 0, .2, 1)' }).onfinish = () => { f.remove(); j.fly = false; j.slot.className = j.s; };
     }
     function draw(){
       const n = (s) => jobs.filter((j) => j.s === s).length, done = n('done'), live = n('run') + n('wait');
       const sec = jobs.filter((j) => j.s === 'run' || j.s === 'wait').reduce((t, j) => t + left(j) + GAP / 1000, 0);
       jobs.forEach((j, k) => {
-        const no = String(k + 1), b = j.li.querySelector('.act'); j.li.className = j.slot.className = j.s; j.li.style.setProperty('--p', j.p);
+        const no = String(k + 1), b = j.li.querySelector('.act'); j.li.className = j.s; j.slot.className = j.fly ? 'run' : j.s; j.li.style.setProperty('--p', j.p);
         j.li.querySelector('.no').textContent = j.slot.textContent = no; j.li.querySelector('.st').textContent = WORD[j.s](j);
-        if (b.textContent !== ACT[j.s]){ b.textContent = ACT[j.s]; b.setAttribute('aria-label', j.name + 'を' + ACT[j.s]); }
+        b.hidden = !ACT[j.s];
+        if (ACT[j.s] && b.textContent !== ACT[j.s]){ b.textContent = ACT[j.s]; b.setAttribute('aria-label', j.name + 'を' + ACT[j.s]); }
       });
       none.hidden = !!jobs.length; all.hidden = !jobs.length;
       const out = jobs.length - done, halt = hold || (!live && n('stop')), of = jobs.length + '件のうち' + done + '件';
@@ -760,7 +796,7 @@ IT.import = US.item({
     all.addEventListener('click', () => {
       const w = all.textContent;
       if (w === '全部止める'){ hold = true; jobs.forEach((j) => { if (j.s === 'run') j.s = 'stop'; }); }
-      else if (w === '一覧を片づける'){ jobs = []; list.replaceChildren(); slots.replaceChildren(); hold = false; $('.pick input').focus({ preventScroll:true }); }
+      else if (w === '一覧を片づける'){ land(); jobs = []; list.replaceChildren(); slots.replaceChildren(); hold = false; $('.pick input').focus({ preventScroll:true }); }
       else{ hold = false; jobs.forEach((j) => { if (j.s === 'stop' || j.s === 'fail') j.s = 'wait'; }); }
       draw();
     });
@@ -792,17 +828,17 @@ IT.import = US.item({
     { t:'何も無い', note:'手元の写真を選んでも動きます。写真はこの画面の中で数えるだけで、どこへも送りません。' },
     { t:'取り込み中', note:'動くのは1件だけ。上の枠の番号と、一覧の番号は同じです。', do:async (u) => { u.click('.demo'); await u.wait(2000); } },
     { t:'全部止めた', note:'止めた所の割合が残り、「続きから始める」で同じ所から進みます。', do:async (u) => { u.click('.demo'); await u.wait(2300); u.click('.all'); } },
-    { t:'1件失敗した', note:'3件目は途中で切れましたが、次の写真は進んでいます。', do:async (u) => { u.click('.demo'); await u.wait(4100); } },
+    { t:'1件失敗した', note:'3件目は途中で切れましたが、次の写真は進んでいます。切れた物は、やり直すか外すかを選べます。', do:async (u) => { u.click('.demo'); await u.wait(4100); } },
     { t:'終わった（2件残り）', note:'入らなかった物だけが赤い字で残り、1件ずつ直し方が出ています。', do:async (u) => { u.click('.demo'); await u.wait(7400); } },
-    { t:'全部入った', note:'切れた物をやり直し、大きすぎる動画を外した所です。', do:async (u) => { u.click('.demo'); await u.wait(7300); u.click('.all'); u.click('.bad .act'); await u.wait(1400); } },
+    { t:'全部入った', note:'切れた物をやり直し、大きすぎる動画を外した所です。', do:async (u) => { u.click('.demo'); await u.wait(7300); u.click('.all'); u.click('.bad .out'); await u.wait(1400); } },
   ],
   from:[['motion-machines/factory', 'コンベヤの合流と間隔の調整', '行き先の枠を先に決め、間をあけて1つずつ入れる']],
-  recipe:[['次を始めるまでの間', '0.2秒'], ['札が枠へ入る', '420ミリ秒、cubic-bezier(.45, 0, .2, 1)'], ['進みの線', '0.1秒ごとに数え、その間を同じ速さでつなぐ'], ['見本の速さ', '1件につき、0.7秒＋1MBあたり0.06秒'], ['1件の上限', '200MB'], ['色', '進んだ分 #ffcb05／文字 #17191c／地 #e9ebec／直す物 #b01212']],
+  recipe:[['次を始めるまでの間', '0.2秒'], ['札が枠へ入る', '420ミリ秒、cubic-bezier(.45, 0, .2, 1)。枠は、着いた時に塗る'], ['進みの線', '0.1秒ごとに数え、その間を同じ速さでつなぐ'], ['見本の速さ', '1件につき、0.7秒＋1MBあたり0.06秒'], ['1件の上限', '200MB'], ['色', '進んだ分 #ffcb05／文字 #17191c／地 #e9ebec／直す物 #b01212']],
   reduce:'札は飛ばさず、枠の色をすぐ替えます。進みの線は、0.1秒ごとに伸びます。',
   prompt:`工事写真をまとめて台帳に取り込む一覧を作ってください。HTML・CSS・JavaScriptだけで作ります。
-【組み方】上の黒い帯に、件数と同じ数の番号つきの枠を並べる。その下に、合計の文と「写真を選ぶ」「全部止める」。一覧の1行は、番号・名前と大きさ・進みの線・今の様子・ボタン1つ。
-【動き】1件ずつ進める。終わったら、黄色（#ffcb05）の札が線の場所から同じ番号の枠へ0.42秒で入り、0.2秒あけて次を始める。
-【状態】待っている・42%とあと何秒・止めた・途中で切れた・大きすぎる・入った。1件が切れても、次へ進む。止めた物と切れた物は、止まった割合の続きから送る。200MBをこえる物は送る前に断り、「短く切ってください」と書く。終わったら、入った数と入っていない数を両方言う。
+【組み方】上の黒い帯に、件数と同じ数の番号つきの枠を並べる。その下に、合計の文と「写真を選ぶ」「全部止める」。一覧の1行は、番号・名前と大きさ・進みの線・今の様子・「止める」などのボタン・「外す」。
+【動き】1件ずつ進める。終わったら、黄色（#ffcb05）の札が線の場所から同じ番号の枠へ0.42秒で入る。枠は、札が着いてから塗る。次は0.2秒あけて始める。
+【状態】待っている・42%とあと何秒・止めた・途中で切れた・大きすぎる・入った。1件が切れても、次へ進む。止めた物と切れた物は、続きから送るか、外すかを選べる。200MBをこえる物は送る前に断り、「短く切ってください」と書く。終わったら、入った数と入っていない数を両方言う。
 【使いやすさ】大きいボタンは「全部止める」「続きから始める」「切れた物をやり直す」「一覧を片づける」と、その時にすることへ字を替える。落として入れる方法と、選ぶボタンの両方を用意する。読み上げは、1件が終わった時と切れた時だけ。
 【動きを減らす設定】札は飛ばさず、枠の色をすぐ替える。`,
 });
@@ -842,7 +878,7 @@ IT.board = US.item({
     .um-board h3{ margin:0; font-size:16px; font-weight:700; line-height:32px; } .um-board .n{ font-size:14px; line-height:32px; font-variant-numeric:tabular-nums; }
     .um-board .col.full .n{ font-weight:700; }
     .um-board ul{ grid-column:1 / -1; display:grid; align-content:start; gap:8px; margin:0; padding:4px 0 0; list-style:none; }
-    .um-board li{ min-width:0; }
+    .um-board li{ min-width:0; scroll-margin-top:16px; }
     /* 札。左上の角を落とし、ひもの穴をあける */
     .um-board .card{ position:relative; display:grid; grid-template-columns:auto 1fr; gap:0 10px; width:100%; min-height:84px; padding:10px 8px 10px 28px;
       border:0; background:#fff; color:inherit; font:inherit; font-size:14px; line-height:1.5; text-align:left; cursor:grab; user-select:none; -webkit-user-select:none; }
@@ -913,25 +949,25 @@ IT.board = US.item({
     const tell = (text, back = false) => { say.textContent = text; undo.hidden = !back; };
 
     /* 押して選ぶ・キーボード */
+    const see = (li) => { li.style.scrollMarginBottom = $('.say').offsetHeight + 12 + 'px'; li.scrollIntoView({ block:'nearest' }); };      // 下の帯にかくれない所まで送る
     function hold(li){
       held = { li, from:at(li), next:li.nextElementSibling }; li.querySelector('.card').setAttribute('aria-pressed', 'true'); draw();
-      tell(num(li) + 'を選びました。「ここへ置く」を押すか、矢印キーで動かしてスペースで置きます。Escでやめます');
+      tell(num(li) + 'を選びました。「ここへ置く」か矢印キーで動かせます。Escでやめます'); see(li);
     }
     function put(){
       const { li, from, next } = held, to = at(li); held = null; li.querySelector('.card').removeAttribute('aria-pressed');
       if (to !== from){ last = { li, from, next }; tell(num(li) + 'を「' + NAME[from] + '」から「' + NAME[to] + '」へ動かしました', true); } else tell(num(li) + 'を置きました');
       draw(); li.querySelector('.card').focus({ preventScroll:true });
     }
-    function cancel(){
+    function cancel(focus = true){
       const { li, from, next } = held; held = null; li.querySelector('.card').removeAttribute('aria-pressed');
-      flip(() => { back(li, from, next); draw(); }); tell(num(li) + 'を元の場所に戻しました'); li.querySelector('.card').focus({ preventScroll:true });
+      flip(() => { back(li, from, next); draw(); }); tell(num(li) + 'を元の場所に戻しました'); if (focus) li.querySelector('.card').focus({ preventScroll:true });
     }
     // 元の列の、元の順番へ戻す（next は、すぐ後ろにあった札）
     const back = (li, from, next) => { const ul = cols[from].querySelector('ul'); ul.insertBefore(li, next && next.parentNode === ul ? next : null); };
     root.addEventListener('keydown', (e) => {
-      if (!held || !e.target.closest('.card')) return;
+      if (!held) return;                                 // 札から「ここへ置く」へ移った後も、同じキーで動かせる
       const { li, from } = held, k = at(li), side = { ArrowLeft:-1, ArrowRight:1 }[e.key], up = { ArrowUp:-1, ArrowDown:1 }[e.key];
-      if (e.key === 'Escape'){ e.preventDefault(); return cancel(); }
       if (!side && !up) return; e.preventDefault();
       if (side && cols[k + side]){
         const no = why(from, k + side);
@@ -939,12 +975,13 @@ IT.board = US.item({
           if (!calm.matches) li.animate({ transform:['none', `translateX(${10 * side}px)`, 'none'] }, { duration:220, easing:'ease-out' });
           return tell('「' + NAME[k + side] + '」には置けません。' + no);
         }
-        flip(() => { cols[k + side].querySelector('ul').append(li); draw(); }); tell('「' + NAME[k + side] + '」の' + cards(cols[k + side]).length + '番目');
+        flip(() => { cols[k + side].querySelector('ul').append(li); draw(); }); tell('「' + NAME[k + side] + '」の' + cards(cols[k + side]).length + '番目。スペースで置きます');
       }
       const list = cards(cols[k]), i = list.indexOf(li) + up;
-      if (up && list[i]){ flip(() => up < 0 ? list[i].before(li) : list[i].after(li)); tell('「' + NAME[k] + '」の' + (i + 1) + '番目'); }
-      li.querySelector('.card').focus({ preventScroll:true });
+      if (up && list[i]){ flip(() => up < 0 ? list[i].before(li) : list[i].after(li)); tell('「' + NAME[k] + '」の' + (i + 1) + '番目。スペースで置きます'); }
+      li.querySelector('.card').focus({ preventScroll:true }); see(li);
     });
+    root.addEventListener('focusout', (e) => { if (held && e.relatedTarget && !root.contains(e.relatedTarget)) cancel(false); });      // 選んだまま板の外へ出たら、やめたことにする
 
     /* 引っぱる */
     function start(e, li){
@@ -999,7 +1036,7 @@ IT.board = US.item({
       start({ clientX:press.x, clientY:press.y }, press.li); press = null; move(e);
     };
     const onUp = (e) => { press = null; if (drag){ move(e); skip = true; setTimeout(() => { skip = false; }, 50); drop(true); } }, onStop = () => { press = null; if (drag) drop(false); };
-    const onKey = (e) => { if (e.key === 'Escape') onStop(); };
+    const onKey = (e) => { if (e.key !== 'Escape') return; if (held) cancel(root.contains(e.target)); onStop(); };
     const outside = [['pointermove', onMove], ['pointerup', onUp], ['pointercancel', onStop], ['keydown', onKey]];
     outside.forEach(([n, f]) => document.addEventListener(n, f));
     root.addEventListener('click', (e) => {
@@ -1029,7 +1066,7 @@ IT.board = US.item({
 【組み方】列は「受けつけ」「修理中」「仕上げ」「お渡し」の4つ。札には番号・靴・直す所・渡す日を書く。640pxより狭い時は列を縦に積み、札を横2枚で並べる。
 【動き】つかんだ札は指についてきて、動かした向きと反対へ最大9度傾く。行き先には同じ大きさの空きを作り、ほかの札は0.22秒でよける。離すと0.26秒で収まり、傾きも同時に消える。
 【決まり】「修理中」は3足まで。工程は1つずつしか先へ進めない。置けない列に重ねたら、置く前に「3足でいっぱいです。1足を先へ進めると置けます」と理由を出し、離したら元へ戻す。
-【ほかの動かし方】札を押すと、置ける列に「ここへ置く」のボタンを出す。キーボードは、スペースでつかみ、矢印で列と順番を変え、スペースで置き、Escでやめる。
+【ほかの動かし方】札を押すと、置ける列に「ここへ置く」のボタンを出す。キーボードは、スペースでつかみ、矢印で列と順番を変え、スペースで置き、Escでやめる。選んだまま板の外へ出た時も、元に戻す。
 【使いやすさ】動かしたら「208を「修理中」から「仕上げ」へ動かしました」と書き、元に戻すボタンを付ける。スマホでは、つかむ印だけを引っぱれるようにして、画面のスクロールをじゃましない。
 【動きを減らす設定】傾きとすべりを無くし、すぐ場所を替える。`,
 });
@@ -1093,7 +1130,7 @@ IT.range = US.item({
     .um-range .nums label{ font-size:14px; } .um-range .nums label span{ display:flex; align-items:center; gap:6px; font-size:16px; }
     .um-range .nums input{ width:72px; height:44px; padding:0 10px; border:1px solid #7b8587; border-radius:4px; text-align:right; }
     .um-range .wide, .um-range .near, .um-range .more{ min-height:44px; padding:0 14px; border:1px solid #7b8587; border-radius:4px; background:#fff; font-weight:700; cursor:pointer; } .um-range .wide{ margin-left:auto; } .um-range :is(.wide, .near, .more):hover{ background:#f0f2f2; }
-    .um-range .msg{ min-height:44px; margin:10px 0 0; font-size:14px; line-height:1.55; word-break:auto-phrase; }
+    .um-range .msg{ min-height:66px; margin:10px 0 0; font-size:14px; line-height:1.55; word-break:auto-phrase; }
     .um-range .res{ min-height:392px; padding:24px 32px; }
     .um-range .num{ font-size:20px; line-height:1.4; }
     .um-range .list{ margin:12px 0 0; padding:0; list-style:none; border-top:1px solid var(--line); }
@@ -1162,15 +1199,15 @@ IT.range = US.item({
       const v = Math.round((MIN + (e.clientX - r.left) / r.width * (MAX - MIN)) / STEP) * STEP, me = Math.abs(v - lo.value) < Math.abs(v - hi.value) ? lo : hi;
       e.preventDefault(); me.value = v; slide(me); me.focus({ preventScroll:true });
     });
-    // 数字で書いた時。直した事は、かならず言う
+    // 数字で書いた時
     [nlo, nhi].forEach((n) => n.addEventListener('change', () => {
-      let a = num(nlo.value), b = num(nhi.value), say = '';
+      let a = num(nlo.value), b = num(nhi.value); const say = [];          // 直した事は、全部つなげて言う
       if (Number.isNaN(a) || Number.isNaN(b)) return draw('数字で書いてください。例：6.5');
       const fit = (v) => Math.min(MAX, Math.max(MIN, Math.round(v / STEP) * STEP));
-      if (fit(a) !== a || fit(b) !== b) say = '3万円から15万円の間を、0.5万円ずつで選べます。近い数に直しました'; a = fit(a); b = fit(b);
-      if (a > b){ [a, b] = [b, a]; say = '下のほうが高かったので、' + yen(b) + 'と' + yen(a) + 'を入れかえました'; }
-      if (b - a < STEP){ if (b + STEP <= MAX) b += STEP; else a -= STEP; say = '幅が0になるので、0.5万円だけ広げました'; }
-      lo.value = MIN; hi.value = b; lo.value = a; draw(say);
+      const fixed = [a, b].filter((v) => fit(v) !== v).map((v) => v + 'を' + yen(fit(v)) + 'に'); if (fixed.length) say.push(fixed.join('、') + '直しました（3万〜15万円、0.5万円ずつ）'); a = fit(a); b = fit(b);
+      if (a > b){ [a, b] = [b, a]; say.push('下のほうが高いので、' + yen(b) + 'と' + yen(a) + 'を入れかえました'); }
+      if (b - a < STEP){ if (b + STEP <= MAX) b += STEP; else a -= STEP; say.push('幅が0になるので、0.5万円だけ広げました'); }
+      lo.value = MIN; hi.value = b; lo.value = a; draw(say.join('。'));
     }));
     $('.pick').addEventListener('submit', (e) => e.preventDefault());
     $('.wide').addEventListener('click', () => { lo.value = MIN; hi.value = MAX; draw('全部の部屋を出しています'); });
@@ -1182,23 +1219,23 @@ IT.range = US.item({
     { t:'上へ広げた', note:'棒と件数が、動かすのと同時に変わります。', do:async (u) => { for (const v of [8, 8.5, 9, 9.5, 10]){ u.set('.hi', v); await u.wait(60); } u.focus('.hi'); } },
     { t:'つまみが当たった', note:'間の線がつまみと同じ高さになり、1つの塊に見えます。ここから先は動きません。', do:async (u) => { for (const v of [5.5, 6, 6.5, 7, 7.5]){ u.set('.lo', v); await u.wait(60); } } },
     { t:'0件', note:'「ありません」で終わらせず、いちばん近い部屋と、そこまで広げるボタンを出します。', do:async (u) => { u.set('.hi', 11.5); u.set('.lo', 10); } },
-    { t:'逆に書いた', note:'下に9、上に6と書いた時。入れかえて、そのことを文で伝えます。', do:async (u) => { const a = u.$('.nlo'); a.value = '9'; u.set('.nhi', '6'); } },
+    { t:'下に20と書いた', note:'15に直した事と、上と入れかえた事を、両方とも文で伝えます。', do:async (u) => { u.set('.nlo', '20'); } },
     { t:'全部見る', note:'「しぼらない」と「ほかの21件も見る」を押した所。24件は、右の枠の中で送れます。', do:async (u) => { u.click('.wide'); u.click('.more'); } },
   ],
   from:[['motion-machines/everyday', '端から順にかみ合うファスナー', '左右の形が向き合い、寄せるとすき間なくはまる']],
   recipe:[['つまみ', '幅28px・高さ36px（押せる高さは44px）。片側だけ角を丸くし、平らな面が値の場所'], ['かみ合う', '間の線が高さ4pxから36pxへ、160ミリ秒、cubic-bezier(.2, .8, .3, 1)'], ['当たった時', '4pxだけ押して、200ミリ秒で戻る'], ['刻み', '0.5万円。いちばんせまい幅も0.5万円'], ['棒', '1件につき20px'], ['色', 'つまみ #c24600／範囲の外 #cfd5d6／文字 #1d2526']],
   reduce:'つまみは目盛りから目盛りへすぐ移り、かみ合う時も、すぐ1つの塊になります。',
   prompt:`賃貸の部屋さがしに、家賃の下と上を決めるつまみを作ってください。HTML・CSS・JavaScriptだけで作ります。
-【組み方】上に、0.5万円ごとの部屋の数を棒で並べる。その下に線を1本引き、つまみを2つ置く。左のつまみは右の面が平ら、右のつまみは左の面が平ら。平らな面が値の場所になる。横に「下」「上」の数字の欄も付ける。右に、部屋の一覧と件数。
+【組み方】選べるのは3万〜15万円、0.5万円ずつ。上に、0.5万円ごとの部屋の数を棒で並べる。その下に線を1本引き、つまみを2つ置く。左のつまみは右の面が平ら、右のつまみは左の面が平ら。平らな面が値の場所になる。横に「下」「上」の数字の欄も付ける。右に、部屋の一覧と件数。
 【動き】動かすと、範囲の中の棒だけ色（#c24600）が付き、件数もすぐ変わる。0.5万円まで寄せたら止め、間の線を0.16秒でつまみと同じ高さにして、1つの塊に見せる。まだ押したら、4pxだけ動いて戻る。
-【状態】0件の時は「いちばん近いのは、9.8万円の1LDKです」と書き、「下を9.5万円に広げる」ボタンを出す。下のほうが高く書かれたら、入れかえて、そのことを書く。
+【状態】0件の時は「いちばん近いのは、9.8万円の1LDKです」と書き、「下を9.5万円に広げる」ボタンを出す。数字の欄に20と書かれたら「20を15.0に直しました」、下のほうが高ければ「入れかえました」と、直した事を全部つなげて書く。
 【使いやすさ】中身は本物の input type="range" を2つ使い、矢印キーで動かせるようにする。2つを左右にずらして重ねず、どちらもつかめるようにする。線を押したら、近いほうのつまみが来る。読み上げは「6.5万円」のように単位を付ける。
 【動きを減らす設定】すべらせずに、すぐ移す。`,
 });
 
 IT.cols = US.item({
   cls:'um-cols', name:'列の幅の変更と、列の固定ができる表', en:'Resizable and pinned table columns', tags:['表', '列', 'ドラッグ'],
-  desc:'野菜の卸の出荷表です。<b>見出しの右はしを引くと列の幅が変わり、いちばんせまい所では、線が太くなって手応えが返ります。</b>固定した列は左へすべって集まり、横へ送っても残ります。固定しすぎて動く所が無くなる時は、断って理由を出します。引っぱらずに、上のボタンでも全部できます。',
+  desc:'野菜の卸の出荷表です。<b>見出しの右はしを引くと列の幅が変わり、いちばんせまい所では、線が太くなって手応えが返ります。</b>固定した列は左へすべって集まり、横へ送っても残ります。固定した列は、見えている幅の4分の3まで。それより固定する時や広げる時は、断って理由を出します。引っぱらずに、上のボタンでも全部できます。',
   html:`
     <div class="box">
       <div class="top"><h3>6月8日（火）の出荷</h3><p>7品・296箱</p><button type="button" class="reset">はじめの形に戻す</button></div>
@@ -1223,7 +1260,8 @@ IT.cols = US.item({
     .um-cols .btns{ display:flex; } .um-cols .btns button{ min-height:44px; margin-left:-1px; padding:0 14px; border:1px solid var(--main); background:#fff; color:var(--main); font-weight:700; white-space:nowrap; cursor:pointer; } .um-cols .btns button:hover{ background:var(--pick); }
     .um-cols .btns [data-do=pin]{ min-width:124px; }
     .um-cols .scr{ position:relative; overflow-x:auto; border-top:2px solid var(--main); }
-    .um-cols table{ width:0; table-layout:fixed; border-collapse:separate; border-spacing:0; line-height:1.4; }
+    .um-cols table{ width:0; table-layout:fixed; border-collapse:separate; border-spacing:0; line-height:1.4;
+      background:repeating-linear-gradient(var(--pick) 0 43px, var(--line) 43px 44px); }      /* 列が動く間の空きは、選んだ列の色で埋まって見える */
     .um-cols th, .um-cols td{ position:relative; height:44px; padding:0 12px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); background:#fff; text-align:left; font-weight:400; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .um-cols .r{ text-align:right; }
     .um-cols thead th{ padding:0; border-color:#52805b; background:var(--main); color:#fff; overflow:visible; }
@@ -1280,8 +1318,11 @@ IT.cols = US.item({
       pins.forEach((k) => { cells(k).forEach((c) => { c.style.left = left + 'px'; }); left += w[k]; }); wrap.style.scrollPaddingLeft = left + 'px';
       $('[data-do=pin]').textContent = pins.includes(now) ? '固定を外す' : '左に固定する';
     }
+    // 広げられる所まで。固定した列は、合わせて見えている幅の4分の3をこえない
+    const SHARE = .75, sum = (but) => pins.reduce((s, k) => s + (k === but ? 0 : w[k]), 0), limit = (k) => pins.includes(k) ? Math.max(MIN, Math.min(MAX, Math.floor(wrap.clientWidth * SHARE) - sum(k))) : MAX;
+    const most = (k) => limit(k) < MAX ? '固定した列は、見えている幅の4分の3までです' : 'いちばん広い幅です';
     // 幅をなめらかに替える（ボタンから替えた時だけ。引いている間は、指にそのままついていく）
-    function size(k, v){ const to = Math.round(Math.min(MAX, Math.max(MIN, v))); table.classList.add('soft'); w[k] = to; draw(); return to; }
+    function size(k, v){ const to = Math.round(Math.min(limit(k), Math.max(MIN, v))); table.classList.add('soft'); w[k] = to; draw(); return to; }
     // 列の並びを替えて、前の場所からすべらせる
     function sort(change){
       const was = COLS.map((_, k) => head(k).getBoundingClientRect().left); change();
@@ -1298,8 +1339,7 @@ IT.cols = US.item({
     function pin(){
       const name = COLS[now][0];
       if (pins.includes(now)){ sort(() => { pins = pins.filter((k) => k !== now); }); return tell('「' + name + '」の固定を外し、元の場所に戻しました'); }
-      const rest = wrap.clientWidth - pins.reduce((s, k) => s + w[k], 0) - w[now];
-      if (rest < wrap.clientWidth / 4){        // 横に動く所が4分の1より少なくなるなら、断る
+      if (sum() + w[now] > wrap.clientWidth * SHARE){        // 横に動く所が4分の1より少なくなるなら、断る
         if (!calm.matches) cells(now).forEach((c) => c.animate({ transform:['none', 'translateX(-9px)', 'none'] }, { duration:240, easing:'ease-out' }));
         return tell('横に動く所が足りなくなります。先に「' + COLS[pins.at(-1) ?? now][0] + '」' + (pins.length ? 'の固定を外してください' : 'をせまくしてください'), true);
       }
@@ -1314,7 +1354,7 @@ IT.cols = US.item({
     $('.btns').addEventListener('click', (e) => {
       const d = e.target.dataset.do, name = '「' + COLS[now][0] + '」'; if (!d) return; if (d === 'pin') return pin();
       const was = w[now], to = size(now, d === 'fit' ? fit(now) : was + (d === 'widen' ? 24 : -24)), stuck = to === was && d !== 'fit';
-      tell(stuck ? name + 'は、これより' + (to === MIN ? 'せまく' : '広く') + 'できません（' + to + 'px）' : name + 'の幅を' + to + 'pxにしました', stuck);
+      tell(stuck ? name + 'は' + to + 'px。' + (to === MIN && d === 'narrow' ? 'いちばんせまい幅です' : most(now)) : name + 'の幅を' + to + 'pxにしました', stuck);
     });
     table.addEventListener('click', (e) => { const b = e.target.closest('.nm'); if (b) choose(+b.parentNode.dataset.c, true); });
     table.addEventListener('dblclick', (e) => {
@@ -1333,15 +1373,15 @@ IT.cols = US.item({
       rail.hidden = false; rail.className = 'rail'; rail.firstChild.textContent = w[k] + 'px'; rule();
     });
     table.addEventListener('pointermove', (e) => {
-      if (!drag) return; const want = drag.w + e.clientX - drag.x, v = Math.round(Math.min(MAX, Math.max(MIN, want))), hit = want < MIN || want > MAX;
+      if (!drag) return; const want = drag.w + e.clientX - drag.x, max = limit(drag.k), v = Math.round(Math.min(max, Math.max(MIN, want))), hit = want < MIN || want > max;
       w[drag.k] = v; draw(); rule(); rail.classList.toggle('hit', hit);
-      say.textContent = '「' + COLS[drag.k][0] + '」の列　幅' + v + 'px' + (hit ? v === MIN ? '（いちばんせまい）' : '（いちばん広い）' : ''); rail.firstChild.textContent = v + 'px';
-      if (hit && !drag.hit && !calm.matches) rail.animate({ translate:['0', (v === MIN ? '-7px' : '7px'), '0'] }, { duration:200, easing:'ease-out' });   // 当たった瞬間だけ、少し行きすぎて戻る
+      say.textContent = '「' + COLS[drag.k][0] + '」の列　幅' + v + 'px' + (hit ? want < MIN ? '（いちばんせまい）' : '（ここまで）' : ''); rail.firstChild.textContent = v + 'px';
+      if (hit && !drag.hit && !calm.matches) rail.animate({ translate:['0', (want < MIN ? '-7px' : '7px'), '0'] }, { duration:200, easing:'ease-out' });   // 当たった瞬間だけ、少し行きすぎて戻る
       drag.hit = hit;
     });
     const end = () => {
       if (!drag) return; const { k, hit } = drag; drag = null; rail.hidden = true;
-      tell('「' + COLS[k][0] + '」の幅を' + w[k] + 'pxにしました' + (hit ? '。これがいちばん' + (w[k] === MIN ? 'せまい' : '広い') + '幅です' : ''));
+      tell('「' + COLS[k][0] + '」の幅を' + w[k] + 'pxにしました' + (hit ? '。' + (w[k] === MIN ? 'いちばんせまい幅です' : most(k)) : ''));
     };
     table.addEventListener('pointerup', end); table.addEventListener('pointercancel', end);
     $('.reset').addEventListener('click', () => {
@@ -1349,7 +1389,12 @@ IT.cols = US.item({
       wrap.scrollTo({ left:0, behavior:calm.matches ? 'auto' : 'smooth' }); tell('幅と固定を、はじめの形に戻しました');
     });
 
-    w = COLS.map((c) => c[1]); pins = [0]; now = 5; draw(); tell('見出しを押して列を選ぶか、見出しの右はしを引いてください');
+    // 画面がせまくなって4分の3をこえたら、後から固定した列から外す
+    const watch = new ResizeObserver(() => {
+      const V = wrap.clientWidth * SHARE; if (!V || sum() <= V) return;
+      sort(() => { while (pins.length > 1 && sum() > V) pins.pop(); pins.forEach((k) => { w[k] = Math.min(w[k], limit(k)); }); }); tell('画面がせまくなったので、固定した列を4分の3までに減らしました');
+    });
+    w = COLS.map((c) => c[1]); pins = [0]; now = 5; draw(); watch.observe(wrap); tell('見出しを押して列を選ぶか、見出しの右はしを引いてください'); return () => watch.disconnect();
   },
   states:[
     { t:'ふつう', note:'「品名」は固定してあります。色の付いた列が、上のボタンで変える相手です。' },
@@ -1360,29 +1405,29 @@ IT.cols = US.item({
     { t:'固定しすぎ', note:'横に動く所が4分の1より少なくなる時は、列が少し動いて戻り、先にすることを書きます。', do:async (u) => { for (const n of ['出荷先', '備考', '産地', '規格']){ u.click(u.$$('.nm').find((b) => b.textContent === n)); u.click('[data-do=pin]'); await u.wait(60); } } },
   ],
   from:[['motion-machines/vehicle', '貨物列車の連結の遊び', '1つを引くと、つながった先まで順にずれ、遊びが無くなった所で止まる']],
-  recipe:[['列の幅', 'いちばんせまい72px・いちばん広い360px。ボタンは24pxずつ'], ['引く所', '見た目は2pxの線、つかめる幅は24px'], ['止まった時', '線を2pxから6pxに太くし、7px行きすぎて200ミリ秒で戻す'], ['ボタンで幅を替える', '220ミリ秒、cubic-bezier(.2, .7, .3, 1)'], ['固定する列が集まる', '320ミリ秒、cubic-bezier(.3, .7, .2, 1)'], ['固定できる量', '横に動く所が、見えている幅の4分の1より多く残るまで'], ['色', '見出し #1f5a2b／選んだ列 #e6f0e2／止まった線 #a8420c']],
+  recipe:[['列の幅', 'いちばんせまい72px・いちばん広い360px。ボタンは24pxずつ'], ['引く所', '見た目は2pxの線、つかめる幅は24px'], ['止まった時', '線を2pxから6pxに太くし、7px行きすぎて200ミリ秒で戻す'], ['ボタンで幅を替える', '220ミリ秒、cubic-bezier(.2, .7, .3, 1)'], ['固定する列が集まる', '320ミリ秒、cubic-bezier(.3, .7, .2, 1)'], ['固定できる量', '固定した列の幅の合計が、見えている幅の4分の3まで（広げる時も同じ）'], ['色', '見出し #1f5a2b／選んだ列 #e6f0e2／止まった線 #a8420c']],
   reduce:'幅も列の並びも、すべらせずにすぐ替えます。引いている間は、指と同じに動きます。',
   prompt:`野菜の出荷表で、列の幅を変えたり、列を左に固定したりできるようにしてください。HTML・CSS・JavaScriptだけで作ります。
 【組み方】本物の table を table-layout:fixed で作り、横に動かせる枠に入れる。見出しを押すと、その列が選ばれる。表の上に「せまく」「広く」「字に合わせる」「左に固定する」のボタンを置く。
-【動き】見出しの右はしを引くと、幅が指についてくる。縦の線と「148px」の札を出す。72pxで止め、線を太く（2pxから6px）して7pxだけ行きすぎて0.2秒で戻す。固定した列は0.32秒で左へすべって集まり、position:sticky で残る。
-【状態】いちばんせまい・いちばん広い時は、そのことを文で伝える。固定しすぎて横に動く所が4分の1より少なくなる時は断り、「先に「品名」の固定を外してください」と書く。「はじめの形に戻す」を付ける。
+【動き】見出しの右はしを引くと、幅が指についてくる。縦の線と「148px」の札を出す。72pxで止め、線を太く（2pxから6px）して7pxだけ行きすぎて0.2秒で戻す。固定した列は0.32秒で左へすべって集まり、position:sticky で残る。列がよけた跡は、選んだ列の色（#e6f0e2）で埋める。
+【状態】いちばんせまい・いちばん広い時は、そのことを文で伝える。固定した列の合計は、見えている幅の4分の3まで。こえる時は断り、「先に「品名」の固定を外してください」と書く。「はじめの形に戻す」を付ける。
 【使いやすさ】引っぱらなくても、上のボタンで全部できるようにする。引く所の幅は24px。切れた字は title で読めるようにし、右はしを2回押すと字に合わせる。
 【動きを減らす設定】すべらせずに、すぐ替える。`,
 });
 
 IT.guard = US.item({
   cls:'um-guard', name:'公開の2段スイッチ（守りを外してから押す）', en:'Two-step publish switch', tags:['公開', '確認', 'まちがいを防ぐ'],
-  desc:'大学の合格発表を公開する、やり直しのきかない場面です。公開のボタンは、ふだんは板の下にあります。<b>確かめる印を1つ付けると留め金が1本抜け、2本とも抜けた時だけ、守りの板が開きます。</b>開いても、8秒で自動で閉じます。確認の画面を何枚も出すより、手がすべって押すことを防げます。',
+  desc:'大学の合格発表を公開する、やり直しのきかない場面です。公開のボタンは、ふだんは板の下にあります。<b>確かめる印を1つ付けると留め金が1本抜け、2本とも抜けた時だけ、守りの板が開きます。</b>開いても、8秒で自動で閉じます。板が閉じるたびに印は外れ、留め金も戻るので、取り下げる時も同じ2段です。',
   html:`
     <div class="box">
       <p class="org">入試課</p>
       <div class="top"><h3>2027年度 一般選抜の合格発表</h3><p class="now"></p></div>
-      <dl><div><dt>公開する時刻</dt><dd>2月19日（金）10時00分</dd></div><div><dt>受験番号</dt><dd>1,284件</dd></div><div><dt>見られる人</dt><dd>受験生のページを開いた全員</dd></div></dl>
-      <fieldset class="two"><legend>公開の前に確かめる</legend>
-        <label><input type="checkbox"><span>合格者の名簿と、件数が同じ</span></label><label><input type="checkbox"><span>発表の文を、2人で読み合わせた</span></label></fieldset>
+      <dl><div><dt>発表の予定</dt><dd>2月19日（金）10時00分</dd></div><div><dt>いまの時刻</dt><dd class="clock"></dd></div><div><dt>受験番号</dt><dd>1,284件</dd></div><div><dt>見られる人</dt><dd>ページを開いた全員</dd></div></dl>
+      <fieldset class="two"><legend data-swap="取り下げる前に確かめる">公開の前に確かめる</legend>
+        <label><input type="checkbox"><span data-swap="取り下げる理由を課長に伝えた">合格者の名簿と件数が同じ</span></label><label><input type="checkbox"><span data-swap="受験生への知らせを用意した">発表の文を2人で読み合わせた</span></label></fieldset>
       <div class="lock">
         <button type="button" class="guard">守りを外す</button>
-        <div class="slot"><button type="button" class="fire" disabled>いま公開する</button><i class="post" aria-hidden="true"></i><div class="plate" aria-hidden="true"><span>守りがかかっています</span><i class="bolt"></i><i class="bolt"></i></div></div>
+        <div class="slot"><button type="button" class="fire" data-swap="公開を取り下げる" disabled>いま公開する</button><i class="post" aria-hidden="true"></i><div class="plate" aria-hidden="true"><span data-swap="公開中です">守りがかかっています</span><i class="bolt"></i><i class="bolt"></i></div></div>
         <i class="left" aria-hidden="true"></i>
       </div>
       <div class="under"><p class="msg" role="status"></p><label class="set">守りが戻るまで<select><option value="5">5秒</option><option value="8" selected>8秒</option><option value="20">20秒</option><option value="0">戻さない</option></select></label></div>
@@ -1401,7 +1446,7 @@ IT.guard = US.item({
     .um-guard p{ margin:0; } .um-guard .org{ font-size:14px; }
     .um-guard .top{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:0 24px; padding-bottom:10px; border-bottom:2px solid var(--navy); }
     .um-guard h3{ margin:0; font:700 26px/1.45 "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; word-break:auto-phrase; } .um-guard .now{ font-weight:700; }
-    .um-guard dl{ display:grid; grid-template-columns:auto auto 1fr; gap:0 48px; margin:0; padding:10px 0; border-bottom:1px solid var(--line); } .um-guard dt{ font-size:13px; color:var(--sub); } .um-guard dd{ margin:0; font-variant-numeric:tabular-nums; }
+    .um-guard dl{ display:grid; grid-template-columns:auto auto auto 1fr; gap:0 40px; margin:0; padding:10px 0; border-bottom:1px solid var(--line); } .um-guard dt{ font-size:13px; color:var(--sub); } .um-guard dd{ margin:0; font-variant-numeric:tabular-nums; }
     .um-guard .two{ display:flex; flex-wrap:wrap; gap:0 32px; min-width:0; margin:12px 0; padding:0; border:0; } .um-guard legend{ padding:0; font-size:15px; font-weight:700; }
     .um-guard .two label{ display:flex; align-items:center; gap:10px; min-height:44px; cursor:pointer; } .um-guard .two input{ flex:none; width:22px; height:22px; margin:0; accent-color:var(--navy); }
     /* 左が守りのボタン、右が公開のボタン。右には板がかぶさっている */
@@ -1416,55 +1461,59 @@ IT.guard = US.item({
     .um-guard .plate span{ padding:2px 12px; background:var(--navy); font-weight:700; }
     .um-guard .open .plate{ transform:translateX(calc(-100% - 34px)); }
     /* 留め金。確かめた数だけ、柱の穴から抜ける */
-    .um-guard .bolt{ position:absolute; right:-20px; top:18px; width:46px; height:14px; border-radius:2px; background:var(--bolt); transition:transform 180ms cubic-bezier(.3, .7, .3, 1); } .um-guard .bolt + .bolt{ top:auto; bottom:18px; }
+    .um-guard .bolt{ position:absolute; right:-20px; top:18px; width:46px; height:14px; border-radius:2px; background:var(--bolt); transition:transform 180ms cubic-bezier(.3, .7, .3, 1) var(--after, 0ms); } .um-guard .bolt + .bolt{ top:auto; bottom:18px; }
     .um-guard .bolt.off{ transform:translateX(-32px); }
     .um-guard .left{ position:absolute; z-index:3; left:0; right:0; bottom:0; height:6px; background:var(--bolt); transform:scaleX(0); transform-origin:left; }
     .um-guard .under{ display:flex; justify-content:space-between; align-items:flex-start; gap:8px 24px; margin-top:10px; } .um-guard .msg{ flex:1; min-height:60px; padding-top:8px; line-height:1.6; word-break:auto-phrase; } .um-guard .msg.ng{ color:#9c1f0a; font-weight:700; }
     .um-guard .set{ display:flex; align-items:center; gap:10px; font-size:14px; white-space:nowrap; } .um-guard select{ height:44px; padding:0 8px; border:1px solid var(--sub); border-radius:4px; background:#fff; }
     .um-guard :is(button, input, select):focus-visible{ outline:3px solid var(--focus); outline-offset:2px; } .um-guard .lock button:focus-visible{ outline-offset:-7px; } .um-guard .fire:focus-visible{ --focus:#fff; }
     @container (max-width:640px){
-      .um-guard .box{ padding:14px 16px; } .um-guard h3{ font-size:22px; } .um-guard dl{ grid-template-columns:1fr; gap:6px; } .um-guard .two{ flex-direction:column; }
-      .um-guard .lock{ grid-template-columns:minmax(0, 1fr); } .um-guard .guard{ min-height:56px; border-right:0; border-bottom:3px solid var(--navy); } .um-guard .under{ flex-direction:column; } .um-guard .set{ order:-1; } .um-guard .msg{ min-height:72px; padding:0; }
+      .um-guard .box{ padding:14px 16px; } .um-guard h3{ font-size:22px; } .um-guard dl{ grid-template-columns:1fr; } .um-guard dl div{ display:grid; grid-template-columns:72px 1fr; align-items:baseline; } .um-guard .two{ flex-direction:column; }
+      .um-guard .lock{ grid-template-columns:minmax(0, 1fr); } .um-guard .guard{ min-height:56px; border-right:0; border-bottom:3px solid var(--navy); } .um-guard .under{ flex-direction:column; } .um-guard .set{ order:-1; } .um-guard .msg{ min-height:78px; padding:0; }
       .um-guard .plate{ justify-content:start; } .um-guard .plate span{ padding:2px 8px 2px 14px; font-size:15px; }
     }
     @media (prefers-reduced-motion:reduce){ .um-guard :is(.plate, .bolt){ transition:none; } }`,
   js:(root) => {
     const $ = (q) => root.querySelector(q), $$ = (q) => [...root.querySelectorAll(q)], lock = $('.lock'), guard = $('.guard'), fire = $('.fire'), plate = $('.plate'), left = $('.left'), msg = $('.msg'), wait = $('select'), checks = $$('.two input'), bolts = $$('.bolt');
-    const calm = matchMedia('(prefers-reduced-motion:reduce)'), NAME = ['「件数が同じ」', '「2人で読み合わせた」'], START = '2つとも確かめると、守りを外せます';
-    let live = false, timer = 0, run = null;             // 公開中か・待ち時間・残り時間の線
+    const calm = matchMedia('(prefers-reduced-motion:reduce)'), START = '2つとも確かめると、守りを外せます', clock = () => '10時0' + min + '分';      // 本番では、サーバーの時刻を使う
+    let live = false, now = 'まだ公開していません', min = 0, timer = 0, run = null;             // 公開中か・右上の文・いまの分・待ち時間・残り時間の線
     const tell = (t, bad) => { msg.textContent = t; msg.classList.toggle('ng', !!bad); };
 
     function draw(){
       bolts.forEach((b, k) => b.classList.toggle('off', checks[k].checked));
-      $('.now').textContent = live ? '公開中（10時00分から）' : 'まだ公開していません'; plate.firstChild.textContent = live ? '公開中です' : '守りがかかっています';
-      fire.textContent = live ? '公開を取り下げる' : 'いま公開する'; guard.textContent = lock.classList.contains('open') ? '守りをかける' : '守りを外す';
+      $('.now').textContent = now; $('.clock').textContent = clock(); guard.textContent = lock.classList.contains('open') ? '守りをかける' : '守りを外す';
     }
+    const swap = () => $$('[data-swap]').forEach((e) => { const t = e.textContent; e.textContent = e.dataset.swap; e.dataset.swap = t; });      // 公開の前と後で、字を入れかえる
+    // 板が閉じたら、印を外して留め金も戻す。次に開ける時も、はじめから確かめる
     function shut(text){
       const had = document.activeElement === fire; clearTimeout(timer); if (run){ run.onfinish = null; run.cancel(); run = null; }
-      lock.classList.remove('open'); fire.disabled = true; draw(); if (text) tell(text); if (had) guard.focus({ preventScroll:true });
+      lock.style.setProperty('--after', lock.classList.contains('open') ? '300ms' : '0ms'); lock.classList.remove('open'); fire.disabled = true; checks.forEach((c) => { c.checked = false; }); draw(); tell(text); if (had) guard.focus({ preventScroll:true });
     }
     function open(){
-      const rest = checks.map((c, k) => c.checked ? '' : NAME[k]).filter(Boolean);
+      const rest = checks.filter((c) => !c.checked).map((c) => '「' + c.nextElementSibling.textContent + '」');
       if (rest.length){                                  // 留め金が残っていると、板は少し動いて引っかかる
         if (!calm.matches) plate.animate({ transform:['none', 'translateX(-10px)', 'translateX(-7px)', 'translateX(-10px)', 'none'] }, { duration:320, easing:'ease-out' });
-        return tell('まだ外せません。' + rest.join('と') + 'を確かめて、印を付けてください', true);
+        return tell('先に' + rest.join('と') + 'に印を付けてください', true);
       }
       lock.classList.add('open'); draw(); const sec = +wait.value;
       timer = setTimeout(() => { fire.disabled = false; }, 300);       // 開ききるまで押せない。続けて2回押しても、公開にはならない
       tell('守りを外しました。' + (sec ? sec + '秒で自動で戻ります' : '使い終わったら「守りをかける」を押してください'));
       if (!sec) return;
       run = left.animate({ transform:['scaleX(1)', 'scaleX(0)'] }, { duration:sec * 1000, easing:calm.matches ? 'steps(' + sec + ')' : 'linear' });
-      run.onfinish = () => shut(sec + '秒たったので、守りを戻しました。' + (live ? '公開は続いています' : '公開はしていません'));
+      run.onfinish = () => shut(sec + '秒たったので、守りを戻しました。' + (live ? '公開は続いています' : '公開はしていません') + '。印も外れています');
     }
     guard.addEventListener('click', () => { if (fire.dataset.busy) return; lock.classList.contains('open') ? shut('守りをかけました') : open(); });
     fire.addEventListener('click', () => {
-      if (fire.dataset.busy) return; fire.dataset.busy = '1'; run?.pause(); fire.textContent = live ? '取り下げています' : '公開しています';     // 本番では、ここでサーバーへ送る
-      timer = setTimeout(() => { delete fire.dataset.busy; live = !live; shut(live ? '公開しました。取り下げる時も、先に守りを外します' : '取り下げました。受験生のページからは、もう見えません'); }, 1100);
+      if (fire.dataset.busy) return; fire.dataset.busy = '1'; run?.pause(); const word = fire.textContent; fire.textContent = live ? '取り下げています' : '公開しています';     // 本番では、ここでサーバーへ送る
+      timer = setTimeout(() => {
+        delete fire.dataset.busy; fire.textContent = word; live = !live; now = live ? '公開中（' + clock() + 'から）' : clock() + 'に取り下げました'; min = Math.min(9, min + 1); swap();
+        shut(live ? '公開しました。取り下げる時も、2つ確かめてから守りを外します' : '取り下げました。受験生のページからは、もう見えません');
+      }, 1100);
     });
     checks.forEach((c) => c.addEventListener('change', () => {
       if (fire.dataset.busy){ c.checked = true; return; }               // 送っている間は、印を外せない
-      if (!c.checked && lock.classList.contains('open')) return shut('印が外れたので、守りを戻しました');
-      draw(); tell(checks.every((x) => x.checked) ? '留め金が2本とも抜けました。守りを外せます' : START);
+      if (!c.checked && lock.classList.contains('open')) return shut('印を外したので、守りを戻しました。はじめから確かめてください');
+      lock.style.setProperty('--after', '0ms'); draw(); tell(checks.every((x) => x.checked) ? '留め金が2本とも抜けました。守りを外せます' : START);
     }));
     wait.addEventListener('change', () => { if (lock.classList.contains('open') && !fire.dataset.busy) shut('時間を変えたので、守りを戻しました'); });
     draw(); tell(START); return () => { clearTimeout(timer); if (run){ run.onfinish = null; run.cancel(); } };
@@ -1473,31 +1522,31 @@ IT.guard = US.item({
     { t:'ふつう', note:'黄色い2本が留め金で、右の柱の穴にはまっています。上の印と、1本ずつ対になっています。' },
     { t:'確かめずに外そうとした', note:'1つ目だけ確かめた所。残った留め金に引っかかり、足りない物が文で出ます。', do:async (u) => { u.click(u.$$('.two input')[0]); await u.wait(250); u.click('.guard'); await u.wait(350); } },
     { t:'守りを外した', note:'下の黄色い線が残り時間です。開いてから0.3秒は押せないので、続けて2回押しても公開になりません。', do:async (u) => { u.$$('.two input').forEach((c) => u.click(c)); await u.wait(200); u.click('.guard'); await u.wait(1800); } },
-    { t:'時間切れ', note:'何もしなければ、自分で元の形に戻ります。「戻さない」も選べます。', do:async (u) => { u.$$('.two input').forEach((c) => u.click(c)); u.set('select', '5'); u.click('.guard'); await u.wait(5500); } },
-    { t:'公開した', note:'公開が終わると板がかぶさり、右上の様子も変わります。', do:async (u) => { u.$$('.two input').forEach((c) => u.click(c)); u.click('.guard'); await u.wait(450); u.click('.fire'); await u.wait(1500); } },
-    { t:'取り下げる前', note:'取り下げるのも大きなことなので、同じ2段にします。', do:async (u) => { u.$$('.two input').forEach((c) => u.click(c)); u.click('.guard'); await u.wait(450); u.click('.fire'); await u.wait(1500); u.click('.guard'); await u.wait(900); } },
+    { t:'時間切れ', note:'何もしなければ、板が閉じ、印も留め金も元に戻ります。「戻さない」も選べます。', do:async (u) => { u.$$('.two input').forEach((c) => u.click(c)); u.set('select', '5'); u.click('.guard'); await u.wait(5500); } },
+    { t:'公開した', note:'板がかぶさり、右上に公開した時刻が出ます。印は外れ、確かめる物が、取り下げる時の2つに替わります。', do:async (u) => { u.$$('.two input').forEach((c) => u.click(c)); u.click('.guard'); await u.wait(450); u.click('.fire'); await u.wait(1500); } },
+    { t:'取り下げる前', note:'取り下げるのも大きなことなので、同じ2段です。2つ確かめ直して、守りを外した所。', do:async (u) => { u.$$('.two input').forEach((c) => u.click(c)); u.click('.guard'); await u.wait(450); u.click('.fire'); await u.wait(1500); u.$$('.two input').forEach((c) => u.click(c)); u.click('.guard'); await u.wait(900); } },
   ],
   from:[['motion-machines/everyday', 'かぎで一直線にそろうピン錠', '条件が全部そろうまでは、少し動いて引っかかる']],
-  recipe:[['留め金が抜ける', '180ミリ秒、cubic-bezier(.3, .7, .3, 1)。32px'], ['板が開く・閉じる', '300ミリ秒、cubic-bezier(.5, 0, .2, 1)'], ['引っかかる', '10px動いて、320ミリ秒で戻る'], ['守りが戻るまで', '8秒（5秒・20秒・戻さない、も選べる）'], ['開いた直後', '300ミリ秒は公開のボタンを押せない'], ['色', '板と文字 #1b2a4f／公開 #b52a12／留め金 #f3c64e']],
+  recipe:[['留め金が抜ける', '180ミリ秒、cubic-bezier(.3, .7, .3, 1)。32px'], ['板が開く・閉じる', '300ミリ秒、cubic-bezier(.5, 0, .2, 1)'], ['引っかかる', '10px動いて、320ミリ秒で戻る'], ['板が閉じた後', '300ミリ秒待ってから、留め金がはまる。印も外れる'], ['守りが戻るまで', '8秒（5秒・20秒・戻さない、も選べる）'], ['開いた直後', '300ミリ秒は公開のボタンを押せない'], ['色', '板と文字 #1b2a4f／公開 #b52a12／留め金 #f3c64e']],
   reduce:'板と留め金はすべらせず、すぐ替えます。残り時間の線は、1秒ごとに1段ずつ短くなります。',
   prompt:`大学の合格発表を公開する画面に、2段のスイッチを作ってください。HTML・CSS・JavaScriptだけで作ります。
-【組み方】上に「合格者の名簿と、件数が同じ」「発表の文を、2人で読み合わせた」のチェックを2つ。下の横長の枠は、左が「守りを外す」、右が赤い「いま公開する」。右には紺色の板をかぶせ、黄色い留め金を2本付けて、右の柱の穴にはめておく。
-【動き】チェックを1つ付けるごとに、留め金が1本、0.18秒で抜ける。2本とも抜けていれば、板が0.3秒で左へ開く。残っていれば、10pxだけ動いて引っかかり、0.32秒で戻る。
-【状態】足りない時は、どれを確かめるのかを書く。開いたら、下のふちの線で残り8秒を見せ、過ぎたら自分で閉じて「公開はしていません」と書く。公開したら板をかぶせ、「公開中」に替える。取り下げる時も、同じ2段にする。
-【使いやすさ】板がかぶっている間、公開のボタンは disabled。開いてから0.3秒は押せなくして、続けて2回押しても公開しない。戻るまでの秒は、5秒・8秒・20秒・戻さないから選べるようにする。
-【動きを減らす設定】板はすぐ替え、残り時間の線は1秒ごとに1段ずつ短くする。`,
+【組み方】上に発表の予定・いまの時刻・受験番号の件数。次に「合格者の名簿と件数が同じ」「発表の文を2人で読み合わせた」のチェック。下の横長の枠は、左が「守りを外す」、右が赤い「いま公開する」。右には紺色の板をかぶせ、黄色い留め金2本を、右の柱の穴にはめておく。
+【動き】チェック1つごとに、留め金が1本、0.18秒で抜ける。2本とも抜けていれば、板が0.3秒で左へ開く。残っていれば、10px動いて引っかかり、0.32秒で戻る。板が閉じたら、留め金がはまる。
+【状態】足りない時は、どれに印を付けるのかを書く。開いたら、下のふちの線で残り8秒を見せ、過ぎたら閉じる。公開した後・取り下げた後・時間切れの後は、印を外して留め金も戻す。公開したら「公開中（10時00分から）」と、いまの時刻で書き、確かめる2つを取り下げ用に替える。
+【使いやすさ】板がかぶっている間、公開のボタンは disabled。開いてから0.3秒も押せなくして、続けて2回押しても公開しない。戻るまでの秒は、5秒・8秒・20秒・戻さないから選べる。
+【動きを減らす設定】板はすぐ替え、残り時間の線は1秒ごとに短くする。`,
 });
 
 IT.drum = US.item({
   cls:'um-drum', name:'満席を飛ばして止まる、時刻のドラム', en:'Time wheel picker', tags:['時刻', '予約', 'ドラッグ'],
-  desc:'床屋の予約で、始まる時刻を選ぶ所です。<b>回して手を離すと、空いている時刻にだけ止まります。</b>満席の時刻は見えていますが、止まり木が無いので通りすぎます。矢印のボタン、キーボード、「14:30」と書く方法でも選べます。書いた時刻が満席なら、前後の空きを2つ出します。',
+  desc:'床屋の予約で、始まる時刻を選ぶ所です。<b>回して手を離すと、空いている時刻にだけ止まります。</b>満席の時刻は見えていますが、止まり木が無いので通りすぎます。矢印のボタン、キーボード、「1430」と書く方法でも選べます。書いた時刻が満席なら、前後の空きを2つ出します。',
   html:`
     <div class="box">
       <div class="side">
         <h3 class="ttl">散髪の予約</h3><p class="menu">カットと顔そり　60分　4,800円</p>
         <fieldset class="days"><legend>日にち</legend>
           <label><input type="radio" name="um-drum-day" value="0" checked><span>1/21<small>木</small></span></label><label><input type="radio" name="um-drum-day" value="1"><span>1/22<small>金</small></span></label><label><input type="radio" name="um-drum-day" value="2"><span>1/23<small>土</small></span></label><label><input type="radio" name="um-drum-day" value="3"><span>1/24<small>日</small></span></label></fieldset>
-        <form class="write" novalidate><label for="um-drum-in">時刻を書いて選ぶ</label><div><input id="um-drum-in" type="text" inputmode="numeric" autocomplete="off" placeholder="14:30" aria-describedby="um-drum-msg"><button type="submit">合わせる</button></div></form>
+        <form class="write" novalidate><label for="um-drum-in">時刻を4けたで書く（例：1430）</label><div><input id="um-drum-in" type="text" inputmode="numeric" autocomplete="off" placeholder="1430" aria-describedby="um-drum-msg"><button type="submit">合わせる</button></div></form>
         <div class="help"><p class="msg" id="um-drum-msg" role="status"></p><div class="alt"></div></div>
       </div>
       <div class="pick">
@@ -1539,7 +1588,7 @@ IT.drum = US.item({
     .um-drum .bar{ position:absolute; left:0; right:0; top:calc(var(--row) * (var(--n) - 1) / 2); height:var(--row); border:solid var(--gold); border-width:2px 0; pointer-events:none; }
     /* 上下へ行くほど、奥へ回りこんで見える（スクロールの場所で進む動き） */
     @supports (animation-timeline:view()){ .um-drum .t > span{ animation:um-drum-turn linear both; animation-timeline:view(block); } }
-    @keyframes um-drum-turn{ 0%{ transform:perspective(420px) rotateX(-62deg); } 50%{ transform:perspective(420px) rotateX(0deg); } 100%{ transform:perspective(420px) rotateX(62deg); } }
+    @keyframes um-drum-turn{ 0%{ transform:perspective(420px) rotateX(-40deg); } 50%{ transform:perspective(420px) rotateX(0deg); } 100%{ transform:perspective(420px) rotateX(40deg); } }
     .um-drum .step{ display:grid; gap:12px; } .um-drum .step button{ width:52px; height:52px; padding:0; border:1px solid #7fa196; border-radius:4px; background:none; cursor:pointer; } .um-drum .step button:hover{ background:#1c4a40; }
     .um-drum .step button:disabled{ color:#6f8f85; border-color:#3f6157; background:none; cursor:default; } .um-drum svg{ display:block; width:20px; margin:auto; fill:none; stroke:currentColor; stroke-width:2.5; }
     .um-drum .end{ align-self:end; } .um-drum .go{ width:100%; min-height:56px; padding:8px 12px; border:0; border-radius:4px; background:var(--gold); color:#1d1a08; font-size:17px; font-weight:700; line-height:1.4; cursor:pointer; } .um-drum .go:hover{ background:#ffd774; }
@@ -1620,8 +1669,8 @@ IT.drum = US.item({
 
     function full(k){ const a = seek(k - 1, -1), b = seek(k + 1, 1); tell(TIMES[k] + 'は満席です。近い空きを選べます', [a, b].filter((x) => x >= 0)); }
     $('.write').addEventListener('submit', (e) => {
-      e.preventDefault(); if (now < 0) return;
-      const m = input.value.normalize('NFKC').match(/^\s*(\d{1,2})\s*[:時]?\s*([0-5]\d)?\s*分?\s*$/); if (!m) return tell('時刻を数字で書いてください。例：14:30');
+      e.preventDefault(); if (now < 0) return tell(DAYS[day] + 'は全部満席なので、合わせられません。ほかの日を選んでください');
+      const m = input.value.normalize('NFKC').match(/^\s*(\d{1,2})\s*[:時]?\s*([0-5]\d)?\s*分?\s*$/); if (!m) return tell('時刻を4けたの数字で書いてください。例：1430');
       const k = (+m[1] - 9) * 2 + (+(m[2] || 0)) / 30, near = Math.round(k); if (k < 0 || k > 19) return tell('受けつけは9:00から18:30までです');
       if (!free(near)) return full(near); turn(near); if (near !== k) tell('30分ごとなので、' + TIMES[near] + 'に合わせました');
     });
@@ -1644,17 +1693,17 @@ IT.drum = US.item({
     { t:'ふつう', note:'線を引いた時刻は満席です。回しても、そこには止まりません。' },
     { t:'回している途中', note:'つかんでいる間は自由に動き、離すと空いている時刻へ寄ります。', do:async (u) => { await u.drag('.drum', 0, 78, 400, false); } },
     { t:'満席を飛ばした', note:'14:00から下を1回押した所。14:30と15:00は満席なので、15:30へ進みます。', do:async (u) => { u.click('.down'); await u.wait(700); } },
-    { t:'書いた時刻が満席', note:'断るだけでなく、近い空きをボタンで出します。', do:async (u) => { u.$('.write input').value = '13:30'; u.click('.write button'); } },
+    { t:'書いた時刻が満席', note:'断るだけでなく、近い空きをボタンで出します。', do:async (u) => { u.$('.write input').value = '1330'; u.click('.write button'); } },
     { t:'1日全部が満席', note:'矢印は押せなくなり、予約のボタンは、空きのある日へ移るボタンに替わります。', do:async (u) => { u.click(u.$$('.days input')[2]); } },
     { t:'予約した', note:'時刻を回すと、また選び直せます。', do:async (u) => { u.click('.up'); await u.wait(600); u.click('.go'); await u.wait(1100); } },
   ],
   from:[['motion-machines/ui', 'はずみ車つきの選局つまみ', 'はじくと勢いで回り、いい所のくぼみに落ちて止まる']],
-  recipe:[['1つの時刻の高さ', '56px。7つ分の窓（せまい画面では5つ分）'], ['止まる所', 'scroll-snap-align:center。満席の行だけ none'], ['はじいた勢い', '離した時の速さの160ミリ秒分だけ先へ進めてから、近い空きに寄せる（マウスの時）'], ['奥への傾き', '上下のはしで62度。animation-timeline:view() で、場所に合わせて進む'], ['止まったと見なす時間', '動きが無くなって110ミリ秒'], ['色', '地 #12372f／ドラム #0c2822／選んだ時刻 #f0c14b']],
+  recipe:[['1つの時刻の高さ', '56px。7つ分の窓（せまい画面では5つ分）'], ['止まる所', 'scroll-snap-align:center。満席の行だけ none'], ['はじいた勢い', '離した時の速さの160ミリ秒分だけ先へ進めてから、近い空きに寄せる（マウスの時）'], ['奥への傾き', '上下のはしで40度（字がつぶれない所まで）。animation-timeline:view() で、場所に合わせて進む'], ['止まったと見なす時間', '動きが無くなって110ミリ秒'], ['色', '地 #12372f／ドラム #0c2822／選んだ時刻 #f0c14b']],
   reduce:'奥への傾きを無くして平らな一覧にし、選んだ時刻へはすぐ移ります。',
   prompt:`床屋の予約に、始まる時刻を選ぶドラムを作ってください。HTML・CSS・JavaScriptだけで作ります。
 【組み方】9:00から18:30まで30分ごとの時刻を縦に並べ、7つ分だけ見える窓に入れる（スマートフォンでは5つ分）。まん中の1つを、上下の金色の線（#f0c14b）で示す。満席の時刻は、うすい字に線を引いて「満席」と書く。横に「1つ前の空き」「1つ後の空き」のボタンを付ける。
-【動き】scroll-snap-type:y mandatory を使い、空いている行だけに scroll-snap-align:center を付ける。回して離すと、満席を飛ばして空きに止まる。上下のはしは、奥へ62度回りこんで見せる。
-【状態】「時刻を書いて選ぶ」欄も付け、満席なら「13:30は満席です。近い空きを選べます」と書いて前後の空きを2つボタンで出す。1日全部が満席なら、予約のボタンを「1月24日（日）の空きを見る」に替える。日にちを替えて同じ時刻が満席なら、近い空きに合わせて、そのことを書く。
+【動き】scroll-snap-type:y mandatory を使い、空いている行だけに scroll-snap-align:center を付ける。回して離すと、満席を飛ばして空きに止まる。上下のはしは、奥へ40度回りこんで見せる。
+【状態】時刻を「1430」と4けたで書く欄も付け（スマートフォンの数字キーで打てる）、満席なら「13:30は満席です。近い空きを選べます」と書いて前後の空きを2つボタンで出す。1日全部が満席なら、合わせられない理由を書き、予約のボタンを「1月24日（日）の空きを見る」に替える。日にちを替えて同じ時刻が満席なら、近い空きに合わせて、そのことを書く。
 【使いやすさ】role="listbox" にし、上下の矢印・PageUp・PageDown・Home・End で動かす。ボタンの字には、いつも日にちと時刻を入れる。
 【動きを減らす設定】傾きを無くし、すぐ移す。`,
 });
