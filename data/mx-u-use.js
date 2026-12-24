@@ -240,7 +240,8 @@ IT.price = US.item({
     .uu-price .cap{ margin:16px 0 8px; font-size:14px; color:var(--sub); }
     /* 3つの列。すべる枠は、列の下に1枚だけ置く */
     .uu-price .plans{ position:relative; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); border:solid var(--ink); border-width:2px 0; }
-    .uu-price .frame{ position:absolute; top:-2px; bottom:-2px; left:0; width:33.3333%; border:2px solid var(--main); border-top-width:40px; transform:translateX(calc(var(--at, 1) * 100%)); transition:transform var(--move) var(--ease); }
+    .uu-price .frame{ position:absolute; top:-2px; bottom:-2px; left:0; width:33.3333%; border:2px solid var(--main); border-top-width:40px; transform:translateX(calc(var(--at, 1) * 100%)); }
+    .uu-price.slide .frame{ transition:transform var(--move) var(--ease); }      /* 人数を変えた時だけすべらせる。画面の幅が変わった時は、すぐに合わせる */
     .uu-price .plan{ position:relative; display:flex; flex-direction:column; padding:0 24px 24px; }
     .uu-price .plan + .plan::before{ content:""; position:absolute; left:0; top:56px; bottom:24px; width:1px; background:var(--line); transition:opacity .15s; }
     .uu-price .plan.best::before, .uu-price .best + .plan::before{ opacity:0; }
@@ -282,7 +283,7 @@ IT.price = US.item({
     const now = { plan:0, year:false };                       // 今のプランと払い方
     const input = root.querySelector('.step input'), err = root.querySelector('.err'), els = [...root.querySelectorAll('.plan')], done = root.querySelector('.done');
     const yen = (v) => v.toLocaleString('ja-JP'), still = matchMedia('(prefers-reduced-motion:reduce)');
-    let n = 24, year = false, next = null;                    // next … これから変わるプラン
+    let n = 24, year = false, next = null, at = -1;           // next … これから変わるプラン／at … 枠のある所
     root.querySelectorAll('.year').forEach((y) => { y.innerHTML = '<i></i>'.repeat(12); });
 
     function price(el, v){                                    // 上がる時は下から、下がる時は上から入れかわる
@@ -293,6 +294,7 @@ IT.price = US.item({
     function draw(){
       const month = PLANS.map((p) => p.base + p.per * n), ok = PLANS.map((p) => n <= p.max);
       const best = month.reduce((b, v, i) => (ok[i] && (b < 0 || v < month[b]) ? i : b), -1);   // 使える中で、いちばん安い物
+      if (at >= 0 && at !== best) root.classList.add('slide'); at = best;
       root.style.setProperty('--at', best); root.classList.toggle('yearly', year);
       root.querySelector('.cap').textContent = n + '人で使う時の料金（税込）';
       els.forEach((el, i) => {
@@ -321,6 +323,7 @@ IT.price = US.item({
     const tell = () => { done.querySelector('p').textContent = next ? '4月1日（木）から、' + PLANS[next.plan].name + 'の' + (next.year ? '年払い' : '月払い') + 'に変わります。それまでは今のプランのままです。' : '年払いは、10か月分の料金で12か月使えます。途中でやめた時は、残りの月の分をお返しします。'; done.querySelector('button').hidden = !next; draw(); };
     els.forEach((el, i) => el.querySelector('button').addEventListener('click', () => { next = { plan:i, year }; tell(); done.querySelector('button').focus({ preventScroll:true }); }));
     done.querySelector('button').addEventListener('click', () => { const p = next.plan; next = null; tell(); els[p].querySelector('button').focus({ preventScroll:true }); });
+    root.querySelector('.frame').addEventListener('transitionend', () => root.classList.remove('slide'));
     draw();
   },
   states:[
@@ -1135,7 +1138,7 @@ IT.stats = US.item({
     /* ます目は1枚の絵。水の入った絵を重ねて、見せる所だけを切りぬく */
     .uu-stats .pool{ --n:round(var(--uu-stats-water) / 480, 1); --full:round(down, var(--n) / 20, 1); --y:calc((19 - var(--full)) / 19 * 100%); --up:calc((18 - var(--full)) / 19 * 100%); --x:calc(mod(var(--n), 20) * 5%);        /* n プール何杯分／full いっぱいの段／x 途中の段の右はし */
       position:relative; align-self:end; width:calc(var(--cell) * 20); height:calc(var(--cell) * 19); --grid:linear-gradient(var(--deep) 3px, transparent 0) 0 0 / 100% var(--cell), linear-gradient(90deg, var(--deep) 3px, transparent 0) 0 0 / var(--cell) 100%; background:var(--grid), var(--empty); }
-    .uu-stats .pool i{ position:absolute; inset:0; background:var(--grid), var(--water); clip-path:polygon(0 100%, 0 var(--up), var(--x) var(--up), var(--x) var(--y), 100% var(--y), 100% 100%); }
+    .uu-stats .pool i{ position:absolute; inset:0; background:var(--grid), var(--water); clip-path:polygon(0 100%, 0 calc(var(--up) + 1px), var(--x) calc(var(--up) + 1px), var(--x) calc(var(--y) + 1px), 100% calc(var(--y) + 1px), 100% 100%); }
     .uu-stats .pool b{ position:absolute; left:3px; top:calc(max(0, 18 - var(--full)) * var(--cell) + 3px); width:calc(var(--cell) - 3px); height:calc(var(--cell) - 3px); background:#fff; opacity:0; }
     .uu-stats .busy .pool b{ opacity:1; animation:uu-stats-walk 1.2s steps(19) infinite; }
     @keyframes uu-stats-walk{ to{ transform:translateX(calc(var(--cell) * 19)); } }
