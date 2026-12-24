@@ -46,7 +46,7 @@ TABS.push({ id:'data', label:'配列とオブジェクト', icon:'🗂',
   sections:[
     C('触って理解する', [
       { name:'配列を加工する（filter・map・reduce）', en:'Array methods', h:440, wide:true, tags:['基本','体験','最重要'],
-        demo:'<div class="kt"><div class="sg"></div><div class="kt-split" style="display:flex;gap:8px;flex:1;min-height:0"><div class="cb" style="flex:1 1 0;display:flex;min-height:0"></div><div style="flex:1 1 0;display:flex;flex-direction:column;gap:6px;min-height:0"><div class="cr-items it" style="flex:1;min-height:0;overflow:auto"></div><div class="kt-code res"></div></div></div><div class="kt-verdict cr-note"></div></div>',
+        demo:'<div class="kt"><div class="sg"></div><div class="cr-pipe"><div><div class="cb" style="flex:1;display:flex"></div><div class="kt-code res"></div></div><div><div class="cr-items it"></div></div></div><div class="kt-verdict cr-note"></div></div>',
         init:(el) => { const s = seg(PIPE.map(p => p.l), (i) => { const p = PIPE[i]; $(el, '.cb').innerHTML = codeList(p.code); $(el, '.cb ol').style.flex = '1'; $(el, '.it').innerHTML = p.show(); $(el, '.res').textContent = '→ ' + fmt(p.res); $(el, '.cr-note').innerHTML = p.note; }, 0); $(el, '.sg').append(s.el); },
         desc:'AIのコードには <code>.filter(…).map(…)</code> のように<b>メソッドが鎖のようにつながった形</b>がよく出ます。上から1行ずつ「何が残り、何に変わるか」を追えば読めます。',
         prompt:'このコードの配列の処理（filter・map・reduce などのつながり）を、1段ずつ「入ってくるデータ → 出ていくデータ」の例つきで説明して。\n【コード】' },
@@ -144,7 +144,7 @@ TABS.push({ id:'async', label:'待つ処理（非同期）', icon:'⏳',
         desc:'クリック・通信の結果・タイマーは、すべて「予約」として後から実行されます。<b>関数を渡しているだけの行（コールバック）は、その場では動かない</b>と覚えておくと読み違えません。',
         prompt:'このコードで、各 console.log がどの順番で表示されるか、理由つきで説明して。同期で動く所と、あとで動く所（コールバック・Promise）を分けて。\n【コード】' },
       { name:'await を忘れると', en:'Forgetting await', h:420, tags:['体験','注意','最重要'],
-        demo:'<div class="kt"><div class="kt-row"><span class="sg"></span><button type="button" class="kt-btn sm pri run">▶ 実行</button></div><div class="cb" style="display:flex"></div><div class="cr-lanes"><span>通信</span><div class="bar"><i></i><span class="tm"></span></div></div><div class="cr-box" style="flex:1;min-height:0;overflow:auto"><div class="kt-lbl">出力</div><pre class="cr-out"></pre></div><div class="kt-verdict cr-note"></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><span class="sg"></span><button type="button" class="kt-btn sm pri run">▶ 実行</button></div><div class="cb" style="display:flex"></div><div class="cr-lanes"><span>通信</span><div class="bar"><i></i><span class="tm"></span></div></div><div class="cr-box"><div class="kt-lbl">出力</div><pre class="cr-out"></pre></div><div class="kt-verdict cr-note"></div></div>',
         init:(el) => { let mode = 0, timers = [];
           const CODE = [L('async function show() {', '  const data = fetchUser();   // 1.5秒かかる', '  console.log(data);', '  console.log(data.name);', '}'), L('async function show() {', '  const data = await fetchUser();', '  console.log(data);', '  console.log(data.name);', '}')];
           const out = $(el, '.cr-out'), bar = $(el, '.bar i'), tm = $(el, '.tm'), note = $(el, '.cr-note');
@@ -227,7 +227,7 @@ TABS.push({ id:'langs', label:'言語の見分け方', icon:'🔤',
   sections:[
     C('触って理解する', [
       { name:'何の言語？クイズ', en:'Language quiz', h:430, tags:['体験','基本'],
-        demo:'<div class="kt"><div class="kt-row"><span class="kt-lbl q"></span><span class="cr-score sc" style="margin-left:auto"></span></div><div class="cb" style="display:flex;flex:1;min-height:0"></div><div class="cr-opts op"></div><div class="kt-verdict cr-note"></div><div class="kt-row"><button type="button" class="kt-btn sm pri nx">次の問題 ▶</button></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><span class="kt-lbl q"></span><span class="cr-score sc" style="margin-left:auto"></span></div><div class="cb cr-quiz" style="display:flex"></div><div class="cr-opts op"></div><div class="kt-verdict cr-note"></div><div class="kt-row"><button type="button" class="kt-btn sm pri nx">次の問題 ▶</button></div></div>',
         init:(el) => { let k = 0, score = 0, done = false; const order = QUIZ.map((_, i) => i);
           const show = () => { const [ans, lang, code] = QUIZ[order[k]]; done = false; $(el, '.q').textContent = `第 ${k + 1} 問 / ${QUIZ.length}`; $(el, '.sc').textContent = `正解 ${score}`;
             $(el, '.cb').innerHTML = codeList(code, lang); $(el, '.cb ol').style.flex = '1';
@@ -241,7 +241,7 @@ TABS.push({ id:'langs', label:'言語の見分け方', icon:'🔤',
         desc:'言語が分かったら、エラーや分からない書き方を調べるときに<b>「言語名＋書き方」</b>で検索します（例：「JavaScript ?. とは」）。',
         prompt:'このコードは何の言語・何のフレームワークで書かれている？そう判断した手がかりと、どこで（ブラウザ・サーバー・ターミナルなど）動くものかも教えて。\n【コード】' },
       { name:'同じ処理を言語ごとに比べる', en:'Same task, different languages', h:420, tags:['体験'],
-        demo:'<div class="kt"><div class="kt-lbl">在庫がある商品の名前を、安い順に並べる</div><div class="sg1"></div><div class="ab" style="flex:1;min-height:0;position:relative"></div></div>',
+        demo:'<div class="kt"><div class="kt-lbl">在庫がある商品の名前を、安い順に並べる</div><div class="sg1"></div><div class="ab"></div></div>',
         init:(el) => { const P = (lang) => [
             ['f', '絞り込む', { JavaScript:'filter で「在庫 &gt; 0」だけ残す。', TypeScript:'JavaScript と同じ。<code>(g: Good)</code> の部分が型の注釈。', Python:'<b>リスト内包表記</b> <code>[g for g in … if 条件]</code> で絞り込み。', SQL:'<b>WHERE</b> で行を絞り込む。', 'Googleスプレッドシート':'<b>FILTER(範囲, 条件)</b> で行を絞り込む。' }[lang]],
             ['s', '並べる', { JavaScript:'sort に「引き算」の比べ方を渡して安い順。', TypeScript:'JavaScript と同じ。', Python:'<code>sort(key=…)</code>：何で並べるかを関数（lambda）で指定。', SQL:'<b>ORDER BY</b> で並べ替え（DESC で高い順）。', 'Googleスプレッドシート':'<b>SORT(範囲, 並べ替えの基準, TRUE)</b>：TRUE で小さい順。基準は「値段の列を同じ条件で絞ったもの」。' }[lang]],
@@ -345,10 +345,10 @@ TABS.push({ id:'review', label:'AIのコードを確かめる', icon:'🔍',
   sections:[
     C('触って理解する', [
       { name:'バグはどの行？', en:'Spot the bug', h:470, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="kt-row"><span class="kt-lbl q"></span><b class="ttl" style="font-size:12.5px"></b></div><div class="cb" style="display:flex;flex:1;min-height:0"></div><div class="kt-verdict cr-note"></div><div class="kt-row"><button type="button" class="kt-btn sm prev">◀ 前の問題</button><button type="button" class="kt-btn sm ans">答えを見る</button><button type="button" class="kt-btn sm pri nx">次の問題 ▶</button></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><span class="kt-lbl q"></span><b class="ttl" style="font-size:14px"></b></div><div class="cb" style="display:flex;flex:1;min-height:0"></div><div class="kt-verdict cr-note"></div><div class="kt-row"><button type="button" class="kt-btn sm prev">◀ 前の問題</button><button type="button" class="kt-btn sm ans">答えを見る</button><button type="button" class="kt-btn sm pri nx">次の問題 ▶</button></div></div>',
         init:(el) => { let k = 0;
           const answer = (b, ok) => { const lis = $$(el, '.cb li'); lis.forEach(li => li.classList.remove('bad', 'good')); lis[b.bad - 1].classList.add('good');
-            verdict($(el, '.cr-note'), ok ? 'ok' : 'warn', `${ok ? '<b>正解！</b> ' : `答えは <b>${b.bad}行目</b>。`}${b.why}<pre class="kt-code" style="margin:6px 0 0">${esc(b.fix)}</pre>`); };
+            verdict($(el, '.cr-note'), ok ? 'ok' : 'warn', `${ok ? '<b>正解！</b> ' : `答えは <b>${b.bad}行目</b>。`}${b.why}<pre class="kt-code">${esc(b.fix)}</pre>`); };
           const show = () => { const b = BUGS[k]; $(el, '.q').textContent = `${k + 1} / ${BUGS.length}`; $(el, '.ttl').textContent = '症状：' + b.t;
             $(el, '.cb').innerHTML = codeList(b.code, 'js', () => 'pick'); $(el, '.cb ol').style.flex = '1';
             verdict($(el, '.cr-note'), '', '原因だと思う<b>行を押してください</b>。');

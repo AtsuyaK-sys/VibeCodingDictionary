@@ -49,7 +49,7 @@ function fmt(v, d = 0){
    R.log(...) は画面への出力、R.err(...) はエラーの出力。inputs で入力を切り替えられる。 */
 function tracer(el, o){
   el.innerHTML = `<div class="kt cr-tr">${o.inputs ? `<div class="kt-row"><span class="kt-lbl">${o.inputs.label}</span><span class="inp"></span></div>` : ''}
-    <div class="cr-tw"><div class="codebox" style="display:flex;min-height:0"></div><div class="cr-side">
+    <div class="cr-tw"><div class="codebox" style="display:flex;min-width:0"></div><div class="cr-side">
       <div class="cr-box"><div class="kt-lbl">${o.varLabel || '変数の中身'}</div><div class="cr-vt"></div></div>
       <div class="cr-box stk" hidden><div class="kt-lbl">実行中の関数（上ほど新しい）</div><div class="cr-stack"></div></div>
       <div class="cr-box que" hidden><div class="kt-lbl">あとで実行する予約</div><div class="cr-queue"></div></div>
@@ -68,6 +68,10 @@ function tracer(el, o){
     const code = typeof o.code === 'function' ? o.code(v) : o.code;
     cb.innerHTML = codeList(code, o.lang); lis = $$(cb, 'li'); $(cb, 'ol').style.flex = '1';
     $(el, '.stk').hidden = !steps.some(s => s.stack); $(el, '.que').hidden = !steps.some(s => s.queue); vt.parentElement.hidden = !steps.some(s => Object.keys(s.vars).length);
+    // 段を進めても枠の高さが動かないように、いちばん高い段の高さを先に測っておく
+    const side = $(el, '.cr-side'); let a = 0, b = 0; note.style.minHeight = side.style.minHeight = '';
+    steps.forEach((_, i) => { k = i; render(); a = Math.max(a, note.offsetHeight); b = Math.max(b, side.offsetHeight); });
+    note.style.minHeight = a + 'px'; side.style.minHeight = b + 'px';
     k = 0; render();
   };
   const keep = (li) => { [$(cb, 'ol')].forEach(box => { if (box.scrollHeight <= box.clientHeight + 2) return; const r = li.getBoundingClientRect(), p = box.getBoundingClientRect(); if (r.top < p.top + 4 || r.bottom > p.bottom - 4) box.scrollTop += r.top - p.top - p.height / 2 + r.height / 2; }); };
@@ -100,6 +104,7 @@ function anat(el, { code, lang = 'js', parts, title }){
   const html = code.split(/(⟦\w+\|[\s\S]*?⟧)/).map(sg => { const m = sg.match(/^⟦(\w+)\|([\s\S]*)⟧$/); return m ? `<span class="cr-p" data-p="${m[1]}">${hl(m[2], lang)}</span>` : hl(sg, lang); }).join('');
   el.innerHTML = `<div class="kt">${title ? `<div class="kt-lbl">${title}</div>` : ''}<div class="sg"></div><pre class="cr-pre focus">${html}</pre><div class="kt-verdict cr-note"></div></div>`;
   const s = seg(parts.map(p => p[1]), (i) => { const key = parts[i][0]; let first = null; $$(el, '.cr-p').forEach(x => { const on = x.dataset.p === key; x.classList.toggle('on', on); if (on && !first) first = x; }); $(el, '.cr-note').innerHTML = parts[i][2]; if (first){ const box = $(el, '.cr-pre'), r = first.getBoundingClientRect(), b = box.getBoundingClientRect(); if (r.top < b.top || r.bottom > b.bottom) box.scrollTop += r.top - b.top - 20; } }, 0);
+  const nt = $(el, '.cr-note'), h = Math.max(...parts.map(p => { nt.innerHTML = p[2]; return nt.offsetHeight; })); nt.style.minHeight = h + 'px'; nt.innerHTML = parts[0][2];
   $(el, '.sg').append(s.el);
 }
 
