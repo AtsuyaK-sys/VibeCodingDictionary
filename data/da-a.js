@@ -11,7 +11,9 @@ const f1 = (n, d = 1) => (Math.round(n * 10 ** d) / 10 ** d).toFixed(d);
 const pct = (n, d = 0) => (isFinite(n) ? f1(n * 100, d) + '%' : '—');
 const yen = (n) => Math.round(n).toLocaleString('ja-JP');
 // キャンバス。後からボタンやスライダーが入って枠の大きさが変わったら、解像度を合わせて描き直す（c.redraw）
-function cv(el, sel = '.da-cv'){ const box = $(el, sel), c = Object.assign(VD.canvas(box), { box, ink:cssv(el, '--stage-ink') || '#222', mut:cssv(el, '--muted') || '#888', acc:cssv(el, '--accent') || '#a16207', bd:cssv(el, '--border') || '#ddd', bad:cssv(el, '--bad') || '#d64545', ok:cssv(el, '--ok') || '#1f9d63' });
+function cv(el, sel = '.da-cv'){ const box = $(el, sel), c = Object.assign(VD.canvas(box), { box });
+  const read = () => Object.assign(c, { ink:cssv(el, '--stage-ink') || '#222', mut:cssv(el, '--muted') || '#888', acc:cssv(el, '--accent') || '#a16207', bd:cssv(el, '--border-strong') || '#ddd', bad:cssv(el, '--bad') || '#d64545', ok:cssv(el, '--ok') || '#1f9d63' }); read();
+  new MutationObserver(() => { read(); readCol(); if (c.redraw) c.redraw(); }).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme'] });
   new ResizeObserver(() => { const w = box.clientWidth, h = box.clientHeight; if (!w || !h || (w === c.w && h === c.h)) return; const dpr = Math.min(3, window.devicePixelRatio || 1); c.c.width = Math.round(w * dpr); c.c.height = Math.round(h * dpr); c.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); c.w = w; c.h = h; if (c.redraw) c.redraw(); }).observe(box);
   return c; }
 function sliders(box, defs, on){ const st = {}; box.classList.add('da-ctl');
@@ -22,7 +24,7 @@ function sliders(box, defs, on){ const st = {}; box.classList.add('da-ctl');
 const dot = (g, x, y, r, col, hollow) => { g.beginPath(); g.arc(x, y, r, 0, 7); if (hollow){ g.strokeStyle = col; g.lineWidth = 2; g.stroke(); } else { g.fillStyle = col; g.fill(); } };
 const line = (g, pts) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); };
 const vline = (g, x, y0, y1, col, w = 2, dash) => { g.strokeStyle = col; g.lineWidth = w; g.setLineDash(dash || []); line(g, [[x, y0], [x, y1]]); g.setLineDash([]); };
-const label = (g, s, x, y, col, align = 'center', font = '700 11px sans-serif') => { g.font = font; g.textAlign = align; g.fillStyle = col; g.fillText(s, x, y); g.textAlign = 'left'; };
+const label = (g, s, x, y, col, align = 'center', font = '700 13px sans-serif') => { g.font = font; g.textAlign = align; g.fillStyle = col; g.fillText(s, x, y); g.textAlign = 'left'; };
 // 毎回同じ並びになる乱数と、正規分布の乱数
 const rng = (seed) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const gauss = (r) => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
@@ -35,7 +37,7 @@ const sd = (a, s = 1) => { const m = mean(a); return Math.sqrt(sum(a.map(x => (x
 const corr = (x, y) => { const mx = mean(x), my = mean(y); let a = 0, b = 0, c = 0; x.forEach((v, i) => { a += (v - mx) * (y[i] - my); b += (v - mx) ** 2; c += (y[i] - my) ** 2; }); return a / Math.sqrt(b * c); };
 const erf = (x) => { const s = Math.sign(x); x = Math.abs(x); const t = 1 / (1 + .3275911 * x); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - .284496736) * t + .254829592) * t * Math.exp(-x * x)); };
 const phi = (z) => .5 * (1 + erf(z / Math.SQRT2));
-const COL = { blue:'#2563eb', orange:'#ea580c', green:'#16a34a', purple:'#9333ea', red:'#dc2626', gray:'#94a3b8' };
+const COL = {}, readCol = () => ['blue', 'orange', 'green', 'purple', 'gray'].forEach(k => { COL[k] = cssv(document.documentElement, '--da-' + k) || '#64748b'; }); readCol();
 window.DAH = { S, C, T, verdict, clamp, f1, pct, yen, cv, sliders, dot, line, vline, label, rng, gauss, sum, mean, median, quant, sd, corr, phi, COL };
 
 /* ================= 1. 分析の流れ ================= */
@@ -78,9 +80,9 @@ TABS.push({ id:'summary', label:'平均とばらつき', icon:'⚖',
         demo:'<div class="kt"><div class="da-cv"></div><div class="sl"></div><div class="da-kpi k"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const c = cv(el), g = c.ctx; const st = sliders($(el, '.sl'), [['x', '10人目の年収', 300, 10000, 50, 3000, (v) => v.toLocaleString() + '万円']], () => draw());
           const draw = () => { const d = BASE.concat(st.x), mx = Math.max(1200, st.x * 1.06), X = (v) => 16 + v / mx * (c.w - 32), y = c.h * .55, m = mean(d), md = median(d); g.clearRect(0, 0, c.w, c.h);
-            g.strokeStyle = c.bd; g.lineWidth = 1; line(g, [[X(0), y], [X(mx), y]]); for (let v = 0; v <= mx; v += mx > 4000 ? 2000 : 200){ vline(g, X(v), y, y + 5, c.bd, 1); label(g, v.toLocaleString(), X(v), y + 17, c.mut, 'center', '10px sans-serif'); }
-            BASE.forEach((v, i) => dot(g, X(v), y - 10 - (i % 2) * 9, 6, COL.gray)); dot(g, X(st.x), y - 14, 8, COL.orange);
-            vline(g, X(m), 18, y + 2, c.bad, 2.5, [5, 4]); label(g, `平均 ${yen(m)}`, clamp(X(m), 50, c.w - 50), 14, c.bad); vline(g, X(md), 34, y + 2, COL.blue, 2.5); label(g, `中央値 ${yen(md)}`, clamp(X(md), 54, c.w - 54), y + 34, COL.blue);
+            g.strokeStyle = c.bd; g.lineWidth = 1; line(g, [[X(0), y], [X(mx), y]]); for (let v = 0; v <= mx; v += mx > 4000 ? 2000 : mx > 1900 ? 500 : 200){ vline(g, X(v), y, y + 5, c.bd, 1); label(g, v.toLocaleString(), X(v), y + 20, c.mut, 'center', '500 12px sans-serif'); }
+            BASE.forEach((v, i) => dot(g, X(v), y - 12 - (i % 2) * 12, 7, COL.gray)); dot(g, X(st.x), y - 16, 10, COL.orange);
+            vline(g, X(m), 26, y + 2, c.bad, 2.5, [5, 4]); label(g, `平均 ${yen(m)}`, clamp(X(m), 50, c.w - 50), 20, c.bad); vline(g, X(md), 38, y + 2, COL.blue, 2.5); label(g, `中央値 ${yen(md)}`, clamp(X(md), 54, c.w - 54), y + 44, COL.blue);
             const below = d.filter(v => v < m).length;
             $(el, '.k').innerHTML = `<div>平均<b>${yen(m)}</b></div><div>中央値<b>${yen(md)}</b></div><div>平均より下の人<b>${below} / 10人</b></div><div>平均 − 中央値<b>${yen(m - md)}</b></div>`;
             verdict($(el, '.res'), m - md > 150 ? 'warn' : 'ok', m - md > 150 ? `1人（オレンジ）に引っぱられて、平均が<b>${yen(m)}万円</b>に。10人中<b>${below}人</b>は平均より下です。こういう<b>かたよったデータ</b>では、中央値の方が「ふつうの人」の姿に近くなります。` : '極端な値がないときは、平均と中央値はほぼ同じです。'); };
@@ -92,9 +94,9 @@ TABS.push({ id:'summary', label:'平均とばらつき', icon:'⚖',
         init:(el) => { const c = cv(el), g = c.ctx, r = rng(3), Z = Array.from({ length:40 }, () => gauss(r)); const st = sliders($(el, '.sl'), [['s', 'ばらつき', 1, 22, 1, 10]], () => draw());
           const draw = () => { const d = Z.map(z => clamp(60 + z * st.s, 0, 100)), m = mean(d), s = sd(d, 0), X = (v) => 16 + v / 100 * (c.w - 32), y = c.h * .62; g.clearRect(0, 0, c.w, c.h);
             g.fillStyle = COL.blue; g.globalAlpha = .12; g.fillRect(X(m - s), 22, X(m + s) - X(m - s), y - 14); g.globalAlpha = 1;
-            g.strokeStyle = c.bd; g.lineWidth = 1; line(g, [[X(0), y], [X(100), y]]); for (let v = 0; v <= 100; v += 20) label(g, v + '点', X(v), y + 16, c.mut, 'center', '10px sans-serif');
-            const stack = {}; d.forEach(v => { const b = Math.round(v / 2), n = (stack[b] = (stack[b] || 0) + 1); dot(g, X(v), y - 6 - (n - 1) * 9, 4.2, Math.abs(v - m) <= s ? COL.blue : COL.gray); });
-            vline(g, X(m), 20, y, c.bad, 2); label(g, '平均', X(m), 16, c.bad); label(g, '−1σ', X(m - s), y + 30, COL.blue); label(g, '+1σ', X(m + s), y + 30, COL.blue);
+            g.strokeStyle = c.bd; g.lineWidth = 1; line(g, [[X(0), y], [X(100), y]]); for (let v = 0; v <= 100; v += 20) label(g, v + '点', clamp(X(v), 16, c.w - 20), y + 20, c.mut, 'center', '500 12px sans-serif');
+            const stack = {}; d.forEach(v => { const b = Math.round(v / 2), n = (stack[b] = (stack[b] || 0) + 1); dot(g, X(v), y - 7 - (n - 1) * 11, 5, Math.abs(v - m) <= s ? COL.blue : COL.gray); });
+            vline(g, X(m), 20, y, c.bad, 2); label(g, '平均', X(m), 16, c.bad); label(g, '−1σ', X(m - s) - 3, y + 42, COL.blue, st.s < 6 ? 'right' : 'center'); label(g, '+1σ', X(m + s) + 3, y + 42, COL.blue, st.s < 6 ? 'left' : 'center');
             const inside = d.filter(v => Math.abs(v - m) <= s).length;
             $(el, '.out').innerHTML = `平均 <b>${f1(m)}</b>点　標準偏差 σ = <b>${f1(s)}</b>点　範囲 ${f1(Math.min(...d), 0)}〜${f1(Math.max(...d), 0)}点\n平均 ± σ（青い帯）に入っている人：<b>${inside} / 40人</b>（${pct(inside / 40)}。山がひとつの形なら、だいたい7割）`; };
           c.redraw = draw; draw(); },
@@ -104,11 +106,11 @@ TABS.push({ id:'summary', label:'平均とばらつき', icon:'⚖',
         demo:'<div class="kt"><span class="sw"></span><div class="da-cv"></div><div class="da-f out"></div></div>',
         init:(el) => { let k = 0; const c = cv(el), g = c.ctx, r = rng(8), SETS = [Array.from({ length:60 }, () => clamp(50 + gauss(r) * 12, 5, 95)), Array.from({ length:60 }, () => clamp(18 + Math.exp(gauss(r) * .55 + 2.8), 5, 98)), Array.from({ length:58 }, () => clamp(48 + gauss(r) * 8, 5, 95)).concat([92, 96])];
           const draw = () => { const d = SETS[k], q1 = quant(d, .25), q2 = quant(d, .5), q3 = quant(d, .75), iq = q3 - q1, lo = Math.max(Math.min(...d), q1 - 1.5 * iq), hi = Math.min(Math.max(...d), q3 + 1.5 * iq), wl = Math.min(...d.filter(v => v >= lo)), wh = Math.max(...d.filter(v => v <= hi)), X = (v) => 16 + v / 100 * (c.w - 32), yb = c.h * .62, out = d.filter(v => v < q1 - 1.5 * iq || v > q3 + 1.5 * iq);
-            g.clearRect(0, 0, c.w, c.h); const r2 = rng(5); d.forEach(v => dot(g, X(v), c.h * .22 + (r2() - .5) * c.h * .18, 3.4, out.includes(v) ? c.bad : COL.gray));
+            g.clearRect(0, 0, c.w, c.h); const r2 = rng(5); d.forEach(v => dot(g, X(v), c.h * .22 + (r2() - .5) * c.h * .18, 4, out.includes(v) ? c.bad : COL.gray));
             g.strokeStyle = c.ink; g.lineWidth = 2; line(g, [[X(wl), yb], [X(q1), yb]]); line(g, [[X(q3), yb], [X(wh), yb]]); vline(g, X(wl), yb - 10, yb + 10, c.ink); vline(g, X(wh), yb - 10, yb + 10, c.ink);
-            g.fillStyle = 'rgba(37,99,235,.15)'; g.fillRect(X(q1), yb - 20, X(q3) - X(q1), 40); g.strokeStyle = COL.blue; g.strokeRect(X(q1), yb - 20, X(q3) - X(q1), 40); vline(g, X(q2), yb - 20, yb + 20, c.bad, 3);
+            g.fillStyle = COL.blue; g.globalAlpha = .16; g.fillRect(X(q1), yb - 20, X(q3) - X(q1), 40); g.globalAlpha = 1; g.strokeStyle = COL.blue; g.strokeRect(X(q1), yb - 20, X(q3) - X(q1), 40); vline(g, X(q2), yb - 20, yb + 20, c.bad, 3);
             out.forEach(v => dot(g, X(v), yb, 4.5, c.bad, true));
-            [['Q1', q1], ['中央値', q2], ['Q3', q3]].forEach(([s, v], i) => label(g, s, X(v), yb + 36 + (i % 2) * 12, i === 1 ? c.bad : COL.blue, 'center', '700 10px sans-serif'));
+            [['Q1', q1], ['中央値', q2], ['Q3', q3]].forEach(([s, v], i) => label(g, s, X(v), yb + 38 + (i % 2) * 17, i === 1 ? c.bad : COL.blue, 'center'));
             $(el, '.out').innerHTML = `最小 ${f1(wl, 0)} ｜ <b>Q1 ${f1(q1, 0)}</b> ｜ <b>中央値 ${f1(q2, 0)}</b> ｜ <b>Q3 ${f1(q3, 0)}</b> ｜ 最大 ${f1(wh, 0)}\n箱の中に、真ん中の半分（50%）の人が入る。${out.length ? `<b>赤い○ = 外れ値 ${out.length}個</b>（箱の幅の1.5倍より外）` : '外れ値はなし'}${k === 1 ? '\n右側（大きい方）のひげが長い＝右に長い分布' : ''}`; };
           c.redraw = draw; $(el, '.sw').replaceWith(seg(['左右対称', '右に長い', '外れ値あり'], i => { k = i; draw(); }).el); },
         desc:'<b>箱ひげ図</b>は、データを小さい順に並べて4つに区切った図です。箱の左端が <b>Q1（下から25%）</b>、真ん中の線が<b>中央値</b>、右端が <b>Q3（下から75%）</b>。箱の中に真ん中の半分が入ります。ひげの外の点は<b>外れ値</b>の候補。複数のグループを並べて比べるときにとても便利です。',
@@ -140,8 +142,8 @@ TABS.push({ id:'dist', label:'分布', icon:'📶',
         demo:'<div class="kt"><span class="sw"></span><div class="da-cv"></div><div class="sl"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { let k = 0, D = []; const c = cv(el), g = c.ctx; const st = sliders($(el, '.sl'), [['b', '棒の数（区切り）', 3, 40, 1, 16]], () => draw());
           const draw = () => { const n = st.b, W = (c.w - 24) / n, cnt = new Array(n).fill(0); D.forEach(v => cnt[clamp(Math.floor(v / 100 * n), 0, n - 1)]++); const mx = Math.max(...cnt), X = (v) => 12 + v / 100 * (c.w - 24), base = c.h - 20; g.clearRect(0, 0, c.w, c.h);
-            cnt.forEach((v, i) => { const h = v / mx * (base - 30); g.fillStyle = COL.blue; g.globalAlpha = .75; g.fillRect(12 + i * W + 1, base - h, W - 2, h); }); g.globalAlpha = 1; g.strokeStyle = c.bd; line(g, [[12, base], [c.w - 12, base]]);
-            const m = mean(D), md = median(D); vline(g, X(m), 16, base, c.bad, 2.5, [5, 4]); vline(g, X(md), 26, base, COL.orange, 2.5); label(g, '平均', X(m), 12, c.bad); label(g, '中央値', X(md) + (md < m ? -22 : 22), 24, COL.orange);
+            cnt.forEach((v, i) => { const h = v / mx * (base - 40); g.fillStyle = COL.blue; g.globalAlpha = .75; g.fillRect(12 + i * W + 1, base - h, W - 2, h); }); g.globalAlpha = 1; g.strokeStyle = c.bd; line(g, [[12, base], [c.w - 12, base]]);
+            const m = mean(D), md = median(D); vline(g, X(m), 19, base, c.bad, 2.5, [5, 4]); vline(g, X(md), 24, base, COL.orange, 2.5); label(g, '平均', X(m) + (md < m ? 4 : -4), 15, c.bad, md < m ? 'left' : 'right'); label(g, '中央値', X(md) + (md < m ? -4 : 4), 15, COL.orange, md < m ? 'right' : 'left');
             verdict($(el, '.res'), '', SHAPES[k][2] + (n <= 5 ? '<br>棒が少なすぎると、形がつぶれて見えません。' : n >= 32 ? '<br>棒が多すぎると、たまたまのでこぼこが目立ちます。' : '')); };
           c.redraw = draw; $(el, '.sw').replaceWith(seg(SHAPES.map(s => s[0]), i => { k = i; const r = rng(30 + i); D = Array.from({ length:500 }, () => clamp(SHAPES[i][1](r), .5, 99.5)); draw(); }).el); },
         desc:'<b>ヒストグラム</b>は、値を区切りごとに数えて棒にしたグラフです。同じ平均でも形はさまざまで、とくに<b>右に長い形</b>と<b>山がふたつ</b>の形は、平均だけ見ると判断を誤ります。棒の数（区切り）を変えると見え方が変わるので、いくつか試して形を確かめます。',
@@ -152,8 +154,8 @@ TABS.push({ id:'dist', label:'分布', icon:'📶',
           const draw = () => { const m = 60, s = 12, X = (v) => 12 + (v - 12) / 96 * (c.w - 24), base = c.h - 22, pdf = (v) => Math.exp(-(((v - m) / s) ** 2) / 2), Y = (p) => base - p * (base - 26); g.clearRect(0, 0, c.w, c.h);
             g.fillStyle = COL.blue; g.globalAlpha = .2; g.beginPath(); g.moveTo(X(m - st.k * s), base); for (let v = m - st.k * s; v <= m + st.k * s; v += .5) g.lineTo(X(v), Y(pdf(v))); g.lineTo(X(m + st.k * s), base); g.fill(); g.globalAlpha = 1;
             g.strokeStyle = COL.blue; g.lineWidth = 2.5; const pts = []; for (let v = 12; v <= 108; v += .5) pts.push([X(v), Y(pdf(v))]); line(g, pts); g.strokeStyle = c.bd; g.lineWidth = 1; line(g, [[12, base], [c.w - 12, base]]);
-            for (let i = -3; i <= 3; i++) label(g, i ? (i > 0 ? '+' : '') + i + 'σ' : '平均', X(m + i * s), base + 14, c.mut, 'center', '10px sans-serif');
-            vline(g, X(st.x), 18, base, COL.orange, 2.5); label(g, 'あなた', clamp(X(st.x), 24, c.w - 24), 14, COL.orange);
+            for (let i = -3; i <= 3; i++) label(g, i ? (i > 0 ? '+' : '') + i + 'σ' : '平均', X(m + i * s), base + 16, c.mut, 'center', '500 12px sans-serif');
+            vline(g, X(st.x), 21, base, COL.orange, 2.5); label(g, 'あなた', clamp(X(st.x), 24, c.w - 24), 16, COL.orange);
             const z = (st.x - m) / s, inside = phi(st.k) - phi(-st.k);
             $(el, '.out').innerHTML = `平均 60点・標準偏差 12点のテストで、平均 ± ${f1(st.k)}σ（${f1(m - st.k * s, 0)}〜${f1(m + st.k * s, 0)}点）に入るのは <b>${pct(inside, 1)}</b>\nあなたの ${st.x}点 → 偏差値 <b>${f1(50 + 10 * z)}</b>・上位 <b>${pct(1 - phi(z), 1)}</b>（100人中 約${Math.max(1, Math.round((1 - phi(z)) * 100))}位）`; };
           c.redraw = draw; draw(); },
@@ -183,7 +185,7 @@ TABS.push({ id:'relation', label:'相関と因果', icon:'🔗',
         init:(el) => { const c = cv(el), g = c.ctx, r0 = rng(17), A = Array.from({ length:70 }, () => [gauss(r0), gauss(r0)]); const st = sliders($(el, '.sl'), [['r', '関係の強さ', -1, 1, .05, .6, (v) => f1(v, 2)]], () => draw());
           const draw = () => { const x = A.map(p => p[0]), y = A.map(p => st.r * p[0] + Math.sqrt(Math.max(0, 1 - st.r * st.r)) * p[1]), r = corr(x, y), X = (v) => c.w / 2 + v / 3.2 * (c.w / 2 - 14), Y = (v) => c.h / 2 - v / 3.2 * (c.h / 2 - 14); g.clearRect(0, 0, c.w, c.h);
             g.strokeStyle = c.bd; g.lineWidth = 1; line(g, [[10, c.h / 2], [c.w - 10, c.h / 2]]); line(g, [[c.w / 2, 10], [c.w / 2, c.h - 10]]);
-            x.forEach((v, i) => dot(g, X(v), Y(y[i]), 4, COL.blue)); const b = r * sd(y) / sd(x); g.strokeStyle = c.bad; g.lineWidth = 2.5; line(g, [[X(-3.2), Y(-3.2 * b)], [X(3.2), Y(3.2 * b)]]);
+            x.forEach((v, i) => dot(g, X(v), Y(y[i]), 4.5, COL.blue)); const b = r * sd(y) / sd(x); g.strokeStyle = c.bad; g.lineWidth = 2.5; line(g, [[X(-3.2), Y(-3.2 * b)], [X(3.2), Y(3.2 * b)]]);
             const a = Math.abs(r), word = a >= .7 ? '強い' : a >= .4 ? 'ふつうの' : a >= .2 ? '弱い' : 'ほとんどない';
             $(el, '.out').innerHTML = `相関係数 r = <b>${f1(r, 2)}</b> → ${r >= 0 ? '正の' : '負の'}<b>${word}</b>相関${a < .2 ? '（関係はほとんどない）' : ''}\n${r >= 0 ? '一方が大きいと、もう一方も大きい傾向' : '一方が大きいと、もう一方は小さい傾向'}　r² = ${f1(r * r, 2)}（${pct(r * r)}が直線で説明できる）`; };
           c.redraw = draw; draw(); },
@@ -191,20 +193,20 @@ TABS.push({ id:'relation', label:'相関と因果', icon:'🔗',
         prompt:'このデータの数値の列どうしの相関係数を計算して、関係の強い組み合わせを上から5つ挙げて。それぞれ散布図も描き、「相関があっても因果とは限らない」点で注意すべきことがあれば書いて。' },
       { name:'アイスが売れると水の事故が増える？', en:'Confounding variable', h:470, tags:['体験','最重要'],
         demo:'<div class="kt"><span class="sw"></span><div class="da-cv"></div><div class="kt-verdict res"></div></div>',
-        init:(el) => { let k = 0; const c = cv(el), g = c.ctx, r = rng(2), D = Array.from({ length:90 }, () => { const t = 4 + r() * 30; return [t, 20 + t * 9 + gauss(r) * 30, Math.max(0, t * .3 + gauss(r) * 1.6)]; }), GRP = [[0, 15, COL.blue, '寒い日'], [15, 25, COL.green, 'ふつうの日'], [25, 99, COL.orange, '暑い日']];
-          const draw = () => { const xs = D.map(d => d[1]), ys = D.map(d => d[2]), X = (v) => 30 + (v - 40) / 300 * (c.w - 44), Y = (v) => c.h - 22 - v / 12 * (c.h - 40); g.clearRect(0, 0, c.w, c.h); label(g, 'アイスの売上 →', c.w - 54, c.h - 6, c.mut, 'center', '10px sans-serif'); label(g, '水の事故 ↑', 34, 12, c.mut, 'center', '10px sans-serif');
-            D.forEach(d => { const gr = GRP.find(q => d[0] >= q[0] && d[0] < q[1]); dot(g, X(d[1]), Y(d[2]), 4.2, k ? gr[2] : COL.gray); });
-            if (k) GRP.forEach((q, i) => label(g, '■ ' + q[3], 40 + i * 76, 28, q[2], 'left', '700 10.5px sans-serif'));
+        init:(el) => { let k = 0; const c = cv(el), g = c.ctx, r = rng(2), D = Array.from({ length:90 }, () => { const t = 4 + r() * 30; return [t, 20 + t * 9 + gauss(r) * 30, Math.max(0, t * .3 + gauss(r) * 1.6)]; }), GRP = [[0, 15, 'blue', '寒い日'], [15, 25, 'green', 'ふつうの日'], [25, 99, 'orange', '暑い日']];
+          const draw = () => { const xs = D.map(d => d[1]), ys = D.map(d => d[2]), X = (v) => 30 + (v - 40) / 300 * (c.w - 44), Y = (v) => c.h - 28 - v / 12 * (c.h - 66); g.clearRect(0, 0, c.w, c.h); label(g, 'アイスの売上 →', c.w - 10, c.h - 9, c.mut, 'right', '500 12px sans-serif'); label(g, '水の事故 ↑', 10, 18, c.mut, 'left', '500 12px sans-serif');
+            D.forEach(d => { const gr = GRP.find(q => d[0] >= q[0] && d[0] < q[1]); dot(g, X(d[1]), Y(d[2]), 4.8, k ? COL[gr[2]] : COL.gray); });
+            if (k) GRP.forEach((q, i) => label(g, '■ ' + q[3], [10, 74, 162][i], 38, COL[q[2]], 'left', '700 12px sans-serif'));
             const all = corr(xs, ys), within = GRP.map(q => { const s = D.filter(d => d[0] >= q[0] && d[0] < q[1]); return corr(s.map(d => d[1]), s.map(d => d[2])); });
             verdict($(el, '.res'), k ? 'ok' : 'warn', k ? `同じ気温どうしで比べると、相関は <b>${within.map(v => f1(v, 2)).join('・')}</b> とほぼ消えます。本当の原因は<b>気温（暑さ）</b>。暑いとアイスも売れるし、泳ぐ人も増える。このような隠れた原因を<b>交絡因子</b>と言います。` : `アイスの売上と水の事故の相関は <b>r = ${f1(all, 2)}</b>。強い相関ですが、「アイスを売るのをやめれば事故が減る」は<b>まちがい</b>です。下の「気温で分ける」を押してみてください。`); };
           c.redraw = draw; $(el, '.sw').replaceWith(seg(['全体で見る', '気温で分ける'], i => { k = i; draw(); }).el); },
         desc:'2つの数字が一緒に動いていても、<b>第3の原因</b>が両方を動かしていることがよくあります。これが<b>交絡（こうらく）</b>。「朝ごはんを食べる子は成績が良い」「広告を出した月は売上が高い」なども、生活習慣や季節が隠れた原因かもしれません。原因を確かめるには、条件をそろえて比べるか、<b>ランダムに分けて試す（A/Bテスト）</b>のが確実です。',
         prompt:'「【施策】をした店舗は売上が高い」というデータがある。これが本当に施策の効果なのか、ほかの原因（店の規模・立地・季節など）で説明できてしまわないかを確かめたい。考えられる交絡因子を挙げて、それをそろえて比べる分析をして。' },
       { name:'全体と部分で結果が逆になる', en:'Simpson\'s paradox', h:470, tags:['体験'],
-        demo:'<div class="kt"><span class="sw"></span><div class="da-bars bs" style="flex:1;align-content:start"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><span class="sw"></span><div class="da-bars fit bs"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const bar = (n, d, col) => `<span class="bar"><i style="width:${n / d * 100}%;background:${col}"></i></span><span>${pct(n / d)}（${n}/${d}）</span>`;
           $(el, '.sw').replaceWith(seg(['全体で比べる', '石の大きさで分ける'], k => { const tot = (t) => [STONES[t].small[0] + STONES[t].large[0], STONES[t].small[1] + STONES[t].large[1]];
-            $(el, '.bs').innerHTML = k ? ['small', 'large'].map(s => `<span class="h">${s === 'small' ? '小さい石の人' : '大きい石の人'}</span><span>治療A</span>${bar(...STONES.A[s], COL.blue)}<span>治療B</span>${bar(...STONES.B[s], COL.orange)}`).join('') : `<span class="h">全員</span><span>治療A</span>${bar(...tot('A'), COL.blue)}<span>治療B</span>${bar(...tot('B'), COL.orange)}`;
+            $(el, '.bs').innerHTML = k ? ['small', 'large'].map(s => `<span class="h">${s === 'small' ? '小さい石の人' : '大きい石の人'}</span><span>治療A</span>${bar(...STONES.A[s], 'var(--da-blue)')}<span>治療B</span>${bar(...STONES.B[s], 'var(--da-orange)')}`).join('') : `<span class="h">全員</span><span>治療A</span>${bar(...tot('A'), 'var(--da-blue)')}<span>治療B</span>${bar(...tot('B'), 'var(--da-orange)')}`;
             verdict($(el, '.res'), k ? 'ok' : 'warn', k ? '石の大きさで分けると、<b>どちらのグループでも治療Aの方が成功率が高い</b>のに、全体ではBが上回っていました。Aは<b>治りにくい大きな石の人</b>を多く担当していたためです。' : '全体で見ると、<b>治療Bの方が成功率が高く</b>見えます。では、Bの方が良い治療なのでしょうか？'); }).el); },
         desc:'グループ分けをすると傾向が逆転することを<b>シンプソンのパラドックス</b>と言います（実際の腎臓結石の研究データが元になった有名な例です）。グループごとの人数のかたよりが原因。「全体の数字」だけで比べるときは、<b>中身の構成が同じかどうか</b>を必ず確かめましょう。',
         prompt:'キャンペーンAとBの成約率を比べたら、全体ではBが高かった。でも顧客の種類（新規・既存）で分けると逆になる気がする。属性ごとに分けた成約率と人数の表を作って、全体の結果をそのまま信じてよいか判断して。' },
