@@ -632,6 +632,153 @@ IT.tabs = US.item({
 【動きを減らす設定】寄せずに、すぐ切りかえる。`,
 });
 
+/* ---------- 5 ログインと新規登録の切りかえ（温水プールの会員ページ） ---------- */
+IT.login = US.item({
+  cls:'uu-login', name:'ログインと新規登録を切りかえるフォーム', en:'Login and sign-up form', tags:['フォーム', 'ログイン', 'まちがいの伝え方'],
+  desc:'温水プールの会員ページです。ログインと新規登録で<b>同じ欄（メール・パスワード）は消さずに残し、増える欄のすき間が開くと、下へすべって場所をゆずります。</b>入れた物もそのまま残るので、「登録したつもりで、していなかった」時も打ち直しがありません。もう登録ずみのメールなら、その場でログインに切りかえられます。',
+  html:`
+    <div class="box">
+    <p class="name">みずうみ温水プール</p>
+    <form novalidate>
+      <div class="kind" role="group" aria-label="ログインか新規登録を選ぶ"><button type="button" data-go="login" aria-pressed="true">ログイン</button><button type="button" data-go="join" aria-pressed="false">新規登録</button><i></i></div>
+      <p class="err all" role="alert" hidden></p>
+      <p class="part lead" data-in="forgot" hidden>登録したメールアドレスへ、パスワードを作り直すリンクを送ります。</p>
+      <div class="part row" data-in="join" hidden><label for="uu-login-n">名前</label><input id="uu-login-n" name="name" autocomplete="name" aria-describedby="uu-login-ne"><p class="err" id="uu-login-ne"></p></div>
+      <div class="part row" data-in="login join forgot"><label for="uu-login-m">メールアドレス</label><input id="uu-login-m" name="mail" type="email" autocomplete="username" aria-describedby="uu-login-me"><p class="err" id="uu-login-me"></p></div>
+      <div class="part row" data-in="login join"><label for="uu-login-p">パスワード<small class="rule" hidden>10文字以上</small></label><div class="pw"><input id="uu-login-p" name="pass" type="password" autocomplete="current-password" aria-describedby="uu-login-pe"><button type="button" class="eye" aria-pressed="false" aria-label="パスワードを見せる">見せる</button></div><p class="err" id="uu-login-pe"></p></div>
+      <div class="part send" data-in="login join forgot"><button type="submit"><span>ログインする</span></button></div>
+      <p class="part under" data-in="login"><button type="button" data-go="forgot">パスワードを忘れた時</button></p>
+      <div class="part under" data-in="join" hidden>登録すると、利用の決まりに同意したことになります。<details><summary>利用の決まりを読む</summary>1回は2時間まで。予約は、前の日の21時まで取り消せます。来ない日が3回続くと、30日の間は予約できません。</details></div>
+      <p class="part under" data-in="forgot" hidden><button type="button" data-go="login">ログインへ戻る</button></p>
+    </form>
+    <div class="done" hidden><h3 tabindex="-1"></h3><p></p><button type="button"></button></div>
+    <dl class="lanes"><div class="cap"><dt>今、泳いでいる人</dt><dd>19時20分</dd></div>
+      <div><dt>1　歩く</dt><dd>4人</dd></div><div><dt>2　ゆっくり</dt><dd>2人</dd></div><div><dt>3　ゆっくり</dt><dd>5人</dd></div><div><dt>4　25mを続けて</dt><dd>3人</dd></div><div><dt>5　50mを続けて</dt><dd>1人</dd></div></dl>
+    </div>`,
+  css:`
+    .uu-login{
+      --main:#00606c;        /* 押すボタンと、選んだ印 */
+      --water:#b9e3e4; --rope:#fff; --ink:#0b2f37; --ng:#b3231b; --focus:#d1520a;
+      --move:300ms;          /* 欄がゆずる時間 */
+      color:var(--ink); background:#fff;
+    }
+    .uu-login .box{ display:grid; grid-template:auto 1fr / minmax(0, 5fr) minmax(0, 6fr); min-height:560px; }
+    .uu-login p, .uu-login h3, .uu-login dl, .uu-login dd{ margin:0; }
+    .uu-login :focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+    .uu-login .name{ padding:32px 32px 0; background:var(--water); font-size:30px; font-weight:800; line-height:1.4; word-break:auto-phrase; }
+    /* 左の面は、上から見たプール。コースの間は、ロープの浮き */
+    .uu-login .lanes{ grid-area:2 / 1; padding-top:164px; background:var(--water); } .uu-login .lanes::after{ content:""; display:block; border-top:6px dashed var(--rope); }
+    .uu-login .lanes div{ display:flex; align-items:center; justify-content:space-between; height:56px; padding:0 32px; border-top:6px dashed var(--rope); font-size:15px; }
+    .uu-login .lanes .cap{ height:36px; border:0; font-size:14px; } .uu-login .lanes dd{ font-size:18px; font-weight:700; font-variant-numeric:tabular-nums; } .uu-login .lanes .cap dd{ font-size:14px; font-weight:400; }
+    .uu-login form, .uu-login .done{ grid-area:1 / 2 / 3 / 3; padding:32px 48px; }
+    .uu-login [hidden]{ display:none !important; }
+    .uu-login .kind{ position:relative; display:grid; grid-template-columns:1fr 1fr; margin-bottom:24px; border-bottom:2px solid #c9d8da; }
+    .uu-login .kind button{ min-height:48px; padding:0; border:0; background:none; color:#476269; font-size:20px; font-weight:700; text-align:left; cursor:pointer; }
+    .uu-login .kind button:hover, .uu-login .kind [aria-pressed=true]{ color:var(--ink); }
+    .uu-login .kind i{ position:absolute; left:0; bottom:-2px; width:50%; height:4px; background:var(--main); transform:translateX(calc(var(--at, 0) * 100%)); transition:transform var(--move) cubic-bezier(.3, .7, .1, 1); }
+    .uu-login .lead{ margin-bottom:16px; font-size:15px; }
+    .uu-login .row{ margin-bottom:16px; }
+    .uu-login label{ display:flex; justify-content:space-between; font-size:15px; font-weight:700; line-height:1.9; } .uu-login label small{ font-size:14px; font-weight:400; }
+    .uu-login input{ width:100%; height:48px; padding:0 12px; border:2px solid var(--ink); border-radius:0; background:#fff; font-size:16px; }
+    .uu-login [aria-invalid=true]{ border-color:var(--ng); background:#fdf1f0; }
+    .uu-login .pw{ position:relative; } .uu-login .pw input{ padding-right:80px; }
+    .uu-login .eye{ position:absolute; right:2px; top:2px; width:72px; height:44px; border:0; background:none; font-size:14px; text-decoration:underline; text-underline-offset:4px; cursor:pointer; }
+    .uu-login .err{ color:var(--ng); font-size:14px; line-height:1.6; } .uu-login .row .err:not(:empty){ padding-top:4px; }
+    .uu-login .err.all{ margin-bottom:16px; font-weight:700; }
+    .uu-login .err button, .uu-login .under button, .uu-login summary{ min-height:44px; padding:0; border:0; background:none; color:inherit; font-size:inherit; font-weight:inherit; text-decoration:underline; text-underline-offset:4px; cursor:pointer; }
+    .uu-login .send button, .uu-login .done button{ position:relative; width:100%; height:52px; margin-top:4px; border:0; border-radius:0; background:var(--main); color:#fff; font-size:17px; font-weight:700; cursor:pointer; overflow:hidden; }
+    .uu-login .send button:hover, .uu-login .done button:hover{ background:#004a54; }
+    /* 送っている間は、ボタンの下の線が1.1秒で右へ進む */
+    .uu-login .busy::after{ content:""; position:absolute; left:0; bottom:0; width:100%; height:6px; background:var(--water); transform-origin:left; animation:uu-login-go 1.1s linear; }
+    @keyframes uu-login-go{ from{ transform:scaleX(0); } }
+    .uu-login .under{ margin-top:8px; font-size:14px; line-height:1.7; }
+    .uu-login .done{ align-self:center; } .uu-login .done h3{ --focus:transparent; font-size:26px; line-height:1.4; } .uu-login .done p{ margin:12px 0 24px; font-size:15px; }
+    @container (max-width:720px){
+      .uu-login .box{ display:block; }
+      .uu-login .name{ padding:16px; font-size:22px; }
+      .uu-login form, .uu-login .done{ padding:16px 16px 24px; } .uu-login .done{ padding:40px 16px; }
+      .uu-login .lanes{ padding-top:0; } .uu-login .lanes div{ height:44px; padding:0 16px; } .uu-login .lanes .cap{ height:40px; }
+    }
+    @media (prefers-reduced-motion:reduce){ .uu-login .kind i{ transition:none; } .uu-login .busy::after{ animation-timing-function:steps(4, end); } }`,
+  js:(root) => {
+    const form = root.querySelector('form'), parts = [...form.querySelectorAll('.part')], f = form.elements, done = root.querySelector('.done');
+    const send = form.querySelector('[type=submit]'), all = form.querySelector('.err.all'), eye = form.querySelector('.eye'), still = matchMedia('(prefers-reduced-motion:reduce)');
+    const LABEL = { login:'ログインする', join:'登録する', forgot:'リンクを送る' }, BUSY = { login:'確かめています', join:'登録しています', forgot:'送っています' };
+    let mode = 'login', timer = 0;
+
+    // 何かが増える・減る前と後で場所を測り、残る物は動かし、増えた物はうすい所から出す
+    function flow(change){
+      const old = new Map(parts.filter((e) => !e.hidden).map((e) => [e, e.getBoundingClientRect().top]));
+      parts.forEach((e) => e.getAnimations().forEach((a) => a.cancel())); change(); if (still.matches) return;
+      parts.filter((e) => !e.hidden).forEach((e) => {
+        const d = old.has(e) ? old.get(e) - e.getBoundingClientRect().top : 0;
+        if (!old.has(e)) e.animate([{ opacity:0 }, { opacity:1 }], { duration:200, delay:100, fill:'backwards' });
+        else if (d) e.animate([{ transform:'translateY(' + d + 'px)' }, { transform:'none' }], { duration:300, easing:'cubic-bezier(.3, .7, .1, 1)' });
+      });
+    }
+    function stop(){ clearTimeout(timer); send.classList.remove('busy'); send.firstChild.textContent = LABEL[mode]; }
+    function clear(){ all.hidden = true; ['name', 'mail', 'pass'].forEach((k) => wrong(f[k], '')); }
+    function wrong(input, text){ input.setAttribute('aria-invalid', !!text); root.querySelector('#' + input.getAttribute('aria-describedby')).textContent = text; }
+    function go(m){                                             // 入れた物は、消さずに持って行く
+      flow(() => {
+        mode = m; stop(); clear();
+        parts.forEach((e) => { e.hidden = !e.dataset.in.split(' ').includes(m); }); form.querySelector('.rule').hidden = m !== 'join';
+      });
+      form.querySelectorAll('.kind button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.go === (m === 'join' ? 'join' : 'login')));
+      root.style.setProperty('--at', m === 'join' ? 1 : 0); f.pass.autocomplete = m === 'join' ? 'new-password' : 'current-password';
+    }
+    function check(){                                           // 送る前に、ここで分かるまちがいだけを確かめる
+      const bad = [];
+      if (mode === 'join' && !f.name.value.trim()) bad.push([f.name, '名前を入れてください。']);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.mail.value.trim())) bad.push([f.mail, f.mail.value ? '「name@example.com」のように、@ とドメインまで入れてください。' : 'メールアドレスを入れてください。']);
+      if (mode !== 'forgot' && !f.pass.value) bad.push([f.pass, 'パスワードを入れてください。']);
+      else if (mode === 'join' && f.pass.value.length < 10) bad.push([f.pass, 'あと' + (10 - f.pass.value.length) + '文字ふやしてください。']);
+      return bad;
+    }
+    form.addEventListener('submit', (e) => {
+      e.preventDefault(); if (send.classList.contains('busy')) return;     // 続けて押しても、1回だけ送る
+      const bad = check(); flow(() => { clear(); bad.forEach(([i, t]) => wrong(i, t)); });
+      if (bad.length) return bad[0][0].focus({ preventScroll:true });
+      send.classList.add('busy'); send.firstChild.textContent = BUSY[mode]; timer = setTimeout(answer, 1100);   // 本番では、ここを fetch にする
+    });
+    function answer(){
+      stop(); const mail = f.mail.value.trim();
+      if (mode === 'login' && f.pass.value.length < 10) return flow(() => { all.textContent = 'メールアドレスかパスワードがちがいます。大文字と小文字も確かめてください。'; all.hidden = false; f.pass.select(); });
+      if (mode === 'join' && mail === 'ruri@example.com') return flow(() => {
+        wrong(f.mail, 'このメールアドレスは、もう登録されています。'); const b = Object.assign(document.createElement('button'), { type:'button', textContent:'入れた物のままログインへ' });
+        b.addEventListener('click', () => { go('login'); f.pass.focus({ preventScroll:true }); }); root.querySelector('#uu-login-me').append(b); f.mail.focus({ preventScroll:true });
+      });
+      const [t, p, b] = { login:['ログインしました', '次の予約は、3月18日（木）の19時、2コースです。', 'ログアウトする'], join:['登録しました', mail + ' へ確かめのメールを送りました。中のリンクを押すと、予約ができるようになります。', 'ログインへ進む'],
+        forgot:['メールを送りました', mail + ' に届くリンクは、30分の間使えます。登録の無いアドレスには届きません。', 'ログインへ戻る'] }[mode];
+      done.querySelector('h3').textContent = t; done.querySelector('p').textContent = p; done.querySelector('button').textContent = b;
+      form.hidden = true; done.hidden = false; done.querySelector('h3').focus({ preventScroll:true });
+    }
+    done.querySelector('button').addEventListener('click', () => { done.hidden = true; form.hidden = false; f.pass.value = ''; go('login'); f.pass.focus({ preventScroll:true }); });
+    root.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { go(b.dataset.go); if (b.dataset.go === 'forgot') f.mail.focus({ preventScroll:true }); }));
+    form.addEventListener('input', (e) => { if (e.target.getAttribute('aria-invalid') === 'true') flow(() => wrong(e.target, '')); if (!all.hidden) flow(() => { all.hidden = true; }); });   // 直しはじめたら、すぐ消す
+    eye.addEventListener('click', () => { const on = f.pass.type === 'password'; f.pass.type = on ? 'text' : 'password'; eye.textContent = on ? 'かくす' : '見せる'; eye.setAttribute('aria-pressed', on); });
+    return () => clearTimeout(timer);
+  },
+  states:[
+    { t:'ログイン', note:'見本では、10文字以上のパスワードならログインできます。' },
+    { t:'新規登録', note:'ログインで入れたメールは、そのまま残ります。名前の欄が増えた分だけ、下へずれました。', do:async (u) => { u.set('[name=mail]', 'aoi@example.com'); await u.wait(80); u.click('[data-go=join]'); } },
+    { t:'パスワードがちがう', note:'どちらがちがうかは書きません（だれのメールが登録ずみかを、教えないため）。', do:async (u) => { u.set('[name=mail]', 'ruri@example.com'); u.set('[name=pass]', 'mizu'); await u.wait(80); u.click('[type=submit]'); await u.wait(1300); } },
+    { t:'登録の足りない所', note:'まちがいは欄のすぐ下に書き、直しはじめたらすぐに消します。', do:async (u) => { u.click('[data-go=join]'); u.set('[name=mail]', 'aoi@example'); u.set('[name=pass]', 'nami25'); await u.wait(80); u.click('[type=submit]'); } },
+    { t:'もう登録ずみ', note:'メールとパスワードを持ったまま、ログインへ切りかえられます。', do:async (u) => { u.click('[data-go=join]'); u.set('[name=name]', '入江るり'); u.set('[name=mail]', 'ruri@example.com'); u.set('[name=pass]', 'oyogu-25-metre'); await u.wait(80); u.click('[type=submit]'); await u.wait(1300); } },
+    { t:'送っている間', note:'ボタンの大きさは変えず、下の線で進みを見せます。', do:async (u) => { u.click('[data-go=forgot]'); u.set('[name=mail]', 'ruri@example.com'); await u.wait(80); u.click('[type=submit]'); await u.wait(500); u.$('[type=submit]').getAnimations({ subtree:true }).forEach((a) => a.pause()); } },
+    { t:'メールを送った', do:async (u) => { u.click('[data-go=forgot]'); u.set('[name=mail]', 'ruri@example.com'); await u.wait(80); u.click('[type=submit]'); await u.wait(1300); }, note:'いつまで使えるかと、届かない時の理由を書きます。' },
+  ],
+  from:[['motion-design/layout', '消さずに残した4字が、理科の横書きから、国語の縦書きへ移る', '両方で使う物は消さず、場所だけを移して、次の組み方へつなぐ']],
+  recipe:[['欄がゆずる', '300ミリ秒、cubic-bezier(.3, .7, .1, 1)。前と後の高さの差を translateY で動かす'], ['増えた欄', '100ミリ秒待ってから、200ミリ秒で出る'], ['送っている間', '見本では1.1秒。ボタンの下の6pxの線が進む'], ['欄とボタンの高さ', '48pxと52px。線は2px、角は丸めない'], ['色', '水 #b9e3e4／青緑 #00606c／文字 #0b2f37／まちがい #b3231b']],
+  reduce:'欄をすべらせず、すぐに組みかえます。送っている間の線は、4段で進めます。',
+  prompt:`温水プールの会員ページに、ログインと新規登録を切りかえるフォームを、HTML・CSS・JavaScriptだけで作ってください。
+【組み方】左に水色（#b9e3e4）の面、右に白い面のフォーム。左にはプールの名前と、コースごとに今泳いでいる人の数を並べ、間を白い破線（ロープの浮き）で区切る。右の上に「ログイン」「新規登録」を20pxの太字で並べ、下の4pxの線で選んだほうを示す。
+【動き】フォームは1つだけにする。新規登録では名前の欄が増え、メールとパスワードの欄は消さずに、増えた分だけ0.3秒で下へすべらせる（前と後の位置の差をtranslateYで動かす）。増えた欄は0.1秒おくれて出す。入れた物は、切りかえても残す。
+【状態】まちがいは欄のすぐ下に、どう直すかまで書き、直しはじめたら消す。ログインできない時は、メールとパスワードのどちらがちがうかを書かない。登録ずみのメールなら、入れた物のままログインへ切りかえるボタンを出す。送っている間は「確かめています」と書き、ボタンの大きさは変えない。パスワードを忘れた時の画面と、送った後の案内も作る。
+【使いやすさ】labelとautocompleteを付け、まちがいをaria-describedbyでつなぎ、最初のまちがいの欄へフォーカスを移す。パスワードは「見せる」で確かめられる。
+【動きを減らす設定】すべらせずに、すぐ組みかえる。`,
+});
+
 const pick = (...k) => k.map((x) => IT[x]).filter(Boolean);
 TABS.push(US.tab({
   intro:'どのサイトやアプリにもある部品に、画面の演出の考え方（目を運ぶ・組みかえる・つなぐ）を1つずつ移しました。上のボタンで<b>途中・失敗・空などの状態</b>を見比べ、コードはそのまま1つのファイルとして使えます。',
