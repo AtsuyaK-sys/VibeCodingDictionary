@@ -11,7 +11,7 @@ const NOW = new Date().getFullYear();
 
 /* ---------- 部品1：めくりカード。list:[[問い, 'ok'|'warn'|'bad', 理由]], labels で ○△× の言葉 ---------- */
 function flip(el, list, labels){
-  el.innerHTML = `<div class="kt"><div class="kt-row"><span class="kt-lbl">予想してからカードを押す</span><button type="button" class="kt-btn sm all" style="margin-left:auto">全部めくる</button></div><div class="lc-cards">${list.map(([q, a, w]) => `<button type="button" class="lc-card"><span class="q">${q}</span><span class="hint">？ 押してめくる</span><span class="a">${MK(a)}<span><b>${labels[a]}</b>　${w}</span></span></button>`).join('')}</div></div>`;
+  el.innerHTML = `<div class="kt"><div class="kt-row"><span class="kt-lbl">予想してからカードを押す</span><button type="button" class="kt-btn all">全部めくる</button></div><div class="lc-cards">${list.map(([q, a, w]) => `<button type="button" class="lc-card"><span class="q">${q}</span><span class="hint">押してめくる</span><span class="a">${MK(a)}<span><b>${labels[a]}</b>　${w}</span></span></button>`).join('')}</div></div>`;
   $$(el, '.lc-card').forEach(b => b.onclick = () => b.classList.toggle('open'));
   $(el, '.all').onclick = () => $$(el, '.lc-card').forEach(b => b.classList.add('open'));
 }
@@ -19,9 +19,9 @@ function flip(el, list, labels){
 /* ---------- 部品2：判定クイズ。cases:[{ q, sub, a, why, how }] ---------- */
 const PICK = { ok:'大丈夫', warn:'条件しだい', bad:'だめ' };
 function judge(el, cases, labels = PICK){
-  el.innerHTML = `<div class="kt"><div class="kt-row"><span class="kt-lbl n"></span><span class="kt-lbl sc" style="margin-left:auto"></span></div><div class="lc-case"></div>
+  el.innerHTML = `<div class="kt"><div class="kt-row"><span class="kt-lbl n"></span><span class="kt-lbl sc"></span></div><div class="lc-case"></div>
     <div class="lc-pick">${['ok', 'warn', 'bad'].map(v => `<button type="button" data-v="${v}"><b>${{ ok:'○', warn:'△', bad:'×' }[v]}</b>${labels[v]}</button>`).join('')}</div>
-    <div class="kt-verdict lc-ans"></div><div class="kt-row"><button type="button" class="kt-btn sm prev">◀ 前へ</button><button type="button" class="kt-btn sm pri nx">次へ ▶</button></div></div>`;
+    <div class="kt-verdict lc-ans"></div><div class="kt-row"><button type="button" class="kt-btn prev">◀ 前へ</button><button type="button" class="kt-btn pri nx">次へ ▶</button></div></div>`;
   let k = 0; const got = {};
   const show = () => { const c = cases[k]; $(el, '.n').textContent = `ケース ${k + 1} / ${cases.length}`; $(el, '.sc').textContent = `正解 ${Object.values(got).filter(Boolean).length} / ${Object.keys(got).length}`;
     $(el, '.lc-case').innerHTML = c.q + (c.sub ? `<small>${c.sub}</small>` : ''); $$(el, '.lc-pick button').forEach(b => b.classList.remove('ok', 'ng'));
@@ -37,7 +37,7 @@ function judge(el, cases, labels = PICK){
 
 /* ---------- 部品3：質問チャート。nodes:{ id:{ q, opts:[[文, 次のid, 補足]] } | { r, nm, d } } ---------- */
 function tree(el, nodes, start = 'root'){
-  el.innerHTML = '<div class="kt"><div class="lc-path"></div><div class="body kt-grow kt-scroll" style="display:flex;flex-direction:column;gap:8px"></div><div class="kt-row"><button type="button" class="kt-btn sm back">◀ 1つ戻る</button><button type="button" class="kt-btn sm reset">最初から</button></div></div>';
+  el.innerHTML = '<div class="kt"><div class="lc-path"></div><div class="lc-body body"></div><div class="kt-row"><button type="button" class="kt-btn back">◀ 1つ戻る</button><button type="button" class="kt-btn reset">最初から</button></div></div>';
   const hist = [];
   const go = (id, label) => { if (label !== undefined) hist.push([id, label]); const n = nodes[id], body = $(el, '.body');
     $(el, '.lc-path').innerHTML = hist.length ? hist.map(h => `<span>${h[1]}</span>`).join('') : '<span>スタート</span>';
@@ -97,7 +97,7 @@ TABS.push({ id:'basics', label:'著作権の基本', icon:'©',
         init:(el) => flip($(el, '.f'), WORKS, { ok:'著作物', warn:'場合による', bad:'原則ならない' }),
         desc:'著作物かどうかは「<b>思想または感情を創作的に表現したもの</b>」（第2条1項1号）かで決まります。プロかどうか、上手かどうかは関係ありません。著作物でなくても、商標・不正競争防止法・契約（利用規約）など<b>別のルール</b>で使えないことがある点に注意。',
         prompt:'次のものが日本の著作権法で著作物にあたるか、理由と根拠（条文や判例の名前）つきで教えて。著作物でない場合でも、ほかの権利（商標・不正競争防止法・利用規約など）で使えない可能性があれば挙げて。最後に、私が自分で確認すべき一次情報も教えて。\n【対象】' },
-      { name:'保護期間の計算機', en:'Copyright term', h:360, tags:['体験'],
+      { name:'保護期間の計算機', en:'Copyright term', h:360, wide:true, tags:['体験'],
         demo:'<div class="kt"><div class="sg"></div><div class="lc-ctl"><b class="yl"></b><input type="range" min="1900" max="' + NOW + '" step="1" aria-label="年"><output></output></div><div class="lc-big res"></div><div class="lc-line"><i></i><b></b></div><div class="kt-verdict note"></div></div>',
         init:(el) => { let t = 0; const r = $(el, 'input'), o = $(el, 'output');
           const draw = () => { const y = +r.value, k = KIND[t]; o.textContent = y + '年';
@@ -105,7 +105,7 @@ TABS.push({ id:'basics', label:'著作権の基本', icon:'©',
             $(el, '.res').innerHTML = alive ? `${end}年12月31日まで保護<small>${end > NOW ? `あと約 ${end - NOW} 年` : '今年いっぱい'}</small>` : `保護期間は終了<small>${end}年12月31日に終了 → パブリックドメイン</small>`;
             const X = (v) => Math.max(0, Math.min(100, (v - 1900) / 230 * 100)), ln = $(el, '.lc-line');
             $(ln, 'i').style.left = X(y) + '%'; $(ln, 'i').style.width = (X(end + 1) - X(y)) + '%'; $(ln, 'b').style.left = X(NOW) + '%';
-            ln.querySelectorAll('span').forEach(s => s.remove()); [[y, ''], [NOW, '今'], [end, '終了']].forEach(([v, n]) => ln.insertAdjacentHTML('beforeend', `<span style="left:${Math.min(92, Math.max(8, X(v)))}%;top:${n === '今' ? 14 : 2}px">${n}${n ? ' ' : ''}${v}</span>`));
+            ln.querySelectorAll('span').forEach(s => s.remove()); [[y, ''], [NOW, '今'], [end, '終了']].forEach(([v, n]) => ln.insertAdjacentHTML('beforeend', `<span style="left:${Math.min(92, Math.max(8, X(v)))}%;top:${n === '今' ? 42 : 0}px">${n}${n ? ' ' : ''}${v}</span>`));
             verdict($(el, '.note'), alive ? 'warn' : 'ok', k.note(y, end) + (alive ? '' : '<br>保護が終わった作品は自由に使えます。ただし<b>新しい翻訳・演奏の録音・写真の撮り下ろし</b>などには、それぞれ別の権利が残っていることがあります。')); };
           $(el, '.sg').append(seg(KIND.map(k => k.l), (i) => { t = i; $(el, '.yl').textContent = KIND[i].y; r.value = KIND[i].d; draw(); }, 0).el);
           r.oninput = draw; },
@@ -158,7 +158,7 @@ TABS.push({ id:'use', label:'他人の作品を使う', icon:'📎',
         desc:'迷ったら「<b>許可・保護期間・例外</b>のどれで使えるのか」を一言で説明できるかを考えます。説明できなければ、使わないか、確かめます。',
         prompt:'【使いたいもの】を【使い方（Webサイト・アプリ・SNS・商用かどうか）】で使いたい。日本の著作権法と一般的な利用規約の考え方で、使える条件・必要な許可・注意点を整理して。判断に必要な情報が足りなければ質問して。断定できない点は「確認が必要」と明記して。' },
       { name:'引用の条件チェッカー', en:'Quotation checklist', h:470, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="lc-checks"></div><div class="kt-verdict res"></div><pre class="lc-out" style="flex:none;max-height:92px"></pre></div>',
+        demo:'<div class="kt"><div class="lc-checks"></div><div class="kt-verdict res"></div><pre class="lc-out"></pre></div>',
         init:(el) => { const box = $(el, '.lc-checks');
           box.innerHTML = QUOTE.map(([a, b], i) => `<label><input type="checkbox" data-i="${i}"><span>${a}<small>${b}</small></span></label>`).join('');
           $(el, '.lc-out').textContent = L('<p>筆者は次のように述べている。</p>', '<blockquote>', '  <p>（引用する文章）</p>', '</blockquote>', '<p>出典：作者名『作品名』（出版社、2025年）', '  / <cite><a href="https://…">ページ名</a></cite></p>', '<p>この指摘について、私は…（自分の意見が主）</p>');
@@ -219,7 +219,7 @@ TABS.push({ id:'oss', label:'OSSライセンス', icon:'📜',
   sections:[
     C('触って理解する', [
       { name:'主なライセンスを比べる', en:'Compare licenses', h:440, wide:true, tags:['基本','体験','最重要'],
-        demo:'<div class="kt"><div class="sg"></div><div class="lc-sum sm"></div><div class="lc-cols"><div><h4>✅ できること</h4><ul class="c1"></ul></div><div><h4>📝 条件（守ること）</h4><ul class="c2"></ul></div><div><h4>⚠ 制限</h4><ul class="c3"></ul></div></div></div>',
+        demo:'<div class="kt"><div class="sg"></div><div class="lc-sum sm"></div><div class="lc-cols"><div><h4>できること</h4><ul class="c1"></ul></div><div><h4>条件（守ること）</h4><ul class="c2"></ul></div><div><h4>制限</h4><ul class="c3"></ul></div></div></div>',
         init:(el) => $(el, '.sg').append(seg(LIC.map(l => l.nm), (i) => { const l = LIC[i];
           $(el, '.sm').innerHTML = `<b>${l.nm}</b>　<code>${l.id === 'NONE' ? '（なし）' : 'SPDX: ' + l.id}</code>　${l.kind}<br>${l.sum}<br><span class="kt-note">例：${l.ex}</span>`;
           $(el, '.c1').innerHTML = l.can.map(x => `<li>${x}</li>`).join(''); $(el, '.c2').innerHTML = l.must.map(x => `<li>${x}</li>`).join(''); $(el, '.c3').innerHTML = l.lim.map(x => `<li>${x}</li>`).join(''); }, 0).el),
@@ -300,8 +300,8 @@ TABS.push({ id:'mine', label:'自分の作品に付ける', icon:'🏷',
       { name:'質問に答えてライセンスを選ぶ', en:'License chooser', h:420, tags:['体験','最重要'], demo:'<div class="t"></div>', init:(el) => tree($(el, '.t'), CHOOSE),
         desc:'迷ったら、コードは <b>MIT</b>、文章・画像は <b>CC BY 4.0</b> が定番です。コードと文章・画像でライセンスを分けることもできます（例：コードは MIT、イラストは CC BY）。',
         prompt:'私は【作ったもの】を公開したい。【希望：例 誰でも自由に使ってほしい／改良版も公開してほしい／商用は避けたい】。合いそうなライセンスを2〜3個、メリット・デメリットを比べて提案して。コード部分と画像・文章部分で分けるべきかも教えて。' },
-      { name:'LICENSE・表記メーカー', en:'License text generator', h:450, tags:['体験','実践'],
-        demo:'<div class="kt"><div class="sg"></div><div class="lc-form"><span>年</span><input class="kt-in y" type="number" min="1990" max="2100"><span>名前</span><input class="kt-in n" type="text" value="あなたの名前（ハンドル名でも可）"><span>作品名</span><input class="kt-in t" type="text" value="作品名"></div><div class="kt-note hint"></div><pre class="lc-out"></pre><div class="kt-row"><button type="button" class="kt-btn sm pri cp">コピー</button></div></div>',
+      { name:'LICENSE・表記メーカー', en:'License text generator', h:450, wide:true, tags:['体験','実践'],
+        demo:'<div class="kt"><div class="sg"></div><div class="lc-form"><span>年</span><input class="kt-in y" type="number" min="1990" max="2100"><span>名前</span><input class="kt-in n" type="text" value="あなたの名前（ハンドル名でも可）"><span>作品名</span><input class="kt-in t" type="text" value="作品名"></div><div class="kt-note hint"></div><pre class="lc-out"></pre><div class="kt-row"><button type="button" class="kt-btn pri cp">コピー</button></div></div>',
         init:(el) => { let g = 0; $(el, '.y').value = NOW;
           const up = () => { const [, hint, f] = GEN[g]; $(el, '.hint').textContent = hint; $(el, '.lc-out').textContent = f($(el, '.y').value, $(el, '.n').value.trim() || 'あなたの名前', $(el, '.t').value.trim() || '作品名'); };
           $(el, '.sg').append(seg(GEN.map(x => x[0]), (i) => { g = i; up(); }, 0).el);
