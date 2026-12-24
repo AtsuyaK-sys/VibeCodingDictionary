@@ -1327,6 +1327,270 @@ IT.filter = US.item({
 【動きを減らす設定】動かさずに並べかえる。`,
 });
 
+IT.save = US.item({
+  cls:'uc-save', name:'あとで読むボタンと、保存した数', en:'Save for later button with count', tags:['ボタン', '保存', '取り消し'],
+  desc:'町の新聞の、くらしの面です。<b>しおりを押すと、中心から色が開き、小さなしおりが右上の「あとで読む」まで動いて、数が1つ増えます。</b>どこに入ったかが、見れば分かります。通信の返事は待たずに変え、保存できなかった時は元に戻して、理由をボタンのすぐ下に出します。ログインが要る時も、押した記事はおぼえておきます。',
+  html:`
+    <div class="app">
+      <header>
+        <h3>くらし</h3>
+        <p>3月28日（日）</p>
+        <div class="keep">
+          <button type="button" class="toggle" aria-expanded="false" aria-controls="uc-save-later">あとで読む<span class="num"><b>1</b></span></button>
+          <section class="later" id="uc-save-later" aria-label="あとで読む記事" hidden></section>
+        </div>
+      </header>
+      <div class="news">
+        <article data-id="market">
+          <h4>朝市の日曜開催、<wbr>4月から<wbr>月2回に</h4>
+          <p>港の朝市は、いまの第2日曜に加えて、第4日曜にも開かれます。出店はおよそ60店の見込みで、車は小学校の校庭にも止められます。雨の日は、市場の中で開きます。</p>
+          <footer><span>読むのに4分</span><button type="button" class="mark"></button></footer>
+        </article>
+        <article data-id="library">
+          <h4>図書館の返却ポスト、駅の改札横にも</h4>
+          <footer><span>読むのに2分</span><button type="button" class="mark"></button></footer>
+        </article>
+        <article data-id="inn">
+          <h4>空き家を直して小さな宿に　高校生が設計</h4>
+          <footer><span>読むのに6分</span><button type="button" class="mark"></button></footer>
+        </article>
+        <article data-id="lunch">
+          <h4>給食の米粉パン、月1回から3回へ</h4>
+          <footer><span>読むのに3分</span><button type="button" class="mark"></button></footer>
+        </article>
+      </div>
+      <p class="voice" role="status"></p>
+    </div>`,
+  css:`
+    .uc-save{
+      --main:#8e1f4b;        /* 保存した印の色。ここだけに使う */
+      --ink:#111; --soft:#555; --line:#bdbdbd; --focus:#1a5fb4;
+      --open:380ms;          /* しおりが開く */
+      --fly:520ms;           /* 右上まで動く */
+      --roll:240ms;          /* 数が入れかわる */
+      --bloom:linear(0, .34 14%, .82 32%, 1.08 50%, 1.05 66%, .99 84%, 1);
+      color:var(--ink); background:#fff;
+    }
+    .uc-save .app{ position:relative; padding:20px 32px 32px; }
+    .uc-save header{ display:flex; align-items:center; gap:16px; padding-bottom:12px; border-bottom:5px solid var(--ink); }
+    .uc-save h3{ margin:0; font-size:36px; font-weight:900; line-height:1.2; letter-spacing:.04em; }
+    .uc-save header p{ margin:10px 0 0; font-size:14px; }
+    .uc-save .keep{ position:relative; margin-left:auto; }
+    .uc-save button{ min-height:44px; border:0; border-radius:0; background:none; font-size:15px; font-weight:700; cursor:pointer; }
+    .uc-save button:focus-visible{ outline:3px solid var(--focus); outline-offset:1px; }
+    .uc-save .toggle{ display:flex; align-items:center; gap:8px; padding:0 0 0 8px; white-space:nowrap; }
+    /* 数。古い数が上へ、新しい数が下から入る */
+    .uc-save .num{ display:grid; place-items:center; min-width:32px; height:32px; padding:0 8px; overflow:hidden; background:var(--main); color:#fff; font-size:17px; line-height:32px; font-variant-numeric:tabular-nums; }
+    .uc-save .num b{ grid-area:1 / 1; }
+    .uc-save .num.none{ background:#fff; color:var(--ink); box-shadow:inset 0 0 0 2px var(--ink); }
+
+    .uc-save .news{ display:grid; grid-template-columns:1.35fr 1fr; grid-template-rows:repeat(3, auto); gap:0 48px; background:linear-gradient(var(--line) 0 0) calc((100% - 48px) * .5745 + 24px) 20px / 1px 100% no-repeat; }   /* 段の間の、縦の線 */
+    .uc-save article{ display:grid; align-content:space-between; gap:4px; padding:14px 0 8px; border-top:1px solid var(--line); }
+    .uc-save article:nth-child(-n+2){ border-top:0; }
+    .uc-save article:first-child{ grid-row:1 / 4; align-content:start; padding-top:20px; }
+    .uc-save h4{ margin:0; font-size:19px; font-weight:700; line-height:1.5; word-break:auto-phrase; }
+    .uc-save article:first-child h4{ font-size:36px; font-weight:900; line-height:1.35; word-break:keep-all; }
+    .uc-save article p{ margin:12px 0 8px; font-size:16px; line-height:1.9; }
+    .uc-save footer{ position:relative; display:flex; align-items:center; justify-content:space-between; font-size:14px; color:var(--soft); }
+
+    /* しおり。線の絵の上に、同じ形の色を重ね、まん中から丸く開く */
+    .uc-save .mark{ display:flex; align-items:center; gap:8px; width:108px; padding:0 0 0 8px; color:var(--ink); white-space:nowrap; }
+    .uc-save svg{ width:20px; height:24px; overflow:visible; }
+    .uc-save svg path{ fill:none; stroke:currentColor; stroke-width:2; stroke-linejoin:round; }
+    .uc-save svg .fill{ fill:var(--main); stroke:var(--main); clip-path:circle(0 at 50% 45%); transition:clip-path 160ms ease-in; }
+    .uc-save .mark svg{ transform:rotate(0) scale(1); }
+    .uc-save .on svg .fill{ clip-path:circle(90% at 50% 45%); transition:clip-path var(--open) cubic-bezier(.2, .7, .3, 1); }
+    .uc-save .on.now svg{ animation:uc-save-bloom var(--open) var(--bloom); }     /* 少しねじれて閉じた所から、ほどけて開く */
+    @keyframes uc-save-bloom{ from{ transform:rotate(-24deg) scale(.7); } }
+    .uc-save .seed{ position:absolute; left:0; top:0; z-index:3; width:20px; height:24px; pointer-events:none; }
+    .uc-save .seed path{ fill:var(--main); stroke:var(--main); }
+
+    /* 押した所のすぐ下に出す、知らせ */
+    .uc-save .say{ position:absolute; right:0; top:100%; z-index:2; width:min(320px, 100cqw - 32px); padding:14px 16px 8px; border:2px solid var(--ink); background:#fff; color:var(--ink); font-size:15px; line-height:1.6; }
+    .uc-save .say.up{ top:auto; bottom:100%; }              /* 下に入らない時は、上へ */
+    .uc-save .say p{ margin:0; font-size:15px; line-height:1.6; word-break:auto-phrase; }
+    .uc-save .say button, .uc-save .later button{ min-width:44px; padding:0; text-align:left; text-decoration:underline; text-underline-offset:4px; white-space:nowrap; }
+    .uc-save .say button + button{ margin-left:24px; }
+    .uc-save .later{ position:absolute; right:0; top:calc(100% + 4px); z-index:2; width:min(400px, 100cqw - 32px); padding:8px 20px; border:2px solid var(--ink); background:#fff; font-size:15px; }
+    .uc-save .later ul{ margin:0; padding:0; list-style:none; }
+    .uc-save .later li{ display:grid; grid-template-columns:1fr auto; align-items:center; gap:16px; padding:6px 0; line-height:1.5; }
+    .uc-save .later li span{ word-break:auto-phrase; }
+    .uc-save .later button{ text-align:right; }
+    .uc-save .later li + li{ border-top:1px solid var(--line); }
+    .uc-save .later .off span{ color:var(--soft); text-decoration:line-through; }
+    .uc-save .later p{ margin:8px 0; font-size:15px; line-height:1.7; word-break:auto-phrase; }
+    .uc-save .voice{ position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip-path:inset(50%); }
+    .uc-save [hidden]{ display:none; }
+
+    @container (max-width:680px){
+      .uc-save .app{ padding:12px 16px 24px; }
+      .uc-save header{ display:grid; grid-template-columns:1fr auto; gap:0 12px; }
+      .uc-save h3{ font-size:28px; }
+      .uc-save header p{ grid-row:2; margin:0; font-size:13px; }
+      .uc-save .keep{ grid-area:1 / 2 / 3 / 3; }
+      .uc-save .news{ grid-template-columns:1fr; background:none; }
+      .uc-save article:nth-child(2){ border-top:1px solid var(--line); }
+      .uc-save article:first-child{ grid-row:auto; padding-top:16px; }
+      .uc-save article:first-child h4{ font-size:25px; }
+      .uc-save article p{ font-size:15px; line-height:1.8; }
+    }
+    @media (prefers-reduced-motion:reduce){
+      .uc-save svg .fill, .uc-save .on svg .fill{ transition:none; }
+      .uc-save .on.now svg{ animation:none; }
+    }`,
+  js:(root) => {
+    const app = root.querySelector('.app'), toggle = root.querySelector('.toggle'), later = root.querySelector('.later');
+    const num = root.querySelector('.num'), voice = root.querySelector('.voice');
+    const calm = matchMedia('(prefers-reduced-motion:reduce)');
+    const SHAPE = 'M3 2h14v19l-7-5-7 5z';
+    const ms = (name) => parseFloat(getComputedStyle(root).getPropertyValue(name));
+    const saved = new Set(['library']), turn = {}, timers = new Set();
+    const wait = (t) => new Promise((ok) => timers.add(setTimeout(ok, t)));
+    const buttons = [...root.querySelectorAll('.mark')], idOf = (b) => b.closest('article').dataset.id;
+    const title = (id) => root.querySelector(`[data-id=${id}] h4`).textContent;
+
+    // ここを、本物の通信に替える。試す時は data-fail で次の1回が失敗し、data-guest でログイン前になる
+    async function send(){
+      await wait(700);
+      if (root.dataset.fail){ delete root.dataset.fail; throw new Error('fail'); }
+    }
+
+    buttons.forEach((b) => {
+      b.innerHTML = `<svg viewBox="0 0 20 24" aria-hidden="true"><path d="${SHAPE}"/><path class="fill" d="${SHAPE}"/></svg><span></span>`;
+      paint(b);
+      b.addEventListener('click', () => press(b));
+    });
+    function paint(b, now = false){
+      const on = saved.has(idOf(b));
+      b.classList.toggle('on', on);
+      b.classList.toggle('now', on && now);
+      const words = on ? '保存ずみ' : 'あとで読む';           // 言葉で状態を伝えるので、aria-pressed は付けない
+      b.querySelector('span').textContent = words;
+      b.setAttribute('aria-label', `${words}：${title(idOf(b))}`);
+    }
+    // 数を入れかえる。増えた時は下から、減った時は上から
+    function count(){
+      const old = num.querySelector('b:last-child'), n = saved.size, up = n > +old.textContent ? 1 : -1;
+      if (n === +old.textContent) return;
+      const b = document.createElement('b');
+      b.textContent = n; num.append(b); num.classList.toggle('none', !n);
+      if (calm.matches) return old.remove();
+      const move = { duration:ms('--roll'), easing:'cubic-bezier(.3, .8, .3, 1)', fill:'both' };
+      b.animate({ transform:[`translateY(${up * 32}px)`, 'none'] }, move);
+      old.animate({ transform:['none', `translateY(${up * -32}px)`] }, move).finished.then(() => old.remove());
+    }
+    // 小さなしおりを、押した所から右上の数まで動かす
+    async function fly(b){
+      if (calm.matches) return;
+      const o = app.getBoundingClientRect(), a = b.querySelector('svg').getBoundingClientRect(), z = num.getBoundingClientRect();
+      const seed = document.createElement('div');
+      seed.className = 'seed';
+      seed.innerHTML = `<svg viewBox="0 0 20 24"><path d="${SHAPE}"/></svg>`;
+      app.append(seed);
+      const x0 = a.left - o.left, y0 = a.top - o.top, x1 = z.left - o.left + z.width / 2 - 10, y1 = z.top - o.top + 4;
+      await seed.animate([
+        { transform:`translate(${x0}px, ${y0}px)`, easing:'cubic-bezier(.4, 0, .7, .6)' },
+        { transform:`translate(${x0 + (x1 - x0) * .3}px, ${y0 + (y1 - y0) * .55 - 12}px) scale(.9)`, offset:.45, easing:'cubic-bezier(.3, .4, .3, 1)' },
+        { transform:`translate(${x1}px, ${y1}px) scale(.7)` },
+      ], { duration:ms('--fly') }).finished;
+      seed.remove();
+    }
+
+    async function set(id, on, b){
+      on ? saved.add(id) : saved.delete(id);
+      buttons.filter((x) => idOf(x) === id).forEach((x) => paint(x, true));
+      if (on && b) await fly(b);
+      count();
+    }
+    async function press(b){
+      const id = idOf(b), on = !saved.has(id);
+      hush();
+      if (root.dataset.guest) return askLogin(b);
+      const me = turn[id] = (turn[id] || 0) + 1;            // 続けて押した時は、最後の1回だけを見る
+      set(id, on, b);
+      voice.textContent = on ? `保存しました。あとで読むは${saved.size}件です` : `外しました。あとで読むは${saved.size}件です`;
+      try{ await send(); }
+      catch(e){
+        if (me !== turn[id]) return;
+        set(id, !on);
+        say(b, `${on ? '保存' : '外すことが'}できませんでした。通信を確かめて、もう一度押してください。`, [['閉じる', hush]]);
+      }
+    }
+
+    function hush(){ root.querySelectorAll('.say').forEach((s) => s.remove()); }
+    function say(b, words, acts){
+      hush();
+      const s = document.createElement('div');
+      s.className = 'say'; s.setAttribute('role', 'alert');
+      s.innerHTML = '<p></p>'; s.firstChild.textContent = words;
+      for (const [t, f] of acts){
+        const x = document.createElement('button');
+        x.type = 'button'; x.textContent = t;
+        x.addEventListener('click', () => { f(x); if (!x.isConnected) b.focus({ preventScroll:true }); });
+        s.append(x);
+      }
+      b.after(s);
+      s.classList.toggle('up', s.getBoundingClientRect().bottom > app.getBoundingClientRect().bottom - 4);
+    }
+    function askLogin(b){
+      say(b, '保存するには、ログインが要ります。この記事は、おぼえておきます。', [
+        ['ログインする', async (x) => {
+          x.textContent = 'ログインしています';
+          await wait(900);
+          if (!x.isConnected) return;
+          delete root.dataset.guest; hush(); b.focus({ preventScroll:true });
+          if (!saved.has(idOf(b))) press(b);               // 押した記事を、そのまま保存する
+        }],
+        ['やめる', hush],
+      ]);
+    }
+
+    // 保存した一覧。外しても、閉じるまでは行を残し、すぐ戻せる
+    function list(){
+      const ids = [...saved];
+      later.innerHTML = ids.length ? '<ul></ul>' : '<p>まだありません。記事のしおりを押すと、ここに入ります。</p>';
+      ids.forEach((id) => {
+        const li = document.createElement('li');
+        li.innerHTML = '<span></span><button type="button"></button>';
+        li.firstChild.textContent = title(id);
+        const b = li.lastChild, draw = () => { const on = saved.has(id); li.className = on ? '' : 'off'; b.textContent = on ? '外す' : '戻す'; b.setAttribute('aria-label', `${title(id)}を${b.textContent}`); };
+        b.addEventListener('click', () => { turn[id] = (turn[id] || 0) + 1; set(id, !saved.has(id)); draw(); });
+        draw(); later.querySelector('ul').append(li);
+      });
+    }
+    function show(on){
+      if (on) list();
+      later.hidden = !on; toggle.setAttribute('aria-expanded', String(on));
+    }
+    toggle.addEventListener('click', () => { hush(); show(later.hidden); });
+    root.addEventListener('pointerdown', (e) => { if (!e.target.closest('.keep')) show(false); });
+    root.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (!later.hidden){ show(false); toggle.focus({ preventScroll:true }); }
+      hush();
+    });
+    return () => timers.forEach(clearTimeout);
+  },
+  states:[
+    { t:'ふつう', note:'しおりを押すと保存、もう一度押すと外れます。' },
+    { t:'保存した', do:async (u) => { await u.wait(300); u.click('[data-id=market] .mark'); await u.wait(900); } },
+    { t:'保存した一覧', note:'「外す」を押しても、閉じるまでは行が残り、すぐ戻せます。', do:async (u) => { u.click('[data-id=market] .mark'); u.click('[data-id=inn] .mark'); await u.wait(900); u.click('.toggle'); u.click('.later li:nth-child(2) button'); await u.wait(400); } },
+    { t:'一覧が空', do:async (u) => { u.click('[data-id=library] .mark'); await u.wait(300); u.click('.toggle'); await u.wait(200); } },
+    { t:'ログインが要る', note:'ログインすると、押した記事をそのまま保存します。押し直さなくてすみます。', do:async (u) => { u.root.dataset.guest = 1; u.click('[data-id=market] .mark'); await u.wait(200); } },
+    { t:'保存できなかった', note:'先に変えた色と数を元に戻し、理由を押した所の下に出します。', do:async (u) => { u.root.dataset.fail = 1; u.click('[data-id=market] .mark'); await u.wait(1300); } },
+  ],
+  from:[['motion-creatures/plant', '朝顔のつぼみがほどけて開く', 'ねじれて閉じた形から、ほどけながら中心を開く']],
+  recipe:[['しおりが開く', '380ミリ秒。-24度・70%の大きさから、少し大きくなりすぎて戻る'], ['閉じる', '160ミリ秒'], ['右上まで動く', '520ミリ秒。はじめの45%で、道のり半分ほどをゆっくり持ち上がる'], ['数が入れかわる', '240ミリ秒。増えた時は下から、減った時は上から'], ['返事を待つ前に変える', '失敗した時は、色と数を元に戻す'], ['ボタンの幅', '言葉が変わっても108pxのまま'], ['色', '印 #8e1f4b／文字と線 #111']],
+  reduce:'しおりの色と数を、動かさずにすぐ替えます。右上へ動く小さなしおりは出しません。',
+  prompt:`町の新聞の記事一覧に、「あとで読む」のしおりボタンと、保存した数を付けてください。HTML・CSS・JavaScriptだけで作ります。白地に黒い太い見出し、上に太い線。色はしおりと数だけに使います（#8e1f4b）。
+【押した時】返事を待たずに変える。しおりの中心から色が丸く開く（380ミリ秒。-24度ねじれた70%の大きさから、少し行きすぎて止まる）。同時に、小さなしおりが右上の「あとで読む」の数まで520ミリ秒で動き、着いたら数が下から入れかわる（240ミリ秒）。文字は「あとで読む」から「保存ずみ」に替え、幅は変えない。
+【失敗】色と数を元に戻し、「保存できませんでした。通信を確かめて、もう一度押してください。」を、押したボタンのすぐ下に出す。続けて押した時は、最後の1回だけを見る。
+【ログインが要る時】押した記事をおぼえ、「ログインする」「やめる」を出す。ログインしたら、そのまま保存する。
+【一覧】右上を押すと、保存した記事が開く。「外す」を押しても閉じるまで行を残し、「戻す」に替える。0件の時は、入れ方を書く。
+【使いやすさ】ボタンの読み上げ名は「保存ずみ：記事の見出し」。言葉で状態が分かるので、aria-pressed は付けない。数の変わり方は role="status" で読み上げる。Escで閉じる。
+【動きを減らす設定】色と数をすぐ替え、飛ぶしおりは出さない。`,
+});
+
 TABS.push(US.tab({
   intro:'どのサイトやアプリにもある部品に、生き物の動きを1つずつ移しました。上のボタンで<b>途中・失敗・空などの状態</b>を見比べ、コードはそのまま1つのファイルとして使えます。',
   sections:[
