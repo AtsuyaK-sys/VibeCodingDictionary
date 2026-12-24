@@ -203,7 +203,7 @@ IT.price = US.item({
     <div class="plans">
       <div class="frame"></div>
       <section class="plan"><p class="why"></p><h4>ライト</h4><p class="yen"><b><span></span></b>円／月</p><p class="sum"></p><div class="year" aria-hidden="true"></div><ul><li>シフトの作成と配布</li><li>休みの希望を集める</li><li>30人まで</li></ul><button type="button"></button></section>
-      <section class="plan"><p class="why"></p><h4>スタンダード</h4><p class="yen"><b><span></span></b>円／月</p><p class="sum"></p><div class="year" aria-hidden="true"></div><ul><li>ライトでできること全部</li><li>給与の計算と、人件費の見込み</li><li>150人まで</li></ul><button type="button"></button></section>
+      <section class="plan"><p class="why"></p><h4>スタンダード</h4><p class="yen"><b><span></span></b>円／月</p><p class="sum"></p><div class="year" aria-hidden="true"></div><ul><li>ライトでできること全部</li><li>給与と人件費の見込み</li><li>150人まで</li></ul><button type="button"></button></section>
       <section class="plan"><p class="why"></p><h4>チェーン</h4><p class="yen"><b><span></span></b>円／月</p><p class="sum"></p><div class="year" aria-hidden="true"></div><ul><li>スタンダードでできること全部</li><li>ほかの店への応援を組む</li><li>300人まで</li></ul><button type="button"></button></section>
     </div>
     <div class="done" role="status"><p>年払いは、10か月分の料金で12か月使えます。途中でやめた時は、残りの月の分をお返しします。</p><button type="button" hidden>取り消す</button></div>
@@ -422,7 +422,7 @@ IT.story = US.item({
     @container (max-width:720px){
       .uu-story .list, .uu-story .art{ padding:0 16px 24px; }
       .uu-story .top{ padding-top:12px; margin-bottom:16px; } .uu-story .top h3{ font-size:24px; }
-      .uu-story ul{ grid-template-columns:repeat(auto-fill, minmax(min(100%, 272px), 1fr)); gap:28px 20px; }
+      .uu-story ul{ grid-template-columns:repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap:28px 20px; }
       .uu-story .art{ grid-template-columns:minmax(0, 1fr) minmax(252px, 43%); gap:0 20px; } .uu-story .ttl{ font-size:27px; }
     }
     @container (max-width:560px){
