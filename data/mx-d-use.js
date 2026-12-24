@@ -6,6 +6,11 @@
 const IT = {}, CK = '2026年12月25日';
 // 立体ができる（または、出せないと分かる）まで待つ
 const ready = async (u) => { for (let i = 0; i < 100 && !u.root.classList.contains('is-3d') && u.$('.retry').hidden; i++) await u.wait(100); await u.wait(500); };
+// ファイルを近づける・落とす（本物の引っぱる動きと同じ出来事を起こす）
+const bring = (u, name, type, size, act, q = '[data-k=front]') => {
+  const dt = new DataTransfer(), el = u.$('.slot' + q), r = el.getBoundingClientRect(); dt.items.add(new File([type === 'application/pdf' ? '%PDF-1.7' : '', new ArrayBuffer(size)], name, { type }));
+  for (const n of act === 'drop' ? ['drop'] : ['dragenter', 'dragover']) u.$('.table').dispatchEvent(new DragEvent(n, { bubbles:true, cancelable:true, dataTransfer:dt, clientX:r.x + r.width / 2, clientY:r.y + r.height / 2 }));
+};
 // カードの入力を、裏の番号のほかは書いた所にする
 const fill = (u, n = '9900123405670011') => { u.set('[data-at=num]', n); u.set('[data-at=who]', 'HARU MORITA'); u.set('[data-at=till]', '0529'); };
 
@@ -535,6 +540,148 @@ IT.stack = US.item({
 【使いやすさ】ラジオボタンで作り、矢印キーで選べるようにする。選んだ札には丸の印も付け、色だけで伝えない。
 【見た目】背景はうすい緑がかった灰色（#edf1ee）、店の色は深い緑（#1f4a38）。札の色は緑・えんじ・うすい黄・灰。スマホでは注文の内容を下に置く。
 【動きを減らす設定】途中を見せず、すぐ開いた形にする。`,
+});
+
+IT.card = US.item({
+  cls:'ud-flip', name:'裏返るカード番号の入力', en:'Flipping card number form', tags:['支払い', 'フォーム', '入力の確認'],
+  desc:'スイミングスクールの月会費に使うカードを登録する場面です。<b>「裏の3けた」の欄に進むと、カードがくるりと裏返り、番号の場所が見えます。</b>書いた字はすぐカードの同じ場所に出て、いま書いている所には黄色い枠が付きます。見本なので、本物の番号は入れないでください。本番では、決済会社が用意する入力欄を使い、番号を自分のサーバーで預からないようにします。',
+  html:`
+    <div class="page">
+      <div class="desk">
+        <div class="space"><div class="plastic" aria-hidden="true">
+          <div class="rim"></div>
+          <div class="front"><i class="chip"></i><p class="num"></p><p class="who"></p><p class="till"></p><i class="rope"></i></div>
+          <div class="rear"><i class="band"></i><p class="sign"><span class="cvc"></span></p><small>白い帯の、右はしの3けたです</small></div>
+        </div></div>
+        <i class="shade"></i>
+        <button type="button" class="flip">裏を見る</button>
+      </div>
+      <form novalidate>
+        <h3>月会費を払うカード</h3>
+        <p class="plan">水曜コース　8,250円（毎月27日）</p>
+        <div class="f"><label for="ud-flip-n">カード番号</label><input id="ud-flip-n" data-at="num" inputmode="numeric" autocomplete="off" aria-describedby="ud-flip-ne"><p class="er" id="ud-flip-ne"></p></div>
+        <div class="f"><label for="ud-flip-w">カードに書いてある名前</label><input id="ud-flip-w" data-at="who" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="ud-flip-we"><p class="er" id="ud-flip-we"></p></div>
+        <div class="two">
+          <div class="f"><label for="ud-flip-t">期限（月 / 年）</label><input id="ud-flip-t" data-at="till" inputmode="numeric" autocomplete="off" aria-describedby="ud-flip-te"><p class="er" id="ud-flip-te"></p></div>
+          <div class="f"><label for="ud-flip-c">裏の3けた</label><input id="ud-flip-c" data-at="cvc" inputmode="numeric" autocomplete="off" aria-describedby="ud-flip-ce"><p class="er" id="ud-flip-ce"></p></div>
+        </div>
+        <p class="all" role="alert"></p>
+        <button type="submit" class="go2">このカードを登録する</button>
+        <p class="care">見本です。試す時は 9900 1234 0567 0011 を使ってください。</p>
+      </form>
+      <div class="ok2" hidden><h3 tabindex="-1">カードを登録しました</h3><p>次の支払いは1月27日（水）、8,250円です。支払いの3日前に、メールで知らせます。</p><button type="button" class="again">別のカードに替える</button></div>
+    </div>`,
+  css:`
+    .ud-flip{
+      --main:#0059a6;        /* スクールの青。カードもボタンもこの色 */
+      --rope:#ffcc33;        /* コースロープの黄。いま書いている所の印 */
+      --ink:#101820; --sub:#4a5763; --field:#eaf3f9; --bad:#c4161c; --focus:#0059a6;
+      --turn:.52s;           /* 裏返る速さ */
+      --spring:cubic-bezier(.3, 1.22, .5, 1);   /* 少しだけ行きすぎて止まる */
+      color:var(--ink); background:#fff;
+    }
+    .ud-flip .page{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); min-height:500px; }
+    .ud-flip .desk{ position:relative; display:grid; place-content:center; justify-items:center; padding:32px 24px 24px; background:#d3e6f1; background-image:linear-gradient(#fff 2px, transparent 2px), linear-gradient(90deg, #fff 2px, transparent 2px); background-size:36px 36px; background-position:-1px -1px; }   /* プールのタイル */
+    .ud-flip .space{ perspective:1100px; } .ud-flip .plastic{ position:relative; width:min(392px, 100cqi - 56px); aspect-ratio:1.586; transform-style:preserve-3d; transform:rotateX(5deg) rotateY(-13deg); transition:transform var(--turn) var(--spring); }
+    .ud-flip.is-back .plastic{ transform:rotateX(5deg) rotateY(-193deg); }
+    .ud-flip .front, .ud-flip .rear, .ud-flip .rim{ position:absolute; inset:0; border-radius:14px; } .ud-flip .rim{ background:#003a70; }          /* 厚み */
+    .ud-flip .front, .ud-flip .rear{ background:var(--main); color:#fff; backface-visibility:hidden; -webkit-backface-visibility:hidden; overflow:hidden; } .ud-flip .front{ transform:translateZ(2.5px); } .ud-flip .rear{ transform:rotateY(180deg) translateZ(2.5px); }
+    .ud-flip .plastic p{ position:absolute; margin:0; padding:2px 6px; border-radius:3px; line-height:1.3; white-space:nowrap; font-variant-numeric:tabular-nums; outline:2px solid transparent; transition:outline-color .15s; }
+    .ud-flip .chip{ position:absolute; left:8%; top:17%; width:13%; aspect-ratio:1.3; border-radius:5px; background:linear-gradient(90deg, transparent 32%, #8a94a0 32% 35%, transparent 35% 65%, #8a94a0 65% 68%, transparent 68%), linear-gradient(transparent 47%, #8a94a0 47% 52%, transparent 52%), #cfd6dc; }
+    .ud-flip .num{ left:6.5%; top:43%; font-size:clamp(17px, 6.1cqi, 28px); font-weight:600; letter-spacing:.02em; } .ud-flip .who, .ud-flip .till{ bottom:9%; font-size:15px; letter-spacing:.04em; } .ud-flip .who{ left:6.5%; max-width:62%; overflow:hidden; text-overflow:clip; } .ud-flip .till{ right:6.5%; }
+    .ud-flip .plastic span.no{ opacity:.55; }
+    .ud-flip .rope{ position:absolute; left:0; right:0; top:71%; height:5px; background:repeating-linear-gradient(90deg, #fff 0 18px, var(--rope) 18px 36px); }
+    .ud-flip .band{ position:absolute; left:0; right:0; top:12%; height:19%; background:#0b1a28; } .ud-flip .rear .sign{ left:7%; right:7%; top:44%; height:17%; background:#fff; color:var(--ink); display:flex; align-items:center; justify-content:flex-end; font-size:20px; }
+    .ud-flip .cvc{ padding:0 8px; border-radius:3px; outline:3px solid transparent; letter-spacing:.12em; } .ud-flip .rear small{ position:absolute; left:7%; right:7%; bottom:12%; font-size:13px; }
+    .ud-flip[data-at=num] .num, .ud-flip[data-at=who] .who, .ud-flip[data-at=till] .till, .ud-flip[data-at=cvc] .cvc{ outline-color:var(--rope); } .ud-flip[data-at=cvc] .cvc{ background:var(--rope); }
+    .ud-flip .shade{ width:min(330px, 100cqi - 100px); height:18px; margin-top:22px; border-radius:50%; background:#07365c; opacity:.32; filter:blur(9px); }
+    .ud-flip .flip{ min-height:44px; margin-top:8px; padding:0 20px; border:0; border-radius:4px; background:#fff; color:var(--main); font-size:15px; font-weight:700; cursor:pointer; } .ud-flip .flip:hover{ background:var(--main); color:#fff; }
+    .ud-flip form, .ud-flip .ok2{ padding:32px 36px 28px; } .ud-flip .ok2{ align-self:center; }
+    .ud-flip h3{ margin:0; font-size:24px; line-height:1.4; font-weight:800; outline:none; } .ud-flip .plan{ margin:4px 0 18px; font-size:15px; color:var(--sub); }
+    .ud-flip .f label{ font-size:14px; font-weight:700; } .ud-flip .two{ display:grid; grid-template-columns:1fr 1fr; gap:0 16px; }
+    .ud-flip input{ display:block; width:100%; height:46px; margin-top:4px; padding:0 12px; border:0; border-bottom:2px solid var(--ink); border-radius:0; background:var(--field); font:inherit; font-size:18px; font-variant-numeric:tabular-nums; } .ud-flip input[aria-invalid=true]{ border-bottom:4px solid var(--bad); background:#fdeeee; }
+    .ud-flip .er{ margin:3px 0 8px; min-height:20px; font-size:13px; line-height:1.5; font-weight:700; color:var(--bad); }
+    .ud-flip .all{ margin:0; font-size:14px; line-height:1.6; color:var(--bad); font-weight:700; } .ud-flip .all:not(:empty){ margin-bottom:12px; }
+    .ud-flip .go2, .ud-flip .again{ min-height:52px; padding:0 24px; border:0; border-radius:4px; background:var(--main); color:#fff; font-size:17px; font-weight:800; cursor:pointer; } .ud-flip .go2{ width:100%; } .ud-flip .go2:hover, .ud-flip .again:hover{ background:#00427c; } .ud-flip .go2[aria-disabled=true]{ background:#5d7387; cursor:default; }
+    .ud-flip .care{ margin:10px 0 0; font-size:13px; line-height:1.6; color:var(--sub); } .ud-flip .ok2 p{ margin:8px 0 20px; }
+    .ud-flip button:focus-visible, .ud-flip input:focus-visible{ outline:3px solid var(--focus); outline-offset:3px; } .ud-flip input:focus-visible{ outline-offset:0; }
+    .ud-flip h3:focus-visible{ outline:none !important; } .ud-flip [hidden]{ display:none; }
+    @container (max-width:760px){ .ud-flip .page{ grid-template-columns:minmax(0, 1fr); min-height:0; } .ud-flip .desk{ padding:24px 16px 16px; } .ud-flip form, .ud-flip .ok2{ padding:24px 16px; } }
+    @container (max-width:480px){ .ud-flip .rope{ top:67%; height:4px; } .ud-flip .who, .ud-flip .till{ bottom:6%; font-size:13px; } .ud-flip .rear .sign{ top:41%; height:25%; font-size:16px; } .ud-flip .rear small{ bottom:8%; font-size:12px; } }
+    @media (prefers-reduced-motion:reduce){ .ud-flip .plastic{ transition:none; } }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), form = $('form'), I = Object.fromEntries([...form.querySelectorAll('input')].map((i) => [i.dataset.at, i])), all = $('.all'), send = $('.go2'), flipB = $('.flip');
+    const only = (s) => s.replace(/\D/g, ''), calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let timer = 0, busy = false;
+    const DENY = '9900123405670029';                                  // 見本用：この番号は、カード会社に断られたことにする
+
+    /* ---- カードの絵 ---- */
+    function side(back){
+      if (root.classList.contains('is-back') === back) return;
+      root.classList.toggle('is-back', back); flipB.textContent = back ? '表を見る' : '裏を見る';
+      if (!calm) $('.shade').animate([{}, { transform:'scaleX(.22)', offset:.38 }, {}], { duration:520, easing:'ease-in-out' });      // 横を向いた時だけ、影が細くなる
+    }
+    const part = (box, s, full) => { const no = document.createElement('span'); no.className = 'no'; no.textContent = full.slice(s.length); box.replaceChildren(s, no); };
+    function draw(){ part($('.num'), I.num.value, '0000 0000 0000 0000'); part($('.who'), I.who.value.toUpperCase(), I.who.value ? '' : 'TARO YAMADA'); part($('.till'), I.till.value, '00 / 00'); $('.cvc').textContent = I.cvc.value.padEnd(3, '•'); }
+
+    /* ---- 書いた字を、読みやすい形にそろえる。書いている場所（カーソル）は動かさない ---- */
+    function shape(el){
+      const was = only(el.value.slice(0, el.selectionStart)).length; let v = el.value;
+      if (el === I.num) v = only(v).slice(0, 16).replace(/(\d{4})(?=\d)/g, '$1 ');
+      if (el === I.till){ let d = only(v).slice(0, 4); if (/^[2-9]/.test(d)) d = '0' + d.slice(0, 3); v = d.length > 2 ? d.slice(0, 2) + ' / ' + d.slice(2) : d; }
+      if (el === I.cvc) v = only(v).slice(0, 3);
+      if (v !== el.value){ const end = el.selectionStart >= el.value.length; el.value = v; let p = 0, n = was; while (n > 0 && p < v.length) if (/\d/.test(v[p++])) n--; if (end) p = v.length; if (el !== I.who) el.setSelectionRange(p, p); }
+    }
+    /* ---- 確かめる ---- */
+    const luhn = (s) => [...s].reverse().reduce((t, c, i) => { let d = +c; if (i % 2){ d *= 2; if (d > 9) d -= 9; } return t + d; }, 0) % 10 === 0;      // カード番号の、打ちまちがいを見つける計算
+    const CHECK = {
+      num:(v) => { const d = only(v); return !d ? 'カードの表にある16けたを入れてください。' : d.length < 16 ? `あと${16 - d.length}けた足りません。` : luhn(d) ? '' : 'どこかの数字がちがうようです。カードを見て確かめてください。'; },
+      who:(v) => /^[A-Za-z .'-]{3,}$/.test(v.trim()) ? '' : 'カードと同じローマ字で入れてください。',
+      till:(v) => { const d = only(v), m = +d.slice(0, 2), y = 2000 + +d.slice(2); if (d.length < 4) return '月と年を2けたずつ入れてください。'; if (m < 1 || m > 12) return '月は01〜12で入れてください。'; return new Date(y, m, 1) > new Date() ? '' : `${y}年${m}月で期限が切れています。`; },
+      cvc:(v) => v.length === 3 ? '' : '裏の3けたを入れてください。',
+    };
+    function mark(k, s){ I[k].setAttribute('aria-invalid', String(!!s)); I[k].parentElement.querySelector('.er').textContent = s; return !s; }
+
+    for (const k in I){
+      I[k].addEventListener('input', () => { shape(I[k]); draw(); all.textContent = ''; if (I[k].getAttribute('aria-invalid') === 'true' && !CHECK[k](I[k].value)) mark(k, ''); });      // 直ったら、すぐ消す
+      I[k].addEventListener('focus', () => { root.dataset.at = k; side(k === 'cvc'); });
+      I[k].addEventListener('blur', () => { root.dataset.at = ''; if (I[k].value) mark(k, CHECK[k](I[k].value)); if (k === 'cvc') side(false); });      // 書き終えてから知らせる
+    }
+    flipB.addEventListener('pointerdown', (e) => e.preventDefault());
+    flipB.addEventListener('click', () => side(!root.classList.contains('is-back')));
+    form.addEventListener('submit', (e) => {
+      e.preventDefault(); if (busy) return; all.textContent = '';
+      const bad = Object.keys(I).filter((k) => !mark(k, CHECK[k](I[k].value))); if (bad.length){ I[bad[0]].focus({ preventScroll:true }); return; }
+      busy = true; send.textContent = 'カード会社に確かめています'; send.setAttribute('aria-disabled', 'true'); send.focus({ preventScroll:true });
+      timer = setTimeout(() => {
+        busy = false; send.textContent = 'このカードを登録する'; send.setAttribute('aria-disabled', 'false');
+        if (only(I.num.value) === DENY){ all.textContent = 'カード会社に断られました。別のカードにするか、カードの裏の電話番号に問い合わせてください。月会費はまだ払われていません。'; return; }
+        $('.num').textContent = '•••• •••• •••• ' + only(I.num.value).slice(-4); $('.cvc').textContent = '•••'; I.num.value = I.cvc.value = '';      // 番号は画面にも残さない
+        form.hidden = true; $('.ok2').hidden = false; $('.ok2 h3').focus({ preventScroll:true });
+      }, 1400);
+    });
+    $('.again').addEventListener('click', () => { form.reset(); draw(); form.hidden = false; $('.ok2').hidden = true; I.num.focus({ preventScroll:true }); });
+    draw();
+    return () => clearTimeout(timer);
+  },
+  states:[
+    { t:'書く前', note:'カードには、どこに何が書いてあるかの見本がうすく出ています。' },
+    { t:'番号を書いている', note:'4けたごとに間があき、カードの同じ場所に黄色い枠が付きます。', do:async (u) => { u.focus('[data-at=num]'); await u.type('[data-at=num]', '9900123405', 45); } },
+    { t:'裏の3けた', note:'0.5秒で裏返ります。次の欄へ移ると、表に戻ります。', do:async (u) => { fill(u); await u.wait(80); u.focus('[data-at=cvc]'); await u.type('[data-at=cvc]', '12', 200); } },
+    { t:'まちがい', note:'欄ごとに、何がちがうかを言葉で書きます。直すとその場で消えます。', do:(u) => { u.set('[data-at=num]', '9900123405670017'); u.set('[data-at=who]', 'HARU MORITA'); u.set('[data-at=till]', '1126'); u.click('.go2'); } },
+    { t:'確かめている', note:'押せない間も、何をしているかをボタンに書きます（1.4秒で終わります）。', do:(u) => { fill(u); u.set('[data-at=cvc]', '123'); u.click('.go2'); } },
+    { t:'断られた', note:'書いた物は残したまま、次にできることを書きます。', do:async (u) => { fill(u, '9900123405670029'); u.set('[data-at=cvc]', '123'); u.click('.go2'); await u.wait(1500); } },
+    { t:'登録した', note:'番号は最後の4けただけを残し、次の支払いの日を出します。', do:async (u) => { fill(u); u.set('[data-at=cvc]', '123'); u.click('.go2'); await u.wait(1500); } },
+  ],
+  from:[['motion-3d/form', '球の裏返し：穴をあけずに、中の色が外へ出る', '見えていない面にある物を、面ごと返して見せる'], ['motion-3d/particle', '2枚の絵のドミノ：左から倒すと朝、右から倒すと夜', '1枚の表と裏に、ちがう役目を持たせる']],
+  recipe:[['裏返る動き', '0.52秒、cubic-bezier(.3, 1.22, .5, 1)。少し行きすぎて止まる'], ['置いた角度', '左へ13度、上へ5度（perspective 1,100px）'], ['影', '横を向いた時に、幅が22%まで細くなる'], ['いま書いている所', '黄色 #ffcc33 の枠。0.15秒で出る'], ['確かめる時間', '1.4秒（見本の値）'], ['番号の確かめ方', '16けたと、ルーン（Luhn）の計算']],
+  reduce:'回る途中を見せず、裏と表がすぐ入れかわります。',
+  prompt:`スイミングスクールの月会費に使う、カード番号の登録画面を作ってください。HTML・CSS・JavaScriptだけで作ります。見本なので、架空の番号だけを使います。
+【形】左に水色のタイルの背景とカードの絵、右に入力欄。カードは青（#0059a6）で、perspective 1100pxの中で左へ13度かたむけて置く。スマホではカードを上に置く。
+【動き】「裏の3けた」の欄に入ると、カードが0.52秒で裏返り、少し行きすぎて止まる。ほかの欄へ移ると表に戻る。書いた字はすぐカードに出し、いま書いている所に黄色い枠を付ける。横を向いた時は、下の影も細くする。
+【入力】番号は4けたごとに間をあけ、途中を直してもカーソルを動かさない。期限は「05 / 29」の形にそろえる。
+【状態】書き終えて欄を出た時に確かめ、足りないけた数・打ちまちがい・期限切れを、それぞれ言葉で欄の下に書く。直ったらすぐ消す。確かめている間は二重に送らない。断られた時は、書いた物を残して次にできることを書く。登録できたら最後の4けただけを残す。
+【使いやすさ】label と aria-invalid を付け、数字のキーボードを出す。カードの絵は読み上げない。「裏を見る」ボタンでも返せる。
+【動きを減らす設定】回る途中を見せず、すぐ入れかえる。`,
 });
 
 
