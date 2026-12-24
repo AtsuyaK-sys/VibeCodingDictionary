@@ -711,7 +711,7 @@ IT.import = US.item({
     function add(files){
       files.forEach(([name, mb, cut]) => {
         const j = { name, mb, cut, p:0, s:'wait', li:document.createElement('li'), slot:document.createElement('li') };
-        if (mb > MAX){ j.s = 'bad'; j.why = MAX + 'MBまでです。短く切って、選び直してください'; }
+        if (mb > MAX){ j.s = 'bad'; j.why = MAX + 'MBまでです。短くして選び直してください'; }
         else if (!/\.(jpe?g|png|heic|webp|gif|mp4|mov)$/i.test(name)){ j.s = 'bad'; j.why = '写真と動画だけ入れられます'; }
         j.li.innerHTML = '<span class="no"></span><div class="nm"><b></b><small></small></div><div class="tr"><i></i></div>'
           + '<span class="st"></span><button type="button" class="act"></button>';
@@ -802,7 +802,7 @@ IT.import = US.item({
   prompt:`工事写真をまとめて台帳に取り込む一覧を作ってください。HTML・CSS・JavaScriptだけで作ります。
 【組み方】上の黒い帯に、件数と同じ数の番号つきの枠を並べる。その下に、合計の文と「写真を選ぶ」「全部止める」。一覧の1行は、番号・名前と大きさ・進みの線・今の様子・ボタン1つ。
 【動き】1件ずつ進める。終わったら、黄色（#ffcb05）の札が線の場所から同じ番号の枠へ0.42秒で入り、0.2秒あけて次を始める。
-【状態】待っている・42%とあと何秒・止めた・途中で切れた・大きすぎる・入った。1件が切れても、次へ進む。止めた物と切れた物は、止まった割合の続きから送る。200MBをこえる物は送る前に断り、「短く切って、選び直してください」と書く。終わったら、入った数と入っていない数を両方言う。
+【状態】待っている・42%とあと何秒・止めた・途中で切れた・大きすぎる・入った。1件が切れても、次へ進む。止めた物と切れた物は、止まった割合の続きから送る。200MBをこえる物は送る前に断り、「短くして選び直してください」と書く。終わったら、入った数と入っていない数を両方言う。
 【使いやすさ】大きいボタンは「全部止める」「続きから始める」「切れた物をやり直す」「一覧を片づける」と、その時にすることへ字を替える。落として入れる方法と、選ぶボタンの両方を用意する。読み上げは、1件が終わった時と切れた時だけ。
 【動きを減らす設定】札は飛ばさず、枠の色をすぐ替える。`,
 });
@@ -997,7 +997,7 @@ IT.board = US.item({
       if (drag) return move(e); if (!press || Math.hypot(e.clientX - press.x, e.clientY - press.y) < 5) return;
       start({ clientX:press.x, clientY:press.y }, press.li); press = null; move(e);
     };
-    const onUp = () => { press = null; if (drag){ skip = true; drop(true); } }, onStop = () => { press = null; if (drag) drop(false); };
+    const onUp = () => { press = null; if (drag){ skip = true; setTimeout(() => { skip = false; }, 50); drop(true); } }, onStop = () => { press = null; if (drag) drop(false); };
     const onKey = (e) => { if (e.key === 'Escape') onStop(); };
     const outside = [['pointermove', onMove], ['pointerup', onUp], ['pointercancel', onStop], ['keydown', onKey]];
     outside.forEach(([n, f]) => document.addEventListener(n, f));
@@ -1306,7 +1306,7 @@ IT.cols = US.item({
     // その列でいちばん長い字の幅を測る
     function fit(k){
       const r = document.createRange();
-      return Math.max(...cells(k).map((c, i) => { r.selectNodeContents(i ? c : c.firstChild); return Math.ceil(r.getBoundingClientRect().width); })) + (order()[0] === k ? 38 : 26);      // 足す分は、左右の余白
+      return Math.max(...cells(k).map((c, i) => { r.selectNodeContents(i ? c : c.firstChild); return Math.ceil(r.getBoundingClientRect().width); })) + (order()[0] === k ? 40 : 28);      // 足す分は、左右の余白と線
     }
 
     $('.btns').addEventListener('click', (e) => {
@@ -1366,6 +1366,124 @@ IT.cols = US.item({
 【状態】いちばんせまい・いちばん広い時は、そのことを文で伝える。固定しすぎて横に動く所が4分の1より少なくなる時は断り、「先に「品名」の固定を外してください」と書く。「はじめの形に戻す」を付ける。
 【使いやすさ】引っぱらなくても、上のボタンで全部できるようにする。引く所の幅は24px。切れた字は title で読めるようにし、右はしを2回押すと字に合わせる。
 【動きを減らす設定】すべらせずに、すぐ替える。`,
+});
+
+IT.guard = US.item({
+  cls:'um-guard', name:'公開の2段スイッチ（守りを外してから押す）', en:'Two-step publish switch', tags:['公開', '確認', 'まちがいを防ぐ'],
+  desc:'大学の合格発表を公開する、やり直しのきかない場面です。公開のボタンは、ふだんは板の下にあります。<b>確かめる印を1つ付けると留め金が1本抜け、2本とも抜けた時だけ、守りの板が開きます。</b>開いても、8秒で自動で閉じます。確認の画面を何枚も出すより、手がすべって押すことを防げます。',
+  html:`
+    <div class="box">
+      <p class="org">入試課</p>
+      <div class="top"><h3>2027年度 一般選抜の合格発表</h3><p class="now"></p></div>
+      <dl><div><dt>公開する時刻</dt><dd>2月19日（金）10時00分</dd></div><div><dt>受験番号</dt><dd>1,284件</dd></div><div><dt>見られる人</dt><dd>受験生のページを開いた全員</dd></div></dl>
+      <fieldset class="two"><legend>公開の前に確かめる</legend>
+        <label><input type="checkbox"><span>合格者の名簿と、件数が同じ</span></label><label><input type="checkbox"><span>発表の文を、2人で読み合わせた</span></label></fieldset>
+      <div class="lock">
+        <button type="button" class="guard">守りを外す</button>
+        <div class="slot"><button type="button" class="fire" disabled>いま公開する</button><i class="post" aria-hidden="true"></i><div class="plate" aria-hidden="true"><span>守りがかかっています</span><i class="bolt"></i><i class="bolt"></i></div></div>
+        <i class="left" aria-hidden="true"></i>
+      </div>
+      <div class="under"><p class="msg" role="status"></p><label class="set">守りが戻るまで<select><option value="5">5秒</option><option value="8" selected>8秒</option><option value="20">20秒</option><option value="0">戻さない</option></select></label></div>
+    </div>`,
+  css:`
+    .um-guard{
+      --navy:#1b2a4f;      /* 守りの板と文字 */
+      --fire:#b52a12;      /* 公開のボタン */
+      --bolt:#f3c64e;      /* 留め金 */
+      --base:#eef0f4; --line:#b9c0cd; --sub:#4c566c; --focus:#0a62d6;
+      --open:300ms;        /* 板が開く長さ */
+      color:var(--navy); background:var(--base);
+    }
+    .um-guard :is(button, select){ font:inherit; color:inherit; }
+    .um-guard .box{ padding:20px 32px 20px; }
+    .um-guard p{ margin:0; } .um-guard .org{ font-size:14px; }
+    .um-guard .top{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:0 24px; padding-bottom:10px; border-bottom:2px solid var(--navy); }
+    .um-guard h3{ margin:0; font:700 26px/1.45 "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; word-break:auto-phrase; } .um-guard .now{ font-weight:700; }
+    .um-guard dl{ display:grid; grid-template-columns:auto auto 1fr; gap:0 48px; margin:0; padding:10px 0; border-bottom:1px solid var(--line); } .um-guard dt{ font-size:13px; color:var(--sub); } .um-guard dd{ margin:0; font-variant-numeric:tabular-nums; }
+    .um-guard .two{ display:flex; flex-wrap:wrap; gap:0 32px; min-width:0; margin:12px 0; padding:0; border:0; } .um-guard legend{ padding:0; font-size:15px; font-weight:700; }
+    .um-guard .two label{ display:flex; align-items:center; gap:10px; min-height:44px; cursor:pointer; } .um-guard .two input{ flex:none; width:22px; height:22px; margin:0; accent-color:var(--navy); }
+    /* 左が守りのボタン、右が公開のボタン。右には板がかぶさっている */
+    .um-guard .lock{ position:relative; display:grid; grid-template-columns:220px minmax(0, 1fr); border:3px solid var(--navy); border-radius:6px; background:#fff; overflow:hidden; }
+    .um-guard .guard{ position:relative; z-index:2; min-height:80px; border:0; border-right:3px solid var(--navy); background:#fff; font-size:17px; font-weight:700; cursor:pointer; } .um-guard .guard:hover{ background:#dfe5f2; }
+    .um-guard .slot{ position:relative; min-height:80px; padding-right:37px; }
+    .um-guard .fire{ display:block; width:100%; height:100%; min-height:80px; border:0; background:var(--fire); color:#fff; font-size:20px; font-weight:700; cursor:pointer; } .um-guard .fire:hover{ background:#94200c; } .um-guard .fire:disabled{ cursor:default; }
+    /* 右の柱と、留め金がはまる2つの穴。抜けると、穴が空いて見える */
+    .um-guard .post{ position:absolute; right:0; top:0; bottom:0; width:37px; border-left:3px solid var(--navy); background:#fff; }
+    .um-guard .post::before, .um-guard .post::after{ content:""; position:absolute; left:0; top:18px; width:22px; height:14px; border:2px solid var(--navy); border-left:0; border-radius:0 2px 2px 0; background:#cfd6e4; } .um-guard .post::after{ top:auto; bottom:18px; }
+    .um-guard .plate{ position:absolute; inset:0 34px 0 0; display:grid; place-items:center; background:repeating-linear-gradient(-45deg, transparent 0 14px, rgb(255 255 255 / .07) 14px 28px), var(--navy); color:#fff; transition:transform var(--open) cubic-bezier(.5, 0, .2, 1); }
+    .um-guard .plate span{ padding:2px 12px; background:var(--navy); font-weight:700; }
+    .um-guard .open .plate{ transform:translateX(calc(-100% - 34px)); }
+    /* 留め金。確かめた数だけ、柱の穴から抜ける */
+    .um-guard .bolt{ position:absolute; right:-20px; top:18px; width:46px; height:14px; border-radius:2px; background:var(--bolt); transition:transform 180ms cubic-bezier(.3, .7, .3, 1); } .um-guard .bolt + .bolt{ top:auto; bottom:18px; }
+    .um-guard .bolt.off{ transform:translateX(-32px); }
+    .um-guard .left{ position:absolute; z-index:3; left:0; right:0; bottom:0; height:6px; background:var(--bolt); transform:scaleX(0); transform-origin:left; }
+    .um-guard .under{ display:flex; justify-content:space-between; align-items:flex-start; gap:8px 24px; margin-top:10px; } .um-guard .msg{ flex:1; min-height:52px; padding-top:8px; line-height:1.6; word-break:auto-phrase; } .um-guard .msg.ng{ color:#9c1f0a; font-weight:700; }
+    .um-guard .set{ display:flex; align-items:center; gap:10px; font-size:14px; white-space:nowrap; } .um-guard select{ height:44px; padding:0 8px; border:1px solid var(--sub); border-radius:4px; background:#fff; }
+    .um-guard :is(button, input, select):focus-visible{ outline:3px solid var(--focus); outline-offset:2px; } .um-guard .lock button:focus-visible{ outline-offset:-7px; } .um-guard .fire:focus-visible{ --focus:#fff; }
+    @container (max-width:640px){
+      .um-guard .box{ padding:14px 16px; } .um-guard h3{ font-size:22px; } .um-guard dl{ grid-template-columns:1fr; gap:6px; } .um-guard .two{ flex-direction:column; }
+      .um-guard .lock{ grid-template-columns:minmax(0, 1fr); } .um-guard .guard{ min-height:56px; border-right:0; border-bottom:3px solid var(--navy); } .um-guard .under{ flex-direction:column; } .um-guard .set{ order:-1; } .um-guard .msg{ min-height:72px; padding:0; }
+      .um-guard .plate{ justify-content:start; } .um-guard .plate span{ padding:2px 8px 2px 14px; font-size:15px; }
+    }
+    @media (prefers-reduced-motion:reduce){ .um-guard :is(.plate, .bolt){ transition:none; } }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), $$ = (q) => [...root.querySelectorAll(q)], lock = $('.lock'), guard = $('.guard'), fire = $('.fire'), plate = $('.plate'), left = $('.left'), msg = $('.msg'), wait = $('select'), checks = $$('.two input'), bolts = $$('.bolt');
+    const calm = matchMedia('(prefers-reduced-motion:reduce)'), NAME = ['「件数が同じ」', '「2人で読み合わせた」'], START = '2つとも確かめると、守りを外せます';
+    let live = false, timer = 0, run = null;             // 公開中か・待ち時間・残り時間の線
+    const tell = (t, bad) => { msg.textContent = t; msg.classList.toggle('ng', !!bad); };
+
+    function draw(){
+      bolts.forEach((b, k) => b.classList.toggle('off', checks[k].checked));
+      $('.now').textContent = live ? '公開中（10時00分から）' : 'まだ公開していません'; plate.firstChild.textContent = live ? '公開中です' : '守りがかかっています';
+      fire.textContent = live ? '公開を取り下げる' : 'いま公開する'; guard.textContent = lock.classList.contains('open') ? '守りをかける' : '守りを外す';
+    }
+    function shut(text){
+      const had = document.activeElement === fire; clearTimeout(timer); if (run){ run.onfinish = null; run.cancel(); run = null; }
+      lock.classList.remove('open'); fire.disabled = true; draw(); if (text) tell(text); if (had) guard.focus({ preventScroll:true });
+    }
+    function open(){
+      const rest = checks.map((c, k) => c.checked ? '' : NAME[k]).filter(Boolean);
+      if (rest.length){                                  // 留め金が残っていると、板は少し動いて引っかかる
+        if (!calm.matches) plate.animate({ transform:['none', 'translateX(-10px)', 'translateX(-7px)', 'translateX(-10px)', 'none'] }, { duration:320, easing:'ease-out' });
+        return tell('まだ外せません。' + rest.join('と') + 'を確かめて、印を付けてください', true);
+      }
+      lock.classList.add('open'); draw(); const sec = +wait.value;
+      timer = setTimeout(() => { fire.disabled = false; }, 300);       // 開ききるまで押せない。続けて2回押しても、公開にはならない
+      tell('守りを外しました。' + (sec ? sec + '秒で自動で戻ります' : '使い終わったら「守りをかける」を押してください'));
+      if (!sec) return;
+      run = left.animate({ transform:['scaleX(1)', 'scaleX(0)'] }, { duration:sec * 1000, easing:calm.matches ? 'steps(' + sec + ')' : 'linear' });
+      run.onfinish = () => shut(sec + '秒たったので、守りを戻しました。' + (live ? '公開は続いています' : '公開はしていません'));
+    }
+    guard.addEventListener('click', () => { if (fire.dataset.busy) return; lock.classList.contains('open') ? shut('守りをかけました') : open(); });
+    fire.addEventListener('click', () => {
+      if (fire.dataset.busy) return; fire.dataset.busy = '1'; run?.pause(); fire.textContent = live ? '取り下げています' : '公開しています';     // 本番では、ここでサーバーへ送る
+      timer = setTimeout(() => { delete fire.dataset.busy; live = !live; shut(live ? '公開しました。取り下げる時も、先に守りを外します' : '取り下げました。受験生のページからは、もう見えません'); }, 1100);
+    });
+    checks.forEach((c) => c.addEventListener('change', () => {
+      if (fire.dataset.busy){ c.checked = true; return; }               // 送っている間は、印を外せない
+      if (!c.checked && lock.classList.contains('open')) return shut('印が外れたので、守りを戻しました');
+      draw(); tell(checks.every((x) => x.checked) ? '留め金が2本とも抜けました。守りを外せます' : START);
+    }));
+    wait.addEventListener('change', () => { if (lock.classList.contains('open') && !fire.dataset.busy) shut('時間を変えたので、守りを戻しました'); });
+    draw(); tell(START); return () => { clearTimeout(timer); if (run){ run.onfinish = null; run.cancel(); } };
+  },
+  states:[
+    { t:'ふつう', note:'黄色い2本が留め金で、右の柱の穴にはまっています。上の印と、1本ずつ対になっています。' },
+    { t:'確かめずに外そうとした', note:'1つ目だけ確かめた所。残った留め金に引っかかり、足りない物が文で出ます。', do:async (u) => { u.click(u.$$('.two input')[0]); await u.wait(250); u.click('.guard'); await u.wait(350); } },
+    { t:'守りを外した', note:'下の黄色い線が残り時間です。開いてから0.3秒は押せないので、続けて2回押しても公開になりません。', do:async (u) => { u.$$('.two input').forEach((c) => u.click(c)); await u.wait(200); u.click('.guard'); await u.wait(1800); } },
+    { t:'時間切れ', note:'何もしなければ、自分で元の形に戻ります。「戻さない」も選べます。', do:async (u) => { u.$$('.two input').forEach((c) => u.click(c)); u.set('select', '5'); u.click('.guard'); await u.wait(5500); } },
+    { t:'公開した', note:'公開が終わると板がかぶさり、右上の様子も変わります。', do:async (u) => { u.$$('.two input').forEach((c) => u.click(c)); u.click('.guard'); await u.wait(450); u.click('.fire'); await u.wait(1500); } },
+    { t:'取り下げる前', note:'取り下げるのも大きなことなので、同じ2段にします。', do:async (u) => { u.$$('.two input').forEach((c) => u.click(c)); u.click('.guard'); await u.wait(450); u.click('.fire'); await u.wait(1500); u.click('.guard'); await u.wait(900); } },
+  ],
+  from:[['motion-machines/everyday', 'かぎで一直線にそろうピン錠', '条件が全部そろうまでは、少し動いて引っかかる']],
+  recipe:[['留め金が抜ける', '180ミリ秒、cubic-bezier(.3, .7, .3, 1)。32px'], ['板が開く・閉じる', '300ミリ秒、cubic-bezier(.5, 0, .2, 1)'], ['引っかかる', '10px動いて、320ミリ秒で戻る'], ['守りが戻るまで', '8秒（5秒・20秒・戻さない、も選べる）'], ['開いた直後', '300ミリ秒は公開のボタンを押せない'], ['色', '板と文字 #1b2a4f／公開 #b52a12／留め金 #f3c64e']],
+  reduce:'板と留め金はすべらせず、すぐ替えます。残り時間の線は、1秒ごとに1段ずつ短くなります。',
+  prompt:`大学の合格発表を公開する画面に、2段のスイッチを作ってください。HTML・CSS・JavaScriptだけで作ります。
+【組み方】上に「合格者の名簿と、件数が同じ」「発表の文を、2人で読み合わせた」のチェックを2つ。下の横長の枠は、左が「守りを外す」、右が赤い「いま公開する」。右には紺色の板をかぶせ、黄色い留め金を2本付けて、右の柱の穴にはめておく。
+【動き】チェックを1つ付けるごとに、留め金が1本、0.18秒で抜ける。2本とも抜けていれば、板が0.3秒で左へ開く。残っていれば、10pxだけ動いて引っかかり、0.32秒で戻る。
+【状態】足りない時は、どれを確かめるのかを書く。開いたら、下のふちの線で残り8秒を見せ、過ぎたら自分で閉じて「公開はしていません」と書く。公開したら板をかぶせ、「公開中」に替える。取り下げる時も、同じ2段にする。
+【使いやすさ】板がかぶっている間、公開のボタンは disabled。開いてから0.3秒は押せなくして、続けて2回押しても公開しない。戻るまでの秒は、5秒・8秒・20秒・戻さないから選べるようにする。
+【動きを減らす設定】板はすぐ替え、残り時間の線は1秒ごとに1段ずつ短くする。`,
 });
 
 const has = (...k) => k.map((n) => IT[n]).filter(Boolean);
