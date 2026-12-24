@@ -19,7 +19,7 @@ IT.menu = US.item({
         <h3 class="ttl" tabindex="-1">紙の舟、石の舟</h3>
         <p class="lead">2027年4月10日（土）から6月27日（日）まで。1枚の紙と、1つの石から作られた舟が42そう並びます。</p>
       </div>
-      <svg class="art" viewBox="0 0 600 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <svg class="art" viewBox="0 0 600 460" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
         <path fill="#d5d6d2" d="M0 0h600v460H0z"/><path fill="#141414" d="M0 318h600v142H0z"/>
         <path fill="#8b8d88" d="M330 230h270v88H372z"/><path fill="#6d6f6b" d="M330 230h270l-96 40z"/><path fill="#a4a6a1" d="M600 230v88h-60l-36-48z"/>
         <path fill="#fff" d="M64 222l142 40 142-40-46 124H110z"/><path fill="#c1c3be" d="M206 262l142-40-46 124h-96z"/>
@@ -423,8 +423,10 @@ IT.story = US.item({
       .uu-story .list, .uu-story .art{ padding:0 16px 24px; }
       .uu-story .top{ padding-top:12px; margin-bottom:16px; } .uu-story .top h3{ font-size:24px; }
       .uu-story ul{ grid-template-columns:repeat(auto-fill, minmax(min(100%, 272px), 1fr)); gap:28px 20px; }
-      .uu-story .art{ display:block; } .uu-story .back{ margin:4px 0; }
-      .uu-story .ttl{ margin-top:16px; font-size:27px; }
+      .uu-story .art{ grid-template-columns:minmax(0, 1fr) minmax(252px, 43%); gap:0 20px; } .uu-story .ttl{ font-size:27px; }
+    }
+    @container (max-width:560px){
+      .uu-story .art{ display:block; } .uu-story .back{ margin:4px 0; } .uu-story .ttl{ margin-top:16px; }
       .uu-story .facts{ display:block; margin-top:8px; padding-top:12px; border-top:1px solid var(--line); } .uu-story dt{ width:88px; }
     }`,
   js:(root) => {
@@ -984,7 +986,7 @@ IT.stay = US.item({
     const $ = (q) => root.querySelector(q), day = (y, m, d) => Date.UTC(y, m - 1, d) / 864e5, of = (n) => new Date(n * 864e5), W = '日月火水木金土';
     const text = (n) => (of(n).getUTCMonth() + 1) + '月' + of(n).getUTCDate() + '日（' + W[of(n).getUTCDay()] + '）', yen = (v) => v.toLocaleString('ja-JP');
     // 本番では、満室の夜と料金をサーバーから受け取る
-    const TODAY = day(2027, 4, 6), END = day(2027, 8, 1), FULL = new Set([[4, 9], [4, 16], [4, 17], [4, 23], [4, 24], [5, 1], [5, 2], [5, 3], [5, 4], [5, 14], [5, 21], [5, 22], [6, 5], [6, 11], [6, 12], [6, 26], [7, 3], [7, 17], [7, 18]].map(([m, d]) => day(2027, m, d)));
+    const TODAY = day(2027, 4, 6), END = day(2027, 8, 1), FULL = new Set([[4, 9], [4, 16], [4, 17], [4, 23], [4, 24], [5, 1], [5, 2], [5, 3], [5, 4], [5, 14], [5, 21], [5, 22], [6, 5], [6, 11], [6, 12], [6, 26], [7, 3], [7, 17], [7, 18], [7, 31]].map(([m, d]) => day(2027, m, d)));
     const price = (n) => (of(n).getUTCDay() >= 5 ? 26000 : 18000);              // 金曜と土曜の夜は高い
     let month = 4, a = null, b = null, over = null, held = false, cur = TODAY, bad = null;   // a 来る日／b 帰る日／over 指している日／cur キーボードの場所
 
@@ -1258,11 +1260,11 @@ IT.dead = US.item({
     /* 幕。2枚を外に出しておき、まん中まで寄せて閉じる */
     .uu-dead .curtain{ position:absolute; inset:0; pointer-events:none; } .uu-dead .curtain i{ position:absolute; top:0; bottom:0; left:0; width:50.2%; transform:translateX(-102%); background:repeating-linear-gradient(270deg, var(--fold) 0 14px, var(--red) 14px 40px, #a50d25 40px 52px); } .uu-dead .curtain i + i{ left:auto; right:0; transform:translateX(102%) scaleX(-1); }
     .uu-dead .demo{ display:flex; flex-wrap:wrap; align-items:center; gap:0 24px; padding:4px 36px; background:var(--ink); font-size:14px; } .uu-dead .demo legend{ float:left; padding:0; margin-right:8px; } .uu-dead .demo label{ display:flex; align-items:center; gap:8px; min-height:44px; cursor:pointer; } .uu-dead .demo input{ width:18px; height:18px; margin:0; accent-color:#fff; }
-    @container (max-width:820px){ .uu-dead h3{ font-size:9.6cqw; } }
+    @container (max-width:820px){ .uu-dead h3{ font-size:9.6cqw; } .uu-dead [data-s=work] p:first-child{ grid-row:1 / 3; } .uu-dead .mail{ grid-column:1 / 3; grid-row:auto; max-width:440px; } }
     @container (max-width:600px){
       .uu-dead .bar{ padding:16px 16px 0; font-size:13px; } .uu-dead .scene{ padding:16px 16px 24px; gap:16px; } .uu-dead h3{ font-size:11.6cqw; }
       .uu-dead .next{ display:flex; flex-direction:column; align-items:stretch; } .uu-dead .list{ grid-template-columns:1fr; } .uu-dead .list .wide{ grid-column:auto; } .uu-dead .time{ order:0; flex:none; align-self:stretch; }
-      .uu-dead .acts button{ flex:1 1 auto; } .uu-dead .demo{ padding:4px 16px; gap:0 8px; font-size:13px; } .uu-dead .demo label{ gap:4px; } .uu-dead .mail{ grid-template-columns:1fr; gap:8px; } .uu-dead .mail span, .uu-dead .err{ grid-column:auto; } .uu-dead .demo legend{ width:100%; padding-top:8px; }
+      .uu-dead .acts button{ flex:1 1 auto; } .uu-dead .demo{ padding:4px 16px; gap:0 8px; font-size:13px; } .uu-dead .demo label{ gap:4px; } .uu-dead .mail{ grid-template-columns:1fr; gap:8px; max-width:none; } .uu-dead .mail span, .uu-dead .err{ grid-column:auto; } .uu-dead .demo legend{ width:100%; padding-top:8px; }
     }`,
   js:(root) => {
     const $ = (q) => root.querySelector(q), scenes = [...root.querySelectorAll('.scene')], still = matchMedia('(prefers-reduced-motion:reduce)');
