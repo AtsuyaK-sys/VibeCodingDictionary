@@ -41,8 +41,9 @@ function view3(el, setup, o = {}){
     const w = box.clientWidth || 300, h = box.clientHeight || 200, dpr = Math.min(2, devicePixelRatio || 1);
     const pw = Math.max(1, Math.round(w * dpr)), ph = Math.max(1, Math.round(h * dpr));
     const cv = document.createElement('canvas'); cv.width = pw; cv.height = ph; box.prepend(cv); const ctx = cv.getContext('2d');
-    const scene = new T3.Scene(); if (o.env !== false) scene.environment = G.env;
-    const cam = new T3.PerspectiveCamera(o.fov || 40, w / h, .1, 500); cam.position.set(...(o.cam || [4, 3, 5]));
+    const scene = new T3.Scene(); if (o.env !== false) scene.environment = G.env; scene.environmentIntensity = o.envI ?? .45;
+    let fov = o.fov || 40; if (o.asp && w / h < o.asp) fov = Math.atan(Math.tan(fov * Math.PI / 360) * o.asp * h / w) * 360 / Math.PI; // せまい画面で左右が切れないように、少し広く写す
+    const cam = new T3.PerspectiveCamera(fov, w / h, .1, 500); cam.position.set(...(o.cam || [4, 3, 5]));
     const tgt = new T3.Vector3(...(o.target || [0, 0, 0])); cam.lookAt(tgt);
     const dark = new T3.Color(cssv(box, '--stage') || '#ecebe5').getHSL({}).l < .4;
     St = { T:T3, G, r, scene, cam, cv, box, w, h, pw, ph, dpr, dark, tone:T3.ACESFilmicToneMapping, exposure:1, bg:null, frame:null, offs };
@@ -65,7 +66,7 @@ function view3(el, setup, o = {}){
   return () => { dead = true; if (stop) stop(); offs.forEach(f => { try{ f(); }catch(e){} }); if (St) dispose3(St.scene); };
 }
 // よく使う部品：床・ライト・チェックボックス・スライダー
-function floor3(S, size = 40){ const { T:T3 } = S; const m = new T3.Mesh(new T3.PlaneGeometry(size, size), new T3.MeshStandardMaterial({ color:S.dark ? 0x3a3b42 : 0xe4e1d8, roughness:.95 })); m.rotation.x = -Math.PI / 2; m.receiveShadow = true; S.scene.add(m); return m; }
+function floor3(S, size = 40){ const { T:T3 } = S; const m = new T3.Mesh(new T3.PlaneGeometry(size, size), new T3.MeshStandardMaterial({ color:S.dark ? 0x343b44 : 0xd3d9df, roughness:.95 })); m.rotation.x = -Math.PI / 2; m.receiveShadow = true; S.scene.add(m); return m; }
 function lights3(S, o = {}){
   const { T:T3 } = S; const hemi = new T3.HemisphereLight(0xffffff, 0x8a8577, o.hemi ?? .7); const sun = new T3.DirectionalLight(0xffffff, o.sun ?? 2.4);
   sun.position.set(4, 7, 3); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); const c = sun.shadow.camera; c.left = c.bottom = -5; c.right = c.top = 5; c.near = .5; c.far = 25; sun.shadow.bias = -.0006; sun.shadow.normalBias = .02;
@@ -128,7 +129,7 @@ TABS.push({ id:'basics', label:'3Dの基本', icon:'🧊',
   sections:[
     C('触って理解する', [
       { name:'3Dを作る4つの部品', en:'Scene / Camera / Light / Mesh', h:420, tags:['基本','体験'],
-        demo:'<div class="kt"><div class="t3-cv kt-grow"><span class="tag">scene（舞台）</span><span class="tip">ドラッグで回転</span></div><div class="t3-checks ck"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="t3-cap"><span class="tag">scene（舞台）</span><span class="tip">ドラッグで回転</span></div><div class="t3-cv kt-grow"></div><div class="t3-checks ck"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { let st, apply = () => {};
           st = checks($(el, '.ck'), [['light', 'ライト', true], ['mesh', '物体（メッシュ）', true], ['floor', '床と影', true], ['axes', '座標の矢印', false], ['wire', '骨組み表示', false]], () => apply());
           return view3(el, S => { const { T:T3, scene } = S; const L = lights3(S), fl = floor3(S), ax = new T3.AxesHelper(2.2);
@@ -140,7 +141,7 @@ TABS.push({ id:'basics', label:'3Dの基本', icon:'🧊',
         prompt:'three.js で、回転するトーラスノットを床の上に置いた最小のシーンを作って。シーン・カメラ・ライト（環境光と平行光源）・影・レンダラーをそれぞれコメント付きで書き、画面サイズの変更にも対応させて。',
         code:'import * as THREE from "three";\n\nconst scene = new THREE.Scene();                         // 舞台\nconst camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 100);\ncamera.position.set(3.5, 2.8, 4.5);                     // カメラの位置\ncamera.lookAt(0, 1, 0);\n\nconst renderer = new THREE.WebGLRenderer({ antialias: true });\nrenderer.setSize(innerWidth, innerHeight);\nrenderer.setPixelRatio(Math.min(2, devicePixelRatio)); // 高解像度画面でも2倍まで\ndocument.body.append(renderer.domElement);\n\nscene.add(new THREE.HemisphereLight(0xffffff, 0x888888, 0.7)); // 全体の明るさ\nconst sun = new THREE.DirectionalLight(0xffffff, 2.4);           // 太陽のような光\nsun.position.set(4, 7, 3);\nscene.add(sun);\n\nconst mesh = new THREE.Mesh(\n  new THREE.TorusKnotGeometry(0.65, 0.22, 140, 18),            // 形\n  new THREE.MeshStandardMaterial({ color: 0x7c3aed })          // 材質\n);\nmesh.position.y = 1.15;\nscene.add(mesh);\n\nrenderer.setAnimationLoop((time) => {                  // 毎フレーム\n  mesh.rotation.y = time / 1000;\n  renderer.render(scene, camera);\n});' },
       { name:'位置・回転・大きさ', en:'Transform: position / rotation / scale', h:440, tags:['基本','体験'],
-        demo:'<div class="kt"><div class="t3-cv kt-grow"><span class="tag">ワールド座標（赤x 緑y 青z）</span></div><div class="sl"></div><div class="kt-code cd"></div></div>',
+        demo:'<div class="kt"><div class="t3-cap"><span class="tag">ワールド座標（赤x 緑y 青z）</span></div><div class="t3-cv kt-grow"></div><div class="sl"></div><div class="kt-code cd"></div></div>',
         init:(el) => { let apply = () => {};
           const st = sliders($(el, '.sl'), [['x', '位置 x', -2, 2, .1, 0], ['y', '位置 y', 0, 2, .1, .5], ['z', '位置 z', -2, 2, .1, 0], ['ry', '回転 y', -180, 180, 5, 30, v => v + '°'], ['rx', '回転 x', -180, 180, 5, 0, v => v + '°'], ['s', '大きさ', .3, 2, .1, 1, v => '×' + v]], () => apply());
           return view3(el, S => { const { T:T3, scene } = S; lights3(S); scene.add(new T3.GridHelper(6, 12, 0x888888, 0x888888), new T3.AxesHelper(3.2));
@@ -156,7 +157,7 @@ TABS.push({ id:'basics', label:'3Dの基本', icon:'🧊',
           $(el, '.sw').replaceWith(seg(['透視（Perspective）', '平行（Orthographic）'], i => { mode = i; apply(); }).el);
           const st = sliders($(el, '.sl'), [['fov', '画角（fov）', 15, 100, 1, 45, v => v + '°']], () => apply());
           return view3(el, S => { const { T:T3, scene } = S; lights3(S); floor3(S, 30);
-            for (let i = 0; i < 7; i++) [-1.3, 1.3].forEach((x, j) => { const b = new T3.Mesh(new T3.BoxGeometry(.8, 1.2, .8), new T3.MeshStandardMaterial({ color:new T3.Color().setHSL((i * .08 + j * .5) % 1, .6, .55) })); b.position.set(x, .6, -i * 1.8 + 3); b.castShadow = true; scene.add(b); });
+            for (let i = 0; i < 7; i++) [-1.3, 1.3].forEach((x, j) => { const b = new T3.Mesh(new T3.BoxGeometry(.8, 1.2, .8), new T3.MeshStandardMaterial({ color:new T3.Color().setHSL((i * .08 + j * .5) % 1, .62, .5, T3.SRGBColorSpace) })); b.position.set(x, .6, -i * 1.8 + 3); b.castShadow = true; scene.add(b); });
             const persp = S.cam, a = S.w / S.h, k = 4, ortho = new T3.OrthographicCamera(-a * k, a * k, k, -k, .1, 100);
             apply = () => { S.cam = mode ? ortho : persp; persp.fov = st.fov; persp.updateProjectionMatrix(); $(el, '.sl').style.opacity = mode ? .35 : 1;
               verdict($(el, '.res'), '', mode ? '<b>平行投影</b>：遠くても同じ大きさ。設計図・アイソメトリックなゲーム・UIの3D表示に。' : `<b>透視投影</b>：遠くの物ほど小さく見える、人の目と同じ見え方。画角 ${st.fov}° ${st.fov < 30 ? '（望遠：遠近感が弱い）' : st.fov > 70 ? '（広角：遠近感が強く、端がゆがむ）' : '（自然な見え方）'}`); };
@@ -227,18 +228,18 @@ TABS.push({ id:'material', label:'形と質感', icon:'🎨',
   sections:[
     C('触って理解する', [
       { name:'基本の形と分割数', en:'Built-in geometries', h:430, tags:['基本','体験'],
-        demo:'<div class="kt"><span class="sw"></span><div class="t3-cv kt-grow"><span class="tag tg"></span></div><div class="sl"></div><div class="t3-checks ck"></div></div>',
+        demo:'<div class="kt"><span class="sw"></span><div class="t3-cap"><span class="tag tg"></span></div><div class="t3-cv kt-grow"></div><div class="sl"></div><div class="t3-checks ck"></div></div>',
         init:(el) => { let k = 1, apply = () => {};
           $(el, '.sw').replaceWith(seg(SHAPES.map(s => s[0]), i => { k = i; apply(); }, 1).el);
           const st = sliders($(el, '.sl'), [['n', '分割数', 3, 48, 1, 12]], () => apply()), ck = checks($(el, '.ck'), [['wire', '骨組み', false], ['flat', '角ばった陰影（flat）', false]], () => apply());
-          return view3(el, S => { const { T:T3, scene } = S; lights3(S); floor3(S); const mat = new T3.MeshStandardMaterial({ color:0x0ea5e9, roughness:.35 }); const mesh = new T3.Mesh(undefined, mat); mesh.position.y = 1.1; mesh.castShadow = true; scene.add(mesh);
+          return view3(el, S => { const { T:T3, scene } = S; lights3(S); floor3(S); const mat = new T3.MeshStandardMaterial({ color:0x2d8fc4, roughness:.35 }); const mesh = new T3.Mesh(undefined, mat); mesh.position.y = 1.1; mesh.castShadow = true; scene.add(mesh);
             apply = () => { if (mesh.geometry) mesh.geometry.dispose(); mesh.geometry = SHAPES[k][1](T3, st.n); mat.wireframe = ck.wire; mat.flatShading = ck.flat; mat.needsUpdate = true; const g = mesh.geometry, tri = (g.index ? g.index.count : g.attributes.position.count) / 3;
               $(el, '.tg').textContent = `new THREE.${SHAPES[k][2]}()　頂点 ${g.attributes.position.count}・三角形 ${tri}`; };
             apply(); S.frame = (dt) => { mesh.rotation.y += dt * .5; }; }, { cam:[3, 2.6, 3.6], target:[0, 1, 0] }); },
         desc:'three.js には箱・球・円柱などの<b>基本の形</b>が用意されています。曲面は三角形の集まりなので、<b>分割数</b>を増やすほど滑らかになりますが、頂点が増えて重くなります。「角ばった陰影」は、あえて面を見せるローポリ表現に使います。',
         prompt:'three.js で、ローポリ（少ない三角形）でかわいい雰囲気の山と木を作って。IcosahedronGeometry や ConeGeometry を分割数少なめで使い、flatShading: true で面が見える質感にして。' },
       { name:'マテリアルの違い', en:'Material types', h:420, tags:['質感','体験'],
-        demo:'<div class="kt"><span class="sw"></span><div class="t3-cv kt-grow"><span class="tag tg"></span></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><span class="sw"></span><div class="t3-cap"><span class="tag tg"></span></div><div class="t3-cv kt-grow"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { let k = 3, apply = () => {};
           $(el, '.sw').replaceWith(seg(MATS.map(m => m[0]), i => { k = i; apply(); }, 3).el);
           return view3(el, S => { const { T:T3, scene } = S; const L = lights3(S); floor3(S); const pl = new T3.PointLight(0xffaa66, 6, 8); pl.position.set(-2, 2, 1.5); scene.add(pl);
@@ -249,7 +250,7 @@ TABS.push({ id:'material', label:'形と質感', icon:'🎨',
         desc:'マテリアルは<b>光をどう計算するか</b>で種類が分かれます。光を無視する Basic、つや消しの Lambert、PBRの Standard / Physical など。見た目と重さのバランスで選びますが、<b>普通は Standard</b> で始めればOKです。',
         prompt:'three.js のシーンを、モバイルでも軽く動くようにしたい。遠くの物や小さい物は MeshLambertMaterial に、主役の商品だけ MeshPhysicalMaterial にするなど、マテリアルの使い分けを提案して変更して。' },
       { name:'PBR：金属っぽさと粗さ', en:'metalness × roughness', h:440, tags:['質感','体験','PBR'],
-        demo:'<div class="kt"><div class="t3-cv kt-grow"><span class="tag">↓ 金属っぽさ（metalness）　→ 粗さ（roughness）</span></div><div class="kt-row"><div class="t3-sw cl"></div><div class="t3-checks ck"></div></div></div>',
+        demo:'<div class="kt"><div class="t3-cap"><span class="tag">↓ 金属っぽさ（metalness）　→ 粗さ（roughness）</span></div><div class="t3-cv kt-grow"></div><div class="kt-row"><div class="t3-sw cl"></div><div class="t3-checks ck"></div></div></div>',
         init:(el) => { let col = SW[2], apply = () => {};
           $(el, '.cl').innerHTML = SW.map(c => `<button type="button" style="background:${c}" data-c="${c}" aria-label="${c}"></button>`).join('');
           $$(el, '.cl button').forEach(b => b.onclick = () => { col = b.dataset.c; apply(); });
@@ -257,18 +258,18 @@ TABS.push({ id:'material', label:'形と質感', icon:'🎨',
           return view3(el, S => { const { T:T3, scene } = S; const L = lights3(S, { sun:1.6, hemi:.3 }); const balls = [];
             for (let m = 0; m < 3; m++) for (let r = 0; r < 5; r++){ const b = new T3.Mesh(new T3.SphereGeometry(.38, 40, 24), new T3.MeshStandardMaterial({ metalness:m / 2, roughness:r / 4 })); b.position.set((r - 2) * .95, (1 - m) * .95, 0); scene.add(b); balls.push(b); }
             apply = () => { balls.forEach(b => b.material.color.set(col)); scene.environment = ck.env ? S.G.env : null; $$(el, '.cl button').forEach(b => b.classList.toggle('on', b.dataset.c === col)); };
-            apply(); }, { cam:[0, 0, 7.2], fov:36 }); },
+            apply(); }, { cam:[0, 0, 7.2], fov:36, envI:1, asp:1.08 }); },
         desc:'今の3Dの質感は <b>PBR（物理ベースレンダリング）</b>で、<b>金属っぽさ（metalness）</b>と<b>粗さ（roughness）</b>の2つで大半が決まります。上の段が非金属（プラスチック・陶器）、下の段が金属。右へ行くほど表面が粗く、ぼんやりした反射に。<b>環境マップを外すと金属が真っ黒</b>になるのは、金属は「周りを映して」色が決まるからです。',
         prompt:'商品（スニーカー）の3Dモデルを、PBRで本物らしく見せたい。MeshStandardMaterial の metalness / roughness の目安（布・ゴム・革・金具）と、RoomEnvironment か HDRI で環境マップを設定するコードを書いて。' },
       { name:'テクスチャとUV', en:'Textures & UV mapping', h:430, tags:['質感','体験'],
-        demo:'<div class="kt"><span class="sw"></span><div class="t3-cv kt-grow"><span class="tip">右上：貼っている画像</span></div><div class="sl"></div></div>',
+        demo:'<div class="kt"><span class="sw"></span><div class="t3-cap"><span class="tip">右上：貼っている画像</span></div><div class="t3-cv kt-grow"></div><div class="sl"></div></div>',
         init:(el) => { let k = 0, apply = () => {};
           $(el, '.sw').replaceWith(seg(['箱', '球', '円柱', 'ドーナツ'], i => { k = i; apply(); }).el);
           const st = sliders($(el, '.sl'), [['rep', 'くり返し（repeat）', 1, 4, 1, 1, v => v + '×' + v], ['off', 'ずらす（offset）', 0, 1, .05, 0]], () => apply());
           return view3(el, S => { const { T:T3, scene } = S; lights3(S); const { t, c } = uvTex(T3); c.className = 't3-thumb'; S.box.append(c); S.offs.push(() => c.remove());
             const mesh = new T3.Mesh(undefined, new T3.MeshStandardMaterial({ map:t, roughness:.6 })); scene.add(mesh); const G3 = [() => new T3.BoxGeometry(1.5, 1.5, 1.5), () => new T3.SphereGeometry(1, 48, 32), () => new T3.CylinderGeometry(.8, .8, 1.6, 48), () => new T3.TorusGeometry(.8, .35, 32, 64)];
             apply = () => { if (mesh.geometry) mesh.geometry.dispose(); mesh.geometry = G3[k](); t.repeat.set(st.rep, st.rep); t.offset.x = st.off; };
-            apply(); S.frame = (dt) => { mesh.rotation.y += dt * .35; }; }, { cam:[2.6, 1.8, 3.2] }); },
+            apply(); S.frame = (dt) => { mesh.rotation.y += dt * .35; }; }, { cam:[2.6, 1.8, 3.2], asp:1.35 }); },
         desc:'<b>テクスチャ</b>は形に貼る画像、<b>UV</b>は「画像のどこを形のどこに貼るか」の対応表です。箱は面ごとに画像1枚、球は地球儀のように巻き付け、ドーナツは引き伸ばされます。自作のモデルでは Blender で<b>UV展開</b>（形を切り開いて平らにする作業）をします。',
         prompt:'three.js で、木の床のテクスチャ（カラー・法線・粗さの3枚）を床に貼って、4×4 回くり返して表示して。色の画像だけ colorSpace を SRGBColorSpace にし、斜めから見てもぼやけないよう anisotropy も設定して。',
         code:'const loader = new THREE.TextureLoader();\nconst color = loader.load("/textures/wood_color.jpg");\ncolor.colorSpace = THREE.SRGBColorSpace;      // 色の画像だけ sRGB\nconst normal = loader.load("/textures/wood_normal.jpg");\nconst rough  = loader.load("/textures/wood_rough.jpg");\nfor (const t of [color, normal, rough]) {\n  t.wrapS = t.wrapT = THREE.RepeatWrapping;   // くり返す\n  t.repeat.set(4, 4);\n  t.anisotropy = renderer.capabilities.getMaxAnisotropy();\n}\nconst floor = new THREE.Mesh(\n  new THREE.PlaneGeometry(10, 10),\n  new THREE.MeshStandardMaterial({ map: color, normalMap: normal, roughnessMap: rough })\n);' },
@@ -281,7 +282,7 @@ TABS.push({ id:'material', label:'形と質感', icon:'🎨',
             const tx = new T3.CanvasTexture(c); tx.colorSpace = T3.SRGBColorSpace; const wall = new T3.Mesh(new T3.PlaneGeometry(5, 3.4), new T3.MeshBasicMaterial({ map:tx })); wall.position.z = -1.8; scene.add(wall);
             const mesh = new T3.Mesh(new T3.TorusKnotGeometry(.6, .25, 160, 24)); scene.add(mesh);
             apply = () => { if (mesh.material) mesh.material.dispose(); mesh.material = new T3.MeshPhysicalMaterial(MODES[k][2]); verdict($(el, '.res'), '', MODES[k][1]); };
-            apply(); S.frame = (dt) => { mesh.rotation.y += dt * .4; }; }, { cam:[0, .4, 4.2] }); },
+            apply(); S.frame = (dt) => { mesh.rotation.y += dt * .4; }; }, { cam:[0, .4, 4.2], envI:1 }); },
         desc:'透明には、単純に薄くする<b>半透明（opacity）</b>と、後ろが屈折して見える<b>透過（transmission）</b>があります。自分が光って見えるのは<b>発光（emissive）</b>。ガラスは見栄えが良い反面とても重いので、画面の主役1つに絞りましょう。',
         prompt:'three.js で、ガラスの球の中に光る小さな星が浮いているシーンを作って。ガラスは MeshPhysicalMaterial の transmission、星は emissive と PointLight で、UnrealBloomPass で光をにじませて。' },
     ], null, true),
@@ -323,11 +324,11 @@ TABS.push({ id:'light', label:'光と影', icon:'💡',
   sections:[
     C('触って理解する', [
       { name:'ライトの種類', en:'Light types', h:420, tags:['基本','体験'],
-        demo:'<div class="kt"><span class="sw"></span><div class="t3-cv kt-grow"><span class="tag tg"></span></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><span class="sw"></span><div class="t3-cap"><span class="tag tg"></span></div><div class="t3-cv kt-grow"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { let k = 2, apply = () => {};
           $(el, '.sw').replaceWith(seg(LIGHTS.map(l => l[0]), i => { k = i; apply(); }, 2).el);
           return view3(el, S => { const { T:T3, scene } = S; S.scene.environment = null; floor3(S); const amb = new T3.AmbientLight(0xffffff, .08); scene.add(amb);
-            [[-1.1, 0x7c3aed, 'box'], [0, 0xf59e0b, 'sph'], [1.1, 0x0ea5e9, 'cyl']].forEach(([x, c, t]) => { const g = t === 'box' ? new T3.BoxGeometry(.8, .8, .8) : t === 'sph' ? new T3.SphereGeometry(.5, 40, 24) : new T3.CylinderGeometry(.4, .4, 1, 32); const m = new T3.Mesh(g, new T3.MeshStandardMaterial({ color:c, roughness:.4 })); m.position.set(x, .5, 0); m.castShadow = m.receiveShadow = true; scene.add(m); });
+            [[-1.1, 0xd63d22, 'box'], [0, 0xefbb35, 'sph'], [1.1, 0x2d8fc4, 'cyl']].forEach(([x, c, t]) => { const g = t === 'box' ? new T3.BoxGeometry(.8, .8, .8) : t === 'sph' ? new T3.SphereGeometry(.5, 40, 24) : new T3.CylinderGeometry(.4, .4, 1, 32); const m = new T3.Mesh(g, new T3.MeshStandardMaterial({ color:c, roughness:.4 })); m.position.set(x, .5, 0); m.castShadow = m.receiveShadow = true; scene.add(m); });
             const L = [new T3.AmbientLight(0xffffff, 1.4), new T3.HemisphereLight(0xbfe3ff, 0x8d6e4b, 2), new T3.DirectionalLight(0xffffff, 3), new T3.PointLight(0xffd8a8, 18, 9, 1.6), new T3.SpotLight(0xffffff, 40, 12, Math.PI / 7, .35, 1.4)];
             L.forEach((l, i) => { if (l.castShadow !== undefined && i > 1){ l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.bias = -.0008; } scene.add(l); }); L[2].position.set(3, 5, 2); L[4].position.set(-2.5, 4, 2); scene.add(L[4].target);
             const H = [null, new T3.HemisphereLightHelper(L[1], .5), new T3.DirectionalLightHelper(L[2], .6), new T3.PointLightHelper(L[3], .15), new T3.SpotLightHelper(L[4])]; H.forEach(h => h && scene.add(h));
@@ -365,9 +366,9 @@ TABS.push({ id:'light', label:'光と影', icon:'💡',
           $(el, '.sw').replaceWith(seg(TONES.map(t => t[0]), i => { k = i; apply(); }, 3).el);
           const st = sliders($(el, '.sl'), [['ex', '露出（exposure）', .2, 3, .05, 1]], () => apply());
           return view3(el, S => { const { T:T3, scene } = S; lights3(S, { sun:4 }); floor3(S); const pl = new T3.PointLight(0xff6a00, 30, 6); pl.position.set(0, 1.4, 1.2); scene.add(pl);
-            ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7'].forEach((c, i) => { const m = new T3.Mesh(new T3.SphereGeometry(.42, 40, 24), new T3.MeshStandardMaterial({ color:c, roughness:.25 })); m.position.set((i - 2) * 1, .42, 0); m.castShadow = true; scene.add(m); });
+            ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#f5f5f4'].forEach((c, i) => { const m = new T3.Mesh(new T3.SphereGeometry(.42, 40, 24), new T3.MeshStandardMaterial({ color:c, roughness:.25 })); m.position.set((i - 2) * 1, .42, 0); m.castShadow = true; scene.add(m); });
             const lamp = new T3.Mesh(new T3.SphereGeometry(.12, 16, 12), new T3.MeshBasicMaterial({ color:0xffd2a6 })); lamp.position.copy(pl.position); scene.add(lamp);
-            apply = () => { S.tone = T3[TONES[k][1]]; S.exposure = st.ex; }; apply(); }, { cam:[0, 2.4, 5.4], target:[0, .4, 0] }); },
+            apply = () => { S.tone = T3[TONES[k][1]]; S.exposure = st.ex; }; apply(); }, { cam:[0, 2.4, 5.4], target:[0, .4, 0], asp:1.45 }); },
         desc:'現実の光は画面で表せる明るさより何倍も強いので、<b>明るすぎる部分をなめらかに丸める</b>のがトーンマッピングです。「なし」だと強い光が<b>白く飛んで</b>色が失われます。ACES は映画風のコントラスト、AgX と Neutral は色が自然。<b>露出</b>は全体の明るさ（カメラの絞り）です。',
         prompt:'three.js のシーンの色が白っぽく飛んでいます。renderer.toneMapping を AgXToneMapping か NeutralToneMapping にして、toneMappingExposure で明るさを調整し、テクスチャの colorSpace も確認して直して。' },
       { name:'霧で奥行きを出す', en:'Fog', h:400, tags:['演出','体験'],
@@ -411,7 +412,7 @@ TABS.push({ id:'interact', label:'動きと操作', icon:'🖱',
   sections:[
     C('触って理解する', [
       { name:'カメラを回す（OrbitControls）', en:'Orbit controls', h:440, tags:['操作','体験','定番'],
-        demo:'<div class="kt"><div class="t3-cv kt-grow"><span class="tip">ドラッグ：回転　ホイール：拡大</span></div><div class="t3-checks ck"></div><div class="kt-code cd"></div></div>',
+        demo:'<div class="kt"><div class="t3-cap"><span class="tip">ドラッグ：回転　ホイール：拡大</span></div><div class="t3-cv kt-grow"></div><div class="t3-checks ck"></div><div class="kt-code cd"></div></div>',
         init:(el) => { let apply = () => {};
           const ck = checks($(el, '.ck'), [['auto', '自動で回る', true], ['damp', '慣性（なめらかに止まる）', true], ['lim', '地面の下に行かない', true], ['pan', '平行移動（右ドラッグ）', false]], () => apply());
           return view3(el, S => { lights3(S); island(S); const c = S.controls; let n = 0;
@@ -421,26 +422,26 @@ TABS.push({ id:'interact', label:'動きと操作', icon:'🖱',
         prompt:'three.js の商品ビューアに OrbitControls を付けて。慣性あり、ズームは 2〜8 の範囲、地面の下には回り込めないように、パンは無効。操作していない間はゆっくり自動回転し、触ったら止まるようにして。',
         code:'import { OrbitControls } from "three/addons/controls/OrbitControls.js";\n\nconst controls = new OrbitControls(camera, renderer.domElement);\ncontrols.enableDamping = true;          // 慣性\ncontrols.minDistance = 2;               // 近づける限界\ncontrols.maxDistance = 8;\ncontrols.maxPolarAngle = Math.PI / 2.1; // 地面の下に行かない\ncontrols.enablePan = false;\ncontrols.autoRotate = true;\ncontrols.addEventListener("start", () => (controls.autoRotate = false));\n\nrenderer.setAnimationLoop(() => {\n  controls.update();                    // 慣性・自動回転に必要\n  renderer.render(scene, camera);\n});' },
       { name:'クリックで物体を選ぶ（レイキャスト）', en:'Raycasting', h:440, tags:['操作','体験','定番'],
-        demo:'<div class="kt"><div class="t3-cv kt-grow"><span class="tip">マウスを乗せる・クリック</span></div><div class="kt-code cd">物体にマウスを乗せてください。</div></div>',
+        demo:'<div class="kt"><div class="t3-cap"><span class="tip">マウスを乗せる・クリック</span></div><div class="t3-cv kt-grow"></div><div class="kt-code cd">物体にマウスを乗せてください。</div></div>',
         init:(el) => view3(el, S => { const { T:T3, scene, cv } = S; lights3(S); floor3(S); const objs = [], G3 = [new T3.BoxGeometry(.7, .7, .7), new T3.SphereGeometry(.42, 32, 20), new T3.ConeGeometry(.42, .8, 24), new T3.TorusGeometry(.32, .14, 16, 40), new T3.OctahedronGeometry(.45), new T3.CylinderGeometry(.35, .35, .7, 24)], NAMES = ['箱', '球', '円すい', 'ドーナツ', '八面体', '円柱'];
-          for (let i = 0; i < 9; i++){ const m = new T3.Mesh(G3[i % 6].clone(), new T3.MeshStandardMaterial({ color:new T3.Color().setHSL(i / 9, .6, .55), roughness:.4 })); m.position.set((i % 3 - 1) * 1.5, .45, (Math.floor(i / 3) - 1) * 1.5); m.castShadow = true; m.name = NAMES[i % 6] + (i + 1); m.userData = { vy:0, y0:.45 }; scene.add(m); objs.push(m); }
+          for (let i = 0; i < 9; i++){ const m = new T3.Mesh(G3[i % 6].clone(), new T3.MeshStandardMaterial({ color:new T3.Color().setHSL(i / 9, .62, .52, T3.SRGBColorSpace), roughness:.4 })); m.position.set((i % 3 - 1) * 1.5, .45, (Math.floor(i / 3) - 1) * 1.5); m.castShadow = true; m.name = NAMES[i % 6] + (i + 1); m.userData = { vy:0, y0:.45 }; scene.add(m); objs.push(m); }
           G3.forEach(g => g.dispose());
           const ray = new T3.Raycaster(), ndc = new T3.Vector2(); let hov = null;
           const pick = (e) => { const r = cv.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, S.cam); return [ray.intersectObjects(objs)[0], ndc.clone()]; };
           const onMove = (e) => { const [hit, n] = pick(e); if (hov && hov !== (hit && hit.object)) hov.material.emissive.set(0); hov = hit ? hit.object : null; cv.style.cursor = hov ? 'pointer' : ''; if (hov) hov.material.emissive.set(0x333333);
             $(el, '.cd').innerHTML = `画面の座標 → <b>(${n.x.toFixed(2)}, ${n.y.toFixed(2)})</b>（-1〜1 に変換）\n` + (hit ? `当たった物：<b>${hit.object.name}</b>　距離：<b>${hit.distance.toFixed(2)}</b>\n当たった位置：(${hit.point.x.toFixed(2)}, ${hit.point.y.toFixed(2)}, ${hit.point.z.toFixed(2)})` : '当たった物：なし'); };
           cv.addEventListener('pointermove', onMove); cv.addEventListener('click', (e) => { const [hit] = pick(e); if (hit && hit.object.position.y <= hit.object.userData.y0 + .01) hit.object.userData.vy = 4.5; });
-          S.frame = (dt) => objs.forEach(o => { const u = o.userData; if (u.vy || o.position.y > u.y0){ u.vy -= 14 * dt; o.position.y += u.vy * dt; o.rotation.y += dt * 6; if (o.position.y < u.y0){ o.position.y = u.y0; u.vy = 0; } } }); }, { cam:[0, 4.6, 5.2] }),
+          S.frame = (dt) => objs.forEach(o => { const u = o.userData; if (u.vy || o.position.y > u.y0){ u.vy -= 14 * dt; o.position.y += u.vy * dt; o.rotation.y += dt * 6; if (o.position.y < u.y0){ o.position.y = u.y0; u.vy = 0; } } }); }, { cam:[0, 4.6, 5.2], asp:1.25 }),
         desc:'3Dの物体をクリックで選ぶには、カメラからマウスの方向へ<b>見えない光線（レイ）</b>を飛ばし、最初に当たった物を調べます。これが<b>レイキャスト</b>。マウスの位置は画面の端から端を <b>-1〜1</b> に直してから使います。ホバーの強調・クリックで動く・物を置く場所の決定などに使います。',
         prompt:'three.js のシーンで、マウスを乗せた物体を光らせ、クリックしたらその物体の情報をパネルに表示して。Raycaster を使い、ポインターの座標は canvas の位置を考慮して -1〜1 に変換して。',
         code:'const raycaster = new THREE.Raycaster();\nconst pointer = new THREE.Vector2();\n\nrenderer.domElement.addEventListener("click", (e) => {\n  const rect = renderer.domElement.getBoundingClientRect();\n  pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;   // -1〜1\n  pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;  // 上が+1\n  raycaster.setFromCamera(pointer, camera);\n  const hit = raycaster.intersectObjects(clickableObjects)[0];\n  if (hit) showInfo(hit.object.name, hit.point);\n});' },
       { name:'時間で動かす（deltaTime）', en:'Frame-rate independent animation', h:400, tags:['アニメ','体験','よくある失敗'],
-        demo:'<div class="kt"><span class="sw"></span><div class="t3-cv kt-grow"><span class="tag" style="left:8px">左：フレームごとに +0.03</span><span class="tag" style="top:32px">右：経過時間 × 速さ</span></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><span class="sw"></span><div class="t3-cap two"><span class="tag">左：フレームごとに +0.03</span><span class="tag">右：経過時間 × 速さ</span></div><div class="t3-cv kt-grow"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { let fps = 60;
           $(el, '.sw').replaceWith(seg(['60fps（普通の端末）', '30fps（重い端末）', '15fps（とても重い）'], i => { fps = [60, 30, 15][i]; }).el);
           return view3(el, S => { const { T:T3, scene } = S; lights3(S); floor3(S); const mk = (x, c) => { const m = new T3.Mesh(new T3.BoxGeometry(1, 1, 1), new T3.MeshStandardMaterial({ color:c })); m.position.set(x, .9, 0); m.castShadow = true; scene.add(m); return m; }; const a = mk(-1.2, 0xe11d48), b = mk(1.2, 0x10b981); let acc = 0, ra = 0, rb = 0, tt = 0, n = 0;
             S.frame = (dt) => { acc += dt; tt += dt; if (acc < 1 / fps - .002) return; a.rotation.y += .03; b.rotation.y += 1.8 * acc; ra += .03; rb += 1.8 * acc; acc = 0;
-              if (tt > .5){ verdict($(el, '.res'), fps < 60 ? 'warn' : 'ok', `1秒あたりの回転：左 <b>${(ra / tt).toFixed(2)}</b>　右 <b>${(rb / tt).toFixed(2)}</b>（目標 1.80）<br>` + (fps < 60 ? '❌ 左は<b>端末が重いと遅くなります</b>。右は描く回数が減ってもカクつくだけで、速さは同じ。' : 'どちらも同じ速さ。でも、端末を重くすると…？')); ra = rb = tt = 0; } }; }, { cam:[0, 2.6, 4.6], target:[0, .7, 0], orbit:false }); },
+              if (tt > .5){ verdict($(el, '.res'), fps < 60 ? 'warn' : 'ok', `1秒あたりの回転：左 <b>${(ra / tt).toFixed(2)}</b>　右 <b>${(rb / tt).toFixed(2)}</b>（目標 1.80）<br>` + (fps < 60 ? '❌ 左は<b>端末が重いと遅くなります</b>。右は描く回数が減ってもカクつくだけで、速さは同じ。' : 'どちらも同じ速さ。でも、端末を重くすると…？')); ra = rb = tt = 0; } }; }, { cam:[0, 2.6, 4.6], target:[0, .7, 0], orbit:false, asp:1.3 }); },
         desc:'「毎フレーム少しずつ動かす」と書くと、<b>重い端末や60Hz以外の画面で速さが変わって</b>しまいます。前のフレームからの<b>経過時間（deltaTime）</b>を掛けて動かせば、どの端末でも同じ速さ。120Hzの画面では倍速になる、というバグもこれで防げます。',
         prompt:'このthree.jsのアニメーションが、120Hzの画面で速く、重いスマホで遅くなります。THREE.Timer（または Clock）で経過時間を取り、すべての動きを「速さ × 経過時間」で計算するように直して。',
         code:'const timer = new THREE.Timer();\nrenderer.setAnimationLoop((time) => {\n  timer.update(time);\n  const dt = timer.getDelta();   // 前のフレームからの秒数\n  cube.rotation.y += 1.8 * dt;   // 1秒に1.8ラジアン（端末に関係なく同じ）\n  renderer.render(scene, camera);\n});' },
@@ -460,7 +461,7 @@ TABS.push({ id:'interact', label:'動きと操作', icon:'🖱',
         desc:'カメラや物体を目標の位置へ動かすとき、<b>どう加速・減速するか</b>で印象が大きく変わります。始めと終わりをゆっくりにする<b>イージング</b>、毎フレーム残りの一定割合だけ近づく<b>lerp</b>（線形補間）が定番。ボタンを押して比べてみましょう。',
         prompt:'three.js の商品ページで、「正面」「背面」「細部」のボタンを押すとカメラがその位置へなめらかに移動するようにして。GSAP で position と OrbitControls の target を1.2秒・power2.inOut で同時に動かして。' },
       { name:'パーティクル（大量の点）', en:'Particles (Points)', h:430, tags:['演出','体験'],
-        demo:'<div class="kt"><span class="sw"></span><div class="t3-cv kt-grow"><span class="tag fps"></span></div><div class="sl"></div></div>',
+        demo:'<div class="kt"><span class="sw"></span><div class="t3-cap"><span class="tag fps"></span></div><div class="t3-cv kt-grow"></div><div class="sl"></div></div>',
         init:(el) => { let shape = 0, apply = () => {};
           $(el, '.sw').replaceWith(seg(['銀河', '球', '波'], i => { shape = i; apply(); }).el);
           const st = sliders($(el, '.sl'), [['n', '粒の数', 1000, 60000, 1000, 12000, v => (+v).toLocaleString()]], () => apply());
@@ -477,13 +478,13 @@ TABS.push({ id:'interact', label:'動きと操作', icon:'🖱',
         desc:'星・雪・火花・煙のような<b>大量の粒</b>は、1つずつ物体を作ると重すぎるので、<b>Points</b>（点の集まり）で1回の命令でまとめて描きます。数万個でも軽く動きます。もっと複雑な動きは、位置の計算をシェーダー（GPU）に任せると10万個以上も可能です。',
         prompt:'three.js で、マウスの位置に向かって集まり、離すと散らばるパーティクルを2万個作って。Points と BufferGeometry を使い、色は位置で虹色に、加算合成で光って見えるようにして。' },
       { name:'かんたんな物理（落下と跳ね返り）', en:'Simple physics', h:430, tags:['物理','体験'],
-        demo:'<div class="kt"><div class="t3-cv kt-grow"><span class="tag ct"></span></div><div class="sl"></div><div class="kt-row"><button type="button" class="kt-btn pri add">ボールを落とす</button><button type="button" class="kt-btn sm rs">リセット</button></div></div>',
+        demo:'<div class="kt"><div class="t3-cap"><span class="tag ct"></span></div><div class="t3-cv kt-grow"></div><div class="sl"></div><div class="kt-row"><button type="button" class="kt-btn pri add">ボールを落とす</button><button type="button" class="kt-btn sm rs">リセット</button></div></div>',
         init:(el) => { let add = () => {}, reset = () => {};
           const st = sliders($(el, '.sl'), [['e', '跳ね返り（反発係数）', 0, .95, .05, .7], ['g', '重力', 1, 20, .5, 9.8]]);
           $(el, '.add').onclick = () => add(); $(el, '.rs').onclick = () => reset();
           return view3(el, S => { const { T:T3, scene } = S; lights3(S); floor3(S); const W = 2.4, R = .25, geo = new T3.SphereGeometry(R, 24, 16), balls = [];
             const wallM = new T3.MeshStandardMaterial({ color:0x94a3b8, transparent:true, opacity:.25 }); [[0, -W - .05, W * 2, .1], [0, W + .05, W * 2, .1]].forEach(([x, z, w, d]) => { const m = new T3.Mesh(new T3.BoxGeometry(w + .2, .5, d), wallM); m.position.set(x, .25, z); scene.add(m); const m2 = m.clone(); m2.rotation.y = Math.PI / 2; m2.position.set(z, .25, x); scene.add(m2); });
-            add = () => { for (let i = 0; i < 5 && balls.length < 60; i++){ const m = new T3.Mesh(geo, new T3.MeshStandardMaterial({ color:new T3.Color().setHSL(Math.random(), .7, .55), roughness:.3 })); m.castShadow = true; m.position.set((Math.random() - .5) * 3, 3 + Math.random() * 2, (Math.random() - .5) * 3); m.userData.v = new T3.Vector3((Math.random() - .5) * 2, 0, (Math.random() - .5) * 2); scene.add(m); balls.push(m); } };
+            add = () => { for (let i = 0; i < 5 && balls.length < 60; i++){ const m = new T3.Mesh(geo, new T3.MeshStandardMaterial({ color:new T3.Color().setHSL(Math.random(), .66, .5, T3.SRGBColorSpace), roughness:.3 })); m.castShadow = true; m.position.set((Math.random() - .5) * 3, 3 + Math.random() * 2, (Math.random() - .5) * 3); m.userData.v = new T3.Vector3((Math.random() - .5) * 2, 0, (Math.random() - .5) * 2); scene.add(m); balls.push(m); } };
             reset = () => { balls.splice(0).forEach(b => { scene.remove(b); b.material.dispose(); }); add(); };
             const d = new T3.Vector3(); add();
             S.frame = (dt) => { const steps = 3, h = dt / steps; for (let s = 0; s < steps; s++){ balls.forEach(b => { const v = b.userData.v, p = b.position; v.y -= st.g * h; p.addScaledVector(v, h); if (p.y < R){ p.y = R; v.y = -v.y * st.e; v.x *= .995; v.z *= .995; } ['x', 'z'].forEach(k => { if (p[k] > W - R){ p[k] = W - R; v[k] = -Math.abs(v[k]) * st.e; } if (p[k] < -W + R){ p[k] = -W + R; v[k] = Math.abs(v[k]) * st.e; } }); });

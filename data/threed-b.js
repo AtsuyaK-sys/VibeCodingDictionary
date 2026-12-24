@@ -34,8 +34,8 @@ TABS.push({ id:'shader', label:'シェーダー', icon:'✨',
   intro:'<b>シェーダー</b>はGPUで動く小さなプログラムで、<b>画面の画素ごとに「何色にするか」を同時に計算</b>します。GLSLという言語で書き、グラデーション・波・ノイズ・光る演出・画像のエフェクトなど、CPUでは重すぎる表現を軽々と動かせます。下の遊び場でコードを書き換えてみましょう。',
   sections:[
     C('触って理解する', [
-      { name:'シェーダーの遊び場', en:'Fragment shader playground', h:600, tags:['体験','GLSL','定番'], wide:true,
-        demo:'<div class="kt"><div class="kt-row ps"></div><div class="t3-cv kt-grow" style="min-height:120px"><span class="tip">マウスを動かすと u_mouse が変わる</span></div><textarea class="kt-in t3-code src" rows="9" spellcheck="false" aria-label="シェーダーのコード"></textarea><div class="t3-err er"></div></div>',
+      { name:'シェーダーの遊び場', en:'Fragment shader playground', h:430, tags:['体験','GLSL','定番'], wide:true,
+        demo:'<div class="kt"><div class="kt-row ps"></div><div class="t3-play kt-grow"><div class="t3-side"><div class="t3-cv kt-grow"></div><div class="t3-cap"><span class="tip">マウスを動かすと u_mouse が変わる</span></div></div><div class="t3-side"><textarea class="kt-in t3-code src" rows="15" spellcheck="false" aria-label="シェーダーのコード"></textarea><div class="t3-err er"></div></div></div></div>',
         init:(el) => { let apply = () => {}, k = 0; const src = $(el, '.src');
           $(el, '.ps').append(seg(PRESETS.map(p => p[0]), i => { k = i; src.value = PRESETS[i][1]; apply(); }).el);
           let tm = null; src.oninput = () => { clearTimeout(tm); tm = setTimeout(() => apply(), 350); };
@@ -87,7 +87,7 @@ TABS.push({ id:'shader', label:'シェーダー', icon:'✨',
         demo:'<div class="kt"><div class="t3-cv kt-grow"></div><div class="sl"></div><div class="t3-checks ck"></div></div>',
         init:(el) => { let apply = () => {};
           const st = sliders($(el, '.sl'), [['amp', '波の高さ', 0, .6, .02, .25], ['freq', '波の細かさ', .5, 6, .1, 2.2], ['spd', '速さ', 0, 6, .1, 2.5]], () => apply()), ck = checks($(el, '.ck'), [['wire', '骨組み（頂点）を見る', false]], () => apply());
-          return view3(el, S => { const { T:T3, scene } = S; S.tone = T3.NoToneMapping; const u = { u_time:{ value:0 }, u_amp:{ value:.25 }, u_freq:{ value:2.2 }, u_a:{ value:new T3.Color(0x7c3aed) }, u_b:{ value:new T3.Color(0x22d3ee) } };
+          return view3(el, S => { const { T:T3, scene } = S; S.tone = T3.NoToneMapping; const u = { u_time:{ value:0 }, u_amp:{ value:.25 }, u_freq:{ value:2.2 }, u_a:{ value:new T3.Color(0xd63d22) }, u_b:{ value:new T3.Color(0xefbb35) } };
             const mat = new T3.ShaderMaterial({ uniforms:u, side:T3.DoubleSide,
               vertexShader:'uniform float u_time, u_amp, u_freq;\nvarying float vH; varying vec2 vUv;\nvoid main(){\n  vec3 p = position;\n  float w = uv.x;  // 棒の側は動かさない\n  p.z += sin(p.x * u_freq - u_time) * u_amp * w + sin(p.y * u_freq * .7 - u_time * 1.3) * u_amp * .4 * w;\n  vH = p.z; vUv = uv;\n  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);\n}',
               fragmentShader:'uniform vec3 u_a, u_b; uniform float u_amp;\nvarying float vH; varying vec2 vUv;\nvoid main(){\n  float shade = 0.75 + 0.5 * vH / max(u_amp, 0.01) * 0.5;\n  vec3 col = mix(u_a, u_b, vUv.x) * shade;\n  col = mix(col, vec3(1.0), step(0.45, abs(vUv.y - 0.5)) * 0.0);\n  gl_FragColor = vec4(col, 1.0);\n}' });
@@ -101,7 +101,7 @@ TABS.push({ id:'shader', label:'シェーダー', icon:'✨',
           const FX = [['なし', 'gl_FragColor = texture2D(tex, uv);'], ['白黒', 'float g = dot(c.rgb, vec3(0.299, 0.587, 0.114)); // 明るさ'], ['周辺を暗く', 'c.rgb *= smoothstep(0.8, 0.2, length(uv - 0.5));'], ['色ずれ', '// R・G・B を少しずつずらして読む\nc.r = texture2D(tex, uv + off).r; c.b = texture2D(tex, uv - off).b;'], ['モザイク', 'uv = floor(uv * 40.0) / 40.0; // 座標を荒くする'], ['走査線', 'c.rgb *= 0.8 + 0.2 * sin(gl_FragCoord.y * 1.5 + u_time * 4.0);'], ['ゆらぎ', 'uv.x += sin(uv.y * 30.0 + u_time * 3.0) * 0.01;']];
           $(el, '.sw').replaceWith(seg(FX.map(f => f[0]), i => { k = i; $(el, '.cd').textContent = FX[i][1]; apply(); }).el);
           return view3(el, S => { const { T:T3, scene } = S; S.tone = T3.NoToneMapping; const c = document.createElement('canvas'); c.width = 512; c.height = 320; const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 320); gr.addColorStop(0, '#60a5fa'); gr.addColorStop(.6, '#fde68a'); gr.addColorStop(.61, '#22c55e'); gr.addColorStop(1, '#15803d'); g.fillStyle = gr; g.fillRect(0, 0, 512, 320);
-            g.fillStyle = '#fef08a'; g.beginPath(); g.arc(400, 70, 38, 0, 7); g.fill(); [[90, 200, 60, '#ef4444'], [230, 215, 46, '#a855f7'], [340, 225, 40, '#f97316']].forEach(([x, y, r, col]) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(x - r * .3, y - r * .3, r * .25, 0, 7); g.fill(); }); g.fillStyle = '#111'; g.font = '900 44px sans-serif'; g.fillText('SHADER', 150, 300);
+            g.fillStyle = '#fef08a'; g.beginPath(); g.arc(400, 70, 38, 0, 7); g.fill(); [[90, 200, 60, '#ef4444'], [230, 215, 46, '#233f9f'], [340, 225, 40, '#f97316']].forEach(([x, y, r, col]) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(x - r * .3, y - r * .3, r * .25, 0, 7); g.fill(); }); g.fillStyle = '#111'; g.font = '900 44px sans-serif'; g.fillText('SHADER', 150, 300);
             const tex = new T3.CanvasTexture(c); const u = { tex:{ value:tex }, u_time:{ value:0 }, u_mode:{ value:0 } };
             const mat = new T3.ShaderMaterial({ uniforms:u, vertexShader:'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
               fragmentShader:'uniform sampler2D tex; uniform float u_time; uniform int u_mode; varying vec2 vUv;\nvoid main(){\n  vec2 uv = vUv;\n  if (u_mode == 4) uv = floor(uv * 40.0) / 40.0;\n  if (u_mode == 6) uv.x += sin(uv.y * 30.0 + u_time * 3.0) * 0.01;\n  vec4 c = texture2D(tex, uv);\n  if (u_mode == 1){ float g = dot(c.rgb, vec3(0.299, 0.587, 0.114)); c.rgb = vec3(g); }\n  if (u_mode == 2) c.rgb *= smoothstep(0.8, 0.2, length(vUv - 0.5));\n  if (u_mode == 3){ vec2 off = vec2(0.008 + 0.004 * sin(u_time * 2.0), 0.0); c.r = texture2D(tex, uv + off).r; c.b = texture2D(tex, uv - off).b; }\n  if (u_mode == 5) c.rgb *= 0.8 + 0.2 * sin(gl_FragCoord.y * 1.5 + u_time * 4.0);\n  gl_FragColor = c;\n}' });
@@ -152,13 +152,13 @@ TABS.push({ id:'models', label:'モデルと制作', icon:'📦',
   intro:'複雑な形はコードで作らず、<b>Blender などで作った3Dモデル</b>を読み込みます。Webの標準形式は <b>glTF（.glb）</b>。ファイルの中身、<b>軽くする方法</b>（圧縮・LOD）、作ってからサイトに載せるまでの流れと、素材の入手先をまとめます。',
   sections:[
     C('触って理解する', [
-      { name:'glTFの中身', en:'glTF anatomy', h:420, tags:['形式','体験'],
+      { name:'glTFの中身', en:'glTF anatomy', h:0, tags:['形式','体験'], wide:true,
         demo:'<div class="kt"><div class="t3-anat kt-grow an"></div><div class="kt-verdict res">紫色の項目をクリックしてください。</div></div>',
         init:(el) => { $(el, '.an').innerHTML = GLTF.map(([l, k]) => { let h = esc(l).replace(/(&quot;[^&]*?&quot;)/g, '<span class="s">$1</span>'); if (k) h = h.replace(`<span class="s">&quot;${k}&quot;</span>`, `<span class="k" data-k="${k}">"${k}"</span>`); return h; }).join('\n');
           $$(el, '.k').forEach(s => s.onclick = () => { $$(el, '.k').forEach(x => x.classList.toggle('on', x === s)); verdict($(el, '.res'), '', `<b>${s.dataset.k}</b>：${GLTF.find(a => a[1] === s.dataset.k)[2]}`); }); },
         desc:'glTF は「3DのJPEG」とも呼ばれる、Web向けの標準形式です。中身は<b>JSONの設計図</b>（物体・形・質感・アニメーション）と、<b>頂点や画像の本体（バイナリ）</b>。全部を1ファイルにまとめたものが <b>.glb</b> で、Webではこちらが扱いやすいです。',
         prompt:'Blender で作ったモデルを Web 用に書き出したい。glTF（.glb）で書き出すときの設定（+Y Up、適用するモディファイア、マテリアル、アニメーション）と、書き出した後に確認すべき点を教えて。' },
-      { name:'軽くするとどれくらい変わる？', en:'Optimization: Draco / KTX2 / WebP', h:470, tags:['性能','体験'],
+      { name:'軽くするとどれくらい変わる？', en:'Optimization: Draco / KTX2 / WebP', h:0, tags:['性能','体験'],
         demo:'<div class="kt"><div class="sl"></div><span class="sw"></span><div class="t3-checks ck"></div><div class="t3-bars kt-grow br"></div><div class="kt-note">※大まかな目安の計算です。実際の大きさはモデルにより大きく変わります。</div></div>',
         init:(el) => { let res = 2, run = () => {};
           const st = sliders($(el, '.sl'), [['tri', '三角形の数', 5000, 500000, 5000, 120000, v => (+v).toLocaleString()], ['tx', 'テクスチャの枚数', 1, 8, 1, 4, v => v + '枚']], () => run());
@@ -172,7 +172,7 @@ TABS.push({ id:'models', label:'モデルと制作', icon:'📦',
         prompt:'このサイトの 3D モデル（public/models/*.glb）を gltf-transform で最適化するスクリプトを書いて。Draco で形を圧縮、テクスチャは最大 2048px に縮小して KTX2（ETC1S）に変換、読み込み側の three.js に DRACOLoader と KTX2Loader を設定して。',
         code:'# まとめて最適化（形の圧縮・画像の縮小と変換・不要データの削除）\nnpx @gltf-transform/cli optimize input.glb output.glb \\\n  --compress draco --texture-compress webp --texture-size 2048\n\n// 読み込み側（three.js）\nimport { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";\nimport { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";\nconst draco = new DRACOLoader().setDecoderPath("/draco/");\nconst loader = new GLTFLoader().setDRACOLoader(draco);\nconst gltf = await loader.loadAsync("/models/mug.glb");\nscene.add(gltf.scene);' },
       { name:'距離で細かさを切り替える（LOD）', en:'Level of detail', h:420, tags:['性能','体験'],
-        demo:'<div class="kt"><div class="t3-cv kt-grow"><span class="tag tg"></span></div><div class="sl"></div></div>',
+        demo:'<div class="kt"><div class="t3-cap"><span class="tag tg"></span></div><div class="t3-cv kt-grow"></div><div class="sl"></div></div>',
         init:(el) => { let apply = () => {};
           const st = sliders($(el, '.sl'), [['d', 'カメラとの距離', 2, 26, .5, 5]], () => apply());
           return view3(el, S => { const { T:T3, scene } = S; lights3(S); floor3(S, 60); const lod = new T3.LOD(), C3 = [0x22c55e, 0xf59e0b, 0xef4444], DET = [[64, 40], [16, 10], [6, 4]];
@@ -218,7 +218,7 @@ TABS.push({ id:'perf', label:'ライブラリと性能', icon:'⚙',
   sections:[
     C('触って理解する', [
       { name:'まとめて描く（インスタンシング）', en:'Draw calls & InstancedMesh', h:450, tags:['性能','体験','最重要'],
-        demo:'<div class="kt"><span class="sw"></span><div class="t3-cv kt-grow"><span class="tag tg"></span></div><div class="sl"></div></div>',
+        demo:'<div class="kt"><span class="sw"></span><div class="t3-cap"><span class="tag tg"></span></div><div class="t3-cv kt-grow"></div><div class="sl"></div></div>',
         init:(el) => { let mode = 0, apply = () => {};
           $(el, '.sw').replaceWith(seg(['1個ずつのメッシュ', 'InstancedMesh（まとめて）'], i => { mode = i; apply(); }).el);
           const st = sliders($(el, '.sl'), [['n', '箱の数', 100, 4000, 100, 1500]], () => apply());
@@ -226,40 +226,40 @@ TABS.push({ id:'perf', label:'ライブラリと性能', icon:'⚙',
             const geo = new T3.BoxGeometry(.12, .12, .12), mat = new T3.MeshStandardMaterial({ color:0xffffff }), grp = new T3.Group(); scene.add(grp); let inst = null, list = [], avg = 1 / 60, calls = 0; const m4 = new T3.Matrix4(), col = new T3.Color(), q = new T3.Quaternion(), p = new T3.Vector3(), one = new T3.Vector3(1, 1, 1);
             const pos = (i, n, t) => { const a = i * 2.39996, r2 = Math.sqrt(i / n) * 2.4; p.set(Math.cos(a + t * .3) * r2, Math.sin(i * .37 + t * 1.5) * .25, Math.sin(a + t * .3) * r2); return p; };
             apply = () => { grp.clear(); list.forEach(m => m.material.dispose()); list = []; if (inst){ inst.dispose(); inst = null; } const n = st.n;
-              if (mode === 0){ for (let i = 0; i < n; i++){ const m = new T3.Mesh(geo, new T3.MeshStandardMaterial({ color:col.setHSL(i / n, .7, .55) })); grp.add(m); list.push(m); } }
-              else { inst = new T3.InstancedMesh(geo, mat, n); for (let i = 0; i < n; i++) inst.setColorAt(i, col.setHSL(i / n, .7, .55)); grp.add(inst); } };
+              if (mode === 0){ for (let i = 0; i < n; i++){ const m = new T3.Mesh(geo, new T3.MeshStandardMaterial({ color:col.setHSL(i / n, .62, .52, T3.SRGBColorSpace) })); grp.add(m); list.push(m); } }
+              else { inst = new T3.InstancedMesh(geo, mat, n); for (let i = 0; i < n; i++) inst.setColorAt(i, col.setHSL(i / n, .62, .52, T3.SRGBColorSpace)); grp.add(inst); } };
             apply(); S.offs.push(() => { geo.dispose(); mat.dispose(); list.forEach(m => m.material.dispose()); });
             const draw0 = S.draw; S.draw = () => { draw0(); calls = r.info.render.calls; };
             S.frame = (dt, t) => { avg += (dt - avg) * .05; const n = st.n; if (mode === 0) list.forEach((m, i) => { m.position.copy(pos(i, n, t)); m.rotation.y = t + i; }); else if (inst){ for (let i = 0; i < n; i++){ q.setFromAxisAngle(T3.Object3D.DEFAULT_UP, t + i); m4.compose(pos(i, n, t), q, one); inst.setMatrixAt(i, m4); } inst.instanceMatrix.needsUpdate = true; }
               $(el, '.tg').textContent = `描画命令（ドローコール）${calls}回　${Math.round(1 / avg)}fps`; }; }, { cam:[0, 3.4, 4.4] }); },
         desc:'GPUへの「これを描いて」という命令（<b>ドローコール</b>）は、1回ごとに手間がかかります。同じ形の物を1000個置くとき、1個ずつのメッシュだと<b>1000回</b>、<b>InstancedMesh</b> なら<b>1回</b>で済みます。木・草・群衆・パーティクルなど、同じ物がたくさんある場面では必ず使いましょう。',
         prompt:'このthree.jsのシーンで、同じ木のモデルを500本個別に配置していて重いです。InstancedMesh に置き換えて、位置・回転・大きさ・色を1本ずつ setMatrixAt / setColorAt で設定して。クリックで選べるようにレイキャストの instanceId も使って。' },
-      { name:'1フレームの持ち時間', en:'Frame budget', h:380, tags:['性能','体験'],
-        demo:'<div class="kt"><span class="sw"></span><div class="t3-budget bg"></div><div class="sl"></div><div class="kt-verdict res"></div></div>',
-        init:(el) => { let hz = 60; const run = () => { const b = 1000 / hz, items = [['JavaScript', st.js, '#7c3aed'], ['描画の命令', st.cpu, '#0ea5e9'], ['GPUの計算', st.gpu, '#f59e0b']], tot = st.js + st.cpu, frame = Math.max(tot, st.gpu), max = Math.max(b * 1.6, frame * 1.05);
-            $(el, '.bg').innerHTML = items.map(([n, v, c]) => `<i style="width:${v / max * 100}%;background:${c}" title="${n}">${v >= 3 ? n : ''}</i>`).join('') + `<span class="line" style="left:${b / max * 100}%"></span>`;
+      { name:'1フレームの持ち時間', en:'Frame budget', h:0, tags:['性能','体験'],
+        demo:'<div class="kt"><span class="sw"></span><div class="t3-budget bg"></div><div class="sl t3-lg"></div><div class="kt-verdict res"></div></div>',
+        init:(el) => { let hz = 60; const run = () => { const b = 1000 / hz, items = [['JavaScript', st.js, 'var(--t3-1)'], ['描画の命令', st.cpu, 'var(--t3-2)'], ['GPUの計算', st.gpu, 'var(--t3-3)']], tot = st.js + st.cpu, frame = Math.max(tot, st.gpu), max = Math.max(b * 1.6, frame * 1.05);
+            $(el, '.bg').innerHTML = items.map(([n, v, c]) => `<i style="width:${v / max * 100}%;background:${c}" title="${n}"></i>`).join('') + `<span class="line" style="left:${b / max * 100}%"></span>`;
             verdict($(el, '.res'), frame > b ? 'bad' : frame > b * .8 ? 'warn' : 'ok', `持ち時間 <b>${b.toFixed(1)}ms</b>（${hz}fps）／かかった時間 <b>${frame.toFixed(1)}ms</b> → 実際は約 <b>${Math.min(hz, Math.round(1000 / frame))}fps</b>` + (frame > b ? '<br>❌ 間に合わずカクつきます。一番長いもの（' + (st.gpu > tot ? 'GPU：画素数・影・後処理を減らす' : 'CPU：ドローコール・JSの処理を減らす') + '）から削りましょう。' : '')); };
           const st = sliders($(el, '.sl'), [['js', 'JavaScriptの処理', 0, 20, .5, 3, v => v + 'ms'], ['cpu', '描画の命令（CPU）', 0, 20, .5, 4, v => v + 'ms'], ['gpu', 'GPUの計算', 0, 30, .5, 8, v => v + 'ms']], () => run());
           $(el, '.sw').replaceWith(seg(['60Hzの画面', '120Hzの画面'], i => { hz = [60, 120][i]; run(); }).el); },
         desc:'60fpsで動かすには、1コマを<b>約16.7ミリ秒</b>以内に描く必要があります（120Hzの画面なら8.3ミリ秒）。CPU（JavaScriptと描画の命令）とGPU（画素の計算）は同時に進むので、<b>遅い方</b>がフレームの時間になります。どちらが詰まっているかで対策が変わります。',
         prompt:'three.js のサイトがカクつきます。原因が CPU 側（ドローコール・JS）か GPU 側（画素数・影・後処理）かを切り分ける方法を教えて。renderer.info と Chrome の Performance パネルの見方、それぞれの対策も。' },
-      { name:'画素数と重さ（pixelRatio）', en:'Device pixel ratio', h:360, tags:['性能','体験','スマホ'],
+      { name:'画素数と重さ（pixelRatio）', en:'Device pixel ratio', h:0, tags:['性能','体験','スマホ'],
         demo:'<div class="kt"><div class="t3-px kt-grow px"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const W = 390, H = 844; const draw = (k) => { $(el, '.px').innerHTML = [1, 2, 3].map(d => `<div class="${d === k ? 'on' : ''}" data-d="${d}" style="cursor:pointer"><div class="g" style="grid-template-columns:repeat(${d},1fr);width:${36 + d * 22}px;height:${36 + d * 22}px">${'<i></i>'.repeat(d * d)}</div>×${d}<br><b>${(W * d * H * d / 1e6).toFixed(2)}M画素</b></div>`).join('');
             $$(el, '.px > div').forEach(x => x.onclick = () => draw(+x.dataset.d)); verdict($(el, '.res'), k === 3 ? 'bad' : k === 2 ? 'ok' : 'warn', `スマホ（${W}×${H}）で pixelRatio ${k}：計算する画素は1倍の<b>${k * k}倍</b>。` + (k === 3 ? '<br>❌ 3倍は見た目の差が小さいのに9倍重い。<code>setPixelRatio(Math.min(2, devicePixelRatio))</code> で2倍までに。' : k === 2 ? '<br>✓ くっきりで現実的な重さ。多くのサイトの標準。' : '<br>軽いが少しぼやける。重い場面では一時的に下げる手も。')); }; draw(2); },
         desc:'スマホの画面は1つの点を2〜3倍の細かさで表示しています（devicePixelRatio）。3Dでこれに合わせると、<b>計算する画素の数は2乗</b>で増えます。<b>pixelRatio は最大2</b>に制限するのが定番。重いときは一時的に1.5や1に下げる（動的解像度）方法もあります。',
         prompt:'three.js の renderer の pixelRatio を最大2に制限し、FPSが50を下回る状態が続いたら1.5→1と自動で下げ、余裕があれば戻す仕組みを入れて。R3F なら drei の PerformanceMonitor と AdaptiveDpr を使って。' },
       { name:'後片付け（dispose）とメモリ', en:'Disposing GPU resources', h:400, tags:['性能','体験','よくある失敗'],
-        demo:'<div class="kt"><div class="t3-cv kt-grow"><span class="tag tg"></span></div><div class="kt-row"><button type="button" class="kt-btn pri mk">100個作る</button><button type="button" class="kt-btn sm rm">シーンから外すだけ</button><button type="button" class="kt-btn sm ds">dispose する</button></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="t3-cap"><span class="tag tg"></span></div><div class="t3-cv kt-grow"></div><div class="kt-row"><button type="button" class="kt-btn pri mk">100個作る</button><button type="button" class="kt-btn sm rm">シーンから外すだけ</button><button type="button" class="kt-btn sm ds">dispose する</button></div><div class="kt-verdict res"></div></div>',
         init:(el) => view3(el, S => { const { T:T3, scene, r } = S; lights3(S); let base = null, live = [], removed = [];
           const show = (msg, cls) => { if (base === null) base = r.info.memory.geometries; const g = r.info.memory.geometries - base; $(el, '.tg').textContent = `GPUに残っている形：${Math.max(0, g)}個　画面の物体：${live.length}個`; if (msg) verdict($(el, '.res'), cls, msg); };
-          $(el, '.mk').onclick = () => { for (let i = 0; i < 100; i++){ const m = new T3.Mesh(new T3.IcosahedronGeometry(.12, 1), new T3.MeshStandardMaterial({ color:new T3.Color().setHSL(Math.random(), .7, .55) })); m.position.set((Math.random() - .5) * 4, Math.random() * 2, (Math.random() - .5) * 2); scene.add(m); live.push(m); } setTimeout(() => show('作って描いた形は、GPUのメモリに送られます。', ''), 100); };
+          $(el, '.mk').onclick = () => { for (let i = 0; i < 100; i++){ const m = new T3.Mesh(new T3.IcosahedronGeometry(.12, 1), new T3.MeshStandardMaterial({ color:new T3.Color().setHSL(Math.random(), .66, .5, T3.SRGBColorSpace) })); m.position.set((Math.random() - .5) * 4, Math.random() * 2, (Math.random() - .5) * 2); scene.add(m); live.push(m); } setTimeout(() => show('作って描いた形は、GPUのメモリに送られます。', ''), 100); };
           $(el, '.rm').onclick = () => { live.forEach(m => scene.remove(m)); removed.push(...live); live = []; setTimeout(() => show('❌ 画面からは消えましたが、<b>GPUのメモリには残ったまま</b>。くり返すとメモリが増え続け、スマホでは落ちます（メモリリーク）。', 'bad'), 100); };
           $(el, '.ds').onclick = () => { [...live, ...removed].forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); live = []; removed = []; setTimeout(() => show('✓ <code>geometry.dispose()</code>・<code>material.dispose()</code>・<code>texture.dispose()</code> で、GPUのメモリから解放されました。', 'ok'), 100); };
           S.offs.push(() => [...live, ...removed].forEach(m => { m.geometry.dispose(); m.material.dispose(); })); setTimeout(() => show('「100個作る」→「外すだけ」→「dispose する」の順に試してください。', ''), 200); S.frame = (dt) => { scene.rotation.y += dt * .2; }; }, { cam:[0, 2, 5], target:[0, .8, 0] }),
         desc:'three.js では、シーンから外しただけでは<b>GPUのメモリは解放されません</b>。形・質感・画像は <code>dispose()</code> で明示的に片付けます。ページ遷移のあるサイト（SPA）で3Dを出し入れすると、これを忘れてメモリが増え続けるのがよくある事故です。R3F は部品が消えるとき自動で片付けてくれます。',
         prompt:'Next.js のページを行き来するたびに、three.js のシーンのメモリが増えていきます。ページを離れるときに、シーン内のジオメトリ・マテリアル・テクスチャを全部 dispose し、renderer.dispose() とイベントの解除をする後片付けの関数を書いて。' },
-      { name:'three.js と React Three Fiber の書き方', en:'Vanilla vs R3F', h:470, tags:['ライブラリ'],
+      { name:'three.js と React Three Fiber の書き方', en:'Vanilla vs R3F', h:0, tags:['ライブラリ'], wide:true,
         demo:'<div class="kt"><span class="sw"></span><div class="kt-code kt-grow cd" style="overflow:auto;white-space:pre"></div></div>',
         init:(el) => { $(el, '.sw').replaceWith(seg(CODES.map(c => c[0]), i => { $(el, '.cd').textContent = CODES[i][1]; }).el); },
         desc:'同じ「回る箱」を、素の three.js と <b>React Three Fiber</b> で書いた例です。R3F は <b>three.js の部品をJSXのタグとして書ける</b>ので、Reactの状態と連動させやすく、画面サイズの変更や後片付けも自動。<b>drei</b> には操作・環境光・文字・読み込みなど便利な部品がそろっています。',
@@ -295,7 +295,7 @@ TABS.push({ id:'web', label:'Webでの使いどころ', icon:'🌐',
   sections:[
     C('触って理解する', [
       { name:'商品ビューア（色替え・注目点）', en:'Product configurator', h:470, tags:['実用','体験','定番'],
-        demo:'<div class="kt"><div class="t3-cv kt-grow"><span class="tip">ドラッグで回転・●をクリック</span><div class="t3-pop pp"></div></div><div class="kt-row"><div class="t3-sw cl"></div><span class="sw"></span></div></div>',
+        demo:'<div class="kt"><div class="t3-cap"><span class="tip">ドラッグで回転・●をクリック</span></div><div class="t3-cv kt-grow"><div class="t3-pop pp"></div></div><div class="kt-row"><div class="t3-sw cl"></div><span class="sw"></span></div></div>',
         init:(el) => { let col = '#5b8def', fin = 0, apply = () => {};
           const SWC = ['#5b8def', '#e11d48', '#f59e0b', '#10b981', '#f5f5f4', '#1f2937'];
           $(el, '.cl').innerHTML = SWC.map(c => `<button type="button" style="background:${c}" data-c="${c}" aria-label="色 ${c}"></button>`).join('');
@@ -306,7 +306,7 @@ TABS.push({ id:'web', label:'Webでの使いどころ', icon:'🌐',
             const dots = HOT.map((hh, i) => { const d = document.createElement('button'); d.type = 'button'; d.className = 't3-hot'; d.textContent = i + 1; d.onclick = () => { $(el, '.pp').textContent = `${i + 1}. ${hh[2]}`; }; S.box.append(d); return d; });
             S.offs.push(() => dots.forEach(d => d.remove())); const p = new T3.Vector3(), n = new T3.Vector3(), toCam = new T3.Vector3();
             apply = () => { const m = v.material; m.color.set(col); m.metalness = fin === 2 ? 1 : 0; m.roughness = [.2, .75, .25][fin]; m.clearcoat = fin === 0 ? .8 : 0; $$(el, '.cl button').forEach(b => b.classList.toggle('on', b.dataset.c === col)); };
-            apply(); S.frame = () => { HOT.forEach(([pt, nm], i) => { p.set(...pt).applyMatrix4(v.matrixWorld); n.set(...nm).normalize().transformDirection(v.matrixWorld); toCam.subVectors(S.cam.position, p).normalize(); const vis = n.dot(toCam) > .15; p.project(S.cam); dots[i].style.left = (p.x + 1) / 2 * S.w + 'px'; dots[i].style.top = (1 - p.y) / 2 * S.h + 'px'; dots[i].classList.toggle('hide', !vis); }); }; }, { cam:[2.6, 2, 3.4], target:[0, .9, 0] }); },
+            apply(); S.frame = () => { S.cam.updateMatrixWorld(); v.updateMatrixWorld(); HOT.forEach(([pt, nm], i) => { p.set(...pt).applyMatrix4(v.matrixWorld); n.set(...nm).normalize().transformDirection(v.matrixWorld); toCam.subVectors(S.cam.position, p).normalize(); const vis = n.dot(toCam) > .15; p.project(S.cam); dots[i].style.left = (p.x + 1) / 2 * S.w + 'px'; dots[i].style.top = (1 - p.y) / 2 * S.h + 'px'; dots[i].classList.toggle('hide', !vis); }); }; }, { cam:[2.6, 2, 3.4], target:[0, .9, 0] }); },
         desc:'ECサイトの3D表示の基本形。<b>回して見る</b>、<b>色や仕上げを切り替える</b>（マテリアルの色・粗さを変えるだけ）、<b>注目点（ホットスポット）</b>で説明を出す。注目点は、3Dの位置を画面の座標に変換して<b>HTMLを重ねて</b>います。裏側に回ったら隠すのがポイント。',
         prompt:'商品ページに3Dビューアを作って。glbを読み込み、色ボタンでボディのマテリアルの色だけ変える。3か所に番号付きの注目点をHTMLで重ねて、クリックで説明を表示、裏側に回ったら注目点を隠して。スマホでも操作できるように。' },
       { name:'ヒーローの3D演出', en:'Hero section with 3D', h:420, tags:['LP','体験','演出'],
@@ -314,16 +314,16 @@ TABS.push({ id:'web', label:'Webでの使いどころ', icon:'🌐',
         init:(el) => { let st;
           st = checks($(el, '.ck'), [['rm', '動きを減らす（prefers-reduced-motion）', matchMedia('(prefers-reduced-motion: reduce)').matches]]);
           return view3(el, S => { const { T:T3, scene, cv } = S; scene.add(new T3.HemisphereLight(0xffffff, 0x444466, 1.2)); const d = new T3.DirectionalLight(0xffffff, 2); d.position.set(2, 3, 4); scene.add(d);
-            const G3 = [new T3.IcosahedronGeometry(.5, 0), new T3.TorusGeometry(.4, .16, 20, 48), new T3.SphereGeometry(.42, 32, 20), new T3.TorusKnotGeometry(.32, .12, 90, 12), new T3.OctahedronGeometry(.45), new T3.CapsuleGeometry(.22, .5, 6, 16)], C3 = [0x7c3aed, 0xf472b6, 0x22d3ee, 0xfbbf24, 0x34d399, 0xa78bfa], objs = [];
-            const xs = S.w / S.h > 1.2 ? [.6, 2.6] : [-1.6, 1.6];
-            for (let i = 0; i < 9; i++){ const m = new T3.Mesh(G3[i % 6], new T3.MeshPhysicalMaterial({ color:C3[i % 6], roughness:.25, clearcoat:1 })); m.position.set(xs[0] + Math.random() * (xs[1] - xs[0]), (Math.random() - .5) * 2.6, (Math.random() - .5) * 2.5); m.userData = { p:m.position.clone(), s:Math.random() * 6, z:m.position.z }; scene.add(m); objs.push(m); }
+            const G3 = [new T3.IcosahedronGeometry(.5, 0), new T3.TorusGeometry(.4, .16, 20, 48), new T3.SphereGeometry(.42, 32, 20), new T3.TorusKnotGeometry(.32, .12, 90, 12), new T3.OctahedronGeometry(.45), new T3.CapsuleGeometry(.22, .5, 6, 16)], C3 = [0xd63d22, 0xefbb35, 0x93c9e8, 0x4a2b58, 0xa9d0bd, 0xb3aae0], objs = [];
+            const wide = S.w / S.h > 1.2, AT = [[.05, 1.05], [.55, 1.3], [1, .8], [.3, .2], [.82, -.1], [0, -.65], [.5, -.85], [1.02, -1.05], [.22, -1.4]];   // 広い時は右側、せまい時は文字の下に置く
+            for (let i = 0; i < (wide ? 9 : 5); i++){ const m = new T3.Mesh(G3[i % 6], new T3.MeshPhysicalMaterial({ color:C3[i % 6], roughness:.25, clearcoat:1 })); if (wide) m.position.set(.9 + AT[i][0] * 2.1, AT[i][1], (i * 7 % 9 / 8 - .5) * 1.6); else m.position.set([-1.35, 0, 1.35, -.7, .75][i], [-.45, -.25, -.5, -1.4, -1.45][i], 0); m.userData = { p:m.position.clone(), s:Math.random() * 6, z:m.position.z }; scene.add(m); objs.push(m); }
             const mouse = new T3.Vector2(); cv.addEventListener('pointermove', (e) => { const b = cv.getBoundingClientRect(); mouse.set((e.clientX - b.left) / b.width - .5, (e.clientY - b.top) / b.height - .5); }); S.box.addEventListener('pointermove', (e) => { const b = S.box.getBoundingClientRect(); mouse.set((e.clientX - b.left) / b.width - .5, (e.clientY - b.top) / b.height - .5); });
             S.offs.push(() => G3.forEach(g => g.dispose()));
             S.frame = (dt, t) => { const k = st.rm ? 0 : 1; objs.forEach(o => { const u = o.userData; o.position.y = u.p.y + Math.sin(t * .8 + u.s) * .15 * k; if (k){ o.rotation.x += dt * .3; o.rotation.y += dt * .4; } }); S.cam.position.x += (mouse.x * 1.2 * k - S.cam.position.x) * .05; S.cam.position.y += (-mouse.y * .8 * k - S.cam.position.y) * .05; S.cam.lookAt(0, 0, 0); }; }, { cam:[0, 0, 6], orbit:false, fov:45 }); },
         desc:'LPのファーストビューに3Dを置くと印象に残ります。ただし<b>文字が主役</b>。3Dは文字の邪魔をしない側に寄せ、マウスに少し反応する程度の<b>控えめな動き</b>が上品です。<b>動きを減らす設定</b>の人には止め、スマホでは物の数を減らしましょう。',
         prompt:'LPのヒーローに、浮遊する立体がマウスに合わせて奥行き方向に少し動く3D背景を R3F で作って。見出しの文字と重ならないよう右側に配置し、prefers-reduced-motion のときは動きを止める。スマホでは数を半分にして。' },
       { name:'地球儀で世界をつなぐ', en:'Globe data visualization', h:430, tags:['データ','体験','演出'],
-        demo:'<div class="kt"><div class="t3-cv kt-grow"><span class="tip">ドラッグで回転</span></div></div>',
+        demo:'<div class="kt"><div class="t3-cap"><span class="tip">ドラッグで回転</span></div><div class="t3-cv kt-grow"></div></div>',
         init:(el) => view3(el, S => { const { T:T3, scene } = S; S.scene.environment = null; const R = 1.6, N = 2600, pos = new Float32Array(N * 3);
           for (let i = 0; i < N; i++){ const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = i * 2.39996; pos.set([Math.cos(th) * r * R, y * R, Math.sin(th) * r * R], i * 3); }
           const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.BufferAttribute(pos, 3)); const globe = new T3.Group(); globe.add(new T3.Points(g, new T3.PointsMaterial({ color:S.dark ? 0x64748b : 0x94a3b8, size:.025 })));
@@ -331,9 +331,9 @@ TABS.push({ id:'web', label:'Webでの使いどころ', icon:'🌐',
           const ll = (lat, lon, r = R) => { const ph = (90 - lat) * Math.PI / 180, th = (lon + 180) * Math.PI / 180; return new T3.Vector3(-r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th)); };
           const CITY = [[40.71, -74], [51.5, -.12], [-33.87, 151.2], [-23.55, -46.63], [1.35, 103.82], [37.77, -122.42], [25.2, 55.27], [48.86, 2.35]], tokyo = ll(35.68, 139.69), curves = [], dots = [];
           const mk = (v, c) => { const m = new T3.Mesh(new T3.SphereGeometry(.035, 12, 8), new T3.MeshBasicMaterial({ color:c })); m.position.copy(v); globe.add(m); };
-          mk(tokyo, 0xef4444); CITY.forEach(([a, b], i) => { const to = ll(a, b); mk(to, 0x7c3aed); const mid = tokyo.clone().add(to).normalize().multiplyScalar(R * (1 + tokyo.distanceTo(to) * .22)); const cv2 = new T3.QuadraticBezierCurve3(tokyo, mid, to); curves.push(cv2);
-            globe.add(new T3.Line(new T3.BufferGeometry().setFromPoints(cv2.getPoints(60)), new T3.LineBasicMaterial({ color:0x7c3aed, transparent:true, opacity:.5 }))); const d = new T3.Mesh(new T3.SphereGeometry(.03, 10, 8), new T3.MeshBasicMaterial({ color:0xf59e0b })); globe.add(d); dots.push(d); });
-          globe.rotation.y = -2.4; globe.rotation.x = .35; scene.add(globe); S.controls.autoRotate = true; S.controls.autoRotateSpeed = .8;
+          mk(tokyo, 0xef4444); CITY.forEach(([a, b], i) => { const to = ll(a, b); mk(to, S.dark ? 0x93c9e8 : 0x233f9f); const mid = tokyo.clone().add(to).normalize().multiplyScalar(R * (1 + tokyo.distanceTo(to) * .22)); const cv2 = new T3.QuadraticBezierCurve3(tokyo, mid, to); curves.push(cv2);
+            globe.add(new T3.Line(new T3.BufferGeometry().setFromPoints(cv2.getPoints(60)), new T3.LineBasicMaterial({ color:S.dark ? 0x93c9e8 : 0x233f9f, transparent:true, opacity:.6 }))); const d = new T3.Mesh(new T3.SphereGeometry(.03, 10, 8), new T3.MeshBasicMaterial({ color:0xf59e0b })); globe.add(d); dots.push(d); });
+          globe.rotation.y = -2.4; globe.rotation.x = .35; scene.add(globe); S.cam.position.z = Math.max(5.8, 6.4 / (S.w / S.h)); S.controls.autoRotate = true; S.controls.autoRotateSpeed = .8;
           S.frame = (dt, t) => { dots.forEach((d, i) => d.position.copy(curves[i].getPoint((t * .25 + i * .13) % 1))); }; }, { cam:[0, 0, 5.4] }),
         desc:'世界の拠点・アクセス・取引などを、<b>地球儀と弧の線</b>で表す演出です。点は「黄金角」で球に均等に並べ、都市は<b>緯度・経度を3Dの座標に変換</b>、弧は2点の間を持ち上げた曲線で描いています。ただし数値を正確に比べたいときは、3Dより普通のグラフの方が読みやすいことも覚えておきましょう。',
         prompt:'会社の拠点（東京・ニューヨーク・ロンドン・シンガポール）を地球儀に表示し、東京から各拠点へ弧の線と動く光の点で結ぶ演出を three.js で作って。緯度経度から3D座標への変換関数も書いて。' },
