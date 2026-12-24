@@ -997,7 +997,7 @@ IT.board = US.item({
       if (drag) return move(e); if (!press || Math.hypot(e.clientX - press.x, e.clientY - press.y) < 5) return;
       start({ clientX:press.x, clientY:press.y }, press.li); press = null; move(e);
     };
-    const onUp = () => { press = null; if (drag){ skip = true; setTimeout(() => { skip = false; }, 50); drop(true); } }, onStop = () => { press = null; if (drag) drop(false); };
+    const onUp = (e) => { press = null; if (drag){ move(e); skip = true; setTimeout(() => { skip = false; }, 50); drop(true); } }, onStop = () => { press = null; if (drag) drop(false); };
     const onKey = (e) => { if (e.key === 'Escape') onStop(); };
     const outside = [['pointermove', onMove], ['pointerup', onUp], ['pointercancel', onStop], ['keydown', onKey]];
     outside.forEach(([n, f]) => document.addEventListener(n, f));
@@ -1484,6 +1484,177 @@ IT.guard = US.item({
 【状態】足りない時は、どれを確かめるのかを書く。開いたら、下のふちの線で残り8秒を見せ、過ぎたら自分で閉じて「公開はしていません」と書く。公開したら板をかぶせ、「公開中」に替える。取り下げる時も、同じ2段にする。
 【使いやすさ】板がかぶっている間、公開のボタンは disabled。開いてから0.3秒は押せなくして、続けて2回押しても公開しない。戻るまでの秒は、5秒・8秒・20秒・戻さないから選べるようにする。
 【動きを減らす設定】板はすぐ替え、残り時間の線は1秒ごとに1段ずつ短くする。`,
+});
+
+IT.drum = US.item({
+  cls:'um-drum', name:'満席を飛ばして止まる、時刻のドラム', en:'Time wheel picker', tags:['時刻', '予約', 'ドラッグ'],
+  desc:'床屋の予約で、始まる時刻を選ぶ所です。<b>回して手を離すと、空いている時刻にだけ止まります。</b>満席の時刻は見えていますが、止まり木が無いので通りすぎます。矢印のボタン、キーボード、「14:30」と書く方法でも選べます。書いた時刻が満席なら、前後の空きを2つ出します。',
+  html:`
+    <div class="box">
+      <div class="side">
+        <h3 class="ttl">散髪の予約</h3><p class="menu">カットと顔そり　60分　4,800円</p>
+        <fieldset class="days"><legend>日にち</legend>
+          <label><input type="radio" name="um-drum-day" value="0" checked><span>1/21<small>木</small></span></label><label><input type="radio" name="um-drum-day" value="1"><span>1/22<small>金</small></span></label><label><input type="radio" name="um-drum-day" value="2"><span>1/23<small>土</small></span></label><label><input type="radio" name="um-drum-day" value="3"><span>1/24<small>日</small></span></label></fieldset>
+        <form class="write" novalidate><label for="um-drum-in">時刻を書いて選ぶ</label><div><input id="um-drum-in" type="text" inputmode="numeric" autocomplete="off" placeholder="14:30" aria-describedby="um-drum-msg"><button type="submit">合わせる</button></div></form>
+        <div class="help"><p class="msg" id="um-drum-msg" role="status"></p><div class="alt"></div></div>
+      </div>
+      <div class="pick">
+        <div class="win"><div class="drum" role="listbox" tabindex="0" aria-label="始まる時刻"></div><i class="bar" aria-hidden="true"></i></div>
+        <div class="step"><button type="button" class="up" aria-label="1つ前の空き"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 13l6-6 6 6"/></svg></button><button type="button" class="down" aria-label="1つ後の空き"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6"/></svg></button></div>
+      </div>
+      <div class="end"><button type="button" class="go"></button></div>
+    </div>`,
+  css:`
+    .um-drum{
+      --base:#12372f;      /* 画面の地 */
+      --deep:#0c2822;      /* ドラムと欄 */
+      --gold:#f0c14b;      /* 選んだ時刻と、予約のボタン */
+      --ink:#f3f6f2; --sub:#b5cac2; --focus:#fff;
+      --row:56px;          /* 1つの時刻の高さ */
+      --n:7;               /* 見える時刻の数（奇数） */
+      color:var(--ink); background:var(--base); font-variant-numeric:tabular-nums;
+    }
+    .um-drum :is(button, input){ font:inherit; color:inherit; }
+    .um-drum .box{ display:grid; grid-template-columns:minmax(0, 1fr) 372px; gap:16px 48px; padding:28px 32px; }
+    .um-drum p{ margin:0; } .um-drum .ttl{ margin:0; font-size:28px; font-weight:700; line-height:1.35; letter-spacing:.04em; } .um-drum .menu{ color:var(--sub); }
+    .um-drum .days{ display:grid; grid-template-columns:repeat(4, 1fr); min-width:0; margin:20px 0 0; padding:0; border:0; } .um-drum legend, .um-drum .write label{ padding:0; margin-bottom:6px; font-size:14px; color:var(--sub); }
+    .um-drum .days label{ position:relative; cursor:pointer; } .um-drum .days input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+    .um-drum .days span{ display:flex; align-items:baseline; justify-content:center; gap:6px; padding:9px 0; border-bottom:3px solid #40675d; font-size:18px; font-weight:700; } .um-drum .days small{ font-size:14px; }
+    .um-drum .days :checked + span{ border-color:var(--gold); color:var(--gold); }
+    .um-drum .write{ margin-top:20px; } .um-drum .write > label{ display:block; } .um-drum .write div{ display:flex; gap:8px; }
+    .um-drum .write input{ width:112px; height:46px; padding:0 14px; border:1px solid #7fa196; border-radius:4px; background:var(--deep); font-size:18px; } .um-drum .write input::placeholder{ color:#9db5ac; opacity:1; }
+    .um-drum .write button, .um-drum .alt button{ min-height:46px; padding:0 16px; border:1px solid #7fa196; border-radius:4px; background:none; font-weight:700; cursor:pointer; } .um-drum :is(.write, .alt) button:hover{ background:#1c4a40; }
+    .um-drum .help{ min-height:92px; margin-top:12px; } .um-drum .msg{ font-size:15px; line-height:1.6; word-break:auto-phrase; } .um-drum .alt{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+    .um-drum .pick{ display:grid; grid-template-columns:minmax(0, 1fr) 52px; gap:12px; align-items:center; grid-row:span 2; }
+    .um-drum .win{ position:relative; border-radius:4px; background:var(--deep); }
+    /* 1行ずつ、まん中に止まり木（snap）がある。満席の行には付けない */
+    .um-drum .drum{ height:calc(var(--row) * var(--n)); padding:calc(var(--row) * (var(--n) - 1) / 2) 0; overflow-y:auto; scroll-snap-type:y mandatory; scrollbar-width:none; overscroll-behavior:contain; cursor:grab; user-select:none; -webkit-user-select:none; }
+    .um-drum .drum::-webkit-scrollbar{ display:none; } .um-drum .drum.loose{ scroll-snap-type:none; } .um-drum .drum.held{ cursor:grabbing; }
+    .um-drum .t{ height:var(--row); font-size:26px; font-weight:700; scroll-snap-align:center; }
+    .um-drum .t > span{ display:grid; grid-template-columns:72px 32px; place-content:center; align-items:center; gap:16px; height:100%; } .um-drum .t b{ text-align:right; } .um-drum .t small{ font-size:14px; font-weight:400; color:var(--sub); }
+    .um-drum .full{ scroll-snap-align:none; color:#9db5ac; font-weight:400; } .um-drum .full b{ font-weight:400; text-decoration:line-through; text-decoration-thickness:1px; }
+    .um-drum .sel{ color:var(--gold); } .um-drum .sel small{ color:var(--gold); }
+    .um-drum .bar{ position:absolute; left:0; right:0; top:calc(var(--row) * (var(--n) - 1) / 2); height:var(--row); border:solid var(--gold); border-width:2px 0; pointer-events:none; }
+    /* 上下へ行くほど、奥へ回りこんで見える（スクロールの場所で進む動き） */
+    @supports (animation-timeline:view()){ .um-drum .t > span{ animation:um-drum-turn linear both; animation-timeline:view(block); } }
+    @keyframes um-drum-turn{ 0%{ transform:perspective(420px) rotateX(-62deg); } 50%{ transform:perspective(420px) rotateX(0deg); } 100%{ transform:perspective(420px) rotateX(62deg); } }
+    .um-drum .step{ display:grid; gap:12px; } .um-drum .step button{ width:52px; height:52px; padding:0; border:1px solid #7fa196; border-radius:4px; background:none; cursor:pointer; } .um-drum .step button:hover{ background:#1c4a40; }
+    .um-drum .step button:disabled{ color:#6f8f85; border-color:#3f6157; background:none; cursor:default; } .um-drum svg{ display:block; width:20px; margin:auto; fill:none; stroke:currentColor; stroke-width:2.5; }
+    .um-drum .end{ align-self:end; } .um-drum .go{ width:100%; min-height:56px; padding:8px 12px; border:0; border-radius:4px; background:var(--gold); color:#1d1a08; font-size:17px; font-weight:700; line-height:1.4; cursor:pointer; } .um-drum .go:hover{ background:#ffd774; }
+    .um-drum :is(button, .write input, .drum):focus-visible, .um-drum .days input:focus-visible + span{ outline:3px solid var(--focus); outline-offset:2px; }
+    @container (max-width:760px){ .um-drum .box{ --n:5; grid-template-columns:minmax(0, 1fr); gap:20px; padding:20px 16px; } .um-drum .ttl{ font-size:24px; } .um-drum .days span{ gap:4px; font-size:16px; } .um-drum .pick{ grid-row:auto; } .um-drum .help{ min-height:80px; } }
+    @media (prefers-reduced-motion:reduce){ .um-drum .t > span{ animation:none; } }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), $$ = (q) => [...root.querySelectorAll(q)], drum = $('.drum'), msg = $('.msg'), alt = $('.alt'), go = $('.go'), input = $('.write input'), calm = matchMedia('(prefers-reduced-motion:reduce)');
+    const DAYS = ['1月21日（木）', '1月22日（金）', '1月23日（土）', '1月24日（日）'], TIMES = Array.from({ length:20 }, (_, k) => Math.floor(9 + k / 2) + (k % 2 ? ':30' : ':00'));      // 9:00から18:30まで、30分ごと
+    const FULL = [[0, 1, 4, 8, 9, 11, 12, 17], [2, 3, 6, 7, 13, 14, 15], TIMES.map((_, k) => k), [0, 1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 16, 18]];       // 満席の番号（日ごと）
+    let day = 0, now = 10, done = false, timer = 0, book = 0, lock = 0, hold = null, moving = 0;      // 選んだ日・時刻の番号・予約ずみか・3つの待ち時間・つかんでいる所・自分で動いている間
+
+    const free = (k) => k >= 0 && k < TIMES.length && !FULL[day].includes(k), ROW = () => drum.firstChild.offsetHeight, mid = () => Math.round(drum.scrollTop / ROW());
+    // dir の向きで、k から先にある空きを探す（無ければ -1）
+    const seek = (k, dir) => { while (k >= 0 && k < TIMES.length){ if (free(k)) return k; k += dir; } return -1; };
+    const around = (k) => { const a = seek(k - 1, -1), b = seek(k + 1, 1); return a < 0 ? b : b < 0 || k - a <= b - k ? a : b; };
+
+    function tell(text, times = []){
+      msg.textContent = text; alt.replaceChildren(...times.map((k) => {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = TIMES[k] + 'にする';
+        b.onclick = () => { turn(k); drum.focus({ preventScroll:true }); }; return b;
+      }));
+    }
+    // 選んだ時刻を1つに決めて、字と読み上げをそろえる
+    function choose(k, quiet){
+      now = k; done = false; clearTimeout(book);
+      $$('.t').forEach((t, i) => { t.classList.toggle('sel', i === k); t.setAttribute('aria-selected', String(i === k)); });
+      drum.setAttribute('aria-activedescendant', 'um-drum-' + k); go.textContent = DAYS[day] + TIMES[k] + 'で予約する'; if (!quiet) tell('');
+    }
+    function slide(k){ moving = Date.now() + 700; drum.scrollTo({ top:k * ROW(), behavior:calm.matches ? 'auto' : 'smooth' }); }
+    function turn(k, quiet){ choose(k, quiet); slide(k); }
+    function step(k, dir){ const n = seek(k, dir); n < 0 ? tell(dir < 0 ? 'これより前に空きはありません' : 'これより後に空きはありません') : turn(n); }
+
+    function build(want){
+      drum.innerHTML = TIMES.map((t, k) => '<div class="t' + (free(k) ? '"' : ' full" aria-disabled="true"') + ' role="option" id="um-drum-' + k + '" aria-selected="false">'
+        + '<span><b>' + t + '</b><small>' + (free(k) ? '空き' : '満席') + '</small></span></div>').join('');
+      const none = !TIMES.some((_, k) => free(k)); $$('.step button').forEach((b) => { b.disabled = none; });
+      if (none){
+        now = -1; drum.scrollTop = want * ROW(); drum.removeAttribute('aria-activedescendant'); go.textContent = '1月24日（日）の空きを見る';
+        return tell(DAYS[day] + 'は、全部の時刻が満席です。ほかの日を選んでください');
+      }
+      const k = free(want) ? want : around(want); choose(k); drum.scrollTop = k * ROW(); if (k !== want) tell(TIMES[want] + 'は満席なので、' + TIMES[k] + 'に合わせました');
+    }
+
+    // 回している間と、止まった時
+    const settle = () => {
+      const k = mid(), rest = moving - Date.now(), off = Math.abs(drum.scrollTop - k * ROW()) > 1; if (hold || now < 0 || (k === now && !off)) return;
+      if (rest > 0){ timer = setTimeout(settle, rest); return; }         // ボタンやキーで動かしている途中
+      if (!free(k)) return turn(around(k));                              // 満席に止まりかけたら、近い空きへ
+      if (k !== now) choose(k); if (off) slide(k);                       // まん中からずれて止まったら、そろえる
+    };
+    drum.addEventListener('scroll', () => { clearTimeout(timer); timer = setTimeout(settle, 110); });
+    drum.addEventListener('keydown', (e) => {
+      const to = { ArrowUp:[now - 1, -1], ArrowDown:[now + 1, 1], PageUp:[Math.max(0, now - 4), -1], PageDown:[Math.min(19, now + 4), 1], Home:[0, 1], End:[19, -1] }[e.key];
+      if (!to || now < 0) return; e.preventDefault(); step(...to);
+    });
+    $('.up').addEventListener('click', () => step(now - 1, -1)); $('.down').addEventListener('click', () => step(now + 1, 1));
+
+    // マウスで回す（指は、もとのスクロールがそのまま使える）
+    drum.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button || now < 0) return;
+      hold = { y:e.clientY, top:drum.scrollTop, last:e.clientY, at:performance.now(), v:0, moved:false }; clearTimeout(lock);
+    });
+    const move = (e) => {
+      if (!hold) return; const t = performance.now(), d = e.clientY - hold.y;
+      if (Math.abs(d) > 4 && !hold.moved){ hold.moved = true; drum.classList.add('held', 'loose'); }           // つかんでいる間は、止まり木を外す
+      if (!hold.moved) return;
+      hold.v = hold.v * .6 + (e.clientY - hold.last) / Math.max(1, t - hold.at) * .4; hold.last = e.clientY; hold.at = t; drum.scrollTop = hold.top - d;
+    };
+    const up = (e) => {
+      if (!hold) return; const h = hold; hold = null; drum.classList.remove('held');
+      if (!h.moved){ const t = e.target.closest?.('.t'); if (!t) return; const k = $$('.t').indexOf(t); return free(k) ? turn(k) : full(k); }
+      if (performance.now() - h.at > 80) h.v = 0;                                                               // 止めてから離したら、勢いは無し
+      const k = Math.max(0, Math.min(19, Math.round((drum.scrollTop - h.v * 160) / ROW()))); turn(free(k) ? k : around(k));
+      lock = setTimeout(() => drum.classList.remove('loose'), 700);                                             // 着いてから、止まり木を戻す
+    };
+    document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+
+    function full(k){ const a = seek(k - 1, -1), b = seek(k + 1, 1); tell(TIMES[k] + 'は満席です。近い空きを選べます', [a, b].filter((x) => x >= 0)); }
+    $('.write').addEventListener('submit', (e) => {
+      e.preventDefault(); if (now < 0) return;
+      const m = input.value.normalize('NFKC').match(/^\s*(\d{1,2})\s*[:時]?\s*([0-5]\d)?\s*分?\s*$/); if (!m) return tell('時刻を数字で書いてください。例：14:30');
+      const k = (+m[1] - 9) * 2 + (+(m[2] || 0)) / 30, near = Math.round(k); if (k < 0 || k > 19) return tell('受けつけは9:00から18:30までです');
+      if (!free(near)) return full(near); turn(near); if (near !== k) tell('30分ごとなので、' + TIMES[near] + 'に合わせました');
+    });
+    $$('.days input').forEach((d) => d.addEventListener('change', () => { const want = now < 0 ? 10 : now; day = +d.value; build(want); }));
+    go.addEventListener('click', () => {
+      if (now < 0) return $$('.days input')[3].click();
+      if (done) return tell(DAYS[day] + TIMES[now] + 'で受けつけずみです。変える時は、時刻を選び直してください');
+      const k = now; go.textContent = '予約しています'; clearTimeout(book);                     // 本番では、ここでサーバーへ送る
+      book = setTimeout(() => {
+        choose(k); done = true; go.textContent = '予約しました'; tell(DAYS[day] + TIMES[k] + 'にお待ちしています。変える時は、時刻を選び直してください');
+      }, 1000);
+    });
+    build(now);
+    return () => {
+      [timer, book, lock].forEach(clearTimeout);
+      document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
+    };
+  },
+  states:[
+    { t:'ふつう', note:'線を引いた時刻は満席です。回しても、そこには止まりません。' },
+    { t:'回している途中', note:'つかんでいる間は自由に動き、離すと空いている時刻へ寄ります。', do:async (u) => { await u.drag('.drum', 0, 78, 400, false); } },
+    { t:'満席を飛ばした', note:'14:00から下を1回押した所。14:30と15:00は満席なので、15:30へ進みます。', do:async (u) => { u.click('.down'); await u.wait(700); } },
+    { t:'書いた時刻が満席', note:'断るだけでなく、近い空きをボタンで出します。', do:async (u) => { u.$('.write input').value = '13:30'; u.click('.write button'); } },
+    { t:'1日全部が満席', note:'矢印は押せなくなり、予約のボタンは、空きのある日へ移るボタンに替わります。', do:async (u) => { u.click(u.$$('.days input')[2]); } },
+    { t:'予約した', note:'時刻を回すと、また選び直せます。', do:async (u) => { u.click('.up'); await u.wait(600); u.click('.go'); await u.wait(1100); } },
+  ],
+  from:[['motion-machines/ui', 'はずみ車つきの選局つまみ', 'はじくと勢いで回り、いい所のくぼみに落ちて止まる']],
+  recipe:[['1つの時刻の高さ', '56px。7つ分の窓（せまい画面では5つ分）'], ['止まる所', 'scroll-snap-align:center。満席の行だけ none'], ['はじいた勢い', '離した時の速さの160ミリ秒分だけ先へ進めてから、近い空きに寄せる（マウスの時）'], ['奥への傾き', '上下のはしで62度。animation-timeline:view() で、場所に合わせて進む'], ['止まったと見なす時間', '動きが無くなって110ミリ秒'], ['色', '地 #12372f／ドラム #0c2822／選んだ時刻 #f0c14b']],
+  reduce:'奥への傾きを無くして平らな一覧にし、選んだ時刻へはすぐ移ります。',
+  prompt:`床屋の予約に、始まる時刻を選ぶドラムを作ってください。HTML・CSS・JavaScriptだけで作ります。
+【組み方】9:00から18:30まで30分ごとの時刻を縦に並べ、7つ分だけ見える窓に入れる（スマートフォンでは5つ分）。まん中の1つを、上下の金色の線（#f0c14b）で示す。満席の時刻は、うすい字に線を引いて「満席」と書く。横に「1つ前の空き」「1つ後の空き」のボタンを付ける。
+【動き】scroll-snap-type:y mandatory を使い、空いている行だけに scroll-snap-align:center を付ける。回して離すと、満席を飛ばして空きに止まる。上下のはしは、奥へ62度回りこんで見せる。
+【状態】「時刻を書いて選ぶ」欄も付け、満席なら「13:30は満席です。近い空きを選べます」と書いて前後の空きを2つボタンで出す。1日全部が満席なら、予約のボタンを「1月24日（日）の空きを見る」に替える。日にちを替えて同じ時刻が満席なら、近い空きに合わせて、そのことを書く。
+【使いやすさ】role="listbox" にし、上下の矢印・PageUp・PageDown・Home・End で動かす。ボタンの字には、いつも日にちと時刻を入れる。
+【動きを減らす設定】傾きを無くし、すぐ移す。`,
 });
 
 const has = (...k) => k.map((n) => IT[n]).filter(Boolean);
