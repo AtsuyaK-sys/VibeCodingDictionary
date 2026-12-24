@@ -14,8 +14,8 @@ TABS.push({ id:'spar', label:'壁打ち', icon:'🥊',
   intro:'<b>壁打ち</b>は、考えを相手にぶつけて、はね返りから考えを深めることです。AI は、<b>反対役・質問役・失敗したつもり</b>のような、人には頼みにくい役を、何度でもやってくれます。',
   sections:[
     C('触って理解する', [
-      { name:'役を変えて壁打ち', en:'Sparring roles', h:300, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="kt-row"><b class="id-k">AI の役</b><span class="s1"></span></div><div class="id-chat ch kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
+      { name:'役を変えて壁打ち', en:'Sparring roles', wide:true, tags:['体験','最重要'],
+        demo:'<div class="kt"><div class="kt-row"><b class="id-k">AI の役</b><span class="s1"></span></div><div class="id-chat ch"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { $(el, '.s1').replaceWith(seg(ROLES.map(r => r[0]), i => { $(el, '.ch').innerHTML = ROLES[i][1]; verdict($(el, '.res'), i === 3 ? 'warn' : 'ok', ROLES[i][2]); }).el); },
         desc:'同じ企画でも、AI の役を変えると、はね返ってくる物が変わります。AI は相手に合わせて<b>ほめすぎる</b>ことがあるので、<b>反対役</b>や<b>失敗したつもり</b>を先に頼むと、企画が強くなります。',
         prompt:'これから企画を説明する。あなたは、その分野にくわしい、きびしいけれど公平な反対役。弱い所を、大事な順に3つ突いて。それぞれ、私が確かめるべきことも1つ書いて。' },
@@ -33,8 +33,8 @@ TABS.push({ id:'plan', label:'まとめる', icon:'📝',
   intro:'決まった案は、<b>1枚の企画書</b>にまとめると、人に説明しやすくなります。<b>だれの・どんな困りごとを・何で解決し・どうなればうまくいったか</b>が、必ず入れる所です。',
   sections:[
     C('触って理解する', [
-      { name:'1枚の企画書', en:'One-page plan', h:420, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="id-form fm"></div><pre class="id-out out kt-grow"></pre><div class="kt-verdict res"></div></div>',
+      { name:'1枚の企画書', en:'One-page plan', wide:true, tags:['体験','最重要'],
+        demo:'<div class="kt"><div class="id-plan"><div class="id-form fm"></div><pre class="id-out out"></pre></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const ex = { who:'放課後に居場所がない中学生', pain:'', idea:'図書館で宿題カフェを開く', why:'', how:'', goal:'', cost:'' };
           const ph = { who:'例：放課後の中学生', pain:'例：家で宿題に集中できない', idea:'例：宿題カフェ', why:'例：自習室が減った', how:'例：月2回から試す', goal:'例：月に延べ100人', cost:'例：大人3人・机8台' };
           $(el, '.fm').innerHTML = IDC.PARTS.map(([k, l, need]) => `<label><b>${l}${need ? '<i>必須</i>' : ''}</b><input class="kt-in" data-k="${k}" value="${esc(ex[k])}" placeholder="${esc(ph[k])}"></label>`).join('');
@@ -72,8 +72,8 @@ TABS.push({ id:'ai', label:'AI に頼む', icon:'🤖',
   intro:'発想と企画で AI を上手に使うこつは、<b>段階を伝える</b>こと・<b>見方や役を決める</b>こと・<b>決めるのと数字は自分</b>にすること、の3つです。',
   sections:[
     C('触って理解する', [
-      { name:'その使い方、だいじょうぶ？', en:'Check your use', h:380, wide:true, tags:['クイズ','最重要'],
-        demo:'<div class="kt"><div class="id-qs qz kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
+      { name:'その使い方、だいじょうぶ？', en:'Check your use', wide:true, tags:['クイズ','最重要'],
+        demo:'<div class="kt"><div class="id-qs qz"></div><div class="kt-verdict res"></div></div>',
         init:(el) => sorter(el, AIQ, ['だいじょうぶ', '直したほうがよい']),
         desc:'頼むときは、<b>今の段階・テーマ・自分の事情・数・見方や役</b>を伝えます。案を選ぶ物差しと、企画書の数字は、自分で決めます。',
         prompt:'（テーマ）について企画を考えている。事情は（予算・人・期限）。今は（広げる／しぼる／壁打ち）の段階。（数・見方・役）で手伝って。' },
