@@ -910,6 +910,163 @@ IT.voice = US.item({
 声は、本人の了解をもらった本物だけを載せてください。`,
 });
 
+/* ---------- 7 泊まる日を選ぶカレンダー（一棟貸しの宿） ---------- */
+IT.stay = US.item({
+  cls:'uu-stay', name:'泊まる日を選ぶカレンダー', en:'Date range picker', tags:['カレンダー', '予約', '日にちの範囲'],
+  desc:'1日1組の、一棟貸しの宿の予約です。来る日を押すと、<b>そこから帯がのびて、指している日まで追いかけます。</b>帯は、来る日の午後（ます目のまん中）から帰る日の朝（まん中）までなので、ぬられた所がそのまま「泊まる夜」です。満室の夜はまたげず、帯はその手前で止まり、何泊までなら泊まれるかを答えます。',
+  html:`
+    <div class="box">
+      <div class="cal">
+        <div class="head"><h3>梅の木の家</h3><p>1日1組・8人まで</p><button type="button" class="prev" aria-label="前の月"></button><button type="button" class="next" aria-label="次の月"></button></div>
+        <div class="months"></div>
+      </div>
+      <div class="sum">
+        <p class="msg" role="status"></p>
+        <dl><div><dt>来る日</dt><dd class="in"></dd></div><div><dt>帰る日</dt><dd class="out"></dd></div><div class="yen"><dt></dt><dd></dd></div></dl>
+        <button type="button" class="fix" hidden></button><button type="button" class="go" disabled>この日をおさえる</button>
+        <button type="button" class="clear" hidden>選び直す</button>
+      </div>
+    </div>`,
+  css:`
+    .uu-stay{
+      --main:#6d2150;        /* 来る日・帰る日と、押すボタン */
+      --band:#efd9e6;        /* 泊まる夜の帯 */
+      --ink:#2b1c26; --sub:#6c5a66; --line:#dccfd7; --focus:#0b5cc4;
+      --grow:200ms;          /* 1週分の帯がのびる時間 */
+      color:var(--ink); background:#fff;
+    }
+    .uu-stay h3, .uu-stay p, .uu-stay dl, .uu-stay dd{ margin:0; }
+    .uu-stay [hidden]{ display:none !important; }
+    .uu-stay :focus-visible{ outline:3px solid var(--focus); outline-offset:1px; }
+    .uu-stay .box{ display:grid; grid-template-columns:minmax(0, 1fr) 252px; }
+    .uu-stay .cal{ padding:24px 28px 28px; }
+    .uu-stay .head{ display:flex; align-items:center; gap:4px; margin-bottom:12px; }
+    .uu-stay h3{ font-size:24px; line-height:1.4; } .uu-stay .head p{ flex:1; padding-left:12px; font-size:14px; color:var(--sub); }
+    .uu-stay .head button{ display:grid; place-items:center; width:44px; height:44px; padding:0; border:1px solid var(--line); border-radius:6px; background:#fff; cursor:pointer; }
+    .uu-stay .head button:hover:not(:disabled){ border-color:var(--ink); } .uu-stay .head button:disabled{ color:#c4b7bf; cursor:default; }
+    .uu-stay .head button::before{ content:""; width:9px; height:9px; border:solid currentColor; border-width:0 0 2px 2px; transform:translateX(2px) rotate(45deg); } .uu-stay .head .next::before{ transform:translateX(-2px) rotate(225deg); }
+    .uu-stay .months{ display:grid; grid-template-columns:1fr 1fr; gap:28px; align-items:start; }
+    .uu-stay h4{ margin:0 0 4px; font-size:16px; }
+    .uu-stay .wk{ position:relative; display:grid; grid-template-columns:repeat(7, 1fr); } .uu-stay .days{ font-size:12px; color:var(--sub); text-align:center; }
+    /* 帯は1週に1本。見せる所だけを clip-path で切り、のび縮みさせる */
+    .uu-stay .wk i{ position:absolute; inset:4px 0; background:var(--band); clip-path:inset(0 calc(100% - var(--b, 0%)) 0 var(--a, 0%)); transition:clip-path var(--grow) cubic-bezier(.3, .6, .3, 1); }
+    .uu-stay .wk button{ position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; height:54px; padding:0; border:0; border-radius:6px; background:none; font-size:16px; line-height:1.3; font-variant-numeric:tabular-nums; cursor:pointer; }
+    .uu-stay .wk small{ min-height:16px; font-size:12px; line-height:1.3; color:var(--sub); }
+    .uu-stay .wk button:hover{ box-shadow:inset 0 0 0 1px var(--ink); }
+    .uu-stay .wk .full, .uu-stay .wk .past, .uu-stay .wk .far{ color:#786a72; } .uu-stay .wk .full span{ text-decoration:line-through; }
+    .uu-stay .wk .past{ cursor:default; box-shadow:none; }
+    .uu-stay .wk .far small{ visibility:hidden; }        /* 満室の先は、続けては泊まれないので、金額を消す */
+    .uu-stay .wk .edge{ background:var(--main); color:#fff; font-weight:700; } .uu-stay .wk .edge small{ color:#fff; visibility:visible; font-weight:400; }
+    .uu-stay .sum{ display:flex; flex-direction:column; padding:28px 28px 28px 24px; border-left:1px solid var(--line); }
+    .uu-stay .msg{ min-height:78px; font-size:15px; line-height:1.7; } .uu-stay .msg.ng{ color:#a8201a; font-weight:700; }
+    .uu-stay dl{ margin-top:auto; } .uu-stay dl div{ padding:10px 0; border-top:1px solid var(--line); }
+    .uu-stay dt{ font-size:14px; color:var(--sub); line-height:1.6; } .uu-stay dd{ min-height:29px; font-size:17px; font-weight:700; } .uu-stay .yen dd{ min-height:44px; font-size:28px; line-height:1.5; font-variant-numeric:tabular-nums; }
+    .uu-stay .sum button{ min-height:48px; border:1px solid var(--main); border-radius:6px; background:#fff; color:var(--main); font-size:15px; font-weight:700; cursor:pointer; }
+    .uu-stay .sum .go{ background:var(--main); color:#fff; } .uu-stay .sum .go:hover:not(:disabled){ background:#521439; } .uu-stay .sum .go:disabled{ border-color:#e9e1e6; background:#e9e1e6; color:#6c5a66; cursor:default; }
+    .uu-stay .sum .clear{ margin-top:4px; border:0; font-weight:400; text-decoration:underline; text-underline-offset:4px; }
+    @container (max-width:840px){
+      .uu-stay .months{ grid-template-columns:1fr; } .uu-stay .month + .month{ display:none; }
+    }
+    @container (max-width:600px){
+      .uu-stay .box{ grid-template-columns:1fr; } .uu-stay .cal{ padding:16px 8px 8px; } .uu-stay .head, .uu-stay h4{ padding:0 8px; } .uu-stay h3{ font-size:20px; } .uu-stay .head p{ font-size:13px; }
+      .uu-stay .sum{ padding:16px; border-left:0; border-top:1px solid var(--line); } .uu-stay .msg{ min-height:52px; }
+    }
+    @media (prefers-reduced-motion:reduce){ .uu-stay .wk i{ transition:none !important; } }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), day = (y, m, d) => Date.UTC(y, m - 1, d) / 864e5, of = (n) => new Date(n * 864e5), W = '日月火水木金土';
+    const text = (n) => (of(n).getUTCMonth() + 1) + '月' + of(n).getUTCDate() + '日（' + W[of(n).getUTCDay()] + '）', yen = (v) => v.toLocaleString('ja-JP');
+    // 本番では、満室の夜と料金をサーバーから受け取る
+    const TODAY = day(2027, 4, 6), END = day(2027, 8, 1), FULL = new Set([[4, 9], [4, 16], [4, 17], [4, 23], [4, 24], [5, 1], [5, 2], [5, 3], [5, 4], [5, 14], [5, 21], [5, 22], [6, 5], [6, 11], [6, 12], [6, 26], [7, 3], [7, 17], [7, 18]].map(([m, d]) => day(2027, m, d)));
+    const price = (n) => (of(n).getUTCDay() >= 5 ? 26000 : 18000);              // 金曜と土曜の夜は高い
+    let month = 4, a = null, b = null, over = null, held = false, cur = TODAY, bad = null;   // a 来る日／b 帰る日／over 指している日／cur キーボードの場所
+
+    const limit = () => { let n = a; while (!FULL.has(n) && n < END) n++; return n; };   // 続けて泊まれる、いちばん先の帰る日
+    const last = () => getComputedStyle($('.month:last-child')).display === 'none' ? 7 : 6;   // 左に出せる、いちばん先の月（受け付けは7月まで）
+    const nights = (x, y) => Array.from({ length:y - x }, (_, i) => x + i);
+
+    function build(dir){                                                          // 2か月分のます目を作る（せまい幅では、CSS で1か月だけ見せる）
+      $('.months').innerHTML = [month, month + 1].map((m) => {
+        const first = day(2027, m, 1), len = day(2027, m + 1, 1) - first, pad = of(first).getUTCDay(); let h = '';
+        for (let i = -pad; i < len; i += 7) h += '<div class="wk" role="row"><i aria-hidden="true"></i>' + [0, 1, 2, 3, 4, 5, 6].map((k) => { const d = i + k; return d < 0 || d >= len ? '<div role="gridcell"></div>' : '<div role="gridcell"><button type="button" data-n="' + (first + d) + '"><span>' + (d + 1) + '</span><small></small></button></div>'; }).join('') + '</div>';
+        return '<div class="month"><h4>' + m + '月</h4><div role="grid" aria-label="2027年' + m + '月"><div class="wk days" role="row">' + [...W].map((w) => '<span role="columnheader">' + w + '</span>').join('') + '</div>' + h + '</div></div>';
+      }).join('');
+      if (month > last()){ month = last(); return build(dir); }
+      $('.prev').disabled = month <= 4; $('.next').disabled = month >= last();
+      if (dir && !matchMedia('(prefers-reduced-motion:reduce)').matches) $('.months').animate([{ transform:'translateX(' + dir * 24 + 'px)', opacity:.2 }, { transform:'none', opacity:1 }], { duration:220, easing:'cubic-bezier(.2, .7, .2, 1)' });
+      draw();
+    }
+    function draw(){
+      const max = a !== null ? limit() : null, end = b !== null ? b : a !== null && over > a ? Math.min(over, max) : a;   // 帯の先
+      root.querySelectorAll('[data-n]').forEach((e) => {
+        const n = +e.dataset.n, past = n < TODAY, stop = a !== null && b === null && n === max, full = FULL.has(n) && !stop, small = e.querySelector('small'), edge = n === a || (b !== null && n === b);
+        e.className = [past && 'past', full && !edge && 'full', a !== null && b === null && n > max && 'far', edge && 'edge'].filter(Boolean).join(' ');
+        small.textContent = n === a ? '来る' : edge ? '帰る' : past ? '' : full ? '満室' : stop ? '帰り可' : price(n) / 1e4 + '万';
+        e.setAttribute('aria-disabled', past || full && a === null); e.parentElement.setAttribute('aria-selected', edge || (b !== null && n > a && n < b)); e.tabIndex = n === cur ? 0 : -1;
+        e.setAttribute('aria-label', text(n) + (n === a ? ' 来る日' : edge ? ' 帰る日' : past ? ' 過ぎた日' : full ? ' 満室' : stop ? ' 帰る日に選べます' : ' 1泊' + yen(price(n)) + '円'));
+      });
+      root.querySelectorAll('.wk:not(.days)').forEach((w) => {                    // 週ごとに、帯の左はしと右はしを決める
+        const c = [...w.querySelectorAll('[role=gridcell]')], on = c.map((x) => x.firstChild ? +x.firstChild.dataset.n : null), i0 = on.findIndex((x) => x !== null), i1 = 6 - [...on].reverse().findIndex((x) => x !== null), n0 = on[i0], n1 = on[i1], band = w.firstChild;
+        const hit = a !== null && end > a && a <= n1 && end >= n0, l = !hit ? (a !== null && a >= n0 && a <= n1 ? i0 + a - n0 + .5 : i0) : a < n0 ? i0 : i0 + a - n0 + .5, r = !hit ? l : end > n1 ? i1 + 1 : i0 + end - n0 + .5;
+        band.style.setProperty('--a', l / 7 * 100 + '%'); band.style.setProperty('--b', r / 7 * 100 + '%');
+        band.style.transitionDelay = hit && a < n0 ? Math.min(3, Math.ceil((n0 - a) / 7)) * 60 + 'ms' : '0ms';                         // 下の週は、少しおくれてのびる
+      });
+      const list = b !== null ? nights(a, b) : [], msg = $('.msg');
+      $('.in').textContent = a !== null ? text(a) + ' 16時から' : ''; $('.out').textContent = b !== null ? text(b) + ' 11時まで' : '';
+      $('.yen dt').textContent = b !== null ? list.length + '泊の合計（税込）' : '合計（税込）'; $('.yen dd').textContent = b !== null ? yen(list.reduce((s, n) => s + price(n), 0)) + '円' : '';
+      msg.classList.toggle('ng', !!bad); $('.fix').hidden = !bad || a === null; $('.go').hidden = !$('.fix').hidden; $('.go').disabled = b === null; $('.go').textContent = held ? 'おさえた日を放す' : 'この日をおさえる'; $('.clear').hidden = a === null || held;
+      if (bad && a !== null) $('.fix').textContent = text(max).slice(0, -3) + 'までの' + (max - a) + '泊にする';
+      const say = bad ? bad : held ? '15分の間、この日をおさえました。次の画面で、泊まる人数を入れてください。' : b !== null ? '空いています。日を変える時は、新しい「来る日」を押してください。' : a !== null ? '次に、帰る日を押してください。' + text(max) + 'の朝まで続けて泊まれます。' : 'はじめに、来る日を押してください。金額は1泊分です。';
+      if (msg.textContent !== say) msg.textContent = say;                         // 同じ文は、くり返し読み上げさせない
+    }
+    function pick(n){
+      if (held || n < TODAY) return; bad = null; cur = n;
+      if (a !== null && b === null && n > a){                                     // 2つ目を押した
+        if (n <= limit()) b = n; else { over = limit(); bad = text(limit()) + 'の夜が満室なので、' + text(n) + 'までは続けて泊まれません。'; }
+      } else if (FULL.has(n)) bad = text(n) + 'の夜は満室です。ほかの日を選んでください。';
+      else { a = n; b = null; over = null; }
+      if (bad && b === null && a !== null && n < a) { a = null; over = null; }
+      draw();
+    }
+    function focus(n){                                                            // 矢印キー。見えていない月なら、月を送る
+      n = Math.max(TODAY, Math.min(n, END - 1)); cur = n; const m = of(n).getUTCMonth() + 1; let e = $('[data-n="' + n + '"]');
+      if (!e || !e.offsetParent){ const d = m < month ? -1 : 1; month = m; build(d); e = $('[data-n="' + n + '"]'); }
+      if (a !== null && b === null) over = n; draw(); e.focus({ preventScroll:true });
+    }
+    const grid = $('.months'), at = (e) => e.target.closest('[data-n]');
+    grid.addEventListener('click', (e) => { const t = at(e); if (t) pick(+t.dataset.n); });
+    grid.addEventListener('pointerover', (e) => { const t = at(e); if (t && a !== null && b === null && !bad && e.pointerType !== 'touch'){ over = +t.dataset.n; draw(); } });
+    grid.addEventListener('keydown', (e) => {
+      const t = at(e); if (!t) return; const n = +t.dataset.n, w = of(n).getUTCDay();
+      const to = { ArrowLeft:n - 1, ArrowRight:n + 1, ArrowUp:n - 7, ArrowDown:n + 7, Home:n - w, End:n + 6 - w, PageUp:n - 28, PageDown:n + 28 }[e.key];
+      if (to !== undefined){ e.preventDefault(); bad = null; focus(to); } else if (e.key === 'Escape' && a !== null && !held){ e.preventDefault(); a = b = over = bad = null; draw(); }
+    });
+    [['.prev', -1], ['.next', 1]].forEach(([q, d]) => $(q).addEventListener('click', () => { month += d; cur = Math.max(TODAY, day(2027, month, 1)); build(d); if ($(q).disabled) $(d < 0 ? '.next' : '.prev').focus({ preventScroll:true }); }));
+    $('.fix').addEventListener('click', () => { b = limit(); bad = null; draw(); $('.go').focus({ preventScroll:true }); });
+    $('.go').addEventListener('click', () => { held = !held; draw(); });
+    $('.clear').addEventListener('click', () => { a = b = over = bad = null; draw(); $('[data-n="' + cur + '"]')?.focus({ preventScroll:true }); });
+    build();
+  },
+  states:[
+    { t:'はじめ', note:'来る日を押してください。矢印キーで日を、PageUp・PageDown で4週ずつ動けます。' },
+    { t:'来る日だけ', note:'どこまで続けて泊まれるかを、先に知らせます。23日は満室でも、朝に帰る日としては選べます。', do:async (u) => { await u.wait(60); u.click('[data-n="20927"]'); } },
+    { t:'帯がのびた', note:'22日を指している所。まだ決めていないので、右の「帰る日」は空いたままです。', do:async (u) => { await u.wait(60); u.click('[data-n="20927"]'); await u.wait(80); u.$('[data-n="20930"]').dispatchEvent(new PointerEvent('pointerover', { bubbles:true, pointerType:'mouse' })); } },
+    { t:'決まった', note:'週をまたぐと、帯は下の週へ少しおくれて続きます。', do:async (u) => { await u.wait(60); u.click('[data-n="20918"]'); await u.wait(80); u.click('[data-n="20921"]'); } },
+    { t:'満室をまたいだ', note:'帯は満室の手前で止まり、泊まれる所まででよければ、下のボタン1回で決まります。', do:async (u) => { await u.wait(60); u.click('[data-n="20927"]'); await u.wait(80); u.click('[data-n="20935"]'); } },
+    { t:'月をまたいだ', note:'5月1日は満室ですが、その朝に帰るので泊まれます。', do:async (u) => { await u.wait(60); u.click('[data-n="20934"]'); await u.wait(80); u.click('[data-n="20939"]'); } },
+    { t:'日をおさえた', note:'おさえている間はカレンダーを変えられません。放すと、また選べます。', do:async (u) => { await u.wait(60); u.click('.next'); u.click('[data-n="20956"]'); u.click('[data-n="20959"]'); await u.wait(80); u.click('.go'); } },
+  ],
+  from:[['motion-design/type', '筆順どおりに歩くと、地図に「町」の字が残る', '進んだ所に線が残って、通った範囲がそのまま形になる']],
+  recipe:[['帯がのびる', '1週につき200ミリ秒、下の週は60ミリ秒ずつおくれる'], ['帯の場所', '来る日のます目のまん中から、帰る日のまん中まで'], ['月の切りかえ', '220ミリ秒で、進む向きへ24px'], ['ます目', '高さ54px、日にち16px・金額12px'], ['色', '梅 #6d2150／帯 #efd9e6／文字 #2b1c26／線 #dccfd7']],
+  reduce:'帯をのばさずにすぐ出し、月もすぐに入れかえます。',
+  prompt:`一棟貸しの宿の予約に使う、泊まる日を選ぶカレンダーを、HTML・CSS・JavaScriptだけで作ってください。
+【組み方】左に2か月分（せまい幅では1か月）、右に来る日・帰る日・泊数・合計。日にちの下に1泊の金額か「満室」を小さく書く。色は梅色（#6d2150）と、うすい帯（#efd9e6）。
+【選び方】1回目で来る日、2回目で帰る日。来る日を押したら、指している日まで帯が0.2秒でのびて追いかける。帯は来る日のます目のまん中から、帰る日のまん中までにして、ぬった所を「泊まる夜」に合わせる。週をまたぐ時は、下の週を0.06秒おくらせる。
+【決まり】満室の夜はまたげない。ただし、満室の日の朝に帰るのはよい。来る日を選んだら「4月23日（金）の朝まで続けて泊まれます」と先に知らせる。またいだ時は、帯を手前で止め、理由と「4月23日までの4泊にする」のボタンを出す。過ぎた日は選べない。
+【使いやすさ】role="grid"と本物のbuttonを使い、矢印キー・Home・End・PageUp・PageDown・Escで動かせる。読み上げには日付・曜日・金額・満室を入れる。
+【動きを減らす設定】帯も月も、すぐに切りかえる。
+【本番】満室の夜と金額はサーバーから受け取り、日をおさえる時にもう一度確かめる。`,
+});
+
 const pick = (...k) => k.map((x) => IT[x]).filter(Boolean);
 TABS.push(US.tab({
   intro:'どのサイトやアプリにもある部品に、画面の演出の考え方（目を運ぶ・組みかえる・つなぐ）を1つずつ移しました。上のボタンで<b>途中・失敗・空などの状態</b>を見比べ、コードはそのまま1つのファイルとして使えます。',
