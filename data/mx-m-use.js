@@ -170,6 +170,7 @@ IT.steps = US.item({
       --geneva:linear(0, .009 10%, .045 20%, .125 30%, .276 40%, .5 50%, .724 60%, .875 70%, .955 80%, .991 90%, 1);
       color:var(--ink); background:#fff;
     }
+    .um-steps :is(button, input, select){ font:inherit; color:inherit; }
     .um-steps .org{ margin:0; padding:9px 32px; background:var(--ink); color:#fff; font-size:15px; font-weight:700; }
     .um-steps .ttl{ margin:24px 32px 20px; font-size:28px; line-height:1.35; }
     .um-steps .body{ display:grid; grid-template-columns:200px minmax(0, 600px); gap:0 48px; padding:0 32px 28px; }
@@ -344,6 +345,7 @@ IT.qty = US.item({
       --notch:160ms;       /* 数字が1つ送られる長さ */
       color:var(--ink); background:#fff;
     }
+    .um-qty :is(button, input, select){ font:inherit; color:inherit; }
     .um-qty .ttl{ margin:0; padding:24px 32px 12px; font-size:26px; line-height:1.3; }
     .um-qty .list{ list-style:none; margin:0; padding:0 32px; }
     .um-qty .row{ display:grid; grid-template-columns:80px minmax(0, 1fr) 208px 104px; gap:0 20px; align-items:start; padding:16px 0; border-top:1px solid var(--line); }
@@ -497,6 +499,138 @@ IT.qty = US.item({
 【状態】上限は「残りは4個です。これ以上は入れられません」、下限は「やめる時は「かごから出す」を押してください」。20と書かれたら上限の数に直し、書いた数と直した数の両方を言う。売り切れは「入ったら知らせる」に替える。注文の前に在庫が減っていたら、いくつからいくつに減らしたかを書く。
 【使いやすさ】矢印キーの上下でも同じに動かす。上限でもボタンは押せるままにして、押したら理由を出す（aria-disabled）。出した品は、同じ場所で元に戻せる。
 【動きを減らす設定】数字はすぐ替え、棒と文だけで伝える。`,
+});
+
+IT.send = US.item({
+  cls:'um-send', name:'送信ボタン（送る・届いた・送り直す）', en:'Submit button with states', tags:['ボタン', '送信', '失敗'],
+  desc:'保育園へ、朝の欠席を知らせる画面です。<b>ボタンの字が「園に送る」から「送っています」「届きました」へ、同じ大きさのまま入れ替わります。</b>下の短い線は送っている物です。届くとボタンいっぱいに広がり、失敗するとその場で止まって「もう一度送る」に替わります。何回押しても、届くのは1通です。',
+  html:`
+    <div class="box">
+      <form class="form" novalidate>
+        <h3 class="ttl">きょうの連絡</h3>
+        <p class="day">3月9日（火）　ひよこ組　そうた</p>
+        <fieldset class="kind"><legend>連絡の種類</legend><div class="seg">
+          <label><input type="radio" name="um-send-kind" value="休みます" checked>休む</label><label><input type="radio" name="um-send-kind" value="遅れます">遅れる</label><label><input type="radio" name="um-send-kind" value="早く帰ります">早く帰る</label></div></fieldset>
+        <label class="lb" for="um-send-text">ようす</label>
+        <textarea id="um-send-text" rows="3" aria-describedby="um-send-msg">夜から37.8度の熱があります。食欲はあります。</textarea>
+        <button type="submit" class="go"><i class="fill"></i>
+          <span class="tx"><span data-s="ready">園に送る</span><span data-s="busy">送っています</span><span data-s="done"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>届きました</span><span data-s="fail">もう一度送る</span></span><i class="road"><i class="load"></i></i></button>
+        <p class="msg" id="um-send-msg" role="status"></p>
+      </form>
+      <section class="log" aria-labelledby="um-send-log"><h4 id="um-send-log">園に届いた連絡</h4><p class="none">まだありません</p><ol></ol></section>
+      <fieldset class="net"><legend>見本の通信</legend><label><input type="radio" name="um-send-net" checked>つながっている</label><label><input type="radio" name="um-send-net" class="cut">切れている</label></fieldset>
+    </div>`,
+  css:`
+    .um-send{
+      --base:#ffd9cb;      /* 画面の地 */
+      --ink:#2a2838;       /* 文字とボタン */
+      --ok:#1b6a45; --bad:#a3142c; --focus:#0b5cad; --r:14px;
+      --pass:240ms;        /* 字が入れ替わる長さ */
+      color:var(--ink); background:var(--base);
+    }
+    .um-send :is(button, textarea){ font:inherit; color:inherit; }
+    .um-send .box{ display:grid; grid-template-columns:minmax(0, 1fr) 316px; }
+    .um-send .form{ padding:28px 40px 8px 32px; }
+    .um-send .ttl{ margin:0; font-size:26px; line-height:1.35; }
+    .um-send .day{ margin:2px 0 16px; font-size:15px; }
+    .um-send fieldset{ min-width:0; margin:0; padding:0; border:0; }
+    .um-send .seg{ display:grid; grid-template-columns:repeat(3, 1fr); border-radius:var(--r); background:#fff; }
+    .um-send .kind legend, .um-send .lb{ display:block; padding:0; margin:0 0 4px; font-size:15px; font-weight:700; }
+    .um-send .kind label{ position:relative; display:grid; place-items:center; min-height:48px; border-radius:var(--r); font-weight:700; cursor:pointer; }
+    .um-send .kind input{ position:absolute; inset:0; margin:0; opacity:0; cursor:pointer; }
+    .um-send .kind label:has(:checked){ background:var(--ink); color:#fff; }
+    .um-send .lb{ margin-top:16px; }
+    .um-send textarea{ display:block; width:100%; margin:0; padding:12px 16px; border:2px solid transparent; border-radius:var(--r); background:#fff; line-height:1.6; resize:vertical; }
+    .um-send textarea[aria-invalid=true]{ border-color:var(--bad); }
+    /* 字を全部同じ場所に重ねるので、幅はいちばん長い字で決まり、途中で変わらない */
+    .um-send .go{ position:relative; display:block; margin-top:16px; min-height:56px; padding:0 36px; border:0; border-radius:var(--r); background:var(--ink); color:#fff; font-size:18px; font-weight:700; cursor:pointer; overflow:hidden; }
+    .um-send .go:hover{ background:#3f3c55; } .um-send .go:active .tx{ transform:translateY(1px); }
+    .um-send .go[aria-disabled=true]{ cursor:default; }
+    .um-send .tx{ position:relative; display:grid; height:32px; line-height:32px; overflow:clip; }
+    .um-send .tx span{ grid-area:1 / 1; display:flex; align-items:center; justify-content:center; gap:8px; white-space:nowrap; visibility:hidden; transform:translateY(100%); transition:transform var(--pass) cubic-bezier(.3, .7, .2, 1), visibility 0s var(--pass); }
+    .um-send .tx .was{ transform:translateY(-100%); }
+    .um-send .tx .on{ visibility:visible; transform:none; transition:transform var(--pass) cubic-bezier(.3, .7, .2, 1), visibility 0s; }
+    .um-send .go svg{ width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+    /* 送っている物。送る間だけ右へ流れ、失敗したらその場で止まる */
+    .um-send .road{ position:absolute; left:36px; right:36px; bottom:8px; height:4px; border-radius:2px; background:rgb(255 255 255 / .26); overflow:hidden; opacity:0; }
+    .um-send :is(.busy, .fail) .road{ opacity:1; }
+    .um-send .load{ display:block; width:30%; height:100%; border-radius:2px; background:#fff; transform:translateX(-100%); }
+    .um-send :is(.busy, .fail) .load{ animation:um-send-load 1.2s linear infinite; }
+    .um-send .fail .load{ animation-play-state:paused; }
+    @keyframes um-send-load{ to{ transform:translateX(334%); } }
+    /* 届いたら、下の線から上へ広がって満ちる */
+    .um-send .fill{ position:absolute; inset:0; background:var(--ok); clip-path:inset(100% 0 0 0); }
+    .um-send .done .fill{ clip-path:inset(0); transition:clip-path var(--pass) cubic-bezier(.3, .7, .2, 1); }
+    .um-send .msg{ min-height:52px; margin:8px 0 0; font-size:15px; line-height:1.7; word-break:auto-phrase; }
+    .um-send .msg.ng{ color:var(--bad); font-weight:700; }
+    .um-send .log{ padding:36px 32px 24px 24px; background:#fbc3ae; }
+    .um-send .log h4{ margin:0 0 8px; font-size:15px; }
+    .um-send ol{ list-style:none; margin:0; padding:0; }
+    .um-send li{ margin-bottom:8px; padding:12px 16px; border-radius:4px var(--r) var(--r) var(--r); background:#fff; animation:um-send-in .28s cubic-bezier(.2, .8, .3, 1) backwards; }
+    @keyframes um-send-in{ from{ opacity:0; transform:translateX(-24px); } }
+    .um-send li b{ display:block; } .um-send li p{ margin:0; font-size:15px; word-break:auto-phrase; overflow-wrap:anywhere; } .um-send li small{ font-size:13px; font-variant-numeric:tabular-nums; }
+    .um-send .none{ margin:0; font-size:15px; }
+    .um-send .net{ grid-column:1 / -1; display:flex; flex-wrap:wrap; align-items:center; gap:0 20px; padding:6px 32px; border-top:1px solid rgb(42 40 56 / .3); font-size:14px; }
+    .um-send .net legend{ float:left; padding:0; } .um-send .net label{ display:flex; align-items:center; gap:8px; min-height:44px; cursor:pointer; } .um-send .net input{ width:18px; height:18px; margin:0; accent-color:var(--ink); }
+    .um-send :is(button, textarea, .net input):focus-visible, .um-send .kind label:has(:focus-visible){ outline:3px solid var(--focus); outline-offset:2px; }
+    @container (max-width:680px){
+      .um-send .box{ grid-template-columns:minmax(0, 1fr); } .um-send .form{ padding:20px 16px 8px; }
+      .um-send .ttl{ font-size:23px; } .um-send .go{ width:100%; }
+      .um-send .log{ padding:16px; } .um-send .net{ padding:6px 16px; } .um-send .net legend{ width:100%; }
+    }
+    @media (prefers-reduced-motion:reduce){
+      .um-send .tx span, .um-send .done .fill{ transition:none; } .um-send li{ animation:none; }
+      .um-send :is(.busy, .fail) .load{ width:50%; transform:none; animation:none; }   /* 流さず、線を半分まで出しておく */
+    }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), form = $('.form'), go = $('.go'), text = $('textarea'), msg = $('.msg'), list = $('.log ol'), cut = $('.cut');
+    let state = '', timer = 0, sent = 0;
+
+    function show(s, words = '', bad = false){
+      go.querySelectorAll('.tx span').forEach((x) => { x.classList.toggle('was', x.dataset.s === state); x.classList.toggle('on', x.dataset.s === s); });
+      state = s; go.className = 'go ' + s; go.setAttribute('aria-disabled', String(s === 'busy' || s === 'done'));
+      msg.textContent = words; msg.classList.toggle('ng', bad);
+    }
+    // 本番では、ここを fetch に替える。同じ連絡には同じ番号を付けておくと、送り直しても園では1通にまとめられる
+    const post = (data) => new Promise((ok, ng) => { timer = setTimeout(() => cut.checked ? ng(new Error('offline')) : ok(data), 1800); });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (state === 'busy') return;                                    // 送っている間に押しても、2通目は出さない
+      if (state === 'done'){ msg.textContent = 'もう届いています。直して送る時は、上を書きかえてください。'; return; }
+      if (!text.value.trim()){ text.setAttribute('aria-invalid', 'true'); show(state, 'ようすを書いてください。例：37.8度の熱があります', true); text.focus(); return; }
+      const data = { kind:form.querySelector('.kind :checked').value, text:text.value.trim() };
+      show('busy');
+      try{
+        await post(data); const time = '8時' + (12 + sent * 2) + '分'; sent++;
+        const li = document.createElement('li'); li.innerHTML = '<b></b><p></p><small></small>';
+        li.children[0].textContent = data.kind; li.children[1].textContent = data.text; li.children[2].textContent = time + (sent > 1 ? '（直した連絡）' : '');
+        list.prepend(li); $('.none').hidden = true;
+        show('done', time + 'に届きました。先生が読むと、お知らせが出ます。');
+      }catch{ show('fail', '電波が切れていて、まだ届いていません。書いた物は残っています。', true); }
+    });
+    // 書きかえたら、また送れる形に戻す
+    form.addEventListener('input', () => { text.removeAttribute('aria-invalid'); if (state === 'done') show('ready'); else if (state === 'ready') show('ready'); });
+    show('ready');
+    return () => clearTimeout(timer);
+  },
+  states:[
+    { t:'送る前', note:'下の「見本の通信」を「切れている」にすると、失敗を試せます。' },
+    { t:'送っています', note:'字だけが入れ替わり、ボタンの大きさと場所は変わりません。', do:async (u) => { u.click('.go'); await u.wait(500); u.$('.load').getAnimations().forEach((a) => a.pause()); } },
+    { t:'届いた', note:'ボタンの下の文に、届いた時刻と、次に起きることを書きます。', do:async (u) => { u.click('.go'); await u.wait(2100); } },
+    { t:'届かなかった', note:'書いた物を残したまま、同じボタンが「もう一度送る」に替わります。', do:async (u) => { u.check('.cut'); u.click('.go'); await u.wait(2100); } },
+    { t:'3回続けて押した', note:'続けて押しても、園に届くのは1通です。', do:async (u) => { u.click('.go'); await u.wait(120); u.click('.go'); await u.wait(120); u.click('.go'); await u.wait(1900); } },
+    { t:'書かずに押した', note:'送る前に、何を書けばよいかを例つきで伝えます。', do:async (u) => { u.set('textarea', ''); u.click('.go'); } },
+  ],
+  from:[['motion-machines/factory', '2台のロボットの受け渡し', '前の字と次の字が同じ速さで並んで動く間に入れ替わり、ボタンが空になる瞬間が無い']],
+  recipe:[['字の入れ替え', '240ミリ秒、cubic-bezier(.3, .7, .2, 1)。前の字は上へ、次の字は下から'], ['送っている線', '高さ4px、長さは道の30%。1.2秒で左から右へ'], ['届いた時', '緑が下から240ミリ秒で広がる'], ['見本の待ち時間', '1.8秒'], ['ボタン', '高さ56px・角14px。幅は、いちばん長い字に合わせて固定'], ['色', '地 #ffd9cb／文字とボタン #2a2838／届いた #1b6a45／届かない #a3142c']],
+  reduce:'字はすべらせずに、その場で替えます。送っている間は、線を流さず、半分まで出したままにします。',
+  prompt:`保育園に欠席を知らせる画面の、送信ボタンを作ってください。HTML・CSS・JavaScriptだけで作ります。
+【組み方】「園に送る」「送っています」「届きました」「もう一度送る」の4つの字を、ボタンの中の同じ場所に重ねる。幅はいちばん長い字で決まり、途中で変わらない。高さ56px。
+【動き】押すと、前の字が上へ、次の字が下から、0.24秒で同時に入れ替わる。送っている間は、字の下を短い線（高さ4px）が1.2秒で左から右へ流れる。届いたら、緑（#1b6a45）が下から広がる。失敗したら、線がその場で止まる。
+【状態】送っている間と届いた後は、押しても2通目を送らない（aria-disabled）。届いたら「8時12分に届きました」と、次に起きることを書く。失敗したら「電波が切れていて、まだ届いていません。書いた物は残っています。」と書き、同じボタンで送り直せる。何も書いていない時は、例つきで伝えて欄へ移る。届いた後に書きかえたら、また送れる形に戻す。
+【使いやすさ】結果の文は role="status" で読み上げる。文の場所は先に空けておき、下がずれないようにする。
+【動きを減らす設定】字はすぐ替え、線は流さずに出したままにする。`,
 });
 
 const has = (...k) => k.map((n) => IT[n]).filter(Boolean);
