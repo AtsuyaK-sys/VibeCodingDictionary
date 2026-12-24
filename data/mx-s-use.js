@@ -1524,13 +1524,190 @@ IT.table = US.item({
 【動きを減らす設定】縦線も並べかえも、すぐ切りかえる。`,
 });
 
+IT.alarm = US.item({
+  cls:'uw-alarm', name:'知らせる線を決めるグラフ', en:'Alert threshold chart', tags:['グラフ', 'しきい値', 'スライダー', '通知の設定'],
+  desc:'いちご農家が、ハウスの冷えを知らせる温度を決める画面です。「何度にするか」だけ聞かれても、ちょうどよい値は分かりません。<b>先週の温度のグラフに線を重ね、「この線なら、先週は何回鳴ったか」をその場で数えます。</b>線を動かすと、線より冷えた所が赤くなり、鳴っている間だけ線が太くなって、曜日の下に回数が出ます。鳴ったあと、線より1℃上がるまでは同じ1回と数えるので、線のあたりで温度がゆれても、何度も鳴り直しません。',
+  html:`
+    <section class="page">
+      <div class="head">
+        <h3>2号ハウス　冷えの知らせ</h3>
+        <p>先週の記録：2月1日（月）〜7日（日）</p>
+      </div>
+      <div class="chart">
+        <div class="plot">
+          <svg viewBox="0 0 336 300" preserveAspectRatio="none" aria-hidden="true"><path class="rule" d=""/><path class="temp" d=""/></svg>
+          <svg class="cold" viewBox="0 0 336 300" preserveAspectRatio="none" aria-hidden="true"><path class="temp" d=""/></svg>
+          <p class="was"><span></span></p>
+          <div class="line">
+            <div class="marks" aria-hidden="true"></div>
+            <div class="grip" role="slider" tabindex="0" aria-label="知らせる温度" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="15"></div>
+          </div>
+          <u style="top:0">30℃</u><u style="top:33.33%">20</u><u style="top:66.67%">10</u><u style="top:100%">0</u>
+        </div>
+        <ol class="days" aria-hidden="true"></ol>
+      </div>
+      <div class="side">
+        <p class="count">この線なら、先週は<b></b></p>
+        <p class="tell"></p>
+        <label class="num">知らせる温度<span><input type="number" min="0" max="15" step="0.5" inputmode="decimal">℃</span></label>
+        <button type="button" class="save"></button>
+        <button type="button" class="best">週3回までの線にする</button>
+        <p class="say" role="status"></p>
+      </div>
+    </section>`,
+  css:`
+    .uw-alarm{
+      --hot:#c01f35;         /* 知らせる線と、線より冷えた所 */
+      --ink:#20301f; --sub:#5a6857; --line:#dde3d8; --leaf:#4f7a4a; --focus:#1b5fb0;
+      color:var(--ink); background:#fff; font-variant-numeric:tabular-nums;
+    }
+    .uw-alarm .page{ display:grid; grid-template-columns:minmax(0, 1fr) 248px; grid-template-areas:"head head" "chart side"; gap:20px 32px; padding:28px 32px; }
+    .uw-alarm :is(h3, p, ol){ margin:0; padding:0; }
+    .uw-alarm .head{ grid-area:head; display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:0 24px; }
+    .uw-alarm h3{ font-size:20px; line-height:1.5; }
+    .uw-alarm .head p{ font-size:14px; color:var(--sub); }
+    .uw-alarm .chart{ grid-area:chart; padding:10px 84px 0 40px; }
+    .uw-alarm .plot{ --h:300px; position:relative; height:var(--h); }
+    .uw-alarm svg{ position:absolute; inset:0; width:100%; height:100%; fill:none; }
+    .uw-alarm path{ vector-effect:non-scaling-stroke; stroke-linejoin:round; }
+    .uw-alarm .rule{ stroke:var(--line); stroke-width:1; }
+    .uw-alarm .temp{ stroke:var(--leaf); stroke-width:1.5; }
+    /* 赤い折れ線は、同じ線をもう1枚重ね、知らせる線より下だけを見せた物 */
+    .uw-alarm .cold{ --top:calc((30 - var(--t)) / 30 * 100%); clip-path:inset(var(--top) 0 0 0); }
+    .uw-alarm .cold .temp{ stroke:var(--hot); stroke-width:4; }
+    .uw-alarm .line{ position:absolute; left:0; right:0; top:calc((30 - var(--t)) / 30 * 100%); height:0; border-top:2px solid var(--hot); margin-top:-1px; cursor:ns-resize; touch-action:none; }
+    .uw-alarm .line::before{ content:""; position:absolute; inset:-16px 0; }
+    .uw-alarm .glide :is(.line, .cold){ transition:top .2s ease-out, clip-path .2s ease-out; }
+    .uw-alarm .grip{ position:absolute; left:100%; top:-1px; width:80px; height:44px; margin-top:-22px; padding-left:16px; background:var(--hot); color:#fff; font-size:16px; font-weight:700; line-height:44px; clip-path:polygon(0 50%, 12px 0, 100% 0, 100% 100%, 12px 100%); user-select:none; -webkit-user-select:none; }
+    .uw-alarm .marks b{ position:absolute; top:-6px; min-width:3px; height:10px; background:var(--hot); }   /* 鳴っている間だけ、線を太くする */
+    .uw-alarm .was{ position:absolute; left:0; right:0; border-top:2px dashed var(--sub); margin-top:-1px; font-size:13px; line-height:1; color:var(--sub); white-space:nowrap; }
+    /* 「いま」の字は、赤い札と重ならない所まで、上か下へよける（--gap は2本の線のへだたり） */
+    .uw-alarm .was span{ --gap:calc((var(--t) - var(--kept)) / 30 * var(--h)); position:absolute; left:calc(100% + 6px); top:min(-7px, calc(-43px - var(--gap))); }
+    .uw-alarm .was.under span{ top:max(-7px, calc(30px - var(--gap))); }
+    .uw-alarm .plot u{ position:absolute; right:calc(100% + 8px); font-size:12px; line-height:1; text-decoration:none; transform:translateY(-50%); color:var(--sub); white-space:nowrap; }
+    .uw-alarm .days{ display:grid; grid-template-columns:repeat(7, 1fr); padding-top:8px; list-style:none; font-size:13px; line-height:1.4; text-align:center; color:var(--sub); }
+    .uw-alarm .days b{ display:block; min-height:1.4em; color:var(--hot); }
+    .uw-alarm .side{ grid-area:side; display:flex; flex-direction:column; }
+    .uw-alarm .count{ font-size:15px; }
+    .uw-alarm .count b{ display:block; font-size:48px; line-height:1.2; }
+    .uw-alarm .count b i{ margin-left:4px; font-size:22px; font-style:normal; }
+    .uw-alarm .tell{ min-height:72px; margin-top:4px; font-size:14px; line-height:1.7; }
+    .uw-alarm .num{ display:flex; align-items:center; justify-content:space-between; margin:8px 0 12px; font-size:15px; }
+    .uw-alarm input{ width:84px; height:44px; margin-right:6px; padding:0 8px; border:1px solid var(--sub); border-radius:6px; background:#fff; font-size:17px; text-align:right; }
+    .uw-alarm button{ min-height:48px; margin-bottom:8px; border:1px solid var(--ink); border-radius:6px; background:#fff; font-size:15px; font-weight:700; cursor:pointer; }
+    .uw-alarm .save{ background:var(--ink); color:#fff; }
+    .uw-alarm .save[aria-disabled=true]{ border-color:var(--line); background:#eef1ec; color:var(--sub); cursor:default; }
+    .uw-alarm .say{ min-height:72px; font-size:14px; line-height:1.7; }
+    .uw-alarm .say.bad{ color:var(--hot); font-weight:700; }
+    .uw-alarm :is(button, input):focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+    .uw-alarm .grip:focus-visible{ clip-path:none; outline:3px solid var(--focus); outline-offset:2px; }
+    .uw-alarm [hidden]{ display:none; }
+    @container (max-width:720px){
+      .uw-alarm .page{ grid-template-columns:minmax(0, 1fr); grid-template-areas:"head" "chart" "side"; gap:12px; padding:20px 16px; }
+      .uw-alarm .chart{ padding:10px 56px 0 28px; }
+      .uw-alarm .plot{ --h:240px; } .uw-alarm .plot u{ right:calc(100% + 4px); }
+      .uw-alarm .grip{ width:56px; padding-left:14px; font-size:14px; } .uw-alarm .was{ font-size:12px; }
+      .uw-alarm .cold .temp{ stroke-width:2.5; }
+      .uw-alarm .days{ font-size:12px; }
+    }
+    @media (prefers-reduced-motion:reduce){ .uw-alarm .glide :is(.line, .cold){ transition:none; } }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), page = $('.page'), grip = $('.grip'), num = $('input'), save = $('.save'), say = $('.say');
+    const TOP = 30, MAX = 15, BACK = 1, WEEK = '月火水木金土日';   // グラフの上はし（℃）、線の上限、静まるまでの幅（℃）
+    // 保存する所。本物では fetch に替える（見本は1秒待つだけ。data-net="off" の時は失敗させる）
+    const send = () => new Promise((ok, no) => setTimeout(() => root.dataset.net === 'off' ? no() : ok(), 1000));
+
+    // 見本の温度：30分ごとに7日分。朝6時がいちばん低く、14時がいちばん高い。暖房が入り切りする小さなゆれも足す
+    const low = [6.4, 5.2, 7.6, 2.6, 4.1, 8.3, 5.4, 6.8], high = [22, 24.5, 19, 23, 25.5, 18.5, 21.5];
+    const temp = Array.from({ length:336 }, (_, i) => {
+      const d = Math.floor(i / 48), h = i / 2 % 24, night = h < 7 || h > 19;
+      const fall = (from, to, u) => to + (from - to) * (1 - u) ** 2.2;
+      const base = h < 6 ? fall(d ? high[d - 1] : 20, low[d], (h + 10) / 16) : h < 14 ? low[d] + (high[d] - low[d]) * (1 - Math.cos(Math.PI * (h - 6) / 8)) / 2 : fall(high[d], low[d + 1], (h - 14) / 16);
+      return Math.round((base + (night ? .75 : .3) * Math.sin(i * 1.35) + .35 * Math.sin(i * 2.9 + 1)) * 10) / 10;
+    });
+    // 線に届いたら鳴り始め、線より1℃上がるまでを1回と数える
+    function rings(line){
+      const out = []; let on = false;
+      temp.forEach((v, i) => { if (!on && v <= line){ on = true; out.push({ i, n:0 }); } else if (on && v >= line + BACK) on = false; if (on) out.at(-1).n++; });
+      return out;
+    }
+    const y = (v) => TOP * 10 - v * 10, path = temp.map((v, i) => `${i ? 'L' : 'M'}${i} ${y(v).toFixed(0)}`).join('');
+    root.querySelectorAll('.temp').forEach((p) => p.setAttribute('d', path));
+    $('.rule').setAttribute('d', [0, 10, 20, 30].map((v) => `M0 ${y(v)}H336`).join('') + [1, 2, 3, 4, 5, 6].map((d) => `M${d * 48} 0V300`).join(''));
+    const least = temp.indexOf(Math.min(...temp)), when = (i) => `${Math.floor(i / 48) + 1}日（${WEEK[Math.floor(i / 48)]}）${Math.floor(i / 2 % 24)}:${i % 2 ? '30' : '00'}`;
+    const span = (n) => (n >= 2 ? Math.floor(n / 2) + '時間' : '') + (n % 2 ? '30分' : '');
+    let line = 5, kept = 5, busy = false, alive = true;
+
+    function draw(){
+      const r = rings(line), n = r.length, t = line.toFixed(1) + '℃';
+      root.style.setProperty('--t', line); root.style.setProperty('--kept', kept);
+      grip.textContent = t; grip.setAttribute('aria-valuenow', line); grip.setAttribute('aria-valuetext', `${t}。先週なら${n}回鳴ります`);
+      if (document.activeElement !== num) num.value = line.toFixed(1);
+      $('.marks').innerHTML = r.map((x) => `<b style="left:${x.i / 336 * 100}%; width:${x.n / 336 * 100}%"></b>`).join('');
+      $('.days').innerHTML = [...WEEK].map((w, d) => { const k = r.filter((x) => Math.floor(x.i / 48) === d).length; return `<li>${d + 1}日<br>${w}<b>${k ? k + '回' : ''}</b></li>`; }).join('');
+      $('.count b').innerHTML = `${n}<i>回</i>`;
+      $('.tell').textContent = n === 0 ? `1回も鳴りません。いちばん冷えた${when(least)}は${temp[least].toFixed(1)}℃でした。もっと冷えるまで気づけません。`
+        : `鳴っていた時間は合わせて${span(r.reduce((a, x) => a + x.n, 0))}。` + (n >= 7 ? 'ほぼ毎晩です。多すぎると、本当に危ない夜に気づきにくくなります。' : '回数は、鳴り始めた日に入れています。');
+      $('.was').style.top = (TOP - kept) / TOP * 100 + '%'; $('.was').hidden = kept === line; $('.was span').textContent = `いま${kept.toFixed(1)}℃`; $('.was').classList.toggle('under', line > kept);
+      const same = kept === line;
+      save.setAttribute('aria-disabled', String(same || busy)); save.textContent = busy ? '保存しています' : same ? `${kept.toFixed(1)}℃で知らせています` : `${t}で知らせる`;
+    }
+    function tell(text, bad = false){ say.textContent = text; say.classList.toggle('bad', bad); }
+    function move(v, glide = true){ line = Math.max(0, Math.min(MAX, Math.round(v * 2) / 2)); page.classList.toggle('glide', glide); tell(''); draw(); }
+
+    let from = null;                                  // 線を引っぱる。つかんだ所とのずれを保つ
+    $('.line').addEventListener('pointerdown', (e) => { if (e.button) return; e.preventDefault(); from = { y:e.clientY, v:line }; try{ $('.line').setPointerCapture(e.pointerId); }catch(x){} grip.focus({ preventScroll:true }); });
+    $('.line').addEventListener('pointermove', (e) => { if (from) move(from.v - (e.clientY - from.y) / $('.plot').clientHeight * TOP, false); });
+    ['pointerup', 'pointercancel'].forEach((n) => $('.line').addEventListener(n, () => { from = null; }));
+    grip.addEventListener('keydown', (e) => {
+      const to = { ArrowUp:line + .5, ArrowRight:line + .5, ArrowDown:line - .5, ArrowLeft:line - .5, PageUp:line + 2, PageDown:line - 2, Home:0, End:MAX }[e.key];
+      if (to !== undefined){ e.preventDefault(); move(to); }
+    });
+    num.addEventListener('input', () => { if (num.value !== '' && num.checkValidity()) move(+num.value); });
+    num.addEventListener('blur', () => { if (num.value !== '') move(+num.value); draw(); });
+    $('.best').addEventListener('click', () => {      // 3回までにおさまる、いちばん高い線をさがす
+      let v = MAX; while (v > 0 && rings(v).length > 3) v -= .5;
+      move(v); tell(`${v.toFixed(1)}℃なら、3回までにおさまります。`);
+    });
+    save.addEventListener('click', async () => {
+      if (busy || kept === line) return;
+      const v = line; busy = true; tell(''); draw();
+      let ok = true; try{ await send(); }catch(e){ ok = false; } if (!alive) return;
+      busy = false; if (ok) kept = v; draw();
+      tell(ok ? `保存しました。${v.toFixed(1)}℃まで冷えたら、スマホに知らせます。` : `保存できませんでした。いまも${kept.toFixed(1)}℃で知らせています。つながりを確かめて、もう一度押してください。`, !ok);
+    });
+    draw();
+    return () => { alive = false; };
+  },
+  states:[
+    { t:'いまの線', note:'赤い札を上下に引っぱるか、上下の矢印キーで0.5℃ずつ動かせます。' },
+    { t:'動かしている', note:'点線は、いま使っている線。動かす前とくらべられます。', do:async (u) => { await u.drag('.grip', 0, 10, 350, false); } },
+    { t:'0回', note:'鳴らない線の時は、いちばん冷えた時の温度を出して、低すぎると知らせます。', do:async (u) => { u.set('input', 1); } },
+    { t:'多すぎる', note:'ほぼ毎晩鳴る線です。なぜ困るのかを書きます。', do:async (u) => { u.set('input', 9); } },
+    { t:'週3回までにした', note:'3回までにおさまる線の中で、いちばん高い線へ動きます。', do:async (u) => { u.set('input', 9); await u.wait(250); u.click('.best'); } },
+    { t:'保存した', note:'何度になったら、どこへ知らせるかを書きます。', do:async (u) => { u.click('.best'); u.click('.save'); await u.wait(1100); } },
+    { t:'保存できない', note:'いまはどの線で動いているかも書きます。', do:async (u) => { u.root.dataset.net = 'off'; u.click('.best'); u.click('.save'); await u.wait(1100); u.root.dataset.net = 'on'; } },
+  ],
+  from:[['motion-signals/ui', '鳴りすぎない知らせの、幅決め', '鳴り始める線と静まる線を分け、過去の記録で回数を数える'], ['motion-signals/meter', '地震計：動かない針が、ゆれを描く', '動く線のそばに、動かない基準の線を残す']],
+  recipe:[['数え方', '線に届いたら鳴り始め、線より1℃上がるまでを1回'], ['線のきざみ', '0.5℃（0〜15℃）。PageUp・PageDown は2℃'], ['線の動き', '引っぱる間は指と同じ。キーとボタンの時は0.2秒'], ['「多すぎる」の線', '週に7回から'], ['見本の温度', '30分ごと・336個。いちばん低いのは4日（木）4:30 の1.8℃'], ['見本の回数', '5.0℃で5回、4.0℃で3回、9.0℃で8回、1.0℃で0回']],
+  reduce:'線はすべらせず、すぐ次の場所へ移します。数え方と、赤くなる所は同じです。',
+  prompt:`知らせる値（しきい値）を、過去の記録のグラフの上で決める画面を作ってください。HTML・CSS・JavaScriptだけで作ります。
+【場面】いちご農家の、ハウスの冷えの知らせ。先週7日分・30分ごとの温度の折れ線（0〜30℃、横は日と曜日）。
+【線】赤い横線（#c01f35）と、右はしに「4.0℃」の札。札を上下に引っぱると0.5℃ずつ動く。折れ線は、線より下の所だけ太い赤にする。鳴っている間は、横線を10pxに太くする。曜日の下に、その日の回数を書く。
+【数え方】線に届いたら鳴り始め、線より1℃上がるまでを1回と数える。「この線なら、先週は3回」と大きく出し、鳴っていた時間の合計も出す。
+【動き】引っぱる間は指と同時、キーとボタンでは0.2秒で動かす。いま使っている線は、灰色の点線で残す。
+【状態】0回（いちばん冷えた時の温度を出して、低すぎると知らせる）／7回以上（多すぎるわけを書く）／保存中／保存した／保存できない（いまの線を書く）。「週3回までの線にする」ボタンも置く。
+【使いやすさ】札は role="slider"（縦向き）で、上下キー・PageUp・Home に対応する。数字の欄でも入れられる。
+【動きを減らす設定】線はすぐ移す。`,
+});
+
 TABS.push(US.tab({
   intro:'波や計器には、<b>静まる・越える・ならす・そろう</b>という性格があります。それを、保存の表示、残り時間、グラフの線など、毎日の画面にある部品へ1つずつ移しました。上のボタンで、途中・失敗・空などの状態を見比べられます。',
   sections:[
     { title:'いまの状態を知らせる', items:[IT.save, IT.offline, IT.upload] },
     { title:'音と声をあつかう', items:[IT.voice, IT.meet, IT.volume] },
     { title:'確かめて入れる', items:[IT.pass, IT.code] },
-    { title:'数を読んで決める', items:[IT.table] },
+    { title:'数を読んで決める', items:[IT.table, IT.alarm] },
   ],
 }));
 VD.annotate(TABS, {
