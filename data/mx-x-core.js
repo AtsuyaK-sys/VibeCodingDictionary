@@ -43,7 +43,7 @@ const ID = { frame:'骨組み', type:'文字', color:'色', art:'絵', move:'動
 let frozen = false; { const f0 = MX._freeze; MX._freeze = (v) => { frozen = v; f0(v); document.documentElement.classList.toggle('xs-frozen', v); }; }   // 点検の道具（sheet.js）が時計を止めた時。段階のボタンも、写真の上に重ならない所へ戻す
 const quiet = () => frozen || document.documentElement.classList.contains('xs-frozen');
 // どの画面にも付ける文。仕上げの段階の文と、まとめて頼む文の最後に、型が付ける
-const COMMON = '幅600px未満のスマホでも横にはみ出さず、940pxまではその組み方を幅480pxで中央に出し、押す所は高さ44px以上にしてください。キーボードだけで最後まで進め、いまいる所に太さ3pxの枠を出します。動きを減らす設定では、動かさずに終わりの形へ替えます。';
+const COMMON = '幅600px未満のスマホでも横にはみ出さず、920pxまではその組み方を幅480pxで中央に出し、押す所は高さ44px以上にしてください。キーボードだけで最後まで進め、いまいる所に太さ3pxの枠を出します。動きを減らす設定では、動かさずに終わりの形へ替えます。';
 // [[…]] = 自分の題材に替える所。plain はコピー用（印を外す）、mark は画面用（下線）
 const plain = (s) => String(s || '').replace(/\[\[|\]\]/g, '');
 const mark = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\[\[/g, '<u class="own">').replace(/\]\]/g, '</u>');
@@ -63,8 +63,8 @@ function mount(el, x, steps, mem){
   const { h, copyBtn } = VD, last = steps.length;
   const view = h('div', { class:'xs-view' }), box = h('div', { class:'xs' }, view), say = h('p', { class:'sr-only', role:'status' });
   let S = null, spot = null, spotT = 0, turn = 0, size3 = '';
-  // 中間の幅（スマホより広く、PCの組み方には足りない600〜939px。タブレットなど）：スマホの組み方を、読みやすい幅で中央に出す
-  const sizeOf = () => { const w = box.clientWidth || el.clientWidth; return !w && size3 ? size3 : w < 600 ? 'small' : w < 940 ? 'mid' : 'wide'; };
+  // 中間の幅（スマホより広く、PCの組み方には足りない600〜919px。タブレットなど）：スマホの組み方を、読みやすい幅で中央に出す
+  const sizeOf = () => { const w = box.clientWidth || el.clientWidth; return !w && size3 ? size3 : w < 600 ? 'small' : w < 920 ? 'mid' : 'wide'; };
 
   /* ---- 完成した画面 ---- */
   function build(){
@@ -122,7 +122,8 @@ function mount(el, x, steps, mem){
   const [t1, t2] = (x.head || bare(x.name).split('：')), intro = h('p', { class:'xs-head' }, h('b', null, t1), t2 ? h('span', null, t2) : null, h('small', null, `1〜${last}を押すと、骨組みからできるまでを見られます`));
 
   /* ---- 画面を送る：上の帯（検索・タブ・段階のボタン）に、かくれない所まで ---- */
-  const head = () => { const t = document.querySelector('.tabs'); return t ? (parseFloat(getComputedStyle(t).top) || 0) + t.offsetHeight : 0; };   // 付いてきている時の、タブの帯の下の端
+  // 付いてきている時の、上の帯の下の端。広い窓では目次が左の列に入るので、検索の帯だけを数える
+  const head = () => { const t = document.querySelector('.tabs'), b = document.querySelector('.topbar'); return !t ? 0 : t.offsetWidth < innerWidth / 2 && b ? b.offsetHeight : (parseFloat(getComputedStyle(t).top) || 0) + t.offsetHeight; };
   const roll = (d) => window.scrollBy({ top:d, behavior:MX.still() ? 'auto' : 'smooth' });
   const area = (L) => { const r = L.map((e) => e.getBoundingClientRect()); return { left:Math.min(...r.map((b) => b.left)), top:Math.min(...r.map((b) => b.top)), right:Math.max(...r.map((b) => b.right)), bottom:Math.max(...r.map((b) => b.bottom)) }; };
   const see = (L) => { const b = area(L), H = b.bottom - b.top, t = cover() + 30, u = innerHeight - 14; if (b.top >= t && b.bottom <= u) return false; roll(H > u - t ? b.top - t : (b.top + b.bottom) / 2 - (t + u) / 2); return true; };

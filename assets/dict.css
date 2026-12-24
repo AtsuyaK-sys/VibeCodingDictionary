@@ -53,6 +53,7 @@ kbd{ font-size:max(12px, .84em); border:1px solid var(--border-strong); padding:
 button{ font:inherit; color:inherit; }
 .wrap{ max-width:1312px; margin:0 auto; padding:0 32px; }
 .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+@media (max-width:1100px){ .wrap{ padding:0 28px; } }
 @media (max-width:640px){ .wrap{ padding:0 18px; } }
 
 /* ---------- 表紙（VD.cover） ---------- */
@@ -259,8 +260,8 @@ main:focus{ outline:none; }
 .recipe dd{ margin:0; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
 .reduce{ margin:0; font-size:14px; line-height:1.7; color:var(--muted); }
 .reduce b{ display:block; color:var(--text); }
-.meta{ display:flex; flex-wrap:wrap; gap:2px 18px; margin:0; font-size:13.5px; }
-.meta dt{ display:inline; margin-right:6px; color:var(--muted); } .meta dd{ display:inline; margin:0; }
+.meta:where(:not(.us-root *)){ display:flex; flex-wrap:wrap; gap:2px 18px; margin:0; font-size:13.5px; }
+.meta:where(:not(.us-root *)) dt{ display:inline; margin-right:6px; color:var(--muted); } .meta:where(:not(.us-root *)) dd{ display:inline; margin:0; }
 
 /* AIへの指示例：この辞典でいちばん持ち帰ってほしい物 */
 .prompt{ padding:12px 16px 14px; border-radius:4px; background:var(--accent-soft); font-size:14.5px; line-height:1.8; }
@@ -268,8 +269,8 @@ main:focus{ outline:none; }
 .prompt-head span{ font-size:14px; font-weight:700; }
 .prompt p{ margin:0; white-space:pre-wrap; word-break:break-word; }
 .prompt p + p{ margin-top:10px; }
-.copy{ flex:none; min-height:32px; min-width:60px; padding:0 12px; border:1px solid var(--border-strong); border-radius:4px; background:var(--surface); color:var(--text); font-size:13px; font-weight:700; line-height:1.4; white-space:nowrap; cursor:pointer; }
-.copy:hover{ background:var(--text); border-color:var(--text); color:var(--bg); }
+.copy:where(:not(.us-root *)){ flex:none; min-height:32px; min-width:60px; padding:0 12px; border:1px solid var(--border-strong); border-radius:4px; background:var(--surface); color:var(--text); font-size:13px; font-weight:700; line-height:1.4; white-space:nowrap; cursor:pointer; }
+.copy:where(:not(.us-root *)):hover{ background:var(--text); border-color:var(--text); color:var(--bg); }
 details.code{ border-radius:4px; background:var(--code-bg); }
 details.code summary{ display:flex; align-items:center; gap:8px; min-height:44px; padding:6px 8px 6px 14px; font-size:14px; font-weight:700; cursor:pointer; list-style:none; }
 details.code summary::-webkit-details-marker{ display:none; }

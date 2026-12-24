@@ -48,9 +48,10 @@ function seq(el, { actors, steps, auto = 1900 }){
   return stopAuto;
 }
 
-// 縦に並ぶ手順を1つずつ進める。list は HTML の配列
+// 縦に並ぶ手順を1つずつ進める。list は HTML の配列。番号は左の印で出るので、文の頭にある同じ番号（①など）は重ねて出さない
+const plain = (x, i) => x.replace(/^((?:\s*<[^>]+>)*)\s*([①-⑳])[\s　]+/, (all, tags, n) => n.charCodeAt(0) - 0x245F === i + 1 ? tags : all);
 function stepper(el, list, { title = '' } = {}){
-  el.innerHTML = `<div class="kt">${title ? `<div class="kt-lbl">${title}</div>` : ''}<div class="kt-steps kt-grow kt-scroll">${list.map(x => `<div>${x}</div>`).join('')}</div><div class="kt-row"><button type="button" class="kt-btn sm prev">◀ 戻る</button><button type="button" class="kt-btn sm pri next">次へ ▶</button><span class="kt-lbl pg" style="margin-left:auto"></span></div></div>`;
+  el.innerHTML = `<div class="kt">${title ? `<div class="kt-lbl">${title}</div>` : ''}<div class="kt-steps kt-grow kt-scroll">${list.map((x, i) => `<div>${plain(x, i)}</div>`).join('')}</div><div class="kt-row"><button type="button" class="kt-btn sm prev">◀ 戻る</button><button type="button" class="kt-btn sm pri next">次へ ▶</button><span class="kt-lbl pg" style="margin-left:auto"></span></div></div>`;
   const ds = $$(el, '.kt-steps > div'), box = $(el, '.kt-steps'), pg = $(el, '.pg'); let k = 0;
   const render = () => { ds.forEach((d, i) => { d.classList.toggle('on', i === k); d.classList.toggle('done', i < k); }); pg.textContent = `${k + 1} / ${ds.length}`; box.scrollTop = Math.max(0, ds[k].offsetTop - box.clientHeight / 2); $(el, '.next').textContent = k >= ds.length - 1 ? '最初から ↺' : '次へ ▶'; };
   $(el, '.prev').onclick = () => { if (k > 0){ k--; render(); } };
