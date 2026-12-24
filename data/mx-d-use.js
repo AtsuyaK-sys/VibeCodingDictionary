@@ -1270,6 +1270,151 @@ IT.floor = US.item({
 【動きを減らす設定】途中を省き、すぐ形を変える。`,
 });
 
+IT.parcel = US.item({
+  cls:'ud-box', name:'荷物の寸法から決まる箱の大きさと料金', en:'Box size calculator', tags:['発送', '寸法の入力', '料金'],
+  desc:'町の発送窓口の画面です。<b>荷物の横・奥行き・高さを入れると、立体の箱がその場で合う大きさに変わり、すき間がどれだけ残るかまで見えます。</b>あと1〜3cm小さければ安い箱に入る時は、どの辺を何cm減らせばよいかを教えます。入らない時は、荷物が箱から突き出て、出ている辺の寸法が赤くなります。',
+  html:`
+    <div class="page">
+      <div class="left">
+        <div class="stand" role="img"><div class="ground">
+          <div class="a4"><span>A4</span></div>
+          <div class="cube goods"><i class="f1"></i><i class="f2"></i><i class="f3"></i><i class="f4"></i><i class="f6"></i></div>
+          <div class="cube carton"><i class="f1"></i><i class="f2"></i><i class="f3"></i><i class="f4"></i><i class="f5"></i><i class="w1"></i><i class="w2"></i><i class="w3"></i><i class="w4"></i><b class="d0"></b><b class="d1"></b><b class="d2"></b></div>
+        </div></div>
+        <div class="dims" role="group" aria-label="荷物の寸法"></div>
+        <label class="up2"><input type="checkbox"> 上下が決まっている（たおさない）</label>
+      </div>
+      <div class="right">
+        <p class="size2" role="status"></p>
+        <p class="tip"></p>
+        <fieldset><legend>箱の大きさ（内がわの寸法）</legend></fieldset>
+        <button type="button" class="ship"></button>
+        <p class="got" role="status"></p>
+      </div>
+    </div>`,
+  css:`
+    /* 箱の寸法を、動かせる長さとして登録する（なめらかに大きさが変わる） */
+    @property --ud-box-w{ syntax:"<length>"; inherits:true; initial-value:100px; }
+    @property --ud-box-d{ syntax:"<length>"; inherits:true; initial-value:100px; }
+    @property --ud-box-h{ syntax:"<length>"; inherits:true; initial-value:100px; }
+    .ud-box{
+      --kraft:#c8995c;       /* 段ボール。選んだ行も、この色 */
+      --edge:#7d5526; --item:#4f7390;    /* 荷物 */
+      --ink:#231b14; --sub:#625a52; --line:#d3d6d9; --bad:#b3261e; --focus:#1a5fb4;
+      --cm:3.9px;            /* 1cm を何pxで描くか */
+      --t:.36s; --ease:cubic-bezier(.3, 1.3, .5, 1);
+      color:var(--ink); background:#fff;
+    }
+    .ud-box .page{ display:grid; grid-template-columns:minmax(0, 1.45fr) minmax(300px, 1fr); }
+    .ud-box .stand{ position:relative; height:330px; background:#e6eaed; perspective:1300px; overflow:hidden; }
+    .ud-box .ground{ position:absolute; left:46%; top:70%; transform-style:preserve-3d; transform:rotateX(-26deg) rotateY(-34deg); }
+    .ud-box .cube, .ud-box .cube > *, .ud-box .a4{ position:absolute; left:0; top:0; }
+    .ud-box .cube{ transform-style:preserve-3d; --w:var(--ud-box-w); --d:var(--ud-box-d); --h:var(--ud-box-h); transition:--ud-box-w var(--t) var(--ease), --ud-box-d var(--t) var(--ease), --ud-box-h var(--t) var(--ease); }
+    /* 面：1手前 2うしろ 3左 4右 5底 6上。床のまん中を0として置く */
+    .ud-box .f1, .ud-box .f2{ width:var(--w); height:var(--h); transform:translate(-50%, -100%) translateZ(calc(var(--d) / 2)); } .ud-box .f2{ transform:translate(-50%, -100%) translateZ(calc(var(--d) / -2)); }
+    .ud-box .f3, .ud-box .f4{ width:var(--d); height:var(--h); transform:translate(-50%, -100%) rotateY(90deg) translateZ(calc(var(--w) / -2)); } .ud-box .f4{ transform:translate(-50%, -100%) rotateY(90deg) translateZ(calc(var(--w) / 2)); }
+    .ud-box .f5, .ud-box .f6{ width:var(--w); height:var(--d); transform:translate(-50%, -50%) rotateX(90deg); } .ud-box .f6{ transform:translateY(calc(var(--h) * -1)) translate(-50%, -50%) rotateX(90deg); }
+    .ud-box .goods i{ background:var(--item); } .ud-box .goods .f1{ background:#5d84a3; } .ud-box .goods .f6{ background:#86a9c3; } .ud-box .goods .f3, .ud-box .goods .f4{ background:#41617b; } .ud-box .goods{ transform:translateY(-1px); }
+    .ud-box .carton i{ background:var(--kraft); outline:1.5px solid var(--edge); } .ud-box .carton .f3{ background:#b58549; } .ud-box .carton .f5{ background:#a1743c; box-shadow:0 0 34px 10px rgb(40 30 20 / .3); }
+    .ud-box .carton .f1, .ud-box .carton .f4{ background:rgb(200 153 92 / .16); }                       /* 手前の2面は、中が見えるようにすかす */
+    .ud-box .carton .w1, .ud-box .carton .w2{ width:var(--w); height:calc(var(--d) / 2.6); } .ud-box .carton .w3, .ud-box .carton .w4{ width:var(--d); height:calc(var(--d) / 2.6); }      /* ふた。上のふちから外へひらく */
+    .ud-box .w1{ transform-origin:50% 100%; transform:translate(-50%, -100%) translate3d(0, calc(var(--h) * -1), calc(var(--d) / 2)) rotateX(-128deg); background:rgb(200 153 92 / .3) !important; }
+    .ud-box .w2{ transform-origin:50% 100%; transform:translate(-50%, -100%) translate3d(0, calc(var(--h) * -1), calc(var(--d) / -2)) rotateX(38deg); }
+    .ud-box .w3{ transform-origin:50% 100%; transform:translate(-50%, -100%) translate3d(calc(var(--w) / -2), calc(var(--h) * -1), 0) rotateY(90deg) rotateX(38deg); }
+    .ud-box .w4{ transform-origin:50% 100%; transform:translate(-50%, -100%) translate3d(calc(var(--w) / 2), calc(var(--h) * -1), 0) rotateY(90deg) rotateX(-128deg); background:rgb(200 153 92 / .3) !important; }
+    .ud-box .carton b{ padding:0 6px; background:#e6eaed; font-size:14px; line-height:1.5; white-space:nowrap; font-variant-numeric:tabular-nums; } .ud-box .carton b.over{ background:var(--bad); color:#fff; }      /* 寸法。いつも正面を向く */
+    .ud-box .d0{ transform:translate3d(0, 14px, calc(var(--d) / 2 + 16px)) rotateY(34deg) rotateX(26deg) translate(-50%, 0); }
+    .ud-box .d1{ transform:translate3d(calc(var(--w) / 2 + 16px), 14px, 0) rotateY(34deg) rotateX(26deg) translate(-10%, 0); }
+    .ud-box .d2{ transform:translate3d(calc(var(--w) / -2), calc(var(--h) / -2), calc(var(--d) / 2)) rotateY(34deg) rotateX(26deg) translate(calc(-100% - 10px), -50%); }
+    .ud-box .a4{ width:calc(21 * var(--cm)); height:calc(29.7 * var(--cm)); background:#fff; display:grid; place-items:center; transform-style:preserve-3d; transition:transform var(--t); }
+    .ud-box .a4 span{ font-size:14px; color:var(--sub); transform:translateZ(14px) rotateX(-90deg) rotateY(34deg) rotateX(26deg); }
+    .ud-box .dims{ display:grid; grid-template-columns:repeat(3, 1fr); gap:0 20px; padding:18px 28px 0; }
+    .ud-box .dim label{ font-size:14px; font-weight:700; } .ud-box .num1{ display:flex; align-items:baseline; gap:6px; }
+    .ud-box .num1 input{ width:84px; height:46px; margin-top:4px; padding:0 10px; border:1px solid #7a7168; border-radius:3px; background:#fff; font:inherit; font-size:20px; font-weight:600; font-variant-numeric:tabular-nums; }
+    .ud-box .num1 input[aria-invalid=true]{ border:2px solid var(--bad); }
+    .ud-box .dim [type=range]{ display:block; width:100%; height:44px; margin:0; accent-color:var(--ink); }
+    .ud-box .up2{ display:inline-flex; align-items:center; gap:10px; min-height:44px; margin:0 28px 16px; font-size:15px; cursor:pointer; }
+    .ud-box .up2 input{ width:20px; height:20px; margin:0; accent-color:var(--ink); }
+    .ud-box .right{ display:flex; flex-direction:column; padding:26px 28px 24px; border-left:1px solid var(--line); } .ud-box .size2{ margin:0; font-size:15px; line-height:1.5; }
+    .ud-box .size2 b{ display:block; font-size:34px; line-height:1.3; font-weight:800; } .ud-box .size2.err b{ text-wrap:balance; font-size:22px; line-height:1.5; color:var(--bad); }
+    .ud-box .tip{ margin:8px 0 14px; min-height:3.2em; font-size:14px; line-height:1.6; color:var(--sub); } .ud-box fieldset{ margin:0; padding:0; border:0; } .ud-box legend{ padding:0 0 6px; font-size:13px; color:var(--sub); }
+    .ud-box .opt{ position:relative; display:grid; grid-template-columns:58px 1fr auto; align-items:center; min-height:44px; padding:0 12px; border-top:1px solid var(--line); font-size:14px; font-variant-numeric:tabular-nums; cursor:pointer; }
+    .ud-box .opt b{ font-size:17px; } .ud-box .opt em{ font-style:normal; font-weight:600; } .ud-box .opt:last-child{ border-bottom:1px solid var(--line); } .ud-box .opt:hover{ background:#f3f4f5; }
+    .ud-box .opt input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:inherit; } .ud-box .opt:has(:checked){ background:var(--kraft); }
+    .ud-box .opt:has(:disabled){ cursor:default; } .ud-box .opt:has(:disabled:not(:checked)){ color:#6b6864; background:none; } .ud-box .opt:has(:focus-visible){ outline:3px solid var(--focus); outline-offset:1px; }
+    .ud-box .ship{ min-height:52px; margin-top:18px; border:1px solid var(--ink); border-radius:3px; background:var(--ink); color:#fff; font-size:16px; font-weight:700; cursor:pointer; }
+    .ud-box .ship:hover{ background:#40342a; } .ud-box .ship[aria-disabled=true]{ background:#e5e6e8; border-color:#e5e6e8; color:#5f5a55; cursor:default; } .ud-box .ship.undo3{ background:#fff; color:var(--ink); }
+    .ud-box .got{ margin:10px 0 0; font-size:14px; line-height:1.6; } .ud-box .got:empty{ display:none; }
+    .ud-box button:focus-visible, .ud-box .dims input:focus-visible, .ud-box .up2 input:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+    @container (max-width:760px){ .ud-box .page{ grid-template-columns:minmax(0, 1fr); } .ud-box .right{ border-left:0; border-top:1px solid var(--line); } }
+    @container (max-width:480px){
+      .ud-box .page{ --cm:2px; } .ud-box .stand{ height:230px; } .ud-box .ground{ left:55%; top:67%; } .ud-box .size2 b{ font-size:28px; } .ud-box .dims{ gap:0 12px; padding:16px 16px 0; } .ud-box .num1 input{ width:100%; min-width:0; padding:0 8px; }
+      .ud-box .up2{ margin:0 16px 12px; } .ud-box .right{ padding:20px 16px; }
+    }
+    @media (prefers-reduced-motion:reduce){ .ud-box{ --t:.01s; } }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), $$ = (q) => [...root.querySelectorAll(q)], yen = (n) => n.toLocaleString('ja-JP') + '円';
+    // 箱：呼び名、横、奥行き、高さ（内がわ・cm）、料金（箱代こみ）。GAP は、つめ物を入れるすき間（両がわで2cm）
+    const BOX = [[60, 25, 20, 14, 960], [80, 35, 25, 18, 1230], [100, 42, 32, 24, 1530], [120, 50, 38, 30, 1830], [140, 60, 45, 33, 2180]], GAP = 2, NAME = ['横', '奥行き', '高さ'], MAX = 90;
+    const TURN = [[0, 1, 2], [1, 0, 2], [0, 2, 1], [1, 2, 0], [2, 0, 1], [2, 1, 0]];      // 置き方。はじめの2つは、上下を変えない
+    const size = [30, 20, 12]; let picked = -1, done = false;
+    const ways = () => $('.up2 input').checked ? TURN.slice(0, 2) : TURN, over = (b, w) => w.map((a, i) => Math.max(0, size[a] + GAP - b[i + 1]));
+    const fit = (b) => ways().find((w) => over(b, w).every((n) => !n));
+
+    $('.dims').innerHTML = NAME.map((n, i) => `<div class="dim"><label for="ud-box-${i}">${n}</label><div class="num1"><input id="ud-box-${i}" type="text" inputmode="numeric" maxlength="3" value="${size[i]}">cm</div><input type="range" min="1" max="${MAX}" value="${size[i]}" aria-label="${n}（cm）" tabindex="-1"></div>`).join('');
+    $('fieldset').insertAdjacentHTML('beforeend', BOX.map((b, i) => `<label class="opt"><input type="radio" name="ud-box-s" value="${i}"><b>${b[0]}</b><span>${b.slice(1, 4).join('×')}</span><em>${yen(b[4])}</em></label>`).join(''));
+
+    function set3d(el, w, d, h){ [['w', w], ['d', d], ['h', h]].forEach(([k, v]) => el.style.setProperty('--ud-box-' + k, `calc(${v} * var(--cm))`)); }
+    function paint(){
+      const wrong = $$('.num1 input').findIndex((i) => i.getAttribute('aria-invalid') === 'true'), best = BOX.findIndex(fit), now = best < 0 ? BOX.length - 1 : Math.max(best, picked), b = BOX[now], s = $('.size2'), tip = $('.tip');
+      const least = (x) => ways().map((w) => [w, over(x, w)]).sort((p, q) => p[1].reduce((a, c) => a + c) - q[1].reduce((a, c) => a + c))[0], [w, ex] = best < 0 ? least(b) : [fit(b), [0, 0, 0]];
+      set3d($('.carton'), b[1], b[2], b[3]); set3d($('.goods'), ...w.map((a) => size[a])); $('.a4').style.transform = `translate3d(calc(var(--cm) * ${b[1] / 2 + 18}), 0, calc(var(--cm) * ${-b[2] / 2 - 4})) translate(-50%, -50%) rotateX(90deg)`;
+      w.forEach((a, i) => { const e = $('.d' + i); e.textContent = `${size[a]} / ${b[i + 1]}cm`; e.classList.toggle('over', ex[i] > 0); });
+      $('.stand').setAttribute('aria-label', `${b[0]}サイズの箱と、${size.join('×')}cmの荷物の図`);
+      $$('.opt').forEach((o, i) => { const r = o.querySelector('input'); r.disabled = done || best < 0 || i < best; r.checked = best >= 0 && i === now; o.querySelector('em').textContent = i < best || best < 0 ? '入りません' : yen(BOX[i][4]); });
+      s.classList.toggle('err', best < 0 || wrong >= 0); let hint = '';
+      if (wrong >= 0){ s.innerHTML = `<b>${NAME[wrong]}を、1〜${MAX}の数で入れてください</b>`; hint = '図は、前に入れた寸法のままです。'; }
+      else if (best < 0){ s.innerHTML = '<b>いちばん大きい箱にも入りません</b>'; hint = ex.map((n, i) => n ? `${NAME[w[i]]}を${n}cm` : '').filter(Boolean).join('、') + '小さくするか、2つに分けてください。'; }
+      else {
+        s.innerHTML = `<b>${b[0]}サイズ　${yen(b[4])}</b>${now > best ? `合う大きさは${BOX[best][0]}サイズ（${yen(BOX[best][4])}）です` : '箱代をふくみます'}`;
+        const small = BOX[best - 1], near = small && ways().map((v) => [v, over(small, v)]).filter(([, o]) => o.filter(Boolean).length === 1 && Math.max(...o) <= 3).sort((p, q) => Math.max(...p[1]) - Math.max(...q[1]))[0];      // 1つの辺だけ、3cmまで大きい
+        if (near && now === best){ const i = near[1].findIndex(Boolean);
+          hint = `${NAME[near[0][i]]}をあと${near[1][i]}cm小さくできれば、${small[0]}サイズに入り、${yen(b[4] - small[4])}安くなります。`; }
+        else hint = w[2] !== 2 ? '荷物をたおして入れます。中身がこぼれる物は「上下が決まっている」を選んでください。' : 'まわりに1cmずつ、つめ物のすき間があります。';
+      }
+      tip.textContent = hint; const go = $('.ship'); go.className = 'ship' + (done ? ' undo3' : ''); go.textContent = done ? '申し込みを取り消す' : 'この箱で申し込む'; go.setAttribute('aria-disabled', String(best < 0 || wrong >= 0));
+      $('.got').textContent = done ? `受け付けました。1月16日（土）までに、窓口へお持ちください。受付番号は0417です。` : ''; $$('.dims input, .up2 input').forEach((i) => { i.disabled = done; });
+    }
+    $$('.dim').forEach((d, i) => { const [n, r] = d.querySelectorAll('input');
+      n.addEventListener('input', () => { const v = +n.value.replace(/[０-９]/g, (c) => c.charCodeAt(0) - 65296), ok = Number.isInteger(v) && v >= 1 && v <= MAX; n.setAttribute('aria-invalid', String(!ok)); if (ok){ size[i] = r.value = v; picked = -1; } paint(); });
+      n.addEventListener('keydown', (e) => { const k = { ArrowUp:1, ArrowDown:-1 }[e.key]; if (k){ e.preventDefault(); n.value = Math.min(MAX, Math.max(1, size[i] + k)); n.dispatchEvent(new Event('input')); } });
+      r.addEventListener('input', () => { n.value = r.value; n.dispatchEvent(new Event('input')); }); });
+    $('.up2 input').addEventListener('change', () => { picked = -1; paint(); });
+    $$('.opt input').forEach((r) => r.addEventListener('change', () => { picked = +r.value; paint(); }));
+    $('.ship').addEventListener('click', () => { if ($('.ship').getAttribute('aria-disabled') === 'true') return; done = !done; paint(); });
+    const st = $('.stand'); st.style.setProperty('--t', '0s'); paint(); void st.offsetWidth; st.style.removeProperty('--t');      // 開いた時は、のび縮みさせずに置く
+  },
+  states:[
+    { t:'入れた', note:'図の数は「荷物 / 箱の内がわ」。手前の2面はすかして、すき間が見えるようにしています。' },
+    { t:'あと少し', note:'1つの辺が少しだけ大きい時は、何cm減らせばいくら安くなるかを出します。', do:async (u) => { await u.wait(80); [34, 22, 12].forEach((v, i) => u.set('#ud-box-' + i, v)); await u.wait(400); } },
+    { t:'たおして入れる', note:'立てると入らない物は、たおした形で箱に入れて見せます。', do:async (u) => { await u.wait(80); [14, 20, 38].forEach((v, i) => u.set('#ud-box-' + i, v)); await u.wait(400); } },
+    { t:'大きすぎる', note:'出ている辺の寸法が赤くなり、減らす長さを書きます。', do:async (u) => { await u.wait(80); [66, 40, 28].forEach((v, i) => u.set('#ud-box-' + i, v)); await u.wait(400); } },
+    { t:'数でない', note:'どの欄の、何を直すかを書きます。図は消しません。', do:(u) => { u.set('#ud-box-1', '2O'); } },
+    { t:'大きめを選んだ', note:'合う大きさより大きい箱も選べます。料金の差が分かるように、合う大きさも残します。', do:async (u) => { await u.wait(80); u.click('.opt input[value="3"]'); await u.wait(400); } },
+    { t:'申し込んだ', note:'いつまでに、どこへ持っていくかを書きます。', do:(u) => { u.click('.ship'); } },
+  ],
+  from:[['motion-3d/ui', '3辺がはがれて並ぶ箱', '箱をしばる前に、あと何cmで1つ下の大きさになるかを見せる'], ['motion-3d/ui', '角を曲がれるか、運んでみるソファ', '数字だけでは分からない「入るか」を、同じ縮尺の形で確かめる']],
+  recipe:[['縮尺', '1cm＝3.9px（スマホ2px）。箱も荷物もA4の紙も同じ'], ['大きさの変わり方', '0.36秒、cubic-bezier(.3, 1.3, .5, 1)'], ['見る向き', '上から26度、左へ34度（perspective 1,300px）'], ['すかす面', '手前の2面。段ボール色を16%だけ'], ['すき間', '両がわに1cmずつ'], ['料金と箱', '見本のための架空の値']],
+  reduce:'箱がのび縮みする途中を省き、合う大きさにすぐ変わります。',
+  prompt:`町の発送窓口の、箱の大きさと料金が分かる画面を作ってください。HTML・CSS・JavaScriptだけで作ります。
+【形】左の上に立体の図、その下に横・奥行き・高さの欄（数字とつまみ）、右に料金の表を置く。箱はCSSの preserve-3d で、段ボール色（#c8995c）の開いた箱にする。手前の2面は16%の濃さにして、中の青い荷物とのすき間を見せる。1cm＝3.9pxで描き、横に同じ縮尺のA4の紙を置く。
+【動き】寸法を変えると、箱が合う大きさまで0.36秒でのび縮みし、少し行きすぎて止まる。CSSの @property で長さを登録して動かす。
+【計算】5つの箱（60〜140サイズ）から、両がわに1cmずつすき間を取って入る、いちばん小さい箱を選ぶ。たおせば入る時は、たおした形で見せる。
+【状態】1つの辺が3cm以内だけ大きい時は「奥行きをあと1cm小さくできれば80サイズに入り、300円安くなります」と書く。入らない時は、荷物を箱から突き出させ、出ている寸法を赤くして、減らす長さを書く。数でない物を入れたら、直す欄を書き、図は残す。大きめの箱も選べるが、入らない箱は選べない。申し込みは取り消せる。
+【使いやすさ】数字の欄は上下の矢印キーで1cmずつ変わる。図の内容は読み上げ用の文にもする。
+【動きを減らす設定】途中を省く。`,
+});
+
 
 const pick = (...k) => k.filter((x) => IT[x]).map((x) => IT[x]);
 TABS.push(US.tab({
