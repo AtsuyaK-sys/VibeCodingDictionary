@@ -87,7 +87,7 @@ const titleParts = (t) => { const m = /^(.+?)（(.+)）$/.exec(t); return m ? [m
 let pageAccent = null;
 function paint(){
   const root = document.documentElement, c = root.dataset.look === 'before' ? null : coverOf(location.pathname.split('/').pop());
-  root.toggleAttribute('data-cover', !!c);
+  if (c) root.setAttribute('data-cover', c.g === '#1f2328' ? 'sumi' : ''); else root.removeAttribute('data-cover');   // 墨の表紙は、暗い画面で目次の「今いる所」に線を足す
   ['g', 'i'].forEach(k => c ? root.style.setProperty('--' + k, c[k]) : root.style.removeProperty('--' + k));
   const a = c ? c.a : pageAccent; if (a) setAccent(a);
   const m = document.querySelector('meta[name="theme-color"]'); if (m && c) m.content = c.g;
@@ -408,7 +408,7 @@ function nextBook(){
 function soloMark(grid){
   const cs = getComputedStyle(grid), cols = grid.clientWidth ? cs.gridTemplateColumns.split(' ') : [];
   let row = [];
-  const end = () => { if (row.length === 1 && cols.length > 1 && row[0].querySelector(':scope > .stage')){ row[0].classList.add('solo'); row[0].style.setProperty('--sw', cols[0]); } row = []; };
+  const end = () => { if (row.length === 1 && cols.length > 1 && row[0].querySelector(':scope > .stage')){ row[0].classList.add('solo'); row[0].style.setProperty('--solo-w', cols[0]); } row = []; };
   const items = [...grid.children].filter(e => { e.classList.remove('solo'); return e.offsetWidth; });
   items.forEach(e => { if (e.classList.contains('wide')) return end(); row.push(e); if (row.length === cols.length) row = []; });
   end();
