@@ -102,6 +102,12 @@ git archive -o ..\_review\notes.tar origin/work/motion-notes
 tar -xf ..\_review\notes.tar -C ..\_review\mx
 ```
 
+取り出した版を、手元のブランチにも覚えさせます（保存の時に、もう1台の新しいメモを上書きしないため）。
+
+```powershell
+git branch -f work/motion-notes origin/work/motion-notes
+```
+
 ### 最初に Claude へ送る文
 
 `B:\Myapp` を開いて、次の文を送ります。③〜⑥もまとめて頼めます。
