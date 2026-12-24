@@ -221,7 +221,6 @@ tools/update-meta.js         各ページの「最終更新」と「関連する
 tools/check.js               公開前の自動点検（ページ・リンク・検索データ・学習コース）
 tools/check-contrast.js      文字の色のコントラストの点検
 tools/check-links.js         外部リンクの点検（ネットが必要。結果は docs/link-report.md）
-docs/HANDOFF.md              別のPCで続きを作るための引き継ぎ資料（始め方・これまでの流れ・決まり）
 about.html          この辞典について（作り方・確認の範囲・誤りの知らせ方）
 manifest.webmanifest  ホーム画面にアプリのように入れるための設定（tools/update-heads.js が作る）
 assets/icon-*.png・apple-touch-icon.png  ホーム画面のアイコン（assets/favicon.svg を PNG にした物）
