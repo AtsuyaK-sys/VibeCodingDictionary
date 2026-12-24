@@ -105,7 +105,7 @@ TABS.push({
         recipe:[['時間','280ms'], ['イージング','cubic-bezier(.34,1.56,.64,1)'], ['逃げる合図','ボタンのまわり 16px に入ったとき'], ['動く量','カーソルから 120px 以上離れた場所へ']],
         reduce:'跳ねて逃げるのをやめ、新しい位置にフェードで出す。' },
       { name:'カーソルを追う魚の群れ', en:'Boids flocking', h:220, tags:['群れ','Canvas'],
-        demo:'<div class="pl" style="background:radial-gradient(circle at 50% 35%, #0e7490, #082f49)"><span class="pl-hint" style="color:#a5f3fc">カーソルについてくる／クリックで散る</span></div>',
+        demo:'<div class="pl" style="background:radial-gradient(circle at 50% 35%, #0e7490, #082f49)"><span class="pl-hint" style="z-index:2;bottom:0;padding:6px 8px;background:#082f49;color:#a5f3fc">カーソルについてくる／クリックで散る</span></div>',
         init:(el) => { const host = $(el, '.pl'), { ctx, w, h } = cv(host); let px = null, py = null, scare = 0;
           const F = Array.from({ length:34 }, () => ({ x:R(0, w), y:R(0, h), vx:R(-60, 60), vy:R(-60, 60), ph:R(0, 6), c:Math.random() < .2 ? '#f8fafc' : pick(['#fb923c', '#f97316', '#fdba74']) }));
           const o1 = listen(host, 'pointermove', (e) => { const p = local(host, e); px = p.x; py = p.y; }), o2 = listen(host, 'pointerleave', () => { px = null; }), o3 = listen(host, 'pointerdown', (e) => { const p = local(host, e); px = p.x; py = p.y; scare = 1; });
@@ -152,7 +152,7 @@ TABS.push({
     ]},
     { title:'さわって遊ぶ物理', note:'重力・バネ・摩擦は「速度に力を足す → 位置に速度を足す」を毎フレーム繰り返すだけで作れます。', items:[
       { name:'つかんで投げるボール', en:'Drag & throw physics', h:230, tags:['物理','ドラッグ'],
-        demo:'<div class="pl"><div class="pl-ball"><i style="position:absolute;inset:0;border-radius:50%;background:linear-gradient(90deg, transparent 44%, rgba(255,255,255,.5) 44% 56%, transparent 56%)"></i></div><span class="pl-hint">ボールをつかんで投げる</span></div>',
+        demo:'<div class="pl"><div class="pl-ball"><i style="position:absolute;inset:0;border-radius:50%;background:linear-gradient(90deg, transparent 44%, rgba(255,255,255,.5) 44% 56%, transparent 56%)"></i></div><span class="pl-hint" style="z-index:auto">ボールをつかんで投げる</span></div>',
         init:(el) => { const host = $(el, '.pl'), ball = $(el, '.pl-ball'), stripe = ball.firstElementChild, r = 27;
           let W = host.clientWidth, H = host.clientHeight, x = W / 2, y = H / 3, vx = 160, vy = 0, rot = 0, sq = 0, axis = 0, drag = false, hist = [];
           ball.addEventListener('pointerdown', (e) => { drag = true; ball.setPointerCapture(e.pointerId); hist = []; ball.style.cursor = 'grabbing'; });
@@ -178,7 +178,7 @@ TABS.push({
       { name:'落ちて積もるタグ', en:'Stacking tags (gravity)', h:240, tags:['物理','積み上げ'],
         demo:'<div class="pl"><div class="pl-chips"></div><div class="pl-ctrl"><button class="mo-btn sm add">タグを落とす</button><button class="mo-btn sm ghost boom">ぶっとばす</button></div></div>',
         init:(el) => { const box = $(el, '.pl-chips'); let chips = [];
-          const LB = [['CSS', '#2563eb'], ['JavaScript', '#ca8a04'], ['React', '#0891b2'], ['アニメ', '#c026d3'], ['AI', '#7c3aed'], ['デザイン', '#db2777'], ['ゲーム', '#16a34a'], ['API', '#ea580c'], ['バイブコーディング', '#0f766e'], ['Figma', '#e11d48'], ['3D', '#4f46e5'], ['サウンド', '#65a30d']];
+          const LB = [['CSS', '#233f9f'], ['JavaScript', '#8a5a00'], ['React', '#137687'], ['アニメ', '#8c2339'], ['AI', '#4a2b58'], ['デザイン', '#c2321b'], ['ゲーム', '#1d5a45'], ['API', '#a84f00'], ['バイブコーディング', '#1f2328'], ['Figma', '#8c2339'], ['3D', '#233f9f'], ['サウンド', '#55690f']];
           const add = (dy = 0) => { const [t, c] = pick(LB), e = document.createElement('span'); e.className = 'pl-chip'; e.textContent = t; e.style.background = c; box.append(e);
             const ch = { e, w:e.offsetWidth, h:e.offsetHeight, x:0, y:-40 - dy, vx:0, vy:0, rot:R(-30, 30), vr:R(-200, 200), tr:R(-4, 4), land:false }; ch.x = R(0, Math.max(0, box.clientWidth - ch.w));
             e.addEventListener('pointerdown', () => { ch.vy = -R(600, 800); ch.vx = R(-200, 200); ch.vr = R(-500, 500); ch.land = false; });
@@ -384,7 +384,7 @@ TABS.push({
         recipe:[['時間','ハンドル 800ms・揺れ 850ms・転がる 1100ms・開く 500ms'], ['イージング','転がる ease-out・開く cubic-bezier(.34,1.56,.64,1)'], ['動く量','カプセル 右へ 40〜116px・rotate 0 → 360deg・ふた rotate -120deg']],
         reduce:'カプセルを揺らさず転がさずに、取り出し口にフェードで出す。' },
       { name:'クリックで花火', en:'Fireworks on click', h:230, tags:['Canvas','お祝い'],
-        demo:'<div class="pl pl-dark" style="cursor:crosshair"><span class="pl-hint">クリックした場所に打ち上がる（ハート形もあるよ）</span></div>',
+        demo:'<div class="pl pl-dark" style="cursor:crosshair"><span class="pl-hint" style="color:#cbd5e1">クリックした場所に打ち上がる（ハート形もあるよ）</span></div>',
         init:(el) => { const host = $(el, '.pl'), { ctx, w, h } = cv(host); const RK = [], PT = []; let auto = .3, user = 0;
           const launch = (tx, ty) => { const x = clamp(tx + R(-60, 60), 20, w - 20), vy = -Math.sqrt(2 * 600 * Math.max(30, h - ty)), T = -vy / 600; RK.push({ x, y:h, vx:(tx - x) / T, vy, hue:R(0, 360) }); };
           const boom = (x, y, hue) => { const heart = Math.random() < .25, n = heart ? 80 : 90;

@@ -2,7 +2,7 @@
 (function(){
 const { $, $$, clamp, retrigger, confettiLayer } = MO;
 const EZ = 'cubic-bezier(.2,.8,.2,1)';
-const GRAD = ['linear-gradient(135deg,#c026d3,#fb7185)', 'linear-gradient(135deg,#0ea5e9,#6366f1)', 'linear-gradient(135deg,#16a34a,#a3e635)', 'linear-gradient(135deg,#f97316,#facc15)', 'linear-gradient(135deg,#8b5cf6,#ec4899)', 'linear-gradient(135deg,#0f766e,#22d3ee)', 'linear-gradient(135deg,#e11d48,#f59e0b)', 'linear-gradient(135deg,#334155,#64748b)'];
+const GRAD = ['#8c2339', '#233f9f', '#1d5a45', '#a84f00', '#4a2b58', '#137687', '#c2321b', '#1f2328'];
 const center = (h) => `<div style="position:absolute;inset:0;display:grid;place-items:center">${h}</div>`;
 const local = (el, e) => { const r = el.getBoundingClientRect(); return { x:e.clientX - r.left, y:e.clientY - r.top, w:r.width, h:r.height }; };
 
@@ -136,7 +136,7 @@ const TREND = [
     desc:'カーソルに近いアイコンほど<b>大きく膨らみ</b>、両隣もなだらかに大きくなる。macOSのDockでおなじみの動きで、Webのナビゲーションでも再現例がよく紹介される。', prompt:'macOSのDockのようなアイコンバーを作って。マウスのX座標からの距離が110px以内のアイコンを、近いほど最大1.85倍に大きくし、離れたら元に戻るように。Reactなら Motion の useSpring で滑らかに。',
     recipe:[['時間','150ms'], ['イージング','ease-out'], ['動く量','大きさ 1 → 最大 1.85倍（カーソルから 110px 以内）']],
     reduce:'膨らませるのをやめ、カーソルの下のアイコンの背景を少し明るくする。' },
-  { name:'ダイナミックアイランド', en:'Dynamic Island morph', h:240, stage:'free', demo:'<div class="mo-island"><div class="c" data-s="idle"></div><div class="c" data-s="call"><i class="av"></i><span>山田さん</span><span class="grn">0:12</span></div><div class="c" data-s="music"><i class="av" style="border-radius:6px;background:linear-gradient(135deg,#f97316,#facc15)"></i><span>Lo-fi Beats</span><span class="eq"><b></b><b></b><b></b></span></div><div class="c" data-s="timer"><span>⏱ タイマー</span><span class="grn">04:59</span></div><div class="c big" data-s="big"><b style="font-size:14px">AirPods Pro</b><span style="color:#a1a1aa">接続しました・バッテリー 82%</span></div></div><div class="mo-row" style="position:absolute;left:0;right:0;bottom:14px">' + [['idle', '待機'], ['call', '通話'], ['music', '音楽'], ['timer', 'タイマー'], ['big', '展開']].map(x => `<button class="mo-btn sm ghost" data-go="${x[0]}">${x[1]}</button>`).join('') + '</div>', tags:['iPhone風','話題'],
+  { name:'ダイナミックアイランド', en:'Dynamic Island morph', h:240, stage:'free', demo:'<div class="mo-island"><div class="c" data-s="idle"></div><div class="c" data-s="call"><i class="av"></i><span>山田さん</span><span class="grn">0:12</span></div><div class="c" data-s="music"><i class="av" style="border-radius:6px;background:linear-gradient(135deg,#f97316,#facc15)"></i><span>Lo-fi Beats</span><span class="eq"><b></b><b></b><b></b></span></div><div class="c" data-s="timer"><span>⏱ タイマー</span><span class="grn">04:59</span></div><div class="c big" data-s="big"><b style="font-size:14px">ワイヤレスイヤホン</b><span style="color:#a1a1aa">接続しました・バッテリー 82%</span></div></div><div class="mo-row" style="position:absolute;left:0;right:0;bottom:14px">' + [['idle', '待機'], ['call', '通話'], ['music', '音楽'], ['timer', 'タイマー'], ['big', '展開']].map(x => `<button class="mo-btn sm ghost" data-go="${x[0]}">${x[1]}</button>`).join('') + '</div>', tags:['iPhone風','話題'],
     init:(el) => island(el),
     desc:'黒い小さな枠が、状況に合わせて<b>弾力のある動きで伸び縮み</b>し、中身が入れ替わる。iPhoneのDynamic Islandの表現で、Webの通知や再生中表示に応用される。', prompt:'iPhoneのダイナミックアイランド風の黒い角丸の枠を作って。状態（待機・通話・音楽・タイマー・展開）に応じて幅・高さ・角丸が少し行き過ぎて戻るバネの動き（cubic-bezier(.34,1.25,.64,1)）で変わり、中身はぼかしながら入れ替わるように。',
     recipe:[['時間','形 500ms・中身 200〜300ms'], ['遅れ・ずらし','中身は 150ms 遅れて出る'], ['イージング','cubic-bezier(.34,1.25,.64,1)'], ['動く量','幅 110px → 最大 270px・中身 scale .9 → 1・blur 4px → 0']],
@@ -345,7 +345,7 @@ TABS.push({
         desc:'ease-in は<b>ゆっくり動き出す</b>ので、押してから反応するまでが遅く感じる。画面に入ってくる・ユーザー操作に応える動きは<b>ease-out（最初が速い）</b>が基本。', prompt:'UIの登場アニメーションと操作への反応は、すべて ease-out 系（cubic-bezier(.2,.8,.2,1) など）にして。ease-in は画面から出ていく動きだけに使って。',
         recipe:[['時間','どちらも 1.8s ごと（動くのは 810ms）'], ['イージング','× ease-in ／ ○ cubic-bezier(.2,.8,.2,1)'], ['動く量','左端 → 右端・opacity 0 → 1']],
         reduce:'横に動かさず、その場で短いフェードだけにする。' },
-      { name:'途中で止められるか', en:'Interruptible animations', h:190, stage:'free', demo:'<div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px"><span class="mo-lbl">× keyframes（途中で押すと端へワープ）</span><div class="mo-int kf"><i></i></div><span class="mo-lbl">○ transition（今の位置から引き返す）</span><div class="mo-int tr"><i></i></div><button class="mo-btn sm">連打してみて</button></div>', tags:['細部','比較'],
+      { name:'途中で止められるか', en:'Interruptible animations', h:214, stage:'free', demo:'<div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px"><span class="mo-lbl">× keyframes（途中で押すと端へワープ）</span><div class="mo-int kf"><i></i></div><span class="mo-lbl">○ transition（今の位置から引き返す）</span><div class="mo-int tr"><i></i></div><button class="mo-btn sm">連打してみて</button></div>', tags:['細部','比較'],
         init:(el) => interruptDemo(el),
         desc:'ユーザーは動きの途中でも操作する。keyframes は途中で切り替えると<b>最初からやり直して位置が飛ぶ</b>が、transition やスプリングは<b>今いる位置から自然に引き返す</b>。開閉・ホバー・トグルなど何度も切り替わるものは transition で。', prompt:'開閉や切り替えのアニメーションは、途中で再度操作されても位置が飛ばないように、@keyframes ではなく transition（またはスプリング）で実装して。',
         recipe:[['時間','どちらも 600ms'], ['イージング','cubic-bezier(.65,0,.35,1)'], ['動く量','translateX 0 → レーンの幅 − 34px']],

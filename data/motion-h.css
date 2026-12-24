@@ -3,7 +3,7 @@
    ========================================================= */
 
 /* ---- 報酬を受け取る ---- */
-.gu-rw{ position:relative; display:flex; flex-direction:column; align-items:center; min-width:150px; padding:10px 22px 12px; border-radius:16px; background:var(--surface); color:var(--text); border:1px solid var(--border); box-shadow:var(--shadow); }
+.gu-rw{ position:relative; display:flex; flex-direction:column; align-items:center; min-width:150px; padding:10px 22px 12px; border-radius:4px; background:var(--surface); color:var(--text); border:1px solid var(--border); }
 .gu-rw small{ font:700 11px var(--font); color:var(--muted); }
 .gu-rw .n{ font:800 30px/1.15 var(--mono); font-variant-numeric:tabular-nums; color:var(--accent); }
 .gu-rw .sp{ position:absolute; left:50%; top:50%; width:0; height:0; pointer-events:none; }
@@ -30,8 +30,8 @@
 
 /* ---- 実績のお知らせ ---- */
 .gu-achw{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding:12px 12px 22px; overflow:hidden; }
-.gu-ach{ position:absolute; left:50%; top:14px; width:min(240px, calc(100% - 84px)); margin-left:calc(min(240px, calc(100% - 84px)) / -2); display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:14px; overflow:hidden; background:var(--surface); color:var(--text); border:1px solid var(--border); box-shadow:var(--shadow); transform:translateY(-120%); opacity:0; }
-.gu-ach .ic{ flex:none; display:grid; place-items:center; width:36px; height:36px; border-radius:10px; background:var(--accent); color:var(--accent-ink); }
+.gu-ach{ position:absolute; left:50%; top:14px; width:min(240px, calc(100% - 84px)); margin-left:calc(min(240px, calc(100% - 84px)) / -2); display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:4px; overflow:hidden; background:var(--surface); color:var(--text); border:1px solid var(--border); box-shadow:var(--shadow); transform:translateY(-120%); opacity:0; }
+.gu-ach .ic{ flex:none; display:grid; place-items:center; width:36px; height:36px; border-radius:4px; background:var(--accent); color:var(--accent-ink); }
 .gu-ach .ic svg{ width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 .gu-ach .tx{ min-width:0; font:700 13px/1.35 var(--font); }
 .gu-ach .tx small{ display:block; font-weight:400; font-size:11px; color:var(--muted); }
@@ -47,7 +47,7 @@
 
 /* ---- 警告の点滅 ---- */
 .gu-warn{ display:flex; flex-direction:column; align-items:center; gap:12px; width:min(260px, calc(100% - 32px)); }
-.gu-warn .alert-area{ width:100%; padding:8px 10px; border-radius:12px; box-shadow:inset 0 0 0 2px transparent; transition:box-shadow .2s; }
+.gu-warn .alert-area{ width:100%; padding:8px 10px; border-radius:4px; box-shadow:inset 0 0 0 2px transparent; transition:box-shadow .2s; }
 .gu-warn .row{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:6px; font:700 13px var(--font); }
 .gu-warn .row b{ font-family:var(--mono); font-variant-numeric:tabular-nums; }
 .gu-warn em{ font-style:normal; font-size:12px; color:var(--bad); visibility:hidden; }
