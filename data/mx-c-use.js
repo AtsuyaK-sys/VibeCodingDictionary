@@ -2,7 +2,7 @@
    間をあける・息をする・引っこむ・寄ってくる、という生き物の性格を、どの仕事の画面にもある部品へ移した見本。
    型の使い方は data/mx-use-core.js の先頭。 */
 (function(){
-const IT = {}, CK = '2026年12月25日';
+const IT = {};
 
 IT.toast = US.item({
   cls:'uc-toast', name:'お知らせが重なるトースト', en:'Stacked toast notifications', tags:['お知らせ', '取り消し', '失敗'],
@@ -890,6 +890,268 @@ IT.tags = US.item({
 【動きを減らす設定】動かさずにすぐ並べる。`,
 });
 
+IT.sheet = US.item({
+  cls:'uc-sheet', name:'下から出る板（ボトムシート）', en:'Draggable bottom sheet', tags:['地図', '指で動かす', '重さ'],
+  desc:'貸し自転車の地図です。乗り場を押すと、下から板が出ます。<b>板は「小さく・半分・全部」の3つの高さで止まり、引っぱると指に付いてきます。</b>軽くはじくと、その向きの次の高さへ進みます。端では重くなって、これ以上は動かないと分かります。地図も少しおくれて動くので、選んだ乗り場が板にかくれません。',
+  html:`
+    <div class="app">
+      <div class="map">
+        <svg viewBox="0 0 1000 800" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M-20 560C200 530 340 590 520 560S800 430 1020 450V540C820 520 700 610 520 640S200 620 -20 660z" fill="#b9d2dc"/>
+          <path d="M770 330h110v118l-110 26z" fill="#cbdab9"/><path d="M340 230h60v70h-60z" fill="#cbdab9"/>
+          <path fill="#dfdcd4" d="M20 30h50v50H20zM100 40h80v80h-80zM220 30h90v44h-90zM350 40h110v36H350zM500 30h56v90h-56zM590 40h56v60h-56zM780 24h80v60h-80z
+            M900 40h70v50h-70zM100 236h40v60h-40zM220 236h90v64h-90zM500 236h60v60h-60zM590 232h56v40h-56zM680 220h64v76h-64zM900 210h80v86h-80z
+            M20 350h46v76H20zM100 344h80v40h-80zM220 344h90v84h-90zM350 344h110v50H350zM500 344h56v70h-56zM590 340h56v60h-56zM680 344h64v36h-64z
+            M900 340h70v50h-70zM100 470h80v36h-80zM220 470h90v44h-90zM350 470h60v56h-60zM100 690h80v16h-80zM350 740h110v50H350zM500 740h230v44H500z
+            M790 640h80v60h-80zM910 620h70v80h-70z"/>
+          <g class="roads" fill="none" stroke="#fff"><path stroke-width="16" d="M-20 320H1020M480 -20V820M760 -20V820"/><path stroke-width="7" d="M-20 150H1020M-20 448H480L760 400H1020M-20 720H1020M330 -20V820M200 -20V820M570 -20V540M660 -20V500M880 -20V430M80 -20V820"/></g>
+          <g class="rail" fill="none"><path stroke="#6b6861" stroke-width="6" d="M-20 170C300 200 450 212 570 208S860 170 1020 120"/><path stroke="#fff" stroke-width="3" d="M-20 170C300 200 450 212 570 208S860 170 1020 120"/></g>
+        </svg>
+        <span class="place" style="left:78%; top:47%">かわべ公園</span>
+        <span class="place" style="left:58%; top:28%">汐見駅</span>
+        <span class="place river" style="left:56%; top:73%">汐見川</span>
+        <button type="button" class="pin" data-spot="park" style="left:76%; top:40%"></button>
+        <button type="button" class="pin" data-spot="station" style="left:57%; top:26%"></button>
+        <button type="button" class="pin" data-spot="library" style="left:66%; top:52.4%"></button>
+      </div>
+      <section class="board" aria-label="乗り場" hidden>
+        <div class="grab">
+          <button type="button" class="size"><i></i></button>
+          <div class="top"><h3></h3><p class="near"></p></div>
+          <button type="button" class="shut" aria-label="閉じる"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
+        </div>
+        <div class="inside">
+          <dl><div><dt>乗れる</dt><dd class="bikes"></dd></div><div><dt>返せる</dt><dd class="docks"></dd></div><div><dt>料金</dt><dd>30分 165円</dd></div></dl>
+          <p class="told" role="status"></p>
+          <ul class="list"></ul>
+        </div>
+      </section>
+    </div>`,
+  css:`
+    .uc-sheet{
+      --main:#ffd21f;        /* 会社の色。押す所と、乗り場の印 */
+      --ink:#1b1b1b; --soft:#5a5a57; --line:#dddbd5; --focus:#1a5fb4;
+      --r:16px;
+      --go:440ms;            /* 止まる高さまで動く長さ */
+      --slow:620ms;          /* 地図は、板より少しおくれて止まる */
+      --heavy:linear(0, .18 8%, .52 22%, .8 38%, .95 55%, 1.008 72%, 1.004 86%, 1);
+      color:var(--ink); background:#eceae4;
+    }
+    .uc-sheet .app{ position:relative; height:560px; overflow:clip; }   /* clip は、焦点が動いても中がずれない */
+    .uc-sheet .map{ position:absolute; inset:-80px -40px -160px -240px; transform:translate(var(--mx, 0px), var(--my, 0px)); transition:transform var(--slow) var(--heavy); }
+    .uc-sheet .map > svg{ display:block; width:100%; height:100%; }
+    .uc-sheet .map path{ vector-effect:non-scaling-stroke; }    /* 地図がのびても、道の太さは同じ */
+    .uc-sheet .rail path + path{ stroke-dasharray:12 12; }
+    .uc-sheet .place{ position:absolute; font-size:13px; font-weight:700; color:#4d4b46; white-space:nowrap; }
+    .uc-sheet .river{ color:#29566a; letter-spacing:.3em; }
+    /* 乗り場の印。左下の角が、乗り場のある所 */
+    .uc-sheet .pin{ position:absolute; display:grid; place-items:center; min-width:48px; height:48px; margin-top:-48px; padding:0 10px; border:2px solid var(--ink); border-radius:8px 8px 8px 0; background:#fff; font-size:17px; font-weight:700; font-variant-numeric:tabular-nums; cursor:pointer; }
+    .uc-sheet .pin[aria-pressed=true]{ background:var(--main); }
+    .uc-sheet .pin.zero{ color:var(--soft); border-color:var(--soft); }
+    .uc-sheet :is(.pin, .board button):focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+
+    /* 板は、いちばん高い時の大きさで置き、下へずらして低く見せる */
+    .uc-sheet .board{ position:absolute; left:32px; bottom:0; display:grid; grid-template-rows:auto 1fr; width:400px; height:var(--full, 500px); border:1px solid var(--ink); border-bottom:0; border-radius:var(--r) var(--r) 0 0; background:#fff; transform:translateY(var(--y, 100%)); transition:transform var(--go) var(--heavy); }
+    .uc-sheet .held .board, .uc-sheet .held .map{ transition-duration:0s; }
+    .uc-sheet .grab{ position:relative; display:grid; grid-template-columns:1fr 48px; align-items:center; padding:20px 8px 8px 20px; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; }
+    .uc-sheet .held .grab{ cursor:grabbing; }
+    .uc-sheet .size{ position:absolute; left:50%; top:-20px; width:64px; height:44px; margin-left:-32px; padding:0; border:0; background:none; cursor:inherit; }   /* 押せる所は、板の上へ20pxはみ出させて44pxにする */
+    .uc-sheet .size i{ display:block; width:40px; height:4px; margin:10px auto 0; border-radius:2px; background:#8a8984; }
+    .uc-sheet .size:focus-visible{ outline:0 !important; }
+    .uc-sheet .size:focus-visible i{ outline:3px solid var(--focus); outline-offset:3px; }
+    .uc-sheet h3{ margin:0; font-size:20px; line-height:1.4; }
+    .uc-sheet .board p{ margin:0; }
+    .uc-sheet .near{ font-size:14px; color:var(--soft); }
+    .uc-sheet .shut{ display:grid; place-items:center; width:48px; height:48px; border:0; border-radius:8px; background:none; cursor:pointer; }
+    .uc-sheet .shut svg{ width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
+
+    .uc-sheet .inside{ padding:0 20px 24px; overflow:hidden; overscroll-behavior:contain; }
+    .uc-sheet .whole .inside{ overflow-y:auto; }             /* 全部開いた時だけ、中を送れる */
+    .uc-sheet dl{ display:grid; grid-template-columns:auto auto 1fr; gap:0 28px; margin:0; padding:8px 0 12px; }
+    .uc-sheet dt{ font-size:13px; color:var(--soft); }
+    .uc-sheet dd{ margin:0; font-size:24px; font-weight:700; line-height:1.3; font-variant-numeric:tabular-nums; }
+    .uc-sheet dl div:last-child dd{ font-size:17px; line-height:31px; }
+    .uc-sheet .told{ font-size:14px; font-weight:700; line-height:1.6; word-break:auto-phrase; }
+    .uc-sheet .told:not(:empty){ padding:8px 12px; margin-bottom:8px; background:#f1efe9; }
+    .uc-sheet .list{ margin:0; padding:0; list-style:none; }
+    .uc-sheet .list li{ display:grid; grid-template-columns:56px 1fr 96px; align-items:center; gap:0 8px; min-height:64px; border-top:1px solid var(--line); }
+    .uc-sheet .list b{ font-size:17px; font-variant-numeric:tabular-nums; }
+    .uc-sheet .power{ font-size:14px; line-height:1.4; }
+    .uc-sheet .power i{ display:block; width:min(88px, 100%); height:6px; margin-top:4px; background:linear-gradient(90deg, var(--ink) var(--p), #d3d1ca 0); }
+    .uc-sheet .list button{ min-height:44px; padding:0; border:2px solid var(--ink); border-radius:8px; background:var(--main); font-size:15px; font-weight:700; cursor:pointer; }
+    .uc-sheet .list .mine button{ background:#fff; }
+    .uc-sheet .list button:disabled{ border-color:transparent; background:none; color:var(--soft); cursor:default; }
+    .uc-sheet [hidden]{ display:none; }
+
+    @container (max-width:560px){
+      .uc-sheet .map{ inset-inline:-340px -60px; }
+      .uc-sheet .board{ left:0; width:100%; border-inline:0; }
+      .uc-sheet dl{ gap:0 20px; }
+      .uc-sheet .list li{ grid-template-columns:32px 1fr 96px; gap:0 16px; }
+    }
+    @media (prefers-reduced-motion:reduce){
+      .uc-sheet .board, .uc-sheet .map{ transition:none; }
+    }`,
+  js:(root) => {
+    const app = root.querySelector('.app'), board = root.querySelector('.board'), grab = root.querySelector('.grab'), size = root.querySelector('.size');
+    const told = root.querySelector('.told'), list = root.querySelector('.list'), pins = [...root.querySelectorAll('.pin')];
+    const SPOTS = {
+      park:{ name:'かわべ公園 南口', near:'歩いて3分', docks:6, bikes:[['07', 92], ['12', 78], ['21', 64], ['35', 41], ['38', 25]] },
+      station:{ name:'汐見駅 東口', near:'歩いて8分', docks:2, bikes:[['03', 88], ['09', 52]] },
+      library:{ name:'図書館前', near:'歩いて6分', docks:12, bikes:[] },
+    };
+    const NAMES = ['小さく', '半分', '全部'];
+    let spot = '', level = -1, y = 0, mine = '', timer = 0;
+
+    // 高さは「見えている分」で決める：小さく＝名前まで、半分、全部
+    const heights = () => [grab.offsetHeight, Math.round(app.clientHeight * .52), app.clientHeight - 48];
+    const full = () => heights()[2];
+    const place = (px) => { y = px; board.style.setProperty('--y', `${px}px`); };
+
+    function go(n){
+      level = n;
+      app.classList.toggle('whole', n === 2);
+      place(n < 0 ? full() + 8 : full() - heights()[n]);
+      const next = n === 2 ? 1 : n + 1;
+      size.setAttribute('aria-label', `板の高さ：${NAMES[n] || '閉じた'}。押すと${NAMES[next]}になる`);
+      board.inert = n < 0;                                     // 見えていない所には、キーボードでも入れない
+      root.querySelector('.inside').inert = n < 1;
+      follow();
+    }
+    // 選んだ乗り場を、板にかくれない所の真ん中へ
+    function follow(){
+      const pin = pins.find((p) => p.dataset.spot === spot), map = root.querySelector('.map');
+      if (!pin || level < 0){ map.style.setProperty('--mx', '0px'); map.style.setProperty('--my', '0px'); return; }
+      const wide = board.offsetWidth < app.clientWidth, x = pin.offsetLeft + map.offsetLeft, y = pin.offsetTop + map.offsetTop + 24;
+      const free = app.clientHeight - (wide ? 0 : Math.min(heights()[level], heights()[1]));       // 板にかくれない高さ
+      map.style.setProperty('--my', `${Math.max(-160, Math.min(80, free * .5 - y))}px`);
+      map.style.setProperty('--mx', wide ? `${Math.max(0, Math.min(240, 480 - x))}px` : '0px');
+    }
+
+    function fill(){
+      const s = SPOTS[spot];
+      root.querySelector('h3').textContent = s.name;
+      root.querySelector('.near').textContent = mine ? `${mine}番を予約中（10時42分まで）` : s.near;
+      root.querySelector('.bikes').textContent = `${s.bikes.length}台`;
+      root.querySelector('.docks').textContent = `${s.docks}台`;
+      list.replaceChildren(...s.bikes.map(([no, power]) => {
+        const li = document.createElement('li'), own = mine === no;
+        li.className = own ? 'mine' : '';
+        li.innerHTML = `<b>${no}</b><span class="power">電池 ${power}%<i style="--p:${power}%"></i></span><button type="button">${own ? '取り消す' : '予約する'}</button>`;
+        const b = li.querySelector('button');
+        b.setAttribute('aria-label', `${no}番を${own ? '取り消す' : '予約する'}`);
+        b.disabled = !!mine && !own;
+        b.addEventListener('click', () => own ? cancel() : reserve(no, b));
+        return li;
+      }));
+      marks();
+    }
+    function marks(){
+      for (const p of pins){
+        const it = SPOTS[p.dataset.spot];
+        p.textContent = it.bikes.length;
+        p.classList.toggle('zero', !it.bikes.length);
+        p.setAttribute('aria-label', `${it.name}、${it.bikes.length}台`);
+        p.setAttribute('aria-pressed', String(p.dataset.spot === spot));
+      }
+    }
+    function open(id){
+      if (mine && id !== spot){ told.textContent = `${mine}番を予約中です。替える時は、先に取り消してください`; go(1); return; }
+      spot = id; told.textContent = SPOTS[id].bikes.length ? '' : 'いまは0台です。汐見駅 東口に2台あります';
+      if (board.hidden){ board.hidden = false; board.style.setProperty('--full', `${full()}px`); place(full() + 8); board.getBoundingClientRect(); }
+      fill(); go(1);
+    }
+    function close(){
+      if (level < 0) return;
+      const pin = pins.find((p) => p.dataset.spot === spot);
+      go(-1); pin.setAttribute('aria-pressed', 'false'); pin.focus({ preventScroll:true });
+    }
+
+    // 予約。ここを、本物の通信に替える。試す時は data-taken に番号を入れると、その自転車だけ先に取られる
+    function reserve(no, b){
+      b.textContent = '確かめ中'; list.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const s = SPOTS[spot];
+        if (root.dataset.taken === no){
+          s.bikes = s.bikes.filter(([n]) => n !== no);
+          told.textContent = `${no}番は先に取られました。ほかを選んでください`;
+          fill(); list.querySelector('button').focus({ preventScroll:true });
+          return;
+        }
+        mine = no; told.textContent = ''; fill(); go(0); size.focus({ preventScroll:true });
+      }, 900);
+    }
+    function cancel(){ told.textContent = `${mine}番の予約を取り消しました`; mine = ''; fill(); list.querySelector('button').focus({ preventScroll:true }); }
+
+    // 引っぱる。指についてくる間だけ、動きの長さを0にする
+    let from = null, hold = new AbortController();
+    grab.addEventListener('pointerdown', (e) => {
+      if (e.button || e.target.closest('.shut')) return;
+      const now = new DOMMatrix(getComputedStyle(board).transform).m42;       // 動いている途中でも、いまの場所からつかむ
+      from = { id:e.pointerId, y:e.clientY, start:now, last:e.clientY, at:e.timeStamp, v:0, moved:false };
+      // 速くはじくと、最初の1コマで板の外へ出るので、引いている間は画面全体で受け取る
+      hold.abort(); hold = new AbortController();
+      window.addEventListener('pointermove', pull, { signal:hold.signal });
+      window.addEventListener('pointerup', drop, { signal:hold.signal });
+      window.addEventListener('pointercancel', drop, { signal:hold.signal });
+    });
+    function pull(e){
+      if (!from || e.pointerId !== from.id) return;
+      if (!from.moved){
+        if (Math.abs(e.clientY - from.y) < 4) return;                          // 押しただけの時は、引いたことにしない
+        from.moved = true; app.classList.add('held');
+        if (e.isTrusted) grab.setPointerCapture(e.pointerId);                  // 離した所にあるボタンを、押したことにしない
+      }
+      const dt = Math.max(1, e.timeStamp - from.at);
+      from.v = from.v * .6 + (e.clientY - from.last) / dt * .4; from.last = e.clientY; from.at = e.timeStamp;
+      const to = from.start + e.clientY - from.y;
+      place(to < 0 ? to * .2 : to);                                          // 全部より上は、5倍重くする
+    }
+    function drop(e){
+      if (!from || e.pointerId !== from.id) return;
+      const { moved, v } = from; from = null; hold.abort();
+      if (!moved) return;
+      app.classList.remove('held');
+      const seen = full() - (y + v * 180), hs = [0, ...heights()];             // はじいた勢いの、0.18秒先で決める
+      const near = hs.reduce((a, h, i) => Math.abs(h - seen) < Math.abs(hs[a] - seen) ? i : a, 0) - 1;
+      if (near < 0) close(); else go(near);
+    }
+
+    size.addEventListener('click', () => go(level === 2 ? 1 : level + 1));
+    size.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp'){ e.preventDefault(); go(Math.min(2, level + 1)); }
+      if (e.key === 'ArrowDown'){ e.preventDefault(); if (level) go(level - 1); else close(); }
+    });
+    root.querySelector('.shut').addEventListener('click', close);
+    app.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    pins.forEach((p) => p.addEventListener('click', () => open(p.dataset.spot)));
+    const fit = new ResizeObserver(() => { if (level >= 0 && !from){ board.style.setProperty('--full', `${full()}px`); go(level); } });
+    fit.observe(app);
+    marks();
+    return () => { fit.disconnect(); hold.abort(); clearTimeout(timer); };
+  },
+  states:[
+    { t:'半分', note:'板の上の方を持って、上や下へ引いてください。', do:async (u) => { u.click('[data-spot=park]'); await u.wait(600); } },
+    { t:'全部', note:'全部開いた時だけ、中の一覧を送れます。', do:async (u) => { u.click('[data-spot=park]'); await u.wait(500); u.click('.size'); await u.wait(600); } },
+    { t:'引いている途中', note:'指に付いてきている所。離すと、勢いも合わせて、近い高さで止まります。', do:async (u) => { u.click('[data-spot=park]'); await u.wait(600); await u.drag('.top', 0, -96, 400, false); } },
+    { t:'予約した（小さく）', note:'用がすんだら小さくなり、地図が見えるようにします。', do:async (u) => { u.click('[data-spot=park]'); await u.wait(500); u.click('.list li:nth-child(1) button'); await u.wait(1500); } },
+    { t:'先に取られた', note:'何が起きたかを書き、残りの自転車からすぐ選べるようにします。', do:async (u) => { u.root.dataset.taken = '07'; u.click('[data-spot=park]'); await u.wait(500); u.click('.list li:nth-child(1) button'); await u.wait(1300); } },
+    { t:'0台の乗り場', do:async (u) => { u.click('[data-spot=library]'); await u.wait(600); } },
+    { t:'閉じた', note:'数字は、いま乗れる台数です。押すと、また板が出ます。', do:async (u) => { u.click('[data-spot=park]'); await u.wait(500); u.click('.shut'); await u.wait(500); } },
+  ],
+  from:[['motion-creatures/walk', 'ゾウの重さ', '重い物ほど、止まる時に大きくは跳ねない。押し返しの強さで重さを伝える']],
+  recipe:[['止まる高さ', '名前まで・52%・上に48px残す、の3つと、閉じる'], ['板の動き', '440ミリ秒。行きすぎは1%より小さく'], ['地図の動き', '620ミリ秒。板より0.18秒おくれて止まる'], ['離した時', '指の速さの0.18秒先で、いちばん近い高さを選ぶ'], ['いちばん上より引いた時', '指の動きの5分の1だけ動く'], ['色', '黄 #ffd21f／文字と線 #1b1b1b／地図 #eceae4']],
+  reduce:'指に付いてくる所は同じです。離した後と、押した後は、動かさずに次の高さへ替えます。',
+  prompt:`貸し自転車の地図の上に、下から出る板（ボトムシート）を作ってください。HTML・CSS・JavaScriptだけで作ります。地図はSVGの簡単な絵で、乗り場の印には乗れる台数を書きます。印を押すと、板に名前・台数・自転車の一覧（番号・電池・予約する）を出します。広い画面では左に幅400px、せまい画面では横いっぱい。
+【高さ】小さく（名前まで）・半分（52%）・全部（上に48px残す）の3つで止まる。さらに下へ引くと閉じる。
+【引っぱる】板の上の方を持つと、指に付いてくる。離した時は、指の速さの0.18秒先でいちばん近い高さへ、440ミリ秒で動かす。重い物らしく、行きすぎは1%より小さく。いちばん上より引いた分は5分の1だけ動かす。4pxより小さい動きは、押しただけと見る。
+【地図】選んだ印が板にかくれないように、620ミリ秒でおくれて動かす。
+【状態】予約したら小さくして地図を見せる。先に取られた時は「07番は先に取られました」と書いて、残りから選べるようにする。0台の時は、近くの乗り場を書く。
+【使いやすさ】つまみは本物のbuttonにし、押すと次の高さ、上下の矢印でも変えられる。Escと×で閉じ、焦点を元の印へ戻す。見えていない中身は inert にする。
+【動きを減らす設定】離した後はすぐ次の高さへ替える。`,
+});
+
 IT.filter = US.item({
   cls:'uc-filter', name:'絞りこむと並び直る一覧', en:'Filterable grid with animated reordering', tags:['一覧', '絞りこみ', '並べかえ'],
   desc:'布の切り売り店の一覧です。<b>条件を選ぶと、合わない物はその場で消え、残った物だけが新しい場所へ動きます。</b>動いた道すじが見えるので、さっき見ていた布を見失いません。1つも残らない時は、どの条件を外せば何点出るかを書いて、押せるようにします。',
@@ -1070,8 +1332,8 @@ TABS.push(US.tab({
   sections:[
     { title:'返事をすぐ返す', items:[IT.toast, IT.chat, IT.save] },
     { title:'書く人をじゃましない', items:[IT.form, IT.tags, IT.find] },
-    { title:'待っている間を伝える', items:[IT.skel] },
-    { title:'場所をゆずる・並び直す', items:[IT.sheet, IT.filter, IT.bar] },
+    { title:'待つ間も、場所を動かさない', items:[IT.skel, IT.filter] },
+    { title:'画面の場所をゆずる', items:[IT.sheet, IT.bar] },
   ].map((s) => ({ ...s, items:s.items.filter(Boolean) })).filter((s) => s.items.length),
 }));
 })();
