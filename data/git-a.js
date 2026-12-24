@@ -22,17 +22,19 @@ class Repo {
     this.br[this.head] = parent; return 'rebase'; }
   squash(o){ this.commit(`${o} をまとめて取り込み`); this.c[this.c.length - 1].squash = true; return 'squash'; }
 }
-const LANE = ['#2563eb', '#db2777', '#16a34a', '#d97706', '#7c3aed', '#0891b2'];
+const LANE = [0, 1, 2, 3, 4, 5].map(i => `var(--gt${i})`);
 function drawGraph(box, r){
-  const X = (i) => 26 + i * 42, Y = (l) => 44 + l * 38; let W = X(r.c.length) + 110, H = Y(r.lanes) + 4, top = 0;
+  // せまい枠では、コミットの間をつめて、始まりから今までを1枚に入れる（62px → 30px まで）
+  const room = box.clientWidth - 8, G = room > 0 ? Math.max(30, Math.min(62, (room - 128) / Math.max(1, r.c.length - 1))) : 62;
+  const X = (i) => 32 + i * G, Y = (l) => 46 + l * 78; let W = X(r.c.length - 1) + 40, H = Y(r.lanes - 1) + 40, top = 0;
   let s = '';
   r.c.forEach(c => c.p.forEach(p => { const a = r.c[p], x1 = X(p), y1 = Y(a.lane), x2 = X(c.id), y2 = Y(c.lane); const col = LANE[(c.merge && a.lane !== c.lane ? a.lane : c.lane) % LANE.length];
-    s += `<path class="edge ${c.old ? 'old' : ''}" stroke="${col}" d="${y1 === y2 ? `M${x1} ${y1} L${x2} ${y2}` : `M${x1} ${y1} C${x1 + 24} ${y1}, ${x2 - 24} ${y2}, ${x2} ${y2}`}"/>`; }));
-  r.c.forEach(c => { s += `<circle class="node ${c.old ? 'old' : ''}" cx="${X(c.id)}" cy="${Y(c.lane)}" r="${c.merge || c.squash ? 8 : 7}" fill="${c.merge ? 'var(--stage-ink)' : LANE[c.lane % LANE.length]}"><title>${esc(c.msg)}</title></circle><text x="${X(c.id)}" y="${Y(c.lane) + 20}" text-anchor="middle" ${c.old ? 'opacity=".35"' : ''}>${esc(c.label)}</text>`; });
+    s += `<path class="edge ${c.old ? 'old' : ''}" stroke="${col}" d="${y1 === y2 ? `M${x1} ${y1} L${x2} ${y2}` : `M${x1} ${y1} C${x1 + G * .55} ${y1}, ${x2 - G * .55} ${y2}, ${x2} ${y2}`}"/>`; }));
+  r.c.forEach(c => { s += `<circle class="node ${c.old ? 'old' : ''}" cx="${X(c.id)}" cy="${Y(c.lane)}" r="${c.merge || c.squash ? 12 : 10}" fill="${c.merge ? 'var(--stage-ink)' : LANE[c.lane % LANE.length]}"><title>${esc(c.msg)}</title></circle><text x="${X(c.id)}" y="${Y(c.lane) + 27}" text-anchor="middle" ${c.old ? 'opacity=".55"' : ''}>${esc(c.label)}</text>`; });
   const tips = {}; Object.entries(r.br).forEach(([b, id]) => (tips[id] = tips[id] || []).push(b));
-  Object.entries(tips).forEach(([id, bs]) => bs.forEach((b, k) => { const c = r.c[id], x = X(+id) + 11, y = Y(c.lane) - 15 - k * 17, w = b.length * 6.4 + 12, head = b === r.head;
-    top = Math.min(top, y - 14); W = Math.max(W, x + w + (head ? 34 : 0) + 8);
-    s += `<g class="tag"><rect x="${x}" y="${y - 10}" width="${w + (head ? 34 : 0)}" height="15" fill="${LANE[r.lane[b] % LANE.length]}" ${head ? 'stroke="var(--stage-ink)" stroke-width="1.5"' : ''}/><text x="${x + 6}" y="${y + 1}">${head ? 'HEAD→' : ''}${esc(b)}</text></g>`; }));
+  Object.entries(tips).forEach(([id, bs]) => bs.forEach((b, k) => { const c = r.c[id], x = X(+id) + 6, y = Y(c.lane) - 24 - k * 24, w = b.length * 7.3 + 14, head = b === r.head;
+    top = Math.min(top, y - 14); W = Math.max(W, x + w + (head ? 37 : 0) + 10);
+    s += `<g class="tag"><rect x="${x}" y="${y - 11}" width="${w + (head ? 37 : 0)}" height="21" fill="${LANE[r.lane[b] % LANE.length]}" /><text x="${x + 7}" y="${y + 4}">${head ? 'HEAD→' : ''}${esc(b)}</text></g>`; }));
   // 同じコミットにブランチを重ねると札が上へ積み上がるので、その分だけ図を下げて全部見えるようにする
   const off = -top; H += off;
   box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><g transform="translate(0 ${off})">${s}</g></svg>`; box.scrollLeft = box.scrollWidth;
@@ -53,8 +55,8 @@ TABS.push({ id:'git', label:'Gitの基本', icon:'⑂',
   intro:'Gitは<b>ファイルの変更履歴を保存する「セーブポイント」の仕組み</b>です。バイブコーディングでは、AIが大きく書き換える前にコミットしておけば、いつでもその時点に戻れます。まずは「作業ツリー → ステージ → リポジトリ → GitHub」の流れを触って覚えましょう。',
   sections:[
     C('触って覚える', [
-      { name:'変更が通る4つの場所', en:'Working tree / Staging / Repository / Remote', h:430, tags:['最重要','体験'],
-        demo:'<div class="kt"><div class="gt-areas"><div class="gt-area wd"><b>① 作業ツリー<i>編集中のファイル</i></b></div><div class="gt-area sg"><b>② ステージ<i>git add で置く</i></b></div><div class="gt-area rp"><b>③ ローカルの履歴<i>git commit で保存</i></b></div><div class="gt-area rm"><b>④ GitHub<i>git push で送る</i></b></div></div><div class="kt-row"><button type="button" class="kt-btn sm e1">✎ index.html を編集</button><button type="button" class="kt-btn sm e2">✎ style.css を編集</button></div><div class="kt-row"><button type="button" class="kt-btn pri sm add">git add .</button><button type="button" class="kt-btn pri sm cm">git commit</button><button type="button" class="kt-btn pri sm ps">git push</button><button type="button" class="kt-btn sm rs">git restore .</button></div><div class="gt-status kt-grow st"></div></div>',
+      { name:'変更が通る4つの場所', en:'Working tree / Staging / Repository / Remote', h:430, wide:true, tags:['最重要','体験'],
+        demo:'<div class="kt"><div class="gt-areas"><div class="gt-area wd"><b>① 作業ツリー<i>編集中のファイル</i></b></div><div class="gt-area sg"><b>② ステージ<i>git add で置く</i></b></div><div class="gt-area rp"><b>③ ローカルの履歴<i>git commit で保存</i></b></div><div class="gt-area rm"><b>④ GitHub<i>git push で送る</i></b></div></div><div class="gt-btns"><button type="button" class="kt-btn sm e1">✎ index.html を編集</button><button type="button" class="kt-btn sm e2">✎ style.css を編集</button><span class="gap"></span><button type="button" class="kt-btn pri sm add">git add .</button><button type="button" class="kt-btn pri sm cm">git commit</button><button type="button" class="kt-btn pri sm ps">git push</button><button type="button" class="kt-btn sm rs">git restore .</button></div><div class="gt-status st"></div></div>',
         init:(el) => { const F = { 'index.html':{ w:0, s:0, h:0 }, 'style.css':{ w:0, s:0, h:0 } }, commits = ['C1 最初のコミット'], MSG = ['見出しを修正', '色を調整', 'ボタンを追加', '余白を調整']; let pushed = 1, last = '$ git status', fresh = -1;
           const draw = () => { const fs = Object.entries(F);
             $(el, '.wd').innerHTML = '<b>① 作業ツリー<i>編集中のファイル</i></b>' + fs.filter(([, f]) => f.w !== f.s).map(([n]) => `<div class="gt-file mod">${n}<button type="button" data-a="${n}" title="git add ${n}">＋</button></div>`).join('');
@@ -77,7 +79,7 @@ TABS.push({ id:'git', label:'Gitの基本', icon:'⑂',
         desc:'編集したファイルは、<b>① 作業ツリー</b> → <code>git add</code> で <b>② ステージ</b>（次のコミットに入れるものを選ぶ場所）→ <code>git commit</code> で <b>③ ローカルの履歴</b>に保存 → <code>git push</code> で <b>④ GitHub</b> に送ります。下の黒い枠は <code>git status</code> の表示で、今どこに何があるかを教えてくれます。',
         prompt:'今の変更内容を確認して、意味のまとまりごとに分けてコミットして（1つのコミットには1つの目的）。コミットメッセージは日本語で「何を・なぜ」が分かるように書いて。' },
       { name:'差分（diff）の読み方', en:'git diff', h:360, tags:['体験'],
-        demo:'<div class="kt"><div class="gt-two"><div><div class="kt-lbl">変更前</div><textarea class="kt-in a" rows="5" aria-label="変更前"></textarea></div><div><div class="kt-lbl">変更後（書き換えてみて）</div><textarea class="kt-in b" rows="5" aria-label="変更後"></textarea></div></div><div class="gt-diff kt-grow out"></div></div>',
+        demo:'<div class="kt"><div class="gt-two"><div><div class="kt-lbl">変更前</div><textarea class="kt-in a" rows="5" aria-label="変更前"></textarea></div><div><div class="kt-lbl">変更後（書き換えてみて）</div><textarea class="kt-in b" rows="5" aria-label="変更後"></textarea></div></div><div class="gt-diff out"></div></div>',
         init:(el) => { $(el, '.a').value = '<h1>ようこそ</h1>\n<p>説明文</p>\n<button>送信</button>'; $(el, '.b').value = '<h1>ようこそ！</h1>\n<p>説明文</p>\n<button class="primary">送信する</button>\n<footer>©2026</footer>';
           const run = () => { const d = diffLines($(el, '.a').value, $(el, '.b').value); const add = d.filter(x => x[0] === '+').length, del = d.filter(x => x[0] === '-').length;
             $(el, '.out').innerHTML = `<div class="hd">index.html  <span style="color:var(--ok)">+${add}</span> <span style="color:var(--bad)">−${del}</span></div>` + d.map(([k, t]) => `<div class="${k === '+' ? 'add' : k === '-' ? 'del' : ''}">${k} ${esc(t)}</div>`).join(''); };
@@ -85,7 +87,7 @@ TABS.push({ id:'git', label:'Gitの基本', icon:'⑂',
         desc:'<code>git diff</code> は「何が変わったか」を行単位で見せます。<b>−（赤）が消えた行、＋（緑）が増えた行</b>。1文字の変更でも「行ごと削除して追加」と表示されます。AIが書き換えたあとは、<b>コミットする前に差分を見る</b>習慣をつけると、意図しない変更（関係ないファイルの書き換え・デバッグ用のコード）に気づけます。',
         prompt:'今の変更（git diff）を見て、何をどう変えたのかを要約して。依頼と関係ない変更や、消してはいけないコードを消している箇所があれば教えて。' },
       { name:'.gitignore（Gitに入れないもの）', en:'.gitignore patterns', h:420, tags:['体験','秘密を守る'],
-        demo:'<div class="kt"><div class="gt-two" style="min-height:0;flex:1"><div style="display:flex;flex-direction:column;gap:4px;min-height:0"><div class="kt-lbl">.gitignore（書き換えてみて）</div><textarea class="kt-in mono gi" style="flex:1;min-height:120px" aria-label=".gitignore"></textarea></div><div style="display:flex;flex-direction:column;gap:4px;min-height:0"><div class="kt-lbl">プロジェクトのファイル</div><div class="gt-files kt-grow fl"></div></div></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="gt-two ign"><div><div class="kt-lbl">.gitignore（書き換えてみて）</div><textarea class="kt-in mono gi" aria-label=".gitignore"></textarea></div><div><div class="kt-lbl">プロジェクトのファイル</div><div class="gt-files fl"></div></div></div><div class="kt-verdict res"></div></div>',
         init:(el) => { $(el, '.gi').value = '# 依存とビルド結果\nnode_modules/\ndist/\n\n# 秘密情報（見本は除く）\n.env*\n!.env.example\n*.key\n\n# ログとOSのゴミ\n*.log\n.DS_Store';
           const run = () => { const rules = $(el, '.gi').value.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#')).map(l => { const neg = l.startsWith('!'); return Object.assign({ neg }, ignoreRe(neg ? l.slice(1) : l)); });
             const res = GI_FILES.map(f => [f, ignored(f, rules)]); $(el, '.fl').innerHTML = res.map(([f, ig]) => `<div class="${ig ? 'ign' : 'trk'}">${f}<span class="st">${ig ? '除外' : '管理する'}</span></div>`).join('');
@@ -130,7 +132,7 @@ TABS.push({ id:'branch', label:'ブランチ・マージ', icon:'⑃',
   sections:[
     C('動かして理解する', [
       { name:'ブランチのシミュレーター', en:'Branch / merge / rebase playground', h:460, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="gt-ctl"><button type="button" class="kt-btn pri sm cm">コミット</button><button type="button" class="kt-btn sm br">＋ ブランチを作る</button><span class="kt-lbl">今いる</span><select class="sw" aria-label="今いるブランチ"></select><span class="kt-lbl">相手</span><select class="ot" aria-label="相手のブランチ"></select><button type="button" class="kt-btn sm mg">相手をマージ</button><button type="button" class="kt-btn sm rb">相手の上にリベース</button><button type="button" class="kt-btn sm rs">最初から</button></div><div class="gt-graph kt-grow g"></div><div class="kt-code log"></div><div class="kt-verdict res">「コミット」「ブランチを作る」から始めてみてください。</div></div>',
+        demo:'<div class="kt"><div class="gt-ctl"><button type="button" class="kt-btn pri sm cm">コミット</button><button type="button" class="kt-btn sm br">＋ ブランチを作る</button><span class="pair"><span class="kt-lbl">今いる</span><select class="sw" aria-label="今いるブランチ"></select></span><span class="pair"><span class="kt-lbl">相手</span><select class="ot" aria-label="相手のブランチ"></select></span><button type="button" class="kt-btn sm mg">相手をマージ</button><button type="button" class="kt-btn sm rb">相手の上にリベース</button><button type="button" class="kt-btn sm rs">最初から</button></div><div class="gt-graph kt-grow g"></div><div class="kt-code gt-log log"></div><div class="kt-verdict res">「コミット」「ブランチを作る」から始めてみてください。</div></div>',
         init:(el) => { let r, bi, cmds; const MSGS = ['画面を追加', '処理を実装', '見た目を調整', 'テストを追加', 'バグ修正', '文言を修正'];
           const sync = () => { const bs = Object.keys(r.br); $(el, '.sw').innerHTML = bs.map(b => `<option ${b === r.head ? 'selected' : ''}>${b}</option>`).join(''); const others = bs.filter(b => b !== r.head); $(el, '.ot').innerHTML = others.map(b => `<option>${b}</option>`).join('') || '<option value="">（なし）</option>'; drawGraph($(el, '.g'), r); $(el, '.log').textContent = cmds.slice(-5).join('\n'); };
           const reset = () => { r = new Repo(); r.commit('トップページ'); bi = 0; cmds = ['$ git log --oneline --graph  （main に2つのコミット）']; sync(); verdict($(el, '.res'), '', '「コミット」「ブランチを作る」から始めてみてください。'); };
@@ -234,7 +236,7 @@ TABS.push({ id:'github', label:'GitHub・共同作業', icon:'☁',
   sections:[
     C('動かして理解する', [
       { name:'push・pull・fetch の関係', en:'Local vs remote', h:400, tags:['体験','基本'],
-        demo:'<div class="kt"><div class="gt-lanes"><div class="gt-lane"><b>GitHub<br>（origin/main）</b><div class="gt-dots r"></div></div><div class="gt-lane"><b>PCが覚えている<br>GitHubの状態</b><div class="gt-dots o"></div></div><div class="gt-lane"><b>あなたのPC<br>（main）</b><div class="gt-dots l"></div></div></div><div class="kt-row"><button type="button" class="kt-btn sm lc">自分でコミット</button><button type="button" class="kt-btn sm rc">仲間がpush</button></div><div class="kt-row"><button type="button" class="kt-btn pri sm fe">git fetch</button><button type="button" class="kt-btn pri sm pl">git pull</button><button type="button" class="kt-btn pri sm ps">git push</button><button type="button" class="kt-btn sm rs">最初から</button></div><div class="gt-status kt-grow st"></div></div>',
+        demo:'<div class="kt"><div class="gt-lanes"><div class="gt-lane"><b>GitHub<br>（origin/main）</b><div class="gt-dots r"></div></div><div class="gt-lane"><b>PCが覚えている<br>GitHubの状態</b><div class="gt-dots o"></div></div><div class="gt-lane"><b>あなたのPC<br>（main）</b><div class="gt-dots l"></div></div></div><div class="kt-row"><button type="button" class="kt-btn sm lc">自分でコミット</button><button type="button" class="kt-btn sm rc">仲間がpush</button></div><div class="kt-row"><button type="button" class="kt-btn pri sm fe">git fetch</button><button type="button" class="kt-btn pri sm pl">git pull</button><button type="button" class="kt-btn pri sm ps">git push</button><button type="button" class="kt-btn sm rs">最初から</button></div><div class="gt-status st"></div></div>',
         init:(el) => { let L, R, O, n, m, msg;
           const dots = (arr) => arr.map(c => `<i class="${c.startsWith('M') ? 'merge' : c.startsWith('B') ? 'other' : ''}">${c}</i>`).join('');
           const draw = () => { $(el, '.r').innerHTML = dots(R); $(el, '.o').innerHTML = dots(O); $(el, '.l').innerHTML = dots(L); const ahead = L.filter(c => !O.includes(c)).length, behind = O.filter(c => !L.includes(c)).length;
@@ -248,7 +250,7 @@ TABS.push({ id:'github', label:'GitHub・共同作業', icon:'☁',
           $(el, '.rs').onclick = reset; reset(); },
         desc:'<b>push</b>＝自分のコミットをGitHubへ送る。<b>fetch</b>＝GitHubの最新を確認するだけ（自分の作業は変わらない）。<b>pull</b>＝fetch＋取り込み。GitHubに自分の知らないコミットがあると push は拒否されるので、先に pull します。「仲間がpush」を押してから「自分でコミット」→「git push」で、拒否される様子が見られます。',
         prompt:'git push したら "rejected (fetch first)" と出ました。何が起きているのか説明して、自分の変更を消さずに安全に push する手順を教えて。' },
-      { name:'プルリクエストの流れ', en:'Pull request lifecycle', h:430, tags:['仕組み','チーム'],
+      { name:'プルリクエストの流れ', en:'Pull request lifecycle', h:430, wide:true, tags:['仕組み','チーム'],
         init:(el) => seq(el, { actors:[{ icon:'🧑‍💻', label:'あなた' }, { icon:'🐙', label:'GitHub' }, { icon:'🤖', label:'自動テスト・レビュー' }], steps:[
           { f:0, t:0, label:'ブランチを作って開発', note:'<code>git switch -c feature/search</code> で作業用のブランチを作り、コミットを重ねます。' },
           { f:0, t:1, label:'git push -u origin feature/search', note:'ブランチをGitHubに送ります。' },
