@@ -1176,12 +1176,200 @@ IT.pass = US.item({
 【動きを減らす設定】針はすぐその場所へ移す。`,
 });
 
+IT.table = US.item({
+  cls:'uw-tab', name:'小さな折れ線つきの売り上げの表', en:'Table with sparklines', tags:['表', '折れ線', '並べかえ', '値なし'],
+  desc:'パン屋の6店の、2週間の売り上げです。どれかの線を触るか、上のつまみを動かすと、<b>全部の行に同じ日の縦線が立ち、その日の値と、前の週の同じ曜日との差がそろって出ます。</b>「土曜だけ落ちた店」のような、ほかとちがう動きを見つけるための表です。休みの日は0円にせず、線を切って「休み」と書きます。まだ届いていない日は、別の言葉で出して、取りこみ直せるようにします。',
+  html:`
+    <section class="page">
+      <div class="head">
+        <div><h3>お店ごとの売り上げ</h3><p>ベーカリー山鳩　3月1日〜14日</p></div>
+        <label class="sort">並べ方
+          <select>
+            <option value="shop">お店の番号順</option>
+            <option value="day">選んだ日が多い順</option>
+            <option value="diff">前の週より伸びた順</option>
+            <option value="sum">2週間の合計が多い順</option>
+          </select>
+        </label>
+      </div>
+      <table role="table">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" class="c1">お店</th>
+            <th role="columnheader" class="c2">
+              <input type="range" min="0" max="13" step="1" value="12" aria-label="見る日">
+              <span class="days" aria-hidden="true"><u>1日</u><u>8日</u><u>14日</u></span>
+            </th>
+            <th role="columnheader" class="c3"><span class="day"></span></th>
+            <th role="columnheader" class="c4">前の週<wbr>との差</th>
+            <th role="columnheader" class="c5">2週間の<wbr>合計</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup"></tbody>
+      </table>
+      <div class="late" hidden><p role="status"></p><button type="button">もう一度取りこむ</button></div>
+      <p class="memo">金額は円。線の高さは店ごとで、いちばん少ない日が下のはし、いちばん多い日が上のはしです。</p>
+    </section>`,
+  css:`
+    .uw-tab{
+      --mark:#b5420a;        /* 選んだ日の線と点 */
+      --ink:#2b1d13; --sub:#6b5a4d; --line:#e8dfd7; --focus:#1f5fa8;
+      color:var(--ink); background:#fff; font-variant-numeric:tabular-nums;
+    }
+    .uw-tab .page{ padding:28px 32px 24px; }
+    .uw-tab :is(h3, p){ margin:0; }
+    .uw-tab .head{ display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:12px 24px; }
+    .uw-tab h3{ font-size:22px; line-height:1.4; }
+    .uw-tab .head p{ font-size:14px; color:var(--sub); }
+    .uw-tab .sort{ display:flex; align-items:center; gap:12px; font-size:14px; }
+    .uw-tab select{ min-height:44px; padding:0 8px; border:1px solid var(--sub); border-radius:4px; background:#fff; font-size:15px; }
+    .uw-tab table{ width:100%; margin-top:12px; border-collapse:collapse; }
+    .uw-tab :is(th, td){ padding:0; border-bottom:1px solid var(--line); text-align:right; font-weight:400; white-space:nowrap; }
+    .uw-tab thead th{ border-bottom:2px solid var(--ink); font-size:13px; line-height:1.4; color:var(--sub); vertical-align:bottom; padding-bottom:8px; }
+    .uw-tab .c1{ width:104px; text-align:left; }
+    .uw-tab tbody .c1{ font-size:16px; font-weight:700; }
+    .uw-tab .c2{ width:auto; }
+    .uw-tab .c3{ width:136px; font-size:17px; }
+    .uw-tab .c4{ width:116px; }
+    .uw-tab .c5{ width:128px; color:var(--sub); }
+    .uw-tab .day{ font-size:16px; font-weight:700; color:var(--mark); }
+    .uw-tab tbody tr{ height:46px; background:#fff; }
+    /* 折れ線。縦線と点は、全部の行で同じ --d（選んだ日）を見る */
+    .uw-tab .spark{ --pad:7px; position:relative; height:46px; cursor:crosshair; touch-action:pan-y; }
+    .uw-tab .spark svg{ position:absolute; inset:var(--pad) 0; width:100%; height:calc(100% - 2 * var(--pad)); overflow:visible; fill:none; stroke:var(--ink); stroke-width:1.5; stroke-linejoin:round; stroke-linecap:round; }
+    .uw-tab .spark path{ vector-effect:non-scaling-stroke; }
+    .uw-tab .spark i{ position:absolute; top:0; bottom:-1px; left:calc(var(--d) / 13 * 100%); width:1px; background:var(--mark); transition:left .12s ease-out; }
+    .uw-tab .spark b{ position:absolute; left:calc(var(--d) / 13 * 100%); top:var(--y); width:9px; height:9px; margin:-4.5px 0 0 -4px; border-radius:50%; background:var(--mark); transition:left .12s ease-out, top .12s ease-out; }
+    .uw-tab .none{ font-size:14px; color:var(--sub); }
+    /* 日を選ぶつまみ。左右を9pxずつ広げて、つまみの中心を線の点と合わせる */
+    .uw-tab input{ display:block; width:calc(100% + 18px); height:44px; margin:0 -9px; appearance:none; -webkit-appearance:none; background:linear-gradient(var(--sub), var(--sub)) center / calc(100% - 18px) 1px no-repeat; cursor:ew-resize; }
+    .uw-tab input::-webkit-slider-thumb{ -webkit-appearance:none; width:18px; height:24px; border:0; border-radius:3px; background:var(--mark); }
+    .uw-tab input::-moz-range-thumb{ width:18px; height:24px; border:0; border-radius:3px; background:var(--mark); }
+    .uw-tab .days{ position:relative; display:block; height:18px; }
+    .uw-tab .days u{ position:absolute; left:0; text-decoration:none; }
+    .uw-tab .days u:nth-child(2){ left:calc(7 / 13 * 100%); transform:translateX(-50%); }
+    .uw-tab .days u:nth-child(3){ left:auto; right:0; }
+    .uw-tab :is(select, button, input):focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+    .uw-tab input:focus-visible{ outline-offset:-2px; }
+    .uw-tab .late{ display:flex; flex-wrap:wrap; align-items:center; min-height:60px; gap:8px 20px; margin-top:16px; padding:8px 8px 8px 16px; background:#fbeee4; font-size:15px; }
+    .uw-tab .late p{ flex:1 1 260px; }
+    .uw-tab .late button{ min-height:44px; padding:0 16px; border:1px solid var(--ink); border-radius:4px; background:#fff; font-size:15px; font-weight:700; cursor:pointer; }
+    .uw-tab .late button[aria-disabled=true]{ border-color:transparent; background:none; cursor:default; }
+    .uw-tab .memo{ margin-top:12px; font-size:13px; line-height:1.7; color:var(--sub); }
+    .uw-tab [hidden]{ display:none; }
+    @container (max-width:680px){
+      .uw-tab .page{ padding:20px 16px; }
+      .uw-tab .sort{ width:100%; } .uw-tab select{ flex:1; min-width:0; }
+      .uw-tab table, .uw-tab :is(thead, tbody){ display:block; }
+      /* 1段目に店・合計・差・金額、2段目にはばいっぱいの折れ線 */
+      .uw-tab tr{ display:grid; grid-template:"a e d c" auto "b b b b" auto / 60px 56px 48px minmax(0, 1fr); column-gap:8px; align-items:end; border-bottom:1px solid var(--line); }
+      .uw-tab thead tr{ border-bottom:2px solid var(--ink); }
+      .uw-tab tbody tr{ height:78px; align-content:center; align-items:baseline; }
+      .uw-tab tr :is(.c1, .c2, .c3, .c4, .c5){ width:auto; padding:0; border:0; }
+      .uw-tab .c1{ grid-area:a; } .uw-tab .c2{ grid-area:b; } .uw-tab .c3{ grid-area:c; font-size:16px; } .uw-tab .c4{ grid-area:d; font-size:13px; } .uw-tab .c5{ grid-area:e; font-size:12px; }
+      .uw-tab thead :is(.c4, .c5){ font-size:12px; } .uw-tab thead th{ white-space:normal; word-break:keep-all; }      /* <wbr> の所だけで折る */
+      .uw-tab tbody .c1{ font-size:15px; } .uw-tab .day{ font-size:13px; } .uw-tab .c4 .none{ font-size:12px; }
+      .uw-tab .spark{ height:44px; }
+    }
+    @media (prefers-reduced-motion:reduce){ .uw-tab .spark :is(i, b){ transition:none; } }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), body = $('tbody'), pick = $('input'), sort = $('select'), late = $('.late'), again = late.querySelector('button');
+    const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    // 売り上げ（百円）。null は休みの日。3月1日（月）から14日分
+    const SHOPS = [
+      ['本店', [2000, 2169, 1952, 2040, 2471, 2983, 2714, 2274, 2168, 2067, 2228, 2492, 3166, 2737]],
+      ['港町店', [1454, 1445, 1410, 1354, 1660, 1988, 1972, 1527, 1315, 1360, 1513, 1643, 2015, 1862]],
+      ['大学前店', [2038, 2011, 1844, 1878, 1932, 1207, null, 1902, 1918, 1928, 1937, 2030, 1292, null]],
+      ['丘の上店', [null, null, null, 1007, 1167, 1300, 1268, 1052, 1003, 981, 1011, 1268, 1405, 1388]],
+      ['北口店', [1281, 1267, 1279, 1269, 1348, 1717, 1569, 1244, 1186, 1140, 1230, 1390, 1328, 1653]],
+      ['市場店', [1183, 1190, null, 1194, 1342, 1635, 1526, 1235, 1215, null, 1167, 1370, 1691, 1560]],
+    ].map(([name, v], no) => ({ name, v, no, wait:no === 1 ? 13 : -1 }));      // 見本：港町店の14日分だけ、まだ届いていない
+    // 取りこむ所。本物では fetch に替える（見本は1秒待つだけ。data-net="off" の時は失敗させる）
+    const load = () => new Promise((ok, no) => setTimeout(() => root.dataset.net === 'off' ? no() : ok(), 1000));
+    const at = (s, i) => i === s.wait ? null : s.v[i] ?? null;
+    const yen = (n) => (n * 100).toLocaleString('ja-JP');
+    const date = (i) => `3月${i + 1}日（${'月火水木金土日'[i % 7]}）`;
+    const sum = (s) => s.v.reduce((a, v, i) => a + (at(s, i) ?? 0), 0);
+    const diff = (s, i) => i > 6 && at(s, i) && at(s, i - 7) ? Math.round((at(s, i) / at(s, i - 7) - 1) * 100) : null;
+    let day = 12, busy = false, got = false, alive = true;
+
+    for (const s of SHOPS){
+      s.tr = document.createElement('tr'); s.tr.setAttribute('role', 'row');
+      s.tr.innerHTML = `<th scope="row" role="rowheader" class="c1">${s.name}</th><td role="cell" class="c2"><div class="spark" aria-hidden="true"><svg viewBox="0 0 130 100" preserveAspectRatio="none"><path/></svg><i></i><b></b></div></td><td role="cell" class="c3"></td><td role="cell" class="c4"></td><td role="cell" class="c5"></td>`;
+      body.append(s.tr);
+    }
+    function lines(){                                  // 線を描く。値の無い日で切る
+      for (const s of SHOPS){
+        const all = s.v.map((_, i) => at(s, i)).filter((v) => v !== null), min = Math.min(...all), max = Math.max(...all);
+        s.up = (v) => (v - min) / (max - min);         // 0がいちばん少ない日、1がいちばん多い日
+        let d = '', pen = 'M';
+        s.v.forEach((_, i) => { const v = at(s, i); if (v === null) pen = 'M'; else { d += `${pen}${i * 10} ${(100 - s.up(v) * 100).toFixed(1)}`; pen = 'L'; } });
+        s.tr.querySelector('path').setAttribute('d', d);
+        s.tr.querySelector('.c5').textContent = yen(sum(s));
+      }
+    }
+    function draw(){
+      root.style.setProperty('--d', day); pick.value = day; pick.setAttribute('aria-valuetext', date(day)); $('.day').innerHTML = date(day).replace('（', '<wbr>（');
+      for (const s of SHOPS){
+        const v = at(s, day), k = diff(s, day), c3 = s.tr.querySelector('.c3'), dot = s.tr.querySelector('.spark b');
+        c3.innerHTML = v === null ? `<span class="none">${day === s.wait ? '未着' : s.no === 3 && day < 3 ? '開店前' : '休み'}</span>` : yen(v);
+        s.tr.querySelector('.c4').innerHTML = v === null ? '' : k === null ? '<span class="none">前週なし</span>' : (k > 0 ? '+' : k < 0 ? '−' : '±') + Math.abs(k) + '%';
+        dot.hidden = v === null; if (v !== null) dot.style.setProperty('--y', `calc(var(--pad) + ${(1 - s.up(v)).toFixed(3)} * (100% - 2 * var(--pad)))`);
+      }
+      const w = SHOPS.find((s) => s.wait >= 0); late.hidden = !w && !got; again.hidden = !w;
+      if (w && !busy && !late.dataset.failed) $('.late p').textContent = `${w.name}の${date(w.wait)}の分がまだ届かず、合計にも入っていません。`;
+    }
+    function order(){                                  // 並べかえ。前の場所から0.35秒で動かして、どの行がどこへ行ったかを見せる
+      const key = { shop:(s) => -s.no, day:(s) => at(s, day) ?? -1, diff:(s) => diff(s, day) ?? -999, sum }[sort.value];
+      const old = new Map(SHOPS.map((s) => [s, s.tr.getBoundingClientRect().top]));
+      [...SHOPS].sort((a, b) => key(b) - key(a) || a.no - b.no).forEach((s) => body.append(s.tr));
+      if (!calm) SHOPS.forEach((s) => { const dy = old.get(s) - s.tr.getBoundingClientRect().top; if (dy) s.tr.animate([{ transform:`translateY(${dy}px)` }, { transform:'none' }], { duration:350, easing:'cubic-bezier(.2, .7, .2, 1)' }); });
+    }
+    const choose = (i) => { i = Math.max(0, Math.min(13, i)); if (i === day) return; day = i; draw(); };
+    pick.addEventListener('input', () => choose(+pick.value));
+    pick.addEventListener('change', () => { if (sort.value === 'day' || sort.value === 'diff') order(); });   // 並べかえは、つまみを離してから
+    const point = (e) => { const c = e.target.closest('.spark'); if (!c) return; const r = c.getBoundingClientRect(); choose(Math.round((e.clientX - r.left) / r.width * 13)); };
+    body.addEventListener('pointermove', point); body.addEventListener('pointerdown', point);
+    sort.addEventListener('change', order);
+    again.addEventListener('click', async () => {
+      if (busy) return; busy = true; again.setAttribute('aria-disabled', 'true'); again.textContent = '取りこんでいます';
+      let ok = true; try{ await load(); }catch(e){ ok = false; } if (!alive) return;
+      busy = false; again.removeAttribute('aria-disabled'); again.textContent = 'もう一度取りこむ';
+      const w = SHOPS.find((s) => s.wait >= 0);
+      if (ok){ got = true; $('.late p').textContent = `${w.name}の${date(w.wait)}の分が入りました。合計も新しくなりました。`; w.wait = -1; lines(); draw(); pick.focus({ preventScroll:true }); }
+      else { late.dataset.failed = 1; $('.late p').textContent = `取りこめませんでした。${w.name}のレジの電源と、つながりを確かめてください。`; }
+    });
+    lines(); draw();
+    return () => { alive = false; };
+  },
+  states:[
+    { t:'土曜を選んだ', note:'線を触るか、上のつまみを左右の矢印キーで動かしてください。北口店だけが、前の週より下がっています。' },
+    { t:'休みの日', note:'大学前店は日曜が休み。0円とは書かず、線も切ります。', do:async (u) => { u.set('input', 6); } },
+    { t:'まだ届かない日', note:'「休み」とは別に「未着」と出し、取りこみ直せるようにします。', do:async (u) => { u.set('input', 13); } },
+    { t:'取りこめない', note:'何を確かめればよいかを書きます。', do:async (u) => { u.root.dataset.net = 'off'; u.set('input', 13); u.click('.late button'); await u.wait(1100); u.root.dataset.net = 'on'; } },
+    { t:'取りこんだ', note:'線の続きと、差と、合計がそろって入ります。', do:async (u) => { u.set('input', 13); u.click('.late button'); await u.wait(1100); } },
+    { t:'伸びた順に並べた', note:'行が前の場所から動くので、どの店が上がったかを目で追えます。', do:async (u) => { u.set('select', 'diff'); } },
+  ],
+  from:[['motion-signals/meter', '心電図：1本の矢印の影が、3本の波になる', '同じ時刻を、並んだいくつもの線の上で同時に指す'], ['motion-signals/ui', '字幕のずれを、しまで合わせる', '縦にそろえた1本の線で、ずれている行を見つける']],
+  recipe:[['縦線と点', '選んだ日へ0.12秒で移る。全部の行が、同じ1つの変数（--d）を見る'], ['並べかえ', '0.35秒、cubic-bezier(.2, .7, .2, 1)。つまみを離してから'], ['線の高さ', '店ごと。いちばん少ない日が下、いちばん多い日が上'], ['前の週との差', '7日前の同じ曜日とくらべ、1%にまるめる'], ['値が無い時', '「休み」「開店前」「未着」を分ける。線は切る'], ['行の高さ', '46px。スマホは2段の78pxにし、折れ線をはばいっぱいにする']],
+  reduce:'縦線と点は、選んだ日へすぐ移ります。並べかえも動かさず、すぐ入れかえます。',
+  prompt:`数の表に、小さな折れ線と、全部の行をそろえて指す縦線を付けてください。HTML・CSS・JavaScriptだけで作ります。
+【場面】パン屋6店の、2週間の売り上げ。列は、お店・14日の折れ線・選んだ日の金額・前の週の同じ曜日との差（%）・2週間の合計。
+【動き】折れ線の列の見出しに input type="range" を置き、線の点と横の位置を合わせる。動かすか、どれかの線を触ると、全部の行に同じ日の縦線（#b5420a、1px）と点が立ち、金額と差が変わる。移る動きは0.12秒。
+【並べかえ】番号順／選んだ日が多い順／伸びた順／合計順。行は前の場所から0.35秒で動かす。つまみを動かしている間は並べかえない。
+【値が無い日】0円にしない。線を切り、「休み」「開店前」「未着」を書き分ける。届いていない分は合計に入れず、表の下に「もう一度取りこむ」ボタンを出す。失敗したら、確かめる所を書く。
+【スマホ】1行を2段にする。上に店名・合計・差・金額、下にはばいっぱいの折れ線。数は減らさない。
+【使いやすさ】本物の table を使い、つまみの aria-valuetext は「3月13日（土）」にする。上がり下がりは＋と−で書く。
+【動きを減らす設定】縦線も並べかえも、すぐ切りかえる。`,
+});
+
 TABS.push(US.tab({
   intro:'波や計器には、<b>静まる・越える・ならす・そろう</b>という性格があります。それを、保存の表示、残り時間、グラフの線など、毎日の画面にある部品へ1つずつ移しました。上のボタンで、途中・失敗・空などの状態を見比べられます。',
   sections:[
     { title:'いまの状態を知らせる', items:[IT.save, IT.offline, IT.upload] },
     { title:'音と声をあつかう', items:[IT.voice, IT.meet, IT.volume] },
     { title:'確かめて入れる', items:[IT.pass] },
+    { title:'数を読んで決める', items:[IT.table] },
   ],
 }));
 VD.annotate(TABS, {
