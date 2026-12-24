@@ -2002,6 +2002,287 @@ IT.bar = US.item({
 【動きを減らす設定】帯はすぐ替え、章へもすぐ移る。`,
 });
 
+IT.find = US.item({
+  cls:'uc-find', name:'検索の候補（コンボボックス）', en:'Search suggestions combobox', tags:['検索', '入力', 'キーボード'],
+  desc:'ホームセンターで、品物の売り場をさがします。<b>1文字足すたびに、合う品物だけが上へ集まり、合った所が太くなります。</b>同じ品物の行は消さずに動かすので、目で追えます。ひらがなでも、カタカナでも、別の呼び方でも見つかり、選ぶと通路の番号と、入口からの道が出ます。',
+  html:`
+    <div class="app">
+      <form class="top" role="search">
+        <label for="uc-find-q">売り場をさがす</label>
+        <div class="field">
+          <input id="uc-find-q" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例：ぼんど" role="combobox" aria-expanded="false" aria-controls="uc-find-list" aria-autocomplete="list">
+          <button type="button" class="wipe" aria-label="入力を消す" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
+          <div class="drop" hidden>
+            <i class="busy" hidden></i>
+            <div class="about"><p role="status"></p><button type="button"></button></div>
+            <ul id="uc-find-list" role="listbox" aria-label="品物の候補"></ul>
+          </div>
+        </div>
+      </form>
+      <div class="under">
+        <section class="answer" role="status"></section>
+        <div class="floor" aria-hidden="true"><svg><path/><circle r="7"/></svg><span class="door">入口</span></div>
+      </div>
+    </div>`,
+  css:`
+    .uc-find{
+      --main:#f26a1b;        /* 会社の色。上の面と、行き先の通路 */
+      --ink:#161616; --soft:#5b5b5b; --line:#d6d6d6; --pick:#ffe6d6; --focus:#0a4fb0;
+      --r:6px;
+      --gather:220ms;        /* 合う品物が、上へ集まる */
+      --route:460ms;         /* 入口からの道が、のびる */
+      color:var(--ink); background:#fff;
+    }
+
+    .uc-find .top{ display:grid; grid-template-columns:auto minmax(0, 560px); align-items:center; gap:8px 28px; margin:0; padding:28px 32px; background:var(--main); }
+    .uc-find label{ font-size:26px; font-weight:900; line-height:1.4; }
+    .uc-find .field{ position:relative; }
+    .uc-find input{ box-sizing:border-box; width:100%; height:56px; padding:0 56px 0 16px; border:3px solid var(--ink); border-radius:var(--r); background:#fff; color:var(--ink); font-family:inherit; font-size:20px; font-weight:700; }
+    .uc-find input::placeholder{ color:#6b6b6b; font-weight:400; }
+    .uc-find input:focus-visible{ outline:3px solid #fff; outline-offset:0; }
+    .uc-find button{ border:0; background:none; color:inherit; cursor:pointer; }
+    .uc-find .wipe{ position:absolute; right:6px; top:6px; display:grid; place-items:center; width:44px; height:44px; padding:0; }
+    .uc-find .wipe svg{ width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2.5; stroke-linecap:round; }
+    .uc-find button:focus-visible{ outline:3px solid var(--focus); outline-offset:-3px; }
+
+    .uc-find .drop{ position:absolute; inset:calc(100% + 4px) 0 auto; z-index:2; overflow:clip; border:3px solid var(--ink); border-radius:var(--r); background:#fff; }
+    .uc-find .about{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 16px; min-height:44px; padding:0 13px; font-size:14px; line-height:1.5; }
+    .uc-find .about p{ margin:0; padding:8px 0; word-break:auto-phrase; }
+    .uc-find .about button{ flex:none; min-width:44px; min-height:44px; padding:0; font-size:14px; font-weight:700; text-decoration:underline; text-underline-offset:4px; }
+    .uc-find .busy{ position:absolute; left:0; top:0; width:30%; height:3px; background:var(--main); animation:uc-find-busy 1.2s ease-in-out infinite alternate; }
+    @keyframes uc-find-busy{ to{ transform:translateX(233%); } }
+    .uc-find ul{ margin:0; padding:0; list-style:none; }
+    .uc-find li{ display:grid; grid-template-columns:1fr auto; align-items:center; gap:0 16px; min-height:48px; padding:4px 13px; border-top:1px solid var(--line); background:#fff; font-size:17px; line-height:1.35; cursor:pointer; }
+    .uc-find li:hover{ background:#f4f4f4; }
+    .uc-find li[aria-selected=true]{ background:var(--pick); box-shadow:inset 0 0 0 2px var(--ink); }
+    .uc-find li b{ font-weight:900; text-decoration:underline 3px var(--main); text-underline-offset:4px; }
+    .uc-find li small{ display:block; font-size:12px; color:var(--soft); }
+    .uc-find li small b{ text-decoration-thickness:2px; text-underline-offset:2px; }
+    .uc-find li em{ font-style:normal; font-size:15px; font-variant-numeric:tabular-nums; }
+
+    .uc-find .under{ display:grid; grid-template-columns:270px 1fr; gap:32px; padding:32px; }
+    .uc-find .answer p{ margin:0; font-size:16px; line-height:1.8; word-break:auto-phrase; }
+    .uc-find .answer strong{ display:block; margin-bottom:12px; font-size:30px; font-weight:900; line-height:1.2; white-space:nowrap; }
+    .uc-find .answer strong span{ font-size:84px; line-height:1; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+    .uc-find .answer .goods{ font-size:20px; font-weight:700; line-height:1.5; }
+
+    /* 店の地図。通路は8本ずつ、2列 */
+    .uc-find .floor{ position:relative; display:grid; grid-template-columns:28px repeat(8, 1fr); grid-template-rows:112px 40px 112px 28px; gap:0 6px; }
+    .uc-find .floor b{ display:grid; place-items:center; border:2px solid #b4b4b4; border-radius:3px; background:#f3f3f3; font-size:20px; font-variant-numeric:tabular-nums; }
+    .uc-find .floor .here{ border-color:var(--ink); background:var(--main); font-size:26px; font-weight:900; }
+    .uc-find .floor svg{ position:absolute; inset:0; width:100%; height:100%; }
+    .uc-find .floor path{ fill:none; stroke:var(--ink); stroke-width:4; stroke-linejoin:round; }
+    .uc-find .door{ grid-area:4 / 1 / 5 / 4; align-self:end; padding-left:28px; font-size:14px; font-weight:700; line-height:1.4; }
+    .uc-find [hidden]{ display:none; }
+
+    @container (max-width:720px){
+      .uc-find .top{ grid-template-columns:minmax(0, 1fr); padding:16px; }
+      .uc-find label{ font-size:22px; }
+      .uc-find .under{ grid-template-columns:minmax(0, 1fr); gap:20px; padding:20px 16px 24px; }
+      .uc-find .answer{ min-height:124px; }                 /* 選んだ後に、地図の場所がずれないように */
+      .uc-find .answer strong{ margin-bottom:4px; font-size:22px; }
+      .uc-find .answer strong span{ font-size:60px; }
+      .uc-find .floor{ grid-template-columns:20px repeat(8, 1fr); grid-template-rows:84px 36px 84px 28px; gap:0 3px; }
+      .uc-find .floor b{ font-size:15px; }
+      .uc-find .floor .here{ font-size:18px; }
+      .uc-find .door{ padding-left:22px; }
+    }
+    @media (prefers-reduced-motion:reduce){
+      .uc-find .busy{ width:100%; animation:none; }
+    }`,
+  js:(root) => {
+    const input = root.querySelector('input'), drop = root.querySelector('.drop'), list = root.querySelector('ul'), busy = root.querySelector('.busy');
+    const about = root.querySelector('.about p'), act = root.querySelector('.about button'), wipe = root.querySelector('.wipe');
+    const answer = root.querySelector('.answer'), floor = root.querySelector('.floor'), line = floor.querySelector('path'), dot = floor.querySelector('circle');
+    const calm = matchMedia('(prefers-reduced-motion:reduce)');
+    // 名前、読み（別の呼び方も）、通路、値段、棚に残っている数
+    const GOODS = [
+      ['木工用ボンド 50g', 'もっこうようぼんど のり せっちゃくざい', 12, 198, 48],
+      ['すき間用ボンド 白', 'すきまようぼんど こーきんぐ', 12, 548, 15],
+      ['瞬間接着剤 3本入り', 'しゅんかんせっちゃくざい ぼんど', 12, 398, 31],
+      ['養生テープ 緑 50mm', 'ようじょうてーぷ', 11, 278, 120],
+      ['両面テープ 強力', 'りょうめんてーぷ', 11, 498, 26],
+      ['防水テープ 黒', 'ぼうすいてーぷ', 11, 698, 9],
+      ['すべり止めテープ 階段用', 'すべりどめてーぷ', 5, 880, 14],
+      ['プラスドライバー 2番', 'ぷらすどらいばー ねじまわし', 9, 680, 22],
+      ['六角レンチ 9本組', 'ろっかくれんち', 9, 1280, 7],
+      ['軍手 12組', 'ぐんて てぶくろ さぎょうようてぶくろ', 14, 598, 64],
+      ['防草シート 1×10m', 'ぼうそうしーと ざっそう', 16, 1980, 11],
+      ['蛇口用パッキン 13mm', 'じゃぐちようぱっきん みずもれ', 7, 128, 0],
+      ['単3電池 20本', 'たんさんでんち', 3, 980, 85],
+      ['突っぱり棒 75〜120cm', 'つっぱりぼう', 5, 780, 18],
+    ].map(([name, yomi, aisle, yen, left], id) => ({ id, name, yomi, aisle, yen, left }));
+    let past = [9, 10, 3], shown = [], at = -1, turn = 0, aisle = 0, wait = 0, slow = 0;
+    const timers = new Set();
+
+    // ひらがな・カタカナ、全角・半角、大文字・小文字をそろえる（1文字は1文字のまま）
+    const flat = (s) => [...s].map((c) => c.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, (k) => String.fromCharCode(k.charCodeAt(0) - 96))).map((c) => c[0] || ' ').join('');
+    function search(q){
+      const rank = (g) => { const n = flat(g.name), y = g.yomi; return n.startsWith(q) || y.startsWith(q) ? 0 : n.includes(q) || y.includes(` ${q}`) ? 1 : y.includes(q) ? 2 : 9; };
+      return GOODS.map((g) => [rank(g), g]).filter(([r]) => r < 9).sort((a, b) => a[0] - b[0]).map(([, g]) => g).slice(0, 6);
+    }
+    // 見つからない時に、1〜2文字ちがいの品物をさがす
+    function near(q){
+      if (q.length < 2) return [];
+      const best = (g) => {
+        let min = 9;
+        for (let i = 0; i + q.length <= g.yomi.length; i++) min = Math.min(min, gap(q, g.yomi.slice(i, i + q.length)));
+        return min;
+      };
+      return GOODS.map((g) => [best(g), g]).filter(([n]) => n <= Math.max(1, q.length / 4))
+        .sort((a, b) => a[0] - b[0]).map(([, g]) => g).slice(0, 3);
+    }
+    // 2つの言葉が、何文字ちがうか（足す・消す・替えるを1回ずつ数える）
+    function gap(a, b){
+      let row = [...Array(b.length + 1).keys()];
+      for (let i = 1; i <= a.length; i++){
+        const next = [i];
+        for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] !== b[j - 1]));
+        row = next;
+      }
+      return row.at(-1);
+    }
+    // ここを、本物の通信に替える。試す時は data-wait で待つ長さ、data-fail で次の1回の失敗を決める
+    const ask = (q) => new Promise((ok, ng) => timers.add(setTimeout(() => {
+      if (root.dataset.fail){ delete root.dataset.fail; ng(new Error('fail')); } else ok(search(q));
+    }, +root.dataset.wait || 180)));
+
+    async function look(){
+      const q = flat(input.value.trim()), me = ++turn;
+      clearTimeout(slow); busy.hidden = true; wipe.hidden = !input.value;
+      if (!q && past.length) return draw(past.map((i) => GOODS[i]), '', '前にさがした物', ['消す', () => { past = []; look(); input.focus(); }]);
+      if (!q) return draw([0, 3, 12].map((i) => GOODS[i]), '', 'よくさがされる物');
+      slow = setTimeout(() => { busy.hidden = false; about.textContent = 'さがしています'; act.hidden = true; open(true); }, 300);   // 早く届く時は、何も出さない
+      let found;
+      try{ found = await ask(q); }
+      catch(e){
+        if (me === turn){ clearTimeout(slow); busy.hidden = true; draw([], '', 'つながりませんでした。電波を確かめてください。', ['もう一度さがす', () => { input.focus(); look(); }]); }
+        return;
+      }
+      if (me !== turn) return;                                // 先に書いた言葉の答えが、後から届いても捨てる
+      clearTimeout(slow); busy.hidden = true;
+      if (found.length) return draw(found, q, `${found.length}件`);
+      const like = near(q);
+      draw(like, '', `「${input.value.trim()}」は見つかりません。${like.length ? '近い名前はこちらです。' : '「ねじまわし」のような、別の呼び方でもさがせます。'}`);
+    }
+
+    // 合った所を太くする。読みだけが合った時は、合った読みを下に添える
+    function words(g, q){
+      const bold = (s, i) => [document.createTextNode(s.slice(0, i)), Object.assign(document.createElement('b'), { textContent:s.slice(i, i + q.length) }), document.createTextNode(s.slice(i + q.length))];
+      const box = document.createElement('span'), i = q ? flat(g.name).indexOf(q) : -1;
+      if (i >= 0) box.append(...bold(g.name, i)); else box.textContent = g.name;
+      const y = i < 0 && q && g.yomi.split(' ').find((w) => w.includes(q));
+      if (y){ const small = document.createElement('small'); small.append(...bold(y, y.indexOf(q))); box.append(small); }
+      return box;
+    }
+    function draw(goods, q, head, button){
+      const old = new Map([...list.children].map((li) => [+li.dataset.id, li])), was = new Map([...old].map(([id, li]) => [id, li.getBoundingClientRect().top]));
+      const moving = !drop.hidden && !calm.matches;
+      about.textContent = head;
+      act.hidden = !button; if (button){ act.textContent = button[0]; act.onclick = button[1]; }
+      shown = goods; at = -1; input.removeAttribute('aria-activedescendant');
+      list.replaceChildren(...goods.map((g) => {
+        const li = old.get(g.id) || Object.assign(document.createElement('li'), { id:`uc-find-o${g.id}` });
+        li.dataset.id = g.id; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', 'false');
+        const em = document.createElement('em'); em.textContent = `${g.aisle}番`;
+        li.replaceChildren(words(g, q), em);
+        return li;
+      }));
+      open(true);
+      if (!moving) return;
+      const ms = parseFloat(getComputedStyle(root).getPropertyValue('--gather'));
+      for (const li of list.children){
+        const d = was.get(+li.dataset.id) - li.getBoundingClientRect().top;
+        li.getAnimations().forEach((a) => a.cancel());
+        if (d) li.animate({ transform:[`translateY(${d}px)`, 'none'], zIndex:[1, 1] }, { duration:ms, easing:'cubic-bezier(.2, .8, .2, 1)' });
+        else if (Number.isNaN(d)) li.animate({ opacity:[0, 1] }, { duration:140 });
+      }
+    }
+    function open(on){ drop.hidden = !on; input.setAttribute('aria-expanded', String(on && !!list.children.length)); }
+    function point(n){
+      at = n;
+      [...list.children].forEach((li, i) => li.setAttribute('aria-selected', String(i === at)));
+      if (at < 0) input.removeAttribute('aria-activedescendant'); else input.setAttribute('aria-activedescendant', list.children[at].id);
+    }
+
+    function choose(g){
+      turn++; clearTimeout(wait); clearTimeout(slow); busy.hidden = true;
+      input.value = g.name; wipe.hidden = false; open(false); point(-1);
+      past = [g.id, ...past.filter((i) => i !== g.id)].slice(0, 3);
+      answer.innerHTML = '<strong><span></span>番通路</strong><p class="goods"></p><p></p>';
+      answer.querySelector('span').textContent = g.aisle;
+      answer.querySelector('.goods').textContent = g.name;
+      answer.lastChild.textContent = g.left ? `${g.yen.toLocaleString()}円　棚に${g.left}個` : `${g.yen.toLocaleString()}円　いまは品切れです。3月20日（土）に入ります。`;
+      aisle = g.aisle; route(true);
+    }
+    // 入口から、行き先の通路の口まで
+    function route(grow){
+      floor.querySelectorAll('b').forEach((b, i) => b.classList.toggle('here', i + 1 === aisle));
+      const b = floor.querySelector('.here');
+      line.style.display = dot.style.display = b ? '' : 'none';
+      if (!b) return;
+      const first = floor.querySelector('b'), mid = (first.offsetTop + first.offsetHeight + floor.querySelectorAll('b')[8].offsetTop) / 2, x = b.offsetLeft + b.offsetWidth / 2;
+      line.setAttribute('d', `M12 ${floor.clientHeight - 4}V${mid}H${x}`);
+      dot.setAttribute('cx', x); dot.setAttribute('cy', mid);
+      if (!grow || calm.matches) return;
+      const long = line.getTotalLength(), ms = parseFloat(getComputedStyle(root).getPropertyValue('--route'));
+      line.animate({ strokeDasharray:[`${long} ${long}`, `${long} ${long}`], strokeDashoffset:[long, 0] }, { duration:ms, easing:'cubic-bezier(.3, .1, .2, 1)' });
+      dot.animate({ opacity:[0, 0, 1] }, { duration:ms });
+    }
+
+    for (let i = 0; i < 16; i++){
+      const b = document.createElement('b');
+      b.textContent = i + 1; b.style.gridArea = `${i < 8 ? 1 : 3} / ${i % 8 + 2}`;
+      floor.append(b);
+    }
+    answer.innerHTML = '<p>品物の名前を入れると、通路の番号と、棚に残っている数が分かります。</p>';
+
+    input.addEventListener('input', () => { wipe.hidden = !input.value; clearTimeout(wait); wait = setTimeout(look, input.value ? 100 : 0); });
+    input.addEventListener('focus', () => { if (drop.hidden && !input.value) look(); });
+    input.addEventListener('click', () => { if (drop.hidden) look(); });
+    input.addEventListener('keydown', (e) => {
+      if (e.isComposing || e.keyCode === 229) return;         // 漢字に変えている間のEnterや矢印は、じゃましない
+      const n = shown.length;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+        e.preventDefault();
+        if (drop.hidden) look();
+        else if (n) point(e.key === 'ArrowDown' ? (at + 1) % n : (at < 1 ? n : at) - 1);
+      }
+      if (e.key === 'Escape'){ if (!drop.hidden){ e.preventDefault(); turn++; clearTimeout(slow); open(false); point(-1); } else if (input.value){ input.value = ''; look(); } }
+    });
+    root.querySelector('form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!drop.hidden && shown.length && (at >= 0 || flat(input.value.trim()))) choose(shown[Math.max(0, at)]);
+      else look();
+    });
+    drop.addEventListener('pointerdown', (e) => e.preventDefault());          // 候補を押しても、入力欄から焦点を外さない
+    list.addEventListener('click', (e) => { const li = e.target.closest('li'); if (li) choose(GOODS[li.dataset.id]); });
+    wipe.addEventListener('click', () => { input.value = ''; input.focus(); look(); });
+    root.querySelector('.field').addEventListener('focusout', (e) => { if (!e.currentTarget.contains(e.relatedTarget)){ turn++; clearTimeout(slow); open(false); } });
+    const fit = new ResizeObserver(() => route(false));
+    fit.observe(floor);
+    return () => { fit.disconnect(); clearTimeout(wait); clearTimeout(slow); timers.forEach(clearTimeout); };
+  },
+  states:[
+    { t:'前にさがした物', note:'押しただけで、前にさがした物が出ます。右の「消す」で、まとめて消せます。', do:async (u) => { u.focus('input'); await u.wait(200); } },
+    { t:'書いている途中', note:'「てーぷ」と書いた所。カタカナの品物も見つかります。上下の矢印とEnterでも選べます。', do:async (u) => { u.focus('input'); await u.type('input', 'てーぷ', 90); await u.wait(450); u.key('input', 'ArrowDown'); u.key('input', 'ArrowDown'); await u.wait(50); } },
+    { t:'さがしている', note:'0.3秒より長くかかる時だけ、上に線を出します。前の候補は消さずに残します。', do:async (u) => { u.focus('input'); u.set('input', 'ぼん'); await u.wait(500); u.root.dataset.wait = 600000; u.set('input', 'ぼんど'); await u.wait(700); } },
+    { t:'選んだ', do:async (u) => { u.focus('input'); u.set('input', 'ぼんど'); await u.wait(450); u.click('li:first-child'); await u.wait(700); } },
+    { t:'見つからない', note:'「ぼんと」と書きまちがえた所。1〜2文字ちがいの品物を出します。', do:async (u) => { u.focus('input'); u.set('input', 'ぼんと'); await u.wait(500); } },
+    { t:'つながらない', note:'書いた言葉は、そのまま残します。', do:async (u) => { u.focus('input'); u.root.dataset.fail = 1; u.set('input', 'ぐんて'); await u.wait(500); } },
+  ],
+  from:[['motion-creatures/ui', '合う色が中心へ集まる糸の見本帳', '条件を変えるたびに、合う物だけが、見る所へ集まってくる']],
+  recipe:[['合う品物が集まる', '220ミリ秒、cubic-bezier(.2, .8, .2, 1)。残る行だけを動かす'], ['新しく出る行', '140ミリ秒で、うすい所から'], ['さがし始めるまで', '書き終えてから100ミリ秒'], ['「さがしています」を出すまで', '300ミリ秒'], ['入口からの道', '460ミリ秒でのびる'], ['候補の数', '6件まで。1行48px'], ['色', 'オレンジ #f26a1b／文字と線 #161616']],
+  reduce:'候補は動かさずに並べ替え、道もすぐに出します。さがしている線は、動かさずに上いっぱいに出します。',
+  prompt:`ホームセンターの売り場をさがす検索欄に、候補の一覧（コンボボックス）を付けてください。HTML・CSS・JavaScriptだけで作ります。上はオレンジ（#f26a1b）の面に黒い字。下に、通路16本の店の地図を置きます。
+【候補】書き終えて100ミリ秒でさがし、6件まで出す。行には品物と通路の番号。合った所を太字と下線で示し、読みだけが合った時は、読みを下に添える。ひらがなとカタカナ、全角と半角はそろえて比べ、「ねじまわし」のような別の呼び方でも見つける。
+【動き】同じ品物の行は作り直さず、新しい場所まで220ミリ秒で動かす。新しい行は140ミリ秒で出す。
+【選んだ後】通路の番号を大きく、値段と残りの数、入口からの道（460ミリ秒でのびる線）を出す。
+【そのほかの状態】何も書いていない時は、前にさがした3件と「消す」。300ミリ秒より長い時だけ「さがしています」と細い線。0件の時は、1〜2文字ちがいの品物。つながらない時は「もう一度さがす」。後から届いた古い答えは捨てる。
+【使いやすさ】role="combobox" と listbox、aria-activedescendant を使う。上下の矢印・Enter・Escで動かす。漢字の変換中のEnterでは選ばない。
+【動きを減らす設定】並べ替えも道も、すぐに出す。`,
+});
+
 TABS.push(US.tab({
   intro:'どのサイトやアプリにもある部品に、生き物の動きを1つずつ移しました。上のボタンで<b>途中・失敗・空などの状態</b>を見比べ、コードはそのまま1つのファイルとして使えます。',
   sections:[
