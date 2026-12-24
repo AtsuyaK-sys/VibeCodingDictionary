@@ -779,6 +779,137 @@ IT.login = US.item({
 【動きを減らす設定】すべらせずに、すぐ組みかえる。`,
 });
 
+/* ---------- 6 お客さまの声の切りかえ（オーダー家具の木工所） ---------- */
+IT.voice = US.item({
+  cls:'uu-voice', name:'お客さまの声を1つずつ送る欄', en:'Testimonial switcher', tags:['お客さまの声', '前後に送る', '一覧'],
+  desc:'オーダー家具の木工所のサイトです。人の顔写真を使わず、<b>その人に作った家具の図面</b>を、寸法つきで置きました。次へ送ると、言葉は左へ、図面は右へ動いてすれちがい、人が入れかわったと分かります。自動では送りません。長さのちがう声でも高さは変わらず、一覧にすれば全部まとめて読めます。',
+  html:`
+    <div class="box">
+    <div class="top"><h3>使っている人の声</h3>
+      <label>家具<select><option value="">すべて</option><option value="椅子">椅子</option><option value="机">机</option><option value="棚">棚・たんす</option><option value="ベッド">ベッド</option></select></label>
+      <button type="button" class="mode" aria-pressed="false">一覧で見る</button></div>
+    <ul class="voices">
+      <li data-k="椅子"><figure><svg viewBox="0 0 400 400" aria-hidden="true"><g class="l"><path d="M122 70l-14 262M108 222h168v14H108M264 236l10 96M116 118l22 2-4 78-20-2M110 292h160"/></g><g class="d"><path d="M292 222h50M292 332h50M326 222v110"/><text x="336" y="284">36cm</text></g></svg></figure>
+        <div><blockquote>背が150cmなので、椅子ではいつも足がういていました。測ってもらったら、合う高さは36cm。夕ごはんのあと、そのまま座って本を読むようになりました。</blockquote><p><b>片岡さん</b>食卓の椅子　2026年10月</p></div></li>
+      <li data-k="机"><figure><svg viewBox="0 0 400 400" aria-hidden="true"><g class="l"><path d="M44 158h312v14H44zM58 172v154M342 172v154M164 172h72v118h-72zM164 212h72M164 250h72M192 192h16M192 231h16M192 270h16M58 300h106M236 300h106"/></g><g class="d"><path d="M44 100v44M356 100v44M44 116h312"/><text x="200" y="108" text-anchor="middle">168cm</text></g></svg></figure>
+        <div><blockquote>兄弟で1つの机がいいと言ったら、間に引き出しを作ってくれました。けんかした日は、引き出しを全部あけて壁にしています。</blockquote><p><b>矢島さんの長男（11さい）</b>2人で使う机　2026年4月</p></div></li>
+      <li data-k="棚"><figure><svg viewBox="0 0 400 400" aria-hidden="true"><g class="l"><path d="M44 330h312V96h-78v58h-78v58h-78v58H44zM122 212v118M200 154v176M278 96v234M122 270h234M200 212h156M278 154h78"/></g><g class="d"><path d="M44 344v36M356 344v36M44 366h312"/><text x="200" y="358" text-anchor="middle">214cm</text></g></svg></figure>
+        <div><blockquote>階段の下は、長い間ほうきの場所でした。今は絵本が212冊入っています。いちばん低い段は、子どもが自分の席だと言って、中に座って読んでいます。</blockquote><p><b>森下さん</b>階段の下の本棚　2025年11月</p></div></li>
+      <li data-k="椅子"><figure><svg viewBox="0 0 400 400" aria-hidden="true"><g class="l"><path d="M60 214h250v14H60zM72 228v102M298 228v102M72 316h226M147 228v88M223 228v88M310 330V104q0-16 14-16h22M310 214v116"/></g><g class="d"><path d="M20 214h28M20 330h28M34 214v116"/><text x="40" y="278">42cm</text><path d="M60 344v34M310 344v34M60 364h250"/><text x="185" y="356" text-anchor="middle">90cm</text></g></svg></figure>
+        <div><blockquote>父が、靴をはく時に壁へ手をついていました。座ってはけて、手すりを持ってそのまま立てる高さにしてもらいました。壁の手のあとは、もう増えません。</blockquote><p><b>大友さん</b>玄関の腰かけ　2026年2月</p></div></li>
+      <li data-k="椅子"><figure><svg viewBox="0 0 400 400" aria-hidden="true"><g class="l"><path d="M150 138h140v14H150zM96 234h194v14H96zM164 152l-10 82M276 152l14 178M108 248l-14 82M154 248l-8 82M102 296h182"/></g><g class="d"><path d="M302 138h50M302 330h50M336 138v192"/><text x="346" y="240">40cm</text><path d="M44 234h40M44 330h40M60 234v96"/><text x="28" y="288">20cm</text></g></svg></figure>
+        <div><blockquote>前に使っていた踏み台は、2段目で体がゆれました。これはゆれません。重さは3.8kgで、母が片手で動かせます。</blockquote><p><b>星さん</b>台所の踏み台　2026年6月</p></div></li>
+      <li data-k="棚"><figure><svg viewBox="0 0 400 400" aria-hidden="true"><g class="l"><path d="M96 92h208v226H96zM96 144h208M96 202h208M96 260h208M108 318v14M292 318v14M88 92h224M150 116q14 12 28 0M222 116q14 12 28 0M150 172q14 12 28 0M222 172q14 12 28 0M150 230q14 12 28 0M222 230q14 12 28 0M150 288q14 12 28 0M222 288q14 12 28 0"/></g><g class="d"><path d="M322 92h36M322 332h36M342 92v240"/><text x="350" y="218">96cm</text></g></svg></figure>
+        <div><blockquote>祖母のたんすは、いちばん下の引き出しがあかなくなっていました。替えたのは木が1枚だけ。においも、すみの落書きも、昔のままです。</blockquote><p><b>倉田さん</b>たんすの直し　2025年9月</p></div></li>
+    </ul>
+    <div class="none" hidden><svg viewBox="0 0 400 400" aria-hidden="true"><path class="l" stroke-dasharray="4 14" d="M50 250V170h24v44h252v-14h24v50zM62 250v24M338 250v24"/><g class="d"><path d="M50 288v36M350 288v36M50 310h300"/><text x="200" y="302" text-anchor="middle">205cm</text></g></svg><div><p></p><button type="button">すべての声を見る</button></div></div>
+    <div class="nav"><p role="status"></p><button type="button" data-d="-1" aria-label="前の声"></button><button type="button" data-d="1" aria-label="次の声"></button></div>
+    </div>`,
+  css:`
+    .uu-voice{
+      --main:#f39a2d;        /* 図面の面 */
+      --ink:#241a10; --sub:#6b5a48; --focus:#0a5bd0;
+      --swap:360ms;          /* すれちがう時間 */
+      --ease:cubic-bezier(.3, .6, .2, 1);
+      color:var(--ink); background:#fff;
+    }
+    .uu-voice h3, .uu-voice p, .uu-voice ul, .uu-voice figure, .uu-voice blockquote{ margin:0; padding:0; }
+    .uu-voice :focus-visible{ outline:3px solid var(--focus); outline-offset:3px; }
+    .uu-voice [hidden]{ display:none !important; }
+    .uu-voice .box{ position:relative; display:grid; grid-template:auto 1fr auto / 5fr 6fr; min-height:500px; }
+    .uu-voice .box::before{ content:""; grid-area:1 / 1 / 4 / 2; background:var(--main); }
+    .uu-voice .top{ grid-area:1 / 2; z-index:1; display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; padding:20px 32px 0 40px; font-size:14px; }
+    .uu-voice h3{ flex:1; font-size:18px; white-space:nowrap; }
+    .uu-voice label{ display:flex; align-items:center; gap:8px; }
+    .uu-voice select{ height:44px; padding:0 8px; border:1px solid var(--ink); border-radius:22px; background:#fff; font-size:14px; padding:0 14px; }
+    .uu-voice .mode, .uu-voice .none button{ min-height:44px; padding:0; border:0; background:none; font-size:14px; font-weight:700; text-decoration:underline; text-underline-offset:4px; cursor:pointer; }
+    /* 声は全部を同じ場所に重ねて置く。いちばん長い声の高さにそろうので、送ってもずれない */
+    .uu-voice .voices{ grid-area:1 / 1 / 4 / 3; display:grid; list-style:none; overflow:hidden; }
+    .uu-voice li{ grid-area:1 / 1; display:grid; grid-template-columns:5fr 6fr; align-items:center; visibility:hidden; }
+    .uu-voice li.on{ visibility:visible; }
+    .uu-voice figure{ overflow:hidden; }   /* 図面は、橙の面のはしで切れる */
+    .uu-voice svg{ display:block; width:min(100%, 400px); margin:auto; padding:24px; }
+    .uu-voice .l{ fill:none; stroke:var(--ink); stroke-width:5; stroke-linejoin:round; stroke-linecap:round; }
+    .uu-voice .d path{ fill:none; stroke:var(--ink); stroke-width:1.5; } .uu-voice .d text{ fill:var(--ink); font-size:20px; font-weight:700; }
+    .uu-voice li > div{ padding:88px 48px 104px 40px; }
+    .uu-voice blockquote{ font-size:22px; font-weight:500; line-height:1.9; }
+    .uu-voice li p{ margin-top:16px; font-size:14px; color:var(--sub); } .uu-voice li b{ display:block; font-size:16px; color:var(--ink); }
+    .uu-voice .nav{ grid-area:3 / 2; z-index:1; display:flex; align-items:center; gap:8px; padding:0 32px 24px 40px; }
+    .uu-voice .nav p span{ display:inline-block; margin-right:16px; } .uu-voice .nav p{ flex:1; font-size:14px; font-variant-numeric:tabular-nums; }
+    .uu-voice .nav button{ display:grid; place-items:center; width:56px; height:56px; padding:0; border:2px solid var(--ink); border-radius:50%; background:#fff; cursor:pointer; }
+    .uu-voice .nav button:not(:disabled):hover{ background:var(--ink); color:#fff; } .uu-voice .nav button:disabled{ border-color:#c9bfb5; color:#a89c90; cursor:default; }
+    .uu-voice .nav button::before{ content:""; width:12px; height:12px; border:solid currentColor; border-width:0 0 3px 3px; transform:translateX(3px) rotate(45deg); } .uu-voice .nav [data-d="1"]::before{ transform:translateX(-3px) rotate(225deg); }
+    .uu-voice .none{ grid-area:1 / 1 / 4 / 3; display:grid; grid-template-columns:5fr 6fr; align-items:center; } .uu-voice .none div{ padding:0 32px 0 40px; } .uu-voice .none p{ font-size:18px; line-height:1.8; }
+    /* 一覧 */
+    .uu-voice .all{ display:block; padding-bottom:24px; } .uu-voice .all::before, .uu-voice .all .nav{ display:none; } .uu-voice .all .top{ padding:20px 32px 12px; }
+    .uu-voice .all .voices{ grid-template-columns:repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap:0 32px; padding:0 32px; }
+    .uu-voice .all li{ grid-area:auto; grid-template-columns:96px 1fr; gap:20px; align-items:start; padding:20px 0; border-top:1px solid var(--ink); } .uu-voice .all li:not(.hit){ display:none; } .uu-voice .all li.hit{ visibility:visible; }
+    .uu-voice .all svg{ width:96px; padding:8px; background:var(--main); } .uu-voice .all .d{ display:none; }
+    .uu-voice .all li > div{ padding:0; } .uu-voice .all blockquote{ font-size:15px; font-weight:400; line-height:1.8; } .uu-voice .all li p{ margin-top:8px; }
+    .uu-voice .all .none{ display:block; } .uu-voice .all .none svg{ display:none; } .uu-voice .all .none div{ padding:24px 32px 40px; }
+    @container (max-width:720px){
+      .uu-voice .box:not(.all){ grid-template:264px auto auto auto / 1fr; } .uu-voice .box::before{ grid-area:1 / 1; }
+      .uu-voice .box:not(.all) .top{ grid-area:2 / 1; padding:16px 16px 0; } .uu-voice h3{ flex-basis:100%; } .uu-voice label{ margin-right:auto; }
+      .uu-voice .box:not(.all) .voices{ grid-area:1 / 1 / 4 / 2; } .uu-voice .box:not(.all) li{ grid-template:264px 1fr / 1fr; align-items:start; }
+      .uu-voice .box:not(.all) svg{ height:264px; width:auto; padding:16px; } .uu-voice .box:not(.all) li > div{ padding:104px 16px 20px; }
+      .uu-voice blockquote{ font-size:18px; } .uu-voice .nav{ grid-area:4 / 1; padding:0 16px 20px; } .uu-voice .none{ grid-area:1 / 1 / 5 / 2; grid-template:264px 1fr / 1fr; min-height:480px; } .uu-voice .none div{ padding:104px 16px 24px; align-self:start; }
+      .uu-voice .all .top{ padding:16px 16px 12px; } .uu-voice .all .voices{ padding:0 16px; } .uu-voice .all li{ grid-template-columns:72px 1fr; gap:16px; } .uu-voice .all svg{ width:72px; }
+    }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), box = $('.box'), all = [...root.querySelectorAll('li')], pick = $('select'), none = $('.none'), nav = $('.nav'), mode = $('.mode'), still = matchMedia('(prefers-reduced-motion:reduce)');
+    let hit = all, at = 0;                                          // hit … しぼりこんだ声／at … その中の何番目か
+
+    // 出て行く声と入って来る声を、同じ時間だけ重ねて動かす。言葉と図面は、向きを逆にする
+    function cross(old, now, dir){
+      root.querySelectorAll('li svg, li > div').forEach((e) => e.getAnimations().forEach((a) => a.cancel())); if (still.matches || !old || old === now) return;
+      const o = { duration:360, easing:'cubic-bezier(.3, .6, .2, 1)' };
+      [['figure > svg', -1, 100, 1], ['div', 1, 24, .5]].forEach(([q, side, size, out]) => {   // out … 出て行く物が消え終わる時
+        const fade = out < 1 ? 0 : 1;
+        const x = 'translateX(' + dir * side * size + '%)', back = 'translateX(' + -dir * side * size + '%)';
+        now.querySelector(':scope > ' + q).animate([{ transform:x, opacity:fade }, { transform:'none', opacity:1 }], o);
+        old.querySelector(':scope > ' + q).animate([{ visibility:'visible', transform:'none', opacity:1 }, { visibility:'visible', opacity:fade, offset:out < 1 ? out : .99 }, { visibility:'visible', transform:back, opacity:fade }], o);
+      });
+    }
+    function show(dir){
+      const old = $('li.on'), now = hit[at], n = hit.length; if (old) old.classList.remove('on');
+      all.forEach((e) => e.classList.toggle('hit', hit.includes(e))); none.hidden = !!n; nav.hidden = !n;
+      if (!n){ none.querySelector('p').textContent = pick.selectedOptions[0].textContent + 'の声は、まだありません。'; return; }
+      now.classList.add('on'); cross(old, now, dir || 1);
+      const sec = Math.round(now.querySelector('blockquote').textContent.length / 8);   // 1秒に8文字ほど読める、として出す
+      nav.querySelector('p').innerHTML = '<span>' + n + '人のうち' + (at + 1) + '人目</span><span>' + sec + '秒ほどで読めます</span>';
+      nav.querySelector('[data-d="-1"]').disabled = at === 0; nav.querySelector('[data-d="1"]').disabled = at === n - 1;
+    }
+    function move(d){ if (at + d < 0 || at + d >= hit.length) return; at += d; show(d); }
+    nav.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { move(+b.dataset.d); if (b.disabled) nav.querySelector('button:not(:disabled)').focus({ preventScroll:true }); }));   // はしで止まったら、逆のボタンへ
+    pick.addEventListener('change', () => { hit = all.filter((e) => !pick.value || e.dataset.k === pick.value); at = 0; show(1); });
+    none.querySelector('button').addEventListener('click', () => { pick.value = ''; pick.dispatchEvent(new Event('change')); pick.focus({ preventScroll:true }); });
+    mode.addEventListener('click', () => { const on = box.classList.toggle('all'); mode.setAttribute('aria-pressed', on); mode.textContent = on ? '1つずつ見る' : '一覧で見る'; });
+    let x0 = null;                                                  // 指で横にはらっても送れる
+    $('.voices').addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive:true });
+    $('.voices').addEventListener('touchend', (e) => { const d = e.changedTouches[0].clientX - x0; if (!box.classList.contains('all') && Math.abs(d) > 48) move(d < 0 ? 1 : -1); });
+    show();
+  },
+  states:[
+    { t:'1人目', note:'前の声が無いので、左のボタンは押せません。読む時間は、文字の数から出しています。' },
+    { t:'すれちがう途中', note:'0.06秒の所。言葉は左へ、図面は右へ動きます。', do:async (u) => { await u.wait(80); u.click('[data-d="1"]'); u.root.getAnimations({ subtree:true }).forEach((a) => { a.pause(); a.currentTime = 60; }); } },
+    { t:'次の人', do:async (u) => { await u.wait(80); u.click('[data-d="1"]'); }, note:'声の長さがちがっても、ボタンの場所は動きません。' },
+    { t:'最後の人', do:async (u) => { await u.wait(80); for (let i = 0; i < 5; i++) u.click('[data-d="1"]'); }, note:'最後まで来たら止まります。続けて押しても、はじめには戻りません。' },
+    { t:'一覧', do:async (u) => { await u.wait(80); u.click('.mode'); }, note:'急いでいる人は、全部を1度に読めます。' },
+    { t:'まだ声が無い', do:async (u) => { await u.wait(80); u.set('select', 'ベッド'); }, note:'0件の時は、その事を書き、すべてに戻るボタンを出します。' },
+  ],
+  from:[['motion-design/layout', '2つのお知らせを、ファスナーで1文ずつかみ合わせる', '左右の2つを逆向きに動かして、組になっていることを見せる']],
+  recipe:[['すれちがう', '360ミリ秒、cubic-bezier(.3, .6, .2, 1)。図面は面の幅いっぱい、言葉は幅の24%を、逆向きに動く'], ['高さ', '6人分を同じ場所に重ね、いちばん長い声にそろえる'], ['読む時間', '文字の数÷8秒'], ['字の大きさ', '声22px・名前16px・説明14px（スマホの声は18px）'], ['色', '橙 #f39a2d／文字 #241a10／白'], ['線', '家具5、寸法1.5（400の図の中で）']],
+  reduce:'動かさずに、言葉と図面をすぐに入れかえます。',
+  prompt:`オーダー家具の木工所のサイトに、お客さまの声を1つずつ送る欄を、HTML・CSS・JavaScriptだけで作ってください。
+【組み方】左に橙（#f39a2d）の面、右に白い面。左には、顔写真の代わりに、その人に作った家具の図面を太い線のSVGで描き、寸法を細い線と数字で入れる。右に声（22px、行の高さ1.9）、名前、作った物と年月。声は、実際の困り事と、使ってどうなったかが分かる文にする。
+【動き】次へ送ると、言葉は左へ、図面は右へ、0.36秒ですれちがって入れかわる。前へ戻す時は逆向き。自動では送らない。続けて押しても、すぐに次へ進む。
+【高さ】全部の声を同じ場所に重ねて置き、いちばん長い声の高さにそろえて、送ってもボタンの場所を動かさない。
+【状態】「6人のうち2人目　9秒ほどで読めます」と書く。はしではボタンを押せなくする。「一覧で見る」で全部を2列に並べる。家具の種類でしぼりこめて、0件の時は「まだありません」と、すべてに戻すボタンを出す。
+【使いやすさ】前後のボタンは56px。人数の文はrole="status"で読み上げる。スマホでは図面を上、声を下に置き、指で横にはらっても送れる。
+【動きを減らす設定】動かさずに、すぐ入れかえる。
+声は、本人の了解をもらった本物だけを載せてください。`,
+});
+
 const pick = (...k) => k.map((x) => IT[x]).filter(Boolean);
 TABS.push(US.tab({
   intro:'どのサイトやアプリにもある部品に、画面の演出の考え方（目を運ぶ・組みかえる・つなぐ）を1つずつ移しました。上のボタンで<b>途中・失敗・空などの状態</b>を見比べ、コードはそのまま1つのファイルとして使えます。',
