@@ -6,6 +6,8 @@
 const IT = {}, CK = '2026年12月25日';
 // 立体ができる（または、出せないと分かる）まで待つ
 const ready = async (u) => { for (let i = 0; i < 100 && !u.root.classList.contains('is-3d') && u.$('.retry').hidden; i++) await u.wait(100); await u.wait(500); };
+// カードの入力を、裏の番号のほかは書いた所にする
+const fill = (u, n = '9900123405670011') => { u.set('[data-at=num]', n); u.set('[data-at=who]', 'HARU MORITA'); u.set('[data-at=till]', '0529'); };
 
 IT.viewer = US.item({
   cls:'ud-case', name:'指で回せる商品の立体表示', en:'3D product viewer', tags:['商品ページ', '立体', '色の切りかえ'],
@@ -409,6 +411,130 @@ IT.dialog = US.item({
 【使いやすさ】dialog要素を使い、うしろは inert で押せなくする。開いたら文の欄に、閉じたら開いた時のボタンに焦点を置く。Escキーは手前の1枚だけを閉じる。ボタンは44px以上。
 【見た目】青緑（#0a6b73）を1色だけ強く使い、角は12pxと6pxの2種類。
 【動きを減らす設定】途中を見せず、下がった結果だけを見せる。`,
+});
+
+IT.stack = US.item({
+  cls:'ud-pile', name:'重なったカードから選ぶ支払い方法', en:'Stacked card picker', tags:['支払い', '選択', 'ラジオボタン'],
+  desc:'花の配達を注文する、支払いの場面です。<b>束の中の1枚を選ぶと、手前の札が下へずれて、その1枚が全部見えます。</b>札の順番は入れかわらないので、さっき見た札がどこにあるか迷いません。残高が足りない札や期限の切れた札は、選んだその場で、どうすればよいかを出します。',
+  html:`
+    <div class="page">
+      <div class="left">
+        <fieldset><legend>支払い方法</legend><div class="pile"></div></fieldset>
+        <form class="add" novalidate><label for="ud-pile-g">ギフトカードの番号</label><div><input id="ud-pile-g" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" aria-describedby="ud-pile-e"><button type="submit">足す</button></div><p id="ud-pile-e" role="alert"></p></form>
+      </div>
+      <div class="order">
+        <h3>注文の内容</h3>
+        <dl><dt>桃とミモザの枝もの</dt><dd>5,400円</dd><dt>手書きのカード「お誕生日おめでとう」</dt><dd>0円</dd><dt>配達　1月20日（水）の午前</dt><dd>880円</dd></dl>
+        <p class="total"><span>合計</span><b>6,280円</b></p>
+        <p class="how" role="status"></p>
+        <button type="button" class="pay">6,280円を払う</button>
+      </div>
+    </div>`,
+  css:`
+    .ud-pile{
+      --main:#1f4a38;        /* 店の色 */
+      --ink:#17241d; --sub:#57655d; --line:#c6d0c9; --paper:#edf1ee; --bad:#a3271c; --focus:#b45309;
+      --strip:54px;          /* 重なっている時に見える高さ */
+      --tall:196px;          /* カードの高さ */
+      --t:.38s; --ease:cubic-bezier(.22, .9, .24, 1);
+      color:var(--ink); background:var(--paper);
+    }
+    .ud-pile .page{ display:grid; grid-template-columns:minmax(0, 1.15fr) minmax(280px, 1fr); }
+    .ud-pile .left{ padding:28px 36px 28px 32px; } .ud-pile .order{ display:flex; flex-direction:column; padding:28px 32px; background:#fff; }
+    .ud-pile fieldset{ margin:0; padding:0; border:0; } .ud-pile legend, .ud-pile h3{ padding:0; margin:0 0 16px; font-size:18px; line-height:1.5; font-weight:700; }
+    /* 束。--i は何枚目か、--k は選んだ1枚が何枚目か。下の線がポケットの口で、はみ出た所は線の下にかくれる */
+    .ud-pile .pile{ position:relative; height:calc(var(--strip) * (var(--n) - 1) + var(--tall) - 12px); perspective:900px; perspective-origin:50% 0; clip-path:inset(-24px -36px 0); transition:height var(--t) var(--ease); }
+    .ud-pile .slip{ --d:calc(var(--i) - var(--k)); position:absolute; left:0; right:0; top:0; height:var(--tall); padding:0 20px; border-radius:12px; background:var(--c); color:#fff; cursor:pointer; overflow:hidden; box-shadow:0 -1px 0 rgb(255 255 255 / .28), 0 -8px 18px rgb(16 32 24 / .16);
+      transform:translate3d(0, calc(var(--i) * var(--strip) + var(--open) * (var(--tall) - var(--strip) - 14px)), calc(min(var(--d), 0) * 16px + max(var(--d), 0) * 5px)); transition:transform var(--t) var(--ease), filter var(--t); }
+    .ud-pile .slip.light{ color:var(--ink); }
+    .ud-pile .slip:hover{ filter:brightness(1.07); }
+    .ud-pile .slip input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+    .ud-pile .slip:has(:focus-visible){ outline:3px solid var(--focus); outline-offset:-5px; box-shadow:inset 0 0 0 7px #fff; }
+    .ud-pile .top{ display:flex; align-items:center; gap:12px; height:var(--strip); font-size:15px; line-height:1.4; } .ud-pile .top em{ font-style:normal; } .ud-pile .top span{ margin-left:auto; font-size:14px; font-variant-numeric:tabular-nums; text-align:right; }
+    .ud-pile .dot{ flex:none; width:20px; height:20px; border:2px solid currentColor; border-radius:50%; display:grid; place-items:center; } .ud-pile .dot::after{ content:""; width:10px; height:10px; border-radius:50%; background:currentColor; transform:scale(0); transition:transform .16s; } .ud-pile :checked ~ .top .dot::after{ transform:none; }
+    .ud-pile .big{ position:absolute; left:20px; bottom:30px; margin:0; font-size:30px; line-height:1.3; font-weight:600; letter-spacing:.04em; font-variant-numeric:tabular-nums; } .ud-pile .big small{ display:block; font-size:13px; font-weight:400; letter-spacing:0; }
+    .ud-pile .slip svg{ position:absolute; right:-6px; bottom:-22px; width:150px; height:150px; fill:none; stroke:currentColor; stroke-width:1.5; opacity:.42; pointer-events:none; }
+    .ud-pile .add{ padding-top:16px; border-top:2px solid var(--main); } .ud-pile .add label{ font-size:14px; color:var(--sub); } .ud-pile .add div{ display:flex; gap:8px; margin-top:6px; }
+    .ud-pile .add input{ flex:1; min-width:0; height:46px; padding:0 14px; border:1px solid #7d8b83; border-radius:6px; background:#fff; font:inherit; letter-spacing:.08em; } .ud-pile .add input[aria-invalid=true]{ border:2px solid var(--bad); }
+    .ud-pile .add button{ min-width:76px; border:1px solid var(--main); border-radius:6px; background:none; color:var(--main); font-weight:700; cursor:pointer; } .ud-pile .add button:hover{ background:#fff; }
+    .ud-pile .add p{ margin:6px 0 0; min-height:1.6em; font-size:14px; line-height:1.6; color:var(--sub); } .ud-pile .add p.err{ color:var(--bad); }
+    .ud-pile dl{ display:grid; grid-template-columns:1fr auto; margin:0; font-size:15px; } .ud-pile dt, .ud-pile dd{ margin:0; padding:10px 0; border-top:1px solid var(--line); } .ud-pile dt{ padding-right:16px; } .ud-pile dd{ text-align:right; font-variant-numeric:tabular-nums; }
+    .ud-pile .total{ display:flex; justify-content:space-between; align-items:baseline; margin:0; padding:12px 0; border-top:2px solid var(--ink); font-size:15px; } .ud-pile .total b{ font-size:28px; line-height:1.4; font-variant-numeric:tabular-nums; }
+    .ud-pile .how{ margin:auto 0 16px; padding-top:16px; min-height:5.8em; font-size:15px; line-height:1.7; } .ud-pile .how b{ display:block; font-size:17px; } .ud-pile .how.err b{ color:var(--bad); }
+    .ud-pile .pay{ min-height:54px; border:1px solid var(--main); border-radius:6px; background:var(--main); color:#fff; font-size:17px; font-weight:700; cursor:pointer; } .ud-pile .pay:hover{ background:#163629; } .ud-pile .pay[aria-disabled=true]{ background:#e3e7e4; border-color:#e3e7e4; color:#56635b; cursor:not-allowed; } .ud-pile .pay.back{ background:#fff; color:var(--main); }
+    .ud-pile button:focus-visible, .ud-pile .add input:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+    @container (max-width:720px){ .ud-pile .page{ grid-template-columns:minmax(0, 1fr); } .ud-pile .left{ padding:20px 24px; } .ud-pile .order{ padding:20px 24px 24px; } .ud-pile .how{ margin-top:0; } }
+    @container (max-width:400px){ .ud-pile{ --tall:176px; } .ud-pile .left, .ud-pile .order{ padding-inline:16px; } .ud-pile .slip{ padding:0 14px; } .ud-pile .big{ left:14px; font-size:26px; }
+      .ud-pile .top{ display:grid; grid-template-columns:20px auto 1fr; align-content:center; gap:0 10px; font-size:14px; line-height:1.35; } .ud-pile .dot{ grid-row:1 / 3; } .ud-pile .top span{ grid-column:2 / 4; grid-row:2; margin:0; font-size:12px; text-align:left; } }
+    @media (prefers-reduced-motion:reduce){ .ud-pile{ --t:.01s; } }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), pile = $('.pile'), how = $('.how'), pay = $('.pay'), add = $('.add'), code = $('.add input'), hint = $('.add p'), TOTAL = 6280, yen = (n) => n.toLocaleString('ja-JP') + '円';
+    const LEAF = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M18 88C14 46 40 16 86 12c4 46-20 74-68 76zM18 88 74 26M34 70l-3-22M34 70l22 3M48 55l-2-20M48 55l20 2M61 41l-1-15M61 41l15 1"/></svg>';
+    // 札の並び。奥から順。left は残高、dead は使えない理由
+    let cards = [
+      { id:'a', name:'クレジットカード', sub:'末尾 1180', side:'期限切れ', num:'•••• 1180', small:'2026年11月まで', c:'#5d6660', dead:'このカードは、2026年11月で期限が切れました。' },
+      { id:'b', name:'店のギフトカード', sub:'', side:'残り 3,000円', num:'3,000円', small:'2027年6月30日まで', c:'#dccf9f', light:true, left:3000 },
+      { id:'c', name:'デビットカード', sub:'末尾 7718', side:'2029年5月まで', num:'•••• 7718', small:'2029年5月まで', c:'#6f2e49' },
+      { id:'d', name:'クレジットカード', sub:'末尾 4021', side:'2028年3月まで', num:'•••• 4021', small:'2028年3月まで', c:'#1f4a38' },
+    ];
+    let now = 'd', main = 'd', timer = 0, state = 'pick';        // main は、残高が足りない時に残りを払うカード
+    const get = (id) => cards.find((c) => c.id === id);
+
+    function slip(c){
+      const l = document.createElement('label'); l.className = 'slip' + (c.light ? ' light' : ''); l.dataset.id = c.id; l.style.setProperty('--c', c.c);
+      l.innerHTML = `<input type="radio" name="ud-pile-p" value="${c.id}"><div class="top"><i class="dot"></i><b>${c.name}</b>${c.sub ? `<em>${c.sub}</em>` : ''}<span>${c.side}</span></div><p class="big" aria-hidden="true"><small>${c.small}</small>${c.num}</p>${LEAF}`;
+      l.querySelector('input').addEventListener('change', () => choose(c.id)); return l;
+    }
+    // 選んだ1枚より手前の札を、カード1枚ぶん下へずらす
+    function lay(){
+      const k = cards.findIndex((c) => c.id === now); pile.style.setProperty('--n', cards.length); pile.style.setProperty('--k', k);
+      cards.forEach((c, i) => { const l = pile.querySelector(`[data-id="${c.id}"]`); l.style.setProperty('--i', i); l.style.setProperty('--open', i > k ? 1 : 0); l.querySelector('input').checked = i === k; });
+    }
+    function choose(id){ now = id; const c = get(id); if (!c.dead && !c.left) main = id; lay(); tell(); }
+    function tell(){
+      const c = get(now), m = get(main), rest = c.left ? TOTAL - c.left : 0; how.className = 'how' + (c.dead ? ' err' : ''); pay.className = 'pay'; pay.textContent = yen(TOTAL) + 'を払う'; pay.setAttribute('aria-disabled', String(!!c.dead));
+      how.innerHTML = c.dead ? `<b>期限切れです</b>${c.dead}ほかの札を選んでください。` : rest > 0 ? `<b>ギフトカードで${yen(c.left)}</b>残りの${yen(rest)}は、${m.name}（${m.sub}）で払います。` : c.left ? `<b>ギフトカードで${yen(TOTAL)}</b>払った後の残りは${yen(c.left - TOTAL)}です。` : `<b>${c.name} ${c.sub}</b>1回払いです。`;
+    }
+    pay.addEventListener('click', () => {
+      if (state === 'done'){ state = 'pick'; $('fieldset').disabled = false; code.disabled = add.querySelector('button').disabled = false; tell(); return; }
+      if (state === 'wait' || pay.getAttribute('aria-disabled') === 'true') return;
+      state = 'wait'; $('fieldset').disabled = true; code.disabled = add.querySelector('button').disabled = true; pay.textContent = '払っています'; pay.setAttribute('aria-disabled', 'true');
+      timer = setTimeout(() => { state = 'done'; how.className = 'how'; how.innerHTML = '<b>注文を受け付けました</b>1月20日（水）の午前に届けます。前日の17時までは取り消せます。'; pay.textContent = '注文を取り消す'; pay.className = 'pay back'; pay.setAttribute('aria-disabled', 'false'); }, 1200);
+    });
+    // ギフトカードを足す。合う番号は、本番ではサーバーで確かめる
+    const say = (s, bad) => { hint.textContent = s; hint.className = bad ? 'err' : ''; code.setAttribute('aria-invalid', String(!!bad)); };
+    add.addEventListener('submit', (e) => {
+      e.preventDefault(); const v = code.value.trim().toUpperCase();
+      if (get(v)) return say('この番号は、もう足してあります。', true);
+      if (v !== 'HANA7000') return say(v.length < 8 ? '番号は8けたです。カードの裏を見て、もう一度入れてください。' : 'この番号のカードは見つかりません。1字ずつ確かめてください。', true);
+      const c = { id:v, name:'店のギフトカード', sub:'', side:'残り 7,000円', num:'7,000円', small:'2027年12月31日まで', c:'#b9cfc0', light:true, left:7000 };
+      cards.push(c); const l = slip(c); l.style.setProperty('--i', cards.length - 1); l.style.setProperty('--open', 0); pile.append(l); code.value = ''; say('7,000円のカードを足しました。'); choose(v);
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) l.animate([{ transform:`translate3d(0, ${(cards.length - 1) * 54 + 60}px, 160px)`, opacity:0 }, { opacity:1, offset:.5 }, {}], { duration:420, easing:'cubic-bezier(.22, .9, .24, 1)' });   // 手前から束の上へ置く
+      l.querySelector('input').focus({ preventScroll:true });
+    });
+    code.addEventListener('input', () => { if (hint.className) say('見本では HANA7000 が使えます。'); });
+    cards.forEach((c) => pile.append(slip(c))); choose(now); say('見本では HANA7000 が使えます。');
+    return () => clearTimeout(timer);
+  },
+  states:[
+    { t:'ふつう', note:'前に使ったカードが、はじめから選んであります。矢印キーでも選べます。' },
+    { t:'奥の1枚を選んだ', note:'手前の札が下へずれて、選んだ札が全部見えます。順番は変わりません。', do:async (u) => { await u.wait(80); u.click('[value=c]'); await u.wait(400); } },
+    { t:'残高が足りない', note:'足りない分を、どのカードで払うかまで書きます。', do:async (u) => { await u.wait(80); u.click('[value=b]'); await u.wait(400); } },
+    { t:'期限切れ', note:'選ぶことはできますが、払うボタンは使えません。理由を右に出します。', do:async (u) => { await u.wait(80); u.click('[value=a]'); await u.wait(400); } },
+    { t:'足した', note:'新しい札は手前から束に乗り、そのまま選ばれます。', do:async (u) => { u.set('.add input', 'HANA7000'); u.click('.add button'); await u.wait(450); } },
+    { t:'番号がちがう', note:'まちがえた番号は残したまま、直し方を書きます。', do:(u) => { u.set('.add input', 'HANA7OOO'); u.click('.add button'); } },
+    { t:'払った', note:'届く日と、いつまで取り消せるかを出します。', do:async (u) => { u.click('.pay'); await u.wait(1300); } },
+  ],
+  from:[['motion-3d/product', '腕時計：1本の軸にそって、ほどけて組み上がる', '重なりの順を変えず、1本の軸にそってずらすので、どこに何があるか分かる']],
+  recipe:[['見える高さ', '重なった札は54px、選んだ札は196px'], ['奥行き', '奥へ1枚ごとに16px（perspective 900px）。奥の札ほど少し小さい'], ['ずれる動き', '0.38秒、cubic-bezier(.22, .9, .24, 1)。手前の札がいっしょに動く'], ['足す動き', '手前160pxの所から0.42秒で束へ'], ['払っている間', '1.2秒（見本の値）'], ['角の丸さ', '札 12px／ボタンと欄 6px']],
+  reduce:'札がずれる途中を見せず、選んだ札が開いた形にすぐ変わります。',
+  prompt:`花屋の注文画面に、重なったカードの束から支払い方法を選ぶ部品を作ってください。HTML・CSS・JavaScriptだけで作ります。
+【形】カードを奥から手前へ4枚重ね、ふだんは上の54pxだけ見せる。選んだ1枚だけ196px全部を見せる。perspective 900pxの中で、1枚ごとに16pxずつ奥行きを付け、奥の札ほど少し小さくする。
+【動き】奥の1枚を選ぶと、それより手前の札が0.38秒でいっしょに下へずれる。札の順番は入れかえない。
+【状態】ギフトカードの残高が足りない時は、残りをどのカードで払うかを書く。期限切れの札は選べるが、払うボタンを使えなくし、理由を書く。ギフトカードの番号を入れて足すと、新しい札が手前から0.42秒で束に乗って選ばれる。番号がちがう時は、入れた文字を残して直し方を書く。払っている間は二重に押せない。払った後は、届く日と取り消せる期限を出す。
+【使いやすさ】ラジオボタンで作り、矢印キーで選べるようにする。選んだ札には丸の印も付け、色だけで伝えない。
+【見た目】背景はうすい緑がかった灰色（#edf1ee）、店の色は深い緑（#1f4a38）。札の色は緑・えんじ・うすい黄・灰。スマホでは注文の内容を下に置く。
+【動きを減らす設定】途中を見せず、すぐ開いた形にする。`,
 });
 
 
