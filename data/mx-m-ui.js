@@ -15,9 +15,11 @@ let frozen = false; { const f0 = MX._freeze; MX._freeze = (v) => { frozen = v; f
    S.auto = [[秒, 関数], …], S.period … 触るまでくり返す実演　S.tap(要素, 関数) … 丸い印が動いて押す */
 // 書体が後から届くと、文字の折り返しで部品の大きさが変わる。測った場所（S.fit）の大きさが変わっていたら、組み立て直す
 function app(el, ...a){
-  let stop = make(el, ...a); const F = document.fonts, again = () => requestAnimationFrame(() => { const S = stop.S; if (!el.isConnected || S.touched || !S.fit.some(([x, w, h]) => Math.abs(x.clientWidth - w) > 1 || Math.abs(x.clientHeight - h) > 1)) return; stop(); el.textContent = ''; stop = make(el, ...a); });
+  // 別のタブに移って、かくれている間（幅0）は組み立て直さない。見えるようになった時に、もう一度確かめる
+  const eye = new ResizeObserver(() => { if (el.clientWidth){ eye.disconnect(); again(); } });
+  let stop = make(el, ...a); const F = document.fonts, again = () => requestAnimationFrame(() => { const S = stop.S; if (!el.isConnected || S.touched) return; if (!el.clientWidth){ eye.observe(el); return; } if (!S.fit.some(([x, w, h]) => Math.abs(x.clientWidth - w) > 1 || Math.abs(x.clientHeight - h) > 1)) return; stop(); el.textContent = ''; stop = make(el, ...a); });
   if (F && F.addEventListener) F.addEventListener('loadingdone', again);
-  return () => { if (F && F.removeEventListener) F.removeEventListener('loadingdone', again); stop(); };
+  return () => { if (F && F.removeEventListener) F.removeEventListener('loadingdone', again); eye.disconnect(); stop(); };
 }
 function make(el, name, label, keys, html, build){
   const root = document.createElement('div'); root.className = `${P} ${P}-${name}`; root.setAttribute('role', 'group'); root.setAttribute('aria-label', label);
