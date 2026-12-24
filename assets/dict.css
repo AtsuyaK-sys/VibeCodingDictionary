@@ -51,6 +51,8 @@ code, kbd, pre{ font-family:var(--mono); }
 :not(pre) > code{ font-size:max(12px, .88em); background:var(--code-bg); padding:.1em .35em; border-radius:3px; overflow-wrap:anywhere; }
 kbd{ font-size:max(12px, .84em); border:1px solid var(--border-strong); padding:.05em .45em; border-radius:3px; background:var(--surface); }
 button{ font:inherit; color:inherit; }
+/* 等幅の書体は、>= や != を1つの記号の形に変えてしまう。書いたとおりの文字で見せる（font: の一括指定に消されないよう !important） */
+*{ font-variant-ligatures:none !important; }
 .wrap{ max-width:1312px; margin:0 auto; padding:0 32px; }
 .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 @media (max-width:1100px){ .wrap{ padding:0 28px; } }
@@ -308,7 +310,7 @@ table.data th{ font-size:13px; font-weight:700; color:var(--muted); border-botto
 table.data td:first-child{ min-width:7em; font-weight:700; word-break:auto-phrase; }
 @media (min-width:1000px){ table.data td:first-child{ white-space:nowrap; } }
 table.data td small{ font-size:13px; }
-table.data td code{ white-space:nowrap; }
+@media (min-width:1000px){ table.data td code{ white-space:nowrap; } }
 @media (max-width:640px){
   table.data, table.data tbody, table.data tr, table.data td{ display:block; }
   table.data{ min-width:0; font-size:14.5px; }
