@@ -6,67 +6,68 @@
    ========================================================= */
 
 /* ---------- 1. コースの画面 ---------- */
-.learn{ margin-top:18px; max-width:880px; border:1px solid var(--border-strong); border-radius:12px; background:var(--surface); padding:12px 14px; font-size:14px; }
-.learn-head{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; }
-.learn-head h2{ margin:0; font-size:15px; font-weight:900; }
-.learn-prog{ font-size:13px; color:var(--muted); }
-.learn-dots{ display:inline-flex; gap:4px; }
-.learn-dots i{ width:18px; height:6px; border-radius:3px; background:var(--border-strong); }
+.learn{ font-size:14.5px; }
+.learn-head{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; }
+.learn-head h2{ margin:0; font-size:14px; font-weight:700; font-feature-settings:normal; }
+.learn-prog{ font-variant-numeric:tabular-nums; color:var(--muted); }
+.learn-dots{ display:inline-flex; gap:3px; }
+.learn-dots i{ width:16px; height:8px; background:var(--border-strong); }
 .learn-dots i.on{ background:var(--accent); }
-.learn-open{ margin-left:auto; border:1px solid var(--accent); background:var(--accent); color:var(--accent-ink); border-radius:8px; padding:5px 14px; font-weight:700; font-size:13.5px; cursor:pointer; min-height:32px; }
-.learn-view{ margin-top:10px; padding-top:10px; border-top:1px dashed var(--border); }
-.learn-row{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }
-.learn-lbl{ font-size:12.5px; font-weight:700; color:var(--muted); }
+.learn-open, .learn-vmini, .lt-check, .learn-seg button, .lt-mv button{ min-height:36px; padding:2px 16px; border:1px solid var(--border-strong); border-radius:4px; background:var(--surface); color:var(--text); font-size:14px; font-weight:700; cursor:pointer; }
+.learn-open:hover, .learn-vmini:hover, .lt-check:hover, .learn-seg button:hover, .lt-mv button:not([disabled]):hover{ background:var(--surface-2); border-color:var(--text); }
+.learn-view{ display:none; margin-top:16px; }
+.learn.open .learn-view, .learn.vopen .learn-view{ display:block; }
+.learn-vmini{ display:none; }
+.learn-row{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
+.learn-lbl{ font-weight:700; }
 .learn-seg{ display:flex; flex-wrap:wrap; gap:4px; }
-.learn-seg button{ border:1px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:6px; padding:3px 9px; font-size:12.5px; cursor:pointer; min-height:28px; }
-.learn-seg button.mine{ border-color:var(--accent); }
+.learn-seg button{ font-weight:500; padding:2px 12px; }
+.learn-seg button.mine{ text-decoration:underline; text-underline-offset:.3em; }
 .learn-seg button[aria-pressed="true"]{ background:var(--text); color:var(--bg); border-color:var(--text); font-weight:700; }
-.learn-back{ border:0; background:none; color:var(--accent); text-decoration:underline; text-underline-offset:3px; cursor:pointer; font-size:12.5px; min-height:24px; }
-.learn-info{ margin:8px 0 0; display:flex; flex-direction:column; gap:2px; font-size:13px; color:var(--muted); }
+.learn-back{ border:0; background:none; color:var(--accent); font-weight:700; text-decoration:underline; text-underline-offset:.25em; cursor:pointer; min-height:36px; }
+.learn-back[hidden]{ display:none; }
+.learn-info{ margin:10px 0 0; display:flex; flex-direction:column; gap:2px; max-width:52em; color:var(--muted); }
 .learn-info b{ color:var(--text); }
-.learn-full{ display:flex; gap:6px; align-items:center; margin-top:6px; font-size:12.5px; color:var(--muted); cursor:pointer; min-height:24px; }
-.learn-full input{ width:18px; height:18px; accent-color:var(--accent); }
-.learn-body{ margin-top:12px; padding-top:12px; border-top:1px solid var(--border); }
-.learn-intro{ margin:0 0 10px; color:var(--muted); }
-.learn-steps{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
-.learn-step{ border:1px solid var(--border); border-radius:10px; padding:10px 12px; background:var(--surface-2); }
-.learn-step.next{ border-color:var(--accent); background:var(--surface); }
-.learn-step h3{ margin:0 0 4px; font-size:14.5px; display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; }
-.learn-step .no{ font-size:12px; color:var(--accent); font-weight:700; }
-.learn-step .when{ font-size:12px; color:var(--ok); font-weight:400; }
-.learn-step p{ margin:4px 0; font-size:13.5px; }
-.learn-read{ display:flex; flex-wrap:wrap; gap:2px 12px; }
-.learn-read a{ text-decoration:underline; text-underline-offset:3px; min-height:24px; display:inline-flex; align-items:center; }
-.learn-change, .learn-lock, .learn-done{ color:var(--muted); }
+.learn-full{ display:flex; gap:10px; align-items:flex-start; margin-top:12px; cursor:pointer; max-width:52em; }
+.learn-full input{ flex:none; width:20px; height:20px; margin:3px 0 0; accent-color:var(--accent); }
+.learn-body{ margin-top:20px; max-width:900px; }
+.learn-intro{ margin:0 0 16px; }
+.learn-steps{ list-style:none; margin:0; padding:0; }
+.learn-step{ padding:20px 0 22px; border-top:1px solid var(--border); }
+.learn-step h3{ margin:0 0 6px; font-size:18px; display:flex; flex-wrap:wrap; gap:2px 14px; align-items:baseline; }
+.learn-step .no{ font-size:14px; font-weight:700; color:var(--muted); }
+.learn-step.next .no{ color:var(--accent); }
+.learn-step .when{ font-size:13px; font-weight:500; color:var(--ok); }
+.learn-step p{ margin:6px 0; }
+.learn-read{ display:flex; flex-wrap:wrap; gap:2px 16px; }
+.learn-read a{ min-height:32px; display:inline-flex; align-items:center; }
+.learn-change, .learn-lock{ color:var(--muted); }
 .learn-done{ color:var(--ok); }
-.lt-task{ margin-top:8px; padding:10px; border-radius:8px; background:var(--surface-2); border:1px solid var(--border); }
-.lt-q{ font-weight:700; }
-.lt-opts{ display:flex; flex-direction:column; gap:4px; margin:6px 0; }
-.lt-opt{ display:flex; gap:8px; align-items:flex-start; padding:6px 8px; border-radius:6px; border:1px solid var(--border); background:var(--surface); cursor:pointer; font-size:13.5px; min-height:32px; }
-.lt-opt input{ margin-top:4px; flex:none; width:16px; height:16px; accent-color:var(--accent); }
-.lt-order{ margin:6px 0; padding-left:1.6em; display:flex; flex-direction:column; gap:4px; }
-.lt-order li{ padding:4px 6px 4px 8px; border:1px solid var(--border); border-radius:6px; background:var(--surface); font-size:13.5px; }
-.lt-order li{ display:list-item; }
-.lt-order li > span:first-child{ display:inline; }
+.lt-task{ margin-top:14px; padding:18px 20px 20px; border-radius:4px; background:var(--surface-2); }
+.lt-task .lt-q{ margin-top:0; font-weight:700; font-size:16px; }
+.lt-opts{ display:flex; flex-direction:column; gap:6px; margin:10px 0; }
+.lt-opt{ display:flex; gap:10px; align-items:flex-start; padding:9px 12px; border-radius:4px; background:var(--surface); cursor:pointer; min-height:44px; }
+.lt-opt:hover{ box-shadow:inset 0 0 0 1px var(--border-strong); }
+.lt-opt:has(input:checked){ box-shadow:inset 0 0 0 2px var(--accent); }
+.lt-opt input{ margin-top:4px; flex:none; width:18px; height:18px; accent-color:var(--accent); }
+.lt-order{ margin:10px 0; padding-left:1.8em; display:flex; flex-direction:column; gap:6px; }
+.lt-order li{ padding:8px 10px 8px 12px; border-radius:4px; background:var(--surface); }
 .lt-mv{ float:right; display:inline-flex; gap:4px; margin-left:8px; }
-.lt-mv button{ width:30px; height:28px; border:1px solid var(--border-strong); border-radius:6px; background:var(--surface-2); cursor:pointer; }
+.lt-mv button{ width:36px; min-height:32px; padding:0; }
 .lt-mv button[disabled]{ opacity:.35; cursor:default; }
-.lt-in{ width:100%; font:14px var(--font); padding:8px 10px; border:1px solid var(--border-strong); border-radius:8px; background:var(--surface); color:var(--text); margin:6px 0; }
-.lt-row{ display:flex; gap:8px; margin-top:4px; }
-.lt-check{ border:1px solid var(--text); background:var(--text); color:var(--bg); border-radius:8px; padding:5px 14px; font-weight:700; cursor:pointer; min-height:32px; }
-.lt-fb{ margin:6px 0 0; font-size:13.5px; }
+.lt-in{ width:100%; font:500 15px/1.7 var(--font); padding:10px 12px; border:1px solid var(--border-strong); border-radius:4px; background:var(--surface); color:var(--text); margin:10px 0; }
+.lt-row{ display:flex; gap:8px; margin-top:6px; }
+.lt-check{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); min-height:44px; padding:4px 22px; }
+.lt-check:hover{ background:var(--text); border-color:var(--text); color:var(--bg); }
+.lt-fb{ margin:12px 0 0; }
 .lt-fb:empty{ display:none; }
 .lt-fb.ok{ color:var(--ok); } .lt-fb.ng{ color:var(--bad); }
-.lt-fb.ok b, .lt-fb.ng b{ margin-right:6px; }
-.learn-finish{ margin-top:12px; padding:12px; border-radius:10px; border:1px solid var(--ok); }
-.learn-finish h3{ margin:0 0 4px; font-size:15px; }
-.learn-finish a{ margin-right:12px; text-decoration:underline; }
-.learn-note{ margin:10px 0 0; font-size:12.5px; color:var(--muted); display:flex; flex-wrap:wrap; gap:2px 10px; }
-.learn-note a{ text-decoration:underline; }
-@media (max-width:640px){
-  .learn{ padding:10px 12px; }
-  .learn-open{ margin-left:0; }
-}
+.lt-fb b{ margin-right:6px; }
+.learn-finish{ margin-top:8px; padding:20px 0; border-top:1px solid var(--border); }
+.learn-finish h3{ margin:0 0 6px; font-size:20px; }
+.learn-finish a{ margin-right:14px; }
+.learn-note{ margin:14px 0 0; font-size:13.5px; color:var(--muted); display:flex; flex-wrap:wrap; gap:2px 14px; }
+@media (max-width:640px){ .learn-dots{ display:none; } .lt-task{ padding:14px 14px 16px; } }
 
 /* 段階が変わった瞬間だけ、色と余白をゆっくり変える（動きを減らす設定のときは変えない） */
 .learn-anim body, .learn-anim .hero, .learn-anim .topbar, .learn-anim .tabs, .learn-anim .item, .learn-anim .sec, .learn-anim .hero h1, .learn-anim .panel-title{
@@ -168,13 +169,6 @@
   [data-learn-fx~="compact"] .panel{ padding-top:18px; }
   [data-learn-fx~="compact"] .intro{ margin-bottom:12px; }
 }
-/* スマホでは、コースを開くまで「見た目の段階」をたたんでおく（最初の項目を遠ざけないため） */
-.learn-vmini{ display:none; border:1px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:6px; padding:3px 8px; font-size:12.5px; cursor:pointer; min-height:28px; }
-@media (max-width:640px){
-  .learn-vmini{ display:inline-block; }
-  .learn:not(.open):not(.vopen) .learn-view{ display:none; }
-  .learn-dots{ display:none; }
-}
 
 /* =========================================================
    3. 段階で重なる「大きな変化」（全辞典に共通。learn.js の LAYERS が段階ごとに1つずつ足す）
@@ -182,7 +176,7 @@
       masthead … 段階2：扉（題名の組み方、章の印、使い方の手順）
       toc      … 段階3：目次（広い画面ではタブを左の縦の目次に、つめ見出し）
       entries  … 段階4：項目の組版（箱の羅列をやめ、辞書の項目のように組む）
-      cover    … 段階5：表紙の色（地の色を辞典の色に変え、題名・上・下の帯を濃い色の面に）
+      （段階5＝完成は、learn.js が before.css をやめて dict.css に戻す）
    読みやすさ・キーボード操作の直しは、段階に関係なくいつも有効（dict.css）。
    ========================================================= */
 
@@ -324,37 +318,4 @@
 :root[data-learn-fx~="entries"] details.code{ border-radius:6px; }
 :root[data-learn-fx~="entries"] .next-book .wrap > a{ border:0; border-top:2px solid var(--text); border-radius:0; background:none; padding:12px 0; }
 
-/* ---------- 段階5：表紙の色（ベースカラー） ---------- */
-:root[data-learn-fx~="cover"]{
-  --band:color-mix(in oklab, var(--accent-l) 68%, #06070a);
-  --on-band:#ffffff; --on-band-muted:rgb(255 255 255 / .8); --on-band-line:rgb(255 255 255 / .28);
-  --on-band-accent:var(--accent-d);
-  --bg:color-mix(in srgb, var(--accent-l) 5%, #f6f7f9);
-  --stage:color-mix(in srgb, var(--accent-l) 6%, #eaecf0);
-  --grid:rgb(255 255 255 / .07);
-  --text-0:var(--text); --muted-0:var(--muted); --accent-0:var(--accent); --surface-0:var(--surface);
-}
-:root[data-theme="dark"][data-learn-fx~="cover"]{ --band:color-mix(in oklab, var(--accent-l) 52%, #050608); --bg:color-mix(in srgb, var(--accent-l) 7%, #0d0f12); --stage:color-mix(in srgb, var(--accent-l) 6%, #1d2026); }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"])[data-learn-fx~="cover"]{ --band:color-mix(in oklab, var(--accent-l) 52%, #050608); --bg:color-mix(in srgb, var(--accent-l) 7%, #0d0f12); --stage:color-mix(in srgb, var(--accent-l) 6%, #1d2026); } }
-/* 題名の帯：濃い辞典の色の面。中の文字は白に */
-[data-learn-fx~="cover"] .hero{ background:var(--band); color:var(--on-band); --text:var(--on-band); --muted:var(--on-band-muted); --faint:var(--on-band-muted); --accent:var(--on-band-accent); --border:var(--on-band-line); }
-[data-learn-fx~="cover"] .hero a:not(.part-badge-link){ color:var(--on-band); }
-[data-learn-fx~="cover"] .hero .where a{ color:inherit; }
-[data-learn-fx~="cover"] .hero-mark{ color:rgb(255 255 255 / .13); }
-[data-learn-fx~="cover"] .howto-d > summary{ color:var(--on-band-muted); }
-/* 学習コースの囲みは、紙の色のまま（帯の色を受け継がない） */
-[data-learn-fx~="cover"] .hero .learn{ --text:var(--text-0); --muted:var(--muted-0); --faint:var(--muted-0); --accent:var(--accent-0); --border:var(--border-strong); color:var(--text-0); background:var(--surface-0); border-color:transparent; box-shadow:0 18px 40px -24px rgb(0 0 0 / .55); }
-[data-learn-fx~="cover"] .hero .learn a{ color:var(--accent-0); }
-/* 上の帯と下の帯も、同じ色の面に */
-[data-learn-fx~="cover"] .topbar{ background:var(--band); border-bottom-color:transparent; color:var(--on-band); }
-[data-learn-fx~="cover"] .topbar .brand{ color:var(--on-band); }
-[data-learn-fx~="cover"] .topbar .brand-mark{ background:var(--on-band); color:var(--band); }
-[data-learn-fx~="cover"] .foot{ background:var(--band); color:var(--on-band-muted); border-top:0; margin-top:40px; }
-[data-learn-fx~="cover"] .foot a{ color:var(--on-band); }
-/* 章の印が一度だけ現れる（動きを減らす設定では動かない） */
-@keyframes vd-mark-in{ from{ opacity:0; transform:translateY(18px); } to{ opacity:1; transform:none; } }
-[data-learn-fx~="cover"] .hero-mark{ animation:vd-mark-in .9s cubic-bezier(.22, 1, .36, 1) .1s both; }
-@media (prefers-reduced-motion: reduce){ [data-learn-fx~="cover"] .hero-mark{ animation:none; } }
-/* 上の帯の中の、白い地のボタンと入力欄は、紙の文字色のまま */
-[data-learn-fx~="cover"] .topbar :is(.dict-menu > button, .icon-btn, .search input){ color:var(--text-0); }
-[data-learn-fx~="cover"] .topbar .dict-pop{ color:var(--text-0); }
+/* 最後の段階（完成）は、今の公開版のデザイン（dict.css と covers.js）そのもの。ここには何も書かない。 */

@@ -197,7 +197,7 @@ TABS.push({
       { name:'WebAuthn（パスキー）', en:'パスワードなしログイン', desc:'指紋・顔認証・端末のPINでログインする仕組み。フィッシングに強い。' },
       { name:'File System Access API', en:'ローカルファイルの直接編集（Chrome）', desc:'ユーザーのPCのファイルやフォルダを開いて上書き保存できる。Webでテキストエディタや画像編集ソフトを作れる。' },
       { name:'WebGPU / WebGL', en:'GPUで描画・計算', desc:'3Dグラフィックスや、ブラウザ内でのAI推論を高速化する。Three.jsやTransformers.jsが内部で使う。' },
-      { name:'Popover API / <dialog>', en:'ポップアップ・モーダルを標準機能で', desc:'JSなし（またはわずか）でポップオーバーやモーダルダイアログを作れる。フォーカス管理やEscキーで閉じる動作も標準で付く。（UIコンポーネント辞典参照）' },
+      { name:'Popover API / &lt;dialog&gt;', en:'ポップアップ・モーダルを標準機能で', desc:'JSなし（またはわずか）でポップオーバーやモーダルダイアログを作れる。フォーカス管理やEscキーで閉じる動作も標準で付く。（UIコンポーネント辞典参照）' },
     ]},
   ]
 });

@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Vibe Coding 辞典のファビコン：開いた辞典と、ページの間の「<>」 -->
-  <rect width="64" height="64" rx="14" fill="#1a1a1e"/>
-  <path d="M10 17c7-3 14-3 21 1v32c-7-4-14-4-21-1z" fill="#ffffff"/>
-  <path d="M54 17c-7-3-14-3-21 1v32c7-4 14-4 21-1z" fill="#d9d6ff"/>
-  <path d="M22 28l-5 5 5 5M42 28l5 5-5 5" fill="none" stroke="#5b4ff5" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Vibe Coding 辞典のファビコン：棚に並ぶ3冊（表紙の色と同じ、群青・からし・朱） -->
+  <rect width="64" height="64" rx="8" fill="#ffffff"/>
+  <path d="M9 8h15v44H9z" fill="#233f9f"/>
+  <path d="M26 17h13v35H26z" fill="#efbb35"/>
+  <path d="M48.500 14h11v38h-11z" fill="#d63d22" transform="rotate(-14 48.500 52)"/>
+  <path d="M4 52h57v5H4z" fill="#1f2328"/>
 </svg>

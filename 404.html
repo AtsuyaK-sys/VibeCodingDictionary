@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja">
+<html lang="ja" data-cover>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,17 +13,23 @@
 <meta property="og:url" content="https://atsuyak-sys.github.io/VibeCodingDictionary/404.html">
 <meta property="og:image" content="https://atsuyak-sys.github.io/VibeCodingDictionary/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#1a1a1e">
+<meta name="theme-color" content="#d63d22">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- /vd:head -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
 <link rel="stylesheet" href="assets/dict.css">
 <style>
-  .nf{ max-width:640px; padding:64px 0 80px; }
-  .nf h1{ font-size:28px; margin:0 0 12px; }
-  .nf p{ color:var(--muted); }
-  .nf ul{ padding-left:1.2em; }
+  :root{ --g:#d63d22; --i:#ffffff; }
+  body{ min-height:100vh; background:var(--g); color:var(--i); --focus:var(--i); }
+  .nf{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 520px); gap:32px 64px; align-items:center; min-height:calc(100vh - var(--topbar-h)); }
+  .nf h1{ margin:0 0 16px; font-size:clamp(32px, 5vw, 60px); line-height:1.2; word-break:auto-phrase; }
+  .nf p{ margin:0; max-width:32em; font-size:16px; }
+  .nf ul{ margin:24px 0 0; padding:0; list-style:none; }
+  .nf li a{ display:inline-flex; align-items:center; min-height:44px; color:inherit; font-size:16px; font-weight:700; }
+  .nf svg{ display:block; width:100%; height:auto; overflow:visible; }
+  @media (max-width:800px){ .nf{ grid-template-columns:minmax(0, 1fr); align-content:center; padding-top:32px; padding-bottom:0; } .nf svg{ max-width:300px; margin-left:auto; } }
 </style>
 </head>
 <body>
@@ -31,6 +37,7 @@
 <a class="skip-link" href="#main">本文へ移動</a>
 <header class="topbar"><div class="wrap"><a class="brand" href="index.html"><span class="brand-mark">VC</span><span class="brand-text">Vibe Coding 辞典</span></a></div></header>
 <main id="main" tabindex="-1"><div class="wrap nf">
+<div>
   <h1>ページが見つかりません</h1>
   <p>お探しのページは、名前が変わったか、まだ無いページです。URL に打ちまちがいがないかも確かめてください。</p>
   <ul>
@@ -38,6 +45,8 @@
     <li><a href="start.html">はじめてガイドへ</a></li>
     <li><a href="https://github.com/AtsuyaK-sys/VibeCodingDictionary/issues/new?template=mistake.yml" target="_blank" rel="noopener">リンクの誤りを知らせる（GitHub）</a></li>
   </ul>
+</div>
+<svg viewBox="0 0 400 400" aria-hidden="true" focusable="false"><g fill="#ffffff"><path d="M28 20h60v60h-60z"/><path d="M100 20h60v60h-60z"/><path d="M172 20h60v60h-60z"/><path d="M244 20h60v60h-60z"/><path d="M316 20h60v60h-60z"/><path d="M28 92h60v60h-60z"/><path d="M100 92h60v60h-60z"/><path d="M172 92h60v60h-60z"/><path d="M316 92h60v60h-60z"/><path d="M28 164h60v60h-60z"/><path d="M100 164h60v60h-60z"/><path d="M172 164h60v60h-60z"/><path d="M244 164h60v60h-60z"/><path d="M316 164h60v60h-60z"/><path d="M28 236h60v60h-60z"/><path d="M100 236h60v60h-60z"/><path d="M172 236h60v60h-60z"/><path d="M244 236h60v60h-60z"/><path d="M316 236h60v60h-60z"/><path d="M28 308h60v60h-60z"/><path d="M100 308h60v60h-60z"/><path d="M172 308h60v60h-60z"/><path d="M244 308h60v60h-60z"/><path d="M316 308h60v60h-60z"/></g><path fill="#1f2328" d="M244 92h60v60h-60z"/><path fill="#efbb35" d="M268 236l78-26 26 78-78 26z"/></svg>
 </div></main>
 </body>
 </html>

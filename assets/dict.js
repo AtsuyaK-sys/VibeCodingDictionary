@@ -48,7 +48,7 @@ const luminance = (c) => { const [r, g, b] = hexRGB(c).map(v => { v /= 255; retu
 const contrast = (a, b) => { const x = luminance(a), y = luminance(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
 const mixHex = (a, b, t) => { const x = hexRGB(a), y = hexRGB(b); return toHex(x.map((v, i) => v + (y[i] - v) * t)); };
 // 明るい画面・暗い画面で使う背景（学習の段階で背景を選び直す分も含める）
-const BG_LIGHT = ['#ffffff', '#f6f5f1', '#f7f8fa', '#fbfaf7'], BG_DARK = ['#16171b', '#0e0f12', '#121417', '#1b1c21'];
+const BG_LIGHT = ['#ffffff', '#f6f5f1', '#f7f8fa', '#fbfaf7', '#f3f5f7'], BG_DARK = ['#16171b', '#0e0f12', '#121417', '#1b1c21', '#15181c', '#1b1f24', '#20252b'];
 function readable(color, bgs, toward){
   for (let t = 0; t <= 1.0001; t += .03){
     const c = mixHex(color, toward, t), soft = bgs.map(b => mixHex(b, color, .12));
@@ -69,6 +69,28 @@ function setAccent(color){
   const t = tone(color), st = document.documentElement.style;
   st.setProperty('--accent-l', t.l); st.setProperty('--accent-d', t.d);
   st.setProperty('--accent-ink-l', t.inkL); st.setProperty('--accent-ink-d', t.inkD);
+}
+
+/* ---- 表紙（assets/covers.js） ----
+   coverOf(ファイル名) … その辞典の表紙 { g, i, a, t, art }。無ければ null
+   cover(ファイル名)   … 表紙の要素。一覧・関連する辞典・次の1冊で使う（題名は飾りなので読み上げない。リンクの側に名前を付ける）
+   paint()             … このページの色を決める。ふだんは表紙の色、学習コースの「直す前」を見ている間だけ前の色 */
+const coverOf = (file) => (window.VD_COVERS || {})[String(file || '').split(/[?#]/)[0].replace(/\.html$/, '')] || null;
+const artOf = (c) => `<svg viewBox="0 0 400 400" aria-hidden="true" focusable="false">${c.art}</svg>`;
+function cover(file, noTitle){
+  const c = coverOf(file); if (!c) return null;
+  const len = Math.max(...c.t.map(x => [...x].reduce((n, ch) => n + (ch.charCodeAt(0) > 255 ? 1 : /[A-Z]/.test(ch) ? .72 : .58), 0)));
+  return h('span', { class:'vd-cv' + (noTitle ? ' no-t' : ''), 'aria-hidden':'true', style:`--g:${c.g};--i:${c.i};--s:${Math.min(c.t.length > 1 ? 13.5 : 16, 86 / len).toFixed(2)}cqw`, html:(noTitle ? '' : `<span class="vd-cv-t">${c.t.map(x => `<span>${x}</span>`).join('')}</span>`) + artOf(c) });
+}
+// 題名のかっこ書き（例：動きの計算辞典（数学・物理））は、小さく次の行へ
+const titleParts = (t) => { const m = /^(.+?)（(.+)）$/.exec(t); return m ? [m[1], h('span', { class:'h-sub' }, m[2])] : [t]; };
+let pageAccent = null;
+function paint(){
+  const root = document.documentElement, c = root.dataset.look === 'before' ? null : coverOf(location.pathname.split('/').pop());
+  root.toggleAttribute('data-cover', !!c);
+  ['g', 'i'].forEach(k => c ? root.style.setProperty('--' + k, c[k]) : root.style.removeProperty('--' + k));
+  const a = c ? c.a : pageAccent; if (a) setAccent(a);
+  const m = document.querySelector('meta[name="theme-color"]'); if (m && c) m.content = c.g;
 }
 
 /* ---- 辞典の一覧（ポータル・メニュー共通） ---- */
@@ -292,10 +314,10 @@ function toggleTheme(){
   try{ localStorage.setItem(THEME_KEY, next); }catch(e){}
 }
 // 区分の印（①本編 など）。色だけに頼らず、番号と名前で示す
-function partBadge(p){ return h('span', { class:'part-badge', style:'--c:' + p.color }, p.mark + ' ' + p.label); }
+function partBadge(p){ return h('span', { class:'part-badge', style:'--c:' + p.color }, h('span', { class:'pm' }, p.mark + ' '), p.label); }
 function topbar(opts){
   const here = location.pathname.split('/').pop() || 'index.html';
-  const pop = h('nav', { class:'dict-pop', id:'dict-pop', 'aria-label':'辞典の一覧' });
+  const pop = h('div', { class:'dp-in' }), popBox = h('nav', { class:'dict-pop', id:'dict-pop', 'aria-label':'辞典の一覧' }, pop);
   pop.append(h('a', { href:'index.html', class: here === 'index.html' ? 'cur' : null }, h('span', { class:'ic' }, '⌂'), '辞典トップ（ポータル）'));
   pop.append(h('a', { href:'progress.html', class: here === 'progress.html' ? 'cur' : null }, h('span', { class:'ic' }, '✓'), '学習の記録'));
   pop.append(h('a', { href:'favorites.html' }, h('span', { class:'ic' }, '★'), 'お気に入り'));
@@ -312,8 +334,8 @@ function topbar(opts){
     });
   });
   // 開いているかどうかを aria-expanded で伝え、Esc で閉じてボタンに戻る
-  const mbtn = h('button', { type:'button', 'aria-expanded':'false', 'aria-controls':'dict-pop', onclick:(e) => { e.stopPropagation(); openMenu(!menu.classList.contains('open')); } }, '辞典一覧 ▾');
-  const menu = h('div', { class:'dict-menu' }, mbtn, pop);
+  const mbtn = h('button', { type:'button', 'aria-expanded':'false', 'aria-controls':'dict-pop', onclick:(e) => { e.stopPropagation(); openMenu(!menu.classList.contains('open')); } }, '辞典を選ぶ');
+  const menu = h('div', { class:'dict-menu' }, mbtn, popBox);
   function openMenu(on, back){ menu.classList.toggle('open', on); mbtn.setAttribute('aria-expanded', String(on)); if (!on && back) mbtn.focus(); }
   document.addEventListener('click', (e) => { if (!menu.contains(e.target)) openMenu(false); });
   menu.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('open')){ e.stopPropagation(); openMenu(false, true); } });
@@ -367,7 +389,7 @@ function related(){
   return h('aside', { class:'related', 'aria-labelledby':'related-h' }, h('div', { class:'wrap' },
     h('h2', { id:'related-h', class:'rel-h' }, '関連する辞典'),
     h('ul', { class:'rel-list' }, list.map(x => { const p = partOf(x);
-      return h('li', null, h('a', { href:x.file, style:toneStyle(x.accent || '#6d4cff') }, h('span', { class:'ic', 'aria-hidden':'true' }, x.icon), h('span', { class:'rt' }, p ? partBadge(p) : null, h('b', null, x.title), h('small', null, x.use)))); }))));
+      return h('li', null, h('a', { href:x.file, 'aria-label':x.title + '：' + x.use, style:toneStyle(x.accent || '#6d4cff') }, cover(x.file), h('span', { class:'ic', 'aria-hidden':'true' }, x.icon), h('span', { class:'rt' }, p ? partBadge(p) : null, h('b', null, x.title), h('small', null, x.use)))); }))));
 }
 function nextBook(){
   const d = dictOf(location.pathname.split('/').pop()), p = partOf(d);
@@ -377,11 +399,20 @@ function nextBook(){
   if (!nx || nx === d) return null;
   return h('aside', { class:'next-book', 'aria-label':'次の1冊' }, h('div', { class:'wrap' },
     h('p', { class:'nb-lbl' }, '次の1冊'),
-    h('a', { href:nx.file }, h('b', null, nx.title), h('span', null, nx.use)),
+    h('a', { href:nx.file }, cover(nx.file, true), h('b', null, nx.title), h('span', null, nx.use)),
     h('p', { class:'nb-sub' }, h('a', { href:'index.html#' + p.id }, partBadge(p), ' ' + p.name + 'の一覧へ'), h('a', { href:'progress.html' }, '学習の記録'))));
 }
 
 /* ---- 項目 ---- */
+// 並びの最後などに1つだけ残った見本は、横長（左に見本、右に説明）にして、右の空きを残さない
+function soloMark(grid){
+  const cs = getComputedStyle(grid), cols = grid.clientWidth ? cs.gridTemplateColumns.split(' ') : [];
+  let row = [];
+  const end = () => { if (row.length === 1 && cols.length > 1 && row[0].querySelector(':scope > .stage')){ row[0].classList.add('solo'); row[0].style.setProperty('--sw', cols[0]); } row = []; };
+  const items = [...grid.children].filter(e => { e.classList.remove('solo'); return e.offsetWidth; });
+  items.forEach(e => { if (e.classList.contains('wide')) return end(); row.push(e); if (row.length === cols.length) row = []; });
+  end();
+}
 function renderItem(it, layout){
   const isRow = layout === 'rows';
   const art = h('article', { class:'item' + (isRow ? ' row' : '') + (it.wide ? ' wide' : ''), id: it.id || null });
@@ -413,7 +444,7 @@ function renderItem(it, layout){
       if (Math.abs(w - mountedW) > 1 || dprChanged) mount();
     });
     if (it.hint) stage.append(h('span', { class:'hint' }, it.hint));
-    if (it.replay !== false) stage.append(h('button', { class:'replay', type:'button', title:'もう一度再生', 'aria-label':'もう一度再生', onclick: mount }, '↻'));
+    if (it.replay !== false) stage.append(h('button', { class:'replay', type:'button', title:'もう一度再生', 'aria-label':'もう一度再生', onclick: mount, html:'<span class="rp-0">↻</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 6.2A6 6 0 1 0 15 9.6"/><path d="M14.6 2.4v4.2h-4.2"/></svg><span class="rp-1">もう一度</span>' }));
     art.append(stage);
   }
 
@@ -447,40 +478,43 @@ function renderItem(it, layout){
   } else {
     body.append(head);
   }
-  if (it.desc) body.append(h('p', { class:'desc', html: it.desc }));
-  if (!isRow && tags) body.append(tags);
+  // A＝説明の側（説明・札・数値・出典・リンク）、B＝持ち帰る側（指示例・コード）。幅の広い見本では左右に並べる
+  const A = h('div', { class:'ib-a' }), B = h('div', { class:'ib-b' });
+  if (it.desc) A.append(h('p', { class:'desc', html: it.desc }));
+  if (!isRow && tags) A.append(tags);
   if (it.meta && it.meta.length){
-    body.append(h('dl', { class:'meta' }, it.meta.map(m => h('div', null, h('dt', null, m[0]), h('dd', { html: m[1] })))));
+    A.append(h('dl', { class:'meta' }, it.meta.map(m => h('div', null, h('dt', null, m[0]), h('dd', { html: m[1] })))));
   }
   // 数値のメモ（時間・イージング・動く量など。見本の中の実際の値）と、動きを減らす設定のときの代わり
   if (it.recipe && it.recipe.length){
-    body.append(h('div', { class:'recipe' }, h('p', { class:'recipe-h' }, '数値のメモ'),
+    A.append(h('div', { class:'recipe' }, h('p', { class:'recipe-h' }, '数値のメモ'),
       h('dl', null, it.recipe.map(m => h('div', null, h('dt', null, m[0]), h('dd', { html: m[1] }))))));
   }
-  if (it.reduce) body.append(h('p', { class:'reduce' }, h('b', null, '動きを減らす設定では'), h('span', { html: it.reduce })));
+  if (it.reduce) A.append(h('p', { class:'reduce' }, h('b', null, '動きを減らす設定では'), h('span', { html: it.reduce })));
   if (it.prompt){
     const ps = [].concat(it.prompt);
-    body.append(h('div', { class:'prompt' },
+    B.append(h('div', { class:'prompt' },
       h('div', { class:'prompt-head' }, h('span', null, 'AIへの指示例'), copyBtn(() => ps.join('\n'))),
       ps.map(p => h('p', { text: p }))));
   }
-  if (it.code) body.append(codeBlock(it.code, it.codeLabel));
-  if (it.code2) body.append(codeBlock(it.code2, it.code2Label));
+  if (it.code) B.append(codeBlock(it.code, it.codeLabel));
+  if (it.code2) B.append(codeBlock(it.code2, it.code2Label));
   if (it.try){
     const out = h('div', { hidden:true });
     const btn = h('button', { class:'try-btn', type:'button', onclick: () => runTry(it.try, out) }, it.try.label || '▶ 実際に呼び出す');
-    body.append(btn, out);
+    B.append(btn, out);
   }
   // 出典と確認日（変わりやすい情報に付ける）、確認の程度（未確認のことがあれば書く）
-  if (it.source || it.checked || it.verify) body.append(checkedLine(it));
+  if (it.source || it.checked || it.verify) A.append(checkedLine(it));
   // 元になった作品・製品（見本が、だれかの作品や製品の表現を再現しているとき）
   if (it.origin){
-    body.append(h('p', { class:'checked origin' }, h('span', null, '元になった物：', [].concat(it.origin).map((x, i) => [i ? '・' : '', Array.isArray(x) ? h('a', { href:x[1], target:'_blank', rel:'noopener' }, x[0]) : x]))));
+    A.append(h('p', { class:'checked origin' }, h('span', null, '元になった物：', [].concat(it.origin).map((x, i) => [i ? '・' : '', Array.isArray(x) ? h('a', { href:x[1], target:'_blank', rel:'noopener' }, x[0]) : x]))));
   }
   const links = [];
   if (it.url) links.push(['公式・詳細 ↗', it.url]);
   (it.links || []).forEach(l => links.push(l));
-  if (links.length) body.append(h('div', { class:'links' }, links.map(l => h('a', { href:l[1], target:'_blank', rel:'noopener' }, l[0]))));
+  if (links.length) A.append(h('div', { class:'links' }, links.map(l => h('a', { href:l[1], target:'_blank', rel:'noopener' }, l[0]))));
+  body.append(A); if (B.childNodes.length) body.append(B);
   art.append(body);
   return { el: art, mount };
 }
@@ -554,7 +588,7 @@ function switcher(el, cfg){
 
 /* ---- ページ全体 ---- */
 function render(cfg){
-  if (cfg.accent) setAccent(cfg.accent);
+  pageAccent = cfg.accent || null; paint();
   assignLevels(cfg, location.pathname.split('/').pop() || 'index.html');   // 項目の段階（data/levels.js）
   document.title = cfg.title + ' | Vibe Coding 辞典';
   const tb = topbar(cfg);
@@ -604,11 +638,12 @@ function render(cfg){
       }
       if (sec.html) s.append(h('div', { class:'custom-block', html: sec.html }));
       if (sec.table){
-        const tbl = h('table', { class:'data' });
-        tbl.append(h('thead', null, h('tr', null, sec.table.head.map(x => h('th', { html:x })))));
-        const tb2 = h('tbody');
+        // スマホでは1行を1つのまとまりに積む（dict.css）。積んでも表として読み上げられるよう、役目を書いておく
+        const heads = sec.table.head.map(strip), tbl = h('table', { class:'data' + (heads.length > 3 ? ' many' : ''), role:'table' });
+        tbl.append(h('thead', { role:'rowgroup' }, h('tr', { role:'row' }, sec.table.head.map(x => h('th', { role:'columnheader', html:x })))));
+        const tb2 = h('tbody', { role:'rowgroup' });
         sec.table.rows.forEach((r, ri) => {
-          const tr = h('tr', null, r.map(x => h('td', { html: String(x) })));
+          const tr = h('tr', { role:'row' }, r.map((x, i) => h('td', { role:'cell', 'data-l':i ? heads[i] || null : null, html: String(x) })));
           tr.dataset.s = norm(r.join(' '));
           const lv = sec._lvRows && sec._lvRows[ri];
           if (isLv(lv)){ tr.dataset.lv = lv; if (tr.firstChild) tr.firstChild.append(levelBadge(lv)); }
@@ -629,6 +664,7 @@ function render(cfg){
           count++;
         });
         s.append(grid);
+        if (layout !== 'rows') watchResize(grid, () => soloMark(grid));
       }
       if (sec.after) s.append(h('div', { class:'note ' + (sec.after.type || 'point'), html: '<b>' + (sec.after.label || 'ポイント') + '</b>' + sec.after.text }));
       wrap.append(s);
@@ -645,28 +681,30 @@ function render(cfg){
 
   const here = dictOf(location.pathname.split('/').pop()), part = partOf(here);
   const hero = h('section', { class:'hero' }, h('div', { class:'wrap' },
-    part ? h('p', { class:'where' }, h('a', { href:'index.html#' + part.id, title:part.label + 'の一覧を見る' }, partBadge(part)), h('span', null, part.name + ' › ' + here.group)) : null,
+    here && coverOf(here.file) ? h('div', { class:'hero-art', 'aria-hidden':'true', html:artOf(coverOf(here.file)) }) : null,
+    part ? h('p', { class:'where' }, h('a', { href:'index.html#' + part.id, title:part.label + 'の一覧を見る' }, partBadge(part)), h('span', null, h('span', { class:'pn' }, part.name + ' › '), here.group)) : null,
     h('p', { class:'eyebrow' }, (cfg.icon ? cfg.icon + '  ' : '') + (cfg.en || '')),
-    h('h1', null, cfg.title),
+    h('h1', null, ...titleParts(cfg.title)),
     part ? h('p', { class:'doing', style:'--c:' + part.color }, h('b', null, 'ここですること'), h('span', null, here.use), part.id === 'extra' ? h('small', null, 'この辞典は別冊で、バイブコーディングの本編とは別のテーマです。', here.rel ? 'つながり：' + here.rel + '。' : null) : part.id === 'other' ? h('small', null, 'この辞典は「その他」で、語彙の辞典ではなく、AIで用事を進める手順をまとめています。') : part.id === 'base' ? h('small', null, '本編で作ったものを、理解・点検・公開するときに使います。') : null) : null,
     cfg.lead ? leadBlock(cfg.lead) : null,
     h('div', { class:'stats' },
       h('span', { class:'stat' }, h('b', null, String(total)), ' 項目'),
       h('span', { class:'stat' }, h('b', null, String(cfg.tabs.length)), ' カテゴリ'),
       here && META[here.file] ? h('span', { class:'stat' }, '最終更新 ', h('b', null, h('time', { datetime:META[here.file].updated }, fmtDate(META[here.file].updated)))) : null,
-      (cfg.stats || []).map(s => h('span', { class:'stat', html:s }))),
-    cfg.howto ? h('details', { class:'howto-d', open: matchMedia('(min-width: 641px)').matches }, h('summary', null, 'この辞典の使い方'),
+      (cfg.stats || []).map(s => h('span', { class:'stat', html:s })))));
+  const guide = h('section', { class:'guide', 'aria-label':'使い方と学習コース' }, h('div', { class:'wrap' },
+    cfg.howto ? h('details', { class:'howto-d' }, h('summary', null, 'この辞典の使い方'),
       h('div', { class:'howto' }, cfg.howto.map(x => h('div', null, h('b', null, x[0]), h('span', { html:x[1] }))))) : null));
 
   const lvf = levelFilter({ main, panels, tabBtns, rerun:() => runSearch(tb.input.value) });   // 初心者向け／発展のしぼり込み
   if (lvf) main.prepend(lvf.bar);
   const fcf = facetFilter({ main, panels, tabBtns, cfg, file:location.pathname.split('/').pop() || 'index.html', lvf, rerun:() => runSearch(tb.input.value) });   // 札（手ざわり・用途など）でしぼり込む
   if (fcf) (lvf ? lvf.bar.after(fcf.bar) : main.prepend(fcf.bar));
-  document.body.append(hero, nav, main, related(), nextBook(), footer(), toTop());
+  document.body.append(hero, guide, nav, main, related(), nextBook(), footer(), toTop());
   tabEdges();
   markArrows(document.body);
   favMount(panels);   // 項目と表の行に「お気に入り」の ☆
-  if (window.LEARN) window.LEARN.mount({ hero });
+  if (window.LEARN) window.LEARN.mount({ hero, guide });
 
   function mountPanel(p){
     if (p.mounted) return;
@@ -1198,7 +1236,7 @@ function facetFilter(ctx){
   const status = h('p', { class:'fc-status', 'aria-live':'polite' });
   const note = h('p', { class:'fc-note', 'aria-live':'polite', hidden:true });
   const clear = h('button', { type:'button', class:'fc-clear', hidden:true, onclick:() => { Object.keys(cur).forEach(k => delete cur[k]); changed(); const r = radios.find(x => x.checked) || radios[0]; if (r) r.focus(); } }, 'しぼり込みを外す');
-  const box = h('details', { class:'fc-box', open: matchMedia('(min-width: 641px)').matches },
+  const box = h('details', { class:'fc-box' },
     h('summary', null, h('span', { class:'fc-title' }, F.title || '札でしぼり込む'), summaryNow),
     h('div', { class:'fc-body' }, groups, h('div', { class:'fc-foot' }, status, clear), note));
   const bar = h('div', { class:'wrap fc-bar' }, box);
@@ -1242,6 +1280,6 @@ function facetFilter(ctx){
   paint();
   return { bar, shows:(el) => !active() || shows(el), searched, set };
 }
-window.VD = { UPDATED, META, fmtDate, REPO, REPORT_URL, render, switcher, h, copyText, copyBtn, codeBlock, toast, loop, canvas, annotate, DICTS, EXTRA, GROUPS, PARTS, partOf, dictOf, partBadge, toggleTheme, tone, toneStyle, contrast, setAccent, assignLevels, assignFacets, facetFilter, LEVEL_NAME, levelBadge, readLevel, saveLevel,
+window.VD = { UPDATED, META, fmtDate, REPO, REPORT_URL, render, switcher, h, copyText, copyBtn, codeBlock, toast, loop, canvas, annotate, DICTS, EXTRA, GROUPS, PARTS, partOf, dictOf, partBadge, toggleTheme, tone, cover, coverOf, paint, toneStyle, contrast, setAccent, assignLevels, assignFacets, facetFilter, LEVEL_NAME, levelBadge, readLevel, saveLevel,
   FAV_KEY, favList, favSave, favClean, favKey, favHref, favTopLink };
 })();
