@@ -39,7 +39,7 @@ TABS.push({ id:'start', label:'はじめる', icon:'▶',
   sections:[
     C('触って理解する', [
       { name:'どの届け方にする？', en:'Pick a transport', h:360, wide:true, tags:['クイズ','最重要'],
-        demo:'<div class="kt"><div class="rt-qs qz kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="rt-qs qz"></div><div class="kt-verdict res"></div></div>',
         init:(el) => sorter(el, WQ, WAYS),
         desc:'迷ったら、<b>ポーリング → SSE → WebSocket</b> の順に、足りるかを考えます。後ろほど速くて自由ですが、サーバーの準備と、切れたときの手当てが増えます。<b>映像・音声</b>だけは WebRTC です。',
         prompt:'作りたい物（内容を書く）で、画面の情報をすぐ新しくしたい。ポーリング・SSE・WebSocket・WebRTC のどれが合うか、理由・費用・置き場所（ホスティング）まで比べて提案して。' },
@@ -65,7 +65,7 @@ TABS.push({ id:'poll', label:'ポーリング', icon:'⟳',
   sections:[
     C('触って理解する', [
       { name:'間隔と回数のつり合い', en:'Polling cost', h:270, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="rt-ctl"><b>聞く間隔</b><input type="range" class="iv" min="0" max="7" step="1" value="3" aria-label="聞く間隔"><em></em><b>見ている人数</b><input type="range" class="us" min="0" max="5" step="1" value="2" aria-label="見ている人数"><em></em></div><div class="rt-big bg kt-grow"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="rt-ctl"><b>聞く間隔</b><input type="range" class="iv" min="0" max="7" step="1" value="3" aria-label="聞く間隔"><em></em><b>見ている人数</b><input type="range" class="us" min="0" max="5" step="1" value="2" aria-label="見ている人数"><em></em></div><div class="rt-big bg"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const IV = [1, 2, 5, 10, 30, 60, 300, 900], US = [1, 10, 100, 1000, 10000, 100000];
           const run = () => { const iv = IV[+$(el, '.iv').value], us = US[+$(el, '.us').value], p = RTC.poll(iv, us);
             $(el, '.iv').nextElementSibling.textContent = iv >= 60 ? iv / 60 + ' 分' : iv + ' 秒'; $(el, '.us').nextElementSibling.textContent = us.toLocaleString('ja-JP') + ' 人';
@@ -91,7 +91,7 @@ TABS.push({ id:'sse', label:'SSE', icon:'⇣',
   sections:[
     C('触って理解する', [
       { name:'イベントの流れを読む', en:'Event stream format', h:390, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="rt-two"><textarea class="kt-in mono rt-src src" spellcheck="false" aria-label="サーバーが送る文字（text/event-stream）"></textarea><div class="rt-evs ev kt-scroll"></div></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="rt-two"><textarea class="kt-in mono rt-src src" spellcheck="false" aria-label="サーバーが送る文字（text/event-stream）"></textarea><div class="rt-evs ev"></div></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const src = $(el, '.src'); src.value = SSE0;
           const run = () => { const r = RTC.sseParse(src.value);
             $(el, '.ev').innerHTML = (r.events.map((e, i) => `<div><span class="nm">${esc(e.event)}</span>${e.id ? `<span class="id">id ${esc(e.id)}</span>` : ''}<pre>${esc(e.data)}</pre></div>`).join('') || '<p>まだイベントはありません。</p>') + r.notes.map(n => `<div class="${n.kind}"><small>${n.line} 行目：${n.kind === 'comment' ? '注釈（無視される）' : esc(n.text)}</small></div>`).join('');
@@ -117,7 +117,7 @@ TABS.push({ id:'ws', label:'WebSocket', icon:'⇅',
   sections:[
     C('触って理解する', [
       { name:'つなぎ直す間隔をずらす', en:'Backoff & jitter', h:360, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="kt-row"><b class="rt-k">間隔</b><span class="s1"></span></div><div class="rt-bk bk"></div><div class="kt-row"><b class="rt-k">1000 人が同時に切れたら、1回目はいつ来る？</b></div><div class="rt-hist hs kt-grow"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><b class="rt-k">間隔</b><span class="s1"></span></div><div class="rt-bk bk"></div><div class="kt-row rt-h"><b class="rt-k">1000 人が同時に切れたら、1回目はいつ来る？</b></div><div class="rt-hist hs"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const MODES = ['毎回1秒', '倍にしていく', '倍＋ゆらぎ'];
           const run = (m) => { const d = m === 0 ? [1, 1, 1, 1, 1, 1] : RTC.backoff(6, 1, 30, m === 2, 3), h = RTC.herd(1000, 1, m === 2, 11, 0.1), mx = Math.max(...d);
             $(el, '.bk').innerHTML = d.map((x, i) => `<div><small>${i + 1}回目</small><i style="width:${Math.max(4, x / mx * 100)}%"></i><b>${x} 秒</b></div>`).join('');
@@ -127,7 +127,7 @@ TABS.push({ id:'ws', label:'WebSocket', icon:'⇅',
         desc:'切れたらすぐつなぎ直すのは、まちがいの元です。<b>指数バックオフ</b>（1秒・2秒・4秒…と倍にして、上限で止める）に、<b>ゆらぎ（ジッター）</b>を加えて、みんなの時刻をずらします。そうしないと、サーバーが直った瞬間に全員が殺到して、また落ちます。',
         prompt:'このWebSocket のクライアント（コードを貼る）に、切れたときのつなぎ直しを付けて。指数バックオフ（上限30秒）とゆらぎを入れ、つながったら回数を0に戻し、ページが見えていない間は試さないようにして。' },
       { name:'閉じたときの番号', en:'Close codes', h:300, tags:['体験'],
-        demo:'<div class="kt"><div class="kt-row"><span class="s1"></span></div><div class="rt-code cd kt-grow"></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><span class="s1"></span></div><div class="rt-code cd"></div></div>',
         init:(el) => { $(el, '.s1').replaceWith(seg(CODES, i => { const [n, cls, t] = RTC.CLOSE[CODES[i]]; $(el, '.cd').innerHTML = `<b class="${cls}">${CODES[i]}</b><div><strong>${n}</strong><p>${t}</p></div>`; }).el); },
         desc:'WebSocket が閉じると、<code>close</code> のイベントで<b>番号（code）</b>が分かります。1006 は「何も言わずに切れた」で、ネットの切断やサーバーの落ちのときに出ます。<b>1008 のように、つなぎ直しても同じ結果になる番号</b>では、つなぎ直しをやめてログインし直してもらいます。',
         prompt:null },
@@ -150,10 +150,10 @@ TABS.push({ id:'webrtc', label:'WebRTC', icon:'🎥',
   sections:[
     C('触って理解する', [
       { name:'どの道でつながる？', en:'NAT traversal', h:330, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="kt-row"><b class="rt-k">Aさんの場所</b><span class="s1"></span></div><div class="kt-row"><b class="rt-k">Bさんの場所</b><span class="s2"></span></div><div class="rt-path pt kt-grow"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><b class="rt-k">Aさんの場所</b><span class="s1"></span></div><div class="kt-row"><b class="rt-k">Bさんの場所</b><span class="s2"></span></div><div class="rt-path pt"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { let a = 'nat', b = 'nat';
           const run = () => { const r = RTC.natPath(a, b), L = { direct:'直接', stun:'STUN で住所を調べて直接', maybe:'直接（失敗したら TURN）', turn:'TURN サーバーが中継' };
-            $(el, '.pt').innerHTML = `<div class="p ${r.path}"><span>👤 A</span><i>${r.path === 'turn' ? '── 🛰 TURN ──' : r.path === 'maybe' ? '─ ─ ─ ─ ─' : '────────'}</i><span>B 👤</span></div><b>${L[r.path]}</b>`;
+            $(el, '.pt').innerHTML = `<div class="p ${r.path}"><span>A</span><i>${r.path === 'turn' ? '<em>TURN</em>' : ''}</i><span>B</span></div><b>${L[r.path]}</b>`;
             verdict($(el, '.res'), r.path === 'turn' ? 'warn' : 'ok', r.note + (r.path !== 'direct' ? '<small>どの場合も、最初に住所を教え合う<b>シグナリング</b>のサーバーは要ります。</small>' : '')); };
           $(el, '.s1').replaceWith(seg(NAT.map(x => x[1]), i => { a = NAT[i][0]; run(); }, 1).el);
           $(el, '.s2').replaceWith(seg(NAT.map(x => x[1]), i => { b = NAT[i][0]; run(); }, 1).el); run(); },
