@@ -48,7 +48,7 @@ IT.toast = US.item({
     .uc-toast .jobs li{ display:grid; grid-template-columns:104px 88px 1fr auto 120px; align-items:center; gap:0 16px; min-height:64px; border-bottom:1px solid var(--line); }
     .uc-toast .time{ font-size:15px; font-variant-numeric:tabular-nums; }
     .uc-toast .jobs b{ font-size:17px; }
-    .uc-toast .what, .uc-toast .now{ font-size:14px; color:var(--soft); word-break:auto-phrase; }
+    .uc-toast .what, .uc-toast .now{ font-size:14px; color:var(--soft); word-break:keep-all; overflow-wrap:anywhere; }
     .uc-toast .jobs button{ border:1px solid var(--main); background:var(--main); color:#fff; }
     .uc-toast .jobs button:hover{ background:#17492f; }
     .uc-toast .jobs .go button{ background:#fff; color:var(--main); }
@@ -69,7 +69,7 @@ IT.toast = US.item({
     .uc-toast .slip.bad{ background:var(--bad); }
     .uc-toast .in{ display:grid; grid-template-columns:20px 1fr auto 44px; align-items:center; gap:0 12px; min-height:54px; padding:4px 4px 4px 16px; transition:opacity 160ms; }
     .uc-toast .back .in{ opacity:0; }                       /* 後ろの板は、ふちだけ見せる */
-    .uc-toast .slip p{ margin:0; padding:6px 0; }
+    .uc-toast .slip p{ margin:0; padding:6px 0; word-break:auto-phrase; }
     .uc-toast .slip svg{ display:block; width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
     .uc-toast .slip button{ --focus:#fff; padding:0 8px; border:0; background:none; color:#fff; white-space:nowrap; }
     .uc-toast .slip button:focus-visible{ outline-offset:-4px; }
@@ -184,7 +184,7 @@ IT.toast = US.item({
         print.textContent = '伝票をまとめて印刷';
         leave(box.querySelector('.bad'));
         if (tried) toast('伝票4枚を印刷しました');
-        else toast('印刷できませんでした。A5の用紙を入れてください。', { bad:true, act:['もう一度印刷', () => print.click()] });
+        else toast('印刷できません。A5の紙を入れてください。', { bad:true, act:['もう一度印刷', () => print.click()] });
         tried = true;
       }, 1000);
     });
@@ -528,7 +528,7 @@ IT.form = US.item({
     .uc-form .ok dl{ display:flex; flex-wrap:wrap; gap:12px 48px; margin:20px 0; padding:16px 0; border-block:2px solid var(--ink); }
     .uc-form dt{ font-size:14px; color:var(--soft); }
     .uc-form dd{ margin:0; font-size:20px; font-weight:700; }
-    .uc-form .ok p{ margin:0; overflow-wrap:anywhere; }
+    .uc-form .ok p{ margin:0; word-break:auto-phrase; overflow-wrap:anywhere; }
     .uc-form [hidden]{ display:none; }
 
     @container (max-width:640px){
@@ -722,7 +722,7 @@ IT.tags = US.item({
     .uc-tags .left{ font-size:14px; color:var(--soft); font-variant-numeric:tabular-nums; }
     .uc-tags .left.full{ color:var(--main); font-weight:700; }
 
-    .uc-tags .say{ display:flex; align-items:center; gap:4px 12px; min-height:44px; margin:0; font-size:14px; }
+    .uc-tags .say{ display:flex; align-items:center; gap:4px 12px; min-height:48px; margin:0; font-size:14px; line-height:1.5; word-break:auto-phrase; }
     .uc-tags .say.no{ color:var(--main); font-weight:700; }
     .uc-tags .say button{ min-height:44px; padding:0; border:0; background:none; color:var(--ink); font-weight:700; text-decoration:underline; text-underline-offset:4px; white-space:nowrap; cursor:pointer; }
     .uc-tags h4{ margin:8px 0 8px; font-size:14px; }
@@ -1388,8 +1388,8 @@ IT.save = US.item({
     .uc-save article{ display:grid; align-content:space-between; gap:4px; padding:14px 0 8px; border-top:1px solid var(--line); }
     .uc-save article:nth-child(-n+2){ border-top:0; }
     .uc-save article:first-child{ grid-row:1 / 4; align-content:start; padding-top:20px; }
-    .uc-save h4{ margin:0; font-size:19px; font-weight:700; line-height:1.5; word-break:auto-phrase; }
-    .uc-save article:first-child h4{ font-size:36px; font-weight:900; line-height:1.35; word-break:keep-all; }
+    .uc-save h4{ margin:0; font-size:19px; font-weight:700; line-height:1.5; word-break:keep-all; overflow-wrap:anywhere; }   /* 折れるのは、読点と <wbr> の所だけ */
+    .uc-save article:first-child h4{ font-size:36px; font-weight:900; line-height:1.35; }
     .uc-save article p{ margin:12px 0 8px; font-size:16px; line-height:1.9; }
     .uc-save footer{ position:relative; display:flex; align-items:center; justify-content:space-between; font-size:14px; color:var(--soft); }
 
@@ -1408,7 +1408,7 @@ IT.save = US.item({
     /* 押した所のすぐ下に出す、知らせ */
     .uc-save .say{ position:absolute; right:0; top:100%; z-index:2; width:min(320px, 100cqw - 32px); padding:14px 16px 8px; border:2px solid var(--ink); background:#fff; color:var(--ink); font-size:15px; line-height:1.6; }
     .uc-save .say.up{ top:auto; bottom:100%; }              /* 下に入らない時は、上へ */
-    .uc-save .say p{ margin:0; font-size:15px; line-height:1.6; word-break:auto-phrase; }
+    .uc-save .say p{ margin:0; font-size:15px; line-height:1.6; word-break:keep-all; overflow-wrap:anywhere; }
     .uc-save .say button, .uc-save .later button{ min-width:44px; padding:0; text-align:left; text-decoration:underline; text-underline-offset:4px; white-space:nowrap; }
     .uc-save .say button + button{ margin-left:24px; }
     .uc-save .later{ position:absolute; right:0; top:calc(100% + 4px); z-index:2; width:min(400px, 100cqw - 32px); padding:8px 20px; border:2px solid var(--ink); background:#fff; font-size:15px; }
@@ -1659,7 +1659,7 @@ IT.skel = US.item({
     @keyframes uc-skel-breath{ 50%{ opacity:.5; } }
 
     .uc-skel .end{ min-height:calc(var(--row) * 4 + 1px); margin:0 32px 28px; padding-top:40px; border-top:1px solid var(--line); }
-    .uc-skel h4{ margin:0; font-size:22px; line-height:1.5; word-break:auto-phrase; }
+    .uc-skel h4{ margin:0; font-size:22px; line-height:1.5; word-break:keep-all; overflow-wrap:anywhere; }
     .uc-skel .end p{ margin:4px 0 20px; font-size:15px; word-break:auto-phrase; }
     .uc-skel .end button{ min-height:48px; padding:0 24px; border:0; border-radius:3px; background:var(--act); color:#fff; font-size:16px; font-weight:700; cursor:pointer; }
     .uc-skel [hidden]{ display:none; }
@@ -1817,7 +1817,7 @@ IT.bar = US.item({
           <nav id="uc-bar-list" aria-label="目次" hidden><p role="status"></p><ol></ol></nav>
         </header>
         <article>
-          <h3>アコースティックギターの弦を張り替える</h3>
+          <h3>アコースティックギターの<wbr>弦を<wbr>張り替える</h3>
           <p>音がこもってきたり、弦がざらついてきたら、替えどきです。はじめての人でも、40分あればできます。最後の<a href="#tune">音を合わせる</a>まで、机の上で続けて作業します。</p>
           <svg class="figure" viewBox="0 0 720 230" role="img" aria-label="ギターの弦をとめる所。6本の弦が、丸いピンで1本ずつとめてある" preserveAspectRatio="xMinYMid slice">
             <rect width="720" height="230" fill="#c98f4e"/>
@@ -1846,6 +1846,7 @@ IT.bar = US.item({
       color:var(--ink); background:#fff;
     }
     .uc-bar .page{ position:relative; height:500px; overflow-y:auto; overscroll-behavior:contain; }
+    .uc-bar .page:focus-visible, .uc-bar a:focus-visible{ outline:3px solid #a86a1c; outline-offset:2px; }
     .uc-bar .page:focus-visible{ outline-offset:-4px; }
 
     .uc-bar header{ position:sticky; top:0; z-index:2; height:calc(var(--row) * 2); background:var(--bar); color:#fff; transition:transform var(--snap) var(--flip); }
@@ -1881,7 +1882,7 @@ IT.bar = US.item({
     .uc-bar [hidden]{ display:none; }
 
     .uc-bar article{ max-width:680px; margin:0 auto; padding:32px 24px 40px; }
-    .uc-bar h3{ margin:0 0 16px; font-size:32px; line-height:1.4; word-break:auto-phrase; }
+    .uc-bar h3{ margin:0 0 16px; font-size:32px; line-height:1.4; word-break:keep-all; overflow-wrap:anywhere; }
     .uc-bar article p{ margin:0 0 16px; font-size:16px; line-height:1.95; }
     .uc-bar a{ padding:12px 0; color:inherit; font-weight:700; text-decoration:underline; text-decoration-color:#a86a1c; text-decoration-thickness:2px; text-underline-offset:5px; }
     .uc-bar .figure{ display:block; width:100%; height:210px; margin:8px 0 32px; }
@@ -2290,6 +2291,13 @@ TABS.push(US.tab({
     { title:'書く人をじゃましない', items:[IT.form, IT.tags, IT.find] },
     { title:'待つ間も、場所を動かさない', items:[IT.skel, IT.filter] },
     { title:'画面の場所をゆずる', items:[IT.sheet, IT.bar] },
-  ].map((s) => ({ ...s, items:s.items.filter(Boolean) })).filter((s) => s.items.length),
+  ],
 }));
+
+const APG = 'https://www.w3.org/WAI/ARIA/apg/patterns/';
+VD.annotate(TABS, {
+  'あとで読むボタンと、保存した数':{ source:[['Button Pattern（W3C）：言葉が変わるボタンには aria-pressed を付けない', `${APG}button/`]], checked:'2026年12月25日' },
+  '検索の候補（コンボボックス）':{ source:[['Combobox Pattern（W3C）：役割と、矢印・Enter・Escの決まり', `${APG}combobox/`]], checked:'2026年12月25日' },
+  '下から出る板（ボトムシート）':{ source:[['Understanding 2.5.7 Dragging Movements（W3C）：引く操作には、押すだけの方法も用意する', 'https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html']], checked:'2026年12月25日' },
+});
 })();
