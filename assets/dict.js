@@ -83,7 +83,11 @@ function cover(file, noTitle){
   return h('span', { class:'vd-cv' + (noTitle ? ' no-t' : ''), 'aria-hidden':'true', style:`--g:${c.g};--i:${c.i};--s:${Math.min(c.t.length > 1 ? 13.5 : 16, 86 / len).toFixed(2)}cqw`, html:(noTitle ? '' : `<span class="vd-cv-t">${c.t.map(x => `<span>${x}</span>`).join('')}</span>`) + artOf(c) });
 }
 // 題名のかっこ書き（例：動きの計算辞典（数学・物理））は、小さく次の行へ
-const titleParts = (t) => { const m = /^(.+?)（(.+)）$/.exec(t); return m ? [m[1], h('span', { class:'h-sub' }, m[2])] : [t]; };
+// 題名の折り返しは、ことばの切れ目でだけ起きるようにする（「指／示文」「辞／典」のように割れない）
+const cutTitle = (t) => t.split(/(?<=・)|(?<=[^・]の)(?!・)|(?<=AIで)|(?=活用辞典|指示文|通信辞典|辞典$|表現集$)/).flatMap((x, i) => i ? [h('wbr'), x] : [x]);
+// 項目の名前：長いカタカナのすぐ後ろの漢字の前でも折り返せるようにする（「インジェクショ／ン対策」と割れない）
+const cutName = (t) => t.replace(/<[^>]*>|([ァ-ヶー]{6,})(?=[一-龠])/g, (all, k) => k ? k + '<wbr>' : all);
+const titleParts = (t) => { const m = /^(.+?)（(.+)）$/.exec(t); return m ? [...cutTitle(m[1]), h('span', { class:'h-sub' }, m[2])] : cutTitle(t); };
 let pageAccent = null;
 function paint(){
   const root = document.documentElement, c = root.dataset.look === 'before' ? null : coverOf(location.pathname.split('/').pop());
@@ -340,7 +344,7 @@ function topbar(opts){
   document.addEventListener('click', (e) => { if (!menu.contains(e.target)) openMenu(false); });
   menu.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('open')){ e.stopPropagation(); openMenu(false, true); } });
   menu.addEventListener('focusout', (e) => { if (e.relatedTarget && !menu.contains(e.relatedTarget)) openMenu(false); });
-  const input = h('input', { type:'search', placeholder: opts.searchPlaceholder || 'この辞典内を検索（/ キー）', 'aria-label':'辞典内を検索' });
+  const input = h('input', { type:'search', placeholder: matchMedia('(max-width:640px)').matches ? '検索' : opts.searchPlaceholder || 'この辞典内を検索（/ キー）', 'aria-label':'辞典内を検索' });
   const bar = h('header', { class:'topbar' },
     h('div', { class:'wrap' },
       h('a', { class:'brand', href:'index.html' }, h('span', { class:'brand-mark' }, 'VC'), h('span', { class:'brand-text' }, 'Vibe Coding 辞典')),
@@ -363,7 +367,11 @@ function footer(){
 }
 function toTop(){
   const b = h('button', { class:'to-top', type:'button', title:'ページ上部へ', onclick:() => scrollTo({ top:0, behavior:'smooth' }) }, '↑');
-  addEventListener('scroll', () => b.classList.toggle('show', scrollY > 800), { passive:true });
+  // 上へ戻り始めた時と、ページの終わりでだけ出す（読み進める間は、見本や文にかぶせない）
+  let last = scrollY;
+  addEventListener('scroll', () => { const y = scrollY, end = y + innerHeight > document.documentElement.scrollHeight - 300;
+    if (y < 800) b.classList.remove('show'); else if (end || y < last - 6) b.classList.add('show'); else if (y > last + 6) b.classList.remove('show');
+    if (Math.abs(y - last) > 6) last = y; }, { passive:true });
   return b;
 }
 
@@ -449,7 +457,7 @@ function renderItem(it, layout){
   }
 
   if (isLv(it._lv)) art.dataset.lv = it._lv;   // 段階（初心者向け／発展）
-  const head = h('div', { class:'item-head' }, h('h4', { html: it.name }), it.en ? h('span', { class:'en', html: it.en }) : null, levelBadge(it._lv));
+  const head = h('div', { class:'item-head' }, h('h4', { html: cutName(it.name) }), it.en ? h('span', { class:'en', html: it.en }) : null, levelBadge(it._lv));
   if (it.check){
     // チェックリスト項目：状態はこのブラウザにだけ保存する
     const key = 'vd-chk:' + location.pathname + ':' + (it.id || strip(it.name));
@@ -573,6 +581,7 @@ function switcher(el, cfg){
     if (o.code) info.append(codeBlock(o.code, o.codeLabel));
   }
   cfg.options.forEach((o, i) => tabs.append(h('button', { class:'sw-tab', type:'button', role:'tab', tabindex:'-1', onclick: () => select(i) }, o.label)));
+  if (cfg.options.length > 9) tabs.classList.add('many');   // スマホでは2段にして横へ送る（見本がすぐ下に見える）
   let cur = 0;
   tabs.addEventListener('keydown', (e) => {
     const k = { ArrowRight:1, ArrowLeft:-1, ArrowDown:1, ArrowUp:-1 }[e.key];
@@ -639,7 +648,7 @@ function render(cfg){
       if (sec.html) s.append(h('div', { class:'custom-block', html: sec.html }));
       if (sec.table){
         // スマホでは1行を1つのまとまりに積む（dict.css）。積んでも表として読み上げられるよう、役目を書いておく
-        const heads = sec.table.head.map(strip), tbl = h('table', { class:'data' + (heads.length > 3 ? ' many' : ''), role:'table' });
+        const heads = sec.table.head.map(strip), tbl = h('table', { class:'data' + (heads.length > 2 ? ' many' : ''), role:'table' });
         tbl.append(h('thead', { role:'rowgroup' }, h('tr', { role:'row' }, sec.table.head.map(x => h('th', { role:'columnheader', html:x })))));
         const tb2 = h('tbody', { role:'rowgroup' });
         sec.table.rows.forEach((r, ri) => {
@@ -712,13 +721,19 @@ function render(cfg){
     p.mounts.forEach(fn => { try{ fn(); }catch(e){ console.error(e); } });
   }
   let active = 0;
+  // 選んだタブを、目次の枠の中だけで見える所へ送る（scrollIntoView は、背の低い画面でページごと下へ送ってしまう）
+  const showTab = (b) => [tabsInner, nav].forEach(box => {
+    const a = b.getBoundingClientRect(), n = box.getBoundingClientRect(), pad = 44;
+    if (box.scrollWidth > box.clientWidth) box.scrollLeft += a.left < n.left + pad ? a.left - n.left - pad : a.right > n.right - pad ? a.right - n.right + pad : 0;
+    if (box.scrollHeight > box.clientHeight && getComputedStyle(box).overflowY !== 'visible') box.scrollTop += a.top < n.top ? a.top - n.top : a.bottom > n.bottom ? a.bottom - n.bottom : 0;
+  });
   function select(i, scroll){
     active = i;
     panels.forEach((p, j) => p.panel.classList.toggle('on', i === j));
     tabBtns.forEach((b, j) => { b.setAttribute('aria-selected', String(i === j)); b.tabIndex = i === j ? 0 : -1; });
     mountPanel(panels[i]);
     try{ history.replaceState(null, '', '#' + panels[i].tab.id); }catch(e){}
-    tabBtns[i].scrollIntoView({ block:'nearest', inline:'nearest' });
+    showTab(tabBtns[i]);
     if (scroll){
       const y = nav.getBoundingClientRect().top + scrollY - parseInt(getComputedStyle(document.documentElement).getPropertyValue('--topbar-h'));
       if (scrollY > y) scrollTo({ top:y });

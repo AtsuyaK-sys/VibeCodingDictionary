@@ -123,9 +123,9 @@ textarea.kt-in{ resize:vertical; line-height:1.5; }
    見本の枠は、中身の高さに合わせて伸びる（切れない）。いちばん低い高さは、項目の h
    （余った高さを無くす時は、辞典のCSSで .stage{ min-height:0; } にする）
    ========================================================= */
-.stage:where(:has(> .stage-inner > .kt, > .stage-inner > .kt-seq)){ height:auto; min-height:var(--stage-h); display:grid; }
-.stage:where(:has(> .stage-inner > .kt, > .stage-inner > .kt-seq)) > .stage-inner{ position:static; min-width:0; place-items:stretch; }
-:where(.stage > .stage-inner) > .kt{ position:relative; inset:auto; min-width:0; gap:12px; padding:16px; font-size:13px; overflow:visible; }
+.stage:where(:has(> .stage-inner > .kt, > .stage-inner > .kt-seq, > .stage-inner > .stp > .kt)){ height:auto; min-height:var(--stage-h); display:grid; }
+.stage:where(:has(> .stage-inner > .kt, > .stage-inner > .kt-seq, > .stage-inner > .stp > .kt)) > .stage-inner{ position:static; min-width:0; place-items:stretch; }
+:where(.stage > .stage-inner, .stage > .stage-inner > .stp) > .kt{ position:relative; inset:auto; min-width:0; gap:12px; padding:16px; font-size:13px; overflow:visible; }
 .kt-verdict{ padding:9px 14px; font-size:13.5px; line-height:1.65; }
 .kt-verdict:empty{ display:none; }
 .kt-verdict, .kt-steps > div{ text-wrap:pretty; }
@@ -133,9 +133,9 @@ textarea.kt-in{ resize:vertical; line-height:1.5; }
 .kt .kt-seg button{ min-height:32px; padding:3px 12px; font-size:13px; line-height:1.35; white-space:normal; text-align:start; }
 .kt .kt-btn{ min-height:34px; padding:4px 14px; font-size:13px; line-height:1.4; }
 .kt-in{ font-size:14px; }
-:where(.stage > .stage-inner) > .kt > .kt-grow{ min-height:auto; }
+:where(.stage > .stage-inner, .stage > .stage-inner > .stp) > .kt > .kt-grow{ min-height:auto; }
 @media (max-width:640px){ .stage-inner > .kt .kt-split > *{ flex:0 0 auto !important; min-height:auto; } }
-@media (max-width:480px){ :where(.stage > .stage-inner) > .kt{ padding:12px; } .kt .kt-btn, .kt .kt-seg button{ min-height:38px; } }
+@media (max-width:480px){ :where(.stage > .stage-inner, .stage > .stage-inner > .stp) > .kt{ padding:12px; } .kt .kt-btn, .kt .kt-seg button{ min-height:38px; } }
 
 /* やり取りの図：全部の段を最初から見せ、いまの段だけ色を付ける。長い言葉は折り返す */
 .kt-seq{ position:relative; min-width:0; padding:16px; gap:12px; font-size:13px; }
@@ -145,7 +145,7 @@ textarea.kt-in{ resize:vertical; line-height:1.5; }
 .kt-seq .msg{ height:auto; padding:7px 0 13px; opacity:1; transform:none; }
 .kt-seq .msg.show, .kt-seq .msg.cur{ opacity:1; }
 .kt-seq .msg .ar{ top:auto; bottom:5px; }
-.kt-seq .msg .tx, .kt-seq .msg.self .tx{ position:relative; top:0; display:block; padding:0 8px; font-size:13px; line-height:1.5; white-space:normal; overflow:visible; overflow-wrap:anywhere; }
+.kt-seq .msg .tx, .kt-seq .msg.self .tx{ position:relative; top:0; display:block; padding:0 8px; font-size:13px; line-height:1.5; white-space:normal; overflow:visible; overflow-wrap:anywhere; text-wrap:balance; }
 .kt-seq .msg.self{ padding:6px 0; }
 .kt-seq .msg.self .tx{ padding:5px 8px; border-radius:2px; background:var(--surface); }
 .kt-seq .msg:not(.show) .tx{ color:var(--muted); font-weight:500; }
