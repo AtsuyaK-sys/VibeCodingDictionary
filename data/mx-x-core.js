@@ -188,10 +188,11 @@ function mount(el, x, steps, mem){
   const kata = x.kata ? h('div', { class:'prompt xs-kata' }, h('div', { class:'prompt-head' }, h('span', null, 'この組み方の型（［ ］を、自分の題材でうめる）'), copyBtn(blank(kataText(x)))), h('ul', null, [].concat(x.kata).map((t) => h('li', { html:mark(t).replace(/<u class="own">/g, '<u class="own">［').replace(/<\/u>/g, '］</u>') })))) : null;
   box.prepend(intro, bar); box.append(...[tools, kata, panel, say].filter(Boolean)); el.append(box);
   place(); mq.addEventListener('change', place); addEventListener('resize', size);
+  const barSize = new ResizeObserver(size); barSize.observe(bar);   // 段階のボタンの帯が後から2段に折り返した時も、かくれる高さを計り直す（もどる時に、焦点が帯の下へ入らないように）
   // 見本が画面の右下に来ている間は、ページの「↑」をかくす（見本の数字やボタンに重なるため）
   const corner = new IntersectionObserver((L) => { ONAPP[L[L.length - 1].isIntersecting ? 'add' : 'delete'](box); document.body.classList.toggle('xs-onapp', ONAPP.size > 0); }, { rootMargin:'-88% 0px 0px 0px' }); corner.observe(view);
   paint(); build(); eye.observe(box);   // 先に説明と試すボタンを入れて、帯の高さを決める（S.seen が使う）
-  return () => { turn++; corner.disconnect(); eye.disconnect(); ONAPP.delete(box); document.body.classList.toggle('xs-onapp', ONAPP.size > 0); mq.removeEventListener('change', place); removeEventListener('resize', size); clearTimeout(spotT); if (S) S.free(); };
+  return () => { turn++; corner.disconnect(); eye.disconnect(); barSize.disconnect(); ONAPP.delete(box); document.body.classList.toggle('xs-onapp', ONAPP.size > 0); mq.removeEventListener('change', place); removeEventListener('resize', size); clearTimeout(spotT); if (S) S.free(); };
 }
 // タブ1つ。2件以上ある時は、先頭に題だけの一覧を付ける（押すと、その件へ移る。1件ずつ開く形にはしない）
 function tab(t){
