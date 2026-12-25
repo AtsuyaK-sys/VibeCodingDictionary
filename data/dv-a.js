@@ -41,8 +41,10 @@ function rbar(x, y, w, h, end = 't', r = 4){
 function tip(box){
   if (box._tip){ if (!box._tip.isConnected) box.append(box._tip); return box._tip; }
   const t = document.createElement('div'); t.className = 'dv-tip'; t.hidden = true; box.append(t); box._tip = t;
-  box.addEventListener('pointermove', (e) => { if (e.target.closest('[data-xh]')) return; const m = e.target.closest('[data-tip]'); if (m && box.contains(m)) showTip(box, e, m.dataset.tip); else t.hidden = true; });
-  box.addEventListener('pointerleave', () => { t.hidden = true; });
+  // マウスは乗せた時、指は押した時（指をはなしても消さず、ほかの所を押すと消える）
+  const on = (e) => { if (e.target.closest('[data-xh]')) return; const m = e.target.closest('[data-tip]'); if (m && box.contains(m)) showTip(box, e, m.dataset.tip); else t.hidden = true; };
+  box.addEventListener('pointermove', on); box.addEventListener('click', on);
+  box.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') t.hidden = true; });
   return t;
 }
 function showTip(box, e, html){
@@ -116,10 +118,11 @@ function lineChart(box, o){
   if (o.extra) g += o.extra({ x, y, m, iw, ih, W, H });
   g += `<g class="xhg" style="display:none" pointer-events="none"><line class="xh" y1="${m.t}" y2="${m.t + ih}"/>${ser.map(s => `<circle class="mk" r="4" style="fill:${s.c}"/>`).join('')}</g><rect class="hit" data-xh x="${m.l}" y="${m.t}" width="${Math.max(1, iw)}" height="${Math.max(1, ih)}"/>`;
   const svg = draw(box, W, H, g), xg = $(svg, '.xhg'), ln = $(xg, 'line'), dots = $$(xg, 'circle'), hit = $(svg, '.hit');
-  hit.addEventListener('pointermove', (e) => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const loc = pt.matrixTransform(svg.getScreenCTM().inverse()), i = Math.max(0, Math.min(n - 1, Math.round((loc.x - m.l) / iw * (n - 1)))); xg.style.display = ''; ln.setAttribute('x1', x(i)); ln.setAttribute('x2', x(i));
+  const onX = (e) => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const loc = pt.matrixTransform(svg.getScreenCTM().inverse()), i = Math.max(0, Math.min(n - 1, Math.round((loc.x - m.l) / iw * (n - 1)))); xg.style.display = ''; ln.setAttribute('x1', x(i)); ln.setAttribute('x2', x(i));
     ser.forEach((s, j) => { const v = cum ? cum[j][i] : s.v[i]; dots[j].style.display = s.v[i] == null ? 'none' : ''; if (s.v[i] != null){ dots[j].setAttribute('cx', x(i)); dots[j].setAttribute('cy', y(v)); } });
-    showTip(box, e, `<b>${esc(xs[i])}</b>` + ser.map(s => `<br>${sw(s.c)}${esc(s.n)} <b>${s.v[i] == null ? '—（データなし）' : fmt(s.v[i], o.dec || 0) + u}</b>`).join('')); });
-  hit.addEventListener('pointerleave', () => { xg.style.display = 'none'; tip(box).hidden = true; });
+    showTip(box, e, `<b>${esc(xs[i])}</b>` + ser.map(s => `<br>${sw(s.c)}${esc(s.n)} <b>${s.v[i] == null ? '—（データなし）' : fmt(s.v[i], o.dec || 0) + u}</b>`).join('')); };
+  hit.addEventListener('pointermove', onX); hit.addEventListener('click', onX);
+  hit.addEventListener('pointerleave', (e) => { if (e.pointerType === 'touch') return; xg.style.display = 'none'; tip(box).hidden = true; });
   if (o.after) o.after(svg);
   return { svg, x, y, m, iw, ih };
 }
@@ -154,8 +157,10 @@ function tileMap(box, o = {}){
   const vals = o.vals || PREF.map(p => p[3]), fmt = o.fmt || ((v) => nf(v) + (o.unit ?? '万人')), cols = seq5(box), dark = isDark(box);
   const s = [...vals].sort((a, b) => a - b), br = [.2, .4, .6, .8].map(q => s[Math.floor(q * (s.length - 1))]), cls = (v) => br.filter(b => v > b).length;
   const { W, H } = size(box); box._W = W; box._H = H; const lh = 28, cell = Math.max(10, Math.floor(Math.min(W / 12, (H - lh) / 11)));
-  box.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:center"><div class="dv-tiles" style="grid-template-columns:repeat(12, ${cell - 2}px);grid-template-rows:repeat(11, ${cell - 2}px)">${PREF.map((p, i) => { const c = cls(vals[i]), light = dark ? c >= 2 : c <= 2;
-      return `<div class="${light ? 'lt' : ''}" style="grid-column:${p[1] + 1};grid-row:${p[2] + 1};background:${cols[c]}" data-tip="${esc(`<b>${p[0]}</b><br>${o.label || '人口'}：<b>${fmt(vals[i])}</b>`)}">${cell >= 17 ? p[0].slice(0, cell >= 42 ? 3 : cell >= 28 ? 2 : 1) : ''}</div>`; }).join('')}</div>
+  // 県名は略さない。1行に入らない3文字は2段にする（入らないほど小さいマスでは字を出さず、触ると名前が出る）
+  const fs = cell >= 40 ? 12 : cell >= 25 ? 11 : cell >= 23 ? 10 : 9, one = Math.floor((cell - 3) / fs), nm = (t) => cell < 20 ? '' : t.length <= one ? t : t.slice(0, 2) + '<br>' + t.slice(2);
+  box.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:center"><div class="dv-tiles" style="font-size:${fs}px;grid-template-columns:repeat(12, ${cell - 2}px);grid-template-rows:repeat(11, ${cell - 2}px)">${PREF.map((p, i) => { const c = cls(vals[i]), light = dark ? c >= 2 : c <= 2;
+      return `<div class="${light ? 'lt' : ''}" style="grid-column:${p[1] + 1};grid-row:${p[2] + 1};background:${cols[c]}" data-tip="${esc(`<b>${p[0]}</b><br>${o.label || '人口'}：<b>${fmt(vals[i])}</b>`)}">${nm(p[0])}</div>`; }).join('')}</div>
     <div class="dv-ramp">少<span>${cols.map(c => `<i style="background:${c}"></i>`).join('')}</span>多　<span style="display:inline">（5段階・各約9件ずつ）</span></div></div>`;
   tip(box);
 }
@@ -229,7 +234,7 @@ const HEAT = DAYS.map((d, di) => HOURS.map(h => { const we = di >= 5, base = we 
 const BOXG = (() => { const r = rng(21); return [['渋谷店', 52, 14], ['新宿店', 46, 9], ['横浜店', 38, 20], ['大宮店', 41, 6]].map(([n, mu, sd]) => ({ n, v:Array.from({ length:40 }, () => Math.round(mu + gauss(r) * sd + (r() < .05 ? sd * 3 : 0))) })); })();
 
 TABS.push({ id:'basic', label:'基本のグラフ', icon:'📊',
-  intro:'よく使うグラフを、<b>マウスを乗せると値が出る</b>動く見本で確認しましょう。棒の端だけ少し丸める・線は2px・グリッドは控えめ・2系列以上は凡例と直接ラベル…といった<b>見やすさの細かいルール</b>も、すべての見本に入っています。',
+  intro:'よく使うグラフを、<b>マウスを乗せる（スマホでは押す）と値が出る</b>動く見本で確認しましょう。棒の端だけ少し丸める・線は2px・グリッドは控えめ・2系列以上は凡例と直接ラベル…といった<b>見やすさの細かいルール</b>も、すべての見本に入っています。',
   sections:[
     C('触って理解する', [
       { name:'棒グラフ', en:'Bar chart', h:410, tags:['比較','体験','定番'],
@@ -242,9 +247,9 @@ TABS.push({ id:'basic', label:'基本のグラフ', icon:'📊',
         desc:'量を比べる基本のグラフ。<b>縦軸は必ず0から</b>始め、項目に順番がなければ<b>大きい順</b>に並べます。項目名が長いときや数が多いときは<b>横棒</b>に。1系列なら凡例はいらず、タイトルで何の量か伝えます。',
         prompt:'Recharts で、流入元ごとの訪問数を横棒グラフで表示して。大きい順に並べ、棒の右に値を表示、一番多い項目だけ濃い色で他は薄く。縦軸のラベルが長くても切れないように幅を調整して。' },
       { name:'折れ線グラフ', en:'Line chart', h:420, tags:['推移','体験','定番'],
-        demo:'<div class="kt" style="padding-bottom:40px"><div class="dv-surf dv-pad"><div class="dv-title">商品別の月間売上（万円）</div>' + leg(PROD) + '<div class="dv-plot pl"></div></div></div>', hint:'線の上でマウスを動かす',
+        demo:'<div class="kt" style="padding-bottom:40px"><div class="dv-surf dv-pad"><div class="dv-title">商品別の月間売上（万円）</div>' + leg(PROD) + '<div class="dv-plot pl"></div></div></div>', hint:'線の上をなぞる・押す',
         init:(el) => { lineChart($(el, '.pl'), { xs:MONTHS, series:PROD, direct:true, unit:'万円' }); },
-        desc:'時間による変化を見せる定番。線は<b>2px</b>、目盛り線は薄く。系列が4本くらいまでなら<b>線の終わりに名前</b>（直接ラベル）を置くと、凡例と見比べずに済みます。マウスを乗せると、その月の全商品の値がまとめて出ます（クロスヘア）。',
+        desc:'時間による変化を見せる定番。線は<b>2px</b>、目盛り線は薄く。系列が4本くらいまでなら<b>線の終わりに名前</b>（直接ラベル）を置くと、凡例と見比べずに済みます。マウスを乗せる（スマホでは押す）と、その月の全商品の値がまとめて出ます（クロスヘア）。',
         prompt:'Chart.js で商品別の月間売上の折れ線グラフを作って。線は2px、点は普段は出さずホバー時だけ、ツールチップは同じ月の全商品をまとめて表示（mode: index）、グリッド線は薄く、凡例は上に。' },
       { name:'積み上げと100%積み上げ', en:'Stacked bar / area', h:430, tags:['内訳','体験'],
         demo:'<div class="kt"><span class="sw"></span><div class="dv-surf dv-pad">' + leg(PROD) + '<div class="dv-plot pl"></div></div><div class="kt-verdict res"></div></div>',
@@ -422,7 +427,7 @@ const DAILY = (() => { const r = rng(9); let v = 800; return Array.from({ length
 const DAYLBL = Array.from({ length:365 }, (_, i) => { const d = new Date(2025, 0, 1 + i); return `${d.getMonth() + 1}/${d.getDate()}`; });
 
 TABS.push({ id:'interact', label:'動かす・操作する', icon:'🖱',
-  intro:'Webのグラフは<b>触れる</b>のが強み。マウスを乗せると値が出る、期間を切り替える、系列を絞り込む、範囲を選んで拡大する、クリックで詳しく見る（ドリルダウン）、リアルタイムに更新する…。操作のパターンを体験しましょう。',
+  intro:'Webのグラフは<b>触れる</b>のが強み。マウスを乗せる（スマホでは押す）と値が出る、期間を切り替える、系列を絞り込む、範囲を選んで拡大する、クリックで詳しく見る（ドリルダウン）、リアルタイムに更新する…。操作のパターンを体験しましょう。',
   sections:[
     C('触って理解する', [
       { name:'期間の切り替え', en:'Time range presets', h:420, tags:['操作','体験','定番'],

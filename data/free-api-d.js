@@ -53,7 +53,7 @@ function checker(el){ const tb = $(el, 'tbody'), sum = $(el, '.fs-sum'), btn = $
   tb.innerHTML = CHECK.map(([c, n]) => `<tr><td>${c}</td><td>${n}</td><td class="st">—</td><td class="ms">—</td></tr>`).join('');
   btn.onclick = async () => { btn.disabled = true; sum.textContent = '点検中…（最大10秒）'; const rows = $$(tb, 'tr'); rows.forEach(r => { $(r, '.st').textContent = '…'; $(r, '.st').className = 'st'; });
     const res = await Promise.all(CHECK.map(async ([, , u], i) => { const r = await ping(u); const row = rows[i]; $(row, '.st').textContent = r.s; $(row, '.st').className = 'st ' + (r.s === 'OK' ? 'ok' : r.s === 'TIMEOUT' || r.s === '429' ? 'warn' : 'bad'); $(row, '.st').title = why(r.s); $(row, '.ms').textContent = Math.round(r.ms) + 'ms'; return r; }));
-    const ok = res.filter(r => r.s === 'OK').length; sum.innerHTML = `<b>${ok} / ${res.length}</b> が応答しました（${new Date().toLocaleString('ja-JP')}）。${ok < res.length ? '応答しなかったものは、マウスを乗せると考えられる理由が出ます。時間をおいてもう一度試すと変わることがあります。' : ''}`; btn.disabled = false; };
+    const ok = res.filter(r => r.s === 'OK').length; sum.innerHTML = `<b>${ok} / ${res.length}</b> が応答しました（${new Date().toLocaleString('ja-JP')}）。${ok < res.length ? '時間をおいてもう一度試すと変わることがあります。' : ''}${[...new Set(res.map(r => r.s))].filter(s => why(s)).map(s => `<br><b>${s}</b>：${why(s)}`).join('')}`; btn.disabled = false; };
 }
 
 TABS.push({ id:'status', label:'APIの点検', icon:'🩺', intro:'無料のAPIは、<b>ある日突然、止まる・仕様が変わる・有料になる</b>ことがあります（たとえば LINE Notify は2025年3月末で終了しました）。このタブでは、この辞典で紹介しているキー不要のAPIが<b>いま応答するか</b>をその場で確かめられます。自分のアプリでも、止まったときに困らない作り方をしておきましょう。', sections:[

@@ -39,6 +39,9 @@ textarea.kt-in{ padding:8px 10px; resize:none; field-sizing:content; line-height
 /* チェッカー：文章に印を付ける */
 .ux-out{ padding:12px 16px; border-radius:4px; background:var(--surface); color:var(--text); font-size:15px; line-height:2; white-space:pre-wrap; overflow-wrap:anywhere; }
 .ux-out mark{ padding:1px 0; border-radius:0; border-bottom:3px solid var(--warn); background:color-mix(in srgb, var(--warn) 20%, var(--surface)); color:inherit; cursor:help; }
+.ux-out mark:focus-visible, .ux-out mark.on{ outline:2px solid currentColor; outline-offset:1px; }
+.ux-why{ min-height:3.2em; font-size:14px; line-height:1.6; }
+.ux-why b{ margin-right:.5em; }
 .ux-out mark.bad{ border-bottom-color:var(--bad); background:color-mix(in srgb, var(--bad) 18%, var(--surface)); }
 .ux-out mark.info{ border-bottom-color:#2a78d6; background:color-mix(in srgb, #2a78d6 18%, var(--surface)); }
 .ux-out u{ color:var(--accent); text-underline-offset:.2em; }

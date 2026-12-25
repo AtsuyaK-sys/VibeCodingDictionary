@@ -18,7 +18,7 @@ const ba = (bad, good) => `<div class="ux-ba"><div class="bad">${bad}</div><div 
 // 文章の中の指定範囲に印を付ける（重なりは先に見つかった方を優先）
 function marks(text, spans){
   spans = spans.filter(s => s.e > s.s).sort((a, b) => a.s - b.s || b.e - a.e); let out = '', pos = 0;
-  for (const s of spans){ if (s.s < pos) continue; out += esc(text.slice(pos, s.s)) + `<mark class="${s.c || ''}" title="${esc(s.m)}">${esc(text.slice(s.s, s.e))}</mark>`; pos = s.e; }
+  for (const s of spans){ if (s.s < pos) continue; out += esc(text.slice(pos, s.s)) + `<mark class="${s.c || ''}" title="${esc(s.m)}" tabindex="0" role="button">${esc(text.slice(s.s, s.e))}</mark>`; pos = s.e; }
   return out + esc(text.slice(pos));
 }
 function findAll(text, re, c, m){ re = new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g'); const out = []; let x; while ((x = re.exec(text))){ if (!x[0].length){ re.lastIndex++; continue; } out.push({ s:x.index, e:x.index + x[0].length, c, m:typeof m === 'function' ? m(x) : m }); } return out; }
@@ -49,11 +49,13 @@ TABS.push({ id:'basics', label:'UXライティングの基本', icon:'✍',
   sections:[
     C('触って理解する', [
       { name:'読みやすさチェッカー', en:'Readability checker', h:540, tags:['体験','定番','最重要'], wide:true,
-        demo:'<div class="kt"><textarea class="kt-in tx" rows="4" spellcheck="false" aria-label="文章"></textarea><div class="ux-stats st"></div><div class="ux-out out"></div><div class="kt-note">印にマウスを乗せると理由が出ます。黄色＝注意、赤＝直したい、青＝確認。</div></div>',
-        init:(el) => { const tx = $(el, '.tx'); tx.value = SAMPLE; const run = () => { const t = tx.value, a = analyze(t);
+        demo:'<div class="kt"><textarea class="kt-in tx" rows="4" spellcheck="false" aria-label="文章"></textarea><div class="ux-stats st"></div><div class="ux-out out"></div><div class="ux-why" role="status"></div><div class="kt-note">黄色＝注意、赤＝直したい、青＝確認。</div></div>',
+        init:(el) => { const tx = $(el, '.tx'); tx.value = SAMPLE; let found = 0; const run = () => { const t = tx.value, a = analyze(t); found = a.spans.length;
             const st = (c, html) => `<span class="${c}">${html}</span>`;
             $(el, '.st').innerHTML = st(a.avg > 60 ? 'bad' : a.avg > 45 ? 'warn' : 'ok', `1文の平均 <b>${Math.round(a.avg)}</b>字`) + st(Math.max(0, ...a.sents) > 80 ? 'bad' : 'ok', `最長 <b>${Math.max(0, ...a.sents)}</b>字`) + st(a.kanjiRate > 35 ? 'warn' : 'ok', `漢字 <b>${Math.round(a.kanjiRate)}</b>%（目安20〜30%）`) + st(a.kata > 5 ? 'warn' : 'ok', `長いカタカナ語 <b>${a.kata}</b>`) + st(a.spans.length > 6 ? 'bad' : a.spans.length ? 'warn' : 'ok', `気になる所 <b>${a.spans.length}</b>`);
-            $(el, '.out').innerHTML = marks(t, a.spans) || '<span style="color:var(--muted)">文章を入力してください</span>'; };
+            $(el, '.out').innerHTML = marks(t, a.spans) || '<span style="color:var(--muted)">文章を入力してください</span>'; why(null); };
+          const why = (m) => { $$(el, '.out mark').forEach(x => x.classList.toggle('on', x === m)); $(el, '.ux-why').innerHTML = m ? `<b>「${esc(m.textContent.length > 22 ? m.textContent.slice(0, 20) + '…' : m.textContent)}」</b>${esc(m.title)}` : found ? '印を押すと、理由がここに出ます。' : tx.value.trim() ? '気になる所は見つかりませんでした。' : ''; };
+          const out = $(el, '.out'); out.onclick = (e) => { const m = e.target.closest('mark'); if (m) why(m); }; out.onkeydown = (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('mark')){ e.preventDefault(); why(e.target); } };
           let tm; tx.oninput = () => { clearTimeout(tm); tm = setTimeout(run, 200); }; run(); },
         desc:'画面の文章は<b>1文を短く（40〜60文字以内）</b>、<b>漢字は2〜3割</b>くらいが読みやすい目安です。「させていただく」の連発、「〜の〜の〜の」、二重否定、「押下」「当該」のような硬い言葉、「場合があります」のようなあいまいな言葉は、拾い読みの邪魔になります。サンプルを書き直して、印が消えていくのを確かめましょう。',
         prompt:'このアプリの画面の文言（ボタン・説明文・エラー）を読みやすく直して。1文は40文字程度まで、硬い言葉（押下・実施・当該）は日常の言葉に、「させていただく」は使わない、利用者が次にすることが分かるように。直した前後を表にして。' },
