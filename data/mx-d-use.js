@@ -1338,7 +1338,7 @@ IT.photo = US.item({
     function onKey(e){
       const at = document.activeElement; if (now < 0 || (at !== document.body && !root.contains(at))) return;      // ページのほかの部品を使っている時は、じゃましない
       const f = { Escape:() => close(), ArrowLeft:() => step(-1), ArrowRight:() => step(1) }[e.key]; if (f){ e.preventDefault(); f(); } if (e.key !== 'Tab') return;
-      const all = [...look.querySelectorAll('button')].filter((b) => !b.closest('[hidden]')), i = all.indexOf(at); if (i < 0 || i === (e.shiftKey ? 0 : all.length - 1)){ e.preventDefault(); all.at(e.shiftKey ? -1 : 0).focus(); }
+      const all = [...look.querySelectorAll('button')].filter((b) => !b.closest('[hidden]')); if (!look.contains(at) || !all.some((b) => at.compareDocumentPosition(b) & (e.shiftKey ? 2 : 4))){ e.preventDefault(); all.at(e.shiftKey ? -1 : 0).focus(); }      // Tab は、この1枚の中で回す。前（2）か後ろ（4）にボタンが残っていれば、ブラウザに任せる
     }
     document.addEventListener('keydown', onKey);
     let x0 = null; photo.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; x0 = e.clientX; try{ photo.setPointerCapture(e.pointerId); }catch(_){} }); photo.addEventListener('pointercancel', () => { x0 = null; }); photo.addEventListener('pointerup', (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 48) step(e.clientX < x0 ? 1 : -1); x0 = null; });      // 横へはらうと前後へ
@@ -1912,7 +1912,8 @@ IT.parcel = US.item({
       $('.got').textContent = done ? `受け付けました。1月16日（土）までに、窓口へお持ちください。受付番号は0417です。` : undone ? '申し込みを取り消しました。寸法は残してあります。' : ''; $$('.dims input, .up2 input').forEach((i) => { i.disabled = done; });
     }
     $$('.dim').forEach((d, i) => { const [n, r] = d.querySelectorAll('input');
-      n.addEventListener('input', (e) => { const t = n.value.normalize('NFKC').trim(), v = /^\d+(\.\d*)?$/.test(t) ? Math.ceil(+t) : 0, ok = v >= 1 && v <= MAX; n.setAttribute('aria-invalid', String(!ok)); undone = false; raw[i] = ok && +t !== v ? t : ''; if (ok){ size[i] = v; picked = -1; if (!e.isTrusted) was[i] = v; } else size[i] = was[i];
+      let typed = -1e4;                                       // 最後に打った時。1.2秒手が止まったら、そこまでの寸法を「書き始める前」にする
+      n.addEventListener('input', (e) => { if (e.timeStamp - typed > 1200) was[i] = size[i]; typed = e.timeStamp; const t = n.value.normalize('NFKC').trim(), v = /^\d+(\.\d*)?$/.test(t) ? Math.ceil(+t) : 0, ok = v >= 1 && v <= MAX; n.setAttribute('aria-invalid', String(!ok)); undone = false; raw[i] = ok && +t !== v ? t : ''; if (ok){ size[i] = v; picked = -1; if (!e.isTrusted) was[i] = v; } else size[i] = was[i];
         r.value = size[i]; paint(); if (e.isTrusted) n.scrollIntoView({ block:'nearest' }); });      // 小数は、入らない事が無いように切り上げる。200 と打つ途中の 20 は、入れた事にしない。図の裏にかくれた欄は、打った時に見える所へ戻す
       n.addEventListener('focus', () => { was[i] = size[i]; });
       n.addEventListener('keydown', (e) => { const k = { ArrowUp:1, ArrowDown:-1 }[e.key]; if (k){ e.preventDefault(); n.value = Math.min(MAX, Math.max(1, size[i] + k)); n.dispatchEvent(new Event('input')); } });
