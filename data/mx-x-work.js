@@ -458,8 +458,8 @@ function kokyaku(S){
     const c = ima(), t = ta.value.trim(), d = dt.value, s = syu(), v = s === '訪問', ty = v && $('.tyo input').checked; quiet();
     if (S.has('done')){
       if (!t) return bad(`${v ? 'した' : '話した'}ことを、ひとことでも書いてください。次に${v ? '訪ねる' : '電話する'}時の手がかりになります。`, ta);
-      if (d && d <= KYO) return bad(`${hiduke(d)}は、${d === KYO ? 'きょうです' : 'もうすぎています'}。あすから後の日を入れてください。`, dt);
-      if (d > '2029-05-11') return bad(`${hiduke(d)}は、2年より先です。年をたしかめてください。`, dt);
+      if (d && d.length < 11 && d <= KYO) return bad(`${hiduke(d)}は、${d === KYO ? 'きょうです' : 'もうすぎています'}。あすから後の日を入れてください。`, dt);
+      if (d.length > 10 || d > '2029-05-11') return bad(`${hiduke(d)}は、2年より先です。年をたしかめてください。`, dt);
       if (d && wd(...ymd(d)) === '日') return bad(yasumi(d), dt);
     } else if (!t) return;
     const was = denwa(c), at = order.indexOf(c.id), L = { old:D.yaku[c.id], oldM:D.mae[c.id] };
@@ -615,7 +615,7 @@ const kasanari = () => hi.value && hito.find((h) => h !== ima && h.yaku === hi.v
 hi.onchange = () => { const h = kasanari(); siraseru(h ? h.na + 'さんの約束がある日です。時間をずらせるなら、このまま足せます。' : ''); };
 function dameHi(){   // 約束に入れられない日なら、わけを返す。日曜は休み
   if (!hi.value) return ''; const [y, m, d] = hi.value.split('-').map(Number), w = new Date(y, m - 1, d).getDay(), hiduke = (y === 2027 ? '' : y + '年') + m + '月' + d + '日（' + '日月火水木金土'[w] + '）';
-  return hi.value <= KYO ? hiduke + 'は、' + (hi.value === KYO ? 'きょうです' : 'もうすぎています') + '。あすから後の日を入れてください。' : hi.value > '2029-05-11' ? hiduke + 'は、2年より先です。年をたしかめてください。' : w ? '' : hiduke + 'は休みの日です。ほかの日を入れてください。';
+  return hi.value.length < 11 && hi.value <= KYO ? hiduke + 'は、' + (hi.value === KYO ? 'きょうです' : 'もうすぎています') + '。あすから後の日を入れてください。' : hi.value.length > 10 || hi.value > '2029-05-11' ? hiduke + 'は、2年より先です。年をたしかめてください。' : w ? '' : hiduke + 'は休みの日です。ほかの日を入れてください。';
 }
 tasu.onclick = () => {
   if (performance.now() - itu < 800 && !hanasi.value.trim()) return;   // 足した直後に続けて押された分は、数えない
@@ -918,7 +918,7 @@ const ANA = Object.values(TEIKEI).flat().flatMap(([, s]) => [...s.matchAll(/([^{
 const WATASI = '木島', TANTO = [WATASI, '早瀬', '水森'], jikan = (m) => m >= 60 ? `${floor(m / 60)}時間${m % 60 ? m % 60 + '分' : ''}` : m + '分';
 const MISIN = `<path class="i" d="M34 110q-8 0-8-8V46q0-16 16-16h190q18 0 18 18v102h-56v-48q0-12-12-12H98q-6 0-6 6v6q0 8-8 8ZM26 150h226q10 0 10 10v18q0 8-8 8H24q-8 0-8-8v-18q0-10 10-10ZM34 186v6h20v-6M176 186v6h20v-6"/><path class="i" d="M250 50h5q7 0 7 7v32q0 7-7 7h-5"/><path class="i t" d="M255 60h7M255 68h7M255 76h7M255 84h7M92 34v56M112 80h70M96 162h152M44 154h36v24H44ZM42 150v-3h42v3"/>
   <path class="i t" d="M196 30V4M186 9h20M186 27h20M189 9v18M203 9v18M189 13l14 3M189 18l14 3M189 23l10 2M189 12q-34 0-69 10M120 30v-9M120 22q-30 0-40 14M80 38v34M80 52l-7-5"/><path class="i t" d="M28 146h70q14 0 18-5t14-4"/><circle class="i t" cx="164" cy="56" r="14"/><circle class="i t" cx="164" cy="56" r="4"/><path class="i t" d="M164 52v-7M164 38v-3M178 42l2-2M150 42l-2-2M182 56h3M146 56h-3"/><circle class="i t" cx="212" cy="52" r="4"/><circle class="i t" cx="228" cy="52" r="4"/><path class="i t" d="M206 66h28M212 100h20v9h-20ZM222 109v9"/><path class="i t m5" d="M106 44h30v22h-30ZM111 60l4-9 4 9 4-9 4 9 4-9"/><path class="i t m8" d="M16 160H4v18h12M8 178v14M14 192H3"/>
-  ${[['hontai', 86, 28, 178, 116], ['ito', 35, 37, 46, 46], ['hari', 54, 99, 46, 46], ['osae', 8, 99, 46, 46], ['bobin', 39, 145, 46, 46], ['pedal', 200, 164, 88, 48]].map(([k, x, y, w, h]) => `<rect class="ate" data-b="${k}" x="${x}" y="${y}" width="${w}" height="${h}"/>`).join('')}
+  ${[['hontai', 86, 28, 178, 116], ['ito', 32, 34, 52, 52], ['hari', 54, 93, 52, 52], ['osae', 2, 93, 52, 52], ['bobin', 36, 145, 52, 52], ['pedal', 200, 161, 88, 52]].map(([k, x, y, w, h]) => `<rect class="ate" data-b="${k}" x="${x}" y="${y}" width="${w}" height="${h}"/>`).join('')}
   <g data-b="ito"><circle class="i" cx="58" cy="60" r="10"/><path class="i t" d="M58 60v-7M58 45v-3M69 49l2-2M47 49l-2-2M43 60h-3"/></g><g data-b="hari"><path class="i" d="M57 110h10v8H57Z"/><path class="i t" d="M67 114h6M62 118v26M62 144l-1-6h2Z"/></g><g data-b="osae"><path class="i" d="M44 110v18"/><path class="i t" d="M44 112h-9M38 128h12v6l8 4v4H34q-2-8 4-10Z"/></g><g data-b="bobin"><circle class="i t" cx="62" cy="166" r="8"/><circle class="i t" cx="62" cy="166" r="2.500"/><path class="i t" d="M56 163q6-4 12 0M56 169q6 4 12 0"/></g><g data-b="pedal"><path class="i t" d="M262 168q22 0 14 17"/><path class="i" d="M204 209h64l12-20q2-4-3-4h-52q-5 0-8 4Z"/><path class="i t" d="M224 191h48M220 197h48M216 203h48"/></g><circle class="wa1" r="20"/>`;
 const MBASYO = { ito:[58, 60, 19], hari:[62, 128, 21], osae:[43, 126, 20], bobin:[62, 166, 16], pedal:[242, 191, 20], hontai:[164, 56, 24] };
 const toHTML = `<div class="wa">

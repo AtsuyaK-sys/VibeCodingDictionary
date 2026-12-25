@@ -752,7 +752,7 @@
 .mx-x-work-toiawase :is(.m5, .m8){ display:none; }
 .mx-x-work-toiawase .m55 .m5, .mx-x-work-toiawase .m80 :is(.m5, .m8){ display:block; }
 .mx-x-work-toiawase .misin .e svg *{ pointer-events:none; }
-.mx-x-work-toiawase .misin .e .ate{ fill:none; cursor:pointer; pointer-events:all; }   /* 絵の上の、押せる所。どれも46以上の四角（スマホで24px） */
+.mx-x-work-toiawase .misin .e .ate{ fill:none; cursor:pointer; pointer-events:all; }   /* 絵の上の、押せる所。どれも52以上の四角（幅320pxでも24px） */
 .mx-x-work-toiawase .wa1{ fill:rgb(255 255 255 / .22); stroke:#fff; stroke-width:4; pointer-events:none; }
 .mx-x-work-toiawase.has-art .nui svg{ display:block; overflow:visible; }
 .mx-x-work-toiawase .s0{ stroke:#d8cacf; stroke-width:2; stroke-dasharray:8 4; stroke-dashoffset:-2; }
