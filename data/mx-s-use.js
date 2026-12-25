@@ -90,7 +90,7 @@ IT.save = US.item({
     const send = () => new Promise((ok, no) => setTimeout(() => root.dataset.net === 'off' ? no() : ok(), root.dataset.wait || 900));
     const text = () => title.value + '\n' + body.value;
     const AGAIN = 15;                          // 保存できなかった時に、自分でやり直すまでの秒
-    let wait = 0, saved = text(), busy = false, quiet = false, alive = true, minute = 13 * 60 + 8;   // 見本の時計。保存するたびに1分進める（本物は new Date()）
+    let wait = 0, saved = text(), kana = false, busy = false, quiet = false, alive = true, minute = 13 * 60 + 8;   // 見本の時計。保存するたびに1分進める（本物は new Date()）
     const time = () => Math.floor(minute / 60) + ':' + String(minute % 60).padStart(2, '0');
 
     // 波の形：1つの波が28px。はみ出す分も描いておき、流してもとぎれないようにする
@@ -120,9 +120,10 @@ IT.save = US.item({
       count(); clearTimeout(wait);
       if (text() === saved && !busy) return show('saved', last + ' に保存しました');   // 元の文に戻した時は、保存し直さない
       show('writing', '書いています');
-      wait = setTimeout(save, 1200);           // 手が止まって1.2秒で保存する
+      if (!kana) wait = setTimeout(save, 1200);           // 手が止まって1.2秒で保存する。日本語の変換の途中は待ち、決まってから数える
     }
     async function save(self){
+      if (kana) return;                        // 変換の途中の、決まっていない字は送らない。決まった時に touched が呼ばれる
       if (busy){ if (self !== true && quiet){ quiet = false; show('saving', '保存しています'); } return; }     // 送っている間は重ねて送らない。終わった後に、変わっていればもう一度
       clearTimeout(wait); const now = text(); busy = true; quiet = self === true;
       if (quiet) lock(); else show('saving', '保存しています');       // 自分でやり直す時は、赤い枠を出したまま、だまって送る（15秒ごとに読み上げない）
@@ -139,7 +140,11 @@ IT.save = US.item({
       $('.count b').textContent = n + '行';
       $('.count span').textContent = n === want ? `予定の${want}行ちょうど` : n < want ? `予定の${want}行まで、あと${want - n}行` : `予定の${want}行より${n - want}行多い`;
     }
-    [title, body].forEach((e) => e.addEventListener('input', touched));
+    [title, body].forEach((e) => {
+      e.addEventListener('input', touched);
+      e.addEventListener('compositionstart', () => { kana = true; clearTimeout(wait); });
+      e.addEventListener('compositionend', () => { kana = false; touched(); });
+    });
     again.addEventListener('click', () => save());          // 焦点はボタンに残し、保存できてから本文へ移す（先に移すと、続けて押した Enter で改行が入る）
     const key = (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's'){ e.preventDefault(); save(); } };
     const online = () => { if (text() !== saved) save(); };   // つながり直したら、待たずに保存する
@@ -156,13 +161,13 @@ IT.save = US.item({
     { t:'もう一度保存した', note:'「いま保存する」を押した後。赤い囲みが消え、線が平らに戻ります。', do:async (u) => { u.root.dataset.net = 'off'; await u.type('.body', '駐車場は80台。', 20); await u.wait(2200); u.root.dataset.net = 'on'; await u.wait(400); u.click('.alert button'); await u.wait(1100); } },
   ],
   from:[['motion-signals/ui', '水門で切り取る、待ち時間の平均', 'ゆれている間は答えを出さず、静まった時に「決まった」と伝える'], ['motion-signals/string', 'はじいた弦：角が2つに分かれて走る', '触った時だけ線がゆれ、手を離すと静まる']],
-  recipe:[['保存を始める時', '最後の入力から1.2秒後。Ctrl＋S なら、すぐ'], ['波', '1つの長さ28px・高さ14px。0.6秒で1つ分流れる'], ['静まる', '0.45秒、cubic-bezier(.2, .7, .2, 1) で高さを0へ'], ['送っている間の入力', '重ねて送らない。終わった後に、変わっていればもう一度'], ['保存できない時', '本文の下の赤い枠に、最後に保存できた時刻と、することを出す。15秒ごとに自分でもやり直す'], ['閉じる前の確かめ', 'beforeunload は、保存していない間だけ付け、保存できたら外す'], ['色', '地 #e9ecef／黒 #16181b／失敗 #b4141e']],
+  recipe:[['保存を始める時', '最後の入力から1.2秒後。日本語の変換の途中は待ち、決まってから数える。Ctrl＋S なら、すぐ'], ['波', '1つの長さ28px・高さ14px。0.6秒で1つ分流れる'], ['静まる', '0.45秒、cubic-bezier(.2, .7, .2, 1) で高さを0へ'], ['送っている間の入力', '重ねて送らない。終わった後に、変わっていればもう一度'], ['保存できない時', '本文の下の赤い枠に、最後に保存できた時刻と、することを出す。15秒ごとに自分でもやり直す'], ['閉じる前の確かめ', 'beforeunload は、保存していない間だけ付け、保存できたら外す'], ['色', '地 #e9ecef／黒 #16181b／失敗 #b4141e']],
   reduce:'波を流しません。波の形・低い波・平らな線・切れた線の4つの形と、文だけで伝えます。',
   prompt:`文を書く画面に、自動保存の表示を付けてください。HTML・CSS・JavaScriptだけで作ります。
 【場面】新聞社の原稿の画面。黒い帯の右はしに、幅56pxの線と「13:05 に保存しました」を並べる。下に見出しと本文の欄。欄の下に「13行（1行12字）予定の15行まで、あと2行」と出す。空の行は数えない。
 【動き】書いている間は、線が小さな波になって左へ流れる（1つ28px、0.6秒）。最後の入力から1.2秒たったら保存を始め、波を低くする。保存が終わったら0.45秒で平らにして、新しい時刻を出す。
 【状態】保存ずみ／書いている／保存している／保存できない。できない時は線の真ん中を切って×を出し、本文の下の赤い枠に「保存できていません。最後に保存できたのは13:05です。書いた文はこの画面に残っています」と「いま保存する」ボタンを出す。押した後は、枠の見出しを「もう一度保存しています。」に変え、ボタンを止める。
-【決まり】送っている間は重ねて送らない。その間に書いた分は、終わってからもう一度保存する。元の文に戻した時は保存しない。Ctrl＋S ですぐ保存する。できない時は15秒ごと、つながり直した時はすぐ、自分でやり直す。保存していない間だけbeforeunloadで、閉じる前に確かめる。
+【決まり】日本語の変換の途中は保存せず、決まってから1.2秒を数える。送っている間は重ねて送らない。その間に書いた分は、終わってからもう一度保存する。元の文に戻した時は保存しない。Ctrl＋S ですぐ保存する。できない時は15秒ごと、つながり直した時はすぐ、自分でやり直す。保存していない間だけbeforeunloadで、閉じる前に確かめる。
 【使いやすさ】状態の文は role="status"、失敗の枠は role="alert" にする。枠が出ても、書いている欄を動かさない。
 【動きを減らす設定】波を流さず、線の形と文だけで伝える。`,
 });
@@ -218,8 +223,7 @@ IT.offline = US.item({
     .uw-off .line{ position:relative; height:36px; margin-bottom:4px; font-size:12px; line-height:1; font-variant-numeric:tabular-nums; }
     .uw-off .line::before, .uw-off .fill{ content:""; position:absolute; left:0; right:0; top:6px; height:4px; background:rgb(0 0 0 / .18); }
     .uw-off .fill{ background:var(--ink); transform:scaleX(0); transform-origin:left; }
-    .uw-off .line u{ position:absolute; top:0; width:3px; height:16px; margin-left:-3px; background:var(--ink); opacity:.4; text-decoration:none; }
-    .uw-off .line u:first-of-type{ margin-left:0; }
+    .uw-off .line u{ position:absolute; top:6px; width:3px; height:12px; margin-left:-3px; background:var(--ink); opacity:.4; text-decoration:none; }
     .uw-off .line u.did{ opacity:1; }
     .uw-off .line span{ position:absolute; top:20px; transform:translateX(-50%); white-space:nowrap; }
     .uw-off .ok{ background:#e7e7e2; }
@@ -260,14 +264,14 @@ IT.offline = US.item({
     const reach = () => new Promise((ok) => setTimeout(() => ok(navigator.onLine && root.dataset.net !== 'off'), 800));
     const GAP = [2, 4, 8, 16, 30];              // つなぎ直すまでの秒。30秒より先は、のばさない
     const at = GAP.reduce((a, s) => [...a, a.at(-1) + s], [0]), ALL = at.at(-1), pc = (s) => s / ALL * 100 + '%';
-    at.forEach((s, i) => line.insertAdjacentHTML('beforeend', `<u style="left:${pc(s)}"></u>` + (GAP[i] >= 8 ? `<span style="left:${pc(s + GAP[i] / 2)}">${GAP[i]}秒</span>` : '')));
-    const ticks = [...line.querySelectorAll('u')];
+    at.forEach((s, i) => line.insertAdjacentHTML('beforeend', (i ? `<u style="left:${pc(s)}"></u>` : '') + (GAP[i] >= 8 ? `<span style="left:${pc(s + GAP[i] / 2)}">${GAP[i]}秒</span>` : '')));
+    const ticks = [...line.querySelectorAll('u')];     // 1回目・2回目…に、つなぎ直す時刻。0秒の所には立てない
     let online = true, tries = 0, until = 0, timer = 0, clock = 0, run = null, alive = true, flow = false;
 
     /* ---- つながり ---- */
     function say(title, text){ $('.msg b').textContent = title; $('.msg span').textContent = text; }
     const held = () => log.filter((o) => o.state !== 'sent');
-    const keep = () => say('つながっていません', held().length ? `注文${held().length}件を、この端末に預かっています。つながったら順に送ります。` : '注文はそのまま取れます。端末に預かり、つながったら送ります。');
+    const keep = () => say('つながっていません', !held().length ? '注文はそのまま取れます。端末に預かり、つながったら送ります。' : safe ? `注文${held().length}件を、この端末に預かっています。つながったら順に送ります。` : `注文${held().length}件を預かっていますが、端末に保存できません。つながるまで、この画面を閉じないでください。`);
     function lost(){
       if (!online) return keep();
       online = false; tries = 0; clearTimeout(clock); band.className = 'band on'; keep(); plan(); paint();
@@ -275,7 +279,7 @@ IT.offline = US.item({
     function plan(){                             // 次につなぐ時を決めて、線をそこまで伸ばす
       const k = Math.min(tries, GAP.length - 1); tries++;
       until = Date.now() + GAP[k] * 1000; clearTimeout(timer); timer = setTimeout(retry, GAP[k] * 1000);
-      ticks.forEach((t, i) => t.classList.toggle('did', i <= k));
+      ticks.forEach((t, i) => t.classList.toggle('did', i < k));
       run?.cancel();
       run = fill.animate([{ transform:`scaleX(${at[k] / ALL})` }, { transform:`scaleX(${at[k + 1] / ALL})` }], { duration:GAP[k] * 1000, fill:'forwards', easing:calm ? `steps(${Math.min(GAP[k], 8)})` : 'linear' });
       again.removeAttribute('aria-disabled'); again.textContent = '今すぐつなぐ'; count();
@@ -283,7 +287,7 @@ IT.offline = US.item({
     const count = () => { if (!online && until) $('.next b').textContent = Math.max(1, Math.ceil((until - Date.now()) / 1000)) + '秒後'; };
     async function retry(){
       if (online || !until) return;
-      clearTimeout(timer); until = 0; run.finish(); ticks[Math.min(tries, GAP.length)].classList.add('did');
+      clearTimeout(timer); until = 0; run.finish(); ticks[Math.min(tries, GAP.length) - 1].classList.add('did');
       again.setAttribute('aria-disabled', 'true'); again.textContent = 'ためしています'; $('.next b').textContent = 'いま';
       const ok = await reach(); if (!alive) return;
       ok ? back() : plan();
@@ -301,10 +305,17 @@ IT.offline = US.item({
     /* ---- 注文 ---- */
     const NEXT = [['5', '肉豆腐 2|ポテトサラダ 1|瓶ビール 2'], ['2', '焼きおにぎり 3|豚汁 3|冷やしトマト 1'], ['8', 'さばの塩焼き 1|ごはん 1|麦茶 2']].map(([no, s]) => ({ no, items:s.split('|').map((x) => x.split(' ')) }));
     const log = [['18:31', '1', 4], ['18:36', '7', 2], ['18:40', '3', 5]].map(([time, no, n]) => ({ time, no, n, state:'sent' }));
-    let next = 0, still = 0, minute = 18 * 60 + 44;         // 見本の時計（本物は new Date()）
+    // 預かった注文は、端末にも保存する（localStorage）。画面の中に持つだけだと、画面を閉じた時や、読み込み直した時に消える
+    const demo = root.classList.contains('us-root'), KEY = 'uw-off-orders';        // demo は、辞典の中の見本だけ true（見る人の端末に、見本の注文を残さないため）。自分のページでは false のまま
+    let safe = true, kept = [];
+    if (!demo) try{ kept = JSON.parse(localStorage.getItem(KEY)) || []; }catch(e){}
+    kept.forEach((o) => log.push({ ...o, state:'hold' }));       // 前に預かったままの注文
+    const store = () => { if (!demo) try{ localStorage.setItem(KEY, JSON.stringify(held())); safe = true; }catch(e){ safe = false; } };      // 送れた注文は、held から外れるので消える
+    let next = kept.length, still = 0, minute = 18 * 60 + 44 + kept.length;         // 見本の時計（本物は new Date()）
     const time = () => Math.floor(minute / 60) + ':' + String(minute % 60).padStart(2, '0');
     const WORD = { sent:'送った', going:'送っています', hold:'預かり中' };
     function paint(){
+      store();
       const o = NEXT[next % NEXT.length];
       $('.no').textContent = o.no;
       $('.items').innerHTML = o.items.map(([name, n]) => `<li>${name}<b>${n}</b></li>`).join('');
@@ -317,7 +328,8 @@ IT.offline = US.item({
       const o = NEXT[next % NEXT.length];
       send.textContent = `${o.no}番を${online ? '送りました' : '預かりました'}`; send.setAttribute('aria-disabled', 'true');
       still = setTimeout(() => { still = 0; next++; paint(); }, 700);      // 0.7秒は次の注文に変えない。続けて押しても、次の卓の分は送られない
-      log.push({ time:time(), no:o.no, n:o.items.reduce((a, x) => a + +x[1], 0), state:online ? 'going' : 'hold' }); minute++;
+      // id は、本物で注文と一緒に送る番号。返事が届く前に画面が閉じると、同じ注文をもう一度送るので、サーバーは同じ id を2回受けない
+      log.push({ id:`${Date.now()}-${o.no}`, time:time(), no:o.no, n:o.items.reduce((a, x) => a + +x[1], 0), state:online ? 'going' : 'hold' }); minute++;
       paint(); online ? flush() : keep();
     });
     async function flush(){                      // 古い順に、1件ずつ送る。とちゅうで切れたら、残りは預かる
@@ -333,26 +345,27 @@ IT.offline = US.item({
     again.addEventListener('click', () => { if (again.getAttribute('aria-disabled') !== 'true') retry(); });
     addEventListener('offline', lost); addEventListener('online', retry);
     const tick = setInterval(count, 250); paint();
+    if (held().length) flush();                   // 開き直した時は、残っていた注文から送る。つながらなければ、また預かる
     return () => { alive = false; clearInterval(tick); clearTimeout(timer); clearTimeout(clock); clearTimeout(still); removeEventListener('offline', lost); removeEventListener('online', retry); };
   },
   states:[
     { t:'つながっている', note:'帯は出しません。右上に小さく「つながっています」とだけ書きます。' },
-    { t:'切れた', note:'注文の記録の上に、黄色い帯が開きます。「送る」ボタンは動きません。黒い線が次の目もりに届くと、つなぎ直します。注文の続きも取れます。', do:async (u) => { u.root.dataset.net = 'off'; u.click('.send'); await u.wait(2000); } },
+    { t:'切れた', note:'注文の記録の上に、黄色い帯が開きます。「送る」ボタンは動きません。黒い線が次の目もりに届くと、つなぎ直します。注文の続きも取れます。コピーしたコードでは、預かった注文を端末に保存するので、画面を閉じても消えません（この見本では保存しません）。', do:async (u) => { u.root.dataset.net = 'off'; u.click('.send'); await u.wait(2000); } },
     { t:'何度も失敗した', note:'2・4・8秒と失敗したあと。間がのび、注文は2件たまりました。', do:async (u) => { u.root.dataset.net = 'off'; u.click('.send'); await u.wait(850); u.click('.send'); for (let i = 0; i < 3; i++){ await u.wait(120); u.click('.next button'); await u.wait(850); } await u.wait(2500); } },
     { t:'ためしている', note:'「今すぐつなぐ」を押した所。結果が出るまでは、重ねて押せません。', do:async (u) => { u.root.dataset.net = 'off'; u.click('.send'); await u.wait(1700); u.click('.next button'); } },
     { t:'つながった', note:'預かっていた注文を、古い順に送ります。', do:async (u) => { u.root.dataset.net = 'off'; u.click('.send'); await u.wait(850); u.click('.send'); await u.wait(200); u.root.dataset.net = 'on'; u.click('.next button'); await u.wait(950); } },
     { t:'全部送った', note:'送り終えて3秒たつと、帯は閉じます。', do:async (u) => { u.root.dataset.net = 'off'; u.click('.send'); await u.wait(850); u.click('.send'); await u.wait(200); u.root.dataset.net = 'on'; u.click('.next button'); await u.wait(2700); } },
   ],
   from:[['motion-signals/sound', 'ホールの響き：1回の拍手が、折れて重なる', '届いた時刻を、時間の線の上に1本ずつ立てる'], ['motion-signals/meter', '船のレーダー：線が通った所だけ、新しくなる', '線が目もりに届いた時に、状態が新しくなる']],
-  recipe:[['つなぎ直す間かく', '2・4・8・16・30秒。その後は30秒ごと'], ['線の目もり', '合計60秒を、帯の幅いっぱいに。0・2・6・14・30・60秒の所'], ['帯の開閉', '0.3秒、cubic-bezier(.2, .7, .2, 1)。場所は、記録の上（スマホは「送る」ボタンの下）'], ['送る順', '古い順に1件ずつ。途中で切れたら、残りは預かる'], ['続けて押した時', '押してから0.7秒は「5番を送りました」と出し、次の注文に変えない'], ['帯を閉じる', '送り終えて3秒後'], ['色', '黄 #ffd21a はつながらない時だけ。ほかは黒 #141414 と白']],
+  recipe:[['つなぎ直す間かく', '2・4・8・16・30秒。その後は30秒ごと'], ['線の目もり', '合計60秒を、帯の幅いっぱいに。2・6・14・30・60秒の所'], ['帯の開閉', '0.3秒、cubic-bezier(.2, .7, .2, 1)。場所は、記録の上（スマホは「送る」ボタンの下）'], ['預かる場所', '端末の localStorage。送れた分から消す。開き直した時は、残りから送る。保存できない時は「画面を閉じないでください」と出す'], ['送る順', '古い順に1件ずつ。途中で切れたら、残りは預かる'], ['続けて押した時', '押してから0.7秒は「5番を送りました」と出し、次の注文に変えない'], ['帯を閉じる', '送り終えて3秒後'], ['色', '黄 #ffd21a はつながらない時だけ。ほかは黒 #141414 と白']],
   reduce:'帯はすぐ出します。線はなめらかに伸ばさず、1目もり分を2〜8段で進めます。残りの秒数は同じように出ます。',
   prompt:`通信が切れた時に出る帯と、自動のつなぎ直しを作ってください。HTML・CSS・JavaScriptだけで作ります。
 【場面】食堂の注文の端末。左にいまのテーブルの注文と「この注文を厨房へ送る」、右に注文の記録（時刻・テーブル・品数・「送った」）。
-【切れた時】右の記録の上に黄色い帯（#ffd21a、黒い字）を0.3秒で開く。「つながっていません」「注文2件を、この端末に預かっています。つながったら順に送ります」「次のつなぎ直し 8秒後」と、「今すぐつなぐ」ボタンを置く。注文は止めず、記録に「預かり中」と出す。預かっている注文は、5件をこえても全部出す。ボタンの字は「つながったら厨房へ送る」に変え、場所は動かさない。押した後の0.7秒は「5番を預かりました」と出して止め、続けて押しても次の卓の分を送らない。
-【つなぎ直し】2・4・8・16・30秒と間をのばし、その後は30秒ごと。帯に60秒分の線を引き、つなぐ時刻に目もりを立て、黒い線を同じ速さで伸ばす。目もりの場所は本当の秒数に合わせる。
+【切れた時】右の記録の上に黄色い帯（#ffd21a、黒い字）を0.3秒で開く。「つながっていません」「注文2件を、この端末に預かっています。つながったら順に送ります」「次のつなぎ直し 8秒後」と、「今すぐつなぐ」ボタンを置く。注文は止めず、記録に「預かり中」と全部出す。預かった注文は localStorage に保存し、画面を閉じても残す。開き直したら残りを送る。注文に id を付け、サーバーで二重に受けない。ボタンの字は「つながったら厨房へ送る」に変え、場所は動かさない。押した後の0.7秒は「5番を預かりました」と出し、次の一押しを受けない。
+【つなぎ直し】2・4・8・16・30秒と間をのばし、その後は30秒ごと。帯に60秒分の線を引き、つなぐ秒数の所に目もりを立て、黒い線を同じ速さで伸ばす。
 【つながった時】帯を灰色に変え、預かった注文を古い順に1件ずつ送る。途中で切れたら残りはまた預かる。全部送って3秒後に閉じる。
 【スマホ】上から注文・帯・記録の順に並べる。
-【使いやすさ】つながった時、焦点は帯の文へ、帯が閉じたら記録へ移す。帯の文だけを role="status" にし、秒数は読み上げない。ためしている間はボタンを重ねて押せなくする。offline・online の出来事でも動かす。
+【使いやすさ】つながった時、焦点は帯の文へ、帯が閉じたら記録へ移す。帯の文だけを role="status" にし、秒数は読み上げない。ためしている間はボタンを止める。offline・online の出来事でも動かす。
 【動きを減らす設定】帯はすぐ出し、線は段で進める。`,
 });
 
@@ -450,7 +463,8 @@ IT.upload = US.item({
     const $ = (q) => root.querySelector(q), page = $('.page'), go = $('.go'), quit = $('.quit'), undone = $('.undo'), say = $('.say'), left = $('.left b'), lead = $('.left small');
     const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
     const SIZE = 1800, WINDOW = 20, FIRST = 8;   // ファイルの大きさ（MB）、ならす長さ（秒）、残り時間を初めて出すまでの秒（早く出すと、すぐ直すことになる）
-    let sent = 0, t = 0, speeds = [], means = [], shown = 0, off = 0, best = 0, state = 'ready', timer = 0, undo = null;     // undo は、やめる前の値。はじめから送り直した後も、次にやめるまで残す
+    let sent = 0, t = 0, speeds = [], means = [], shown = 0, off = 0, best = 0, state = 'ready', timer = 0, undo = null;     // undo は、やめる前の値。送り直しを始めたら消す（残すと、前の続きに戻した時に、新しく送った分が消えてしまう）
+    const USUAL = 14;      // 前回の速さ（MB／秒）。送る前に、かかる時間の目安を出すため。初めて送る時は速さが分からないので、目安の代わりに大きさ（1,800MB）を出すとよい
     // ボタンの役目が入れかわった直後の0.6秒は、次の一押しを受けない（ダブルクリックや Enter の連打で、始めてすぐ止まったり、次が始まったりしないように）
     // after は「どのボタンの直後なら受けないか」。同じ場所で入れかわるボタンと、焦点が移る先のボタンだけを守る
     let last = 0, by = null;
@@ -473,7 +487,7 @@ IT.upload = US.item({
       const real = (SIZE - sent) / avg; shown = Math.max(0, shown - 1);
       off = Math.abs(real - shown) > Math.max(5, shown * .15) ? off + 1 : 0;
       if (off >= 3 || t === FIRST){ shown = real; off = 0; }
-      if (sent >= SIZE){ state = 'done'; undo = null; clearInterval(timer); }
+      if (sent >= SIZE){ state = 'done'; clearInterval(timer); }
     }
     // 読みやすい単位にまるめる：1分以上は10秒きざみ、1分より短い時は5秒きざみ
     const words = (s) => { const n = Math.ceil(s / (s > 60 ? 10 : 5)) * (s > 60 ? 10 : 5), m = Math.floor(n / 60), r = n % 60; return (m ? `${m}<i>分</i>` : '') + (r || !m ? `${r}<i>秒</i>` : ''); };
@@ -482,13 +496,13 @@ IT.upload = US.item({
     function draw(){
       const run = state === 'send', pct = Math.floor(sent / SIZE * 100), slow = run && means.at(-1) < best * .45;
       page.classList.toggle('hold', state === 'stop' || state === 'cut');
-      lead.textContent = run && t >= FIRST && shown > 5 ? 'あと 約' : '';
-      left.innerHTML = { ready:'送る前', send:t < FIRST ? '計算しています' : shown <= 5 ? 'あと少しです' : words(shown), stop:'止まっています', cut:'切れました', done:'受け付けました' }[state];
+      lead.textContent = run && t >= FIRST && shown > 5 ? 'あと 約' : state === 'ready' && !undo ? '前回の速さで 約' : '';
+      left.innerHTML = { ready:undo ? 'やめました' : words(SIZE / USUAL), send:t < FIRST ? '計算しています' : shown <= 5 ? 'あと少しです' : words(shown), stop:'止まっています', cut:'切れました', done:'受け付けました' }[state];
       $('.bar i').style.transform = `scaleX(${sent / SIZE})`;
       $('.bar').setAttribute('aria-valuenow', pct);
       $('.sent').textContent = `${mb(sent)} ／ ${mb(SIZE)}`; $('.pct').textContent = pct + '%';
-      const text = { ready:undo ? `送るのをやめました。届いていた${mb(undo[0])}は、1時間だけ残してあります。` : '送っている間も、画面のほかの所は使えます。途中で切れても、続きから送れます。',
-        send:slow ? '通信が遅くなっています。待つか、いったん止めて、あとで続きから送れます。' : undo ? `はじめから送っています。前に届いた${mb(undo[0])}の続きにも戻せます。` : '',
+      const text = { ready:undo ? `届いていた${mb(undo[0])}は、1時間だけ残します。はじめから送ると消えます。` : '送っている間も、画面のほかの所は使えます。途中で切れても、続きから送れます。',
+        send:slow ? '通信が遅くなっています。待つか、いったん止めて、あとで続きから送れます。' : '',
         stop:`${mb(sent)}まで届いています。続きから送れます。`,
         cut:`通信が切れました。${mb(sent)}まで届いています。つながりを確かめてから、続きを送ってください。`,
         done:'受付番号 2-0318。2月25日（木）の正午までに、データを調べた結果をメールで知らせます。' }[state];
@@ -501,7 +515,7 @@ IT.upload = US.item({
       if (run && !calm) $('svg g').animate([{ transform:'translateX(10px)' }, { transform:'none' }], 1000);
     }
     function start(){
-      state = 'send';
+      state = 'send'; undo = null;
       for (let i = +root.dataset.skip || 0; i > 0 && state === 'send'; i--) step();   // 見本の早送り（本物では要らない）
       delete root.dataset.skip; clearInterval(timer);
       if (state === 'send') timer = setInterval(() => { step(); draw(); }, 1000);
@@ -523,22 +537,22 @@ IT.upload = US.item({
     return () => { clearInterval(timer); removeEventListener('offline', cut); };
   },
   states:[
-    { t:'送る前', note:'「このデータを送る」を押すと始まります。全部で2分ほどかかる速さです。' },
+    { t:'送る前', note:'大きな字は、前回の速さから出した、かかる時間の目安です。「このデータを送る」を押すと始まります。' },
     { t:'送っている', note:'細い線は大きくゆれますが、残り時間は静かに減ります。', do:(u) => { u.root.dataset.skip = 52; u.click('.go'); } },
     { t:'遅くなった', note:'平均が下がったので、残り時間を直しました。待つか止めるかを選べます。', do:(u) => { u.root.dataset.skip = 40; u.click('.go'); u.click('.go'); u.root.dataset.net = 'slow'; u.root.dataset.skip = 26; u.click('.go'); } },
     { t:'止めた', note:'どこまで届いたかを出します。「送るのをやめる」は、止めた後だけに出します。', do:(u) => { u.root.dataset.skip = 66; u.click('.go'); u.click('.go'); } },
-    { t:'やめた', note:'1回押すだけでやめられます。届いた分はすぐには消さず、「やめたのを取り消す」で元に戻せます。はじめから送り直した後でも戻せます。', do:(u) => { u.root.dataset.skip = 66; u.click('.go'); u.click('.go'); u.click('.quit'); } },
+    { t:'やめた', note:'1回押すだけでやめられます。届いた分はすぐには消さず、「やめたのを取り消す」で元に戻せます。はじめから送り直すと消えるので、押す前にそう書いておきます。', do:(u) => { u.root.dataset.skip = 66; u.click('.go'); u.click('.go'); u.click('.quit'); } },
     { t:'切れた', note:'何が起きたか、どこまで届いたか、次にすることを書きます。', do:async (u) => { u.root.dataset.skip = 74; u.click('.go'); u.root.dataset.net = 'off'; await u.wait(1100); u.root.dataset.net = 'on'; } },
     { t:'届いた', note:'受付番号と、次に何が起きるかを書きます。', do:(u) => { u.root.dataset.skip = 400; u.click('.go'); } },
   ],
   from:[['motion-signals/ui', '水門で切り取る、待ち時間の平均', 'でこぼこの値を、選んだ長さで平らにならして読む'], ['motion-signals/meter', '地震計：動かない針が、ゆれを描く', '動く線と、動かない基準の線を重ねて見せる']],
-  recipe:[['ならす長さ', '20秒の平均。初めの8秒は「計算しています」と出し、数字は出さない'], ['残り時間の直し方', '1秒に1秒ずつ減らす。計算とのずれ（15%か5秒の、大きい方をこえた時）が3秒続いたら直す'], ['きざみ', '1分以上は10秒、1分より短い時は5秒。5秒以下は「あと少しです」'], ['「遅い」と言う線', '平均が、いちばん速かった時の45%より下'], ['棒とグラフの動き', '1秒ごとの値を、1秒かけて同じ速さでつなぐ'], ['続けて押した時', 'ボタンの役目が変わってから0.6秒は、次の一押しを受けない'], ['色', '赤紫 #b4005a は、進んだ量とならした線と大事なボタンだけ']],
+  recipe:[['送る前の目安', 'ファイルの大きさを、前回の速さ（見本は14MB／秒）で割る'], ['ならす長さ', '20秒の平均。初めの8秒は「計算しています」と出し、数字は出さない'], ['残り時間の直し方', '1秒に1秒ずつ減らす。計算とのずれ（15%か5秒の、大きい方をこえた時）が3秒続いたら直す'], ['きざみ', '1分以上は10秒、1分より短い時は5秒。5秒以下は「あと少しです」'], ['「遅い」と言う線', '平均が、いちばん速かった時の45%より下'], ['棒とグラフの動き', '1秒ごとの値を、1秒かけて同じ速さでつなぐ'], ['続けて押した時', 'ボタンの役目が変わってから0.6秒は、次の一押しを受けない'], ['色', '赤紫 #b4005a は、進んだ量とならした線と大事なボタンだけ']],
   reduce:'棒とグラフは、1秒ごとに次の値へ切りかわります。残り時間の出し方は同じです。',
   prompt:`大きなファイルを送る画面に、ばたつかない残り時間を付けてください。HTML・CSS・JavaScriptだけで作ります。
 【場面】印刷会社へ1.8GBのPDFを送る入稿の画面。左に残り時間（44pxの太字）、進み具合の棒、送った量。右に最近60秒の速さのグラフ（縦は0〜30MB／秒）。
 【残り時間】直前の20秒の平均の速さで計算し、8秒たってから出す。画面の数字は1秒に1秒ずつ減らし、計算とのずれ（15%か5秒の、大きい方をこえた時）が3秒続いたら直す。1分以上は10秒きざみ、短い時は5秒きざみ、5秒以下は「あと少しです」。
 【動き】棒は1秒ごとの値を1秒かけてつなぐ。グラフは左へ流す。細い灰色が1秒ごと、太い赤紫（#b4005a）が平均。
-【状態】送る前／計算中／送っている／遅くなった（平均が、いちばん速かった時の45%より下。待つか止めるかを書く）／止めた／切れた／受け付けた（受付番号と次の連絡）。止めても切れても「続きから送る」で再開する。「送るのをやめる」は止めた後だけ出し、押したら「届いていた932MBは、1時間だけ残してあります」と「やめたのを取り消す」を出す。はじめから送り直した後も取り消せる。
+【状態】送る前（前回の速さで出した目安「約2分10秒」）／計算中／送っている／遅くなった（平均が、いちばん速かった時の45%より下。待つか止めるかを書く）／止めた／切れた／受け付けた（受付番号と次の連絡）。止めても切れても「続きから送る」で再開する。「送るのをやめる」は止めた後だけ出し、押したら「届いていた932MBは、1時間だけ残します。はじめから送ると消えます」と「やめたのを取り消す」を出す。送り直しを始めたら、取り消しは消す。
 【続けて押した時】ボタンの役目が変わって0.6秒は、次の一押しを受けない。
 【使いやすさ】棒は role="progressbar"、状態の文は role="status"。毎秒の数字は読み上げない。
 【動きを減らす設定】棒とグラフは1秒ごとに切りかえる。`,
@@ -546,7 +560,7 @@ IT.upload = US.item({
 
 IT.voice = US.item({
   cls:'uw-voice', name:'音声メッセージの再生と波形', en:'Voice message player', tags:['音声', '再生', 'スライダー', '波形'],
-  desc:'訪問看護の人が、次の担当へ声で残した申し送りです。<b>波形のくぼみは、話の切れ目。</b>押すとその場所から聞けるので、聞きのがした1文へすぐ戻れます。針が通った所だけ濃くなり、飛ばした所は薄いまま残るので、聞きのがしが残りません。音を出せない場所では、「文を読む」で、再生しないで話した文を開けます（見本は音を鳴らさず、時間だけを進めます）。',
+  desc:'訪問看護の人が、次の担当へ声で残した申し送りです。<b>波形のくぼみは、話の切れ目。</b>聞いている間に押すと、その場所へ飛ぶので、聞きのがした1文へすぐ戻れます。止まっている時は針だけが動き、音は、丸いボタンを押すまで鳴りません。針が通った所だけ濃くなり、飛ばした所は薄いまま残るので、聞きのがしが残りません。音を出せない場所では、「文を読む」で、再生しないで話した文を開けます（見本は音を鳴らさず、時間だけを進めます）。',
   html:`
     <section class="page">
     <div class="top">
@@ -684,7 +698,8 @@ IT.voice = US.item({
         li.classList.toggle('used', t > 0 || state === 'playing' || state === 'loading');       // 針は、聞き始めた行だけに出す
         const rest = bars.filter((b) => !b.classList.contains('ok')).length;
         words.forEach((w, i) => w.classList.toggle('on', t > 0 && state !== 'done' && t >= from[i] && t < (from[i + 1] ?? len + 1)));
-        mark.textContent = state === 'loading' ? '読み込み中' : !rest ? '聞いた' : rest === 96 ? '未再生' : 'まだの所 ' + clock(Math.ceil(rest / 96 * len));
+        const more = Math.max(1, Math.floor(len) - Math.floor((96 - rest) / 96 * len));      // まだの秒。横に出す「0:01 / 0:16」と、足し引きが合うように、どちらも切り捨てる
+        mark.textContent = state === 'loading' ? '読み込み中' : !rest ? '聞いた' : rest === 96 ? '未再生' : 'まだの所 ' + clock(more);
         mark.classList.toggle('new', !!rest);
         $('.time').textContent = (t > 0 ? clock(t) + ' / ' : '') + clock(len);
         wave.setAttribute('aria-valuenow', Math.floor(t)); wave.setAttribute('aria-valuetext', `${clock(len)}のうち${clock(t)}`);
@@ -703,6 +718,7 @@ IT.voice = US.item({
         if (now() >= len - .05) clip.currentTime = inked = 0;
         clip.playbackRate = speed; clip.play(); set('playing');
       }
+      // 場所を動かす。止まっている時は、針だけを動かし、鳴らさない（音を出せない場所で、波形にさわっただけで鳴らないように）
       function seek(t){ if (state === 'error') return; draw(); quiet(); open(); clip.currentTime = Math.max(0, Math.min(len - .01, t)) * 1000; inked = now(); if (state === 'done') set('paused'); draw(); }
 
       clip.onfinish = () => { draw(); set('done'); };
@@ -726,7 +742,7 @@ IT.voice = US.item({
     return () => { clearInterval(timer); all.forEach((p) => p.off()); };
   },
   states:[
-    { t:'ふつう', note:'丸いボタンで再生します。波形を押すか、左右の矢印キーで、聞く場所を動かせます。' },
+    { t:'ふつう', note:'丸いボタンで再生します。波形を押すか、左右の矢印キーで、聞く場所を動かせます。止まっている時は、針だけが動きます。' },
     { t:'再生中', note:'針が通った所が濃くなり、いま話している文に色が付きます。', do:async (u) => { u.click('li .play'); await u.wait(760); u.root.querySelector('.wave').getAnimations()[0].currentTime = 0; u.click('.speed label:last-child input'); await u.wait(3300); } },
     { t:'先へ飛ばした', note:'飛ばした所は薄いまま。「まだの所」の秒数も残るので、聞きのがしに気づけます。', do:async (u) => { u.click('.speed label:last-child input'); u.click('li .play'); await u.wait(3300); const w = u.$('.wave'), r = w.getBoundingClientRect(); w.dispatchEvent(new PointerEvent('pointerdown', { bubbles:true, clientX:r.left + r.width * .7, clientY:r.top + 20, pointerId:1 })); u.up('.wave'); await u.wait(1100); u.click('li .play'); } },
     { t:'聞き終えた', note:'全部の所を聞くと「聞いた」に変わります。', do:async (u) => { u.click('li:last-child .play'); await u.wait(760); const c = u.$('li:last-child .wave').getAnimations()[0]; c.playbackRate = 6; await u.wait(2200); } },
@@ -740,7 +756,7 @@ IT.voice = US.item({
 【場面】訪問看護の申し送り。名前、時刻、丸い再生ボタン（48px）、波形、時間、話した文を1行ずつ並べる。
 【波形】録音の長さを96に分け、声の強さを縦の線の高さにする。まだの所は薄い灰緑、再生して針が通った棒だけを濃い緑にする。飛ばした所は薄いまま残す。
 【動き】位置は1つのアニメーション（element.animate）に持たせ、再生・停止・速さ（1倍・1.5倍・2倍）・場所の移動を、そのアニメーションの操作で行う。再生中の文だけ背景に薄い色を付ける。
-【決まり】波形を押すか引っぱると、そこへ移る。指の時は、横へ6px動くか、その場で離すまで動かさない（縦に流す時の誤りを防ぐ）。1つを再生したら、ほかの人の声は止める。話した文は波形の下に開き、ほかの行の文は閉じない（押した行が動かない）。「文を読む」なら再生しないで開ける。まだの所が残っている間は「まだの所 0:07」、全部聞いたら「聞いた」と出す。
+【決まり】波形を押すか引っぱると、そこへ移る。止まっている時は針だけ動かし、鳴らさない。指の時は、横へ6px動くか、その場で離すまで動かさない。1つを再生したら、ほかの人の声は止める。話した文は波形の下に開き、ほかの行の文は閉じない（押した行が動かない）。「文を読む」なら再生しないで開ける。まだの所が残っている間は「まだの所 0:07」、全部聞いたら「聞いた」と出す。
 【状態】まだ／読み込み中／再生中／聞き終えた／読み込めない（理由と「もう一度読み込む」をその行に出し、波形は動かせなくする）。
 【使いやすさ】波形は role="slider" にし、左右キーで1秒、PageUp・PageDownで5秒、Home・Endで端へ動かす。aria-valuetext は「0:24のうち0:05」の形にする。スマホでは時間を波形の下へ移し、縦の線を1本おきにする。
 【動きを減らす設定】針は1秒ごとに進める。`,
@@ -1164,6 +1180,7 @@ IT.pass = US.item({
     .uw-pass .who{ width:100%; height:44px; padding:0; border:0; background:none; color:var(--sub); font-size:17px; font-variant-numeric:tabular-nums; }
     .uw-pass .row{ display:flex; margin-top:4px; }
     .uw-pass .new{ flex:1; min-width:0; height:52px; padding:0 12px; border:2px solid var(--ink); border-radius:0; background:#fff; font-size:19px; }
+    .uw-pass .new::-ms-reveal{ display:none; }      /* Edge が欄の中に出す、標準の目の印。右の「見せる」と2つ並ぶので消す */
     .uw-pass .eye{ width:96px; border:2px solid var(--ink); border-left:0; background:var(--pale); font-size:16px; font-weight:700; cursor:pointer; }
     .uw-pass .new[aria-invalid=true]{ border-color:var(--bad); box-shadow:inset 0 0 0 1px var(--bad); }
     /* 目もり：左はしが0文字、右はしが24文字。15と20に線を引く */
@@ -1423,6 +1440,7 @@ IT.code = US.item({
       const v = box.value, now = Date.now(), rest = state === 'over' ? 0 : Math.max(0, (end - now) / 1000), left = Math.ceil(rest), wait = Math.ceil((free - now) / 1000);
       cells.forEach((c, i) => { if (c.textContent !== (v[i] || '')) c.textContent = v[i] || ''; c.classList.toggle('now', state === 'enter' && i === Math.min(v.length, 5)); });
       ticks.forEach((t, i) => { const k = Math.max(0, Math.min(1, rest / 10 - i)); t.style.setProperty('--k', (calm ? Math.ceil(k) : k).toFixed(3)); });
+      $('.time p').hidden = state === 'over' && !tries;       // 5回ちがって使えなくなった時は、「残り 0:00」と出さない（時間切れに見えるため）
       $('.time b').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
       const clear = $('.clear'), had = document.activeElement === clear; clear.hidden = !v || box.readOnly || state === 'checking';
       if (had && clear.hidden) (state === 'over' ? again : box).focus({ preventScroll:true });       // 押せなくなったボタンに焦点があれば、次に使う所へ移す
@@ -1483,7 +1501,7 @@ IT.code = US.item({
   states:[
     { t:'入力の途中', note:'見本の番号は 482913 です。貼り付けや「482-913」の形でも入ります。', do:async (u) => { u.focus('input'); await u.type('input', '482', 90); } },
     { t:'確かめている', note:'6けたそろうと、ボタンを押さなくても確かめ始めます。確かめに行く波が、左から右へ通ります。この間に打った数字は、番号がちがった時の、次の番号になります。', do:async (u) => { u.focus('input'); u.set('input', '482913'); } },
-    { t:'番号がちがう', note:'波が右はしではね返り、右のますから順に押し戻されて赤くなります。続けて打つと、新しい番号に入れかわります。', do:async (u) => { u.focus('input'); u.set('input', '482931'); await u.wait(1100); } },
+    { t:'番号がちがう', note:'波が右はしではね返り、右のますから順に押し戻されて赤くなります。続けて打つと、新しい番号に入れかわります。5回ちがうと、残り時間を消して、新しい番号を送るボタンだけにします。', do:async (u) => { u.focus('input'); u.set('input', '482931'); await u.wait(1100); } },
     { t:'残り1分', note:'印のまとまりが、左はしの1つだけになります。文でも1回だけ知らせます。', do:async (u) => { u.focus('input'); await u.type('input', '48', 60); u.root.dataset.left = 58; await u.wait(300); } },
     { t:'時間切れ', note:'入力を止め、次にすることを大きなボタンにします。', do:async (u) => { await u.type('input', '4829', 40); u.root.dataset.left = 1; await u.wait(1500); } },
     { t:'送り直した', note:'5分に戻ります。前の番号が使えないことも書きます。', do:async (u) => { u.root.dataset.left = 1; await u.wait(1500); u.click('.again button'); } },
@@ -1493,18 +1511,18 @@ IT.code = US.item({
   recipe:[['残り時間', '5分。印は30本で、1本が10秒、6本のまとまりが1分。いまの1本は、0.25秒ごとに低くなる'], ['確かめる波', '1周1秒。ますが6px上がり、うすく色づいて戻るのを、左から70ミリ秒ずつずらす'], ['はね返る波', '右はしから45ミリ秒ずつずらす。左へ10px・右へ5px・左へ2px と小さくなり、全部で0.55秒'], ['ためせる回数', '5回。なくなったら、新しい番号を送る'], ['確かめている間に打った数字', '捨てずに覚えておき、番号がちがった時の、次の番号にする'], ['送り直し', '30秒たってから。前の番号は使えなくなる'], ['ます', '6つ・高さ72px・数字36px。3けた目の後だけ、間を広げる'], ['色', 'えんじ #7b1f31／地 #e8ebec／まちがい #b3190f']],
   reduce:'波は出さず、枠と字の色、文だけで伝えます。残り時間の印は、10秒ごとに1本ずつ消します。',
   prompt:`メールで届く6けたの確認コードを入れる画面を作ってください。HTML・CSS・JavaScriptだけで作ります。
-【場面】信用金庫で、新しいスマホを登録する。えんじ（#7b1f31）の帯に名前、白い紙に見出しと、送った先のメール。
-【入力】見た目は6つのます（3けた目の後だけ間を広げる）。中は1つの input にし、inputmode="numeric" と autocomplete="one-time-code" を付けて、透明にしてますに重ねる。打った字はいつも最後に足す。6けたの貼り付けは、前の字と入れかえる。全角や「482-913」も受ける。6けたで自動で確かめる。
-【残り時間】5分。10秒を1本、6本で1分とする30本の印と「残り 4:32」。残り1分で1回だけ文で知らせる。毎秒は読み上げない。
-【動き】確かめる間は、ますが1つずつ6px上がり、うすく色づいて戻る波を、左から右へ1秒で通す。ちがう時は、右はしから順に左へ押し戻し、赤くして0.55秒で静める。合った時は、左から順に塗る。次に打ち始めたら前の番号を消す。確かめている間に打った数字は、ちがった時の次の番号にする。
-【状態】入力中／確かめている／ちがう（ためせるのは5回。あと何回かを書く）／残り1分／時間切れ（入力を止め「新しい番号を送る」を大きく）／送り直した／登録できた。送り直しは30秒たってから。
-【使いやすさ】「全部消す」を置く。番号が使えなくなったら、焦点を「新しい番号を送る」へ移す。まちがいは色と文で伝える。正しい番号は画面の側に置かない。
+【場面】信用金庫で、新しいスマホを登録する。えんじ（#7b1f31）の帯に名前、白い紙に見出しと送り先のメール。
+【入力】見た目は6つのます（3けた目の後だけ間を広げる）。中は1つの input にし、inputmode="numeric" と autocomplete="one-time-code" を付けて、透明にしてますに重ねる。打った字は最後に足す。6けたの貼り付けは、前の字と入れかえる。全角や「482-913」も受ける。6けたで自動で確かめる。
+【残り時間】5分。10秒を1本、6本で1分とする30本の印と「残り 4:32」。残り1分で1回だけ文で知らせ、毎秒は読み上げない。
+【動き】確かめる間は、ますが1つずつ6px上がり、うすく色づいて戻る波を左から右へ1秒で通す。ちがう時は、右はしから順に左へ押し戻し、赤くして0.55秒で静める。合った時は、左から順に塗る。次に打ち始めたら前の番号を消す。確かめている間に打った数字は、ちがった時の次の番号にする。
+【状態】入力中／確かめている／ちがう（ためせるのは5回。あと何回かを書く）／残り1分／時間切れと、5回ちがった時（入力を止め「新しい番号を送る」を大きく。5回の時は残り時間を消す）／送り直した／登録できた。送り直しは30秒たってから。
+【使いやすさ】「全部消す」を置く。番号が使えなくなったら、焦点を「新しい番号を送る」へ移す。正しい番号は画面の側に置かない。
 【動きを減らす設定】ゆらさず、色と文だけにする。`,
 });
 
 IT.table = US.item({
   cls:'uw-tab', name:'小さな折れ線つきの売り上げの表', en:'Table with sparklines', tags:['表', '折れ線', '並べかえ', '値なし'],
-  desc:'パン屋の6店の、2週間の売り上げです。どれかの線を触るか、上のつまみを動かすと、<b>全部の行に同じ日の縦線が立ち、その日の値と、前の週の同じ曜日との差がそろって出ます。</b>「土曜だけ落ちた店」のような、ほかとちがう動きを見つけるための表です。休みの日は0円にせず、線を切って「休み」と書きます。まだ届いていない日は、別の言葉で出して、取りこみ直せるようにします。',
+  desc:'パン屋の6店の、2週間の売り上げです。どれかの線を押すか、上のつまみを動かすと、<b>全部の行に同じ日の縦線が立ち、その日の値と、前の週の同じ曜日との差がそろって出ます。</b>「土曜だけ落ちた店」のような、ほかとちがう動きを見つけるための表です。休みの日は0円にせず、線を切って「休み」と書きます。まだ届いていない日は、別の言葉で出して、取りこみ直せるようにします。',
   html:`
     <section class="page">
       <div class="head">
@@ -1561,7 +1579,7 @@ IT.table = US.item({
     .uw-tab .day{ font-size:16px; font-weight:700; color:var(--mark); }
     .uw-tab tbody tr{ position:relative; height:46px; background:#fff; }
     /* 折れ線。縦線と点は、全部の行で同じ --d（選んだ日）を見る */
-    .uw-tab .spark{ --pad:7px; position:relative; height:46px; cursor:crosshair; touch-action:pan-y; }
+    .uw-tab .spark{ --pad:7px; position:relative; height:46px; cursor:crosshair; touch-action:pan-y; user-select:none; -webkit-user-select:none; }
     .uw-tab .spark svg{ position:absolute; inset:var(--pad) 0; width:100%; height:calc(100% - 2 * var(--pad)); overflow:visible; fill:none; stroke:var(--ink); stroke-width:1.5; stroke-linejoin:round; stroke-linecap:round; }
     .uw-tab .spark path{ vector-effect:non-scaling-stroke; }
     .uw-tab .spark i{ position:absolute; top:0; bottom:-1px; left:calc(var(--d) / 13 * 100%); width:1px; background:var(--mark); transition:left .12s ease-out; }
@@ -1645,7 +1663,7 @@ IT.table = US.item({
       const w = SHOPS.find((s) => s.wait >= 0); late.hidden = !w && !got; again.hidden = !w;
       if (w && !busy && !late.dataset.failed) $('.late p').textContent = `${w.name}の${date(w.wait)}の分がまだ届かず、合計にも入っていません。`;
     }
-    // 並べかえ。前の場所から0.4秒で動かす。追いこす行を手前にし、追いこされる行は、動き出す前に消して着いてから出す（字が半分に切れて見える所を作らない）
+    // 並べかえ。前の場所から0.4秒で動かす。追いこす行を手前にし、追いこされる行は、動き出す前に濃さ0.3まで薄くし、着くころに戻す（全部消すと、表が空になったように見える）
     function order(){
       const key = { shop:(s) => -s.no, day:(s) => at(s, day) ?? -1, diff:(s) => diff(s, day) ?? -999, sum }[sort.value];
       const was = new Map(SHOPS.map((s) => [s, s.tr.getBoundingClientRect().top])); SHOPS.forEach((s) => s.tr.getAnimations().forEach((a) => a.cancel()));
@@ -1655,18 +1673,22 @@ IT.table = US.item({
       for (const s of SHOPS){
         const dy = was.get(s) - now.get(s), z = 7 + Math.round(dy / s.tr.offsetHeight);        // 大きく上がる行ほど、手前に
         if (dy) s.tr.animate([{ transform:`translateY(${dy}px)`, zIndex:z }, { transform:'none', zIndex:z }], { duration:400, easing:'cubic-bezier(.6, 0, .2, 1)' });
-        if (SHOPS.some((o) => was.get(o) > was.get(s) && now.get(o) < now.get(s))) s.tr.animate({ opacity:[1, 0, 0, 1], offset:[0, .15, .7, 1] }, 400);
+        if (SHOPS.some((o) => was.get(o) > was.get(s) && now.get(o) < now.get(s))) s.tr.animate({ opacity:[1, .3, .3, 1], offset:[0, .15, .7, 1] }, 400);
       }
     }
-    // 日を選ぶ。つまみ・矢印キー・線のどれで動かしても、手が止まって0.35秒たってから並べかえる
-    const choose = (i) => { i = Math.max(0, Math.min(13, i)); if (i === day) return; day = i; draw(); clearTimeout(rest); if (sort.value === 'day' || sort.value === 'diff') rest = setTimeout(order, 350); };
-    pick.addEventListener('input', () => choose(+pick.value));
-    const point = (e) => { const c = e.target.closest('.spark'); if (!c) return; const r = c.getBoundingClientRect(); choose(Math.round((e.clientX - r.left) / r.width * 13)); };
-    // マウスは、線の上に来たらすぐ。指は、画面を縦に流すつもりかもしれないので、横へ6px動くか、その場で離すまで待つ
+    // 日を選ぶ。つまみ・矢印キー・線のどれで動かしても、手が止まって0.35秒たってから並べかえる。線を引っぱっている間は、離すまで行を動かさない
     let grab = null;
-    body.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') grab = { x:e.clientX, y:e.clientY, go:false }; else point(e); });
+    const later = () => { clearTimeout(rest); if (sort.value === 'day' || sort.value === 'diff') rest = setTimeout(() => grab ? later() : order(), 350); };
+    const choose = (i) => { i = Math.max(0, Math.min(13, i)); if (i === day) return; day = i; draw(); later(); };
+    pick.addEventListener('input', () => choose(+pick.value));
+    const point = (e) => { const r = grab.on.getBoundingClientRect(); choose(Math.round((e.clientX - r.left) / r.width * 13)); };
+    // マウスは、押した時と、押したまま引っぱった時だけ変える（通っただけで変えると、見ていた日や行が動いてしまう）。指は、画面を縦に流すつもりかもしれないので、横へ6px動くか、その場で離すまで待つ
+    body.addEventListener('pointerdown', (e) => {
+      const on = e.target.closest('.spark'); if (!on || e.button) return; try{ on.setPointerCapture(e.pointerId); }catch(x){}
+      grab = { on, x:e.clientX, y:e.clientY, go:e.pointerType !== 'touch' }; if (grab.go) point(e);
+    });
     body.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'touch') return point(e); if (!grab) return;
+      if (!grab) return;
       const dx = Math.abs(e.clientX - grab.x); if (dx > 6 && dx > Math.abs(e.clientY - grab.y)) grab.go = true; if (grab.go) point(e);
     });
     body.addEventListener('pointerup', (e) => { if (grab && !grab.go && Math.hypot(e.clientX - grab.x, e.clientY - grab.y) < 10) point(e); grab = null; });
@@ -1684,20 +1706,20 @@ IT.table = US.item({
     return () => { alive = false; clearTimeout(rest); };
   },
   states:[
-    { t:'土曜を選んだ', note:'線を触るか、上のつまみを左右の矢印キーで動かしてください。北口店だけが、前の週より下がっています。' },
+    { t:'土曜を選んだ', note:'線を押すか引っぱるか、上のつまみを左右の矢印キーで動かしてください。北口店だけが、前の週より下がっています。' },
     { t:'休みの日', note:'大学前店は日曜が休み。0円とは書かず、線も切ります。', do:async (u) => { u.set('input', 6); } },
     { t:'まだ届かない日', note:'「休み」とは別に「未着」と出し、取りこみ直せるようにします。', do:async (u) => { u.set('input', 13); } },
     { t:'取りこめない', note:'何を確かめればよいかを書きます。', do:async (u) => { u.root.dataset.net = 'off'; u.set('input', 13); u.click('.late button'); await u.wait(1100); u.root.dataset.net = 'on'; } },
     { t:'取りこんだ', note:'線の続きと、差と、合計がそろって入ります。', do:async (u) => { u.set('input', 13); u.click('.late button'); await u.wait(1100); } },
-    { t:'伸びた順に並べた', note:'上がる行だけを見せたまま動かすので、どの店が上がったかを目で追えます。', do:async (u) => { u.set('select', 'diff'); } },
+    { t:'伸びた順に並べた', note:'上がる行は濃いまま、追いこされる行は薄くして動かすので、どの店が上がったかを目で追えます。', do:async (u) => { u.set('select', 'diff'); } },
   ],
   from:[['motion-signals/meter', '心電図：1本の矢印の影が、3本の波になる', '同じ時刻を、並んだいくつもの線の上で同時に指す'], ['motion-signals/ui', '字幕のずれを、しまで合わせる', '縦にそろえた1本の線で、ずれている行を見つける']],
-  recipe:[['縦線と点', '選んだ日へ0.12秒で移る。全部の行が、同じ1つの変数（--d）を見る'], ['並べかえ', '0.4秒、cubic-bezier(.6, 0, .2, 1)。追いこされる行は、初めの0.06秒で消し、着くころに出す。日を選ぶ手が止まって、0.35秒たってから'], ['指でさわった時', '横へ6px動くか、その場で離した時だけ、日を変える。縦に流す指では変えない'], ['線の高さ', '店ごと。いちばん少ない日が下、いちばん多い日が上'], ['前の週との差', '7日前の同じ曜日とくらべ、1%にまるめる'], ['値が無い時', '「休み」「開店前」「未着」を分ける。線は切る'], ['行の高さ', '46px。スマホは2段の78pxにし、折れ線をはばいっぱいにする']],
+  recipe:[['縦線と点', '選んだ日へ0.12秒で移る。全部の行が、同じ1つの変数（--d）を見る'], ['並べかえ', '0.4秒、cubic-bezier(.6, 0, .2, 1)。追いこされる行は、初めの0.06秒で濃さ0.3まで薄くし、着くころに戻す。日を選ぶ手が止まって、0.35秒たってから'], ['線をさわった時', 'マウスは、押すか引っぱった時だけ、日を変える。指は、横へ6px動くか、その場で離した時だけ。引っぱっている間は、並べかえない'], ['線の高さ', '店ごと。いちばん少ない日が下、いちばん多い日が上'], ['前の週との差', '7日前の同じ曜日とくらべ、1%にまるめる'], ['値が無い時', '「休み」「開店前」「未着」を分ける。線は切る'], ['行の高さ', '46px。スマホは2段の78pxにし、折れ線をはばいっぱいにする']],
   reduce:'縦線と点は、選んだ日へすぐ移ります。並べかえも動かさず、すぐ入れかえます。',
   prompt:`数の表に、小さな折れ線と、全部の行をそろえて指す縦線を付けてください。HTML・CSS・JavaScriptだけで作ります。
 【場面】パン屋6店の、2週間の売り上げ。列は、お店・14日の折れ線・選んだ日の金額・前の週の同じ曜日との差（%）・2週間の合計。
-【動き】折れ線の列の見出しに input type="range" を置き、線の点と横の位置を合わせる。動かすか、どれかの線を触ると、全部の行に同じ日の縦線（#b5420a、1px）と点が立ち、金額と差が変わる。移る動きは0.12秒。指の時は、横へ6px動くか、その場で離すまで変えない。
-【並べかえ】番号順／選んだ日が多い順／伸びた順／合計順。行は前の場所から0.4秒で動かし、追いこされる行は途中で消して、字を重ねない。日を変えた時は、手が止まって0.35秒たってから並べかえる。取りこんだ後も並べ直す。
+【動き】折れ線の列の見出しに input type="range" を置き、線の点と横の位置を合わせる。動かすか、どれかの線を押すと、全部の行に同じ日の縦線（#b5420a、1px）と点が立ち、金額と差が変わる。移る動きは0.12秒。マウスは押すか引っぱった時だけ、指は横へ6px動くか、その場で離した時だけ変える。
+【並べかえ】番号順／選んだ日が多い順／伸びた順／合計順。行は前の場所から0.4秒で動かし、追いこされる行は途中だけ濃さ0.3にして、後ろを通す。日を変えた時は、手が止まって0.35秒たってから並べかえる。取りこんだ後も並べ直す。
 【線と差】線の高さは、店ごとの最小〜最大。最初の週は、差の所に「前週なし」と書く。
 【値が無い日】0円にしない。線を切り、「休み」「開店前」「未着」を書き分ける。届いていない分は合計に入れず、表の下に「もう一度取りこむ」ボタンを出す。失敗したら、確かめる所を書く。
 【スマホ】1行を2段にする。上に店名・合計・差・金額、下にはばいっぱいの折れ線。数は減らさない。
@@ -1842,7 +1864,7 @@ IT.alarm = US.item({
       $('.days').innerHTML = [...WEEK].map((w, d) => { const k = r.filter((x) => Math.floor(x.i / 48) === d).length; return `<li>${d + 1}日<br>${w}<b>${k ? k + '回' : ''}</b></li>`; }).join('');
       $('.count b').innerHTML = `${n}<i>回</i>`;
       $('.tell').textContent = n === 0 ? `1回も鳴りません。いちばん冷えた${when(least)}は${temp[least].toFixed(1)}℃でした。もっと冷えるまで気づけません。`
-        : `鳴っていた時間は合わせて${span(r.reduce((a, x) => a + x.n, 0))}。` + (n >= 7 ? 'ほぼ毎晩です。多すぎると、本当に危ない夜に気づきにくくなります。' : most > LONG ? `いちばん長い時は${span(most)}、鳴りっぱなしです。いつ冷えたのかが分からなくなります。` : '回数は、鳴り始めた日に入れています。');
+        : `鳴っていた時間は合わせて${span(r.reduce((a, x) => a + x.n, 0))}。` + (n >= 7 ? 'ほぼ毎晩です。多すぎると、本当に危ない夜に気づきにくくなります。' : most > LONG ? `いちばん長い時は${span(most)}、鳴りっぱなしです。いつ冷えたのかが分からなくなります。` : `線より${BACK}℃上がるまでは同じ1回とし、鳴り始めた日に数えます。`);
       $('.was').style.top = at(kept) * 100 + '%'; $('.was').hidden = kept === line; $('.was span').textContent = `いま${kept.toFixed(1)}℃`; $('.was').classList.toggle('under', line > kept);
       const same = kept === line;
       save.setAttribute('aria-disabled', String(same || busy || wrong)); save.textContent = busy ? '保存しています' : wrong ? '温度を入れ直してください' : same ? `${kept.toFixed(1)}℃で知らせています` : `${t}で知らせる`;
@@ -1901,9 +1923,9 @@ IT.alarm = US.item({
   recipe:[['数え方', '線に届いたら鳴り始め、線より1℃上がるまでを1回'], ['線のきざみ', '0.5℃（0〜15℃）。PageUp・PageDown は2℃。氷点下まで使う時は、コードの LOW と MIN を変える'], ['選ばない線', '1回が12時間より長く続く線。一度も静まらないと「1回」に見えてしまうため'], ['線の動き', '引っぱる間は指と同じ。キーとボタンの時は0.2秒'], ['「多すぎる」の線', '週に7回から'], ['数字の欄', '0〜15℃の外や、4.3 のような半ぱな数の間は、線を動かさず、保存も止める'], ['見本の温度', '30分ごと・336個。いちばん低いのは4日（木）4:30 の1.8℃'], ['見本の回数', '5.0℃で5回、4.0℃で3回、9.0℃で8回、1.0℃で0回']],
   reduce:'線はすべらせず、すぐ次の場所へ移します。数え方と、赤くなる所は同じです。',
   prompt:`知らせる値（しきい値）を、過去の記録のグラフの上で決める画面を作ってください。HTML・CSS・JavaScriptだけで作ります。
-【場面】いちご農家の、ハウスの冷えの知らせ。先週7日分・30分ごとの温度の折れ線（0〜30℃、横は日と曜日）。氷点下にも変えられるように、上下のはしは1か所で決める。
+【場面】いちご農家の、ハウスの冷えの知らせ。先週7日分・30分ごとの温度の折れ線（0〜30℃、横は日と曜日）。氷点下にも使えるように、上下のはしは1か所で決める。
 【線】赤い横線（#c01f35）と、右はしに「5.0℃」の札。はじめは5.0℃。上下の三角を付けた札を引っぱると、0〜15℃の間を0.5℃ずつ動く。折れ線は、線より下の所だけ太い赤にする。鳴っている間は、横線を10pxに太くする。曜日の下に、その日の回数を書く。
-【数え方】線に届いたら鳴り始め、線より1℃上がるまでを1回と数える。「この線なら、先週は3回」と大きく出し、鳴っていた時間の合計も出す。
+【数え方】線に届いたら鳴り始め、線より1℃上がるまでを1回と数える。「この線なら、先週は3回」と大きく出し、鳴っていた時間の合計と「線より1℃上がるまでは同じ1回」も書く。
 【動き】引っぱる間は指と同時、キーとボタンでは0.2秒で動かす。いま使っている線は、灰色の点線で残す。
 【状態】0回（いちばん冷えた時の温度を出す）／7回以上（多すぎるわけを書く）／保存中／保存した／保存できない（いまの線を書く）。
 【ボタン】「4.0℃で知らせる」。いまの線と同じ時は「5.0℃で知らせています」にして止める。「週3回までの線にする」は、3回までで、1回が12時間をこえない線の中で、いちばん高い線へ動かす。
