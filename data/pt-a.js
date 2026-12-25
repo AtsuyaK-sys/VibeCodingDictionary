@@ -155,7 +155,7 @@ TABS.push({ id:'files', label:'ファイルとフォルダ', icon:'📁',
             verdict($(el, '.res'), r.conflicts || r.bad ? 'bad' : r.changes ? 'ok' : 'warn', r.conflicts ? `<b>${r.conflicts} 個の名前がぶつかります</b>。そのまま実行すると、ファイルが上書きされたりエラーで止まったりします（Windows は大文字と小文字を区別しません）。` : r.bad ? '<b>使えない名前</b>があります。Windows では <code>\\ / : * ? " &lt; &gt; |</code> は名前に使えません。' : r.changes ? `✓ ${r.changes} 個の名前が変わります。<b>これが試し運転の結果</b>です。確かめてから本番にします。` : '変わるファイルがありません。'); };
           $(el, '.s1').replaceWith(seg(MODES.map(m => m[1]), i => { mode = MODES[i][0]; run(); }, 1).el);
           $$(el, 'input, textarea').forEach(x => x.oninput = run); run(); },
-        desc:'まず<b>変更前 → 変更後の一覧を表示するだけ</b>（試し運転、dry run）にして、ぶつかる名前がないかを確かめます。「連番にする」で、すでにある <code>kyoto_002.jpg</code> とぶつかる様子を見てください。下のコードも、<code>DRY_RUN = True</code> の間は表示だけで、ファイルは変わりません。',
+        desc:'まず<b>変更前 → 変更後の一覧を表示するだけ</b>（試し運転、dry run）にして、ぶつかる名前がないかを確かめます。「連番にする」で、すでにある <code>kyoto_002.jpg</code> とぶつかる様子を見てください。見本のコードも、<code>DRY_RUN = True</code> の間は表示だけで、ファイルは変わりません。',
         prompt:'photos フォルダの画像の名前を「kyoto_001.jpg」のような連番に変える Python スクリプトを書いて。最初は変更前と変更後を表示するだけの試し運転にして、名前がぶつかるファイルは飛ばして知らせて。' },
       { name:'Windows のパスの落とし穴', en:'Backslash escapes', h:420, tags:['体験','注意'],
         demo:'<div class="kt"><div class="kt-row"><b class="pt-k">"</b><input class="kt-in mono lt kt-grow" value="C:\\new\\table\\photo.png" aria-label="文字列の中身"><b class="pt-k">"</b></div><span class="s1"></span><div class="pt-esc es"></div><div class="kt-verdict res kt-grow"></div></div>',

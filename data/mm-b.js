@@ -34,11 +34,14 @@ TABS.push({ id:'waves', label:'波とノイズ', icon:'🌊',
         demo:'<div class="kt"><span class="sw"></span><div class="mm-cv"></div><div class="mm-f out"></div></div>',
         init:(el) => { let n = 3; const c = cv(el), g = c.ctx, W = [[.5, 26, 0, c.blue], [1.37, 12, 1.3, c.org], [3.11, 6, 2.1, c.vio]];
           $(el, '.sw').replaceWith(seg(['1つだけ', '2つ重ねる', '3つ重ねる'], i => { n = i + 1; $(el, '.out').innerHTML = W.slice(0, n).map(w => `${w[1]} × sin(2π × ${w[0]} × t + ${w[2]})`).join(' ＋ ') + (n > 1 ? '\n周波数を割り切れない比にすると、同じ形がなかなか繰り返されない' : '\n1つだけだと、規則正しすぎて機械的に見える'); }, 2).el);
-          return VD.loop(c.box, (dt, now) => { const top = c.h * .26, mid = c.h * .66, gw = c.w - 70, f = (w, tt) => w[1] * Math.sin(2 * Math.PI * w[0] * tt + w[2]), sum = (tt) => W.slice(0, n).reduce((s, w) => s + f(w, tt), 0);
+          return VD.loop(c.box, (dt, now) => { const top = c.h * .26, mid = c.h * .66, gw = c.w - 112, f = (w, tt) => w[1] * Math.sin(2 * Math.PI * w[0] * tt + w[2]), sum = (tt) => W.slice(0, n).reduce((s, w) => s + f(w, tt), 0);
             g.clearRect(0, 0, c.w, c.h); g.lineWidth = 1.5; W.slice(0, n).forEach(w => { g.strokeStyle = w[3]; g.globalAlpha = .75; const pts = []; for (let x = 0; x <= gw; x += 3) pts.push([x, top + f(w, now + x / 80) * .6]); line(g, pts); }); g.globalAlpha = 1;
             g.strokeStyle = c.acc; g.lineWidth = 3; const pts = []; for (let x = 0; x <= gw; x += 2) pts.push([x, mid + sum(now + x / 80)]); line(g, pts);
             g.fillStyle = c.mut; g.font = '500 12.5px "Zen Kaku Gothic New", sans-serif'; g.fillText('それぞれの波', 10, 20); g.fillText('合計', 10, mid - 48);
-            const bx = gw + 35, by = c.h - 10, ang = sum(now) / 70; g.strokeStyle = c.ok; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(bx, by); g.quadraticCurveTo(bx, by - 36, bx + Math.sin(ang) * 54, by - Math.cos(ang) * 54); g.stroke(); g.lineCap = 'butt'; }); },
+            // 草むら：地面の線から7本。どれも合計の値で傾き、1本ずつ少し遅れてゆれる
+            const by = c.h - 14, x0 = gw + 24; g.textAlign = 'right'; g.fillText('ゆれる草', c.w - 10, 20); g.textAlign = 'left';
+            [[0, 62], [10, 88], [20, 70], [31, 104], [42, 76], [52, 92], [62, 58]].forEach(([dx, h], i) => { const bx = x0 + dx, a = sum(now - i * .09) / 62, tx = bx + Math.sin(a) * h, ty = by - Math.cos(a) * h; g.fillStyle = i % 2 ? c.ok : '#8aa838'; g.beginPath(); g.moveTo(bx - 4, by); g.quadraticCurveTo(bx - 3, by - h * .6, tx, ty); g.quadraticCurveTo(bx + 5, by - h * .55, bx + 4, by); g.fill(); });
+            g.fillStyle = c.mut; g.fillRect(gw + 10, by, c.w - gw - 20, 3); }); },
         desc:'周波数の違う sin を何本か<b>足し算</b>すると、規則正しさが消えて<b>自然な揺れ</b>になります（右の草は合計の値で揺れています）。草・旗・炎・水面などに。周波数を 1 : 2 のような割り切れる比にすると繰り返しが目立つので、1.37 や 3.11 のような<b>半端な比</b>にするのがコツです。',
         prompt:'風に揺れる草むらを Canvas で描いて。草1本ごとに、周波数の違う sin を2〜3本足した角度で揺らし、草ごとに位相をずらして。風の強さのスライダーで振幅を変えられるように。' },
       { name:'ランダムとノイズの違い', en:'Random vs noise', h:470, tags:['体験','最重要'],

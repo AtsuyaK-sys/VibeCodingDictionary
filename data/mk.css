@@ -121,7 +121,7 @@ textarea.kt-in{ padding:8px 10px; resize:none; field-sizing:content; line-height
 .mk-log b{ margin:0 4px; padding:1px 7px; border-radius:3px; background:var(--accent); color:var(--accent-ink); font-size:12.5px; }
 .mk-log small{ font-size:13px; color:var(--muted); }
 .mk-log span{ display:block; font:13px/1.6 var(--mono); color:var(--muted); }
-.mk-log p{ margin:0; padding:98px 16px 0; font-size:14px; text-align:center; color:var(--muted); }
+.mk-log p{ margin:0; padding:98px 16px 0; font-size:14px; text-align:center; text-wrap:balance; color:var(--muted); }
 
 /* 結果の数字：小さな名前と、大きな数 */
 .mk-big{ display:flex; flex-wrap:wrap; gap:4px; }
@@ -143,7 +143,9 @@ textarea.kt-in{ padding:8px 10px; resize:none; field-sizing:content; line-height
 .mk-q small:empty{ display:none; }
 @container (max-width:640px){ .mk-q{ grid-template-columns:minmax(0, 1fr); gap:8px; padding:12px; } .mk-qb button{ min-height:38px; } }
 @container (max-width:860px){ .mk-q:has(button:nth-child(5)){ grid-template-columns:minmax(0, 1fr); gap:8px; padding:12px 14px; } }
-@container (max-width:380px){ .mk-qb button{ flex:1 1 auto; padding:3px 8px; } }
+/* せまい時は列にそろえる：4つまでは2列、5つは上に3つ・下に2つ（とてもせまい時は、長い言葉が折れないように文字の長さで分ける） */
+@container (max-width:460px){ .mk-qb{ display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); } .mk-qb button{ grid-column:span 3; padding:3px 6px; word-break:auto-phrase; text-wrap:balance; } .mk-qb:has(button:nth-child(5)) button:nth-child(-n+3){ grid-column:span 2; } .mk-qb:not(:has(button:nth-child(5))) button:last-child:nth-child(odd){ grid-column:1 / -1; } }
+@container (max-width:320px){ .mk-qb:has(button:nth-child(5)){ display:flex; } .mk-qb:has(button:nth-child(5)) button{ flex:1 1 auto; padding:3px 4px; white-space:nowrap; } }
 
 /* 順番に送る手順 */
 .kt-steps{ gap:0; border-radius:4px; background:var(--surface); overflow:hidden; }

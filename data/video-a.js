@@ -86,26 +86,32 @@ function angleDiagram(cx, cy, label){
     <line class="dash" x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}"/>
     <g transform="translate(${cx} ${cy}) rotate(${ang})"><rect class="cam-ic" x="-14" y="-7" width="18" height="14" rx="2"/><polygon class="cam-ic" points="4,-4 11,-8 11,8 4,4"/></g></svg><span class="vd-lb"${cy < 30 ? ' style="left:auto;right:12px"' : ''}>${label}</span>`;
 }
-const angleCard = (diag, view) => `<div style="position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr"><div style="position:relative">${diag}</div><div style="position:relative;overflow:hidden">${view}</div></div>`;
-// 傾けた絵の角にすき間が出るので、後ろに傾けない景色を1枚しく
-const tiltView = (t) => `<div class="vd-frame">${t === 'none' ? '' : `<svg viewBox="${VB.FS}" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0"><use href="#vd-bg"/></svg>`}<svg viewBox="${VB.FS}" preserveAspectRatio="xMidYMid slice" style="position:relative;transform:${t}"><use href="#vd-bg"/><use href="#vd-person"/></svg></div>`;
+const angleCard = (diag, view) => `<div class="vd-two" style="position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr"><div style="position:relative">${diag}</div><div style="position:relative;overflow:hidden">${view}</div></div>`;
+const tiltView = () => `<div class="vd-frame"><svg viewBox="${VB.FS}" preserveAspectRatio="xMidYMid slice"><use href="#vd-bg"/><use href="#vd-person"/></svg></div>`;
+// 見下ろす・見上げる：景色は角度ごとに描き、人物だけを奥行きのある変形にする（近い方が大きい）。頭から足まで必ず枠に入れる
+const ANG_BG = {
+  high:'<rect width="100" height="120" fill="#8aa838"/><path d="M0 0H100V26Q60 40 0 30Z" fill="#a3bf3f"/><path d="M62 0Q44 40 70 74T58 120H92Q78 96 96 72T84 0Z" fill="#fff4e0"/><g fill="#1d5a45"><circle cx="12" cy="20" r="10"/><circle cx="8" cy="78" r="8"/><circle cx="22" cy="104" r="6"/></g><ellipse cx="60" cy="92" rx="22" ry="6" fill="#1f2328" opacity=".22"/>',
+  low:'<rect width="100" height="120" fill="#a6d5ee"/><circle cx="84" cy="18" r="9" fill="#efbb35"/><g fill="#fff"><ellipse cx="16" cy="34" rx="16" ry="5"/><ellipse cx="24" cy="30" rx="9" ry="5"/><ellipse cx="88" cy="58" rx="15" ry="4.5"/></g><path d="M0 104Q40 96 100 106V120H0Z" fill="#a3bf3f"/><rect y="112" width="100" height="8" fill="#8aa838"/>',
+  worm:'<rect width="100" height="120" fill="#a6d5ee"/><polygon points="-26,120 16,120 34,0 16,0" fill="#7fa6c9"/><polygon points="16,120 26,120 38,0 34,0" fill="#233f9f"/><polygon points="126,120 84,120 66,0 84,0" fill="#7fa6c9"/><polygon points="84,120 74,120 62,0 66,0" fill="#233f9f"/><g fill="#fff4e0"><path d="M-6 104L12 104L13.5 94L-3 94Z M0 80L15.6 80L16.8 72L2.4 72Z M5 58L19 58L20 51L7 51Z M9 38L22 38L23 32L10.6 32Z M12.6 20L24.6 20L25.4 15L13.8 15Z"/><path d="M106 104L88 104L86.5 94L103 94Z M100 80L84.4 80L83.2 72L97.6 72Z M95 58L81 58L80 51L93 51Z M91 38L78 38L77 32L89.4 32Z M87.4 20L75.4 20L74.6 15L86.2 15Z"/></g>',
+};
+const angView = (k) => `<div class="vd-frame vd-ang ${k}"><svg viewBox="0 0 100 120" preserveAspectRatio="xMidYMid slice">${ANG_BG[k]}</svg><svg class="who" viewBox="150 115 20 44.4"><use href="#vd-person"/>${k === 'high' ? '' : '<g fill="#1f2328"><rect x="154.9" y="156.6" width="4.9" height="2.6" rx="1.2"/><rect x="160.2" y="156.6" width="4.9" height="2.6" rx="1.2"/></g>'}</svg></div>`;
 
 TABS.push({
   id:'angle', label:'カメラアングル', icon:'◢',
   intro:'カメラを<b>どの高さ・どの角度から向けるか</b>。同じ人物でもアングルで「強そう」「弱そう」「不安」と印象が変わります。左が横から見た配置図、右が写り方のイメージです。',
   sections:[
     { title:'高さと角度', layout:'cards lg', items:[
-      { name:'アイレベル', en:'Eye Level', h:210, demo: angleCard(angleDiagram(30, 46, '目の高さ'), tiltView('none')), tags:['中立','基本'],
+      { name:'アイレベル', en:'Eye Level', h:210, demo: angleCard(angleDiagram(30, 46, '目の高さ'), tiltView()), tags:['中立','基本'],
         desc:'被写体の目の高さから水平に撮る。<b>中立で自然</b>。インタビュー、会話、Vlogの基本。', prompt:'アイレベル（目の高さ）のショット。中立で自然な視点。' },
-      { name:'ハイアングル（俯瞰）', en:'High Angle', h:210, demo: angleCard(angleDiagram(40, 8, '上から'), tiltView('perspective(260px) rotateX(24deg) scale(1.15)')), tags:['弱さ','孤独'],
+      { name:'ハイアングル（俯瞰）', en:'High Angle', h:210, demo: angleCard(angleDiagram(40, 8, '上から'), angView('high')), tags:['弱さ','孤独'],
         desc:'上から見下ろす。被写体が<b>小さく弱く、孤独に</b>見える。料理の手元や全体の配置説明にも。', prompt:'ハイアングル（俯瞰）のショット。床に座り込む孤独な少女を上から見下ろす。' },
-      { name:'ローアングル（煽り）', en:'Low Angle', h:210, demo: angleCard(angleDiagram(40, 104, '下から'), tiltView('perspective(260px) rotateX(-24deg) scale(1.15)')), tags:['強さ','威圧感','ヒーロー'],
+      { name:'ローアングル（煽り）', en:'Low Angle', h:210, demo: angleCard(angleDiagram(40, 104, '下から'), angView('low')), tags:['強さ','威圧感','ヒーロー'],
         desc:'下から見上げる。被写体が<b>大きく力強く、威圧的</b>に見える。ヒーロー、権力者、建物の迫力に。', prompt:'ローアングル（あおり）のヒーローショット。空を背に屋上に立つ男性を下から見上げる。' },
-      { name:'俯瞰（真上）／バーズアイ', en:"Bird's-Eye View / Top Shot", demo:`<div class="vd-frame" style="background:#8aa838"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice"><rect width="160" height="90" fill="#8aa838"/><ellipse cx="84" cy="50" rx="13" ry="9" fill="#00000022"/><ellipse cx="80" cy="45" rx="13" ry="8" fill="#d63d22"/><circle cx="80" cy="45" r="6" fill="#3d2b1f"/><rect x="20" y="15" width="22" height="18" fill="#d63d22"/><circle cx="130" cy="20" r="9" fill="#1d5a45"/><circle cx="140" cy="68" r="7" fill="#1d5a45"/></svg><span class="vd-badge">TOP</span></div>`, tags:['真上','説明的'],
+      { name:'俯瞰（真上）／バーズアイ', en:"Bird's-Eye View / Top Shot", demo:`<div class="vd-frame" style="background:#8aa838"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice"><rect width="160" height="90" fill="#8aa838"/><ellipse cx="84" cy="50" rx="13" ry="9" fill="#00000022"/><ellipse cx="80" cy="45" rx="13" ry="8" fill="#d63d22"/><circle cx="80" cy="45" r="6" fill="#3d2b1f"/><rect x="18" y="16" width="30" height="11" fill="#d63d22"/><rect x="18" y="27" width="30" height="11" fill="#b5321b"/><rect x="38" y="19" width="5" height="5" fill="#fff4e0"/><circle cx="130" cy="20" r="9" fill="#1d5a45"/><circle cx="140" cy="68" r="7" fill="#1d5a45"/></svg><span class="vd-badge">TOP</span></div>`, tags:['真上','説明的'],
         desc:'真上から見下ろす。地図のように配置が分かる。料理・手元作業・机の上・群衆の模様に。ドローン撮影の定番。', prompt:'真上から見下ろす俯瞰（バーズアイ）のショット。草の上に寝転ぶ人物を真上から撮る、ドローン撮影。' },
-      { name:'あおり（真下から）／ワームズアイ', en:"Worm's-Eye View", h:210, demo: angleCard(angleDiagram(110, 108, '地面から'), tiltView('perspective(200px) rotateX(-40deg) scale(1.35)')), tags:['迫力','非日常'],
+      { name:'あおり（真下から）／ワームズアイ', en:"Worm's-Eye View", h:210, demo: angleCard(angleDiagram(110, 108, '地面から'), angView('worm')), tags:['迫力','非日常'],
         desc:'地面すれすれから真上近くを見上げる。巨大さ・迫力・非日常感。ビル群、木々、怪獣など。', prompt:'地面すれすれから真上を見上げるあおり（ワームズアイ）のショット。そびえ立つ高層ビル群を見上げる。' },
-      { name:'ダッチアングル（斜め）', en:'Dutch Angle / Canted Angle', demo:`<div class="vd-frame"><svg viewBox="${VB.MS}" preserveAspectRatio="xMidYMid slice" style="transform:rotate(-14deg) scale(1.35)"><use href="#vd-bg"/><use href="#vd-person"/></svg><span class="vd-badge">DUTCH</span></div>`, tags:['不安','緊張','狂気'],
+      { name:'ダッチアングル（斜め）', en:'Dutch Angle / Canted Angle', demo:`<div class="vd-frame"><svg viewBox="124 110.5 72 40.5" preserveAspectRatio="xMidYMid slice" style="transform:rotate(-14deg) scale(1.32)"><use href="#vd-bg"/><use href="#vd-person"/></svg><span class="vd-badge">DUTCH</span></div>`, tags:['不安','緊張','狂気'],
         desc:'カメラを横に傾けて水平線を斜めにする。<b>不安・緊張・混乱・狂気</b>の表現。ホラーやサスペンス、MVに。', prompt:'ダッチアングル（カメラを斜めに傾けた構図）。薄暗い廊下に立つ男性。傾いた水平線で不安感を出す。' },
       { name:'ショルダーレベル／ヒップレベル', en:'Shoulder / Hip Level', desc:'肩の高さ・腰の高さから撮る。ヒップレベルは西部劇の撃ち合い、子ども目線の表現などに。', tags:['高さのバリエーション'], prompt:'ヒップレベルのショット。カメラを腰の高さに置き、手元とホルスターを写す。' },
       { name:'グラウンドレベル', en:'Ground Level Shot', desc:'カメラを地面に置いて撮る。足元、歩く靴、走る車輪など。手前の地面が大きくボケて臨場感が出る。', tags:['足元'], prompt:'グラウンドレベルのショット。カメラを歩道に置き、スニーカーが横切っていく。水たまりに反射が映る。' },

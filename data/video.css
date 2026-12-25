@@ -12,6 +12,17 @@
   linear-gradient(90deg, transparent calc(33.33% - 1px), #fff calc(33.33% - 1px) calc(33.33% + 1px), transparent calc(33.33% + 1px) calc(66.66% - 1px), #fff calc(66.66% - 1px) calc(66.66% + 1px), transparent calc(66.66% + 1px)),
   linear-gradient(transparent calc(33.33% - 1px), #fff calc(33.33% - 1px) calc(33.33% + 1px), transparent calc(33.33% + 1px) calc(66.66% - 1px), #fff calc(66.66% - 1px) calc(66.66% + 1px), transparent calc(66.66% + 1px)); }
 
+/* ---------- カメラアングル：見下ろすと頭が、見上げると足が大きい ----------
+   奥行きは枠の高さに比例させる（px で決めると、絵が大きいほどゆがみ、足が枠の外に出る） */
+.vd-ang{ container-type:size; }
+.vd-ang .who{ position:absolute; left:50%; width:auto; overflow:visible; }
+.vd-ang.high .who{ height:78%; top:11%; transform:translateX(-50%) perspective(105cqh) rotateX(-44deg); }
+.vd-ang.low .who{ height:108%; top:-15%; transform:translateX(-50%) perspective(110cqh) rotateX(40deg); }
+.vd-ang.worm .who{ height:118%; top:-28%; transform:translateX(-50%) perspective(95cqh) rotateX(52deg); }
+
+/* 1列で横に広い時（768など）は高さも増やす。低いままだと、頭や足が枠で切れる */
+@media (min-width:641px){ .stage:has(.vd-two){ height:auto; min-height:var(--stage-h); aspect-ratio:2.2; } .stage:has(.safe){ height:auto; min-height:var(--stage-h); aspect-ratio:1.7; } }
+
 /* ---------- カメラワーク（多層シーン） ---------- */
 .cam{ position:absolute; inset:0; overflow:hidden; background:#a6d5ee; }
 .cam .world{ position:absolute; inset:0; }
@@ -163,21 +174,39 @@
 
 /* ---------- 編集技法 ---------- */
 .ed-ball{ position:absolute; top:calc(50% - 14px); width:28px; height:28px; border-radius:50%; background:var(--accent); }
-.ed-ramp .ed-ball{ animation:edRamp 3s infinite; }
-@keyframes edRamp{ 0%{ left:6%; animation-timing-function:linear; } 30%{ left:40%; animation-timing-function:cubic-bezier(.1,.9,.2,1); } 70%{ left:52%; animation-timing-function:linear; } 100%{ left:88%; } }
+/* 時間の見本：上は動きの跡（同じ間かくのコマ）、下は、元の映像のコマ番号を再生する順に並べた列。
+   止めて見ても、とばす・同じコマを続ける・逆に並べる、の違いが分かる */
+.ed-seq{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+.ed-seq .way{ fill:none; stroke:color-mix(in srgb, var(--stage-ink) 34%, transparent); stroke-width:1.5; stroke-dasharray:3 4; }
+.ed-seq .gh{ fill:color-mix(in srgb, var(--accent) 30%, var(--stage)); }
+.ed-seq .gd{ fill:color-mix(in srgb, var(--stage-ink) 16%, transparent); }
+.ed-seq .ar{ fill:none; stroke:var(--stage-ink); stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+.ed-seq .bl{ fill:var(--accent); transform:translate(24px, 104px); }
+.ed-seq .hd{ fill:none; stroke:var(--accent); stroke-width:3; animation:edHead 4s steps(8) infinite; }
+.ed-seq .ce{ fill:var(--surface); } .ed-seq .ce.on{ fill:color-mix(in srgb, var(--accent) 22%, var(--surface)); }
+.ed-seq text{ font:700 14px var(--mono); fill:var(--text); text-anchor:middle; }
+.ed-seq text.cap{ font:700 12px var(--font); fill:var(--muted); text-anchor:start; }
+@keyframes edHead{ to{ transform:translateX(272px); } }
+.ed-seq.ramp .bl{ animation:edRamp 4s linear infinite; } .ed-seq.frz .bl{ animation:edFreeze 4s linear infinite; } .ed-seq.rev .bl{ animation:edRev 4s linear infinite; }
+@keyframes edRamp{ 0%{ transform:translate(24px, 104px); } 12.5%{ transform:translate(74.4px, 64.3px); } 25%{ transform:translate(124.8px, 44.5px); } 37.5%{ transform:translate(141.6px, 42.3px); } 50%{ transform:translate(158.4px, 42.3px); } 62.5%{ transform:translate(175.2px, 44.5px); } 75%{ transform:translate(225.6px, 64.3px); } 87.5%, 100%{ transform:translate(276px, 104px); } }
+@keyframes edFreeze{ 0%{ transform:translate(24px, 104px); } 12.5%{ transform:translate(87px, 57.5px); } 25%{ transform:translate(150px, 42px); } 37.5%{ transform:translate(150px, 42px); } 50%{ transform:translate(150px, 42px); } 62.5%{ transform:translate(150px, 42px); } 75%{ transform:translate(213px, 57.5px); } 87.5%, 100%{ transform:translate(276px, 104px); } }
+@keyframes edRev{ 0%{ transform:translate(276px, 104px); } 12.5%{ transform:translate(240px, 73.6px); } 25%{ transform:translate(204px, 53.4px); } 37.5%{ transform:translate(168px, 43.3px); } 50%{ transform:translate(132px, 43.3px); } 62.5%{ transform:translate(96px, 53.4px); } 75%{ transform:translate(60px, 73.6px); } 87.5%, 100%{ transform:translate(24px, 104px); } }
 .ed-slow .ed-ball{ animation:edMove 6s linear infinite; }
 .ed-fast .ed-ball{ animation:edMove .9s linear infinite; }
 .ed-normal .ed-ball{ animation:edMove 2.4s linear infinite; }
 @keyframes edMove{ from{ left:6%; } to{ left:88%; } }
 .ed-lane{ position:absolute; left:60px; right:0; height:33.3%; border-bottom:1px solid color-mix(in srgb, var(--stage-ink) 18%, transparent); }
+.ed-lane::before{ content:""; position:absolute; inset:0 8px 0 0; background:radial-gradient(circle, color-mix(in srgb, var(--accent) 38%, var(--stage)) 3px, transparent 3.6px) 0 50% / var(--gap, 28px) 100% repeat-x; }
+.ed-slow{ --gap:11px; } .ed-fast{ --gap:73px; }
 .ed-lane b{ position:absolute; left:-48px; top:50%; transform:translateY(-50%); font:700 13px/1 var(--font); color:var(--stage-ink); }
-.ed-freeze .ed-ball{ animation:edFreeze 3s infinite; }
-@keyframes edFreeze{ 0%{ left:6%; } 45%,75%{ left:48%; } 100%{ left:88%; } }
-.ed-freeze .flash{ position:absolute; inset:0; background:#fff; opacity:0; animation:edFlash 3s infinite; }
-.ed-freeze .ff{ position:absolute; right:10px; bottom:10px; font:800 15px var(--font); color:var(--accent); opacity:0; animation:edFF 3s infinite; }
-@keyframes edFlash{ 0%,44%{ opacity:0; } 45%{ opacity:.8; } 55%,100%{ opacity:0; } }
-@keyframes edFF{ 0%,44%{ opacity:0; } 46%,75%{ opacity:1; } 76%,100%{ opacity:0; } }
-.ed-rev .ed-ball{ animation:edMove 2s linear infinite alternate; }
+/* 動きを減らす設定：違いが分かる1枚で止める（速さは「同じ時間にどこまで進んだか」、時間の見本はまん中のコマ） */
+@media (prefers-reduced-motion:reduce){
+  .ed-seq .bl, .ed-seq .hd, .ed-lane .ed-ball, .fps .lane i{ animation:none !important; }
+  .ed-seq .hd{ transform:translateX(136px); }
+  .ed-seq.ramp .bl{ transform:translate(158.4px, 42.3px); } .ed-seq.frz .bl{ transform:translate(150px, 42px); } .ed-seq.rev .bl{ transform:translate(132px, 43.3px); }
+  .ed-slow .ed-ball{ left:14%; } .ed-normal .ed-ball{ left:26%; } .ed-fast .ed-ball{ left:61%; }
+  .fps .lane b + i{ left:calc(50% - 10px); }
+}
 .ed-split{ position:absolute; inset:0; display:grid; grid-template-columns:1fr 1fr; gap:4px; background:#fff; }
 .ed-split > div{ position:relative; overflow:hidden; }
 .ed-pip{ position:absolute; right:10px; bottom:10px; width:34%; aspect-ratio:16/9; border:3px solid #fff; border-radius:4px; overflow:hidden; }
@@ -335,6 +364,8 @@
 .fps{ position:absolute; inset:0; }
 .fps .lane{ position:absolute; left:62px; right:8px; height:25%; border-bottom:1px solid color-mix(in srgb, var(--stage-ink) 18%, transparent); }
 .fps .lane:last-child{ border-bottom:0; }
+.fps .lane::before{ content:""; position:absolute; inset:0; background:radial-gradient(circle, color-mix(in srgb, var(--accent) 38%, var(--stage)) 2.6px, transparent 3.2px) 0 50% / var(--gap, 20px) 100% repeat-x; }
+.fps .lane:nth-child(1){ --gap:40px; } .fps .lane:nth-child(3){ --gap:16px; } .fps .lane:nth-child(4){ --gap:8px; }
 .fps .lane b{ position:absolute; left:-50px; top:50%; transform:translateY(-50%); font:700 13px/1 var(--font); color:var(--stage-ink); }
 .fps .lane i{ position:absolute; top:calc(50% - 10px); width:20px; height:20px; border-radius:50%; background:var(--accent); left:0; animation:fpsMove 2s infinite alternate; }
 @keyframes fpsMove{ to{ left:calc(100% - 20px); } }

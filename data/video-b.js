@@ -57,20 +57,31 @@ TABS.push({
 });
 
 /* ---------- 編集技法 ---------- */
+// 時間の見本：弧をえがくボールの跡と、再生する順に並べたコマ番号の列（動きは video.css の edRamp・edFreeze・edRev）
+const edAt = (u) => [24 + 252 * u, 104 - 248 * u * (1 - u)];
+function edSeq(kind, seq, N, badge){
+  const f = (n) => n.toFixed(1), at = (n) => edAt((n - 1) / (N - 1));
+  const way = 'M' + Array.from({ length:25 }, (_, i) => edAt(i / 24).map(f).join(' ')).join('L');
+  const ghosts = [...new Set(seq)].map(n => { const p = at(n); return `<circle class="gh" cx="${f(p[0])}" cy="${f(p[1])}" r="7"/>`; }).join('');
+  const back = kind === 'rev' ? [.36, .64].map(u => { const p = edAt(u), q = edAt(u - .02), a = Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI; return `<path class="ar" d="M-5 -6 L3 0 L-5 6" transform="translate(${f(p[0])} ${f(p[1])}) rotate(${f(a)})"/>`; }).join('') : '';
+  const hold = (n) => seq.filter(x => x === n).length > 1 || (kind === 'ramp' && n >= 7 && n <= 10);
+  const cells = seq.map((n, i) => `<rect class="ce${hold(n) ? ' on' : ''}" x="${15 + i * 34}" y="136" width="32" height="26" rx="2"/><text x="${31 + i * 34}" y="154">${n}</text>`).join('');
+  return `<svg class="ed-seq ${kind}" viewBox="0 0 300 170" aria-hidden="true"><rect class="gd" x="0" y="112" width="300" height="1.5"/><path class="way" d="${way}"/>${ghosts}${back}<circle class="bl" r="11"/><text class="cap" x="15" y="129">再生する順のコマ番号</text>${cells}<rect class="hd" x="15" y="136" width="32" height="26" rx="2"/></svg><span class="vd-badge">${badge}</span>`;
+}
 TABS.push({
   id:'edit', label:'編集技法', icon:'✂',
   intro:'速度・時間・画面の重ね方など、<b>編集ソフトで行う加工</b>の名前。DaVinci Resolve・Premiere Pro・CapCut・Final Cut Pro などで共通の用語です。',
   sections:[
-    { title:'時間・速度', items:[
+    { title:'時間・速度', items:[ // 見本の絵：seq＝再生する順のコマ番号、N＝元の映像のコマ数
       { name:'スローモーション／早送り', en:'Slow Motion / Fast Motion', stage:'free', demo:`<div class="ed-lane ed-slow" style="top:0"><b>0.4x</b><i class="ed-ball" style="width:18px;height:18px;top:calc(50% - 9px)"></i></div><div class="ed-lane ed-normal" style="top:33.3%"><b>1.0x</b><i class="ed-ball" style="width:18px;height:18px;top:calc(50% - 9px)"></i></div><div class="ed-lane ed-fast" style="top:66.6%;border:0"><b>2.6x</b><i class="ed-ball" style="width:18px;height:18px;top:calc(50% - 9px)"></i></div>`, tags:['速度変更'],
         desc:'再生速度を変える。滑らかなスローには<b>撮影時に高フレームレート</b>（60/120fps）が必要。30fpsの素材を遅くするとカクつく（AIのフレーム補間で滑らかにできる）。', prompt:'着地の瞬間だけ0.25倍のスローモーションにして、その前後は等倍で。',
         code:'# 2倍速（映像と音声）\nffmpeg -i in.mp4 -filter_complex "[0:v]setpts=0.5*PTS[v];[0:a]atempo=2.0[a]" -map "[v]" -map "[a]" out.mp4\n# 0.5倍速（スロー）\nffmpeg -i in.mp4 -filter_complex "[0:v]setpts=2.0*PTS[v];[0:a]atempo=0.5[a]" -map "[v]" -map "[a]" out.mp4' },
-      { name:'スピードランプ', en:'Speed Ramp', stage:'free', demo:'<div class="ed-ramp" style="position:absolute;inset:0"><i class="ed-ball"></i><span class="vd-badge">速→遅→速</span></div>', tags:['かっこいい','スポーツ・ダンス'],
+      { name:'スピードランプ', en:'Speed Ramp', stage:'free', demo:edSeq('ramp', [1, 4, 7, 8, 9, 10, 13, 16], 16, '速→遅→速'), tags:['かっこいい','スポーツ・ダンス'],
         desc:'1つのクリップの中で<b>速度を滑らかに変化</b>させる（速い→スロー→速い）。アクションの見せ場を強調する。スポーツ、ダンス、旅行動画で人気。', prompt:'ジャンプの瞬間に向けて速度を2倍から0.3倍へ滑らかに落とし、着地後にまた2倍へ戻すスピードランプをかけて。' },
-      { name:'フリーズフレーム（静止）', en:'Freeze Frame', stage:'free', demo:'<div class="ed-freeze" style="position:absolute;inset:0"><i class="ed-ball"></i><div class="flash"></div><span class="ff">⏸ 止める！</span></div>', tags:['紹介','オチ'],
+      { name:'フリーズフレーム（静止）', en:'Freeze Frame', stage:'free', demo:edSeq('frz', [1, 2, 3, 3, 3, 3, 4, 5], 5, '⏸ 止める！'), tags:['紹介','オチ'],
         desc:'動画の1コマを止めて静止画にする。キャラ紹介（名前テロップを出す）、「これが私です」系のオチ、決定的瞬間の強調に。', prompt:'登場人物が初めて出てくるところで1.5秒フリーズフレームにして、名前と肩書きのテロップを出して。',
         code:'# 3秒の地点のフレームを画像に書き出す\nffmpeg -ss 3 -i in.mp4 -frames:v 1 frame.png' },
-      { name:'逆再生', en:'Reverse', stage:'free', demo:'<div class="ed-rev" style="position:absolute;inset:0"><i class="ed-ball"></i><span class="vd-badge">◀◀ REVERSE</span></div>', tags:['不思議','ループ'],
+      { name:'逆再生', en:'Reverse', stage:'free', demo:edSeq('rev', [8, 7, 6, 5, 4, 3, 2, 1], 8, '◀◀ REVERSE'), tags:['不思議','ループ'],
         desc:'時間を巻き戻す。こぼれた水が戻る、ジャンプして高い所に乗る、など不思議な映像に。順再生と逆再生を往復させると「ブーメラン」。', prompt:'水をこぼす映像を逆再生して、水がコップに戻っていくように見せて。',
         code:'ffmpeg -i in.mp4 -vf reverse -af areverse out.mp4   # 長い動画はメモリを大量に使うので短く切ってから' },
       { name:'タイムラプス／ハイパーラプス', en:'Time-lapse / Hyperlapse', tags:['時間の圧縮'], desc:'長時間を数秒に圧縮。雲の流れ、日没、作業工程、街の人の流れ。撮影しながら移動するのがハイパーラプス。', prompt:'2時間の作業動画を30秒のタイムラプスにして。',
@@ -132,7 +143,7 @@ TABS.push({
   id:'color', label:'カラーグレーディング', icon:'◑',
   intro:'映像の<b>色の雰囲気（ルック）</b>を作る工程。下のタブで同じ映像の色が切り替わります（CSSのフィルターで再現した近似です）。AI動画・画像生成でも英語名がそのままスタイル指定として使えます。',
   sections:[
-    { title:'ルック切替プレビュー', note:'タブ＝カラーグレードの種類。右側に雰囲気・用途・英語プロンプトを表示します。',
+    { title:'ルック切替プレビュー', note:'タブ＝カラーグレードの種類。見本と一緒に、雰囲気・用途・英語プロンプトを表示します。',
       custom:(el) => VD.switcher(el, { preview: CG_PREVIEW, options: CG }) },
     { title:'色の用語', layout:'rows', items:[
       { name:'カラーコレクション（色補正）', en:'Color Correction', desc:'撮影ごとのばらつきを直して<b>正しい・揃った色</b>にする工程（露出、ホワイトバランス、カット間の色合わせ）。グレーディングの前に行う。', prompt:'まずカラーコレクションで全カットの露出とホワイトバランスを揃えてから、ティール＆オレンジのグレーディングをかけて。' },

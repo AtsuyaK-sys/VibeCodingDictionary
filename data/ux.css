@@ -87,7 +87,7 @@ textarea.kt-in{ padding:8px 10px; resize:none; field-sizing:content; line-height
 .ux-toast{ position:absolute; left:16px; right:16px; bottom:16px; z-index:4; display:flex; gap:16px; align-items:center; justify-content:space-between; padding:11px 16px; border-radius:4px; background:var(--text); color:var(--surface); font-size:14px; line-height:1.6; }
 .ux-toast u{ flex:none; color:inherit; font-weight:700; text-underline-offset:.2em; cursor:pointer; }
 .ux-toast.err{ background:#8c2339; color:#fff; }
-.ux-empty{ flex:1; display:grid; place-items:center; align-content:center; gap:8px; padding:20px 16px; font-size:14px; line-height:1.65; text-align:center; }
+.ux-empty{ flex:1; display:grid; place-items:center; align-content:center; gap:8px; padding:20px 16px; font-size:14px; line-height:1.65; text-align:center; text-wrap:balance; }
 .ux-empty .ic{ width:44px; height:44px; color:var(--accent); }
 .ux-empty b{ font-size:16px; line-height:1.5; } .ux-empty .nf{ font-size:26px; }
 .ux-empty .ux-b{ margin-top:4px; } .ux-empty .kt-in{ max-width:260px; }
@@ -120,7 +120,14 @@ textarea.kt-in{ padding:8px 10px; resize:none; field-sizing:content; line-height
 .ux-grid button{ min-height:64px; padding:10px 14px; border:0; border-radius:4px; background:var(--surface); color:var(--text); font:14px/1.6 var(--font); text-align:left; cursor:pointer; }
 .ux-grid button:hover{ background:var(--surface-2); }
 .ux-grid button.on{ background:var(--accent); color:var(--accent-ink); font-weight:700; }
-@container (max-width:480px){ .ux-grid > b{ padding:2px; font-size:12px; } .ux-grid > b:not(:nth-child(-n+4)){ writing-mode:vertical-rl; } .ux-grid button{ padding:8px 6px; font-size:12.5px; } }
+/* せまい時：丁寧さの名前を、段の上に横書きで置く */
+@container (max-width:480px){
+  .ux-grid{ grid-template-columns:repeat(3, minmax(0, 1fr)); }
+  .ux-grid > b:first-child{ display:none; }
+  .ux-grid > b{ padding:2px; font-size:13px; }
+  .ux-grid > b:not(:nth-child(-n+4)){ grid-column:1 / -1; justify-content:start; padding:6px 0 0; }
+  .ux-grid button{ min-height:60px; padding:8px 4px 8px 5px; font-size:13px; line-height:1.55; word-break:auto-phrase; }
+}
 
 /* 小さな表 */
 .kt-tbl{ box-shadow:none; font-size:14px; line-height:1.6; }

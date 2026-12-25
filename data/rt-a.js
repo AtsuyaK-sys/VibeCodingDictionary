@@ -97,7 +97,7 @@ TABS.push({ id:'sse', label:'SSE', icon:'⇣',
             $(el, '.ev').innerHTML = (r.events.map((e, i) => `<div><span class="nm">${esc(e.event)}</span>${e.id ? `<span class="id">id ${esc(e.id)}</span>` : ''}<pre>${esc(e.data)}</pre></div>`).join('') || '<p>まだイベントはありません。</p>') + r.notes.map(n => `<div class="${n.kind}"><small>${n.line} 行目：${n.kind === 'comment' ? '注釈（無視される）' : esc(n.text)}</small></div>`).join('');
             verdict($(el, '.res'), r.pending ? 'warn' : 'ok', `<b>${r.events.length} 件</b>のイベントを受け取りました。${r.lastId ? `つなぎ直すときは <code>Last-Event-ID: ${esc(r.lastId)}</code> を付けて、続きから送ってもらえます。` : ''}${r.retry != null ? `つなぎ直すまで ${r.retry / 1000} 秒待ちます。` : ''}${r.pending ? '<br>最後のイベントは、<b>空行がまだ来ていない</b>ので届いていません。' : ''}`); };
           src.oninput = run; run(); },
-        desc:'1つのイベントは <code>data:</code> などの行の集まりで、<b>空行</b>で区切ります。<code>event:</code> は種類、<code>id:</code> は番号、<code>retry:</code> はつなぎ直すまでの待ち（ミリ秒）、<code>:</code> で始まる行は注釈です。サーバーは <code>Content-Type: text/event-stream</code> で返します。左の文字を書きかえて試せます。',
+        desc:'1つのイベントは <code>data:</code> などの行の集まりで、<b>空行</b>で区切ります。<code>event:</code> は種類、<code>id:</code> は番号、<code>retry:</code> はつなぎ直すまでの待ち（ミリ秒）、<code>:</code> で始まる行は注釈です。サーバーは <code>Content-Type: text/event-stream</code> で返します。見本の文字は、書きかえて試せます。',
         prompt:'Node.js（Express）で SSE のエンドポイントを作って。15秒ごとに注釈の行を送って切れないようにし、id を付けて、つなぎ直したときは Last-Event-ID の続きから送るようにして。ブラウザ側の EventSource のコードも書いて。' },
     ], null, true),
     S('SSE の要点', [

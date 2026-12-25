@@ -92,7 +92,7 @@
 .ub-kb .cd .mv button{ width:32px; height:28px; border:1px solid var(--uc-bd); background:var(--surface); color:var(--text); border-radius:4px; font-size:13px; line-height:1; padding:0; cursor:pointer; }
 .ub-kb .cd .mv button:hover{ background:var(--surface-2); }
 @media (min-width:700px){ .ub-kb .cd{ flex-direction:row; align-items:center; justify-content:space-between; } }
-@media (max-width:460px){ .ub-kb{ gap:6px; padding:8px; } .ub-kb .col{ padding:6px; } .ub-kb h4{ font-size:13px; } .ub-kb .cd{ padding:6px; font-size:12.5px; } .ub-kb .cd .mv{ gap:4px; } .ub-kb .cd .mv button{ width:28px; } }
+@media (max-width:460px){ .ub-kb{ gap:6px; padding:8px; } .ub-kb .col{ padding:6px 4px; } .ub-kb h4{ padding:0 3px; font-size:13px; } .ub-kb .cd{ padding:6px 5px; font-size:12.5px; word-break:auto-phrase; } .ub-kb .cd .mv{ gap:4px; } .ub-kb .cd .mv button{ width:28px; } }
 
 /* ツリー */
 .ub-tree{ width:min(340px, 92%); background:var(--surface); border:1px solid var(--border-strong); border-radius:var(--uc-r); padding:8px; font-size:14px; line-height:1.5; max-height:calc(100% - 20px); overflow:auto; color:var(--text); }

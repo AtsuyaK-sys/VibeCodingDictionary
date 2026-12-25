@@ -36,7 +36,8 @@ textarea.kt-in{ padding:8px 10px; resize:none; field-sizing:content; line-height
 .rt-q small:empty{ display:none; }
 @container (max-width:640px){ .rt-q{ grid-template-columns:minmax(0, 1fr); gap:8px; padding:12px; } .rt-qb button{ min-height:38px; } }
 @container (max-width:860px){ .rt-q:has(button:nth-child(5)){ grid-template-columns:minmax(0, 1fr); gap:8px; padding:12px 14px; } }
-@container (max-width:380px){ .rt-qb button{ flex:1 1 auto; padding:3px 8px; } }
+/* せまい時は2列にそろえる（4つなら2×2。あまった1つは横いっぱい） */
+@container (max-width:460px){ .rt-qb{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); } .rt-qb button{ padding:3px 6px; word-break:auto-phrase; text-wrap:balance; } .rt-qb button:last-child:nth-child(odd){ grid-column:1 / -1; } }
 
 /* 印を付ける行 */
 .rt-chk{ display:flex; flex-wrap:wrap; gap:0 20px; }

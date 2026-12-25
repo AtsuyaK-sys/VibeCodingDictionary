@@ -24,7 +24,7 @@
 .mb-ph .kb{ background:color-mix(in srgb, var(--text) 24%, var(--surface)); z-index:4; font-weight:700; }
 .mb-phwrap > .mb-dev{ flex:0 0 260px; }
 .mb-side{ flex:1 1 0; min-width:0; max-width:420px; display:flex; flex-direction:column; gap:10px; overflow:auto; }
-@media (max-width:420px){ .mb-phwrap{ flex-direction:column; align-items:center; } .mb-phwrap .mb-ph{ flex:1; min-height:0; height:auto; max-width:100%; } .mb-phwrap > .mb-dev{ flex:1; width:260px; } .mb-phwrap .mb-side{ flex:none; width:100%; max-width:none; overflow:visible; } }
+@media (max-width:420px){ .mb-phwrap{ flex:none; flex-direction:column; align-items:center; } .mb-phwrap .mb-ph{ width:190px; height:auto; max-width:100%; } .mb-phwrap > .mb-dev{ flex:none; width:260px; height:270px; } .mb-phwrap .mb-side{ flex:none; width:100%; max-width:none; overflow:visible; } }
 .mb-kv{ display:grid; grid-template-columns:auto minmax(0, 1fr); gap:4px 14px; font-size:13px; line-height:1.55; color:var(--stage-ink); align-items:baseline; align-content:start; overflow:auto; min-height:0; }
 .mb-kv > b{ font:700 12.5px/1.6 var(--mono); } .mb-kv > span{ overflow-wrap:anywhere; }
 .mb-big{ font:700 32px/1.2 var(--mono); color:var(--stage-ink); }
@@ -79,7 +79,7 @@
 /* 横スクロールの犯人さがし：小さな画面 */
 .mb-scr{ width:250px; border:2px solid var(--stage-ink); border-radius:4px; background:var(--surface); color:var(--text); font-size:12.5px; line-height:1.5; padding:10px; box-sizing:border-box; display:flex; flex-direction:column; gap:10px; align-items:flex-start; }
 /* 見出しが隠れる見本の、スクロールする箱 */
-.mb-sc{ overflow:auto; border:1px solid var(--border-strong); border-radius:4px; background:var(--surface); color:var(--text); position:relative; }
+.mb-sc{ flex:none; height:300px; overflow:auto; border:1px solid var(--border-strong); border-radius:4px; background:var(--surface); color:var(--text); position:relative; }
 .mb-sc > div:first-child{ position:sticky; top:0; background:var(--accent); color:var(--accent-ink); font-weight:700; padding:9px 12px; font-size:13px; line-height:20px; }
 .mb-sc h4{ margin:0; padding:10px 12px 0; font-size:16px; line-height:1.4; } .mb-sc p{ margin:0; padding:4px 12px 14px; font-size:13px; line-height:1.8; }
 /* 切り抜く位置 */

@@ -56,7 +56,17 @@ pre.pt-code.out{ max-height:none; background:var(--surface); }
 .pt-qb button.bad{ border-color:var(--bad); background:var(--bad); color:var(--surface); font-weight:700; }
 .pt-q small{ display:block; font-size:13px; line-height:1.65; color:var(--muted); }
 .pt-q small:empty{ display:none; }
+/* せまい時：4つまでは2列。7つ（値の種類）は1行に7ます並べ、「文字／str」と2段で書く */
+@container (max-width:460px){
+  .pt-qb{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  .pt-qb button{ min-height:36px; padding:3px 6px; word-break:auto-phrase; }
+  .pt-q:has(button:nth-child(7)){ gap:5px; padding:9px 12px 11px; }
+  .pt-qb:has(button:nth-child(7)){ grid-template-columns:repeat(7, minmax(0, 1fr)); gap:3px; }
+  .pt-qb:has(button:nth-child(7)) button{ min-height:44px; padding:3px 0; font-size:12px; line-height:1.35; word-break:keep-all; }
+}
+@container (max-width:290px){ .pt-qb:has(button:nth-child(7)){ grid-template-columns:repeat(4, minmax(0, 1fr)); } .pt-qb:has(button:nth-child(7)) button{ min-height:40px; padding:3px 7px; } }
 @container (min-width:680px){ .pt-q{ grid-template-columns:minmax(0, 1fr) fit-content(70%); gap:6px 20px; align-items:center; font-size:14px; } .pt-q small{ grid-column:1 / -1; } }
+@container (min-width:680px) and (max-width:820px){ .pt-q:has(button:nth-child(7)){ grid-template-columns:minmax(0, 1fr); } }
 
 /* 名前の変更：入力と一覧 */
 .pt-rr{ display:grid; grid-template-columns:minmax(0, 2fr) minmax(0, 5fr); gap:12px; align-items:stretch; }

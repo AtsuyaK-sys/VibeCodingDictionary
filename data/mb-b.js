@@ -72,7 +72,7 @@ TABS.push({ id:'gesture', label:'指の動き', icon:'👋',
               f.onpointermove = (e) => { if (!on) return; const dx = e.clientX - x0, dy = e.clientY - y0; if (!lock && Math.hypot(dx, dy) > 10) lock = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; if (lock === 'x'){ f.classList.add('drag'); f.style.transform = `translateX(${Math.min(0, dx)}px)`; } };
               f.onpointerup = (e) => end(e, true); f.onpointercancel = (e) => end(e, false); }); };
           un.onclick = () => { if (!last) return; items.splice(last.i, 0, last.t); nt.innerHTML = `「${last.t}」を元に戻しました。`; last = null; draw(); }; $(el, '.rs').onclick = () => { items = [...ALL]; last = null; draw(); nt.textContent = '最初の状態です。'; }; draw(); },
-        desc:'左の見本と同じ判定で、実際に動きます。<b>スワイプに気づかない人も、動かせない人も、ボタンで同じことができます</b>（WCAG 2.2 の 2.5.7 は、ドラッグの代わりの操作を求めています）。',
+        desc:'1つ前の見本と同じ判定で、実際に動きます。<b>スワイプに気づかない人も、動かせない人も、ボタンで同じことができます</b>（WCAG 2.2 の 2.5.7 は、ドラッグの代わりの操作を求めています）。',
         prompt:'メモの一覧で、左スワイプでも「削除」ボタンでも消せるようにして。消したら5秒間「元に戻す」を出し、何を消したか読み上げにも伝わるように aria-live で知らせて。' },
       { name:'横に流す（スナップ）', en:'Scroll snap carousel', h:300, tags:['体験','JSいらず'],
         demo:'<div class="kt"><div class="kt-row a"></div><div class="mb-snap" tabindex="0" role="region" aria-label="おすすめのパン"></div><div class="kt-row"><button type="button" class="kt-btn sm pv">◀ 前</button><button type="button" class="kt-btn sm nx">次 ▶</button><span class="kt-lbl st"></span></div></div>',
@@ -171,7 +171,7 @@ TABS.push({ id:'edge', label:'画面の端と固定', icon:'▭',
         prompt:'下に固定した購入ボタンが、iPhone のホームバーや Android のジェスチャーバーと重ならないようにして。viewport に viewport-fit=cover を付け、bottom に calc(12px + env(safe-area-inset-bottom)) を使い、本文の下にも同じだけの余白を付けて。',
         code:'<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">', codeLabel:'HTML' },
       { name:'固定ヘッダーで見出しが隠れる', en:'scroll-padding-top', h:400, tags:['体験','スマホの罠'],
-        demo:'<div class="kt"><div class="mb-chk"><label><input type="checkbox" class="sp"> scroll-padding-top を付ける</label></div><div class="kt-row bt"></div><div class="sc mb-sc kt-grow"></div><div class="kt-verdict nt">下のボタンで見出しへ移動します。</div></div>',
+        demo:'<div class="kt"><div class="mb-chk"><label><input type="checkbox" class="sp"> scroll-padding-top を付ける</label></div><div class="kt-row bt"></div><div class="sc mb-sc" tabindex="0" role="region" aria-label="スクロールするページの見本"></div><div class="kt-verdict nt">上のボタンで見出しへ移動します。</div></div>',
         init:(el) => { const sc = $(el, '.sc'), N = ['商品', 'お店', '予約']; sc.innerHTML = '<div>こむぎ（固定ヘッダー 38px）</div>' + N.map(n => `<h4>${n}</h4><p>${'毎朝7時から焼きたてを並べています。売り切れ次第おしまいです。'.repeat(4)}</p>`).join('') + '<div style="height:260px"></div>';
           const go = (i) => { const h = $$(sc, 'h4')[i]; const hd = sc.firstElementChild.offsetHeight; sc.scrollTop = h.offsetTop - (parseFloat(getComputedStyle(sc).scrollPaddingTop) || 0); const hid = h.getBoundingClientRect().top - sc.getBoundingClientRect().top < hd - 2; verdict($(el, '.nt'), hid ? 'bad' : 'ok', hid ? `「${N[i]}」の見出しが<b>ヘッダーの裏</b>に隠れました。` : `「${N[i]}」の見出しが、ヘッダーのすぐ下に見えます。`); };
           let cur = 1; $(el, '.bt').innerHTML = N.map((n, i) => `<button type="button" class="kt-btn sm" data-i="${i}">#${n} へ</button>`).join(''); $$(el, '[data-i]').forEach(b => b.onclick = () => { cur = +b.dataset.i; go(cur); }); $(el, '.sp').onchange = (e) => { sc.style.scrollPaddingTop = e.target.checked ? '46px' : ''; go(cur); }; },
