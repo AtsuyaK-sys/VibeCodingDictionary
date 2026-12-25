@@ -552,7 +552,7 @@ IT.chat = US.item({
   states:[
     { t:'ふつう', note:'何か書いて送ってください。Enterで送れますが、漢字に変えるためのEnterでは送りません。' },
     { t:'送っている', note:'返事を待たずに並べ、部屋番号の下に「送信中」と出します。', do:async (u) => { u.root.dataset.post = 5000; u.set('textarea', '止水栓を閉めました。水は止まりました。'); u.click('form button'); await u.wait(400); } },
-    { t:'続けて2つ送った', note:'先の言葉が届いても、後の言葉の「送信中」は消えません。', do:async (u) => { u.root.dataset.post = 900; u.set('textarea', '止水栓を閉めました。'); u.click('form button'); await u.wait(400); u.root.dataset.post = 600000; u.set('textarea', '床もふいておきました。'); u.click('form button'); await u.wait(900); } },
+    { t:'続けて2つ送った', note:'先の言葉が届いても、後の言葉の「送信中」は消えません。', do:async (u) => { u.root.dataset.post = 900; u.set('textarea', '止水栓を閉めました。'); u.click('form button'); await u.wait(400); u.root.dataset.post = 600000; u.set('textarea', '床もふいておきました。'); u.click('form button'); await u.wait(900); delete u.root.dataset.post; } },
     { t:'相手が入力中', note:'点は0.8秒で3つ動き、0.8秒休みます。返事が来たら、同じ場所で言葉に替わります。', do:async (u) => { u.root.dataset.answer = 9000; u.set('textarea', '止水栓を閉めました。水は止まりました。'); u.click('form button'); await u.wait(2000); } },
     { t:'返事が来た', do:async (u) => { u.root.dataset.answer = 900; u.set('textarea', '止水栓を閉めました。水は止まりました。'); u.click('form button'); await u.wait(3000); } },
     { t:'送れなかった', note:'言葉は消さずに残します。「もう一度送る」を押すと、いちばん下へ移して送ります。「書き直す」を押すと、下の欄へ戻ります。', do:async (u) => { u.root.dataset.fail = 1; u.set('textarea', '止水栓を閉めました。水は止まりました。'); u.click('form button'); await u.wait(900); } },
@@ -2387,10 +2387,10 @@ IT.skel = US.item({
     return () => { turn++; clearTimeout(arrive); clearTimeout(slow); };
   },
   states:[
-    { t:'読み込み中', note:'日を替えると、また調べ直します。早く押しても、最後に選んだ日だけが出ます。', do:async (u) => { u.root.dataset.wait = 600000; u.root.dataset.slow = 600000; u.click('[value="13"]'); u.set('[value="13"]', '13'); await u.wait(500); } },
-    { t:'できた', note:'骨組みと同じ場所に、上の行から0.05秒ずつおくれて出ます。', do:async (u) => { u.root.dataset.wait = 1200; u.set('[value="13"]', '13'); await u.wait(1500); } },
+    { t:'ふつう', note:'日を押すと、骨組みを見せてから、同じ場所に便が出ます。早く続けて押しても、最後に選んだ日だけが出ます。', do:async (u) => { await u.wait(2000); } },
+    { t:'読み込み中', note:'骨組みの所で止めて見せています。日を替えると、また調べ直して、便が出ます。', do:async (u) => { u.root.dataset.wait = 600000; u.root.dataset.slow = 600000; u.set('[value="13"]', '13'); await u.wait(500); delete u.root.dataset.wait; delete u.root.dataset.slow; } },
     { t:'便を選んだ', note:'選んだ便は下にも出し、日を替えて戻っても残ります。ここから次へ進みます。', do:async (u) => { u.root.dataset.wait = 500; u.set('[value="13"]', '13'); await u.wait(900); u.click('.runs li:nth-child(2) button'); await u.wait(200); } },
-    { t:'遅い時', note:'見本では4秒で出します。本物では、いつもの速さの2〜3倍を目安に決めます。', do:async (u) => { u.root.dataset.wait = 600000; u.root.dataset.slow = 900; u.set('[value="13"]', '13'); await u.wait(1100); } },
+    { t:'遅い時', note:'見本では4秒で出します。本物では、いつもの速さの2〜3倍を目安に決めます。', do:async (u) => { u.root.dataset.wait = 600000; u.root.dataset.slow = 900; u.set('[value="13"]', '13'); await u.wait(1100); delete u.root.dataset.wait; delete u.root.dataset.slow; } },
     { t:'読み込めない', do:async (u) => { u.root.dataset.fail = 1; u.root.dataset.wait = 700; u.set('[value="13"]', '13'); await u.wait(1000); } },
     { t:'満席', note:'行き止まりにせず、いちばん近い日へ進めるようにします。余った所のバスは、窓が全部うまっています。', do:async (u) => { u.root.dataset.wait = 500; u.click('[value="15"]'); await u.wait(900); } },
   ],
@@ -2964,7 +2964,7 @@ IT.find = US.item({
     { t:'ふつう', note:'欄を押して、「ぼんど」や「てーぷ」と書いてください。' },
     { t:'前にさがした物', note:'欄を押しただけで、前にさがした物が出ます。右の「消す」で、まとめて消せます。', do:async (u) => { u.focus('input'); await u.wait(200); } },
     { t:'書いている途中', note:'「てーぷ」と書いた所。カタカナの品物も見つかります。上下の矢印とEnterでも選べます。', do:async (u) => { u.focus('input'); await u.type('input', 'てーぷ', 90); await u.wait(450); u.key('input', 'ArrowDown'); u.key('input', 'ArrowDown'); await u.wait(50); } },
-    { t:'さがしている', note:'0.3秒より長くかかる時だけ、上に線を出します。前の候補は消さずに残します。', do:async (u) => { u.focus('input'); u.set('input', 'ぼん'); await u.wait(500); u.root.dataset.wait = 600000; u.set('input', 'ぼんど'); await u.wait(700); } },
+    { t:'さがしている', note:'0.3秒より長くかかる時だけ、上に線を出します。前の候補は消さずに残します。', do:async (u) => { u.focus('input'); u.set('input', 'ぼん'); await u.wait(500); u.root.dataset.wait = 600000; u.set('input', 'ぼんど'); await u.wait(700); delete u.root.dataset.wait; } },
     { t:'選んだ', do:async (u) => { u.focus('input'); u.set('input', 'ぼんど'); await u.wait(450); u.click('li:first-child'); await u.wait(700); } },
     { t:'見つからない', note:'「ぼんと」と書きまちがえた所。1〜2文字ちがいの品物を出します。', do:async (u) => { u.focus('input'); u.set('input', 'ぼんと'); await u.wait(500); } },
     { t:'2つの言葉', note:'空白で分けると、両方をふくむ品物だけになります。半角カナの「ﾃｰﾌﾟ」でも見つかります。', do:async (u) => { u.focus('input'); u.set('input', 'ﾃｰﾌﾟ 緑'); await u.wait(500); } },

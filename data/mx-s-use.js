@@ -746,7 +746,7 @@ IT.voice = US.item({
     { t:'再生中', note:'針が通った所が濃くなり、いま話している文に色が付きます。', do:async (u) => { u.click('li .play'); await u.wait(760); u.root.querySelector('.wave').getAnimations()[0].currentTime = 0; u.click('.speed label:last-child input'); await u.wait(3300); } },
     { t:'先へ飛ばした', note:'飛ばした所は薄いまま。「まだの所」の秒数も残るので、聞きのがしに気づけます。', do:async (u) => { u.click('.speed label:last-child input'); u.click('li .play'); await u.wait(3300); const w = u.$('.wave'), r = w.getBoundingClientRect(); w.dispatchEvent(new PointerEvent('pointerdown', { bubbles:true, clientX:r.left + r.width * .7, clientY:r.top + 20, pointerId:1 })); u.up('.wave'); await u.wait(1100); u.click('li .play'); } },
     { t:'聞き終えた', note:'全部の所を聞くと「聞いた」に変わります。', do:async (u) => { u.click('li:last-child .play'); await u.wait(760); const c = u.$('li:last-child .wave').getAnimations()[0]; c.playbackRate = 6; await u.wait(2200); } },
-    { t:'読み込み中', note:'押してすぐ、ボタンが「止める」に変わります。もう一度押せば、読み込みを取りやめます。', do:(u) => { u.root.dataset.wait = 20000; u.click('li:nth-child(2) .play'); } },
+    { t:'読み込み中', note:'押してすぐ、ボタンが「止める」に変わります。もう一度押せば、読み込みを取りやめます。', do:async (u) => { u.root.dataset.wait = 20000; u.click('li:nth-child(2) .play'); await u.wait(200); delete u.root.dataset.wait; } },
     { t:'読み込めない', note:'電波が切れた時。何が起きたかと、することを、その行の中に出します。波形は薄くして動かせなくし、話した文はそのまま読めるようにします。', do:async (u) => { u.root.dataset.net = 'off'; u.click('li:nth-child(2) .play'); await u.wait(800); u.root.dataset.net = 'on'; } },
   ],
   from:[['motion-signals/sound', 'うぐいすの声を、筆が書く', '声の強さを線の高さに、息つぎを線の切れ目にする'], ['motion-signals/meter', '日照計：太陽が自分で線を焼く', '通った所だけに跡が残り、とぎれた所はとぎれたまま残す']],
@@ -1934,7 +1934,7 @@ IT.alarm = US.item({
 });
 
 TABS.push(US.tab({
-  intro:'波や計器には、<b>静まる・越える・ならす・そろう</b>という性格があります。それを、保存の表示、残り時間、グラフの線など、毎日の画面にある部品へ1つずつ移しました。上のボタンで、途中・失敗・空などの状態を見比べられます。',
+  intro:'波や計器には、<b>静まる・越える・ならす・そろう</b>という性格があります。それを、保存の表示、残り時間、グラフの線など、毎日の画面にある部品へ1つずつ移しました。上のボタンで<b>途中・失敗・空などの状態</b>を見比べ、コードはそのまま1つのファイルとして使えます。',
   sections:[
     { title:'いまの状態を知らせる', items:[IT.save, IT.offline, IT.upload] },
     { title:'音と声をあつかう', items:[IT.voice, IT.meet, IT.volume] },

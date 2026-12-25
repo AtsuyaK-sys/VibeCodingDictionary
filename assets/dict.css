@@ -163,8 +163,8 @@ main:focus{ outline:none; }
 :root:not([data-cover]) .tab[aria-selected="true"]{ background:var(--text); color:var(--bg); }
 :root[data-theme="dark"][data-cover="sumi"] .tab[aria-selected="true"]{ box-shadow:inset 0 0 0 1px var(--border-strong); }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"])[data-cover="sumi"] .tab[aria-selected="true"]{ box-shadow:inset 0 0 0 1px var(--border-strong); } }
-.tabs-more{ display:none; position:absolute; top:0; bottom:0; width:40px; border:0; cursor:pointer; font-size:22px; line-height:1; color:var(--text); z-index:2; padding:0; }
-.tabs-more.l{ left:0; background:linear-gradient(90deg, var(--bg) 60%, transparent); } .tabs-more.r{ right:0; background:linear-gradient(270deg, var(--bg) 60%, transparent); }
+.tabs-more{ display:none; position:absolute; top:0; bottom:0; width:58px; border:0; cursor:pointer; font-size:22px; line-height:1; color:var(--text); z-index:2; padding:0; }   /* 途中で切れた名前は、はしへ向けてうすくする */
+.tabs-more.l{ left:0; padding-right:26px; background:linear-gradient(90deg, var(--bg) 42%, transparent); } .tabs-more.r{ right:0; padding-left:26px; background:linear-gradient(270deg, var(--bg) 42%, transparent); }
 @media (min-width:1100px){
   body:has(> nav.tabs){ display:grid; grid-template-columns:[full-start] minmax(32px, 1fr) [toc-start] 216px [toc-end] 52px [main-start] minmax(0, 980px) [main-end] minmax(32px, 1fr) [full-end]; align-content:start; }
   body:has(> nav.tabs) > *{ grid-column:full; }

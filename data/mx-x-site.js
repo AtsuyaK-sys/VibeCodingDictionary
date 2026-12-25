@@ -1,4 +1,4 @@
-/* 実践例集 — お店と会社のサイト。どの会社でも作る定番の画面を、実務の出来ばえで。型は data/mx-x-core.js（XS.item） */
+/* 実践例集 — 会社の定番ページ。どの会社でも作る定番の画面を、実務の出来ばえで。型は data/mx-x-core.js（XS.item） */
 (function(){
 const { clamp, lerp, rng } = MX, { sin, cos, min, max, floor, ceil, round, abs, PI } = Math;
 const IT = {};
@@ -1384,7 +1384,7 @@ mark(18);
 });
 
 const pick = (...k) => k.filter((x) => IT[x]).map((x) => IT[x]);
-TABS.push(XS.tab({ id:'site', label:'お店と会社のサイト', icon:'▤',
+TABS.push(XS.tab({ id:'site', label:'会社の定番ページ', icon:'▤',
   intro:'どの会社でも作る<b>定番のページ</b>です（店・会社・人・数字は、すべて架空）。',
   sections:[{ title:'選んで、申し込むページ', items:pick('kutsu', 'tana', 'bus', 'hagaki') }, { title:'読むページ', items:pick('kado') }] }));
 const mita = '計算と操作は、画面の幅1000・768・320pxで確かめました。';

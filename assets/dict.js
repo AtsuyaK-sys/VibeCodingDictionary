@@ -738,7 +738,7 @@ function render(cfg){
   let active = 0;
   // 選んだタブを、目次の枠の中だけで見える所へ送る（scrollIntoView は、背の低い画面でページごと下へ送ってしまう）
   const showTab = (b) => [tabsInner, nav].forEach(box => {
-    const a = b.getBoundingClientRect(), n = box.getBoundingClientRect(), pad = 44;
+    const a = b.getBoundingClientRect(), n = box.getBoundingClientRect(), pad = 60;
     if (box.scrollWidth > box.clientWidth) box.scrollLeft += a.left < n.left + pad ? a.left - n.left - pad : a.right > n.right - pad ? a.right - n.right + pad : 0;
     if (box.scrollHeight > box.clientHeight && getComputedStyle(box).overflowY !== 'visible') box.scrollTop += a.top < n.top ? a.top - n.top : a.bottom > n.bottom ? a.bottom - n.bottom : 0;
   });
