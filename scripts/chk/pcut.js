@@ -1,0 +1,2 @@
+const fs=require('fs'),path=require('path');const root=process.argv[2];
+for(const n of ['m','c','d','s','u']){const s=fs.readFileSync(path.join(root,`data/mx-${n}-use.js`),'utf8');let k=0;for(const m of s.matchAll(/prompt:\s*(`(?:\\.|[^`])*`)/g)){const t=eval(m[1]);const at=[...t.matchAll(/^【[^】]*】|\n(?=・)/gm)].map(x=>x[0].trim()?x.index+x[0]:'').filter(Boolean);console.log(n,k++,t.length,(t.match(/\n/g)||[]).length+'行',at.join(' '));}}

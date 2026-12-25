@@ -1,0 +1,4 @@
+global.window={};require(process.cwd()+'/assets/covers.js');const c=window.VD_COVERS;console.log('表紙',Object.keys(c).length);
+const L=h=>{const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(x=>x<=.03928?x/12.92:((x+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]},R=(a,b)=>{const x=L(a),y=L(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+for(const k in c){const a=R(c[k].g,c[k].i),b=R(c[k].a,'#ffffff');if(a<4.5||b<4.5)console.log('✗ 読みにくい',k,'題名',a.toFixed(2),'リンク',b.toFixed(2));if(/undefined|NaN|\$\{/.test(c[k].art))console.log('✗ 絵の中に穴',k);const n=new Set(c[k].art.match(/#[0-9a-f]{6}/g)||[]);n.add(c[k].g);if(n.size>7)console.log('△ 色が多い',k,n.size)}
+const f=require('fs').readFileSync('assets/dict.js','utf8');for(const m of f.matchAll(/file:'([\w-]+)\.html'/g))if(!c[m[1]])console.log('✗ 表紙が無い',m[1]);

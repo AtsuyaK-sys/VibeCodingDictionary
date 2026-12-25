@@ -1,0 +1,182 @@
+diff --git a/data/llm-a.js b/data/llm-a.js
+index 4081d21..264ce20 100644
+--- a/data/llm-a.js
++++ b/data/llm-a.js
+@@ -179,7 +179,7 @@ TABS.push({ id:'output', label:'出力を形にする', icon:'{}',
+             else if (view === 1) out = JSON.stringify({ type:'object', properties:Object.fromEntries(F.map(([n, t, r, d]) => [n, t === 'enum' ? { type:'string', enum:d.split(/[,、]/).map(s => s.trim()) } : t === 'array' ? { type:'array', items:{ type:'string' }, description:d } : { type:t, description:d }])), required:F.filter(f => f[2]).map(f => f[0]), additionalProperties:false }, null, 2);
+             else out = JSON.stringify(Object.fromEntries(F.map(([n, t, , d]) => [n, t === 'string' ? '親子丼' : t === 'number' ? 20 : t === 'boolean' ? false : t === 'enum' ? d.split(/[,、]/)[0].trim() : ['鶏もも肉', '玉ねぎ', '卵']])), null, 2);
+             $(el, '.o').textContent = out; };
+-          const bind = () => { $$(el, '.fs input, .fs select').forEach(x => { x.oninput = run; x.onchange = run; }); $$(el, '.fs .x').forEach(b => b.onclick = () => { b.parentNode.remove(); run(); }); };
++          const bind = () => { $$(el, '.fs input, .fs select, .fs textarea').forEach(x => { x.oninput = run; x.onchange = run; }); $$(el, '.fs .x').forEach(b => b.onclick = () => { b.parentNode.remove(); run(); }); };
+           $(el, '.fs').innerHTML = F0.map(row).join(''); bind();
+           $(el, '.add').onclick = () => { $(el, '.fs').insertAdjacentHTML('beforeend', row(['new_field', 'string', false, ''])); bind(); run(); };
+           $(el, '.sw').replaceWith(seg(['zod（TypeScript）', 'JSON Schema', '返ってくる例'], i => { view = i; run(); }).el); },
+@@ -239,7 +239,7 @@ TABS.push({ id:'tools', label:'ツールとエージェント', icon:'🛠',
+       { name:'エージェントのループ', en:'Agent loop', h:440, tags:['体験'],
+         demo:'<div class="kt lm-loop"><div class="kt-row"><label class="kt-lbl"><input type="checkbox" class="gt" checked>メール送信は人の承認が必要</label><span class="kt-lbl lp" style="margin-left:auto"></span></div><div class="lm-chat ch"></div><div class="kt-verdict res"></div><div class="kt-row btns"><button type="button" class="kt-btn pri nx">次へ ▶</button><button type="button" class="kt-btn sm ok" style="display:none">✓ 承認する</button><button type="button" class="kt-btn sm bad ng" style="display:none">✕ 却下する</button><button type="button" class="kt-btn sm rs">最初から</button></div></div>',
+         init:(el) => { let k = 0, loops = 0; const ch = $(el, '.ch');
+-          const show = () => { const s = AGENT[k]; ch.insertAdjacentHTML('beforeend', `<div class="b ${k === 0 ? 'u' : /🖥/.test(s.m) ? 'sys' : 'a'}">${s.m.replace(/^\S*?\s*(?=get_|send_|天気|「)/u, '')}${s.st !== '—' ? `<br><small>stop_reason: ${s.st}</small>` : ''}</div>`); ch.scrollTop = 1e6; if (s.st === 'tool_use') loops++; $(el, '.lp').textContent = `ループ ${loops} 回目`; $(el, '.res').innerHTML = s.note;
++          const show = () => { const s = AGENT[k]; ch.insertAdjacentHTML('beforeend', `<div class="b ${k === 0 ? 'u' : /🖥/.test(s.m) ? 'sys' : 'a'}">${s.m.replace(/^(🤖|🖥)\s*/u, '')}${s.st !== '—' ? `<br><small>stop_reason: ${s.st}</small>` : ''}</div>`); ch.scrollTop = 1e6; if (s.st === 'tool_use') loops++; $(el, '.lp').textContent = `ループ ${loops} 回目`; $(el, '.res').innerHTML = s.note;
+             const gate = s.gate && $(el, '.gt').checked; $(el, '.nx').style.display = gate ? 'none' : ''; $(el, '.ok').style.display = $(el, '.ng').style.display = gate ? '' : 'none'; };
+           const reset = () => { k = 0; loops = 0; ch.innerHTML = ''; show(); };
+           $(el, '.nx').onclick = () => { if (k >= AGENT.length - 1){ reset(); return; } k++; show(); };
+diff --git a/data/llm.css b/data/llm.css
+index 9f37bde..5d500e6 100644
+--- a/data/llm.css
++++ b/data/llm.css
+@@ -135,7 +135,7 @@ textarea.kt-in{ resize:none; field-sizing:content; line-height:1.7; }
+ .lm-fr .r{ justify-self:center; width:18px; height:18px; margin:0; accent-color:var(--accent); }
+ .kt .lm-fr .x{ min-height:36px; padding:0; font-size:16px; }
+ .stage select{ min-height:38px; min-width:0; padding:5px 8px; border:1px solid var(--border-strong); border-radius:4px; background:var(--surface); color:var(--text); font:14px var(--font); }
+-@media (max-width:760px){ .lm-split{ grid-template-columns:minmax(0, 1fr); } }
++@media (max-width:900px){ .lm-split{ grid-template-columns:minmax(0, 1fr); } }
+ @media (max-width:480px){ .lm-fr{ grid-template-columns:minmax(0, 1fr) 100px 24px 38px; } .lm-fr .d{ grid-column:1 / -1; grid-row:2; } }
+ 
+ /* RAGの手順：番号つきの一覧。準備の4つと、毎回の4つ */
+@@ -176,15 +176,15 @@ textarea.kt-in{ resize:none; field-sizing:content; line-height:1.7; }
+ .lm-calc label{ display:flex; gap:10px; align-items:center; min-height:34px; }
+ .lm-calc input[type=checkbox], .kt-lbl input[type=checkbox]{ flex:none; width:18px; height:18px; margin:0; accent-color:var(--accent); }
+ .lm-calc select{ grid-column:2 / -1; } .lm-calc select + output{ display:none; }
+-@media (max-width:560px){ .lm-calc{ grid-template-columns:minmax(0, 1fr) auto; gap:0 12px; } .lm-calc b{ padding-top:6px; } .lm-calc output{ grid-column:2; grid-row:auto; } .lm-calc input[type=range], .lm-calc select, .lm-calc label{ grid-column:1 / -1; } }
++@media (max-width:560px){ .lm-calc{ grid-template-columns:minmax(0, 1fr) auto; grid-auto-flow:row dense; gap:0 12px; } .lm-calc b{ grid-column:1; } .lm-calc b:has(+ select), .lm-calc b:has(+ label){ grid-column:1 / -1; } .lm-calc b{ padding-top:6px; } .lm-calc output{ grid-column:2; grid-row:auto; } .lm-calc input[type=range], .lm-calc select, .lm-calc label{ grid-column:1 / -1; } }
+ 
+ /* 待ち時間の棒 */
+ .lm-lat{ display:flex; flex-direction:column; gap:10px; padding:12px 16px; border-radius:4px; background:var(--surface); color:var(--text); font-size:13px; line-height:1.5; }
+ .lm-lat > div{ display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:3px 12px; align-items:center; }
+ .lm-lat .tk{ grid-column:1 / -1; grid-row:2; height:20px; border-radius:2px; background:var(--surface-2); overflow:hidden; }
+-.lm-lat .tk{ display:flex; } .lm-lat .tk i{ display:block; height:100%; background:var(--accent); } .lm-lat .tk i.rest{ background:var(--border-strong); }
++.lm-lat .tk{ display:flex; } .lm-lat .tk i{ display:block; height:100%; background:var(--accent); } .lm-lat .tk i.rest{ background:var(--muted); }
+ .lm-lat .lg{ display:block; }
+-.lm-lat .lg span{ color:var(--accent); } .lm-lat .lg span + span{ color:var(--border-strong); }
++.lm-lat .lg span{ color:var(--accent); } .lm-lat .lg span + span{ color:var(--muted); }
+ 
+ /* 評価表 */
+ .lm-eval .kt-tbl td.p{ color:var(--ok); font-weight:700; } .lm-eval .kt-tbl td.f{ color:var(--bad); font-weight:700; }
+@@ -206,7 +206,7 @@ textarea.kt-in{ resize:none; field-sizing:content; line-height:1.7; }
+ .lm-ui .kt-lbl{ color:var(--text); }
+ .lm-ui .in{ display:flex; gap:8px; }
+ .lm-ui .in input{ flex:1; min-width:0; }
+-@media (max-width:480px){ .lm-ui .lm-chat{ height:250px; } .lm-ui .tools button{ min-height:38px; padding:3px 10px; } }
++@media (max-width:480px){ .lm-ui .lm-chat{ height:210px; } .lm-ui .tools button{ min-height:38px; padding:3px 10px; } }
+ 
+ /* 待ち時間の見せ方 */
+ .lm-wait{ display:grid; place-items:center; min-height:180px; padding:16px 20px; border-radius:4px; background:var(--surface); color:var(--text); font-size:14.5px; line-height:1.8; }
+@@ -232,3 +232,4 @@ textarea.kt-in{ resize:none; field-sizing:content; line-height:1.7; }
+ /* エージェントのループ：ボタンを上に置いて、会話が下に伸びても動かないように */
+ .lm-loop .btns{ order:1; } .lm-loop .res{ order:2; min-height:86px; } .lm-loop .lm-chat{ order:3; }
+ .lm-loop label{ display:flex; gap:10px; align-items:center; min-height:34px; cursor:pointer; }
++@media (max-width:480px){ .kt:has(> .lm-chunks) > .kt-row:first-child{ display:grid; grid-template-columns:auto minmax(0, 1fr) 3.2em; gap:0 12px; } .kt:has(> .lm-chunks) > .kt-row:first-child b{ text-align:right; } }
+diff --git a/data/wf-a.js b/data/wf-a.js
+index fed9e2d..91f41d8 100644
+--- a/data/wf-a.js
++++ b/data/wf-a.js
+@@ -43,7 +43,7 @@ TABS.push({ id:'plan', label:'作るものを決める', icon:'🎯',
+       { name:'価値と手間のマトリクス', en:'Value / effort matrix', h:400, tags:['体験','優先順位'],
+         demo:'<div class="kt"><div class="wf-mx mx"><div class="q">やらない</div><div class="q">計画して取り組む</div><div class="q">余裕があれば</div><div class="q">今すぐやる</div><span class="ax x0">価値 低 →</span><span class="ax x1">価値 高</span><span class="ax y1">↑ 手間 大</span></div><div class="kt-row"><span class="kt-lbl">選んだ機能</span><span class="sw"></span></div><div class="wf-rng"><span class="kt-lbl">価値</span><input type="range" min="0" max="10" class="v" aria-label="価値"><span class="kt-lbl">手間</span><input type="range" min="0" max="10" class="e" aria-label="手間"></div></div>',
+         init:(el) => { let cur = 0; const data = VE.map(x => [...x]); const Q = ['やらない', '計画して取り組む', '余裕があれば', '今すぐやる'];
+-          const draw = () => { $$(el, '.mx .dot').forEach(d => d.remove()); data.forEach(([n, v, e], i) => { const d = document.createElement('span'); d.className = 'dot' + (i === cur ? ' on' : ''); d.textContent = n; d.style.left = `clamp(52px, ${8 + v * 8.4}%, calc(100% - 52px))`; d.style.top = (92 - e * 8.4) + '%'; d.onclick = () => sel.set(i); $(el, '.mx').append(d); }); };
++          const draw = () => { $$(el, '.mx .dot').forEach(d => d.remove()); data.forEach(([n, v, e], i) => { const d = document.createElement('span'); d.className = 'dot' + (i === cur ? ' on' : ''); d.textContent = n; d.style.left = `clamp(52px, ${8 + v * 8.4}%, calc(100% - 52px))`; d.style.top = (92 - e * 8.4) + '%'; d.style.marginTop = -26 * data.slice(0, i).filter(x => Math.abs(x[1] - v) <= 2 && Math.abs(x[2] - e) < 1).length + 'px'; d.onclick = () => sel.set(i); $(el, '.mx').append(d); }); };
+           const sel = seg(VE.map(x => x[0]), i => { cur = i; $(el, '.v').value = data[i][1]; $(el, '.e').value = data[i][2]; draw(); }); $(el, '.sw').replaceWith(sel.el);
+           $(el, '.v').oninput = (e) => { data[cur][1] = +e.target.value; draw(); }; $(el, '.e').oninput = (e) => { data[cur][2] = +e.target.value; draw(); }; },
+         desc:'横が<b>価値</b>（使う人がうれしい度合い）、縦が<b>手間</b>（作る・直す・保守する大変さ）。右下「価値が高くて手間が小さい」から作るのが鉄則です。AIで作るとコードを書く手間は減りますが、<b>確認・修正・保守の手間</b>は残るので、手間は小さく見積もりすぎないこと。',
+@@ -154,12 +154,18 @@ TABS.push({ id:'design', label:'画面と流れを設計する', icon:'🗺',
+       { name:'画面遷移図', en:'Screen flow', h:470, wide:true, tags:['体験','設計'],
+         demo:'<div class="kt"><div class="kt-row"><span class="sw"></span><button type="button" class="kt-btn sm mm">Mermaidで書き出す</button></div><div class="wf-flow fl"><svg></svg></div><div class="kt-verdict res">画面をクリックすると、その画面の中身と行き先が分かります。赤い点線は失敗したときの流れ。</div><div class="kt-code mc" style="display:none"></div></div>',
+         init:(el) => { let F = FLOWS[0];
+-          const draw = () => { const box = $(el, '.fl'); $$(box, '.wf-scr').forEach(x => x.remove()); F.s.forEach(([id, n, ic, x, y]) => box.insertAdjacentHTML('beforeend', `<div class="wf-scr" data-id="${id}" style="left:${x}%;top:${y}%">${n}</div>`));
++          const draw = () => { const box = $(el, '.fl'); $$(box, '.wf-scr').forEach(x => x.remove()); F.s.forEach(([id, n, ic, x, y]) => box.insertAdjacentHTML('beforeend', `<div class="wf-scr" data-id="${id}" style="left:clamp(46px, ${x}%, calc(100% - 46px));top:${y}%">${n}</div>`));
+             const br = box.getBoundingClientRect(), pos = (id) => { const r = $(box, `[data-id="${id}"]`).getBoundingClientRect(); return [r.left - br.left + r.width / 2, r.top - br.top + r.height / 2, r.width / 2, r.height / 2]; };
+             const clip = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], k = Math.min(Math.abs(a[2] / (dx || 1e-6)), Math.abs(a[3] / (dy || 1e-6))); return [a[0] + dx * k, a[1] + dy * k]; };
+-            $(box, 'svg').innerHTML = `<defs><marker id="wfar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs>` + F.e.map(([a, b, l, err], i) => { const A = pos(a), B = pos(b);
+-              if (a === b) return `<path data-a="${a}" data-b="${b}" class="${err ? 'err' : ''}" d="M${A[0] - 20} ${A[1] - A[3]} C${A[0] - 50} ${A[1] - A[3] - 40}, ${A[0] + 50} ${A[1] - A[3] - 40}, ${A[0] + 20} ${A[1] - A[3]}" marker-end="url(#wfar)"/><text x="${A[0]}" y="${A[1] - A[3] - 34}" text-anchor="middle">${l}</text>`;
+-              const p = clip(A, B), q = clip(B, A), mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2 - 10 - (i % 2) * 6; return `<path data-a="${a}" data-b="${b}" class="${err ? 'err' : ''}" d="M${p[0]} ${p[1]} Q${mx} ${my - 12} ${q[0]} ${q[1]}" marker-end="url(#wfar)"/><text x="${mx}" y="${my - 6}" text-anchor="middle">${l}</text>`; }).join('');
++            const W = br.width, H = br.height, used = F.s.map(x => { const q = pos(x[0]); return [q[0], q[1], q[2] + 2, q[3] + 2]; });
++            const near = (x, y, ids) => Math.min(...F.s.filter(s => !ids.includes(s[0])).map(s => { const q = pos(s[0]); return Math.hypot(x - q[0], y - q[1]); }));
++            const put = (list, l) => { const w = l.length * 6.4 + 3, over = ([x, y]) => used.reduce((a, u) => a + Math.max(0, w + u[2] - Math.abs(x - u[0])) * Math.max(0, 9 + u[3] - Math.abs(y - u[1])), 0); const c = list.map(([x, y]) => [Math.max(w, Math.min(W - w, x)), y]).reduce((a, b) => over(b) < over(a) ? b : a); used.push([c[0], c[1], w, 9]); return `<text x="${c[0]}" y="${c[1] + 4.5}" text-anchor="middle">${l}</text>`; };
++            const arr = F.e.map(([a, b, l, err]) => { const A = pos(a), B = pos(b), tag = `<path data-a="${a}" data-b="${b}" class="${err ? 'err' : ''}" marker-end="url(#wfar)" d=`;
++              if (a === b){ const y = A[1] + A[3]; return [tag + `"M${A[0] - 20} ${y} C${A[0] - 46} ${y + 40}, ${A[0] + 46} ${y + 40}, ${A[0] + 20} ${y + 2}"/>`, [[Math.max(A[0], l.length * 6.4 + 6), y + 44]], l]; }
++              const mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2, dx = B[0] - A[0], dy = B[1] - A[1], len = Math.hypot(dx, dy), nx = -dy / len, ny = dx / len, hit = [.3, .4, .5, .6, .7].some(t => near(A[0] + dx * t, A[1] + dy * t, [a, b]) < 44), big = Math.min(W, H) * .62;
++              const off = hit ? (near(mx + nx * big / 2, my + ny * big / 2, [a, b]) > near(mx - nx * big / 2, my - ny * big / 2, [a, b]) ? big : -big) : F.e.some(e => e[0] === b && e[1] === a) ? 40 : 14, C = [mx + nx * off, my + ny * off], s = clip(A, C), q = clip(B, C);
++              return [tag + `"M${s[0]} ${s[1]} Q${C[0]} ${C[1]} ${q[0]} ${q[1]}"/>`, [.5, .42, .58, .34, .66, .26, .74].map(t => [0, 1].map(k => (1 - t) ** 2 * s[k] + 2 * t * (1 - t) * C[k] + t * t * q[k])), l]; });
++            $(box, 'svg').innerHTML = `<defs><marker id="wfar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs>` + arr.map(x => x[0]).join('') + arr.map(x => put(x[1], x[2])).join('');
+             $$(box, '.wf-scr').forEach(s => s.onclick = () => { const id = s.dataset.id, sc = F.s.find(x => x[0] === id); $$(box, '.wf-scr').forEach(x => x.classList.toggle('on', x === s)); $$(box, 'path[data-a]').forEach(p => p.classList.toggle('on', p.dataset.a === id));
+               const outs = F.e.filter(e => e[0] === id).map(e => `${e[2]} → ${F.s.find(x => x[0] === e[1])[1]}`); verdict($(el, '.res'), '', `<b>${sc[1]}</b>：${sc[5]}<br>行き先：${outs.join('／') || 'なし'}`); });
+             $(el, '.mc').textContent = 'flowchart LR\n' + F.e.map(([a, b, l]) => `  ${a}["${F.s.find(x => x[0] === a)[1]}"] -->|${l}| ${b}["${F.s.find(x => x[0] === b)[1]}"]`).join('\n'); };
+diff --git a/data/wf.css b/data/wf.css
+index 04932a6..1587fb5 100644
+--- a/data/wf.css
++++ b/data/wf.css
+@@ -81,12 +81,13 @@ textarea.kt-in{ resize:none; field-sizing:content; line-height:1.6; }
+ .wf-doc summary{ padding:7px 0; font-weight:700; cursor:pointer; }
+ .wf-doc summary:hover{ color:var(--accent); }
+ .wf-doc details > div{ padding:0 0 10px 16px; line-height:1.7; }
++.wf-doc details:not([open]) > div{ display:none; }
+ 
+ /* 機能のカード：濃いほど、先に作る物 */
+ .wf-cards{ display:grid; grid-template-columns:repeat(auto-fill, minmax(128px, 1fr)); gap:4px; }
+ .wf-cards button{ padding:8px 12px 9px; border:1px solid var(--border-strong); border-radius:4px; background:var(--surface); color:var(--text); text-align:start; font:700 14px/1.45 var(--font); cursor:pointer; }
+ .wf-cards button:hover{ border-color:var(--text); }
+-.wf-cards button small{ display:block; font:500 12.5px/1.5 var(--font); }
++.wf-cards button small{ display:inline-block; width:100%; font:500 12.5px/1.5 var(--font); }
+ .wf-cards button.m{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+ .wf-cards button.s{ background:color-mix(in srgb, var(--accent) 18%, var(--surface)); border-color:transparent; }
+ .wf-cards button.c{ border-color:transparent; }
+@@ -95,6 +96,7 @@ textarea.kt-in{ resize:none; field-sizing:content; line-height:1.6; }
+ .wf-cards.quiz{ grid-template-columns:repeat(auto-fill, minmax(176px, 1fr)); }
+ .wf-cards.quiz button{ display:flex; flex-direction:column; justify-content:space-between; gap:4px; font-size:13.5px; font-weight:500; }
+ .wf-cards.quiz small{ font-weight:700; }
++.kt .kt-btn.chk{ width:auto; height:auto; }   /* 共通のチェックボックス（.chk）と同じ名前なので、大きさを戻す */
+ .wf-cards.quiz .f small, .wf-cards.quiz .n small{ color:var(--accent); }
+ .wf-cards.quiz .ok{ border-color:var(--ok); } .wf-cards.quiz .ok small{ color:var(--ok); }
+ .wf-cards.quiz .ng{ border-color:var(--bad); } .wf-cards.quiz .ng small{ color:var(--bad); }
+@@ -109,6 +111,7 @@ textarea.kt-in{ resize:none; field-sizing:content; line-height:1.6; }
+ .wf-mx .q:nth-child(2){ right:0; top:0; border-bottom:1px solid var(--border-strong); }
+ .wf-mx .q:nth-child(3){ left:0; bottom:0; border-inline-end:1px solid var(--border-strong); }
+ .wf-mx .q:nth-child(4){ right:0; bottom:0; background:var(--accent-soft); color:var(--accent); }
++.wf-mx .q:nth-child(3), .wf-mx .q:nth-child(4){ display:grid; align-items:end; } .wf-mx .q:nth-child(2), .wf-mx .q:nth-child(4){ text-align:end; }
+ .wf-mx .ax{ position:absolute; font:500 12.5px/20px var(--font); color:var(--stage-ink); }
+ .wf-mx .ax.x0{ left:0; bottom:-22px; } .wf-mx .ax.x1{ right:0; bottom:-22px; } .wf-mx .ax.y1{ left:0; top:-22px; }
+ .wf-mx .dot{ position:absolute; transform:translate(-50%, -50%); padding:3px 9px; border-radius:2px; background:var(--surface-2); color:var(--text); font:700 12.5px/1.55 var(--font); white-space:nowrap; cursor:pointer; transition:left .3s, top .3s; }
+@@ -130,14 +133,14 @@ textarea.kt-in{ resize:none; field-sizing:content; line-height:1.6; }
+ @media (max-width:480px){ .wf-rows > div{ grid-template-columns:minmax(0, 1fr) auto; padding:8px 12px; } .wf-rows > div > span{ grid-column:1; grid-row:2; } .wf-rows > div > em{ grid-column:2; grid-row:1 / 3; } }
+ 
+ /* 画面遷移図 */
+-.wf-flow{ position:relative; height:380px; border-radius:4px; background:var(--surface); color:var(--text); overflow:hidden; }
++.wf-flow{ position:relative; height:330px; border-radius:4px; background:var(--surface); color:var(--text); overflow:hidden; }
+ .wf-flow svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+ .wf-flow svg path{ fill:none; stroke:var(--border-strong); stroke-width:2; }
+ .wf-flow svg path.err{ stroke:var(--bad); stroke-dasharray:5 4; }
+ .wf-flow svg path.on{ stroke:var(--accent); stroke-width:3; }
+ .wf-flow svg marker path{ fill:var(--muted); stroke:none; }
+-.wf-flow svg text{ font:500 12.5px var(--font); fill:var(--text); stroke:var(--surface); stroke-width:4px; paint-order:stroke; }
+-.wf-scr{ position:absolute; z-index:1; transform:translate(-50%, -50%); min-width:104px; padding:10px 12px; border-radius:2px; background:var(--surface-2); color:var(--text); text-align:center; font:700 14px/1.4 var(--font); cursor:pointer; }
++.wf-flow svg text{ font:500 12.5px var(--font); fill:var(--text); stroke:var(--surface); stroke-width:6px; paint-order:stroke; }
++.wf-scr{ position:absolute; z-index:1; white-space:nowrap; transform:translate(-50%, -50%); min-width:104px; padding:10px 12px; border-radius:2px; background:var(--surface-2); color:var(--text); text-align:center; font:700 14px/1.4 var(--font); cursor:pointer; }
+ .wf-scr:hover{ outline:1px solid var(--text); }
+ .wf-scr.on{ background:var(--accent); color:var(--accent-ink); }
+ .kt:has(> .wf-flow) > .res{ min-height:62px; }
+diff --git a/assets/covers.js b/assets/covers.js
+index b3bdbf6..e8857fb 100644
+--- a/assets/covers.js
++++ b/assets/covers.js
+@@ -38,9 +38,9 @@ return {
+   /* 大きさのちがう額が、壁にかかっている */
+   showcase:{ t:['実践例集'], g:enji, i:shiro, a:enji, art:`<path fill="${karashi}" d="M30 30h206v232h-206z"/><path fill="${shiro}" d="M54 54h158v90h-158zM54 162h70v76h-70z"/><path fill="${shu}" d="M142 162h70v76h-70z"/><path fill="${sora}" d="M262 80h170v130h-170z"/><circle cx="330" cy="145" r="40" fill="${shiro}"/><path fill="${momo}" d="M262 236h170v180h-170z"/><path fill="${enji}" d="M288 262h124v22h-124zM288 304h80v22h-80z"/><path fill="${shiro}" d="M96 290h140v120h-140z"/><path fill="${sumi}" d="M120 314h92v92h-92z"/>` },
+   /* 設計図と三角定規 */
+-  'ai-workflow':{ t:['要件定義と','進め方'], g:sora, i:sumi, a:'#1c6b93', art:`<path fill="${gunjo}" d="M24 24h330v390h-330z"/><path fill="none" stroke="${shiro}" stroke-width="14" d="M80 200l108-94 108 94v150h-216z"/><path fill="none" stroke="${shiro}" stroke-width="14" d="M160 350v-86h58v86"/><path fill="${karashi}" fill-rule="evenodd" d="M410 118v300h-300zM368 230v146h-146z"/>` },
++  'ai-workflow':{ t:['要件定義と','進め方'], g:sora, i:sumi, a:'#1c6b93', art:`<path fill="${gunjo}" d="M24 24h330v390h-330z"/><path fill="none" stroke="${shiro}" stroke-width="14" d="M80 200l108-94 108 94v150h-216z"/><path fill="none" stroke="${shiro}" stroke-width="14" d="M160 350v-86h58v86"/><path fill="${karashi}" fill-rule="evenodd" d="M400 118v300h-300zM358 230v146h-146z"/>` },
+   /* 自分で積み木を運ぶロボット */
+-  'ai-agents':{ t:['AI','エージェント'], g:moegi, i:sumi, a:'#55690f', art:`<path fill="${sumi}" d="M176 20h28v60h-28z"/><circle cx="190" cy="26" r="26" fill="${shu}"/><rect x="48" y="66" width="284" height="190" rx="30" fill="${sumi}"/><circle cx="142" cy="150" r="40" fill="${shiro}"/><circle cx="242" cy="150" r="40" fill="${shiro}"/><circle cx="156" cy="164" r="17" fill="${sumi}"/><circle cx="256" cy="164" r="17" fill="${sumi}"/><path fill="${sumi}" d="M-10 290h110v44h-110zM300 290h110v44h-110z"/><path fill="${karashi}" d="M100 274h200v140h-200z"/><path fill="${shu}" d="M100 330h200v24h-200z"/>` },
++  'ai-agents':{ t:['AI','エージェント'], g:moegi, i:sumi, a:'#55690f', art:`<path fill="${sumi}" d="M176 20h28v60h-28z"/><circle cx="190" cy="26" r="26" fill="${shu}"/><rect x="48" y="66" width="284" height="190" rx="30" fill="${sumi}"/><circle cx="142" cy="150" r="40" fill="${shiro}"/><circle cx="242" cy="150" r="40" fill="${shiro}"/><circle cx="156" cy="164" r="17" fill="${sumi}"/><circle cx="256" cy="164" r="17" fill="${sumi}"/><path fill="${sumi}" d="M0 290h100v44h-100zM300 290h100v44h-100z"/><path fill="${karashi}" d="M100 274h200v140h-200z"/><path fill="${shu}" d="M100 330h200v24h-200z"/>` },
+   /* 使う道具を、壁から選ぶ */
+   'ai-tools':{ t:['AIツール・','モデル'], g:karashi, i:sumi, a:'#8a5a00', art:`<path fill="${sumi}" d="M-10 30h420v26h-420z"/><path fill="${shiro}" d="M52 56h20v30h-20zM184 56h20v30h-20zM316 56h20v30h-20z"/><path fill="${gunjo}" d="M36 86h52v150l16 30h-84l16-30z"/><path fill="${sumi}" d="M20 266h84v24h-84z"/><path fill="${shiro}" d="M20 290h84v60l-42 50-42-50z"/><path fill="${shu}" d="M160 86h68v140h-68z"/><path fill="${sumi}" d="M184 226h20v110h-20zM172 336h44v34h-44z"/><path fill="${shiro}" d="M304 86h44v190h-44z"/><circle cx="326" cy="310" r="58" fill="${shiro}"/><path fill="${karashi}" d="M304 306h44v80h-44z"/>` },
+   /* つめの付いた、開いた辞書 */
+@@ -70,7 +70,7 @@ return {
+   /* 基板に乗ったチップと、光る豆電球 */
+   hardware:{ t:['ハードウェア'], g:moegi, i:sumi, a:'#55690f', art:`<path fill="none" stroke="${matsuba}" stroke-width="16" d="M-10 110h110M-10 170h110M-10 230h110M-10 290h110M280 110h50v-130M280 290h60v130"/><path fill="${shiro}" d="M76 96h250v28h-250zM76 156h250v28h-250zM76 216h250v28h-250zM76 276h250v28h-250z"/><path fill="${sumi}" d="M104 60h192v280h-192z"/><circle cx="140" cy="98" r="15" fill="${moegi}"/><path fill="${shu}" d="M330 200v-56a40 40 0 0 1 80 0v56z"/><path fill="${enji}" d="M320 200h100v26h-100z"/>` },
+   /* 画面の側に、差しこみ口を用意しておく */
+-  'ai-integration':{ t:['AI組み込み'], g:momo, i:sumi, a:'#b8331d', art:`<path fill="${shiro}" d="M206 34h220v330h-220z"/><path fill="${enji}" d="M206 34h220v44h-220z"/><path fill="${sumi}" d="M206 168h64v24h-64zM206 232h64v24h-64z"/><path fill="${gunjo}" d="M52 134h90v156h-90z"/><path fill="${sumi}" d="M142 168h40v24h-40zM142 232h40v24h-40z"/><path fill="none" stroke="${gunjo}" stroke-width="30" d="M66 212H20v200"/><circle cx="330" cy="212" r="38" fill="${karashi}"/>` },
++  'ai-integration':{ t:['AI組み込み'], g:momo, i:sumi, a:'#b8331d', art:`<path fill="${shiro}" d="M206 34h194v330h-194z"/><path fill="${enji}" d="M206 34h194v44h-194z"/><path fill="${sumi}" d="M206 168h64v24h-64zM206 232h64v24h-64z"/><path fill="${gunjo}" d="M52 134h90v156h-90z"/><path fill="${sumi}" d="M142 168h40v24h-40zM142 232h40v24h-40z"/><path fill="none" stroke="${gunjo}" stroke-width="30" d="M66 212H20v200"/><circle cx="334" cy="212" r="34" fill="${karashi}"/>` },
+   /* 2台のあいだを、すぐに行き来する */
+   realtime:{ t:['リアルタイム','通信'], g:sumi, i:shiro, a:'#3c4654', art:`<rect x="-36" y="60" width="140" height="250" rx="24" fill="${shiro}"/><path fill="${sora}" d="M-10 90h90v170h-90z"/><rect x="296" y="110" width="140" height="250" rx="24" fill="${shiro}"/><path fill="${momo}" d="M320 140h90v170h-90z"/><path fill="${karashi}" d="M232 52L118 226h66l-24 134 122-186h-70z"/>` },
+   /* 地球と、ちがう言葉の吹き出し */
