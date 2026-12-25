@@ -23,6 +23,7 @@
 .m-card b{ font-size:13px; }
 .m-card span{ font-size:11.5px; opacity:.75; }
 @container (max-width:460px){
+  .sw-preview .mock{ min-height:0; }
   .m-links{ display:none; }
   .m-nav{ justify-content:space-between; }
   .m-title{ font-size:23px; }

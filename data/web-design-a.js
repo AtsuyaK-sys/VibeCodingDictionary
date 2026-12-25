@@ -2,9 +2,9 @@
 (function(){
 const MOCK = `<div class="mock">
   <div class="m-nav"><span class="m-logo">◆ Lumen</span><span class="m-links"><i>機能</i><i>料金</i><i>事例</i></span><span class="m-cta">ログイン</span></div>
-  <div class="m-hero"><p class="m-eyebrow">NEW — バージョン2.0</p><h5 class="m-title">アイデアを、<br>すぐカタチに。</h5><p class="m-sub">AIと一緒にアプリをつくる新しいワークスペース。</p>
+  <div class="m-hero"><p class="m-eyebrow">バージョン2.0を公開しました</p><h5 class="m-title">アイデアを、<br>すぐカタチに。</h5><p class="m-sub">AIと一緒にアプリをつくる新しいワークスペース。</p>
     <div class="m-actions"><button class="m-btn primary">無料ではじめる</button><button class="m-btn ghost">デモを見る</button></div></div>
-  <div class="m-cards"><div class="m-card"><b>01 高速</b><span>0.3秒でプレビュー</span></div><div class="m-card"><b>02 安全</b><span>データは暗号化</span></div><div class="m-card"><b>03 共同編集</b><span>チームで同時作業</span></div></div>
+  <div class="m-cards"><div class="m-card"><b>高速</b><span>0.3秒でプレビュー</span></div><div class="m-card"><b>安全</b><span>データは暗号化</span></div><div class="m-card"><b>共同編集</b><span>チームで同時作業</span></div></div>
 </div>`;
 
 const STYLES = [

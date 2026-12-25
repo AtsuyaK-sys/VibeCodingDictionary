@@ -116,7 +116,7 @@ function goo(el){
 function letterRoll(el){ $$(el, '.mo-roll').forEach(a => { const t = a.textContent; a.innerHTML = [...t].map((ch, i) => `<span class="l"><span style="--i:${i}">${ch === ' ' ? '&nbsp;' : ch}</span></span>`).join(''); }); }
 
 const TREND = [
-  { name:'光が走る文字（シャイニーテキスト）', en:'Shiny / shimmer text', h:150, demo: center('<div class="mo-col"><span class="mo-pillbadge"><span class="mo-shiny">✨ 新機能が追加されました →</span></span><span class="mo-shiny" style="font-size:26px">Introducing Vibe</span></div>'), tags:['お知らせバッジ'],
+  { name:'光が走る文字（シャイニーテキスト）', en:'Shiny / shimmer text', h:150, demo: center('<div class="mo-col"><span class="mo-pillbadge"><span class="mo-shiny">新しい機能を追加しました</span></span><span class="mo-shiny" style="font-size:26px">Introducing Vibe</span></div>'), tags:['お知らせバッジ'],
     desc:'グラデーションの<b>光の帯が文字の上を流れる</b>。新機能のお知らせバッジや、AIが考え中の「Thinking…」表示でよく見る。', prompt:'お知らせバッジの文字に、左から右へ光の帯が流れ続けるシマー効果を付けて（文字を background-clip: text で切り抜き、明るい帯のグラデーションの background-position をアニメーション）。',
     code:'.shiny { background: linear-gradient(110deg, #888 35%, #fff 50%, #888 65%); background-size: 250% 100%;\n  -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 2.6s linear infinite; }\n@keyframes shine { from { background-position: 120% 0; } to { background-position: -20% 0; } }',
     recipe:[['時間','2.6s ごと'], ['イージング','linear'], ['動く量','background-position 120% → -20%（帯の幅 250%）']],
