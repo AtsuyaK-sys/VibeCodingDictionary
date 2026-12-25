@@ -18,7 +18,8 @@
 .xs-app :is(h3, h5, h6, p, ul, ol, dl, dd, figure, fieldset, legend, table){ margin:0; padding:0; border:0; min-width:0; }
 .xs-app :is(ul, ol){ list-style:none; }
 .xs-app :is(button, input, select, textarea){ font:inherit; }
-.xs-app :is(a, button, input, select, textarea, label){ scroll-margin:calc(var(--xs-top, 160px) - 100px) 0 calc(var(--xs-bar, 0px) + 16px); }   /* キーボードで進む時、段階のボタンの下にかくれない */
+.xs-app :is(a, button, input, select, textarea, label){ scroll-margin:calc(var(--xs-top, 160px) - 68px) 0 calc(var(--xs-bar, 0px) + 16px); }   /* キーボードで進む時、段階のボタンの下にかくれない（引く数は、dict.css の scroll-padding-top に合わせる） */
+@media (max-width:1099px){ .xs-app :is(a, button, input, select, textarea, label){ scroll-margin-top:calc(var(--xs-top, 160px) - 100px); } }
 .xs-app [hidden]{ display:none !important; }
 /* 文字の段階より前：大きさも太さも、全部同じ */
 .xs-app:not(.has-type) :is(h3, h5, h6, legend, b, strong, th, small, em, i, dt, button, input){ font:inherit; font-style:normal; letter-spacing:0; }
