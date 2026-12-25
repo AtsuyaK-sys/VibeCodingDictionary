@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>3Dの動き表現集 | Vibe Coding 辞典</title>
 <!-- vd:head -->
-<meta name="description" content="3Dの動き表現集。形の変化、金属や布やガラスの素材、光と影、カメラの通り道、粒の群れ、物の見せ方。立体ならではの動きを、光・材質・カメラの数値つきの見本で集め、画面の部品へ移した例まで。">
+<meta name="description" content="3Dの動き表現集。形の変化、金属や布やガラスの素材、光と影、カメラの通り道、粒の群れ、物の見せ方。立体ならではの動きを、光・材質・カメラの数値つきの見本で集め、画面の部品へ移した例と、そのまま使える実務のUIまで。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Vibe Coding 辞典">
 <meta property="og:title" content="3Dの動き表現集 | Vibe Coding 辞典">
-<meta property="og:description" content="3Dの動き表現集。形の変化、金属や布やガラスの素材、光と影、カメラの通り道、粒の群れ、物の見せ方。立体ならではの動きを、光・材質・カメラの数値つきの見本で集め、画面の部品へ移した例まで。">
+<meta property="og:description" content="3Dの動き表現集。形の変化、金属や布やガラスの素材、光と影、カメラの通り道、粒の群れ、物の見せ方。立体ならではの動きを、光・材質・カメラの数値つきの見本で集め、画面の部品へ移した例と、そのまま使える実務のUIまで。">
 <meta property="og:url" content="https://atsuyak-sys.github.io/VibeCodingDictionary/motion-3d.html">
 <meta property="og:image" content="https://atsuyak-sys.github.io/VibeCodingDictionary/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#1a1a1e">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -21,10 +21,11 @@
 <!-- /vd:head -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+JP:wght@400;700;900&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
 <link rel="stylesheet" href="assets/dict.css">
 <link rel="stylesheet" href="assets/facet.css">
 <link rel="stylesheet" href="data/mx.css">
+<link rel="stylesheet" href="data/mx-use-core.css">
 <link rel="stylesheet" href="data/mx-d-form.css">
 <link rel="stylesheet" href="data/mx-d-material.css">
 <link rel="stylesheet" href="data/mx-d-light.css">
@@ -45,12 +46,14 @@
 </head>
 <body>
 <!-- vd:noscript -->
-<noscript><div class="noscript"><h1>3Dの動き表現集</h1><p>3Dの動き表現集。形の変化、金属や布やガラスの素材、光と影、カメラの通り道、粒の群れ、物の見せ方。立体ならではの動きを、光・材質・カメラの数値つきの見本で集め、画面の部品へ移した例まで。</p><p>この辞典は、見本や項目を JavaScript で表示しています。ブラウザの設定で JavaScript を有効にしてから、もう一度開いてください。</p><p><a href="index.html">辞典の一覧へ</a>・<a href="about.html">この辞典について</a></p></div></noscript>
+<noscript><div class="noscript"><h1>3Dの動き表現集</h1><p>3Dの動き表現集。形の変化、金属や布やガラスの素材、光と影、カメラの通り道、粒の群れ、物の見せ方。立体ならではの動きを、光・材質・カメラの数値つきの見本で集め、画面の部品へ移した例と、そのまま使える実務のUIまで。</p><p>この辞典は、見本や項目を JavaScript で表示しています。ブラウザの設定で JavaScript を有効にしてから、もう一度開いてください。</p><p><a href="index.html">辞典の一覧へ</a>・<a href="about.html">この辞典について</a></p></div></noscript>
 <!-- /vd:noscript -->
+<script src="assets/covers.js"></script>
 <script src="assets/dict.js"></script>
 <script src="data/levels.js"></script>
 <script src="data/mx-facets.js"></script>
 <script src="data/mx-core.js"></script>
+<script src="data/mx-use-core.js"></script>
 <script>window.TABS = [];</script>
 <script src="data/mx-d-form.js"></script>
 <script src="data/mx-d-material.js"></script>
@@ -59,6 +62,7 @@
 <script src="data/mx-d-particle.js"></script>
 <script src="data/mx-d-product.js"></script>
 <script src="data/mx-d-ui.js"></script>
+<script src="data/mx-d-use.js"></script>
 <script>
 VD.render({
   id: 'motion-3d',
@@ -66,7 +70,7 @@ VD.render({
   en: '3D in Motion',
   title: '3Dの動き表現集',
   accent: '#3d5a80',
-  lead: '形が変わる、素材が光を返す、影が動く、カメラが通り抜ける、粒が集まる。立体ならではの動きを、光・材質・カメラの数値つきの見本で集めました。商品や部屋を見せる場面、画面の部品へ移した例もあります。',
+  lead: '形が変わる、素材が光を返す、影が動く、カメラが通り抜ける、粒が集まる。立体ならではの動きを、光・材質・カメラの数値つきの見本で集めました。商品や部屋を見せる場面、画面の部品へ移した例もあります。<b>「実務のUI」</b>には、申し込みや予約など、どのサイトにもある部品を、そのまま動くコードつきで並べました。',
   howto: [
     ['場面で探す', '作りたい場面に近いタブを開き、見本を見くらべる'],
     ['数値を見る', '見本の下のメモで、光・材質・カメラの数値を確かめる'],

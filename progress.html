@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://atsuyak-sys.github.io/VibeCodingDictionary/progress.html">
 <meta property="og:image" content="https://atsuyak-sys.github.io/VibeCodingDictionary/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#1a1a1e">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -21,32 +21,22 @@
 <!-- /vd:head -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
 <link rel="stylesheet" href="assets/dict.css">
 <link rel="stylesheet" href="assets/learn.css">
 <style>
-  .pg{ max-width:880px; padding:36px 0 40px; }
-  .pg h1{ font-size:clamp(26px, 4vw, 34px); margin:0 0 8px; font-weight:900; }
-  .pg .lead{ color:var(--muted); margin:0 0 18px; }
-  .pg h2{ font-size:18px; margin:30px 0 8px; font-weight:900; }
-  .pg-sum{ display:flex; flex-wrap:wrap; gap:6px 18px; font-size:14px; margin:0 0 14px; }
-  .pg-list{ display:flex; flex-direction:column; gap:8px; }
-  .pg-row{ display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:4px 14px; align-items:center; padding:10px 14px; border:1px solid var(--border); border-radius:10px; background:var(--surface); }
-  .pg-row h3{ margin:0; font-size:15px; display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; }
-  .pg-row .bar{ grid-column:1 / -1; height:8px; border-radius:4px; background:var(--surface-2); border:1px solid var(--border); overflow:hidden; }
-  .pg-row .bar i{ display:block; height:100%; background:var(--c, var(--accent)); }
-  .pg-row .st{ font-size:13px; color:var(--muted); }
-  .pg-row .go{ font-weight:700; text-decoration:underline; text-underline-offset:3px; min-height:24px; display:inline-flex; align-items:center; }
-  .pg-row details{ grid-column:1 / -1; font-size:13px; color:var(--muted); }
-  .pg-row summary{ cursor:pointer; min-height:24px; }
+  .pg > .pg-list{ max-width:none; display:grid; grid-template-columns:repeat(auto-fill, minmax(min(380px, 100%), 1fr)); gap:28px 40px; }
+  .pg-row{ display:grid; grid-template-columns:84px minmax(0, 1fr); gap:0 18px; align-items:start; }
+  .pg-row > .vd-cv{ width:84px; }
+  .pg-row h3{ margin:0; font-size:16px; line-height:1.5; }
+  .pg-row .bar{ display:flex; gap:3px; margin:8px 0 6px; }
+  .pg-row .bar i{ flex:1; max-width:44px; height:8px; background:var(--border); }
+  .pg-row .bar i.on{ background:var(--text); }
+  .pg-row .st{ display:block; font-size:13.5px; line-height:1.6; color:var(--muted); }
+  .pg-row .go{ display:inline-flex; align-items:center; min-height:36px; font-weight:700; }
+  .pg-row details{ font-size:13.5px; color:var(--muted); }
+  .pg-row summary{ cursor:pointer; min-height:32px; }
   .pg-row ul{ margin:4px 0 0; padding-left:1.3em; }
-  .pg-tools{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-  .pg-tools button, .pg-tools label{ border:1px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:8px; padding:6px 14px; font-size:13.5px; cursor:pointer; min-height:34px; display:inline-flex; align-items:center; }
-  .pg-tools .danger{ border-color:var(--bad); color:var(--bad); }
-  .pg-tools input[type=file]{ position:absolute; width:1px; height:1px; opacity:0; }
-  .pg-tools label:focus-within{ outline:2px solid var(--focus); outline-offset:2px; }
-  .pg-msg{ font-size:13.5px; margin:8px 0 0; min-height:1.5em; }
-  .pg ul.how li{ margin:4px 0; }
 </style>
 </head>
 <body>
@@ -54,6 +44,7 @@
 <noscript><div class="noscript"><h1>学習の記録</h1><p>学習コースの進み具合。記録はこのブラウザの中にだけ保存されます。書き出し・読み込み・削除もここでできます。</p><p>この辞典は、見本や項目を JavaScript で表示しています。ブラウザの設定で JavaScript を有効にしてから、もう一度開いてください。</p><p><a href="index.html">辞典の一覧へ</a>・<a href="about.html">この辞典について</a></p></div></noscript>
 <!-- /vd:noscript -->
 <a class="skip-link" href="#main">本文へ移動</a>
+<script src="assets/covers.js"></script>
 <script src="assets/dict.js"></script>
 <script src="assets/learn.js"></script>
 <header class="topbar"><div class="wrap">
@@ -64,7 +55,7 @@
 </div></header>
 <main id="main" tabindex="-1"><div class="wrap pg">
   <h1>学習の記録</h1>
-  <p class="lead">各辞典の「学習コース」で終えた段階と日時です。課題を1つ終えるごとに、その辞典の見た目が1段階ずつ整っていきます。</p>
+  <p class="lead">各辞典の「学習コース」で終えた段階と日時です。各辞典で「学習に合わせて見た目を育てる」を選ぶと、課題を1つ終えるごとに、その辞典の見た目が1段階ずつ整っていきます。</p>
   <div class="pg-sum" id="sum"></div>
   <div class="pg-list" id="list"></div>
 
@@ -101,14 +92,13 @@
     courses.forEach(d => {
       const id = d.file.replace('.html', ''), n = L.doneCount(id), N = d.learn, c = st.c[id];
       if (n) started++; if (n >= N) finished++; steps += n;
-      const p = VD.partOf(d);
       const done = c ? Object.keys(c.done).map(Number).filter(k => k <= N).sort((a, b) => a - b) : [];
-      list.append(h('div', { class:'pg-row', style:VD.toneStyle(d.accent) },
-        h('h3', null, p ? VD.partBadge(p) : null, d.title),
-        h('a', { class:'go', href:d.file + '#learn' }, n === 0 ? 'はじめる' : n >= N ? '見直す' : '続きから'),
-        h('span', { class:'st' }, `${n} / ${N} 段階` + (c && c.last && n ? '・最後に進めた日：' + fmt(c.last) : '')),
-        h('div', { class:'bar', role:'img', 'aria-label':`${N} 段階中 ${n} 段階` }, h('i', { style:'width:' + Math.round(n / N * 100) + '%' })),
-        done.length ? h('details', null, h('summary', null, '終えた段階と日時'), h('ul', null, done.map(k => h('li', null, `段階${k}：${fmt(c.done[k])}`)))) : null));
+      list.append(h('div', { class:'pg-row' }, VD.cover(d.file), h('div', null,
+        h('h3', null, d.title),
+        h('div', { class:'bar', role:'img', 'aria-label':`${N} 段階中 ${n} 段階` }, Array.from({ length:N }, (_, k) => h('i', { class:k < n ? 'on' : null }))),
+        h('span', { class:'st' }, `${n} / ${N} 段階` + (c && c.last && n ? `（最後に進めた日 ${fmt(c.last)}）` : '')),
+        h('a', { class:'go', href:d.file + '#learn', 'aria-label':d.title + 'のコースを' + (n === 0 ? 'はじめる' : n >= N ? '見直す' : '続きから進める') }, n === 0 ? 'はじめる' : n >= N ? '見直す' : '続きから'),
+        done.length ? h('details', null, h('summary', null, '終えた段階と日時'), h('ul', null, done.map(k => h('li', null, `段階${k}：${fmt(c.done[k])}`)))) : null)));
     });
     sum.append(h('span', null, h('b', null, String(courses.length)), ' 冊にコースがあります'), h('span', null, h('b', null, String(started)), ' 冊を始めた'), h('span', null, h('b', null, String(finished)), ' 冊を終えた'), h('span', null, '終えた段階は合わせて ', h('b', null, String(steps))));
   }

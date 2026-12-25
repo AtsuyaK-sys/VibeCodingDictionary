@@ -30,8 +30,8 @@ TABS.push({ id:'start', label:'はじめる', icon:'▶',
   intro:'メール・日程の調整・やることの整理・書類づくりのような<b>事務と段取り</b>は、AI がいちばん手軽に時間を減らせる仕事です。そのぶん、<b>送る・決める・個人の情報</b>の3つは、人が受け持ちます。',
   sections:[
     C('触って理解する', [
-      { name:'AI に任せてよい？', en:'What to delegate', h:380, wide:true, tags:['クイズ','最重要'],
-        demo:'<div class="kt"><div class="of-qs qz kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
+      { name:'AI に任せてよい？', en:'What to delegate', wide:true, tags:['クイズ','最重要'],
+        demo:'<div class="kt"><div class="of-qs qz"></div><div class="kt-verdict res"></div></div>',
         init:(el) => sorter(el, JOB, ['任せてよい', '人がやる']),
         desc:'<b>下書き・整理・相談</b>は AI に、<b>送る・決める・個人の情報を入れる</b>は人が受け持ちます。とくにメールの送信や予定の確定は、取り消せないことが多いので、AI に自動でさせません。',
         prompt:'来週やることを書き出すので（貼る）、急ぎ・大事の2つで分けて、何から手をつけるとよいか提案して。決めるのは私なので、理由も書いて。' },
@@ -51,8 +51,8 @@ TABS.push({ id:'mail', label:'メール', icon:'✉',
   intro:'AI の下書きは、文はきれいでも、<b>日付と曜日のずれ</b>・<b>添付のし忘れ</b>・<b>期限の書き忘れ</b>のような、事務のまちがいはそのまま残ります。送る前に、ここを確かめます。',
   sections:[
     C('触って理解する', [
-      { name:'送る前のチェック', en:'Pre-send check', h:420, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><label class="of-l"><b>件名</b><input class="kt-in sj"></label><label class="of-l kt-grow"><b>本文</b><textarea class="kt-in bd of-body" spellcheck="false"></textarea></label><label class="of-at"><input type="checkbox" class="at"> ファイルを付けた</label><div class="of-iss is"></div><div class="kt-verdict res"></div></div>',
+      { name:'送る前のチェック', en:'Pre-send check', wide:true, tags:['体験','最重要'],
+        demo:'<div class="kt"><div class="of-mail"><div><label class="of-l"><b>件名</b><input class="kt-in sj"></label><label class="of-l"><b>本文</b><textarea class="kt-in bd of-body" spellcheck="false"></textarea></label><label class="of-at"><input type="checkbox" class="at"> ファイルを付けた</label></div><div><div class="kt-verdict res"></div><div class="of-iss is"></div></div></div></div>',
         init:(el) => { $(el, '.sj').value = MAIL.subject; $(el, '.bd').value = MAIL.body; const Y = new Date().getFullYear();
           const run = () => { const r = OFC.mail({ subject:$(el, '.sj').value, body:$(el, '.bd').value, attached:$(el, '.at').checked }, Y);
             $(el, '.is').innerHTML = r.issues.slice(1).map(i => `<p class="${i[0]}">${esc(i[1])}</p>`).join('');
@@ -77,8 +77,8 @@ TABS.push({ id:'schedule', label:'日程調整', icon:'📅',
   intro:'何人かの日程を合わせるときは、<b>空いている時間を並べて、全員がそろう所</b>を探します。そろう時間がなければ、<b>1人だけ合わない時間</b>を候補にして相談します。',
   sections:[
     C('触って理解する', [
-      { name:'全員がそろう時間', en:'Find a common slot', h:370, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="of-sch sc kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
+      { name:'全員がそろう時間', en:'Find a common slot', wide:true, tags:['体験','最重要'],
+        demo:'<div class="kt"><div class="of-sch sc"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const ps = PEOPLE.map(([name, f]) => ({ name, free:new Set(f.map(i => SLOTS[i])) }));
           const draw = () => { const r = OFC.common(ps, SLOTS), nearS = new Map(r.near.map(n => [n.s, n.who]));
             $(el, '.sc').innerHTML = `<table><thead><tr><th>時間</th>${ps.map(p => `<th>${p.name}</th>`).join('')}<th>結果</th></tr></thead><tbody>${SLOTS.map(s => `<tr class="${r.all.includes(s) ? 'all' : nearS.has(s) ? 'near' : ''}"><th>${s}</th>${ps.map((p, i) => `<td><button type="button" data-p="${i}" data-s="${s}" class="${p.free.has(s) ? 'on' : ''}" aria-pressed="${p.free.has(s)}" aria-label="${p.name} ${s}">${p.free.has(s) ? '○' : '×'}</button></td>`).join('')}<td>${r.all.includes(s) ? '全員' : nearS.has(s) ? `${esc(nearS.get(s).replace(/さん$/, ''))}×` : ''}</td></tr>`).join('')}</tbody></table>`;

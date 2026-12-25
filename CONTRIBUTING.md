@@ -48,11 +48,11 @@ GitHub 上で **Pull Request** を作ると、変更の差分をページ単位�
 | `game-dev.html` | `game.js` `game-b.js` `game-b.css` |
 | `image-prompts.html` | `ig-vocab.js` `ig-a.js` `ig-b.js` `ig-c.js` `ig.css` |
 | `3d.html` | `threed-a.js` `threed-b.js` `threed.css` |
-| `motion-machines.html` | `mx-core.js`（共通の舞台） `mx-facets.js`（しぼり込みの札） `mx.css` `mx-m-*.js` `mx-m-*.css`（1タブ1ファイル。作り方：`docs/design/motion-cycles.md`） |
-| `motion-creatures.html` | `mx-core.js`（共通の舞台） `mx.css` `mx-c-*.js` `mx-c-*.css`（1タブ1ファイル。作り方：`docs/design/motion-cycles.md`） |
-| `motion-signals.html` | `mx-core.js`（共通の舞台） `mx.css` `mx-s-*.js` `mx-s-*.css`（1タブ1ファイル。作り方：`docs/design/motion-cycles.md`） |
-| `motion-3d.html` | `mx-core.js`（共通の舞台） `mx.css` `mx-d-*.js` `mx-d-*.css`（1タブ1ファイル。作り方：`docs/design/motion-cycles.md`） |
-| `motion-design.html` | `mx-core.js`（共通の舞台） `mx.css` `mx-u-*.js` `mx-u-*.css`（1タブ1ファイル。作り方：`docs/design/motion-cycles.md`） |
+| `motion-machines.html` | `mx-core.js`（共通の舞台） `mx-facets.js`（しぼり込みの札） `mx.css` `mx-m-*.js` `mx-m-*.css`（1タブ1ファイル。「実務のUI」は `mx-m-use.js` と共通の型 `mx-use-core.js`・`.css`。作り方：`docs/design/motion-cycles.md`） |
+| `motion-creatures.html` | `mx-core.js`（共通の舞台） `mx.css` `mx-c-*.js` `mx-c-*.css`（1タブ1ファイル。「実務のUI」は `mx-c-use.js` と共通の型 `mx-use-core.js`・`.css`。作り方：`docs/design/motion-cycles.md`） |
+| `motion-signals.html` | `mx-core.js`（共通の舞台） `mx.css` `mx-s-*.js` `mx-s-*.css`（1タブ1ファイル。「実務のUI」は `mx-s-use.js` と共通の型 `mx-use-core.js`・`.css`。作り方：`docs/design/motion-cycles.md`） |
+| `motion-3d.html` | `mx-core.js`（共通の舞台） `mx.css` `mx-d-*.js` `mx-d-*.css`（1タブ1ファイル。「実務のUI」は `mx-d-use.js` と共通の型 `mx-use-core.js`・`.css`。作り方：`docs/design/motion-cycles.md`） |
+| `motion-design.html` | `mx-core.js`（共通の舞台） `mx.css` `mx-u-*.js` `mx-u-*.css`（1タブ1ファイル。「実務のUI」は `mx-u-use.js` と共通の型 `mx-use-core.js`・`.css`。作り方：`docs/design/motion-cycles.md`） |
 | `showcase.html` | `mx-core.js`（共通の舞台） `mx.css` `mx-x-core.js` `mx-x-core.css`（段階と頼み方の型） `mx-x-*.js` `mx-x-*.css`（1タブ1ファイル） |
 | `web-basics.html` | `wb-core.js`（判定のしくみ） `wb-a.js` `wb-b.js` `wb.css` |
 | `spreadsheet.html` | `ss-core.js`（表計算エンジン） `ss-a.js` `ss-b.js` `ss.css` |
@@ -129,13 +129,24 @@ node tools/update-meta.js    # assets/dict.js の META（各辞典の最終更�
 - 全ページに共通の変更は数えません。HTML の読み込みの行（`<script src>`・`<link>`）や `<meta>`、`tools/update-heads.js` が書く部分だけを変えたコミットと、2冊以上が読み込む `data/*.js`（`data/levels.js` など）の変更です。
 - 関連する辞典は、辞典どうしのリンク（張ったリンクと張られたリンク）の多い順に最大6冊です。足りなければ同じ分野、次に同じ区分の辞典で補います。出したい辞典があるときは、本文の中でその辞典へリンクを張ります。
 
+## 見た目の決まり（表紙と紙面）
+
+サイト全体を「65冊が並ぶ本棚」と考えています。1冊に1つの表紙があり、一覧・各ページの一番上・関連する辞典・検索の結果で同じ表紙を使います。
+
+- **表紙**は `assets/covers.js` に1つずつ書きます。色はそこにある15色から3〜5色（多くても8色）。平らな面だけで描き、ぼかし・影・細い線は使いません。その辞典の中身が分かる「物」を1つ、大きく、はしで切れるように置きます。
+- **紙面**は、白い紙・墨の文字・表紙の色の3つだけで組みます。枠で囲んだ角丸のカード、虹色やぼかしの背景、英大文字の小見出し、丸い札、飾りの絵文字、左だけ色の付いた囲みは使いません。まとまりは、余白と文字の大きさで分けます。
+- 書体は Zen Kaku Gothic New（コードは JetBrains Mono）。本文 15〜16px・行の高さ 1.8、1行は42字くらいまで。
+- 見本の上に、道具や文字を重ねません（道具は見本の下の帯に置きます）。
+- 文字は背景との差を 4.5:1 以上にします（`node tools/check-contrast.js` が、表紙の色も確かめます）。
+
 ## 学習コースを作るとき
 
 1冊のコースは `data/learn/<辞典名>.js`（段階・課題）と、必要なら `data/learn/<辞典名>.css`（その辞典だけの見た目の変化）です。しくみは `assets/learn.js`、共通の見た目の改善（fx）は `assets/learn.css` にあります。
 
 - 4〜6段階。1段階 = 読む所（その辞典のタブ）＋ページの中で答え合わせできる課題＋終えたときの見た目の変化（ちょうど1段階分）。
 - 見た目の変化は `fx`（learn.css にある共通の改善の名前）か、コースの CSS の `[data-learn-upto~="段階"]` で書きます。
-- これに加えて、全辞典に共通の「大きな変化」が段階ごとに1つずつ重なります（`assets/learn.js` の `LAYERS`）。段階1 紙面（背景と方眼）→ 2 扉（題名の組み方と章の印）→ 3 目次（左の縦の目次）→ 4 項目の組版（辞書の項目の組み方）→ 5 表紙の色（地の色を辞典の色に）。章の印の1文字は `MARKS` に書きます。
+- 来た人には、はじめから完成（今の公開版のデザイン＝`assets/dict.css` と `assets/covers.js`）を見せます。「直す前」〜「完成の1つ前」は、前の見た目（`assets/before.css`）に、学習の段階の変化を重ねて見せます。「学習に合わせて見た目を育てる」を選んだ人だけ、段階を終えるたびに変わります。
+- これに加えて、全辞典に共通の「大きな変化」が段階ごとに1つずつ重なります（`assets/learn.js` の `LAYERS`）。段階1 紙面（背景と方眼）→ 2 扉（題名の組み方と章の印）→ 3 目次（左の縦の目次）→ 4 項目の組版（辞書の項目の組み方）→ 5 仕上げ（今の公開版のデザイン）。章の印の1文字は `MARKS` に書きます。
 - 読みやすさ・キーボード操作の直しは段階の報酬にしません（dict.css で最初から全員に入れる）。内容を学習で隠しません。
 - 作ったら `node tools/add-learn.js <辞典名>`（ページへの読み込みと DICTS の `learn` を書く）→ `node tools/check.js`。
 
@@ -162,6 +173,8 @@ node tools/update-meta.js    # assets/dict.js の META（各辞典の最終更�
 - 本物のAPIキー・パスワード・個人情報は絶対に入れません。見本のキーは架空の値にし、**本物と同じ形のまま1つの文字列で書かない**ようにします（GitHub の自動検知で push が止まります）。
 - 公開前に、幅の狭い画面（スマホ幅）と広い画面の両方で、はみ出しやエラーがないか確認します。
 - 動く見本は、**CSS の transition・animation、`el.animate()`（Web Animations）、`VD.loop`** のどれかで動かします。これなら、見本の下の「速さ」（1倍・0.5倍・0.25倍）と一時停止が効きます。`VD.loop` の中で時間がいるときは、引数の `dt`・`t` か `performance.now()` を使います。自分で回す `requestAnimationFrame` や、間の短い `setInterval` で動かすと、速さを変えられず「速さ 1倍（固定）」と出ます。
+- 「動きを減らす」設定の人には、くり返す見本を共通のしくみ（`assets/dict.js`）が止めます。CSS と `VD.loop` のくり返しは1.2秒、自分で回す JavaScript は5秒で止まり、▶ を押すか見本に触ると動きます。1回で終わる動きは止めません。止まった時に見せたい場面があれば、CSS に `--rest:1.3`（動きの何秒目か）と書きます。止まった1枚だけで違いが分かるかも確かめます。
+- マウスを乗せた時だけ出る説明は、**押した時にも出る**ようにします（スマホには「乗せる」がありません）。
 - このリポジトリは [MIT ライセンス](LICENSE) です。追加・修正した内容も同じライセンスで公開されます。他の人の文章・画像・コードを写して入れないでください（外部のライブラリは同梱せず、CDN から読み込みます）。
 
 ## 項目の段階（初心者向け／発展）の決め方

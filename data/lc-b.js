@@ -53,8 +53,8 @@ TABS.push({ id:'assets', label:'素材・フォント・音楽', icon:'🎨',
         ] }),
         desc:'架空の規約ですが、実際の素材サイトでよく見る条件を集めています。規約が長くても、<b>この7か所</b>を探せば要点はつかめます。',
         prompt:'次の素材サイトの利用規約を読んで、「商用利用・クレジット・加工・禁止事項・AI関連・点数制限・規約変更」の7項目で表にまとめて。私の使い方（【例：会社のWebサイトのヘッダー画像】）で問題がないかも判定して、根拠になる規約の文を引用して。\n【規約の本文】' },
-      { name:'クレジット表記メーカー', en:'Attribution builder', h:470, tags:['体験','実践'],
-        demo:'<div class="kt"><div class="lc-form"><span>種類</span><select class="kt-in k"><option>写真</option><option>イラスト</option><option>アイコン</option><option>音楽</option><option>効果音</option><option>3Dモデル</option><option>フォント</option></select><span>作品名</span><input class="kt-in t" value="夕焼けの海"><span>作者</span><input class="kt-in a" value="山田 花子"><span>出典URL</span><input class="kt-in u" value="https://example.com/photo/123"><span>ライセンス</span><select class="kt-in l"></select><span>改変</span><label style="font-size:12px"><input type="checkbox" class="m"> 色やサイズを変えた</label></div><div class="sg"></div><pre class="lc-out"></pre><div class="kt-row"><button type="button" class="kt-btn sm pri cp">コピー</button><span class="kt-note nt" style="flex:1"></span></div></div>',
+      { name:'クレジット表記メーカー', en:'Attribution builder', h:470, wide:true, tags:['体験','実践'],
+        demo:'<div class="kt"><div class="lc-form"><span>種類</span><select class="kt-in k"><option>写真</option><option>イラスト</option><option>アイコン</option><option>音楽</option><option>効果音</option><option>3Dモデル</option><option>フォント</option></select><span>作品名</span><input class="kt-in t" value="夕焼けの海"><span>作者</span><input class="kt-in a" value="山田 花子"><span>出典URL</span><input class="kt-in u" value="https://example.com/photo/123"><span>ライセンス</span><select class="kt-in l"></select><span>改変</span><label class="ck"><input type="checkbox" class="m">色やサイズを変えた</label></div><div class="lc-res2"><div class="sg"></div><pre class="lc-out"></pre><div class="kt-row"><button type="button" class="kt-btn pri cp">コピー</button><span class="kt-note nt"></span></div></div></div>',
         init:(el) => { let fmt = 0; $(el, '.l').innerHTML = Object.keys(CC).map(k => `<option>${k}</option>`).join('');
           const up = () => { const k = $(el, '.k').value, t = $(el, '.t').value.trim() || '（作品名）', a = $(el, '.a').value.trim() || '（作者）', u = $(el, '.u').value.trim(), l = $(el, '.l').value, [lu, note] = CC[l], m = $(el, '.m').checked;
             const txt = L(`${k}：「${t}」by ${a}${u ? `（${u}）` : ''}`, `ライセンス：${l}${lu ? `（${lu}）` : ''}`, m ? '※色やサイズを変更して使用しています' : '').trim();
@@ -120,11 +120,11 @@ TABS.push({ id:'ai', label:'AIと著作権', icon:'🤖',
   intro:'生成AIと著作権のルールは、<b>「学習するとき」と「作ったものを使うとき」で考え方が違います</b>。日本の考え方は、文化庁「AIと著作権に関する考え方について」（2024年3月）と「AIと著作権に関するチェックリスト&ガイダンス」（2024年7月）にまとまっています。裁判例はまだ少なく、<b>今も動いている分野</b>です（この内容は2026年11月時点）。',
   sections:[
     C('触って理解する', [
-      { name:'学習の段階と、使う段階', en:'Two stages', h:400, tags:['基本','最重要'], demo:'<div class="stp"></div>',
+      { name:'学習の段階と、使う段階', en:'Two stages', h:400, wide:true, tags:['基本','最重要'], demo:'<div class="stp"></div>',
         init:(el) => stepper($(el, '.stp'), STAGES, { title:'開発・学習 → 生成・利用' }),
         desc:'利用者（あなた）に直接関係するのは、主に<b>② 生成・利用の段階</b>です。「AI が作ったから大丈夫」ではなく、<b>公開する人が責任を問われうる</b>と考えて確認します。',
         prompt:'私は生成AIで【作ったもの】を【使い方】で公開しようとしています。文化庁「AIと著作権に関する考え方について」の整理に沿って、学習段階と生成・利用段階に分けて、私が気をつけるべき点を挙げて。最後に、確認すべき一次資料も示して。' },
-      { name:'似ている × 元の作品との関係', en:'Similarity × reliance', h:420, tags:['体験','最重要'],
+      { name:'似ている × 元の作品との関係', en:'Similarity × reliance', h:420, wide:true, tags:['体験','最重要'],
         demo:'<div class="kt"><div class="lc-row"><span class="kt-lbl">生成物は</span><span class="s1"></span></div><div class="lc-row"><span class="kt-lbl">元の作品と</span><span class="s2"></span></div><div class="lc-grid g"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { let s = 1, r = 1; const g = $(el, '.g');
           const up = () => { g.style.gridTemplateColumns = 'auto repeat(3, minmax(0, 1fr))';
@@ -228,7 +228,7 @@ TABS.push({ id:'check', label:'公開前チェックと困ったとき', icon:'�
   intro:'最後に、公開ボタンを押す前の確認と、指摘を受けたときの動き方です。<b>この辞典は一般的な情報で、法律相談ではありません。</b>具体的な判断が必要なとき、お金や法的な手続きが関わるときは、専門家や公的な窓口に相談してください。',
   sections:[
     C('触って理解する', [
-      { name:'指摘・削除依頼が来たら', en:'When you get a complaint', h:400, tags:['基本','最重要'], demo:'<div class="stp"></div>',
+      { name:'指摘・削除依頼が来たら', en:'When you get a complaint', h:400, wide:true, tags:['基本','最重要'], demo:'<div class="stp"></div>',
         init:(el) => stepper($(el, '.stp'), TROUBLE, { title:'あわてず、順番に' }),
         desc:'GitHub やYouTube などのサービスには、権利侵害の申し立て（米国の DMCA に基づく手続きなど）と、それに<b>異議を申し立てる手続き</b>があります。正当な利用だと考えるなら、手続きに沿って説明できます。',
         prompt:'次の連絡を受けました。①相手と内容の整理、②本物の権利者からの連絡か・詐欺の可能性、③今すぐやるべきこと、④専門家に相談すべき点、に分けて整理して。返信の下書きはまだ作らないで。\n【届いた連絡の内容（個人情報は伏せて）】' },

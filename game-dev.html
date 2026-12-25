@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://atsuyak-sys.github.io/VibeCodingDictionary/game-dev.html">
 <meta property="og:image" content="https://atsuyak-sys.github.io/VibeCodingDictionary/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#1a1a1e">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -21,31 +21,36 @@
 <!-- /vd:head -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+JP:wght@400;700;900&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
 <link rel="stylesheet" href="assets/dict.css">
 <link rel="stylesheet" href="data/game-b.css">
 <link rel="stylesheet" href="assets/learn.css">
 <link rel="stylesheet" href="data/learn/game-dev.css">
 <style>
   .stage canvas{ cursor:crosshair; }
-  .snd-btn{ border:0; background:var(--accent); color:#fff; font:700 12.5px var(--font); padding:7px 14px; border-radius:9px; cursor:pointer; }
-  .snd-btn.ghost{ background:var(--surface); color:var(--text); border:1px solid var(--border); font-weight:500; }
-  .gm-juice{ position:absolute; inset:0; display:grid; grid-template-columns:1fr 150px; }
+  .snd-btn{ min-height:38px; border:1px solid var(--accent); background:var(--accent); color:var(--accent-ink); font:700 14px var(--font); padding:4px 18px; border-radius:4px; cursor:pointer; }
+  .snd-btn.ghost{ background:var(--surface); color:var(--text); border-color:var(--border-strong); }
+  .gm-juice{ position:absolute; inset:0; display:grid; grid-template-columns:minmax(0, 1fr) 190px; }
   .gm-juice .cv{ position:relative; min-width:0; }
-  .gm-juice .opts{ background:var(--surface); border-left:1px solid var(--border); padding:10px 12px; display:flex; flex-direction:column; gap:5px; font-size:12.5px; overflow:auto; }
-  .gm-juice .opts label{ display:flex; gap:6px; align-items:center; cursor:pointer; }
-  .gm-juice .opts input{ accent-color:var(--accent); }
-  .gm-juice .all{ margin-top:auto; border:1px solid var(--border); background:var(--surface-2); border-radius:8px; padding:4px 8px; font:12px var(--font); cursor:pointer; color:var(--text); }
-  @media (max-width:640px){ .gm-juice{ grid-template-columns:1fr; grid-template-rows:1fr auto; } .gm-juice .opts{ border-left:0; border-top:1px solid var(--border); flex-direction:row; flex-wrap:wrap; } .gm-juice .all{ margin-top:0; } }
-  .gm-hp{ position:absolute; inset:0; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:center; align-content:center; }
-  .gm-hp .bar{ position:relative; width:80%; height:18px; border-radius:9px; background:#2a2f45; overflow:hidden; border:2px solid #111; }
+  .gm-juice .opts{ padding:12px 16px; display:flex; flex-direction:column; gap:3px; font-size:13.5px; line-height:1.4; }
+  .gm-juice .opts label{ display:flex; gap:9px; align-items:center; min-height:30px; cursor:pointer; }
+  .gm-juice .opts input{ width:17px; height:17px; margin:0; accent-color:var(--accent); }
+  .gm-juice .all{ margin-top:auto; min-height:36px; border:1px solid var(--border-strong); background:var(--surface); border-radius:4px; padding:4px 10px; font:700 13px var(--font); cursor:pointer; color:var(--text); }
+  @media (max-width:640px){
+    .stage:has(.gm-juice){ height:440px; }
+    .gm-juice{ grid-template-columns:minmax(0, 1fr); grid-template-rows:minmax(0, 1fr) auto; }
+    .gm-juice .opts{ display:grid; grid-template-columns:1fr 1fr; gap:0 12px; padding:10px 12px; }
+    .gm-juice .all{ grid-column:1 / -1; margin-top:6px; }
+  }
+  .gm-hp{ position:absolute; inset:0; display:flex; flex-wrap:wrap; gap:18px 10px; align-items:center; justify-content:center; align-content:center; }
+  .gm-hp .bar{ position:relative; width:84%; height:24px; border-radius:2px; background:#17203f; overflow:hidden; border:4px solid #17203f; }
   .gm-hp .bar i{ position:absolute; left:0; top:0; bottom:0; width:100%; }
   .gm-hp .lag{ background:#fff; transition:width .5s ease-out; }
-  .gm-hp .cur{ background:linear-gradient(#4ade80, #16a34a); transition:width .08s; }
+  .gm-hp .cur{ background:#7fb52e; transition:width .08s; }
   .gm-hp .bar.hit{ animation:gmShake .3s; }
   @keyframes gmShake{ 20%{ transform:translateX(-5px); } 40%{ transform:translateX(5px); } 60%{ transform:translateX(-3px); } 80%{ transform:translateX(2px); } }
-  .gm-score{ position:absolute; inset:0; display:flex; gap:16px; align-items:center; justify-content:center; }
-  .gm-score b{ font:900 34px var(--mono); min-width:120px; text-align:right; display:inline-block; }
+  .gm-score{ position:absolute; inset:0; display:flex; gap:24px; align-items:center; justify-content:center; }
+  .gm-score b{ font:900 44px/1 var(--font); font-variant-numeric:tabular-nums; min-width:130px; text-align:right; display:inline-block; }
   .gm-score b.pop{ animation:gmPop .35s cubic-bezier(.34,1.56,.64,1); }
   @keyframes gmPop{ 0%{ transform:scale(1.4); color:var(--accent); } 100%{ transform:scale(1); } }
 </style>
@@ -54,6 +59,7 @@
 <!-- vd:noscript -->
 <noscript><div class="noscript"><h1>ゲーム制作辞典</h1><p>ゲーム制作辞典。ジャンル、メカニクス、手触り演出（ジュース）、敵の動き・セーブ・HUD・ステージ作りの実装パターン、物理・当たり判定をCanvasで動かして確認。</p><p>この辞典は、見本や項目を JavaScript で表示しています。ブラウザの設定で JavaScript を有効にしてから、もう一度開いてください。</p><p><a href="index.html">辞典の一覧へ</a>・<a href="about.html">この辞典について</a></p></div></noscript>
 <!-- /vd:noscript -->
+<script src="assets/covers.js"></script>
 <script src="assets/dict.js"></script>
 <script src="data/levels.js"></script>
 <script src="assets/learn.js"></script>

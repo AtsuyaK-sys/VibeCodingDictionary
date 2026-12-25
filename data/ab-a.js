@@ -10,7 +10,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const f2 = (n, d = 2) => (Math.round(n * 10 ** d) / 10 ** d).toFixed(d);
 const pct = (n) => (isFinite(n) ? Math.round(n * 100) + '%' : '—');
 // キャンバス。後からボタンやスライダーが入って枠の大きさが変わったら、解像度を合わせて描き直す（c.redraw）
-function cv(el, sel = '.ab-cv'){ const box = $(el, sel), c = Object.assign(VD.canvas(box), { box, ink:cssv(el, '--stage-ink') || '#222', mut:cssv(el, '--muted') || '#888', acc:cssv(el, '--accent') || '#0077b6', bd:cssv(el, '--border') || '#ddd', bad:cssv(el, '--bad') || '#d64545', ok:cssv(el, '--ok') || '#1f9d63' });
+function cv(el, sel = '.ab-cv'){ const box = $(el, sel), c = Object.assign(VD.canvas(box), { box, ink:cssv(el, '--stage-ink') || '#222', mut:cssv(el, '--muted') || '#888', acc:cssv(el, '--accent') || '#0077b6', bd:cssv(el, '--border') || '#ddd', bad:cssv(el, '--bad') || '#d64545', ok:cssv(el, '--ok') || '#1f9d63', cols:[1, 2, 3, 4, 5, 6].map(i => cssv(el, '--ab-' + i) || '#233f9f'), surf:cssv(el, '--surface') || '#fff', ff:getComputedStyle(el).fontFamily || 'sans-serif' });
   new ResizeObserver(() => { const w = box.clientWidth, h = box.clientHeight; if (!w || !h || (w === c.w && h === c.h)) return; const dpr = Math.min(3, window.devicePixelRatio || 1); c.c.width = Math.round(w * dpr); c.c.height = Math.round(h * dpr); c.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); c.w = w; c.h = h; if (c.redraw) c.redraw(); }).observe(box);
   return c; }
 function sliders(box, defs, on){ const st = {}; box.classList.add('ab-ctl');
@@ -25,11 +25,10 @@ const line = (g, pts) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0
 const rng = (seed) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const gauss = (r) => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
 const blob = (r, cx, cy, sd, n) => Array.from({ length:n }, () => [clamp(cx + gauss(r) * sd, .03, .97), clamp(cy + gauss(r) * sd, .04, .96)]);
-const BLUE = '#2563eb', ORANGE = '#ea580c', COLS = ['#2563eb', '#ea580c', '#16a34a', '#9333ea', '#db2777', '#0891b2'];
-window.ABH = { S, C, T, verdict, cssv, clamp, f2, pct, cv, sliders, pos, dot, line, rng, gauss, blob, BLUE, ORANGE, COLS };
+window.ABH = { S, C, T, verdict, cssv, clamp, f2, pct, cv, sliders, pos, dot, line, rng, gauss, blob };
 
 /* ================= 1. AIの地図 ================= */
-const RINGS = [['AI（人工知能）', '#64748b', 100, '人のように考えているように見える働きをする技術の<b>総称</b>。人がルールを書いたものも含みます（将棋の定跡、カーナビの経路探索、決まった返事をする昔のチャットボット）。'], ['機械学習', '#0ea5e9', 76, 'ルールを人が書くのではなく、<b>たくさんの例（データ）から決まりを見つけさせる</b>方法。迷惑メールの判定、売上の予測、おすすめの表示など。'], ['ディープラーニング', '#8b5cf6', 52, '機械学習のうち、<b>ニューラルネットを何層も重ねた</b>方法。画像・音声・文章のような複雑なデータが得意。顔認証、音声認識、翻訳。'], ['生成AI', '#e11d48', 28, 'ディープラーニングを使って、<b>文章・画像・音声・動画・コードを新しく作る</b>AI。対話AI（ChatGPT・Claude・Gemini など）や画像生成AIがここに入ります。']];
+const RINGS = [['AI（人工知能）', 100, '人のように考えているように見える働きをする技術の<b>総称</b>。人がルールを書いたものも含みます（将棋の定跡、カーナビの経路探索、決まった返事をする昔のチャットボット）。'], ['機械学習', 77, 'ルールを人が書くのではなく、<b>たくさんの例（データ）から決まりを見つけさせる</b>方法。迷惑メールの判定、売上の予測、おすすめの表示など。'], ['ディープラーニング', 54, '機械学習のうち、<b>ニューラルネットを何層も重ねた</b>方法。画像・音声・文章のような複雑なデータが得意。顔認証、音声認識、翻訳。'], ['生成AI', 30, 'ディープラーニングを使って、<b>文章・画像・音声・動画・コードを新しく作る</b>AI。対話AI（ChatGPT・Claude・Gemini など）や画像生成AIがここに入ります。']];
 const SPAM = [['無料', '当選', '今すぐ', 'クリック'], ['当選', 'おめでとう', '賞金', '受け取り'], ['今だけ', '無料', 'プレゼント', 'クリック'], ['限定', '副業', '簡単', '稼げる'], ['賞金', '受け取り', '今すぐ', '口座'], ['簡単', '稼げる', '無料', '登録']];
 const HAM = [['明日', '会議', '資料', 'お願い'], ['今日', 'ランチ', '行きませんか'], ['資料', '確認', 'ありがとう'], ['会議', '時間', '変更', 'お願い'], ['週末', '映画', '行きませんか'], ['無料', '相談会', 'ご案内']];
 const MSGS = [['当選おめでとう！賞金の受け取りはこちら', 1], ['無料相談会のご案内です', 0], ['明日の会議の資料をお願いします', 0], ['簡単に稼げる副業、今すぐ登録', 1]];
@@ -40,13 +39,13 @@ TABS.push({ id:'map', label:'AIの地図', icon:'🗺',
     C('触って理解する', [
       { name:'AI・機械学習・ディープラーニング・生成AIの関係', en:'AI ⊃ ML ⊃ deep learning ⊃ generative AI', h:440, tags:['基本','体験','最重要'],
         demo:'<div class="kt"><div class="ab-rings"></div><div class="ab-note out"></div></div>',
-        init:(el) => { const box = $(el, '.ab-rings'); box.innerHTML = RINGS.map((r, i) => `<div class="ab-ring" data-i="${i}" style="--c:${r[1]};--s:${r[2]}" tabindex="0" role="button">${r[0]}</div>`).join('');
-          const pick = (i) => { $$(box, '.ab-ring').forEach((d, j) => d.classList.toggle('on', i === j)); $(el, '.out').innerHTML = `<b style="color:${RINGS[i][1]}">${RINGS[i][0]}</b>：${RINGS[i][3]}`; };
+        init:(el) => { const box = $(el, '.ab-rings'); box.innerHTML = RINGS.map((r, i) => `<div class="ab-ring" data-i="${i}" style="--i:${i};--s:${r[1]}" tabindex="0" role="button">${r[0]}</div>`).join('');
+          const pick = (i) => { $$(box, '.ab-ring').forEach((d, j) => d.classList.toggle('on', i === j)); $(el, '.out').innerHTML = `<b>${RINGS[i][0]}</b>：${RINGS[i][2]}`; };
           $$(box, '.ab-ring').forEach(d => { d.onclick = () => pick(+d.dataset.i); d.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pick(+d.dataset.i); } }; }); pick(3); },
         desc:'4つの言葉は<b>入れ子</b>の関係です（輪を押すと説明が出ます）。ニュースで「AI」と言うとき、今はほとんどが一番内側の<b>生成AI</b>を指しています。ただし、売上の予測や不正の検知など、生成AIではない機械学習も社会のあちこちで使われています。',
         prompt:'「AI」「機械学習」「ディープラーニング」「生成AI」の違いを、中学生にも分かるように、それぞれ身近な例を2つずつ挙げて説明して。入れ子の関係が分かる図も文字で描いて。' },
       { name:'ルールを書く vs データから学ぶ', en:'Hand-written rules vs learning from data', h:540, tags:['体験','最重要'], wide:true,
-        demo:'<div class="kt"><input class="ab-in msg" aria-label="判定するメッセージ"><div class="kt-row ex"></div><div class="ab-two"><div><b style="font-size:12px">① 人がルールを書く</b><div class="ab-f">もし 本文に「無料」が<br>含まれていたら → 迷惑メール</div><div class="kt-verdict r1"></div></div><div><b style="font-size:12px">② 12通の例から学ぶ（機械学習）</b><div class="ab-bars w"></div><div class="kt-verdict r2"></div></div></div></div>',
+        demo:'<div class="kt"><input class="ab-in msg" aria-label="判定するメッセージ"><div class="kt-row ex"></div><div class="ab-two"><div><b class="ab-h">① 人がルールを書く</b><div class="ab-f">もし 本文に「無料」が<br>含まれていたら → 迷惑メール</div><div class="kt-verdict r1"></div></div><div><b class="ab-h">② 12通の例から学ぶ（機械学習）</b><div class="ab-bars w"></div><div class="kt-verdict r2"></div></div></div></div>',
         init:(el) => { const W = {}; SPAM.flat().concat(HAM.flat()).forEach(w => { W[w] = 0; });
           // 言葉ごとに「迷惑メールに出た回数」と「普通のメールに出た回数」を数えて、重みにする
           Object.keys(W).forEach(w => { const s = SPAM.filter(m => m.includes(w)).length, h = HAM.filter(m => m.includes(w)).length; W[w] = Math.log((s + 1) / (h + 1)); });
@@ -54,9 +53,9 @@ TABS.push({ id:'map', label:'AIの地図', icon:'🗺',
           const run = () => { const m = inp.value, rule = m.includes('無料'), hits = Object.keys(W).filter(w => m.includes(w)).sort((a, b) => Math.abs(W[b]) - Math.abs(W[a])).slice(0, 6), score = hits.reduce((s, w) => s + W[w], 0), ml = score > 0;
             const mk = (isSpam) => (truth === null ? '' : (isSpam === !!truth ? '○ 正解　' : '× まちがい　')) + (isSpam ? '<b>迷惑メール</b>と判定' : '<b>普通のメール</b>と判定');
             verdict($(el, '.r1'), truth === null ? '' : (rule === !!truth ? 'ok' : 'bad'), mk(rule));
-            $(el, '.w').innerHTML = hits.length ? hits.map(w => `<span>${w}</span><span class="bar"><i class="${W[w] > 0 ? 'neg' : ''}" style="width:${Math.min(100, Math.abs(W[w]) / 1.4 * 100)}%"></i></span><span>${W[w] > 0 ? '+' : ''}${f2(W[w], 1)}</span>`).join('') : '<span style="grid-column:1/-1;color:var(--muted)">知っている言葉が1つもありません</span>';
+            $(el, '.w').innerHTML = hits.length ? hits.map(w => `<span>${w}</span><span class="bar"><i class="${W[w] > 0 ? 'neg' : ''}" style="width:${Math.min(100, Math.abs(W[w]) / 1.4 * 100)}%"></i></span><span>${W[w] > 0 ? '+' : ''}${f2(W[w], 1)}</span>`).join('') : '<span class="all">知っている言葉が1つもありません</span>';
             verdict($(el, '.r2'), !hits.length ? 'warn' : truth === null ? '' : (ml === !!truth ? 'ok' : 'bad'), hits.length ? mk(ml) + `（重みの合計 ${score > 0 ? '+' : ''}${f2(score, 1)}。赤＝迷惑メール寄り）` : '学習した例にない言葉ばかりなので、<b>判断できません</b>。データにないことは分からないのが機械学習の弱点です。'); };
-          $(el, '.ex').innerHTML = MSGS.map((m, i) => `<button type="button" class="kt-btn sm" data-i="${i}">例${i + 1}</button>`).join('') + '<span style="font-size:11px;color:var(--muted)">← 例を押すか、上に自由に入力</span>';
+          $(el, '.ex').innerHTML = MSGS.map((m, i) => `<button type="button" class="kt-btn sm" data-i="${i}">例${i + 1}</button>`).join('') + '<span class="kt-note">← 例を押すか、上に自由に入力</span>';
           $$(el, '.ex button').forEach(b => b.onclick = () => { inp.value = MSGS[b.dataset.i][0]; truth = MSGS[b.dataset.i][1]; run(); });
           inp.oninput = () => { truth = null; run(); }; inp.value = MSGS[1][0]; truth = MSGS[1][1]; run(); },
         desc:'これまでのプログラムは、人が「もし〜なら」という<b>ルール</b>を書きました。機械学習は、<b>正解の付いた例</b>をたくさん見せて、言葉ごとの重みを自分で数えさせます。例2では、ルールは「無料」という言葉だけで間違えますが、学習した方は「相談会」「ご案内」が普通のメールに多いことも知っているので正しく判定します。逆に、<b>例にない言葉</b>には弱いことも確かめてみてください。',
@@ -100,7 +99,7 @@ TABS.push({ id:'learn', label:'学習のしくみ', icon:'📈',
           const seed = () => { const r = rng(7); P = Array.from({ length:14 }, () => { const x = .08 + r() * .84; return [x, clamp(.15 + x * .6 + (r() - .5) * .22, .03, .97)]; }); };
           const st = sliders($(el, '.sl'), [['a', '傾き', -1, 2, .01, 0], ['b', '切片', -.5, 1, .01, .5]], () => { run = false; draw(); });
           const X = (x) => 30 + x * (c.w - 42), Y = (y) => c.h - 22 - y * (c.h - 34), err = () => P.reduce((s, p) => s + (st.a * p[0] + st.b - p[1]) ** 2, 0) / P.length;
-          const draw = () => { g.clearRect(0, 0, c.w, c.h); g.strokeStyle = c.bd; g.lineWidth = 1; g.beginPath(); g.moveTo(X(0), Y(1)); g.lineTo(X(0), Y(0)); g.lineTo(X(1), Y(0)); g.stroke(); g.fillStyle = c.mut; g.font = '10px sans-serif'; g.fillText('広さ →', c.w - 46, c.h - 6); g.fillText('家賃 ↑', 4, 12);
+          const draw = () => { g.clearRect(0, 0, c.w, c.h); g.strokeStyle = c.bd; g.lineWidth = 1; g.beginPath(); g.moveTo(X(0), Y(1)); g.lineTo(X(0), Y(0)); g.lineTo(X(1), Y(0)); g.stroke(); g.fillStyle = c.mut; g.font = `12px ${c.ff}`; g.fillText('広さ →', c.w - 50, c.h - 6); g.fillText('家賃 ↑', 8, 16);
             g.strokeStyle = c.bad; g.lineWidth = 1; g.globalAlpha = .6; P.forEach(p => { g.beginPath(); g.moveTo(X(p[0]), Y(p[1])); g.lineTo(X(p[0]), Y(st.a * p[0] + st.b)); g.stroke(); }); g.globalAlpha = 1;
             g.save(); g.beginPath(); g.rect(X(0), Y(1), X(1) - X(0), Y(0) - Y(1)); g.clip(); g.strokeStyle = c.acc; g.lineWidth = 3; line(g, [[X(0), Y(st.b)], [X(1), Y(st.a + st.b)]]); g.restore(); P.forEach(p => dot(g, X(p[0]), Y(p[1]), 5, c.ink));
             $(el, '.out').innerHTML = `予測する式：家賃 = <b>${f2(st.a)}</b> × 広さ + <b>${f2(st.b)}</b>\n誤差（赤い線の長さの2乗の平均）= <b>${f2(err() * 100, 1)}</b>${run ? '　…学習中' : ''}`; };
@@ -115,11 +114,11 @@ TABS.push({ id:'learn', label:'学習のしくみ', icon:'📈',
         demo:'<div class="kt"><div class="ab-cv"></div><div class="sl"></div><div class="kt-row"><button type="button" class="kt-btn pri go">▶ スタート</button></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const c = cv(el), g = c.ctx, f = (w) => (w - 1) ** 2, W0 = -1.7; let tr = [W0], on = false, acc = 0;
           const st = sliders($(el, '.sl'), [['lr', '学習率（1歩の大きさ）', .02, 1.1, .01, .2]], () => { tr = [W0]; on = false; draw(); });
-          const X = (w) => 10 + (w + 2.2) / 6.4 * (c.w - 20), Y = (v) => c.h - 18 - Math.min(v, 11) / 11 * (c.h - 34);
-          const draw = () => { g.clearRect(0, 0, c.w, c.h); g.strokeStyle = c.bd; g.lineWidth = 2; const cur = []; for (let w = -2.2; w <= 4.2; w += .05) cur.push([X(w), Y(f(w))]); line(g, cur); g.fillStyle = c.mut; g.font = '10px sans-serif'; g.fillText('誤差 ↑', 6, 12); g.fillText('← モデルの数字（重み）→', c.w / 2 - 60, c.h - 4); g.fillText('ここが一番小さい', X(1) - 40, Y(0) + 14);
+          const X = (w) => 10 + (w + 2.2) / 6.4 * (c.w - 20), Y = (v) => c.h - 48 - Math.min(v, 11) / 11 * (c.h - 76);
+          const draw = () => { g.clearRect(0, 0, c.w, c.h); g.strokeStyle = c.bd; g.lineWidth = 2; const cur = []; for (let w = -2.2; w <= 4.2; w += .05) cur.push([X(w), Y(f(w))]); line(g, cur); g.fillStyle = c.mut; g.font = `12px ${c.ff}`; g.fillText('誤差 ↑', 8, 16); g.textAlign = 'center'; g.fillText('← モデルの数字（重み）→', X(1), c.h - 8); g.fillText('ここが一番小さい', X(1), Y(0) + 22); g.textAlign = 'left';
             g.strokeStyle = c.acc; g.lineWidth = 1.5; line(g, tr.map(w => [X(clamp(w, -2.2, 4.2)), Y(f(w))])); tr.forEach((w, i) => dot(g, X(clamp(w, -2.2, 4.2)), Y(f(w)), i === tr.length - 1 ? 7 : 3.5, i === tr.length - 1 ? c.bad : c.acc));
             const w = tr[tr.length - 1], n = tr.length - 1, done = Math.abs(w - 1) < .02, out = Math.abs(w) > 6;
-            verdict($(el, '.res'), out ? 'bad' : done ? 'ok' : st.lr >= 1 ? 'bad' : '', `${n} 歩目　誤差 = <b>${f2(f(w))}</b>　` + (out ? '❌ 学習率が大きすぎて、谷を飛び越えるたびに遠ざかっています（<b>発散</b>）。' : done ? `✓ ${n} 歩で谷の底に着きました。${st.lr < .08 ? '学習率が小さいと、着くまでに時間がかかります。' : ''}` : st.lr >= 1 ? '学習率が大きすぎて、谷の両側を行ったり来たりしています。' : '坂の傾きを見て、下る向きに「傾き × 学習率」だけ進みます。')); };
+            verdict($(el, '.res'), out ? 'bad' : done ? 'ok' : st.lr >= 1 ? 'bad' : '', `${n} 歩目　誤差 = <b>${f2(f(w))}</b>　` + (out ? '✗ 学習率が大きすぎて、谷を飛び越えるたびに遠ざかっています（<b>発散</b>）。' : done ? `✓ ${n} 歩で谷の底に着きました。${st.lr < .08 ? '学習率が小さいと、着くまでに時間がかかります。' : ''}` : st.lr >= 1 ? '学習率が大きすぎて、谷の両側を行ったり来たりしています。' : '坂の傾きを見て、下る向きに「傾き × 学習率」だけ進みます。')); };
           $(el, '.go').onclick = () => { tr = [W0]; on = true; acc = 0; draw(); }; c.redraw = draw; draw();
           return VD.loop(c.box, (dt) => { if (!on) return; acc += dt; if (acc < .22) return; acc = 0; const w = tr[tr.length - 1]; tr.push(w - st.lr * 2 * (w - 1)); if (Math.abs(tr[tr.length - 1] - 1) < .02 || Math.abs(tr[tr.length - 1]) > 6 || tr.length > 40) on = false; draw(); }); },
         desc:'学習は、霧の中で<b>足元の傾きだけを頼りに谷底を目指す</b>ようなものです。1歩の大きさを決めるのが<b>学習率</b>。小さすぎるといつまでも着かず、大きすぎると谷を飛び越えて行ったり来たりし、さらに大きいとどんどん遠ざかります。スライダーを 0.05・0.5・1.05 にして比べてみてください。',
@@ -128,15 +127,15 @@ TABS.push({ id:'learn', label:'学習のしくみ', icon:'📈',
         demo:'<div class="kt"><div class="ab-cv"></div><div class="sl"></div><div class="ab-kpi k"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const c = cv(el), g = c.ctx, tru = (x) => .5 + .32 * Math.sin(x * 5.6), mk = (sd, n) => { const r = rng(sd); return Array.from({ length:n }, () => { const x = .04 + r() * .92; return [x, tru(x) + gauss(r) * .07]; }); }, TR = mk(3, 10), TE = mk(11, 12);
           const st = sliders($(el, '.sl'), [['d', 'モデルの複雑さ（式の次数）', 1, 9, 1, 3]], () => draw());
-          const X = (x) => 10 + x * (c.w - 20), Y = (y) => c.h - 10 - y * (c.h - 20), rmse = (f, P) => Math.sqrt(P.reduce((s, p) => s + (f(p[0]) - p[1]) ** 2, 0) / P.length);
+          const X = (x) => 10 + x * (c.w - 20), Y = (y) => c.h - 10 - y * (c.h - 54), rmse = (f, P) => Math.sqrt(P.reduce((s, p) => s + (f(p[0]) - p[1]) ** 2, 0) / P.length);
           const draw = () => { const f = polyfit(TR, st.d), a = rmse(f, TR), b = rmse(f, TE); g.clearRect(0, 0, c.w, c.h);
             g.strokeStyle = c.mut; g.setLineDash([4, 5]); g.lineWidth = 1.5; const t = []; for (let x = 0; x <= 1.001; x += .01) t.push([X(x), Y(tru(x))]); line(g, t); g.setLineDash([]);
             g.strokeStyle = c.acc; g.lineWidth = 3; const p = []; for (let x = 0; x <= 1.001; x += .005) p.push([X(x), Y(clamp(f(x), -.3, 1.3))]); line(g, p);
-            TE.forEach(q => dot(g, X(q[0]), Y(q[1]), 5, ORANGE, true)); TR.forEach(q => dot(g, X(q[0]), Y(q[1]), 5, c.ink));
-            g.fillStyle = c.mut; g.font = '10px sans-serif'; g.fillText('● 学習に使った点　○ 初めて見る点（テスト）　点線 = 本当の関係', 8, 12);
+            TE.forEach(q => dot(g, X(q[0]), Y(q[1]), 5, c.cols[1], true)); TR.forEach(q => dot(g, X(q[0]), Y(q[1]), 5, c.ink));
+            g.fillStyle = c.mut; g.font = `12px ${c.ff}`; ['● 学習に使った点　○ 初めて見る点（テスト）', '点線 = 本当の関係'].forEach((s, i) => g.fillText(s, 8, 18 + i * 18));
             $(el, '.k').innerHTML = `<div>学習データの誤差<b>${f2(a * 100, 1)}</b></div><div>テストの誤差<b>${f2(b * 100, 1)}</b></div><div>テスト ÷ 学習<b>${a < .0005 ? '∞' : f2(b / a, 1) + '倍'}</b></div><div>調整できる数字<b>${st.d + 1}個</b></div>`;
             const over = st.d >= 6 && b > a * 2.5, under = a > .1;
-            verdict($(el, '.res'), over ? 'bad' : under ? 'warn' : 'ok', over ? '❌ <b>過学習</b>：学習に使った点にはぴったりなのに、初めて見る点では大きく外れます。点の<b>たまたまのゆれ</b>まで覚えてしまいました。' : under ? '単純すぎて、学習に使った点にも合っていません（<b>未学習</b>）。' : '✓ ちょうどよい複雑さ。初めて見る点にもよく合っています（<b>汎化</b>できている）。'); };
+            verdict($(el, '.res'), over ? 'bad' : under ? 'warn' : 'ok', over ? '✗ <b>過学習</b>：学習に使った点にはぴったりなのに、初めて見る点では大きく外れます。点の<b>たまたまのゆれ</b>まで覚えてしまいました。' : under ? '単純すぎて、学習に使った点にも合っていません（<b>未学習</b>）。' : '✓ ちょうどよい複雑さ。初めて見る点にもよく合っています（<b>汎化</b>できている）。'); };
           c.redraw = draw; draw(); },
         desc:'モデルを複雑にするほど、<b>学習に使ったデータ</b>にはよく合います。でも、複雑にしすぎると、データのたまたまのゆれまで丸暗記してしまい、<b>初めて見るデータ</b>で外れます。これが<b>過学習</b>。だからデータを「学習用」と「テスト用」に分け、<b>テスト用での成績</b>で良し悪しを決めます。次数を 1 → 3 → 9 と動かしてみてください。',
         prompt:'機械学習のモデルで、学習データでは正解率98%なのにテストデータでは70%しか出ない。過学習だと思うので、考えられる原因と対策（データを増やす・モデルを単純にする・正則化・早期終了 など）を、試しやすい順に教えて。' },
@@ -169,8 +168,8 @@ TABS.push({ id:'classify', label:'分ける・まとめる', icon:'🧩',
         init:(el) => { let cls = 0; const c = cv(el), g = c.ctx, r = rng(5), P = blob(r, .36, .6, .13, 18).map(p => [p[0], p[1], 0]).concat(blob(r, .64, .4, .13, 18).map(p => [p[0], p[1], 1]));
           const st = sliders($(el, '.sl'), [['k', '多数決に使う近くの点の数 k', 1, 15, 2, 3]], () => draw());
           const vote = (x, y) => { const d = P.map(p => [(p[0] - x) ** 2 + ((p[1] - y) * c.h / c.w) ** 2, p[2]]).sort((a, b) => a[0] - b[0]); let s = 0; for (let i = 0; i < Math.min(st.k, d.length); i++) s += d[i][1]; return s * 2 > Math.min(st.k, d.length) ? 1 : 0; };
-          const draw = () => { g.clearRect(0, 0, c.w, c.h); const G = 10; g.globalAlpha = .2; for (let x = 0; x < c.w; x += G) for (let y = 0; y < c.h; y += G){ g.fillStyle = vote((x + G / 2) / c.w, (y + G / 2) / c.h) ? ORANGE : BLUE; g.fillRect(x, y, G, G); } g.globalAlpha = 1;
-            P.forEach(p => { dot(g, p[0] * c.w, p[1] * c.h, 5.5, p[2] ? ORANGE : BLUE); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke(); });
+          const draw = () => { g.clearRect(0, 0, c.w, c.h); const G = 10; g.globalAlpha = .2; for (let x = 0; x < c.w; x += G) for (let y = 0; y < c.h; y += G){ g.fillStyle = vote((x + G / 2) / c.w, (y + G / 2) / c.h) ? c.cols[1] : c.cols[0]; g.fillRect(x, y, G, G); } g.globalAlpha = 1;
+            P.forEach(p => { dot(g, p[0] * c.w, p[1] * c.h, 5.5, p[2] ? c.cols[1] : c.cols[0]); g.strokeStyle = c.surf; g.lineWidth = 1.5; g.stroke(); });
             $(el, '.out').innerHTML = `新しい点は、<b>近くの ${st.k} 個</b>の多数決で色を決めます（背景の色 = その場所に来た点の予測）。\n${st.k === 1 ? 'k = 1：1個ずつの点に引っぱられて、境界がガタガタ（過学習ぎみ）。' : st.k >= 11 ? 'k が大きい：境界はなめらかだが、細かい違いを無視しがち。' : 'k を 1 と 15 に動かして、境界の形を比べてみましょう。'}`; };
           c.box.addEventListener('pointerdown', (e) => { const [x, y] = pos(c.box, e); P.push([x / c.w, y / c.h, cls]); draw(); });
           c.redraw = draw; $(el, '.sw').replaceWith(seg(['青い点を追加', 'オレンジの点を追加'], i => { cls = i; }).el); draw(); },
@@ -183,7 +182,7 @@ TABS.push({ id:'classify', label:'分ける・まとめる', icon:'🧩',
           const reset = () => { const r = rng(seedN++ * 13 + st.k); cen = Array.from({ length:st.k }, () => [.15 + r() * .7, .15 + r() * .7]); as = P.map(() => -1); phase = 0; n = 0; auto = false; draw('最初は、グループの中心（★）を<b>でたらめな場所</b>に置きます。'); };
           const step = () => { if (phase === 0){ let ch = 0; P.forEach((p, i) => { let b = 0, bd = 9; cen.forEach((q, j) => { const d = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2; if (d < bd){ bd = d; b = j; } }); if (as[i] !== b) ch++; as[i] = b; }); phase = 1; n++; if (!ch){ auto = false; draw(`✓ もう色が変わる点がありません。<b>${n - 1} 回</b>のくり返しでまとまりました。`); return false; } draw(`① 各点を、<b>一番近い中心</b>の色にする（${ch} 個の点の色が変わりました）`); }
             else { cen.forEach((q, j) => { const m = P.filter((p, i) => as[i] === j); if (m.length){ q[0] = m.reduce((s, p) => s + p[0], 0) / m.length; q[1] = m.reduce((s, p) => s + p[1], 0) / m.length; } }); phase = 0; draw('② 中心を、同じ色の点の<b>真ん中（平均）</b>へ動かす'); } return true; };
-          const draw = (msg) => { g.clearRect(0, 0, c.w, c.h); P.forEach((p, i) => dot(g, p[0] * c.w, p[1] * c.h, 5, as[i] < 0 ? c.mut : COLS[as[i]])); cen.forEach((q, j) => { g.font = '700 24px sans-serif'; g.textAlign = 'center'; g.fillStyle = COLS[j]; g.strokeStyle = '#fff'; g.lineWidth = 3; g.strokeText('★', q[0] * c.w, q[1] * c.h + 8); g.fillText('★', q[0] * c.w, q[1] * c.h + 8); g.textAlign = 'left'; }); if (msg) $(el, '.out').innerHTML = msg; };
+          const draw = (msg) => { g.clearRect(0, 0, c.w, c.h); P.forEach((p, i) => dot(g, p[0] * c.w, p[1] * c.h, 5, as[i] < 0 ? c.mut : c.cols[as[i]])); cen.forEach((q, j) => { g.font = '700 28px sans-serif'; g.textAlign = 'center'; g.fillStyle = c.cols[j]; g.strokeStyle = c.surf; g.lineWidth = 5; g.lineJoin = 'round'; g.strokeText('★', q[0] * c.w, q[1] * c.h + 8); g.fillText('★', q[0] * c.w, q[1] * c.h + 8); g.textAlign = 'left'; }); if (msg) $(el, '.out').innerHTML = msg; };
           $(el, '.one').onclick = () => { auto = false; step(); }; $(el, '.au').onclick = () => { auto = true; acc = 1; }; $(el, '.rs').onclick = reset; c.redraw = () => draw(); reset();
           return VD.loop(c.box, (dt) => { if (!auto) return; acc += dt; if (acc > .5){ acc = 0; step(); } }); },
         desc:'今度は点に<b>正解（色）がありません</b>。k-means は「①各点を一番近い中心の色にする → ②中心を同じ色の点の真ん中へ動かす」を、変化がなくなるまでくり返して、似た点同士をグループにします。顧客のタイプ分けや、アンケートの回答の整理に使われます。<b>グループの数 k は人が決める</b>点と、最初の中心の置き方で結果が変わることがある点に注意。',
@@ -219,9 +218,9 @@ TABS.push({ id:'eval', label:'評価のしかた', icon:'🎯',
         init:(el) => { let sc = 0; const c = cv(el), g = c.ctx, r = rng(9), D = Array.from({ length:30 }, () => [clamp(.66 + gauss(r) * .15, .02, .98), 1]).concat(Array.from({ length:70 }, () => [clamp(.36 + gauss(r) * .15, .02, .98), 0]));
           const st = sliders($(el, '.sl'), [['t', 'しきい値', .05, .95, .01, .5]], () => draw());
           const draw = () => { const S0 = SCN[sc], X = (s) => 8 + s * (c.w - 16), mid = c.h / 2; g.clearRect(0, 0, c.w, c.h); g.fillStyle = c.bad; g.globalAlpha = .08; g.fillRect(X(st.t), 0, c.w, c.h); g.globalAlpha = 1;
-            const stack = {}; D.forEach(([s, y]) => { const b = Math.round(s * 34), key = b + '_' + y, n = (stack[key] = (stack[key] || 0) + 1), hit = s >= st.t; dot(g, X(b / 34), y ? mid - 8 - n * 9 : mid + 8 + n * 9, 3.8, y ? c.bad : BLUE, hit !== !!y); });
+            const stack = {}; D.forEach(([s, y]) => { const b = Math.round(s * 34), key = b + '_' + y, n = (stack[key] = (stack[key] || 0) + 1), hit = s >= st.t; dot(g, X(b / 34), y ? mid - 8 - n * 9 : mid + 8 + n * 9, 3.8, y ? c.cols[1] : c.cols[0], hit !== !!y); });
             g.strokeStyle = c.bd; g.lineWidth = 1; g.beginPath(); g.moveTo(0, mid); g.lineTo(c.w, mid); g.stroke(); g.strokeStyle = c.ink; g.lineWidth = 2; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(X(st.t), 0); g.lineTo(X(st.t), c.h); g.stroke(); g.setLineDash([]);
-            g.fillStyle = c.mut; g.font = '10px sans-serif'; g.fillText(`本当は「${S0.pos}」`, 6, 12); g.fillText(`本当は「${S0.neg}」`, 6, c.h - 6); g.fillText('AIの点数 低い ← → 高い', c.w - 126, mid - 3); g.fillText('白抜き = AIの間違い', c.w - 104, 12);
+            g.fillStyle = c.mut; g.font = `12px ${c.ff}`; g.fillText(`本当は「${S0.pos}」`, 8, 18); g.fillText(`本当は「${S0.neg}」`, 8, c.h - 28); g.textAlign = 'right'; g.fillText('AIの点数 低い ← → 高い', c.w - 8, c.h - 9); g.fillText('白抜き = AIの間違い', c.w - 8, 18); g.textAlign = 'left';
             const TP = D.filter(d => d[1] && d[0] >= st.t).length, FN = 30 - TP, FP = D.filter(d => !d[1] && d[0] >= st.t).length, TN = 70 - FP, pr = TP / (TP + FP), rc = TP / 30;
             $(el, '.cm').innerHTML = `<div class="h"></div><div class="h">AI「${S0.pos}」</div><div class="h">AI「${S0.neg}」</div><div class="h">本当は<br>${S0.pos}</div><div class="c ok">当たり<b>${TP}</b></div><div class="c ng">見逃し<b>${FN}</b>${S0.fn}</div><div class="h">本当は<br>${S0.neg}</div><div class="c ng">空振り<b>${FP}</b>${S0.fp}</div><div class="c ok">当たり<b>${TN}</b></div>`;
             $(el, '.k').innerHTML = `<div>正解率<b>${pct((TP + TN) / 100)}</b></div><div>適合率<b>${pct(pr)}</b></div><div>再現率<b>${pct(rc)}</b></div><div>F1<b>${isFinite(2 * pr * rc / (pr + rc)) ? f2(2 * pr * rc / (pr + rc)) : '—'}</b></div>`;

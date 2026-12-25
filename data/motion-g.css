@@ -1,17 +1,17 @@
 /* モーション・インタラクション辞典 — G: タイミングとリズム（data/motion-g.js の見本の見た目） */
 .mo-tm{ position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; gap:10px; padding:10px 14px; font-size:12px; color:var(--stage-ink); }
 .mo-tm .seg{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
-.mo-tm .seg button{ min-height:28px; padding:6px 11px; border:1px solid var(--border-strong); border-radius:999px; background:var(--surface); color:var(--text); font:700 12px/1.2 var(--font); cursor:pointer; }
+.mo-tm .seg button{ min-height:28px; padding:6px 11px; border:1px solid var(--border-strong); border-radius:4px; background:var(--surface); color:var(--text); font:700 12px/1.2 var(--font); cursor:pointer; }
 .mo-tm .seg button[aria-pressed="true"]{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
 .mo-tm .nm{ display:flex; flex-direction:column; font-size:11.5px; font-weight:700; line-height:1.25; }
-.mo-tm .nm small, .mo-tm .lb small{ font-size:10.5px; font-weight:400; color:var(--muted); }
+.mo-tm .nm small, .mo-tm .lb small{ font-size:11px; font-weight:400; color:var(--muted); }
 .mo-tm .ms{ font:700 11px var(--mono); text-align:right; }
 .mo-tm .lb{ display:flex; flex-direction:column; font-size:11.5px; line-height:1.35; }
 .mo-tm .pv{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
 .mo-tm .pn{ display:flex; flex-direction:column; gap:6px; min-width:0; }
-.mo-tm .box{ position:relative; height:92px; border-radius:10px; background:color-mix(in srgb, var(--stage-ink) 6%, transparent); display:grid; place-items:center; overflow:hidden; }
+.mo-tm .box{ position:relative; height:92px; border-radius:4px; background:color-mix(in srgb, var(--stage-ink) 6%, transparent); display:grid; place-items:center; overflow:hidden; }
 .mo-tm .ft{ display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
-.mo-tm .key{ display:flex; align-items:center; gap:4px; font-size:10.5px; color:var(--muted); }
+.mo-tm .key{ display:flex; align-items:center; gap:4px; font-size:11px; color:var(--muted); }
 .mo-tm .key i{ width:10px; height:8px; border-radius:2px; margin-left:4px; }
 
 /* 時間の帯（色の付いた所が動いている間、細い線が今の時刻） */
@@ -24,20 +24,20 @@
 
 /* 動く距離と大きさで長さを変える */
 .mo-tm-dist .ln{ display:grid; grid-template-columns:70px minmax(0, 1fr) 44px; gap:8px; align-items:center; }
-.mo-tm-dist .tr{ position:relative; height:26px; border-radius:8px; background:color-mix(in srgb, var(--stage-ink) 9%, transparent); }
+.mo-tm-dist .tr{ position:relative; height:26px; border-radius:4px; background:color-mix(in srgb, var(--stage-ink) 9%, transparent); }
 .mo-tm-dist .k{ position:absolute; background:var(--accent); }
 .mo-tm-dist .tr.sw{ width:44px; height:24px; border-radius:999px; }
 .mo-tm-dist .sw .k{ left:3px; top:3px; width:18px; height:18px; border-radius:50%; }
-.mo-tm-dist .md .k{ left:0; top:3px; width:36px; height:20px; border-radius:6px; }
-.mo-tm-dist .lg .k{ left:0; top:0; width:45%; height:100%; border-radius:8px; }
+.mo-tm-dist .md .k{ left:0; top:3px; width:36px; height:20px; border-radius:4px; }
+.mo-tm-dist .lg .k{ left:0; top:0; width:45%; height:100%; border-radius:4px; }
 
 /* 出るより消える方を短く */
-.mo-tm .pop{ display:flex; flex-direction:column; gap:3px; width:80%; padding:8px 10px; border-radius:10px; background:var(--surface); color:var(--text); box-shadow:0 6px 18px rgba(0,0,0,.16), 0 0 0 1px var(--border); font-size:11px; }
+.mo-tm .pop{ display:flex; flex-direction:column; gap:3px; width:80%; padding:8px 10px; border-radius:4px; background:var(--surface); color:var(--text); box-shadow:0 0 0 1px var(--border); font-size:11px; }
 .mo-tm .pop b{ font-size:11.5px; }
 
 /* ずらす順番 */
 .mo-tm-ord .grid{ display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:5px; width:min(100%, 260px); margin:0 auto; }
-.mo-tm-ord .grid i{ height:24px; border-radius:6px; background:var(--accent); }
+.mo-tm-ord .grid i{ height:24px; border-radius:4px; background:var(--accent); }
 .mo-tm .cap{ text-align:center; font-size:11px; color:var(--muted); }
 
 /* ずらしの合計に上限 */
@@ -49,7 +49,7 @@
 .mo-tm-cap .end{ font:700 11px var(--mono); }
 
 /* 止まって見せる間 */
-.mo-tm .sv{ display:grid; padding:10px 12px; border-radius:10px; background:var(--surface); color:var(--text); box-shadow:0 6px 18px rgba(0,0,0,.16), 0 0 0 1px var(--border); font-size:12px; font-weight:700; white-space:nowrap; }
+.mo-tm .sv{ display:grid; padding:10px 12px; border-radius:4px; background:var(--surface); color:var(--text); box-shadow:0 0 0 1px var(--border); font-size:12px; font-weight:700; white-space:nowrap; }
 .mo-tm .sv > span{ grid-area:1 / 1; display:flex; align-items:center; gap:5px; }
 .mo-tm .sv .s1{ opacity:0; }
 .mo-tm .sv .s2 i{ font-style:normal; color:var(--ok); }

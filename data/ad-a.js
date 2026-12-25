@@ -11,14 +11,14 @@ const verdict = (el, cls, html) => { el.classList.remove('ok', 'bad', 'warn'); i
    uses:[{ l:用途名, sits:[[key, 状況]], rs:[{ nm, sum, fit:[key], steps:[], good, risk, prompt }] }]
    状況を選ぶと「合いそうな道」が目立つ。どの道も選べるように、合わない道も消さずに薄く残す。 */
 function routes(el, uses){
-  el.innerHTML = `<div class="kt">${uses.length > 1 ? '<div class="sg"></div>' : ''}<div class="ad-sits"><span class="kt-lbl">あなたの状況・大事にしたいこと（いくつでも選べます）</span><div class="ad-chips"></div></div><div class="ad-rt"><div class="ad-list"></div><div class="ad-det"></div></div></div>`;
+  el.innerHTML = `<div class="kt">${uses.length > 1 ? '<div class="sg"></div>' : ''}<div class="ad-sits"><span class="kt-lbl">あなたの状況・大事にしたいこと<span class="nb">（いくつでも選べます）</span></span><div class="ad-chips"></div></div><div class="ad-rt"><div class="ad-list"></div><div class="ad-det"></div></div></div>`;
   let u = 0, cur = 0; const on = new Set(), chips = $(el, '.ad-chips'), list = $(el, '.ad-list'), det = $(el, '.ad-det');
   const score = (r) => r.fit.filter(k => on.has(k)).length;
   const draw = () => { const U = uses[u];
     chips.innerHTML = U.sits.map(([k, l]) => `<button type="button" class="ad-chip ${on.has(k) ? 'on' : ''}" data-k="${k}" aria-pressed="${on.has(k)}">${l}</button>`).join('');
     list.innerHTML = U.rs.map((r, i) => { const m = score(r); return `<button type="button" class="ad-route ${i === cur ? 'cur' : ''} ${on.size ? (m ? 'fit' : 'dim') : ''}" data-i="${i}"><b>${r.nm}</b><small>${r.sum}</small>${on.size && m ? `<span class="m">合いそう${'●'.repeat(m)}</span>` : ''}</button>`; }).join('');
     const r = U.rs[cur];
-    det.innerHTML = `<div class="ad-dh">${r.nm}</div><div class="ad-hint">${on.size ? (score(r) ? 'あなたの状況に合いそうな道です。' : 'あなたの状況とは別の道ですが、もちろん選べます。') : '左の道を選ぶと、進め方が出ます。上で状況を選ぶと、合いそうな道が目立ちます。'}</div><ol class="ad-steps">${r.steps.map(s => `<li>${s}</li>`).join('')}</ol><div class="ad-pc"><div><b>よい所</b>${r.good}</div><div><b>気をつける所</b>${r.risk}</div></div>${r.prompt ? `<div class="ad-pr"><span class="kt-lbl">指示の例</span><pre>${esc(r.prompt)}</pre><button type="button" class="kt-btn sm cp">コピー</button></div>` : ''}`;
+    det.innerHTML = `<div class="ad-dh">${r.nm}</div><div class="ad-hint">${on.size ? (score(r) ? 'あなたの状況に合いそうな道です。' : 'あなたの状況とは別の道ですが、もちろん選べます。') : '道を選ぶと、進め方が出ます。上で状況を選ぶと、合いそうな道が目立ちます。'}</div><ol class="ad-steps">${r.steps.map(s => `<li>${s}</li>`).join('')}</ol><div class="ad-pc"><div><b>よい所</b>${r.good}</div><div><b>気をつける所</b>${r.risk}</div></div>${r.prompt ? `<div class="ad-pr"><span class="kt-lbl">指示の例</span><pre>${esc(r.prompt)}</pre><button type="button" class="kt-btn sm cp">コピー</button></div>` : ''}`;
     const cp = $(det, '.cp'); if (cp) cp.onclick = () => VD.copyText(r.prompt);
     $$(chips, '.ad-chip').forEach(b => b.onclick = () => { const k = b.dataset.k; on.has(k) ? on.delete(k) : on.add(k); if (on.size){ const best = U.rs.map((x, i) => [score(x), i]).sort((a, b) => b[0] - a[0])[0]; if (best[0]) cur = best[1]; } draw(); });
     $$(list, '.ad-route').forEach(b => b.onclick = () => { cur = +b.dataset.i; draw(); det.scrollTop = 0; }); };
@@ -26,8 +26,8 @@ function routes(el, uses){
 }
 // 見本と同じデータから「道の一覧」の表を作る（操作しなくても、複数の道があることが読み取れるように）
 const rtable = (uses) => ({ title:'道の一覧（まとめ）', note:'上の見本と同じ内容を表にしたものです。「向いている状況」は目安で、どの道も選べます。',
-  table:{ head:(uses.length > 1 ? ['用途'] : []).concat(['道', '向いている状況', 'よい所', '気をつける所']),
-    rows:uses.flatMap(u => u.rs.map(r => (uses.length > 1 ? [u.l] : []).concat([`<b>${r.nm}</b><br><small>${r.sum}</small>`, r.fit.map(k => (u.sits.find(x => x[0] === k) || [, k])[1]).join('、'), r.good, r.risk]))) } });
+  table:{ head:['道'].concat(uses.length > 1 ? ['用途'] : [], ['向いている状況', 'よい所', '気をつける所']),
+    rows:uses.flatMap(u => u.rs.map(r => [`<b>${r.nm}</b><br><small>${r.sum}</small>`].concat(uses.length > 1 ? [u.l] : [], [r.fit.map(k => (u.sits.find(x => x[0] === k) || [, k])[1]).join('、'), r.good, r.risk]))) } });
 window.ADH = { S, C, T, L, verdict, routes, rtable };
 
 /* ================= 1. 考え方の全体像 ================= */
@@ -134,12 +134,12 @@ TABS.push({ id:'prompt', label:'伝え方', icon:'✍',
         desc:'返答は例です。指示に情報を<b>1つ足すごとに</b>、AIが想像で埋める部分が減ります。ただし、いつも5段階すべてが必要なわけではありません。<b>答えを見て、足りないものだけを足す</b>のが現実的です。',
         prompt:'次の指示文を、AIが誤解しにくいように直して。足りない情報（目的・読み手・材料・形・調子）を指摘して、直した指示文を出して。私に質問が必要なら先に聞いて。\n【指示文】' },
       { name:'指示文メーカー（3つの書き方）', en:'Prompt builder', h:500, wide:true, tags:['体験','実践'],
-        demo:'<div class="kt"><div class="kt-split" style="display:flex;gap:8px;flex:1;min-height:0"><div class="ad-form" style="flex:1 1 0"></div><div style="flex:1 1 0;display:flex;flex-direction:column;gap:5px;min-height:0"><div class="sg"></div><pre class="ad-out"></pre><div class="kt-row"><button type="button" class="kt-btn sm pri cp">コピー</button><span class="kt-note miss" style="flex:1"></span></div></div></div></div>',
+        demo:'<div class="kt"><div class="ad-make"><div class="ad-form"></div><div class="ad-res"><div class="sg"></div><pre class="ad-out"></pre><div class="kt-row"><button type="button" class="kt-btn sm pri cp">コピー</button><span class="kt-note miss"></span></div></div></div></div>',
         init:(el) => { let st = 0; const f = $(el, '.ad-form');
-          f.innerHTML = BUILD.map(([k, l, p]) => `<span>${l}</span><input class="kt-in" data-k="${k}" placeholder="${esc(p)}" aria-label="${l}">`).join('');
+          f.innerHTML = BUILD.map(([k, l, p]) => `<span>${l}</span><textarea class="kt-in" rows="1" data-k="${k}" placeholder="${esc(p)}" aria-label="${l}"></textarea>`).join('');
           const ex = { goal:'勉強会の案内メールを書いて', who:'AIに詳しくない営業部の20人', ctx:'参加のハードルを下げたい', src:'12月3日（水）15時から30分、会議室B、テーマ「AIで議事録を作る」', fmt:'件名＋本文200字以内、日時と場所は箇条書き', ex:'やわらかい、です・ます調', chk:'足りない情報があれば書く前に質問して' };
-          $$(f, 'input').forEach(i => { i.value = ex[i.dataset.k]; i.oninput = up; });
-          function up(){ const v = {}; $$(f, 'input').forEach(i => v[i.dataset.k] = i.value.trim()); $(el, '.ad-out').textContent = STYLES[st][1](v) || '（左に入力してください）';
+          $$(f, 'textarea').forEach(i => { i.value = ex[i.dataset.k]; i.oninput = up; });
+          function up(){ const v = {}; $$(f, 'textarea').forEach(i => v[i.dataset.k] = i.value.trim()); $(el, '.ad-out').textContent = STYLES[st][1](v) || '（「してほしいこと」などを入力してください）';
             const miss = BUILD.filter(([k]) => !v[k] && ['goal', 'ctx', 'fmt'].includes(k)).map(b => b[1]); $(el, '.miss').textContent = !v.goal ? '「してほしいこと」は必ず書きます。' : miss.length ? `足すとよくなるかも：${miss.join('・')}` : '要点がそろっています。'; }
           $(el, '.sg').append(seg(STYLES.map(s => s[0]), (i) => { st = i; up(); }, 0).el);
           $(el, '.cp').onclick = () => VD.copyText($(el, '.ad-out').textContent); },

@@ -9,8 +9,8 @@ TABS.push({ id:'money', label:'お金', icon:'💰',
   intro:'毎月お金がかかる<b>定額のサービス（サブスク）</b>は、1つずつは小さくても、合わせると大きな金額になります。AI に一覧を整理してもらい、<b>使っていない物</b>を見直します。',
   sections:[
     C('触って理解する', [
-      { name:'サブスクを見直す', en:'Review subscriptions', h:330, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="lf-sub sb kt-grow kt-scroll"></div><div class="lf-est es"></div><div class="kt-verdict res"></div></div>',
+      { name:'サブスクを見直す', en:'Review subscriptions', wide:true, tags:['体験','最重要'],
+        demo:'<div class="kt"><div class="lf-sub sb"></div><div class="lf-est es"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const list = SUBS.map(([name, price, cycle, used]) => ({ name, price, cycle, used }));
           $(el, '.sb').innerHTML = `<table><thead><tr><th>サービス</th><th>料金</th><th>使っている</th></tr></thead><tbody>${list.map((s, i) => `<tr><td>${esc(s.name)}</td><td><input class="kt-in" type="number" min="0" step="10" value="${s.price}" data-i="${i}" aria-label="${esc(s.name)}の料金"> 円 / ${s.cycle === 'y' ? '年' : '月'}</td><td><input type="checkbox" data-i="${i}" ${s.used ? 'checked' : ''} aria-label="${esc(s.name)}を使っている"></td></tr>`).join('')}</tbody></table>`;
           const run = () => { $$(el, '.sb input[type=number]').forEach(x => list[+x.dataset.i].price = +x.value || 0); $$(el, '.sb input[type=checkbox]').forEach(x => list[+x.dataset.i].used = x.checked);
@@ -35,8 +35,8 @@ TABS.push({ id:'read', label:'読み解く', icon:'📄',
   intro:'契約・説明書・役所からの書類は、むずかしい言葉が多く、読みとばしがちです。AI に<b>やさしい言葉に言いかえて</b>もらうと、<b>お金がかかる所</b>や<b>期限</b>に気づけます。',
   sections:[
     C('触って理解する', [
-      { name:'むずかしい言葉を見つける', en:'Plain-language terms', h:410, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><textarea class="kt-in src lf-src" spellcheck="false" aria-label="契約などの文"></textarea><div class="lf-gl gl kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
+      { name:'むずかしい言葉を見つける', en:'Plain-language terms', wide:true, tags:['体験','最重要'],
+        demo:'<div class="kt"><div class="lf-read"><textarea class="kt-in src lf-src" spellcheck="false" aria-label="契約などの文"></textarea><div class="lf-gl gl"></div></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const ta = $(el, '.src'); ta.value = CONTRACT;
           const run = () => { const hits = LFC.terms(ta.value);
             $(el, '.gl').innerHTML = hits.length ? hits.map(([w, d]) => `<div><b>${esc(w)}</b><span>${esc(d)}</span></div>`).join('') : '<p>この見本の言葉の一覧には、当てはまる言葉がありません。</p>';
@@ -78,8 +78,8 @@ TABS.push({ id:'ai', label:'相談先と頼み方', icon:'🤖',
       T('AI は質問の整理に', 'Prepare your questions', '窓口に電話する前に、AI に「伝えることを3行にまとめて」と頼むと、落ち着いて話せます。'),
     ]),
     C('触って理解する', [
-      { name:'その使い方、だいじょうぶ？', en:'Check your use', h:380, wide:true, tags:['クイズ','最重要'],
-        demo:'<div class="kt"><div class="lf-qs qz kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
+      { name:'その使い方、だいじょうぶ？', en:'Check your use', wide:true, tags:['クイズ','最重要'],
+        demo:'<div class="kt"><div class="lf-qs qz"></div><div class="kt-verdict res"></div></div>',
         init:(el) => sorter(el, AIQ, ['だいじょうぶ', '直したほうがよい']),
         desc:'頼むときは、<b>条件（人数・予算・苦手な物・期限）</b>を伝え、<b>番号や個人の情報は消して</b>渡します。答えのうち、<b>時間・料金・制度・健康</b>にかかわる所は、公式の情報や窓口で確かめます。',
         prompt:'（用事）を手伝って。条件は（人数・予算・期限・苦手な物）。時間や料金など、変わりやすい情報には「要確認」と書いて。' },

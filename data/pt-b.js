@@ -68,7 +68,7 @@ TABS.push({ id:'run', label:'道具にする・定期実行', icon:'⏱',
             term($(el, '.tm'), [['$', 'py rename.py -h']].concat(PYC.argHelp('rename.py', on, d).split('\n').map(l => ['', l])));
             $(el, '.out').textContent = PYC.argCode('rename.py', on, d); };
           $$(el, '.ck input').forEach(x => x.onchange = run); run(); },
-        desc:'<b>argparse</b>（標準の道具）で受け取る値を書いておくと、<code>py rename.py photos --dry-run</code> のように<b>動かすときに指定</b>できます。使い方の説明（<code>-h</code>）も自動で作られます。下の表示は、Python 3.13 の実際の表示と同じ形です（3.14 からは色が付きます）。',
+        desc:'<b>argparse</b>（標準の道具）で受け取る値を書いておくと、<code>py rename.py photos --dry-run</code> のように<b>動かすときに指定</b>できます。使い方の説明（<code>-h</code>）も自動で作られます。見本の表示は、Python 3.13 の実際の表示と同じ形です（3.14 からは色が付きます）。',
         prompt:'このスクリプトの中に直接書いてあるフォルダ名と設定を、argparse の引数にして。--dry-run を付けたときは表示だけにして、-h の説明も日本語で書いて。' },
       { name:'ログのレベル', en:'logging levels', h:420, tags:['体験'],
         demo:'<div class="kt"><span class="s1"></span><div class="pt-log lg kt-grow"></div><pre class="pt-code cd"></pre></div>',

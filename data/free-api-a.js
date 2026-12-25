@@ -83,7 +83,7 @@ TABS.push({
   id:'weather', label:'天気・自然・宇宙', icon:'☂',
   intro:'天気予報・地震・日の出・宇宙のデータ。<b>Open-Meteo はキー不要・ブラウザから直接呼べる</b>ので、最初の1つに最適です。「▶ 実際に呼び出す」で本物のレスポンスを確認できます。',
   sections:[
-    { title:'天気・気象', layout:'cards lg', items:[
+    { title:'天気・気象', layout:'rows', items:[
       API({ name:'Open-Meteo（天気予報）', host:'open-meteo.com', free:'非商用は1日10,000回程度まで無料', cors:true, tags:['おすすめ','世界対応'], url:'https://open-meteo.com/',
         ep:'https://api.open-meteo.com/v1/forecast?latitude=35.68&longitude=139.76&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FTokyo&forecast_days=3',
         desc:'緯度・経度を渡すと、現在の天気・時間ごと・日ごとの予報（気温・降水・風・天気コード）が返る。<b>キー不要・CORS対応</b>で、天気アプリ入門の定番。', prompt:'Open-Meteo APIを使って、現在地（Geolocation API）の今日の天気と3日間の最高・最低気温を表示する天気アプリを作って。weather_codeは日本語の天気とアイコンに変換して。' }),
@@ -101,7 +101,7 @@ TABS.push({
       API({ name:'OpenWeatherMap', host:'openweathermap.org', key:'必要', free:'無料プランあり（1分・1日の回数制限）', cors:'○（キーが見えるので注意）', url:'https://openweathermap.org/api',
         desc:'世界中の現在の天気・予報・天気アイコンを提供する老舗。チュートリアル記事が非常に多い。', prompt:'OpenWeatherMapのCurrent Weather APIで、都市名から現在の天気を日本語（lang=ja）で取得して。キーはサーバー側で。' }),
     ]},
-    { title:'地震・災害・自然', layout:'cards lg', items:[
+    { title:'地震・災害・自然', layout:'rows', items:[
       API({ name:'P2P地震情報 API', host:'api.p2pquake.net', jp:true, free:'無料（回数制限あり）', cors:true, tags:['地震速報'], url:'https://www.p2pquake.net/develop/json_api_v2/',
         ep:'https://api.p2pquake.net/v2/history?codes=551&limit=3',
         desc:'気象庁の<b>地震情報（震度・震源・津波の有無）</b>をJSONで取得できる。WebSocketでリアルタイム受信も可能。', prompt:'P2P地震情報APIで直近の地震5件を取得して、震度・震源地・発生時刻を一覧表示して。震度に応じて色分けして。' }),
@@ -112,7 +112,7 @@ TABS.push({
         ep:'https://api.sunrise-sunset.org/json?lat=35.68&lng=139.76&formatted=0',
         desc:'緯度経度と日付から、日の出・日の入り・薄明（ゴールデンアワー計算にも）の時刻を返す。時刻はUTCなので日本時間に変換する。', prompt:'日の出・日の入りAPIで今日の東京の時刻を取得し、日本時間に変換して、ゴールデンアワー（日の入り前1時間）も表示して。' }),
     ]},
-    { title:'宇宙', layout:'cards lg', items:[
+    { title:'宇宙', layout:'rows', items:[
       API({ name:'NASA APOD（今日の天体写真）', host:'api.nasa.gov', key:'DEMO_KEYで試せる（本番は無料登録）', free:'登録キーで1時間1,000回', cors:true, tags:['画像'], url:'https://api.nasa.gov/',
         ep:'https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY', try:{ url:'https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY', imageFrom:(j) => j.media_type === 'image' ? j.url : null },
         desc:'NASAが毎日1枚選ぶ天体写真と解説（英語）。火星探査車の写真、小惑星情報などのAPIも同じキーで使える。', prompt:'NASAのAPOD APIで今日の天体写真を大きく表示し、英語の解説を翻訳APIで日本語にして下に表示して。' }),
@@ -143,7 +143,7 @@ TABS.push({
       API({ name:'Google Maps Platform', host:'developers.google.com/maps', key:'必要（課金アカウント登録必須）', free:'APIごとに毎月の無料利用枠', cors:'○', tags:['△ 自動課金に注意','日本の情報が豊富'], url:'https://developers.google.com/maps', try:false,
         desc:'最も情報が豊富な地図。店舗検索（Places）やルート案内も強力。ただし本番で使うには<b>請求先アカウント（Cloud Billing）の登録が必要</b>で、APIごとの毎月の無料枠を超えると課金される（試作だけなら、請求先を登録しない無料のデモ用キーもある）。予算アラートと割り当て上限の設定を忘れずに。' }),
     ]},
-    { title:'住所・位置の変換', layout:'cards lg', items:[
+    { title:'住所・位置の変換', layout:'rows', items:[
       API({ name:'zipcloud（郵便番号→住所）', host:'zipcloud.ibsnet.co.jp', jp:true, free:'無料', cors:true, tags:['フォーム入力に必須'], url:'https://zipcloud.ibsnet.co.jp/doc/api',
         ep:'https://zipcloud.ibsnet.co.jp/api/search?zipcode=1000001',
         desc:'郵便番号から都道府県・市区町村・町域を返す。<b>入力フォームの住所自動入力</b>の定番。', prompt:'郵便番号を7桁入力したら、zipcloud APIで住所を取得して、都道府県・市区町村・番地の入力欄に自動で入れて。' }),
@@ -165,7 +165,7 @@ TABS.push({
       API({ name:'Overpass API（OSMの施設検索）', host:'overpass-api.de', free:'無料（重いクエリは避ける）', cors:'○', url:'https://wiki.openstreetmap.org/wiki/Overpass_API', try:false,
         desc:'OSMのデータから「この範囲のカフェ」「トイレ」「自販機」などの施設を条件で抽出できる。独自の問い合わせ言語を使う。', prompt:'Overpass APIで、地図の表示範囲内にある公衆トイレを取得してピンで表示して。' }),
     ]},
-    { title:'IPアドレス・ネットワーク', layout:'cards lg', items:[
+    { title:'IPアドレス・ネットワーク', layout:'rows', items:[
       API({ name:'ipify（自分のIPアドレス）', host:'api.ipify.org', free:'無料・無制限', cors:true, url:'https://www.ipify.org/', ep:'https://api.ipify.org?format=json', desc:'アクセス元のグローバルIPアドレスを返すだけのシンプルなAPI。' }),
       API({ name:'ipapi.co（IPから地域推定）', host:'ipapi.co', free:'無料枠（1日の回数制限）', cors:true, url:'https://ipapi.co/api/', ep:'https://ipapi.co/json/',
         desc:'IPアドレスから国・都市・タイムゾーン・通貨をおおまかに推定。<b>位置情報の許可なしで</b>言語や通貨の初期値を決めるのに使える（精度は市区町村レベルで不正確なことも）。', prompt:'初回アクセス時にipapi.coで国を判定して、日本なら日本語・円、それ以外は英語・ドルを初期表示にして。' }),
@@ -177,7 +177,7 @@ TABS.push({
   id:'japan', label:'日本の公共データ', icon:'⛩',
   intro:'国・自治体・公的機関が公開しているデータやAPI。<b>無料で信頼性が高い</b>ものが多い一方、利用登録（アプリケーションID）が必要なものもあります。出典の明記を忘れずに。',
   sections:[
-    { title:'すぐ使える（キー不要）', layout:'cards lg', items:[
+    { title:'すぐ使える（キー不要）', layout:'rows', items:[
       API({ name:'祝日API（holidays-jp）', host:'holidays-jp.github.io', jp:true, free:'無料', cors:true, tags:['カレンダーに必須'], url:'https://holidays-jp.github.io/',
         ep:'https://holidays-jp.github.io/api/v1/date.json',
         desc:'日本の祝日（前年〜翌年）を「日付: 祝日名」のJSONで返す。内閣府のデータが元。', prompt:'カレンダーアプリで、holidays-jpのAPIから祝日を取得して、祝日の日付を赤字にして祝日名を表示して。' }),

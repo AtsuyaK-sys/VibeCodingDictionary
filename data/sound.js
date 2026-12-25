@@ -9,6 +9,7 @@ function ctx(){
 }
 // 音色1つ: 周波数を f→f2 へ変化させ、音量エンベロープを付ける
 function tone(o){
+  if (REC){ REC.push(o); return; }
   const a = ctx(), t = a.currentTime + (o.at || 0);
   const osc = a.createOscillator(), g = a.createGain();
   osc.type = o.type || 'sine';
@@ -21,8 +22,9 @@ function tone(o){
   else g.gain.exponentialRampToValueAtTime(.0001, t + D);
   osc.connect(g).connect(o.dest || master); osc.start(t); osc.stop(t + D + .05);
 }
-let noiseBuf = null;
+let noiseBuf = null, REC = null;   // REC：絵を作る間だけ、鳴らさずに音の中身を集める
 function noise(o){
+  if (REC){ REC.push(Object.assign({ n:1 }, o)); return; }
   const a = ctx(), t = a.currentTime + (o.at || 0);
   if (!noiseBuf){ noiseBuf = a.createBuffer(1, a.sampleRate * 2, a.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
   const src = a.createBufferSource(); src.buffer = noiseBuf;
@@ -63,13 +65,27 @@ const SFX = {
   thunder: () => { noise({ f:600, f2:40, dur:2.2, vol:.7, attack:.02 }); noise({ f:3000, f2:200, dur:.25, vol:.4 }); },
   rain:    () => { for (let i = 0; i < 60; i++) noise({ filter:'highpass', f:2500 + Math.random() * 3000, at:Math.random() * 2, dur:.02, vol:.08 + Math.random() * .1 }); },
 };
+/* 効果音の絵：レシピをそのまま図にする（横＝時間、縦＝音の高さ、太さ＝音量。灰色はノイズ）。REC に受け皿を入れて呼ぶと、鳴らさずに中身だけ集まる */
+function pic(k){
+  REC = []; SFX[k](); const q = REC; REC = null;
+  const W = 200, H = 64, dur = (o) => o.dur || (o.n ? .3 : .2), T = Math.max(.16, ...q.map(o => (o.at || 0) + dur(o)));
+  const X = (t) => 3 + t / T * (W - 6), Y = (f) => H - 7 - Math.log2(Math.max(40, Math.min(6000, f)) / 40) / Math.log2(150) * (H - 14);
+  const one = (o) => { const d = dur(o), n = o.vib ? 60 : 14, up = [], lo = [], v = o.vol == null ? .3 : o.vol, half = o.n ? 16 : 2.5 + 9 * Math.sqrt(v), at = o.at || 0, slide = o.n ? d : (o.slide || d), minW = 8;
+    if (o.n && d > .025 && d < .06) return `<path class="n" d="${[1, .62, .86, .4, .55, .25, .3, .14].map((k, i) => { const x = X(at) + i * (X(d) - X(0)) / 8, y = Y(o.f), e = 24 * k; return `M${x.toFixed(1)} ${(y - e * .5).toFixed(1)}h2.4v${e.toFixed(1)}h-2.4z`; }).join('')}"/>`;
+    for (let i = 0; i <= n; i++){ const p = i / n, t = p * d, f = o.f2 ? o.f * Math.pow(o.f2 / o.f, Math.min(1, t / slide)) : o.f, y = Y(f + (o.vib ? Math.sin(t * o.vib * 6.283) * (o.vibDepth || 30) * 2 : 0)), x = X(at) + Math.max(minW, X(d) - X(0)) * p, a = o.attack ? Math.min(1, t / o.attack) : 1, e = half * a * (o.sustain ? 1 : Math.max(.1, 1 - p));
+      if (o.n && (!o.filter || o.filter === 'lowpass')){ const top = H - 5 - (H - 5 - y) * a * Math.max(.06, 1 - p * .9); up.push(`${x.toFixed(1)} ${top.toFixed(1)}`); lo.push(`${x.toFixed(1)} ${H - 4}`); } else { up.push(`${x.toFixed(1)} ${(y - e).toFixed(1)}`); lo.push(`${x.toFixed(1)} ${(y + e).toFixed(1)}`); } }
+    return `<path class="${o.n ? 'n' : 't'}" d="M${up.join('L')}L${lo.reverse().join('L')}z"/>`; };
+  return `<span class="snd-pic" style="--t:${T.toFixed(2)}s"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${q.slice().sort((a, b) => (b.n || 0) - (a.n || 0)).map(one).join('')}</svg><i></i></span>`;
+}
+/* 和音の絵：鍵盤に、押さえる音の印を付ける */
+function keys(ns){ const on = (i) => ns.includes(i) ? ' class="on"' : ''; return `<svg class="snd-kb" viewBox="0 0 144 52" aria-hidden="true">${[0, 2, 4, 5, 7, 9, 11, 12, 14].map((n, i) => `<rect x="${i * 16 + .75}" y="0" width="14.5" height="52"${on(n)}/>`).join('')}<g>${[[1, 1], [3, 2], [6, 4], [8, 5], [10, 6], [13, 8]].map(([n, x]) => `<rect x="${x * 16 - 5}" y="0" width="10" height="31"${on(n)}/>`).join('')}</g></svg>`; }
 const sfxItem = (k, name, en, desc, prompt, tags) => ({ name, en, desc, prompt, tags, h:110, stage:'free',
-  demo:`<div class="snd"><button class="snd-play" data-k="${k}" aria-label="${name}を再生">▶</button><span class="snd-wave"></span></div>`,
+  demo:`<div class="snd"><button class="snd-play" data-k="${k}" aria-label="${name}を再生">▶</button>${pic(k)}</div>`,
   init:(el) => { const b = $(el, '.snd-play'); b.onclick = () => { SFX[k](); b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }; }, replay:false });
 
 TABS.push({
   id:'sfx', label:'効果音（SE）', icon:'♪',
-  intro:'▶を押すと、その場で合成した効果音が鳴ります（音量に注意）。<b>すべて音声ファイルなし・Web Audio APIだけ</b>で作っているので、同じ考え方でアプリやゲームに組み込めます。「レシピ」をAIに渡せば同じ系統の音を作ってもらえます。',
+  intro:'▶を押すと、その場で合成した効果音が鳴ります（音量に注意）。<b>すべて音声ファイルなし・Web Audio APIだけ</b>で作っているので、同じ考え方でアプリやゲームに組み込めます。「レシピ」をAIに渡せば同じ系統の音を作ってもらえます。▶の横の絵は、横が時間、縦が音の高さ、太さが音量で、灰色は「ザー」というノイズの音です。',
   sections:[
     { title:'UI・操作音', note:'UIの音は<b>短く・小さく・控えめ</b>が鉄則。鳴らす場面を絞り、オフにできる設定を付けましょう。', items:[
       sfxItem('click', 'クリック', 'click / tap', 'カチッという短い音。ボタンやキー入力の手応え。', 'ボタンを押したときに、30msの短い「カチッ」というクリック音をWeb Audio APIで鳴らして（音声ファイルなし）。', ['UI']),
@@ -117,12 +133,12 @@ TABS.push({
   intro:'音の基本要素（波形・音程・和音・音階・リズム）を、鳴らしながら確認できます。BGMの生成AIに指示したり、音楽アプリ・リズムゲームを作ったりするときの土台になります。',
   sections:[
     { title:'波形と音色', items:[
-      { name:'4つの基本波形', en:'Sine / Square / Sawtooth / Triangle', h:200, stage:'free', wide:true,
-        demo:'<div class="snd-grid">' + [['sine', 'サイン波', 'やわらかく純粋。時報・口笛・電子音'], ['square', '矩形波', 'ファミコン風。中空の明るい音'], ['sawtooth', 'のこぎり波', 'ギラギラ明るい。シンセのリード・ブラス'], ['triangle', '三角波', 'サインと矩形の中間。フルート的']].map(w => `<button class="snd-w" data-w="${w[0]}"><canvas width="160" height="60"></canvas><b>${w[1]}</b><small>${w[0]}</small><span>${w[2]}</span></button>`).join('') + '</div>',
-        init:(el) => { $$(el, '.snd-w').forEach(b => { const c = $(b, 'canvas'), g = c.getContext('2d'), w = b.dataset.w; g.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent'); g.lineWidth = 2.5; g.beginPath(); for (let x = 0; x <= 160; x++){ const p = (x / 160 * 2) % 1; const y = w === 'sine' ? Math.sin(p * Math.PI * 2) : w === 'square' ? (p < .5 ? 1 : -1) : w === 'sawtooth' ? 1 - 2 * p : (p < .5 ? 4 * p - 1 : 3 - 4 * p); x ? g.lineTo(x, 30 - y * 22) : g.moveTo(x, 30 - y * 22); } g.stroke(); b.onclick = () => tone({ f:N(60), type:w, dur:.8, vol:w === 'sine' || w === 'triangle' ? .35 : .15, sustain:true, release:.2 }); }); },
+      { name:'4つの基本波形', en:'Sine / Square / Sawtooth / Triangle', h:0, stage:'free', wide:true,
+        demo:'<div class="snd-grid">' + [['sine', 'サイン波', 'やわらかく純粋。時報・口笛・電子音'], ['square', '矩形波', 'ファミコン風。中空の明るい音'], ['sawtooth', 'のこぎり波', 'ギラギラ明るい。シンセのリード・ブラス'], ['triangle', '三角波', 'サインと矩形の中間。フルート的']].map(w => `<button class="snd-w" data-w="${w[0]}"><canvas width="480" height="180"></canvas><b>${w[1]}</b><small>${w[0]}</small><span>${w[2]}</span></button>`).join('') + '</div>',
+        init:(el) => { $$(el, '.snd-w').forEach(b => { const c = $(b, 'canvas'), g = c.getContext('2d'), w = b.dataset.w; g.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent'); g.scale(3, 3); g.lineWidth = 3; g.beginPath(); for (let x = 0; x <= 160; x++){ const p = (x / 160 * 2) % 1; const y = w === 'sine' ? Math.sin(p * Math.PI * 2) : w === 'square' ? (p < .5 ? 1 : -1) : w === 'sawtooth' ? 1 - 2 * p : (p < .5 ? 4 * p - 1 : 3 - 4 * p); x ? g.lineTo(x, 30 - y * 22) : g.moveTo(x, 30 - y * 22); } g.stroke(); b.onclick = () => tone({ f:N(60), type:w, dur:.8, vol:w === 'sine' || w === 'triangle' ? .35 : .15, sustain:true, release:.2 }); }); },
         desc:'電子音の音色は波形で決まる。<b>倍音（高い成分）が多いほど明るく派手</b>な音になる（サイン＜三角＜矩形＜のこぎり）。押すと同じ高さ（ド）で鳴り比べられる。', prompt:'Web Audio APIのOscillatorNodeで、波形（sine/square/sawtooth/triangle）を切り替えられる簡単なシンセサイザーを作って。鍵盤はPCキーボードのA〜Kに割り当てて。' },
-      { name:'エンベロープ（ADSR）', en:'Attack / Decay / Sustain / Release', h:200, stage:'free',
-        demo:'<div class="snd-adsr"><svg viewBox="0 0 200 70"><polyline points="" /></svg><div class="snd-sl">' + [['A', 'アタック', .01, 1, .02], ['D', 'ディケイ', .01, 1, .2], ['S', 'サステイン', 0, 1, .5], ['R', 'リリース', .01, 2, .4]].map(s => `<label>${s[0]}<input type="range" min="${s[2]}" max="${s[3]}" step="0.01" value="${s[4]}" data-k="${s[0]}"></label>`).join('') + '</div><button class="snd-btn">▶ 鳴らす</button></div>',
+      { name:'エンベロープ（ADSR）', en:'Attack / Decay / Sustain / Release', h:0, stage:'free', wide:true,
+        demo:'<div class="snd-adsr"><svg viewBox="0 0 200 70" preserveAspectRatio="none"><polyline points="" /></svg><div><div class="snd-sl">' + [['A', 'アタック', .01, 1, .02], ['D', 'ディケイ', .01, 1, .2], ['S', 'サステイン', 0, 1, .5], ['R', 'リリース', .01, 2, .4]].map(s => `<label><span><b>${s[0]}</b>${s[1]}</span><input type="range" min="${s[2]}" max="${s[3]}" step="0.01" value="${s[4]}" data-k="${s[0]}"></label>`).join('') + '</div><button class="snd-btn">▶ 鳴らす</button></div></div>',
         init:(el) => { const ins = $$(el, 'input'), pl = $(el, 'polyline'); const v = () => Object.fromEntries(ins.map(i => [i.dataset.k, +i.value])); const draw = () => { const p = v(); const tot = p.A + p.D + .4 + p.R, X = (t) => t / tot * 196 + 2; pl.setAttribute('points', `${X(0)},66 ${X(p.A)},4 ${X(p.A + p.D)},${66 - p.S * 62} ${X(p.A + p.D + .4)},${66 - p.S * 62} ${X(tot)},66`); }; ins.forEach(i => i.oninput = draw); draw(); $(el, '.snd-btn').onclick = () => { const a = ctx(), p = v(), t = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = 'sawtooth'; o.frequency.value = N(57); const f = a.createBiquadFilter(); f.frequency.value = 1800; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.25, t + p.A); g.gain.linearRampToValueAtTime(.25 * p.S + .0001, t + p.A + p.D); g.gain.setValueAtTime(.25 * p.S + .0001, t + p.A + p.D + .4); g.gain.linearRampToValueAtTime(0, t + p.A + p.D + .4 + p.R); o.connect(f).connect(g).connect(master); o.start(t); o.stop(t + p.A + p.D + .5 + p.R); }; },
         desc:'音量の時間変化。<b>A</b>＝鳴り始めの速さ、<b>D</b>＝ピークから落ちる時間、<b>S</b>＝押している間の音量、<b>R</b>＝離した後の余韻。Aを短く＝ピアノ・打楽器的、Aを長く＝ストリングス・パッド的。', prompt:'シンセの音にADSRエンベロープを付けて、各値をスライダーで調整できるようにして。' },
     ]},
@@ -136,8 +152,8 @@ TABS.push({
       ['ディミニッシュ', 'Cdim', [0, 3, 6], '不安・不穏・ホラー'],
       ['オーギュメント', 'Caug', [0, 4, 8], '不思議・夢・ミステリアス'],
       ['アド・ナインス', 'Cadd9', [0, 4, 7, 14], '透明感・広がり・エモい'],
-    ].map(c => ({ name:c[0], en:c[1], desc:c[3], h:100, stage:'free', replay:false, search:c[1],
-      demo:`<div class="snd"><button class="snd-play" aria-label="${c[0]}を再生">▶</button><span class="snd-notes">${c[2].map(i => ['ド','ド#','レ','ミ♭','ミ','ファ','ファ#','ソ','ソ#','ラ','シ♭','シ','ド','レ♭','レ'][i]).join('・')}</span></div>`,
+    ].map(c => ({ name:c[0], en:c[1], desc:c[3], h:116, stage:'free', replay:false, search:c[1],
+      demo:`<div class="snd"><button class="snd-play" aria-label="${c[0]}を再生">▶</button><span class="snd-ch">${keys(c[2])}<span class="snd-notes">${c[2].map(i => ['ド','ド#','レ','ミ♭','ミ','ファ','ファ#','ソ','ソ#','ラ','シ♭','シ','ド','レ♭','レ'][i]).join('・')}</span></span></div>`,
       init:(el) => { $(el, '.snd-play').onclick = () => c[2].forEach((i, k) => { tone({ f:N(60 + i), at:k * .03, dur:1.4, type:'triangle', vol:.16 }); }); } })) },
     { title:'音階（スケール）', note:'メロディに使う音の並び。<b>日本らしさ・沖縄らしさ</b>も音階で出せます。', items:[
       ['メジャースケール', 'Major（ドレミファソラシド）', [0, 2, 4, 5, 7, 9, 11, 12], '明るい。最も基本的な音階'],
@@ -148,15 +164,15 @@ TABS.push({
       ['琉球音階', 'Ryukyu scale', [0, 4, 5, 7, 11, 12], '沖縄民謡の明るく南国的な響き'],
       ['全音音階', 'Whole Tone', [0, 2, 4, 6, 8, 10, 12], '夢の中・魔法・回想'],
       ['クロマチック', 'Chromatic（半音階）', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], '緊張感・コミカルな動き'],
-    ].map(s => ({ name:s[0], en:s[1], desc:s[3], h:100, stage:'free', replay:false, search:s[1],
-      demo:`<div class="snd"><button class="snd-play" aria-label="${s[0]}を再生">▶</button><span class="snd-keys">${s[2].map(() => '<i></i>').join('')}</span></div>`,
+    ].map(s => ({ name:s[0], en:s[1], desc:s[3], h:116, stage:'free', replay:false, search:s[1],
+      demo:`<div class="snd"><button class="snd-play" aria-label="${s[0]}を再生">▶</button><span class="snd-keys">${s[2].map(i => `<i style="height:${18 + i * 4}px"></i>`).join('')}</span></div>`,
       init:(el) => { const ks = $$(el, '.snd-keys i'); $(el, '.snd-play').onclick = () => s[2].forEach((i, k) => { tone({ f:N(62 + i), at:k * .2, dur:.35, type:'triangle', vol:.22 }); setTimeout(() => { ks[k].classList.add('on'); setTimeout(() => ks[k].classList.remove('on'), 200); }, k * 200); }); } })) },
-    { title:'リズムとテンポ', items:[
-      { name:'メトロノーム（BPM）', en:'Tempo / Beats Per Minute', h:170, stage:'free',
+    { title:'リズムとテンポ', layout:'cards lg', items:[
+      { name:'メトロノーム（BPM）', en:'Tempo / Beats Per Minute', h:0, stage:'free',
         demo:'<div class="snd-metro"><div class="beats"><i></i><i></i><i></i><i></i></div><label><b class="bpm">100</b> BPM <input type="range" min="50" max="200" value="100"></label><span class="tname">Moderato（中くらい）</span><button class="snd-btn">▶ スタート</button></div>',
         init:(el) => { let on = false, timer = null, k = 0; const r = $(el, 'input'), b = $(el, '.bpm'), tn = $(el, '.tname'), bs = $$(el, '.beats i'), btn = $(el, '.snd-btn'); const name = (v) => v < 66 ? 'Adagio（ゆっくり）' : v < 80 ? 'Andante（歩く速さ）' : v < 110 ? 'Moderato（中くらい）' : v < 150 ? 'Allegro（速く）' : 'Presto（とても速く）'; r.oninput = () => { b.textContent = r.value; tn.textContent = name(+r.value); if (on){ stop(); start(); } }; const tick = () => { tone({ f:k % 4 ? 1000 : 1600, dur:.04, type:'square', vol:.12, sustain:true }); bs.forEach((x, j) => x.classList.toggle('on', j === k % 4)); k++; }; const start = () => { on = true; btn.textContent = '■ ストップ'; tick(); timer = setInterval(tick, 60000 / r.value); }; const stop = () => { on = false; btn.textContent = '▶ スタート'; clearInterval(timer); bs.forEach(x => x.classList.remove('on')); k = 0; }; btn.onclick = () => on ? stop() : start(); return stop; },
         desc:'BPM＝1分間の拍の数。曲の速さの目安：<b>60〜80</b> バラード・Lo-fi、<b>90〜110</b> ヒップホップ・ポップ、<b>120〜130</b> ハウス・ダンス、<b>140〜180</b> ドラムンベース・速いロック。リズムゲームや動画のカット割りの基準にも。', prompt:'BPMを指定すると正確なタイミングで鳴るメトロノームを作って。setIntervalではなくAudioContextの時間で先読みスケジューリングして、ズレないようにして。' },
-      { name:'ドラムマシン（ステップシーケンサー）', en:'Step Sequencer / Drum Machine', h:230, stage:'free', wide:true,
+      { name:'ドラムマシン（ステップシーケンサー）', en:'Step Sequencer / Drum Machine', h:0, stage:'free', wide:true,
         demo:'<div class="snd-seq"><div class="rows"></div><div class="ctl"><button class="snd-btn">▶ 再生</button><label>BPM <input type="range" min="70" max="160" value="92"><b>92</b></label><button class="snd-btn ghost" data-p="lofi">Lo-fi</button><button class="snd-btn ghost" data-p="house">ハウス</button><button class="snd-btn ghost" data-p="rock">ロック</button><button class="snd-btn ghost" data-p="clear">クリア</button></div></div>',
         init:(el) => {
           const inst = [['キック', () => tone({ f:150, f2:40, dur:.35, vol:.9, slide:.12 })], ['スネア', () => { noise({ filter:'highpass', f:1200, dur:.18, vol:.5 }); tone({ f:220, f2:150, dur:.1, vol:.25 }); }], ['ハイハット', () => noise({ filter:'highpass', f:7000, dur:.05, vol:.3 })], ['クラップ', () => [0, .012, .024].forEach(at => noise({ filter:'bandpass', f:1500, q:1.5, at, dur:.09, vol:.5 }))]];

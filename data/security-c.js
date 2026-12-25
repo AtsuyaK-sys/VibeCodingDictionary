@@ -3,7 +3,7 @@
 const { $, stepper } = KIT;
 const { S, C, T } = window.SCH;
 // P(名前, 英語, 説明, 危ない書き方, 安全な書き方, AIへの指示, タグ)
-const P = (name, en, desc, bad, good, prompt, tags) => ({ name, en, desc, prompt, tags, code:bad, codeLabel:'❌ 危ない書き方', code2:good, code2Label:'✅ 安全な書き方' });
+const P = (name, en, desc, bad, good, prompt, tags) => ({ name, en, desc, prompt, tags, code:bad, codeLabel:'✗ 危ない書き方', code2:good, code2Label:'✓ 安全な書き方' });
 const CK = (name, en, desc, prompt, tags) => ({ name, en, desc, prompt, tags, check:true });
 function progress(el){
   const panel = el.closest('.panel');
@@ -155,7 +155,7 @@ TABS.push({ id:'ops', label:'公開・運用チェック', icon:'✓',
         init:(el) => stepper(el, ['<b>落ち着いて記録を始める</b>。気づいた時刻・状況・画面をメモ・スクショ。', '<b>被害の拡大を止める</b>：漏れたキーの無効化、怪しいアカウントの停止、必要ならサービスの一時停止（メンテナンス表示）。', '<b>範囲を調べる</b>：いつから・どのデータが・何人分。ログ・DB・請求履歴を確認。', '<b>原因を塞ぐ</b>：コードや設定を修正し、同じ手口が使えないことを確認してから再開。', '<b>知らせる</b>：影響を受けた利用者へ連絡。個人情報の漏えいで要件に当たる場合は個人情報保護委員会への報告と本人への通知（義務）。', '<b>振り返る</b>：なぜ起きたか・どう防ぐかをまとめ、チェックリストに追加する。'], { title:'個人開発でも、手順を決めておくだけで慌てずに済みます' }),
         desc:'セキュリティ事故は「起きない前提」ではなく「起きたときに被害を小さくする」準備が大切です。キーの無効化方法・サービスの止め方・連絡先を、平時に確認しておきましょう。',
         prompt:'このサービスでセキュリティ事故（APIキー流出・不正アクセス・個人情報漏えい）が起きたときの対応手順書を作って。キーの無効化方法、サービスの一時停止方法、ログの確認場所、利用者への連絡文のテンプレートを含めて。' },
-    ]),
+    ], null, true),
     { title:'アカウントを守る', layout:'rows', items:[
       CK('GitHubに2段階認証', 'GitHub 2FA', 'コードの改ざん・秘密の窃取を防ぐ。パスキーや認証アプリで。'),
       CK('ホスティング・DBサービスに2段階認証', 'Vercel / Supabase / Firebase 2FA', '本番環境と全データにつながる入口。'),

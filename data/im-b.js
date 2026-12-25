@@ -4,15 +4,15 @@ const { $, $$, esc, seg } = KIT;
 const { S, C, T, verdict, sorter } = IMX;
 
 /* ================= 4. 直す ================= */
-const W = 360, H = 200, TAG = { x:58, y:104, w:84, h:26 }, PLATE = { x:238, y:150, w:90, h:24 };
+const W = 360, H = 200, K = 2, TAG = { x:58, y:104, w:84, h:26 }, PLATE = { x:238, y:150, w:90, h:24 };
 function scene(ctx, css){
   const v = (n, f) => (css.getPropertyValue(n) || '').trim() || f;
   ctx.fillStyle = v('--surface', '#fff'); ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = v('--border', '#ddd'); ctx.fillRect(0, 176, W, 24);
-  ctx.fillStyle = '#8fa8c8'; ctx.beginPath(); ctx.arc(100, 50, 24, 0, 7); ctx.fill(); ctx.fillRect(66, 78, 68, 98);
+  ctx.fillStyle = v('--border-strong', '#b4bbc4'); ctx.fillRect(0, 176, W, 24);
+  ctx.fillStyle = '#137687'; ctx.beginPath(); ctx.arc(100, 50, 24, 0, 7); ctx.fill(); ctx.fillRect(66, 78, 68, 98);
   ctx.fillStyle = '#fff'; ctx.fillRect(TAG.x, TAG.y, TAG.w, TAG.h); ctx.strokeStyle = '#333'; ctx.strokeRect(TAG.x, TAG.y, TAG.w, TAG.h);
   ctx.fillStyle = '#111'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('山田 太郎', TAG.x + TAG.w / 2, TAG.y + TAG.h / 2 + 1);
-  ctx.fillStyle = '#c0504d'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(200, 96, 160, 70, 14) : ctx.rect(200, 96, 160, 70); ctx.fill(); ctx.fillStyle = '#9cc3e6'; ctx.fillRect(222, 104, 54, 26); ctx.fillRect(284, 104, 54, 26);
+  ctx.fillStyle = '#d63d22'; ctx.beginPath(); ctx.moveTo(224, 86); ctx.lineTo(328, 86); ctx.lineTo(352, 128); ctx.lineTo(352, 172); ctx.lineTo(200, 172); ctx.lineTo(200, 128); ctx.fill(); ctx.fillStyle = '#93c9e8'; ctx.beginPath(); ctx.moveTo(232, 96); ctx.lineTo(320, 96); ctx.lineTo(336, 126); ctx.lineTo(216, 126); ctx.fill();
   ctx.fillStyle = '#333'; ctx.beginPath(); ctx.arc(232, 172, 13, 0, 7); ctx.arc(330, 172, 13, 0, 7); ctx.fill();
   ctx.fillStyle = '#fff'; ctx.fillRect(PLATE.x, PLATE.y, PLATE.w, PLATE.h); ctx.strokeStyle = '#2b8a3e'; ctx.lineWidth = 2; ctx.strokeRect(PLATE.x, PLATE.y, PLATE.w, PLATE.h); ctx.lineWidth = 1;
   ctx.fillStyle = '#2b8a3e'; ctx.font = 'bold 13px sans-serif'; ctx.fillText('品川 12-34', PLATE.x + PLATE.w / 2, PLATE.y + PLATE.h / 2 + 1);
@@ -21,13 +21,13 @@ TABS.push({ id:'edit', label:'直す', icon:'🎨',
   intro:'切り抜き・明るさ・背景を消す・モザイクなど、画像を<b>直す</b>仕事は、AI でとても手軽になりました。人に見せる前に、<b>写っている人や情報を隠す</b>のも大事な直し方です。',
   sections:[
     C('触って理解する', [
-      { name:'モザイクで隠す', en:'Pixelate to hide', h:330, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="kt-row"><b class="im-k">隠す所</b><span class="s1"></span></div><div class="im-ctl"><b>モザイクの粗さ</b><input type="range" class="bk" min="1" max="30" value="4" aria-label="モザイクの粗さ"><em></em></div><div class="im-cv kt-grow"><canvas width="360" height="200" aria-label="名札と車の絵に、モザイクをかけた結果"></canvas></div><div class="kt-verdict res"></div></div>',
+      { name:'モザイクで隠す', en:'Pixelate to hide', wide:true, tags:['体験','最重要'],
+        demo:'<div class="kt"><div class="kt-row"><b class="im-k">隠す所</b><span class="s1"></span></div><div class="im-ctl"><b>モザイクの粗さ</b><input type="range" class="bk" min="1" max="30" value="4" aria-label="モザイクの粗さ"><em></em></div><div class="im-cv"><canvas width="720" height="400" aria-label="名札と車の絵に、モザイクをかけた結果"></canvas></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const cv = $(el, 'canvas'), ctx = cv.getContext('2d'); let which = 2;
-          const run = () => { const b = +$(el, '.bk').value; scene(ctx, getComputedStyle(el));
+          const run = () => { const b = +$(el, '.bk').value; ctx.setTransform(K, 0, 0, K, 0, 0); scene(ctx, getComputedStyle(el));
             const rs = which === 0 ? [TAG] : which === 1 ? [PLATE] : [TAG, PLATE];
             if (b >= 30){ ctx.fillStyle = '#222'; rs.forEach(r => ctx.fillRect(r.x, r.y, r.w, r.h)); }
-            else if (b > 1){ const img = ctx.getImageData(0, 0, W, H); rs.forEach(r => IMC.pixelate(img.data, W, H, r, b)); ctx.putImageData(img, 0, 0); }
+            else if (b > 1){ const img = ctx.getImageData(0, 0, W * K, H * K); rs.forEach(r => IMC.pixelate(img.data, W * K, H * K, { x:r.x * K, y:r.y * K, w:r.w * K, h:r.h * K }, b * K)); ctx.putImageData(img, 0, 0); }
             $(el, '.bk').nextElementSibling.textContent = b >= 30 ? '塗りつぶし' : b === 1 ? 'なし' : b + ' px';
             verdict($(el, '.res'), b === 1 ? 'bad' : b < 8 ? 'warn' : 'ok', b === 1 ? '何も隠れていません。' : b < 8 ? `粗さ ${b} px では、字の形が少し残ります。細かいモザイクは、読めてしまうことがあります。` : b >= 30 ? '✓ 塗りつぶしは、いちばん確実な隠し方です。' : '✓ 字は読めなくなりました。ぼかしより、粗いモザイクか塗りつぶしが確実です。'); };
           $(el, '.bk').oninput = run;
@@ -49,8 +49,8 @@ TABS.push({ id:'privacy', label:'写真の注意', icon:'🛡',
   intro:'写真には、写っている物のほかに、<b>撮った場所や日時</b>などの情報が入っていることがあります。人に送る・SNS に載せる・AI に渡す前に、<b>写っている物</b>と<b>入っている情報</b>の両方を見ます。',
   sections:[
     C('触って理解する', [
-      { name:'写真に入っている情報', en:'Photo metadata', h:340, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="im-meta mt kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
+      { name:'写真に入っている情報', en:'Photo metadata', wide:true, tags:['体験','最重要'],
+        demo:'<div class="kt"><div class="im-meta mt"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const keep = { gps:true, time:true, device:true, owner:true };
           $(el, '.mt').innerHTML = `<table><thead><tr><th>入っている情報</th><th>中身（例）</th><th>残す</th></tr></thead><tbody>${IMC.META.map(([k, l, v]) => `<tr><td>${l}</td><td><code>${esc(v)}</code></td><td><input type="checkbox" data-k="${k}" checked aria-label="${l}を残す"></td></tr>`).join('')}</tbody></table>`;
           const run = () => { $$(el, '.mt input').forEach(x => keep[x.dataset.k] = x.checked); const r = IMC.meta(keep);
@@ -72,8 +72,8 @@ TABS.push({ id:'create', label:'作る', icon:'✨',
   intro:'画像を作る AI には、<b>何を・どんな絵柄で・どんな構図で</b>を具体的に伝えるほど、思った画像に近づきます。作った画像を使うときは、<b>権利</b>と<b>AI で作ったことの表示</b>に気をつけます。',
   sections:[
     C('触って理解する', [
-      { name:'画像を作る頼み方', en:'Image prompt', h:360, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="im-form fm"></div><pre class="im-out out kt-grow"></pre><div class="kt-verdict res"></div></div>',
+      { name:'画像を作る頼み方', en:'Image prompt', wide:true, tags:['体験','最重要'],
+        demo:'<div class="kt"><div class="im-two"><div class="im-form fm"></div><pre class="im-out out"></pre></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const ex = { subject:'春の公園で、桜の下でお弁当を食べる家族', style:'やわらかい水彩画', comp:'', light:'', ratio:'', avoid:'' };
           const ph = { subject:'例：春の公園で…', style:'例：水彩画・写真のよう', comp:'例：遠くから全体を', light:'例：朝のやわらかい光', ratio:'例：16:9・正方形', avoid:'例：文字・ロゴ' };
           $(el, '.fm').innerHTML = IMC.PARTS.map(([k, l, need]) => `<label><b>${l}${need ? '<i>必須</i>' : ''}</b><input class="kt-in" data-k="${k}" value="${esc(ex[k])}" placeholder="${esc(ph[k])}"></label>`).join('');
@@ -112,8 +112,8 @@ TABS.push({ id:'ai', label:'AI に頼む', icon:'🤖',
   intro:'画像の AI は、<b>読みまちがい</b>・<b>写っている物</b>・<b>作った画像の権利と表示</b>の3つを確かめれば、安心して使えます。',
   sections:[
     C('触って理解する', [
-      { name:'その使い方、だいじょうぶ？', en:'Check your use', h:380, wide:true, tags:['クイズ','最重要'],
-        demo:'<div class="kt"><div class="im-qs qz kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
+      { name:'その使い方、だいじょうぶ？', en:'Check your use', wide:true, tags:['クイズ','最重要'],
+        demo:'<div class="kt"><div class="im-qs qz"></div><div class="kt-verdict res"></div></div>',
         init:(el) => sorter(el, AIQ, ['だいじょうぶ', '直したほうがよい']),
         desc:'読み取りは<b>元と見比べる</b>、写真は<b>写っている人と情報を確かめる</b>、作った画像は<b>権利と表示を確かめる</b>。この3つを習慣にします。',
         prompt:'この写真（貼る）を SNS に載せたい。写っている物の中で、個人の情報や場所が分かりそうな物があれば、一覧にして。' },

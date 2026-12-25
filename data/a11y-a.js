@@ -18,7 +18,7 @@ let UID = 0;
 })();
 
 /* ---------- 見本の小さなページ（よくない作り / 配慮した作り） ---------- */
-const LOGO = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28"><rect width="28" height="28" rx="6" fill="#1e3a8a"/><path d="M8 18c3-8 9-8 12 0" stroke="#fde68a" stroke-width="3" fill="none"/></svg>');
+const LOGO = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28"><rect width="28" height="28" fill="#233f9f"/><path d="M7 19a7 7 0 0 1 14 0z" fill="#efbb35"/></svg>');
 function sample(good){ const u = 'ax' + (++UID);
   return good ? `<div class="ax-mini" lang="ja">
   <header class="ax-top"><img src="${LOGO}" alt="" width="28" height="28"><h1 class="ax-big">サンプル商店</h1></header>
@@ -96,19 +96,19 @@ window.AXH = { S, C, T, L, verdict, MK, sample, noNav, roleOf, nameOf, textOf, a
 /* ================= 1. 基本と体験 ================= */
 const MODES = [['そのまま', ''], ['ぼやけて見える', 'ax-blur'], ['まぶしい・暗い', 'ax-dim'], ['1型色覚（赤）', 'ax-p'], ['2型色覚（緑）', 'ax-d'], ['画面を見ない', 'ax-hide']];
 const MODE_NOTE = [
-  'ふだんの見え方です。下のボタンで、いろいろな見え方・使い方に切り替えてみてください。',
+  'ふだんの見え方です。「見え方」のボタンで、いろいろな見え方・使い方に切り替えてみてください。',
   '視力が弱い（ロービジョン）、メガネを外している、疲れ目のときの見え方の例。<b>小さい文字・薄い文字</b>から読めなくなります。拡大して使う人も多くいます。',
   '屋外の日差しの下、画面の明るさを下げているときなど。<b>コントラストが低い色</b>は、誰にとっても読みにくくなります。',
   '赤が暗く見え、赤と緑の区別がつきにくい見え方の近似。日本人男性の約5%が、なんらかの色覚の特性を持つといわれます。<b>「●在庫あり／●在庫なし」を色だけで区別</b>すると伝わりません。',
   '緑と赤の区別がつきにくい見え方の近似（色覚の特性でもっとも多いタイプ）。',
-  '目の見えない人は、<b>スクリーンリーダー</b>（読み上げソフト）で、ページの中身を上から順に音声で聞きます。右に、このページがどう読まれるかの例を出しています。',
+  '目の見えない人は、<b>スクリーンリーダー</b>（読み上げソフト）で、ページの中身を上から順に音声で聞きます。「読み上げの例」に、このページがどう読まれるかを出しています。',
 ];
 TABS.push({ id:'basics', label:'基本と体験', icon:'🧭',
   intro:'アクセシビリティは、<b>障害のある人・高齢の人・一時的にけがをしている人・まぶしい屋外にいる人</b>など、いろいろな状況の人が<b>同じように使える</b>ようにすることです。特別な機能を足すことより、<b>正しい HTML・十分なコントラスト・キーボードで操作できる</b>といった基本を守ることがほとんどです。公開前の短いチェックは <a href="release.html">公開・品質チェック辞典</a>、テストの方法は <a href="testing.html">テスト・品質辞典</a> にもあります。',
   sections:[
     C('触って理解する', [
       { name:'いろいろな見え方・使い方を体験', en:'Simulate', h:470, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="ax-row2"><span class="kt-lbl">作り</span><span class="s1"></span></div><div class="ax-row2"><span class="kt-lbl">見え方</span><span class="s2"></span></div><div class="ax-split"><div class="ax-frame fr"></div><div class="sayw" hidden><div class="kt-row"><span class="kt-lbl">読み上げの例</span><button type="button" class="kt-btn sm sp" style="margin-left:auto">🔊 声で聞く</button></div><ol class="ax-say"></ol></div></div><div class="kt-verdict note"></div></div>',
+        demo:'<div class="kt"><div class="ax-row2"><span class="kt-lbl">作り</span><span class="s1"></span></div><div class="ax-row2"><span class="kt-lbl">見え方</span><span class="s2"></span></div><div class="ax-split"><div class="ax-frame fr"></div><div class="sayw" hidden><div class="kt-row"><span class="kt-lbl">読み上げの例</span><button type="button" class="kt-btn sm sp" style="margin-left:auto">声で聞く</button></div><ol class="ax-say"></ol></div></div><div class="kt-verdict note"></div></div>',
         init:(el) => { let good = 0, mode = 0; const fr = $(el, '.fr'); noNav(fr);
           const up = () => { fr.innerHTML = sample(good); fr.className = 'ax-frame fr ' + MODES[mode][1]; const blind = mode === 5; $(el, '.sayw').hidden = !blind;
             if (blind) $(el, '.ax-say').innerHTML = sayList(announce($(fr, '.ax-mini')));
@@ -178,7 +178,7 @@ TABS.push({ id:'sr', label:'読み上げ', icon:'🔊',
   sections:[
     C('触って理解する', [
       { name:'スクリーンリーダーにはこう聞こえる', en:'What a screen reader hears', h:500, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="kt-row"><span class="sg"></span><button type="button" class="kt-btn sm sp" style="margin-left:auto">🔊 声で聞く</button><button type="button" class="kt-btn sm st">■ 止める</button></div><div class="ax-split"><div class="ax-frame fr"></div><div><span class="kt-lbl">読み上げの例（上から順に）</span><ol class="ax-say"></ol></div></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><span class="sg"></span><span class="ax-acts"><button type="button" class="kt-btn sm sp">声で聞く</button><button type="button" class="kt-btn sm st">■ 止める</button></span></div><div class="ax-split"><div class="ax-frame fr"></div><div><span class="kt-lbl">読み上げの例（上から順に）</span><ol class="ax-say"></ol></div></div></div>',
         init:(el) => { const fr = $(el, '.fr'); noNav(fr);
           $(el, '.sg').append(seg(['よくない作り', '配慮した作り'], (i) => { hush(); fr.innerHTML = sample(i); $(el, '.ax-say').innerHTML = sayList(announce($(fr, '.ax-mini'))); }, 0).el);
           $(el, '.sp').onclick = () => speak(announce($(fr, '.ax-mini')).map(x => x.t).join('、')); $(el, '.st').onclick = hush; return hush; },
@@ -243,15 +243,15 @@ TABS.push({ id:'color', label:'色と文字', icon:'🎨',
         init:(el) => { let good = 0, f = 0; const F = ['', 'ax-p', 'ax-d', 'ax-g'];
           const up = () => { const fr = $(el, '.fr'); fr.className = 'ax-frame fr ' + F[f];
             fr.innerHTML = `<div class="ax-mini" lang="ja"><div class="fld"><label>メールアドレス</label><input type="text" value="aki@example" style="border:2px solid ${good ? '#b91c1c' : '#e05252'}">${good ? '<span class="err">✕ 「@」のあとに「.com」などを入れてください</span>' : ''}</div>
-              <div class="ax-r" style="font-size:12px"><span style="color:${good ? '#166534' : '#3a9a3a'}">${good ? '✓ ' : '● '}受付中</span><span style="color:${good ? '#b91c1c' : '#d04040'}">${good ? '✕ ' : '● '}締め切り</span><span style="color:${good ? '#92400e' : '#d0a020'}">${good ? '△ ' : '● '}残りわずか</span></div>
-              <svg viewBox="0 0 220 70" style="width:100%;max-width:300px" role="img" aria-label="売上の推移。今年は去年より上回っている"><polyline points="10,55 60,45 110,40 160,28 210,15" fill="none" stroke="#d04040" stroke-width="3"${good ? '' : ''}/><polyline points="10,50 60,52 110,46 160,44 210,40" fill="none" stroke="#3a9a3a" stroke-width="3"${good ? ' stroke-dasharray="6 4"' : ''}/>${good ? '<text x="212" y="13" font-size="10" text-anchor="end" fill="#222">今年</text><text x="212" y="52" font-size="10" text-anchor="end" fill="#222">去年（点線）</text>' : '<rect x="10" y="2" width="8" height="4" fill="#d04040"/><text x="22" y="7" font-size="7" fill="#555">今年</text><rect x="45" y="2" width="8" height="4" fill="#3a9a3a"/><text x="57" y="7" font-size="7" fill="#555">去年</text>'}</svg></div>`;
+              <div class="ax-r"><span style="color:${good ? '#166534' : '#3a9a3a'}">${good ? '✓ ' : '● '}受付中</span><span style="color:${good ? '#b91c1c' : '#d04040'}">${good ? '✕ ' : '● '}締め切り</span><span style="color:${good ? '#92400e' : '#d0a020'}">${good ? '△ ' : '● '}残りわずか</span></div>
+              <svg viewBox="0 0 220 70" style="width:100%;max-width:300px" role="img" aria-label="売上の推移。今年は去年より上回っている"><polyline points="10,55 60,45 110,40 160,28 210,15" fill="none" stroke="#d04040" stroke-width="3"${good ? '' : ''}/><polyline points="10,50 60,52 110,46 160,44 210,40" fill="none" stroke="#3a9a3a" stroke-width="3"${good ? ' stroke-dasharray="6 4"' : ''}/>${good ? '<text x="212" y="13" font-size="10" text-anchor="end" fill="#222">今年</text><text x="212" y="52" font-size="10" text-anchor="end" fill="#222">去年（点線）</text>' : '<rect x="10" y="3" width="10" height="5" fill="#d04040"/><text x="24" y="10" font-size="10" fill="#545c66">今年</text><rect x="56" y="3" width="10" height="5" fill="#3a9a3a"/><text x="70" y="10" font-size="10" fill="#545c66">去年</text>'}</svg></div>`;
             verdict($(el, '.note'), good ? 'ok' : 'bad', good ? '色に加えて<b>文字・記号（✓ ✕ △）・線の種類（点線）・直接のラベル</b>で区別しています。色の見え方を変えても、意味は伝わります。' : 'エラーは赤い枠だけ、状態は●の色だけ、グラフは赤と緑の線だけ。見え方を切り替えると<b>区別がつかなくなります</b>（WCAG 1.4.1）。'); };
           $(el, '.s1').append(seg(['色だけ', '色＋文字・記号'], (i) => { good = i; up(); }, 0).el);
           $(el, '.s2').append(seg(['そのまま', '1型色覚', '2型色覚', '白黒'], (i) => { f = i; up(); }, 1).el); },
         desc:'白黒で印刷しても意味が通じるかを考えると分かりやすいです。グラフの配色は <a href="dataviz.html">グラフ・データ可視化辞典</a> も参考に。',
         prompt:'この画面で、色だけで意味を伝えている所（エラー表示・状態・グラフ・必須の印・リンクなど）を探して、文字や記号・形でも伝わるように直す案を出して。\n【HTML/CSS またはスクリーンショットの説明】' },
-      { name:'拡大しても崩れない（リフロー）', en:'Zoom & reflow', h:420, tags:['体験'],
-        demo:'<div class="kt"><div class="ax-row2"><span class="kt-lbl">作り</span><span class="s1"></span></div><div class="ax-row2"><span class="kt-lbl">拡大率</span><input type="range" min="100" max="400" step="50" value="100" aria-label="拡大率" style="flex:1;accent-color:var(--accent)"><b class="zv" style="font:700 12px var(--mono)"></b></div><div class="ax-zoomframe zf"></div><div class="kt-verdict note"></div></div>',
+      { name:'拡大しても崩れない（リフロー）', en:'Zoom & reflow', h:420, wide:true, tags:['体験'],
+        demo:'<div class="kt"><div class="ax-row2"><span class="kt-lbl">作り</span><span class="s1"></span></div><div class="ax-row2"><span class="kt-lbl">拡大率</span><input type="range" min="100" max="400" step="50" value="100" aria-label="拡大率" style="flex:1;accent-color:var(--accent)"><b class="zv" style="font:700 15px var(--mono)"></b></div><div class="ax-zoomframe zf"></div><div class="kt-verdict note"></div></div>',
         init:(el) => { let fluid = 0; const r = $(el, 'input'), zf = $(el, '.zf');
           const up = () => { const z = +r.value; $(el, '.zv').textContent = z + '%';
             zf.innerHTML = `<div class="ax-page ${fluid ? 'fluid' : 'fixed'}" style="zoom:${z / 100}"><div class="bar">サンプル商店</div><div class="cols"><div><b>お知らせ</b><br>年末年始の営業時間が変わります。</div><div><b>人気の商品</b><br>手作りジャムの詰め合わせ。</div></div></div>`;
@@ -307,7 +307,7 @@ TABS.push({ id:'keyboard', label:'キーボードとフォーカス', icon:'⌨'
         desc:'見本の中をクリックしてから、<b>Tab（戻るときは Shift＋Tab）</b>を押して自分でも試せます。紫の番号が Tab で移動する順番です。フォーカスの枠は WCAG 2.4.7（見える）・2.4.3（順番）の基準です。',
         prompt:'このページをキーボードだけで操作したときの Tab の順番を、HTML から書き出して。順番が見た目とずれる所、Tab で止まらない操作部品（div のボタンなど）、フォーカスの枠が消えている CSS（outline:none）を指摘して直して。\n【HTML/CSS】' },
       { name:'モーダルとフォーカスの閉じ込め', en:'Modal focus', h:380, tags:['体験'],
-        demo:'<div class="kt" style="position:absolute"><div class="kt-row"><button type="button" class="kt-btn sm o1">div で作ったモーダル</button><button type="button" class="kt-btn sm pri o2">&lt;dialog&gt; のモーダル</button></div><div class="ax-frame" style="background:var(--surface)"><div class="kt-note" style="padding:8px">開いたあと、<b>Tab</b> を何回か押してみてください。<br>（後ろのボタン：<button type="button" class="kt-btn sm">後ろのボタンA</button> <button type="button" class="kt-btn sm">後ろのボタンB</button>）</div></div><div class="ax-status now">いまのフォーカス：—</div><div class="kt-verdict note">2種類のモーダルを開いて比べます。</div></div>',
+        demo:'<div class="kt"><div class="kt-row"><button type="button" class="kt-btn sm o1">div で作ったモーダル</button><button type="button" class="kt-btn sm pri o2">&lt;dialog&gt; のモーダル</button></div><div class="ax-frame" style="background:var(--surface)"><div class="kt-note" style="padding:12px 14px">開いたあと、<b>Tab</b> を何回か押してみてください。<div class="ax-back"><button type="button" class="kt-btn sm">後ろのボタンA</button><button type="button" class="kt-btn sm">後ろのボタンB</button></div></div></div><div class="ax-status now">いまのフォーカス：—</div><div class="kt-verdict note">2種類のモーダルを開いて比べます。</div></div>',
         init:(el) => { const kt = $(el, '.kt'); let dlg = null;
           const onf = () => { const a = document.activeElement; $(el, '.now').textContent = 'いまのフォーカス：' + (a && a !== document.body ? (a.textContent.trim().slice(0, 16) || a.getAttribute('aria-label') || a.tagName.toLowerCase()) + (a.closest('.ax-dlg') ? '（モーダルの中）' : '（モーダルの外）') : 'なし'); };
           document.addEventListener('focusin', onf);

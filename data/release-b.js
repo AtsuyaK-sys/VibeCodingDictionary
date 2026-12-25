@@ -23,7 +23,7 @@ function flow(el){ let k = 0; const box = $(el, '.rb-steps');
 
 TABS.push({ id:'launch', label:'公開の手順と運用', icon:'🌐', intro:'チェックが終わったら、いよいよ公開です。ここでは<b>公開までの流れ</b>と、<b>公開したあとに続けること</b>をまとめます。ホスティングの選び方やドメインの設定は <a href="deploy.html">公開のしかた辞典</a> にくわしくまとめています。<b>チェックはこのブラウザに保存</b>されます。', sections:[ P,
   { title:'公開までの流れ', items:[
-    { name:'公開までの7ステップ', en:'From checklist to launch', h:430, wide:true, tags:['全体像','最重要'], demo:'<div class="rb"><div class="rb-steps"></div><div class="rb-nav"><button type="button" class="pv">◀ 戻る</button><button type="button" class="pri nx">次へ ▶</button><span class="pg"></span></div></div>', init:(el) => flow(el),
+    { name:'公開までの7ステップ', en:'From checklist to launch', h:508, wide:true, tags:['全体像','最重要'], demo:'<div class="rb"><div class="rb-steps"></div><div class="rb-nav"><button type="button" class="pv">◀ 戻る</button><button type="button" class="pri nx">次へ ▶</button><span class="pg"></span></div></div>', init:(el) => flow(el),
       desc:'各ステップに<b>選べる道</b>を並べています。小さな個人サイトなら、無料のURLのまま・プレビューなしでも十分。お金や個人情報を扱うなら、プレビュー環境と監視までそろえます。',
       prompt:'私の作ったもの【種類：例 Next.js のWebアプリ、Supabase を使用】を公開したい。おすすめのホスティングを2つ比べて、GitHub との連携、環境変数の登録、独自ドメインの設定までの手順を、初心者向けに番号つきで教えて。料金がかかる所も示して。' },
   ] },

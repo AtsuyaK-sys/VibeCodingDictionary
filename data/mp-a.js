@@ -14,7 +14,7 @@ TABS.push({ id:'start', label:'探す', icon:'▶',
   intro:'このページは、<b>AI でできる仕事の地図</b>です。やりたいことを短い言葉で書くと、近い仕事と、<b>くわしく書いてある辞典のタブ</b>を探します。',
   sections:[
     C('触って理解する', [
-      { name:'やりたいことから探す', en:'Find a task', h:310, wide:true, tags:['体験','最重要'],
+      { name:'やりたいことから探す', en:'Find a task', h:380, wide:true, tags:['体験','最重要'],
         demo:'<div class="kt"><div class="kt-row mp-q"><input class="kt-in kt-grow q" value="画像" aria-label="やりたいこと"></div><div class="mp-ex ex"></div><ol class="mp-hit hit kt-grow kt-scroll"></ol><div class="kt-verdict res"></div></div>',
         init:(el) => { const q = $(el, '.q');
           $(el, '.ex').innerHTML = EX.map(w => `<button type="button" class="kt-btn sm">${esc(w)}</button>`).join('');
@@ -39,10 +39,10 @@ TABS.push({ id:'map', label:'地図', icon:'🗺',
   intro:'AI でできる仕事を、<b>11 の分野</b>に分けました。分野ごとの仕事を押すと、くわしい辞典のタブが開きます。',
   sections:[
     C('触って理解する', [
-      { name:'AI でできる仕事の地図', en:'Task map', h:400, wide:true, tags:['一覧','最重要'],
+      { name:'AI でできる仕事の地図', en:'Task map', h:535, wide:true, tags:['一覧','最重要'],
         demo:'<div class="kt"><div class="mp-map mp kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
         init:(el) => {
-          $(el, '.mp').innerHTML = MPC.CATS.map((c, ci) => `<section><h4>${esc(c)}</h4><ul>${MPC.TASKS.filter(t => t[2] === ci).map(t => `<li><a href="${MPX.href(t[3], t[4])}">${esc(t[0])}</a></li>`).join('')}</ul></section>`).join('');
+          $(el, '.mp').innerHTML = MPC.CATS.map((c, ci) => `<section><h4 class="mp-h">${esc(c)}</h4><ul>${MPC.TASKS.filter(t => t[2] === ci).map(t => `<li><a href="${MPX.href(t[3], t[4])}">${esc(t[0])}</a></li>`).join('')}</ul></section>`).join('');
           verdict($(el, '.res'), 'ok', `<b>${MPC.CATS.length} 分野・${MPC.TASKS.length} の仕事</b>です。どれも、くわしい辞典のタブにつながっています。`); },
         desc:'書く・読む・学ぶ・会議・画像・表・事務・企画・作品・暮らし、そしてアプリづくり。どの分野でも、<b>AI に下書きや案を出してもらい、人が確かめて決める</b>という形は同じです。',
         prompt:'次の仕事の一覧（貼る）を、AI に頼める所と、人がやる所に分けて表にして。AI に頼める所には、頼み方の例を1行ずつ付けて。' },
@@ -74,7 +74,7 @@ TABS.push({ id:'trust', label:'任せ方', icon:'⚖',
   intro:'AI への任せ方は、<b>任せてよい</b>・<b>下書きまで（人が確かめる）</b>・<b>人が決める</b>の3段階で考えると、迷いにくくなります。分かれ目は、<b>まちがえたときにだれが困るか</b>です。',
   sections:[
     C('触って理解する', [
-      { name:'どこまで任せる？', en:'How much to delegate', h:440, wide:true, tags:['クイズ','最重要'],
+      { name:'どこまで任せる？', en:'How much to delegate', h:430, wide:true, tags:['クイズ','最重要'],
         demo:'<div class="kt"><div class="mp-qs qz kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const opts = ['任せてよい', '下書きまで', '人が決める'], box = $(el, '.qz'), res = $(el, '.res'), done = {};
           box.innerHTML = TRUST.map(([q], i) => `<div class="mp-qi" data-i="${i}"><span>${q}</span><div class="mp-qb">${opts.map((o, j) => `<button type="button" data-j="${j}">${o}</button>`).join('')}</div><small></small></div>`).join('');

@@ -1,69 +1,159 @@
 /* =========================================================
    テスト・品質辞典（ts- 接頭辞）
    ========================================================= */
-.ts-two{ display:grid; grid-template-columns:1fr 1fr; gap:8px; flex:1; min-height:0; }
-.ts-two > *{ min-height:0; min-width:0; display:flex; flex-direction:column; gap:4px; }
-@media (max-width:560px){ .ts-two{ grid-template-columns:1fr; } }
-.ts-code{ font:11.5px/1.5 var(--mono); tab-size:2; resize:none; flex:1; min-height:70px; white-space:pre; }
-/* テストの結果 */
-.ts-res{ display:flex; flex-direction:column; gap:3px; overflow:auto; min-height:0; font-size:11.5px; }
-.ts-res div{ display:flex; gap:6px; align-items:flex-start; padding:3px 6px; border-radius:6px; background:var(--surface); border:1px solid var(--border); }
-.ts-res div.ok{ border-color:color-mix(in srgb, var(--ok) 40%, var(--border)); }
-.ts-res div.bad{ border-color:color-mix(in srgb, var(--bad) 45%, var(--border)); background:color-mix(in srgb, var(--bad) 6%, var(--surface)); }
-.ts-res div.warn{ border-color:color-mix(in srgb, var(--warn) 45%, var(--border)); }
-.ts-res b{ flex:none; }
-.ts-res small{ display:block; color:var(--muted); font-family:var(--mono); font-size:10.5px; overflow-wrap:anywhere; }
-.ts-sum{ font:800 12px var(--font); }
+/* 見本の枠は、中身の高さに合わせる（余らない） */
+.stage{ min-height:0; }
+.kt-lbl{ font-size:13px; line-height:1.5; letter-spacing:0; color:var(--stage-ink); }
+.kt-in{ min-height:38px; font-size:14px; }
+textarea.kt-in{ resize:none; field-sizing:content; line-height:1.7; }
+.kt-code{ padding:10px 14px; border:0; background:var(--surface); font-size:13px; line-height:1.7; font-variant-ligatures:none; }
+.kt-verdict code{ padding:0; background:none; }
+.kt-verdict:empty, .ts-res:empty, .ts-log:empty{ display:none; }
+.kt-verdict .kt-badge{ font-size:13px; }
+.kt-tbl{ font-size:13px; } .kt-tbl th, .kt-tbl td{ padding:7px 12px; } .kt-tbl th{ font-size:13px; }
+.kt input[type=range]{ accent-color:var(--accent); }
+.kt input[type=color]{ width:52px; height:36px; padding:3px; border:1px solid var(--border-strong); border-radius:4px; background:var(--surface); cursor:pointer; }
+
+/* 順番に読む手順 */
+.kt-steps{ gap:0; border-radius:4px; background:var(--surface); overflow:hidden; }
+.kt-steps > div{ padding:10px 14px 10px 46px; border:0; border-radius:0; font-size:13.5px; line-height:1.65; color:var(--text); }
+.kt-steps > div + div{ border-top:1px solid var(--border); }
+.kt-steps > div::before{ left:14px; top:10px; width:22px; height:22px; border-radius:4px; background:var(--stage); color:var(--stage-ink); font-size:13px; }
+.kt-steps > div.on{ background:var(--accent-soft); }
+.kt-steps > div.done::before{ color:var(--surface); }
+
+/* チェックの並び */
+.ts-cks{ display:flex; flex-wrap:wrap; gap:4px 18px; }
+.ts-cks.col{ flex-direction:column; gap:0; padding:4px 14px; border-radius:4px; background:var(--surface); color:var(--text); }
+.ts-ck, .ts-cks label{ display:inline-flex; align-items:center; gap:8px; min-height:30px; font-size:13.5px; line-height:1.5; cursor:pointer; }
+.ts-cks.col label{ display:flex; min-height:36px; }
+.ts-cks.col label + label{ border-top:1px solid var(--border); }
+.ts-cks.col label > span{ flex:1; }
+.kt input[type=checkbox]{ flex:none; width:17px; height:17px; margin:0; accent-color:var(--accent); }
+
+/* 左右に2つ並べる */
+.ts-two{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px 16px; }
+.ts-two > *{ display:flex; flex-direction:column; gap:6px; min-width:0; }
+.ts-two > * > :last-child{ flex:1; }
+@media (max-width:640px){ .ts-two{ grid-template-columns:minmax(0, 1fr); } }
+.kt-in.ts-code{ padding:10px 14px; font:13px/1.7 var(--mono); tab-size:2; white-space:pre-wrap; overflow-wrap:anywhere; font-variant-ligatures:none; }
+
+/* テストの結果：1枚の面を線で区切る */
+.ts-res{ border-radius:4px; background:var(--surface); color:var(--text); font-size:13.5px; line-height:1.6; overflow:hidden; }
+.ts-res > div{ display:flex; gap:10px; align-items:flex-start; padding:7px 14px; }
+.ts-res > * + div{ border-top:1px solid var(--border); }
+.ts-res > div.bad{ background:color-mix(in srgb, var(--bad) 7%, var(--surface)); }
+.ts-res > div > b{ flex:none; width:1.1em; text-align:center; font-weight:900; }
+.ts-res > div.ok > b{ color:var(--ok); } .ts-res > div.bad > b{ color:var(--bad); } .ts-res > div.warn > b{ color:var(--warn); }
+.ts-res small{ display:block; color:var(--muted); font:13px/1.6 var(--mono); overflow-wrap:anywhere; font-variant-ligatures:none; }
+.ts-res small.fix{ color:var(--ok); font-family:var(--font); }
+.ts-sum{ display:block; padding:8px 14px; font:800 14px/1.6 var(--font); }
 .ts-sum .p{ color:var(--ok); } .ts-sum .f{ color:var(--bad); }
-/* ピラミッド */
-.ts-pyr{ display:flex; flex-direction:column; align-items:center; gap:3px; flex:1; justify-content:center; }
-.ts-pyr button{ border:0; border-radius:6px; padding:6px 4px; font:800 11.5px var(--font); color:#fff; cursor:pointer; transition:transform .15s, filter .15s; max-width:100%; }
-.ts-pyr button:hover, .ts-pyr button.on{ transform:scale(1.04); filter:brightness(1.08); box-shadow:0 0 0 3px color-mix(in srgb, var(--stage-ink) 25%, transparent); }
+
+/* ピラミッド：下ほど広く、多く */
+.ts-pyr{ display:flex; flex-direction:column; align-items:center; gap:4px; }
+.ts-pyr button{ min-height:44px; max-width:100%; padding:6px 4px; border:0; border-radius:4px; font:800 14px/1.4 var(--font); color:#fff; cursor:pointer; }
+.ts-pyr button.l0{ background:#1f2328; } .ts-pyr button.l1{ background:#1d5a45; } .ts-pyr button.l2{ background:#233f9f; } .ts-pyr button.l3{ background:#c2321b; }
+.ts-pyr button:is(:hover, .on){ box-shadow:inset 0 0 0 3px #efbb35; }
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .ts-pyr button.l0{ background:#545c66; } }
+:root[data-theme="dark"] .ts-pyr button.l0{ background:#545c66; }
+
 /* コードの行（カバレッジ・AAA） */
-.ts-lines{ font:11.5px/1.55 var(--mono); background:var(--code-bg); border:1px solid var(--border); border-radius:8px; padding:6px 0; overflow:auto; min-height:0; }
-.ts-lines div{ padding:0 10px; white-space:pre; border-left:3px solid transparent; }
-.ts-lines div.hit{ background:color-mix(in srgb, var(--ok) 14%, transparent); border-left-color:var(--ok); }
-.ts-lines div.miss{ background:color-mix(in srgb, var(--bad) 12%, transparent); border-left-color:var(--bad); }
-.ts-lines div.a{ background:color-mix(in srgb, #0ea5e9 14%, transparent); border-left-color:#0ea5e9; }
-.ts-lines div.b{ background:color-mix(in srgb, #a855f7 14%, transparent); border-left-color:#a855f7; }
-.ts-lines div.c{ background:color-mix(in srgb, var(--ok) 14%, transparent); border-left-color:var(--ok); }
+.ts-lines{ padding:8px 0; border-radius:4px; background:var(--surface); color:var(--text); font:13px/1.75 var(--mono); font-variant-ligatures:none; overflow:auto; }
+.ts-lines div{ position:relative; width:max-content; min-width:100%; padding:0 14px; white-space:pre; }
+.ts-lines.cov div{ padding-left:34px; }
+@media (max-width:640px){ .ts-lines div{ width:auto; white-space:pre-wrap; overflow-wrap:anywhere; } }
+.ts-lines.cov div::before{ position:absolute; left:14px; font-weight:900; }
+.ts-lines div.hit{ background:color-mix(in srgb, var(--ok) 13%, var(--surface)); }
+.ts-lines div.miss{ background:color-mix(in srgb, var(--bad) 12%, var(--surface)); }
+.ts-lines div.hit::before{ content:"✓"; color:var(--ok); } .ts-lines div.miss::before{ content:"×"; color:var(--bad); }
+.ts-lines div.a, .ts-k.a{ background:color-mix(in srgb, #3d8fc4 24%, var(--surface)); }
+.ts-lines div.b, .ts-k.b{ background:color-mix(in srgb, #efbb35 32%, var(--surface)); }
+.ts-lines div.c, .ts-k.c{ background:color-mix(in srgb, #2f9a6c 24%, var(--surface)); }
+.ts-k{ padding:1px 6px; white-space:nowrap; }
+
 /* 数直線（境界値） */
-.ts-axis{ position:relative; height:60px; margin:0 8px; }
-.ts-axis .seg{ position:absolute; top:18px; height:14px; border-radius:4px; opacity:.35; }
-.ts-axis .seg.cov{ opacity:1; }
-.ts-axis .pt{ position:absolute; top:12px; width:3px; height:26px; background:var(--stage-ink); border-radius:2px; transform:translateX(-50%); }
-.ts-axis .pt.bd{ background:var(--accent); width:4px; }
-.ts-axis .lb{ position:absolute; top:40px; font:10px var(--mono); color:var(--muted); transform:translateX(-50%); white-space:nowrap; }
-/* モックのページ */
-.ts-mock{ position:relative; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:10px; font-size:12px; overflow:hidden; }
-.ts-mock input{ width:100%; padding:5px 8px; border:1px solid var(--border-strong); border-radius:6px; font:12px var(--font); background:var(--surface); color:var(--text); margin-bottom:6px; }
-.ts-mock button{ padding:5px 12px; border-radius:6px; border:0; background:var(--accent); color:var(--accent-ink); font:700 12px var(--font); }
-.ts-mock .ring{ outline:3px solid #f59e0b; outline-offset:2px; }
-.ts-mock .ord{ position:absolute; z-index:3; width:18px; height:18px; border-radius:50%; background:#f59e0b; color:#111; font:800 10px var(--mono); display:grid; place-items:center; transform:translate(-60%, -60%); }
+.ts-axis{ position:relative; height:58px; margin:0 14px; }
+.ts-axis .seg{ position:absolute; top:10px; height:14px; background:color-mix(in srgb, var(--stage-ink) 14%, var(--stage)); border-right:2px solid var(--stage); }
+.ts-axis .seg.cov{ background:var(--ok); }
+.ts-axis .pt{ position:absolute; top:3px; width:4px; height:28px; background:var(--stage-ink); transform:translateX(-50%); }
+.ts-axis .pt.bd{ background:var(--bad); }
+.ts-axis .lb{ position:absolute; top:36px; font:13px/1.4 var(--mono); color:var(--stage-ink); transform:translateX(-50%); white-space:nowrap; }
+
+/* 見本のページ */
+.ts-mock{ position:relative; padding:14px 16px; border-radius:4px; background:var(--surface); color:var(--text); font-size:14px; line-height:1.6; overflow:hidden; }
+.ts-mock h2{ margin:0 0 10px; font-size:17px; line-height:1.4; }
+.ts-mock input{ display:block; width:100%; min-height:38px; margin-bottom:8px; padding:5px 10px; border:1px solid var(--border-strong); border-radius:4px; background:var(--surface); color:var(--text); font:14px var(--font); }
+.ts-mock :is(button, .btn-div){ display:inline-block; min-height:38px; padding:7px 16px; border:0; border-radius:4px; background:var(--accent); color:var(--accent-ink); font:700 14px/1.6 var(--font); cursor:pointer; }
+.ts-mock .act{ display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; }
+.ts-mock .v2 .hd h2{ font-size:20px; } .ts-mock .v2 input{ border-width:0 0 2px; border-radius:0; } .ts-mock .v2 button{ border-radius:0; }
+.ts-nav{ display:flex; gap:16px; margin-bottom:12px; font-weight:700; } .ts-nav a{ color:var(--accent); }
+.ts-mock .ring{ outline:3px solid #d4500c; outline-offset:2px; }
+.ts-mock .ord{ position:absolute; z-index:3; display:grid; place-items:center; width:24px; height:24px; border-radius:4px; background:var(--text); color:var(--surface); font:800 13px var(--mono); transform:translate(-30%, -50%); }
+.ts-page{ display:flex; flex-direction:column; align-items:stretch; gap:10px; }
+.ts-page .ttl{ font-size:16px; font-weight:900; }
+.ts-page .ph{ display:grid; place-items:center; aspect-ratio:16 / 6; border-radius:4px; background:var(--surface-2); color:#1f2328; font-weight:800; }
+.ts-page .ph.in{ background:#efbb35; }
+.ts-page .btns{ display:flex; flex-wrap:wrap; gap:8px; }
+.ts-page .btn-ad{ background:var(--warn); color:var(--surface); }
+
+/* 探し方の表 */
+@media (min-width:641px){ .ts-two:has(.ts-loc){ grid-template-columns:minmax(0, 2fr) minmax(0, 3fr); } }
+.ts-loc{ table-layout:fixed; }
+.ts-loc :is(th, td){ white-space:normal; overflow-wrap:anywhere; }
+.ts-loc :is(th, td):nth-child(1){ width:26%; } .ts-loc :is(th, td):nth-child(3){ width:3.6em; } .ts-loc :is(th, td):nth-child(4){ width:9.6em; }
+.ts-loc td:nth-child(2){ font-family:var(--mono); font-variant-ligatures:none; }
+@media (max-width:640px){ .ts-loc :is(th, td){ padding:7px 6px; } .ts-loc :is(th, td):nth-child(3){ width:2.6em; } .ts-loc :is(th, td):nth-child(4){ width:5.6em; } }
+
 /* 色見本 */
-.ts-sample{ border-radius:10px; padding:12px; border:1px solid var(--border); display:grid; place-items:center; text-align:center; min-height:70px; }
+.ts-sample{ display:grid; place-items:center; min-height:84px; padding:14px; border-radius:4px; text-align:center; }
+
 /* パイプライン */
-.ts-pipe{ display:flex; flex-wrap:wrap; gap:4px; align-items:center; justify-content:center; }
-.ts-pipe span.s{ padding:6px 10px; border-radius:9px; border:1.5px solid var(--border-strong); background:var(--surface); font:700 11.5px var(--font); transition:all .2s; }
-.ts-pipe span.run{ border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
-.ts-pipe span.ok{ border-color:var(--ok); background:color-mix(in srgb, var(--ok) 10%, var(--surface)); }
-.ts-pipe span.bad{ border-color:var(--bad); background:color-mix(in srgb, var(--bad) 10%, var(--surface)); }
-.ts-pipe span.skip{ opacity:.35; }
+.ts-pipe{ display:flex; flex-wrap:wrap; gap:8px 6px; align-items:center; }
+.ts-pipe span.s{ padding:6px 11px; border-radius:4px; background:var(--surface); color:var(--text); font:700 13px/1.5 var(--font); }
+.ts-pipe span.run{ background:var(--accent); color:var(--accent-ink); }
+.ts-pipe span.ok{ background:color-mix(in srgb, var(--ok) 15%, var(--surface)); color:var(--ok); }
+.ts-pipe span.bad{ background:var(--bad); color:var(--surface); }
+.ts-pipe span.skip{ background:none; color:var(--muted); text-decoration:line-through; }
 .ts-pipe i{ color:var(--muted); font-style:normal; font-weight:900; }
-.ts-dots{ display:flex; flex-wrap:wrap; gap:3px; }
-.ts-dots i{ width:14px; height:14px; border-radius:4px; background:var(--ok); }
-.ts-dots i.f{ background:var(--bad); }
-/* 速度のメーター */
-.ts-meter{ display:grid; grid-template-columns:auto 1fr auto; gap:6px 8px; align-items:center; font-size:11.5px; }
-.ts-meter .bar{ position:relative; height:14px; border-radius:7px; background:linear-gradient(90deg, #0ca30c 0 33%, #fab219 33% 66%, #d03b3b 66%); }
-.ts-meter .bar i{ position:absolute; top:-4px; width:4px; height:22px; border-radius:2px; background:var(--stage-ink); transform:translateX(-50%); transition:left .2s; }
-.ts-wf{ display:grid; grid-template-columns:minmax(0, 120px) 1fr; gap:3px 8px; align-items:center; font-size:11px; }
-.ts-wf .b{ position:relative; height:12px; }
-.ts-wf .b i{ position:absolute; top:0; bottom:0; border-radius:3px; background:var(--accent); }
-.ts-wf .b i.blk{ background:var(--bad); }
-.ts-diff{ font:11.5px/1.55 var(--mono); white-space:pre; overflow:auto; background:var(--code-bg); border:1px solid var(--border); border-radius:8px; padding:6px 10px; }
-.ts-diff .add{ background:color-mix(in srgb, var(--ok) 18%, transparent); display:block; }
-.ts-diff .del{ background:color-mix(in srgb, var(--bad) 18%, transparent); display:block; }
-.ts-cv{ position:relative; flex:1; min-height:0; display:flex; gap:6px; }
-.ts-cv > div{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; align-items:center; font-size:10.5px; color:var(--muted); }
-.ts-cv canvas{ width:100%; flex:1; min-height:0; border:1px solid var(--border); border-radius:6px; background:#fff; object-fit:contain; }
+
+/* 1回ずつの結果 */
+.ts-dots{ display:grid; grid-template-columns:repeat(auto-fill, 22px); gap:4px; min-height:22px; }
+.ts-dots i{ display:grid; place-items:center; width:22px; height:22px; border-radius:4px; background:var(--ok); color:var(--surface); font:900 13px/1 var(--font); }
+.ts-dots i::before{ content:"✓"; }
+.ts-dots i.f{ background:var(--bad); } .ts-dots i.f::before{ content:"×"; }
+
+/* 速度の3つの数字 */
+.ts-meter{ display:grid; grid-template-columns:minmax(0, 1fr) 5.4em; gap:2px 14px; align-items:center; padding:12px 16px; border-radius:4px; background:var(--surface); color:var(--text); font-size:13.5px; }
+.ts-meter .nm{ grid-column:1 / -1; } .ts-meter .nm:not(:first-child){ margin-top:8px; padding-top:10px; border-top:1px solid var(--border); }
+.ts-meter .nm b{ margin-right:10px; font-size:16px; }
+.ts-meter input{ width:100%; height:32px; margin:0; }
+.ts-meter .kt-badge{ justify-content:center; padding:5px 6px; font-size:14px; }
+
+/* 読み込みの順番 */
+.ts-wf{ display:grid; grid-template-columns:minmax(0, 11em) minmax(0, 1fr); gap:8px 12px; align-items:center; padding:14px 16px; border-radius:4px; background:var(--surface); color:var(--text); font-size:13px; line-height:1.4; }
+.ts-wf .sz{ color:var(--muted); font-family:var(--mono); }
+.ts-wf .b{ position:relative; height:18px; }
+.ts-wf .b i{ position:absolute; top:0; bottom:0; min-width:4px; border-radius:2px; background:var(--accent); }
+.ts-wf .b i.blk{ background:var(--bad); } .ts-wf .b i.lcp{ width:4px; background:var(--text); transform:translateX(-100%); }
+@media (max-width:640px){ .ts-wf{ grid-template-columns:7.2em minmax(0, 1fr); } .ts-wf .sz{ display:block; } }
+
+/* 記録・ちがい */
+.ts-diff{ padding:10px 0; border-radius:4px; background:var(--surface); color:var(--text); font:13px/1.7 var(--mono); white-space:pre; overflow:auto; }
+.ts-diff span{ display:block; padding:0 14px; }
+.ts-diff .add{ background:color-mix(in srgb, var(--ok) 16%, var(--surface)); }
+.ts-diff .del{ background:color-mix(in srgb, var(--bad) 14%, var(--surface)); }
+.ts-log{ padding:10px 14px; border-radius:4px; background:var(--surface); color:var(--text); font:13px/1.7 var(--mono); font-variant-ligatures:none; white-space:pre-wrap; overflow-wrap:anywhere; }
+.ts-log.sc{ max-height:250px; overflow:auto; }
+.ts-yml{ color:var(--text); white-space:pre-wrap; overflow-wrap:anywhere; }
+.ts-dots:empty{ display:none; }
+.ts-yml .k{ padding:2px 0; color:#5546b0; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .ts-yml .k{ color:#b3aae0; } }
+:root[data-theme="dark"] .ts-yml .k{ color:#b3aae0; }
+
+/* 画像を比べる */
+.ts-cv{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px 16px; }
+.ts-cv > div{ display:flex; flex-direction:column; gap:6px; min-width:0; font-size:13px; font-weight:700; line-height:1.5; }
+.ts-cv canvas{ display:block; width:100%; height:auto; border-radius:4px; background:#fff; }
+.ts-th{ display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; } .ts-th input{ flex:1 1 140px; min-width:0; height:32px; margin:0; } .ts-th b{ min-width:4.5ch; font-size:15px; text-align:end; }
+@media (max-width:640px){ .ts-cv{ grid-template-columns:repeat(2, minmax(0, 1fr)); } .ts-cv > div:last-child{ grid-column:1 / -1; } }

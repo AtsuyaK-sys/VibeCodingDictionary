@@ -42,7 +42,7 @@ function windows(k, a, b, w, seg = 10){ return Array.from({ length:k }, (_, i) =
 const items = [];
 
 /* ---------- 遊星歯車（4色刷りのポスター・SVG） ---------- */
-items.push({ name:'遊星歯車：止める輪で変わる', en:'Planetary Gear Set', h:460, tags:['SVG', '基本', '回転の比'],
+items.push({ name:'遊星歯車：止める輪で変わる', en:'Planetary Gear Set', h:460, wide:true, tags:['SVG', '基本', '回転の比'],
   desc:'真ん中の太陽歯車、まわりを回る3枚の遊星歯車、外の内歯車。このうち<b>1つを止める</b>と、残りの2つの速さと向きが決まります。止めた部品が黒く変わるので、同じ歯車が3通りの変速機になる様子が見えます。切り替えのつまみや、親と子で速さの違う読み込み中の絵に使えます。',
   init:(el) => { let st; const stop = MX.view2(el, (S) => {
     const { box, w, h } = S, NS = 18, NP = 21, NR = 60, wide = w > 640, fs = wide ? Math.min(92, w * .11) : w > 420 ? 60 : 46, R0 = wide ? Math.min(h * .455, w * .27) : Math.min(w * .435, (h - fs * .92 - 74) / 1.97), m = R0 / 35.4, cx = wide ? R0 * 1.12 + Math.max(18, w * .07) : w / 2, cy = wide ? h / 2 : h - 12 - R0 * .986;
@@ -99,7 +99,7 @@ planets.forEach((g, i) => {
 });` });
 
 /* ---------- 波動歯車（3D・たわむ歯車） ---------- */
-items.push({ name:'波動歯車：たわんで減速する', en:'Strain Wave Gear', h:320, tags:['3D', '変形', '回転の比'],
+items.push({ name:'波動歯車：たわんで減速する', en:'Strain Wave Gear', h:320, hw:420, wide:true, tags:['3D', '変形', '回転の比'],
   desc:'だ円の芯が、うすい金属の歯車を<b>内側から押し広げながら</b>回ります。外の輪とかみ合うのは、いちばん広がった両はしの2か所だけ。歯が2枚少ないので、芯が1周しても、たわむ歯車は逆向きに2枚分しか進みません。点線は、たわむ前の円。黄色は、いまかみ合っている所です。かたい物がやわらかく波打つ、意外な動きです。',
   init:(el) => MX.view3(el, (S) => {
     const { T } = S, H = PI / 2, Nc = 22, Nf = 20, RC = 1.5, m = 2 * RC / Nc, rf = Nf * m / 2, w0 = m, steel = S.mat(0x59646b, .34, .8), flex = S.mat(0xffffff, .36, .3, { side:T.DoubleSide, vertexColors:true }), ivory = S.mat(0xf3ecdc, .42), ball = S.mat(0xe3e7ea, .12, 1), dark = S.mat(0x23292d, .55, .3), root = S.group(); root.position.y = 1.98; root.rotation.y = 0;
@@ -370,7 +370,7 @@ while (go > 0){
 anchorAngle = 6 * Math.cos(Math.PI * t); // 振り子：1拍1秒` });
 
 /* ---------- 繰り上がり（ほうろうの計算機・Canvas） ---------- */
-items.push({ name:'繰り上がりの連鎖：おもりが落ちる', en:'Falling-weight Carry', h:370, tags:['2D', 'ためて放す', '連鎖'],
+items.push({ name:'繰り上がりの連鎖：おもりが落ちる', en:'Falling-weight Carry', h:370, hw:430, tags:['2D', 'ためて放す', '連鎖'],
   desc:'数字が増えるほど、その位のおもりが少しずつ持ち上がります。9から0に変わる瞬間に<b>おもりが外れて落ち</b>、その勢いが<b>下のてこを押し下げ</b>、反対の端の棒が上がって、左どなりの位を1つだけ送ります。99999の次は、右から左へドミノのように落ちていきます。達成の演出や、桁が変わる特別な瞬間の見せ方に使えます。',
   init:(el) => MX.view2(el, (S) => {
     const { g, w, h, dpr } = S, n = 6, c = Math.min(82, (w - 10) / 6.35), x0 = w / 2 - c * 2.5 - c * .06, dy = 30 + c * .55, dh = c * 1.02, dw = c * .66, floor = h - 56, top = dy + dh / 2 + 32, wh = c * .52, Hs = floor - wh - top, X = (i) => x0 + i * c, arm = c * .3, pvY = floor + 11, dip = arm * Math.sin(.62), G = 15, W = .7 * Math.sqrt(2 * G) / (dip / Hs);   // floor：おもりの下端＝てこの受けの上面。dip：てこが下がりきる深さ

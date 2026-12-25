@@ -2,9 +2,9 @@
 (function(){
 const MOCK = `<div class="mock">
   <div class="m-nav"><span class="m-logo">◆ Lumen</span><span class="m-links"><i>機能</i><i>料金</i><i>事例</i></span><span class="m-cta">ログイン</span></div>
-  <div class="m-hero"><p class="m-eyebrow">NEW — バージョン2.0</p><h5 class="m-title">アイデアを、<br>すぐカタチに。</h5><p class="m-sub">AIと一緒にアプリをつくる新しいワークスペース。</p>
+  <div class="m-hero"><p class="m-eyebrow">バージョン2.0を公開しました</p><h5 class="m-title">アイデアを、<br>すぐカタチに。</h5><p class="m-sub">AIと一緒にアプリをつくる新しいワークスペース。</p>
     <div class="m-actions"><button class="m-btn primary">無料ではじめる</button><button class="m-btn ghost">デモを見る</button></div></div>
-  <div class="m-cards"><div class="m-card"><b>01 高速</b><span>0.3秒でプレビュー</span></div><div class="m-card"><b>02 安全</b><span>データは暗号化</span></div><div class="m-card"><b>03 共同編集</b><span>チームで同時作業</span></div></div>
+  <div class="m-cards"><div class="m-card"><b>高速</b><span>0.3秒でプレビュー</span></div><div class="m-card"><b>安全</b><span>データは暗号化</span></div><div class="m-card"><b>共同編集</b><span>チームで同時作業</span></div></div>
 </div>`;
 
 const STYLES = [
@@ -110,7 +110,7 @@ TABS.push({
   id:'style', label:'デザインスタイル', icon:'◆',
   intro:'下のタブを押すと、<b>同じ画面がそのスタイルに切り替わります</b>。気に入ったスタイルの「AIへの指示例」をコピーしてそのまま使えます。スタイル名を伝えるだけでもAIはある程度理解しますが、色・角丸・影などの具体値を添えると狙い通りになりやすくなります。',
   sections:[
-    { title:'スタイル切替プレビュー', note:'タブ＝スタイル。右側に特徴・指示例・CSSの核となる部分を表示します。',
+    { title:'スタイル切替プレビュー', note:'タブ＝スタイル。見本と一緒に、特徴・指示例・CSSの核となる部分を表示します。',
       custom:(el) => VD.switcher(el, { preview: MOCK, options: STYLES }) },
     { title:'スタイル早見表', note:'迷ったら「誰に」「どんな気持ちになってほしいか」から選ぶと決めやすいです。',
       table:{ head:['スタイル','見た目の特徴','向いている用途','一緒に伝えるとよい語'], rows:[
@@ -146,7 +146,7 @@ TABS.push({
 const kf = (name, body) => `@keyframes ${name} {\n${body}\n}`;
 TABS.push({
   id:'anim', label:'CSSアニメーション', icon:'✺',
-  intro:'<code>@keyframes</code> と <code>animation</code> で作る基本の動き。名前を知っていれば「○○アニメーションを付けて」と一言で伝えられます。右上の <b>↻</b> で最初から再生し直せます（見本は確認しやすいよう繰り返し再生にしています）。ボタンを押したとき・状態が変わるときの動きをもっと詳しく見たい場合は <a href="motion.html">モーション・インタラクション辞典</a> へ。',
+  intro:'<code>@keyframes</code> と <code>animation</code> で作る基本の動き。名前を知っていれば「○○アニメーションを付けて」と一言で伝えられます。左下の<b>「もう一度」</b> で最初から再生し直せます（見本は確認しやすいよう繰り返し再生にしています）。ボタンを押したとき・状態が変わるときの動きをもっと詳しく見たい場合は <a href="motion.html">モーション・インタラクション辞典</a> へ。',
   sections:[
     { title:'登場・退場（エントランス）', note:'要素が画面に現れるときの動き。1つのページで使う種類は2〜3個に絞ると上品にまとまります。', items:[
       { name:'フェードイン', en:'fade-in', demo:'<div class="wd-box a-fade"></div>', tags:['定番','opacity'],
@@ -175,7 +175,7 @@ TABS.push({
         code:'.item { animation: fadeInUp .6s both; animation-delay: calc(var(--i) * 80ms); }\n/* HTML: <div class="item" style="--i:0">… --i:1 … */' },
     ]},
     { title:'ループ・注目（アテンション）', note:'繰り返し動かして注意を引く動き。動かしすぎると疲れるので、1画面に1つが目安。', items:[
-      { name:'スピン（回転）', en:'spin / rotate', demo:'<div class="wd-box a-spin" style="border-radius:10px"></div>', tags:['ローディング'],
+      { name:'スピン（回転）', en:'spin / rotate', demo:'<div class="wd-box a-spin"></div>', tags:['ローディング'],
         desc:'一定速度で回り続ける。読み込み中アイコンや更新ボタンに。',
         prompt:'更新中はアイコンを1秒で1回転し続けるようにして。', code: kf('spin','  to { transform: rotate(360deg); }') + '\n.icon { animation: spin 1s linear infinite; }' },
       { name:'バウンス', en:'bounce', demo:'<div class="wd-ball a-bounce" style="width:36px;height:36px"></div>', tags:['弾む'],
@@ -196,7 +196,7 @@ TABS.push({
       { name:'ウォブル', en:'wobble', demo:'<div class="wd-box a-wobble"></div>', tags:['ぐらぐら'],
         desc:'傾きながら左右にぐらぐら揺れる。コミカルな注目に。', prompt:'キャラクター画像をクリックしたらぐらぐら揺れる（wobble）ようにして。',
         code: kf('wobble','  15% { transform: translateX(-25%) rotate(-5deg); }\n  30% { transform: translateX(20%) rotate(3deg); }\n  45% { transform: translateX(-15%) rotate(-3deg); }\n  60% { transform: translateX(10%) rotate(2deg); }\n  75% { transform: translateX(-5%) rotate(-1deg); }') },
-      { name:'スイング（振り子）', en:'swing', demo:'<div class="wd-box a-swing" style="border-radius:4px 4px 14px 14px"></div>', tags:['吊り下げ'],
+      { name:'スイング（振り子）', en:'swing', demo:'<div class="wd-box a-swing" style="border-radius:0 0 14px 14px"></div>', tags:['吊り下げ'],
         desc:'上端を支点に振り子のように揺れる。吊り下げ看板、タグ、ベルのアイコンに。',
         prompt:'通知ベルのアイコンを、上端を支点に振り子のように揺らして新着を知らせて。', code:'.bell { transform-origin: top center; animation: swing 1s; }\n' + kf('swing','  20% { transform: rotate(15deg); }  40% { transform: rotate(-10deg); }\n  60% { transform: rotate(5deg); }   80% { transform: rotate(-5deg); }\n  100% { transform: rotate(0); }') },
       { name:'ジェロ（ぷるぷる）', en:'jello', demo:'<div class="wd-box a-jello"></div>', tags:['skew'],
@@ -211,7 +211,7 @@ TABS.push({
       { name:'フロート（浮遊）', en:'float', demo:'<div class="wd-box a-float"></div>', tags:['ふわふわ'],
         desc:'上下にゆっくり漂う。ヒーローのイラスト、3Dオブジェクト、宇宙っぽい演出に。', prompt:'ヒーロー画像を上下に14px、3秒周期でふわふわ漂わせて。',
         code: kf('float','  0%,100% { transform: translateY(0); }\n  50%     { transform: translateY(-14px); }') + '\n.el { animation: float 3s ease-in-out infinite; }' },
-      { name:'点滅', en:'blink', demo:'<div class="wd-dot a-blink" style="width:22px;height:22px;background:#ef4444"></div>', tags:['steps'],
+      { name:'点滅', en:'blink', demo:'<div class="wd-dot a-blink" style="width:22px;height:22px;background:#d63d22"></div>', tags:['steps'],
         desc:'パッパッと点いたり消えたりする。カーソル、録画中ランプ、警告に。<code>steps()</code>でパキッと切り替える。', prompt:'「LIVE」の横の赤い丸を1秒周期でパッパッと点滅させて。',
         code: kf('blink','  50% { opacity: 0; }') + '\n.dot { animation: blink 1s steps(1) infinite; }' },
       { name:'ピン（波紋）', en:'ping / ripple', demo:'<div class="a-ping"><i></i><b></b></div>', tags:['通知','Tailwind animate-ping'],
@@ -302,39 +302,39 @@ TABS.push({
         code:"area.addEventListener('mousemove', e => {\n  const r = btn.getBoundingClientRect();\n  const x = e.clientX - (r.left + r.width/2), y = e.clientY - (r.top + r.height/2);\n  btn.style.transform = `translate(${x*.35}px, ${y*.45}px)`;\n});\narea.addEventListener('mouseleave', () => btn.style.transform = '');" },
     ]},
     { title:'カード・画像', items:[
-      { name:'浮き上がるカード', en:'lift on hover', hint:'ホバーしてみて', demo:'<div class="wd-card h-lift"><b>カードタイトル</b><br>ホバーで浮き上がる</div>',
+      { name:'浮き上がるカード', en:'lift on hover', h:196, hint:'ホバーしてみて', demo:'<div class="wd-card h-lift"><b>カードタイトル</b><br>ホバーで浮き上がる</div>',
         desc:'ホバーでカードが少し上がり影が濃くなる。「クリックできる」ことを伝える最も一般的な方法。', tags:['定番'],
         prompt:'商品カードにホバーしたら、8px浮き上がって影が濃くなるようにして（transition 0.25秒）。',
         code:'.card { transition: transform .25s, box-shadow .25s; }\n.card:hover { transform: translateY(-8px); box-shadow: 0 18px 30px rgba(0,0,0,.18); }' },
-      { name:'画像ズーム', en:'image zoom', hint:'ホバーしてみて', demo:'<div class="h-zoom"><div class="wd-art"></div></div>',
+      { name:'画像ズーム', en:'image zoom', h:196, hint:'ホバーしてみて', demo:'<div class="h-zoom"><div class="wd-art"></div></div>',
         desc:'枠はそのままで中の画像だけがゆっくり拡大する。ブログ・ギャラリー・ECの定番。', tags:['overflow:hidden'],
         prompt:'記事サムネイルにホバーすると、枠からはみ出さずに画像だけがゆっくり1.1倍に拡大するようにして。',
         code:'.thumb { overflow:hidden; border-radius:12px; }\n.thumb img { transition: transform .6s cubic-bezier(.22,1,.36,1); }\n.thumb:hover img { transform: scale(1.1); }' },
-      { name:'キャプションがせり上がる', en:'hover overlay caption', hint:'ホバーしてみて', demo:'<div class="h-overlay"><div class="wd-art"></div><div class="cap"><b>作品タイトル</b><br>2026 / Webデザイン</div></div>',
+      { name:'キャプションがせり上がる', en:'hover overlay caption', h:196, hint:'ホバーしてみて', demo:'<div class="h-overlay"><div class="wd-art"></div><div class="cap"><b>作品タイトル</b><br>2026 / Webデザイン</div></div>',
         desc:'ホバーで画像の下から説明文がせり上がる。ポートフォリオやギャラリーに。', tags:['ギャラリー'],
         prompt:'作品一覧の画像にホバーしたら、下から黒いグラデーションと一緒にタイトルと説明がせり上がってくるようにして。', code:'.cap { position:absolute; inset:auto 0 0; transform:translateY(100%); transition:transform .35s; }\n.item:hover .cap { transform:none; }' },
-      { name:'カードフリップ', en:'flip card on hover', hint:'ホバーしてみて', demo:'<div class="h-flip"><div><div class="f">表面</div><div class="b">裏面！</div></div></div>',
+      { name:'カードフリップ', en:'flip card on hover', h:196, hint:'ホバーしてみて', demo:'<div class="h-flip"><div><div class="f">表面</div><div class="b">裏面！</div></div></div>',
         desc:'ホバーでカードが裏返り、裏面の情報が見える。単語帳、メンバー紹介、料金の詳細に。', tags:['backface-visibility'],
         prompt:'メンバー紹介カードにホバーすると3Dで裏返って、裏面にプロフィール文が表示されるようにして。',
         code:'.flip { perspective:600px; }\n.inner { transform-style:preserve-3d; transition:transform .6s; }\n.flip:hover .inner { transform:rotateY(180deg); }\n.front, .back { backface-visibility:hidden; }\n.back { transform:rotateY(180deg); }' },
-      { name:'3Dチルト', en:'3D tilt / parallax card', hint:'動かしてみて', demo:'<div class="h-tilt wd-art"><span>TILT CARD</span></div>',
+      { name:'3Dチルト', en:'3D tilt / parallax card', h:196, hint:'動かしてみて', demo:'<div class="h-tilt wd-art"><span>TILT CARD</span></div>',
         desc:'カーソルの位置に合わせてカードが立体的に傾く。中の要素を<code>translateZ</code>で浮かせると奥行きが出る。', tags:['JS','vanilla-tilt.js'],
         prompt:'カードにマウスを乗せると、カーソルの位置に合わせて最大15度まで3Dに傾くチルト効果を付けて。マウスが離れたら元に戻して。',
         init:(el) => { const c = el.querySelector('.h-tilt'); el.addEventListener('mousemove', (e) => { const r = c.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; c.style.transform = `perspective(600px) rotateY(${x*30}deg) rotateX(${-y*30}deg)`; }); el.addEventListener('mouseleave', () => c.style.transform = ''); },
         code:"card.addEventListener('mousemove', e => {\n  const r = card.getBoundingClientRect();\n  const x = (e.clientX - r.left) / r.width - .5;\n  const y = (e.clientY - r.top) / r.height - .5;\n  card.style.transform = `perspective(600px) rotateY(${x*30}deg) rotateX(${-y*30}deg)`;\n});" },
-      { name:'スポットライト', en:'cursor spotlight', hint:'動かしてみて', demo:'<div class="h-spot"><span>カーソルを動かしてね</span></div>',
+      { name:'スポットライト', en:'cursor spotlight', h:196, hint:'動かしてみて', demo:'<div class="h-spot"><span>カーソルを動かしてね</span></div>',
         desc:'カーソルの位置だけが光るカード。CSS変数 <code>--x --y</code> にマウス座標を入れ、radial-gradientで照らす。ダークUIで人気。', tags:['JS','CSS変数'],
         prompt:'ダークなカードの上でマウスを動かすと、カーソル位置を中心に紫色の光が照らすスポットライト効果を付けて（CSS変数--x, --yとradial-gradientで）。',
         init:(el) => { const c = el.querySelector('.h-spot'); c.addEventListener('mousemove', (e) => { const r = c.getBoundingClientRect(); c.style.setProperty('--x', (e.clientX - r.left) + 'px'); c.style.setProperty('--y', (e.clientY - r.top) + 'px'); }); },
         code:"card.addEventListener('mousemove', e => {\n  const r = card.getBoundingClientRect();\n  card.style.setProperty('--x', e.clientX - r.left + 'px');\n  card.style.setProperty('--y', e.clientY - r.top + 'px');\n});\n/* .card::before { background: radial-gradient(180px circle at var(--x) var(--y), #6d4cff88, transparent 60%); } */" },
-      { name:'回転するグラデーション枠', en:'animated gradient border', hint:'ホバーしてみて', demo:'<div class="h-gborder">グラデーション枠</div>',
+      { name:'回転するグラデーション枠', en:'animated gradient border', h:196, hint:'ホバーしてみて', demo:'<div class="h-gborder">グラデーション枠</div>',
         desc:'枠線のグラデーションがぐるぐる回る。<code>@property</code>で角度を登録するとCSSだけでアニメーションできる。', tags:['@property','conic-gradient'],
         prompt:'カードの枠線を紫・水色・ピンクのグラデーションにして、ホバー中は枠のグラデーションが回転し続けるようにして（@propertyで角度をアニメーション）。',
         code:'@property --a { syntax:"<angle>"; initial-value:0deg; inherits:false; }\n.card { border:2px solid transparent;\n  background: linear-gradient(#fff,#fff) padding-box,\n              conic-gradient(from var(--a), #6d4cff, #00d4ff, #ff6b9a, #6d4cff) border-box;\n  animation: rot 3s linear infinite; }\n@keyframes rot { to { --a: 360deg; } }' },
-      { name:'ぼかし→くっきり', en:'blur reveal', hint:'ホバーしてみて', demo:'<div class="h-zoom h-blur"><div class="wd-art"></div></div>',
+      { name:'ぼかし→くっきり', en:'blur reveal', h:196, hint:'ホバーしてみて', demo:'<div class="h-zoom h-blur"><div class="wd-art"></div></div>',
         desc:'ぼかした状態からホバーでくっきり表示。ネタバレ防止、会員限定コンテンツのチラ見せに。', tags:['filter'],
         prompt:'ネタバレ画像はぼかして表示し、ホバー（スマホはタップ）でくっきり見えるようにして。', code:'.spoiler { filter: blur(5px); transition: filter .4s; }\n.spoiler:hover { filter: none; }' },
-      { name:'モノクロ→カラー', en:'grayscale to color', hint:'ホバーしてみて', demo:'<div class="h-zoom h-gray"><div class="wd-art"></div></div>',
+      { name:'モノクロ→カラー', en:'grayscale to color', h:196, hint:'ホバーしてみて', demo:'<div class="h-zoom h-gray"><div class="wd-art"></div></div>',
         desc:'通常は白黒、ホバーでカラーに。ロゴ一覧（導入企業）、メンバー写真の統一感を出すのに定番。', tags:['filter'],
         prompt:'導入企業ロゴを普段はグレースケールで並べ、ホバーしたロゴだけカラーに戻るようにして。', code:'.logo { filter: grayscale(1); opacity:.7; transition: .4s; }\n.logo:hover { filter:none; opacity:1; }' },
     ]},

@@ -9,7 +9,7 @@ TABS.push({ id:'lyrics', label:'歌詞', icon:'🎵',
   intro:'日本語の歌詞は、文字の数ではなく<b>音の数（拍）</b>をメロディーに合わせます。「きゃ」は1つ、「っ」「ん」「ー」はそれぞれ1つと数えます。AI の歌詞は拍がずれやすいので、<b>数えて確かめます</b>。',
   sections:[
     C('触って理解する', [
-      { name:'音の数を数える', en:'Count morae', h:360, wide:true, tags:['体験','最重要'],
+      { name:'音の数を数える', en:'Count morae', h:0, wide:true, tags:['体験','最重要'],
         demo:'<div class="kt"><div class="kt-row sy-tg"><label>1行の音の数（目当て） <input class="kt-in tg" type="number" min="1" max="30" value="7"></label></div><div class="sy-ly kt-grow"><textarea class="kt-in src" spellcheck="false" aria-label="歌詞（ひらがな・カタカナ、1行に1つ）"></textarea><ol class="ct"></ol></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const ta = $(el, '.src'); ta.value = LYRIC;
           const run = () => { const tg = +$(el, '.tg').value || 0, lines = ta.value.split('\n');
@@ -34,7 +34,7 @@ TABS.push({ id:'trpg', label:'TRPG', icon:'🎲',
   intro:'TRPG（テーブルトークRPG）では、AI に<b>シナリオの案</b>・<b>ゲームマスター（進行役）の手伝い</b>・<b>登場人物の役</b>を頼めます。サイコロや判定は、遊んでいるルールブックに従います。',
   sections:[
     C('触って理解する', [
-      { name:'サイコロを振る', en:'Dice roller', h:290, wide:true, tags:['体験'],
+      { name:'サイコロを振る', en:'Dice roller', h:0, wide:true, tags:['体験'],
         demo:'<div class="kt"><div class="kt-row sy-dc"><input class="kt-in ex" value="2d6+1" size="8" aria-label="サイコロの式"><button type="button" class="kt-btn sm go">振る</button><span class="qk"></span></div><div class="sy-roll rl kt-grow"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const log = [];
           $(el, '.qk').innerHTML = ['1d6', '2d6', '3d6', '1d20', '1d100'].map(q => `<button type="button" class="kt-btn sm" data-q="${q}">${q}</button>`).join('');
@@ -76,7 +76,7 @@ TABS.push({ id:'ai', label:'権利と頼み方', icon:'🤖',
   intro:'作品を人に見せるときは、<b>他人の作品をそのまま使っていないか</b>、<b>投稿先の決まり</b>に合っているかを確かめます。AI と著作権の考え方は、文化庁がページにまとめています。',
   sections:[
     C('触って理解する', [
-      { name:'その使い方、だいじょうぶ？', en:'Check your use', h:400, wide:true, tags:['クイズ','最重要'],
+      { name:'その使い方、だいじょうぶ？', en:'Check your use', h:0, wide:true, tags:['クイズ','最重要'],
         demo:'<div class="kt"><div class="sy-qs qz kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
         init:(el) => sorter(el, AIQ, ['だいじょうぶ', '直したほうがよい']),
         desc:'AI と作るときも、<b>作品の責任は作者</b>にあります。他人の作品のまねになっていないか、実在の人を傷つけていないか、投稿先の決まりに合っているかを、出す前に確かめます。',

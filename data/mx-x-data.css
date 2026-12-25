@@ -81,7 +81,7 @@
 .mx-x-data-house.has-type .me span{ font:700 13px/1 var(--kei); }
 .mx-x-data-house.has-type .me :is(.m25, .m18){ font-size:19px; }
 .mx-x-data-house.has-type .do{ font:700 64px/1 var(--kei); letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
-.mx-x-data-house.has-type .do i{ font:700 .36em/1 var(--kei); letter-spacing:0; margin-left:.15em; }
+.mx-x-data-house.has-type .do i{ font:700 max(.36em, 11px)/1 var(--kei); letter-spacing:0; margin-left:.15em; }
 .mx-x-data-house.has-type .yo{ font-size:15px; font-weight:900; line-height:1.2; }
 .mx-x-data-house.has-type .sa{ font:700 22px/1.2 var(--kei); letter-spacing:-.01em; }
 .mx-x-data-house.has-type .obi small{ font-size:12px; }
@@ -193,7 +193,7 @@
   .mx-x-data-house.has-art .bou{ stroke-width:1.5; }
   .mx-x-data-house.has-art .tani{ stroke-width:2; }
   .mx-x-data-house.has-art .maku{ stroke-width:3; stroke-dasharray:5 3; }
-  .mx-x-data-house .mk{ font-size:10px; letter-spacing:-.04em; }
+  .mx-x-data-house .mk{ font-size:11px; letter-spacing:-.04em; }
 }
 
 @container (max-width:599px){ .mx-x-data-house.has-color .su .do{ padding:0 2px; } }

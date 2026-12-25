@@ -16,7 +16,7 @@ TABS.push({ id:'safety', label:'データを守る・変更する', icon:'🛡',
   sections:[
     C('触って理解する', [
       { name:'トランザクション（全部か、なかったことに）', en:'Transaction / ROLLBACK', h:400, tags:['最重要','本物のSQL'],
-        demo:'<div class="kt"><div class="kt-row"><span class="sw"></span><label class="kt-lbl" style="display:flex;gap:4px;align-items:center"><input type="checkbox" class="er" checked>途中でエラーを起こす</label></div><div class="db-acc"><div class="a">Aさん<b>-</b></div><div class="b">Bさん<b>-</b></div><div class="t">合計<b>-</b></div></div><div class="kt-row"><button type="button" class="kt-btn pri go">AからBへ1,000円送る</button><button type="button" class="kt-btn sm rs">最初から</button></div><div class="db-log kt-grow log"></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><span class="sw"></span><label class="kt-lbl db-chk"><input type="checkbox" class="er" checked>途中でエラーを起こす</label></div><div class="db-acc"><div class="a">Aさん<b>-</b></div><div class="b">Bさん<b>-</b></div><div class="t">合計<b>-</b></div></div><div class="kt-row"><button type="button" class="kt-btn pri go">AからBへ1,000円送る</button><button type="button" class="kt-btn sm rs">最初から</button></div><div class="db-log log"></div></div>',
         init:(el) => { let db = null, tx = 0; const log = (cls, t) => $(el, '.log').insertAdjacentHTML('beforeend', `<div class="${cls}">${esc(t)}</div>`);
           const show = () => { const r = Object.fromEntries(db.exec('SELECT name, balance FROM accounts')[0].values); const tot = r.A + r.B; $(el, '.a b').textContent = r.A.toLocaleString(); $(el, '.b b').textContent = r.B.toLocaleString(); $(el, '.t b').textContent = tot.toLocaleString(); $(el, '.t').classList.toggle('bad', tot !== 15000); };
           const reset = async () => { try{ db && db.close(); db = await newDB('', "CREATE TABLE accounts (name TEXT PRIMARY KEY, balance INTEGER NOT NULL CHECK (balance >= 0)); INSERT INTO accounts VALUES ('A', 10000), ('B', 5000);"); $(el, '.log').innerHTML = '<div class="dim">-- 合計は常に15,000円のはず</div>'; show(); }catch(e){ $(el, '.log').innerHTML = '<div class="bad">SQLエンジンを読み込めませんでした（インターネット接続が必要です）。</div>'; } };
@@ -27,7 +27,7 @@ TABS.push({ id:'safety', label:'データを守る・変更する', icon:'🛡',
             const ok = err ? step("UPDATE accounts SET balance = balance + 1000 WHERE nme = 'B';  -- 打ち間違い") : step("UPDATE accounts SET balance = balance + 1000 WHERE name = 'B';");
             if (tx) step(ok ? 'COMMIT;' : 'ROLLBACK;  -- 途中で失敗したので全部取り消し');
             show(); const tot = db.exec('SELECT SUM(balance) FROM accounts')[0].values[0][0];
-            log(tot === 15000 ? 'ok' : 'bad', tot === 15000 ? (ok ? '→ 送金完了。合計は15,000円のまま' : '→ 取り消されたので、お金は消えていない') : `→ ❌ 1,000円が消えた！（合計 ${tot.toLocaleString()}円）`); $(el, '.log').scrollTop = 1e6; };
+            log(tot === 15000 ? 'ok' : 'bad', tot === 15000 ? (ok ? '→ 送金完了。合計は15,000円のまま' : '→ 取り消されたので、お金は消えていない') : `→ ✗ 1,000円が消えた！（合計 ${tot.toLocaleString()}円）`); $(el, '.log').scrollTop = 1e6; };
           $(el, '.rs').onclick = reset; reset(); return () => db && db.close(); },
         desc:'「Aの残高を減らす」と「Bの残高を増やす」の間で失敗すると、<b>お金が消えます</b>。<b>トランザクション</b>でまとめると、途中で失敗したら <code>ROLLBACK</code> で全部なかったことにでき、成功したら <code>COMMIT</code> で確定します。注文と在庫、ポイントの付与と消費など、<b>2つ以上の書き込みがセットの処理</b>には必ず使います。',
         prompt:'注文の確定処理（注文の作成・在庫の減算・ポイントの消費）を1つのトランザクションにまとめて、どこかで失敗したら全部取り消されるようにして。Supabaseなら、この処理をPostgreSQLの関数（RPC）にして呼び出す形で。' },
@@ -41,7 +41,7 @@ TABS.push({ id:'safety', label:'データを守る・変更する', icon:'🛡',
         desc:'「読む → アプリで計算 → 書く」の間に、他の人の書き込みが割り込むと、<b>後から書いた方が前の更新を上書き</b>します。ローカルでは1人なので気づけず、公開後に起きる典型的なバグ。<b>条件付きの1回の更新・一意制約・トランザクションとロック</b>で防ぎます。',
         prompt:'在庫・残高・ポイント・クーポンの使用回数を更新している処理で、同時実行されたときに矛盾が起きないか確認して。「読んでから書く」になっている箇所は、条件付きUPDATE・一意制約・トランザクション（SELECT … FOR UPDATE）のいずれかで直して。' },
       { name:'マイグレーション（変更の履歴）', en:'Schema migrations', h:420, tags:['体験','本物のSQL'],
-        demo:'<div class="kt"><div class="db-mig ms"></div><div class="kt-row"><button type="button" class="kt-btn pri up">▲ 1つ適用（up）</button><button type="button" class="kt-btn dn">▼ 1つ戻す（down）</button></div><div class="kt-code q"></div><div class="db-res kt-grow out"></div></div>',
+        demo:'<div class="kt"><div class="db-mig ms"></div><div class="kt-row"><button type="button" class="kt-btn pri up">▲ 1つ適用（up）</button><button type="button" class="kt-btn dn">▼ 1つ戻す（down）</button></div><div class="kt-code q"></div><div class="db-res db-migout out"></div></div>',
         init:(el) => { let db = null, v = 0;
           const draw = (sql) => { $(el, '.ms').innerHTML = MIGS.map((m, i) => `<div class="${i < v ? 'done' : 'todo'}${i === v - 1 ? ' cur' : ''}">${m[0]}</div>`).join('') ; $(el, '.q').innerHTML = sql ? KIT.hlSQL(sql) : '<span class="c">-- まだ何も適用していません（空のDB）</span>';
             if (!db) return; const ts = db.exec("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")[0]; const ix = db.exec("SELECT name FROM sqlite_master WHERE type = 'index' AND sql IS NOT NULL")[0];
@@ -53,7 +53,7 @@ TABS.push({ id:'safety', label:'データを守る・変更する', icon:'🛡',
         desc:'公開後のテーブル変更は、管理画面で直接いじらず、<b>変更をSQLファイルとして順番に記録</b>して適用します（マイグレーション）。Gitで履歴が残り、開発・本番で同じ変更を再現でき、問題があれば戻せます。Supabase CLI・Prisma Migrate・Drizzle Kit などが管理してくれます。',
         prompt:'users テーブルに「表示名（display_name）」列を追加したい。Supabase CLI でマイグレーションファイルを作り、既存ユーザーには email の@より前を初期値として入れ、ローカルで試してから本番に適用する手順を教えて。' },
       { name:'物理削除と論理削除', en:'Hard delete vs soft delete', h:380, tags:['体験','設計'],
-        demo:'<div class="kt"><div class="kt-row"><span class="sw"></span></div><div class="kt-row" style="align-items:flex-start;flex-wrap:nowrap;gap:8px"><div style="flex:1;min-width:0"><div class="kt-lbl">アプリの一覧に出るもの</div><div class="list"></div></div><div style="flex:1.3;min-width:0"><div class="kt-lbl">DBに残っているもの</div><div class="dbt"></div></div></div><div class="kt-code q kt-grow"></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><span class="sw"></span></div><div class="db-del"><div><div class="kt-lbl">アプリの一覧に出るもの</div><div class="list"></div></div><div><div class="kt-lbl">DBに残っているもの</div><div class="dbt"></div></div></div><div class="kt-code q"></div></div>',
         init:(el) => { let soft = 0, rows; const init = () => { rows = [[1, '牛乳を買う', null], [2, '請求書を払う', null], [3, '歯医者を予約', null]]; };
           const draw = (sql) => { const live = rows.filter(r => !r[2]); $(el, '.list').innerHTML = tbl(['id', 'title', ''], live.map(r => [r[0], r[1], '🗑'])); $(el, '.dbt').innerHTML = tbl(['id', 'title', 'deleted_at'], rows, { cls:(r) => r[2] ? 'dim' : '' });
             $$(el, '.list tr').slice(1).forEach((tr, i) => { tr.style.cursor = 'pointer'; tr.onclick = () => { const r = live[i]; if (soft){ r[2] = '2026-10-27'; draw(`UPDATE todos SET deleted_at = now() WHERE id = ${r[0]};\n-- 一覧：SELECT * FROM todos WHERE deleted_at IS NULL;`); } else { rows = rows.filter(x => x !== r); draw(`DELETE FROM todos WHERE id = ${r[0]};  -- 元に戻せない`); } }; });
@@ -90,7 +90,7 @@ TABS.push({ id:'types', label:'データ型・日付・お金', icon:'🔢',
     C('ずれる・おかしくなる理由を見る', [
       { name:'お金を小数で計算すると', en:'Floating point money', h:330, tags:['体験','事故注意'],
         demo:'<div class="kt"><div class="kt-row"><button type="button" class="kt-btn pri add">0.1ドルの商品をカートに追加</button><button type="button" class="kt-btn sm rs">空にする</button></div><div class="db-len"><div><span>小数（float）で合計</span><b class="f">0</b></div><div><span>整数（セント）で合計</span><b class="i">0</b></div></div><div class="kt-code js"></div><div class="kt-verdict res">何回か押してみてください。</div></div>',
-        init:(el) => { let f = 0, c = 0, n = 0; const draw = () => { $(el, '.f').textContent = String(f); $(el, '.i').textContent = (c / 100).toFixed(2) + `（${c}セント）`; $(el, '.js').textContent = `// JavaScript\n0.1 + 0.2        // → ${0.1 + 0.2}\n0.1 * 3 === 0.3  // → ${0.1 * 3 === 0.3}`; const bad = Math.abs(f - c / 100) > 0 && String(f) !== (c / 100).toString(); $(el, '.res').className = 'kt-verdict res ' + (bad ? 'bad' : ''); $(el, '.res').innerHTML = n ? (bad ? `❌ ${n}個で <b>${f}</b>。小数は2進数で正確に表せないため、ごくわずかにずれます。合計・比較・端数処理で事故になります。` : `${n}個。今はたまたま一致していますが、もう少し押すと…`) : '何回か押してみてください。'; };
+        init:(el) => { let f = 0, c = 0, n = 0; const draw = () => { $(el, '.f').textContent = String(f); $(el, '.i').textContent = (c / 100).toFixed(2) + `（${c}セント）`; $(el, '.js').textContent = `// JavaScript\n0.1 + 0.2        // → ${0.1 + 0.2}\n0.1 * 3 === 0.3  // → ${0.1 * 3 === 0.3}`; const bad = Math.abs(f - c / 100) > 0 && String(f) !== (c / 100).toString(); $(el, '.res').className = 'kt-verdict res ' + (bad ? 'bad' : ''); $(el, '.res').innerHTML = n ? (bad ? `✗ ${n}個で <b>${f}</b>。小数は2進数で正確に表せないため、ごくわずかにずれます。合計・比較・端数処理で事故になります。` : `${n}個。今はたまたま一致していますが、もう少し押すと…`) : '何回か押してみてください。'; };
           $(el, '.add').onclick = () => { f += 0.1; c += 10; n++; draw(); }; $(el, '.rs').onclick = () => { f = 0; c = 0; n = 0; draw(); }; draw(); },
         desc:'コンピューターの小数（float / double / JavaScriptのnumber）は、<b>0.1 を正確に表せません</b>。お金は<b>最小単位の整数</b>（円・セント）で持つか、DBでは <code>numeric</code> / <code>decimal</code> 型を使います。消費税などの<b>端数処理（切り捨て・四捨五入）をいつ・どこで行うか</b>も決めて、計算結果を保存します。',
         prompt:'金額を扱っている箇所をすべて確認して、DBは integer（円）または numeric、JavaScript側も整数で計算するように直して。消費税の端数処理（切り捨て）のタイミングを統一し、関数にまとめて。' },
@@ -102,7 +102,7 @@ TABS.push({ id:'types', label:'データ型・日付・お金', icon:'🔢',
             const real = Date.UTC(y, mo - 1, da, h - 9, mi); const shown = tz ? real : Date.UTC(y, mo - 1, da, h, mi); // タイムゾーンなしの値を、サーバー（UTC）がUTCとして読んでしまう
             $(el, '.st').textContent = tz ? `保存される値：${new Date(real).toISOString().replace('.000', '')}（UTCに直して保存。いつの時点かが一意に決まる）` : `保存される値：${d} ${t}:00（ゾーン情報なし）\n→ UTCで動くサーバーは「UTCの${t}」と解釈する`;
             $(el, '.tz').innerHTML = C3.map(([n, z], i) => `<div class="${!tz && i === 0 ? 'bad' : ''}">${n}<b>${fmt(shown, z)}</b></div>`).join('');
-            $(el, '.res').className = 'kt-verdict res ' + (tz ? 'ok' : 'bad'); $(el, '.res').innerHTML = tz ? '✅ 東京では入力どおりの時刻、ほかの国ではその国の時刻で正しく表示されます。' : `❌ 東京の表示が <b>9時間後</b> にずれました。日本時間のつもりの値が、UTCとして扱われたためです。`; };
+            $(el, '.res').className = 'kt-verdict res ' + (tz ? 'ok' : 'bad'); $(el, '.res').innerHTML = tz ? '✓ 東京では入力どおりの時刻、ほかの国ではその国の時刻で正しく表示されます。' : `✗ 東京の表示が <b>9時間後</b> にずれました。日本時間のつもりの値が、UTCとして扱われたためです。`; };
           $(el, '.sw').replaceWith(seg(['timestamp（ゾーンなし）', 'timestamptz'], k => { tz = k; run(); }, 1).el); $(el, '.dt').oninput = run; },
         desc:'日時は<b>「いつの瞬間か」が一意に決まる形</b>で保存します。PostgreSQLでは <code>timestamptz</code>（timestamp with time zone）を使い、内部的にはUTCで保存、表示するときに利用者のタイムゾーンに変換します。サーバー（Vercelなど）は普通UTCで動くので、ゾーンなしの値は日本時間とずれる原因になります。',
         prompt:'日時を扱う列をすべて timestamptz に統一し、保存はUTC、画面表示は利用者のタイムゾーン（日本なら Asia/Tokyo）で行うようにして。日付だけを扱う誕生日のような列は date 型にして。' },
@@ -115,7 +115,7 @@ TABS.push({ id:'types', label:'データ型・日付・お金', icon:'🔢',
         desc:'同じ文字列でも、数え方で長さが変わります。JavaScriptの <code>.length</code> はUTF-16の単位、PostgreSQLの <code>length()</code> はコードポイント、MySQLの古い <code>utf8</code> は絵文字を保存できない（<code>utf8mb4</code> が必要）。入力の文字数制限は、<b>フロントとDBで同じ数え方</b>にそろえます。',
         prompt:'ニックネームの文字数制限（20文字）を、絵文字や結合文字も見た目どおり1文字として数えるようにして（Intl.Segmenter を使用）。DB側の制限（varchar や CHECK）とずれないようにして。' },
       { name:'NULL・空文字・0の違い', en:'NULL vs empty string vs zero', h:310, tags:['基本'],
-        demo:'<div class="kt"><div class="db-cells3"><div><b class="null">NULL</b>値がない・不明</div><div><b>\'\'</b>空の文字列</div><div><b>0</b>ゼロという値</div></div><div class="kt-tblwrap t"></div></div>',
+        demo:'<div class="kt"><div class="db-cells3"><div><b class="null">NULL</b>値がない・不明</div><div><b>\'\'</b>空の文字列</div><div><b>0</b>ゼロという値</div></div><div class="kt-tblwrap db-wrap t"></div></div>',
         init:(el) => { $(el, '.t').innerHTML = tbl(['調べ方', 'NULL', "''", '0'], [['= で比較', '× 常に不明', '○', '○'], ['IS NULL', '○', '×', '×'], ['COUNT(列)', '数えない', '数える', '数える'], ['SUM・AVG', '無視される', '—', '0として計算'], ['画面に出すと', '（空欄）null', '（空欄）', '0']]); },
         desc:'「電話番号が未登録」はNULL、「入力欄を空で送った」は空文字、「いいね0件」は0。<b>意味が違う</b>ので混ぜないこと。どれを使うか決めておかないと、検索や集計の結果がずれます。未入力を表すならNULLに統一するのが一般的。',
         prompt:'このテーブルの各列について、未入力のときに NULL・空文字・0 のどれを入れるかを統一して。フォームから空文字が送られてきたら NULL に変換する処理も入れて。' },

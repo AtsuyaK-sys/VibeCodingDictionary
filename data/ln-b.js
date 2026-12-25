@@ -12,7 +12,7 @@ TABS.push({ id:'files', label:'翻訳ファイル', icon:'{ }',
   sections:[
     C('触って理解する', [
       { name:'2つの翻訳ファイルを比べる', en:'Missing keys', h:470, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="ln-two"><label><b>ja.json（元）</b><textarea class="kt-in mono a" spellcheck="false" aria-label="ja.json"></textarea></label><label><b>en.json</b><textarea class="kt-in mono b" spellcheck="false" aria-label="en.json"></textarea></label></div><div class="ln-diff df kt-scroll"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="ln-two"><label><b>ja.json（元）</b><textarea class="kt-in mono a" spellcheck="false" aria-label="ja.json"></textarea></label><label><b>en.json</b><textarea class="kt-in mono b" spellcheck="false" aria-label="en.json"></textarea></label></div><div class="ln-diff df"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const a = $(el, '.a'), b = $(el, '.b'); a.value = JA; b.value = EN;
           const run = () => { let A, B; try { A = JSON.parse(a.value); B = JSON.parse(b.value); } catch (e){ $(el, '.df').innerHTML = ''; verdict($(el, '.res'), 'bad', 'JSON の書き方がまちがっています：' + esc(e.message)); return; }
             const r = LNC.diffKeys(A, B);
@@ -45,9 +45,9 @@ TABS.push({ id:'locale', label:'言語の選び方と URL', icon:'🌐',
   sections:[
     C('触って理解する', [
       { name:'ブラウザの言語から選ぶ', en:'Accept-Language', h:265, tags:['体験'],
-        demo:'<div class="kt"><input class="kt-in mono al" value="fr-CH, fr;q=0.9, en;q=0.8, ko;q=0.5" aria-label="Accept-Language" spellcheck="false"><div class="kt-row ln-chips ex"></div><div class="ln-pick pk kt-grow"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><input class="kt-in mono al" value="fr-CH, fr;q=0.9, en;q=0.8, ko;q=0.5" aria-label="Accept-Language" spellcheck="false"><div class="kt-row ln-chips ex"></div><div class="ln-pick pk"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const al = $(el, '.al');
-          $(el, '.ex').innerHTML = ['ja,en-US;q=0.9,en;q=0.8', 'en-GB,en;q=0.9', 'zh-TW,zh;q=0.9', 'de-DE,de;q=0.9'].map(x => `<button type="button" class="kt-btn sm">${x}</button>`).join('');
+          $(el, '.ex').innerHTML = ['ja,en-US;q=0.9,en;q=0.8', 'en-GB,en;q=0.9', 'zh-TW,zh;q=0.9', 'de-DE,de;q=0.9'].map(x => `<button type="button" class="kt-btn">${x}</button>`).join('');
           $$(el, '.ex button').forEach(b => b.onclick = () => { al.value = b.textContent; run(); });
           const run = () => { const r = LNC.negotiate(al.value, SUP, 'ja'), w = LNC.parseAL(al.value);
             $(el, '.pk').innerHTML = `<div>${w.map(x => `<span>${esc(x.tag)} <small>${x.q}</small></span>`).join('')}</div><p>対応している言語：${SUP.join('・')}</p><b>→ ${esc(r.pick)}</b>`;
@@ -56,12 +56,12 @@ TABS.push({ id:'locale', label:'言語の選び方と URL', icon:'🌐',
         desc:'ブラウザは、利用者の好きな言語を <code>Accept-Language</code> という見出しで送ってきます。<code>q</code> は好きな度合い（1 が一番）。対応している言語と比べ、<b>ぴったり → 言語の部分だけ → 決めておいた言語</b>の順に選びます。',
         prompt:null },
       { name:'どちらが良い？', en:'URL strategy', h:330, tags:['クイズ','最重要'],
-        demo:'<div class="kt"><div class="ln-qs qz kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="ln-qs qz"></div><div class="kt-verdict res"></div></div>',
         init:(el) => sorter(el, URLQ, ['良い', 'さける']),
         desc:'言語ごとに<b>別の URL</b>を持たせ（<code>/ja/</code>・<code>/en/</code> など）、どのページにも<b>言語の切り替え</b>を置きます。最初に言語を推測してもよいですが、<b>勝手に飛ばして戻れなくする</b>のはさけます。',
         prompt:null },
       { name:'hreflang を作る', en:'hreflang', h:190, wide:true, tags:['体験'],
-        demo:'<div class="kt"><div class="kt-row"><b class="ln-k">言語</b><span class="ln-opt op"></span></div><pre class="ln-code hc kt-grow"></pre><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><b class="ln-k">言語</b><span class="ln-opt op"></span></div><pre class="ln-code hc"></pre><div class="kt-verdict res"></div></div>',
         init:(el) => { const L = [['ja', 'https://example.com/ja/'], ['en', 'https://example.com/en/'], ['en-GB', 'https://example.com/en-gb/'], ['zh-TW', 'https://example.com/zh-tw/']]; const on = { ja:true, en:true };
           $(el, '.op').innerHTML = L.map(([l]) => `<label><input type="checkbox" data-l="${l}" ${on[l] ? 'checked' : ''}> ${l}</label>`).join('') + '<label><input type="checkbox" class="xd" checked> x-default</label>';
           const run = () => { $$(el, '.op [data-l]').forEach(x => on[x.dataset.l] = x.checked); const pages = L.filter(([l]) => on[l]).map(([lang, url]) => ({ lang, url })), r = LNC.hreflang(pages, $(el, '.xd').checked ? 'https://example.com/' : '');
@@ -103,7 +103,7 @@ TABS.push({ id:'translate', label:'翻訳の進め方', icon:'✎',
         desc:'AI の訳がばらつく一番の原因は、<b>用語と文脈が伝わっていない</b>ことです。用語集・文体・画面の説明を毎回いっしょに渡すと、ばらつきが大きく減ります。',
         prompt:'このアプリの翻訳ファイル（ja.json を貼る）を英語に訳して。次の用語集と文体を守って：（用語集を貼る）。ボタンは短く、エラーは責めない言い方で。訳しにくかった所と、確かめてほしい所を最後に一覧にして。' },
       { name:'AI の訳だけでよい？', en:'When to review', h:330, tags:['クイズ'],
-        demo:'<div class="kt"><div class="ln-qs qz kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="ln-qs qz"></div><div class="kt-verdict res"></div></div>',
         init:(el) => sorter(el, TQ, ['AI 中心でよい', '人の確かめが要る']),
         desc:'まちがっても困りにくい所（画面の説明・下書き）は AI 中心で、まちがうと実害がある所（お金・法律・安全・医療）や、大量に公開する文章は、<b>その言語と分野が分かる人</b>が確かめます。',
         prompt:null },
@@ -137,7 +137,7 @@ TABS.push({ id:'ai', label:'AI に頼む', icon:'🤖',
   sections:[
     C('触って理解する', [
       { name:'その答え、そのまま使う？', en:'Check AI answers', h:330, wide:true, tags:['クイズ','最重要'],
-        demo:'<div class="kt"><div class="ln-qs qz kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="ln-qs qz"></div><div class="kt-verdict res"></div></div>',
         init:(el) => sorter(el, AIQ, ['そのまま使う', '直してもらう']),
         desc:'AI に頼むときは、最初に<b>対応する言語・ライブラリ・ICU の書き方・時間帯の扱い・論理プロパティ</b>を決めて伝えます。途中から言うと、作り直しが増えます。',
         prompt:'このアプリを日本語・英語・アラビア語に対応させたい。ライブラリは（名前）、文は ICU MessageFormat、日付と数は Intl、保存は UTC、CSS は論理プロパティ、URL は /ja/ /en/ /ar/。この決まりで、まず作りの変更点を一覧にして。' },

@@ -2,7 +2,7 @@
 (function(){
 const { $, $$, clamp, swapText, flip } = MO;
 const EZ = 'cubic-bezier(.2,.8,.2,1)';
-const GRAD = ['linear-gradient(135deg,#c026d3,#fb7185)', 'linear-gradient(135deg,#0ea5e9,#6366f1)', 'linear-gradient(135deg,#16a34a,#a3e635)', 'linear-gradient(135deg,#f97316,#facc15)', 'linear-gradient(135deg,#8b5cf6,#ec4899)', 'linear-gradient(135deg,#0f766e,#22d3ee)', 'linear-gradient(135deg,#e11d48,#f59e0b)', 'linear-gradient(135deg,#334155,#64748b)'];
+const GRAD = ['#8c2339', '#233f9f', '#1d5a45', '#a84f00', '#4a2b58', '#137687', '#c2321b', '#1f2328'];
 const center = '<div style="position:absolute;inset:0;display:grid;place-items:center">';
 
 /* ---------- 出現・退場 ---------- */
@@ -19,7 +19,7 @@ function openDialog(el, origin){
 }
 function sonner(el){
   const box = $(el, '.mo-toasts'); const list = []; let hover = false;
-  const M = [['✓', '#16a34a', '保存しました'], ['↗', '#0ea5e9', 'リンクをコピーしました'], ['!', '#f59e0b', '通信が不安定です'], ['✓', '#16a34a', '3件を削除しました'], ['i', '#6366f1', '新しいバージョンがあります']]; let k = 0;
+  const M = [['✓', '#15803d', '保存しました'], ['↗', '#233f9f', 'リンクをコピーしました'], ['!', '#a84f00', '通信が不安定です'], ['✓', '#15803d', '3件を削除しました'], ['i', '#233f9f', '新しいバージョンがあります']]; let k = 0;
   const layout = () => { let acc = 0; list.forEach((t, i) => { const y = hover ? -acc : -i * 11, s = hover ? 1 : 1 - i * .06; acc += t.offsetHeight + 8; t.style.transform = `translateY(${y}px) scale(${s})`; t.style.opacity = (hover || i < 3) ? 1 : 0; t.style.zIndex = 50 - i; }); };
   const remove = (t) => { if (!t.isConnected) return; if (hover){ setTimeout(() => remove(t), 1000); return; } const i = list.indexOf(t); if (i >= 0) list.splice(i, 1); t.style.opacity = 0; t.style.transform += ' translateY(20px)'; setTimeout(() => t.remove(), 400); layout(); };
   const add = () => { const m = M[k++ % M.length]; const t = document.createElement('div'); t.className = 'mo-toast'; t.innerHTML = `<i style="background:${m[1]}">${m[0]}</i><span>${m[2]}</span>`; t.style.transformOrigin = '50% 100%'; t.style.transform = 'translateY(110%)'; t.style.opacity = 0; box.append(t); list.unshift(t); if (list.length > 6) remove(list[list.length - 1]); requestAnimationFrame(() => requestAnimationFrame(layout)); setTimeout(() => remove(t), 4500); };
@@ -27,7 +27,7 @@ function sonner(el){
   $(el, '.mo-btn').onclick = add; add(); setTimeout(add, 250);
 }
 function listDemo(el){
-  const ul = $(el, '.mo-list'); const C = ['#c026d3', '#0ea5e9', '#16a34a', '#f97316', '#8b5cf6']; let n = 0;
+  const ul = $(el, '.mo-list'); const C = ['#d63d22', '#233f9f', '#1d5a45', '#ee8a2e', '#4a2b58']; let n = 0;
   const mk = (txt) => { const li = document.createElement('li'); li.className = 'mo-li'; li.innerHTML = `<div><div class="c"><i style="background:${C[n % C.length]}"></i><span>${txt}</span><button aria-label="削除">×</button></div></div>`; $(li, 'button').onclick = () => rm(li); n++; return li; };
   const rm = (li) => { li.classList.add('leave'); li.addEventListener('transitionend', (e) => { if (e.propertyName === 'grid-template-rows') li.remove(); }); setTimeout(() => li.remove(), 500); };
   const add = () => { const li = mk(`タスク ${n + 1}`); li.classList.add('enter'); ul.prepend(li); void li.offsetWidth; li.classList.remove('enter'); const items = $$(ul, '.mo-li:not(.leave)'); if (items.length > 4) rm(items[items.length - 1]); };
@@ -65,7 +65,7 @@ function stepsDemo(el){
 function cmdDemo(el){
   $(el, '.mo-btn').onclick = () => {
     const ov = document.createElement('div'); ov.className = 'mo-cmd-ov';
-    ov.innerHTML = '<div class="mo-cmd"><div class="in">🔍 コマンドを検索…</div>' + [['📄', '新規ドキュメント'], ['🌙', 'テーマを切り替え'], ['⚙', '設定を開く'], ['⎋', 'ログアウト']].map(x => `<div class="it">${x[0]} ${x[1]}</div>`).join('') + '</div>';
+    ov.innerHTML = '<div class="mo-cmd"><div class="in">コマンドを検索…</div>' + ['新規ドキュメント', 'テーマを切り替え', '設定を開く', 'ログアウト'].map(x => `<div class="it">${x}</div>`).join('') + '</div>';
     el.append(ov); const p = $(ov, '.mo-cmd');
     ov.animate([{ opacity:0 }, { opacity:1 }], { duration:180 });
     p.animate([{ opacity:0, transform:'scale(.96) translateY(-8px)' }, { opacity:1, transform:'none' }], { duration:240, easing:EZ });
@@ -98,7 +98,7 @@ TABS.push({
         desc:'ダイアログを、<b>押したボタンの位置から広がるように</b>開く。どの操作で開いたのかが伝わる。閉じるときは開くより短く（200ms程度）して軽快に。', prompt:'モーダルを、押したボタンの中心を transform-origin にして拡大しながら開くようにして（0.38秒・ease-out）。閉じるときは同じ点に向かって0.2秒で縮むように。背景は同時にフェード。',
         recipe:[['時間','開く 380ms・閉じる 200ms'], ['イージング','開く cubic-bezier(.2,.8,.2,1)・閉じる cubic-bezier(.4,0,1,1)'], ['動く量','scale .3 → 1・opacity 0 → 1'], ['背景','opacity 250ms（閉じる 180ms）']],
         reduce:'大きさを変えず、ダイアログも背景もフェードだけで出し入れする。' },
-      { name:'メニューの起点を合わせる', en:'Transform origin', h:200, stage:'free', demo:'<div style="position:absolute;inset:0;display:flex;justify-content:space-around;padding-top:26px"><div class="mo-col"><span class="mo-lbl">× 中央から</span><div class="mo-dd l"><button class="mo-btn sm ghost">メニュー ▾</button></div></div><div class="mo-col"><span class="mo-lbl">○ ボタンの角から</span><div class="mo-dd r"><button class="mo-btn sm ghost">メニュー ▾</button></div></div></div>', tags:['細部','比較'],
+      { name:'メニューの起点を合わせる', en:'Transform origin', h:216, stage:'free', demo:'<div style="position:absolute;inset:0;display:flex;justify-content:space-around;padding-top:26px"><div class="mo-col"><span class="mo-lbl">× 中央から</span><div class="mo-dd l"><button class="mo-btn sm ghost">メニュー ▾</button></div></div><div class="mo-col"><span class="mo-lbl">○ ボタンの角から</span><div class="mo-dd r"><button class="mo-btn sm ghost">メニュー ▾</button></div></div></div>', tags:['細部','比較'],
         init:(el) => originMenus(el),
         desc:'ドロップダウンは<b>ボタンに近い角を起点に</b>拡大させる（右寄せなら右上）。中央から広がると、ボタンと関係なく浮かび上がったように見える。小さな違いだが、受け取る印象が大きく変わる細部。', prompt:'ドロップダウンメニューを開くアニメーションの transform-origin を、メニューが付いているボタンの位置に合わせて（右寄せのメニューは top right）。0.85倍から0.2秒で拡大、閉じるときは0.13秒で縮むように。',
         recipe:[['時間','開く 200ms・閉じる 130ms'], ['イージング','cubic-bezier(.2,.8,.2,1)'], ['動く量','scale .85 → 1（閉じる .9）・transform-origin: top right']],
@@ -119,7 +119,7 @@ TABS.push({
         desc:'下からシートが出て、<b>後ろの画面が少し縮んで奥へ下がる</b>（iOS風）。指で下に引っぱれば閉じ、少しだけなら戻る。上に引っぱると重く抵抗する。Emil Kowalski作の「Vaul」で有名な動き。', prompt:'スマホ向けのボトムシートを作って。開くと下から cubic-bezier(.32,.72,0,1) でせり上がり、背景の画面は0.92倍に縮んで角が丸くなる。シートは下にドラッグでき、高さの30%以上か速くはじいたら閉じ、それ以外は元に戻る。上方向へのドラッグは抵抗をかけて。',
         recipe:[['時間','500ms'], ['イージング','cubic-bezier(.32,.72,0,1)'], ['動く量','シート translateY 105% → 0・後ろ scale .92 / translateY 10px'], ['閉じる条件','高さの 30% 以上か、0.6px/ms 以上ではじく']],
         reduce:'シートはフェードで出し、後ろの画面は縮めずに暗くするだけにする。' },
-      { name:'コマンドパレット', en:'Command palette', h:210, stage:'free', demo: center + '<button class="mo-btn ghost">⌘K コマンドパレット</button></div>', tags:['生産性'],
+      { name:'コマンドパレット', en:'Command palette', h:240, stage:'free', demo: center + '<button class="mo-btn ghost">⌘K コマンドパレット</button></div>', tags:['生産性'],
         init:(el) => cmdDemo(el),
         desc:'背景が<b>ぼやけて暗くなり</b>、パネルが少し上から拡大して現れ、項目が順番に出てくる。キーボードで頻繁に開くものなので、<b>短く（250ms以内）</b>するのが鉄則。', prompt:'⌘K でコマンドパレットを開くとき、背景をぼかして暗くし、パネルを0.96倍・少し上の位置から0.24秒で表示、項目は30msずつ遅れてフェードインさせて。閉じるときは0.12秒で素早く消して。',
         recipe:[['時間','パネル 240ms・閉じる 120ms'], ['遅れ・ずらし','項目 60ms 後から 30ms ずつ'], ['イージング','cubic-bezier(.2,.8,.2,1)'], ['動く量','scale .96 → 1・translateY -8px → 0']],
@@ -155,8 +155,8 @@ TABS.push({
         desc:'最初のツールチップは<b>0.5秒待ってから</b>（うっかり出さない）、一度出たあとに隣へ移ったら<b>待たずにアニメーションなしで</b>表示する。ツールバーを順番に見ていくときに快適。Radix UIなどのツールチップも採用している細部。', prompt:'ツールバーのツールチップを、最初は0.5秒ホバーしてから表示し、一度表示した直後（0.4秒以内）に別のボタンへ移ったときは待たずにアニメーションなしで即表示するようにして。',
         recipe:[['待ち時間','最初 500ms・続けてなら待たない（400ms 以内）'], ['時間','opacity 150ms・transform 200ms'], ['イージング','cubic-bezier(.2,.8,.2,1)'], ['動く量','translateY 4px → 0・scale .96 → 1']],
         reduce:'位置を動かさずフェードだけにし、待ち時間はそのまま残す。' },
-      { name:'メニュー項目が順番に出る', en:'Staggered menu items', h:200, stage:'free', demo:'<div style="position:absolute;inset:0;display:flex;justify-content:center;padding-top:24px"><div class="mo-menu2"><button class="mo-btn sm ghost">メニュー ▾</button></div></div>', tags:['スタッガー'],
-        init:(el) => { const w = $(el, '.mo-menu2'), b = $(w, 'button'); let m = null; b.onclick = (e) => { e.stopPropagation(); if (m){ m.remove(); m = null; return; } m = document.createElement('div'); m.className = 'm'; m.innerHTML = ['👤 プロフィール', '⭐ お気に入り', '⚙ 設定', '❓ ヘルプ', '⎋ ログアウト'].map((x, i) => `<div style="--i:${i}">${x}</div>`).join(''); w.append(m); m.animate([{ opacity:0, transform:'scale(.95)' }, { opacity:1, transform:'none' }], { duration:180, easing:EZ }); }; el.addEventListener('click', () => { if (m){ m.remove(); m = null; } }); },
+      { name:'メニュー項目が順番に出る', en:'Staggered menu items', h:226, stage:'free', demo:'<div style="position:absolute;inset:0;display:flex;justify-content:center;padding-top:24px"><div class="mo-menu2"><button class="mo-btn sm ghost">メニュー ▾</button></div></div>', tags:['スタッガー'],
+        init:(el) => { const w = $(el, '.mo-menu2'), b = $(w, 'button'); let m = null; b.onclick = (e) => { e.stopPropagation(); if (m){ m.remove(); m = null; return; } m = document.createElement('div'); m.className = 'm'; m.innerHTML = ['プロフィール', 'お気に入り', '設定', 'ヘルプ', 'ログアウト'].map((x, i) => `<div style="--i:${i}">${x}</div>`).join(''); w.append(m); m.animate([{ opacity:0, transform:'scale(.95)' }, { opacity:1, transform:'none' }], { duration:180, easing:EZ }); }; el.addEventListener('click', () => { if (m){ m.remove(); m = null; } }); },
         desc:'メニューが開いたあと、項目が<b>上から30msずつずれて</b>現れる。間隔は短く、全体で0.2秒以内に収めるのがコツ（長いと待たされる）。', prompt:'ドロップダウンメニューの項目を、メニューが開いたあと上から30msずつ遅らせて、上から少し下がりながらフェードインさせて。',
         recipe:[['時間','項目 300ms・メニュー 180ms'], ['遅れ・ずらし','stagger 30ms'], ['イージング','cubic-bezier(.2,.8,.2,1)'], ['動く量','translateY -6px → 0・opacity 0 → 1']],
         reduce:'ずらしと位置の動きをやめ、メニュー全体を一度にフェードで出す。' },
@@ -182,7 +182,7 @@ const SCROLL = [
     desc:'スクロールに合わせて、薄い文字が<b>読む順番に1文字ずつ濃くなる</b>。メッセージを1文ずつ読ませたいコンセプト紹介に。Appleの製品ページなどで多用され、Xでもよく紹介される。', prompt:'コンセプト文を、最初は薄い灰色（不透明度15%）で表示し、スクロール量に応じて先頭から1文字（英語なら1単語）ずつ濃くなっていく演出にして。',
     recipe:[['時間','1文字 150ms'], ['動く量','opacity .15 → 1']] },
   { name:'カードが積み重なる', en:'Sticky stacking cards', tags:['話題','sticky'],
-    init:(el) => { const C = ['#c026d3', '#0ea5e9', '#16a34a', '#f97316']; const T = ['① 企画する', '② つくる', '③ 試す', '④ 届ける']; const box = sbox(el, `${TIP}<div class="mo-stack">${C.map((c, i) => `<div class="card" style="background:${c};top:${10 + i * 10}px">${T[i]}</div>`).join('')}</div><div style="height:140px"></div>`);
+    init:(el) => { const C = ['#8c2339', '#233f9f', '#1d5a45', '#a84f00']; const T = ['① 企画する', '② つくる', '③ 試す', '④ 届ける']; const box = sbox(el, `${TIP}<div class="mo-stack">${C.map((c, i) => `<div class="card" style="background:${c};top:${10 + i * 10}px">${T[i]}</div>`).join('')}</div><div style="height:140px"></div>`);
       const cs = $$(box, '.card'); const s = cs.map((c, i) => c.offsetTop - (10 + i * 10));
       onScroll(box, () => cs.forEach((c, i) => { const q = clamp((box.scrollTop - s[i]) / 160, 0, cs.length - 1 - i); c.style.transform = `scale(${1 - q * .06})`; c.style.filter = `brightness(${1 - q * .15})`; })); },
     desc:'カードが上に貼り付き、<b>次のカードが上に重なると前のカードが少し縮んで暗く</b>なる。手順やサービスの特徴を順番に見せるのに人気。position: sticky と少しのJS（またはスクロール駆動アニメーション）で作れる。', prompt:'特徴紹介のカード4枚を、スクロールすると上部に貼り付きながら次のカードが上に重なっていき、下になったカードは6%ずつ縮んで少し暗くなる「スタッキングカード」にして（position: sticky ＋ スクロール量で scale を計算）。',
@@ -194,7 +194,8 @@ const SCROLL = [
     recipe:[['動く量','幅 46% → 100%・高さ 42% → 100%・角丸 24px → 0'], ['文字','スクロール率 .6〜.9 でフェード'], ['スクロールの長さ','枠の高さの 5倍']],
     reduce:'広げずに最初から画面いっぱいの画像にし、文字はフェードで出す。' },
   { name:'ぼかしながら順番に出現', en:'Blur-in stagger', tags:['定番の進化形'],
-    init:(el) => { const box = sbox(el, `${TIP}<div style="height:150px"></div><div class="mo-bs">${Array.from({ length:9 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div><div style="height:160px"></div>`); const g = $(box, '.mo-bs'); const ob = new IntersectionObserver(([e]) => g.classList.toggle('in', e.isIntersecting), { root:box, threshold:.3 }); ob.observe(g); return () => ob.disconnect(); },
+    // 段ごとに、枠に入ったら出す。上の2段は開いた時から見えている（2段目は1段目の続きの番号で遅れて出る）
+    init:(el) => { const box = sbox(el, `${TIP}<div class="mo-bs">${Array.from({ length:6 }, (_, r) => `<div>${[0, 1, 2].map(i => `<i style="--i:${i + (r === 1 ? 3 : 0)}"></i>`).join('')}</div>`).join('')}</div>`); const ob = new IntersectionObserver((es) => es.forEach(e => e.target.classList.toggle('in', e.isIntersecting)), { root:box, threshold:.35 }); $$(box, '.mo-bs > div').forEach(d => ob.observe(d)); return () => ob.disconnect(); },
     desc:'ただのフェードインに<b>ぼかし（blur）を加え</b>、70msずつずらして出す。ピントが合うように現れて、今っぽく上品な印象になる。', prompt:'要素が画面に入ったら、blur(10px)・下に18px・不透明度0の状態から、ぼかしが解けながら浮かび上がるように表示して。グリッドの各要素は70msずつ遅らせて。',
     recipe:[['時間','600ms'], ['遅れ・ずらし','stagger 70ms'], ['イージング','cubic-bezier(.2,.8,.2,1)'], ['動く量','translateY 18px → 0・scale .96 → 1・blur 10px → 0']],
     reduce:'位置とぼかしは変えず、フェードだけで一度に出す。' },

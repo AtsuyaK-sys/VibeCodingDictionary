@@ -35,9 +35,9 @@ function synth(el){ let p = Object.assign({}, PRESETS['コイン']);
   const f = $(el, '.sb-form');
   f.innerHTML = KEYS.map(([k, l, mn, mx, st]) => k === 'type' ? `<span>${l}</span><select data-k="type">${['sine', 'square', 'sawtooth', 'triangle'].map(t => `<option value="${t}">${{ sine:'サイン（やわらか）', square:'矩形（ピコピコ）', sawtooth:'ノコギリ（ジリジリ）', triangle:'三角（まるい）' }[t]}</option>`).join('')}</select><i></i>` : `<span>${l}</span><input type="range" min="${mn}" max="${mx}" step="${st}" data-k="${k}" aria-label="${l}"><output data-o="${k}"></output>`).join('');
   const sync = () => { KEYS.forEach(([k]) => { const i = $(f, `[data-k="${k}"]`); i.value = p[k]; const o = $(f, `[data-o="${k}"]`); if (o) o.textContent = p[k]; }); $(el, '.sb-code').textContent = codeOf(p); drawEnv(); };
-  const drawEnv = () => { const c = $(el, 'canvas'), g = c.getContext('2d'), w = c.width = c.clientWidth * 2, h = c.height = c.clientHeight * 2, tot = p.a + p.d + p.hold + p.r || .01, X = (t) => t / tot * (w - 8) + 4, Y = (v) => h - 4 - v * (h - 8);
-    g.clearRect(0, 0, w, h); g.strokeStyle = getComputedStyle(el).getPropertyValue('--accent') || '#c2410c'; g.lineWidth = 3; g.beginPath(); g.moveTo(X(0), Y(0)); g.lineTo(X(p.a), Y(1)); g.lineTo(X(p.a + p.d), Y(p.s)); g.lineTo(X(p.a + p.d + p.hold), Y(p.s)); g.lineTo(X(tot), Y(0)); g.stroke();
-    g.fillStyle = '#888'; g.font = '20px sans-serif'; [['A', p.a / 2], ['D', p.a + p.d / 2], ['S', p.a + p.d + p.hold / 2], ['R', p.a + p.d + p.hold + p.r / 2]].forEach(([t, x]) => g.fillText(t, X(x) - 6, h - 10)); };
+  const drawEnv = () => { const c = $(el, 'canvas'), g = c.getContext('2d'), w = c.width = c.clientWidth * 2, h = c.height = c.clientHeight * 2, tot = p.a + p.d + p.hold + p.r || .01, X = (t) => t / tot * (w - 8) + 4, Y = (v) => h - 42 - v * (h - 56);
+    g.clearRect(0, 0, w, h); g.strokeStyle = getComputedStyle(el).getPropertyValue('--accent') || '#c2410c'; g.lineWidth = 5; g.beginPath(); g.moveTo(X(0), Y(0)); g.lineTo(X(p.a), Y(1)); g.lineTo(X(p.a + p.d), Y(p.s)); g.lineTo(X(p.a + p.d + p.hold), Y(p.s)); g.lineTo(X(tot), Y(0)); g.stroke();
+    g.fillStyle = getComputedStyle(el).getPropertyValue('--text') || '#1f2328'; g.font = '700 26px "Zen Kaku Gothic New", sans-serif'; [['A', p.a / 2], ['D', p.a + p.d / 2], ['S', p.a + p.d + p.hold / 2], ['R', p.a + p.d + p.hold + p.r / 2]].forEach(([t, x]) => g.fillText(t, Math.max(6, X(x) - 9), h - 10)); };
   $$(f, 'input, select').forEach(i => i.oninput = i.onchange = () => { p[i.dataset.k] = i.dataset.k === 'type' ? i.value : +i.value; sync(); });
   $$(el, '.pre button').forEach(b => b.onclick = () => { p = Object.assign({}, PRESETS[b.textContent]); sync(); voice(A(), A().destination, p); });
   $(el, '.play').onclick = () => voice(A(), A().destination, p);
@@ -64,14 +64,14 @@ function tts(el){ const ok = 'speechSynthesis' in window, sel = $(el, 'select'),
 TABS.push({ id:'make', label:'自分で作る', icon:'🎛',
   intro:'ここまでの効果音は、すべてブラウザの <b>Web Audio API</b> でその場で作っています。このタブでは、<b>自分で音を組み立て</b>、そのまま使えるコードや WAV ファイルにする方法と、<b>文字を読み上げる</b>（音声合成）方法を扱います。最初の音は、ボタンを押したあとにしか鳴らせない決まりがあります。',
   sections:[
-    { title:'触って作る', items:[
-      { name:'効果音を組み立てる', en:'Synth builder (Web Audio)', h:540, wide:true, tags:['Web Audio','体験','最重要'],
+    { title:'触って作る', layout:'cards lg', items:[
+      { name:'効果音を組み立てる', en:'Synth builder (Web Audio)', h:0, wide:true, tags:['Web Audio','体験','最重要'],
         demo:'<div class="sb"><div class="sb-row"><span class="sb-lbl">ひな形</span><span class="pre sb-pre"></span></div><div class="sb-two"><div class="sb-left"><div class="sb-form"></div><canvas class="sb-env" aria-label="音量の変化（エンベロープ）"></canvas><div class="sb-row"><button type="button" class="snd-btn play">▶ 鳴らす</button><button type="button" class="snd-btn ghost wav">WAV で保存</button><button type="button" class="snd-btn ghost cp">コードをコピー</button></div></div><pre class="sb-code"></pre></div></div>',
         init:(el) => synth(el),
-        desc:'音は「<b>どんな波形で（音色）・どの高さから・どう音量が変わるか（エンベロープ ADSR）</b>」でほぼ決まります。数値を動かすと、右のコードもその場で変わります。「WAV で保存」は、同じ音をブラウザの中で計算してファイルにします（外部に送信しません）。',
+        desc:'音は「<b>どんな波形で（音色）・どの高さから・どう音量が変わるか（エンベロープ ADSR）</b>」でほぼ決まります。数値を動かすと、見本のコードもその場で変わります。「WAV で保存」は、同じ音をブラウザの中で計算してファイルにします（外部に送信しません）。',
         prompt:'Web Audio API で、ゲーム用の効果音（コイン取得・ジャンプ・被弾・ゲームオーバー）を鳴らす関数を作って。音声ファイルは使わず、オシレーターとゲインで作る。最初のクリックで AudioContext を開始し、全体の音量とミュートを1か所で変えられるようにして。' },
-      { name:'文字を読み上げる（音声合成）', en:'Speech synthesis', h:400, tags:['読み上げ','体験'],
-        demo:'<div class="sb"><textarea class="sb-ta" aria-label="読み上げる文">こんにちは。サンプル商店へようこそ。本日のおすすめは、焼きたてのクロワッサンです。</textarea><div class="sb-form2"><span>声</span><select aria-label="声"></select><span>速さ</span><span class="r"><input type="range" class="rt" min="0.5" max="2" step="0.1" value="1" aria-label="速さ"><output>1</output></span><span>高さ</span><span class="r"><input type="range" class="pt" min="0" max="2" step="0.1" value="1" aria-label="高さ"><output>1</output></span><span>音量</span><span class="r"><input type="range" class="vl" min="0" max="1" step="0.1" value="1" aria-label="音量"><output>1</output></span></div><div class="sb-row"><button type="button" class="snd-btn go">🔊 読み上げる</button><button type="button" class="snd-btn ghost stop">■ 止める</button></div><div class="sb-st st"></div></div>',
+      { name:'文字を読み上げる（音声合成）', en:'Speech synthesis', h:0, tags:['読み上げ','体験'],
+        demo:'<div class="sb"><textarea class="sb-ta" aria-label="読み上げる文">こんにちは。サンプル商店へようこそ。本日のおすすめは、焼きたてのクロワッサンです。</textarea><div class="sb-form2"><span>声</span><select aria-label="声"></select><span>速さ</span><span class="r"><input type="range" class="rt" min="0.5" max="2" step="0.1" value="1" aria-label="速さ"><output>1</output></span><span>高さ</span><span class="r"><input type="range" class="pt" min="0" max="2" step="0.1" value="1" aria-label="高さ"><output>1</output></span><span>音量</span><span class="r"><input type="range" class="vl" min="0" max="1" step="0.1" value="1" aria-label="音量"><output>1</output></span></div><div class="sb-row"><button type="button" class="snd-btn go">▶ 読み上げる</button><button type="button" class="snd-btn ghost stop">■ 止める</button></div><div class="sb-st st"></div></div>',
         init:(el) => tts(el),
         desc:'ブラウザに入っている <b>Web Speech API</b> の音声合成です。無料・登録不要ですが、<b>使える声は端末（OS）によって違い</b>、同じ文でも聞こえ方が変わります。キャラクターの声や商用の音声が必要なら、VOICEVOX などの音声合成ソフトや有料の API を使います（利用規約とクレジット表記を確認）。',
         prompt:'Web Speech API で、ページの本文を読み上げるボタンを作って。日本語の声を優先して選び、速さ・高さを変えられるようにし、読み上げ中の段落に色を付けて。対応していないブラウザではボタンを隠して。',

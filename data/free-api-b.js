@@ -4,7 +4,7 @@ TABS.push({
   id:'knowledge', label:'知識・言語・本', icon:'❡',
   intro:'百科事典・辞書・翻訳・書籍・論文・国のデータ。学習アプリ、クイズ、単語帳、読書記録アプリの材料になります。',
   sections:[
-    { title:'百科事典・知識', layout:'cards lg', items:[
+    { title:'百科事典・知識', layout:'rows', items:[
       API({ name:'Wikipedia 要約API', host:'ja.wikipedia.org/api/rest_v1', jp:true, free:'無料（常識的な頻度で）', cors:true, tags:['おすすめ'], url:'https://ja.wikipedia.org/api/rest_v1/',
         ep:'https://ja.wikipedia.org/api/rest_v1/page/summary/%E5%AF%8C%E5%A3%AB%E5%B1%B1', try:{ url:'https://ja.wikipedia.org/api/rest_v1/page/summary/%E5%AF%8C%E5%A3%AB%E5%B1%B1', imageFrom:(j) => j.thumbnail && j.thumbnail.source },
         desc:'記事名を渡すと、<b>冒頭の要約文・サムネイル画像・URL</b>を返す。用語集やクイズの解説表示に便利。', prompt:'入力した単語のWikipedia日本語版の要約とサムネイル画像を表示するミニ辞書アプリを作って。見つからない場合は検索候補を出して。' }),
@@ -16,7 +16,7 @@ TABS.push({
       API({ name:'REST Countries（国情報）', host:'restcountries.com', key:'新バージョンはアカウント登録・APIキー方式', free:'公式の料金・制限ページで確認', cors:'○（公式にブラウザ利用の案内あり）', tags:['△ 旧v3.1は廃止'], url:'https://restcountries.com/', try:false,
         desc:'世界の国の首都・人口・国旗画像・通貨・言語・タイムゾーン。国旗クイズや国選択フォームに。<b>以前のキー不要の v3.1 は廃止</b>されたため、ネット上の古いサンプルコード（<code>/v3.1/name/…</code>）はそのままでは動かない。', prompt:'REST Countriesの現行APIのドキュメントに沿って、国旗クイズアプリを作って。古いv3.1のエンドポイントは使わないで。' }),
     ]},
-    { title:'辞書・言葉', layout:'cards lg', items:[
+    { title:'辞書・言葉', layout:'rows', items:[
       API({ name:'Free Dictionary API（英英辞典）', host:'dictionaryapi.dev', free:'無料（個人運営・停止することがある）', cors:true, tags:['△ 不安定なことあり'], url:'https://dictionaryapi.dev/', ep:'https://api.dictionaryapi.dev/api/v2/entries/en/serendipity',
         desc:'英単語の意味・品詞・例文・発音記号・<b>発音音声のURL</b>を返す。英単語帳アプリに最適。', prompt:'Free Dictionary APIで英単語を調べて、意味・例文・発音（音声再生ボタン）を表示する単語帳アプリを作って。覚えた単語はlocalStorageに保存。' }),
       API({ name:'Datamuse（類語・連想語）', host:'api.datamuse.com', free:'無料（1日10万回まで）', cors:true, url:'https://www.datamuse.com/api/', ep:'https://api.datamuse.com/words?ml=happy&max=6',
@@ -36,7 +36,7 @@ TABS.push({
         desc:'オープンソースの翻訳エンジン。Dockerで自分のPCやサーバーに立てれば無料・無制限・オフラインで使える。' }),
       { name:'AIで翻訳する', en:'LLM translation', tags:['柔軟'], desc:'Gemini・Claude・GPTなどのLLMに翻訳させると、<b>口調（敬語・カジュアル）や用語の統一</b>まで指示できる。翻訳APIより柔軟。', prompt:'UIの文言を、用語集（「保存=Save」「下書き=Draft」）に従って英語に翻訳するスクリプトを、Gemini APIで作って。' },
     ]},
-    { title:'本・論文', layout:'cards lg', items:[
+    { title:'本・論文', layout:'rows', items:[
       API({ name:'Google Books API', host:'googleapis.com/books', free:'キーなしでも検索できるが共有の回数制限（429）にかかりやすい。無料のAPIキー推奨', cors:true, url:'https://developers.google.com/books', ep:'https://www.googleapis.com/books/v1/volumes?q=isbn:9784101010014',
         try:{ url:'https://www.googleapis.com/books/v1/volumes?q=isbn:9784101010014', imageFrom:(j) => j.items && j.items[0].volumeInfo.imageLinks && j.items[0].volumeInfo.imageLinks.thumbnail },
         desc:'ISBN・タイトル・著者で本を検索し、表紙画像・あらすじ・ページ数を取得。<b>読書記録アプリ</b>の定番。バーコード読み取りと組み合わせると便利。', prompt:'本のバーコード（ISBN）をカメラで読み取って、Google Books APIで書名・著者・表紙を取得し、読書リストに追加するアプリを作って。' }),
@@ -56,7 +56,7 @@ TABS.push({
   id:'media', label:'画像・素材・アート', icon:'▨',
   intro:'写真・ダミー画像・アバター・アイコン・美術作品の画像API。<b>URLを &lt;img&gt; に書くだけで使えるもの</b>は試作で大活躍します。',
   sections:[
-    { title:'URLだけで画像が出る（試作の味方）', layout:'cards lg', items:[
+    { title:'URLだけで画像が出る（試作の味方）', layout:'rows', items:[
       API({ name:'Lorem Picsum（ダミー写真）', host:'picsum.photos', free:'無料', cors:true, tags:['おすすめ'], url:'https://picsum.photos/', try:{ url:'https://picsum.photos/400/220', image:true },
         desc:'URLのサイズ指定だけで、きれいなランダム写真が出る。<code>?grayscale</code>、<code>?blur=2</code>、<code>/seed/文字列/</code> で固定も可能。', prompt:'カード一覧のダミー画像に Lorem Picsum を使って、カードごとに seed を変えて別の写真にして。',
         code:'<img src="https://picsum.photos/400/220">\n<img src="https://picsum.photos/seed/cafe/400/220">   <!-- いつも同じ写真 -->\n<img src="https://picsum.photos/400/220?grayscale&blur=2">' }),
@@ -83,7 +83,7 @@ TABS.push({
       API({ name:'Openverse', host:'openverse.org', free:'匿名は回数制限あり', cors:true, tags:['CCライセンス'], url:'https://api.openverse.org/', ep:'https://api.openverse.org/v1/images/?q=cat&page_size=2',
         desc:'クリエイティブ・コモンズの画像・音源を横断検索（WordPress財団運営）。ライセンス情報付きで返る。' }),
     ]},
-    { title:'美術館・アーカイブ', layout:'cards lg', items:[
+    { title:'美術館・アーカイブ', layout:'rows', items:[
       API({ name:'メトロポリタン美術館 API', host:'collectionapi.metmuseum.org', free:'無料（1秒80回まで）', cors:true, tags:['パブリックドメイン画像'], url:'https://metmuseum.github.io/',
         ep:'https://collectionapi.metmuseum.org/public/collection/v1/objects/45434', try:{ url:'https://collectionapi.metmuseum.org/public/collection/v1/objects/45434', imageFrom:(j) => j.primaryImageSmall },
         desc:'47万点以上の収蔵品データ。パブリックドメインの作品は高解像度画像も自由に使える。浮世絵も多数（見本は北斎）。', prompt:'メトロポリタン美術館APIで「Hokusai」の作品を検索し、画像があるものだけをギャラリー表示して。' }),
@@ -97,7 +97,7 @@ TABS.push({
   id:'fun', label:'エンタメ・趣味', icon:'☺',
   intro:'ゲーム・アニメ・音楽・料理・動物・クイズなど、<b>作っていて楽しい</b>題材のAPI。プログラミング学習の最初の一歩にも向いています。',
   sections:[
-    { title:'ゲーム・アニメ・映画', layout:'cards lg', items:[
+    { title:'ゲーム・アニメ・映画', layout:'rows', items:[
       API({ name:'PokéAPI（ポケモン）', host:'pokeapi.co', free:'無料（キャッシュ推奨）', cors:true, tags:['入門に人気','日本語名あり'], url:'https://pokeapi.co/',
         ep:'https://pokeapi.co/api/v2/pokemon/pikachu', try:{ url:'https://pokeapi.co/api/v2/pokemon/pikachu', imageFrom:(j) => j.sprites && (j.sprites.other && j.sprites.other['official-artwork'].front_default || j.sprites.front_default) },
         desc:'ポケモンの種類・タイプ・能力値・技・画像。日本語名は <code>/pokemon-species/</code> の names から取得できる。図鑑アプリの練習題材として定番。', prompt:'PokéAPIで図鑑アプリを作って。番号1〜151を一覧表示し、日本語名・タイプ・画像を出して、タイプで絞り込めるようにして。' }),
@@ -124,7 +124,7 @@ TABS.push({
       API({ name:'Spotify Web API', host:'developer.spotify.com', key:'必要（アプリ登録・OAuth）', free:'無料（開発モードは利用者数制限）', cors:'○', url:'https://developer.spotify.com/documentation/web-api', desc:'曲・アーティスト・プレイリストの検索、ユーザーの再生履歴やプレイリスト操作（ログインが必要）。一部の機能（おすすめ・音響特徴など）は新規アプリでは使えなくなっているので注意。' }),
       API({ name:'MusicBrainz', host:'musicbrainz.org/doc/MusicBrainz_API', free:'無料（1秒1回・User-Agent必須）', cors:'○', url:'https://musicbrainz.org/doc/MusicBrainz_API', try:false, desc:'オープンな音楽データベース。アーティスト・リリース・曲の詳細なメタデータ。' }),
     ]},
-    { title:'食べ物・料理', layout:'cards lg', items:[
+    { title:'食べ物・料理', layout:'rows', items:[
       API({ name:'TheMealDB（レシピ）', host:'themealdb.com', free:'テスト用キー「1」で無料', cors:true, url:'https://www.themealdb.com/api.php',
         ep:'https://www.themealdb.com/api/json/v1/1/random.php', try:{ url:'https://www.themealdb.com/api/json/v1/1/random.php', imageFrom:(j) => j.meals && j.meals[0].strMealThumb },
         desc:'世界の料理レシピ（材料・手順・写真・YouTube動画）。ランダムレシピ、材料から検索も。英語。', prompt:'TheMealDBで「今日の晩ごはんガチャ」アプリを作って。ボタンを押すとランダムなレシピの写真・材料・手順を表示して、手順はAPIで日本語に翻訳して。' }),
@@ -133,7 +133,7 @@ TABS.push({
         try:{ url:'https://world.openfoodfacts.org/api/v2/product/3017624010701.json?fields=product_name,brands,nutriments,image_front_small_url', imageFrom:(j) => j.product && j.product.image_front_small_url },
         desc:'世界の食品の成分・栄養・アレルゲンをバーコードで検索できるオープンデータ（日本の商品は少なめ）。' }),
     ]},
-    { title:'動物・ランダム・クイズ', layout:'cards lg', items:[
+    { title:'動物・ランダム・クイズ', layout:'rows', items:[
       API({ name:'Dog CEO（犬の画像）', host:'dog.ceo', free:'無料', cors:true, tags:['入門に最適'], url:'https://dog.ceo/dog-api/',
         ep:'https://dog.ceo/api/breeds/image/random', try:{ url:'https://dog.ceo/api/breeds/image/random', imageFrom:(j) => j.message },
         desc:'ランダムな犬の写真（犬種指定も可）。<b>初めてのAPI練習</b>に最適なシンプルさ。', prompt:'ボタンを押すたびにDog CEO APIからランダムな犬の写真を表示する、1ファイルのHTMLを作って。' }),
@@ -161,7 +161,7 @@ TABS.push({
   id:'money', label:'お金・経済', icon:'¥',
   intro:'為替レート・暗号資産・株価などのデータ。<b>表示用途（家計簿の外貨換算、ポートフォリオの可視化）</b>に使えます。データは遅延していることがあり、投資判断の根拠にはしないでください。',
   sections:[
-    { title:'為替・暗号資産', layout:'cards lg', items:[
+    { title:'為替・暗号資産', layout:'rows', items:[
       API({ name:'Frankfurter（為替レート）', host:'frankfurter.dev', free:'無料・制限なし（常識的な範囲で）', cors:true, tags:['おすすめ','欧州中央銀行のデータ'], url:'https://frankfurter.dev/', ep:'https://api.frankfurter.dev/v1/latest?base=USD&symbols=JPY,EUR',
         desc:'欧州中央銀行の参考レート（営業日ごと更新）。過去の日付や期間の推移も取れる。<b>キー不要・CORS対応</b>。', prompt:'Frankfurter APIで、円と主要通貨の換算ができる計算機を作って。過去30日のドル円の推移を折れ線グラフでも表示して。' }),
       API({ name:'ExchangeRate-API（オープン版）', host:'open.er-api.com', free:'無料（1日1回更新・クレジット表記）', cors:true, url:'https://www.exchangerate-api.com/docs/free', ep:'https://open.er-api.com/v6/latest/JPY',
@@ -187,7 +187,7 @@ TABS.push({
   id:'dev', label:'開発・テスト用', icon:'</>',
   intro:'まだバックエンドがない段階で<b>画面を作るためのダミーAPI</b>や、開発に役立つ情報API。「とりあえず動く画面」を作るのに重宝します。',
   sections:[
-    { title:'ダミーデータ（モックAPI）', layout:'cards lg', items:[
+    { title:'ダミーデータ（モックAPI）', layout:'rows', items:[
       API({ name:'JSONPlaceholder', host:'jsonplaceholder.typicode.com', free:'無料', cors:true, tags:['定番','CRUD練習'], url:'https://jsonplaceholder.typicode.com/', ep:'https://jsonplaceholder.typicode.com/todos?_limit=3',
         desc:'投稿・コメント・ToDo・ユーザーの<b>偽データ</b>。POST/PUT/DELETEも受け付ける（実際には保存されない）ので、CRUDの練習に最適。', prompt:'JSONPlaceholderの/todosを使って、一覧表示・追加・完了切替・削除ができるToDoアプリを作って。（APIは保存しないので画面上の状態で管理して）' }),
       API({ name:'DummyJSON', host:'dummyjson.com', free:'無料', cors:true, tags:['商品・画像付き','ログイン練習'], url:'https://dummyjson.com/',
@@ -207,7 +207,7 @@ TABS.push({
         code:"function doGet() {\n  const rows = SpreadsheetApp.getActive().getSheetByName('商品').getDataRange().getValues();\n  const [head, ...data] = rows;\n  const json = data.map(r => Object.fromEntries(head.map((h, i) => [h, r[i]])));\n  return ContentService.createTextOutput(JSON.stringify(json)).setMimeType(ContentService.MimeType.JSON);\n}" },
       { name:'webhook.site', en:'webhook.site', tags:['Webhook確認'], url:'https://webhook.site/', desc:'一時的な受信用URLを発行し、届いたWebhookの中身を画面で確認できる。Stripeなどの通知内容を調べるときに。' },
     ]},
-    { title:'開発に役立つ情報API', layout:'cards lg', items:[
+    { title:'開発に役立つ情報API', layout:'rows', items:[
       API({ name:'GitHub REST API', host:'api.github.com', free:'未認証は1時間60回（トークンで5,000回）', cors:true, url:'https://docs.github.com/rest', ep:'https://api.github.com/repos/anthropics/claude-code',
         desc:'リポジトリ・Issue・PR・ユーザー・スター数など。ポートフォリオに自分のリポジトリ一覧を自動表示するなどに。', prompt:'GitHub APIで自分の公開リポジトリをスター数順に取得して、ポートフォリオサイトにカードで表示して。' }),
       API({ name:'npm Registry API', host:'registry.npmjs.org', free:'無料', cors:true, url:'https://github.com/npm/registry/blob/main/docs/REGISTRY-API.md', ep:'https://registry.npmjs.org/react/latest', desc:'npmパッケージの最新バージョン・依存関係・説明。ダウンロード数は api.npmjs.org で取得。' }),

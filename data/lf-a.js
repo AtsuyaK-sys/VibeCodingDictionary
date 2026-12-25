@@ -30,8 +30,8 @@ TABS.push({ id:'start', label:'はじめる', icon:'▶',
   intro:'料理・おでかけ・お金・書類の読み解きなど、<b>暮らしの用事</b>でも AI は役に立ちます。ただし、<b>命・健康・お金・法律</b>にかかわる判断は、AI の答えだけで決めず、<b>公式の情報や専門の窓口</b>で確かめます。',
   sections:[
     C('触って理解する', [
-      { name:'AI で決めてよい？', en:'When to ask a person', h:380, wide:true, tags:['クイズ','最重要'],
-        demo:'<div class="kt"><div class="lf-qs qz kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
+      { name:'AI で決めてよい？', en:'When to ask a person', wide:true, tags:['クイズ','最重要'],
+        demo:'<div class="kt"><div class="lf-qs qz"></div><div class="kt-verdict res"></div></div>',
         init:(el) => sorter(el, WHO, ['AI で進めてよい', '人や窓口に聞く']),
         desc:'<b>案を出す・計算する・やさしく言いかえる</b>は AI に。<b>命・健康・お金・法律</b>の判断は、医師・相談窓口・公式の情報で確かめます。AI の答えは、「何を聞けばよいか」を整理するのに使えます。',
         prompt:'今夜の献立を考えて。冷蔵庫にあるのは（材料）。家族は大人2人と小学生1人で、（食べられない物・アレルギー）がある。30分以内で作れる物を3案。' },
@@ -50,8 +50,8 @@ TABS.push({ id:'cook', label:'料理', icon:'🍳',
   intro:'料理では、<b>献立の案</b>・<b>材料を人数分に直す</b>・<b>手順を分かりやすく</b>が AI の得意分野です。<b>アレルギー</b>と<b>加熱の安全</b>は、自分で確かめます。',
   sections:[
     C('触って理解する', [
-      { name:'材料を人数分に直す', en:'Scale a recipe', h:400, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="lf-ctl"><b>元のレシピ</b><input type="range" class="fr" min="1" max="6" value="2" aria-label="元のレシピの人数"><em></em><b>作る人数</b><input type="range" class="to" min="1" max="10" value="5" aria-label="作る人数"><em></em></div><div class="lf-two kt-grow"><textarea class="kt-in src" spellcheck="false" aria-label="材料（1行に1つ）"></textarea><ul class="out"></ul></div><div class="kt-verdict res"></div></div>',
+      { name:'材料を人数分に直す', en:'Scale a recipe', wide:true, tags:['体験','最重要'],
+        demo:'<div class="kt"><div class="lf-ctl"><b>元のレシピ</b><input type="range" class="fr" min="1" max="6" value="2" aria-label="元のレシピの人数"><em></em><b>作る人数</b><input type="range" class="to" min="1" max="10" value="5" aria-label="作る人数"><em></em></div><div class="lf-two"><textarea class="kt-in src" spellcheck="false" aria-label="材料（1行に1つ）"></textarea><ul class="out"></ul></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const ta = $(el, '.src'); ta.value = RECIPE;
           const run = () => { const f = +$(el, '.fr').value, t = +$(el, '.to').value; $(el, '.fr').nextElementSibling.textContent = f + ' 人分'; $(el, '.to').nextElementSibling.textContent = t + ' 人分';
             const r = LFC.scale(ta.value, f, t); $(el, '.out').innerHTML = r.map(x => `<li class="${x.same ? 'same' : ''}">${esc(x.out)}${x.note ? `<small>${esc(x.note)}</small>` : ''}</li>`).join('');
@@ -74,11 +74,11 @@ TABS.push({ id:'trip', label:'おでかけ', icon:'🧳',
   intro:'旅行やおでかけでは、AI に<b>行き先と回る順番の案</b>を出してもらうと速いです。その案は、<b>移動の時間</b>と<b>開いている時間</b>を足して確かめると、無理のない予定になります。',
   sections:[
     C('触って理解する', [
-      { name:'予定のゆとりを確かめる', en:'Check your itinerary', h:345, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="lf-trip tp kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
+      { name:'予定のゆとりを確かめる', en:'Check your itinerary', wide:true, tags:['体験','最重要'],
+        demo:'<div class="kt"><div class="lf-trip tp"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const rows = PLAN.map(([name, start, stay, move]) => ({ name, start, stay, move }));
           const draw = () => { const r = LFC.trip(rows);
-            $(el, '.tp').innerHTML = `<table><thead><tr><th>予定</th><th>始まり</th><th>いる時間</th><th>次へ移動</th><th>次に着く</th></tr></thead><tbody>${rows.map((x, i) => `<tr class="${r[i].lv}"><td>${esc(x.name)}</td><td><input class="kt-in" value="${esc(x.start)}" data-i="${i}" data-f="start" aria-label="${esc(x.name)}の始まり" size="5"></td><td><input class="kt-in" type="number" min="0" step="10" value="${x.stay}" data-i="${i}" data-f="stay" aria-label="${esc(x.name)}にいる分"> 分</td><td>${i < rows.length - 1 ? `<input class="kt-in" type="number" min="0" step="5" value="${x.move}" data-i="${i}" data-f="move" aria-label="次への移動の分"> 分` : '—'}</td><td>${r[i].arrive ? `${r[i].arrive}<small>${r[i].gap < 0 ? `${-r[i].gap}分おくれ` : `ゆとり${r[i].gap}分`}</small>` : '—'}</td></tr>`).join('')}</tbody></table>`;
+            $(el, '.tp').innerHTML = `<table><thead><tr><th>予定</th><th>始まり</th><th>いる時間</th><th>次へ移動</th><th>次に着く</th></tr></thead><tbody>${rows.map((x, i) => `<tr class="${r[i].lv}"><td>${esc(x.name)}</td><td data-l="始まり"><input class="kt-in" value="${esc(x.start)}" data-i="${i}" data-f="start" aria-label="${esc(x.name)}の始まり" size="5"></td><td data-l="いる時間"><input class="kt-in" type="number" min="0" step="10" value="${x.stay}" data-i="${i}" data-f="stay" aria-label="${esc(x.name)}にいる分"> 分</td><td data-l="次へ移動"${i < rows.length - 1 ? '' : ' class="none"'}>${i < rows.length - 1 ? `<input class="kt-in" type="number" min="0" step="5" value="${x.move}" data-i="${i}" data-f="move" aria-label="次への移動の分"> 分` : '—'}</td><td data-l="次に着く"${r[i].arrive ? '' : ' class="none"'}>${r[i].arrive ? `${r[i].arrive}<small>${r[i].gap < 0 ? `${-r[i].gap}分おくれ` : `ゆとり${r[i].gap}分`}</small>` : '—'}</td></tr>`).join('')}</tbody></table>`;
             $$(el, '.tp input').forEach(x => x.onchange = () => { rows[+x.dataset.i][x.dataset.f] = x.dataset.f === 'start' ? x.value.trim() : +x.value; draw(); });
             const late = r.filter(x => x.lv === 'bad'), tight = r.filter(x => x.lv === 'warn');
             verdict($(el, '.res'), late.length ? 'bad' : tight.length ? 'warn' : 'ok', late.length ? `「${late.map(x => x.name).join('・')}」のあと、次の予定に<b>間に合いません</b>。いる時間を短くするか、次の始まりをおくらせます。` : tight.length ? `「${tight.map(x => x.name).join('・')}」のあとのゆとりが 15 分ありません。乗りかえや混雑で、おくれやすい所です。` : '✓ どの予定にも、ゆとりがあります。'); };

@@ -49,7 +49,7 @@ function fmt(v, d = 0){
    R.log(...) は画面への出力、R.err(...) はエラーの出力。inputs で入力を切り替えられる。 */
 function tracer(el, o){
   el.innerHTML = `<div class="kt cr-tr">${o.inputs ? `<div class="kt-row"><span class="kt-lbl">${o.inputs.label}</span><span class="inp"></span></div>` : ''}
-    <div class="cr-tw"><div class="codebox" style="display:flex;min-height:0"></div><div class="cr-side">
+    <div class="cr-tw"><div class="codebox" style="display:flex;min-width:0"></div><div class="cr-side">
       <div class="cr-box"><div class="kt-lbl">${o.varLabel || '変数の中身'}</div><div class="cr-vt"></div></div>
       <div class="cr-box stk" hidden><div class="kt-lbl">実行中の関数（上ほど新しい）</div><div class="cr-stack"></div></div>
       <div class="cr-box que" hidden><div class="kt-lbl">あとで実行する予約</div><div class="cr-queue"></div></div>
@@ -68,6 +68,10 @@ function tracer(el, o){
     const code = typeof o.code === 'function' ? o.code(v) : o.code;
     cb.innerHTML = codeList(code, o.lang); lis = $$(cb, 'li'); $(cb, 'ol').style.flex = '1';
     $(el, '.stk').hidden = !steps.some(s => s.stack); $(el, '.que').hidden = !steps.some(s => s.queue); vt.parentElement.hidden = !steps.some(s => Object.keys(s.vars).length);
+    // 段を進めても枠の高さが動かないように、いちばん高い段の高さを先に測っておく
+    const side = $(el, '.cr-side'); let a = 0, b = 0; note.style.minHeight = side.style.minHeight = '';
+    steps.forEach((_, i) => { k = i; render(); a = Math.max(a, note.offsetHeight); b = Math.max(b, side.offsetHeight); });
+    note.style.minHeight = a + 'px'; side.style.minHeight = b + 'px';
     k = 0; render();
   };
   const keep = (li) => { [$(cb, 'ol')].forEach(box => { if (box.scrollHeight <= box.clientHeight + 2) return; const r = li.getBoundingClientRect(), p = box.getBoundingClientRect(); if (r.top < p.top + 4 || r.bottom > p.bottom - 4) box.scrollTop += r.top - p.top - p.height / 2 + r.height / 2; }); };
@@ -100,6 +104,7 @@ function anat(el, { code, lang = 'js', parts, title }){
   const html = code.split(/(⟦\w+\|[\s\S]*?⟧)/).map(sg => { const m = sg.match(/^⟦(\w+)\|([\s\S]*)⟧$/); return m ? `<span class="cr-p" data-p="${m[1]}">${hl(m[2], lang)}</span>` : hl(sg, lang); }).join('');
   el.innerHTML = `<div class="kt">${title ? `<div class="kt-lbl">${title}</div>` : ''}<div class="sg"></div><pre class="cr-pre focus">${html}</pre><div class="kt-verdict cr-note"></div></div>`;
   const s = seg(parts.map(p => p[1]), (i) => { const key = parts[i][0]; let first = null; $$(el, '.cr-p').forEach(x => { const on = x.dataset.p === key; x.classList.toggle('on', on); if (on && !first) first = x; }); $(el, '.cr-note').innerHTML = parts[i][2]; if (first){ const box = $(el, '.cr-pre'), r = first.getBoundingClientRect(), b = box.getBoundingClientRect(); if (r.top < b.top || r.bottom > b.bottom) box.scrollTop += r.top - b.top - 20; } }, 0);
+  const nt = $(el, '.cr-note'), h = Math.max(...parts.map(p => { nt.innerHTML = p[2]; return nt.offsetHeight; })); nt.style.minHeight = h + 'px'; nt.innerHTML = parts[0][2];
   $(el, '.sg').append(s.el);
 }
 
@@ -143,13 +148,13 @@ TABS.push({ id:'how', label:'読み方のコツ', icon:'🧭',
             R(1, '1〜4行目は関数の<b>定義</b>。「greet という手順がある」と覚えるだけで、<b>中身はまだ実行しません</b>。次は6行目に飛びます。', { greet }, { stack:[G] });
             R.log('はじまり'); R(6, '実際の処理はここから。「はじまり」と表示します。', { greet }, { stack:[G] });
             R(7, "greet('アキ') で関数を<b>呼び出す</b>。7行目はいったん止まり、1行目へジャンプします。", { greet }, { stack:[G] });
-            R(1, "引数 name に 'アキ' が入って、関数の中身がスタート。右の「実行中の関数」に greet が積まれました。", { name:'アキ' }, { stack:[G, "greet('アキ')"] });
+            R(1, "引数 name に 'アキ' が入って、関数の中身がスタート。「実行中の関数」に greet が積まれました。", { name:'アキ' }, { stack:[G, "greet('アキ')"] });
             R(2, "msg に 'こんにちは、アキ' を作って入れます。", { name:'アキ', msg:'こんにちは、アキ' }, { stack:[G, "greet('アキ')"] });
             R(3, '<b>return</b>：msg を持って、<b>呼び出した場所（7行目）へ戻ります</b>。関数の中の変数（name・msg）はここで消えます。', { name:'アキ', msg:'こんにちは、アキ' }, { stack:[G, "greet('アキ')"] });
             R(7, "戻ってきた値 'こんにちは、アキ' が a に入ります。", { greet, a:'こんにちは、アキ' }, { stack:[G] });
             R.log('こんにちは、アキ'); R(8, 'a を表示しておしまい。<b>上から順ではなく 6→7→1→2→3→7→8</b> の順に動きました。', { greet, a:'こんにちは、アキ' }, { stack:[G] });
           } }),
-        desc:'右側の「変数の中身」「実行中の関数」「出力」が、1行ごとにどう変わるかを見てください。この辞典の見本はすべてこの形です。ブラウザの開発者ツール（F12）のデバッガーでも、同じことが自分のコードでできます。',
+        desc:'「変数の中身」「実行中の関数」「出力」が、1行ごとにどう変わるかを見てください。この辞典の見本はすべてこの形です。ブラウザの開発者ツール（F12）のデバッガーでも、同じことが自分のコードでできます。',
         prompt:'このコードを実行したとき、どの行がどの順番で実行されるか、1ステップずつ表にして。列は「順番・行番号・やっていること・その時点の変数の中身」。\n【コード】' },
     ], null, true),
     S('読むときのコツ', [
@@ -221,7 +226,7 @@ TABS.push({ id:'values', label:'変数と値', icon:'📦',
             R.log('アキさん 10点'); R(6, 'msg は4行目の時点で作った文字なので、<b>score が変わっても「10点」のまま</b>です。変数は「その時の値のコピー」を持っています。', { score:15, name:'アキ', msg:'アキさん 10点' }, { cls:'warn' });
             R.log(15); R(7, 'score は 15。「表示がずれる」バグの多くは、<b>値を作ったタイミング</b>を追うと見つかります。', { score:15, name:'アキ', msg:'アキさん 10点' });
           } }),
-        desc:'変数の中身が変わった行は、右の表で色が付きます。「いつ入った値か」を意識すると、表示が古いままになるバグが読めるようになります。',
+        desc:'変わった変数は、「変数の中身」の表で色が付きます。「いつ入った値か」を意識すると、表示が古いままになるバグが読めるようになります。',
         prompt:'このコードで、各変数の中身が何行目でどう変わるかを表にして（列＝行番号、行＝変数名）。\n【コード】' },
       { name:'予想してからめくる：型で変わる計算', en:'Types & coercion', h:430, tags:['体験','注意'], demo:'<div class="kt"><div class="kt-row"><span class="kt-lbl">結果を予想してからカードを押す</span><button type="button" class="kt-btn sm all" style="margin-left:auto">全部めくる</button></div><div class="cr-cards"></div></div>',
         init:(el) => { const box = $(el, '.cr-cards');
@@ -409,7 +414,7 @@ TABS.push({ id:'func', label:'関数', icon:'🧩',
             }
             R(9, `くり返しが終わったので sum（${sum}）を返します。`, { items, sum }, st2);
             R(11, `bill に ${sum}。`, { bill:sum }, { stack:[G] });
-            R.log(sum); R(12, '表示しておしまい。右の「実行中の関数」は、呼ぶたびに上に積まれ、return で取り除かれます。エラー文に出る<b>スタックトレース</b>は、この積み重なりの記録です。', { bill:sum }, { stack:[G] });
+            R.log(sum); R(12, '表示しておしまい。「実行中の関数」は、呼ぶたびに上に積まれ、return で取り除かれます。エラー文に出る<b>スタックトレース</b>は、この積み重なりの記録です。', { bill:sum }, { stack:[G] });
           } }),
         desc:'関数が関数を呼ぶと、呼んだ側は<b>一時停止</b>して結果を待ちます。エラー文の「at tax (…:2)」「at total (…:7)」という並びは、この積み重なり（コールスタック）です。',
         prompt:'このエラーのスタックトレースを読んで、どの関数がどの順番で呼ばれてエラーになったかを、上から順に説明して。自分で書いたコードの行と、ライブラリの中の行を分けて。\n【エラー全文】' },

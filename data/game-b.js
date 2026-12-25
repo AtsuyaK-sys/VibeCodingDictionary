@@ -1,12 +1,12 @@
 /* ゲーム制作辞典 — 追加分：実装パターン（敵の動き・移動・セーブ・HUD・レベルデザイン） */
 (function(){
 const $ = (el, s) => el.querySelector(s), $$ = (el, s) => [...el.querySelectorAll(s)];
-const BG = '#151827', FG = '#e8eaf6', DIM = '#2a2f45';
+const BG = '#17203f', FG = '#eef1f6', DIM = '#51609a', HERO = '#a9cf4b', FOE = '#f2644a', GOLD = '#efbb35', SKY = '#93c9e8';
 const T = (name, en, desc, prompt, tags, more) => Object.assign({ name, en, desc, prompt, tags }, more || {});
 const ctl = (box, labels, on, start = 0) => { box.innerHTML = labels.map((l, i) => `<button type="button" class="${i === start ? 'on' : ''}">${l}</button>`).join(''); $$(box, 'button').forEach((b, i) => b.onclick = () => { $$(box, 'button').forEach(x => x.classList.toggle('on', x === b)); on(i); }); on(start); };
 const len = (x, y) => Math.hypot(x, y) || 1;
 function pointer(el){ const m = { x:0, y:0, inside:false }; el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); m.x = e.clientX - r.left; m.y = e.clientY - r.top; m.inside = true; }); el.addEventListener('pointerdown', e => { const r = el.getBoundingClientRect(); m.x = e.clientX - r.left; m.y = e.clientY - r.top; m.inside = true; }); el.addEventListener('pointerleave', () => m.inside = false); return m; }
-const label = (ctx, t, x, y, col) => { ctx.font = '700 11px "Noto Sans JP", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = col || FG; ctx.fillText(t, x, y); ctx.textAlign = 'left'; };
+const label = (ctx, t, x, y, col) => { ctx.font = '700 13px "Zen Kaku Gothic New", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = col || FG; ctx.fillText(t, x, y); ctx.textAlign = 'left'; };
 
 /* ---- 敵の動き ---- */
 const AI = [
@@ -40,21 +40,21 @@ function enemyDemo(el){ const cv = $(el, '.gb-cv'), { ctx, w, h } = VD.canvas(cv
     // 描く
     ctx.fillStyle = BG; ctx.fillRect(0, 0, w, h);
     if (mode === 1 || mode === 2){ ctx.strokeStyle = DIM; ctx.setLineDash([4, 4]); ctx.beginPath(); WP.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]); }
-    if (mode === 2){ ctx.fillStyle = E.st === '追跡' || E.st === '発見！' ? 'rgba(239,68,68,.22)' : 'rgba(251,191,36,.18)'; ctx.beginPath(); ctx.moveTo(E.x, E.y); ctx.arc(E.x, E.y, 130, E.ang - .55, E.ang + .55); ctx.closePath(); ctx.fill(); }
-    if (mode === 4 && ctx.__t){ ctx.strokeStyle = '#fbbf24'; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(E.x, E.y); ctx.lineTo(ctx.__t[0], ctx.__t[1]); ctx.stroke(); ctx.setLineDash([]); ctx.beginPath(); ctx.arc(ctx.__t[0], ctx.__t[1], 6, 0, 7); ctx.stroke(); }
-    ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.arc(P.x, P.y, 9, 0, 7); ctx.fill();
-    ctx.fillStyle = '#f87171'; ctx.beginPath(); ctx.arc(E.x, E.y, 11, 0, 7); ctx.fill(); ctx.strokeStyle = FG; ctx.beginPath(); ctx.moveTo(E.x, E.y); ctx.lineTo(E.x + Math.cos(E.ang) * 15, E.y + Math.sin(E.ang) * 15); ctx.stroke();
-    if (mode === 2) label(ctx, E.st, E.x, E.y - 18, E.st === '巡回' ? '#fbbf24' : '#fca5a5');
-    const caught = len(P.x - E.x, P.y - E.y) < 20; if (caught && mode !== 3) label(ctx, 'つかまった！', P.x, P.y - 16, '#fca5a5'); });
+    if (mode === 2){ ctx.fillStyle = E.st === '追跡' || E.st === '発見！' ? 'rgba(242,100,74,.3)' : 'rgba(239,187,53,.24)'; ctx.beginPath(); ctx.moveTo(E.x, E.y); ctx.arc(E.x, E.y, 130, E.ang - .55, E.ang + .55); ctx.closePath(); ctx.fill(); }
+    if (mode === 4 && ctx.__t){ ctx.strokeStyle = GOLD; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(E.x, E.y); ctx.lineTo(ctx.__t[0], ctx.__t[1]); ctx.stroke(); ctx.setLineDash([]); ctx.beginPath(); ctx.arc(ctx.__t[0], ctx.__t[1], 6, 0, 7); ctx.stroke(); }
+    ctx.fillStyle = HERO; ctx.beginPath(); ctx.arc(P.x, P.y, 11, 0, 7); ctx.fill();
+    ctx.lineWidth = 2; ctx.fillStyle = FOE; ctx.beginPath(); ctx.arc(E.x, E.y, 13, 0, 7); ctx.fill(); ctx.strokeStyle = FG; ctx.beginPath(); ctx.moveTo(E.x, E.y); ctx.lineTo(E.x + Math.cos(E.ang) * 18, E.y + Math.sin(E.ang) * 18); ctx.stroke();
+    if (mode === 2) label(ctx, E.st, E.x, E.y - 22, E.st === '巡回' ? GOLD : '#ffb3a3');
+    const caught = len(P.x - E.x, P.y - E.y) < 20; if (caught && mode !== 3) label(ctx, 'つかまった！', P.x, P.y - 22, '#ffb3a3'); });
 }
 
 /* ---- 斜め移動の正規化 ---- */
 function diagDemo(el){ const cv = $(el, '.gb-cv'), { ctx, w, h } = VD.canvas(cv); let t = 0;
-  return VD.loop(cv, (dt) => { t += dt; const cyc = t % 3.2, run = Math.min(cyc, 2.2), sp = Math.min(w, h) * .3;
-    const a = { x:30 + run * sp, y:30 + run * sp }, n = 1 / Math.SQRT2, b = { x:30 + run * sp * n, y:30 + run * sp * n }, c = { x:30 + run * sp, y:h - 24 };
-    ctx.fillStyle = BG; ctx.fillRect(0, 0, w, h); ctx.strokeStyle = DIM; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.arc(30, 30, run * sp, 0, Math.PI / 2); ctx.stroke(); ctx.setLineDash([]);
-    [[c, '#60a5fa', '右だけ（速さ 1.00）'], [a, '#f87171', '斜め・そのまま（速さ 1.41）'], [b, '#4ade80', '斜め・正規化（速さ 1.00）']].forEach(([p, col, tx], i) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(Math.min(p.x, w - 10), Math.min(p.y, h - 10), 8, 0, 7); ctx.fill(); ctx.font = '600 11px "Noto Sans JP", sans-serif'; ctx.fillText('● ' + tx, Math.max(60, w - 175), 16 + i * 15); });
-    ctx.fillStyle = 'rgba(232,234,246,.6)'; ctx.font = '600 10.5px "Noto Sans JP", sans-serif'; ctx.fillText('点線の円＝本来進むべき距離', w - 150, h - 8); });
+  return VD.loop(cv, (dt) => { t += dt; const cyc = t % 3.2, run = Math.min(cyc, 2.2), nar = w < 400, y0 = nar ? 86 : 30, sp = nar ? (h - y0 - 62) / 2.2 : Math.min(w, h) * .3;
+    const a = { x:30 + run * sp, y:y0 + run * sp }, n = 1 / Math.SQRT2, b = { x:30 + run * sp * n, y:y0 + run * sp * n }, c = { x:30 + run * sp, y:h - 42 };
+    ctx.fillStyle = BG; ctx.fillRect(0, 0, w, h); ctx.strokeStyle = DIM; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.arc(30, y0, run * sp, 0, Math.PI / 2); ctx.stroke(); ctx.setLineDash([]);
+    [[c, SKY, '右だけ（速さ 1.00）'], [a, FOE, '斜め・そのまま（速さ 1.41）'], [b, HERO, '斜め・正規化（速さ 1.00）']].forEach(([p, col, tx], i) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(Math.min(p.x, w - 10), Math.min(p.y, h - 10), 8, 0, 7); ctx.fill(); ctx.font = '700 13px "Zen Kaku Gothic New", sans-serif'; ctx.fillText('● ' + tx, Math.max(60, w - 208), 24 + i * 20); });
+    ctx.fillStyle = 'rgba(238,241,246,.88)'; ctx.font = '700 12.5px "Zen Kaku Gothic New", sans-serif'; ctx.textAlign = 'right'; ctx.fillText('点線の円＝本来進むべき距離', w - 12, h - 12); ctx.textAlign = 'left'; });
 }
 
 /* ---- セーブデータ ---- */
@@ -85,36 +85,36 @@ function hudDemo(el){ const cv = $(el, '.gb-cv'), { ctx, w, h } = VD.canvas(cv),
   const note = () => { $(el, '.gb-note').innerHTML = on.size >= 5 ? '<b>のせすぎ</b>：遊ぶ場所（真ん中）が狭くなり、どこを見ればいいか分からなくなります。本当に毎秒見る情報だけを常に表示し、ほかはポーズ画面などへ。' : on.size <= 2 ? '<b>最小限</b>：HPとスコアを<b>画面の角</b>に。目は画面の真ん中（キャラクター）にあるので、HUD は端に置き、変化したときだけ目立たせます。' : '情報を足すほど、遊ぶ場所が狭くなります。スマホでは<b>親指で隠れる下の角</b>にボタンが来ることも考えます。'; };
   note();
   return VD.loop(cv, (dt) => { t += dt; ctx.fillStyle = BG; ctx.fillRect(0, 0, w, h);
-    for (let i = 0; i < 6; i++){ ctx.fillStyle = '#f87171'; ctx.beginPath(); ctx.arc(w * (.15 + i * .14) + Math.sin(t + i) * 10, h * .5 + Math.cos(t * 1.3 + i) * h * .25, 7, 0, 7); ctx.fill(); }
-    ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.arc(w / 2 + Math.sin(t * .8) * 30, h / 2, 10, 0, 7); ctx.fill();
-    ctx.font = '700 12px "Noto Sans JP", sans-serif';
-    if (on.has('hp')){ ctx.fillStyle = DIM; ctx.fillRect(10, 10, 110, 12); ctx.fillStyle = '#4ade80'; ctx.fillRect(10, 10, 110 * (.6 + .3 * Math.sin(t * .7)), 12); ctx.fillStyle = FG; ctx.fillText('HP', 124, 21); }
-    if (on.has('score')){ ctx.textAlign = 'right'; ctx.fillStyle = FG; ctx.font = '800 16px "JetBrains Mono", monospace'; ctx.fillText(String(Math.floor(t * 37) * 10).padStart(6, '0'), w - 10, 24); ctx.textAlign = 'left'; ctx.font = '700 12px "Noto Sans JP", sans-serif'; }
-    if (on.has('map')){ ctx.fillStyle = 'rgba(42,47,69,.9)'; ctx.fillRect(w - 80, h - 64, 70, 54); ctx.fillStyle = '#4ade80'; ctx.fillRect(w - 47, h - 39, 4, 4); }
-    if (on.has('btn')){ ctx.fillStyle = 'rgba(232,234,246,.18)'; ctx.beginPath(); ctx.arc(40, h - 40, 26, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(w - (on.has('map') ? 120 : 40), h - 40, 22, 0, 7); ctx.fill(); ctx.fillStyle = FG; ctx.fillText('A', w - (on.has('map') ? 124 : 44), h - 36); }
-    if (on.has('msg')){ ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(w / 2 - 90, 30, 180, 26); ctx.fillStyle = '#fbbf24'; ctx.textAlign = 'center'; ctx.fillText('ボーナスタイム中！', w / 2, 48); ctx.textAlign = 'left'; } });
+    for (let i = 0; i < 6; i++){ ctx.fillStyle = FOE; ctx.beginPath(); ctx.arc(w * (.15 + i * .14) + Math.sin(t + i) * 10, h * .5 + Math.cos(t * 1.3 + i) * h * .25, 7, 0, 7); ctx.fill(); }
+    ctx.fillStyle = HERO; ctx.beginPath(); ctx.arc(w / 2 + Math.sin(t * .8) * 30, h / 2, 10, 0, 7); ctx.fill();
+    ctx.font = '700 13px "Zen Kaku Gothic New", sans-serif';
+    if (on.has('hp')){ ctx.fillStyle = DIM; ctx.fillRect(10, 10, 110, 12); ctx.fillStyle = HERO; ctx.fillRect(10, 10, 110 * (.6 + .3 * Math.sin(t * .7)), 12); ctx.fillStyle = FG; ctx.fillText('HP', 124, 21); }
+    if (on.has('score')){ ctx.textAlign = 'right'; ctx.fillStyle = FG; ctx.font = '800 16px "JetBrains Mono", monospace'; ctx.fillText(String(Math.floor(t * 37) * 10).padStart(6, '0'), w - 10, 24); ctx.textAlign = 'left'; ctx.font = '700 13px "Zen Kaku Gothic New", sans-serif'; }
+    if (on.has('map')){ ctx.fillStyle = DIM; ctx.fillRect(w - 80, h - 64, 70, 54); ctx.fillStyle = HERO; ctx.fillRect(w - 47, h - 39, 4, 4); }
+    if (on.has('btn')){ ctx.fillStyle = 'rgba(238,241,246,.24)'; ctx.beginPath(); ctx.arc(40, h - 40, 26, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(w - (on.has('map') ? 120 : 40), h - 40, 22, 0, 7); ctx.fill(); ctx.fillStyle = FG; ctx.fillText('A', w - (on.has('map') ? 124 : 44), h - 36); }
+    if (on.has('msg')){ ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(w / 2 - 90, 30, 180, 26); ctx.fillStyle = GOLD; ctx.textAlign = 'center'; ctx.fillText('ボーナスタイム中！', w / 2, 48); ctx.textAlign = 'left'; } });
 }
 
 TABS.push({ id:'patterns', label:'実装パターン', icon:'🧭',
   intro:'ゲームを「遊べる形」にするための、よく使う作り方の型です。<b>敵の動き・移動・セーブ・HUD・ステージの組み立て</b>。見本はキャンバスで動きます。名前と型を知っていると、AIへの頼み方が具体的になり、作ったものの直し方も分かります。',
   sections:[
-    { title:'敵と移動', items:[
-      { name:'敵の動き（5つの型）', en:'Enemy AI: chase / patrol / state / flee / intercept', h:400, wide:true, tags:['敵','ステートマシン','最重要'], demo:'<div class="gb"><div class="gb-ctl"></div><div class="gb-cv"></div><div class="gb-note"></div></div>',
+    { title:'敵と移動', layout:'cards lg', items:[
+      { name:'敵の動き（5つの型）', en:'Enemy AI: chase / patrol / state / flee / intercept', h:0, wide:true, tags:['敵','ステートマシン','最重要'], demo:'<div class="gb"><div class="gb-ctl"></div><div class="gb-cv"></div><div class="gb-note"></div></div>',
         init:(el) => enemyDemo(el),
         desc:'敵の「頭のよさ」は、ほとんどが<b>この5つの組み合わせ</b>です。いちばん大事なのは、強さより<b>プレイヤーが動きを読めること</b>。見つかる前に視界が見える、攻撃の前に予兆（テレグラフ）がある、と公平に感じられます。',
         prompt:'見下ろし型のゲームの敵を、状態で切り替わるAIにして。状態は「巡回→発見（0.5秒止まって「！」を出す）→追跡→見失う→最後に見た場所を探す→巡回に戻る」。視界は前方の扇形（半径130px、角度60度くらい）で、壁の向こうは見えないようにして。状態の名前を敵の頭の上にデバッグ表示できるようにして。' },
-      { name:'斜め移動の正規化', en:'Normalizing diagonal movement', h:300, tags:['移動','よくあるバグ'], demo:'<div class="gb"><div class="gb-cv"></div><div class="gb-note">右キーで (1, 0)、右＋下で (1, 1) と足すと、斜めだけ<b>約1.41倍速く</b>なります。向きの長さを1にそろえる（正規化）と、どの向きも同じ速さに。</div></div>',
+      { name:'斜め移動の正規化', en:'Normalizing diagonal movement', h:0, tags:['移動','よくあるバグ'], demo:'<div class="gb"><div class="gb-cv"></div><div class="gb-note">右キーで (1, 0)、右＋下で (1, 1) と足すと、斜めだけ<b>約1.41倍速く</b>なります。向きの長さを1にそろえる（正規化）と、どの向きも同じ速さに。</div></div>',
         init:(el) => diagDemo(el),
         desc:'見下ろし型のゲームで「斜めに歩くと速い」のは定番のバグ。入力から作った向き <code>(dx, dy)</code> を、<b>長さで割って</b>から速さを掛けます。くわしくは <a href="motion-math.html">動きの計算辞典</a> の「座標とベクトル」。',
         prompt:'キーボードの矢印（WASD）で8方向に動く見下ろし型の移動を作って。斜めでも速さが同じになるよう、入力の向きを正規化してから速さを掛けて。ゲームパッドのスティックにも対応して。',
         code:'let dx = right - left, dy = down - up;\nconst len = Math.hypot(dx, dy);\nif (len > 0) { dx /= len; dy /= len; }\nplayer.x += dx * SPEED * dt;\nplayer.y += dy * SPEED * dt;' },
     ] },
-    { title:'記録と画面', items:[
-      { name:'セーブデータの設計', en:'Save data: versioning & recovery', h:380, wide:true, tags:['セーブ','localStorage'], demo:'<div class="gb"><div class="gb-ctl"><button type="button" class="c1">＋10コイン</button><button type="button" class="c2">レベルアップ</button><button type="button" class="sv on">セーブ</button><button type="button" class="ld">ロード</button><button type="button" class="old">古い形式を置く</button><button type="button" class="brk">壊れたデータを置く</button><button type="button" class="del">消す</button></div><div class="gb-save"><div class="st"><div>レベル <span class="v lv"></span></div><div>コイン <span class="v cn"></span></div><div>持ち物：<span class="it"></span></div><div class="msg"></div></div><pre></pre></div></div>',
+    { title:'記録と画面', layout:'cards lg', items:[
+      { name:'セーブデータの設計', en:'Save data: versioning & recovery', h:0, wide:true, tags:['セーブ','localStorage'], demo:'<div class="gb"><div class="gb-ctl"><button type="button" class="c1">＋10コイン</button><button type="button" class="c2">レベルアップ</button><button type="button" class="sv on">セーブ</button><button type="button" class="ld">ロード</button><button type="button" class="old">古い形式を置く</button><button type="button" class="brk">壊れたデータを置く</button><button type="button" class="del">消す</button></div><div class="gb-save"><div class="st"><div>レベル <span class="v lv"></span></div><div>コイン <span class="v cn"></span></div><div>持ち物：<span class="it"></span></div><div class="msg"></div></div><pre></pre></div></div>',
         init:(el) => saveDemo(el),
         desc:'セーブデータには<b>バージョン番号</b>を入れておき、アップデートで形が変わったら<b>読み込むときに新しい形に変換</b>します。読み込みは必ず <code>try / catch</code> で包み、<b>壊れていてもゲームが止まらない</b>ように。見本はこのブラウザの localStorage を実際に使っています（「消す」で消せます）。',
         prompt:'ゲームのセーブ機能を作って。保存先は localStorage、データには version を入れる。読み込み時に古い version なら新しい形に変換し、JSON が壊れていたら最初から始める（エラーで止まらない）。オートセーブはステージクリア時。セーブデータの書き出し・読み込み（JSONファイル）もできるように。' },
-      { name:'HUD の配置', en:'HUD layout', h:340, tags:['UI','見やすさ'], demo:'<div class="gb"><div class="gb-ctl"></div><div class="gb-cv"></div><div class="gb-note"></div></div>',
+      { name:'HUD の配置', en:'HUD layout', h:0, tags:['UI','見やすさ'], demo:'<div class="gb"><div class="gb-ctl"></div><div class="gb-cv"></div><div class="gb-note"></div></div>',
         init:(el) => hudDemo(el),
         desc:'HUD は<b>画面の角</b>に、<b>本当に常に必要なものだけ</b>。プレイヤーの目は画面の真ん中にあるので、変化したときだけ光らせる・揺らすと気づきやすくなります。スマホでは、指で隠れる位置と、画面の切り欠き（セーフエリア）にも注意。',
         prompt:'ゲームのHUDを作って。左上にHPバー、右上にスコア。HPが減ったときはバーを揺らし、スコアが増えたときは数字を弾ませる。スマホのときだけ左下に移動パッド、右下にジャンプボタンを表示し、セーフエリアの余白を取って。' },

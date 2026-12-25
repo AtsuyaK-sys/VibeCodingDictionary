@@ -9,7 +9,7 @@ TABS.push({ id:'aria', label:'HTMLとARIA', icon:'🏷',
   intro:'アクセシビリティのいちばんの近道は、<b>正しい HTML タグを使うこと</b>です。<code>&lt;button&gt;</code> は最初から、Tab で止まり、Enter と Space で押せて、「ボタン」と読まれます。ARIA（アリア）は、HTML だけでは伝えられない<b>状態や役割を補う</b>ための属性で、<b>使わずに済むなら使わない</b>のが第一のルールです。',
   sections:[
     C('触って理解する', [
-      { name:'div のボタンと、本物のボタン', en:'div vs button', h:420, tags:['体験','最重要'],
+      { name:'div のボタンと、本物のボタン', en:'div vs button', h:420, wide:true, tags:['体験','最重要'],
         demo:'<div class="kt"><div class="kt-note">それぞれを<b>マウスで押す</b>のと、<b>Tab で選んで Enter・Space で押す</b>のを試してください。</div><div class="ax-frame fr" style="flex:none"><div class="ax-mini" lang="ja"><div class="ax-r"><div class="ax-btn d1" data-click onclick="">削除（div）</div><button type="button" class="b1">削除（button）</button></div></div></div><div class="ax-split"><div><span class="kt-lbl">起きたこと</span><pre class="ax-log lg"></pre></div><div><span class="kt-lbl">ちがい</span><ul class="ax-res df"></ul></div></div></div>',
         init:(el) => { const lg = $(el, '.lg'), d = $(el, '.d1'), b = $(el, '.b1'); let n = 0;
           const log = (t) => { lg.querySelectorAll('.new').forEach(s => s.classList.remove('new')); lg.insertAdjacentHTML('beforeend', `<span class="new">${++n}. ${esc(t)}</span>`); lg.scrollTop = lg.scrollHeight; };
@@ -24,7 +24,7 @@ TABS.push({ id:'aria', label:'HTMLとARIA', icon:'🏷',
       { name:'開く・閉じるの状態を伝える', en:'aria-expanded', h:400, tags:['体験'],
         demo:'<div class="kt"><div class="ax-frame fr" style="flex:none"></div><div><span class="kt-lbl">いまの HTML</span><pre class="ax-code cd"></pre></div><div class="ax-status sy"></div></div>',
         init:(el) => { const u = uid(), fr = $(el, '.fr');
-          fr.innerHTML = `<div class="ax-mini" lang="ja"><h3 class="ax-h" style="margin:0"><button type="button" aria-expanded="false" aria-controls="${u}p" style="background:#e5e7eb;color:#222;width:100%;text-align:left">送料はいくらですか？</button></h3><div id="${u}p" hidden style="font-size:12px">全国一律 600 円です。5,000 円以上のご注文で無料になります。</div></div>`;
+          fr.innerHTML = `<div class="ax-mini" lang="ja"><h3 class="ax-h" style="margin:0"><button type="button" aria-expanded="false" aria-controls="${u}p" style="background:#e5e7eb;color:#222;width:100%;text-align:left">送料はいくらですか？</button></h3><div id="${u}p" hidden style="padding:0 2px">全国一律 600 円です。5,000 円以上のご注文で無料になります。</div></div>`;
           const bt = $(fr, 'button'), p = $(fr, '#' + u + 'p');
           const up = () => { const ex = bt.getAttribute('aria-expanded'); $(el, '.cd').innerHTML = esc(`<button aria-expanded="${ex}" aria-controls="faq1">\n  送料はいくらですか？\n</button>\n<div id="faq1"${ex === 'true' ? '' : ' hidden'}>…</div>`).replace(/aria-expanded="(\w+)"/, 'aria-expanded="<b>$1</b>"').replace(/ hidden/, ' <b>hidden</b>');
             $(el, '.sy').textContent = '読み上げの例：「' + announce($(fr, '.ax-mini')).map(x => x.t).join('、') + '」'; };
@@ -32,10 +32,10 @@ TABS.push({ id:'aria', label:'HTMLとARIA', icon:'🏷',
         desc:'見た目の「▼」の向きは目の見えない人には伝わりません。<code>aria-expanded</code> を <b>true / false で切り替える</b>と、「展開」「折りたたみ」と読まれます。HTML の <code>&lt;details&gt;</code>・<code>&lt;summary&gt;</code> を使えば、これも自動です。',
         prompt:'このアコーディオン（またはメニュー・タブ）の開閉状態がスクリーンリーダーに伝わるように、aria-expanded と aria-controls を正しく付けて。<details> で置き換えられるならその案も出して。\n【コード】' },
       { name:'画面の変化を知らせる（ライブリージョン）', en:'Live regions', h:400, tags:['体験'],
-        demo:'<div class="kt"><div class="sg"></div><div class="ax-frame fr" style="flex:none"></div><div class="kt-row"><span class="kt-lbl">スクリーンリーダーが自動で読むこと</span><label class="kt-note" style="margin-left:auto"><input type="checkbox" class="v"> 声でも聞く</label></div><pre class="ax-log lg"></pre><div class="kt-verdict note"></div></div>',
+        demo:'<div class="kt"><div class="sg"></div><div class="ax-frame fr" style="flex:none"></div><div class="kt-row"><span class="kt-lbl">スクリーンリーダーが自動で読むこと</span><label class="kt-note" style="margin-left:auto;color:var(--stage-ink)"><input type="checkbox" class="v" style="width:18px;height:18px;margin:0 6px 0 0;vertical-align:-4px;accent-color:var(--accent)">声でも聞く</label></div><pre class="ax-log lg"></pre><div class="kt-verdict note"></div></div>',
         init:(el) => { let live = 0, cnt = 0, mo = null; const fr = $(el, '.fr'), lg = $(el, '.lg');
           const up = () => { if (mo) mo.disconnect(); cnt = 0; lg.innerHTML = '<span class="kt-note">（まだありません）</span>';
-            fr.innerHTML = `<div class="ax-mini" lang="ja"><div class="ax-r"><b>手作りジャム</b><button type="button">カートに入れる</button></div><span class="msg" style="font-size:12px;color:#166534" ${live ? 'role="status"' : ''}></span></div>`;
+            fr.innerHTML = `<div class="ax-mini" lang="ja"><div class="ax-r"><b>手作りジャム</b><button type="button">カートに入れる</button></div><span class="msg" style="min-height:1.7em;color:#166534" ${live ? 'role="status"' : ''}></span></div>`;
             const msg = $(fr, '.msg'); $(fr, 'button').onclick = () => { msg.textContent = `カートに入れました（${++cnt}点）`; };
             mo = new MutationObserver(() => { if (msg.getAttribute('role') !== 'status') return; const t = msg.textContent; if (lg.querySelector('.kt-note')) lg.innerHTML = ''; lg.insertAdjacentHTML('beforeend', `<span>「${esc(t)}」</span>`); lg.scrollTop = lg.scrollHeight; if ($(el, '.v').checked) speak(t); });
             mo.observe(msg, { childList:true, characterData:true, subtree:true });
@@ -71,7 +71,7 @@ TABS.push({ id:'aria', label:'HTMLとARIA', icon:'🏷',
 function form(good){ const u = uid();
   return good ? `<form class="ax-mini" lang="ja" novalidate><div class="sum" tabindex="-1" hidden></div>
     <div class="fld"><label for="${u}n">お名前<span class="req">（必須）</span></label><input id="${u}n" name="n" type="text" required autocomplete="name"><span class="err" id="${u}ne" hidden></span></div>
-    <div class="fld"><label for="${u}m">メールアドレス<span class="req">（必須）</span></label><input id="${u}m" name="m" type="email" required autocomplete="email" aria-describedby="${u}mh"><span id="${u}mh" style="font-size:11px;color:#555">例：aki@example.com</span><span class="err" id="${u}me" hidden></span></div>
+    <div class="fld"><label for="${u}m">メールアドレス<span class="req">（必須）</span></label><input id="${u}m" name="m" type="email" required autocomplete="email" aria-describedby="${u}mh"><span id="${u}mh" style="font-size:13px;color:#545c66">例：aki@example.com</span><span class="err" id="${u}me" hidden></span></div>
     <button type="submit">送信する</button></form>`
     : `<form class="ax-mini" lang="ja" novalidate>
     <div class="fld"><input name="n" type="text" placeholder="お名前 *"></div>

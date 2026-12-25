@@ -31,7 +31,7 @@ TABS.push({ id:'map', label:'集客の全体像', icon:'🧭',
   sections:[
     C('触って理解する', [
       { name:'集客の漏斗（ろうと）', en:'Funnel', h:470, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt">' + sliders(FN) + '<div class="mk-fn fn kt-grow"></div><div class="kt-row"><button type="button" class="kt-btn sm" data-t="imp">見られる回数を ＋20%</button><button type="button" class="kt-btn sm" data-t="ctr">クリック率を ＋1 ポイント</button><button type="button" class="kt-btn sm" data-t="cv">登録率を ＋1 ポイント</button></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt">' + sliders(FN) + '<div class="mk-fn fn"></div><div class="kt-row"><button type="button" class="kt-btn" data-t="imp">見られる回数を ＋20%</button><button type="button" class="kt-btn" data-t="ctr">クリック率を ＋1 ポイント</button><button type="button" class="kt-btn" data-t="cv">登録率を ＋1 ポイント</button></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const run = (extra) => { const v = readS(el, FN), [a, b, c] = MKC.funnel([v.imp, v.ctr, v.cv]), mx = a;
             $(el, '.fn').innerHTML = [['見られた', a], ['来た', b], ['登録した', c]].map(([n, x]) => `<div class="r"><span>${n}</span><div class="tk"><i style="width:${Math.max(.6, Math.sqrt(x / mx) * 100)}%"></i></div><em>${fmt(x)} 人</em></div>`).join('');
             if (extra){ const w = { imp:[v.imp * 1.2, v.ctr, v.cv], ctr:[v.imp, v.ctr + 1, v.cv], cv:[v.imp, v.ctr, v.cv + 1] }[extra], n = MKC.funnel(w)[2];
@@ -41,8 +41,8 @@ TABS.push({ id:'map', label:'集客の全体像', icon:'🧭',
         desc:'人は段ごとに減っていきます（漏斗）。<b>率がいちばん低い段</b>を見つけて直すと、少ない手間で結果が変わります。「もっと宣伝しよう」と入口を広げる前に、来た人が登録しない理由（ページの分かりにくさ・遅さ）を直す方が効くことはよくあります。（棒の長さは差が見やすいように縮めています）',
         prompt:'このサイトの集客の漏斗を作りたい。「検索で見られた回数 → 来た人 → 登録した人 → 1週間後も使っている人」の数字を、Search Console と GA4 のどこで見ればよいか、表にして教えて。' },
       { name:'どこから人が来る？（集客の道）', en:'Channels', h:420, tags:['比較'],
-        demo:'<div class="kt"><span class="s1"></span><div class="kt-verdict res kt-grow"></div></div>',
-        init:(el) => { const CH = [['🔍 検索', '効き始めは遅い（数か月）が、お金をかけずに長く続く。<b>調べて探される物</b>（使い方・比較・悩みの答え）に向く。'], ['📱 SNS', 'すぐに届くが、投稿をやめると止まる。<b>見た目で伝わる物</b>・作る過程を見せられる物に向く。'], ['📣 広告', 'お金を払えば今日から人が来る。止めると止まる。<b>売れるかを早く確かめる</b>ときに向く。'], ['✉ メール・LINE', '一度来た人を<b>呼び戻す</b>道。登録してもらうところから始まる。'], ['🗣 紹介・口コミ', '満足した人が広めてくれる。広げる仕組み（紹介のリンク・共有のボタン）を用意する。']];
+        demo:'<div class="kt"><span class="s1"></span><div class="kt-verdict res"></div></div>',
+        init:(el) => { const CH = [['検索', '効き始めは遅い（数か月）が、お金をかけずに長く続く。<b>調べて探される物</b>（使い方・比較・悩みの答え）に向く。'], ['SNS', 'すぐに届くが、投稿をやめると止まる。<b>見た目で伝わる物</b>・作る過程を見せられる物に向く。'], ['広告', 'お金を払えば今日から人が来る。止めると止まる。<b>売れるかを早く確かめる</b>ときに向く。'], ['メール・LINE', '一度来た人を<b>呼び戻す</b>道。登録してもらうところから始まる。'], ['紹介・口コミ', '満足した人が広めてくれる。広げる仕組み（紹介のリンク・共有のボタン）を用意する。']];
           $(el, '.s1').replaceWith(seg(CH.map(c => c[0]), i => verdict($(el, '.res'), '', CH[i][1])).el); },
         desc:'集客の道には、それぞれ得意・不得意があります。最初から全部はできないので、<b>作った物に合う道を1つか2つ</b>選んで、数字を見ながら続けます。',
         prompt:'このアプリ（説明を書く）の集客の道を、検索・SNS・広告・メール・紹介のそれぞれで、向き不向き・最初の1か月にやること・見る数字の表にして。予算はほぼ0円。' },
@@ -65,7 +65,7 @@ TABS.push({ id:'seo', label:'検索結果に出る（SEO）', icon:'⌕',
   sections:[
     C('触って理解する', [
       { name:'検索結果での見え方', en:'Title link & snippet', h:520, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="mk-f"><b>タイトル（title）</b><input class="kt-in ti" value="家計簿アプリ「まめ帳」｜1日10秒、レシートを撮るだけで自動で記録" aria-label="タイトル"><b>説明文（meta description）</b><textarea class="kt-in ds" rows="2" aria-label="説明文">レシートを撮るだけで、日付・お店・金額を自動で読み取る無料の家計簿アプリ。続かない人のために、1日1回のお知らせと週ごとのふり返りを用意しました。</textarea><b>URL</b><input class="kt-in mono ur" value="https://mamecho.example/features/receipt" aria-label="URL"></div><div class="mk-serp sp"></div><div class="kt-verdict res kt-grow"></div></div>',
+        demo:'<div class="kt"><div class="mk-f"><b>タイトル（title）</b><input class="kt-in ti" value="家計簿アプリ「まめ帳」｜1日10秒、レシートを撮るだけで自動で記録" aria-label="タイトル"><b>説明文（meta description）</b><textarea class="kt-in ds" rows="2" aria-label="説明文">レシートを撮るだけで、日付・お店・金額を自動で読み取る無料の家計簿アプリ。続かない人のために、1日1回のお知らせと週ごとのふり返りを用意しました。</textarea><b>URL</b><input class="kt-in mono ur" value="https://mamecho.example/features/receipt" aria-label="URL"></div><div class="mk-serp sp"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const run = () => { const ti = $(el, '.ti').value, ds = $(el, '.ds').value, ur = $(el, '.ur').value, a = MKC.clip(ti, 30), b = MKC.clip(ds, 120);
             let host = ur, path = ''; try{ const u = new URL(ur); host = u.hostname; path = u.pathname.split('/').filter(Boolean).join(' › '); }catch(e){}
             $(el, '.sp').innerHTML = `<small>${esc(host)}${path ? ' › ' + esc(path) : ''}</small><b>${esc(a.text)}</b><p>${esc(b.text)}</p>`;
@@ -76,14 +76,14 @@ TABS.push({ id:'seo', label:'検索結果に出る（SEO）', icon:'⌕',
         desc:'検索結果に出るのは、主に<b>タイトル</b>（<code>&lt;title&gt;</code>）と<b>説明文</b>（<code>meta description</code>）とURLです。タイトルはページごとに変え、<b>何のページかと、探している言葉を前に</b>。説明文は「このページで何が分かる・できるか」を書きます。Google はページの内容から説明を作り直すこともあるので、本文の最初の段落も大事です。',
         prompt:'このサイトの全ページの title と meta description を一覧にして。重なっている物・長すぎる物・何のページか分からない物を直す案を、ページごとに出して。タイトルは全角30字前後、説明文は80〜120字を目安に。' },
       { name:'検索結果に出ない理由を探す', en:'Indexing diagnosis', h:480, wide:true, tags:['体験','診断'],
-        demo:'<div class="kt"><div class="kt-row"><b class="mk-k">ページの状態</b><select class="kt-in stt" aria-label="ページの状態"><option value="200">200（ふつうに表示）</option><option value="404">404（見つからない）</option><option value="500">500（サーバーのエラー）</option></select></div><div class="mk-chk ck"></div><div class="mk-list ls kt-grow"></div></div>',
+        demo:'<div class="kt"><div class="kt-row mk-st"><b class="mk-k">ページの状態</b><select class="kt-in stt" aria-label="ページの状態"><option value="200">200（ふつうに表示）</option><option value="404">404（見つからない）</option><option value="500">500（サーバーのエラー）</option></select></div><div class="mk-chk ck"></div><div class="mk-list ls"></div></div>',
         init:(el) => { $(el, '.ck').innerHTML = IDX.map(([k, t, on]) => `<label><input type="checkbox" data-k="${k}" ${on ? 'checked' : ''}> ${t}</label>`).join('');
           const run = () => { const st = { status:+$(el, '.stt').value }; $$(el, '.ck input').forEach(x => st[x.dataset.k] = x.checked); list($(el, '.ls'), MKC.indexable(st).list); };
           $$(el, 'input, select').forEach(x => x.onchange = run); run(); },
         desc:'検索結果に出るには、<b>見つけてもらう（クロール）→ 読んで登録してもらう（インデックス）→ 選ばれる</b>の3段があります。よくあるまちがいは、<b>robots.txt で止めれば検索結果から消える</b>と思うこと。消したいページは noindex を使い、robots.txt では止めません（止めると noindex が読まれない）。「robots.txt で止める」と「noindex」を両方付けて試してみてください。',
         prompt:'Search Console で「クロール済み - インデックス未登録」と出ているページがある。考えられる原因を、このサイトの robots.txt・noindex・canonical・内部リンク・中身の重なりの順に調べて、直し方を教えて。' },
-      { name:'検索した人の気持ち（検索意図）', en:'Search intent', h:470, tags:['クイズ'],
-        demo:'<div class="kt"><div class="mk-qs qz kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
+      { name:'検索した人の気持ち（検索意図）', en:'Search intent', h:470, wide:true, tags:['クイズ'],
+        demo:'<div class="kt"><div class="mk-qs qz"></div><div class="kt-verdict res"></div></div>',
         init:(el) => sorter(el, IQ, INTENT),
         desc:'同じ「家計簿」でも、<b>知りたい・特定のサイトへ行きたい・比べたい・今すぐしたい</b>で、合うページの形がちがいます。狙う言葉で実際に検索して、上に出ているページの形（記事・比較表・公式ページ）を見ると、求められている物が分かります。',
         prompt:'「（狙う言葉）」で検索する人が知りたいことを、検索意図ごとに分けて挙げて。そのうえで、このサイトで作るべきページの形と見出しの構成を提案して。' },
@@ -121,7 +121,7 @@ TABS.push({ id:'rich', label:'構造化データ・共有の見た目', icon:'�
   sections:[
     C('触って理解する', [
       { name:'構造化データをつくる', en:'JSON-LD builder', h:560, wide:true, tags:['体験','コード'],
-        demo:'<div class="kt"><span class="s1"></span><div class="mk-f fm"></div><pre class="mk-code out kt-grow"></pre><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><span class="s1"></span><div class="mk-two"><div class="mk-f up fm"></div><pre class="mk-code out"></pre></div><div class="kt-verdict res"></div></div>',
         init:(el) => { let type = 'Article';
           const run = () => { const v = {}; $$(el, '.fm input').forEach(x => v[x.dataset.k] = x.value.trim()); const o = ldOf(type, v);
             $(el, '.out').textContent = '<script type="application/ld+json">\n' + JSON.stringify(o, null, 2) + '\n</script>';
@@ -134,7 +134,7 @@ TABS.push({ id:'rich', label:'構造化データ・共有の見た目', icon:'�
         desc:'構造化データは、<b>JSON-LD</b> という形で <code>&lt;script type="application/ld+json"&gt;</code> の中に書くのが、Google のおすすめです。書いても表示が約束されるわけではなく、<b>表示される種類は変わります</b>（下の表）。ページに書いていないこと（ない口コミ・ちがう値段）を書くのは禁止です。',
         prompt:'この記事ページに、schema.org の Article の構造化データを JSON-LD で追加して。題名・公開日・更新日・書いた人・画像は、ページに表示している内容と合わせて。追加したら、リッチリザルト テストで確かめる手順も教えて。' },
       { name:'共有されたときのカード', en:'OGP & share card', h:540, wide:true, tags:['体験','見た目'],
-        demo:'<div class="kt"><div class="kt-row kt-split" style="align-items:stretch;flex-wrap:wrap;gap:10px;flex:1;min-height:0"><div class="mk-f" style="flex:1 1 220px"><b>og:title</b><input class="kt-in ti" value="まめ帳｜レシートを撮るだけの家計簿" aria-label="og:title"><b>og:description</b><input class="kt-in ds" value="1日10秒。続かない人のための無料の家計簿アプリ。" aria-label="og:description"><b>画像の大きさ（横 × 縦）</b><div class="kt-row"><input class="kt-in mono iw" value="1200" aria-label="画像の横" style="width:70px"> × <input class="kt-in mono ih" value="630" aria-label="画像の縦" style="width:70px"></div></div><div style="flex:1 1 220px;display:flex;flex-direction:column;gap:6px;min-width:0"><div class="mk-card cd"><div class="im"></div><div class="tx"><small>mamecho.example</small><b></b><p></p></div></div><div class="kt-verdict res"></div></div></div><details class="mk-det"><summary>&lt;head&gt; に書くタグ</summary><pre class="mk-code out"></pre></details></div>',
+        demo:'<div class="kt"><div class="mk-two"><div class="mk-f up"><b>og:title</b><input class="kt-in ti" value="まめ帳｜レシートを撮るだけの家計簿" aria-label="og:title"><b>og:description</b><input class="kt-in ds" value="1日10秒。続かない人のための無料の家計簿アプリ。" aria-label="og:description"><b>画像の大きさ（横 × 縦）</b><div class="kt-row"><input class="kt-in mono iw" value="1200" aria-label="画像の横"> × <input class="kt-in mono ih" value="630" aria-label="画像の縦"></div></div><div class="mk-r"><div class="mk-card cd"><div class="im"></div><div class="tx"><small>mamecho.example</small><b></b><p></p></div></div><div class="kt-verdict res"></div></div></div><details class="mk-det"><summary>&lt;head&gt; に書くタグ</summary><pre class="mk-code out"></pre></details></div>',
         init:(el) => { const run = () => { const ti = $(el, '.ti').value, ds = $(el, '.ds').value, w = +$(el, '.iw').value || 0, h = +$(el, '.ih').value || 0, r = h ? w / h : 0;
             $(el, '.cd .im').style.aspectRatio = w && h ? `${w} / ${h}` : '1.91 / 1'; $(el, '.cd b').textContent = ti; $(el, '.cd p').textContent = ds;
             const v = []; if (w < 1200 || h < 630) v.push(`画像が小さめです（${w}×${h}）。<b>1200×630 以上</b>がおすすめ（最小は 600×315）。`); if (r && Math.abs(r - 1.91) > .15) v.push(`縦横の比が ${r.toFixed(2)}:1。<b>1.91:1</b> から離れると、上下か左右が切られます。`);
@@ -171,7 +171,7 @@ TABS.push({ id:'speed', label:'表示の速さ', icon:'⚡',
   sections:[
     C('触って理解する', [
       { name:'Core Web Vitals の判定', en:'LCP / INP / CLS', h:470, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt">' + sliders(VS) + '<div class="mk-cwv cw kt-grow"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt">' + sliders(VS) + '<div class="mk-cwv cw"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const run = () => { const v = readS(el, VS), K = [['LCP', v.lcp], ['INP', v.inp], ['CLS', v.cls]];
             $(el, '.cw').innerHTML = K.map(([k, x]) => { const t = MKC.CWV[k], r = MKC.cwv(k, x), mx = t.poor * 2; return `<div class="r ${LAB[r][1]}"><span><b>${k}</b><small>${t.name}</small></span><div class="tk"><i class="g" style="width:${t.good / mx * 100}%"></i><i class="n" style="width:${(t.poor - t.good) / mx * 100}%"></i><i class="p" style="width:${(mx - t.poor) / mx * 100}%"></i><u style="left:${Math.min(99, x / mx * 100)}%"></u></div><em>${LAB[r][0]}</em></div>`; }).join('');
             const rs = K.map(([k, x]) => MKC.cwv(k, x)), all = rs.every(r => r === 'good');
@@ -180,7 +180,7 @@ TABS.push({ id:'speed', label:'表示の速さ', icon:'⚡',
         desc:'<b>LCP</b>＝いちばん大きな部分（大きな画像や見出し）が出るまでの時間。<b>INP</b>＝押したり打ったりしてから画面が反応するまでの時間（2024年に FID に代わった）。<b>CLS</b>＝読み込み中に表示がずれる量。良い基準は <b>LCP 2.5秒以内・INP 200ミリ秒以下・CLS 0.1以下</b>です。',
         prompt:'PageSpeed Insights でこのページの LCP が 4.2 秒と出た。LCP の要素が何かを調べて、画像の形式・大きさ・読み込みの順番・サーバーの応答のどこを直すべきか、効く順に教えて。' },
       { name:'遅い人に合わせて測る', en:'75th percentile', h:440, tags:['体験','仕組み'],
-        demo:'<div class="kt"><div class="kt-row"><button type="button" class="kt-btn sm fa">＋ 速いパソコンの人（1.2秒）</button><button type="button" class="kt-btn sm sl">＋ 遅いスマホの人（5.5秒）</button><button type="button" class="kt-btn sm rs">戻す</button></div><div class="mk-dots dt kt-grow"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><button type="button" class="kt-btn fa">＋ 速いパソコンの人（1.2秒）</button><button type="button" class="kt-btn sl">＋ 遅いスマホの人（5.5秒）</button><button type="button" class="kt-btn rs">戻す</button></div><div class="mk-dots dt"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const START = [1.4, 1.6, 1.8, 2.0, 2.1, 2.3, 2.6, 3.1]; let a = START.slice();
           const run = () => { const avg = a.reduce((x, y) => x + y, 0) / a.length, p = MKC.p75(a), s = a.slice().sort((x, y) => x - y);
             $(el, '.dt').innerHTML = s.map(x => `<i class="${MKC.cwv('LCP', x)}" style="left:${Math.min(98, x / 8 * 100)}%" title="${x}秒"></i>`).join('') + `<u class="av" style="left:${avg / 8 * 100}%"><span>平均 ${avg.toFixed(1)}</span></u><u class="p7" style="left:${p / 8 * 100}%"><span>75% ${p.toFixed(1)}</span></u><b style="left:${2.5 / 8 * 100}%">2.5秒</b>`;

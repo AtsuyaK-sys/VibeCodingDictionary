@@ -4,7 +4,7 @@
 .pl{ position:absolute; inset:0; display:grid; place-items:center; overflow:hidden; }
 .pl input[type=checkbox]{ position:absolute; opacity:0; width:0; height:0; }
 label.pl{ cursor:pointer; -webkit-tap-highlight-color:transparent; }
-.pl-hint{ position:absolute; left:0; right:0; bottom:8px; text-align:center; font-size:11px; color:color-mix(in srgb, var(--stage-ink) 55%, transparent); pointer-events:none; }
+.pl-hint{ position:absolute; z-index:2; left:0; right:0; bottom:8px; text-align:center; padding:0 8px; font-size:12px; line-height:1.4; text-wrap:balance; color:var(--muted); pointer-events:none; }
 .pl-dark{ background:#1b1b20; }
 .pl-dark .pl-hint{ color:#a3a3ad; }
 @keyframes plSpin{ to{ transform:rotate(360deg); } }
@@ -249,12 +249,12 @@ label.pl{ cursor:pointer; -webkit-tap-highlight-color:transparent; }
 /* ---- 押すなボタン ---- */
 .pl-nope{ transition:background .3s; }
 .pl-nope:has(input:checked){ animation:plAlarm .5s steps(1) 4; }
-@keyframes plAlarm{ 0%{ background:#fecaca; } 50%{ background:var(--stage); } }
-.pl-nope .wrap{ display:flex; flex-direction:column; align-items:center; gap:12px; }
+@keyframes plAlarm{ 0%{ background:color-mix(in srgb, #ef4444 28%, var(--stage)); } 50%{ background:var(--stage); } }
+.pl-nope .wrap{ display:flex; flex-direction:column; align-items:center; gap:34px; }
 .pl-nope .base{ width:110px; height:46px; border-radius:50%; background:linear-gradient(#64748b, #334155); display:grid; place-items:start center; box-shadow:0 6px 12px rgba(0,0,0,.25); }
 .pl-nope .btn{ width:80px; height:44px; margin-top:-18px; border-radius:50% 50% 44% 44%; background:radial-gradient(circle at 40% 30%, #fca5a5, #dc2626 55%, #991b1b); box-shadow:0 12px 0 #7f1d1d, 0 14px 10px rgba(0,0,0,.3); transition:transform .08s, box-shadow .08s; }
 .pl-nope:active .btn{ transform:translateY(10px); box-shadow:0 2px 0 #7f1d1d, 0 4px 6px rgba(0,0,0,.3); }
-.pl-nope .sign{ font:900 16px var(--font); color:#b91c1c; }
+.pl-nope .sign{ font:900 16px var(--font); color:var(--bad); }
 .pl-nope .sign::after{ content:"押すな！ 絶対に押すなよ！"; }
 .pl-nope input:checked ~ .wrap .sign::after{ content:"……押したな？（もう一度で元に戻る）"; color:var(--stage-ink); }
 
@@ -339,7 +339,7 @@ label.pl{ cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .pl-reels.win{ animation:plWin .25s steps(1) 6; }
 @keyframes plWin{ 50%{ box-shadow:inset 0 0 0 3px #fff, 0 0 30px 10px rgba(250,204,21,.9); } }
 
-.pl-dice{ display:flex; gap:26px; perspective:600px; }
+.pl-dice{ display:flex; gap:26px; margin-bottom:12px; perspective:600px; }
 .pl-die{ position:relative; width:62px; height:62px; transform-style:preserve-3d; transition:transform 1.3s cubic-bezier(.2,.8,.3,1); }
 .pl-die .f{ position:absolute; inset:0; border-radius:12px; background:linear-gradient(135deg, #fff, #e5e7eb); box-shadow:inset 0 0 0 1px #d1d5db; display:grid; grid-template-columns:repeat(3, 1fr); grid-template-rows:repeat(3, 1fr); padding:9px; }
 .pl-die .f b{ width:11px; height:11px; border-radius:50%; background:#111827; place-self:center; }
@@ -378,7 +378,7 @@ label.pl{ cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .pl-ctrl{ position:absolute; left:0; right:0; bottom:10px; display:flex; justify-content:center; gap:8px; }
 
 .pl-konami{ display:flex; flex-direction:column; align-items:center; gap:10px; max-width:92%; }
-.pl-konami .msg{ flex-wrap:wrap; justify-content:center; text-align:center; }
+.pl-konami .msg{ flex-wrap:wrap; justify-content:center; text-align:center; text-wrap:balance; }
 .pl-seq{ display:flex; gap:4px; }
 .pl-seq b{ width:22px; height:22px; border-radius:6px; display:grid; place-items:center; font-size:11px; background:color-mix(in srgb, var(--stage-ink) 10%, transparent); color:var(--muted); transition:.15s; }
 .pl-seq b.on{ background:var(--accent); color:var(--accent-ink); transform:scale(1.1); }
@@ -386,7 +386,7 @@ label.pl{ cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .pl-pad{ display:grid; grid-template-columns:repeat(3, 34px) 20px repeat(2, 40px); grid-template-rows:repeat(2, 30px); gap:4px; align-items:center; }
 .pl-pad button{ height:30px; border:0; border-radius:8px; background:var(--surface); box-shadow:0 3px 0 var(--border-strong); cursor:pointer; font-weight:800; color:var(--text); }
 .pl-pad button:active{ transform:translateY(3px); box-shadow:none; }
-.pl-pad .ab{ border-radius:50%; background:#ef4444; color:#fff; box-shadow:0 3px 0 #991b1b; height:36px; }
+.pl-pad .ab{ border-radius:50%; background:#c2321b; color:#fff; box-shadow:0 3px 0 #991b1b; height:36px; }
 .pl-party{ animation:plRainbow 1s linear infinite; }
 @keyframes plRainbow{ to{ filter:hue-rotate(360deg); } }
 .pl-dance{ font-size:46px; display:inline-block; animation:plDance .5s ease-in-out infinite alternate; }
@@ -409,7 +409,7 @@ label.pl{ cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .pl-omkres .fc{ background:repeating-linear-gradient(45deg, #fef3c7 0 8px, #fde68a 8px 16px); color:#92400e; font:900 14px "Shippori Mincho", serif; box-shadow:0 6px 14px rgba(0,0,0,.15); }
 .pl-omkres .bc{ background:#fffbeb; transform:rotateY(180deg); box-shadow:0 6px 14px rgba(0,0,0,.15); border:2px solid #b91c1c; color:#7f1d1d; font-family:"Shippori Mincho", serif; }
 .pl-omkres .bc b{ font-size:34px; writing-mode:vertical-rl; }
-.pl-omkres .bc small{ font-size:10px; text-align:center; padding:0 6px; }
+.pl-omkres .bc small{ font-size:11px; text-align:center; padding:0 6px; }
 .pl-omkres .bc.gold{ background:linear-gradient(135deg, #fef08a, #facc15); box-shadow:0 0 24px 6px rgba(250,204,21,.7); }
 
 .pl-gacha{ position:relative; width:150px; height:190px; }
@@ -428,7 +428,7 @@ label.pl{ cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .pl-cap.open .top{ transform:rotate(-120deg); }
 .pl-prize{ position:absolute; left:calc(50% - 20px); top:-4px; width:40px; text-align:center; font-size:30px; opacity:0; transform:scale(.3); transition:transform .5s .1s cubic-bezier(.34,1.56,.64,1), opacity .2s .1s; pointer-events:none; }
 .pl-cap.open .pl-prize{ opacity:1; transform:translateY(-38px) scale(1.2); }
-.pl-rar{ position:absolute; left:50%; top:-74px; transform:translateX(-50%); white-space:nowrap; font:900 12px var(--font); color:#ca8a04; opacity:0; transition:opacity .3s .4s; }
+.pl-rar{ position:absolute; left:50%; top:-74px; transform:translateX(-50%); white-space:nowrap; font:900 12px var(--font); color:var(--warn); opacity:0; transition:opacity .3s .4s; }
 .pl-cap.open .pl-rar{ opacity:1; }
 
 .pl-spinner{ position:relative; width:150px; height:150px; cursor:grab; touch-action:none; }
@@ -447,7 +447,7 @@ label.pl{ cursor:pointer; -webkit-tap-highlight-color:transparent; }
 @media (max-width:360px){
   .pl-dw{ zoom:.8; }
   .pl-seq{ gap:2px; }
-  .pl-seq b{ width:17px; height:19px; font-size:9.5px; }
+  .pl-seq b{ width:17px; height:19px; font-size:11px; }
   .pl-pad{ grid-template-columns:repeat(3, 30px) 10px repeat(2, 34px); }
   .pl-reels{ gap:6px; padding:8px; }
   .pl-reel{ width:50px; }

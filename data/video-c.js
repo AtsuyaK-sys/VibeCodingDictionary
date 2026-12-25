@@ -37,21 +37,21 @@ TABS.push({
 });
 
 /* ---------- 仕様・規格 ---------- */
-const AR = [['16:9', 100, 56, '横動画<br>YouTube'], ['9:16', 31.5, 56, '縦<br>Shorts'], ['1:1', 56, 56, '正方形'], ['4:5', 45, 56, 'IG<br>フィード'], ['3:4', 42, 56, '3:4'], ['4:3', 75, 56, 'SD/<br>iPad'], ['2.39:1', 134, 56, 'シネスコ']];
+const AR = [['16:9', 171, 96, '横動画<br>YouTube'], ['9:16', 54, 96, '縦<br>Shorts'], ['1:1', 96, 96, '正方形'], ['4:5', 77, 96, 'IG<br>フィード'], ['3:4', 72, 96, 'SNS'], ['4:3', 128, 96, 'SD/<br>iPad'], ['2.39:1', 229, 96, 'シネスコ']];
 TABS.push({
   id:'spec', label:'仕様・規格', icon:'▦',
   intro:'解像度・アスペクト比・フレームレート・コーデックなど、<b>書き出しや投稿で必ず出てくる数字</b>。AIに「この仕様で書き出して」と伝えるときの基準表として使えます。',
   sections:[
-    { title:'画面の形と大きさ', items:[
-      { name:'アスペクト比（画面比率）', en:'Aspect Ratio', wide:true, h:150, demo:`<div class="ar">${AR.map(a => `<div style="width:${a[1]}px;height:${a[2]}px">${a[0]}<br><span style="font-weight:400;font-size:8.5px">${a[3]}</span></div>`).join('')}</div>`, tags:['基本'],
+    { title:'画面の形と大きさ', layout:'cards lg', items:[
+      { name:'アスペクト比（画面比率）', en:'Aspect Ratio', wide:true, h:0, demo:`<div class="ar">${AR.map(a => `<div style="width:${a[1]}px"><b>${a[0]}</b><span>${a[3]}</span></div>`).join('')}</div>`, tags:['基本'],
         desc:'画面の横と縦の比率。<b>16:9</b>＝YouTube・テレビの標準、<b>9:16</b>＝ショート動画（TikTok・Reels・Shorts）、<b>1:1 / 4:5 / 3:4</b>＝SNSフィード、<b>2.39:1</b>＝映画（シネマスコープ）。', prompt:'同じ素材から、YouTube用16:9（1920×1080）とショート用9:16（1080×1920）の2種類を書き出して。' },
-      { name:'解像度', en:'Resolution', h:170, demo:`<div class="res">${[['4K UHD 3840×2160', 100, 100, '#e0364f'], ['1440p 2560×1440', 66.7, 66.7, '#f59e0b'], ['1080p FHD 1920×1080', 50, 50, '#22c55e'], ['720p HD 1280×720', 33.3, 33.3, '#3b82f6']].map(r => `<div style="width:${r[1]}%;height:${r[2]}%;border-color:${r[3]};color:${r[3]}">${r[0]}</div>`).join('')}</div>`, tags:['画素数'],
+      { name:'解像度', en:'Resolution', h:250, demo:`<div class="res">${[['4K UHD 3840×2160', 100, 100, 'var(--surface);color:var(--text)'], ['1440p 2560×1440', 66.7, 66.7, '#a6d5ee;color:#1f2328'], ['1080p FHD 1920×1080', 50, 50, '#efbb35;color:#1f2328'], ['720p HD 1280×720', 33.3, 33.3, '#b8321a;color:#fff']].map(r => `<div style="width:${r[1]}%;height:${r[2]}%;background:${r[3]}">${r[0]}</div>`).join('')}</div>`, tags:['画素数'],
         desc:'画面を構成する点（ピクセル）の数。<b>1080p（フルHD）が現在の標準</b>、4Kは面積で4倍。解像度が高いほどファイルも重くなる。', prompt:'4Kで撮った素材を、1080pに縮小して書き出して（画質劣化の少ないlanczosで）。', code:'ffmpeg -i in.mp4 -vf "scale=1920:-2:flags=lanczos" -c:a copy out.mp4' },
-      { name:'フレームレート（fps）', en:'Frame Rate', h:180, stage:'free', demo:`<div class="fps">${[[12, 0], [24, 25], [30, 50], [60, 75]].map(f => `<div class="lane" style="top:${f[1]}%"><b>${f[0]}fps</b><i style="animation-timing-function:steps(${f[0] * 2})"></i></div>`).join('')}</div>`, tags:['滑らかさ'],
+      { name:'フレームレート（fps）', en:'Frame Rate', h:250, stage:'free', demo:`<div class="fps">${[[12, 0], [24, 25], [30, 50], [60, 75]].map(f => `<div class="lane" style="top:${f[1]}%"><b>${f[0]}fps</b><i style="animation-timing-function:steps(${f[0] * 2})"></i></div>`).join('')}</div>`, tags:['滑らかさ'],
         desc:'1秒あたりのコマ数。<b>24fps</b>＝映画らしい質感、<b>30fps</b>＝テレビ・YouTubeの標準、<b>60fps</b>＝ゲーム・スポーツの滑らかさ。12fpsはアニメ（コマ打ち）っぽい。見本で滑らかさの違いを比較できる。', prompt:'映画っぽい質感にしたいので24fpsで書き出して。シャッタースピードは1/50秒相当（180度ルール）で撮影する前提で。', code:'ffmpeg -i in.mp4 -r 24 out.mp4   # 単純に間引き（動きの補間はしない）' },
-      { name:'セーフエリア', en:'Action Safe / Title Safe', h:170, demo:'<div class="safe"><div class="z" style="inset:3.5%;border-color:#facc15;color:#facc15">アクションセーフ（93%）</div><div class="z" style="inset:10%;border-color:#4ade80;color:#4ade80;align-items:flex-end">タイトルセーフ（80〜90%）</div></div>', tags:['テロップ配置'],
+      { name:'セーフエリア', en:'Action Safe / Title Safe', h:270, demo:`<div class="safe">${VD_SHOT(VD_VB.MS)}<div class="z" style="inset:3.5%;border-color:#efbb35;color:#efbb35"><span>アクションセーフ（93%）</span></div><div class="z" style="inset:10%;border-color:#fff;color:#fff;align-items:flex-end"><span>タイトルセーフ（80〜90%）</span></div></div>`, tags:['テロップ配置'],
         desc:'画面の端は表示環境で切れたりUIに隠れたりするため、<b>重要な動きはアクションセーフ、文字はタイトルセーフ</b>の内側に置く。', prompt:'テロップやロゴはすべて画面の内側90%（タイトルセーフ）に収めて配置して。' },
-      { name:'縦動画のUI被り', en:'Vertical Video Safe Zone', h:200, demo:'<div class="vert"><div class="ph"><div class="ng"></div><div class="ok">ここに<br>大事な<br>情報</div><div class="ui"><i></i><i></i><i></i><i></i></div><div class="cap"></div></div></div>', tags:['TikTok','Reels','Shorts'],
+      { name:'縦動画のUI被り', en:'Vertical Video Safe Zone', h:270, demo:'<div class="vert"><div class="ph"><div class="ng"></div><div class="ok">ここに<br>大事な<br>情報</div><div class="ui"><i></i><i></i><i></i><i></i></div><div class="cap"></div></div></div>', tags:['TikTok','Reels','Shorts'],
         desc:'縦型SNSでは<b>右側にいいね等のボタン、下部にアカウント名と説明文</b>が重なる。上部も検索バーなどで隠れることがある。大事な文字は中央やや上に置く。', prompt:'TikTok・Reels用の縦動画なので、テロップは上下各15%・右側15%を避けた中央エリアに配置して。' },
     ]},
     { title:'解像度の一覧', table:{ head:['名称','サイズ（横×縦）','主な用途'], rows:[

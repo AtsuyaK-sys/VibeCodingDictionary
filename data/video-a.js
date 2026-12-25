@@ -2,22 +2,21 @@
 (function(){
 /* 共通のシーン（背景と人物）を一度だけ定義し、<use> で使い回す */
 document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <linearGradient id="vd-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd3ff"/><stop offset=".75" stop-color="#e9f6ff"/></linearGradient>
   <filter id="vd-blur"><feGaussianBlur stdDeviation=".7"/></filter>
   <g id="vd-bg">
-    <rect width="320" height="180" fill="url(#vd-sky)"/>
-    <circle cx="252" cy="42" r="14" fill="#ffd166"/>
-    <polygon points="0,122 38,88 78,108 128,70 176,102 228,80 278,100 320,84 320,150 0,150" fill="#a7c4e2"/>
-    <path d="M0 140 Q70 118 140 138 T320 132 V180 H0Z" fill="#88c070"/>
-    <rect y="150" width="320" height="30" fill="#7cb562"/>
-    <g fill="#3e8e5a"><polygon points="30,151 40,122 50,151"/><polygon points="52,151 60,130 68,151"/><polygon points="262,151 273,118 284,151"/><polygon points="285,151 293,132 301,151"/></g>
-    <rect x="88" y="134" width="22" height="17" fill="#fff4e0"/><polygon points="85,135 99,124 113,135" fill="#e76f51"/><rect x="96" y="141" width="6" height="10" fill="#8d5a3b"/><rect x="102.5" y="138" width="5" height="4" fill="#9fd3ff"/>
+    <rect width="320" height="180" fill="#a6d5ee"/>
+    <circle cx="252" cy="42" r="14" fill="#efbb35"/>
+    <polygon points="0,122 38,88 78,108 128,70 176,102 228,80 278,100 320,84 320,150 0,150" fill="#7fa6c9"/>
+    <path d="M0 140 Q70 118 140 138 T320 132 V180 H0Z" fill="#a3bf3f"/>
+    <rect y="150" width="320" height="30" fill="#8aa838"/>
+    <g fill="#1d5a45"><polygon points="30,151 40,122 50,151"/><polygon points="52,151 60,130 68,151"/><polygon points="262,151 273,118 284,151"/><polygon points="285,151 293,132 301,151"/></g>
+    <rect x="88" y="134" width="22" height="17" fill="#fff4e0"/><polygon points="85,135 99,124 113,135" fill="#d63d22"/><rect x="96" y="141" width="6" height="10" fill="#8d5a3b"/><rect x="102.5" y="138" width="5" height="4" fill="#a6d5ee"/>
   </g>
   <g id="vd-person">
     <rect x="156.2" y="141" width="3.4" height="17" rx="1.2" fill="#2b2d42"/><rect x="160.4" y="141" width="3.4" height="17" rx="1.2" fill="#2b2d42"/>
-    <rect x="151.2" y="128" width="3" height="12.5" rx="1.5" style="fill:var(--shirt, #e0364f)"/><rect x="165.8" y="128" width="3" height="12.5" rx="1.5" style="fill:var(--shirt, #e0364f)"/>
+    <rect x="151.2" y="128" width="3" height="12.5" rx="1.5" style="fill:var(--shirt, #d63d22)"/><rect x="165.8" y="128" width="3" height="12.5" rx="1.5" style="fill:var(--shirt, #d63d22)"/>
     <circle cx="152.7" cy="141" r="1.6" fill="#f2c9a0"/><circle cx="167.3" cy="141" r="1.6" fill="#f2c9a0"/>
-    <rect x="153.6" y="126.8" width="12.8" height="15.5" rx="3" style="fill:var(--shirt, #e0364f)"/>
+    <rect x="153.6" y="126.8" width="12.8" height="15.5" rx="3" style="fill:var(--shirt, #d63d22)"/>
     <rect x="158.6" y="124.3" width="2.8" height="3.2" fill="#e8b98e"/>
     <circle cx="160" cy="121" r="4.3" fill="#f2c9a0"/>
     <path d="M155.6 121 Q155.5 116 160 116.2 Q164.5 116 164.4 121 Q163.6 118.4 160 118.6 Q157 118.4 155.6 121Z" fill="#3d2b1f"/>
@@ -41,7 +40,7 @@ TABS.push({
   id:'shot', label:'ショットサイズ', icon:'▭',
   intro:'被写体を<b>画面にどれくらいの大きさで写すか</b>の呼び名。映画・ドラマ・YouTube・AI動画生成のどれでも共通語です。引き（広い）から寄り（狭い）へ並べています。AI動画のプロンプトでは、日本語の指示例に英語名（close-up など）を添えると、より確実に伝わります。',
   sections:[
-    { title:'人物のショットサイズ（引き → 寄り）', items:[
+    { title:'人物のショットサイズ（引き → 寄り）', layout:'cards lg', items:[
       { name:'超ロングショット／エスタブリッシングショット', en:'ELS / Extreme Long Shot / Establishing Shot', demo: shot(VB.ELS, '', 'ELS'), tags:['状況説明','冒頭'],
         desc:'人物は豆粒ほどで、<b>場所や世界観</b>を見せる。シーンの冒頭に「ここはどこか」を伝えるエスタブリッシングショットとして使う。', prompt:'超ロングショット（エスタブリッシングショット）。山に囲まれた広大な緑の谷に、小さな人影がぽつんと立っている。' },
       { name:'ロングショット／ワイド', en:'LS / Long Shot / Wide Shot', demo: shot(VB.LS, '', 'LS'), tags:['全体'],
@@ -59,8 +58,8 @@ TABS.push({
       { name:'エクストリームクローズアップ', en:'ECU / Extreme Close-Up', demo: shot(VB.ECU, '', 'ECU'), tags:['目・口・手元'],
         desc:'目・口・指先など体の一部や物のディテールだけを写す。緊張感、象徴的な瞬間、商品の質感に。', prompt:'目のエクストリームクローズアップ。瞳に街の明かりが映り込む、マクロ撮影のような細部。' },
     ]},
-    { title:'人数・関係・視点のショット', items:[
-      { name:'ツーショット', en:'Two Shot', demo:`<div class="vd-frame"><svg viewBox="124 112 72 40.5" preserveAspectRatio="xMidYMid slice"><use href="#vd-bg"/><use href="#vd-person" x="-11"/><use href="#vd-person" x="12" style="--shirt:#2a9d8f"/></svg><span class="vd-badge">2S</span></div>`, tags:['関係性'],
+    { title:'人数・関係・視点のショット', layout:'cards lg', items:[
+      { name:'ツーショット', en:'Two Shot', demo:`<div class="vd-frame"><svg viewBox="124 112 72 40.5" preserveAspectRatio="xMidYMid slice"><use href="#vd-bg"/><use href="#vd-person" x="-11"/><use href="#vd-person" x="12" style="--shirt:#137687"/></svg><span class="vd-badge">2S</span></div>`, tags:['関係性'],
         desc:'2人を1つの画面に収める。2人の距離感や関係性を見せる。3人ならスリーショット。', prompt:'ツーショット。2人の友人が横に並んで立ち、どちらもカメラの方を向いている。ミディアムの画角で。' },
       { name:'肩越しショット', en:'OTS / Over-the-Shoulder Shot', demo:`<div class="vd-frame"><svg viewBox="148.5 114.5 23 12.94" preserveAspectRatio="xMidYMid slice"><use href="#vd-bg"/><use href="#vd-person"/><g filter="url(#vd-blur)"><ellipse cx="150.2" cy="129" rx="5.5" ry="6" fill="#1f2937"/><circle cx="151" cy="120.5" r="4" fill="#2b1d14"/></g></svg><span class="vd-badge">OTS</span></div>`, tags:['会話シーン'],
         desc:'手前の人物の肩・後頭部越しに相手を写す。<b>会話シーンの定番</b>で、切り返し（ショット／リバースショット）で交互に使う。', prompt:'肩越しショット。男性の後ろから、話を聞いている女性を写す。被写界深度は浅く。' },
@@ -68,7 +67,7 @@ TABS.push({
         desc:'登場人物の目線そのものを写す。視聴者が<b>その人になったような没入感</b>。ゲーム実況、Vlog、ホラーで多用。', prompt:'一人称視点（POV）のショット。手前にスマホを持った手が映り、草原にいる人物に向かって歩いていく。' },
       { name:'インサートショット', en:'Insert Shot', demo: shot('84 122 30 16.88', '', 'INSERT'), tags:['物のアップ','情報'],
         desc:'時計・手紙・スマホ画面など、<b>物語に必要な情報</b>を見せるための物のアップ。料理動画の手元や商品のディテールも。', prompt:'インサートショット。赤い屋根の小さな家のアップで、ドアの細部を見せる。' },
-      { name:'リアクションショット', en:'Reaction Shot', demo: shot('149.2 115.5 21.5 12.1', '<text x="168" y="118.5" font-size="2.6" fill="#e0364f" font-weight="900">！</text>', 'REACTION'), tags:['反応','切り返し'],
+      { name:'リアクションショット', en:'Reaction Shot', demo: shot('149.2 115.5 21.5 12.1', '<text x="168" y="118.5" font-size="2.6" fill="#d63d22" font-weight="900">！</text>', 'REACTION'), tags:['反応','切り返し'],
         desc:'出来事に対する人物の反応（驚き・笑い）を写すショット。バラエティでは「ワイプ」で同時に見せることも多い。', prompt:'リアクションショット。知らせを聞いて驚く彼女の顔のアップ。' },
     ]},
     { title:'サイズの使い分けのコツ', layout:'rows', items:[
@@ -85,28 +84,34 @@ function angleDiagram(cx, cy, label){
   return `<svg class="vd-diagram" viewBox="0 0 200 124"><line class="line" x1="0" y1="110" x2="200" y2="110"/>
     <g class="person"><circle cx="160" cy="40" r="8"/><rect x="152" y="50" width="16" height="34" rx="5"/><rect x="153" y="84" width="6" height="26" rx="2"/><rect x="161" y="84" width="6" height="26" rx="2"/></g>
     <line class="dash" x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}"/>
-    <g transform="translate(${cx} ${cy}) rotate(${ang})"><rect class="cam-ic" x="-14" y="-7" width="18" height="14" rx="2"/><polygon class="cam-ic" points="4,-4 11,-8 11,8 4,4"/></g>
-    <text x="6" y="14">${label}</text></svg>`;
+    <g transform="translate(${cx} ${cy}) rotate(${ang})"><rect class="cam-ic" x="-14" y="-7" width="18" height="14" rx="2"/><polygon class="cam-ic" points="4,-4 11,-8 11,8 4,4"/></g></svg><span class="vd-lb"${cy < 30 ? ' style="left:auto;right:12px"' : ''}>${label}</span>`;
 }
-const angleCard = (diag, view) => `<div style="position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr"><div style="position:relative">${diag}</div><div style="position:relative;overflow:hidden">${view}</div></div>`;
-const tiltView = (t) => `<div class="vd-frame"><svg viewBox="${VB.FS}" preserveAspectRatio="xMidYMid slice" style="transform:${t}"><use href="#vd-bg"/><use href="#vd-person"/></svg></div>`;
+const angleCard = (diag, view) => `<div class="vd-two" style="position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr"><div style="position:relative">${diag}</div><div style="position:relative;overflow:hidden">${view}</div></div>`;
+const tiltView = () => `<div class="vd-frame"><svg viewBox="${VB.FS}" preserveAspectRatio="xMidYMid slice"><use href="#vd-bg"/><use href="#vd-person"/></svg></div>`;
+// 見下ろす・見上げる：景色は角度ごとに描き、人物だけを奥行きのある変形にする（近い方が大きい）。頭から足まで必ず枠に入れる
+const ANG_BG = {
+  high:'<rect width="100" height="120" fill="#8aa838"/><path d="M0 0H100V26Q60 40 0 30Z" fill="#a3bf3f"/><path d="M62 0Q44 40 70 74T58 120H92Q78 96 96 72T84 0Z" fill="#fff4e0"/><g fill="#1d5a45"><circle cx="12" cy="20" r="10"/><circle cx="8" cy="78" r="8"/><circle cx="22" cy="104" r="6"/></g><ellipse cx="60" cy="92" rx="22" ry="6" fill="#1f2328" opacity=".22"/>',
+  low:'<rect width="100" height="120" fill="#a6d5ee"/><circle cx="84" cy="18" r="9" fill="#efbb35"/><g fill="#fff"><ellipse cx="16" cy="34" rx="16" ry="5"/><ellipse cx="24" cy="30" rx="9" ry="5"/><ellipse cx="88" cy="58" rx="15" ry="4.5"/></g><path d="M0 104Q40 96 100 106V120H0Z" fill="#a3bf3f"/><rect y="112" width="100" height="8" fill="#8aa838"/>',
+  worm:'<rect width="100" height="120" fill="#a6d5ee"/><polygon points="-26,120 16,120 34,0 16,0" fill="#7fa6c9"/><polygon points="16,120 26,120 38,0 34,0" fill="#233f9f"/><polygon points="126,120 84,120 66,0 84,0" fill="#7fa6c9"/><polygon points="84,120 74,120 62,0 66,0" fill="#233f9f"/><g fill="#fff4e0"><path d="M-6 104L12 104L13.5 94L-3 94Z M0 80L15.6 80L16.8 72L2.4 72Z M5 58L19 58L20 51L7 51Z M9 38L22 38L23 32L10.6 32Z M12.6 20L24.6 20L25.4 15L13.8 15Z"/><path d="M106 104L88 104L86.5 94L103 94Z M100 80L84.4 80L83.2 72L97.6 72Z M95 58L81 58L80 51L93 51Z M91 38L78 38L77 32L89.4 32Z M87.4 20L75.4 20L74.6 15L86.2 15Z"/></g>',
+};
+const angView = (k) => `<div class="vd-frame vd-ang ${k}"><svg viewBox="0 0 100 120" preserveAspectRatio="xMidYMid slice">${ANG_BG[k]}</svg><svg class="who" viewBox="150 115 20 44.4"><use href="#vd-person"/>${k === 'high' ? '' : '<g fill="#1f2328"><rect x="154.9" y="156.6" width="4.9" height="2.6" rx="1.2"/><rect x="160.2" y="156.6" width="4.9" height="2.6" rx="1.2"/></g>'}</svg></div>`;
 
 TABS.push({
   id:'angle', label:'カメラアングル', icon:'◢',
   intro:'カメラを<b>どの高さ・どの角度から向けるか</b>。同じ人物でもアングルで「強そう」「弱そう」「不安」と印象が変わります。左が横から見た配置図、右が写り方のイメージです。',
   sections:[
-    { title:'高さと角度', items:[
-      { name:'アイレベル', en:'Eye Level', demo: angleCard(angleDiagram(30, 46, '目の高さ'), tiltView('none')), tags:['中立','基本'],
+    { title:'高さと角度', layout:'cards lg', items:[
+      { name:'アイレベル', en:'Eye Level', h:210, demo: angleCard(angleDiagram(30, 46, '目の高さ'), tiltView()), tags:['中立','基本'],
         desc:'被写体の目の高さから水平に撮る。<b>中立で自然</b>。インタビュー、会話、Vlogの基本。', prompt:'アイレベル（目の高さ）のショット。中立で自然な視点。' },
-      { name:'ハイアングル（俯瞰）', en:'High Angle', demo: angleCard(angleDiagram(40, 8, '上から'), tiltView('perspective(260px) rotateX(24deg) scale(1.15)')), tags:['弱さ','孤独'],
+      { name:'ハイアングル（俯瞰）', en:'High Angle', h:210, demo: angleCard(angleDiagram(40, 8, '上から'), angView('high')), tags:['弱さ','孤独'],
         desc:'上から見下ろす。被写体が<b>小さく弱く、孤独に</b>見える。料理の手元や全体の配置説明にも。', prompt:'ハイアングル（俯瞰）のショット。床に座り込む孤独な少女を上から見下ろす。' },
-      { name:'ローアングル（煽り）', en:'Low Angle', demo: angleCard(angleDiagram(40, 104, '下から'), tiltView('perspective(260px) rotateX(-24deg) scale(1.15)')), tags:['強さ','威圧感','ヒーロー'],
+      { name:'ローアングル（煽り）', en:'Low Angle', h:210, demo: angleCard(angleDiagram(40, 104, '下から'), angView('low')), tags:['強さ','威圧感','ヒーロー'],
         desc:'下から見上げる。被写体が<b>大きく力強く、威圧的</b>に見える。ヒーロー、権力者、建物の迫力に。', prompt:'ローアングル（あおり）のヒーローショット。空を背に屋上に立つ男性を下から見上げる。' },
-      { name:'俯瞰（真上）／バーズアイ', en:"Bird's-Eye View / Top Shot", demo:`<div class="vd-frame" style="background:#7cb562"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice"><rect width="160" height="90" fill="#7cb562"/><ellipse cx="84" cy="50" rx="13" ry="9" fill="#00000022"/><ellipse cx="80" cy="45" rx="13" ry="8" fill="#e0364f"/><circle cx="80" cy="45" r="6" fill="#3d2b1f"/><rect x="20" y="15" width="22" height="18" fill="#e76f51"/><circle cx="130" cy="20" r="9" fill="#3e8e5a"/><circle cx="140" cy="68" r="7" fill="#3e8e5a"/></svg><span class="vd-badge">TOP</span></div>`, tags:['真上','説明的'],
+      { name:'俯瞰（真上）／バーズアイ', en:"Bird's-Eye View / Top Shot", demo:`<div class="vd-frame" style="background:#8aa838"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice"><rect width="160" height="90" fill="#8aa838"/><ellipse cx="84" cy="50" rx="13" ry="9" fill="#00000022"/><ellipse cx="80" cy="45" rx="13" ry="8" fill="#d63d22"/><circle cx="80" cy="45" r="6" fill="#3d2b1f"/><rect x="18" y="16" width="30" height="11" fill="#d63d22"/><rect x="18" y="27" width="30" height="11" fill="#b5321b"/><rect x="38" y="19" width="5" height="5" fill="#fff4e0"/><circle cx="130" cy="20" r="9" fill="#1d5a45"/><circle cx="140" cy="68" r="7" fill="#1d5a45"/></svg><span class="vd-badge">TOP</span></div>`, tags:['真上','説明的'],
         desc:'真上から見下ろす。地図のように配置が分かる。料理・手元作業・机の上・群衆の模様に。ドローン撮影の定番。', prompt:'真上から見下ろす俯瞰（バーズアイ）のショット。草の上に寝転ぶ人物を真上から撮る、ドローン撮影。' },
-      { name:'あおり（真下から）／ワームズアイ', en:"Worm's-Eye View", demo: angleCard(angleDiagram(110, 108, '地面から'), tiltView('perspective(200px) rotateX(-40deg) scale(1.35)')), tags:['迫力','非日常'],
+      { name:'あおり（真下から）／ワームズアイ', en:"Worm's-Eye View", h:210, demo: angleCard(angleDiagram(110, 108, '地面から'), angView('worm')), tags:['迫力','非日常'],
         desc:'地面すれすれから真上近くを見上げる。巨大さ・迫力・非日常感。ビル群、木々、怪獣など。', prompt:'地面すれすれから真上を見上げるあおり（ワームズアイ）のショット。そびえ立つ高層ビル群を見上げる。' },
-      { name:'ダッチアングル（斜め）', en:'Dutch Angle / Canted Angle', demo:`<div class="vd-frame"><svg viewBox="${VB.MS}" preserveAspectRatio="xMidYMid slice" style="transform:rotate(-14deg) scale(1.35)"><use href="#vd-bg"/><use href="#vd-person"/></svg><span class="vd-badge">DUTCH</span></div>`, tags:['不安','緊張','狂気'],
+      { name:'ダッチアングル（斜め）', en:'Dutch Angle / Canted Angle', demo:`<div class="vd-frame"><svg viewBox="124 110.5 72 40.5" preserveAspectRatio="xMidYMid slice" style="transform:rotate(-14deg) scale(1.32)"><use href="#vd-bg"/><use href="#vd-person"/></svg><span class="vd-badge">DUTCH</span></div>`, tags:['不安','緊張','狂気'],
         desc:'カメラを横に傾けて水平線を斜めにする。<b>不安・緊張・混乱・狂気</b>の表現。ホラーやサスペンス、MVに。', prompt:'ダッチアングル（カメラを斜めに傾けた構図）。薄暗い廊下に立つ男性。傾いた水平線で不安感を出す。' },
       { name:'ショルダーレベル／ヒップレベル', en:'Shoulder / Hip Level', desc:'肩の高さ・腰の高さから撮る。ヒップレベルは西部劇の撃ち合い、子ども目線の表現などに。', tags:['高さのバリエーション'], prompt:'ヒップレベルのショット。カメラを腰の高さに置き、手元とホルスターを写す。' },
       { name:'グラウンドレベル', en:'Ground Level Shot', desc:'カメラを地面に置いて撮る。足元、歩く靴、走る車輪など。手前の地面が大きくボケて臨場感が出る。', tags:['足元'], prompt:'グラウンドレベルのショット。カメラを歩道に置き、スニーカーが横切っていく。水たまりに反射が映る。' },
@@ -116,17 +121,17 @@ TABS.push({
 
 /* ---------- カメラワーク ---------- */
 const CAM = (cls, extra) => `<div class="cam ${cls}"><div class="world">
-  <div class="ly bg"><svg viewBox="0 0 720 360" preserveAspectRatio="xMidYMid slice"><circle cx="505" cy="110" r="22" fill="#ffd166"/><g class="cloud"><ellipse cx="300" cy="100" rx="26" ry="9" fill="#fff"/><ellipse cx="318" cy="94" rx="16" ry="9" fill="#fff"/></g><polygon points="0,215 60,170 120,200 200,140 280,195 360,150 440,190 520,135 600,185 680,160 720,175 720,262 0,262" fill="#a7c4e2"/><rect y="250" width="720" height="110" fill="#86c06c"/></svg></div>
-  <div class="ly mid"><svg viewBox="0 0 720 360" preserveAspectRatio="xMidYMid slice"><g fill="#3e8e5a"><polygon points="70,262 90,205 110,262"/><polygon points="120,262 140,215 160,262"/><polygon points="455,262 475,200 495,262"/><polygon points="545,262 562,215 579,262"/><polygon points="600,262 622,198 644,262"/></g><rect x="235" y="230" width="44" height="32" fill="#fff4e0"/><polygon points="229,232 257,210 285,232" fill="#e76f51"/><rect x="251" y="243" width="11" height="19" fill="#8d5a3b"/></svg></div>
+  <div class="ly bg"><svg viewBox="0 0 720 360" preserveAspectRatio="xMidYMid slice"><circle cx="505" cy="110" r="22" fill="#efbb35"/><g class="cloud"><ellipse cx="300" cy="100" rx="26" ry="9" fill="#fff"/><ellipse cx="318" cy="94" rx="16" ry="9" fill="#fff"/></g><polygon points="0,215 60,170 120,200 200,140 280,195 360,150 440,190 520,135 600,185 680,160 720,175 720,262 0,262" fill="#7fa6c9"/><rect y="250" width="720" height="110" fill="#a3bf3f"/></svg></div>
+  <div class="ly mid"><svg viewBox="0 0 720 360" preserveAspectRatio="xMidYMid slice"><g fill="#1d5a45"><polygon points="70,262 90,205 110,262"/><polygon points="120,262 140,215 160,262"/><polygon points="455,262 475,200 495,262"/><polygon points="545,262 562,215 579,262"/><polygon points="600,262 622,198 644,262"/></g><rect x="235" y="230" width="44" height="32" fill="#fff4e0"/><polygon points="229,232 257,210 285,232" fill="#d63d22"/><rect x="251" y="243" width="11" height="19" fill="#8d5a3b"/></svg></div>
   <div class="ly subj"><svg viewBox="0 0 720 360" preserveAspectRatio="xMidYMid slice"><g class="walker"><use href="#vd-person" transform="translate(360 268) scale(1.85) translate(-160 -158)"/></g></svg></div>
-  <div class="ly fg"><svg viewBox="0 0 720 360" preserveAspectRatio="xMidYMid slice"><rect class="post" x="196" y="238" width="22" height="122" fill="#6b4f3a"/><rect x="188" y="236" width="38" height="8" fill="#5a4030"/><ellipse cx="610" cy="335" rx="70" ry="45" fill="#2d6a4f"/><path d="M0 360 L0 318 Q30 300 50 322 Q70 296 95 320 Q120 300 140 324 L160 360Z" fill="#2d6a4f"/></svg></div>
+  <div class="ly fg"><svg viewBox="0 0 720 360" preserveAspectRatio="xMidYMid slice"><rect class="post" x="196" y="238" width="22" height="122" fill="#6b4f3a"/><rect x="188" y="236" width="38" height="8" fill="#5a4030"/><ellipse cx="610" cy="335" rx="70" ry="45" fill="#1d5a45"/><path d="M0 360 L0 318 Q30 300 50 322 Q70 296 95 320 Q120 300 140 324 L160 360Z" fill="#1d5a45"/></svg></div>
 </div>${extra || ''}<span class="vd-rec">REC</span></div>`;
 
 TABS.push({
   id:'camera', label:'カメラワーク', icon:'⇆',
   intro:'カメラの<b>動かし方</b>の名前。見本は「奥の山・中景の木・人物・手前の柵」の4層でできていて、<b>層ごとの動き方の違い（視差）</b>で各カメラワークの特徴が分かるようになっています。AI動画生成（Sora / Veo / Kling / Runway など）では、日本語の指示例に英語名（dolly in など）を添えると、より確実に伝わります。',
   sections:[
-    { title:'その場で向きを変える（三脚）', note:'カメラの位置は動かさず、向きやレンズだけを変える動き。<b>全部の層が同じだけ動く</b>（視差がない）のが特徴です。', items:[
+    { title:'その場で向きを変える（三脚）', layout:'cards lg', note:'カメラの位置は動かさず、向きやレンズだけを変える動き。<b>全部の層が同じだけ動く</b>（視差がない）のが特徴です。', items:[
       { name:'フィックス（固定）', en:'Static / Locked-off Shot', demo: CAM('mv-fix'), tags:['基本','安定'],
         desc:'カメラを一切動かさない。被写体の動きや演技に集中させる。迷ったら固定が一番きれい。', prompt:'固定ショット。三脚にカメラを据えて動かさず、雲だけがゆっくり流れる。' },
       { name:'パン', en:'Pan (left / right)', demo: CAM('mv-pan'), tags:['横に振る'],
@@ -173,27 +178,27 @@ TABS.push({
 });
 
 /* ---------- 構図 ---------- */
-const imaginaryLine = `<svg class="vd-diagram" viewBox="0 0 200 124"><rect x="0" y="0" width="200" height="62" fill="#22c55e18"/><rect x="0" y="62" width="200" height="62" fill="#ef444418"/>
-  <line x1="10" y1="62" x2="190" y2="62" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="5 3"/><text x="134" y="58" style="fill:#ef4444">イマジナリーライン</text>
-  <circle cx="70" cy="62" r="9" fill="#e0364f"/><text x="64" y="66" style="fill:#fff">A</text><circle cx="130" cy="62" r="9" fill="#2a9d8f"/><text x="125" y="66" style="fill:#fff">B</text>
-  <g transform="translate(55 22) rotate(40)"><rect class="cam-ic" x="-9" y="-5" width="12" height="10" rx="2"/><polygon class="cam-ic" points="3,-3 8,-6 8,6 3,3"/></g>
-  <g transform="translate(145 22) rotate(140)"><rect class="cam-ic" x="-9" y="-5" width="12" height="10" rx="2"/><polygon class="cam-ic" points="3,-3 8,-6 8,6 3,3"/></g>
-  <text x="8" y="14" style="fill:#16a34a">○ この側だけで撮る</text>
-  <g transform="translate(100 104) rotate(-90)" opacity=".7"><rect x="-9" y="-5" width="12" height="10" rx="2" fill="#ef4444"/><polygon points="3,-3 8,-6 8,6 3,3" fill="#ef4444"/></g><text x="112" y="112" style="fill:#ef4444">× 越えると左右が逆転</text></svg>`;
+const imaginaryLine = `<svg class="vd-diagram" viewBox="0 0 200 124" style="overflow:visible"><rect x="-400" y="-200" width="1000" height="262" style="fill:color-mix(in srgb, var(--ok) 14%, transparent)"/><rect x="-400" y="62" width="1000" height="262" style="fill:color-mix(in srgb, var(--bad) 14%, transparent)"/>
+  <line x1="10" y1="62" x2="190" y2="62" style="stroke:var(--bad)" stroke-width="1.5" stroke-dasharray="5 3"/><text x="194" y="56" text-anchor="end" style="fill:var(--bad)">イマジナリーライン</text>
+  <circle cx="60" cy="62" r="9" fill="#b8321a"/><text x="60" y="65" text-anchor="middle" style="fill:#fff">A</text><circle cx="110" cy="62" r="9" fill="#137687"/><text x="110" y="65" text-anchor="middle" style="fill:#fff">B</text>
+  <g transform="translate(45 32) rotate(40)"><rect class="cam-ic" x="-9" y="-5" width="12" height="10" rx="2"/><polygon class="cam-ic" points="3,-3 8,-6 8,6 3,3"/></g>
+  <g transform="translate(125 32) rotate(140)"><rect class="cam-ic" x="-9" y="-5" width="12" height="10" rx="2"/><polygon class="cam-ic" points="3,-3 8,-6 8,6 3,3"/></g>
+  <text x="8" y="13" style="fill:var(--ok)">○ この側だけで撮る</text>
+  <g transform="translate(85 98) rotate(-90)" style="fill:var(--bad)"><rect x="-9" y="-5" width="12" height="10" rx="2"/><polygon points="3,-3 8,-6 8,6 3,3"/></g><text x="100" y="116" style="fill:var(--bad)">× 越えると左右が逆転</text></svg>`;
 TABS.push({
   id:'compose', label:'構図・画面設計', icon:'⊞',
   intro:'画面の中に<b>何をどこに置くか</b>のルール。写真・動画・サムネイル・AI画像生成すべてに共通する基本です。',
   sections:[
-    { title:'配置のルール', items:[
+    { title:'配置のルール', layout:'cards lg', items:[
       { name:'三分割法', en:'Rule of Thirds', demo:`<div class="vd-frame vd-thirds"><svg viewBox="132.7 114 81.8 46" preserveAspectRatio="xMidYMid slice"><use href="#vd-bg"/><use href="#vd-person"/></svg></div>`, tags:['最重要','基本'],
         desc:'画面を縦横3等分し、<b>線や交点に主役を置く</b>。中央に置くより動きと余白が生まれる。スマホのカメラのグリッド表示もこれ。', prompt:'三分割法の構図。被写体を左の3分の1の線上に置き、右側に空間を空ける。' },
       { name:'日の丸構図（中央配置）', en:'Centered Composition', demo:`<div class="vd-frame vd-thirds"><svg viewBox="${VB.FS}" preserveAspectRatio="xMidYMid slice"><use href="#vd-bg"/><use href="#vd-person"/></svg></div>`, tags:['力強い','YouTube'],
         desc:'主役をど真ん中に置く。単調になりやすいが、<b>力強く分かりやすい</b>。正面語り、商品カット、シンメトリーと組み合わせると効果的。', prompt:'日の丸構図。被写体を画面のど真ん中に置き、背景は左右対称に。' },
-      { name:'ヘッドルーム', en:'Headroom', demo:`<div style="position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px"><div style="position:relative;border-radius:6px;overflow:hidden">${shot('136.7 113.6 46.6 26.2', '', '○ 適切')}</div><div style="position:relative;border-radius:6px;overflow:hidden">${shot('136.7 100 46.6 26.2', '', '× 空きすぎ')}</div></div>`, tags:['頭上の余白'],
+      { name:'ヘッドルーム', en:'Headroom', h:200, demo:`<div style="position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px"><div style="position:relative;border-radius:2px;overflow:hidden">${shot('136.7 113.6 46.6 26.2', '', '○ 適切')}</div><div style="position:relative;border-radius:2px;overflow:hidden">${shot('136.7 100 46.6 26.2', '', '× 空きすぎ')}</div></div>`, tags:['頭上の余白'],
         desc:'人物の頭の上の空間。<b>空きすぎると間延び</b>し、なさすぎると窮屈。寄りのショットほど少なく、CUでは頭頂が少し切れてもよい。', prompt:'適切なヘッドルーム。頭の上に少しだけ余白を残し、目を上から3分の1の線に合わせる。' },
-      { name:'リードルーム（視線の先の余白）', en:'Lead Room / Nose Room', demo:`<div class="vd-frame"><svg viewBox="132.7 114 81.8 46" preserveAspectRatio="xMidYMid slice"><use href="#vd-bg"/><use href="#vd-person"/><path d="M168 122 L190 122" stroke="#e0364f" stroke-width="1.2" stroke-dasharray="2 1.5"/><polygon points="190,120 194,122 190,124" fill="#e0364f"/><text x="172" y="119" font-size="3.2" fill="#e0364f" font-weight="700">視線・進行方向</text></svg></div>`, tags:['余白の向き'],
+      { name:'リードルーム（視線の先の余白）', en:'Lead Room / Nose Room', demo:`<div class="vd-frame"><svg viewBox="132.7 114 81.8 46" preserveAspectRatio="xMidYMid slice"><use href="#vd-bg"/><use href="#vd-person"/><path d="M168 122 L190 122" stroke="#1f2328" stroke-width="1" stroke-dasharray="2 1.5"/><polygon points="190,120 194,122 190,124" fill="#1f2328"/><text x="170" y="119" font-size="3.4" fill="#1f2328" font-weight="700">視線・進行方向</text></svg></div>`, tags:['余白の向き'],
         desc:'人物が向いている方向・進む方向に<b>空間を空ける</b>。逆に背中側を空けると、不安・追われる感じが出る。', prompt:'被写体は右を向いて画面の左側に配置し、視線の先（右側）に空間を空ける。' },
-      { name:'イマジナリーライン（180度ルール）', en:'180-Degree Rule / Axis of Action', demo:`<div style="position:absolute;inset:0">${imaginaryLine}</div>`, tags:['会話シーン','超重要'],
+      { name:'イマジナリーライン（180度ルール）', en:'180-Degree Rule / Axis of Action', h:250, demo:`<div style="position:absolute;inset:0">${imaginaryLine}</div>`, tags:['会話シーン','超重要'],
         desc:'2人を結ぶ見えない線の<b>片側だけからカメラを置く</b>ルール。越えると左右の位置関係が入れ替わり、視聴者が混乱する。切り返しで必ず守る。', prompt:'会話シーンの絵コンテを作って。AとBのイマジナリーラインを越えないように、カメラは常に同じ側から撮るカット割りにして。' },
       { name:'30度ルール', en:'30-Degree Rule', tags:['つなぎ'], desc:'同じ被写体をつなぐとき、<b>カメラの角度を30度以上変える</b>（またはサイズを大きく変える）。変化が小さいと画面が飛んだように見える（ジャンプカット）。', prompt:'同じ人物のカットを2つつなぐときは、カメラ位置を30度以上変えるか、サイズを2段階変えて。' },
     ]},

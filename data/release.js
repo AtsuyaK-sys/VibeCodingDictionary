@@ -4,7 +4,7 @@ const C = (name, en, desc, prompt, code, tags) => ({ name, en, desc, prompt, cod
 const S = (title, items, note) => ({ title, note, layout:'rows', items });
 function progress(el){
   const panel = el.closest('.panel');
-  el.innerHTML = '<div class="progress-box"><span>このカテゴリの達成度</span><div class="bar"><i></i></div><b class="n"></b><button class="copy rs">チェックをすべて外す</button></div>';
+  el.innerHTML = '<div class="progress-box"><span>チェックした項目</span><div class="bar"><i></i></div><b class="n"></b><button class="copy rs">チェックをすべて外す</button></div>';
   const upd = () => { const all = panel.querySelectorAll('.chk'), on = panel.querySelectorAll('.chk:checked'); el.querySelector('.bar i').style.width = (all.length ? on.length / all.length * 100 : 0) + '%'; el.querySelector('.n').textContent = `${on.length} / ${all.length}`; };
   document.addEventListener('vd-check', upd); upd();
   el.querySelector('.rs').onclick = () => { panel.querySelectorAll('.chk:checked').forEach(c => { c.checked = false; c.dispatchEvent(new Event('change')); }); };
@@ -13,7 +13,7 @@ const P = { title:'', custom: progress };
 
 TABS.push({ id:'seo', label:'SEO・基本情報', icon:'⌕', intro:'検索エンジンに正しく理解してもらい、見つけてもらうための基本。<b>チェックはこのブラウザに保存</b>されます。', sections:[ P,
   S('ページの基本', [
-    C('ページごとに固有のタイトル', '<title>', '各ページに内容を表す30字前後のタイトル。「ページ名｜サイト名」の形が定番。検索結果の見出しになる。', 'すべてのページに、内容に合った固有の<title>（30字前後、「ページ名｜サイト名」）を設定して。', '<title>料金プラン｜Lumen</title>', ['必須']),
+    C('ページごとに固有のタイトル', '&lt;title&gt;', '各ページに内容を表す30字前後のタイトル。「ページ名｜サイト名」の形が定番。検索結果の見出しになる。', 'すべてのページに、内容に合った固有の<title>（30字前後、「ページ名｜サイト名」）を設定して。', '<title>料金プラン｜Lumen</title>', ['必須']),
     C('説明文（meta description）', 'meta description', '検索結果のタイトルの下に表示される説明（80〜120字）。クリックしたくなる要約を書く。', 'すべてのページにmeta descriptionを、内容を要約した80〜120字で設定して。', '<meta name="description" content="AIと一緒にアプリを作る新しいワークスペース。無料ではじめられます。">'),
     C('言語とビューポート', 'lang / viewport', '<code>&lt;html lang="ja"&gt;</code> と、スマホ表示用のviewport指定。忘れるとスマホで縮小表示になる。', null, '<html lang="ja">\n<meta name="viewport" content="width=device-width, initial-scale=1">'),
     C('見出しの構造', 'h1〜h6', '1ページにh1は1つ、その下にh2・h3と階層順に。見た目のためだけに見出しタグを使わない。', 'ページの見出し構造を確認して、h1は1つ、h2→h3の順番が飛ばないように直して。'),

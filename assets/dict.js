@@ -48,7 +48,7 @@ const luminance = (c) => { const [r, g, b] = hexRGB(c).map(v => { v /= 255; retu
 const contrast = (a, b) => { const x = luminance(a), y = luminance(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
 const mixHex = (a, b, t) => { const x = hexRGB(a), y = hexRGB(b); return toHex(x.map((v, i) => v + (y[i] - v) * t)); };
 // 明るい画面・暗い画面で使う背景（学習の段階で背景を選び直す分も含める）
-const BG_LIGHT = ['#ffffff', '#f6f5f1', '#f7f8fa', '#fbfaf7'], BG_DARK = ['#16171b', '#0e0f12', '#121417', '#1b1c21'];
+const BG_LIGHT = ['#ffffff', '#f6f5f1', '#f7f8fa', '#fbfaf7', '#f3f5f7'], BG_DARK = ['#16171b', '#0e0f12', '#121417', '#1b1c21', '#15181c', '#1b1f24', '#20252b'];
 function readable(color, bgs, toward){
   for (let t = 0; t <= 1.0001; t += .03){
     const c = mixHex(color, toward, t), soft = bgs.map(b => mixHex(b, color, .12));
@@ -71,6 +71,36 @@ function setAccent(color){
   st.setProperty('--accent-ink-l', t.inkL); st.setProperty('--accent-ink-d', t.inkD);
 }
 
+/* ---- 表紙（assets/covers.js） ----
+   coverOf(ファイル名) … その辞典の表紙 { g, i, a, t, art }。無ければ null
+   cover(ファイル名)   … 表紙の要素。一覧・関連する辞典・次の1冊で使う（題名は飾りなので読み上げない。リンクの側に名前を付ける）
+   paint()             … このページの色を決める。ふだんは表紙の色、学習コースの「直す前」を見ている間だけ前の色 */
+const coverOf = (file) => (window.VD_COVERS || {})[String(file || '').split(/[?#]/)[0].replace(/\.html$/, '')] || null;
+const artOf = (c) => `<svg viewBox="0 0 400 400" aria-hidden="true" focusable="false">${c.art}</svg>`;
+function cover(file, noTitle){
+  const c = coverOf(file); if (!c) return null;
+  const len = Math.max(...c.t.map(x => [...x].reduce((n, ch) => n + (ch.charCodeAt(0) > 255 ? 1 : /[A-Z]/.test(ch) ? .72 : .58), 0)));
+  return h('span', { class:'vd-cv' + (noTitle ? ' no-t' : ''), 'aria-hidden':'true', style:`--g:${c.g};--i:${c.i};--s:${Math.min(c.t.length > 1 ? 13.5 : 16, 86 / len).toFixed(2)}cqw`, html:(noTitle ? '' : `<span class="vd-cv-t">${c.t.map(x => `<span>${x}</span>`).join('')}</span>`) + artOf(c) });
+}
+// 題名のかっこ書き（例：動きの計算辞典（数学・物理））は、小さく次の行へ
+// 題名の折り返しは、ことばの切れ目でだけ起きるようにする（「指／示文」「辞／典」のように割れない）
+const cutTitle = (t) => t.split(/(?<=・)|(?<=[^・]の)(?!・)|(?<=AIで)|(?=活用辞典|指示文|通信辞典|辞典$|表現集$)/).flatMap((x, i) => i ? [h('wbr'), x] : [x]);
+// 項目の名前：長いカタカナのすぐ後ろの漢字の前でも折り返せるようにする（「インジェクショ／ン対策」と割れない）
+// 短いかっこ書きは、途中で割らずに、まとめて次の行へ（「（オーバーレ／イ）」と割れない）
+const keepKakko = (t) => t.replace(/<[^>]*>|（[^（）<>]{2,12}）/g, (all) => all[0] === '（' ? `<span class="np">${all}</span>` : all);
+// 見出しが「短い言葉（かっこ書き）」の形なら、かっこの前で折る
+const cutSec = (t) => keepKakko(t).replace(/^([^<（]{2,12})(?=<span class="np">（[^<]*<\/span>$)/, '<span class="np">$1</span>');
+const cutName = (t) => keepKakko(t).replace(/<[^>]*>|([ァ-ヶー]{6,})(?=[一-龠])/g, (all, k) => k ? k + '<wbr>' : all);
+const titleParts = (t) => { const m = /^(.+?)（(.+)）$/.exec(t); return m ? [...cutTitle(m[1]), h('span', { class:'h-sub' }, m[2])] : cutTitle(t); };
+let pageAccent = null;
+function paint(){
+  const root = document.documentElement, c = root.dataset.look === 'before' ? null : coverOf(location.pathname.split('/').pop());
+  if (c) root.setAttribute('data-cover', c.g === '#1f2328' ? 'sumi' : ''); else root.removeAttribute('data-cover');   // 墨の表紙は、暗い画面で目次の「今いる所」に線を足す
+  ['g', 'i'].forEach(k => c ? root.style.setProperty('--' + k, c[k]) : root.style.removeProperty('--' + k));
+  const a = c ? c.a : pageAccent; if (a) setAccent(a);
+  const m = document.querySelector('meta[name="theme-color"]'); if (m && c) m.content = c.g;
+}
+
 /* ---- 辞典の一覧（ポータル・メニュー共通） ---- */
 /* 辞典の4つの区分。どの区分に入るかは、辞典の group（分野）で決まる。
    main  … AIに作ってもらうとき、その場で使う「名前・見本・頼み方」
@@ -90,7 +120,7 @@ const DICTS = [
   /* ===== 本編 ===== */
   { file:'start.html',            icon:'🔰', group:'入口', accent:'#16a34a', title:'はじめてガイド', short:'はじめてガイド', desc:'はじめての人の入口。バイブコーディングの流れ、作りたいもの別の読む順番、最初の1時間と指示文メーカー、まず覚える言葉、つまずいたときの対処、辞典の地図。', when:'はじめて使う・何から読むか分からない', use:'流れをつかみ、作りたいものに合う読む順番を決める', learn:5 },
   { file:'prompts.html',          icon:'❝', group:'頼み方と進め方', accent:'#d97706', title:'バイブコーディング指示文辞典', short:'指示文テンプレ', desc:'作成依頼・修正依頼・デバッグ・デザイン指示・品質要求の伝え方テンプレート集。', when:'AIへの頼み方の型がほしい', use:'作成・修正・デバッグの指示文を選んでコピーする', learn:5 },
-  { file:'showcase.html', icon:'▣', group:'頼み方と進め方', accent:'#2b5f8a', title:'実践例集', short:'実践例集', desc:'お店の予約、毎日の道具、読み物、催し、教材、数の見守り。いくつもの辞典の要素を組み合わせて1つの画面を作り、骨組みから完成までの段階と、段階ごとにAIへ送る文をまとめました。', when:'要素を組み合わせて、画面をまるごと頼みたい', use:'完成した画面を選び、段階ごとの文を写して、下線の所を自分の題材に替える' },
+  { file:'showcase.html', icon:'▣', group:'頼み方と進め方', accent:'#2b5f8a', title:'実践例集', short:'実践例集', desc:'お店の予約、毎日の道具、読み物、催し、教材、数の見守り、仕事の画面、会社のサイト。いくつもの辞典の要素を組み合わせて1つの画面を作り、骨組みから完成までの段階と、段階ごとにAIへ送る文をまとめました。', when:'要素を組み合わせて、画面をまるごと頼みたい', use:'完成した画面を選び、段階ごとの文を写して、下線の所を自分の題材に替える' },
   { file:'ai-workflow.html',      icon:'▤', group:'頼み方と進め方', accent:'#0d9488', title:'要件定義・AI開発の進め方辞典', short:'要件定義・AI開発の進め方', desc:'1枚企画書・要件・画面設計・タスク分解、AIとの開発サイクル、CLAUDE.md とエージェントの使いこなし、テスト、テンプレート集。', when:'作るものが決まっていない・進め方を知りたい', use:'作るものを1枚にまとめ、AIとの開発の回し方を決める', learn:5 },
   { file:'ai-agents.html',        icon:'🤖', group:'頼み方と進め方', accent:'#a61e4d', title:'AIエージェント活用辞典', short:'AIエージェント活用', desc:'Claude Code などのAIエージェントを使いこなす辞典。動くしくみ、CLAUDE.md の置き場所、権限と安全、MCP、スキルとプラグイン、フック、サブエージェントと並行作業、自動で動かす、ブラウザ操作、困ったとき。設定を書くとその場で判定。', when:'AIエージェントにもっと任せたい', use:'権限・フック・スキルなどの設定を試し、設定ファイルと指示文をコピーする', learn:5 },
   { file:'ai-tools.html',         icon:'✧', group:'頼み方と進め方', accent:'#9333ea', title:'AIツール・モデル辞典', short:'AIツール', desc:'コーディングAI、LLM、画像・動画・音声生成AI、ローカルAI、AI機能の組み込み方。', when:'どのAIツールを使うか選びたい', use:'目的に合うコーディングAI・生成AIを選ぶ', learn:5 },
@@ -116,11 +146,11 @@ const DICTS = [
   { file:'free-api.html',         icon:'⇄', group:'作るもの・使う部品', accent:'#1d6fe0', title:'無料API辞典', short:'無料API', desc:'キー不要・無料枠ありのWeb APIと、ブラウザに最初から入っているAPI。その場で呼び出して中身を確認。', when:'外のサービスのデータを使いたい', use:'その場で呼び出して、使うAPIを選ぶ', learn:5 },
   { file:'tech-stack.html',       icon:'⚙', group:'作るもの・使う部品', accent:'#475569', title:'技術スタック・ライブラリ辞典', short:'技術スタック', desc:'フロント・バック・DB・ホスティング・グラフ・3D・便利ライブラリの用途と導入コマンド。', when:'どの技術で作るか決めたい', use:'技術の組み合わせを選び、AIに指定する', learn:5 },
   { file:'resources.html',        icon:'❖', group:'作るもの・使う部品', accent:'#be185d', title:'無料素材・リソース辞典', short:'無料素材', desc:'アイコン、イラスト、写真、動画、音源、フォント、3D、ゲーム素材、デザインツールの入手先。', when:'素材（アイコン・写真・音）を探したい', use:'条件を確かめて、使う素材の入手先を選ぶ', learn:5 },
-  { file:'motion-machines.html', icon:'⚙', group:'動きと3Dの表現集', accent:'#9a5b00', title:'機械の動き表現集', short:'機械の動き', desc:'油圧ショベル、列車、クランクとカム、歯車と時計、工場のロボット、傘や錠前。しくみから計算して動く見本で、重さ・タメ・力の伝わる順番を確かめ、画面の部品へ移した例まで。', when:'重さや手応えのある動きがほしい', use:'似た動きの機械を見つけ、名前と数値で頼む' },
-  { file:'motion-creatures.html', icon:'❦', group:'動きと3Dの表現集', accent:'#2f6b3c', title:'生き物と自然の動き表現集', short:'生き物の動き', desc:'馬の足並み、クラゲの拍動、鳥の群れ、つるの巻き付き、雷や波。生き物と自然の動きをしくみから計算した見本で、しなり・そろい方・ゆらぎを確かめ、画面の部品へ移した例まで。', when:'生きている感じ・自然なゆらぎのある動きがほしい', use:'似た動きの生き物や天気を見つけ、名前と数値で頼む' },
-  { file:'motion-signals.html', icon:'∿', group:'動きと3Dの表現集', accent:'#8a4b14', title:'波・弦・信号の動き表現集', short:'波と信号の動き', desc:'弦のふるえ、重なる波、記録計や計器、映像の信号、砂の模様、音の形。ながめて引きこまれる動きを、しくみから計算した見本で集め、画面の部品へ移した例まで。', when:'背景や待ち時間に、目を止める動きがほしい', use:'見本で動きを選び、名前と数値で頼む' },
-  { file:'motion-3d.html', icon:'⬡', group:'動きと3Dの表現集', accent:'#3d5a80', title:'3Dの動き表現集', short:'3Dの動き', desc:'形の変化、金属や布やガラスの素材、光と影、カメラの通り道、粒の群れ、物の見せ方。立体ならではの動きを、光・材質・カメラの数値つきの見本で集め、画面の部品へ移した例まで。', when:'立体で見せたいが、光や質感をどう頼むか分からない', use:'見本で動きを選び、光とカメラの数値で頼む' },
-  { file:'motion-design.html', icon:'◧', group:'動きと3Dの表現集', accent:'#a83246', title:'画面の演出 表現集', short:'画面の演出', desc:'最初の画面、文字が主役の画面、並びの組みかえ、数字の見せ方、話の流れ、しるし、場面のつなぎ。画面1枚をまるごと演出する見本を、組み方・文字の比・色・動きの順番と秒数つきで集めました。', when:'部品は作れるが、画面全体が平凡になる', use:'見本で画面の組み方を選び、割合・文字の比・秒数で頼む' },
+  { file:'motion-machines.html', icon:'⚙', group:'動きと3Dの表現集', accent:'#9a5b00', title:'機械の動き表現集', short:'機械の動き', desc:'油圧ショベル、列車、クランクとカム、歯車と時計、工場のロボット、傘や錠前。しくみから計算して動く見本で、重さ・タメ・力の伝わる順番を確かめ、画面の部品へ移した例と、そのまま使える実務のUIまで。', when:'重さや手応えのある動きがほしい', use:'似た動きの機械を見つけ、名前と数値で頼む' },
+  { file:'motion-creatures.html', icon:'❦', group:'動きと3Dの表現集', accent:'#2f6b3c', title:'生き物と自然の動き表現集', short:'生き物の動き', desc:'馬の足並み、クラゲの拍動、鳥の群れ、つるの巻き付き、雷や波。生き物と自然の動きをしくみから計算した見本で、しなり・そろい方・ゆらぎを確かめ、画面の部品へ移した例と、そのまま使える実務のUIまで。', when:'生きている感じ・自然なゆらぎのある動きがほしい', use:'似た動きの生き物や天気を見つけ、名前と数値で頼む' },
+  { file:'motion-signals.html', icon:'∿', group:'動きと3Dの表現集', accent:'#8a4b14', title:'波・弦・信号の動き表現集', short:'波と信号の動き', desc:'弦のふるえ、重なる波、記録計や計器、映像の信号、砂の模様、音の形。ながめて引きこまれる動きを、しくみから計算した見本で集め、画面の部品へ移した例と、そのまま使える実務のUIまで。', when:'背景や待ち時間に、目を止める動きがほしい', use:'見本で動きを選び、名前と数値で頼む' },
+  { file:'motion-3d.html', icon:'⬡', group:'動きと3Dの表現集', accent:'#3d5a80', title:'3Dの動き表現集', short:'3Dの動き', desc:'形の変化、金属や布やガラスの素材、光と影、カメラの通り道、粒の群れ、物の見せ方。立体ならではの動きを、光・材質・カメラの数値つきの見本で集め、画面の部品へ移した例と、そのまま使える実務のUIまで。', when:'立体で見せたいが、光や質感をどう頼むか分からない', use:'見本で動きを選び、光とカメラの数値で頼む' },
+  { file:'motion-design.html', icon:'◧', group:'動きと3Dの表現集', accent:'#a83246', title:'画面の演出 表現集', short:'画面の演出', desc:'最初の画面、文字が主役の画面、並びの組みかえ、数字の見せ方、話の流れ、しるし、場面のつなぎ。画面1枚をまるごと演出する見本を、組み方・文字の比・色・動きの順番と秒数つきで集め、そのまま使える実務のUIもそろえました。', when:'部品は作れるが、画面全体が平凡になる', use:'見本で画面の組み方を選び、割合・文字の比・秒数で頼む' },
   /* ===== 支える知識 ===== */
   { file:'html-css.html',         icon:'🧱', group:'コードとしくみを理解する', accent:'#1971c2', title:'HTML・CSSの基本辞典', short:'HTML・CSSの基本', desc:'HTMLとCSSのしくみ、よく使うタグ、セレクタと優先順位、ボックスモデル、Flexbox、Grid、位置と重なり、レスポンシブと文字・色。書き換えるとすぐ結果が出るライブエディタと、値を動かす見本つき。', when:'ページが何でできているか知りたい', use:'HTMLとCSSを書き換えて、しくみを学ぶ', learn:5 },
   { file:'code-reading.html',     icon:'📖', group:'コードとしくみを理解する', accent:'#5b21b6', title:'コードの読み方辞典', short:'コードの読み方', desc:'AIが書いたコードを自分で読むための辞典。読み方のコツ、変数と型、条件とくり返し、関数とスコープ、配列・JSON、非同期、言語の見分け方、AIのコードの確認ポイント。1行ずつ実行して変数の中身を見る。', when:'AIが書いたコードを読みたい', use:'1行ずつ動かして、コードの読み方を学ぶ', learn:5 },
@@ -162,71 +192,71 @@ const EXTRA = [
 /* 辞典ごとの最終更新日と関連する辞典。tools/update-meta.js が書き込むので、手で直さない */
 /* vd:meta */
 const META = {
-  'start.html':{ updated:'2026-12-15', related:['glossary.html', 'ai-map.html', 'prompts.html'] },
-  'prompts.html':{ updated:'2026-12-08', related:['errors.html', 'ai-workflow.html', 'ai-tools.html', 'ux-writing.html', 'git-terminal.html', 'deploy.html'] },
-  'ai-workflow.html':{ updated:'2026-12-14', related:['teamwork.html', 'ai-agents.html', 'prompts.html', 'i18n.html', 'testing.html'] },
-  'ai-agents.html':{ updated:'2026-12-15', related:['ai-workflow.html', 'automation.html', 'python.html', 'hardware.html', 'ai-integration.html', 'git-terminal.html'] },
-  'ai-tools.html':{ updated:'2026-12-21', related:['sound.html', 'ai-daily.html', 'video.html', 'prompts.html', 'ai-integration.html', 'free-api.html'] },
-  'glossary.html':{ updated:'2026-12-14', related:['start.html', 'ui-components.html', 'color-typography.html', 'dataviz.html', 'automation.html', 'ai-integration.html'] },
-  'errors.html':{ updated:'2026-12-15', related:['python.html', 'prompts.html', 'web-basics.html', 'hardware.html', 'html-css.html', 'code-reading.html'] },
-  'web-design.html':{ updated:'2026-12-21', related:['motion.html', 'html-css.html', 'tech-stack.html', 'web-basics.html', 'motion-math.html', 'marketing.html'] },
-  'ui-components.html':{ updated:'2026-12-05', related:['ux-writing.html', 'glossary.html', 'mobile-ui.html', 'tech-stack.html', 'database.html', 'accessibility.html'] },
-  'mobile-ui.html':{ updated:'2026-12-08', related:['ux-writing.html', 'app-distribution.html', 'ui-components.html', 'color-typography.html', 'motion.html', 'html-css.html'] },
-  'color-typography.html':{ updated:'2026-12-14', related:['html-css.html', 'glossary.html', 'mobile-ui.html', 'resources.html', 'accessibility.html'] },
-  'motion.html':{ updated:'2026-12-22', related:['web-design.html', 'motion-math.html', 'accessibility.html', 'game-dev.html', 'mobile-ui.html', 'web-basics.html'] },
-  'ux-writing.html':{ updated:'2026-12-05', related:['ui-components.html', 'mobile-ui.html', 'prompts.html', 'i18n.html', 'ai-daily.html', 'documents.html'] },
-  'dataviz.html':{ updated:'2026-12-14', related:['spreadsheet.html', 'data-analysis.html', 'glossary.html', 'python.html', 'hardware.html', 'tech-stack.html'] },
-  'game-dev.html':{ updated:'2026-12-08', related:['motion.html', 'motion-math.html', '3d.html', 'resources.html'] },
-  '3d.html':{ updated:'2026-12-14', related:['game-dev.html', 'tech-stack.html', 'resources.html'] },
-  'sound.html':{ updated:'2026-12-14', related:['ai-tools.html', 'video.html', 'resources.html', 'accessibility.html', 'licenses.html'] },
-  'automation.html':{ updated:'2026-12-21', related:['python.html', 'ai-agents.html', 'glossary.html', 'i18n.html', 'tech-stack.html', 'spreadsheet.html'] },
-  'python.html':{ updated:'2026-12-15', related:['errors.html', 'automation.html', 'git-terminal.html', 'ai-agents.html', 'dataviz.html', 'hardware.html'] },
-  'hardware.html':{ updated:'2026-12-15', related:['ai-agents.html', 'errors.html', 'dataviz.html', 'python.html', 'security.html', 'spreadsheet.html'] },
-  'ai-integration.html':{ updated:'2026-12-21', related:['ai-basics.html', 'realtime.html', 'extension.html', 'ai-agents.html', 'ai-tools.html', 'glossary.html'] },
-  'realtime.html':{ updated:'2026-12-15', related:['ai-integration.html', 'security.html', 'database.html', 'deploy.html'] },
-  'i18n.html':{ updated:'2026-12-15', related:['marketing.html', 'ai-workflow.html', 'ux-writing.html', 'automation.html', 'extension.html', 'accessibility.html'] },
+  'start.html':{ updated:'2026-12-25', related:['glossary.html', 'ai-map.html', 'prompts.html'] },
+  'prompts.html':{ updated:'2026-12-25', related:['errors.html', 'ai-workflow.html', 'ai-tools.html', 'ux-writing.html', 'git-terminal.html', 'deploy.html'] },
+  'showcase.html':{ updated:'2026-12-25', related:['prompts.html', 'ai-workflow.html', 'ai-agents.html'] },
+  'ai-workflow.html':{ updated:'2026-12-25', related:['teamwork.html', 'ai-agents.html', 'prompts.html', 'i18n.html', 'testing.html'] },
+  'ai-agents.html':{ updated:'2026-12-25', related:['ai-workflow.html', 'automation.html', 'python.html', 'hardware.html', 'ai-integration.html', 'git-terminal.html'] },
+  'ai-tools.html':{ updated:'2026-12-25', related:['sound.html', 'ai-daily.html', 'video.html', 'prompts.html', 'ai-integration.html', 'free-api.html'] },
+  'glossary.html':{ updated:'2026-12-25', related:['start.html', 'ui-components.html', 'color-typography.html', 'dataviz.html', 'automation.html', 'ai-integration.html'] },
+  'errors.html':{ updated:'2026-12-25', related:['python.html', 'prompts.html', 'web-basics.html', 'hardware.html', 'html-css.html', 'code-reading.html'] },
+  'web-design.html':{ updated:'2026-12-25', related:['motion.html', 'html-css.html', 'tech-stack.html', 'web-basics.html', 'motion-math.html', 'marketing.html'] },
+  'ui-components.html':{ updated:'2026-12-25', related:['ux-writing.html', 'glossary.html', 'mobile-ui.html', 'tech-stack.html', 'database.html', 'accessibility.html'] },
+  'mobile-ui.html':{ updated:'2026-12-25', related:['ux-writing.html', 'app-distribution.html', 'ui-components.html', 'color-typography.html', 'motion.html', 'html-css.html'] },
+  'color-typography.html':{ updated:'2026-12-25', related:['html-css.html', 'glossary.html', 'mobile-ui.html', 'resources.html', 'accessibility.html'] },
+  'motion.html':{ updated:'2026-12-25', related:['web-design.html', 'motion-math.html', 'accessibility.html', 'game-dev.html', 'mobile-ui.html', 'web-basics.html'] },
+  'ux-writing.html':{ updated:'2026-12-25', related:['ui-components.html', 'mobile-ui.html', 'prompts.html', 'i18n.html', 'ai-daily.html', 'documents.html'] },
+  'dataviz.html':{ updated:'2026-12-25', related:['spreadsheet.html', 'data-analysis.html', 'glossary.html', 'python.html', 'hardware.html', 'tech-stack.html'] },
+  'game-dev.html':{ updated:'2026-12-25', related:['motion.html', 'motion-math.html', '3d.html', 'resources.html'] },
+  '3d.html':{ updated:'2026-12-25', related:['game-dev.html', 'tech-stack.html', 'resources.html'] },
+  'sound.html':{ updated:'2026-12-25', related:['ai-tools.html', 'video.html', 'resources.html', 'accessibility.html', 'licenses.html'] },
+  'automation.html':{ updated:'2026-12-25', related:['python.html', 'ai-agents.html', 'glossary.html', 'i18n.html', 'tech-stack.html', 'spreadsheet.html'] },
+  'python.html':{ updated:'2026-12-25', related:['errors.html', 'automation.html', 'git-terminal.html', 'ai-agents.html', 'dataviz.html', 'hardware.html'] },
+  'hardware.html':{ updated:'2026-12-25', related:['ai-agents.html', 'errors.html', 'dataviz.html', 'python.html', 'security.html', 'spreadsheet.html'] },
+  'ai-integration.html':{ updated:'2026-12-25', related:['ai-basics.html', 'realtime.html', 'extension.html', 'ai-agents.html', 'ai-tools.html', 'glossary.html'] },
+  'realtime.html':{ updated:'2026-12-25', related:['ai-integration.html', 'security.html', 'database.html', 'deploy.html'] },
+  'i18n.html':{ updated:'2026-12-25', related:['marketing.html', 'ai-workflow.html', 'ux-writing.html', 'automation.html', 'extension.html', 'accessibility.html'] },
   'extension.html':{ updated:'2026-12-15', related:['ai-integration.html', 'i18n.html', 'security.html'] },
-  'free-api.html':{ updated:'2026-12-21', related:['ai-tools.html', 'python.html', 'tech-stack.html', 'resources.html'] },
-  'tech-stack.html':{ updated:'2026-12-21', related:['app-distribution.html', 'ai-tools.html', 'web-design.html', 'ui-components.html', 'dataviz.html', '3d.html'] },
+  'free-api.html':{ updated:'2026-12-25', related:['ai-tools.html', 'python.html', 'tech-stack.html', 'resources.html'] },
+  'tech-stack.html':{ updated:'2026-12-25', related:['app-distribution.html', 'ai-tools.html', 'web-design.html', 'ui-components.html', 'dataviz.html', '3d.html'] },
   'resources.html':{ updated:'2026-12-21', related:['licenses.html', 'color-typography.html', 'game-dev.html', '3d.html', 'sound.html', 'free-api.html'] },
-  'motion-machines.html':{ updated:'2026-12-23', related:['motion-creatures.html', 'motion-signals.html', 'motion-3d.html'] },
-  'motion-creatures.html':{ updated:'2026-12-23', related:['motion-machines.html', 'motion-signals.html', 'motion-3d.html'] },
-  'motion-signals.html':{ updated:'2026-12-23', related:['motion-machines.html', 'motion-creatures.html', 'motion-3d.html'] },
-  'motion-3d.html':{ updated:'2026-12-23', related:['motion-machines.html', 'motion-creatures.html', 'motion-signals.html'] },
-  'showcase.html':{ updated:'2026-12-24', related:['prompts.html', 'motion-design.html', 'ui-components.html', 'color-typography.html', 'ux-writing.html', 'accessibility.html'] },
-  'motion-design.html':{ updated:'2026-12-23', related:['motion-machines.html', 'motion-creatures.html', 'motion-signals.html'] },
-  'html-css.html':{ updated:'2026-12-14', related:['accessibility.html', 'web-design.html', 'color-typography.html', 'errors.html', 'mobile-ui.html', 'deploy.html'] },
-  'code-reading.html':{ updated:'2026-12-05', related:['security.html', 'ai-tools.html', 'glossary.html', 'errors.html', 'python.html', 'git-terminal.html'] },
-  'web-basics.html':{ updated:'2026-12-08', related:['deploy.html', 'errors.html', 'security.html', 'glossary.html', 'web-design.html', 'motion.html'] },
-  'motion-math.html':{ updated:'2026-12-21', related:['motion.html', 'game-dev.html', 'glossary.html', 'web-design.html'] },
-  'database.html':{ updated:'2026-12-14', related:['glossary.html', 'ui-components.html', 'realtime.html', 'tech-stack.html', 'spreadsheet.html'] },
-  'git-terminal.html':{ updated:'2026-12-14', related:['python.html', 'teamwork.html', 'prompts.html', 'ai-agents.html', 'glossary.html', 'errors.html'] },
-  'security.html':{ updated:'2026-12-14', related:['code-reading.html', 'realtime.html', 'web-basics.html', 'release.html', 'deploy.html', 'ai-agents.html'] },
-  'testing.html':{ updated:'2026-12-21', related:['accessibility.html', 'release.html', 'ai-workflow.html', 'ai-agents.html', 'mobile-ui.html', 'python.html'] },
-  'accessibility.html':{ updated:'2026-12-21', related:['motion.html', 'html-css.html', 'testing.html', 'glossary.html', 'ui-components.html', 'mobile-ui.html'] },
-  'release.html':{ updated:'2026-12-15', related:['marketing.html', 'deploy.html', 'security.html', 'testing.html', 'glossary.html', 'tech-stack.html'] },
-  'deploy.html':{ updated:'2026-12-21', related:['web-basics.html', 'release.html', 'security.html', 'prompts.html', 'glossary.html', 'errors.html'] },
-  'marketing.html':{ updated:'2026-12-15', related:['release.html', 'i18n.html', 'web-design.html', 'dataviz.html', 'web-basics.html', 'payments.html'] },
-  'app-distribution.html':{ updated:'2026-12-21', related:['mobile-ui.html', 'tech-stack.html', 'glossary.html', 'teamwork.html'] },
-  'payments.html':{ updated:'2026-12-08', related:['release.html', 'deploy.html', 'marketing.html', 'licenses.html'] },
-  'licenses.html':{ updated:'2026-12-05', related:['resources.html', 'ai-daily.html', 'prompts.html', 'ai-tools.html', 'glossary.html', 'sound.html'] },
-  'ai-daily.html':{ updated:'2026-12-08', related:['ai-map.html', 'ai-tools.html', 'licenses.html', 'ai-basics.html', 'prompts.html', 'ux-writing.html'] },
-  'documents.html':{ updated:'2026-12-15', related:['ux-writing.html', 'dataviz.html', 'licenses.html', 'ai-daily.html', 'spreadsheet.html', 'image-prompts.html'] },
-  'ai-basics.html':{ updated:'2026-12-14', related:['ai-integration.html', 'ai-daily.html', 'ai-tools.html', 'security.html', 'image-prompts.html', 'research.html'] },
-  'spreadsheet.html':{ updated:'2026-12-08', related:['dataviz.html', 'automation.html', 'python.html', 'hardware.html', 'database.html', 'security.html'] },
-  'data-analysis.html':{ updated:'2026-12-08', related:['dataviz.html', 'glossary.html', 'python.html', 'hardware.html', 'tech-stack.html', 'marketing.html'] },
-  'teamwork.html':{ updated:'2026-12-08', related:['ai-workflow.html', 'git-terminal.html', 'ai-agents.html', 'errors.html', 'code-reading.html', 'testing.html'] },
-  'image-prompts.html':{ updated:'2026-12-14', related:['images.html', 'prompts.html', 'ai-tools.html', 'resources.html', 'licenses.html', 'ai-daily.html'] },
-  'video.html':{ updated:'2026-12-08', related:['ai-tools.html', 'sound.html', 'motion.html', 'resources.html', 'ai-map.html'] },
-  'ai-map.html':{ updated:'2026-12-15', related:['ai-daily.html', 'images.html', 'start.html', 'documents.html', 'spreadsheet.html', 'data-analysis.html'] },
+  'motion-machines.html':{ updated:'2026-12-26', related:['motion-creatures.html', 'motion-signals.html', 'motion-3d.html'] },
+  'motion-creatures.html':{ updated:'2026-12-25', related:['motion-machines.html', 'motion-signals.html', 'motion-3d.html'] },
+  'motion-signals.html':{ updated:'2026-12-25', related:['motion-machines.html', 'motion-creatures.html', 'motion-3d.html'] },
+  'motion-3d.html':{ updated:'2026-12-25', related:['motion-machines.html', 'motion-creatures.html', 'motion-signals.html'] },
+  'motion-design.html':{ updated:'2026-12-25', related:['motion-machines.html', 'motion-creatures.html', 'motion-signals.html'] },
+  'html-css.html':{ updated:'2026-12-25', related:['accessibility.html', 'web-design.html', 'color-typography.html', 'errors.html', 'mobile-ui.html', 'deploy.html'] },
+  'code-reading.html':{ updated:'2026-12-25', related:['security.html', 'ai-tools.html', 'glossary.html', 'errors.html', 'python.html', 'git-terminal.html'] },
+  'web-basics.html':{ updated:'2026-12-25', related:['deploy.html', 'errors.html', 'security.html', 'glossary.html', 'web-design.html', 'motion.html'] },
+  'motion-math.html':{ updated:'2026-12-25', related:['motion.html', 'game-dev.html', 'glossary.html', 'web-design.html'] },
+  'database.html':{ updated:'2026-12-25', related:['glossary.html', 'ui-components.html', 'realtime.html', 'tech-stack.html', 'spreadsheet.html'] },
+  'git-terminal.html':{ updated:'2026-12-25', related:['python.html', 'teamwork.html', 'prompts.html', 'ai-agents.html', 'glossary.html', 'errors.html'] },
+  'security.html':{ updated:'2026-12-25', related:['code-reading.html', 'realtime.html', 'web-basics.html', 'release.html', 'deploy.html', 'ai-agents.html'] },
+  'testing.html':{ updated:'2026-12-25', related:['accessibility.html', 'release.html', 'ai-workflow.html', 'ai-agents.html', 'mobile-ui.html', 'python.html'] },
+  'accessibility.html':{ updated:'2026-12-25', related:['motion.html', 'html-css.html', 'testing.html', 'glossary.html', 'ui-components.html', 'mobile-ui.html'] },
+  'release.html':{ updated:'2026-12-25', related:['marketing.html', 'deploy.html', 'security.html', 'testing.html', 'glossary.html', 'tech-stack.html'] },
+  'deploy.html':{ updated:'2026-12-25', related:['web-basics.html', 'release.html', 'security.html', 'prompts.html', 'glossary.html', 'errors.html'] },
+  'marketing.html':{ updated:'2026-12-25', related:['release.html', 'i18n.html', 'web-design.html', 'dataviz.html', 'web-basics.html', 'payments.html'] },
+  'app-distribution.html':{ updated:'2026-12-25', related:['mobile-ui.html', 'tech-stack.html', 'glossary.html', 'teamwork.html'] },
+  'payments.html':{ updated:'2026-12-25', related:['release.html', 'deploy.html', 'marketing.html', 'licenses.html'] },
+  'licenses.html':{ updated:'2026-12-25', related:['resources.html', 'ai-daily.html', 'prompts.html', 'ai-tools.html', 'glossary.html', 'sound.html'] },
+  'ai-daily.html':{ updated:'2026-12-25', related:['ai-map.html', 'ai-tools.html', 'licenses.html', 'ai-basics.html', 'prompts.html', 'ux-writing.html'] },
+  'documents.html':{ updated:'2026-12-25', related:['ux-writing.html', 'dataviz.html', 'licenses.html', 'ai-daily.html', 'spreadsheet.html', 'image-prompts.html'] },
+  'ai-basics.html':{ updated:'2026-12-25', related:['ai-integration.html', 'ai-daily.html', 'ai-tools.html', 'security.html', 'image-prompts.html', 'research.html'] },
+  'spreadsheet.html':{ updated:'2026-12-25', related:['dataviz.html', 'automation.html', 'python.html', 'hardware.html', 'database.html', 'security.html'] },
+  'data-analysis.html':{ updated:'2026-12-25', related:['dataviz.html', 'glossary.html', 'python.html', 'hardware.html', 'tech-stack.html', 'marketing.html'] },
+  'teamwork.html':{ updated:'2026-12-25', related:['ai-workflow.html', 'git-terminal.html', 'ai-agents.html', 'errors.html', 'code-reading.html', 'testing.html'] },
+  'image-prompts.html':{ updated:'2026-12-25', related:['images.html', 'prompts.html', 'ai-tools.html', 'resources.html', 'licenses.html', 'ai-daily.html'] },
+  'video.html':{ updated:'2026-12-25', related:['ai-tools.html', 'sound.html', 'motion.html', 'resources.html', 'ai-map.html'] },
+  'ai-map.html':{ updated:'2026-12-25', related:['ai-daily.html', 'images.html', 'start.html', 'documents.html', 'spreadsheet.html', 'data-analysis.html'] },
   'meetings.html':{ updated:'2026-12-15', related:['accessibility.html', 'ai-daily.html', 'documents.html', 'teamwork.html', 'ai-map.html', 'learning.html'] },
-  'research.html':{ updated:'2026-12-15', related:['dataviz.html', 'licenses.html', 'documents.html', 'ai-basics.html', 'ai-map.html', 'admin.html'] },
+  'research.html':{ updated:'2026-12-25', related:['dataviz.html', 'licenses.html', 'documents.html', 'ai-basics.html', 'ai-map.html', 'admin.html'] },
   'learning.html':{ updated:'2026-12-15', related:['ai-daily.html', 'ai-basics.html', 'ai-map.html', 'meetings.html', 'images.html', 'admin.html'] },
-  'images.html':{ updated:'2026-12-15', related:['image-prompts.html', 'ai-map.html', 'dataviz.html', 'accessibility.html', 'licenses.html', 'ai-daily.html'] },
-  'admin.html':{ updated:'2026-12-15', related:['ai-daily.html', 'documents.html', 'spreadsheet.html', 'ai-map.html', 'meetings.html', 'research.html'] },
-  'ideas.html':{ updated:'2026-12-15', related:['documents.html', 'ai-map.html', 'research.html', 'stories.html'] },
-  'life.html':{ updated:'2026-12-15', related:['spreadsheet.html', 'ai-map.html', 'research.html', 'images.html'] },
-  'stories.html':{ updated:'2026-12-15', related:['ai-map.html', 'research.html', 'ideas.html'] },
+  'images.html':{ updated:'2026-12-25', related:['image-prompts.html', 'ai-map.html', 'dataviz.html', 'accessibility.html', 'licenses.html', 'ai-daily.html'] },
+  'admin.html':{ updated:'2026-12-25', related:['ai-daily.html', 'documents.html', 'spreadsheet.html', 'ai-map.html', 'meetings.html', 'research.html'] },
+  'ideas.html':{ updated:'2026-12-25', related:['documents.html', 'ai-map.html', 'research.html', 'stories.html'] },
+  'life.html':{ updated:'2026-12-25', related:['spreadsheet.html', 'ai-map.html', 'research.html', 'images.html'] },
+  'stories.html':{ updated:'2026-12-25', related:['ai-map.html', 'research.html', 'ideas.html'] },
 };
 /* /vd:meta */
 const fmtDate = (s) => { const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${+m[1]}年${+m[2]}月${+m[3]}日` : ''; };
@@ -274,6 +304,14 @@ async function copyText(text){
 function copyBtn(getText, label){
   return h('button', { class:'copy', type:'button', onclick:(e) => { e.stopPropagation(); e.preventDefault(); copyText(typeof getText === 'function' ? getText() : getText); } }, label || 'コピー');
 }
+// 長い指示文（800字をこえる物）は、【見出し】の切れ目までを見せて、続きを折りたたむ。コピーされる文は変えない
+function foldPrompt(t){
+  if (t.length <= 800) return null;
+  const at = [...t.matchAll(/\n(?=【([^】]+)】)/g)].filter(m => m.index >= 120), cut = at.filter(m => m.index <= 480).pop() || at[0];
+  if (!cut) return null;
+  const names = at.filter(m => m.index >= cut.index).map(m => m[1]);
+  return { first:t.slice(0, cut.index), rest:t.slice(cut.index + 1), label:`続き：${names.slice(0, 3).join('・')}${names.length > 3 ? 'など' : ''}（コピーには全部入ります）` };
+}
 function codeBlock(code, label){
   return h('details', { class:'code' },
     h('summary', null, h('span', { class:'lbl' }, label || 'コード'), copyBtn(code)),
@@ -292,10 +330,10 @@ function toggleTheme(){
   try{ localStorage.setItem(THEME_KEY, next); }catch(e){}
 }
 // 区分の印（①本編 など）。色だけに頼らず、番号と名前で示す
-function partBadge(p){ return h('span', { class:'part-badge', style:'--c:' + p.color }, p.mark + ' ' + p.label); }
+function partBadge(p){ return h('span', { class:'part-badge', style:'--c:' + p.color }, h('span', { class:'pm' }, p.mark + ' '), p.label); }
 function topbar(opts){
   const here = location.pathname.split('/').pop() || 'index.html';
-  const pop = h('nav', { class:'dict-pop', id:'dict-pop', 'aria-label':'辞典の一覧' });
+  const pop = h('div', { class:'dp-in' }), popBox = h('nav', { class:'dict-pop', id:'dict-pop', 'aria-label':'辞典の一覧' }, pop);
   pop.append(h('a', { href:'index.html', class: here === 'index.html' ? 'cur' : null }, h('span', { class:'ic' }, '⌂'), '辞典トップ（ポータル）'));
   pop.append(h('a', { href:'progress.html', class: here === 'progress.html' ? 'cur' : null }, h('span', { class:'ic' }, '✓'), '学習の記録'));
   pop.append(h('a', { href:'favorites.html' }, h('span', { class:'ic' }, '★'), 'お気に入り'));
@@ -312,13 +350,13 @@ function topbar(opts){
     });
   });
   // 開いているかどうかを aria-expanded で伝え、Esc で閉じてボタンに戻る
-  const mbtn = h('button', { type:'button', 'aria-expanded':'false', 'aria-controls':'dict-pop', onclick:(e) => { e.stopPropagation(); openMenu(!menu.classList.contains('open')); } }, '辞典一覧 ▾');
-  const menu = h('div', { class:'dict-menu' }, mbtn, pop);
+  const mbtn = h('button', { type:'button', 'aria-expanded':'false', 'aria-controls':'dict-pop', onclick:(e) => { e.stopPropagation(); openMenu(!menu.classList.contains('open')); } }, '辞典を選ぶ');
+  const menu = h('div', { class:'dict-menu' }, mbtn, popBox);
   function openMenu(on, back){ menu.classList.toggle('open', on); mbtn.setAttribute('aria-expanded', String(on)); if (!on && back) mbtn.focus(); }
   document.addEventListener('click', (e) => { if (!menu.contains(e.target)) openMenu(false); });
   menu.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('open')){ e.stopPropagation(); openMenu(false, true); } });
   menu.addEventListener('focusout', (e) => { if (e.relatedTarget && !menu.contains(e.relatedTarget)) openMenu(false); });
-  const input = h('input', { type:'search', placeholder: opts.searchPlaceholder || 'この辞典内を検索（/ キー）', 'aria-label':'辞典内を検索' });
+  const input = h('input', { type:'search', placeholder: matchMedia('(max-width:640px)').matches ? '検索' : opts.searchPlaceholder || 'この辞典内を検索（/ キー）', 'aria-label':'辞典内を検索' });
   const bar = h('header', { class:'topbar' },
     h('div', { class:'wrap' },
       h('a', { class:'brand', href:'index.html' }, h('span', { class:'brand-mark' }, 'VC'), h('span', { class:'brand-text' }, 'Vibe Coding 辞典')),
@@ -341,7 +379,11 @@ function footer(){
 }
 function toTop(){
   const b = h('button', { class:'to-top', type:'button', title:'ページ上部へ', onclick:() => scrollTo({ top:0, behavior:'smooth' }) }, '↑');
-  addEventListener('scroll', () => b.classList.toggle('show', scrollY > 800), { passive:true });
+  // 上へ戻り始めた時と、ページの終わりでだけ出す（読み進める間は、見本や文にかぶせない）
+  let last = scrollY;
+  addEventListener('scroll', () => { const y = scrollY, end = y + innerHeight > document.documentElement.scrollHeight - 300;
+    if (y < 800) b.classList.remove('show'); else if (end || y < last - 6) b.classList.add('show'); else if (y > last + 6) b.classList.remove('show');
+    if (Math.abs(y - last) > 6) last = y; }, { passive:true });
   return b;
 }
 
@@ -367,7 +409,7 @@ function related(){
   return h('aside', { class:'related', 'aria-labelledby':'related-h' }, h('div', { class:'wrap' },
     h('h2', { id:'related-h', class:'rel-h' }, '関連する辞典'),
     h('ul', { class:'rel-list' }, list.map(x => { const p = partOf(x);
-      return h('li', null, h('a', { href:x.file, style:toneStyle(x.accent || '#6d4cff') }, h('span', { class:'ic', 'aria-hidden':'true' }, x.icon), h('span', { class:'rt' }, p ? partBadge(p) : null, h('b', null, x.title), h('small', null, x.use)))); }))));
+      return h('li', null, h('a', { href:x.file, 'aria-label':x.title + '：' + x.use, style:toneStyle(x.accent || '#6d4cff') }, cover(x.file), h('span', { class:'ic', 'aria-hidden':'true' }, x.icon), h('span', { class:'rt' }, p ? partBadge(p) : null, h('b', null, x.title), h('small', null, x.use)))); }))));
 }
 function nextBook(){
   const d = dictOf(location.pathname.split('/').pop()), p = partOf(d);
@@ -377,11 +419,20 @@ function nextBook(){
   if (!nx || nx === d) return null;
   return h('aside', { class:'next-book', 'aria-label':'次の1冊' }, h('div', { class:'wrap' },
     h('p', { class:'nb-lbl' }, '次の1冊'),
-    h('a', { href:nx.file }, h('b', null, nx.title), h('span', null, nx.use)),
+    h('a', { href:nx.file }, cover(nx.file, true), h('b', null, nx.title), h('span', null, nx.use)),
     h('p', { class:'nb-sub' }, h('a', { href:'index.html#' + p.id }, partBadge(p), ' ' + p.name + 'の一覧へ'), h('a', { href:'progress.html' }, '学習の記録'))));
 }
 
 /* ---- 項目 ---- */
+// 並びの最後などに1つだけ残った見本は、横長（左に見本、右に説明）にして、右の空きを残さない
+function soloMark(grid){
+  const cs = getComputedStyle(grid), cols = grid.clientWidth ? cs.gridTemplateColumns.split(' ') : [];
+  let row = [];
+  const end = () => { if (row.length === 1 && cols.length > 1 && row[0].querySelector(':scope > .stage')){ row[0].classList.add('solo'); row[0].style.setProperty('--solo-w', cols[0]); } row = []; };
+  const items = [...grid.children].filter(e => { e.classList.remove('solo'); return e.offsetWidth; });
+  items.forEach(e => { if (e.classList.contains('wide')) return end(); row.push(e); if (row.length === cols.length) row = []; });
+  end();
+}
 function renderItem(it, layout){
   const isRow = layout === 'rows';
   const art = h('article', { class:'item' + (isRow ? ' row' : '') + (it.wide ? ' wide' : ''), id: it.id || null });
@@ -390,7 +441,7 @@ function renderItem(it, layout){
 
   let mount = null;
   if (it.demo != null || it.init){
-    const stage = h('div', { class:'stage ' + (it.stage || ''), style: it.h ? '--stage-h:' + it.h + 'px' : null });
+    const stage = h('div', { class:'stage ' + (it.stage || ''), style: it.h ? '--stage-h:' + it.h + 'px' + (it.hw ? ';--stage-hw:' + it.hw + 'px' : '') : null });   // hw：横に2つ並ぶ幅での高さ（となりとそろえる）
     let inner = h('div', { class:'stage-inner' }), cleanup = null, mountedW = -1, mountedDpr = 0;
     stage.append(inner);
     const spd = spdAttach(stage);   // 再生の道具（速さ・一時停止）。動きが見つかったら枠の下の端に出す
@@ -413,12 +464,12 @@ function renderItem(it, layout){
       if (Math.abs(w - mountedW) > 1 || dprChanged) mount();
     });
     if (it.hint) stage.append(h('span', { class:'hint' }, it.hint));
-    if (it.replay !== false) stage.append(h('button', { class:'replay', type:'button', title:'もう一度再生', 'aria-label':'もう一度再生', onclick: mount }, '↻'));
+    if (it.replay !== false) stage.append(h('button', { class:'replay', type:'button', title:'もう一度再生', 'aria-label':'もう一度再生', onclick: mount, html:'<span class="rp-0">↻</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 6.2A6 6 0 1 0 15 9.6"/><path d="M14.6 2.4v4.2h-4.2"/></svg><span class="rp-1">もう一度</span>' }));
     art.append(stage);
   }
 
   if (isLv(it._lv)) art.dataset.lv = it._lv;   // 段階（初心者向け／発展）
-  const head = h('div', { class:'item-head' }, h('h4', { html: it.name }), it.en ? h('span', { class:'en', html: it.en }) : null, levelBadge(it._lv));
+  const head = h('div', { class:'item-head' }, h('h4', { html: cutName(it.name) }), it.en ? h('span', { class:'en', html: it.en }) : null, levelBadge(it._lv));
   if (it.check){
     // チェックリスト項目：状態はこのブラウザにだけ保存する
     const key = 'vd-chk:' + location.pathname + ':' + (it.id || strip(it.name));
@@ -447,40 +498,44 @@ function renderItem(it, layout){
   } else {
     body.append(head);
   }
-  if (it.desc) body.append(h('p', { class:'desc', html: it.desc }));
-  if (!isRow && tags) body.append(tags);
+  // A＝説明の側（説明・札・数値・出典・リンク）、B＝持ち帰る側（指示例・コード）。幅の広い見本では左右に並べる
+  const A = h('div', { class:'ib-a' }), B = h('div', { class:'ib-b' });
+  if (it.desc) A.append(h('p', { class:'desc', html: it.desc }));
+  if (!isRow && tags) A.append(tags);
   if (it.meta && it.meta.length){
-    body.append(h('dl', { class:'meta' }, it.meta.map(m => h('div', null, h('dt', null, m[0]), h('dd', { html: m[1] })))));
+    A.append(h('dl', { class:'meta' }, it.meta.map(m => h('div', null, h('dt', null, m[0]), h('dd', { html: m[1] })))));
   }
   // 数値のメモ（時間・イージング・動く量など。見本の中の実際の値）と、動きを減らす設定のときの代わり
   if (it.recipe && it.recipe.length){
-    body.append(h('div', { class:'recipe' }, h('p', { class:'recipe-h' }, '数値のメモ'),
+    A.append(h('div', { class:'recipe' }, h('p', { class:'recipe-h' }, '数値のメモ'),
       h('dl', null, it.recipe.map(m => h('div', null, h('dt', null, m[0]), h('dd', { html: m[1] }))))));
   }
-  if (it.reduce) body.append(h('p', { class:'reduce' }, h('b', null, '動きを減らす設定では'), h('span', { html: it.reduce })));
+  if (it.reduce) A.append(h('p', { class:'reduce' }, h('b', null, '動きを減らす設定では'), h('span', { html: it.reduce })));
   if (it.prompt){
-    const ps = [].concat(it.prompt);
-    body.append(h('div', { class:'prompt' },
+    const ps = [].concat(it.prompt), long = it.foldPrompt ? foldPrompt(ps.join('\n')) : null;
+    B.append(h('div', { class:'prompt' },
       h('div', { class:'prompt-head' }, h('span', null, 'AIへの指示例'), copyBtn(() => ps.join('\n'))),
-      ps.map(p => h('p', { text: p }))));
+      (long ? [long.first] : ps).map(p => h('p', { text: p })),
+      long && h('details', { class:'prompt-more' }, h('summary', null, long.label), h('p', { text: long.rest }))));
   }
-  if (it.code) body.append(codeBlock(it.code, it.codeLabel));
-  if (it.code2) body.append(codeBlock(it.code2, it.code2Label));
+  if (it.code) B.append(codeBlock(it.code, it.codeLabel));
+  if (it.code2) B.append(codeBlock(it.code2, it.code2Label));
   if (it.try){
     const out = h('div', { hidden:true });
     const btn = h('button', { class:'try-btn', type:'button', onclick: () => runTry(it.try, out) }, it.try.label || '▶ 実際に呼び出す');
-    body.append(btn, out);
+    B.append(btn, out);
   }
   // 出典と確認日（変わりやすい情報に付ける）、確認の程度（未確認のことがあれば書く）
-  if (it.source || it.checked || it.verify) body.append(checkedLine(it));
+  if (it.source || it.checked || it.verify) A.append(checkedLine(it));
   // 元になった作品・製品（見本が、だれかの作品や製品の表現を再現しているとき）
   if (it.origin){
-    body.append(h('p', { class:'checked origin' }, h('span', null, '元になった物：', [].concat(it.origin).map((x, i) => [i ? '・' : '', Array.isArray(x) ? h('a', { href:x[1], target:'_blank', rel:'noopener' }, x[0]) : x]))));
+    A.append(h('p', { class:'checked origin' }, h('span', null, '元になった物：', [].concat(it.origin).map((x, i) => [i ? '・' : '', Array.isArray(x) ? h('a', { href:x[1], target:'_blank', rel:'noopener' }, x[0]) : x]))));
   }
   const links = [];
   if (it.url) links.push(['公式・詳細 ↗', it.url]);
   (it.links || []).forEach(l => links.push(l));
-  if (links.length) body.append(h('div', { class:'links' }, links.map(l => h('a', { href:l[1], target:'_blank', rel:'noopener' }, l[0]))));
+  if (links.length) A.append(h('div', { class:'links' }, links.map(l => h('a', { href:l[1], target:'_blank', rel:'noopener' }, l[0]))));
+  body.append(A); if (B.childNodes.length) body.append(B);
   art.append(body);
   return { el: art, mount };
 }
@@ -539,6 +594,9 @@ function switcher(el, cfg){
     if (o.code) info.append(codeBlock(o.code, o.codeLabel));
   }
   cfg.options.forEach((o, i) => tabs.append(h('button', { class:'sw-tab', type:'button', role:'tab', tabindex:'-1', onclick: () => select(i) }, o.label)));
+  // スマホでは3段にして横へ送る（見本がすぐ下に見える）。右に続きがある間は、右はしをぼかす
+  const many = cfg.options.length > 9, more = () => tabs.toggleAttribute('data-more', tabs.scrollLeft + tabs.clientWidth < tabs.scrollWidth - 4);
+  if (many){ tabs.classList.add('many'); tabs.addEventListener('scroll', more, { passive:true }); new ResizeObserver(more).observe(tabs); }
   let cur = 0;
   tabs.addEventListener('keydown', (e) => {
     const k = { ArrowRight:1, ArrowLeft:-1, ArrowDown:1, ArrowUp:-1 }[e.key];
@@ -547,14 +605,14 @@ function switcher(el, cfg){
     const n = cfg.options.length, i = (cur + k + n) % n;
     select(i); tabs.children[i].focus();
   });
-  box.append(tabs, h('div', { class:'sw-body' }, preview, info));
+  box.append(tabs, many ? h('p', { class:'sw-more' }, `全${cfg.options.length}種類。横へ送って選べます。`) : '', h('div', { class:'sw-body' }, preview, info));
   el.append(box);
   select(cfg.start || 0);
 }
 
 /* ---- ページ全体 ---- */
 function render(cfg){
-  if (cfg.accent) setAccent(cfg.accent);
+  pageAccent = cfg.accent || null; paint();
   assignLevels(cfg, location.pathname.split('/').pop() || 'index.html');   // 項目の段階（data/levels.js）
   document.title = cfg.title + ' | Vibe Coding 辞典';
   const tb = topbar(cfg);
@@ -593,7 +651,7 @@ function render(cfg){
         // 「触って理解する」のような決まり文句の見出しには、中身の名前の見出しも用意しておく（学習コースの段階で切り替える）
         const generic = /^(触って|動かして|試して)(理解|確かめ|みる)/.test(strip(sec.title)) && sec.items && sec.items.length;
         s.append(h('h3', { class:'sec-title' }, h('span', { class:'no' }, String(si + 1).padStart(2, '0')),
-          generic ? [h('span', { class:'vd-generic', html: sec.title }), h('span', { class:'vd-specific' }, '見本：' + sec.items.slice(0, 3).map(it => strip(it.name).trim()).join('・') + (sec.items.length > 3 ? ' ほか' : ''))] : h('span', { html: sec.title })));
+          generic ? [h('span', { class:'vd-generic', html: cutSec(sec.title) }), h('span', { class:'vd-specific' }, '見本：' + sec.items.slice(0, 3).map(it => strip(it.name).trim()).join('・') + (sec.items.length > 3 ? ' ほか' : ''))] : h('span', { html: cutSec(sec.title) })));
       }
       if (sec.note) s.append(h('p', { class:'sec-note', html: sec.note }));
       if (sec.custom){
@@ -604,11 +662,12 @@ function render(cfg){
       }
       if (sec.html) s.append(h('div', { class:'custom-block', html: sec.html }));
       if (sec.table){
-        const tbl = h('table', { class:'data' });
-        tbl.append(h('thead', null, h('tr', null, sec.table.head.map(x => h('th', { html:x })))));
-        const tb2 = h('tbody');
+        // スマホでは1行を1つのまとまりに積む（dict.css）。積んでも表として読み上げられるよう、役目を書いておく
+        const heads = sec.table.head.map(strip), tbl = h('table', { class:'data' + (heads.length > 2 ? ' many' : ''), role:'table' });
+        tbl.append(h('thead', { role:'rowgroup' }, h('tr', { role:'row' }, sec.table.head.map(x => h('th', { role:'columnheader', html:x })))));
+        const tb2 = h('tbody', { role:'rowgroup' });
         sec.table.rows.forEach((r, ri) => {
-          const tr = h('tr', null, r.map(x => h('td', { html: String(x) })));
+          const tr = h('tr', { role:'row' }, r.map((x, i) => h('td', { role:'cell', 'data-l':i ? heads[i] || null : null, html: String(x) })));
           tr.dataset.s = norm(r.join(' '));
           const lv = sec._lvRows && sec._lvRows[ri];
           if (isLv(lv)){ tr.dataset.lv = lv; if (tr.firstChild) tr.firstChild.append(levelBadge(lv)); }
@@ -629,6 +688,7 @@ function render(cfg){
           count++;
         });
         s.append(grid);
+        if (layout !== 'rows') watchResize(grid, () => soloMark(grid));
       }
       if (sec.after) s.append(h('div', { class:'note ' + (sec.after.type || 'point'), html: '<b>' + (sec.after.label || 'ポイント') + '</b>' + sec.after.text }));
       wrap.append(s);
@@ -645,28 +705,30 @@ function render(cfg){
 
   const here = dictOf(location.pathname.split('/').pop()), part = partOf(here);
   const hero = h('section', { class:'hero' }, h('div', { class:'wrap' },
-    part ? h('p', { class:'where' }, h('a', { href:'index.html#' + part.id, title:part.label + 'の一覧を見る' }, partBadge(part)), h('span', null, part.name + ' › ' + here.group)) : null,
+    here && coverOf(here.file) ? h('div', { class:'hero-art', 'aria-hidden':'true', html:artOf(coverOf(here.file)) }) : null,
+    part ? h('p', { class:'where' }, h('a', { href:'index.html#' + part.id, title:part.label + 'の一覧を見る' }, partBadge(part)), h('span', null, h('span', { class:'pn' }, part.name + ' › '), here.group)) : null,
     h('p', { class:'eyebrow' }, (cfg.icon ? cfg.icon + '  ' : '') + (cfg.en || '')),
-    h('h1', null, cfg.title),
+    h('h1', null, ...titleParts(cfg.title)),
     part ? h('p', { class:'doing', style:'--c:' + part.color }, h('b', null, 'ここですること'), h('span', null, here.use), part.id === 'extra' ? h('small', null, 'この辞典は別冊で、バイブコーディングの本編とは別のテーマです。', here.rel ? 'つながり：' + here.rel + '。' : null) : part.id === 'other' ? h('small', null, 'この辞典は「その他」で、語彙の辞典ではなく、AIで用事を進める手順をまとめています。') : part.id === 'base' ? h('small', null, '本編で作ったものを、理解・点検・公開するときに使います。') : null) : null,
     cfg.lead ? leadBlock(cfg.lead) : null,
     h('div', { class:'stats' },
       h('span', { class:'stat' }, h('b', null, String(total)), ' 項目'),
       h('span', { class:'stat' }, h('b', null, String(cfg.tabs.length)), ' カテゴリ'),
       here && META[here.file] ? h('span', { class:'stat' }, '最終更新 ', h('b', null, h('time', { datetime:META[here.file].updated }, fmtDate(META[here.file].updated)))) : null,
-      (cfg.stats || []).map(s => h('span', { class:'stat', html:s }))),
-    cfg.howto ? h('details', { class:'howto-d', open: matchMedia('(min-width: 641px)').matches }, h('summary', null, 'この辞典の使い方'),
+      (cfg.stats || []).map(s => h('span', { class:'stat', html:s })))));
+  const guide = h('section', { class:'guide', 'aria-label':'使い方と学習コース' }, h('div', { class:'wrap' },
+    cfg.howto ? h('details', { class:'howto-d' }, h('summary', null, 'この辞典の使い方'),
       h('div', { class:'howto' }, cfg.howto.map(x => h('div', null, h('b', null, x[0]), h('span', { html:x[1] }))))) : null));
 
   const lvf = levelFilter({ main, panels, tabBtns, rerun:() => runSearch(tb.input.value) });   // 初心者向け／発展のしぼり込み
   if (lvf) main.prepend(lvf.bar);
   const fcf = facetFilter({ main, panels, tabBtns, cfg, file:location.pathname.split('/').pop() || 'index.html', lvf, rerun:() => runSearch(tb.input.value) });   // 札（手ざわり・用途など）でしぼり込む
   if (fcf) (lvf ? lvf.bar.after(fcf.bar) : main.prepend(fcf.bar));
-  document.body.append(hero, nav, main, related(), nextBook(), footer(), toTop());
+  document.body.append(hero, guide, nav, main, related(), nextBook(), footer(), toTop());
   tabEdges();
   markArrows(document.body);
   favMount(panels);   // 項目と表の行に「お気に入り」の ☆
-  if (window.LEARN) window.LEARN.mount({ hero });
+  if (window.LEARN) window.LEARN.mount({ hero, guide });
 
   function mountPanel(p){
     if (p.mounted) return;
@@ -674,13 +736,24 @@ function render(cfg){
     p.mounts.forEach(fn => { try{ fn(); }catch(e){ console.error(e); } });
   }
   let active = 0;
+  // 選んだタブを、目次の枠の中だけで見える所へ送る（scrollIntoView は、背の低い画面でページごと下へ送ってしまう）
+  const showTab = (b) => [tabsInner, nav].forEach(box => {
+    const a = b.getBoundingClientRect(), n = box.getBoundingClientRect(), pad = 60;
+    if (box.scrollWidth > box.clientWidth) box.scrollLeft += a.left < n.left + pad ? a.left - n.left - pad : a.right > n.right - pad ? a.right - n.right + pad : 0;
+    if (box.scrollHeight > box.clientHeight && getComputedStyle(box).overflowY !== 'visible') box.scrollTop += a.top < n.top ? a.top - n.top : a.bottom > n.bottom ? a.bottom - n.bottom : 0;
+  });
+  // 書体があとから届いて幅が変わった時・画面の幅が変わった時も、選んだタブを見える所に保つ（人が自分で列を送ったあとは動かさない）
+  let keepTab = true; const reshow = () => { if (keepTab) showTab(tabBtns[active]); };
+  ['pointerdown', 'wheel', 'touchstart'].forEach(t => nav.addEventListener(t, () => { keepTab = false; }, { passive:true }));
+  watchResize(tabsInner, reshow);
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', reshow);
   function select(i, scroll){
-    active = i;
+    active = i; keepTab = true;
     panels.forEach((p, j) => p.panel.classList.toggle('on', i === j));
     tabBtns.forEach((b, j) => { b.setAttribute('aria-selected', String(i === j)); b.tabIndex = i === j ? 0 : -1; });
     mountPanel(panels[i]);
     try{ history.replaceState(null, '', '#' + panels[i].tab.id); }catch(e){}
-    tabBtns[i].scrollIntoView({ block:'nearest', inline:'nearest' });
+    showTab(tabBtns[i]);
     if (scroll){
       const y = nav.getBoundingClientRect().top + scrollY - parseInt(getComputedStyle(document.documentElement).getPropertyValue('--topbar-h'));
       if (scrollY > y) scrollTo({ top:y });
@@ -768,7 +841,7 @@ function loop(el, fn){
     if (el.isConnected) seen = true; else if (seen){ alive = false; return; }
     const real = Math.max(0, (now - last) / 1000); last = now;
     const rate = sp ? sp.rate() : 1, t = sp ? sp.clock(now) : now;   // 一時停止中は 0。1× のままなら t は今までと同じ値
-    if (rate > 0 && el.isConnected && el.offsetParent !== null) spdIn(sp, () => fn(Math.min(0.05, real) * rate, t / 1000));
+    if (rate > 0 && el.isConnected && el.offsetParent !== null){ spdIn(sp, () => fn(Math.min(0.05, real) * rate, t / 1000)); if (sp) sp.drew(real); }
     id = SPD_RAF(frame);
   }
   id = SPD_RAF(frame);
@@ -795,21 +868,26 @@ function canvas(el, w, hgt){
      1× のまま変えなければ、時計は本物と同じ値なので、今までと何も変わらない。
    - それ以外の JS で動く見本（自分で回す requestAnimationFrame、短い setInterval）は速さを変えられないので、道具の代わりに「速さ 1倍（固定）」を出す。
      見分けるため、下で requestAnimationFrame などを包み、どの枠のコードが呼んだかを数える。
-   - 動き（0.2秒以上）が見つかった枠にだけ出す。動きを減らす設定のときの扱いは変えない。
+   - 動き（0.2秒以上）が見つかった枠にだけ出す。「実務のUI」（.us）の見本には出さない。
+   - 動きを減らす設定のとき：いつまでもくり返す見本は、SPD_REST 秒動いた所で止めて ▶ を出す。▶ を押すか、見本に触ると動く。
+     止めた時の1枚を選びたい見本は、CSS に --rest:1.3（動きの何秒目か）と書く。
+     JS で自分で回し続ける見本は、SPD_HOLD ミリ秒で次の呼び出しを待たせ、触ると続きから動かす。
+     自分で1枚に止める作りの見本（動きの表現集・実務のUI・実践例集）と、1回で終わる動きには何もしない。
    renderItem の中では、①枠を作ったら spdAttach、②init を run の中で呼ぶ、③作り終えたら mounted、の3か所だけ。 */
-const SPD_RATES = [1, .5, .25];
+const SPD_RATES = [1, .5, .25], SPD_REST = 1.2, SPD_HOLD = 5000;
 const SPD_OK = typeof window.requestAnimationFrame === 'function' && typeof performance !== 'undefined';   // 道具（node で読むとき）では包まない
 const SPD_RAF = SPD_OK ? window.requestAnimationFrame.bind(window) : null, SPD_TIMEOUT = SPD_OK ? window.setTimeout.bind(window) : null, SPD_NOW = SPD_OK ? performance.now.bind(performance) : () => 0;
 const SPD_STAGES = new WeakMap();   // 枠 → 道具
-let spdCur = null, spdDepth = 0;    // いまコードを動かしている枠と、requestAnimationFrame が何回続けて呼ばれたか
+let spdCur = null, spdDepth = 0, spdAge = 0;    // いまコードを動かしている枠と、requestAnimationFrame が何回続けて呼ばれたか、始まりから続けて何ミリ秒か
 function spdOf(node){ const st = node && node.closest ? node.closest('.stage') : null; return st ? SPD_STAGES.get(st) || null : null; }
-function spdIn(sp, fn, depth = 0){ const p = spdCur, pd = spdDepth; spdCur = sp; spdDepth = depth; try{ return fn(); } finally{ spdCur = p; spdDepth = pd; } }
+function spdIn(sp, fn, depth = 0, age = 0){ const p = spdCur, pd = spdDepth, pa = spdAge; spdCur = sp; spdDepth = depth; spdAge = age; try{ return fn(); } finally{ spdCur = p; spdDepth = pd; spdAge = pa; } }
 if (SPD_OK) (function(){
   const G = window, raf = G.requestAnimationFrame, sto = G.setTimeout, siv = G.setInterval, pn = performance.now, ani = window.Element && Element.prototype.animate;
-  const bind = (cb, sp, d) => typeof cb !== 'function' ? cb : function(){ const a = arguments, t = this; return spdIn(sp, () => cb.apply(t, a), d); };
-  G.requestAnimationFrame = function(cb){ const sp = spdCur, d = sp ? spdDepth + 1 : 0; if (sp && d >= 6) sp.found('raf'); return raf.call(G, bind(cb, sp, d)); };
-  G.setTimeout = function(cb, ms, ...a){ return sto.call(G, bind(cb, spdCur, spdDepth), ms, ...a); };
-  G.setInterval = function(cb, ms, ...a){ const sp = spdCur; if (sp && (+ms || 0) < 200) sp.found('timer'); return siv.call(G, bind(cb, sp, 0), ms, ...a); };
+  const bind = (cb, sp, d, age) => typeof cb !== 'function' ? cb : function(){ const a = arguments, t = this; return spdIn(sp, () => cb.apply(t, a), d, age); };
+  G.requestAnimationFrame = function(cb){ const sp = spdCur, d = sp ? spdDepth + 1 : 0, age = sp ? spdAge + 17 : 0, go = () => raf.call(G, bind(cb, sp, d, age)); if (sp && d >= 6) sp.found('raf'); return sp && age > SPD_HOLD && sp.wait(go) ? 0 : go(); };
+  G.setTimeout = function(cb, ms, ...a){ const sp = spdCur, d = spdDepth, age = sp ? spdAge + (+ms || 0) : 0, go = () => sto.call(G, bind(cb, sp, d, age), ms, ...a); return sp && spdAge > SPD_HOLD && sp.wait(go) ? 0 : go(); };
+  G.setInterval = function(cb, ms, ...a){ const sp = spdCur; if (sp && (+ms || 0) < 200) sp.found('timer'); if (!sp || typeof cb !== 'function') return siv.call(G, cb, ms, ...a);
+    let age = spdAge; return siv.call(G, function(){ const x = arguments, t = this; if ((age += +ms || 0) > SPD_HOLD && sp.wait()) return; return spdIn(sp, () => cb.apply(t, x), 0, age); }, ms, ...a); };
   try{ performance.now = function(){ const t = pn.call(performance); return spdCur ? spdCur.clock(t) : t; }; }catch(e){}
   const IO = G.IntersectionObserver;   // 見えたら始まる動きも、作った枠のものとして数える
   if (IO) G.IntersectionObserver = class extends IO { constructor(cb, o){ super(bind(cb, spdCur, 0), o); } };
@@ -818,6 +896,7 @@ if (SPD_OK) (function(){
 function spdAttach(stage){
   let ri = 0, paused = false, kind = '', ui = null, rateBtn = null, pauseBtn = null, mo = null, off = 0, mark = 0;
   const f = {}, applied = new WeakMap(), held = new Set();
+  let calm = SPD_OK && !(window.MX || window.US || window.XS) && matchMedia('(prefers-reduced-motion: reduce)').matches, drawn = 0, resting = false; const waits = [];
   const active = () => ri > 0 || paused;
   const anims = () => { try{ return stage.getAnimations({ subtree:true }); }catch(e){ return []; } };
   const onClock = (a) => !a.timeline || a.timeline === document.timeline;   // スクロールで進む動き（animation-timeline）は時間で動かないので触らない
@@ -829,6 +908,9 @@ function spdAttach(stage){
     clock(real){ if (real > mark){ if (mark) off += (real - mark) * (ctl.rate() - 1); mark = real; } return real + off; },
     run: (fn) => spdIn(ctl, fn),
     found, adopt,
+    // 動きを減らす設定で、まだ触られていなければ、次の呼び出しをあずかって止める（止めたら true）
+    wait(go){ if (!calm) return false; if (go) waits.push(go); if (kind === 'ok'){ if (!paused) setPaused(true); } else if (kind && ui && !ui.dataset.held){ ui.dataset.held = '1'; ui.firstChild.textContent = '▶ 動かす'; } return true; },
+    drew(sec){ if (calm && (drawn += Math.min(.05, sec)) >= SPD_REST) rest(); },   // VD.loop が1回描いた
     // 見本を作り終えたとき（↻・幅の変化での作り直しも）
     mounted(){
       if (active()) sync();
@@ -837,9 +919,28 @@ function spdAttach(stage){
   };
   SPD_STAGES.set(stage, ctl);
   // 枠の中の操作から始まったコードを、この枠のものとして数える
-  const enter = () => { spdCur = ctl; spdDepth = 0; SPD_TIMEOUT(() => { if (spdCur === ctl) spdCur = null; }, 0); };
+  const enter = () => { spdCur = ctl; spdDepth = 0; spdAge = 0; SPD_TIMEOUT(() => { if (spdCur === ctl) spdCur = null; }, 0); };
   const leave = () => { if (spdCur === ctl) spdCur = null; };
   ['pointerdown', 'pointerup', 'pointermove', 'pointerover', 'pointerout', 'click', 'dblclick', 'input', 'change', 'keydown', 'keyup', 'focusin', 'wheel', 'touchstart', 'touchend'].forEach(t => { stage.addEventListener(t, enter, true); stage.addEventListener(t, leave); });
+  // 動きを減らす設定：くり返しの動きが見えはじめたら、SPD_REST 秒で止める。人が触ったら動かし、もう自動では止めない
+  const endless = (a) => { try{ return onClock(a) && a.playState === 'running' && a.effect.getComputedTiming().endTime === Infinity; }catch(e){ return false; } };
+  function rest(){
+    resting = false; if (!calm || paused || kind !== 'ok') return;
+    const L = anims().filter(endless); if (!f.loop && !L.length) return;
+    setPaused(true);
+    // 見本の CSS に --rest（秒）があれば、その時刻の1枚にそろえる
+    L.forEach(a => { try{ const v = parseFloat(getComputedStyle(a.effect.target).getPropertyValue('--rest')); if (v >= 0) a.currentTime = v * 1000 + a.effect.getTiming().delay; }catch(e){} });
+  }
+  if (calm){
+    stage.addEventListener('animationstart', () => { if (calm && !resting){ resting = true; SPD_TIMEOUT(rest, SPD_REST * 1000); } });
+    ['pointerdown', 'keydown', 'input'].forEach(t => stage.addEventListener(t, (e) => {
+      if (!calm || (t === 'keydown' && e.key === 'Tab')) return;
+      const on = (q) => e.target.closest && e.target.closest(q);
+      calm = false; if (paused && !on('.spd')) setPaused(false);
+      const L = waits.splice(0); if (!on('.replay')) L.forEach(go => go());   // ↻ は作り直すので、あずかった分は捨てる
+      if (kind === 'fixed' && ui.dataset.held) SPD_TIMEOUT(build, 400);
+    }, true));
+  }
   // ↻ でやり直すときは、速さは保ち、一時停止だけ解く
   stage.addEventListener('click', (e) => { if (paused && e.target.closest && e.target.closest('.replay')) setPaused(false); }, true);
   const onAnim = () => { if (active()) sync(); else if (!f.anim && anims().some(long)) found('anim'); };
@@ -892,12 +993,12 @@ function spdAttach(stage){
   function build(){
     if (ui) ui.remove();
     ui = rateBtn = pauseBtn = null;
-    if (!kind) return;
+    if (!kind || stage.querySelector(':scope > .stage-inner > .us')) return;   // 「実務のUI」は、押して使う画面そのもの。止めるとボタンが効かずこわれて見えるので、道具を付けない
     stage.classList.toggle('has-spd', !!kind);
     if (!kind) return;
     if (kind === 'fixed'){
       ui = h('div', { class:'spd' },
-        h('button', { type:'button', class:'spd-fixed', title:'この見本は速さを変えられません', onclick: () => toast('この見本は JavaScript で時間を数えて動かしているので、速さを変えられません') }, '速さ 1倍（固定）'));
+        h('button', { type:'button', class:'spd-fixed', title:'この見本は速さを変えられません', onclick: () => ui.dataset.held || toast('この見本は JavaScript で時間を数えて動かしているので、速さを変えられません') }, '速さ 1倍（固定）'));
     } else {
       rateBtn = h('button', { type:'button', class:'spd-rate', onclick: () => setRate((ri + 1) % SPD_RATES.length) });
       pauseBtn = h('button', { type:'button', class:'spd-pause', onclick: () => setPaused(!paused) });
@@ -1198,7 +1299,7 @@ function facetFilter(ctx){
   const status = h('p', { class:'fc-status', 'aria-live':'polite' });
   const note = h('p', { class:'fc-note', 'aria-live':'polite', hidden:true });
   const clear = h('button', { type:'button', class:'fc-clear', hidden:true, onclick:() => { Object.keys(cur).forEach(k => delete cur[k]); changed(); const r = radios.find(x => x.checked) || radios[0]; if (r) r.focus(); } }, 'しぼり込みを外す');
-  const box = h('details', { class:'fc-box', open: matchMedia('(min-width: 641px)').matches },
+  const box = h('details', { class:'fc-box' },
     h('summary', null, h('span', { class:'fc-title' }, F.title || '札でしぼり込む'), summaryNow),
     h('div', { class:'fc-body' }, groups, h('div', { class:'fc-foot' }, status, clear), note));
   const bar = h('div', { class:'wrap fc-bar' }, box);
@@ -1242,6 +1343,6 @@ function facetFilter(ctx){
   paint();
   return { bar, shows:(el) => !active() || shows(el), searched, set };
 }
-window.VD = { UPDATED, META, fmtDate, REPO, REPORT_URL, render, switcher, h, copyText, copyBtn, codeBlock, toast, loop, canvas, annotate, DICTS, EXTRA, GROUPS, PARTS, partOf, dictOf, partBadge, toggleTheme, tone, toneStyle, contrast, setAccent, assignLevels, assignFacets, facetFilter, LEVEL_NAME, levelBadge, readLevel, saveLevel,
+window.VD = { UPDATED, META, fmtDate, REPO, REPORT_URL, render, switcher, h, copyText, copyBtn, codeBlock, toast, loop, canvas, annotate, DICTS, EXTRA, GROUPS, PARTS, partOf, dictOf, partBadge, toggleTheme, tone, cover, coverOf, paint, toneStyle, contrast, setAccent, assignLevels, assignFacets, facetFilter, LEVEL_NAME, levelBadge, readLevel, saveLevel,
   FAV_KEY, favList, favSave, favClean, favKey, favHref, favTopLink };
 })();

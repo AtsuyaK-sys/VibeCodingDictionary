@@ -16,9 +16,9 @@ TABS.push({ id:'net', label:'つなぐ（IoT）', icon:'📡',
   sections:[
     C('触って理解する', [
       { name:'MQTT のトピックとワイルドカード', en:'MQTT topic filters', h:330, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="kt-row"><b class="hw-k">受け取る条件</b><input class="kt-in mono kt-grow ft" value="home/+/temp" aria-label="受け取る条件（トピックフィルタ）" spellcheck="false" autocomplete="off"></div><div class="kt-row hw-chips ex"></div><div class="hw-topics tp kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><b class="hw-k">受け取る条件</b><input class="kt-in mono ft" value="home/+/temp" aria-label="受け取る条件（トピックフィルタ）" spellcheck="false" autocomplete="off"></div><div class="kt-row hw-chips ex"></div><div class="hw-topics tp"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const ft = $(el, '.ft');
-          $(el, '.ex').innerHTML = ['home/+/temp', 'home/#', '+/+/temp', 'home/living/#', '#', 'home/#/temp'].map(x => `<button type="button" class="kt-btn sm">${x}</button>`).join('');
+          $(el, '.ex').innerHTML = ['home/+/temp', 'home/#', '+/+/temp', 'home/living/#', '#', 'home/#/temp'].map(x => `<button type="button" class="kt-btn">${x}</button>`).join('');
           $$(el, '.ex button').forEach(b => b.onclick = () => { ft.value = b.textContent; run(); });
           const run = () => { const f = ft.value.trim(), bad = HWC.mqttFilterOk(f);
             $(el, '.tp').innerHTML = TOPICS.map(t => { const m = !bad && HWC.mqttMatch(f, t); return `<div class="${m ? 'on' : ''}"><b>${m ? '✓' : '—'}</b><code>${esc(t)}</code></div>`; }).join('');
@@ -27,8 +27,8 @@ TABS.push({ id:'net', label:'つなぐ（IoT）', icon:'📡',
           ft.oninput = run; run(); },
         desc:'<b>MQTT</b> は、機器が<b>ブローカー</b>（中継のサーバー）に「トピック」という宛名を付けて値を送り（publish）、ほしい人がトピックを指定して受け取る（subscribe）方式です。<code>+</code> は1つの段のどれでも、<code>#</code> はそれより下の全部（<b>最後にだけ</b>書けます）。家の中のセンサーをまとめるのに向いています。',
         prompt:'ESP32 で温度と湿度を測り、MQTT で home/living/temp と home/living/humid に1分ごとに送るプログラムを書いて。Wi-Fi が切れたときにつなぎ直す処理と、パスワードをコードに直接書かない方法も入れて。' },
-      { name:'どのつなぎ方にする？', en:'Pick a link', h:330, tags:['クイズ'],
-        demo:'<div class="kt"><div class="hw-qs qz kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
+      { name:'どのつなぎ方にする？', en:'Pick a link', h:330, wide:true, tags:['クイズ'],
+        demo:'<div class="kt"><div class="hw-qs qz"></div><div class="kt-verdict res"></div></div>',
         init:(el) => sorter(el, NETQ, ['MQTT', 'HTTP', 'Web Serial', 'BLE']),
         desc:'たまに少し送るなら <b>HTTP</b>、たくさんの機器がこまめに送るなら <b>MQTT</b>、近くのスマホとつなぐなら <b>BLE</b>、ブラウザから USB の機器をさわるなら <b>Web Serial</b>。迷ったら、まず HTTP で動かしてから変えます。',
         prompt:null },
@@ -51,20 +51,20 @@ TABS.push({ id:'data', label:'データを見る', icon:'📈',
   sections:[
     C('触って理解する', [
       { name:'ならしてから知らせる', en:'Smoothing & alerts', h:470, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="hw-ctl"><b>ならす数</b><input type="range" class="n" min="1" max="10" step="1" value="5" aria-label="ならす数（移動平均の数）"><em></em><b>しきい値</b><input type="range" class="th" min="25" max="29" step="0.5" value="27.5" aria-label="しきい値"><em></em></div><div class="kt-row"><b class="hw-k">知らせる条件</b><span class="s1"></span></div><div class="hw-chart ch kt-grow"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="hw-ctl"><b>ならす数</b><input type="range" class="n" min="1" max="10" step="1" value="5" aria-label="ならす数（移動平均の数）"><em></em><b>しきい値</b><input type="range" class="th" min="25" max="29" step="0.5" value="27.5" aria-label="しきい値"><em></em></div><div class="kt-row"><b class="hw-k">知らせる条件</b><span class="s1"></span></div><div class="hw-chart ch"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { let need = 1; const box = $(el, '.ch');
           const run = () => { const n = +$(el, '.n').value, th = +$(el, '.th').value; $(el, '.n').nextElementSibling.textContent = n + ' 個'; $(el, '.th').nextElementSibling.textContent = th + ' ℃';
-            const W = Math.max(240, Math.round(box.clientWidth)), H = Math.max(120, Math.round(box.clientHeight - (box.clientWidth < 460 ? 40 : 22))), L = 28, R = 8, B = 16, lo = 23, hi = 31;
+            const W = Math.max(240, Math.round(box.clientWidth)), H = W < 460 ? 210 : 260, L = 38, R = 14, B = 26, lo = 23, hi = 31;
             const xs = i => L + i * (W - L - R) / (RAW.length - 1), ys = v => (H - B) - (v - lo) / (hi - lo) * (H - B - 8);
             const line = a => a.map((v, i) => (i ? 'L' : 'M') + xs(i).toFixed(1) + ' ' + ys(v).toFixed(1)).join(' ');
             const avg = HWC.movAvg(RAW, n), rawHit = HWC.alert(RAW, th, 1), hit = HWC.alert(avg, th, need);
-            const grid = [24, 26, 28, 30].map(v => `<line class="g" x1="${L}" x2="${W - R}" y1="${ys(v)}" y2="${ys(v)}"/><text class="t" x="${L - 4}" y="${ys(v) + 3}" text-anchor="end">${v}</text>`).join('');
+            const grid = [24, 26, 28, 30].map(v => `<line class="g" x1="${L}" x2="${W - R}" y1="${ys(v)}" y2="${ys(v)}"/><text class="t" x="${L - 8}" y="${ys(v) + 4}" text-anchor="end">${v}</text>`).join('');
             const mk = hit >= 0 ? `<line class="hit" x1="${xs(hit)}" x2="${xs(hit)}" y1="8" y2="${H - B}"/><circle class="hitd" cx="${xs(hit)}" cy="${ys(avg[hit])}" r="4.5"/>` : '';
-            box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="温度の値と、ならした線のグラフ（見本の値）">${grid}<line class="thl" x1="${L}" x2="${W - R}" y1="${ys(th)}" y2="${ys(th)}"/><path class="raw" d="${line(RAW)}"/><path class="avg" d="${line(avg)}"/>${mk}<text class="t thx" x="${L + 4}" y="${ys(th) - 5}">しきい値 ${th}℃</text><text class="t" x="${L}" y="${H - 3}">0 分</text><text class="t" x="${W - R}" y="${H - 3}" text-anchor="end">39 分</text><rect class="hov" x="${L}" y="0" width="${W - L - R}" height="${H - B}"/><g class="tip" style="display:none"><line class="cx" y1="8" y2="${H - B}"/><rect class="tb" rx="4" height="32" width="112"/><text class="tt"></text><text class="tt2"></text></g></svg><div class="hw-lg"><span><i class="a"></i>ならした値（${n} 個の平均）</span><span><i class="r"></i>そのままの値</span><span><i class="l"></i>しきい値</span><small>※見本として作った値</small></div>`;
+            box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="温度の値と、ならした線のグラフ（見本の値）">${grid}<line class="thl" x1="${L}" x2="${W - R}" y1="${ys(th)}" y2="${ys(th)}"/><path class="raw" d="${line(RAW)}"/><path class="avg" d="${line(avg)}"/>${mk}<text class="t thx" x="${L + 4}" y="${ys(th) - 5}">しきい値 ${th}℃</text><text class="t" x="${L}" y="${H - 7}">0 分</text><text class="t" x="${W - R}" y="${H - 7}" text-anchor="end">39 分</text><rect class="hov" x="${L}" y="0" width="${W - L - R}" height="${H - B}"/><g class="tip" style="display:none"><line class="cx" y1="8" y2="${H - B}"/><rect class="tb" rx="4" height="46" width="154"/><text class="tt"></text><text class="tt2"></text></g></svg><div class="hw-lg"><span><i class="a"></i>ならした値（${n} 個の平均）</span><span><i class="r"></i>そのままの値</span><span><i class="l"></i>しきい値</span><small>※見本として作った値</small></div>`;
             const svg = $(box, 'svg'), tip = $(box, '.tip');
-            const show = (ev) => { const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * W, i = Math.max(0, Math.min(RAW.length - 1, Math.round((x - L) / (W - L - R) * (RAW.length - 1)))), px = xs(i), bx = px > W - 124 ? px - 118 : px + 6;
+            const show = (ev) => { const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * W, i = Math.max(0, Math.min(RAW.length - 1, Math.round((x - L) / (W - L - R) * (RAW.length - 1)))), px = xs(i), bx = px > W - 166 ? px - 160 : px + 6;
               tip.style.display = ''; $(tip, '.cx').setAttribute('x1', px); $(tip, '.cx').setAttribute('x2', px); $(tip, '.tb').setAttribute('x', bx); $(tip, '.tb').setAttribute('y', 6);
-              const t1 = $(tip, '.tt'), t2 = $(tip, '.tt2'); t1.setAttribute('x', bx + 6); t1.setAttribute('y', 19); t2.setAttribute('x', bx + 6); t2.setAttribute('y', 32); t1.textContent = `${i} 分：そのまま ${RAW[i]}℃`; t2.textContent = `ならした値 ${avg[i].toFixed(1)}℃`; };
+              const t1 = $(tip, '.tt'), t2 = $(tip, '.tt2'); t1.setAttribute('x', bx + 10); t1.setAttribute('y', 25); t2.setAttribute('x', bx + 10); t2.setAttribute('y', 43); t1.textContent = `${i} 分：そのまま ${RAW[i]}℃`; t2.textContent = `ならした値 ${avg[i].toFixed(1)}℃`; };
             $(box, '.hov').onpointermove = show; $(box, '.hov').onpointerleave = () => tip.style.display = 'none';
             const early = rawHit >= 0 && (hit < 0 || rawHit < hit);
             verdict($(el, '.res'), hit < 0 ? 'warn' : 'ok', (hit < 0 ? `この間は知らせません。` : `<b>${hit} 分</b>で知らせます。`) + (early ? `<small>そのままの値なら <b>${rawHit} 分</b>で知らせていました${rawHit === 23 ? '（23 分の1回だけのはね上がり＝ノイズ）' : ''}。</small>` : '')); };
@@ -99,7 +99,7 @@ TABS.push({ id:'debug', label:'動かないとき', icon:'🔧',
   sections:[
     C('触って理解する', [
       { name:'速さが合わないと文字化けする', en:'Baud mismatch', h:230, wide:true, tags:['体験'],
-        demo:'<div class="kt"><div class="kt-row"><b class="hw-k">プログラム</b><code class="hw-c">Serial.begin(115200);</code></div><div class="kt-row"><b class="hw-k">モニタの速さ</b><span class="s1"></span></div><div class="hw-term tm kt-grow"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><b class="hw-k">プログラム</b><code class="hw-c">Serial.begin(115200);</code></div><div class="kt-row"><b class="hw-k">モニタの速さ</b><span class="s1"></span></div><div class="hw-term tm"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const lines = ['Temp: 24.5 C', 'Humid: 48 %', 'Temp: 24.6 C'];
           $(el, '.s1').replaceWith(seg(HWC.BAUDS.map(String), i => { const rx = HWC.BAUDS[i], out = lines.map(l => HWC.serial(l, 115200, rx));
             term($(el, '.tm'), out.map(o => [o.ok ? 'ok' : 'err', o.text]));
@@ -107,7 +107,7 @@ TABS.push({ id:'debug', label:'動かないとき', icon:'🔧',
         desc:'<b>シリアル通信</b>は、送る側と受ける側が<b>同じ速さ（ボーレート）</b>で読むと決めておく方式です。ずれると、区切りがずれて記号だらけになります。文字化けしたら、まず速さを確かめます。',
         prompt:null },
       { name:'上から順に確かめる', en:'Checklist', h:300, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="hw-chk col ck kt-grow"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="hw-chk col ck"></div><div class="kt-verdict res"></div></div>',
         init:(el) => checklist(el, DBG, [(t, n) => `まず「${esc(t)}」を確かめます${n > 1 ? `（ほか ${n - 1} 件）` : ''}。ここが原因のことが一番多いです。`, '大事な点は確かめました。残りも見ていきます。', '✓ よくある原因は消えました。シリアルに途中の値を出して、どこまで動いているかを見ます。']),
         desc:'「動かない」ときは、<b>ケーブル → ボードとポート → 速さ → GND → 電圧 → 配線</b>の順に。AI に聞くときも、この確認の結果と、<b>出ているエラーの全文</b>を渡すと、答えが早くなります。',
         prompt:'ESP32 にスケッチを書き込もうとすると、次のエラーが出る（全文を貼る）。ボードは（型番）、ケーブルは（種類）、OS は Windows 11。原因の候補を、確かめやすい順に並べて、確かめ方も書いて。' },
@@ -136,7 +136,7 @@ TABS.push({ id:'ai', label:'AI に頼む', icon:'🤖',
   sections:[
     C('触って理解する', [
       { name:'その答え、信じてよい？', en:'Check AI answers', h:380, wide:true, tags:['クイズ','最重要'],
-        demo:'<div class="kt"><div class="hw-qs qz kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="hw-qs qz"></div><div class="kt-verdict res"></div></div>',
         init:(el) => sorter(el, AIQ, ['そのまま進める', '確かめる・止める']),
         desc:'AI の答えのうち、<b>ピン番号・電圧・電流・配線</b>は、ボードのピン配置図とデータシートで必ず確かめます。とくに<b>100V・リチウムイオン電池・モーターの電源</b>は、AI が自信ありげに書いても、自分で安全を確かめてから進めます。',
         prompt:'この配線（表を貼る）とプログラム（貼る）を点検して。ボードは ESP32-DevKitC。使えないピン・電圧のちがい・電流の上限を超えるところ・GND のつなぎ忘れがないかを、ピン配置図に基づいて確かめて。' },

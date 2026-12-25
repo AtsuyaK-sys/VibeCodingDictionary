@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://atsuyak-sys.github.io/VibeCodingDictionary/errors.html">
 <meta property="og:image" content="https://atsuyak-sys.github.io/VibeCodingDictionary/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#1a1a1e">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -21,14 +21,16 @@
 <!-- /vd:head -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
 <link rel="stylesheet" href="assets/dict.css">
 <link rel="stylesheet" href="assets/kit.css">
 <link rel="stylesheet" href="data/errors-b.css">
 <link rel="stylesheet" href="assets/learn.css">
 <style>
-  code.err{ white-space:normal; word-break:break-word; font-size:12.5px; color:var(--bad); background:color-mix(in srgb, var(--bad) 7%, var(--surface)); border-color:color-mix(in srgb, var(--bad) 25%, var(--border)); display:inline; line-height:1.6; }
-  .item.row .term{ width:330px; }
+  code.err{ display:inline; padding:0; background:none; border:0; color:var(--text); font-size:15px; font-weight:700; line-height:1.6; white-space:normal; word-break:break-word; }
+  .item.row{ grid-template-columns:300px minmax(0, 1fr); }
+  .item.row .term{ width:330px; max-width:100%; }
+  @media (max-width:760px){ .item.row{ grid-template-columns:minmax(0, 1fr); } }
   @media (max-width:720px){ .item.row .term{ width:auto; } }
 </style>
 </head>
@@ -36,6 +38,7 @@
 <!-- vd:noscript -->
 <noscript><div class="noscript"><h1>エラー・トラブル辞典</h1><p>エラー・トラブル辞典。よく出るエラーの意味と原因、AIへの伝え方。HTTPステータスコード一覧付き。</p><p>この辞典は、見本や項目を JavaScript で表示しています。ブラウザの設定で JavaScript を有効にしてから、もう一度開いてください。</p><p><a href="index.html">辞典の一覧へ</a>・<a href="about.html">この辞典について</a></p></div></noscript>
 <!-- /vd:noscript -->
+<script src="assets/covers.js"></script>
 <script src="assets/dict.js"></script>
 <script src="data/levels.js"></script>
 <script src="assets/learn.js"></script>
@@ -52,7 +55,7 @@ VD.render({
   title: 'エラー・トラブル辞典',
   accent: '#dc2626',
   lead: 'バイブコーディングで出会いやすいエラーの<b>意味・よくある原因・対処・AIへの伝え方</b>をまとめた辞典です。エラー文の一部を上の検索欄に貼り付けて探せます。',
-  searchPlaceholder: 'エラー文の一部を貼り付けて検索（/ キー）',
+  searchPlaceholder: 'エラー文の一部で検索（/ キー）',
   howto: [
     ['探す', 'エラーメッセージの特徴的な部分（例：is not defined、EADDRINUSE）で検索'],
     ['伝える', 'エラーは要約せず全文を、操作手順・期待した結果・環境と一緒にAIへ'],

@@ -11,7 +11,7 @@ TABS.push({ id:'sync', label:'同時編集', icon:'✎',
   sections:[
     C('触って理解する', [
       { name:'2人の変更を合わせる', en:'Merging edits', h:430, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="rt-who"><div><b>最初の買い物リスト</b><span>' + BASE.join('・') + '</span></div><div><b>Aさん（電車の中）</b><span>＋卵　−バター</span></div><div><b>Bさん（家）</b><span>＋りんご　−パン</span></div></div><div class="kt-row"><b class="rt-k">合わせ方</b><span class="s1"></span></div><div class="rt-list ls kt-grow"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="rt-who"><div><b>最初の買い物リスト</b><span>' + BASE.join('・') + '</span></div><div><b>Aさん（電車の中）</b><span>＋卵　−バター</span></div><div><b>Bさん（家）</b><span>＋りんご　−パン</span></div></div><div class="kt-row"><b class="rt-k">合わせ方</b><span class="s1"></span></div><div class="rt-list ls"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const run = (m) => { const out = m === 2 ? RTC.mergeSet(BASE, OPS.a, OPS.b) : RTC.mergeLWW(BASE, OPS.a, OPS.b, m === 0 ? 'a' : 'b'), lost = RTC.lost(BASE, OPS.a, OPS.b, out);
             $(el, '.ls').innerHTML = out.map(x => lost.revived.includes(x) ? `<span class="rev">${x}（消したのに残った）</span>` : `<span>${x}</span>`).join('') + lost.missing.map(x => `<span class="miss">${x}（足したのに消えた）</span>`).join('');
             verdict($(el, '.res'), lost.missing.length || lost.revived.length ? 'bad' : 'ok', lost.missing.length || lost.revived.length ? `リスト<b>まるごと</b>を「あとの人の勝ち」で上書きしたので、${m === 0 ? 'B' : 'A'}さんの変更が消えました。` : '✓ 「何を足したか・何を消したか」の<b>操作</b>を合わせたので、2人の変更がどちらも残りました。CRDT の考え方です。'); };
@@ -35,16 +35,16 @@ TABS.push({ id:'presence', label:'プレゼンス', icon:'●',
   sections:[
     C('触って理解する', [
       { name:'合図が途切れたら？', en:'Heartbeat timeout', h:285, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="rt-ctl"><b>最後の合図から</b><input type="range" class="sn" min="0" max="120" step="5" value="10" aria-label="最後の合図からの秒数"><em></em></div><div class="rt-pr pr kt-grow"></div><div class="kt-verdict res"></div></div>',
-        init:(el) => { const run = () => { const s = +$(el, '.sn').value, st = RTC.presence(s, 15), L = { online:['オンライン', '🟢'], away:['離れているかも', '🟡'], offline:['オフライン', '⚪'] };
+        demo:'<div class="kt"><div class="rt-ctl"><b>最後の合図から</b><input type="range" class="sn" min="0" max="120" step="5" value="10" aria-label="最後の合図からの秒数"><em></em></div><div class="rt-pr pr"></div><div class="kt-verdict res"></div></div>',
+        init:(el) => { const run = () => { const s = +$(el, '.sn').value, st = RTC.presence(s, 15), L = { online:'オンライン', away:'離れているかも', offline:'オフライン' };
             $(el, '.sn').nextElementSibling.textContent = s + ' 秒';
-            $(el, '.pr').innerHTML = `<div class="${st}"><span>${L[st][1]}</span><b>山田さん</b><small>${L[st][0]}</small></div><p>合図は <b>15 秒</b>ごと。22 秒までは「オンライン」、60 秒までは「離れているかも」。</p>`;
+            $(el, '.pr').innerHTML = `<div class="${st}"><span></span><b>山田さん</b><small>${L[st]}</small></div><p>合図は <b>15 秒</b>ごと。22 秒までは「オンライン」、60 秒までは「離れているかも」。</p>`;
             verdict($(el, '.res'), st === 'online' ? 'ok' : 'warn', st === 'online' ? '✓ 合図が届いているので、いると表示します。' : st === 'away' ? '合図が1〜2回届いていません。電波が悪いだけかもしれないので、すぐには消しません。' : '合図が何回も届かないので、去ったとみなして表示を消します。'); };
           $(el, '.sn').oninput = run; run(); },
         desc:'タブを閉じた・電池が切れた・電車がトンネルに入った。人は「さようなら」を言わずに消えます。<b>決まった間隔で合図（ハートビート）</b>を送り、<b>何回か途切れたら</b>いないとみなします。1回の途切れで消すと、表示がちらつきます。',
         prompt:null },
       { name:'カーソルを送りすぎない', en:'Fan-out', h:265, tags:['体験'],
-        demo:'<div class="kt"><div class="rt-ctl"><b>同じ部屋の人数</b><input type="range" class="us" min="2" max="50" step="1" value="10" aria-label="同じ部屋の人数"><em></em><b>1秒に送る回数</b><input type="range" class="hz" min="1" max="60" step="1" value="60" aria-label="1秒に送る回数"><em></em></div><div class="rt-big bg kt-grow"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="rt-ctl"><b>同じ部屋の人数</b><input type="range" class="us" min="2" max="50" step="1" value="10" aria-label="同じ部屋の人数"><em></em><b>1秒に送る回数</b><input type="range" class="hz" min="1" max="60" step="1" value="60" aria-label="1秒に送る回数"><em></em></div><div class="rt-big bg"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const run = () => { const u = +$(el, '.us').value, hz = +$(el, '.hz').value, f = RTC.fanout(u, hz);
             $(el, '.us').nextElementSibling.textContent = u + ' 人'; $(el, '.hz').nextElementSibling.textContent = hz + ' 回';
             $(el, '.bg').innerHTML = `<div><small>サーバーが配る数（1秒）</small><b>${fmt(f.outMsg)}</b></div><div><small>1時間</small><b>${fmt(f.perHour)}</b></div>`;
@@ -73,12 +73,12 @@ TABS.push({ id:'run', label:'動かす場所と規模', icon:'☁',
   sections:[
     C('触って理解する', [
       { name:'どうする？', en:'Where to run', h:330, tags:['クイズ'],
-        demo:'<div class="kt"><div class="rt-qs qz kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="rt-qs qz"></div><div class="kt-verdict res"></div></div>',
         init:(el) => sorter(el, RUNQ, ['サービスに任せる', '置き場所を確かめる', '台の間で配る']),
         desc:'初めてなら、<b>リアルタイムのサービスに任せる</b>のが近道です。自分で持つなら、つなぎっぱなしができる場所（ふつうのサーバー・コンテナ・Cloudflare の Durable Objects・WebSocket に対応した関数）を選びます。',
         prompt:null },
       { name:'公開する前の点検', en:'Launch checklist', h:330, tags:['体験','注意'],
-        demo:'<div class="kt"><div class="rt-chk col ck kt-grow"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="rt-chk col ck"></div><div class="kt-verdict res"></div></div>',
         init:(el) => checklist(el, CK, [(t, n) => `<b>まだ公開しない</b>：「${esc(t)}」${n > 1 ? `ほか ${n - 1} 件` : ''}。`, '大事な点は済みました。残りも、人が増える前に。', '✓ 公開してよい状態です。']),
         desc:'リアルタイムの機能は、<b>誰でもつないで、好きなだけ送れる窓</b>でもあります。ログイン・権限・回数の上限がないと、いたずらや料金の暴走が起きます。',
         prompt:'このチャットの WebSocket サーバー（コードを貼る）を、公開前に点検して。ログインの確かめ・部屋ごとの権限・送る回数と大きさの上限・つなぎ直しの扱いが足りているかを、直し方と一緒に挙げて。' },
@@ -120,7 +120,7 @@ TABS.push({ id:'ai', label:'AI に頼む', icon:'🤖',
   sections:[
     C('触って理解する', [
       { name:'その答え、そのまま使う？', en:'Check AI answers', h:330, wide:true, tags:['クイズ','最重要'],
-        demo:'<div class="kt"><div class="rt-qs qz kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="rt-qs qz"></div><div class="kt-verdict res"></div></div>',
         init:(el) => sorter(el, AIQ, ['そのまま進める', '直してもらう']),
         desc:'AI は「つながっている間」の動きは上手に書きますが、<b>つなぎ直し・取りこぼし・権限・回数の上限</b>を省きがちです。頼むときに、この4つを最初から書きます。',
         prompt:'リアルタイムのチャットを作って。ホスティングは（名前）。次の4つを必ず入れて：①切れたらゆらぎ付きの指数バックオフでつなぎ直す ②つなぎ直したら取りこぼしを番号で取り戻す ③送り主と部屋の権限はサーバーで決める ④1人が送れる回数と大きさに上限を付ける。' },

@@ -22,15 +22,18 @@ function seg(labels, onChange, start = 0){
 }
 
 // シーケンス図（ステップ送り）。actors:[{label, icon}], steps:[{f, t, label, note, dash, bad, good}]
+// 英字の名前（get_weather("東京") など）は、「_」の後ろと「(」の前で折り返せるようにする
+const cutCode = (t) => t.replace(/<[^>]*>|&[a-z#0-9]+;|_(?=\w)|(?<=\w)(?=\()|(?<=[A-Za-z])(?=[ァ-ヶ一-龠])/g, (m) => m === '_' ? '_<wbr>' : m || '<wbr>');
 function seq(el, { actors, steps, auto = 1900 }){
   const N = actors.length, col = 100 / N;
-  el.innerHTML = `<div class="kt-seq"><div class="act" style="grid-template-columns:repeat(${N}, 1fr)">${actors.map(a => `<div>${a.icon ? `<i>${a.icon}</i>` : ''}${a.label}</div>`).join('')}</div>
+  el.innerHTML = `<div class="kt-seq"><div class="act" style="grid-template-columns:repeat(${N}, 1fr)">${actors.map(a => `<div>${a.icon ? `<i>${a.icon}</i>` : ''}<span>${cutCode(a.label).replace(/(?<=[ァ-ー一-龠])(?=サービス)/g, '<wbr>')}</span></div>`).join('')}</div>
     <div class="lanes">${actors.map((_, i) => `<i class="ln" style="left:${(i + .5) * col}%"></i>`).join('')}${steps.map(s => {
       const self = s.f === s.t, a = Math.min(s.f, s.t), w = Math.abs(s.t - s.f);
       const cls = ['msg', self ? 'self' : s.t > s.f ? 'r' : 'l', s.dash ? 'dash' : '', s.bad ? 'bad' : '', s.good ? 'good' : ''].join(' ');
       const ar = self ? '' : `<i class="ar" style="left:${(a + .5) * col}%;width:${w * col}%"></i>`;
       const tx = self ? `left:${s.f * col + 2}%;width:${col - 4}%` : `left:${(a + .5) * col}%;width:${w * col}%`;
-      return `<div class="${cls}">${ar}<span class="tx" style="${tx}" title="${esc(s.label.replace(/<[^>]+>/g, ''))}">${s.label}</span></div>`; }).join('')}</div>
+      const c = ((self ? s.f : a + w / 2) + .5) * col, side = c < 34 ? ' tl' : c > 66 ? ' tr' : '';   // 言葉のまん中の場所。せまい時は、ここを中心に広げる（kit.css）
+      return `<div class="${cls}">${ar}<span class="tx${side}" style="${tx};--c:${c}%;--w:${w * col}%" title="${esc(s.label.replace(/<[^>]+>/g, ''))}"><span>${cutCode(s.label)}</span></span></div>`; }).join('')}</div>
     <div class="nt"></div><div class="ctl"><span class="pg"></span><button type="button" class="kt-btn sm prev">◀ 戻る</button><button type="button" class="kt-btn sm pri next">次へ ▶</button><button type="button" class="kt-btn sm auto">▶ 自動</button></div></div>`;
   const msgs = $$(el, '.msg'), nt = $(el, '.nt'), pg = $(el, '.pg'), prev = $(el, '.prev'), next = $(el, '.next'), au = $(el, '.auto'), lanes = $(el, '.lanes');
   let k = 1, timer = null;
@@ -48,9 +51,10 @@ function seq(el, { actors, steps, auto = 1900 }){
   return stopAuto;
 }
 
-// 縦に並ぶ手順を1つずつ進める。list は HTML の配列
+// 縦に並ぶ手順を1つずつ進める。list は HTML の配列。番号は左の印で出るので、文の頭にある同じ番号（①など）は重ねて出さない
+const plain = (x, i) => x.replace(/^((?:\s*<[^>]+>)*)\s*([①-⑳])[\s　]+/, (all, tags, n) => n.charCodeAt(0) - 0x245F === i + 1 ? tags : all);
 function stepper(el, list, { title = '' } = {}){
-  el.innerHTML = `<div class="kt">${title ? `<div class="kt-lbl">${title}</div>` : ''}<div class="kt-steps kt-grow kt-scroll">${list.map(x => `<div>${x}</div>`).join('')}</div><div class="kt-row"><button type="button" class="kt-btn sm prev">◀ 戻る</button><button type="button" class="kt-btn sm pri next">次へ ▶</button><span class="kt-lbl pg" style="margin-left:auto"></span></div></div>`;
+  el.innerHTML = `<div class="kt">${title ? `<div class="kt-lbl">${title}</div>` : ''}<div class="kt-steps kt-grow kt-scroll">${list.map((x, i) => `<div>${plain(x, i)}</div>`).join('')}</div><div class="kt-row"><button type="button" class="kt-btn sm prev">◀ 戻る</button><button type="button" class="kt-btn sm pri next">次へ ▶</button><span class="kt-lbl pg" style="margin-left:auto"></span></div></div>`;
   const ds = $$(el, '.kt-steps > div'), box = $(el, '.kt-steps'), pg = $(el, '.pg'); let k = 0;
   const render = () => { ds.forEach((d, i) => { d.classList.toggle('on', i === k); d.classList.toggle('done', i < k); }); pg.textContent = `${k + 1} / ${ds.length}`; box.scrollTop = Math.max(0, ds[k].offsetTop - box.clientHeight / 2); $(el, '.next').textContent = k >= ds.length - 1 ? '最初から ↺' : '次へ ▶'; };
   $(el, '.prev').onclick = () => { if (k > 0){ k--; render(); } };

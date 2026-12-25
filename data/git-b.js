@@ -16,7 +16,7 @@ function terminal(el){
   const prompt = () => `<span class="p">you@mac <b>${cwd.join('/') === HOME.join('/') ? '~' : esc(cwd[cwd.length - 1] || '/')}</b> %</span>`;
   const print = (h, cls) => { out.insertAdjacentHTML('beforeend', `<div class="ln ${cls || ''}">${h}</div>`); };
   const tree = (n, pre, depth) => Object.keys(n.c).sort().map((k, i, a) => { const ch = n.c[k], last = i === a.length - 1; return esc(pre + (last ? '└─ ' : '├─ ')) + (ch.t === 'd' ? `<span class="dir">${esc(k)}/</span>` : esc(k)) + '\n' + (ch.t === 'd' && depth < 4 ? tree(ch, pre + (last ? '   ' : '│  '), depth + 1) : ''); }).join('');
-  const side = () => { const rows = []; const walk = (n, path, d) => Object.keys(n.c).sort().forEach(k => { const ch = n.c[k], p = [...path, k]; rows.push(`<div class="${ch.t === 'd' ? 'dir' : ''} ${p.join('/') === cwd.join('/') ? 'cwd' : ''} ${k.startsWith('.') ? 'hid' : ''}" style="padding-left:${d * 10 + 3}px">${ch.t === 'd' ? '📁' : '📄'} ${esc(k)}</div>`); if (ch.t === 'd') walk(ch, p, d + 1); }); rows.push(`<div class="dir ${cwd.join('/') === HOME.join('/') ? 'cwd' : ''}">🏠 ~（you）</div>`); walk(node(HOME), HOME, 1); $(el, '.tr').innerHTML = rows.join(''); };
+  const side = () => { const rows = []; const walk = (n, path, d) => Object.keys(n.c).sort().forEach(k => { const ch = n.c[k], p = [...path, k]; rows.push(`<div class="${ch.t === 'd' ? 'dir' : ''} ${p.join('/') === cwd.join('/') ? 'cwd' : ''} ${k.startsWith('.') ? 'hid' : ''}" style="padding-left:${d * 16 + 8}px">${esc(k)}${ch.t === 'd' ? '/' : ''}</div>`); if (ch.t === 'd') walk(ch, p, d + 1); }); rows.push(`<div class="dir ${cwd.join('/') === HOME.join('/') ? 'cwd' : ''}">~（you）</div>`); walk(node(HOME), HOME, 1); $(el, '.tr').innerHTML = rows.join(''); };
   const run = (line) => { const raw = line.trim(); print(`${prompt()} ${esc(raw)}`); if (!raw) return; hist.push(raw); hi = hist.length;
     const red = raw.match(/^(.*?)\s*(>>?)\s*(\S+)$/), parts = (red ? red[1] : raw).split(/\s+/), cmd = parts[0], args = parts.slice(1), flags = args.filter(a => a.startsWith('-')).join(''), pos = args.filter(a => !a.startsWith('-'));
     const parent = (p) => node(p.slice(0, -1));
@@ -89,18 +89,18 @@ TABS.push({ id:'terminal', label:'ターミナル', icon:'⌨',
   sections:[
     C('触って慣れる', [
       { name:'練習用ターミナル', en:'Shell playground', h:460, wide:true, tags:['体験','最重要'], init:(el) => terminal(el),
-        desc:'右側の図が、今いる場所（青）を示します。<code>ls</code> で中を見る → <code>cd</code> で移動 → <code>pwd</code> で現在地を確認、が基本の3つ。名前の途中で <b>Tabキー</b> を押すと補完、<b>↑キー</b>で前のコマンドを呼び出せます。止まらないコマンドは <b>Ctrl + C</b> で中断します。',
+        desc:'フォルダの図が、今いる場所（青）を示します。<code>ls</code> で中を見る → <code>cd</code> で移動 → <code>pwd</code> で現在地を確認、が基本の3つ。名前の途中で <b>Tabキー</b> を押すと補完、<b>↑キー</b>で前のコマンドを呼び出せます。止まらないコマンドは <b>Ctrl + C</b> で中断します。',
         prompt:'ターミナルの使い方に慣れていません。これから実行してほしいコマンドは、1つずつ「何をするコマンドか」「どこで（どのフォルダで）実行するか」「実行後に何が表示されれば成功か」を添えて教えて。' },
       { name:'パス（場所の書き方）', en:'Absolute & relative paths', h:400, tags:['体験','ハマりどころ'],
-        demo:'<div class="kt"><div class="kt-lbl">今のファイル：myapp/src/components/<b>Button.jsx</b> から import する</div><div class="kt-row ps"></div><div class="kt-code st"></div><div class="gt-files kt-grow fl"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="kt-lbl">今のファイル：myapp/src/components/<b>Button.jsx</b> から import する</div><div class="kt-row ps"></div><div class="kt-code st"></div><div class="gt-files tree fl"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const START = ['myapp', 'src', 'components'];
-          const draw = (hit, trail) => { $(el, '.fl').innerHTML = PFS.map(p => { const d = p.split('/').filter(Boolean).length - 1, nm = p.split('/').filter(Boolean).pop() + (p.endsWith('/') ? '/' : ''); const cls = p === hit ? 'hit' : p === 'myapp/src/components/Button.jsx' ? 'cur' : (trail || []).includes(p) ? 'on' : ''; return `<div class="${cls}" style="padding-left:${d * 14 + 4}px">${p.endsWith('/') ? '📁' : '📄'} ${esc(nm)}${p === 'myapp/src/components/Button.jsx' ? '<span class="st">← 今ここ</span>' : ''}</div>`; }).join(''); };
+          const draw = (hit, trail) => { $(el, '.fl').innerHTML = PFS.map(p => { const d = p.split('/').filter(Boolean).length - 1, nm = p.split('/').filter(Boolean).pop() + (p.endsWith('/') ? '/' : ''); const cls = p === hit ? 'hit' : p === 'myapp/src/components/Button.jsx' ? 'cur' : (trail || []).includes(p) ? 'on' : ''; return `<div class="${cls}" style="padding-left:${d * 18 + 8}px">${esc(nm)}${p === 'myapp/src/components/Button.jsx' ? '<span class="st">← 今ここ</span>' : ''}</div>`; }).join(''); };
           const go = (rel) => { let cur = [...START], steps = [`出発：${START.join('/')}/`], trail = []; let note = '';
             if (rel.startsWith('/')){ cur = ['myapp', 'public']; steps.push('「/」で始まる → Webでは<b>サイトのルート</b>（Next.js・Viteでは public フォルダ）から'); note = 'Webの画像やリンクで使う「/」は、パソコンの一番上ではなく<b>サイトのいちばん上</b>のこと。'; rel = rel.slice(1); }
             else if (rel.startsWith('@/')){ cur = ['myapp', 'src']; steps.push('「@/」→ 設定（tsconfig の paths）で決めた別名。多くは src/ を指す'); rel = rel.slice(2); note = '<code>@/</code> はプロジェクトごとの<b>別名</b>。tsconfig.json や vite.config で設定されています。'; }
             rel.split('/').forEach(s => { if (!s || s === '.'){ if (s === '.') steps.push('「./」→ 今のフォルダのまま'); return; } if (s === '..'){ cur.pop(); steps.push(`「../」→ 1つ上へ：${cur.join('/')}/`); } else { cur.push(s); steps.push(`「${s}」→ ${cur.join('/')}${s.includes('.') ? '' : '/'}`); } trail.push(cur.join('/') + (s.includes('.') ? '' : '/')); });
             const target = cur.join('/'), exists = PFS.includes(target) || PFS.includes(target + '/'); draw(exists ? (PFS.includes(target) ? target : target + '/') : null, trail);
-            $(el, '.st').innerHTML = steps.join('\n'); verdict($(el, '.res'), exists ? 'ok' : 'bad', exists ? `✅ <b>${esc(target)}</b> が見つかりました。${note}` : `❌ <b>${esc(target)}</b> はありません（Module not found の原因）。${note}`); };
+            $(el, '.st').innerHTML = steps.join('\n'); verdict($(el, '.res'), exists ? 'ok' : 'bad', exists ? `✓ <b>${esc(target)}</b> が見つかりました。${note}` : `✗ <b>${esc(target)}</b> はありません（Module not found の原因）。${note}`); };
           $(el, '.ps').innerHTML = ['./Icon.jsx', '../index.js', '../utils.js', '../../public/logo.png', '../../../README.md', '/logo.png', '@/utils.js'].map(p => `<button type="button" class="kt-btn sm">${p}</button>`).join('');
           $$(el, '.ps button').forEach(b => b.onclick = () => go(b.textContent)); go('../utils.js'); },
         desc:'<b>相対パス</b>は「今のファイルから見た場所」。<code>./</code>＝同じフォルダ、<code>../</code>＝1つ上。<b>絶対パス</b>はいちばん上から書く場所（PCなら <code>/Users/you/…</code> や <code>C:\\Users\\…</code>）。Webのコードで <code>/</code> から始まるものはサイトのルート（public）。「Module not found」「画像が表示されない」の多くはパスの間違いです。',
@@ -149,21 +149,21 @@ TABS.push({ id:'packages', label:'パッケージ・実行環境', icon:'⬢',
   intro:'<b>パッケージ</b>は、他の人が作ってくれた部品（ライブラリ）です。npm（JavaScript）や pip（Python）で入れて使います。バージョンの書き方、lockファイル、node_modules の役割が分かると、「動かない」「人のPCでは動くのに」の多くが解決できます。',
   sections:[
     C('触って理解する', [
-      { name:'バージョン指定の読み方（^ と ~）', en:'Semantic versioning', h:360, tags:['体験'],
-        demo:'<div class="kt"><div class="kt-row"><span class="kt-lbl">package.json の指定</span><input class="kt-in mono rg" style="width:160px" aria-label="バージョン範囲"></div><div class="kt-row ps"></div><div class="kt-lbl">公開されているバージョン（緑＝インストールされうる）</div><div class="gt-vers vs"></div><div class="kt-verdict res"></div></div>',
+      { name:'バージョン指定の読み方（^ と ~）', en:'Semantic versioning', h:360, wide:true, tags:['体験'],
+        demo:'<div class="kt"><div class="kt-row"><span class="kt-lbl">package.json の指定</span><input class="kt-in mono rg" style="width:200px" aria-label="バージョン範囲"></div><div class="kt-row ps"></div><div class="kt-lbl">公開されているバージョン（緑＝インストールされうる）</div><div class="gt-vers vs"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const run = () => { const r = $(el, '.rg').value; $(el, '.vs').innerHTML = VERS.map(v => { let ok = false; try{ ok = sat(v, r); }catch(e){} return `<span class="${ok ? 'ok' : ''}">${v}</span>`; }).join(''); const d = RANGES.find(x => x[0] === r.trim()); $(el, '.res').innerHTML = d ? `<b>${esc(d[0])}</b>：${d[1]}` : '自由に書き換えてみてください（例：>=1.2.0 &lt;1.9.0、^0.3.0）'; };
           $(el, '.ps').innerHTML = RANGES.map(([r]) => `<button type="button" class="kt-btn sm">${esc(r)}</button>`).join(''); $$(el, '.ps button').forEach(b => b.onclick = () => { $(el, '.rg').value = b.textContent; run(); });
           $(el, '.rg').value = '^1.2.3'; $(el, '.rg').oninput = run; run(); },
         desc:'バージョンは <b>メジャー.マイナー.パッチ</b>（1.2.3）。メジャーが上がると<b>互換性が壊れる</b>変更、マイナーは機能追加、パッチは修正、という約束です（セマンティック バージョニング）。<code>^1.2.3</code> は「1.x の範囲で新しいもの」。実際に入るバージョンは <b>lockファイル</b>で固定されます。',
         prompt:'package.json の依存パッケージのうち、メジャーバージョンが古いもの（更新すると壊れる可能性があるもの）を一覧にして、それぞれの変更点（移行ガイド）の要点と、更新の優先度を教えて。' },
       { name:'package.json の中身', en:'package.json anatomy', h:430, tags:['体験'],
-        demo:'<div class="kt"><div class="gt-anat kt-grow an"></div><div class="kt-verdict res">紫色の項目をクリックしてください。</div></div>',
+        demo:'<div class="kt"><div class="gt-anat an"></div><div class="kt-verdict gt-res3 res">紫色の項目をクリックしてください。</div></div>',
         init:(el) => { $(el, '.an').innerHTML = PKG.map(([l, k]) => k ? esc(l).replace(`&quot;${k}&quot;`, `<span class="k" data-k="${k}">"${k}"</span>`) : esc(l)).join('\n');
           $$(el, '.k').forEach(s => s.onclick = () => { $$(el, '.k').forEach(x => x.classList.toggle('on', x === s)); $(el, '.res').innerHTML = `<b>${s.dataset.k}</b>：${PKG.find(p => p[1] === s.dataset.k)[2]}`; }); },
         desc:'<code>package.json</code> は、プロジェクトの<b>名札と部品表と操作盤</b>です。どのパッケージを使うか（dependencies）、どんなコマンドがあるか（scripts）が書かれています。<code>npm install</code> は、ここを読んで必要な部品を揃えます。',
         prompt:'このプロジェクトの package.json を説明して。scripts の各コマンドが何をするか、dependencies と devDependencies の分け方が正しいか、不要そうな依存があるかも確認して。' },
-      { name:'npm install で起きていること', en:'What npm install does', h:400, tags:['仕組み'],
-        init:(el) => seq(el, { actors:[{ icon:'🧑‍💻', label:'あなた' }, { icon:'⬢', label:'npm' }, { icon:'🌐', label:'npmレジストリ' }, { icon:'📁', label:'node_modules' }], steps:[
+      { name:'npm install で起きていること', en:'What npm install does', h:400, wide:true, tags:['仕組み'],
+        init:(el) => seq(el, { actors:[{ icon:'🧑‍💻', label:'あなた' }, { icon:'⬢', label:'npm' }, { icon:'🌐', label:'npm<wbr>レジストリ' }, { icon:'📁', label:'node_<wbr>modules' }], steps:[
           { f:0, t:1, label:'npm install', note:'<code>npm install</code>（または npm i）を実行します。' },
           { f:1, t:1, label:'package.json と lockファイルを読む', note:'必要なパッケージと、<b>package-lock.json に記録された正確なバージョン</b>を確認します。' },
           { f:1, t:2, label:'足りない部品をダウンロード', note:'npmjs.com から、パッケージと<b>その依存（さらにその依存…）</b>をダウンロードします。数百個になることも。' },
@@ -226,9 +226,9 @@ TABS.push({ id:'env', label:'環境変数・設定ファイル', icon:'⚙',
         demo:'<div class="kt"><div class="kt-row"><span class="kt-lbl">起動のしかた</span><span class="sw"></span></div><div class="gt-env ev"></div><div class="kt-code cd"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { let mode = 'development'; const on = [false, false, true, true, true];
           const run = () => { let win = -1; const lab = (n) => n.replace('[mode]', mode); ENVF.forEach((f, i) => { if (win < 0 && on[i]) win = i; });
-            $(el, '.ev').innerHTML = ENVF.map(([n, v, sc], i) => `<label class="${!on[i] ? 'off' : i === win ? 'win' : 'lose'}"><input type="checkbox" data-i="${i}" ${on[i] ? 'checked' : ''}><span>${esc(lab(n))}</span><span>API_URL=${esc(v)}</span><span class="kt-badge ${i === win ? 'ok' : ''}">${i === win ? '採用' : on[i] ? '負け' : 'なし'}</span></label>`).join('');
+            $(el, '.ev').innerHTML = ENVF.map(([n, v, sc], i) => `<label class="${!on[i] ? 'off' : i === win ? 'win' : 'lose'}"><input type="checkbox" data-i="${i}" ${on[i] ? 'checked' : ''}><span>${esc(lab(n)).replace('.local', '<wbr>.local')}</span><span>API_URL=<wbr>${esc(v).replace('//', '//<wbr>')}</span><span class="kt-badge ${i === win ? 'ok' : ''}">${i === win ? '採用' : on[i] ? '負け' : 'なし'}</span></label>`).join('');
             $$(el, '.ev input').forEach(x => x.onchange = () => { on[+x.dataset.i] = x.checked; run(); });
-            $(el, '.cd').textContent = mode === 'development' ? '$ npm run dev        # mode = development' : '$ npm run build && npm start   # mode = production';
+            $(el, '.cd').innerHTML = mode === 'development' ? '<span>$ npm run dev</span><span># mode = development</span>' : '<span>$ npm run build &amp;&amp; npm start</span><span># mode = production</span>';
             $(el, '.res').innerHTML = win < 0 ? 'どこにも設定がないので、API_URL は <b>undefined</b>（「環境変数が読めない」エラーの典型）' : `アプリが使う値：<b>${esc(ENVF[win][1])}</b>（${esc(lab(ENVF[win][0]))}）— ${ENVF[win][3]}`; };
           $(el, '.sw').replaceWith(seg(['npm run dev（開発）', 'build → start（本番）'], k => { mode = k ? 'production' : 'development'; run(); }).el); },
         desc:'Next.js・Vite などは、複数の .env ファイルを<b>決まった優先順位</b>で読みます（上ほど強い）。ホスティングの管理画面の値はファイルより優先され、<code>.env.local</code> は自分のPC専用（Gitに入れない）。チェックを外したり、起動のしかたを変えたりして、採用される値を確かめてください。<b>値を変えたら開発サーバーの再起動が必要</b>です。',
@@ -236,11 +236,11 @@ TABS.push({ id:'env', label:'環境変数・設定ファイル', icon:'⚙',
       { name:'コマンドが見つかる仕組み（PATH）', en:'How PATH works', h:380, tags:['体験','ハマりどころ'],
         demo:'<div class="kt"><div class="kt-row"><span class="kt-lbl">打ったコマンド</span><span class="ps"></span></div><div class="gt-path pt"></div><div class="kt-verdict res">コマンドを選ぶと、PATHのフォルダを上から順に探します。</div></div>',
         init:(el) => { let timer = null; const stop = () => clearTimeout(timer);
-          const draw = () => { $(el, '.pt').innerHTML = PATHS.map(([d]) => `<div><span>📁 ${d}</span><span></span></div>`).join(''); };
+          const draw = () => { $(el, '.pt').innerHTML = PATHS.map(([d]) => `<div><span>${d}</span><span></span></div>`).join(''); };
           const go = (cmd) => { stop(); draw(); const rows = $$(el, '.pt div'); let i = 0; verdict($(el, '.res'), '', `「${cmd}」を探しています…`);
-            const step = () => { if (i > 0) rows[i - 1].classList.replace('look', 'miss'); if (i >= PATHS.length){ verdict($(el, '.res'), 'bad', `❌ <b>zsh: command not found: ${cmd}</b> — どのフォルダにもありません。インストールされていないか、入れた場所がPATHに入っていません。`); return; }
+            const step = () => { if (i > 0) rows[i - 1].classList.replace('look', 'miss'); if (i >= PATHS.length){ verdict($(el, '.res'), 'bad', `✗ <b>zsh: command not found: ${cmd}</b> — どのフォルダにもありません。インストールされていないか、入れた場所がPATHに入っていません。`); return; }
               rows[i].classList.add('look'); rows[i].lastChild.textContent = '探し中…';
-              timer = setTimeout(() => { if (PATHS[i][1].includes(cmd)){ rows[i].className = 'hit'; rows[i].lastChild.textContent = '見つかった！'; verdict($(el, '.res'), 'ok', `✅ <b>${PATHS[i][0]}/${cmd}</b> を実行します。<b>最初に見つかったもの</b>が使われるので、同じ名前が別の場所にあっても無視されます（例：git は1つ目の場所のもの）。`); return; } rows[i].lastChild.textContent = 'なし'; i++; step(); }, 380); };
+              timer = setTimeout(() => { if (PATHS[i][1].includes(cmd)){ rows[i].className = 'hit'; rows[i].lastChild.textContent = '見つかった！'; verdict($(el, '.res'), 'ok', `✓ <b>${PATHS[i][0]}/${cmd}</b> を実行します。<b>最初に見つかったもの</b>が使われるので、同じ名前が別の場所にあっても無視されます（例：git は1つ目の場所のもの）。`); return; } rows[i].lastChild.textContent = 'なし'; i++; step(); }, 380); };
             step(); };
           $(el, '.ps').innerHTML = ['node', 'git', 'uv', 'claude', 'mycli'].map(c => `<button type="button" class="kt-btn sm">${c}</button>`).join(''); $$(el, '.ps button').forEach(b => b.onclick = () => go(b.textContent)); draw(); return stop; },
         desc:'ターミナルで <code>node</code> と打つと、シェルは<b>環境変数 PATH に並んだフォルダを順番に探して</b>、最初に見つかったものを実行します。「インストールしたのに command not found」は、入れた場所がPATHに入っていないか、<b>ターミナルを開き直していない</b>のが原因のことが多いです。',
@@ -276,14 +276,14 @@ TABS.push({ id:'local', label:'ローカル開発', icon:'🖥',
   intro:'<b>localhost</b> は「自分のパソコン自身」のこと。開発サーバーは、自分のPCの中に小さなWebサーバーを立ち上げて、ブラウザで確認できるようにしています。ポート番号、ホットリロード、スマホでの確認、「動かないときの順番」をまとめました。',
   sections:[
     C('触って理解する', [
-      { name:'localhost とポート番号', en:'localhost & ports', h:420, tags:['体験','基本'],
-        demo:'<div class="kt"><div class="gt-pc"><b>🖥 あなたのPC（localhost = 127.0.0.1）の中の「ドア」</b><div class="gt-doors drs"></div></div><div class="kt-row sv"></div><div class="kt-row"><button type="button" class="kt-btn sm dup">もう1つ npm run dev（Next.js）</button><span class="kt-lbl">ブラウザで開く</span><span class="sc-url" style="display:inline-flex;gap:4px;align-items:center;padding:3px 8px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);font:12px var(--mono)">localhost:<input class="pt" value="3000" style="width:56px;border:0;background:transparent;font:inherit;color:var(--text);outline:none" aria-label="ポート番号"></span><button type="button" class="kt-btn pri sm op">開く</button></div><div class="kt-verdict res">サービスを起動（クリック）して、ブラウザで開いてみてください。</div></div>',
+      { name:'localhost とポート番号', en:'localhost & ports', h:320, tags:['体験','基本'], wide:true,
+        demo:'<div class="kt"><div class="gt-pc"><b>あなたのPC（localhost = 127.0.0.1）の中の「ドア」</b><div class="gt-doors drs"></div></div><div class="kt-row sv"></div><div class="kt-row"><button type="button" class="kt-btn sm dup">もう1つ npm run dev（Next.js）</button><div class="kt-row"><span class="kt-lbl">ブラウザで開く</span><span class="gt-addr">localhost:<input class="pt" value="3000" aria-label="ポート番号"></span><button type="button" class="kt-btn pri sm op">開く</button></div></div><div class="kt-verdict res">サービスを起動（クリック）して、ブラウザで開いてみてください。</div></div>',
         init:(el) => { const run = new Map([[3000, 'Next.js']]);
           const draw = (clash) => { const ports = [...new Set([...SERV.map(s => s[1]), ...run.keys()])].sort((a, b) => a - b); $(el, '.drs').innerHTML = ports.map(p => `<div class="${p === clash ? 'clash' : run.has(p) ? 'on' : ''}"><b>${p}</b>${run.has(p) ? esc(run.get(p)) : '（空き）'}</div>`).join(''); };
           $(el, '.sv').innerHTML = '<span class="kt-lbl">起動／停止：</span>' + SERV.map(([n, p]) => `<button type="button" class="kt-btn sm" data-p="${p}" data-n="${n}">${n}</button>`).join('');
           $$(el, '.sv button').forEach(b => b.onclick = () => { const p = +b.dataset.p; if (run.has(p)){ run.delete(p); verdict($(el, '.res'), '', `${b.dataset.n} を停止しました（Ctrl + C）。ドア ${p} が空きました。`); } else { run.set(p, b.dataset.n); verdict($(el, '.res'), 'ok', `${b.dataset.n} が <b>localhost:${p}</b> で待ち受けを始めました。`); } draw(); });
           $(el, '.dup').onclick = () => { let p = 3000; if (!run.has(p)){ run.set(p, 'Next.js'); draw(); verdict($(el, '.res'), 'ok', 'localhost:3000 で起動しました。'); return; } while (run.has(p)) p++; run.set(p, 'Next.js（2つ目）'); draw(3000); verdict($(el, '.res'), 'warn', `⚠ <code>Port 3000 is in use, trying ${p} instead.</code> — 3000番はもう使われていたので、<b>${p}番</b>で起動しました。古いサーバーが残っていないか確認しましょう。`); };
-          $(el, '.op').onclick = () => { const p = +$(el, '.pt').value; if (!Number.isInteger(p) || p < 1 || p > 65535){ verdict($(el, '.res'), 'warn', 'ポート番号は 1〜65535 の数字で入れてください（例：3000）。'); return; } verdict($(el, '.res'), run.has(p) ? 'ok' : 'bad', run.has(p) ? `✅ localhost:${p} → <b>${esc(run.get(p))}</b> が応答しました。` : `❌ <b>このサイトにアクセスできません（ERR_CONNECTION_REFUSED）</b> — ポート ${p} では何も動いていません。サーバーが起動しているか、番号が合っているかを確認。`); };
+          $(el, '.op').onclick = () => { const p = +$(el, '.pt').value; if (!Number.isInteger(p) || p < 1 || p > 65535){ verdict($(el, '.res'), 'warn', 'ポート番号は 1〜65535 の数字で入れてください（例：3000）。'); return; } verdict($(el, '.res'), run.has(p) ? 'ok' : 'bad', run.has(p) ? `✓ localhost:${p} → <b>${esc(run.get(p))}</b> が応答しました。` : `✗ <b>このサイトにアクセスできません（ERR_CONNECTION_REFUSED）</b> — ポート ${p} では何も動いていません。サーバーが起動しているか、番号が合っているかを確認。`); };
           draw(); },
         desc:'1台のPCの中で、複数のサーバーを<b>ポート番号（ドアの番号）</b>で区別しています。Next.jsは3000、Viteは5173…と決まった番号を使い、使用中なら別の番号に逃げます。「ポートが使用中（EADDRINUSE）」は、前に起動したサーバーが残っているのが原因のことが多いです。',
         prompt:'"Error: listen EADDRINUSE: address already in use :::3000" と出ます。3000番ポートを使っているプロセスを調べて止めるコマンドを、Mac と Windows（PowerShell）の両方で教えて。' },

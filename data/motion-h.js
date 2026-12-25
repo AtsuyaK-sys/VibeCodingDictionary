@@ -37,9 +37,9 @@ function reward(el){
 
 /* ---------- 数字が飛び出す（得点・ダメージ） ---------- */
 function floatNum(el){
-  const host = $(el, '.gu-fl'); let k = 0;
+  const host = $(el, '.gu-fl'), rest = $(host, '.rest'); let k = 0;
   const pop = (x, y) => {
-    k++; const big = k % 5 === 0, n = document.createElement('b');
+    rest.hidden = true; k++; const big = k % 5 === 0, n = document.createElement('b');
     n.className = 'gu-num' + (big ? ' big' : ''); n.textContent = big ? '+50' : '+10';
     n.style.left = (x + (Math.random() - .5) * 20) + 'px'; n.style.top = y + 'px';
     host.append(n);
@@ -175,7 +175,7 @@ TABS.push({
         recipe:[['ふえる','800ms・ease-out（3乗）・数を +150'], ['ためる','220ms・cubic-bezier(.4,0,1,1)・scale 1 → .92'], ['はじける','420ms・cubic-bezier(.34,1.56,.64,1)・scale .92 → 1.12 → 1'], ['火花','8個・500ms・ease-out・外へ 44px']],
         reduce:'数はすぐ最終の値にし、ためる・はじける動きをやめて「+150」の文字を出すだけにする。' },
       { name:'数字が飛び出す（得点・ダメージ）', en:'Floating numbers', h:190, stage:'free', tags:['WAAPI','クリック'],
-        demo:'<div class="gu-fl"><span class="pl-hint">枠の中をクリック（5回ごとに大きな数字）</span></div>',
+        demo:'<div class="gu-fl"><b class="gu-num rest" aria-hidden="true">+10</b><span class="pl-hint">枠の中をクリック（5回ごとに大きな数字）</span></div>',
         init:(el) => floatNum(el),
         desc:'押した場所から「+10」が<b>ポンと大きくなって、上へ浮かびながら消える</b>。5回に1回は大きく、色も変える。続けて押しても重ならないよう、横に少しずらす。ゲームでの使い方（クリティカルの見せ方など）は <a href="game-dev.html#juice">ゲーム制作辞典の「ダメージ数字」</a> へ。',
         prompt:'クリックした場所に「+10」を出して、0.9秒で消えるアニメーションを付けて。最初の15%で scale .6 → 1.25、30%で 1 に戻し、そのあと36px上へ浮かびながら最後に透明にして（cubic-bezier(.2,.8,.2,1)）。5回に1回は「+50」を1.5倍の大きさ・別の色で出して。出る位置は左右に±10pxずらして重ならないように。',

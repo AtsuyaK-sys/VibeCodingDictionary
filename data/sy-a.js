@@ -30,7 +30,7 @@ TABS.push({ id:'start', label:'はじめる', icon:'▶',
   intro:'小説・脚本・歌詞・TRPG など、<b>作品づくり</b>でも AI は相棒になります。うまくいくこつは、<b>作品の中心（テーマ・結末・人物の決断）は作者が決め</b>、AI には<b>案出し・読み手役・下調べ</b>を頼むことです。',
   sections:[
     C('触って理解する', [
-      { name:'作者が決めること・AI に頼むこと', en:'Author vs. assistant', h:400, wide:true, tags:['クイズ','最重要'],
+      { name:'作者が決めること・AI に頼むこと', en:'Author vs. assistant', h:0, wide:true, tags:['クイズ','最重要'],
         demo:'<div class="kt"><div class="sy-qs qz kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
         init:(el) => sorter(el, WHO, ['作者が決める', 'AI に頼める']),
         desc:'AI に全部書かせると、どこかで見たような話になりがちです。<b>作品の中心は作者が決め</b>、AI には<b>数を出す・読み手になる・調べる</b>を頼むと、作品が自分の物のまま、速く進みます。',
@@ -49,7 +49,7 @@ TABS.push({ id:'plot', label:'骨組み', icon:'🧭',
   intro:'物語の骨組みとして、よく使われるのが<b>三幕の構成</b>です。話の長さが決まると、<b>大事な場面をどのあたりに置くか</b>の目安が出ます。目安なので、合わなければ動かしてかまいません。',
   sections:[
     C('触って理解する', [
-      { name:'三幕の構成で場面を置く', en:'Three-act beats', h:340, wide:true, tags:['体験','最重要'],
+      { name:'三幕の構成で場面を置く', en:'Three-act beats', h:0, wide:true, tags:['体験','最重要'],
         demo:'<div class="kt"><div class="kt-row sy-len"><label>話の長さ <input class="kt-in tl" type="number" min="10" max="999" step="10" value="120"></label><span class="seg"></span></div><div class="sy-bar br"></div><ol class="sy-bt bt kt-grow kt-scroll"></ol><div class="kt-verdict res"></div></div>',
         init:(el) => { let unit = 'ページ';
           const run = () => { const n = Math.max(10, Math.min(999, +$(el, '.tl').value || 120)), b = SYC.beats(n);
@@ -75,7 +75,7 @@ TABS.push({ id:'chara', label:'登場人物', icon:'🎭',
   intro:'AI に書いてもらった文では、<b>人物の口調</b>がだんだんずれていくことがよくあります。<b>人物の設定（一人称・語尾・望み・弱点）</b>を表にして毎回渡し、できた文を見比べます。',
   sections:[
     C('触って理解する', [
-      { name:'口調のぶれを見つける', en:'Character voice check', h:380, wide:true, tags:['体験','最重要'],
+      { name:'口調のぶれを見つける', en:'Character voice check', h:0, wide:true, tags:['体験','最重要'],
         demo:'<div class="kt"><div class="kt-row sy-set"><label>一人称 <input class="kt-in fs" value="僕" size="4"></label><label>語尾 <input class="kt-in ed" value="よ、かな、ね" size="9"></label></div><textarea class="kt-in src sy-src" spellcheck="false" aria-label="せりふ（1行に1つ）"></textarea><ul class="sy-vc vc kt-grow kt-scroll"></ul><div class="kt-verdict res"></div></div>',
         init:(el) => { const ta = $(el, '.src'); ta.value = LINES;
           const run = () => { const r = SYC.voice({ first:$(el, '.fs').value, end:$(el, '.ed').value }, ta.value);

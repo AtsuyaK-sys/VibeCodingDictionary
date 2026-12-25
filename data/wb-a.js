@@ -11,7 +11,7 @@ const fall = (list, total) => list.map(x => `<div class="r"><span title="${esc(x
 window.WBX = { S, C, T, verdict, opts, fall };
 
 /* ================= 1. 表示までの旅 ================= */
-const UC = { protocol:['#7c3aed', '約束ごと（スキーム）', 'どの方式で話すか。<code>https</code> は暗号化された HTTP。'], host:['#0d9488', 'ホスト名', 'どのサーバーか。DNS で番号（IPアドレス）に変わる。'], port:['#ea580c', 'ポート', 'サーバーの「窓口の番号」。https は 443、http は 80 なら省略できる。'], path:['#2563eb', 'パス', 'サーバーの中の、どのページ・データか。'], query:['#db2777', 'クエリ', '<code>?</code> から後ろの追加の条件。<code>&amp;</code> で区切る。'], hash:['#64748b', 'ハッシュ', 'ページの中の位置。<b>サーバーには送られない</b>。'] };
+const UC = { protocol:['#8c2339', '約束ごと（スキーム）', 'どの方式で話すか。<code>https</code> は暗号化された HTTP。'], host:['#137687', 'ホスト名', 'どのサーバーか。DNS で番号（IPアドレス）に変わる。'], port:['#ee8a2e', 'ポート', 'サーバーの「窓口の番号」。https は 443、http は 80 なら省略できる。'], path:['#233f9f', 'パス', 'サーバーの中の、どのページ・データか。'], query:['#a3bf3f', 'クエリ', '<code>?</code> から後ろの追加の条件。<code>&amp;</code> で区切る。'], hash:['#7b8490', 'ハッシュ', 'ページの中の位置。<b>サーバーには送られない</b>。'] };
 const URLS = ['https://shop.example.com:8443/items/42?color=red&size=M#review', 'https://example.com/', 'http://localhost:3000/api/todos?done=true', 'https://example.com/検索?q=りんご ジャム'];
 TABS.push({ id:'journey', label:'表示までの旅', icon:'🧭',
   intro:'URL を入れて Enter を押してから、ページが見えるまでの<b>1秒足らずの旅</b>を追います。途中で何が起きているかを知ると、「遅い」「つながらない」「表示がおかしい」ときに、<b>どこを見ればよいか</b>が分かります。用語だけ知りたいときは <a href="glossary.html#web">開発用語辞典</a>、公開の手順は <a href="deploy.html">公開のしかた辞典</a> へ。',
@@ -23,7 +23,7 @@ TABS.push({ id:'journey', label:'表示までの旅', icon:'🧭',
         desc:'数字は、しくみを見るための例です。実際の時間は、次のタブ以降の「本物を見る」や、開発者ツールの Network で確かめられます。',
         prompt:'このサイトの表示が遅いです。DNS・接続・最初の返事（TTFB）・ファイルの受け取り・描画のどこに時間がかかっているかを切り分ける手順を、開発者ツールの画面のどこを見るかまで含めて教えて。それぞれの場合の直し方も書いて。' },
       { name:'URL を分解する', en:'Anatomy of a URL', h:430, wide:true, tags:['体験','基本'],
-        demo:'<div class="kt"><div class="wb-ctl"><b>URL</b><input type="text" class="u" aria-label="URL" spellcheck="false"></div><div class="sg"></div><div class="wb-url v"></div><div class="wb-kv kv"></div></div>',
+        demo:'<div class="kt"><div class="wb-ctl"><b>URL</b><input type="text" class="u" aria-label="URL" spellcheck="false"></div><div class="sg"></div><div class="wb-url v"></div><div class="wb-kv six kv"></div></div>',
         init:(el) => { const draw = () => { let u; try{ u = new URL($(el, '.u').value); if (!/^https?:$/.test(u.protocol)) throw 0; }catch(e){ $(el, '.v').innerHTML = ''; $(el, '.kv').innerHTML = '<b>—</b><span>URL の形になっていません。<code>https://</code> から書いてください。</span>'; return; }
             const part = [['protocol', u.protocol + '//'], ['host', u.hostname], ['port', u.port ? ':' + u.port : ''], ['path', u.pathname], ['query', u.search], ['hash', u.hash]];
             $(el, '.v').innerHTML = part.filter(p => p[1]).map(([k, t]) => `<span style="--c:${UC[k][0]}">${esc(t)}</span>`).join('');
@@ -33,7 +33,7 @@ TABS.push({ id:'journey', label:'表示までの旅', icon:'🧭',
         desc:'日本語や空白は、<code>%E6%A4%9C…</code> のような記号に変わって送られます（URL エンコード）。クエリにパスワードや個人情報を入れると、<b>履歴やサーバーの記録に残る</b>ので避けます。',
         prompt:'検索画面の条件（キーワード・分類・ページ番号）を URL のクエリに入れて、URL を共有すると同じ結果が開けるようにして。日本語や & を含む値も正しく扱い（URLSearchParams を使う）、個人情報は URL に入れないで。' },
       { name:'クライアントとサーバー', en:'Client & server', h:380, tags:['基本'],
-        demo:'<div class="sx" style="position:absolute;inset:0"></div>',
+        demo:'<div class="sx"></div>',
         init:(el) => seq($(el, '.sx'), { actors:[{ icon:'🧑', label:'あなた' }, { icon:'🌐', label:'ブラウザ' }, { icon:'🖥', label:'サーバー' }, { icon:'🗄', label:'データベース' }], steps:[{ f:0, t:1, label:'URL を入れる' , note:'あなたが頼むのは<b>ブラウザ</b>。ブラウザが代わりに通信します。' }, { f:1, t:2, label:'GET /items', note:'ブラウザ（クライアント）が、サーバーに<b>お願い（リクエスト）</b>を送ります。' }, { f:2, t:3, label:'商品を探す', note:'サーバーが、必要ならデータベースに聞きます。<b>ブラウザは直接データベースに触りません</b>。' }, { f:3, t:2, label:'商品の一覧', dash:true, note:'データベースの返事。' }, { f:2, t:1, label:'200 OK＋HTML', dash:true, good:true, note:'サーバーが<b>返事（レスポンス）</b>を返します。番号 200 は「成功」。' }, { f:1, t:2, label:'GET /style.css', note:'HTML の中に書かれた CSS・JS・画像を、<b>追加で</b>お願いします。1ページで何十回も通信します。' }, { f:2, t:1, label:'200 OK＋CSS', dash:true, note:'返事。' }, { f:1, t:0, label:'画面に表示', good:true, note:'HTML・CSS・画像がそろって、画面に描かれます。' }] }),
         desc:'いつも<b>ブラウザから話しかけ、サーバーが答える</b>のが基本です。サーバーから先に話しかけることは（特別な方法を除いて）できません。' },
     ], null, true),
@@ -52,10 +52,10 @@ TABS.push({ id:'journey', label:'表示までの旅', icon:'🧭',
 /* ================= 2. DNS ================= */
 const TTLS = [[60, '1分'], [300, '5分'], [3600, '1時間'], [86400, '1日']];
 const dur = (s) => s < 60 ? s + '秒' : s < 3600 ? Math.round(s / 60) + '分' : (Math.round(s / 360) / 10) + '時間';
-const A4 = [{ icon:'🌐', label:'ブラウザ' }, { icon:'📒', label:'DNSリゾルバー' }, { icon:'🗺', label:'ルート・.com' }, { icon:'🏢', label:'example.com の DNS' }];
+const A4 = [{ icon:'🌐', label:'ブラウザ' }, { icon:'📒', label:'DNS<wbr>リゾルバー' }, { icon:'🗺', label:'ルート・<wbr>.com' }, { icon:'🏢', label:'example<wbr>.com の DNS' }];
 const DNSQ = [
-  [{ f:0, t:0, label:'覚えている？', note:'まず自分（ブラウザとパソコン）の記憶を見ます。ありません。' }, { f:0, t:1, label:'www.example.com は？', note:'プロバイダーなどの「リゾルバー」に聞きます。' }, { f:1, t:2, label:'.com の担当は？', note:'リゾルバーは、世界の入口（ルート）から順に聞きます。' }, { f:2, t:1, label:'example.com はあちら', dash:true, note:'「その名前の担当はこの DNS サーバーです」と教わります。' }, { f:1, t:3, label:'www の番号は？', note:'担当の DNS サーバー（あなたが設定した所）に聞きます。' }, { f:3, t:1, label:'203.0.113.10（TTL 300）', dash:true, note:'番号と、<b>覚えておいてよい秒数（TTL）</b>が返ります。' }, { f:1, t:0, label:'203.0.113.10', dash:true, good:true, note:'リゾルバーもブラウザも、TTL の間これを覚えます。' }],
-  [{ f:0, t:0, label:'覚えている？', note:'まず自分の記憶を見ます。期限切れでした。' }, { f:0, t:1, label:'www.example.com は？', note:'リゾルバーに聞きます。' }, { f:1, t:0, label:'203.0.113.10（記憶から）', dash:true, good:true, note:'リゾルバーが覚えていたので、<b>世界中に聞かずに</b>すぐ返ります。ほかの人が先に聞いていても同じです。' }],
+  [{ f:0, t:0, label:'覚えている？', note:'まず自分（ブラウザとパソコン）の記憶を見ます。ありません。' }, { f:0, t:1, label:'www.example<wbr>.com は？', note:'プロバイダーなどの「リゾルバー」に聞きます。' }, { f:1, t:2, label:'.com の担当は？', note:'リゾルバーは、世界の入口（ルート）から順に聞きます。' }, { f:2, t:1, label:'example<wbr>.com はあちら', dash:true, note:'「その名前の担当はこの DNS サーバーです」と教わります。' }, { f:1, t:3, label:'www の番号は？', note:'担当の DNS サーバー（あなたが設定した所）に聞きます。' }, { f:3, t:1, label:'203.0.113.10（TTL 300）', dash:true, note:'番号と、<b>覚えておいてよい秒数（TTL）</b>が返ります。' }, { f:1, t:0, label:'203.0.113.10', dash:true, good:true, note:'リゾルバーもブラウザも、TTL の間これを覚えます。' }],
+  [{ f:0, t:0, label:'覚えている？', note:'まず自分の記憶を見ます。期限切れでした。' }, { f:0, t:1, label:'www.example<wbr>.com は？', note:'リゾルバーに聞きます。' }, { f:1, t:0, label:'203.0.113.10（記憶から）', dash:true, good:true, note:'リゾルバーが覚えていたので、<b>世界中に聞かずに</b>すぐ返ります。ほかの人が先に聞いていても同じです。' }],
   [{ f:0, t:1, label:'ww.example.com は？', note:'打ち間違えた名前を聞きます。' }, { f:1, t:3, label:'ww の番号は？', note:'担当の DNS サーバーまで聞きに行きます。' }, { f:3, t:1, label:'そんな名前はない（NXDOMAIN）', dash:true, bad:true, note:'「ない」という答えが返ります。' }, { f:1, t:0, label:'NXDOMAIN', dash:true, bad:true, note:'ブラウザは「サーバーの IP アドレスが見つかりません」と表示します。<b>「ない」という答えもしばらく覚えられる</b>ので、設定直後は少し待ちます。' }],
 ];
 TABS.push({ id:'dns', label:'DNS', icon:'📒',
@@ -63,7 +63,7 @@ TABS.push({ id:'dns', label:'DNS', icon:'📒',
   sections:[
     C('触って理解する', [
       { name:'名前から番号を調べる道のり', en:'DNS resolution', h:440, wide:true, tags:['体験','最重要'],
-        demo:'<div style="position:absolute;inset:0;display:flex;flex-direction:column"><div class="sg" style="padding:10px 44px 0 12px"></div><div class="sx" style="position:relative;flex:1;min-height:0"></div></div>',
+        demo:'<div class="wb-sq"><div class="sg"></div><div class="sx"></div></div>',
         init:(el) => { let stop; $(el, '.sg').append(seg(['はじめて', '覚えているとき', '名前の打ち間違い'], (i) => { if (stop) stop(); stop = seq($(el, '.sx'), { actors:A4, steps:DNSQ[i] }); }, 0).el); return () => stop && stop(); },
         desc:'あなたが設定するのは、いちばん右の「example.com の DNS」です。そこを変えても、途中で覚えている人には、<b>期限（TTL）が切れるまで</b>古い番号が返ります。',
         prompt:'ドメイン【example.com】の DNS を【移行元】から【移行先】に変えます。メール（MX・SPF・DKIM）を止めずに移す手順を、①事前に TTL を短くする、②レコードの一覧を控える、③切り替え、④確認、⑤元に戻す方法、の順に書いて。' },
@@ -114,7 +114,7 @@ TABS.push({ id:'http', label:'HTTP', icon:'⇄',
           clear(); },
         desc:'この見本は、このページの中だけで動く小さなサーバーです（外には送りません）。<b>メソッドとパスの組み合わせ</b>で意味が決まります。',
         prompt:'【扱うもの：例 予約】の API を設計して。一覧・1件・作成・更新・削除について、メソッド・URL・成功と失敗のステータス番号・リクエストとレスポンスの JSON 例を表にして。エラーの形は全部そろえ、二重送信の防ぎ方も書いて。' },
-      { name:'番号の意味（ステータスコード）', en:'Status codes', h:340, tags:['基本'],
+      { name:'番号の意味（ステータスコード）', en:'Status codes', h:340, wide:true, tags:['基本'],
         demo:'<div class="kt"><div class="sg"></div><div class="wb-big b"></div><div class="kt-verdict nt"></div><div class="kt-note">最初の1けたで、<b>だれの問題か</b>が分かります。</div></div>',
         init:(el) => { $(el, '.sg').append(seg(CODE.map(c => c[0]), (i) => { $(el, '.b').textContent = `${CODE[i][0]}：${CODE[i][1]}`; verdict($(el, '.nt'), ['', 'ok', '', 'warn', 'bad'][i], CODE[i][2]); }, 3).el); },
         desc:'4xx なら<b>送り方・URL・ログイン</b>を、5xx なら<b>サーバーの記録（ログ）</b>を見ます。「エラーなのに 200 を返す API」は、失敗に気づけないので避けます。' },
@@ -150,14 +150,14 @@ TABS.push({ id:'https', label:'HTTPS', icon:'🔒',
   sections:[
     C('触って理解する', [
       { name:'途中の人には何が見える？', en:'What eavesdroppers see', h:430, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="sg"></div><div class="wb-list out"></div><div class="kt-note nt"></div></div>',
+        demo:'<div class="kt"><div class="sg"></div><div class="wb-list two out"></div><div class="kt-note nt"></div></div>',
         init:(el) => { $(el, '.sg').append(seg(['http://（暗号化なし）', 'https://（暗号化あり）'], (i) => { $(el, '.out').innerHTML = SEE.map(s => { const v = s[1 + i]; return `<div class="${v === 1 ? 'ng' : v === 2 ? 'wr' : 'ok'}">${v === 1 ? '見える' : v === 2 ? '見えることが多い' : '見えない'}　<b>${s[0]}</b></div>`; }).join('').replace('見える　<b>途中での書き換え', 'できる　<b>途中での書き換え').replace('見えない　<b>途中での書き換え', 'できない（気づける）　<b>途中での書き換え'); $(el, '.nt').innerHTML = i ? 'ドメイン名は、DNS や接続の最初のあいさつ（SNI）から分かることが多いです。これも隠す新しい技術（ECH）もあります。' : '同じ Wi-Fi の人、途中の機器の管理者などに、<b>全部読まれ、書き換えられます</b>。'; }, 0).el); },
         desc:'HTTPS でも、<b>サーバーの持ち主には全部見えます</b>。また、会社のパソコンでは、会社が中身を確認できるように設定していることがあります。' },
       { name:'暗号化が始まるまで（TLS）', en:'TLS 1.3 handshake', h:440, tags:['体験'],
-        demo:'<div class="sx" style="position:absolute;inset:0"></div>',
+        demo:'<div class="sx"></div>',
         init:(el) => seq($(el, '.sx'), { actors:[{ icon:'🌐', label:'ブラウザ' }, { icon:'🖥', label:'サーバー' }, { icon:'🏛', label:'認証局' }], steps:[{ f:2, t:1, label:'証明書を発行（事前に）', dash:true, note:'サーバーの持ち主は、前もって<b>認証局</b>（Let\'s Encrypt など）から証明書をもらいます。「このドメインの持ち主です」という証明です。' }, { f:0, t:1, label:'あいさつ＋鍵の材料', note:'使える暗号の方式と、鍵を作るための材料を送ります。' }, { f:1, t:0, label:'鍵の材料＋証明書', dash:true, note:'サーバーも材料と<b>証明書</b>を返します。材料がそろうと、2人だけの<b>同じ鍵</b>が作れます。鍵そのものは送りません。' }, { f:0, t:0, label:'証明書を確認', note:'①信頼できる認証局か、②<b>ドメイン名が合うか</b>、③<b>期限内か</b>、を確かめます。だめなら警告画面。' }, { f:0, t:1, label:'🔒 GET /', good:true, note:'ここからの会話はすべて暗号化されます。' }, { f:1, t:0, label:'🔒 200 OK', dash:true, good:true, note:'返事も暗号化されています。' }] }),
         desc:'TLS 1.3 では、あいさつの<b>1往復</b>で準備が終わります。' },
-      { name:'証明書の期限はどんどん短くなる', en:'Certificate lifetimes', h:370, tags:['2026年','重要'],
+      { name:'証明書の期限はどんどん短くなる', en:'Certificate lifetimes', h:370, wide:true, tags:['2026年','重要'],
         demo:'<div class="kt"><div class="wb-wf out"></div><div class="kt-verdict warn">手で更新していると、年に何回も作業が必要になり、<b>更新忘れでサイトが止まります</b>。自動更新（ACME）が前提になっています。</div></div>',
         init:(el) => { $(el, '.out').innerHTML = CERT.map(c => `<div class="r"><span>${c[0]}</span><div class="tk"><i style="left:0;width:${c[1] / 398 * 100}%"></i></div><em>${c[1]}日</em></div>`).join(''); },
         desc:'業界団体（CA/Browser Forum）が決めた上限です。Let\'s Encrypt は、標準の期限を 2027年2月10日に64日、2028年2月16日に45日へ短くすると案内しています（2026年12月に確認）。',
@@ -181,7 +181,7 @@ TABS.push({ id:'state', label:'Cookieと保存', icon:'🍪',
   sections:[
     C('触って理解する', [
       { name:'この Cookie は送られる？', en:'Cookie attributes', h:560, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="wb-ctl two"><b>Domain</b><select class="d" aria-label="Domain"></select><b>Path</b><select class="p" aria-label="Path"></select><b>SameSite</b><select class="s" aria-label="SameSite"></select><b>その他</b><span class="wb-chk"><label><input type="checkbox" class="sc" checked>Secure</label><label><input type="checkbox" class="ho" checked>HttpOnly</label></span></div><pre class="wb-raw hd"></pre><div class="wb-list out kt-grow"></div></div>',
+        demo:'<div class="kt"><div class="wb-ctl two"><b>Domain</b><select class="d" aria-label="Domain"></select><b>Path</b><select class="p" aria-label="Path"></select><b>SameSite</b><select class="s" aria-label="SameSite"></select><b>その他</b><span class="wb-chk"><label><input type="checkbox" class="sc" checked>Secure</label><label><input type="checkbox" class="ho" checked>HttpOnly</label></span></div><pre class="wb-raw hd"></pre><div class="wb-list two out"></div></div>',
         init:(el) => { $(el, '.d').innerHTML = opts([['', 'なし（app だけ）'], ['example.com', 'example.com']]); $(el, '.p').innerHTML = opts(['/', '/mypage']); $(el, '.s').innerHTML = opts([['Lax', 'Lax'], ['Strict', 'Strict'], ['None', 'None'], ['', '（指定しない）']]);
           const draw = () => { const c = { domain:$(el, '.d').value, path:$(el, '.p').value, samesite:$(el, '.s').value, secure:$(el, '.sc').checked }, ho = $(el, '.ho').checked; $(el, '.hd').innerHTML = `<i>app.example.com からの返事</i>\n<b>Set-Cookie</b>: sid=8f3a; Path=${c.path}${c.domain ? '; Domain=' + c.domain : ''}${c.secure ? '; Secure' : ''}${ho ? '; HttpOnly' : ''}${c.samesite ? '; SameSite=' + c.samesite : ''}; Max-Age=604800`;
             const rows = CKQ.map(q => { const r = W.cookie(c, 'app.example.com', { url:q[1], from:q[2] }); return `<div class="${r.send ? (r.maybe ? 'wr' : 'ok') : 'ng'}"><b>${r.send ? (r.maybe ? '△ ブラウザしだい' : '○ 送られる') : '× 送られない'}</b>　${q[0]}<br><small>${r.why}</small></div>`; }); const dead = c.samesite === 'None' && !c.secure; rows.push(`<div class="${dead ? 'ng' : ho ? 'ok' : 'wr'}"><b>${dead ? '× 保存されない' : ho ? '○ 守られる' : '△ 読める'}</b>　ページの JavaScript（document.cookie）から読む<br><small>${dead ? '保存されていないので読めません' : ho ? '<code>HttpOnly</code> なので、スクリプトからは読めません（盗まれにくい）' : '悪いスクリプトが混ざると、札を盗まれます'}</small></div>`); $(el, '.out').innerHTML = rows.join(''); };
@@ -189,7 +189,7 @@ TABS.push({ id:'state', label:'Cookieと保存', icon:'🍪',
         desc:'ログインの札は <code>Secure; HttpOnly; SameSite=Lax; Path=/</code>、<code>Domain</code> なし、が出発点です。名前を <code>__Host-</code> で始めると、<code>Secure</code>・<code>Path=/</code>・<code>Domain</code> なしを<b>ブラウザが強制</b>してくれます。',
         prompt:'このアプリのログイン用 Cookie の属性（Secure・HttpOnly・SameSite・Path・Domain・期限）を確認して、安全な設定に直して。__Host- の接頭辞が使えるかも判断して。別ドメインの API に Cookie を送る必要がある場合は、その理由と代わりの構成も示して。' },
       { name:'ログインが続くしくみ', en:'Stateless + cookie', h:420, tags:['体験','基本'],
-        demo:'<div style="position:absolute;inset:0;display:flex;flex-direction:column"><div class="sg" style="padding:10px 44px 0 12px"></div><div class="sx" style="position:relative;flex:1;min-height:0"></div></div>',
+        demo:'<div class="wb-sq"><div class="sg"></div><div class="sx"></div></div>',
         init:(el) => { let stop; const A = [{ icon:'🌐', label:'ブラウザ' }, { icon:'🖥', label:'サーバー' }]; const Q = [[{ f:0, t:1, label:'POST /login', note:'ID とパスワードを送ります。' }, { f:1, t:0, label:'200 OK（札なし）', dash:true, note:'成功。でも札を渡していません。' }, { f:0, t:1, label:'GET /mypage', note:'次のお願い。' }, { f:1, t:0, label:'401 だれですか？', dash:true, bad:true, note:'サーバーにとっては<b>初対面</b>。さっきの人だと分かりません。' }], [{ f:0, t:1, label:'POST /login', note:'ID とパスワードを送ります。' }, { f:1, t:0, label:'Set-Cookie: sid=8f3a', dash:true, note:'「この札を次から見せて」と渡します。' }, { f:0, t:1, label:'GET /mypage＋Cookie: sid=8f3a', note:'ブラウザが<b>自動で</b>札を見せます。' }, { f:1, t:1, label:'8f3a は さくらさん', note:'サーバーが札から人を調べます。' }, { f:1, t:0, label:'200 さくらさんのページ', dash:true, good:true, note:'ログインが続いて見えます。' }, { f:0, t:1, label:'POST /logout', note:'ログアウト。' }, { f:1, t:0, label:'札を無効にする', dash:true, note:'サーバー側で札を<b>無効</b>にし、ブラウザの Cookie も消します。片方だけだと、盗まれた札が使えてしまいます。' }]]; $(el, '.sg').append(seg(['Cookie なし', 'Cookie あり'], (i) => { if (stop) stop(); stop = seq($(el, '.sx'), { actors:A, steps:Q[i] }); }, 0).el); return () => stop && stop(); },
         desc:'札（セッションID）は、<b>推測できない長い乱数</b>にします。パスワードや個人情報そのものを Cookie に入れてはいけません。' },
       { name:'ブラウザに保存してみる', en:'Web storage, live', h:400, tags:['体験'],

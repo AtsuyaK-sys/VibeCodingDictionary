@@ -23,15 +23,15 @@ TABS.push({ id:'basics', label:'基本の考え方', icon:'🧭',
   sections:[
     C('まず体験する', [
       { name:'ブラウザの値は書き換えられる', en:'Never trust the client', h:310, tags:['最重要','体験'],
-        demo:'<div class="kt"><div class="sc-card sc-price"><span>プロプラン（1年）</span><span class="p">¥12,000</span></div><div class="kt-lbl">ブラウザからサーバーへ送られるデータ</div><div class="kt-code req"></div><div class="kt-row"><button class="kt-btn tamper">🛠 開発者ツールで価格を ¥1 に書き換える</button></div><div class="kt-row"><span class="kt-lbl">サーバーの作り</span><span class="sw"></span></div><div class="kt-row"><button class="kt-btn pri buy">購入する</button><button class="kt-btn sm reset">元に戻す</button></div><div class="kt-verdict res">「購入する」を押すと、サーバーがどう処理するかが表示されます。</div></div>',
+        demo:'<div class="kt"><div class="sc-card sc-price"><span>プロプラン（1年）</span><span class="p">¥12,000</span></div><div class="kt-lbl">ブラウザからサーバーへ送られるデータ</div><div class="kt-code req"></div><div class="kt-row"><button class="kt-btn tamper">開発者ツールで価格を ¥1 に書き換える</button></div><div class="kt-row"><span class="kt-lbl">サーバーの作り</span><span class="sw"></span></div><div class="kt-row"><button class="kt-btn pri buy">購入する</button><button class="kt-btn sm reset">元に戻す</button></div><div class="kt-verdict res">「購入する」を押すと、サーバーがどう処理するかが表示されます。</div></div>',
         init:(el) => { let price = 12000, check = 0; const req = $(el, '.req'), p = $(el, '.p'), res = $(el, '.res');
           const draw = () => { req.innerHTML = `POST /api/checkout\n{ "plan": "pro", "price": <span class="${price !== 12000 ? 'x' : 'g'}">${price}</span> }`; p.classList.toggle('x', price !== 12000); };
           $(el, '.sw').replaceWith(seg(['送られた価格を使う', 'サーバーで決め直す'], i => { check = i; verdict(res, '', '「購入する」を押すと、サーバーがどう処理するかが表示されます。'); }).el);
           $(el, '.tamper').onclick = () => { price = 1; draw(); };
           $(el, '.reset').onclick = () => { price = 12000; draw(); verdict(res, '', '元に戻しました。'); };
           $(el, '.buy').onclick = () => {
-            if (check) verdict(res, 'ok', `✅ サーバーはDBの料金表から <b>¥12,000</b> を取り出して決済しました。${price !== 12000 ? `ブラウザから届いた ¥${price} は無視されます。` : ''}`);
-            else if (price !== 12000) verdict(res, 'bad', '❌ <b>¥1 で1年分が買えてしまいました。</b> サーバーが、ブラウザから届いた価格をそのまま信じたためです。');
+            if (check) verdict(res, 'ok', `✓ サーバーはDBの料金表から <b>¥12,000</b> を取り出して決済しました。${price !== 12000 ? `ブラウザから届いた ¥${price} は無視されます。` : ''}`);
+            else if (price !== 12000) verdict(res, 'bad', '✗ <b>¥1 で1年分が買えてしまいました。</b> サーバーが、ブラウザから届いた価格をそのまま信じたためです。');
             else verdict(res, 'warn', '⚠ 今回は正しい価格でしたが、この作りだと誰でも価格を書き換えて送れます。'); };
           draw(); },
         desc:'ブラウザ（フロントエンド）で動くものは、利用者が<b>見ることも書き換えることも自由</b>です。価格・ポイント・ユーザーID・「管理者かどうか」などは、必ず<b>サーバー側で決め直す・確かめる</b>。これがすべてのセキュリティの出発点です。',
@@ -45,7 +45,7 @@ TABS.push({ id:'basics', label:'基本の考え方', icon:'🧭',
           inp.addEventListener('input', upd);
           $(el, '.d1').onclick = () => verdict(res, 'warn', `「${esc(dec.decode(Uint8Array.from(atob($(el, '.e').textContent), c => c.charCodeAt(0))))}」に戻りました。<b>エンコードは鍵なしで誰でも戻せる</b>ので、隠す目的には使えません。`);
           $(el, '.d2').onclick = async () => { const pt = await crypto.subtle.decrypt({ name:'AES-GCM', iv:last.iv }, k1, last.ct); verdict(res, 'ok', `「${esc(dec.decode(pt))}」に戻りました。<b>暗号化は鍵を持っている人だけ</b>が元に戻せます。`); };
-          $(el, '.d3').onclick = async () => { try{ await crypto.subtle.decrypt({ name:'AES-GCM', iv:last.iv }, k2, last.ct); }catch(e){ verdict(res, 'bad', '❌ 復号に失敗しました。<b>違う鍵では元に戻せません</b>（改ざんも検知されます）。'); } }; },
+          $(el, '.d3').onclick = async () => { try{ await crypto.subtle.decrypt({ name:'AES-GCM', iv:last.iv }, k2, last.ct); }catch(e){ verdict(res, 'bad', '✗ 復号に失敗しました。<b>違う鍵では元に戻せません</b>（改ざんも検知されます）。'); } }; },
         desc:'3つは目的がまったく違います。<b>エンコード</b>（Base64など）は形式を変えるだけで誰でも戻せる。<b>ハッシュ</b>（SHA-256など）は元に戻せない「指紋」で、パスワードの保存や改ざん検知に使う。<b>暗号化</b>（AESなど）は鍵がある人だけ戻せる。「Base64にしたから安全」は典型的な誤解です。',
         prompt:'このコードで「暗号化」と書かれている処理が、本当に暗号化（鍵が必要）なのか、エンコード（誰でも戻せる）なのか、ハッシュ（戻せない）なのかを確認して、目的に合っていなければ直して。' },
       { name:'電子署名で改ざんを見抜く', en:'Digital signature', h:320, tags:['仕組み','体験'],
@@ -55,7 +55,7 @@ TABS.push({ id:'basics', label:'基本の考え方', icon:'🧭',
           $(el, '.sign').onclick = async () => { sig = await crypto.subtle.sign({ name:'ECDSA', hash:'SHA-256' }, keys.privateKey, enc.encode(msg.value)); $(el, '.sg').textContent = b64(sig); verdict(res, '', '署名しました。メッセージと署名をいっしょに送ります。'); };
           $(el, '.tamper').onclick = () => { msg.value = msg.value.replace('10,000', '100,000').replace('佐藤', '田中'); verdict(res, 'warn', '途中の誰かがメッセージを書き換えました。署名はそのままです。'); };
           $(el, '.verify').onclick = async () => { if (!sig){ verdict(res, 'warn', '先に①で署名してください。'); return; } const ok = await crypto.subtle.verify({ name:'ECDSA', hash:'SHA-256' }, keys.publicKey, sig, enc.encode(msg.value));
-            verdict(res, ok ? 'ok' : 'bad', ok ? '✅ 検証成功：<b>本人が書いた・途中で変わっていない</b>ことが確かめられました。' : '❌ 検証失敗：<b>署名と中身が合いません。改ざんされています</b>。'); }; },
+            verdict(res, ok ? 'ok' : 'bad', ok ? '✓ 検証成功：<b>本人が書いた・途中で変わっていない</b>ことが確かめられました。' : '✗ 検証失敗：<b>署名と中身が合いません。改ざんされています</b>。'); }; },
         desc:'<b>秘密鍵で署名し、公開鍵で検証</b>します。1文字でも変わると検証に失敗するので、「誰が書いたか」と「途中で変わっていないか」が分かります。JWTトークン、Stripeなどの<b>Webhookの検証</b>、アプリのコード署名、HTTPSの証明書で使われています。',
         prompt:'外部サービスから届くWebhookは、公式ドキュメントの方法で署名を検証してから処理するようにして。検証に失敗したリクエストは400で拒否し、ログに残して。' },
     ], null, true),
@@ -92,7 +92,7 @@ TABS.push({ id:'basics', label:'基本の考え方', icon:'🧭',
       T('ハッシュ関数', 'Hash（SHA-256など）', '任意のデータから固定長の「指紋」を作る。元に戻せない・少しの違いで全く別の値になる。ファイルの改ざん検知、パスワード保存（専用の遅いハッシュ）に使う。'),
       T('HMAC', 'Hash-based Message Authentication Code', '秘密の鍵を混ぜて作るハッシュ。鍵を知っている人同士で「改ざんされていない」ことを確かめる。JWT（HS256）やWebhookの署名に使われる。'),
       T('ソルト／ペッパー', 'Salt / Pepper', 'ソルト＝パスワードごとに混ぜるランダムな値（DBに一緒に保存）。同じパスワードでも違うハッシュになる。ペッパー＝全体で共通の秘密の値（DBとは別に保管）。'),
-      T('暗号学的に安全な乱数', 'CSPRNG', 'トークン・パスワードリセットURL・招待コードには、予測できない乱数を使う。JSなら <code>crypto.getRandomValues()</code> / <code>crypto.randomUUID()</code>。<code>Math.random()</code> は予測されうるので使わない。', 'トークンや招待コードの生成に Math.random() を使っている箇所を探して、crypto.randomUUID() か crypto.getRandomValues() に置き換えて。', null, { code:'// ✅ 安全\nconst token = crypto.randomUUID();\nconst bytes = crypto.getRandomValues(new Uint8Array(32));\n\n// ❌ 予測されうる\nconst bad = Math.random().toString(36).slice(2);' }),
+      T('暗号学的に安全な乱数', 'CSPRNG', 'トークン・パスワードリセットURL・招待コードには、予測できない乱数を使う。JSなら <code>crypto.getRandomValues()</code> / <code>crypto.randomUUID()</code>。<code>Math.random()</code> は予測されうるので使わない。', 'トークンや招待コードの生成に Math.random() を使っている箇所を探して、crypto.randomUUID() か crypto.getRandomValues() に置き換えて。', null, { code:'// ✓ 安全\nconst token = crypto.randomUUID();\nconst bytes = crypto.getRandomValues(new Uint8Array(32));\n\n// ✗ 予測されうる\nconst bad = Math.random().toString(36).slice(2);' }),
       T('証明書・認証局', 'Certificate / CA', 'HTTPSで「このサーバーは本物の example.com です」と保証する電子的な身分証。認証局（CA）が発行する。Let\'s Encrypt で無料取得でき、Vercel・Netlifyなどは自動で設定される。'),
       T('エンドツーエンド暗号化', 'E2EE', '送信者と受信者だけが読める暗号化。途中のサーバー（運営者）も読めない。LINEやSignalのメッセージなど。'),
       T('鍵管理', 'Key management / KMS', '暗号の鍵を安全に作成・保管・交換・廃棄すること。クラウドのKMS（AWS KMS・Google Cloud KMS）を使うと、鍵そのものを触らずに暗号化できる。'),
@@ -140,25 +140,25 @@ TABS.push({ id:'secrets', label:'秘密情報・APIキー', icon:'🔑',
   sections:[
     C('どこに置くと、誰に見える？', [
       { name:'そのキー、誰に見える？', en:'Where secrets leak', h:330, tags:['最重要','体験'],
-        demo:'<div class="kt"><span class="sw"></span><div class="sc-viewers"><div><i>🌍</i>サイトの訪問者</div><div><i>🐙</i>GitHubを見た人</div><div><i>🖥</i>あなたのサーバー</div></div><div class="kt-code cd"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><span class="sw"></span><div class="sc-viewers"><div>サイトの訪問者</div><div>GitHubを見た人</div><div>あなたのサーバー</div></div><div class="kt-code cd"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const vs = $$(el, '.sc-viewers div');
           $(el, '.sw').replaceWith(seg(PLACES.map(p => p.l), i => { const p = PLACES[i];
             vs.forEach((v, j) => { v.className = p.see[j] === 1 ? 'see' : p.see[j] === 2 ? 'own' : p.see[j] === -1 ? '' : 'safe'; });
-            $(el, '.cd').textContent = p.code; verdict($(el, '.res'), p.v, (p.v === 'ok' ? '✅ ' : '❌ ') + p.note); }).el); },
+            $(el, '.cd').textContent = p.code; verdict($(el, '.res'), p.v, (p.v === 'ok' ? '✓ ' : '✗ ') + p.note); }).el); },
         desc:'APIキーを置く場所ごとに、<b>誰がキーを見られるか</b>が変わります。秘密のキーが安全なのは「サーバーの環境変数」だけ。フロントエンド（ブラウザで動くコード）に置いたものは、どんな書き方をしても見えると考えてください。',
         prompt:'このプロジェクトで、秘密のAPIキーがブラウザ側のコードや NEXT_PUBLIC_ / VITE_ 付きの環境変数に含まれていないか全部調べて。見つかったら、サーバー側（API Route / Server Action / Edge Function）から呼ぶ形に書き換えて。' },
       { name:'.env と .gitignore', en:'Keep .env out of Git', h:330, tags:['Git','体験'],
         demo:'<div class="kt"><div class="kt-row"><span class="kt-lbl">.gitignore</span><span class="sw"></span><button class="kt-btn pri push">git push する</button></div><div class="sc-tree tree"></div><div class="kt-code gi"></div><div class="kt-verdict res">「git push する」を押すと、GitHubに上がるファイルが分かります。</div></div>',
         init:(el) => { let on = 0; const F = [['📄', '.env', 1], ['📄', '.env.local', 1], ['📄', '.env.example', 0], ['📄', '.gitignore', 0], ['📁', 'node_modules/', 2], ['📁', 'src/', 0], ['📄', 'package.json', 0]];
-          const draw = (pushed) => { $(el, '.tree').innerHTML = F.map(([ic, n, t]) => { const ig = on && t > 0; const st = !pushed ? (ig ? '除外' : '') : ig ? '上がらない' : t === 1 ? '⚠ 公開された' : 'アップロード'; const cls = pushed ? (ig ? 'ign' : t === 1 ? 'leak' : 'up') : ig ? 'ign' : ''; return `<div class="${cls}">${ic} ${n}<span class="st">${st}</span></div>`; }).join('');
+          const draw = (pushed) => { $(el, '.tree').innerHTML = F.map(([, n, t]) => { const ig = on && t > 0; const st = !pushed ? (ig ? '除外' : '') : ig ? '上がらない' : t === 1 ? '⚠ 公開された' : 'アップロード'; const cls = pushed ? (ig ? 'ign' : t === 1 ? 'leak' : 'up') : ig ? 'ign' : ''; return `<div class="${cls}">${n}<span class="st">${st}</span></div>`; }).join('');
             $(el, '.gi').textContent = on ? '# .gitignore\n.env\n.env.*\n!.env.example\nnode_modules/' : '# .gitignore が無い（または .env の記述が無い）'; };
           $(el, '.sw').replaceWith(seg(['なし', 'あり'], i => { on = i; draw(false); verdict($(el, '.res'), '', '「git push する」を押すと、GitHubに上がるファイルが分かります。'); }).el);
-          $(el, '.push').onclick = () => { draw(true); verdict($(el, '.res'), on ? 'ok' : 'bad', on ? '✅ .env は手元に残り、見本の .env.example だけが共有されました。' : '❌ <b>.env（本物のキー）がGitHubに上がりました。</b> 消しても履歴に残るため、キーを無効化して作り直す必要があります。'); };
+          $(el, '.push').onclick = () => { draw(true); verdict($(el, '.res'), on ? 'ok' : 'bad', on ? '✓ .env は手元に残り、見本の .env.example だけが共有されました。' : '✗ <b>.env（本物のキー）がGitHubに上がりました。</b> 消しても履歴に残るため、キーを無効化して作り直す必要があります。'); };
           draw(false); },
         desc:'<code>.env</code> はキーを書くファイル、<code>.gitignore</code> は「Gitに入れないファイル」の一覧です。<b>最初のコミットより前に</b> .gitignore に .env を書くのが鉄則。中身を空にした <code>.env.example</code> を代わりに共有すると、必要な変数名が仲間に伝わります。',
         prompt:'.gitignore に .env と .env.* を追加し（.env.example は除く）、すでにGitで追跡されている .env があれば追跡をやめて。必要な環境変数の名前だけを書いた .env.example も作って。',
         code:'# .gitignore\n.env\n.env.*\n!.env.example\n\n# すでにコミットしてしまった .env の追跡をやめる（ファイルは手元に残る）\ngit rm --cached .env' },
-      { name:'キーっぽい文字列を探す', en:'Secret scanner', h:420, tags:['チェック','体験'],
+      { name:'キーっぽい文字列を探す', en:'Secret scanner', h:420, wide:true, tags:['チェック','体験'],
         demo:'<div class="kt"><div class="kt-lbl">コードを貼り付け（このページの外には送信されません）</div><textarea class="kt-in mono src" rows="5" aria-label="調べるコード"></textarea><div class="sc-hits hits"></div><div class="sc-scan kt-grow out"></div></div>',
         init:(el) => { const src = $(el, '.src'); src.value = SAMPLE;
           const run = () => { const t = src.value, marks = []; const found = [];
@@ -171,7 +171,7 @@ TABS.push({ id:'secrets', label:'秘密情報・APIキー', icon:'🔑',
         desc:'APIキーには<b>サービスごとに決まった形</b>（<code>sk-</code>・<code>AKIA</code>・<code>ghp_</code> など）があり、パターンで見つけられます。GitHubの<b>シークレットスキャン（プッシュ保護）</b>や <code>gitleaks</code> も同じ仕組みで、コミット前に止めてくれます。SupabaseのキーはJWTなので、中身の role で公開してよいか判断できます。',
         prompt:'コミット前に秘密情報を検出するために、gitleaks を pre-commit フックで動くように設定して。GitHubリポジトリのシークレットスキャンとプッシュ保護を有効にする手順も教えて。' },
       { name:'キーはサーバー経由で使う', en:'Backend proxy (BFF)', h:360, tags:['定番の形'],
-        init:(el) => seq(el, { actors:[{ icon:'🧑', label:'ブラウザ' }, { icon:'🖥', label:'自分のサーバー' }, { icon:'🤖', label:'AIのAPI' }], steps:[
+        init:(el) => seq(el, { actors:[{ label:'ブラウザ' }, { label:'自分のサーバー' }, { label:'AIのAPI' }], steps:[
           { f:0, t:1, label:'POST /api/chat「要約して」', note:'ブラウザは<b>自分のサーバー</b>にだけお願いします。リクエストにAPIキーは入っていません。' },
           { f:1, t:1, label:'ログイン・回数制限を確認', note:'サーバーで<b>ログインしているか・使いすぎていないか</b>を確認します（他人に使われ放題を防ぐ）。' },
           { f:1, t:1, label:'process.env からキーを読む', note:'キーはサーバーの環境変数にだけあります。ブラウザには一切届きません。' },
@@ -274,9 +274,9 @@ TABS.push({ id:'auth', label:'認証（ログイン）', icon:'🪪',
             $(el, '.h1').innerHTML = (salt ? `<small>ソルト ${s1}</small>` : '') + h1; $(el, '.h2').innerHTML = (salt ? `<small>ソルト ${s2}</small>` : '') + h2;
             const same = h1 === h2; $(el, '.h1').classList.toggle('same', same); $(el, '.h2').classList.toggle('same', same);
             const common = COMMON.includes(a.toLowerCase()) || COMMON.includes(b.toLowerCase());
-            if (same) verdict($(el, '.res'), 'bad', '❌ <b>同じハッシュになりました。</b> どちらかのパスワードが分かれば、もう片方も同じだとバレます。');
-            else if (!salt && common) verdict($(el, '.res'), 'bad', '❌ よく使われるパスワードは、ハッシュの<b>逆引き表（レインボーテーブル）</b>ですぐに元が分かります。');
-            else if (salt) verdict($(el, '.res'), 'ok', '✅ ソルトのおかげで、同じパスワードでも別の値になりました。実際には <b>bcrypt / Argon2</b> などの「わざと遅い」ハッシュを使います。');
+            if (same) verdict($(el, '.res'), 'bad', '✗ <b>同じハッシュになりました。</b> どちらかのパスワードが分かれば、もう片方も同じだとバレます。');
+            else if (!salt && common) verdict($(el, '.res'), 'bad', '✗ よく使われるパスワードは、ハッシュの<b>逆引き表（レインボーテーブル）</b>ですぐに元が分かります。');
+            else if (salt) verdict($(el, '.res'), 'ok', '✓ ソルトのおかげで、同じパスワードでも別の値になりました。実際には <b>bcrypt / Argon2</b> などの「わざと遅い」ハッシュを使います。');
             else verdict($(el, '.res'), 'warn', '⚠ ソルトなしだと、同じパスワードの人が同じ値になります。'); };
           $(el, '.sw').replaceWith(seg(['なし', 'あり'], i => { salt = i; run(); }).el); $(el, '.p1').addEventListener('input', run); $(el, '.p2').addEventListener('input', run); },
         desc:'パスワードはDBに<b>そのまま保存せず、ハッシュ（元に戻せない値）にして保存</b>します。さらに人ごとに違う<b>ソルト</b>を混ぜると、同じパスワードでも別の値になり、逆引き表も使えません。このデモはSHA-256で説明していますが、実際には総当たりに強い <b>bcrypt・Argon2・scrypt</b> を使います（認証サービスを使えば自動）。',
@@ -284,19 +284,19 @@ TABS.push({ id:'auth', label:'認証（ログイン）', icon:'🪪',
         code:'import bcrypt from "bcryptjs";\n// 登録時\nconst hash = await bcrypt.hash(password, 12);   // ソルトは自動で含まれる\n// ログイン時\nconst ok = await bcrypt.compare(password, user.password_hash);' },
       { name:'パスワードの強さ', en:'Password strength', h:300, tags:['体験'],
         demo:'<div class="kt"><input class="kt-in mono pw" value="Sakura2024!" aria-label="パスワード"><div class="sc-meter bar"><i></i><i></i><i></i><i></i><i></i></div><div class="kt-row"><b class="lv"></b><span class="kt-lbl ent"></span></div><div class="sc-checks chk"><span>12文字以上</span><span>大文字と小文字</span><span>数字</span><span>記号・日本語など</span><span>よくあるパスワードではない</span></div><div class="kt-verdict res"></div></div>',
-        init:(el) => { const COL = ['#d64545', '#e8590c', '#c27606', '#1f9d63', '#0f766e'], LV = ['とても弱い', '弱い', 'ふつう', '強い', 'とても強い'];
+        init:(el) => { const COL = ['var(--bad)', 'var(--bad)', 'var(--warn)', 'var(--ok)', 'var(--ok)'], LV = ['とても弱い', '弱い', 'ふつう', '強い', 'とても強い'];
           const run = () => { const pw = $(el, '.pw').value, r = strength(pw);
             $$(el, '.bar i').forEach((b, i) => b.style.background = pw && i <= r.s ? COL[r.s] : '');
             $(el, '.lv').textContent = pw ? LV[r.s] : '—'; $(el, '.lv').style.color = COL[r.s]; $(el, '.ent').textContent = pw ? `約 ${Math.round(r.e)} ビット` : '';
             $$(el, '.chk span').forEach((s, i) => s.classList.toggle('on', !!r.checks[i]));
-            const g = 2 ** r.e / 2; verdict($(el, '.res'), r.s >= 3 ? 'ok' : r.s >= 2 ? 'warn' : 'bad', r.common ? '❌ <b>漏えいリストに載っている定番のパスワード</b>です。一瞬で破られます。' : `総当たりにかかる時間の目安：<b>流出したハッシュを高速PCで解析 → ${human(g / 1e10)}</b>／回数制限ありのログイン画面 → ${human(g / 10)}`); };
+            const g = 2 ** r.e / 2; verdict($(el, '.res'), r.s >= 3 ? 'ok' : r.s >= 2 ? 'warn' : 'bad', r.common ? '✗ <b>漏えいリストに載っている定番のパスワード</b>です。一瞬で破られます。' : `総当たりにかかる時間の目安：<b>流出したハッシュを高速PCで解析 → ${human(g / 1e10)}</b>／回数制限ありのログイン画面 → ${human(g / 10)}`); };
           $(el, '.pw').addEventListener('input', run); run(); },
         desc:'強さを決めるのは<b>長さ</b>です。記号を1つ足すより、文字数を増やす方が効きます。今のガイドライン（NIST）では「定期的な変更の強制」「複雑さのルールの強制」より、<b>長さ（8文字以上、できれば15文字以上）と、漏えい済みパスワードの拒否</b>が推奨されています。',
         prompt:'新規登録のパスワードを、最低12文字・最大128文字、空白や日本語も可、Have I Been Pwned の漏えいパスワードと一致したら拒否する、という条件で検証して。強さメーターも表示して。' },
       { name:'セッション方式とトークン方式', en:'Session vs JWT', h:400, tags:['仕組み'],
         demo:'<div class="kt"><div class="kt-row c sw"></div><div class="kt-grow host" style="position:relative"></div></div>',
         init:(el) => { let stop = null; const host = $(el, '.host');
-          const A = [{ icon:'🧑', label:'ブラウザ' }, { icon:'🖥', label:'サーバー' }, { icon:'🗄', label:'セッション保存' }];
+          const A = [{ label:'ブラウザ' }, { label:'サーバー' }, { label:'セッション保存' }];
           const SES = [{ f:0, t:1, label:'POST /login（ID・パスワード）', note:'ログインフォームを送信します。' }, { f:1, t:2, label:'セッション作成 sid=8f3a…', note:'サーバーは<b>ランダムなセッションID</b>を作り、「誰のものか」をDBやRedisに保存します。' }, { f:1, t:0, label:'Set-Cookie: sid=8f3a…', dash:true, note:'セッションIDだけをCookieで返します（HttpOnly・Secure・SameSite）。' }, { f:0, t:1, label:'GET /mypage（Cookie自動送信）', note:'次からはブラウザが<b>Cookieを自動で付けて</b>送ります。' }, { f:1, t:2, label:'sid を照会 → 佐藤', note:'サーバーは毎回、保存先に問い合わせて誰かを調べます。' }, { f:1, t:0, label:'佐藤さんのページ', dash:true, note:'本人のページを返します。' }, { f:1, t:2, label:'ログアウト：セッション削除', good:true, note:'<b>サーバー側で消せば即座に無効</b>。「全端末からログアウト」も簡単です。' }];
           const JWT = [{ f:0, t:1, label:'POST /login（ID・パスワード）', note:'ログインフォームを送信します。' }, { f:1, t:1, label:'秘密鍵で署名したJWTを作る', note:'「user=佐藤, 期限=1時間」などの<b>中身＋署名</b>のトークンを作ります。保存は不要。' }, { f:1, t:0, label:'トークンを返す', dash:true, note:'トークンを返します（HttpOnly Cookie に入れるのが安全）。' }, { f:0, t:1, label:'Authorization: Bearer eyJ…', note:'リクエストのたびにトークンを付けて送ります。' }, { f:1, t:1, label:'署名と期限を検証（DB不要）', note:'サーバーは<b>署名を計算し直すだけ</b>で本物か分かります。複数サーバーでも扱いやすい。' }, { f:1, t:0, label:'結果を返す', dash:true, note:'本人のデータを返します。' }, { f:0, t:0, label:'ログアウト：手元で捨てるだけ', bad:true, note:'<b>発行済みのトークンは期限まで有効</b>なまま。だから期限を短く（15分〜1時間）して、リフレッシュトークンで更新します。' }];
           $(el, '.sw').append(seg(['セッション（Cookie）', 'トークン（JWT）'], i => { stop && stop(); stop = seq(host, { actors:i ? A.slice(0, 2) : A, steps:i ? JWT : SES }); }).el);
@@ -304,7 +304,7 @@ TABS.push({ id:'auth', label:'認証（ログイン）', icon:'🪪',
         desc:'ログイン状態の保ち方は2種類。<b>セッション方式</b>はサーバーに「誰がログイン中か」を保存し、Cookieには番号だけを渡す。すぐ無効化できる。<b>トークン方式（JWT）</b>は署名付きの「通行証」を渡し、サーバーは保存しない。拡張しやすいが、取り消しにくい。Supabase・Firebaseはトークン方式＋自動更新を使っています。',
         prompt:'このアプリのログイン状態の管理方法（セッションかJWTか）と、トークンの保存場所・有効期限・更新方法を説明して。localStorage にトークンを保存しているなら、HttpOnly Cookie に移すべきか判断して。' },
       { name:'JWTの中身と改ざん検知', en:'JWT inspector', h:420, tags:['体験','JWT'],
-        demo:'<div class="kt"><div class="kt-lbl">トークン（ヘッダー.ペイロード.署名）</div><div class="sc-jwt tok"></div><div class="sc-jwtcols kt-grow"><div style="display:flex;flex-direction:column;gap:4px"><div class="kt-lbl">ヘッダー</div><div class="kt-code hd"></div></div><div style="display:flex;flex-direction:column;gap:4px;min-height:0"><div class="kt-lbl">ペイロード（書き換えてみて）</div><textarea class="kt-in pl" aria-label="ペイロード"></textarea></div></div><div class="kt-row"><button class="kt-btn pri ver">サーバーで検証</button><button class="kt-btn resign">秘密鍵で署名し直す</button><button class="kt-btn sm reset">リセット</button></div><div class="kt-verdict res">ペイロードの "role": "user" を "admin" に書き換えて、検証してみてください。</div></div>',
+        demo:'<div class="kt"><div class="kt-lbl">トークン（ヘッダー.ペイロード.署名）</div><div class="sc-jwt tok"></div><div class="sc-jwtcols kt-grow"><div style="display:flex;flex-direction:column;gap:4px"><div class="kt-lbl">ヘッダー</div><div class="kt-code hd"></div></div><div style="display:flex;flex-direction:column;gap:4px"><div class="kt-lbl">ペイロード（書き換えてみて）</div><textarea class="kt-in pl" aria-label="ペイロード"></textarea></div></div><div class="kt-row"><button class="kt-btn pri ver">サーバーで検証</button><button class="kt-btn resign">秘密鍵で署名し直す</button><button class="kt-btn sm reset">リセット</button></div><div class="kt-verdict res">ペイロードの "role": "user" を "admin" に書き換えて、検証してみてください。</div></div>',
         init:(el) => { if (noCrypto(el)) return; const SECRET = 'server-only-secret-key', H = '{"alg":"HS256","typ":"JWT"}'; let sig = '', key;
           const P0 = () => JSON.stringify({ sub:'user_123', name:'佐藤', role:'user', exp:Math.floor(Date.now() / 1000) + 3600 }, null, 1);
           const sign = async (data) => b64u(await crypto.subtle.sign('HMAC', key, enc.encode(data)));
@@ -314,12 +314,12 @@ TABS.push({ id:'auth', label:'認証（ログイン）', icon:'🪪',
           (async () => { key = await crypto.subtle.importKey('raw', enc.encode(SECRET), { name:'HMAC', hash:'SHA-256' }, false, ['sign']); $(el, '.hd').textContent = JSON.stringify(JSON.parse(H), null, 1); reset(); })();
           $(el, '.pl').addEventListener('input', draw);
           $(el, '.ver').onclick = async () => { const [h, p] = parts(); const ok = (await sign(h + '.' + p)) === sig; let body = {}; try{ body = JSON.parse($(el, '.pl').value); }catch(e){}
-            verdict($(el, '.res'), ok ? 'ok' : 'bad', ok ? `✅ 署名が一致。中身は本物です（role: <b>${esc(body.role)}</b>）。` : '❌ <b>署名が一致しません。改ざんされたトークン</b>として拒否します。中身を書き換えても、秘密鍵がなければ正しい署名は作れません。'); };
+            verdict($(el, '.res'), ok ? 'ok' : 'bad', ok ? `✓ 署名が一致。中身は本物です（role: <b>${esc(body.role)}</b>）。` : '✗ <b>署名が一致しません。改ざんされたトークン</b>として拒否します。中身を書き換えても、秘密鍵がなければ正しい署名は作れません。'); };
           $(el, '.resign').onclick = async () => { const [h, p] = parts(); sig = await sign(h + '.' + p); draw(); verdict($(el, '.res'), 'warn', '⚠ 秘密鍵で署名し直しました。<b>秘密鍵が漏れると、誰でも好きな中身（管理者など）のトークンを作れてしまいます</b>。'); };
           $(el, '.reset').onclick = reset; },
         desc:'JWTは「ヘッダー.ペイロード.署名」の3つをBase64URLでつないだもの。<b>中身は暗号化されておらず誰でも読める</b>ので、パスワードや個人情報は入れません。改ざんは<b>署名</b>で見抜きます。サーバーでは <code>decode</code>（読むだけ）ではなく必ず <code>verify</code>（署名の検証）を使います。',
         prompt:'JWTを扱っている箇所で、署名を検証せずにデコードだけしている所がないか確認して（jwt.decode ではなく jwt.verify を使う）。アルゴリズムは固定し、"alg": "none" を受け付けないこと、exp（有効期限）を必ず確認することも徹底して。',
-        code:'import { jwtVerify } from "jose";\nconst secret = new TextEncoder().encode(process.env.JWT_SECRET);\n// ✅ 署名・期限・アルゴリズムを検証する\nconst { payload } = await jwtVerify(token, secret, { algorithms: ["HS256"] });' },
+        code:'import { jwtVerify } from "jose";\nconst secret = new TextEncoder().encode(process.env.JWT_SECRET);\n// ✓ 署名・期限・アルゴリズムを検証する\nconst { payload } = await jwtVerify(token, secret, { algorithms: ["HS256"] });' },
       { name:'Cookieの属性', en:'Cookie attributes', h:340, tags:['体験','Cookie'],
         demo:'<div class="kt"><div class="sc-checksrow"><label><input type="checkbox" class="c1" checked>HttpOnly</label><label><input type="checkbox" class="c2" checked>Secure</label><label><input type="checkbox" class="c3">30日保持</label></div><div class="kt-row"><span class="kt-lbl">SameSite</span><span class="sw"></span></div><div class="kt-code out"></div><div class="sc-res kt-grow risks"></div></div>',
         init:(el) => { let ss = 'Lax'; const run = () => { const c = { http:$(el, '.c1').checked, sec:$(el, '.c2').checked, age:$(el, '.c3').checked, ss };
@@ -330,7 +330,7 @@ TABS.push({ id:'auth', label:'認証（ログイン）', icon:'🪪',
         desc:'ログインに使うCookieは、<b>HttpOnly（JSから読めない）・Secure（HTTPSだけ）・SameSite=Lax 以上</b>が基本。この3つで、XSSによる盗難・通信の盗聴・CSRFの多くを防げます。認証サービスを使えば自動で設定されますが、自作のCookieを作るときは必ず確認します。',
         prompt:'ログイン用Cookieの設定を確認して、HttpOnly・Secure・SameSite=Lax（または Strict）・適切な有効期限が付いているか表にして。足りないものがあれば修正して。' },
       { name:'Googleでログイン（OAuth）の流れ', en:'OAuth 2.0 + PKCE', h:420, tags:['仕組み','ソーシャルログイン'],
-        init:(el) => seq(el, { actors:[{ icon:'🧑', label:'あなた' }, { icon:'📱', label:'アプリ' }, { icon:'G', label:'Google' }], steps:[
+        init:(el) => seq(el, { actors:[{ label:'あなた' }, { label:'アプリ' }, { label:'Google' }], steps:[
           { f:0, t:1, label:'「Googleでログイン」を押す', note:'ボタンを押すと、アプリはGoogleのログイン画面へ移動させます。' },
           { f:1, t:2, label:'認可リクエスト（state・PKCE付き）', dash:true, note:'アプリのID・戻り先URL・欲しい情報（scope）に加え、<b>state</b>（なりすまし防止の合言葉）と <b>code_challenge</b>（PKCE）を付けて送ります。' },
           { f:2, t:0, label:'ログイン画面と同意画面', note:'<b>パスワードはGoogleにだけ入力</b>されます。アプリはあなたのパスワードを知りません。' },
@@ -352,7 +352,7 @@ TABS.push({ id:'auth', label:'認証（ログイン）', icon:'🪪',
             if (c !== last){ last = c; $(el, '.code').textContent = (await totp(sec, c)).replace(/(\d{3})/, '$1 '); } };
           const iv = setInterval(tick, 250); tick();
           $(el, '.chk').onclick = async () => { const v = $(el, '.in').value.replace(/\s/g, ''), c = Math.floor(Date.now() / 30000); const ok = v === await totp(sec, c) || v === await totp(sec, c - 1);
-            verdict($(el, '.res'), ok ? 'ok' : 'bad', ok ? '✅ 一致しました。<b>パスワード＋この6桁</b>の両方がないとログインできません。' : '❌ 一致しません（時間切れのコードも1つ前までしか受け付けません）。'); };
+            verdict($(el, '.res'), ok ? 'ok' : 'bad', ok ? '✓ 一致しました。<b>パスワード＋この6桁</b>の両方がないとログインできません。' : '✗ 一致しません（時間切れのコードも1つ前までしか受け付けません）。'); };
           return () => clearInterval(iv); },
         desc:'認証アプリの6桁は、<b>共有した秘密鍵＋現在時刻（30秒ごと）</b>から計算されています（TOTP）。サーバーも同じ計算をして一致を確かめます。パスワードが漏れても、スマホがなければログインできません。SMSのコードより安全です。',
         prompt:'このアプリに、認証アプリ（TOTP）による2段階認証を追加して。設定画面でQRコードを表示し、最初に1回コードを確認してから有効化、リカバリーコード10個を発行して1回だけ表示するようにして（Supabase Auth のMFA機能があればそれを使って）。' },

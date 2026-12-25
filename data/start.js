@@ -23,7 +23,7 @@ TABS.push({ id:'what', label:'バイブコーディングとは', icon:'🔰',
   intro:'<b>バイブコーディング</b>は、プログラムを自分で1行ずつ書く代わりに、<b>作りたいものをAIに言葉で伝えて作ってもらう</b>作り方です。コードが書けなくても始められますが、うまくいくかどうかは「<b>何を・どう伝えるか</b>」で決まります。この辞典集の中心は、そのための<b>名前と見本</b>を集めた「本編」です。バイブコーディングから離れたテーマの辞典は「別冊」、語彙ではなくAIで用事を進める手順の辞典は「その他」として分けています（くわしくは次のタブ「4つの区分」へ）。まずは全体の流れをつかみましょう。',
   sections:[
     C('触って理解する', [
-      { name:'AIと作る流れ', en:'The build loop', h:520, tags:['基本','最重要'], demo:'<div class="stp"></div>',
+      { name:'AIと作る流れ', en:'The build loop', h:400, wide:true, tags:['基本','最重要'], demo:'<div class="stp"></div>',
         init:(el) => stepper($(el, '.stp'), [
           '<b>作りたいものを言葉にする</b>　誰が・何のために・何ができるものかを、短く書きます。' + at('ai-workflow.html'),
           '<b>AIに頼む</b>　AIが数十秒〜数分で、最初の版を作ります。' + at('prompts.html', 'ai-tools.html'),
@@ -35,7 +35,7 @@ TABS.push({ id:'what', label:'バイブコーディングとは', icon:'🔰',
         ], { title:'「頼む → 動かす → 伝える」のくり返し' }),
         desc:'バイブコーディングは、1回の指示で完成させるものではありません。<b>小さく作って、動かして、直してもらう</b>ことを何度もくり返します。大事なのは③の「自分の目で確かめる」と⑥の「うまくいった所で保存する」。この2つを守るだけで、失敗の多くを防げます。',
         prompt:'これから【作りたいもの】を作りたい。いきなり全部作らず、まず一番小さく動く版を作って。作ったら、私が何を確認すればいいかを箇条書きで教えて。' },
-      { name:'言葉の具体さで結果が変わる', en:'Specific words, better results', h:420, tags:['体験','最重要'],
+      { name:'言葉の具体さで結果が変わる', en:'Specific words, better results', h:360, tags:['体験','最重要'],
         demo:'<div class="kt"><span class="sw"></span><div class="st-out pr"></div><div class="st-mock mk"></div><div class="st-note nt"></div></div>',
         init:(el) => { $(el, '.sw').replaceWith(seg(['ざっくり', '少し具体的', '名前を使って具体的'], i => { $(el, '.pr').textContent = 'あなた：' + LEVELS[i][0]; $(el, '.mk').innerHTML = LEVELS[i][1]; $(el, '.nt').innerHTML = LEVELS[i][2]; }).el); },
         desc:'同じ「ボタンを作って」でも、伝え方で結果は大きく変わります。<b>グラデーション・ピル型・ホバー・マイクロインタラクション</b>のような名前を知っていると、頭の中のイメージをそのまま伝えられます。名前を知らないものは、頼むことができません。',
@@ -57,17 +57,17 @@ TABS.push({ id:'what', label:'バイブコーディングとは', icon:'🔰',
 const SCENES = [['作りたいものがあるので、AIに頼みたい', 'prompts.html', 'ai-workflow.html'], ['見た目や動きを、言葉で伝えたい', 'web-design.html', 'motion.html', 'ui-components.html'], ['エラーが出て、止まった', 'errors.html'], ['AIが書いたコードの意味を知りたい', 'code-reading.html', 'html-css.html'], ['秘密のキーやログインが安全か心配', 'security.html'], ['人に見せられるように公開したい', 'release.html', 'deploy.html'], ['素材を使ってよいか、権利が心配', 'licenses.html'], ['アプリは作らず、文章や資料作りにAIを使いたい', 'ai-daily.html'], ['表計算の関数を使いたい', 'spreadsheet.html'], ['AIで画像や動画を作りたい', 'image-prompts.html', 'video.html'], ['友だちや同僚と、チームで進めたい', 'teamwork.html']];
 const NEAR = [['ai-tools.html', 'ai-daily.html', '「AIツール・モデル」は、<b>ソフトを作るAI</b>を選ぶ本編。「AIの使い方」は、<b>文章や調べもの</b>に使う別冊です。'], ['dataviz.html', 'data-analysis.html', '「グラフ・データ可視化」は、<b>画面にグラフを作る</b>本編。「データ分析・統計」は、<b>数字の読み方</b>を学ぶ別冊です。'], ['ai-workflow.html', 'teamwork.html', '「要件定義・AI開発の進め方」は、<b>自分とAI</b>で作る本編。「チーム開発・管理」は、<b>人が2人以上</b>のときの別冊です。'], ['ai-integration.html', 'ai-basics.html', '「AI組み込み」は、<b>アプリにAI機能を付ける</b>本編。「AI・機械学習のしくみ」は、<b>AIそのものを理解する</b>別冊です。'], ['web-design.html', 'html-css.html', '「Webデザイン・アニメ」は、<b>頼むための名前と見本</b>の本編。「HTML・CSSの基本」は、<b>中のしくみを理解する</b>支える知識です。'], ['motion.html', 'motion-math.html', '「モーション・操作感」は、<b>動きを選んで頼む</b>本編。「動きの計算」は、<b>動きの式を理解する</b>支える知識です。'], ['automation.html', 'spreadsheet.html', '「自動化・Bot」は、<b>自動で動くものを作る</b>本編。「スプレッドシート」は、<b>表の使い方そのもの</b>の別冊です。'], ['sound.html', 'video.html', '「サウンド・効果音」は、<b>アプリやゲームに音を付ける</b>本編。「動画制作」は、<b>動画作品を作る</b>別冊です。']];
 TABS.push({ id:'parts', label:'4つの区分', icon:'🧩',
-  intro:`この辞典集には、バイブコーディングそのものの内容と、そこから広がった内容の両方があります。迷わないように、全部の辞典を<b>4つの区分</b>に分けました。印は、一覧・メニュー・各ページの題名の上・検索結果に付いています。<br>${VD.PARTS.map(p => badge(p) + ' ' + p.name).join('　')}`,
+  intro:`この辞典集には、バイブコーディングそのものの内容と、そこから広がった内容の両方があります。迷わないように、全部の辞典を<b>4つの区分</b>に分けました。印は、一覧・メニュー・各ページの題名の上・検索結果に付いています。<br>${VD.PARTS.map(p => `<span class="st-part">${badge(p)} ${p.name}</span>`).join('')}`,
   sections:[
     { title:'どこで、何をするか', note:'作りたいものがある人は、①から始めます。②は必要になったとき、③は関心のあるときだけで大丈夫です。',
       table:{ head:['区分', 'ここですること', '入っている辞典'], rows:VD.PARTS.map(p => { const ds = VD.DICTS.filter(d => VD.partOf(d) === p); return [badge(p) + `<br><b>${p.name}</b>（${ds.length}冊）`, p.what + '<br><b>すること：</b>' + p.act + '<br><b>使う人：</b>' + p.who, ds.map(d => A(d.file, d.short)).join('、')]; }) } },
     C('触って理解する', [
-      { name:'いまの場面は、どの区分？', en:'Which part do I need?', h:420, tags:['体験','最重要'],
+      { name:'いまの場面は、どの区分？', en:'Which part do I need?', h:330, tags:['体験','最重要'],
         demo:'<div class="kt"><div class="st-form"><label>いまの場面</label><select class="k" aria-label="いまの場面"></select></div><div class="st-route rt"></div><div class="kt-verdict nt"></div></div>',
         init:(el) => { const k = $(el, '.k'); k.innerHTML = SCENES.map((x, i) => `<option value="${i}">${x[0]}</option>`).join(''); const draw = () => { const [, ...fs] = SCENES[+k.value], p = VD.partOf(VD.dictOf(fs[0])); $(el, '.rt').innerHTML = `<div class="goal">${badge(p)} ${p.name}</div>` + fs.map(f => { const d = VD.dictOf(f); return `<a href="${f}"><b>${d.short}</b><span>${d.use}</span></a>`; }).join(''); $(el, '.nt').innerHTML = p.what; }; k.onchange = draw; draw(); },
         desc:'場面を選ぶと、使う区分と辞典が出ます。<b>「頼む」なら①、「理解する・確かめる」なら②、「ソフト作り以外」なら③</b>と覚えておけば十分です。',
         prompt:'私が今やりたいことは【やりたいこと】です。「AIに作ってもらう」「できたものを理解・点検・公開する」「ソフト作り以外」のどれに当たるかを教えて、最初にやることを1つだけ提案して。' },
-      { name:'はじめての流れ', en:'Your path through the dictionaries', h:560, tags:['基本','最重要'], demo:'<div class="stp"></div>',
+      { name:'はじめての流れ', en:'Your path through the dictionaries', h:370, wide:true, tags:['基本','最重要'], demo:'<div class="stp"></div>',
         init:(el) => stepper($(el, '.stp'), [
           `<b>入口：流れをつかむ</b>　このページの「バイブコーディングとは」を読みます。${at('start.html')}`,
           `<b>決める</b>　作りたいものを1枚にまとめます。${at('ai-workflow.html')}`,
@@ -111,15 +111,15 @@ TABS.push({ id:'route', label:'目的別の読む順番', icon:'🧭',
   intro:`辞典は${VD.DICTS.length}冊ありますが、<b>全部を順番に読む必要はありません</b>。各行の印で、<b>①頼む場所・②確かめる場所・③別冊</b>のどれかが分かります。作りたいものを選ぶと、読む順番と、最初の一言の例が出ます。途中で分からない言葉が出てきたら、一覧ページの検索欄で全辞典から探せます。`,
   sections:[
     C('作りたいものから選ぶ', [
-      { name:'読む順番を調べる', en:'Pick a goal, get a reading route', h:640, tags:['体験','最重要'], wide:true,
+      { name:'読む順番を調べる', en:'Pick a goal, get a reading route', h:530, tags:['体験','最重要'], wide:true,
         demo:'<div class="kt"><div class="st-goals gs"></div><div class="st-route rt"></div></div>',
-        init:(el) => { const gs = $(el, '.gs'); gs.innerHTML = ROUTES.map((r, i) => `<button type="button" data-i="${i}" aria-pressed="false"><b>${r.icon}</b>${r.label}${isExtra(r) ? '<small>③ 別冊が中心</small>' : ''}</button>`).join('');
+        init:(el) => { const gs = $(el, '.gs'); gs.innerHTML = ROUTES.map((r, i) => `<button type="button" data-i="${i}" aria-pressed="false">${r.label}${isExtra(r) ? '<small>③ 別冊が中心</small>' : ''}</button>`).join('');
           const pick = (i) => { const r = ROUTES[i]; $$(gs, 'button').forEach((b, j) => b.setAttribute('aria-pressed', String(i === j))); $(el, '.rt').innerHTML = `<div class="goal">${r.goal} → この順番で読むのがおすすめです（押すとその辞典が開きます）</div>` + r.steps.map(s => `<a href="${s[0]}"><b>${mark(s[0])} ${s[1]}</b><span>${s[2]}</span></a>`).join(''); $(el, '.rt').scrollTop = 0; };
           $$(gs, 'button').forEach(b => b.onclick = () => pick(+b.dataset.i)); pick(0); },
         desc:ROUTES.length + 'つの目的から選ぶと、その目的に合う辞典を<b>読む順番</b>で並べます。1冊を最初から最後まで読むのではなく、指定のタブだけを見て、必要になったら戻ってくる使い方がおすすめです。下の一覧には、それぞれの「最初の一言」の例も載せています。',
         prompt:'【作りたいもの】を作りたい初心者です。完成までに決めること・作るものを、順番に並べたチェックリストにして。それぞれ、何が分かれば次に進めるかも書いて。' },
     ], null, true),
-    S('目的ごとの「最初の一言」', ROUTES.map(r => T(`${r.icon} ${r.label}`, '', `${r.goal}。<br>読む順番：${r.steps.map(s => mark(s[0]) + ' ' + A(s[0], s[1])).join(' → ')}`, r.first)), '【 】の中を自分の内容に書き換えて、そのままAIに渡せます。'),
+    S('目的ごとの「最初の一言」', ROUTES.map(r => T(`<span class="st-ic">${r.icon}</span> ${r.label}`, '', `${r.goal}。<br>読む順番：${r.steps.map(s => mark(s[0]) + ' ' + A(s[0], s[1])).join(' → ')}`, r.first)), '【 】の中を自分の内容に書き換えて、そのままAIに渡せます。'),
   ]});
 
 /* ================= 4. 最初の1時間 ================= */
@@ -130,8 +130,8 @@ TABS.push({ id:'first', label:'最初の1時間', icon:'⏱',
   intro:'最初の目標は、立派なものを作ることではなく、<b>「頼む → 動く → 直してもらう」を1周やってみる</b>ことです。1時間あれば、小さなものを1つ作れます。下のメーカーで最初の指示を作って、そのままAIに渡してみましょう。',
   sections:[
     C('やってみる', [
-      { name:'最初の指示メーカー', en:'First prompt builder', h:600, tags:['体験','最重要'], wide:true,
-        demo:'<div class="kt"><div class="st-form"><label>作るもの</label><select class="k" aria-label="作るもの"></select><label>使う人</label><input class="who" value="自分" aria-label="使う人"><label>入れたい機能</label><input class="ft" aria-label="入れたい機能"><label>雰囲気</label><select class="md" aria-label="雰囲気"></select></div><span class="sw"></span><div class="st-out out kt-grow kt-scroll"></div><div class="kt-row"><button type="button" class="kt-btn pri cpy">指示文をコピー</button><span style="font-size:11px;color:var(--muted)">AIツールに貼り付けて送ります</span></div></div>',
+      { name:'最初の指示メーカー', en:'First prompt builder', h:520, tags:['体験','最重要'], wide:true,
+        demo:'<div class="kt st-maker"><div class="st-form"><label>作るもの</label><select class="k" aria-label="作るもの"></select><label>使う人</label><input class="who" value="自分" aria-label="使う人"><label>入れたい機能</label><input class="ft" aria-label="入れたい機能"><label>雰囲気</label><select class="md" aria-label="雰囲気"></select></div><span class="sw"></span><div class="st-out out kt-grow kt-scroll"></div><div class="kt-row"><button type="button" class="kt-btn pri cpy">指示文をコピー</button><span class="st-tip">AIツールに貼り付けて送ります</span></div></div>',
         init:(el) => { let one = 0, text = ''; const k = $(el, '.k'), md = $(el, '.md'), ft = $(el, '.ft');
           k.innerHTML = Object.keys(KINDS).map(x => `<option>${x}</option>`).join(''); md.innerHTML = MOODS.map(x => `<option>${x}</option>`).join('');
           const make = () => { text = `${k.value}を作ってください。\n\n■ 使う人\n${$(el, '.who').value || '自分'}\n\n■ 入れたい機能\n${ft.value.split(/[、,，]/).map(s => s.trim()).filter(Boolean).map(s => '・' + s).join('\n')}\n\n■ 見た目\n${md.value}。スマホでも見やすくしてください。\n\n■ 作り方\n${one ? 'できるだけ少ないファイルで、初心者にも動かしやすい方法を選んでください。' : '1つのHTMLファイルにまとめて、ダブルクリックで開けば動くようにしてください。'}\n\n■ お願い\n・あいまいな点があれば、作り始める前に質問してください。\n・まずは一番小さく動く版を作ってください。\n・作ったあと、私が確認することを箇条書きで教えてください。`; $(el, '.out').textContent = text; };
@@ -140,7 +140,7 @@ TABS.push({ id:'first', label:'最初の1時間', icon:'⏱',
           ft.value = KINDS[k.value].join('、'); $(el, '.sw').replaceWith(seg(['1つのHTMLファイルで', '作り方はおまかせ'], i => { one = i; make(); }).el); },
         desc:'作るもの・使う人・入れたい機能・雰囲気を選ぶと、最初の指示文ができます。ポイントは最後の3行。<b>①先に質問させる ②一番小さい版から作らせる ③確認することを聞く</b>。この3つは、何を作るときにも使える型です。最初は「1つのHTMLファイルで」がおすすめ。準備なしで、ファイルを開くだけで動きます。',
         prompt:'【作りたいもの】を、1つのHTMLファイルで作って。あいまいな点は先に質問して。まず一番小さく動く版を作り、私が確認することを箇条書きで教えて。' },
-      { name:'最初の1時間の進め方', en:'Your first hour, step by step', h:440, tags:['基本'], demo:'<div class="stp"></div>',
+      { name:'最初の1時間の進め方', en:'Your first hour, step by step', h:360, wide:true, tags:['基本'], demo:'<div class="stp"></div>',
         init:(el) => stepper($(el, '.stp'), [
           '<b>0〜5分：道具を開く</b>　AIツールを1つ開きます。迷ったら、ブラウザだけで使えるものから。',
           '<b>5〜10分：お題を決める</b>　「自分が今日使えるもの」を1つ。小さいほど良いです。',
@@ -237,7 +237,7 @@ TABS.push({ id:'map', label:'辞典の地図', icon:'🗺',
       table:{ head:['こんなとき', '開く辞典', 'ここですること', '分野'], rows:VD.DICTS.filter(d => VD.partOf(d) === p && d.file !== 'start.html').map(d => [d.when, A(d.file, d.short), d.use, d.group]) } })),
     S('辞典の使い方', [
       T('タブで切り替える', 'Tabs', '各辞典は、上のタブで分野を切り替えます。全部読まなくて大丈夫。必要なタブだけ見ます。', null, ['基本']),
-      T('見本を触る', 'Live demos', '多くの項目に、その場で動く見本が付いています。右上の ↻ で最初からやり直せます。'),
+      T('見本を触る', 'Live demos', '多くの項目に、その場で動く見本が付いています。見本の左下の「もう一度」で最初からやり直せます。'),
       T('「AIへの指示例」をコピーする', 'Copy the prompt', '各項目の「AIへの指示例」は、［コピー］ボタンでコピーできます。【 】の中を自分の内容に書き換えて使います。'),
       T('検索する', 'Search', '一覧ページの検索欄は全辞典、各辞典の右上の検索欄はその辞典の中を探します。日本語でも英語でも探せます。'),
       T('暗い画面に切り替える', 'Dark mode', '右上の ◐ ボタンで、明るい画面と暗い画面を切り替えられます。'),

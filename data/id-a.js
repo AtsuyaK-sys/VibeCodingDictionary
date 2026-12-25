@@ -30,8 +30,8 @@ TABS.push({ id:'start', label:'はじめる', icon:'▶',
   intro:'アイデアを出して企画にするまでには、<b>広げる → しぼる → 壁打ち → まとめる</b>の段階があります。AI は、<b>数を出す</b>のと<b>反対の立場で突く</b>のが得意です。<b>何を選ぶかは自分</b>で決めます。',
   sections:[
     C('触って理解する', [
-      { name:'今はどの段階？', en:'Which phase', h:400, wide:true, tags:['クイズ','最重要'],
-        demo:'<div class="kt"><div class="id-qs qz kt-grow kt-scroll"></div><div class="kt-verdict res"></div></div>',
+      { name:'今はどの段階？', en:'Which phase', wide:true, tags:['クイズ','最重要'],
+        demo:'<div class="kt"><div class="id-qs qz"></div><div class="kt-verdict res"></div></div>',
         init:(el) => sorter(el, PHASE, ['広げる', 'しぼる', '壁打ち', 'まとめる']),
         desc:'<b>広げる</b>ときは良し悪しを言わず数を出し、<b>しぼる</b>ときは決めた物差しで選びます。2つを同時にやると、どちらもうまくいきません。AI にも「今は広げる段階なので、評価はしないで」のように、段階を伝えます。',
         prompt:'（テーマ）について、今は案を広げる段階。良し悪しは言わずに、できるだけちがう方向の案を20個出して。ありがちな案は最後にまとめて。' },
@@ -49,8 +49,8 @@ TABS.push({ id:'diverge', label:'広げる', icon:'🌱',
   intro:'案を広げるときは、<b>見方を変える問い</b>が役に立ちます。<b>置きかえる・組み合わせる・まねる・形を変える・ほかに使う・へらす・逆にする</b>の7つの見方（SCAMPER と呼ばれるチェックリスト）で、1つの題材から問いを作ってみます。',
   sections:[
     C('触って理解する', [
-      { name:'7つの見方で問いを作る', en:'Seven viewpoints', h:420, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><label class="id-l"><b>題材</b><input class="kt-in tp" value="地域の図書館" aria-label="題材"></label><div class="id-sc sc kt-grow kt-scroll"></div><pre class="id-out out"></pre><div class="kt-verdict res"></div></div>',
+      { name:'7つの見方で問いを作る', en:'Seven viewpoints', wide:true, tags:['体験','最重要'],
+        demo:'<div class="kt"><label class="id-l"><b>題材</b><input class="kt-in tp" value="地域の図書館" aria-label="題材"></label><div class="id-sc sc"></div><pre class="id-out out"></pre><div class="kt-verdict res"></div></div>',
         init:(el) => { let pick = 0;
           const run = () => { const t = $(el, '.tp').value.trim(), v = IDC.scamper(t);
             $(el, '.sc').innerHTML = v.map((x, i) => `<button type="button" data-i="${i}" class="${i === pick ? 'on' : ''}"><b>${x.k}</b><span>${x.l}</span><small>${esc(x.q)}</small></button>`).join('');
@@ -75,12 +75,12 @@ TABS.push({ id:'converge', label:'しぼる', icon:'🎯',
   intro:'たくさんの案から選ぶときは、<b>物差し</b>を先に決めます。よく使うのは<b>効果</b>（どれだけよくなるか）と<b>手間</b>（お金・人・時間）の2つです。',
   sections:[
     C('触って理解する', [
-      { name:'効果 × 手間 で選ぶ', en:'Impact / effort', h:420, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="id-ie ie kt-grow"><div class="ls"></div><svg class="pl" viewBox="0 0 200 200" role="img" aria-label="効果と手間の図"></svg></div><div class="kt-verdict res"></div></div>',
+      { name:'効果 × 手間 で選ぶ', en:'Impact / effort', wide:true, tags:['体験','最重要'],
+        demo:'<div class="kt"><div class="id-ie ie"><div class="ls"></div><svg class="pl" viewBox="-6 5 198 198" role="img" aria-label="効果と手間の図"></svg></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const it = IDEAS.map(([n, i, e]) => ({ n, i, e }));
           $(el, '.ls').innerHTML = it.map((x, k) => `<div><b>${k + 1}</b><span>${esc(x.n)}</span><label>効果<input type="range" min="1" max="4" value="${x.i}" data-k="${k}" data-f="i" aria-label="${esc(x.n)}の効果"></label><label>手間<input type="range" min="1" max="4" value="${x.e}" data-k="${k}" data-f="e" aria-label="${esc(x.n)}の手間"></label></div>`).join('');
           const draw = () => { const P = (v) => 10 + (v - 0.5) * 45;
-            $(el, '.pl').innerHTML = `<rect x="10" y="10" width="90" height="90" class="q0"/><rect x="100" y="10" width="90" height="90" class="q1"/><rect x="10" y="100" width="90" height="90" class="q2"/><rect x="100" y="100" width="90" height="90" class="q3"/><text x="14" y="22">すぐやる</text><text x="104" y="22">計画してやる</text><text x="14" y="186">手が空いたら</text><text x="104" y="186">やらない</text><text x="100" y="198" class="ax">手間 →</text><text x="4" y="104" class="ax" transform="rotate(-90 4 104)">効果 →</text>${it.map((x, k) => `<g><circle cx="${P(x.e) + (k % 2) * 6 - 3}" cy="${200 - P(x.i)}" r="8"/><text x="${P(x.e) + (k % 2) * 6 - 3}" y="${200 - P(x.i) + 3.5}" class="n">${k + 1}</text></g>`).join('')}`;
+            $(el, '.pl').innerHTML = `<rect x="10" y="10" width="90" height="90" class="q0"/><rect x="100" y="10" width="90" height="90" class="q1"/><rect x="10" y="100" width="90" height="90" class="q2"/><rect x="100" y="100" width="90" height="90" class="q3"/><text x="14" y="22">すぐやる</text><text x="104" y="22">計画してやる</text><text x="14" y="183">手が空いたら</text><text x="104" y="183">やらない</text><text x="100" y="200" class="ax">手間 →</text><text x="4" y="104" class="ax" transform="rotate(-90 4 104)">効果 →</text>${it.map((x, k) => `<g><circle cx="${P(x.e) + (k % 2) * 6 - 3}" cy="${200 - P(x.i)}" r="8"/><text x="${P(x.e) + (k % 2) * 6 - 3}" y="${200 - P(x.i) + 3.5}" class="n">${k + 1}</text></g>`).join('')}`;
             const q = IDC.IE.map(() => []); it.forEach(x => q[IDC.ie(x.i, x.e)].push(x.n));
             verdict($(el, '.res'), q[0].length ? 'ok' : 'warn', q[0].length ? `まず「<b>${q[0].join('・')}</b>」から。${q[1].length ? `「${q[1].join('・')}」は、計画を立ててから。` : ''}${q[3].length ? `「${q[3].join('・')}」はやらない候補です。` : ''}` : '「すぐやる」案がありません。手間を小さくする工夫を AI に聞いてみます。'); };
           $$(el, '.ls input').forEach(x => x.oninput = () => { it[+x.dataset.k][x.dataset.f] = +x.value; draw(); }); draw(); },

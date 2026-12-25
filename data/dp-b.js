@@ -105,7 +105,7 @@ TABS.push({ id:'trouble', label:'公開のトラブル', icon:'🩹',
       { name:'症状 → よくある原因', en:'Troubleshooting', h:460, wide:true, tags:['体験','最重要'],
         demo:'<div class="kt"><div class="sg"></div><div class="dp-sym"></div></div>',
         init:(el) => $(el, '.sg').append(seg(SYM.map(s => s.l), (i) => { const s = SYM[i];
-          $(el, '.dp-sym').innerHTML = `<div><b>よくある原因（上から順に確かめる）</b><ol style="margin:4px 0 0;padding-left:1.3em">${s.c.map(c => `<li>${c}</li>`).join('')}</ol></div>${s.code ? `<div><b>設定の例</b><pre>${esc(s.code)}</pre></div>` : ''}${s.p ? `<div><b>AIへの聞き方</b><pre>${esc(s.p)}</pre></div>` : ''}`; }, 0).el),
+          $(el, '.dp-sym').innerHTML = `<div><b>よくある原因（上から順に確かめる）</b><ol style="margin:8px 0 0;padding-left:1.4em">${s.c.map(c => `<li>${c}</li>`).join('')}</ol></div>${s.code ? `<div><b>設定の例</b><pre class="cd">${esc(s.code)}</pre></div>` : ''}${s.p ? `<div><b>AIへの聞き方</b><pre>${esc(s.p)}</pre></div>` : ''}`; }, 0).el),
         desc:'エラーの読み方は <a href="errors.html">エラー・トラブル辞典</a>、AIへの聞き方は <a href="prompts.html#debug">指示文テンプレ辞典</a> の「症状別の頼み方」にもあります。',
         prompt:null },
     ], null, true),

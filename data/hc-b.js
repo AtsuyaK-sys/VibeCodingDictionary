@@ -13,7 +13,7 @@ TABS.push({ id:'flex', label:'Flexbox', icon:'↔',
   sections:[
     C('触って理解する', [
       { name:'Flexbox の遊び場', en:'Flexbox playground', h:500, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="hc-split" style="flex:none"><div class="hc-pg sel"></div><div class="hc-pg"><b>gap</b><input type="range" class="gp" min="0" max="24" step="2" value="8" aria-label="gap"><b>子の数</b><input type="range" class="nm" min="1" max="9" value="4" aria-label="子の数"><b>1つ目を伸ばす</b><label style="font-size:11.5px"><input type="checkbox" class="gr"> flex: 1</label></div></div><div class="hc-area ar"></div><pre class="hc-code out" style="flex:none"></pre></div>',
+        demo:'<div class="kt"><div class="hc-split"><div class="hc-pg sel"></div><div class="hc-pg"><b>gap</b><input type="range" class="gp" min="0" max="24" step="2" value="8" aria-label="gap"><b>子の数</b><input type="range" class="nm" min="1" max="9" value="4" aria-label="子の数"><b>1つ目を伸ばす</b><label><input type="checkbox" class="gr"> flex: 1</label></div></div><div class="hc-area ar"></div><pre class="hc-code out" style="flex:none"></pre></div>',
         init:(el) => { const ar = $(el, '.ar');
           const draw = () => { const st = s, gap = +$(el, '.gp').value, n = +$(el, '.nm').value, gr = $(el, '.gr').checked;
             Object.assign(ar.style, { display:'flex', flexDirection:st['flex-direction'], justifyContent:st['justify-content'], alignItems:st['align-items'], flexWrap:st['flex-wrap'], gap:gap + 'px' });
@@ -41,7 +41,7 @@ TABS.push({ id:'grid', label:'Grid', icon:'▦',
   sections:[
     C('触って理解する', [
       { name:'Grid の遊び場', en:'Grid playground', h:500, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="sg"></div><div class="hc-pg"><b>gap</b><input type="range" class="gp" min="0" max="24" step="2" value="8" aria-label="gap"><b>子の数</b><input type="range" class="nm" min="2" max="12" value="7" aria-label="子の数"><b>1つ目</b><label style="font-size:11.5px"><input type="checkbox" class="sp"> 2列分にまたがる（grid-column: span 2）</label></div><div class="hc-area ar"></div><pre class="hc-code out" style="flex:none"></pre><div class="kt-note nt"></div></div>',
+        demo:'<div class="kt"><div class="sg"></div><div class="hc-pg"><b>gap</b><input type="range" class="gp" min="0" max="24" step="2" value="8" aria-label="gap"><b>子の数</b><input type="range" class="nm" min="2" max="12" value="7" aria-label="子の数"><b>1つ目</b><label><input type="checkbox" class="sp"> 2列分にまたがる（grid-column: span 2）</label></div><div class="hc-area ar"></div><pre class="hc-code out" style="flex:none"></pre><div class="kt-note nt"></div></div>',
         init:(el) => { let c = 0; const ar = $(el, '.ar');
           const draw = () => { const gap = +$(el, '.gp').value, n = +$(el, '.nm').value, sp = $(el, '.sp').checked, [v, d] = COLS[c];
             Object.assign(ar.style, { display:'grid', gridTemplateColumns:v, gap:gap + 'px', alignContent:'start' });
@@ -74,8 +74,8 @@ TABS.push({ id:'position', label:'位置と重なり', icon:'📍',
   intro:'<code>position</code> は、要素を<b>ふつうの並び順から外して</b>、好きな位置に置くための指定です。固定ヘッダー、右上のバッジ、モーダルなどで使います。重なり順は <code>z-index</code> で決めます。',
   sections:[
     C('触って理解する', [
-      { name:'position の5種類', en:'position', h:480, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="sg"></div><div class="hc-ctl sl"></div><div class="hc-pos"><div class="wrap"><div class="blk">ふつうの要素 A</div><div class="tg">動く要素</div><div class="blk">ふつうの要素 B（中でスクロールしてみてください）</div><div class="filler"></div></div></div><div class="kt-verdict note"></div><pre class="hc-code out" style="flex:none"></pre></div>',
+      { name:'position の5種類', en:'position', h:510, wide:true, tags:['体験','最重要'],
+        demo:'<div class="kt"><div class="sg"></div><div class="hc-ctl sl"></div><div class="hc-view"><div class="hc-pos"><div class="wrap"><div class="blk">ふつうの要素 A</div><div class="tg">動く要素</div><div class="blk">ふつうの要素 B（中でスクロールしてみてください）</div><div class="filler"></div></div></div></div><div class="kt-verdict note"></div><pre class="hc-code out" style="flex:none"></pre></div>',
         init:(el) => { let p = 1; const tg = $(el, '.tg');
           const draw = (st) => { const v = POS[p][0]; Object.assign(tg.style, { position:v, top:st.t + 'px', left:st.l + 'px' }); verdict($(el, '.note'), '', POS[p][1]);
             $(el, '.out').innerHTML = `.box {\n  position: <b>${v}</b>;\n  top: <b>${st.t}px</b>;\n  left: <b>${st.l}px</b>;\n}`; };
@@ -96,7 +96,7 @@ TABS.push({ id:'position', label:'位置と重なり', icon:'📍',
   ]});
 
 /* ================= 8. レスポンシブと文字・色 ================= */
-const RCSS = 'body{margin:0;font-family:system-ui,"Noto Sans JP",sans-serif;color:#222}.top{background:#1971c2;color:#fff;padding:10px 14px;font-weight:800}.cards{display:grid;grid-template-columns:1fr;gap:10px;padding:12px}.card{background:#f1f3f5;border-radius:10px;padding:10px}.card b{display:block}.side{display:none}.lbl{position:fixed;right:6px;bottom:6px;background:#222;color:#fff;font:700 11px monospace;padding:2px 6px;border-radius:6px}.lbl::after{content:"スマホ（〜599px）"}@media (min-width:600px){.cards{grid-template-columns:repeat(2,1fr)}.lbl::after{content:"タブレット（600px〜）"}}@media (min-width:900px){.wrap{display:grid;grid-template-columns:180px 1fr}.side{display:block;padding:12px;background:#e7f5ff}.cards{grid-template-columns:repeat(3,1fr)}.lbl::after{content:"パソコン（900px〜）"}}';
+const RCSS = 'body{margin:0;font-family:system-ui,"Noto Sans JP",sans-serif;color:#222}.top{background:#1971c2;color:#fff;padding:10px 14px;font-weight:800}.cards{display:grid;grid-template-columns:1fr;gap:10px;padding:12px}.card{background:#f1f3f5;border-radius:4px;padding:10px}.card b{display:block}.side{display:none}.lbl{position:fixed;right:6px;bottom:6px;background:#222;color:#fff;font:700 11px monospace;padding:2px 6px;border-radius:3px}.lbl::after{content:"スマホ（〜599px）"}@media (min-width:600px){.cards{grid-template-columns:repeat(2,1fr)}.lbl::after{content:"タブレット（600px〜）"}}@media (min-width:900px){.wrap{display:grid;grid-template-columns:180px 1fr}.side{display:block;padding:12px;background:#e7f5ff}.cards{grid-template-columns:repeat(3,1fr)}.lbl::after{content:"パソコン（900px〜）"}}';
 const RHTML = '<div class="top">サンプル商店</div><div class="wrap"><aside class="side">サイドメニュー</aside><div class="cards">' + ['ジャム', 'パン', 'クッキー', 'ケーキ', 'マフィン', 'スコーン'].map(n => `<div class="card"><b>${n}</b>手作りの味</div>`).join('') + '</div></div><span class="lbl"></span>';
 TABS.push({ id:'responsive', label:'レスポンシブ・文字・色', icon:'📱',
   intro:'同じページを、スマホ・タブレット・パソコンの<b>どの幅でも見やすく</b>するのがレスポンシブです。<b>メディアクエリ</b>で幅ごとに CSS を切り替えます。あわせて、文字の大きさと色の書き方の基本もまとめました。',
@@ -105,7 +105,8 @@ TABS.push({ id:'responsive', label:'レスポンシブ・文字・色', icon:'�
       { name:'画面の幅で変わるレイアウト', en:'Media queries', h:500, wide:true, tags:['体験','最重要'],
         demo:'<div class="kt"><div class="hc-ctl sl"></div><div class="hc-rwrap"><iframe class="hc-rframe" sandbox="allow-same-origin" title="幅を変えた見本"></iframe></div><pre class="hc-code" style="flex:none">/* スマホを基本に書き、広い画面の指定を足す（モバイルファースト） */\n.cards { grid-template-columns: 1fr; }\n@media (min-width: <b>600px</b>) { .cards { grid-template-columns: repeat(2, 1fr); } }\n@media (min-width: <b>900px</b>) { .cards { grid-template-columns: repeat(3, 1fr); } }</pre></div>',
         init:(el) => { const f = $(el, 'iframe'); f.srcdoc = page(RHTML, RCSS).replace('body{margin:12px;', 'body{');
-          sliders($(el, '.sl'), [['w', '見本の幅', 280, 1000, 10, 360, 'px']], (st) => { f.style.width = (st.w + 4) + 'px'; }); },  // 枠線（2px×2）の分を足して、中の幅＝表示の値にする
+          const room = Math.floor(($(el, '.hc-rwrap').clientWidth - 12) / 10) * 10;  // はじめは、枠に収まる幅で見せる
+          sliders($(el, '.sl'), [['w', '見本の幅', 240, 1000, 10, Math.min(360, Math.max(240, room)), 'px']], (st) => { f.style.width = (st.w + 4) + 'px'; }); },  // 枠線（2px×2）の分を足して、中の幅＝表示の値にする
         desc:'枠の中は本物の Web ページなので、<b>本物のメディアクエリ</b>が働いています。幅を広げると、599px と 600px、899px と 900px の境目でレイアウトが切り替わります（右下の表示）。スマホの見た目を基本に書いて、広い画面の指定を足していく書き方を<b>モバイルファースト</b>と呼びます。',
         prompt:'このページをレスポンシブにして。スマホ（〜599px）は1列、タブレット（600px〜）は2列、パソコン（900px〜）は3列＋サイドバー。モバイルファーストで書いて、画像は横にはみ出さないようにして。\n【HTML】\n【CSS】' },
     ], null, true),

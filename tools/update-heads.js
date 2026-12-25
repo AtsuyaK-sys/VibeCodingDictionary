@@ -13,8 +13,8 @@ const root = path.join(__dirname, '..');
 const SITE = 'https://atsuyak-sys.github.io/VibeCodingDictionary/';
 // ページの正式な URL（index.html はフォルダの URL。sitemap.xml・og:url・canonical で同じ物を使う）
 const urlOf = (file) => SITE + (file === 'index.html' ? '' : file);
-// ブラウザの枠の色（<meta name="theme-color"> と manifest の theme_color）
-const THEME = '#1a1a1e';
+// ブラウザの枠の色（<meta name="theme-color"> と manifest の theme_color）。紙の色。辞典のページでは assets/dict.js が表紙の色に替える
+const THEME = '#ffffff';
 
 const sb = { console, document:{ documentElement:{ setAttribute(){}, getAttribute(){ return null; }, style:{ setProperty(){} } }, addEventListener(){} }, localStorage:{ getItem:() => null }, addEventListener(){}, matchMedia:() => ({ matches:false }), location:{ pathname:'/x.html', protocol:'file:' } };
 sb.window = sb;
@@ -48,7 +48,7 @@ function headBlock(file, info){
     `<meta property="og:url" content="${urlOf(file)}">`,
     `<meta property="og:image" content="${SITE}assets/og.png">`,
     `<meta name="twitter:card" content="summary_large_image">`,
-    `<meta name="theme-color" content="${THEME}">`,
+    `<meta name="theme-color" content="${file === '404.html' ? '#d63d22' : THEME}">`,
     `<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">`,
     `<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">`,
     `<link rel="manifest" href="manifest.webmanifest">`,
@@ -97,7 +97,7 @@ const manifest = {
   scope: './',
   display: 'standalone',
   theme_color: THEME,
-  background_color: '#f6f5f1',
+  background_color: '#ffffff',
   icons: [
     { src: 'assets/favicon.svg', sizes: 'any', type: 'image/svg+xml' },
     { src: 'assets/icon-192.png', sizes: '192x192', type: 'image/png' },

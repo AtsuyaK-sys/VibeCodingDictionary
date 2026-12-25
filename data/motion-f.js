@@ -2,7 +2,7 @@
 (function(){
 const { $, $$ } = MO;
 const EZ = 'cubic-bezier(.2,.8,.2,1)', EIN = 'cubic-bezier(.4,0,1,1)', IOS = 'cubic-bezier(.32,.72,0,1)';
-const COL = ['#c026d3', '#0ea5e9', '#16a34a', '#f97316'];
+const COL = ['#8c2339', '#233f9f', '#1d5a45', '#a84f00'];
 // 画面の中身（見出しと、文字の代わりの線）
 const lines = (ws) => ws.map(w => `<div class="ln" style="width:${w}%"></div>`).join('');
 const screen = (title, color, ws = [90, 70, 80, 55]) => `<div class="hd" style="background:${color}">${title}</div><div class="bd">${lines(ws)}</div>`;
@@ -86,7 +86,7 @@ function siteVT(el){
   const head = $(el, '.site-hd'), main = $(el, '.site-main'), links = $$(el, '.site-hd a'), note = $(el, '.mo-lbl');
   const P = { home:['ホーム', 'ようこそ。ヘッダーは動かず、下の中身だけが入れ替わります。', COL[0]], works:['作品', 'これまでに作ったものを並べています。', COL[1]], about:['会社概要', '小さなチームで作っています。', COL[2]] };
   let cur = 'home', order = ['home', 'works', 'about'];
-  const fill = (k) => { main.innerHTML = `<b style="color:${P[k][2]}">${P[k][0]}</b><p>${P[k][1]}</p>${lines([90, 65])}`; links.forEach(a => a.classList.toggle('on', a.dataset.k === k)); cur = k; };
+  const fill = (k) => { main.innerHTML = `<b style="color:color-mix(in srgb, ${P[k][2]} 55%, var(--text))">${P[k][0]}</b><p>${P[k][1]}</p>${lines([90, 65])}`; links.forEach(a => a.classList.toggle('on', a.dataset.k === k)); cur = k; };
   const ok = !!document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!document.startViewTransition) note.textContent = '※このブラウザは View Transitions 未対応なので、動かずに切り替わります';
   links.forEach(a => a.onclick = (e) => {
@@ -145,7 +145,7 @@ TABS.push({
         recipe:[['時間','開く 400ms・閉じる 260ms'], ['イージング','開く cubic-bezier(.32,.72,0,1)・閉じる cubic-bezier(.4,0,1,1)'], ['動く量','translateY 100% → 0・後ろ scale .94']],
         reduce:'下から動かさずにフェードで重ね、後ろの画面は縮めずに暗くするだけにする。' },
       { name:'カードが広がって画面になる', en:'Container transform', h:250, stage:'free', tags:['つながり','話題'], hint:'カードを押す',
-        demo:'<div class="mo-pt"><div class="scr"><div class="hd" style="background:var(--surface-2);color:var(--text)">旅行プラン</div><div class="bd cards">' + [['京都 2泊3日', 'linear-gradient(135deg,#c026d3,#fb7185)'], ['沖縄 3泊4日', 'linear-gradient(135deg,#0ea5e9,#6366f1)']].map(c => `<div class="card" style="background:${c[1]}">${c[0]}</div>`).join('') + '</div></div></div>',
+        demo:'<div class="mo-pt"><div class="scr"><div class="hd" style="background:var(--surface-2);color:var(--text)">旅行プラン</div><div class="bd cards">' + [['京都 2泊3日', COL[0]], ['沖縄 3泊4日', COL[1]]].map(c => `<div class="card" style="background:${c[1]}">${c[0]}</div>`).join('') + '</div></div></div>',
         init:(el) => containerDemo(el),
         desc:'押したカードが<b>そのまま画面いっぱいに広がって</b>詳細画面になる。どのカードを開いたのかを目で追えるので、迷子になりにくい。形を変えるときは <code>scale</code> で引き伸ばさず、<code>clip-path</code> で切り抜く範囲を広げると文字がゆがまない。', prompt:'一覧のカードを押したら、そのカードの位置と大きさから画面いっぱいまで clip-path: inset() を0.45秒で広げて詳細画面を見せて。本文は少し遅れて下からフェードイン、閉じると元のカードの位置へ縮んで戻して。',
         recipe:[['時間','開く 450ms・閉じる 360ms'], ['遅れ・ずらし','本文 220ms 遅れ'], ['イージング','cubic-bezier(.2,.8,.2,1)'], ['動く量','clip-path カードの範囲 → inset(0)・角丸 12px → 0']],

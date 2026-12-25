@@ -9,7 +9,7 @@ TABS.push({ id:'tools', label:'道具', icon:'🧰',
   intro:'AI の道具は、大きく<b>4つの種類</b>に分けられます。<b>扱う情報</b>と<b>使う場所</b>と<b>くり返すかどうか</b>で選ぶと、迷いにくくなります。',
   sections:[
     C('触って理解する', [
-      { name:'道具の種類を選ぶ', en:'Pick a kind of tool', h:380, wide:true, tags:['体験','最重要'],
+      { name:'道具の種類を選ぶ', en:'Pick a kind of tool', h:350, wide:true, tags:['体験','最重要'],
         demo:'<div class="kt"><div class="mp-ck ck"></div><ol class="mp-tl tl kt-grow kt-scroll"></ol><div class="kt-verdict res"></div></div>',
         init:(el) => {
           $(el, '.ck').innerHTML = QS.map(([k, q]) => `<label><input type="checkbox" data-k="${k}"> ${esc(q)}</label>`).join('');
@@ -38,7 +38,7 @@ TABS.push({ id:'ai', label:'頼み方の型', icon:'🤖',
   intro:'どの仕事でも、AI への頼み方は<b>役・目的・材料・条件・形</b>の5つの部品で組み立てられます。全部そろわなくてもかまいませんが、<b>足りない部品があると、答えがぶれやすく</b>なります。',
   sections:[
     C('触って理解する', [
-      { name:'5つの部品で頼む', en:'Five-part prompt', h:370, wide:true, tags:['体験','最重要'],
+      { name:'5つの部品で頼む', en:'Five-part prompt', h:310, wide:true, tags:['体験','最重要'],
         demo:'<div class="kt"><div class="mp-form fm"></div><pre class="mp-out out kt-grow"></pre><div class="kt-verdict res"></div></div>',
         init:(el) => { const v = { role:'編集者', goal:'このブログ記事を、初めて読む人にも分かりやすく直して', input:'（記事を貼る）', rule:'', form:'直した文と、直した理由の表' };
           const hint = { role:'例：編集者', goal:'例：〇〇して', input:'例：（貼る）', rule:'例：中学生向け・300字まで', form:'例：表・箇条書き' };

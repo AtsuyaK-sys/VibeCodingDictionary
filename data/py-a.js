@@ -10,12 +10,12 @@ const yen = (n) => '¥' + Math.round(n).toLocaleString();
 const form = (box, defs, on) => { const st = {}; box.classList.add('py-form'); box.innerHTML = defs.map(([k, l, v, type]) => (st[k] = v, `<span>${l}</span><input class="kt-in" type="${type || 'number'}" data-k="${k}" value="${esc(v)}" aria-label="${l}">`)).join(''); $$(box, 'input').forEach(i => i.oninput = () => { st[i.dataset.k] = i.type === 'number' ? +i.value : i.value; on(st); }); on(st); return st; };
 // 小さな折れ線（系列：{n, c, v:[]}）
 function lines(svg, ser, o = {}){
-  const W = svg.clientWidth || 300, H = svg.clientHeight || 120, m = { l:o.ml ?? 44, r:8, t:8, b:16 }, n = ser[0].v.length, mx = o.max || Math.max(...ser.flatMap(s => s.v), 1) * 1.08;
+  const W = svg.clientWidth || 300, H = svg.clientHeight || 120, m = { l:o.ml ?? 52, r:14, t:16, b:28 }, n = ser[0].v.length, mx = o.max || Math.max(...ser.flatMap(s => s.v), 1) * 1.08;
   const x = (i) => m.l + i / (n - 1) * (W - m.l - m.r), y = (v) => H - m.b - v / mx * (H - m.t - m.b);
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  svg.innerHTML = [0, .5, 1].map(f => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(mx * f)}" y2="${y(mx * f)}" style="stroke:var(--border)"/><text x="${m.l - 4}" y="${y(mx * f) + 3}" text-anchor="end">${o.fmt ? o.fmt(mx * f) : Math.round(mx * f).toLocaleString()}</text>`).join('')
+  svg.innerHTML = [0, .5, 1].map(f => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(mx * f)}" y2="${y(mx * f)}" style="stroke:var(--border)"/><text x="${m.l - 8}" y="${y(mx * f) + 4}" text-anchor="end">${o.fmt ? o.fmt(mx * f) : Math.round(mx * f).toLocaleString()}</text>`).join('')
     + ser.map(s => `<path d="${s.v.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(v).toFixed(1)).join('')}" style="fill:none;stroke:${s.c};stroke-width:2;${s.dash ? 'stroke-dasharray:5 4' : ''}"/>`).join('')
-    + (o.xl || []).map(([i, t]) => `<text x="${x(i)}" y="${H - 3}" text-anchor="middle">${t}</text>`).join('') + (o.extra ? o.extra(x, y) : '');
+    + (o.xl || []).map(([i, t]) => `<text x="${x(i)}" y="${H - 9}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}">${t}</text>`).join('') + (o.extra ? o.extra(x, y) : '');
 }
 window.PYH = { S, C, T, verdict, sleep, yen, form, lines };
 
@@ -53,7 +53,7 @@ TABS.push({ id:'models', label:'収益モデル', icon:'💹',
         demo:'<div class="kt"><div class="fm"></div><div class="py-big bg"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { form($(el, '.fm'), [['free', '無料の利用者（人）', 10000], ['cv', '有料になる割合（%）', 3], ['price', '月額（円）', 500], ['cost', '1人あたりのサーバー代（円/月）', 8]], (st) => { const paid = st.free * st.cv / 100, rev = paid * st.price, cost = st.free * st.cost;
             $(el, '.bg').innerHTML = `<div><small>有料の人</small><b>${Math.round(paid).toLocaleString()}人</b></div><div><small>売上</small><b>${yen(rev)}/月</b></div><div><small>無料の人の費用</small><b>${yen(cost)}/月</b></div><div><small>差し引き</small><b style="color:${rev - cost >= 0 ? 'var(--ok)' : 'var(--bad)'}">${yen(rev - cost)}</b></div>`;
-            verdict($(el, '.res'), rev > cost ? 'ok' : 'bad', rev > cost ? '✓ 無料の人の費用を、有料の人がまかなえています。' : '❌ 無料の人のサーバー代が売上を上回っています。<b>AI機能など費用のかかる機能</b>を無料にしすぎていないか見直しましょう（回数制限・有料限定に）。'); }); },
+            verdict($(el, '.res'), rev > cost ? 'ok' : 'bad', rev > cost ? '✓ 無料の人の費用を、有料の人がまかなえています。' : '× 無料の人のサーバー代が売上を上回っています。<b>AI機能など費用のかかる機能</b>を無料にしすぎていないか見直しましょう（回数制限・有料限定に）。'); }); },
         desc:'<b>フリーミアム</b>は、無料で多くの人に使ってもらい、その<b>数％</b>に有料プランを買ってもらうモデル。無料の人にもサーバー代がかかるので、「有料の人の売上 ＞ 無料の人の費用」になっているかが大事です。特に<b>AIの機能は1回ごとに費用</b>がかかるので、無料では回数を絞るのが定番です。',
         prompt:'このAIアプリの無料プランと有料プランの線引きを考えて。AI機能は1回あたりの原価がかかるので、無料は月◯回まで・有料は上限高め、のように原価と転換率から計算して提案して。回数の上限を超えたときの画面とアップグレードの導線も作って。' },
     ], null, true),
@@ -84,17 +84,17 @@ TABS.push({ id:'pricing', label:'価格の決め方', icon:'🏷',
       { name:'料金表を作る', en:'Pricing table', h:500, tags:['UI','体験','定番'], wide:true,
         demo:'<div class="kt"><div class="kt-row"><span class="s1"></span><span class="s2"></span></div><div class="py-plans pl"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { let yr = 0, tax = 0; const run = () => { $(el, '.pl').innerHTML = PLANS.map(([n, p, f], i) => { const mon = yr ? p * 10 / 12 : p, inc = Math.round(mon * 1.1), shown = tax ? mon : inc;
-              return `<div class="py-plan${i === 1 ? ' rec' : ''}">${i === 1 ? '<span class="rb">おすすめ</span>' : ''}<h5>${n}</h5><div class="pr">${p ? yen(shown) : '¥0'}<small>/月</small></div><div class="tx">${p ? (tax ? '<span style="color:var(--bad);font-weight:700">（税抜）← 税込表示がない</span>' : `税込（税抜 ${yen(mon)}）`) : '無料'}${yr && p ? `<br>年額 ${yen(p * 10 * (tax ? 1 : 1.1))} で請求` : ''}</div>${yr && p ? `<span class="save">2か月分お得（${yen(p * 2 * (tax ? 1 : 1.1))}）</span>` : ''}<ul>${f.map(x => `<li>${x}</li>`).join('')}</ul><span class="kt-btn sm${i === 1 ? ' pri' : ''}" style="text-align:center;margin-top:auto">${p ? 'このプランにする' : '無料で始める'}</span></div>`; }).join('');
-            verdict($(el, '.res'), tax ? 'bad' : 'ok', tax ? '❌ 消費者向けに<b>税抜価格だけ</b>を表示するのは、総額表示の義務に反します（BtoB向けで「税抜」と明記するのは可）。' : `✓ <b>税込の価格</b>を大きく、税抜は小さく併記。${yr ? '年払いは<b>月あたりの金額と、実際の請求額の両方</b>を見せると誤解がない。' : '真ん中を「おすすめ」にすると選びやすい。'}`); };
+              return `<div class="py-plan${i === 1 ? ' rec' : ''}">${i === 1 ? '<span class="rb">おすすめ</span>' : ''}<h5>${n}</h5><div class="pr">${p ? yen(shown) : '¥0'}<small>/月</small></div><div class="tx">${p ? (tax ? '<span class="ng">（税抜）← 税込表示がない</span>' : `税込（税抜 ${yen(mon)}）`) : '無料'}${yr && p ? `<br>年額 ${yen(p * 10 * (tax ? 1 : 1.1))} で請求` : ''}</div>${yr && p ? `<span class="save">2か月分お得（${yen(p * 2 * (tax ? 1 : 1.1))}）</span>` : ''}<ul>${f.map(x => `<li>${x}</li>`).join('')}</ul><span class="kt-btn${i === 1 ? ' pri' : ''}">${p ? 'このプランにする' : '無料で始める'}</span></div>`; }).join('');
+            verdict($(el, '.res'), tax ? 'bad' : 'ok', tax ? '× 消費者向けに<b>税抜価格だけ</b>を表示するのは、総額表示の義務に反します（BtoB向けで「税抜」と明記するのは可）。' : `✓ <b>税込の価格</b>を大きく、税抜は小さく併記。${yr ? '年払いは<b>月あたりの金額と、実際の請求額の両方</b>を見せると誤解がない。' : '真ん中を「おすすめ」にすると選びやすい。'}`); };
           $(el, '.s1').replaceWith(seg(['月払い', '年払い'], i => { yr = i; run(); }).el); $(el, '.s2').replaceWith(seg(['税込で表示', '税抜だけ（NG）'], i => { tax = i; run(); }).el); },
         desc:'料金表は、<b>3つ程度のプラン</b>を並べ、真ん中を「おすすめ」にするのが定番。年払いは「2か月分お得」のように割引を見せつつ、<b>実際に請求される金額</b>もはっきり書きます。日本では消費者向けの価格は<b>税込の表示が義務</b>（総額表示）です。',
         prompt:'SaaSの料金ページを作って。フリー・スタンダード・プロの3プランを横並び（スマホは縦）、月払い/年払いの切り替え（年払いは2か月分お得）、価格は税込で大きく・税抜を小さく併記、年払いは実際の請求額も表示、スタンダードを「おすすめ」で強調。機能の比較表も下に付けて。' },
       { name:'並べ方で選ばれ方が変わる', en:'Anchoring & decoy', h:440, tags:['心理','体験'],
-        demo:'<div class="kt"><span class="sw"></span><div class="py-plans pl" style="flex:none"></div><div class="py-bars br" style="display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;font-size:11.5px"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><span class="sw"></span><div class="py-plans pl"></div><div class="py-bars br"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const V = [[[['ベーシック', 500, '1GB'], ['プレミアム', 1500, '100GB']], [70, 30], '安い方に人が集まりやすい。'], [[['ベーシック', 500, '1GB'], ['プレミアム', 1500, '100GB'], ['プラス', 1400, '10GB']], [30, 60, 10], '「プラス」（1,400円で10GB）を置くと、たった100円差で10倍の<b>プレミアムが急にお得に見える</b>（おとり効果）。'], [[['ベーシック', 500, '1GB'], ['プレミアム', 1500, '100GB'], ['ビジネス', 9800, '1TB']], [35, 55, 10], '高い「ビジネス」を置くと、<b>プレミアムが手頃に見える</b>（アンカー効果）。']];
           $(el, '.sw').replaceWith(seg(['2プラン', '3プラン（おとり）', '3プラン（高い基準）'], i => { const [ps, sh, msg] = V[i];
-            $(el, '.pl').innerHTML = ps.map(([n, p, g]) => `<div class="py-plan" style="padding:7px"><h5>${n}</h5><div class="pr" style="font-size:16px">${yen(p * 1.1)}<small>/月</small></div><div class="tx">容量 ${g}</div></div>`).join('');
-            $(el, '.br').innerHTML = ps.map(([n], k) => `<span>${n}</span><i style="display:block;height:12px;border-radius:0 4px 4px 0;background:var(--accent);width:${sh[k]}%"></i><b class="kt-mono">${sh[k]}%</b>`).join('');
+            $(el, '.pl').innerHTML = ps.map(([n, p, g]) => `<div class="py-plan"><h5>${n}</h5><div class="pr">${yen(p * 1.1)}<small>/月</small></div><div class="tx">容量 ${g}</div></div>`).join('');
+            $(el, '.br').innerHTML = ps.map(([n], k) => `<span>${n}</span><i style="width:${sh[k]}%"></i><b>${sh[k]}%</b>`).join('');
             verdict($(el, '.res'), '', msg + '<br><span style="color:var(--muted)">※割合は選ばれ方のイメージ。<b>だますための仕掛け</b>にならないよう、どのプランも価値に見合った内容に。</span>'); }).el); },
         desc:'人は価格を<b>絶対額ではなく比較</b>で判断します。高いプランを並べると他が手頃に見え（アンカー）、明らかに損なプランを置くと本命が得に見えます（おとり）。知っておくと料金表の設計に役立ちますが、<b>利用者をだます使い方</b>は信頼を失うのでやめましょう。',
         prompt:'今の料金プラン（2つ）を見直したい。上位プランを追加する案、年払いを推す案、機能の振り分けを変える案を、利用者にとっての分かりやすさを保ちながら提案して。ダークパターンにならない注意点も添えて。' },
@@ -108,9 +108,9 @@ TABS.push({ id:'pricing', label:'価格の決め方', icon:'🏷',
         desc:'消費税は<b>標準10%・軽減8%</b>（飲食料品など）。1円未満の端数をどう処理するか（切り捨て・四捨五入・切り上げ）は事業者が決められますが、<b>1個ずつ計算するか、合計で1回だけ計算するか</b>で金額がずれることがあります。インボイスでは「税率ごとに1回」がルールです。',
         prompt:'ECサイトの金額計算を見直して。商品は税抜単価で保存し、カートの合計で税率ごと（10%・8%）に1回だけ消費税を計算（端数は切り捨て）、表示は税込。金額は小数を使わず円の整数で扱い、計算のテストも書いて。' },
       { name:'無料トライアルの設計', en:'Free trial design', h:420, tags:['サブスク','体験'],
-        demo:'<div class="kt"><span class="sw"></span><div class="br" style="display:grid;grid-template-columns:auto 1fr auto;gap:5px 8px;align-items:center;font-size:11.5px;flex:1;align-content:center"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><span class="sw"></span><div class="py-bars br"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const V = [['カード登録なし', [['試した人', 1000], ['有料になった人', 120]], '気軽に試せるので<b>試す人は多い</b>が、有料になる割合は低め。終了時に改めて支払い情報を入れてもらう。'], ['カード登録あり', [['試した人', 400], ['有料になった人', 200]], '試す人は減るが、<b>そのまま有料になりやすい</b>。終了前のお知らせメールは必須（「勝手に課金された」を防ぐ）。']];
-          $(el, '.sw').replaceWith(seg(V.map(v => v[0]), i => { $(el, '.br').innerHTML = V[i][1].map(([n, v]) => `<span>${n}</span><i style="display:block;height:16px;border-radius:0 4px 4px 0;background:var(--accent);width:${v / 10}%"></i><b class="kt-mono">${v}人</b>`).join(''); verdict($(el, '.res'), '', V[i][2] + '<br><span style="color:var(--muted)">※人数は1,000人が興味を持ったときのイメージです。</span>'); }).el); },
+          $(el, '.sw').replaceWith(seg(V.map(v => v[0]), i => { $(el, '.br').innerHTML = V[i][1].map(([n, v]) => `<span>${n}</span><i style="width:${v / 10}%"></i><b>${v}人</b>`).join(''); verdict($(el, '.res'), '', V[i][2] + '<br><span style="color:var(--muted)">※人数は1,000人が興味を持ったときのイメージです。</span>'); }).el); },
         desc:'無料トライアルは「<b>カード登録なしで気軽に</b>」か「<b>カード登録ありで、終了後そのまま有料</b>」かで結果が変わります。カードありにする場合は、<b>終了の数日前にお知らせ</b>し、解約の方法を分かりやすくしておくのがトラブル防止の基本です（特商法の最終確認画面にも注意）。',
         prompt:'Stripe で7日間の無料トライアル付きのサブスクを作って。カード登録ありで、終了3日前にお知らせメール（customer.subscription.trial_will_end の Webhook）を送り、マイページからいつでも解約できるようにして。申込画面には、トライアル終了後の金額と課金日をはっきり表示して。' },
     ], null, true),
@@ -139,8 +139,8 @@ TABS.push({ id:'stripe', label:'決済の仕組み', icon:'💳',
   intro:'Webでの決済は、<b>Stripe</b> などの決済サービスを使うのが定番です。カード番号は<b>自分のサーバーを通さず</b>、決済サービスの画面や部品で入力してもらいます。そして注文の確定は「完了ページが表示されたら」ではなく、<b>Webhook（支払い完了の通知）を受けてから</b>。ここが一番大事なポイントです。',
   sections:[
     C('触って理解する', [
-      { name:'Stripe Checkout の流れ', en:'Checkout flow', h:540, tags:['Stripe','体験','最重要'],
-        init:(el) => seq(el, { actors:[{ label:'お客さま', icon:'🧑' }, { label:'自分のサイト', icon:'🖥' }, { label:'Stripe', icon:'💳' }], steps:[
+      { name:'Stripe Checkout の流れ', en:'Checkout flow', h:540, tags:['Stripe','体験','最重要'], wide:true,
+        init:(el) => seq(el, { actors:[{ label:'お客さま' }, { label:'自分のサイト' }, { label:'Stripe' }], steps:[
           { f:0, t:1, label:'「購入する」をクリック', note:'ブラウザから自分のサーバーへ。<b>金額は送らない</b>（商品IDだけ）。' },
           { f:1, t:2, label:'Checkout Session を作成', note:'サーバーが<b>データベースの正しい価格</b>で、Stripe に支払い画面を作ってもらう（シークレットキーはサーバーだけ）。' },
           { f:2, t:1, label:'支払い画面のURL', dash:true },
@@ -154,30 +154,30 @@ TABS.push({ id:'stripe', label:'決済の仕組み', icon:'💳',
         prompt:'Next.js で、Stripe Checkout を使った商品の購入を実装して。購入ボタンは商品IDだけをサーバーに送り、サーバーはDBの価格で Checkout Session を作成、checkout.session.completed の Webhook（署名検証あり）で注文を支払い済みにする。完了ページでは注文の状態をサーバーに問い合わせて表示するだけにして。',
         code:'// app/api/checkout/route.ts\nimport Stripe from "stripe";\nconst stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);\n\nexport async function POST(req: Request) {\n  const { productId } = await req.json();          // 金額は受け取らない\n  const product = await db.products.find(productId); // 正しい価格はDBから\n  const session = await stripe.checkout.sessions.create({\n    mode: "payment",\n    line_items: [{ price: product.stripePriceId, quantity: 1 }],\n    success_url: `${origin}/thanks?session_id={CHECKOUT_SESSION_ID}`,\n    cancel_url: `${origin}/products/${productId}`,\n    metadata: { userId: user.id, productId },\n  });\n  return Response.json({ url: session.url });\n}\n\n// app/api/stripe/webhook/route.ts\nexport async function POST(req: Request) {\n  const event = stripe.webhooks.constructEvent(\n    await req.text(), req.headers.get("stripe-signature")!, process.env.STRIPE_WEBHOOK_SECRET!);\n  if (event.type === "checkout.session.completed") {\n    await markOrderPaid(event.data.object);       // 同じイベントが2回来ても大丈夫なように\n  }\n  return new Response("ok");\n}' },
       { name:'支払いの状態の移り変わり', en:'PaymentIntent statuses', h:440, tags:['Stripe','体験'],
-        demo:'<div class="kt"><span class="sw"></span><div class="py-sm sm kt-grow"></div><div class="au-log lg" style="font:11.5px/1.6 var(--mono);background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:6px 8px;height:96px;overflow:auto"></div></div>',
+        demo:'<div class="kt"><span class="sw"></span><div class="py-sm sm"></div><div class="py-log lg"></div></div>',
         init:(el) => { let run = 0; const draw = (cur, seen) => { $(el, '.sm').innerHTML = PI_ST.map(s => `<span class="py-st ${s === 'succeeded' ? 'ok' : s === 'canceled' ? 'bad' : s === 'requires_action' ? 'warn' : ''}${s === cur ? ' on' : seen.has(s) ? ' was' : ''}">${s}</span>`).join(''); };
           $(el, '.sw').replaceWith(seg(SCEN.map(s => s[0]), async (i) => { const me = ++run, seen = new Set(); $(el, '.lg').innerHTML = ''; for (const [s, msg] of SCEN[i][1]){ if (me !== run || !el.isConnected) return; seen.add(s); draw(s, seen); $(el, '.lg').insertAdjacentHTML('beforeend', `<div><b>${s}</b>：${msg}</div>`); $(el, '.lg').scrollTop = 1e6; await sleep(900); } }).el); },
         desc:'Stripe の支払い（<b>PaymentIntent</b>）は、<b>状態</b>を順番に移り変わります。カードの拒否なら状態が戻り、3Dセキュアなら「本人確認待ち（requires_action）」を通り、銀行振込なら入金まで「処理中」が続きます。どの状態でも、<b>最終的な結果は Webhook で受け取る</b>のが基本です。',
         prompt:'Stripe の Payment Element を使って、自分のサイト内に支払いフォームを埋め込んで。PaymentIntent はサーバーで作成し、confirmPayment の結果（3Dセキュアを含む）を画面に分かりやすく表示、注文の確定は payment_intent.succeeded の Webhook で行って。' },
       { name:'テスト用カードで試す', en:'Test cards', h:470, tags:['Stripe','体験','テスト'],
-        demo:'<div class="kt"><div class="kt-note">⚠ 本物のカード番号は入れないでください。このデモはどこにも送信しません。下のテスト用の番号を押すと入力されます。</div><div class="kt-row tc"></div><div class="py-card"><label>カード番号</label><input class="kt-in no" inputmode="numeric" placeholder="4242 4242 4242 4242" aria-label="カード番号"><div class="row"><div><label>有効期限</label><input class="kt-in" value="12 / 30" aria-label="有効期限"></div><div><label>セキュリティコード</label><input class="kt-in" value="123" aria-label="セキュリティコード"></div></div><button type="button" class="py-paybtn pay">¥1,078 を支払う（テスト）</button><div class="ds"></div><div class="lock">🔒 Stripe の部品で入力（自分のサーバーには届かない）</div></div><div class="kt-verdict res"></div></div>',
-        init:(el) => { $(el, '.tc').innerHTML = Object.entries(TESTCARDS).map(([n, [, l]]) => `<button type="button" class="kt-btn sm" data-n="${n}">${n.replace(/(\d{4})(?=\d)/g, '$1 ')}<br><small>${l}</small></button>`).join('');
+        demo:'<div class="kt"><div class="kt-note">⚠ 本物のカード番号は入れないでください。このデモはどこにも送信しません。下のテスト用の番号を押すと入力されます。</div><div class="kt-row tc"></div><div class="py-card"><label>カード番号</label><input class="kt-in no" inputmode="numeric" placeholder="4242 4242 4242 4242" aria-label="カード番号"><div class="row"><div><label>有効期限</label><input class="kt-in" value="12 / 30" aria-label="有効期限"></div><div><label>セキュリティコード</label><input class="kt-in" value="123" aria-label="セキュリティコード"></div></div><button type="button" class="py-paybtn pay">¥1,078 を支払う（テスト）</button><div class="ds"></div><div class="lock">Stripe の部品で入力（自分のサーバーには届かない）</div></div><div class="kt-verdict res"></div></div>',
+        init:(el) => { $(el, '.tc').innerHTML = Object.entries(TESTCARDS).map(([n, [, l]]) => `<button type="button" class="kt-btn" data-n="${n}">${n.replace(/(\d{4})(?=\d)/g, '$1 ')}<br><small>${l}</small></button>`).join('');
           $$(el, '.tc button').forEach(b => b.onclick = () => { $(el, '.no').value = b.dataset.n.replace(/(\d{4})(?=\d)/g, '$1 '); });
           $(el, '.pay').onclick = async () => { const n = $(el, '.no').value.replace(/\s/g, ''), r = TESTCARDS[n], btn = $(el, '.pay'); $(el, '.ds').innerHTML = ''; if (!r){ verdict($(el, '.res'), 'warn', 'テスト用のカード番号を使ってください（本物の番号は入れない）。テストモードでは、決められた番号だけが使えます。'); return; }
             btn.disabled = true; verdict($(el, '.res'), '', '処理中…'); await sleep(700); btn.disabled = false;
             if (r[0] === 'ok') verdict($(el, '.res'), 'ok', '✓ 支払い成功（テスト）。<b>status: succeeded</b> → Webhook で注文を確定。');
             else if (r[0] === 'bad') verdict($(el, '.res'), 'bad', `× ${r[1]}。お客さまには「別のカードをお試しください」と表示。<b>詳しい拒否理由は画面に出さない</b>（不正利用の手がかりになる）。`);
-            else { $(el, '.ds').innerHTML = '<div class="py-3ds"><b>🏦 カード会社の本人確認（テスト）</b><br>ワンタイムパスワードを入力してください<div class="kt-row c" style="margin-top:6px"><button type="button" class="kt-btn sm pri ok">認証する</button><button type="button" class="kt-btn sm bad ng">失敗させる</button></div></div>'; verdict($(el, '.res'), 'warn', '<b>status: requires_action</b> → 3Dセキュアの本人確認画面が出ました。');
+            else { $(el, '.ds').innerHTML = '<div class="py-3ds"><b>カード会社の本人確認（テスト）</b><br>ワンタイムパスワードを入力してください<div class="kt-row"><button type="button" class="kt-btn pri ok">認証する</button><button type="button" class="kt-btn bad ng">失敗させる</button></div></div>'; verdict($(el, '.res'), 'warn', '<b>status: requires_action</b> → 3Dセキュアの本人確認画面が出ました。');
               $(el, '.ds .ok').onclick = () => { $(el, '.ds').innerHTML = ''; verdict($(el, '.res'), 'ok', '✓ 本人確認OK → 支払い成功。'); }; $(el, '.ds .ng').onclick = () => { $(el, '.ds').innerHTML = ''; verdict($(el, '.res'), 'bad', '× 本人確認に失敗 → 支払いできません（requires_payment_method に戻る）。'); }; } }; },
         desc:'Stripe の<b>テストモード</b>では、決められた<b>テスト用のカード番号</b>で、成功・拒否・残高不足・3Dセキュアなどの場面を再現できます。本番に切り替える前に、すべての場面で画面とWebhookの処理が正しく動くか確かめましょう。<b>本物のカードはテストに使わない</b>こと。',
         prompt:'決済まわりのテスト計画を作って。Stripe のテストカード（成功・拒否・残高不足・3Dセキュア必須）と Stripe CLI の stripe trigger で Webhook を送るテストを使い、それぞれで画面表示・注文の状態・メール送信が正しいか確認する手順を一覧にして。' },
       { name:'二重に請求しない（冪等キー）', en:'Idempotency keys', h:420, tags:['Stripe','体験','よくある失敗'],
-        demo:'<div class="kt"><label class="kt-row" style="font-size:11.5px"><input type="checkbox" class="ik">冪等キー（Idempotency-Key）を付ける＋ボタンを連打できないようにする</label><div class="kt-row"><button type="button" class="kt-btn pri go">「購入」を2回すばやく押す</button></div><div class="au-log lg kt-grow" style="font:11.5px/1.6 var(--mono);background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:6px 8px;overflow:auto"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><label class="py-ck"><input type="checkbox" class="ik">冪等キー（Idempotency-Key）を付ける＋ボタンを連打できないようにする</label><div class="kt-row"><button type="button" class="kt-btn pri go">「購入」を2回すばやく押す</button></div><div class="py-log lg"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { let run = 0; $(el, '.go').onclick = async () => { const me = ++run, ik = $(el, '.ik').checked, lg = $(el, '.lg'), L = (t) => { lg.insertAdjacentHTML('beforeend', `<div>${t}</div>`); lg.scrollTop = 1e6; }; lg.innerHTML = ''; const done = new Map(); let charges = 0; const key = 'order_A-2001';
             const req = async (k) => { L(`→ 請求 #${k}${ik ? `（Idempotency-Key: ${key}）` : ''}`); await sleep(400 + k * 120); if (me !== run) return; if (ik && done.has(key)){ L(`← #${k}：同じキーなので<b>前回と同じ結果</b>を返す（請求しない）`); return; } charges++; if (ik) done.set(key, 1); L(`← #${k}：<b>¥1,078 を請求</b>`); };
             if (ik){ L('ボタンを押した瞬間に無効化（2回目のクリックは届かない）… でも通信のやり直しで2回送られた場合も：'); }
             await Promise.all([req(1), sleep(150).then(() => req(2))]); if (me !== run) return;
-            verdict($(el, '.res'), charges > 1 ? 'bad' : 'ok', charges > 1 ? `❌ <b>${charges}回</b>請求されてしまいました。通信が遅いとき・再試行のときに起こります。` : '✓ 同じ注文には同じキーを付けるので、何回送られても<b>請求は1回だけ</b>。'); }; },
+            verdict($(el, '.res'), charges > 1 ? 'bad' : 'ok', charges > 1 ? `× <b>${charges}回</b>請求されてしまいました。通信が遅いとき・再試行のときに起こります。` : '✓ 同じ注文には同じキーを付けるので、何回送られても<b>請求は1回だけ</b>。'); }; },
         desc:'通信が遅いとボタンを2回押されたり、エラーのあと自動で再試行されたりして、<b>同じ支払いが2回</b>送られることがあります。Stripe の API には<b>冪等キー（Idempotency-Key）</b>を付けると、同じキーのリクエストは1回分として扱われます。ボタンを押したら無効にする、も合わせて行いましょう。',
         prompt:'決済のAPI呼び出しに冪等キーを付けて。注文IDから作った idempotencyKey を stripe の create 呼び出しに渡し、購入ボタンは押したら処理が終わるまで無効化、ネットワークエラー時の再試行でも二重請求にならないことをテストで確認して。' },
       { name:'手数料と手取り', en:'Fees & payouts', h:400, tags:['手数料','体験'],
@@ -213,36 +213,36 @@ TABS.push({ id:'subscription', label:'サブスクの管理', icon:'🔁',
   sections:[
     C('触って理解する', [
       { name:'サブスクの状態', en:'Subscription lifecycle', h:470, tags:['サブスク','体験','最重要'],
-        demo:'<div class="kt"><div class="py-sm sm"></div><div class="kt-row ev" style="justify-content:center"></div><div class="kt-verdict res"></div><div class="au-log lg kt-grow" style="font:11px/1.6 var(--mono);background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:6px 8px;overflow:auto"></div></div>',
+        demo:'<div class="kt"><div class="py-sm sm"></div><div class="kt-row ev"></div><div class="kt-verdict res"></div><div class="py-log lg"></div></div>',
         init:(el) => { let cur = 'trialing', pend = false; const WH = { active:'customer.subscription.updated / invoice.paid', past_due:'invoice.payment_failed', canceled:'customer.subscription.deleted' };
           const draw = () => { $(el, '.sm').innerHTML = ['trialing', 'active', 'past_due', 'canceled'].map(s => `<span class="py-st ${s === 'active' ? 'ok' : s === 'past_due' ? 'warn' : s === 'canceled' ? 'bad' : ''}${s === cur ? ' on' : ''}">${s}</span>`).join('');
-            $(el, '.ev').innerHTML = SUB_EV[cur].filter(([, to]) => cur !== 'active' || (pend ? to === 'canceled' : to !== 'canceled')).map(([l, to], i) => `<button type="button" class="kt-btn sm" data-to="${to}">${l}</button>`).join('');
+            $(el, '.ev').innerHTML = SUB_EV[cur].filter(([, to]) => cur !== 'active' || (pend ? to === 'canceled' : to !== 'canceled')).map(([l, to], i) => `<button type="button" class="kt-btn" data-to="${to}">${l}</button>`).join('');
             $$(el, '.ev button').forEach(b => b.onclick = () => { const to = b.dataset.to; if (to === 'active*'){ pend = true; L(`解約を予約 → <b>cancel_at_period_end: true</b>（期間の終わりまでは使える）`); } else { pend = false; L(`${b.textContent} → <b>${to}</b>　Webhook：${WH[to] || ''}`); cur = to; } draw(); });
             const [acc, c] = SUB_ACC[cur]; verdict($(el, '.res'), c, `<b>${cur}</b>${pend && cur === 'active' ? '（期間の終わりに解約予定）' : ''}：アプリの機能は ${acc}`); };
           const L = (t) => { $(el, '.lg').insertAdjacentHTML('beforeend', `<div>${t}</div>`); $(el, '.lg').scrollTop = 1e6; }; L('無料トライアルを開始 → trialing'); draw(); },
         desc:'サブスクは <b>trialing（お試し）→ active（有効）→ past_due（支払い失敗）→ canceled（解約）</b>のように状態が変わります。アプリ側では、<b>Webhook を受けて自分のDBの状態を更新</b>し、その状態で機能を使えるか判断します。「解約の予約」は期間の終わりまで使えるのが一般的です。',
         prompt:'Stripe のサブスクの状態を、自分のDB（users テーブルの plan と subscription_status）と同期して。customer.subscription.created / updated / deleted と invoice.payment_failed の Webhook を処理し、past_due は3日間の猶予で機能を使えるように、canceled なら無料プランに戻して。' },
       { name:'プラン変更と日割り', en:'Proration', h:420, tags:['サブスク','体験'],
-        demo:'<div class="kt"><div class="fm"></div><div class="tl" style="position:relative;height:40px;border-radius:8px;overflow:hidden;display:flex;border:1px solid var(--border)"></div><div class="py-big bg"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="fm"></div><div class="py-tl tl"></div><div class="py-big bg"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { form($(el, '.fm'), [['a', '今のプラン（円/月）', 980], ['b', '新しいプラン（円/月）', 2980], ['d', '変更する日（30日のうち何日目）', 10]], (st) => { const d = Math.min(30, Math.max(0, st.d)), used = d / 30, credit = st.a * (1 - used), charge = st.b * (1 - used), diff = charge - credit;
-            $(el, '.tl').innerHTML = `<div style="width:${used * 100}%;background:color-mix(in srgb, var(--accent) 30%, var(--surface));display:grid;place-items:center;font-size:10.5px;font-weight:700">旧プラン ${d}日</div><div style="flex:1;background:color-mix(in srgb, var(--ok) 30%, var(--surface));display:grid;place-items:center;font-size:10.5px;font-weight:700">新プラン ${30 - d}日</div>`;
+            $(el, '.tl').innerHTML = `<div style="flex-grow:${d}">旧プラン ${d}日</div><div class="nw" style="flex-grow:${30 - d}">新プラン ${30 - d}日</div>`;
             $(el, '.bg').innerHTML = `<div><small>使わなかった旧プランの分（返金・充当）</small><b>−${yen(credit)}</b></div><div><small>新プランの残り期間の分</small><b>+${yen(charge)}</b></div><div><small>今回の差額</small><b>${diff >= 0 ? '+' : '−'}${yen(Math.abs(diff))}</b></div>`;
             verdict($(el, '.res'), '', diff >= 0 ? `アップグレード：差額 ${yen(diff)} を<b>今すぐ請求</b>（または次回の請求に上乗せ）し、すぐに新しい機能を使えるように。` : `ダウングレード：差額は<b>次回以降の請求から差し引く</b>のが一般的。多くのサービスは「次の更新日から下位プラン」にします。`); }); },
         desc:'月の途中でプランを変えると、<b>使った日数ぶん</b>で料金を計算し直す（日割り・プロレーション）のが一般的です。アップグレードはすぐに差額を請求して機能を開放、ダウングレードは次の更新日から、が分かりやすい設計。Stripe はこの計算を自動で行ってくれます。',
         prompt:'プラン変更の画面を作って。アップグレードは即時に反映して日割りの差額を請求（Stripe の proration_behavior: always_invoice）、ダウングレードは次の更新日に反映（スケジュール）。変更前に「今回の請求額・次回からの金額」を確認画面で表示して。' },
       { name:'支払い失敗からの回復', en:'Dunning', h:440, tags:['サブスク','体験','売上'],
-        demo:'<div class="kt"><div class="kt-row ck" style="font-size:11.5px;gap:12px;flex-wrap:wrap"><label><input type="checkbox" class="r1" checked>賢い再試行（数日おきに）</label><label><input type="checkbox" class="r2" checked>カード更新のお願いメール</label><label><input type="checkbox" class="r3">期限切れ前のお知らせ</label></div><div class="br" style="display:grid;grid-template-columns:auto 1fr auto;gap:5px 8px;align-items:center;font-size:11.5px;flex:1;align-content:center"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="py-cks ck"><label><input type="checkbox" class="r1" checked>賢い再試行（数日おきに）</label><label><input type="checkbox" class="r2" checked>カード更新のお願いメール</label><label><input type="checkbox" class="r3">期限切れ前のお知らせ</label></div><div class="py-bars br"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const run = () => { const a = $(el, '.r1').checked, b = $(el, '.r2').checked, c = $(el, '.r3').checked, fail = c ? 70 : 100, rec = Math.round(fail * Math.min(.85, (a ? .35 : .05) + (b ? .3 : 0))), lost = fail - rec;
-            $(el, '.br').innerHTML = [['支払いに失敗した人', fail, 'var(--warn)'], ['回復した人', rec, 'var(--ok)'], ['そのまま解約になった人', lost, 'var(--bad)']].map(([n, v, col]) => `<span>${n}</span><i style="display:block;height:16px;border-radius:0 4px 4px 0;background:${col};width:${v}%"></i><b class="kt-mono">${v}人</b>`).join('');
+            $(el, '.br').innerHTML = [['支払いに失敗した人', fail, 'var(--warn)'], ['回復した人', rec, 'var(--ok)'], ['そのまま解約になった人', lost, 'var(--bad)']].map(([n, v, col]) => `<span>${n}</span><i style="background:${col};width:${v}%"></i><b>${v}人</b>`).join('');
             verdict($(el, '.res'), lost > 50 ? 'bad' : lost > 25 ? 'warn' : 'ok', `本人は解約するつもりがないのに、<b>カードの期限切れ・残高不足</b>で解約になる「意図しない解約」は少なくありません。再試行・お知らせメール・カード更新ページで、${rec}人を取り戻せています。<br><span style="color:var(--muted)">※人数はイメージです。</span>`); };
           $$(el, 'input').forEach(i => i.onchange = run); run(); },
         desc:'サブスクの解約には、<b>本人が望んでいない解約</b>（カードの期限切れ・残高不足）がかなり含まれます。支払いに失敗したら<b>数日おきに再試行</b>し、<b>カード更新のお願い</b>をメールで送り、期限切れの前にお知らせする。これだけで売上がかなり守れます（ダニング）。',
         prompt:'サブスクの支払い失敗への対応を作って。Stripe の Smart Retries を有効にし、invoice.payment_failed で「カードを更新してください」メール（Customer Portal へのリンク付き）を送り、カードの期限切れ1か月前にもお知らせ。3回失敗したら解約して、データは30日間保管する流れにして。' },
       { name:'解約の導線', en:'Cancellation flow', h:470, tags:['法律','UX','体験'],
-        demo:'<div class="kt"><span class="sw"></span><div class="fl kt-grow" style="display:flex;flex-direction:column;gap:5px;overflow:auto;font-size:11.5px"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><span class="sw"></span><ol class="py-flow fl"></ol><div class="kt-verdict res"></div></div>',
         init:(el) => { $(el, '.sw').replaceWith(seg(['解約しにくい（NG）', '分かりやすい'], i => { const steps = i ? ['マイページ → 「プランと支払い」', '「解約する」ボタン（目立つ場所に）', '任意：解約理由のアンケート（スキップ可）', '確認：「◯月◯日まで使えます。データは30日間保管します」', '「解約しました」画面とメール'] : ['設定 → アカウント → その他 → 詳細設定…（奥深く）', '「本当に解約しますか？」×3回', '割引の提案を断らないと進めない', '電話でのみ受付（平日10〜17時）', 'どこで完了したか分からない'];
-            $(el, '.fl').innerHTML = steps.map((s, k) => `<div class="kt-box ${i ? 'ok' : 'bad'}" style="text-align:left;font-weight:600">${k + 1}. ${s}</div>`).join('');
-            verdict($(el, '.res'), i ? 'ok' : 'bad', i ? '✓ <b>申し込みと同じくらい簡単に</b>解約できる。いつまで使えるか・データがどうなるかを最後に明示。' : '❌ わざと解約しにくくするのは<b>ダークパターン</b>。2022年施行の改正特定商取引法では、申込みの<b>最終確認画面</b>で解約の条件などを分かりやすく表示する義務があり、誤認させる表示は禁止。消費者の信頼も失います。'); }).el); },
+            $(el, '.fl').innerHTML = steps.map((s, k) => `<li class="${i ? 'ok' : 'bad'}">${s}</li>`).join('');
+            verdict($(el, '.res'), i ? 'ok' : 'bad', i ? '✓ <b>申し込みと同じくらい簡単に</b>解約できる。いつまで使えるか・データがどうなるかを最後に明示。' : '× わざと解約しにくくするのは<b>ダークパターン</b>。2022年施行の改正特定商取引法では、申込みの<b>最終確認画面</b>で解約の条件などを分かりやすく表示する義務があり、誤認させる表示は禁止。消費者の信頼も失います。'); }).el); },
         desc:'解約を難しくして引き止めるのは、<b>ダークパターン</b>と呼ばれる悪い設計です。日本では特定商取引法で、通販の申込み画面（最終確認画面）に<b>解約の条件・方法</b>などを分かりやすく表示することが義務になっています。解約は<b>申し込みと同じくらい簡単に</b>、が信頼につながります。',
         prompt:'マイページに解約の導線を作って。「プランと支払い」から2クリック以内で解約でき、解約前に「◯月◯日まで使える・データは30日保管」を表示、理由のアンケートは任意。解約後にメールでお知らせして、期間内なら1クリックで解約を取り消せるようにして（Stripe Customer Portal を使ってもよい）。' },
     ], null, true),

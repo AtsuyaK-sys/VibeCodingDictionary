@@ -1,56 +1,74 @@
 /* =========================================================
    画像の読み取り・編集辞典（im- 接頭辞）
    ========================================================= */
-.kt > .kt-row:first-child, .kt > .im-qs:first-child, .kt > .im-meta:first-child, .kt > .im-form:first-child, .kt > textarea:first-child{ margin-right:34px; }
-.kt .kt-seg button{ white-space:normal; text-align:left; line-height:1.35; }
-.im-k{ font-size:11px; color:var(--muted); font-weight:700; white-space:nowrap; }
-.im-qs{ display:flex; flex-direction:column; gap:5px; }
-.im-q{ border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text); padding:5px 8px; font-size:11.5px; line-height:1.5; }
-.im-q.ok{ border-color:color-mix(in srgb, var(--ok) 50%, var(--border)); }
-.im-q.bad{ border-color:color-mix(in srgb, var(--bad) 50%, var(--border)); }
-.im-qb{ display:flex; flex-wrap:wrap; gap:3px; margin-top:3px; }
-.im-qb button{ font:11px var(--font); padding:2px 8px; border-radius:999px; border:1px solid var(--border-strong); background:var(--bg); color:var(--text); cursor:pointer; }
-.im-qb button.ok{ background:color-mix(in srgb, var(--ok) 18%, var(--surface)); border-color:var(--ok); }
-.im-qb button.bad{ background:color-mix(in srgb, var(--bad) 15%, var(--surface)); border-color:var(--bad); }
-.im-q small{ display:block; font-size:11px; color:var(--muted); margin-top:2px; }
-.im-q small:empty{ display:none; }
-.im-ctl{ display:grid; grid-template-columns:auto minmax(0,1fr) 4.8em; gap:3px 8px; align-items:center; font-size:11.5px; color:var(--stage-ink); }
-.im-ctl b{ font-size:11px; color:var(--muted); white-space:nowrap; }
-.im-ctl input{ width:100%; min-width:0; accent-color:var(--accent); }
-.im-ctl em{ font:700 11.5px var(--mono); font-style:normal; text-align:right; white-space:nowrap; }
-.im-form{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:5px 10px; }
-.im-form label{ display:flex; flex-direction:column; gap:1px; min-width:0; }
-.im-form b{ font-size:11px; color:var(--muted); }
-.im-form i{ font-style:normal; font-size:10px; color:var(--bad); margin-inline-start:4px; }
-.im-form input{ font-size:12px; }
-@media (max-width:480px){ .im-form{ grid-template-columns:minmax(0,1fr); } }
-.im-out{ margin:0; font:12px/1.6 var(--font); background:var(--code-bg); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:6px 10px; white-space:pre-wrap; overflow:auto; min-height:0; }
+/* 見本の枠は、中身の高さに合わせて伸びる（切れない・余らない） */
+.stage{ height:auto; min-height:var(--stage-h); display:grid; }
+.stage > .stage-inner{ position:static; min-width:0; place-items:stretch; }
+.kt{ position:relative; min-width:0; gap:12px; padding:16px; font-size:13px; overflow:visible; }
+@media (max-width:480px){ .kt{ padding:12px; } }
 
-/* 読み取り */
-.im-src{ resize:none; height:76px; flex:none; font:12px/1.6 var(--mono); }
-.im-ocr{ background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:6px 10px; font:13px/2 var(--mono); color:var(--text); white-space:pre-wrap; min-height:0; }
-.im-ocr mark{ background:color-mix(in srgb, var(--warn) 22%, transparent); color:var(--text); border-radius:3px; padding:0 1px; }
-.im-ocr sub{ font-size:10px; color:var(--warn); font-weight:700; margin-inline-start:1px; }
+/* 問い：左に文、右に答えのボタン。1枚の面に、線で区切って並べる */
+.im-k{ font-size:13px; color:var(--stage-ink); font-weight:700; white-space:nowrap; }
+.im-qs{ border-radius:4px; background:var(--surface); color:var(--text); overflow:visible; }
+.im-q{ display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:2px 24px; align-items:center; padding:10px 14px; font-size:14px; line-height:1.6; }
+.im-q + .im-q{ border-top:1px solid var(--border); }
+.im-qb{ display:flex; flex-wrap:wrap; gap:6px; }
+.im-qb button{ min-height:34px; padding:3px 14px; border:1px solid var(--border-strong); border-radius:4px; background:var(--surface); color:var(--text); font:700 13px/1.4 var(--font); cursor:pointer; }
+.im-qb button:hover{ border-color:var(--text); background:var(--surface-2); }
+.im-qb button.ok{ background:var(--ok); border-color:var(--ok); color:var(--surface); }
+.im-qb button.bad{ background:var(--bad); border-color:var(--bad); color:var(--surface); }
+.im-q small{ grid-column:1 / -1; font-size:13px; line-height:1.65; color:var(--muted); }
+.im-q.ok small{ color:var(--ok); } .im-q.bad small{ color:var(--bad); }
+.im-q small:empty{ display:none; }
+@media (max-width:760px){ .im-q{ grid-template-columns:minmax(0, 1fr); gap:8px; padding:12px; } .im-qb button{ min-height:38px; } }
+@media (max-width:480px){ .im-qb button{ flex:1 1 auto; padding:3px 6px; } }
+
+/* 入力と結果を左右に並べる枠・つまみ・結果の文 */
+.im-two{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px 20px; }
+.im-two > *{ min-width:0; }
+.im-ctl{ display:grid; grid-template-columns:auto minmax(0, 1fr) 5.6em; gap:4px 12px; align-items:center; font-size:14px; }
+.im-ctl b{ font-size:13px; white-space:nowrap; }
+.im-ctl input{ width:100%; min-width:0; height:28px; margin:0; accent-color:var(--accent); }
+.im-ctl em{ font-style:normal; font-weight:700; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.im-form{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px 12px; align-content:start; }
+.im-form label{ display:flex; flex-direction:column; gap:4px; min-width:0; }
+.im-form label:first-child, .im-form label:last-child{ grid-column:1 / -1; }
+.im-form b{ font-size:13px; line-height:1.5; }
+.im-form i{ margin-inline-start:6px; font-size:12px; font-style:normal; color:var(--bad); }
+pre.im-out{ margin:0; max-height:none; padding:12px 16px; border-radius:4px; background:var(--surface); color:var(--text); font:14px/1.8 var(--font); white-space:pre-wrap; overflow-wrap:anywhere; }
+@media (max-width:760px){ .im-two{ grid-template-columns:minmax(0, 1fr); } }
+
+/* 読み取り：左の文字と、右の印を付けた文字の行をそろえる */
+textarea.im-src, .im-ocr{ margin:0; padding:10px 14px; font:14px/2 var(--mono); }
+textarea.im-src{ resize:none; field-sizing:content; min-height:160px; }
+.im-ocr{ min-height:160px; border:1px solid transparent; border-radius:4px; background:var(--surface); color:var(--text); white-space:pre-wrap; overflow-wrap:anywhere; }
+.im-ocr mark{ padding:2px 3px; border-radius:3px; background:color-mix(in srgb, var(--warn) 18%, var(--surface)); color:var(--text); }
+.im-ocr sub{ margin-inline-start:3px; font-size:12px; line-height:1; vertical-align:-.3em; font-weight:700; color:var(--warn); }
 
 /* alt */
-.im-alt{ display:flex; gap:12px; align-items:center; min-height:0; }
-.im-alt .pic{ flex:0 0 150px; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:6px; }
-.im-alt svg{ display:block; width:100%; height:auto; }
-.im-alt svg rect{ fill:var(--accent); } .im-alt svg text{ font-size:7px; fill:var(--muted); }
-.im-alt svg .ap{ fill:#d9480f; } .im-alt svg .st{ stroke:#2b8a3e; stroke-width:3; fill:none; } .im-alt svg .wv{ stroke:var(--accent); stroke-width:3; fill:none; }
-.im-alt .col{ flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; }
-.im-alt label{ display:flex; flex-direction:column; gap:1px; } .im-alt label b{ font-size:11px; color:var(--muted); }
-.im-alt .ms p{ margin:0 0 3px; font-size:12px; color:var(--warn); font-weight:700; } .im-alt .ms p.bad{ color:var(--bad); }
-@media (max-width:480px){ .im-alt{ flex-direction:column; align-items:stretch; } .im-alt .pic{ flex:none; width:130px; align-self:center; } }
+.im-alt{ display:grid; grid-template-columns:260px minmax(0, 1fr); gap:20px; align-items:center; }
+.im-alt .pic{ padding:14px 16px; border-radius:4px; background:var(--surface); }
+.im-alt svg{ display:block; width:100%; max-width:228px; height:auto; margin:0 auto; }
+.im-alt svg rect{ fill:var(--accent); } .im-alt svg text{ font-size:7px; font-weight:700; fill:var(--text); }
+.im-alt svg .ap{ fill:#d63d22; } .im-alt svg .st{ stroke:#1d5a45; stroke-width:3; fill:none; } .im-alt svg .wv{ stroke:var(--accent); stroke-width:4; fill:none; }
+.im-alt .col{ display:flex; flex-direction:column; gap:10px; min-width:0; }
+.im-alt label{ display:flex; flex-direction:column; gap:4px; } .im-alt label b{ font-size:13px; line-height:1.5; }
+.im-alt .ms p{ margin:0 0 4px; font-size:13.5px; line-height:1.65; color:var(--warn); } .im-alt .ms p.bad{ color:var(--bad); }
+@media (max-width:600px){ .im-alt{ grid-template-columns:minmax(0, 1fr); gap:12px; } }
 
-/* モザイク */
-.im-cv{ display:flex; justify-content:center; align-items:center; min-height:0; }
-.im-cv canvas{ max-width:100%; max-height:100%; border:1px solid var(--border); border-radius:8px; }
+/* モザイク：左で決めて、右の絵で確かめる */
+.kt:has(> .im-cv){ display:grid; grid-template:"a c" auto "b c" auto "r c" 1fr / minmax(0, 1fr) minmax(0, 1.15fr); gap:14px 24px; align-items:start; }
+.kt:has(> .im-cv) > .kt-row{ grid-area:a; } .kt:has(> .im-cv) > .im-ctl{ grid-area:b; } .kt:has(> .im-cv) > .res{ grid-area:r; }
+.im-cv{ grid-area:c; }
+.im-cv canvas{ display:block; width:100%; height:auto; border-radius:4px; }
+@media (max-width:760px){ .kt:has(> .im-cv){ grid-template:"a" auto "b" auto "c" auto "r" auto / minmax(0, 1fr); } }
 
 /* 写真の情報 */
-.im-meta table{ width:100%; border-collapse:collapse; font-size:12px; color:var(--text); background:var(--surface); }
-.im-meta th, .im-meta td{ border:1px solid var(--border); padding:4px 8px; text-align:start; }
-.im-meta th{ background:color-mix(in srgb, var(--accent) 10%, var(--surface)); white-space:nowrap; }
-.im-meta td:last-child, .im-meta th:last-child{ text-align:center; width:3.5em; }
-.im-meta input{ width:18px; height:18px; accent-color:var(--accent); }
-@media (max-width:480px){ .im-meta th, .im-meta td{ padding:3px 5px; } .im-meta code{ font-size:10.5px; } }
+.im-meta{ overflow:hidden; border-radius:4px; background:var(--surface); }
+.im-meta table{ width:100%; border-collapse:collapse; font-size:14px; line-height:1.6; color:var(--text); }
+.im-meta th, .im-meta td{ padding:9px 14px; border-top:1px solid var(--border); text-align:start; }
+.im-meta th{ border-top:0; font-size:13px; white-space:nowrap; }
+.im-meta td:first-child{ font-weight:700; } .im-meta code{ padding:0; background:none; font-size:13px; }
+.im-meta td:last-child, .im-meta th:last-child{ width:4.5em; text-align:center; }
+.im-meta input{ width:22px; height:22px; margin:0; vertical-align:middle; accent-color:var(--accent); }
+@media (max-width:480px){ .im-meta th, .im-meta td{ padding:9px 10px; } .im-meta table{ font-size:13.5px; } }

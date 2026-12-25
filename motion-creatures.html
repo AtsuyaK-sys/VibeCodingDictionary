@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>生き物と自然の動き表現集 | Vibe Coding 辞典</title>
 <!-- vd:head -->
-<meta name="description" content="生き物と自然の動き表現集。馬の足並み、クラゲの拍動、鳥の群れ、つるの巻き付き、雷や波。生き物と自然の動きをしくみから計算した見本で、しなり・そろい方・ゆらぎを確かめ、画面の部品へ移した例まで。">
+<meta name="description" content="生き物と自然の動き表現集。馬の足並み、クラゲの拍動、鳥の群れ、つるの巻き付き、雷や波。生き物と自然の動きをしくみから計算した見本で、しなり・そろい方・ゆらぎを確かめ、画面の部品へ移した例と、そのまま使える実務のUIまで。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Vibe Coding 辞典">
 <meta property="og:title" content="生き物と自然の動き表現集 | Vibe Coding 辞典">
-<meta property="og:description" content="生き物と自然の動き表現集。馬の足並み、クラゲの拍動、鳥の群れ、つるの巻き付き、雷や波。生き物と自然の動きをしくみから計算した見本で、しなり・そろい方・ゆらぎを確かめ、画面の部品へ移した例まで。">
+<meta property="og:description" content="生き物と自然の動き表現集。馬の足並み、クラゲの拍動、鳥の群れ、つるの巻き付き、雷や波。生き物と自然の動きをしくみから計算した見本で、しなり・そろい方・ゆらぎを確かめ、画面の部品へ移した例と、そのまま使える実務のUIまで。">
 <meta property="og:url" content="https://atsuyak-sys.github.io/VibeCodingDictionary/motion-creatures.html">
 <meta property="og:image" content="https://atsuyak-sys.github.io/VibeCodingDictionary/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#1a1a1e">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -21,10 +21,11 @@
 <!-- /vd:head -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+JP:wght@400;700;900&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
 <link rel="stylesheet" href="assets/dict.css">
 <link rel="stylesheet" href="assets/facet.css">
 <link rel="stylesheet" href="data/mx.css">
+<link rel="stylesheet" href="data/mx-use-core.css">
 <link rel="stylesheet" href="data/mx-c-walk.css">
 <link rel="stylesheet" href="data/mx-c-swim.css">
 <link rel="stylesheet" href="data/mx-c-fly.css">
@@ -45,12 +46,14 @@
 </head>
 <body>
 <!-- vd:noscript -->
-<noscript><div class="noscript"><h1>生き物と自然の動き表現集</h1><p>生き物と自然の動き表現集。馬の足並み、クラゲの拍動、鳥の群れ、つるの巻き付き、雷や波。生き物と自然の動きをしくみから計算した見本で、しなり・そろい方・ゆらぎを確かめ、画面の部品へ移した例まで。</p><p>この辞典は、見本や項目を JavaScript で表示しています。ブラウザの設定で JavaScript を有効にしてから、もう一度開いてください。</p><p><a href="index.html">辞典の一覧へ</a>・<a href="about.html">この辞典について</a></p></div></noscript>
+<noscript><div class="noscript"><h1>生き物と自然の動き表現集</h1><p>生き物と自然の動き表現集。馬の足並み、クラゲの拍動、鳥の群れ、つるの巻き付き、雷や波。生き物と自然の動きをしくみから計算した見本で、しなり・そろい方・ゆらぎを確かめ、画面の部品へ移した例と、そのまま使える実務のUIまで。</p><p>この辞典は、見本や項目を JavaScript で表示しています。ブラウザの設定で JavaScript を有効にしてから、もう一度開いてください。</p><p><a href="index.html">辞典の一覧へ</a>・<a href="about.html">この辞典について</a></p></div></noscript>
 <!-- /vd:noscript -->
+<script src="assets/covers.js"></script>
 <script src="assets/dict.js"></script>
 <script src="data/levels.js"></script>
 <script src="data/mx-facets.js"></script>
 <script src="data/mx-core.js"></script>
+<script src="data/mx-use-core.js"></script>
 <script>window.TABS = [];</script>
 <script src="data/mx-c-walk.js"></script>
 <script src="data/mx-c-swim.js"></script>
@@ -59,6 +62,7 @@
 <script src="data/mx-c-plant.js"></script>
 <script src="data/mx-c-weather.js"></script>
 <script src="data/mx-c-ui.js"></script>
+<script src="data/mx-c-use.js"></script>
 <script>
 VD.render({
   id: 'motion-creatures',
@@ -66,7 +70,7 @@ VD.render({
   en: 'MOTION: CREATURES & NATURE',
   title: '生き物と自然の動き表現集',
   accent: '#2f6b3c',
-  lead: '馬の足並み、クラゲの拍動、鳥の群れ、つるの巻き付き、雷や波。生き物と自然の動きを、しくみから計算した見本で集めました。形をまねるのではなく、力の入り方・遅れて付いてくる所・そろい方とずれ方を、AIに伝えられる言葉と数値にしてあります。',
+  lead: '馬の足並み、クラゲの拍動、鳥の群れ、つるの巻き付き、雷や波。生き物と自然の動きを、しくみから計算した見本で集めました。形をまねるのではなく、力の入り方・遅れて付いてくる所・そろい方とずれ方を、AIに伝えられる言葉と数値にしてあります。<b>「実務のUI」</b>には、申し込みや予約など、どのサイトにもある部品を、そのまま動くコードつきで並べました。',
   howto: [
     ['動きを探す', '見たい動きに近い見本を見つけて、名前を覚える'],
     ['数値を見る', '見本の下のメモで、時間・角度・ずれを確かめる'],
