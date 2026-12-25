@@ -42,6 +42,14 @@ function item(x){
     init:(el) => mount(el, x) };
 }
 
+/* 見本が画面の右下にある間は、ページの「↑」をかくす（見本の中のボタンに重なるため） */
+const CORNER = new Set();
+function corner(view){
+  const mark = () => document.body.classList.toggle('us-onapp', CORNER.size > 0);
+  const eye = new IntersectionObserver((L) => { CORNER[L[L.length - 1].isIntersecting ? 'add' : 'delete'](view); mark(); }, { rootMargin:'-88% 0px 0px 0px' }); eye.observe(view);
+  return () => { eye.disconnect(); CORNER.delete(view); mark(); };
+}
+
 function mount(el, x){
   if (!document.querySelector(`style[data-us="${x.cls}"]`)) document.head.append(h('style', { 'data-us':x.cls }, cssOf(x)));
   const states = x.states && x.states.length ? x.states : [{ t:'ふつう' }];
@@ -54,6 +62,7 @@ function mount(el, x){
     h('div', { class:'us-bar' }, h('div', { class:'us-states', role:'group', 'aria-label':'見る状態を選ぶ' }, btns), h('div', { class:'us-tools' }, phone, other)),
     view, h('div', { class:'us-foot' }, note, from)));
   let off = null, turn = 0, now = 0;
+  const uncorner = corner(view);
   const stop = () => { if (typeof off === 'function') try{ off(); }catch(e){ console.error(e); } off = null; };
   function build(){ stop(); const root = h('div', { class:x.cls + ' us-root', html:x.html }); view.replaceChildren(root); off = x.js ? x.js(root) : null; return root; }
   async function go(i){
@@ -65,7 +74,7 @@ function mount(el, x){
   }
   go(0);
   el.usGo = go; el.usItem = x;   // 点検の道具から使う
-  return () => { turn++; stop(); };
+  return () => { turn++; uncorner(); stop(); };
 }
 
 /* ---- 状態を作るための、代わりの手 ---- */

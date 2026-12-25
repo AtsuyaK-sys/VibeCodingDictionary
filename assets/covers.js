@@ -86,7 +86,7 @@ return {
 
   /* ---- 動きと3Dの表現集 ---- */
   /* 群れの中の1ぴき */
-  'motion-creatures':{ t:['生き物と','自然の動き'], g:matsuba, i:shiro, a:matsuba, art:(() => { const fish = (x, y, k, c, d) => `<g transform="translate(${x} ${y}) scale(${k})"><path fill="${c}" d="M-120 0C-70-86 40-86 100-10l74-62v144L100 10C40 86-70 86-120 0z"/><path fill="${d}" d="M-10-62c22 38 22 86 0 124 18-2 36-6 52-14 16-34 16-62 0-96-16-8-34-12-52-14z"/><circle cx="-66" cy="-14" r="12" fill="${sumi}"/></g>`; return fish(100, 76, .5, seiji, matsuba) + fish(330, 120, .5, seiji, matsuba) + fish(196, 226, 1.16, daidai, shiro) + fish(84, 370, .5, seiji, matsuba) + fish(350, 368, .5, seiji, matsuba); })() },
+  'motion-creatures':{ t:['生き物と','自然の動き'], g:matsuba, i:shiro, a:matsuba, art:(() => { const fish = (x, y, k, c, d) => `<g transform="translate(${x} ${y}) scale(${k})"><path fill="${c}" d="M-120 0C-70-86 40-86 100-10l74-62v144L100 10C40 86-70 86-120 0z"/><path fill="${d}" d="M-10-62c22 38 22 86 0 124 18-2 36-6 52-14 16-34 16-62 0-96-16-8-34-12-52-14z"/><circle cx="-66" cy="-14" r="12" fill="${sumi}"/></g>`; return fish(100, 76, .5, seiji, matsuba) + fish(330, 120, .5, seiji, matsuba) + fish(196, 226, 1.16, daidai, shiro) + fish(96, 346, .5, seiji, matsuba) + fish(306, 336, .5, seiji, matsuba); })() },
   /* 重なってずれていく波 */
   'motion-signals':{ t:['波・弦・','信号の動き'], g:budo, i:shiro, a:budo, art:[[70, karashi, 0], [156, momo, 1], [242, sora, 2], [328, shu, 3]].map(([y, c, k]) => `<path fill="none" stroke="${c}" stroke-width="34" d="M${-60 + k * 40} ${y}${'q50-96 100 0t100 0'.repeat(5)}"/>`).join('') },
   /* 回る台の上で、光を受ける円すい */

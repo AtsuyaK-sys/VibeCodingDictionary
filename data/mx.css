@@ -6,7 +6,7 @@
 .mx-err{ position:absolute; inset:0; margin:0; display:grid; place-items:center; padding:16px; text-align:center; font-size:12px; color:var(--text); background:var(--surface); }
 .mx-ctl{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; padding:9px 12px; background:var(--surface); border-top:1px solid var(--border); }
 .mx-seg{ display:flex; flex-wrap:wrap; gap:4px; }
-.mx-seg button{ min-height:30px; padding:3px 11px; font:600 12px var(--font); color:var(--text); background:transparent; border:1px solid var(--border-strong); border-radius:7px; cursor:pointer; }
+.mx-seg button{ min-height:30px; padding:3px 11px; font:600 12px var(--font); color:var(--text); background:transparent; border:1px solid var(--border-strong); border-radius:3px; cursor:pointer; }
 .mx-seg button[aria-pressed=true]{ background:var(--text); color:var(--surface); border-color:var(--text); }
 .mx-sl{ display:flex; align-items:center; gap:8px; flex:1 1 190px; min-width:0; font-size:12px; }
 .mx-sl label{ white-space:nowrap; color:var(--muted); }

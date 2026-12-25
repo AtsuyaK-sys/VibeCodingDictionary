@@ -119,7 +119,7 @@ button{ font:inherit; color:inherit; }
 .hero .eyebrow{ display:none; }
 .hero h1{ margin:0 0 20px; font-size:clamp(34px, 4.9vw, 62px); line-height:1.16; letter-spacing:-.01em; word-break:keep-all; overflow-wrap:anywhere; text-wrap:balance; }
 .hero h1 .h-sub{ display:block; margin-top:8px; font-size:.42em; line-height:1.5; letter-spacing:0; }
-.hero .doing{ margin:0 0 14px; font-size:20px; font-weight:700; line-height:1.6; word-break:auto-phrase; }
+.hero .doing{ margin:0 0 14px; font-size:20px; font-weight:700; line-height:1.6; word-break:auto-phrase; text-wrap:balance; }
 .hero .doing b{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
 .hero .doing small{ display:block; margin-top:6px; font-size:13.5px; font-weight:500; line-height:1.7; }
 .lead-box .lead{ margin:0; font-size:15px; line-height:1.85; }
@@ -187,12 +187,12 @@ main:focus{ outline:none; }
 /* ---------- 分類・節 ---------- */
 .panel{ display:none; padding-top:34px; }
 .panel.on{ display:block; }
-.panel-title{ margin:0 0 8px; font-size:clamp(26px, 3vw, 32px); line-height:1.3; }
+.panel-title{ margin:0 0 8px; font-size:clamp(26px, 3vw, 32px); line-height:1.3; word-break:auto-phrase; text-wrap:balance; }
 .searching .panel-title{ font-size:20px; }
 .intro{ margin:0 0 8px; max-width:44em; }
 .sec{ margin:56px 0 0; }
 .sec:not(.sec ~ .sec){ margin-top:28px; }
-.sec-title{ margin:0 0 4px; font-size:22px; line-height:1.4; }
+.sec-title{ margin:0 0 4px; font-size:22px; line-height:1.4; word-break:auto-phrase; text-wrap:balance; }
 .sec-title .no, .sec-title .vd-generic{ display:none; }
 .sec-note{ margin:0; max-width:44em; color:var(--muted); font-size:14.5px; }
 .vd-arrow{ color:var(--faint); }
@@ -212,7 +212,7 @@ main:focus{ outline:none; }
 .en{ font-size:13px; color:var(--muted); min-width:0; overflow-wrap:anywhere; }
 .desc{ margin:0; }
 /* 最後の行に1文字だけ残さない（見本の中には効かせない） */
-.desc, .lead-box .lead, .sec-note, .prompt p, table.data td, .lead:where(:not(.us-root *)), .lv-status, .fc-status{ text-wrap:pretty; }
+.desc, .intro, .lead-box .lead, .sec-note, .prompt p, table.data td, .checked, .lead:where(:not(.us-root *)), .lv-status, .fc-status{ text-wrap:pretty; }
 .desc ul, .desc ol{ margin:4px 0; padding-left:1.3em; }
 .tags{ display:flex; flex-wrap:wrap; gap:0 14px; }
 .tag{ font-size:13px; color:var(--muted); }
@@ -243,6 +243,7 @@ main:focus{ outline:none; }
 /* 見本の台 */
 .stage{ --stage-h:170px; position:relative; height:var(--stage-h); background:var(--stage); color:var(--stage-ink); border-radius:4px; overflow:hidden; }
 .stage.r169{ height:auto; aspect-ratio:16 / 9; }
+@media (min-width:860px){ .stage[style*="--stage-hw"]{ height:var(--stage-hw); } }
 .stage-inner{ position:absolute; inset:0; display:grid; place-items:center; grid-template-columns:minmax(0, 1fr); }
 .stage.free .stage-inner{ display:block; }
 /* 見本の道具（もう一度・速さ・一時停止）。枠の下の端に帯を足して置き、見本の上には重ねない。見本の場所（.stage-inner）の大きさは変えない */
@@ -353,7 +354,7 @@ table.data td small{ font-size:13px; }
 .lv-opts input:hover + span{ background:var(--stage); }
 .lv-opts input:checked + span{ background:var(--text); color:var(--bg); font-weight:700; }
 .lv-opts input:focus-visible + span, .fc-opts input:focus-visible + span{ outline:3px solid var(--focus); outline-offset:2px; }
-.lv-status{ margin:0; color:var(--muted); font-size:13.5px; }
+.lv-status{ margin:0; color:var(--muted); font-size:13.5px; word-break:auto-phrase; }
 .lv-note{ flex-basis:100%; display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin:6px 0 0; padding:10px 16px; border-radius:4px; background:var(--accent-soft); }
 .lv-note[hidden], .lv-empty[hidden]{ display:none; }
 .lv-all{ min-height:32px; padding:2px 14px; border:1px solid var(--border-strong); border-radius:4px; background:var(--surface); font-size:14px; font-weight:700; cursor:pointer; }

@@ -429,7 +429,7 @@ function renderItem(it, layout){
 
   let mount = null;
   if (it.demo != null || it.init){
-    const stage = h('div', { class:'stage ' + (it.stage || ''), style: it.h ? '--stage-h:' + it.h + 'px' : null });
+    const stage = h('div', { class:'stage ' + (it.stage || ''), style: it.h ? '--stage-h:' + it.h + 'px' + (it.hw ? ';--stage-hw:' + it.hw + 'px' : '') : null });   // hw：横に2つ並ぶ幅での高さ（となりとそろえる）
     let inner = h('div', { class:'stage-inner' }), cleanup = null, mountedW = -1, mountedDpr = 0;
     stage.append(inner);
     const spd = spdAttach(stage);   // 再生の道具（速さ・一時停止）。動きが見つかったら枠の下の端に出す
