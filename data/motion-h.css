@@ -13,6 +13,7 @@
 .gu-fl{ position:absolute; inset:0; overflow:hidden; cursor:pointer; touch-action:manipulation; }
 .gu-num{ position:absolute; font:800 20px/1 var(--mono); color:var(--stage-ink); pointer-events:none; white-space:nowrap; text-shadow:0 2px 0 color-mix(in srgb, var(--stage) 70%, transparent); }
 .gu-num.big{ color:var(--accent); }
+.gu-num.rest:not([hidden]){ left:50%; top:46%; transform:translate(-50%, -50%); font-size:26px; }
 
 /* ---- レベルアップ ---- */
 .gu-lv{ display:flex; flex-direction:column; align-items:stretch; gap:10px; width:min(260px, calc(100% - 32px)); }

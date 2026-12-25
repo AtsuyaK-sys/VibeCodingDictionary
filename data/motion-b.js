@@ -194,7 +194,8 @@ const SCROLL = [
     recipe:[['動く量','幅 46% → 100%・高さ 42% → 100%・角丸 24px → 0'], ['文字','スクロール率 .6〜.9 でフェード'], ['スクロールの長さ','枠の高さの 5倍']],
     reduce:'広げずに最初から画面いっぱいの画像にし、文字はフェードで出す。' },
   { name:'ぼかしながら順番に出現', en:'Blur-in stagger', tags:['定番の進化形'],
-    init:(el) => { const box = sbox(el, `${TIP}<div style="height:150px"></div><div class="mo-bs">${Array.from({ length:9 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div><div style="height:160px"></div>`); const g = $(box, '.mo-bs'); const ob = new IntersectionObserver(([e]) => g.classList.toggle('in', e.isIntersecting), { root:box, threshold:.3 }); ob.observe(g); return () => ob.disconnect(); },
+    // 段ごとに、枠に入ったら出す。上の2段は開いた時から見えている（2段目は1段目の続きの番号で遅れて出る）
+    init:(el) => { const box = sbox(el, `${TIP}<div class="mo-bs">${Array.from({ length:6 }, (_, r) => `<div>${[0, 1, 2].map(i => `<i style="--i:${i + (r === 1 ? 3 : 0)}"></i>`).join('')}</div>`).join('')}</div>`); const ob = new IntersectionObserver((es) => es.forEach(e => e.target.classList.toggle('in', e.isIntersecting)), { root:box, threshold:.35 }); $$(box, '.mo-bs > div').forEach(d => ob.observe(d)); return () => ob.disconnect(); },
     desc:'ただのフェードインに<b>ぼかし（blur）を加え</b>、70msずつずらして出す。ピントが合うように現れて、今っぽく上品な印象になる。', prompt:'要素が画面に入ったら、blur(10px)・下に18px・不透明度0の状態から、ぼかしが解けながら浮かび上がるように表示して。グリッドの各要素は70msずつ遅らせて。',
     recipe:[['時間','600ms'], ['遅れ・ずらし','stagger 70ms'], ['イージング','cubic-bezier(.2,.8,.2,1)'], ['動く量','translateY 18px → 0・scale .96 → 1・blur 10px → 0']],
     reduce:'位置とぼかしは変えず、フェードだけで一度に出す。' },
