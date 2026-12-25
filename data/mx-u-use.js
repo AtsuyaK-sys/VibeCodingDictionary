@@ -321,8 +321,9 @@ IT.price = US.item({
     .uu-price .done p:focus{ outline:none !important; }
     .uu-price :is(.plan, .done) [aria-disabled=true]{ border-color:transparent; background:#eeebe9; color:#5f5854; cursor:default; }
     .uu-price .over > :not(.why, button){ opacity:.4; }
-    .uu-price .done{ display:flex; align-items:center; gap:16px; min-height:44px; margin-top:16px; font-size:14px; word-break:auto-phrase; text-wrap:pretty; }
-    .uu-price .done button{ padding:0 16px; white-space:nowrap; }
+    /* ボタンの場所は、文の長さや、となりのボタンが消えた事で変えない。続けて押した時に、別のボタンへ当たらないように */
+    .uu-price .done{ display:flex; align-items:flex-start; gap:16px; min-height:68px; margin-top:16px; font-size:14px; word-break:auto-phrase; text-wrap:pretty; }
+    .uu-price .done p{ flex:1; padding:10px 0; line-height:24px; } .uu-price .done button{ padding:0 16px; white-space:nowrap; }
     .uu-price .done .no[hidden]{ display:block; visibility:hidden; }    /* 「取り消す」が消えても、高さを変えない */
     .uu-price :is(.done, .plan, .rail, .tell){ scroll-margin:12px; } .uu-price .rail{ display:none; }
     @container (max-width:900px){ .uu-price .tell{ order:-1; flex-basis:100%; min-height:24px; text-align:right; } }
@@ -343,7 +344,7 @@ IT.price = US.item({
       .uu-price .frame{ top:0; bottom:auto; left:-2px; width:calc(100% + 4px); height:33.3333%; border-top-width:40px; transform:translateY(calc(var(--at, 1) * 100%)); }
       .uu-price .plan{ padding:0 16px 20px; } .uu-price .plan + .plan::before{ inset:0 0 auto; width:auto; height:1px; }
       .uu-price .why{ line-height:40px; } .uu-price .sum{ min-height:0; }
-      .uu-price .done{ flex-wrap:wrap; gap:8px 16px; } .uu-price .done p{ flex-basis:100%; } .uu-price .done button{ padding:0 12px; }
+      .uu-price .done{ flex-wrap:wrap; gap:8px 16px; } .uu-price .done p{ flex-basis:100%; padding:0; } .uu-price .done button{ padding:0 12px; } .uu-price .swap{ order:1; }
     }
     @media (prefers-reduced-motion:reduce){ .uu-price *, .uu-price *::before{ transition:none !important; } }`,
   js:(root) => {
@@ -360,7 +361,9 @@ IT.price = US.item({
     const once = (e) => {
       const near = e.detail ? Math.hypot(e.clientX - tap.clientX, e.clientY - tap.clientY) < 12 : e.isTrusted && !tap.detail;   // detail が 0 はキーボード。押した場所が無いので、間にほかのキーを押したかで見分ける
       const soon = (near || e.target === tap.target) && e.timeStamp - tap.timeStamp < 400; if (soon){ e.preventDefault(); e.stopPropagation(); }
-      if (e.type === 'mousedown') fresh = false; else if (soon || e.target.closest('.plan button, .done button')) tap = e;
+      const act = e.target.closest('.plan button, .done button');
+      if (e.type === 'mousedown'){ fresh = false; if (act && input.matches(':focus')) e.preventDefault(); }      // 打った数は、押し終わってから決める。押しているさいちゅうに表が書きかわると、ボタンが逃げるため
+      else { if (soon || act) tap = e; if (!soon && act && input.matches(':focus')) input.blur(); }
     };
     ['mousedown', 'click'].forEach((t) => root.addEventListener(t, once, true));
     root.addEventListener('keydown', (e) => {                     // Tab などで動いた後は、すぐでも別の押し。Enter の押しっぱなしは、1回と数える
@@ -398,7 +401,7 @@ IT.price = US.item({
           ? '年に1回 <b>' + yen(m * 10) + '円</b> を支払う<br>月払いより <b>' + yen(off) + '円</b> 安い'
           : '1年で ' + yen(m * 12) + '円<br>年払いなら ' + yen(off) + '円 安い';
         const mine = next && next.plan === i, wait = mine && next.year === year;
-        btn.textContent = bad ? '人数を直すと選べます' : i === ask ? '金額を見て、もう一度押す' : !ok[i] ? (cur || wait ? n + '人では使えません' : '選べません') : wait ? '4月1日から変わります' : same ? '今のプランです'
+        btn.textContent = bad ? '人数を直すと選べます' : i === ask ? '月' + yen(shown[i]) + '円で決める' : !ok[i] ? (cur || wait ? n + '人では使えません' : '選べません') : wait ? '4月1日から変わります' : same ? '今のプランです'
           : cur || mine ? (year ? '年払いに変える' : '月払いに変える') : PLANS[i].name + 'に変える';
         btn.setAttribute('aria-disabled', !!(bad || wait || same || !ok[i]));                       // disabled にすると、押した人の焦点が消える
       });
@@ -425,8 +428,17 @@ IT.price = US.item({
     // 打っている途中の数（「40」の4）では決めない。Enter か、欄を出た時に決める
     input.addEventListener('input', () => { hint.textContent = TYPING; err.textContent = ''; input.setAttribute('aria-invalid', false); });
     input.addEventListener('change', read); input.addEventListener('blur', () => { if (hint.textContent === TYPING) read(); });
-    input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing){ read(); see($(bad ? '.tell' : '.rail')); } });   // スマホの鍵盤が出ていても、変わった金額か、まちがいのわけを見せる
-    root.querySelectorAll('.step button').forEach((b) => b.addEventListener('click', () => people(Math.min(300, Math.max(1, n + +b.dataset.d)))));
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing){ read(); first = true; see($(bad ? '.tell' : '.rail')); } });   // スマホの鍵盤が出ていても、変わった金額か、まちがいのわけを見せる
+    function step(d){                                         // まちがった数の後は、まず前の人数へ戻す
+      if (bad){ people(n); hint.textContent = '前に決めた' + n + '人に戻しました。'; } else people(Math.min(300, Math.max(1, n + d)));
+    }
+    root.querySelectorAll('.step button').forEach((b) => b.addEventListener('click', () => step(+b.dataset.d)));
+    input.addEventListener('keydown', (e) => {                    // 上下の矢印キーでも、1人ずつ変えられる
+      const d = { ArrowUp:1, ArrowDown:-1 }[e.key]; if (!d || e.isComposing) return;
+      e.preventDefault(); if (hint.textContent === TYPING) read(); if (!bad) step(d);
+    });
+    let first = false;                                        // 欄を押したら（Enter で決めた後も）、前の数を全部選ぶ。「24」のまん中に書き足させないため
+    input.addEventListener('focus', () => { first = true; }); input.addEventListener('click', () => { if (first) input.select(); first = false; });
     root.querySelectorAll('.pay input').forEach((r) => r.addEventListener('change', () => { year = r.value === 'y'; ask = -1; undone = false; draw(); }));
     function news(){ told.focus({ preventScroll:true }); see(done); }     // 焦点は知らせの文へ。Enter を続けて押しても、予約と取り消しが入れかわらない。次の Tab で「取り消す」に届く
     function book(i){ next = { plan:i, year, n }; ask = -1; undone = false; draw(); news(); }
@@ -459,10 +471,10 @@ IT.price = US.item({
   prompt:`飲食店のシフト作成ソフトの料金表を、HTML・CSS・JavaScriptだけで作ってください。
 【組み方】上に「働く人の数」（−と＋、数字の入力）と「払い方」（月払い・年払い）。はじめは24人・月払い、今のプランはライト。下に3つのプランを、カードでなく1つの表の3列として細い線で区切る。金額は44pxの太い数字。
 【中身】ライト：シフトの作成と配布、休みの希望を集める、30人まで。スタンダード：ライトの全部、給与と人件費の見込み、150人まで。チェーン：スタンダードの全部、ほかの店への応援、300人まで。
-【計算】ライトは1人220円で30人まで、スタンダードは1,800円＋1人120円で150人まで、チェーンは9,800円＋1人60円で300人まで。年払いは10か月分。使える中でいちばん安い物をおすすめにする。
-【動き】おすすめの列を、上の辺が太い赤い枠（#c2300f）で囲む。おすすめが替わったら、枠が0.32秒で次の列へすべり、止まってから理由の文を出す。上の辺に「24人なら、いちばん安い」、ほかの列に「月600円高い」と差を書く（表に出した金額で引く）。12個のます目は、年払いで最後の2つを空にし、意味も書く。
-【人数】打っている途中では決めず、Enterか欄を出た時に決める。まちがった数の間は前の料金を残し、プランは選ばせず、わけを書く。打ってすぐプランを押した時は、先に新しい金額を見せる。
-【状態】今のプラン、選べないプラン（理由つき）。「〇〇に変える」を押すと、表の下に「4月1日（木）から、スタンダードの月払いに変わります。」と「取り消す」を出す。予約の後に人数を変えて使えなくなったら、知らせて選び直させる（まちがった数の間は、選び直すボタンも使えない形にする）。
+【計算】ライトは1人220円で30人まで、スタンダードは1,800円＋1人120円で150人まで、チェーンは9,800円＋1人60円で300人まで。人数は1〜300人で、301人からは「見積もりを作ります」と書く。年払いは10か月分を先に払い、大きい数字は12で割った1か月あたり（四捨五入）。その下に、月払いは「1年で〇円／年払いなら〇円安い」、年払いは「年に1回〇円／月払いより〇円安い」。使える中でいちばん安い物をおすすめにする。
+【動き】おすすめの列を、上の辺が太い赤い枠（#c2300f）で囲む。おすすめが替わったら、枠が0.32秒で次の列へすべり、止まってから理由の文を出す。上の辺に「24人なら、いちばん安い」、ほかの列に「月600円高い」と差を書く（表に出した金額で引く）。12個のます目は12か月で、年払いは最後の2つを空にし、「黒は支払う月、白は支払わない月」と書く。
+【人数】打っている途中では決めず、Enterか欄を出た時に決める。まちがった数の間は前の料金を残し、プランは選ばせず、わけを書く。打ってすぐプランを押した時は、先に新しい金額を見せる（ボタンは「月4,680円で決める」）。上下の矢印キーでも変えられる。
+【状態】今のプラン、選べないプラン（理由つき）。表の下には、ふだんは「途中でやめた時は、残りの月の分をお返しします。」。「〇〇に変える」を押すと、表の下に「4月1日（木）から、スタンダードの月払いに変わります。」と「取り消す」を出す。予約の後に人数を変えて使えなくなったら、知らせて選び直させる（まちがった数の間は、選び直すボタンも使えない形にする）。
 【使いやすさ】払い方はラジオボタン、全角の数字も読む。押せないボタンはaria-disabledにし、同じ所を0.4秒以内に続けて押した分は1回と数える。予約と取り消しの後、焦点は知らせの文へ移し、Enterを続けて押しても反対の役目が動かないようにする。スマホでは縦に並べ、人数の欄の下に3つの金額と枠を小さく写し、押した後は知らせまで送る。
 【動きを減らす設定】枠も金額も、すぐに切りかえる。`,
 });
@@ -559,7 +571,7 @@ IT.story = US.item({
       .uu-story .art{ grid-template-columns:minmax(0, 1fr) minmax(272px, 43%); gap:0 20px; } .uu-story .ttl{ font-size:27px; } .uu-story dd{ font-size:18px; }
     }
     @container (max-width:560px){
-      .uu-story a{ display:grid; grid-template-columns:62% 1fr; gap:0 12px; } .uu-story h4{ grid-area:2 / 1 / 3 / 3; } .uu-story a p{ align-self:end; word-break:auto-phrase; }   /* 一覧の絵は6割の幅。開くと、本当に大きくなる */
+      .uu-story a{ display:grid; grid-template-columns:62% 1fr; gap:0 12px; } .uu-story :is(h4, a p){ grid-column:1 / 3; }   /* 一覧の絵は6割の幅。開くと、本当に大きくなる */
       .uu-story .list{ height:min(780px, 464px + 66.7cqw); }   /* 絵が広いほど高く。記事が、枠の中で送らずに読める高さ */
       .uu-story .art{ grid-template-columns:minmax(0, 1fr); } .uu-story .back{ margin:4px 0; } .uu-story .ttl{ margin-top:16px; font-size:min(27px, (100cqw - 32px) * .098); }
       .uu-story .facts{ display:block; margin-top:0; padding-top:12px; border-top:1px solid var(--line); }
@@ -2008,7 +2020,7 @@ IT.consent = US.item({
       boxes.forEach((b) => { b.disabled = on; }); root.querySelectorAll('.last button').forEach((b) => b.setAttribute('aria-disabled', on));
     }
     function save(list, slow){
-      if (busy) return; const end = () => { saved = list; keep(list); change(() => show('done')); $('.edit').focus({ preventScroll:true }); };
+      if (busy) return; const end = () => { saved = list; keep(list); change(() => show('done')); $('.edit').focus({ preventScroll:true }); const r = ask.getBoundingClientRect(); if (r.top < 120 || r.bottom > innerHeight) see('center'); };      // 低い画面で、縮んだ帯がサイトの上の帯の裏に入った時は、まん中へ
       if (!slow) return end();
       $('.err').textContent = ''; send.textContent = '保存しています'; lock(true);
       busy = setTimeout(() => {
