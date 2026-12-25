@@ -750,7 +750,7 @@ IT.import = US.item({
     <div class="box">
       <div class="head"><h3>工事写真を台帳に入れる</h3><p>北川橋 補修工事　2027年2月分</p><p class="key">黄色い枠は、台帳に入った分です</p></div>
       <ol class="slots" aria-hidden="true"></ol>
-      <div class="bar"><p class="sum">まだ選んでいません</p>
+      <div class="bar"><p class="sum" tabindex="-1">まだ選んでいません</p>
         <label class="pick">写真を選ぶ<input type="file" multiple accept="image/*,video/*"></label><button type="button" class="all" hidden></button></div>
       <div class="none"><p>写真をここへ落とすか、「写真を選ぶ」を押してください。</p><p class="lim">1件200MBまで。写真（jpg・png・heic・webp・gif）と動画（mp4・mov）</p><button type="button" class="demo">見本の6件を入れる</button></div>
       <ul class="list"></ul>
@@ -799,7 +799,7 @@ IT.import = US.item({
     .um-import .over .none{ border-style:solid; border-color:var(--ink); background:#fff; } .um-import .over .bar{ background:#fff; }
     .um-import .fly{ position:absolute; z-index:2; left:0; top:0; background:var(--mark); transform-origin:0 0; pointer-events:none; }
     .um-import .say{ position:absolute; width:1px; height:1px; white-space:nowrap; margin:0; overflow:hidden; clip-path:inset(50%); }
-    .um-import .list li:focus{ outline:none; } .um-import :is(button, .list li):focus-visible, .um-import .pick:has(:focus-visible){ outline:3px solid var(--focus); outline-offset:2px; }
+    .um-import :is(.list li, .sum):focus{ outline:none; } .um-import :is(button, .list li, .sum):focus-visible, .um-import .pick:has(:focus-visible){ outline:3px solid var(--focus); outline-offset:2px; }
     .um-import .box{ position:relative; } .um-import [hidden]{ display:none; }
     @container (max-width:760px){
       .um-import .head{ grid-template-columns:1fr; padding:14px 16px 12px; } .um-import .slots{ padding:0 16px 14px; } .um-import .bar{ padding:10px 16px; } .um-import .bar .pick, .um-import .bar .all{ flex:1 1 auto; padding:0 8px; }
@@ -832,7 +832,7 @@ IT.import = US.item({
     }, true);
 
     const size = (mb) => !mb ? '0KB' : mb < 1 ? Math.max(1, Math.round(mb * 1000)) + 'KB' : mb >= 1000 ? (mb / 1000).toFixed(1) + 'GB' : mb.toFixed(1) + 'MB';
-    const pct = (j) => Math.round(j.p * 100) + '%', left = (j) => (1 - j.p) * (700 + j.mb * 60) / 1000;      // 進んだ割合・残りの秒
+    const pct = (j) => Math.floor(j.p * 100 + .001) + '%', left = (j) => (1 - j.p) * (700 + j.mb * 60) / 1000;      // 進んだ割合・残りの秒
     // j.s（今の様子）ごとの、文とボタンの字
     const WORD = {
       wait:(j) => j.p ? pct(j) + 'の続きから' : '順番を待っています',
@@ -903,7 +903,9 @@ IT.import = US.item({
         : live ? of + 'がすみました。あと' + Math.ceil(sec) + '秒' + (n('stop') ? '（止めている' + n('stop') + '件をのぞく）' : '')
         : done + '件を入れました。' + out + '件は入っていません');
       const word = halt ? '続きから始める' : live ? '全部止める' : n('fail') ? '切れた物をやり直す' : '一覧を片づける';
-      if (all.textContent !== word){ all.textContent = word; if (auto) turned = performance.now(); }      // ひとりでに字が替わった直後（0.3秒）は、押しても受けない
+      if (all.textContent !== word){      // ひとりでに字が替わった直後（0.3秒）は、押しても受けない。「一覧を片づける」に替わった時は、焦点を合計の文へ移す。止めようとして押した Enter で、入らなかった物の記録まで消えないように
+        all.textContent = word; if (auto){ turned = performance.now(); if (word === '一覧を片づける' && document.activeElement === all) sum.focus({ preventScroll:true }); }
+      }
       if (at && !at.getClientRects().length) at.closest('li').focus({ preventScroll:true });      // 終わってボタンが消えたら、焦点はその行に置く。場所が変わらず、続けて Enter を押しても何も外れない
     }
     all.addEventListener('click', () => {
@@ -957,7 +959,7 @@ IT.import = US.item({
 【組み方】上の黒い帯に、件数と同じ数の番号つきの枠を並べ、入りきらなければ折り返す。25件からは番号をやめて、12pxの升目にする。下の方の1行だけを続けた時は、枠を画面の上に貼り付けて、札が入るのを見せる。その下に、合計の文と「写真を選ぶ」「全部止める」。一覧の1行は、番号・名前と大きさ・進みの線・今の様子・「止める」などのボタン・「外す」。
 【動き】1件ずつ進める。終わったら、黄色（#ffcb05）の札が線の場所から同じ番号の枠へ0.42秒で入る。枠は、札が着いてから塗る。次は0.2秒あけて始める。
 【状態】待っている・42%とあと何秒・止めた・途中で切れた・大きすぎる・入った。1件が切れても、次へ進む。止めた物と切れた物は、続きから送るか、外すかを選べる。全部止めた後に1件だけ「続ける」を押したら、その1件だけ進める。200MBをこえる物は送る前に断り、「短く切ってください」と書く。使えない形式は「使えるのは、jpg・png・heic・webp・gif・mp4・mov です」、0KBの物は「中身がありません（0KB）」と書いて断る。合計の文は「6件のうち3件がすみました。あと2秒」。止めた物がある時は、秒にふくめず「（止めている2件をのぞく）」と付ける。終わったら「4件を入れました。2件は入っていません」のように、両方の数を言う。25件以上の時は、説明を「黄色い升は入った分、白い升は入らなかった分です」に替え、入らなかった升を白く塗る。
-【使いやすさ】大きいボタンは「全部止める」「続きから始める」「切れた物をやり直す」「一覧を片づける」と、その時にすることへ字を替える。落としても、選ぶボタンでも入れられる。枠の外に落ちても、ページは替えない。順番待ちの行にも「止める」を出し、押すとその1件だけ止まる。終わってボタンが消えた時は、焦点をその行に置く。「外す」を押した後は、次の行に置く。続けて Enter を押しても、ほかの写真が外れないように。続けて押した2打目で、字の替わったボタンや次の行の「外す」を押さないように、0.4秒は受けない。読み上げは、1件が終わった時と切れた時だけ。
+【使いやすさ】大きいボタンは「全部止める」「続きから始める」「切れた物をやり直す」「一覧を片づける」と、その時にすることへ字を替える。落としても、選ぶボタンでも入れられる。枠の外に落ちても、ページは替えない。順番待ちの行にも「止める」を出し、押すとその1件だけ止まる。終わってボタンが消えた時は、焦点をその行に置く。大きいボタンの字がひとりでに「一覧を片づける」へ替わった時は、焦点を合計の文へ移し、続けて押した Enter で一覧が消えないようにする。「外す」を押した後は、次の行に置く。続けて Enter を押しても、ほかの写真が外れないように。続けて押した2打目で、字の替わったボタンや次の行の「外す」を押さないように、0.4秒は受けない。読み上げは、1件が終わった時と切れた時だけ。
 【動きを減らす設定】札は飛ばさず、枠の色をすぐ替える。
 【中身】見出しは「工事写真を台帳に入れる」、北川橋 補修工事 2027年2月分。はじめは「まだ選んでいません」「写真をここへ落とすか、「写真を選ぶ」を押してください。」「1件200MBまで。写真（jpg・png・heic・webp・gif）と動画（mp4・mov）」と、「見本の6件を入れる」ボタン。見本の6件：01_着工前_全景.jpg 8.2MB、02_足場_北側.jpg 7.6MB、03_ひび割れ_P2橋脚.jpg 9.1MB（1回目は58%で切れる）、04_断面修復_完了.jpg 6.8MB、05_コンクリート打設.mp4 1.2GB、06_検査_立ち会い.jpg 7.3MB。1件は0.7秒＋1MBあたり0.06秒で進める。入ったら「台帳の41枚目に入った」と、41から数える。枠の上に「黄色い枠は、台帳に入った分です」と書く。
 【色】地 #e9ebec、帯と文字 #17191c、直す物 #b01212。`,
@@ -1023,7 +1025,7 @@ IT.board = US.item({
     .um-board .say{ position:relative; display:flex; align-items:center; gap:16px; min-height:56px; padding:4px 24px; background:var(--ink); color:#fff; font-size:15px; --focus:#fff; }
     /* 札を選ぶか動かすかしたら、画面の下に付いてくる。上の16pxは、下をくぐる字をぼかす */
     .um-board .stay{ position:sticky; z-index:4; bottom:0; } .um-board .stay::before{ content:""; position:absolute; left:0; right:0; bottom:100%; height:16px; background:linear-gradient(transparent, var(--base)); pointer-events:none; }
-    .um-board .say p{ flex:1; margin:0; line-height:1.55; word-break:auto-phrase; }
+    .um-board .say p{ flex:1; min-width:0; margin:0; overflow-wrap:anywhere; line-height:1.55; word-break:auto-phrase; }
     .um-board .undo{ min-height:44px; padding:0 16px; border:1px solid #fff; background:none; font-weight:700; white-space:nowrap; cursor:pointer; }
     .um-board button:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; } .um-board [hidden]{ display:none; }
     @container (max-width:920px){ .um-board .card b{ grid-column:1 / -1; margin-right:26px; } .um-board .d{ grid-column:1 / -1; order:4; margin-right:0; } .um-board .col{ min-height:484px; } }      /* せまい時は、日にちを下の行へ */
@@ -1074,7 +1076,7 @@ IT.board = US.item({
       $$('.why, .here, .empty').forEach((e) => (e.closest('li') || e).remove());
       cols.forEach((c, k) => {
         const n = cards(c).length, max = +c.dataset.max; c.querySelector('.n').textContent = n + (max ? '／' + max : '') + '足'; c.classList.toggle('full', !!max && n >= max);
-        const no = (drag || held) && why((drag || held).from, k);
+        const no = (drag || (held && k !== at(held.li))) && why((drag || held).from, k);      // 選んだ札がいまある列には、理由を出さない（その札も数えて「いっぱい」になるため）
         if (no && (held || drag.over === k)) row(c, 'p', 'why', no);
         else if (held && k !== at(held.li)){
           const add = k > at(held.li) && cols[0].offsetTop !== cols[1].offsetTop ? 'prepend' : 'append', b = row(c, 'button', 'here', 'ここへ置く');      // 縦に積んだ時、先の列では、いちばん上に置く。前の列のボタンと、同じ画面に入るように
@@ -1088,7 +1090,7 @@ IT.board = US.item({
       e.className = cls; e.textContent = text; li.className = 'full-row'; li.append(e); c.querySelector('ul').append(li); return e;
     }
     // 「戻す」は、次に札を動かすまで残す（選んでいる間と、引いている間だけかくす）
-    const tell = (text) => { say.textContent = text; bar.classList.toggle('stay', text !== HOW); undo.hidden = !last || !!held || !!drag; if (last) undo.textContent = num(last.li) + 'を戻す'; };
+    const tell = (text) => { say.textContent = text; bar.classList.toggle('stay', text !== HOW); undo.hidden = !last || !!held || !!drag; if (last) undo.textContent = num(last.li).length > 6 ? '元に戻す' : num(last.li) + 'を戻す'; };      // 番号が長い時は、番号を書かない（せまい画面で切れるため）
 
     /* 押して選ぶ・キーボード */
     // 下の帯にかくれない所まで画面を送る。すべっている途中の札は、いったん着いた所に置いて測る（途中の場所で見ると、着いた時に画面の外へ出る）
@@ -1181,7 +1183,7 @@ IT.board = US.item({
       else if (ok && to !== d.from){ last = { li:d.li, from:d.from, next:d.next }; tell(num(d.li) + 'を「' + NAME[d.from] + '」から「' + NAME[to] + '」へ動かしました'); }
       else tell(num(d.li) + (ok ? 'を置きました' : 'を元の場所に戻しました'));
       draw(); const B = box.getBoundingClientRect(), r = d.li.getBoundingClientRect();
-      const end = () => { d.g.remove(); d.li.classList.remove('wait'); d.li.querySelector('.card').focus({ preventScroll:true }); };
+      const end = () => { d.g.remove(); d.li.classList.remove('wait'); d.li.querySelector('.card').focus({ preventScroll:true }); see(d.li); };
       if (calm.matches) return end(); d.li.classList.add('wait');
       const goal = `translate(${r.left - B.left}px, ${r.top - B.top}px) rotate(0deg)`;
       d.g.animate({ transform:[d.now || goal, goal] }, { duration:260, easing:'cubic-bezier(.2, .8, .3, 1)', fill:'forwards' }).onfinish = end;
@@ -1234,8 +1236,8 @@ IT.board = US.item({
 【動き】つかんだ札は指についてきて、動かした向きと反対へ最大9度傾く。行き先には同じ大きさの空きを作り、ほかの札は0.22秒でよける。離すと0.26秒で収まり、傾きも同時に消える。
 【決まり】「修理中」は3足まで。工程は1つずつしか先へ進めない。置けない列に重ねたら、置く前に「3足でいっぱいです。1足を先へ進めると置けます」と理由を出し、離したら元へ戻す。列の外では「ここで離すと、208は元の場所に戻ります」と書き、離した時とEscは、元へ戻す。
 【ほかの動かし方】札を押すと、置ける列に「ここへ置く」のボタンを出す。縦に積んだ時は、先の列ではいちばん上に出し、押したらそこへ置く。置ける列が1つも無い時は「先に「修理中」の1足を「仕上げ」へ動かしてください」と書く。キーボードは、スペースでつかみ、矢印で列と順番を変え、スペースで置き、Escでやめる。選んだまま板の外へ出た時も、元に戻す。1枚を選んだ後に別の札を選んだら、前の札は元の場所へ戻し、焦点は後から選んだ札に置く。
-【使いやすさ】動かしたら「208を「修理中」から「仕上げ」へ動かしました」と書く。スマホでは、つかむ印だけを引っぱれるようにして、画面のスクロールをじゃましない。引いたまま画面の上下のはしへ寄せたら、画面を送る。文の帯は、動かしている間だけ画面の下に付ける。
-動かした後は「208を戻す」を出し、次に札を動かすまで残す。札を続けて2回押しても、選んだままにする。
+【使いやすさ】動かしたら「208を「修理中」から「仕上げ」へ動かしました」と書く。スマホでは、つかむ印だけを引っぱれるようにして、画面のスクロールをじゃましない。引いたまま画面の上下のはしへ寄せたら、画面を送る。文の帯は、札を選ぶか動かした後は、画面の下に付いてくるようにする。
+動かした後は「208を戻す」を出し、次に札を動かすまで残す（番号が7字以上なら「元に戻す」）。札を続けて2回押しても、選んだままにする。
 【動きを減らす設定】傾きとすべりを無くし、すぐ場所を替える。
 【中身】見出しは「修理の進み具合」、狭い画面ではその下に「点の印を引くか、札を押して選んで動かします」。受けつけ：214 茶の革靴・かかとの交換・1月16日（土）、215 白いスニーカー・底のはり直し・1月18日（月）。修理中：208 黒のブーツ・ファスナーの交換・1月15日（金）、211 赤いパンプス・かかとの交換・1月15日（金）、212 登山靴・底の張りかえ・1月20日（水）。仕上げ：206 紺のローファー・ぬい直し・1月14日（木）。お渡しは空で「渡せる靴はまだありません」。はじめの文は「点の印を引くか、札を押して選んで動かします。スペースキーと矢印キーでも動かせます。」
 【色】地 #dfe4e6、札は白（左上の角を落とし、ひもの穴をあける）、文字と下の帯 #1e2327、つかんだ札と断る文 #7b1e2e。`,
@@ -1954,7 +1956,7 @@ IT.drum = US.item({
     $$('.days input').forEach((d) => d.addEventListener('change', () => { const want = now < 0 ? 10 : now; day = +d.value; build(want); look(); }));
     go.addEventListener('click', () => { if (!reserve() && msg.textContent) look(); });
     function reserve(){                                                       // 送り始めたら true
-      if (now < 0){ day = 3; $$('.days input')[day].checked = true; return build(10); }
+      if (now < 0){ day = 3; $$('.days input')[day].checked = true; build(10); return drum.focus({ preventScroll:true }); }      // 焦点はドラムへ。ボタンに残すと、続けて押した Enter で予約してしまう
       if (ask) return; if (mine === slot()) return tell(DAYS[day] + TIMES[now] + 'で受けつけずみです。変える時は、時刻を選び直してください');
       if (input.value.trim() && input.value !== done){                   // 書いたまま「合わせる」を押していない時は、先に合わせて、見直してもらう
         const was = now, hit = adjust(); if (!hit) return; if (now !== was) return tell('書いた' + TIMES[now] + 'に合わせました。よければ、もう一度押してください');
@@ -1984,7 +1986,7 @@ IT.drum = US.item({
   prompt:`床屋の予約に、始まる時刻を選ぶドラムを作ってください。HTML・CSS・JavaScriptだけで作ります。
 【組み方】9:00から18:30まで30分ごとの時刻を縦に並べ、7つ分だけ見える窓に入れる（スマートフォンでは5つ分）。まん中の1つを、上下の金色の線（#f0c14b）で示す。満席の時刻は、うすい字に線を引いて「満席」と書く。横に「1つ前の空き」「1つ後の空き」のボタンを付ける。
 【動き】scroll-snap-type:y mandatory を使い、空いている行だけに scroll-snap-align:center を付ける。回して離すと、満席を飛ばして空きに止まる。上下のはしは、奥へ40度回りこんで見せる。
-【状態】時刻を「1830」と4けたで書く欄も付け、満席なら「13:30は満席です。近い空きを選べます」と書いて前後の空きを2つボタンで出す。1日全部が満席なら、合わせられない理由を書き、予約のボタンを「1月24日（日）の空きを見る」に替える。日にちを替えて同じ時刻が満席なら、近い空きに合わせて、そのことを書く。予約を送る1秒の間に選び直したら、前の分は取りやめて知らせる。予約したら「1月21日（木）14:00にお待ちしています。変える時は、時刻を選び直してください」と書く。その後はボタンを「…に変える」とし、「いまの予約：1月21日（木）14:00」をいつも出しておく。はしでは「これより後に空きはありません」。同じ枠を2度は受けない。時刻を書いたまま予約を押されたら、先に合わせて、もう一度押してもらう。続けて押した2打目は受けない（0.4秒）。
+【状態】時刻を「1830」と4けたで書く欄も付け、満席なら「13:30は満席です。近い空きを選べます」と書いて前後の空きを2つボタンで出す。1日全部が満席なら、合わせられない理由を書き、予約のボタンを「1月24日（日）の空きを見る」に替える（押したら、焦点はドラムへ移す）。日にちを替えて同じ時刻が満席なら、近い空きに合わせて、そのことを書く。予約を送る1秒の間に選び直したら、前の分は取りやめて知らせる。予約したら「1月21日（木）14:00にお待ちしています。変える時は、時刻を選び直してください」と書く。その後はボタンを「…に変える」とし、「いまの予約：1月21日（木）14:00」をいつも出しておく。はしでは「これより後に空きはありません」。同じ枠を2度は受けない。時刻を書いたまま予約を押されたら、先に合わせて、もう一度押してもらう。続けて押した2打目は受けない（0.4秒）。
 【使いやすさ】role="listbox" にし、上下の矢印・PageUp・PageDown・Home・End で動かす。ボタンの字には、いつも日にちと時刻を入れる。
 【動きを減らす設定】傾きを無くし、すぐ移す。
 【中身】見出しは「散髪の予約」、カットと顔そり・60分・4,800円。欄の上に「時刻を4けたで書く（例：1830）」、横に「合わせる」ボタン。はじめは1月21日の14:00。満席：21日（木）は9:00・9:30・11:00・13:00・13:30・14:30・15:00・17:30、22日（金）は10:00・10:30・12:00・12:30・15:30・16:00・16:30、23日（土）は全部、24日（日）は9:00〜11:30・12:30・13:00・14:00〜15:30・17:00・18:00。

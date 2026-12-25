@@ -868,7 +868,7 @@ function canvas(el, w, hgt){
      1× のまま変えなければ、時計は本物と同じ値なので、今までと何も変わらない。
    - それ以外の JS で動く見本（自分で回す requestAnimationFrame、短い setInterval）は速さを変えられないので、道具の代わりに「速さ 1倍（固定）」を出す。
      見分けるため、下で requestAnimationFrame などを包み、どの枠のコードが呼んだかを数える。
-   - 動き（0.2秒以上）が見つかった枠にだけ出す。
+   - 動き（0.2秒以上）が見つかった枠にだけ出す。「実務のUI」（.us）の見本には出さない。
    - 動きを減らす設定のとき：いつまでもくり返す見本は、SPD_REST 秒動いた所で止めて ▶ を出す。▶ を押すか、見本に触ると動く。
      止めた時の1枚を選びたい見本は、CSS に --rest:1.3（動きの何秒目か）と書く。
      JS で自分で回し続ける見本は、SPD_HOLD ミリ秒で次の呼び出しを待たせ、触ると続きから動かす。
@@ -993,7 +993,7 @@ function spdAttach(stage){
   function build(){
     if (ui) ui.remove();
     ui = rateBtn = pauseBtn = null;
-    if (!kind) return;
+    if (!kind || stage.querySelector(':scope > .stage-inner > .us')) return;   // 「実務のUI」は、押して使う画面そのもの。止めるとボタンが効かずこわれて見えるので、道具を付けない
     stage.classList.toggle('has-spd', !!kind);
     if (!kind) return;
     if (kind === 'fixed'){

@@ -15,7 +15,7 @@
 .us-view::after{ content:""; position:absolute; inset:0; z-index:9; border:solid var(--stage); border-width:0 1px; pointer-events:none; }
 .us-view.phone{ padding:20px 0; }
 .us-view.phone > .us-root{ width:360px; max-width:100%; margin:0 auto; outline:1px solid rgb(0 0 0 / .18); }
-.us-foot{ padding:10px 14px 4px; background:var(--stage); font-size:13px; line-height:1.6; color:var(--muted); }
+.us-foot{ padding:10px 14px 12px; background:var(--stage); font-size:13px; line-height:1.6; color:var(--muted); }
 .us-foot p{ margin:0; }
 .us-note{ color:var(--text); }
 .us-note:empty{ display:none; }
