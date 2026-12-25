@@ -25,6 +25,8 @@
 .us-root{ --focus:#1a5fb4; position:relative; color-scheme:light; color:#1c1c1c; background:#fff; font:400 16px/1.7 system-ui, -apple-system, "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif; overflow:clip; }
 /* 見出しは、ブラウザの元の形に戻す（写したコードを単独で開いた時と同じにする） */
 :where(.us-root) :is(h1, h2, h3, h4){ font-weight:700; font-feature-settings:normal; line-height:inherit; }
+/* 入力欄の書体と色も、写したコードと同じにする（ブラウザの元の書体のままだと、見本だけ別の字になる） */
+:where(.us-root) :is(input, select, textarea){ font:inherit; color:inherit; }
 @media (max-width:640px){
   .us-bar{ padding:6px 8px; }
   .us-states button{ min-height:44px; }   /* 折り返して、全部の状態を見せる */
