@@ -541,7 +541,7 @@
 .mx-x-app-tori.has-color .hako li{ border:0; background:#7b8771; }
 .mx-x-app-tori.has-color .hako .fuda{ background:#f4f6ef; }
 .mx-x-app-tori.has-color .hako .new, .mx-x-app-tori.has-color .tobu{ background:#c6dc35; }
-.mx-x-app-tori.has-color .hako .kara{ color:#fff; }
+.mx-x-app-tori.has-color .hako .kara{ background:#6b7761; color:#fff; }
 .mx-x-app-tori.has-color .mae{ border:0; background:#5f6b57; }
 .mx-x-app-tori.has-color .mae span{ padding:5px 18px; background:#f4f6ef; }
 /* 4 絵：岸の木立と、水にうつる影のような波。標本箱の仕切りと、虫ピン */
@@ -563,7 +563,7 @@
 .mx-x-app-tori .err{ display:flex; align-items:center; gap:10px; padding:10px 12px; border:2px solid #8c2a12; background:#f4f6ef; color:#7d230d; font-weight:700; }
 .mx-x-app-tori .err::before{ content:"!"; flex:none; width:24px; height:24px; border-radius:50%; background:#8c2a12; color:#fff; text-align:center; line-height:24px; }
 .mx-x-app-tori.has-done .nm input[aria-invalid=true]{ box-shadow:0 0 0 3px #8c2a12; }
-.mx-x-app-tori.has-done .kara:first-child{ outline:2px dashed #f4f6ef; outline-offset:-8px; }
+.mx-x-app-tori.has-done .kara:first-child{ outline:2px dashed #f4f6ef; outline-offset:-8px; } .mx-x-app-tori.has-done .kara p{ padding:0 0 10px 10px; }
 .mx-x-app-tori.has-done .kiku:hover{ background:#f4f6ef; }
 .mx-x-app-tori.has-done .go:hover{ background:#3c4539; }
 .mx-x-app-tori :is(.kiku, .go, .nm input):focus-visible{ outline:3px solid #20251f !important; outline-offset:3px !important; }
