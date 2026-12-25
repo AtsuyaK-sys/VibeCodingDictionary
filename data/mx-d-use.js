@@ -19,7 +19,7 @@ IT.viewer = US.item({
   desc:'旅行かばんの店の商品ページです。<b>指やマウスで左右に回せて、「前・横・うしろ・底」のボタンなら、見たい向きでぴたりと止まります。</b>止まった向きに合わせて、厚みや車輪の説明が1文だけ出ます。立体が届くまでと、立体を出せない端末では、同じ向きの絵を見せるので、買い物は止まりません。',
   html:`
     <div class="page">
-      <div class="view">
+      <div class="left"><div class="view">
         <div class="pic" role="img"></div>
         <div class="say"><p class="text" role="status"></p><button type="button" class="retry" hidden>もう一度読み込む</button></div>
       </div>
@@ -29,7 +29,7 @@ IT.viewer = US.item({
         </div>
         <input type="range" class="dial" min="-180" max="180" step="5" value="-30" aria-label="左右に回す">
         <p class="fact"></p>
-      </div>
+      </div></div>
       <div class="info">
         <h3>前開きの旅行ケース 36L</h3>
         <p class="price">28,600円<span>税込・送料込み</span></p>
@@ -43,18 +43,19 @@ IT.viewer = US.item({
         </fieldset>
         <p class="stock"></p>
         <button type="button" class="buy"></button>
-        <p class="result" role="status"></p>
+        <div class="bag"><p class="result" role="status"></p><button type="button" class="less" hidden>1つ減らす</button></div>
         <dl><dt>重さ</dt><dd>2.9kg</dd><dt>入る量</dt><dd>36L（2〜3泊の荷物）</dd><dt>外がわ</dt><dd>ポリカーボネート</dd><dt>保証</dt><dd>5年。車輪は何度でも修理</dd></dl>
       </div>
     </div>`,
   css:`
     .ud-case{
+      text-wrap:pretty; word-break:auto-phrase;      /* 言葉の途中や、1字だけ残る所で折り返さない */
       --shell:#24405e;       /* ケースの色。色のボタンで変わる */
       --ink:#111; --sub:#5b5f63; --line:#c9cccf; --stage:#e4e6e8; --focus:#0b57d0;
       --swap:.25s;           /* 絵と立体の入れかわり、色の変わる速さ */
       color:var(--ink); background:#fff;
     }
-    .ud-case .page{ display:grid; grid-template-columns:minmax(0, 1.35fr) minmax(300px, 1fr); grid-template-rows:auto 1fr; }
+    .ud-case .page{ display:grid; grid-template-columns:minmax(0, 1.35fr) minmax(300px, 1fr); } .ud-case .left{ background:var(--stage); }
     .ud-case .view{ position:relative; height:430px; background:var(--stage); overflow:hidden; }
     .ud-case .pic, .ud-case canvas{ position:absolute; inset:0; width:100%; height:100%; transition:opacity var(--swap); }
     .ud-case .pic{ pointer-events:none; }
@@ -70,7 +71,7 @@ IT.viewer = US.item({
     .ud-case .retry{ min-height:44px; padding:0 16px; border:1px solid var(--ink); border-radius:0; background:#fff; font-size:14px; cursor:pointer; pointer-events:auto; }
     .ud-case.is-flat .say{ background:#fff; border:1px solid var(--line); }
     .ud-case.is-flat .pic{ top:84px; height:calc(100% - 96px); }      /* 知らせの下に、絵を小さくして置く */
-    .ud-case .turn{ grid-column:1; display:grid; grid-template-columns:auto minmax(0, 1fr); align-items:center; gap:0 24px; padding:0 20px 14px; background:var(--stage); }
+    .ud-case .turn{ display:grid; grid-template-columns:auto minmax(0, 1fr); align-items:center; gap:0 24px; padding:0 20px 14px; background:var(--stage); }
     .ud-case .views{ display:flex; }
     .ud-case .views button{ min-width:56px; min-height:44px; padding:0 10px; border:0; border-bottom:2px solid transparent; background:none; color:var(--sub); font-size:15px; cursor:pointer; }
     .ud-case .views button:hover{ color:var(--ink); }
@@ -80,7 +81,7 @@ IT.viewer = US.item({
     .ud-case .dial::-webkit-slider-thumb{ appearance:none; -webkit-appearance:none; width:20px; height:28px; border:8px solid var(--stage); border-width:0 8px; background:var(--ink); }
     .ud-case .dial::-moz-range-thumb{ width:4px; height:28px; border:8px solid var(--stage); border-width:0 8px; border-radius:0; background:var(--ink); }
     .ud-case .fact{ grid-column:1 / -1; margin:8px 0 0; min-height:3.2em; font-size:14px; line-height:1.6; }
-    .ud-case .info{ grid-column:2; grid-row:1 / 3; padding:32px 32px 24px; }
+    .ud-case .info{ padding:32px 32px 24px; }
     .ud-case h3{ margin:0; font-size:24px; line-height:1.4; font-weight:600; }
     .ud-case .price{ margin:8px 0 24px; font-size:20px; line-height:1.4; font-variant-numeric:tabular-nums; }
     .ud-case .price span{ margin-left:10px; font-size:13px; color:var(--sub); }
@@ -98,15 +99,16 @@ IT.viewer = US.item({
     .ud-case .buy{ width:100%; min-height:52px; border:1px solid var(--ink); border-radius:0; background:var(--ink); color:#fff; font-size:16px; font-weight:600; cursor:pointer; }
     .ud-case .buy:hover{ background:#333; }
     .ud-case .buy.wait{ background:#fff; color:var(--ink); }
-    .ud-case .result{ margin:12px 0 0; min-height:1.6em; font-size:14px; line-height:1.6; }
+    .ud-case .bag{ display:flex; align-items:center; gap:12px; min-height:48px; margin-top:4px; }
+    .ud-case .result{ flex:1; margin:0; font-size:14px; line-height:1.6; }
+    .ud-case .less{ min-height:44px; padding:0 4px; border:0; background:none; color:var(--ink); font-size:14px; white-space:nowrap; text-decoration:underline; text-underline-offset:4px; cursor:pointer; } .ud-case .less:hover{ text-decoration-thickness:2px; }
     .ud-case dl{ display:grid; grid-template-columns:auto 1fr; margin:12px 0 0; border-top:1px solid var(--line); font-size:14px; line-height:1.6; }
     .ud-case dt, .ud-case dd{ margin:0; padding:7px 0; border-bottom:1px solid var(--line); }
     .ud-case dt{ padding-right:24px; color:var(--sub); }
     .ud-case button:focus-visible, .ud-case .dial:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
     .ud-case [hidden]{ display:none; }
     @container (max-width:760px){
-      .ud-case .page{ grid-template-columns:minmax(0, 1fr); grid-template-rows:none; }
-      .ud-case .view, .ud-case .turn, .ud-case .info{ grid-column:1 / -1; grid-row:auto; }
+      .ud-case .page{ grid-template-columns:minmax(0, 1fr); }
       .ud-case .view{ height:320px; }
       .ud-case .turn{ padding:0 16px 12px; gap:0 12px; }
       .ud-case .info{ padding:24px 16px; }
@@ -124,27 +126,29 @@ IT.viewer = US.item({
     @media (prefers-reduced-motion:reduce){ .ud-case{ --swap:0s; } }`,
   js:(root) => {
     const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
-    // 向き（左右の角度・見下ろす角度）と、その向きで伝えること
+    // 向き（左右の角度・見下ろす角度）と、その向きで伝えること。lie が1の時は、横に寝かせて置く
     const VIEW = {
       front:{ yaw:-30, up:7, t:'高さ54cm、幅36cm。前に開くふたの中に、13型のノートPCが入ります。' },
       side:{ yaw:-90, up:4, t:'厚みは23cm。ファスナーを開けると、ふた側だけ4cm広がります。' },
       back:{ yaw:150, up:7, t:'引き手は3段。いちばん伸ばすと、床から98cmです。' },
-      base:{ yaw:-24, up:-44, t:'車輪は4つとも2輪で、ねじ1本で外れます。替えの車輪は1組1,980円。' },
+      base:{ yaw:-26, up:22, lie:1, t:'車輪は4つとも2輪で、ねじ1本で外れます。替えの車輪は1組1,980円。' },
     };
     const $ = (q) => root.querySelector(q), $$ = (q) => [...root.querySelectorAll(q)];
     const stage = $('.view'), pic = $('.pic'), msg = $('.text'), retry = $('.retry'), dial = $('.dial'), buy = $('.buy'), done = $('.result');
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let color = '#24405e', aim = { ...VIEW.front }, now = { ...VIEW.front }, scene3d = null, gone = false, hold = null, tries = 0;
+    let color = '#24405e', aim = { lie:0, ...VIEW.front }, now = { ...aim }, scene3d = null, gone = false, hold = null, tries = 0;
     const cart = {};                                                           // かごの中：{ 色の名前:数 }
 
     /* ---- 立体の代わりの絵。立体と同じ寸法の点を、同じ場所から見た時の位置に直して、SVGで描く ---- */
-    const W = 3.6, H = 5.4, D = 2.3, R = .44, FAR = 18.8, DARK = '#24272a';
+    const W = 3.6, H = 5.4, D = 2.3, R = .44, FAR = 18.8, LEG = H / 2 + .65, DARK = '#24272a';                  // LEG は、立てた時の、まん中から床まで
+    const eyeAt = (lie) => .26 - 2.56 * lie;                                    // 見る高さ。寝かせた時は低くする
     const NAME = { front:'前', side:'横', back:'うしろ', base:'底' };
     function draw2d(){
       const a = aim.yaw * Math.PI / 180, u = aim.up * Math.PI / 180, [sa, ca, su, cu] = [Math.sin(a), Math.cos(a), Math.sin(u), Math.cos(u)], ONE = [-1, 1];
-      const spin = ([x, y, z]) => [x * ca + z * sa, y, z * ca - x * sa];                                                   // 左右に回す
-      const lens = ([x, y, z]) => { y -= .26; const k = FAR / (FAR - y * su - z * cu); return [x * k, (z * su - y * cu) * k]; };   // 遠いほど小さく
-      const at = (p) => lens(spin(p)), see = (n, p) => { n = spin(n); p = spin(p); return -n[0] * p[0] + n[1] * (su * FAR + .26 - p[1]) + n[2] * (cu * FAR - p[2]) > 0; };   // その面が、こちらを向いているか
+      const turned = ([x, y, z]) => { if (aim.lie) [y, z] = [z, -y]; return [x * ca + z * sa, y, z * ca - x * sa]; };        // 寝かせてから、左右に回す
+      const eye = eyeAt(aim.lie), spin = (p) => { const q = turned(p); if (aim.lie) q[1] += D / 2 - LEG; return q; };       // 寝かせた時は、背中が床に着くまで下げる
+      const lens = ([x, y, z]) => { y -= eye; const k = FAR / (FAR - y * su - z * cu); return [x * k, (z * su - y * cu) * k]; };   // 遠いほど小さく
+      const at = (p) => lens(spin(p)), see = (n, p) => { n = turned(n); p = spin(p); return -n[0] * p[0] + n[1] * (su * FAR + eye - p[1]) + n[2] * (cu * FAR - p[2]) > 0; };   // その面が、こちらを向いているか
       const line = (ps) => 'M' + ps.map((p) => p.map((v) => v.toFixed(2)).join(' ')).join('L');
       const hull = (ps) => {                                                                                              // 点の集まりを囲む、いちばん外の線
         const half = (s) => { const o = []; for (const p of s){ while (o.length > 1 && (o.at(-1)[0] - o.at(-2)[0]) * (p[1] - o.at(-2)[1]) <= (o.at(-1)[1] - o.at(-2)[1]) * (p[0] - o.at(-2)[0])) o.pop(); o.push(p); } o.pop(); return o; };
@@ -158,12 +162,12 @@ IT.viewer = US.item({
 
       let shadow = '', body = `<path class="s" d="${hull(box([0, 0, 0], W, H, D, R).map(at))}" stroke-width="${R * 2}"/>`, wheel = '', bar = '';
       if (u > 0){                                                                                                         // 床の影。日は左上の手前から
-        const cast = (p) => { const [x, y, z] = spin(p), t = (y + H / 2 + .65) / 9; return lens([x + 5 * t, -H / 2 - .65, z - 7 * t]); };
+        const cast = (p) => { const [x, y, z] = spin(p), t = (y + LEG) / 9; return lens([x + 5 * t, -LEG, z - 7 * t]); };
         shadow = `<g opacity=".24">${fill(box([0, 0, 0], W, H, D, .1).map(cast), '#000', .06)}${fill(box([0, H / 2 + 1.1, -.72], 2.06, .3, .34, .05).map(cast), '#000')}${ONE.map((s) => wire(line([[s * .82, H / 2, -.72], [s * .82, H / 2 + 1.1, -.72]].map(cast)), .1, '#000')).join('')}</g>`;
       }
       for (const [i, s] of [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]]){                                          // 面ごとの明るさ。本体の外へ出ないよう、少し内側に塗る
         const n = [0, 0, 0]; n[i] = s; const size = [W, H, D], c = n.map((v, k) => v * size[k] / 2); if (!see(n, c)) continue;
-        c[i] -= s * .19; const [x, y, z] = spin(n), k = (x * -5 + y * 9 + z * 7) / 12.45 - .56, face = ONE.flatMap((p) => ONE.map((q) => { const v = [...c]; v[(i + 1) % 3] = p * (size[(i + 1) % 3] / 2 - R); v[(i + 2) % 3] = q * (size[(i + 2) % 3] / 2 - R); return at(v); }));
+        c[i] -= s * .19; const [x, y, z] = turned(n), k = (x * -5 + y * 9 + z * 7) / 12.45 - .56, face = ONE.flatMap((p) => ONE.map((q) => { const v = [...c]; v[(i + 1) % 3] = p * (size[(i + 1) % 3] / 2 - R); v[(i + 2) % 3] = q * (size[(i + 2) % 3] / 2 - R); return at(v); }));
         body += `<g opacity="${Math.min(.34, Math.abs(k) * .5).toFixed(2)}">${fill(face, k < 0 ? '#000' : '#fff', .2)}</g>`;
       }
       for (let i = -3; i < 4; i++) for (const [dx, w, c, o] of [[0, .12, '#000', .3], [.11, .06, '#fff', .14]]) body += wire(ring(D - .13, H - .13, (p, q) => [i * .47 + dx, q, p], (p, q) => [0, q, p]), w, c, o);   // 縦のみぞ
@@ -173,14 +177,14 @@ IT.viewer = US.item({
       if (see([0, 0, -1], [0, 0, -D / 2])) body += fill(box([0, -1.5, -D / 2 - .01], .95, .56, .05, .02).map(at), '#dfe2e4', .02);      // 名札
       bar = ONE.map((s) => wire(line([[s * .82, H / 2, -.72], [s * .82, H / 2 + 1, -.72]].map(at)), .13, '#9ba0a5')).join('') + fill(box([0, H / 2 + 1.1, -.72], 2.06, .3, .34, .13).map(at), DARK, .13);
       const top = wire(line(grip.map(([p, q]) => at([p, H / 2 + q, .25]))), .15);
-      for (const [x, z] of ONE.flatMap((i) => ONE.map((k) => [i * 1.28, k * .72])).sort((p, q) => spin([p[0], 0, p[1]])[2] - spin([q[0], 0, q[1]])[2])){      // 車輪は、奥から順に
+      for (const [x, z] of ONE.flatMap((i) => ONE.map((k) => [i * 1.28, k * .72])).sort((p, q) => spin([p[0], -H / 2, p[1]])[2] - spin([q[0], -H / 2, q[1]])[2])){      // 車輪は、奥から順に
         wheel += fill(box([x, -H / 2 - .02, z], .62, .34, .56, .1).map(at), DARK, .1);
-        for (const s of see([1, 0, 0], [x, 0, z]) ? ONE : [1, -1]) wheel += fill([...disc(x + s * .13 - .075, -H / 2 - .36, z, .29), ...disc(x + s * .13 + .075, -H / 2 - .36, z, .29)], s === 1 ? '#2b2f33' : '#1b1e21') + (see([s, 0, 0], [x, 0, z]) ? fill(disc(x + s * .212, -H / 2 - .36, z, .13), '#9ba0a5') : '');
+        for (const s of see([1, 0, 0], [x, -H / 2, z]) ? ONE : [1, -1]) wheel += fill([...disc(x + s * .13 - .075, -H / 2 - .36, z, .29), ...disc(x + s * .13 + .075, -H / 2 - .36, z, .29)], s === 1 ? '#2b2f33' : '#1b1e21') + (see([s, 0, 0], [x, -H / 2, z]) ? fill(disc(x + s * .212, -H / 2 - .36, z, .13), '#9ba0a5') : '');
       }
-      pic.innerHTML = `<svg viewBox="-3.635 -3.996 7.27 7.992" aria-hidden="true">${shadow}${u > 0 ? wheel + body + bar + top : bar + top + body + wheel}</svg>`; pic.setAttribute('aria-label', `旅行ケースの${NAME[near()]}の絵`);
+      pic.innerHTML = `<svg viewBox="-3.635 -3.996 7.27 7.992" aria-hidden="true">${shadow}${aim.lie ? bar + top + body + wheel : wheel + body + bar + top}</svg>`; pic.setAttribute('aria-label', `旅行ケースの${NAME[near()]}の絵`);
     }
     // いまの向きに、いちばん近い決まった向き
-    const near = () => aim.up < -25 ? 'base' : ['front', 'side', 'back'].map((k) => [k, Math.min(...[1, -1].map((s) => Math.abs(wrap(aim.yaw - VIEW[k].yaw * s))))]).sort((a, b) => a[1] - b[1])[0][0];
+    const near = () => aim.lie ? 'base' : ['front', 'side', 'back'].map((k) => [k, Math.min(...[1, -1].map((s) => Math.abs(wrap(aim.yaw - VIEW[k].yaw * s))))]).sort((a, b) => a[1] - b[1])[0][0];
     const wrap = (d) => ((d + 180) % 360 + 360) % 360 - 180;
 
     /* ---- 立体。three.js は、見本が画面に近づいてから読み込む ---- */
@@ -239,16 +243,20 @@ IT.viewer = US.item({
         const px = sx * 1.28, pz = sz * .72; add(soft(.62, .34, .56, .1, [8, 6, 8]), dark, px, -H / 2 - .02, pz);
         for (const s of [-1, 1]){ add(new T.CylinderGeometry(.29, .29, .15, 32).rotateZ(Math.PI / 2), dark, px + s * .13, -H / 2 - .36, pz); add(new T.CylinderGeometry(.13, .13, .02, 24).rotateZ(Math.PI / 2), metal, px + s * .212, -H / 2 - .36, pz); }
       }
-      const floor = new T.Mesh(new T.CircleGeometry(14, 40), new T.ShadowMaterial({ opacity:.26 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -H / 2 - .65; floor.receiveShadow = true; scene.add(floor);   // 底から見る時は、裏がわなので消える
+      const floor = new T.Mesh(new T.CircleGeometry(14, 40), new T.ShadowMaterial({ opacity:.26 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -LEG; floor.receiveShadow = true; scene.add(floor); bag.rotation.order = 'YXZ';
 
       const to = new T.Color(color); let raf = 0, last = 0;
       const fit = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); paint(); };
-      const paint = () => { const u = now.up * Math.PI / 180, dist = FAR / Math.min(1, cam.aspect * 1.1); bag.rotation.y = now.yaw * Math.PI / 180; cam.position.set(0, Math.sin(u) * dist + .26, Math.cos(u) * dist); cam.lookAt(0, .26, 0); r.render(scene, cam); };
+      const paint = () => {
+        const u = now.up * Math.PI / 180, dist = FAR / Math.min(1, cam.aspect * 1.1), t = now.lie * Math.PI / 2, eye = eyeAt(now.lie);
+        bag.rotation.set(-t, now.yaw * Math.PI / 180, 0); bag.position.y = LEG * Math.cos(t) + D / 2 * Math.sin(t) - LEG;      // 寝かせる途中も、床に着いたまま
+        cam.position.set(0, Math.sin(u) * dist + eye, Math.cos(u) * dist); cam.lookAt(0, eye, 0); r.render(scene, cam);
+      };
       // 目標へなめらかに近づき、着いたら描くのを止める（電池を使わない）
       const tick = (t) => {
-        const dt = Math.min(.05, (t - last) / 1000 || .016), k = calm ? 1 : 1 - Math.exp(-dt * 9), dy = aim.yaw - now.yaw, du = aim.up - now.up; last = t;
-        now.yaw += dy * k; now.up += du * k; shell.color.lerp(to, calm ? 1 : 1 - Math.exp(-dt * 14)); paint();
-        const more = Math.abs(dy) > .05 || Math.abs(du) > .05 || Math.abs(shell.color.r - to.r) + Math.abs(shell.color.g - to.g) + Math.abs(shell.color.b - to.b) > .002; raf = more ? requestAnimationFrame(tick) : 0;
+        const dt = Math.min(.05, (t - last) / 1000 || .016), k = calm ? 1 : 1 - Math.exp(-dt * 9), dy = aim.yaw - now.yaw, du = aim.up - now.up, dl = aim.lie - now.lie; last = t;
+        now.yaw += dy * k; now.up += du * k; now.lie += dl * k; shell.color.lerp(to, calm ? 1 : 1 - Math.exp(-dt * 14)); paint();
+        const more = Math.abs(dy) > .05 || Math.abs(du) > .05 || Math.abs(dl) > .001 || Math.abs(shell.color.r - to.r) + Math.abs(shell.color.g - to.g) + Math.abs(shell.color.b - to.b) > .002; raf = more ? requestAnimationFrame(tick) : 0;
       };
       const draw = () => { if (!raf){ last = performance.now(); raf = requestAnimationFrame(tick); } };
       const ro = new ResizeObserver(fit); ro.observe(canvas);
@@ -259,29 +267,43 @@ IT.viewer = US.item({
     }
 
     /* ---- 向き・色・かご ---- */
-    function turn(yaw, up){                                                    // 自由に回した時
-      aim.yaw = yaw; aim.up = up; const w = wrap(yaw); dial.value = w; dial.setAttribute('aria-valuetext', `前から${Math.abs(Math.round(w))}度`);
+    function turn(yaw, up, lie = 0){                                           // 自由に回した時は、立てた形に戻る
+      Object.assign(aim, { yaw, up, lie }); const w = wrap(yaw); dial.value = w; dial.setAttribute('aria-valuetext', `前から${Math.abs(Math.round(w))}度`);
       const k = near(), hit = Math.abs(wrap(yaw - VIEW[k].yaw)) < 14 && Math.abs(up - VIEW[k].up) < 8;
       $('.fact').textContent = VIEW[k].t;                                      // 途中の向きでも、いちばん近い向きの説明にする
       $$('.views button').forEach((b) => b.setAttribute('aria-pressed', String(hit && b.dataset.v === k))); if (scene3d) scene3d.draw(); else draw2d();
     }
-    const face = (k) => turn(aim.yaw + wrap(VIEW[k].yaw - aim.yaw), VIEW[k].up);   // 近い方から回る
+    const face = (k) => turn(aim.yaw + wrap(VIEW[k].yaw - aim.yaw), VIEW[k].up, VIEW[k].lie);   // 近い方から回る
     stage.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; hold = { x:e.clientX, yaw:aim.yaw }; try{ stage.setPointerCapture(e.pointerId); }catch(_){} });
     stage.addEventListener('pointermove', (e) => { if (hold){ turn(hold.yaw + (e.clientX - hold.x) * .55, 7); if (scene3d) msg.textContent = ''; } });
     for (const n of ['pointerup', 'pointercancel']) stage.addEventListener(n, () => { hold = null; });
-    $$('.views button').forEach((b) => b.addEventListener('click', () => face(b.dataset.v)));
+    $$('.views button').forEach((b) => b.addEventListener('click', () => { face(b.dataset.v); toView($('.left')); }));
     dial.addEventListener('input', () => turn(aim.yaw + wrap(+dial.value - aim.yaw), 7));
     function paintColor(){
       const c = $('.colors input:checked'), out = !!c.dataset.out; color = c.value; root.style.setProperty('--shell', color); $('.cname').textContent = c.dataset.n; if (scene3d) scene3d.paint(color);
-      $('.stock').textContent = out ? '売り切れました。次の入荷は2月12日（金）の予定です。' : '在庫あり。1月8日（金）までに届きます。'; buy.textContent = out ? '入荷したら知らせる' : 'かごに入れる'; buy.classList.toggle('wait', out); done.textContent = '';
+      $('.stock').textContent = out ? '売り切れました。次の入荷は2月12日（金）の予定です。' : '在庫あり。1月8日（金）までに届きます。'; buy.textContent = out ? '入荷したら知らせる' : 'かごに入れる'; buy.classList.toggle('wait', out); const n = cart[c.dataset.n] || 0; tell(n ? `かごに、${c.dataset.n}が${n}つ入っています。` : '');
     }
-    root.querySelectorAll('.colors input').forEach((c) => c.addEventListener('change', paintColor));
-    buy.addEventListener('click', () => {
-      const c = $('.colors input:checked'), n = c.dataset.n; if (c.dataset.out){ done.textContent = `${n}が入荷したら、登録のメールへ知らせます。`; return; }
-      cart[n] = (cart[n] || 0) + 1; const all = Object.values(cart).reduce((a, b) => a + b);
-      done.textContent = all === 1 ? `${n}を1つ、かごに入れました。` : `${n}を${cart[n] > 1 ? 'もう' : ''}1つ入れました。かごの中は${all}点です。`;
+    const less = $('.less'), tell = (s) => { done.textContent = s; less.hidden = !cart[$('.colors input:checked').dataset.n]; };      // 選んでいる色がかごにある時だけ、減らすボタンを出す
+    let tapped = null, tapAt = -999; const again = (b) => { const t = performance.now(), hit = b === tapped && t - tapAt < 400; tapped = b; if (!hit) tapAt = t; return hit; };      // 同じボタンを、続けて押した2回目
+    // 続けて押した2回目が、送って動いた画面の別の所に当たっても、焦点を外さない
+    let tap = { t:-999 }; root.addEventListener('mousedown', (e) => {
+      if (e.timeStamp - tap.t < 400 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 24 && !e.target.closest('input, textarea')) e.preventDefault();
+      else tap = { t:e.timeStamp, x:e.clientX, y:e.clientY };
     });
-    retry.addEventListener('click', () => { dial.focus({ preventScroll:true }); start(); });      // このボタンは消えるので、焦点はつまみへ
+    // 自分で押した結果が画面の外に出る時だけ、見える所まで送る
+    let real = false; root.addEventListener('click', (e) => { real = e.isTrusted; }, true); const toView = (e) => { if (real) e.scrollIntoView({ block:'nearest', behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); };
+    root.addEventListener('keydown', (e) => { if (e.repeat && ['Enter', ' '].includes(e.key) && e.target.tagName === 'BUTTON') e.preventDefault(); });      // キーの押しっぱなしは、1回だけ数える
+    root.querySelectorAll('.colors input').forEach((c) => c.addEventListener('change', paintColor));
+    const total = () => Object.values(cart).reduce((a, b) => a + b, 0);
+    buy.addEventListener('click', () => {
+      const c = $('.colors input:checked'), n = c.dataset.n; if (again(buy)) return; toView($('.bag')); if (c.dataset.out) return tell(`${n}が入荷したら、登録のメールへ知らせます。`);
+      cart[n] = (cart[n] || 0) + 1; tell(total() === 1 ? `${n}を1つ、かごに入れました。` : `${n}を${cart[n] > 1 ? 'もう' : ''}1つ入れました。かごの中は${total()}点です。`);
+    });
+    less.addEventListener('click', () => {
+      const n = $('.colors input:checked').dataset.n; if (again(less)) return; cart[n]--; if (!cart[n]){ buy.focus({ preventScroll:true }); toView(buy); }      // 0になるとこのボタンは消えるので、焦点は「かごに入れる」へ
+      tell(total() ? `${n}を1つ減らしました。かごの中は${total()}点です。` : `${n}を1つ減らしました。かごは空です。`);
+    });
+    retry.addEventListener('click', () => { dial.focus({ preventScroll:true }); toView($('.left')); start(); });      // このボタンは消えるので、焦点はつまみへ
 
     face('front'); now = { ...aim }; paintColor(); draw2d();
     const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)){ io.disconnect(); start(); } }, { rootMargin:'300px' }); io.observe(stage);
@@ -290,32 +312,28 @@ IT.viewer = US.item({
   states:[
     { t:'前から', note:'立体を横へ引っぱるか、下のつまみで回せます。', do:ready },
     { t:'横を見た', note:'0.5秒ほどで横向きに止まり、厚みの説明に変わります。', do:async (u) => { await ready(u); u.click('[data-v=side]'); await u.wait(700); } },
-    { t:'底を見た', note:'売り場では見にくい車輪も、下からのぞけます。', do:async (u) => { await ready(u); u.click('[data-v=base]'); await u.wait(700); } },
-    { t:'色を替えた', note:'向きはそのままで、色だけが変わります。', do:async (u) => { await ready(u); u.click('[data-v=back]'); u.click('[data-n="朱"]'); u.click('.buy'); await u.wait(700); } },
+    { t:'底を見た', note:'ケースがころんと寝て、車輪がこちらを向きます。床に置いたままなので、どちらが底か迷いません。', do:async (u) => { await ready(u); u.click('[data-v=base]'); await u.wait(700); } },
+    { t:'色を替えた', note:'向きはそのままで、色だけが変わります。かごに入れた物は、1つずつ減らせます。', do:async (u) => { await ready(u); u.click('[data-v=back]'); u.click('[data-n="朱"]'); u.click('.buy'); await u.wait(700); } },
     { t:'売り切れの色', note:'選べますが、ボタンは「入荷したら知らせる」に変わります。', do:async (u) => { await ready(u); u.click('[data-out]'); await u.wait(400); } },
     { t:'読み込み中', note:'立体が届くまで、同じ向きの絵を出しておきます（この見本では4秒で立体に変わります）。', do:async (u) => { await ready(u); u.root.classList.remove('is-3d'); u.$('.text').textContent = '立体を読み込んでいます。'; setTimeout(() => { u.root.classList.add('is-3d'); u.root.querySelector('.text').textContent = '横へ動かすと回ります。'; }, 4000); } },
     { t:'立体を出せない時', note:'絵に切りかわります。向き・色・かごは、そのまま使えます。', do:async (u) => { await ready(u); u.$('canvas').dispatchEvent(new Event('webglcontextlost', { cancelable:true })); } },
   ],
   from:[['motion-3d/form', '月の彫刻：影は「日」、ななめに見ると「明」', '形は変えずに向きだけを回し、意味のある向きで止めて見せる']],
-  recipe:[['決まった向き', '前 −30度／横 −90度／うしろ 150度／底は44度下から'], ['回る速さ', '残りの角度を1秒に約9回分の割合でつめる。約0.5秒で止まる'], ['引っぱった量', '1px で 0.55度'], ['色の変わる速さ', '約0.25秒'], ['見る角度', '画角24度の望遠。形がゆがまない'], ['描く時', '動いている間だけ。止まったら描かない'], ['three.js', '0.170.0（jsDelivr から、見本が近づいた時に読み込む）']],
+  recipe:[['決まった向き', '前 −30度／横 −90度／うしろ 150度／底は、寝かせて22度見下ろす'], ['回る速さ', '残りの角度を1秒に約9回分の割合でつめる。約0.5秒で止まる'], ['引っぱった量', '1px で 0.55度'], ['色の変わる速さ', '約0.25秒'], ['見る角度', '画角24度の望遠。形がゆがまない'], ['描く時', '動いている間だけ。止まったら描かない'], ['three.js', '0.170.0（jsDelivr から、見本が近づいた時に読み込む）']],
   reduce:'回る途中を見せず、選んだ向きへすぐ変わります。指で引っぱった時は、同じように回ります。',
-  prompt:`旅行かばんの商品ページに、指で回せる立体の表示を作ってください。three.js 0.170.0を jsDelivr から import() で読み、立体は計算で作ります（画像と3Dモデルのファイルは使わない）。
-【見せ方】左に高さ430px（画面がせまい時は320px、スマホは350px）の灰色（#e4e6e8）の舞台、右に商品名・値段・色・かご。角は丸めず、線は1px、文字は黒。目立つ色は商品だけ。
+  prompt:`旅行かばんの商品ページに、指で回せる立体の表示を作ってください。three.js 0.170.0を jsDelivr から import() で読み、立体は計算で作ります。
+【見せ方】左に高さ430px（スマホは350px）の灰色（#e4e6e8）の舞台、右に商品名・値段・色・かご。角は丸めず、目立つ色は商品だけ。
 【中身】
-・商品：前開きの旅行ケース 36L、28,600円（税込・送料込み）
-・形：幅36×高さ54×厚み23cm。縦の溝、上に引き手、下に車輪4つ
-・色：濃紺 #24405e、青磁 #7f9a8c、朱 #c7402d、砂 #c9c6bd。砂だけ売り切れで、次の入荷は2月12日（金）
-・在庫がある色：「在庫あり。1月8日（金）までに届きます。」
-・前（左へ30度）：「高さ54cm、幅36cm。前に開くふたの中に、13型のノートPCが入ります。」
-・横（左へ90度）：「厚みは23cm。ファスナーを開けると、ふた側だけ4cm広がります。」
+・商品：前開きの旅行ケース 36L、28,600円（税込・送料込み）。幅36×高さ54×厚み23cm、縦の溝、引き手、車輪4つ
+・色：濃紺 #24405e、青磁 #7f9a8c、朱 #c7402d、砂 #c9c6bd。砂だけ売り切れ
+・前（左へ30度）：「高さ54cm、幅36cm。」
+・横（左へ90度）：「厚みは23cm。」
 ・うしろ（右へ150度）：「引き手は3段。いちばん伸ばすと、床から98cmです。」
-・底（44度下から）：「車輪は4つとも2輪で、ねじ1本で外れます。替えの車輪は1組1,980円。」
-・仕様：重さ2.9kg／入る量36L（2〜3泊の荷物）／外がわ ポリカーボネート／保証5年。車輪は何度でも修理
-・ボタン：「かごに入れる」。売り切れの色は「入荷したら知らせる」
-・かごに入れた時：「朱を1つ、かごに入れました。」。2つ目からは「朱をもう1つ入れました。かごの中は2点です。」
-【動き】横へ引っぱると回る（1pxで0.55度）。「前・横・うしろ・底」のボタンを押すと、近い方から回って約0.5秒で止まる。寸法や車輪の説明を1文出し、4つの間の向きでは、いちばん近い向きの文にする。色を替えると、向きはそのままで0.25秒で色だけ変わる。止まったら描画も止める。
-【状態】読み込み中は、立体と同じ寸法を同じ向きで投影して描いたSVGの絵を見せ、立体ができたら0.25秒で入れかえる。読めない時やWebGLが止まった時は絵に戻し（絵も同じ操作で回る）、「もう一度読み込む」を出す。
-【使いやすさ】回す操作はスライダーでもできるようにする。色はラジオボタンで作り、色の名前も書く。スマホでは縦のスクロールを止めない。画面から消す時は、描画の輪とWebGLの資源を捨てる。
+・底（床に横に寝かせ、車輪をこちらへ向けて22度見下ろす）：「車輪は4つとも2輪で、ねじ1本で外れます。」
+【動き】横へ引っぱると回る（1pxで0.55度）。向きのボタンを押すと、近い方から回って約0.5秒で止まり、説明を1文出す。どの向きでも床の影を付ける。色は、向きを保って0.25秒で替える。止まったら描画も止める。
+【状態】読み込み中は、同じ向きのSVGの絵を見せ、立体ができたら入れかえる。読めない時やWebGLが止まった時は絵に戻し、「もう一度読み込む」を出す。売り切れの色は、ボタンを「入荷したら知らせる」に替える。
+【かご】入れたら「かごの中は2点です」と出し、「1つ減らす」を置く。続けて押した2回目（0.4秒以内）と、Enterの押しっぱなしは数えない。
+【使いやすさ】スライダーでも回せる。色はラジオボタンで、名前も書く。スマホでは縦のスクロールを止めない。押した結果が画面の外に出る時は、見える所まで送る。
 【動きを減らす設定】途中を見せず、すぐその向きにする。`,
 });
 
@@ -354,6 +372,7 @@ IT.dialog = US.item({
     </div>`,
   css:`
     .ud-dlg{
+      text-wrap:pretty; word-break:auto-phrase;      /* 言葉の途中や、1字だけ残る所で折り返さない */
       --main:#0a6b73;        /* 園の色 */
       --deep:#073f45;        /* 画面が下がった時に、まわりに見える色 */
       --ink:#1d2b2d; --sub:#56676a; --line:#d5dfe0; --bad:#b3261e; --focus:#e08a00;
@@ -381,13 +400,15 @@ IT.dialog = US.item({
     .ud-dlg button:hover{ background:#e6f2f3; } .ud-dlg .main{ background:var(--main); color:#fff; } .ud-dlg .main:hover{ background:#08575e; }
     /* ダイアログ。手前（目に近い所）から、置き場所へおりてくる */
     .ud-dlg dialog{ position:absolute; inset:0; margin:auto; width:min(540px, 100% - 24px); height:fit-content; max-height:calc(100% - 24px); padding:26px 28px 24px; border:0; border-radius:var(--r); background:#fff; color:var(--ink); overflow:auto; box-shadow:0 24px 60px rgb(3 32 35 / .45);
-      opacity:0; transform:translate3d(0, 24px, 80px); transition:opacity .2s, transform var(--t) var(--ease), display var(--t) allow-discrete; }
+      opacity:0; transform:translate3d(0, 24px, 80px); transition:opacity .09s, transform var(--t) var(--ease), display var(--t) allow-discrete; }      /* うすい字が、うしろの字と重なる時間を短く */
+    .ud-dlg textarea{ text-wrap:wrap; word-break:normal; }      /* 書いている文は、打つたびに折り返しが動かないように、ふつうに折る */
+    .ud-dlg dialog, .ud-dlg li{ scroll-margin-block:24px; }      /* 動きの途中で場所を測るので、ずれの分だけ余分に送る */
     .ud-dlg dialog:focus{ outline:none !important; } .ud-dlg dialog[open]{ opacity:1; transform:none; }
     @starting-style{ .ud-dlg dialog[open]{ opacity:0; transform:translate3d(0, 24px, 80px); } }
     .ud-dlg[data-depth="2"] .write[open]{ transform:translateZ(calc(var(--step) * -1)); overflow:hidden; } .ud-dlg[data-depth="2"] .write::after{ opacity:.45; }
     .ud-dlg h4{ margin:0 0 14px; font-size:20px; line-height:1.5; }
     .ud-dlg fieldset{ display:flex; flex-wrap:wrap; gap:0 24px; margin:0 0 8px; padding:0; border:0; } .ud-dlg legend{ padding:0; font-size:14px; color:var(--sub); }
-    .ud-dlg fieldset label{ display:flex; align-items:center; gap:8px; min-height:44px; cursor:pointer; } .ud-dlg input{ width:20px; height:20px; margin:0; accent-color:var(--main); }
+    .ud-dlg fieldset label{ display:flex; align-items:center; gap:8px; min-height:44px; cursor:pointer; } .ud-dlg input{ width:20px; height:20px; margin:0; accent-color:var(--main); } .ud-dlg :disabled{ pointer-events:none; }
     .ud-dlg .lead-in{ display:block; font-size:14px; color:var(--sub); }
     .ud-dlg textarea{ display:block; width:100%; margin-top:6px; padding:12px 14px; border:2px solid #8fa3a6; border-radius:calc(var(--r) / 2); background:#fff; font:inherit; resize:none; }
     .ud-dlg textarea[aria-invalid=true]{ border-color:var(--bad); }
@@ -408,15 +429,25 @@ IT.dialog = US.item({
   js:(root) => {
     const $ = (q) => root.querySelector(q), back = $('.back'), write = $('.write'), ask = $('.ask'), form = $('form'), text = $('textarea'), err = $('.err'), send = $('.write .main');
     const draft = {};                                             // 名前ごとの下書き：{ text:文, kind:何の連絡か }
-    let who = null, sending = false, gone = false, moved = -999;
-    const soon = () => performance.now() - moved < 400;            // 画面が入れかわった直後か。続けて押した2回目が、別のボタンに当たるのを防ぐ
+    let who = null, sending = false, gone = false, moved = -999, last = {}, spot = {}, auto = null, from = null;
+    // 続けて押した2回目は受けない。画面が入れかわって0.4秒以内に、さっきと同じ場所を押した時だけ止める（別の行のボタンは、すぐに押せる）
+    const soon = () => performance.now() - moved < 400, swap = () => { moved = last.target ? performance.now() : -999; spot = last; queueMicrotask(() => { auto = document.activeElement; }); };
+    const twice = (e) => soon() && (e.clientX || e.clientY ? Math.hypot(e.clientX - spot.clientX, e.clientY - spot.clientY) < 24 : e.target === spot.target || e.target === auto);
+    // 自分で押した結果が画面の外に出る時だけ、見える所まで送る
+    const toView = (e) => { if (last.isTrusted) e.scrollIntoView({ block:'nearest', behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); };
+    // キーボードには場所が無いので、焦点が自動で移った先（auto）への Enter だけを2回目とみなす。押しっぱなしも受けない
+    root.addEventListener('keydown', (e) => {
+      if (!e.repeat) from = e.target; if (!['Enter', ' '].includes(e.key)) moved = -999;
+      else if (e.repeat ? e.target !== from || e.target.tagName === 'BUTTON' : soon() && e.target === auto) e.preventDefault();
+    }, true);
+    root.addEventListener('click', (e) => { if (twice(e)){ e.preventDefault(); e.stopPropagation(); } last = e; }, true);
     // 奥行きの段を変える：0 名簿、1 書く画面、2 確認。うしろの段は inert にして、押せない・読み上げない
     // （画面全体で使う時は、show() を showModal() に替えると、うしろを止める仕事はブラウザがしてくれる）
     function depth(n){
-      moved = performance.now();
-      root.dataset.depth = n; back.inert = n > 0; write.inert = n > 1;
+      swap(); root.dataset.depth = n; back.inert = n > 0; write.inert = n > 1;
       if (n > 0 && !write.open) write.show(); if (n === 0 && write.open) write.close();
       if (n > 1 && !ask.open) ask.show(); if (n < 2 && ask.open) ask.close();
+      if (n) toView(n > 1 ? ask : write);      // 手前に来た1枚を、画面の中へ
     }
     function list(){
       const li = [...root.querySelectorAll('li')];
@@ -425,19 +456,19 @@ IT.dialog = US.item({
       $('.sum').textContent = `5人のうち${li.filter((x) => x.dataset.sent).length}人に送りました`;
     }
     const count = () => { $('.count').textContent = `${text.value.length} / 200字`; };
-    const say = (s, wrong = !!s) => { err.textContent = s; err.classList.remove('calm'); text.setAttribute('aria-invalid', String(wrong)); };
+    const say = (s, wrong = !!s) => { err.setAttribute('role', 'alert'); err.textContent = s; err.classList.remove('calm'); text.setAttribute('aria-invalid', String(wrong)); };
     const kind = () => $('fieldset input:checked').value;
     // 送っている間は、閉じる・書きかえる・もう一度送る、を全部止める（送れたのに「下書き」と出て、二重に送るのを防ぐ）
     function wait(on){
       sending = on; send.textContent = on ? '送っています' : '送る'; text.readOnly = $('fieldset').disabled = on;
       for (const b of [send, $('.close')]) b.setAttribute('aria-disabled', String(on));
-      if (on){ say('送り終わると、この画面は閉じます。', false); err.classList.add('calm'); send.focus({ preventScroll:true }); }
+      if (on){ say('', false); err.setAttribute('role', 'status'); err.textContent = '送り終わると、この画面は閉じます。'; err.classList.add('calm'); send.focus({ preventScroll:true }); toView(write); }
     }
     function openFor(li){
       const n = li.dataset.n, d = draft[n] || { text:'', kind:'ようす' }; who = li; $('h4').textContent = `${n}さんの家へ`;
       wait(false); text.value = d.text; $(`fieldset input[value="${d.kind}"]`).checked = true; say(''); count(); depth(1); text.focus({ preventScroll:true });      // 種類も、開くたびに入れ直す
     }
-    function leave(){ wait(false); depth(0); list(); who.querySelector('button').focus({ preventScroll:true }); }      // 開いた時のボタンへ戻る
+    function leave(){ wait(false); depth(0); list(); who.querySelector('button').focus({ preventScroll:true }); toView(who); }      // 開いた時のボタンへ戻る
     function tryClose(){
       if (sending) return; const n = who.dataset.n, d = draft[n];
       if (!text.value.trim()) delete draft[n];                                                                         // 文を全部消して閉じたら、下書きも無くす
@@ -447,32 +478,42 @@ IT.dialog = US.item({
     // ここを、自分のサーバーへ送る処理に替える（data-net="off" にすると、送れない時を試せる）
     const post = () => new Promise((ok, no) => setTimeout(root.dataset.net === 'off' ? no : ok, 1200));
 
-    root.querySelectorAll('li button').forEach((b) => b.addEventListener('click', () => { if (!soon()) openFor(b.closest('li')); }));
+    root.querySelectorAll('li button').forEach((b) => b.addEventListener('click', () => openFor(b.closest('li'))));
     text.addEventListener('input', () => { count(); say(''); });
-    $('.close').addEventListener('click', () => { if (!soon()) tryClose(); });
-    for (const d of [write, ask]) d.addEventListener('cancel', (e) => e.preventDefault());                                  // showModal() にした時も、Esc は下の1行で受ける
+    $('.close').addEventListener('click', tryClose);
+    for (const d of [write, ask]) d.addEventListener('cancel', (e) => e.preventDefault());                                  // showModal() にした時も、Esc は下の onKey で受ける
     // うしろの画面や何も無い所を押しても、焦点をなくさない（なくすと、Esc も Tab も効かなくなる）
-    root.addEventListener('mousedown', (e) => { if (soon() || (write.open && !e.target.closest('dialog'))) e.preventDefault(); });
-    root.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || e.isComposing || e.repeat) return; if (ask.open){ depth(1); text.focus({ preventScroll:true }); } else if (write.open) tryClose(); });
+    root.addEventListener('mousedown', (e) => { if (twice(e) || sending || (write.open && !e.target.closest('dialog'))) e.preventDefault(); });
+    // キーは、ページ全体で受ける。焦点が外へ出ていても、Esc で手前の1枚が閉じる
+    function onKey(e){
+      const d = ask.open ? ask : write.open ? write : null, at = document.activeElement;
+      if (!d || e.isComposing || (at !== document.body && !root.contains(at))) return;                                    // ページのほかの部品を使っている時は、じゃましない
+      if (e.key === 'Escape' && !e.repeat){ last = { isTrusted:e.isTrusted }; if (d === write) tryClose(); else { depth(1); text.focus({ preventScroll:true }); } }
+      if (e.key === 'Tab'){                                                                                                // Tab は、手前の1枚の中で回す
+        const all = [...d.querySelectorAll('button, textarea, input:checked')].filter((x) => !x.matches(':disabled')), i = all.indexOf(at);
+        if (i < 0 || i === (e.shiftKey ? 0 : all.length - 1)){ e.preventDefault(); all.at(e.shiftKey ? -1 : 0).focus(); }
+      }
+    }
+    document.addEventListener('keydown', onKey);
     ask.addEventListener('click', (e) => {
-      const a = e.target.dataset.a; if (!a || soon()) return;
+      const a = e.target.dataset.a; if (!a) return;
       if (a === 'stay'){ depth(1); text.focus({ preventScroll:true }); return; }
       if (a === 'keep') draft[who.dataset.n] = { text:text.value, kind:kind() }; else delete draft[who.dataset.n];
       leave();
     });
     form.addEventListener('submit', async (e) => {
-      e.preventDefault(); if (sending || soon()) return;
-      if (!text.value.trim()){ say('伝えることを書いてください。'); text.focus({ preventScroll:true }); return; }
+      e.preventDefault(); if (sending) return;
+      if (!text.value.trim()){ say('伝えることを書いてください。'); text.focus({ preventScroll:true }); toView(write); return; }
       const li = who; say(''); wait(true);
       try{ await post(); if (gone) return; li.dataset.sent = '16:20'; delete draft[li.dataset.n]; li.classList.remove('fresh'); void li.offsetWidth; li.classList.add('fresh'); leave(); }
-      catch(_){ if (gone) return; wait(false); say('送れませんでした。電波を確かめて、もう一度送ってください。文は残っています。', false); }
+      catch(_){ if (gone) return; wait(false); say('送れませんでした。電波を確かめて、もう一度送ってください。文は残っています。', false); toView(write); }
     });
     root.dataset.depth = 0; list();
-    return () => { gone = true; };
+    return () => { gone = true; document.removeEventListener('keydown', onKey); };
   },
   states:[
     { t:'名簿', note:'「書く」を押すと、書く画面が手前に来ます。' },
-    { t:'書いている', note:'名簿は1段うしろへ下がり、押せません。Esc キーでも閉じられます。', do:async (u) => { await u.wait(80); u.click('li button'); await u.wait(350); await u.type('textarea', '園庭でこおりを見つけて、手にのせて見せてくれました。', 14); } },
+    { t:'書いている', note:'名簿は1段うしろへ下がり、押せません。Tab キーは手前の1枚の中だけを回り、Esc キーで閉じます。', do:async (u) => { await u.wait(80); u.click('li button'); await u.wait(350); await u.type('textarea', '園庭でこおりを見つけて、手にのせて見せてくれました。', 14); } },
     { t:'書かずに送った', note:'欄の下に、足りない事を書きます。画面は閉じません。', do:async (u) => { await u.wait(80); u.click('li button'); await u.wait(450); u.click('.write .main'); } },
     { t:'書きかけで閉じた', note:'書く画面も1段下がり、答えるのは手前の確認だけになります。', do:async (u) => { await u.wait(80); u.click('li button'); u.set('textarea', '園庭でこおりを見つけて、手にのせて見せてくれました。'); await u.wait(500); u.click('.close'); await u.wait(350); } },
     { t:'送っている', note:'1.2秒の間は、閉じることも書きかえることもできません。送れたかどうかが、必ず分かります。', do:async (u) => { u.click('li button'); u.set('textarea', '園庭でこおりを見つけて、手にのせて見せてくれました。'); await u.wait(450); u.click('.write .main'); } },
@@ -480,18 +521,17 @@ IT.dialog = US.item({
     { t:'送った', note:'名簿が元の位置へ戻り、押したボタンに焦点が戻ります。', do:async (u) => { u.click('li button'); u.set('textarea', '園庭でこおりを見つけて、手にのせて見せてくれました。'); await u.wait(450); u.click('.write .main'); await u.wait(1300); } },
   ],
   from:[['motion-3d/space', '山が迫る：離れながら望遠にすると、背景が伸びる', '主役の大きさは変えず、うしろとの奥行きの差だけで、見る所を決める']],
-  recipe:[['1段の奥行き', '90px（perspective 1,000px の中で、約92%の大きさに見える）'], ['下がる・出てくる', '0.34秒、cubic-bezier(.2, .8, .2, 1)'], ['うすさ', '0.2秒で現れる'], ['うしろの暗さ', '1段で45%、2段で68%'], ['角の丸さ', '画面とダイアログ 12px／ボタンと欄 6px'], ['色', '園の色 #0a6b73／奥の色 #073f45／まちがい #b3261e']],
+  recipe:[['1段の奥行き', '90px（perspective 1,000px の中で、約92%の大きさに見える）'], ['下がる・出てくる', '0.34秒、cubic-bezier(.2, .8, .2, 1)'], ['うすさ', '0.09秒で現れて消える（うしろの字と重なって見える時間を短く）'], ['うしろの暗さ', '1段で45%、2段で68%'], ['角の丸さ', '画面とダイアログ 12px／ボタンと欄 6px'], ['色', '園の色 #0a6b73／奥の色 #073f45／まちがい #b3261e']],
   reduce:'下がる途中を見せません。うしろが小さく暗くなった結果だけは残し、どれが手前かは同じように分かります。',
-  prompt:`保育園の連絡帳の画面に、家への連絡を書くダイアログを作ってください。HTML・CSS・JavaScriptだけで作ります。
-【動き】名簿の行の「書く」を押すと、書く画面が手前（少し大きい所）から0.34秒で置き場所へおりる。同時に、うしろの名簿全体が perspective 1000px の中で90px奥へ下がり、角が丸くなって45%暗くなる。閉じると逆の動きで元に戻る。
-【中身】「ことり組の連絡帳」1月13日（水）。名前・登園した時刻・体温・送ったかどうか・「書く」を1行に並べる。
+  prompt:`保育園の連絡帳に、家への連絡を書くダイアログを作ってください。HTML・CSS・JavaScriptだけで作ります。
+【動き】名簿の行の「書く」を押すと、書く画面が手前から0.34秒でおりてくる。同時に、うしろの名簿が perspective 1000px の中で90px奥へ下がり、角が丸くなって45%暗くなる。閉じると逆に戻る。
+【中身】「ことり組の連絡帳」1月13日（水）。行は、名前・登園・体温・送ったか・「書く」。
 ・あおい 8:12 36.5℃／そうた 8:30 36.7℃（14:05に送信ずみ）／つむぎ 8:41 36.4℃／ひなの 9:05 36.9℃（14:20に送信ずみ）／りく 9:10 36.6℃
-・書く画面：「何の連絡ですか」は、ようす・体調・持ち物の3つから1つ。はじめは「ようす」
-・「家の人へ伝えること」の欄は200字まで。右下に、いまの字数を「48 / 200字」の形で出す
-【未保存の確認】文を書きかけて閉じようとしたら、書く画面も90px下げ、その手前に「続きを書く／下書きに残して閉じる／文を消して閉じる」を出す。下書きには、文と連絡の種類を子どもごとに残す。文を全部消して閉じたら、下書きも無くす。
-【状態】何も書かずに送ったら欄の下に足りない事を書く。送っている間は「送っています」にして、閉じる・Esc・書きかえ・二重の送信を全部止める。画面が入れかわった直後の0.4秒は、ボタンを受けない（続けて押した2回目が、別のボタンに当たらないように）。送れない時は文を残したまま、理由と、もう一度送れることを書く。送れたら閉じて、行に送った時刻を出す。
-【使いやすさ】dialog要素を使い、うしろは inert で押せなくする。開いたら文の欄に、閉じたら開いた時のボタンに焦点を置く。Escキーは手前の1枚だけを閉じる。ボタンは44px以上。
-【見た目】青緑（#0a6b73）を1色だけ強く使い、角は12pxと6pxの2種類。
+・書く画面：連絡の種類（ようす・体調・持ち物）と、200字までの文。右下に「48 / 200字」
+【未保存の確認】書きかけで閉じようとしたら、書く画面も90px下げ、手前に「続きを書く／下書きに残して閉じる／文を消して閉じる」を出す。下書きは子どもごとに残す。
+【状態】空のまま送ったら、欄の下に足りない事を書く。送っている間は、閉じる・Esc・書きかえ・二重の送信を止める。送れない時は文を残し、理由を書く。送れたら閉じて、行に時刻を出す。
+【使いやすさ】dialog要素を使い、うしろは inert にする。Tabキーは手前の1枚の中で回し、Escキーは焦点がどこにあっても、手前の1枚だけを閉じる。開いたら文の欄に、閉じたら元のボタンに焦点を置く。押した結果が画面の外に出る時は、見える所まで送る。画面が入れかわって0.4秒は、同じ場所を続けて押した2回目と、Enterの押しっぱなしだけを止める。
+【見た目】青緑（#0a6b73）を1色だけ強く使い、角は12pxと6px。
 【動きを減らす設定】途中を見せず、下がった結果だけを見せる。`,
 });
 
@@ -509,11 +549,13 @@ IT.stack = US.item({
         <dl><dt>桃とミモザの枝もの</dt><dd>5,400円</dd><dt>手書きのカード「お誕生日おめでとう」</dt><dd>0円</dd><dt>配達　1月20日（水）午前</dt><dd>880円</dd></dl>
         <p class="total"><span>合計</span><b>6,280円</b></p>
         <p class="how" role="status"></p>
+        <p class="rest" hidden><label for="ud-pile-r"></label><select id="ud-pile-r"></select></p>
         <button type="button" class="pay">6,280円を払う</button>
       </div>
     </div>`,
   css:`
     .ud-pile{
+      text-wrap:pretty; word-break:auto-phrase;      /* 言葉の途中や、1字だけ残る所で折り返さない */
       --main:#1f4a38;        /* 店の色 */
       --ink:#17241d; --sub:#57655d; --line:#c6d0c9; --paper:#edf1ee; --bad:#a3271c; --focus:#b45309;
       --strip:54px;          /* 重なっている時に見える高さ */
@@ -544,30 +586,46 @@ IT.stack = US.item({
     .ud-pile dl{ display:grid; grid-template-columns:1fr auto; margin:0; font-size:15px; } .ud-pile dt, .ud-pile dd{ margin:0; padding:10px 0; border-top:1px solid var(--line); } .ud-pile dt{ padding-right:16px; } .ud-pile dd{ text-align:right; font-variant-numeric:tabular-nums; }
     .ud-pile .total{ display:flex; justify-content:space-between; align-items:baseline; margin:0; padding:12px 0; border-top:2px solid var(--ink); font-size:15px; } .ud-pile .total b{ font-size:28px; line-height:1.4; font-variant-numeric:tabular-nums; }
     .ud-pile .how:focus{ outline:none !important; } .ud-pile .how{ margin:auto 0 16px; padding-top:16px; min-height:8.2em; font-size:15px; line-height:1.7; } .ud-pile .how b{ display:block; font-size:17px; } .ud-pile .how.err b{ color:var(--bad); }
+    .ud-pile .how:has(+ .rest:not([hidden])){ min-height:0; margin-bottom:8px; } .ud-pile .rest{ margin:0 0 16px; font-size:15px; } .ud-pile .rest[hidden]{ display:none; }      /* 足りない分を払うカード */
+    .ud-pile select{ display:block; width:100%; height:46px; margin-top:4px; padding:0 10px; border:1px solid #7d8b83; border-radius:6px; background:#fff; color:var(--ink); font:inherit; } .ud-pile select:disabled{ background:#e3e7e4; opacity:1; } .ud-pile :disabled{ pointer-events:none; }
     .ud-pile .undo{ display:block; min-height:44px; margin-top:8px; padding:0 18px; border:1px solid var(--bad); border-radius:6px; background:#fff; color:var(--bad); font-size:15px; font-weight:700; cursor:pointer; } .ud-pile .undo:hover{ background:#fbeeec; }
     .ud-pile .pay{ min-height:54px; border:1px solid var(--main); border-radius:6px; background:var(--main); color:#fff; font-size:17px; font-weight:700; cursor:pointer; } .ud-pile .pay:hover{ background:#163629; }
     .ud-pile .pay[aria-disabled=true]{ background:#e3e7e4; border-color:#e3e7e4; color:#56635b; cursor:not-allowed; } .ud-pile .pay.back{ background:#fff; color:var(--main); }
-    .ud-pile button:focus-visible, .ud-pile .add input:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+    .ud-pile :is(button, select, .add input):focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
     @container (max-width:720px){ .ud-pile .page{ grid-template-columns:minmax(0, 1fr); } .ud-pile .left{ padding:20px 24px; } .ud-pile .order{ padding:20px 24px 24px; } .ud-pile .how{ margin-top:0; } }
     @container (max-width:400px){ .ud-pile .left, .ud-pile .order{ padding-inline:16px; } .ud-pile .slip{ padding:0 14px; } .ud-pile .big{ left:14px; font-size:26px; }
       .ud-pile .top{ display:grid; grid-template-columns:20px auto 1fr; align-content:center; gap:0 10px; font-size:14px; line-height:1.35; } .ud-pile .dot{ grid-row:1 / 3; } .ud-pile .top span{ grid-column:2 / 4; grid-row:2; margin:0; font-size:12px; text-align:left; } }
     @media (prefers-reduced-motion:reduce){ .ud-pile{ --t:.01s; } }`,
   js:(root) => {
-    const $ = (q) => root.querySelector(q), pile = $('.pile'), how = $('.how'), pay = $('.pay'), add = $('.add'), code = $('.add input'), hint = $('.add p'), TOTAL = 6280, yen = (n) => n.toLocaleString('ja-JP') + '円';
+    const $ = (q) => root.querySelector(q), pile = $('.pile'), how = $('.how'), pay = $('.pay'), add = $('.add'), code = $('.add input'), hint = $('.add p'), rest = $('.rest'), other = $('.rest select'), TOTAL = 6280, yen = (n) => n.toLocaleString('ja-JP') + '円';
     const LEAF = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M18 88C14 46 40 16 86 12c4 46-20 74-68 76zM18 88 74 26M34 70l-3-22M34 70l22 3M48 55l-2-20M48 55l20 2M61 41l-1-15M61 41l15 1"/></svg>';
-    // 札の並び。奥から順。left は残高、dead は使えない理由
+    // 札の並び。奥から順。left は残高、dead は使えない理由、small は開いた時だけ出す事
     let cards = [
       { id:'a', name:'クレジットカード', sub:'末尾 1180', side:'期限切れ', num:'•••• 1180', small:'2026年11月まで', c:'#5d6660', dead:'このカードは、2026年11月で期限が切れました。' },
       { id:'b', name:'店のギフトカード', sub:'', side:'残り 3,000円', num:'3,000円', small:'2027年6月30日まで', c:'#dccf9f', light:true, left:3000 },
-      { id:'c', name:'デビットカード', sub:'末尾 7718', side:'2029年5月まで', num:'•••• 7718', small:'2029年5月まで', c:'#6f2e49' },
-      { id:'d', name:'クレジットカード', sub:'末尾 4021', side:'2028年3月まで', num:'•••• 4021', small:'2028年3月まで', c:'#1f4a38' },
+      { id:'c', name:'デビットカード', sub:'末尾 7718', side:'2029年5月まで', num:'•••• 7718', small:'', c:'#6f2e49' },
+      { id:'d', name:'クレジットカード', sub:'末尾 4021', side:'2028年3月まで', num:'•••• 4021', small:'', c:'#1f4a38' },
     ];
-    let now = 'd', main = 'd', timer = 0, state = 'pick', added = false, moved = -999;        // main は、残高が足りない時に残りを払うカード
-    const get = (id) => cards.find((c) => c.id === id);
+    let now = 'd', timer = 0, state = 'pick', added = false, moved = -999, last = {}, spot = {}, auto = null, from = null;
+    const get = (id) => cards.find((c) => c.id === id), lack = (c) => c.left ? Math.max(0, TOTAL - c.left) : 0;
+    // 残高が足りない時に、残りを払うカード。変わるのは、この欄で選んだ時だけ（束の札を見ていくだけで、払うカードが変わらないように）
+    other.innerHTML = cards.filter((c) => !c.dead && !c.left).reverse().map((c) => `<option value="${c.id}">${c.name}（${c.sub}）</option>`).join('');
+    // 続けて押した2回目は受けない。ボタンの役目が替わって0.4秒以内に、さっきと同じ場所を押した時だけ止める
+    const soon = () => performance.now() - moved < 400, swap = () => { moved = last.target ? performance.now() : -999; spot = last; queueMicrotask(() => { auto = document.activeElement; }); };
+    const twice = (e) => soon() && (e.clientX || e.clientY ? Math.hypot(e.clientX - spot.clientX, e.clientY - spot.clientY) < 24 : e.target === spot.target || e.target === auto);
+    // 自分で押した結果が画面の外に出る時だけ、見える所まで送る
+    const toView = (e) => { if (last.isTrusted) e.scrollIntoView({ block:'nearest', behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); };
+    // キーボードには場所が無いので、焦点が自動で移った先（auto）への Enter だけを2回目とみなす。押しっぱなしも受けない
+    root.addEventListener('keydown', (e) => {
+      if (!e.repeat) from = e.target; if (!['Enter', ' '].includes(e.key)) moved = -999;
+      else if (e.repeat ? e.target !== from || e.target.tagName === 'BUTTON' : soon() && e.target === auto) e.preventDefault();
+    }, true);
+    root.addEventListener('click', (e) => { if (twice(e)){ e.preventDefault(); e.stopPropagation(); } last = e; }, true); 
+    root.addEventListener('mousedown', (e) => { if (twice(e) || (state !== 'pick' && !e.target.closest('button'))) e.preventDefault(); });      // 払った後に、止めた札や欄を押しても、焦点をなくさない
 
     function slip(c){
       const l = document.createElement('label'); l.className = 'slip' + (c.light ? ' light' : ''); l.dataset.id = c.id; l.style.setProperty('--c', c.c);
-      l.innerHTML = `<input type="radio" name="ud-pile-p" value="${c.id}"><div class="top"><i class="dot"></i><b>${c.name}</b>${c.sub ? `<em>${c.sub}</em>` : ''}<span>${c.side}</span></div><p class="big" aria-hidden="true"><small>${c.small}</small>${c.num}</p>${LEAF}`;
+      l.innerHTML = `<input type="radio" name="ud-pile-p" value="${c.id}"><div class="top"><i class="dot"></i><b>${c.name}</b>${c.sub ? `<em>${c.sub}</em>` : ''}<span>${c.side}</span></div><p class="big" aria-hidden="true">${c.small && `<small>${c.small}</small>`}${c.num}</p>${LEAF}`;
       l.querySelector('input').addEventListener('change', () => choose(c.id)); return l;
     }
     // 選んだ1枚より手前の札を、カード1枚ぶん下へずらす
@@ -575,45 +633,46 @@ IT.stack = US.item({
       const k = cards.findIndex((c) => c.id === now); pile.style.setProperty('--n', cards.length); pile.style.setProperty('--k', k);
       cards.forEach((c, i) => { const l = pile.querySelector(`[data-id="${c.id}"]`); l.style.setProperty('--i', i); l.style.setProperty('--open', i > k ? 1 : 0); l.querySelector('input').checked = i === k; });
     }
-    function choose(id){ now = id; const c = get(id); if (!c.dead && !c.left) main = id; lay(); tell(); }
+    function choose(id){ now = id; lay(); tell(); }
     function tell(){
-      const c = get(now), m = get(main), rest = c.left ? TOTAL - c.left : 0; how.className = 'how' + (c.dead ? ' err' : ''); pay.className = 'pay'; pay.textContent = yen(TOTAL) + 'を払う'; pay.setAttribute('aria-disabled', String(!!c.dead));
-      how.innerHTML = c.dead ? `<b>期限切れです</b>${c.dead}ほかの札を選んでください。` : rest > 0 ? `<b>ギフトカードで${yen(c.left)}</b>残りの${yen(rest)}は、${m.name}（${m.sub}）で払います。` : c.left ? `<b>ギフトカードで${yen(TOTAL)}</b>払った後の残りは${yen(c.left - TOTAL)}です。` : `<b>${c.name} ${c.sub}</b>1回払いです。`;
+      const c = get(now), n = lack(c); rest.hidden = !n; rest.style.visibility = ''; $('.rest label').textContent = `残りの${yen(n)}を払うカード`; how.className = 'how' + (c.dead ? ' err' : ''); pay.className = 'pay'; pay.textContent = yen(TOTAL) + 'を払う'; pay.setAttribute('aria-disabled', String(!!c.dead));
+      how.innerHTML = c.dead ? `<b>期限切れです</b>${c.dead}ほかの札を選んでください。` : n ? `<b>ギフトカードで${yen(c.left)}</b>足りない分は、下で選んだカードで払います。` : c.left ? `<b>ギフトカードで${yen(TOTAL)}</b>払った後の残りは${yen(c.left - TOTAL)}です。` : `<b>${c.name} ${c.sub}</b>1回払いです。`;
     }
-    how.tabIndex = -1; root.addEventListener('mousedown', (e) => { if (performance.now() - moved < 400) e.preventDefault(); });      // 入れかわった直後は、押しても焦点を動かさない
+    how.tabIndex = -1; const lock = (on) => { for (const x of [$('fieldset'), code, add.querySelector('button'), other]) x.disabled = on; };
     pay.addEventListener('click', () => {
-      if (performance.now() - moved < 400) return; moved = performance.now();      // 続けて押した2回目は受けない
-      if (state === 'done'){ state = 'ask'; how.innerHTML = '<b>注文を取り消しますか</b>お金は、払った所へ戻ります。<button type="button" class="undo">取り消す</button>'; pay.textContent = '取り消さない'; return; }      // 1回目は確かめる。同じ場所は「取り消さない」になるので、2度押しでは消えない
+      if (state === 'done'){ state = 'ask'; swap(); how.innerHTML = '<b>注文を取り消しますか</b>お金は、払った所へ戻ります。<button type="button" class="undo">取り消す</button>'; pay.textContent = '取り消さない'; toView(how); return; }      // 1回目は確かめる。同じ場所は「取り消さない」になるので、2度押しでは消えない
       if (state === 'ask') return done();
       if (state === 'wait' || pay.getAttribute('aria-disabled') === 'true') return;
-      state = 'wait'; $('fieldset').disabled = true; code.disabled = add.querySelector('button').disabled = true; pay.textContent = '払っています'; pay.setAttribute('aria-disabled', 'true');
+      if (code.value.trim()){ how.className = 'how err'; how.innerHTML = '<b>書いた番号を、まだ足していません</b>「足す」を押すか、番号を消してから払ってください。'; toView(how); return; }      // 足したつもりのまま、ちがう額で払うのを防ぐ
+      tell(); state = 'wait'; lock(true); pay.textContent = '払っています'; pay.setAttribute('aria-disabled', 'true'); toView(how);
       timer = setTimeout(done, 1200);
     });
-    function done(){ state = 'done'; moved = performance.now(); how.className = 'how'; how.innerHTML = '<b>注文を受け付けました</b>1月20日（水）の午前に届けます。前日の17時までは取り消せます。'; pay.textContent = '注文を取り消す'; pay.className = 'pay back'; pay.setAttribute('aria-disabled', 'false'); }
+    function done(){ state = 'done'; swap(); const n = lack(get(now)); rest.style.visibility = 'hidden'; how.className = 'how';      // 欄は消さずに見えなくする。消すと、ボタンの場所が動く
+      how.innerHTML = `<b>注文を受け付けました</b>${n ? `残りの${yen(n)}は、${other.selectedOptions[0].textContent}で払いました。` : ''}1月20日（水）の午前に届けます。前日の17時までは取り消せます。`; pay.textContent = '注文を取り消す'; pay.className = 'pay back'; pay.setAttribute('aria-disabled', 'false'); toView(how); }
     how.addEventListener('click', (e) => {
-      if (!e.target.closest('.undo')) return; state = 'pick'; $('fieldset').disabled = code.disabled = add.querySelector('button').disabled = false; tell();
-      how.innerHTML = '<b>注文を取り消しました</b>支払い方法を選び直して、もう一度注文できます。'; how.focus({ preventScroll:true });      // 払うボタンへは移さない。続けて Enter を押した時に、また払ってしまう
+      if (!e.target.closest('.undo')) return; state = 'pick'; swap(); lock(false); tell();
+      how.innerHTML = '<b>注文を取り消しました</b>支払い方法を選び直して、もう一度注文できます。'; how.focus({ preventScroll:true }); toView(how);      // 払うボタンへは移さない。続けて Enter を押した時に、また払ってしまう
     });
     // ギフトカードを足す。合う番号は、本番ではサーバーで確かめる
-    const say = (s, bad) => { hint.textContent = s; hint.className = bad ? 'err' : ''; code.setAttribute('aria-invalid', String(!!bad)); };
+    const say = (s, bad) => { hint.setAttribute('role', bad ? 'alert' : 'status'); hint.textContent = s; hint.className = bad ? 'err' : ''; if (bad) toView(hint); code.setAttribute('aria-invalid', String(!!bad)); };
     add.addEventListener('submit', (e) => {
       e.preventDefault(); const v = code.value.normalize('NFKC').replace(/[\s-]/g, '').toUpperCase();      // 全角・空白入り・小文字でも、同じ番号として読む
       if (!v && added) return;                                                     // 足した直後の2回目。成功の知らせを消さない
-      if (get(v)) return say('この番号は、もう足してあります。', true);
+      if (get(v)){ say('この番号は、もう足してあります。', true); code.value = ''; code.setAttribute('aria-invalid', 'false'); return; }      // 直す物が無いので、欄は空にする
       if (v !== 'HANA7000') return say(v.length !== 8 ? '番号は8けたです。カードの裏を見て、もう一度入れてください。' : 'この番号のカードは見つかりません。1字ずつ確かめてください。', true);
       const c = { id:v, name:'店のギフトカード', sub:'', side:'残り 7,000円', num:'7,000円', small:'2027年12月31日まで', c:'#b9cfc0', light:true, left:7000 };
-      cards.push(c); const l = slip(c); l.style.setProperty('--i', cards.length - 1); l.style.setProperty('--open', 0); pile.append(l); code.value = ''; added = true; moved = performance.now(); say('7,000円のカードを足しました。'); choose(v);
+      cards.push(c); const l = slip(c); l.style.setProperty('--i', cards.length - 1); l.style.setProperty('--open', 0); pile.append(l); code.value = ''; added = true; swap(); say('7,000円のカードを足しました。'); choose(v);
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) l.animate([{ transform:`translate3d(0, ${(cards.length - 1) * 54 + 60}px, 160px)`, opacity:0 }, { opacity:1, offset:.5 }, {}], { duration:420, easing:'cubic-bezier(.22, .9, .24, 1)' });   // 手前から束の上へ置く
-      l.querySelector('input').focus({ preventScroll:true });
+      l.querySelector('input').focus({ preventScroll:true }); toView($('.pile'));
     });
-    code.addEventListener('input', () => { added = false; if (hint.className) say('見本では HANA7000 が使えます。'); });
+    code.addEventListener('input', () => { added = false; if (state === 'pick') tell(); if (hint.className) say('見本では HANA7000 が使えます。'); });
     cards.forEach((c) => pile.append(slip(c))); choose(now); say('見本では HANA7000 が使えます。');
     return () => clearTimeout(timer);
   },
   states:[
     { t:'ふつう', note:'前に使ったカードが、はじめから選んであります。矢印キーでも選べます。' },
     { t:'奥の1枚を選んだ', note:'手前の札が下へずれて、選んだ札が全部見えます。順番は変わりません。', do:async (u) => { await u.wait(80); u.click('[value=c]'); await u.wait(400); } },
-    { t:'残高が足りない', note:'足りない分を、どのカードで払うかまで書きます。', do:async (u) => { await u.wait(80); u.click('[value=b]'); await u.wait(400); } },
+    { t:'残高が足りない', note:'残りを払うカードを、別の欄で選べます。束の札を矢印キーで見ていくだけでは、変わりません。', do:async (u) => { await u.wait(80); u.click('[value=b]'); await u.wait(400); } },
     { t:'期限切れ', note:'選ぶことはできますが、払うボタンは使えません。理由を右に出します。', do:async (u) => { await u.wait(80); u.click('[value=a]'); await u.wait(400); } },
     { t:'足した', note:'新しい札は手前から束に乗り、そのまま選ばれます。', do:async (u) => { u.set('.add input', 'HANA7000'); u.click('.add button'); await u.wait(450); } },
     { t:'番号がちがう', note:'まちがえた番号は残したまま、直し方を書きます。', do:(u) => { u.set('.add input', 'HANA7OOO'); u.click('.add button'); } },
@@ -623,16 +682,20 @@ IT.stack = US.item({
   recipe:[['見える高さ', '重なった札は54px、選んだ札は196px'], ['奥行き', '奥へ1枚ごとに16px（perspective 900px）。奥の札ほど少し小さい'], ['ずれる動き', '0.38秒、cubic-bezier(.22, .9, .24, 1)。手前の札がいっしょに動く'], ['足す動き', '手前160pxの所から0.42秒で束へ'], ['払っている間', '1.2秒（見本の値）'], ['角の丸さ', '札 12px／ボタンと欄 6px']],
   reduce:'札がずれる途中を見せず、選んだ札が開いた形にすぐ変わります。',
   prompt:`花屋の注文画面に、重なったカードの束から支払い方法を選ぶ部品を作ってください。HTML・CSS・JavaScriptだけで作ります。
-【形】カードを奥から手前へ4枚重ね、ふだんは上の54pxだけ見せる。選んだ1枚だけ196px全部を見せる。perspective 900pxの中で、1枚ごとに16pxずつ奥行きを付け、奥の札ほど少し小さくする。
-【動き】奥の1枚を選ぶと、それより手前の札が0.38秒でいっしょに下へずれる。札の順番は入れかえない。
-【状態】ギフトカードの残高が足りない時は、残りをどのカードで払うかを書く。期限切れの札は選べるが、払うボタンを使えなくし、理由を書く。ギフトカードの番号を入れて足すと、新しい札が手前から0.42秒で束に乗って選ばれる。番号がちがう時は、入れた文字を残して直し方を書く。払っている間は二重に押せない。払った後は、届く日と取り消せる期限を出す。取り消す時は1度確かめ、押したボタンの場所は「取り消さない」に変えて、2度押しで消えないようにする。取り消したら知らせ、焦点は知らせの文へ移す。ボタンの役目が替わった直後の0.4秒は、押しても受けない。
+【形】カードを奥から手前へ4枚重ね、ふだんは上の54pxだけ見せる。選んだ1枚だけ196px全部を見せる。perspective 900pxの中で、1枚ごとに16pxずつ奥へ置く。
+【動き】奥の1枚を選ぶと、それより手前の札が0.38秒でいっしょに下へずれる。順番は入れかえない。
 【中身】
 ・注文：桃とミモザの枝もの 5,400円／手書きのカード「お誕生日おめでとう」0円／配達 1月20日（水）午前 880円／合計 6,280円
-・札（奥から）：クレジットカード 末尾1180（2026年11月で期限切れ、灰）、店のギフトカード 残り3,000円（2027年6月30日まで、うすい黄）、デビットカード 末尾7718（2029年5月まで、えんじ）、クレジットカード 末尾4021（2028年3月まで、緑）。はじめは末尾4021
-・見本で足せるギフトカード：HANA7000（7,000円、2027年12月31日まで）。全角・小文字・空白入りで書いても、同じ番号として読む
-・払った後：「1月20日（水）の午前に届けます。前日の17時までは取り消せます。」
-【使いやすさ】ラジオボタンで作り、矢印キーで選べるようにする。選んだ札には丸の印も付け、色だけで伝えない。
-【見た目】背景はうすい緑がかった灰色（#edf1ee）、店の色は深い緑（#1f4a38）。札の色は緑・えんじ・うすい黄・灰。スマホでは注文の内容を下に置く。
+・札（奥から）：クレジット 末尾1180（2026年11月で期限切れ、灰）、店のギフトカード 残り3,000円（うすい黄）、デビット 末尾7718（えんじ）、クレジット 末尾4021（緑）。はじめは末尾4021
+・足せるギフトカード：HANA7000（7,000円）。全角・小文字・空白入りでも、同じ番号として読む
+【状態】
+・ギフトカードで足りない時は、残りを払うカードを別の欄で選ばせる。矢印キーで通っただけの札には変えない
+・期限切れの札は選べるが、理由を書いて、払うボタンを止める
+・足した札は、手前から0.42秒で束に乗って選ばれる。番号がちがう時は、文字を残して直し方を書く。書いただけで足していない時は、払う前に知らせる
+・払った後は、届く日と取り消せる期限を出す。取り消す時は1度確かめる
+・役目が入れかわって0.4秒は、同じ場所を続けて押した2回目と、Enterの押しっぱなしを止める
+【使いやすさ】ラジオボタンで作り、選んだ札には丸の印も付ける。押した結果が画面の外に出る時は、見える所まで送る。
+【見た目】背景は #edf1ee、店の色は深い緑（#1f4a38）。スマホでは注文の内容を下に置く。
 【動きを減らす設定】途中を見せず、すぐ開いた形にする。`,
 });
 
@@ -644,7 +707,7 @@ IT.card = US.item({
       <div class="desk">
         <div class="space"><div class="plastic" aria-hidden="true">
           <div class="rim"></div>
-          <div class="front"><i class="chip"></i><p class="num"></p><p class="who"></p><p class="till"></p><i class="rope"></i></div>
+          <div class="front"><i class="chip"></i><svg class="touch" viewBox="0 0 22 26"><path d="M4 8q5 5 0 10M9 5q8 8 0 16M14 2q11 11 0 22"/></svg><p class="num"></p><p class="who"></p><p class="till"></p><i class="rope"></i></div>
           <div class="rear"><i class="band"></i><p class="sign"><span class="cvc"></span></p><small>白い帯の、右はしの3けたです</small></div>
         </div></div>
         <i class="shade"></i>
@@ -662,12 +725,13 @@ IT.card = US.item({
         <p class="all" role="alert"></p>
         <button type="submit" class="go2">このカードを登録する</button>
         <button type="button" class="quit">登録しないでやめる</button>
-        <p class="care">見本です。試す時は 9900 1234 0567 0011 を使ってください。</p>
+        <p class="care">見本です。試す番号は <span>9900 1234 0567 0011</span> です。</p>
       </form>
       <div class="ok2" hidden><h3 tabindex="-1">カードを登録しました</h3><p>次の支払いは1月27日（水）、8,250円です。支払いの3日前に、メールで知らせます。</p><button type="button" class="again">別のカードに替える</button></div>
     </div>`,
   css:`
     .ud-flip{
+      text-wrap:pretty; word-break:auto-phrase;      /* 言葉の途中や、1字だけ残る所で折り返さない */
       --main:#0059a6;        /* スクールの青。カードもボタンもこの色 */
       --rope:#ffcc33;        /* コースロープの黄。いま書いている所の印 */
       --ink:#101820; --sub:#4a5763; --field:#eaf3f9; --bad:#c4161c; --focus:#0059a6;
@@ -676,13 +740,21 @@ IT.card = US.item({
       color:var(--ink); background:#fff;
     }
     .ud-flip .page{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); min-height:500px; }
-    .ud-flip .desk{ position:relative; display:grid; place-content:center; justify-items:center; padding:32px 24px 24px; background:#d3e6f1; background-image:linear-gradient(#fff 2px, transparent 2px), linear-gradient(90deg, #fff 2px, transparent 2px); background-size:36px 36px; background-position:-1px -1px; }   /* プールのタイル */
+    .ud-flip .desk{ position:relative; display:grid; place-content:center; justify-items:center; padding:32px 24px 24px; background:radial-gradient(85% 70% at 34% 26%, #e9f2f6, #c9dbe5); }      /* 光は左の上から */
     .ud-flip .space{ perspective:1100px; } .ud-flip .plastic{ position:relative; width:min(392px, 100cqi - 56px); aspect-ratio:1.586; transform-style:preserve-3d; transform:rotateX(5deg) rotateY(-13deg); transition:transform var(--turn) var(--spring); }
     .ud-flip.is-back .plastic{ transform:rotateX(5deg) rotateY(-193deg); }
-    .ud-flip .front, .ud-flip .rear, .ud-flip .rim{ position:absolute; inset:0; border-radius:14px; } .ud-flip .rim{ background:#003a70; }          /* 厚み */
-    .ud-flip .front, .ud-flip .rear{ background:var(--main); color:#fff; backface-visibility:hidden; -webkit-backface-visibility:hidden; overflow:hidden; } .ud-flip .front{ transform:translateZ(2.5px); } .ud-flip .rear{ transform:rotateY(180deg) translateZ(2.5px); }
+    .ud-flip .front, .ud-flip .rear, .ud-flip .rim, .ud-flip .rim::before, .ud-flip .rim::after{ position:absolute; inset:0; border-radius:14px; }
+    .ud-flip .rim, .ud-flip .rim::before, .ud-flip .rim::after{ content:""; background:#cfe0ea; transform-style:preserve-3d; } .ud-flip .rim::before{ transform:translateZ(1.5px); } .ud-flip .rim::after{ transform:translateZ(-1.5px); }      /* 厚み。白い芯を3枚重ねる */
+    /* 券面。左の上から光が当たり、下に水の波が2つ。細い横線は、プラスチックの地もよう */
+    .ud-flip .front, .ud-flip .rear{
+      background:linear-gradient(118deg, rgb(255 255 255 / .24), rgb(255 255 255 / .05) 34%, transparent 52%, rgb(0 20 50 / .22)),
+        repeating-linear-gradient(rgb(255 255 255 / .045) 0 1px, transparent 1px 3px),
+        radial-gradient(92% 120% at 88% 152%, #00407a 60%, transparent 60.4%), radial-gradient(110% 130% at 22% 168%, #004d92 62%, transparent 62.4%), var(--main);
+      box-shadow:inset 0 1px 0 rgb(255 255 255 / .55), inset 0 0 0 1px rgb(255 255 255 / .16); color:#fff; backface-visibility:hidden; -webkit-backface-visibility:hidden; overflow:hidden; } .ud-flip .front{ transform:translateZ(2.5px); } .ud-flip .rear{ transform:rotateY(180deg) translateZ(2.5px); }
     .ud-flip .plastic p{ position:absolute; margin:0; padding:2px 6px; border-radius:3px; line-height:1.3; white-space:nowrap; font-variant-numeric:tabular-nums; outline:2px solid transparent; transition:outline-color .15s; }
-    .ud-flip .chip{ position:absolute; left:8%; top:17%; width:13%; aspect-ratio:1.3; border-radius:5px; background:linear-gradient(90deg, transparent 32%, #8a94a0 32% 35%, transparent 35% 65%, #8a94a0 65% 68%, transparent 68%), linear-gradient(transparent 47%, #8a94a0 47% 52%, transparent 52%), #cfd6dc; }
+    .ud-flip .front p{ text-shadow:0 1px 1px rgb(0 20 45 / .7), 0 -1px 0 rgb(255 255 255 / .22); }      /* 字は、少しうき出た形 */
+    .ud-flip .touch{ position:absolute; left:24%; top:20%; width:6%; fill:none; stroke:#e4edf3; stroke-width:2; stroke-linecap:round; }
+    .ud-flip .chip{ position:absolute; left:8%; top:17%; width:13%; aspect-ratio:1.3; border-radius:5px; box-shadow:0 1px 1px rgb(0 20 45 / .5), inset 0 1px 0 #fff; background:linear-gradient(90deg, transparent 32%, #8a94a0 32% 35%, transparent 35% 65%, #8a94a0 65% 68%, transparent 68%), linear-gradient(transparent 47%, #8a94a0 47% 52%, transparent 52%), #cfd6dc; }
     .ud-flip .num{ left:6.5%; top:43%; font-size:clamp(17px, 6.1cqi, 28px); font-weight:600; letter-spacing:.02em; } .ud-flip .who, .ud-flip .till{ bottom:9%; font-size:15px; letter-spacing:.04em; }
     .ud-flip .who{ left:6.5%; max-width:62%; overflow:hidden; text-overflow:ellipsis; } .ud-flip .till{ right:6.5%; }
     .ud-flip .plastic span.no{ opacity:.55; }
@@ -708,11 +780,12 @@ IT.card = US.item({
     .ud-flip h3:focus-visible{ outline:none !important; } .ud-flip [hidden]{ display:none; }
     @container (max-width:760px){ .ud-flip .page{ grid-template-columns:minmax(0, 1fr); min-height:0; } .ud-flip .desk{ padding:24px 16px 16px; } .ud-flip form, .ud-flip .ok2{ padding:24px 16px; } }
     @container (max-width:480px){ .ud-flip .rope{ top:67%; height:4px; } .ud-flip .who, .ud-flip .till{ bottom:6%; font-size:13px; } .ud-flip .rear .sign{ top:41%; height:25%; font-size:16px; } .ud-flip .rear small{ bottom:8%; font-size:12px; } }
+    .ud-flip .care span{ white-space:nowrap; }
     @media (prefers-reduced-motion:reduce){ .ud-flip .plastic{ transition:none; } }`,
   js:(root) => {
     const $ = (q) => root.querySelector(q), form = $('form'), I = Object.fromEntries([...form.querySelectorAll('input')].map((i) => [i.dataset.at, i])), all = $('.all'), send = $('.go2'), flipB = $('.flip');
     const only = (s) => s.normalize('NFKC').replace(/\D/g, ''),      // 全角の数字も、半角にして読む
-       calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let timer = 0, busy = false, opened = -999, card = null;      // card：登録ずみのカード（最後の4けた・名前・期限だけ）
+       calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let timer = 0, busy = false, draft = null, moved = -999, last = {}, spot = {}, auto = null, from = null, card = null;      // card：登録ずみのカード（最後の4けた・名前・期限だけ）
     const DENY = '9900123405670029';                                  // 見本用：この番号は、カード会社に断られたことにする
 
     /* ---- カードの絵 ---- */
@@ -761,28 +834,43 @@ IT.card = US.item({
     function close(title, body, next){
       form.reset(); if (card){ I.who.value = card.who; I.till.value = card.till; } draw(); side(false);
       if (card){ $('.num').textContent = '•••• •••• •••• ' + card.last; $('.cvc').textContent = '•••'; }
-      $('.ok2 h3').textContent = title; $('.ok2 p').textContent = body; $('.again').textContent = next; form.hidden = true; $('.ok2').hidden = false; $('.ok2 h3').focus({ preventScroll:true }); opened = performance.now();
+      $('.ok2 h3').textContent = title; $('.ok2 p').textContent = body; $('.again').textContent = next; form.hidden = true; $('.ok2').hidden = false; $('.ok2 h3').focus({ preventScroll:true }); swap(); toView($('.ok2'));
     }
     flipB.addEventListener('pointerdown', (e) => e.preventDefault());
-    const soon = () => performance.now() - opened < 400;               // 書く欄と結果が入れかわった直後か。続けて押した2回目は受けない
-    const keep = (e) => { if (soon()) e.preventDefault(); }; document.addEventListener('mousedown', keep);      // 結果に替わると枠が低くなり、2回目が枠の外に当たることもあるので、ページ全体で受ける
-    flipB.addEventListener('click', () => side(!root.classList.contains('is-back')));
+    // 続けて押した2回目は受けない。書く欄と結果が入れかわって0.4秒以内に、さっきと同じ場所を押した時だけ止める
+    const soon = () => performance.now() - moved < 400, swap = () => { moved = last.target ? performance.now() : -999; spot = last; queueMicrotask(() => { auto = document.activeElement; }); };
+    const twice = (e) => soon() && (e.clientX || e.clientY ? Math.hypot(e.clientX - spot.clientX, e.clientY - spot.clientY) < 24 : e.target === spot.target || e.target === auto);
+    // 自分で押した結果が画面の外に出る時だけ、見える所まで送る
+    const toView = (e) => { if (last.isTrusted) e.scrollIntoView({ block:'nearest', behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); };
+    // キーボードには場所が無いので、焦点が自動で移った先（auto）への Enter だけを2回目とみなす。押しっぱなしも受けない
+    root.addEventListener('keydown', (e) => {
+      if (!e.repeat) from = e.target; if (!['Enter', ' '].includes(e.key)) moved = -999;
+      else if (e.repeat ? e.target !== from || e.target.tagName === 'BUTTON' : soon() && e.target === auto) e.preventDefault();
+    }, true);
+    root.addEventListener('click', (e) => { if (twice(e)){ e.preventDefault(); e.stopPropagation(); } last = e; }, true);
+    const keep = (e) => { if (twice(e)) e.preventDefault(); }; document.addEventListener('mousedown', keep);      // 結果に替わると枠が低くなり、2回目が枠の外に当たることもあるので、ページ全体で受ける
+    flipB.addEventListener('click', () => { side(!root.classList.contains('is-back')); toView($('.desk')); });
     form.addEventListener('submit', (e) => {
-      e.preventDefault(); if (busy || soon()) return; all.textContent = '';
-      const bad = Object.keys(I).filter((k) => !mark(k, CHECK[k](I[k].value))); if (bad.length){ I[bad[0]].focus({ preventScroll:true }); return; }
+      e.preventDefault(); if (busy) return; all.textContent = '';
+      const bad = Object.keys(I).filter((k) => !mark(k, CHECK[k](I[k].value))); if (bad.length){ I[bad[0]].focus({ preventScroll:true }); toView(I[bad[0]].parentElement); return; }
       const num = only(I.num.value), who = I.who.value, till = I.till.value; wait(true); send.focus({ preventScroll:true });      // 押した時の値を使う
       timer = setTimeout(() => {
         wait(false);
-        if (num === DENY){ all.textContent = 'カード会社に断られました。別のカードにするか、カード会社に問い合わせてください。月会費はまだ払っていません。'; return; }
-        card = { last:num.slice(-4), who, till }; close('カードを登録しました', '次の支払いは1月27日（水）、8,250円です。支払いの3日前に、メールで知らせます。', '別のカードに替える');
+        if (num === DENY){ all.textContent = 'カード会社に断られました。別のカードにするか、カード会社に問い合わせてください。月会費はまだ払っていません。'; toView(all); return; }
+        draft = null; card = { last:num.slice(-4), who, till }; close('カードを登録しました', '次の支払いは1月27日（水）、8,250円です。支払いの3日前に、メールで知らせます。', '別のカードに替える');
       }, 1400);
     });
     $('.quit').addEventListener('click', () => {
       if (busy) return;
-      if (card) close('カードは替えていません', `これまでどおり、末尾${card.last}のカードで払います。次の支払いは1月27日（水）、8,250円です。`, '別のカードに替える');
-      else close('カードは登録していません', '書いた番号は消しました。1月20日（水）までに登録すると、1月27日（水）の支払いに間に合います。', 'カードを登録する');
+      const v = Object.fromEntries(Object.keys(I).map((k) => [k, I[k].value])); draft = Object.values(v).some((s) => s.trim()) ? v : null;      // 何か書いてあった時だけ、1回で戻せるようにする
+      const back = draft ? '書いた内容は、まだ送っていません。下のボタンで、続きから書けます。' : '';
+      if (card) close('カードは替えていません', `${back}これまでどおり、末尾${card.last}のカードで払います。次の支払いは1月27日（水）、8,250円です。`, draft ? '続きを書く' : '別のカードに替える');
+      else close('カードは登録していません', `${back}1月20日（水）までに登録すると、1月27日（水）の支払いに間に合います。`, draft ? '続きを書く' : 'カードを登録する');
     });
-    $('.again').addEventListener('click', () => { if (soon()) return; form.reset(); for (const k in I) mark(k, ''); all.textContent = ''; draw(); form.hidden = false; $('.ok2').hidden = true; opened = performance.now(); I.num.focus({ preventScroll:true }); });
+    $('.again').addEventListener('click', () => {
+      form.reset(); for (const k in I){ if (draft) I[k].value = draft[k]; mark(k, draft && draft[k] ? CHECK[k](draft[k]) : ''); }
+      draft = null; all.textContent = ''; draw(); form.hidden = false; $('.ok2').hidden = true; swap(); (Object.values(I).find((i) => !i.value || i.getAttribute('aria-invalid') === 'true') || I.num).focus({ preventScroll:true }); toView(document.activeElement.parentElement);      // 続きは、まだ書いていない欄から
+    });
     draw();
     return () => { clearTimeout(timer); document.removeEventListener('mousedown', keep); };
   },
@@ -799,19 +887,22 @@ IT.card = US.item({
   recipe:[['裏返る動き', '0.52秒、cubic-bezier(.3, 1.22, .5, 1)。少し行きすぎて止まる'], ['置いた角度', '左へ13度、上へ5度（perspective 1,100px）'], ['影', '横を向いた時に、幅が22%まで細くなる'], ['いま書いている所', '黄色 #ffcc33 の枠。0.15秒で出る'], ['確かめる時間', '1.4秒（見本の値）'], ['番号の確かめ方', '16けたと、ルーン（Luhn）の計算']],
   reduce:'回る途中を見せず、裏と表がすぐ入れかわります。',
   prompt:`スイミングスクールの月会費に使う、カード番号の登録画面を作ってください。HTML・CSS・JavaScriptだけで作ります。見本なので、架空の番号だけを使います。
-【形】左に水色のタイルの背景とカードの絵、右に入力欄。カードは青（#0059a6）で、perspective 1100pxの中で左へ13度かたむけて置く。スマホではカードを上に置く。
-【動き】「裏の3けた」の欄に入ると、カードが0.52秒で裏返り、少し行きすぎて止まる。ほかの欄へ移ると表に戻る。書いた字はすぐカードに出し、いま書いている所に黄色い枠を付ける。横を向いた時は、下の影も細くする。
+【形】左に水色の面とカードの絵、右に入力欄。カードは青（#0059a6）で、perspective 1100pxの中で左へ13度かたむけて置く。光、濃い青の波、白い芯の厚み、うき出た字で、プラスチックの板に見せる。スマホではカードを上に置く。
+【動き】「裏の3けた」の欄に入ると、カードが0.52秒で裏返り、少し行きすぎて止まる。ほかの欄へ移ると表に戻る。書いた字はすぐカードに出し、いま書いている所に黄色い枠を付ける。
 【中身】
-・見出し：「月会費を払うカード」。その下に「水曜コース 8,250円（毎月27日）」
-・欄は4つ：カード番号／カードに書いてある名前／期限（月 / 年）／裏の3けた。後ろの2つは横に並べる
-・ボタン：「このカードを登録する」と「登録しないでやめる」。カードの絵の下に「裏を見る」
-・見本の番号：9900 1234 0567 0011 は登録できる。末尾0029は断られる。末尾0017は打ちまちがいになる
-・登録した後：「次の支払いは1月27日（水）、8,250円です。支払いの3日前に、メールで知らせます。」
-・やめた後：「書いた番号は消しました。1月20日（水）までに登録すると、1月27日（水）の支払いに間に合います。」
-【入力】番号は4けたごとに間をあけ、途中を直してもカーソルを動かさない。期限は、529・5/29・05/2029 のどれで書いても「05 / 29」の形にそろえる。全角の数字は半角に直す。
-【状態】書き終えて欄を出た時に確かめ、足りないけた数・打ちまちがい・期限切れを、それぞれ言葉で欄の下に書く。直ったらすぐ消す。確かめている間は4つの欄を readonly にし、押した時の番号で登録する。二重に送らない。断られた時は、書いた物を残して次にできることを書く。登録できたら最後の4けただけを残す。
-【使いやすさ】label と aria-invalid を付け、数字のキーボードを出す。カードの絵は読み上げない。「裏を見る」ボタンでも返せる。
-【動きを減らす設定】回る途中を見せず、すぐ入れかえる。`,
+・「月会費を払うカード」「水曜コース 8,250円（毎月27日）」
+・欄：カード番号／カードに書いてある名前／期限（月 / 年）／裏の3けた
+・ボタン：「このカードを登録する」「登録しないでやめる」「裏を見る」
+・見本の番号：9900 1234 0567 0011 は登録できる。末尾0029は断られる
+【入力】番号は4けたごとに間をあけ、途中を直してもカーソルを動かさない。期限は、529・5/29・05/2029 のどれでも「05 / 29」にそろえる。全角の数字は半角に直す。
+【状態】
+・書き終えて欄を出た時に、足りないけた数・打ちまちがい・期限切れを、言葉で欄の下に書く。直ったらすぐ消す
+・確かめている間は、欄を readonly にする。断られた時は、書いた物を残す
+・登録できたら、最後の4けたと、次の支払いの日だけを出す
+・書きかけでやめた時だけ「続きを書く」を出し、1回で元に戻せるようにする
+・画面が入れかわって0.4秒は、同じ場所を続けて押した2回目と、Enterの押しっぱなしを止める
+【使いやすさ】label と aria-invalid を付け、数字のキーボードを出す。押した結果が画面の外に出る時は、見える所まで送る。
+【動きを減らす設定】すぐ入れかえる。`,
 });
 
 IT.nest = US.item({
@@ -824,6 +915,7 @@ IT.nest = US.item({
     </div>`,
   css:`
     .ud-room{
+      text-wrap:pretty; word-break:auto-phrase;      /* 言葉の途中や、1字だけ残る所で折り返さない */
       --w1:#17352a; --w2:#2b5a46; --w3:#43765e;      /* 外わくの色。奥へ行くほど明るい */
       --ink:#14241c; --sub:#52635a; --line:#cfdad3; --hot:#ad3a12; --cold:#1f5f8b; --focus:#d97706;
       --bar:46px;            /* 残る外わくの、上の高さ */
@@ -846,13 +938,13 @@ IT.nest = US.item({
     .ud-room .tell{ margin:auto 0 0; padding-top:12px; font-size:14px; line-height:1.7; color:var(--sub); }
     /* 設定。--lv は何段目か */
     .ud-room .hall{ position:relative; height:500px; background:var(--w1); perspective:800px; overflow:hidden; }
-    .ud-room .room{ position:absolute; top:calc(var(--lv) * var(--bar)); left:calc(var(--lv) * var(--side)); right:calc(var(--lv) * var(--side)); bottom:0; display:flex; flex-direction:column; background:#fff; transition:transform var(--t) var(--ease), opacity .22s, background-color var(--t); }
-    .ud-room .room.far{ transform:translateZ(var(--far)); opacity:0; }
+    .ud-room .room{ position:absolute; top:calc(var(--lv) * var(--bar)); left:calc(var(--lv) * var(--side)); right:calc(var(--lv) * var(--side)); bottom:0; display:flex; flex-direction:column; background:#fff; transition:transform var(--t) var(--ease), opacity .16s .06s, background-color var(--t); }
+    .ud-room .room.far{ transform:translateZ(var(--far)); opacity:0; transition-delay:0s; transition-duration:var(--t), .08s, var(--t); }      /* 消える方を先に終えて、前の字と重ねない */
     .ud-room .room header{ position:relative; flex:none; height:var(--bar); display:flex; align-items:center; gap:8px; padding:0 20px; background:var(--w1); color:#fff; } .ud-room .room[data-lv="1"] header{ background:var(--w2); } .ud-room .room[data-lv="2"] header{ background:var(--w3); }
     .ud-room h4{ margin:0; font-size:16px; line-height:1.5; outline:none; } .ud-room header svg{ width:0; opacity:0; transition:width .2s, opacity .2s; } .ud-room .passed header svg{ width:18px; opacity:1; }
     .ud-room .up{ position:absolute; inset:0; border:0; background:none; cursor:pointer; } .ud-room .up:hover{ background:rgb(255 255 255 / .12); } .ud-room .up[hidden]{ display:none; }
-    .ud-room .body{ flex:1; padding:12px 20px 20px; overflow:auto; transition:transform var(--t) var(--ease), opacity .2s; }
-    .ud-room .passed{ background:var(--w1); } .ud-room .passed[data-lv="1"]{ background:var(--w2); } .ud-room .passed .body{ transform:scale(1.12); opacity:0; visibility:hidden; transition:transform var(--t) var(--ease), opacity .2s, visibility 0s .2s; }      /* 通りすぎた部屋は、中身が大きくなりながら消える */
+    .ud-room .body{ flex:1; padding:12px 20px 20px; overflow:auto; transition:transform var(--t) var(--ease), opacity .2s .08s; }
+    .ud-room .passed{ background:var(--w1); } .ud-room .passed[data-lv="1"]{ background:var(--w2); } .ud-room .passed .body{ transform:scale(1.12); opacity:0; visibility:hidden; transition:transform var(--t) var(--ease), opacity .08s, visibility 0s .08s; }      /* 通りすぎた部屋は、中身が大きくなりながら消える */
     .ud-room .go{ display:grid; grid-template-columns:1fr auto 18px; align-items:center; gap:0 12px; width:100%; min-height:58px; padding:6px 0; border:0; border-bottom:1px solid var(--line); background:none; color:inherit; text-align:left; cursor:pointer; }
     .ud-room .go:hover b{ text-decoration:underline; text-underline-offset:4px; } .ud-room .go b{ font-size:16px; line-height:1.5; }
     .ud-room .go span{ font-size:14px; color:var(--sub); font-variant-numeric:tabular-nums; } .ud-room .go small{ display:block; font-size:13px; font-weight:400; color:var(--sub); }
@@ -864,7 +956,7 @@ IT.nest = US.item({
     .ud-room .step input{ flex:1; min-width:0; height:44px; margin:0; accent-color:var(--w2); }
     .ud-room .step button{ width:48px; height:48px; border:1px solid var(--w2); border-radius:3px; background:#fff; color:var(--w2); font-size:22px; line-height:1; cursor:pointer; }
     .ud-room .step button:hover{ background:#e9f0eb; }
-    .ud-room .body p{ margin:0 0 8px; font-size:15px; line-height:1.7; } .ud-room .er{ color:var(--hot); font-weight:700; }
+    .ud-room .body p{ margin:0 0 8px; font-size:15px; line-height:1.7; } .ud-room .er{ color:var(--hot); font-weight:700; } .ud-room .body .kept{ margin:14px 0 0; font-size:14px; }
     .ud-room .body .off1{ display:none; padding-top:8px; border-top:1px solid var(--line); }
     .ud-room .rad{ display:flex; align-items:center; gap:12px; min-height:54px; border-bottom:1px solid var(--line); cursor:pointer; }
     .ud-room .rad input{ width:20px; height:20px; margin:0; accent-color:var(--w2); } .ud-room .nm{ display:block; margin:12px 0; font-size:14px; color:var(--sub); }
@@ -875,6 +967,7 @@ IT.nest = US.item({
       .ud-room .room header{ padding:0 16px; } .ud-room h3 span{ margin-left:12px; font-size:13px; }
     }
     @container (max-width:480px){ .ud-room .row1{ gap:8px; } .ud-room .row1 strong{ font-size:26px; } }
+    .ud-room .body p{ overflow-wrap:anywhere; }      /* 長い字で探しても、はみ出さない */
     @media (prefers-reduced-motion:reduce){ .ud-room{ --t:.01s; --far:0px; } }`,
   js:(root) => {
     const hall = root.querySelector('.hall'), farm = root.querySelector('.farm ul'), h = (t, a = {}, ...c) => { const e = document.createElement(t); for (const k in a) k.startsWith('on') ? e.addEventListener(k.slice(2), a[k]) : e.setAttribute(k, a[k]); e.append(...c); return e; };
@@ -901,20 +994,31 @@ IT.nest = US.item({
       const show = (v) => { big.textContent = v + S.unit; r.setAttribute('aria-valuetext', v + S.unit); const o = HOUSE.filter((x) => x.now > S.high || x.now < S.low); off.textContent = o.length ? `いま外れている温室：${o.map((x) => `${x.name.split(/\s/)[0]}（${deg(x.now, 1)}）`).join('、')}` : 'いま外れている温室はありません。'; };
       const put = (v) => { v = Math.max(min, Math.min(max, v)); r.value = v; const bad = key === 'high' ? v <= out(S.low) : v >= out(S.high); r.setAttribute('aria-invalid', String(bad));
         er.textContent = bad ? (key === 'high' ? `低温の知らせ（${deg(S.low)}）より高くしてください。` : `高温の知らせ（${deg(S.high)}）より低くしてください。`) + 'まだ変えていません。' : ''; if (!bad){ S[key] = back(v); paint(); } show(v); };
-      r.addEventListener('input', () => put(+r.value)); const box = [big, h('div', { class:'step' }, h('button', { type:'button', 'aria-label':'1度下げる', onclick:() => put(+r.value - 1) }, '−'), r, h('button', { type:'button', 'aria-label':'1度上げる', onclick:() => put(+r.value + 1) }, '＋')), er, h('p', {}, text), off]; show(+r.value); return box;
+      r.addEventListener('input', () => put(+r.value)); const box = [big, h('div', { class:'step' }, h('button', { type:'button', 'aria-label':'1度下げる', onclick:() => { put(+r.value - 1); toView(big); } }, '−'), r, h('button', { type:'button', 'aria-label':'1度上げる', onclick:() => { put(+r.value + 1); toView(big); } }, '＋')), er, h('p', {}, text), off]; show(+r.value);
+      commit = () => r.getAttribute('aria-invalid') === 'true' ? `${key === 'high' ? '低温の知らせ以下' : '高温の知らせ以上'}だったので、${deg(S[key])}のままにしました。` : ''; return box;      // さかさまのまま戻った時も、戻った先に理由を出す
     }
     const radios = (key, of) => of.map((v) => { const i = h('input', { type:'radio', name:'ud-room-' + key, onchange:() => { S[key] = v; paint(); } }); i.checked = S[key] === v; return h('label', { class:'rad' }, i, v); });
     function rename(x){ const er = h('p', { class:'er', role:'alert' }), i = h('input', { maxlength:12, autocomplete:'off' }); i.value = x.name;
       const say = (s) => { i.setAttribute('aria-invalid', String(!!s)); er.textContent = s; };
-      commit = () => { const v = i.value.trim(); if (v){ x.name = v; paint(); } say(v ? '' : `名前を1字以上入れてください。いまは「${x.name}」のままです。`); };
+      commit = () => { const v = i.value.trim(); if (v){ x.name = v; paint(); } else i.value = ''; say(v ? '' : `名前を1字以上入れてください。いまは「${x.name}」のままです。`); return v ? '' : `名前が空だったので、「${x.name}」のままにしました。`; };      // 返す文は、戻った先に出す
       i.addEventListener('input', () => { if (i.value.trim()) say(''); }); i.addEventListener('change', commit);      // change は、Enter を押した時か、欄を出た時に起きる
       return [h('label', { class:'nm' }, '名前（12字まで）', i), er, h('p', {}, '書き終えて戻ると、温室の表示も変わります。')]; }
 
     /* ---- 部屋。path は通ってきた項目の並び ---- */
-    let path = [TREE], timer = [], moved = -999;
-    const soon = () => performance.now() - moved < 400;      // 部屋が入れかわった直後か。続けて押した2回目が、次の部屋の行に当たるのを防ぐ
+    let path = [TREE], timer = [], moved = -999, last = {}, spot = {}, auto = null, from = null;
+    // 続けて押した2回目は受けない。部屋が入れかわって0.4秒以内に、さっきと同じ場所を押した時だけ止める（別の行は、すぐに押せる）
+    const soon = () => performance.now() - moved < 400, swap = () => { moved = last.target ? performance.now() : -999; spot = last; queueMicrotask(() => { auto = document.activeElement; }); };
+    const twice = (e) => soon() && (e.clientX || e.clientY ? Math.hypot(e.clientX - spot.clientX, e.clientY - spot.clientY) < 24 : e.target === spot.target || e.target === auto);
+    // 自分で押した結果が画面の外に出る時だけ、見える所まで送る
+    const toView = (e) => { if (last.isTrusted) e.scrollIntoView({ block:'nearest', behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); };
+    // キーボードには場所が無いので、焦点が自動で移った先（auto）への Enter だけを2回目とみなす。押しっぱなしも受けない
+    root.addEventListener('keydown', (e) => {
+      if (!e.repeat) from = e.target; if (!['Enter', ' '].includes(e.key)) moved = -999;
+      else if (e.repeat ? e.target !== from || e.target.tagName === 'BUTTON' : soon() && e.target === auto) e.preventDefault();
+    }, true);
+    root.addEventListener('click', (e) => { if (twice(e)){ e.preventDefault(); e.stopPropagation(); } last = e; }, true); root.addEventListener('mousedown', (e) => { if (twice(e)) e.preventDefault(); });
     const later = (f, ms) => timer.push(setTimeout(f, ms));
-    const row = (x, go, note) => { const b = h('button', { type:'button', class:'go', onclick:() => { if (!soon()) go(); } }, h('b', {}, x.t, ...(note ? [h('small', {}, note)] : [])), h('span', {}, x.now ? x.now() : ''), icon(NEXT)); b.dataset.t = x.t; return b; };
+    const row = (x, go, note) => { const b = h('button', { type:'button', class:'go', onclick:go }, h('b', {}, x.t, ...(note ? [h('small', {}, note)] : [])), h('span', {}, x.now ? x.now() : ''), icon(NEXT)); b.dataset.t = x.t; return b; };
     function body(x, lv){
       if (x.view) return x.view(); const rows = () => x.kids.map((k) => row(k, () => enter([...path.slice(0, lv + 1), k]))); if (lv) return rows();
       const list = h('div', {}, ...rows()), i = h('input', { type:'search', autocomplete:'off' }); let q = '', hit = [];
@@ -927,17 +1031,18 @@ IT.nest = US.item({
     const rooms = () => [...hall.querySelectorAll('.room:not(.gone)')];
     function sync(){ rooms().forEach((r, i, a) => { const passed = i < a.length - 1; r.classList.toggle('passed', passed); r.querySelector('.up').hidden = !passed; }); }
     function enter(p){      // 奥から近づく
-      const from = path.length; path = p; moved = performance.now(); p.slice(from).forEach((x, i) => { const r = make(x, from + i); hall.append(r); r.style.pointerEvents = 'none'; later(() => { r.style.pointerEvents = ''; }, 400); void r.offsetWidth; r.style.transitionDelay = i * .09 + 's'; r.classList.remove('far'); });
-      sync(); rooms().at(-1).querySelector('h4').focus({ preventScroll:true });
+      const from = path.length; path = p; swap(); hall.querySelectorAll('.kept').forEach((x) => x.remove()); p.slice(from).forEach((x, i) => { const r = make(x, from + i); hall.append(r); void r.offsetWidth; r.style.transitionDelay = i * .09 + 's'; r.classList.remove('far'); });
+      sync(); rooms().at(-1).querySelector('h4').focus({ preventScroll:true }); toView(hall);
     }
     function leave(lv){      // 奥へ帰っていき、わくだった画面が元に戻る
-      const a = rooms(), was = path.slice(lv + 1).map((x) => x.t); if (!was.length) return; if (commit) commit(); commit = null; moved = performance.now(); path = path.slice(0, lv + 1);
+      const a = rooms(), was = path.slice(lv + 1).map((x) => x.t); if (!was.length) return; const why = commit && commit(); commit = null; swap(); path = path.slice(0, lv + 1);
       a.slice(lv + 1).forEach((r) => { r.classList.add('far', 'gone'); r.inert = true; later(() => r.remove(), 380); });
-      const r = a[lv]; if (path[lv].redraw) path[lv].redraw(); else r.querySelector('.body').replaceChildren(...body(path[lv], lv)); sync();
-      ([...r.querySelectorAll('.go')].find((b) => was.includes(b.dataset.t)) || r.querySelector('h4')).focus({ preventScroll:true });      // 入ってきた行へ焦点を戻す
+      const r = a[lv]; if (path[lv].redraw) path[lv].redraw(); else r.querySelector('.body').replaceChildren(...body(path[lv], lv)); sync(); hall.querySelectorAll('.kept').forEach((x) => x.remove()); if (why) r.querySelector('.body').append(h('p', { class:'er kept', role:'status' }, why));
+      ([...r.querySelectorAll('.go')].find((b) => was.includes(b.dataset.t)) || r.querySelector('h4')).focus({ preventScroll:true }); toView(hall);      // 入ってきた行へ焦点を戻す
     }
-    hall.addEventListener('mousedown', (e) => { if (soon()) e.preventDefault(); });      // 入れかわった直後は、押しても焦点を動かさない
-    hall.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.repeat && path.length > 1){ e.preventDefault(); leave(path.length - 2); } });
+    // Esc は、ページ全体で受ける。余白を押した後でも、1段戻れる（ページのほかの部品を使っている時は、じゃましない）
+    const onKey = (e) => { const at = document.activeElement; if (e.key !== 'Escape' || e.repeat || e.isComposing || path.length < 2 || (at !== document.body && !root.contains(at))) return; e.preventDefault(); last = { isTrusted:e.isTrusted }; leave(path.length - 2); };
+    document.addEventListener('keydown', onKey);
 
     /* ---- 温室の今 ---- */
     function paint(){
@@ -950,7 +1055,7 @@ IT.nest = US.item({
       root.querySelector('.tell').textContent = S.when === '知らせない' ? '知らせは止めています。温度が外れても、だれにも届きません。' : `${deg(S.low)}を下回るか、${deg(S.high)}を超えると、${S.when === 'いつでも' ? 'いつでも' : S.when + '、'}森田さんの電話に知らせます。`;
     }
     const first = make(TREE, 0); first.classList.remove('far'); hall.append(first); paint();
-    return () => timer.forEach(clearTimeout);
+    return () => { timer.forEach(clearTimeout); document.removeEventListener('keydown', onKey); };
   },
   states:[
     { t:'1段目', note:'行の右に、今の値が出ています。上の欄で、奥の設定まで探せます。' },
@@ -961,23 +1066,20 @@ IT.nest = US.item({
     { t:'見つからない', note:'次に試せる言葉を書きます。', do:async (u) => { await u.type('.find input', '湿度', 60); } },
   ],
   from:[['motion-3d/space', '続き間：ふすまが順に開き、庭の光が走ってくる', '通ってきた枠が手前に残るので、いくつ奥にいるかが分かる'], ['motion-3d/space', '額の中へ：絵だと思った部屋に、入っていく', '次の部屋が、同じ形のまま奥から近づいてくる']],
-  recipe:[['次の画面が出る奥行き', '280px 奥（perspective 800px。約74%の大きさ）から'], ['進む・戻る', '0.38秒、cubic-bezier(.2, .8, .2, 1)'], ['通りすぎる画面', '中身が1.12倍になりながら0.2秒で消える'], ['残る外わく', '上46px、横12px（スマホは横7px）'], ['わくの色', '#17352a、#2b5a46、#43765e と、奥ほど明るい'], ['2段まとめて進む時', '2枚目を0.09秒おくらせる']],
+  recipe:[['次の画面が出る奥行き', '280px 奥（perspective 800px。約74%の大きさ）から'], ['進む・戻る', '0.38秒、cubic-bezier(.2, .8, .2, 1)'], ['通りすぎる画面', '中身が1.12倍になりながら0.08秒で消える'], ['残る外わく', '上46px、横12px（スマホは横7px）'], ['わくの色', '#17352a、#2b5a46、#43765e と、奥ほど明るい'], ['2段まとめて進む時', '2枚目を0.09秒おくらせる']],
   reduce:'奥から近づく動きを省き、次の画面がすぐ出ます。外わくは同じように残るので、何段目かは分かります。',
   prompt:`温室を見張るアプリの設定メニューを、3段の階層で作ってください。HTML・CSS・JavaScriptだけで作ります。
-【動き】項目を選ぶと、次の画面が280px奥（perspective 800px）から0.38秒で近づいて止まる。通ってきた画面は、中身を1.12倍にしながら0.2秒で消し、上46px・横12pxの外わくとして残す。奥の段ほど緑を明るくする（#17352a、#2b5a46、#43765e）。戻る時は逆に、奥へ帰っていく。
-【戻り方】わくの上の名前がそのまま戻るボタン。1段目のわくを押せば、一度に1段目まで戻る。Escキーは1段だけ戻る。戻ったら、入ってきた行に焦点を置く。
-【探す】1段目の欄で、奥の設定までまとめて探せる。結果には「『知らせ』の中」と場所を書き、押したらわくごと一度に進む。見つからない時は、次に試せる言葉を書く。設定を変えて戻った時は、探した結果の値も新しくする。
+【動き】項目を選ぶと、次の画面が280px奥（perspective 800px）から0.38秒で近づいて止まる。通ってきた画面は、中身を1.12倍にしながら0.08秒で消し、上46px・横12pxの外わくとして残す。わくは、奥の段ほど明るい緑にする（#17352a、#2b5a46、#43765e）。
+【戻り方】わくの上の名前が、そのまま戻るボタン。1段目のわくなら、一度に1段目まで戻る。Escキーは1段だけ戻る。焦点は、入ってきた行へ戻す。
+【探す】1段目の欄で、奥の設定までまとめて探せる。結果には「『知らせ』の中」と場所を書く。見つからない時は、次に試せる言葉を書く。
 【中身】
 ・温室の今（1月18日（月）13:40）：1号 実をとる棟 24.8℃／2号 実をとる棟 29.4℃／3号 苗の棟 18.2℃
-・知らせ ＞ 高温の知らせ（20〜40℃、はじめは32℃）
-・知らせ ＞ 低温の知らせ（0〜30℃、はじめは8℃）
-・知らせ ＞ 知らせる時間（いつでも・5時から21時まで・知らせない）
-・温室の名前 ＞ 1つ目・2つ目・3つ目の温室（12字まで）
-・見え方 ＞ 温度の単位（℃・°F）
-・見え方 ＞ 並べ方（番号の順・温度の高い順）
-【設定の動き】温度・時間・名前・単位を本当に変えられるようにし、変えたら温室の表示もすぐ変える。名前は、書き終えた時（Enter・欄を出た時・戻った時）にだけ変え、空なら前の名前のまま理由を書く。°F の時も1度ずつ動かす。高温の値が低温より低い時は、変えずに理由を書く。
-【使いやすさ】行の右に今の値を書く。通りすぎた画面は、押せない・読み上げないようにする。行の高さは58px。画面が入れかわった直後の0.4秒は押しても受けず、続けて押した2回目で、もう1段進まないようにする。
-【見た目】広い画面では左に温室の今、右に設定。スマホでは上下に並べ、温度を変える画面の中に「いま外れている温室」を1行出す。
+・知らせ ＞ 高温（20〜40℃、はじめ32℃）、低温（0〜30℃、はじめ8℃）、時間（いつでも・5時から21時まで・知らせない）
+・温室の名前 ＞ 3つの温室（12字まで）
+・見え方 ＞ 温度の単位（℃・°F）、並べ方（番号の順・温度の高い順）
+【設定の動き】変えたら温室の表示もすぐ変える。高温が低温より低くなる時は、変えずに理由を書く。名前は書き終えた時に変える。空の名前や、さかさまの温度のまま戻ったら、前の値を残し、戻った先に理由を出す。
+【使いやすさ】行の右に今の値を書く。押した結果が画面の外に出る時は、見える所まで送る。入れかわって0.4秒は、同じ場所を続けて押した2回目と、Enterの押しっぱなしだけを止める。
+【見た目】行の高さは58px。広い画面では左に温室の今、右に設定。スマホでは上下に並べる。
 【動きを減らす設定】近づく動きを省き、外わくだけ残す。`,
 });
 
@@ -985,12 +1087,6 @@ IT.photo = US.item({
   cls:'ud-pot', name:'元の場所から大きくなる写真の一覧', en:'Zoom from thumbnail gallery', tags:['写真', '一覧', '拡大'],
   desc:'焼きものの窯の、今月の作品一覧です。<b>選んだ写真が、一覧のその場所から大きくなり、まわりの写真は近づいて通りすぎるように消えます。</b>閉じると、いま見ている作品の場所へ戻るので、一覧のどこまで見たかを見失いません。取り置きを頼んだ作品には、一覧でも印が付きます。写真が読めない時も、寸法や説明は読めて、取り置きも頼めます。',
   html:`
-    <svg width="0" height="0" class="defs" aria-hidden="true"><defs>
-      <linearGradient id="ud-pot-round"><stop offset="0" stop-opacity=".42"/><stop offset=".2" stop-opacity=".04"/><stop offset=".32" stop-color="#fff" stop-opacity=".26"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".78" stop-opacity=".3"/><stop offset="1" stop-opacity=".62"/></linearGradient>
-      <linearGradient id="ud-pot-hole" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-opacity=".72"/><stop offset="1" stop-opacity=".18"/></linearGradient>
-      <linearGradient id="ud-pot-wall" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-opacity=".2"/><stop offset=".62" stop-opacity=".02"/><stop offset=".74" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/></linearGradient>
-      <radialGradient id="ud-pot-drop"><stop offset="0" stop-opacity=".55"/><stop offset=".6" stop-opacity=".2"/><stop offset="1" stop-opacity="0"/></radialGradient>
-    </defs></svg>
     <div class="shelf">
       <div class="lead1"><h3>一月の窯出し</h3><p>1月24日（日）に窯から出した8点です。どれも1点だけなので、気に入った物は取り置きを頼んでください。</p></div>
       <ul></ul>
@@ -1005,27 +1101,27 @@ IT.photo = US.item({
     </div>`,
   css:`
     .ud-pot{
+      text-wrap:pretty; word-break:auto-phrase;      /* 言葉の途中や、1字だけ残る所で折り返さない */
       --ink:#1b1e1f; --sub:#54595a; --paper:#e3e5e4; --dark:#1b1e1f; --on:#f1f2f1; --on-sub:#b4b9b9; --focus:#0a62c4;
       --t:.42s; --ease:cubic-bezier(.22, .85, .25, 1);
       --near:1.4;            /* 通りすぎる一覧の大きさ */
       color:var(--ink); background:var(--dark); font-weight:400;
       position:relative; overflow:clip;      /* 見る画面はこの枠の中に重ね、大きくなる一覧は枠の外へ出さない */
     }
-    .ud-pot .defs{ position:absolute; width:0; height:0; }
-    .ud-pot .shelf{ display:grid; grid-template-columns:200px minmax(0, 1fr); gap:32px; min-height:510px; padding:32px; background:var(--paper); transition:transform var(--t) var(--ease), opacity .26s; }
-    .ud-pot .shelf.near{ transform:scale(var(--near)); opacity:0; }
-    .ud-pot h3{ margin:0 0 16px; font-size:26px; line-height:1.4; font-weight:400; letter-spacing:.06em; } .ud-pot .lead1 p{ margin:0; font-size:14px; line-height:1.9; color:var(--sub); }
+    .ud-pot .shelf{ display:grid; grid-template-columns:200px minmax(0, 1fr); gap:32px; min-height:510px; padding:32px; background:var(--paper); transition:transform var(--t) var(--ease), opacity .2s .08s; }
+    .ud-pot .shelf.near{ transform:scale(var(--near)); opacity:0; transition-delay:0s; transition-duration:var(--t), .12s; }
+    .ud-pot h3{ margin:0 0 16px; font-size:26px; line-height:1.4; font-weight:400; letter-spacing:.06em; } .ud-pot .lead1 p, .ud-pot .text1{ text-wrap:balance; } .ud-pot .lead1 p{ margin:0; font-size:14px; line-height:1.9; color:var(--sub); }
     .ud-pot ul{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:16px 12px; }
-    .ud-pot li button{ display:block; width:100%; padding:0; border:0; background:none; color:inherit; text-align:left; cursor:pointer; } .ud-pot li .im{ position:relative; display:block; aspect-ratio:1; overflow:hidden; }
+    .ud-pot li button{ display:block; width:100%; padding:0; border:0; background:none; color:inherit; text-align:left; cursor:pointer; } .ud-pot li .im{ position:relative; display:block; aspect-ratio:1; overflow:hidden; }      /* 絵が入るまでは、後ろの紙の色だけを出す */
     .ud-pot li em{ position:absolute; left:0; bottom:0; padding:3px 9px; background:var(--dark); color:var(--on); font-size:13px; line-height:1.5; font-style:normal; }
-    .ud-pot li svg{ transition:transform .3s var(--ease); } .ud-pot li button:hover svg{ transform:scale(1.05); }
+    .ud-pot li canvas{ transition:transform .3s var(--ease); } .ud-pot li button:hover canvas{ transform:scale(1.05); }
     .ud-pot li b{ display:block; margin-top:8px; font-size:14px; line-height:1.5; font-weight:600; } .ud-pot li span:last-child{ font-size:13px; line-height:1.5; color:var(--sub); }
-    .ud-pot svg{ display:block; width:100%; height:100%; }
+    .ud-pot canvas{ display:block; width:100%; height:100%; object-fit:cover; }      /* 写真の img に替える時も、この1行でよい */
     .ud-pot .look{ position:absolute; inset:0; display:grid; grid-template-columns:auto minmax(0, 1fr); gap:0 40px; padding:24px 40px 24px 24px; color:var(--on); --focus:#8fc1ff; }
     .ud-pot .photo{ position:relative; width:462px; aspect-ratio:1; align-self:center; background:#33393b; overflow:hidden; touch-action:pan-y; cursor:grab; will-change:transform; }
     .ud-pot .photo > div{ position:absolute; inset:0; } .ud-pot .fine{ opacity:0; transition:opacity .25s; } .ud-pot .fine.in{ opacity:1; }
     .ud-pot .lost{ position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:14px; margin:0; background:#33393b; font-size:15px; } .ud-pot .lost button{ background:none; }
-    .ud-pot .about{ display:flex; flex-direction:column; padding:8px 0; transition:opacity .24s .14s, transform .3s .1s var(--ease); } .ud-pot .look.off .about{ opacity:0; transform:translateY(12px); transition-delay:0s; }
+    .ud-pot .about{ display:flex; flex-direction:column; padding:8px 0; transition:opacity .2s .14s, transform .3s .1s var(--ease); } .ud-pot .look.off .about{ opacity:0; transform:translateY(12px); transition-delay:0s; transition-duration:.08s; }      /* 消える字を先に消して、出てくる字と重ねない */
     .ud-pot .nth, .ud-pot .size{ margin:0; font-size:14px; color:var(--on-sub); font-variant-numeric:tabular-nums; }
     .ud-pot h4{ margin:6px 0 4px; font-size:30px; line-height:1.4; font-weight:400; letter-spacing:.05em; outline:none; } .ud-pot .text1{ margin:20px 0; font-size:15px; line-height:1.95; }
     .ud-pot .keep p{ margin:8px 0 0; min-height:1.7em; font-size:14px; color:var(--on-sub); }
@@ -1045,38 +1141,123 @@ IT.photo = US.item({
     @media (prefers-reduced-motion:reduce){ .ud-pot{ --t:.01s; --near:1; } .ud-pot .look.off .about{ transform:none; } }`,
   js:(root) => {
     const $ = (q) => root.querySelector(q), shelf = $('.shelf'), look = $('.look'), photo = $('.photo'), thumb = $('.thumb'), fine = $('.fine'), lost = $('.lost'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // 作品。p は形（下からの高さと半径）、c は土と釉の色、g は釉がかかる高さ、bg は後ろの紙の色
+    // 作品。p は形（下からの高さと半径）、c は土・釉・ふちの色、g は釉がかかる高さ、bg は後ろの紙の色、z は大きさ、k は見下ろす強さ
     const WORK = [
-      { n:'灰青の飯碗', s:'口 12.6cm／高さ 6.2cm', y:'4,800円', t:'高台のきわで釉を止め、土の色を残しました。手にのせると、指がちょうど土に当たります。', p:[[0, 21], [6, 22], [10, 31], [26, 51], [48, 61], [62, 64]], k:.2, c:['#a98f78', '#8fa5ad'], g:.2, bg:'#c3c9ca', z:1 },
-      { n:'鉄黒の湯のみ', s:'口 7.4cm／高さ 8.6cm', y:'3,600円', t:'黒い釉の口もとだけが、うすくなって茶色に見えます。ゆっくり冷ました日の色です。', p:[[0, 25], [4, 29], [20, 35], [50, 36], [80, 35]], k:.2, c:['#6d5444', '#2b2c2d'], g:.12, bg:'#aab4b4', z:1.15 },
-      { n:'白い徳利', s:'胴 9.0cm／高さ 14.5cm', y:'7,200円', t:'二合入ります。首を細くして、注ぎ終わりのしずくが口へ戻るようにしました。', p:[[0, 28], [6, 33], [34, 45], [64, 37], [86, 16], [98, 13], [112, 18]], k:.18, c:['#b9a58f', '#dcdcd6'], g:.08, bg:'#8d999c', z:1 },
-      { n:'藍の平皿', s:'直径 21.0cm／高さ 3.4cm', y:'6,500円', t:'ふちだけ釉が流れて、うすい輪になりました。焼き魚が1尾のる大きさです。', p:[[0, 40], [5, 44], [10, 72], [20, 86]], k:.3, c:['#7d6a5a', '#2f4d68'], g:0, bg:'#d2d4d2', z:.96 },
-      { n:'緑釉の花入れ', s:'胴 8.2cm／高さ 19.8cm', y:'9,800円', t:'1輪だけ挿す形です。緑の釉が肩から流れ、途中で止まった所が濃く残りました。', p:[[0, 25], [28, 39], [58, 34], [84, 13], [112, 8], [122, 11]], k:.2, c:['#b2977b', '#4a6b58'], g:.44, bg:'#c9ccc6', z:1 },
-      { n:'ふた付きの塩つぼ', s:'胴 10.4cm／高さ 11.0cm', y:'8,400円', t:'ふたの裏と口には釉をかけていません。しめった日は、土が水気を吸います。', p:[[0, 32], [10, 46], [38, 52], [52, 50], [56, 47], [66, 36], [73, 15], [77, 9], [86, 10], [91, 5]], k:.2, c:['#93765f', '#c7b98f'], g:.1, seam:[54, 49], bg:'#9da9ad', z:1.05 },
-      { n:'灰かぶりの大鉢', s:'口 24.0cm／高さ 9.6cm', y:'15,000円', t:'火の通り道に置いたので、片がわに薪の灰がかかりました。', p:[[0, 27], [8, 31], [28, 63], [54, 82]], k:.26, c:['#7a6250', '#a39c86'], g:.34, bg:'#b7bdc2', z:1 },
-      { n:'雪色のぐい呑み', s:'口 6.0cm／高さ 4.2cm', y:'2,800円', t:'厚くかけた白い釉が、ちぢれて小さな粒になりました。持つと少しざらりとします。', p:[[0, 20], [5, 23], [22, 42], [46, 47]], k:.24, c:['#8a6f5d', '#e6e6e1'], g:.22, bg:'#7f8b8f', z:1.05 },
+      { n:'灰青の飯碗', s:'口 12.6cm／高さ 6.2cm', y:'4,800円', t:'高台のきわで釉を止め、土の色を残しました。手にのせると、指がちょうど土に当たります。', p:[[0, 21], [6, 22], [10, 31], [26, 51], [48, 61], [62, 64]], c:['#9a7f68', '#8fa9b4', '#b9a184'], g:.2, bg:'#c3c9ca', z:1 },
+      { n:'鉄黒の湯のみ', s:'口 7.4cm／高さ 8.6cm', y:'3,600円', t:'黒い釉の口もとだけが、うすくなって茶色に見えます。ゆっくり冷ました日の色です。', p:[[0, 25], [4, 29], [20, 35], [50, 36], [80, 35]], c:['#7a5a47', '#26282a', '#7d4a2a'], g:.12, bg:'#b4bebe', z:1.15 },
+      { n:'白い徳利', s:'胴 9.0cm／高さ 14.5cm', y:'7,200円', t:'二合入ります。首を細くして、注ぎ終わりのしずくが口へ戻るようにしました。', p:[[0, 28], [6, 33], [34, 45], [64, 37], [86, 16], [98, 13], [112, 18]], c:['#b0967c', '#d5d4cc', '#cdbfa8'], g:.08, bg:'#8d999c', z:1 },
+      { n:'藍の平皿', s:'直径 21.0cm／高さ 3.4cm', y:'6,500円', t:'ふちだけ釉が流れて、うすい輪になりました。焼き魚が1尾のる大きさです。', p:[[0, 40], [5, 44], [10, 72], [20, 86]], c:['#8a705c', '#1f4569', '#b4c8d0'], g:0, bg:'#d2d4d2', z:.96, k:.52, ring:true },
+      { n:'緑釉の花入れ', s:'胴 8.2cm／高さ 19.8cm', y:'9,800円', t:'1輪だけ挿す形です。緑の釉が肩から流れ、途中で止まった所が濃く残りました。', p:[[0, 25], [28, 39], [58, 34], [84, 13], [112, 8], [122, 11]], c:['#b2977b', '#3f6b52', '#8a8a5a'], g:.44, bg:'#c9ccc6', z:1, drip:20 },
+      { n:'ふた付きの塩つぼ', s:'胴 10.4cm／高さ 11.0cm', y:'8,400円', t:'ふたの裏と口には釉をかけていません。しめった日は、土が水気を吸います。', p:[[0, 32], [10, 46], [38, 52], [52, 50], [55, 48], [66, 36], [73, 15], [77, 9], [86, 10], [91, 5]], c:['#93765f', '#c7b98f', '#a58c62'], g:.1, bg:'#9da9ad', z:1.05, seam:54 },
+      { n:'灰かぶりの大鉢', s:'口 24.0cm／高さ 9.6cm', y:'15,000円', t:'火の通り道に置いたので、片側に薪の灰がかかりました。', p:[[0, 27], [8, 31], [28, 63], [54, 82]], c:['#6b5140', '#7c6a54', '#5c4636'], g:0, bg:'#b7bdc2', z:1, k:.42, ash:true },
+      { n:'雪色のぐい呑み', s:'口 6.0cm／高さ 4.2cm', y:'2,800円', t:'厚くかけた白い釉が、ちぢれて小さな粒になりました。持つと少しざらりとします。', p:[[0, 20], [5, 23], [22, 42], [46, 47]], c:['#8a6f5d', '#dddcd5', '#d8cfc0'], g:.22, bg:'#7f8b8f', z:1.3, rough:true },
     ];
-    // 写真の代わりの絵。big の時だけ、ろくろの筋と土の粒まで描く（本番では、小さい写真と大きい写真の2つを用意する）
-    function draw(i, big){
-      const w = WORK[i], id = `ud-pot-${big ? 'b' : 's'}${i}`, Y = 156, P = w.p.map(([h, r]) => [r * w.z, Y - h * w.z]), top = P.at(-1), low = P[0], H = low[1] - top[1]; let seed = i * 97 + 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-      const curve = (Q) => Q.slice(1).map((b, j) => { const a = Q[j], o = Q[j - 1] || a, c = Q[j + 2] || b; return `C${a[0] + (b[0] - o[0]) / 6} ${a[1] + (b[1] - o[1]) / 6} ${b[0] - (c[0] - a[0]) / 6} ${b[1] - (c[1] - a[1]) / 6} ${b[0]} ${b[1]}`; }).join('');
-      const R = P.map(([r, y]) => [100 + r, y]), L = P.map(([r, y]) => [100 - r, y]).reverse(), body = `M${R[0]}${curve(R)}A${top[0]} ${top[0] * w.k} 0 0 0 ${L[0]}${curve(L)}A${low[0]} ${low[0] * w.k} 0 0 0 ${R[0]}Z`;
-      const edge = low[1] - H * w.g; let run = `M0 0H200V${edge}`; for (let x = 200; x > 0; x -= 25) run += `Q${x - 6} ${edge + 7 + rnd() * 9} ${x - 12.5} ${edge + 9 - Math.abs(x - 112) * .05}T${x - 25} ${edge + 4 + rnd() * 5}`;
-      const ring = (h, r, o) => `<path d="M${100 - r} ${Y - h}A${r} ${r * w.k} 0 0 0 ${100 + r} ${Y - h}" fill="none" stroke="${o < 0 ? '#000' : '#fff'}" stroke-opacity="${Math.abs(o)}" stroke-width=".8"/>`;
-      const at = (h) => { const j = Math.max(1, w.p.findIndex((q) => q[0] >= h)), [h0, r0] = w.p[j - 1], [h1, r1] = w.p[j]; return (r0 + (r1 - r0) * (h - h0) / (h1 - h0)) * w.z; };
-      let more = ''; if (big){ const top0 = w.p.at(-1)[0]; for (let h = 5; h < top0 - 3; h += 4.5) more += ring(h * w.z, at(h) * .995, h % 2 ? .1 : -.08); for (let n = 0; n < 70; n++) more += `<circle cx="${20 + rnd() * 160}" cy="${top[1] + rnd() * H}" r="${.25 + rnd() * .55}" fill="${n % 3 ? '#000' : '#fff'}" fill-opacity="${.14 + rnd() * .2}"/>`; }
-      return `<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><clipPath id="${id}a"><path d="${body}"/></clipPath></defs><path d="M-100-20h400v240h-400z" fill="${w.bg}"/><path d="M-100-20h400v240h-400z" fill="url(#ud-pot-wall)"/><ellipse cx="${112 + low[0] * .3}" cy="${Y + low[0] * w.k * .6}" rx="${Math.max(low[0], top[0] * .7) * 1.6}" ry="${8 + low[0] * w.k}" fill="url(#ud-pot-drop)"/>
-        <g clip-path="url(#${id}a)"><path d="M0 0h200v200H0z" fill="${w.c[0]}"/><path d="${run}H0Z" fill="${w.c[1]}"/><path d="${run}" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="1.4"/>${more}</g><path d="${body}" fill="url(#ud-pot-round)"/>${w.seam ? ring(w.seam[0] * w.z, w.seam[1] * w.z, -.6) + ring((w.seam[0] - 1.4) * w.z, w.seam[1] * w.z, .4) : ''}
-        <ellipse cx="100" cy="${top[1]}" rx="${top[0]}" ry="${top[0] * w.k}" fill="${w.c[1]}"/><ellipse cx="100" cy="${top[1]}" rx="${top[0]}" ry="${top[0] * w.k}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".9"/>${w.seam ? '' : `<ellipse cx="100" cy="${top[1] + .8}" rx="${top[0] * .94}" ry="${top[0] * w.k * .9}" fill="url(#ud-pot-hole)"/>`}</svg>`;
+
+    /* ---- 写真の代わりの絵。ろくろの形に窓の光を当て、1画素ずつ色を計算する ----
+            本物の写真がある時は、ここから quick までを捨てて、<img> を使う */
+    const mix = (a, b, t) => a + (b - a) * t, long = (x, z) => Math.sqrt(x * x + z * z), ease = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+    const unit = ([x, y, z]) => { const l = Math.sqrt(x * x + y * y + z * z); return [x / l, y / l, z / l]; }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const tone = (hex) => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2);      // 色を、光の強さの数に直す
+    const dice = (x, y, z) => { let n = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(z | 0, 1274126177); n = Math.imul(n ^ n >> 13, 1103515245); return ((n ^ n >> 16) & 0xffffff) / 0x1000000; };
+    function grain(x, y, z){      // なめらかな、むら（0〜1）
+      [x, y, z] = [x * .36 + y * .48 - z * .8, y * .6 - x * .8, x * .48 + y * .64 + z * .6];
+      const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), u = ease(0, 1, x - i), v = ease(0, 1, y - j), row = (a, b) => mix(dice(i, j + a, k + b), dice(i + 1, j + a, k + b), u);
+      return mix(mix(row(0, 0), row(1, 0), v), mix(row(0, 1), row(1, 1), v), ease(0, 1, z - k));
     }
-    let now = -1, turn = 0, moved = -999; const kept = new Set(), soon = () => performance.now() - moved < 400;      // 開いた・閉じた直後か。続けて押した2回目が、別のボタンに当たるのを防ぐ
-    $('ul').innerHTML = WORK.map((w, i) => `<li><button type="button" data-i="${i}"><span class="im">${draw(i)}<em hidden>取り置き中</em></span><b>${w.n}</b><span>${w.y}</span></button></li>`).join('');
+    function speck(x, y, z){      // 土に入った鉄の、丸い粒
+      const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), q = dice(i, j, k), r = .05 + .16 * (q - .45); if (q < .45) return 0;
+      const a = x - i - .3 - .4 * dice(i, j, k + 99), b = y - j - .3 - .4 * dice(i, j + 99, k), c = z - k - .3 - .4 * dice(i + 99, j, k); return 1 - ease(r * .6, r * 1.3, Math.sqrt(a * a + b * b + c * c));
+    }
+    const SUN = unit([-.62, .74, .42]), SX = unit([SUN[2], 0, -SUN[0]]), SY = [SUN[1] * SX[2], SUN[2] * SX[0] - SUN[0] * SX[2], -SUN[1] * SX[0]];      // 窓は左上の手前。どの作品も同じ光
+
+    // 形の表：高さごとの、外の半径と中の半径。点の間はなめらかにつなぎ、口のふちは丸くする
+    function shape(w){
+      const P = w.p.map(([h, r]) => [h * w.z, r * w.z]), T = P.at(-1)[0], N = 400, wall = 2.7, floor = P[1][0] + 4, out = [], hole = [];
+      const rad = (h) => {
+        h = Math.max(0, Math.min(T, h)); const j = Math.max(1, P.findIndex((q) => q[0] >= h)), a = P[j - 1], b = P[j], d = b[0] - a[0], t = (h - a[0]) / d, go = (p, q) => (q[1] - p[1]) / (q[0] - p[0]) * d;
+        return a[1] * (1 + 2 * t) * (1 - t) ** 2 + go(P[j - 2] || a, b) * t * (1 - t) ** 2 + b[1] * t * t * (3 - 2 * t) + go(a, P[j + 1] || b) * t * t * (t - 1);
+      };
+      for (let i = 0; i <= N; i++){
+        const h = i / N * T, r = rad(h), q = w.seam ? 5 * w.z : wall / 2, a = Math.max(0, h - T + q), round = q - Math.sqrt(Math.max(0, q * q - a * a));
+        out.push(r - round); hole.push(h < floor ? 0 : Math.min(r - wall, rad(h - wall * 1.25)) + round);
+      }
+      const R = (t, h) => { const x = Math.max(0, Math.min(N - .001, h / T * N)), i = Math.floor(x); return mix(t[i], t[i + 1], x - i); };
+      return { T, R, out, hole, floor, lid:!!w.seam, mouth:hole[N], big:Math.max(...out), lean:(t, h) => (R(t, h + .35) - R(t, h - .35)) / .7, rings:[...Array(13)].map((_, i) => [i / 12 * T, R(out, i / 12 * T)]) };
+    }
+    // 器の面の色。side は 1 が外がわ、2 が中
+    function skin(w, S, side, x, y, z, eye){
+      const { T, R, big } = S, r = Math.max(1, long(x, z)), flat = side === 2 && y <= S.floor + .05, bend = flat ? ease(.35, 1, r / R(S.hole, S.floor + .5)) * .6 : 1, [clay, glaze, lip] = w.tones;
+      let n = side === 1 ? [x / r, -S.lean(S.out, y), z / r] : [-x / r * bend, flat ? 1 : Math.min(9, S.lean(S.hole, y)), -z / r * bend]; n = unit(n);
+      // 肌：釉のむら、ろくろの筋、土のざらつき、釉が流れて止まった所
+      const wide = grain(x * .05 + 9, y * .05, z * .05), mid = grain(x * .16, y * .16 + 5, z * .16), fine = grain(x * .9, y * .9, z * .9), turn1 = Math.atan2(x, z), line = Math.sin((side === 1 ? y : r) * 1.25 + mid * 2.4);
+      const edge = w.g * T + (grain(turn1 * 3 + 20, 1, 0) - .5) * 9 - (w.drip || 0) * Math.max(0, grain(turn1 * 4 + 7, 4, 0) - .45) * 2.2, on = side === 2 ? 1 : ease(edge - .5, edge + .7, y), pool = side === 1 ? ease(edge + 7, edge, y) * on : 0;
+      const thin = ease(T - 5 - mid * 6, T + 1, y) * .85, ring = w.ring ? ease(.84, .93, r / big + (wide - .5) * .12 + (mid - .5) * .05) * (side === 2 ? .8 : .35) : 0, ash = w.ash ? ease(.5, .95, x / big * -.55 + .28 + wide * .6 + mid * .22) * .9 : 0, iron = speck(x / 7, y / 7, z / 7) * (.35 + .4 * on);
+      let bump = .035 * line + (fine - .5) * mix(.32, .05, on) + (mid - .5) * .12, crack = 0, gloss = mix(.05, w.ash ? .35 : .95, on);
+      if (w.rough){ const h = grain(x * .8, y * .8 + 3, z * .8); bump += ((grain(x * .34, y * .34, z * .34) - .5) * .5 + (h - .5) * 1.3) * on; crack = ease(.36, .26, h) * on * .5; gloss *= .6; }
+      const gap = w.seam ? Math.abs(y - w.seam * w.z) : 9; if (gap < 1.4 && y < w.seam * w.z) n[1] += .5;      // ふたの合わせ目
+      const paint = (i) => { let c = mix(glaze[i] * (.72 + .5 * wide + .2 * mid), lip[i], thin) * (1 - .38 * pool) * (1 + .035 * line); c = mix(mix(c, lip[i], ring), [.47, .45, .3][i] * (.75 + .4 * fine), ash); c = mix(mix(clay[i] * (.74 + .3 * fine + .22 * mid), c, on), clay[i], crack); return mix(c, [.09, .055, .035][i], iron) * mix(.28, 1, ease(.2, 1.5, gap)); };
+      n = unit([n[0] + (grain(z * .1, x * .1, y * .1 + 3) - .5) * .12 + (w.rough ? bump * .4 : 0), n[1] + bump, n[2]]);
+      // 光の届き方：中は、ふちの影が落ちて奥ほど暗い。外は、床に近い所が暗い
+      let lit = 1, open = 1 - .55 * Math.exp(-y / 7) * ease(.25, -.5, n[1]) - .2 * Math.exp(-y / 14);
+      if (side === 2){ const e = (T - y) / SUN[1], a = 2 + (T - y) * .22; lit = 1 - ease(S.mouth - a, S.mouth + a, long(x + SUN[0] * e, z + SUN[2] * e)); open = 1 / (1 + ((T - y) / S.mouth) ** 2 * .9); }
+      const key = Math.max(0, (dot(n, SUN) + .18) / 1.18) * lit * 1.18, sky = (.5 + .5 * n[1]) * open * .34, back = Math.max(0, .35 - n[1]) * .39 * (1 - Math.exp(-y / 10)) + Math.max(0, n[0]) * .13;
+      // 映りこみ：窓の形と、うしろの白い紙
+      const face = Math.max(0, dot(n, eye)), m = n.map((v, i) => 2 * face * v - eye[i]), a = Math.abs(dot(m, SX)), b = dot(m, SY) * Math.sign(-SY[1]), rim = (1 - face) ** 4;
+      const pane = dot(m, SUN) > 0 ? (1 - ease(.2, .27, a)) * ease(.012, .03, a) * ease(-.38, -.3, b) * (1 - ease(.93, .96, b)) * mix(1, .16, ease(.2, .7, b)) : 0, sheet = ease(.1, .9, -m[2]) * ease(-.1, .7, m[1]) * ease(.8, -.8, m[0]);
+      const shine = gloss * (pane * (.42 + .5 * rim) * mix(.25, 1, lit) + (rim * .28 * (.6 + .4 * m[1]) + .03 + sheet * .1) * open);
+      return [0, 1, 2].map((i) => paint(i) * (key * [1.03, 1, .95][i] + sky * [.93, 1, 1.09][i] + back * w.tones[3][i]) + shine);
+    }
+    // うしろの紙と、器の影。影は、器の高い所ほど大きくぼける
+    function paper(w, S, x, up, z){
+      let dark = 0, near = 0; if (long(x, z) < S.big + S.T * 2.4) for (const [h, q] of S.rings){
+        const e = 1.6 + h * .4; dark = Math.max(dark, 1 - ease(q - e, q + e, long(x + SUN[0] / SUN[1] * h, z + SUN[2] / SUN[1] * h))); near = Math.max(near, (1 - ease(q - h * .9 - 1, q + h * .9 + 2, long(x, z))) * (1 - h / S.T * .75));
+      }
+      const k = (1.06 - .16 * ease(-90, 130, x) - .3 * ease(30, 190, up) - .1 * ease(60, 140, long(x, up - 50))) * (1 - .62 * dark) * (1 - .5 * near); return w.tones[3].map((c, i) => c * k * (1 + dark * [-.03, 0, .04][i]));
+    }
+    // 1画素ずつ、目から線をのばして、器の外がわ・中・うしろの紙のどれに当たるかを調べる
+    function studio(w, W, H){
+      const S = shape(w), tilt = w.k || .36, cos = Math.sqrt(1 - tilt * tilt), eye = [0, tilt, cos], s = Math.min(W, H) / 200, foot = H / 2 + s * (w.k ? 34 : 50); w.tones = [...w.c, w.bg].map(tone);
+      return (px, py) => {
+        const x = (px + .5 - W / 2) / s, up = (foot - py - .5) / s, zAt = (y) => (y * cos - up) / tilt, room = S.big * S.big - x * x; let side = 0, y = 0;
+        if (room > 0){
+          const far = Math.sqrt(room) * tilt, top = Math.min(S.T, (up + far) / cos), end = (up - far) / cos, into = !S.lid && top >= S.T && long(x, zAt(S.T)) < S.mouth;
+          const hit = (h) => { const r = long(x, zAt(h)); return into ? h <= S.floor || r > S.R(S.hole, h) : r < S.R(S.out, h); };
+          for (let h = top; h > Math.max(0, end) - .4 && !side; h -= .4) if (hit(Math.max(0, h))){ side = into ? 2 : 1; let a = Math.max(0, h), b = Math.min(top, a + .4); for (let i = 0; i < 6; i++){ const m = (a + b) / 2; hit(m) ? a = m : b = m; } y = a; }
+        }
+        return side ? skin(w, S, side, x, y, zAt(y), eye) : paper(w, S, x, up, -up / tilt);
+      };
+    }
+    // y0 行めから y1 行めまでを、canvas に描く
+    function rows(cv, look1, y0, y1){
+      const W = cv.width, h = y1 - y0, img = new ImageData(W, h); for (let j = 0; j < h; j++) for (let i = 0; i < W; i++){ const c = look1(i, y0 + j), o = (j * W + i) * 4, film = (dice(i, y0 + j, 7) - .5) * 4; for (let k = 0; k < 3; k++) img.data[o + k] = 255 * Math.min(1, c[k] * 1.08 / (1 + c[k] * .14)) ** (1 / 2.2) + film; img.data[o + 3] = 255; }
+      cv.getContext('2d').putImageData(img, 0, y0);
+    }
+    const sheet1 = (W, H) => Object.assign(document.createElement('canvas'), { width:Math.max(1, Math.round(W)), height:Math.max(1, Math.round(H)) });
+    const quick = (i, W, H) => { const cv = sheet1(W, H); rows(cv, studio(WORK[i], cv.width, cv.height), 0, cv.height); return cv; };      // 小さい絵を、すぐ描く
+    async function slow(i, W, H, go){ const cv = sheet1(W, H), f = studio(WORK[i], cv.width, cv.height); for (let y = 0; y < cv.height; y += 16){ if (!go()) return null; rows(cv, f, y, Math.min(cv.height, y + 16)); await new Promise((ok) => setTimeout(ok)); } return cv; }      // 大きい絵は16行ずつ。画面を止めない
+    let now = -1, turn = 0, gone = false, moved = -999, last = {}, spot = {}, auto = null, from = null; const kept = new Set();
+    // 続けて押した2回目は受けない。画面が入れかわって0.4秒以内に、さっきと同じ場所を押した時だけ止める（別の写真は、すぐに開ける）
+    const soon = () => performance.now() - moved < 400, swap = () => { moved = last.target ? performance.now() : -999; spot = last; queueMicrotask(() => { auto = document.activeElement; }); };
+    const twice = (e) => soon() && (e.clientX || e.clientY ? Math.hypot(e.clientX - spot.clientX, e.clientY - spot.clientY) < 24 : e.target === spot.target || e.target === auto);
+    // 自分で押した結果が画面の外に出る時だけ、見える所まで送る
+    const toView = (e) => { if (last.isTrusted) e.scrollIntoView({ block:'nearest', behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); };
+    // キーボードには場所が無いので、焦点が自動で移った先（auto）への Enter だけを2回目とみなす。押しっぱなしも受けない
+    root.addEventListener('keydown', (e) => {
+      if (!e.repeat) from = e.target; if (!['Enter', ' '].includes(e.key)) moved = -999;
+      else if (e.repeat ? e.target !== from || e.target.tagName === 'BUTTON' : soon() && e.target === auto) e.preventDefault();
+    }, true);
+    root.addEventListener('click', (e) => { if (twice(e)){ e.preventDefault(); e.stopPropagation(); } last = e; }, true); root.addEventListener('mousedown', (e) => { if (twice(e)) e.preventDefault(); });
+    $('ul').innerHTML = WORK.map((w, i) => `<li><button type="button" data-i="${i}"><span class="im" style="background:${w.bg}"><em hidden>取り置き中</em></span><b>${w.n}</b><span>${w.y}</span></button></li>`).join('');
     const cell = (i) => $(`[data-i="${i}"]`), box = (e) => e.getBoundingClientRect();
+    (async () => { for (const i of WORK.keys()){ const im = cell(i).querySelector('.im'), cv = await slow(i, (im.clientWidth || 160) * 1.25, (im.clientHeight || 160) * 1.25, () => !gone); if (!cv) return; im.prepend(cv); } })();      // 一覧の絵を、1点ずつ入れる
 
     // 大きい写真を読む。失敗しても、小さい写真と説明は残る（data-net="off" で試せる）
     function load(i){
-      const me = ++turn; thumb.innerHTML = draw(i); fine.classList.remove('in'); lost.hidden = true;
-      setTimeout(() => { if (me !== turn) return; if (root.dataset.net === 'off'){ lost.hidden = false; return; } fine.innerHTML = draw(i, true); fine.classList.add('in'); }, 450);
+      const me = ++turn, W = photo.clientWidth, H = photo.clientHeight, k = Math.min(1.5, Math.max(1.2, devicePixelRatio || 1)); thumb.replaceChildren(quick(i, W / 3, H / 3)); fine.replaceChildren(); fine.classList.remove('in'); lost.hidden = true;
+      setTimeout(async () => {
+        if (me !== turn) return; if (root.dataset.net === 'off'){ lost.hidden = false; return; }
+        const cv = await slow(i, W * k, H * k, () => me === turn); if (cv){ fine.replaceChildren(cv); fine.classList.add('in'); }
+      }, 450);
     }
     function fillIn(i){
       const w = WORK[i]; now = i; load(i); $('.nth').textContent = `${i + 1} / ${WORK.length}`; $('h4').textContent = w.n; $('.size').textContent = `${w.s}　${w.y}`; $('.text1').textContent = w.t; paintKeep('');
@@ -1092,52 +1273,56 @@ IT.photo = US.item({
     // せまい画面で、見る画面を出す場所。一覧のうち、いま見えている所に合わせる（ページの上に帯が残る時は、その下から）
     function place(){
       const r = box(root), to = Math.min(r.bottom, innerHeight); let from = Math.max(r.top, 0); while (from < to - 200 && !root.contains(document.elementFromPoint(r.x + r.width / 2, from + 1))) from += 8;
-      const tall = Math.min(r.height, 760, Math.max(620, to - from)), top = from - r.top + Math.max(0, (to - from - tall) / 2);
+      // 低い画面では、写真の方を低くする。下のボタンは、いつも見えている
+      const tall = Math.min(r.height, 760, Math.max(500, to - from)), top = from - r.top + Math.max(0, (to - from - tall) / 2);
       root.style.setProperty('--tall', tall + 'px'); root.style.setProperty('--top', Math.max(0, Math.min(r.height - tall, top)) + 'px');
     }
     // 一覧が大きくなっていても、元の大きさでの場所を出す
     function home(i){ const e = cell(i).querySelector('.im'), r = box(root); let x = 0, y = 0; for (let n = e; n && n !== root; n = n.offsetParent){ x += n.offsetLeft; y += n.offsetTop; } return new DOMRect(r.x + x, r.y + y, e.offsetWidth, e.offsetHeight); }
     const aim = (i) => { const e = home(i), r = box(root); shelf.style.transformOrigin = `${e.x - r.x + e.width / 2}px ${e.y - r.y + e.height / 2}px`; };
-    function open(i){ if (soon()) return; moved = performance.now(); look.style.pointerEvents = 'none'; setTimeout(() => { look.style.pointerEvents = ''; }, 400);
-      const from = look.hidden ? home(i) : box(photo); if (look.hidden) place(); look.hidden = false; look.classList.add('off'); fillIn(i); aim(i); shelf.classList.add('near'); shelf.inert = true; fly(from, (photo.getAnimations().forEach((x) => x.cancel()), box(photo))); void look.offsetWidth; look.classList.remove('off'); $('h4').focus({ preventScroll:true }); if (root.clientWidth <= 600) look.scrollIntoView({ block:'nearest', behavior:calm ? 'instant' : 'smooth' }); }
+    function open(i){ swap();
+      const from = look.hidden ? home(i) : box(photo); if (look.hidden) place(); look.hidden = false; look.classList.add('off'); fillIn(i); aim(i); shelf.classList.add('near'); shelf.inert = true; fly(from, (photo.getAnimations().forEach((x) => x.cancel()), box(photo))); void look.offsetWidth; look.classList.remove('off'); $('h4').focus({ preventScroll:true }); toView(look); }
     function close(e){      // e は、ボタンで閉じた時だけ入る。Esc で閉じた時は2度押しの心配が無いので、すぐ次の写真を開ける
-      if (now < 0) return; const i = now, from = box(photo); now = -1; moved = e ? performance.now() : -999; cell(i).scrollIntoView({ block:'nearest', behavior:'instant' }); aim(i); look.classList.add('off'); shelf.classList.remove('near'); shelf.inert = false; cell(i).focus({ preventScroll:true });
+      if (now < 0) return; const i = now, from = box(photo); now = -1; if (e) swap(); else moved = -999; cell(i).scrollIntoView({ block:'nearest', behavior:'instant' }); aim(i); look.classList.add('off'); shelf.classList.remove('near'); shelf.inert = false; cell(i).focus({ preventScroll:true });
       fly(from, home(i), () => { if (now < 0){ look.hidden = true; photo.getAnimations().forEach((x) => x.cancel()); turn++; } });
     }
-    function step(d){ const i = now + d; if (now < 0 || i < 0 || i >= WORK.length) return; fillIn(i); if (!calm) photo.animate([{ transform:`translateX(${d * 36}px) scale(.96)`, opacity:0 }, {}], { duration:260, easing:'cubic-bezier(.22, .85, .25, 1)' }); }
+    function step(d){ const i = now + d; if (now < 0 || i < 0 || i >= WORK.length) return; fillIn(i); toView(photo); if (!calm) photo.animate([{ transform:`translateX(${d * 36}px) scale(.96)`, opacity:0 }, {}], { duration:260, easing:'cubic-bezier(.22, .85, .25, 1)' }); }
     root.querySelectorAll('li button').forEach((b) => b.addEventListener('click', () => open(+b.dataset.i)));
     $('.shut').addEventListener('click', close); $('.prev').addEventListener('click', () => step(-1)); $('.next2').addEventListener('click', () => step(1)); $('.retry').addEventListener('click', () => { $('h4').focus({ preventScroll:true }); load(now); });      // もう一度読むボタンは消えるので、焦点は題へ
-    $('.hold2').addEventListener('click', () => { if (soon()) return; moved = performance.now(); const y = !kept.has(now); y ? kept.add(now) : kept.delete(now); cell(now).querySelector('em').hidden = !y; paintKeep(y ? '' : '取り置きをやめました。'); });
-    root.addEventListener('mousedown', (e) => { if (soon()) e.preventDefault(); });      // 入れかわった直後は、押しても焦点を動かさない
-    look.addEventListener('keydown', (e) => { const f = { Escape:() => close(), ArrowLeft:() => step(-1), ArrowRight:() => step(1) }[e.key]; if (f){ e.preventDefault(); f(); } });
-    let x0 = null; photo.addEventListener('pointerdown', (e) => { x0 = e.clientX; }); photo.addEventListener('pointerup', (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 48) step(e.clientX < x0 ? 1 : -1); x0 = null; });      // 横へはらうと前後へ
-    return () => { turn++; };
+    $('.hold2').addEventListener('click', () => { swap(); const y = !kept.has(now); y ? kept.add(now) : kept.delete(now); cell(now).querySelector('em').hidden = !y; paintKeep(y ? '' : '取り置きをやめました。'); toView($('.keep')); });
+    // キーは、ページ全体で受ける。焦点が外へ出ていても、Esc で閉じる。Tab は、見る画面の中で回す
+    function onKey(e){
+      const at = document.activeElement; if (now < 0 || (at !== document.body && !root.contains(at))) return;      // ページのほかの部品を使っている時は、じゃましない
+      const f = { Escape:() => close(), ArrowLeft:() => step(-1), ArrowRight:() => step(1) }[e.key]; if (f){ e.preventDefault(); f(); } if (e.key !== 'Tab') return;
+      const all = [...look.querySelectorAll('button')].filter((b) => !b.closest('[hidden]')), i = all.indexOf(at); if (i < 0 || i === (e.shiftKey ? 0 : all.length - 1)){ e.preventDefault(); all.at(e.shiftKey ? -1 : 0).focus(); }
+    }
+    document.addEventListener('keydown', onKey);
+    let x0 = null; photo.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; x0 = e.clientX; try{ photo.setPointerCapture(e.pointerId); }catch(_){} }); photo.addEventListener('pointercancel', () => { x0 = null; }); photo.addEventListener('pointerup', (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 48) step(e.clientX < x0 ? 1 : -1); x0 = null; });      // 横へはらうと前後へ
+    return () => { gone = true; turn++; document.removeEventListener('keydown', onKey); };
   },
   states:[
-    { t:'一覧', note:'どの写真も押せます。Tab キーでも順に選べます。' },
+    { t:'一覧', note:'どの写真も押せます。Tab キーでも順に選べます。', do:async (u) => { for (let i = 0; i < 40 && !u.$$('li:last-child canvas').length; i++) await u.wait(100); } },
     { t:'大きくした', note:'写真は一覧の場所から0.4秒で大きくなり、細かい写真に替わります。', do:async (u) => { await u.wait(80); u.click('[data-i="4"]'); await u.wait(950); } },
     { t:'次へ進んだ', note:'左右の矢印キーや、横へはらう動きでも進めます。最後の作品では「次の作品」が薄くなります。', do:async (u) => { await u.wait(80); u.click('[data-i="6"]'); await u.wait(500); u.click('.next2'); await u.wait(750); } },
     { t:'取り置いた', note:'いつまで取り置くかを出し、やめることもできます。', do:async (u) => { await u.wait(80); u.click('[data-i="1"]'); await u.wait(900); u.click('.hold2'); } },
     { t:'読み込めない', note:'写真が無くても、寸法と説明は読めて、取り置きも頼めます。', do:async (u) => { u.root.dataset.net = 'off'; await u.wait(80); u.click('[data-i="6"]'); await u.wait(600); delete u.root.dataset.net; } },
-    { t:'一覧へ戻った', note:'いま見ていた作品の場所へ縮んで戻ります。取り置きを頼んだ作品には「取り置き中」と出ます。', do:async (u) => { await u.wait(80); u.click('[data-i="1"]'); await u.wait(600); u.click('.next2'); await u.wait(400); u.click('.hold2'); u.click('.shut'); await u.wait(500); } },
+    { t:'一覧へ戻った', note:'いま見ていた作品の場所へ縮んで戻ります。取り置きを頼んだ作品には「取り置き中」と出ます。', do:async (u) => { await u.wait(80); u.click('[data-i="1"]'); await u.wait(600); u.click('.next2'); await u.wait(400); u.click('.hold2'); await u.wait(450); u.click('.shut'); await u.wait(500); } },
   ],
   from:[['motion-3d/space', '額の中へ：絵だと思った部屋に、入っていく', '見たい1枚へカメラが近づき、まわりは大きくなりながら外へ流れて消える']],
-  recipe:[['大きくなる・戻る', '0.42秒、cubic-bezier(.22, .85, .25, 1)'], ['まわりの一覧', '選んだ写真を中心に1.4倍になりながら、0.26秒で消える'], ['説明', '0.14秒おくれて、0.24秒で出る'], ['前後', '0.26秒。進む側から36px動いて入る'], ['細かい写真', '読めたら0.25秒で重ねて替える'], ['はらう長さ', '横へ48px以上で次へ']],
+  recipe:[['大きくなる・戻る', '0.42秒、cubic-bezier(.22, .85, .25, 1)'], ['まわりの一覧', '選んだ写真を中心に1.4倍になりながら、0.12秒で消える'], ['説明', '0.14秒おくれて、0.2秒で出る'], ['前後', '0.26秒。進む側から36px動いて入る'], ['細かい写真', '読めたら0.25秒で重ねて替える'], ['はらう長さ', '横へ48px以上で次へ']],
   reduce:'大きくなる途中と、一覧が近づく動きを省きます。写真と説明がすぐ入れかわり、戻る場所は同じです。',
   prompt:`焼きものの作品一覧から、写真を大きくして見る画面を作ってください。HTML・CSS・JavaScriptだけで作ります。
-【動き】一覧の写真を押すと、その写真が一覧の場所から0.42秒で大きくなり、左の大きな枠に収まる。同時に、一覧全体は押した写真を中心に1.4倍へ広がりながら0.26秒で消える（カメラが近づいた見え方）。右の説明は0.14秒おくれて出す。閉じると、いま見ている作品の一覧の場所へ縮んで戻る。途中で閉じても、その位置から戻る。
-【中身】「一月の窯出し」。1月24日（日）に窯から出した8点で、どれも1点だけ。取り置きは1月31日（日）まで。
-・灰青の飯碗 4,800円（口12.6cm、高さ6.2cm）／鉄黒の湯のみ 3,600円（口7.4cm、高さ8.6cm）
-・白い徳利 7,200円（胴9.0cm、高さ14.5cm）／藍の平皿 6,500円（直径21.0cm、高さ3.4cm）
-・緑釉の花入れ 9,800円（胴8.2cm、高さ19.8cm）／ふた付きの塩つぼ 8,400円（胴10.4cm、高さ11.0cm）
-・灰かぶりの大鉢 15,000円（口24.0cm、高さ9.6cm）／雪色のぐい呑み 2,800円（口6.0cm、高さ4.2cm）
-・大きく見る時は、作り方や使い心地の説明も1〜2文付ける
-【写真】1点ごとに、一覧用の小さい写真と、大きい写真の2つを用意する。写真がまだ無い時は、器の形をSVGで描いて代わりにする。はじめは小さい写真をそのまま大きくして見せ、細かい写真が読めたら0.25秒で替える。
-【前後】前・次のボタン、左右の矢印キー、横へ48px以上はらう動きで進む。何枚目かを「3 / 8」と書く。はしでは止まり、進めない方のボタンを薄くする。
-【状態】写真が読めない時は、枠の中に「もう一度読み込む」を出し、寸法・値段・説明はそのまま読める。取り置きを頼むと、いつまで取り置くかを出し、やめることもできる。一覧でも、その写真の角に「取り置き中」と書く。
-【使いやすさ】開いている間は一覧を押せなくし、Escキーで閉じる。閉じたら、その作品のボタンに焦点を戻す。開いた・ボタンで閉じた・取り置いた直後の0.4秒は押しても受けず、続けて押した2回目で、元に戻らないようにする。Escキーで閉じた時は、すぐ次の写真を開ける。
-【見た目】一覧は明るい灰色（#e3e5e4）に4列、見る画面は墨色（#1b1e1f）。スマホは2列で全部並べ、一覧の中だけのスクロールは作らない。見る画面は、いま見えている所に、写真を上、説明を下にして出す。
-【動きを減らす設定】大きくなる途中を省き、すぐ切りかえる。`,
+【動き】一覧の写真を押すと、その写真が一覧の場所から0.42秒で大きくなり、左の枠に収まる。同時に、一覧は1.4倍へ広がりながら0.12秒で消える。閉じると、いま見ている作品の場所へ縮んで戻る。
+【中身】「一月の窯出し」。どれも1点だけ。取り置きは1月31日（日）まで。
+・灰青の飯碗 4,800円／鉄黒の湯のみ 3,600円／白い徳利 7,200円／藍の平皿 6,500円
+・緑釉の花入れ 9,800円／ふた付きの塩つぼ 8,400円／灰かぶりの大鉢 15,000円／雪色のぐい呑み 2,800円
+・大きく見る時は、寸法と作り方の説明を付ける
+【写真】小さい写真と大きい写真を用意する。まだ無い時は、canvasで、ろくろの形に光を当てて描く（釉のむら、ふちの厚み、窓の映りこみ、床の影）。光はどれも左上の手前から。細かい写真が読めるまでは、小さい写真を大きくして見せる。
+【前後】前・次のボタン、左右の矢印キー、横へ48px以上はらう動きで進む。「3 / 8」と書き、はしでは止まる。
+【状態】写真が読めない時は、枠の中に「もう一度読み込む」を出す。取り置きは、頼んだ後にやめられる。頼んだ作品は、一覧にも「取り置き中」と書く。
+【使いやすさ】開いている間は一覧を inert にし、Tabキーは見る画面の中で回す。Escキーで閉じ、その作品のボタンに焦点を戻す。押した結果が画面の外に出る時は、見える所まで送る。入れかわって0.4秒は、同じ場所を続けて押した2回目と、Enterの押しっぱなしだけを止める。
+【見た目】一覧は明るい灰色（#e3e5e4）に4列、見る画面は墨色（#1b1e1f）。スマホは2列。見る画面は写真を上、説明を下に置き、低い画面でも下のボタンが切れないようにする。
+【動きを減らす設定】途中を省き、すぐ切りかえる。`,
 });
 
 IT.drop = US.item({
@@ -1168,6 +1353,7 @@ IT.drop = US.item({
     </div>`,
   css:`
     .ud-drop{
+      text-wrap:pretty; word-break:auto-phrase;      /* 言葉の途中や、1字だけ残る所で折り返さない */
       --main:#00739a;        /* 会社の色（藍のインキ） */
       --ink:#15191c; --sub:#535e65; --line:#c3cbd0; --table:#cfd6da; --bad:#b4123f; --focus:#0f62fe;
       --up:64px;             /* 近づいた時に持ち上がる高さ */
@@ -1200,16 +1386,16 @@ IT.drop = US.item({
     .ud-drop .spec b{ color:var(--ink); font-size:16px; font-variant-numeric:tabular-nums; }
     .ud-drop ul{ list-style:none; margin:0; padding:0; border-top:2px solid var(--ink); }
     .ud-drop li{ position:relative; display:grid; grid-template-columns:64px minmax(0, 1fr) auto; align-items:center; gap:0 8px; min-height:76px; padding:8px 0; border-bottom:1px solid var(--line); font-size:14px; line-height:1.55; }
-    .ud-drop li > b{ font-size:15px; } .ud-drop li strong{ display:block; font-size:15px; font-weight:600; overflow-wrap:anywhere; } .ud-drop li span{ color:var(--sub); font-variant-numeric:tabular-nums; }
+    .ud-drop li > b{ font-size:15px; } .ud-drop li strong{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font-size:15px; font-weight:600; overflow-wrap:anywhere; }      /* 長い名前は2行まで */ .ud-drop li span{ color:var(--sub); font-variant-numeric:tabular-nums; }
     .ud-drop li i{ position:absolute; left:0; right:0; bottom:-2px; height:3px; background:var(--main); transform-origin:left; transform:scaleX(0); }
     .ud-drop li button{ min-width:44px; min-height:44px; padding:0 8px; margin-right:-8px; border:0; background:none; color:var(--main); font-size:14px; font-weight:700; text-decoration:underline; text-underline-offset:4px; cursor:pointer; }
-    .ud-drop .why{ margin:auto 0 12px; padding-top:20px; font-size:14px; line-height:1.7; }
+    .ud-drop .why{ margin:auto 0 12px; padding-top:20px; box-sizing:border-box; min-height:calc(3.4em + 20px); font-size:14px; line-height:1.7; }
     .ud-drop .submit{ min-height:52px; border:1px solid var(--main); border-radius:2px; background:var(--main); color:#fff; font-size:16px; font-weight:700; cursor:pointer; }
     .ud-drop .submit:hover{ background:#005a79; } .ud-drop .submit[aria-disabled=true]{ background:#e4e8ea; border-color:#e4e8ea; color:#57626a; cursor:default; }
     .ud-drop .submit.undo2{ background:#fff; color:var(--main); }
     .ud-drop button:focus-visible{ outline:3px solid var(--focus); outline-offset:3px; }
     @container (max-width:760px){
-      .ud-drop .page{ grid-template-columns:minmax(0, 1fr); } .ud-drop .table{ grid-template-rows:auto auto; } .ud-drop .desk{ --up:44px; gap:24px; margin:clamp(28px, 6.4cqi, 48px) 0 4px; } .ud-drop .hintline{ padding:0 16px 16px; }
+      .ud-drop .page{ grid-template-columns:minmax(0, 1fr); } .ud-drop .table{ grid-template-rows:auto auto; } .ud-drop .desk{ --up:44px; gap:24px; margin:clamp(28px, 6.4cqi, 48px) 0 4px; } .ud-drop .hintline{ box-sizing:content-box; min-height:5.5em; padding:0 16px 16px; }      /* 2行の文でも、下のボタンが動かない高さ */
       .ud-drop .job{ padding:24px 16px; } .ud-drop .side{ font-size:22px; } .ud-drop li{ grid-template-columns:48px minmax(0, 1fr) auto; }
     }
     @media (prefers-reduced-motion:reduce){ .ud-drop{ --t:.01s; } }`,
@@ -1219,7 +1405,8 @@ IT.drop = US.item({
     const mb = (n) => n < 1e5 ? Math.max(1, Math.round(n / 1e3)) + 'KB' : (n / 1e6).toFixed(1) + 'MB'; let asked = 'front', sent = false;
     // 続けて押した2回目は受けない（「はずす」が「戻す」に、「入稿する」が「取り消す」に、同じ場所で入れかわるため）
     const last = {}, turns = {}, again = (k) => { const t = performance.now(), hit = t - (last[k] ?? -999) < 400; if (!hit) last[k] = t; return hit; };
-    const say = (b, s = '', bad) => { hint.className = 'hintline' + (bad ? ' bad' : ''); hint.replaceChildren(Object.assign(document.createElement('b'), { textContent:b }), s); };
+    let fade = 0; const say = (b, s = '', bad) => { clearTimeout(fade); hint.className = 'hintline' + (bad ? ' bad' : ''); hint.replaceChildren(Object.assign(document.createElement('b'), { textContent:b }), s); };
+    const short = (s) => s.length > 30 ? s.slice(0, 18) + '…' + s.slice(-10) : s;      // 知らせの文では、長い名前のまん中を略す。終わりの「うら.pdf」は残す
     const full = () => Object.values(files).every((x) => x && !x.up);
     const rest = () => sent ? say('入稿ずみです', '紙を替える時は、先に「入稿を取り消す」を押してください。') : full() ? say('2枚ともそろいました', '紙を押すと、別のPDFに替えられます。') : say('PDFを紙の上へ落とす', '紙を押して選べます。1つ20MBまで。');
 
@@ -1228,7 +1415,7 @@ IT.drop = US.item({
       const had = $('ul').contains(document.activeElement) && document.activeElement.closest('li').dataset.k;      // 作り直しても、焦点は同じ行に残す
       $('ul').replaceChildren(...Object.keys(SIDE).map((k) => {
         const f = files[k], g = gone[k], li = document.createElement('li'); li.dataset.k = k; li.innerHTML = '<b></b><div><strong></strong><span></span></div><button type="button"></button><i></i>';
-        li.querySelector('b').textContent = SIDE[k]; li.querySelector('strong').textContent = f ? f.name : 'まだありません'; li.querySelector('span').textContent = !f ? (g ? `${g.name} をはずしました` : 'PDF、A4、塗り足し3mm') : f.up ? `送っています　${mb(f.size)}` : `届きました　${mb(f.size)}`;
+        li.querySelector('b').textContent = SIDE[k]; li.querySelector('strong').textContent = f ? f.name : 'まだありません'; li.querySelector('strong').title = f ? f.name : ''; li.querySelector('span').textContent = !f ? (g ? `${short(g.name)} をはずしました` : 'PDF、A4、塗り足し3mm') : f.up ? `送っています　${mb(f.size)}` : `届きました　${mb(f.size)}`;
         const b = li.querySelector('button'); b.textContent = !f ? (g ? '戻す' : '選ぶ') : f.up ? 'やめる' : 'はずす'; b.setAttribute('aria-label', `${SIDE[k]}のPDFを${b.textContent}`); b.hidden = sent; b.addEventListener('click', () => { if (!again(k)) f ? take(k) : g ? undo(k) : ask(k); }); return li;
       })); if (had && !sent) focusRow(had);
       for (const k in SIDE){ const p = slot(k).querySelector('.sheet'), f = files[k]; slot(k).classList.toggle('has', !!f); p.toggleAttribute('aria-disabled', sent); if (sent) p.setAttribute('aria-disabled', 'true');
@@ -1237,13 +1424,13 @@ IT.drop = US.item({
       $('.why').textContent = sent ? '入稿を受け付けました。1月29日（金）までに、刷る前の確かめの絵を送ります。' : lack.length ? `${lack.map((k) => SIDE[k]).join('と')}のPDFがそろうと、入稿できます。` : 'おもてとうらがそろいました。';
     }
     const ask = (k) => { if (sent) return rest(); asked = k; pick.value = ''; pick.click(); }, focusRow = (k) => $(`li[data-k=${k}] button`).focus({ preventScroll:true });
-    function take(k){ const f = files[k]; if (f.run) f.run.cancel(); files[k] = f.up ? f.was : null; gone[k] = f.up ? f.off : f; paint(); f.up && f.was ? say('送るのをやめました', `前の ${f.was.name} のままです。`) : rest(); focusRow(k); }
-    function undo(k){ files[k] = gone[k]; gone[k] = null; paint(); say(`「${SIDE[k]}」に戻しました`, files[k].name); focusRow(k); }
+    function take(k){ const f = files[k]; if (f.run) f.run.cancel(); files[k] = f.up ? f.was : null; gone[k] = f.up ? f.off : f; paint(); f.up && f.was ? say('送るのをやめました', `前の ${short(f.was.name)} のままです。`) : rest(); focusRow(k); }
+    function undo(k){ files[k] = gone[k]; gone[k] = null; paint(); say(`「${SIDE[k]}」に戻しました`, short(files[k].name)); focusRow(k); }
 
     /* ---- 受け取る。at は落とした場所（無ければ、上から置く） ---- */
     async function wrong(f){      // 受け取れない時だけ、[見出し, 直し方] を返す
-      const kind = (f.name.split('.').pop() || '').toUpperCase();
-      if (kind !== 'PDF') return [`${kind}は受け取れません`, 'PDFに書き出してから、もう一度落としてください。'];
+      const dot = f.name.lastIndexOf('.'), kind = dot > 0 ? f.name.slice(dot + 1).toUpperCase() : '';
+      if (kind !== 'PDF') return [`${/^\w{1,5}$/.test(kind) ? kind : 'この種類'}は受け取れません`, 'PDFに書き出してから、もう一度落としてください。'];
       if (f.size > LIMIT) return [mb(f.size) === '20.0MB' ? '20MBを少しこえています' : `${mb(f.size)}は大きすぎます`, '20MBまでです。写真の細かさを350dpiにすると、小さくなります。'];
       if (!(await f.slice(0, 5).text()).startsWith('%PDF')) return ['PDFとして開けません', 'ファイルがこわれているか、名前だけがPDFです。書き出し直してください。'];
     }
@@ -1255,10 +1442,10 @@ IT.drop = US.item({
     }
     async function put(k, f, at){      // 断った時は true を返す
       settle(); const n = turns[k] = (turns[k] || 0) + 1, ng = await wrong(f); if (n !== turns[k] || sent) return true;      // 調べている間に別の物を置いたら、後の物を使う
-      if (ng){ say(...ng, true); return true; }
+      if (ng){ say(...ng, true); toView(hint); return true; }
       const old = files[k], mid = old?.up; if (old?.run) old.run.cancel();
       const me = files[k] = { name:f.name, size:f.size, up:true, was:mid ? old.was : old, off:mid ? old.off : gone[k] }; gone[k] = null; paint();      // was と off は、「やめる」を押した時に戻す、前のPDFとはずした物
-      land(k, at); say(`「${SIDE[k]}」に置きました`, f.name);
+      land(k, at); say(`「${SIDE[k]}」に置きました`, short(f.name));
       // ここを、自分のサーバーへ送る処理に替える（この見本では1.6秒で届いたことにする）
       me.run = $(`li[data-k=${k}] i`).animate([{ transform:'scaleX(0)' }, { transform:'scaleX(1)' }], { duration:1600, easing:'linear' });
       me.run.onfinish = () => { if (files[k] !== me) return; me.up = false; me.run = null; paint(); if (full()) rest(); };
@@ -1272,25 +1459,34 @@ IT.drop = US.item({
     let depth = 0; const settle = () => { depth = 0; root.querySelectorAll('.slot').forEach((s) => s.classList.remove('up', 'refuse')); };
     const near = (e) => ['front', 'back'].map((k) => { const r = slot(k).getBoundingClientRect(); return [k, Math.abs(e.clientX - r.x - r.width / 2)]; }).sort((a, b) => a[1] - b[1])[0][0];
     table.addEventListener('dragenter', (e) => { e.preventDefault(); depth++; });
-    table.addEventListener('dragleave', () => { if (--depth <= 0){ settle(); rest(); } });
+    // 断った物は、放すと drop ではなく dragleave が起きる。理由を読めるように、8秒か、次の操作まで残す
+    table.addEventListener('dragleave', () => { if (--depth > 0) return; settle(); if (hint.classList.contains('bad')) fade = setTimeout(rest, 8000); else rest(); });
     table.addEventListener('dragover', (e) => {
       e.preventDefault(); if (sent){ e.dataTransfer.dropEffect = 'none'; return rest(); }
       const all = [...e.dataTransfer.items].filter((i) => i.kind === 'file'), k = near(e), type = all.map((i) => i.type).find((t) => t && t !== 'application/pdf') || '', many = all.length > 2, ok = !type && !many; e.dataTransfer.dropEffect = ok ? 'copy' : 'none';
       root.querySelectorAll('.slot').forEach((s) => { s.classList.toggle('up', ok && (all.length === 2 || s.dataset.k === k)); s.classList.toggle('refuse', !ok); });
-      if (many) say('一度に置けるのは2つまでです', 'おもてとうらのPDFを選んで、持ってきてください。', true); else if (ok && all.length === 2) say('放すと、おもてとうらに1つずつ入ります'); else if (ok) say(`放すと「${SIDE[k]}」に入ります`, files[k] ? `今の ${files[k].name} と入れかわります。` : ''); else say(`${(type.split('/')[1] || 'この種類').toUpperCase()}は受け取れません`, 'PDFに書き出してから、持ってきてください。', true);
+      if (many) say('一度に置けるのは2つまでです', 'おもてとうらのPDFを選んで、持ってきてください。', true); else if (ok && all.length === 2) say('放すと、おもてとうらに1つずつ入ります'); else if (ok) say(`放すと「${SIDE[k]}」に入ります`, files[k] ? `今の ${short(files[k].name)} と入れかわります。` : ''); else say(`${(type.split('/')[1] || 'この種類').toUpperCase()}は受け取れません`, 'PDFに書き出してから、持ってきてください。', true);
     });
     table.addEventListener('drop', (e) => { e.preventDefault(); const list = [...e.dataTransfer.files]; if (list.length && !sent) putAll(list, near(e), { x:e.clientX, y:e.clientY }); else { settle(); rest(); } });
     for (const n of ['dragover', 'drop']) root.addEventListener(n, (e) => e.preventDefault());      // 枠の外に落としても、画面が切りかわらない
     root.querySelectorAll('.sheet').forEach((b) => b.addEventListener('click', () => ask(b.closest('.slot').dataset.k)));
     pick.addEventListener('change', () => { if (pick.files[0]) put(asked, pick.files[0]); });
-    submit.addEventListener('click', () => { if (submit.getAttribute('aria-disabled') === 'true' || again('submit')) return; sent = !sent; gone.front = gone.back = null; paint(); sent ? say('印刷の準備を始めます') : say('入稿を取り消しました', 'PDFは残っています。替えてから、もう一度入稿できます。'); });
+    submit.addEventListener('click', () => { toView($('.why')); if (submit.getAttribute('aria-disabled') === 'true' || again('submit')) return; sent = !sent; gone.front = gone.back = null; paint(); if (!sent) $('.why').textContent = '入稿を取り消しました。2枚のPDFは残っています。'; sent ? say('印刷の準備を始めます') : say('入稿を取り消しました', 'PDFは残っています。替えてから、もう一度入稿できます。'); });
+    // 続けて押した2回目が、送って動いた画面の別の所に当たっても、焦点を外さない
+    let tap = { t:-999 }; root.addEventListener('mousedown', (e) => {
+      if (e.timeStamp - tap.t < 400 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 24 && !e.target.closest('input, textarea')) e.preventDefault();
+      else tap = { t:e.timeStamp, x:e.clientX, y:e.clientY };
+    });
+    // 自分で押した結果が画面の外に出る時だけ、見える所まで送る
+    let real = false; for (const n of ['click', 'drop', 'change']) root.addEventListener(n, (e) => { real = e.isTrusted; }, true); const toView = (e) => { if (real) e.scrollIntoView({ block:'nearest', behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); };
+    root.addEventListener('keydown', (e) => { if (e.repeat && ['Enter', ' '].includes(e.key) && e.target.tagName === 'BUTTON') e.preventDefault(); });      // キーの押しっぱなしは、1回だけ数える
     rest(); paint();
-    return () => { for (const k in files) if (files[k]?.run) files[k].run.cancel(); };
+    return () => { clearTimeout(fade); for (const k in files) if (files[k]?.run) files[k].run.cancel(); };
   },
   states:[
     { t:'何もない', note:'紙を押すか、パソコンのPDFを引っぱってきて、試せます。' },
     { t:'近づいた', note:'入る側の紙だけが64px持ち上がり、影が離れてぼけます。', do:async (u) => { await u.wait(80); bring(u, '春まつり_おもて.pdf', 'application/pdf', 2.4e6, 'dragover'); } },
-    { t:'ちがう種類', note:'放す前に断ります。紙は持ち上がりません。', do:async (u) => { await u.wait(80); bring(u, '店の写真.jpg', 'image/jpeg', 3e6, 'dragover'); } },
+    { t:'ちがう種類', note:'放す前に断ります。紙は持ち上がりません。理由は、放した後も8秒残ります。', do:async (u) => { await u.wait(80); bring(u, '店の写真.jpg', 'image/jpeg', 3e6, 'dragover'); } },
     { t:'置いた', note:'紙が机へおりて影がくっつき、送り始めます。「やめる」で取り消せます。', do:async (u) => { await u.wait(80); bring(u, '春まつり_おもて.pdf', 'application/pdf', 2.4e6, 'dragover'); await u.wait(300); bring(u, '春まつり_おもて.pdf', 'application/pdf', 2.4e6, 'drop'); await u.wait(500); } },
     { t:'大きすぎる', note:'今の大きさと上限、小さくする方法を書きます。', do:async (u) => { bring(u, '春まつり_高画質.pdf', 'application/pdf', 21.6e6, 'drop'); await u.wait(150); } },
     { t:'2枚そろった', note:'そろうまで押せなかった「入稿する」が、押せるようになります。', do:async (u) => { bring(u, '春まつり_おもて.pdf', 'application/pdf', 2.4e6, 'drop'); await u.wait(120); bring(u, '春まつり_うら.pdf', 'application/pdf', 1.1e6, 'drop', '[data-k=back]'); await u.wait(1900); } },
@@ -1301,15 +1497,18 @@ IT.drop = US.item({
   reduce:'持ち上がる途中と、おりる動きを省きます。持ち上がった形と影は出るので、どちらに入るかは分かります。',
   prompt:`印刷会社の入稿画面に、PDFを落とす枠を作ってください。HTML・CSS・JavaScriptだけで作ります。
 【形】48度たおした机（perspective 900px）の上に、断ち切りの印が付いたA4の紙を2枚、「おもて」「うら」と書いて並べる。右に注文の内容と、2つのファイルの一覧を置く。
-【動き】ファイルを近づけると、近い方の紙だけが0.26秒で64px持ち上がり、机の影が離れてぼける。放すと0.34秒で机におりて、影がくっつく。2つ同時に持ってきたら2枚とも持ち上げ、おもてとうらに1つずつ入れる（名前に「うら」とある方をうらへ）。3つ以上は断る。
+【動き】ファイルを近づけると、近い方の紙だけが0.26秒で64px持ち上がり、机の影が離れてぼける。放すと0.34秒で机におりて、影がくっつく。2つ同時なら、おもてとうらに1つずつ入れる（名前に「うら」とある方をうらへ）。
 【中身】
 ・注文：両面チラシの入稿。A4、2,000枚、2月3日（水）発送、18,400円
-・受け取る物：PDF、A4、塗り足し3mm、1つ20MBまで。小さい物の大きさはKBで書く
-・大きすぎる時：「写真の細かさを350dpiにすると、小さくなります。」
-・入稿した後：「入稿を受け付けました。1月29日（金）までに、刷る前の確かめの絵を送ります。」
-・紙の絵：おもては上に藍の帯と白い丸、うらは文の線と地図。どちらも四角と線だけで描く
-【状態】PDFでない物を近づけたら、放す前に紙を動かさず理由を出す。20MBをこえる物、中身がPDFでない物は、直し方まで書いて断る。送っている間は一覧に細い進みの線を出し、「やめる」で止められる。別のPDFに替えている途中でやめたら、前に届いていたPDFに戻す。届いた後は「はずす」で外せて、「戻す」で元に戻せる。2枚そろうまで「入稿する」は押せず、足りない側を書く。入稿したら、次に届く物と日にちを出し、紙は押せなくする。押したり落としたりした時は「入稿ずみです」と出す。入稿を取り消したら、PDFが残っていることを書く。ボタンの役目が替わった直後の0.4秒は押しても受けず、一覧を作り直しても焦点を同じ行に残す。
-【使いやすさ】紙は本物のボタンにし、押すとファイルを選べる（スマホとキーボードのため）。枠の外に落としても、画面が切りかわらないようにする。知らせは読み上げる。
+・受け取る物：PDF、A4、塗り足し3mm、1つ20MBまで
+・入稿した後：「1月29日（金）までに、刷る前の確かめの絵を送ります。」
+【状態】
+・PDFでない物と3つ以上は、放す前に、紙を動かさず断る。大きすぎる物、開けないPDFも、直し方を書いて断る。理由は、放した後も8秒か次の操作まで残す
+・送っている間は一覧に細い進みの線を出し、「やめる」で前の状態に戻す
+・届いた後は「はずす」で外せて、「戻す」で元に戻せる
+・2枚そろうまで「入稿する」は押せず、足りない側を書く。入稿した後は取り消せて、PDFは残す
+・長いファイル名は、2行で省略する
+【使いやすさ】紙は本物のボタンにし、押すとファイルを選べる。枠の外に落としても、画面が切りかわらない。押した結果が画面の外に出る時は、見える所まで送る。続けて押した2回目（0.4秒以内）と、Enterの押しっぱなしは受けない。
 【見た目】机は青みの灰色（#cfd6da）、強い色は藍（#00739a）だけ。角は丸めない。スマホでは紙を上、一覧を下にする。
 【動きを減らす設定】途中を省き、持ち上がった形だけ見せる。`,
 });
@@ -1327,12 +1526,13 @@ IT.floor = US.item({
       <div class="floor">
         <h4 aria-live="polite"></h4>
         <div class="space"><div class="plan" role="group" aria-label="見取り図"></div></div>
-        <p class="held"></p>
         <div class="deal"><p role="status"></p><div class="acts"><button type="button" class="alt2" hidden></button><button type="button" class="book">予約を申し込む</button></div></div>
+        <div class="held"></div>
       </div>
     </div>`,
   css:`
     .ud-hall{
+      text-wrap:pretty; word-break:auto-phrase;      /* 言葉の途中や、1字だけ残る所で折り返さない */
       --ink:#14181c; --sub:#50585f; --wall:#14181c;
       --pick:#ffd21f;        /* 選んだ所。画面でこの色はここだけ */
       --full:#dfe3e6;        /* 満室の床 */
@@ -1364,14 +1564,16 @@ IT.floor = US.item({
     /* 見取り図。すべり出た床が起き上がる */
     .ud-hall .space{ perspective:1100px; } .ud-hall .plan{ position:relative; height:280px; outline:3px solid var(--wall); background:#fff; } .ud-hall .plan.rise{ animation:ud-hall-rise .45s var(--ease); }
     @keyframes ud-hall-rise{ from{ opacity:.2; background:var(--pick); transform:translate(var(--fx), var(--fy)) rotateX(58deg) rotateZ(-36deg) scale(var(--fs)); } 25%{ opacity:1; } }      /* 選んだ床の場所と大きさから始める。値はJSで測る */
-    .ud-hall .held{ margin:14px 0 0; font-size:14px; line-height:1.6; } .ud-hall .held :is(b, span){ display:inline-block; margin-right:12px; } .ud-hall .held:empty{ display:none; }
+    .ud-hall .held{ margin:16px 0 0; font-size:15px; line-height:1.5; } .ud-hall .held:empty{ display:none; } .ud-hall .held ul{ list-style:none; margin:4px 0 0; padding:0; border-top:1px solid var(--wall); }
+    .ud-hall .held li{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; border-bottom:1px solid var(--full); font-variant-numeric:tabular-nums; }
+    .ud-hall .held button{ min-height:44px; padding:0 8px; margin-right:-8px; border:0; background:none; color:var(--ink); font-size:14px; font-weight:700; white-space:nowrap; text-decoration:underline; text-underline-offset:4px; cursor:pointer; } .ud-hall .held button:hover{ background:#fff6cf; }
     .ud-hall .rm{ position:absolute; display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; padding:12px 14px; border:0; outline:2px solid var(--wall); outline-offset:-1px; background:#fff; color:inherit; text-align:left; font-size:14px; line-height:1.5; cursor:pointer; overflow:hidden; }
     .ud-hall .rm b{ display:block; font-size:16px; } .ud-hall .rm em{ font-style:normal; font-weight:700; } .ud-hall .rm:hover{ background:#fff6cf; }
     .ud-hall .rm.full{ background:repeating-linear-gradient(45deg, #cdd3d7 0 1.5px, transparent 1.5px 9px), var(--full); color:#3c444a; }
     .ud-hall .rm.full :is(b, span, em){ background:inherit; background-image:none; } .ud-hall .rm[aria-pressed=true]{ background-color:var(--pick); color:var(--ink); }
     .ud-hall .rm.full[aria-pressed=true]{ background-image:repeating-linear-gradient(45deg, #b89300 0 1.5px, transparent 1.5px 9px); } .ud-hall .rm i{ font-style:normal; display:inline-block; white-space:nowrap; } .ud-hall .rm i:first-of-type{ margin-right:8px; }
     .ud-hall .rm.me{ background:var(--ink); color:#fff; } .ud-hall .pub{ position:absolute; display:grid; place-items:center; outline:2px solid var(--wall); outline-offset:-1px; background:#fff; font-size:14px; color:var(--sub); }
-    .ud-hall .deal{ display:flex; align-items:center; gap:12px 20px; margin-top:auto; padding-top:18px; min-height:84px; } .ud-hall .deal p{ flex:1; margin:0; font-size:15px; line-height:1.6; }
+    .ud-hall .deal{ display:flex; align-items:center; gap:12px 20px; padding-top:18px; min-height:84px; } .ud-hall .deal p{ flex:1; margin:0; font-size:15px; line-height:1.6; }
     .ud-hall .deal p b{ display:block; font-size:17px; } .ud-hall .deal.err p b{ color:var(--bad); } .ud-hall .acts{ display:flex; gap:8px; }
     .ud-hall .deal button{ min-height:52px; padding:0 20px; border:2px solid var(--ink); border-radius:0; background:var(--ink); color:#fff; font-size:16px; font-weight:700; white-space:nowrap; cursor:pointer; }
     .ud-hall .deal button:hover{ background:#3c444a; } .ud-hall .deal .book[aria-disabled=true]{ background:#e6e9eb; border-color:#e6e9eb; color:#555e65; cursor:default; }
@@ -1383,7 +1585,7 @@ IT.floor = US.item({
     @container (max-width:480px){
       .ud-hall .pickers{ padding:20px 16px 40px; } .ud-hall .floor{ padding:18px 16px 20px; } .ud-hall .rowsF label{ width:136px; padding:0 8px; } .ud-hall .rowsF span{ font-size:12px; } .ud-hall .tower{ left:136px; }
       .ud-hall .plate{ width:96px; height:64px; margin:-39px 0 0 -49px; } .ud-hall .page{ --out:20px; } .ud-hall .plan{ height:300px; } .ud-hall .rm{ padding:8px 6px; font-size:13px; }
-      .ud-hall .rm b{ font-size:13px; line-height:1.4; } .ud-hall .rm i{ display:block; } .ud-hall .deal{ flex-direction:column; align-items:stretch; } .ud-hall .acts > *{ flex:1; } .ud-hall .deal button{ padding:0 8px; font-size:15px; }
+      .ud-hall .rm b{ font-size:13px; line-height:1.4; } .ud-hall .rm i{ display:block; } .ud-hall .deal{ flex-direction:column; align-items:stretch; } .ud-hall .deal p{ flex:none; min-height:75px; } .ud-hall .acts > *{ flex:1; } .ud-hall .deal button{ padding:0 8px; font-size:15px; }
     }
     @media (prefers-reduced-motion:reduce){ .ud-hall{ --t:.01s; } .ud-hall .plan.rise{ animation:none; } }`,
   js:(root) => {
@@ -1396,7 +1598,7 @@ IT.floor = US.item({
       { t:'1階', s:'展示室・相談室', r:[['展示室', 60, 5400, [0, 0, 60, 60], [0, 1, 2]], ['相談室', 6, 800, [60, 0, 40, 60], []], ['受付と入り口', 0, 0, [0, 60, 100, 40]]] },
       { t:'地下1階', s:'音楽室', r:[['音楽室 大', 15, 2800, [0, 0, 58, 100], [1, 2]], ['音楽室 小', 6, 1600, [58, 0, 42, 100], [1]]] },
     ];
-    let slot = 1, lv = 1, room = -1, mine = [], busy = false, asking = false, timer = 0, bad = '', undone = '', moved = -999;      // mine は予約した物。'階,部屋,時間' を並べる
+    let slot = 1, lv = 1, room = -1, mine = [], busy = false, asking = false, timer = 0, bad = '', undone = '', moved = -999, last = {}, spot = {}, auto = null, from = null;      // mine は予約した物。'階,部屋,時間' を並べる
     const full = (r, s = slot) => r[4]?.includes(s), key = (l, i) => [l, i, slot].join(), isMine = (l, i) => mine.includes(key(l, i)), nameOf = (k) => { const [l, i, s] = k.split(','); return `${FLOOR[l].t} ${FLOOR[l].r[i][0]}（${SLOT[s][0]}）`; }, pos = ([x, y, w, h]) => `left:${x}%;top:${y}%;width:${w}%;height:${h}%`;
 
     $('.time').insertAdjacentHTML('beforeend', SLOT.map(([a, b], i) => `<label><input type="radio" name="ud-hall-s" value="${i}"${i === slot ? ' checked' : ''}>${a}<small>${b}</small></label>`).join(''));
@@ -1410,22 +1612,34 @@ IT.floor = US.item({
       const plan = $('.plan'), had = plan.contains(document.activeElement) ? document.activeElement.dataset.i : null;
       plan.innerHTML = f.r.map((r, i) => !r[2] ? `<div class="pub" style="${pos(r[3])}">${r[0]}</div>`
         : `<button type="button" class="rm${isMine(lv, i) ? ' me' : full(r) ? ' full' : ''}" data-i="${i}" aria-pressed="${i === room}" style="${pos(r[3])}"><span><b>${r[0]}</b><i>${r[1]}人</i><i>${yen(r[2])}</i></span>
-          <em>${isMine(lv, i) ? 'あなたの予約' : full(r) ? '満室' : i === room ? '選んでいます' : '空き'}</em></button>`).join('');
+          <em>${isMine(lv, i) ? 'あなたの予約' : full(r) ? '満室' : i === room ? '選択中' : '空き'}</em></button>`).join('');
       if (had) plan.querySelector(`[data-i="${had}"]`)?.focus({ preventScroll:true });
-      $('.held').innerHTML = mine.length ? `<b>あなたの予約</b>${mine.map((k) => `<span>${nameOf(k)}</span>`).join('')}` : '';
+      $('.held').innerHTML = mine.length ? `<b>あなたの予約</b><ul>${mine.map((k) => `<li>${nameOf(k)}<button type="button" data-k="${k}" aria-label="${nameOf(k)}の予約を取り消す">取り消す</button></li>`).join('')}</ul>` : '';
       if (rise){ plan.classList.remove('rise'); const p = $$('.plate')[lv], a = p.getBoundingClientRect(), b = $('.space').getBoundingClientRect(), put = (k, v) => plan.style.setProperty(k, v);
         put('--fx', a.x + a.width / 2 - b.x - b.width / 2 + 'px'); put('--fy', a.y + a.height / 2 - b.y - b.height / 2 + 'px'); put('--fs', p.offsetWidth / plan.offsetWidth); void plan.offsetWidth; plan.classList.add('rise'); }
       deal();
     }
-    const soon = () => performance.now() - moved < 400;      // ボタンの役目が替わった直後か。続けて押した2回目は受けない
+    // 続けて押した2回目は受けない。ボタンの役目が替わって0.4秒以内に、さっきと同じ場所を押した時だけ止める
+    const soon = () => performance.now() - moved < 400, swap = () => { moved = last.target ? performance.now() : -999; spot = last; queueMicrotask(() => { auto = document.activeElement; }); };
+    const twice = (e) => soon() && (e.clientX || e.clientY ? Math.hypot(e.clientX - spot.clientX, e.clientY - spot.clientY) < 24 : e.target === spot.target || e.target === auto);
+    // 自分で押した結果が画面の外に出る時だけ、見える所まで送る
+    const toView = (e) => { if (last.isTrusted) e.scrollIntoView({ block:'nearest', behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); };
+    // キーボードには場所が無いので、焦点が自動で移った先（auto）への Enter だけを2回目とみなす。押しっぱなしも受けない
+    root.addEventListener('keydown', (e) => {
+      if (!e.repeat) from = e.target; if (!['Enter', ' '].includes(e.key)) moved = -999;
+      else if (e.repeat ? e.target !== from || e.target.tagName === 'BUTTON' : soon() && e.target === auto) e.preventDefault();
+    }, true);
+    const shut = (e) => twice(e) || (busy && !e.target.closest('.book'));      // 申し込んでいる間も、ほかを押した事は受けない。fieldset を disabled にすると、押した時に焦点が消えるので使わない
+    root.addEventListener('click', (e) => { if (shut(e)){ e.preventDefault(); e.stopPropagation(); } last = e; }, true);
+    root.addEventListener('mousedown', (e) => { if (shut(e)) e.preventDefault(); });
     function deal(){
-      $$('fieldset').forEach((f) => { f.disabled = busy; }); $$('.rm').forEach((b) => b.setAttribute('aria-disabled', String(busy))); root.toggleAttribute('data-busy', busy);      // 返事を待つ間は、階も時間も部屋も選べない
+      $$('fieldset, .rm').forEach((b) => b.setAttribute('aria-disabled', String(busy))); root.toggleAttribute('data-busy', busy);      // 返事を待つ間は、階も時間も部屋も選べない
       const r = FLOOR[lv].r[room], p = $('.deal p'), book = $('.book'), alt = $('.alt2'), place = r ? `${FLOOR[lv].t} ${r[0]}` : ''; let can = false; alt.hidden = true; delete alt.dataset.s;
       const lend = FLOOR[lv].r.filter((x) => x[2]), shut = lend.filter((x) => full(x)).length; let head = shut === lend.length ? `${SLOT[slot][0]}は、どの部屋も満室です` : '借りる部屋を選んでください', more = !shut ? '' : shut === lend.length ? '押すと、空いている時間が出ます。' : 'しまの部屋は、この時間は満室です。';
       if (undone){ head = '予約を取り消しました'; more = `${undone}。料金はかかりません。`; can = !!r; }
       else if (bad){ head = bad; more = 'ほかの部屋か、ほかの時間を選んでください。料金はかかっていません。'; }
-      else if (asking){ head = `${r[0]}の予約を取り消しますか`; more = `${place}、2月10日（水）${SLOT[slot].join('（')}）。取り消すと、ほかの人が借りられます。`; alt.hidden = false; alt.textContent = '取り消す'; }
-      else if (r && isMine(lv, room)){ head = '予約を受け付けました'; more = `${place}、2月10日（水）${SLOT[slot].join('（')}）。前の日まで、料金なしで取り消せます。`; }
+      else if (asking){ head = `${r[0]}の予約を取り消しますか`; more = `${SLOT[slot].join('（')}）の分です。取り消すと、ほかの人が借りられます。`; alt.hidden = false; alt.textContent = '取り消す'; }
+      else if (r && isMine(lv, room)){ head = '予約を受け付けました'; more = `${r[0]}、${SLOT[slot][0]}。前の日まで、料金なしで取り消せます。`; }
       else if (r && full(r)){ const next = [0, 1, 2].filter((s) => !full(r, s)); head = `${r[0]}は、${SLOT[slot][0]}は満室です`;
         more = next.length ? `${next.map((s) => SLOT[s].join('（') + '）').join('と')}は空いています。` : 'この日は、どの時間も空いていません。';
         if (next.length){ alt.hidden = false; alt.dataset.s = next[0]; alt.textContent = SLOT[next[0]][0] + 'に替える'; } }
@@ -1433,18 +1647,23 @@ IT.floor = US.item({
       $('.deal').classList.toggle('err', !!bad); p.innerHTML = `<b>${head}</b>${more}`; const own = r && isMine(lv, room);
       book.textContent = busy ? '申し込んでいます' : asking ? '取り消さない' : own ? '予約を取り消す' : '予約を申し込む'; book.className = 'book' + (own ? ' back2' : ''); book.setAttribute('aria-disabled', String(busy || !(can || own))); book.hidden = !!alt.dataset.s;
     }
-    const change = (f, rise) => { if (busy) return; moved = -999; bad = undone = ''; asking = false; f(); paint(rise); };
+    const change = (f, rise) => { if (busy) return; bad = undone = ''; asking = false; f(); paint(rise); };
     $$('[name=ud-hall-f]').forEach((i) => i.addEventListener('change', () => { if (busy){ $$('[name=ud-hall-f]')[lv].checked = true; return; } change(() => { lv = +i.value; room = -1; }, true); }));
     $$('[name=ud-hall-s]').forEach((i) => i.addEventListener('change', () => { if (busy){ $$('[name=ud-hall-s]')[slot].checked = true; return; } change(() => { slot = +i.value; }); }));
-    $('.plan').addEventListener('click', (e) => { const b = e.target.closest('.rm'); if (b) change(() => { room = +b.dataset.i; }); });
-    $('.deal p').tabIndex = -1; root.addEventListener('mousedown', (e) => { if (soon()) e.preventDefault(); });      // 入れかわった直後は、押しても焦点を動かさない
-    $('.alt2').addEventListener('click', (e) => { if (soon()) return; const s = e.target.dataset.s; change(() => { if (s){ slot = +s; $$('[name=ud-hall-s]')[slot].checked = true; } else { const k = key(lv, room); mine = mine.filter((x) => x !== k); undone = nameOf(k); } }); moved = performance.now(); $(s ? '.book' : '.deal p').focus({ preventScroll:true }); });      // 取り消した後は、知らせの文へ。続けて Enter を押しても、また申し込まない
+    $('.plan').addEventListener('click', (e) => { const b = e.target.closest('.rm'); if (b){ change(() => { room = +b.dataset.i; }); toView($('.deal')); } });
+    // 一覧の行の「取り消す」。その部屋を開いて、1度確かめる
+    $('.held').addEventListener('click', (e) => {
+      const k = e.target.dataset.k; if (!k || busy) return; const [l, i, s] = k.split(',').map(Number);
+      change(() => { [lv, room, slot, asking] = [l, i, s, true]; $$('[name=ud-hall-f]')[l].checked = $$('[name=ud-hall-s]')[s].checked = true; }, l !== lv); swap(); $('.book').focus({ preventScroll:true }); toView($('.deal'));
+    });
+    $('.deal p').tabIndex = -1;
+    $('.alt2').addEventListener('click', (e) => { const s = e.target.dataset.s; change(() => { if (s){ slot = +s; $$('[name=ud-hall-s]')[slot].checked = true; } else { const k = key(lv, room); mine = mine.filter((x) => x !== k); undone = nameOf(k); } }); swap(); $(s ? '.book' : '.deal p').focus({ preventScroll:true }); toView($('.deal')); });      // 取り消した後は、知らせの文へ。続けて Enter を押しても、また申し込まない
     $('.book').addEventListener('click', () => {
-      if ($('.book').getAttribute('aria-disabled') === 'true' || soon()) return;
-      if (isMine(lv, room)){ const was = asking; change(() => { asking = !was; }); moved = performance.now(); return; }      // 1回目は確かめる。同じ場所は「取り消さない」になるので、2度押しでは消えない
+      if ($('.book').getAttribute('aria-disabled') === 'true') return;
+      if (isMine(lv, room)){ const was = asking; change(() => { asking = !was; }); swap(); toView($('.deal')); return; }      // 1回目は確かめる。同じ場所は「取り消さない」になるので、2度押しでは消えない
       bad = undone = ''; busy = true; deal();
       // ここを、自分のサーバーへ申し込む処理に替える（data-race="on" にすると、先に取られた時を試せる）
-      timer = setTimeout(() => { busy = false; const r = FLOOR[lv].r[room]; if (root.dataset.race === 'on'){ r[4].push(slot); bad = `${r[0]}は、今埋まりました`; room = -1; } else mine.push(key(lv, room)); paint(); moved = performance.now(); }, 1200);
+      timer = setTimeout(() => { busy = false; const r = FLOOR[lv].r[room]; if (root.dataset.race === 'on'){ r[4].push(slot); bad = `${r[0]}は、今埋まりました`; room = -1; } else mine.push(key(lv, room)); paint(); swap(); toView($('.deal')); }, 1200);
     });
     paint();
     return () => clearTimeout(timer);
@@ -1456,23 +1675,27 @@ IT.floor = US.item({
     { t:'満室の部屋', note:'断るだけでなく、同じ部屋が空いている時間を出し、1回で替えられます。', do:(u) => { u.click('[data-i="0"]'); } },
     { t:'申し込んでいる', note:'返事が来るまで、階も時間も変わりません（1.2秒で終わります）。', do:(u) => { u.click('[data-i="1"]'); u.click('.book'); } },
     { t:'先に取られた', note:'何が起きたかと、料金がかかっていないことを書きます。', do:async (u) => { u.root.dataset.race = 'on'; u.click('[data-i="1"]'); u.click('.book'); await u.wait(1300); delete u.root.dataset.race; } },
-    { t:'2つ予約した', note:'自分の部屋は黒くなり、建物の図でも同じ場所が黒くなります。取り消す時は、1度確かめます。', do:async (u) => { for (const i of [1, 2]){ u.click(`[data-i="${i}"]`); u.click('.book'); await u.wait(1300); } } },
+    { t:'2つ予約した', note:'自分の部屋は黒くなり、建物の図でも同じ場所が黒くなります。下の一覧の「取り消す」は、1度確かめてから取り消します。', do:async (u) => { for (const i of [1, 2]){ u.click(`[data-i="${i}"]`); u.click('.book'); await u.wait(1300); } } },
   ],
   from:[['motion-3d/space', '開く家：窓の灯りの正体が、部屋ごとに分かる', '建物の外の形と、中の部屋の場所を、ぴったり合わせて見せる'], ['motion-3d/ui', 'すわる前に、その席から見る劇場', '予約する前に、その場所を先に見せる']],
   recipe:[['床の向き', '58度たおし、36度回す（遠近は付けない）'], ['すべり出る長さ', '床の手前へ48px（スマホ20px）'], ['すべり出る速さ', '0.4秒、cubic-bezier(.2, .8, .2, 1)'], ['見取り図が起きる動き', '0.45秒。選んだ床の場所・大きさ・かたむきから、まっすぐへ'], ['1階ぶんの高さ', '52px。左の行と床がそろう'], ['色', '選んだ所 #ffd21f／線 #14181c／満室 #dfe3e6 にしま']],
   reduce:'床がすべる途中と、見取り図が起き上がる動きを省き、選んだ形にすぐ変わります。',
   prompt:`市の交流館の、会議室を予約する画面を作ってください。HTML・CSS・JavaScriptだけで作ります。
-【形】左に時間（午前・午後・夜）と階の一覧、その横に5枚の床を重ねた建物の図。床は58度たおして36度回し、遠近は付けない。1階ぶんを52pxにして、一覧の行と床の高さをそろえる。右に、選んだ階の見取り図と、申し込む所を置く。
-【動き】階を選ぶと、その床だけが0.4秒で手前へ48pxすべり出て黄色になり、同時に、同じ形の見取り図が、その床の場所・大きさ・かたむきから0.45秒で右へ起き上がる（始まりの場所はJSで測る）。
+【形】左に時間と階の一覧、その横に5枚の床を重ねた建物の図、右に選んだ階の見取り図と申し込む所。床は58度たおして36度回し、遠近は付けない。1階ぶんは52pxで、一覧の行とそろえる。
+【動き】階を選ぶと、その床だけが0.4秒で手前へ48pxすべり出て黄色になり、同じ形の見取り図が、床の場所から0.45秒で右へ起き上がる。
 【中身】2月10日（水）。時間は、午前9〜12時・午後13〜17時・夜18〜21時。はじめは3階の午後。
-・4階：ホール（300人、18,000円、午後は満室）、控え室1（10人、1,200円）、控え室2（10人、1,200円、午後は満室）
-・3階：会議室301（24人、2,400円、午前と午後は満室）、会議室302（24人、2,400円）、会議室303（12人、1,500円）、和室（20人、2,000円、夜は満室）、ろうか
-・2階：工作室（30人、3,200円、午前は満室）、会議室201（16人、1,800円、午後は満室）、会議室202（16人、1,800円）
-・1階：展示室（60人、5,400円、1日じゅう満室）、相談室（6人、800円）、受付と入り口
-・地下1階：音楽室 大（15人、2,800円、午後と夜は満室）、音楽室 小（6人、1,600円、午後は満室）
-・ろうかと受付は借りられない。予約は前の日まで、料金なしで取り消せる
-【状態】空きの部屋は白、満室はしま模様と「満室」の字、選んだ部屋は黄色と「選んでいます」、予約した部屋は黒と「あなたの予約」。満室の部屋を押したら、同じ部屋が空いている時間を書き、「夜に替える」を1回で押せるようにする。申し込んでいる間は、階・時間・部屋を薄くして選べなくし、二重に送らない。先に取られた時は、その部屋を満室に変え、料金がかかっていないことを書く。部屋はいくつでも予約でき、見取り図の下に「あなたの予約」を並べる。取り消す時は1度確かめ、取り消したら知らせる。確かめる時は、同じ場所のボタンを「取り消さない」にして、2度押しで消えないようにする。ボタンの役目が替わった直後の0.4秒は、押しても受けない。
-【使いやすさ】階と時間はラジオボタン、部屋はボタンで作り、キーボードだけで予約まで進める。階の行に、空いている部屋の数を書く。
+・4階：ホール（300人、18,000円）、控え室1・2（10人、1,200円）
+・3階：会議室301・302（24人、2,400円）、303（12人、1,500円）、和室（20人、2,000円）
+・2階：工作室（30人、3,200円）、会議室201・202（16人、1,800円）
+・1階：展示室（60人、5,400円、1日じゅう満室）、相談室（6人、800円）
+・地下1階：音楽室 大（15人、2,800円）、小（6人、1,600円）
+・午後は、ホール・控え室2・301・201・音楽室が満室。前の日まで、料金なしで取り消せる
+【状態】
+・空きは白、満室はしま、選んだ部屋は黄色、予約ずみは黒。字でも書く
+・満室の部屋を押したら、空いている時間と「夜に替える」を出す
+・申し込み中は、階・時間・部屋を選べなくする。先に取られた時は満室に変え、料金がかからないと書く
+・「あなたの予約」は1件1行にし、行ごとに「取り消す」を置いて、1度確かめる。一覧はボタンの下に置く。続けて押した2回目（0.4秒以内）と、Enterの押しっぱなしは止める
+【使いやすさ】階と時間はラジオボタン。階の行に、空いている部屋の数を書く。押した結果が画面の外に出る時は、見える所まで送る。
 【見た目】白地に黒の2pxの線、角は丸めない。強い色は黄色（#ffd21f）だけ。スマホでは上下に並べる。
 【動きを減らす設定】途中を省き、すぐ形を変える。`,
 });
@@ -1486,10 +1709,12 @@ IT.parcel = US.item({
         <div class="stand" role="img"><div class="ground">
           <div class="a4"><span>A4</span></div>
           <div class="cube goods"><i class="f1"></i><i class="f2"></i><i class="f3"></i><i class="f4"></i><i class="f6"></i></div>
-          <div class="cube carton"><i class="f1"></i><i class="f2"></i><i class="f3"></i><i class="f4"></i><i class="f5"></i><i class="w1"></i><i class="w2"></i><i class="w3"></i><i class="w4"></i><b class="d0"></b><b class="d1"></b><b class="d2"></b></div>
+          <div class="cube carton"><i class="f1"></i><i class="f2"></i><i class="f3"></i><i class="f4"></i><i class="f5"></i><i class="w1"></i><i class="w2"></i><i class="w3"></i><i class="w4"></i></div>
+          <div class="cube meas"><b class="d0"></b><b class="d1"></b><b class="d2"></b></div>
         </div></div>
-        <p class="key">図の青が荷物、茶色が箱。数字は「荷物 / 箱の内がわ」です。</p>
+        <p class="key"></p>
         <div class="dims" role="group" aria-label="荷物の寸法"></div>
+        <p class="soon" aria-hidden="true"></p>
         <label class="up2"><input type="checkbox"> 上下が決まっている（たおさない）</label>
       </div>
       <div class="right">
@@ -1506,36 +1731,42 @@ IT.parcel = US.item({
     @property --ud-box-d{ syntax:"<length>"; inherits:true; initial-value:100px; }
     @property --ud-box-h{ syntax:"<length>"; inherits:true; initial-value:100px; }
     .ud-box{
+      text-wrap:pretty; word-break:auto-phrase;      /* 言葉の途中や、1字だけ残る所で折り返さない */
       --kraft:#c8995c;       /* 段ボール。選んだ行も、この色 */
       --edge:#7d5526; --item:#4f7390;    /* 荷物 */
       --ink:#231b14; --sub:#625a52; --line:#d3d6d9; --bad:#b3261e; --focus:#1a5fb4;
-      --cm:3.9px;            /* 1cm を何pxで描くか */
+      --cm:3.7px;            /* 1cm を何pxで描くか */
       --t:.36s; --ease:cubic-bezier(.3, 1.3, .5, 1);
       color:var(--ink); background:#fff;
     }
     .ud-box .page{ display:grid; grid-template-columns:minmax(0, 1.45fr) minmax(300px, 1fr); }
-    .ud-box .stand{ position:relative; height:330px; background:#e6eaed; perspective:1300px; overflow:hidden; }
-    .ud-box .ground{ position:absolute; left:46%; top:70%; transform-style:preserve-3d; transform:rotateX(-26deg) rotateY(-34deg); }
+    .ud-box .stand{ position:relative; height:330px; background:radial-gradient(90% 90% at 40% 78%, #f0f3f5, #dbe1e5); perspective:1300px; overflow:hidden; }
+    .ud-box .ground{ position:absolute; left:49.5%; top:71%; transform-style:preserve-3d; transform:rotateX(-26deg) rotateY(-34deg); transition:left var(--t) ease-out, top var(--t) ease-out; }
     .ud-box .cube, .ud-box .cube > *, .ud-box .a4{ position:absolute; left:0; top:0; }
     .ud-box .cube{ transform-style:preserve-3d; --w:var(--ud-box-w); --d:var(--ud-box-d); --h:var(--ud-box-h); transition:--ud-box-w var(--t) var(--ease), --ud-box-d var(--t) var(--ease), --ud-box-h var(--t) var(--ease); }
     /* 面：1手前 2うしろ 3左 4右 5底 6上。床のまん中を0として置く */
     .ud-box .f1, .ud-box .f2{ width:var(--w); height:var(--h); transform:translate(-50%, -100%) translateZ(calc(var(--d) / 2)); } .ud-box .f2{ transform:translate(-50%, -100%) translateZ(calc(var(--d) / -2)); }
     .ud-box .f3, .ud-box .f4{ width:var(--d); height:var(--h); transform:translate(-50%, -100%) rotateY(90deg) translateZ(calc(var(--w) / -2)); } .ud-box .f4{ transform:translate(-50%, -100%) rotateY(90deg) translateZ(calc(var(--w) / 2)); }
     .ud-box .f5, .ud-box .f6{ width:var(--w); height:var(--d); transform:translate(-50%, -50%) rotateX(90deg); } .ud-box .f6{ transform:translateY(calc(var(--h) * -1)) translate(-50%, -50%) rotateX(90deg); }
-    .ud-box .goods i{ background:var(--item); } .ud-box .goods .f1{ background:#5d84a3; } .ud-box .goods .f6{ background:#86a9c3; } .ud-box .goods .f3, .ud-box .goods .f4{ background:#41617b; } .ud-box .goods{ transform:translateY(-1px); }
-    .ud-box .carton i{ background:var(--kraft); outline:1.5px solid var(--edge); } .ud-box .carton .f3{ background:#b58549; } .ud-box .carton .f5{ background:#a1743c; box-shadow:0 0 34px 10px rgb(40 30 20 / .3); }
+    /* 光は左の手前の上から。上の面がいちばん明るく、右の面が暗い */
+    .ud-box .goods i{ background:var(--item); } .ud-box .goods .f1{ background:linear-gradient(#668eae, #517794); } .ud-box .goods .f6{ background:linear-gradient(20deg, #9dbdd3, #82a6c0); } .ud-box .goods .f3, .ud-box .goods .f4{ background:linear-gradient(#46677f, #345067); } .ud-box .goods{ transform:translateY(-1px); }
+    .ud-box .goods.thru i{ background:rgb(79 115 144 / .34); outline:1.5px solid #2f4f68; }      /* 荷物が箱をおおう時は、すかして中の箱を見せる */
+    .ud-box .carton i{ background:var(--kraft); outline:1px solid var(--edge); } .ud-box .carton .f2{ background:linear-gradient(#c08f52, #a1733b); } .ud-box .carton .f3{ background:linear-gradient(#b38348, #8f6431); }
+    .ud-box .carton .f5{ background:#956a35; box-shadow:0 0 9px 3px rgb(40 30 20 / .4), calc(var(--h) * .34) calc(var(--h) * -.2) 26px 4px rgb(40 30 20 / .26); }      /* 床の影。箱が高いほど、右のうしろへのびる */
     .ud-box .carton .f1, .ud-box .carton .f4{ background:rgb(200 153 92 / .16); }                       /* 手前の2面は、中が見えるようにすかす */
     .ud-box .carton .w1, .ud-box .carton .w2{ width:var(--w); height:calc(var(--d) / 2.6); } .ud-box .carton .w3, .ud-box .carton .w4{ width:var(--d); height:calc(var(--d) / 2.6); }      /* ふた。上のふちから外へひらく */
+    .ud-box .carton :is(.w1, .w2, .w3, .w4){ border-top:3px solid #ecd2a8; border-bottom:2px solid var(--edge); background:linear-gradient(#d9ad72, #c6975a); }      /* 上は段ボールの切り口、下は折り目 */
     .ud-box .w1{ transform-origin:50% 100%; transform:translate(-50%, -100%) translate3d(0, calc(var(--h) * -1), calc(var(--d) / 2)) rotateX(-128deg); background:rgb(200 153 92 / .3) !important; }
     .ud-box .w2{ transform-origin:50% 100%; transform:translate(-50%, -100%) translate3d(0, calc(var(--h) * -1), calc(var(--d) / -2)) rotateX(38deg); }
     .ud-box .w3{ transform-origin:50% 100%; transform:translate(-50%, -100%) translate3d(calc(var(--w) / -2), calc(var(--h) * -1), 0) rotateY(90deg) rotateX(38deg); }
     .ud-box .w4{ transform-origin:50% 100%; transform:translate(-50%, -100%) translate3d(calc(var(--w) / 2), calc(var(--h) * -1), 0) rotateY(90deg) rotateX(-128deg); background:rgb(200 153 92 / .3) !important; }
-    .ud-box .carton b{ padding:0 6px; background:#e6eaed; font-size:14px; line-height:1.5; white-space:nowrap; font-variant-numeric:tabular-nums; } .ud-box .carton b.over{ background:var(--bad); color:#fff; }      /* 寸法。いつも正面を向く */
+    .ud-box .meas b{ padding:0 6px; background:#e9edf0; font-size:14px; line-height:1.5; white-space:nowrap; font-variant-numeric:tabular-nums; } .ud-box .meas b.over{ background:var(--bad); color:#fff; }      /* 寸法。いつも正面を向く */
     .ud-box .d0{ transform:translate3d(0, 14px, calc(var(--d) / 2 + 16px)) rotateY(34deg) rotateX(26deg) translate(-50%, 0); }
     .ud-box .d1{ transform:translate3d(calc(var(--w) / 2 + 16px), 14px, 0) rotateY(34deg) rotateX(26deg) translate(-10%, 0); }
     .ud-box .d2{ transform:translate3d(calc(var(--w) / -2), calc(var(--h) / -2), calc(var(--d) / 2)) rotateY(34deg) rotateX(26deg) translate(calc(-100% - 10px), -50%); }
-    .ud-box .a4{ width:calc(21 * var(--cm)); height:calc(29.7 * var(--cm)); background:#fff; display:grid; place-items:center; transform-style:preserve-3d; transition:transform var(--t); }
-    .ud-box .a4 span{ font-size:14px; color:var(--sub); transform:translateZ(14px) rotateX(-90deg) rotateY(34deg) rotateX(26deg); }
+    /* 床に置いたA4の紙。文の線と影で、紙だと分かるようにする */
+    .ud-box .a4{ width:calc(21 * var(--cm)); height:calc(29.7 * var(--cm)); background:repeating-linear-gradient(#b4bcc2 0 calc(.5 * var(--cm)), transparent 0 calc(2.2 * var(--cm))) 50% 42% / 70% 66% no-repeat, #fff; box-shadow:0 0 2px rgb(40 30 20 / .5), 4px -3px 7px rgb(40 30 20 / .3); transform-style:preserve-3d; transition:transform var(--t), width var(--t), height var(--t); }
+    .ud-box .a4 span{ position:absolute; left:50%; top:0; font-size:14px; line-height:1.4; white-space:nowrap; color:var(--sub); transform-origin:0 0; transform:rotateX(-90deg) rotateY(34deg) rotateX(26deg) translate(-50%, calc(-100% - 3px)); }
     .ud-box .dims{ display:grid; grid-template-columns:repeat(3, 1fr); gap:0 20px; padding:18px 28px 0; }
     .ud-box .key{ margin:12px 28px -6px; font-size:13px; line-height:1.6; color:var(--sub); }
     .ud-box .dim label{ font-size:14px; font-weight:700; } .ud-box .num1{ display:flex; align-items:baseline; gap:6px; }
@@ -1555,12 +1786,13 @@ IT.parcel = US.item({
     .ud-box .ship:hover{ background:#40342a; } .ud-box .ship[aria-disabled=true]{ background:#e5e6e8; border-color:#e5e6e8; color:#5f5a55; cursor:default; } .ud-box .ship.undo3{ background:#fff; color:var(--ink); }
     .ud-box .got{ margin:10px 0 0; font-size:14px; line-height:1.6; } .ud-box .got:empty{ display:none; }
     .ud-box button:focus-visible, .ud-box .dims input:focus-visible, .ud-box .up2 input:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
-    @container (max-width:760px){ .ud-box .page{ grid-template-columns:minmax(0, 1fr); } .ud-box .right{ border-left:0; border-top:1px solid var(--line); } }
+    .ud-box .soon{ display:none; margin:8px 28px 0; font-size:16px; line-height:1.6; font-weight:700; } .ud-box .soon.err{ color:var(--bad); }      /* せまい画面では、料金の表が下へ離れるので、欄のすぐ下にも出す */
+    @container (max-width:760px){ .ud-box .page{ grid-template-columns:minmax(0, 1fr); } .ud-box .soon{ display:block; } .ud-box .right{ border-left:0; border-top:1px solid var(--line); } }
     @container (max-width:480px){
-      .ud-box .page{ --cm:1.9px; } .ud-box .carton b{ padding:0 3px; line-height:1.3; } .ud-box .carton b span{ display:block; }
-      .ud-box .carton .d2{ transform:translate3d(calc(var(--w) / -2), calc(var(--h) / -2), calc(var(--d) / 2)) rotateY(34deg) rotateX(26deg) translate(calc(-100% - 2px), -50%); } .ud-box .stand{ height:250px; }
+      .ud-box .page{ --cm:1.9px; } .ud-box .meas b{ padding:0 3px; line-height:1.3; } .ud-box .meas b span{ display:block; }
+      .ud-box .meas .d2{ transform:translate3d(calc(var(--w) / -2), calc(var(--h) / -2), calc(var(--d) / 2)) rotateY(34deg) rotateX(26deg) translate(calc(-100% - 2px), -50%); } .ud-box .stand{ height:250px; }
       .ud-box .ground{ left:55%; top:63%; } .ud-box .size2 b{ font-size:28px; } .ud-box .dims{ gap:0 12px; padding:16px 16px 0; } .ud-box .num1 input{ width:100%; min-width:0; padding:0 8px; }
-      .ud-box .key{ margin:12px 16px -6px; } .ud-box .up2{ margin:0 16px 12px; } .ud-box .right{ padding:20px 16px; }
+      .ud-box .key{ margin:12px 16px -6px; } .ud-box .soon{ margin:8px 16px 0; } .ud-box .up2{ margin:0 16px 12px; } .ud-box .right{ padding:20px 16px; }
     }
     @media (prefers-reduced-motion:reduce){ .ud-box{ --t:.01s; } }`,
   js:(root) => {
@@ -1568,18 +1800,31 @@ IT.parcel = US.item({
     // 箱：呼び名、横、奥行き、高さ（内がわ・cm）、料金（箱代こみ）。GAP は、つめ物を入れるすき間（両がわで2cm）
     const BOX = [[60, 25, 20, 14, 960], [80, 35, 25, 18, 1230], [100, 42, 32, 24, 1530], [120, 50, 38, 30, 1830], [140, 60, 45, 33, 2180]], GAP = 2, NAME = ['横', '奥行き', '高さ'], MAX = 90;
     const TURN = [[0, 1, 2], [1, 0, 2], [0, 2, 1], [1, 2, 0], [2, 0, 1], [2, 1, 0]];      // 置き方。はじめの2つは、上下を変えない
-    const size = [30, 20, 12], raw = ['', '', '']; let moved = -999, picked = -1, done = false, undone = false;      // raw は、小数で入れた時の元の字
+    const size = [30, 20, 12], raw = ['', '', '']; let moved = -999, picked = -1, done = false, undone = false, span = null;      // raw は、小数で入れた時の元の字
     const ways = () => $('.up2 input').checked ? TURN.slice(0, 2) : TURN, over = (b, w) => w.map((a, i) => Math.max(0, size[a] + GAP - b[i + 1]));
     const fit = (b) => ways().find((w) => over(b, w).every((n) => !n));
 
     $('.dims').innerHTML = NAME.map((n, i) => `<div class="dim"><label for="ud-box-${i}">${n}</label><div class="num1"><input id="ud-box-${i}" type="text" inputmode="decimal" maxlength="5" value="${size[i]}">cm</div><input type="range" min="1" max="${MAX}" value="${size[i]}" aria-label="${n}（cm）" tabindex="-1"></div>`).join('');
     $('fieldset').insertAdjacentHTML('beforeend', BOX.map((b, i) => `<label class="opt"><input type="radio" name="ud-box-s" value="${i}"><b>${b[0]}</b><span>${b.slice(1, 4).join('×')}</span><em>${yen(b[4])}</em></label>`).join(''));
 
+    // 図の縮尺。A4の紙が枠からはみ出す時と、箱に入らない荷物の時だけ、全部が収まるまで下げて、まん中に置く
+    // かける数は、26度見下ろして34度回した時に、1cmが横と縦へどれだけ広がるか
+    function place(){
+      const st = $('.stand'), g = $('.ground').style, base = parseFloat(getComputedStyle($('.page')).getPropertyValue('--cm')); if (!st.clientWidth || !span) return;
+      const [w, d, h, right, big] = span, [pl, pr, pt, pb] = base < 3 ? [80, 6, 10, 50] : [112, 16, 14, 40], W = st.clientWidth - pl - pr, H = st.clientHeight - pt - pb;      // p は、札のためにあける幅
+      if (!big && st.clientWidth * (base < 3 ? .55 : .495) + right * base <= st.clientWidth - pr){ st.style.removeProperty('--cm'); g.left = g.top = ''; return; }      // 収まる時は、CSSの場所のまま
+      const L = .415 * w + .28 * d, B = .122 * w + .182 * d, U = .9 * h + B, cm = Math.min(base, .93 * Math.min(W / (L + right), H / (U + B)));
+      st.style.setProperty('--cm', cm.toFixed(2) + 'px'); g.left = pl + (W - (L + right) * cm) / 2 + L * cm + 'px'; g.top = pt + (H - (U + B) * cm) / 2 + U * cm + 'px';
+    }
     function set3d(el, w, d, h){ [['w', w], ['d', d], ['h', h]].forEach(([k, v]) => el.style.setProperty('--ud-box-' + k, `calc(${v} * var(--cm))`)); }
     function paint(){
       const wrong = $$('.num1 input').findIndex((i) => i.getAttribute('aria-invalid') === 'true'), best = BOX.findIndex(fit), now = best < 0 ? BOX.length - 1 : Math.max(best, picked), b = BOX[now], s = $('.size2'), tip = $('.tip');
       const least = (x) => ways().map((w) => [w, over(x, w)]).sort((p, q) => p[1].reduce((a, c) => a + c) - q[1].reduce((a, c) => a + c))[0], [w, ex] = best < 0 ? least(b) : [fit(b), [0, 0, 0]];
-      set3d($('.carton'), b[1], b[2], b[3]); set3d($('.goods'), ...w.map((a) => size[a])); $('.a4').style.transform = `translate3d(calc(var(--cm) * ${b[1] / 2 + 18}), 0, calc(var(--cm) * ${-b[2] / 2 - 4})) translate(-50%, -50%) rotateX(90deg)`;
+      const g = w.map((a) => size[a]), m = g.map((n, i) => Math.max(n, b[i + 1]));      // m は、荷物と箱を合わせた大きさ。札と紙は、その外に置く
+      const big = best < 0, flap = big ? 21 : 0;      // flap は、開いたふたの幅
+      span = [Math.max(m[0], b[1] + flap), Math.max(m[1], b[2] + flap), Math.max(m[2], b[3] + 14), .829 * (m[0] / 2 + 28.5) + .559 * (m[1] / 2 + 19), big]; place();
+      set3d($('.carton'), b[1], b[2], b[3]); set3d($('.goods'), ...g); set3d($('.meas'), ...m); $('.goods').classList.toggle('thru', ex.filter(Boolean).length > 1);
+      $('.a4').style.transform = `translate3d(calc(var(--cm) * ${m[0] / 2 + 18}), 0, calc(var(--cm) * ${-m[1] / 2 - 4})) translate(-50%, -50%) rotateX(90deg)`; $('.key').textContent = '図の青が荷物、茶色が箱。数字は「荷物 / 箱の内がわ」です。' + (big ? '全部が入るように、図を縮めています。' : '');
       w.forEach((a, i) => { const e = $('.d' + i); e.innerHTML = `<span>${NAME[a]}</span> ${size[a]} / ${b[i + 1]}cm`; e.classList.toggle('over', ex[i] > 0); });
       $('.stand').setAttribute('aria-label', `${b[0]}サイズの箱と、${size.join('×')}cmの荷物の図`);
       $$('.opt').forEach((o, i) => { const r = o.querySelector('input'); r.disabled = done || best < 0 || i < best; r.checked = best >= 0 && i === now; o.querySelector('em').textContent = i < best || best < 0 ? '入りません' : yen(BOX[i][4]); });
@@ -1594,6 +1839,7 @@ IT.parcel = US.item({
         else hint = laid ? '荷物をたおして入れます。中身がこぼれる物は「上下が決まっている」を選んでください。' : 'まわりに1cmずつ、つめ物のすき間があります。';
       }
       const up = raw.findIndex(Boolean); if (up >= 0 && wrong < 0) hint = `${raw[up]}cmは、切り上げて${size[up]}cmで計算しています。` + hint;
+      const near1 = $('.soon'); near1.classList.toggle('err', best < 0 || wrong >= 0); near1.textContent = wrong >= 0 ? `${NAME[wrong]}は、1〜${MAX}の数で入れてください` : best < 0 ? 'どの箱にも入りません' : `${b[0]}サイズの箱、${yen(b[4])}`;
       tip.textContent = hint; const go = $('.ship'); go.className = 'ship' + (done ? ' undo3' : ''); go.textContent = done ? '申し込みを取り消す' : 'この箱で申し込む'; go.setAttribute('aria-disabled', String(best < 0 || wrong >= 0));
       $('.got').textContent = done ? `受け付けました。1月16日（土）までに、窓口へお持ちください。受付番号は0417です。` : undone ? '申し込みを取り消しました。寸法は残してあります。' : ''; $$('.dims input, .up2 input').forEach((i) => { i.disabled = done; });
     }
@@ -1602,38 +1848,51 @@ IT.parcel = US.item({
       n.addEventListener('keydown', (e) => { const k = { ArrowUp:1, ArrowDown:-1 }[e.key]; if (k){ e.preventDefault(); n.value = Math.min(MAX, Math.max(1, size[i] + k)); n.dispatchEvent(new Event('input')); } });
       r.addEventListener('input', () => { n.value = r.value; n.dispatchEvent(new Event('input')); }); });
     $('.up2 input').addEventListener('change', () => { picked = -1; undone = false; paint(); });
-    $$('.opt input').forEach((r) => r.addEventListener('change', () => { picked = +r.value; undone = false; paint(); }));
+    $$('.opt input').forEach((r) => r.addEventListener('change', () => { picked = +r.value; undone = false; paint(); toView($('.size2')); }));
     $('.ship').addEventListener('click', () => { if ($('.ship').getAttribute('aria-disabled') === 'true' || performance.now() - moved < 400) return; moved = performance.now();      // 同じ場所が「取り消す」に替わるので、続けて押した2回目は受けない
-      undone = done; done = !done; paint(); });
+      undone = done; done = !done; paint(); toView($('.got')); });
+    // 続けて押した2回目が、送って動いた画面の別の所に当たっても、焦点を外さない
+    let tap = { t:-999 }; root.addEventListener('mousedown', (e) => {
+      if (e.timeStamp - tap.t < 400 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 24 && !e.target.closest('input, textarea')) e.preventDefault();
+      else tap = { t:e.timeStamp, x:e.clientX, y:e.clientY };
+    });
+    // 自分で押した結果が画面の外に出る時だけ、見える所まで送る
+    let real = false; root.addEventListener('click', (e) => { real = e.isTrusted; }, true); const toView = (e) => { if (real) e.scrollIntoView({ block:'nearest', behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); };
+    root.addEventListener('keydown', (e) => { if (e.repeat && ['Enter', ' '].includes(e.key) && e.target.tagName === 'BUTTON') e.preventDefault(); });      // キーの押しっぱなしは、1回だけ数える
     const st = $('.stand'); st.style.setProperty('--t', '0s'); paint(); void st.offsetWidth; st.style.removeProperty('--t');      // 開いた時は、のび縮みさせずに置く
+    const ro = new ResizeObserver(place); ro.observe(st); return () => ro.disconnect();
   },
   states:[
     { t:'入れた', note:'図の数は「荷物の辺 / 箱の内がわ」。手前の2面はすかして、すき間が見えるようにしています。' },
     { t:'あと少し', note:'1つの辺が少しだけ大きい時は、何cm減らせばいくら安くなるかを出します。', do:async (u) => { await u.wait(80); [34, 22, 12].forEach((v, i) => u.set('#ud-box-' + i, v)); await u.wait(400); } },
     { t:'たおして入れる', note:'たおした形で箱に入れて見せ、あと何cmで安くなるかも書きます。', do:async (u) => { await u.wait(80); [10, 5, 24].forEach((v, i) => u.set('#ud-box-' + i, v)); await u.wait(400); } },
-    { t:'大きすぎる', note:'出ている辺の寸法が赤くなり、減らす長さを書きます。', do:async (u) => { await u.wait(80); [66, 40, 28].forEach((v, i) => u.set('#ud-box-' + i, v)); await u.wait(400); } },
+    { t:'大きすぎる', note:'出ている辺の寸法が赤くなり、減らす長さを書きます。図は、荷物が全部入るところまで縮めます。', do:async (u) => { await u.wait(80); [66, 40, 28].forEach((v, i) => u.set('#ud-box-' + i, v)); await u.wait(400); } },
     { t:'数でない', note:'どの欄の、何を直すかを書きます。図は消しません。「12.5」のような小数は、切り上げて計算します。', do:(u) => { u.set('#ud-box-1', '2O'); } },
     { t:'大きめを選んだ', note:'合う大きさより大きい箱も選べます。料金の差が分かるように、合う大きさも残します。', do:async (u) => { await u.wait(80); u.click('.opt input[value="3"]'); await u.wait(400); } },
     { t:'申し込んだ', note:'いつまでに、どこへ持っていくかを書きます。', do:(u) => { u.click('.ship'); } },
   ],
   from:[['motion-3d/ui', '3辺がはがれて並ぶ箱', '箱をしばる前に、あと何cmで1つ下の大きさになるかを見せる'], ['motion-3d/ui', '角を曲がれるか、運んでみるソファ', '数字だけでは分からない「入るか」を、同じ縮尺の形で確かめる']],
-  recipe:[['縮尺', '1cm＝3.9px（スマホ1.9px）。箱も荷物もA4の紙も同じ'], ['大きさの変わり方', '0.36秒、cubic-bezier(.3, 1.3, .5, 1)'], ['見る向き', '上から26度、左へ34度（perspective 1,300px）'], ['すかす面', '手前の2面。段ボール色を16%だけ'], ['すき間', '両がわに1cmずつ'], ['料金と箱', '見本のための架空の値']],
+  recipe:[['縮尺', '1cm＝3.7px（スマホ1.9px）。箱も荷物もA4の紙も同じ。枠からはみ出す時だけ、全部が入るまで下げる'], ['大きさの変わり方', '0.36秒、cubic-bezier(.3, 1.3, .5, 1)'], ['見る向き', '上から26度、左へ34度（perspective 1,300px）'], ['すかす面', '手前の2面。段ボール色を16%だけ'], ['すき間', '両がわに1cmずつ'], ['料金と箱', '見本のための架空の値']],
   reduce:'箱がのび縮みする途中を省き、合う大きさにすぐ変わります。',
   prompt:`町の発送窓口の、箱の大きさと料金が分かる画面を作ってください。HTML・CSS・JavaScriptだけで作ります。
-【形】左の上に立体の図、その下に横・奥行き・高さの欄（数字とつまみ）、右に料金の表を置く。箱はCSSの preserve-3d で、段ボール色（#c8995c）の開いた箱にする。手前の2面は16%の濃さにして、中の青い荷物とのすき間を見せる。1cm＝3.9pxで描き、横に同じ縮尺のA4の紙を置く。
-【動き】寸法を変えると、箱が合う大きさまで0.36秒でのび縮みし、少し行きすぎて止まる。CSSの @property で長さを登録して動かす。
-【計算】下の5つの箱から、両がわに1cmずつすき間を取って入る、いちばん小さい箱を選ぶ。たおせば入る時は、たおした形で見せ、「たおして入れます」と書く。「上下が決まっている（たおさない）」に印を付けたら、たおさない置き方だけで選ぶ。
+【形】左の上に立体の図、その下に横・奥行き・高さの欄（数字とつまみ）、右に料金の表を置く。箱はCSSの preserve-3d で作る、段ボール色（#c8995c）の開いた箱。手前の2面は16%の濃さにして、中の青い荷物を見せる。1cm＝3.7pxで描き、横の床に、同じ縮尺のA4の紙を置く。光は左の手前の上から。
+【動き】寸法を変えると、箱が合う大きさまで0.36秒でのび縮みし、少し行きすぎて止まる（CSSの @property）。
+【計算】下の5つの箱から、両がわに1cmずつすき間を取って入る、いちばん小さい箱を選ぶ。たおせば入る時は、たおした形で見せる。「上下が決まっている（たおさない）」も選べる。
 【中身】箱の内がわは、横×奥行き×高さ（cm）。
 ・60サイズ：25×20×14、960円
 ・80サイズ：35×25×18、1,230円
 ・100サイズ：42×32×24、1,530円
 ・120サイズ：50×38×30、1,830円
 ・140サイズ：60×45×33、2,180円
-・料金は箱代をふくむ。はじめの荷物は30×20×12cm
-・入れられる数は1〜90cm。小数は切り上げて計算し、そう書く
-・申し込んだ後：「1月16日（土）までに、窓口へお持ちください。受付番号は0417です。」
-【状態】1つの辺が3cm以内だけ大きい時は「奥行きをあと1cm小さくできれば、80サイズに入り、300円安くなります」と書く。入らない時は、荷物を箱から突き出させ、出ている寸法を赤くして、減らす長さを書く。数でない物を入れたら、直す欄を書き、図は残す。大きめの箱も選べるが、入らない箱は選べない。申し込みは取り消せて、取り消したら知らせる。申し込んだ直後の0.4秒は押しても受けず、2度押しで取り消されないようにする。図の寸法は「高さ 24 / 35cm」のように、荷物の辺の名前と箱の内がわを並べ、図の下に「図の青が荷物、茶色が箱。数字は『荷物 / 箱の内がわ』です。」と書く。
-【使いやすさ】数字の欄は上下の矢印キーで1cmずつ変わる。図の内容は読み上げ用の文にもする。
+・はじめの荷物は30×20×12cm。入れられる数は1〜90cmで、小数は切り上げる
+【状態】
+・1つの辺が3cm以内だけ大きい時は「奥行きをあと1cm小さくできれば、80サイズに入り、300円安くなります」と書く
+・入らない時は、出ている寸法を赤くし、減らす長さを書く。箱をおおう荷物はすかす
+・図が枠からはみ出す時は、荷物・箱・紙・札が全部収まるまで縮める
+・数でない物を入れたら、直す欄を書き、図は残す
+・大きめの箱も選べる。申し込みは取り消せる
+・続けて押した2回目（0.4秒以内）と、Enterの押しっぱなしは受けない
+【使いやすさ】図の寸法は「高さ 24 / 35cm」のように、荷物と箱の内がわを並べる。スマホでは、欄のすぐ下にも料金を出す。押した結果が画面の外に出る時は、見える所まで送る。
 【動きを減らす設定】途中を省く。`,
 });
 
@@ -1643,10 +1902,11 @@ IT.level = US.item({
   html:`
     <div class="page">
       <div class="sample">
+        <p class="first" id="ud-lift-f">部品は見本です。押すと、その影の決まりが出ます。</p>
         <div class="view3"><div class="board">
           <div class="base"><b>3番の棚</b><span><i>段ボール</i><em>42</em></span><span><i>気泡シート</i><em>18</em></span><span><i>あて名の紙</i><em>260</em></span><span><i>すき間の紙</i><em>35</em></span></div>
           <div class="pc" data-lv="1"><i></i><u></u><button type="button" class="el"><i class="tx">出荷する</i></button></div>
-          <div class="pc" data-lv="2"><i></i><u></u><button type="button" class="el"><i class="tx"><b>布テープ</b>残り0。月曜に20届きます</i></button></div>
+          <div class="pc" data-lv="2"><i></i><u></u><button type="button" class="el"><i class="tx"><b>布テープ</b>残り0。<wbr>月曜に20届く</i></button></div>
           <div class="pc" data-lv="3"><i></i><u></u><button type="button" class="el"><i class="tx"><span>数を直す</span><span>場所を移す</span><span>札を刷る</span></i></button></div>
           <div class="pc" data-lv="4"><i></i><u></u><button type="button" class="el"><i class="tx">出荷しました</i></button></div>
           <div class="pc" data-lv="5"><i></i><u></u><button type="button" class="el"><i class="tx"><b>棚を空にしますか</b>355個を0にします。<span>空にする</span></i></button></div>
@@ -1656,7 +1916,7 @@ IT.level = US.item({
       <div class="rules">
         <h3>影の高さの決まり</h3>
         <p class="sum">光は真上から。高い物ほど、影は下へずれてぼけます。ぼけは、ずれの2倍です。</p>
-        <fieldset><legend>高さ</legend></fieldset>
+        <div class="five" role="radiogroup" aria-label="高さ"></div>
         <p class="use" role="status"></p>
         <button type="button" class="take">5段階のCSSを写す</button>
         <p class="took" role="status"></p>
@@ -1665,6 +1925,7 @@ IT.level = US.item({
     </div>`,
   css:`
     .ud-lift{
+      text-wrap:pretty; word-break:auto-phrase;      /* 言葉の途中や、1字だけ残る所で折り返さない */
       /* 影の5段階。下へのずれ：ぼけ＝1：2 */
       --lv1:0 1px 2px rgb(18 24 30 / .34);
       --lv2:0 3px 6px rgb(18 24 30 / .26);
@@ -1676,14 +1937,15 @@ IT.level = US.item({
       --face2:#262c31; --face3:#30373d; --face4:#3a4249; --face5:#454e56;
       --safe:#c43c06;        /* 押せる物の色（安全色のだいだい） */
       --ink:#1a1f24; --sub:#525b63; --line:#c9ced3; --floor:#e4e7ea; --top:#fff; --focus:#0b57d0;
+      --shrink:.84;         /* 傾けた時の大きさ */
       --t:.55s; --ease:cubic-bezier(.3, .9, .25, 1);
       color:var(--ink); background:#fff;
     }
     .ud-lift .page{ display:grid; grid-template-columns:minmax(0, 1.35fr) minmax(330px, 1fr); }
-    .ud-lift .sample{ display:flex; flex-direction:column; background:#cfd4d8; overflow:hidden; } .ud-lift .view3{ flex:1; display:grid; place-items:center; min-height:420px; padding:24px; perspective:1600px; }
-    .ud-lift .board{ position:relative; width:min(100%, 480px); height:400px; background:var(--floor); transform-style:preserve-3d; transition:transform var(--t) var(--ease), background-color .25s; }
-    .ud-lift .page:has([name=tilt]:checked) .board{ transform:translate(0, 52px) rotateX(56deg) rotateZ(-34deg) scale(.86); --k:1; }
-    .ud-lift .base{ padding:16px 24px; font-size:15px; color:var(--ink); } .ud-lift .base b{ display:block; margin-bottom:104px; font-size:19px; line-height:36px; }
+    .ud-lift .sample{ display:flex; flex-direction:column; background:#cfd4d8; overflow:hidden; } .ud-lift .first{ margin:0; padding:12px 24px 0; font-size:14px; line-height:1.6; color:var(--ink); } .ud-lift .view3{ flex:1; display:grid; place-items:center; padding:14px 24px 20px; perspective:1600px; }
+    .ud-lift .board{ position:relative; width:min(100%, 480px); height:424px; background:var(--floor); transform-style:preserve-3d; transition:transform var(--t) var(--ease), background-color .25s; }
+    .ud-lift .page:has([name=tilt]:checked) .board{ transform:translate(0, 28px) rotateX(38deg) rotateZ(-18deg) scale(var(--shrink)); --k:1; }
+    .ud-lift .base{ padding:16px 24px; font-size:15px; color:var(--ink); } .ud-lift .base b{ display:block; margin-bottom:126px; font-size:19px; line-height:36px; }
     .ud-lift .base span{ display:flex; justify-content:space-between; width:50%; padding:8px 0; border-top:1px solid var(--line); line-height:24px; }
     .ud-lift em, .ud-lift .base i, .ud-lift .el i{ font-style:normal; font-variant-numeric:tabular-nums; } .ud-lift .tx{ display:block; }
     /* 部品1つ。i は床に落ちる形、u は床からの高さの線、.el が持ち上がる */
@@ -1691,15 +1953,15 @@ IT.level = US.item({
     .ud-lift .pc > u{ position:absolute; left:0; bottom:0; width:2px; height:var(--z); background:var(--sub); transform-origin:50% 100%; transform:rotateX(-90deg) scaleY(var(--k, 0)); transition:transform var(--t) var(--ease); }
     .ud-lift .el{ position:relative; display:block; width:100%; padding:0; border:0; border-radius:3px; background:var(--face, var(--top)); color:var(--ink); font-size:14px; line-height:1.6; text-align:left; box-shadow:var(--sh); transform:translateZ(var(--lift)); transition:transform var(--t) var(--ease), box-shadow .15s, background-color .25s; }
     .ud-lift .el b{ display:block; font-size:15px; }
-    .ud-lift [data-lv="1"]{ --z:16px; --sh:var(--lv1); right:5%; bottom:20px; width:43%; } .ud-lift [data-lv="1"] .el{ height:44px; background:var(--safe); color:#fff; font-size:15px; font-weight:700; text-align:center; cursor:pointer; }
-    .ud-lift [data-lv="2"]{ --z:42px; --sh:var(--lv2); left:5%; top:62px; width:52%; } .ud-lift [data-lv="2"] .el{ padding:12px 16px; cursor:pointer; }
-    .ud-lift [data-lv="3"]{ --z:78px; --sh:var(--lv3); right:5%; bottom:74px; width:34%; } .ud-lift [data-lv="3"] .el{ padding:8px 0; } .ud-lift [data-lv="3"] span{ display:block; padding:6px 16px; }
-    .ud-lift [data-lv="4"]{ --z:118px; --sh:var(--lv4); left:5%; bottom:20px; width:43%; } .ud-lift [data-lv="4"] .el{ padding:12px 16px; }
-    .ud-lift [data-lv="5"]{ --z:162px; --sh:var(--lv5); right:5%; top:20px; width:43%; } .ud-lift [data-lv="5"] .el{ padding:16px; }
+    .ud-lift [data-lv="1"]{ --z:14px; --sh:var(--lv1); right:5%; bottom:20px; width:43%; } .ud-lift [data-lv="1"] .el{ height:44px; background:var(--safe); color:#fff; font-size:15px; font-weight:700; text-align:center; cursor:pointer; }
+    .ud-lift [data-lv="2"]{ --z:36px; --sh:var(--lv2); left:5%; top:90px; width:44%; } .ud-lift [data-lv="2"] .el{ padding:12px 16px; cursor:pointer; word-break:keep-all; }
+    .ud-lift [data-lv="3"]{ --z:66px; --sh:var(--lv3); right:5%; bottom:100px; width:34%; } .ud-lift [data-lv="3"] .el{ padding:8px 0; } .ud-lift [data-lv="3"] span{ display:block; padding:6px 16px; }
+    .ud-lift [data-lv="4"]{ --z:100px; --sh:var(--lv4); left:5%; bottom:20px; width:43%; } .ud-lift [data-lv="4"] .el{ padding:12px 16px; }
+    .ud-lift [data-lv="5"]{ --z:138px; --sh:var(--lv5); right:5%; top:20px; width:43%; } .ud-lift [data-lv="5"] .el{ padding:16px; }
     .ud-lift [data-lv="5"] span{ display:block; width:fit-content; margin-top:12px; padding:6px 16px; border:1px solid var(--safe); border-radius:3px; color:var(--safe); font-weight:700; }
     .ud-lift .el{ cursor:pointer; } .ud-lift :is([data-lv="1"], [data-lv="2"]) .el:active{ transform:translateZ(var(--lift)) translateY(1px); } .ud-lift [data-lv="1"] .el:active{ box-shadow:none; } .ud-lift [data-lv="2"] .el:active{ box-shadow:var(--lv1); }      /* 押すと1段下がる */
     .ud-lift .chosen .el{ outline:2px solid var(--safe); outline-offset:3px; } .ud-lift .chosen > u{ background:var(--safe); width:4px; }
-    .ud-lift .page:has([name=same]:checked) .pc{ --z:78px; --sh:var(--lv3); }
+    .ud-lift .page:has([name=same]:checked) .pc{ --z:66px; --sh:var(--lv3); }
     /* 暗い画面。影は濃くし、面を1段ごとに明るくする */
     .ud-lift .page:has([name=dark]:checked) .sample{ --lv1:var(--dk1); --lv2:var(--dk2); --lv3:var(--dk3); --lv4:var(--dk4); --lv5:var(--dk5); --ink:#eef1f3; --sub:#aeb7be; --line:#3a4248; --floor:#1b2024; background:#0f1214; }
     .ud-lift .page:has([name=dark]:checked) [data-lv="2"]{ --face:var(--face2); } .ud-lift .page:has([name=dark]:checked) [data-lv="3"]{ --face:var(--face3); }
@@ -1708,7 +1970,6 @@ IT.level = US.item({
     .ud-lift .looks{ display:flex; flex-wrap:wrap; gap:0 24px; padding:8px 24px; background:#fff; border-top:1px solid #c9ced3; color:#1a1f24; font-size:15px; }
     .ud-lift .looks label{ display:flex; align-items:center; gap:8px; min-height:44px; cursor:pointer; } .ud-lift .looks input{ width:20px; height:20px; margin:0; accent-color:#c43c06; }
     .ud-lift .rules{ display:flex; flex-direction:column; padding:26px 28px 24px; } .ud-lift h3{ margin:0; font-size:21px; line-height:1.4; } .ud-lift .sum{ margin:4px 0 14px; font-size:14px; line-height:1.7; color:var(--sub); }
-    .ud-lift fieldset{ position:relative; margin:0; padding:0; border:0; } .ud-lift legend{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
     .ud-lift .lvl{ position:relative; display:grid; grid-template-columns:44px 100px 1fr; align-items:center; min-height:52px; border-bottom:1px solid var(--line); font-size:16px; font-weight:700; cursor:pointer; }
     .ud-lift .lvl:first-of-type{ border-top:1px solid var(--line); } .ud-lift .lvl input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
     .ud-lift .lvl span{ font-size:14px; font-weight:400; color:var(--sub); font-variant-numeric:tabular-nums; }
@@ -1721,74 +1982,87 @@ IT.level = US.item({
     .ud-lift .rules textarea{ width:100%; margin-top:8px; padding:8px 12px; border:1px solid #7b858d; border-radius:3px; background:#fff; color:var(--ink); font:13px/1.6 ui-monospace, Consolas, monospace; white-space:pre; resize:none; }
     .ud-lift [hidden]{ display:none; }
     .ud-lift :is(button, textarea):focus-visible, .ud-lift .looks input:focus-visible, .ud-lift .lvl:has(:focus-visible){ outline:3px solid var(--focus); outline-offset:2px; }
-    .ud-lift .no{ display:none; position:absolute; left:50%; top:50%; color:var(--ink); font-size:30px; line-height:1; font-weight:700; transform:translate(-50%, -50%) translateZ(12px) rotateZ(34deg) rotateX(-56deg); } .ud-lift [data-lv="1"] .no{ color:#fff; }
+    /* 番号と名前の札。板が傾いた分だけ逆に回して、いつも正面を向ける */
+    .ud-lift .no{ display:none; position:absolute; left:0; top:calc(100% + 4px); padding:2px 8px; background:var(--ink); color:var(--floor); font-size:14px; line-height:1.5; font-weight:700; white-space:nowrap; transform-origin:0 0; transform:rotateZ(18deg) rotateX(-38deg) scale(calc(1 / var(--shrink))); }
+    .ud-lift .page:has([name=tilt]:checked) .el{ transform-style:preserve-3d; } .ud-lift .page:has([name=tilt]:checked) .no{ display:block; }
+    .ud-lift .base span{ transition:opacity .3s; } .ud-lift .page:has([name=tilt]:checked) .base span{ opacity:.3; }      /* 傾けた時は、下にかくれる一覧をうすくして、浮いた物を見せる */ .ud-lift .chosen .no{ background:var(--safe); color:#fff; }
     @container (max-width:800px){ .ud-lift .page{ grid-template-columns:minmax(0, 1fr); } }
     @container (max-width:480px){
-      .ud-lift .view3{ min-height:400px; padding:16px 12px; } .ud-lift .base{ padding:16px 14px; font-size:14px; } .ud-lift .base b{ margin-bottom:112px; } .ud-lift [data-lv="1"] .el{ height:52px; }
-      .ud-lift .page:has([name=tilt]:checked) .board{ transform:translate(-2px, 62px) rotateX(56deg) rotateZ(-34deg) scale(.66); } .ud-lift .el{ font-size:13px; } .ud-lift .el b{ font-size:14px; }
-      .ud-lift .base span{ width:46%; } .ud-lift [data-lv="3"]{ bottom:84px; width:40%; } .ud-lift [data-lv="3"] span{ padding:6px 12px; } .ud-lift [data-lv="2"]{ width:48%; }
+      .ud-lift .page{ --shrink:.72; } .ud-lift .first{ box-sizing:border-box; min-height:calc(3.2em + 12px); padding:12px 16px 0; } .ud-lift .view3{ padding:12px 12px 16px; } .ud-lift .base{ padding:16px 14px; font-size:14px; } .ud-lift .base b{ margin-bottom:134px; } .ud-lift [data-lv="1"] .el{ height:52px; }
+      .ud-lift .el{ font-size:13px; } .ud-lift .el b{ font-size:14px; }
+      .ud-lift .base span{ width:46%; } .ud-lift [data-lv="3"]{ bottom:112px; width:40%; } .ud-lift [data-lv="3"] span{ padding:6px 12px; } .ud-lift [data-lv="2"]{ width:43%; }
       .ud-lift [data-lv="2"] .el, .ud-lift [data-lv="4"] .el, .ud-lift [data-lv="5"] .el{ padding:10px 12px; } .ud-lift [data-lv="5"]{ width:45%; } .ud-lift .looks{ padding:8px 16px; }
       .ud-lift .rules{ padding:20px 16px; } .ud-lift .lvl{ grid-template-columns:44px 88px 1fr; }
       .ud-lift [data-lv="4"] .el{ padding:15px 12px; }
-      /* せまい画面で傾けると字が読めないので、字を消して、下の表と同じ段の番号だけを出す。番号は正面を向く */
-      .ud-lift .page:has([name=tilt]:checked) :is(.base b, .base i, .base em, .tx){ visibility:hidden; } .ud-lift .page:has([name=tilt]:checked) .el{ transform-style:preserve-3d; }
-      .ud-lift .page:has([name=tilt]:checked) .no{ display:block; }
+      /* せまい画面で傾けると、部品の字は小さくて読めないので消し、正面を向いた札だけにする */
+      .ud-lift .page:has([name=tilt]:checked) :is(.base i, .base em, .tx){ visibility:hidden; } .ud-lift .no{ font-size:13px; padding:1px 6px; }
     }
     @media (prefers-reduced-motion:reduce){ .ud-lift{ --t:.01s; } }`,
   js:(root) => {
     const $ = (q) => root.querySelector(q), $$ = (q) => [...root.querySelectorAll(q)];
     const LV = [['ボタン', 'その場で押す物。押すと影が消え、床に着きます。'],
       ['カード', '押せるかたまり。押すと、1の高さまで下がります。'],
-      ['メニュー', '一時だけ開く物。外を押すと閉じます。'],
+      ['メニュー', '一時だけ開く物。本番では、外を押すと閉じる作りにします。'],
       ['知らせ', '画面の上に、しばらく出る物。下の画面はそのまま使えます。'],
       ['ダイアログ', '答えるまで、下の画面を使えなくする物。いつもいちばん手前です。']];
     const get = (n) => getComputedStyle(root).getPropertyValue(n).trim(), val = (i) => get('--lv' + i), five = (k, sp) => LV.map((l, i) => `${sp}--lv${i + 1}: ${get('--' + k + (i + 1))};  /* ${l[0]} */`).join('\n');
     const css = () => `:root{\n${five('lv', '  ')}\n}\n/* 暗い画面。面も、高い物ほど明るくする */\n@media (prefers-color-scheme:dark){\n  :root{\n${five('dk', '    ')}\n${[2, 3, 4, 5].map((n) => `    --face${n}: ${get('--face' + n)};`).join('\n')}\n  }\n}`;      // 値はCSSに1か所だけ。表も、写す文も、そこから作る
-    let now = 3, timer = 0; $$('.pc .el').forEach((e) => { const n = document.createElement('i'); n.className = 'no'; n.setAttribute('aria-hidden', 'true'); n.textContent = e.parentNode.dataset.lv; e.append(n); });
-    $('fieldset').insertAdjacentHTML('beforeend', LV.map((l, i) => `<label class="lvl"><input type="radio" name="ud-lift-l" value="${i + 1}"${i + 1 === now ? ' checked' : ''}><i style="box-shadow:var(--lv${i + 1})">${i + 1}</i>${l[0]}<span>ずれ${val(i + 1).split(' ')[1]}、ぼけ${val(i + 1).split(' ')[2]}</span></label>`).join(''));
+    let now = 3, timer = 0; $$('.pc .el').forEach((e) => { const lv = e.parentNode.dataset.lv, n = document.createElement('i'); n.className = 'no'; n.setAttribute('aria-hidden', 'true'); n.textContent = `${lv} ${LV[lv - 1][0]}`; e.append(n); e.setAttribute('aria-describedby', 'ud-lift-f'); });
+    $('.five').insertAdjacentHTML('beforeend', LV.map((l, i) => `<label class="lvl"><input type="radio" name="ud-lift-l" value="${i + 1}"${i + 1 === now ? ' checked' : ''}><i style="box-shadow:var(--lv${i + 1})">${i + 1}</i>${l[0]}<span>ずれ${val(i + 1).split(' ')[1]}、ぼけ${val(i + 1).split(' ')[2]}</span></label>`).join(''));
     function paint(){
       const same = $('[name=same]').checked; $$('.pc').forEach((p) => p.classList.toggle('chosen', +p.dataset.lv === now)); $$('.lvl input')[now - 1].checked = true;
       $('.use').textContent = same ? '全部を3の影にした、まちがいの例です。メニューとダイアログのどちらが手前か、影では分かりません。' : LV[now - 1][1] + ($('[name=dark]').checked && now > 1 ? '暗い画面では、面も1段ぶん明るくします。' : '') + ($('[name=tilt]').checked ? '図の線の長さが、床からの高さです。' : '');
     }
-    const choose = (n) => { now = n; paint(); };
-    $$('.lvl input').forEach((r) => r.addEventListener('change', () => choose(+r.value))); $$('.el').forEach((b) => b.addEventListener('click', () => choose(+b.parentNode.dataset.lv))); $$('.looks input').forEach((c) => c.addEventListener('change', paint));
+    // 続けて押した2回目が、送って動いた画面の別の所に当たっても、焦点を外さない
+    let tap = { t:-999 }; root.addEventListener('mousedown', (e) => {
+      if (e.timeStamp - tap.t < 400 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 24 && !e.target.closest('input, textarea')) e.preventDefault();
+      else tap = { t:e.timeStamp, x:e.clientX, y:e.clientY };
+    });
+    // 自分で押した結果が画面の外に出る時だけ、見える所まで送る
+    let real = false; root.addEventListener('click', (e) => { real = e.isTrusted; }, true); const toView = (e) => { if (real) e.scrollIntoView({ block:'nearest', behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); };
+    const choose = (n, e) => { now = n; paint(); $('.first').textContent = `${n} ${LV[n - 1][0]}：ずれ${val(n).split(' ')[1]}、ぼけ${val(n).split(' ')[2]}`; if (e) toView(e); };      // 押した部品のすぐ上にも、決まりを出す
+    $$('.lvl input').forEach((r) => r.addEventListener('change', () => choose(+r.value, $('.use'))));
+    $$('.el').forEach((b) => b.addEventListener('click', () => choose(+b.parentNode.dataset.lv, $('.first'))));
+    $$('.looks input').forEach((c) => c.addEventListener('change', () => {
+      paint(); const v = $('.view3'), r = v.getBoundingClientRect(), seen = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
+      if (seen < r.height * .6) toView(v);      // 6割が見えていれば送らない。同じ所をすぐもう一度押せるように
+    }));
     $('.take').addEventListener('click', async () => {
       clearTimeout(timer); const box = $('textarea');
       try {
         if (root.dataset.clip === 'off') throw 0;      // data-clip="off" で、写せない時を試せる
         await navigator.clipboard.writeText(css()); box.hidden = true; $('.took').textContent = '写しました。CSSのいちばん上にはって使います。'; timer = setTimeout(() => { $('.took').textContent = ''; }, 5000);
-      } catch { $('.took').textContent = '自動では写せませんでした。下の文を選んであるので、Ctrl＋C（MacはCommand＋C）で写してください。'; box.value = css(); box.hidden = false; box.focus({ preventScroll:true }); box.select(); }
+      } catch { $('.took').textContent = '自動では写せませんでした。選んである下の文を、Ctrl＋C（Macは⌘＋C）で写してください。'; box.value = css(); box.hidden = false; box.focus({ preventScroll:true }); box.select(); }
+      toView(box.hidden ? $('.took') : box);
     });
     paint();
     return () => clearTimeout(timer);
   },
   states:[
     { t:'正面', note:'見本の部品を押すと、右の表でその段が選ばれます。「出荷する」と「布テープ」は、押すと1段下がります。' },
-    { t:'ななめから見た', note:'同じ画面を横から見た形。線の長さが、床からの高さです。', do:async (u) => { await u.wait(80); u.check('[name=tilt]', true); await u.wait(600); } },
+    { t:'ななめから見た', note:'同じ画面を横から見た形。線の長さが、床からの高さです。番号と名前の札は、いつも正面を向きます。', do:async (u) => { await u.wait(80); u.check('[name=tilt]', true); await u.wait(600); } },
     { t:'ダイアログを選んだ', note:'選んだ段の部品に、だいだいの枠が付きます。', do:async (u) => { await u.wait(80); u.check('[name=tilt]', true); u.click('.lvl input[value="5"]'); await u.wait(600); } },
     { t:'まちがいの例', note:'全部を同じ影にすると、重なりの順が分からなくなります。', do:async (u) => { await u.wait(80); u.check('[name=same]', true); await u.wait(200); } },
     { t:'暗い画面', note:'影だけでは見えにくいので、高い物ほど面を明るくします。', do:async (u) => { await u.wait(80); u.check('[name=dark]', true); u.click('.lvl input[value="4"]'); await u.wait(300); } },
     { t:'写せない', note:'ブラウザに止められた時は、文を選んだ形で出し、手で写せるようにします。', do:async (u) => { u.root.dataset.clip = 'off'; u.click('.take'); await u.wait(80); delete u.root.dataset.clip; } },
   ],
   from:[['motion-3d/light', '白い壁に、低い光が船と波をうかび上がらせる', '色を変えずに、影だけで高さを見せる'], ['motion-3d/light', 'ろうそくが短くなると、積み木の村が大きな街になる', '光は1つ。どの影も、同じ光の向きにそろえる']],
-  recipe:[['影のずれ', '1・3・8・14・24px（真下だけ）'], ['影のぼけ', 'ずれの2倍（2・6・16・28・48px）'], ['影の濃さ', '34・26・28・32・40%。暗い画面は60%'], ['暗い画面の面', '床 #1b2024 から、#262c31、#30373d、#3a4249、#454e56'], ['ななめの向き', '56度たおし、34度回す。0.55秒'], ['押した時', '1段下の影にして、1px下げる']],
+  recipe:[['影のずれ', '1・3・8・14・24px（真下だけ）'], ['影のぼけ', 'ずれの2倍（2・6・16・28・48px）'], ['影の濃さ', '34・26・28・32・40%。暗い画面は60%'], ['暗い画面の面', '床 #1b2024 から、#262c31、#30373d、#3a4249、#454e56'], ['ななめの向き', '38度たおし、18度回す。0.55秒'], ['浮く高さ', '14・36・66・100・138px（ななめの時だけ）'], ['押した時', '1段下の影にして、1px下げる']],
   reduce:'ななめへ変わる途中を省き、向きだけがすぐ変わります。影の値は同じです。',
   prompt:`倉庫の在庫システムのために、影の高さの決まりを見せるページを作ってください。HTML・CSS・JavaScriptだけで作ります。
-【決まり】影は5段階だけ。光は真上から。値はCSSの変数に1か所だけ書き、表も見本もそこから作る。
-【中身】明るい画面の影の色は rgb(18 24 30)。暗い画面の影は、どの段も黒の60%。
-・1 ボタン：ずれ1px、ぼけ2px、濃さ34%
-・2 カード：3px、6px、26%。暗い画面の面は #262c31
-・3 メニュー：8px、16px、28%。暗い面は #30373d
-・4 知らせ：14px、28px、32%。暗い面は #3a4249
-・5 ダイアログ：24px、48px、40%。暗い面は #454e56
-・床は #e4e7ea、暗い画面では #1b2024。ななめで見る時の高さは、16・42・78・118・162px
-・見本の画面：「3番の棚」に、段ボール42・気泡シート18・あて名の紙260・すき間の紙35。部品は、ボタン「出荷する」、カード「布テープ 残り0。月曜に20届きます」、メニュー「数を直す・場所を移す・札を刷る」、知らせ「出荷しました」、ダイアログ「棚を空にしますか。355個を0にします。」
-【見本】左に、在庫の一覧の上へ5つの部品を置いた画面を出す。「ななめから見る」を入れると、画面が56度たおれて34度回り、部品が決まりの高さまで0.55秒で浮く。床には部品の形の影、床から部品までは高さの線を引く。スマホの幅で傾けた時は、字を消して、部品に段の番号だけを大きく出す。
-【表】右に5段階を並べ、選ぶと見本の同じ部品にだいだい色の枠を付け、使い方を1文で書く。見本の部品を押しても、その段が選ばれる。
-【切りかえ】「暗い画面」では影を濃くし、高い物ほど面を明るくする。「全部同じ影にする」では、重なりの順が分からなくなるまちがいの例を見せる。
-【押した時】ボタンとカードは、押すと1段下の影になり1px下がる。
-【写す】ボタンで、明るい画面と暗い画面の変数をまとめて写す。ブラウザに止められたら、文を選んだ形で出して、手で写せるようにする。
-【使いやすさ】段はラジオボタン、切りかえはチェックで作り、キーボードで全部動く。
+【決まり】影は5段階だけ。光は真上から。ぼけは、ずれの2倍。値はCSSの変数に1か所だけ書き、表も見本もそこから作る。影の色は rgb(18 24 30)、暗い画面では黒の60%。
+・1 ボタン：ずれ1px、濃さ34%
+・2 カード：3px、26%。暗い画面の面は #262c31
+・3 メニュー：8px、28%。#30373d
+・4 知らせ：14px、32%。#3a4249
+・5 ダイアログ：24px、40%。#454e56
+・床は #e4e7ea、暗い画面では #1b2024
+【見本】左に「3番の棚」の在庫の一覧と、5つの部品（出荷する／布テープ／数を直す・場所を移す・札を刷る／出荷しました／棚を空にしますか）を、重ならないように置く。上に「部品は見本です。押すと、その影の決まりが出ます」と書き、押したらそこに値を出す。
+【ななめから見る】画面が38度たおれて18度回り、部品が14・36・66・100・138pxまで0.55秒で浮く。床に部品の形の影、床から部品まで高さの線を引く。番号と名前の札は、いつも正面を向ける。見出しは隠さない。
+【表】右に5段階を並べ、選ぶと見本の同じ部品に枠を付け、使い方を1文で書く。押した結果が画面の外に出る時は、見える所まで送る。
+【切りかえ】「暗い画面」は影を濃くし、高い物ほど面を明るくする。「全部同じ影にする」は、まちがいの例。
+【押した時】ボタンとカードは、1段下の影になり1px下がる。
+【写す】ボタンで、両方の画面の変数をまとめて写す。止められたら、文を選んだ形で出す。
 【見た目】灰色の面に、強い色は安全色のだいだい（#c43c06）だけ。角は3px。
 【動きを減らす設定】途中を省く。`,
 });
