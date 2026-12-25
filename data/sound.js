@@ -71,6 +71,7 @@ function pic(k){
   const W = 200, H = 64, dur = (o) => o.dur || (o.n ? .3 : .2), T = Math.max(.16, ...q.map(o => (o.at || 0) + dur(o)));
   const X = (t) => 3 + t / T * (W - 6), Y = (f) => H - 7 - Math.log2(Math.max(40, Math.min(6000, f)) / 40) / Math.log2(150) * (H - 14);
   const one = (o) => { const d = dur(o), n = o.vib ? 60 : 14, up = [], lo = [], v = o.vol == null ? .3 : o.vol, half = o.n ? 16 : 2.5 + 9 * Math.sqrt(v), at = o.at || 0, slide = o.n ? d : (o.slide || d), minW = 8;
+    if (o.n && d > .025 && d < .06) return `<path class="n" d="${[1, .62, .86, .4, .55, .25, .3, .14].map((k, i) => { const x = X(at) + i * (X(d) - X(0)) / 8, y = Y(o.f), e = 24 * k; return `M${x.toFixed(1)} ${(y - e * .5).toFixed(1)}h2.4v${e.toFixed(1)}h-2.4z`; }).join('')}"/>`;
     for (let i = 0; i <= n; i++){ const p = i / n, t = p * d, f = o.f2 ? o.f * Math.pow(o.f2 / o.f, Math.min(1, t / slide)) : o.f, y = Y(f + (o.vib ? Math.sin(t * o.vib * 6.283) * (o.vibDepth || 30) * 2 : 0)), x = X(at) + Math.max(minW, X(d) - X(0)) * p, a = o.attack ? Math.min(1, t / o.attack) : 1, e = half * a * (o.sustain ? 1 : Math.max(.1, 1 - p));
       if (o.n && (!o.filter || o.filter === 'lowpass')){ const top = H - 5 - (H - 5 - y) * a * Math.max(.06, 1 - p * .9); up.push(`${x.toFixed(1)} ${top.toFixed(1)}`); lo.push(`${x.toFixed(1)} ${H - 4}`); } else { up.push(`${x.toFixed(1)} ${(y - e).toFixed(1)}`); lo.push(`${x.toFixed(1)} ${(y + e).toFixed(1)}`); } }
     return `<path class="${o.n ? 'n' : 't'}" d="M${up.join('L')}L${lo.reverse().join('L')}z"/>`; };
@@ -84,7 +85,7 @@ const sfxItem = (k, name, en, desc, prompt, tags) => ({ name, en, desc, prompt, 
 
 TABS.push({
   id:'sfx', label:'効果音（SE）', icon:'♪',
-  intro:'▶を押すと、その場で合成した効果音が鳴ります（音量に注意）。<b>すべて音声ファイルなし・Web Audio APIだけ</b>で作っているので、同じ考え方でアプリやゲームに組み込めます。「レシピ」をAIに渡せば同じ系統の音を作ってもらえます。',
+  intro:'▶を押すと、その場で合成した効果音が鳴ります（音量に注意）。<b>すべて音声ファイルなし・Web Audio APIだけ</b>で作っているので、同じ考え方でアプリやゲームに組み込めます。「レシピ」をAIに渡せば同じ系統の音を作ってもらえます。▶の横の絵は、横が時間、縦が音の高さ、太さが音量で、灰色は「ザー」というノイズの音です。',
   sections:[
     { title:'UI・操作音', note:'UIの音は<b>短く・小さく・控えめ</b>が鉄則。鳴らす場面を絞り、オフにできる設定を付けましょう。', items:[
       sfxItem('click', 'クリック', 'click / tap', 'カチッという短い音。ボタンやキー入力の手応え。', 'ボタンを押したときに、30msの短い「カチッ」というクリック音をWeb Audio APIで鳴らして（音声ファイルなし）。', ['UI']),

@@ -125,11 +125,13 @@ textarea.kt-in{ padding:8px 10px; resize:none; field-sizing:content; line-height
 .ux-grid button.on{ background:var(--accent); color:var(--accent-ink); font-weight:700; }
 /* せまい時：丁寧さの名前を、段の上に横書きで置く */
 @container (max-width:480px){
-  .ux-grid{ grid-template-columns:repeat(3, minmax(0, 1fr)); }
-  .ux-grid > b:first-child{ display:none; }
-  .ux-grid > b{ padding:2px; font-size:13px; }
-  .ux-grid > b:not(:nth-child(-n+4)){ grid-column:1 / -1; justify-content:start; padding:6px 0 0; }
-  .ux-grid button{ min-height:60px; padding:8px 4px 8px 5px; font-size:13px; line-height:1.55; word-break:auto-phrase; }
+  .ux-grid{ grid-template-columns:minmax(0, 1fr); gap:3px; }
+  .ux-grid > b:nth-child(-n+4){ display:none; }
+  .ux-grid > b{ justify-content:start; padding:10px 0 2px; font-size:14px; }
+  .ux-grid > b:nth-child(5){ padding-top:0; }
+  .ux-grid button{ display:grid; grid-template-columns:4em minmax(0, 1fr); gap:0 8px; min-height:44px; padding:9px 12px; font-size:14px; word-break:auto-phrase; }
+  .ux-grid button::before{ content:attr(data-n); font-size:13px; line-height:calc(14px * 1.6); color:var(--muted); }
+  .ux-grid button.on::before{ color:inherit; }
 }
 
 /* 小さな表 */
