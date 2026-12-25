@@ -52,7 +52,7 @@ IT.toast = US.item({
     .uc-toast .to{ padding:12px 14px; border:solid var(--ink); border-width:0 1px; }
     .uc-toast .to p{ margin:0; }
     .uc-toast .to span{ display:block; font-size:14px; line-height:1.55; word-break:keep-all; overflow-wrap:anywhere; }
-    .uc-toast .to b{ display:block; font-size:21px; line-height:1.5; }
+    .uc-toast .to b{ display:block; font-size:21px; line-height:1.5; overflow-wrap:anywhere; }      /* 空白の無い長い名前でも、伝票の中で折る */
     .uc-toast .stub{ padding:12px 14px 14px; border:1px solid var(--ink); border-top:2px dashed var(--line); }
     .uc-toast .stub button{ display:block; width:100%; border:2px solid var(--main); background:var(--main); color:#fff; }
     .uc-toast .go .stub button{ background:#fff; color:var(--main); }
@@ -175,7 +175,12 @@ IT.toast = US.item({
       }
       return t;
     }
-    const way = (t, to) => { const a = to && to.getBoundingClientRect(), b = t.getBoundingClientRect(); return a ? `translate(${a.left - b.left}px, ${a.top - b.top}px) rotate(-5deg)` : 'translateY(-24px)'; };
+    // ひもの場所から見た、伝票の控えの場所。せまい画面では、右のはしからはみ出さない所まで寄せる
+    const way = (t, to) => {
+      if (!to) return 'translateY(-24px)';
+      const a = to.getBoundingClientRect(), b = t.getBoundingClientRect();
+      return `translate(${Math.min(a.left, root.getBoundingClientRect().right - b.width - 8) - b.left}px, ${a.top - b.top}px) rotate(-5deg)`;
+    };
     async function leave(t, back){                            // back があれば、伝票へ戻す。無ければ、下へ落とす
       if (!t || t.dataset.out) return;
       const focused = t.contains(document.activeElement), keys = !!t.querySelector(':focus-visible');      // keys は、キーボードで使っている印
@@ -287,6 +292,12 @@ IT.toast = US.item({
 【時間】できた知らせは6秒で外す。残り時間を細い線で見せ、線のCSSアニメーションが終わった時に外す。並べている間は止める。
 【失敗】「伝票をまとめて印刷」は1秒かかり、1回目は紙切れで失敗する。赤い控えに「印刷できません。A5の紙を入れてください。」と「もう一度印刷」。これは自動で外さない。
 【使いやすさ】「取り消す」で控えを伝票へ戻し、1つ前の状態にする。同じ所を0.5秒より早く押した2回目は受けない。Tabの順では、知らせを、それを出したボタンのすぐ次に置く。aria-live="polite"、Escで閉じる。
+【中身】見出し「母の日の配達」、5月9日（日）、4件。
+・10時〜12時：水野さま「カーネーションの花束、赤15本」、高橋さま「あじさいの鉢植え、青」
+・14時〜16時：大野さま「季節の花かご、カード付き」、平井さま「カーネーションの花束、桃20本」
+・絵の札は「準備ずみ」「配達中」「届け終えた」。知らせは「水野さまを出発にしました」「水野さまに届きました」「伝票4枚を印刷しました」。待つ間は「印刷しています」
+・何も無い帯には「動かした配達の控えが、6秒だけここにかかります。」
+【色】帯とボタン #1f5d42、失敗 #a3271b、残り時間の線 #b9721a、地は白。長い名前は、伝票の中で折る。
 【動きを減らす設定】動かさずに出し、線は見せない。`,
 });
 IT.chat = US.item({
@@ -450,6 +461,8 @@ IT.chat = US.item({
         return;
       }
       log.scrollTop = log.scrollHeight;
+      // 送った時と、欄に焦点がある時は、低い画面でも、足した言葉が見える所までページを送る。よそを読んでいる時は動かさない
+      if (li.matches('.me') || document.activeElement === text) li.scrollIntoView({ block:'nearest', behavior:calm.matches ? 'instant' : 'smooth' });
       if (calm.matches) return;
       for (const x of log.children){
         const gap = was.get(x) - top(x);                      // どれだけずれたか。新しく足した行は、数にならない
@@ -552,8 +565,16 @@ IT.chat = US.item({
 【送る】押したらすぐ右側に並べ、ほかの行は260ミリ秒でよける。言葉の下のはしの横に「送信中」「送信ずみ」「既読」を順に出す。「送信中」はそれぞれの言葉に、「送信ずみ」と「既読」は、届いた中でいちばん新しい言葉だけに付ける。
 【入力中】相手の側に3つの点。1.6秒で1周し、前の半分だけ順に明るくして、後の半分は休む。返事が来たら、同じ場所で言葉に替える。
 【失敗】言葉は消さず、赤い枠と「送れませんでした」「もう一度送る」「書き直す」を出す。もう一度送る時は、いちばん下へ移す。書き直す時は入力欄へ戻し、書きかけの文は消さない。
-【追いかけ方】下はしを見ている時だけ自動で下へ送る。上を読んでいる時は動かさず、会話と入力欄の間に1段あけて「新しい返事を見る」と返事のはじめを出す。会話の上には重ねない。
+【追いかけ方】下はしを見ている時だけ自動で下へ送る。上を読んでいる時は動かさず、会話と入力欄の間に1段あけて「新しい返事を見る」と返事のはじめを出す。会話の上には重ねない。鍵盤が出て画面が低い時は、足した言葉が見える所までページも送る。
 【使いやすさ】同じ所を0.5秒より早く押した2回目は受けず、焦点は欄に残す。Enterで送り、Shift＋Enterで改行。漢字の変換中のEnterでは送らない（isComposing）。指で使う端末ではEnterを改行にし、案内も出さない。会話は role="log" にする。
+【中身】「台所の水もれ」、さくら荘 203号室。1月21日（木）10時〜12時「設備係の木原がうかがいます」。間取りは洋室 8帖・台所・浴室・玄関・収納・バルコニーで、流しに「水もれ」の札。1月18日（月）の会話は、
+203「台所の水道の下から、水がたれています。」
+木原「設備係の木原です。いつからですか。」
+203「昨日の夜からです。」
+木原「水の量は、1時間でどのくらいですか。」
+203「コップに半分くらいです。」
+木原「21日（木）の10時〜12時にうかがいます。それまでは、流しの下の止水栓を右に回して、閉めておいてください。」
+欄には「木原さんに送る」、下に「Enterで送る、Shift＋Enterで改行」。送った言葉の上に「今日」と出す。返事は、1回目が「ありがとうございます。当日は、木原がうかがいます。」、次からは「わかりました。ほかに困っていることがあれば、ここに書いてください。」。色は #0f6b74、自分の言葉は #d3ecea。
 【動きを減らす設定】言葉も点も動かさない。`,
 });
 IT.form = US.item({
@@ -702,6 +723,7 @@ IT.form = US.item({
       .uc-form .ok dl{ grid-template-columns:auto minmax(0, 1fr); gap:12px 32px; }
       .uc-form .ok div:nth-child(n + 4){ grid-column:1 / -1; }   /* 長くなる物は、1行ずつ */
       .uc-form .go, .uc-form .more{ width:100%; }
+      .uc-form :is(label, output){ scroll-margin:12px 0 20px; }
     }
     @media (prefers-reduced-motion:reduce){
       .uc-form :is(.ng, .how, .yes), .uc-form .bad .ng, .uc-form .fixed .yes{ transition:none; }
@@ -745,7 +767,7 @@ IT.form = US.item({
       day:(v) => v ? '' : '集める日を選んでください',
     };
     // 書き終えたら、読みやすい形にそろえる
-    const NEAT = { zip:(v) => digits(v).replace(/^(\d{3})(\d{4})$/, '$1-$2'), size:(v) => cm(v) < 1e6 ? String(cm(v)) : half(v), mail:half };
+    const NEAT = { zip:(v) => digits(v).replace(/^(\d{3})(\d{4})$/, '$1-$2'), size:(v) => cm(v) < 1e6 && !/e/.test(cm(v)) ? String(cm(v)) : half(v), mail:half };      // 0.0000001 が 1e-7 になるような時は、書いたまま残す
 
     // 長さから料金を出す
     const out = form.elements.fee;
@@ -755,7 +777,9 @@ IT.form = US.item({
       out.textContent = !out.matches('.on') ? '長さを書くと出ます' : `${(n <= 100 ? 500 : n <= 150 ? 1000 : 1500).toLocaleString()}円`;
       if (old && old !== out.textContent && !calm.matches) out.animate({ clipPath:['inset(0 100% 0 0)', 'inset(0)'] }, { duration:240, easing:'ease-out' });
     }
-    form.elements.size.addEventListener('input', fee);
+    // 書いている欄の結果（料金と、直った印）が画面の外にある時は、見える所まで送る。スマホで鍵盤が出ている時のため
+    const near = (e) => { if (form.contains(document.activeElement)) e.scrollIntoView({ block:'nearest', behavior:calm.matches ? 'instant' : 'smooth' }); };
+    form.elements.size.addEventListener('input', () => { const was = out.matches('.on'); fee(); if (!was && out.matches('.on')) near(out); });
 
     const fields = Object.keys(RULES).map((key) => {
       const input = form.elements[key], box = input.closest('.field'), ng = box.querySelector('.ng'), name = box.querySelector('label');
@@ -778,7 +802,8 @@ IT.form = US.item({
         f.show(f.check());
       });
       input.addEventListener('input', () => {                // まちがいがある欄だけ、1文字ごとに見る
-        if (f.bad) f.show(f.check()); else if (f.check()) box.classList.remove('fixed');
+        if (f.bad){ f.show(f.check()); if (!f.bad) near(name); }
+        else if (f.check()) box.classList.remove('fixed');
       });
       return f;
     });
@@ -794,19 +819,20 @@ IT.form = US.item({
     }
 
     // 同じ所を0.5秒より早く押した2回目は、受けない。1回目で画面が変わり、別の物に当たることがあるため。焦点も動かさない
-    const TWICE = 500;
-    let hit = { t:-1e3 };                                     // 最後に押した時と所。push は、はじめの1回がボタンだった印
-    root.addEventListener('mousedown', (e) => {
+    // 「もう1つ申し込む」の後は画面が短くなり、2回目がフォームの外に当たることもある。それで、押した事はページ全体で見る
+    const TWICE = 500, off = new AbortController(), all = { capture:true, signal:off.signal };
+    let hit = { t:-1e3 };                                     // 最後に押した時と所。push は、はじめの1回が、このフォームのボタンだった印
+    document.addEventListener('mousedown', (e) => {
       const near = !hit.key && e.timeStamp - hit.t < TWICE && Math.hypot(e.clientX - hit.x, e.clientY - hit.y) < 8;
-      hit = { t:e.timeStamp, x:e.clientX, y:e.clientY, push:near ? hit.push : !!e.target.closest('button, a, [role=option]') };
+      hit = { t:e.timeStamp, x:e.clientX, y:e.clientY, push:near ? hit.push : root.contains(e.target) && !!e.target.closest('button, a, [role=option]') };
       hit.skip = near && hit.push;
       if (hit.skip) e.preventDefault();
-    }, true);
-    root.addEventListener('click', (e) => {
-      if (!e.isTrusted) return;
+    }, all);
+    document.addEventListener('click', (e) => {
+      if (!e.isTrusted || (!e.detail && !root.contains(e.target))) return;
       if (!e.detail) hit = { key:true, t:e.timeStamp, skip:!!hit.key && e.timeStamp - hit.t < TWICE };       // EnterかSpaceで押した時
       if (hit.skip){ e.preventDefault(); e.stopImmediatePropagation(); }
-    }, true);
+    }, all);
     root.addEventListener('keydown', (e) => { if (hit.key && e.key !== 'Enter' && e.key !== ' ') hit = { t:-1e3 }; }, true);   // Tabなどで移った後は、別のボタンと見る
     let timer = 0;
 
@@ -844,7 +870,7 @@ IT.form = US.item({
       ok.hidden = true; form.hidden = false; form.elements.goods.focus();
     });
     fee();
-    return () => clearTimeout(timer);
+    return () => { off.abort(); clearTimeout(timer); };
   },
   states:[
     { t:'ふつう', note:'何か書いて、次の欄へ移ってください。書かずに通りすぎた欄には、何も言いません。長さを書くと、料金が出ます。' },
@@ -860,9 +886,10 @@ IT.form = US.item({
   prompt:`市の粗大ごみの申し込みフォームを作ってください。HTML・CSS・JavaScriptだけで作ります。書く欄は、お名前・郵便番号・住所・メール・出す物・いちばん長い辺・集める日の7つ。長い辺を書くと、料金がその場で出ます（100cmまで500円、150cmまで1,000円、200cmまで1,500円）。広い画面は3段、せまい画面は1列。
 【確かめる時】書いている間は何も言わない。欄を出た時に確かめる。何も書かずに通りすぎた欄には言わない。まちがいがある欄だけ、1文字ごとに見直し、直ったらすぐ消す。
 【文】「あと2けたです」のように、することを書く。欄の下に高さ24pxの場所を先にとり、説明と入れかえる。住所は、数字か「丁目・番・号」の付く漢数字が無ければ「番地まで書いてください」（八王子市は数えない）。
-【動き】文は左から右へ240ミリ秒で出し、消す時は120ミリ秒。直ったら、欄の名前の横に緑の印を240ミリ秒でのばす。まとめて出す時は、上から60ミリ秒ずつおくらせる。
+【動き】文は左から右へ240ミリ秒で出し、消す時は120ミリ秒。直ったら、欄の名前の横に緑の印を240ミリ秒でのばす。印と料金が画面の外なら、見える所まで送る。まとめて出す時は、上から60ミリ秒ずつおくらせる。
 【申し込む時】直す所があれば、上に「あと3か所、直してください」と欄の名前を並べ、焦点を移す。名前を押すとその欄へ移る。直した所は線を引くだけにする。よければ1.2秒後に、受付番号・日・料金・出す物・名前・住所を出す。
-【使いやすさ】全角の数字は半角にそろえ、「〒」や「cm」も読む。出す物は30字まで。0.5秒より早い2回目の押しは受けない。送っている間は欄を使えなくする。aria-invalid・aria-describedby・autocomplete を付ける。
+【使いやすさ】全角の数字は半角にそろえ、「〒」や「cm」も読む。出す物は30字まで。0.5秒より早い2回目の押しは、画面が短くなってフォームの外に当たっても受けない。送っている間は欄を使えなくする。aria-invalid・aria-describedby・autocomplete を付ける。
+【中身】題は「粗大ごみを申し込む」、横に「汐見市 環境課」。欄の下の説明は、お名前「例：青木 はる」、郵便番号「7けた。例：123-4567」、住所「部屋の番号まで。ここへ取りにうかがいます」、メールアドレス「受付番号と、出し方を送ります」、出す物「1回に1つ、30字まで。例：ソファ」、いちばん長い辺（cm）「30cmから200cmまで」、集める日「朝8時までに出してください」。日は2月2日（火）・5日（金）・9日（火）。長さは「30cm未満は、もえないごみに出せます」「200cmをこえる時は、処理場へ直接どうぞ」と断る。ほかの文は「お名前を書いてください」（ほかの欄も同じ形）「集める日を選んでください」「数字だけで書いてください」「1けた多いです」「3字多いです。30字までにしてください」「@がありません。例：haru@example.com」「@の後ろが足りません。例：example.com」。全部直ったら「全部直りました。下の「申し込む」を押してください」、送る間は「申し込んでいます」。料金の欄は、はじめ「長さを書くと出ます」。受付の画面は「受け付けました」、受付番号27-0418、住所の上に「取りにうかがう所」、「（メール）に、出し方を送りました。料金と同じ額の券をお店で買って、当日までに貼ってください。」、「もう1つ申し込む」。色は #00509d、まちがい #b80d0d、直った印 #0a6b3d。
 【動きを減らす設定】文をすぐ入れかえる。`,
 });
 
@@ -942,7 +969,7 @@ IT.tags = US.item({
     .uc-tags .left{ font-size:14px; color:var(--soft); font-variant-numeric:tabular-nums; }
     .uc-tags .left.full{ color:var(--main); font-weight:700; }
 
-    .uc-tags .say{ display:flex; flex-wrap:wrap; align-items:center; gap:0 12px; min-height:48px; margin:0; font-size:14px; line-height:1.5; word-break:auto-phrase; }
+    .uc-tags .say{ scroll-margin-bottom:12px; display:flex; flex-wrap:wrap; align-items:center; gap:0 12px; min-height:48px; margin:0; font-size:14px; line-height:1.5; word-break:auto-phrase; }
     .uc-tags .say span{ padding:6px 0; }
     .uc-tags .say.no{ color:var(--main); font-weight:700; }
     .uc-tags .say button{ min-height:44px; padding:0; border:0; background:none; color:var(--ink); font-weight:700; text-decoration:underline; text-underline-offset:4px; white-space:nowrap; cursor:pointer; }
@@ -1075,6 +1102,7 @@ IT.tags = US.item({
       draw(fresh, start);
       if (twin && !calm.matches) chip(twin).animate({ transform:['none', 'translateX(-5px)', 'translateX(5px)', 'translateX(-3px)', 'none'] }, 300);
       if (same) input.select();
+      if (say.matches('.no')) say.scrollIntoView({ block:'nearest', behavior:calm.matches ? 'instant' : 'smooth' });      // 足せなかったわけが、画面の下に切れないように
       return fresh.length > 0;
     }
     function remove(word){
@@ -1153,6 +1181,7 @@ IT.tags = US.item({
 【消す】タグごとの×で消し、残りは260ミリ秒ですき間をつめる。「元に戻す」は、消した分だけ、後から消した物から順に同じ場所へ戻す。同じ所を0.5秒より早く押した2回目は受けない。
 【キーボード】空の欄でBackspaceを押すと最後のタグを選び、もう1度で消す。左右の矢印でタグの間を移る。漢字の変換中のEnterでは足さない。
 【使いやすさ】×の読み上げ名は「大根を消す」。知らせは role="status"。押す所の高さは44px。
+【中身】題は「大根と手羽元の煮物」、40分・4人分。はじめのタグは「煮物」「大根」。欄の上に「材料・作り方・食べる時を、5つまで。1つは20字まで。Enterか、読点（、）やカンマで区切ります。」。候補は、作りおき1,204件・圧力なべ318件・冬962件・煮物2,210件・お弁当1,587件・大根845件・しょうが402件・節約1,130件で、付けた物は件数を「付けた」に替えて押せなくする。知らせは「「大根」は、もう付いています」「5つまでです。「圧力なべ」を足すなら、どれか1つを消してください」「5つ付きました」「「大根」を消しました」。合う候補が無い時は「この候補にはありません。Enterでそのまま足せます。」。見え方の絵は、上から見たうつわの煮物をSVGで描く。色は #b8321a、タグは #fbe5dd。
 【動きを減らす設定】動かさずにすぐ並べる。`,
 });
 
@@ -1271,6 +1300,7 @@ IT.sheet = US.item({
     .uc-sheet [hidden]{ display:none !important; }
 
     @container (max-width:560px){
+      .uc-sheet .app{ height:clamp(400px, 100svh - 128px, 560px); }        /* 低い画面でも、小さくした板の名前が下に切れない */
       .uc-sheet .map{ inset-inline:-340px -60px; }
       .uc-sheet .board{ left:0; width:100%; border-inline:0; }
       .uc-sheet dl{ gap:0 20px; }
@@ -1293,7 +1323,8 @@ IT.sheet = US.item({
     let spot = '', level = -1, y = 0, mine = null, asking = null, timer = 0, trim = 0;
 
     // 高さは「見えている分」で決める：小さく＝名前まで、半分、全部
-    const heights = () => [grab.offsetHeight, Math.round(app.clientHeight * .55), app.clientHeight - 48];
+    // 半分は55%。低い画面では、知らせが出ていても自転車の1行目が切れないように、308px（62%まで）を保つ
+    const heights = () => { const h = app.clientHeight; return [grab.offsetHeight, Math.round(Math.min(Math.max(h * .55, 308), h * .62)), h - 48]; };
     const full = () => heights()[2];
     const place = (px) => { y = px; board.style.setProperty('--y', `${px}px`); };
 
@@ -1503,14 +1534,19 @@ IT.sheet = US.item({
     { t:'閉じた', note:'看板の数字は、いま乗れる台数です。押すと、また板が出ます。', do:async (u) => { u.click('[data-spot=park]'); await u.wait(500); u.click('.shut'); await u.wait(500); } },
   ],
   from:[['motion-creatures/walk', 'ゾウの重さ', '重い物ほど、止まる時に大きくは跳ねない。押し返しの強さで重さを伝える']],
-  recipe:[['止まる高さ', '名前まで・55%・上に48px残す、の3つと、閉じる'], ['板の動き', '440ミリ秒。行きすぎは1%より小さく'], ['地図の動き', '620ミリ秒。板より0.18秒おくれて止まる'], ['離した時', '1ミリ秒に0.4pxより速ければ、その向きの次の高さ。遅ければ、いちばん近い高さ'], ['いちばん上より引いた時', '指の動きの5分の1だけ動く'], ['引いている途中のEsc', '引くのをやめて、元の高さへ戻す'], ['二度押し', '同じ所を0.5秒より早く押した2回目は、受けない'], ['色', '黄 #ffd21f／文字と線 #1b1b1b／地図 #eceae4']],
+  recipe:[['止まる高さ', '名前まで・55%（低い画面では308px、62%まで）・上に48px残す、の3つと、閉じる'], ['板の動き', '440ミリ秒。行きすぎは1%より小さく'], ['地図の動き', '620ミリ秒。板より0.18秒おくれて止まる'], ['離した時', '1ミリ秒に0.4pxより速ければ、その向きの次の高さ。遅ければ、いちばん近い高さ'], ['いちばん上より引いた時', '指の動きの5分の1だけ動く'], ['引いている途中のEsc', '引くのをやめて、元の高さへ戻す'], ['二度押し', '同じ所を0.5秒より早く押した2回目は、受けない'], ['色', '黄 #ffd21f／文字と線 #1b1b1b／地図 #eceae4']],
   reduce:'指に付いてくる所は同じです。離した後と、押した後は、動かさずに次の高さへ替えます。',
   prompt:`貸し自転車の地図の上に、下から出る板（ボトムシート）を作ってください。HTML・CSS・JavaScriptだけで作ります。地図はSVGの絵で、乗り場の印は道に立つ看板の形。乗れる台数と名前を書きます。押すと、板に名前・台数・自転車の一覧（番号・電池・予約する）を出します。板の上は黄色（#ffd21f）。広い画面では左に幅400px、せまい画面では横いっぱい。
-【高さ】小さく（名前まで）・半分（55%）・全部（上に48px残す）の3つで止まる。さらに下へ引くと閉じる。半分の時も一覧を送れ、下に「あと3台を見る」を出す。
+【高さ】部品は560px。幅も高さも小さい画面では、画面より128px低くする（400pxまで）。板は、小さく（名前まで）・半分（55%。低い画面では308px、ただし62%まで）・全部（上に48px残す）の3つで止まる。さらに下へ引くと閉じる。半分の時も一覧を送れ、下に「あと3台を見る」を出す。
 【引っぱる】板の上の方を持つと、指に付いてくる。はじいて離した時（1ミリ秒に0.4pxより速い）は、その向きの次の高さへ、ゆっくりなら近い高さへ、440ミリ秒で動かす。行きすぎは1%より小さく。いちばん上より引いた分は5分の1だけ動かす。
 【地図】選んだ印が板にかくれないように、620ミリ秒でおくれて動かす。
 【状態】予約は1台までで、押せない所にもそう書く。予約したら小さくして地図を見せる。返事を待つ間に板を閉じるか別の乗り場を開いた時は、板も焦点も動かさず、低い1段の知らせで伝え、一覧をかくさない。先に取られた時は、残りから選べるようにする。0台の時は「汐見駅 東口の2台を見る」を押せるようにする。
 【使いやすさ】つまみは本物のbuttonにし、押すと次の高さ、上下の矢印でも変えられる。キーボードで一覧に入ったら全部開く。Escと×で閉じ、焦点を元の印へ戻す。0.5秒より早い2回目の押しは受けない。
+【中身】料金は30分 165円。地図に道・線路・汐見川を描く。
+・かわべ公園 南口：歩いて3分、返せる6台。自転車は07番92%・12番78%・21番64%・35番41%・38番25%
+・汐見駅 東口：歩いて8分、返せる2台。03番88%・09番52%
+・図書館前：歩いて6分、返せる12台。自転車は0台
+・知らせは「07番を予約中（10時42分まで）」「かわべ公園の07番を予約しました」「07番は先に取られました。ほかを選んでください」「07番の予約を取り消しました」「いまは0台です。」。ボタンは「予約する」「確かめ中」「取り消す」「予約は1台まで」。閉じた後の知らせには「予約を見る」「ほかの自転車を見る」、別の乗り場には「戻る」を付ける
 【動きを減らす設定】離した後はすぐ次の高さへ替える。`,
 });
 
@@ -1740,6 +1776,15 @@ IT.filter = US.item({
 【動き】変える前の場所をおぼえ、並べ直した後の場所との差を translate で入れて、0へ戻す（FLIP）。残った布は、60ミリ秒待ってから460ミリ秒で、前から18ミリ秒ずつ（12枚まで）ずらす。並べかえの時は布どうしがすれちがうので、260ミリ秒でいっせいに動かし、着くまで名前と値段の字をかくす。合わない布は、その場で90ミリ秒で消す。新しく出る布は、120ミリ秒待ってから240ミリ秒で出す。動いている途中で条件を変えても、その場所から動き直す。
 【0点の時】「麻の水玉は、いま店にありません」と書き、柄を外した時と素材を外した時の点数をくらべて、多く残る方をボタンにする。文は、布が消えてから出す。水玉は1点、麻は2点なので「柄を選ばずに、麻を2点見る」。同じ数なら、柄を残す。
 【使いやすさ】何点残ったかを role="status" で出す。選んだ条件は、太い字と下の線で示す。一覧の高さは、数が減っても急に縮めない。布はボタンにし、押すと柄を2倍にした見本を dialog で開く。
+【中身】見出し「切り売りの布」、横に「全8点」「8点のうち2点」。布は、入荷の新しい順に、
+・ストライプ 藍：しま・綿・幅110cm・1,180円／m
+・ギンガム 赤：格子・綿・108cm・980円
+・麻 からし：無地・麻・135cm・1,980円
+・水玉 紺：水玉・綿・112cm・880円
+・タータン 緑：格子・毛・148cm・2,680円
+・帆布 墨：無地・綿・114cm・1,340円
+・細じま 若草：しま・麻・140cm・2,140円
+・フラノ 灰：無地・毛・150cm・2,450円
 【動きを減らす設定】動かさずに並べかえる。`,
 });
 
@@ -1784,11 +1829,14 @@ IT.save = US.item({
       --open:380ms;          /* しおりが開く */
       --fly:520ms;           /* 右上まで動く */
       --roll:240ms;          /* 数が入れかわる */
+      --bar:0px;             /* ページの上に、ほかの帯がとまっている時は、その高さ */
       --bloom:linear(0, .34 14%, .82 32%, 1.08 50%, 1.05 66%, .99 84%, 1);
       color:var(--ink); background:#fff;
     }
     .uc-save .app{ position:relative; padding:20px 32px 32px; }
-    .uc-save header{ display:flex; align-items:center; gap:16px; padding-bottom:12px; border-bottom:5px solid var(--ink); }
+    .uc-save.us-root{ --bar:var(--topbar-h, 0px); }          /* この辞典の見本では、上の帯の下（せまい画面では、分類の列の下）にとめる */
+    @media (max-width:1099px){ .uc-save.us-root{ --bar:calc(var(--topbar-h, 0px) + 57px); } }
+    .uc-save header{ display:flex; flex-wrap:wrap; align-items:center; gap:16px; padding-bottom:12px; border-bottom:5px solid var(--ink); }
     .uc-save h3{ margin:0; font-size:36px; font-weight:900; line-height:1.2; letter-spacing:.04em; }
     .uc-save header p{ margin:10px 0 0; font-size:14px; }
     .uc-save .keep{ position:relative; margin-left:auto; }
@@ -1828,6 +1876,7 @@ IT.save = US.item({
     .uc-save .say button, .uc-save .later button{ min-width:44px; padding:0; text-align:left; text-decoration:underline; text-underline-offset:4px; white-space:nowrap; }
     .uc-save .say button + button{ margin-left:24px; }
     .uc-save .later .say{ grid-column:1 / -1; margin:0; padding:0; border:0; }   /* 一覧の中では、その行の下に入れる */
+    .uc-save header .say{ flex:1 0 100%; grid-column:1 / -1; margin:0; }          /* 一覧を閉じた後は、見出しの中に入れる */
     .uc-save .later{ position:absolute; right:32px; top:85px; z-index:2; scroll-margin-top:80px; width:400px; padding:8px 20px; border:2px solid var(--ink); background:#fff; font-size:15px; }
     .uc-save .later ul{ margin:0; padding:0; list-style:none; }
     .uc-save .later li{ display:grid; grid-template-columns:1fr auto; align-items:center; gap:16px; padding:6px 0; line-height:1.5; }
@@ -1842,7 +1891,9 @@ IT.save = US.item({
     @container (max-width:680px){
       .uc-save .app{ padding:4px 16px 24px; }
       /* 下の記事を保存した時も数が見えるように、見出しを画面の上にとめる */
-      .uc-save:not(.us-root) header{ position:sticky; top:0; z-index:3; }      /* 上に別の帯がある、辞典の見本（.us-root）の中では、とめない */
+      .uc-save header{ position:sticky; top:var(--bar); z-index:3; }
+      .uc-save :is(.mark, .say, .later){ scroll-margin-top:96px; }      /* とめた見出しに、かくれない */
+      .uc-save header .say{ margin-top:8px; }
       .uc-save header{ display:grid; grid-template-columns:1fr auto; gap:0 12px; padding-top:8px; background:#fff; }
       .uc-save h3{ font-size:28px; }
       .uc-save header p{ grid-row:2; margin:0; font-size:13px; }
@@ -1945,7 +1996,8 @@ IT.save = US.item({
       catch(e){
         if (me !== turn[id]) return;
         set(id, sure.has(id));
-        say(id, b, `${on ? '保存' : '外すことが'}できませんでした。通信を確かめて、もう一度押してください。`, [['閉じる', hush]]);
+        const at = [b, later.querySelector(`[data-row=${id}] button`)].find((x) => x?.offsetParent) || toggle;      // 一覧を閉じた後に分かった時は、右上のすぐ下に、記事の名前つきで出す
+        say(at, `${at === toggle ? `「${title(id)}」は、` : ''}${on ? '保存' : '外すことが'}できませんでした。通信を確かめて、${at === toggle ? '一覧から' : ''}もう一度押してください。`, [['閉じる', hush]]);
       }
     }
 
@@ -1956,9 +2008,8 @@ IT.save = US.item({
       s.remove();
       if (inside) s.own.focus({ preventScroll:true });       // 使っていた知らせが消えるので、焦点を元のボタンへ戻す
     }
-    function say(id, from, words, acts){
+    function say(b, words, acts){                             // b は、もとになったボタン。そのすぐ下に出す
       hush();
-      const b = from.isConnected && from.offsetParent ? from : root.querySelector(`[data-id=${id}] .mark`);   // 一覧を閉じた後なら、記事のしおりに付ける
       const s = document.createElement('div');
       s.className = 'say'; s.setAttribute('role', 'alert');
       s.innerHTML = '<p></p>'; s.firstChild.textContent = words;
@@ -1968,12 +2019,12 @@ IT.save = US.item({
         x.addEventListener('click', () => { f(x); if (!x.isConnected) b.focus({ preventScroll:true }); });
         s.append(x);
       }
-      s.own = b; (b.closest('footer') || b).after(s);
+      s.own = b; b === toggle ? b.closest('header').append(s) : (b.closest('footer') || b).after(s);
       const r = b.getBoundingClientRect();
       if (r.bottom > 0 && r.top < innerHeight) s.scrollIntoView({ block:'nearest', behavior:calm.matches ? 'instant' : 'smooth' });     // 押した所が見えているなら、知らせも見える所まで送る
     }
     function askLogin(id, b, on){
-      say(id, b, on ? '保存するには、ログインが要ります。この記事は、おぼえておきます。' : '外すには、ログインが要ります。', [
+      say(b, on ? '保存するには、ログインが要ります。この記事は、おぼえておきます。' : '外すには、ログインが要ります。', [
         ['ログインする', async (x) => {
           x.textContent = 'ログインしています';
           await wait(900);
@@ -2047,8 +2098,14 @@ IT.save = US.item({
 【押した時】返事を待たずに変える。しおりの中心から色が丸く開く（380ミリ秒。-24度ねじれた70%の大きさから、少し行きすぎて止まる）。同時に、小さなしおりが右上の「あとで読む」の数まで520ミリ秒で動き（途中で2倍に）、着いたら数が下から入れかわる（240ミリ秒）。文字は「あとで読む」から「保存ずみ」に替え、幅は変えない。
 【失敗】色と数を元に戻し、「保存できませんでした。通信を確かめて、もう一度押してください。」を、押したボタンの下に、次の記事にかぶせず出す。0.5秒より早い2回目は受けず、続けて替えた時は、最後の1回だけを見る。
 【ログインが要る時】押した記事をおぼえ、「ログインする」「やめる」を出す。ログインしたら、そのまま保存する。
-【一覧】右上を押すと、保存した記事が開く。「外す」を押しても閉じるまで行を残し、「戻す」に替える。これも同じ通信を通し、失敗したら戻して、行の下に理由を出す。0件の時は、入れ方を書く。せまい画面では、見出しを上にとめて数をいつも見せ、一覧は記事の間に入れる。
+【一覧】右上を押すと、保存した記事が開く。「外す」を押しても閉じるまで行を残し、「戻す」に替える。これも同じ通信を通し、失敗したら戻して、行の下に理由を出す（一覧を閉じた後なら、右上のすぐ下に、記事の名前つきで）。せまい画面では、見出しを上にとめて、数をいつも見せる。
 【使いやすさ】読み上げ名は「保存ずみ：記事の見出し」。aria-pressed は付けない。数は role="status" で読み上げる。Escで閉じ、焦点を元のボタンへ戻す。
+【中身】題は「くらし」、3月28日（日）。記事は4つ。
+・「朝市の日曜開催、4月から月2回に」読むのに4分。いちばん大きく出し、「港の朝市は、いまの第2日曜に加えて、第4日曜にも開かれます。出店はおよそ60店の見込みで、車は小学校の校庭にも止められます。雨の日は、市場の中で開きます。」を付ける
+・「図書館の返却ポスト、駅の改札横にも」2分。はじめから保存ずみで、数は1
+・「空き家を直して小さな宿に　高校生が設計」6分
+・「給食の米粉パン、月1回から3回へ」3分
+0件の一覧は「まだありません。記事のしおりを押すと、ここに入ります。」、ログインの文は「保存するには、ログインが要ります。この記事は、おぼえておきます。」「外すには、ログインが要ります。」「ログインしています」。外せない時は「外すことができませんでした。通信を確かめて、もう一度押してください。」。
 【動きを減らす設定】色と数をすぐ替え、飛ぶしおりは出さない。`,
 });
 
@@ -2142,6 +2199,7 @@ IT.skel = US.item({
     .uc-skel .who path{ display:none; fill:#4b5a8c; }
     .uc-skel .end[data-who=all] .who path, .uc-skel .end[data-who=one] .who path:nth-child(3){ display:inline; }
     .uc-skel h4{ margin:0; font-size:22px; line-height:1.5; word-break:keep-all; overflow-wrap:anywhere; }
+    .uc-skel .end h4{ scroll-margin-top:64px; }
     .uc-skel .end p{ margin:4px 0 20px; font-size:15px; word-break:auto-phrase; }
     .uc-skel h4:focus{ outline:0; }
     /* 選んだ便。日を替えても、ここと一覧の両方に残る */
@@ -2265,7 +2323,7 @@ IT.skel = US.item({
       stop.hidden = true;
     }
     function finish(head, words, act, to, short, who = ''){    // who は、バスの窓に見せる人。all（満席）か one（自分だけ）
-      const focused = [stop, next].includes(document.activeElement);
+      const focused = who === 'one' || [stop, next].includes(document.activeElement);
       settle();
       runs.hidden = true; end.hidden = false; end.dataset.who = who; say.textContent = short;
       end.querySelector('h4').textContent = head;
@@ -2277,7 +2335,10 @@ IT.skel = US.item({
         r.checked = true; r.focus({ preventScroll:true }); load(to);
         if (who !== 'one') say.parentNode.scrollIntoView({ block:'nearest', behavior:calm.matches ? 'instant' : 'smooth' });      // 日と便の数が、画面の外なら、そこまで送る
       };
-      if (focused) end.querySelector('h4').focus({ preventScroll:true });       // ボタンでなく見出しへ。続けて押したEnterで、次のボタンまで押さないように
+      if (!focused) return;
+      const h = end.querySelector('h4');                     // ボタンでなく見出しへ。続けて押したEnterで、次のボタンまで押さないように
+      h.focus({ preventScroll:true });
+      h.scrollIntoView({ block:'nearest', behavior:calm.matches ? 'instant' : 'smooth' });      // 下の「次へ進む」を押した時に、見出しが画面の上へかくれていれば、そこまで送る
     }
 
     // 選んだ便を下に出し、次へ進めるようにする
@@ -2336,13 +2397,21 @@ IT.skel = US.item({
   from:[['motion-creatures/small', 'ばらばらの光がそろうホタル', '2秒に1回、みんなで同時に明るくなると、1つの物に見える']],
   recipe:[['骨組みの息', '2秒で1回。濃さは100%から50%まで'], ['そろえ方', '4行とも同じ時に始める。右へ流れる光は使わない'], ['骨組みを出すまで', '200ミリ秒。それより早く届いた時は、出さない'], ['本物が出る', '220ミリ秒。上の行から50ミリ秒ずつおくれる'], ['遅い時の知らせ', '見本では4秒'], ['高さ', '1行68px（せまい画面は104px）で、いつも4行分'], ['色', '会社の色 #1b2a5c／帯 #c8cfde'], ['選んだ便', '下の段（高さ76px）に出し、日を替えても残す'], ['二度押し', '同じ所を0.5秒より早く押した2回目は、受けない']],
   reduce:'骨組みは、明るさを変えずに止めて見せます。本物の行も、すぐに出します。',
-  prompt:`高速バスの空席を調べる画面に、読み込み中の骨組み（スケルトン）を付けてください。HTML・CSS・JavaScriptだけで作ります。上に「東京から長野」と、乗る日を4つのラジオボタンで。下に便の一覧（出る時刻・着く時刻・会社と座席・残りの席・値段・選ぶボタン）。
+  prompt:`高速バスの空席を調べる画面に、読み込み中の骨組み（スケルトン）を付けてください。HTML・CSS・JavaScriptだけで作ります。上に「東京から長野」と、乗る日を4つのラジオボタンで。下に便の一覧。
 【骨組み】本物の行と同じHTMLを4行使い、文字を透明にして、灰色の帯の背景だけを見せる。別の形を作らないので、読み込みが終わっても高さがずれない。4行そろえて、2秒に1回、濃さを100%から50%まで変える。右へ流れる光は使わない。200ミリ秒より早く届いた時は、骨組みを出さない。
 【できた時】同じ場所に、上の行から50ミリ秒ずつおくらせて220ミリ秒で出す。
 【遅い時】4秒たったら「時間がかかっています。待つか、別の日も選べます」と出し、「やめる」を付ける。
 【読み込めない・満席】同じ高さの中に、起きたことと、次にすることをボタンで出す。全便が満席の時は「15日（月）は、3便とも満席です」と書き、空席のあるいちばん近い日を、調べた結果からすすめる。余った所には、バスの絵を置く。
 【選んだ便】下の段に日・時刻・値段と「次へ進む」を出す。日を替えて戻っても、選んだ便を残す。
 【使いやすさ】待っている間は aria-busy と inert を付け、結果は role="status" で「4便。空席は3便です」と読み上げる。待っている間に別の日を選んだら、前の答えは捨てる。同じ所を0.5秒より早く押した2回目は受けない。
+【中身】3月、大人1人。日は12（金）・13（土）・14（日）・15（月）で、はじめは13。
+・北信バス 3列：7:10発10:52着。ほかに12・15日は14:00発17:40着、13・14日は13:05発16:50着。12・15日は4,200円、13・14日は4,800円
+・みすず観光 4列：12・15日は9:30発13:15着、12日は18:20発22:05着、13・14日は8:40発12:30着と17:30発21:20着。12・15日は3,300円、13・14日は3,900円
+・着く時刻の横に、かかる時間を「3時間42分」のように書く
+・残りの席は早い便から、12日が14・22・9・17、13日が3・11・満席・8、14日が5・2・6・19、15日は3便とも満席
+・一覧の上には「13日（土）の空席を調べています」「13日（土） 8:40発を選びました。3,900円」、下の段には「乗る便を1つ選んでください」。満席の時は「前の日の14日（日）には、空席が4便あります。」と「14日（日）を見る」。ほかの日も無ければ「ほかの日にも、空席がありません。取り消しが出ることがあります。」
+・読み込めない時は「空席を読み込めませんでした」「通信を確かめて、もう一度調べてください。日と人数は、そのままです。」と「もう一度調べる」。やめた時は「調べるのをやめました」「日を選び直すか、もう一度調べてください。」
+・進む時は「9:30発の便で進みます」「この次が、座席を選ぶ画面です。」と「便を選び直す」。せまい画面では、この見出しが見える所まで送る
 【動きを減らす設定】明るさを変えずに止める。`,
 });
 
@@ -2576,6 +2645,13 @@ IT.bar = US.item({
 【動き】280ミリ秒。はじめはほとんど動かず、途中から一気に変わる。帯の高さは変えず、transformで上へ48px送る。店の印だけはその場に残し、75%の大きさにする。本文は、がたつかせない。
 【目次】章を選ぶと、その見出しまで動き、見出しに焦点を移す。動いている間は、帯を縮めたままにし、いちばん上から動き始めても開かない。無い章へのリンクを押した時は、目次を開いて「その章は、いまはありません。下から選んでください。」と出す。
 【使いやすさ】目次のボタンは aria-expanded、いまの章は aria-current。Escで閉じ、ボタンに焦点を戻す。Tabで外へ出た時も閉じる。押す所の高さは44px以上。
+【中身】店は「つぐみ楽器」、横に「お手入れの読み物」。題は「アコースティックギターの弦を張り替える」。はじめに「音がこもってきたり、弦がざらついてきたら、替えどきです。はじめての人でも、40分あればできます。」と、6本の弦を丸いピンでとめた所の絵（SVG）。章は5つで、2段落ずつ書く。
+・用意する物：新しい弦を1組、ニッパー、チューナー、弦を巻くハンドル、机にタオル
+・古い弦をはずす：必ず先にゆるめてから、まん中を切る
+・ピンでとめる：輪を、表板の裏に引っかける
+・弦を巻く：上から下へ、重ならないように。6本を少しずつ
+・音を合わせる：低い音から順に、2回か3回くり返す
+終わりは「これで終わりです。切った弦は、紙に包んで捨ててください。」。全部で5分とし、終わりでは「読み終わり」と出す。
 【動きを減らす設定】帯はすぐ替え、章へもすぐ移る。`,
 });
 
@@ -2626,7 +2702,7 @@ IT.find = US.item({
     .uc-find .wipe svg{ width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2.5; stroke-linecap:round; }
     .uc-find button:focus-visible{ outline:3px solid var(--focus); outline-offset:-3px; }
 
-    .uc-find .drop{ position:absolute; inset:calc(100% + 4px) 0 auto; z-index:2; overflow:clip; border:3px solid var(--ink); border-radius:var(--r); background:#fff; }
+    .uc-find .drop{ box-sizing:border-box; position:absolute; inset:calc(100% + 4px) 0 auto; z-index:2; overflow:clip; border:3px solid var(--ink); border-radius:var(--r); background:#fff; }
     .uc-find .about{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 16px; min-height:44px; padding:0 13px; font-size:14px; line-height:1.5; }
     .uc-find .about p{ margin:0; padding:8px 0; word-break:auto-phrase; }
     .uc-find .about button{ flex:none; min-width:44px; min-height:44px; padding:0; font-size:14px; font-weight:700; text-decoration:underline; text-underline-offset:4px; }
@@ -2774,7 +2850,7 @@ IT.find = US.item({
     }
     function draw(goods, q, head, button){
       const old = new Map([...list.children].map((li) => [+li.dataset.id, li])), was = new Map([...old].map(([id, li]) => [id, li.getBoundingClientRect().top]));
-      const moving = !drop.hidden && !calm.matches;
+      const moving = !drop.hidden && !calm.matches, tall = drop.offsetHeight;
       about.textContent = head;
       act.hidden = !button; if (button){ act.textContent = button[0]; act.onclick = button[1]; }
       shown = goods; ready = q || null; at = -1; input.removeAttribute('aria-activedescendant');
@@ -2788,6 +2864,8 @@ IT.find = US.item({
       open(true);
       if (!moving) return;
       const ms = parseFloat(getComputedStyle(root).getPropertyValue('--gather'));
+      drop.getAnimations().forEach((a) => a.cancel());
+      if (drop.offsetHeight < tall) drop.animate({ height:[`${tall}px`, `${drop.offsetHeight}px`] }, { duration:ms, easing:'cubic-bezier(.2, .8, .2, 1)' });      // 枠も一緒に縮める。先に縮むと、上がってくる行が見えない
       for (const li of list.children){
         const d = was.get(+li.dataset.id) - li.getBoundingClientRect().top;
         li.getAnimations().forEach((a) => a.cancel());
@@ -2811,6 +2889,7 @@ IT.find = US.item({
       answer.querySelector('.goods').textContent = g.name;
       answer.lastChild.textContent = g.left ? `${g.yen.toLocaleString()}円　棚に${g.left}個` : `${g.yen.toLocaleString()}円　いまは品切れです。3月20日（土）に入ります。`;
       aisle = g.aisle; route(true);
+      if (matchMedia('(pointer:coarse)').matches) input.blur();      // 指で使う端末では、鍵盤をしまって、下の道を見せる
     }
     // 入口から、行き先の通路の口まで
     function route(grow){
@@ -2896,10 +2975,13 @@ IT.find = US.item({
   reduce:'候補は動かさずに並べ替え、道もすぐに出します。さがしている線は、動かさずに上いっぱいに出します。',
   prompt:`ホームセンターの売り場をさがす検索欄に、候補の一覧（コンボボックス）を付けてください。HTML・CSS・JavaScriptだけで作ります。上はオレンジ（#f26a1b）の面に黒い字。その下は、左に答え、右に通路16本の店の地図。候補は左の列に開き、地図をかくしません。
 【候補】書き終えて100ミリ秒でさがし、6件まで出す。行には品物と通路の番号。合った所を太字と下線で示し、読みだけが合えば、読みを添える。ひらがなとカタカナ、全角と半角は、文字列全体をNFKCでそろえて比べる（半角カナの「ﾎﾞﾝﾄﾞ」も）。「ねじまわし」のような別の呼び方でも見つける。空白で分けた言葉は、全部をふくむ品物だけ出す。
-【動き】同じ品物の行は作り直さず、新しい場所まで220ミリ秒で動かす。新しい行は140ミリ秒で出す。
-【選んだ後】通路の番号を大きく、値段と残りの数、入口からの道（460ミリ秒でのびる線）を出す。
-【そのほかの状態】何も書いていない時は、前にさがした3件と「消す」。300ミリ秒より長い時だけ「さがしています」と細い線。0件の時は、1〜2文字ちがいの品物（読みより長い言葉には出さない）。つながらない時は「もう一度さがす」。後から届いた古い答えは捨てる。
+【動き】同じ品物の行は作り直さず、新しい場所まで220ミリ秒で動かす。一覧の枠も、同じ速さで縮める。新しい行は140ミリ秒で出す。
+【選んだ後】通路の番号を大きく、値段と残りの数、入口からの道（460ミリ秒でのびる線）を出す。指で使う端末では、鍵盤をしまって道を見せる。
+【そのほかの状態】何も書いていない時は、前にさがした3件と「消す」。300ミリ秒より長い時だけ「さがしています」と細い線。0件の時は「「〇〇」は見つかりません。近い名前はこちらです。」と、1〜2文字ちがいの品物（読みより長い言葉には出さない）。つながらない時は「つながりませんでした。電波を確かめてください。」と「もう一度さがす」。後から届いた古い答えは捨てる。
 【使いやすさ】role="combobox" と listbox、aria-activedescendant を使う。上下の矢印・Enter・Escで動かす。Enterは、いま書いてある言葉の候補が出ている時だけ選び、前の言葉の候補なら、さがし直す。漢字の変換中のEnterでは選ばない。
+【中身】名前（別の呼び方）・通路・値段・残り。
+木工用ボンド 50g（のり）12番198円48個、すき間用ボンド 白（コーキング）12番548円15、瞬間接着剤 3本入り（ボンド）12番398円31、養生テープ 緑 50mm 11番278円120、両面テープ 強力 11番498円26、防水テープ 黒 11番698円9、すべり止めテープ 階段用 5番880円14、プラスドライバー 2番（ねじまわし）9番680円22、六角レンチ 9本組 9番1,280円7、軍手 12組（手袋）14番598円64、防草シート 1×10m（雑草）16番1,980円11、蛇口用パッキン 13mm（水もれ）7番128円0、単3電池 20本 3番980円85、突っぱり棒 75〜120cm 5番780円18。
+前にさがした物は、軍手・防草シート・養生テープ。消した後は「よくさがされる物」として、木工用ボンド・養生テープ・単3電池を出す。近い名前も無い時は「「ねじまわし」のような、別の呼び方でもさがせます。」。題は「売り場をさがす」「1階の地図　通路は1番から16番」、欄の例は「例：ぼんど」。答えの所には、はじめ「品物の名前を入れると、通路の番号と、棚に残っている数が分かります。」と書く。0個は「いまは品切れです。3月20日（土）に入ります。」。
 【動きを減らす設定】並べ替えも道も、すぐに出す。`,
 });
 
