@@ -208,7 +208,7 @@ main:focus{ outline:none; }
 .item-body{ display:flex; flex-direction:column; gap:10px; flex:1; min-width:0; padding-top:14px; }
 .item-head{ display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; }
 .item-head.has-fav{ position:relative; padding-right:36px; }
-:is(.sec-title, .item-head h4) .np{ display:inline-block; }
+:is(.sec-title, .item-head h4, table.data td) .np{ display:inline-block; }
 .item-head h4{ margin:0; font-size:18px; line-height:1.45; min-width:0; overflow-wrap:anywhere; word-break:auto-phrase; text-wrap:pretty; }
 .en{ font-size:13px; color:var(--muted); min-width:0; overflow-wrap:anywhere; }
 .desc{ margin:0; }
