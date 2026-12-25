@@ -1141,7 +1141,7 @@ const kadoHTML = `
   <section class="hoka" data-box aria-label="ほかの記事"><div class="saga"><h5>ほかの8本</h5><div class="bu" role="radiogroup" aria-label="分類">${['すべて', ...BUN2].map((n, i) => `<label><input type="radio" name="ID-b" value="${i - 1}"><span>${n}<small>${i ? YOMI.filter((k, j) => j && k.b === i - 1).length : YOMI.length - 1}</small></span></label>`).join('')}</div><p class="sg"><label for="ID-q">言葉でさがす</label><input id="ID-q" type="search" autocomplete="off" enterkeyhint="search"></p></div>
     <p class="han"><span class="hon" aria-hidden="true"><i class="aka"></i><i class="aka"></i><i></i><i></i></span><span>線の束は、記事の長さ（1本が50文字）。読んだ所まで、赤くなります。</span></p>
     <p class="nan"><output></output></p><ul class="nar">${YOMI.map((_, i) => `<li data-i="${i}"${i ? '' : ' hidden'}>${kiji(i)}</li>`).join('')}</ul><div class="nashi" hidden></div></section></div>
-<article class="yomu" data-box hidden></article>
+<article class="yomu" data-box tabindex="-1" hidden></article>
 <footer>「かど」と、出てくる町・店・人は、すべて架空です。</footer>`;
 
 function kado(S){

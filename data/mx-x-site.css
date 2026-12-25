@@ -237,6 +237,7 @@
 .mx-x-site-tana .den .go{ display:flex; justify-content:space-between; align-items:baseline; padding-top:10px; }
 .mx-x-site-tana .obi{ grid-area:1 / 1 / -1 / -1; align-self:end; position:sticky; bottom:var(--xs-bar); z-index:2; height:0; }
 .mx-x-site-tana .obi p{ position:absolute; left:calc(-1 * var(--m)); right:calc(-1 * var(--m)); bottom:0; display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:56px; padding:0 var(--m); background:#fff; border-top:3px solid #444; white-space:nowrap; }
+.mx-x-site-tana .tana button{ scroll-margin-bottom:calc(var(--xs-bar, 0px) + 80px); }   /* Tab で下の棚へ進む時、付いてくる帯（.obi）の裏へ入らないように */
 .mx-x-site-tana .kae{ margin:-4px 0 14px; }
 .mx-x-site-tana .kae:has(output:empty){ display:none; }
 .mx-x-site-tana .okuru{ display:block; width:100%; min-height:56px; margin-top:12px; border:3px solid #444; }
@@ -879,6 +880,7 @@
 .mx-x-site-kado .ko small{ margin-left:6px; }
 /* 記事 */
 .mx-x-site-kado .yomu{ padding:0 var(--m) 0; }
+.mx-x-site-kado .yomu:focus{ outline:none; }   /* 本文を押した後も Esc で戻れるように、焦点を受ける。枠は出さない */
 .mx-x-site-kado .ue{ position:sticky; top:var(--xs-top); z-index:4; display:flex; align-items:center; justify-content:space-between; min-height:58px; background:#fff; border-bottom:1px solid #444; }
 .mx-x-site-kado .modo{ min-height:44px; text-decoration:underline; text-underline-offset:5px; }
 .mx-x-site-kado .ji{ display:flex; }
