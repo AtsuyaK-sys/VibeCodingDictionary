@@ -74,7 +74,7 @@ textarea.kt-in{ resize:vertical; line-height:1.5; }
 /* シーケンス図（ステップ送り） */
 .kt-seq{ position:absolute; inset:0; display:flex; flex-direction:column; padding:10px 12px 8px; gap:6px; font-size:12px; }
 .kt-seq .act{ display:grid; gap:4px; }
-.kt-seq .act div{ text-align:center; font-weight:800; font-size:12px; padding:5px 2px; border-radius:4px; background:var(--surface); border:1.5px solid var(--border-strong); line-height:1.25; overflow-wrap:anywhere; }
+.kt-seq .act div{ text-align:center; font-weight:800; font-size:12px; padding:5px 2px; border-radius:4px; background:var(--surface); border:1.5px solid var(--border-strong); line-height:1.25; word-break:auto-phrase; overflow-wrap:anywhere; }
 .kt-seq .act div i{ display:block; font-style:normal; font-size:16px; }
 .kt-seq .lanes{ position:relative; flex:1; min-height:0; overflow:auto; scroll-behavior:smooth; }
 .kt-seq .lanes .ln{ position:absolute; top:0; bottom:0; width:0; border-left:1.5px dashed color-mix(in srgb, var(--stage-ink) 22%, transparent); }
@@ -158,4 +158,12 @@ textarea.kt-in{ resize:vertical; line-height:1.5; }
 .kt-seq .nt b.n{ width:22px; height:22px; margin-inline-end:8px; border-radius:4px; font-size:13px; }
 .kt-seq .ctl .pg{ font-size:13px; color:var(--stage-ink); }
 .kt-seq .kt-btn{ min-height:34px; padding:4px 14px; font-size:13px; }
+/* 図の幅がせまい時：言葉を矢印の幅に押しこめず、矢印のまん中を中心に広げる。端の列は、端から広げる */
+.kt-seq .lanes{ container-type:inline-size; }
+@container (max-width:460px){
+  .kt-seq .msg .tx, .kt-seq .msg.self .tx{ left:var(--c) !important; width:fit-content !important; max-width:max(68%, var(--w)); transform:translateX(-50%); word-break:auto-phrase; }
+  .kt-seq .msg .tx.tl{ left:0 !important; min-width:calc(var(--c) * 2); transform:none; }
+  .kt-seq .msg .tx.tr{ left:0 !important; min-width:calc((100% - var(--c)) * 2); margin-left:auto; transform:none; }
+  .kt-seq .msg:not(.self) .tx > span{ background:var(--stage); box-shadow:3px 0 0 var(--stage), -3px 0 0 var(--stage); -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+}
 @media (max-width:480px){ .kt-seq{ padding:12px; } .kt-seq .act div{ font-size:13px; } .kt-seq .msg .tx, .kt-seq .msg.self .tx{ padding-inline:5px; font-size:12.5px; } .kt-seq .kt-btn{ min-height:38px; padding:4px 10px; } }

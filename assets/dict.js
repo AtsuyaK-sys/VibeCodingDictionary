@@ -581,7 +581,9 @@ function switcher(el, cfg){
     if (o.code) info.append(codeBlock(o.code, o.codeLabel));
   }
   cfg.options.forEach((o, i) => tabs.append(h('button', { class:'sw-tab', type:'button', role:'tab', tabindex:'-1', onclick: () => select(i) }, o.label)));
-  if (cfg.options.length > 9) tabs.classList.add('many');   // スマホでは2段にして横へ送る（見本がすぐ下に見える）
+  // スマホでは3段にして横へ送る（見本がすぐ下に見える）。右に続きがある間は、右はしをぼかす
+  const many = cfg.options.length > 9, more = () => tabs.toggleAttribute('data-more', tabs.scrollLeft + tabs.clientWidth < tabs.scrollWidth - 4);
+  if (many){ tabs.classList.add('many'); tabs.addEventListener('scroll', more, { passive:true }); new ResizeObserver(more).observe(tabs); }
   let cur = 0;
   tabs.addEventListener('keydown', (e) => {
     const k = { ArrowRight:1, ArrowLeft:-1, ArrowDown:1, ArrowUp:-1 }[e.key];
@@ -590,7 +592,7 @@ function switcher(el, cfg){
     const n = cfg.options.length, i = (cur + k + n) % n;
     select(i); tabs.children[i].focus();
   });
-  box.append(tabs, h('div', { class:'sw-body' }, preview, info));
+  box.append(tabs, many ? h('p', { class:'sw-more' }, `全${cfg.options.length}種類。横へ送って選べます。`) : '', h('div', { class:'sw-body' }, preview, info));
   el.append(box);
   select(cfg.start || 0);
 }
@@ -821,7 +823,7 @@ function loop(el, fn){
     if (el.isConnected) seen = true; else if (seen){ alive = false; return; }
     const real = Math.max(0, (now - last) / 1000); last = now;
     const rate = sp ? sp.rate() : 1, t = sp ? sp.clock(now) : now;   // 一時停止中は 0。1× のままなら t は今までと同じ値
-    if (rate > 0 && el.isConnected && el.offsetParent !== null) spdIn(sp, () => fn(Math.min(0.05, real) * rate, t / 1000));
+    if (rate > 0 && el.isConnected && el.offsetParent !== null){ spdIn(sp, () => fn(Math.min(0.05, real) * rate, t / 1000)); if (sp) sp.drew(real); }
     id = SPD_RAF(frame);
   }
   id = SPD_RAF(frame);
@@ -848,9 +850,12 @@ function canvas(el, w, hgt){
      1× のまま変えなければ、時計は本物と同じ値なので、今までと何も変わらない。
    - それ以外の JS で動く見本（自分で回す requestAnimationFrame、短い setInterval）は速さを変えられないので、道具の代わりに「速さ 1倍（固定）」を出す。
      見分けるため、下で requestAnimationFrame などを包み、どの枠のコードが呼んだかを数える。
-   - 動き（0.2秒以上）が見つかった枠にだけ出す。動きを減らす設定のときの扱いは変えない。
+   - 動き（0.2秒以上）が見つかった枠にだけ出す。
+   - 動きを減らす設定のとき：いつまでもくり返す見本は、SPD_REST 秒動いた所で止めて ▶ を出す。▶ を押すか、見本に触ると動く。
+     止めた時の1枚を選びたい見本は、CSS に --rest:1.3（動きの何秒目か）と書く。
+     自分で1枚に止める作りの見本（動きの表現集・実務のUI・実践例集）と、1回で終わる動きには何もしない。
    renderItem の中では、①枠を作ったら spdAttach、②init を run の中で呼ぶ、③作り終えたら mounted、の3か所だけ。 */
-const SPD_RATES = [1, .5, .25];
+const SPD_RATES = [1, .5, .25], SPD_REST = 1.2;
 const SPD_OK = typeof window.requestAnimationFrame === 'function' && typeof performance !== 'undefined';   // 道具（node で読むとき）では包まない
 const SPD_RAF = SPD_OK ? window.requestAnimationFrame.bind(window) : null, SPD_TIMEOUT = SPD_OK ? window.setTimeout.bind(window) : null, SPD_NOW = SPD_OK ? performance.now.bind(performance) : () => 0;
 const SPD_STAGES = new WeakMap();   // 枠 → 道具
@@ -871,6 +876,7 @@ if (SPD_OK) (function(){
 function spdAttach(stage){
   let ri = 0, paused = false, kind = '', ui = null, rateBtn = null, pauseBtn = null, mo = null, off = 0, mark = 0;
   const f = {}, applied = new WeakMap(), held = new Set();
+  let calm = SPD_OK && !(window.MX || window.US || window.XS) && matchMedia('(prefers-reduced-motion: reduce)').matches, drawn = 0, resting = false;
   const active = () => ri > 0 || paused;
   const anims = () => { try{ return stage.getAnimations({ subtree:true }); }catch(e){ return []; } };
   const onClock = (a) => !a.timeline || a.timeline === document.timeline;   // スクロールで進む動き（animation-timeline）は時間で動かないので触らない
@@ -882,6 +888,7 @@ function spdAttach(stage){
     clock(real){ if (real > mark){ if (mark) off += (real - mark) * (ctl.rate() - 1); mark = real; } return real + off; },
     run: (fn) => spdIn(ctl, fn),
     found, adopt,
+    drew(sec){ if (calm && (drawn += Math.min(.05, sec)) >= SPD_REST) rest(); },   // VD.loop が1回描いた
     // 見本を作り終えたとき（↻・幅の変化での作り直しも）
     mounted(){
       if (active()) sync();
@@ -893,6 +900,22 @@ function spdAttach(stage){
   const enter = () => { spdCur = ctl; spdDepth = 0; SPD_TIMEOUT(() => { if (spdCur === ctl) spdCur = null; }, 0); };
   const leave = () => { if (spdCur === ctl) spdCur = null; };
   ['pointerdown', 'pointerup', 'pointermove', 'pointerover', 'pointerout', 'click', 'dblclick', 'input', 'change', 'keydown', 'keyup', 'focusin', 'wheel', 'touchstart', 'touchend'].forEach(t => { stage.addEventListener(t, enter, true); stage.addEventListener(t, leave); });
+  // 動きを減らす設定：くり返しの動きが見えはじめたら、SPD_REST 秒で止める。人が触ったら動かし、もう自動では止めない
+  const endless = (a) => { try{ return onClock(a) && a.playState === 'running' && a.effect.getComputedTiming().endTime === Infinity; }catch(e){ return false; } };
+  function rest(){
+    resting = false; if (!calm || paused || kind !== 'ok') return;
+    const L = anims().filter(endless); if (!f.loop && !L.length) return;
+    setPaused(true);
+    // 見本の CSS に --rest（秒）があれば、その時刻の1枚にそろえる
+    L.forEach(a => { try{ const v = parseFloat(getComputedStyle(a.effect.target).getPropertyValue('--rest')); if (v >= 0) a.currentTime = v * 1000 + a.effect.getTiming().delay; }catch(e){} });
+  }
+  if (calm){
+    stage.addEventListener('animationstart', () => { if (calm && !resting){ resting = true; SPD_TIMEOUT(rest, SPD_REST * 1000); } });
+    ['pointerdown', 'keydown', 'input'].forEach(t => stage.addEventListener(t, (e) => {
+      if (!calm || (t === 'keydown' && e.key === 'Tab')) return;
+      calm = false; if (paused && !(e.target.closest && e.target.closest('.spd'))) setPaused(false);
+    }, true));
+  }
   // ↻ でやり直すときは、速さは保ち、一時停止だけ解く
   stage.addEventListener('click', (e) => { if (paused && e.target.closest && e.target.closest('.replay')) setPaused(false); }, true);
   const onAnim = () => { if (active()) sync(); else if (!f.anim && anims().some(long)) found('anim'); };

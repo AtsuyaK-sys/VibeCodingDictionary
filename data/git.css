@@ -18,9 +18,7 @@
 .kt-seq .act div i{ display:none; }
 .kt-seq .act div{ padding-inline:2px; font-size:13px; }
 .kt-seq .act div:has(wbr){ word-break:keep-all; }
-@media (max-width:480px){ .kt-seq .act div:has(wbr){ padding-inline:0; font-size:max(11px, min(13px, 3.1vw)); }
-  .kt-seq .msg .tx[style$="width:25%"]{ min-width:82px; margin-left:-8px; padding-inline:0; }
-  .kt-seq .msg.self .tx[style$="width:21%"]{ min-width:108px; margin-left:-27px; } }
+@media (max-width:480px){ .kt-seq .act div:has(wbr){ padding-inline:0; font-size:max(11px, min(13px, 3.1vw)); } }
 @media (min-width:700px){ table.data td:nth-child(3):last-child{ min-width:7.5em; } }
 @media (max-width:999px){ table.data td code{ white-space:normal; } }
 @media (min-width:1000px){ table.data td:nth-child(3):last-child{ min-width:10em; } }

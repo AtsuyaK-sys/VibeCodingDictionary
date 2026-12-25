@@ -115,13 +115,13 @@ textarea.kt-in{ resize:none; field-sizing:content; line-height:1.7; }
 @media (max-width:480px){ .lm-fr{ grid-template-columns:minmax(0, 1fr) 100px 24px 38px; } .lm-fr .d{ grid-column:1 / -1; grid-row:2; } }
 
 /* RAGの手順：番号つきの一覧。準備の4つと、毎回の4つ */
-.lm-pipe{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:4px; }
+.lm-pipe{ display:grid; grid-template-columns:repeat(auto-fit, minmax(max(136px, 22%), 1fr)); gap:4px; }
 .lm-pipe span{ display:grid; align-items:center; min-height:52px; padding:6px 10px; border-radius:4px; background:var(--surface); color:var(--text); font-size:13px; line-height:1.45; }
 .lm-pipe span.on{ background:var(--accent); color:var(--accent-ink); font-weight:700; }
 .lm-pipe span{ word-break:auto-phrase; text-wrap:balance; }
 .lm-pipe i{ display:none; }
 .kt:has(> .lm-pipe) > .res{ min-height:110px; }
-@media (max-width:1100px){ .lm-pipe{ grid-template-columns:repeat(2, minmax(0, 1fr)); } .lm-pipe span{ min-height:44px; } }
+.lm-pipe span{ min-height:44px; }
 
 /* チャンク */
 .lm-chunks{ padding:12px 16px; border-radius:4px; background:var(--surface); font:14px/2.05 var(--font); color:#1f2328; }

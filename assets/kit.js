@@ -26,13 +26,14 @@ function seg(labels, onChange, start = 0){
 const cutCode = (t) => t.replace(/<[^>]*>|&[a-z#0-9]+;|_(?=\w)|(?<=\w)(?=\()|(?<=[A-Za-z])(?=[ァ-ヶ一-龠])/g, (m) => m === '_' ? '_<wbr>' : m || '<wbr>');
 function seq(el, { actors, steps, auto = 1900 }){
   const N = actors.length, col = 100 / N;
-  el.innerHTML = `<div class="kt-seq"><div class="act" style="grid-template-columns:repeat(${N}, 1fr)">${actors.map(a => `<div>${a.icon ? `<i>${a.icon}</i>` : ''}<span>${cutCode(a.label)}</span></div>`).join('')}</div>
+  el.innerHTML = `<div class="kt-seq"><div class="act" style="grid-template-columns:repeat(${N}, 1fr)">${actors.map(a => `<div>${a.icon ? `<i>${a.icon}</i>` : ''}<span>${cutCode(a.label).replace(/(?<=[ァ-ー一-龠])(?=サービス)/g, '<wbr>')}</span></div>`).join('')}</div>
     <div class="lanes">${actors.map((_, i) => `<i class="ln" style="left:${(i + .5) * col}%"></i>`).join('')}${steps.map(s => {
       const self = s.f === s.t, a = Math.min(s.f, s.t), w = Math.abs(s.t - s.f);
       const cls = ['msg', self ? 'self' : s.t > s.f ? 'r' : 'l', s.dash ? 'dash' : '', s.bad ? 'bad' : '', s.good ? 'good' : ''].join(' ');
       const ar = self ? '' : `<i class="ar" style="left:${(a + .5) * col}%;width:${w * col}%"></i>`;
       const tx = self ? `left:${s.f * col + 2}%;width:${col - 4}%` : `left:${(a + .5) * col}%;width:${w * col}%`;
-      return `<div class="${cls}">${ar}<span class="tx" style="${tx}" title="${esc(s.label.replace(/<[^>]+>/g, ''))}">${cutCode(s.label)}</span></div>`; }).join('')}</div>
+      const c = ((self ? s.f : a + w / 2) + .5) * col, side = c < 34 ? ' tl' : c > 66 ? ' tr' : '';   // 言葉のまん中の場所。せまい時は、ここを中心に広げる（kit.css）
+      return `<div class="${cls}">${ar}<span class="tx${side}" style="${tx};--c:${c}%;--w:${w * col}%" title="${esc(s.label.replace(/<[^>]+>/g, ''))}"><span>${cutCode(s.label)}</span></span></div>`; }).join('')}</div>
     <div class="nt"></div><div class="ctl"><span class="pg"></span><button type="button" class="kt-btn sm prev">◀ 戻る</button><button type="button" class="kt-btn sm pri next">次へ ▶</button><button type="button" class="kt-btn sm auto">▶ 自動</button></div></div>`;
   const msgs = $$(el, '.msg'), nt = $(el, '.nt'), pg = $(el, '.pg'), prev = $(el, '.prev'), next = $(el, '.next'), au = $(el, '.auto'), lanes = $(el, '.lanes');
   let k = 1, timer = null;
