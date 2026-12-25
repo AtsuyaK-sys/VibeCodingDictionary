@@ -37,7 +37,7 @@ function file(x){
 }
 
 function item(x){
-  return { wide:true, replay:false, resize:false, ...x, html:undefined, css:undefined, js:undefined, states:undefined, from:undefined, us:x,
+  return { wide:true, replay:false, resize:false, foldPrompt:true, ...x, html:undefined, css:undefined, js:undefined, states:undefined, from:undefined, us:x,
     code:file(x), codeLabel:'そのまま動くコード（1つのHTMLファイル）', search:[(x.states || []).map((s) => s.t).join(' '), (x.from || []).map((f) => f[1]).join(' ')].join(' '),
     init:(el) => mount(el, x) };
 }

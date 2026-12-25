@@ -304,6 +304,14 @@ async function copyText(text){
 function copyBtn(getText, label){
   return h('button', { class:'copy', type:'button', onclick:(e) => { e.stopPropagation(); e.preventDefault(); copyText(typeof getText === 'function' ? getText() : getText); } }, label || 'コピー');
 }
+// 長い指示文（800字をこえる物）は、【見出し】の切れ目までを見せて、続きを折りたたむ。コピーされる文は変えない
+function foldPrompt(t){
+  if (t.length <= 800) return null;
+  const at = [...t.matchAll(/\n(?=【([^】]+)】)/g)].filter(m => m.index >= 120), cut = at.filter(m => m.index <= 480).pop() || at[0];
+  if (!cut) return null;
+  const names = at.filter(m => m.index >= cut.index).map(m => m[1]);
+  return { first:t.slice(0, cut.index), rest:t.slice(cut.index + 1), label:`続き：${names.slice(0, 3).join('・')}${names.length > 3 ? 'など' : ''}（コピーには全部入ります）` };
+}
 function codeBlock(code, label){
   return h('details', { class:'code' },
     h('summary', null, h('span', { class:'lbl' }, label || 'コード'), copyBtn(code)),
@@ -504,10 +512,11 @@ function renderItem(it, layout){
   }
   if (it.reduce) A.append(h('p', { class:'reduce' }, h('b', null, '動きを減らす設定では'), h('span', { html: it.reduce })));
   if (it.prompt){
-    const ps = [].concat(it.prompt);
+    const ps = [].concat(it.prompt), long = it.foldPrompt ? foldPrompt(ps.join('\n')) : null;
     B.append(h('div', { class:'prompt' },
       h('div', { class:'prompt-head' }, h('span', null, 'AIへの指示例'), copyBtn(() => ps.join('\n'))),
-      ps.map(p => h('p', { text: p }))));
+      (long ? [long.first] : ps).map(p => h('p', { text: p })),
+      long && h('details', { class:'prompt-more' }, h('summary', null, long.label), h('p', { text: long.rest }))));
   }
   if (it.code) B.append(codeBlock(it.code, it.codeLabel));
   if (it.code2) B.append(codeBlock(it.code2, it.code2Label));
