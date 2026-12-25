@@ -20,7 +20,7 @@
 .mx-x-work-juchu .obi{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); padding:12px var(--m) 14px; }
 .mx-x-work-juchu .z{ padding-right:24px; }
 .mx-x-work-juchu .okiba{ display:flex; align-items:baseline; gap:6px; min-height:56px; padding:4px 0; border:0; background:none; color:inherit; cursor:pointer; text-align:left; }
-.mx-x-work-juchu .e{ grid-column:1 / -1; height:84px; }
+.mx-x-work-juchu .e{ grid-column:1 / -1; height:120px; }
 .mx-x-work-juchu .e svg{ display:block; }
 .mx-x-work-juchu .a{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:10px; padding-right:24px; min-height:36px; }
 .mx-x-work-juchu :is(.wake, .zen, .kai, .nasi button, .nao, .yame, .mod, .hen button){ min-height:32px; padding:0 9px; border:1px solid #777; border-radius:3px; background:#fff; color:inherit; cursor:pointer; white-space:nowrap; }
@@ -260,7 +260,7 @@
 .mx-x-work-kokyaku .koto{ margin-top:14px; }
 .mx-x-work-kokyaku .koto > div{ display:grid; grid-template-columns:86px minmax(0, 1fr); padding:7px 0; border-top:1px solid #ccc; }
 .mx-x-work-kokyaku .obi{ padding:10px 0 0; border-top:1px solid #ccc; }
-.mx-x-work-kokyaku .ken{ height:74px; margin-top:8px; }
+.mx-x-work-kokyaku .ken{ height:105px; margin-top:8px; }
 .mx-x-work-kokyaku form{ display:grid; grid-template:"syu syu" auto "f1 f1" auto "hib hib" auto "f2 go" auto "er er" auto / minmax(0, 1fr) 190px; gap:8px 16px; align-items:end; margin-top:18px; padding:12px 16px 16px; background:#fff; border:1px solid #777; }
 .mx-x-work-kokyaku .syu{ grid-area:syu; }
 .mx-x-work-kokyaku .tyo{ grid-area:syu; justify-self:end; align-self:center; }
@@ -306,10 +306,13 @@
   .mx-x-work-kokyaku :is(.jun, .syu) label{ min-height:44px; }
   .mx-x-work-kokyaku .ichi > li > button{ padding:9px 14px; min-height:62px; grid-template-columns:minmax(0, 1fr) 132px; gap:0 8px; }
   .mx-x-work-kokyaku .migi{ padding:8px 14px 20px; }
-  .mx-x-work-kokyaku .kao{ grid-template-columns:minmax(0, 1fr) 116px; gap:8px; }
+  .mx-x-work-kokyaku .kao{ grid-template-columns:minmax(0, 1fr) min(116px, 35%); gap:8px; }
   .mx-x-work-kokyaku .e{ height:90px; }
   .mx-x-work-kokyaku .koto > div{ grid-template-columns:76px minmax(0, 1fr); }
-  .mx-x-work-kokyaku .ken{ height:62px; }
+  .mx-x-work-kokyaku .ken{ height:95px; }
+  .mx-x-work-kokyaku .migi:not([hidden]){ display:flex; flex-direction:column; }
+  .mx-x-work-kokyaku .migi > :is(.obi, .kekka, .kiroku){ order:1; }   /* 月の鍵盤は、記録のすぐ上へ。足した約束の月が下がるのが、結果の文といっしょに見える */
+  .mx-x-work-kokyaku .obi{ margin-top:18px; }
   .mx-x-work-kokyaku form{ grid-template:"syu" auto "tyo" auto "f1" auto "hib" auto "f2" auto "er" auto "go" auto / minmax(0, 1fr); padding:12px; }
   .mx-x-work-kokyaku form[data-er=f1]{ grid-template-areas:"syu" "tyo" "f1" "er" "hib" "f2" "go"; }   /* 知らせは、まちがえた所のすぐ下へ */
   .mx-x-work-kokyaku form[data-er=hib]{ grid-template-areas:"syu" "tyo" "f1" "hib" "er" "f2" "go"; }
@@ -382,14 +385,16 @@
 .mx-x-work-kokyaku .k4{ fill:#fff; }
 .mx-x-work-kokyaku .k5{ stroke:#17382d; stroke-width:1; }
 .mx-x-work-kokyaku .k6{ fill:none; stroke:#b98a26; stroke-width:2.500; }
-.mx-x-work-kokyaku .ken svg{ display:block; overflow:visible; }
+.mx-x-work-kokyaku .ken :is(output, svg){ display:block; overflow:visible; }
 .mx-x-work-kokyaku .fe{ fill:#17382d; }
 .mx-x-work-kokyaku .ken rect{ fill:#fff; stroke:#8fa99d; stroke-width:1; }
-.mx-x-work-kokyaku .ken .tyo{ fill:#24513f; stroke:#17382d; }
+.mx-x-work-kokyaku .ken .zumi{ fill:#24513f; stroke:#17382d; }
 .mx-x-work-kokyaku .ken .yak{ fill:#b98a26; stroke:#8a6210; }
 .mx-x-work-kokyaku .ken .me{ stroke:#8a6210; stroke-width:2; }
 .mx-x-work-kokyaku .ken .ya{ fill:#17382d; }
-.mx-x-work-kokyaku .ken text{ font-size:12px; fill:#4b6459; }
+.mx-x-work-kokyaku .ken text{ font-size:12px; fill:#4b6459; text-anchor:middle; }
+.mx-x-work-kokyaku .ken .ne{ fill:#fff; text-anchor:start; }
+.mx-x-work-kokyaku .ken .kin{ fill:#8a6210; font-weight:700; }
 .mx-x-work-kokyaku .ken .im{ fill:#17382d; font-weight:700; }
 /* 日の鍵盤も、ピアノの形に：上に濃い緑の布、下の角だけ丸く */
 .mx-x-work-kokyaku.has-art .hk .ky{ padding-top:0; border-top:5px solid var(--mi); }
@@ -461,6 +466,8 @@
   .mx-x-work-shinko .mati ul{ gap:0 6px; }
   .mx-x-work-shinko .mati li{ padding:0; }
   .mx-x-work-shinko .mati .e{ height:auto; aspect-ratio:200 / 130; margin:6px 0 4px; }
+  .mx-x-work-shinko:not(.has-art) .mati .e::after{ content:"絵"; inset:50% auto auto 50%; padding:0 5px; transform:translate(-50%, -50%); }   /* 箱がせまいので、「絵：白浜さん邸」は入らない */
+  .mx-x-work-shinko .mati :is(.iro, .lm){ font-size:12px; line-height:18px; }
   .mx-x-work-shinko .nm{ flex-direction:column; align-items:flex-start; gap:2px; line-height:20px; word-break:keep-all; }
   .mx-x-work-shinko .mati .iro{ padding:0 5px; white-space:nowrap; }
   .mx-x-work-shinko .lm{ margin-top:3px; word-break:keep-all; }
@@ -469,15 +476,16 @@
   .mx-x-work-shinko .naosu li span{ line-height:22px; padding:6px 0; }
   .mx-x-work-shinko .naosu li button{ margin-bottom:10px; }
   .mx-x-work-shinko :is(.naosu, .oki) button{ min-height:44px; }
-  .mx-x-work-shinko .hyo{ grid-template:"k n" auto "h b" 504px / 56px minmax(0, 1fr); padding:12px 8px 16px 8px; }
+  .mx-x-work-shinko .hyo{ --na:78px; grid-template:"k n" var(--na) "h b" 504px / 56px minmax(0, 1fr); padding:12px 8px 16px 8px; }
+  .mx-x-work-shinko.has-type .hyo{ --na:62px; }
   .mx-x-work-shinko .hibi{ grid-template:repeat(6, minmax(0, 1fr)) / minmax(0, 1fr); }
   .mx-x-work-shinko .hibi li{ padding:3px 2px 0 0; border-top:1px solid #777; white-space:nowrap; }
   .mx-x-work-shinko .hata{ white-space:normal; line-height:16px; }
-  .mx-x-work-shinko .hito{ grid-template:auto / var(--retu); }
+  .mx-x-work-shinko .hito{ grid-area:1 / 2 / 3 / 3; align-self:start; position:sticky; top:var(--xs-top, 110px); z-index:7; height:var(--na); grid-template:auto / var(--retu); background:#fff; border-bottom:1px solid #777; }   /* 板を下へ送っても、どの列がだれかが見える */
   .mx-x-work-shinko .hito b{ white-space:nowrap; }
   .mx-x-work-shinko .hito span{ max-width:30px; }
   .mx-x-work-shinko.has-type .hito span{ max-width:26px; }
-  .mx-x-work-shinko .hito li{ border:0; align-items:center; text-align:center; padding-bottom:6px; }
+  .mx-x-work-shinko .hito li{ border:0; justify-content:flex-end; align-items:center; text-align:center; padding-bottom:4px; }
   .mx-x-work-shinko .ba{ grid-template:repeat(6, minmax(0, 1fr)) / var(--retu); }
   .mx-x-work-shinko .ma{ min-width:0; }
   .mx-x-work-shinko .ma{ grid-area:calc(var(--d) + 1) / calc(var(--r) + 1); }
@@ -564,7 +572,8 @@
 .mx-x-work-shinko .pl{ fill:none; stroke:#7c858b; stroke-width:2.200; }
 .mx-x-work-shinko .pl.t{ stroke-width:1.200; }
 .mx-x-work-shinko .bd{ stroke:#7c858b; stroke-width:4; }
-.mx-x-work-shinko .late :is(.pl, .bd){ stroke:#c8201c; }
+.mx-x-work-shinko .late :is(.pl, .bd){ stroke:#c8201c; stroke-width:4.500; }
+.mx-x-work-shinko .late :is(.n, .t){ display:none; }   /* 赤い足場は、外わくだけ。家の窓や戸と、線がまざらない */
 .mx-x-work-shinko.has-color .late .lm{ color:var(--aka); font-weight:700; }
 .mx-x-work-shinko.has-art .bo{ border-radius:0; }
 .mx-x-work-shinko.has-art :is(.w2, .w3){ background:none; border-color:transparent; }
@@ -625,7 +634,7 @@
 .mx-x-work-toiawase .hito .tobu:focus-visible{ outline-offset:-2px !important; }
 /* 送っている間は、押せない所をうすくする */
 .mx-x-work-toiawase .okuri :is(.hito li:not(.on), .sibo, .tan, .bu, .mida, .tei){ opacity:.42; }
-.mx-x-work-toiawase .okuri :is(button, select, label, input, svg g){ cursor:wait !important; }
+.mx-x-work-toiawase .okuri :is(button, select, label, input, .ate){ cursor:wait !important; }
 .mx-x-work-toiawase .kekka{ grid-area:k; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 24px; }
 .mx-x-work-toiawase :is(.kekka, .kawari, .kara) button{ min-height:36px; padding:0 14px; border:1px solid #777; border-radius:0; background:#fff; color:inherit; white-space:nowrap; cursor:pointer; }
 .mx-x-work-toiawase .yari{ grid-area:y; padding:18px 24px 8px; }
@@ -650,6 +659,7 @@
 .mx-x-work-toiawase .hen{ grid-area:h; padding:8px 24px 24px; }
 .mx-x-work-toiawase .lab{ margin-bottom:6px; }
 .mx-x-work-toiawase textarea{ display:block; width:100%; height:190px; padding:12px 14px; border:1px solid #777; border-radius:0; background:#fff; color:inherit; line-height:26px; resize:vertical; }
+@supports (field-sizing:content){ .mx-x-work-toiawase textarea{ field-sizing:content; height:auto; min-height:190px; max-height:460px; } }
 .mx-x-work-toiawase .nui{ height:44px; }
 .mx-x-work-toiawase .nui svg{ display:none; }
 .mx-x-work-toiawase .naka{ display:grid; grid-template-columns:minmax(0, 1fr) 190px; gap:12px; align-items:center; min-height:50px; }
@@ -688,6 +698,10 @@
   .mx-x-work-toiawase .hen{ padding:14px 14px 18px; }
   .mx-x-work-toiawase :is(textarea, select){ font-size:16px !important; }
   .mx-x-work-toiawase textarea{ height:230px; }
+  @supports (field-sizing:content){ .mx-x-work-toiawase textarea{ height:auto; min-height:230px; max-height:320px; } }   /* 欄と知らせが、いっしょに画面に入る高さまで */
+  .mx-x-work-toiawase .hen:not([hidden]){ display:flex; flex-direction:column; }
+  .mx-x-work-toiawase .hen > :is(.nui, .naka){ order:1; }   /* 知らせは、欄のすぐ下へ。縫い目とボタンは、その後 */
+  .mx-x-work-toiawase .okuri .ana{ order:1; }
   .mx-x-work-toiawase .naka{ grid-template-columns:minmax(0, 1fr); gap:8px; }
   .mx-x-work-toiawase .kara{ min-height:260px; padding:32px 14px; }
   .mx-x-work-toiawase footer{ padding:12px 14px 16px; }
@@ -737,7 +751,8 @@
 .mx-x-work-toiawase .i.t{ stroke-width:1.500; }
 .mx-x-work-toiawase :is(.m5, .m8){ display:none; }
 .mx-x-work-toiawase .m55 .m5, .mx-x-work-toiawase .m80 :is(.m5, .m8){ display:block; }
-.mx-x-work-toiawase .misin g{ cursor:pointer; pointer-events:bounding-box; }
+.mx-x-work-toiawase .misin .e svg *{ pointer-events:none; }
+.mx-x-work-toiawase .misin .e .ate{ fill:none; cursor:pointer; pointer-events:all; }   /* 絵の上の、押せる所。どれも46以上の四角（スマホで24px） */
 .mx-x-work-toiawase .wa1{ fill:rgb(255 255 255 / .22); stroke:#fff; stroke-width:4; pointer-events:none; }
 .mx-x-work-toiawase.has-art .nui svg{ display:block; overflow:visible; }
 .mx-x-work-toiawase .s0{ stroke:#d8cacf; stroke-width:2; stroke-dasharray:8 4; stroke-dashoffset:-2; }
@@ -769,9 +784,14 @@
 .mx-x-work-settei .dare{ display:flex; flex-wrap:wrap; align-items:baseline; gap:0 14px; padding:22px 40px 0; }
 .mx-x-work-settei .d2{ padding-top:24px; border-top:3px solid #777; }
 .mx-x-work-settei .sir{ display:grid; grid-template-columns:minmax(0, 1fr) 372px; gap:20px; padding:10px 40px 28px; }
-.mx-x-work-settei .ohi{ align-self:center; }
+.mx-x-work-settei .ohi{ align-self:start; position:sticky; top:calc(var(--xs-top, 160px) + 12px); }   /* 選ぶ間、いつも横に見える */
+.mx-x-work-settei .mini{ display:none; }
 .mx-x-work-settei .gyo{ margin-top:10px; }
 .mx-x-work-settei .g{ display:grid; grid-template:"l s" auto "k s" auto / minmax(0, 1fr) 250px; align-items:center; padding:9px 0; border-top:1px solid #ccc; }
+@container (min-width:600px){   /* 1 骨組みは字が大きいので、「すぐ鳴ります」とボタンの間をあける */
+  .mx-x-work-settei:not(.has-type) .g{ grid-template-columns:minmax(0, 1fr) 238px; }
+  .mx-x-work-settei:not(.has-type) .sg{ grid-template-columns:57px 80px 101px; }
+}
 .mx-x-work-settei .g legend{ float:left; grid-area:l; }
 .mx-x-work-settei .ks{ grid-area:k; }
 .mx-x-work-settei .sg{ grid-area:s; display:grid; grid-template-columns:60px 84px 106px; }
@@ -788,7 +808,7 @@
 .mx-x-work-settei .kai{ display:flex; align-items:baseline; justify-content:center; gap:6px; }
 .mx-x-work-settei .yama{ min-height:44px; text-align:center; text-wrap:balance; }
 .mx-x-work-settei .e{ margin-top:4px; }
-.mx-x-work-settei .sun{ aspect-ratio:352 / 276; }
+.mx-x-work-settei .sun{ aspect-ratio:400 / 344; }
 .mx-x-work-settei .sun :is(output, svg){ display:block; width:100%; height:100%; }
 /* 絵の読み方 */
 .mx-x-work-settei .rei{ display:flex; flex-wrap:wrap; justify-content:center; gap:2px 18px; margin-top:8px; }
@@ -800,7 +820,7 @@
 .mx-x-work-settei .hyo{ margin-top:8px; }
 .mx-x-work-settei .r{ display:grid; grid-template-columns:minmax(0, 1fr) repeat(4, 136px); align-items:center; border-top:1px solid #ccc; }
 .mx-x-work-settei .r:last-child{ border-bottom:1px solid #ccc; }
-.mx-x-work-settei .r0{ border:0; }
+.mx-x-work-settei .r0{ border:0; position:sticky; top:var(--xs-top, 160px); z-index:3; background:#fff; box-shadow:0 1px 0 #ccc; }   /* 下へ送っても、どの役の列かが分かる */
 .mx-x-work-settei .r > span:not(:first-child){ text-align:center; }
 .mx-x-work-settei .r0 small{ font-size:inherit; margin-left:6px; }
 .mx-x-work-settei .ck{ position:relative; display:grid; place-items:center; height:46px; cursor:pointer; }
@@ -849,20 +869,27 @@
   .mx-x-work-settei .toi div{ display:grid; }
   .mx-x-work-settei .dare{ padding:18px 14px 0; }
   .mx-x-work-settei .sir{ display:flex; flex-direction:column; gap:20px; padding:8px 14px 20px; }
-  .mx-x-work-settei .ohi{ align-self:stretch; }
+  .mx-x-work-settei .ohi{ align-self:stretch; order:-1; position:static; }
+  .mx-x-work-settei.has-art .mini{ display:block; position:sticky; top:var(--xs-top, 110px); z-index:4; height:0; }
+  .mx-x-work-settei .mini output{ position:absolute; inset:0 -14px auto; height:84px; display:flex; align-items:center; gap:14px; padding:4px 14px; background:#fff6d9; border-bottom:2px solid #233047; visibility:hidden; }
+  .mx-x-work-settei .mini.mieru output{ visibility:visible; }
+  .mx-x-work-settei .mini svg{ flex:none; height:76px; }
+  .mx-x-work-settei .mini output > span > span{ display:block; line-height:18px; font-size:13px; white-space:nowrap; }
+  .mx-x-work-settei .mini .m1{ line-height:34px !important; font-size:16px !important; font-weight:700; }
+  .mx-x-work-settei .mini b{ margin:0 2px; font-size:32px; font-weight:800; }
   .mx-x-work-settei .g{ grid-template:"l" auto "k" auto "s" auto / minmax(0, 1fr); gap:0; }
   .mx-x-work-settei .sg{ grid-template-columns:60fr 82fr 104fr; margin-top:6px; }
   .mx-x-work-settei .sg span{ padding:10px 0; }
   .mx-x-work-settei :is(.sw, select){ min-height:44px; }
   .mx-x-work-settei select{ font-size:16px !important; }
-  .mx-x-work-settei .sun{ max-width:400px; margin:0 auto; }
+  .mx-x-work-settei .sun{ aspect-ratio:432 / 344; max-width:400px; margin:0 auto; }
   .mx-x-work-settei .dek{ padding:10px 14px 14px; }
   .mx-x-work-settei .r{ grid-template-columns:minmax(0, 1fr) repeat(4, 44px); }
   .mx-x-work-settei .r > span:first-child{ padding:6px 4px 6px 0; }
   .mx-x-work-settei .r0 small{ display:block; margin:0; }
   .mx-x-work-settei .kesu{ display:block; padding:20px 14px 24px; }
   .mx-x-work-settei .kesu form{ grid-template-columns:minmax(0, 1fr); gap:14px; margin-top:16px; }
-  .mx-x-work-settei .hako{ margin-top:14px; }
+  .mx-x-work-settei .hako{ margin-top:30px; }   /* 開いたふたが、上の欄に重ならないだけあける */
   .mx-x-work-settei .kesu .err{ grid-row:2; }
   .mx-x-work-settei .hako{ margin-bottom:14px; }
   .mx-x-work-settei input[type=text]{ font-size:16px !important; }
@@ -958,16 +985,21 @@
 .mx-x-work-settei.has-color .e{ --pic:#ffe48f; }
 /* 4 絵：おひさまと、丸い角 */
 .mx-x-work-settei .hi0{ fill:#ffcf33; }
-.mx-x-work-settei :is(.ho, .ke1, .ke2){ fill:none; stroke:#233047; stroke-width:13; }
+.mx-x-work-settei .ho0{ fill:#ffb52e; }
+.mx-x-work-settei :is(.sk, .ho, .ke1, .ke2){ fill:none; stroke:#233047; stroke-width:11; }
+.mx-x-work-settei .sk{ stroke:#ffe08a; }
 .mx-x-work-settei .ke1{ stroke:#8a7a45; }
-.mx-x-work-settei .ke2{ stroke:#fff; stroke-width:9; }
+.mx-x-work-settei .ke2{ stroke:#fff; stroke-width:7; }
+.mx-x-work-settei .hk1{ fill:none; stroke:#233047; stroke-width:1.500; }
+.mx-x-work-settei .tu{ fill:#fff; }
 .mx-x-work-settei .yo{ fill:#cfd6e6; }
-.mx-x-work-settei .sun text{ font-size:13px; fill:#233047; text-anchor:middle; }
+.mx-x-work-settei .sun text{ font-size:14px; fill:#233047; }
+.mx-x-work-settei .sun text:not([text-anchor]){ text-anchor:middle; }
 .mx-x-work-settei .sun .ya{ font-weight:700; }
-.mx-x-work-settei .sun .su{ font-size:16px; font-weight:800; }
+.mx-x-work-settei .sun .su{ font-size:18px; font-weight:800; }
 @container (max-width:599px){
-  .mx-x-work-settei .sun text{ font-size:17px; }
-  .mx-x-work-settei .sun .su{ font-size:19px; }
+  .mx-x-work-settei .sun text{ font-size:20.500px; }
+  .mx-x-work-settei .sun .su{ font-size:22px; }
 }
 .mx-x-work-settei .ka{ fill:none; stroke:#233047; stroke-width:3.500; stroke-linecap:round; }
 .mx-x-work-settei .me{ fill:#233047; }
