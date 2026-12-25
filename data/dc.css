@@ -40,10 +40,11 @@
 /* 左に入力・右に表示。右の高さが変わっても、枠が動かないように、最小の高さを決める */
 .dc-two{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; min-height:400px; }
 .dc-two:has(> .dc-fl){ grid-template-columns:minmax(0, 5fr) minmax(0, 6fr); min-height:340px; }
-.dc-two > textarea{ min-height:0; height:100%; padding:14px 16px; border-color:transparent; resize:none; font:13px/1.8 var(--mono); }
+/* 入力欄は、書いた行数に合わせて伸びる。長い時は 20行（せまい幅は 14行）で止めて、中で送る。高さは行の倍数にして、行の途中では切らない */
+.dc-two > textarea{ min-height:0; height:100%; max-height:calc(20lh + 17px); field-sizing:content; padding:14px 16px 5px; border-color:transparent; resize:none; font:13px/1.8 var(--mono); }
 .dc-two > textarea:focus{ border-color:var(--accent); }
 .dc-two > div, .dc-two > ol{ min-width:0; border-radius:4px; background:var(--surface); color:var(--text); overflow:auto; }
-@media (max-width:600px){ .dc-two, .dc-two:has(> .dc-fl){ grid-template-columns:minmax(0, 1fr); min-height:0; } .dc-two > textarea{ height:200px; } .dc-two > .dc-fl{ min-height:300px; } }
+@media (max-width:600px){ .dc-two, .dc-two:has(> .dc-fl){ grid-template-columns:minmax(0, 1fr); min-height:0; } .dc-two > textarea{ height:auto; min-height:calc(5lh + 17px); max-height:calc(14lh + 17px); } .dc-two > .dc-fl{ min-height:300px; } }
 
 /* Markdown の表示 */
 .dc-md{ padding:14px 20px 18px; font-size:14px; line-height:1.75; }
@@ -72,20 +73,22 @@
 .dc-fl .el text{ font-size:12px; font-weight:700; }
 
 /* スライド：1枚ずつ、小さな紙で並べる */
-.dc-two > .dc-sl{ display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); align-content:start; gap:10px; margin:0; padding:0; background:none; list-style:none; counter-reset:sl; }
-.dc-sl li{ display:flex; flex-direction:column; gap:2px; min-height:132px; padding:12px 14px; border-radius:4px; background:var(--surface); color:var(--text); counter-increment:sl; }
+.dc-two > .dc-sl{ display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:10px; margin:0; padding:0; background:none; list-style:none; counter-reset:sl; }
+.dc-sl li{ display:flex; flex-direction:column; gap:2px; min-height:156px; max-height:240px; padding:12px 14px; border-radius:4px; background:var(--surface); color:var(--text); counter-increment:sl; }
 .dc-sl li::before{ content:counter(sl); color:var(--muted); font:700 13px/1.4 var(--mono); }
 .dc-sl b{ font-size:14.5px; line-height:1.5; }
 .dc-sl small{ margin-top:auto; padding-top:8px; color:var(--muted); font-size:13px; line-height:1.55; }
 .dc-sl em{ display:block; color:var(--warn); font:700 13px/1.55 var(--font); }
 .dc-sl li.warn{ background:color-mix(in srgb, var(--warn) 10%, var(--surface)); }
+@media (max-width:600px){ .dc-sl li{ min-height:116px; } }
+/* 入力欄と横に並ぶ幅では、スライドも2つずつにして、入力欄と高さをそろえる */
+@media (min-width:601px){ .dc-two > .dc-sl{ grid-template-columns:repeat(2, minmax(0, 1fr)); } }
 
-/* 枚数 */
-.dc-pg{ display:flex; flex-wrap:wrap; gap:12px; align-content:center; justify-content:center; }
-.kt > .dc-pg{ min-height:232px; }
-.dc-pg i{ width:74px; height:104px; border-radius:2px; background:linear-gradient(to bottom, transparent var(--f), var(--surface) var(--f)), repeating-linear-gradient(to bottom, transparent 0 6px, color-mix(in srgb, var(--accent) 60%, var(--surface)) 6px 8px) content-box, var(--surface); padding:8px 9px 6px; }
-.dc-pg span{ align-self:center; font-size:13.5px; font-weight:700; color:var(--stage-ink); }
-@media (max-width:480px){ .dc-pg{ gap:8px; } .dc-pg i{ width:46px; height:65px; padding:5px 6px 4px; } }
+/* 枚数：1段に並べ、枚数が少ないほど紙を大きく見せる（せまい時は6枚ずつ） */
+.dc-pg{ --c:var(--n, 3); --w:120px; display:flex; flex-wrap:wrap; gap:12px; align-content:center; justify-content:center; min-height:calc(var(--w) * 1.414); }
+.dc-pg i{ width:min(var(--w), calc((100% - (var(--c) - 1) * 12px) / var(--c) - .1px)); aspect-ratio:1 / 1.414; border-radius:2px; background:linear-gradient(to bottom, transparent var(--f), var(--surface) var(--f)), repeating-linear-gradient(to bottom, transparent 0 6px, color-mix(in srgb, var(--accent) 60%, var(--surface)) 6px 8px) content-box, var(--surface); padding:10px 11px 8px; }
+.dc-pg span{ flex-basis:100%; font-size:13.5px; font-weight:700; text-align:center; color:var(--stage-ink); }
+@media (max-width:480px){ .dc-pg{ --c:min(var(--n, 3), 6); --w:86px; } .dc-pg i{ padding:6px 7px 5px; } }
 
 /* 数式 */
 .dc-math{ display:flex; align-items:center; justify-content:safe center; padding:16px 20px; border-radius:4px; background:var(--surface); color:var(--text); font-size:32px; overflow:auto; }

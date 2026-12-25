@@ -124,6 +124,16 @@ stageTab({ id:'start', label:'基本と組み立て方', icon:'🧭', si:0,
   ]});
 
 /* ================= 1. 人物 ================= */
+// 人物ミキサー：語彙表の語（名詞・形容詞・句）を、冠詞と前置詞を補って1つの文にする
+const KIDS = ['infant', 'toddler', 'child', 'preteen', 'teenager'], ADULT = ['curvy', 'pregnant', 'seductive'];
+const an = (w) => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
+function mixText(age, body, hair, face, wear){
+  const who = age === 'in her early twenties' ? 'woman in her early twenties' : /^(middle-aged|mature|elderly|ageless)$/.test(age) ? age + ' person' : age || 'young adult';
+  const build = /build$/.test(body), looks = [build && an(body), /cut$/.test(hair) ? an(hair) : hair === 'chin-length' ? 'chin-length hair' : hair || 'short hair'].filter(Boolean).join(' and ');
+  const mood = /ing$/.test(face) ? face : /(smile|smirk|expression)$/.test(face) ? 'with ' + an(face) : face && 'looking ' + face;
+  const clothes = /outfit$/.test(wear) ? an(wear) : / style$/.test(wear) ? wear.replace(/ style$/, '-style clothes') : /^(smart casual|normcore|boho|cottagecore|dark academia|light academia|outdoor)$/.test(wear) ? wear + ' clothes' : wear || 'casual clothes';
+  return `A portrait photograph of ${an((body && !build ? body + ' ' : '') + who)} with ${looks}, ${mood ? mood + ', ' : ''}wearing ${clothes}.`;
+}
 stageTab({ id:'person', label:'人物', icon:'🧑', si:1,
   intro:'人物は<b>「人数・年齢・体型 → 顔 → 髪 → 表情 → 服装 → 素材 → ポーズ → メイク・装飾」</b>の順に細かくしていくと、狙ったキャラクターに近づきます（第一段階）。',
   demos:[
@@ -137,9 +147,14 @@ stageTab({ id:'person', label:'人物', icon:'🧑', si:1,
     { name:'人物ミキサー（語彙表から選ぶ）', en:'Character mixer', h:480, tags:['体験'],
       demo:'<div class="kt"><div class="ig-sel sl"></div><div class="ig-out out kt-grow"></div><div class="kt-row"><button type="button" class="kt-btn pri cp">コピー</button><button type="button" class="kt-btn sm rnd">おまかせ</button></div></div>',
       init:(el) => { const F = [['年齢', chapterRows(1, 0, 1)], ['体型', chapterRows(1, 0, 3)], ['髪型', chapterRows(1, 2, 0)], ['表情', chapterRows(1, 3, 0)], ['服装', chapterRows(1, 4, 0)]].filter(f => f[1].length);
-        $(el, '.sl').innerHTML = F.map(([l, rows], i) => `<b>${l}</b><select data-i="${i}" aria-label="${l}">${rows.map((r, k) => `<option value="${k}">${esc(r[1])}（${esc(first(r[0]))}）</option>`).join('')}</select>`).join('');
-        const run = () => { const p = $$(el, '.sl select').map(s => first(F[+s.dataset.i][1][+s.value][0])); el._t = `A portrait photograph of a ${p[0] || 'young'} person, ${p[1] || ''}, with ${p[2] || 'short hair'}, ${p[3] || ''}, wearing ${p[4] || 'casual clothes'}.`.replace(/\s+,/g, ',').replace(/,\s*,/g, ','); $(el, '.out').textContent = el._t + '\n\n※語彙表の語をそのまま差し込んだ下書きです。文法が不自然な所は整えて使いましょう。'; };
-        $$(el, '.sl select').forEach(s => s.onchange = run); $(el, '.cp').onclick = () => VD.copyText(el._t); $(el, '.rnd').onclick = () => { $$(el, '.sl select').forEach(s => { s.value = Math.floor(Math.random() * s.options.length); }); run(); }; run(); },
+        $(el, '.sl').innerHTML = F.map(([l, rows], i) => `<b>${l}</b><select data-i="${i}" aria-label="${l}">${rows.map((r, k) => `<option value="${k}" data-w="${esc(first(r[0]))}">${esc(r[1])}（${esc(first(r[0]))}）</option>`).join('')}</select>`).join('');
+        const sel = $$(el, '.sl select'), word = (l) => { const s = sel[F.findIndex(f => f[0] === l)]; return s ? s.selectedOptions[0].dataset.w : ''; };
+        // 子どもの年齢では、大人向けの語（曲線的な体型・妊娠・誘惑的）を選べないようにする
+        const guard = () => { const kid = KIDS.includes(word('年齢')); sel.forEach(s => { [...s.options].forEach(o => { o.disabled = kid && ADULT.includes(o.dataset.w); }); if (s.selectedOptions[0].disabled) s.value = 0; }); };
+        const run = () => { guard(); el._t = mixText(word('年齢'), word('体型'), word('髪型'), word('表情'), word('服装')); $(el, '.out').textContent = el._t + '\n\n※語彙表の語を差し込んだ下書きです。文法が不自然な所は整えて使いましょう。'; };
+        const set = (l, w) => { const s = sel[F.findIndex(f => f[0] === l)], o = s && [...s.options].find(x => x.dataset.w === w); if (o) s.value = o.value; };
+        set('年齢', 'young adult'); set('髪型', 'shoulder-length hair');
+        sel.forEach(s => s.onchange = run); $(el, '.cp').onclick = () => VD.copyText(el._t); $(el, '.rnd').onclick = () => { sel.forEach(s => { s.value = Math.floor(Math.random() * s.options.length); }); run(); }; run(); },
       desc:'下の語彙表（第一段階）から、年齢・体型・髪型・表情・服装の語を選んで組み合わせる練習です。語彙は単独で覚えるより<b>組み合わせ</b>で覚えるのが効果的。気になった語は表で効果を確かめ、1語ずつ差し替えて比べましょう。',
       prompt:'このキャラクター設定（年齢・性格・職業）から、画像生成用の英語プロンプトを作って。外見は「顔の輪郭・目・髪・肌の特徴」まで具体的に、服装は素材と色まで書き、同じ人物を別の場面でも描けるよう固定の説明文と場面の説明文を分けて。' },
   ]});
@@ -159,20 +174,56 @@ stageTab({ id:'scene', label:'背景・舞台', icon:'🏙', si:2,
   ]});
 
 /* ================= 3. 光と色 ================= */
-const LIGHT = [['Rembrandt', 'Rembrandt lighting', 26, 18, 'linear-gradient(110deg, #f4cfb3 0 48%, #6b4a3a 52%)'], ['butterfly', 'butterfly lighting', 50, 4, 'radial-gradient(circle at 50% 20%, #ffe2cc, #b9876a 80%)'], ['split', 'split lighting', 2, 40, 'linear-gradient(90deg, #f4cfb3 0 50%, #3b2a22 50%)'], ['loop', 'loop lighting', 30, 14, 'linear-gradient(120deg, #f6d6bf 0 55%, #8b6450 85%)'], ['rim light', 'rim light', 92, 30, 'radial-gradient(circle at 50% 50%, #3b2a22 60%, #fde68a 75%, #3b2a22 82%)'], ['backlight', 'backlighting', 50, -6, 'radial-gradient(circle at 50% 40%, #4b382d, #2a1f19)'], ['high-key', 'high-key lighting', 50, 10, 'radial-gradient(circle at 50% 40%, #fff1e6, #f0c9ad)'], ['low-key', 'low-key lighting', 10, 30, 'radial-gradient(circle at 18% 40%, #c99a7a 0, #2a1f19 55%)'], ['underlighting', 'underlighting', 50, 98, 'linear-gradient(0deg, #f4cfb3, #3b2a22 80%)']];
+// 肖像を「明るい面・影・濃い影」の色で重ね描きし、影の形だけをパターンごとに変える
+const TONE = {
+  lit:{ skin:'#f1c4a5', neck:'#dda785', hair:'#4a342b', shirt:'#2f55c4', line:'#8a4f36', ink:'#2b211c' },
+  soft:{ skin:'#dcab8a', neck:'#c79372', hair:'#402d25', shirt:'#294cb0', line:'#8a4f36', ink:'#2b211c' },
+  mid:{ skin:'#c89171', neck:'#b17e60', hair:'#36251e', shirt:'#23429c', line:'#7a4530', ink:'#241a16' },
+  dark:{ skin:'#7b4d3a', neck:'#693f2f', hair:'#1f1512', shirt:'#152660', line:'#4f2e21', ink:'#1a1210' },
+  deep:{ skin:'#38251d', neck:'#2d1d17', hair:'#150e0b', shirt:'#0e1838', line:'#22150f', ink:'#0d0806' },
+  high:{ skin:'#fbdfcb', neck:'#f5d0b8', hair:'#8d6b58', shirt:'#a9bbea', line:'#d29b7e', ink:'#4a3a31' } };
+const HEAD = 'M200,52 C240,52 258,84 257,126 C256,172 228,228 200,228 C172,228 144,172 143,126 C142,84 160,52 200,52Z', HAIR = 'M134,136 C122,72 154,30 204,30 C254,30 278,72 266,136 C263,112 254,98 240,92 C214,103 176,99 156,87 C144,98 138,114 134,136Z', SHIRT = 'M70,330 C76,270 130,255 172,244 Q200,266 228,244 C270,255 324,270 330,330Z', NECK = 'M174,200 L226,200 L228,250 Q200,270 172,250Z';
+const person = (c) => `<path d="M136,104 L264,104 L264,138 L136,138Z" fill="${c.hair}"/><path d="${NECK}" fill="${c.neck}"/><path d="${SHIRT}" fill="${c.shirt}"/><ellipse cx="142" cy="140" rx="9" ry="16" fill="${c.neck}"/><ellipse cx="258" cy="140" rx="9" ry="16" fill="${c.neck}"/><path d="${HEAD}" fill="${c.skin}"/><path d="${HAIR}" fill="${c.hair}"/>
+  <g fill="none" stroke="${c.line}" stroke-linecap="round"><path d="M165,121 Q177,113 190,120 M210,120 Q223,113 235,121" stroke="${c.hair}" stroke-width="5"/><path d="M196,150 Q190,168 193,173 Q200,179 207,173" stroke-width="3"/><path d="M184,203 Q200,211 216,203" stroke-width="4"/></g><ellipse cx="178" cy="137" rx="6.5" ry="5" fill="${c.ink}"/><ellipse cx="222" cy="137" rx="6.5" ry="5" fill="${c.ink}"/>`;
+const OUTLINE = (w, col) => `<g fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round"><path d="${NECK}"/><path d="${SHIRT}"/><ellipse cx="142" cy="140" rx="9" ry="16"/><ellipse cx="258" cy="140" rx="9" ry="16"/><path d="${HEAD}"/><path d="${HAIR}"/></g>`;
+const SOFTBOX = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r * 1.7}" fill="#efbb35" opacity=".28"/><circle cx="${x}" cy="${y}" r="${r}" fill="#ffd866"/>`;
+// [名前, 語彙表の語, 光源の位置, 背景の色, 全体の明るさ, 影（または光）の形 [色, 形]…, 人物の後ろの絵]
+const LIGHT = [
+  // 影の側（向かって右）を暗くし、目の下にだけ三角の光を残す
+  ['Rembrandt', 'Rembrandt lighting', [52, 44], '#23282f', 'lit', [['dark', 'M226,0 L228,92 L216,116 Q207,130 205,148 L209,170 Q208,180 214,190 Q209,204 206,228 Q194,248 198,264 L202,330 L400,330 L400,0Z'], ['lit', 'M212,150 Q226,144 241,150 Q236,170 224,186 Q214,172 212,150Z']]],
+  // 正面の上から：鼻の下に蝶の形の影、あごの下に影（濃いとひげに見えるので、鼻の下は薄く）
+  ['butterfly', 'butterfly lighting', [200, 8], '#23282f', 'lit', [['mid', 'M132,96 L143,126 C147,166 162,202 184,222 L150,232 L120,150Z M268,96 L257,126 C253,166 238,202 216,222 L250,232 L280,150Z'], ['soft', 'M200,183 C195,176 187,173 181,176 C182,183 186,187 191,188 C190,192 193,195 196,194 C198,193 199,191 200,189 C201,191 202,193 204,194 C207,195 210,192 209,188 C214,187 218,183 219,176 C213,173 205,176 200,183Z'], ['soft', 'M187,211 Q200,219 213,211 Q200,227 187,211Z'], ['dark', 'M168.1,205.3 C177.6,219 188.8,228 200,228 C211.2,228 222.4,219 231.9,205.3 L240,244 L228,244 Q200,266 172,244 L160,244Z']]],
+  // 真横から：顔のまん中で明暗が分かれる
+  ['split', 'split lighting', [36, 138], '#1a1e24', 'lit', [['deep', 'M200,0 L400,0 L400,330 L200,330Z']]],
+  // やや斜めから：鼻の影が小さな輪になり、ほおの影とはつながらない
+  ['loop', 'loop lighting', [100, 26], '#23282f', 'lit', [['mid', 'M250,0 L246,84 C240,104 247,128 243,158 C238,186 222,212 208,227 Q202,246 214,262 L228,330 L400,330 L400,0Z'], ['mid', 'M205,173 C214,166 226,174 225,185 C217,192 207,187 205,173Z']]],
+  // 後ろの左右から：暗い体の輪郭だけが光る
+  ['rim light', 'rim light', null, '#101317', 'deep', [], SOFTBOX(40, 70, 13) + SOFTBOX(360, 70, 13), 9, '#ffd98a'],
+  // 真後ろから：体は影になり、後ろが明るい
+  ['backlight', 'backlighting', null, '#6f4a1c', 'deep', [], '<circle cx="200" cy="118" r="190" fill="#b57a22"/><circle cx="200" cy="118" r="146" fill="#efbb35"/><circle cx="200" cy="118" r="112" fill="#ffe9a8"/>', 5, '#fff6d8'],
+  // 明るい背景で、影をほとんど作らない
+  ['high-key', 'high-key lighting', [200, 8], '#f6f3ee', 'high', []],
+  // 暗い画面で、一部だけを照らす
+  ['low-key', 'low-key lighting', [34, 104], '#0c0e11', 'deep', [['dark', 'M100,30 L172,48 C190,84 188,112 186,134 C190,166 176,196 190,226 L176,262 L120,330 L60,330 L60,30Z'], ['lit', 'M157,87 C172,104 168,128 164,146 C172,166 160,184 170,212 L150,206 L130,150 L134,136 C138,114 144,98 157,87Z']]],
+  // 下から：あご・鼻の下・まぶたが明るく、鼻の影が上へのびる
+  ['underlighting', 'underlighting', [200, 262], '#14171c', 'lit', [['dark', 'M100,0 L300,0 L300,150 L262,150 C254,128 240,113 222,111 C212,111 208,120 208,132 L210,166 Q200,172 190,166 L192,132 C192,120 188,111 178,111 C160,113 146,128 138,150 L100,150Z'], ['mid', 'M143,150 C152,146 164,152 170,164 C164,178 158,184 156,190 C148,176 144,164 143,150Z M257,150 C248,146 236,152 230,164 C236,178 242,184 244,190 C252,176 256,164 257,150Z']]],
+];
+const portrait = ([, , , bg, base, shades, behind = '', rim, rimCol]) => `<rect x="-400" y="-300" width="1200" height="900" fill="${bg}"/><g transform="translate(0 18)">${behind}${rim ? OUTLINE(rim, rimCol) : ''}${person(TONE[base])}${shades.map(([tone, d], k) => `<clipPath id="iglt${k}"><path d="${d}"/></clipPath><g clip-path="url(#iglt${k})">${person(TONE[tone])}</g>`).join('')}</g>`;
 const GRADE = [['なし', '', 'none'], ['teal and orange', 'teal and orange', 'saturate(1.3) contrast(1.1)', 'linear-gradient(180deg, rgb(0 128 128 / .35), rgb(255 140 0 / .25))'], ['sepia tone', 'sepia', 'sepia(.85) contrast(1.05)'], ['black and white', 'monochrome / black and white', 'grayscale(1) contrast(1.15)'], ['muted colors', 'muted colors', 'saturate(.45) brightness(1.05)'], ['pastel colors', 'pastel', 'saturate(.6) brightness(1.18) contrast(.85)'], ['neon color palette', 'neon color palette', 'saturate(2.2) hue-rotate(250deg) contrast(1.2)'], ['faded film look', 'faded film look', 'contrast(.8) brightness(1.08) saturate(.8) sepia(.2)'], ['bleach bypass', 'bleach bypass', 'saturate(.35) contrast(1.45)'], ['noir', 'noir', 'grayscale(1) contrast(1.6) brightness(.85)']];
 stageTab({ id:'light', label:'光と色', icon:'💡', si:3,
   intro:'光は<b>「光源 → 質（硬い・柔らかい）→ 方向 → 色」</b>の順に書くと、狙った雰囲気になります。写真・映画の照明用語は、名前を1つ書くだけで光の方向と影の形が決まります（第三段階）。',
   demos:[
     { name:'ライティングのパターン', en:'Lighting patterns', h:460, tags:['体験','定番'],
-      demo:'<div class="kt"><span class="sw"></span><div class="ig-art art" style="background:#18181b"><div class="ig-face fc"><div class="lamp"></div><div class="body"></div><div class="neck"></div><div class="head"></div><div class="eye" style="left:31%"></div><div class="eye" style="right:31%"></div><div class="nose"></div></div></div><div class="kt-verdict res"></div></div>',
-      init:(el) => { $(el, '.sw').replaceWith(seg(LIGHT.map(l => l[0]), i => { const [, key, lx, ly, bg] = LIGHT[i]; const f = $(el, '.fc'); f.querySelector('.head').style.background = bg; f.querySelector('.head').style.boxShadow = i === 4 ? '0 0 0 4px #fde68a' : i === 6 ? '0 0 0 1px #fff' : 'none'; const lamp = f.querySelector('.lamp'); lamp.style.left = lx + '%'; lamp.style.top = ly + '%'; el.querySelector('.art').style.background = i === 6 ? '#f4f4f5' : i === 5 ? 'radial-gradient(circle at 50% 30%, #fef3c7, #18181b 60%)' : '#18181b';
+      demo:'<div class="kt"><span class="sw"></span><div class="ig-art art"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g class="pt"></g><g class="ig-lamp"><circle r="22"/><circle r="13"/></g></svg></div><div class="kt-verdict res"></div></div>',
+      init:(el) => { const art = $(el, '.art'), lamp = $(el, '.ig-lamp');
+        $(el, '.sw').replaceWith(seg(LIGHT.map(l => l[0]), i => { const [, key, at, bg] = LIGHT[i]; $(el, '.pt').innerHTML = portrait(LIGHT[i]); art.style.background = bg;
+          lamp.style.opacity = at ? 1 : 0; if (at) lamp.style.transform = `translate(${at[0]}px, ${at[1] + 18}px)`;
           verdict($(el, '.res'), '', lookHtml(3, key)); }).el); },
       desc:'光源の<b>位置</b>が変わると、顔の影の形が変わります。斜め上45°からで頬に三角の光ができる <code>Rembrandt lighting</code>、正面の上からで鼻の下に蝶の形の影ができる <code>butterfly lighting</code>、真横から顔を半分に分ける <code>split lighting</code>…。名前を書くだけで、AIはその光を再現します。',
       prompt:'ポートレートの画像生成で、同じ人物・同じ服で照明だけを変えた5枚（Rembrandt・butterfly・split・rim light・low-key）を作る英語プロンプトを書いて。照明の部分以外は同じ文にして、比較しやすくして。' },
     { name:'カラーグレーディング', en:'Color grading', h:460, tags:['体験'],
       demo:'<div class="kt"><span class="sw"></span><div class="ig-art art"><div class="ig-frame fr" style="aspect-ratio:3 / 2"><svg viewBox="200 120 600 400" preserveAspectRatio="xMidYMid slice">' + SCENE() + '</svg><div class="ov" style="position:absolute;inset:0;mix-blend-mode:soft-light"></div></div></div><div class="kt-verdict res"></div></div>',
-      init:(el) => { $(el, '.sw').replaceWith(seg(GRADE.map(g => g[0]), i => { const [, key, f, ov] = GRADE[i]; $(el, '.fr svg').style.filter = f; $(el, '.ov').style.background = ov || 'none'; verdict($(el, '.res'), '', i ? lookHtml(3, key) : '元の色。下のボタンで色調の語を切り替えて、印象の違いを比べましょう。'); }).el); },
+      init:(el) => { $(el, '.sw').replaceWith(seg(GRADE.map(g => g[0]), i => { const [, key, f, ov] = GRADE[i]; $(el, '.fr svg').style.filter = f; $(el, '.ov').style.background = ov || 'none'; verdict($(el, '.res'), '', i ? lookHtml(3, key) : '元の色。ボタンで色調の語を切り替えて、印象の違いを比べましょう。'); }).el); },
       desc:'色調の語（<b>カラーグレーディング</b>）は、写真全体の印象を一気に変えます。映画風の <code>teal and orange</code>、懐かしい <code>faded film look</code>、重厚な <code>bleach bypass</code>…。見本はCSSのフィルターで近い雰囲気を出したもので、実際の画像生成ではもっと自然に仕上がります。',
       prompt:'同じ街の夜景の写真プロンプトを、カラーグレーディングの語だけ変えて5パターン（teal and orange・Cinestill 800T look・bleach bypass・pastel・noir）作って。それぞれどんな印象になるかも一言添えて。' },
   ]});

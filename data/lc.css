@@ -20,11 +20,13 @@
 .lc-card{ display:flex; flex-direction:column; gap:4px; padding:12px 14px; border:0; border-radius:4px; background:var(--surface); color:var(--text); font:14px/1.6 var(--font); text-align:left; cursor:pointer; }
 .lc-card:hover{ background:var(--surface-2); }
 .lc-card .q{ font-weight:700; }
-.lc-card .hint{ font-size:13px; color:var(--accent); }
+.lc-turn{ font-size:13px; color:var(--accent); }
 .lc-card .a{ display:none; gap:10px; align-items:flex-start; font-size:13px; line-height:1.65; }
 .lc-card .a b{ font-size:14px; }
 .lc-card.open .a{ display:flex; }
-.lc-card.open .hint{ display:none; }
+.lc-card.open .lc-turn{ display:none; }
+/* せまい幅は2列。めくったカードだけ、説明を読みやすいように横いっぱいに広げる */
+@container (max-width:460px){ .lc-cards{ grid-template-columns:repeat(2, minmax(0, 1fr)); grid-auto-flow:dense; } .lc-card{ padding:10px 12px; } .lc-card .q{ word-break:auto-phrase; } .lc-card.open{ grid-column:1 / -1; } }
 
 /* 判定クイズ */
 .lc-case{ padding:14px 16px; border-radius:4px; background:var(--surface); color:var(--text); font-size:16px; font-weight:700; line-height:1.6; }
@@ -48,9 +50,11 @@
 .lc-checks input{ width:20px; height:20px; margin:1px 0 0; accent-color:var(--ok); }
 .lc-checks label:hover{ background:var(--surface-2); }
 
+@container (min-width:720px){ .kt:has(> .lc-checks){ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); grid-template-rows:auto 1fr; gap:12px 16px; } .kt:has(> .lc-checks) > .lc-checks{ grid-row:1 / 3; } }
+
 /* 一覧（できること・条件・制限） */
 .lc-sum{ font-size:14px; line-height:1.7; }
-.lc-sum > b{ font-size:18px; font-weight:900; }
+.lc-sum > b:first-child{ font-size:18px; font-weight:900; }
 .lc-sum code{ font-size:13px; }
 .lc-cols{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:4px; }
 .lc-cols > div{ padding:12px 16px 14px; border-radius:4px; background:var(--surface); color:var(--text); font-size:14px; line-height:1.65; }
@@ -98,9 +102,9 @@
 .lc-form .kt-in{ min-height:36px; padding:5px 10px; font-size:14px; }
 /* LICENSE の見本：広い時は、左で書いて右にできあがりを出す */
 @container (min-width:720px){
-  .kt:has(> .lc-form + .hint){ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.7fr); grid-template-rows:auto auto auto 1fr; gap:12px 24px; align-items:start; }
-  .kt:has(> .lc-form + .hint) > .sg{ grid-column:1 / -1; }
-  .kt:has(> .lc-form + .hint) > .lc-out{ grid-column:2; grid-row:2 / 5; }
+  .kt:has(> .lc-form + .lc-tip){ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.7fr); grid-template-rows:auto auto auto 1fr; gap:12px 24px; align-items:start; }
+  .kt:has(> .lc-form + .lc-tip) > .sg{ grid-column:1 / -1; }
+  .kt:has(> .lc-form + .lc-tip) > .lc-out{ grid-column:2; grid-row:2 / 5; }
 }
 .lc-form .ck{ display:flex; gap:8px; align-items:center; min-height:36px; font-size:14px; font-weight:500; cursor:pointer; }
 .lc-form .ck input{ width:18px; height:18px; margin:0; accent-color:var(--accent); }
@@ -110,7 +114,9 @@
 @container (min-width:720px){ .kt:has(> .lc-res2){ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.1fr); gap:16px 24px; align-items:start; } }
 
 /* 規約の部位 */
-.lc-doc{ max-height:330px; margin:0; overflow:auto; padding:16px 20px; border-radius:4px; background:var(--surface); color:var(--muted); font:14px/1.9 var(--font); white-space:pre-wrap; overflow-wrap:anywhere; }
+/* 行の高さ 26.6px。続きがある間は、下に合図を出す */
+.lc-doc{ position:relative; max-height:330px; margin:0; overflow:auto; padding:16px 20px; border-radius:4px; background:var(--surface); color:var(--muted); font:14px/1.9 var(--font); white-space:pre-wrap; overflow-wrap:anywhere; }
+.lc-doc.more::after{ content:"↓ 続きがあります"; position:sticky; bottom:-16px; display:block; height:62px; margin:-62px -20px 0; padding-top:32px; box-sizing:border-box; background:linear-gradient(transparent, var(--surface) 28px); color:var(--accent); font:700 13px/22px var(--font); text-align:center; pointer-events:none; }
 .lc-p{ border-radius:2px; transition:background .2s, color .2s; }
 .lc-p.on{ background:var(--accent); color:var(--accent-ink); font-weight:700; }
 

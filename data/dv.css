@@ -55,7 +55,8 @@
 .dv-two.w23{ grid-template-columns:minmax(0, 2fr) minmax(0, 3fr); }
 @media (max-width:520px){
   .dv-two, .dv-two.w32, .dv-two.w23{ grid-template-columns:minmax(0, 1fr); }
-  .dv-two.w32, .dv-two.agg{ grid-template-rows:minmax(0, 1fr) minmax(190px, 1fr); }
+  .dv-two.w32{ grid-template-rows:auto minmax(190px, 250px); }
+  .dv-two.agg{ grid-template-rows:minmax(0, 1fr) minmax(190px, 1fr); }
   .dv-two.w23{ grid-template-rows:minmax(0, 2fr) minmax(0, 3fr); }
 }
 .dv-pad{ display:flex; flex-direction:column; gap:4px; padding:10px 12px; flex:1; }
@@ -87,11 +88,15 @@
 .dv-tiles div{ aspect-ratio:1; border-radius:2px; display:grid; place-items:center; font-size:12px; line-height:1; white-space:nowrap; font-weight:700; color:#fff; cursor:default; min-width:0; overflow:hidden; }
 .dv-tiles div.lt{ color:#0b0b0b; }
 .dv-tiles div:hover{ outline:2px solid var(--dv-ink); outline-offset:-1px; }
-.dv-ramp{ display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--dv-muted); }
+.dv-ramp{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:2px 6px; font-size:12.5px; color:var(--dv-muted); }
 .dv-ramp span{ display:flex; gap:2px; }
 .dv-ramp span i{ width:24px; height:11px; border-radius:2px; display:block; }
-.dv-cal{ display:grid; grid-auto-flow:column; grid-template-rows:repeat(7, 1fr); gap:2px; }
+.cal{ position:relative; display:flex; gap:2px; }
+.dv-cal{ flex:27 1 0; min-width:0; display:grid; grid-template-columns:repeat(27, minmax(0, 1fr)); grid-template-rows:20px; gap:2px; }
+.dv-cal + .dv-cal{ flex-grow:26; grid-template-columns:repeat(26, minmax(0, 1fr)); }
+.dv-cal b{ grid-row:1; font-size:12px; font-weight:500; line-height:18px; white-space:nowrap; color:var(--dv-muted); }
 .dv-cal i{ aspect-ratio:1; border-radius:2px; display:block; min-width:0; }
+@media (max-width:640px){ .cal{ flex-direction:column; gap:8px; } .dv-cal, .dv-cal + .dv-cal{ flex:none; } .dv-cal + .dv-cal{ width:calc(100% * 26 / 27); } }
 /* ダッシュボードの配置図 */
 .dv-layout{ display:grid; gap:5px; flex:1; min-height:0; }
 .dv-layout > div{ border-radius:4px; background:var(--dv-surface); display:grid; place-items:center; font-size:13px; line-height:1.45; color:var(--dv-ink); font-weight:700; text-align:center; word-break:keep-all; overflow-wrap:anywhere; padding:4px; position:relative; min-height:0; overflow:hidden; }
@@ -105,5 +110,12 @@
 .dv-funnel div > span:first-child{ width:min(100px, 34%) !important; }
 /* コードの中の語（共通の紫は、暗い画面で薄い） */
 .stage .kt-code .k{ color:var(--accent); }
-/* 地図は幅で大きさが決まるので、スマホでは縦に伸ばさない */
-@media (max-width:420px){ .stage:has(.dv-map){ height:540px; } .stage:has(.dv-cal){ height:230px; } }
+/* 地図は幅で大きさが決まるので、スマホでは縦に伸ばさない（説明の行が増えた分だけ伸びる） */
+@media (max-width:420px){ .pl0 .dv-plot{ min-height:104px; } .pl0 .dv-plot.pl{ min-height:160px; } .dv-map .dv-plot{ min-height:330px; } .stage:has(.dv-cal){ min-height:0; } }
+/* 描く前の空の面に、何が出る所かを書いておく */
+.dv-wait:empty{ display:grid; place-items:center; }
+.dv-wait:empty::before{ content:"ここに点を描きます"; font-size:13px; color:var(--dv-muted); }
+/* 長い行のコードは折り返す（右で切れない） */
+.dv-two > .kt-code{ white-space:pre-wrap !important; }
+/* CSV は、行の途中で切れないように、行の数に合わせて伸ばす */
+.dv-csv{ field-sizing:content; max-height:344px; }

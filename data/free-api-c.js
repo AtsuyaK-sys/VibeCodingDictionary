@@ -73,7 +73,7 @@ TABS.push({
   intro:'音声合成（読み上げ）・音声認識（文字起こし）・画像認識・OCR・背景除去など。<b>ブラウザ内蔵機能やローカルで無料で動くもの</b>も多いので、まずはそちらから試すのがおすすめです。',
   sections:[
     { title:'音声合成（読み上げ）', layout:'rows', items:[
-      { name:'Web Speech API（読み上げ）', en:'speechSynthesis（ブラウザ内蔵）', tags:['キー不要','無料','日本語OK'], desc:'ブラウザに最初から入っている読み上げ機能。<b>1行で日本語を読み上げられる</b>。声の種類はOS・ブラウザに依存。下の「ブラウザ内蔵API」タブで試せる。', code:"const u = new SpeechSynthesisUtterance('こんにちは');\nu.lang = 'ja-JP'; u.rate = 1.0;\nspeechSynthesis.speak(u);" },
+      { name:'Web Speech API（読み上げ）', en:'speechSynthesis（ブラウザ内蔵）', tags:['キー不要','無料','日本語OK'], desc:'ブラウザに最初から入っている読み上げ機能。<b>1行で日本語を読み上げられる</b>。声の種類はOS・ブラウザに依存。「ブラウザ内蔵API」タブで試せる。', code:"const u = new SpeechSynthesisUtterance('こんにちは');\nu.lang = 'ja-JP'; u.rate = 1.0;\nspeechSynthesis.speak(u);" },
       API({ name:'VOICEVOX', host:'voicevox.hiroshiba.jp', jp:true, free:'無料（ローカルで動作・クレジット表記必須）', cors:'○（localhost:50021）', tags:['キャラクターボイス','商用可（規約に従う）'], url:'https://voicevox.hiroshiba.jp/', try:false,
         desc:'無料の日本語音声合成ソフト。起動すると <code>http://localhost:50021</code> にAPIが立ち、自作アプリから<b>ずんだもん等のキャラクターボイス</b>で読み上げられる。動画のナレーションにも人気。「VOICEVOX:キャラ名」の表記が必要。', prompt:'ローカルのVOICEVOX ENGINE（localhost:50021）を使って、入力したテキストを指定のキャラクターで読み上げてWAVで保存するPythonスクリプトを書いて。',
         code:"// 1) 音声合成用のクエリを作る → 2) 合成する\nconst q = await (await fetch('http://localhost:50021/audio_query?speaker=3&text=' + encodeURIComponent('こんにちは'), { method:'POST' })).json();\nconst wav = await (await fetch('http://localhost:50021/synthesis?speaker=3', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(q) })).blob();\nnew Audio(URL.createObjectURL(wav)).play();" }),

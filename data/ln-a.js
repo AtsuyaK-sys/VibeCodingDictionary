@@ -69,7 +69,7 @@ TABS.push({ id:'text', label:'文字と長さ', icon:'Aa',
         desc:'翻訳すると、文の長さは大きく変わります。英語から見て、ドイツ語やフランス語は<b>3割ほど長く</b>なることがあります。ボタンや見出しは幅を決めず、<b>伸びる・折り返す</b>作りにします。翻訳が届く前に、<b>疑似翻訳</b>（文字を少し変えて長くした仮の言語）で崩れを探せます。',
         prompt:'このアプリに、英語を元に「文字を変えて 40% 長くした」疑似翻訳の言語（例：en-XA）を足して。開発中だけ選べるようにし、はみ出す・切れる・訳し忘れの場所を見つけやすくして。' },
       { name:'見た目の1文字を数える', en:'Grapheme clusters', h:330, tags:['体験'],
-        demo:'<div class="kt"><input class="kt-in tx" value="家族👨‍👩‍👧と🇯🇵へ" aria-label="数える文字" spellcheck="false"><div class="ln-cnt ct"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><input class="kt-in tx" value="家族👨‍👩‍👧に👋🏽！" aria-label="数える文字" spellcheck="false"><div class="ln-cnt ct"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const tx = $(el, '.tx'); const run = () => { const v = tx.value, c = LNC.chars(v), cut = LNC.cut(v, 3);
             $(el, '.ct').innerHTML = `<div><small>見た目の文字</small><b>${c.graphemes}</b></div><div><small>コードポイント</small><b>${c.codePoints}</b></div><div><small>.length</small><b>${c.length}</b></div><p>3文字で切ると：ふつう <code>${esc(v.slice(0, 3))}</code> ／ 正しく <code>${esc(cut.safe)}</code></p>`;
             verdict($(el, '.res'), c.length !== c.graphemes ? 'warn' : 'ok', c.length !== c.graphemes ? `<code>.length</code> は <b>${c.length}</b> ですが、見た目は <b>${c.graphemes}</b> 文字です。文字数の上限や切り取りは <code>Intl.Segmenter</code> で数えます。` : '✓ この文字なら、どの数え方でも同じです。'); };

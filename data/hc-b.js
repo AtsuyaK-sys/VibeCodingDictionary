@@ -75,7 +75,7 @@ TABS.push({ id:'position', label:'位置と重なり', icon:'📍',
   sections:[
     C('触って理解する', [
       { name:'position の5種類', en:'position', h:510, wide:true, tags:['体験','最重要'],
-        demo:'<div class="kt"><div class="sg"></div><div class="hc-ctl sl"></div><div class="hc-pos"><div class="wrap"><div class="blk">ふつうの要素 A</div><div class="tg">動く要素</div><div class="blk">ふつうの要素 B（中でスクロールしてみてください）</div><div class="filler"></div></div></div><div class="kt-verdict note"></div><pre class="hc-code out" style="flex:none"></pre></div>',
+        demo:'<div class="kt"><div class="sg"></div><div class="hc-ctl sl"></div><div class="hc-view"><div class="hc-pos"><div class="wrap"><div class="blk">ふつうの要素 A</div><div class="tg">動く要素</div><div class="blk">ふつうの要素 B（中でスクロールしてみてください）</div><div class="filler"></div></div></div></div><div class="kt-verdict note"></div><pre class="hc-code out" style="flex:none"></pre></div>',
         init:(el) => { let p = 1; const tg = $(el, '.tg');
           const draw = (st) => { const v = POS[p][0]; Object.assign(tg.style, { position:v, top:st.t + 'px', left:st.l + 'px' }); verdict($(el, '.note'), '', POS[p][1]);
             $(el, '.out').innerHTML = `.box {\n  position: <b>${v}</b>;\n  top: <b>${st.t}px</b>;\n  left: <b>${st.l}px</b>;\n}`; };
@@ -105,7 +105,8 @@ TABS.push({ id:'responsive', label:'レスポンシブ・文字・色', icon:'�
       { name:'画面の幅で変わるレイアウト', en:'Media queries', h:500, wide:true, tags:['体験','最重要'],
         demo:'<div class="kt"><div class="hc-ctl sl"></div><div class="hc-rwrap"><iframe class="hc-rframe" sandbox="allow-same-origin" title="幅を変えた見本"></iframe></div><pre class="hc-code" style="flex:none">/* スマホを基本に書き、広い画面の指定を足す（モバイルファースト） */\n.cards { grid-template-columns: 1fr; }\n@media (min-width: <b>600px</b>) { .cards { grid-template-columns: repeat(2, 1fr); } }\n@media (min-width: <b>900px</b>) { .cards { grid-template-columns: repeat(3, 1fr); } }</pre></div>',
         init:(el) => { const f = $(el, 'iframe'); f.srcdoc = page(RHTML, RCSS).replace('body{margin:12px;', 'body{');
-          sliders($(el, '.sl'), [['w', '見本の幅', 280, 1000, 10, el.clientWidth < 400 ? 290 : 360, 'px']], (st) => { f.style.width = (st.w + 4) + 'px'; }); },  // 枠線（2px×2）の分を足して、中の幅＝表示の値にする
+          const room = Math.floor(($(el, '.hc-rwrap').clientWidth - 12) / 10) * 10;  // はじめは、枠に収まる幅で見せる
+          sliders($(el, '.sl'), [['w', '見本の幅', 240, 1000, 10, Math.min(360, Math.max(240, room)), 'px']], (st) => { f.style.width = (st.w + 4) + 'px'; }); },  // 枠線（2px×2）の分を足して、中の幅＝表示の値にする
         desc:'枠の中は本物の Web ページなので、<b>本物のメディアクエリ</b>が働いています。幅を広げると、599px と 600px、899px と 900px の境目でレイアウトが切り替わります（右下の表示）。スマホの見た目を基本に書いて、広い画面の指定を足していく書き方を<b>モバイルファースト</b>と呼びます。',
         prompt:'このページをレスポンシブにして。スマホ（〜599px）は1列、タブレット（600px〜）は2列、パソコン（900px〜）は3列＋サイドバー。モバイルファーストで書いて、画像は横にはみ出さないようにして。\n【HTML】\n【CSS】' },
     ], null, true),

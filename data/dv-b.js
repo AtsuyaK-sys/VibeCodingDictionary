@@ -209,7 +209,7 @@ TABS.push({ id:'libs', label:'ライブラリとツール', icon:'📚',
         desc:'同じ「4か月の売上の折れ線」を、代表的なライブラリで書いた例です。<b>設定を渡すだけ</b>（Chart.js・ECharts）、<b>Reactの部品</b>（Recharts）、<b>部品から組み立てる</b>（D3）、<b>JSONで宣言</b>（Vega-Lite）と書き方はさまざま。React のサイトなら Recharts、大量データなら ECharts、が迷ったときの目安です。',
         prompt:'Next.js（App Router）のダッシュボードにグラフを入れたい。Recharts と ECharts のどちらが合うか、データ量（最大5万点）・必要な操作（ズーム・ツールチップ）・SSR の扱いを踏まえて比較して、選んだ方で売上の折れ線グラフを実装して。' },
       { name:'SVG と Canvas の速さ', en:'SVG vs Canvas rendering', h:440, tags:['性能','体験'],
-        demo:'<div class="kt"><div class="kt-row"><span class="kt-lbl">点の数</span><span class="sw"></span></div><div class="kt-row"><button type="button" class="kt-btn pri s1">SVGで描く</button><button type="button" class="kt-btn pri s2">Canvasで描く</button></div><div class="dv-surf dv-plot pl"></div><div class="kt-verdict res">ボタンを押すと、描くのにかかった時間を測ります。</div></div>',
+        demo:'<div class="kt"><div class="kt-row"><span class="kt-lbl">点の数</span><span class="sw"></span></div><div class="kt-row"><button type="button" class="kt-btn pri s1">SVGで描く</button><button type="button" class="kt-btn pri s2">Canvasで描く</button></div><div class="dv-surf dv-plot dv-wait pl"></div><div class="kt-verdict res">ボタンを押すと、描くのにかかった時間を測ります。</div></div>',
         init:(el) => { let n = 5000; const box = $(el, '.pl'), r = rng(3);
           $(el, '.sw').replaceWith(seg(['1,000', '5,000', '20,000', '50,000'], i => { n = [1000, 5000, 20000, 50000][i]; }, 1).el);
           const pts = () => Array.from({ length:n }, () => [r(), Math.min(1, Math.max(0, .5 + gauss(r) * .18))]);
@@ -287,12 +287,13 @@ TABS.push({ id:'more', label:'地図と応用', icon:'🗾',
         desc:'内訳を<b>面積</b>で表すグラフ。項目が多くても1つの四角に収まり、「何が大きな割合を占めているか」が一目で分かります。色でグループ（部門）を分けると、階層も表せます。細かい値の比較は苦手なので、ツールチップで数字を補います。',
         prompt:'予算の内訳（部門 › 項目 › 金額）をツリーマップで表示して。部門ごとに色を分け、四角の中に項目名と金額（小さすぎる四角は省略）、マウスを乗せると割合も表示。クリックするとその部門だけに拡大できるようにして。' },
       { name:'カレンダーのヒートマップ', en:'Calendar heatmap', h:270, tags:['時系列','体験'], wide:true,
-        demo:'<div class="kt"><div class="dv-surf dv-pad" style="justify-content:center"><div class="dv-title">1年間の学習記録（日ごとの分数）</div><div class="cal" style="position:relative;overflow-x:auto;padding-bottom:4px"></div><div class="dv-ramp rp"></div></div></div>',
-        init:(el) => { const r = rng(13), cols = seq5(el), dark = isDark(el), start = new Date(2025, 0, 1), off = start.getDay(); let cells = '';
-          for (let i = 0; i < off; i++) cells += '<i style="visibility:hidden"></i>';
+        demo:'<div class="kt"><div class="dv-surf dv-pad" style="justify-content:center"><div class="dv-title">1年間の学習記録（日ごとの分数）</div><div class="cal"></div><div class="dv-ramp rp"></div></div></div>',
+        init:(el) => { const r = rng(13), cols = seq5(el), dark = isDark(el), start = new Date(2025, 0, 1), off = start.getDay(), HALF = 27, half = ['', ''];
+          // 1週＝1列。半年ずつの2つに分け、広い時は横につなげ、せまい時は縦に並べる
           for (let d = 0; d < 365; d++){ const dt = new Date(2025, 0, 1 + d), we = dt.getDay() % 6 === 0, v = r() < (we ? .45 : .2) ? 0 : Math.round(r() * (we ? 90 : 60) + (d > 200 ? 20 : 0)), c = v === 0 ? 'var(--dv-grid)' : cols[Math.min(4, Math.floor(v / 22))];
-            cells += `<i style="background:${c}" data-tip="${esc(`${dt.getMonth() + 1}月${dt.getDate()}日：<b>${v}分</b>`)}"></i>`; }
-          $(el, '.cal').innerHTML = `<div class="dv-cal" style="grid-auto-columns:minmax(9px, 1fr);min-width:${53 * 11}px">${cells}</div>`; tip($(el, '.cal'));
+            const wk = Math.floor((d + off) / 7), h = wk < HALF ? 0 : 1, col = wk - h * HALF + 1;
+            half[h] += `${dt.getDate() === 1 ? `<b style="grid-column:${col} / span 3">${dt.getMonth() + 1}月</b>` : ''}<i style="grid-area:${dt.getDay() + 2} / ${col};background:${c}" data-tip="${esc(`${dt.getMonth() + 1}月${dt.getDate()}日：<b>${v}分</b>`)}"></i>`; }
+          $(el, '.cal').innerHTML = half.map(x => `<div class="dv-cal">${x}</div>`).join(''); tip($(el, '.cal'));
           $(el, '.rp').innerHTML = `0分<span><i style="background:var(--dv-grid)"></i>${cols.map(c => `<i style="background:${c}"></i>`).join('')}</span>90分以上`; },
         desc:'1マス＝1日で、1年分の記録を色の濃さで並べるグラフ（GitHub の草でおなじみ）。<b>続いている時期・休んだ時期・曜日のくせ</b>が一目で分かります。学習・運動・投稿などの習慣づくりアプリにぴったりです。',
         prompt:'習慣記録アプリに、GitHub の草のようなカレンダーのヒートマップを付けて。1年分を週ごとの列に並べ、記録の量で5段階の濃淡、記録がない日は薄い灰色、マスにマウスを乗せると日付と量を表示して。' },

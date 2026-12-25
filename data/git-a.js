@@ -76,7 +76,7 @@ TABS.push({ id:'git', label:'Gitの基本', icon:'⑂',
           $(el, '.ps').onclick = () => { last = pushed === commits.length ? '$ git push  → Everything up-to-date' : `$ git push  → ${commits.length - pushed}個のコミットをGitHubへ送信`; pushed = commits.length; draw(); };
           $(el, '.rs').onclick = () => { Object.values(F).forEach(f => f.w = f.s); last = '$ git restore .  → add していない変更を捨てた'; draw(); };
           draw(); },
-        desc:'編集したファイルは、<b>① 作業ツリー</b> → <code>git add</code> で <b>② ステージ</b>（次のコミットに入れるものを選ぶ場所）→ <code>git commit</code> で <b>③ ローカルの履歴</b>に保存 → <code>git push</code> で <b>④ GitHub</b> に送ります。下の黒い枠は <code>git status</code> の表示で、今どこに何があるかを教えてくれます。',
+        desc:'編集したファイルは、<b>① 作業ツリー</b> → <code>git add</code> で <b>② ステージ</b>（次のコミットに入れるものを選ぶ場所）→ <code>git commit</code> で <b>③ ローカルの履歴</b>に保存 → <code>git push</code> で <b>④ GitHub</b> に送ります。黒い枠は <code>git status</code> の表示で、今どこに何があるかを教えてくれます。',
         prompt:'今の変更内容を確認して、意味のまとまりごとに分けてコミットして（1つのコミットには1つの目的）。コミットメッセージは日本語で「何を・なぜ」が分かるように書いて。' },
       { name:'差分（diff）の読み方', en:'git diff', h:360, tags:['体験'],
         demo:'<div class="kt"><div class="gt-two"><div><div class="kt-lbl">変更前</div><textarea class="kt-in a" rows="5" aria-label="変更前"></textarea></div><div><div class="kt-lbl">変更後（書き換えてみて）</div><textarea class="kt-in b" rows="5" aria-label="変更後"></textarea></div></div><div class="gt-diff out"></div></div>',
@@ -86,11 +86,11 @@ TABS.push({ id:'git', label:'Gitの基本', icon:'⑂',
           $$(el, 'textarea').forEach(t => t.oninput = run); run(); },
         desc:'<code>git diff</code> は「何が変わったか」を行単位で見せます。<b>−（赤）が消えた行、＋（緑）が増えた行</b>。1文字の変更でも「行ごと削除して追加」と表示されます。AIが書き換えたあとは、<b>コミットする前に差分を見る</b>習慣をつけると、意図しない変更（関係ないファイルの書き換え・デバッグ用のコード）に気づけます。',
         prompt:'今の変更（git diff）を見て、何をどう変えたのかを要約して。依頼と関係ない変更や、消してはいけないコードを消している箇所があれば教えて。' },
-      { name:'.gitignore（Gitに入れないもの）', en:'.gitignore patterns', h:420, tags:['体験','秘密を守る'],
+      { name:'.gitignore（Gitに入れないもの）', en:'.gitignore patterns', h:420, wide:true, tags:['体験','秘密を守る'],
         demo:'<div class="kt"><div class="gt-two ign"><div><div class="kt-lbl">.gitignore（書き換えてみて）</div><textarea class="kt-in mono gi" aria-label=".gitignore"></textarea></div><div><div class="kt-lbl">プロジェクトのファイル</div><div class="gt-files fl"></div></div></div><div class="kt-verdict res"></div></div>',
         init:(el) => { $(el, '.gi').value = '# 依存とビルド結果\nnode_modules/\ndist/\n\n# 秘密情報（見本は除く）\n.env*\n!.env.example\n*.key\n\n# ログとOSのゴミ\n*.log\n.DS_Store';
           const run = () => { const rules = $(el, '.gi').value.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#')).map(l => { const neg = l.startsWith('!'); return Object.assign({ neg }, ignoreRe(neg ? l.slice(1) : l)); });
-            const res = GI_FILES.map(f => [f, ignored(f, rules)]); $(el, '.fl').innerHTML = res.map(([f, ig]) => `<div class="${ig ? 'ign' : 'trk'}">${f}<span class="st">${ig ? '除外' : '管理する'}</span></div>`).join('');
+            const res = GI_FILES.map(f => [f, ignored(f, rules)]); $(el, '.fl').innerHTML = res.map(([f, ig]) => `<div class="${ig ? 'ign' : 'trk'}"><span class="nm">${f.replace(/\//g, '/<wbr>')}</span><span class="st">${ig ? '除外' : '管理する'}</span></div>`).join('');
             const leak = res.filter(([f, ig]) => !ig && /(^|\/)(\.env(\.local)?|secret\.key)$/.test(f)).map(x => x[0]);
             verdict($(el, '.res'), leak.length ? 'bad' : 'ok', leak.length ? `✗ <b>${leak.join('・')}</b> がGitに入ります。秘密情報を除外してください。` : '✓ 秘密情報・依存・ビルド結果は除外され、必要なファイルだけが管理されます。'); };
           $(el, '.gi').oninput = run; run(); },
@@ -253,7 +253,7 @@ TABS.push({ id:'github', label:'GitHub・共同作業', icon:'☁',
       { name:'プルリクエストの流れ', en:'Pull request lifecycle', h:430, wide:true, tags:['仕組み','チーム'],
         init:(el) => seq(el, { actors:[{ icon:'🧑‍💻', label:'あなた' }, { icon:'🐙', label:'GitHub' }, { icon:'🤖', label:'自動テスト・レビュー' }], steps:[
           { f:0, t:0, label:'ブランチを作って開発', note:'<code>git switch -c feature/search</code> で作業用のブランチを作り、コミットを重ねます。' },
-          { f:0, t:1, label:'git push -u origin feature/search', note:'ブランチをGitHubに送ります。' },
+          { f:0, t:1, label:'git push <span style="white-space:nowrap">-u</span> origin feature/<wbr>search', note:'ブランチをGitHubに送ります。' },
           { f:0, t:1, label:'プルリクエスト（PR）を作成', note:'「このブランチを main に取り込んでください」という依頼。何を・なぜ変えたかを書きます。<code>gh pr create</code> でも作れます。' },
           { f:1, t:2, label:'GitHub Actions が自動実行', dash:true, note:'テスト・型チェック・リンター・プレビュー環境のデプロイ（Vercelなど）が自動で走ります。' },
           { f:2, t:1, label:'✗ テスト失敗・レビューの指摘', bad:true, note:'失敗やレビューコメント（人やAIレビュー）が付きます。' },

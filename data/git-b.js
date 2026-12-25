@@ -89,7 +89,7 @@ TABS.push({ id:'terminal', label:'ターミナル', icon:'⌨',
   sections:[
     C('触って慣れる', [
       { name:'練習用ターミナル', en:'Shell playground', h:460, wide:true, tags:['体験','最重要'], init:(el) => terminal(el),
-        desc:'右側の図が、今いる場所（青）を示します。<code>ls</code> で中を見る → <code>cd</code> で移動 → <code>pwd</code> で現在地を確認、が基本の3つ。名前の途中で <b>Tabキー</b> を押すと補完、<b>↑キー</b>で前のコマンドを呼び出せます。止まらないコマンドは <b>Ctrl + C</b> で中断します。',
+        desc:'フォルダの図が、今いる場所（青）を示します。<code>ls</code> で中を見る → <code>cd</code> で移動 → <code>pwd</code> で現在地を確認、が基本の3つ。名前の途中で <b>Tabキー</b> を押すと補完、<b>↑キー</b>で前のコマンドを呼び出せます。止まらないコマンドは <b>Ctrl + C</b> で中断します。',
         prompt:'ターミナルの使い方に慣れていません。これから実行してほしいコマンドは、1つずつ「何をするコマンドか」「どこで（どのフォルダで）実行するか」「実行後に何が表示されれば成功か」を添えて教えて。' },
       { name:'パス（場所の書き方）', en:'Absolute & relative paths', h:400, tags:['体験','ハマりどころ'],
         demo:'<div class="kt"><div class="kt-lbl">今のファイル：myapp/src/components/<b>Button.jsx</b> から import する</div><div class="kt-row ps"></div><div class="kt-code st"></div><div class="gt-files tree fl"></div><div class="kt-verdict res"></div></div>',
@@ -226,9 +226,9 @@ TABS.push({ id:'env', label:'環境変数・設定ファイル', icon:'⚙',
         demo:'<div class="kt"><div class="kt-row"><span class="kt-lbl">起動のしかた</span><span class="sw"></span></div><div class="gt-env ev"></div><div class="kt-code cd"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { let mode = 'development'; const on = [false, false, true, true, true];
           const run = () => { let win = -1; const lab = (n) => n.replace('[mode]', mode); ENVF.forEach((f, i) => { if (win < 0 && on[i]) win = i; });
-            $(el, '.ev').innerHTML = ENVF.map(([n, v, sc], i) => `<label class="${!on[i] ? 'off' : i === win ? 'win' : 'lose'}"><input type="checkbox" data-i="${i}" ${on[i] ? 'checked' : ''}><span>${esc(lab(n))}</span><span>API_URL=${esc(v)}</span><span class="kt-badge ${i === win ? 'ok' : ''}">${i === win ? '採用' : on[i] ? '負け' : 'なし'}</span></label>`).join('');
+            $(el, '.ev').innerHTML = ENVF.map(([n, v, sc], i) => `<label class="${!on[i] ? 'off' : i === win ? 'win' : 'lose'}"><input type="checkbox" data-i="${i}" ${on[i] ? 'checked' : ''}><span>${esc(lab(n)).replace('.local', '<wbr>.local')}</span><span>API_URL=<wbr>${esc(v).replace('//', '//<wbr>')}</span><span class="kt-badge ${i === win ? 'ok' : ''}">${i === win ? '採用' : on[i] ? '負け' : 'なし'}</span></label>`).join('');
             $$(el, '.ev input').forEach(x => x.onchange = () => { on[+x.dataset.i] = x.checked; run(); });
-            $(el, '.cd').textContent = mode === 'development' ? '$ npm run dev        # mode = development' : '$ npm run build && npm start   # mode = production';
+            $(el, '.cd').innerHTML = mode === 'development' ? '<span>$ npm run dev</span><span># mode = development</span>' : '<span>$ npm run build &amp;&amp; npm start</span><span># mode = production</span>';
             $(el, '.res').innerHTML = win < 0 ? 'どこにも設定がないので、API_URL は <b>undefined</b>（「環境変数が読めない」エラーの典型）' : `アプリが使う値：<b>${esc(ENVF[win][1])}</b>（${esc(lab(ENVF[win][0]))}）— ${ENVF[win][3]}`; };
           $(el, '.sw').replaceWith(seg(['npm run dev（開発）', 'build → start（本番）'], k => { mode = k ? 'production' : 'development'; run(); }).el); },
         desc:'Next.js・Vite などは、複数の .env ファイルを<b>決まった優先順位</b>で読みます（上ほど強い）。ホスティングの管理画面の値はファイルより優先され、<code>.env.local</code> は自分のPC専用（Gitに入れない）。チェックを外したり、起動のしかたを変えたりして、採用される値を確かめてください。<b>値を変えたら開発サーバーの再起動が必要</b>です。',
@@ -276,8 +276,8 @@ TABS.push({ id:'local', label:'ローカル開発', icon:'🖥',
   intro:'<b>localhost</b> は「自分のパソコン自身」のこと。開発サーバーは、自分のPCの中に小さなWebサーバーを立ち上げて、ブラウザで確認できるようにしています。ポート番号、ホットリロード、スマホでの確認、「動かないときの順番」をまとめました。',
   sections:[
     C('触って理解する', [
-      { name:'localhost とポート番号', en:'localhost & ports', h:420, tags:['体験','基本'],
-        demo:'<div class="kt"><div class="gt-pc"><b>あなたのPC（localhost = 127.0.0.1）の中の「ドア」</b><div class="gt-doors drs"></div></div><div class="kt-row sv"></div><div class="kt-row"><button type="button" class="kt-btn sm dup">もう1つ npm run dev（Next.js）</button><span class="kt-lbl">ブラウザで開く</span><span class="gt-addr">localhost:<input class="pt" value="3000" aria-label="ポート番号"></span><button type="button" class="kt-btn pri sm op">開く</button></div><div class="kt-verdict res">サービスを起動（クリック）して、ブラウザで開いてみてください。</div></div>',
+      { name:'localhost とポート番号', en:'localhost & ports', h:320, tags:['体験','基本'], wide:true,
+        demo:'<div class="kt"><div class="gt-pc"><b>あなたのPC（localhost = 127.0.0.1）の中の「ドア」</b><div class="gt-doors drs"></div></div><div class="kt-row sv"></div><div class="kt-row"><button type="button" class="kt-btn sm dup">もう1つ npm run dev（Next.js）</button><div class="kt-row"><span class="kt-lbl">ブラウザで開く</span><span class="gt-addr">localhost:<input class="pt" value="3000" aria-label="ポート番号"></span><button type="button" class="kt-btn pri sm op">開く</button></div></div><div class="kt-verdict res">サービスを起動（クリック）して、ブラウザで開いてみてください。</div></div>',
         init:(el) => { const run = new Map([[3000, 'Next.js']]);
           const draw = (clash) => { const ports = [...new Set([...SERV.map(s => s[1]), ...run.keys()])].sort((a, b) => a - b); $(el, '.drs').innerHTML = ports.map(p => `<div class="${p === clash ? 'clash' : run.has(p) ? 'on' : ''}"><b>${p}</b>${run.has(p) ? esc(run.get(p)) : '（空き）'}</div>`).join(''); };
           $(el, '.sv').innerHTML = '<span class="kt-lbl">起動／停止：</span>' + SERV.map(([n, p]) => `<button type="button" class="kt-btn sm" data-p="${p}" data-n="${n}">${n}</button>`).join('');

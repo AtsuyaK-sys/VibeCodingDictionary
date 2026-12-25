@@ -11,7 +11,7 @@ const NOW = new Date().getFullYear();
 
 /* ---------- 部品1：めくりカード。list:[[問い, 'ok'|'warn'|'bad', 理由]], labels で ○△× の言葉 ---------- */
 function flip(el, list, labels){
-  el.innerHTML = `<div class="kt"><div class="kt-row"><span class="kt-lbl">予想してからカードを押す</span><button type="button" class="kt-btn all">全部めくる</button></div><div class="lc-cards">${list.map(([q, a, w]) => `<button type="button" class="lc-card"><span class="q">${q}</span><span class="hint">押してめくる</span><span class="a">${MK(a)}<span><b>${labels[a]}</b>　${w}</span></span></button>`).join('')}</div></div>`;
+  el.innerHTML = `<div class="kt"><div class="kt-row"><span class="kt-lbl">予想してからカードを押す</span><button type="button" class="kt-btn all">全部めくる</button></div><div class="lc-cards">${list.map(([q, a, w]) => `<button type="button" class="lc-card"><span class="q">${q}</span><span class="lc-turn">押してめくる</span><span class="a">${MK(a)}<span><b>${labels[a]}</b>　${w}</span></span></button>`).join('')}</div></div>`;
   $$(el, '.lc-card').forEach(b => b.onclick = () => b.classList.toggle('open'));
   $(el, '.all').onclick = () => $$(el, '.lc-card').forEach(b => b.classList.add('open'));
 }
@@ -54,8 +54,9 @@ function tree(el, nodes, start = 'root'){
 function marks(el, { text, parts, title }){
   const html = text.split(/(⟦\w+\|[\s\S]*?⟧)/).map(s => { const m = s.match(/^⟦(\w+)\|([\s\S]*)⟧$/); return m ? `<span class="lc-p" data-p="${m[1]}">${esc(m[2])}</span>` : esc(s); }).join('');
   el.innerHTML = `<div class="kt">${title ? `<div class="kt-lbl">${title}</div>` : ''}<div class="sg"></div><pre class="lc-doc">${html}</pre><div class="kt-verdict note"></div></div>`;
+  const doc = $(el, '.lc-doc'), more = () => doc.classList.toggle('more', doc.scrollTop + doc.clientHeight < doc.scrollHeight - 8); doc.onscroll = more; new ResizeObserver(more).observe(doc);
   $(el, '.sg').append(seg(parts.map(p => p[1]), (i) => { let first = null; $$(el, '.lc-p').forEach(x => { const on = x.dataset.p === parts[i][0]; x.classList.toggle('on', on); if (on && !first) first = x; }); $(el, '.note').innerHTML = parts[i][2];
-    if (first){ const box = $(el, '.lc-doc'), r = first.getBoundingClientRect(), b = box.getBoundingClientRect(); if (r.top < b.top || r.bottom > b.bottom) box.scrollTop += r.top - b.top - 16; } }, 0).el);
+    if (first){ const box = $(el, '.lc-doc'), r = first.getBoundingClientRect(), b = box.getBoundingClientRect(); if (r.top < b.top || r.bottom > b.bottom - 44) box.scrollTop += r.top - b.top - 16; } more(); }, 0).el);
 }
 
 window.LCH = { S, C, T, L, verdict, MK, flip, judge, tree, marks, NOW };
@@ -154,10 +155,10 @@ TABS.push({ id:'use', label:'他人の作品を使う', icon:'📎',
   intro:'他人の作品を使ってよいのは、基本的に<b>①許可（ライセンス）がある　②保護期間が終わっている　③引用など法律の例外にあたる</b>のどれかのときだけです。「ネットにあった」「無料だった」「クレジットを書いた」だけでは使えません。',
   sections:[
     C('触って理解する', [
-      { name:'これ、使っていい？', en:'Can I use this?', h:440, tags:['体験','最重要'], demo:'<div class="j"></div>', init:(el) => judge($(el, '.j'), USE),
+      { name:'これ、使っていい？', en:'Can I use this?', h:440, wide:true, tags:['体験','最重要'], demo:'<div class="j"></div>', init:(el) => judge($(el, '.j'), USE),
         desc:'迷ったら「<b>許可・保護期間・例外</b>のどれで使えるのか」を一言で説明できるかを考えます。説明できなければ、使わないか、確かめます。',
         prompt:'【使いたいもの】を【使い方（Webサイト・アプリ・SNS・商用かどうか）】で使いたい。日本の著作権法と一般的な利用規約の考え方で、使える条件・必要な許可・注意点を整理して。判断に必要な情報が足りなければ質問して。断定できない点は「確認が必要」と明記して。' },
-      { name:'引用の条件チェッカー', en:'Quotation checklist', h:470, tags:['体験','最重要'],
+      { name:'引用の条件チェッカー', en:'Quotation checklist', h:470, wide:true, tags:['体験','最重要'],
         demo:'<div class="kt"><div class="lc-checks"></div><div class="kt-verdict res"></div><pre class="lc-out"></pre></div>',
         init:(el) => { const box = $(el, '.lc-checks');
           box.innerHTML = QUOTE.map(([a, b], i) => `<label><input type="checkbox" data-i="${i}"><span>${a}<small>${b}</small></span></label>`).join('');
@@ -301,11 +302,13 @@ TABS.push({ id:'mine', label:'自分の作品に付ける', icon:'🏷',
         desc:'迷ったら、コードは <b>MIT</b>、文章・画像は <b>CC BY 4.0</b> が定番です。コードと文章・画像でライセンスを分けることもできます（例：コードは MIT、イラストは CC BY）。',
         prompt:'私は【作ったもの】を公開したい。【希望：例 誰でも自由に使ってほしい／改良版も公開してほしい／商用は避けたい】。合いそうなライセンスを2〜3個、メリット・デメリットを比べて提案して。コード部分と画像・文章部分で分けるべきかも教えて。' },
       { name:'LICENSE・表記メーカー', en:'License text generator', h:450, wide:true, tags:['体験','実践'],
-        demo:'<div class="kt"><div class="sg"></div><div class="lc-form"><span>年</span><input class="kt-in y" type="number" min="1990" max="2100"><span>名前</span><input class="kt-in n" type="text" value="あなたの名前（ハンドル名でも可）"><span>作品名</span><input class="kt-in t" type="text" value="作品名"></div><div class="kt-note hint"></div><pre class="lc-out"></pre><div class="kt-row"><button type="button" class="kt-btn pri cp">コピー</button></div></div>',
-        init:(el) => { let g = 0; $(el, '.y').value = NOW;
-          const up = () => { const [, hint, f] = GEN[g]; $(el, '.hint').textContent = hint; $(el, '.lc-out').textContent = f($(el, '.y').value, $(el, '.n').value.trim() || 'あなたの名前', $(el, '.t').value.trim() || '作品名'); };
+        demo:'<div class="kt"><div class="sg"></div><div class="lc-form"><span>年</span><input class="kt-in y" type="number" min="1990" max="2100"><span>名前</span><input class="kt-in n" type="text" value="あなたの名前（ハンドル名でも可）"><span>作品名</span><input class="kt-in t" type="text" value="作品名"></div><div class="kt-note lc-tip"></div><pre class="lc-out"></pre><div class="kt-row"><button type="button" class="kt-btn pri cp">コピー</button></div></div>',
+        init:(el) => { let g = 0, text = ''; $(el, '.y').value = NOW;
+          const up = () => { const [, hint, f] = GEN[g]; $(el, '.lc-tip').textContent = hint; text = f($(el, '.y').value, $(el, '.n').value.trim() || 'あなたの名前', $(el, '.t').value.trim() || '作品名');
+            // MIT の本文は、見せるときだけ段落の中の改行をつなぐ（コピーする文は、元の改行のまま）
+            $(el, '.lc-out').textContent = g ? text : text.replace(/([^\n])\n(?!\n)/g, '$1 '); };
           $(el, '.sg').append(seg(GEN.map(x => x[0]), (i) => { g = i; up(); }, 0).el);
-          $$(el, 'input').forEach(i => i.oninput = up); $(el, '.cp').onclick = () => VD.copyText($(el, '.lc-out').textContent); },
+          $$(el, 'input').forEach(i => i.oninput = up); $(el, '.cp').onclick = () => VD.copyText(text); },
         desc:'MIT の本文は英語のまま使うのが基本です（翻訳は参考扱い）。名前は本名でなくても、GitHub のユーザー名などで構いません。',
         prompt:'このリポジトリに【ライセンス名】を付けたい。LICENSE ファイル、README のライセンス欄（日本語で、できること・条件を分かりやすく）、package.json の license を用意して。外部から読み込んでいるフォントやライブラリは対象外であることも書いて。' },
     ], null, true),

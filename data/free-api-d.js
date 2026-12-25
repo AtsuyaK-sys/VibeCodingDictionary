@@ -6,7 +6,7 @@ const T = (name, en, desc, prompt, tags) => ({ name, en, desc, prompt, tags });
 
 /* ---- お金・経済の追加 ---- */
 const money = TABS.find(t => t.id === 'money');
-if (money) money.sections.push({ title:'経済の統計・推移', layout:'cards lg', items:[
+if (money) money.sections.push({ title:'経済の統計・推移', layout:'rows', items:[
   API({ name:'World Bank（世界銀行）オープンデータ', host:'api.worldbank.org', free:'無料・キー不要', cors:true, tags:['国の比較','統計'], url:'https://datahelpdesk.worldbank.org/knowledgebase/topics/125589', ep:'https://api.worldbank.org/v2/country/JP/indicator/NY.GDP.MKTP.CD?format=json&per_page=5',
     desc:'世界の国ごとの GDP・人口・物価・平均寿命など、数千の指標を年ごとに取れる。<code>country/JP</code> を <code>country/JP;US;CN</code> にすると国の比較も。<b>キー不要・CORS対応</b>。データは1年単位で、最新の年は空のこともあります。', prompt:'World Bank の API で、日本・アメリカ・ドイツの過去20年の GDP を取得して、折れ線グラフで比べるページを作って。値が空の年は線をつながないで。' }),
   API({ name:'Frankfurter（為替の推移）', host:'api.frankfurter.dev', free:'無料・キー不要', cors:true, tags:['時系列'], url:'https://frankfurter.dev/', ep:'https://api.frankfurter.dev/v1/2026-01-01..2026-01-31?base=USD&symbols=JPY',

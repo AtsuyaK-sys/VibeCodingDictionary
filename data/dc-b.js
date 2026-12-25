@@ -17,10 +17,10 @@ TABS.push({ id:'word-pdf', label:'Word・PDF', icon:'📄',
   sections:[
     C('触って理解する', [
       { name:'何枚になる？', en:'Page estimate', h:330, wide:true, tags:['体験'],
-        demo:'<div class="kt"><div class="kt-row"><b class="dc-k">用紙</b><span class="s1"></span></div><div class="dc-ctl"><b>文字数</b><input type="range" class="ch" min="400" max="12000" step="200" value="3000" aria-label="文字数"><em></em></div><div class="dc-pg pg kt-grow"></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><div class="kt-row"><b class="dc-k">用紙</b><span class="s1"></span></div><div class="dc-ctl"><b>文字数</b><input type="range" class="ch" min="400" max="12000" step="200" value="3000" aria-label="文字数"><em></em></div><div class="dc-pg pg"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { let sz = 0;
           const run = () => { const n = +$(el, '.ch').value; $(el, '.ch').nextElementSibling.textContent = n.toLocaleString() + ' 字'; const [, w, l] = SIZES[sz], r = DCC.pages(n, w, l);
-            $(el, '.pg').innerHTML = Array.from({ length:Math.min(r.pages, 12) }, (_, i) => { const f = Math.min(1, r.fill - i); return `<i style="--f:${Math.round(f * 100)}%"></i>`; }).join('') + (r.pages > 12 ? `<span>…ほか ${r.pages - 12} 枚</span>` : '');
+            $(el, '.pg').style.setProperty('--n', Math.min(r.pages, 12)); $(el, '.pg').innerHTML = Array.from({ length:Math.min(r.pages, 12) }, (_, i) => { const f = Math.min(1, r.fill - i); return `<i style="--f:${Math.round(f * 100)}%"></i>`; }).join('') + (r.pages > 12 ? `<span>…ほか ${r.pages - 12} 枚</span>` : '');
             verdict($(el, '.res'), '', `1枚 <b>${r.per.toLocaleString()} 字</b>なので、<b>${r.pages} 枚</b>（最後の枚は ${Math.round((r.fill - Math.floor(r.fill - 1e-9)) * 100) || 100}%）。声に出して読むと、およそ <b>${Math.round(r.minutes)} 分</b>（1分 500 字の目安）。`); };
           $(el, '.ch').oninput = run; $(el, '.s1').replaceWith(seg(SIZES.map(s => s[0]), i => { sz = i; run(); }).el); },
         desc:'「A4で2枚まで」「2000字程度」のような決まりは、AI に<b>字数で</b>伝えます。ただし AI は字数を正確に数えるのが苦手なので、できあがったら文書の道具の文字カウントで確かめます。見出しや改行・空白の行があると、実際の枚数は増えます。',

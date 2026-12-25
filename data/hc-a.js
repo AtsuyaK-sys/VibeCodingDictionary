@@ -8,6 +8,8 @@ const L = (...a) => a.join('\n');
 const verdict = (el, cls, html) => { el.classList.remove('ok', 'bad', 'warn'); if (cls) el.classList.add(cls); el.innerHTML = html; };
 // 見本のページを iframe に表示（sandbox で中のスクリプトは動かさない）
 const page = (html, css) => `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:12px;font-family:system-ui,"Noto Sans JP",sans-serif;color:#222}${css || ''}</style></head><body>${html}</body></html>`;
+// 見本のページの高さを、中身に合わせる（途中で切れないように）。幅が変わったら測り直す
+const fit = (f) => { const set = () => { const b = f.contentDocument && f.contentDocument.body; if (b && b.firstChild) f.style.minHeight = Math.min(480, Math.ceil(b.getBoundingClientRect().bottom + 14)) + 'px'; }; f.onload = set; new ResizeObserver(set).observe(f); };
 // 範囲スライダーの組（[key, ラベル, 最小, 最大, 刻み, 初期値, 単位]）
 function sliders(box, defs, on){ const st = {}; box.innerHTML = defs.map(([k, l, a, b, s, v, u]) => (st[k] = v, `<b>${l}</b><input type="range" min="${a}" max="${b}" step="${s}" value="${v}" data-k="${k}" aria-label="${l}"><output data-o="${k}">${v}${u || ''}</output>`)).join('');
   $$(box, 'input').forEach(i => i.oninput = () => { st[i.dataset.k] = +i.value; const d = defs.find(x => x[0] === i.dataset.k); $(box, `[data-o="${i.dataset.k}"]`).textContent = i.value + (d[6] || ''); on(st); }); on(st); return st; }
@@ -25,12 +27,12 @@ const ROLES = [
 ];
 const ROLE_HTML = '<nav><a href="#">ホーム</a><a href="#">商品</a><a href="#">会社</a></nav><section class="hero"><h1>サンプル商店</h1><p>旬の果物で作る、手作りジャムのお店です。</p><button>商品を見る</button></section>';
 TABS.push({ id:'how', label:'しくみとエディタ', icon:'🧱',
-  intro:'Webページは、<b>HTML（中身と構造）</b>と <b>CSS（見た目）</b>でできています。動きを付けるのが JavaScript です。AIが書いたコードを直すときも、「これは HTML の問題か、CSS の問題か」が分かると、頼み方がぐっと具体的になります。ここでは<b>書き換えると、すぐ右に結果が出る</b>エディタで試せます。デザインの型は <a href="web-design.html">Webデザイン辞典</a>、表示の崩れは <a href="errors.html#css">エラー辞典</a> へ。',
+  intro:'Webページは、<b>HTML（中身と構造）</b>と <b>CSS（見た目）</b>でできています。動きを付けるのが JavaScript です。AIが書いたコードを直すときも、「これは HTML の問題か、CSS の問題か」が分かると、頼み方がぐっと具体的になります。ここでは<b>書き換えると、すぐ結果が出る</b>エディタで試せます。デザインの型は <a href="web-design.html">Webデザイン辞典</a>、表示の崩れは <a href="errors.html#css">エラー辞典</a> へ。',
   sections:[
     C('触って理解する', [
       { name:'ライブエディタ（書き換えるとすぐ反映）', en:'Live editor', h:520, wide:true, tags:['体験','最重要'],
         demo:'<div class="kt"><div class="sg"></div><div class="hc-split"><div><span class="hc-lbl">HTML</span><textarea class="hc-ta h" spellcheck="false" aria-label="HTML"></textarea><span class="hc-lbl">CSS</span><textarea class="hc-ta c" spellcheck="false" aria-label="CSS"></textarea></div><div><span class="hc-lbl">結果</span><iframe class="hc-frame" sandbox="allow-same-origin" title="結果"></iframe></div></div></div>',
-        init:(el) => { const h = $(el, '.h'), c = $(el, '.c'), f = $(el, 'iframe'); let tm = null;
+        init:(el) => { const h = $(el, '.h'), c = $(el, '.c'), f = $(el, 'iframe'); let tm = null; fit(f);
           const run = () => { f.srcdoc = page(h.value, c.value); };
           [h, c].forEach(t => t.oninput = () => { clearTimeout(tm); tm = setTimeout(run, 250); });
           $(el, '.sg').append(seg(PRESETS.map(p => p[0]), (i) => { h.value = PRESETS[i][1]; c.value = PRESETS[i][2]; run(); }, 0).el);
@@ -39,7 +41,7 @@ TABS.push({ id:'how', label:'しくみとエディタ', icon:'🧱',
         prompt:'次の HTML と CSS が、それぞれ何をしているか1行ずつ説明して。そのあと、【変えたいこと：例 カードを横に3つ並べたい】ためには、どこをどう変えればよいかを教えて。\n【HTML】\n【CSS】' },
       { name:'HTML と CSS の役割', en:'Structure vs style', h:400, tags:['基本'],
         demo:'<div class="kt"><div class="sg"></div><iframe class="hc-frame" sandbox="allow-same-origin" title="見本"></iframe><div class="kt-verdict note"></div></div>',
-        init:(el) => $(el, '.sg').append(seg(ROLES.map(r => r[0]), (i) => { $(el, 'iframe').srcdoc = page(ROLE_HTML, ROLES[i][1]); verdict($(el, '.note'), '', ROLES[i][2]); }, 0).el),
+        init:(el) => { fit($(el, 'iframe')); $(el, '.sg').append(seg(ROLES.map(r => r[0]), (i) => { $(el, 'iframe').srcdoc = page(ROLE_HTML, ROLES[i][1]); verdict($(el, '.note'), '', ROLES[i][2]); }, 0).el); },
         desc:'AIに直してほしいとき、「見た目」なら CSS、「並ぶ順番や中身」なら HTML、「押したときの動き」なら JavaScript、と分けて伝えると、関係ない所まで書き換えられにくくなります。',
         prompt:null },
     ], null, true),

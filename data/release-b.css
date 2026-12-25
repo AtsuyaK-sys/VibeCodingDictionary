@@ -6,6 +6,8 @@
 .rb-steps > div > b{ font-size:14px; }
 .rb-steps > div:not(.on) > :not(b){ display:none; }
 .rb-steps > div:not(.on) > b{ font-weight:500; }
+/* 開いた段階の行数で余る高さは、閉じた段階に分ける（下に穴を空けない） */
+.rb-steps > div:not(.on){ flex:1 0 auto; display:grid; align-content:center; }
 .rb-steps > div.on{ padding:12px 14px; background:var(--surface); color:var(--text); }
 .rb-steps > div.on > b{ color:var(--accent); font-size:16px; }
 .rb-steps p{ margin:4px 0; }
