@@ -10,10 +10,18 @@ const fonts = new Set(), font = (q) => { if (fonts.has(q)) return; fonts.add(q);
 let uid = 0;   // id が、作り直しやほかの件と重ならないようにする
 const ids = (S) => { const u = 'xs' + (++uid); S.root.querySelectorAll('*').forEach((n) => ['id', 'for', 'name', 'aria-describedby', 'aria-labelledby'].forEach((a) => { const v = n.getAttribute(a); if (v && v.includes('ID-')) n.setAttribute(a, v.replace(/ID-/g, u + '-')); })); return u; };
 const cover = (S) => parseFloat(getComputedStyle(S.root).getPropertyValue('--xs-top')) || 0;
+/* 続けて押した時の守り：画面やボタンが入れかわった時（S.irekae）から0.35秒の間に来た押しは、前の物をねらった分なので、受けつけない。続けて押している間も同じ。焦点も動かさない */
+function mamoru(S){
+  let kw = -1e9, muda = -1e9, yubi = false; S.irekae = () => { kw = performance.now(); };
+  const hayai = () => { const t = performance.now(), h = min(t - kw, t - muda) < 350; if (h) muda = t; return h; };
+  S.root.addEventListener('pointerdown', () => { yubi = hayai(); }, true);
+  S.root.addEventListener('mousedown', (e) => { if (yubi || [...S.root.querySelectorAll('button:disabled')].some((b) => { const r = b.getBoundingClientRect(); return e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom; })) e.preventDefault(); }, true);   // 押せないボタンを押しても、焦点を外へ落とさない
+  S.root.addEventListener('click', (e) => { const h = e.isTrusted && (e.detail ? yubi : hayai()); yubi = false; if (h){ e.preventDefault(); e.stopPropagation(); } }, true);
+}
 // 画面を切りかえた時：見本の上のはしが、上の帯にかくれていたら、見える所まで戻す
-const toTop = (S) => { const y = S.root.getBoundingClientRect().top - cover(S); if (y < 0) window.scrollBy({ top:y, behavior:'instant' }); };
+const toTop = (S) => { const y = S.root.getBoundingClientRect().top - cover(S); if (y < 0){ window.scrollBy({ top:y, behavior:'instant' }); S.irekae(); } };
 // 見えていない時だけ、見える所まで送る
-const toSee = (S, e, pad = 16) => { const r = e.getBoundingClientRect(), a = cover(S) + pad, b = innerHeight - pad; if (r.top < a) window.scrollBy({ top:r.top - a, behavior:'instant' }); else if (r.bottom > b) window.scrollBy({ top:min(r.bottom - b, r.top - a), behavior:'instant' }); };
+const toSee = (S, e, pad = 16) => { const r = e.getBoundingClientRect(), a = cover(S) + pad, b = innerHeight - pad; const d = r.top < a ? r.top - a : r.bottom > b ? min(r.bottom - b, r.top - a) : 0; if (d){ window.scrollBy({ top:d, behavior:'instant' }); S.irekae(); } };
 /* 並びが変わる前と後の場所を覚えておき、差をうめるように動かす。新しく出た物は、うすい所から */
 function flip(S, list, change, sec = .35){
   const was = new Map(list().map((e) => [e, e.getBoundingClientRect()])); if (S._flip) S._flip(); change();
@@ -81,7 +89,7 @@ const kutsuHTML = `
 
 function kutsu(S){
   font('Zen+Kaku+Gothic+Antique:wght@400;500;700');
-  const { $, $$, data:D } = S, root = S.root, u = ids(S); D.v = D.v || 'list'; D.f = D.f || [-1, -1, -1]; D.cart = D.cart || []; D.jun = D.jun || 0; D.n = D.n || 1; if (D.s === undefined) D.s = -1;
+  const { $, $$, data:D } = S, root = S.root, u = ids(S); D.v = D.v || 'list'; D.f = D.f || [-1, -1, -1]; D.cart = D.cart || []; D.del = D.del || []; D.jun = D.jun || 0; D.n = D.n || 1; if (D.s === undefined) D.s = -1; mamoru(S);
   const lis = $$('.kabe li'), ul = $('.kabe'), V = { list:$('.v-list'), item:$('.v-item'), cart:$('.v-cart'), done:$('.v-done') };
   const inCart = (i, s) => D.cart.filter((c) => c.i === i && c.s === s).reduce((a, c) => a + c.n, 0), nokori = (i, s) => KU[i].zai[s] - inCart(i, s);
   const sum = () => { const mm = D.cart.reduce((a, c) => a + KU[c.i].mm * c.n, 0), yen = D.cart.reduce((a, c) => a + KU[c.i].yen * c.n, 0), n = D.cart.reduce((a, c) => a + c.n, 0), bin = mm <= MAIL ? 0 : 1; return { mm, yen, n, bin, sou:!n || yen >= MUR ? 0 : [250, 650][bin], hi:kutsuKyo(bin ? 1 : 3) }; };
@@ -96,7 +104,7 @@ function kutsu(S){
     $$('.jo fieldset').forEach((f, g) => f.querySelectorAll('label').forEach((l, j) => { const n = kazu(g, j - 1), x = l.querySelector('input'); x.checked = D.f[g] === j - 1; x.disabled = !n && S.has('done'); l.classList.toggle('no', !n && S.has('done')); l.querySelector('output').textContent = n; }));
     $('.jun select').value = D.jun; return L.length;
   }
-  const zaiko = () => lis.forEach((li, i) => { const k = KU[i], a = k.zai.map((n, s) => nokori(i, s)), o = li.querySelector('output'); li.classList.toggle('kire', !k.zai[0] && !k.zai[1]); o.textContent = !k.zai[0] && !k.zai[1] ? '売り切れ' : a[0] <= 0 ? `${SZ[1]}だけ` : a[1] <= 0 ? `${SZ[0]}だけ` : min(...a) <= 2 ? '残りわずか' : ''; });
+  const zaiko = () => lis.forEach((li, i) => { const k = KU[i], a = k.zai.map((n, s) => nokori(i, s)), o = li.querySelector('output'); li.classList.toggle('kire', !k.zai[0] && !k.zai[1]); o.textContent = !k.zai[0] && !k.zai[1] ? '売り切れ' : a[0] <= 0 && a[1] <= 0 ? '全部、かごの中' : a[0] <= 0 ? `${SZ[1]}だけ` : a[1] <= 0 ? `${SZ[0]}だけ` : min(...a) <= 2 ? '残りわずか' : ''; });
   const narabe = (f) => { flip(S, () => lis.filter((l) => !l.hidden), f, .42); };
   function erabu(g, v){ narabe(() => { D.f[g] = v; shibori(); }); S.say($('.nan').textContent); }
 
@@ -104,33 +112,34 @@ function kutsu(S){
   function hako(mato){
     const L = D.cart.flatMap((c) => Array.from({ length:c.n }, () => KU[c.i])), { mm, yen } = sum(), all = max(MAIL, mm + (mato ? mato.mm : 0)), w = (n) => (n / all * 100).toFixed(2) + '%', iro = (k) => `background:linear-gradient(${k.c[2]} 0 9px, ${k.c[0]} 9px 60%, ${k.c[1]} 60% calc(60% + 7px), ${k.c[0]} 0)`;
     const nari = mm > MAIL ? `30mmを${mm - MAIL}mmこえたので、宅配便です。${yen >= MUR ? '5,500円以上なので、送料は0円。' : '送料は650円。'}` : yen >= MUR ? `メール便です。5,500円以上なので、送料は0円。` : !mm ? '30mmまでは、メール便（250円）で送れます。' : `メール便（250円）です。あと${MAIL - mm}mm。${MAIL - mm >= 12 ? '厚手でも、もう1足入ります。' : MAIL - mm >= 9 ? '中くらいまでなら、もう1足入ります。' : MAIL - mm >= 6 ? 'うす手なら、もう1足入ります。' : 'これで、いっぱいです。'}`;
-    return `<div class="hako"><p class="hk"><b>箱の中</b><span><b>${mm}</b>mm</span></p><div class="ire${mm > MAIL ? ' koe' : ''}" style="--me:${w(3)}" aria-hidden="true">${L.map((k) => `<i style="width:${w(k.mm)};${iro(k)}"></i>`).join('')}${mato ? `<i class="mato" style="width:${w(mato.mm)}"><em>この1足<br>${mato.mm}mm</em></i>` : ''}${all > MAIL ? `<s style="left:${w(MAIL)}"><em>30mm</em></s>` : ''}</div><p class="ht">${nari}</p></div>`;
+    return `<div class="hako"><p class="hk"><b>箱の中</b>${mato ? `<small>点線は、${D.cart.some((c) => c.i === D.i) ? 'もう' : 'この'}1足（${mato.mm}mm）</small>` : ''}<span><b>${mm}</b>mm</span></p><div class="ire${mm > MAIL ? ' koe' : ''}" style="--me:${w(3)}" aria-hidden="true">${L.map((k) => `<i style="width:${w(k.mm)};${iro(k)}"></i>`).join('')}${mato ? `<i class="mato" style="width:${w(mato.mm)}"></i>` : ''}${all > MAIL ? `<s style="left:${w(MAIL)}"><em>30mm</em></s>` : ''}</div><p class="ht">${nari}</p></div>`;
   }
   const sashi = (n = 1) => { const L = [...root.querySelectorAll('.v:not([hidden]) .ire i:not(.mato)')].slice(-n); S.tween(.34, (k) => L.forEach((e) => { e.style.transform = k < 1 ? `translateY(${(-(1 - k) * 105).toFixed(1)}%)` : ''; })); };
 
   /* ---- 商品 ---- */
   function itemV(msg){
-    const k = KU[D.i], none = !k.zai[0] && !k.zai[1], z = [0, 1].map((s) => nokori(D.i, s)), lim = D.s < 0 ? 9 : z[D.s]; D.n = clamp(D.n, 1, max(1, lim));
+    const k = KU[D.i], none = !k.zai[0] && !k.zai[1], z = [0, 1].map((s) => nokori(D.i, s)), zen = !none && z[0] <= 0 && z[1] <= 0, lim = D.s < 0 ? 9 : z[D.s]; D.n = clamp(D.n, 1, max(1, lim));
     V.item.innerHTML = `<button type="button" class="modo">くつしたの一覧に戻る</button><div class="futa"><div class="ee" data-pic="くつした" style="--pic:${k.ji}">${kutsuE(k)}</div>
 <form novalidate><h5 tabindex="-1">${k.n}</h5><p class="ne">${comma(k.yen)}円<small>税込み</small></p><p class="tx">${k.txt}</p>
 <dl><div><dt>丈</dt><dd>${TAKE[k.take]}</dd></div><div><dt>厚さ</dt><dd>${k.mm}mm（${ATSU[k.a]}）</dd></div><div><dt>素材</dt><dd>${k.mat}ほか</dd></div></dl>
 <fieldset class="sz" aria-describedby="${u}-e"><legend>サイズ</legend><div>${SZ.map((x, s) => `<label class="${z[s] <= 0 ? 'no' : ''}"><input type="radio" name="${u}-s" value="${s}"${D.s === s ? ' checked' : ''}${z[s] <= 0 ? ' disabled' : ''}><b>${x}cm</b><small>${!k.zai[s] ? '売り切れ' : z[s] <= 0 ? '全部、かごの中' : z[s] <= 3 ? `残り${z[s]}足` : '在庫あり'}</small></label>`).join('')}</div><p class="err" id="${u}-e" hidden></p></fieldset>
-${none ? '' : `<div class="kazu"><span id="${u}-k">足数</span><div role="group" aria-labelledby="${u}-k"><button type="button" class="he" aria-label="1足へらす"${D.n <= 1 ? ' disabled' : ''}>−</button><b aria-live="polite">${D.n}</b><button type="button" class="fu" aria-label="1足ふやす"${D.n >= lim ? ' disabled' : ''}>＋</button></div><small>${D.s >= 0 && D.n >= lim ? '在庫は、ここまでです' : ''}</small></div>`}
-${none ? `<div class="nai"><p>売り切れです。次に入るのは、5月のおわりの予定です。</p><button type="button" class="niru">${ATSU[k.a]}のくつしたを見る</button></div>` : `<button type="submit" class="go">${comma(k.yen * D.n)}円　かごに入れる</button>`}
-${msg ? `<p class="ok"><b>${msg}</b><button type="button" class="miru">かごを見る</button></p>` : ''}${hako(none ? null : k)}</form></div>`;
+${none || zen ? '' : `<div class="kazu"><span id="${u}-k">足数</span><div role="group" aria-labelledby="${u}-k"><button type="button" class="he" aria-label="1足へらす"${D.n <= 1 ? ' disabled' : ''}>−</button><b aria-live="polite">${D.n}</b><button type="button" class="fu" aria-label="1足ふやす"${D.n >= lim ? ' disabled' : ''}>＋</button></div><small>${D.s >= 0 && D.n >= lim ? '在庫は、ここまでです' : ''}</small></div>`}
+${none ? `<div class="nai"><p>売り切れです。次に入るのは、5月のおわりの予定です。</p><button type="button" class="niru">${ATSU[k.a]}のくつしたを見る</button></div>` : zen ? `<div class="nai"><p>${msg ? `<b>${msg}</b>これで、全部かごに入りました。` : 'この商品は、全部かごに入っています。'}</p><button type="button" class="miru">かごを見る</button></div>` : `<button type="submit" class="go">${comma(k.yen * D.n)}円　かごに入れる</button>`}
+${msg && !zen ? `<p class="ok"><b>${msg}</b><button type="button" class="miru">かごを見る</button></p>` : ''}${hako(none || zen ? null : k)}</form></div>`;
   }
   function ireru(){
     const k = KU[D.i]; let s = D.s;
-    if (s < 0 && S.has('done')){ const er = V.item.querySelector('.err'), z = [0, 1].filter((x) => nokori(D.i, x) > 0); er.textContent = `サイズを選んでください。${z.length === 1 ? `いま選べるのは、${SZ[z[0]]}cmです。` : '足の長さで選びます。'}`; er.hidden = false; const x = V.item.querySelector('.sz input:not(:disabled)'); if (x) x.focus({ preventScroll:true }); toSee(S, V.item.querySelector('.sz')); S.say(er.textContent); return false; }
+    if (s < 0 && S.has('done')){ const er = V.item.querySelector('.err'), z = [0, 1].filter((x) => nokori(D.i, x) > 0); er.textContent = `サイズを選んでください。${z.length === 1 ? `いま選べるのは、${SZ[z[0]]}cmです。` : '足の長さで選びます。'}`; er.hidden = false; S.irekae(); const x = V.item.querySelector('.sz input:not(:disabled)'); if (x) x.focus({ preventScroll:true }); toSee(S, V.item.querySelector('.sz'), 76); S.say(er.textContent); return false; }
     if (s < 0) s = nokori(D.i, 0) > 0 ? 0 : 1; const n = min(D.n, nokori(D.i, s)); if (n < 1) return false;
     const c = D.cart.find((x) => x.i === D.i && x.s === s); if (c) c.n += n; else D.cart.push({ i:D.i, s, n });
-    D.s = nokori(D.i, s) > 0 ? s : -1; D.n = 1; const t = `${n}足、かごに入れました。`; itemV(t); kagoN(true); zaiko(); sashi(n); const { mm } = sum(); S.say(`${k.n} ${t}箱の中は${mm}mm。`); const b = V.item.querySelector('.miru'); b.focus({ preventScroll:true }); toSee(S, V.item.querySelector('.hako')); return true;
+    D.s = nokori(D.i, s) > 0 ? s : -1; D.n = 1; const g = inCart(D.i, 0) + inCart(D.i, 1), t = `${n}足、かごに入れました。${g > n ? `この商品は、合わせて${g}足です。` : ''}`; itemV(t); S.irekae(); kagoN(true); zaiko(); sashi(n); const { mm } = sum(); S.say(`${k.n} ${t}箱の中は${mm}mm。`); const b = V.item.querySelector('.miru'); b.focus({ preventScroll:true }); toSee(S, V.item.querySelector('.hako')); return true;
   }
 
   /* ---- かご ---- */
   const kagoN = (pop) => { const { n } = sum(), o = $('.kago output'); o.textContent = n; $('.kago').classList.toggle('aru', n > 0); if (pop) S.tween(.3, (k) => { o.style.transform = k < 1 ? `translateY(${(-(1 - k) * 100).toFixed(1)}%)` : ''; }); };
+  const modoseru = () => D.del.filter((d) => nokori(d.c.i, d.c.s) > 0);   // かごから出した物。新しい順。在庫が残っている物だけ戻せる
   function cartV(){
-    const { mm, yen, n, bin, sou, hi } = sum(), modoshi = D.del ? `<p class="mds"><span>${KU[D.del.c.i].n}を出しました。</span><button type="button" class="undo">元に戻す</button></p>` : '';
+    const { mm, yen, n, bin, sou, hi } = sum(), del = modoseru(), modoshi = del.length ? `<p class="mds"><span>${KU[del[0].c.i].n}を出しました。${del.length > 1 ? `ほかにも${del.length - 1}つ、戻せます。` : ''}</span><button type="button" class="undo">元に戻す</button></p>` : '';
     V.cart.innerHTML = `<button type="button" class="modo">くつしたの一覧に戻る</button><h5 tabindex="-1">かご<b>${n}足</b></h5>${modoshi}` + (!n ? `<div class="kara"><p>かごは、からです。</p><p>厚さ30mmまでは、メール便の250円で送れます。うす手なら5足まで入ります。</p><button type="button" class="usu">うす手のくつしたを見る</button></div>`
       : `<div class="futa"><ul>${D.cart.map((c, j) => { const k = KU[c.i], full = nokori(c.i, c.s) <= 0; return `<li data-j="${j}"><span class="ee" data-pic="くつした" style="--pic:${k.ji}">${kutsuE(k)}</span><div class="na2"><b>${k.n}</b><small>${SZ[c.s]}cm・${k.mm}mm</small></div><div class="kz" role="group" aria-label="${k.n}の足数"><button type="button" class="he" aria-label="1足へらす"${c.n <= 1 ? ' disabled' : ''}>−</button><b>${c.n}</b><button type="button" class="fu" aria-label="1足ふやす"${full ? ' disabled' : ''}>＋</button></div><p class="sy">${comma(k.yen * c.n)}円</p><p class="ue">${full ? '在庫は、ここまでです' : ''}</p><button type="button" class="dasu" aria-label="${k.n}をかごから出す">かごから出す</button></li>`; }).join('')}</ul>
 <div class="kei">${hako()}<dl><div><dt>くつした ${n}足</dt><dd>${comma(yen)}円</dd></div><div><dt>送料（${['メール便', '宅配便'][bin]}）</dt><dd>${comma(sou)}円</dd></div><div class="go-kei"><dt>合計</dt><dd>${comma(yen + sou)}円</dd></div></dl>${sou ? `<p class="ato">あと${comma(MUR - yen)}円で、送料が0円になります。</p>` : ''}<p class="hi"><b>${hi}</b>に${bin ? '、手わたしで' : '、ポストへ'}届きます。</p><p class="saki">届け先と支払い方法は、前回と同じです。<br>みほん市あおば町1-2-3／登録ずみのカード</p><button type="button" class="go">${comma(yen + sou)}円で注文する</button></div></div>`);
@@ -138,10 +147,10 @@ ${msg ? `<p class="ok"><b>${msg}</b><button type="button" class="miru">かごを
   function doneV(){ const o = D.order; V.done.innerHTML = `<div class="sumi"><h5 tabindex="-1">注文を受けました</h5><p class="ban">注文番号　0413-07</p><p class="hi2"><b>${o.hi}</b>に${o.bin ? '、手わたしで' : '、ポストへ'}届きます。</p><ul>${o.cart.map((c) => `<li><span class="ee" data-pic="くつした" style="--pic:${KU[c.i].ji}">${kutsuE(KU[c.i])}</span><b>${KU[c.i].n}</b><small>${SZ[c.s]}cm・${c.n}足</small></li>`).join('')}</ul><p class="go-kei2"><span>合計（送料${comma(o.sou)}円を入れて）</span><b>${comma(o.yen + o.sou)}円</b></p><button type="button" class="modo2">くつしたの一覧に戻る</button></div>`; }
 
   /* ---- 画面の切りかえ ---- */
-  const kaesu = () => { if (D.moto){ D.cart = D.moto; D.moto = null; kagoN(); } };   // 見本のかごから、その人のかごへ戻す
+  const kaesu = () => { if (D.moto){ [D.cart, D.del] = D.moto; D.moto = null; kagoN(); } };   // 見本のかごから、その人のかごへ戻す
   function view(v, user){
-    D.v = v; if (v !== 'cart') D.del = null; if (v === 'list') kaesu(); ({ list(){ shibori(); zaiko(); }, item(){ itemV(); }, cart(){ cartV(); }, done(){ doneV(); } })[v](); Object.entries(V).forEach(([k, e]) => { e.hidden = k !== v; });
-    if (!user) return; if (v === 'list' && D.i !== undefined && !lis[D.i].hidden){ const b = lis[D.i].querySelector('button'); b.focus({ preventScroll:true }); toSee(S, b); return; }
+    D.v = v; S.irekae(); if (v === 'list') kaesu(); ({ list(){ shibori(); zaiko(); }, item(){ itemV(); }, cart(){ cartV(); }, done(){ doneV(); } })[v](); Object.entries(V).forEach(([k, e]) => { e.hidden = k !== v; });
+    if (!user) return; if (v === 'list' && D.i !== undefined && !lis[D.i].hidden){ const b = lis[D.i].querySelector('button'); b.focus({ preventScroll:true }); toSee(S, b, 76); return; }
     toTop(S); const h = V[v].querySelector('h5'); h.focus({ preventScroll:true });
   }
   S.on(root, 'click', (e) => {
@@ -153,10 +162,10 @@ ${msg ? `<p class="ok"><b>${msg}</b><button type="button" class="miru">かごを
     if (is('miru')) return view('cart', true);
     if (is('usu') || is('niru')){ D.f = [-1, is('usu') ? 0 : KU[D.i].a, -1]; D.i = undefined; return view('list', true); }
     if (D.v === 'item' && (is('he') || is('fu'))){ D.n += is('fu') ? 1 : -1; itemV(); const q = V.item.querySelector('.kazu ' + (is('fu') ? '.fu' : '.he')); (q.disabled ? V.item.querySelector('.kazu button:not(:disabled)') || V.item.querySelector('.go') : q).focus({ preventScroll:true }); return; }
-    if (D.v === 'cart' && li && li.dataset.j){ const j = +li.dataset.j, c = D.cart[j]; if (is('dasu')){ D.del = { c:{ ...c }, j }; D.cart.splice(j, 1); cartV(); kagoN(true); V.cart.querySelector('.undo').focus({ preventScroll:true }); S.say(`${KU[c.i].n}を出しました。`); return; }
-      c.n += is('fu') ? 1 : -1; D.del = null; cartV(); kagoN(true); if (is('fu')) sashi(1); const q = V.cart.querySelectorAll('ul li')[j].querySelector(is('fu') ? '.fu' : '.he'); (q.disabled ? q.closest('.kz').querySelector('button:not(:disabled)') || q.closest('li').querySelector('.dasu') : q).focus({ preventScroll:true }); S.say(V.cart.querySelector('.ht').textContent); return; }
-    if (is('undo')){ D.cart.splice(D.del.j, 0, D.del.c); D.del = null; cartV(); kagoN(true); V.cart.querySelector('h5').focus({ preventScroll:true }); return; }
-    if (is('go') && D.v === 'cart'){ D.order = { cart:D.cart, ...sum() }; D.cart = []; kagoN(); return view('done', true); }
+    if (D.v === 'cart' && li && li.dataset.j){ const j = +li.dataset.j, c = D.cart[j]; if (is('dasu')){ D.del.unshift({ c:{ ...c }, j }); D.cart.splice(j, 1); S.irekae(); cartV(); kagoN(true); V.cart.querySelector('.undo').focus({ preventScroll:true }); toSee(S, V.cart.querySelector('.mds'), 80); S.say(`${KU[c.i].n}を出しました。`); return; }
+      c.n += is('fu') ? 1 : -1; cartV(); kagoN(true); if (is('fu')) sashi(1); const q = V.cart.querySelectorAll('ul li')[j].querySelector(is('fu') ? '.fu' : '.he'); (q.disabled ? q.closest('.kz').querySelector('button:not(:disabled)') || q.closest('li').querySelector('.dasu') : q).focus({ preventScroll:true }); S.say(V.cart.querySelector('.ht').textContent); return; }
+    if (is('undo')){ const d = modoseru()[0], c = d.c, n = min(c.n, nokori(c.i, c.s)), x = D.cart.find((y) => y.i === c.i && y.s === c.s); if (x) x.n += n; else D.cart.splice(d.j, 0, { ...c, n }); D.del.splice(D.del.indexOf(d), 1); S.irekae(); cartV(); kagoN(true); V.cart.querySelector(modoseru().length ? '.undo' : 'h5').focus({ preventScroll:true }); S.say(`${KU[c.i].n}を、${n}足戻しました。`); return; }
+    if (is('go') && D.v === 'cart'){ D.order = { cart:D.cart, ...sum() }; D.cart = []; D.del = []; kagoN(); return view('done', true); }
   });
   S.on(root, 'submit', (e) => { e.preventDefault(); if (D.v === 'item') ireru(); });
   S.on(root, 'change', (e) => { const x = e.target; if (x.closest('.jo')) erabu($$('.jo fieldset').indexOf(x.closest('fieldset')), +x.value); else if (x.closest('.jun')) narabe(() => { D.jun = +x.value; shibori(); }); else if (x.closest('.sz')){ D.s = +x.value; itemV(); V.item.querySelector('.sz input:checked').focus({ preventScroll:true }); } });
@@ -164,7 +173,7 @@ ${msg ? `<p class="ok"><b>${msg}</b><button type="button" class="miru">かごを
 
   /* ---- 段階のボタンから呼ぶ ---- */
   // 見本のために別のかごを見せる間は、その人のかごを D.moto に預かる（返すのは kaesu）
-  const kariru = (c) => { if (!D.moto) D.moto = D.cart; D.cart = c; kagoN(); };
+  const kariru = (c) => { if (!D.moto) D.moto = [D.cart, D.del]; D.cart = c; D.del = []; kagoN(); };
   let modo = 0, f0 = null, dan = S.step; const yameru = () => { const m = modo; clearTimeout(modo); modo = 0; return m; }; S.offs.push(yameru); S.on(root, 'pointerdown', yameru); S.on(root, 'keydown', yameru);
   // 段階が替わった時：かごの中と、しぼりこみは、その人の物のまま残す
   S.onStep((n) => { if (yameru()){ D.f = f0; shibori(); } if (n !== dan && D.moto){ kaesu(); if (D.v !== 'done') view(D.v); } dan = n; });
@@ -191,11 +200,11 @@ const KU1 = [
 const KU2 = [['書体', 'Zen Kaku Gothic Antique。数字は幅をそろえる'], ['題と、大きい商品名', '38px、太さ400（スマホ28px）'], ['店の名', '25px、太さ700（スマホ20px）'], ['壁の名前と値段', '16px、太さ700（スマホ15px）'], ['そのほか', '本文14px、丈と厚さ12.5px、合計の金額28px']];
 const KU3 = [['墨', '#1b1a18。文字・線・主なボタン・選んだ条件'], ['補足の字', '#66625b'], ['線', '#8f8b83、うすい線は #d6d3cc'], ['赤', '#c4311d。かごの数、箱の30mmの線。字の時は #b32a17 で、「残りわずか」と「あと2,860円で、送料が0円になります。」'], ['地の色', `[[${KU.map((k) => `${k.n} ${k.ji}`).join('、')}]]`]];
 const KU4 = [['形', '足首がまっすぐ立ち、右へ足先がのびる。2足を右上へずらして重ね、後ろは暗くする。右下に、ぼかさない影'], ['編み方', 'はき口に細い縦線。かかととつま先は別の色。柄は、かかとで曲がって足先へ続く'], ['柄', '[[細いしま、無地、小さな窓、左右の色がえ、縦のうね、水玉、ひし形、雪の模様、太いしま、市松、上下の2色、粒]]'], ['絵の場所', '縦横1：1.08。くるぶしは低く、ひざ下は高く']];
-const KU5 = [['しぼる・並べかえる', '残った商品が、前の場所から新しい場所へ0.42秒で移る。はじめが速く、終わりはゆっくり'], ['かごに入れる', '箱の上から、その1足の札が0.34秒で下りる。かごの数字も、上から下りて替わる']];
+const KU5 = [['しぼる・並べかえる', '残った商品が、前の場所から新しい場所へ0.42秒で移る。終わりはゆっくり'], ['かごに入れる', '箱の上から、その1足の札が0.34秒で下りる。かごの数字も、上から下りて替わる']];
 const KU6 = [
-  ['0足になる条件', 'ななめのしまで、押せない。例：ひざ下を選ぶと、うす手が0'], ['売り切れ', '絵をうすくして「売り切れ」。少ない時は「残りわずか」「22–24だけ」'],
-  ['サイズが、まだ', '欄のすぐ下に、赤い地に白い文字で「サイズを選んでください。足の長さで選びます。」'], ['在庫の数まで来た', '＋を押せなくして「在庫は、ここまでです」'],
-  ['かごから出した', '「朝のしまを出しました。」と「元に戻す」'], ['かごが空', '「かごは、からです。」と、うす手を見るボタン'], ['注文したあと', '注文番号、届く日、買った物、合計。かごは空に戻す'],
+  ['0足になる条件', 'ななめのしまで、押せない'], ['売り切れ', '絵をうすくして「売り切れ」。少ない時は「残りわずか」「22–24だけ」'],
+  ['サイズが、まだ', '欄のすぐ下に、赤い地に白い文字で「サイズを選んでください。足の長さで選びます。」'], ['在庫の数まで来た', '＋を押せなくして「在庫は、ここまでです」。全部かごに入れた時は、買うボタンの代わりに「この商品は、全部かごに入っています。」'],
+  ['かごから出した', '「朝のしまを出しました。」と「元に戻す」。続けて出した物も、戻せる'], ['かごが空', '「かごは、からです。」と、うす手を見るボタン'], ['注文したあと', '注文番号、届く日、買った物、合計。かごは空に戻す'],
 ];
 const KUN = '[[くつした]]の絵を、すき間なく並べた壁を主役にした、通販の画面にします。';
 
@@ -216,7 +225,7 @@ IT.kutsu = XS.item({
       mine:'太い字＝買う時に見くらべる物。2つまでにする。',
       uses:[['color-typography/typo', 'ウェイト（太さ）', '大きい題は細く、小さい名前と値段は太くしました。', '.t']] },
     { id:'color', now:'色は商品の地だけ。部品は墨と白にした。', facts:KU3,
-      ask:'色は[[くつした]]だけが持つ画面にします。文字・線・ボタンは墨と白だけ。商品ごとに地の色を1つずつ変え、明るいくつしたは濃い地、暗いくつしたは明るい地にのせます。となりどうしは、色も明るさも離してください。もう1つの色は赤で、[[見落としてほしくない所]]だけに使います。かごの数、残りわずか、送料が変わる境目です。',
+      ask:'色は[[くつした]]だけが持つ画面にします。文字・線・ボタンは墨と白だけ。商品ごとに地の色を1つずつ変え、明るいくつしたは濃い地、暗いくつしたは明るい地にのせます。となりどうしは、色も明るさも離してください。もう1つの色は赤で、[[見落としてほしくない所]]だけに使います。',
       mine:'地の色＝商品の色をよく見せる背景。部品に色を付けないほど、商品が目立つ。',
       uses:[['color-typography/theory', 'HSL（色相・彩度・明度）', '商品と地の色を、明度で離して選びました。', '.kabe']] },
     { id:'art', now:'箱だった所に、12組のくつしたの絵が入った。', facts:KU4,
@@ -245,6 +254,7 @@ IT.kutsu = XS.item({
 ・組み方：上に店の名と「かご」の数。題と並び順、しぼりこみ3組を横1列、その下に4列の絵の壁。商品を押すと、左に大きな絵、右にサイズ・足数・買うボタン・箱の図。かごは、左に商品、右に箱の図・合計・届く日。
 ・動き：しぼると、残った商品がすべって席をつめる。かごに入れると、箱の図の上から札が下りる。
 ・終わり方：注文番号・届く日・買った物・合計を出し、かごを空に戻す。
+・続けて押した時：画面やボタンが入れかわってから0.35秒の間に来た押しは、受けつけない（次の画面のボタンを、まちがえて押させない）。
 ・入れない物：角丸のカード、影、カードのすき間、商品以外の色、ずっと動く飾り。
 【中身】
 ${XS.list(KU1)}
@@ -264,6 +274,7 @@ ${XS.list(KU6)}`,
   .jo button{ min-height:44px; padding:0 16px; border:1px solid #8f8b83; background:#fff; font:inherit; }
   .jo button[aria-pressed=true]{ background:#1b1a18; color:#fff; }
   #kabe{ display:grid; grid-template-columns:repeat(4, 1fr); margin:16px 0 0; padding:0; list-style:none; }
+  @media (max-width:599px){ #kabe{ grid-template-columns:repeat(2, 1fr); } }
   #kabe li[hidden]{ display:none; }
   #kabe div{ aspect-ratio:1 / 1.08; background:var(--ji); }
   #kabe p{ margin:0; padding:10px 14px 24px; }
@@ -278,8 +289,8 @@ const ko = [...kabe.children], ugokasu = !matchMedia('(prefers-reduced-motion: r
 function shiboru(a){
   // 1 前の場所を覚える
   const mae = new Map(ko.filter((e) => !e.hidden).map((e) => [e, e.getBoundingClientRect()]));
-  // 2 並びを替える
-  ko.forEach((e) => { e.hidden = a !== 'すべて' && e.dataset.a !== a; });
+  // 2 並びを替える（続けて押した時のために、前の動きは止める）
+  ko.forEach((e) => { e.getAnimations().forEach((m) => m.cancel()); e.hidden = a !== 'すべて' && e.dataset.a !== a; });
   [...jo.children].forEach((b) => b.setAttribute('aria-pressed', b.dataset.a === a));
   // 3 前と後の差を、0.42秒でうめる
   if (ugokasu) ko.filter((e) => !e.hidden).forEach((e) => {
@@ -319,7 +330,7 @@ const tanaHTML = `
   <p class="lead">かぞえどきは、お店の棚おろしの道具です。いまある数を打つだけで、足りない分を計算し、注文書にします。スマホ1台、1人で終わります。</p>
   <div class="tana"><p class="yobi">まず、この棚を数えてみてください。ぬけている所が、注文する数です。</p><div class="dan">${SHINA.map((k, i) => `<div class="hin" role="group" aria-label="${k.n}" data-i="${i}"><p class="hn"><b>${k.n}</b><span>${k.cap}${k.u}置く棚</span></p><div class="e" data-pic="${k.n.split(' ')[0]}">${tanaSvg(k)}</div>
     <div class="ka2"><button type="button" class="he" aria-label="${k.n}を1つへらす">−</button><p><output class="ima"></output><span>${k.u}ある</span></p><button type="button" class="fu" aria-label="${k.n}を1つふやす">＋</button><p class="tari"><output></output></p></div></div>`).join('')}</div></div>
-  <div class="den"><div class="kami"><h6>注文書</h6><p class="hizu">2027年${nichi(...TANA0)}</p><ul>${SHINA.map((k) => `<li><span>${k.n}</span><output class="q"></output><output class="y"></output></li>`).join('')}</ul><p class="go"><span>合計</span><output></output></p></div><button type="button" class="okuru">この注文書を送る</button><p class="ato"><output></output></p></div>
+  <div class="den"><div class="kami"><h6>注文書</h6><p class="hizu">2027年${nichi(...TANA0)}</p><ul>${SHINA.map((k) => `<li><span>${k.n}</span><output class="q"></output><output class="y"></output></li>`).join('')}</ul><p class="go"><span>合計</span><output></output></p></div><button type="button" class="okuru">この注文書を送る</button><p class="ato" tabindex="-1"><output></output></p></div>
   <div class="obi" aria-hidden="true" hidden><p><output class="o1"></output><output class="o2"></output></p></div>
 </section>
 <section class="toi" data-box aria-label="よく聞かれること"><h5>使う前に、よく聞かれること</h5><dl>
@@ -336,7 +347,7 @@ ${TOI.map(([q, k]) => `<div><dt>${q}</dt><dd>${k}</dd></div>`).join('')}</dl></s
 
 function tana(S){
   font('M+PLUS+1:wght@400;700;900');
-  const { $, $$, data:D } = S, root = S.root; ids(S); D.now = D.now || SHINA.map((k) => k.now); D.ms = D.ms || 1; D.h = D.h || 0; if (D.p === undefined) D.p = 1; D.f = D.f || ['', ''];
+  const { $, $$, data:D } = S, root = S.root; ids(S); mamoru(S); D.now = D.now || SHINA.map((k) => k.now); D.ms = D.ms || 1; D.h = D.h || 0; if (D.p === undefined) D.p = 1; D.f = D.f || ['', ''];
   const hin = $$('.hin'), li = $$('.den li'), tari = (i) => SHINA[i].cap - D.now[i], gokei = () => SHINA.reduce((a, k, i) => a + tari(i) * k.yen, 0), kin = (n) => comma(n) + '円';
   const bar = (o, n) => { if (o.textContent !== n) o.textContent = n; };
   function paint(){
@@ -353,9 +364,10 @@ function tana(S){
   function tobu(i, slot, back){
     if (ima) ima(); const a = hin[i].querySelectorAll('.ana')[slot].getBoundingClientRect(), b = (obi.hidden ? li[i].querySelector('.q') : obi.querySelector('.o1')).getBoundingClientRect(), r = root.getBoundingClientRect(), k = SHINA[i];
     const g = document.createElement('div'); g.className = 'tobu'; g.setAttribute('aria-hidden', 'true'); g.innerHTML = `<svg viewBox="-2 -1 ${k.w + 2} 63" width="${a.width + 4}" height="${a.height + 4}"><path d="${k.d}"/></svg>`; root.append(g);
-    const p = [a.left - r.left, a.top - r.top, 1], q = [b.right - r.left - 14 - a.width * .21, b.top + b.height / 2 - r.top - a.height * .21, .42]; const [s, t] = back ? [q, p] : [p, q];
-    const off = S.tween(.44, (v) => { const m = s.map((x, j) => lerp(x, t[j], v)); g.style.transform = `translate(${m[0].toFixed(1)}px,${(m[1] - sin(v * PI) * 26).toFixed(1)}px) scale(${m[2].toFixed(3)})`; if (v >= 1){ g.remove(); } });
-    ima = () => { off(); g.remove(); ima = null; }; if (!S.has('move') || S.still) g.remove();
+    const p = [a.left - r.left, a.top - r.top, 1], q = [b.right - r.left - 14 - a.width * .35, b.top + b.height / 2 - r.top - a.height * .35, .7], saki = obi.hidden ? li[i] : obi.firstElementChild; const [s, t] = back ? [q, p] : [p, q];
+    const hikaru = (v) => { saki.style.boxShadow = v < 1 ? `inset 0 0 0 99px rgba(255,129,36,${(.6 * (1 - v)).toFixed(2)})` : ''; };   // 着いた行が、1回だけ、だいだいに光る
+    let off2 = back ? S.tween(.5, hikaru) : null; const off = S.tween(.6, (v) => { const m = s.map((x, j) => lerp(x, t[j], v)); g.style.transform = `translate(${m[0].toFixed(1)}px,${(m[1] - sin(v * PI) * 26).toFixed(1)}px) scale(${m[2].toFixed(3)})`; if (v >= 1){ g.remove(); if (!back) off2 = S.tween(.5, hikaru); } });
+    ima = () => { off(); if (off2) off2(); g.remove(); ima = null; }; if (!S.has('move') || S.still) g.remove();
   }
   function kazoe(i, d){
     const n = clamp(D.now[i] + d, 0, SHINA[i].cap); if (n === D.now[i]) return; if (!D.t0) D.t0 = Date.now(); D.sent = ''; const slot = d < 0 ? n : D.now[i]; D.now[i] = n; D.o = i; paint(); obiW(); tobu(i, slot, d > 0);
@@ -363,12 +375,17 @@ function tana(S){
   }
 
   /* ---- 料金 ---- */
-  const oku = (r) => r.y * D.ms * (D.h ? 10 : 1), dekiru = (r) => D.ms >= r.from && D.ms <= r.to, uni = () => D.h ? '年' : '月';
+  const oku = (r, k = D) => r.y * k.ms * (k.h ? 10 : 1), dekiru = (r) => D.ms >= r.from && D.ms <= r.to, uni = (k = D) => k.h ? '年' : '月';
   function ryokin(){
-    if (!dekiru(RYO[D.p])){ const r = RYO[D.p]; D.p = 1; D.kae = `${D.ms}店なので、「${r.n}」（${r.to < D.ms ? '1店だけ' : r.from + '店から'}）は選べません。「みせ」に替えました。`; } bar($('.kae output'), D.kae || '');
+    if (D.moP !== undefined && dekiru(RYO[D.moP])){ D.p = D.moP; D.moP = undefined; D.kae = `${D.ms}店なので、「${RYO[D.p].n}」に戻しました。`; } else if (!dekiru(RYO[D.p])){ D.moP = D.p; D.p = 1; }
+    if (D.moP !== undefined){ const r = RYO[D.moP]; D.kae = `${D.ms}店なので、「${r.n}」（${r.to < D.ms ? '1店だけ' : r.from + '店から'}）は選べません。「みせ」に替えました。`; } bar($('.kae output'), D.kae || '');
     $('.ms').textContent = D.ms; $('.mise .he').disabled = D.ms <= 1; $('.mise .fu').disabled = D.ms >= 20; $$('.harai input').forEach((x, i) => { x.checked = i === D.h; });
     $$('.hyo label').forEach((l, i) => { const r = RYO[i], ok = dekiru(r), x = l.querySelector('input'); x.checked = D.p === i; x.disabled = !ok; l.classList.toggle('no', !ok); l.querySelector('.kei output').innerHTML = ok ? (r.y ? `${uni()}<b>${comma(oku(r))}</b>円` : '<b>0</b>円') : r.to < D.ms ? '1店だけの時に' : `${r.from}店から`; l.querySelector('.hu').textContent = ok && i === 2 ? `「みせ」より${uni()}${comma(oku(RYO[1]) - oku(r))}円安い` : ''; });
-    const r = RYO[D.p]; $('.ma output').innerHTML = `<b>${r.n}</b>プラン・${D.ms}店`; $('.hajime').innerHTML = r.y ? `ここから${uni()}${comma(oku(r))}円。つづけない時は、何もしなくて終わります` : 'その先も、ずっと0円です';
+    mae();
+  }
+  // 申し込みの左の欄。申し込んだ後は、上の料金を替えても、申し込んだ時のままにする
+  function mae(){
+    const k = D.fin ? D.fin[2] : D, r = RYO[k.p]; $('.ma output').innerHTML = `<b>${r.n}</b>プラン・${k.ms}店`; $('.hajime').innerHTML = r.y ? `ここから${uni(k)}${comma(oku(r, k))}円。つづけない時は、何もしなくて終わります` : 'その先も、ずっと0円です';
   }
 
   /* ---- 申し込み ---- */
@@ -376,24 +393,24 @@ function tana(S){
   const bad = (i, t) => { er[i].textContent = t; er[i].hidden = !t; inp[i].setAttribute('aria-invalid', String(!!t)); };
   const miru = [() => inp[0].value.trim() ? '' : 'お店の名前を入れてください。注文書のいちばん上に入ります。', () => { const v = half(inp[1].value).trim(); return !v ? 'メールを入れてください。始めるためのボタンを送ります。' : mailOk(v) ? '' : v.includes('@') ? '「@」の後ろを確かめてください。例：namae@example.com' : '「@」がありません。例：namae@example.com'; }];
   function okuri(){
-    if (S.has('done')){ const e = miru.map((f) => f()); e.forEach((t, i) => bad(i, t)); const j = e.findIndex(Boolean); if (j >= 0){ inp[j].focus({ preventScroll:true }); toSee(S, inp[j].closest('.f'), 40); S.say(e[j]); return false; } }
-    D.fin = [inp[0].value.trim() || 'お店', half(inp[1].value).trim() || 'namae@example.com']; fin(); $('.moshi .sumi').focus({ preventScroll:true }); toSee(S, $('.moshi .sumi')); return true;
+    if (S.has('done')){ const e = miru.map((f) => f()); e.forEach((t, i) => bad(i, t)); const j = e.findIndex(Boolean); if (j >= 0){ S.irekae(); inp[j].focus({ preventScroll:true }); toSee(S, inp[j].closest('.f'), 76); S.say(e[j]); return false; } }
+    D.fin = [inp[0].value.trim() || 'お店', half(inp[1].value).trim() || 'namae@example.com', { p:D.p, ms:D.ms, h:D.h }]; S.irekae(); fin(); $('.moshi .sumi').focus({ preventScroll:true }); toSee(S, $('.moshi .sumi'), 76); return true;
   }
-  function fin(){ const s = $('.moshi .sumi'), on = !!D.fin; s.hidden = !on; $('.moshi form').hidden = on; if (on) s.innerHTML = `<h6>${esc(D.fin[0])}の棚を、用意しました</h6><p><b>${esc(D.fin[1])}</b> に、始めるためのボタンを送りました。</p><ol><li>メールのボタンを押す</li><li>棚の写真を1枚とる</li><li>写真の順に、数を打つ</li></ol><button type="button" class="nao">入れた内容を直す</button>`; }
+  function fin(){ const s = $('.moshi .sumi'), on = !!D.fin; s.hidden = !on; $('.moshi form').hidden = on; if (on) s.innerHTML = `<h6>${esc(D.fin[0])}の棚を、用意しました</h6><p><b>${esc(D.fin[1])}</b> に、始めるためのボタンを送りました。</p><ol><li>メールのボタンを押す</li><li>棚の写真を1枚とる</li><li>写真の順に、数を打つ</li></ol><button type="button" class="nao">入れた内容を直す</button>`; mae(); }
 
   S.on(root, 'click', (e) => {
     const b = e.target.closest('button'); if (!b) return; const is = (c) => b.classList.contains(c), h = b.closest('.hin'), d = is('fu') ? 1 : -1;
-    if (b.dataset.to){ const t = $(b.dataset.to); window.scrollBy({ top:t.getBoundingClientRect().top - cover(S), behavior:S.still ? 'auto' : 'smooth' }); if (b.dataset.to === '.moshi') (D.fin ? $('.moshi .sumi') : inp[0]).focus({ preventScroll:true }); else $('.ryo .mise .fu').focus({ preventScroll:true }); return; }
+    if (b.dataset.to){ const t = $(b.dataset.to); window.scrollBy({ top:t.getBoundingClientRect().top - cover(S), behavior:S.still ? 'auto' : 'smooth' }); if (b.dataset.to === '.moshi') (D.fin ? $('.moshi .sumi') : inp[0]).focus({ preventScroll:true }); else $('.mise button:not(:disabled)').focus({ preventScroll:true }); return; }
     if (h && (is('he') || is('fu'))){ kazoe(+h.dataset.i, d); if (b.disabled) h.querySelector(d > 0 ? '.he' : '.fu').focus({ preventScroll:true }); return; }
-    if (b.closest('.mise')){ D.ms = clamp(D.ms + d, 1, 20); D.kae = ''; ryokin(); if (b.disabled) $(d > 0 ? '.mise .he' : '.mise .fu').focus({ preventScroll:true }); S.say(`${D.ms}店。${D.kae || ''}${$('.ma output').textContent}。`); return; }
+    if (b.closest('.mise')){ D.ms = clamp(D.ms + d, 1, 20); D.kae = ''; ryokin(); if (b.disabled) $(d > 0 ? '.mise .he' : '.mise .fu').focus({ preventScroll:true }); S.say(`${D.ms}店。${D.kae || RYO[D.p].n + 'プラン。'}`); return; }
     if (is('okuru')) return send();
-    if (is('nao')){ D.fin = null; fin(); inp[0].focus({ preventScroll:true }); toSee(S, $('.moshi form')); }
+    if (is('nao')){ Object.assign(D, D.fin[2], { fin:null, moP:undefined, kae:'' }); S.irekae(); ryokin(); fin(); inp[0].focus({ preventScroll:true }); toSee(S, $('.moshi form'), 76); }
   });
   function send(){
     if (!gokei()) return; const s = D.t0 ? max(1, round((Date.now() - D.t0) / 1000)) : 0; D.t0 = 0;
-    D.sent = s && s < 600 ? `できました。数え始めてから${s}秒です。${s >= 8 ? `品物が50なら、この速さで約${max(1, round(s / 4 * 50 / 60))}分。` : '本物では、仕入れ先のメールに届きます。'}` : 'できました。本物では、仕入れ先のメールに届きます。'; paint(); S.say(D.sent); S.tween(.3, (k) => { $('.kami').style.transform = k < 1 ? `translateY(${(-10 * sin(k * PI)).toFixed(1)}px)` : ''; });
+    D.sent = s >= 8 && s < 600 ? `できました。数え始めてから${s}秒です。品物が50なら、この速さで約${max(1, round(s / 4 * 50 / 60))}分。` : 'できました。本物では、仕入れ先のメールに届きます。'; S.irekae(); paint(); $('.ato').focus({ preventScroll:true }); S.say(D.sent); S.tween(.3, (k) => { $('.kami').style.transform = k < 1 ? `translateY(${(-10 * sin(k * PI)).toFixed(1)}px)` : ''; });
   }
-  S.on('.harai input', 'change', (e) => { D.h = +e.target.value; ryokin(); }); S.on('.hyo input', 'change', (e) => { D.p = +e.target.value; D.kae = ''; ryokin(); });
+  S.on('.harai input', 'change', (e) => { D.h = +e.target.value; ryokin(); }); S.on('.hyo input', 'change', (e) => { D.p = +e.target.value; D.kae = ''; D.moP = undefined; ryokin(); });
   inp.forEach((x, i) => { x.value = D.f[i]; S.on(x, 'input', () => { D.f[i] = x.value; if (!er[i].hidden) bad(i, miru[i]()); }); }); S.on('.moshi form', 'submit', (e) => { e.preventDefault(); okuri(); });
   let dan = S.step; S.onStep((n) => { er.forEach((_, i) => bad(i, '')); if (n !== dan && D.moto){ D.now = D.moto; D.moto = null; } dan = n; paint(); });   // 「注文なし」の見本を見た後は、その人の数へ戻す
   const zero = () => { D.sent = ''; D.t0 = 0; D.o = undefined; obiW(); D.fin = null; inp.forEach((x, i) => { x.value = D.f[i] = ''; bad(i, ''); }); fin(); paint(); };
@@ -403,8 +420,8 @@ function tana(S){
   S.modosu = () => { if (tari(2) < 1) D.now[2] = SHINA[2].cap - 1; kazoe(2, 1); };
   S.ippai = () => { D.moto = D.moto || [...D.now]; D.now = SHINA.map((k) => k.cap); D.sent = ''; paint(); };
   S.kara = () => { zero(); okuri(); };   // 棚の数は残し、申し込みの欄だけを空にする
-  S.san = () => { D.ms = 3; D.p = 2; D.kae = ''; ryokin(); };
-  S.kawaru = () => { D.ms = 2; D.p = 0; D.kae = ''; ryokin(); };
+  S.san = () => { D.ms = 3; D.p = 2; D.kae = ''; D.moP = undefined; ryokin(); };
+  S.kawaru = () => { D.ms = 2; D.p = 0; D.kae = ''; D.moP = undefined; ryokin(); };
   paint(); ryokin(); fin();
 }
 
@@ -421,9 +438,9 @@ const TA1 = [
 const TA2 = [['書体', 'M PLUS 1。太さは900と700と400だけ'], ['題', '88px、行の高さ1.1、字間−0.05em（スマホは幅の12.5%）'], ['節の題', '36px（スマホ26px）'], ['数', 'いまある数30px、注文の数22px、合計30px、お店の数36px'], ['そのほか', '説明17px、本文15px、細かい字13px']];
 const TA3 = [['だいだい', '#ff8124。いちばん上の面、選んだプラン、申し込むボタン'], ['黒', '#17130e。文字・線・送るボタン・いちばん下の面'], ['白', '注文書、入力の欄、間の節'], ['うすい線と補足の字', '#c9c3ba と #6b645b']];
 const TA4 = [['品物', '[[牛乳のびん、重ねた紙コップ、豆の袋、砂糖の箱]]。太さ2pxの黒い線、中は白、帯だけ黒'], ['空いた所', '同じ形の、点線のふちだけ'], ['棚の板', '太さ7pxの黒い線1本。場所は、置く数だけ同じ間かくに分ける']];
-const TA5 = [['品物', '0.28秒で、上へ22pxぬけて消える'], ['穴のふち', '写しを1つ作り、0.44秒で、山なりに注文書の行へ動く。大きさは0.42倍まで小さくなる'], ['足した時', '注文書の行から棚へ、同じ道を戻る'], ['数と合計', '押した時に、すぐ替わる']];
+const TA5 = [['品物', '0.28秒で、上へ22pxぬけて消える'], ['穴のふち', '太さ4.5pxの点線、中は白の写しを1つ作り、0.6秒で、山なりに注文書の行へ動く。大きさは0.7倍になる'], ['着いた行', 'だいだいに1回だけ光り、0.5秒で元へ戻る'], ['足した時', '注文書の行から棚へ、同じ道を戻る'], ['数と合計', '押した時に、すぐ替わる']];
 const TA6 = [
-  ['棚がいっぱい', '注文の行は「—」、合計0円。送るボタンは点線のふちにして押せない。「棚がいっぱいなので、注文はありません。」'], ['送った後', '注文書を黒に反転し、「数え始めてから38秒です。品物が50なら、この速さで約8分。」のように、その人の時間で書く'],
+  ['棚がいっぱい', '注文の行は「—」、合計0円。送るボタンは点線のふちにして押せない。「棚がいっぱいなので、注文はありません。」'], ['送った後', '注文書を黒に反転し、「数え始めてから38秒です。品物が50なら、この速さで約8分。」のように、その人の時間で書く（8秒より短い時は書かない）'],
   ['選べないプラン', 'ななめのしまにして「3店から」「1店だけの時に」。選んでいた物が合わなくなったら「2店なので、「ひとり」（1店だけ）は選べません。「みせ」に替えました。」と書く'], ['まちがい', '「お店の名前を入れてください。注文書のいちばん上に入ります。」「「@」がありません。例：namae@example.com」。欄に太い赤 #ff6a52 の枠'],
   ['申し込んだ後', '「喫茶みほんの棚を、用意しました」と、次にする3つ。「入れた内容を直す」で戻れる'],
 ];
@@ -454,7 +471,7 @@ IT.tana = XS.item({
       mine:'品物＝数えられる物なら何でもよい。席、残りの券、宿題のページ。点線＝足りない分。',
       uses:[['web-design/style', 'フラット', '影もぼかしも使わず、線と面だけで描きました。', '.dan']] },
     { id:'move', now:'品物がぬけると、空いたふちが、注文書の行へ飛んでいく。', facts:TA5, at:'.hin:first-child, .den li:first-child', show:(S) => S.nuku(true),
-      ask:'空いた所1つが、注文1つになることを、動きで見せます。−を押すと、右はしの品物が上へぬけて、点線のふちが残ります。同時に、そのふちの写しが、棚から注文書のその行へ、山なりに飛んで小さくなります。＋を押した時は、注文書から棚へ戻ります。数と合計は、動きを待たずに、押したその時に替えてください。続けて押したら、前の写しはすぐ消します。',
+      ask:'空いた所1つが、注文1つになることを、動きで見せます。−を押すと、右はしの品物が上へぬけて、点線のふちが残ります。同時に、そのふちの写しが、棚から注文書のその行へ、山なりに飛び、着いた行が1回だけ光ります。＋を押した時は、注文書から棚へ戻ります。数と合計は、動きを待たずに、押したその時に替えてください。続けて押したら、前の写しはすぐ消します。',
       mine:'飛ぶ物＝「どこが、どこにつながるか」を1回で伝える印。2つの場所の、因果がある時だけ使う。',
       tries:[['もう1つぬく', (S) => S.nuku()], ['1つ足す', (S) => S.modosu(), '.hin:nth-child(3), .den li:nth-child(3)']],
       uses:[['motion-design/hero', '大根の農園：抜いた穴が、申しこみの窓口になる', 'ぬけた穴に次の役目を持たせる考え方を、注文の数に使いました。', '.dan'], ['motion/press', 'カートに飛んでいく', 'どの棚の分が、注文書のどの行に入ったかを見せます。', '.den']] },
@@ -467,14 +484,15 @@ IT.tana = XS.item({
   ],
   fixes:[
     ['まん中に大きな題とボタン2つ、その下に絵文字つきのカード3つ、という、よくある形になった。', '題は左にそろえ、カードは使わないでください。題のすぐ下の左に[[数を増減できる棚]]、右に[[注文書]]を置き、押すと右の数が変わるようにします。良い所を3つ書く代わりに、動かして分かってもらいます。'],
-    ['棚と注文書が、別々の飾りに見える。押しても、つながりが分からない。', '棚の空いた所の数と、注文書のその行の数を、同じ計算から出してください。−を押したら、空いた所の点線のふちを写し、0.44秒で注文書のその行まで動かします。動く先は、画面の上の場所をその場ではかって決めます。'],
+    ['棚と注文書が、別々の飾りに見える。押しても、つながりが分からない。', '棚の空いた所の数と、注文書のその行の数を、同じ計算から出してください。−を押したら、空いた所の点線のふちを太く写し、0.6秒で注文書のその行まで動かして、着いた行を1回だけ光らせます。動く先は、画面の上の場所をその場ではかって決めます。'],
   ],
-  recipe:[['題', '88px・太さ900・字間−0.05em。スマホは幅の12.5%'], ['色', 'だいだい #ff8124、黒 #17130e、白'], ['線', '大きな区切り3px、棚の板7px、細い線1px'], ['穴のふち', '0.44秒で動き、0.42倍になる'], ['料金', '店の数×1店の月額。年ごとは10倍']],
+  recipe:[['題', '88px・太さ900・字間−0.05em。スマホは幅の12.5%'], ['色', 'だいだい #ff8124、黒 #17130e、白'], ['線', '大きな区切り3px、棚の板7px、細い線1px'], ['穴のふち', '太さ4.5px。0.6秒で動き、0.7倍になる'], ['料金', '店の数×1店の月額。年ごとは10倍']],
   reduce:'品物はすぐ消え、ふちは飛びません。数・合計・料金は、同じように替わります。',
   prompt:`${TAN}HTML・CSS・JavaScript だけの1ページで、外部の画像は使いません。
 ・組み方：大きな題を左にそろえて2行。その下の左に、数を増減できる棚を2列2段、右に注文書を1枚。続けて、聞かれること、料金3つ、申し込みを、線だけで区切って縦につなげる。選んだプランと金額は、申し込みの欄にも入れる。
-・動き：−を押すと、品物が上へぬけ、空いた所の点線のふちが、注文書のその行へ飛ぶ。＋はその逆。
+・動き：−を押すと、品物が上へぬけ、空いた所の点線のふちが、注文書のその行へ飛び、行が1回光る。＋はその逆。
 ・終わり方：申し込むと、欄が、次にする3つの事に替わる。
+・続けて押した時：画面やボタンが入れかわってから0.35秒の間に来た押しは、受けつけない（次の画面のボタンを、まちがえて押させない）。
 ・入れない物：まん中にそろえた大見出し、絵文字のアイコン、カード3つ、影、グラデーション、お客さんの声、確かめられない「◯%速い」。
 【中身】
 ${XS.list(TA1)}
@@ -496,7 +514,7 @@ ${XS.list(TA6)}`,
   #tana i.aru{ border-style:solid; background:#fff; }
   button{ width:44px; height:44px; margin:12px 8px 0 0; border:2px solid; background:#fff; font:900 20px sans-serif; }
   #kami{ width:240px; margin-top:20px; padding:12px 16px; background:#fff; border:3px solid; }
-  #tobu{ position:fixed; left:0; top:0; border:2px dashed; box-sizing:border-box; transform-origin:0 0; pointer-events:none; }
+  #tobu{ position:fixed; left:0; top:0; border:4px dashed; background:#fff; box-sizing:border-box; transform-origin:0 0; pointer-events:none; }
 </style>
 <div id="tana"></div>
 <button id="he" aria-label="1つへらす">−</button><button id="fu" aria-label="1つふやす">＋</button> いま <b id="ima"></b>本
@@ -516,14 +534,16 @@ function tobasu(n, gyaku){
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const a = tana.children[n].getBoundingClientRect(), b = q.getBoundingClientRect();
   tobu.hidden = false; tobu.style.width = a.width + 'px'; tobu.style.height = a.height + 'px';
+  const hikaru = () => q.animate([{ background:'#ff8124' }, { background:'#fff' }], 500);   // 着いた数を、1回だけ光らせる
   const koma = [{ transform:'translate(' + a.left + 'px,' + a.top + 'px)' },
-    { transform:'translate(' + (a.left + b.left) / 2 + 'px,' + ((a.top + b.top) / 2 - 26) + 'px) scale(.7)' },
-    { transform:'translate(' + b.left + 'px,' + b.top + 'px) scale(.42)' }];
+    { transform:'translate(' + (a.left + b.left) / 2 + 'px,' + ((a.top + b.top) / 2 - 26) + 'px) scale(.85)' },
+    { transform:'translate(' + b.left + 'px,' + b.top + 'px) scale(.7)' }];
   tobu.getAnimations().forEach((m) => m.cancel());
-  tobu.animate(gyaku ? koma.reverse() : koma, { duration:440, easing:'ease-out' }).onfinish = () => { tobu.hidden = true; };
+  tobu.animate(gyaku ? koma.reverse() : koma, { duration:600, easing:'ease-out' }).onfinish = () => { tobu.hidden = true; if (!gyaku) hikaru(); };
 }
-he.onclick = () => { aru--; kaku(); tobasu(aru); };
-fu.onclick = () => { aru++; kaku(); tobasu(aru - 1, true); };
+// 押せなくなった時は、反対のボタンへ焦点を移す
+he.onclick = () => { aru--; kaku(); tobasu(aru); if (he.disabled) fu.focus(); };
+fu.onclick = () => { aru++; kaku(); tobasu(aru - 1, true); if (fu.disabled) he.focus(); };
 kaku();
 </script>`,
 });
@@ -589,9 +609,10 @@ const busHTML = `
   <div class="daiya"><div class="jiku"><button type="button" class="naga"></button><div class="me">${[4, 8, 12, 16].map((h) => `<span style="left:${pc(h * 60)}%">${h}時</span>`).join('')}<div class="hata"><output></output></div><input type="range" min="${T0}" max="${T1}" step="5" aria-label="時刻"></div></div>
     <fieldset><legend class="sr-only">くわしく見る仕事</legend>${HITO.map((h, i) => `<div class="gyo"><label><input type="radio" name="ID-g" value="${i}"><span class="ko">${kao(i)}</span><span class="na2"><b>${h.s}</b><span>${h.n}</span></span></label><p class="ima"><output></output></p><div class="ob" aria-hidden="true">${obi(h)}${i === 1 ? `<u class="ue2" style="left:${pc(fun(5, 20))}%"></u><u class="ue2" style="left:${pc(fun(13, 45))}%"></u><u class="shi" style="left:${pc(fun(13, 20))}%"></u>` : ''}</div></div>`).join('')}</fieldset>
     <div class="nuno" aria-hidden="true"><i></i></div></div>
+  <p class="han"><span><i class="h1" aria-hidden="true"></i>仕事</span><span><i class="h2" aria-hidden="true"></i>休み</span><span><i class="h3" aria-hidden="true"></i>2人が会う時刻</span></p>
 </section>
 <section class="hito" data-box aria-label="この人の1日"><div class="hidari"><h5><output class="ht"></output></h5><ol class="ichi"></ol></div><div class="migi"><div class="kao" data-pic="この人の顔"></div><p class="pro"><output></output></p><dl></dl><p class="dt">いつも持っている物</p><ul class="dog"></ul></div></section>
-<section class="jo" data-box aria-label="条件"><h5>3つの仕事の条件</h5><div class="hyo" role="table" aria-label="3つの仕事の条件"><div role="row" class="r0"><span role="columnheader" class="sr-only">項目</span>${HITO.map((h) => `<b role="columnheader">${h.s}</b>`).join('')}</div>${JOKEN.map(([k, v]) => `<div role="row"><span role="rowheader">${k}</span>${v.map((x) => `<span role="cell">${x}</span>`).join('')}</div>`).join('')}</div></section>
+<section class="jo" data-box aria-label="条件"><h5 tabindex="-1">3つの仕事の条件</h5><div class="hyo" role="table" aria-label="3つの仕事の条件"><div role="row" class="r0"><span role="columnheader" class="sr-only">項目</span>${HITO.map((h) => `<b role="columnheader">${h.s}</b>`).join('')}</div>${JOKEN.map(([k, v]) => `<div role="row"><span role="rowheader">${k}</span>${v.map((x) => `<span role="cell">${x}</span>`).join('')}</div>`).join('')}</div></section>
 <section class="ken" data-box aria-label="見学の申し込み"><div class="nag"><h5>まず、見に来てください</h5><p>10時から11時半まで。履歴書は要りません。</p><ol></ol><div class="an"><span class="ko"></span><p><output></output></p></div></div>
   <form novalidate><fieldset class="sg"><legend>見たい仕事</legend><div>${HITO.map((h, i) => `<label><input type="radio" name="ID-s" value="${i}"><span>${h.s}</span></label>`).join('')}</div></fieldset>
     <fieldset class="hi"><legend>日</legend><div>${KENGAKU.map(([d, n], i) => `<label class="${n ? '' : 'no'}"><input type="radio" name="ID-d" value="${i}" ${n ? '' : 'data-full'} aria-describedby="ID-e0"><b>${nichi(...HI0, d)}</b><span>${n ? `あと${n}人` : '満員'}</span></label>`).join('')}</div></fieldset><p class="err" id="ID-e0" hidden></p>
@@ -602,7 +623,7 @@ const busHTML = `
 
 function busui(S){
   font('BIZ+UDPGothic:wght@400;700');
-  const { $, $$, data:D } = S, root = S.root; ids(S); if (D.t === undefined) D.t = HAJI; if (D.j === undefined) D.j = 1; if (D.h === undefined) D.h = -1; D.f = D.f || ['', ''];
+  const { $, $$, data:D } = S, root = S.root; ids(S); mamoru(S); if (D.t === undefined) D.t = HAJI; if (D.j === undefined) D.j = 1; if (D.h === undefined) D.h = -1; D.f = D.f || ['', ''];
   const bar = (o, n) => { if (o.textContent !== n) o.textContent = n; }, vis = (q, on) => { const e = $('.kei ' + q); if (e.style.visibility !== (on ? '' : 'hidden')) e.style.visibility = on ? '' : 'hidden'; };
   const at = (h, t) => { let k = -1; h.y.forEach((r, i) => { if (t >= r[0]) k = i; }); return k; }, iru = (h, t) => { const k = at(h, t); return k >= 0 && k < h.y.length - 1; };
   const svg = $('.kei svg'), basu = $('.basu'), ima = $$('.ima output'), hari = $('.nuno i'), hata = $('.hata'), sl = $('.me input'), nagaB = $('.naga'); let rows = [];
@@ -625,9 +646,11 @@ function busui(S){
     const h = HITO[D.j]; $$('.gyo').forEach((g, i) => { g.classList.toggle('on', i === D.j); g.querySelector('input').checked = i === D.j; }); $$('.sg input').forEach((x, i) => { x.checked = i === D.j; });
     $('.ht').textContent = `${h.s}・${h.n}の1日`; $('.ichi').innerHTML = h.y.map((r) => `<li class="${r[3] ? 'yasu' : ''}"><time>${toki(r[0])}</time><b>${r[1]}</b><span>${r[2]}</span></li>`).join(''); rows = $$('.ichi li');
     $('.kao').innerHTML = kao(D.j); $('.pro output').innerHTML = `<b>${h.n}</b>${h.s}・${h.nen}年目。前は${h.mae}。`; $('.migi dl').innerHTML = h.q.map((b, i) => `<div><dt>${HANASHI[i]}</dt><dd>${b}</dd></div>`).join(''); $('.dog').innerHTML = h.dog.map((n) => `<li><svg viewBox="0 0 64 64" aria-hidden="true">${DOG[n]}</svg><span>${n}</span></li>`).join('');
-    $$('.hyo > div').forEach((r) => [...r.children].forEach((c, i) => c.classList.toggle('on', i === D.j + 1))); $('.an .ko').innerHTML = kao(D.j); $('.an output').innerHTML = `案内する人<b>${h.s}の${h.n}</b>`; $('.nag ol').innerHTML = NAGARE(h).map(([t, x]) => `<li><time>${toki(t)}</time><span>${x}</span></li>`).join(''); toki1(D.t);
+    $$('.hyo > div').forEach((r) => [...r.children].forEach((c, i) => c.classList.toggle('on', i === D.j + 1))); naka(); toki1(D.t);
   }
-  const erabu = (j) => { D.j = j; hito(); if (D.fin) fin(); S.say(`${HITO[j].s}の${HITO[j].n}に替えました。`); };
+  // 見学の流れと、案内する人。申し込んだ後は、上で仕事を見くらべても、申し込んだ時の仕事（D.fin[3]）のままにする
+  function naka(){ const j = D.fin ? D.fin[3] : D.j, h = HITO[j]; $('.an .ko').innerHTML = kao(j); $('.an output').innerHTML = `案内する人<b>${h.s}の${h.n}</b>`; $('.nag ol').innerHTML = NAGARE(h).map(([t, x]) => `<li><time>${toki(t)}</time><span>${x}</span></li>`).join(''); }
+  const erabu = (j) => { D.j = j; hito(); S.say(`${HITO[j].s}の${HITO[j].n}に替えました。`); };
 
   /* 流す：時刻を進めるだけ。描くのは toki1 */
   let tomeru = null, sayT = 0; const na = (on) => { bar(nagaB, S.still ? '次の予定へ' : on ? '止める' : '1日を流して見る'); nagaB.classList.toggle('on', on); };
@@ -637,37 +660,37 @@ function busui(S){
     if (live) tomeru = () => { live = false; off(); D.t = round(t / 5) * 5; toki1(D.t); };
   }
   const tsugi = () => { const y = HITO[D.j].y, n = y.find((r) => r[0] > D.t); stop(); D.t = n ? n[0] : y[0][0]; toki1(D.t); S.say(`${tokiJ(D.t)}。${ima[D.j].textContent}`); };
-  S.on(nagaB, 'click', () => { if (tomeru) return stop(); if (S.still || !S.has('move')) return tsugi(); const a = D.t >= 1060 ? 270 : D.t; nagasu(a, T1, (T1 - a) / 75); na(true); });
+  S.on(nagaB, 'click', () => { if (tomeru){ S.irekae(); return stop(); } if (S.still || !S.has('move')) return tsugi(); S.irekae(); const a = D.t >= 1060 ? 270 : D.t; nagasu(a, T1, (T1 - a) / 75); na(true); });
   S.on(sl, 'input', () => { stop(); D.t = +sl.value; toki1(D.t); clearTimeout(sayT); sayT = setTimeout(() => S.say(`${tokiJ(D.t)}。${HITO[D.j].s}は、${ima[D.j].textContent}`), 700); });
   S.on('.gyo input', 'change', (e) => erabu(+e.target.value)); S.on('.sg input', 'change', (e) => erabu(+e.target.value));
 
   /* ---- 見学の申し込み ---- */
   const inp = $$('.f input'), hiI = $$('.hi input'), er = $$('.ken .err');
   const bad = (i, t) => { er[i].textContent = t; er[i].hidden = !t; (i ? [inp[i - 1]] : hiI).forEach((x) => x.setAttribute('aria-invalid', String(!!t))); };
-  const miru = [() => D.h < 0 ? '日を選んでください。10時に、車庫の入口で待っています。' : '', () => inp[0].value.trim() ? '' : '名前を入れてください。当日、名札を用意します。', () => { const v = half(inp[1].value).trim(); return !v ? 'メールを入れてください。車庫までの地図を送ります。' : mailOk(v) ? '' : v.includes('@') ? '「@」の後ろを確かめてください。例：namae@example.com' : '「@」がありません。例：namae@example.com'; }];
+  const miru = [() => D.h < 0 || !KENGAKU[D.h][1] ? '日を選んでください。10時に、車庫の入口で待っています。' : '', () => inp[0].value.trim() ? '' : '名前を入れてください。当日、名札を用意します。', () => { const v = half(inp[1].value).trim(); return !v ? 'メールを入れてください。車庫までの地図を送ります。' : mailOk(v) ? '' : v.includes('@') ? '「@」の後ろを確かめてください。例：namae@example.com' : '「@」がありません。例：namae@example.com'; }];
   function okuri(){
-    if (S.has('done')){ const e = miru.map((f) => f()); e.forEach((t, i) => bad(i, t)); const j = e.findIndex(Boolean); if (j >= 0){ const x = j ? inp[j - 1] : hiI.find((q) => !q.disabled); x.focus({ preventScroll:true }); toSee(S, x.closest(j ? '.f' : 'fieldset'), NA + 40); toSee(S, er[j]); S.say(e[j]); return; } }
-    D.fin = [max(0, D.h), inp[0].value.trim() || '名前', half(inp[1].value).trim() || 'namae@example.com']; fin(); $('.sumi').focus({ preventScroll:true }); toSee(S, $('.sumi'), NA + 16);
+    if (S.has('done')){ const e = miru.map((f) => f()); e.forEach((t, i) => bad(i, t)); const j = e.findIndex(Boolean); if (j >= 0){ S.irekae(); const x = j ? inp[j - 1] : hiI.find((q) => !q.disabled); x.focus({ preventScroll:true }); toSee(S, x.closest(j ? '.f' : 'fieldset'), NA + 40); toSee(S, er[j]); S.say(e[j]); return; } }
+    D.fin = [max(0, D.h), inp[0].value.trim() || '名前', half(inp[1].value).trim() || 'namae@example.com', D.j]; S.irekae(); fin(); $('.sumi').focus({ preventScroll:true }); toSee(S, $('.sumi'), NA + 16);
   }
   function fin(){
-    const s = $('.sumi'), on = !!D.fin; s.hidden = !on; $('.ken form').hidden = on; if (!on) return; const h = HITO[D.j], [d, n, m] = D.fin;
+    const s = $('.sumi'), on = !!D.fin; s.hidden = !on; $('.ken form').hidden = on; naka(); if (!on) return; const [d, n, m, j] = D.fin, h = HITO[j];
     s.innerHTML = `<h6>${nichi(...HI0, KENGAKU[d][0])}10時、車庫の入口で待っています</h6><p>${esc(n)}さんの案内は、${h.s}の${h.n}がします。</p><dl><div><dt>地図</dt><dd><span class="ml">${esc(m)}</span>へ送りました</dd></div><div><dt>服</dt><dd>${h.fuku}</dd></div><div><dt>来られない時</dt><dd>送ったメールに、返事をください</dd></div></dl><button type="button" class="nao">日や名前を直す</button>`;
   }
   S.on(root, 'click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.to) window.scrollBy({ top:$(b.dataset.to).getBoundingClientRect().top - cover(S) - NA, behavior:S.still ? 'auto' : 'smooth' });
-    if (b.classList.contains('nao')){ D.fin = null; fin(); inp[0].focus({ preventScroll:true }); toSee(S, inp[0].closest('.f'), NA + 40); }
+    if (b.dataset.to){ window.scrollBy({ top:$(b.dataset.to).getBoundingClientRect().top - cover(S) - NA, behavior:S.still ? 'auto' : 'smooth' }); $(b.dataset.to === '.jo' ? '.jo h5' : D.fin ? '.sumi' : '.sg input:checked').focus({ preventScroll:true }); }   // 移った先から、Tabで続けられるように
+    if (b.classList.contains('nao')){ D.j = D.fin[3]; D.fin = null; S.irekae(); hito(); fin(); inp[0].focus({ preventScroll:true }); toSee(S, inp[0].closest('.f'), NA + 40); }
   });
   S.on('.hi input', 'change', (e) => { D.h = +e.target.value; if (!er[0].hidden) bad(0, ''); });
   inp.forEach((x, i) => { x.value = D.f[i]; S.on(x, 'input', () => { D.f[i] = x.value; if (!er[i + 1].hidden) bad(i + 1, miru[i + 1]()); }); }); S.on('.ken form', 'submit', (e) => { e.preventDefault(); okuri(); });
   hiI.forEach((x, i) => { x.checked = D.h === i; });
-  S.onStep(() => { const a = asaF && tomeru; stop(); if (a) D.t = HAJI; na(false); er.forEach((_, i) => bad(i, '')); hiI.forEach((x) => { x.disabled = S.has('done') && 'full' in x.dataset; }); toki1(D.t); });
+  S.onStep(() => { const a = asaF && tomeru; stop(); if (a) D.t = HAJI; na(false); er.forEach((_, i) => bad(i, '')); const full = (d) => S.has('done') && d >= 0 && !KENGAKU[d][1]; if (full(D.h)) D.h = -1; if (D.fin && full(D.fin[0])){ D.fin = null; fin(); } hiI.forEach((x, i) => { x.disabled = full(i); x.checked = D.h === i; }); toki1(D.t); });   // 満員の日を先に選んでいたら、選びなおしてもらう
   const zero = () => { stop(); D.fin = null; D.h = -1; hiI.forEach((x) => { x.checked = false; }); inp.forEach((x, i) => { x.value = D.f[i] = ''; }); er.forEach((_, i) => bad(i, '')); fin(); };
   S.asa = () => { nagasu(fun(5, 10), HAJI, 1.4, MX.ease.inOutCubic || undefined); asaF = true; };
   S.hiru = () => nagasu(D.t >= fun(13) ? fun(9) : D.t, fun(13, 25), 3);
   S.au = () => { stop(); D.t = fun(5, 20); toki1(D.t); };
   S.yoru = () => { stop(); D.t = fun(17, 50); toki1(D.t); };
-  S.kae = (j) => erabu(j);
+  S.kae = (j) => { D.fin = null; fin(); erabu(j); };
   S.kara = () => { zero(); okuri(); };
   hito(); fin();
   return () => clearTimeout(sayT);
@@ -678,7 +701,7 @@ const BU1 = [
   ['つまみ', '4時から18時まで5分きざみ、はじめは7:20。線は1時間ごと、字は4・8・12・16時。左に「1日を流して見る」（はじめは、次の予定へ移るだけ）'],
   ['3人の1日', HITO.map((h) => `[[${h.s} ${h.n}]]（${h.nen}年目、前は${h.mae}）${h.y.map((r) => toki(r[0]) + r[1] + (r[2] ? '：' + r[2] : '')).join('、')}`)],
   ['きつい所、続ける理由、持ち物', HITO.map((h) => `${h.s}「${h.q[0]}」「${h.q[1]}」${h.dog.join('・')}`)],
-  ['縦の線で結ぶ', '5:20と13:45は運行管理と運転士、13:20は運転士と整備士'],
+  ['縦の線で結ぶ', '5:20と13:45は運行管理と運転士、13:20は運転士と整備士。帯のすぐ下に、仕事・休み・会う時刻の印の見本'],
   ['バス', '車庫と駅を片道35分。5:52から5本、9:20から3本、12:05から2本'],
   ['条件（3人の順）', `[[${JOKEN.map(([k, v]) => `${k}：${v.join('・')}`).join('。')}]]`],
   ['見学', `「まず、見に来てください」。日は[[${KENGAKU.map(([d, n]) => `${nichi(...HI0, d)}${n ? `あと${n}人` : '満員'}`).join('、')}]]。欄は、見たい仕事・日・名前・メール。履歴書は要らない`],
@@ -705,7 +728,7 @@ IT.bus = XS.item({
       mine:'バス＝みんなで動かしている物（料理、劇、授業）。3人＝役目のちがう人。帯＝同じ目もりの1日。',
       uses:[['ui-components/input', 'スライダー', '時刻のつまみ1つで、景色・帯・表を同時に替えます。', '.me'], ['web-design/layout', 'タイムライン', '選んだ人の1日を、時刻の順に縦へ並べました。', '.ichi']] },
     { id:'type', now:'駅の案内板のような書体で、時刻がいちばん先に目に入る。', facts:BU2,
-      ask:'駅の案内板のように、読みまちがえない文字にします。書体は1つで、太字とふつうを使い分けます。いちばん大きいのは題、次が、動かしている時刻です。表の時刻も太字にします。',
+      ask:'駅の案内板のように、読みまちがえない文字にします。書体は1つで、太字とふつうを使い分けます。表の時刻も太字にします。',
       mine:'時刻＝その仕事でいちばん大事な数。値段・気温・人数でも、数だけを太くそろえる。',
       uses:[['ux-writing/japanese', '数字・日付・時刻の書き方', '表は「7:20」、文の中は「8時30分」に決めました。', '.ichi']] },
     { id:'color', now:'地面と帯が、同じ濃い緑でつながった。', facts:BU3,
@@ -713,7 +736,7 @@ IT.bus = XS.item({
       mine:'黄色＝「いま」の印。ほかの飾りには使わないと決めると、どこを見ればよいか迷わない。',
       uses:[['glossary/design', 'メインカラー・アクセントカラー', '緑を広く、黄色は「いま」だけに使いました。', '.hata']] },
     { id:'art', now:'車庫から駅までの景色と、3人の顔が入った。', facts:BU4,
-      ask:'SVG で町の[[景色]]を1枚描きます。左のはしに車庫、右のはしに駅、間に家と橋。部屋の窓には、働く人が見えるようにします。3人の顔は、帽子やヘルメットで仕事が分かるように、肩から上を。持ち物も同じ太さの線で描きます。面は緑と白、明かりだけ黄色です。',
+      ask:'SVG で町の[[景色]]を1枚描きます。左のはしに車庫、右のはしに駅、間に家と橋。部屋の窓には、働く人が見えるようにします。3人の顔は、帽子やヘルメットで仕事が分かるように、肩から上を。面は緑と白、明かりだけ黄色です。',
       mine:'左のはしと右のはし＝仕事の始まりと届け先。畑と食卓、工場と店でもよい。',
       uses:[['mobile-ui/media', 'アイコンは SVG', '景色も顔も持ち物も、線と面で描いたので、大きさを変えてもぼやけません。', '.dog']] },
     { id:'move', now:'時刻が進むと、バス・時計・明かり・いまの行が、そろって動く。', facts:BU5, at:'.kei, .daiya', show:(S) => S.asa(),
@@ -722,7 +745,7 @@ IT.bus = XS.item({
       tries:[['昼まで流す', (S) => S.hiru()], ['2人が会う時刻へ', (S) => S.au()]],
       uses:[['motion-design/hero', '港の時刻表：船が出ると、次の便の行がのび上がる', '「いまの行だけがのびる」所を、1日の表に使いました。', '.ichi'], ['motion/state', '昼 ⇄ 夜のトグル', '夜明けと日暮れに、景色の暗さをなめらかに替えます。', '.kei'], ['motion/loop', '5秒以上動くなら止められるように', '流している間は、同じボタンで止められます。', '.naga']] },
     { id:'done', now:'来る前と帰った後、満員の日、書きまちがい、申し込んだ後を足した。', facts:BU6, open:(S) => S.kara(),
-      ask:'どの時刻、どの日でも、困らないようにします。出勤の前と帰った後は、文で書き、明かりも消します。満員の日は、しまの面にして押せなくします。足りない欄は、すぐ下に、赤い字で、何のために要るかを書き、最初の欄へ移します。申し込んだ後は、欄を消して、日と時刻、案内する人、服を出します。',
+      ask:'出勤の前と帰った後は、文で書き、明かりも消します。満員の日は、しまの面にして押せなくします。足りない欄は、すぐ下に、赤い字で、何のために要るかを書き、最初の欄へ移します。申し込んだ後は、欄を消して、日と時刻、案内する人、服を出します。この控えは、後で上の仕事を替えても、申し込んだ時のままにします。',
       mine:'「来られない時」まで書く＝申し込む前の、いちばんの心配を先に消す。',
       changes:[['帰った後', '.kei, .daiya', '17:50は、3人とも帰った後', (S) => S.yoru()], ['満員の日', '.hi .no', '押せない理由を、その場所に書く'], ['見学の中身', '.nag', '選んだ仕事に合わせて替わる', (S) => S.kae(2)], ['まちがい', '.ken form', '何に使うかまで書く', (S) => S.kara()]],
       tries:[['空のまま申し込む', (S) => S.kara()]],
@@ -738,6 +761,7 @@ IT.bus = XS.item({
 ・組み方：題と説明、横長の景色、3人の帯（時刻のつまみ1つ）、選んだ1人の1日の表と紹介、3つの仕事の条件の表、見学の申し込みの順。
 ・動き：時刻の数を1つだけ持ち、そこから、バスの場所・時計の針・明かり・3人のいま・表の行を、1つの関数で描く。「1日を流して見る」で、ひとりでに進む。
 ・終わり方：見学を申し込むと、日と時刻、案内する人、服が出る。
+・続けて押した時：画面やボタンが入れかわってから0.35秒の間に来た押しは、受けつけない（次の画面のボタンを、まちがえて押させない）。
 ・入れない物：握手や笑顔の写真、「アットホーム」「成長できる」、大きな数字だけの実績、角の丸いカード、影、グラデーション。
 【中身】
 ${XS.list(BU1)}
@@ -773,8 +797,9 @@ const HITO = { 運行管理:[[290, '点呼'], [352, '始発を送り出す'], [5
 const yoko = (m) => (m - 240) / 840 * 100 + '%';
 for (const y of Object.values(HITO)) obi.insertAdjacentHTML('beforeend', '<div>' + y.slice(0, -1).map((r, i) => '<i style="left:' + yoko(r[0]) + ';width:calc(' + yoko(y[i + 1][0]) + ' - ' + yoko(r[0]) + ')"></i>').join('') + '</div>');
 // 描くのは、この1つだけ。時刻 m から、全部を出す
+let ima_m = 440, oshita = -999;
 function kaku(m){
-  t.value = m; hari.style.left = yoko(m); ji.textContent = Math.floor(m / 60) + ':' + String(Math.floor(m % 60)).padStart(2, '0');
+  ima_m = m; t.value = m; hari.style.left = yoko(m); ji.textContent = Math.floor(m / 60) + ':' + String(Math.floor(m % 60)).padStart(2, '0');
   const u = Math.min(1, Math.max(0, (m - 352) / 448)) * 10, ofuku = Math.abs((u + 1) % 2 - 1);   // 10本で、行ったり来たり
   basu.style.marginLeft = 'calc((100% - 46px) * ' + ofuku + ')';
   ima.innerHTML = Object.entries(HITO).map(([n, y]) => { const r = y.filter((x) => x[0] <= m).pop(); return '<li>' + n + '：' + (!r ? 'まだ来ていません' : r[1] || '帰りました') + '</li>'; }).join('');
@@ -782,7 +807,10 @@ function kaku(m){
 let id = 0; const tomeru = () => { cancelAnimationFrame(id); id = 0; naga.textContent = '流して見る'; };
 t.oninput = () => { tomeru(); kaku(+t.value); };
 naga.onclick = () => {
-  if (id) return tomeru(); naga.textContent = '止める'; let mae = performance.now(), m = +t.value >= 1080 ? 270 : +t.value;
+  if (performance.now() - oshita < 350) return; oshita = performance.now();   // 続けて押した分は、受けつけない
+  if (id) return tomeru();
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return kaku(Object.values(HITO).flat().map((r) => r[0]).sort((a, b) => a - b).find((x) => x > ima_m) || 270);   // 流さずに、次の出来事へ
+  naga.textContent = '止める'; let mae = performance.now(), m = ima_m >= 1080 ? 270 : ima_m;
   const susumu = (now) => { m += (now - mae) / 1000 * 75; mae = now; kaku(Math.min(1080, m)); if (m >= 1080) return tomeru(); id = requestAnimationFrame(susumu); }; id = requestAnimationFrame(susumu);
 };
 kaku(440);
@@ -808,7 +836,7 @@ const hagakiHTML = `
     <div class="ka ate"><p class="hito"></p><i class="sen"></i><div class="kitte"></div><div class="keshi">${KESHI}</div><p class="yubin" aria-hidden="true">${'<i></i>'.repeat(7)}</p><p class="ato2"></p><p class="sashi"></p></div></div></div></div>
   <p class="uraw"><button type="button" class="ura"></button></p>
   <form class="g g0" novalidate><div class="dai"><h5><span>登録しながら、</span><span>1枚目のはがきを</span><span>作ります</span></h5><p class="setsu">スマホで書いたひとことを、紙の<span class="nb">はがき</span>にして届けます。1枚目は0円、2枚目からは1枚220円です。</p></div>
-    <div class="ran" data-box><div><p class="f"><label for="ID-n">名前</label><input id="ID-n" type="text" autocomplete="nickname" aria-describedby="ID-h0 ID-e0"><small id="ID-h0">はがきの差出人になります。ふだんの呼び名でかまいません。</small></p><p class="err" id="ID-e0" hidden></p></div>
+    <div class="ran" data-box><div><p class="f"><label for="ID-n">名前</label><input id="ID-n" type="text" autocomplete="nickname" aria-describedby="ID-h0 ID-e0"><small id="ID-h0">はがきの差出人。ふだんの呼び名で、16文字まで。</small></p><p class="err" id="ID-e0" hidden></p></div>
       <div><p class="f"><label for="ID-m">メール</label><input id="ID-m" type="email" autocomplete="email" inputmode="email" aria-describedby="ID-h1 ID-e1"><small id="ID-h1">確認の数字を送ります。</small></p><p class="err" id="ID-e1" hidden></p></div>
       <div><p class="f pw"><label for="ID-p">パスワード</label><input id="ID-p" type="password" autocomplete="new-password" aria-describedby="ID-h2 ID-e2"><button type="button" class="mise" aria-pressed="false">見せる</button><small id="ID-h2"><output></output></small></p><p class="err" id="ID-e2" hidden></p></div>
       <button type="submit" class="go">確認の数字を受けとる</button></div></form>
@@ -827,7 +855,7 @@ const hagakiHTML = `
 
 function hagaki(S){
   font('Zen+Maru+Gothic:wght@500;700&family=Klee+One:wght@600');
-  const { $, $$, data:D } = S, root = S.root; ids(S); if (!D.v) Object.assign(D, { v:['', '', '', '', ''], s:0, e:0, k:0, mis:0, men:0 });   // v ＝ 名前・メール・パスワード・相手・ひとこと
+  const { $, $$, data:D } = S, root = S.root; ids(S); mamoru(S); if (!D.v) Object.assign(D, { v:['', '', '', '', ''], s:0, e:0, k:0, mis:0, men:0 });   // v ＝ 名前・メール・パスワード・相手・ひとこと
   const g = $$('.g'), mi = $('.mi'), ha = $('.ha'), inp = [...$$('.g0 .f input'), $('.g2 .f input'), $('.g2 textarea')], kd = $('.kf input'), er = $$('.err'), card = $('.card'), ke = $('.keshi');
   const bar = (o, n) => { if (o.textContent !== n) o.textContent = n; };
   const bad = (i, t) => { er[i].textContent = t; er[i].hidden = !t; [inp[0], inp[1], inp[2], kd, inp[3], inp[4]][i].setAttribute('aria-invalid', String(!!t)); };
@@ -840,12 +868,22 @@ function hagaki(S){
   }
   const koko = (q) => { if (ima) ima.classList.remove('koko'); ima = q ? $(q) : null; if (ima) ima.classList.add('koko'); yoru(); };
   { const f = () => yoru(); window.addEventListener('scroll', f, { passive:true }); S.offs.push(() => window.removeEventListener('scroll', f)); }
+  /* 名前を、はがきの右半分（幅の41%）に入れる。1行だと小さくなりすぎる時は、2行に折る。12pxより小さくしない */
+  const NMAX = 16, nagasa2 = (s) => [...s.trim()].length, kiru = (s) => nagasa2(s) > NMAX ? [...s.trim()].slice(0, NMAX - 1).join('') + '…' : s.trim();
+  function namae(q, t, kara, dai){   // 書く場所, 入れる字, 何も無い時の字, いつもの大きさ（はがきの幅の%）
+    const e = $(q), n = [...(t || kara)].reduce((a, c) => a + (c.charCodeAt(0) < 256 ? .6 : 1), .2), s = 41 / n, ni = s < 3.6 || s * ha.clientWidth < 1200;
+    bar(e, t || kara); e.classList.toggle('kara', !t); e.classList.toggle('ni', ni); e.style.fontSize = `max(12px, ${min(ni ? 4.7 : dai, ni ? 41 / (ceil(n / 2) + .5) : s).toFixed(2)}cqw)`;
+  }
+  const kazu = (t) => [...t.replace(/\n/g, '')].length;   // 改行は、文字に数えない
   /* 入れた物を、はがきへ写す */
   function kaku(){
-    const [n, , p, a, t] = D.v, c = $('.ate'); bar($('.sashi'), n.trim() ? `${n.trim()}より` : 'あなたの名前'); $('.sashi').classList.toggle('kara', !n.trim());
-    bar($('.ato2'), a.trim() ? `${a.trim()} 様` : '相手の名前'); $('.ato2').classList.toggle('kara', !a.trim()); $('.ato2').style.fontSize = min(6.4, 40 / ([...a.trim()].length + 1.4)).toFixed(2) + 'cqw'; $('.sashi').style.fontSize = min(4.7, 40 / ([...n.trim()].length + 2.2)).toFixed(2) + 'cqw'; bar($('.hito'), t.trim() || 'ここに、ひとことが入ります'); $('.hito').classList.toggle('kara', !t.trim()); const h = $('.hito'); h.classList.remove('tsume'); h.classList.toggle('komaka', [...t].length > 28); h.classList.toggle('tsume', h.offsetTop + h.offsetHeight > c.clientHeight * .95); yoru(); c.classList.toggle('nagai', [...t].length > NAGA);
+    const [n, , p, a, t] = D.v, c = $('.ate'), h = $('.hito'), mn = kazu(t); namae('.sashi', n.trim() && kiru(n) + 'より', 'あなたの名前', 4.7); namae('.ato2', a.trim() && kiru(a) + ' 様', '相手の名前', 6.4);
+    bar($('.hito'), t.trim() || 'ここに、ひとことが入ります'); h.classList.toggle('kara', !t.trim());
+    // ひとこと：入りきらない時は、字を小さく、行をつめる。はがきに入るのは、どの幅でも、1行9文字の8行まで。こえた行の数を、D.gyo に入れる
+    const hami = () => c.clientHeight ? h.offsetTop + h.offsetHeight - c.clientHeight * .95 : 0; h.classList.remove('tsume'); h.classList.toggle('komaka', mn > 28); ['komaka', 'tsume'].forEach((x) => { if (hami() > 0) h.classList.add(x); });
+    D.gyo = max(0, round(h.offsetHeight / parseFloat(getComputedStyle(h).lineHeight)) - 8); yoru(); c.classList.toggle('nagai', mn > NAGA || D.gyo > 0);
     bar($('.pw small output'), p.length >= 8 ? '8文字以上あります' : p ? `あと${8 - p.length}文字` : '8文字以上。長いほど、見やぶられにくくなります'); $('.pw').classList.toggle('ok', p.length >= 8);
-    const r = NAGA - [...t].length; bar($('.g2 small output'), r >= 0 ? `あと${r}文字` : `${-r}文字多いです`);
+    const r = NAGA - mn; bar($('.g2 small output'), r < 0 ? `${-r}文字多いです` : D.gyo ? `${D.gyo}行多いです` : `あと${r}文字`);
     if ($('.omo').dataset.e !== String(D.e)){ $('.omo').dataset.e = D.e; $('.omo').innerHTML = eSvg(D.e); $('.kitte').innerHTML = eSvg(D.e); }
     $$('.es input').forEach((x, i) => { x.checked = i === D.e; });
   }
@@ -855,12 +893,12 @@ function hagaki(S){
   function osu(){ if (osuOff) osuOff(); ke.classList.add('on'); osuOff = S.tween(.46, (k) => { const a = clamp(k / .38, 0, 1), b = clamp((k - .38) / .62, 0, 1), z = lerp(1.9, 1, a * a); ke.style.transform = k < 1 ? `rotate(-9deg) scale(${z.toFixed(3)})` : ''; ke.style.opacity = k < 1 ? (.15 + .85 * a * a).toFixed(2) : ''; ha.style.transform = k < 1 && b > 0 ? `translateY(${(9 * sin(b * PI) * (1 - b)).toFixed(1)}px) rotate(${(-1.3 * sin(b * PI * 2) * (1 - b)).toFixed(2)}deg)` : ''; }, (k) => k); }
 
   /* ---- もう一度送るまでの待ち ---- */
-  let tm = 0; const sai = () => { const n = D.mat ? max(0, ceil((D.mat - Date.now()) / 1000)) : 0; bar($('.sai'), n ? `もう一度送る（あと${n}秒）` : '数字をもう一度送る'); $('.sai').disabled = n > 0; if (!n){ clearInterval(tm); tm = 0; } };
+  let tm = 0; const sai = () => { const n = D.mat ? max(0, ceil((D.mat - Date.now()) / 1000)) : 0; bar($('.sai'), n ? `もう一度送る（あと${n}秒）` : '数字をもう一度送る'); $('.sai').disabled = n > 0; $('.mihon .utsu').disabled = D.mis >= 5; $('.mk').classList.toggle('furui', D.mis >= 5); if (!n){ clearInterval(tm); tm = 0; } };
   const matsu = (sec) => { D.mat = S.has('done') ? Date.now() + sec * 1000 : 0; clearInterval(tm); tm = D.mat ? setInterval(sai, 500) : 0; sai(); };
   function okuru(){ D.k = D.sent ? (D.k + 1) % KODO.length : D.k; D.sent = 1; D.mis = 0; kd.value = ''; bad(3, ''); bar($('.kd'), KODO[D.k].replace(/(...)/, '$1 ')); matsu(20); }
 
   function gamen(s, focus){
-    D.s = s; g.forEach((x, i) => { x.hidden = i !== s; }); $$('.dan li').forEach((x, i) => { x.className = i < s ? 'sumi' : i === s ? 'ima' : ''; if (i === s) x.setAttribute('aria-current', 'step'); else x.removeAttribute('aria-current'); });
+    D.s = s; S.irekae(); g.forEach((x, i) => { x.hidden = i !== s; }); $$('.dan li').forEach((x, i) => { x.className = i < s ? 'sumi' : i === s ? 'ima' : ''; if (i === s) x.setAttribute('aria-current', 'step'); else x.removeAttribute('aria-current'); });
     ke.classList.toggle('on', s >= 2); bar($('.mto'), `${half(D.v[1]).trim() || 'namae@example.com'} に届いた数字を入れてください。`); bar($('.kd'), KODO[D.k].replace(/(...)/, '$1 ')); sai();
     if (s === 3) owari(); if (focus){ const h = g[s].querySelector('h5'); if (h){ h.focus({ preventScroll:true }); toTop(S); } }
   }
@@ -870,31 +908,32 @@ function hagaki(S){
       : `<div class="dai"><h5 tabindex="-1">${esc(a)}への1枚が、できました</h5><p class="setsu">このリンクを${esc(a)}に送ってください。住所を書いてもらうと、印刷に回ります。</p></div><div class="ran" data-box><div><div class="rin"><p>hitokoto.example/tk4m</p><button type="button" class="utsu">リンクを写す</button></div><button type="button" class="tx kaki">ひとことを直す</button></div><dl><div><dt>届く日</dt><dd>きょう住所がそろえば、${nichi(...HA0, 3)}</dd></div><div><dt>書き直し</dt><dd>住所がそろうまで、何度でも</dd></div><div><dt>お金</dt><dd>0円。2枚目から、1枚220円</dd></div></dl><button type="button" class="go mou">もう1枚書く</button></div>`;
   }
   const mail = (v) => !v ? 'メールを入れてください。確認の数字を送ります。' : mailOk(v) ? '' : v.includes('@') ? '「@」の後ろを確かめてください。例：namae@example.com' : '「@」がありません。例：namae@example.com';
-  const miru = [() => D.v[0].trim() ? '' : '名前を入れてください。差出人になります。', () => mail(half(D.v[1]).trim()), () => D.v[2].length >= 8 ? '' : D.v[2] ? `あと${8 - D.v[2].length}文字足してください。` : 'パスワードを決めてください。8文字以上です。', null, () => D.v[3].trim() ? '' : '相手の名前を入れてください。宛名になります。', () => { const n = [...D.v[4]].length; return !D.v[4].trim() ? 'ひとことを書いてください。下の書き出しも使えます。' : n > NAGA ? `${n - NAGA}文字へらしてください。はがきの左半分に入りきりません。` : ''; }];
-  const shiraberu = (L) => { if (!S.has('done')) return true; const e = L.map((i) => miru[i]()); L.forEach((i, j) => bad(i, e[j])); const j = e.findIndex(Boolean); if (j < 0) return true; const x = [inp[0], inp[1], inp[2], kd, inp[3], inp[4]][L[j]]; x.focus({ preventScroll:true }); toSee(S, x.closest('.f'), obi() + 40); toSee(S, er[L[j]]); S.say(e[j]); return false; };
+  const nagai = (v, t) => nagasa2(v) > NMAX ? `${nagasa2(v) - NMAX}文字へらしてください。${t}に入るのは、${NMAX}文字までです。` : '';
+  const miru = [() => D.v[0].trim() ? nagai(D.v[0], '差出人') : '名前を入れてください。差出人になります。', () => mail(half(D.v[1]).trim()), () => D.v[2].length >= 8 ? '' : D.v[2] ? `あと${8 - D.v[2].length}文字足してください。` : 'パスワードを決めてください。8文字以上です。', null, () => D.v[3].trim() ? nagai(D.v[3], '宛名') : '相手の名前を入れてください。宛名になります。', () => { const n = kazu(D.v[4]); return !D.v[4].trim() ? 'ひとことを書いてください。下の書き出しも使えます。' : n > NAGA ? `${n - NAGA}文字へらしてください。はがきの左半分に入りきりません。` : D.gyo ? `${D.gyo}行へらしてください。はがきに入るのは、8行までです。` : ''; }];
+  const shiraberu = (L) => { if (!S.has('done')) return true; const e = L.map((i) => miru[i]()); L.forEach((i, j) => bad(i, e[j])); const j = e.findIndex(Boolean); if (j < 0) return true; S.irekae(); const x = [inp[0], inp[1], inp[2], kd, inp[3], inp[4]][L[j]]; x.focus({ preventScroll:true }); toSee(S, x.closest('.f'), obi() + 40); toSee(S, er[L[j]]); S.say(e[j]); return false; };
 
   S.on('.g0', 'submit', (e) => { e.preventDefault(); if (!shiraberu([0, 1, 2])) return; okuru(); gamen(1, true); men(1); });
   S.on('.g1', 'submit', (e) => { e.preventDefault(); kakunin(); });
   S.on('.g2', 'submit', (e) => { e.preventDefault(); if (!shiraberu([4, 5])) return; D.ato = 0; gamen(3, true); men(1); });
   function kakunin(){
     const c = half(kd.value).replace(/\D/g, '');
-    if (S.has('done') && c !== KODO[D.k]){ if (c.length === 6) D.mis++; const n = 5 - D.mis; bad(3, D.mis >= 5 ? '5回ちがったので、この数字は使えなくなりました。新しい数字を送ってください。' : c.length < 6 ? `あと${6 - c.length}けたです。` : `数字がちがいます。いちばん新しいメールを見てください。あと\u2060${n}\u2060回試せます。`); if (D.mis >= 5){ D.mat = 0; sai(); } kd.focus({ preventScroll:true }); toSee(S, kd.closest('.f').parentNode, obi() + 24); S.say(er[3].textContent); return; }
-    gamen(2, true); men(1); osu(); S.say('確認できました。消印を押しました。'); clearTimeout(ftm); ftm = setTimeout(() => { if (D.s === 2 && !D.v[3] && !D.v[4]) men(0); }, S.still || !S.has('move') ? 0 : 1100);
+    if (S.has('done') && (c !== KODO[D.k] || D.mis >= 5)){ if (c.length === 6) D.mis++; const n = 5 - D.mis; bad(3, D.mis >= 5 ? '5回ちがったので、この数字は使えなくなりました。新しい数字を送ってください。' : c.length < 6 ? `あと${6 - c.length}けたです。` : `数字がちがいます。いちばん新しいメールを見てください。あと\u2060${n}\u2060回試せます。`); if (D.mis >= 5){ D.mat = 0; sai(); } S.irekae(); kd.focus({ preventScroll:true }); toSee(S, kd.closest('.f').parentNode, obi() + 24); S.say(er[3].textContent); return; }
+    gamen(2, true); men(1); osu(); S.say('確認できました。消印を押しました。'); clearTimeout(ftm); ftm = setTimeout(() => { if (D.s === 2 && !D.v[3] && !D.v[4] && !ima) men(0); }, S.still || !S.has('move') ? 0 : 1100);
   }
   let ftm = 0;
-  inp.forEach((x, i) => { x.value = D.v[i]; S.on(x, 'input', () => { D.v[i] = x.value; const j = i > 2 ? i + 1 : i; if (!er[j].hidden) bad(j, miru[j]()); kaku(); }); }); [...inp.slice(0, 3), kd, ...inp.slice(3)].forEach((x, i) => { S.on(x, 'focus', () => { if (KOKO[i]) men(1); koko(KOKO[i]); }); S.on(x, 'blur', () => koko(null)); });
+  inp.forEach((x, i) => { x.value = D.v[i]; S.on(x, 'input', () => { D.v[i] = x.value; const j = i > 2 ? i + 1 : i; kaku(); if (!er[j].hidden || (S.has('done') && j !== 1 && i % 3 === 0 && nagasa2(x.value) > NMAX)) bad(j, miru[j]()); }); }); [...inp.slice(0, 3), kd, ...inp.slice(3)].forEach((x, i) => { S.on(x, 'focus', () => { if (KOKO[i]) men(1); koko(KOKO[i]); }); S.on(x, 'blur', () => koko(null)); });
   S.on(kd, 'input', () => { if (!er[3].hidden && D.mis < 5) bad(3, ''); if (half(kd.value).replace(/\D/g, '').length === 6 && D.mis < 5) kakunin(); });
   S.on('.es input', 'change', (e) => { D.e = +e.target.value; kaku(); men(0); });
   S.on(root, 'click', (e) => {
     const b = e.target.closest('button'); if (!b) return; const is = (c) => b.classList.contains(c);
-    if (is('mise')){ const on = inp[2].type === 'password'; inp[2].type = on ? 'text' : 'password'; bar(b, on ? 'かくす' : '見せる'); b.setAttribute('aria-pressed', String(on)); return; }
-    if (is('ura')) return men(1 - D.men);
+    if (is('mise')){ S.irekae(); const on = inp[2].type === 'password'; inp[2].type = on ? 'text' : 'password'; bar(b, on ? 'かくす' : '見せる'); b.setAttribute('aria-pressed', String(on)); return; }
+    if (is('ura')){ clearTimeout(ftm); S.irekae(); return men(1 - D.men); }
     if (is('nao')){ gamen(0, false); inp[1].focus({ preventScroll:true }); toSee(S, inp[1].closest('.f'), obi() + 40); return; }
-    if (is('sai')){ okuru(); kd.focus({ preventScroll:true }); S.say('新しい数字を送りました。'); return; }
+    if (is('sai')){ okuru(); S.irekae(); kd.focus({ preventScroll:true }); S.say('新しい数字を送りました。'); return; }
     if (is('ato')){ D.ato = 1; gamen(3, true); return; }
     if (is('kaki') || is('mou')){ if (is('mou')){ D.v[3] = D.v[4] = inp[3].value = inp[4].value = ''; D.e = (D.e + 1) % EH.length; } D.ato = 0; gamen(2, true); kaku(); men(is('mou') ? 0 : 1); return; }
     if (is('utsu')){ if (b.closest('.mihon')){ kd.value = KODO[D.k]; if (D.mis < 5) kakunin(); else kd.focus({ preventScroll:true }); return; } const t = b.closest('.rin').querySelector('p').textContent; if (navigator.clipboard) navigator.clipboard.writeText(t).catch(() => {}); bar(b, '写しました'); S.say('リンクを写しました。'); return; }
-    if (b.closest('.dashi')){ const t = inp[4], v = D.v[4].trim(); D.v[4] = t.value = v ? v + b.textContent : b.textContent; if (!er[5].hidden) bad(5, miru[5]()); kaku(); men(1); t.focus({ preventScroll:true }); t.setSelectionRange(t.value.length, t.value.length); }
+    if (b.closest('.dashi')){ S.irekae(); const t = inp[4], v = D.v[4].trim(); D.v[4] = t.value = v ? v + b.textContent : b.textContent; kaku(); if (!er[5].hidden) bad(5, miru[5]()); men(1); t.focus({ preventScroll:true }); t.setSelectionRange(t.value.length, t.value.length); }
   });
   S.onStep(() => { er.forEach((_, i) => bad(i, '')); if (!S.has('done')){ D.mat = 0; } sai(); if (!D.te) men(D.s ? D.men : 0); });
 
@@ -918,22 +957,22 @@ function hagaki(S){
 
 const HK1 = [
   ['進み方', '登録、確認、1枚目、の3つ。いまどこかを、上に3つの言葉で見せる。1画面に、する事は1つ'],
-  ['登録', '題「[[登録しながら、1枚目のはがきを作ります]]」、説明「[[スマホで書いたひとことを、紙のはがきにして届けます。1枚目は0円、2枚目からは1枚220円です。]]」。欄は、名前（下に「[[はがきの差出人になります。ふだんの呼び名でかまいません。]]」）、メール、パスワード（8文字以上。欄の中に「見せる」）。ボタンは「[[確認の数字を受けとる]]」'],
+  ['登録', '題「[[登録しながら、1枚目のはがきを作ります]]」、説明「[[スマホで書いたひとことを、紙のはがきにして届けます。1枚目は0円、2枚目からは1枚220円です。]]」。欄は、名前（下に「[[はがきの差出人。ふだんの呼び名で、16文字まで。]]」）、メール、パスワード（8文字以上。欄の中に「見せる」）。ボタンは「[[確認の数字を受けとる]]」'],
   ['確認', '6けたの数字の欄1つ。「メールを直す」「数字をもう一度送る」。見本なので、届いたメールの中身も画面に出す'],
-  ['1枚目', '題「[[1枚目を、だれに出しますか]]」。[[絵を4つ（船・梅・山・ねこ）から選ぶ]]、[[相手の名前]]、[[ひとこと（45文字まで）]]。書き出しの札は[[「元気ですか。」「ありがとう。」「会いに行きます。」]]。「今は書かずに、あとで書く」も置く'],
+  ['1枚目', '題「[[1枚目を、だれに出しますか]]」。[[絵を4つ（船・梅・山・ねこ）から選ぶ]]、[[相手の名前]]、[[ひとこと（45文字、8行まで）]]。書き出しの札は[[「元気ですか。」「ありがとう。」「会いに行きます。」]]。「今は書かずに、あとで書く」も置く'],
   ['できた後', '[[相手に送るリンク。相手が住所を書く]]。[[きょう住所がそろえば、3月5日（金）に届く]]（きょうは2027年3月2日）。書き直しは、住所がそろうまで何度でも'],
   ['はがき', '横148・縦100の割合。絵の面と、宛名の面（左半分にひとこと、右半分に切手・郵便番号のわく・相手の名前・差出人）。題の下に、面を替えるボタン「宛名の面を見る」'],
   ['つながり', '名前は差出人、絵は切手にも、確認の数字は消印になる。書いている間は、はがきのその場所を点線で囲む'],
   ['スマホ', '題、はがき、欄の順に縦1列。欄を打つ間、はがきの、いま書いている所だけが、上に付いてくる'],
 ];
-const HK2 = [['画面の書体', 'Zen Maru Gothic。太さは700と500'], ['はがきの書体', 'Klee One 600。はがきの中だけ'], ['題', '28px（スマホ23px）'], ['欄の字', '17px。確認の数字は26pxで、字の間を広げる'], ['説明', '15px。欄の下の説明は13px'], ['はがきの字', 'はがきの幅の4.7%（ひとことが28文字をこえたら4.15%。12pxより小さくしない）。相手の名前は6.4%で、長い時は入る大きさまで小さくする']];
+const HK2 = [['画面の書体', 'Zen Maru Gothic。太さは700と500'], ['はがきの書体', 'Klee One 600。はがきの中だけ'], ['題', '28px（スマホ23px）'], ['欄の字', '17px。確認の数字は26pxで、字の間を広げる'], ['説明', '15px。欄の下の説明は13px'], ['はがきの字', 'はがきの幅の4.7%（ひとことが28文字か6行をこえたら4.15%、1行9文字。12pxより小さくしない）。相手の名前は6.4%、差出人は4.7%。名前が長い時は、小さくしすぎず、2行に折る']];
 const HK3 = [['空色', '#b5daee。はがきと題を置く面'], ['紺', '#14305f。字と、押すボタン'], ['朱', '#d8401f。消印と郵便番号のわく、絵の中の旗や花'], ['白', '欄の段と、はがき'], ['まちがいの字', '#b92f12']];
 const HK4 = [['絵4つ', '[[けむりを出す船、枝の梅と鳥、雪の山と朱の日、窓べのねこ]]。空・紺・朱・白の4色だけ。線でふち取りしない'], ['切手', '選んだ絵の小さい写し。ふちに、切り取りの穴'], ['消印', '二重の丸に「27.3.2」、右に波の線4本。朱']];
 const HK5 = [['裏返り', '0.55秒。名前や相手を書く時は宛名の面、絵を選ぶ時は絵の面'], ['消印', '0.46秒。1.9倍の大きさから下り、0.17秒で当たる'], ['当たった後', 'はがきが9pxしずみ、1.3度かたむいて戻る'], ['裏に戻るまで', '消印を見せてから、1.1秒で絵の面へ']];
 const HK6 = [
-  ['パスワード', '打つたびに「あと3文字」、足りたら「8文字以上あります」'], ['数字がちがう', '「数字がちがいます。いちばん新しいメールを見てください。あと4回試せます。」5回ちがったら、新しい数字を送ってもらう'],
+  ['パスワード', '打つたびに「あと3文字」、足りたら「8文字以上あります」'], ['数字がちがう', '「数字がちがいます。いちばん新しいメールを見てください。あと4回試せます。」5回ちがったら、その数字は使えなくして、新しい数字を送ってもらう'],
   ['もう一度送る', '20秒待つと押せる。残りの秒を出す'], ['登録ずみのメール', '同じ文と同じ画面で進める。だれが登録しているかを、外から分からないようにする'],
-  ['長いひとこと', '切らずに「3文字多いです」。はがきの字も赤くする'], ['あとで書く', '書きかけを取っておき、「1枚目を書く」だけを出す'],
+  ['長いひとこと', '切らずに「3文字多いです」「2行多いです」と出し、そのままでは作れない。はがきの字も赤くする'], ['長い名前', '16文字まで。こえたら「2文字へらしてください。差出人に入るのは、16文字までです。」'], ['続けて押した時', '画面が替わってすぐの、続けて押した分は受けつけない'], ['あとで書く', '書きかけを取っておき、「1枚目を書く」だけを出す'],
 ];
 const HKN = '登録で入れた物が、そのまま[[1枚目のはがき]]になる、会員登録と最初の案内を作ります。';
 
@@ -946,7 +985,7 @@ IT.hagaki = XS.item({
   html:hagakiHTML, build:hagaki,
   steps:[
     { id:'frame', now:'上に大きなはがき、下に欄。1画面でする事は1つ。', facts:HK1,
-      ask:HKN + '主役は、画面の6割の幅で置く[[はがき]]1枚です。左に題と説明をそえ、欄は、その下の1段に横へ並べます。登録、メールの確認、[[1枚目]]を書く、の3つが、同じ場所で順に替わります。名前を打つと差出人が、絵を選ぶと絵と切手が、すぐ[[はがき]]に入ります。登録が終わったら、使い方の説明ではなく、[[1枚目]]を書く画面へ進めます。まず灰色の線と14pxの文字だけで作ります。',
+      ask:HKN + '主役は、画面の半分をこえる幅で置く[[はがき]]1枚です。左に題と説明をそえ、欄は、その下の1段に横へ並べます。登録、メールの確認、[[1枚目]]を書く、の3つが、同じ場所で順に替わります。名前を打つと差出人が、絵を選ぶと絵と切手が、すぐ[[はがき]]に入ります。登録が終わったら、使い方の説明ではなく、[[1枚目]]を書く画面へ進めます。まず灰色の線と14pxの文字だけで作ります。',
       mine:'はがき＝その人が最初に作る物（1曲目、最初の予定、最初の写真）。差出人＝登録の名前が使われる場所。',
       uses:[['ui-components/nav', 'ステッパー（進捗ステップ）', '登録・確認・1枚目の、いまいる所だけを濃くしました。', '.dan'], ['ux-writing/notices', 'はじめての案内（オンボーディング）', '説明の画面の代わりに、1枚目を作ってもらいます。', '.mi']] },
     { id:'type', now:'画面は丸い書体、はがきの中だけ、手で書いたような書体。', facts:HK2,
@@ -967,22 +1006,23 @@ IT.hagaki = XS.item({
       tries:[['裏返す', (S) => S.kaesu(), '.mi'], ['名前を入れてみる', (S) => S.namae(), '.mi']],
       uses:[['motion-design/mark', '燻製小屋の焼き印：押す秒数で、しるしの濃さとにじみが変わる', '上から押しつけて、しるしを残す動きを借りました。', '.mi'], ['showcase/learn', '単語カード：紙がしなって裏返り、左右の山が高くなる', '1枚の紙の両面として、表と裏をつなげました。', '.ura']] },
     { id:'done', now:'数字のまちがい、長すぎるひとこと、あとで書く時を足した。', facts:HK6, open:(S) => S.kara(),
-      ask:'途中でやめたくなる所を、先に直します。パスワードは、打つたびに、あと何文字かを出します。数字がちがう時は、どのメールを見るかと、あと何回試せるかを書いてください。「もう一度送る」は、すぐには押せなくして、残りの秒を見せます。ひとことが長い時は、勝手に切らず、何文字多いかを出します。「あとで書く」を選んでも、登録はできています。',
+      ask:'途中でやめたくなる所を、先に直します。パスワードは、打つたびに、あと何文字かを出します。数字がちがう時は、どのメールを見るかと、あと何回試せるかを書いてください。「もう一度送る」は、すぐには押せなくして、残りの秒を見せます。ひとことが長い時は、勝手に切らず、何文字、何行多いかを出します。「あとで書く」を選んでも、登録はできています。',
       mine:'「あとで」の道＝急いでいる人も、登録までは終えられる。戻る所を1つ残しておく。',
       changes:[['数字ちがい', '.g1 .ran', '何を見て、あと何回か', (S) => S.chigau()], ['1枚目を書く', '.g2 .ran', '書いた物が、はがきにすぐ入る', (S) => S.ichimai()], ['できた', '.g3 .ran', '相手に送るリンクと、届く日', (S) => S.dekita()], ['あとで書く', '.g3 .dai', '登録だけで終えても、困らない', (S) => S.atode()]],
       tries:[['空のまま進む', (S) => S.kara()]],
       uses:[['ui-components/input', '認証コード入力（OTP）', '6けたは1つの欄にまとめ、写して貼れるようにしました。', '.ran'], ['security/auth', 'メールアドレスの確認', '本人のメールと分かってから、登録を終わらせます。', '.ran'], ['motion/state', '入力エラー（震え＋メッセージ）', '震えは使わず、欄のわくと、すぐ下の文だけで伝えます。', '.ran']] },
   ],
   fixes:[
-    ['まん中に白い箱が1つ、その中に欄が並ぶだけの、どこにでもある登録の画面になった。', '白い箱は使わないでください。この人が最初に作る[[はがき]]を、画面の6割の幅で、上に大きく1枚置きます。欄はその下の1段に横へ並べ、打った字を、その場で[[はがき]]の決まった場所へ写します。'],
+    ['まん中に白い箱が1つ、その中に欄が並ぶだけの、どこにでもある登録の画面になった。', '白い箱は使わないでください。この人が最初に作る[[はがき]]を、画面の半分をこえる幅で、上に大きく1枚置きます。欄はその下の1段に横へ並べ、打った字を、その場で[[はがき]]の決まった場所へ写します。'],
     ['裏返した時に、裏の字が左右逆に見えたり、両方の面が重なって見えたりする。', '表と裏を同じ場所に重ね、裏の面だけを先に Y の向きへ180度回しておきます。両方に「backface-visibility: hidden」、親に「transform-style: preserve-3d」を付け、回すのは親だけにしてください。'],
   ],
-  recipe:[['組み方', '上は空色で、左296pxに題、右にはがき。下は白い段に、欄を横1列'], ['はがき', '画面の6割の幅、2度かたむけ、下の段に少し重ねる'], ['裏返り', '0.55秒、cubic-bezier(.4, .05, .2, 1)'], ['消印', '1.9倍から1倍へ、0.17秒。9度かたむける'], ['書体', '画面は Zen Maru Gothic、はがきは Klee One']],
+  recipe:[['組み方', '上は空色で、左296pxに題、右にはがき。下は白い段に、欄を横1列'], ['はがき', '画面の半分をこえる幅、2度かたむけ、下の段に少し重ねる'], ['裏返り', '0.55秒、cubic-bezier(.4, .05, .2, 1)'], ['消印', '1.9倍から1倍へ、0.17秒。9度かたむける'], ['書体', '画面は Zen Maru Gothic、はがきは Klee One']],
   reduce:'はがきは、すぐに裏の面へ替わります。消印は、下りてくる動きなしで付きます。',
   prompt:`${HKN}HTML・CSS・JavaScript だけの1ページで、外部の画像は使いません。
-・組み方：上の空色の面に、画面の6割の幅のはがきを1枚置いて主役にし、左に題と説明。その下の白い段に、欄を横1列。登録、メールの確認、1枚目を書く、できた、の順に、同じ場所で替わる。
+・組み方：上の空色の面に、画面の半分をこえる幅のはがきを1枚置いて主役にし、左に題と説明。その下の白い段に、欄を横1列。登録、メールの確認、1枚目を書く、できた、の順に、同じ場所で替わる。
 ・動き：確認の数字が合うと、大きな消印が上から下りて切手に当たる。はがきは、書く欄に合わせて裏返る。
 ・終わり方：最初の1枚ができていて、相手に送るリンクが出る。
+・続けて押した時：画面やボタンが入れかわってから0.35秒の間に来た押しは、受けつけない（次の画面のボタンを、まちがえて押させない）。
 ・入れない物：まん中の白い箱、影、紫のグラデーション、使い方の説明を何枚もめくらせる画面、紙ふぶき。
 【中身】
 ${XS.list(HK1)}
@@ -1005,14 +1045,14 @@ ${XS.list(HK6)}`,
   .men{ position:absolute; inset:0; padding:20px; box-sizing:border-box; background:#fff; backface-visibility:hidden; }
   .e{ background:linear-gradient(#a8d3ea 62%, #14305f 62%); border:12px solid #fff; }
   .ate{ transform:rotateY(180deg); }          /* 裏の面だけ、先に回しておく */
-  #sashi{ position:absolute; right:24px; bottom:18px; font-size:26px; }
-  #keshi{ position:absolute; right:30px; top:22px; width:96px; line-height:96px; font-size:20px; text-align:center; color:#d8401f; border:4px double; border-radius:50%; opacity:0; rotate:-9deg; }
+  #sashi{ position:absolute; right:20px; bottom:16px; width:58%; text-align:right; font-size:clamp(13px, 4.4vw, 22px); line-height:1.3; line-break:loose; overflow-wrap:anywhere; }   /* 長い名前は、小さくせず2行に折る */
+  #keshi{ position:absolute; right:8%; top:8%; display:grid; place-items:center; width:clamp(64px, 22vw, 96px); aspect-ratio:1; font-size:clamp(14px, 4.4vw, 20px); color:#d8401f; border:4px double; border-radius:50%; opacity:0; rotate:-9deg; }
   input, button{ min-height:48px; padding:0 12px; font:inherit; box-sizing:border-box; } label{ display:block; margin-top:16px; }
   @media (prefers-reduced-motion:reduce){ .card{ transition:none; } }
 </style>
 <div class="ha"><div class="card" id="card"><div class="men e"></div>
   <div class="men ate"><span id="keshi">27.3.2</span><span id="sashi"></span></div></div></div>
-<label>名前<br><input id="na" autocomplete="nickname"></label>
+<label>名前（16文字まで）<br><input id="na" maxlength="16" autocomplete="nickname"></label>
 <label>6けたの数字（見本は 482913）<br><input id="kazu" inputmode="numeric" autocomplete="one-time-code"></label>
 <p id="hen" role="status"></p><button id="kaesu">裏返す</button>
 <script>
@@ -1024,7 +1064,7 @@ kazu.oninput = () => {
   const c = kazu.value.normalize('NFKC').replace(/[^0-9]/g, '');   // 全角でも、間が空いていても読む
   if (c.length < 6){ hen.textContent = 'あと' + (6 - c.length) + 'けた'; return; }
   if (c !== '482913'){ hen.textContent = '数字がちがいます。いちばん新しいメールを見てください。'; return; }
-  hen.textContent = '確認できました。'; men(true); keshi.style.opacity = 1;
+  hen.textContent = '確認できました。'; kazu.readOnly = true; men(true); keshi.style.opacity = 1;
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   keshi.animate([{ scale:1.9, opacity:.15 }, { scale:1, opacity:1 }], { duration:170, easing:'ease-in' });
   document.querySelector('.ha').animate([{ translate:'0 0' }, { translate:'0 9px', rotate:'-1.3deg' }, { translate:'0 0' }], { duration:290, delay:170, easing:'ease-out' });
@@ -1066,16 +1106,17 @@ const hon = (i) => { const n = max(3, round(YOMI[i].n / 50)); return `<span clas
 const tate = (s) => s.split('/').map((l) => `<span>${l.replace(/\d+/g, (d) => `<i>${d}</i>`)}</span>`).join(''), yoko2 = (s) => s.split('/').map((l) => `<span>${l}</span>`).join('');
 const kiji = (i) => { const k = YOMI[i]; return `<button type="button" class="ki" data-i="${i}"><span class="pic">${eK(i)}</span><b class="kt">${yoko2(k.t)}</b><span class="mt">${hon(i)}<span>${BUN2[k.b]}<br>${jikan(k.n)}</span></span></button>`; };
 const kadoHTML = `
-<div class="top"><header class="dai" data-box><h3><span>か</span><span>ど</span></h3><p class="an">町の角の、小さな仕事を読む</p><p class="hiz">2027年<br>${nichi(...KD0)}</p></header>
-  <section class="ichi" data-box aria-label="今週の1本"><button type="button" class="ki1" data-i="0"><b class="ti">${tate(YOMI[0].t)}</b><span class="pic" data-pic="夜明け前の豆腐屋">${eK(0)}</span><span class="li">${YOMI[0].s}</span><span class="mt">${hon(0)}<span>${BUN2[0]}<br>${jikan(YOMI[0].n)}</span></span><span class="yo"><output>読む</output></span></button></section>
+<div class="top"><header class="dai" data-box><h3><span>か</span><span>ど</span></h3><p class="an">町の角の、小さな仕事を読む</p><p class="hiz">2027年${nichi(...KD0)}</p></header>
+  <section class="ichi" data-box aria-label="今週の1本"><button type="button" class="ki1" data-i="0"><b class="ti">${tate(YOMI[0].t)}</b><span class="pic" data-pic="夜明け前の豆腐屋">${eK(0)}</span><span class="li">${YOMI[0].s.replace('夜明け前', '夜\u2060明け前')}</span><span class="mt">${hon(0)}<span>${BUN2[0]}<br>${jikan(YOMI[0].n)}</span></span><span class="yo"><output>読む</output></span></button></section>
   <section class="hoka" data-box aria-label="ほかの記事"><div class="saga"><h5>ほかの8本</h5><div class="bu" role="radiogroup" aria-label="分類">${['すべて', ...BUN2].map((n, i) => `<label><input type="radio" name="ID-b" value="${i - 1}"><span>${n}<small>${i ? YOMI.filter((k, j) => j && k.b === i - 1).length : YOMI.length - 1}</small></span></label>`).join('')}</div><p class="sg"><label for="ID-q">言葉でさがす</label><input id="ID-q" type="search" autocomplete="off" enterkeyhint="search"></p></div>
+    <p class="han"><span class="hon" aria-hidden="true"><i class="aka"></i><i class="aka"></i><i></i><i></i></span><span>線の束は、記事の長さ（1本が50文字）。読んだ所まで、赤くなります。</span></p>
     <p class="nan"><output></output></p><ul class="nar">${YOMI.map((_, i) => `<li data-i="${i}"${i ? '' : ' hidden'}>${kiji(i)}</li>`).join('')}</ul><div class="nashi" hidden></div></section></div>
 <article class="yomu" data-box hidden></article>
 <footer>「かど」と、出てくる町・店・人は、すべて架空です。</footer>`;
 
 function kado(S){
   font('Kaisei+Tokumin:wght@800&family=Zen+Old+Mincho:wght@400;700');
-  const { $, $$, data:D } = S, root = S.root; ids(S); if (!D.y) Object.assign(D, { y:YOMI.map(() => 0), b:-1, q:'', j:1, i:-1 });   // y ＝ どこまで読んだか（0〜1）
+  const { $, $$, data:D } = S, root = S.root; ids(S); mamoru(S); if (!D.y) Object.assign(D, { y:YOMI.map(() => 0), b:-1, q:'', j:1, i:-1 });   // y ＝ どこまで読んだか（0〜1）
   const bar = (o, n) => { if (o.textContent !== n) o.textContent = n; }, li = $$('.nar li'), q = $('.sg input'), yo = $('.yomu'), top = $('.top');
   const nuru = (e, k) => { const L = e.querySelectorAll('i'), n = k >= .99 ? L.length : floor(k * L.length); L.forEach((x, i) => x.classList.toggle('on', i < n)); };
   const nokori = (i, k = D.y[i]) => jikan(YOMI[i].n * (1 - k)), yonda = (i) => D.y[i] >= .99;
@@ -1115,33 +1156,35 @@ function kado(S){
   }
   let modoY = 0;
   function hiraku(i, src, sc = true){
-    const from = src && src.querySelector('.pic').getBoundingClientRect(); if (D.i < 0) modoY = root.getBoundingClientRect().top; D.i = i; kaku(i); top.hidden = true; yo.hidden = false; const y0 = D.y[i];
+    const from = src && src.querySelector('.pic').getBoundingClientRect(); if (D.i < 0) modoY = root.getBoundingClientRect().top; S.irekae(); D.i = i; kaku(i); top.hidden = true; yo.hidden = false; const y0 = D.y[i];
     if (sc) toTop(S); utsusu(from, yo.querySelector('.pic'), [$('.hd'), $('.wa'), $('.tsugi')]); if (sc) $('.hd h5').focus({ preventScroll:true });
     if (sc && y0 > .04 && y0 < .97 && S.has('done')){ const h = $('.hon2').getBoundingClientRect(); window.scrollBy({ top:h.top + h.height * y0 - innerHeight * .62, behavior:'instant' }); const p = [...$('.hon2').children].find((e) => e.getBoundingClientRect().bottom > innerHeight * .5); if (p) koko(p.getBoundingClientRect().top, parseFloat(getComputedStyle(p).lineHeight)); S.say('前に読んだ所から始めます。'); }
     okuri();
   }
   function modoru(sc = true){
-    if (D.i < 0) return; const i = D.i, from = yo.querySelector('.pic').getBoundingClientRect(); okuri(); D.i = -1; yo.hidden = true; top.hidden = false; shirushi(); const b = i ? li[i].querySelector('.ki') : $('.ki1');
-    if (sc && !(modoY > cover(S))) window.scrollBy({ top:root.getBoundingClientRect().top - modoY, behavior:'instant' }); utsusu(from, b.querySelector('.pic'), []); if (sc) b.focus({ preventScroll:true });
+    if (D.i < 0) return; const i = D.i, from = yo.querySelector('.pic').getBoundingClientRect(); okuri(); D.i = -1; S.irekae(); yo.hidden = true; top.hidden = false; shirushi(); const b = i ? li[i].querySelector('.ki') : $('.ki1');
+    if (sc && !(modoY > cover(S))) window.scrollBy({ top:root.getBoundingClientRect().top - modoY, behavior:'instant' }); utsusu(from, b.querySelector('.pic'), []); if (sc) (i && li[i].hidden ? $('.bu input:checked') || q : b).focus({ preventScroll:true });   // 「次に読むなら」から、しぼりこみの外の記事へ進んだ時
   }
   /* 文字の大きさ：窓のまん中の行を覚え、替えた後に、同じ高さへ戻す */
   function gyo(){
-    const h = $('.hon2').getBoundingClientRect(), y = clamp(innerHeight * .46, cover(S) + 40, innerHeight - 40), x = h.left + 6; if (h.top > y || h.bottom < y) return null;
+    const h = $('.hon2').getBoundingClientRect(), y = clamp(innerHeight * .46, cover(S) + 40, innerHeight - 40), x = h.left + 6; if (h.top > y) return null; if (h.bottom < y) return $('.tsugi');   // 本文の下を見ている時は、「次に読むなら」を動かさない
     let r = null; if (document.caretPositionFromPoint){ const c = document.caretPositionFromPoint(x, y); if (c){ r = document.createRange(); r.setStart(c.offsetNode, c.offset); } } else if (document.caretRangeFromPoint) r = document.caretRangeFromPoint(x, y);
     if (!r || !$('.hon2').contains(r.startContainer) || r.startContainer.nodeType !== 3) return null; r.setEnd(r.startContainer, min(r.startContainer.length, r.startOffset + 1)); return r;
   }
   let kOff = null; function koko(y, h){ const e = $('.koko'); if (!e) return; const b = $('.hon2').getBoundingClientRect(), r = root.getBoundingClientRect(); e.style.left = b.left - r.left - (S.nar ? 9 : 16) + 'px'; e.style.top = y - r.top + 'px'; e.style.height = h + 'px'; e.style.opacity = 1; clearTimeout(kOff); kOff = setTimeout(() => { e.style.opacity = 0; }, 1500); }
-  let jOff = null;
+  let jOff = null, mae = null;   // mae ＝ 前に覚えた字と、その高さ。読む人がページを動かしていなければ、続けて替えても同じ字を使う
   function kaeru(j){
-    if (jOff) jOff(); const g = gyo(), a = JI[D.j], b = JI[j], y0 = g && g.getBoundingClientRect().top; D.j = j;
+    if (jOff) jOff(); if (!mae || !yo.contains(mae.g.startContainer || mae.g) || abs(mae.g.getBoundingClientRect().top - mae.y) > 3){ const n = gyo(); mae = n && { g:n, y:n.getBoundingClientRect().top }; }
+    const g = mae && mae.g, a = JI[D.j], b = JI[j], y0 = mae && mae.y; D.j = j;
     const awase = () => { if (!g) return; const d = g.getBoundingClientRect().top - y0; if (abs(d) > .5) window.scrollBy({ top:d, behavior:'instant' }); };
-    jOff = S.tween(.32, (k) => { root.style.setProperty('--ji', (k >= 1 ? b : lerp(a, b, k)).toFixed(2) + 'px'); awase(); if (g){ const r = g.getBoundingClientRect(); koko(r.top - 5, r.height + 10); } if (k >= 1) okuri(); });
+    jOff = S.tween(.32, (k) => { root.style.setProperty('--ji', (k >= 1 ? b : lerp(a, b, k)).toFixed(2) + 'px'); awase(); if (g && g.startContainer){ const r = g.getBoundingClientRect(); koko(r.top - 5, r.height + 10); } if (k >= 1) okuri(); });
     S.say(`文字を「${'小中大'[j]}」にしました。`);
   }
 
   S.on('.bu input', 'change', (e) => { D.b = +e.target.value; D.q = q.value = ''; narabe(true); S.say(`${D.b < 0 ? 'すべて' : BUN2[D.b]}。${li.filter((x) => !x.hidden).length}本。`); });
   let sT = 0; S.on(q, 'input', () => { D.q = q.value; const n = narabe(true); clearTimeout(sT); sT = setTimeout(() => S.say(n ? `${n}本あります。` : 'ありません。'), 600); });
-  S.on(root, 'click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.i) return hiraku(+b.dataset.i, b); if (b.classList.contains('modo')) return modoru(); if ('w' in b.dataset){ D.q = q.value = b.dataset.w; if (!D.q) D.b = -1; narabe(true); q.focus({ preventScroll:true }); } });
+  S.on(root, 'click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.i) return hiraku(+b.dataset.i, b); if (b.classList.contains('modo')) return modoru(); if ('w' in b.dataset){ S.irekae(); D.q = q.value = b.dataset.w; if (!D.q) D.b = -1; narabe(true); q.focus({ preventScroll:true }); } });
+  S.on(root, 'keydown', (e) => { if (e.key === 'Escape' && D.i >= 0) modoru(); });   // Escでも一覧へ。本物のサイトでは、history.pushState と popstate も使い、ブラウザの「戻る」でも閉じる
   S.on(root, 'change', (e) => { if (e.target.closest('.ji')) kaeru(+e.target.value); });
   const roll = () => okuri(); window.addEventListener('scroll', roll, { passive:true }); S.offs.push(() => window.removeEventListener('scroll', roll));
   q.value = D.q; narabe(); moji(D.j); if (D.i >= 0){ kaku(D.i); top.hidden = true; yo.hidden = false; okuri(); } shirushi();
@@ -1153,7 +1196,7 @@ function kado(S){
   let rt = 0; const ato = (f, t) => { clearTimeout(rt); rt = setTimeout(f, t); };
   let mihon = 0, y0 = 0, dan = S.step; const yameru = (e) => { if (!e.isTrusted) return; clearTimeout(rt); mihon = 0; }; S.on(root, 'pointerdown', yameru); S.on(root, 'keydown', yameru);   // 見本の動きの途中でさわったら、その人の操作を先に
   const tojiru = () => { mihon = 0; clearTimeout(rt); if (D.i === 0){ modoru(false); D.y[0] = y0; shirushi(); } }; S.onStep((n) => { if (mihon) tojiru(); if (n !== dan) kaesu(); dan = n; });
-  S.miseru = () => { if (D.i >= 0){ const g = gyo(), r = g && g.getBoundingClientRect(); if (r) koko(r.top - 5, r.height + 10); return; } y0 = D.y[0]; hiraku(0, $('.ki1'), false); D.y[0] = y0; mihon = 1; ato(tojiru, 900); };   // 記事を読んでいる時は、閉じずに、いまの行だけを示す
+  S.miseru = () => { if (D.i >= 0){ const g = gyo(), r = g && g.startContainer && g.getBoundingClientRect(); if (r) koko(r.top - 5, r.height + 10); return; } y0 = D.y[0]; hiraku(0, $('.ki1'), false); D.y[0] = y0; mihon = 1; ato(tojiru, 900); };   // 記事を読んでいる時は、閉じずに、いまの行だけを示す
   S.wake = (b) => { zero(); D.b = b; narabe(true); };
   S.sagasu = (w) => { zero(); D.q = q.value = w; narabe(true); };
   S.yomikake = () => { zero(); D.moto = D.y; D.y = [...MI]; shirushi(); };
@@ -1168,17 +1211,17 @@ const KK1 = [
   ['一覧の組み方', '右はしに縦の題字、その左に縦の見出しと大きな絵。下に「ほかの8本」を4列で。区切りは線だけ'],
   ['選び方', `8本のすぐ上に、分類「${['すべて 8', ...BUN2.map((n, j) => `${n} ${YOMI.filter((k, i) => i && k.b === j).length}`)].join('・')}」と、「言葉でさがす」の欄。題と本文の両方からさがす`],
   ['記事の組み方', '左に線の束と残りの時間（終わりは「読み終えました」）、右に本文（1行37字まで）。終わりに「次に読むなら」を3本。上に「一覧へ戻る」と、文字の大きさ小・中・大'],
-  ['長さの印', '細い横線の束。線1本が50文字。読む時間は1分に400文字、30秒きざみ（例「約1分半」）'],
+  ['長さの印', '細い横線の束。線1本が50文字。読む時間は1分に400文字、30秒きざみ（例「約1分半」）。8本のすぐ上に「[[線の束は、記事の長さ（1本が50文字）。読んだ所まで、赤くなります。]]」'],
   ['スマホ', '題字は横にして上へ。1本目だけ縦の見出しを残し、8本は絵を左に置いた1列。本文は左にそろえる'],
 ];
 const KK2 = [['見出し', 'Kaisei Tokumin 800。題字104px、1本目44px、記事の題42px、一覧18px'], ['本文', 'Zen Old Mincho 400。18px、行の高さ2.05'], ['そえる字', '13px。分類・日付・読む時間'], ['スマホ', '題字50px、1本目30px、記事の題25px']];
 const KK3 = [['紙', '#ffffff。生成りにはしない'], ['墨', '#1d1b1a。字と、線と、「読む」のボタン'], ['臙脂（えんじ。暗い赤）', '#9b1c31。題字、読んだ所の線、選んでいる物'], ['そえる字', '#5c5751']];
 const KK4 = [['絵9枚', '[[桶の豆腐、ばらばらの時刻の時計、渡し船、魚と黒板、骨の折れたかさ、銭湯のえんとつ、パンの耳とにわとり、けんばん、坂を下る自転車]]。墨・臙脂・灰 #dedbd6・白の4つだけ。縦2・横3の割合']];
-const KK5 = [['文字の大きさ', '16・18・22px を0.32秒でつなぐ。その間ずっと、読んでいた行を同じ高さに保つ'], ['行の印', '左はしに臙脂の縦線。1.5秒で消える'], ['記事を開く', '一覧の絵が、記事の絵の場所まで0.46秒で動く。戻る時は逆'], ['しぼりこみ', '残る記事が、0.38秒で新しい場所へ動く']];
+const KK5 = [['文字の大きさ', '16・18・22px を0.32秒でつなぐ。その間ずっと、読んでいた行を同じ高さに保つ。続けて替えても、覚えた字は同じ'], ['行の印', '左はしに臙脂の縦線。1.5秒で消える'], ['記事を開く', '一覧の絵が、記事の絵の場所まで0.46秒で動く。戻る時は逆'], ['しぼりこみ', '残る記事が、0.38秒で新しい場所へ動く']];
 const KK6 = [
   ['読みかけ', '線の束が、読んだ所まで赤い。ボタンは「続きから読む（あと約1分）」。押すと、前の所から始まる'], ['読み終えた', '線が全部赤くなり、題の字が少しうすくなる'],
   ['さがす', '全角でも半角でも同じ。何本あったかを書く'], ['見つからない', '「[[「ラーメン」が出てくる記事は、まだありません]]」。この町にある言葉（[[水・音・魚・雨]]）を、本数といっしょに出す'],
-  ['一覧へ戻る', '開く前に見ていた所へ戻る'],
+  ['一覧へ戻る', '開く前に見ていた所へ戻る。Escのキーでも、ブラウザの「戻る」でも（history.pushState と popstate）'],
 ];
 const KKN = '架空の町の仕事を書いた、読み物サイト「[[かど]]」の、トップと記事のページを作ります。';
 
@@ -1226,7 +1269,9 @@ IT.kado = XS.item({
   prompt:`${KKN}HTML・CSS・JavaScript だけの1ページで、外部の画像は使いません。
 ・組み方：新聞の1面のように、1本だけ大きく、8本は4列。題字と1本目の見出しは縦書き。区切りは細い線だけ。
 ・動き：文字の大きさを替えても、読んでいた行が、画面の同じ高さに残る。
+・戻り方：記事を開いたら history.pushState、popstate で一覧へ。ブラウザの「戻る」でも、見ていた所へ戻る。
 ・終わり方：最後まで読むと、長さの印が全部赤くなり、まだ読んでいない3本が出る。
+・続けて押した時：画面やボタンが入れかわってから0.35秒の間に来た押しは、受けつけない（次の画面のボタンを、まちがえて押させない）。
 ・入れない物：角の丸い箱、影、生成り色の背景、題の上の小さな英語、本文の中で動く物。
 【中身】本文も、短い段落に分けて全部書く
 ${XS.list(KK1)}
@@ -1240,22 +1285,39 @@ ${XS.list(KK4)}
 ${XS.list(KK5)}
 【状態】
 ${XS.list(KK6)}`,
-  code:`<!-- このまま .html として保存すると動く。文字の大きさを替えても、読んでいた行が動かない所だけの、いちばん小さい形 -->
+  code:`<!-- このまま .html として保存すると動く。記事を開く・戻る（ブラウザの「戻る」でも）と、文字の大きさを替えても、読んでいた行が動かない所だけの、いちばん小さい形 -->
 <style>
   html{ overflow-anchor:none; }               /* ブラウザの自動の位置合わせと、けんかさせない */
   body{ margin:0; color:#1d1b1a; font:16px/1.8 serif; }
-  .ue{ position:sticky; top:0; z-index:1; display:flex; gap:8px; padding:8px 24px; background:#fff; border-bottom:1px solid; }
+  [hidden]{ display:none !important; }
+  #ichi{ margin:0; padding:24px; list-style:none; }
+  #ichi button{ width:100%; min-height:56px; padding:0; font:700 20px serif; color:inherit; text-align:left; background:none; border:0; border-bottom:1px solid; }
+  .ue{ position:sticky; top:0; z-index:1; display:flex; align-items:center; gap:4px; padding:8px 24px; background:#fff; border-bottom:1px solid; }
+  .ue #modo{ margin-right:auto; padding:0; text-decoration:underline; }
   .ue button{ min-width:48px; min-height:44px; font:inherit; color:inherit; background:none; border:0; border-bottom:3px solid transparent; }
   .ue [aria-pressed=true]{ color:#9b1c31; border-color:#9b1c31; }
   #hon{ max-width:37em; padding:8px 24px 60vh; font-size:18px; line-height:2.05; }
   #koko{ position:fixed; left:10px; width:4px; background:#9b1c31; opacity:0; transition:opacity .25s; }
 </style>
-<div class="ue" role="group" aria-label="文字の大きさ"><button data-p="16">小</button><button data-p="18">中</button><button data-p="22">大</button></div>
-<article id="hon"></article><i id="koko"></i>
+<ul id="ichi"></ul>
+<div id="kiji" hidden><div class="ue"><button id="modo">一覧へ戻る</button><button data-p="16">小</button><button data-p="18">中</button><button data-p="22">大</button></div>
+<article id="hon" tabindex="-1" style="outline:0"></article></div><i id="koko"></i>
 <script>
 const BUN = ['戸を開けて最初に聞こえるのは、水の音だ。ゆうべ水につけた豆が、倍よりも重くなっている。', '夏は8時間ほど、冬は15時間をこえる日もある。寒い夜は、豆が水を飲むのに時間がかかるからだ。', 'にがりを落としたら、あとは、さわらない。豆腐を作るのは、その2分だけだ。'];
-hon.innerHTML = Array.from({ length:15 }, (_, i) => '<p>' + (i + 1) + '　' + BUN[i % 3] + '</p>').join('');
-let px = 18, ban = 0, kesu = 0;
+const DAI = ['豆腐屋は、水の音から始まる', '冬の豆は、よく眠る', 'さわらない2分'];
+ichi.innerHTML = DAI.map((t, i) => '<li><button data-i="' + i + '">' + t + '</button></li>').join('');
+let px = 18, ban = 0, kesu = 0, mae = null, ita = 0, no = 0, kawari = -999;   // ita・no ＝ 一覧で見ていた高さと、開いた記事。kawari ＝ 画面が替わった時刻
+const hayai = () => performance.now() - kawari < 350;   // 替わってすぐの、続けて押した分は受けつけない
+// 開いた時に、履歴を1つ足す。閉じるのは、いつも popstate から。だから、ブラウザの「戻る」でも一覧へ戻る
+function miseru(i){
+  const on = i >= 0; kawari = performance.now(); ichi.hidden = on; kiji.hidden = !on; mae = null; koko.style.opacity = 0;
+  if (!on){ scrollTo(0, ita); ichi.querySelectorAll('button')[no].focus({ preventScroll:true }); return; }
+  no = i; hon.innerHTML = '<h1>' + DAI[i] + '</h1>' + Array.from({ length:15 }, (_, n) => '<p>' + BUN[(n + i) % 3] + '</p>').join(''); scrollTo(0, 0); hon.focus({ preventScroll:true });
+}
+ichi.onclick = (e) => { const b = e.target.closest('button'); if (b && !hayai()){ ita = scrollY; history.pushState({ i:+b.dataset.i }, ''); miseru(+b.dataset.i); } };
+modo.onclick = () => { if (!hayai()){ kawari = performance.now(); history.back(); } };
+addEventListener('popstate', (e) => miseru(e.state ? e.state.i : -1));
+if (history.state) miseru(history.state.i);   // 記事を開いたまま、読みこみ直した時
 function gyo(){                                // 画面のまん中あたりにある1文字
   const x = hon.getBoundingClientRect().left + 40, y = innerHeight * .46, d = document;
   const c = d.caretPositionFromPoint?.(x, y), q = c ? null : d.caretRangeFromPoint?.(x, y);
@@ -1264,7 +1326,9 @@ function gyo(){                                // 画面のまん中あたりに
   const r = d.createRange(); r.setStart(n, o); r.setEnd(n, Math.min(n.length, o + 1)); return r;
 }
 function kaeru(to){
-  const g = gyo(), y0 = g?.getBoundingClientRect().top, from = px, t0 = performance.now(), me = ++ban;
+  // ページを動かしていなければ、続けて替えても、前に覚えた字を使う
+  if (!mae || Math.abs(mae.g.getBoundingClientRect().top - mae.y) > 3){ const n = gyo(); mae = n && { g:n, y:n.getBoundingClientRect().top }; }
+  const g = mae?.g, y0 = mae?.y, from = px, t0 = performance.now(), me = ++ban;
   const sec = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 320;
   (function koma(t){
     if (me !== ban) return;
@@ -1276,7 +1340,7 @@ function kaeru(to){
     if (k < 1) requestAnimationFrame(koma); else { clearTimeout(kesu); kesu = setTimeout(() => { koko.style.opacity = 0; }, 1500); }
   })(t0);
 }
-const ue = document.querySelector('.ue'), mark = (p) => ue.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.p === p));
+const ue = document.querySelector('.ue'), mark = (p) => ue.querySelectorAll('[data-p]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.p === p));
 ue.onclick = (e) => { const p = +e.target.dataset.p; if (p){ mark(p); kaeru(p); } };
 mark(18);
 </script>`,
