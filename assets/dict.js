@@ -86,7 +86,11 @@ function cover(file, noTitle){
 // 題名の折り返しは、ことばの切れ目でだけ起きるようにする（「指／示文」「辞／典」のように割れない）
 const cutTitle = (t) => t.split(/(?<=・)|(?<=[^・]の)(?!・)|(?<=AIで)|(?=活用辞典|指示文|通信辞典|辞典$|表現集$)/).flatMap((x, i) => i ? [h('wbr'), x] : [x]);
 // 項目の名前：長いカタカナのすぐ後ろの漢字の前でも折り返せるようにする（「インジェクショ／ン対策」と割れない）
-const cutName = (t) => t.replace(/<[^>]*>|([ァ-ヶー]{6,})(?=[一-龠])/g, (all, k) => k ? k + '<wbr>' : all);
+// 短いかっこ書きは、途中で割らずに、まとめて次の行へ（「（オーバーレ／イ）」と割れない）
+const keepKakko = (t) => t.replace(/<[^>]*>|（[^（）<>]{2,12}）/g, (all) => all[0] === '（' ? `<span class="np">${all}</span>` : all);
+// 見出しが「短い言葉（かっこ書き）」の形なら、かっこの前で折る
+const cutSec = (t) => keepKakko(t).replace(/^([^<（]{2,12})(?=<span class="np">（[^<]*<\/span>$)/, '<span class="np">$1</span>');
+const cutName = (t) => keepKakko(t).replace(/<[^>]*>|([ァ-ヶー]{6,})(?=[一-龠])/g, (all, k) => k ? k + '<wbr>' : all);
 const titleParts = (t) => { const m = /^(.+?)（(.+)）$/.exec(t); return m ? [...cutTitle(m[1]), h('span', { class:'h-sub' }, m[2])] : cutTitle(t); };
 let pageAccent = null;
 function paint(){
@@ -215,12 +219,12 @@ const META = {
   'free-api.html':{ updated:'2026-12-21', related:['ai-tools.html', 'python.html', 'tech-stack.html', 'resources.html'] },
   'tech-stack.html':{ updated:'2026-12-21', related:['app-distribution.html', 'ai-tools.html', 'web-design.html', 'ui-components.html', 'dataviz.html', '3d.html'] },
   'resources.html':{ updated:'2026-12-21', related:['licenses.html', 'color-typography.html', 'game-dev.html', '3d.html', 'sound.html', 'free-api.html'] },
-  'motion-machines.html':{ updated:'2026-12-23', related:['motion-creatures.html', 'motion-signals.html', 'motion-3d.html'] },
-  'motion-creatures.html':{ updated:'2026-12-23', related:['motion-machines.html', 'motion-signals.html', 'motion-3d.html'] },
-  'motion-signals.html':{ updated:'2026-12-23', related:['motion-machines.html', 'motion-creatures.html', 'motion-3d.html'] },
-  'motion-3d.html':{ updated:'2026-12-23', related:['motion-machines.html', 'motion-creatures.html', 'motion-signals.html'] },
-  'showcase.html':{ updated:'2026-12-24', related:['prompts.html', 'motion-design.html', 'ui-components.html', 'color-typography.html', 'ux-writing.html', 'accessibility.html'] },
-  'motion-design.html':{ updated:'2026-12-23', related:['motion-machines.html', 'motion-creatures.html', 'motion-signals.html'] },
+  'motion-machines.html':{ updated:'2026-12-25', related:['motion-creatures.html', 'motion-signals.html', 'motion-3d.html'] },
+  'motion-creatures.html':{ updated:'2026-12-25', related:['motion-machines.html', 'motion-signals.html', 'motion-3d.html'] },
+  'motion-signals.html':{ updated:'2026-12-25', related:['motion-machines.html', 'motion-creatures.html', 'motion-3d.html'] },
+  'motion-3d.html':{ updated:'2026-12-25', related:['motion-machines.html', 'motion-creatures.html', 'motion-signals.html'] },
+  'showcase.html':{ updated:'2026-12-25', related:['prompts.html', 'motion-design.html', 'ui-components.html', 'color-typography.html', 'ux-writing.html', 'accessibility.html'] },
+  'motion-design.html':{ updated:'2026-12-25', related:['motion-machines.html', 'motion-creatures.html', 'motion-signals.html'] },
   'html-css.html':{ updated:'2026-12-14', related:['accessibility.html', 'web-design.html', 'color-typography.html', 'errors.html', 'mobile-ui.html', 'deploy.html'] },
   'code-reading.html':{ updated:'2026-12-05', related:['security.html', 'ai-tools.html', 'glossary.html', 'errors.html', 'python.html', 'git-terminal.html'] },
   'web-basics.html':{ updated:'2026-12-08', related:['deploy.html', 'errors.html', 'security.html', 'glossary.html', 'web-design.html', 'motion.html'] },
@@ -638,7 +642,7 @@ function render(cfg){
         // 「触って理解する」のような決まり文句の見出しには、中身の名前の見出しも用意しておく（学習コースの段階で切り替える）
         const generic = /^(触って|動かして|試して)(理解|確かめ|みる)/.test(strip(sec.title)) && sec.items && sec.items.length;
         s.append(h('h3', { class:'sec-title' }, h('span', { class:'no' }, String(si + 1).padStart(2, '0')),
-          generic ? [h('span', { class:'vd-generic', html: sec.title }), h('span', { class:'vd-specific' }, '見本：' + sec.items.slice(0, 3).map(it => strip(it.name).trim()).join('・') + (sec.items.length > 3 ? ' ほか' : ''))] : h('span', { html: sec.title })));
+          generic ? [h('span', { class:'vd-generic', html: cutSec(sec.title) }), h('span', { class:'vd-specific' }, '見本：' + sec.items.slice(0, 3).map(it => strip(it.name).trim()).join('・') + (sec.items.length > 3 ? ' ほか' : ''))] : h('span', { html: cutSec(sec.title) })));
       }
       if (sec.note) s.append(h('p', { class:'sec-note', html: sec.note }));
       if (sec.custom){
@@ -729,8 +733,13 @@ function render(cfg){
     if (box.scrollWidth > box.clientWidth) box.scrollLeft += a.left < n.left + pad ? a.left - n.left - pad : a.right > n.right - pad ? a.right - n.right + pad : 0;
     if (box.scrollHeight > box.clientHeight && getComputedStyle(box).overflowY !== 'visible') box.scrollTop += a.top < n.top ? a.top - n.top : a.bottom > n.bottom ? a.bottom - n.bottom : 0;
   });
+  // 書体があとから届いて幅が変わった時・画面の幅が変わった時も、選んだタブを見える所に保つ（人が自分で列を送ったあとは動かさない）
+  let keepTab = true; const reshow = () => { if (keepTab) showTab(tabBtns[active]); };
+  ['pointerdown', 'wheel', 'touchstart'].forEach(t => nav.addEventListener(t, () => { keepTab = false; }, { passive:true }));
+  watchResize(tabsInner, reshow);
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', reshow);
   function select(i, scroll){
-    active = i;
+    active = i; keepTab = true;
     panels.forEach((p, j) => p.panel.classList.toggle('on', i === j));
     tabBtns.forEach((b, j) => { b.setAttribute('aria-selected', String(i === j)); b.tabIndex = i === j ? 0 : -1; });
     mountPanel(panels[i]);
@@ -853,21 +862,23 @@ function canvas(el, w, hgt){
    - 動き（0.2秒以上）が見つかった枠にだけ出す。
    - 動きを減らす設定のとき：いつまでもくり返す見本は、SPD_REST 秒動いた所で止めて ▶ を出す。▶ を押すか、見本に触ると動く。
      止めた時の1枚を選びたい見本は、CSS に --rest:1.3（動きの何秒目か）と書く。
+     JS で自分で回し続ける見本は、SPD_HOLD ミリ秒で次の呼び出しを待たせ、触ると続きから動かす。
      自分で1枚に止める作りの見本（動きの表現集・実務のUI・実践例集）と、1回で終わる動きには何もしない。
    renderItem の中では、①枠を作ったら spdAttach、②init を run の中で呼ぶ、③作り終えたら mounted、の3か所だけ。 */
-const SPD_RATES = [1, .5, .25], SPD_REST = 1.2;
+const SPD_RATES = [1, .5, .25], SPD_REST = 1.2, SPD_HOLD = 5000;
 const SPD_OK = typeof window.requestAnimationFrame === 'function' && typeof performance !== 'undefined';   // 道具（node で読むとき）では包まない
 const SPD_RAF = SPD_OK ? window.requestAnimationFrame.bind(window) : null, SPD_TIMEOUT = SPD_OK ? window.setTimeout.bind(window) : null, SPD_NOW = SPD_OK ? performance.now.bind(performance) : () => 0;
 const SPD_STAGES = new WeakMap();   // 枠 → 道具
-let spdCur = null, spdDepth = 0;    // いまコードを動かしている枠と、requestAnimationFrame が何回続けて呼ばれたか
+let spdCur = null, spdDepth = 0, spdAge = 0;    // いまコードを動かしている枠と、requestAnimationFrame が何回続けて呼ばれたか、始まりから続けて何ミリ秒か
 function spdOf(node){ const st = node && node.closest ? node.closest('.stage') : null; return st ? SPD_STAGES.get(st) || null : null; }
-function spdIn(sp, fn, depth = 0){ const p = spdCur, pd = spdDepth; spdCur = sp; spdDepth = depth; try{ return fn(); } finally{ spdCur = p; spdDepth = pd; } }
+function spdIn(sp, fn, depth = 0, age = 0){ const p = spdCur, pd = spdDepth, pa = spdAge; spdCur = sp; spdDepth = depth; spdAge = age; try{ return fn(); } finally{ spdCur = p; spdDepth = pd; spdAge = pa; } }
 if (SPD_OK) (function(){
   const G = window, raf = G.requestAnimationFrame, sto = G.setTimeout, siv = G.setInterval, pn = performance.now, ani = window.Element && Element.prototype.animate;
-  const bind = (cb, sp, d) => typeof cb !== 'function' ? cb : function(){ const a = arguments, t = this; return spdIn(sp, () => cb.apply(t, a), d); };
-  G.requestAnimationFrame = function(cb){ const sp = spdCur, d = sp ? spdDepth + 1 : 0; if (sp && d >= 6) sp.found('raf'); return raf.call(G, bind(cb, sp, d)); };
-  G.setTimeout = function(cb, ms, ...a){ return sto.call(G, bind(cb, spdCur, spdDepth), ms, ...a); };
-  G.setInterval = function(cb, ms, ...a){ const sp = spdCur; if (sp && (+ms || 0) < 200) sp.found('timer'); return siv.call(G, bind(cb, sp, 0), ms, ...a); };
+  const bind = (cb, sp, d, age) => typeof cb !== 'function' ? cb : function(){ const a = arguments, t = this; return spdIn(sp, () => cb.apply(t, a), d, age); };
+  G.requestAnimationFrame = function(cb){ const sp = spdCur, d = sp ? spdDepth + 1 : 0, age = sp ? spdAge + 17 : 0, go = () => raf.call(G, bind(cb, sp, d, age)); if (sp && d >= 6) sp.found('raf'); return sp && age > SPD_HOLD && sp.wait(go) ? 0 : go(); };
+  G.setTimeout = function(cb, ms, ...a){ const sp = spdCur, d = spdDepth, age = sp ? spdAge + (+ms || 0) : 0, go = () => sto.call(G, bind(cb, sp, d, age), ms, ...a); return sp && spdAge > SPD_HOLD && sp.wait(go) ? 0 : go(); };
+  G.setInterval = function(cb, ms, ...a){ const sp = spdCur; if (sp && (+ms || 0) < 200) sp.found('timer'); if (!sp || typeof cb !== 'function') return siv.call(G, cb, ms, ...a);
+    let age = spdAge; return siv.call(G, function(){ const x = arguments, t = this; if ((age += +ms || 0) > SPD_HOLD && sp.wait()) return; return spdIn(sp, () => cb.apply(t, x), 0, age); }, ms, ...a); };
   try{ performance.now = function(){ const t = pn.call(performance); return spdCur ? spdCur.clock(t) : t; }; }catch(e){}
   const IO = G.IntersectionObserver;   // 見えたら始まる動きも、作った枠のものとして数える
   if (IO) G.IntersectionObserver = class extends IO { constructor(cb, o){ super(bind(cb, spdCur, 0), o); } };
@@ -876,7 +887,7 @@ if (SPD_OK) (function(){
 function spdAttach(stage){
   let ri = 0, paused = false, kind = '', ui = null, rateBtn = null, pauseBtn = null, mo = null, off = 0, mark = 0;
   const f = {}, applied = new WeakMap(), held = new Set();
-  let calm = SPD_OK && !(window.MX || window.US || window.XS) && matchMedia('(prefers-reduced-motion: reduce)').matches, drawn = 0, resting = false;
+  let calm = SPD_OK && !(window.MX || window.US || window.XS) && matchMedia('(prefers-reduced-motion: reduce)').matches, drawn = 0, resting = false; const waits = [];
   const active = () => ri > 0 || paused;
   const anims = () => { try{ return stage.getAnimations({ subtree:true }); }catch(e){ return []; } };
   const onClock = (a) => !a.timeline || a.timeline === document.timeline;   // スクロールで進む動き（animation-timeline）は時間で動かないので触らない
@@ -888,6 +899,8 @@ function spdAttach(stage){
     clock(real){ if (real > mark){ if (mark) off += (real - mark) * (ctl.rate() - 1); mark = real; } return real + off; },
     run: (fn) => spdIn(ctl, fn),
     found, adopt,
+    // 動きを減らす設定で、まだ触られていなければ、次の呼び出しをあずかって止める（止めたら true）
+    wait(go){ if (!calm) return false; if (go) waits.push(go); if (kind === 'ok'){ if (!paused) setPaused(true); } else if (kind && ui && !ui.dataset.held){ ui.dataset.held = '1'; ui.firstChild.textContent = '▶ 動かす'; } return true; },
     drew(sec){ if (calm && (drawn += Math.min(.05, sec)) >= SPD_REST) rest(); },   // VD.loop が1回描いた
     // 見本を作り終えたとき（↻・幅の変化での作り直しも）
     mounted(){
@@ -897,7 +910,7 @@ function spdAttach(stage){
   };
   SPD_STAGES.set(stage, ctl);
   // 枠の中の操作から始まったコードを、この枠のものとして数える
-  const enter = () => { spdCur = ctl; spdDepth = 0; SPD_TIMEOUT(() => { if (spdCur === ctl) spdCur = null; }, 0); };
+  const enter = () => { spdCur = ctl; spdDepth = 0; spdAge = 0; SPD_TIMEOUT(() => { if (spdCur === ctl) spdCur = null; }, 0); };
   const leave = () => { if (spdCur === ctl) spdCur = null; };
   ['pointerdown', 'pointerup', 'pointermove', 'pointerover', 'pointerout', 'click', 'dblclick', 'input', 'change', 'keydown', 'keyup', 'focusin', 'wheel', 'touchstart', 'touchend'].forEach(t => { stage.addEventListener(t, enter, true); stage.addEventListener(t, leave); });
   // 動きを減らす設定：くり返しの動きが見えはじめたら、SPD_REST 秒で止める。人が触ったら動かし、もう自動では止めない
@@ -913,7 +926,10 @@ function spdAttach(stage){
     stage.addEventListener('animationstart', () => { if (calm && !resting){ resting = true; SPD_TIMEOUT(rest, SPD_REST * 1000); } });
     ['pointerdown', 'keydown', 'input'].forEach(t => stage.addEventListener(t, (e) => {
       if (!calm || (t === 'keydown' && e.key === 'Tab')) return;
-      calm = false; if (paused && !(e.target.closest && e.target.closest('.spd'))) setPaused(false);
+      const on = (q) => e.target.closest && e.target.closest(q);
+      calm = false; if (paused && !on('.spd')) setPaused(false);
+      const L = waits.splice(0); if (!on('.replay')) L.forEach(go => go());   // ↻ は作り直すので、あずかった分は捨てる
+      if (kind === 'fixed' && ui.dataset.held) SPD_TIMEOUT(build, 400);
     }, true));
   }
   // ↻ でやり直すときは、速さは保ち、一時停止だけ解く
@@ -973,7 +989,7 @@ function spdAttach(stage){
     if (!kind) return;
     if (kind === 'fixed'){
       ui = h('div', { class:'spd' },
-        h('button', { type:'button', class:'spd-fixed', title:'この見本は速さを変えられません', onclick: () => toast('この見本は JavaScript で時間を数えて動かしているので、速さを変えられません') }, '速さ 1倍（固定）'));
+        h('button', { type:'button', class:'spd-fixed', title:'この見本は速さを変えられません', onclick: () => ui.dataset.held || toast('この見本は JavaScript で時間を数えて動かしているので、速さを変えられません') }, '速さ 1倍（固定）'));
     } else {
       rateBtn = h('button', { type:'button', class:'spd-rate', onclick: () => setRate((ri + 1) % SPD_RATES.length) });
       pauseBtn = h('button', { type:'button', class:'spd-pause', onclick: () => setPaused(!paused) });
