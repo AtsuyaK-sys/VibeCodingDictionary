@@ -749,7 +749,7 @@ IT.card = US.item({
     }
     .ud-flip .page{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); min-height:500px; }
     .ud-flip .desk{ position:relative; display:grid; place-content:center; justify-items:center; padding:32px 24px 24px; background:radial-gradient(85% 70% at 34% 26%, #e9f2f6, #c9dbe5); }      /* 光は左の上から */
-    .ud-flip .space{ perspective:1100px; } .ud-flip .plastic{ position:relative; width:min(392px, 100cqi - 56px); aspect-ratio:1.586; transform-style:preserve-3d; transform:rotateX(5deg) rotateY(-13deg); transition:transform var(--turn) var(--spring); }
+    .ud-flip .space{ perspective:1100px; } .ud-flip .plastic{ position:relative; width:min(392px, 50cqi - 48px); aspect-ratio:1.586; transform-style:preserve-3d; transform:rotateX(5deg) rotateY(-13deg); transition:transform var(--turn) var(--spring); }
     .ud-flip.is-back .plastic{ transform:rotateX(5deg) rotateY(-193deg); }
     .ud-flip .front, .ud-flip .rear, .ud-flip .rim, .ud-flip .rim::before, .ud-flip .rim::after{ position:absolute; inset:0; border-radius:14px; }
     .ud-flip .rim, .ud-flip .rim::before, .ud-flip .rim::after{ content:""; background:#cfe0ea; transform-style:preserve-3d; } .ud-flip .rim::before{ transform:translateZ(1.5px); } .ud-flip .rim::after{ transform:translateZ(-1.5px); }      /* 厚み。白い芯を3枚重ねる */
@@ -770,7 +770,7 @@ IT.card = US.item({
     .ud-flip .band{ position:absolute; left:0; right:0; top:12%; height:19%; background:#0b1a28; } .ud-flip .rear .sign{ left:7%; right:7%; top:44%; height:17%; background:#fff; color:var(--ink); display:flex; align-items:center; justify-content:flex-end; font-size:20px; }
     .ud-flip .cvc{ padding:0 8px; border-radius:3px; outline:3px solid transparent; letter-spacing:.12em; } .ud-flip .rear small{ position:absolute; left:7%; right:7%; bottom:12%; font-size:13px; }
     .ud-flip[data-at=num] .num, .ud-flip[data-at=who] .who, .ud-flip[data-at=till] .till, .ud-flip[data-at=cvc] .cvc{ outline-color:var(--rope); } .ud-flip[data-at=cvc] .cvc{ background:var(--rope); }
-    .ud-flip .shade{ width:min(330px, 100cqi - 100px); height:18px; margin-top:22px; border-radius:50%; background:#07365c; opacity:.32; filter:blur(9px); }
+    .ud-flip .shade{ width:min(330px, 50cqi - 92px); height:18px; pointer-events:none; margin-top:22px; border-radius:50%; background:#07365c; opacity:.32; filter:blur(9px); }
     .ud-flip .flip{ min-height:44px; margin-top:8px; padding:0 20px; border:0; border-radius:4px; background:#fff; color:var(--main); font-size:15px; font-weight:700; cursor:pointer; } .ud-flip .flip:hover{ background:var(--main); color:#fff; }
     .ud-flip form, .ud-flip .ok2{ padding:32px 36px 28px; } .ud-flip .ok2{ align-self:center; }
     .ud-flip h3{ margin:0; font-size:24px; line-height:1.4; font-weight:800; outline:none; } .ud-flip .plan{ margin:4px 0 18px; font-size:15px; color:var(--sub); }
@@ -794,10 +794,10 @@ IT.card = US.item({
       .ud-flip .desk{ box-shadow:0 2px 10px rgb(7 54 92 / calc(.28 - .28 * var(--open, 1))); }      /* --open は、全部見えている時が1、帯だけの時が0 */
       .ud-flip :is(.space, .shade, .flip){ position:absolute; left:0; top:0; margin:0; transform-origin:50% 0; }
       .ud-flip .space{ translate:calc(var(--x) - 50%) var(--y); scale:var(--s); } .ud-flip :is(.plastic p, .cvc){ outline-width:calc(2.5px / var(--s, 1)); }      /* 枠の太さは、縮めても同じに見せる */
-      .ud-flip .shade{ translate:calc(var(--x) - 50%) calc(var(--low) + 4px); scale:var(--s); opacity:calc(.32 * var(--open, 1)); }
+      .ud-flip .plastic{ width:var(--w); } .ud-flip .shade{ width:min(330px, 100cqi - 100px); translate:calc(var(--x) - 50%) calc(var(--low) + 4px); scale:var(--s); opacity:calc(.32 * var(--open, 1)); }
       .ud-flip .flip{ translate:calc(var(--bx) - 50%) var(--by); }
       .ud-flip form, .ud-flip .ok2{ padding:24px 16px; }
-      .ud-flip :is(input, .go2){ scroll-margin:152px 0 28px; } .ud-flip :is(.f, .all, .ok2){ scroll-margin-top:126px; }      /* 残った帯の裏に、書く欄をかくさない */
+      .ud-flip :is(input, .go2, .quit, .again){ scroll-margin:152px 0 28px; } .ud-flip :is(.f, .all, .ok2){ scroll-margin-top:126px; }      /* 残った帯の裏に、書く欄をかくさない */
     }
     @container (max-width:480px){ .ud-flip .rope{ top:67%; height:4px; } .ud-flip .who, .ud-flip .till{ bottom:6%; font-size:13px; } .ud-flip .rear .sign{ top:41%; height:25%; font-size:16px; } .ud-flip .rear small{ bottom:8%; font-size:12px; } }
     .ud-flip .care span{ white-space:nowrap; }
@@ -857,7 +857,8 @@ IT.card = US.item({
 
     for (const k in I){
       const edit = () => { shape(I[k]); draw(); all.textContent = ''; if (I[k].getAttribute('aria-invalid') === 'true' && !CHECK[k](I[k].value)) mark(k, ''); };      // 直ったら、すぐ消す
-      I[k].addEventListener('input', (e) => { if (!e.isComposing) edit(); }); I[k].addEventListener('compositionend', edit);      // 日本語入力の変換中は、触らない
+      I[k].addEventListener('input', (e) => { if (!e.isComposing) edit(); if (e.isTrusted) I[k].scrollIntoView({ block:'nearest' }); });      // 帯の裏にかくれた欄は、打った時に見える所へ戻す
+      I[k].addEventListener('compositionend', edit);      // 日本語入力の変換中は、触らない
       I[k].addEventListener('focus', () => { root.dataset.at = k; side(k === 'cvc'); });
       I[k].addEventListener('blur', () => { root.dataset.at = ''; if (I[k].value) mark(k, CHECK[k](I[k].value)); if (k === 'cvc') side(false); });      // 書き終えてから知らせる
     }
@@ -923,7 +924,7 @@ IT.card = US.item({
   recipe:[['裏返る動き', '0.52秒、cubic-bezier(.3, 1.22, .5, 1)。少し行きすぎて止まる'], ['置いた角度', '左へ13度、上へ5度（perspective 1,100px）'], ['影', '横を向いた時に、幅が22%まで細くなる'], ['せまい幅', '画面を送った量に合わせて、カードは150pxまでなめらかに縮み、上の118pxの帯に残る。ボタンは、カードの下から右へ回る'], ['いま書いている所', '黄色 #ffcc33 の枠。0.15秒で出る'], ['確かめる時間', '1.4秒（見本の値）'], ['番号の確かめ方', '16けたと、ルーン（Luhn）の計算']],
   reduce:'回る途中を見せず、裏と表がすぐ入れかわります。',
   prompt:`スイミングスクールの月会費に使う、カード番号の登録画面を作ってください。HTML・CSS・JavaScriptだけで作ります。見本なので、架空の番号だけを使います。
-【形】左に水色の面とカードの絵、右に入力欄。カードは青（#0059a6）で、perspective 1100pxの中で左へ13度かたむけて置く。光、濃い青の波、白い芯の厚み、うき出た字で、プラスチックの板に見せる。左上に銀色のICの印と、かざして払う印（弧3本）。まん中に番号、その下にコースロープのような黄と白のしまの帯（高さ5px）、左下に名前、右下に期限を置く。スマホではカードを上に置く。画面を送ると、送った量に合わせてカードがなめらかに幅150pxまで縮み、上に残る118pxの帯の中ほどに、「裏を見る」と並んで残る。ボタンはカードの下から右へ回し、途中でどこで止めても、カードと重ねず、大きなすき間も作らない。どの欄に書いている時も、カードの同じ場所と欄が両方見えるようにする。
+【形】左に水色の面とカードの絵、右に入力欄。カードは青（#0059a6）で、perspective 1100pxの中で左へ13度かたむけて置く。光、濃い青の波、白い芯の厚み、うき出た字で、プラスチックの板に見せる。左上に銀色のICの印と、かざして払う印（弧3本）。まん中に番号、その下にコースロープのような黄と白のしまの帯（高さ5px）、左下に名前、右下に期限を置く。スマホではカードを上に置く。画面を送ると、送った量に合わせてカードがなめらかに幅150pxまで縮み、上に残る118pxの帯の中ほどに、「裏を見る」と並んで残る。ボタンはカードの下から右へ回し、途中でどこで止めても、カードと重ねず、大きなすき間も作らない。どの欄に書いている時も、カードの同じ場所と欄が両方見えるようにする。Tab で移った欄やボタンを帯の裏にかくさず、手でかくれた欄は、打った時に見える所へ戻す。
 【動き】「裏の3けた」の欄に入ると、カードが0.52秒で裏返り、少し行きすぎて止まる。ほかの欄へ移ると表に戻る。書いた字はすぐカードに出し、いま書いている所に黄色い枠を付ける。
 【中身】
 ・「月会費を払うカード」「水曜コース 8,250円（毎月27日）」
@@ -1135,7 +1136,7 @@ IT.photo = US.item({
       <div class="photo"><div class="thumb"></div><div class="fine"></div><p class="lost" hidden>写真を読み込めませんでした。<button type="button" class="retry">もう一度読み込む</button></p></div>
       <div class="about">
         <p class="nth"></p><h4 id="ud-pot-n" tabindex="-1"></h4><p class="size"></p><p class="text1"></p>
-        <div class="keep"><button type="button" class="hold2"></button><p role="status"></p></div>
+        <div class="keep"><button type="button" class="hold2"></button><p role="status" tabindex="-1"></p></div>
         <div class="nav"><button type="button" class="prev">前の作品</button><button type="button" class="next2">次の作品</button><button type="button" class="shut">一覧へ戻る</button></div>
       </div>
     </div>`,
@@ -1170,7 +1171,7 @@ IT.photo = US.item({
     .ud-pot .look .hold2.yes{ background:none; color:var(--on); }
     .ud-pot .look button[aria-disabled=true]{ border-color:#454b4d; background:none; color:#7c8385; cursor:default; }      /* はしまで来て、進めない時 */
     .ud-pot .nav{ display:flex; gap:8px; margin-top:auto; } .ud-pot .nav .shut{ margin-left:auto; border-color:transparent; padding:0 4px; text-decoration:underline; text-underline-offset:5px; }
-    .ud-pot :is(h4, .look):focus{ outline:none !important; } .ud-pot .look.off{ pointer-events:none; } .ud-pot button:focus-visible{ outline:3px solid var(--focus); outline-offset:3px; } .ud-pot [hidden]{ display:none; }
+    .ud-pot :is(h4, .look, .keep p):focus{ outline:none !important; } .ud-pot .look.off{ pointer-events:none; } .ud-pot button:focus-visible{ outline:3px solid var(--focus); outline-offset:3px; } .ud-pot [hidden]{ display:none; }
     @container (max-width:860px){ .ud-pot .shelf{ grid-template-columns:minmax(0, 1fr); gap:20px; padding:24px; } .ud-pot .photo{ width:min(48cqi, 462px); align-self:start; } .ud-pot .look{ gap:0 24px; padding:24px; } .ud-pot .nav{ flex-wrap:wrap; } .ud-pot .nav .shut{ margin-left:0; } }
     @container (max-width:600px){
       .ud-pot .shelf{ padding:24px 16px; } .ud-pot ul{ grid-template-columns:repeat(2, minmax(0, 1fr)); } .ud-pot li .im{ aspect-ratio:4 / 3; } .ud-pot li button{ scroll-margin:120px 0 24px; }
@@ -1332,7 +1333,7 @@ IT.photo = US.item({
     function step(d){ const i = now + d; if (now < 0 || i < 0 || i >= WORK.length) return; fillIn(i); toView(photo); if (!calm) photo.animate([{ transform:`translateX(${d * 36}px) scale(.96)`, opacity:0 }, {}], { duration:260, easing:'cubic-bezier(.22, .85, .25, 1)' }); }
     root.querySelectorAll('li button').forEach((b) => b.addEventListener('click', () => open(+b.dataset.i)));
     $('.shut').addEventListener('click', close); $('.prev').addEventListener('click', () => step(-1)); $('.next2').addEventListener('click', () => step(1)); $('.retry').addEventListener('click', () => { $('h4').focus({ preventScroll:true }); load(now); });      // もう一度読むボタンは消えるので、焦点は題へ
-    $('.hold2').addEventListener('click', () => { swap(); const y = !kept.has(now); y ? kept.add(now) : kept.delete(now); cell(now).querySelector('em').hidden = !y; paintKeep(y ? '' : '取り置きをやめました。'); toView($('.keep')); });
+    $('.hold2').addEventListener('click', () => { swap(); const y = !kept.has(now); y ? kept.add(now) : kept.delete(now); cell(now).querySelector('em').hidden = !y; paintKeep(y ? '' : '取り置きをやめました。'); $('.keep p').focus({ preventScroll:true }); toView($('.keep')); });      // 同じボタンが反対の役目に替わるので、焦点は知らせの文へ。Enter を続けて押しても、やめる方へ進まない
     // キーは、ページ全体で受ける。焦点が外へ出ていても、Esc で閉じる。Tab は、見る画面の中で回す
     function onKey(e){
       const at = document.activeElement; if (now < 0 || (at !== document.body && !root.contains(at))) return;      // ページのほかの部品を使っている時は、じゃましない
@@ -1367,7 +1368,7 @@ IT.photo = US.item({
 ・雪色のぐい呑み 2,800円。口 6.0cm／高さ 4.2cm。厚くかけた白い釉が、ちぢれて小さな粒になりました。持つと少しざらりとします。
 【写真】小さい写真と大きい写真を用意する。まだ無い時は、canvasで、ろくろの形に光を当てて描く（釉のむら、ふちの厚み、窓の映りこみ、床の影）。光はどれも左上の手前から。細かい写真が読めるまでは、小さい写真を大きくして見せる。
 【前後】「一覧へ戻る」「前の作品」「次の作品」のボタン、左右の矢印キー、横へ48px以上はらう動きで進む。「3 / 8」と書き、はしでは止まる。
-【状態】写真が読めない時は、枠の中に「写真を読み込めませんでした。」と「もう一度読み込む」を出す。「取り置きを頼む」を押すと「1月31日（日）まで取り置きます。」と出し、ボタンを「取り置きをやめる」に替える。やめたら「取り置きをやめました。」。頼んだ作品は、一覧にも「取り置き中」と書く。
+【状態】写真が読めない時は、枠の中に「写真を読み込めませんでした。」と「もう一度読み込む」を出す。「取り置きを頼む」を押すと「1月31日（日）まで取り置きます。」と出し、ボタンを「取り置きをやめる」に替える。やめたら「取り置きをやめました。」。押した後の焦点は知らせの文へ移し、Enter を続けて押しても反対の役目が動かないようにする。頼んだ作品は、一覧にも「取り置き中」と書く。
 【使いやすさ】開いている間は一覧を inert にし、Tabキーは見る画面の中で回す。Escキーで閉じ、その作品のボタンに焦点を戻す。押した結果が画面の外に出る時は、見える所まで送る。入れかわって0.4秒は、同じ場所を続けて押した2回目と、Enterの押しっぱなしだけを止める。
 【見た目】一覧は明るい灰色（#e3e5e4）に4列、見る画面は墨色（#1b1e1f）。スマホは2列。見る画面は写真を上、説明を下に置く。説明は中身の高さにして、余りを全部写真へ回す（高さ640pxの画面で220px以上）。低い画面でも下のボタンが切れないようにする。
 【動きを減らす設定】途中を省き、すぐ切りかえる。`,
@@ -1441,7 +1442,7 @@ IT.drop = US.item({
     .ud-drop .submit{ min-height:52px; border:1px solid var(--main); border-radius:2px; background:var(--main); color:#fff; font-size:16px; font-weight:700; cursor:pointer; }
     .ud-drop .submit:hover{ background:#005a79; } .ud-drop .submit[aria-disabled=true]{ background:#e4e8ea; border-color:#e4e8ea; color:#57626a; cursor:default; }
     .ud-drop .submit.undo2{ background:#fff; color:var(--main); }
-    .ud-drop button:focus-visible{ outline:3px solid var(--focus); outline-offset:3px; }
+    .ud-drop .why:focus{ outline:none !important; } .ud-drop button:focus-visible{ outline:3px solid var(--focus); outline-offset:3px; }
     @container (max-width:760px){
       .ud-drop .page{ grid-template-columns:minmax(0, 1fr); } .ud-drop .table{ grid-template-rows:auto auto; } .ud-drop .desk{ --up:44px; gap:24px; margin:clamp(28px, 6.4cqi, 48px) 0 4px; } .ud-drop .hintline{ box-sizing:content-box; min-height:5.5em; padding:0 16px 16px; }      /* 2行の文でも、下のボタンが動かない高さ */
       .ud-drop .job{ padding:24px 16px; } .ud-drop .side{ font-size:22px; } .ud-drop li{ grid-template-columns:48px minmax(0, 1fr) auto; }
@@ -1519,7 +1520,8 @@ IT.drop = US.item({
     for (const n of ['dragover', 'drop']) root.addEventListener(n, (e) => e.preventDefault());      // 枠の外に落としても、画面が切りかわらない
     root.querySelectorAll('.sheet').forEach((b) => b.addEventListener('click', () => ask(b.closest('.slot').dataset.k)));
     pick.addEventListener('change', () => { if (pick.files[0]) put(asked, pick.files[0]); });
-    submit.addEventListener('click', () => { toView($('.why')); if (submit.getAttribute('aria-disabled') === 'true' || again('submit')) return; sent = !sent; gone.front = gone.back = null; paint(); if (!sent) $('.why').textContent = '入稿を取り消しました。2枚のPDFは残っています。'; sent ? say('印刷の準備を始めます') : say('入稿を取り消しました', 'PDFは残っています。替えてから、もう一度入稿できます。'); });
+    $('.why').tabIndex = -1;
+    submit.addEventListener('click', () => { toView($('.why')); if (submit.getAttribute('aria-disabled') === 'true' || again('submit')) return; sent = !sent; gone.front = gone.back = null; paint(); if (!sent) $('.why').textContent = '入稿を取り消しました。2枚のPDFは残っています。'; sent ? say('印刷の準備を始めます') : say('入稿を取り消しました', 'PDFは残っています。替えてから、もう一度入稿できます。'); $('.why').focus({ preventScroll:true }); });      // 同じボタンが反対の役目に替わるので、焦点は知らせの文へ。Enter を続けて押しても、取り消しへ進まない
     // 続けて押した2回目が、送って動いた画面の別の所に当たっても、焦点を外さない
     let tap = { t:-999 }; root.addEventListener('mousedown', (e) => {
       if (e.timeStamp - tap.t < 400 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 24 && !e.target.closest('input, textarea')) e.preventDefault();
@@ -1560,7 +1562,7 @@ IT.drop = US.item({
 ・届いた後は「はずす」で外せて、「戻す」で元に戻せる
 ・2枚そろうまで「入稿する」は押せず、足りない側を書く。入稿した後は取り消せて、PDFは残す
 ・長いファイル名は、2行で省略する
-【使いやすさ】紙は本物のボタンにし、押すとファイルを選べる。枠の外に落としても、画面が切りかわらない。押した結果が画面の外に出る時は、見える所まで送る。続けて押した2回目（0.4秒以内）と、Enterの押しっぱなしは受けない。
+【使いやすさ】紙は本物のボタンにし、押すとファイルを選べる。枠の外に落としても、画面が切りかわらない。押した結果が画面の外に出る時は、見える所まで送る。続けて押した2回目（0.4秒以内）と、Enterの押しっぱなしは受けない。入稿と取り消しの後、焦点はボタンの上の文へ移し、Enter を続けて押しても反対の役目が動かないようにする。
 【見た目】机は青みの灰色（#cfd6da）、強い色は藍（#00739a）だけ。角は丸めない。スマホでは紙を上、一覧を下にする。
 【動きを減らす設定】途中を省き、持ち上がった形だけ見せる。`,
 });
@@ -1780,7 +1782,7 @@ IT.parcel = US.item({
         <p class="tip"></p>
         <fieldset><legend>箱の大きさ（内がわの寸法）</legend></fieldset>
         <button type="button" class="ship"></button>
-        <p class="got" role="status"></p>
+        <p class="got" role="status" tabindex="-1"></p>
       </div>
     </div>`,
   css:`
@@ -1817,8 +1819,8 @@ IT.parcel = US.item({
     .ud-box .w2{ transform-origin:50% 100%; transform:translate(-50%, -100%) translate3d(0, calc(var(--h) * -1), calc(var(--d) / -2)) rotateX(38deg); }
     .ud-box .w3{ transform-origin:50% 100%; transform:translate(-50%, -100%) translate3d(calc(var(--w) / -2), calc(var(--h) * -1), 0) rotateY(90deg) rotateX(38deg); }
     .ud-box .meas b{ padding:0 6px; background:#e9edf0; font-size:14px; line-height:1.5; white-space:nowrap; font-variant-numeric:tabular-nums; } .ud-box .meas small{ font-size:1em; } .ud-box .meas b.over{ background:var(--bad); color:#fff; }      /* 寸法。いつも正面を向く */
-    .ud-box .d0{ transform:translate3d(0, 14px, calc(var(--d) / 2 + 16px)) rotateY(34deg) rotateX(26deg) translate(-50%, 0); }
-    .ud-box .d1{ transform:translate3d(calc(var(--w) / 2 + 16px), 14px, 0) rotateY(34deg) rotateX(26deg) translate(-10%, 0); }
+    .ud-box .d0{ transform:translate3d(0, 14px, calc(var(--d) / 2 + 16px)) rotateY(34deg) rotateX(26deg) translate(calc(-50% - var(--push, 0px)), 0); }      /* --push は、2つの札がくっつく時に、左右へはなす長さ */
+    .ud-box .d1{ transform:translate3d(calc(var(--w) / 2 + 16px), 14px, 0) rotateY(34deg) rotateX(26deg) translate(calc(-10% + var(--push, 0px)), 0); }
     .ud-box .d2{ transform:translate3d(calc(var(--w) / -2), calc(var(--h) / -2), calc(var(--d) / 2)) rotateY(34deg) rotateX(26deg) translate(calc(-100% - 10px), -50%); }
     /* 床に置いたA4の紙。文の線と影で、紙だと分かるようにする */
     .ud-box .a4{ width:calc(21 * var(--cm)); height:calc(29.7 * var(--cm)); background:repeating-linear-gradient(#b4bcc2 0 calc(.5 * var(--cm)), transparent 0 calc(2.2 * var(--cm))) 50% 42% / 70% 66% no-repeat, #fff; box-shadow:0 0 2px rgb(40 30 20 / .5), 4px -3px 7px rgb(40 30 20 / .3); transform-style:preserve-3d; transition:transform var(--t), width var(--t), height var(--t); }
@@ -1840,13 +1842,14 @@ IT.parcel = US.item({
     .ud-box .opt:has(:disabled){ cursor:default; } .ud-box .opt:has(:disabled:not(:checked)){ color:#6b6864; background:none; } .ud-box .opt:has(:focus-visible){ outline:3px solid var(--focus); outline-offset:1px; }
     .ud-box .ship{ min-height:52px; margin-top:18px; border:1px solid var(--ink); border-radius:3px; background:var(--ink); color:#fff; font-size:16px; font-weight:700; cursor:pointer; }
     .ud-box .ship:hover{ background:#40342a; } .ud-box .ship[aria-disabled=true]{ background:#e5e6e8; border-color:#e5e6e8; color:#5f5a55; cursor:default; } .ud-box .ship.undo3{ background:#fff; color:var(--ink); }
-    .ud-box .got{ margin:10px 0 0; font-size:14px; line-height:1.6; } .ud-box .got:empty{ display:none; }
+    .ud-box .got{ margin:10px 0 0; font-size:14px; line-height:1.6; } .ud-box .got:empty{ display:none; } .ud-box .got:focus{ outline:none !important; }
     .ud-box button:focus-visible, .ud-box .dims input:focus-visible, .ud-box .up2 input:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
     .ud-box .soon{ display:none; margin:8px 28px 0; font-size:16px; line-height:1.6; font-weight:700; } .ud-box .soon.err{ color:var(--bad); }      /* せまい画面では、料金の表が下へ離れるので、欄のすぐ下にも出す */
     /* 1列の時は、寸法を入れている間、図を画面の上に残す。--top と --show は place() が決める */
-    @container (max-width:760px){ .ud-box .stand{ position:sticky; top:var(--top, -10px); z-index:2; } .ud-box .dims input{ scroll-margin:calc(var(--show, 240px) + 44px) 0 44px; } .ud-box .page{ grid-template-columns:minmax(0, 1fr); } .ud-box .soon{ display:block; } .ud-box .right{ border-left:0; border-top:1px solid var(--line); } }
+    @container (max-width:760px){ .ud-box .stand{ position:sticky; top:var(--top, -10px); z-index:2; } .ud-box .dims input{ scroll-margin:calc(var(--show, 240px) + 30px) 0 var(--under, 44px); } .ud-box .up2 input{ scroll-margin:calc(var(--show, 240px) + 16px) 0 16px; }      /* Tab で移った欄とチェックを、残した図の裏にかくさない */
+      .ud-box .page{ grid-template-columns:minmax(0, 1fr); } .ud-box .soon{ display:block; } .ud-box .right{ border-left:0; border-top:1px solid var(--line); } }
     @container (max-width:480px){
-      .ud-box .page{ --cm:1.9px; } .ud-box .meas b{ padding:0 3px; font-size:13px; line-height:1.4; } .ud-box .meas small{ display:none; } .ud-box .meas .d1{ transform:translate3d(calc(var(--w) / 2 + 16px), 14px, 0) rotateY(34deg) rotateX(26deg) translate(-26%, 0); }
+      .ud-box .page{ --cm:1.9px; } .ud-box .meas b{ padding:0 3px; font-size:13px; line-height:1.4; } .ud-box .meas small{ display:none; } .ud-box .meas .d1{ transform:translate3d(calc(var(--w) / 2 + 16px), 14px, 0) rotateY(34deg) rotateX(26deg) translate(calc(-26% + var(--push, 0px)), 0); }
       .ud-box .meas .d2{ transform:translate3d(calc(var(--w) / -2), calc(var(--h) / -2), calc(var(--d) / 2)) rotateY(34deg) rotateX(26deg) translate(calc(-100% - 2px), -50%); } .ud-box .stand{ height:250px; }
       .ud-box .ground{ left:55%; top:63%; } .ud-box .size2 b{ font-size:28px; } .ud-box .dims{ gap:0 12px; padding:16px 16px 0; } .ud-box .num1 input{ width:100%; min-width:0; padding:0 4px; font-size:18px; text-align:center; } .ud-box .num1{ gap:4px; }
       .ud-box .key{ margin:12px 16px -6px; } .ud-box .soon{ margin:8px 16px 0; } .ud-box .up2{ margin:0 16px 12px; } .ud-box .right{ padding:20px 16px; }
@@ -1857,7 +1860,7 @@ IT.parcel = US.item({
     // 箱：呼び名、横、奥行き、高さ（内がわ・cm）、料金（箱代こみ）。GAP は、つめ物を入れるすき間（両がわで2cm）
     const BOX = [[60, 25, 20, 14, 960], [80, 35, 25, 18, 1230], [100, 42, 32, 24, 1530], [120, 50, 38, 30, 1830], [140, 60, 45, 33, 2180]], GAP = 2, NAME = ['横', '奥行き', '高さ'], MAX = 90;
     const TURN = [[0, 1, 2], [1, 0, 2], [0, 2, 1], [1, 2, 0], [2, 0, 1], [2, 1, 0]];      // 置き方。はじめの2つは、上下を変えない
-    const size = [30, 20, 12], raw = ['', '', '']; let moved = -999, picked = -1, done = false, undone = false, span = null;      // raw は、小数で入れた時の元の字
+    const size = [30, 20, 12], was = [...size], raw = ['', '', '']; let moved = -999, picked = -1, done = false, undone = false, span = null;      // raw は、小数で入れた時の元の字。was は、書き始める前の寸法
     const ways = () => $('.up2 input').checked ? TURN.slice(0, 2) : TURN, over = (b, w) => w.map((a, i) => Math.max(0, size[a] + GAP - b[i + 1]));
     const fit = (b) => ways().find((w) => over(b, w).every((n) => !n));
 
@@ -1869,13 +1872,17 @@ IT.parcel = US.item({
     function place(){
       const st = $('.stand'), g = $('.ground').style, base = parseFloat(getComputedStyle($('.page')).getPropertyValue('--cm')); if (!st.clientWidth || !span) return;
       const bar = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0, high = st.offsetHeight, cut = Math.min(high * .4, Math.max(10, high + 96 - (window.visualViewport?.height ?? innerHeight) + bar));      // 上に残す図。スマホの鍵盤が出て低くなったら、図の上（空いている所）から、4割までかくす
-      $('.left').style.setProperty('--top', bar - cut + 'px'); $('.left').style.setProperty('--show', high - cut + 'px');
+      const put = (k, v) => $('.left').style.setProperty(k, v + 'px'), room = (window.visualViewport?.height ?? innerHeight) - bar - high + cut; put('--top', bar - cut); put('--show', high - cut); put('--under', Math.min(44, Math.max(6, room - 84)));      // room は、図の下に残る高さ
       const hide = cut > 10 && getComputedStyle(st).position === 'sticky' ? cut : 0;      // 図の上がかくれる高さ。その時は、ふたの先はかくれてもよいが、箱の上のふちとすき間は見せる
-      const [w, d, h, right, big, rim] = span, [pl, pr, pt, pb] = base < 3 ? [80, 6, 10, 50] : [112, 16, 14, 40], W = st.clientWidth - pl - pr, H = st.clientHeight - hide - pt - pb;      // p は、札のためにあける幅
-      const L = .415 * w + .28 * d, B = .122 * w + .182 * d, U = .9 * (hide ? rim : h) + B;
-      if (!big && st.clientWidth * (base < 3 ? .55 : .495) + right * base <= st.clientWidth - pr && (!hide || U * base <= st.clientHeight * (base < 3 ? .63 : .71) - hide - pt)){ st.style.removeProperty('--cm'); g.left = g.top = ''; return; }      // 収まる時は、CSSの場所のまま
-      const cm = Math.min(base, .93 * Math.min(W / (L + right), H / (U + B)));
-      st.style.setProperty('--cm', cm.toFixed(2) + 'px'); g.left = pl + (W - (L + right) * cm) / 2 + L * cm + 'px'; g.top = hide + pt + (H - (U + B) * cm) / 2 + U * cm + 'px';
+      const small = base < 3, [b0, b1, b2] = [0, 1, 2].map((i) => $('.d' + i)), [w, d, h, right, big, m] = span, pl = b2.offsetWidth + (small ? 11 : 28), pr = small ? 8 : 16, pt = hide ? 4 : small ? 10 : 14, foot = small ? 44 : 58, W = st.clientWidth - pl - pr, H = st.clientHeight - hide - pt - 6;      // p は、札のためにあける幅。foot は、下の2つの札の高さ
+      const L = .415 * w + .28 * d, B = .122 * w + .182 * d, U = .9 * (hide ? m[2] : h) + B, x0 = st.clientWidth * (small ? .55 : .495);
+      let cm = base;
+      if (!big && x0 + right * base <= st.clientWidth - pr && L * base <= x0 - pl && (!hide || U * base <= st.clientHeight * (small ? .63 : .71) - hide - pt)){ st.style.removeProperty('--cm'); g.left = g.top = ''; }      // 収まる時は、CSSの場所のまま
+      else {
+        cm = Math.min(base, .93 * W / (L + right), .95 * H / (U + B), .95 * (H - foot) / (U + .182 * m[1])); const low = Math.max(B * cm, .182 * m[1] * cm + foot);      // low は、床のまん中から下の長さ（箱の手前の角と、札の、長い方）
+        st.style.setProperty('--cm', cm.toFixed(2) + 'px'); g.left = pl + (W - (L + right) * cm) / 2 + L * cm + 'px'; g.top = hide + pt + (H - U * cm - low) / 2 + U * cm + 'px';
+      }
+      const apart = .829 * (m[0] / 2 * cm + 16) + .559 * (m[1] / 2 * cm + 16) - b0.offsetWidth / 2 - b1.offsetWidth * (small ? .26 : .1); st.style.setProperty('--push', Math.max(0, (12 - apart) / 2).toFixed(1) + 'px');      // apart は、横と奥行きの札の間
     }
     function set3d(el, w, d, h){ [['w', w], ['d', d], ['h', h]].forEach(([k, v]) => el.style.setProperty('--ud-box-' + k, `calc(${v} * var(--cm))`)); }
     function paint(){
@@ -1883,14 +1890,14 @@ IT.parcel = US.item({
       const least = (x) => ways().map((w) => [w, over(x, w)]).sort((p, q) => p[1].reduce((a, c) => a + c) - q[1].reduce((a, c) => a + c))[0], [w, ex] = best < 0 ? least(b) : [fit(b), [0, 0, 0]];
       const g = w.map((a) => size[a]), m = g.map((n, i) => Math.max(n, b[i + 1]));      // m は、荷物と箱を合わせた大きさ。札と紙は、その外に置く
       const big = best < 0, flap = big ? 21 : 0;      // flap は、開いたふたの幅
-      span = [Math.max(m[0], b[1] + flap), Math.max(m[1], b[2] + flap), Math.max(m[2], b[3] + 14), .829 * (m[0] / 2 + 28.5) + .559 * (m[1] / 2 + 19), big, m[2]]; place();
+      span = [Math.max(m[0], b[1] + flap), Math.max(m[1], b[2] + flap), Math.max(m[2], b[3] + 14), .829 * (m[0] / 2 + 28.5) + .559 * (m[1] / 2 + 19), big, m];
+      w.forEach((a, i) => { const e = $('.d' + i); e.innerHTML = `${NAME[a]} ${size[a]} / ${b[i + 1]}<small>cm</small>`; e.classList.toggle('over', ex[i] > 0); }); place();      // 札の幅を測るので、字を先に入れる
       set3d($('.carton'), b[1], b[2], b[3]); set3d($('.goods'), ...g); set3d($('.meas'), ...m); $('.goods').classList.toggle('thru', ex.filter(Boolean).length > 1);
       $('.a4').style.transform = `translate3d(calc(var(--cm) * ${m[0] / 2 + 18}), 0, calc(var(--cm) * ${-m[1] / 2 - 4})) translate(-50%, -50%) rotateX(90deg)`; $('.key').textContent = '図の青が荷物、茶色が箱。数字は「荷物 / 箱の内がわ」（cm）です。' + (big ? '全部が入るように、図を縮めています。' : '');
-      w.forEach((a, i) => { const e = $('.d' + i); e.innerHTML = `${NAME[a]} ${size[a]} / ${b[i + 1]}<small>cm</small>`; e.classList.toggle('over', ex[i] > 0); });
       $('.stand').setAttribute('aria-label', `${b[0]}サイズの箱と、${size.join('×')}cmの荷物の図`);
       $$('.opt').forEach((o, i) => { const r = o.querySelector('input'); r.disabled = done || best < 0 || i < best; r.checked = best >= 0 && i === now; o.querySelector('em').textContent = i < best || best < 0 ? '入りません' : yen(BOX[i][4]); });
       s.classList.toggle('err', best < 0 || wrong >= 0); let hint = '';
-      if (wrong >= 0){ s.innerHTML = `<b>${NAME[wrong]}を、1〜${MAX}の数で入れてください</b>`; hint = '図は、前に入れた寸法のままです。'; }
+      if (wrong >= 0){ s.innerHTML = `<b>${NAME[wrong]}を、1〜${MAX}の数で入れてください</b>`; hint = `図は、前に入れた${size[wrong]}cmのままです。`; }
       else if (best < 0){ s.innerHTML = '<b>いちばん大きい箱にも入りません</b>'; hint = ex.map((n, i) => n ? `${NAME[w[i]]}を${n}cm` : '').filter(Boolean).join('、') + '小さくするか、2つに分けてください。'; }
       else {
         s.innerHTML = `<b>${b[0]}サイズ　${yen(b[4])}</b>${now > best ? `合う大きさは${BOX[best][0]}サイズ（${yen(BOX[best][4])}）です` : '箱代をふくみます'}`;
@@ -1905,13 +1912,15 @@ IT.parcel = US.item({
       $('.got').textContent = done ? `受け付けました。1月16日（土）までに、窓口へお持ちください。受付番号は0417です。` : undone ? '申し込みを取り消しました。寸法は残してあります。' : ''; $$('.dims input, .up2 input').forEach((i) => { i.disabled = done; });
     }
     $$('.dim').forEach((d, i) => { const [n, r] = d.querySelectorAll('input');
-      n.addEventListener('input', () => { const t = n.value.normalize('NFKC').trim(), v = /^\d+(\.\d*)?$/.test(t) ? Math.ceil(+t) : 0, ok = v >= 1 && v <= MAX; n.setAttribute('aria-invalid', String(!ok)); undone = false; raw[i] = ok && +t !== v ? t : ''; if (ok){ size[i] = r.value = v; picked = -1; } paint(); });      // 小数は、入らない事が無いように切り上げる
+      n.addEventListener('input', (e) => { const t = n.value.normalize('NFKC').trim(), v = /^\d+(\.\d*)?$/.test(t) ? Math.ceil(+t) : 0, ok = v >= 1 && v <= MAX; n.setAttribute('aria-invalid', String(!ok)); undone = false; raw[i] = ok && +t !== v ? t : ''; if (ok){ size[i] = v; picked = -1; if (!e.isTrusted) was[i] = v; } else size[i] = was[i];
+        r.value = size[i]; paint(); if (e.isTrusted) n.scrollIntoView({ block:'nearest' }); });      // 小数は、入らない事が無いように切り上げる。200 と打つ途中の 20 は、入れた事にしない。図の裏にかくれた欄は、打った時に見える所へ戻す
+      n.addEventListener('focus', () => { was[i] = size[i]; });
       n.addEventListener('keydown', (e) => { const k = { ArrowUp:1, ArrowDown:-1 }[e.key]; if (k){ e.preventDefault(); n.value = Math.min(MAX, Math.max(1, size[i] + k)); n.dispatchEvent(new Event('input')); } });
       r.addEventListener('input', () => { n.value = r.value; n.dispatchEvent(new Event('input')); }); });
     $('.up2 input').addEventListener('change', () => { picked = -1; undone = false; paint(); });
     $$('.opt input').forEach((r) => r.addEventListener('change', () => { picked = +r.value; undone = false; paint(); toView($('.size2')); }));
     $('.ship').addEventListener('click', () => { if ($('.ship').getAttribute('aria-disabled') === 'true' || performance.now() - moved < 400) return; moved = performance.now();      // 同じ場所が「取り消す」に替わるので、続けて押した2回目は受けない
-      undone = done; done = !done; paint(); toView($('.got')); });
+      undone = done; done = !done; paint(); $('.got').focus({ preventScroll:true }); toView($('.got')); });      // 焦点は知らせの文へ。Enter を続けて押しても、取り消しへ進まない
     // 続けて押した2回目が、送って動いた画面の別の所に当たっても、焦点を外さない
     let tap = { t:-999 }; root.addEventListener('mousedown', (e) => {
       if (e.timeStamp - tap.t < 400 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 24 && !e.target.closest('input, textarea')) e.preventDefault();
@@ -1950,12 +1959,12 @@ IT.parcel = US.item({
 【状態】
 ・1つの辺が3cm以内だけ大きい時は「奥行きをあと1cm小さくできれば、80サイズに入り、300円安くなります」と書く
 ・合わない小さい箱の行は、料金の代わりに「入りません」と書く。どれにも入らない時は「いちばん大きい箱にも入りません」とし、出ている寸法を赤くして「横を12cm小さくするか、2つに分けてください。」と減らす長さを書く。箱をおおう荷物はすかす
-・図が枠からはみ出す時は、荷物・箱・紙・札が全部収まるまで縮め、「全部が入るように、図を縮めています。」と書く
-・数でない物を入れたら「高さを、1〜90の数で入れてください」「図は、前に入れた寸法のままです。」
+・図の札どうしは、12pxより近づけない。図が枠からはみ出す時は、荷物・箱・紙・札が全部収まるまで縮め、「全部が入るように、図を縮めています。」と書く
+・数でない物を入れたら「高さを、1〜90の数で入れてください」「図は、前に入れた12cmのままです。」。200と打つ途中の20で図が変わっても、200になったら、書き始める前の寸法に戻す
 ・大きめの箱も選べる（「合う大きさは80サイズ（1,230円）です」と書く）
 ・「この箱で申し込む」を押すと「受け付けました。1月16日（土）までに、窓口へお持ちください。受付番号は0417です。」。「申し込みを取り消す」で戻せて、「申し込みを取り消しました。寸法は残してあります。」
-・続けて押した2回目（0.4秒以内）と、Enterの押しっぱなしは受けない
-【使いやすさ】図の寸法は「高さ 12 / 18cm」のように、荷物と箱の内がわを並べる（スマホでは cm を省いて1行に）。スマホでは、寸法を入れている間も図を画面の上に残し（鍵盤が出て低い時は、図の上を4割までかくす。箱の上のふちとすき間がかくれる時は、見える大きさまで図を縮める）、欄のすぐ下にも料金を出す。押した結果が画面の外に出る時は、見える所まで送る。
+・続けて押した2回目（0.4秒以内）と、Enterの押しっぱなしは受けない。申し込みと取り消しの後、焦点は知らせの文へ移し、Enter を続けて押しても反対の役目が動かないようにする
+【使いやすさ】図の寸法は「高さ 12 / 18cm」のように、荷物と箱の内がわを並べる（スマホでは cm を省いて1行に）。スマホでは、寸法を入れている間も図を画面の上に残し（鍵盤が出て低い時は、図の上を4割までかくす。箱の上のふちとすき間がかくれる時は、見える大きさまで図を縮める）、欄のすぐ下にも料金を出す。Tab で欄やチェックへ移った時は、残した図の裏にかくさない。押した結果が画面の外に出る時は、見える所まで送る。
 【動きを減らす設定】途中を省く。`,
 });
 
