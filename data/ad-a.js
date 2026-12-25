@@ -26,8 +26,8 @@ function routes(el, uses){
 }
 // 見本と同じデータから「道の一覧」の表を作る（操作しなくても、複数の道があることが読み取れるように）
 const rtable = (uses) => ({ title:'道の一覧（まとめ）', note:'上の見本と同じ内容を表にしたものです。「向いている状況」は目安で、どの道も選べます。',
-  table:{ head:(uses.length > 1 ? ['用途'] : []).concat(['道', '向いている状況', 'よい所', '気をつける所']),
-    rows:uses.flatMap(u => u.rs.map(r => (uses.length > 1 ? [u.l] : []).concat([`<b>${r.nm}</b><br><small>${r.sum}</small>`, r.fit.map(k => (u.sits.find(x => x[0] === k) || [, k])[1]).join('、'), r.good, r.risk]))) } });
+  table:{ head:['道'].concat(uses.length > 1 ? ['用途'] : [], ['向いている状況', 'よい所', '気をつける所']),
+    rows:uses.flatMap(u => u.rs.map(r => [`<b>${r.nm}</b><br><small>${r.sum}</small>`].concat(uses.length > 1 ? [u.l] : [], [r.fit.map(k => (u.sits.find(x => x[0] === k) || [, k])[1]).join('、'), r.good, r.risk]))) } });
 window.ADH = { S, C, T, L, verdict, routes, rtable };
 
 /* ================= 1. 考え方の全体像 ================= */

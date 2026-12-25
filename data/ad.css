@@ -101,8 +101,5 @@
 /* 道の一覧の表：道の名前の下の説明 */
 table.data td small{ font-size:13px; font-weight:500; color:var(--muted); }
 @media (min-width:641px){ table.data td:first-child{ width:32%; min-width:11em; white-space:normal; } table.data td:first-child + td{ min-width:8em; }
-  /* 1列目が「用途」の表：用途は細く、道の名前を広く */
-  table.data tr:has(> td + td > small) > td:first-child{ width:15%; min-width:9.5em; word-break:auto-phrase; }
-  table.data tr:has(> td + td > small) > td:nth-child(2){ width:25%; }
 }
 .kt .note{ margin:0; max-width:none; } .kt .note b{ margin:0; }   /* 共通の「注」の余白を、見本の中では使わない */
