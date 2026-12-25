@@ -170,7 +170,7 @@ DCC.tex = function(src){
     if (/[0-9.]/.test(c)){ const m = s.slice(i).match(/^[0-9]+(\.[0-9]+)?/); i += m ? m[0].length : 1; return `<mn>${m ? m[0] : c}</mn>`; }
     if (/[A-Za-z]/.test(c)){ i++; return `<mi>${c}</mi>`; }
     if (c === '^' || c === '_') err(`「${c}」の前に、文字がありません`);
-    i++; return `<mo>${esc(c)}</mo>`;
+    i++; return `<mo>${c === '-' ? '−' : esc(c)}</mo>`;   // ハイフンではなく、数式の引き算の記号にする
   };
   const seq = (end) => { const out = []; while (i < s.length && s[i] !== end){ let a = atom(); if (a == null) break;
       let sub = null, sup = null; for (let k = 0; k < 2; k++){ while (s[i] === ' ') i++; if (s[i] === '_' && sub == null){ i++; sub = group(); } else if (s[i] === '^' && sup == null){ i++; sup = group(); } }

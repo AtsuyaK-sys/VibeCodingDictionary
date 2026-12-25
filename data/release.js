@@ -4,7 +4,7 @@ const C = (name, en, desc, prompt, code, tags) => ({ name, en, desc, prompt, cod
 const S = (title, items, note) => ({ title, note, layout:'rows', items });
 function progress(el){
   const panel = el.closest('.panel');
-  el.innerHTML = '<div class="progress-box"><span>このカテゴリの達成度</span><div class="bar"><i></i></div><b class="n"></b><button class="copy rs">チェックをすべて外す</button></div>';
+  el.innerHTML = '<div class="progress-box"><span>チェックした項目</span><div class="bar"><i></i></div><b class="n"></b><button class="copy rs">チェックをすべて外す</button></div>';
   const upd = () => { const all = panel.querySelectorAll('.chk'), on = panel.querySelectorAll('.chk:checked'); el.querySelector('.bar i').style.width = (all.length ? on.length / all.length * 100 : 0) + '%'; el.querySelector('.n').textContent = `${on.length} / ${all.length}`; };
   document.addEventListener('vd-check', upd); upd();
   el.querySelector('.rs').onclick = () => { panel.querySelectorAll('.chk:checked').forEach(c => { c.checked = false; c.dispatchEvent(new Event('change')); }); };
