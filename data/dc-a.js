@@ -58,7 +58,7 @@ TABS.push({ id:'markdown', label:'Markdown', icon:'#',
     C('触って理解する', [
       { name:'書くと、すぐに見た目になる', en:'Markdown preview', h:470, wide:true, tags:['体験','最重要'],
         demo:'<div class="kt"><div class="dc-two"><textarea class="kt-in mono src" spellcheck="false" aria-label="Markdown"></textarea><div class="dc-md pv"></div></div><div class="kt-verdict res"></div></div>',
-        init:(el) => live(el, MD0, (v) => { $(el, '.pv').innerHTML = DCC.md(v); const o = DCC.outline(v);
+        init:(el) => live(el, MD0, (v) => { $(el, '.pv').innerHTML = DCC.md(v); $$(el, '.pv ul > li').forEach(li => { if (/^[☐☑]/.test(li.textContent)) li.style.cssText = 'list-style:none; margin-inline-start:-20px'; }); const o = DCC.outline(v);
           verdict($(el, '.res'), o.issues.length ? 'warn' : 'ok', o.issues.length ? '<b>直すとよい所</b>：' + o.issues.map(esc).join(' ／ ') : `✓ 見出し ${o.heads.length} 個の並びに、飛びはありません。`); }),
         desc:'<code>#</code> の数が見出しの深さです（<code>#</code> が題名、<code>##</code> が章、<code>###</code> が節）。<b>深さを飛ばさない</b>と、目次や読み上げで正しく伝わります。表は <code>|</code> で列を区切り、2行目に <code>---</code> を置きます（GitHub で広まった書き方です）。',
         prompt:'この Markdown（貼る）の見出しの深さの飛びと、表の列のずれを直して。中身の言葉は変えないで。' },
