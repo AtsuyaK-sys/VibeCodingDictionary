@@ -684,7 +684,8 @@ WD.item({
     .wd-lake b{ left:0; width:44px; font-size:23px; font-weight:600; text-align:center; }
     .wd-lake span{ left:46px; font-size:15px; opacity:0; transition:opacity .2s; }
     .wd-lake [aria-expanded=true] span{ opacity:1; transition:opacity .3s .25s; }
-    .wd-lake button:focus-visible{ outline:4px solid #ffd23f; outline-offset:-4px; }
+    .wd-lake button:focus-visible{ outline:4px solid #ffd23f; }
+    .wd-lake button:focus-visible::before{ content:""; position:absolute; inset:0; z-index:2; border:4px solid #ffd23f; }   /* 枠は、写真の上に描く */
     @media (prefers-reduced-motion:reduce){ .wd-lake *{ transition:none !important; } }`,
   js:(root) => {
     const buttons = [...root.querySelectorAll('button')];
