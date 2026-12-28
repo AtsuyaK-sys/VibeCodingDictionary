@@ -6,28 +6,28 @@ const SEEN = '2026年12月28日';   // 出典を確かめた日
 WD_STYLES.push(
   { label:'バウハウス', en:'Bauhaus', cls:'skin-bauhaus', tags:['丸・三角・四角','三原色','太い線'],
     desc:'<b>円・三角・四角と、赤・青・黄・黒</b>だけで画面を組む。飾りを足すのでなく、大きな形を重ねて目を引く。美術展、建築、デザイン学校、家具に。形は2〜3個にしぼり、1つを思いきり大きく。',
-    prompt:'バウハウス風のページにして。色は赤 #dc3021・青 #1f4ea1・黄 #f2b417・黒・うすいグレーだけ。右側に大きな円を1つ置き、青い長方形と黄色い三角を重ねて、重なった所は黒にする。メニューは左端の黒い帯に縦書き。文字は太いゴシック。丸めるのは円と半円だけで、ボタンも四角と半円をつなげた形に。影とグラデーションは使わないで。',
+    prompt:'バウハウス風のページにして。色は赤 #dc3021・青 #1f4ea1・黄 #f2b417・黒・うすいグレーだけ。右側に大きな赤い円を1つ置き、青い長方形と重なる右半分は黒にする。その下に黄色い三角と、黒い斜めの棒。メニューは左端の黒い帯に縦書き。文字は太いゴシック。丸めるのは円と半円だけで、ボタンも四角と半円に。影は使わないで。',
     code:`.circle   { width:190px; aspect-ratio:1; border-radius:50%;\n  background:linear-gradient(90deg, #dc3021 50%, #141414 50%); }   /* 重なった半分だけ黒 */\n.square   { background:#1f4ea1; }\n.triangle { background:#f2b417; clip-path:polygon(100% 0, 100% 100%, 0 100%); }\n.nav      { writing-mode:vertical-rl; background:#141414; color:#fff; }` },
   { label:'昭和レトロ', en:'Japanese Showa Retro', cls:'skin-showa', tags:['純喫茶','ふち付き文字','クリームソーダ'],
     desc:'純喫茶や古い看板の、<b>こっくりした赤・緑・からし色と、ふちの付いた丸い文字</b>。角をえぐった札や、点線でつなぐお品書きが合う。喫茶店、銭湯、菓子、展示会に。明るい白を使わず、少し黄色い白にすると落ち着く。',
-    prompt:'昭和の純喫茶のような画面にして。地はワインレッドで、ソファのようなひし形のステッチ模様。見出しは丸みのある太い書体をからし色にして、濃い茶のふちを7px。右にクリームソーダの絵を、同じ茶色の太いふち付きで大きく置く。お品書きは四すみを丸くえぐった黄色みの白い札に、品名と値段を点線でつないで。差し色はメロンソーダの緑。',
+    prompt:'昭和の純喫茶のような画面にして。地はワインレッド #87202a で、ソファのようなひし形のステッチ模様。見出しは丸みのある太い書体をからし色 #ffc533 にして、濃い茶のふちを7px。右に、同じ茶色の太いふちのクリームソーダの絵を大きく。お品書きは四すみを丸くえぐった黄色みの白い札に、品名と値段を点線でつないで。差し色は緑。',
     code:`h1 { font-family:"Tsukimi Rounded", serif; color:#ffc533;\n  -webkit-text-stroke:7px #340a0e; paint-order:stroke fill;   /* ふちを文字の後ろに */\n  text-shadow:0 5px 0 #340a0e; }\n.menu li { display:flex; align-items:baseline; gap:8px; }\n.menu li i { flex:1; border-bottom:2.5px dotted #b5762a; }   /* 品名と値段の間 */` },
   { label:'リソグラフ印刷', en:'Risograph Print', cls:'skin-riso', tags:['2色刷り','かけ合わせ','ざらつき'],
     desc:'<b>2〜3色のインクを重ねて刷った</b>ような、手作りの冊子の見た目。色が重なった所は濃くなり、面はざらつき、文字は少しずれる。イベントのちらし、本屋、個人の作品に。細い文字までずらすと読めないので、ずらすのは見出しだけ。',
     prompt:'リソグラフ印刷のような画面にして。インクは朱色に近いピンク #ff6a6a と青 #0b5a94 の2色だけ、地はうすいグレーの紙。大きな円と葉の形を mix-blend-mode: multiply で重ね、重なった所を濃くする。面には細かい白い粒でかすれを入れ、見出しは青い文字の後ろに、ピンクを右下へ4pxずらして。',
     code:`.ink   { mix-blend-mode:multiply; }                 /* 重なった所が濃くなる */\n.pink  { background:#ff6a6a; }\n.blue  { background:#0b5a94; }\nh1     { color:#0b5a94; text-shadow:4px 3px 0 #ff6a6a; }   /* 版がずれた感じ */\n.tint  { background:radial-gradient(#ff6a6a 1px, transparent 1.4px) 0 0/6px 6px; }   /* うすい色は網点で */` },
   { label:'ドット絵', en:'Pixel Art / 8-bit', cls:'skin-pixel', tags:['昔のゲーム機','ぼかさない','段々の角'],
-    desc:'<b>四角い点の集まりで描いた、昔のゲーム機</b>のような見た目。角は丸めずに段にし、影もぼかさない。ゲーム、子ども向けの学習、遊びのあるお知らせに。点の大きさは2つまで。ここでは、絵の点が字と枠の点のちょうど2倍。',
-    prompt:'昔の8ビットゲームのような画面にして。文字は DotGothic16 で、見出しは48px（1ドットが3px）。角丸とぼかしは無し。枠は box-shadow を四方に3pxずつ出し、角が1段欠けた形に。絵は1ドット6px。下に草と土、その上で猫が足踏み（steps(2)）。画像は image-rendering: pixelated に。',
+    desc:'<b>四角い点の集まりで描いた、昔のゲーム機</b>のような見た目。角は丸めずに段にし、影もぼかさない。ゲーム、子ども向けの学習、遊びのあるお知らせに。猫と雲の点は、見出しと枠の点のちょうど2倍。本文は16pxのまま。',
+    prompt:'昔の8ビットゲームのような画面にして。文字は DotGothic16 で、見出しは48px（1ドットが3px）、本文は16px。角丸とぼかしは無し。枠は box-shadow を四方に3pxずつ出し、角が1段欠けた形に。絵は1ドット6px。下に草と土、その上で猫が足踏み（steps(2)）。画像は pixelated で拡大。',
     code:`h1   { font:400 48px/1.25 DotGothic16; }             /* 16の倍数にすると、字の1ドットが3pxちょうど */\n.btn { border:0; background:#ffd23f;                /* 角が1段欠けた、1ドット（3px）の枠 */\n  box-shadow:0 -3px 0 #251a3a, 0 3px 0 #251a3a, -3px 0 0 #251a3a, 3px 0 0 #251a3a,\n    inset 0 -3px 0 #d98a12; }\n.cat { width:96px; height:96px; background:url(cat.png) 0 0/192px 96px; image-rendering:pixelated;\n  animation:walk .56s steps(2) infinite; }          /* 2コマを切りかえる */\n@keyframes walk { to { background-position:-192px 0; } }` },
   { label:'青図', en:'Blueprint', cls:'skin-blueprint', tags:['設計図','方眼','寸法線'],
     desc:'<b>青い地に白い線だけで描いた設計図</b>の見た目。方眼、両はしに矢印の付いた寸法線、下の欄がそれらしさを作る。建築、家具、機械、作り方を見せるページに。線の太さは、外形を太く、寸法を細く、の2種類に分ける。',
     prompt:'設計図（青図）のような画面にして。地は #17529c、12pxと60pxの2種類の方眼を白のうすい線で敷く。商品は写真でなく白い線画で、外形は2.4px、寸法線と中心線は1pxに。見出しの下にも両はしが矢印の寸法線を引く。機能の説明は、図面の下にある表のように線で区切って。白と青の2色だけで。',
-    code:`body { color:#fff; background:\n  linear-gradient(rgb(255 255 255/.2) 1px, transparent 1px) 0 0/60px 60px,\n  linear-gradient(90deg, rgb(255 255 255/.2) 1px, transparent 1px) 0 0/60px 60px,\n  linear-gradient(rgb(255 255 255/.09) 1px, transparent 1px) 0 0/12px 12px,\n  linear-gradient(90deg, rgb(255 255 255/.09) 1px, transparent 1px) 0 0/12px 12px, #17529c; }\n.ghost { border:1.5px dashed #fff; }` },
+    code:`body { color:#fff; background:\n  linear-gradient(rgb(255 255 255/.2) 1px, transparent 1px) 0 0/60px 60px,\n  linear-gradient(90deg, rgb(255 255 255/.2) 1px, transparent 1px) 0 0/60px 60px,\n  linear-gradient(rgb(255 255 255/.09) 1px, transparent 1px) 0 0/12px 12px,\n  linear-gradient(90deg, rgb(255 255 255/.09) 1px, transparent 1px) 0 0/12px 12px, #17529c; }\nh1 { position:relative; width:fit-content; }\nh1::after { content:""; position:absolute; left:0; right:0; bottom:-15px; height:9px;   /* 見出しの下の寸法線 */\n  border:solid #fff; border-width:0 1px;                                        /* 両はしの縦線 */\n  background:linear-gradient(#fff 0 0) center/100% 1px no-repeat,               /* 横の線 */\n    conic-gradient(from 69deg at 0 50%, #fff 42deg, transparent 0) 0 50%/8px 9px no-repeat,           /* 左の矢印 */\n    conic-gradient(from 249deg at 100% 50%, #fff 42deg, transparent 0) 100% 50%/8px 9px no-repeat; }  /* 右の矢印 */\n.ghost { border:1.5px dashed #fff; }` },
   { label:'アールデコ', en:'Art Deco', cls:'skin-deco', tags:['左右対称','放射線','段々の形'],
     desc:'<b>真ん中から広がる光の線、段々の形、左右対称</b>。古い劇場や高いビルの入口のような華やかさ。ホテル、バー、チョコレート、記念の催しに。飾りが多いので、色は地・金・白の3つにしぼる。',
     prompt:'アールデコ風の画面にして。深い緑 #0c3a37 の地に、下の中央から放射状の線（12度ごと）を少し明るい緑で広げ、金の細い二重枠を付ける（角は段々に）。すべて左右対称で中央ぞろえ。機能の3つは、上が階段の形になった金の塔として下に並べ、真ん中を高く。ボタンは両はしがとがった形に。',
-    code:`body   { background:repeating-conic-gradient(from -93deg at 50% 100%,\n  #14514b 0 6deg, #0c3a37 0 12deg); color:#f6e6cd; text-align:center; }\n.btn   { background:#e2bb74; clip-path:polygon(14px 0, calc(100% - 14px) 0, 100% 50%,\n  calc(100% - 14px) 100%, 14px 100%, 0 50%); }\n.tower { clip-path:polygon(0 24px, 14% 24px, 14% 16px, 28% 16px, 28% 8px, 42% 8px, 42% 0,\n  58% 0, 58% 8px, 72% 8px, 72% 16px, 86% 16px, 86% 24px, 100% 24px, 100% 100%, 0 100%); }` },
+    code:`body   { min-height:100vh; background:repeating-conic-gradient(from -93deg at 50% 100%,\n  #14514b 0 6deg, #0c3a37 0 12deg); color:#f6e6cd; text-align:center; }\n.btn   { background:#e2bb74; clip-path:polygon(14px 0, calc(100% - 14px) 0, 100% 50%,\n  calc(100% - 14px) 100%, 14px 100%, 0 50%); }\n.tower { clip-path:polygon(0 24px, 14% 24px, 14% 16px, 28% 16px, 28% 8px, 42% 8px, 42% 0,\n  58% 0, 58% 8px, 72% 8px, 72% 16px, 86% 16px, 86% 24px, 100% 24px, 100% 100%, 0 100%); }` },
   { label:'切り絵', en:'Layered Paper Cut', cls:'skin-papercut', tags:['重ねた紙','影で奥行き','風景'],
     desc:'<b>切り抜いた色紙を何枚も重ねた</b>ような奥行き。ペーパーカットとも言う。1枚ずつは平らな単色で、重なりの影だけで立体に見せる。絵本、季節の催し、山や海の宿に。色は1つの系統で、奥を明るく、手前を濃くすると遠近が出る。',
     prompt:'切り絵（重ねた紙）のような画面にして。夕方の山の景色を、うすいだいだい色から濃い赤紫まで5枚の紙で重ねる。奥ほど明るく、手前ほど濃く。どの紙も単色で、模様やグラデーションは付けず、紙のふちにだけ影（ぼかし6px）を落とす。太陽、鳥、木も紙の切り抜きに。説明の3つは、穴のあいた紙の札にして。',
@@ -85,7 +85,7 @@ WD.item({
       background:var(--leaf) 0 0 / calc(var(--r) * 3) auto #a5303f;
     }
     .wd-wagara .shippo{
-      --ring:rgb(255 255 255 / .2) calc(100% - 3px), var(--line) calc(100% - 2px) calc(100% - .5px), transparent;
+      --ring:transparent calc(100% - 3px), var(--line) calc(100% - 2px) calc(100% - .5px), transparent;
       --dot:radial-gradient(circle, var(--line) 3px, transparent 4px);
       background:radial-gradient(circle closest-side, var(--ring)), radial-gradient(circle closest-side, var(--ring)), var(--dot), var(--dot), #2b6553;
       background-size:calc(var(--r) * 2) calc(var(--r) * 2);
@@ -154,8 +154,8 @@ WD.item({
     .wd-ami small{ display:block; margin-bottom:4px; font-size:14px; letter-spacing:0; }
     .wd-ami p{ position:relative; margin:8px 0 0; font-size:14px; font-weight:700; line-height:1.5; }
     .wd-ami label{ position:absolute; left:18px; bottom:12px; font-size:12.5px; font-weight:700; }
-    .wd-ami input{ display:block; width:88px; height:32px; margin:0; accent-color:var(--ink); cursor:pointer; }
-    .wd-ami input:focus-visible{ --focus:var(--ink); outline:3px solid var(--focus); outline-offset:1px; }
+    .wd-ami input{ display:block; width:88px; height:32px; margin:3px 0 0; accent-color:var(--ink); cursor:pointer; }
+    .wd-ami input:focus-visible{ --focus:var(--ink); outline:3px solid var(--focus); outline-offset:-1px; }
     @container (min-width:400px){
       .wd-ami .print{ right:4px; bottom:-46px; width:250px; height:236px; }
       .wd-ami .leaf{ right:58px; bottom:126px; width:140px; }
@@ -190,8 +190,7 @@ WD.item({
     .wd-depth .pin{ position:absolute; left:0; top:0; width:0; height:0; pointer-events:none; }
     .wd-depth .pin.glide{ transition:transform .45s cubic-bezier(.3,.8,.3,1); }
     .wd-depth .pin::before{ content:""; position:absolute; left:-9px; top:-9px; width:18px; height:18px; border:4px solid var(--mark); border-radius:50%; background:#fff; }
-    .wd-depth output{ position:absolute; left:15px; top:-15px; padding:0 9px; background:var(--mark); color:#fff; font-size:15px; font-weight:900; line-height:30px; white-space:nowrap; font-variant-numeric:tabular-nums; }
-    .wd-depth .pin.left output{ left:auto; right:15px; }
+    .wd-depth output{ position:absolute; left:0; top:0; padding:0 9px; background:var(--mark); color:#fff; font-size:15px; font-weight:900; line-height:30px; white-space:nowrap; font-variant-numeric:tabular-nums; }
     .wd-depth .spots{ position:absolute; left:12px; right:12px; bottom:12px; display:grid; grid-template-columns:repeat(3, 1fr); background:#fff; border:2px solid var(--navy); }
     .wd-depth button{ min-height:44px; padding:0; border:0; background:none; font-size:14.5px; font-weight:900; cursor:pointer; }
     .wd-depth button + button{ border-left:2px solid var(--navy); }
@@ -199,7 +198,7 @@ WD.item({
     .wd-depth button:focus-visible{ position:relative; z-index:1; --focus:var(--mark); outline:3px solid var(--focus); outline-offset:3px; box-shadow:0 0 0 3px #fff; }
     @media (prefers-reduced-motion:reduce){ .wd-depth .pin.glide{ transition:none; } }`,
   js:(root) => {
-    const [sea, mark] = root.querySelectorAll('canvas'), ink = mark.getContext('2d'), pin = root.querySelector('.pin'), out = root.querySelector('output'), buttons = [...root.querySelectorAll('button')];
+    const [sea, mark] = root.querySelectorAll('canvas'), ink = mark.getContext('2d'), title = root.querySelector('h5'), pin = root.querySelector('.pin'), out = root.querySelector('output'), buttons = [...root.querySelectorAll('button')];
     const STEP = 5, LAND = [236, 216, 160], LINE = [70, 128, 156];
     const SEA = [[142, 203, 224], [168, 216, 232], [194, 228, 239], [216, 238, 245], [234, 246, 250], [255, 255, 255]];   // 浅い所から、深い所へ
     // 海の底の形：[よこ, たて, 広がり, 深さに足すm]。よこ・たては、枠の高さを1とした場所
@@ -237,9 +236,13 @@ WD.item({
     };
     const go = (x, y, button, glide) => {
       const h = root.clientHeight; spot = [x, y];
-      pin.classList.toggle('glide', !!glide); pin.classList.toggle('left', x * h > root.clientWidth - 120);
+      pin.classList.toggle('glide', !!glide);
       pin.style.transform = `translate(${x * h}px, ${y * h}px)`;
       out.textContent = `水深 ${Math.round(depthAt(x, y))}m`;
+      const w = out.offsetWidth, room = root.clientWidth - 6 - x * h;            // 札は印の右。入らなければ左。題にかかるなら真下
+      let [dx, dy] = 15 + w <= room ? [15, -15] : [-15 - w, -15];
+      if (x * h + dx < title.offsetLeft + title.offsetWidth + 6 && y * h + dy < title.offsetTop + title.offsetHeight + 4) [dx, dy] = [Math.min(-9, room - w), 17];
+      out.style.transform = `translate(${dx}px, ${dy}px)`;
       buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
       drawMark(depthAt(x, y));
     };
@@ -247,8 +250,9 @@ WD.item({
     const point = (e) => {
       const b = mark.getBoundingClientRect(), keep = (v, min, max) => Math.min(max, Math.max(min, v)) / b.height;
       const x = keep(e.clientX - b.left, 12, b.width - 12), y = keep(e.clientY - b.top, 19, b.height - 79);   // 札が、枠とボタンにかからない範囲
+      const clear = x * b.height > title.offsetLeft + title.offsetWidth + 11 || y * b.height > title.offsetTop + title.offsetHeight + 11;
       cancelAnimationFrame(wait);
-      if (depthAt(x, y) >= 0) wait = requestAnimationFrame(() => go(x, y));      // 陸の上では動かさない
+      if (clear && depthAt(x, y) >= 0) wait = requestAnimationFrame(() => go(x, y));      // 陸の上と、題のすぐそばでは動かさない
     };
     mark.addEventListener('pointermove', point);
     mark.addEventListener('click', point);
@@ -347,8 +351,9 @@ WD.item({
       0%, 15%, 88%, 100%{ --wd-sora-top:#0a1730; --wd-sora-mid:#12294a; --wd-sora-low:#1f4262; --wd-sora-night:1; }
       19%{ --wd-sora-top:#173259; --wd-sora-mid:#5d6880; --wd-sora-low:#cf9478; --wd-sora-night:.6; }
       25%{ --wd-sora-top:#2f5c88; --wd-sora-mid:#f0b9a0; --wd-sora-low:#ffdf9e; --wd-sora-night:.1; }              /* 6時 */
+      29%, 66.5%{ --wd-sora-top:#25568f; --wd-sora-mid:#dcb5c6; --wd-sora-low:#ffe3b8; --wd-sora-night:.03; }     /* 7時と16時：桃色をはさむと、青とだいだいの間がにごらない */
       35%, 63%{ --wd-sora-top:#135f9e; --wd-sora-mid:#5fa9d6; --wd-sora-low:#cfe9f0; --wd-sora-night:0; }
-      69%{ --wd-sora-top:#2a5f93; --wd-sora-mid:#d3a880; --wd-sora-low:#ffe0a4; --wd-sora-night:.05; }
+      69%{ --wd-sora-top:#2a5a8c; --wd-sora-mid:#ecae8c; --wd-sora-low:#ffe0a4; --wd-sora-night:.05; }
       74%{ --wd-sora-top:#1f4670; --wd-sora-mid:#ee7c4a; --wd-sora-low:#ffd07a; --wd-sora-night:.25; }              /* 17時45分 */
       80%{ --wd-sora-top:#142a4c; --wd-sora-mid:#4b5a7a; --wd-sora-low:#d9825c; --wd-sora-night:.8; }
     }
@@ -397,7 +402,7 @@ WD.item({
   prompt:'スキー場のトップで、青い空と白い雪の節の境目を、波・斜め・山形から選べるようにして。下の節の上のふち28pxを切り抜く。波はSVGのくり返しの mask、斜めは clip-path: polygon()、山形は conic-gradient の mask。選ぶと、雪が下から0.5秒でせり上がる。すき間に線が出ないよう1px重ねて。',
   html:`
     <h5><small>とどまつ高原スキー場</small>積雪 145cm</h5>
-    <svg class="trees" viewBox="0 0 120 116" aria-hidden="true"><path d="M38 2 58 34H50l14 22H54l16 26H43v34H33V82H6l16-26H12l14-22H18z"/><path d="m88 24 15 24h-6l11 17h-7l12 19H92v32h-8V84H63l12-19h-7l11-17h-6z"/></svg>
+    <svg class="trees" viewBox="0 0 120 94" aria-hidden="true"><path d="M38 2 58 34H50l14 22H54l16 26H43v10H33V82H6l16-26H12l14-22H18z"/><path d="m88 24 15 24h-6l11 17h-7l12 19H92v9h-8v-9H63l12-19h-7l11-17h-6z"/></svg>
     <section class="snow wave">
       <button type="button" data-shape="wave" aria-pressed="true">波</button>
       <button type="button" data-shape="slant" aria-pressed="false">斜め</button>
@@ -420,17 +425,19 @@ WD.item({
 
     .wd-kugiri h5{ margin:0; padding:16px 18px; font-size:33px; font-weight:900; line-height:1.2; letter-spacing:-.02em; }
     .wd-kugiri small{ display:block; font-size:14px; font-weight:700; letter-spacing:0; }
-    .wd-kugiri .trees{ position:absolute; right:4px; top:74px; width:130px; fill:var(--ink); }
+    .wd-kugiri .trees{ position:absolute; z-index:1; right:4px; top:54px; width:130px; fill:var(--ink); }
     .wd-kugiri button{ min-height:44px; padding:0; border:2px solid var(--ink); border-radius:4px; background:#fff; font-size:15px; font-weight:900; cursor:pointer; }
     .wd-kugiri button[aria-pressed=true]{ border-color:var(--red); background:var(--red); color:#fff; }
     .wd-kugiri button:focus-visible{ --focus:var(--sky); outline:3px solid var(--focus); outline-offset:2px; }`,
   js:(root) => {
-    const snow = root.querySelector('.snow'), buttons = [...root.querySelectorAll('button')], calm = matchMedia('(prefers-reduced-motion:reduce)');
+    const snow = root.querySelector('.snow'), trees = root.querySelector('.trees'), buttons = [...root.querySelectorAll('button')], calm = matchMedia('(prefers-reduced-motion:reduce)');
     root.addEventListener('click', (e) => {
       const button = e.target.closest('button'); if (!button) return;
       buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
       snow.className = 'snow ' + button.dataset.shape;
-      if (!calm.matches) snow.animate({ transform:['translateY(26px)', 'none'] }, { duration:500, easing:'cubic-bezier(.2,.9,.3,1)', pseudoElement:'::before' });
+      if (calm.matches) return;
+      const rise = { transform:['translateY(12px)', 'none'] }, time = { duration:500, easing:'cubic-bezier(.2,.9,.3,1)' };
+      snow.animate(rise, { ...time, pseudoElement:'::before' }); trees.animate(rise, time);      // 木も、雪といっしょに上がる
     });
   },
   source:[['Web Platform Status（mask）', 'https://webstatus.dev/features/masks'], ['MDN clip-path', 'https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/clip-path']], checked:SEEN,
