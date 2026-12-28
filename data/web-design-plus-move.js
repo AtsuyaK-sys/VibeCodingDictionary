@@ -404,7 +404,7 @@ WD.item({
     buttons.forEach((b, i) => b.addEventListener('click', () => { clearInterval(timer); show(i); }));
     return () => clearInterval(timer);
   },
-  source:[['Web Platform Status（clip-path）', 'https://webstatus.dev/features/clip-path'], ['MDN polygon()', 'https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Values/basic-shape/polygon']], checked:SEEN,
+  source:[['Web Platform Status（clip-path）', 'https://webstatus.dev/features/clip-path'], ['MDN basic-shape（図形の補間）', 'https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Values/basic-shape']], checked:SEEN,
 }),
 ] });
 
@@ -541,14 +541,20 @@ WD.item({
     });
     // 触るまでの手本：3つの枠を通りぬける
     const tour = [buttons[0], buttons[1], buttons[2], buttons[4]], timers = [];
-    if (!matchMedia('(prefers-reduced-motion:reduce)').matches) tour.forEach((b, i) => {
+    const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    if (still) put(tour[0], ['-45%', '0']);   // 動きを減らす設定：左から入ってきた途中を見せておく
+    else tour.forEach((b, i) => {
       timers.push(setTimeout(() => {
         if (i) leave(tour[i - 1], side(tour[i - 1], ...center(b)));
         enter(b, i ? side(b, ...center(tour[i - 1])) : ['-101%', '0']);
       }, 500 + i * 380));
     });
     timers.push(setTimeout(() => leave(tour[3], ['101%', '0']), 2400));
-    const stop = () => { timers.forEach(clearTimeout); tour.forEach((b) => { if (over !== b && !b.matches(':focus')) leave(b, ['101%', '0']); }); };
+    const stop = () => {
+      timers.forEach(clearTimeout);
+      if (still && !tour[0].dataset.on) put(tour[0], ['-101%', '0']);
+      tour.forEach((b) => { if (over !== b && !b.matches(':focus')) leave(b, ['101%', '0']); });
+    };
     root.addEventListener('pointerover', stop, { once:true });
     root.addEventListener('focusin', stop, { once:true });
     return () => timers.forEach(clearTimeout);
