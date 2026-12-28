@@ -191,7 +191,7 @@ WD.item({
 /* ---------- 4. 版ずれの文字 ---------- */
 WD.item({
   cls:'wd-zure', name:'版ずれの文字（2色刷りのずれ）', en:'misregistration print effect', tags:['レトロ','印刷物'], hint:'つまみを動かす',
-  desc:'色の面と線を別々に重ね、<b>わざと数ミリずらす</b>。2色で刷った古い印刷物のような、手ざわりのある見出しになる。レコード店、催しのちらし、雑貨の紙袋に。ずれは字の太さの半分くらいまでなら読める。',
+  desc:'色の面と線を別々に重ね、<b>わざと少しずらす</b>。2色で刷った古い印刷物のような、手ざわりのある見出しになる。レコード店、催しのちらし、雑貨の紙袋に。大きくずらすほど読みにくくなる。',
   prompt:'中古レコード市のちらしの見出しを、2色刷りの版ずれ風にして。1枚目の版は朱色で塗った字、2枚目の版は紺緑の線だけの字を同じ位置に重ね、mix-blend-mode: multiply で色が混ざるように。朱色の版だけ右下へ5pxずらし、ずれの量をつまみで0〜10pxに変えられるようにして。',
   head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@900&display=swap&text=%E3%83%AC%E3%82%B3%E3%83%BC%E3%83%89%E5%A4%A7%E6%94%BE%E5%87%BA">`,
@@ -382,11 +382,15 @@ WD.item({
     .wd-mokuji section{ min-height:214px; padding:14px 14px 0 22px; }
     .wd-mokuji section:last-child{ min-height:250px; }   /* 最後の章も、上まで来られる高さに */
     .wd-mokuji h5{ margin:0; font-size:19px; font-weight:900; line-height:1.4; }
-    .wd-mokuji p{ margin:4px 0 0; font-size:13px; line-height:1.6; }
-    .wd-mokuji svg{ display:block; width:100%; max-width:260px; fill:none; stroke:var(--ink); stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+    .wd-mokuji p{ margin:4px 0 0; font-size:13px; line-height:1.6; word-break:auto-phrase; }
+    .wd-mokuji svg{ display:block; width:100%; max-width:192px; fill:none; stroke:var(--ink); stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
     .wd-mokuji svg .on{ stroke:var(--mark); stroke-width:4; } .wd-mokuji svg .dot{ fill:var(--mark); stroke:none; } .wd-mokuji svg .fill{ fill:#ffe3cc; stroke:none; }
     .wd-mokuji svg .lead{ stroke-width:1.5; }
     .wd-mokuji svg text{ fill:var(--ink); stroke:none; font-size:14px; font-weight:700; } .wd-mokuji svg .time{ font:700 25px "JetBrains Mono", Consolas, monospace; text-anchor:middle; }
+    @container (min-width:420px){
+      .wd-mokuji section{ display:grid; grid-template-columns:200px 1fr; align-content:start; align-items:center; column-gap:16px; }
+      .wd-mokuji h5{ grid-column:1 / -1; }
+    }
     @media (prefers-reduced-motion:reduce){ .wd-mokuji .now, .wd-mokuji nav a{ transition:none; } }`,
   js:(root) => {
     const view = root.querySelector('.view'), links = [...root.querySelectorAll('nav a')], sections = [...root.querySelectorAll('section')];
@@ -426,9 +430,9 @@ WD.item({
         <path class="grip" d="M70 176v28c0 22 26 22 26 2"/>
       </svg>
       <div class="steps">
-        <section><h5>骨を組む</h5><p>しなりのそろう骨を8本、組む。</p></section>
+        <section class="now"><h5>骨を組む</h5><p>しなりの合う骨を、8本組む。</p></section>
         <section><h5>布を張る</h5><p>三角の布を縫い、骨の先にとめる。</p></section>
-        <section><h5>手元を付ける</h5><p>曲げた桜の木を、にぎりやすく削る。</p></section>
+        <section><h5>手元を付ける</h5><p>曲げた桜の木を、手になじむまで削る。</p></section>
         <section><h5>雨をかける</h5><p>最後に水をかけ、もれが無いか見る。</p></section>
       </div>
     </div>`,
@@ -443,7 +447,7 @@ WD.item({
     .wd-kasa section:first-child{ height:230px; } .wd-kasa section:last-child{ height:250px; }
     .wd-kasa section.now{ opacity:1; }
     .wd-kasa h5{ margin:0 0 6px; font:700 21px/1.4 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; }
-    .wd-kasa p{ margin:0; font-size:14px; line-height:1.75; }
+    .wd-kasa p{ margin:0; font-size:14px; line-height:1.75; word-break:auto-phrase; }
     .wd-kasa .view:focus-visible{ outline:3px solid var(--cloth); outline-offset:-3px; }
 
     /* 図の部品。段が進むと、1つずつ足される */
@@ -477,7 +481,7 @@ WD.item({
 WD.item({
   cls:'wd-gyaku', h:250, name:'左右の列が逆に流れる', en:'opposing scroll columns', tags:['一覧','CSSだけ'], hint:'中をスクロール',
   desc:'スクロールすると、<b>左の列は上へ、右の列は下へ</b>流れる。1回の操作で2倍の数とすれ違うので、模様や表紙をたくさん見せる一覧がにぎやかになる。読ませる文には使わない。',
-  prompt:'タイルの見本帳を2列に並べて、スクロールすると左の列はふつうに上へ、右の列は逆に下へ流れるようにして。CSSのスクロール駆動アニメーション（scroll-timeline）で、右の列を translateY(-100% + 枠の高さ) から translateY(100% - 枠の高さ) まで動かして。使えないブラウザと、動きを減らす設定では、ふつうに流して。',
+  prompt:'タイルの見本帳を2列に並べ、スクロールすると左の列は上へ、右の列は逆に下へ流れるようにして。CSSの scroll-timeline で、右の列を translateY(-100% + 枠の高さ) から translateY(100% - 枠の高さ) まで動かして。使えないブラウザと、動きを減らす設定では、ふつうに流して。',
   html:`
     <h5>タイルの見本帳</h5>
     <div class="view" tabindex="0" role="region" aria-label="タイルの一覧">
@@ -531,7 +535,7 @@ WD.item({
     .wd-gyaku .t7{ background-color:var(--p); background-image:radial-gradient(circle at 50% 0, var(--g) 17px, #0000 18px); }
     .wd-gyaku .t8{ background-image:linear-gradient(90deg, var(--g) 25%, var(--p) 0 50%, var(--g) 0 75%, var(--p) 0); }
     .wd-gyaku .t9{ background-color:var(--g); background-image:conic-gradient(from 90deg at 70% 70%, var(--m) 25%, #0000 0), conic-gradient(from 90deg at 30% 30%, var(--p) 25%, #0000 0); background-position:-14px -14px, -6px -6px; }
-    .wd-gyaku .t10{ background-color:var(--g); background-image:radial-gradient(circle at 0 0, var(--w) 17px, #0000 18px), radial-gradient(circle at 100% 0, var(--w) 17px, #0000 18px), radial-gradient(circle at 0 100%, var(--w) 17px, #0000 18px), radial-gradient(circle at 100% 100%, var(--w) 17px, #0000 18px), radial-gradient(circle, var(--p) 5px, #0000 6px); }
+    .wd-gyaku .t10{ background-color:var(--g); background-image:radial-gradient(circle at 0 0, var(--m) 17px, #0000 18px), radial-gradient(circle at 100% 0, var(--m) 17px, #0000 18px), radial-gradient(circle at 0 100%, var(--m) 17px, #0000 18px), radial-gradient(circle at 100% 100%, var(--m) 17px, #0000 18px), radial-gradient(circle, var(--p) 5px, #0000 6px); }
     @media (prefers-reduced-motion:reduce){ .wd-gyaku .down{ animation:none; } }`,
   source:[['Web Platform Status（scroll-driven animations）', 'https://webstatus.dev/features/scroll-driven-animations'], ['MDN CSS スクロール駆動アニメーション', 'https://developer.mozilla.org/ja/docs/Web/CSS/Guides/Scroll-driven_animations']], checked:SEEN,
   meta:[['使えるブラウザ', '2026年10月に、主なブラウザの全部がそろった。古いブラウザでは、ふつうに流れる']],
@@ -569,12 +573,12 @@ WD.item({
   css:`
     .wd-manaka{ --yellow:#f8c724; --ink:#1b1a14; background:var(--yellow); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif; }
     .wd-manaka ul{ height:100%; margin:0; padding:55px 0; overflow-y:auto; scroll-snap-type:y mandatory; list-style:none; }
-    .wd-manaka li{ height:140px; margin-bottom:-48px; scroll-snap-align:center; text-align:center; }
-    .wd-manaka li:last-child{ margin-bottom:0; }
+    .wd-manaka li{ height:140px; scroll-snap-align:center; text-align:center; }
 
     /* ここが主役：枠に入ってから出るまでを 0〜100% とし、真ん中（50%）でいちばん大きくする */
     @supports (animation-timeline:view()){
       .wd-manaka li{ animation:wd-manaka-grow linear both; animation-timeline:view(); view-timeline:--wd-manaka-t; }
+      .wd-manaka li + li{ margin-top:-48px; }   /* 小さくなった分、前後を寄せる */
       .wd-manaka p{ animation:wd-manaka-show linear both; animation-timeline:--wd-manaka-t; }
     }
     @keyframes wd-manaka-grow{
@@ -590,7 +594,7 @@ WD.item({
     .wd-manaka b{ margin-right:12px; font-size:19px; font-weight:900; }
     .wd-manaka ul:focus-visible{ outline:3px solid #c9152a; outline-offset:-3px; }
     /* 動きを減らす設定では、大きさは変えず、濃さだけで示す */
-    @media (prefers-reduced-motion:reduce){ .wd-manaka li{ animation-name:wd-manaka-dim; } }
+    @media (prefers-reduced-motion:reduce){ .wd-manaka li{ animation-name:wd-manaka-dim; } .wd-manaka li + li{ margin-top:0; } }
     @keyframes wd-manaka-dim{ 0%, 27%, 73%, 100%{ opacity:.4; } 50%{ opacity:1; } }`,
   js:(root) => {
     // 見本のため：3つ目を真ん中にして始める
@@ -605,7 +609,7 @@ WD.item({
 WD.item({
   cls:'wd-mekuri', h:250, name:'本文がめくれて、下からフッターが出る', en:'footer reveal on scroll', tags:['フッター','CSSだけ'], hint:'中をスクロール',
   desc:'読み終えると本文が上へめくれ、<b>後ろにかくれていたフッターが現れる</b>。フッターは動かず、本文がどくだけ。ページの終わりに余韻を残せる。フッターの高さは、画面より低くしておく。',
-  prompt:'水族館のページで、白い本文を最後までスクロールすると、本文が上へめくれて、後ろにかくれていた深い海のフッター（高さ200px、くじらの絵と開館時間）が見えてくるようにして。フッターは position: sticky; bottom: 0、本文は背景色を付けて z-index で上に重ねて。キーボードでフッターのボタンに移った時は、最後まで送って見えるようにして。',
+  prompt:'水族館のページで、白い本文を最後まで送ると上へめくれて、後ろから深い海のフッター（高さ200px、くじらと開館時間）が見えるようにして。フッターは position: sticky; bottom: 0、本文は背景色を付けて z-index で上に重ねて。キーボードでフッターのボタンに移った時も、最後まで送って見せて。',
   html:`
     <div class="view" tabindex="0" role="region" aria-label="水族館のページ">
       <main>
@@ -639,7 +643,7 @@ WD.item({
     .wd-mekuri dt{ width:48px; font-variant-numeric:tabular-nums; } .wd-mekuri dd{ margin:0; }
 
     .wd-mekuri footer{ height:206px; padding:0 18px; color:#fff; }
-    .wd-mekuri svg{ position:absolute; right:-14px; top:16px; width:min(84%, 330px); animation:wd-mekuri-swim 5s ease-in-out infinite alternate; }
+    .wd-mekuri svg{ position:absolute; right:-14px; top:12px; width:min(84%, 300px); animation:wd-mekuri-swim 5s ease-in-out infinite alternate; }
     .wd-mekuri .body{ fill:var(--whale); } .wd-mekuri .belly{ fill:#c9dfe6; } .wd-mekuri .line{ fill:none; stroke:#7fa9b8; stroke-width:1.5; }
     @keyframes wd-mekuri-swim{ from{ transform:translate(10px, 4px); } to{ transform:translate(-14px, -4px); } }
     .wd-mekuri footer p{ position:absolute; left:18px; bottom:14px; margin:0; font-size:13px; line-height:1.6; }
