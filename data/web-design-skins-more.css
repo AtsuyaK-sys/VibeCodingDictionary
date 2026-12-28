@@ -82,7 +82,7 @@
 
 /* 27 リソグラフ印刷 */
 .skin-riso .mock{ --pink:#ff6a6a; --blue:#0b5a94; padding:22px 24px 20px; background:#f3f1ec; color:var(--blue); font-family:"Zen Kaku Gothic New", "Hiragino Sans", sans-serif; font-weight:700; }
-.skin-riso .mock::before{ content:""; position:absolute; inset:0; background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 330 360'><defs><filter id='n' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 13 -7.9'/></filter><mask id='m' maskUnits='userSpaceOnUse' x='0' y='0' width='330' height='360'><path fill='%23fff' d='M0 0h330v360H0z'/><path fill='%23000' filter='url(%23n)' d='M0 0h330v360H0z'/></mask></defs><g mask='url(%23m)'><g fill='%23ff6a6a'><circle cx='196' cy='118' r='104'/><path d='M250 232c34-14 62-8 80 8v44c-32 6-62-10-80-52z'/></g><g style='mix-blend-mode:multiply' fill='%230b5a94'><path d='M206 360c-6-70-2-120 26-176l7 4c-24 56-27 104-20 172z'/><path d='M232 190c-30-60-22-108 20-150 26 52 22 104-20 150z'/><path d='M216 262c-56-6-88-34-98-84 54 2 90 30 98 84z'/><path d='M214 312c14-52 48-80 104-82-10 52-46 82-104 82z'/></g></g></svg>") right -10px top 6px / auto calc(100% - 98px) no-repeat; mix-blend-mode:multiply; }
+.skin-riso .mock::before{ content:""; position:absolute; inset:0; background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 330 360'><defs><filter id='n' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 13 -7.9'/></filter><mask id='m' maskUnits='userSpaceOnUse' x='0' y='0' width='330' height='360'><path fill='%23fff' d='M0 0h330v360H0z'/><path fill='%23000' filter='url(%23n)' d='M0 0h330v360H0z'/></mask></defs><g mask='url(%23m)'><g fill='%23ff6a6a'><circle cx='196' cy='118' r='104'/><path d='M250 232c34-14 62-8 80 8v44c-32 6-62-10-80-52z'/></g><g style='mix-blend-mode:multiply' fill='%230b5a94'><path d='M206 360c-6-70-2-120 26-176l7 4c-24 56-27 104-20 172z'/><path d='M232 190c-30-60-22-108 20-150 26 52 22 104-20 150z'/><path d='M216 262c-56-6-88-34-98-84 54 2 90 30 98 84z'/><path d='M214 312c14-52 48-80 104-82-10 52-46 82-104 82z'/></g></g></svg>") right -10px top 50px / auto calc(100% - 142px) no-repeat; mix-blend-mode:multiply; }
 .skin-riso .mock > *{ mix-blend-mode:multiply; }
 .skin-riso .m-nav{ padding-bottom:10px; border-bottom:2px solid; }
 .skin-riso .m-logo{ font:400 17px/1.4 "Dela Gothic One", "Zen Kaku Gothic New", sans-serif; }
@@ -102,12 +102,12 @@
 .skin-riso .m-card b{ font-size:15px; font-weight:900; }
 .skin-riso .m-card span{ font-size:12px; opacity:1; }
 @container (max-width:560px){
-  .skin-riso .mock::before{ background-size:auto calc(100% - 140px); background-position:right -16px top 26px; }
+  .skin-riso .mock::before{ background-size:auto calc(100% - 164px); background-position:right -16px top 50px; }
   .skin-riso .m-title{ font-size:36px; }
 }
 @container (max-width:460px){
   .skin-riso .mock{ padding:16px 16px 18px; }
-  .skin-riso .mock::before{ background-size:auto 210px; background-position:right -14px top 44px; }
+  .skin-riso .mock::before{ background-size:auto 210px; background-position:right -14px top 48px; }
   .skin-riso .m-title{ font-size:33px; margin-top:26px; }
 }
 @container (max-width:330px){
@@ -260,8 +260,8 @@
 }
 @container (max-width:330px){
   .skin-papercut .m-title{ font-size:28px; }
-  .skin-papercut .m-cards{ gap:8px; }
-  .skin-papercut .m-card{ padding:12px 0 10px 20px; background:radial-gradient(circle at 10px 50%, transparent 3.5px, #fff6dd 4px); }
+  .skin-papercut .m-cards{ gap:6px; }
+  .skin-papercut .m-card{ padding:12px 0 10px 18px; background:radial-gradient(circle at 9px 50%, transparent 3.5px, #fff6dd 4px); }
 }
 
 /* 32 黒板とチョーク */
