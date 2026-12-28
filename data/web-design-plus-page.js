@@ -59,6 +59,7 @@ WD.item({
   js:(root) => {
     const photo = root.querySelector('.photo'), buttons = [...root.querySelectorAll('button')];
     let wait;
+    // 小さい写真は、同じ写真を横20pxに縮めて書き出し、.tiny に <img> で入れておく。本物の大きい写真は .full に入れる
     const load = async (b) => {
       buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       wait?.cancel();
@@ -123,8 +124,9 @@ WD.item({
       if (!still) now.animate([{ opacity:0, transform:'translateY(8px)' }, { opacity:1, transform:'none' }], { duration:250, easing:'ease-out' });
     };
     const search = async () => {
-      const id = ++run; let from = 0;
+      const id = ++run, held = times.contains(document.activeElement); let from = 0;
       times.hidden = true; stop.hidden = false; stop.textContent = 'やめる'; lane.classList.add('busy');
+      if (held) stop.focus({ preventScroll:true });   // 押したボタンが消えるので、次に押す物へフォーカスを移す
       times.querySelectorAll('[aria-pressed]').forEach((b) => b.removeAttribute('aria-pressed'));
       for (const [text, to, ms] of steps){
         say(text);
@@ -133,7 +135,9 @@ WD.item({
         if (id !== run) return;   // やめた時、さがし直した時
         from = to;
       }
+      const waiting = document.activeElement === stop;
       lane.classList.remove('busy'); stop.hidden = true; times.hidden = false;
+      if (waiting) times.firstElementChild.focus({ preventScroll:true });
       say('3便\n見つかりました');
     };
     stop.addEventListener('click', () => {
@@ -155,18 +159,19 @@ WD.item({
 WD.item({
   cls:'wd-stream', name:'返事が少しずつ書かれる（ストリーミング表示）', en:'streaming text response', tags:['AIの返事','チャット'], hint:'止める・続ける',
   desc:'AIの返事を、全部できるまで待たせず、<b>届いた言葉から順に出す</b>。すぐ読み始められ、思っていたのと違えば途中で止められる。読み返している間は、勝手に下へ動かさない。',
-  prompt:'AIの返事を、届いた言葉から順に画面に出して。言葉ごとに0.2秒でふわっと現れ、書いている場所に小さな四角の目印を付けて。いちばん下を見ている時だけ自動で下へ送り、上に戻って読んでいる時は動かさないで。書いている間は「止める」ボタン、止めたら「続きを書く」、終わったら「書き直す」にして。',
+  prompt:'AIの返事を、届いた言葉から順に画面に出して。言葉ごとに0.2秒でふわっと現れ、書いている場所に小さな四角の目印を付けて。いちばん下を見ている時だけ自動で下へ送り、上に戻ったら追いかけず、「続きを見る」を出して。書いている間は「止める」ボタン、止めたら「また書く」、終わったら「書き直す」にして。',
   html:`
     <p class="ask">店番を集める文を書いて</p>
     <div class="paper" tabindex="0" role="region" aria-label="書かれたお知らせ"></div>
-    <div class="bar"><span role="status"></span><button type="button">止める</button></div>`,
+    <div class="bar"><button class="more" type="button" hidden>続きを見る</button><span role="status"></span><button class="go" type="button">止める</button></div>`,
   css:`
-    .wd-stream{ --board:#2f6240; --ink:#20281f; --mark:#ef8b1d; padding:12px 14px; background:var(--board); color:var(--ink); }
+    .wd-stream{ --board:#2f6240; --ink:#20281f; --mark:#ef8b1d; --line:26px; padding:12px 14px; background:var(--board); color:var(--ink); }
     .wd-stream .ask{ margin:0 0 15px; color:#fff; font-size:13.5px; font-weight:700; line-height:1.5; }
     .wd-stream .ask::before{ content:"たのんだ事"; margin-right:10px; padding-right:10px; border-right:1px solid #9dbba5; font-size:12px; font-weight:400; }
-    .wd-stream .paper{ height:128px; padding:3px 16px 10px; overflow-y:auto; border-top:14px solid #fff; background:#fff; font-size:14.5px; line-height:1.8; }
-    .wd-stream .paper h6{ margin:0 0 4px; font-size:19px; font-weight:900; line-height:1.5; }
-    .wd-stream .paper p{ margin:0 0 4px; }
+    /* 高さは、4行ぶんと、上のふち14px、下の余白10px。行の高さをそろえておくと、下へ送った後も、上の行が途中で切れない */
+    .wd-stream .paper{ height:calc(var(--line) * 4 + 24px); padding:0 16px 10px; overflow-y:auto; border-top:14px solid #fff; background:#fff; font-size:14.5px; line-height:var(--line); }
+    .wd-stream .paper h6{ margin:0; font-size:19px; font-weight:900; line-height:var(--line); }
+    .wd-stream .paper p{ margin:0; text-indent:1em; }
 
     /* ここが主役：届いた言葉を1つずつ足し、それぞれを短くふわっと出す。.here は、いま書いている場所の目印 */
     .wd-stream .paper span{ animation:wd-stream-in .22s ease-out; }
@@ -176,27 +181,39 @@ WD.item({
     .wd-stream::before{ content:""; position:absolute; z-index:1; left:50%; top:37px; width:84px; height:22px; margin-left:-42px; border-radius:4px 4px 2px 2px; background:linear-gradient(#e3e6e8 30%, #9aa2a7); box-shadow:inset 0 -5px 0 #7d868c; }
     .wd-stream .bar{ display:flex; justify-content:space-between; align-items:center; margin-top:6px; color:#fff; font-size:13px; }
     .wd-stream button{ min-width:116px; min-height:44px; padding:0 14px; border:0; border-radius:3px; background:#fff; color:var(--ink); font-size:14px; font-weight:700; cursor:pointer; }
+    /* 「続きを見る」が出ている間、左の言葉は目には見せず、読み上げにだけ残す */
+    .wd-stream .more:not([hidden]) + span{ position:absolute; clip-path:inset(50%); }
+    .wd-stream .more{ border:1px solid #9dbba5; background:none; color:#fff; }
+    .wd-stream .more::after{ content:""; display:inline-block; width:12px; height:8px; margin-left:8px; clip-path:polygon(0 0, 100% 0, 50% 100%); background:var(--mark); }
     .wd-stream button:focus-visible, .wd-stream .paper:focus-visible{ outline:3px solid var(--mark); outline-offset:2px; }
     @keyframes wd-stream-in{ from{ opacity:0; } }
     @media (prefers-reduced-motion:reduce){ .wd-stream .paper span{ animation:none; } }`,
   js:(root) => {
-    const paper = root.querySelector('.paper'), button = root.querySelector('button'), state = root.querySelector('.bar span');
+    const $ = (q) => root.querySelector(q), paper = $('.paper'), button = $('.go'), more = $('.more'), state = $('.bar span');
     const replies = [
       [['h6', '夏まつりの店番、募集'], ['p', '8月7日（土）の夏まつりで、輪投げの店番をしてくださる方を探しています。'], ['p', '時間は、午後3時から6時まで。途中の交代も大丈夫です。'], ['p', '集会所の箱に、名前を書いて入れてください。']],
-      [['h6', '輪投げの係、やりませんか'], ['p', '景品を渡して、いっしょに喜ぶ係です。8月7日（土）午後3時から。'], ['p', '1時間だけでも助かります。集会所の箱に、名前をどうぞ。']],
+      [['h6', '輪投げの係をしませんか'], ['p', '景品を渡して、いっしょに喜ぶ係です。8月7日（土）午後3時から。'], ['p', '1時間だけでも助かります。集会所の箱に、名前をどうぞ。']],
     ];
     const words = (text) => [...new Intl.Segmenter('ja', { granularity:'word' }).segment(text)].map((s) => s.segment);
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let n = 0, queue = [], writing = false, turn = 0;
+    let n = 0, queue = [], writing = false, turn = 0, follow = true, touching = false, was = 0;
+
+    // 上へ戻ったら（前より減ったら）追いかけるのをやめ、いちばん下に着いたら、また追いかける
+    const end = () => paper.scrollHeight - paper.scrollTop - paper.clientHeight <= 1;
+    const mark = () => { more.hidden = follow || end(); };
+    paper.addEventListener('scroll', () => { if (end()) follow = true; else if (paper.scrollTop < was) follow = false; was = paper.scrollTop; mark(); });
+    paper.addEventListener('touchstart', () => { touching = true; }, { passive:true });
+    ['touchend', 'touchcancel'].forEach((type) => paper.addEventListener(type, () => { touching = false; }));
+    more.addEventListener('click', () => { follow = true; paper.focus({ preventScroll:true }); paper.scrollTo({ top:paper.scrollHeight, behavior:still ? 'auto' : 'smooth' }); mark(); });
 
     const write = async () => {
       const id = ++turn; writing = true; button.textContent = '止める'; state.textContent = '書いています';
       while (queue.length && id === turn){
         const [tag, word, first] = queue.shift();
-        const low = paper.scrollHeight - paper.scrollTop - paper.clientHeight < 30;   // いちばん下を見ているか
         if (first){ paper.querySelector('.here')?.classList.remove('here'); paper.append(document.createElement(tag)); paper.lastChild.className = 'here'; }
         const span = document.createElement('span'); span.textContent = word; paper.lastChild.append(span);
-        if (low && !still) paper.scrollTop = paper.scrollHeight;
+        if (follow && !touching) paper.scrollTop = paper.scrollHeight;
+        mark();
         // 見本なので、0.09秒ごとに次の言葉が届くことにする
         if (!still) await paper.animate([], 90).finished;
       }
@@ -205,12 +222,12 @@ WD.item({
       paper.querySelector('.here')?.classList.remove('here');
     };
     const start = () => {
-      paper.replaceChildren();
+      paper.replaceChildren(); follow = !still; was = 0;
       queue = replies[n++ % replies.length].flatMap(([tag, text]) => words(text).map((w, i) => [tag, w, i === 0]));
       write();
     };
     button.addEventListener('click', () => {
-      if (writing){ turn++; writing = false; button.textContent = '続きを書く'; state.textContent = '止めました'; }
+      if (writing){ turn++; writing = false; button.textContent = 'また書く'; state.textContent = '止めました'; }
       else if (queue.length) write(); else start();
     });
     start();
@@ -224,7 +241,7 @@ WD.item({
 WD.item({
   cls:'wd-splash', name:'はじめに大きく出たロゴが、ヘッダーへ収まる', en:'splash logo to header transition', tags:['オープニング','店の顔'], hint:'押すと、とばせる',
   desc:'開いた時に<b>店のロゴを画面いっぱいに見せ、そのまま小さくしてヘッダーの定位置へ</b>送る。ロゴが同じ物だと分かるので、名前がおぼえられる。長いとじゃまになる。2秒までにして、押せばとばせるように。',
-  prompt:'銭湯のサイトを開いた時、青緑の画面の中央にロゴを大きく出して、1秒見せたら、0.9秒で縮みながら左上のヘッダーの位置へ動かして。青緑の地も一緒に上へ縮んで、そのままヘッダーになるように。ロゴは1つの要素を transform で動かして、画面を押したらすぐ終わらせて。同じ人には1回だけ見せて。',
+  prompt:'銭湯のサイトを開いた時、青緑の画面の中央にロゴを大きく出して、1秒見せたら、0.9秒で縮みながら左上のヘッダーの位置へ動かして。青緑の地も一緒に上へ縮んで、そのままヘッダーになるように。ロゴは1つの要素を transform で動かして、画面かEscキーを押したらすぐ終わらせて。同じ人には1回だけ見せて。',
   html:`
     <div class="cover"></div>
     <header><b class="logo"><i>ゆ</i>月の湯</b><span>12月22日（水）</span></header>
@@ -267,7 +284,12 @@ WD.item({
       root.querySelector('.cover').animate([{ clipPath:'inset(0)' }, { offset:.55, clipPath:'inset(0)', easing:go }, { clipPath:'inset(0 0 calc(100% - 52px) 0)' }], time),
       root.querySelector('header span').animate([{ opacity:0 }, { offset:.9, opacity:0 }, { opacity:1 }], time),
     ];
-    root.addEventListener('pointerdown', () => moves.forEach((m) => m.finish()));
+    // 押すか、Esc・Enter で、すぐ終わらせる。終わったら、キーの見張りもやめる
+    const skip = () => moves.forEach((m) => m.finish()), key = (e) => { if (e.key === 'Escape' || e.key === 'Enter') skip(); };
+    const off = () => document.removeEventListener('keydown', key);
+    root.addEventListener('pointerdown', skip); document.addEventListener('keydown', key);
+    moves[0].finished.then(off, off);
+    return off;
   },
 }),
 
@@ -275,7 +297,7 @@ WD.item({
 WD.item({
   cls:'wd-slash', name:'斜めの帯が通って、画面が替わる', en:'diagonal wipe page transition', tags:['画面遷移','スポーツ'], hint:'下の3つを押す',
   desc:'チームの色の<b>斜めの帯が画面を走りぬけ、かくれている間に中身を入れ替える</b>。試合の中継のような勢いが出る。スポーツやイベントのサイトに。毎回長いと疲れるので、全部で0.8秒までに。',
-  prompt:'ラグビーチームのサイトで、「試合・選手・チケット」を押すと、黒と水色の斜めの帯（skewX -20deg）が0.09秒ずれて横から入り、画面をおおった瞬間に中身を替えて、反対側へ抜けるようにして。右の項目へは左から右、左の項目へは逆向きで、合わせて0.8秒。動いている途中に別の項目を押しても、最後に押した画面になるように。',
+  prompt:'ラグビーチームのサイトで、「試合・選手・チケット」を押すと、黒と白の斜めの帯（skewX -20deg）が0.09秒ずれて横から入り、画面をおおった瞬間に中身を替えて、反対側へ抜けるようにして。右の項目へは左から右、左の項目へは逆向きで、合わせて0.8秒。動いている途中に別の項目を押しても、最後に押した画面になるように。',
   html:`
     <section class="game"><p>1月23日（土）　白波グラウンド</p><div><b>27</b><i>対</i><b>19</b></div><p><span>白波</span><span>北山</span></p></section>
     <section class="man" hidden>
@@ -293,7 +315,7 @@ WD.item({
     /* ここが主役：画面より広い帯を、横にたおして（skewX）外で待たせる。JavaScript が左右に走らせる */
     .wd-slash .wipe{ position:absolute; inset:0 0 46px; overflow:hidden; pointer-events:none; }
     .wd-slash .wipe span{ position:absolute; top:0; bottom:0; left:-20%; width:140%; transform:translateX(-130%) skewX(-20deg); background:var(--ink); }
-    .wd-slash .wipe span + span{ background:var(--sky); }
+    .wd-slash .wipe span + span{ background:#fff; }
 
     .wd-slash p{ margin:0; font-size:13.5px; font-weight:700; line-height:1.6; }
     .wd-slash h5{ margin:0; font-size:30px; font-weight:900; line-height:1.35; }
@@ -356,7 +378,7 @@ WD.item({
     <div class="bar"><button type="button"></button><label><input type="checkbox"> 通信を切る</label></div>`,
   css:`
     .wd-retry{ --sign:#ffc72c; --ink:#22211e; background:var(--sign); color:var(--ink); }
-    .wd-retry header{ display:flex; justify-content:space-between; align-items:center; height:36px; padding:0 14px; background:var(--ink); color:#fff; font-size:13px; }
+    .wd-retry header{ display:flex; justify-content:space-between; align-items:center; height:32px; padding:0 14px; background:var(--ink); color:#fff; font-size:13px; }
     .wd-retry header b{ font-size:15px; }
     .wd-retry .road{ position:relative; height:62px; padding:6px 14px 0; border-bottom:4px solid var(--ink); }
     .wd-retry .road::after{ content:""; position:absolute; right:14px; bottom:0; width:22px; height:50px; background:radial-gradient(circle at 50% 11px, #fff 7px, var(--ink) 7.5px 10.5px, transparent 11px), linear-gradient(var(--ink), var(--ink)) 50% 100% / 3px 30px no-repeat; }
@@ -371,7 +393,7 @@ WD.item({
     .wd-retry[data-now=fail] .body{ fill:none; stroke-dasharray:7 5; }
     .wd-retry[data-now=done] svg{ animation:wd-retry-come .7s cubic-bezier(.2,.8,.2,1) both; }
 
-    .wd-retry .say{ height:82px; padding:8px 14px 0; }
+    .wd-retry .say{ height:86px; padding:6px 14px 0; }
     .wd-retry h5{ margin:0; font-size:22px; font-weight:900; line-height:1.35; }
     .wd-retry[data-now=done] h5{ font-size:27px; line-height:1.15; }
     .wd-retry p{ margin:2px 0 0; font-size:13px; line-height:1.5; white-space:pre-line; }
@@ -381,7 +403,7 @@ WD.item({
     .wd-retry[data-now=wait] button::before{ content:""; width:16px; height:16px; border:3px solid #8d8a82; border-top-color:#fff; border-radius:50%; animation:wd-retry-turn .8s linear infinite; }
     .wd-retry label{ display:flex; align-items:center; gap:6px; min-height:44px; font-size:13px; font-weight:700; cursor:pointer; }
     .wd-retry input{ width:18px; height:18px; margin:0; accent-color:var(--ink); }
-    .wd-retry :is(button, input):focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+    .wd-retry button:focus-visible{ outline:3px solid #fff; outline-offset:-6px; } .wd-retry input:focus-visible{ outline:3px solid var(--ink); outline-offset:3px; }
     @keyframes wd-retry-look{ from{ transform:none; } to{ transform:translateX(26px); } }
     @keyframes wd-retry-come{ from{ transform:none; } to{ transform:translateX(calc(100cqw - 172px)); } }
     @keyframes wd-retry-turn{ to{ transform:rotate(1turn); } }
@@ -417,20 +439,14 @@ WD.item({
       <h5>霧の下りる朝</h5>
       <p>棚田に水が入った。</p>
       <figure>
-        <svg viewBox="0 0 520 250" preserveAspectRatio="xMidYMid slice" role="img" aria-label="朝の光が水にうつる棚田">
-          <linearGradient id="wd-bleed-sky" x2="0" y2="1"><stop stop-color="#8fb9c4"/><stop offset="1" stop-color="#fbeebf"/></linearGradient>
-          <path fill="url(#wd-bleed-sky)" d="M0 0h520v130H0z"/><circle cx="262" cy="58" r="16" fill="#fffbe6"/>
-          <path fill="#8fada6" d="M0 74Q50 30 104 52t92 24q60 8 110-4t84-34 130 30v70H0z"/><path fill="#5c8576" d="M0 98q60-30 130-10t130 12q70 0 130-24t130 6v50H0z"/>
-          <path fill="#fff" opacity=".8" d="M0 100q80-14 170-4t180-2 170 2v14q-90 10-180 2t-180 4T0 112z"/>
-          <path fill="#3f6f30" d="M0 118q80-10 170-5t170-4 180 6v135H0z"/>
-          <path fill="#fbf0c8" d="M-29 121Q-29 116 -26 116Q-4 119 18 122Q40 124 62 124Q84 124 106 122Q109 122 109 127Q109 130 106 130Q84 132 62 132Q40 132 18 130Q-4 127 -26 124Q-29 124 -29 121zM331 121Q331 117 334 117Q357 120 380 122Q403 124 426 123Q429 123 429 128Q429 131 426 131Q403 132 380 130Q357 128 334 125Q331 125 331 121zM192 134Q192 129 195 129Q218 127 240 124Q262 122 285 122Q288 122 288 128Q288 132 285 132Q262 131 240 134Q218 136 195 138Q192 138 192 134zM-28 150Q-28 144 -24 144Q1 150 25 151Q50 151 75 147Q99 143 124 142Q128 142 128 149Q128 155 124 155Q99 156 75 160Q50 164 25 164Q1 163 -24 157Q-28 157 -28 150zM322 172Q322 164 327 164Q346 168 366 167Q385 166 404 164Q424 161 443 161Q448 161 448 170Q448 178 443 178Q424 179 404 182Q385 184 366 185Q346 185 327 182Q322 182 322 172zM-28 201Q-28 190 -22 190Q1 193 24 189Q47 184 70 179Q93 176 116 176Q139 175 162 173Q168 173 168 184Q168 196 162 196Q139 198 116 198Q93 198 70 202Q47 207 24 212Q1 216 -22 213Q-28 213 -28 201z"/>
-          <path fill="#f3e4b0" d="M111 127Q111 122 114 122Q133 121 152 121Q170 120 188 120Q207 120 226 118Q229 118 229 122Q229 126 226 126Q207 127 188 128Q170 128 152 128Q133 129 114 130Q111 130 111 127zM431 127Q431 123 434 123Q453 122 472 122Q490 122 508 122Q527 122 546 121Q549 121 549 125Q549 129 546 129Q527 130 508 130Q490 130 472 130Q453 130 434 131Q431 131 431 127zM-28 133Q-28 128 -25 128Q-5 132 15 135Q35 137 55 136Q58 136 58 142Q58 146 55 146Q35 147 15 144Q-5 142 -25 138Q-28 138 -28 133zM292 128Q292 123 295 123Q320 126 345 131Q370 135 395 135Q398 135 398 140Q398 145 395 145Q370 145 345 141Q320 136 295 133Q292 133 292 128zM472 152Q472 145 476 145Q493 145 510 144Q527 143 544 140Q548 140 548 146Q548 152 544 152Q527 155 510 157Q493 158 476 158Q472 158 472 152zM92 168Q92 158 97 158Q116 156 136 156Q155 156 174 154Q194 152 213 149Q218 149 218 158Q218 167 213 167Q194 170 174 172Q155 174 136 174Q116 174 97 176Q92 176 92 168z"/>
-          <path fill="#e9ecd2" d="M231 122Q231 117 234 117Q257 115 280 114Q303 114 326 116Q329 116 329 121Q329 124 326 124Q303 121 280 122Q257 123 234 125Q231 125 231 122zM62 141Q62 136 65 136Q85 134 105 132Q125 131 145 130Q165 130 185 129Q188 129 188 134Q188 139 185 139Q165 140 145 140Q125 140 105 142Q85 144 65 145Q62 145 62 141zM402 140Q402 135 405 135Q429 134 452 133Q475 132 498 132Q521 132 545 130Q548 130 548 135Q548 140 545 140Q521 142 498 142Q475 142 452 143Q429 144 405 145Q402 145 402 140zM252 140Q252 133 256 133Q274 133 292 136Q310 140 328 144Q346 148 364 149Q368 149 368 156Q368 162 364 162Q346 161 328 157Q310 153 292 149Q274 146 256 146Q252 146 252 140zM302 196Q302 185 308 185Q329 191 350 190Q371 189 392 185Q398 185 398 196Q398 208 392 208Q371 211 350 213Q329 213 308 208Q302 208 302 196z"/>
-          <path fill="#cfe2de" d="M132 149Q132 142 136 142Q154 142 172 141Q190 140 208 137Q226 135 244 133Q248 133 248 140Q248 146 244 146Q226 148 208 150Q190 152 172 154Q154 155 136 155Q132 155 132 149zM-28 173Q-28 165 -23 165Q-5 169 12 169Q30 168 48 165Q65 162 83 160Q88 160 88 168Q88 177 83 177Q65 180 48 183Q30 186 12 186Q-5 186 -23 183Q-28 183 -28 173zM113 214Q113 199 119 199Q141 199 163 196Q185 192 207 191Q229 191 251 198Q257 198 257 215Q257 226 251 226Q229 219 207 219Q185 220 163 223Q141 226 119 227Q113 227 113 214zM-27 268Q-27 251 -20 251Q0 247 20 240Q40 233 60 230Q80 228 100 228Q120 228 140 226Q160 223 180 221Q187 221 187 237Q187 252 180 252Q160 254 140 257Q120 259 100 259Q80 258 60 261Q40 263 20 270Q0 278 -20 281Q-27 281 -27 268z"/>
-          <path fill="#dfe8d2" d="M372 156Q372 150 376 150Q398 149 420 147Q442 145 464 145Q468 145 468 152Q468 158 464 158Q442 158 420 160Q398 162 376 162Q372 162 372 156zM222 158Q222 148 227 148Q249 146 270 150Q291 154 313 160Q318 160 318 171Q318 178 313 178Q291 172 270 168Q249 164 227 165Q222 165 222 158zM172 184Q172 171 178 171Q197 168 216 167Q235 166 254 170Q273 174 292 180Q298 180 298 194Q298 203 292 203Q273 197 254 192Q235 188 216 190Q197 191 178 194Q172 194 172 184zM-27 233Q-27 219 -21 219Q-1 219 20 213Q40 207 60 203Q81 200 101 199Q107 199 107 214Q107 227 101 227Q81 227 60 231Q40 235 20 241Q-1 247 -21 247Q-27 247 -27 233zM443 219Q443 204 449 204Q472 203 495 199Q518 194 541 190Q547 190 547 204Q547 218 541 218Q518 221 495 227Q472 231 449 232Q443 232 443 219zM353 261Q353 243 360 243Q383 237 405 235Q428 233 450 232Q472 230 495 225Q517 219 540 218Q547 218 547 234Q547 249 540 249Q517 250 495 256Q472 261 450 263Q428 264 405 265Q383 268 360 274Q353 274 353 261z"/>
-          <path fill="#a9cdd2" d="M452 170Q452 160 457 160Q479 160 500 158Q521 156 543 152Q548 152 548 160Q548 169 543 169Q521 174 500 176Q479 178 457 178Q452 178 452 170zM402 195Q402 183 408 183Q430 180 453 180Q475 180 497 177Q520 173 542 168Q548 168 548 179Q548 191 542 191Q520 196 497 199Q475 202 453 203Q430 203 408 205Q402 205 402 195zM263 216Q263 204 269 204Q289 212 310 216Q330 219 350 216Q370 213 390 209Q411 205 431 205Q437 205 437 219Q437 232 431 232Q411 233 390 236Q370 240 350 244Q330 247 310 244Q289 240 269 232Q263 232 263 216zM193 237Q193 221 200 221Q223 223 247 233Q270 243 293 249Q317 253 340 248Q347 248 347 262Q347 278 340 278Q317 284 293 280Q270 274 247 264Q223 254 200 252Q193 252 193 237z"/>
-          <path fill="none" stroke="#3f6f30" stroke-width="3" stroke-dasharray="2 8" d="M-4 239q90-6 176 8M-4 249q90-4 176 8M212 253q60-2 120-10M212 243q60-2 120-10M368 234q70-4 150 8M368 244q70-4 150 8"/>
-          <path fill="#24402b" d="M142 121V104h-4l19-13 19 13h-4v17z"/><path fill="#f3e4b0" d="M151 109h5v6h-5zM160 109h5v6h-5z"/><path fill="#2f5a34" d="M118 122q-8-10 2-18 2-10 11-8 10 2 7 13 5 8-3 13z"/>
+        <svg viewBox="0 0 540 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="朝の光が水にうつる棚田">
+          <linearGradient id="wd-bleed-sky" x2="0" y2="1"><stop stop-color="#7fb0c0"/><stop offset=".6" stop-color="#f6dcae"/><stop offset="1" stop-color="#fbeebf"/></linearGradient>
+          <path fill="url(#wd-bleed-sky)" d="M0 0h540v100H0z"/><circle cx="272" cy="60" r="13" fill="#fffbe6"/>
+          <path fill="#8fada6" d="M0 56Q56 18 112 40t96 22q62 6 114-4t86-34 132 30v50H0z"/><path fill="#5c8576" d="M0 78q62-26 134-8t134 9q72 0 134-20t138 4v36H0z"/>
+          <path fill="#fff" opacity=".85" d="M0 80q80-12 176-3t186-2 178 1v13q-94 8-188 1t-186 3T0 90z"/>
+          <path fill="#a5cdd6" d="M-20 91.8Q3 92.4 26 92.9Q49.1 93.3 72.1 93.2L70 99.2Q47.5 99.6 25 100Q2.5 100.4 -20 100.1zM473.9 107.2Q495.4 107.3 516.9 107.9Q538.5 108.6 560 109.2L560 120.2Q537.5 121.7 515 121.5Q492.5 121.3 470 120.3zM-20 117.9Q0.7 117.6 21.3 117.8Q42 118 62.6 117.6Q83.3 117.1 103.9 115.7Q124.6 114.2 145.2 112.7L140 124.7Q120 123.9 100 124.9Q80 126.1 60 128Q40 129.8 20 131Q0 132 -20 132.1zM430.2 119.2Q451.9 119.6 473.5 120.4Q495.1 121.4 516.8 121.5Q538.4 121.6 560 120.2L560 127.9Q537.5 130.6 515 133.4Q492.5 136.1 470 136.9Q447.5 137.6 425 136.7zM-20 168.2Q1.2 167.6 22.3 170Q43.5 172.5 64.6 176.7Q85.8 180.9 106.9 183.8L95 219Q75.8 219.5 56.7 218.4Q37.5 217.1 18.3 214.5Q-0.8 211.8 -20 209.2zM441.9 168.8Q461.6 166.4 481.3 166.6Q500.9 166.9 520.6 169.5Q540.3 172.1 560 174.8L560 214.2Q538.3 214 516.7 212.3Q495 210.4 473.3 207.8Q451.7 205.1 430 203.8z"/><path fill="#c6dcd9" d="M72.1 93.2Q92.1 93.1 112.1 92.9Q132.1 92.7 152.1 92.6Q172.1 92.6 192.1 92.7L190 99Q170 99.2 150 99.1Q130 99 110 98.9Q90 98.9 70 99.2zM48.9 107Q68.8 107 88.8 107.1Q108.8 107.3 128.8 106.9Q148.8 106.5 168.8 105.4Q188.8 104.3 208.8 103.1L205 111.2Q185 110.6 165 111.6Q145 112.6 125 114.2Q105 115.7 85 116.8Q65 117.7 45 117.8zM353.9 105.8Q373.9 106.8 393.9 107.2Q413.9 107.4 433.9 107.3Q453.9 107.1 473.9 107.2L470 120.3Q450 119.5 430 119.2Q410 118.9 390 119.2Q370 119.5 350 119.6zM402 135.9Q420.3 136.6 438.7 137.1Q457 137.5 475.3 136.7Q493.7 135.8 512 133.7L505 144.7Q486.7 147 468.3 150Q450 153 431.7 155.1Q413.3 157.1 395 157.5zM-20 148.1Q-0.1 146.1 19.8 144.3Q39.7 142.6 59.6 142.7Q79.5 143 99.5 145.5Q119.4 148.2 139.3 151.5Q159.2 154.9 179.1 156.8L170 186Q151 187 132 186.1Q113 185.1 94 182Q75 178.8 56 175.1Q37 171.5 18 169.5Q-1 167.7 -20 168.2zM344.1 156.6Q366.6 157.6 389.1 157.6Q411.6 157.4 434.1 154.8Q456.6 152.1 479.1 148.3L470 166.7Q447.5 167.5 425 171.2Q402.5 175 380 178.6Q357.5 181.9 335 182.8z"/><path fill="#fff1c4" d="M192.1 92.7Q209.6 92.8 227.1 92.9Q244.6 92.9 262.1 92.7Q279.6 92.5 297.1 92.1Q314.6 91.7 332.1 91.2L330 95.1Q312.5 95.1 295 95.5Q277.5 96 260 96.8Q242.5 97.5 225 98.2Q207.5 98.8 190 99zM267.8 96.5Q288.6 95.6 309.5 95.2Q330.3 94.9 351.1 95.4Q372 95.9 392.8 96.7L390 107.1Q369.2 106.7 348.3 105.5Q327.5 104.3 306.7 103.1Q285.8 101.9 265 101.7zM208.8 103.1Q227 102.1 245.1 101.8Q263.2 101.4 281.4 102Q299.5 102.6 317.6 103.7Q335.7 104.8 353.9 105.8L350 119.6Q331.9 119.6 313.8 118.8Q295.6 118 277.5 116.4Q259.4 114.8 241.2 113.2Q223.1 111.7 205 111.2zM145.2 112.7Q165.2 111.3 185.2 111Q205.2 110.8 225.2 112.1Q245.2 113.4 265.2 115.3Q285.2 117.2 305.2 118.4L300 136.1Q280 136.6 260 135.8Q240 135 220 132.7Q200 130.4 180 128Q160 125.6 140 124.7zM247 135.1Q266.4 136.4 285.8 136.3Q305.1 136.2 324.5 135.5Q343.9 135 363.2 135Q382.6 135.1 402 135.9L395 157.5Q375.6 157.8 356.2 157Q336.9 156.2 317.5 155.9Q298.1 155.6 278.8 156.4Q259.4 157.2 240 158.1zM179.1 156.8Q199.7 158.8 220.3 158.5Q241 158.2 261.6 157.1Q282.2 156 302.9 155.8Q323.5 155.8 344.1 156.6L335 182.8Q314.4 183.4 293.8 182.7Q273.1 182 252.5 181.9Q231.9 182 211.2 183.4Q190.6 184.9 170 186z"/><path fill="#f5d9b0" d="M332.1 91.2Q352.9 90.6 373.8 90.4Q394.6 90.2 415.4 90.4Q436.3 90.7 457.1 91.1L455 98.4Q434.2 98.1 413.3 97.4Q392.5 96.7 371.7 96Q350.8 95.2 330 95.1zM122.8 98.9Q140.9 99 159.1 99.1Q177.2 99.2 195.3 98.9Q213.4 98.6 231.6 97.9Q249.7 97.2 267.8 96.5L265 101.7Q246.9 101.5 228.8 102.2Q210.6 102.9 192.5 104.1Q174.4 105.2 156.2 106Q138.1 106.8 120 107zM87 125.7Q107 124.2 127 124.4Q147 124.6 167 126.6Q187 128.7 207 131.2Q227 133.7 247 135.1L240 158.1Q220 158.9 200 158.2Q180 157.4 160 154.6Q140 151.8 120 148.5Q100 145.2 80 143.6zM106.9 183.8Q128.8 186.7 150.7 186.6Q172.5 186.3 194.4 184.5Q216.3 182.9 238.1 182.2Q260 181.6 281.9 182.4L270 214.5Q248.1 215 226.2 214.5Q204.4 214.1 182.5 214.5Q160.6 215.1 138.8 216.6Q116.9 218.2 95 219z"/><path fill="#bcdadd" d="M457.1 91.1Q474.2 91.5 491.4 91.8Q508.6 92 525.7 92.1Q542.9 92.1 560 92.1L560 98.8Q542.5 98.5 525 98.5Q507.5 98.5 490 98.5Q472.5 98.6 455 98.4zM-20 100.1Q-2.1 100.4 15.7 100.1Q33.6 99.9 51.4 99.5Q69.2 99.2 87.1 99Q105 98.9 122.8 98.9L120 107Q102.5 107.2 85 107.1Q67.5 107 50 107Q32.5 107 15 107.5Q-2.5 107.9 -20 108.6zM-20 132.1Q-2.2 132 15.7 131.2Q33.5 130.3 51.3 128.7Q69.2 127.1 87 125.7L80 143.6Q55 141.8 30 143.6Q5 145.5 -20 148.1z"/><path fill="#dfe3cd" d="M392.8 96.7Q411.1 97.4 429.5 97.9Q447.8 98.4 466.1 98.5Q484.5 98.6 502.8 98.5L500 107.5Q481.7 107.1 463.3 107.1Q445 107.2 426.7 107.3Q408.3 107.4 390 107.1z"/><path fill="#8fbfcd" d="M502.8 98.5Q517.1 98.4 531.4 98.5Q545.7 98.5 560 98.8L560 109.2Q545 108.8 530 108.3Q515 107.8 500 107.5zM-20 108.6Q-2.8 107.9 14.4 107.5Q31.6 107.1 48.8 107L45 117.8Q28.8 117.9 12.5 117.8Q-3.8 117.7 -20 117.9zM512 133.7Q524 132.4 536 130.8Q548 129.3 560 127.9L560 142.6Q546.2 142 532.5 142.5Q518.8 143.1 505 144.7zM479.1 148.3Q499.3 145.1 519.5 143.3Q539.8 141.7 560 142.6L560 174.8Q537.5 171.6 515 168.8Q492.5 166.1 470 166.7z"/><path fill="#fbdca4" d="M305.2 118.4Q326.1 119.6 346.9 119.6Q367.8 119.6 388.6 119.2Q409.4 118.9 430.2 119.2L425 136.7Q404.2 135.9 383.3 135.3Q362.5 134.8 341.7 135.1Q320.8 135.6 300 136.1zM281.9 182.4Q301.9 183 321.9 183Q341.9 183 361.9 180.9Q381.9 178.6 401.9 175Q421.9 171.4 441.9 168.8L430 203.8Q410 202.8 390 203.9Q370 205.1 350 207.6Q330 210.1 310 212.1Q290 214 270 214.5z"/>
+          <g fill="none"><path stroke="#47763c" stroke-width="1.4" d="M72.1 93.2L70 99.2M192.1 92.7L190 99M332.1 91.2L330 95.1M457.1 91.1L455 98.4M122.8 98.9L120 107M267.8 96.5L265 101.7M392.8 96.7L390 107.1M502.8 98.5L500 107.5M48.9 107L45 117.8M208.8 103.1L205 111.2M353.9 105.8L350 119.6M473.9 107.2L470 120.3"/><path stroke="#47763c" stroke-width="2" d="M145.2 112.7L140 124.7M305.2 118.4L300 136.1M430.2 119.2L425 136.7M87 125.7L80 143.6M247 135.1L240 158.1M402 135.9L395 157.5M512 133.7L505 144.7"/><path stroke="#47763c" stroke-width="2.8" d="M179.1 156.8L170 186M344.1 156.6L335 182.8M479.1 148.3L470 166.7M106.9 183.8L95 219M281.9 182.4L270 214.5M441.9 168.8L430 203.8"/><path stroke="#2c5630" stroke-width="1.6" transform="translate(0 0.7)" d="M-20 91.8Q0.7 92.4 21.4 92.8Q42.1 93.2 62.9 93.2Q83.6 93.2 104.3 93Q125 92.8 145.7 92.7Q166.4 92.6 187.1 92.7Q207.9 92.8 228.6 92.9Q249.3 92.9 270 92.6Q290.7 92.3 311.4 91.7Q332.1 91.2 352.9 90.7Q373.6 90.3 394.3 90.3Q415 90.3 435.7 90.7Q456.4 91.1 477.1 91.5Q497.9 91.9 518.6 92Q539.3 92.1 560 92.1"/><path stroke="#6c9a4e" stroke-width="0.9" d="M-20 91.8Q0.7 92.4 21.4 92.8Q42.1 93.2 62.9 93.2Q83.6 93.2 104.3 93Q125 92.8 145.7 92.7Q166.4 92.6 187.1 92.7Q207.9 92.8 228.6 92.9Q249.3 92.9 270 92.6Q290.7 92.3 311.4 91.7Q332.1 91.2 352.9 90.7Q373.6 90.3 394.3 90.3Q415 90.3 435.7 90.7Q456.4 91.1 477.1 91.5Q497.9 91.9 518.6 92Q539.3 92.1 560 92.1"/><path stroke="#2c5630" stroke-width="1.8" transform="translate(0 0.8)" d="M-20 100.1Q0.7 100.4 21.4 100.1Q42.1 99.7 62.9 99.3Q83.6 99 104.3 98.9Q125 98.9 145.7 99.1Q166.4 99.2 187.1 99Q207.9 98.8 228.6 98Q249.3 97.2 270 96.4Q290.7 95.5 311.4 95.2Q332.1 94.9 352.9 95.4Q373.6 96 394.3 96.8Q415 97.6 435.7 98.1Q456.4 98.5 477.1 98.5Q497.9 98.5 518.6 98.5Q539.3 98.4 560 98.8"/><path stroke="#6c9a4e" stroke-width="1" d="M-20 100.1Q0.7 100.4 21.4 100.1Q42.1 99.7 62.9 99.3Q83.6 99 104.3 98.9Q125 98.9 145.7 99.1Q166.4 99.2 187.1 99Q207.9 98.8 228.6 98Q249.3 97.2 270 96.4Q290.7 95.5 311.4 95.2Q332.1 94.9 352.9 95.4Q373.6 96 394.3 96.8Q415 97.6 435.7 98.1Q456.4 98.5 477.1 98.5Q497.9 98.5 518.6 98.5Q539.3 98.4 560 98.8"/><path stroke="#2c5630" stroke-width="2.2" transform="translate(0 1)" d="M-20 108.6Q0.7 107.8 21.4 107.3Q42.1 106.9 62.9 107Q83.6 107.1 104.3 107.2Q125 107.1 145.7 106.4Q166.4 105.6 187.1 104.4Q207.9 103.1 228.6 102.2Q249.3 101.4 270 101.7Q290.7 102.1 311.4 103.4Q332.1 104.6 352.9 105.7Q373.6 106.8 394.3 107.2Q415 107.4 435.7 107.3Q456.4 107.1 477.1 107.2Q497.9 107.3 518.6 108Q539.3 108.7 560 109.2"/><path stroke="#6c9a4e" stroke-width="1.2" d="M-20 108.6Q0.7 107.8 21.4 107.3Q42.1 106.9 62.9 107Q83.6 107.1 104.3 107.2Q125 107.1 145.7 106.4Q166.4 105.6 187.1 104.4Q207.9 103.1 228.6 102.2Q249.3 101.4 270 101.7Q290.7 102.1 311.4 103.4Q332.1 104.6 352.9 105.7Q373.6 106.8 394.3 107.2Q415 107.4 435.7 107.3Q456.4 107.1 477.1 107.2Q497.9 107.3 518.6 108Q539.3 108.7 560 109.2"/><path stroke="#2c5630" stroke-width="2.6" transform="translate(0 1.2)" d="M-20 117.9Q0.7 117.6 21.4 117.8Q42.1 118 62.9 117.6Q83.6 117.1 104.3 115.6Q125 114.2 145.7 112.7Q166.4 111.2 187.1 111Q207.9 110.9 228.6 112.3Q249.3 113.8 270 115.7Q290.7 117.6 311.4 118.7Q332.1 119.7 352.9 119.6Q373.6 119.5 394.3 119.1Q415 118.9 435.7 119.3Q456.4 119.7 477.1 120.6Q497.9 121.4 518.6 121.5Q539.3 121.6 560 120.2"/><path stroke="#6c9a4e" stroke-width="1.4" d="M-20 117.9Q0.7 117.6 21.4 117.8Q42.1 118 62.9 117.6Q83.6 117.1 104.3 115.6Q125 114.2 145.7 112.7Q166.4 111.2 187.1 111Q207.9 110.9 228.6 112.3Q249.3 113.8 270 115.7Q290.7 117.6 311.4 118.7Q332.1 119.7 352.9 119.6Q373.6 119.5 394.3 119.1Q415 118.9 435.7 119.3Q456.4 119.7 477.1 120.6Q497.9 121.4 518.6 121.5Q539.3 121.6 560 120.2"/><path stroke="#2c5630" stroke-width="3.2" transform="translate(0 1.4)" d="M-20 132.1Q0.7 132 21.4 130.9Q42.1 129.7 62.9 127.7Q83.6 125.8 104.3 124.7Q125 123.8 145.7 125Q166.4 126.2 187.1 128.8Q207.9 131.5 228.6 133.6Q249.3 135.7 270 136.2Q290.7 136.5 311.4 135.9Q332.1 135.2 352.9 135Q373.6 134.9 394.3 135.6Q415 136.4 435.7 137Q456.4 137.6 477.1 136.6Q497.9 135.5 518.6 133Q539.3 130.4 560 127.9"/><path stroke="#6c9a4e" stroke-width="1.8" d="M-20 132.1Q0.7 132 21.4 130.9Q42.1 129.7 62.9 127.7Q83.6 125.8 104.3 124.7Q125 123.8 145.7 125Q166.4 126.2 187.1 128.8Q207.9 131.5 228.6 133.6Q249.3 135.7 270 136.2Q290.7 136.5 311.4 135.9Q332.1 135.2 352.9 135Q373.6 134.9 394.3 135.6Q415 136.4 435.7 137Q456.4 137.6 477.1 136.6Q497.9 135.5 518.6 133Q539.3 130.4 560 127.9"/><path stroke="#2c5630" stroke-width="4" transform="translate(0 1.8)" d="M-20 148.1Q0.7 146 21.4 144.2Q42.1 142.4 62.9 142.8Q83.6 143.3 104.3 146.2Q125 149.1 145.7 152.5Q166.4 155.9 187.1 157.5Q207.9 159 228.6 158.4Q249.3 157.8 270 156.7Q290.7 155.7 311.4 155.8Q332.1 156 352.9 156.9Q373.6 157.8 394.3 157.5Q415 157.1 435.7 154.6Q456.4 152.1 477.1 148.6Q497.9 145.2 518.6 143.4Q539.3 141.7 560 142.6"/><path stroke="#6c9a4e" stroke-width="2.2" d="M-20 148.1Q0.7 146 21.4 144.2Q42.1 142.4 62.9 142.8Q83.6 143.3 104.3 146.2Q125 149.1 145.7 152.5Q166.4 155.9 187.1 157.5Q207.9 159 228.6 158.4Q249.3 157.8 270 156.7Q290.7 155.7 311.4 155.8Q332.1 156 352.9 156.9Q373.6 157.8 394.3 157.5Q415 157.1 435.7 154.6Q456.4 152.1 477.1 148.6Q497.9 145.2 518.6 143.4Q539.3 141.7 560 142.6"/><path stroke="#2c5630" stroke-width="5" transform="translate(0 2.2)" d="M-20 168.2Q0.7 167.6 21.4 169.9Q42.1 172.3 62.9 176.4Q83.6 180.5 104.3 183.5Q125 186.4 145.7 186.6Q166.4 186.6 187.1 185Q207.9 183.5 228.6 182.5Q249.3 181.6 270 182.1Q290.7 182.6 311.4 183Q332.1 183.4 352.9 181.7Q373.6 179.9 394.3 176.3Q415 172.7 435.7 169.6Q456.4 166.7 477.1 166.6Q497.9 166.6 518.6 169.2Q539.3 171.9 560 174.8"/><path stroke="#6c9a4e" stroke-width="2.8" d="M-20 168.2Q0.7 167.6 21.4 169.9Q42.1 172.3 62.9 176.4Q83.6 180.5 104.3 183.5Q125 186.4 145.7 186.6Q166.4 186.6 187.1 185Q207.9 183.5 228.6 182.5Q249.3 181.6 270 182.1Q290.7 182.6 311.4 183Q332.1 183.4 352.9 181.7Q373.6 179.9 394.3 176.3Q415 172.7 435.7 169.6Q456.4 166.7 477.1 166.6Q497.9 166.6 518.6 169.2Q539.3 171.9 560 174.8"/><path stroke="#4c7a3c" stroke-width="3" stroke-dasharray="2 7" d="M-10 155.5L30 154.5L70 156.9L110 161.9L150 166.5M-10 161.4L30 162.2L70 166.6L110 172.3L150 175.9M290 191.9L321.2 191.4L352.5 189.4L383.8 185.9L415 182M290 198.1L321.2 197L352.5 194.5L383.8 191.1L415 188.1M290 204.3L321.2 202.6L352.5 199.6L383.8 196.4L415 194.2M490 154.8L505 154L520 153.7L535 154L550 154.8M490 160.8L505 160.9L520 161.6L535 162.7L550 164.1M-10 180.8L11.2 182.3L32.5 184.8L53.8 187.8L75 190.8M-10 189.3L11.2 191.2L32.5 193.7L53.8 196.5L75 198.9M-10 197.8L11.2 200.1L32.5 202.7L53.8 205.1L75 207"/></g>
+          <path fill="#24402b" d="M146 98V82h-4l19-13 19 13h-4v16z"/><path fill="#ffe08a" d="M155 87h5v6h-5zM164 87h5v6h-5z"/><path fill="#2f5a34" d="M122 100q-8-10 2-18 2-10 11-8 10 2 7 13 5 8-3 13z"/>
         </svg>
         <figcaption>4月18日（日）、北の斜面から</figcaption>
       </figure>
@@ -446,11 +462,12 @@ WD.item({
     .wd-bleed article > figure{ grid-column:full; }
     .wd-bleed.off article > figure{ grid-column:text; }   /* 比べるため：写真も文と同じ幅に */
 
-    .wd-bleed h5{ margin:10px 0 0; font:600 23px/1.4 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; }
-    .wd-bleed p{ margin:0 0 10px; font:400 14.5px/1.85 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+    .wd-bleed h5{ margin:10px 0 0; font:600 23px/32px "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+    .wd-bleed p{ margin:0 0 10px; font:400 14.5px/27px "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; }
     .wd-bleed figure{ margin:0; }
-    .wd-bleed figure svg{ display:block; width:100%; aspect-ratio:2.1; max-height:172px; transform-origin:0 0; }
-    .wd-bleed figcaption{ max-width:calc(290px + var(--side) * 2); margin:auto; padding:6px var(--side) 12px; font-size:12px; line-height:1.5; }
+    .wd-bleed figure svg{ display:block; width:100%; height:107px; transform-origin:0 0; }   /* 高さは見本の枠に合わせた物。本物では aspect-ratio で決める */
+    .wd-bleed.off figure svg{ height:80px; }
+    .wd-bleed figcaption{ max-width:calc(290px + var(--side) * 2); margin:auto; padding:6px var(--side) 12px; font-size:12px; line-height:18px; }
     .wd-bleed.off figcaption{ padding-inline:0; }
     .wd-bleed button{ display:flex; justify-content:space-between; align-items:center; padding:0 16px; border:0; background:var(--leaf); color:#fff; font-size:14px; font-weight:700; cursor:pointer; }
     .wd-bleed button::after{ content:""; width:42px; height:24px; border-radius:12px; background:radial-gradient(circle at 12px 50%, #fff 8px, #0000 8.5px) no-repeat, #7c8f7f; transition:background-position .2s, background-color .2s; }
@@ -479,7 +496,7 @@ WD.item({
     <header><b>丘の上美術館</b><button class="open" type="button" aria-expanded="false" aria-controls="wd-whole-nav"><span>メニュー</span><i></i></button></header>
     <main>
       <svg viewBox="0 0 520 176" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <path class="rain" fill="none" stroke="#141414" stroke-width="3" stroke-linecap="round" d="M10 2l-7 26M37 2l-4 16M59 6l-7 26M94 3l-4 16M112 1l-6 22M140 -5l-3 12M174 0l-7 26M202 5l-4 16M228 -6l-3 12M246 -6l-4 16M276 3l-3 12M307 -1l-7 26M336 -3l-4 16M364 -2l-7 26M381 4l-3 12M415 4l-6 22M441 2l-3 12M466 -1l-4 16M497 -2l-3 12M517 3l-3 12M22 20l-6 22M49 20l-3 12M80 19l-4 16M100 19l-7 26M130 30l-7 26M157 20l-4 16M188 23l-6 22M206 23l-6 22M232 25l-3 12M395 25l-7 26M424 19l-6 22M457 23l-3 12M478 21l-7 26M511 29l-3 12M529 21l-4 16M10 48l-3 12M39 49l-6 22M63 45l-3 12M85 47l-4 16M111 53l-6 22M143 53l-7 26M167 53l-7 26M201 46l-7 26M221 54l-4 16M250 47l-4 16M411 55l-7 26M439 50l-7 26M466 52l-4 16M490 46l-4 16M523 52l-3 12M20 72l-4 16M43 70l-6 22M76 76l-4 16M97 69l-4 16M128 74l-4 16M152 74l-4 16M185 74l-4 16M214 69l-3 12M239 74l-6 20M399 74l-3 12M431 76l-3 12M454 81l-3 12M482 78l-3 12M511 79l-4 15M535 78l-3 12"/>
+        <path class="rain" fill="none" stroke="#141414" stroke-width="3" stroke-linecap="round" d="M9 9l-3 12M24 9l-3 12M39 4l-5 17M52 12l-3 12M67 22l-3 12M89 6l-5 17M106 5l-5 17M125 8l-6 22M147 5l-3 12M164 2l-3 12M184 6l-3 12M211 2l-5 17M230 8l-6 22M252 9l-3 12M273 2l-3 12M289 3l-3 12M303 4l-3 12M320 2l-3 12M336 5l-3 12M353 4l-3 12M369 4l-3 12M389 4l-5 17M405 8l-3 12M431 8l-6 22M443 24l-5 17M460 17l-5 17M483 14l-5 17M496 24l-3 12M515 2l-3 12M529 13l-5 17M4 35l-5 17M19 40l-6 22M35 36l-3 12M51 38l-6 22M96 39l-3 12M114 44l-3 12M138 31l-6 22M161 32l-5 17M185 31l-5 17M202 37l-6 22M214 44l-5 17M229 42l-3 12M508 34l-3 12M63 69l-3 12M82 59l-6 22M99 64l-6 22M129 68l-3 12M148 61l-3 12M167 58l-3 12M184 66l-3 12M224 69l-3 12M411 52l-3 12M436 56l-5 17M446 72l-6 22M465 53l-6 22M484 60l-5 17M500 63l-6 22M519 54l-3 12M11 75l-5 17M25 75l-3 12M41 73l-3 12M113 78l-3 12M156 81l-3 12M200 73l-3 12M412 82l-3 12M514 80l-3 12M530 84l-3 12"/>
         <g transform="translate(-14)"><path fill="#f59ab5" d="M270 92Q280 36 337 32q57 4 67 60-10-11-22 0-11-11-23 0-11-11-22 0-11-11-22 0-12-11-23 0-12-11-22 0z"/><path fill="none" stroke="#141414" stroke-width="4" stroke-linecap="round" d="M337 32v-8M337 90v40q0 10 9 10t9-9"/></g>
       </svg>
       <h5 tabindex="-1">雨を描く</h5><p>1月9日（土）から3月14日（日）</p>
@@ -494,11 +511,11 @@ WD.item({
     .wd-whole{ --pink:#f59ab5; --ink:#141414; background:#fff; color:var(--ink); }
 
     /* ここが主役：画面いっぱいの面を、clip-path で上に巻き上げておく。開いたら下まで下ろす */
-    .wd-whole nav{ position:absolute; z-index:1; inset:0; padding:50px 16px 0; background:var(--pink); clip-path:inset(0 0 100% 0); visibility:hidden; transition:clip-path .35s cubic-bezier(.6,0,.8,.4), visibility 0s .35s; }
+    .wd-whole nav{ position:absolute; z-index:1; inset:0 -1px; padding:50px 17px 0; background:var(--pink); clip-path:inset(0 0 100% 0); visibility:hidden; transition:clip-path .35s cubic-bezier(.6,0,.8,.4), visibility 0s .35s; }
     .wd-whole.on nav{ clip-path:inset(0); visibility:visible; transition:clip-path .5s cubic-bezier(.2,.8,.2,1); }
-    .wd-whole nav button{ display:flex; justify-content:space-between; align-items:baseline; width:100%; height:44px; padding:0; border:0; border-top:2px solid var(--ink); background:none; font-size:23px; font-weight:900; line-height:42px; cursor:pointer; transform:translateY(50px); }
+    .wd-whole nav button{ display:flex; justify-content:space-between; align-items:baseline; width:100%; height:44px; padding:0; border:0; border-top:2px solid var(--ink); background:none; font-size:23px; font-weight:900; line-height:42px; cursor:pointer; transform:translateY(50px); transition:transform 0s .35s; }   /* 閉じる時、行は、面が上がり切ってから戻す */
     .wd-whole.on nav button{ transform:none; transition:transform .5s cubic-bezier(.2,.8,.2,1); }
-    .wd-whole nav button:nth-child(2){ transition-delay:.05s; } .wd-whole nav button:nth-child(3){ transition-delay:.1s; } .wd-whole nav button:nth-child(4){ transition-delay:.15s; }
+    .wd-whole.on nav button:nth-child(2){ transition-delay:.05s; } .wd-whole.on nav button:nth-child(3){ transition-delay:.1s; } .wd-whole.on nav button:nth-child(4){ transition-delay:.15s; }   /* 遅れは、開く時だけ */
     .wd-whole small{ font-size:12.5px; font-weight:700; }
     .wd-whole nav button:is(:hover, :focus-visible){ padding-inline:10px; background:var(--ink); color:var(--pink); outline:0; }
 
@@ -551,7 +568,7 @@ WD.item({
       </table>
     </div>`,
   css:`
-    .wd-stick{ --wood:#22392c; --line:#c9d3c8; background:#fff; color:#1c2a21; }
+    .wd-stick{ --wood:#22392c; --line:#c9d3c8; --col:clamp(88px, 30cqw, 128px); background:#fff; color:#1c2a21; }
     .wd-stick .scroll{ height:186px; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x proximity; scroll-padding-left:68px; scrollbar-width:none; }
     .wd-stick table{ width:max-content; border-collapse:separate; border-spacing:0; font-size:14px; line-height:1.3; font-variant-numeric:tabular-nums; }
 
@@ -560,7 +577,8 @@ WD.item({
     .wd-stick .free tr > :first-child{ position:static; }   /* 比べるため：残さない */
     .wd-stick .moved:not(.free) tr > :first-child{ box-shadow:7px 0 8px -5px #0008; }
 
-    .wd-stick :is(td, th){ width:104px; height:30px; padding:0 10px; border-bottom:1px solid var(--line); text-align:right; }
+    /* 列の幅は、右の端で次の列が少し切れて見えるように決める。続きがあると分かる */
+    .wd-stick :is(td, th){ width:var(--col); height:30px; padding:0 8px; border-bottom:1px solid var(--line); text-align:right; }
     .wd-stick th[scope=row]{ border-color:#50675a; text-align:left; font-size:13px; }
     .wd-stick tr:first-child td{ border-color:#50675a; padding-bottom:4px; vertical-align:bottom; text-align:left; font-size:13px; }
     .wd-stick th[scope=col]{ height:66px; padding:5px 0 3px; text-align:center; font-size:13px; scroll-snap-align:start; }
@@ -575,7 +593,7 @@ WD.item({
     scroll.addEventListener('scroll', () => scroll.classList.toggle('moved', scroll.scrollLeft > 0));
     root.querySelector('input').addEventListener('change', (e) => scroll.classList.toggle('free', !e.target.checked));
     // 横に続きがあると分かるように、はじめに少しだけ送る
-    const timer = setTimeout(() => { if (scroll.scrollLeft === 0) scroll.scrollTo({ left:104, behavior:still ? 'auto' : 'smooth' }); }, still ? 0 : 700);
+    const timer = setTimeout(() => { if (scroll.scrollLeft === 0) scroll.scrollTo({ left:root.querySelector('[scope=col]').offsetWidth, behavior:still ? 'auto' : 'smooth' }); }, still ? 0 : 700);
     return () => clearTimeout(timer);
   },
 }),
@@ -590,7 +608,7 @@ WD.item({
     <article>
       <div>
         <h5>進む時計</h5>
-        <p>祖母の柱時計は、毎朝5分だけ進む。<button class="ref" type="button" aria-label="注1" aria-expanded="false" aria-controls="wd-memo-1">1</button><span class="note" id="wd-memo-1">学校に遅れないように。</span>直しに来た人は、中を見て笑った。<button class="ref" type="button" aria-label="注2" aria-expanded="false" aria-controls="wd-memo-2">2</button><span class="note" id="wd-memo-2">駅前の時計屋。羊羹が好き。</span>「故障じゃないよ。だれかが進めているんだ」。</p>
+        <p>祖母の柱時計は、毎朝5分だけ進む。<button class="ref" type="button" aria-label="注1" aria-expanded="false" aria-controls="wd-memo-1">1</button><span class="note" id="wd-memo-1" data-n="1">学校に遅れないように。</span>直しに来た人は、中を見て笑った。<button class="ref" type="button" aria-label="注2" aria-expanded="false" aria-controls="wd-memo-2">2</button><span class="note" id="wd-memo-2" data-n="2">駅前の時計屋。羊羹が好き。</span>「故障じゃないよ。だれかが進めているんだ」。</p>
       </div>
     </article>`,
   css:`
@@ -601,6 +619,7 @@ WD.item({
     .wd-memo h5{ margin:0 0 2px; font:600 19px/1.5 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; }
     .wd-memo p{ margin:0; font:400 15px/1.85 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; }
     .wd-memo .note{ color:var(--red); font:600 13px/1.55 "Klee One", "Yu Kyokasho", "Hiragino Mincho ProN", serif; }
+    .wd-memo .note::before{ content:attr(data-n); margin-right:3px; font:700 12px/1 system-ui, sans-serif; }
 
     /* せまい時：注はかくしておき、番号を押したら、本文の間に開く */
     .wd-memo .note{ display:none; margin:2px 0 6px; padding:6px 10px; background:#fdeeec; }
@@ -609,13 +628,13 @@ WD.item({
     /* ここが主役：幅がある時は、右をあけておき（padding）、注をその余白へはみ出させる（float と マイナスの margin）。
        260px と 400px は見本の大きさ。本物のページでは 760px くらいにする */
     @container (min-width:260px){
-      .wd-memo article div{ padding-right:124px; }
-      .wd-memo .note, .wd-memo .ref[aria-expanded=true] + .note{ display:block; float:right; clear:right; width:102px; margin:3px -112px 3px 0; padding:0; background:none; animation:none; }
+      .wd-memo article div{ padding-right:130px; }
+      .wd-memo .note, .wd-memo .ref[aria-expanded=true] + .note{ display:block; float:right; clear:right; width:108px; margin:3px -118px 3px 0; padding:0; background:none; animation:none; }
       .wd-memo .ref[aria-expanded=true] + .note{ text-decoration:underline; text-underline-offset:4px; }
     }
     @container (min-width:400px){
-      .wd-memo article div{ padding-right:212px; }
-      .wd-memo .note, .wd-memo .ref[aria-expanded=true] + .note{ width:178px; margin-right:-196px; }
+      .wd-memo article div{ padding-right:226px; }
+      .wd-memo .note, .wd-memo .ref[aria-expanded=true] + .note{ width:192px; margin-right:-210px; }
     }
 
     .wd-memo .ref{ position:relative; width:24px; height:24px; margin:-8px -3px -8px -6px; padding:0; border:0; background:none; color:var(--red); font:700 13px/1 system-ui, sans-serif; vertical-align:5px; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
@@ -628,12 +647,25 @@ WD.item({
     @keyframes wd-memo-in{ from{ opacity:0; transform:translateY(-6px); } }
     @media (prefers-reduced-motion:reduce){ .wd-memo *{ transition:none !important; animation:none !important; } }`,
   js:(root) => {
-    const picks = [...root.querySelectorAll('.pick button')];
+    const picks = [...root.querySelectorAll('.pick button')], article = root.querySelector('article');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // 開いた注が枠の下にかくれる時は、見える所まで送る。scrollBy なので、動くのはこの枠の中だけ
+    const reveal = (b) => {
+      const over = b ? b.nextElementSibling.getBoundingClientRect().bottom + 16 - article.getBoundingClientRect().bottom : 0;
+      if (over > 0) article.scrollBy({ top:over, behavior:still ? 'auto' : 'smooth' });
+    };
+    const last = () => reveal([...root.querySelectorAll('.ref[aria-expanded=true]')].pop());
+    article.addEventListener('transitionend', last);   // 幅が変わり終わった時も
     picks.forEach((b, i) => b.addEventListener('click', () => {
       root.classList.toggle('small', i === 1);
       picks.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      if (still) last();
     }));
-    root.querySelectorAll('.ref').forEach((b) => b.addEventListener('click', () => b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true'))));
+    root.querySelectorAll('.ref').forEach((b) => b.addEventListener('click', () => {
+      const open = b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', String(open));
+      if (open) reveal(b);
+    }));
   },
 }),
 
@@ -667,9 +699,9 @@ WD.item({
     .wd-tate .book{ writing-mode:vertical-rl; min-width:0; min-height:0; width:100%; width:round(down, 100%, var(--line)); justify-self:end; padding:18px 0 16px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; }
 
     /* 絵と題の幅は、合わせて 210px（行の間 30px の7つ分）。こうしておくと、送った後も行が途中で切れない */
-    .wd-tate svg{ display:block; width:150px; height:182px; margin:-18px 0 -16px 14px; }
-    .wd-tate h5{ margin:0 0 0 12px; font:600 20px/34px "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:.03em; color:var(--moon); }
-    .wd-tate p{ margin:0; font:400 15.5px/var(--line) "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:.06em; text-indent:1em; }
+    .wd-tate svg{ display:block; width:150px; height:182px; margin:-18px 0 -16px 26px; }
+    .wd-tate h5{ margin:0; font:600 20px/34px "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:.03em; color:var(--moon); }
+    .wd-tate p{ margin:0; font:400 15px/var(--line) "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:.06em; text-indent:1em; }
     .wd-tate .bar{ display:grid; grid-template-columns:auto 1fr auto; align-items:center; background:#0c152a; }
     .wd-tate .bar i{ height:3px; background:linear-gradient(var(--moon) 0 0) 100% 0 / calc(var(--read, 0) * 100%) 100% no-repeat, #4a5877; }
     .wd-tate button{ position:relative; min-height:48px; padding:0 16px; border:0; background:none; color:var(--moon); font-size:14px; font-weight:700; cursor:pointer; }
@@ -677,7 +709,7 @@ WD.item({
     .wd-tate button::before{ content:""; position:absolute; top:50%; width:9px; height:12px; margin-top:-6px; background:currentColor; }
     .wd-tate .next::before{ left:15px; clip-path:polygon(100% 0, 0 50%, 100% 100%); } .wd-tate .prev::before{ right:15px; clip-path:polygon(0 0, 100% 50%, 0 100%); }
     .wd-tate button[aria-disabled=true]{ color:#8693ae; cursor:default; }
-    .wd-tate :is(button, .book):focus-visible{ outline:3px solid var(--moon); outline-offset:-4px; }`,
+    .wd-tate :is(button, .book):focus-visible{ outline:3px solid var(--moon); outline-offset:-3px; }`,
   js:(root) => {
     const book = root.querySelector('.book'), next = root.querySelector('.next'), prev = root.querySelector('.prev');
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -687,13 +719,16 @@ WD.item({
       next.setAttribute('aria-disabled', String(read() > length() - 2)); prev.setAttribute('aria-disabled', String(read() < 2));
     };
     let goal = 0, rest;
-    const turn = (way) => {
-      goal = Math.max(0, Math.min(length(), goal + book.clientWidth * way));   // 箱の幅は 30px の倍数なので、行の途中で切れない
-      book.scrollTo({ left:-goal, behavior:still ? 'auto' : 'smooth' });
-    };
-    next.addEventListener('click', () => turn(1));
-    prev.addEventListener('click', () => turn(-1));
-    book.addEventListener('scroll', () => { mark(); clearTimeout(rest); rest = setTimeout(() => { goal = Math.round(read() / 30) * 30; }, 150); });   // 指で送った時は、止まった所から数え直す
+    const go = (to) => { goal = Math.max(0, Math.min(length(), to)); book.scrollTo({ left:-goal, behavior:still ? 'auto' : 'smooth' }); };
+    const near = () => Math.round(read() / 30) * 30;
+    next.addEventListener('click', () => go(goal + book.clientWidth));   // 箱の幅は 30px の倍数なので、行の途中で切れない
+    prev.addEventListener('click', () => go(goal - book.clientWidth));
+    book.addEventListener('keydown', (e) => {   // 矢印は、2行ずつ
+      const far = { ArrowLeft:60, ArrowRight:-60 }[e.key];
+      if (far){ e.preventDefault(); go(goal + far); }
+    });
+    book.addEventListener('scrollend', () => { if (Math.abs(read() - near()) > 1) go(near()); });   // 行の途中で止まったら、近い行へそろえる
+    book.addEventListener('scroll', () => { mark(); clearTimeout(rest); rest = setTimeout(() => { goal = near(); }, 150); });   // 指で送った時は、止まった所から数え直す
     // ホイールの縦の動きでも進める。文を1度押した後だけにして、端まで来たら、ページのスクロールにゆずる
     book.addEventListener('wheel', (e) => {
       if (document.activeElement !== book || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
@@ -709,19 +744,19 @@ WD.item({
 /* ---------- 6. 買う欄が付いてくる ---------- */
 WD.item({
   cls:'wd-oak', name:'写真が流れて、買う欄が付いてくる', en:'sticky product panel (buy box)', tags:['商品ページ','sticky'], hint:'写真をスクロール',
-  desc:'左の写真を下へ見ていっても、<b>値段・色・買うボタンの欄は、横にとどまる</b>。ほしくなった時に、上まで戻らなくてよい。写真の多い商品に。せまいスマホでは、買うボタンだけを画面の下に残す。',
+  desc:'左の写真を下へ見ていっても、<b>値段・色・買うボタンの欄は、横にとどまる</b>。ほしくなった時に、上まで戻らなくてよい。写真の多い商品に。せまいスマホでは、値段とボタンを画面の下に残す。',
   prompt:'椅子の商品ページを、左に写真3枚を縦に、右に名前・値段・座面の色・「かごへ」を置く2列にして。右の欄は position: sticky; top: 24px; align-self: start で、写真が終わるまでとどめて。色を替えたら、写真の座面の色も全部変えて。幅600px未満では1列にし、値段とボタンを画面の下に固定して。',
   html:`
     <div class="page" tabindex="0" role="region" aria-label="商品ページ">
       <div class="photos">
-        <svg viewBox="0 0 180 168" preserveAspectRatio="xMidYMid slice" role="img" aria-label="椅子を前から見た所">
-          <path fill="#dfe6e3" d="M0 0h180v168H0z"/><path fill="#c3ceca" d="M0 118h180v50H0z"/><ellipse cx="92" cy="152" rx="62" ry="7" fill="#a5b3ae"/>
+        <svg viewBox="28 0 132 168" role="img" aria-label="椅子を前から見た所">
+          <path fill="#dfe6e3" d="M-120 -40h430v250h-430z"/><path fill="#c3ceca" d="M-120 118h430v90h-430z"/><ellipse cx="92" cy="152" rx="62" ry="7" fill="#a5b3ae"/>
           <path fill="#9a6433" d="M56 30h7v106h-7zM117 30h7v106h-7z"/><path fill="#c08a4e" d="M52 32q38-12 76 0v17q-38-12-76 0zM56 60q34-9 68 0v9q-34-9-68 0z"/>
           <path fill="currentColor" d="M48 92q42-7 84 0l6 15q-48 9-96 0z"/><path fill="none" stroke="#fff" stroke-width="1.5" opacity=".5" d="M46 97q44-7 88 0M44 102q46 0 92 0M60 91l-6 17M76 89l-3 20M92 89v21M108 89l3 20M122 91l5 17"/>
           <path fill="#c08a4e" d="M36 74q10-5 25-3l1 7q-14-2-18 3v75h-8zM144 74q-10-5-25-3l-1 7q14-2 18 3v75h8z"/><path fill="#9a6433" d="M44 124h92v6H44z"/><path fill="#c08a4e" d="M42 106q48 9 96 0v7q-48 9-96 0z"/>
         </svg>
-        <svg viewBox="0 0 180 168" preserveAspectRatio="xMidYMid slice" role="img" aria-label="椅子を横から見た所">
-          <path fill="#3d5450" d="M0 0h180v168H0z"/><path fill="#2e423e" d="M0 124h180v44H0z"/><ellipse cx="92" cy="152" rx="62" ry="6" fill="#22322f"/>
+        <svg viewBox="28 0 132 168" role="img" aria-label="椅子を横から見た所">
+          <path fill="#3d5450" d="M-120 -40h430v250h-430z"/><path fill="#2e423e" d="M-120 124h430v90h-430z"/><ellipse cx="92" cy="152" rx="62" ry="6" fill="#22322f"/>
           <path fill="#c08a4e" d="M128 24l8 1-7 74 10 54h-8l-11-53zM52 72h7v81h-7z"/><path fill="#c08a4e" d="M44 72q0-6 8-7l74-2v8l-72 5q-10 1-10-4z"/><path fill="#9a6433" d="M57 122h72v6H57z"/>
           <path fill="currentColor" d="M50 92q36-6 78 0v12H50z"/><path fill="none" stroke="#fff" stroke-width="1.5" opacity=".5" d="M50 98h78M62 91v13M76 90v14M90 90v14M104 90v14M118 91v13"/><path fill="#e3b77d" d="M124 28q6-4 14-1l-2 18q-5-3-12 0z"/>
         </svg>
@@ -741,12 +776,23 @@ WD.item({
     </div>`,
   css:`
     .wd-oak{ --seat:#cf9a1f; --ink:#22302c; background:#fff; color:var(--ink); }
-    .wd-oak .page{ display:grid; grid-template-columns:1fr clamp(138px, 40cqw, 190px); height:100%; overflow-y:auto; scrollbar-width:none; }
+    .wd-oak .page{ display:grid; grid-template-columns:1fr clamp(144px, 40cqw, 190px); height:100%; overflow-y:auto; scrollbar-width:none; }
 
     /* ここが主役：とどまる欄。align-self:start で背を縮めておかないと、動くすきまが無くて、くっついてこない */
     .wd-oak aside{ position:sticky; top:0; align-self:start; }
 
-    .wd-oak aside{ height:230px; padding:14px 12px; }
+    /* 幅がせまい時は1列。欄をほどいて（display:contents）、値段とボタンだけを画面の下に止める。
+       270px は見本の大きさ。本物のページでは 600px くらいにする */
+    @container (max-width:270px){
+      .wd-oak .page{ grid-template-columns:1fr 1fr; }
+      .wd-oak aside{ display:contents; }
+      .wd-oak .page :is(.photos, h5, p, fieldset){ grid-column:1 / -1; margin-inline:12px; }
+      .wd-oak .page .photos{ margin:0 0 8px; }
+      .wd-oak .page :is(.yen, button){ order:1; grid-column:auto; position:sticky; bottom:0; height:50px; margin:12px 0 0; line-height:50px; text-align:center; }
+      .wd-oak .page .yen{ background:#fff; }
+    }
+
+    .wd-oak aside{ height:230px; padding:10px 10px 0; }
     .wd-oak .photos{ display:grid; gap:4px; color:var(--seat); }
     .wd-oak .photos svg{ display:block; width:100%; height:172px; transition:color .3s; }
     .wd-oak h5{ margin:0; font-size:15.5px; font-weight:900; line-height:1.4; }
@@ -754,9 +800,9 @@ WD.item({
     .wd-oak .yen{ margin:5px 0 7px; font-size:21px; font-weight:700; font-variant-numeric:tabular-nums; }
     .wd-oak fieldset{ display:flex; gap:4px; margin:0; padding:0; border:0; }
     .wd-oak legend{ padding:0 0 5px; font-size:12.5px; line-height:1.4; }
-    .wd-oak input{ appearance:none; width:35px; height:35px; margin:0; border:1px solid #fff; background:var(--c); cursor:pointer; }
-    .wd-oak input:checked{ border:2px solid var(--ink); box-shadow:inset 0 0 0 3px #fff; }
-    .wd-oak button{ width:100%; min-height:44px; margin-top:12px; padding:0; border:0; background:var(--ink); color:#fff; font-size:14.5px; font-weight:700; cursor:pointer; }
+    .wd-oak input{ appearance:none; flex:1; height:44px; margin:0; border:2px solid #fff; background:var(--c); cursor:pointer; }
+    .wd-oak input:checked{ border-color:var(--ink); box-shadow:inset 0 0 0 3px #fff; }
+    .wd-oak button{ width:100%; min-height:44px; margin-top:10px; padding:0; border:0; background:var(--ink); color:#fff; font-size:14.5px; font-weight:700; cursor:pointer; }
     .wd-oak button:active{ background:#000; }
     .wd-oak :is(input, button, .page):focus-visible{ outline:3px solid #d0502a; outline-offset:2px; } .wd-oak .page:focus-visible{ outline-offset:-3px; }
     @media (prefers-reduced-motion:reduce){ .wd-oak .photos svg{ transition:none; } }`,
