@@ -18,6 +18,8 @@ const H = 230;   // 見本の高さ。同じ節の見本は、そろえる
 const BASE = `*, *::before, *::after{ box-sizing:border-box; }
 body{ margin:24px 16px; font:400 16px/1.7 system-ui, -apple-system, "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif; }
 button, input, select, textarea{ font:inherit; color:inherit; }`;
+// 本ページの共通の決まり（assets/dict.css の :focus-visible）は !important なので、見本で決めた枠の色が負ける。本ページに置く時だけ、見本の側にも付ける
+const ringOf = (css) => css.replace(/([^{}]*focus-visible[^{}]*\{)([^}]*)/g, (m, sel, body) => sel + body.replace(/\b(outline(?:-color)?:[^;}]+?)(\s*(?:;|$))/g, '$1 !important$2'));
 const plain = (s) => String(s || '').replace(/<[^>]+>/g, '');
 // 字下げをそろえる（1行目は字下げが無いことがあるので、2行目から数える）
 function dedent(s){
@@ -32,7 +34,7 @@ function file(x){
   return `<!DOCTYPE html>\n<html lang="ja">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${plain(x.name)}</title>\n${x.head ? dedent(x.head) + '\n' : ''}<style>\n${BASE}\n\n/* 見本の大きさ。自分のページに合わせて変える */\n.${x.cls}{ container-type:inline-size; position:relative; max-width:${x.w || 520}px; height:${x.h || H}px; margin:0 auto; overflow:hidden; }\n\n${dedent(x.css)}\n</style>\n</head>\n<body>\n<div class="${x.cls}">\n${dedent(x.html)}\n</div>${js}\n</body>\n</html>`;
 }
 function mount(el, x){
-  if (!document.querySelector(`style[data-wd="${x.cls}"]`)){ const s = document.createElement('style'); s.dataset.wd = x.cls; s.textContent = boxOf(x) + '\n' + dedent(x.css); document.head.append(s); }
+  if (!document.querySelector(`style[data-wd="${x.cls}"]`)){ const s = document.createElement('style'); s.dataset.wd = x.cls; s.textContent = boxOf(x) + '\n' + ringOf(dedent(x.css)); document.head.append(s); }
   if (x.head && !document.querySelector(`[data-wd-head="${x.cls}"]`)){ const t = document.createElement('template'); t.innerHTML = x.head; [...t.content.children].forEach((n) => { n.dataset.wdHead = x.cls; document.head.append(n); }); }
   const root = document.createElement('div'); root.className = x.cls; root.innerHTML = x.html; el.replaceChildren(root);
   el.wdItem = x;   // 点検の道具から使う

@@ -73,12 +73,12 @@ WD.item({
   prompt:'美術館の企画展の題を、色の帯が通って現れるようにして。行ごとに朱色の帯が左から0.35秒で伸び、文字を出してから右へ0.35秒で抜ける。次の行は0.1秒遅らせて。下の「冬・春・夏」を押すと、同じ動きで題と会期が替わるようにして。',
   html:`
     <article class="on">
-      <h5><span>石のなか</span><span>の風</span></h5>
+      <h5><span>石の</span><span>なかの風</span></h5>
       <p><span>1月9日（土）から</span><span>3月14日（日）まで</span></p>
       <svg viewBox="0 0 130 160" aria-hidden="true"><path class="stand" d="M8 124h104v36H8z"/><path class="stand side" d="M112 124l12-8v44h-12z"/><path fill-rule="evenodd" d="M22 124C10 84 24 24 62 10c34-12 54 16 52 56-1 22-5 42-8 58zM56 90c13 5 28-7 30-26 2-18-10-26-23-17-14 10-20 37-7 43z"/><path class="side" d="M62 10c34-12 54 16 52 56-1 22-5 42-8 58H88c10-34 20-104-26-114z"/></svg>
     </article>
     <article>
-      <h5><span>まがる紙</span><span>の家</span></h5>
+      <h5><span>まがる</span><span>紙の家</span></h5>
       <p><span>3月27日（土）から</span><span>5月30日（日）まで</span></p>
       <svg viewBox="0 0 130 160" aria-hidden="true"><path class="stand" d="M8 124h104v36H8z"/><path class="stand side" d="M112 124l12-8v44h-12z"/><path d="M18 124V62l34-44v62z"/><path class="side" d="M52 80V18l28 40v66z"/><path d="M80 124V58l26-34v72z"/><path class="side" d="M18 124l34-44 28 44z"/></svg>
     </article>
@@ -99,6 +99,15 @@ WD.item({
     @keyframes wd-obi-text{ from, 49.9%{ color:transparent; } 50%, to{ color:var(--ink); } }
     @keyframes wd-obi-band{ from{ clip-path:inset(0 100% 0 0); } 50%{ clip-path:inset(0); } to{ clip-path:inset(0 0 0 100%); } }
 
+    /* 替わる時：前の題は、帯がかくすまで残しておく */
+    .wd-obi .off{ animation:wd-obi-off .7s both; }
+    .wd-obi .off span{ animation:wd-obi-gone var(--run) calc(var(--n) * .1s) both; }
+    .wd-obi .off span::after{ animation:wd-obi-band var(--run) calc(var(--n) * .1s) cubic-bezier(.7,0,.2,1) both; }
+    .wd-obi .off svg{ animation:wd-obi-sink .3s cubic-bezier(.6,0,.9,.5) both; }
+    @keyframes wd-obi-off{ from{ visibility:visible; } to{ visibility:hidden; } }
+    @keyframes wd-obi-gone{ from, 49.9%{ color:var(--ink); } 50%, to{ color:transparent; } }
+    @keyframes wd-obi-sink{ to{ transform:translateY(100%); } }
+
     .wd-obi span{ position:relative; display:block; width:max-content; }
     .wd-obi span::after{ content:""; position:absolute; inset:0 -6px; background:var(--band); clip-path:inset(0 0 0 100%); }
     .wd-obi h5 span:nth-child(1){ --n:0; } .wd-obi h5 span:nth-child(2){ --n:1; } .wd-obi p span:nth-child(1){ --n:2; } .wd-obi p span:nth-child(2){ --n:3; }
@@ -109,7 +118,7 @@ WD.item({
     .wd-obi p{ margin:7px 0 0; font-size:14px; font-weight:700; line-height:1.45; }
     .wd-obi svg{ position:absolute; right:0; bottom:0; width:128px; fill:#8c9795; }
     .wd-obi .side{ fill:#6f7b79; } .wd-obi .stand{ fill:#f2f5f4; } .wd-obi .stand.side{ fill:#dbe1df; } .wd-obi .line{ fill:none; stroke:#5d6967; stroke-width:5; stroke-linecap:round; }
-    .wd-obi .on svg{ animation:wd-obi-rise .6s .15s cubic-bezier(.2,.8,.2,1) both; }
+    .wd-obi .on svg{ animation:wd-obi-rise .6s .3s cubic-bezier(.2,.8,.2,1) both; }
     @keyframes wd-obi-rise{ from{ transform:translateY(100%); } }
 
     .wd-obi nav{ position:absolute; left:18px; bottom:12px; display:flex; }
@@ -117,12 +126,15 @@ WD.item({
     .wd-obi button:first-child{ border-left-width:2px; }
     .wd-obi button[aria-pressed=true]{ background:var(--ink); color:#fff; }
     .wd-obi button:focus-visible{ position:relative; outline:3px solid var(--band); outline-offset:2px; }
-    @media (prefers-reduced-motion:reduce){ .wd-obi .on :is(span, svg), .wd-obi .on span::after{ animation:none; } }`,
+    @media (prefers-reduced-motion:reduce){ .wd-obi :is(article, span, svg), .wd-obi span::after{ animation:none !important; } }`,
   js:(root) => {
     const pages = [...root.querySelectorAll('article')], buttons = [...root.querySelectorAll('button')];
     buttons.forEach((b, i) => b.addEventListener('click', () => {
+      if (pages[i].classList.contains('on')) return;
       buttons.forEach((x, k) => x.setAttribute('aria-pressed', String(k === i)));
-      pages.forEach((p, k) => p.classList.toggle('on', k === i));
+      // 動いている途中で次を押された時は、出かけの題を残さない
+      const settled = (p) => p.classList.contains('on') && p.getAnimations({ subtree:true }).every((a) => a.playState === 'finished');
+      pages.forEach((p, k) => { p.className = k === i ? 'on' : settled(p) ? 'off' : ''; });
     }));
   },
 }),
@@ -131,7 +143,7 @@ WD.item({
 WD.item({
   cls:'wd-fuchi', name:'二重のふちの文字（袋文字）', en:'double outlined text', tags:['チラシ','テロップ'], hint:'ふちを替える',
   desc:'文字のまわりに白、その外にもう1色と、<b>ふちを2本重ねる</b>。こみ入った写真の上でも字が沈まない。チラシの値段、動画のテロップ、ゲームの得点に。内側へ太らないよう、<code>paint-order</code> でふちを先に塗る。',
-  prompt:'みかんの写真の上に「みかん 詰め放題」を、二重のふちの文字でのせて。字は赤、内側のふちは白、外側のふちは深緑。-webkit-text-stroke と paint-order: stroke fill を使い、外側のふちは ::before で同じ文字を後ろに重ねて。太さはCSS変数で変えられるように。',
+  prompt:'みかんの写真の上に「みかん 詰め放題」を、丸みのある太い書体の、二重のふちの文字でのせて。字は赤、内側のふちは白、外側のふちは深緑。-webkit-text-stroke と paint-order: stroke fill を使い、外側のふちは ::before で同じ文字を後ろに重ねて。太さはCSS変数で変えられるように。',
   head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@800&display=swap&text=%E3%81%BF%E3%81%8B%E3%82%93%E8%A9%B0%E3%82%81%E6%94%BE%E9%A1%8C">`,
   html:`
@@ -177,7 +189,8 @@ WD.item({
     .wd-fuchi input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
     .wd-fuchi label span{ display:grid; place-items:center; height:44px; border-left:1px solid #a9c2b3; }
     .wd-fuchi input:checked + span{ background:var(--leaf); color:#fff; }
-    .wd-fuchi input:focus-visible + span{ outline:3px solid var(--red); outline-offset:-5px; }`,
+    .wd-fuchi input:focus-visible + span{ outline:3px solid var(--red); outline-offset:-5px; }
+    .wd-fuchi input:checked:focus-visible + span{ outline-color:#fff; }`,
   js:(root) => {
     root.addEventListener('change', (e) => {
       root.classList.remove('f0', 'f1', 'f2');
@@ -217,7 +230,7 @@ WD.item({
     .wd-zure p{ position:absolute; left:18px; bottom:10px; margin:0; font-size:16px; font-weight:700; line-height:1.5; }
 
     /* レコード：色の版は面、線の版は溝 */
-    .wd-zure .disc{ position:absolute; right:-26px; bottom:-18px; width:128px; height:128px; border-radius:50%; }
+    .wd-zure .disc{ position:absolute; left:max(196px, 100% - 102px); bottom:-18px; width:128px; height:128px; border-radius:50%; }
     .wd-zure .color .disc{ background:radial-gradient(circle, transparent 0 4px, currentColor 5px 22px, transparent 23px); }
     .wd-zure .line .disc{ background:repeating-radial-gradient(circle, var(--teal) 0 5px, #4d878f 6px 7px); -webkit-mask:radial-gradient(circle, transparent 0 23px, #000 24px); mask:radial-gradient(circle, transparent 0 23px, #000 24px); }
 
@@ -272,6 +285,7 @@ WD.item({
     .wd-boten label span{ display:grid; place-items:center; height:45px; color:var(--light); font-size:18px; }
     .wd-boten input:checked + span{ background:var(--light); color:var(--night); }
     .wd-boten input:focus-visible + span{ outline:3px solid var(--text); outline-offset:-4px; }
+    .wd-boten input:checked:focus-visible + span{ outline-color:var(--night); }
     @media (prefers-reduced-motion:reduce){ .wd-boten em span{ animation:none; } }`,
   js:(root) => {
     // 点を1つずつ灯すために、em の中を1字ずつに分ける
@@ -305,7 +319,7 @@ WD.item({
     .wd-fit .paper{ animation:wd-fit-open 1.1s .3s cubic-bezier(.3,0,.1,1) backwards; }
     @keyframes wd-fit-open{ from{ width:120px; } }
     .wd-fit h5{ margin:0; border-top:4px solid var(--ink); }
-    .wd-fit h5::after{ content:""; display:block; height:11px; background:linear-gradient(var(--ink) 0 0) 0 0 / 100% 5px no-repeat, conic-gradient(from -45deg at bottom, var(--ink) 90deg, #0000 0) 50% 100% / 12px 6px repeat-x; }   /* のこぎりの刃 */
+    .wd-fit h5::after{ content:""; display:block; height:11px; margin-top:4px; background:linear-gradient(var(--ink) 0 0) 0 0 / 100% 5px no-repeat, conic-gradient(from -45deg at bottom, var(--ink) 90deg, #0000 0) 50% 100% / 12px 6px repeat-x; }   /* のこぎりの刃 */
     .wd-fit label{ position:absolute; inset:auto 0 0; display:flex; align-items:center; gap:12px; height:44px; padding:0 16px; color:#fff; font-size:14px; font-weight:700; }
     .wd-fit input{ flex:1; min-width:0; height:44px; margin:0; accent-color:var(--paper); cursor:pointer; }
     .wd-fit input:focus-visible{ outline:3px solid #fff; outline-offset:-6px; }
@@ -338,7 +352,7 @@ WD.add('scroll', { title:'読む人を助ける・見せ場を作る', note:'長
 WD.item({
   cls:'wd-mokuji', h:250, name:'目次が、いま読んでいる章を示す', en:'scrollspy table of contents', tags:['目次','説明書'], hint:'中をスクロール',
   desc:'本文を読み進めると、<b>横の目次の印が、いまの章へ移る</b>。長い説明書や記事で、どこにいるかと、あとどれだけあるかが分かる。目次を押せば、その章へ飛ぶ。',
-  prompt:'炊飯器のWEB説明書で、左に目次（名前・炊く・保温・手入れ）、右に本文を置いて。本文をスクロールすると、いま読んでいる章の目次だけ黒く塗り、黒い四角が0.25秒ですべって移るように。IntersectionObserver で、画面の上から25%の線を通った章を「いまの章」にして。目次を押したらその章へなめらかに移動して。',
+  prompt:'炊飯器のWEB説明書で、左に目次（名前・炊く・保温・手入れ）、右に本文を置いて。本文をスクロールすると、いま読んでいる章の目次だけ黒く塗り、黒い四角が0.25秒ですべって移るように。IntersectionObserver で、画面の上から40%の線を通った章を「いまの章」にして。目次を押したらその章へなめらかに移動して。',
   html:`
     <nav aria-label="目次">
       <b>炊飯器</b>
@@ -395,13 +409,13 @@ WD.item({
   js:(root) => {
     const view = root.querySelector('.view'), links = [...root.querySelectorAll('nav a')], sections = [...root.querySelectorAll('section')];
 
-    // ここが主役：上から25%の所に見えない線を引き、その線の上にある章を「いまの章」にする
+    // ここが主役：上から40%の所に見えない線を引き、その線の上にある章を「いまの章」にする
     const watch = new IntersectionObserver((entries) => entries.forEach((e) => {
       if (!e.isIntersecting) return;
       const now = sections.indexOf(e.target);
       root.style.setProperty('--i', now);
       links.forEach((a, i) => i === now ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
-    }), { root:view, rootMargin:'-25% 0px -75% 0px' });
+    }), { root:view, rootMargin:'-40% 0px -60% 0px' });
     sections.forEach((s) => watch.observe(s));
 
     // 目次を押したら、枠の中だけを動かす
@@ -443,8 +457,8 @@ WD.item({
     /* ここが主役：図だけが、枠の上にはり付いたまま残る */
     .wd-kasa svg{ position:sticky; top:0; width:100%; height:250px; }
 
-    .wd-kasa section{ display:grid; align-content:center; height:210px; padding:0 14px 0 4px; opacity:.35; transition:opacity .3s; }
-    .wd-kasa section:first-child{ height:230px; } .wd-kasa section:last-child{ height:250px; }
+    .wd-kasa section{ padding:30px 14px 30px 4px; opacity:.35; transition:opacity .3s; }
+    .wd-kasa section:first-child{ padding-top:82px; } .wd-kasa section:last-child{ padding-bottom:86px; }   /* はじめと終わりの文も、真ん中に来るように */
     .wd-kasa section.now{ opacity:1; }
     .wd-kasa h5{ margin:0 0 6px; font:700 21px/1.4 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; }
     .wd-kasa p{ margin:0; font-size:14px; line-height:1.75; word-break:auto-phrase; }
@@ -481,7 +495,7 @@ WD.item({
 WD.item({
   cls:'wd-gyaku', h:250, name:'左右の列が逆に流れる', en:'opposing scroll columns', tags:['一覧','CSSだけ'], hint:'中をスクロール',
   desc:'スクロールすると、<b>左の列は上へ、右の列は下へ</b>流れる。1回の操作で2倍の数とすれ違うので、模様や表紙をたくさん見せる一覧がにぎやかになる。読ませる文には使わない。',
-  prompt:'タイルの見本帳を2列に並べ、スクロールすると左の列は上へ、右の列は逆に下へ流れるようにして。CSSの scroll-timeline で、右の列を translateY(-100% + 枠の高さ) から translateY(100% - 枠の高さ) まで動かして。使えないブラウザと、動きを減らす設定では、ふつうに流して。',
+  prompt:'タイルの見本帳を2列に並べ、スクロールすると左の列は上へ、右の列は逆に下へ流れるようにして。CSSの scroll-timeline で、右の列を translateY(-100% + 枠の高さ) から translateY(100% - 枠の高さ) まで動かして（枠の高さは、枠を container-type: size にして 100cqh で書く）。使えないブラウザと、動きを減らす設定では、ふつうに流して。',
   html:`
     <h5>タイルの見本帳</h5>
     <div class="view" tabindex="0" role="region" aria-label="タイルの一覧">
@@ -530,7 +544,7 @@ WD.item({
     .wd-gyaku .t2{ background-image:conic-gradient(from 45deg, var(--g) 12.5%, var(--p) 0 25%, var(--g) 0 37.5%, var(--p) 0 50%, var(--g) 0 62.5%, var(--p) 0 75%, var(--g) 0 87.5%, var(--p) 0); }
     .wd-gyaku .t3{ background-color:var(--p); background-image:radial-gradient(circle, var(--w) 5px, var(--g) 6px 13px, #0000 14px); }
     .wd-gyaku .t4{ background-color:var(--m); background-image:linear-gradient(45deg, var(--g) 25%, #0000 0 75%, var(--g) 0), linear-gradient(-45deg, var(--g) 25%, #0000 0 75%, var(--g) 0); }
-    .wd-gyaku .t5{ background-image:radial-gradient(circle at 0 100%, var(--m) 12px, var(--w) 0 20px, var(--g) 0 30px, var(--p) 0); }
+    .wd-gyaku .t5{ background-image:radial-gradient(circle at 0 100%, var(--m) 12px, var(--w) 13px 20px, var(--g) 21px 30px, var(--p) 31px); }
     .wd-gyaku .t6{ background-image:conic-gradient(from -45deg, var(--m) 25%, var(--g) 0 50%, var(--m) 0 75%, var(--g) 0); }
     .wd-gyaku .t7{ background-color:var(--p); background-image:radial-gradient(circle at 50% 0, var(--g) 17px, #0000 18px); }
     .wd-gyaku .t8{ background-image:linear-gradient(90deg, var(--g) 25%, var(--p) 0 50%, var(--g) 0 75%, var(--p) 0); }
@@ -572,7 +586,7 @@ WD.item({
     </ul>`,
   css:`
     .wd-manaka{ --yellow:#f8c724; --ink:#1b1a14; background:var(--yellow); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif; }
-    .wd-manaka ul{ height:100%; margin:0; padding:55px 0; overflow-y:auto; scroll-snap-type:y mandatory; list-style:none; }
+    .wd-manaka ul{ height:100%; margin:0; padding:55px 0; overflow-y:auto; scroll-snap-type:y proximity; list-style:none; }
     .wd-manaka li{ height:140px; scroll-snap-align:center; text-align:center; }
 
     /* ここが主役：枠に入ってから出るまでを 0〜100% とし、真ん中（50%）でいちばん大きくする */
@@ -660,7 +674,7 @@ WD.item({
     });
     // キーボードで移った時、本文の後ろにかくれたままにしない
     button.addEventListener('focus', () => { if (button.matches(':focus-visible')) view.scrollTop = view.scrollHeight; });
-    view.scrollTop = 96;   // 見本のため：少しめくれた所から始める
+    view.scrollTop = 170;   // 見本のため：少しめくれた所から始める
   },
   source:[['MDN position', 'https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/position']], checked:SEEN,
 }),
