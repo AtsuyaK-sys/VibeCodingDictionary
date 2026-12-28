@@ -40,6 +40,17 @@ function mount(el, x){
   el.wdItem = x;   // 点検の道具から使う
   return x.js ? x.js(root) : null;
 }
+// 横に送る見本で、終わりの先まで指で送ると、ブラウザが前のページへもどってしまう。
+// ページ全体で止めると、ふだんの「もどる」まで効かなくなるので、その見本の上にいる間だけ止める
+const wide = (t) => {
+  if (!t.closest || !t.closest('.stage-inner')) return false;
+  for (let e = t; !e.classList.contains('stage-inner'); e = e.parentElement) if (e.scrollWidth > e.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(e).overflowX)) return true;
+  return false;
+};
+const stay = (on) => { document.documentElement.style.overscrollBehaviorX = on ? 'none' : ''; };
+document.addEventListener('touchstart', (e) => stay(wide(e.target)), { passive:true });
+['touchend', 'touchcancel'].forEach((type) => document.addEventListener(type, () => stay(false), { passive:true }));
+document.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') stay(wide(e.target)); });
 const item = (x) => ({ ...x, h:x.h || H, stage:'free', html:undefined, css:undefined, js:undefined, head:undefined, w:undefined, cls:undefined,
   code:file(x), codeLabel:'そのまま動くコード（1つのHTMLファイル）', init:(el) => mount(el, x) });
 // タブに節を足す。before に節の題名を書くと、その前に入る

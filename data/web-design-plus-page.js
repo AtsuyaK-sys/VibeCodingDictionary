@@ -104,6 +104,7 @@ WD.item({
     .wd-tell .sea{ position:absolute; z-index:2; inset:auto 0 0; height:76px; padding:20px 14px 0; background:var(--sea); }
     .wd-tell .sea::before{ content:""; position:absolute; left:0; right:0; top:-9px; height:10px; background:radial-gradient(circle at 12px -3px, transparent 11px, var(--sea) 11.5px) 0 0 / 24px 10px; }
     .wd-tell button{ min-height:44px; padding:0 14px; border:2px solid #fff; border-radius:4px; background:none; color:#fff; font-size:14px; font-weight:700; cursor:pointer; }
+    .wd-tell .stop{ display:block; margin-left:auto; }   /* 終わると左に便のボタンが出る。押しまちがえないよう、右に置く */
     .wd-tell .times{ display:grid; grid-template-columns:repeat(3, 1fr) auto; gap:6px; }
     .wd-tell .times[hidden], .wd-tell .stop[hidden]{ display:none; }
     .wd-tell .times button{ padding:0 4px; font-size:16px; font-variant-numeric:tabular-nums; background:#fff; color:var(--ink); }
@@ -297,7 +298,7 @@ WD.item({
 WD.item({
   cls:'wd-slash', name:'斜めの帯が通って、画面が替わる', en:'diagonal wipe page transition', tags:['画面遷移','スポーツ'], hint:'下の3つを押す',
   desc:'チームの色の<b>斜めの帯が画面を走りぬけ、かくれている間に中身を入れ替える</b>。試合の中継のような勢いが出る。スポーツやイベントのサイトに。毎回長いと疲れるので、全部で0.8秒までに。',
-  prompt:'ラグビーチームのサイトで、「試合・選手・チケット」を押すと、黒と白の斜めの帯（skewX -20deg）が0.09秒ずれて横から入り、画面をおおった瞬間に中身を替えて、反対側へ抜けるようにして。右の項目へは左から右、左の項目へは逆向きで、合わせて0.8秒。動いている途中に別の項目を押しても、最後に押した画面になるように。',
+  prompt:'ラグビーチームのサイトで、「試合・選手・チケット」を押すと、黒と水色 #a9d8ee の斜めの帯（skewX -20deg）が0.09秒ずれて横から入り、画面をおおった瞬間に中身を替えて、反対側へ抜けるようにして。右の項目へは左から右、左の項目へは逆向きで、合わせて0.8秒。動いている途中に別の項目を押しても、最後に押した画面になるように。',
   html:`
     <section class="game"><p>1月23日（土）　白波グラウンド</p><div><b>27</b><i>対</i><b>19</b></div><p><span>白波</span><span>北山</span></p></section>
     <section class="man" hidden>
@@ -315,7 +316,7 @@ WD.item({
     /* ここが主役：画面より広い帯を、横にたおして（skewX）外で待たせる。JavaScript が左右に走らせる */
     .wd-slash .wipe{ position:absolute; inset:0 0 46px; overflow:hidden; pointer-events:none; }
     .wd-slash .wipe span{ position:absolute; top:0; bottom:0; left:-20%; width:140%; transform:translateX(-130%) skewX(-20deg); background:var(--ink); }
-    .wd-slash .wipe span + span{ background:#fff; }
+    .wd-slash .wipe span + span{ background:var(--sky); }
 
     .wd-slash p{ margin:0; font-size:13.5px; font-weight:700; line-height:1.6; }
     .wd-slash h5{ margin:0; font-size:30px; font-weight:900; line-height:1.35; }
@@ -375,7 +376,7 @@ WD.item({
       <text class="lost" x="50" y="35" text-anchor="middle">?</text>
     </svg></div>
     <div class="say" role="status"><h5></h5><p></p></div>
-    <div class="bar"><button type="button"></button><label><input type="checkbox"> 通信を切る</label></div>`,
+    <div class="bar"><button type="button"></button><label><input type="checkbox"> 失敗を試す</label></div>`,
   css:`
     .wd-retry{ --sign:#ffc72c; --ink:#22211e; background:var(--sign); color:var(--ink); }
     .wd-retry header{ display:flex; justify-content:space-between; align-items:center; height:32px; padding:0 14px; background:var(--ink); color:#fff; font-size:13px; }
@@ -419,7 +420,7 @@ WD.item({
       if (!fails){ missed = 0; last = '9:47には、あと6分でした。'; return show('done', 'あと 6分で来ます', '2つ前の緑町を出ました。\n9:47に調べました。', '新しくする'); }
       missed++;
       if (missed === 1) show('fail', '読めませんでした', `通信が切れたようです。\n${last}`, 'もう一度');
-      else show('fail', 'まだ、つながりません', '電波のとどく所で、\nもう一度押してください。', 'もう一度');
+      else show('fail', 'まだ、つながりません', `電波のとどく所で押してください。\n${last}`, 'もう一度');
     };
     button.addEventListener('click', () => { if (root.dataset.now !== 'wait') read(off.checked); });
     read(true);   // 見本なので、1回目は失敗する
@@ -462,11 +463,11 @@ WD.item({
     .wd-bleed article > figure{ grid-column:full; }
     .wd-bleed.off article > figure{ grid-column:text; }   /* 比べるため：写真も文と同じ幅に */
 
-    .wd-bleed h5{ margin:10px 0 0; font:600 23px/32px "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; }
-    .wd-bleed p{ margin:0 0 10px; font:400 14.5px/27px "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+    .wd-bleed h5{ margin:8px 0 0; font:600 23px/30px "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+    .wd-bleed p{ margin:0 0 8px; font:400 14.5px/27px "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; }
     .wd-bleed figure{ margin:0; }
-    .wd-bleed figure svg{ display:block; width:100%; height:107px; transform-origin:0 0; }   /* 高さは見本の枠に合わせた物。本物では aspect-ratio で決める */
-    .wd-bleed.off figure svg{ height:80px; }
+    .wd-bleed figure svg{ display:block; width:100%; height:89px; transform-origin:0 0; }   /* 高さは見本の枠に合わせた物。本物では aspect-ratio で決める */
+    .wd-bleed.off figure svg{ height:68px; }
     .wd-bleed figcaption{ max-width:calc(290px + var(--side) * 2); margin:auto; padding:6px var(--side) 12px; font-size:12px; line-height:18px; }
     .wd-bleed.off figcaption{ padding-inline:0; }
     .wd-bleed button{ display:flex; justify-content:space-between; align-items:center; padding:0 16px; border:0; background:var(--leaf); color:#fff; font-size:14px; font-weight:700; cursor:pointer; }
@@ -544,7 +545,10 @@ WD.item({
       title.textContent = b.dataset.h; $('p').textContent = b.dataset.p; main.classList.toggle('dry', b !== nav.children[0]);
       set(false, title);
     });
-    root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && root.classList.contains('on')) set(false, open); });
+    // Esc は document で受ける。空いた所を押してフォーカスが外れた後でも、閉じられるように
+    const esc = (e) => { if (e.key === 'Escape' && root.classList.contains('on')) set(false, open); };
+    document.addEventListener('keydown', esc);
+    return () => document.removeEventListener('keydown', esc);
   },
   source:[['Web Platform Status（inert）', 'https://webstatus.dev/features/inert'], ['MDN inert', 'https://developer.mozilla.org/ja/docs/Web/HTML/Reference/Global_attributes/inert']], checked:SEEN,
   meta:[['使えるブラウザ', '後ろの画面を止める inert は、2023年4月から、主なブラウザの全部で使える']],
@@ -570,6 +574,7 @@ WD.item({
   css:`
     .wd-stick{ --wood:#22392c; --line:#c9d3c8; --col:clamp(88px, 30cqw, 128px); background:#fff; color:#1c2a21; }
     .wd-stick .scroll{ height:186px; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x proximity; scroll-padding-left:68px; scrollbar-width:none; }
+    /* 終わりの先まで指で送ると、ブラウザが前のページへもどることがある。防ぐなら、ページの CSS に html{ overscroll-behavior-x:none; } を足す */
     .wd-stick table{ width:max-content; border-collapse:separate; border-spacing:0; font-size:14px; line-height:1.3; font-variant-numeric:tabular-nums; }
 
     /* ここが主役：行の見出しは、左の端で止まる。下が透けないように、地の色も付ける */
@@ -581,8 +586,8 @@ WD.item({
     .wd-stick :is(td, th){ width:var(--col); height:30px; padding:0 8px; border-bottom:1px solid var(--line); text-align:right; }
     .wd-stick th[scope=row]{ border-color:#50675a; text-align:left; font-size:13px; }
     .wd-stick tr:first-child td{ border-color:#50675a; padding-bottom:4px; vertical-align:bottom; text-align:left; font-size:13px; }
-    .wd-stick th[scope=col]{ height:66px; padding:5px 0 3px; text-align:center; font-size:13px; scroll-snap-align:start; }
-    .wd-stick th svg{ display:block; width:25px; height:40px; margin:0 auto 1px; color:var(--c); }
+    .wd-stick th[scope=col]{ height:66px; padding:5px 8px 3px; font-size:13px; scroll-snap-align:start; }
+    .wd-stick th svg{ display:block; width:25px; height:40px; margin:0 0 1px auto; color:var(--c); }
     .wd-stick tr:last-child td{ font-weight:700; }
     .wd-stick .top{ display:flex; justify-content:space-between; align-items:center; height:44px; padding:0 14px; background:var(--wood); color:#fff; font-size:15px; }
     .wd-stick label{ display:flex; align-items:center; gap:6px; min-height:44px; font-size:13px; font-weight:700; cursor:pointer; }
@@ -644,6 +649,8 @@ WD.item({
     .wd-memo .pick button{ border:0; background:none; font-size:13.5px; font-weight:700; cursor:pointer; }
     .wd-memo .pick button[aria-pressed=true]{ background:var(--ink); color:#fff; }
     .wd-memo button:focus-visible{ outline:3px solid var(--red); outline-offset:-3px; }
+    .wd-memo .pick button[aria-pressed=true]:focus-visible{ outline-color:#fff; outline-offset:-6px; }
+    .wd-memo .ref:focus-visible{ outline-color:var(--ink); outline-offset:0; }   /* 赤い番号の上でも見える色 */
     @keyframes wd-memo-in{ from{ opacity:0; transform:translateY(-6px); } }
     @media (prefers-reduced-motion:reduce){ .wd-memo *{ transition:none !important; animation:none !important; } }`,
   js:(root) => {
@@ -697,6 +704,7 @@ WD.item({
 
     /* ここが主役：箱ごと縦書きにすると、中身は右から左へ並び、横にスクロールする。scrollLeft は 0 から始まり、読み進むとマイナスになる */
     .wd-tate .book{ writing-mode:vertical-rl; min-width:0; min-height:0; width:100%; width:round(down, 100%, var(--line)); justify-self:end; padding:18px 0 16px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; }
+    /* 終わりの先まで指で送ると、ブラウザが前のページへもどることがある。防ぐなら、ページの CSS に html{ overscroll-behavior-x:none; } を足す */
 
     /* 絵と題の幅は、合わせて 210px（行の間 30px の7つ分）。こうしておくと、送った後も行が途中で切れない */
     .wd-tate svg{ display:block; width:150px; height:182px; margin:-18px 0 -16px 26px; }
@@ -776,7 +784,7 @@ WD.item({
     </div>`,
   css:`
     .wd-oak{ --seat:#cf9a1f; --ink:#22302c; background:#fff; color:var(--ink); }
-    .wd-oak .page{ display:grid; grid-template-columns:1fr clamp(144px, 40cqw, 190px); height:100%; overflow-y:auto; scrollbar-width:none; }
+    .wd-oak .page{ display:grid; grid-template-columns:1fr clamp(152px, 40cqw, 190px); height:100%; overflow-y:auto; scrollbar-width:none; }
 
     /* ここが主役：とどまる欄。align-self:start で背を縮めておかないと、動くすきまが無くて、くっついてこない */
     .wd-oak aside{ position:sticky; top:0; align-self:start; }
@@ -792,13 +800,13 @@ WD.item({
       .wd-oak .page .yen{ background:#fff; }
     }
 
-    .wd-oak aside{ height:230px; padding:10px 10px 0; }
+    .wd-oak aside{ height:230px; padding:10px 8px 0; }
     .wd-oak .photos{ display:grid; gap:4px; color:var(--seat); }
     .wd-oak .photos svg{ display:block; width:100%; height:172px; transition:color .3s; }
     .wd-oak h5{ margin:0; font-size:15.5px; font-weight:900; line-height:1.4; }
     .wd-oak p{ margin:2px 0 0; font-size:12.5px; line-height:1.5; }
     .wd-oak .yen{ margin:5px 0 7px; font-size:21px; font-weight:700; font-variant-numeric:tabular-nums; }
-    .wd-oak fieldset{ display:flex; gap:4px; margin:0; padding:0; border:0; }
+    .wd-oak fieldset{ display:flex; gap:2px; margin:0; padding:0; border:0; }
     .wd-oak legend{ padding:0 0 5px; font-size:12.5px; line-height:1.4; }
     .wd-oak input{ appearance:none; flex:1; height:44px; margin:0; border:2px solid #fff; background:var(--c); cursor:pointer; }
     .wd-oak input:checked{ border-color:var(--ink); box-shadow:inset 0 0 0 3px #fff; }
