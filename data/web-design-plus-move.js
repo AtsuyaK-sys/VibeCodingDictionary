@@ -18,13 +18,13 @@ WD.item({
           <path d="M-10 92c30-10 48 0 58 18s34 22 38 44-14 30-20 50 0 20 0 40H-10z"/>
           <path d="M346 212c12-12 40-10 52 0s10 40 10 40h-70s-4-28 8-40z"/>
         </g>
-        <path class="route" d="M134 122C136 84 206 74 256 78S360 48 386 82 366 160 316 158 236 170 200 166 132 162 134 122Z"/>
-        <g class="port"><circle cx="134" cy="122" r="5"/><circle cx="386" cy="82" r="5"/><circle cx="316" cy="158" r="5"/></g>
+        <path class="route" d="M149 122C151 84 212 74 256 78S348 48 371 82 353 160 309 158 239 170 207 166 147 162 149 122Z"/>
+        <g class="port"><circle cx="149" cy="122" r="5"/><circle cx="371" cy="82" r="5"/><circle cx="309" cy="158" r="5"/></g>
       </svg>
       <span style="left:250px; top:107px">小梅島</span>
       <div class="ship">
         <svg width="52" height="26" viewBox="-26 -13 52 26">
-          <path class="wake" d="M-13-6-36-11Q-30 0-36 11L-13 6Z"/>
+          <path class="wake" d="M-13-6-31-10Q-26 0-31 10L-13 6Z"/>
           <path class="hull" d="M-15-7H6Q17-6 22 0 17 6 6 7H-15Q-18 0-15-7Z"/>
           <path class="cabin" d="M-10-4H4V4H-10Z"/>
         </svg>
@@ -39,15 +39,15 @@ WD.item({
     /* ここが主役：点線と同じ線を offset-path に入れ、offset-distance（どこまで進んだか）を動かす */
     .wd-ferry .ship{
       position:absolute; left:0; top:0;
-      offset-path:path("M134 122C136 84 206 74 256 78S360 48 386 82 366 160 316 158 236 170 200 166 132 162 134 122Z");
+      offset-path:path("M149 122C151 84 212 74 256 78S348 48 371 82 353 160 309 158 239 170 207 166 147 162 149 122Z");
       offset-rotate:auto;
       animation:wd-ferry-go 12s ease-in-out infinite;
     }
     .wd-ferry.flat .ship{ offset-rotate:0deg; }   /* 比べるため：いつも右を向いたまま */
     @keyframes wd-ferry-go{
       0%{ offset-distance:0%; }
-      40%, 45%{ offset-distance:43%; }     /* 同じ値を2回書くと、その間は止まる（港） */
-      65%, 70%{ offset-distance:64%; }
+      40%, 45%{ offset-distance:45%; }     /* 同じ値を2回書くと、その間は止まる（港） */
+      65%, 70%{ offset-distance:66%; }
       96%, 100%{ offset-distance:100%; }
     }
 
@@ -81,7 +81,7 @@ WD.item({
 WD.item({
   cls:'wd-koma', name:'コマ送り（steps）', en:'sprite animation with steps()', tags:['スプライト','キャラクター'], hint:'下のコマを押す',
   desc:'少しずつ違う絵を横に並べ、<b>1コマずつパッと送って</b>歩かせる。ぱらぱら漫画と同じ仕組み。キャラクターの歩きや、手描きの味を残したい動きに。',
-  prompt:'水族館のお知らせに、6コマのペンギンの歩きを入れて。6コマを横1列に並べた画像を、1コマ分の窓から見せ、animation-timing-function: steps(6) で1.2秒かけて左へ送り、くり返して。下に6コマの一覧も置き、いま出ているコマに印を付けて。',
+  prompt:'水族館のお知らせに、6コマのペンギンの歩きを入れて。絵はSVGで描き、体の傾きと足の上げ方だけを1コマずつ変えて。6コマを横1列に並べ、1コマ分の窓から見せて、animation-timing-function: steps(6) で1.2秒かけて左へ送って。下に6コマの一覧と、いまのコマの印も。',
   html:`
     <svg width="0" height="0" aria-hidden="true">
       <defs>
@@ -195,13 +195,22 @@ WD.item({
     /* ここが主役：3つの動きを、長さを変えて1つの物に付ける。別々の性質なので、消し合わない */
     .wd-lift .balloon{
       animation:
-        var(--translate, wd-lift-translate) 3s ease-in-out infinite alternate,
-        var(--rotate, wd-lift-rotate) 1.7s ease-in-out infinite alternate,
-        var(--scale, wd-lift-scale) 1.1s ease-in-out infinite alternate;
+        wd-lift-translate 6s ease-in-out infinite,
+        wd-lift-rotate 3.4s ease-in-out infinite,
+        wd-lift-scale 2.2s ease-in-out infinite;
     }
-    @keyframes wd-lift-translate{ from{ translate:0 16px; } to{ translate:0 -14px; } }
-    @keyframes wd-lift-rotate{ from{ rotate:-5deg; } to{ rotate:5deg; } }
-    @keyframes wd-lift-scale{ from{ scale:1; } to{ scale:1.05; } }
+    @keyframes wd-lift-translate{ 0%, 100%{ translate:0 calc(15px * var(--wd-lift-up)); } 50%{ translate:0 calc(-15px * var(--wd-lift-up)); } }
+    @keyframes wd-lift-rotate{ 0%, 100%{ rotate:calc(-5deg * var(--wd-lift-tilt)); } 50%{ rotate:calc(5deg * var(--wd-lift-tilt)); } }
+    @keyframes wd-lift-scale{ 0%, 100%{ scale:1; } 50%{ scale:calc(1 + .05 * var(--wd-lift-puff)); } }
+
+    /* 動きの大きさ（0〜1）。外す・足す時は、ここを 0.4秒でなめらかに変える */
+    @property --wd-lift-up{ syntax:"<number>"; inherits:true; initial-value:1; }
+    @property --wd-lift-tilt{ syntax:"<number>"; inherits:true; initial-value:1; }
+    @property --wd-lift-puff{ syntax:"<number>"; inherits:true; initial-value:1; }
+    .wd-lift{ transition:--wd-lift-up .4s, --wd-lift-tilt .4s, --wd-lift-puff .4s; }
+    .wd-lift:has([value=translate]:not(:checked)){ --wd-lift-up:0; }
+    .wd-lift:has([value=rotate]:not(:checked)){ --wd-lift-tilt:0; }
+    .wd-lift:has([value=scale]:not(:checked)){ --wd-lift-puff:0; }
 
     .wd-lift .place{ position:absolute; left:calc(50% + 10px); top:24px; }
     .wd-lift .balloon{ display:block; transform-origin:50% 90%; }
@@ -213,20 +222,12 @@ WD.item({
     .wd-lift label{ display:grid; grid-template-columns:24px 1fr; align-content:center; min-height:46px; padding-left:6px; font-size:12px; line-height:1.35; cursor:pointer; }
     .wd-lift label b{ font-size:13.5px; font-weight:800; }
     .wd-lift input{ grid-row:span 2; align-self:center; width:18px; height:18px; margin:0; accent-color:#ffb08f; }
-    .wd-lift label:has(:not(:checked)){ opacity:.75; }
+    .wd-lift label:has(input:not(:checked)){ opacity:.75; }
     .wd-lift input:focus-visible{ outline:3px solid #ffd76b; outline-offset:2px; }
-    @media (prefers-reduced-motion:reduce){ .wd-lift .balloon{ animation:none; rotate:4deg; } }`,
-  js:(root) => {
-    const balloon = root.querySelector('.balloon'), base = { translate:'0 0', rotate:'0deg', scale:'1' };
-    root.addEventListener('change', (e) => {
-      const key = e.target.value, now = getComputedStyle(balloon)[key];
-      if (e.target.checked) root.style.removeProperty('--' + key);
-      else {                                   // 外した動きだけ、いまの所から元の形へもどす
-        root.style.setProperty('--' + key, 'none');
-        balloon.animate({ [key]:[now === 'none' ? base[key] : now, base[key]] }, { duration:400, easing:'ease-out' });
-      }
-    });
-  },
+    @media (prefers-reduced-motion:reduce){
+      .wd-lift{ transition:none; }
+      .wd-lift .balloon{ animation:none; translate:0 calc(-10px * var(--wd-lift-up)); rotate:calc(4deg * var(--wd-lift-tilt)); scale:calc(1 + .05 * var(--wd-lift-puff)); }
+    }`,
   source:[['Web Platform Status（個別の変形）', 'https://webstatus.dev/features/individual-transforms'], ['MDN translate', 'https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/translate']], checked:SEEN,
   meta:[['使えるブラウザ', '2022年8月から、主なブラウザの全部で使える']],
 }),
@@ -332,19 +333,22 @@ WD.item({
     .wd-hang button{ min-height:44px; padding:0 18px 0 38px; border:0; border-radius:22px; background:var(--green); color:#fff; font-size:13px; font-weight:700; cursor:pointer; position:relative; }
     .wd-hang button::before{ content:""; position:absolute; left:14px; top:50%; width:14px; height:14px; margin-top:-7px; border:2px solid #fff; border-radius:50%; }
     .wd-hang button[aria-pressed=true]::before{ background:#ffcf33; }
-    .wd-hang button:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
-    .wd-hang .bar{ position:absolute; inset:auto 0 0; display:grid; grid-template-columns:30% 1fr; height:28px; background:#fff; font-size:12px; font-weight:700; line-height:28px; text-align:center; }
-    .wd-hang .bar span:nth-child(2){ background:#ffcf33; }
+    .wd-hang button:focus-visible{ outline:3px solid #06281c; outline-offset:3px; }
+    .wd-hang .bar{ position:absolute; inset:auto 0 0; display:grid; grid-template-columns:30% 1fr; height:32px; background:#fff; font-size:12px; font-weight:700; line-height:21px; text-align:center; }
+    .wd-hang .bar span{ border-top:10px solid #d2e2d9; }
+    .wd-hang .bar span:nth-child(2){ border-color:#ffcf33; }
     .wd-hang.busy .bar{ grid-template-columns:1fr 0; }
     .wd-hang.busy .bar span:last-child{ visibility:hidden; }
-    .wd-hang .bar i{ position:absolute; inset:0 100% 0 0; width:100%; border-left:3px solid var(--green); animation:wd-hang-now var(--time) linear infinite; }
+    .wd-hang .bar i{ position:absolute; left:0; top:0; width:100%; height:10px; border-left:5px solid var(--green); animation:wd-hang-now var(--time) linear infinite; }
     @keyframes wd-hang-now{ to{ transform:translateX(100%); } }
-    @media (prefers-reduced-motion:reduce){ .wd-hang .shirt{ animation:none; rotate:8deg; } .wd-hang .bar i{ animation:none; } }`,
+    @media (prefers-reduced-motion:reduce){ .wd-hang .shirt{ animation:none; rotate:8deg; } .wd-hang .bar i{ animation:none; transform:translateX(5%); } }`,
   js:(root) => {
     const button = root.querySelector('button');
     button.addEventListener('click', () => {
       const busy = root.classList.toggle('busy');
       button.setAttribute('aria-pressed', String(!busy));
+      // シャツと下の帯を、同じ時に初めからやり直す（片方だけ続くと、ずれていく）
+      root.getAnimations({ subtree:true }).forEach((a) => { a.cancel(); a.play(); });
     });
   },
 }),
@@ -353,7 +357,7 @@ WD.item({
 WD.item({
   cls:'wd-fold', name:'図形から図形へ変わる（clip-path）', en:'clip-path polygon morph', tags:['折り紙','polygon'], hint:'形を選ぶ',
   desc:'<code>polygon()</code> の<b>頂点を動かして、別の形に変える</b>。前と後で頂点の数をそろえるのが条件。面を何枚か重ねると、折り紙のように折れて見える。アイコンの切りかえや、章の始まりに。',
-  prompt:'折り紙教室の見出しに、舟・魚・きつね・鶴と形が変わる絵を入れて。三角と四角の面を6枚重ね、どの形でも1枚を4つの頂点の clip-path: polygon() で書いて、0.7秒で移して。面ごとに0.05秒ずつ遅らせて、折れていくように。',
+  prompt:'折り紙教室の見出しに、舟・魚・きつね・鶴の順に、2.4秒おきに変わる絵を入れて。名前を押したら、その形で止めて。三角と四角の面を6枚重ね、どの形も1枚を頂点4つの clip-path: polygon() で書き、座標もそれぞれの形に見えるまで決めて。0.7秒で移し、面ごとに0.05秒ずつ遅らせて。',
   html:`
     <h5>折り紙の会<small>毎月　第四日曜</small></h5>
     <div class="paper" role="img" aria-label="形の変わる折り紙"><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -398,11 +402,16 @@ WD.item({
       buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === n)));
     };
     show(2);
-    // 触るまでは、ひとりでに変わる
-    const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-    const timer = still ? 0 : setInterval(() => show((at + 1) % shapes.length), 2400);
-    buttons.forEach((b, i) => b.addEventListener('click', () => { clearInterval(timer); show(i); }));
-    return () => clearInterval(timer);
+    // 触るまでは、ひとりでに変わる。待ち時間も空の動きで計るので、一時停止すれば、字も絵もいっしょに止まる
+    let turn = null;
+    const next = (ms) => {
+      turn = root.animate(null, ms);
+      turn.onfinish = () => { show((at + 1) % shapes.length); next(2400); };
+    };
+    if (!matchMedia('(prefers-reduced-motion:reduce)').matches) next(1000);
+    const stop = () => { if (turn) turn.cancel(); };
+    buttons.forEach((b, i) => b.addEventListener('click', () => { stop(); show(i); }));
+    return stop;
   },
   source:[['Web Platform Status（clip-path）', 'https://webstatus.dev/features/clip-path'], ['MDN basic-shape（図形の補間）', 'https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Values/basic-shape']], checked:SEEN,
 }),
@@ -413,8 +422,8 @@ WD.add('hover', { title:'選ぶ・比べる・たどる', note:'一覧から選�
 /* ---------- 1. ほかをうすくする ---------- */
 WD.item({
   cls:'wd-chair', name:'選んだ物だけ残して、ほかをうすくする', en:'dim siblings on hover (:has)', tags:[':has()','一覧'], hint:'椅子に乗せる',
-  desc:'一覧の1つに乗せると、<b>ほかの全部がすっとうすくなる</b>。選んだ物を大きくしたり色を付けたりしなくても、目がそこへ行く。商品・作品・メンバーの一覧に。すき間があると行き来でちらつくので、枠どうしはくっつける。',
-  prompt:'家具店の椅子6脚の一覧で、1脚にマウスを乗せると、ほかの5脚が0.25秒で opacity 0.18 までうすくなるようにして。CSSの :has() で書いて。中身はラジオボタンにして、押した椅子は選んだまま残して。枠の間にすき間は空けないで。',
+  desc:'一覧の1つに乗せると、<b>ほかの全部がすっとうすくなる</b>。大きくしたり色を付けたりしなくても、目がそこへ行く。商品・作品・メンバーの一覧に。何も選んでいない時は、全部をはっきり見せる。',
+  prompt:'家具店の椅子6脚の一覧で、1脚にマウスを乗せると、ほかの5脚が0.25秒で opacity 0.18 までうすくなるようにして。CSSの :has() で書いて。押した椅子は選んだまま残し、何も選んでいない時は全部はっきり出して。矢印キーでも選べるようにラジオボタンで作り、枠の間にすき間は空けないで。',
   html:`
     <fieldset class="room">
       <legend>椅子</legend>
@@ -424,10 +433,10 @@ WD.item({
         <path d="M25 4v36L21 66M55 4v36l4 26M23 55h34" class="oak"/>
         <path d="M24 7h32v11H24zM24 23h32v5H24zM21 36h38q4 0 4 4t-4 4H21q-4 0-4-4t4-4z" fill="#c9402c"/></svg></label>
       <label data-price="148,000円"><input type="radio" name="wd-chair" value="二人がけのソファ" aria-label="二人がけのソファ"><svg viewBox="0 0 80 70">
-        <path d="M14 60v7M66 60v7" class="oak"/><path d="M12 26q0-8 8-8h40q8 0 8 8v16H12z" fill="#23605c"/>
+        <path d="M14 60v7M66 60v7" class="oak"/><path d="M12 26q0-8 8-8h40q8 0 8 8v20H12z" fill="#23605c"/>
         <path d="M4 36q0-5 5-5t5 5v8h52v-8q0-5 5-5t5 5v20q0 5-5 5H9q-5 0-5-5z" fill="#2f7d77"/><path d="M40 19v25" stroke="#1b4a47" stroke-width="1.5"/></svg>
         </label>
-      <label data-price="64,000円"><input type="radio" name="wd-chair" value="ゆり椅子" aria-label="ゆり椅子" checked><svg viewBox="0 0 80 70">
+      <label data-price="64,000円"><input type="radio" name="wd-chair" value="ゆり椅子" aria-label="ゆり椅子"><svg viewBox="0 0 80 70">
         <path d="M8 58Q38 72 74 56M20 4l10 38-6 21M56 42l4 20M29 30h26l2 12M22 12h-1" class="oak"/>
         <path d="M17 5l8-2 11 37-8 2zM28 38h30q4 0 4 3t-4 3H30z" fill="#e0a81e"/></svg></label>
       <label data-price="52,000円"><input type="radio" name="wd-chair" value="仕事の椅子" aria-label="仕事の椅子"><svg viewBox="0 0 80 70">
@@ -442,9 +451,11 @@ WD.item({
     .wd-chair{ --wall:#dfe4e6; --ink:#24292d; display:grid; grid-template-rows:1fr 42px; background:var(--wall); color:var(--ink); }
 
     /* ここが主役：どれか1つに乗っている時だけ、乗っていないほうをうすくする */
-    .wd-chair .room:has(label:hover) label:not(:hover) svg{ opacity:.18; }
-    /* どれにも乗っていない時は、押して選んだ1つを残す */
-    .wd-chair .room:not(:has(label:hover)) label:not(:has(:checked)) svg{ opacity:.18; }
+    .wd-chair .room:not(.no-mouse):has(label:hover) label:not(:hover) svg,
+    /* 乗っていない時と、指やキーで使っている時（.no-mouse）は、選んだ1つを残す */
+    .wd-chair .room:is(.no-mouse, :not(:has(label:hover))):has(:checked) label:not(:has(:checked)) svg,
+    /* 開いた時の手本 */
+    .wd-chair .room.demo label:not(:nth-of-type(2)) svg{ opacity:.18; }
 
     .wd-chair .room{ display:grid; grid-template:repeat(2, 1fr) / repeat(3, 1fr); min-width:0; min-height:0; margin:0; padding:0; border:0; }
     .wd-chair legend, .wd-chair input{ position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip-path:inset(50%); }
@@ -455,15 +466,38 @@ WD.item({
     .wd-chair p{ display:flex; justify-content:space-between; align-items:center; margin:0; padding:0 16px; background:var(--ink); color:#fff; font-size:14px; font-weight:700; font-variant-numeric:tabular-nums; }
     @media (prefers-reduced-motion:reduce){ .wd-chair svg{ transition:none; } }`,
   js:(root) => {
-    const line = root.querySelector('p'), labels = [...root.querySelectorAll('label')];
+    const room = root.querySelector('.room'), line = root.querySelector('p'), labels = [...root.querySelectorAll('label')];
+    let chosen = null, used = false;
     // 下の帯に、いま残っている椅子の名前と値段を出す
-    const show = () => {
-      const l = labels.find((x) => x.matches(':hover')) || labels.find((x) => x.control.checked);
-      line.innerHTML = `<span>${l.control.value}</span><span>${l.dataset.price}</span>`;
-    };
-    root.addEventListener('change', show);
-    labels.forEach((l) => ['pointerenter', 'pointerleave'].forEach((type) => l.addEventListener(type, show)));
+    const write = (l) => { line.innerHTML = l ? `<span>${l.control.value}</span><span>${l.dataset.price}</span>` : '<span>椅子 6脚</span><span>18,000円から</span>'; };
+    const show = () => write((!room.classList.contains('no-mouse') && labels.find((l) => l.matches(':hover'))) || (chosen && chosen.closest('label')));
+    // 最後に使ったのがマウスなら乗せた椅子、指やキーなら選んだ椅子を見る
+    const by = (mouse) => { used = true; room.classList.remove('demo'); room.classList.toggle('no-mouse', !mouse); show(); };
+    ['pointermove', 'pointerdown'].forEach((type) => root.addEventListener(type, (e) => by(e.pointerType === 'mouse')));
+    root.addEventListener('keydown', () => by(false));
+    labels.forEach((l) => {
+      ['pointerenter', 'pointerleave'].forEach((type) => l.addEventListener(type, show));
+      l.control.addEventListener('click', () => {      // 選んだ椅子をもう一度押すと、選ぶ前にもどる
+        l.control.checked = chosen !== l.control;
+        chosen = l.control.checked ? l.control : null;
+        show();
+      });
+    });
     show();
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return void labels[1].control.click();   // 1つを選んだ形で見せる
+    // 画面に出た時に1回だけ、乗せた時の見え方を見せる
+    const wait = (ms) => root.animate(null, ms).finished;
+    const seen = new IntersectionObserver(async (list) => {
+      if (!list.some((e) => e.isIntersecting)) return;
+      seen.disconnect();
+      await wait(700);
+      if (used) return;
+      room.classList.add('demo'); write(labels[1]);
+      await wait(1400);
+      if (!used){ room.classList.remove('demo'); show(); }
+    }, { threshold:.7 });
+    seen.observe(root);
+    return () => seen.disconnect();
   },
   source:[['Web Platform Status（:has()）', 'https://webstatus.dev/features/has'], ['MDN :has()', 'https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Selectors/:has']], checked:SEEN,
   meta:[['使えるブラウザ', '2023年12月から、主なブラウザの全部で使える']],
@@ -473,7 +507,7 @@ WD.item({
 WD.item({
   cls:'wd-studio', name:'入ってきた側から塗る（向きを知るホバー）', en:'direction-aware hover', tags:['予約表','JS'], hint:'枠の上を動かす',
   desc:'カーソルが<b>入ってきた側から色が入り、出ていく側へぬける</b>。となりの枠へ動かすと、色がカーソルに付いて流れるように見える。予約の空き枠・メニュー・料金表など、枠が並んだ所に。',
-  prompt:'音楽スタジオの空き時間を3列×3段の枠で並べて。枠にカーソルが入ったら、いちばん近い辺を調べて、その側からオレンジが0.28秒で入り、出た時は出た側へぬけるようにして。押した枠は塗ったままにして、上に合計の時間と料金を出して。キーボードで移った時も同じに。',
+  prompt:'音楽スタジオの空き時間を3列×3段の枠で並べて。枠にカーソルが入ったら、いちばん近い辺を調べて、その側からオレンジが0.28秒で入り、出た時は出た側へぬけるようにして。押した枠は塗ったままにして、上に合計の時間と料金を出して。予約ずみの枠は灰色の地に取り消し線で、塗らないで。キーボードで移った時も同じに。',
   html:`
     <h5>Aスタジオ</h5>
     <p role="status">2月6日（土）</p>
@@ -539,25 +573,29 @@ WD.item({
         status.textContent = n ? `${n}時間　${(n * 1800).toLocaleString()}円` : day;
       });
     });
-    // 触るまでの手本：3つの枠を通りぬける
-    const tour = [buttons[0], buttons[1], buttons[2], buttons[4]], timers = [];
-    const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-    if (still) put(tour[0], ['-45%', '0']);   // 動きを減らす設定：左から入ってきた途中を見せておく
-    else tour.forEach((b, i) => {
-      timers.push(setTimeout(() => {
-        if (i) leave(tour[i - 1], side(tour[i - 1], ...center(b)));
-        enter(b, i ? side(b, ...center(tour[i - 1])) : ['-101%', '0']);
-      }, 500 + i * 380));
-    });
-    timers.push(setTimeout(() => leave(tour[3], ['101%', '0']), 2400));
+    // 触るまでの手本：4つの枠を通りぬける
+    const tour = [buttons[0], buttons[1], buttons[2], buttons[4]], still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const wait = (ms) => root.animate(null, ms).finished;
+    let used = false;
     const stop = () => {
-      timers.forEach(clearTimeout);
+      if (used) return;
+      used = true;
       if (still && !tour[0].dataset.on) put(tour[0], ['-101%', '0']);
       tour.forEach((b) => { if (over !== b && !b.matches(':focus')) leave(b, ['101%', '0']); });
     };
-    root.addEventListener('pointerover', stop, { once:true });
-    root.addEventListener('focusin', stop, { once:true });
-    return () => timers.forEach(clearTimeout);
+    root.addEventListener('pointerover', stop);
+    root.addEventListener('focusin', stop);
+    if (still) put(tour[0], ['-45%', '0']);   // 動きを減らす設定：左から入ってきた途中を見せておく
+    else (async () => {
+      await wait(500);
+      for (const [i, b] of tour.entries()){
+        if (used) return;
+        if (i) leave(tour[i - 1], side(tour[i - 1], ...center(b)));
+        enter(b, i ? side(b, ...center(tour[i - 1])) : ['-101%', '0']);
+        await wait(i < 3 ? 380 : 760);
+      }
+      if (!used) leave(tour[3], ['101%', '0']);
+    })();
   },
 }),
 
@@ -565,7 +603,7 @@ WD.item({
 WD.item({
   cls:'wd-lamp', name:'2枚目の写真に替わる商品', en:'product image swap on hover', tags:['通販','重ねる'], hint:'写真に乗せる',
   desc:'商品に乗せると、<b>使っている所の2枚目</b>にふわっと替わる。開かなくても、大きさや雰囲気まで分かる。服なら着た所、箱なら開けた所を2枚目に。2枚とも先に読みこんでおくと、替わる時に白くならない。',
-  prompt:'あかりの通販の商品一覧で、写真にマウスを乗せると、消えているランプの写真から、暗い部屋でともった写真へ0.45秒で替わるようにして。2枚を同じ場所に重ねて opacity で替えて。指の画面では、押すたびに2枚を行き来させて。',
+  prompt:'あかりの通販の商品一覧で、写真にマウスを乗せると、消えているランプの写真から、暗い部屋でともった写真へ0.45秒で替わるようにして。2枚を同じ場所に重ねて opacity で替えて。スマホでは、写真を押すたびに2枚を行き来させ、商品名を押すと商品ページへ進むように分けて。',
   html:`
     <button type="button" aria-pressed="false">
       <span class="photo">
@@ -621,7 +659,11 @@ WD.item({
     @media (prefers-reduced-motion:reduce){ .wd-lamp button .two{ transition:none; animation:none; } }`,
   js:(root) => {
     const buttons = [...root.querySelectorAll('button')];
-    root.addEventListener('pointerover', (e) => root.classList.toggle('touch', e.pointerType !== 'mouse'));
+    root.addEventListener('pointerover', (e) => {
+      const mouse = e.pointerType === 'mouse';
+      root.classList.toggle('touch', !mouse);
+      if (mouse) buttons.forEach((b) => b.setAttribute('aria-pressed', 'false'));   // 指でともした物は、マウスに替わったら消す
+    });
     buttons.forEach((b) => b.addEventListener('click', () => {
       if (root.classList.contains('touch')) b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
     }));
@@ -634,7 +676,7 @@ WD.item({
 WD.item({
   cls:'wd-lake', name:'横に並んだ写真が伸びる', en:'expanding image accordion', tags:['写真','宿・観光'], hint:'季節に乗せる',
   desc:'細く並んだ写真の<b>1枚だけが横に広がり、ほかは細くなる</b>。せまい場所で何枚も見せられ、選んだ1枚は大きく見える。季節・部屋・コースの紹介に。広げても写真が横にのびないよう、中の絵の幅は変えない。',
-  prompt:'湖畔の宿の春夏秋冬の写真4枚を横に並べて。乗せた1枚が0.55秒で5倍の幅に広がり、ほかは細くなるように。flex-grow で動かして、写真は幅を固定して真ん中を見せて、ゆがまないようにして。細い時は季節の1字だけ、広い時は催しの名前も出して。',
+  prompt:'湖畔の宿の春夏秋冬の写真4枚を横に並べて。乗せた1枚が0.55秒で5倍の幅に広がり、ほかは細くなるように。flex-grow で動かして、写真は幅を固定して真ん中を見せて、ゆがまないようにして。細い時は季節の1字だけ、広い時は催しの名前も出して。指で押しても、Tab キーで移っても広がるように。',
   html:`
     <button type="button" class="haru"><svg viewBox="0 0 440 230" aria-hidden="true"><use href="#wd-lake-view"/><g fill="#f7b9c6">
       <circle cx="150" cy="4" r="30"/><circle cx="196" cy="12" r="24"/><circle cx="238" cy="0" r="26"/><circle cx="276" cy="10" r="16"/>
@@ -684,14 +726,23 @@ WD.item({
     .wd-lake b{ left:0; width:44px; font-size:23px; font-weight:600; text-align:center; }
     .wd-lake span{ left:46px; font-size:15px; opacity:0; transition:opacity .2s; }
     .wd-lake [aria-expanded=true] span{ opacity:1; transition:opacity .3s .25s; }
-    .wd-lake button:focus-visible{ outline:4px solid #ffd23f; }
+    .wd-lake button:focus-visible{ outline:4px solid #ffd23f; outline-offset:-4px; }
     .wd-lake button:focus-visible::before{ content:""; position:absolute; inset:0; z-index:2; border:4px solid #ffd23f; }   /* 枠は、写真の上に描く */
     @media (prefers-reduced-motion:reduce){ .wd-lake *{ transition:none !important; } }`,
   js:(root) => {
     const buttons = [...root.querySelectorAll('button')];
     const open = (b) => buttons.forEach((x) => x.setAttribute('aria-expanded', String(x === b)));
     buttons.forEach((b) => ['pointerenter', 'focus', 'click'].forEach((type) => b.addEventListener(type, () => open(b))));
-    open(buttons[0]);
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return open(buttons[0]);
+    // はじめは同じ幅で並べ、画面に出たら1枚目を広げて見せる（先に触られたら、何もしない）
+    open(null);
+    const seen = new IntersectionObserver((list) => {
+      if (!list.some((e) => e.isIntersecting)) return;
+      seen.disconnect();
+      root.animate(null, 700).onfinish = () => { if (!root.querySelector('[aria-expanded=true]')) open(buttons[0]); };
+    }, { threshold:.7 });
+    seen.observe(root);
+    return () => seen.disconnect();
   },
 }),
 
@@ -745,7 +796,9 @@ WD.item({
     .wd-paint .line::after{ content:""; position:absolute; left:50%; top:50%; width:22px; height:12px; margin:-6px -11px; background:var(--navy); clip-path:polygon(0 50%, 36% 0, 36% 100%, 0 50%, 100% 50%, 64% 0, 64% 100%, 100% 50%); }
     .wd-paint .was, .wd-paint .now{ position:absolute; left:0; top:0; padding:3px 12px; background:var(--navy); font-size:15px; }
     .wd-paint .now{ left:auto; right:0; background:#c93f23; }
-    .wd-paint input{ appearance:none; background:none; cursor:ew-resize; touch-action:pan-y; }
+    .wd-paint .photo{ cursor:ew-resize; touch-action:pan-y; }                 /* 縦の指の動きは、ページのスクロールに使う */
+    .wd-paint :is(input, .line, .was, .now){ pointer-events:none; }      /* 押す・引くは .photo で受ける。input はキーボードと読み上げのため */
+    .wd-paint input{ appearance:none; background:none; }
     .wd-paint input::-webkit-slider-thumb{ appearance:none; width:44px; height:184px; background:transparent; }
     .wd-paint input::-moz-range-thumb{ width:44px; height:184px; border:0; background:transparent; }
     .wd-paint input:focus-visible{ outline:4px solid #ffd23f; outline-offset:-4px; }
@@ -753,18 +806,37 @@ WD.item({
     .wd-paint p b{ font-size:17px; }
     @media (prefers-reduced-motion:reduce){ .wd-paint.hint{ animation:none; } }`,
   js:(root) => {
-    const input = root.querySelector('input');
+    const input = root.querySelector('input'), photo = root.querySelector('.photo');
     root.classList.add('hint');
-    const stop = () => root.classList.remove('hint');
-    input.addEventListener('pointerdown', stop);
-    input.addEventListener('input', () => { stop(); root.style.setProperty('--wd-paint-at', input.value); });
+    const put = (v) => { root.classList.remove('hint'); root.style.setProperty('--wd-paint-at', v); };
+    input.addEventListener('input', () => put(input.value));
+    // 押した所・引いた所へ、境目を動かす
+    const to = (e) => {
+      const r = photo.getBoundingClientRect(), v = Math.min(100, Math.max(0, (e.clientX - r.left - 22) / (r.width - 44) * 100));
+      input.value = v;
+      put(v);
+    };
+    let from = null, drag = false;
+    photo.addEventListener('pointerdown', (e) => {
+      from = e.clientX; drag = e.pointerType === 'mouse';
+      photo.setPointerCapture(e.pointerId);
+      if (drag) to(e);
+    });
+    photo.addEventListener('pointermove', (e) => {
+      if (from === null) return;
+      if (Math.abs(e.clientX - from) > 6) drag = true;   // 指は、横に動いてから付いてくる
+      if (drag) to(e);
+    });
+    photo.addEventListener('pointerup', (e) => { if (from !== null) to(e); from = null; });
+    photo.addEventListener('pointercancel', () => { from = null; });   // 縦のスクロールになった時
+    photo.addEventListener('click', () => input.focus({ preventScroll:true }));   // 続けて矢印キーでも動かせる
   },
 }),
 
 /* ---------- 6. キーボードの枠が、すべって移る ---------- */
 WD.item({
-  cls:'wd-frame', name:'キーボードの枠が、すべって移る', en:'sliding focus ring', tags:['キーボード','使いやすさ'], hint:'Tab キーで移る',
-  desc:'<kbd>Tab</kbd> キーで次のボタンへ移る時、<b>枠が大きさを変えながらすべって付いていく</b>。どこから来て、いまどこにいるかを見失わない。テレビや券売機の画面、キーボードで使う道具に。マウスで押した時は出さない。',
+  cls:'wd-frame', name:'キーボードの枠が、すべって移る', en:'sliding focus ring', tags:['キーボード','使いやすさ'], hint:'「次へ」を押す',
+  desc:'<kbd>Tab</kbd> キーで次のボタンへ移る時、<b>枠が大きさを変えながらすべって付いていく</b>。どこから来て、いまどこにいるかを見失わない。券売機やテレビの画面に。見本では、券を1枚押した後に Tab キーも使える。',
   prompt:'美術館の券売機の画面で、Tab キーで券のボタンを移ると、黄色い太い枠が次のボタンの位置と大きさまで0.22秒ですべって移るようにして。枠は1つだけ作り、:focus-visible の時だけ出して。ボタンの大きさがまちまちでも合うようにして。',
   html:`
     <h5>観覧券<small role="status">券を選ぶ</small></h5>
@@ -774,7 +846,7 @@ WD.item({
       <button type="button" data-yen="500"><b>高校生</b>500円</button>
       <button type="button" class="wide" data-yen="600"><b>音声ガイド</b>600円</button>
     </div>
-    <div class="bottom"><button type="button" class="key"><kbd>Tab</kbd>次へ移る</button><span>中学生までは無料</span></div>
+    <div class="bottom"><button type="button" class="key"><kbd>Tab</kbd>次へ</button><span>中学生までは無料</span></div>
     <i class="ring" aria-hidden="true"></i>`,
   css:`
     .wd-frame{ --wall:#123d34; --ring:#ffcf2e; --time:.22s; background:var(--wall); color:#fff; }
@@ -805,28 +877,33 @@ WD.item({
   js:(root) => {
     const ring = root.querySelector('.ring'), next = root.querySelector('.key'), total = root.querySelector('small');
     const tickets = [...root.querySelectorAll('.tickets button')];
-    let at = null, tour = 0;
-    const move = (b) => {
+    let at = null, used = false;
+    const put = (b) => {
       const a = root.getBoundingClientRect(), r = b.getBoundingClientRect(), pad = 7;   // 7px 外側を囲む
-      if (!ring.classList.contains('on')) ring.style.transition = 'opacity .15s';       // はじめて出る時は、すべらせない
       ring.style.setProperty('--x', `${r.left - a.left - pad}px`);
       ring.style.setProperty('--y', `${r.top - a.top - pad}px`);
       ring.style.setProperty('--w', `${r.width + pad * 2}px`);
       ring.style.setProperty('--h', `${r.height + pad * 2}px`);
-      void ring.offsetWidth;
-      ring.style.transition = '';
+    };
+    const move = (b) => {
+      if (!ring.classList.contains('on')){                 // かくれていた時は、前にいた所に置いてから
+        ring.style.transition = 'opacity .15s';
+        put(at || b); void ring.offsetWidth;
+        ring.style.transition = '';
+      }
+      put(b);
       ring.classList.add('on');
       at = b;
     };
     root.addEventListener('focusin', (e) => {
-      clearInterval(tour);
+      used = true;
       if (e.target.matches(':focus-visible')) return move(e.target);
       if (e.target !== next){ ring.classList.remove('on'); at = e.target; }   // マウスで押した時は出さない
     });
     root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget)) ring.classList.remove('on'); });
     // 指やマウスの人のために、Tab キーの代わり
     next.addEventListener('click', () => {
-      clearInterval(tour);
+      used = true;
       move(tickets[(tickets.indexOf(at) + 1) % tickets.length]);
     });
     tickets.forEach((b) => b.addEventListener('click', () => {
@@ -834,13 +911,18 @@ WD.item({
       const yen = tickets.filter((x) => x.getAttribute('aria-pressed') === 'true').reduce((n, x) => n + +x.dataset.yen, 0);
       total.textContent = yen ? `合計 ${yen.toLocaleString()}円` : '券を選ぶ';
     }));
-    const size = new ResizeObserver(() => { if (ring.classList.contains('on')) move(at); });
+    const size = new ResizeObserver(() => { if (ring.classList.contains('on')) put(at); });
     size.observe(root);
     // 触るまでは、枠がひと回りして見せる
     move(tickets[0]);
-    let n = 0;
-    if (!matchMedia('(prefers-reduced-motion:reduce)').matches) tour = setInterval(() => { move(tickets[++n % 4]); if (n === 4) clearInterval(tour); }, 800);
-    return () => { clearInterval(tour); size.disconnect(); };
+    if (!matchMedia('(prefers-reduced-motion:reduce)').matches) (async () => {
+      for (const b of [...tickets.slice(1), tickets[0]]){
+        await root.animate(null, 800).finished;
+        if (used) return;
+        move(b);
+      }
+    })();
+    return () => size.disconnect();
   },
   source:[['MDN :focus-visible', 'https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Selectors/:focus-visible']], checked:SEEN,
 }),
