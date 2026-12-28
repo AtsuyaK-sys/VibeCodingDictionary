@@ -827,9 +827,9 @@ WD.item({
       if (Math.abs(e.clientX - from) > 6) drag = true;   // 指は、横に動いてから付いてくる
       if (drag) to(e);
     });
-    photo.addEventListener('pointerup', (e) => { if (from !== null) to(e); from = null; });
+    photo.addEventListener('pointerup', (e) => { if (from !== null) to(e); from = null; input.focus({ preventScroll:true }); });
     photo.addEventListener('pointercancel', () => { from = null; });   // 縦のスクロールになった時
-    photo.addEventListener('click', () => input.focus({ preventScroll:true }));   // 続けて矢印キーでも動かせる
+    photo.addEventListener('click', () => input.focus({ preventScroll:true }));   // 続けて矢印キーでも動かせる（指で引いた時は click が起きないので、離した時にも）
   },
 }),
 
