@@ -105,6 +105,7 @@ const STYLES = [
     prompt:'手描きスケッチ風のデザインにして。背景はノートの罫線、フォントはKlee One、枠線は border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px で手描きのようにゆがませ、要素を少しずつ傾けて、見出しには赤い波線の下線を。',
     code:`.sketch { border:2px solid #2d2d2d;\n  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; }\nh1 { text-decoration: underline wavy #ff6b6b; text-underline-offset:7px; }` },
 ];
+window.WD_STYLES = STYLES;   // data/web-design-plus-look.js から足す
 
 TABS.push({
   id:'style', label:'デザインスタイル', icon:'◆',
@@ -113,7 +114,7 @@ TABS.push({
     { title:'スタイル切替プレビュー', note:'タブ＝スタイル。見本と一緒に、特徴・指示例・CSSの核となる部分を表示します。',
       custom:(el) => VD.switcher(el, { preview: MOCK, options: STYLES }) },
     { title:'スタイル早見表', note:'迷ったら「誰に」「どんな気持ちになってほしいか」から選ぶと決めやすいです。',
-      table:{ head:['スタイル','見た目の特徴','向いている用途','一緒に伝えるとよい語'], rows:[
+      table:{ head:['スタイル','見た目の特徴','向いている用途','一緒に伝えるとよい語'], rows:window.WD_STYLE_ROWS = [
         ['フラット','単色の面・影なし','インフォグラフィック、アイコン、教育','vivid flat colors, no shadows'],
         ['マテリアル','影で前後関係、規則的','Androidアプリ、業務システム','elevation, ripple, FAB'],
         ['グラスモーフィズム','すりガラス・半透明','LP、ダッシュボード、音楽アプリ','frosted glass, blur, translucent'],

@@ -54,6 +54,12 @@ window.VD_LEVELS = {
       sections: { 'read/エラー文の読み方のコツ':'basic', 'js/エラーは出ないけどおかしい':'basic', 'css/崩れたときの調べ方':'basic' },
       items: { '201':'adv', '204':'adv', '302 / 307':'adv', '304':'adv', '405':'adv', '408':'adv', '409':'adv', '413':'adv', '415':'adv', '422':'adv', '502':'adv', '504':'adv', '529 など':'adv' },
     },
+    'web-design.html': {
+      items: { 'くり返しの間に休む':'basic', '動きを重ねる（translate・rotate・scale）':'basic', '2枚目の写真に替わる商品':'basic', '横に並んだ写真が伸びる':'basic', '前と後を比べるつまみ':'basic',
+        '続きがある側だけ影が付く':'basic', '帯が通った後に文字が出る':'basic', '二重のふちの文字（袋文字）':'basic', '和柄（青海波・麻の葉・七宝）':'basic', '木漏れ日（ゆれる葉の影）':'basic',
+        '節の区切りの形（波・斜め・山形）':'basic', 'ぼやけた写真が、はっきりする（ブラーアップ）':'basic', 'いま何をしているかを言う待ち画面':'basic', '読めなかった時の「もう一度」':'basic', '写真だけ、画面いっぱいに出る（フルブリード）':'basic',
+        '画面いっぱいに開くメニュー':'basic', '見出しの列が残る、比べる表（横スクロール）':'basic', '写真が流れて、買う欄が付いてくる':'basic', 'CSSカウンター（番号を自動で付ける）':'basic' },
+    },
     'ui-components.html': {
       tabs: { complex:'adv' },
       sections: { 'nav/ページ内・階層の移動':'basic', 'display/小さな表示部品':'basic', 'overlay/お知らせ・フィードバック':'basic', 'lib/よく使われるUIライブラリ':'adv' },

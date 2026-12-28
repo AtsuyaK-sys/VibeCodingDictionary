@@ -1,6 +1,6 @@
 # 変わりやすい情報の定期点検リスト
 
-> 自動生成（`node tools/checklist.js`）。手で編集しない。作成日：2026年12月24日
+> 自動生成（`node tools/checklist.js`）。手で編集しない。作成日：2026年12月28日
 
 料金・無料枠・AIモデルの名前や機能・法律や制度・公的な窓口・規格は、書いたあとに変わります。
 この一覧は、辞典の中のそうした所を集めて、**いつ見直すか**を決めたものです。
@@ -32,10 +32,10 @@
 |---|---:|---:|---:|---:|---:|
 | [料金・無料枠](#price) | 25 | 4 | 37 | 66 | 0 |
 | [AIモデル・ツールの機能](#ai) | 29 | 3 | 0 | 32 | 0 |
-| [法律・制度・公的な窓口](#law) | 24 | 4 | 62 | 90 | 0 |
-| [規格・仕様](#std) | 36 | 3 | 27 | 66 | 0 |
-| [その他（サービスの提供状況・画面など）](#other) | 317 | 27 | 0 | 344 | 0 |
-| 合計 | 431 | 41 | 126 | 598 | 0 |
+| [法律・制度・公的な窓口](#law) | 24 | 4 | 63 | 91 | 0 |
+| [規格・仕様](#std) | 72 | 3 | 27 | 102 | 0 |
+| [その他（サービスの提供状況・画面など）](#other) | 321 | 27 | 0 | 348 | 0 |
+| 合計 | 471 | 41 | 127 | 639 | 0 |
 
 <a id="price"></a>
 
@@ -193,7 +193,7 @@
 | 実践例集 | [催しと告知](https://atsuyak-sys.github.io/VibeCodingDictionary/showcase.html#event) | 手回しラジオの新発売：ハンドルをまわすと、針が起きて、音の波が画面のはしまで出ていく<br><sub>商品・放送・鳴る時間は架空です。目もりの範囲（76〜99MHz）だけは、総務省の案内にある、2025年5月19日からのFMの周波数帯に合わせました。実際の放送局の周波数ではありません。</sub> | [総務省のFM放送の案内](https://www.soumu.go.jp/menu_seisaku/ictseisaku/housou_suishin/fm-seibi.html) | なし | — |
 
 <details>
-<summary>出典なし・要確認の候補（62 件）</summary>
+<summary>出典なし・要確認の候補（63 件）</summary>
 
 | 辞典 | タブ | 項目 | 手がかり | 確認日 | 次に見直す日 |
 |---|---|---|---|---|---|
@@ -252,6 +252,7 @@
 | 暮らしの用事 | [相談先と頼み方](https://atsuyak-sys.github.io/VibeCodingDictionary/life.html#ai) | 急な病気やけがで、救急車を呼ぶか迷う | 「#7119」 | なし（ページの説明に 2026年12月時点） | 2027年6月1日 |
 | 暮らしの用事 | [相談先と頼み方](https://atsuyak-sys.github.io/VibeCodingDictionary/life.html#ai) | 子どもの急な病気（夜・休日） | 「#8000」 | なし（ページの説明に 2026年12月時点） | 2027年6月1日 |
 | 暮らしの用事 | [相談先と頼み方](https://atsuyak-sys.github.io/VibeCodingDictionary/life.html#ai) | 法律のこと | 「相談窓口」 | なし（ページの説明に 2026年12月時点） | 2027年6月1日 |
+| 実践例集 | [仕事の画面](https://atsuyak-sys.github.io/VibeCodingDictionary/showcase.html#work) | 問い合わせの対応：約束の時刻が近い人から、定型文を直して返事をする | 「相談窓口」 | — | — |
 | 要件定義・AI開発の進め方 | [作るものを決める](https://atsuyak-sys.github.io/VibeCodingDictionary/ai-workflow.html#plan) | リスクを先に考える | 「特商法」 | — | — |
 | UIコンポーネント | [フィードバック・重なり](https://atsuyak-sys.github.io/VibeCodingDictionary/ui-components.html#overlay) | Cookie同意バナー | 「GDPR」 | — | — |
 | UXライティング | [通知・メール・案内](https://atsuyak-sys.github.io/VibeCodingDictionary/ux-writing.html#notices) | 配信停止 | 「特定電子メール法」 | — | — |
@@ -307,6 +308,42 @@
 | 動きの計算 | [補間とイージング](https://atsuyak-sys.github.io/VibeCodingDictionary/motion-math.html#interp) | 名前の付いたイージングの早見<br><sub>Material 3 の値は、m3.material.io のページを道具で読めなかったため、Google が公開している Material 3 の部品（Web・Android）の値で確かめました。</sub> | [MDN（<easing-function>）](https://developer.mozilla.org/en-US/docs/Web/CSS/easing-function)<br>[W3C CSS Easing Functions Level 1](https://www.w3.org/TR/css-easing-1/)<br>[Material Web のトークン（md-sys-motion）](https://github.com/material-components/material-web/blob/main/tokens/versions/v0_192/_md-sys-motion.scss)<br>[Material Components for Android（Motion）](https://github.com/material-components/material-components-android/blob/master/docs/theming/Motion.md)<br>[Motion のソース（default-transitions.ts、v15.0.3）](https://github.com/motiondivision/motion/blob/v15.0.3/packages/motion-dom/src/animation/utils/default-transitions.ts) | 2026年12月21日 | 2027年12月21日 |
 | 機械の動き | [UIに生かす](https://atsuyak-sys.github.io/VibeCodingDictionary/motion-machines.html#ui) | はずみ車つきの選局つまみ<br><sub>キーの割り当てと読み上げは、上の手引きに合わせました。放送局は架空で、秒数・寸法・力の大きさは、見本のために決めた値です。</sub> | [Slider Pattern（W3C ARIA APG）](https://www.w3.org/WAI/ARIA/apg/patterns/slider/) | 2026年12月23日 | 2027年12月23日 |
 | 生き物の動き | [UIに生かす](https://atsuyak-sys.github.io/VibeCodingDictionary/motion-creatures.html#ui) | 読んでいる行だけ動かない連絡板<br><sub>体を動かして頭を止める、という考え方を借りました。時間・ばねの強さは、見本のために決めた値です。連絡の内容は架空です。</sub> | [風の中のチョウゲンボウの研究（RMIT大学、2024年）：頭のずれは5mm未満](https://rmit.edu.au/news/all-news/2024/august/kestrel-flight)<br>[overflow-anchor（MDN）：スクロール位置を保つブラウザの機能](https://developer.mozilla.org/ja/docs/Web/CSS/overflow-anchor) | 2026年12月23日 | 2027年12月23日 |
+| 生き物の動き | [実務のUI](https://atsuyak-sys.github.io/VibeCodingDictionary/motion-creatures.html#use) | あとで読むボタンと、保存した数 | [Button Pattern（W3C）：言葉が変わるボタンには aria-pressed を付けない](https://www.w3.org/WAI/ARIA/apg/patterns/button/) | 2026年12月25日 | 2027年12月25日 |
+| 生き物の動き | [実務のUI](https://atsuyak-sys.github.io/VibeCodingDictionary/motion-creatures.html#use) | 検索の候補（コンボボックス） | [Combobox Pattern（W3C）：役割と、矢印・Enter・Escの決まり](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) | 2026年12月25日 | 2027年12月25日 |
+| 生き物の動き | [実務のUI](https://atsuyak-sys.github.io/VibeCodingDictionary/motion-creatures.html#use) | 下から出る板（ボトムシート） | [Understanding 2.5.7 Dragging Movements（W3C）：引く操作には、押すだけの方法も用意する](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html) | 2026年12月25日 | 2027年12月25日 |
+| 波と信号の動き | [実務のUI](https://atsuyak-sys.github.io/VibeCodingDictionary/motion-signals.html#use) | 確認コードの6けたと残り時間 | [web.dev：確認コードの入力欄の作り方（英語）](https://web.dev/articles/sms-otp-form)<br>[MDN：autocomplete の one-time-code（英語）](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete) | 2026年12月25日 | 2027年12月25日 |
+| 波と信号の動き | [実務のUI](https://atsuyak-sys.github.io/VibeCodingDictionary/motion-signals.html#use) | 知らせる線を決めるグラフ | [W3C：スライダーの作り方とキーの決まり（英語）](https://www.w3.org/WAI/ARIA/apg/patterns/slider/) | 2026年12月25日 | 2027年12月25日 |
+| 画面の演出 | [実務のUI](https://atsuyak-sys.github.io/VibeCodingDictionary/motion-design.html#use) | 行き止まりの画面を、次の行き先に変える案内 | [MDN：404 Not Found](https://developer.mozilla.org/ja/docs/Web/HTTP/Reference/Status/404)<br>[MDN：503 Service Unavailable](https://developer.mozilla.org/ja/docs/Web/HTTP/Reference/Status/503) | 2026年12月25日 | 2027年12月25日 |
+| Webデザイン・アニメ | [CSSアニメーション](https://atsuyak-sys.github.io/VibeCodingDictionary/web-design.html#anim) | 道に沿って進む（offset-path） | [Web Platform Status（motion path）](https://webstatus.dev/features/motion-path)<br>[MDN offset-path](https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/offset-path) | 2026年12月28日 | 2027年12月28日 |
+| Webデザイン・アニメ | [CSSアニメーション](https://atsuyak-sys.github.io/VibeCodingDictionary/web-design.html#anim) | コマ送り（steps） | [Web Platform Status（steps）](https://webstatus.dev/features/steps-easing)<br>[MDN steps()](https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Values/easing-function/steps) | 2026年12月28日 | 2027年12月28日 |
+| Webデザイン・アニメ | [CSSアニメーション](https://atsuyak-sys.github.io/VibeCodingDictionary/web-design.html#anim) | 動きを重ねる（translate・rotate・scale） | [Web Platform Status（個別の変形）](https://webstatus.dev/features/individual-transforms)<br>[MDN translate](https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/translate) | 2026年12月28日 | 2027年12月28日 |
+| Webデザイン・アニメ | [CSSアニメーション](https://atsuyak-sys.github.io/VibeCodingDictionary/web-design.html#anim) | 途中から始める（マイナスの delay） | [MDN animation-delay](https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/animation-delay) | 2026年12月28日 | 2027年12月28日 |
+| Webデザイン・アニメ | [CSSアニメーション](https://atsuyak-sys.github.io/VibeCodingDictionary/web-design.html#anim) | 図形から図形へ変わる（clip-path） | [Web Platform Status（clip-path）](https://webstatus.dev/features/clip-path)<br>[MDN basic-shape（図形の補間）](https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Values/basic-shape) | 2026年12月28日 | 2027年12月28日 |
+| Webデザイン・アニメ | [ホバー・操作](https://atsuyak-sys.github.io/VibeCodingDictionary/web-design.html#hover) | 選んだ物だけ残して、ほかをうすくする | [Web Platform Status（:has()）](https://webstatus.dev/features/has)<br>[MDN :has()](https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Selectors/:has) | 2026年12月28日 | 2027年12月28日 |
+| Webデザイン・アニメ | [ホバー・操作](https://atsuyak-sys.github.io/VibeCodingDictionary/web-design.html#hover) | キーボードの枠が、すべって移る | [MDN :focus-visible](https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Selectors/:focus-visible) | 2026年12月28日 | 2027年12月28日 |
+| Webデザイン・アニメ | [スクロール演出](https://atsuyak-sys.github.io/VibeCodingDictionary/web-design.html#scroll) | 目次が、いま読んでいる章を示す | [MDN 交差オブザーバー API](https://developer.mozilla.org/ja/docs/Web/API/Intersection_Observer_API) | 2026年12月28日 | 2027年12月28日 |
+| Webデザイン・アニメ | [スクロール演出](https://atsuyak-sys.github.io/VibeCodingDictionary/web-design.html#scroll) | 図を固定して、横の文だけが進む | [MDN position](https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/position)<br>[MDN 交差オブザーバー API](https://developer.mozilla.org/ja/docs/Web/API/Intersection_Observer_API) | 2026年12月28日 | 2027年12月28日 |
+| Webデザイン・アニメ | [スクロール演出](https://atsuyak-sys.github.io/VibeCodingDictionary/web-design.html#scroll) | 左右の列が逆に流れる | [Web Platform Status（scroll-driven animations）](https://webstatus.dev/features/scroll-driven-animations)<br>[MDN CSS スクロール駆動アニメーション](https://developer.mozilla.org/ja/docs/Web/CSS/Guides/Scroll-driven_animations) | 2026年12月28日 | 2027年12月28日 |
+| Webデザイン・アニメ | [スクロール演出](https://atsuyak-sys.github.io/VibeCodingDictionary/web-design.html#scroll) | 真ん中に来た1枚だけ大きくなる | [MDN view()](https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/animation-timeline/view)<br>[Web Platform Status（scroll-driven animations）](https://webstatus.dev/features/scroll-driven-animations) | 2026年12月28日 | 2027年12月28日 |
+| Webデザイン・アニメ | [スクロール演出](https://atsuyak-sys.github.io/VibeCodingDictionary/web-design.html#scroll) | 本文がめくれて、下からフッターが出る | [MDN position](https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/position) | 2026年12月28日 | 2027年12月28日 |
+| Webデザイン・アニメ | [テキストエフェクト](https://atsuyak-sys.github.io/VibeCodingDictionary/web-design.html#text) | 太さが波打つ文字（可変フォント） | [Google Fonts（M PLUS 1）](https://fonts.google.com/specimen/M+PLUS+1)<br>[MDN 可変フォントガイド](https://developer.mozilla.org/ja/docs/Web/CSS/Guides/Fonts/Variable_fonts) | 2026年12月28日 | 2027年12月28日 |
+| Webデザイン・アニメ | [テキストエフェクト](https://atsuyak-sys.github.io/VibeCodingDictionary/web-design.html#text) | 二重のふちの文字（袋文字） | [MDN paint-order](https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/paint-order)<br>[Web Platform Status（paint-order）](https://webstatus.dev/features/paint-order) | 2026年12月28日 | 2027年12月28日 |
+| Webデザイン・アニメ | [テキストエフェクト](https://atsuyak-sys.github.io/VibeCodingDictionary/web-design.html#text) | 版ずれの文字（2色刷りのずれ） | [MDN mix-blend-mode](https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/mix-blend-mode) | 2026年12月28日 | 2027年12月28日 |
+| Webデザイン・アニメ | [テキストエフェクト](https://atsuyak-sys.github.io/VibeCodingDictionary/web-design.html#text) | 圏点（字のわきの点で強める） | [MDN text-emphasis](https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/text-emphasis)<br>[Web Platform Status（text-emphasis）](https://webstatus.dev/features/text-emphasis) | 2026年12月28日 | 2027年12月28日 |
+| Webデザイン・アニメ | [テキストエフェクト](https://atsuyak-sys.github.io/VibeCodingDictionary/web-design.html#text) | 幅いっぱいに大きさが合う見出し | [MDN text-fit](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/text-fit)<br>[Web Platform Status（text-fit）](https://webstatus.dev/features/text-fit) | 2026年12月28日 | 2027年12月28日 |
+| Webデザイン・アニメ | [背景エフェクト](https://atsuyak-sys.github.io/VibeCodingDictionary/web-design.html#bg) | 網点（点の大きさで濃淡を作る） | [MDN contrast()](https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Values/filter-function/contrast)<br>[MDN mix-blend-mode](https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/mix-blend-mode) | 2026年12月28日 | 2027年12月28日 |
+| Webデザイン・アニメ | [背景エフェクト](https://atsuyak-sys.github.io/VibeCodingDictionary/web-design.html#bg) | 木漏れ日（ゆれる葉の影） | [MDN rotate](https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/rotate)<br>[MDN mix-blend-mode](https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/mix-blend-mode) | 2026年12月28日 | 2027年12月28日 |
+| Webデザイン・アニメ | [背景エフェクト](https://atsuyak-sys.github.io/VibeCodingDictionary/web-design.html#bg) | 時刻で変わる空 | [Web Platform Status（@property）](https://webstatus.dev/features/registered-custom-properties)<br>[MDN @property](https://developer.mozilla.org/ja/docs/Web/CSS/Reference/At-rules/@property) | 2026年12月28日 | 2027年12月28日 |
+| Webデザイン・アニメ | [背景エフェクト](https://atsuyak-sys.github.io/VibeCodingDictionary/web-design.html#bg) | 節の区切りの形（波・斜め・山形） | [Web Platform Status（mask）](https://webstatus.dev/features/masks)<br>[MDN clip-path](https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/clip-path) | 2026年12月28日 | 2027年12月28日 |
+| Webデザイン・アニメ | [ローディング・遷移](https://atsuyak-sys.github.io/VibeCodingDictionary/web-design.html#loading) | 返事が少しずつ書かれる（ストリーミング表示） | [Web Platform Status（Intl.Segmenter）](https://webstatus.dev/features/intl-segmenter)<br>[MDN Intl.Segmenter](https://developer.mozilla.org/ja/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter) | 2026年12月28日 | 2027年12月28日 |
+| Webデザイン・アニメ | [レイアウト](https://atsuyak-sys.github.io/VibeCodingDictionary/web-design.html#layout) | 画面いっぱいに開くメニュー | [Web Platform Status（inert）](https://webstatus.dev/features/inert)<br>[MDN inert](https://developer.mozilla.org/ja/docs/Web/HTML/Reference/Global_attributes/inert) | 2026年12月28日 | 2027年12月28日 |
+| Webデザイン・アニメ | [レイアウト](https://atsuyak-sys.github.io/VibeCodingDictionary/web-design.html#layout) | 縦書きの読み物を、右から左へ送る | [Web Platform Status（round）](https://webstatus.dev/features/round-mod-rem)<br>[MDN writing-mode](https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/writing-mode) | 2026年12月28日 | 2027年12月28日 |
+| Webデザイン・アニメ | [CSSの道具箱](https://atsuyak-sys.github.io/VibeCodingDictionary/web-design.html#css) | subgrid（中身の段をそろえる） | [Web Platform Status（subgrid）](https://webstatus.dev/features/subgrid)<br>[MDN サブグリッド](https://developer.mozilla.org/ja/docs/Web/CSS/Guides/Grid_layout/Subgrid) | 2026年12月28日 | 2027年12月28日 |
+| Webデザイン・アニメ | [CSSの道具箱](https://atsuyak-sys.github.io/VibeCodingDictionary/web-design.html#css) | shape-outside（形に沿って文を流す） | [Web Platform Status（shapes）](https://webstatus.dev/features/shapes)<br>[MDN shape-outside](https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/shape-outside) | 2026年12月28日 | 2027年12月28日 |
+| Webデザイン・アニメ | [CSSの道具箱](https://atsuyak-sys.github.io/VibeCodingDictionary/web-design.html#css) | CSSカウンター（番号を自動で付ける） | [MDN CSSカウンターの使用](https://developer.mozilla.org/ja/docs/Web/CSS/Guides/Counter_styles/Using_counters)<br>[Web Platform Status（counters）](https://webstatus.dev/features/counters) | 2026年12月28日 | 2027年12月28日 |
+| Webデザイン・アニメ | [CSSの道具箱](https://atsuyak-sys.github.io/VibeCodingDictionary/web-design.html#css) | アンカー配置（吹き出しをくっつける） | [Web Platform Status（anchor positioning）](https://webstatus.dev/features/anchor-positioning)<br>[MDN CSS アンカー位置指定](https://developer.mozilla.org/ja/docs/Web/CSS/Guides/Anchor_positioning/Using) | 2026年12月28日 | 2027年12月28日 |
+| Webデザイン・アニメ | [CSSの道具箱](https://atsuyak-sys.github.io/VibeCodingDictionary/web-design.html#css) | color-mix()（1色から色をそろえる） | [Web Platform Status（color-mix）](https://webstatus.dev/features/color-mix)<br>[MDN color-mix()](https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Values/color_value/color-mix) | 2026年12月28日 | 2027年12月28日 |
+| Webデザイン・アニメ | [CSSの道具箱](https://atsuyak-sys.github.io/VibeCodingDictionary/web-design.html#css) | :user-invalid（打ち終わってから知らせる） | [Web Platform Status（:user-valid と :user-invalid）](https://webstatus.dev/features/user-pseudos)<br>[MDN :user-invalid](https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Selectors/:user-invalid) | 2026年12月28日 | 2027年12月28日 |
 
 <details>
 <summary>出典なし・要確認の候補（27 件）</summary>
@@ -691,5 +728,9 @@
 | 実践例集 | [読み物と資料](https://atsuyak-sys.github.io/VibeCodingDictionary/showcase.html#read) | 2分の発表：同じ12本の棒が、バス停・時計・ベンチ・お金の図に並びかわる<br><sub>バス停の数・時刻・補助金の額は、すべて架空です。話す速さは人でちがうので、声に出して、自分の秒を計ってください。</sub> | なし | 2026年12月24日 | 2027年6月24日 |
 | 実践例集 | [学びと作品](https://atsuyak-sys.github.io/VibeCodingDictionary/showcase.html#learn) | 器の作品集：手に取ると回って、内側の釉薬が見える<br><sub>鉄をふくむ釉が黒・茶・あめ色・黄色になること、飴釉が灰に鉄を足した釉であること、器の内側や底の呼び名、焼き締めが釉をかけずに焼いた物であること、粉引が白い化粧土をかけた物であることは、上の資料で確かめました。色や流れ方は、土・温度・窯で変わります。作り手、器の寸法、値段は架空です。</sub> | [JAANUS「釉薬」（コロンビア大学）](https://projects.mcah.columbia.edu/jaanus/node/103)<br>[JAANUS「茶碗」（コロンビア大学）](https://projects.mcah.columbia.edu/jaanus/record/chawan)<br>[長崎県「やきものプロ養成講座」やきもの用語（PDF）](https://www.pref.nagasaki.jp/yogyo/yakimono/pdf/05yogo.pdf)<br>[アイダホ大学図書館「Kohiki（粉引）」](https://www.lib.uidaho.edu/digital/hjccc/glossary/kohiki-slip-dipped.html) | 2026年12月24日 | 2027年6月24日 |
 | 実践例集 | [学びと作品](https://atsuyak-sys.github.io/VibeCodingDictionary/showcase.html#learn) | 単語カード：紙がしなって裏返り、左右の山が高くなる<br><sub>10語の意味は、上の辞典の単語ごとのページで確かめました。どの語にも、ほかの意味があります（例：dusk は「薄暗がり」、thaw は「解ける」）。短い文は、この見本のために作りました。覚える前に、お使いの辞書でも確かめてください。</sub> | [Weblio英和辞典（単語ごとのページ。例：drizzle）](https://ejje.weblio.jp/content/drizzle) | 2026年12月24日 | 2027年6月24日 |
+| 波と信号の動き | [実務のUI](https://atsuyak-sys.github.io/VibeCodingDictionary/motion-signals.html#use) | 新しいパスワードの強さの目もり | [NIST SP 800-63B-4：パスワード（英語）](https://pages.nist.gov/800-63-4/sp800-63b.html) | 2026年12月25日 | 2027年6月25日 |
+| 画面の演出 | [実務のUI](https://atsuyak-sys.github.io/VibeCodingDictionary/motion-design.html#use) | ログインと新規登録を切りかえるフォーム | [OWASP：Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html) | 2026年12月25日 | 2027年6月25日 |
+| Webデザイン・アニメ | [スクロール演出](https://atsuyak-sys.github.io/VibeCodingDictionary/web-design.html#scroll) | CSSだけの進捗バー・出現 | [Web Platform Status（scroll-driven animations）](https://webstatus.dev/features/scroll-driven-animations) | 2026年12月28日 | 2027年6月28日 |
+| モーション・操作感 | [動きの調整・コツ](https://atsuyak-sys.github.io/VibeCodingDictionary/motion.html#tune) | 新しいCSSの対応状況 | [Web Platform Status](https://webstatus.dev/) | 2026年12月28日 | 2027年6月28日 |
 | 実践例集 | [催しと告知](https://atsuyak-sys.github.io/VibeCodingDictionary/showcase.html#event) | 合唱団の見学の募集：声の高さがそのまま席になり、2つの波が合って1つになる<br><sub>合唱団は架空です。4つの席の高さは、資料にある目安の2オクターブで、声には個人差があります。うなりの回数が2つの周波数の差になることは、高校物理の教科書（ウィキブックス）でも確かめました。画面の波は、見えるように遅くしています。</sub> | [Wikipedia「Voice type」（英語）](https://en.wikipedia.org/wiki/Voice_type) | なし | — |
 | 実践例集 | [催しと告知](https://atsuyak-sys.github.io/VibeCodingDictionary/showcase.html#event) | 結び目の展覧会：1本のひもが順路になり、入場券では人数だけ結び目が締まる<br><sub>館と展覧会は架空です。3つの結び目は、かいた線の上下から計算して、本当にその結び方になっていること（本結びは、まちがえやすい「たて結び」でないこと）を確かめました。使い道は、止め結び・8の字結び・本結びの、それぞれの資料によります。</sub> | [Wikipedia「Reef knot」（英語）](https://en.wikipedia.org/wiki/Reef_knot) | なし | — |
