@@ -330,4 +330,387 @@ WD.item({
   meta:[['CSSだけの書き方', '<code>text-fit: grow per-line-all</code>。2026年12月の時点では Chrome と Edge だけで使える']],
 }),
 ] });
+
+/* ==================== スクロール演出 ==================== */
+WD.add('scroll', { title:'読む人を助ける・見せ場を作る', note:'長いページで「いまどこか」「続きがあるか」を伝える物と、スクロールそのものを楽しくする物です。見本はどれも枠の中で動き、枠の終わりまで来たら、いつものようにページが動きます。', items:[
+
+/* ---------- 1. 目次が、いま読んでいる章を示す ---------- */
+WD.item({
+  cls:'wd-mokuji', h:250, name:'目次が、いま読んでいる章を示す', en:'scrollspy table of contents', tags:['目次','説明書'], hint:'中をスクロール',
+  desc:'本文を読み進めると、<b>横の目次の印が、いまの章へ移る</b>。長い説明書や記事で、どこにいるかと、あとどれだけあるかが分かる。目次を押せば、その章へ飛ぶ。',
+  prompt:'炊飯器のWEB説明書で、左に目次（名前・炊く・保温・手入れ）、右に本文を置いて。本文をスクロールすると、いま読んでいる章の目次だけ黒く塗り、黒い四角が0.25秒ですべって移るように。IntersectionObserver で、画面の上から25%の線を通った章を「いまの章」にして。目次を押したらその章へなめらかに移動して。',
+  html:`
+    <nav aria-label="目次">
+      <b>炊飯器</b>
+      <i class="now" aria-hidden="true"></i>
+      <a href="#wd-mokuji-1" aria-current="true">名前</a><a href="#wd-mokuji-2">炊く</a><a href="#wd-mokuji-3">保温</a><a href="#wd-mokuji-4">手入れ</a>
+    </nav>
+    <div class="view" tabindex="0" role="region" aria-label="説明書の本文">
+      <section id="wd-mokuji-1">
+        <h5>各部の名前</h5>
+        <svg viewBox="0 0 170 128" role="img" aria-label="炊飯器の絵。ふた、ボタン、本体"><path d="M22 60v36c0 14 10 20 24 20h48c14 0 24-6 24-20V60"/><path class="on" d="M18 60c0-26 18-36 52-36s52 10 52 36z"/><path d="M54 24c0-10 32-10 32 0"/><rect x="50" y="78" width="40" height="22" rx="4"/><path d="M58 89h10M76 89h6"/><path class="lead" d="M106 36h16M92 89h30"/><text x="126" y="41">ふた</text><text x="126" y="94">ボタン</text></svg>
+        <p>ふたは、カチッと鳴るまで押す。</p>
+      </section>
+      <section id="wd-mokuji-2">
+        <h5>炊く</h5>
+        <svg viewBox="0 0 170 128" role="img" aria-label="内がまの絵。3の線まで水が入っている"><path class="fill" d="M23 62h94l-3 34c-1 12-8 18-20 18H46c-12 0-19-6-20-18z"/><path d="M12 24h116M20 24l6 72c1 12 8 18 20 18h48c12 0 19-6 20-18l6-72"/><path class="on" d="M23 62h94"/><path d="M58 46h12M58 78h12M58 94h12"/><path class="lead" d="M118 62h12"/><text x="134" y="67">3の線</text></svg>
+        <p>米を3合入れたら、水は「3」の線まで。</p>
+      </section>
+      <section id="wd-mokuji-3">
+        <h5>保温</h5>
+        <svg viewBox="0 0 170 128" role="img" aria-label="操作パネルの絵。保温のランプがついている"><rect x="12" y="20" width="146" height="92" rx="10"/><rect x="28" y="34" width="70" height="38" rx="3"/><text class="time" x="63" y="62">6:30</text><circle class="dot" cx="112" cy="46" r="6"/><text x="122" y="51">保温</text><rect class="on" x="106" y="78" width="38" height="20" rx="10"/><rect x="28" y="84" width="24" height="14" rx="7"/><rect x="62" y="84" width="24" height="14" rx="7"/></svg>
+        <p>炊けると、ひとりでに保温へ替わる。</p>
+      </section>
+      <section id="wd-mokuji-4">
+        <h5>手入れ</h5>
+        <svg viewBox="0 0 170 128" role="img" aria-label="内ぶたを外す絵"><path d="M22 84v16c0 10 8 14 20 14h56c12 0 20-4 20-14V84z"/><path class="on" d="M28 60c0-10 18-16 42-16s42 6 42 16-18 14-42 14-42-4-42-14z"/><path d="M60 58c0-3 4-5 10-5s10 2 10 5-4 5-10 5-10-2-10-5z"/><path class="on" d="M70 34V10M60 20l10-11 10 11"/><path class="lead" d="M113 60h12"/><text x="129" y="65">内ぶた</text></svg>
+        <p>使うたびに外して、ぬるま湯で洗う。</p>
+      </section>
+    </div>`,
+  css:`
+    .wd-mokuji{ --ink:#1b1d1f; --mark:#f26a00; --side:#e3e6e8; display:grid; grid-template-columns:86px 1fr; background:#fff; color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+
+    /* 目次。黒い四角（.now）を、いまの章（--i 番目）へすべらせる */
+    .wd-mokuji nav{ position:relative; background:repeating-linear-gradient(transparent 0 49px, #b4bbbf 49px 50px) var(--side); }
+    .wd-mokuji nav b{ display:grid; place-items:center; height:50px; font-size:15px; font-weight:900; }
+    .wd-mokuji nav a{ position:relative; display:grid; align-items:center; height:50px; padding-left:16px; color:inherit; font-size:14px; font-weight:700; text-decoration:none; transition:color .2s; }
+    .wd-mokuji nav a[aria-current]{ background:var(--ink); color:#fff; transition:color .2s, background 0s .25s; }
+    .wd-mokuji .now{ position:absolute; left:0; right:-8px; top:50px; height:50px; background:var(--ink); clip-path:polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%); transform:translateY(calc(var(--i, 0) * 100%)); transition:transform .25s cubic-bezier(.3,0,.1,1); }
+    .wd-mokuji nav a:focus-visible, .wd-mokuji .view:focus-visible{ outline:3px solid var(--mark); outline-offset:-3px; }
+
+    .wd-mokuji .view{ position:relative; min-width:0; overflow-y:auto; }
+    .wd-mokuji section{ min-height:214px; padding:14px 14px 0 22px; }
+    .wd-mokuji section:last-child{ min-height:250px; }   /* 最後の章も、上まで来られる高さに */
+    .wd-mokuji h5{ margin:0; font-size:19px; font-weight:900; line-height:1.4; }
+    .wd-mokuji p{ margin:4px 0 0; font-size:13px; line-height:1.6; }
+    .wd-mokuji svg{ display:block; width:100%; max-width:260px; fill:none; stroke:var(--ink); stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+    .wd-mokuji svg .on{ stroke:var(--mark); stroke-width:4; } .wd-mokuji svg .dot{ fill:var(--mark); stroke:none; } .wd-mokuji svg .fill{ fill:#ffe3cc; stroke:none; }
+    .wd-mokuji svg .lead{ stroke-width:1.5; }
+    .wd-mokuji svg text{ fill:var(--ink); stroke:none; font-size:14px; font-weight:700; } .wd-mokuji svg .time{ font:700 25px "JetBrains Mono", Consolas, monospace; text-anchor:middle; }
+    @media (prefers-reduced-motion:reduce){ .wd-mokuji .now, .wd-mokuji nav a{ transition:none; } }`,
+  js:(root) => {
+    const view = root.querySelector('.view'), links = [...root.querySelectorAll('nav a')], sections = [...root.querySelectorAll('section')];
+
+    // ここが主役：上から25%の所に見えない線を引き、その線の上にある章を「いまの章」にする
+    const watch = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const now = sections.indexOf(e.target);
+      root.style.setProperty('--i', now);
+      links.forEach((a, i) => i === now ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+    }), { root:view, rootMargin:'-25% 0px -75% 0px' });
+    sections.forEach((s) => watch.observe(s));
+
+    // 目次を押したら、枠の中だけを動かす
+    links.forEach((a, i) => a.addEventListener('click', (e) => {
+      e.preventDefault();
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      view.scrollTo({ top:sections[i].offsetTop, behavior:calm ? 'auto' : 'smooth' });
+    }));
+    return () => watch.disconnect();
+  },
+  source:[['MDN 交差オブザーバー API', 'https://developer.mozilla.org/ja/docs/Web/API/Intersection_Observer_API']], checked:SEEN,
+}),
+
+/* ---------- 2. 図を固定して、横の文だけが進む ---------- */
+WD.item({
+  cls:'wd-kasa', h:250, name:'図を固定して、横の文だけが進む', en:'sticky scrollytelling', tags:['position: sticky','物語'], hint:'中をスクロール',
+  desc:'図は画面に<b>とどまり、横の文だけが流れる</b>。文が真ん中に来るたびに、図が次の段へ変わる。物ができるまで、仕組みの説明、数字の移り変わりに。図を何枚も並べずに済む。',
+  prompt:'傘の工房のページで、左に傘の絵を position: sticky で固定し、右に「骨を組む・布を張る・手元を付ける・雨をかける」の4つの文を縦に並べて。文が画面の真ん中に来たら、左の絵に骨・布・持ち手・雨が0.5秒ずつで足されるように。上へ戻したら、逆の順に外れるようにして。',
+  html:`
+    <div class="view" tabindex="0" role="region" aria-label="傘ができるまで">
+      <svg viewBox="0 0 140 250" data-step="1" role="img" aria-label="作りかけの傘">
+        <g class="rain"><path d="M16 6v18M50 -4v18M84 4v18M118 -6v18"/><path d="M32 0v18M66 8v18M100 -2v18M132 6v18"/></g>
+        <g class="bone"><path d="M70 52v132"/><path d="M70 60C44 62 20 84 10 116M70 60C56 66 44 88 40 116M70 60c14 6 26 28 30 56M70 60c26 2 50 24 60 56"/></g>
+        <g class="cloth"><path d="M70 58C40 58 14 80 6 118c10-9 24-9 34 0 9-9 21-9 30 0z"/><path class="deep" d="M70 58c30 0 56 22 64 60-10-9-24-9-34 0-9-9-21-9-30 0z"/><path class="seam" d="M70 58C56 66 44 88 40 118M70 58c14 8 26 30 30 60"/></g>
+        <path class="tip" d="M70 44v14"/>
+        <path class="grip" d="M70 176v28c0 22 26 22 26 2"/>
+      </svg>
+      <div class="steps">
+        <section><h5>骨を組む</h5><p>しなりのそろう骨を8本、組む。</p></section>
+        <section><h5>布を張る</h5><p>三角の布を縫い、骨の先にとめる。</p></section>
+        <section><h5>手元を付ける</h5><p>曲げた桜の木を、にぎりやすく削る。</p></section>
+        <section><h5>雨をかける</h5><p>最後に水をかけ、もれが無いか見る。</p></section>
+      </div>
+    </div>`,
+  css:`
+    .wd-kasa{ --sky:#b5c6cf; --cloth:#b0122d; --deep:#8a0c22; --ink:#182630; background:var(--sky); color:var(--ink); }
+    .wd-kasa .view{ display:grid; grid-template-columns:minmax(0, 5fr) minmax(0, 6fr); height:100%; overflow-y:auto; }
+
+    /* ここが主役：図だけが、枠の上にはり付いたまま残る */
+    .wd-kasa svg{ position:sticky; top:0; width:100%; height:250px; }
+
+    .wd-kasa section{ display:grid; align-content:center; height:210px; padding:0 14px 0 4px; opacity:.35; transition:opacity .3s; }
+    .wd-kasa section:first-child{ height:230px; } .wd-kasa section:last-child{ height:250px; }
+    .wd-kasa section.now{ opacity:1; }
+    .wd-kasa h5{ margin:0 0 6px; font:700 21px/1.4 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+    .wd-kasa p{ margin:0; font-size:14px; line-height:1.75; }
+    .wd-kasa .view:focus-visible{ outline:3px solid var(--cloth); outline-offset:-3px; }
+
+    /* 図の部品。段が進むと、1つずつ足される */
+    .wd-kasa svg path{ fill:none; stroke:var(--ink); stroke-width:3.5; stroke-linecap:round; stroke-linejoin:round; }
+    .wd-kasa .cloth path{ fill:var(--cloth); stroke:none; } .wd-kasa .cloth .deep{ fill:var(--deep); } .wd-kasa .cloth .seam{ fill:none; stroke:#6d071a; stroke-width:1.5; }
+    .wd-kasa svg .grip{ stroke:#6a3d17; stroke-width:8; }
+    .wd-kasa svg .rain path{ stroke:#fff; stroke-width:3; }
+    .wd-kasa .cloth{ clip-path:circle(0 at 70px 58px); transition:clip-path .5s cubic-bezier(.3,.7,.2,1); }
+    .wd-kasa .grip{ opacity:0; transform:translateY(30px); transition:opacity .2s, transform .5s cubic-bezier(.3,.7,.2,1); }
+    .wd-kasa .rain{ opacity:0; transition:opacity .4s; }
+    .wd-kasa svg:is([data-step="2"], [data-step="3"], [data-step="4"]) .cloth{ clip-path:circle(100px at 70px 58px); }
+    .wd-kasa svg:is([data-step="3"], [data-step="4"]) .grip{ opacity:1; transform:none; }
+    .wd-kasa svg[data-step="4"] .rain{ opacity:1; }
+    .wd-kasa svg[data-step="4"] .rain path{ animation:wd-kasa-fall 1s linear infinite; } .wd-kasa .rain path + path{ animation-delay:-.5s !important; }
+    @keyframes wd-kasa-fall{ from{ transform:translateY(-30px); } to{ transform:translateY(94px); } }
+    @media (prefers-reduced-motion:reduce){ .wd-kasa *{ transition:none !important; animation:none !important; } }`,
+  js:(root) => {
+    const view = root.querySelector('.view'), drawing = root.querySelector('svg'), steps = [...root.querySelectorAll('section')];
+    // 枠の真ん中の線に来た文を「いまの段」にする
+    const watch = new IntersectionObserver((entries) => entries.forEach((e) => {
+      e.target.classList.toggle('now', e.isIntersecting);
+      if (e.isIntersecting) drawing.dataset.step = steps.indexOf(e.target) + 1;
+    }), { root:view, rootMargin:'-50% 0px -50% 0px' });
+    steps.forEach((s) => watch.observe(s));
+    return () => watch.disconnect();
+  },
+  source:[['MDN position', 'https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/position'], ['MDN 交差オブザーバー API', 'https://developer.mozilla.org/ja/docs/Web/API/Intersection_Observer_API']], checked:SEEN,
+}),
+
+/* ---------- 3. 左右の列が逆に流れる ---------- */
+WD.item({
+  cls:'wd-gyaku', h:250, name:'左右の列が逆に流れる', en:'opposing scroll columns', tags:['一覧','CSSだけ'], hint:'中をスクロール',
+  desc:'スクロールすると、<b>左の列は上へ、右の列は下へ</b>流れる。1回の操作で2倍の数とすれ違うので、模様や表紙をたくさん見せる一覧がにぎやかになる。読ませる文には使わない。',
+  prompt:'タイルの見本帳を2列に並べて、スクロールすると左の列はふつうに上へ、右の列は逆に下へ流れるようにして。CSSのスクロール駆動アニメーション（scroll-timeline）で、右の列を translateY(-100% + 枠の高さ) から translateY(100% - 枠の高さ) まで動かして。使えないブラウザと、動きを減らす設定では、ふつうに流して。',
+  html:`
+    <h5>タイルの見本帳</h5>
+    <div class="view" tabindex="0" role="region" aria-label="タイルの一覧">
+      <div class="cols">
+        <ul>
+          <li><i class="t1"></i><span>花びら<b>320円</b></span></li>
+          <li><i class="t2"></i><span>風ぐるま<b>280円</b></span></li>
+          <li><i class="t3"></i><span>おはじき<b>360円</b></span></li>
+          <li><i class="t4"></i><span>ひし<b>300円</b></span></li>
+          <li><i class="t5"></i><span>扇<b>340円</b></span></li>
+        </ul>
+        <ul class="down">
+          <li><i class="t6"></i><span>砂時計<b>300円</b></span></li>
+          <li><i class="t7"></i><span>半月<b>320円</b></span></li>
+          <li><i class="t8"></i><span>しま<b>260円</b></span></li>
+          <li><i class="t9"></i><span>窓<b>380円</b></span></li>
+          <li><i class="t10"></i><span>星<b>340円</b></span></li>
+        </ul>
+      </div>
+    </div>`,
+  css:`
+    .wd-gyaku{ --g:#17573f; --p:#f3aca4; --w:#fbfcfa; --m:#dd9e1b; display:grid; grid-template-rows:auto minmax(0, 1fr); background:var(--w); color:var(--g); font-family:"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif; }
+    .wd-gyaku .view{ overflow-y:auto; container-type:size; scroll-timeline:--wd-gyaku-t block; }
+    .wd-gyaku .cols{ display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0 12px; overflow:clip; }
+
+    /* ここが主役：右の列だけ、スクロールした分の2倍を下へ動かす（ふつうの流れと合わせて、逆向きに見える） */
+    @supports (animation-timeline:scroll()){
+      .wd-gyaku .down{ animation:wd-gyaku-down linear both; animation-timeline:--wd-gyaku-t; }
+    }
+    @keyframes wd-gyaku-down{
+      from{ transform:translateY(calc(-100% + 100cqh)); }
+      to{ transform:translateY(calc(100% - 100cqh)); }
+    }
+
+    .wd-gyaku h5{ margin:0; padding:9px 14px; background:var(--g); color:#fff; font-size:15px; font-weight:800; line-height:1.4; }
+    .wd-gyaku ul{ margin:0; padding:0; list-style:none; }
+    .wd-gyaku li{ padding-top:10px; }
+    .wd-gyaku span{ display:flex; justify-content:space-between; padding:5px 2px 0; font-size:13px; font-weight:500; line-height:1.5; }
+    .wd-gyaku b{ font-weight:800; }
+    .wd-gyaku .view:focus-visible{ outline:3px solid var(--m); outline-offset:-3px; }
+
+    /* タイルの柄。1枚は40px角で、白い目地を引く */
+    .wd-gyaku i{ display:block; position:relative; height:120px; background-size:40px 40px; background-repeat:round; }
+    .wd-gyaku i::after{ content:""; position:absolute; inset:0; background:linear-gradient(90deg, var(--w) 1.5px, #0000 0), linear-gradient(var(--w) 1.5px, #0000 0); background-size:40px 40px; background-repeat:round; }
+    .wd-gyaku .t1{ background-color:var(--g); background-image:radial-gradient(circle, var(--m) 5px, #0000 6px), radial-gradient(circle at 50% 26%, var(--p) 8px, #0000 9px), radial-gradient(circle at 50% 74%, var(--p) 8px, #0000 9px), radial-gradient(circle at 26% 50%, var(--p) 8px, #0000 9px), radial-gradient(circle at 74% 50%, var(--p) 8px, #0000 9px); }
+    .wd-gyaku .t2{ background-image:conic-gradient(from 45deg, var(--g) 12.5%, var(--p) 0 25%, var(--g) 0 37.5%, var(--p) 0 50%, var(--g) 0 62.5%, var(--p) 0 75%, var(--g) 0 87.5%, var(--p) 0); }
+    .wd-gyaku .t3{ background-color:var(--p); background-image:radial-gradient(circle, var(--w) 5px, var(--g) 6px 13px, #0000 14px); }
+    .wd-gyaku .t4{ background-color:var(--m); background-image:linear-gradient(45deg, var(--g) 25%, #0000 0 75%, var(--g) 0), linear-gradient(-45deg, var(--g) 25%, #0000 0 75%, var(--g) 0); }
+    .wd-gyaku .t5{ background-image:radial-gradient(circle at 0 100%, var(--m) 12px, var(--w) 0 20px, var(--g) 0 30px, var(--p) 0); }
+    .wd-gyaku .t6{ background-image:conic-gradient(from -45deg, var(--m) 25%, var(--g) 0 50%, var(--m) 0 75%, var(--g) 0); }
+    .wd-gyaku .t7{ background-color:var(--p); background-image:radial-gradient(circle at 50% 0, var(--g) 17px, #0000 18px); }
+    .wd-gyaku .t8{ background-image:linear-gradient(90deg, var(--g) 25%, var(--p) 0 50%, var(--g) 0 75%, var(--p) 0); }
+    .wd-gyaku .t9{ background-color:var(--g); background-image:conic-gradient(from 90deg at 70% 70%, var(--m) 25%, #0000 0), conic-gradient(from 90deg at 30% 30%, var(--p) 25%, #0000 0); background-position:-14px -14px, -6px -6px; }
+    .wd-gyaku .t10{ background-color:var(--g); background-image:radial-gradient(circle at 0 0, var(--w) 17px, #0000 18px), radial-gradient(circle at 100% 0, var(--w) 17px, #0000 18px), radial-gradient(circle at 0 100%, var(--w) 17px, #0000 18px), radial-gradient(circle at 100% 100%, var(--w) 17px, #0000 18px), radial-gradient(circle, var(--p) 5px, #0000 6px); }
+    @media (prefers-reduced-motion:reduce){ .wd-gyaku .down{ animation:none; } }`,
+  source:[['Web Platform Status（scroll-driven animations）', 'https://webstatus.dev/features/scroll-driven-animations'], ['MDN CSS スクロール駆動アニメーション', 'https://developer.mozilla.org/ja/docs/Web/CSS/Guides/Scroll-driven_animations']], checked:SEEN,
+  meta:[['使えるブラウザ', '2026年10月に、主なブラウザの全部がそろった。古いブラウザでは、ふつうに流れる']],
+}),
+
+/* ---------- 4. 真ん中に来た1枚だけ大きくなる ---------- */
+WD.item({
+  cls:'wd-manaka', h:250, name:'真ん中に来た1枚だけ大きくなる', en:'scale on center scroll', tags:['商品選び','CSSだけ'], hint:'中をスクロール',
+  desc:'並んだ物のうち、<b>真ん中に来た1つだけが大きく、はっきり見える</b>。前後の物も小さく見えるので、まだ続きがあると分かる。数の少ない商品を、1つずつ見せたい時に。',
+  prompt:'釣具店のルアー5つを縦に並べて、枠の真ん中に来た1つだけ等倍ではっきり、上下のものは半分の大きさでうすく見せて。CSSの animation-timeline: view() で、スクロールに合わせて連続して変わるように。品名と重さと値段は、真ん中の時だけ出して。scroll-snap で、止めると1つが真ん中に来るように。',
+  html:`
+    <svg class="parts" aria-hidden="true">
+      <defs>
+        <clipPath id="wd-manaka-c"><path d="M14 40C34 14 104 6 158 27c14 6 24 9 32 13-8 6-20 10-32 13C104 70 36 66 14 40z"/></clipPath>
+        <symbol id="wd-manaka-s" viewBox="-6 0 232 92">
+          <g fill="none" stroke="#3a3f42" stroke-width="2.5" stroke-linecap="round"><path d="M190 40h14a5 5 0 1 1 0 .1"/><path d="M84 63v7c0 14-14 14-14 3M84 70c0 14 14 14 14 3M164 51v9c0 14-14 14-14 3M164 60c0 14 14 14 14 3"/><path d="M14 40H6a4 4 0 1 0 0 .1"/></g>
+          <path d="M26 50L2 74c-3 4 1 8 6 6l34-20z" fill="#fff" opacity=".8"/>
+          <g clip-path="url(#wd-manaka-c)">
+            <rect width="220" height="92" fill="var(--belly)"/>
+            <path d="M0 0h220v36c-50-6-150-10-220 10z" fill="var(--back)"/>
+            <g fill="var(--spot)"><circle cx="78" cy="38" r="5"/><circle cx="98" cy="42" r="5"/><circle cx="118" cy="38" r="5"/><circle cx="138" cy="42" r="4.5"/><circle cx="156" cy="39" r="4"/></g>
+            <path d="M58 14c-10 16-10 34 2 52" fill="none" stroke="rgb(0 0 0 / .35)" stroke-width="2.5"/>
+          </g>
+          <circle cx="40" cy="36" r="8" fill="#fff"/><circle cx="39" cy="36" r="4.5" fill="#111"/>
+        </symbol>
+      </defs>
+    </svg>
+    <ul tabindex="0" aria-label="ルアーの一覧">
+      <li style="--back:#1f6b46; --belly:#fff8dc; --spot:#123f2a"><svg><use href="#wd-manaka-s"/></svg><p><b>苔むし</b>4.5g　1,280円</p></li>
+      <li style="--back:#20262b; --belly:#f1f5f6; --spot:#7d919b"><svg><use href="#wd-manaka-s"/></svg><p><b>朝もや</b>5g　1,320円</p></li>
+      <li style="--back:#d5300c; --belly:#fff; --spot:#d5300c"><svg><use href="#wd-manaka-s"/></svg><p><b>夕やけ</b>4.5g　1,280円</p></li>
+      <li style="--back:#fff; --belly:#c9152a; --spot:#c9152a"><svg><use href="#wd-manaka-s"/></svg><p><b>紅白</b>6g　1,400円</p></li>
+      <li style="--back:#5a3a18; --belly:#f0dcb8; --spot:#5a3a18"><svg><use href="#wd-manaka-s"/></svg><p><b>どんぐり</b>5g　1,320円</p></li>
+    </ul>`,
+  css:`
+    .wd-manaka{ --yellow:#f8c724; --ink:#1b1a14; background:var(--yellow); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+    .wd-manaka ul{ height:100%; margin:0; padding:55px 0; overflow-y:auto; scroll-snap-type:y mandatory; list-style:none; }
+    .wd-manaka li{ height:140px; margin-bottom:-48px; scroll-snap-align:center; text-align:center; }
+    .wd-manaka li:last-child{ margin-bottom:0; }
+
+    /* ここが主役：枠に入ってから出るまでを 0〜100% とし、真ん中（50%）でいちばん大きくする */
+    @supports (animation-timeline:view()){
+      .wd-manaka li{ animation:wd-manaka-grow linear both; animation-timeline:view(); view-timeline:--wd-manaka-t; }
+      .wd-manaka p{ animation:wd-manaka-show linear both; animation-timeline:--wd-manaka-t; }
+    }
+    @keyframes wd-manaka-grow{
+      0%, 27%{ transform:scale(.5); opacity:.4; }
+      50%{ transform:none; opacity:1; }
+      73%, 100%{ transform:scale(.5); opacity:.4; }
+    }
+    @keyframes wd-manaka-show{ 0%, 42%{ opacity:0; } 50%{ opacity:1; } 58%, 100%{ opacity:0; } }
+
+    .wd-manaka .parts{ position:absolute; width:0; height:0; }
+    .wd-manaka li svg{ display:block; width:min(250px, 84%); height:104px; margin:0 auto; }
+    .wd-manaka p{ margin:0; font-size:14px; line-height:1.6; font-variant-numeric:tabular-nums; }
+    .wd-manaka b{ margin-right:12px; font-size:19px; font-weight:900; }
+    .wd-manaka ul:focus-visible{ outline:3px solid #c9152a; outline-offset:-3px; }
+    /* 動きを減らす設定では、大きさは変えず、濃さだけで示す */
+    @media (prefers-reduced-motion:reduce){ .wd-manaka li{ animation-name:wd-manaka-dim; } }
+    @keyframes wd-manaka-dim{ 0%, 27%, 73%, 100%{ opacity:.4; } 50%{ opacity:1; } }`,
+  js:(root) => {
+    // 見本のため：3つ目を真ん中にして始める
+    const list = root.querySelector('ul'), third = list.children[2];
+    list.scrollTop = third.offsetTop - list.offsetTop - (list.clientHeight - third.offsetHeight) / 2;
+  },
+  source:[['MDN view()', 'https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/animation-timeline/view'], ['Web Platform Status（scroll-driven animations）', 'https://webstatus.dev/features/scroll-driven-animations']], checked:SEEN,
+  meta:[['使えるブラウザ', '2026年10月に、主なブラウザの全部がそろった。古いブラウザでは、どれも同じ大きさで並ぶ']],
+}),
+
+/* ---------- 5. 本文がめくれて、下からフッターが出る ---------- */
+WD.item({
+  cls:'wd-mekuri', h:250, name:'本文がめくれて、下からフッターが出る', en:'footer reveal on scroll', tags:['フッター','CSSだけ'], hint:'中をスクロール',
+  desc:'読み終えると本文が上へめくれ、<b>後ろにかくれていたフッターが現れる</b>。フッターは動かず、本文がどくだけ。ページの終わりに余韻を残せる。フッターの高さは、画面より低くしておく。',
+  prompt:'水族館のページで、白い本文を最後までスクロールすると、本文が上へめくれて、後ろにかくれていた深い海のフッター（高さ200px、くじらの絵と開館時間）が見えてくるようにして。フッターは position: sticky; bottom: 0、本文は背景色を付けて z-index で上に重ねて。キーボードでフッターのボタンに移った時は、最後まで送って見えるようにして。',
+  html:`
+    <div class="view" tabindex="0" role="region" aria-label="水族館のページ">
+      <main>
+        <h5>きょうの水族館</h5>
+        <dl>
+          <div><dt>10:30</dt><dd>ペンギンの朝ごはん</dd></div>
+          <div><dt>13:00</dt><dd>いわしの群れ、1万匹</dd></div>
+          <div><dt>15:30</dt><dd>大水槽の窓ふき</dd></div>
+          <div><dt>16:40</dt><dd>くじらの部屋、消灯</dd></div>
+        </dl>
+      </main>
+      <footer>
+        <svg viewBox="0 0 300 120" aria-hidden="true"><path class="body" d="M8 66C10 34 60 18 122 22c62 4 104 22 128 34 8-6 12-18 26-22-2 12-4 18-6 24 8 4 18 8 24 20-16 0-28-4-36-10-34 18-92 32-150 28C50 92 6 92 8 66z"/><path class="belly" d="M10 72c30 12 74 16 120 8-6 8-14 12-26 16C54 94 14 92 10 72z"/><path class="line" d="M24 80c26 6 50 7 74 4M34 87c22 4 42 4 58 1"/><path class="body" d="M118 82c6 14 18 24 34 26-2-12-8-22-16-30z"/><circle cx="44" cy="62" r="3.5"/></svg>
+        <p><b>また、海の底で。</b>9時〜17時（水曜はお休み）</p>
+        <button type="button">上へ戻る</button>
+      </footer>
+    </div>`,
+  css:`
+    .wd-mekuri{ --sea:#07394f; --whale:#4f8ea6; --sun:#ffd34d; background:var(--sea); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+    .wd-mekuri .view{ height:100%; overflow-y:auto; }
+
+    /* ここが主役：フッターは枠の下にはり付けておき、その上に、背景を塗った本文を重ねる */
+    .wd-mekuri footer{ position:sticky; bottom:0; }
+    .wd-mekuri main{ position:relative; z-index:1; background:#fff; }
+
+    .wd-mekuri main{ padding:16px 18px 20px; color:#10252e; }
+    .wd-mekuri main::after{ content:""; position:absolute; left:0; right:0; top:100%; height:12px; background:radial-gradient(circle at 50% -5px, #fff 16px, #0000 17px) 50% 0 / 28px 12px repeat-x; }   /* 波の形のふち */
+    .wd-mekuri h5{ margin:0 0 8px; font-size:23px; font-weight:900; line-height:1.4; }
+    .wd-mekuri dl{ margin:0; }
+    .wd-mekuri dl div{ display:flex; gap:14px; padding:10px 0; border-top:2px solid #10252e; font-size:15px; font-weight:700; line-height:1.6; }
+    .wd-mekuri dt{ width:48px; font-variant-numeric:tabular-nums; } .wd-mekuri dd{ margin:0; }
+
+    .wd-mekuri footer{ height:206px; padding:0 18px; color:#fff; }
+    .wd-mekuri svg{ position:absolute; right:-14px; top:16px; width:min(84%, 330px); animation:wd-mekuri-swim 5s ease-in-out infinite alternate; }
+    .wd-mekuri .body{ fill:var(--whale); } .wd-mekuri .belly{ fill:#c9dfe6; } .wd-mekuri .line{ fill:none; stroke:#7fa9b8; stroke-width:1.5; }
+    @keyframes wd-mekuri-swim{ from{ transform:translate(10px, 4px); } to{ transform:translate(-14px, -4px); } }
+    .wd-mekuri footer p{ position:absolute; left:18px; bottom:14px; margin:0; font-size:13px; line-height:1.6; }
+    .wd-mekuri footer b{ display:block; font-size:20px; font-weight:900; }
+    .wd-mekuri button{ position:absolute; right:16px; bottom:16px; min-height:44px; padding:0 12px; border:0; background:var(--sun); color:#10252e; font-size:13px; font-weight:700; cursor:pointer; }
+    .wd-mekuri button:focus-visible{ outline:3px solid #fff; outline-offset:2px; } .wd-mekuri .view:focus-visible{ outline:3px solid var(--sun); outline-offset:-3px; }
+    @media (prefers-reduced-motion:reduce){ .wd-mekuri svg{ animation:none; } }`,
+  js:(root) => {
+    const view = root.querySelector('.view'), button = root.querySelector('button');
+    button.addEventListener('click', () => {
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      view.scrollTo({ top:0, behavior:calm ? 'auto' : 'smooth' });
+      view.focus({ preventScroll:true });
+    });
+    // キーボードで移った時、本文の後ろにかくれたままにしない
+    button.addEventListener('focus', () => { if (button.matches(':focus-visible')) view.scrollTop = view.scrollHeight; });
+    view.scrollTop = 96;   // 見本のため：少しめくれた所から始める
+  },
+  source:[['MDN position', 'https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/position']], checked:SEEN,
+}),
+
+/* ---------- 6. 続きがある側だけ影が付く ---------- */
+WD.item({
+  cls:'wd-tsuzuki', h:250, name:'続きがある側だけ影が付く', en:'scroll shadows', tags:['一覧','確認画面'], hint:'中をスクロール',
+  desc:'枠の中の一覧で、<b>まだ見えていない側のふちにだけ影</b>を付ける。下に続きがあると気づけるので、見落としが減る。いちばん下まで来ると、下の影は消える。注文の確認、長い選択肢、横に長い表に。',
+  prompt:'クリーニング店の預かり票で、品物の一覧だけを枠の中でスクロールさせて。上にも続きがある時は上のふち、下に続きがある時は下のふちに、高さ18pxの影を0.2秒で出して。端まで来たら、その側の影を消して。合計金額は枠の下に固定。影は pointer-events: none にして、下の行を押せるようにして。',
+  html:`
+    <header><h5>お預かり票</h5><span>1月20日（水）仕上がり</span></header>
+    <div class="frame below">
+      <ul tabindex="0" aria-label="お預かりの品">
+        <li><svg viewBox="0 0 32 32"><path d="M11 4L3 9l3 7 3-1v13h14V15l3 1 3-7-8-5-5 5zM16 9v19"/></svg>ワイシャツ　3点<b>540円</b></li>
+        <li><svg viewBox="0 0 32 32"><path d="M9 4h14l2 24h-7l-2-15-2 15H7z"/></svg>ズボン<b>480円</b></li>
+        <li><svg viewBox="0 0 32 32"><path d="M11 3L5 7 3 21l4 1 1-6v13h16V16l1 6 4-1-2-14-6-4-5 9z"/></svg>コート<b>1,650円</b></li>
+        <li><svg viewBox="0 0 32 32"><path d="M11 4h10l2 5 5 17H4L9 9z"/></svg>スカート<b>520円</b></li>
+        <li><svg viewBox="0 0 32 32"><path d="M13 3h6l1 5-2 3 3 13-5 5-5-5 3-13-2-3z"/></svg>ネクタイ　2本<b>700円</b></li>
+        <li><svg viewBox="0 0 32 32"><path d="M5 6h22v20H5zM5 10h22M5 22h22"/></svg>ひざ掛け<b>880円</b></li>
+      </ul>
+    </div>
+    <footer><span>合計　9点</span><b>4,770円</b></footer>`,
+  css:`
+    .wd-tsuzuki{ --navy:#123a6b; --blue:#d3e4f4; --shade:rgb(10 35 70 / .4); display:grid; grid-template-rows:auto minmax(0, 1fr) auto; background:#fff; color:var(--navy); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+
+    /* ここが主役：影は一覧の外側（.frame）に付ける。続きがある側の印（above・below）がある時だけ見せる */
+    .wd-tsuzuki .frame{ position:relative; min-height:0; }
+    .wd-tsuzuki .frame::before, .wd-tsuzuki .frame::after{ content:""; position:absolute; z-index:1; left:0; right:0; height:18px; opacity:0; transition:opacity .2s; pointer-events:none; }
+    .wd-tsuzuki .frame::before{ top:0; background:linear-gradient(var(--shade), transparent); }
+    .wd-tsuzuki .frame::after{ bottom:0; background:linear-gradient(transparent, var(--shade)); }
+    .wd-tsuzuki .above::before, .wd-tsuzuki .below::after{ opacity:1; }
+
+    .wd-tsuzuki ul{ height:100%; margin:0; padding:0; overflow-y:auto; list-style:none; }
+    .wd-tsuzuki ul:focus-visible{ outline:3px solid #f08a00; outline-offset:-3px; }
+    .wd-tsuzuki li{ display:flex; align-items:center; gap:10px; height:44px; padding:0 16px; border-bottom:1px solid #a9c4df; font-size:15px; font-weight:700; }
+    .wd-tsuzuki li svg{ width:26px; height:26px; fill:var(--blue); stroke:var(--navy); stroke-width:2; stroke-linejoin:round; }
+    .wd-tsuzuki b{ margin-left:auto; font-variant-numeric:tabular-nums; }
+    .wd-tsuzuki header{ display:flex; justify-content:space-between; align-items:center; height:48px; padding:0 16px; background:var(--navy); color:#fff; font-size:13px; font-weight:700; }
+    .wd-tsuzuki h5{ margin:0; font-size:19px; font-weight:900; letter-spacing:.06em; }
+    .wd-tsuzuki footer{ display:flex; align-items:center; height:52px; padding:0 16px; background:var(--blue); font-size:15px; font-weight:700; }
+    .wd-tsuzuki footer b{ font-size:23px; font-weight:900; }
+    @media (prefers-reduced-motion:reduce){ .wd-tsuzuki .frame::before, .wd-tsuzuki .frame::after{ transition:none; } }`,
+  js:(root) => {
+    const frame = root.querySelector('.frame'), list = root.querySelector('ul');
+    const mark = () => {
+      const left = list.scrollHeight - list.clientHeight - list.scrollTop;   // 下に残っている長さ
+      frame.classList.toggle('above', list.scrollTop > 1);
+      frame.classList.toggle('below', left > 1);                             // 端数があるので、1px は大目に見る
+    };
+    list.addEventListener('scroll', mark, { passive:true });
+    const watch = new ResizeObserver(mark);                                  // 幅や品数が変わった時も
+    watch.observe(list);
+    return () => watch.disconnect();
+  },
+}),
+] });
 })();
