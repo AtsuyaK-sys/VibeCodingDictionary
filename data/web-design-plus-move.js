@@ -34,7 +34,7 @@ WD.item({
     <button type="button" aria-pressed="true">船の向きを道に合わせる</button>`,
   css:`
     .wd-ferry{ --sea:#0f6474; --shoal:#3d8f98; --red:#e8492b; background:var(--sea); color:#fff; font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
-    .wd-ferry .sea{ position:absolute; left:50%; top:0; width:520px; height:230px; margin-left:-260px; }
+    .wd-ferry .sea{ position:absolute; left:50%; top:-8px; width:520px; height:230px; margin-left:-260px; }
 
     /* ここが主役：点線と同じ線を offset-path に入れ、offset-distance（どこまで進んだか）を動かす */
     .wd-ferry .ship{
@@ -61,7 +61,7 @@ WD.item({
     .wd-ferry .wake{ fill:#fff; opacity:.35; }
     .wd-ferry h5{ position:absolute; left:14px; top:10px; margin:0; font-size:19px; font-weight:900; line-height:1.4; }
     .wd-ferry small{ display:block; font-size:12.5px; font-weight:700; }
-    .wd-ferry button{ position:absolute; left:14px; bottom:12px; min-height:44px; padding:0 14px 0 38px; border:0; border-radius:4px; background:#fff; color:#0b4a57; font-size:13px; font-weight:700; cursor:pointer; }
+    .wd-ferry button{ position:absolute; left:14px; bottom:8px; min-height:44px; padding:0 14px 0 38px; border:0; border-radius:4px; background:#fff; color:#0b4a57; font-size:13px; font-weight:700; cursor:pointer; }
     .wd-ferry button::before{ content:""; position:absolute; left:13px; top:50%; width:15px; height:15px; margin-top:-7.5px; border:2px solid currentColor; }
     .wd-ferry button[aria-pressed=true]::before{ background:linear-gradient(var(--red) 0 0) center / 7px 7px no-repeat; }
     .wd-ferry button:focus-visible{ outline:3px solid #ffd23f; outline-offset:2px; }
@@ -145,6 +145,7 @@ WD.item({
     .wd-koma .list button{ position:relative; padding:0; border:0; border-left:1px solid var(--ink); background:none; cursor:pointer; }
     .wd-koma .now{ position:absolute; left:0; top:0; width:calc(100% / 6); height:100%; box-shadow:inset 0 0 0 4px #e8641b; }
     .wd-koma button:focus-visible{ z-index:1; outline:3px solid #0a57c2; outline-offset:-3px; }
+    .wd-koma .text button[aria-pressed=true]:focus-visible{ outline-color:#fff; outline-offset:-6px; }   /* 黒いボタンの上では白 */
     @media (prefers-reduced-motion:reduce){ .wd-koma :is(.film, .now){ animation:none; } }`,
   js:(root) => {
     const modes = [...root.querySelectorAll('.text button')], frames = [...root.querySelectorAll('.list button')];
@@ -199,20 +200,20 @@ WD.item({
         wd-lift-rotate 3.4s ease-in-out infinite,
         wd-lift-scale 2.2s ease-in-out infinite;
     }
-    @keyframes wd-lift-translate{ 0%, 100%{ translate:0 calc(15px * var(--wd-lift-up)); } 50%{ translate:0 calc(-15px * var(--wd-lift-up)); } }
+    @keyframes wd-lift-translate{ 0%, 100%{ translate:0 calc(13px * var(--wd-lift-up)); } 50%{ translate:0 calc(-13px * var(--wd-lift-up)); } }
     @keyframes wd-lift-rotate{ 0%, 100%{ rotate:calc(-5deg * var(--wd-lift-tilt)); } 50%{ rotate:calc(5deg * var(--wd-lift-tilt)); } }
-    @keyframes wd-lift-scale{ 0%, 100%{ scale:1; } 50%{ scale:calc(1 + .05 * var(--wd-lift-puff)); } }
+    @keyframes wd-lift-scale{ 0%, 100%{ scale:1; } 50%{ scale:calc(1 + .08 * var(--wd-lift-puff)); } }
 
-    /* 動きの大きさ（0〜1）。外す・足す時は、ここを 0.4秒でなめらかに変える */
+    /* 動きの大きさ（0〜1）。外す・足す時は、ここを 0.4秒でなめらかに変える（@property が無い古いブラウザでは、すぐに変わる） */
     @property --wd-lift-up{ syntax:"<number>"; inherits:true; initial-value:1; }
     @property --wd-lift-tilt{ syntax:"<number>"; inherits:true; initial-value:1; }
     @property --wd-lift-puff{ syntax:"<number>"; inherits:true; initial-value:1; }
-    .wd-lift{ transition:--wd-lift-up .4s, --wd-lift-tilt .4s, --wd-lift-puff .4s; }
+    .wd-lift{ --wd-lift-up:1; --wd-lift-tilt:1; --wd-lift-puff:1; transition:--wd-lift-up .4s, --wd-lift-tilt .4s, --wd-lift-puff .4s; }
     .wd-lift:has([value=translate]:not(:checked)){ --wd-lift-up:0; }
     .wd-lift:has([value=rotate]:not(:checked)){ --wd-lift-tilt:0; }
     .wd-lift:has([value=scale]:not(:checked)){ --wd-lift-puff:0; }
 
-    .wd-lift .place{ position:absolute; left:calc(50% + 10px); top:24px; }
+    .wd-lift .place{ position:absolute; left:calc(50% + 10px); top:28px; }
     .wd-lift .balloon{ display:block; transform-origin:50% 90%; }
     .wd-lift .hill{ position:absolute; left:0; bottom:0; width:100%; height:112px; }
     .wd-lift h5{ position:absolute; left:18px; top:16px; margin:0; font-size:29px; font-weight:800; line-height:1.15; }
@@ -226,7 +227,7 @@ WD.item({
     .wd-lift input:focus-visible{ outline:3px solid #ffd76b; outline-offset:2px; }
     @media (prefers-reduced-motion:reduce){
       .wd-lift{ transition:none; }
-      .wd-lift .balloon{ animation:none; translate:0 calc(-10px * var(--wd-lift-up)); rotate:calc(4deg * var(--wd-lift-tilt)); scale:calc(1 + .05 * var(--wd-lift-puff)); }
+      .wd-lift .balloon{ animation:none; translate:0 calc(-10px * var(--wd-lift-up)); rotate:calc(4deg * var(--wd-lift-tilt)); scale:calc(1 + .08 * var(--wd-lift-puff)); }
     }`,
   source:[['Web Platform Status（個別の変形）', 'https://webstatus.dev/features/individual-transforms'], ['MDN translate', 'https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/translate']], checked:SEEN,
   meta:[['使えるブラウザ', '2022年8月から、主なブラウザの全部で使える']],
@@ -279,7 +280,7 @@ WD.item({
     .wd-lane .how{ position:absolute; inset:auto 14px 10px; display:grid; grid-template-columns:1fr 1fr; border:2px solid var(--navy); }
     .wd-lane button{ min-height:44px; padding:0; border:0; background:none; font-size:13px; font-weight:700; cursor:pointer; }
     .wd-lane button[aria-pressed=true]{ background:var(--navy); color:#fff; }
-    .wd-lane button:focus-visible{ outline:3px solid #f5793a; outline-offset:2px; }
+    .wd-lane button:focus-visible{ position:relative; z-index:1; outline:3px solid #f5793a; outline-offset:2px; }
     @media (prefers-reduced-motion:reduce){ .wd-lane .lane svg{ animation-play-state:paused; } }`,
   js:(root) => {
     const lane = root.querySelector('.lane'), buttons = [...root.querySelectorAll('button')];
@@ -381,6 +382,7 @@ WD.item({
     .wd-fold button{ min-height:46px; padding:0; border:0; background:none; font-size:19px; font-weight:600; cursor:pointer; }
     .wd-fold button[aria-pressed=true]{ background:#fff; color:var(--wall); }
     .wd-fold button:focus-visible{ outline:3px solid #ffd76b; outline-offset:-4px; }
+    .wd-fold button[aria-pressed=true]:focus-visible{ outline-color:var(--wall); }   /* 白いボタンの上では濃い枠 */
     @media (prefers-reduced-motion:reduce){ .wd-fold .paper i{ transition:none; } }`,
   js:(root) => {
     const a = '#f7b6bf', b = '#ee8c9b', c = '#d9637a', w = '#fff4f1';   // 紙の表の3つの明るさと、裏の白
@@ -473,7 +475,8 @@ WD.item({
     const show = () => write((!room.classList.contains('no-mouse') && labels.find((l) => l.matches(':hover'))) || (chosen && chosen.closest('label')));
     // 最後に使ったのがマウスなら乗せた椅子、指やキーなら選んだ椅子を見る
     const by = (mouse) => { used = true; room.classList.remove('demo'); room.classList.toggle('no-mouse', !mouse); show(); };
-    ['pointermove', 'pointerdown'].forEach((type) => root.addEventListener(type, (e) => by(e.pointerType === 'mouse')));
+    // pointerover は、スクロールで見本のほうがマウスの下に来た時のため
+    ['pointerover', 'pointermove', 'pointerdown'].forEach((type) => root.addEventListener(type, (e) => by(e.pointerType === 'mouse')));
     root.addEventListener('keydown', () => by(false));
     labels.forEach((l) => {
       ['pointerenter', 'pointerleave'].forEach((type) => l.addEventListener(type, show));
@@ -602,7 +605,7 @@ WD.item({
 /* ---------- 3. 2枚目の写真に替わる商品 ---------- */
 WD.item({
   cls:'wd-lamp', name:'2枚目の写真に替わる商品', en:'product image swap on hover', tags:['通販','重ねる'], hint:'写真に乗せる',
-  desc:'商品に乗せると、<b>使っている所の2枚目</b>にふわっと替わる。開かなくても、大きさや雰囲気まで分かる。服なら着た所、箱なら開けた所を2枚目に。2枚とも先に読みこんでおくと、替わる時に白くならない。',
+  desc:'商品に乗せると、<b>使っている所の2枚目</b>にふわっと替わる。開かなくても、大きさや雰囲気まで分かる。服なら着た所、箱なら開けた所を2枚目に。2枚とも先に読みこんでおくと、替わる時に白くならない。この見本は、名前を押しても写真が替わる。',
   prompt:'あかりの通販の商品一覧で、写真にマウスを乗せると、消えているランプの写真から、暗い部屋でともった写真へ0.45秒で替わるようにして。2枚を同じ場所に重ねて opacity で替えて。スマホでは、写真を押すたびに2枚を行き来させ、商品名を押すと商品ページへ進むように分けて。',
   html:`
     <button type="button" aria-pressed="false">
@@ -656,7 +659,7 @@ WD.item({
     .wd-lamp b{ font-size:15px; font-weight:600; line-height:1.4; }
     .wd-lamp em{ font-size:13.5px; font-style:normal; line-height:1.4; }
     .wd-lamp button:focus-visible{ outline:3px solid #a8561f; outline-offset:3px; }
-    @media (prefers-reduced-motion:reduce){ .wd-lamp button .two{ transition:none; animation:none; } }`,
+    @media (prefers-reduced-motion:reduce){ .wd-lamp .two, .wd-lamp button:first-child .two{ transition:none; animation:none; } }`,
   js:(root) => {
     const buttons = [...root.querySelectorAll('button')];
     root.addEventListener('pointerover', (e) => {
@@ -687,8 +690,8 @@ WD.item({
       <path d="M88 66q-22 0-22-17t20-17q4-22 28-20 12-14 30-4 24-4 24 15 20 2 18 23-2 20-22 20z" fill="#fff"/><path d="M208 162h36l-7 10h-22z" fill="#e8472f"/>
       <path d="M227 159v-44q22 22 20 42zM223 159v-36q-15 18-15 34z" fill="#fff"/></svg><b>夏</b><span>朝凪と帆船</span></button>
     <button type="button" class="aki"><svg viewBox="0 0 440 230" aria-hidden="true"><use href="#wd-lake-view"/>
-      <path d="M66 139V124q13-17 26 -2q11-15 22 3q14-18 28 -4q12-16 24 2q11-15 22 -3q14-18 28 4q11-15 22 -4q13-17 26 2q12-16 24 -2q14-18 28 4q11-15 22 -3q13-17 26 3V139z" fill="#c93f1c"/>
-      <path d="M92 139V134q9-13 18 1q11-15 22 -2q8-12 16 2q10-14 20 -1q9-13 18 2q12-16 24 -3q8-12 16 2q10-14 20 1q11-15 22 -2q9-13 18 2q10-14 20 -1q11-15 22 1V139z" fill="#f0a22a"/>
+      <path d="M20 139V124q14-18 24 2q11-16 22 -2q13-17 26 -2q11-15 22 3q14-18 28 -4q12-16 24 2q11-15 22 -3q14-18 28 4q11-15 22 -4q13-17 26 2q12-16 24 -2q14-18 28 4q11-15 22 -3q13-17 26 3q12-16 24 -2q13-17 28 2V139z" fill="#c93f1c"/>
+      <path d="M50 139V135q11-15 22 -2q10-14 20 1q9-13 18 1q11-15 22 -2q8-12 16 2q10-14 20 -1q9-13 18 2q12-16 24 -3q8-12 16 2q10-14 20 1q11-15 22 -2q9-13 18 2q10-14 20 -1q11-15 22 1q11-15 24 2q10-14 22 -2q8-12 14 1V139z" fill="#f0a22a"/>
       </svg><b>秋</b><span>紅葉と新そば</span></button>
     <button type="button" class="fuyu"><svg viewBox="0 0 440 230" aria-hidden="true"><use href="#wd-lake-view"/><g fill="#fff">
       <path d="M90 138l60-16 70 12 66-12 70 16z"/><circle cx="214" cy="30" r="3"/><circle cx="236" cy="62" r="2.5"/><circle cx="196" cy="84" r="2.5"/>
@@ -727,7 +730,7 @@ WD.item({
     .wd-lake span{ left:46px; font-size:15px; opacity:0; transition:opacity .2s; }
     .wd-lake [aria-expanded=true] span{ opacity:1; transition:opacity .3s .25s; }
     .wd-lake button:focus-visible{ outline:4px solid #ffd23f; outline-offset:-4px; }
-    .wd-lake button:focus-visible::before{ content:""; position:absolute; inset:0; z-index:2; border:4px solid #ffd23f; }   /* 枠は、写真の上に描く */
+    .wd-lake button:focus-visible::before{ content:""; position:absolute; inset:0; z-index:2; border:4px solid #ffd23f; box-shadow:inset 0 0 0 3px #14202b; }   /* 枠は写真の上に。明るい空でも見えるよう、内側に濃い線 */
     @media (prefers-reduced-motion:reduce){ .wd-lake *{ transition:none !important; } }`,
   js:(root) => {
     const buttons = [...root.querySelectorAll('button')];
@@ -756,7 +759,7 @@ WD.item({
       <svg class="before" viewBox="0 0 520 184" preserveAspectRatio="xMidYMid slice"><use href="#wd-paint-house"/>
         <path d="M176 84l9 16-6 12 10 18M330 96l-8 14 8 10-6 16M250 78l5 12-5 8" fill="none" stroke="#6f6350" stroke-width="2"/>
         <path d="M172 74h20v26q-3 9-7 0-4 12-8 0-3 6-5 0zM318 74h26v20q-4 12-8 2-5 14-10 0-4 6-8 0z" fill="#8f8168"/>
-          <path d="M204 50l26-14 12 12zM300 44l18 14h-26z" fill="#a5583a"/></svg>
+          <path d="M212 38h24v8h10v8h-24v8h-20v-8h6v-8h4zM296 46h20v8h12v8h-24v-8h-8z" fill="#5c5145"/></svg>
       <svg class="after" viewBox="0 0 520 184" preserveAspectRatio="xMidYMid slice"><use href="#wd-paint-house"/></svg>
     </div>
     <i class="line" aria-hidden="true"></i>
@@ -801,7 +804,7 @@ WD.item({
     .wd-paint input{ appearance:none; background:none; }
     .wd-paint input::-webkit-slider-thumb{ appearance:none; width:44px; height:184px; background:transparent; }
     .wd-paint input::-moz-range-thumb{ width:44px; height:184px; border:0; background:transparent; }
-    .wd-paint input:focus-visible{ outline:4px solid #ffd23f; outline-offset:-4px; }
+    .wd-paint input:focus-visible{ outline:4px solid #ffd23f; outline-offset:-4px; box-shadow:inset 0 0 0 7px var(--navy); }
     .wd-paint p{ position:absolute; inset:auto 0 0; display:flex; justify-content:space-between; margin:0; padding:0 14px; font-size:14px; font-weight:700; line-height:46px; }
     .wd-paint p b{ font-size:17px; }
     @media (prefers-reduced-motion:reduce){ .wd-paint.hint{ animation:none; } }`,
@@ -816,6 +819,8 @@ WD.item({
       input.value = v;
       put(v);
     };
+    // 引いた後に続けて矢印キーでも動かせる。指やマウスの時は、枠は出さない
+    const focus = () => input.focus({ preventScroll:true, focusVisible:false });
     let from = null, drag = false;
     photo.addEventListener('pointerdown', (e) => {
       from = e.clientX; drag = e.pointerType === 'mouse';
@@ -827,9 +832,9 @@ WD.item({
       if (Math.abs(e.clientX - from) > 6) drag = true;   // 指は、横に動いてから付いてくる
       if (drag) to(e);
     });
-    photo.addEventListener('pointerup', (e) => { if (from !== null) to(e); from = null; input.focus({ preventScroll:true }); });
+    photo.addEventListener('pointerup', (e) => { if (from !== null) to(e); from = null; focus(); });
     photo.addEventListener('pointercancel', () => { from = null; });   // 縦のスクロールになった時
-    photo.addEventListener('click', () => input.focus({ preventScroll:true }));   // 続けて矢印キーでも動かせる（指で引いた時は click が起きないので、離した時にも）
+    photo.addEventListener('click', focus);
   },
 }),
 
@@ -902,9 +907,11 @@ WD.item({
     });
     root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget)) ring.classList.remove('on'); });
     // 指やマウスの人のために、Tab キーの代わり
-    next.addEventListener('click', () => {
+    next.addEventListener('click', (e) => {
       used = true;
-      move(tickets[(tickets.indexOf(at) + 1) % tickets.length]);
+      const to = tickets[(tickets.indexOf(at) + 1) % tickets.length];
+      if (e.detail === 0) to.focus();   // キーで押した時は、本当の位置もいっしょに移す
+      else move(to);
     });
     tickets.forEach((b) => b.addEventListener('click', () => {
       b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
