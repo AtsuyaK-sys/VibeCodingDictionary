@@ -164,7 +164,7 @@ WD.item({
     .wd-stream{ --board:#2f6240; --ink:#20281f; --mark:#ef8b1d; padding:12px 14px; background:var(--board); color:var(--ink); }
     .wd-stream .ask{ margin:0 0 15px; color:#fff; font-size:13.5px; font-weight:700; line-height:1.5; }
     .wd-stream .ask::before{ content:"たのんだ事"; margin-right:10px; padding-right:10px; border-right:1px solid #9dbba5; font-size:12px; font-weight:400; }
-    .wd-stream .paper{ height:128px; padding:17px 16px 10px; overflow-y:auto; background:#fff; font-size:14.5px; line-height:1.8; }
+    .wd-stream .paper{ height:128px; padding:3px 16px 10px; overflow-y:auto; border-top:14px solid #fff; background:#fff; font-size:14.5px; line-height:1.8; }
     .wd-stream .paper h6{ margin:0 0 4px; font-size:19px; font-weight:900; line-height:1.5; }
     .wd-stream .paper p{ margin:0 0 4px; }
 
@@ -275,7 +275,7 @@ WD.item({
 WD.item({
   cls:'wd-slash', name:'斜めの帯が通って、画面が替わる', en:'diagonal wipe page transition', tags:['画面遷移','スポーツ'], hint:'下の3つを押す',
   desc:'チームの色の<b>斜めの帯が画面を走りぬけ、かくれている間に中身を入れ替える</b>。試合の中継のような勢いが出る。スポーツやイベントのサイトに。毎回長いと疲れるので、全部で0.8秒までに。',
-  prompt:'ラグビーチームのサイトで、「試合・選手・チケット」を押すと、水色と白の斜めの帯（skewX -20deg）が0.09秒ずれて横から入り、画面をおおった瞬間に中身を替えて、反対側へ抜けるようにして。右の項目へは左から右、左の項目へは逆向きで、合わせて0.8秒。動いている途中に別の項目を押しても、最後に押した画面になるように。',
+  prompt:'ラグビーチームのサイトで、「試合・選手・チケット」を押すと、黒と水色の斜めの帯（skewX -20deg）が0.09秒ずれて横から入り、画面をおおった瞬間に中身を替えて、反対側へ抜けるようにして。右の項目へは左から右、左の項目へは逆向きで、合わせて0.8秒。動いている途中に別の項目を押しても、最後に押した画面になるように。',
   html:`
     <section class="game"><p>1月23日（土）　白波グラウンド</p><div><b>27</b><i>対</i><b>19</b></div><p><span>白波</span><span>北山</span></p></section>
     <section class="man" hidden>
@@ -292,8 +292,8 @@ WD.item({
 
     /* ここが主役：画面より広い帯を、横にたおして（skewX）外で待たせる。JavaScript が左右に走らせる */
     .wd-slash .wipe{ position:absolute; inset:0 0 46px; overflow:hidden; pointer-events:none; }
-    .wd-slash .wipe span{ position:absolute; top:0; bottom:0; left:-20%; width:140%; transform:translateX(-130%) skewX(-20deg); background:var(--sky); }
-    .wd-slash .wipe span + span{ background:#fff; }
+    .wd-slash .wipe span{ position:absolute; top:0; bottom:0; left:-20%; width:140%; transform:translateX(-130%) skewX(-20deg); background:var(--ink); }
+    .wd-slash .wipe span + span{ background:var(--sky); }
 
     .wd-slash p{ margin:0; font-size:13.5px; font-weight:700; line-height:1.6; }
     .wd-slash h5{ margin:0; font-size:30px; font-weight:900; line-height:1.35; }
