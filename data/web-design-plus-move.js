@@ -112,7 +112,9 @@ WD.item({
     <div class="list">
       <svg viewBox="0 0 600 122" aria-hidden="true"><use href="#wd-koma-all"/></svg>
       <i class="now"></i>
-      <button type="button" aria-label="1コマ目で止める"></button><button type="button" aria-label="2コマ目で止める"></button><button type="button" aria-label="3コマ目で止める"></button><button type="button" aria-label="4コマ目で止める"></button><button type="button" aria-label="5コマ目で止める"></button><button type="button" aria-label="6コマ目で止める"></button>
+      <button type="button" aria-label="1コマ目で止める"></button><button type="button" aria-label="2コマ目で止める"></button><button type="button" aria-label="3コマ目で止める">
+        </button><button type="button" aria-label="4コマ目で止める"></button><button type="button" aria-label="5コマ目で止める"></button>
+        <button type="button" aria-label="6コマ目で止める"></button>
     </div>`,
   css:`
     .wd-koma{ --yellow:#f9c623; --ink:#15181c; --time:1.2s; background:var(--yellow); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
@@ -238,10 +240,16 @@ WD.item({
     <h5>まわる寿司　潮どき</h5>
     <p><span>さびは別添え</span><i style="--c:#1d4e9e"></i>150円<i style="--c:#c8322b"></i>290円</p>
     <div class="lane" role="img" aria-label="レーンを流れる4枚の皿">
-      <svg style="--i:0; --dish:#c8322b" viewBox="0 0 100 74"><use href="#wd-lane-dish"/><g fill="#a81e2d"><use href="#wd-lane-fish" x="14" y="16"/><use href="#wd-lane-fish" x="36" y="27"/></g></svg>
-      <svg style="--i:1; --dish:#1d4e9e" viewBox="0 0 100 74"><use href="#wd-lane-dish"/><g fill="#f6c52c"><use href="#wd-lane-fish" x="14" y="16"/><use href="#wd-lane-fish" x="36" y="27"/></g><path d="M34 14h9v24h-9zM56 25h9v24h-9z" fill="#1c2b22"/></svg>
-      <svg style="--i:2; --dish:#1d4e9e" viewBox="0 0 100 74"><use href="#wd-lane-dish"/><g fill="#f5793a"><use href="#wd-lane-fish" x="14" y="16"/><use href="#wd-lane-fish" x="36" y="27"/></g><path d="M24 25l7-10M34 25l7-10M44 25l7-10M46 36l7-10M56 36l7-10M66 36l7-10" stroke="#ffd9bd" stroke-width="2.4"/></svg>
-      <svg style="--i:3; --dish:#c8322b" viewBox="0 0 100 74"><use href="#wd-lane-dish"/><g fill="#1c2b22"><path d="M18 20h22v17a11 5 0 0 1-22 0zM46 28h22v17a11 5 0 0 1-22 0z"/></g><g fill="#ff8a1f"><ellipse cx="29" cy="20" rx="11" ry="5.5"/><ellipse cx="57" cy="28" rx="11" ry="5.5"/></g></svg>
+      <svg style="--i:0; --dish:#c8322b" viewBox="0 0 100 74"><use href="#wd-lane-dish"/><g fill="#a81e2d"><use href="#wd-lane-fish" x="14" y="16"/>
+        <use href="#wd-lane-fish" x="36" y="27"/></g></svg>
+      <svg style="--i:1; --dish:#1d4e9e" viewBox="0 0 100 74"><use href="#wd-lane-dish"/><g fill="#f6c52c"><use href="#wd-lane-fish" x="14" y="16"/>
+        <use href="#wd-lane-fish" x="36" y="27"/></g><path d="M34 14h9v24h-9zM56 25h9v24h-9z" fill="#1c2b22"/></svg>
+      <svg style="--i:2; --dish:#1d4e9e" viewBox="0 0 100 74"><use href="#wd-lane-dish"/><g fill="#f5793a"><use href="#wd-lane-fish" x="14" y="16"/>
+        <use href="#wd-lane-fish" x="36" y="27"/></g>
+        <path d="M24 25l7-10M34 25l7-10M44 25l7-10M46 36l7-10M56 36l7-10M66 36l7-10" stroke="#ffd9bd" stroke-width="2.4"/></svg>
+      <svg style="--i:3; --dish:#c8322b" viewBox="0 0 100 74"><use href="#wd-lane-dish"/><g fill="#1c2b22">
+        <path d="M18 20h22v17a11 5 0 0 1-22 0zM46 28h22v17a11 5 0 0 1-22 0z"/></g><g fill="#ff8a1f"><ellipse cx="29" cy="20" rx="11" ry="5.5"/>
+        <ellipse cx="57" cy="28" rx="11" ry="5.5"/></g></svg>
     </div>
     <div class="how">
       <button type="button" aria-pressed="true">マイナスでずらす</button>
@@ -249,7 +257,8 @@ WD.item({
     </div>
     <svg width="0" height="0" aria-hidden="true">
       <defs>
-        <g id="wd-lane-dish"><path d="M34 60h32l-4 11H38z" fill="var(--dish)"/><ellipse cx="50" cy="50" rx="49" ry="16" fill="var(--dish)"/><ellipse cx="50" cy="48" rx="41" ry="12" fill="#dce5eb"/></g>
+        <g id="wd-lane-dish"><path d="M34 60h32l-4 11H38z" fill="var(--dish)"/><ellipse cx="50" cy="50" rx="49" ry="16" fill="var(--dish)"/>
+          <ellipse cx="50" cy="48" rx="41" ry="12" fill="#dce5eb"/></g>
         <g id="wd-lane-fish"><path d="M4 6H46Q52 21 43 24H7Q-2 21 4 6Z" fill="#fff"/><path d="M0 9Q1-1 13-3H38Q50-1 50 9 47 13 42 11H8Q3 13 0 9Z"/></g>
       </defs>
     </svg>`,
@@ -396,6 +405,433 @@ WD.item({
     return () => clearInterval(timer);
   },
   source:[['Web Platform Status（clip-path）', 'https://webstatus.dev/features/clip-path'], ['MDN polygon()', 'https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Values/basic-shape/polygon']], checked:SEEN,
+}),
+] });
+
+WD.add('hover', { title:'選ぶ・比べる・たどる', note:'一覧から選ぶ、2つを見比べる、キーボードでたどる。どれも、マウスを乗せた時だけでなく、指で押した時とキーボードで移った時にも同じ事が起きるように作ってあります。', items:[
+
+/* ---------- 1. ほかをうすくする ---------- */
+WD.item({
+  cls:'wd-chair', name:'選んだ物だけ残して、ほかをうすくする', en:'dim siblings on hover (:has)', tags:[':has()','一覧'], hint:'椅子に乗せる',
+  desc:'一覧の1つに乗せると、<b>ほかの全部がすっとうすくなる</b>。選んだ物を大きくしたり色を付けたりしなくても、目がそこへ行く。商品・作品・メンバーの一覧に。すき間があると行き来でちらつくので、枠どうしはくっつける。',
+  prompt:'家具店の椅子6脚の一覧で、1脚にマウスを乗せると、ほかの5脚が0.25秒で opacity 0.18 までうすくなるようにして。CSSの :has() で書いて。中身はラジオボタンにして、押した椅子は選んだまま残して。枠の間にすき間は空けないで。',
+  html:`
+    <fieldset class="room">
+      <legend>椅子</legend>
+      <label data-price="18,000円"><input type="radio" name="wd-chair" value="スツール" aria-label="スツール"><svg viewBox="0 0 80 70">
+        <path d="M26 34 18 66M54 34l8 32M22 52h36" class="oak"/><path d="M17 26h46q4 0 4 4t-4 4H17q-4 0-4-4t4-4z" fill="#2f3438"/></svg></label>
+      <label data-price="32,000円"><input type="radio" name="wd-chair" value="食卓の椅子" aria-label="食卓の椅子"><svg viewBox="0 0 80 70">
+        <path d="M25 4v36L21 66M55 4v36l4 26M23 55h34" class="oak"/>
+        <path d="M24 7h32v11H24zM24 23h32v5H24zM21 36h38q4 0 4 4t-4 4H21q-4 0-4-4t4-4z" fill="#c9402c"/></svg></label>
+      <label data-price="148,000円"><input type="radio" name="wd-chair" value="二人がけのソファ" aria-label="二人がけのソファ"><svg viewBox="0 0 80 70">
+        <path d="M14 60v7M66 60v7" class="oak"/><path d="M12 26q0-8 8-8h40q8 0 8 8v16H12z" fill="#23605c"/>
+        <path d="M4 36q0-5 5-5t5 5v8h52v-8q0-5 5-5t5 5v20q0 5-5 5H9q-5 0-5-5z" fill="#2f7d77"/><path d="M40 19v25" stroke="#1b4a47" stroke-width="1.5"/></svg>
+        </label>
+      <label data-price="64,000円"><input type="radio" name="wd-chair" value="ゆり椅子" aria-label="ゆり椅子" checked><svg viewBox="0 0 80 70">
+        <path d="M8 58Q38 72 74 56M20 4l10 38-6 21M56 42l4 20M29 30h26l2 12M22 12h-1" class="oak"/>
+        <path d="M17 5l8-2 11 37-8 2zM28 38h30q4 0 4 3t-4 3H30z" fill="#e0a81e"/></svg></label>
+      <label data-price="52,000円"><input type="radio" name="wd-chair" value="仕事の椅子" aria-label="仕事の椅子"><svg viewBox="0 0 80 70">
+        <path d="M40 42v14M22 62l18-7 18 7M40 55v8M56 24v14" stroke="#2f3438" stroke-width="3.5"/>
+        <path d="M24 4h26q6 0 6 6v14q0 6-6 6H30q-6 0-6-6zM20 35h38q5 0 5 4t-5 4H20q-4 0-4-4t4-4z" fill="#3f5d8c"/><g fill="#2f3438">
+        <circle cx="22" cy="64" r="3"/><circle cx="40" cy="65" r="3"/><circle cx="58" cy="64" r="3"/></g></svg></label>
+      <label data-price="76,000円"><input type="radio" name="wd-chair" value="長椅子" aria-label="長椅子"><svg viewBox="0 0 80 70">
+        <path d="M12 14 14 66M68 14l-2 52M12 14v28M68 14v28" class="oak"/><path d="M8 14h64v6H8zM8 25h64v6H8zM4 40h72v7H4z" fill="#c58448"/></svg></label>
+    </fieldset>
+    <p role="status"></p>`,
+  css:`
+    .wd-chair{ --wall:#dfe4e6; --ink:#24292d; display:grid; grid-template-rows:1fr 42px; background:var(--wall); color:var(--ink); }
+
+    /* ここが主役：どれか1つに乗っている時だけ、乗っていないほうをうすくする */
+    .wd-chair .room:has(label:hover) label:not(:hover) svg{ opacity:.18; }
+    /* どれにも乗っていない時は、押して選んだ1つを残す */
+    .wd-chair .room:not(:has(label:hover)) label:not(:has(:checked)) svg{ opacity:.18; }
+
+    .wd-chair .room{ display:grid; grid-template:repeat(2, 1fr) / repeat(3, 1fr); min-width:0; min-height:0; margin:0; padding:0; border:0; }
+    .wd-chair legend, .wd-chair input{ position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip-path:inset(50%); }
+    .wd-chair label{ position:relative; display:grid; align-items:end; justify-items:center; min-height:0; padding:12px 6px 0; border-bottom:2px solid #aeb8bd; cursor:pointer; }
+    .wd-chair svg{ display:block; height:78px; max-width:100%; fill:none; stroke-linecap:round; stroke-linejoin:round; transition:opacity .25s; }
+    .wd-chair .oak{ stroke:#c58448; stroke-width:4; }
+    .wd-chair label:has(:focus-visible){ outline:3px solid #1d5fd1; outline-offset:-4px; }
+    .wd-chair p{ display:flex; justify-content:space-between; align-items:center; margin:0; padding:0 16px; background:var(--ink); color:#fff; font-size:14px; font-weight:700; font-variant-numeric:tabular-nums; }
+    @media (prefers-reduced-motion:reduce){ .wd-chair svg{ transition:none; } }`,
+  js:(root) => {
+    const line = root.querySelector('p'), labels = [...root.querySelectorAll('label')];
+    // 下の帯に、いま残っている椅子の名前と値段を出す
+    const show = () => {
+      const l = labels.find((x) => x.matches(':hover')) || labels.find((x) => x.control.checked);
+      line.innerHTML = `<span>${l.control.value}</span><span>${l.dataset.price}</span>`;
+    };
+    root.addEventListener('change', show);
+    labels.forEach((l) => ['pointerenter', 'pointerleave'].forEach((type) => l.addEventListener(type, show)));
+    show();
+  },
+  source:[['Web Platform Status（:has()）', 'https://webstatus.dev/features/has'], ['MDN :has()', 'https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Selectors/:has']], checked:SEEN,
+  meta:[['使えるブラウザ', '2023年12月から、主なブラウザの全部で使える']],
+}),
+
+/* ---------- 2. 入ってきた側から塗る ---------- */
+WD.item({
+  cls:'wd-studio', name:'入ってきた側から塗る（向きを知るホバー）', en:'direction-aware hover', tags:['予約表','JS'], hint:'枠の上を動かす',
+  desc:'カーソルが<b>入ってきた側から色が入り、出ていく側へぬける</b>。となりの枠へ動かすと、色がカーソルに付いて流れるように見える。予約の空き枠・メニュー・料金表など、枠が並んだ所に。',
+  prompt:'音楽スタジオの空き時間を3列×3段の枠で並べて。枠にカーソルが入ったら、いちばん近い辺を調べて、その側からオレンジが0.28秒で入り、出た時は出た側へぬけるようにして。押した枠は塗ったままにして、上に合計の時間と料金を出して。キーボードで移った時も同じに。',
+  html:`
+    <h5>Aスタジオ</h5>
+    <p role="status">2月6日（土）</p>
+    <div class="slots">
+      <button type="button">10:00</button><button type="button">11:00</button><button type="button">12:00</button>
+      <button type="button">13:00</button><button type="button" disabled>14:00</button><button type="button">15:00</button>
+      <button type="button">16:00</button><button type="button">17:00</button><button type="button" disabled>18:00</button>
+    </div>`,
+  css:`
+    .wd-studio{ --ink:#141414; --hot:#ff6a2b; --time:.28s; display:grid; grid-template:46px 1fr / 1fr auto; align-items:center; background:#fff; color:var(--ink); }
+
+    /* ここが主役：塗りの板を、枠の外（--x・--y の側）から中へすべらせる */
+    .wd-studio button::before{
+      content:""; position:absolute; inset:0; z-index:-1; background:var(--hot);
+      transform:translate(var(--x, -101%), var(--y, 0));
+      transition:transform var(--time) cubic-bezier(.3,.7,.2,1);
+    }
+    .wd-studio button.jump::before{ transition:none; }   /* 入る側へ、先に置いておく */
+
+    .wd-studio h5{ margin:0; padding-left:16px; font-size:19px; font-weight:800; }
+    .wd-studio p{ margin:0; padding-right:16px; font-size:13.5px; font-weight:700; font-variant-numeric:tabular-nums; }
+    .wd-studio .slots{ grid-column:1 / -1; align-self:stretch; display:grid; grid-template:repeat(3, 1fr) / repeat(3, 1fr); gap:2px; padding-top:2px; background:var(--ink); }
+    .wd-studio button{ position:relative; z-index:0; clip-path:inset(0); min-height:0; padding:0; border:0; background:#fff; font:700 21px/1 "JetBrains Mono", Consolas, monospace; letter-spacing:-.04em; cursor:pointer; }
+    .wd-studio button[aria-pressed=true]{ text-decoration:underline 3px; text-underline-offset:6px; }
+    .wd-studio button:disabled{ background:#e6e6e6; color:#5c5c5c; font-weight:400; text-decoration:line-through; cursor:default; }
+    .wd-studio button:disabled::before{ display:none; }
+    .wd-studio button:focus-visible{ outline:3px solid var(--ink); outline-offset:-7px; }
+    @media (prefers-reduced-motion:reduce){ .wd-studio button::before{ transition:none; } }`,
+  js:(root) => {
+    const status = root.querySelector('p'), day = status.textContent, buttons = [...root.querySelectorAll('button:enabled')];
+    // カーソルの場所から、いちばん近い辺を調べる
+    const side = (b, x, y) => {
+      const r = b.getBoundingClientRect(), left = x - r.left, top = y - r.top;
+      const d = [left, r.width - left, top, r.height - top], i = d.indexOf(Math.min(...d));
+      return [['-101%', '0'], ['101%', '0'], ['0', '-101%'], ['0', '101%']][i];
+    };
+    const put = (b, [x, y]) => { b.style.setProperty('--x', x); b.style.setProperty('--y', y); };
+    const enter = (b, from) => {
+      if (b.dataset.on) return;
+      b.dataset.on = '1';
+      if (!b.getAnimations({ subtree:true }).length){ b.classList.add('jump'); put(b, from); void b.offsetWidth; b.classList.remove('jump'); }
+      put(b, ['0', '0']);
+    };
+    const leave = (b, to) => {
+      if (b.ariaPressed === 'true') return;
+      delete b.dataset.on;
+      put(b, to);
+    };
+    const center = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+    buttons.forEach((b) => {
+      b.addEventListener('pointerenter', (e) => enter(b, side(b, e.clientX, e.clientY)));
+      b.addEventListener('pointerleave', (e) => leave(b, side(b, e.clientX, e.clientY)));
+      // キーボード：前にいた枠の側から入り、次の枠の側へ出る
+      b.addEventListener('focus', (e) => { if (b.matches(':focus-visible')) enter(b, e.relatedTarget && root.contains(e.relatedTarget) ? side(b, ...center(e.relatedTarget)) : ['-101%', '0']); });
+      b.addEventListener('blur', (e) => { if (!b.matches(':hover')) leave(b, e.relatedTarget && root.contains(e.relatedTarget) ? side(b, ...center(e.relatedTarget)) : ['101%', '0']); });
+      b.addEventListener('click', () => {
+        b.ariaPressed = String(b.ariaPressed !== 'true');
+        const n = buttons.filter((x) => x.ariaPressed === 'true').length;
+        status.textContent = n ? `${n}時間　${(n * 1800).toLocaleString()}円` : day;
+      });
+    });
+    // 触るまでの手本：3つの枠を通りぬける
+    const tour = [buttons[0], buttons[1], buttons[2], buttons[4]], timers = [];
+    if (!matchMedia('(prefers-reduced-motion:reduce)').matches) tour.forEach((b, i) => {
+      timers.push(setTimeout(() => {
+        if (i) leave(tour[i - 1], side(tour[i - 1], ...center(b)));
+        enter(b, i ? side(b, ...center(tour[i - 1])) : ['-101%', '0']);
+      }, 500 + i * 380));
+    });
+    timers.push(setTimeout(() => leave(tour[3], ['101%', '0']), 2400));
+    const stop = () => { timers.forEach(clearTimeout); tour.forEach((b) => { if (!b.matches(':hover, :focus')) leave(b, ['101%', '0']); }); };
+    root.addEventListener('pointerover', stop, { once:true });
+    root.addEventListener('focusin', stop, { once:true });
+    return () => timers.forEach(clearTimeout);
+  },
+}),
+
+/* ---------- 3. 2枚目の写真に替わる商品 ---------- */
+WD.item({
+  cls:'wd-lamp', name:'2枚目の写真に替わる商品', en:'product image swap on hover', tags:['通販','重ねる'], hint:'写真に乗せる',
+  desc:'商品に乗せると、<b>使っている所の2枚目</b>にふわっと替わる。開かなくても、大きさや雰囲気まで分かる。服なら着た所、箱なら開けた所を2枚目に。2枚とも先に読みこんでおくと、替わる時に白くならない。',
+  prompt:'あかりの通販の商品一覧で、写真にマウスを乗せると、消えているランプの写真から、暗い部屋でともった写真へ0.45秒で替わるようにして。2枚を同じ場所に重ねて opacity で替えて。指の画面では、押すたびに2枚を行き来させて。',
+  html:`
+    <button type="button" aria-pressed="false">
+      <span class="photo">
+        <svg class="one" viewBox="0 0 130 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-40 0h210v150H-40z" fill="#cfd6d8"/>
+          <path d="M-40 122h210v28H-40z" fill="#b3bdc0"/><use href="#wd-lamp-hang" color="#22262a"/>
+          <path d="M47 112h36q-2 14-12 14H59q-10 0-12-14z" fill="#fff"/></svg>
+        <svg class="two" viewBox="0 0 130 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-40 0h210v150H-40z" fill="#2a1a17"/>
+          <path d="M32 68h66l44 82H-12z" fill="#ffc56b" opacity=".32"/><path d="M-40 122h210v28H-40z" fill="#6b3f22"/>
+          <ellipse cx="65" cy="128" rx="58" ry="11" fill="#ffd48a" opacity=".75"/><use href="#wd-lamp-hang" color="#8d6a52"/>
+          <ellipse cx="65" cy="68" rx="33" ry="5" fill="#fff1c9"/><path d="M47 112h36q-2 14-12 14H59q-10 0-12-14z" fill="#fff8e8"/>
+          <path d="M58 106q-3-5 0-9t0-9M71 106q-3-5 0-9t0-9" fill="none" stroke="#fff1c9" stroke-width="1.6" opacity=".7"/></svg>
+      </span>
+      <b>銅のつり灯り</b><em>24,200円</em>
+    </button>
+    <button type="button" aria-pressed="false">
+      <span class="photo">
+        <svg class="one" viewBox="0 0 130 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-40 0h210v150H-40z" fill="#dcd3cf"/>
+          <path d="M-40 122h210v28H-40z" fill="#c3b6b0"/><use href="#wd-lamp-desk" color="#fdfbf7"/></svg>
+        <svg class="two" viewBox="0 0 130 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-40 0h210v150H-40z" fill="#1c2430"/>
+          <circle cx="65" cy="64" r="72" fill="#ffc56b" opacity=".16"/><circle cx="65" cy="64" r="52" fill="#ffc56b" opacity=".22"/>
+          <path d="M-40 122h210v28H-40z" fill="#4c3528"/><ellipse cx="65" cy="127" rx="52" ry="8" fill="#ffd48a" opacity=".55"/>
+          <path d="M94 119h36v8H94z" fill="#a33b2b"/><path d="M98 111h29v8H98z" fill="#e9dcc0"/><use href="#wd-lamp-desk" color="#ffe3a3"/></svg>
+      </span>
+      <b>枕もとの灯り</b><em>16,500円</em>
+    </button>
+    <svg class="parts" width="0" height="0" aria-hidden="true">
+      <defs>
+        <g id="wd-lamp-hang"><path d="M65 0v30" stroke="currentColor" stroke-width="2"/><path d="M58 28h14v9H58z" fill="currentColor"/>
+          <path d="M57 36h16q24 8 26 32H31q2-24 26-32z" fill="#b86a3c"/><path d="M57 36h8q-20 8-24 32H31q2-24 26-32z" fill="#d68b58"/></g>
+        <g id="wd-lamp-desk"><path d="M60 70h10l3 48H57z" fill="#b58a3a"/><path d="M44 117h42q4 0 4 5v2H40v-2q0-5 4-5z" fill="#b58a3a"/>
+          <path d="M27 76q0-38 38-38t38 38q0 4-4 4H31q-4 0-4-4z" fill="currentColor"/></g>
+      </defs>
+    </svg>`,
+  css:`
+    .wd-lamp{ --time:.45s; display:grid; grid-template-columns:repeat(2, minmax(0, 190px)); justify-content:center; gap:12px; padding:12px 12px 10px; background:#fff; color:#2b2320; font-family:"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+
+    /* ここが主役：2枚を同じ場所に重ねておき、上の1枚の濃さだけを変える */
+    .wd-lamp .photo svg{ position:absolute; inset:0; width:100%; height:100%; }
+    .wd-lamp .two{ opacity:0; transition:opacity var(--time); }
+    .wd-lamp:not(.touch) button:hover .two,          /* マウス：乗せている間 */
+    .wd-lamp button:focus-visible .two,              /* キーボード：移ってきた時 */
+    .wd-lamp button[aria-pressed=true] .two{ opacity:1; }   /* 指：押すたびに行き来 */
+
+    .wd-lamp button:first-child .two{ animation:wd-lamp-hint 2.4s .5s; }   /* はじめに1回だけ、替わる所を見せる */
+    @keyframes wd-lamp-hint{ 20%, 80%{ opacity:1; } }
+
+    .wd-lamp button{ display:grid; grid-template-rows:1fr auto auto; min-width:0; padding:0; border:0; background:none; font:inherit; text-align:left; cursor:pointer; }
+    .wd-lamp .parts{ position:absolute; }
+    .wd-lamp .photo{ position:relative; overflow:hidden; margin-bottom:7px; }
+    .wd-lamp b{ font-size:15px; font-weight:600; line-height:1.4; }
+    .wd-lamp em{ font-size:13.5px; font-style:normal; line-height:1.4; }
+    .wd-lamp button:focus-visible{ outline:3px solid #a8561f; outline-offset:3px; }
+    @media (prefers-reduced-motion:reduce){ .wd-lamp button .two{ transition:none; animation:none; } }`,
+  js:(root) => {
+    const buttons = [...root.querySelectorAll('button')];
+    root.addEventListener('pointerover', (e) => root.classList.toggle('touch', e.pointerType !== 'mouse'));
+    buttons.forEach((b) => b.addEventListener('click', () => {
+      if (root.classList.contains('touch')) b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+    }));
+    // 動きを減らす設定：はじめから1つをともしておき、2枚のちがいを見せる
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) buttons[0].setAttribute('aria-pressed', 'true');
+  },
+}),
+
+/* ---------- 4. 横に並んだ写真が伸びる ---------- */
+WD.item({
+  cls:'wd-lake', name:'横に並んだ写真が伸びる', en:'expanding image accordion', tags:['写真','宿・観光'], hint:'季節に乗せる',
+  desc:'細く並んだ写真の<b>1枚だけが横に広がり、ほかは細くなる</b>。せまい場所で何枚も見せられ、選んだ1枚は大きく見える。季節・部屋・コースの紹介に。広げても写真が横にのびないよう、中の絵の幅は変えない。',
+  prompt:'湖畔の宿の春夏秋冬の写真4枚を横に並べて。乗せた1枚が0.55秒で5倍の幅に広がり、ほかは細くなるように。flex-grow で動かして、写真は幅を固定して真ん中を見せて、ゆがまないようにして。細い時は季節の1字だけ、広い時は催しの名前も出して。',
+  html:`
+    <button type="button" class="haru"><svg viewBox="0 0 440 230" aria-hidden="true"><use href="#wd-lake-view"/><g fill="#f7b9c6">
+      <circle cx="150" cy="4" r="30"/><circle cx="196" cy="12" r="24"/><circle cx="238" cy="0" r="26"/><circle cx="276" cy="10" r="16"/>
+      <circle cx="104" cy="16" r="30"/><circle cx="318" cy="2" r="20"/><circle cx="188" cy="70" r="3"/><circle cx="262" cy="58" r="3"/>
+      <circle cx="236" cy="104" r="3"/><circle cx="160" cy="96" r="3"/></g><path d="M196 160h48l-7 12h-34z" fill="#5b3a2c"/>
+      <path d="M212 160v-14h16v14" fill="none" stroke="#5b3a2c" stroke-width="3"/></svg><b>春</b><span>桜の舟遊び</span></button>
+    <button type="button" class="natsu"><svg viewBox="0 0 440 230" aria-hidden="true"><use href="#wd-lake-view"/>
+      <path d="M88 66q-22 0-22-17t20-17q4-22 28-20 12-14 30-4 24-4 24 15 20 2 18 23-2 20-22 20z" fill="#fff"/><path d="M208 162h36l-7 10h-22z" fill="#e8472f"/>
+      <path d="M227 159v-44q22 22 20 42zM223 159v-36q-15 18-15 34z" fill="#fff"/></svg><b>夏</b><span>朝凪と帆船</span></button>
+    <button type="button" class="aki"><svg viewBox="0 0 440 230" aria-hidden="true"><use href="#wd-lake-view"/>
+      <path d="M66 139V124q13-17 26 -2q11-15 22 3q14-18 28 -4q12-16 24 2q11-15 22 -3q14-18 28 4q11-15 22 -4q13-17 26 2q12-16 24 -2q14-18 28 4q11-15 22 -3q13-17 26 3V139z" fill="#c93f1c"/>
+      <path d="M92 139V134q9-13 18 1q11-15 22 -2q8-12 16 2q10-14 20 -1q9-13 18 2q12-16 24 -3q8-12 16 2q10-14 20 1q11-15 22 -2q9-13 18 2q10-14 20 -1q11-15 22 1V139z" fill="#f0a22a"/>
+      </svg><b>秋</b><span>紅葉と新そば</span></button>
+    <button type="button" class="fuyu"><svg viewBox="0 0 440 230" aria-hidden="true"><use href="#wd-lake-view"/><g fill="#fff">
+      <path d="M90 138l60-16 70 12 66-12 70 16z"/><circle cx="214" cy="30" r="3"/><circle cx="236" cy="62" r="2.5"/><circle cx="196" cy="84" r="2.5"/>
+      <circle cx="170" cy="40" r="3"/><circle cx="262" cy="22" r="3"/><circle cx="282" cy="78" r="3"/><circle cx="140" cy="78" r="2.5"/>
+      <circle cx="316" cy="46" r="3"/><circle cx="224" cy="104" r="2"/><circle cx="120" cy="24" r="3"/></g></svg><b>冬</b><span>雪見風呂</span></button>
+    <svg class="parts" width="0" height="0" aria-hidden="true">
+      <defs>
+        <g id="wd-lake-view">
+          <path d="M0 0h440v230H0z" fill="var(--sky)"/>
+          <path d="M60 138 164 62 190 78 222 40 262 82 284 70 390 138Z" fill="var(--far)"/>
+          <path d="M222 40 194 74 208 70 220 80 232 68 252 72Z" fill="var(--cap)"/>
+          <path d="M0 116Q60 92 124 118T250 124 356 112 440 122V142H0Z" fill="var(--near)"/>
+          <path d="M0 138h440v92H0z" fill="var(--lake)"/>
+          <path d="M120 150h96M236 158h84M170 170h70M96 178h60M260 184h90" stroke="var(--sky)" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>
+        </g>
+      </defs>
+    </svg>`,
+  css:`
+    .wd-lake{ --time:.55s; display:flex; gap:3px; background:#fff; }
+
+    /* ここが主役：広さの割合（flex-grow）を 1 から 5 へ。残りの写真は、ひとりでにゆずる */
+    .wd-lake button{ flex:1 1 0; transition:flex-grow var(--time) cubic-bezier(.3,.8,.2,1); }
+    .wd-lake button[aria-expanded=true]{ flex-grow:5; }
+    /* 写真の幅は変えずに、真ん中を見せる */
+    .wd-lake button > svg{ position:absolute; left:50%; top:0; width:440px; height:230px; margin-left:-220px; }
+
+    .wd-lake .haru{ --sky:#d5e8ea; --far:#8fb0b8; --cap:#fff; --near:#7da06a; --lake:#a9cdd2; --band:#3c6670; }
+    .wd-lake .natsu{ --sky:#4d9fc9; --far:#2f6d8f; --cap:#2f6d8f; --near:#23643f; --lake:#2b7fa3; --band:#124c6b; }
+    .wd-lake .aki{ --sky:#f2d9a8; --far:#8c6a5a; --cap:#8c6a5a; --near:#a8432a; --lake:#5f7f86; --band:#6f2a1b; }
+    .wd-lake .fuyu{ --sky:#8b9bab; --far:#c5d0d9; --cap:#fff; --near:#5d6f7c; --lake:#4b5f70; --band:#28363f; }
+    .wd-lake .parts{ position:absolute; }
+    .wd-lake button{ position:relative; min-width:44px; padding:0; border:0; overflow:hidden; background:var(--band); color:#fff; font-family:"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; cursor:pointer; }
+    .wd-lake button::after{ content:""; position:absolute; inset:auto 0 0; height:52px; background:var(--band); }
+    .wd-lake b, .wd-lake span{ position:absolute; bottom:0; z-index:1; line-height:52px; white-space:nowrap; }
+    .wd-lake b{ left:0; width:44px; font-size:23px; font-weight:600; text-align:center; }
+    .wd-lake span{ left:46px; font-size:15px; opacity:0; transition:opacity .2s; }
+    .wd-lake [aria-expanded=true] span{ opacity:1; transition:opacity .3s .25s; }
+    .wd-lake button:focus-visible{ outline:4px solid #ffd23f; outline-offset:-4px; }
+    @media (prefers-reduced-motion:reduce){ .wd-lake *{ transition:none !important; } }`,
+  js:(root) => {
+    const buttons = [...root.querySelectorAll('button')];
+    const open = (b) => buttons.forEach((x) => x.setAttribute('aria-expanded', String(x === b)));
+    buttons.forEach((b) => ['pointerenter', 'focus', 'click'].forEach((type) => b.addEventListener(type, () => open(b))));
+    open(buttons[0]);
+  },
+}),
+
+/* ---------- 5. 前と後を比べるつまみ ---------- */
+WD.item({
+  cls:'wd-paint', name:'前と後を比べるつまみ', en:'before / after comparison slider', tags:['リフォーム','range'], hint:'線を左右に引く',
+  desc:'同じ所で撮った2枚を重ね、<b>境目の線を左右に引いて</b>見比べる。塗りかえ・片づけ・写真の補正など、変わったことが売りの仕事に。2枚は、立つ所と向きをそろえて撮るのが大事。',
+  prompt:'外壁の塗りかえの、前と後の写真を重ねて、線を左右に引くと見比べられるようにして。上の写真を clip-path: inset() で切り、位置は透明にした input type="range" から取って、矢印キーでも動くように。開いた時に1回だけ線が左右に動いて、引けることを知らせて。',
+  html:`
+    <div class="photo" aria-hidden="true">
+      <svg class="before" viewBox="0 0 520 184" preserveAspectRatio="xMidYMid slice"><use href="#wd-paint-house"/>
+        <path d="M176 84l9 16-6 12 10 18M330 96l-8 14 8 10-6 16M250 78l5 12-5 8" fill="none" stroke="#6f6350" stroke-width="2"/>
+        <path d="M172 74h20v26q-3 9-7 0-4 12-8 0-3 6-5 0zM318 74h26v20q-4 12-8 2-5 14-10 0-4 6-8 0z" fill="#8f8168"/>
+          <path d="M204 50l26-14 12 12zM300 44l18 14h-26z" fill="#a5583a"/></svg>
+      <svg class="after" viewBox="0 0 520 184" preserveAspectRatio="xMidYMid slice"><use href="#wd-paint-house"/></svg>
+    </div>
+    <i class="line" aria-hidden="true"></i>
+    <b class="was">前</b><b class="now">後</b>
+    <input type="range" min="0" max="100" value="50" aria-label="前と後の境目">
+    <p>築28年の家　外壁と屋根<b>14日間</b></p>
+    <svg width="0" height="0" aria-hidden="true">
+      <defs>
+        <g id="wd-paint-house">
+          <path d="M0 0h520v184H0z" fill="#b9dcec"/><path d="M0 158h520v26H0z" fill="var(--grass)"/>
+          <path d="M40 158v-34q0-22 20-22t20 22v34zM434 158v-46q0-26 24-26t24 26v46z" fill="var(--tree)"/>
+          <path d="M172 72h176v88H172z" fill="var(--wall)"/><path d="M150 76 212 28h96l62 48z" fill="var(--roof)"/>
+          <path d="M238 104h38v56h-38z" fill="var(--door)"/><path d="M190 96h34v32h-34zM292 96h40v32h-40z" fill="#5f7f92" stroke="var(--trim)" stroke-width="5"/>
+          <path d="M207 96v32M312 96v32" stroke="var(--trim)" stroke-width="3"/><path d="M230 98h54v6h-54z" fill="var(--roof)"/>
+            <circle cx="269" cy="134" r="2.5" fill="#ffd23f"/>
+        </g>
+      </defs>
+    </svg>`,
+  css:`
+    @property --wd-paint-at{ syntax:"<number>"; inherits:true; initial-value:50; }
+    .wd-paint{ --navy:#12336b; --edge:calc(22px + (100% - 44px) * var(--wd-paint-at) / 100); background:var(--navy); color:#fff; }
+
+    /* ここが主役：後の写真を、境目より右だけ見せる。境目の値は range のつまみと同じ */
+    .wd-paint .after{ clip-path:inset(0 0 0 var(--edge)); }
+    .wd-paint .line{ left:var(--edge); }
+
+    /* 開いた時に1回だけ、引けることを知らせる */
+    .wd-paint.hint{ animation:wd-paint-hint 2s .5s ease-in-out; }
+    @keyframes wd-paint-hint{ 30%{ --wd-paint-at:78; } 70%{ --wd-paint-at:22; } }
+
+    .wd-paint .before{ --wall:#c3b392; --roof:#857a6d; --door:#7a6a55; --trim:#a39678; --grass:#a9a878; --tree:#7f8d62; }
+    .wd-paint .after{ --wall:#fff; --roof:#12336b; --door:#c93f23; --trim:#12336b; --grass:#79a94f; --tree:#3f7d49; }
+    .wd-paint .photo, .wd-paint input{ position:absolute; inset:0 0 46px; width:100%; height:184px; margin:0; }
+    .wd-paint .photo svg{ position:absolute; inset:0; width:100%; height:100%; }
+    .wd-paint .line{ position:absolute; top:0; width:4px; height:184px; margin-left:-2px; background:#fff; }
+    .wd-paint .line::before{ content:""; position:absolute; left:50%; top:50%; width:44px; height:44px; margin:-22px; border-radius:50%; background:#fff; }
+    .wd-paint .line::after{ content:""; position:absolute; left:50%; top:50%; width:22px; height:12px; margin:-6px -11px; background:var(--navy); clip-path:polygon(0 50%, 36% 0, 36% 100%, 0 50%, 100% 50%, 64% 0, 64% 100%, 100% 50%); }
+    .wd-paint .was, .wd-paint .now{ position:absolute; left:0; top:0; padding:3px 12px; background:var(--navy); font-size:15px; }
+    .wd-paint .now{ left:auto; right:0; background:#c93f23; }
+    .wd-paint input{ appearance:none; background:none; cursor:ew-resize; touch-action:pan-y; }
+    .wd-paint input::-webkit-slider-thumb{ appearance:none; width:44px; height:184px; background:transparent; }
+    .wd-paint input::-moz-range-thumb{ width:44px; height:184px; border:0; background:transparent; }
+    .wd-paint input:focus-visible{ outline:4px solid #ffd23f; outline-offset:-4px; }
+    .wd-paint p{ position:absolute; inset:auto 0 0; display:flex; justify-content:space-between; margin:0; padding:0 14px; font-size:14px; font-weight:700; line-height:46px; }
+    .wd-paint p b{ font-size:17px; }
+    @media (prefers-reduced-motion:reduce){ .wd-paint.hint{ animation:none; } }`,
+  js:(root) => {
+    const input = root.querySelector('input');
+    root.classList.add('hint');
+    const stop = () => root.classList.remove('hint');
+    input.addEventListener('pointerdown', stop);
+    input.addEventListener('input', () => { stop(); root.style.setProperty('--wd-paint-at', input.value); });
+  },
+}),
+
+/* ---------- 6. キーボードの枠が、すべって移る ---------- */
+WD.item({
+  cls:'wd-frame', name:'キーボードの枠が、すべって移る', en:'sliding focus ring', tags:['キーボード','使いやすさ'], hint:'Tab キーで移る',
+  desc:'<kbd>Tab</kbd> キーで次のボタンへ移る時、<b>枠が大きさを変えながらすべって付いていく</b>。どこから来て、いまどこにいるかを見失わない。テレビや券売機の画面、キーボードで使う道具に。マウスで押した時は出さない。',
+  prompt:'美術館の券売機の画面で、Tab キーで券のボタンを移ると、黄色い太い枠が次のボタンの位置と大きさまで0.22秒ですべって移るようにして。枠は1つだけ作り、:focus-visible の時だけ出して。ボタンの大きさがまちまちでも合うようにして。',
+  html:`
+    <h5>観覧券<small role="status">券を選ぶ</small></h5>
+    <div class="tickets">
+      <button type="button" class="big" data-yen="1400"><b>一般</b>1,400円</button>
+      <button type="button" data-yen="900"><b>大学生</b>900円</button>
+      <button type="button" data-yen="500"><b>高校生</b>500円</button>
+      <button type="button" class="wide" data-yen="600"><b>音声ガイド</b>600円</button>
+    </div>
+    <div class="bottom"><button type="button" class="key"><kbd>Tab</kbd>次へ移る</button><span>中学生までは無料</span></div>
+    <i class="ring" aria-hidden="true"></i>`,
+  css:`
+    .wd-frame{ --wall:#123d34; --ring:#ffcf2e; --time:.22s; background:var(--wall); color:#fff; }
+
+    /* ここが主役：枠は1つだけ。いまのボタンの位置と大きさを受け取って、そこまで移る */
+    .wd-frame .ring{
+      position:absolute; left:0; top:0; z-index:1; pointer-events:none;
+      width:var(--w); height:var(--h); transform:translate(var(--x), var(--y));
+      border:5px solid var(--ring); opacity:0;
+      transition:transform var(--time) cubic-bezier(.3,.8,.2,1), width var(--time), height var(--time), opacity .15s;
+    }
+    .wd-frame .ring.on{ opacity:1; }
+    .wd-frame button:focus-visible{ outline:none; }   /* すべる枠が代わりをする */
+
+    .wd-frame h5{ display:flex; justify-content:space-between; align-items:baseline; margin:0; padding:9px 16px 7px; font:600 19px/1.4 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:.1em; }
+    .wd-frame small{ font:700 14px/1.4 system-ui, -apple-system, "Yu Gothic UI", sans-serif; letter-spacing:0; }
+    .wd-frame .tickets{ display:grid; grid-template:66px 56px / 1.15fr 1fr 1fr; gap:8px; padding:0 16px; }
+    .wd-frame .big{ grid-row:span 2; }
+    .wd-frame .wide{ grid-column:span 2; }
+    .wd-frame .tickets button{ display:grid; align-content:center; justify-items:start; min-width:0; padding:0 10px; border:0; background:#fff; color:var(--wall); font-size:13.5px; line-height:1.45; font-variant-numeric:tabular-nums; cursor:pointer; }
+    .wd-frame .tickets b{ font-size:15px; }
+    .wd-frame .big b{ font-size:26px; }
+    .wd-frame .tickets button[aria-pressed=true]{ background:#f0785a; color:#1d120e; }
+    .wd-frame .bottom{ position:absolute; inset:auto 16px 6px; display:flex; justify-content:space-between; align-items:center; font-size:12.5px; }
+    .wd-frame .key{ min-height:44px; padding:0 10px 0 0; border:0; background:none; font-size:13px; font-weight:700; cursor:pointer; }
+    .wd-frame kbd{ margin-right:8px; padding:4px 9px 6px; border-radius:4px; background:#fff; box-shadow:inset 0 -3px #b9c9c4; color:var(--wall); font:700 13px/1.4 inherit; }
+    @media (prefers-reduced-motion:reduce){ .wd-frame .ring{ transition:none; } }`,
+  js:(root) => {
+    const ring = root.querySelector('.ring'), next = root.querySelector('.key'), total = root.querySelector('small');
+    const tickets = [...root.querySelectorAll('.tickets button')];
+    let at = null, tour = 0;
+    const move = (b) => {
+      const a = root.getBoundingClientRect(), r = b.getBoundingClientRect(), pad = 7;   // 7px 外側を囲む
+      if (!ring.classList.contains('on')) ring.style.transition = 'opacity .15s';       // はじめて出る時は、すべらせない
+      ring.style.setProperty('--x', `${r.left - a.left - pad}px`);
+      ring.style.setProperty('--y', `${r.top - a.top - pad}px`);
+      ring.style.setProperty('--w', `${r.width + pad * 2}px`);
+      ring.style.setProperty('--h', `${r.height + pad * 2}px`);
+      void ring.offsetWidth;
+      ring.style.transition = '';
+      ring.classList.add('on');
+      at = b;
+    };
+    root.addEventListener('focusin', (e) => {
+      clearInterval(tour);
+      if (e.target.matches(':focus-visible')) return move(e.target);
+      if (e.target !== next){ ring.classList.remove('on'); at = e.target; }   // マウスで押した時は出さない
+    });
+    root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget)) ring.classList.remove('on'); });
+    // 指やマウスの人のために、Tab キーの代わり
+    next.addEventListener('click', () => {
+      clearInterval(tour);
+      move(tickets[(tickets.indexOf(at) + 1) % tickets.length]);
+    });
+    tickets.forEach((b) => b.addEventListener('click', () => {
+      b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+      const yen = tickets.filter((x) => x.getAttribute('aria-pressed') === 'true').reduce((n, x) => n + +x.dataset.yen, 0);
+      total.textContent = yen ? `合計 ${yen.toLocaleString()}円` : '券を選ぶ';
+    }));
+    const size = new ResizeObserver(() => { if (ring.classList.contains('on')) move(at); });
+    size.observe(root);
+    // 触るまでは、枠がひと回りして見せる
+    move(tickets[0]);
+    let n = 0;
+    if (!matchMedia('(prefers-reduced-motion:reduce)').matches) tour = setInterval(() => { move(tickets[++n % 4]); if (n === 4) clearInterval(tour); }, 800);
+    return () => { clearInterval(tour); size.disconnect(); };
+  },
+  source:[['MDN :focus-visible', 'https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Selectors/:focus-visible']], checked:SEEN,
 }),
 ] });
 
