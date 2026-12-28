@@ -29,7 +29,7 @@ WD.item({
     .wd-sub li > *{ padding:7px 7px; line-height:1.45; word-break:keep-all; overflow-wrap:anywhere; }
     .wd-sub b{ font-size:13px; }
     .wd-sub span{ font-size:12px; border-top:1px solid #d9b98a; }
-    .wd-sub em{ font:700 15px/1.4 inherit; font-style:normal; font-weight:700; border-top:1px solid #d9b98a; font-variant-numeric:tabular-nums; }
+    .wd-sub em{ font-size:15px; font-style:normal; font-weight:700; line-height:1.4; border-top:1px solid #d9b98a; font-variant-numeric:tabular-nums; }
     .wd-sub button{ position:relative; min-height:44px; padding:0 14px 0 34px; border:0; border-radius:3px; background:var(--ink); color:#fff; font-size:13px; font-weight:700; cursor:pointer; }
     .wd-sub button::before{ content:""; position:absolute; left:12px; top:50%; width:14px; height:14px; margin-top:-7px; border:2px solid #fff; border-radius:2px; }
     .wd-sub button[aria-pressed=true]::before{ background:linear-gradient(#fff 0 0) center / 6px 6px no-repeat; }
@@ -55,7 +55,7 @@ WD.item({
       <path d="M74 4c10 0 15 6 20 14l46 86c8 16 0 28-16 28H24C8 132 0 120 8 104l46-86C59 10 64 4 74 4z" fill="#fff"/>
       <path d="M46 78h56v54H46z" fill="#1d2320"/>
     </svg>
-    <p>おにぎりは、にぎりすぎない。手のひらで転がして、かどを三つ付けるだけ。ほろりとほどけるくらいがいい。海苔は、食べる時に巻く。</p>
+    <p>おにぎりは、にぎりすぎない。手のひらで転がし、かどを三つ付ける。ほろりとほどければいい。海苔は、食べる時に。</p>
     <button type="button" aria-pressed="true">形に沿わせる</button>`,
   css:`
     .wd-nigiri{ --nori:#1d2320; padding:14px 14px 0; background:#f4b92e; color:var(--nori); }
@@ -74,7 +74,7 @@ WD.item({
     .wd-nigiri button{ position:absolute; right:12px; bottom:10px; min-height:44px; padding:0 14px 0 34px; border:0; border-radius:4px; background:var(--nori); color:#fff; font-size:13px; font-weight:700; cursor:pointer; }
     .wd-nigiri button::before{ content:""; position:absolute; left:13px; top:50%; margin-top:-6px; border:solid transparent; border-width:0 7px 12px; border-bottom-color:#fff; opacity:.35; }
     .wd-nigiri button[aria-pressed=true]::before{ opacity:1; }
-    .wd-nigiri button:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+    .wd-nigiri button:focus-visible{ outline:3px solid var(--nori); outline-offset:2px; }
     @media (prefers-reduced-motion:reduce){ .wd-nigiri .nigiri{ transition:none; } }`,
   js:(root) => {
     const button = root.querySelector('button');
@@ -116,7 +116,7 @@ WD.item({
     .wd-count .extra{ background:#fff3c2; animation:wd-count-in .35s cubic-bezier(.2,.8,.2,1); }
     .wd-count label{ position:absolute; right:14px; top:4px; display:flex; gap:6px; align-items:center; min-height:44px; font-size:13px; font-weight:700; cursor:pointer; }
     .wd-count input{ width:18px; height:18px; margin:0; accent-color:var(--ink); }
-    .wd-count input:focus-visible{ outline:3px solid var(--egg); outline-offset:2px; }
+    .wd-count input:focus-visible{ outline:3px solid var(--ink); outline-offset:2px; }
     @keyframes wd-count-in{ from{ opacity:0; transform:translateY(-10px); } }
     @media (prefers-reduced-motion:reduce){ .wd-count .extra{ animation:none; } }`,
   js:(root) => {
@@ -182,14 +182,16 @@ WD.item({
       if (b) tip.textContent = `${b.dataset.a}を使っています`;
     };
     dishes.forEach((b) => b.addEventListener('click', () => open(b.getAttribute('aria-expanded') === 'true' ? null : b)));
-    root.addEventListener('keydown', (e) => { if (e.key === 'Escape') open(null); });
-    const outside = (e) => { if (!e.target.closest('button')) open(null); };   // 外を押したら閉じる
+    // 外を押すか、Esc で閉じる
+    const outside = (e) => { if (!root.contains(e.target) || !e.target.closest('button')) open(null); };
+    const esc = (e) => { if (e.key === 'Escape') open(null); };
     document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', esc);
 
     // 見本のため：棚を動かして、吹き出しが付いてくる所と、反対の側へ出る所を見せる
     move.addEventListener('click', () => { move.textContent = shelf.classList.toggle('up') ? '棚を下げる' : '棚を上げる'; });
     open(dishes[1]);
-    return () => document.removeEventListener('pointerdown', outside);
+    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', esc); };
   },
   source:[['Web Platform Status（anchor positioning）', 'https://webstatus.dev/features/anchor-positioning'], ['MDN CSS アンカー位置指定', 'https://developer.mozilla.org/ja/docs/Web/CSS/Guides/Anchor_positioning/Using']], checked:SEEN,
   meta:[['使えるブラウザ', '2026年12月に、主なブラウザの全部がそろった。まだ新しいので、使えない時の置き場所も書いておく']],
@@ -237,9 +239,9 @@ WD.item({
     .wd-mix button:hover{ background:var(--deep); }
     .wd-mix button:focus-visible{ outline:3px solid var(--deep); outline-offset:3px; }
 
-    .wd-mix fieldset{ display:flex; align-items:center; gap:0 4px; min-width:0; margin:0; padding:9px 18px 9px; border:0; font-size:12.5px; }
+    .wd-mix fieldset{ display:flex; align-items:center; gap:0 4px; min-width:0; margin:0; padding:7px 18px 6px; border:0; font-size:12.5px; }
     .wd-mix legend{ float:left; margin-right:4px; padding:0; font-weight:700; white-space:nowrap; }
-    .wd-mix label{ display:grid; justify-items:center; gap:3px; min-width:44px; padding-top:4px; cursor:pointer; white-space:nowrap; }
+    .wd-mix label{ display:grid; justify-items:center; gap:9px; min-width:44px; padding-top:4px; cursor:pointer; white-space:nowrap; }
     .wd-mix input{ appearance:none; width:30px; height:30px; margin:0; border-radius:50%; background:var(--c); box-shadow:0 0 0 0 #fff, 0 0 0 0 var(--c); transition:box-shadow .2s; cursor:pointer; }
     .wd-mix input:checked{ box-shadow:0 0 0 2px #fff, 0 0 0 4px var(--c); }
     .wd-mix input:focus-visible{ outline:3px solid #111; outline-offset:6px; }
@@ -274,7 +276,7 @@ WD.item({
     </form>`,
   css:`
     .wd-late{ --post:#b3122a; --ink:#23262b; padding:7px 14px; background:#cfa873; color:var(--ink); }
-    .wd-late form{ height:100%; margin:0; padding:12px 16px 0; background:linear-gradient(#1c4f8f 0 0) 0 0 / 100% 8px no-repeat, #fff; }
+    .wd-late form{ height:100%; margin:0; padding:11px 16px 0; background:linear-gradient(#1c4f8f 0 0) 0 0 / 100% 8px no-repeat, #fff; }
     .wd-late p{ visibility:hidden; }
 
     /* はじめから赤い：まだ何も打っていない欄も「まちがい」と数える */
@@ -287,6 +289,7 @@ WD.item({
 
     .wd-late fieldset{ min-width:0; margin:0; padding:0; border:0; }
     .wd-late legend{ padding:0; font-size:15px; font-weight:700; line-height:1.5; }
+    .wd-late .field + .field{ margin-top:5px; }
     .wd-late label{ display:block; margin:1px 0 2px; font-size:13px; font-weight:700; }
     .wd-late small{ margin-left:4px; color:#5b616b; font-size:12px; font-weight:400; }
     .wd-late input{ width:100%; max-width:220px; height:44px; padding:0 12px; border:2px solid #767d88; border-radius:4px; background:#fff; font-size:16px; letter-spacing:.08em; font-variant-numeric:tabular-nums; }

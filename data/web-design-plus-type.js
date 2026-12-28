@@ -125,7 +125,7 @@ WD.item({
     .wd-obi button{ width:44px; height:44px; padding:0; border:2px solid var(--ink); border-left-width:0; background:var(--wall); font-size:16px; font-weight:700; cursor:pointer; }
     .wd-obi button:first-child{ border-left-width:2px; }
     .wd-obi button[aria-pressed=true]{ background:var(--ink); color:#fff; }
-    .wd-obi button:focus-visible{ position:relative; outline:3px solid var(--band); outline-offset:2px; }
+    .wd-obi button:focus-visible{ position:relative; outline:3px solid var(--ink); outline-offset:2px; }
     @media (prefers-reduced-motion:reduce){ .wd-obi :is(article, span, svg), .wd-obi span::after{ animation:none !important; } }`,
   js:(root) => {
     const pages = [...root.querySelectorAll('article')], buttons = [...root.querySelectorAll('button')];
@@ -134,7 +134,8 @@ WD.item({
       buttons.forEach((x, k) => x.setAttribute('aria-pressed', String(k === i)));
       // 動いている途中で次を押された時は、出かけの題を残さない
       const settled = (p) => p.classList.contains('on') && p.getAnimations({ subtree:true }).every((a) => a.playState === 'finished');
-      pages.forEach((p, k) => { p.className = k === i ? 'on' : settled(p) ? 'off' : ''; });
+      const next = pages.map((p, k) => k === i ? 'on' : p.className === 'on' ? (settled(p) ? 'off' : '') : p.className);
+      pages.forEach((p, k) => { p.className = next[k]; });
     }));
   },
 }),
@@ -237,7 +238,7 @@ WD.item({
     .wd-zure label{ position:absolute; inset:auto 0 0; display:flex; align-items:center; gap:10px; height:48px; padding:0 16px; border-top:2px solid var(--teal); font-size:14px; font-weight:700; }
     .wd-zure input{ flex:1; min-width:0; height:44px; margin:0; accent-color:var(--vermilion); cursor:pointer; }
     .wd-zure output{ width:36px; text-align:right; font-variant-numeric:tabular-nums; }
-    .wd-zure input:focus-visible{ outline:3px solid var(--vermilion); outline-offset:-4px; }
+    .wd-zure input:focus-visible{ outline:3px solid var(--teal); outline-offset:0; }
     @media (prefers-reduced-motion:reduce){ .wd-zure .color{ animation:none; } }`,
   js:(root) => {
     const range = root.querySelector('input'), out = root.querySelector('output');
@@ -390,7 +391,7 @@ WD.item({
     .wd-mokuji nav a{ position:relative; display:grid; align-items:center; height:50px; padding-left:16px; color:inherit; font-size:14px; font-weight:700; text-decoration:none; transition:color .2s; }
     .wd-mokuji nav a[aria-current]{ background:var(--ink); color:#fff; transition:color .2s, background 0s .25s; }
     .wd-mokuji .now{ position:absolute; left:0; right:-8px; top:50px; height:50px; background:var(--ink); clip-path:polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%); transform:translateY(calc(var(--i, 0) * 100%)); transition:transform .25s cubic-bezier(.3,0,.1,1); }
-    .wd-mokuji nav a:focus-visible, .wd-mokuji .view:focus-visible{ outline:3px solid var(--mark); outline-offset:-3px; }
+    .wd-mokuji nav a:focus-visible, .wd-mokuji .view:focus-visible{ outline:3px solid #c94f00; outline-offset:-3px; }
 
     .wd-mokuji .view{ position:relative; min-width:0; overflow-y:auto; }
     .wd-mokuji section{ min-height:214px; padding:14px 14px 0 22px; }
@@ -446,7 +447,7 @@ WD.item({
       <div class="steps">
         <section class="now"><h5>骨を組む</h5><p>しなりの合う骨を、8本組む。</p></section>
         <section><h5>布を張る</h5><p>三角の布を縫い、骨の先にとめる。</p></section>
-        <section><h5>手元を付ける</h5><p>曲げた桜の木を、手になじむまで削る。</p></section>
+        <section><h5>手元を付ける</h5><p>曲げた桜の木を、手になじむ形に。</p></section>
         <section><h5>雨をかける</h5><p>最後に水をかけ、もれが無いか見る。</p></section>
       </div>
     </div>`,
@@ -457,7 +458,7 @@ WD.item({
     /* ここが主役：図だけが、枠の上にはり付いたまま残る */
     .wd-kasa svg{ position:sticky; top:0; width:100%; height:250px; }
 
-    .wd-kasa section{ padding:30px 14px 30px 4px; opacity:.35; transition:opacity .3s; }
+    .wd-kasa section{ padding:30px 14px 30px 4px; opacity:.55; transition:opacity .3s; }
     .wd-kasa section:first-child{ padding-top:82px; } .wd-kasa section:last-child{ padding-bottom:86px; }   /* はじめと終わりの文も、真ん中に来るように */
     .wd-kasa section.now{ opacity:1; }
     .wd-kasa h5{ margin:0 0 6px; font:700 21px/1.4 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; }
@@ -586,7 +587,7 @@ WD.item({
     </ul>`,
   css:`
     .wd-manaka{ --yellow:#f8c724; --ink:#1b1a14; background:var(--yellow); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif; }
-    .wd-manaka ul{ height:100%; margin:0; padding:55px 0; overflow-y:auto; scroll-snap-type:y proximity; list-style:none; }
+    .wd-manaka ul{ height:100%; margin:0; padding:55px 0; overflow-y:auto; scroll-snap-type:y mandatory; list-style:none; }
     .wd-manaka li{ height:140px; scroll-snap-align:center; text-align:center; }
 
     /* ここが主役：枠に入ってから出るまでを 0〜100% とし、真ん中（50%）でいちばん大きくする */
@@ -663,7 +664,11 @@ WD.item({
     .wd-mekuri footer p{ position:absolute; left:18px; bottom:14px; margin:0; font-size:13px; line-height:1.6; }
     .wd-mekuri footer b{ display:block; font-size:20px; font-weight:900; }
     .wd-mekuri button{ position:absolute; right:16px; bottom:16px; min-height:44px; padding:0 12px; border:0; background:var(--sun); color:#10252e; font-size:13px; font-weight:700; cursor:pointer; }
-    .wd-mekuri button:focus-visible{ outline:3px solid #fff; outline-offset:2px; } .wd-mekuri .view:focus-visible{ outline:3px solid var(--sun); outline-offset:-3px; }
+    .wd-mekuri button:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+
+    /* 本文が上に重なって枠がかくれるので、いちばん上に、紺と黄の二重の枠を出す */
+    .wd-mekuri .view:focus-visible{ outline:none; }
+    .wd-mekuri:has(.view:focus-visible)::after{ content:""; position:absolute; inset:0; z-index:2; border:3px solid var(--sea); box-shadow:inset 0 0 0 3px var(--sun); pointer-events:none; }
     @media (prefers-reduced-motion:reduce){ .wd-mekuri svg{ animation:none; } }`,
   js:(root) => {
     const view = root.querySelector('.view'), button = root.querySelector('button');
