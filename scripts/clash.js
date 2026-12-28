@@ -1,0 +1,6 @@
+// 見本の中のクラス名が、ページのCSS（dict.css・learn.css・この辞典のCSS）の、囲みなしのクラスとぶつかっていないかを調べる： node clash.js <作業フォルダ>
+const fs=require('fs'),path=require('path'),R=process.argv[2]||'.';
+const css=['assets/dict.css','assets/learn.css','data/web-design-skins.css','data/web-design-skins-more.css','data/web-design-demos.css','data/learn/web-design.css'].filter(f=>fs.existsSync(path.join(R,f)));
+const bare={};
+for(const f of css){ const s=fs.readFileSync(path.join(R,f),'utf8').replace(/\/\*[\s\S]*?\*\//g,''); for(const m of s.matchAll(/([^{}]+)\{/g)) for(const sel of m[1].split(',')){ const t=sel.trim(); if(t.startsWith('@')) continue; const last=t.split(/[\s>+~]+/).pop(), k=[...last.matchAll(/\.([\w-]+)/g)].map(x=>x[1]), first=[...t.matchAll(/\.([\w-]+)/g)].map(x=>x[1]); if(k.length&&first.every(c=>k.includes(c))) for(const c of k) (bare[c]=bare[c]||new Set()).add(f+': '+t); } }
+for(const f of fs.readdirSync(path.join(R,'data')).filter(f=>/^web-design-plus-.*\.js$/.test(f))){ const s=fs.readFileSync(path.join(R,'data',f),'utf8'), used=new Set(); for(const m of s.matchAll(/class="([^"$]*)"/g)) m[1].split(/\s+/).forEach(c=>c&&used.add(c)); for(const m of s.matchAll(/classList\.(?:add|toggle|remove)\('([\w-]+)'/g)) used.add(m[1]); for(const c of used) if(bare[c]) console.log(f,'.'+c,' ← ',[...bare[c]].slice(0,2).join(' | ')); }
