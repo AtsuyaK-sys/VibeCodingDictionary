@@ -18,7 +18,7 @@ WD_STYLES.push(
     code:`.ink   { mix-blend-mode:multiply; }                 /* 重なった所が濃くなる */\n.pink  { background:#ff6a6a; }\n.blue  { background:#0b5a94; }\nh1     { color:#0b5a94; text-shadow:4px 3px 0 #ff6a6a; }   /* 版がずれた感じ */\n.tint  { background:radial-gradient(#ff6a6a 1px, transparent 1.4px) 0 0/6px 6px; }   /* うすい色は網点で */` },
   { label:'ドット絵', en:'Pixel Art / 8-bit', cls:'skin-pixel', tags:['昔のゲーム機','ぼかさない','段々の角'],
     desc:'<b>四角い点の集まりで描いた、昔のゲーム機</b>のような見た目。角は丸めずに段にし、影もぼかさない。ゲーム、子ども向けの学習、遊びのあるお知らせに。点の大きさは画面の中で1つにそろえる。',
-    prompt:'昔の8ビットゲームのような画面にして。文字は DotGothic16、角丸とぼかしは無し。ボタンの枠は box-shadow を上下左右に4pxずつ出して、角が1段欠けた形にする。下に草と土の地面、その上でドット絵の猫が2コマで足踏みする（steps(2)、0.56秒）。画像を広げる時は image-rendering: pixelated に。',
+    prompt:'昔の8ビットゲームのような画面にして。文字は DotGothic16、角丸とぼかしは無し。ボタンの枠は box-shadow を上下左右に4pxずつ出して、角が1段欠けた形にする。下に草と土の地面、その上でドット絵の猫が2コマで足踏み（steps(2)）。画像を広げる時は image-rendering: pixelated に。',
     code:`.btn { border:0; background:#ffd23f;                /* 角が1段欠けた、4pxの枠 */\n  box-shadow:0 -4px 0 #251a3a, 0 4px 0 #251a3a, -4px 0 0 #251a3a, 4px 0 0 #251a3a,\n    inset 0 -4px 0 #d98a12; }\n.cat { width:96px; height:96px; background:url(cat.png) 0 0/192px 96px; image-rendering:pixelated;\n  animation:walk .56s steps(2) infinite; }          /* 2コマを切りかえる */\n@keyframes walk { to { background-position:-192px 0; } }` },
   { label:'青図', en:'Blueprint', cls:'skin-blueprint', tags:['設計図','方眼','寸法線'],
     desc:'<b>青い地に白い線だけで描いた設計図</b>の見た目。方眼、両はしに矢印の付いた寸法線、下の欄がそれらしさを作る。建築、家具、機械、作り方を見せるページに。線の太さは、外形を太く、寸法を細く、の2種類に分ける。',
@@ -105,8 +105,8 @@ WD.item({
     .wd-wagara label{ position:relative; display:grid; place-items:center; font-size:16px; font-weight:600; cursor:pointer; }
     .wd-wagara input{ position:absolute; inset:0; width:100%; height:100%; margin:0; appearance:none; cursor:pointer; border-top:0 solid var(--c); }
     .wd-wagara label:has(:checked){ background:var(--c); color:#fff; }
-    .wd-wagara input:focus-visible{ outline:3px solid #1c2230; outline-offset:-5px; }
-    .wd-wagara input:checked:focus-visible{ outline-color:#fff; }
+    .wd-wagara input:focus-visible{ --focus:#1c2230; outline:3px solid var(--focus); outline-offset:-5px; }
+    .wd-wagara input:checked:focus-visible{ --focus:#fff; }
     @keyframes wd-wagara-down{ from{ clip-path:inset(0 0 100% 0); } to{ clip-path:inset(0); } }
     @media (prefers-reduced-motion:reduce){ .wd-wagara .on{ animation:none; } }`,
   js:(root) => {
@@ -155,10 +155,10 @@ WD.item({
     .wd-ami p{ position:relative; margin:8px 0 0; font-size:14px; font-weight:700; line-height:1.5; }
     .wd-ami label{ position:absolute; left:18px; bottom:12px; font-size:12.5px; font-weight:700; }
     .wd-ami input{ display:block; width:104px; height:32px; margin:0; accent-color:var(--ink); cursor:pointer; }
-    .wd-ami input:focus-visible{ outline:3px solid var(--ink); outline-offset:1px; }
+    .wd-ami input:focus-visible{ --focus:var(--ink); outline:3px solid var(--focus); outline-offset:1px; }
     @container (min-width:400px){
-      .wd-ami .print{ right:4px; width:250px; height:236px; }
-      .wd-ami .leaf{ right:58px; bottom:138px; width:140px; }
+      .wd-ami .print{ right:4px; bottom:-46px; width:250px; height:236px; }
+      .wd-ami .leaf{ right:58px; bottom:126px; width:140px; }
       .wd-ami h5{ font-size:48px; }
     }`,
   js:(root) => {
@@ -177,8 +177,8 @@ WD.item({
     <h5>ゆうなぎ丸<small>1月23日（土）のねらい目</small></h5>
     <div class="pin"><output>水深 0m</output></div>
     <div class="spots">
-      <button type="button" data-at=".34 .6" aria-pressed="true">カサゴ</button>
-      <button type="button" data-at=".82 .36" aria-pressed="false">アジ</button>
+      <button type="button" data-at=".3 .66" aria-pressed="false">カサゴ</button>
+      <button type="button" data-at=".82 .36" aria-pressed="true">アジ</button>
       <button type="button" data-at="1.12 .58" aria-pressed="false">マダイ</button>
     </div>`,
   css:`
@@ -195,7 +195,7 @@ WD.item({
     .wd-depth button{ min-height:44px; padding:0; border:0; background:none; font-size:14.5px; font-weight:900; cursor:pointer; }
     .wd-depth button + button{ border-left:2px solid var(--navy); }
     .wd-depth button[aria-pressed=true]{ background:var(--navy); color:#fff; }
-    .wd-depth button:focus-visible{ outline:3px solid var(--mark); outline-offset:-1px; }
+    .wd-depth button:focus-visible{ position:relative; z-index:1; --focus:var(--mark); outline:3px solid var(--focus); outline-offset:3px; box-shadow:0 0 0 3px #fff; }
     @media (prefers-reduced-motion:reduce){ .wd-depth .pin.glide{ transition:none; } }`,
   js:(root) => {
     const canvas = root.querySelector('canvas'), pen = canvas.getContext('2d'), pin = root.querySelector('.pin'), out = root.querySelector('output'), buttons = [...root.querySelectorAll('button')];
@@ -205,7 +205,7 @@ WD.item({
     const HILLS = [[.32, 0, .6, -33], [.5, .72, .22, -15], [1.12, .66, .3, 14], [1.02, .18, .2, 9], [1.8, .4, .42, -18]];
     const depthAt = (x, y) => HILLS.reduce((d, [hx, hy, r, m]) => d + m * Math.exp(-((x - hx) ** 2 + (y - hy) ** 2) / r ** 2), 24 * x + 34 * y - 6);
 
-    let W, H, map, spot = [.34, .6];
+    let W, H, map, spot = [.82, .36];
     const measure = () => {                                  // 1点ずつの深さを、先に1回だけ計算しておく
       const k = Math.min(devicePixelRatio || 1, 2);
       W = canvas.width = Math.round(root.clientWidth * k); H = canvas.height = Math.round(root.clientHeight * k);
@@ -249,7 +249,7 @@ WD.item({
 WD.item({
   cls:'wd-komorebi', name:'木漏れ日（ゆれる葉の影）', en:'dappled light, leaf shadow overlay', tags:['影','ゆっくり'], hint:'ボタンを押す',
   desc:'明るい壁に、<b>外の木の葉の影</b>がゆっくりゆれる。近い枝はくっきり、遠い枝は大きくぼかすと奥行きが出る。宿、カフェ、ヨガ教室の見出しの背景に。ゆれは2〜3度までにして、文字の下には濃い影を置かない。',
-  prompt:'宿のトップの背景に、木漏れ日を作って。明るい壁の色の上に、SVGで描いた枝と葉の影を3枚重ねる。奥の枝は blur 9px で大きく、手前は 1.5px でくっきり。右上の付け根を中心に、7〜11秒で3度ほどゆっくりゆらす。mix-blend-mode: multiply で壁になじませて。ボタンを押すと、風が吹いたように1回だけ大きくゆれるように。',
+  prompt:'宿のトップの背景に、木漏れ日を作って。明るい壁の色の上に、SVGで描いた枝と葉の影を3枚重ねる。奥の枝は blur 9px で大きく、手前は 1.5px でくっきり。右上の付け根を中心に、7〜11秒で3度ほどゆらす。mix-blend-mode: multiply で壁になじませて。ボタンを押すと、風が吹いたように1回大きくゆれるように。',
   html:`
     <svg width="0" height="0" aria-hidden="true"><defs>
       <path id="wd-komorebi-leaf" d="M0 0C9-17 34-20 56-2 35 15 12 15 0 0z"/>
@@ -284,7 +284,7 @@ WD.item({
     .wd-komorebi h5{ position:relative; margin:0; font:700 27px/1.4 "Zen Kaku Gothic New", "Hiragino Sans", sans-serif; letter-spacing:.04em; }
     .wd-komorebi p{ position:relative; margin:4px 0 12px; font-size:13.5px; font-weight:700; }
     .wd-komorebi button{ position:relative; min-height:44px; margin-bottom:14px; padding:0 18px; border:0; background:var(--ink); color:#fff6e6; font-size:14px; font-weight:700; cursor:pointer; }
-    .wd-komorebi button:focus-visible{ outline:3px solid var(--ink); outline-offset:3px; }
+    .wd-komorebi button:focus-visible{ --focus:var(--ink); outline:3px solid var(--focus); outline-offset:3px; }
     @media (prefers-reduced-motion:reduce){ .wd-komorebi .shade{ animation:none; } }`,
   js:(root) => {
     const shades = [...root.querySelectorAll('.shade')], calm = matchMedia('(prefers-reduced-motion:reduce)');
@@ -304,18 +304,22 @@ WD.item({
 WD.item({
   cls:'wd-sora', name:'時刻で変わる空', en:'time-of-day sky background', tags:['@property','つまみ'], hint:'つまみを動かす',
   desc:'朝・昼・夕・夜で、<b>空の色、日と月の場所、窓の明かり</b>が変わる背景。1日ぶんの色を1つのアニメーションに書いて止めておき、時刻の分だけ進める。宿、天気、睡眠の記録に。見ている人の今の時刻に合わせてもよい。',
-  prompt:'海辺のホテルの画面で、時刻のつまみ（4時〜23時）に合わせて空の色が変わるようにして。@property で登録した空の上・中・下の3色を、24秒のCSSアニメーションに1日ぶん書き、animation-play-state: paused で止めて、animation-delay: calc(var(--t) * -1s) で時刻の所を出す。太陽と月は弧を描いて動き、夜は星と窓の明かり、灯台の光が出るように。',
+  prompt:'海辺のホテルの画面で、時刻のつまみに合わせて空の色を変えて。@property で登録した上・中・下の3色を、24秒のCSSアニメーションに1日ぶん書いて止めておき、animation-delay: calc(var(--t) * -1s) で時刻の所を出す。太陽と月は弧を描き、夜は星と窓と灯台が光るように。',
   html:`
     <div class="stars"></div><i class="sun"></i><i class="moon"></i>
     <div class="sea"></div>
-    <svg class="town" viewBox="0 0 300 120" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+    <svg class="town" viewBox="0 0 100 120" aria-hidden="true">
+      <path class="dark" d="M0 120V66h62v54zM66 120V82h34v38z"/>
+      <path class="lit" d="M18 74h7v8h-7zM32 74h7v8h-7zM46 74h7v8h-7zM18 90h7v8h-7zM46 90h7v8h-7zM32 90h7v8h-7zM32 106h7v8h-7zM74 90h6v7h-6zM86 90h6v7h-6zM86 104h6v7h-6z"/>
+    </svg>
+    <svg class="light" viewBox="0 0 100 120" aria-hidden="true">
       <linearGradient id="wd-sora-beam"><stop offset=".1" stop-color="#ffeeb0" stop-opacity="0"/><stop offset="1" stop-color="#ffeeb0"/></linearGradient>
-      <path class="beam" fill="url(#wd-sora-beam)" d="M262 27 90 0v44z"/>
-      <path class="dark" d="M0 120V66h62v54zM66 120V82h34v38zM255 120l3-90h8l3 90zM256 30h12v-7l-6-5-6 5zM236 120c14-14 46-18 64-12v12z"/>
-      <path class="lit" d="M18 74h7v8h-7zM32 74h7v8h-7zM46 74h7v8h-7zM18 90h7v8h-7zM46 90h7v8h-7zM32 90h7v8h-7zM32 106h7v8h-7zM74 90h6v7h-6zM86 90h6v7h-6zM86 104h6v7h-6zM258 23h8v6h-8z"/>
+      <path class="beam" fill="url(#wd-sora-beam)" d="M62 27-110 0v44z"/>
+      <path class="dark" d="M55 120l3-90h8l3 90zM56 30h12v-7l-6-5-6 5zM36 120c14-14 46-18 64-12v12z"/>
+      <path class="lit" d="M58 23h8v6h-8z"/>
     </svg>
     <h5><small>海側の部屋から</small><output>17:30</output></h5>
-    <label><span>時刻</span><input type="range" min="4" max="23" step="0.25" value="17.5"><b><i>朝</i><i>昼</i><i>夕</i><i>夜</i></b></label>`,
+    <label><input type="range" aria-label="時刻" min="4" max="23" step="0.25" value="17.5"><b aria-hidden="true"><i>朝</i><i>昼</i><i>夕</i><i>夜</i></b></label>`,
   css:`
     /* 色を「色」として登録すると、とちゅうの色まで計算してくれる */
     @property --wd-sora-top{ syntax:'<color>'; inherits:true; initial-value:#2f6fae; }
@@ -328,14 +332,14 @@ WD.item({
     @keyframes wd-sora-day{
       0%, 15%, 88%, 100%{ --wd-sora-top:#0a1730; --wd-sora-mid:#12294a; --wd-sora-low:#1f4262; --wd-sora-night:1; }
       19%{ --wd-sora-top:#173259; --wd-sora-mid:#5d6880; --wd-sora-low:#cf9478; --wd-sora-night:.6; }
-      25%{ --wd-sora-top:#3a6a96; --wd-sora-mid:#f0b9a0; --wd-sora-low:#ffdf9e; --wd-sora-night:.1; }              /* 6時 */
-      35%, 63%{ --wd-sora-top:#1768a8; --wd-sora-mid:#5fa9d6; --wd-sora-low:#cfe9f0; --wd-sora-night:0; }
+      25%{ --wd-sora-top:#2f5c88; --wd-sora-mid:#f0b9a0; --wd-sora-low:#ffdf9e; --wd-sora-night:.1; }              /* 6時 */
+      35%, 63%{ --wd-sora-top:#135f9e; --wd-sora-mid:#5fa9d6; --wd-sora-low:#cfe9f0; --wd-sora-night:0; }
       69%{ --wd-sora-top:#2a5f93; --wd-sora-mid:#d3a880; --wd-sora-low:#ffe0a4; --wd-sora-night:.05; }
       74%{ --wd-sora-top:#1f4670; --wd-sora-mid:#ee7c4a; --wd-sora-low:#ffd07a; --wd-sora-night:.25; }              /* 17時45分 */
       80%{ --wd-sora-top:#142a4c; --wd-sora-mid:#4b5a7a; --wd-sora-low:#d9825c; --wd-sora-night:.8; }
     }
 
-    .wd-sora{ background:linear-gradient(var(--wd-sora-top), var(--wd-sora-mid) 44%, var(--wd-sora-low) 64%); color:#fff; }
+    .wd-sora{ background:linear-gradient(var(--wd-sora-top) 14%, var(--wd-sora-mid) 48%, var(--wd-sora-low) 64%) var(--wd-sora-top); color:#fff; }
     .wd-sora > *{ position:absolute; }
     .wd-sora .stars{ inset:0 0 45%; opacity:var(--wd-sora-night); background:
       radial-gradient(circle at 12% 62%, #fff 1.2px, transparent 1.8px), radial-gradient(circle at 34% 78%, #fff 1px, transparent 1.6px), radial-gradient(circle at 47% 22%, #fff 1.3px, transparent 1.9px),
@@ -343,7 +347,9 @@ WD.item({
     .wd-sora .sun, .wd-sora .moon{ left:57%; top:148px; width:44px; height:44px; margin:-22px; border-radius:50%; background:#fff3c4; box-shadow:0 0 26px 8px rgb(255 226 150 / .7); transform:translate(calc((var(--t) - 12) * 7px), calc(cos((var(--t) - 12) * 15deg) * -112px)); transition:transform .25s; }
     .wd-sora .moon{ width:30px; height:30px; margin:-15px; background:#f3efdc; box-shadow:none; opacity:var(--wd-sora-night); transform:translate(calc((var(--t) - 22) * 7px), calc(16px - cos((var(--t) - 22) * 15deg) * 128px)); }
     .wd-sora .sea{ inset:64% 0 0; background:linear-gradient(rgb(255 255 255 / .3), transparent 3px), linear-gradient(rgb(6 32 52 / .5), rgb(6 32 52 / .78)), var(--wd-sora-mid); }
-    .wd-sora .town{ right:0; bottom:58px; width:100%; height:120px; overflow:visible; }
+    .wd-sora .town, .wd-sora .light{ bottom:62px; width:100px; height:120px; overflow:visible; }
+    .wd-sora .town{ left:0; }
+    .wd-sora .light{ right:0; }
     .wd-sora .dark{ fill:color-mix(in srgb, var(--wd-sora-top) 45%, #0a1a2a); }
     .wd-sora .lit{ fill:#ffd36b; opacity:var(--wd-sora-night); }
     .wd-sora .beam{ opacity:calc(var(--wd-sora-night) * .5); }
@@ -351,12 +357,11 @@ WD.item({
     .wd-sora output{ display:block; font:700 38px/1 Poppins, "Helvetica Neue", Arial, sans-serif; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
     .wd-sora small{ font-size:13px; font-weight:700; }
     .wd-sora label{ left:0; right:0; bottom:0; height:62px; padding:4px 18px 0; background:#0b2237; }
-    .wd-sora span{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
     .wd-sora input{ display:block; width:100%; height:34px; margin:0; accent-color:#ffd36b; cursor:pointer; }
     .wd-sora b{ display:block; position:relative; font-size:13px; line-height:1.4; }
     .wd-sora b i{ position:absolute; font-style:normal; transform:translateX(-50%); }
     .wd-sora b i:nth-child(1){ left:12%; } .wd-sora b i:nth-child(2){ left:42%; } .wd-sora b i:nth-child(3){ left:71%; } .wd-sora b i:nth-child(4){ left:93%; }
-    .wd-sora input:focus-visible{ outline:3px solid #ffd36b; outline-offset:-2px; }
+    .wd-sora input:focus-visible{ --focus:#ffd36b; outline:3px solid var(--focus); outline-offset:-2px; }
     @media (prefers-reduced-motion:reduce){ .wd-sora .sun, .wd-sora .moon{ transition:none; } }`,
   js:(root) => {
     const input = root.querySelector('input'), out = root.querySelector('output');
@@ -375,7 +380,7 @@ WD.item({
 WD.item({
   cls:'wd-kugiri', name:'節の区切りの形（波・斜め・山形）', en:'section divider shapes (wave, slant, zigzag)', tags:['mask','clip-path'], hint:'形を選ぶ',
   desc:'色のちがう2つの節の境目を、まっすぐな線でなく<b>波・斜め・山形</b>に切る。下の節の上のふちだけを、マスクで切り抜いて重ねる。波はやわらかく、斜めは速そうに、山形はにぎやかに見える。1ページで1種類にそろえる。',
-  prompt:'スキー場のトップで、青い空の節と白い雪の節の境目を、波・斜め・山形の3つから選べるようにして。下の節の上のふち28pxを mask で切り抜く。波はSVGの波のくり返し、斜めは clip-path: polygon()、山形は conic-gradient のくり返し。選ぶと、雪の節が下から0.5秒でせり上がって新しい形になる。区切りのすき間に線が出ないように、1px重ねて。',
+  prompt:'スキー場のトップで、青い空と白い雪の節の境目を、波・斜め・山形から選べるようにして。下の節の上のふち28pxを切り抜く。波はSVGのくり返しの mask、斜めは clip-path: polygon()、山形は conic-gradient の mask。選ぶと、雪が下から0.5秒でせり上がる。すき間に線が出ないよう1px重ねて。',
   html:`
     <h5><small>とどまつ高原スキー場</small>積雪 145cm</h5>
     <svg class="trees" viewBox="0 0 120 90" aria-hidden="true"><path d="M38 2 58 34H50l14 22H54l16 26H6l16-26H12l14-22H18z"/><path d="m88 24 15 24h-6l11 17h-7l12 19H63l12-19h-7l11-17h-6z"/></svg>
@@ -404,7 +409,7 @@ WD.item({
     .wd-kugiri .trees{ position:absolute; right:4px; top:74px; width:130px; fill:var(--ink); }
     .wd-kugiri button{ min-height:44px; padding:0; border:2px solid var(--ink); border-radius:4px; background:#fff; font-size:15px; font-weight:900; cursor:pointer; }
     .wd-kugiri button[aria-pressed=true]{ border-color:var(--red); background:var(--red); color:#fff; }
-    .wd-kugiri button:focus-visible{ outline:3px solid var(--sky); outline-offset:2px; }`,
+    .wd-kugiri button:focus-visible{ --focus:var(--sky); outline:3px solid var(--focus); outline-offset:2px; }`,
   js:(root) => {
     const snow = root.querySelector('.snow'), buttons = [...root.querySelectorAll('button')], calm = matchMedia('(prefers-reduced-motion:reduce)');
     root.addEventListener('click', (e) => {
