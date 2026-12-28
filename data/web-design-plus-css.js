@@ -273,8 +273,8 @@ WD.item({
     </fieldset>
     </form>`,
   css:`
-    .wd-late{ --post:#b3122a; --ink:#23262b; padding:10px 14px; background:#cfa873; color:var(--ink); }
-    .wd-late form{ height:100%; margin:0; padding:13px 16px 0; background:linear-gradient(#1c4f8f 0 0) 0 0 / 100% 8px no-repeat, #fff; }
+    .wd-late{ --post:#b3122a; --ink:#23262b; padding:7px 14px; background:#cfa873; color:var(--ink); }
+    .wd-late form{ height:100%; margin:0; padding:12px 16px 0; background:linear-gradient(#1c4f8f 0 0) 0 0 / 100% 8px no-repeat, #fff; }
     .wd-late p{ visibility:hidden; }
 
     /* はじめから赤い：まだ何も打っていない欄も「まちがい」と数える */
