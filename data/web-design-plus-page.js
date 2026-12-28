@@ -216,6 +216,8 @@ WD.item({
     start();
     return () => { turn++; };
   },
+  source:[['Web Platform Status（Intl.Segmenter）', 'https://webstatus.dev/features/intl-segmenter'], ['MDN Intl.Segmenter', 'https://developer.mozilla.org/ja/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter']], checked:SEEN,
+  meta:[['使えるブラウザ', '文を言葉ごとに分ける Intl.Segmenter は、2024年4月から、主なブラウザの全部で使える']],
 }),
 
 /* ---------- 4. ロゴがヘッダーへ収まる ---------- */
@@ -446,8 +448,8 @@ WD.item({
 
     .wd-bleed h5{ margin:10px 0 0; font:600 23px/1.4 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; }
     .wd-bleed p{ margin:0 0 10px; font:400 14.5px/1.85 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; }
-    .wd-bleed figure{ margin:0; transform-origin:0 0; }
-    .wd-bleed figure svg{ display:block; width:100%; aspect-ratio:2.1; }
+    .wd-bleed figure{ margin:0; }
+    .wd-bleed figure svg{ display:block; width:100%; aspect-ratio:2.1; max-height:172px; transform-origin:0 0; }
     .wd-bleed figcaption{ max-width:calc(290px + var(--side) * 2); margin:auto; padding:6px var(--side) 12px; font-size:12px; line-height:1.5; }
     .wd-bleed.off figcaption{ padding-inline:0; }
     .wd-bleed button{ display:flex; justify-content:space-between; align-items:center; padding:0 16px; border:0; background:var(--leaf); color:#fff; font-size:14px; font-weight:700; cursor:pointer; }
@@ -456,14 +458,14 @@ WD.item({
     .wd-bleed :is(button, article):focus-visible{ outline:3px solid #f0b429; outline-offset:-4px; }
     @media (prefers-reduced-motion:reduce){ .wd-bleed button::after{ transition:none; } }`,
   js:(root) => {
-    const figure = root.querySelector('figure'), button = root.querySelector('button');
+    const photo = root.querySelector('figure svg'), button = root.querySelector('button');
     button.addEventListener('click', () => {
-      const a = figure.getBoundingClientRect(), off = root.classList.toggle('off'), b = figure.getBoundingClientRect();
+      const a = photo.getBoundingClientRect(), off = root.classList.toggle('off'), b = photo.getBoundingClientRect();
       button.setAttribute('aria-checked', String(!off));
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       // 前の大きさから、新しい大きさへ、なめらかに
-      figure.getAnimations().forEach((m) => m.cancel());
-      figure.animate([{ transform:`translateX(${a.left - b.left}px) scale(${a.width / b.width})` }, { transform:'none' }], { duration:450, easing:'cubic-bezier(.2, .8, .2, 1)' });
+      photo.getAnimations().forEach((m) => m.cancel());
+      photo.animate([{ transform:`translateX(${a.left - b.left}px) scale(${a.width / b.width}, ${a.height / b.height})` }, { transform:'none' }], { duration:450, easing:'cubic-bezier(.2, .8, .2, 1)' });
     });
   },
 }),
@@ -527,6 +529,8 @@ WD.item({
     });
     root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && root.classList.contains('on')) set(false, open); });
   },
+  source:[['Web Platform Status（inert）', 'https://webstatus.dev/features/inert'], ['MDN inert', 'https://developer.mozilla.org/ja/docs/Web/HTML/Reference/Global_attributes/inert']], checked:SEEN,
+  meta:[['使えるブラウザ', '後ろの画面を止める inert は、2023年4月から、主なブラウザの全部で使える']],
 }),
 
 /* ---------- 3. 見出しの列が残る表 ---------- */
@@ -606,12 +610,12 @@ WD.item({
        260px と 400px は見本の大きさ。本物のページでは 760px くらいにする */
     @container (min-width:260px){
       .wd-memo article div{ padding-right:124px; }
-      .wd-memo .note, .wd-memo .ref[aria-expanded=true] + .note{ display:block; float:right; clear:right; width:102px; margin:4px -112px 6px 0; padding:0; background:none; animation:none; }
+      .wd-memo .note, .wd-memo .ref[aria-expanded=true] + .note{ display:block; float:right; clear:right; width:102px; margin:3px -112px 3px 0; padding:0; background:none; animation:none; }
       .wd-memo .ref[aria-expanded=true] + .note{ text-decoration:underline; text-underline-offset:4px; }
     }
     @container (min-width:400px){
-      .wd-memo article div{ padding-right:200px; }
-      .wd-memo .note, .wd-memo .ref[aria-expanded=true] + .note{ width:164px; margin-right:-182px; }
+      .wd-memo article div{ padding-right:212px; }
+      .wd-memo .note, .wd-memo .ref[aria-expanded=true] + .note{ width:178px; margin-right:-196px; }
     }
 
     .wd-memo .ref{ position:relative; width:24px; height:24px; margin:-8px -3px -8px -6px; padding:0; border:0; background:none; color:var(--red); font:700 13px/1 system-ui, sans-serif; vertical-align:5px; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
@@ -637,7 +641,7 @@ WD.item({
 WD.item({
   cls:'wd-tate', name:'縦書きの読み物を、右から左へ送る', en:'vertical writing, horizontal scroll reader', tags:['縦書き','読み物'], hint:'「つづき」を押す',
   desc:'小説や詩を縦書きにして、<b>右から左へ横に読み進める</b>。本を開いた時の目の動きになる。どこまで読んだかの線も、右から左へのばす。縦のページの中では、ボタンか指で送れるようにしておく。',
-  prompt:'短い物語のページを、縦書き（writing-mode: vertical-rl）で右から左へ送れるようにして。明朝15px・行の間は30px。左下に「つづき」、右下に「もどる」を置き、押すと画面の幅ぶん、行の途中で切れない長さだけなめらかに進めて。まん中に、読んだ所まで右から左へのびる線を付けて。指での横送りと、キーボードの矢印でも動くように。',
+  prompt:'短い物語のページを、縦書き（writing-mode: vertical-rl）で右から左へ送れるようにして。明朝15px、行の幅は30px。左下に「つづき」、右下に「もどる」を置き、押すと1画面ぶん、行の途中で切れない長さだけ進めて。間に、読んだ所まで右から左へのびる線を付けて。指の横送りと、キーボードの矢印でも動くように。',
   html:`
     <div class="book" tabindex="0" role="region" aria-label="くじらの郵便（縦書き）">
       <svg viewBox="0 0 150 180" preserveAspectRatio="xMidYMid slice" role="img" aria-label="手紙を背中にのせて泳ぐ、くじら">
@@ -698,13 +702,15 @@ WD.item({
     }, { passive:false });
     mark();
   },
+  source:[['Web Platform Status（round）', 'https://webstatus.dev/features/round-mod-rem'], ['MDN writing-mode', 'https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/writing-mode']], checked:SEEN,
+  meta:[['使えるブラウザ', '縦書きは、主なブラウザの全部で使える。行の幅にそろえる round() は、2024年5月から']],
 }),
 
 /* ---------- 6. 買う欄が付いてくる ---------- */
 WD.item({
   cls:'wd-oak', name:'写真が流れて、買う欄が付いてくる', en:'sticky product panel (buy box)', tags:['商品ページ','sticky'], hint:'写真をスクロール',
   desc:'左の写真を下へ見ていっても、<b>値段・色・買うボタンの欄は、横にとどまる</b>。ほしくなった時に、上まで戻らなくてよい。写真の多い商品に。せまいスマホでは、買うボタンだけを画面の下に残す。',
-  prompt:'椅子の商品ページを、左に写真3枚を縦に並べ、右に名前・値段・座面の色・「かごへ」のボタンの欄を置く2列にして。右の欄は position: sticky; top: 24px で、写真を見終わるまでとどまるように。align-self: start を忘れずに。色を替えたら、左の写真の座面の色も全部いっしょに変えて。幅600px未満では1列にして、値段とボタンだけを画面の下に固定して。',
+  prompt:'椅子の商品ページを、左に写真3枚を縦に、右に名前・値段・座面の色・「かごへ」を置く2列にして。右の欄は position: sticky; top: 24px; align-self: start で、写真が終わるまでとどめて。色を替えたら、写真の座面の色も全部変えて。幅600px未満では1列にし、値段とボタンを画面の下に固定して。',
   html:`
     <div class="page" tabindex="0" role="region" aria-label="商品ページ">
       <div class="photos">
