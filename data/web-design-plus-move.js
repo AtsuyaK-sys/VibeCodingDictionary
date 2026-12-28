@@ -518,19 +518,23 @@ WD.item({
       put(b, ['0', '0']);
     };
     const leave = (b, to) => {
-      if (b.ariaPressed === 'true') return;
+      if (!b.dataset.on || b.ariaPressed === 'true') return;
       delete b.dataset.on;
       put(b, to);
     };
     const center = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+    let over = null;   // いまカーソルが乗っている枠（指は、離すと乗っていないことになる）
     buttons.forEach((b) => {
-      b.addEventListener('pointerenter', (e) => enter(b, side(b, e.clientX, e.clientY)));
-      b.addEventListener('pointerleave', (e) => leave(b, side(b, e.clientX, e.clientY)));
+      b.ariaPressed = 'false';
+      b.addEventListener('pointerenter', (e) => { over = b; enter(b, side(b, e.clientX, e.clientY)); });
+      b.addEventListener('pointerleave', (e) => { over = null; leave(b, side(b, e.clientX, e.clientY)); });
       // キーボード：前にいた枠の側から入り、次の枠の側へ出る
       b.addEventListener('focus', (e) => { if (b.matches(':focus-visible')) enter(b, e.relatedTarget && root.contains(e.relatedTarget) ? side(b, ...center(e.relatedTarget)) : ['-101%', '0']); });
-      b.addEventListener('blur', (e) => { if (!b.matches(':hover')) leave(b, e.relatedTarget && root.contains(e.relatedTarget) ? side(b, ...center(e.relatedTarget)) : ['101%', '0']); });
+      b.addEventListener('blur', (e) => { if (over !== b) leave(b, e.relatedTarget && root.contains(e.relatedTarget) ? side(b, ...center(e.relatedTarget)) : ['101%', '0']); });
       b.addEventListener('click', () => {
         b.ariaPressed = String(b.ariaPressed !== 'true');
+        if (b.ariaPressed === 'true') enter(b, ['0', '101%']);
+        else if (over !== b && !b.matches(':focus-visible')) leave(b, ['0', '101%']);
         const n = buttons.filter((x) => x.ariaPressed === 'true').length;
         status.textContent = n ? `${n}時間　${(n * 1800).toLocaleString()}円` : day;
       });
@@ -544,7 +548,7 @@ WD.item({
       }, 500 + i * 380));
     });
     timers.push(setTimeout(() => leave(tour[3], ['101%', '0']), 2400));
-    const stop = () => { timers.forEach(clearTimeout); tour.forEach((b) => { if (!b.matches(':hover, :focus')) leave(b, ['101%', '0']); }); };
+    const stop = () => { timers.forEach(clearTimeout); tour.forEach((b) => { if (over !== b && !b.matches(':focus')) leave(b, ['101%', '0']); }); };
     root.addEventListener('pointerover', stop, { once:true });
     root.addEventListener('focusin', stop, { once:true });
     return () => timers.forEach(clearTimeout);
