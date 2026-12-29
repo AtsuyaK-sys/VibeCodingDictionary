@@ -1009,7 +1009,7 @@ WD.item({
     drop.addEventListener('click', (e) => {   // 見本なので、ページは移らずに、後ろの品物だけ替える
       const a = e.target.closest('a'); if (!a) return;
       e.preventDefault(); show(a.dataset.item);
-      const back = heads[now]; open(-1); back.focus({ preventScroll:true, focusVisible:false });
+      const back = heads[now]; open(-1); back?.focus({ preventScroll:true, focusVisible:false });
     });
     const outside = (e) => { if (!nav.contains(e.target)){ stop(); open(-1); } };
     const esc = (e) => {   // カーソルで開いた時も、Esc で閉じる（ほかの所を使っている時は、受けない）
@@ -1025,7 +1025,7 @@ WD.item({
     const shapes = { bottle:glass(128, 46, 11, 46, 14, 32, [40, 17]), vial:glass(104, 38, 9, 28, 12, 26, [30, 13]), tall:glass(150, 60, 8, 26, 16, 58, [22, 11]), jar:glass(80, 22, 38, 38, 0, 1), candle:{ ...glass(80, 30, 38, 38, 0, 1), fire:1 }, stone:{ tall:42, full:0, r:(v) => 44 * Math.max(0, 1 - Math.abs((v - 21) / 21) ** 2.4) ** .5, dull:1 } };
     const paint = (w, h, photo, right = 0) => {
       const cv = document.createElement('canvas'), g = cv.getContext('2d'), d = Math.min(2, devicePixelRatio), W = cv.width = Math.round(w * d), HT = cv.height = Math.round(h * d), im = g.createImageData(W, HT), all = photo.split(' ');
-      const s = right ? 1 : Math.min(.94, w / [104, 156, 188][all.length - 1]), gap = Math.min(w / (all.length + .35), 84 * s), floor = h - 58, foot = h - 32;
+      const s = right ? 1 : Math.min(.94, w / [104, 156, 188][all.length - 1]), gap = Math.min(w / (all.length + (right ? .8 : .35)), 84 * s), floor = h - 58, foot = h - 32;
       const set = all.map((x, i) => { const [k, c] = x.split(':'); return { ...shapes[k], cx:(right ? w - right : w / 2) + (i - (all.length - 1) / 2) * gap, c:[0, 2, 4].map((n) => parseInt(c.slice(n, n + 2), 16)) }; });
       for (let i = 0; i < W * HT; i++){
         const x = (i % W) / d, y = Math.floor(i / W) / d, n = (Math.random() - .5) * 8;
@@ -1050,7 +1050,7 @@ WD.item({
       }
       g.putImageData(im, 0, 0); return cv;
     };
-    const show = (item) => { const [name, , photo] = item.split('|'), w = root.clientWidth, cv = paint(w, 280, photo, w < 640 ? [76, 90, 124][photo.split(' ').length - 1] : 200), old = $('.page canvas'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', `${name}の写真`); old.replaceWith(cv); $('.name').textContent = name; };
+    const show = (item) => { const [name, , photo] = item.split('|'), w = root.clientWidth, cv = paint(w, 280, photo, w < 640 ? [76, 90, 40 + Math.min(84, w / 3.8)][photo.split(' ').length - 1] : 200), old = $('.page canvas'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', `${name}の写真`); old.replaceWith(cv); $('.name').textContent = name; };
     show(menu[0][2]);
 
     // 開いた時に1回だけ：「贈り物」から左下へ、となりの分類の上を斜めに通る動きを見せる
