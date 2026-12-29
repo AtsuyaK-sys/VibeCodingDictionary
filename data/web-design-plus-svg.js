@@ -434,4 +434,81 @@ WD.item({
   },
 }),
 ] });
+
+WD.add('svg', { title:'図・印・しくみを、SVGで組む', note:'SVGの絵は、線や字の1つずつが、色を替えたり押したりできる部品です。図を1枚の画像にしないで、触れる物・使い回せる物にします。', items:[
+
+/* ---------- 7. 曲線に沿う文字 ---------- */
+WD.item({
+  cls:'fe-river', name:'曲線に沿って並ぶ文字', en:'text on a path (SVG textPath)', tags:['SVG','文字'], hint:'つまみで曲げる',
+  desc:'見えない曲線を1本引いて、<b>その上に文字を並べる</b>。線を曲げれば、文字も1字ずつ向きを変えて付いてくる。催しの題字、丸い印のふち、地図の川や道の名前に。画像とちがい、字は選んで写せる。',
+  prompt:'川の芸術祭のトップで、題の「川に沿って、歩く。」と小さい文10行を、同じ川の形に沿って並べて。SVGの textPath を使い、真ん中の線から上下へ16pxずつずらした道を、JavaScriptで作る。開いた時は、まっすぐな行が1.4秒で川の形に曲がる。曲がり方はつまみで変えられるように。',
+  head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@500&display=swap&text=%E5%B7%9D%E3%81%AB%E6%B2%BF%E3%81%A3%E3%81%A6%E3%80%81%E6%AD%A9%E3%81%8F%E3%80%82">`,
+  html:`
+    <svg class="river"></svg>
+    <p>川の芸術祭　5月1日（土）—3日（月）</p>
+    <label>川の曲がり<input type="range" min="0" max="100" value="70"></label>`,
+  css:`
+    .fe-river{ --ground:#20352d; --water:#cbdccf; background:var(--ground); color:var(--water); }
+    .fe-river .river{ position:absolute; inset:0 0 66px; width:100%; height:calc(100% - 66px); }
+    .fe-river path{ fill:none; }
+    .fe-river text{ fill:var(--water); font-size:12px; letter-spacing:.06em; }
+    .fe-river .title{ fill:#fff; font:500 clamp(29px, 10cqi, 48px)/1 "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:.02em; }
+
+    .fe-river p{ position:absolute; left:14px; bottom:42px; margin:0; font-size:12px; line-height:20px; white-space:nowrap; }
+    .fe-river label{ position:absolute; inset:auto 14px 0; display:flex; align-items:center; gap:14px; height:44px; font-size:12px; }
+    .fe-river input{ appearance:none; flex:1; min-width:0; height:44px; margin:0; background:linear-gradient(var(--water) 0 0) center / 100% 1px no-repeat; cursor:pointer; }
+    .fe-river input::-webkit-slider-thumb{ appearance:none; width:16px; height:16px; border-radius:50%; background:#fff; }
+    .fe-river input::-moz-range-thumb{ width:16px; height:16px; border:0; border-radius:50%; background:#fff; }
+    .fe-river input:focus-visible{ outline:2px solid #fff; outline-offset:-6px; }`,
+  js:(root) => {
+    const svg = root.querySelector('svg'), range = root.querySelector('input');
+    const lines = ['上の橋から河口まで、十二の作品をめぐる。', '柳の土手で、靴をぬいで休む。', '水車の跡に、音だけの部屋がある。', '石の上に、夜だけ見える詩を置いた。', '中州の舞台は、潮が引くと現れる。'];
+
+    // ここが主役：道（path）を書き、文字（textPath）に、その道の名前をわたす
+    let html = '<path id="fe-river-0"/><text class="title" text-anchor="middle"><textPath href="#fe-river-0" startOffset="50%">川に沿って、歩く。</textPath></text>';
+    for (let i = 1; i <= 10; i++){
+      const text = [0, 2, 4, 1].map((k) => lines[(i + k) % 5]).join('');
+      html += '<path id="fe-river-' + i + '"/><text opacity="' + (1 - Math.ceil(i / 2) * .13) + '" aria-hidden="' + (i > 5) + '"><textPath href="#fe-river-' + i + '" startOffset="' + (i * 37 % 60) + '">' + text + '</textPath></text>';
+    }
+    svg.innerHTML = html;
+    const paths = [...svg.querySelectorAll('path')];
+
+    // bend は曲がりの強さ（0〜1）。真ん中の線から、上下へ gap だけずらした道を作る
+    const draw = (bend) => {
+      const w = svg.clientWidth, h = svg.clientHeight, big = parseFloat(getComputedStyle(svg.querySelector('.title')).fontSize);
+      const y = (x) => h / 2 + Math.sin(x / w * 5.6 + .5) * h * .3 * bend;
+      paths.forEach((path, i) => {
+        const side = i % 2 ? -1 : 1, step = Math.ceil(i / 2);
+        const gap = i ? side * (step - 1) * 16 + (side < 0 ? -big * .66 : big * .84) : big * .33;
+        let d = '';
+        for (let x = -60; x <= w + 60; x += 6){
+          const slope = (y(x + 1) - y(x - 1)) / 2;   // 急な所ほど広くずらすと、行と行の間が同じ広さに見える
+          d += (d ? 'L' : 'M') + x + ' ' + (y(x) + gap * Math.hypot(1, slope)).toFixed(1);
+        }
+        path.setAttribute('d', d);
+      });
+    };
+
+    let bend = 0, frame = 0;
+    range.addEventListener('input', () => { cancelAnimationFrame(frame); draw(bend = range.value / 100); });
+    const size = new ResizeObserver(() => draw(bend));
+    size.observe(svg);
+    // 開いた時に1回だけ、まっすぐな行が川の形に曲がる
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) bend = .7;
+    else {
+      let start;
+      const flow = (now) => {
+        start ??= now;
+        const t = Math.min(Math.max(0, now - start - 400) / 1400, 1);
+        draw(bend = (t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2) * .7);
+        range.value = bend * 100;
+        if (t < 1) frame = requestAnimationFrame(flow);
+      };
+      frame = requestAnimationFrame(flow);
+    }
+    return () => { cancelAnimationFrame(frame); size.disconnect(); };
+  },
+}),
+] });
 })();
