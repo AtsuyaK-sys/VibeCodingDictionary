@@ -365,5 +365,73 @@ WD.item({
     return () => timers.forEach(clearTimeout);
   },
 }),
+
+/* ---------- 6. 筆で出てくる絵 ---------- */
+WD.item({
+  cls:'fe-brush', name:'筆でぬった所から、絵が出てくる', en:'brush reveal (SVG mask + stroke-dashoffset)', tags:['mask','写真の出し方'], hint:'下のボタンを押す',
+  desc:'写真に太い線の形の<b>窓（mask）</b>をかけ、その線を筆のように端から描いていく。線の通った所だけ写真が見え、ふちには筆のかすれが残る。写真を、手仕事のような始まり方で見せたい時に。',
+  prompt:'植物園のダリア展のトップで、写真が、4本の太い筆の線で塗ったように現れるようにして。SVGの mask の中に太さ66pxの線を4本置き、stroke-dashoffset を1から0へ動かして、左右交互に0.5秒ずつ、0.3秒の時間差で描く。線には feTurbulence と feDisplacementMap をかけ、筆のかすれを付ける。「塗り直す」でもう一度。',
+  head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400&display=swap&text=%E3%83%80%E3%83%AA%E3%82%A2">`,
+  html:`
+    <svg class="photo" viewBox="0 0 240 230" preserveAspectRatio="xMidYMid slice" role="img" aria-label="幾重にも重なる、ダリアの花びら">
+      <filter id="fe-brush-dry" filterUnits="userSpaceOnUse" x="-20" y="-20" width="290" height="270">
+        <!-- 横に長い模様でずらすと、線のふちが筆の毛のようにほどける -->
+        <feTurbulence type="fractalNoise" baseFrequency=".008 .16" numOctaves="3" seed="5" result="hair"/>
+        <feDisplacementMap in="SourceGraphic" in2="hair" scale="44" xChannelSelector="R" yChannelSelector="B" result="line"/>
+        <feColorMatrix in="hair" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 14 0 0 -4.4"/>
+        <feComposite in="line" operator="in"/>
+      </filter>
+      <mask id="fe-brush-mask" maskUnits="userSpaceOnUse" x="-20" y="-20" width="290" height="270">
+        <g class="strokes" filter="url(#fe-brush-dry)">
+          <path pathLength="1" d="M36 34c70-10 140 8 224-4"/>
+          <path pathLength="1" d="M260 88C180 100 100 78 24 92"/>
+          <path pathLength="1" d="M40 146c70-12 150 8 220-6"/>
+          <path pathLength="1" d="M150 198c-30 4-60-4-100 4"/>
+        </g>
+      </mask>
+      <image width="240" height="230" preserveAspectRatio="xMidYMid slice" mask="url(#fe-brush-mask)"/>
+    </svg>
+    <h5>ダリア</h5>
+    <p>植物園　秋の展示<br>9月18日（土）から</p>
+    <button type="button">塗り直す</button>`,
+  css:`
+    .fe-brush{ --ground:#f1ebe9; --ink:#3a1420; background:var(--ground); color:var(--ink); }
+    .fe-brush .photo{ position:absolute; inset:0 0 0 72px; width:calc(100% - 72px); height:100%; }
+
+    /* ここが主役：窓の中の太い線を、端から端まで描く */
+    .fe-brush .strokes path{ fill:none; stroke:#fff; stroke-width:66; stroke-dasharray:1; animation:fe-brush-draw .5s cubic-bezier(.5,.1,.4,1) both; }
+    @keyframes fe-brush-draw{ from{ stroke-dashoffset:1; } to{ stroke-dashoffset:0; } }
+    .fe-brush .strokes path:nth-child(1){ animation-delay:.2s; }
+    .fe-brush .strokes path:nth-child(2){ animation-delay:.5s; }
+    .fe-brush .strokes path:nth-child(3){ animation-delay:.8s; }
+    .fe-brush .strokes path:nth-child(4){ animation-delay:1.1s; }
+
+    .fe-brush h5{ position:absolute; left:14px; top:14px; margin:0; font:400 46px/1 "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.06em; writing-mode:vertical-rl; }
+    .fe-brush p{ position:absolute; right:0; bottom:0; margin:0; padding:8px 12px 8px 14px; background:var(--ground); font-size:12px; line-height:1.6; }
+    .fe-brush button{ position:absolute; left:8px; bottom:4px; min-height:44px; padding:0 6px; border:0; background:none; font-size:13px; font-weight:700; text-decoration:underline; text-underline-offset:5px; cursor:pointer; }
+    .fe-brush button:focus-visible{ outline:2px solid var(--ink); outline-offset:-4px; }
+    @media (prefers-reduced-motion:reduce){ .fe-brush .strokes path{ animation:none; } .fe-brush button{ display:none; } }`,
+  js:(root) => {
+    // 動きをはじめからやり直す
+    root.querySelector('button').addEventListener('click', () => root.querySelectorAll('.strokes path').forEach((p) => p.getAnimations().forEach((a) => { a.currentTime = 0; a.play(); })));
+
+    // 絵：自分のサイトでは、ここを消して <image href="写真.jpg"> にする。花びらを外から内へ、少しずつ回して重ねている
+    const c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = 720; c.height = 690;
+    g.scale(3, 3); g.fillStyle = '#2b0713'; g.fillRect(0, 0, 240, 230); g.translate(150, 104);
+    for (let i = 0; i < 190; i++){
+      const t = i / 190, size = 190 * (1 - t) ** .8 + 5, w = size * (.42 + .1 * Math.sin(i * 7.3)), f = g.createRadialGradient(-size * .3, 0, size * .05, 0, 0, size * .8);
+      f.addColorStop(0, 'rgb(' + [74 + 60 * t, 8 + 20 * t, 26 + 10 * t] + ')');
+      f.addColorStop(.7, 'rgb(' + [176 + 40 * t, 34 + 60 * t, 48 + 30 * t] + ')');
+      f.addColorStop(1, 'rgb(' + [236, 130 + 40 * t, 112 + 30 * t] + ')');
+      g.save(); g.rotate(i * 2.39996 + Math.sin(i * 3.1) * .12); g.translate(size * .36, 0);
+      g.shadowColor = 'rgba(30,2,12,.6)'; g.shadowBlur = 20; g.shadowOffsetX = -6;
+      g.beginPath(); g.moveTo(-size * .4, 0); g.bezierCurveTo(-size * .1, -w * .9, size * .5, -w * .7, size * .68, 0); g.bezierCurveTo(size * .5, w * .7, -size * .1, w * .9, -size * .4, 0);
+      g.fillStyle = f; g.fill(); g.restore();
+    }
+    root.querySelector('image').setAttribute('href', c.toDataURL('image/jpeg', .9));
+  },
+}),
 ] });
 })();
