@@ -18,11 +18,21 @@ WD_STYLES.push(
     desc:'<b>昔の図鑑の図版のように、細い線だけで植物を描く</b>。陰はぬらずに、線をこませて付ける。図の a・b・c と、下の説明の a・b・c を対にすると、商品の部分の説明にも使える。茶葉、薬草、化粧品、植物園に。線が細いので、絵は大きく置く。',
     prompt:'植物図鑑の図版のような画面にして。地は少し青みのある白 #edf0eb、線と文字は青黒い #1d2c31。右に大きなシダの葉を1枚、0.5pxほどの線で描く。軸の左右に枝を19本ずつ、枝ごとに小さな葉を左右18枚ずつ付け、葉脈とななめの線で陰を付けて、うすい緑を重ねる。となりに、うずを巻いた芽。図に a・b・c の字と引き出し線を付け、下の機能の3つと対にする。まわりは二重の細い枠、見出しは細い明朝で。',
     code:`/* 枝を1本だけ描いて <symbol> にし、<use> で大きさと向きを変えて並べる */\n.leaf path { fill:none; stroke:#1d2c31; stroke-width:.5;\n  vector-effect:non-scaling-stroke; }        /* 縮めて使っても、線の太さが変わらない */\n.plate { background:#edf0eb; border:1px solid #1d2c318c;\n  outline:1px solid #1d2c3140; outline-offset:-5px; }   /* 内がわに、もう1本 */\nh1 { font:400 42px/1.26 "Shippori Mincho", serif; letter-spacing:-.06em; }\n.note { border-top:1px solid; padding:10px 0 0 20px; position:relative; }\n.note::before { content:attr(data-mark); position:absolute; left:2px;   /* data-mark="a" */\n  font:italic 18px "Playfair Display", serif; }` },
+  { label:'サイケデリック', en:'Psychedelic Poster', cls:'skin-psyche', tags:['うねる字','補色','くり返すふち'],
+    desc:'1960年代のポスターのような、<b>うねってふくらんだ字と、そのふちを何重にもくり返す補色の線</b>。文字そのものが絵になる。音楽、フェス、古着、レコード店に。目が疲れやすいので、読ませる小さい字は、もようの無い所に置く。',
+    prompt:'1960年代のサイケデリックなポスターのような画面にして。色は深い青緑 #0a5a54・朱 #c92c16・だいだい #f39a1e・うすい黄 #ffd98c の4色だけ。題字は極太の書体を78pxで、SVGフィルターの feTurbulence と feDisplacementMap で大きくうねらせる。字のふちを feMorphology で5〜12pxずつ太らせ、色を替えながら9重に重ねて、画面の端で切れるほど広げる。下は同じ色の波の帯。小さい字は、もようの無い所に。',
+    code:`h1 { font:400 78px/1.04 "Dela Gothic One"; letter-spacing:-.07em; color:#ffd98c; filter:url(#echo); }\n\n<filter id="echo" x="-30%" y="-60%" width="160%" height="220%">\n  <feTurbulence type="fractalNoise" baseFrequency=".004 .006" numOctaves="1" result="n"/>\n  <feDisplacementMap in="SourceGraphic" in2="n" scale="130"\n    xChannelSelector="R" yChannelSelector="G" result="t"/>             <!-- 字をうねらせる -->\n  <feMorphology in="t" operator="dilate" radius="5" result="a1"/>      <!-- 太らせて -->\n  <feFlood flood-color="#c92c16"/>\n  <feComposite in2="a1" operator="in" result="c1"/>                    <!-- 色をぬる -->\n  <!-- a1 をまた太らせて a2、色を替えて c2 … と、輪の数だけくり返す -->\n  <feMerge><feMergeNode in="c1"/><feMergeNode in="t"/></feMerge>\n</filter>` },
+  { label:'グランジ', en:'Grunge / 90s Magazine', cls:'skin-grunge', tags:['ずれた組み','かすれ','黒と灰色'],
+    desc:'1990年代の雑誌のような、<b>大きさのばらばらな字、ずれた組み、荒れた刷り</b>。わざと整えないことで、勢いと手ざわりを出す。バンド、スケートボード、古着、映画に。くずすのは題と飾りだけ。説明とボタンは、まっすぐ読めるようにする。',
+    prompt:'1990年代の音楽雑誌のような、荒れた画面にして。コピー機で何度も写したような灰色の紙に、右はふちの欠けた黒い面、下はからし色 #c9ab2c の帯。題は1行目を44pxの明朝、2行目を80pxの極太ゴシックで詰めて組み、mix-blend-mode: difference で、黒い面に入った所だけ明るく反転させる。feTurbulence で作った mask で、題をところどころ欠けさせる。小さい見出しは黒い札にして1〜2度かたむけ、説明とボタンは読みやすく。',
+    code:`h1 { font:900 80px/.96 "Zen Kaku Gothic New", sans-serif; letter-spacing:-.11em; color:#cdd0c8;\n  mix-blend-mode:difference;             /* 灰色の紙の上では黒く、黒い面の上では明るく見える */\n  mask:var(--wear); }                    /* ところどころ欠ける */\nh1::first-line { font:700 44px/1 "Noto Serif JP", serif; }   /* 1行目だけ、別の書体 */\n.label { background:#151613; color:#cdd0c8; rotate:-1.6deg; }\n:root { --wear:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='400'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.05 .07' numOctaves='6'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -10 0 0 0 7.7'/></filter><rect width='600' height='400' filter='url(%23f)'/></svg>"); }` },
 );
 WD_STYLE_ROWS.push(
   ['アールヌーヴォー','長くうねる植物の線、花の脈','花屋、香水、劇場、レストラン','whiplash curves, line bundles, lily'],
   ['北欧','窓の光、草花の布、白木','家具、食器、カフェ、住まい','winter light, botanical textile, birch'],
   ['工業デザイン','つまみ・目もり・キー、みがいた金属','音響機器、カメラ、計測のアプリ','brushed aluminium, dial, knob, one orange accent'],
   ['植物図譜','細い線の植物、a・b・c の注','茶葉、薬草、化粧品、植物園','copperplate engraving, hatching, figure labels'],
+  ['サイケデリック','うねる字、補色の輪、波の帯','音楽、フェス、古着、レコード店','warped lettering, echo outlines, vibrating colors'],
+  ['グランジ','ずれた組み、かすれ、黒い面','バンド、スケートボード、古着、映画','distressed type, photocopy texture, 90s magazine'],
 );
 })();
