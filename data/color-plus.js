@@ -10,6 +10,8 @@ WD.item({
   cls:'fe-dropcap', name:'最初の1字を大きくする（ドロップキャップ）', en:'drop cap', tags:['読み物','書き出し'], hint:'行の数を選ぶ',
   desc:'書き出しの1字を<b>2〜4行分の大きさ</b>にして、文を横に回りこませる。「ここから読む」がひと目で分かり、長い文の入口になる。使うのは1つの記事に1回だけ。字の上下を、行の上下に合わせるときれい。',
   prompt:'文芸誌の短編の書き出しを、最初の1字だけ4行分の大きさにして（ドロップキャップ）。本文は明朝で13.5px・行の高さ25px。大きい字は float: left で置き、font-size を「行の高さ×3＋本文の1字分」にして、字の上を1行目、下を4行目にそろえて。大きい字だけ深い緑にして、ほかの飾りは付けないで。',
+  head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500&display=swap&text=%E7%9F%B3%E6%AE%B5%E3%81%AE%E9%9D%9218%E8%8B%94%E3%82%92%E8%A6%8B%E3%81%AB%E8%A1%8C%E3%81%8F%E6%9C%9D%E3%81%AF%E3%80%81%E9%95%B7%E3%81%90%E3%81%A4%E3%80%82%E9%9B%A8%E3%81%82%E3%81%A8%E3%81%8C%E3%81%84%E5%8F%B3%E3%81%97%E3%81%A0%E3%81%91%E3%82%83%E3%82%80%E6%8C%87%E5%85%88%E3%81%BB%E3%81%A9%E6%A3%AE%E3%82%8B234%E5%88%86">`,
   html:`
     <header><h5>石段の青</h5><span>118</span></header>
     <p><span class="cap">苔</span>を見に行く朝は、長ぐつをはく。雨のあとがいい。石段は右はしだけが青く、しゃがむと、指の先ほどの森がある。</p>
@@ -69,6 +71,8 @@ WD.item({
   cls:'fe-tcy', name:'縦書きの中の数字を、立てて読ませる（縦中横）', en:'text-combine-upright', tags:['縦書き','日付'], hint:'向きを選ぶ',
   desc:'縦書きにすると、14 や 30 のような半角の数字は<b>横に寝てしまう</b>。その数字だけを1字分の中に立てて並べる組み方で、日付や時刻が、首をかしげずに読める。1字分に押しこむので、2けたまでが読みやすい。',
   prompt:'弦楽四重奏の演奏会のちらしを、縦書き（writing-mode: vertical-rl）で作って。右に小さく題、真ん中に「3月14日」を枠の高さいっぱいの大きな明朝、左に「（日）午後6時30分」を小さく。数字は span で囲み、text-combine-upright: all で、1字分の中に立てて並べて。地は深いワイン色、字はうすい桃色で。',
+  head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500&display=swap&text=%E5%BC%A6%E6%A5%BD%E5%9B%9B%E9%87%8D%E5%A5%8F%E3%81%AE%E5%A4%9C3%E6%9C%8814%E6%97%A5%EF%BC%88%EF%BC%89%E5%8D%88%E5%BE%8C6%E6%99%820%E5%88%86%E7%AB%8B%E3%81%A6%E3%82%8B%E5%AF%9D%E3%81%9F%E3%81%BE">`,
   html:`
     <article>
       <h5>弦楽四重奏の夜</h5>
@@ -82,7 +86,7 @@ WD.item({
     </fieldset>`,
   css:`
     .fe-tcy{ --wine:#2b0f17; --skin:#f2d9cf; --copper:#d8906f; }
-    .fe-tcy, .fe-tcy article{ writing-mode:vertical-rl; }
+    .fe-tcy :is(article, fieldset){ writing-mode:vertical-rl; }
 
     /* ここが主役：囲んだ数字を、1字分の中に立てて並べる */
     .fe-tcy .n{ text-combine-upright:all; }
@@ -122,6 +126,8 @@ WD.item({
   cls:'fe-joshi', name:'「の」「は」だけ小さくする見出し', en:'smaller Japanese particles in headings', tags:['見出し','ポスター'], hint:'つまみを動かす',
   desc:'大きな見出しの中の「の・は・を・に」などの<b>助詞だけを、少し小さくする</b>。伝えたい言葉が先に目に入り、行も引きしまる。下の線は、ほかの字とそろえる。短い見出しやポスター向きで、長い文や本文には使わない。',
   prompt:'建築誌の特集の扉を作って。「屋根の下は森」を2行、枠の幅いっぱいの太いゴシックで置き、助詞の「の」と「は」だけを60%の大きさに。助詞は span で囲み、font-size を em で書いて、下の線をほかの字とそろえて。開いた時は、同じ大きさから0.9秒で小さくなるように。地は深い緑、字は白に近い緑の2色だけで。',
+  head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@900&display=swap&text=%E5%B1%8B%E6%A0%B9%E3%81%AE%E4%B8%8B%E3%81%AF%E6%A3%AE">`,
   html:`
     <h5>屋根<span>の</span><br>下<span>は</span>森</h5>
     <label>助詞<input type="range" min="50" max="100" value="60"><output>60%</output></label>`,
@@ -133,7 +139,7 @@ WD.item({
     @keyframes fe-joshi-small{ from{ font-size:1em; } }
 
     .fe-joshi{ background:var(--cedar); color:var(--fog); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif; }
-    .fe-joshi h5{ margin:0; padding:6px 0 0 14px; font-size:min(31cqw, 96px); font-weight:900; line-height:1; letter-spacing:-.05em; white-space:nowrap; }
+    .fe-joshi h5{ margin:0; padding:6px 0 0 14px; font-size:min(31cqw, 88px); font-weight:900; line-height:1; letter-spacing:-.05em; white-space:nowrap; }
 
     .fe-joshi label{ position:absolute; inset:auto 18px 0; display:flex; align-items:center; gap:14px; font-size:13px; font-weight:500; white-space:nowrap; }
     .fe-joshi output{ min-width:34px; text-align:right; font-variant-numeric:tabular-nums; }
@@ -156,9 +162,11 @@ WD.item({
   cls:'fe-aki', name:'日本語と英語の間を、少しあける（text-autospace）', en:'text-autospace', tags:['和欧混植','新しめ'], hint:'あける・詰める',
   desc:'「1970年のLPを」のように、日本語と英語・数字が混ざる文で、<b>境目に1字の8分の1だけ、すき間を入れる</b>。半角の空白を打たなくてよいので、文を写しても空白が残らない。何も書かないと、詰まったまま。使えない古いブラウザでも、詰まって出るだけで読める。',
   prompt:'真空管アンプの商品ページの大きな見出し「1970年のLPを30Wで。」で、日本語と英数字の間に、少しだけすき間をあけて。文の中に空白は打たず、CSSの text-autospace: normal を使って。ページ全体の本文に効くように、body に書いて。',
+  head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&display=swap&text=%E7%9C%9F%E7%A9%BA%E7%AE%A1%E3%82%A2%E3%83%B3%E3%83%97M-30197%E5%B9%B4%E3%81%AELP%E3%82%92W%E3%81%A7%E3%80%82%E5%B0%91%E3%81%97%E3%81%82%E3%81%91%E3%82%8B%E8%A9%B0%E3%81%BE%E3%81%A3%E3%81%9F">`,
   html:`
     <h5>真空管アンプ<span>M-30</span></h5>
-    <p>1970年のLPを<br>30Wで。</p>
+    <p>1970年のLPを30Wで。</p>
     <fieldset>
       <legend>和文と英数字の間</legend>
       <label><input type="radio" name="fe-aki" value="open" checked><span>少しあける</span></label>
@@ -173,7 +181,7 @@ WD.item({
 
     .fe-aki{ background:var(--metal); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif; font-weight:500; }
     .fe-aki h5{ display:flex; justify-content:space-between; margin:0; padding:14px 20px 0; font:inherit; font-size:12px; line-height:1.5; }
-    .fe-aki p{ position:relative; margin:12px 0 0 18px; font-size:min(12.6cqw, 56px); line-height:1.62; letter-spacing:-.02em; white-space:nowrap; }
+    .fe-aki p{ position:relative; margin:8px 0 0 18px; font-size:12.6cqw; line-height:1.54; letter-spacing:-.02em; }
 
     /* 見本のため：すき間の両はしに、細い線を下ろす */
     .fe-aki mark{ position:absolute; box-sizing:border-box; width:.125em; height:12px; margin:-6px 0 0 -.125em; border:solid var(--glow); border-width:0 1px; background:none; animation:fe-aki-open .6s .5s cubic-bezier(.65,0,.35,1) backwards; }
@@ -186,6 +194,7 @@ WD.item({
     .fe-aki label span{ display:grid; place-items:center; height:44px; margin-top:-1px; border-top:2px solid transparent; }
     .fe-aki input:checked + span{ border-color:var(--ink); font-weight:700; }
     .fe-aki input:focus-visible + span{ outline:2px solid var(--glow); outline-offset:-4px; }
+    @container (min-width:380px){ .fe-aki p{ margin-top:32px; font-size:8.6cqw; } }
     @media (prefers-reduced-motion:reduce){ .fe-aki mark{ animation:none; } }`,
   js:(root) => {
     const p = root.querySelector('p');
@@ -201,6 +210,7 @@ WD.item({
           range.setStart(node, hit.index + 1);
           range.setEnd(node, hit.index + 2);
           const box = range.getBoundingClientRect(), mark = document.createElement('mark');
+          if (box.left - base.left < 2) continue;   // 行の頭には、すき間が付かない
           mark.style.left = box.left - base.left + 'px';
           mark.style.top = box.bottom - base.top + 'px';
           marks.push(mark);
@@ -217,6 +227,114 @@ WD.item({
   meta:[['使えるブラウザ', 'normal は、Safari 18.4、Chrome・Edge 140、Firefox 145 から（2025年11月に、主なブラウザの全部がそろった）']],
 }),
 
+/* ---------- 5. 数字の形 ---------- */
+WD.item({
+  cls:'fe-suuji', name:'数字の形をそろえる（font-variant-numeric）', en:'font-variant-numeric', tags:['数字','表'], hint:'左の3つを押す',
+  desc:'同じ書体のまま、<b>数字の形だけを切りかえる</b>。分数の形にする、0とOを見分ける、けたの幅をそろえる、の3つがよく使う形。値段・時刻・記録の列は、けたをそろえると比べやすい。書体がその形を持っている時だけ効く。',
+  prompt:'写真展の撮影記録を、数字を主役に組んで。シャッターの「1/60」は font-variant-numeric: diagonal-fractions で分数の形に、時刻の列は tabular-nums でけたの幅をそろえて。フィルム番号は slashed-zero で0に斜線を付け、Oと見分けられるように（持っていない書体なら、はじめから0に斜線がある書体に替えて）。書体は Work Sans で。',
+  head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300&display=swap&text=0123456789%2F%3A-KO">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@300&display=swap&text=0123456789-KO">`,
+  html:`
+    <section class="cut on"><button type="button" aria-pressed="true">分数</button><p>1/60<small>秒</small></p></section>
+    <section class="zero on"><button type="button" aria-pressed="true">0とO</button><p>KO-0O8</p></section>
+    <section class="even on"><button type="button" aria-pressed="true">けた</button><p>05:11:17<br>16:48:20</p></section>`,
+  css:`
+    .fe-suuji{ --ochre:#cb9b3c; --ink:#1b1407; }
+
+    /* ここが主役：数字の形を選ぶ */
+    .fe-suuji .cut.on p{ font-variant-numeric:diagonal-fractions; }   /* 分数の形にする */
+    .fe-suuji .even.on p{ font-variant-numeric:tabular-nums; }        /* けたの幅をそろえる */
+    .fe-suuji .zero.on p{ font-variant-numeric:slashed-zero; font-family:"Atkinson Hyperlegible Next", "JetBrains Mono", monospace; font-weight:300; }   /* 0に斜線。持っていない書体なら、持っている書体へ */
+
+    .fe-suuji{ display:grid; grid-template-rows:88px 58px 1fr; padding:0 20px; background:var(--ochre); color:var(--ink); font-family:"Work Sans", "Helvetica Neue", Arial, "Noto Sans JP", sans-serif; font-weight:300; }
+    .fe-suuji section{ display:grid; grid-template-columns:78px 1fr; align-items:center; }
+    .fe-suuji section + section{ border-top:1px solid #1b140755; }
+    .fe-suuji p{ margin:0; line-height:1; letter-spacing:-.02em; white-space:nowrap; }
+    .fe-suuji .cut p{ font-size:82px; letter-spacing:-.05em; } .fe-suuji .zero p{ font-size:41px; } .fe-suuji .even p{ font-size:32px; line-height:1.14; }
+    .fe-suuji small{ margin-left:6px; font:500 13px/1 "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+
+    /* 左の列：細い線の上を、点が動く切りかえ */
+    .fe-suuji button{ position:relative; height:100%; min-height:44px; margin:0 10px 0 -10px; padding:0 0 8px 10px; border:0; background:none; color:inherit; font:500 13px/1 "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif; text-align:left; cursor:pointer; }
+    .fe-suuji button::before{ content:""; position:absolute; left:10px; top:calc(50% + 13px); width:26px; height:1px; background:currentColor; }
+    .fe-suuji button::after{ content:""; position:absolute; left:10px; top:calc(50% + 10px); width:7px; height:7px; border-radius:50%; background:currentColor; transition:transform .3s cubic-bezier(.2,.7,.1,1); }
+    .fe-suuji button[aria-pressed=true]::after{ transform:translateX(19px); }
+    .fe-suuji button:focus-visible{ outline:2px solid var(--ink); outline-offset:-2px; }
+    @container (min-width:400px){ .fe-suuji{ padding:0 36px; } .fe-suuji section{ grid-template-columns:130px 1fr; } }
+    @media (prefers-reduced-motion:reduce){ .fe-suuji button::after{ transition:none; } }`,
+  js:(root) => {
+    const rows = [...root.querySelectorAll('section')], timers = [];
+    const set = (row, on) => { row.classList.toggle('on', on); row.firstElementChild.setAttribute('aria-pressed', String(on)); };
+    const stop = () => { timers.forEach(clearTimeout); timers.length = 0; };
+    root.addEventListener('click', (e) => {
+      const row = e.target.closest('button')?.parentElement;
+      if (!row) return;
+      const on = !row.classList.contains('on');
+      if (timers.length){ stop(); rows.forEach((x) => set(x, true)); }   // 見せている途中なら、ほかの行は終わりの形へ
+      set(row, on);
+    });
+
+    // 見本のため：開いた時に1回だけ、なしの形から順に替える
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    rows.forEach((row, i) => { set(row, false); timers.push(setTimeout(() => { set(row, true); if (i === rows.length - 1) stop(); }, 700 + i * 500)); });
+    return stop;
+  },
+  meta:[['0の斜線', '持っている書体が少ない。Google Fonts から読む書体では効かない物が多かったので、見本の番号は、はじめから0に斜線がある Atkinson Hyperlegible Next に替えている']],
+  source:[['MDN font-variant-numeric', 'https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/font-variant-numeric'], ['Web Platform Status（font-variant-numeric）', 'https://webstatus.dev/features/font-variant-numeric']], checked:SEEN,
+}),
+
+/* ---------- 6. 段組み ---------- */
+WD.item({
+  cls:'fe-dan', name:'新聞のように、段に分ける（段組み）', en:'multi-column layout', tags:['columns','読み物'], hint:'段の数を選ぶ',
+  head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@300&display=swap&text=%E3%81%82%E3%81%8B%E3%82%8A%E3%82%92%E6%B8%9B%E3%82%89%E3%81%99">`,
+  desc:'1つの文を<b>2つ以上の細い段に分けて流す</b>。1行が短くなり、広い画面でも目が行を見失わない。題は段をまたいで置き、かこみは途中で割れないようにする。段を増やしすぎると、1行が数文字になって読みにくい。スマホでは1段か2段に。',
+  prompt:'建築誌の短い記事を、2段に組んで。columns: 2、段の間は20pxあけて、真ん中に column-rule で細い線を1本。題は column-span: all で段をまたいで、大きく細い字で。引用のかこみは break-inside: avoid で途中で割れないように。枠の幅が400pxより広い時は、自動で3段にして。地は夜の紺で。',
+  html:`
+    <article>
+      <h5>あかりを減らす</h5>
+      <p>天井の照明を、みんな消した。残したのは、机の上と、廊下の足もとだけ。</p>
+      <blockquote>暗いから、見える。</blockquote>
+      <p>窓の月が、壁に木の影をつくる。その夜から、部屋は少し広くなった。</p>
+    </article>
+    <fieldset>
+      <legend>段の数</legend>
+      <label><input type="radio" name="fe-dan" value="1"><span>1段</span></label>
+      <label><input type="radio" name="fe-dan" value="2" checked><span>2段</span></label>
+      <label><input type="radio" name="fe-dan" value="3"><span>3段</span></label>
+    </fieldset>`,
+  css:`
+    .fe-dan{ --night:#141c28; --text:#dfe2df; --lamp:#e9c46b; --gap:20px; }
+
+    /* ここが主役：段の数・段の間・間の線 */
+    .fe-dan article{ columns:var(--cols, 2); column-gap:min(var(--gap), 5cqw); column-rule:1px solid #dfe2df4d; }
+    .fe-dan h5{ column-span:all; }               /* 題は、段をまたぐ */
+    .fe-dan blockquote{ break-inside:avoid; }    /* かこみは、段の境目で割らない */
+
+    .fe-dan{ padding:13px 20px 0; background:var(--night); color:var(--text); font-family:"Noto Sans JP", "Hiragino Sans", "Yu Gothic UI", sans-serif; font-weight:400; }
+    .fe-dan h5{ margin:0 0 10px; font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif; font-size:min(12.8cqw, 60px); font-weight:300; line-height:1.12; letter-spacing:-.04em; white-space:nowrap; }
+    .fe-dan p{ margin:0; font-size:12px; line-height:20px; text-align:justify; }
+    .fe-dan blockquote{ margin:6px 0; padding:5px 0; border:solid; border-width:1px 0; color:var(--lamp); font-size:12px; line-height:20px; word-break:keep-all; }
+
+    .fe-dan fieldset{ position:absolute; inset:auto 12px 0; display:flex; gap:6px; min-width:0; margin:0; padding:0; border:0; font-size:13px; }
+    .fe-dan legend{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .fe-dan label{ position:relative; cursor:pointer; }
+    .fe-dan input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+    .fe-dan label span{ display:flex; align-items:center; gap:7px; height:44px; padding:0 8px; }
+    .fe-dan label span::before{ content:""; width:11px; height:11px; border:1px solid var(--text); border-radius:50%; }
+    .fe-dan input:checked + span::before{ border-color:var(--lamp); background:var(--lamp); box-shadow:inset 0 0 0 2px var(--night); }
+    .fe-dan input:focus-visible + span{ outline:2px solid var(--lamp); outline-offset:-5px; }
+    @container (min-width:400px){ .fe-dan article{ columns:var(--cols, 3); } }`,
+  js:(root) => {
+    const inputs = [...root.querySelectorAll('input')];
+    root.addEventListener('change', (e) => root.style.setProperty('--cols', e.target.value));
+
+    // 今の段の数を、ボタンにも出す（はじめの数は、CSSが幅で決めるため）
+    const now = getComputedStyle(root.querySelector('article')).columnCount;
+    inputs.forEach((x) => { x.checked = x.value === now; });
+  },
+  source:[['MDN 段組みレイアウト', 'https://developer.mozilla.org/ja/docs/Web/CSS/Guides/Multicol_layout'], ['Web Platform Status（段組み）', 'https://webstatus.dev/features/multi-column']], checked:SEEN,
+}),
 
 ] });
 })();
