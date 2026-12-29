@@ -243,7 +243,7 @@ WD.item({
     .fx-bow p{ justify-content:space-between; height:32px; font-size:13px; font-weight:500; line-height:32px; font-variant-numeric:tabular-nums; }
     .fx-bow .who{ height:34px; font-size:12px; line-height:36px; }
     .fx-bow .how{ display:flex; gap:22px; }
-    .fx-bow button{ height:46px; padding:0; border:0; background:none; color:#b9c4ec; font-size:12px; font-weight:500; cursor:pointer; }
+    .fx-bow button{ height:46px; margin:0 -8px; padding:0 8px; border:0; background:none; color:#b9c4ec; font-size:12px; font-weight:500; cursor:pointer; }
     .fx-bow button[aria-pressed=true]{ color:var(--ink); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:6px; }
     .fx-bow button:focus-visible{ outline:2px solid var(--ink); outline-offset:-3px; }
     @media (prefers-reduced-motion:reduce){ .fx-bow :is(i, span){ animation:none; } }`,
@@ -306,10 +306,10 @@ WD.item({
 
     .fx-layers h5{ position:absolute; left:calc(50% + 64px); top:18px; margin:0; font:400 27px/1.3 "Hina Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:.04em; writing-mode:vertical-rl; transition:opacity .5s .5s; }
     .fx-layers.open h5{ opacity:0; transition:opacity .25s; }
-    .fx-layers button{ position:absolute; right:calc(50% - 143px); bottom:0; width:84px; height:44px; padding:0; border:0; background:none; font-size:13px; font-weight:700; text-align:left; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:6px; cursor:pointer; }
+    .fx-layers button{ position:absolute; right:calc(50% - 143px); bottom:0; width:92px; height:44px; padding:0 0 0 8px; border:0; background:none; font-size:13px; font-weight:700; text-align:left; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:6px; cursor:pointer; }
     .fx-layers button:focus-visible{ outline:2px solid var(--ink); outline-offset:-4px; }
     @container (min-width:430px){   /* 幅がある時は、題を左に大きく残す */
-      .fx-layers .stack{ left:calc(50% - 78px); } .fx-layers ul{ left:calc(50% + 114px); } .fx-layers button{ right:auto; left:calc(50% + 143px); }
+      .fx-layers .stack{ left:calc(50% - 78px); } .fx-layers ul{ left:calc(50% + 114px); } .fx-layers button{ right:auto; left:calc(50% + 135px); }
       .fx-layers h5, .fx-layers.open h5{ left:calc(50% - 205px); font-size:36px; opacity:1; }
     }
     @media (prefers-reduced-motion:reduce){ .fx-layers *, .fx-layers *::before{ transition:none !important; } }`,
@@ -403,8 +403,7 @@ WD.item({
     .fx-sun h5{ margin:0; font:400 27px/1.3 "Shippori Antique B1", "Zen Kaku Gothic New", "Hiragino Sans", sans-serif; text-indent:.3em; white-space:nowrap; }
     .fx-sun p{ margin:4px 0 0; font-size:12px; line-height:1.5; font-variant-numeric:tabular-nums; }
     .fx-sun button{ position:absolute; right:0; bottom:0; min-width:92px; height:44px; padding:0; border:0; background:none; font-size:12px; font-weight:700; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:5px; cursor:pointer; }
-    .fx-sun button:focus-visible{ outline:2px solid var(--ink); outline-offset:-5px; }
-    @media (prefers-reduced-motion:reduce){ .fx-sun :is(.light, .sky, span){ animation-play-state:paused; } }`,
+    .fx-sun button:focus-visible{ outline:2px solid var(--ink); outline-offset:-5px; }`,
   js:(root) => {
     const button = root.querySelector('button');
     button.addEventListener('click', () => {
@@ -412,12 +411,14 @@ WD.item({
       button.textContent = still ? '光を回す' : '光を止める';
       button.setAttribute('aria-pressed', String(still));
     });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) button.click();   // 動きをへらす設定の人には、止めて見せる
 
     // 絵：自分のサイトでは、.body を器の写真に替える。陰（.light）は、このまま重ねられる
     const mix = (a, b, t) => { t = Math.max(0, Math.min(1, t)); return a.map((v, i) => v + (b[i] - v) * t); };
     const soft = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
     const random = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
     const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), s = soft(0, 1, x - i), t = soft(0, 1, y - j); return (random(i, j) * (1 - s) + random(i + 1, j) * s) * (1 - t) + (random(i, j + 1) * (1 - s) + random(i + 1, j + 1) * s) * t; };
+    const cloud = (x, y) => noise(x * .8 + y * .6, y * .8 - x * .6) * .5 + noise(x * 1.9 - y * 1.1, y * 1.9 + x * 1.1) * .3 + noise(x * 4.3 + y * 2, y * 4.3 - x * 2) * .2;   // かさねて、むらにする
     const paint = (canvas, w, h, d, color) => {
       canvas.width = w * d; canvas.height = h * d;
       const g = canvas.getContext('2d'), image = g.createImageData(canvas.width, canvas.height);
@@ -432,8 +433,8 @@ WD.item({
     };
     const glaze = {
       white:(x, y, r) => { const c = mix(mix([222, 226, 220], [241, 240, 232], noise(x * 3, y * 3)), [196, 206, 202], soft(.6, .7, r) * soft(.86, .72, r) * .5), i = Math.floor(x * 24), j = Math.floor(y * 24), dot = random(i, j) > .93 ? 1 - Math.hypot(x * 24 - i - .3 - random(j, i) * .4, y * 24 - j - .5) * 7 : 0; return mix(mix(c, [112, 92, 70], dot * .7), [122, 82, 52], soft(.965, .985, r) * .8); },
-      iron:(x, y, r) => mix(mix([22, 21, 24], [62, 70, 80], soft(.35, .8, noise(x * 9, y * 9)) * .7), [138, 76, 38], soft(.84, .985, r) * (.45 + noise(Math.atan2(y, x) * 9, 1) * .55)),
-      ash:(x, y, r) => mix(mix([92, 128, 136], [160, 192, 190], noise(x * 5, y * 5) * .7 + r * .3), [48, 78, 88], soft(.36, .08, r) * .8),
+      iron:(x, y, r) => mix(mix([22, 21, 24], [62, 70, 80], soft(.25, .8, cloud(x * 6, y * 6)) * .75), [138, 76, 38], soft(.84, .985, r) * (.45 + noise(Math.atan2(y, x) * 9, 1) * .55)),
+      ash:(x, y, r) => mix(mix([92, 128, 136], [160, 192, 190], cloud(x * 5, y * 5) * .7 + r * .3), [48, 78, 88], soft(.36, .08, r) * .8),
     };
     const up = Math.sin(.6), side = Math.cos(.6), slant = up / side;   // 光の高さ（約34度）。右から来る光で描いておく
     const shade = ([h, high], x, y) => {
@@ -512,37 +513,35 @@ WD.item({
       for (let j = 0; j < canvas.height; j++) for (let i = 0; i < canvas.width; i++) image.data.set(color(i / d, j / d), (j * canvas.width + i) * 4);
       g.putImageData(image, 0, 0);
     };
-    // びんの輪かく（上から t の所の半径）と、中身の色
-    const bottles = [
+    const bottles = [   // びんの輪かく（上から t の所の半径）と、中身の色
       { r:(t) => t < .07 ? .115 : t < .1 ? .13 : t < .24 ? .1 : .1 + .25 * soft(.24, .34, t) - .03 * soft(.975, 1, t), glass:[222, 204, 128], deep:[92, 66, 14], fill:.31, clear:.84 },
       { r:(t) => t < .06 ? .1 : t < .09 ? .115 : .085 + .01 * soft(.1, .3, t) + .2 * soft(.3, .52, t) - .03 * soft(.975, 1, t), glass:[70, 124, 88], deep:[6, 22, 16], fill:.36, clear:.96 },
       { r:(t) => t < .08 ? .13 : t < .11 ? .15 : .115 + .305 * Math.sin(soft(.2, .4, t) * Math.PI / 2) - .06 * soft(.8, 1, t), glass:[236, 146, 46], deep:[70, 22, 6], fill:.32, clear:.94 },
     ];
     const bottle = ({ r:outline, glass, deep, fill, clear }, x, t, H) => {   // x＝中心から、t＝上から（0〜1）
-      const r = outline(t) * H * .62, nx = Math.max(-1, Math.min(1, x / r)), e = Math.abs(nx), body = soft(.1, .17, t);
+      const r = outline(t) * H * .62, nx = Math.max(-1, Math.min(1, x / r)), e = Math.abs(nx), body = soft(.1, .17, t), top = .56 + nx * nx * .008, end = .835 + nx * nx * .012;
       if (Math.abs(x) > r + 1) return [0, 0, 0, 0];
       if (t < .1) return [...mix([20, 16, 14], [156, 126, 94], glow(nx + .5, .22) * .9 + glow(nx - .75, .12) * .5), 255];              // 栓
       let c = mix([44, 42, 36], [124, 128, 116], e ** 5), a = .46 + .44 * e ** 3;
       if (t > fill){ c = mix(mix(glass, deep, soft(.1, 1, e) * .85 + .1), mix(glass, [255, 246, 214], .55), glow(nx - .4, .2) * soft(.35, .95, t) * .8); a = clear + (1 - clear) * e; }   // 後ろの灯りが、中を通る
       c = mix(c, [255, 244, 210], .6 * soft(.006, .002, Math.abs(t - fill)));
       c = mix(c, [255, 250, 236], glow(nx + .74, .045) * .9 * body); c = mix(c, [255, 220, 168], glow(nx - .88, .045) * .85 * body);   // 左右の、細い光
-      const top = .56 + nx * nx * .008, end = .835 + nx * nx * .012;
       if (t > top && t < end && e < .9){ c = mix([242, 234, 216], [112, 94, 76], soft(-.2, 1, nx) * .85 + glow(nx + 1, .3) * .45 + (noise(x * 1.4, t * H * 1.4) - .5) * .08); a = 1; }   // 紙
       return [...mix(c, [4, 6, 6], soft(.94, 1, e) * .55), 255 * a * soft(0, 1.2, r + .6 - Math.abs(x))];
     };
-    const label = () => root.querySelectorAll('.layer').forEach((el) => {   // 紙の字は、書体が届いてから書く
-      const g = el.getContext('2d'), size = el.height; g.font = `600 ${size * .17}px "Shippori Mincho", "Yu Mincho", serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#2b1a12'; g.fillText(el.dataset.name, el.width / 2, size * .7);
+    root.querySelectorAll('.layer').forEach((el) => {
+      const k = +el.style.getPropertyValue('--z'), H = +el.style.getPropertyValue('--h'), g = el.getContext('2d');
+      paint(el, H * .56, H, (x, y) => bottle(bottles[k], x - H * .28, y / H, H));
+      const label = () => { g.font = `600 ${el.height * .17}px "Shippori Mincho", "Yu Mincho", serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#2b1a12'; g.fillText(el.dataset.name, el.width / 2, el.height * .7); };
+      document.fonts.load('600 40px "Shippori Mincho"', el.dataset.name).then(label, label);   // 紙の字は、書体が届いてから書く
     });
-    root.querySelectorAll('.layer').forEach((el) => { const k = +el.style.getPropertyValue('--z'), H = +el.style.getPropertyValue('--h'); paint(el, H * .56, H, (x, y) => bottle(bottles[k], x - H * .28, y / H, H)); });
-    document.fonts.load('600 40px "Shippori Mincho"', '柚檜椒').then(label, label);
     // 奥の棚：後ろから灯りの当たる、ぼけたびん
     const W = root.clientWidth, shelf = Array.from({ length:Math.ceil(W / 25) }, (_, i) => [i * 25 + 8 * random(i, 1), 6 + 5 * random(i, 2), 28 + 34 * random(i, 3), [[206, 122, 44], [84, 116, 70], [150, 58, 32], [214, 176, 112]][i * 7 % 4]]);
     paint(root.querySelector('.bar'), W, 230, (x, y) => {
       if (y > 140) return [...mix(mix([66, 36, 22], [22, 12, 10], (y - 140) / 60), [226, 146, 74], glow(x - W * .56, W * .4) * glow(y - 144, 26) * .5 + (noise(x / 30, y * 1.2) - .5) * .14), 255];   // 木のカウンター
       let c = mix([28, 16, 13], [150, 78, 36], glow(y - 96, 74) * (.35 + .5 * noise(x / 70, 3)));
       for (const [cx, w, top, color] of shelf){ const far = Math.abs(x - cx), r = w * (.38 + .62 * soft(top + 14, top + 34, y)); if (far < r + 5) c = mix(c, mix([26, 12, 8], color, .28 + .5 * glow(far, w * .7) * soft(20, 110, y)), .82 * soft(r + 5, r - 5, far) * soft(top - 6, top + 6, y)); }
-      c = mix(c, [15, 9, 8], soft(118, 132, y) * .85);
-      return [...c, 255];
+      return [...mix(c, [15, 9, 8], soft(118, 132, y) * .85), 255];
     }, 1);
   },
   source:[['Web Platform Status（@property）', 'https://webstatus.dev/features/registered-custom-properties']], checked:SEEN,
