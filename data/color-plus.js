@@ -424,7 +424,7 @@ WD.item({
     .fe-scrim .photo i{ position:absolute; inset:0; opacity:0; transition:opacity .5s cubic-bezier(.2,.7,.1,1); }
     .fe-scrim .photo i.on{ opacity:1; }
 
-    .fe-scrim h5{ position:absolute; left:17px; bottom:15px; margin:0; color:#fff; font-size:min(14.6cqw, 58px); font-weight:500; line-height:1.1; letter-spacing:-.04em; white-space:nowrap; }
+    .fe-scrim h5{ position:absolute; left:17px; bottom:12px; margin:0; color:#fff; font-size:min(14.4cqw, 52px); font-weight:500; line-height:1; letter-spacing:-.04em; white-space:nowrap; }
     .fe-scrim p{ display:flex; align-items:baseline; gap:12px; margin:0; padding:4px 18px 0; font-size:12.5px; line-height:1; white-space:nowrap; }
     .fe-scrim b{ min-width:74px; font-size:27px; font-weight:500; font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
     .fe-scrim fieldset{ display:grid; grid-template-columns:repeat(5, 1fr); min-width:0; margin:0; padding:0 8px; border:0; font-size:13px; }
@@ -441,9 +441,9 @@ WD.item({
     const SHADE = [12, 28, 44], WAYS = {
       none:[[0, 0], [1, 0]],
       all:[[0, .5], [1, .5]],
-      up:[[0, 0], [.2, .06], [.46, .54], [1, .82]],
-      soft:[[.18, 0], [.46, .62], [.9, .62], [1, .5]],
-      band:[[.44, 0], [.44, .86], [1, .86]],
+      up:[[0, 0], [.32, .06], [.56, .56], [1, .82]],
+      soft:[[.3, 0], [.56, .62], [.93, .62], [1, .5]],
+      band:[[.55, 0], [.55, .86], [1, .86]],
     };
     const canvas = root.querySelector('canvas'), g = canvas.getContext('2d'), title = root.querySelector('h5'), W = 520, H = 150;
 
@@ -455,8 +455,8 @@ WD.item({
     const mix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * Math.max(0, Math.min(1, t)));
     const image = g.createImageData(W, H), data = image.data;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
-      const sky = mix([62, 98, 134], [232, 222, 204], (y / 62) ** 1.6);
-      const far = 330 / (y - 26), u = (x - 210) * far / 130 + 40, v = far * 1.9, h = cloud(u, v), edge = 50 + 34 * (.5 - cloud(x / 46, 3));
+      const sky = mix([62, 98, 134], [232, 222, 204], (y / 56) ** 1.6);
+      const far = 330 / (y - 26), u = (x - 210) * far / 130 + 40, v = far * 1.9, h = cloud(u, v), edge = 46 + 34 * (.5 - cloud(x / 46, 3));
       const lit = .6 + (h - cloud(u - .3, v + .24)) * 3.2 + (h - .5) * 1.1;
       let c = y > edge ? mix([134, 153, 176], [255, 250, 240], lit) : sky;
       if (y > edge) c = mix(sky, c, (y - edge) / 16);
@@ -510,7 +510,7 @@ WD.item({
 WD.item({
   cls:'fe-utsuwa', name:'地の色で、字の色が決まる（contrast-color）', en:'contrast-color()', tags:['contrast-color','色を選べる画面'], hint:'明るさを動かす',
   desc:'地の色を変えると、<b>字が白か黒に、自動で入れかわる</b>。決めているのは、CSS の <code>contrast-color(地の色)</code> の1行だけで、色ごとに字の色を書いておかなくてよい。お客さんが色を選べる商品ページや、分類ごとに色がちがうカードに。',
-  prompt:'焼き物の店の商品ページを作って。釉薬の名前を選ぶと、画面の地と壺が同じ色に、0.7秒でなめらかに変わるようにして。字の色は、CSS の contrast-color(地の色) で白か黒に自動で決めて。使えないブラウザには、oklch(from …) の式で同じ結果になる代わりを書いて。明るさのつまみも付けて。',
+  prompt:'焼き物の店の商品ページを作って。釉薬の名前を選ぶと、画面の地と壺が同じ色に、0.7秒でなめらかに変わるようにして。字の色は、CSS の contrast-color(地の色) で白か黒に自動で決めて。使えないブラウザには、oklch(from …) の式で、ほぼ同じになる代わりを書いて。明るさのつまみも付けて。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Antique+Soft&text=%E7%91%A0%E7%92%83%E7%B9%94%E9%83%A8%E9%BB%84%E7%80%AC%E6%88%B8%E7%B2%89%E5%BC%95&display=swap">',
   html:`
     <div class="photo"><canvas width="620" height="372" role="img" aria-label="口の開いた、丸い壺の写真"></canvas></div>
@@ -626,8 +626,8 @@ WD.item({
 /* ---------- 10. 写真から色を拾う ---------- */
 WD.item({
   cls:'fe-hiroi', name:'写真から色を拾って、まわりの色を決める', en:'palette from image', tags:['写真','配色'], hint:'写真をかえる',
-  desc:'写真の中の色だけで、<b>まわりの地・題・本文の色</b>を決める。いちばん広い色を地に、あざやかな色を題に、地といちばん明るさがちがう色を本文に。写真と画面が1枚にまとまり、写真を差しかえても合う。読める明るさの差（4.5:1以上）になるまで、字の色だけを少し寄せる。',
-  prompt:'写真を1枚わたしたら、まわりの色が自動で決まるページを作って。canvas で写真の画素を数えて、いちばん多い色を地の色、あざやかな色を題の色、地とのコントラストがいちばん高い色を本文の色にして。題は4.5:1、本文は7:1に足りなければ、白か黒に少しずつ寄せて。拾った場所から、3つの色の丸が、0.8秒で色見本の場所へ動くようにして。',
+  desc:'写真の中の色だけで、<b>まわりの地・題・本文の色</b>を決める。いちばん多い色を地に、あざやかな色を題に、地といちばん明るさがちがう色を本文に。写真と画面が1枚にまとまり、写真を差しかえても合う。読める明るさの差（4.5:1以上）になるまで、字の色だけを少し寄せる。',
+  prompt:'写真を1枚わたしたら、まわりの色が自動で決まるページを作って。canvas で写真の画素を数えて、いちばん多い色（明るくも暗くもない色は外す）を地の色、あざやかな色を題の色、地とのコントラストがいちばん高い色を本文の色にして。題は4.5:1、本文は7:1に足りなければ、白か黒に少しずつ寄せて。拾った場所から、3つの色の丸が、0.8秒で色見本の場所へ動くようにして。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@300&text=%E6%B5%B7%E3%81%B8%E9%9C%A7%E3%81%AE%E8%B0%B7%E8%8A%B1%E4%B8%AD&display=swap">',
   html:`
     <div class="photo"><canvas width="390" height="345" role="img"></canvas></div>
@@ -783,7 +783,7 @@ WD.item({
 
     .fe-tonari{ position:relative; background:#f0eee8; color:#17181c; font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif; font-size:13px; font-weight:500; }
     .fe-tonari canvas{ position:absolute; inset:0; width:100%; height:100%; }
-    .fe-tonari h5{ position:relative; display:flex; justify-content:space-between; margin:0; padding:12px min(5cqw, 28px) 0; font:900 min(37cqw, 122px)/1 "Murecho", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+    .fe-tonari h5{ position:relative; display:flex; justify-content:space-between; margin:0; padding:12px min(5cqw, 28px) 0; font:900 min(37cqw, 112px)/1 "Murecho", "Hiragino Sans", "Noto Sans JP", sans-serif; }
     .fe-tonari [type=range]{ position:absolute; left:0; right:0; bottom:48px; width:100%; height:44px; margin:0; padding:0 min(5cqw, 28px); box-sizing:border-box; appearance:none; background:none; cursor:grab; }
     .fe-tonari [type=range]::-webkit-slider-thumb{ appearance:none; width:44px; height:44px; border:0; border-radius:50%; background-image:var(--arrows); }
     .fe-tonari [type=range]::-moz-range-thumb{ width:44px; height:44px; border:0; border-radius:50%; background-image:var(--arrows); }
@@ -792,7 +792,7 @@ WD.item({
     .fe-tonari p{ position:absolute; right:min(5cqw, 28px); bottom:0; margin:0; line-height:44px; opacity:0; visibility:hidden; transition:opacity .6s .5s; }
     .fe-tonari.plain p{ opacity:1; visibility:visible; }
     .fe-tonari button:focus-visible{ outline:2px solid; outline-offset:-5px; }
-    .fe-tonari [type=range]:focus-visible{ outline:0; }
+    .fe-tonari [type=range]:focus-visible{ outline:2px solid transparent; }   /* 枠は、丸のほうに出す */
     .fe-tonari [type=range]:focus-visible::-webkit-slider-thumb{ outline:2px solid #fff; box-shadow:0 0 0 4px #17181c; }
     .fe-tonari [type=range]:focus-visible::-moz-range-thumb{ outline:2px solid #fff; box-shadow:0 0 0 4px #17181c; }
     @media (prefers-reduced-motion:reduce){ .fe-tonari :is(canvas, p){ transition:none; } }`,
