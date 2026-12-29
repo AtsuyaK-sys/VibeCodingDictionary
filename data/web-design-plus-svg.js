@@ -510,5 +510,82 @@ WD.item({
     return () => { cancelAnimationFrame(frame); size.disconnect(); };
   },
 }),
+
+/* ---------- 8. 押すと説明が出る図 ---------- */
+WD.item({
+  cls:'fe-parts', name:'押すと説明が出る図', en:'interactive diagram (clickable SVG parts)', tags:['SVG','図解'], hint:'部品を押す',
+  desc:'図の<b>部品の1つずつを、押せるようにする</b>。選んだ部品だけ色が付いて持ち上がり、名前と説明が出る。文で「首軸の…」と言うより、ずっと早い。修理の受付、製品のしくみ、体や建物の案内に。',
+  prompt:'万年筆の修理のページで、分解図を細い線のSVGで描いて。部品はペン先・ペン芯・首軸・吸入器・胴軸の5つ。押すと、その部品だけ朱色になって少し上がり、引き出し線の先に、名前・役目・修理代が出る。部品の選びは radio で作り、Tab と矢印キーでも回れるように。開いた時は、組んだ形から0.9秒で左右にほどける。',
+  head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@500&display=swap&text=%E3%83%9A%E3%83%B3%E5%85%88%E5%85%A5%E5%90%B8%E5%99%A8%E8%83%B4%E8%8A%AF%E8%BB%B8%E9%A6%96">`,
+  html:`
+    <div class="say" aria-live="polite"><h5></h5><p></p><span></span></div>
+    <i class="lead"></i>
+    <fieldset>
+      <legend>万年筆の部品</legend>
+      <svg viewBox="0 -18 280 36" aria-hidden="true">
+      <g class="pen" transform="scale(1 1.4)">
+        <g class="feed"><path class="body" d="M49 0C53-1.6 56-2.4 58-2.6L68-6.3H80V-4H90V4H80V6.3H68L58 2.6C56 2.4 53 1.6 49 0z"/><path d="M58 -2.6V2.6M60 -3.4V3.4M62 -4.1V4.1M64 -4.8V4.8M66 -5.6V5.6M68 -6.3V6.3M70 -6.3V6.3M72 -6.3V6.3M74 -6.3V6.3M76 -6.3V6.3M78 -6.3V6.3M50 0H57M82 -1.4H89M82 1.4H89M82 2.7H89"/></g>
+        <g class="pump"><path class="body" d="M146-4.4H150V-6.2H178V-7H184V-4.8H198Q200-4.8 200-3V3Q200 4.8 198 4.8H184V7H178V6.2H150V4.4H146z"/><path d="M150 -4.4V4.4M178 -6.2V6.2M184 -4.8V4.8M164 -6.2V6.2M167 -6.2V6.2M168.5-2L167.7 2M170.3-2L169.5 2M172.1-2L171.3 2M173.9-2L173.1 2M175.7-2L174.9 2M177.5-2L176.7 2M167 -2H178M167 2H178M186 -3H199M186 -1.5H199M186 0H199M186 1.5H199M186 3H199M152 4.8H163M152 3.6H163"/></g>
+        <g class="nib"><path class="body" d="M3 0C12-2 18-9 26-9.5C33-9.6 34-7 42-6.6V6.6C34 7 33 9.6 26 9.5C18 9 12 2 3 0z"/><path d="M3 0H23M26.6 0a1.9 1.9 0 1 1-3.8 0a1.9 1.9 0 1 1 3.8 0zM12-1.4C19-4 23-6.6 28-6.6S35-4.6 42-4.4M12 1.4C19 4 23 6.6 28 6.6S35 4.6 42 4.4M31 0H38M32 -1.8H37M32 1.8H37"/></g>
+        <g class="grip"><path class="body" d="M98-8.4Q99.5-9.6 101-9.4Q110-7.8 122-10.2V-8.4H136V8.4H122V10.2Q110 7.8 101 9.4Q99.5 9.6 98 8.4z"/><path d="M101 -9.4V9.4M122 -8.4V8.4M125-8.4L124 8.4M127.2-8.4L126.2 8.4M129.4-8.4L128.4 8.4M131.6-8.4L130.6 8.4M133.8-8.4L132.8 8.4M136-8.4L135 8.4M102 3.6H121M102 5.4H121M103 6.8H120M105 7.8H118"/></g>
+        <g class="tube"><path class="body" d="M206-10.6H210V-12.2L268-9.4Q277-8.4 278 0Q277 8.4 268 9.4L210 12.2V10.6H206z"/><path d="M210 -10.6V10.6M214 -12V12M216 -11.9V11.9M212 4.1L269.3 3.1M212 6.1L268 4.6M212 7.6L267 5.7M212 8.8L266.2 6.6M212 9.8L265.6 7.4M212 10.6L265 8M212 11.3L264.6 8.6"/></g>
+      </g></svg>
+      <label style="--w:48"><input type="radio" name="fe-parts" value="nib" checked aria-label="ペン先"></label>
+      <label style="--w:48"><input type="radio" name="fe-parts" value="feed" aria-label="ペン芯"></label>
+      <label style="--w:48"><input type="radio" name="fe-parts" value="grip" aria-label="首軸"></label>
+      <label style="--w:62"><input type="radio" name="fe-parts" value="pump" aria-label="吸入器"></label>
+      <label style="--w:78"><input type="radio" name="fe-parts" value="tube" aria-label="胴軸"></label>
+    </fieldset>
+    <small>万年筆の修理室　部品ごとの修理代</small>`,
+  css:`
+    .fe-parts{ --ground:#ebe9e6; --ink:#25282d; --pick:#c03f17; background:var(--ground); color:var(--ink); }
+    .fe-parts .say{ position:absolute; left:14px; right:14px; top:12px; display:grid; grid-template-columns:1fr auto; align-items:baseline; }
+    .fe-parts h5{ margin:0; font:500 36px/1.2 "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.02em; }
+    .fe-parts p{ grid-row:2; grid-column:1 / 3; margin:4px 0 0; font-size:13px; line-height:1.6; }
+    .fe-parts .say span{ font-size:12px; font-variant-numeric:tabular-nums; }
+    /* 説明から部品へ下りる、引き出し線 */
+    .fe-parts .lead{ position:absolute; left:14px; top:92px; width:1px; height:30px; background:var(--pick); translate:var(--x, 22px) 0; transition:translate .45s cubic-bezier(.2,.7,.1,1); }
+
+    .fe-parts fieldset{ position:absolute; inset:auto 14px 34px; display:flex; min-width:0; margin:0; padding:0; border:0; }
+    .fe-parts legend{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .fe-parts svg{ position:absolute; left:0; top:50%; width:100%; overflow:visible; translate:0 -50%; pointer-events:none; }
+    .fe-parts label{ flex:var(--w); height:72px; cursor:pointer; }
+    .fe-parts label input{ appearance:none; display:block; width:100%; height:100%; margin:0; cursor:pointer; }
+    .fe-parts input:focus-visible{ outline:2px solid var(--ink); outline-offset:-2px; }
+
+    .fe-parts small{ position:absolute; left:14px; bottom:10px; font-size:12px; line-height:1.4; white-space:nowrap; }
+
+    /* ここが主役：1つの部品＝1つの <g>。選んだ物だけ、線の色を替えて持ち上げる */
+    .fe-parts .pen g{ stroke:var(--ink); transition:translate .45s cubic-bezier(.2,.7,.1,1), stroke .2s; animation:fe-parts-open .9s cubic-bezier(.65,0,.35,1) .35s backwards; }
+    .fe-parts .pen g.on{ stroke:var(--pick); translate:0 -7px; }
+    .fe-parts path{ fill:none; stroke-width:1; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+    .fe-parts path:not(.body){ stroke-width:.7; }
+    .fe-parts .body{ fill:var(--ground); }
+
+    /* 組んだ形から、左右へほどく */
+    @keyframes fe-parts-open{ from{ transform:translateX(var(--shut)); } }
+    .fe-parts .nib{ --shut:0; } .fe-parts .feed{ --shut:-38px; } .fe-parts .grip{ --shut:-58px; } .fe-parts .pump{ --shut:-118px; } .fe-parts .tube{ --shut:-132px; }
+    @media (prefers-reduced-motion:reduce){ .fe-parts *{ transition:none !important; animation:none !important; } }`,
+  js:(root) => {
+    const parts = {
+      nib:['ペン先', '字の太さを決める、紙にふれる所。', '曲がり直し　4,400円'],
+      feed:['ペン芯', 'ためたインクを、少しずつ先へ送る。', '洗い　2,200円'],
+      grip:['首軸', '指でつまむ所。先の2つを支える。', 'ひび直し　5,500円'],
+      pump:['吸入器', 'つまみを回して、インクを吸い上げる。', '取りかえ　1,650円'],
+      tube:['胴軸', '吸入器をおさめる、いちばん長い筒。', 'みがき直し　2,750円'],
+    };
+    const pick = () => {
+      const input = root.querySelector('input:checked'), box = input.getBoundingClientRect(), left = root.querySelector('fieldset').getBoundingClientRect().left;
+      ['h5', 'p', '.say span'].forEach((k, i) => { root.querySelector(k).textContent = parts[input.value][i]; });
+      root.querySelectorAll('.pen g').forEach((g) => g.classList.toggle('on', g.classList.contains(input.value)));
+      root.style.setProperty('--x', box.left + box.width / 2 - left + 'px');
+    };
+    root.addEventListener('change', pick);
+    const size = new ResizeObserver(pick);   // 幅が変わったら、引き出し線の位置を合わせ直す
+    size.observe(root);
+    return () => size.disconnect();
+  },
+}),
 ] });
 })();
