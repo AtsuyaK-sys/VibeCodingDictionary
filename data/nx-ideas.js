@@ -239,9 +239,9 @@ NX.add('plan', { title:'アイデアを人に見せる前に', note:'ここは�
     '次の企画書（貼る）を読んで、ほかの資料から写したように見える文や図の説明があれば、場所を挙げて。法律の判断はしなくてよいので、私が出どころを確かめる一覧にして。', ['権利', '最重要'], { source:[['文化庁：著作権テキスト（令和7年度版）', 'https://www.bunka.go.jp/seisaku/chosakuken/seidokaisetsu/pdf/94283401_01.pdf']], checked:DAY }),
   T('発明かもと思ったら、発表は待つ', 'Patent before publishing', '新しいしくみの発明は、<b>発表した後では特許を取りにくく</b>なります。自分で公開した時は、1年以内に出願して決められた書類を出せば、例外として扱われる制度があります。SNS・学校の発表会・展示も公開に入りえます。迷ったら、見せる前に弁理士か、INPIT の知財総合支援窓口（相談は無料）に聞きます。',
     '私の企画（公開してよい所だけ貼る）について、特許の相談に行く前に整理する事を一覧にして。新しいと思う点・いつだれに見せたか・見せる予定の日を、私に質問する形で。特許が取れるかどうかの判断はしないで。', ['権利'],
-    { source:[['特許庁：発明の新規性喪失の例外規定の適用を受けるための手続について（手引き）', 'https://www.jpo.go.jp/system/laws/rule/guideline/patent/document/hatumei_reigai/h30_tebiki.pdf'], ['INPIT：知財ポータルサイト（知財総合支援窓口）', 'https://chizai-portal.inpit.go.jp/']], checked:DAY }),
+    { source:[['e-Gov 法令検索：特許法（第30条）', 'https://laws.e-gov.go.jp/law/334AC0000000121'], ['INPIT：知財ポータルサイト（知財総合支援窓口）', 'https://chizai-portal.inpit.go.jp/']], checked:DAY }),
   T('名前を決める前に、同じ読みの商標を探す', 'Trademark search', '商品やサービスの名前は、印刷する前に、<b>J-PlatPat</b> という無料のサイトで調べます。字がちがっても<b>読み方が似ている</b>商標は探せます。見つからなくても、使ってよいと決まったわけではありません。大事な名前は、弁理士に確かめます。',
-    '名前の候補（貼る）それぞれについて、読み方をカタカナで書き、似た読みになりそうな言いかえを3つずつ挙げて。私が J-PlatPat で1つずつ調べます。使ってよいかの判断はしないで。', ['権利'], { source:[['特許庁：商標を検索してみましょう', 'https://www.jpo.go.jp/support/startup/shohyo_search.html'], ['J-PlatPat（特許情報プラットフォーム）', 'https://www.j-platpat.inpit.go.jp/']], checked:DAY }),
+    '名前の候補（貼る）それぞれについて、読み方をカタカナで書き、似た読みになりそうな言いかえを3つずつ挙げて。私が J-PlatPat で1つずつ調べます。使ってよいかの判断はしないで。', ['権利'], { source:[['INPIT：J-PlatPat の操作マニュアル「商標の操作」', 'https://www.inpit.go.jp/content/100888006.pdf'], ['J-PlatPat（特許情報プラットフォーム）', 'https://www.j-platpat.inpit.go.jp/']], checked:DAY }),
 ] });
 
 /* ================= AI に頼む ================= */
