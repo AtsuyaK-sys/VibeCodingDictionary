@@ -104,7 +104,7 @@ WD.item({
   css:`
     .fe-pyramid{ --moss:#14271f; --leaf:#a9c5b4; --pale:#e3ede5; --red:#f0805a; display:grid; grid-template-rows:49px 20px minmax(0, 1fr) 45px; padding:5px 16px 0; background:var(--moss); color:var(--pale); text-align:center; font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
     .fe-pyramid .year{ position:relative; display:grid; grid-template-columns:1fr 1fr; gap:26px; font:400 54px/40px "Cormorant Garamond", Garamond, serif; letter-spacing:-.02em; font-variant-numeric:lining-nums; }
-    .fe-pyramid .year b{ font-weight:inherit; } .fe-pyramid .year b:first-child{ text-align:right; } .fe-pyramid .year b:last-child{ text-align:left; }
+    .fe-pyramid .year b{ font-weight:inherit; } .fe-pyramid .year b:first-child{ text-align:right; } .fe-pyramid .year b:nth-child(2){ text-align:left; }
     .fe-pyramid .year i{ position:absolute; right:0; top:19px; font:500 12px/16px "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; letter-spacing:0; }
     .fe-pyramid h5{ margin:0; font-size:14px; font-weight:500; line-height:20px; white-space:nowrap; font-variant-numeric:tabular-nums; }
     .fe-pyramid .read{ min-height:0; touch-action:pan-y; cursor:ns-resize; -webkit-tap-highlight-color:transparent; }
@@ -390,6 +390,7 @@ WD.item({
     .fe-fan .mid{ stroke:var(--blue); stroke-width:2; opacity:1; }
     .fe-fan .goal{ stroke:var(--ink); stroke-dasharray:1 4; stroke-linecap:round; }
     .fe-fan .range{ stroke:var(--ink); stroke-width:3; }
+    .fe-fan .more{ stroke:var(--ink); stroke-width:2.5; }   /* 図の右の端より、まだ先へ続く印 */
     .fe-fan .hit{ fill:var(--snow); stroke:var(--ink); stroke-width:2; }
     .fe-fan .aim{ transition:transform .6s cubic-bezier(.65, 0, .35, 1); }
 
@@ -418,6 +419,7 @@ WD.item({
       $('.goal').style.transform = `translateY(${y(cm)}px)`;
       $('.range').style.transform = `translate(${x(early)}px, ${y(cm)}px) scaleX(${(x(end) - x(early)) / 100})`;
       $('.hit').style.transform = `translate(${x(hit)}px, ${y(cm)}px)`;
+      $('.more').style.transform = `translate(${x(end)}px, ${y(cm)}px)`; $('.more').style.visibility = late > AHEAD ? '' : 'hidden';
       svg.setAttribute('aria-label', `積雪の見こみ。今日は34cm。${name}の${cm}cmに届くのは${day(hit).join('月')}日ごろ。10回に9回は、${day(early).join('月')}日から${day(late).join('月')}日の間`);
     };
     const draw = () => {
@@ -426,7 +428,7 @@ WD.item({
       svg.innerHTML = [0, 50, 100, 150].map((v) => `<path class="rule" d="M0 ${y(v)}H${W}"/>${v ? `<text y="${y(v) - 4}">${v}${v === 150 ? 'cm' : ''}</text>` : ''}`).join('')
         + `<path class="rule" d="M${x(0)} ${B}V${y(100)}"/><path class="past" d="M${past.map((v, i) => `${x(i - 28)} ${y(v)}`).join('L')}"/>`
         + '<g class="fan">' + Z.flatMap((z) => z ? [z, -z] : [0]).map((z) => `<path class="ray${z ? '' : ' mid'}" d="${ray(z)}"/>`).join('') + '</g>'
-        + `<path class="aim goal" d="M${x(0)} 0H${W}"/><path class="aim range" d="M0 0H100"/><circle class="aim hit" r="5"/>`
+        + `<path class="aim goal" d="M${x(0)} 0H${W}"/><path class="aim range" d="M0 0H100"/><path class="aim more" d="M-6 -5L0 0L-6 5"/><circle class="aim hit" r="5"/>`
         + `<text x="0" y="${H - 3}">11/7</text><text x="${x(0)}" y="${H - 3}" text-anchor="middle">今日 12/5</text><text x="${W}" y="${H - 3}" text-anchor="end">1/16</text>`;
       show();
     };
@@ -437,7 +439,7 @@ WD.item({
       if (first && !matchMedia('(prefers-reduced-motion: reduce)').matches){   // 今日の点から、扇が開く
         const fan = $('.fan'), t = { duration:1300, delay:250, easing:'cubic-bezier(.2, .7, .1, 1)', fill:'backwards' }; fan.style.transformOrigin = `${x(0)}px ${y(34)}px`;
         fan.animate([{ transform:'scaleX(0)' }, { transform:'none' }], t);
-        svg.querySelectorAll('.range, .hit').forEach((n) => n.animate([{ opacity:0 }, { opacity:1 }], { duration:400, delay:1200, fill:'backwards' }));
+        svg.querySelectorAll('.range, .hit, .more').forEach((n) => n.animate([{ opacity:0 }, { opacity:1 }], { duration:400, delay:1200, fill:'backwards' }));
       }
       first = false;
     });
@@ -676,7 +678,7 @@ WD.item({
       };
       svg.innerHTML = Array.from({ length:288 }, (_, i) => ray(i * 5)).join('')
         + [0, 6, 12, 18].map((h) => { const a = h / 12 * Math.PI; return `<text class="hour" x="${cx + Math.sin(a) * (R + 12)}" y="${cy - Math.cos(a) * (R + 12) + 4}">${h}</text>`; }).join('')
-        + `<g class="hand"><path class="rim" d="M${cx} ${cy - R * .6}V${cy - R - 1}"/><path d="M${cx} ${cy - R * .6}V${cy - R - 4}"/></g>`
+        + `<g class="hand"><path class="rim" d="M${cx} ${cy - R * .6}V${cy - R - 1}"/><path d="M${cx} ${cy - R * .64}V${cy - R - 4}"/></g>`
         + `<text class="time" x="${cx}" y="${cy + 6}">0:00</text><text class="what" x="${cx}" y="${cy + 26}"></text>`;
       show(at);
     };
@@ -877,9 +879,9 @@ WD.item({
     .fe-net{ --rice:#e9e3e4; --ink:#2b2226; --beni:#a30f38; background:var(--rice); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
     .fe-net .wheel{ position:absolute; inset:0; cursor:pointer; touch-action:pan-y; -webkit-tap-highlight-color:transparent; }
     .fe-net svg{ display:block; width:100%; height:100%; }
-    .fe-net h5{ position:absolute; left:15px; bottom:12px; margin:0; font:400 38px/1 "Yuji Syuku", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.04em; white-space:nowrap; pointer-events:none; }
+    .fe-net h5{ position:absolute; left:15px; bottom:7px; margin:0; font:400 38px/1 "Yuji Syuku", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.04em; white-space:nowrap; pointer-events:none; }
     .fe-net .long{ font-size:29px; }
-    .fe-net p{ position:absolute; right:16px; bottom:13px; margin:0; font-size:12px; font-weight:500; line-height:1.4; text-align:right; pointer-events:none; }
+    .fe-net p{ position:absolute; right:16px; bottom:9px; margin:0; font-size:12px; font-weight:500; line-height:1.4; text-align:right; pointer-events:none; }
     .fe-net text{ fill:var(--ink); font-size:12px; font-weight:500; dominant-baseline:central; }
     .fe-net circle{ fill:var(--ink); }
     .fe-net path{ fill:none; stroke:var(--ink); stroke-width:.7; opacity:.62; }
