@@ -126,15 +126,15 @@ const DICTS = [
   { file:'ai-tools.html',         icon:'✧', group:'頼み方と進め方', accent:'#9333ea', title:'AIツール・モデル辞典', short:'AIツール', desc:'コーディングAI、LLM、画像・動画・音声生成AI、ローカルAI、AI機能の組み込み方。', when:'どのAIツールを使うか選びたい', use:'目的に合うコーディングAI・生成AIを選ぶ', learn:5 },
   { file:'glossary.html',         icon:'≡', group:'頼み方と進め方', accent:'#0369a1', title:'開発用語辞典', short:'開発用語', desc:'非エンジニアがAIと会話するための基本用語。Web・データ・Git・インフラ・AI用語。', when:'分からない言葉が出てきた', use:'言葉の意味を調べ、AIに正しい名前で伝える', learn:5 },
   { file:'errors.html',           icon:'⚠', group:'頼み方と進め方', accent:'#dc2626', title:'エラー・トラブル辞典', short:'エラー対処', desc:'よく出るエラーの意味と原因、AIへの伝え方。HTTPステータスコード一覧付き。', when:'エラーが出た・動かない', use:'エラーの意味を調べ、AIに原因と直しを頼む', learn:5 },
-  { file:'web-design.html',       icon:'✦', group:'見た目と言葉', accent:'#6d4cff', title:'Webデザイン・アニメーション辞典', short:'Webデザイン・アニメ', desc:'デザインスタイル、レイアウト、CSSアニメーション、ホバー、スクロール演出、テキスト・背景エフェクト、ローディング、イージングを実際に動かして確認。', when:'デザインの雰囲気を伝えたい', use:'スタイルや演出の見本から、伝える名前を選ぶ', learn:5 },
-  { file:'ui-components.html',    icon:'▣', group:'見た目と言葉', accent:'#0f8b8d', title:'UIコンポーネント辞典', short:'UIコンポーネント', desc:'ボタン、フォーム、ナビ、モーダル、トースト、テーブル、スマホのボトムシートやスワイプ、カレンダー・カンバン・チャット…画面部品の正式名称と動く見本。', when:'画面の部品の名前を知りたい', use:'動く部品を触って、正式な名前で頼む', learn:5 },
+  { file:'web-design.html',       icon:'✦', group:'見た目と言葉', accent:'#6d4cff', title:'Webデザイン・アニメーション辞典', short:'Webデザイン・アニメ', desc:'デザインスタイル、レイアウト、CSSアニメーション、ホバー、スクロール演出、テキスト・背景エフェクト、SVG・Canvas、新しいCSS、ローディング、イージングを実際に動かして確認。', when:'デザインの雰囲気を伝えたい', use:'スタイルや演出の見本から、伝える名前を選ぶ', learn:5 },
+  { file:'ui-components.html',    icon:'▣', group:'見た目と言葉', accent:'#0f8b8d', title:'UIコンポーネント辞典', short:'UIコンポーネント', desc:'ボタン、フォーム、ナビ、モーダル、トースト、テーブル、スマホのボトムシートやスワイプ、値段の範囲、メガメニュー、カレンダー・カンバン・チャット…画面部品の正式名称と動く見本。', when:'画面の部品の名前を知りたい', use:'動く部品を触って、正式な名前で頼む', learn:5 },
   { file:'mobile-ui.html',        icon:'📱', group:'見た目と言葉', accent:'#9a3412', title:'スマホUI・レスポンシブ辞典', short:'スマホUI・レスポンシブ', desc:'画面の数え方、幅に合わせる道具、並べ方の変え方、画像と文字、押せる大きさ、スワイプ、キーボード、画面の端、確かめ方。幅を動かすと本物のページがその場で切り替わる。', when:'スマホで見やすく・押しやすくしたい', use:'幅や大きさを動かして、スマホ向けの直し方を頼む', learn:5 },
-  { file:'color-typography.html', icon:'◐', group:'見た目と言葉', accent:'#e2562b', title:'配色・タイポグラフィ辞典', short:'配色・フォント', desc:'配色理論、雰囲気別パレット、グラデーション、日本語/欧文フォント、余白・影・角丸のスケール。', when:'色やフォントを決めたい', use:'配色と書体を見比べて選び、値ごと伝える', learn:5 },
+  { file:'color-typography.html', icon:'◐', group:'見た目と言葉', accent:'#e2562b', title:'配色・タイポグラフィ辞典', short:'配色・フォント', desc:'配色理論、雰囲気別パレット、グラデーション、日本語/欧文フォント、縦中横や段組みなどの文字組み、余白・影・角丸のスケール。', when:'色やフォントを決めたい', use:'配色と書体を見比べて選び、値ごと伝える', learn:5 },
   { file:'motion.html',           icon:'◉', group:'見た目と言葉', accent:'#c026d3', title:'モーション・インタラクション辞典', short:'モーション・操作感', desc:'押す・切り替える・現れる・画面が移る・スクロールするときの動きと、ずっと動く表示。Xで話題の演出、CSS／JSで作る遊び心のあるおもちゃ、気持ちよく見せる調整のコツまで触って確認。', when:'動きを付けたい・気持ちよくしたい', use:'動きを触って選び、名前と秒数で頼む', learn:5 },
   { file:'ux-writing.html',       icon:'✎', group:'見た目と言葉', accent:'#db2777', title:'UXライティング辞典', short:'UXライティング', desc:'ボタン・ラベル・エラー・空の状態・通知の文言、トーンと敬語、日本語の表記ゆれチェッカー、多言語化、AIへの文言の頼み方。', when:'ボタンやエラーの言葉を整えたい', use:'画面の文言の型を選び、AIに書き直しを頼む', learn:5 },
-  { file:'dataviz.html',          icon:'▥', group:'見た目と言葉', accent:'#2a78d6', title:'グラフ・データ可視化辞典', short:'グラフ・データ可視化', desc:'目的別のグラフの選び方、基本のグラフ、2軸・虹色などの失敗と直し方、操作できるグラフ、ダッシュボードとKPI、データの準備、ライブラリ、地図。', when:'グラフや表で見せたい', use:'目的に合うグラフを選び、作り方を頼む', learn:5 },
+  { file:'dataviz.html',          icon:'▥', group:'見た目と言葉', accent:'#2a78d6', title:'グラフ・データ可視化辞典', short:'グラフ・データ可視化', desc:'目的別のグラフの選び方、基本のグラフ、2軸・虹色などの失敗と直し方、操作できるグラフ、人口ピラミッドやガントチャート、ダッシュボードとKPI、データの準備、ライブラリ、地図。', when:'グラフや表で見せたい', use:'目的に合うグラフを選び、作り方を頼む', learn:5 },
   { file:'game-dev.html',         icon:'◆', group:'作るもの・使う部品', accent:'#2f9e44', title:'ゲーム制作辞典', short:'ゲーム制作', desc:'ジャンル、メカニクス、手触り演出（ジュース）、敵の動き・セーブ・HUD・ステージ作りの実装パターン、物理・当たり判定をCanvasで動かして確認。', when:'ゲームを作りたい', use:'しくみと手触りを動かして選び、ゲームの作成を頼む', learn:5 },
-  { file:'3d.html',               icon:'⬢', group:'作るもの・使う部品', accent:'#7c3aed', title:'3D・WebGL・シェーダー辞典', short:'3D・WebGL・シェーダー', desc:'シーン・カメラ・ライト、PBRの質感、光と影、カメラ操作とクリック判定、シェーダーの遊び場、3Dモデルの軽量化、性能、商品ビューア。three.jsで実際に動かして確認。', when:'3Dを使いたい', use:'形・光・動きの見本から、3D表現を選んで頼む', learn:5 },
+  { file:'3d.html',               icon:'⬢', group:'作るもの・使う部品', accent:'#7c3aed', title:'3D・WebGL・シェーダー辞典', short:'3D・WebGL・シェーダー', desc:'シーン・カメラ・ライト、PBRの質感、光と影、カメラ操作とクリック判定、シェーダーの遊び場、写真をゆがめる・ほどく演出、3Dモデルの軽量化、性能、商品ビューア。three.jsで実際に動かして確認。', when:'3Dを使いたい', use:'形・光・動きの見本から、3D表現を選んで頼む', learn:5 },
   { file:'sound.html',            icon:'♪', group:'作るもの・使う部品', accent:'#c2410c', title:'サウンド・効果音辞典', short:'サウンド・効果音', desc:'その場で鳴らせる効果音・波形・和音・音階・BPM、BGMジャンル語彙、音響用語、Web Audioの実装。', when:'音・BGM・効果音を付けたい', use:'音を鳴らして選び、アプリやゲームへの組み込みを頼む', learn:5 },
   { file:'automation.html',       icon:'⟳', group:'作るもの・使う部品', accent:'#059669', title:'自動化・Bot辞典', short:'自動化・Bot', desc:'トリガーとアクション、Google Apps Script、ノーコード自動化、Webhookの署名と二重処理、cronとタイムゾーン、LINE・Slack・DiscordのBot、スクレイピングのルール、AI×自動化。', when:'作業を自動にしたい・Botを作りたい', use:'きっかけと動作を決め、自動化の作成を頼む', learn:5 },
   { file:'python.html',           icon:'🐍', group:'作るもの・使う部品', accent:'#306998', title:'Python・自動化スクリプト辞典', short:'Python・自動化', desc:'AIに書いてもらったPythonのスクリプトで手作業を自動にする辞典。動かし方、uvと環境、字下げと値の種類、ファイル名の一括変更（試し運転）、pandasと文字コード、JSONとAPI、argparseとログ、Tracebackの読み方、AIへの頼み方。', when:'同じパソコン作業を何度もくり返している', use:'作業をPythonのスクリプトにして、安全に動かし、エラーを読んで直す', learn:5 },
@@ -200,15 +200,15 @@ const META = {
   'ai-tools.html':{ updated:'2026-12-25', related:['sound.html', 'ai-daily.html', 'video.html', 'prompts.html', 'ai-integration.html', 'free-api.html'] },
   'glossary.html':{ updated:'2026-12-25', related:['start.html', 'ui-components.html', 'color-typography.html', 'dataviz.html', 'automation.html', 'ai-integration.html'] },
   'errors.html':{ updated:'2026-12-25', related:['python.html', 'prompts.html', 'web-basics.html', 'hardware.html', 'html-css.html', 'code-reading.html'] },
-  'web-design.html':{ updated:'2026-12-28', related:['motion.html', 'html-css.html', 'tech-stack.html', 'web-basics.html', 'motion-math.html', 'marketing.html'] },
-  'ui-components.html':{ updated:'2026-12-25', related:['ux-writing.html', 'glossary.html', 'mobile-ui.html', 'tech-stack.html', 'database.html', 'accessibility.html'] },
+  'web-design.html':{ updated:'2026-12-29', related:['motion.html', 'html-css.html', 'color-typography.html', 'tech-stack.html', 'web-basics.html', 'motion-math.html'] },
+  'ui-components.html':{ updated:'2026-12-29', related:['ux-writing.html', 'glossary.html', 'mobile-ui.html', 'tech-stack.html', 'database.html', 'accessibility.html'] },
   'mobile-ui.html':{ updated:'2026-12-25', related:['ux-writing.html', 'app-distribution.html', 'ui-components.html', 'color-typography.html', 'motion.html', 'html-css.html'] },
-  'color-typography.html':{ updated:'2026-12-25', related:['html-css.html', 'glossary.html', 'mobile-ui.html', 'resources.html', 'accessibility.html'] },
+  'color-typography.html':{ updated:'2026-12-29', related:['html-css.html', 'accessibility.html', 'glossary.html', 'web-design.html', 'mobile-ui.html', 'dataviz.html'] },
   'motion.html':{ updated:'2026-12-28', related:['web-design.html', 'motion-math.html', 'accessibility.html', 'game-dev.html', 'mobile-ui.html', 'web-basics.html'] },
   'ux-writing.html':{ updated:'2026-12-25', related:['ui-components.html', 'mobile-ui.html', 'prompts.html', 'i18n.html', 'ai-daily.html', 'documents.html'] },
-  'dataviz.html':{ updated:'2026-12-25', related:['spreadsheet.html', 'data-analysis.html', 'glossary.html', 'python.html', 'hardware.html', 'tech-stack.html'] },
+  'dataviz.html':{ updated:'2026-12-29', related:['spreadsheet.html', 'data-analysis.html', 'glossary.html', 'color-typography.html', 'python.html', 'hardware.html'] },
   'game-dev.html':{ updated:'2026-12-25', related:['motion.html', 'motion-math.html', '3d.html', 'resources.html'] },
-  '3d.html':{ updated:'2026-12-25', related:['game-dev.html', 'tech-stack.html', 'resources.html'] },
+  '3d.html':{ updated:'2026-12-29', related:['game-dev.html', 'tech-stack.html', 'resources.html'] },
   'sound.html':{ updated:'2026-12-25', related:['ai-tools.html', 'video.html', 'resources.html', 'accessibility.html', 'licenses.html'] },
   'automation.html':{ updated:'2026-12-25', related:['python.html', 'ai-agents.html', 'glossary.html', 'i18n.html', 'tech-stack.html', 'spreadsheet.html'] },
   'python.html':{ updated:'2026-12-25', related:['errors.html', 'automation.html', 'git-terminal.html', 'ai-agents.html', 'dataviz.html', 'hardware.html'] },
@@ -233,7 +233,7 @@ const META = {
   'git-terminal.html':{ updated:'2026-12-25', related:['python.html', 'teamwork.html', 'prompts.html', 'ai-agents.html', 'glossary.html', 'errors.html'] },
   'security.html':{ updated:'2026-12-25', related:['code-reading.html', 'realtime.html', 'web-basics.html', 'release.html', 'deploy.html', 'ai-agents.html'] },
   'testing.html':{ updated:'2026-12-25', related:['accessibility.html', 'release.html', 'ai-workflow.html', 'ai-agents.html', 'mobile-ui.html', 'python.html'] },
-  'accessibility.html':{ updated:'2026-12-25', related:['motion.html', 'html-css.html', 'testing.html', 'glossary.html', 'ui-components.html', 'mobile-ui.html'] },
+  'accessibility.html':{ updated:'2026-12-25', related:['motion.html', 'html-css.html', 'color-typography.html', 'testing.html', 'glossary.html', 'ui-components.html'] },
   'release.html':{ updated:'2026-12-25', related:['marketing.html', 'deploy.html', 'security.html', 'testing.html', 'glossary.html', 'tech-stack.html'] },
   'deploy.html':{ updated:'2026-12-25', related:['web-basics.html', 'release.html', 'security.html', 'prompts.html', 'glossary.html', 'errors.html'] },
   'marketing.html':{ updated:'2026-12-25', related:['release.html', 'i18n.html', 'web-design.html', 'dataviz.html', 'web-basics.html', 'payments.html'] },
@@ -423,6 +423,31 @@ function nextBook(){
     h('p', { class:'nb-sub' }, h('a', { href:'index.html#' + p.id }, partBadge(p), ' ' + p.name + 'の一覧へ'), h('a', { href:'progress.html' }, '学習の記録'))));
 }
 
+/* ---- 画面に近づいた見本から、1件ずつ作る ----
+   絵を描く見本が多いタブを開いた時に、全部を一度に作ると画面が固まる。lazy の付いた項目（WD.item）は、近づくまで待たせ、1件作るごとに手を空ける。 */
+const WAITING = new Map(), LINE = new Set();   // 枠 → 作る関数／いま近くにあって、順番を待つ枠
+let lineOn = false;
+const nearObs = 'IntersectionObserver' in window ? new IntersectionObserver(es => {
+  es.forEach(e => e.isIntersecting ? LINE.add(e.target) : LINE.delete(e.target));   // 通りすぎた枠は、列から外す
+  if (LINE.size && !lineOn){ lineOn = true; setTimeout(nextInLine); }
+}, { rootMargin:'300px 0px' }) : null;
+function wake(el){
+  const fn = WAITING.get(el);
+  LINE.delete(el); if (!fn) return;
+  WAITING.delete(el); nearObs.unobserve(el);
+  try{ fn(); }catch(e){ console.error(e); }
+}
+function nextInLine(){
+  const seen = [...LINE].find(el => { const b = el.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; });   // 見えている物が先
+  const el = seen || [...LINE][0];
+  if (el) wake(el);
+  LINE.size ? setTimeout(nextInLine, 16) : lineOn = false;
+}
+function mountNear(el, fn){ if (!nearObs) return fn(); WAITING.set(el, fn); nearObs.observe(el); }
+// 開いているタブの見本を、待たずに全部作る（印刷の前と、点検の道具から使う）
+const wakeAll = () => [...WAITING.keys()].filter(el => el.offsetParent).forEach(wake);
+addEventListener('beforeprint', wakeAll);
+
 /* ---- 項目 ---- */
 // 並びの最後などに1つだけ残った見本は、横長（左に見本、右に説明）にして、右の空きを残さない
 function soloMark(grid){
@@ -537,7 +562,7 @@ function renderItem(it, layout){
   if (links.length) A.append(h('div', { class:'links' }, links.map(l => h('a', { href:l[1], target:'_blank', rel:'noopener' }, l[0]))));
   body.append(A); if (B.childNodes.length) body.append(B);
   art.append(body);
-  return { el: art, mount };
+  return { el: art, mount: mount && it.lazy ? () => mountNear(art.querySelector(':scope > .stage, :scope > * > .stage') || art, mount) : mount };
 }
 
 async function runTry(t, out){
@@ -1343,6 +1368,6 @@ function facetFilter(ctx){
   paint();
   return { bar, shows:(el) => !active() || shows(el), searched, set };
 }
-window.VD = { UPDATED, META, fmtDate, REPO, REPORT_URL, render, switcher, h, copyText, copyBtn, codeBlock, toast, loop, canvas, annotate, DICTS, EXTRA, GROUPS, PARTS, partOf, dictOf, partBadge, toggleTheme, tone, cover, coverOf, paint, toneStyle, contrast, setAccent, assignLevels, assignFacets, facetFilter, LEVEL_NAME, levelBadge, readLevel, saveLevel,
+window.VD = { UPDATED, META, fmtDate, REPO, REPORT_URL, render, switcher, h, copyText, copyBtn, codeBlock, toast, loop, canvas, annotate, DICTS, EXTRA, GROUPS, PARTS, partOf, dictOf, partBadge, wakeAll, toggleTheme, tone, cover, coverOf, paint, toneStyle, contrast, setAccent, assignLevels, assignFacets, facetFilter, LEVEL_NAME, levelBadge, readLevel, saveLevel,
   FAV_KEY, favList, favSave, favClean, favKey, favHref, favTopLink };
 })();

@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Webデザイン・アニメーション辞典 | Vibe Coding 辞典</title>
 <!-- vd:head -->
-<meta name="description" content="Webデザイン・アニメーション辞典。デザインスタイル、レイアウト、CSSアニメーション、ホバー、スクロール演出、テキスト・背景エフェクト、ローディング、イージングを実際に動かして確認。">
+<meta name="description" content="Webデザイン・アニメーション辞典。デザインスタイル、レイアウト、CSSアニメーション、ホバー、スクロール演出、テキスト・背景エフェクト、SVG・Canvas、新しいCSS、ローディング、イージングを実際に動かして確認。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Vibe Coding 辞典">
 <meta property="og:title" content="Webデザイン・アニメーション辞典 | Vibe Coding 辞典">
-<meta property="og:description" content="Webデザイン・アニメーション辞典。デザインスタイル、レイアウト、CSSアニメーション、ホバー、スクロール演出、テキスト・背景エフェクト、ローディング、イージングを実際に動かして確認。">
+<meta property="og:description" content="Webデザイン・アニメーション辞典。デザインスタイル、レイアウト、CSSアニメーション、ホバー、スクロール演出、テキスト・背景エフェクト、SVG・Canvas、新しいCSS、ローディング、イージングを実際に動かして確認。">
 <meta property="og:url" content="https://atsuyak-sys.github.io/VibeCodingDictionary/web-design.html">
 <meta property="og:image" content="https://atsuyak-sys.github.io/VibeCodingDictionary/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,7 +21,7 @@
 <!-- /vd:head -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=JetBrains+Mono:wght@400;700&family=Klee+One:wght@400;600&family=M+PLUS+Rounded+1c:wght@500;800&family=Noto+Sans+JP:wght@400;700;900&family=Noto+Serif+JP:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Poppins:wght@400;800&family=Roboto:wght@400;500&family=Shippori+Mincho:wght@400;600&family=Space+Grotesk:wght@500;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=DotGothic16&family=Kaisei+Tokumin:wght@800&family=Limelight&family=Reggae+One&family=Tsukimi+Rounded:wght@700&family=WDXL+Lubrifont+JP+N&family=Yusei+Magic&text=.023AILelmnu%E2%97%86%E3%80%81%E3%80%82%E3%81%84%E3%81%8F%E3%81%90%E3%81%97%E3%81%98%E3%81%99%E3%81%9F%E3%81%A4%E3%81%A7%E3%81%A8%E3%81%AB%E3%81%AF%E3%81%BE%E3%82%81%E3%82%8B%E3%82%92%E3%82%A2%E3%82%A4%E3%82%AB%E3%82%AF%E3%82%B0%E3%82%B8%E3%82%B9%E3%82%BF%E3%83%81%E3%83%87%E3%83%90%E3%83%93%E3%83%97%E3%83%9A%E3%83%A0%E3%83%A2%E3%83%A5%E3%83%A7%E3%83%AA%E3%83%AC%E3%83%AD%E3%83%AF%E3%83%B3%E3%83%BC%E4%B8%80%E4%BA%8B%E4%BA%8C%E4%BD%9C%E4%BE%8B%E5%85%A8%E5%85%AC%E5%85%B1%E5%8C%96%E5%8D%81%E5%8F%B7%E5%90%8C%E5%9B%9B%E5%AE%89%E6%96%99%E6%96%B0%E6%97%A5%E6%99%82%E6%9A%97%E6%9C%88%E6%A5%AD%E6%A9%9F%E7%84%A1%E7%9B%B4%E7%A7%92%E7%B7%92%E7%B7%A8%E8%83%BD%E8%A6%8B%E9%80%9F%E9%87%91%E9%96%8B%E9%9B%86%E9%AB%98%EF%BC%88%EF%BC%89&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=JetBrains+Mono:wght@400;700&family=Klee+One:wght@400;600&family=M+PLUS+Rounded+1c:wght@500;800&family=Noto+Sans+JP:wght@400;700;900&family=Noto+Serif+JP:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Poppins:wght@400;800&family=Roboto:wght@400;500&family=Shippori+Mincho:wght@400;600&family=Space+Grotesk:wght@500;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Dela+Gothic+One&family=DotGothic16&family=Kaisei+Decol:wght@700&family=Kaisei+Tokumin:wght@800&family=Limelight&family=Reggae+One&family=Special+Elite&family=Tsukimi+Rounded:wght@700&family=WDXL+Lubrifont+JP+N&family=Yusei+Magic&family=Zen+Maru+Gothic:wght@500;700&text=.023AILelmnu%E2%97%86%E3%80%81%E3%80%82%E3%81%84%E3%81%8F%E3%81%90%E3%81%97%E3%81%98%E3%81%99%E3%81%9F%E3%81%A4%E3%81%A7%E3%81%A8%E3%81%AB%E3%81%AF%E3%81%BE%E3%82%81%E3%82%8B%E3%82%92%E3%82%A2%E3%82%A4%E3%82%AB%E3%82%AF%E3%82%B0%E3%82%B8%E3%82%B9%E3%82%BF%E3%83%81%E3%83%87%E3%83%90%E3%83%93%E3%83%97%E3%83%9A%E3%83%A0%E3%83%A2%E3%83%A5%E3%83%A7%E3%83%AA%E3%83%AC%E3%83%AD%E3%83%AF%E3%83%B3%E3%83%BC%E4%B8%80%E4%BA%8B%E4%BA%8C%E4%BD%9C%E4%BE%8B%E5%85%A8%E5%85%AC%E5%85%B1%E5%8C%96%E5%8D%81%E5%8F%B7%E5%90%8C%E5%9B%9B%E5%AE%89%E6%96%99%E6%96%B0%E6%97%A5%E6%99%82%E6%9A%97%E6%9C%88%E6%A5%AD%E6%A9%9F%E7%84%A1%E7%9B%B4%E7%A7%92%E7%B7%92%E7%B7%A8%E8%83%BD%E8%A6%8B%E9%80%9F%E9%87%91%E9%96%8B%E9%9B%86%E9%AB%98%EF%BC%88%EF%BC%89&display=swap">
 <link rel="stylesheet" href="assets/dict.css">
 <link rel="stylesheet" href="data/web-design-skins.css">
 <link rel="stylesheet" href="data/web-design-skins-more.css">
@@ -31,7 +31,7 @@
 </head>
 <body>
 <!-- vd:noscript -->
-<noscript><div class="noscript"><h1>Webデザイン・アニメーション辞典</h1><p>Webデザイン・アニメーション辞典。デザインスタイル、レイアウト、CSSアニメーション、ホバー、スクロール演出、テキスト・背景エフェクト、ローディング、イージングを実際に動かして確認。</p><p>この辞典は、見本や項目を JavaScript で表示しています。ブラウザの設定で JavaScript を有効にしてから、もう一度開いてください。</p><p><a href="index.html">辞典の一覧へ</a>・<a href="about.html">この辞典について</a></p></div></noscript>
+<noscript><div class="noscript"><h1>Webデザイン・アニメーション辞典</h1><p>Webデザイン・アニメーション辞典。デザインスタイル、レイアウト、CSSアニメーション、ホバー、スクロール演出、テキスト・背景エフェクト、SVG・Canvas、新しいCSS、ローディング、イージングを実際に動かして確認。</p><p>この辞典は、見本や項目を JavaScript で表示しています。ブラウザの設定で JavaScript を有効にしてから、もう一度開いてください。</p><p><a href="index.html">辞典の一覧へ</a>・<a href="about.html">この辞典について</a></p></div></noscript>
 <!-- /vd:noscript -->
 <script src="assets/covers.js"></script>
 <script src="assets/dict.js"></script>
@@ -48,6 +48,13 @@
 <script src="data/web-design-plus-type.js"></script>
 <script src="data/web-design-plus-page.js"></script>
 <script src="data/web-design-plus-css.js"></script>
+<script src="data/web-design-plus-look2.js"></script>
+<script src="data/web-design-plus-move2.js"></script>
+<script src="data/web-design-plus-type2.js"></script>
+<script src="data/web-design-plus-page2.js"></script>
+<script src="data/web-design-plus-svg.js"></script>
+<script src="data/web-design-plus-draw.js"></script>
+<script src="data/web-design-plus-newcss.js"></script>
 <script>
 VD.render({
   id: 'web-design',
