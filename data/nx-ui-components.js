@@ -86,7 +86,7 @@ WD.item({
     </div>
     <p role="status"><b></b><span></span></p>`,
   css:`
-    .nx-ui-components-birth{ --ink:#3a0f22; --bad:#b01212; padding:18px 24px 0; background:linear-gradient(200deg, #f1d3cf, #e3bcc4); color:var(--ink); }
+    .nx-ui-components-birth{ --ink:#3a0f22; --bad:#b01212; padding:26px 24px 0; background:linear-gradient(200deg, #f1d3cf, #e3bcc4); color:var(--ink); }
     .nx-ui-components-birth .era{ display:flex; gap:18px; min-width:0; margin:0; padding:0; border:0; }
     .nx-ui-components-birth legend{ padding:0; font-size:13px; }
     .nx-ui-components-birth .era label{ position:relative; display:grid; place-items:center; min-width:44px; height:48px; font-size:14px; cursor:pointer; }
@@ -94,7 +94,7 @@ WD.item({
     .nx-ui-components-birth .era input{ position:absolute; inset:0; margin:0; opacity:0; cursor:pointer; }
     .nx-ui-components-birth .era label:has(:focus-visible){ outline:2px solid var(--ink); outline-offset:-2px; }
 
-    .nx-ui-components-birth .day{ display:grid; grid-template-columns:2fr 1.15fr 1.15fr; gap:20px; margin-top:14px; }
+    .nx-ui-components-birth .day{ display:grid; grid-template-columns:2fr 1.15fr 1.15fr; gap:20px; margin-top:22px; }
     .nx-ui-components-birth .day label{ min-width:0; font-size:12.5px; }
     .nx-ui-components-birth .day input{ display:block; width:100%; height:76px; margin-top:2px; padding:0; border:0; border-bottom:1px solid var(--ink); border-radius:0; outline:0; background:none; color:inherit; font:400 clamp(50px, 15cqi, 66px)/76px "Gilda Display", "Times New Roman", serif; letter-spacing:-.04em; }
     .nx-ui-components-birth .day input:focus{ box-shadow:0 2px 0 var(--ink); background:rgb(255 255 255 / .3); }
@@ -137,7 +137,7 @@ WD.item({
   css:`
     .nx-ui-components-tel{ --ink:#e4ebf3; --warm:#ffc49c; padding:14px 24px 0; background:radial-gradient(120% 120% at 0 0, #2a4a6b, #122338 65%); color:var(--ink); }
     .nx-ui-components-tel .land{ position:relative; display:flex; align-items:end; justify-content:space-between; gap:12px; }
-    .nx-ui-components-tel .land b{ margin-left:-.05em; font:300 clamp(86px, 28cqi, 128px)/1 "Funnel Display", "Helvetica Neue", Arial, sans-serif; letter-spacing:-.07em; }
+    .nx-ui-components-tel .land b{ margin-left:-.05em; font:300 clamp(58px, calc(38cqi - 52px), 128px)/1 "Funnel Display", "Helvetica Neue", Arial, sans-serif; letter-spacing:-.07em; }
     .nx-ui-components-tel label{ font-size:12.5px; }
     .nx-ui-components-tel select{ appearance:none; display:block; width:124px; height:48px; padding:0 22px 0 0; border:0; border-bottom:1px solid rgb(228 235 243 / .5); border-radius:0; background:linear-gradient(45deg, transparent 50%, currentColor 0 58%, transparent 0) 100% 20px / 9px 9px no-repeat; color:inherit; font-size:15px; cursor:pointer; }
     .nx-ui-components-tel option{ background:#122338; color:#e4ebf3; }
@@ -199,8 +199,8 @@ WD.item({
     .nx-ui-components-span .months{ display:flex; justify-content:space-between; margin:6px 20px 0; font-size:12px; line-height:1.3; }
 
     .nx-ui-components-span footer{ position:absolute; inset:auto 20px 8px; display:grid; grid-template-columns:1fr 1fr; gap:18px; }
-    .nx-ui-components-span footer label{ display:flex; align-items:center; gap:8px; min-width:0; font-size:12px; white-space:nowrap; }
-    .nx-ui-components-span input{ flex:1; min-width:0; height:46px; padding:0; border:0; border-bottom:1px solid #1c1a1266; border-radius:0; background:none; color:inherit; font-size:13px; }
+    .nx-ui-components-span footer label{ min-width:0; font-size:12px; line-height:1.2; white-space:nowrap; }
+    .nx-ui-components-span input{ display:block; width:100%; min-width:0; height:44px; padding:0; border:0; border-bottom:1px solid #1c1a1266; border-radius:0; background:none; color:inherit; font-size:16px; }
     .nx-ui-components-span input:focus-visible{ outline:2px solid var(--ink); outline-offset:0; }
     @media (prefers-reduced-motion:reduce){ .nx-ui-components-span .year{ transition:none; } }`,
   js:(root) => {
@@ -271,7 +271,7 @@ WD.item({
     // ここが主役：はじめのますが空なら「塗る」、塗ってあれば「消す」。そのまま、通ったます全部に同じ事をする
     table.addEventListener('pointerdown', (e) => { const b = e.target.closest('button'); if (!b || e.pointerType !== 'mouse' || e.button) return; byMouse = true; paint = !has(b); put(b, paint); });
     table.addEventListener('pointerover', (e) => { const b = e.target.closest('button'); if (b && paint !== null) put(b, paint); });
-    const stop = () => { paint = null; }; addEventListener('pointerup', stop);
+    const stop = () => { paint = null; setTimeout(() => { byMouse = false; }); }; addEventListener('pointerup', stop);
     table.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (byMouse) byMouse = false; else put(b, !has(b)); focusOn(b); });   // 指と Space は、ここへ来る
     const focusOn = (b) => { cells.forEach((x) => { x.tabIndex = -1; }); b.tabIndex = 0; b.focus({ preventScroll:true }); };
     table.addEventListener('keydown', (e) => {
@@ -387,6 +387,292 @@ WD.item({
     draw();
   },
   source:[apg('Slider の例：Color Viewer', 'slider/examples/slider-color-viewer'), ['W3C WCAG 2.2（コントラスト 1.4.3）', 'https://www.w3.org/TR/WCAG22/#contrast-minimum']], checked:SEEN,
+}),
+] });
+
+/* ==================== 複雑な画面部品 ==================== */
+NX.add('complex', { before:'作るときの言葉と注意', title:'表・条件・文の直しを、その場で進める', note:'仕事の画面でよく頼まれる部品です。見た目だけならすぐ作れますが、「矢印キーで動く」「一部だけ選んだ印」「件数が正しい」までを、指示に書く事が大事です。', items:[
+
+/* ---------- 1. その場で打てる表 ---------- */
+WD.item({
+  cls:'nx-ui-components-sheet', h:H, name:'矢印キーで動いて、その場で打てる表（データグリッド）', en:'editable data grid (spreadsheet-like)', tags:['表','入力'], hint:'ますを押して、矢印キーと数字',
+  desc:'表計算ソフトのように、<b>矢印キーでますを動き、数字を打てばそのまま書きかわる</b>表。Enter で直し始め、もう一度 Enter で決まって下へ、Esc で前の値にもどる。表計算ソフトから写した何行かも、まとめて貼れる。見積もり・棚おろし・点数の入力に。',
+  prompt:'見積もりの表を、その場で打てるデータグリッドにして。品名・単価・数・小計の4列で、小計と合計は自動。Tab は表に1回だけ止まり、中は矢印キーで動く。数字を打つか Enter で書き始め、Enter で決まって下のますへ、Esc で前の値へ。表計算ソフトから写した「タブと改行で区切った文字」も、選んだますから右下へ貼れるように。role="grid" と aria-readonly も付けて。',
+  html:`<table role="grid" aria-label="見積もり"><thead><tr><th scope="col">品名</th><th scope="col">単価</th><th scope="col">数</th><th scope="col">小計</th></tr></thead><tbody></tbody></table><footer><span>合計</span><output></output></footer>`,
+  css:`
+    .nx-ui-components-sheet{ --ink:#101b33; --blue:#1f4fd1; padding:10px 18px 0; background:#eef1f5; color:var(--ink); }
+    .nx-ui-components-sheet table{ width:100%; border-collapse:collapse; table-layout:fixed; font-size:14px; }
+    .nx-ui-components-sheet th{ height:34px; padding:0 8px; font-size:12px; font-weight:500; text-align:right; }
+    .nx-ui-components-sheet th:first-child{ width:36%; text-align:left; }
+    .nx-ui-components-sheet th:nth-child(3){ width:15%; }
+    .nx-ui-components-sheet td{ position:relative; height:44px; padding:0 8px; border-top:1px solid #101b3326; font-family:"JetBrains Mono", ui-monospace, monospace; text-align:right; white-space:nowrap; cursor:cell; }
+    .nx-ui-components-sheet td:first-child{ font-family:inherit; text-align:left; }
+    .nx-ui-components-sheet td:last-child{ color:#4a566e; cursor:default; }
+    .nx-ui-components-sheet td:focus{ outline:2px solid var(--blue); outline-offset:-2px; background:#fff; }
+    .nx-ui-components-sheet td input{ position:absolute; inset:0; width:100%; height:100%; padding:0 8px; border:0; outline:2px solid var(--blue); outline-offset:-2px; border-radius:0; background:#fff; color:inherit; font:inherit; font-size:16px; text-align:inherit; }
+    .nx-ui-components-sheet footer{ display:flex; align-items:baseline; justify-content:space-between; padding:8px 8px 0; border-top:1px solid var(--ink); font-size:13px; }
+    .nx-ui-components-sheet output{ font:700 27px/1.2 "JetBrains Mono", ui-monospace, monospace; letter-spacing:-.05em; }`,
+  js:(root) => {
+    const body = root.querySelector('tbody'), sum = root.querySelector('output'), names = ['品名', '単価', '数', '小計'], yen = (n) => n.toLocaleString('ja-JP');
+    const rows = [['下見と採寸', 12000, 1], ['杉の棚板', 4800, 6], ['金具と釘', 350, 24], ['取りつけ', 18000, 2], ['運び賃', 6500, 1]];
+    let r = 1, c = 2, typing = false;
+    const cell = (i, j) => body.rows[i].cells[j], text = (i, j) => j === 3 ? yen(rows[i][1] * rows[i][2]) : j ? yen(rows[i][j]) : rows[i][0];
+    body.innerHTML = rows.map(() => '<tr>' + names.map((n, j) => `<td role="gridcell" tabindex="-1"${j === 3 ? ' aria-readonly="true"' : ''}></td>`).join('') + '</tr>').join('');
+    const draw = () => { rows.forEach((_, i) => names.forEach((_, j) => { cell(i, j).textContent = text(i, j); })); sum.textContent = yen(rows.reduce((s, x) => s + x[1] * x[2], 0)) + '円'; };
+    const go = (i, j, focus = true) => { cell(r, c).tabIndex = -1; r = Math.max(0, Math.min(4, i)); c = Math.max(0, Math.min(3, j)); cell(r, c).tabIndex = 0; if (focus) cell(r, c).focus({ preventScroll:true }); };
+    const put = (i, j, value) => { if (i > 4 || j > 2) return; if (!j) rows[i][0] = value.trim() || rows[i][0]; else { const n = parseInt(value.normalize('NFKC').replace(/[^\d]/g, ''), 10); if (n >= 0) rows[i][j] = Math.min(n, 9999999); } };
+    // ここが主役：ますの中に欄を出す。first は、書き始めの1字（無ければ、いまの値を全部選ぶ）
+    const edit = (first) => {
+      if (c === 3 || typing) return; typing = true;
+      const box = cell(r, c), input = document.createElement('input'); input.value = first ?? rows[r][c]; if (c) input.inputMode = 'numeric'; input.setAttribute('aria-label', `${rows[r][0]}の${names[c]}`);
+      box.append(input); input.focus({ preventScroll:true }); if (first == null) input.select();
+      const end = (save, dr = 0, dc = 0, focus = true) => { if (!typing) return; typing = false; if (save) put(r, c, input.value); draw(); go(r + dr, c + dc, focus); };
+      input.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.isComposing) return; if (e.key === 'Enter'){ e.preventDefault(); end(true, 1); } else if (e.key === 'Escape') end(false); else if (e.key === 'Tab'){ e.preventDefault(); end(true, 0, e.shiftKey ? -1 : 1); } });
+      input.addEventListener('blur', () => end(true, 0, 0, false));
+    };
+    body.addEventListener('keydown', (e) => {
+      const d = { ArrowUp:[-1, 0], ArrowDown:[1, 0], ArrowLeft:[0, -1], ArrowRight:[0, 1] }[e.key];
+      if (d){ e.preventDefault(); go(r + d[0], c + d[1]); } else if (e.key === 'Home') { e.preventDefault(); go(r, 0); } else if (e.key === 'End'){ e.preventDefault(); go(r, 3); }
+      else if (e.key === 'Enter' || e.key === 'F2'){ e.preventDefault(); edit(); } else if (/^\d$/.test(e.key) && c && !e.ctrlKey && !e.metaKey){ e.preventDefault(); edit(e.key); }
+    });
+    body.addEventListener('click', (e) => { const td = e.target.closest('td'); if (!td || typing) return; const i = td.parentNode.sectionRowIndex, j = td.cellIndex, again = i === r && j === c && document.activeElement === td && td.dataset.hit; body.querySelectorAll('[data-hit]').forEach((x) => delete x.dataset.hit); go(i, j); if (again) edit(); else td.dataset.hit = 1; });   // 1回目で選び、もう1回で書き始める
+    body.addEventListener('paste', (e) => { if (typing) return; e.preventDefault(); e.clipboardData.getData('text').trimEnd().split(/\r?\n/).forEach((line, i) => line.split('\t').forEach((v, j) => put(r + i, c + j, v))); draw(); });
+    draw(); go(1, 2, false);
+  },
+  source:[apg('Grid', 'grid')], checked:SEEN,
+}),
+
+/* ---------- 2. 内わけが開く表 ---------- */
+WD.item({
+  cls:'nx-ui-components-rows', h:H, name:'行を開くと、内わけが出る表', en:'expandable table rows (master / detail)', tags:['表','内わけ'], hint:'行を押して開く',
+  desc:'合計の行だけを先に見せ、<b>押した行のすぐ下に、内わけの行がのびる</b>表。列の位置は合計とそろったままなので、足すとどうなるかが目で追える。別の画面へ移らないので、2つを開いて見くらべる事もできる。家計・売り上げ・電気代の画面に。',
+  prompt:'家計の表を、分け方ごとの合計だけ見せて、行を押すと下に内わけの行が開くようにして。内わけは合計と同じ列にそろえ、字を1段小さく、左を1字ぶん下げる。開け閉めは0.35秒で高さをのばし、いくつでも同時に開ける。押せるのは行の頭のボタンで、aria-expanded を付ける。印は ＋ から − に替え、動きを減らす設定では、すぐ開く。',
+  head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&text=0123456789%2C&display=swap">',
+  html:`<div class="head"><b>12月</b><span>先月より</span><span>円</span></div><div class="list"></div>`,
+  css:`
+    .nx-ui-components-rows{ --ink:#eceed8; --thin:#eceed833; --hot:#f0b35c; overflow:hidden auto; scrollbar-width:none; padding:18px 22px 0; background:linear-gradient(165deg, #3c4322, #23290f); color:var(--ink); }
+    .nx-ui-components-rows :is(.head, .row, li){ display:grid; grid-template-columns:1fr 74px 88px; align-items:baseline; gap:8px; }
+    .nx-ui-components-rows .head{ padding-bottom:12px; font-size:12px; text-align:right; }
+    .nx-ui-components-rows .head b{ font:400 30px/1 "Marcellus", "Hiragino Mincho ProN", "Yu Mincho", serif; text-align:left; }
+    .nx-ui-components-rows .row{ align-items:center; width:100%; height:56px; padding:0; border:0; border-top:1px solid var(--thin); background:none; color:inherit; font-size:15px; text-align:right; cursor:pointer; }
+    .nx-ui-components-rows .row b{ font-weight:500; text-align:left; }
+    .nx-ui-components-rows .row b::before{ content:"＋"; display:inline-block; width:1.5em; color:var(--hot); }
+    .nx-ui-components-rows .row[aria-expanded=true] b::before{ content:"−"; }
+    .nx-ui-components-rows .row i{ font:400 25px/1 Marcellus, "Times New Roman", serif; letter-spacing:-.02em; }
+    .nx-ui-components-rows small{ font-size:12.5px; }
+    .nx-ui-components-rows .row:focus-visible{ outline:2px solid var(--hot); outline-offset:-3px; }
+
+    /* ここが主役：行の高さを 0fr から 1fr へ。中身の高さを測らなくても、なめらかに開く */
+    .nx-ui-components-rows .inner{ display:grid; grid-template-rows:0fr; visibility:hidden; transition:grid-template-rows .35s cubic-bezier(.2,.7,.1,1), visibility 0s .35s; }
+    .nx-ui-components-rows .open + .inner{ grid-template-rows:1fr; visibility:visible; transition-delay:0s; }
+    .nx-ui-components-rows ul{ min-height:0; margin:0; padding:0; overflow:hidden; list-style:none; }
+    .nx-ui-components-rows li{ height:34px; padding-left:1.5em; font-size:13px; text-align:right; }
+    .nx-ui-components-rows li span:first-child{ text-align:left; }
+    .nx-ui-components-rows li:last-child{ height:44px; }
+    .nx-ui-components-rows li i{ font:400 17px/1 Marcellus, "Times New Roman", serif; }
+    @media (prefers-reduced-motion:reduce){ .nx-ui-components-rows .inner{ transition:none; } }`,
+  js:(root) => {
+    const yen = (n) => n.toLocaleString('ja-JP'), more = (n) => n ? (n > 0 ? '＋' : '−') + yen(Math.abs(n)) : '同じ';
+    const groups = [['食べ物', [['米・野菜', 21400, -1800], ['外で食べた', 14200, 5200], ['お茶・菓子', 6300, 900]]], ['家', [['家賃', 78000, 0], ['電気', 9800, 3100], ['水道', 4100, -200]]], ['移動', [['電車', 8600, 0], ['自転車の修理', 5400, 5400]]], ['本・学び', [['本', 7200, 2400], ['習い事', 11000, 0]]]];
+    const total = (list, k) => list.reduce((s, x) => s + x[k], 0);
+    root.querySelector('.list').innerHTML = groups.map(([name, list], i) => `<button type="button" class="row${i ? '' : ' open'}" aria-expanded="${!i}"><b>${name}</b><small>${more(total(list, 2))}</small><i>${yen(total(list, 1))}</i></button><div class="inner"><ul>${list.map(([n, v, d]) => `<li><span>${n}</span><small>${more(d)}</small><i>${yen(v)}</i></li>`).join('')}</ul></div>`).join('');
+    root.addEventListener('click', (e) => { const b = e.target.closest('.row'); if (b) b.setAttribute('aria-expanded', b.classList.toggle('open')); });
+  },
+  source:[apg('Disclosure', 'disclosure')], checked:SEEN,
+}),
+
+/* ---------- 3. 文のちがい ---------- */
+WD.item({
+  cls:'nx-ui-components-diff', h:H, name:'文のちがいを見せて、1か所ずつ決める（差分）', en:'inline diff with accept / reject', tags:['AI','文の直し'], hint:'色の付いた所を押して、新旧を替える',
+  desc:'直す前と後の文を言葉ごとにくらべ、<b>消えた所に線、足された所に色</b>を付けて重ねる。押すと、その1か所だけ前の言い方にもどせる。AIに文を直してもらう画面では、全部をそのまま受け取らせず、どこが変わったかを見せる事が大事。色だけでなく、線でも分かるように。',
+  prompt:'AIが直した文を、元の文と言葉ごとにくらべて見せて。Intl.Segmenter で言葉に分け、同じ言葉のいちばん長い並びをさがして差分を出す。消えた言葉は del で取り消し線、足された言葉は ins で色と下線。1か所ごとに押すと新・旧が入れかわり、「全部新しく」「全部もとのまま」もある。最後に、選んだ通りの文を写せるボタンを付けて。',
+  head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500&display=swap">',
+  html:`<p class="text"></p><footer><span role="status"></span><button type="button" data-all="1">全部新しく</button><button type="button" data-all="0">もとのまま</button></footer>`,
+  css:`
+    .nx-ui-components-diff{ --ink:#26201e; --new:#0b6b52; background:#f1e9e4; color:var(--ink); }
+    .nx-ui-components-diff .text{ margin:0; padding:20px 24px 0; font:500 clamp(18px, 5cqi, 23px)/44px "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+    .nx-ui-components-diff .text button{ display:inline; min-height:44px; margin:0; padding:9px 3px; border:0; border-radius:2px; background:rgb(11 107 82 / .1); color:inherit; font:inherit; line-height:1.2; text-align:left; cursor:pointer; -webkit-box-decoration-break:clone; box-decoration-break:clone; transition:background-color .25s; }
+    .nx-ui-components-diff del{ color:#6d605b; text-decoration-line:line-through; font-size:.8em; }
+    .nx-ui-components-diff ins{ color:var(--new); text-decoration-line:underline; text-decoration-thickness:2px; text-underline-offset:6px; }
+    .nx-ui-components-diff del + ins{ margin-left:.3em; }
+    /* 「前の言い方」を選んだ所は、役わりを入れかえる */
+    .nx-ui-components-diff .old{ background:rgb(38 32 30 / .08); }
+    .nx-ui-components-diff .old del{ color:inherit; text-decoration-line:underline; text-underline-offset:6px; font-size:1em; }
+    .nx-ui-components-diff .old ins{ color:#6d605b; text-decoration-line:line-through; text-decoration-thickness:auto; font-size:.8em; }
+    .nx-ui-components-diff button:focus-visible{ outline:2px solid var(--ink); outline-offset:1px; }
+    .nx-ui-components-diff footer{ position:absolute; inset:auto 0 0; display:flex; align-items:center; gap:4px; height:58px; padding:0 14px 0 24px; background:linear-gradient(transparent, #f1e9e4 24%); font-size:13px; }
+    .nx-ui-components-diff footer span{ flex:1; }
+    .nx-ui-components-diff footer button{ height:48px; padding:0 10px; border:0; background:none; color:inherit; font-size:13px; text-decoration:underline; text-underline-offset:6px; white-space:nowrap; cursor:pointer; }`,
+  js:(root) => {
+    const before = '次回の会議は、来週の火曜日に行う予定です。資料は各自で読んでおいてください。', after = '次の会議は、1月12日（火）の10時からです。資料は前の日までに読んでおいてください。';
+    const cut = (s) => 'Segmenter' in Intl ? [...new Intl.Segmenter('ja', { granularity:'word' }).segment(s)].map((x) => x.segment) : [...s];
+    // ここが主役：2つの文で共通に出てくる言葉の、いちばん長い並びを表で数え、そこに無い言葉を「消えた・足された」にする
+    const compare = (a, b) => {
+      const best = Array.from({ length:a.length + 1 }, () => Array(b.length + 1).fill(0)), out = []; let i = 0, j = 0;
+      for (let x = a.length - 1; x >= 0; x--) for (let y = b.length - 1; y >= 0; y--) best[x][y] = a[x] === b[y] ? best[x + 1][y + 1] + 1 : Math.max(best[x + 1][y], best[x][y + 1]);
+      const add = (kind, word) => { let last = out.at(-1); if (kind === 'same'){ if (!last || last.same == null) out.push({ same:word }); else last.same += word; return; } if (!last || last.same != null) out.push(last = { del:'', ins:'' }); last[kind] += word; };
+      while (i < a.length || j < b.length) if (i < a.length && j < b.length && a[i] === b[j]){ add('same', a[i]); i++; j++; } else if (j >= b.length || (i < a.length && best[i + 1][j] >= best[i][j + 1])) add('del', a[i++]); else add('ins', b[j++]);
+      return out;
+    };
+    const box = root.querySelector('.text'), say = root.querySelector('span');
+    box.innerHTML = compare(cut(before), cut(after)).map((x) => x.same != null ? `<span>${x.same}</span>` : `<button type="button">${x.del && `<del>${x.del}</del>`}${x.ins && `<ins>${x.ins}</ins>`}</button>`).join('');
+    const spots = [...box.querySelectorAll('button')], name = (b, q) => b.querySelector(q)?.textContent || 'なし';
+    const show = () => { spots.forEach((b) => b.setAttribute('aria-label', `前：${name(b, 'del')}、新：${name(b, 'ins')}。いまは${b.matches('.old') ? '前' : '新しい方'}`)); const n = spots.filter((b) => !b.matches('.old')).length; say.textContent = `${spots.length}か所のうち ${n}か所`; };
+    root.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.all) spots.forEach((x) => x.classList.toggle('old', b.dataset.all === '0')); else b.classList.toggle('old'); show(); });
+    show();
+  },
+  source:[mdn('Intl.Segmenter', 'JavaScript/Reference/Global_Objects/Intl/Segmenter'), mdn('ins 要素', 'HTML/Reference/Elements/ins')], checked:SEEN,
+}),
+
+/* ---------- 4. 条件を組み立てる ---------- */
+WD.item({
+  cls:'nx-ui-components-rule', h:H, name:'条件を足して組み立てるしぼりこみ', en:'filter builder (all / any conditions)', tags:['しぼりこみ','条件'], hint:'条件を替える・足す',
+  desc:'「何が・どうで・いくつ」を1行にして、<b>条件を足したり消したりして組み立てる</b>しぼりこみ。行どうしを「すべて」に合うか「どれか」に合うかも選べる。件数は、替えるたびにすぐ出す。顧客・在庫・問い合わせの一覧に。条件が3つを越える使い方が多いなら、名前を付けて残せるように。',
+  prompt:'在庫の一覧に、条件を組み立てるしぼりこみを付けて。1行は「項目・くらべ方・値」の3つの select。項目が文字なら「〜である／〜でない」、数なら「以上／以下」に替わる。行は足せて、×で消せて、3行まで。上で「すべてに合う／どれかに合う」を選ぶ。当てはまる件数を大きな数字ですぐ出し、0件の時は、どの条件をゆるめるとよいかを書いて。条件はURLにも残して。',
+  head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200&text=0123456789&display=swap">',
+  html:`
+    <header><label>次の<select class="mode"><option value="every">すべて</option><option value="some">どれか</option></select>に合う器</label><p role="status"><b></b>点</p></header>
+    <div class="rules"></div>
+    <button type="button" class="add">＋ 条件を足す</button>
+    <p class="found"></p>`,
+  css:`
+    .nx-ui-components-rule{ --ink:#0f2b2d; padding:14px 20px 0; background:#c3dcd9; color:var(--ink); }
+    .nx-ui-components-rule header{ display:flex; align-items:end; justify-content:space-between; height:72px; }
+    .nx-ui-components-rule header label{ font-size:14px; white-space:nowrap; }
+    .nx-ui-components-rule header p{ margin:0; font-size:13px; }
+    .nx-ui-components-rule header b{ margin-right:4px; font:200 88px/.74 "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif; letter-spacing:-.07em; }
+    .nx-ui-components-rule select{ appearance:none; min-width:0; height:46px; padding:0 16px 0 0; border:0; border-bottom:1px solid #0f2b2d80; border-radius:0; background:linear-gradient(45deg, transparent 50%, currentColor 0 60%, transparent 0) 100% 19px / 8px 8px no-repeat; color:inherit; font-size:15px; cursor:pointer; }
+    .nx-ui-components-rule .mode{ margin:0 8px; font-weight:700; }
+    .nx-ui-components-rule option{ background:#fff; color:#0f2b2d; }
+    .nx-ui-components-rule .rules{ min-height:102px; margin-top:12px; }
+    .nx-ui-components-rule .rules div{ display:grid; grid-template-columns:1fr 1.1fr 1.1fr 44px; gap:12px; height:50px; animation:nx-ui-components-rule-in .3s cubic-bezier(.2,.7,.1,1); }
+    @keyframes nx-ui-components-rule-in{ from{ opacity:0; translate:0 -8px; } }
+    .nx-ui-components-rule button{ height:46px; padding:0; border:0; background:none; color:inherit; font-size:14px; cursor:pointer; }
+    .nx-ui-components-rule .rules button{ font-size:18px; }
+    .nx-ui-components-rule .add:disabled{ opacity:.4; cursor:default; }
+    .nx-ui-components-rule :is(button, select):focus-visible{ outline:2px solid var(--ink); outline-offset:1px; }
+    .nx-ui-components-rule .found{ margin:4px 0 0; font-size:12.5px; line-height:1.6; }
+    @container (max-width:360px){ .nx-ui-components-rule .rules div{ grid-template-columns:.9fr 1.35fr 1.05fr 44px; gap:8px; } .nx-ui-components-rule .rules select{ font-size:14px; } }
+    @media (prefers-reduced-motion:reduce){ .nx-ui-components-rule .rules div{ animation:none; } }`,
+  js:(root) => {
+    const goods = [['丸盆', 'けやき', 9800, 3], ['汁わん', 'さくら', 5400, 12], ['大ばち', 'くり', 16500, 1], ['豆皿', 'さくら', 1800, 30], ['茶たく', 'くり', 2600, 18], ['パン皿', 'けやき', 4200, 9], ['弁当箱', 'さくら', 12800, 4], ['花台', 'くり', 23000, 2]];
+    const kinds = [{ name:'木', at:1, how:['である', 'でない'], values:['くり', 'さくら', 'けやき'], show:(v) => v }, { name:'値段', at:2, how:['以上', '以下'], values:[2000, 5000, 10000, 20000], show:(v) => v.toLocaleString('ja-JP') + '円' }, { name:'在庫', at:3, how:['以上', '以下'], values:[2, 5, 10], show:(v) => v + '点' }];
+    const box = root.querySelector('.rules'), mode = root.querySelector('.mode'), add = root.querySelector('.add'), count = root.querySelector('b'), found = root.querySelector('.found');
+    let rules = [{ kind:0, how:1, value:0 }, { kind:1, how:1, value:2 }];
+    const fits = (g, r) => { const k = kinds[r.kind], v = k.values[r.value], x = g[k.at]; return k.at === 1 ? (x === v) === (r.how === 0) : r.how === 0 ? x >= v : x <= v; };
+    const pick = (key, list, now, label) => `<select data-key="${key}" aria-label="${label}">${list.map((t, i) => `<option value="${i}"${i === now ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+    const count2 = () => {
+      // ここが主役：「すべて」なら every、「どれか」なら some。条件が無い時は、全部を出す
+      const hit = goods.filter((g) => !rules.length || rules[mode.value]((r) => fits(g, r))); count.textContent = hit.length;
+      if (hit.length) return void (found.textContent = hit.map((g) => g[0]).join('、'));
+      const loose = rules.findIndex((_, i) => goods.some((g) => rules.every((r, k) => k === i || fits(g, r)))); found.textContent = loose < 0 ? '条件を減らしてみてください' : `「${kinds[rules[loose].kind].name}」の条件をゆるめると、見つかります`;
+    };
+    const draw = () => { box.innerHTML = rules.map((r, i) => { const k = kinds[r.kind]; return `<div data-i="${i}">${pick('kind', kinds.map((x) => x.name), r.kind, '項目')}${pick('value', k.values.map(k.show), r.value, '値')}${pick('how', k.how, r.how, 'くらべ方')}<button type="button" aria-label="${k.name}の条件を消す">×</button></div>`; }).join(''); add.disabled = rules.length > 2; add.hidden = rules.length > 2; count2(); };
+    root.addEventListener('change', (e) => { const row = e.target.closest('[data-i]'); if (row){ const r = rules[row.dataset.i], key = e.target.dataset.key; r[key] = +e.target.value; if (key === 'kind'){ r.how = 0; r.value = 0; draw(); box.children[row.dataset.i].querySelector('select').focus({ preventScroll:true }); return; } } count2(); });
+    root.addEventListener('click', (e) => { const x = e.target.closest('.rules button'); if (x){ rules.splice(x.parentNode.dataset.i, 1); draw(); add.focus({ preventScroll:true }); } else if (e.target === add){ rules.push({ kind:2, how:0, value:0 }); draw(); box.lastChild.querySelector('select').focus({ preventScroll:true }); } });
+    draw();
+  },
+}),
+
+/* ---------- 5. 件数つきのしぼりこみ ---------- */
+WD.item({
+  cls:'nx-ui-components-facet', h:H, name:'件数つきのしぼりこみ（ファセット検索）', en:'faceted search with live counts', tags:['検索','件数'], hint:'条件を選ぶと、ほかの件数も変わる',
+  desc:'選べる条件の横に、<b>「それを選ぶと何件になるか」をいつも出す</b>しぼりこみ。0件になる組み合わせを、押す前にさけられる。同じ組の中は「どれか」、組と組の間は「両方」で数えるのがふつう。件数は、その組で選んだ物を外してから数えないと、まちがえる。',
+  prompt:'宿をさがす画面に、件数つきのしぼりこみを付けて。組は「場所・湯・食事」の3つ。同じ組の中は「どれか」、組と組の間は「両方」で合わせる。それぞれの選び肢の件数は、その組の選びを外して、ほかの組だけでしぼって数える。0件になる物は薄くして、選んである時以外は押せない。選んだ条件は上に札で並べ、×で1つずつ外せて、「全部外す」もある。',
+  head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Condensed&text=0123456789&display=swap">',
+  html:`<p class="sum" role="status"><b></b><span>軒の宿</span></p><div class="sets"></div><div class="chosen" aria-label="選んだ条件"></div>`,
+  css:`
+    .nx-ui-components-facet{ --ink:#3a1c0b; padding:12px 20px 0; background:linear-gradient(190deg, #f4d2ac, #ecbd92); color:var(--ink); }
+    .nx-ui-components-facet .sum{ display:flex; align-items:baseline; gap:8px; margin:0; font-size:14px; }
+    .nx-ui-components-facet .sum b{ font:400 78px/1 "Libre Caslon Condensed", "Times New Roman", serif; letter-spacing:-.04em; }
+    .nx-ui-components-facet .sets{ display:grid; grid-template-columns:repeat(3, 1fr); gap:0 18px; }
+    .nx-ui-components-facet fieldset{ min-width:0; margin:0; padding:0; border:0; }
+    .nx-ui-components-facet legend{ padding:0 0 4px; font-size:12px; }
+    .nx-ui-components-facet label{ position:relative; display:flex; align-items:center; justify-content:space-between; height:44px; border-top:1px solid #3a1c0b40; font-size:14px; white-space:nowrap; cursor:pointer; }
+    .nx-ui-components-facet label small{ font-size:12.5px; font-variant-numeric:tabular-nums; }
+    .nx-ui-components-facet label::after{ content:""; position:absolute; left:0; top:-1px; width:100%; height:2px; background:var(--ink); transform:scaleX(var(--share)); transform-origin:0 0; transition:transform .5s cubic-bezier(.2,.7,.1,1); }   /* 件数の割合を、線の長さで */
+    .nx-ui-components-facet input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+    .nx-ui-components-facet label:has(:checked) span{ font-weight:900; text-decoration-line:underline; text-decoration-thickness:2px; text-underline-offset:5px; }
+    .nx-ui-components-facet label:has(:disabled){ color:#6b4a33; cursor:default; }
+    .nx-ui-components-facet label:has(:focus-visible){ outline:2px solid var(--ink); outline-offset:-2px; }
+    .nx-ui-components-facet .chosen{ position:absolute; inset:auto 12px 6px; display:flex; height:46px; overflow:auto hidden; scrollbar-width:none; }
+    .nx-ui-components-facet button{ flex:none; height:46px; padding:0 8px; border:0; background:none; color:inherit; font-size:13px; white-space:nowrap; cursor:pointer; }
+    .nx-ui-components-facet button:focus-visible{ outline:2px solid var(--ink); outline-offset:-3px; }
+    @media (prefers-reduced-motion:reduce){ .nx-ui-components-facet label::after{ transition:none; } }`,
+  js:(root) => {
+    const sets = [['場所', ['海', '山', '町']], ['湯', ['露天', '貸切', 'なし']], ['食事', ['朝夕', '朝だけ', 'なし']]];
+    const inns = ['000', '001', '010', '011', '020', '022', '021', '100', '100', '101', '110', '110', '111', '112', '101', '202', '212', '221', '222', '222', '211', '221', '200', '122'];   // 1軒を3けたで（場所・湯・食事の番号）
+    const chosen = [new Set(), new Set(['0', '1']), new Set()], box = root.querySelector('.sets'), chips = root.querySelector('.chosen'), sum = root.querySelector('b');
+    box.innerHTML = sets.map(([name, list], g) => `<fieldset><legend>${name}</legend>${list.map((t, i) => `<label><input type="checkbox" data-g="${g}" value="${i}"${chosen[g].has(String(i)) ? ' checked' : ''}><span>${t}</span><small></small></label>`).join('')}</fieldset>`).join('');
+    const inputs = [...box.querySelectorAll('input')], fits = (inn, skip) => chosen.every((s, g) => g === skip || !s.size || s.has(inn[g]));
+    const draw = () => {
+      sum.textContent = inns.filter((x) => fits(x)).length;
+      inputs.forEach((input) => {
+        // ここが主役：自分の組（g）の選びを外して数える。そうしないと、となりの選び肢が全部0件になる
+        const g = +input.dataset.g, n = inns.filter((x) => x[g] === input.value && fits(x, g)).length, label = input.parentNode;
+        input.checked = chosen[g].has(input.value); input.disabled = !n && !input.checked; label.lastChild.textContent = n; label.style.setProperty('--share', n / 12); input.setAttribute('aria-label', `${sets[g][1][input.value]}、${n}軒`);
+      });
+      const list = chosen.flatMap((s, g) => [...s].map((v) => `<button type="button" data-g="${g}" data-v="${v}" aria-label="${sets[g][0]}：${sets[g][1][v]}を外す">${sets[g][0]}：${sets[g][1][v]} ×</button>`)); chips.innerHTML = list.join('') + (list.length ? '<button type="button" data-all>全部外す</button>' : '');
+    };
+    box.addEventListener('change', ({ target:t }) => { const s = chosen[t.dataset.g]; t.checked ? s.add(t.value) : s.delete(t.value); draw(); });
+    chips.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if ('all' in b.dataset) chosen.forEach((s) => s.clear()); else chosen[b.dataset.g].delete(b.dataset.v); draw(); (chips.querySelector('button') || inputs[0]).focus({ preventScroll:true }); });
+    draw();
+  },
+}),
+
+/* ---------- 6. 親子のチェック ---------- */
+WD.item({
+  cls:'nx-ui-components-tree', h:H, name:'親と子がつながるチェックの木（一部だけの印）', en:'checkbox tree with mixed (indeterminate) state', tags:['階層','チェック'], hint:'親を押す。矢印キーでも動く',
+  desc:'親を選ぶと子が全部選ばれ、<b>子の一部だけを選ぶと、親は「一部」の横線になる</b>木。バックアップする物・見せる相手・権限の設定に。印は「あり・なし・一部」の3通りで、読み上げには <code>aria-checked="mixed"</code> で伝える。矢印キーの右で開き、左で閉じる。',
+  prompt:'バックアップする物を選ぶ木を作って。親を選ぶと子が全部選ばれ、子の一部だけなら親は横線（一部）になる。もう一度親を押すと全部選ぶ。role="tree" と treeitem を使い、上下の矢印で動き、右で開く・左で閉じる、Space で選ぶ、Home と End ではしへ。選んだ数と合計の大きさを、下にいつも出す。Tab は木の中に1回だけ止まるように。',
+  html:`<ul role="tree" aria-label="バックアップする物" aria-multiselectable="true"></ul><footer role="status"><b></b><span></span></footer>`,
+  css:`
+    .nx-ui-components-tree{ --ink:#e9e4f6; --hot:#b9e3c6; background:linear-gradient(150deg, #3a3357, #211c38); color:var(--ink); }
+    .nx-ui-components-tree ul{ height:260px; margin:0; padding:8px 0 0; overflow:hidden auto; scrollbar-width:none; list-style:none; }
+    .nx-ui-components-tree li{ position:relative; display:flex; align-items:center; gap:12px; height:44px; padding:0 22px 0 calc(var(--d) * 26px + 18px); font-size:15px; cursor:pointer; }
+    .nx-ui-components-tree li[data-hide]{ display:none; }
+    .nx-ui-components-tree li small{ margin-left:auto; font-size:12.5px; }
+    .nx-ui-components-tree li:focus-visible{ outline:2px solid var(--hot); outline-offset:-3px; }
+    .nx-ui-components-tree .turn{ display:grid; place-items:center; width:24px; height:44px; margin-right:-10px; }
+    .nx-ui-components-tree .turn::before{ content:""; width:7px; height:7px; border:solid; border-width:0 1px 1px 0; rotate:-45deg; transition:rotate .25s; }
+    .nx-ui-components-tree [aria-expanded=true] > .turn::before{ rotate:45deg; }
+    .nx-ui-components-tree li:not([aria-expanded]) > .turn{ visibility:hidden; }
+
+    /* 印：あり＝塗った丸、一部＝横線、なし＝輪だけ。色だけにたよらない */
+    .nx-ui-components-tree .mark{ position:relative; flex:none; width:20px; height:20px; border:1px solid currentColor; border-radius:50%; }
+    .nx-ui-components-tree .mark::after{ content:""; position:absolute; inset:3px; border-radius:50%; background:var(--hot); scale:0; transition:scale .25s cubic-bezier(.2,.7,.1,1); }
+    .nx-ui-components-tree [aria-checked=true] > .mark::after{ scale:1; }
+    .nx-ui-components-tree [aria-checked=mixed] > .mark::after{ inset:8px 4px; border-radius:0; scale:1; }
+    .nx-ui-components-tree footer{ display:flex; align-items:baseline; justify-content:space-between; padding:14px 22px 0; border-top:1px solid #e9e4f640; font-size:13px; }
+    .nx-ui-components-tree footer b{ font-size:20px; font-weight:700; }
+    @media (prefers-reduced-motion:reduce){ .nx-ui-components-tree :is(.turn::before, .mark::after){ transition:none; } }`,
+  js:(root) => {
+    // [深さ, 名前, 大きさ（MB。親は書かない）]
+    const rows = [[0, '写真'], [1, '旅行'], [2, '海の町', 820], [2, '雪の道', 1240], [1, '家の猫', 2300], [0, '書類'], [1, '家計', 14], [1, '手紙', 6], [0, '録音', 460]].map(([d, name, size], i) => ({ d, name, size, i, on:[2, 4, 7].includes(i), open:i < 2 }));
+    rows.forEach((r) => { r.kids = []; for (let k = r.i + 1; k < rows.length && rows[k].d > r.d; k++) r.kids.push(rows[k]); r.leaves = r.kids.length ? r.kids.filter((x) => x.size) : [r]; });
+    const tree = root.querySelector('ul'), [count, total] = root.querySelectorAll('footer > *'); let now = 0;
+    tree.innerHTML = rows.map((r) => `<li role="treeitem" aria-level="${r.d + 1}" tabindex="-1" style="--d:${r.d}"${r.kids.length ? ' aria-expanded="false"' : ''}><i class="turn"></i><i class="mark"></i>${r.name}${r.size ? `<small>${r.size.toLocaleString('ja-JP')} MB</small>` : ''}</li>`).join('');
+    const items = [...tree.children], parents = (r) => rows.filter((p) => p.kids.includes(r)), seen = (r) => parents(r).every((p) => p.open);
+    const draw = () => {
+      rows.forEach((r) => {
+        // ここが主役：いちばん下の子だけが「選んだか」を持つ。親の印は、子を数えて決める
+        const n = r.leaves.filter((x) => x.on).length, li = items[r.i];
+        li.setAttribute('aria-checked', n === 0 ? 'false' : n === r.leaves.length ? 'true' : 'mixed');
+        if (r.kids.length) li.setAttribute('aria-expanded', r.open); li.toggleAttribute('data-hide', !seen(r)); li.tabIndex = r.i === now ? 0 : -1;
+      });
+      const picked = rows.filter((r) => r.size && r.on), mb = picked.reduce((s, r) => s + r.size, 0); count.textContent = `${picked.length}つ選んだ`; total.textContent = mb >= 1000 ? (mb / 1000).toFixed(1) + ' GB' : mb + ' MB';
+    };
+    const toggle = (r) => { const all = r.leaves.every((x) => x.on); r.leaves.forEach((x) => { x.on = !all; }); };
+    const go = (i) => { now = i; draw(); items[i].focus({ preventScroll:true }); const li = items[i], up = li.offsetTop - tree.offsetTop; if (up < tree.scrollTop) tree.scrollTop = up; else if (up + 44 > tree.scrollTop + 252) tree.scrollTop = up - 208; };
+    tree.addEventListener('click', (e) => { const li = e.target.closest('li'); if (!li) return; const r = rows[items.indexOf(li)]; if (e.target.closest('.turn') && r.kids.length) r.open = !r.open; else toggle(r); go(r.i); });
+    tree.addEventListener('keydown', (e) => {
+      const r = rows[now], list = rows.filter(seen), at = list.indexOf(r), to = (x) => x && go(x.i);
+      const act = { ArrowDown:() => to(list[at + 1]), ArrowUp:() => to(list[at - 1]), Home:() => to(list[0]), End:() => to(list.at(-1)), ' ':() => { toggle(r); draw(); }, Enter:() => { toggle(r); draw(); }, ArrowRight:() => { if (!r.kids.length) return; if (r.open) to(r.kids[0]); else { r.open = true; draw(); } }, ArrowLeft:() => { if (r.kids.length && r.open){ r.open = false; draw(); } else to(parents(r).at(-1)); } }[e.key];
+      if (act){ e.preventDefault(); act(); }
+    });
+    draw();
+  },
+  source:[apg('Tree View', 'treeview'), apg('Checkbox（一部だけの印）', 'checkbox')], checked:SEEN,
 }),
 ] });
 })();

@@ -840,7 +840,7 @@ WD.item({
     .nx-web-design-under a{
       display:block; height:186px; padding-top:6px; color:inherit; font:italic 300 clamp(98px, 33cqi, 156px)/1.1 Newsreader, "Times New Roman", serif; letter-spacing:-.045em; white-space:nowrap;
       /* ここが主役：線の色・太さ・字からの離れ方・しっぽをよけるか */
-      text-decoration:underline var(--line); text-decoration-thickness:var(--thick); text-underline-offset:var(--gap); text-decoration-skip-ink:auto;
+      text-decoration-line:underline; text-decoration-color:var(--line); text-decoration-thickness:var(--thick); text-underline-offset:var(--gap); text-decoration-skip-ink:auto;
     }
     .nx-web-design-under a:focus-visible{ outline:2px solid var(--ink); outline-offset:-2px; }
     .nx-web-design-under label{ display:grid; grid-template-columns:4em 1fr 5em; align-items:center; gap:10px; height:46px; font-size:13px; }
