@@ -5,7 +5,7 @@ WD.add('shader', { before:'シェーダーの用語', title:'サイトの演出�
   items:[
 /* ---------- 7. 水面のようにゆがむ ---------- */
 WD.item({
-  cls:'fe-pool', name:'カーソルで、写真が水面のようにゆがむ', en:'water ripple distortion', tags:['写真','カーソル'], hint:'水面をなでる',
+  cls:'fe-suimen', name:'カーソルで、写真が水面のようにゆがむ', en:'water ripple distortion', tags:['写真','カーソル'], hint:'水面をなでる',
   desc:'シェーダーで写真を読む場所を、<b>波の形に少しずらす</b>と、水ごしに見たようにゆらぐ。カーソルが通った所から輪が広がり、2秒ほどで消える。水・ガラス・熱気を感じさせたい写真に。字は、ゆがむ写真と別に置けば読みやすいまま。',
   prompt:'市民プールのページの、いちばん上の写真を、水面のようにゆらして。写真の上に WebGL の canvas を重ね、カーソルが26px進むごとに波の輪を1つ出す。輪は1秒に110pxの速さで広がり、弱くなって2秒ほどで消える。写真は最大で10pxほどずらし、波の斜面に光と影も付けて。押した時は大きな輪に。輪は同時に8個まで。WebGL が使えない時は、写真をそのまま見せて。',
   head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&text=035678m&display=swap">`,
@@ -15,12 +15,12 @@ WD.item({
     <h5>朝いちばんの水。</h5>
     <p><b>ゆうなぎ市民プール</b><span>7月3日（土）6時から</span></p>`,
   css:`
-    .fe-pool{ --ink:#04272f; background:#7cc4c4; color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; cursor:crosshair; }
-    .fe-pool canvas{ position:absolute; inset:0; width:100%; height:100%; touch-action:pan-y; }
-    .fe-pool h5, .fe-pool p{ position:absolute; margin:0; pointer-events:none; }
-    .fe-pool h5{ right:16px; top:16px; font-size:15px; font-weight:700; line-height:1; writing-mode:vertical-rl; }
-    .fe-pool p{ left:16px; right:16px; bottom:13px; display:flex; justify-content:space-between; font-size:12px; font-weight:500; line-height:1.4; white-space:nowrap; }
-    .fe-pool span{ font-family:"Barlow Condensed", "Zen Kaku Gothic New", "Hiragino Sans", sans-serif; font-size:14px; }`,
+    .fe-suimen{ --ink:#04272f; background:#7cc4c4; color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; cursor:crosshair; }
+    .fe-suimen canvas{ position:absolute; inset:0; width:100%; height:100%; touch-action:pan-y; }
+    .fe-suimen h5, .fe-suimen p{ position:absolute; margin:0; pointer-events:none; }
+    .fe-suimen h5{ right:16px; top:16px; font-size:15px; font-weight:700; line-height:1; writing-mode:vertical-rl; }
+    .fe-suimen p{ left:16px; right:16px; bottom:13px; display:flex; justify-content:space-between; font-size:12px; font-weight:500; line-height:1.4; white-space:nowrap; }
+    .fe-suimen span{ font-family:"Barlow Condensed", "Zen Kaku Gothic New", "Hiragino Sans", sans-serif; font-size:14px; }`,
   js:(root) => {
     const photo = root.querySelector('.photo'), view = root.querySelector('.view'), gl = view.getContext('webgl');
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -60,7 +60,8 @@ WD.item({
     };
 
     // 絵：自分のサイトでは、ここを写真（<img>）に替える。プールの底のタイルに、光のあみ目を重ねる
-    const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5; return s - Math.floor(s); };
+    const TABLE = Float32Array.from({ length:65536 }, (_, n) => { const s = Math.sin((n & 255) * 127.1 + (n >> 8) * 311.7) * 43758.5; return s - Math.floor(s); });   // でたらめな数は、先に表にしておく。点ごとに計算するより、ずっと速い
+    const hash = (i, j) => TABLE[(j & 255) << 8 | i & 255];
     const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), a = (x - i) ** 2 * (3 - 2 * (x - i)), b = (y - j) ** 2 * (3 - 2 * (y - j)); return (hash(i, j) * (1 - a) + hash(i + 1, j) * a) * (1 - b) + (hash(i, j + 1) * (1 - a) + hash(i + 1, j + 1) * a) * b; };
     const net = (x, y) => { const a = noise(x * .02, y * .026) * 5, b = noise(x * .017 + 9, y * .022) * 5; return 1 - Math.abs(2 * noise(x * .028 + a, y * .04 + b) - 1); };   // 値が0.5の所だけが、細い線になる
     const paint = (k) => {
@@ -166,7 +167,8 @@ WD.item({
     };
 
     // 絵：自分のサイトでは、ここを写真（<img>）に替える。布の「高さ」を式で決め、かたむきに光を当てる
-    const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5; return s - Math.floor(s); };
+    const TABLE = Float32Array.from({ length:65536 }, (_, n) => { const s = Math.sin((n & 255) * 127.1 + (n >> 8) * 311.7) * 43758.5; return s - Math.floor(s); });   // でたらめな数は、先に表にしておく。点ごとに計算するより、ずっと速い
+    const hash = (i, j) => TABLE[(j & 255) << 8 | i & 255];
     const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), a = (x - i) ** 2 * (3 - 2 * (x - i)), b = (y - j) ** 2 * (3 - 2 * (y - j)); return (hash(i, j) * (1 - a) + hash(i + 1, j) * a) * (1 - b) + (hash(i, j + 1) * (1 - a) + hash(i + 1, j + 1) * a) * b; };
     const pleat = (v) => Math.sin(Math.PI * (v - Math.floor(v)) ** .55);   // 片がわだけ急な山
     const CLOTH = [                                            // [高さの式, 暗い色, 明るい色, つやの色, つやの強さ, つやのするどさ]
@@ -346,7 +348,8 @@ WD.item({
     };
 
     // 絵：自分のサイトでは、ここを写真（<img>）に替える。太い葉脈からの遠さで、すじと光を決める
-    const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5; return s - Math.floor(s); };
+    const TABLE = Float32Array.from({ length:65536 }, (_, n) => { const s = Math.sin((n & 255) * 127.1 + (n >> 8) * 311.7) * 43758.5; return s - Math.floor(s); });   // でたらめな数は、先に表にしておく。点ごとに計算するより、ずっと速い
+    const hash = (i, j) => TABLE[(j & 255) << 8 | i & 255];
     const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), a = (x - i) ** 2 * (3 - 2 * (x - i)), b = (y - j) ** 2 * (3 - 2 * (y - j)); return (hash(i, j) * (1 - a) + hash(i + 1, j) * a) * (1 - b) + (hash(i, j + 1) * (1 - a) + hash(i + 1, j + 1) * a) * b; };
     const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * Math.max(0, Math.min(1, t)));
     const paint = () => {

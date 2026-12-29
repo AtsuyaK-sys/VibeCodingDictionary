@@ -137,7 +137,8 @@ WD.item({
     };
 
     // 絵：月。中心を0・ふちを1とした場所の明るさを返す。自分のサイトでは、ここを写真の明るさに替える（drawImage で縮めて、getImageData で読む）
-    const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5; return s - Math.floor(s); };
+    const TABLE = Float32Array.from({ length:65536 }, (_, n) => { const s = Math.sin((n & 255) * 127.1 + (n >> 8) * 311.7) * 43758.5; return s - Math.floor(s); });   // でたらめな数は、先に表にしておく。点ごとに計算するより、ずっと速い
+    const hash = (i, j) => TABLE[(j & 255) << 8 | i & 255];
     const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (hash(i, j) * (1 - a) + hash(i + 1, j) * a) * (1 - b) + (hash(i, j + 1) * (1 - a) + hash(i + 1, j + 1) * a) * b; };
     const grain = (x, y, s) => noise((x * .8 - y * .6) * s, (x * .6 + y * .8) * s);
     const photo = (x, y) => {
@@ -318,7 +319,8 @@ WD.item({
     };
 
     // 絵：自分のサイトでは、ここを写真（<img>）に替える。1点ずつ色を決めて、3枚の風景を描く
-    const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5; return s - Math.floor(s); };
+    const TABLE = Float32Array.from({ length:65536 }, (_, n) => { const s = Math.sin((n & 255) * 127.1 + (n >> 8) * 311.7) * 43758.5; return s - Math.floor(s); });   // でたらめな数は、先に表にしておく。点ごとに計算するより、ずっと速い
+    const hash = (i, j) => TABLE[(j & 255) << 8 | i & 255];
     const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), a = (x - i) ** 2 * (3 - 2 * (x - i)), b = (y - j) ** 2 * (3 - 2 * (y - j)); return (hash(i, j) * (1 - a) + hash(i + 1, j) * a) * (1 - b) + (hash(i, j + 1) * (1 - a) + hash(i + 1, j + 1) * a) * b; };
     const fbm = (x, y, n = 4) => { let s = 0, a = .5; while (n--){ s += a * noise(x, y); [x, y] = [x * 1.6 - y * 1.2 + 3, x * 1.2 + y * 1.6 + 7]; a *= .5; } return s; };
     const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * Math.max(0, Math.min(1, t)));
@@ -373,10 +375,10 @@ WD.item({
   css:`
     .fe-oto{ --metal:#c9cccc; --ink:#1f2426; --red:#c8401a; background:linear-gradient(155deg, #dcdedd, var(--metal) 45%, #adb2b3); color:var(--ink); font-family:"Space Grotesk", "Zen Kaku Gothic New", "Hiragino Sans", sans-serif; }
     .fe-oto canvas{ position:absolute; inset:0; width:100%; height:100%; touch-action:pan-y; }
-    .fe-oto h5{ position:absolute; left:14px; bottom:44px; margin:0; font-size:17px; font-weight:500; line-height:1; pointer-events:none; }
+    .fe-oto h5{ position:absolute; left:14px; bottom:47px; margin:0; font-size:17px; font-weight:500; line-height:1; pointer-events:none; }
     .fe-oto output{ margin-right:6px; font-size:70px; letter-spacing:-.06em; line-height:.8; font-variant-numeric:tabular-nums; }
-    .fe-oto label{ position:absolute; left:16px; bottom:0; display:flex; align-items:center; gap:10px; height:40px; font-size:12px; font-weight:500; }
-    .fe-oto input{ width:112px; height:36px; margin:0; appearance:none; background:linear-gradient(var(--ink), var(--ink)) 50% / 100% 1px no-repeat; cursor:pointer; }
+    .fe-oto label{ position:absolute; left:16px; bottom:0; display:flex; align-items:center; gap:10px; height:44px; font-size:12px; font-weight:500; }
+    .fe-oto input{ width:112px; height:40px; margin:0; appearance:none; background:linear-gradient(var(--ink), var(--ink)) 50% / 100% 1px no-repeat; cursor:pointer; }
     .fe-oto input::-webkit-slider-thumb{ appearance:none; width:3px; height:20px; background:var(--red); }
     .fe-oto input::-moz-range-thumb{ width:3px; height:20px; border:0; border-radius:0; background:var(--red); }
     .fe-oto input:focus-visible{ outline:2px solid var(--ink); outline-offset:1px; }`,
