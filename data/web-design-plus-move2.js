@@ -564,13 +564,13 @@ WD.item({
   html:`
     <canvas class="photo" role="img" aria-label="紺色の文字盤に、細い波もようをほった腕時計"></canvas>
     <h5>0.1<small>ミリの溝を、<br>一周に<br>百二十本。</small></h5>
-    <button type="button" class="loupe" aria-label="虫めがね（矢印キーで動く）"><canvas aria-hidden="true"></canvas></button>`,
+    <div class="area"><button type="button" class="loupe" aria-label="虫めがね（矢印キーで動く）"><canvas aria-hidden="true"></canvas></button></div>`,
   css:`
     /* 虫めがねの中心の場所。長さとして登録すると、動きの途中も計算できる */
     @property --fx-loupe-x{ syntax:"<length>"; inherits:true; initial-value:0px; }
     @property --fx-loupe-y{ syntax:"<length>"; inherits:true; initial-value:0px; }
     .fx-loupe{ --size:104px; --zoom:3.2; --ink:#1a2130; background:#d4d8db; color:var(--ink); touch-action:pan-y; }
-    .fx-loupe .loupe{ position:absolute; left:0; top:0; width:var(--size); height:var(--size); padding:0; border:0; border-radius:50%; background:none; overflow:hidden; cursor:none; touch-action:none; -webkit-user-select:none; user-select:none;
+    .fx-loupe .loupe{ pointer-events:auto; position:absolute; left:0; top:0; width:var(--size); height:var(--size); padding:0; border:0; border-radius:50%; background:none; overflow:hidden; cursor:none; touch-action:none; -webkit-user-select:none; user-select:none;
       transform:translate(calc(var(--fx-loupe-x) - 50%), calc(var(--fx-loupe-y) - 50%)); }
 
     /* ここが主役：同じ写真を --zoom 倍にして、窓の動きと反対へ、倍の速さでずらす */
@@ -584,6 +584,7 @@ WD.item({
     .fx-loupe.tour{ animation:fx-loupe-tour 1.8s cubic-bezier(.5,0,.2,1) both; }
     @keyframes fx-loupe-tour{ from{ --fx-loupe-x:var(--from-x); --fx-loupe-y:var(--from-y); } }
 
+    .fx-loupe .area{ position:absolute; inset:0; overflow:hidden; pointer-events:none; }
     .fx-loupe .photo{ position:absolute; inset:0; width:100%; height:100%; }
     .fx-loupe h5{ position:absolute; left:16px; top:2px; margin:0; font:200 58px/1.2 Jost, "Hiragino Sans", "Yu Gothic UI", sans-serif; letter-spacing:-.05em; pointer-events:none; }
     .fx-loupe small{ display:block; margin-left:2px; font:500 12px/1.65 "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; letter-spacing:0; }
@@ -591,7 +592,7 @@ WD.item({
     @media (prefers-reduced-motion:reduce){ .fx-loupe.tour{ animation:none; } }`,
   js:(root) => {
     const photo = root.querySelector('.photo'), loupe = root.querySelector('.loupe'), copy = loupe.querySelector('canvas');
-    const W = root.clientWidth, H = root.clientHeight;
+    const W = root.clientWidth, H = root.clientHeight, cx = Math.max(W - 60, 257), cy = 146;   // cx・cy は、時計の中心
     let x = 0, y = 0;
     const put = (nx, ny) => {
       x = Math.max(0, Math.min(root.clientWidth, nx)); y = Math.max(0, Math.min(root.clientHeight, ny));
@@ -611,13 +612,13 @@ WD.item({
     });
 
     // 始まりの場所と、止まる場所
-    root.style.setProperty('--from-x', W - 54 + 'px'); root.style.setProperty('--from-y', '96px');
-    put(W - 152, 180);
+    root.style.setProperty('--from-x', cx + 6 + 'px'); root.style.setProperty('--from-y', '96px');
+    put(cx - 92, 180);
     const watch = new IntersectionObserver(([e]) => { if (e.isIntersecting){ watch.disconnect(); root.classList.add('tour'); } }, { threshold:.6 });   // 見えたら、1回だけ見せる
     watch.observe(root);
 
     // 絵：自分のサイトでは、2つの canvas を、同じ大きな写真（<img>）に替える
-    const S = 3.2 * Math.min(1.5, devicePixelRatio), g = photo.getContext('2d'), turn = Math.PI * 2, cx = W - 60, cy = 146, R = 142;
+    const S = 3.2 * Math.min(1.5, devicePixelRatio), g = photo.getContext('2d'), turn = Math.PI * 2, R = 142;
     photo.width = W * S; photo.height = H * S;
     g.setTransform(S, 0, 0, S, cx * S, cy * S);
     const ring = (r, fill, line, w) => { g.beginPath(); g.arc(0, 0, r, 0, turn); if (fill){ g.fillStyle = fill; g.fill(); } if (line){ g.lineWidth = w; g.strokeStyle = line; g.stroke(); } };
@@ -678,7 +679,7 @@ WD.item({
     @keyframes fx-turn-once{ from{ transform:none; } to{ transform:translateY(-100%); } }
 
     .fx-turn .room{ position:absolute; inset:0; width:100%; height:100%; }
-    .fx-turn h5{ position:absolute; left:max(18px, 50% - 190px); top:22px; margin:0; font:400 clamp(24px, 7cqi, 26px)/1.45 "Yuji Syuku", "Hiragino Mincho ProN", "Yu Mincho", serif; white-space:nowrap; }
+    .fx-turn h5{ position:absolute; left:max(18px, 50% - 190px); top:22px; margin:0; font:400 clamp(22px, 7.6cqi, 26px)/1.45 "Yuji Syuku", "Hiragino Mincho ProN", "Yu Mincho", serif; white-space:nowrap; }
     .fx-turn label{ position:absolute; left:max(18px, 50% - 190px); bottom:0; width:112px; }
     .fx-turn label span{ display:block; font-size:12px; line-height:1.4; font-variant-numeric:tabular-nums; }
     /* つまみの帯：10度ごとの目盛り */
@@ -894,7 +895,7 @@ WD.item({
     const random = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
     const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), s = soft(0, 1, x - i), t = soft(0, 1, y - j); return (random(i, j) * (1 - s) + random(i + 1, j) * s) * (1 - t) + (random(i, j + 1) * (1 - s) + random(i + 1, j + 1) * s) * t; };
     // 1周するごとに3.05倍に広がる、うずまき。点の場所から「まき進んだ角度 t」と「管の中の位置 q（0＝内がわの壁、1＝外の壁）」を出す
-    const TURN = Math.PI * 2, GROW = Math.log(3.05) / TURN, END = TURN * 4, SIZE = 126;
+    const TURN = Math.PI * 2, GROW = Math.log(3.05) / TURN, END = TURN * 4, SIZE = Math.min(126, root.clientWidth * .4);
     const place = (x, y) => {
       const r = Math.hypot(x, y) || .001, a = Math.atan2(y, x) + .3, s = Math.log(r / SIZE) / GROW + END;
       let t = Math.ceil((s - a) / TURN) * TURN + a, q = 1 - (t - s) / TURN;
@@ -1002,7 +1003,7 @@ WD.item({
       saturn:(x, y, z) => mix(mix([190, 158, 112], [240, 222, 180], .5 + .35 * Math.sin(y * 17) + cloud(x * 2, y * 26, z * 2) - .5), [10, 8, 6], .6 * soft(.05, .02, Math.abs(y + .2))),
     };
     // 中心（右はしから・上から）、半径、かたむき、光の向き
-    const views = { moon:[34, 156, 162, .3, [-.8, -.4, .42]], mars:[40, -46, 142, -.35, [-.5, .62, .58]], jupiter:[34, 44, 116, -.14, [-.62, -.3, .72]], saturn:[96, 48, 38, .32, [-.6, -.35, .72]] };
+    const views = { moon:[26, 156, 162, .3, [-.8, -.4, .42]], mars:[30, -46, 142, -.35, [-.5, .62, .58]], jupiter:[20, 44, 116, -.14, [-.62, -.3, .72]], saturn:[96, 48, 38, .32, [-.6, -.35, .72]] };
     const d = Math.min(1.75, Math.max(1.25, devicePixelRatio)), W = root.clientWidth;
     const paint = (canvas) => {
       const name = canvas.dataset.star, [right, cy, R, tilt, sun] = views[name], cos = Math.cos(tilt), sin = Math.sin(tilt), w = canvas.width = Math.round(W * d), h = canvas.height = Math.round(98 * d), g = canvas.getContext('2d'), image = g.createImageData(w, h);
@@ -1036,7 +1037,7 @@ WD.item({
     <div class="dim" aria-hidden="true"></div>
     <h5 aria-label="かたち"><span data-char="か">か</span><span data-char="た">た</span><span data-char="ち">ち</span></h5>
     <p><span>丘の彫刻館</span><span>9月11日（土）から</span></p>
-    <button type="button" aria-label="明かり（矢印キーで動く）"></button>`,
+    <div class="area"><button type="button" aria-label="明かり（矢印キーで動く）"></button></div>`,
   css:`
     /* 明かりの場所。数字として登録すると、なめらかに動かせる */
     @property --fx-shadow-x{ syntax:"<number>"; inherits:true; initial-value:0; }
@@ -1073,8 +1074,9 @@ WD.item({
     .fx-shadow .wall{ position:absolute; inset:0; width:100%; height:100%; }
     .fx-shadow h5{ position:absolute; left:0; right:0; top:42px; display:flex; isolation:isolate; justify-content:center; margin:0; font:900 min(30cqi, 122px)/1 "Zen Maru Gothic", "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif; letter-spacing:-.02em; }
     .fx-shadow p{ position:absolute; left:0; right:0; bottom:0; display:flex; justify-content:space-between; margin:0; padding:0 18px; background:#272d22; font-size:12px; font-weight:700; line-height:36px; }
+    .fx-shadow .area{ position:absolute; inset:0; overflow:hidden; pointer-events:none; }
     /* 明かり（電球）。指で引く・キーで動かす */
-    .fx-shadow button{ position:absolute; left:0; top:0; width:44px; height:44px; padding:0; border:0; border-radius:50%; background:radial-gradient(#fffdf2 5px, rgb(255 240 200 / .5) 6px, rgb(255 236 190 / 0) 20px); cursor:none; touch-action:none; transform:translate(calc(var(--fx-shadow-x) * 1px - 22px), calc(var(--fx-shadow-y) * 1px - 22px)); }
+    .fx-shadow button{ pointer-events:auto; position:absolute; left:0; top:0; width:44px; height:44px; padding:0; border:0; border-radius:50%; background:radial-gradient(#fffdf2 5px, rgb(255 240 200 / .5) 6px, rgb(255 236 190 / 0) 20px); cursor:none; touch-action:none; transform:translate(calc(var(--fx-shadow-x) * 1px - 22px), calc(var(--fx-shadow-y) * 1px - 22px)); }
     .fx-shadow button:focus-visible{ outline:2px solid #fffdf2; outline-offset:-6px; }
     @media (prefers-reduced-motion:reduce){ .fx-shadow.tour{ animation:none; } }`,
   js:(root) => {
