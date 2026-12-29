@@ -35,4 +35,404 @@ WD_STYLE_ROWS.push(
   ['サイケデリック','うねる字、補色の輪、波の帯','音楽、フェス、古着、レコード店','warped lettering, echo outlines, vibrating colors'],
   ['グランジ','ずれた組み、かすれ、黒い面','バンド、スケートボード、古着、映画','distressed type, photocopy texture, 90s magazine'],
 );
+
+/* ==================== 背景エフェクト 6件 ==================== */
+WD.add('bg', { title:'素材と光で、写真のような地を作る', note:'布・石・霧・水・線・砂。どれも画像のファイルを使わず、式とノイズで描いた背景です。<b>文字を置く所だけ、もようを静かにする</b>のが、読みやすく見せるこつです。', items:[
+
+/* ---------- 1. 布のひだ ---------- */
+WD.item({
+  cls:'fx-silk', name:'布のひだ（光が動く絹）', en:'draped fabric background, movable light', tags:['Canvas','質感'], hint:'カーソルを動かす',
+  desc:'つまんだ布のひだを、画像を使わずに描いた背景。<b>面のかたむきから明るさを決める</b>ので、カーソルを動かすと光の当たる所が変わり、絹のつやが流れる。服、寝具、化粧品のページに。文字は、ひだの無い平らな所に置く。',
+  prompt:'生地の店の商品ページで、背景いっぱいに絹のひだを canvas で描いて。右上の1点でつまんだように、ひだが放射状に広がり、左下は平らにして文字を置く。1点ごとに高さの式から面のかたむきを出し、光の向きとの角度で明るさと、するどいつやを付ける。カーソルを動かすと光の向きが変わる。色は山吹・葡萄・松葉から選べ、0.6秒でとけ替わるように。',
+  html:`
+    <canvas role="img" aria-label="右上でつまんだ、絹の布のひだ"></canvas><canvas class="old" aria-hidden="true"></canvas>
+    <h5>絹</h5>
+    <p>無地<br>はば112cm<br>1m 4,620円</p>
+    <fieldset>
+      <legend>色</legend>
+      <label><input type="radio" name="fx-silk" value="gold" checked aria-label="山吹"></label>
+      <label><input type="radio" name="fx-silk" value="grape" aria-label="葡萄"></label>
+      <label><input type="radio" name="fx-silk" value="pine" aria-label="松葉"></label>
+      <output>山吹</output>
+    </fieldset>`,
+  css:`
+    .fx-silk{ --ink:#2b1603; --cloth:#dba23c; background:var(--cloth); color:var(--ink); font-family:"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; font-weight:600; transition:color .6s; touch-action:pan-y; }
+    .fx-silk canvas{ position:absolute; inset:0; width:100%; height:100%; }
+    .fx-silk .old{ opacity:0; }
+    .fx-silk h5{ position:absolute; left:12px; top:62px; margin:0; font-size:92px; font-weight:400; line-height:1; pointer-events:none; }
+    .fx-silk p{ position:absolute; left:112px; top:99px; margin:0; font-size:12.5px; line-height:1.6; pointer-events:none; }
+    .fx-silk fieldset{ position:absolute; left:10px; bottom:10px; display:flex; align-items:center; margin:0; padding:0; border:0; }
+    .fx-silk legend{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .fx-silk label{ display:grid; place-items:center; width:44px; height:44px; cursor:pointer; }
+    .fx-silk input{ width:30px; height:30px; margin:0; appearance:none; cursor:pointer; background:linear-gradient(125deg, #f6d17c, #c98a22 60%, #7a470c); }
+    .fx-silk input[value=grape]{ background:linear-gradient(125deg, #b57fa6, #6b2d57 60%, #2d1030); }
+    .fx-silk input[value=pine]{ background:linear-gradient(125deg, #8fb8a4, #2f6656 60%, #0c2c27); }
+    .fx-silk input:checked{ outline:1px solid var(--ink); outline-offset:4px; }
+    .fx-silk input:focus-visible{ outline:3px solid var(--ink); outline-offset:3px; }
+    .fx-silk output{ margin-left:8px; font-size:14px; }`,
+  js:(root) => {
+    const [canvas, old] = root.querySelectorAll('canvas'), pen = canvas.getContext('2d'), out = root.querySelector('output'), calm = matchMedia('(prefers-reduced-motion:reduce)');
+    // 色：[かげ, 地の色, つや, 文字]
+    const DYE = { gold:[[70, 36, 5], [208, 145, 42], [255, 234, 176], '#2b1603'], grape:[[24, 8, 28], [80, 26, 64], [238, 194, 220], '#fbe9f4'], pine:[[5, 24, 22], [22, 68, 58], [202, 232, 214], '#ecf7ef'] };
+    let W, H, K, slopeX, slopeY, dye = DYE.gold, sun = [-.55, -.5], wait = 0;
+    const ramp = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+    // 布の高さ：右上の1点から放射状にのびる波。遠くなるほど平らに
+    const height = (x, y) => {
+      const dx = W + 26 - x, dy = y + 78, far = Math.hypot(dx, dy), q = Math.atan2(dy, dx) * 15, wave = q + 1.1 * Math.sin(far / 58 + q / 5) + .6 * Math.sin(q * .6 + far / 90);
+      return far * (.13 * Math.sin(wave) + .056 * Math.sin(wave * 2.1 + far / 70) + .025 * Math.sin(wave * 4.3 + 1)) * ramp(Math.min(304, W * 1.02), 100, far) + 5 * Math.sin((x * .7 + y) / 64);
+    };
+    const fold = () => {                                       // 1点ごとのかたむきを、先に計算しておく（大きさが変わった時だけ）
+      W = root.clientWidth; H = root.clientHeight;
+      K = Math.min(devicePixelRatio || 1, 2, Math.sqrt(9e5 / (W * H)));                        // 大きい画面では、90万点までにして引きのばす
+      const w = canvas.width = Math.round(W * K), h = canvas.height = Math.round(H * K);
+      slopeX = new Float32Array(w * h); slopeY = new Float32Array(w * h);
+      for (let i = 0; i < w * h; i++){ const x = i % w / K, y = Math.floor(i / w) / K, z = height(x, y); slopeX[i] = height(x + .5, y) - z; slopeY[i] = height(x, y + .5) - z; }
+    };
+    const paint = () => {
+      const img = pen.createImageData(canvas.width, canvas.height), px = img.data, [shade, cloth, gloss] = dye;
+      const [lx, ly] = sun, lz = .7, l = Math.hypot(lx, ly, lz), half = Math.hypot(lx / l, ly / l, lz / l + 1);
+      for (let i = 0; i < slopeX.length; i++){
+        // ここが主役：面の向きと光の向きが近いほど明るい。ぴったり合う所だけ、つやを足す
+        const a = -slopeX[i] * 2, b = -slopeY[i] * 2, n = Math.hypot(a, b, 1), facing = (a * lx + b * ly + lz) / l / n;
+        const lit = ramp(-.45, 1.05, facing) + Math.max(0, -facing) * .12, shine = Math.max(0, (a * lx / l + b * ly / l + lz / l + 1) / half / n) ** 26 * .8, grain = Math.random() * 5;
+        for (let c = 0; c < 3; c++){ const v = lit < .6 ? shade[c] + (cloth[c] - shade[c]) * lit / .6 : cloth[c] + (gloss[c] - cloth[c]) * (lit - .6) * .8; px[i * 4 + c] = v + (gloss[c] - v) * shine + grain; }
+        px[i * 4 + 3] = 255;
+      }
+      pen.putImageData(img, 0, 0);
+    };
+    root.addEventListener('change', (e) => {
+      old.width = canvas.width; old.height = canvas.height; old.getContext('2d').drawImage(canvas, 0, 0);
+      dye = DYE[e.target.value]; out.textContent = e.target.getAttribute('aria-label'); root.style.setProperty('--ink', dye[3]); root.style.setProperty('--cloth', `rgb(${dye[1]})`); paint();
+      if (!calm.matches) old.animate({ opacity:[1, 0] }, { duration:600, easing:'ease-in-out' });      // 前の色を上に重ねて、消す
+    });
+    root.addEventListener('pointermove', (e) => {
+      if (calm.matches) return;
+      const b = root.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 1.9 - 1.15, y = (e.clientY - b.top) / b.height * 1.5 - 1;
+      const far = Math.hypot(x, y) || 1, tilt = Math.max(.72, far); sun = [x / far * tilt, y / far * tilt];                 // 真上から当てると、平らな所まで白く光るので、いつもななめに
+      cancelAnimationFrame(wait); wait = requestAnimationFrame(paint);
+    });
+    const ro = new ResizeObserver(() => { fold(); paint(); }); ro.observe(root);
+    return () => { ro.disconnect(); cancelAnimationFrame(wait); };
+  },
+}),
+
+/* ---------- 2. 大理石 ---------- */
+WD.item({
+  cls:'fx-marble', name:'石の肌（みがいた大理石）', en:'procedural marble texture background', tags:['Canvas','ノイズ'], hint:'ボタンを押す',
+  desc:'みがいた大理石のすじを、<b>ゆがめたノイズ</b>で描いた背景。番号（種の数）を変えるたびに、1枚ずつちがう石になる。石材店、ホテル、化粧品、レストランに。文字の下だけ、すじをうすくしておくと読みやすい。',
+  prompt:'石材店の画面で、深い緑の大理石を canvas で背景いっぱいに描いて。なめらかなノイズを5段重ね、別のノイズで場所をゆがめて、値が真ん中（0.48）に近い所だけを白いすじにする。文字の下は、すじを8割うすく。ななめの光を重ねて、みがいた面に。「次の板」を押すと、今の板が0.8秒で左へすべり、ちがうもようの板が出るように。',
+  html:`
+    <canvas role="img" aria-label="白いすじの入った、深い緑の大理石"></canvas><canvas class="old" aria-hidden="true"></canvas>
+    <h5><small>板の番号</small><output>10</output></h5>
+    <p>深緑の大理石<br>2.4 × 1.2m　286,000円</p>
+    <button type="button">次の板</button>`,
+  css:`
+    .fx-marble{ --stone:#12332b; --ivory:#f3f1e4; background:var(--stone); color:var(--ivory); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .fx-marble canvas{ position:absolute; inset:0; width:100%; height:100%; }
+    .fx-marble .old{ visibility:hidden; }
+    .fx-marble::before{ content:""; position:absolute; z-index:1; inset:0; pointer-events:none; background:linear-gradient(112deg, #fff0 34%, #ffffff1f 47%, #ffffff0a 63%, #fff0 63.4%); }   /* みがいた面に映る光 */
+    .fx-marble h5{ position:absolute; z-index:1; left:16px; top:14px; margin:0; font-weight:500; }
+    .fx-marble small{ display:block; font-size:12.5px; line-height:1.4; }
+    .fx-marble output{ display:block; margin-left:-5px; font:400 118px/.82 "Cormorant Garamond", "Times New Roman", serif; letter-spacing:-.05em; font-variant-numeric:lining-nums; }
+    .fx-marble p{ position:absolute; z-index:1; left:16px; bottom:14px; margin:0; font-size:13px; font-weight:500; line-height:1.6; text-shadow:0 0 6px var(--stone), 0 0 6px var(--stone); }
+    .fx-marble button{ position:absolute; z-index:1; right:0; bottom:0; min-width:92px; min-height:52px; padding:0 18px; border:0; background:var(--ivory); color:#0d2620; font-size:14px; font-weight:700; cursor:pointer; }
+    .fx-marble button:focus-visible{ outline:3px solid #0d2620; outline-offset:-7px; }`,
+  js:(root) => {
+    const [canvas, old] = root.querySelectorAll('canvas'), pen = canvas.getContext('2d'), out = root.querySelector('output'), calm = matchMedia('(prefers-reduced-motion:reduce)');
+    const SLABS = [10, 14, 15, 4, 8], DARK = [7, 24, 21], CLOUD = [36, 80, 66], VEIN = [226, 234, 220];     // 板の番号＝もようの種
+    let turn = 0;
+    const mix = (a, b, t) => a + (b - a) * t, ramp = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+    // ます目の角に置いた乱数を、なめらかにつなぐノイズ。細かさを倍、強さを半分にしながら、n 段重ねる
+    const noiseOf = (seed) => {
+      const at = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(seed, 1442695041); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+      return (x, y, n = 5) => {
+        let sum = 0;
+        for (let a = .5; n--; a /= 2){
+          const i = Math.floor(x), j = Math.floor(y), u = ramp(0, 1, x - i), v = ramp(0, 1, y - j);
+          sum += a * mix(mix(at(i, j), at(i + 1, j), u), mix(at(i, j + 1), at(i + 1, j + 1), u), v);
+          [x, y] = [x * 1.6 + y * 1.2 + 7.3, y * 1.6 - x * 1.2 + 3.1];
+        }
+        return sum;
+      };
+    };
+    const draw = () => {
+      const K = Math.min(devicePixelRatio || 1, 2, Math.sqrt(9e5 / (root.clientWidth * root.clientHeight)));     // 大きい画面では、90万点までにして引きのばす
+      const w = canvas.width = Math.round(root.clientWidth * K), h = canvas.height = Math.round(root.clientHeight * K);
+      const noise = noiseOf(SLABS[turn]), img = pen.createImageData(w, h), px = img.data;
+      for (let i = 0; i < w * h; i++){
+        const X = i % w / K, Y = Math.floor(i / w) / K, x = X / 120, y = Y / 120;
+        const dx = noise(x + 1.7, y + 9.2, 4) - .5, dy = noise(x + 8.3, y + 2.8, 4) - .5;                   // 場所をゆがめる分
+        const p = x * .8 + y * .5 + dx * 1.8, q = y * 1.7 - x * .7 + dy * 1.8, cloud = noise(p * 1.1 + 20, q * 1.1);
+        // ここが主役：ノイズが真ん中の値に近い所だけが、すじになる（太いすじと、細いすじ）
+        const wide = Math.abs(noise(p, q) - .48), thin = Math.abs(noise(p * 2.3 + 4, q * 2.3 + dx * 2, 4) - .47);
+        const grit = .35 + 1.25 * noise(p * 7 + 3, q * 7, 3), power = .15 + 1.6 * Math.max(0, noise(x * .8 + 30, y * .8, 2) - .2);   // すじのかすれと、場所ごとの強さ
+        let vein = (Math.exp(-wide * 85) * 1.15 + Math.exp(-wide * 24) * .22 * grit) * power * (.45 + .6 * grit) + Math.exp(-thin * 150) * .55 * Math.max(0, cloud * 2 - .7);
+        const top = Math.hypot(Math.max(0, X - 120), Math.max(0, Y - 100)), bottom = Math.hypot(Math.max(0, X - 160), Math.max(0, h / K - 54 - Y)) * 2.4;
+        vein *= 1 - .84 * ramp(130, 20, Math.min(top, bottom));                                             // 文字の所（左上と左下）は、すじをうすく
+        for (let c = 0; c < 3; c++) px[i * 4 + c] = mix(mix(DARK[c], CLOUD[c], ramp(.22, .75, cloud)), VEIN[c], Math.min(.94, vein)) + Math.random() * 4;
+        px[i * 4 + 3] = 255;
+      }
+      pen.putImageData(img, 0, 0);
+    };
+    root.querySelector('button').addEventListener('click', () => {
+      old.width = canvas.width; old.height = canvas.height; old.getContext('2d').drawImage(canvas, 0, 0);
+      turn = (turn + 1) % SLABS.length; out.textContent = String(SLABS[turn]).padStart(2, '0'); draw();
+      if (!calm.matches) old.animate({ transform:['none', 'translateX(-101%)'], visibility:['visible', 'visible'] }, { duration:800, easing:'cubic-bezier(.65,0,.35,1)' });
+    });
+    const ro = new ResizeObserver(draw); ro.observe(root);
+    return () => ro.disconnect();
+  },
+}),
+
+/* ---------- 3. 流れる霧 ---------- */
+WD.item({
+  cls:'fx-fog', name:'ゆっくり流れる霧', en:'drifting fog layers background', tags:['重ねる','ゆっくり'], hint:'霧を晴らす',
+  desc:'木立の間に、<b>うすい霧を何枚もはさんで、ちがう速さで流す</b>背景。奥の木ほど白くかすむので、写真のような奥行きが出る。山の宿、森の散策、香りの商品に。1周に1分ほどかけ、動いていると気づかないくらいがちょうどよい。',
+  prompt:'森の散策の案内で、朝の霧が流れる背景を作って。canvas で杉の木立を3列、奥ほど白く、手前ほど黒く描く。列の間に、SVGの feTurbulence で作った霧をはさみ、transform で40〜90秒かけて横へ流し、つなぎ目なくくり返す。大きな時刻は手前の列の後ろに置く。1.2秒で霧が晴れるボタンも付けて。',
+  html:`
+    <canvas aria-hidden="true"></canvas><i aria-hidden="true"></i>
+    <canvas aria-hidden="true"></canvas><b aria-hidden="true">5:40</b><i aria-hidden="true"></i>
+    <canvas aria-hidden="true"></canvas><i aria-hidden="true"></i>
+    <h5>霧の朝を歩く</h5>
+    <p>10月16日（土）5:40 集合</p>
+    <button type="button">霧を晴らす</button>`,
+  css:`
+    .fx-fog{ --ink:#1b2d2e; background:linear-gradient(#cfd9d9, #e6ebe8 60%); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .fx-fog canvas{ position:absolute; inset:0; width:100%; height:100%; }
+
+    /* ここが主役：つなぎ目の無い霧の絵を横に2枚ならべ、1枚ぶん動いたら元へもどす */
+    .fx-fog i{ position:absolute; left:0; top:0; width:1800px; height:100%; pointer-events:none; opacity:.95; transition:opacity 1.2s;
+      background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='230'><filter id='f' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='.0045 .013' numOctaves='5' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .9 0 0 0 0 .93 0 0 0 0 .92 2.8 0 0 0 -.95'/></filter><rect width='900' height='230' filter='url(%23f)'/></svg>") 0 0 / 900px 100%;
+      mask:linear-gradient(transparent 22%, #000 62%); animation:fx-fog-drift 90s linear infinite; }
+    .fx-fog i:nth-of-type(2){ animation-duration:62s; animation-direction:reverse; animation-delay:-20s; }
+    .fx-fog i:nth-of-type(3){ animation-duration:40s; animation-delay:-9s; mask:linear-gradient(transparent 55%, #000 96%); }
+    @keyframes fx-fog-drift{ to{ transform:translateX(-900px); } }
+    .fx-fog.clear i{ opacity:.12; }
+
+    .fx-fog b{ position:absolute; left:10px; top:66px; font:400 clamp(104px, 38cqi, 158px)/1 Poppins, "Helvetica Neue", Arial, sans-serif; letter-spacing:-.08em; color:#30494a; }
+    .fx-fog h5{ position:absolute; left:16px; top:12px; margin:0; font-size:22px; font-weight:700; line-height:1.4; letter-spacing:.02em; }
+    .fx-fog p{ position:absolute; left:16px; top:44px; margin:0; font-size:13px; font-weight:500; line-height:1.5; }
+    .fx-fog button{ position:absolute; right:12px; bottom:12px; min-height:44px; padding:0 16px; border:0; background:#f2f5f3; color:var(--ink); font-size:13px; font-weight:700; cursor:pointer; }
+    .fx-fog button:focus-visible{ outline:3px solid var(--ink); outline-offset:-6px; }
+    @media (prefers-reduced-motion:reduce){ .fx-fog i{ animation-play-state:paused; transition:none; } }`,
+  js:(root) => {
+    const button = root.querySelector('button'), sheets = [...root.querySelectorAll('canvas')];
+    // 絵：杉の木立。自分のサイトでは、切りぬいた木の写真（<img>）に替えてもよい
+    // [木の数, 高さ, 根元の高さ（下から）, 色]。奥から手前へ
+    const ROWS = [[34, 74, 58, [150, 171, 171]], [20, 108, 24, [92, 118, 117]], [9, 150, -34, [22, 40, 40]]];
+    const draw = () => sheets.forEach((canvas, row) => {
+      const K = Math.min(devicePixelRatio || 1, 2), W = root.clientWidth, H = root.clientHeight, pen = canvas.getContext('2d'), [count, tall, foot, color] = ROWS[row];
+      canvas.width = W * K; canvas.height = H * K; pen.scale(K, K); pen.fillStyle = `rgb(${color})`;
+      let seed = 11 + row * 7; const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;       // いつも同じ森になる乱数
+      const trees = Math.round(count * W / 300);
+      pen.fillRect(0, H - foot + 8, W, foot);                                                                  // 根元の地面
+      for (let k = 0; k < trees; k++){
+        const x = (k + random()) / trees * W, size = tall * (.6 + .5 * random()), top = H - foot - size, end = size + foot + 40;
+        pen.fillRect(x - size / 180, top, size / 90, end);                                                    // 幹
+        for (let y = 2; y < end; y += size / 95) for (const side of [-1, 1]){                                 // 枝：上は短く、下は長く、先がたれる
+          const long = (1.5 + y * .2) * (.35 + .75 * random()), fall = long * (.35 + .35 * random()), thick = size / 60 + long * .07;
+          pen.beginPath(); pen.moveTo(x, top + y - thick); pen.quadraticCurveTo(x + side * long * .6, top + y, x + side * long, top + y + fall); pen.quadraticCurveTo(x + side * long * .45, top + y + fall * .7 + thick, x, top + y + thick); pen.fill();
+        }
+      }
+    });
+    button.addEventListener('click', () => {
+      const clear = root.classList.toggle('clear');
+      button.textContent = clear ? '霧をもどす' : '霧を晴らす';
+    });
+    const ro = new ResizeObserver(draw); ro.observe(root);
+    return () => ro.disconnect();
+  },
+}),
+
+/* ---------- 4. 水の底の光 ---------- */
+WD.item({
+  cls:'fx-sea', name:'水の底でゆれる光の網', en:'underwater caustics background', tags:['重ねる','光'], hint:'深さを変える',
+  desc:'浅い海の底にできる、ゆれる光の網の背景。波で曲がった光が<b>どこに集まるかを数えて</b>1枚の絵にし、2枚を逆向きに流して重ねる。スライダーで深くすると、網がぼやけて青が濃くなる。海、プール、水のサービスに。',
+  prompt:'海の体験の画面で、浅い海の底にゆれる光の網を背景に作って。canvas で、波のある水面を通った光が底のどこに集まるかを数えて、つなぎ目の無い1枚の絵にする。大きさを変えて2枚重ね、mix-blend-mode:screen で、逆の向きに30〜40秒かけて流す。光は題の字の上も通る。深さのスライダーで、ぼかしと水の色を変えて。',
+  html:`
+    <h5>入り江</h5>
+    <i aria-hidden="true"></i><i aria-hidden="true"></i>
+    <div>
+      <p>素潜りの教室　8月7日（土）9時</p>
+      <label><span>深さ</span><input type="range" min="1" max="12" value="2" step="1" aria-label="深さ（メートル）"><output>2m</output></label>
+    </div>`,
+  css:`
+    .fx-sea{ --deep:0; background:linear-gradient(160deg, #1aa0a8, #0b7285 45%, #075469); color:#fff; font-family:"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Yu Gothic UI", sans-serif; }
+    .fx-sea::before{ content:""; position:absolute; inset:0; background:linear-gradient(170deg, #0a4a78, #052a4e); opacity:var(--deep); transition:opacity .4s; }
+
+    /* ここが主役：同じ光の網を、大きさと向きを変えて2枚重ねる。動きがずれて、網が生きて見える */
+    .fx-sea i{ position:absolute; left:-380px; top:-380px; right:-380px; bottom:-380px; pointer-events:none; background:var(--net) 0 0 / 380px 380px; mix-blend-mode:screen;
+      opacity:calc(.95 - .55 * var(--deep)); filter:blur(calc(6px * var(--deep))); transition:opacity .4s, filter .4s; animation:fx-sea-one 32s linear infinite; }
+    .fx-sea i + i{ background-size:253.33px 253.33px; opacity:calc(.5 - .3 * var(--deep)); animation:fx-sea-two 41s linear infinite; }
+    @keyframes fx-sea-one{ to{ transform:translate(380px, 380px); } }
+    @keyframes fx-sea-two{ from{ transform:translate(253.33px, 253.33px); } to{ transform:none; } }
+
+    .fx-sea h5{ position:absolute; left:14px; top:24px; margin:0; font-size:clamp(84px, 30cqi, 128px); font-weight:800; line-height:1; letter-spacing:-.06em; white-space:nowrap; color:#bfe9e2; }
+    .fx-sea div{ position:absolute; left:0; right:0; bottom:0; padding:11px 16px 2px; background:#04303f; }
+    .fx-sea p{ margin:0; font-size:14px; font-weight:500; line-height:1.4; }
+    .fx-sea label{ display:flex; align-items:center; gap:12px; font-size:14px; font-weight:500; }
+    .fx-sea output{ min-width:36px; font-size:18px; font-weight:800; text-align:right; }
+    .fx-sea input{ flex:1; min-width:0; height:44px; margin:0; accent-color:#9fe6dc; cursor:pointer; }
+    .fx-sea input:focus-visible{ outline:3px solid #fff; outline-offset:-4px; }
+    @media (prefers-reduced-motion:reduce){ .fx-sea i, .fx-sea i + i{ animation:none; transition:none; } }`,
+  js:(root) => {
+    const SIZE = 512, DEPTH = 9, canvas = document.createElement('canvas'), pen = canvas.getContext('2d'), sum = new Float32Array(SIZE * SIZE);
+    canvas.width = canvas.height = SIZE;
+    let seed = 77; const random = () => (seed = seed * 16807 % 2147483647) / 2147483647, TURN = Math.PI * 2;
+    // 水面の波：[横の数, 縦の数, ずれ, 強さ]。数が整数なので、端と端がぴったりつながる
+    const waves = Array.from({ length:16 }, () => { const way = random() * TURN, n = 2 + random() * 7, a = Math.round(Math.cos(way) * n), b = Math.round(Math.sin(way) * n); return [a, b, random() * TURN, 1 / Math.max(1, Math.hypot(a, b)) ** 1.25]; });
+    const RAYS = SIZE * 1.5;
+    for (let j = 0; j < RAYS; j++) for (let i = 0; i < RAYS; i++){
+      let x = i / 1.5, y = j / 1.5, dx = 0, dy = 0;
+      for (const [a, b, shift, power] of waves){ const c = Math.cos((x * a + y * b) / SIZE * TURN + shift) * power; dx += c * a; dy += c * b; }
+      x = (x + dx * DEPTH + SIZE * 9) % SIZE; y = (y + dy * DEPTH + SIZE * 9) % SIZE;                       // 曲がった光が、底に当たる所
+      const l = x | 0, t = y | 0, r = (l + 1) % SIZE, b = (t + 1) % SIZE, u = x - l, v = y - t;
+      sum[t * SIZE + l] += (1 - u) * (1 - v); sum[t * SIZE + r] += u * (1 - v); sum[b * SIZE + l] += (1 - u) * v; sum[b * SIZE + r] += u * v;
+    }
+    const img = pen.createImageData(SIZE, SIZE);
+    for (let i = 0; i < sum.length; i++){ const v = Math.max(0, Math.min(1, sum[i] * .1 - .08)); img.data.set([150 * v + 100 * v * v, 235 * v + 15 * v * v, 215 * v + 15 * v * v, 255], i * 4); }
+    pen.putImageData(img, 0, 0); root.style.setProperty('--net', `url(${canvas.toDataURL()})`);
+
+    const range = root.querySelector('input'), out = root.querySelector('output');
+    range.addEventListener('input', () => { out.textContent = range.value + 'm'; root.style.setProperty('--deep', ((range.value - 1) / 11).toFixed(2)); });
+    root.style.setProperty('--deep', '.09');
+  },
+}),
+
+/* ---------- 5. 線のうねり ---------- */
+WD.item({
+  cls:'fx-strings', name:'細い線のうねり', en:'flowing line wave background', tags:['SVG','ゆっくり'], hint:'強さを選ぶ',
+  desc:'細い線を何十本も並べ、少しずつ形をずらして、<b>風にゆれる布のような面</b>に見せる背景。2組の線が逆に流れ、重なった所にもようが生まれる。音楽、音声、通信のサービスに。線は1pxより細く、1色にすると上品。',
+  prompt:'弦楽四重奏の演奏会のページで、細い線のうねりを背景に作って。SVGで0.65pxの紺の線を34本ずつ2組、波の位置を少しずつずらして描き、面がねじれて見えるように。左右の端がつながる形にして、18秒と27秒で逆向きに流し続ける。pp・mf・ff のボタンで、波の高さが0.9秒で変わるように。',
+  html:`
+    <svg viewBox="0 0 640 230" preserveAspectRatio="none" aria-hidden="true"><g class="tall"><g class="one"></g></g><g class="tall"><g class="two"></g></g></svg>
+    <h5>弦の四人</h5>
+    <p>12月4日（土）19時<br>丘の上ホール</p>
+    <fieldset>
+      <legend>音の強さ</legend>
+      <label><input type="radio" name="fx-strings" value=".4"><span>pp</span></label>
+      <label><input type="radio" name="fx-strings" value="1" checked><span>mf</span></label>
+      <label><input type="radio" name="fx-strings" value="1.45"><span>ff</span></label>
+    </fieldset>`,
+  css:`
+    .fx-strings{ --ink:#10245c; --tall:1; background:#eceff3; color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .fx-strings svg{ position:absolute; left:0; top:0; width:max(100%, 640px); height:100%; fill:none; stroke:var(--ink); }
+    .fx-strings path{ stroke-width:calc(.2px + .45px * var(--tall)); vector-effect:non-scaling-stroke; transition:stroke-width .9s; }
+    .fx-strings .tall{ transform-origin:0 80px; transform:scaleY(var(--tall)); transition:transform .9s cubic-bezier(.3,1.3,.5,1); }
+
+    /* ここが主役：波1つぶん（640）動くと、始めとまったく同じ形にもどる */
+    .fx-strings .one{ animation:fx-strings-flow 18s linear infinite; }
+    .fx-strings .two{ animation:fx-strings-flow 27s linear infinite reverse; }
+    @keyframes fx-strings-flow{ to{ transform:translateX(-640px); } }
+
+    .fx-strings h5{ position:absolute; left:14px; bottom:50px; margin:0; font-size:34px; font-weight:900; line-height:1.1; letter-spacing:-.02em; -webkit-text-stroke:9px #eceff3; paint-order:stroke fill; }     /* 字のまわりを地の色でふち取り、線をよけて見せる */
+    .fx-strings p{ position:absolute; left:16px; bottom:10px; margin:0; font-size:12.5px; font-weight:500; line-height:1.5; }
+    .fx-strings fieldset{ position:absolute; right:8px; bottom:4px; display:flex; margin:0; padding:0; border:0; }
+    .fx-strings legend{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .fx-strings label{ position:relative; display:grid; place-items:center; width:44px; height:48px; cursor:pointer; font:italic 400 23px/1 "Playfair Display", Georgia, serif; }
+    .fx-strings input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+    .fx-strings span{ padding:0 2px 5px; border-bottom:2px solid #0000; }
+    .fx-strings input:checked + span{ border-color:var(--ink); }
+    .fx-strings input:focus-visible + span{ outline:2px solid var(--ink); outline-offset:3px; }
+    @media (prefers-reduced-motion:reduce){ .fx-strings g{ animation:none !important; transition:none !important; } }`,
+  js:(root) => {
+    const TURN = Math.PI * 2 / 640;                              // 640 でちょうど1周
+    const lines = (count, shape) => Array.from({ length:count }, (_, i) => {
+      let d = '';
+      for (let x = 0; x <= 1280; x += 8) d += (d ? 'L' : 'M') + x + ' ' + shape(x * TURN, i / (count - 1)).toFixed(1);
+      return `<path d="${d}"/>`;
+    }).join('');
+    // t は横の位置、k は何本目か（0〜1）。k で波をずらすと、面がねじれて見える
+    root.querySelector('.one').innerHTML = lines(34, (t, k) => 78 + 40 * Math.sin(t + k * 2.6) * (.55 + .45 * Math.sin(t * 2 + 1)) + (k - .5) * 62 * Math.sin(t + .6));
+    root.querySelector('.two').innerHTML = lines(34, (t, k) => 80 + 34 * Math.sin(t * 2 + k * 1.9 + 2) + (k - .5) * 70 * Math.cos(t - .4));
+    root.addEventListener('change', (e) => root.style.setProperty('--tall', e.target.value));
+  },
+}),
+
+/* ---------- 6. 砂の波紋 ---------- */
+WD.item({
+  cls:'fx-garden', name:'砂に引いた波紋（枯山水）', en:'raked sand zen garden background', tags:['Canvas','光とかげ'], hint:'砂を押す',
+  desc:'熊手で引いた砂のすじと、石をかこむ波紋の背景。<b>石からの距離で、すじの形を決める</b>ので、砂を押して石を動かすと、波紋も引き直される。寺、旅館、お茶のページに。もようの強い背景なので、文字は軒のかげの中に置く。',
+  prompt:'寺の拝観の案内で、白い砂の庭を真上から見た背景を canvas で描いて。8pxおきの横のすじを引き、こけの付いた石のまわりだけ、石の形にそった波紋を6本。左上からの低い光で明暗を付け、石のかげも落とす。右の3分の1は軒のかげにして、縦書きの題を置く。砂を押すと石がそこへ動き、1.1秒で左から砂を引き直すように。',
+  html:`
+    <canvas role="img" aria-label="白い砂の庭。こけの付いた石を、波紋がかこんでいる"></canvas><canvas class="new" aria-hidden="true"></canvas>
+    <h5>石を見る朝</h5>
+    <p>十一月二十日（土）<br>朝七時から　本堂前</p>
+    <button type="button">石を動かす</button>`,
+  css:`
+    .fx-garden{ --ivory:#f4f0e6; background:#33312d; color:var(--ivory); font-family:"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; font-weight:600; cursor:crosshair; }
+    .fx-garden canvas{ position:absolute; inset:0; width:100%; height:100%; }
+    .fx-garden .new{ visibility:hidden; }
+    .fx-garden h5, .fx-garden p{ position:absolute; margin:0; writing-mode:vertical-rl; pointer-events:none; white-space:nowrap; }
+    .fx-garden h5{ right:10px; top:14px; font-size:31px; line-height:1.2; letter-spacing:.02em; }
+    .fx-garden p{ right:52px; top:18px; font-size:12.5px; line-height:1.6; letter-spacing:.06em; }
+    .fx-garden button{ position:absolute; right:6px; bottom:6px; min-height:44px; padding:0 8px; border:0; background:none; color:inherit; font:inherit; font-size:13.5px; text-decoration:underline; text-underline-offset:6px; cursor:pointer; }
+    .fx-garden button:hover{ text-decoration-thickness:2px; }
+    .fx-garden button:focus-visible{ outline:2px solid var(--ivory); outline-offset:-5px; }`,
+  js:(root) => {
+    const [canvas, fresh] = root.querySelectorAll('canvas'), pen = canvas.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)');
+    const GAP = 8, SUN = [-.66, -.5, .44], SPOTS = [[.52, .56], [.72, .28], [.34, .7]];        // すじの間隔、光の来る向き、ボタンで動かす先
+    let spot = 0, place = SPOTS[0], sweep;
+    const mix = (a, b, t) => a + (b - a) * t, ramp = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const dot = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+    const noise = (x, y, n = 4) => {                                                            // なめらかなノイズを n 段重ねる
+      let sum = 0;
+      for (let a = .5; n--; a /= 2){ const i = Math.floor(x), j = Math.floor(y), u = ramp(0, 1, x - i), v = ramp(0, 1, y - j); sum += a * mix(mix(dot(i, j), dot(i + 1, j), u), mix(dot(i, j + 1), dot(i + 1, j + 1), u), v); [x, y] = [x * 1.6 + y * 1.2 + 7.3, y * 1.6 - x * 1.2 + 3.1]; }
+      return sum;
+    };
+
+    // 石：8つの面で切り出した形。[向き（度）, 真ん中からの距離]
+    const FACES = [[0, 42], [52, 34], [95, 25], [148, 38], [190, 45], [238, 31], [290, 28], [328, 38]].map(([deg, far]) => [Math.cos(deg * Math.PI / 180), Math.sin(deg * Math.PI / 180), far]);
+    const away = (x, y) => { let sum = 0; for (const [a, b, far] of FACES) sum += Math.exp((a * x + b * y - far) / 9); return 9 * Math.log(sum); };      // 石のふちからの距離（中はマイナス）
+    const stone = (x, y) => {
+      const deep = (noise(x / 11 + 9, y / 11, 3) - .45) * 9 - away(x, y); if (deep <= 0) return 0;
+      const top = 27 + x * .16 - y * .22 + (noise(x / 24 + 2, y / 18, 2) - .4) * 22, side = deep * 2.1;
+      return Math.max(.01, Math.min(side, top) - Math.max(0, 4 - Math.abs(side - top)) ** 2 / 16 + (noise(x / 6, y / 9) - .45) * 9 * Math.min(1, deep / 7));
+    };
+
+    const draw = () => {
+      const W = root.clientWidth, H = root.clientHeight, K = Math.min(devicePixelRatio || 1, 2, Math.sqrt(9e5 / (W * H)));      // 大きい画面では、90万点までにして引きのばす
+      const w = Math.round(W * K), h = Math.round(H * K), shade = W - Math.min(122, W * .38);
+      const X = Math.max(46, Math.min(shade - 34, shade * place[0])), Y = Math.max(44, Math.min(H - 42, H * place[1])), up = new Float32Array(w * h), rock = new Uint8Array(w * h);
+      for (let i = 0; i < w * h; i++){
+        const x = i % w / K - X, y = Math.floor(i / w) / K - Y, far = Math.max(Math.abs(x), Math.abs(y)) < 108 ? away(x, y) - 3 : 999, high = far < 6 ? stone(x, y) : 0, wave = (noise((x + X) / 60, (y + Y) / 60, 2) - .4) * 2;
+        // ここが主役：石に近い所は「石からの距離」で、遠い所は「縦の位置」で、すじの山と谷を決める
+        const line = far < GAP * 6 ? far + wave * .3 : y + Y + wave;
+        rock[i] = high > 0; up[i] = high || 2.1 * (.5 - .5 * Math.cos(line / GAP * Math.PI * 2)) ** .7;
+      }
+      const img = pen.createImageData(w, h), px = img.data, [lx, ly, lz] = SUN;
+      for (let i = 0; i < w * h; i++){
+        const c = i % w, r = Math.floor(i / w), x = c / K, y = r / K, sx = x - X, sy = y - Y, isRock = rock[i], grain = dot(c, r) - .5, rough = isRock ? .25 : .55;
+        const a = ((up[i - 1] ?? up[i]) - (up[i + 1] ?? up[i])) * K / 2 + grain * rough, b = ((up[i - w] ?? up[i]) - (up[i + w] ?? up[i])) * K / 2 + (dot(c + 999, r) - .5) * rough;
+        const lit = Math.max(0, (a * lx + b * ly + lz) / Math.hypot(a, b, 1));                    // 面のかたむきと光の向きから、明るさ
+        let dark = 0;
+        if (sx > -50 && sx < 110 && sy > -45 && sy < 95) for (let s = 3; s < 64; s += 3){        // 光の来る方へたどり、石に当たればかげ
+          const cc = Math.round(c + lx / .83 * s * K), rr = Math.round(r + ly / .83 * s * K), j = rr * w + cc;
+          if (cc >= 0 && cc < w && rr >= 0 && rock[j] && up[j] > (isRock ? up[i] : 0) + s * .55){ dark = .55 - s / 300; break; }
+        }
+        dark = Math.max(dark, .77 * ramp(-24, 8, x - shade - (y - H / 2) * .12 + (noise(x / 30, y / 30, 2) - .4) * 5));      // 軒のかげ
+        let color;
+        if (isRock){ const t = lit * (.62 + .75 * noise(sx / 7 + 40, sy / 7)), moss = ramp(.5, .62, noise(sx / 14 + 70, sy / 14) + sy / 130) * .9, rim = .5 + .5 * ramp(0, 9, up[i]); color = [mix(mix(34, 190, t), mix(22, 128, t), moss) * rim, mix(mix(36, 184, t), mix(31, 130, t), moss) * rim, mix(mix(38, 172, t), mix(16, 58, t), moss) * rim]; }
+        else { const t = ramp(.05, .95, lit), near = Math.abs(sx) < 70 && Math.abs(sy) < 70 ? .6 + .4 * ramp(-2, 12, away(sx, sy)) : 1; color = [mix(118, 240, t) * near + grain * 15, mix(114, 235, t) * near + grain * 15, mix(106, 224, t) * near + grain * 15]; }
+        px[i * 4] = color[0] * (1 - dark); px[i * 4 + 1] = color[1] * (1 - dark * .98); px[i * 4 + 2] = color[2] * (1 - dark * .96); px[i * 4 + 3] = 255;
+      }
+      return img;
+    };
+    const show = (img) => { canvas.width = img.width; canvas.height = img.height; pen.putImageData(img, 0, 0); };
+    const move = (to) => {
+      if (sweep) sweep.finish();                                                                  // 引き直しの途中なら、先に終わらせる
+      place = to; const img = draw(); if (calm.matches) return show(img);
+      fresh.width = img.width; fresh.height = img.height; fresh.getContext('2d').putImageData(img, 0, 0);
+      const run = sweep = fresh.animate({ clipPath:['inset(0 100% 0 0)', 'inset(0)'], visibility:['visible', 'visible'] }, { duration:1100, easing:'cubic-bezier(.6,0,.3,1)' });
+      run.onfinish = () => { show(img); if (sweep === run) sweep = null; };
+    };
+    root.addEventListener('click', (e) => {
+      if (e.target.closest('button')) return move(SPOTS[spot = (spot + 1) % SPOTS.length]);
+      const b = root.getBoundingClientRect(); move([(e.clientX - b.left) / (b.width - Math.min(122, b.width * .38)), (e.clientY - b.top) / b.height]);
+    });
+    const ro = new ResizeObserver(() => { if (sweep) sweep.cancel(); sweep = null; show(draw()); }); ro.observe(root);
+    return () => ro.disconnect();
+  },
+}),
+] });
 })();
