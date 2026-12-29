@@ -151,7 +151,7 @@ wait({
 
     .fx-washi article{ color:var(--pale); }
     .fx-washi article[hidden]{ display:none; }
-    .fx-washi h5{ position:absolute; right:-10px; top:18px; margin:0; font:400 min(74cqi, 236px)/1 "Yuji Syuku", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+    .fx-washi h5{ position:absolute; right:-6px; top:20px; margin:0; font:400 min(70cqi, 224px)/1 "Yuji Syuku", "Hiragino Mincho ProN", "Yu Mincho", serif; }
     .fx-washi p{ position:absolute; left:18px; bottom:14px; margin:0; font-size:12.5px; line-height:1.65; }
     .fx-washi h5 + p{ top:38px; bottom:auto; font-size:15px; font-weight:700; }
 
@@ -298,9 +298,10 @@ wait({
 
 /* ---------- 4. 前の画面が奥へ沈み、次がかぶさる ---------- */
 wait({
-  cls:'fx-sink', name:'前の画面が奥へ沈み、次がかぶさる', en:'stacked page transition (scale-down & cover)', tags:['画面遷移','奥行き'], hint:'部屋を見る',
+  cls:'fx-sink', name:'前の画面が奥へ沈み、次がかぶさる', en:'stacked page transition (scale-down & cover)', tags:['画面遷移','奥行き'], hint:'押して開閉する',
   desc:'次の画面が下からかぶさる間に、<b>前の画面は少し小さく、暗くなって奥へ沈む</b>。元の画面が後ろに残っていると分かるので、もどり方に迷わない。一覧から詳しいページへ進む時に。沈める大きさは9割までにとどめる。',
   prompt:'森の宿のサイトで「部屋を見る」を押すと、今の画面が0.92倍に縮んで暗くなり、奥へ沈むようにして。同時に部屋のページを下から0.8秒で上げ、上の端から30px残してかぶせる。「閉じる」かEscキー、残した所を押すと、逆の動きで元にもどる。開いている間は、後ろの画面を押せないように（inert）。',
+  source:[['Web Platform Status（inert）', 'https://webstatus.dev/features/inert'], ['MDN inert グローバル属性', 'https://developer.mozilla.org/ja/docs/Web/HTML/Reference/Global_attributes/inert']], checked:SEEN,
   head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400&display=swap&text=%E3%81%AA%E3%81%AB%E3%82%82%E3%80%81%E3%81%97%E3%81%84%E6%97%A5%E3%80%82%E5%8C%97%E3%81%AE%E9%96%93">`,
   html:`
@@ -354,7 +355,8 @@ wait({
     go.addEventListener('click', () => open(true));
     back.addEventListener('click', () => open(false));
     root.addEventListener('click', (e) => { if (e.target === root) open(false); });   // 上に残した所（inert の画面を押すと、外がわの箱に届く）
-    root.addEventListener('keydown', (e) => { if (e.key === 'Escape') open(false); });
+    const key = (e) => { if (e.key === 'Escape') open(false, root.contains(document.activeElement)); };   // キーの位置が画面の外にある時は、動かさない
+    document.addEventListener('keydown', key);
 
     // 間取り図：線の太さを1つにそろえる。畳の目は、細い線をならべる
     const mat = Array.from({ length:26 }, (_, i) => `M${8 + i * 2.6} 62v56`).join('');
@@ -378,6 +380,7 @@ wait({
     const pixels = wall.getImageData(0, 0, w * d, 230 * d), P = pixels.data;
     for (let i = 0; i < P.length; i += 4){ const n = (Math.random() - .5) * 13; P[i] += n; P[i + 1] += n; P[i + 2] += n; }
     wall.putImageData(pixels, 0, 0);
+    return () => document.removeEventListener('keydown', key);
   },
 }),
 
@@ -571,10 +574,12 @@ WD.item({
     <p>海の部屋</p>`,
   css:`
     .fx-edges{ --fade:.8s; background:#a9a9bb; color:#1c1a26; transition:color var(--fade); }
-    .fx-edges.ed-late{ color:#fbf1e6; }
+    .fx-edges.ed-late{ background:#5c3230; color:#fbf1e6; }
     .fx-edges :is(.ed-sea, canvas){ position:absolute; inset:0; width:100%; height:100%; }
     .fx-edges canvas{ object-fit:cover; opacity:0; transition:opacity var(--fade) ease; }
     .fx-edges canvas.ed-on{ opacity:1; }
+    .fx-edges .ed-sea::after{ content:""; position:absolute; inset:70% 0 0; background:linear-gradient(#0000, rgb(20 12 20 / .55) 45%); opacity:0; transition:opacity var(--fade); }   /* 夕と夜は、下の字のために足もとを暗くする */
+    .fx-edges.ed-late .ed-sea::after{ opacity:1; }
 
     /* ここが主役：四辺のまん中に、1つずつ。左と右は縦書きにして、辺に沿わせる */
     .fx-edges button{ position:absolute; display:flex; align-items:center; gap:7px; min-width:52px; min-height:44px; padding:0 8px; border:0; background:none; color:inherit; font:inherit; cursor:pointer; white-space:nowrap; }
@@ -588,7 +593,7 @@ WD.item({
     .fx-edges button span{ font-size:12.5px; font-weight:500; letter-spacing:.04em; font-variant-numeric:tabular-nums; }
     .fx-edges button:focus-visible{ outline:2px solid currentColor; outline-offset:-3px; }
     .fx-edges p{ position:absolute; left:16px; top:13px; margin:0; font-size:12.5px; font-weight:500; line-height:1.5; }
-    @media (prefers-reduced-motion:reduce){ .fx-edges, .fx-edges :is(canvas, b){ transition:none; } }`,
+    @media (prefers-reduced-motion:reduce){ .fx-edges, .fx-edges .ed-sea::after, .fx-edges :is(canvas, b){ transition:none; } }`,
   js:(root) => {
     const buttons = [...root.querySelectorAll('button')], photos = [...root.querySelectorAll('canvas')], drawn = [];
     const pick = (n) => {
@@ -646,19 +651,20 @@ wait({
     <div class="rw-keys" role="group" aria-label="並べかえ"><button type="button" data-key="year">年</button><button type="button" data-key="name">名前</button><button type="button" data-key="size">長さ</button></div>
     <ol></ol>`,
   css:`
-    .fx-rows{ --ink:#e6eeec; --mark:#f2a384; --cols:44px 1fr 84px 52px; background:#12333f; color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+    .fx-rows{ --ink:#e6eeec; --mark:#f2a384; --ground:#12333f; --cols:44px 1fr 84px 52px; background:var(--ground); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif; }
     .fx-rows .rw-keys, .fx-rows li{ display:grid; grid-template-columns:var(--cols); align-items:center; }
     .fx-rows .rw-keys{ height:44px; padding:0 14px; }
     .fx-rows ol{ margin:0; padding:0 14px; list-style:none; }
 
     /* ここが主役：1件1行。細い線の上に、橋の長さに比例した太い線（--size は 0〜1）を重ねる */
-    .fx-rows li{ position:relative; height:30px; border-bottom:1px solid rgb(230 238 236 / .2); font-size:12px; font-weight:500; font-variant-numeric:tabular-nums; }
+    .fx-rows li{ position:relative; height:30px; background:var(--ground); border-bottom:1px solid rgb(230 238 236 / .2); font-size:12px; font-weight:500; font-variant-numeric:tabular-nums; }
     .fx-rows li::after{ content:""; position:absolute; left:0; bottom:-1px; width:100%; height:2px; background:var(--mark); transform:scaleX(var(--size)); transform-origin:0 0; animation:fx-rows-draw 1s calc(var(--n) * .06s) cubic-bezier(.2,.7,.1,1) backwards; }
+    .fx-rows .rw-drawn li::after{ animation:none; }   /* 並べかえの時は、線を引き直さない */
     @keyframes fx-rows-draw{ from{ transform:scaleX(0); } }
 
     .fx-rows li b{ font-size:22px; font-weight:700; line-height:1; letter-spacing:-.035em; white-space:nowrap; }
     .fx-rows li :last-child{ text-align:right; }
-    .fx-rows button{ justify-self:start; min-width:44px; height:44px; padding:0; border:0; background:none; color:inherit; font:inherit; font-size:12px; font-weight:700; text-align:left; cursor:pointer; white-space:nowrap; }
+    .fx-rows button{ justify-self:start; min-width:44px; height:44px; margin:0 -8px; padding:0 8px; border:0; background:none; color:inherit; font:inherit; font-size:12px; font-weight:700; text-align:left; cursor:pointer; white-space:nowrap; }
     .fx-rows button[data-key="size"]{ grid-column:-2; justify-self:end; text-align:right; }
     .fx-rows button[aria-pressed="true"]{ color:var(--mark); text-decoration:underline; text-underline-offset:5px; }
     .fx-rows button:focus-visible{ outline:2px solid var(--ink); outline-offset:-4px; }
@@ -685,7 +691,7 @@ wait({
     let key = 'year', down = true;
     const mark = () => buttons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.key === key));
     buttons.forEach((b) => b.addEventListener('click', () => {
-      down = b.dataset.key === key ? !down : b.dataset.key !== 'name'; key = b.dataset.key; mark();
+      down = b.dataset.key === key ? !down : b.dataset.key !== 'name'; key = b.dataset.key; mark(); list.classList.add('rw-drawn');
       const before = new Map(rows.map((r) => [r, r.getBoundingClientRect().top]));   // いま見えている場所（動いている途中でも）
       const order = [...rows].sort((p, q) => (key === 'name' ? p.data.read.localeCompare(q.data.read, 'ja') : p.data[key] - q.data[key]) * (down ? -1 : 1));
       rows.forEach((r) => r.getAnimations().forEach((a) => a.cancel()));
@@ -779,6 +785,7 @@ wait({
   cls:'fx-proof', name:'文字だけの最初の画面', en:'typography-only hero', tags:['最初の画面','大きな字'], hint:'「直す」を押す',
   desc:'写真も絵も使わず、<b>店の仕事を言う短い言葉を、画面の幅いっぱいに組む</b>。大きい字と小さい字の差だけで見せるので、開くのが速く、直すのも字を打ちかえるだけ。言葉が商品の仕事に。字の大きさは、画面の幅に合わせて変える。',
   prompt:'校正（文章の点検）の事務所の最初の画面を、文字だけで作って。「一字一句」を画面の幅いっぱいに、極太のゴシック体で1行に組み、ほかの字は13pxだけにする。はじめは最後の字をわざと「区」とまちがえ、赤い斜線と引き出し線、手書きの「句」で直しを入れる。「直す」で正しい字に替わり、赤が消える。',
+  source:[['Web Platform Status（container queries）', 'https://webstatus.dev/features/container-queries'], ['MDN CSS コンテナークエリー', 'https://developer.mozilla.org/ja/docs/Web/CSS/Guides/Containment/Container_queries']], checked:SEEN,
   head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Noto+Sans+JP:wght@900&display=swap&text=%E4%B8%80%E5%AD%97%E5%8C%BA%E5%8F%A5">`,
   html:`
@@ -809,10 +816,10 @@ wait({
     .fx-proof :is(svg, .pf-pen){ transition:opacity .4s; }
     .fx-proof.pf-fixed :is(svg, .pf-pen){ opacity:0; }
 
-    .fx-proof p{ position:absolute; left:15px; margin:0; font-size:12.5px; font-weight:500; line-height:1.55; }
+    .fx-proof p{ position:absolute; left:15px; margin:0; font-size:13px; font-weight:500; line-height:1.55; }
     .fx-proof .pf-who{ top:13px; }
     .fx-proof .pf-how{ bottom:12px; }
-    .fx-proof button{ position:absolute; right:5px; bottom:5px; min-width:44px; min-height:44px; padding:0 10px; border:0; background:none; color:inherit; font:inherit; font-size:14px; font-weight:700; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:6px; cursor:pointer; }
+    .fx-proof button{ position:absolute; right:5px; bottom:5px; min-width:44px; min-height:44px; padding:0 10px; border:0; background:none; color:inherit; font:inherit; font-size:13px; font-weight:700; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:6px; cursor:pointer; }
     .fx-proof button:focus-visible{ outline:2px solid var(--ink); outline-offset:-4px; }
     @media (prefers-reduced-motion:reduce){ .fx-proof :is(path, .pf-pen){ animation:none; } .fx-proof :is(.pf-slot i, svg, .pf-pen){ transition:none; } }`,
   js:(root) => {
@@ -832,10 +839,11 @@ wait({
   cls:'fx-stone', name:'片側が止まる作品紹介', en:'sticky split layout (pinned text, scrolling images)', tags:['作品紹介','sticky'], hint:'右を下へ送る',
   desc:'左の<b>題と説明は止まったまま、右の写真だけが流れ、写真が替わると左の言葉も入れ替わる</b>。大きな写真を続けて見せながら、何の作品かを見失わせない。作家・建築・家具の実績に。せまい幅では、左は題と番号だけに減らす。',
   prompt:'石の彫刻家の作品紹介を、左右に分けて作って。左4割は position: sticky で止め、番号・題・石の種類・大きさを置く。右6割には、作品の写真を縦に3枚。写真が枠のまん中を過ぎたら、左の言葉を0.45秒で下から上へ入れ替える。写真の背景と左の地は同じ灰色にして、境目を見せない。スマホでは、左を題と番号だけに。',
+  source:[['Web Platform Status（sticky positioning）', 'https://webstatus.dev/features/sticky-positioning'], ['MDN position', 'https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/position']], checked:SEEN,
   html:`
     <div class="sn-view" tabindex="0" role="region" aria-label="作品">
       <div class="sn-word"><p class="sn-no"><b>1</b><span>／3</span></p><div class="sn-name" aria-live="polite"></div></div>
-      <div class="sn-works"><canvas role="img" aria-label="中をまるくくぼませて、みがいた黒い石"></canvas><canvas role="img" aria-label="まん中に穴のあいた、つやのある石の輪"></canvas><canvas role="img" aria-label="ななめに割って、すき間をあけた白い石"></canvas></div>
+      <div class="sn-works"><canvas role="img" aria-label="中をまるくくぼませて、みがいた黒い石"></canvas><canvas role="img" aria-label="まん中に穴のあいた、つやのある石の輪"></canvas><canvas role="img" aria-label="正面をまっすぐ切って、みがいた白い石"></canvas></div>
     </div>`,
   css:`
     .fx-stone{ --wall:#cdcec9; background:var(--wall); color:#1b1c1b; }
@@ -857,7 +865,7 @@ wait({
     @container (max-width:339px){ .fx-stone .sn-name p + p{ display:none; } }`,
   js:(root) => {
     const view = root.querySelector('.sn-view'), photos = [...root.querySelectorAll('canvas')], number = root.querySelector('.sn-no b'), name = root.querySelector('.sn-name'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const WORKS = [['くぼみ', '玄武岩', '高さ 42cm<br>2024年'], ['夜の輪', '黒御影石', '高さ 55cm<br>2025年'], ['割れ目', '石灰岩', '高さ 38cm<br>2026年']];
+    const WORKS = [['くぼみ', '玄武岩', '高さ 42cm<br>2024年'], ['夜の輪', '黒御影石', '高さ 55cm<br>2025年'], ['切り口', '石灰岩', '高さ 48cm<br>2026年']];
     let now = -1;
     const show = (n) => {
       if (n === now) return;
@@ -876,26 +884,26 @@ wait({
     const spot = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
     const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = soft(0, 1, x - i), v = soft(0, 1, y - j), top = spot(i, j) + (spot(i + 1, j) - spot(i, j)) * u; return top + (spot(i, j + 1) + (spot(i + 1, j + 1) - spot(i, j + 1)) * u - top) * v; };
     const egg = (x, y, z, a, b, c) => (Math.hypot(x / a, y / b, z / c) - 1) * c, both = (a, b, k) => { const h = Math.max(0, Math.min(1, .5 - .5 * (b - a) / k)); return b + (a - b) * h + k * h * (1 - h); };   // both＝2つの形の、重なった所だけ
-    const cut = (x, y, z) => (x + .1) * .74 + y * .26 + z * .62;                                                                                              // 割れ目の面
+    const cut = (x, y, z) => y * .3 - x * .5 - z * .81;                                                                                                       // 切り口の面（少し上を向く）
     const FORM = [
       { stone:[124, 126, 125], at:(x, y, z) => both(egg(x * .97 + (y + .06) * .2, (y + .06) * .97 - x * .2, z, 1.22, .9, .78), .7 - Math.hypot(x - .27, y - .06, z + .93), .07), gloss:(x, y, z) => soft(.75, .7, Math.hypot(x - .27, y - .06, z + .93)) },
-      { stone:[54, 56, 59], at:(x, y, z) => { const a = Math.atan2(y, x), d = Math.hypot(x, y) - .73 - .045 * Math.cos(2 * a + .6); return Math.hypot(d * 1.05, z * .72) - .27 - .065 * Math.cos(a - 2.2); }, gloss:() => .9 },
-      { stone:[226, 219, 205], at:(x, y, z) => Math.min(both(egg(x + .06, y + .1, z, 1.08, .84, .78), cut(x, y, z) + .06, .02), both(egg(x - .13, y + .1, z, 1.08, .84, .78), .06 - cut(x, y, z), .02)), gloss:(x, y, z) => Math.abs(cut(x, y, z)) < .075 ? .7 : 0 },
+      { stone:[54, 56, 59], at:(x, y, z) => { const a = Math.atan2(y, x), d = Math.hypot(x, y) - .73 - .045 * Math.cos(2 * a + .6); return Math.hypot(d * 1.05, z * .72) - .27 - .065 * Math.cos(a - 2.2); }, gloss:() => 1 },
+      { stone:[214, 206, 192], at:(x, y, z) => both(egg(x + .1, y + .02, z - .1, 1.12, .96, .9), cut(x, y, z) - .3, .02), gloss:(x, y, z) => cut(x, y, z) > .285 ? .82 : 0 },
     ];
     const SUN = [-.62, .68, -.4], drawn = [];
     const draw = (n) => {
       if (drawn[n]) return; drawn[n] = true;
-      const { stone, at, gloss } = FORM[n], W = 320, H = 230, canvas = photos[n], d = Math.min(2, devicePixelRatio * 1.5), g = canvas.getContext('2d'); canvas.width = W * d; canvas.height = H * d;
+      const { stone, at, gloss } = FORM[n], W = 320, H = 230, canvas = photos[n], d = 1.5, g = canvas.getContext('2d'); canvas.width = W * d; canvas.height = H * d;
       const go = (ox, oy, oz, x, y, z, far) => { let t = .02, near = 1; for (let i = 0; i < 56 && t < far; i++){ const e = at(ox + x * t, oy + y * t, oz + z * t) * .8; if (e < .003) return [t, 0]; near = Math.min(near, 9 * e / t); t += e; } return [9, near]; };   // [当たるまでの長さ, 影のうすさ]
       const image = g.createImageData(canvas.width, canvas.height);
       for (let j = 0, k = 0; j < canvas.height; j++) for (let i = 0; i < canvas.width; i++, k += 4){
         const sx = i / d - 160, sy = j / d; let x = sx / 300, y = (112 - sy) / 300 - .03, z = 1; const m = 1 / Math.hypot(x, y, z); x *= m; y *= m; z *= m;
         const t = Math.hypot(sx, sy - 118) < 118 ? go(0, .25, -5.1, x, y, z, 8)[0] : 9; let c = [204 - sx * .06, 205 - sx * .06, 200 - sx * .06];
         if (t < 8){
-          const px = x * t, py = .25 + y * t, pz = z * t - 5.1, e0 = at(px, py, pz), e = .004, shine = gloss(px, py, pz), rough = (1 - shine) * .8, b = (u, v) => noise(u * 26 + pz * 9, v * 26 - pz * 7) + .6 * noise(u * 60, v * 60 + pz * 20), b0 = b(px, py);
+          const px = x * t, py = .25 + y * t, pz = z * t - 5.1, e0 = at(px, py, pz), e = .004, shine = gloss(px, py, pz), rough = (1 - shine) * .8, b = (u, v) => noise(u * 17 + pz * 13, v * 17 - pz * 11) + .7 * noise(u * 43 - pz * 31, v * 43 + pz * 29) + .5 * noise(u * 90, v * 90 + pz * 70), b0 = b(px, py);
           let nx = (at(px + e, py, pz) - e0) / e + rough * (b(px + .02, py) - b0), ny = (at(px, py + e, pz) - e0) / e + rough * (b(px, py + .02) - b0), nz = (at(px, py, pz + e) - e0) / e; const q = 1 / Math.hypot(nx, ny, nz); nx *= q; ny *= q; nz *= q;
           const face = nx * SUN[0] + ny * SUN[1] + nz * SUN[2], sun = face > 0 ? soft(0, 1, go(px + nx * .03, py + ny * .03, pz + nz * .03, ...SUN, 3)[1]) : 0, open = .4 + .6 * soft(0, .5, at(px + nx * .4, py + ny * .4, pz + nz * .4)), sky = .5 + .5 * ny;
-          c = stone.map((v) => v * ((.1 + .18 * sky + .1 * Math.max(0, -ny)) * open + .86 * Math.max(0, face) * sun) * (.86 + .24 * noise(px * 5, py * 5 + pz * 3)));
+          c = stone.map((v) => v * ((.1 + .18 * sky + .1 * Math.max(0, -ny)) * open + .86 * Math.max(0, face) * sun) * (.8 + .2 * noise(px * 5, py * 5 + pz * 3) + .16 * noise(px * 3 + py * 34, py * 9 - px * 15)));
           const w = 2 * (x * nx + y * ny + z * nz), back = Math.max(0, (x - w * nx) * SUN[0] + (y - w * ny) * SUN[1] + (z - w * nz) * SUN[2]);                                  // みがいた面への映りこみ
           c = mix(c, [246, 247, 244], shine * (sun * (.5 * soft(.8, .9, back) + .6 * back ** 60) + .24 * (1 + w / 2) ** 3 * sky));
         } else if (y < -.182){                                                                                                                                                 // 台：影と、石のきわの暗さ
@@ -906,7 +914,7 @@ wait({
       }
       g.putImageData(image, 0, 0);
     };
-    draw(0); draw(1);
+    draw(0); setTimeout(() => draw(1), 300);   // 1枚に0.2秒ほどかかるので、分けて描く
   },
 }, 230),
 
@@ -929,13 +937,15 @@ WD.item({
     .fx-bleed.bl-framed figure{ inset:18px calc(50% + 14px) 34px 18px; }
     .fx-bleed canvas{ position:absolute; left:0; top:50%; width:auto; height:230px; translate:0 -50%; }
 
+    .fx-bleed figure::after{ content:""; position:absolute; inset:auto 0 0; height:64px; background:linear-gradient(#0000, rgb(34 18 8 / .72)); }   /* ページ番号のための、足もとの影 */
+
     /* とじ目：紙が内へ曲がる所の、うすい影 */
     .fx-bleed::after{ content:""; position:absolute; inset:0; background:linear-gradient(90deg, #0000 calc(50% - 26px), rgb(30 18 10 / .1) calc(50% - 8px), rgb(30 18 10 / .38) 50%, rgb(255 255 255 / .1) calc(50% + 1px), rgb(30 18 10 / .06) calc(50% + 8px), #0000 calc(50% + 24px)); pointer-events:none; }
 
     .fx-bleed .bl-text{ position:absolute; top:16px; right:clamp(12px, 4.4cqw, 26px); display:flex; flex-direction:column; gap:clamp(8px, 3.4cqw, 22px); writing-mode:vertical-rl; }
     .fx-bleed h5{ margin:0; font-size:clamp(36px, 12cqw, 42px); font-weight:500; line-height:1; letter-spacing:-.02em; white-space:nowrap; }
     .fx-bleed p{ margin:4px 0 0; font:500 12.5px/1.9 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; white-space:nowrap; }
-    .fx-bleed span{ position:absolute; left:16px; bottom:13px; color:#fff; font:600 14px/1 "Cormorant Garamond", Garamond, serif; }
+    .fx-bleed span{ position:absolute; z-index:1; left:16px; bottom:13px; color:#fff; font:600 14px/1 "Cormorant Garamond", Garamond, serif; }
     .fx-bleed button{ position:absolute; z-index:1; right:4px; bottom:2px; min-height:44px; padding:0 8px; border:0; background:none; color:inherit; font:500 12.5px/1 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:6px; white-space:nowrap; cursor:pointer; }
     .fx-bleed button:focus-visible{ outline:2px solid var(--ink); outline-offset:-5px; }
     @media (prefers-reduced-motion:reduce){ .fx-bleed figure{ transition:none; } }`,
