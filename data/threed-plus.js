@@ -225,12 +225,12 @@ WD.item({
     const canvas = root.querySelector('canvas'), gl = canvas.getContext('webgl'), buttons = [...root.querySelectorAll('button')];
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const SHADES = [['#fbe3cc', '#f5b78c', '#ec946a', '#e07b58'], ['#fdeae6', '#f6c4be', '#ee9f9f', '#e08288'], ['#fdf0d0', '#f3d08a', '#e4aa55', '#cf8b3c']];   // 店の色。うすい順に4つ
-    let goal = SHADES[0], frame = 0, seen = true, last = 0, W = 0, H = 0, hand = null, stir = [0, 0, 0], taps = [];   // taps：さわった所の渦。新しい順に3つまで
+    let goal = SHADES[0], frame = 0, seen = true, last = 0, W = 0, H = 0, hand = null, stir = [0, 0, 0], taps = [];   // taps：さわった所の渦。新しい順に6つまで
     const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255), color = new Float32Array(goal.flatMap(rgb));
 
     // ここが主役：ノイズで場所をずらし（warp）、ずらした先のノイズをもう一度読む。この「2度読み」で、混ぜたような流れになる
     const FRAG = `precision highp float;
-      uniform vec2 size; uniform float time; uniform vec3 color[4], stir[4]; varying vec2 uv;
+      uniform vec2 size; uniform float time; uniform vec3 color[4], stir[7]; varying vec2 uv;
       float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); }
       float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6. - 15.) + 10.); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
       float cream(vec2 p, out vec2 warp){
@@ -240,7 +240,7 @@ WD.item({
       }
       void main(){
         vec2 p = uv * size;
-        for (int i = 0; i < 4; i++){                             // カーソルの所と、さわった所は、へらで回したように渦を巻く
+        for (int i = 0; i < 7; i++){                             // カーソルの所と、さわった所は、へらで回したように渦を巻く
           vec2 to = p - stir[i].xy; float turn = stir[i].z * 3.4 * exp(-dot(to, to) / 4200.);
           p = stir[i].xy + mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * to;
         }
@@ -268,7 +268,11 @@ WD.item({
       const t = clock.currentTime / 1000, d = Math.min(.05, Math.max(0, t - last)), ease = (v, to, speed) => v + (to - v) * (still ? 1 : 1 - Math.exp(-d * speed)); last = t;
       const at = hand || [W * (.68 + .12 * Math.cos(t * .7)), H * (.45 + .2 * Math.sin(t * .7))];   // さわる前は、ひとりでにゆっくり回す
       stir = [ease(stir[0], at[0], 4), ease(stir[1], at[1], 4), ease(stir[2], hand ? 1 : .6, 1.6)];
-      const spins = [0, 1, 2].flatMap((n) => { if (!taps[n]) return [0, 0, 0]; const [x, y, born] = taps[n], age = t - born; return [x, H - y, still ? .8 : (1 - Math.exp(-age * 4)) * Math.exp(-age * .6)]; });   // すっと巻いて、ゆっくりもどる
+      const spins = [0, 1, 2, 3, 4, 5].flatMap((n) => {        // すっと巻いて、ゆっくりもどる。あとから3つ増えたら、はやくもどす（まだ巻いている渦を急に消すと、絵が飛ぶ）
+        if (!taps[n]) return [0, 0, 0];
+        const [x, y, born] = taps[n], age = t - born, push = n > 2 ? Math.exp((taps[n - 3][2] - t) * 4) : 1;
+        return [x, H - y, still ? .8 : (1 - Math.exp(-age * 4)) * Math.exp(-age * .6) * push];
+      });
       goal.flatMap(rgb).forEach((v, i) => { color[i] = ease(color[i], v, 4); });
       gl.uniform2f(uniform('size'), W, H); gl.uniform1f(uniform('time'), still ? 4 : t); gl.uniform3fv(uniform('color'), color); gl.uniform3fv(uniform('stir'), [stir[0], H - stir[1], stir[2], ...spins]); gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
@@ -283,7 +287,7 @@ WD.item({
     buttons.forEach((b, i) => b.addEventListener('click', () => pick(i))); pick(0);
     root.addEventListener('pointermove', (e) => { const b = root.getBoundingClientRect(); if (!still) hand = [e.clientX - b.left, e.clientY - b.top]; });
     root.addEventListener('pointerleave', () => { hand = null; });
-    canvas.addEventListener('pointerdown', (e) => { const b = root.getBoundingClientRect(); taps = [[e.clientX - b.left, e.clientY - b.top, clock.currentTime / 1000], ...taps].slice(0, 3); if (still && gl) tick(); });
+    canvas.addEventListener('pointerdown', (e) => { const b = root.getBoundingClientRect(); taps = [[e.clientX - b.left, e.clientY - b.top, clock.currentTime / 1000], ...taps].slice(0, 6); if (still && gl) tick(); });
     return () => { cancelAnimationFrame(frame); size.disconnect(); watch.disconnect(); clock.cancel(); gl?.getExtension('WEBGL_lose_context')?.loseContext(); };
   },
 }),
@@ -430,7 +434,7 @@ WD.item({
         vec3 all = vec3(0.);                                     // 点1つ分の広さを9か所で読んで、平均する
         for (int i = 0; i < 9; i++){ vec2 at = uv + (vec2(mod(float(i), 3.), floor(float(i) / 3.)) - 1.) / 3. / grid; all += vec3(texture2D(morning, at).r, texture2D(noon, at).r, texture2D(evening, at).r) / 9.; }
         float toNoon = smoothstep(8., 11.5, hour), toEvening = smoothstep(11.5, 15., hour), low = abs(hour - 11.5) / 6.5;
-        float side = 1. - 2. * smoothstep(11.5, 11.75, hour), high = all.y + (all.x - all.z) * side * .32;   // 昼も、午前は左、午後は右の面を少し暗く残す
+        float side = 1. - 2. * smoothstep(10.75, 12.5, hour), high = all.y + (all.x - all.z) * side * .32;   // 昼も、午前は左、午後は右の面を少し暗く残す
         float light = mix(mix(all.x, high, toNoon), all.z, toEvening) - .18 * low * low * low;   // 朝から昼、昼から夕方へ。日が低いほど、暗く
         gl_FragColor = vec4(light > table8(gl_FragCoord.xy) + .008 ? paper : ink, 1.);
       }`;
