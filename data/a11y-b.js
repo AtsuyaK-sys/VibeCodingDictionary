@@ -203,6 +203,7 @@ TABS.push({ id:'check', label:'確認とルール', icon:'✅',
       CK('ページの言語とタイトルがある', 'Lang & title', '<code>&lt;html lang="ja"&gt;</code> と、ページごとに違う <code>&lt;title&gt;</code>。'),
     ] },
     { title:'ルールと規格（2026年11月時点）', note:'報道ベースの情報を含みます。適用の有無は、事業の内容や国によって違うので、一次情報で確認してください。',
+      source:[['内閣府 障害者差別解消法', 'https://www8.cao.go.jp/shougai/suishin/sabekai.html'], ['総務省 研究会（JIS 改正の進み）', 'https://www.soumu.go.jp/main_content/001096069.pdf'], ['欧州委員会 EAA', 'https://commission.europa.eu/strategy-and-policy/policies/justice-and-fundamental-rights/disability/european-accessibility-act-eaa_en'], ['米国の官報（ADA の期限）', 'https://www.federalregister.gov/documents/2026/04/20/2026-07663/extension-of-compliance-dates-for-nondiscrimination-on-the-basis-of-disability-accessibility-of-web']], checked:'2026年12月29日',
       table:{ head:['地域', '名前', '内容'], rows:LAWS } },
     S('道具と、AIへの頼み方', [
       T('Lighthouse', 'Lighthouse', 'Chrome の開発者ツールに入っている検査。アクセシビリティの点数と、直すべき所の一覧が出ます。点数が100でも、問題がないとは限りません。', null, ['基本']),
