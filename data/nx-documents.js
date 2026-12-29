@@ -206,14 +206,14 @@ NX.into('slides', '触って理解する', [
     demo:kt(`<style>
 .nx-documents-tk{ display:grid; align-content:start; } .nx-documents-tk > div{ display:grid; gap:5px; padding:10px 14px; font-size:13.5px; line-height:1.55; } .nx-documents-tk > div + div{ border-top:1px solid var(--border); }
 .nx-documents-tk span{ display:flex; justify-content:space-between; gap:10px; color:var(--muted); font-size:13px; } .nx-documents-tk u{ display:block; height:8px; border-radius:2px; background:var(--accent); text-decoration:none; } .nx-documents-tk .long u{ background:var(--warn); }
-</style><div class="dc-ctl"><b>持ち時間</b><input type="range" class="lim" min="1" max="20" step="1" value="1" aria-label="発表の持ち時間（分）"><em></em><b>1分に話す量</b><input type="range" class="spd" min="200" max="400" step="10" value="300" aria-label="1分に話す字数"><em></em></div><div class="dc-two"><textarea class="kt-in mono src" spellcheck="false" aria-label="スライドの原稿と、話す言葉"></textarea><div class="nx-documents-tk"></div></div><div class="kt-verdict res"></div>`),
-    init:mount((el) => { const ta = $(el, '.src'), lim = $(el, '.lim'), spd = $(el, '.spd'); ta.value = TALK0;
-      const run = () => { const L = +lim.value, S = +spd.value; lim.nextElementSibling.textContent = L + '分'; spd.nextElementSibling.textContent = S + '字';
+</style><div class="dc-ctl"><b>持ち時間</b><input type="range" class="lim" min="1" max="20" step="1" value="1" aria-label="発表の持ち時間（分）"><em></em><b>1分に話す量</b><input type="range" class="wpm" min="200" max="400" step="10" value="300" aria-label="1分に話す字数"><em></em></div><div class="dc-two"><textarea class="kt-in mono src" spellcheck="false" aria-label="スライドの原稿と、話す言葉"></textarea><div class="nx-documents-tk"></div></div><div class="kt-verdict res"></div>`),
+    init:mount((el) => { const ta = $(el, '.src'), lim = $(el, '.lim'), wpm = $(el, '.wpm'); ta.value = TALK0;
+      const run = () => { const L = +lim.value, S = +wpm.value; lim.nextElementSibling.textContent = L + '分'; wpm.nextElementSibling.textContent = S + '字';
         const list = ta.value.replace(/\r/g, '').split(/^\s*---\s*$/m).filter(s => s.trim()).map(s => { const note = [...s.matchAll(/<!--([\s\S]*?)-->/g)].map(m => m[1]).join('').replace(/\s/g, ''), d = DCC.slides(s.replace(/<!--[\s\S]*?-->/g, '') || '#')[0] || { title:'' }; return { title:d.title, n:[...note].length }; });
         const total = list.reduce((a, s) => a + s.n, 0), min = total / S, max = Math.max(1, ...list.map(s => s.n)), none = list.filter(s => !s.n).length, ave = total / (list.length || 1);
         $(el, '.nx-documents-tk').innerHTML = list.map((s, i) => `<div class="${s.n > ave * 1.8 ? 'long' : ''}"><b>${i + 1}. ${esc(s.title || '（見出しなし）')}</b><u style="width:${Math.max(1, s.n / max * 100)}%"></u><span><em style="font-style:normal">話す言葉 ${s.n}字</em><em style="font-style:normal">${mmss(s.n / S)}</em></span></div>`).join('');
         const room = L - min; verdict($(el, '.res'), room < 0 ? 'bad' : room < L * .1 || none ? 'warn' : 'ok', `合わせて <b>${mmss(min)}</b>。` + (room < 0 ? `持ち時間を <b>${mmss(-room)}</b> すぎます。およそ ${Math.ceil(-room * S)} 字へらします。` : room < L * .1 ? '時間ぎりぎりです。スライドを送る間や言い直しの分が入りません。' : `あと ${mmss(room)} あります。質問の時間に使えます。`) + (none ? ` 話す言葉が無いスライドが ${none} 枚あります。` : '')); };
-      ta.oninput = lim.oninput = spd.oninput = run; run(); }),
+      ta.oninput = lim.oninput = wpm.oninput = run; run(); }),
     desc:'<code>&lt;!-- 話す言葉 --&gt;</code> は、Marp で<b>発表者のノート</b>になる書き方です。この見本は、ノートの字数を「1分に話す量」で割ります。300字は計算の出発点にすぎないので、自分の声で1分読んで測った字数に変えます。オレンジの棒は、ほかの枚よりずっと長い所です。',
     prompt:'この発表の原稿（貼る）を、持ち時間5分に収めて。私は1分に280字話す。スライドごとに、話す言葉の字数と秒数を表にして。長すぎる枚は、言葉を減らす案と2枚に分ける案の両方を出して。最後の30秒は質問用に空けて。', ...src(['Marp CLI：発表者のノートの書き出し', 'https://github.com/marp-team/marp-cli#readme']) },
 ]);
