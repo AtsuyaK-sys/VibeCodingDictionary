@@ -32,7 +32,7 @@ WD.add('text', { title:'題字を、絵のように組む', note:'字の大き�
 WD.item({
   cls:'fx-ridge', name:'物の後ろを通る題字（前後にはさむ）', en:'text behind foreground (layered hero title)', tags:['最初の画面','写真'], hint:'左右になでる',
   desc:'写真を「奥」と「手前」の2枚に分け、<b>あいだに題字をはさむ</b>。字のすそが山や人にかくれるので、平らな画面に奥行きが出る。山小屋、映画、旅の特集に。かくすのは字の下3割までにすると、読める。',
-  prompt:'山小屋の最初の画面に、大きな題字「稜線」を、手前の尾根の後ろからのぞくように置いて。奥の景色の写真・題字・手前だけ切り抜いた透明な写真の順に、position: absolute で重ねる。開いた時は、題字が尾根の後ろから1.6秒かけて上がる。カーソルを左右に動かすと、手前の写真ほど大きくずれる。ボタンで、題字を手前に出した時と比べられるように。',
+  prompt:'山小屋の最初の画面に、大きな題字「稜線」を、手前の尾根の後ろからのぞくように置いて。奥の写真・題字・手前だけ切り抜いた透明な写真の順に、position: absolute で重ねる。開いた時は、題字が尾根の後ろから1.6秒かけて上がる。カーソルを左右に動かすと、手前の写真ほど大きくずれる。ボタンで、題字を手前に出せるように。',
   head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@700&display=swap&text=%E7%A8%9C%E7%B7%9A">`,
   html:`
@@ -116,7 +116,7 @@ WD.item({
 /* ---------- 2. 横に切れて、ずれる文字 ---------- */
 WD.item({
   cls:'fx-cut', name:'横に切れて、ずれる文字（スライス）', en:'sliced text (clip-path)', tags:['見出し','切りかえ'], hint:'字を押して切る',
-  desc:'同じ題字を何枚か重ね、<b>1枚ずつちがう高さだけを残して、横へずらす</b>。1本の刃で切ったように見える。刃物、音楽、スポーツ、映画の題に。ずらす幅は字の1割までにすると、切れたままでも読める。',
+  desc:'同じ題字を何枚か重ね、<b>1枚ずつちがう高さだけを残して、横へずらす</b>。1本の刃で切ったように見える。刃物、音楽、スポーツ、映画の題に。ずらす幅は字の1〜2割までにすると、切れたままでも読める。',
   prompt:'包丁の店の見出し「切れ味」を、横に切れてずれる文字にして。同じ字を clip-path: polygon で細長く分け、少しななめの切り口にする。題字を押すと、その高さを白い線が0.25秒で走り、続けて上下が左右へ0.6秒でずれる。切り口は4本まで。「合わせる」を押すと、全部が元の1枚にもどるように。',
   head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@900&display=swap&text=%E3%82%8C%E5%88%87%E5%91%B3">`,
@@ -481,7 +481,7 @@ WD.add('scroll', { title:'送るほど、場面が進む', note:'スクロール
 shown({
   cls:'fx-frames', h:250, name:'送るとコマが進む商品（連番の写真）', en:'scroll-scrubbed image sequence', tags:['商品ページ','Canvas'], hint:'中をスクロール',
   desc:'少しずつ変わる写真を何十枚も用意し、<b>送った割合に合わせて1枚ずつ差しかえる</b>。動画とちがい、自分の指で進めたり、もどしたりできる。時計、靴、家具など、形や動きを見せたい商品に。写真は先に全部読みこんでおく。',
-  prompt:'砂時計の商品ページで、送ると砂が落ちていく見せ方を作って。場面を position: sticky で枠に止め、900px 送る間に60枚の連番の写真を進める。送った割合（0〜1）をコマの番号に直し、canvas に drawImage で1枚だけ描く。左に題「三分」を縦書きで大きく、下の短い説明は、始め・とちゅう・終わりで3つに替えて。上へもどすと、砂も上がるように。',
+  prompt:'砂時計の商品ページで、送ると砂が落ちていく見せ方を作って。場面を position: sticky で止め、900px 送る間に60枚の連番の写真を進める。送った割合（0〜1）をコマの番号に直し、canvas に1枚だけ描く。左に題「三分」を縦書きで大きく、下の短い説明は、始め・とちゅう・終わりで替えて。もどすと、砂も上がるように。',
   head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho&display=swap&text=%E4%B8%89%E5%88%86%E6%89%8B%E3%81%A7%E5%90%B9%E3%81%84%E3%81%9F%E3%80%81%E3%81%86%E3%81%99%E3%82%AC%E3%83%A9%E3%82%B9%E7%A0%82%E3%81%AF%E3%81%8F%E3%81%A0%E8%B2%9D%E3%81%8C%E3%82%89%E8%90%BD%E3%81%A1%E3%81%8D%E3%82%8B%E3%81%A8%E9%9F%B3%E3%82%84%E3%82%80">`,
   html:`
@@ -506,7 +506,8 @@ shown({
     .fx-frames h5{ position:absolute; left:18px; top:14px; margin:0; font-size:60px; font-weight:400; line-height:1.05; writing-mode:vertical-rl; }
     .fx-frames p{ position:absolute; left:20px; bottom:14px; margin:0; font-size:13px; line-height:1.7; opacity:0; transition:opacity .3s; }
     .fx-frames p.on{ opacity:1; }
-    .fx-frames .view{ outline:0; } .fx-frames:has(.view:focus-visible)::after{ content:""; position:absolute; inset:4px; z-index:3; border:2px solid var(--light); pointer-events:none; }`,
+    .fx-frames .view:focus-visible{ outline:2px solid var(--light); outline-offset:-6px; }   /* 写真の下にかくれるので、同じ枠を上にも描く */
+    .fx-frames:has(.view:focus-visible)::after{ content:""; position:absolute; inset:4px; z-index:3; border:2px solid var(--light); pointer-events:none; }`,
   js:(root) => {
     const view = root.querySelector('.view'), canvas = root.querySelector('canvas'), notes = [...root.querySelectorAll('p')], count = 60;
     const g = canvas.getContext('2d'), d = Math.min(2, devicePixelRatio), W = 560, H = 250;
@@ -524,27 +525,19 @@ shown({
     };
 
     // 絵：自分のサイトでは、ここから下を、60枚の連番の写真に替える
-    const cx = 330, mid = 122, half = 88, random = (n) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
-    const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * Math.max(0, Math.min(1, t)));
+    const cx = 330, mid = 122, half = 88, random = (n) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); }, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * Math.max(0, Math.min(1, t)));
     const glass = (y) => { const v = Math.abs(y - mid) / half; return v > 1 ? 0 : 3.4 + 40 * Math.sin(Math.min(1, v ** 1.12 * 1.22) * Math.PI / 2) ** 1.25 * (1 - .1 * Math.max(0, (v - .82) / .18) ** 2); };
     const paint = (color) => {
       const c = document.createElement('canvas'), w = c.width = W * d, h = c.height = H * d, image = new ImageData(w, h);
       for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) image.data.set(color(i / d, j / d), (j * w + i) * 4);
-      c.getContext('2d').putImageData(image, 0, 0);
-      return c;
+      c.getContext('2d').putImageData(image, 0, 0); return c;
     };
     const base = paint((x, y) => {   // 壁・床・影・木の台・ガラスのふち
-      const floor = 214, spot = Math.exp(-(((x - 250) / 190) ** 2) - ((y - 90) / 130) ** 2);
-      let c = y < floor ? mix([16, 38, 34], [62, 104, 92], spot) : mix([24, 50, 45], [52, 88, 78], spot + (y - floor) / 90);
+      const spot = Math.exp(-(((x - 250) / 190) ** 2) - ((y - 90) / 130) ** 2), r = glass(y), e = Math.min(1, Math.abs(x - cx) / (r || 1)), cap = Math.abs(y - mid) - half, n = (Math.random() - .5) * 6;
+      let c = y < 214 ? mix([16, 38, 34], [62, 104, 92], spot) : mix([24, 50, 45], [52, 88, 78], spot + (y - 214) / 90);
       c = mix(c, [6, 16, 14], Math.exp(-(((x - cx - 58) / 74) ** 2) - ((y - 222) / 7) ** 2) * .75);
-      const r = glass(y), e = (x - cx) / (r || 1);
-      if (r) c = mix(c, [10, 28, 25], (Math.min(1, Math.abs(e)) ** 5 * .5 + .06) * Math.max(0, Math.min(1, r - Math.abs(x - cx) + .5)));
-      const cap = Math.abs(y - mid) - half;
-      if (cap > -2 && cap < 11 && Math.abs(x - cx) < 47){
-        const nx = (x - cx) / 47, grain = Math.sin(y * 3.1 + Math.sin(x / 9)) * 5;
-        c = mix([112, 72, 42], [226, 178, 122], Math.exp(-(((nx + .4) / .42) ** 2))).map((v) => (v + grain) * (cap < 1 || cap > 9.6 ? .72 : 1));
-      }
-      const n = (Math.random() - .5) * 6;
+      if (r) c = mix(c, [10, 28, 25], (e ** 5 * .5 + .06) * Math.max(0, Math.min(1, r - Math.abs(x - cx) + .5)));
+      if (cap > -2 && cap < 11 && Math.abs(x - cx) < 47) c = mix([112, 72, 42], [226, 178, 122], Math.exp(-((((x - cx) / 47 + .4) / .42) ** 2))).map((v) => (v + Math.sin(y * 3.1 + Math.sin(x / 9)) * 5) * (cap < 1 || cap > 9.6 ? .72 : 1));
       return [c[0] + n, c[1] + n, c[2] + n, 255];
     });
     const shine = paint((x, y) => {   // ガラスの照り返し
@@ -552,30 +545,22 @@ shown({
       const light = Math.exp(-(((e + .74) / .07) ** 2)) * .8 * Math.sin(Math.min(1, v) * Math.PI) + Math.exp(-(((e - .84) / .045) ** 2)) * .45 + Math.abs(e) ** 16 * .42;
       return [255, 255, 246, r ? 255 * Math.min(1, light) * Math.max(0, Math.min(1, r - Math.abs(x - cx) + .5)) : 0];
     });
-    const grains = document.createElement('canvas');   // 砂のつぶ
-    grains.width = grains.height = 97;
-    for (let k = 0, q = grains.getContext('2d'); k < 9000; k++){ q.fillStyle = k % 2 ? 'rgb(80 58 30 / .3)' : 'rgb(255 252 240 / .42)'; q.fillRect(random(k) * 97, random(k + .5) * 97, .5, .5); }
+    const grains = document.createElement('canvas'), q = grains.getContext('2d'); grains.width = grains.height = 97;   // 砂のつぶ
+    for (let k = 0; k < 9000; k++){ q.fillStyle = k % 2 ? 'rgb(80 58 30 / .3)' : 'rgb(255 252 240 / .42)'; q.fillRect(random(k) * 97, random(k + .5) * 97, .5, .5); }
     // 砂の量を、輪かくから計算する（上でへった分だけ、下にたまる）
-    const inner = (y) => Math.max(1.2, glass(y) - 2.4), room = []; let sum = 0;
-    for (let k = 0; k <= half; k++) room.push(sum += inner(mid - k) ** 2);
-    const full = room[66], up = (v) => mid - room.findIndex((s) => s >= v), floorY = mid + half - 1, down = (v) => { let s = 0, y = floorY; while (s < v && y > mid) s += inner(y--) ** 2; return y; };
+    const inner = (y) => Math.max(1.2, glass(y) - 2.4), room = []; for (let k = 0; k <= half; k++) room.push((room[k - 1] || 0) + inner(mid - k) ** 2);
+    const full = room[66], floor = mid + half - 1, up = (v) => mid - room.findIndex((s) => s >= v), down = (v) => { let s = 0, y = floor; while (s < v && y > mid) s += inner(y--) ** 2; return y; };
+    const heap = (from, to, dip) => {
+      const sand = g.createLinearGradient(cx - 44, 0, cx + 44, 0); [[0, '#9c8a72'], [.28, '#fff6e2'], [.62, '#d9c6a6'], [1, '#6f6250']].forEach((c) => sand.addColorStop(...c));
+      g.beginPath(); for (let y = from; y <= to; y++) g.lineTo(cx - inner(y), y); for (let y = to; y >= from; y--) g.lineTo(cx + inner(y), y);
+      g.quadraticCurveTo(cx, from + dip, cx - inner(from), from); g.fillStyle = sand; g.fill(); g.fillStyle = g.createPattern(grains, 'repeat'); g.fill();
+    };
     const drawFrame = (n) => {
-      const left = 1 - n / (count - 1), top = up(full * left), pile = down(full * (1 - left)), flow = left > 0 && left < 1;
-      g.setTransform(d, 0, 0, d, 0, 0);
-      g.drawImage(base, 0, 0, W, H);
-      const sand = g.createLinearGradient(cx - 44, 0, cx + 44, 0);
-      sand.addColorStop(0, '#9c8a72'); sand.addColorStop(.28, '#fff6e2'); sand.addColorStop(.62, '#d9c6a6'); sand.addColorStop(1, '#6f6250');
-      const heap = (from, to, dip) => {
-        g.beginPath();
-        for (let y = from; y <= to; y++) g.lineTo(cx - inner(y), y);
-        for (let y = to; y >= from; y--) g.lineTo(cx + inner(y), y);
-        g.quadraticCurveTo(cx, from + dip, cx - inner(from), from);
-        g.fillStyle = sand; g.fill();
-        g.fillStyle = g.createPattern(grains, 'repeat'); g.fill();
-      };
+      const left = 1 - n / (count - 1), top = up(full * left), pile = down(full * (1 - left));
+      g.setTransform(d, 0, 0, d, 0, 0); g.drawImage(base, 0, 0, W, H);
       if (left > 0) heap(top, mid + 2, Math.min(12, (mid - top) * .5));
-      if (left < 1) heap(pile, floorY, -Math.min(22, (floorY - pile) * .8 + 4));
-      if (flow){ g.fillStyle = '#f5ead3'; g.fillRect(cx - .8, mid, 1.6, pile - mid - 4); }
+      if (left < 1) heap(pile, floor, -Math.min(22, (floor - pile) * .8 + 4));
+      if (left > 0 && left < 1){ g.fillStyle = '#f5ead3'; g.fillRect(cx - .8, mid, 1.6, pile - mid - 4); }
       g.drawImage(shine, 0, 0, W, H);
     };
 
@@ -589,7 +574,7 @@ shown({
 shown({
   cls:'fx-window', h:250, name:'窓の中の写真だけ、遅れて動く', en:'parallax inside image mask', tags:['写真','CSSだけ'], hint:'中をスクロール',
   desc:'写真を、窓（枠）より縦に長くしておき、<b>窓が画面を通りすぎる間に、中の写真だけを逆向きへゆっくり動かす</b>。壁の向こうに、本当に景色があるように見える。建築、宿、旅の写真に。字の入った写真には使わない。',
-  prompt:'「雲を見る家」という宿の紹介で、白い壁に大きさのちがう窓を3つ、右・左・右とずらして置いて。窓は overflow: hidden、中の写真は窓の2倍の高さにする。CSSの view-timeline で、窓が下から入って上へ出るまでの間に、写真を translateY(-50%) から 0 へ動かして。遅らせない時とも、印で切りかえて比べられるように。',
+  prompt:'宿「雲を見る家」の紹介で、白い壁に大きさのちがう窓を3つ、右・左・右とずらして置いて。窓は overflow: hidden、中の写真は窓の2倍の高さに。CSSの view-timeline で、窓が下から入って上へ出るまでの間に、写真を translateY(-50%) から 0 へ動かして。チェックを外すと、遅らせずに見られるように。',
   head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1:wght@200&display=swap&text=%E9%9B%B2%E3%82%92%E8%A6%8B%E3%82%8B%E5%AE%B6">`,
   html:`
@@ -603,7 +588,7 @@ shown({
   css:`
     .fx-window{ --wall:#e3e5e1; --ink:#26302e; background:var(--wall); color:var(--ink); }
     .fx-window .view{ position:relative; height:calc(100% - 44px); padding:14px 18px 22px; overflow-y:auto; }
-    .fx-window h5{ position:absolute; left:18px; top:14px; z-index:1; margin:0; font:200 min(17cqi, 74px)/1.08 "M PLUS 1", "Hiragino Sans", "Noto Sans JP", sans-serif; letter-spacing:-.04em; }
+    .fx-window h5{ position:absolute; left:18px; top:14px; z-index:1; margin:0; font:200 min(17cqi, 62px)/1.08 "M PLUS 1", "Hiragino Sans", "Noto Sans JP", sans-serif; letter-spacing:-.04em; }
 
     /* 窓：はみ出した写真をかくす */
     .fx-window .win{ position:relative; overflow:hidden; view-timeline:--fx-window-w block; }
@@ -618,7 +603,7 @@ shown({
 
     .fx-window figure{ display:grid; margin:0; }
     .fx-window figcaption{ font-size:12px; line-height:1.6; }
-    .fx-window .east{ grid-template-columns:1fr 56%; align-items:end; gap:12px; } .fx-window .east .win{ height:176px; grid-column:2; grid-row:1; }
+    .fx-window .east{ grid-template-columns:1fr 56%; align-items:end; gap:12px; } .fx-window .east .win{ height:180px; grid-column:2; grid-row:1; }
     .fx-window .south{ margin:44px 0 0 -18px; width:86%; gap:8px; } .fx-window .south .win{ height:128px; } .fx-window .south figcaption{ padding-left:18px; }
     .fx-window .west{ margin-top:44px; grid-template-columns:1fr 42%; align-items:end; gap:12px; direction:rtl; } .fx-window .west .win{ height:178px; } .fx-window .west figcaption{ direction:ltr; }
     .fx-window label{ display:flex; align-items:center; gap:7px; height:44px; margin:0 18px; border-top:1px solid rgb(38 48 46 / .35); font-size:12px; cursor:pointer; }
@@ -657,7 +642,7 @@ shown({
 shown({
   cls:'fx-shrink', h:250, name:'大きな題が縮んで、左上に残る', en:'hero title shrinks into header on scroll', tags:['見出し','CSSだけ'], hint:'中をスクロール',
   desc:'最初の画面いっぱいの題が、<b>送った分だけ縮んで、左上の店名になる</b>。大きな題とヘッダーの店名を2つ置かずに、1つの字でつなげられる。工房、美術館、ブランドのトップに。文字の大きさでなく <code>scale</code> で縮めると、なめらかに動く。',
-  prompt:'織物工房「いとへん」のトップで、幅いっぱいの大きな題を、送ると縮んで左上に残るようにして。題は position: sticky の細いヘッダーの中に置き、基準の点（transform-origin）は左上。CSSの scroll-timeline で、はじめの130px を送る間に scale(1) から scale(.25) へ。その下に、布の写真・名前・値段を縦に並べて。上へもどすと、また大きくなるように。',
+  prompt:'織物工房「いとへん」のトップで、幅いっぱいの題を、送ると縮んで左上に残るようにして。題は position: sticky の細いヘッダーの中に置き、基準の点は左上。CSSの scroll-timeline で、はじめの130px の間に scale(1) から .25 へ。下に布の写真・名前・値段を並べ、もどすとまた大きくなるように。',
   head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;900&display=swap&text=%E3%81%84%E3%81%A8%E3%81%B8%E3%82%93%E5%86%AC%E3%81%AE%E5%B8%83%E3%80%80%E5%85%A812%E7%A8%AE%E6%9D%89%E7%B6%BE%E6%AF%9B0%EF%BC%85m%206%2C%E5%86%86%E6%96%9C%E3%82%81%E7%B6%BF%E3%83%BB439%E5%B9%B3%E7%B9%94%E3%82%8A%E9%BA%BB">`,
   html:`
@@ -687,7 +672,8 @@ shown({
     .fx-shrink canvas{ width:100%; height:112px; margin-bottom:7px; }
     .fx-shrink b{ font-size:17px; font-weight:900; }
     .fx-shrink span{ font-size:12px; }
-    .fx-shrink .view{ outline:0; } .fx-shrink:has(.view:focus-visible)::after{ content:""; position:absolute; inset:4px; z-index:3; border:2px solid var(--ink); pointer-events:none; }`,
+    .fx-shrink .view:focus-visible{ outline:2px solid var(--ink); outline-offset:-6px; }   /* 写真の下にかくれるので、同じ枠を上にも描く */
+    .fx-shrink:has(.view:focus-visible)::after{ content:""; position:absolute; inset:4px; z-index:3; border:2px solid var(--ink); pointer-events:none; }`,
   js:(root) => {
     // 絵：自分のサイトでは、canvas を布の写真（img）に替える。糸を1本ずつ、上と下に組んで描く
     const under = {
@@ -718,7 +704,7 @@ shown({
 shown({
   cls:'fx-dissolve', h:250, name:'止まったまま、場面がとけ替わる', en:'pinned crossfade on scroll', tags:['ブランド','物語'], hint:'中をスクロール',
   desc:'画面を止めておき、<b>送った分だけ、次の写真がうっすら重なって場面が替わる</b>。3つほどの物を、同じ強さで順に見せたい時に。1場面に送る長さは、画面1枚分より長くとる。急いで送る人のために、選んで行けるボタンも置く。',
-  prompt:'線香「雪・月・花」の紹介を、画面を止めたまま場面だけが替わる形で作って。3枚の写真を position: sticky の枠に重ね、900px 送る間に、CSSの scroll-timeline と animation-range で、次の写真の透明度を0から1へ。大きな漢字1字と値段は、前の字が消えてから次を出す。右下に「雪 月 花」のボタンを置き、押すとその場面まで送って。',
+  prompt:'線香「雪・月・花」の紹介を、止まったまま場面が替わる形で作って。3枚の写真を position: sticky の枠に重ね、900px 送る間に、CSSの scroll-timeline と animation-range で、次の写真をうっすら重ねる。大きな漢字1字と値段は、前が消えてから次を出す。右下のボタンでも場面を選べるように。',
   head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&display=swap&text=%E9%9B%AA%E6%9C%88%E8%8A%B1%E8%96%84%E8%8D%B7%E3%81%A8%E3%80%81%E3%81%B2%E3%81%AE%E3%81%8D30%E6%9C%AC%E3%80%801%2C8%E5%86%86%E7%99%BD%E6%AA%80%E3%81%A0%E3%81%9126%E6%A1%9C%E8%91%89%E8%9C%9C">`,
   html:`
@@ -762,7 +748,8 @@ shown({
     .fx-dissolve button{ width:44px; height:44px; padding:0; border:0; background:none; font-size:15px; opacity:.75; cursor:pointer; }
     .fx-dissolve button[aria-current]{ opacity:1; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:7px; }
     .fx-dissolve button:focus-visible{ outline:2px solid var(--text); outline-offset:-4px; opacity:1; }
-    .fx-dissolve .view{ outline:0; } .fx-dissolve:has(.view:focus-visible)::after{ content:""; position:absolute; inset:4px; z-index:3; border:2px solid var(--text); pointer-events:none; }`,
+    .fx-dissolve .view:focus-visible{ outline:2px solid var(--text); outline-offset:-6px; }   /* 写真の下にかくれるので、同じ枠を上にも描く */
+    .fx-dissolve:has(.view:focus-visible)::after{ content:""; position:absolute; inset:4px; z-index:3; border:2px solid var(--text); pointer-events:none; }`,
   js:(root) => {
     const view = root.querySelector('.view'), buttons = [...root.querySelectorAll('button')], stops = [0, .51, 1];
     const room = () => view.scrollHeight - view.clientHeight;
@@ -773,87 +760,49 @@ shown({
 
     // 絵：自分のサイトでは、ここから下を消して、canvas を写真（img）に替える
     const W = 560, H = 250, d = Math.min(1.5, devicePixelRatio), [snow, moon, flower] = root.querySelectorAll('canvas');
-    const random = (x, y = 0) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+    const random = (x, y = 0) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * Math.max(0, Math.min(1, t)));
     const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g); return (random(i, j) * (1 - u) + random(i + 1, j) * u) * (1 - v) + (random(i, j + 1) * (1 - u) + random(i + 1, j + 1) * u) * v; };
     const cloud = (x, y) => { let s = 0; for (let k = 0, a = .5; k < 5; k++, a *= .52, x = x * 2.03 + 11, y = y * 2.03 + 5) s += a * noise(x, y); return s; };
-    const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * Math.max(0, Math.min(1, t)));
     const paint = (canvas, color, wide = W, high = H) => {
-      const w = canvas.width = wide * d, h = canvas.height = high * d, g = canvas.getContext('2d'), image = g.createImageData(w, h);
-      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++){ const c = color(i / d, j / d), n = (Math.random() - .5) * 7; image.data.set([c[0] + n, c[1] + n, c[2] + n, c[3] ?? 255], (j * w + i) * 4); }
-      g.putImageData(image, 0, 0); g.scale(d, d);
-      return g;
+      const w = canvas.width = wide * d, h = canvas.height = high * d, g = canvas.getContext('2d'), image = g.createImageData(w, h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++){ const c = color(i / d, j / d), n = (Math.random() - .5) * 7; image.data.set([c[0] + n, c[1] + n, c[2] + n, c[3] ?? 255], (j * w + i) * 4); } g.putImageData(image, 0, 0); g.scale(d, d); return g;
     };
-    const dot = (g, x, y, r, color) => { const f = g.createRadialGradient(x, y, 0, x, y, r); f.addColorStop(0, color); f.addColorStop(.45, color); f.addColorStop(1, color.replace(/[\d.]+\)$/, '0)')); g.fillStyle = f; g.fillRect(x - r, y - r, r * 2, r * 2); };
-
-    // 雪：日が落ちたあとの林。奥の木ほど、うすくかすむ
-    const fir = (x, y, k, base, tall, gap) => {   // 木の形の内がわなら正の数
-      let best = -9;
-      for (let i = Math.floor(x / gap) - 1; i <= Math.floor(x / gap) + 1; i++){
-        const h = tall * (.5 + .5 * random(i, k + 7)), u = (y - base + h) / h, twig = noise(x * .16 + i * 9, y * .42 + i * 5) * .75 + noise(x * .6, y * 1.1) * .4;
-        if (u > 0) best = Math.max(best, h * .23 * u ** .9 * (.42 + .8 * twig) + .4 - Math.abs(x - (i + .2 + .6 * random(i, k + 1)) * gap));
-      }
-      return best;
-    };
+    const dot = (g, x, y, r, color) => { const f = g.createRadialGradient(x, y, 0, x, y, r); f.addColorStop(.45, color); f.addColorStop(1, color.replace(/[\d.]+\)$/, '0)')); g.fillStyle = f; g.fillRect(x - r, y - r, r * 2, r * 2); };
+    // 雪：日が落ちたあとの林。奥の木ほど、うすくかすむ（fir は、木の形の内がわなら正の数）
+    const fir = (x, y, k, base, tall, gap) => Math.max(...[-1, 0, 1].map((q) => {
+      const i = Math.floor(x / gap) + q, h = tall * (.5 + .5 * random(i, k + 7)), u = (y - base + h) / h, twig = noise(x * .16 + i * 9, y * .42 + i * 5) * .75 + noise(x * .6, y * 1.1) * .4;
+      return u > 0 ? h * .23 * u ** .9 * (.42 + .8 * twig) + .4 - Math.abs(x - (i + .2 + .6 * random(i, k + 1)) * gap) : -9;
+    }));
     const s = paint(snow, (x, y) => {
-      let c = mix([44, 60, 88], [168, 164, 172], (y / 165) ** 1.5);
-      c = mix(c, [120, 134, 156], fir(x, y, 1, 156, 50, 9) * .5 + .5); c = mix(c, [82, 100, 124], fir(x, y, 2, 164, 74, 17) * .7 + .5); c = mix(c, [34, 48, 68], fir(x, y, 3, 176, 118, 41) + .5);
-      c = mix(c, [150, 156, 170], (y - 96) / 80 * .5 * noise(x / 70, 3));
-      const top = 166 + 9 * Math.sin(x / 90 + 1) + noise(x / 14, 5) * 2, roll = cloud(x / 120, y / 24), cast = noise((x + (y - top) * 2.1) / 21, 40) * noise((x + (y - top) * 2.1) / 7, 60 + y / 60);
-      let g = mix([178, 190, 208], [52, 70, 98], (y - top) / 92 + (roll - .45) * .7);
-      g = mix(g, [44, 62, 92], Math.min(.7, Math.max(0, cast - .16) * 2.6) * Math.min(1, (y - top) / 5));   // 手前にのびる木の影
-      return mix(c, g, y - top + .5);
+      const top = 166 + 9 * Math.sin(x / 90 + 1) + noise(x / 14, 5) * 2, slant = x + (y - top) * 2.1, cast = noise(slant / 21, 40) * noise(slant / 7, 60 + y / 60);   // cast：手前にのびる木の影
+      let c = mix([44, 60, 88], [168, 164, 172], (y / 165) ** 1.5); [[[120, 134, 156], 1, 156, 50, 9], [[82, 100, 124], 2, 164, 74, 17], [[34, 48, 68], 3, 176, 118, 41]].forEach(([color, ...tree]) => { if (y < 180) c = mix(c, color, fir(x, y, ...tree) + .5); });
+      const ground = mix([178, 190, 208], [52, 70, 98], (y - top) / 92 + (cloud(x / 120, y / 24) - .45) * .7);
+      return mix(mix(c, [150, 156, 170], (y - 96) / 160 * noise(x / 70, 3)), mix(ground, [44, 62, 92], Math.min(.7, Math.max(0, cast - .16) * 2.6) * Math.min(1, (y - top) / 5)), y - top + .5);
     });
     for (let k = 0; k < 230; k++){ const near = random(k, 3) ** 9; dot(s, random(k, 1) * W, random(k, 2) * H, .7 + near * 7, 'rgba(240,244,250,' + (.8 - near * .55) + ')'); }
-
     // 月：表面の高さ（くぼみと、ざらつき）のかたむきから、光を計算する
     const holes = Array.from({ length:150 }, (_, k) => { const a = random(k, 5) * 7, r = Math.sqrt(random(k, 6)) * .97; return [Math.cos(a) * r, Math.sin(a) * r, .012 + .085 * random(k, 8) ** 5]; });
     const rough = (u, v) => holes.reduce((z, [a, b, q]) => { const e = Math.hypot(u - a, v - b) / q; return e > 2 ? z : z + q * (e < 1 ? .3 * e ** 4 - .22 : .08 * (2 - e) ** 3); }, cloud(u * 9 + 3, v * 9 + 7) * .035);
     paint(moon, (x, y) => {
-      const u = (x - 366) / 80, v = (y - 100) / 80, r = Math.hypot(u, v), mist = cloud(x / 150 + 3, y / 30 + 8);
-      let c = mix([8, 12, 20], [30, 38, 48], y / 250 + Math.exp(-r * 1.1) * .9);
-      if (r < 1.02){
-        const z = Math.sqrt(Math.max(0, 1 - r * r)), n = rough(u, v), dx = (rough(u + .008, v) - n) / .008, dy = (rough(u, v + .008) - n) / .008;
-        const light = Math.max(0, (u - dx * .8) * -.7 + (v - dy * .8) * -.3 + z * .65), sea = cloud(u * 1.25 + 9.4, v * 1.25 + 4) + (cloud(u * 6, v * 6 + 2) - .48) * .3;
-        c = mix(c, mix([112, 110, 108], [236, 228, 210], (sea - .4) * 5).map((q) => q * Math.min(1.1, light * 1.4 + .015)), (1 - r) * 80 + .5);
-      }
-      return mix(c, [66, 74, 86], (mist - .44) * 2.6 * Math.exp(-(((y - 156) / 34) ** 2)));
+      const u = (x - 366) / 80, v = (y - 100) / 80, r = Math.hypot(u, v), n = r < 1.02 ? rough(u, v) : 0, dx = r < 1.02 ? (rough(u + .008, v) - n) * 100 : 0, dy = r < 1.02 ? (rough(u, v + .008) - n) * 100 : 0;
+      const light = Math.max(0, (u - dx) * -.7 + (v - dy) * -.3 + Math.sqrt(Math.max(0, 1 - r * r)) * .65), sea = cloud(u * 1.25 + 9.4, v * 1.25 + 4) + (cloud(u * 6, v * 6 + 2) - .48) * .3; const c = mix(mix([8, 12, 20], [30, 38, 48], y / 250 + Math.exp(-r * 1.1) * .9), mix([112, 110, 108], [236, 228, 210], (sea - .4) * 5).map((q) => q * Math.min(1.1, light * 1.4 + .015)), (1 - r) * 80 + .5);
+      return mix(c, [66, 74, 86], (cloud(x / 150 + 3, y / 30 + 8) - .44) * 2.6 * Math.exp(-(((y - 156) / 34) ** 2)));
     });
-
-    // 花：花びら5枚の輪かくと、うねりから、色と影を決める
-    const petal = (u, v, k) => {   // u＝根元から先、v＝横。内がわなら正の数
-      const w = .5 * Math.sin(Math.min(1, Math.max(0, u) ** .82 * .97) * Math.PI) ** .62 * (.92 + .16 * noise(u * 3 + k * 9, 2)), tip = .985 - .1 * Math.exp(-(((v - .02 * (k % 3 - 1)) / .055) ** 2)) + (noise(v * 9 + k * 5, 4) - .5) * .05;
-      return u < 0 ? -9 : Math.min(w - Math.abs(v), tip - u);
-    };
-    const bloom = document.createElement('canvas'), R = 84, b = paint(bloom, (x, y) => {
-      let c = [252, 233, 231], cover = 0;
-      const px = x - 100, py = y - 100;
-      if (Math.hypot(px, py) < R * 1.1) for (let k = 0; k < 5; k++){
-        const a = k * Math.PI * .4 + (random(k, 5) - .5) * .16, u = (px * Math.cos(a) + py * Math.sin(a)) / R, v = (py * Math.cos(a) - px * Math.sin(a)) / R, inside = petal(u, v, k) * R;
-        c = mix(c, [120, 62, 84], Math.min(.42, (petal(u + .035 * Math.cos(a + .9), v + .05 * Math.sin(a + 2.2), k) * R + 5) * .05));   // 下の花びらに落ちる影
-        if (inside < -.5) continue;
-        const wave = (q) => noise(u * 2.2 + k * 7, (v + q) * 5 + k) + noise(u * 1.6 + k, (v + q) * 26 / (u + .5)) * .05, light = .95 + (wave(.04) - wave(0)) * .8 + v * .6 * Math.cos(a + 2.2) + (u - .55) * .16 * Math.cos(a - 4) - Math.exp(-u * 9) * .16;
-        const tone = mix(mix([176, 58, 96], [238, 176, 190], u * 3.4), [252, 233, 231], (u - .24) * 1.9), on = Math.min(1, inside + .5);
-        c = cover ? mix(c, tone.map((q, i) => q * Math.min(1.04, light + (i ? 0 : .04))), on) : tone.map((q) => q * Math.min(1.04, light));
-        cover = Math.max(cover, on);
-      }
-      return [...c, cover * 255];
-    }, 200, 200);
-    b.lineCap = 'round';   // しべ：細い糸と、先の小さな粒
-    for (let k = 0; k < 30; k++){
-      const a = k / 30 * 6.28 + random(k, 31) * .3, q = R * (.17 + random(k, 34) * .24), ex = 100 + Math.cos(a) * q, ey = 96 + Math.sin(a) * q;
-      [['rgba(120,40,70,.35)', 1.5], ['rgba(255,238,236,.95)', 0]].forEach(([color, down]) => { b.strokeStyle = color; b.lineWidth = .7; b.beginPath(); b.moveTo(100, 100); b.quadraticCurveTo(100 + Math.cos(a) * q * .6, 100 + Math.sin(a) * q * .5 + down, ex, ey + down); b.stroke(); });
-      dot(b, ex + .5, ey + 1, 2.2, 'rgba(110,50,50,.55)'); dot(b, ex, ey, 1.7, k % 3 ? 'rgba(226,168,74,1)' : 'rgba(250,214,140,1)');
+    // 花：花びら（u＝根元から先、v＝横）の輪かくと、うねりから、色と影を決める。1輪を、大きさ・向き・ぼけを変えて置く
+    const petal = (u, v, k) => u < 0 ? -9 : Math.min(.5 * Math.sin(Math.min(1, u ** .82 * .97) * Math.PI) ** .62 * (.92 + .16 * noise(u * 3 + k * 9, 2)) - Math.abs(v), .985 - .1 * Math.exp(-(((v - .02 * (k % 3 - 1)) / .055) ** 2)) + (noise(v * 9 + k * 5, 4) - .5) * .05 - u);
+    const bloom = document.createElement('canvas'), R = 84, b = paint(bloom, (x, y) => [0, 1, 2, 3, 4].reduce((c, k) => {
+      const a = k * Math.PI * .4 + (random(k, 5) - .5) * .16, u = ((x - 100) * Math.cos(a) + (y - 100) * Math.sin(a)) / R, v = ((y - 100) * Math.cos(a) - (x - 100) * Math.sin(a)) / R, on = Math.max(0, Math.min(1, petal(u, v, k) * R + .5));
+      const wave = (q) => noise(u * 2.2 + k * 7, (v + q) * 5 + k) + noise(u * 1.6 + k, (v + q) * 26 / (u + .5)) * .05, light = on && .95 + (wave(.04) - wave(0)) * .8 + v * .6 * Math.cos(a + 2.2) + (u - .55) * .16 * Math.cos(a - 4) - Math.exp(-u * 9) * .16;
+      const tone = mix(mix([176, 58, 96], [238, 176, 190], u * 3.4), [252, 233, 231], (u - .24) * 1.9).map((q, i) => q * Math.min(1.04, light + (i ? 0 : .04))), shade = Math.min(.42, (petal(u + .035 * Math.cos(a + .9), v + .05 * Math.sin(a + 2.2), k) * R + 5) * .05); return [...(c[3] ? mix(mix(c, [120, 62, 84], shade), tone, on) : tone).slice(0, 3), Math.max(c[3], on * 255)];
+    }, [0, 0, 0, 0]), 200, 200);
+    for (let k = 0; k < 30; k++){   // しべ：細い糸と、先の小さな粒
+      const a = k / 30 * 6.28 + random(k, 31) * .3, q = R * (.17 + random(k, 34) * .24), ex = 100 + Math.cos(a) * q, ey = 96 + Math.sin(a) * q; [['rgba(120,40,70,.35)', 1.5], ['rgba(255,238,236,.95)', 0]].forEach(([color, down]) => { b.strokeStyle = color; b.lineWidth = .7; b.beginPath(); b.moveTo(100, 100); b.quadraticCurveTo(100 + Math.cos(a) * q * .6, 100 + Math.sin(a) * q * .5 + down, ex, ey + down); b.stroke(); }); dot(b, ex + .5, ey + 1, 2.2, 'rgba(110,50,50,.55)'); dot(b, ex, ey, 1.7, k % 3 ? 'rgba(226,168,74,1)' : 'rgba(250,214,140,1)');
     }
-    // 1輪を、大きさ・向き・ぼけを変えて置く（奥ほど小さく、ぼかす）
     const f = paint(flower, (x, y) => mix([30, 20, 32], [92, 54, 70], cloud(x / 150, y / 90) * 1.7 - .35 - Math.max(0, y - 170) / 160));
-    [[300, 40, .3, 1, .8, 9, .5], [176, 30, .42, .2, .9, 7, .7], [284, 170, .36, 1.2, .72, 6, .7], [490, 34, .5, .4, .8, 5, .85], [556, 186, .7, 2, .8, 3, .95], [464, 190, .5, .9, .7, 1.6, 1], [380, 98, 1, .16, .9, 0, 1]].forEach(([x, y, size, turn, squash, blur, alpha]) => {
-      f.save(); f.translate(x, y); f.scale(size, size * squash); f.rotate(turn); f.globalAlpha = alpha; f.filter = blur ? 'blur(' + blur * d + 'px)' : 'none';
-      f.drawImage(bloom, -100, -100, 200, 200); f.restore();
-    });
+    [[300, 40, .3, 1, .8, 9, .5], [176, 30, .42, .2, .9, 7, .7], [284, 170, .36, 1.2, .72, 6, .7], [490, 34, .5, .4, .8, 5, .85], [566, 146, .62, 2, .8, 3, .95], [474, 176, .36, .9, .7, 1.6, 1], [380, 98, 1, .16, .9, 0, 1]].forEach(([x, y, size, turn, squash, blur, alpha]) => { f.save(); f.translate(x, y); f.scale(size, size * squash); f.rotate(turn); f.globalAlpha = alpha; f.filter = blur ? 'blur(' + blur * d + 'px)' : 'none'; f.drawImage(bloom, -100, -100, 200, 200); f.restore(); });
   },
   source:[['MDN animation-range', 'https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/animation-range'], ['Web Platform Status（scroll-driven animations）', 'https://webstatus.dev/features/scroll-driven-animations']], checked:SEEN,
   meta:[['使えるブラウザ', '2026年10月に、主なブラウザの全部がそろった。古いブラウザでは、3つの場面が縦に並ぶ']],
-}, [[330, 2000], [900, 2400], [900, 600], [330, 1400]], 310),
+}, [[430, 2200], [900, 2400], [900, 600], [430, 1400]], 459),
 
 /* ---------- 5. ななめに流れる写真の列 ---------- */
 shown({
@@ -887,11 +836,12 @@ shown({
     @supports (animation-timeline:scroll()){
       .fx-slant .view::after{ content:""; display:block; height:var(--length); }
       .fx-slant .wall div{ animation:fx-slant-flow linear both; animation-timeline:--fx-slant-t; }
-      .fx-slant .wall div:nth-child(even){ animation-direction:reverse; }
+      .fx-slant .wall div:nth-of-type(even){ animation-direction:reverse; }
     }
     @keyframes fx-slant-flow{ from{ transform:translateX(calc(var(--flow) / 2)); } to{ transform:translateX(calc(var(--flow) / -2)); } }
 
-    .fx-slant .view{ outline:0; } .fx-slant:has(.view:focus-visible)::after{ content:""; position:absolute; inset:4px; z-index:3; border:2px solid #101416; outline:2px solid #f6f7f7; pointer-events:none; }
+    .fx-slant .view:focus-visible{ outline:2px solid #101416; outline-offset:-6px; }   /* 写真の下にかくれるので、同じ枠を上にも描く */
+    .fx-slant:has(.view:focus-visible)::after{ content:""; position:absolute; inset:4px; z-index:3; border:2px solid #101416; outline:2px solid #f6f7f7; pointer-events:none; }
     @media (prefers-reduced-motion:reduce){ .fx-slant .wall div{ animation:none; } .fx-slant .view::after{ display:none; } }`,
   js:(root) => {
     // 絵：自分のサイトでは、js を全部消して、canvas を写真（img）に替える
@@ -924,13 +874,13 @@ shown({
 /* ---------- 6. 残り何分で読み終わるか ---------- */
 shown({
   cls:'fx-left', h:250, name:'残り何分で読み終わるか', en:'reading time left', tags:['読み物','時間'], hint:'中をスクロール',
-  desc:'読んだ所を棒で示す代わりに、<b>「あと何分」と時間で伝える</b>。残りの字数を、1分に読む字数で割って出す。コラム、取材記事、長い説明に。最後の1分は秒で見せると、読み切ろうという気持ちになる。速さは人によってちがうので、目安とわかる言い方に。',
+  desc:'読んだ所を棒で示す代わりに、<b>「あと何分」と時間で伝える</b>。残りの字数を、1分に読む字数で割って出す。コラム、取材記事、長い説明に。最後の1分は、秒で見せてもよい。読む速さは人によってちがうので、「約」を付けて目安と伝える。',
   prompt:'随筆「苔の時間」のページで、読み終わるまでの残り時間を左の細い柱に大きく出して。残りの字数÷1分400字で計算し、1分をきったら10秒ごと、読み終わったら「読了」に。柱は石の壁で、読んだ分だけ、下から苔がのびて石をおおう。右に本文を明朝で、行間を広く。',
   head:`<!-- 書体 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400&family=Zen+Old+Mincho&display=swap">`,
   html:`
     <div class="view" tabindex="0" role="region" aria-label="随筆。苔の時間">
-      <aside><canvas class="stone"></canvas><canvas class="moss"></canvas><p><span>あと</span><strong>2</strong><span>分</span></p></aside>
+      <aside><canvas class="stone"></canvas><canvas class="moss"></canvas><p><span>あと約</span><strong>2</strong><span>分</span></p></aside>
       <article>
         <h5>苔の時間</h5>
         <p>庭のすみに、苔が生えている。植えた覚えはない。日の当たらない、草もあきらめた場所に、いつのまにか広がっていた。</p>
@@ -962,7 +912,8 @@ shown({
     .fx-left article{ max-width:22em; padding:16px 16px 40px 18px; font-size:14px; line-height:2; }
     .fx-left h5{ margin:0 0 12px; font-size:22px; font-weight:400; line-height:1.4; }
     .fx-left article p{ margin:0; text-indent:1em; }
-    .fx-left .view{ outline:0; } .fx-left:has(.view:focus-visible)::after{ content:""; position:absolute; inset:4px; z-index:3; border:2px solid var(--ink); outline:2px solid var(--paper); pointer-events:none; }`,
+    .fx-left .view:focus-visible{ outline:2px solid var(--ink); outline-offset:-6px; }   /* 写真の下にかくれるので、同じ枠を上にも描く */
+    .fx-left:has(.view:focus-visible)::after{ content:""; position:absolute; inset:4px; z-index:3; border:2px solid var(--ink); outline:2px solid var(--paper); pointer-events:none; }`,
   js:(root) => {
     const perMinute = 400;   // 1分に読む字数（目安）
     const view = root.querySelector('.view'), article = root.querySelector('article'), label = root.querySelector('aside p'), [before, number, unit] = label.children;
