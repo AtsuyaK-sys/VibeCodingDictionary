@@ -25,6 +25,17 @@
 
 精査（まちがい・古い情報・足りない所）→ 候補を30件以上書き出す → 試作 → 点検（`tools/check.js` と、ブラウザで1280・320px）→ 直し → 保存。
 
-## 進み具合
+## 進み具合（2026年12月29日22時の時点）
 
-22時に、件数と結果をここへ書きます。途中の様子は `git log new/expand` で分かります。
+- **試作：49冊・1,694項目**（`tools/check.js` は問題0件、足した項目だけの点検も0件）。辞典全体は11,579項目。
+- **まだ試作が無い16冊**：3d、ai-daily、ai-map、data-analysis、deploy、glossary、hardware、learning、mobile-ui、motion-design、motion-signals、release、research、teamwork、tech-stack、testing。
+- 前からある中身も、公式の情報で確かめられたまちがい・古い情報だけを直した（38ファイル）。
+- 公開（`main`）はしていない。
+
+## 残っている事
+
+1. **画面での確認**：制作の間、計算が終わらない命令がPCをふさいで撮影が止まったため、ほとんどの試作は、まだ写真で見ていない（点検の道具だけを通した）。1280・320px、暗い表示、動きを減らす設定で見て直す。
+2. **別のAIの採点**：前の120件のような、作っていないAIの5観点の採点は、まだしていない。
+3. まだの16冊の精査・候補・試作。
+4. 受け持ちの外に残る古い情報：Sora（video.html の前書き、`data/ai.js`、`data/ai-b.js`）、remove.bg（`data/free-api-c.js`）、DOVA-SYNDROME の古い名前（`data/sound.js`、`data/video-c.js`）。直す前に、公式の情報で確かめる。
+5. 作者が見て、入れる・入れないを決める。その後で公開する。
