@@ -279,12 +279,12 @@ WD.item({
     const SIZE = 512, DEPTH = 9, canvas = document.createElement('canvas'), pen = canvas.getContext('2d'), sum = new Float32Array(SIZE * SIZE);
     canvas.width = canvas.height = SIZE;
     let seed = 77; const random = () => (seed = seed * 16807 % 2147483647) / 2147483647, TURN = Math.PI * 2;
-    // 水面の波：[横の数, 縦の数, ずれ, 強さ]。数が整数なので、端と端がぴったりつながる
-    const waves = Array.from({ length:16 }, () => { const way = random() * TURN, n = 2 + random() * 7, a = Math.round(Math.cos(way) * n), b = Math.round(Math.sin(way) * n); return [a, b, random() * TURN, 1 / Math.max(1, Math.hypot(a, b)) ** 1.25]; });
-    const RAYS = SIZE * 1.5;
+    // 水面の波16本：横の数 a、縦の数 b、ずれ、強さ。数が整数なので、端と端がぴったりつながる
+    const waves = Array.from({ length:16 }, () => { const way = random() * TURN, n = 2 + random() * 7, a = Math.round(Math.cos(way) * n), b = Math.round(Math.sin(way) * n); return { a, b, shift:random(), power:1 / Math.max(1, Math.hypot(a, b)) ** 1.25 }; });
+    const RAYS = SIZE * 1.5, COS = Float32Array.from({ length:4096 }, (_, i) => Math.cos(i / 4096 * TURN));      // cos の値は先に表にしておくと、速い
     for (let j = 0; j < RAYS; j++) for (let i = 0; i < RAYS; i++){
       let x = i / 1.5, y = j / 1.5, dx = 0, dy = 0;
-      for (const [a, b, shift, power] of waves){ const c = Math.cos((x * a + y * b) / SIZE * TURN + shift) * power; dx += c * a; dy += c * b; }
+      for (let k = 0; k < 16; k++){ const w = waves[k], c = COS[((x * w.a + y * w.b) / SIZE + w.shift) * 4096 & 4095] * w.power; dx += c * w.a; dy += c * w.b; }
       x = (x + dx * DEPTH + SIZE * 9) % SIZE; y = (y + dy * DEPTH + SIZE * 9) % SIZE;                       // 曲がった光が、底に当たる所
       const l = x | 0, t = y | 0, r = (l + 1) % SIZE, b = (t + 1) % SIZE, u = x - l, v = y - t;
       sum[t * SIZE + l] += (1 - u) * (1 - v); sum[t * SIZE + r] += u * (1 - v); sum[b * SIZE + l] += (1 - u) * v; sum[b * SIZE + r] += u * v;
