@@ -134,5 +134,125 @@ WD.item({
   meta:[['使えるブラウザ', '2022年3月から、主なブラウザの全部で使える']],
 }),
 
+/* ---------- 3. 助詞を小さく ---------- */
+WD.item({
+  cls:'fe-joshi', name:'「の」「は」だけ小さくする見出し', en:'smaller Japanese particles in headings', tags:['見出し','ポスター'], hint:'つまみを動かす',
+  desc:'大きな見出しの中の「の・は・を・に」などの<b>助詞だけを、少し小さくする</b>。伝えたい言葉が先に目に入り、行も引きしまる。下の線は、ほかの字とそろえる。短い見出しやポスター向きで、長い文や本文には使わない。',
+  prompt:'朝市のポスターの見出し「港の朝は早い。」で、助詞の「の」と「は」だけを64%の大きさにして。助詞は span で囲み、font-size を em で書き、下の線はほかの字とそろえて。開いた時は、同じ大きさから0.6秒で小さくなるように。つまみで50〜100%に変えられて、右に赤い鯛の絵を大きく置いて。',
+  head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap&text=%E6%B8%AF%E3%81%AE%E6%9C%9D%E3%81%AF%E6%97%A9%E3%81%84%E3%80%82">`,
+  html:`
+    <svg viewBox="0 0 220 130" aria-hidden="true">
+      <path class="fin" d="M52 34C74 2 128-4 160 30l-6 16-90 2zM92 104l6 24 40-22zM182 60l38-44c-8 30-8 62 2 96l-42-34z"/>
+      <path class="body" d="M4 74C22 34 76 14 128 30c26 8 46 20 66 34-18 20-38 34-66 42C76 120 26 108 4 74z"/>
+      <path class="belly" d="M10 82c22 26 70 32 112 22 20-5 34-12 48-22-34 10-70 14-104 10-22-3-40-6-56-10z"/>
+      <path class="line" d="M62 38c14 20 14 44 2 66M4 74c8 2 14 3 22 2M88 52q8 6 0 12M108 48q8 6 0 12M128 50q8 6 0 12M98 66q8 6 0 12M118 66q8 6 0 12M138 66q8 6 0 12"/>
+      <path class="fin" d="M74 78c12-6 26-4 34 6-10 6-24 6-34-6z"/>
+      <circle cx="38" cy="58" r="9" fill="#fff"/><circle cx="37" cy="58" r="5"/>
+    </svg>
+    <h5>港<i>の</i>朝<i>は</i><br>早い。</h5>
+    <p>日曜の朝市　5時30分から</p>
+    <label>助詞の大きさ<input type="range" min="50" max="100" value="64"><output>64%</output></label>`,
+  css:`
+    .fe-joshi{ --small:64; --sea:#a4dbe0; --navy:#0a2342; --tai:#e8402a; background:var(--sea); color:var(--navy); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+
+    /* ここが主役：助詞だけを小さくする。em で書くので、見出しの大きさを変えても比率が残る */
+    .fe-joshi i{ font-size:calc(var(--small) * .01em); font-style:normal; animation:fe-joshi-small .6s .7s cubic-bezier(.3,1.3,.5,1) backwards; }
+    @keyframes fe-joshi-small{ from{ font-size:1em; } }
+
+    .fe-joshi h5{ position:relative; margin:0; padding:8px 0 0 15px; font:400 60px/1.16 "Dela Gothic One", "Hiragino Sans", "Noto Sans JP", sans-serif; white-space:nowrap; }
+    .fe-joshi p{ position:absolute; left:17px; bottom:53px; margin:0; font-size:13px; font-weight:900; line-height:1.4; }
+
+    .fe-joshi svg{ position:absolute; left:max(168px, 100% - 146px); bottom:52px; width:172px; }
+    .fe-joshi .body{ fill:var(--tai); } .fe-joshi .fin{ fill:#b92a1b; } .fe-joshi .belly{ fill:#ffd9c7; }
+    .fe-joshi .line{ fill:none; stroke:#b92a1b; stroke-width:4; stroke-linecap:round; }
+
+    .fe-joshi label{ position:absolute; inset:auto 0 0; display:flex; align-items:center; gap:10px; height:44px; padding:0 15px; background:var(--navy); color:#fff; font-size:13px; font-weight:700; white-space:nowrap; }
+    .fe-joshi input{ flex:1; min-width:0; height:44px; margin:0; accent-color:var(--tai); cursor:pointer; }
+    .fe-joshi input:focus-visible{ outline:3px solid #fff; outline-offset:-6px; }
+    .fe-joshi output{ min-width:38px; text-align:right; font-variant-numeric:tabular-nums; }
+    @container (min-width:400px){ .fe-joshi h5{ font-size:66px; line-height:1.1; } .fe-joshi svg{ left:calc(100% - 206px); width:212px; } }
+    @media (prefers-reduced-motion:reduce){ .fe-joshi i{ animation:none; } }`,
+  js:(root) => {
+    const input = root.querySelector('input'), output = root.querySelector('output');
+    input.addEventListener('input', () => {
+      root.style.setProperty('--small', input.value);
+      output.textContent = input.value + '%';
+    });
+  },
+}),
+
+/* ---------- 4. 日本語と英数字の間 ---------- */
+WD.item({
+  cls:'fe-aki', name:'日本語と英語の間を、少しあける（text-autospace）', en:'text-autospace', tags:['和欧混植','新しめ'], hint:'あける・詰める',
+  desc:'「USB-Cで充電」のように、日本語と英語・数字が混ざる文で、<b>境目に1字の8分の1だけ、すき間を入れる</b>。半角の空白を打たなくてよいので、文を写しても空白が残らない。何も書かないと、詰まったまま。使えない古いブラウザでも、詰まって出るだけで読める。',
+  prompt:'ランタンの商品ページの説明文「LEDが40時間、USB-Cで充電、重さは390g。」で、日本語と英数字の間に、少しだけすき間をあけて。文の中に空白は打たず、CSSの text-autospace: normal を使って。ページ全体の本文に効くように、body に書いて。',
+  html:`
+    <svg viewBox="0 0 100 170" aria-hidden="true">
+      <path d="M22 62C10 8 90 8 78 62" fill="none" stroke="#1f3a2e" stroke-width="5"/>
+      <path class="dark" d="M30 40h40l8 16H22zM42 30h16v12H42zM24 128h52l8 16v16H16v-16z"/>
+      <path fill="#fff7dc" d="M27 58h46l5 68H22z"/>
+      <path fill="#ffd64a" d="M50 70c14 18 16 26 16 34a16 16 0 0 1-32 0c0-8 2-16 16-34z"/><path fill="#fff" d="M50 88c6 8 7 12 7 16a7 7 0 0 1-14 0c0-4 1-8 7-16z"/>
+      <path d="M39 58l-3 68M61 58l3 68" stroke="#1f3a2e" stroke-width="2.5"/><circle cx="50" cy="150" r="5" fill="#f28a1f"/>
+    </svg>
+    <h5>夜ふかしランタン</h5>
+    <p>LEDが40時間、<br>USB-Cで充電、<br>重さは390g。</p>
+    <fieldset>
+      <legend>和文と英数字の間</legend>
+      <label><input type="radio" name="fe-aki" value="open" checked><span>少しあける</span></label>
+      <label><input type="radio" name="fe-aki" value="tight"><span>詰まったまま</span></label>
+    </fieldset>`,
+  css:`
+    .fe-aki{ --tent:#f28a1f; --pine:#1f3a2e; --ink:#23150a; background:var(--tent); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+
+    /* ここが主役：日本語と英数字の境目に、すき間を入れる（何も書かないと、詰まったまま） */
+    .fe-aki p{ text-autospace:normal; }
+    .fe-aki.tight p{ text-autospace:no-autospace; }
+
+    .fe-aki h5{ margin:0; padding:15px 0 0 16px; font-size:15px; font-weight:900; line-height:1.5; }
+    .fe-aki p{ position:relative; width:max-content; margin:4px 0 0 16px; font-size:26px; font-weight:700; line-height:44px; }
+
+    /* 見本のため：できたすき間の下に、白い三角を置く */
+    .fe-aki mark{ position:absolute; width:12px; height:8px; margin:36px 0 0 -8px; background:#fff; clip-path:polygon(50% 0, 100% 100%, 0 100%); animation:fe-aki-in .4s calc(.5s + var(--i) * .1s) cubic-bezier(.3,1.6,.5,1) backwards; }
+    @keyframes fe-aki-in{ from{ opacity:0; transform:translateY(8px); } }
+
+    .fe-aki svg{ position:absolute; right:3px; bottom:44px; height:150px; }
+    .fe-aki .dark{ fill:var(--pine); }
+    .fe-aki fieldset{ position:absolute; inset:auto 0 0; display:flex; min-width:0; margin:0; padding:0; border:0; background:var(--pine); color:#fff; font-size:14px; font-weight:700; }
+    .fe-aki legend{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .fe-aki label{ position:relative; flex:1; cursor:pointer; }
+    .fe-aki input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+    .fe-aki label span{ display:grid; place-items:center; height:44px; }
+    .fe-aki input:checked + span{ background:#fff; color:var(--pine); box-shadow:inset 0 0 0 4px var(--pine); }
+    .fe-aki input:focus-visible + span{ outline:3px solid var(--tent); outline-offset:-4px; }
+    @container (min-width:400px){ .fe-aki h5{ font-size:17px; padding-left:24px; } .fe-aki p{ margin-left:24px; font-size:33px; } .fe-aki svg{ right:24px; } }
+    @media (prefers-reduced-motion:reduce){ .fe-aki mark{ animation:none; } }`,
+  js:(root) => {
+    const p = root.querySelector('p');
+
+    // 見本のため：日本語と英数字の境目をさがして、三角を置く
+    const show = () => {
+      root.querySelectorAll('mark').forEach((m) => m.remove());
+      if (root.classList.contains('tight') || !CSS.supports('text-autospace', 'normal')) return;
+      const base = p.getBoundingClientRect(), range = document.createRange(), marks = [];
+      [...p.childNodes].filter((n) => n.nodeType === 3).forEach((node) => {
+        const edge = /[ぁ-んァ-ヶ一-龠](?=[A-Za-z0-9])|[A-Za-z0-9](?=[ぁ-んァ-ヶ一-龠])/g;
+        for (let hit; (hit = edge.exec(node.data));){
+          range.setStart(node, hit.index + 1);
+          range.setEnd(node, hit.index + 2);
+          const box = range.getBoundingClientRect(), mark = document.createElement('mark');
+          mark.style.cssText = `left:${box.left - base.left}px; top:${Math.round((box.top + box.height / 2 - base.top - 22) / 44) * 44}px; --i:${marks.length}`;
+          marks.push(mark);
+        }
+      });
+      p.append(...marks);
+    };
+    root.addEventListener('change', (e) => { root.classList.toggle('tight', e.target.value === 'tight'); show(); });
+    document.fonts.ready.then(show);
+  },
+  source:[['MDN text-autospace（英語）', 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/text-autospace'], ['CSS Text Level 4（すき間の幅）', 'https://drafts.csswg.org/css-text-4/']], checked:SEEN,
+  meta:[['使えるブラウザ', 'normal は、Safari 18.4、Chrome・Edge 140、Firefox 145 から（2025年11月に、主なブラウザの全部がそろった）']],
+}),
+
 ] });
 })();
