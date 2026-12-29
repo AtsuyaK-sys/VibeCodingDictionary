@@ -215,5 +215,86 @@ WD.item({
     root.querySelector('input').addEventListener('input', (e) => map.setAttribute('scale', e.target.value));
   },
 }),
+
+/* ---------- 4. 凹凸に光を当てる ---------- */
+WD.item({
+  cls:'fe-emboss', name:'紙や布の凹凸に、光を当てる', en:'lighting a texture (feDiffuseLighting)', tags:['SVGフィルター','素材'], hint:'光を動かす',
+  desc:'絵の<b>濃さを高さとみなして、横から光を当てる</b>。インクを使わずに押した字や、布の織り目が、影だけで浮き上がる。光の向きを動かすと、影の付く側も変わる。紙や布の手ざわりを見せたい時に。',
+  prompt:'紙に型押しをする工房のトップで、白い紙に、インクなしで押した大きな「余白」の字を、光と影だけで見せて。SVGフィルターの feTurbulence で紙の目を作り、字の形を少しぼかして重ね、それを高さとして feDiffuseLighting で照らす。つまみと、紙に乗せたカーソルで光の向きが変わるように。麻布にも替えられるように。',
+  head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@800&display=swap&text=%E4%BD%99%E7%99%BD">`,
+  html:`
+    <svg class="sheet" role="img" aria-label="余白、という字を型押しした白い紙">
+      <filter id="fe-emboss-light" filterUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <!-- 素材の細かい凹凸。2枚を重ねると、麻布ではたて糸とよこ糸になる -->
+        <feTurbulence class="warp" type="fractalNoise" baseFrequency=".05" numOctaves="4" seed="2" result="warp"/>
+        <feTurbulence class="weft" type="fractalNoise" baseFrequency=".4" numOctaves="2" seed="7" result="weft"/>
+        <feComposite in="warp" in2="weft" operator="arithmetic" k2=".5" k3=".5" result="grain"/>
+        <!-- 型押しの形。ふちをぼかすと、丸みのある段になる -->
+        <feGaussianBlur in="SourceAlpha" stdDeviation="2.4" result="press"/>
+        <feComposite in="press" in2="grain" operator="arithmetic" k2=".6" k3=".2" result="height"/>
+        <!-- ここが主役：濃さを高さとみなして、azimuth の向きから照らす -->
+        <feDiffuseLighting in="height" surfaceScale="7" diffuseConstant="1.18" lighting-color="#eceae4"><feDistantLight azimuth="225" elevation="52"/></feDiffuseLighting>
+      </filter>
+      <text x="50%" y="54%" filter="url(#fe-emboss-light)">余白</text>
+    </svg>
+    <i class="shade"></i>
+    <p>型押しの工房</p>
+    <form>
+      <label><input type="radio" name="fe-emboss" value="paper" checked>紙</label>
+      <label><input type="radio" name="fe-emboss" value="linen">麻布</label>
+      <label class="turn">光の向き<input type="range" min="0" max="360" value="225"></label>
+    </form>`,
+  css:`
+    .fe-emboss{ --ink:#24292b; --light:225; background:#e7e6e1; color:var(--ink); }
+    .fe-emboss .sheet, .fe-emboss .shade{ position:absolute; inset:0; width:100%; height:calc(100% - 44px); }
+    .fe-emboss text{ font:800 min(41cqi, 160px)/1 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.04em; text-anchor:middle; dominant-baseline:central; }
+    /* 光から遠い側を、少し暗くする */
+    .fe-emboss .shade{ background:linear-gradient(calc(var(--light) * 1deg - 90deg), rgb(255 255 255/.28), rgb(255 255 255/0) 45%, rgb(30 36 40/.3)); pointer-events:none; }
+
+    .fe-emboss p{ position:absolute; left:14px; top:9px; margin:0; font-size:12px; font-weight:700; line-height:1.5; pointer-events:none; }
+    .fe-emboss form{ position:absolute; inset:auto 14px 0; display:flex; align-items:center; gap:10px; margin:0; font-size:12px; }
+    .fe-emboss label{ display:flex; align-items:center; gap:6px; min-width:44px; min-height:44px; white-space:nowrap; cursor:pointer; }
+    .fe-emboss input[type=radio]{ appearance:none; width:10px; height:10px; margin:0; border:1px solid var(--ink); border-radius:50%; }
+    .fe-emboss input:checked{ background:var(--ink); }
+    .fe-emboss .turn{ flex:1; gap:10px; }
+    .fe-emboss .turn input{ appearance:none; flex:1; min-width:0; height:44px; margin:0; background:linear-gradient(var(--ink) 0 0) center / 100% 1px no-repeat; cursor:pointer; }
+    .fe-emboss .turn input::-webkit-slider-thumb{ appearance:none; width:16px; height:16px; border-radius:50%; background:var(--ink); }
+    .fe-emboss .turn input::-moz-range-thumb{ width:16px; height:16px; border:0; border-radius:50%; background:var(--ink); }
+    .fe-emboss input:focus-visible{ outline:2px solid var(--ink); outline-offset:4px; }
+    .fe-emboss .turn input:focus-visible{ outline-offset:-6px; }`,
+  js:(root) => {
+    const sun = root.querySelector('feDistantLight'), range = root.querySelector('.turn input'), sheet = root.querySelector('.sheet');
+    const grain = { paper:['.05', '.4'], linen:['.55 .04', '.04 .55'] };   // 素材ごとの、凹凸の細かさ（横 たて）
+    let frame = 0;
+    const shine = (deg) => {
+      sun.setAttribute('azimuth', deg);
+      root.style.setProperty('--light', deg);
+      range.value = deg;
+    };
+    range.addEventListener('input', () => { cancelAnimationFrame(frame); shine(+range.value); });
+    // 紙の上では、カーソル（指）のある側から照らす
+    sheet.addEventListener('pointermove', (e) => {
+      cancelAnimationFrame(frame);
+      const r = sheet.getBoundingClientRect(), deg = Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI;
+      shine(Math.round((deg + 360) % 360));
+    });
+    root.querySelectorAll('[type=radio]').forEach((x) => x.addEventListener('change', () => {
+      ['.warp', '.weft'].forEach((k, i) => root.querySelector(k).setAttribute('baseFrequency', grain[x.value][i]));
+    }));
+
+    // 開いた時に1回だけ、光を左から右上へ回して見せる
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    let start;
+    const turn = (now) => {
+      start ??= now;
+      const t = Math.min((now - start) / 1800, 1), ease = t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
+      shine(Math.round(170 + ease * 130));
+      if (t < 1) frame = requestAnimationFrame(turn);
+    };
+    frame = requestAnimationFrame(turn);
+    return () => cancelAnimationFrame(frame);
+  },
+}),
 ] });
 })();
