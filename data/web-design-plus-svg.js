@@ -296,5 +296,74 @@ WD.item({
     return () => cancelAnimationFrame(frame);
   },
 }),
+
+/* ---------- 5. スタンプのかすれ ---------- */
+WD.item({
+  cls:'fe-stamp', name:'押すたびにちがう、スタンプのかすれ', en:'worn stamp ink (feTurbulence mask)', tags:['SVGフィルター','印刷'], hint:'つぎの日付を押す',
+  desc:'字の形から、細かい模様で<b>インクの付かない所を抜く</b>。模様の番号を1回ごとに替えるので、同じかすれは2度と出ない。インクが減るほど抜ける所が増える。受付の印や、回数券、古い印刷物の感じに。',
+  prompt:'図書館の返却日カードに、2週間おきの日付をゴム印で押す見本を作って。「日付を押す」で次の行に大きな青い数字が出て、押すたびにインクが減り、かすれていく。SVGフィルターの feTurbulence の模様で字を抜き、seed を毎回替えて。傾きも少しずつ変え、「インクを付ける」で元の濃さにもどして。',
+  head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600&display=swap&text=0123456789.">`,
+  html:`
+    <p>返却日<span>2週間かしだし</span></p>
+    <ol aria-live="polite"></ol>
+    <footer>
+      <button type="button" class="press">日付を押す</button>
+      <button type="button" class="ink">インクを付ける</button>
+      <i></i>
+    </footer>`,
+  css:`
+    .fe-stamp{ --paper:#e4e8ea; --ink:#1c3fae; --text:#1f2a33; --line:#aab4ba; background:var(--paper); color:var(--text); }
+    .fe-stamp p{ display:flex; justify-content:space-between; margin:0 14px; font-size:12px; line-height:32px; }
+    .fe-stamp ol{ height:153px; margin:0 14px; padding:0; border-top:1px solid var(--line); overflow:hidden; list-style:none; }
+    .fe-stamp li{ height:51px; border-bottom:1px solid var(--line); }
+    .fe-stamp b{ display:inline-block; margin-left:var(--shift); color:var(--ink); font:600 50px/55px Oswald, "Arial Narrow", "Yu Gothic UI", sans-serif; letter-spacing:-.01em; rotate:var(--lean); transform-origin:30% 50%; }
+
+    .fe-stamp footer{ display:flex; align-items:center; gap:4px; height:45px; padding:0 14px 0 6px; }
+    .fe-stamp button{ height:44px; padding:0 8px; border:0; background:none; font-size:13px; font-weight:700; cursor:pointer; }
+    .fe-stamp .press{ color:var(--ink); }
+    .fe-stamp button:focus-visible{ outline:2px solid var(--ink); outline-offset:-4px; }
+    /* インクの残り */
+    .fe-stamp footer i{ flex:1; height:3px; margin-left:8px; background:linear-gradient(var(--ink) 0 0) 0 0 / calc(var(--left, 1) * 100%) 100% no-repeat, var(--line); transition:background-size .4s cubic-bezier(.2,.7,.1,1); }`,
+  js:(root) => {
+    const list = root.querySelector('ol'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, timers = [];
+    const day = new Date(2027, 0, 9);
+    let ink = 1, count = 0;
+
+    const press = () => {
+      count++;
+      day.setDate(day.getDate() + 14);
+      const id = 'fe-stamp-' + count, row = document.createElement('li');
+      // ここが主役：大きなむらと細かい粒を混ぜ、しきい値より濃い所だけ、インクを抜く。ink が減るほど、しきい値が下がる
+      row.innerHTML =
+        '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="' + id + '" x="-5%" y="0" width="110%" height="100%" color-interpolation-filters="sRGB">' +
+          '<feTurbulence type="fractalNoise" baseFrequency=".03 .05" numOctaves="2" seed="' + count * 7 + '" result="blot"/>' +
+          '<feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" seed="' + count * 3 + '" result="grit"/>' +
+          '<feComposite in="blot" in2="grit" operator="arithmetic" k2=".5" k3=".5"/>' +
+          '<feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -14 0 0 0 ' + 14 * (.43 + .23 * ink) + '" result="touch"/>' +
+          '<feDisplacementMap in="SourceGraphic" in2="grit" scale="3" xChannelSelector="R" yChannelSelector="G"/>' +
+          '<feComposite in2="touch" operator="in"/>' +
+        '</filter></svg>' +
+        '<b style="filter:url(#' + id + '); --lean:' + (Math.sin(count * 5) * 2.2).toFixed(1) + 'deg; --shift:' + Math.round(20 + Math.sin(count * 3) * 16) + 'px">' +
+        String(day.getFullYear()).slice(2) + '. ' + (day.getMonth() + 1) + '. ' + day.getDate() + '</b>';
+      list.append(row);
+      ink = Math.max(0, ink - .3);
+      root.style.setProperty('--left', ink);
+      if (!calm) row.querySelector('b').animate([{ opacity:0, scale:1.16 }, { opacity:1, scale:.985, offset:.55 }, { opacity:1, scale:1 }], { duration:260, easing:'cubic-bezier(.5,0,.8,.4)' });
+      // 4行目からは、いちばん上の行を送り出す
+      if (list.children.length > 3){
+        list.firstElementChild.remove();
+        if (!calm) [...list.children].slice(0, 2).forEach((x) => x.animate({ transform:['translateY(51px)', 'none'] }, { duration:300, easing:'cubic-bezier(.2,.7,.1,1)' }));
+      }
+    };
+    root.querySelector('.press').addEventListener('click', press);
+    root.querySelector('.ink').addEventListener('click', () => { ink = 1; root.style.setProperty('--left', 1); });
+
+    // 開いた時に、3回押して見せる
+    press();
+    [700, 1300].forEach((ms) => calm ? press() : timers.push(setTimeout(press, ms)));
+    return () => timers.forEach(clearTimeout);
+  },
+}),
 ] });
 })();
