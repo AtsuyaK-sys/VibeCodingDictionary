@@ -127,7 +127,7 @@ NX.add('test', { before:'テストの落とし穴', title:'少ない人数でも
       $$(el, '.mk-ctl input').forEach((x) => { x.oninput = run; }); run(); },
     source:[['Nielsen Norman Group：Why You Only Need to Test with 5 Users', 'https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/']], checked:D },
   { name:'直す順番を、点で決める（ICE）', en:'ICE score', tags:['体験', '順番'],
-    desc:'直したい所がたくさんある時は、<b>効き目・確かさ・やりやすさ</b>を10点満点で付けてかけ算し、点の高い順に手を付けます。点は正しさでなく、理由を話すための物です。「確かさ」が低いなら、作る前に5人へ聞く、数字を見る、など点を上げる調べ物を先にします。',
+    desc:'直したい所がたくさんある時は、<b>効き目・確かさ・やりやすさ</b>を10点満点で付けてかけ算し、点の高い順に手を付けます。点は正しさでなく、理由を話すための物です。見本の「300点」などの境目は、ここで置いた目安です。「確かさ」が低いなら、作る前に5人へ聞く、数字を見る、など点を上げる調べ物を先にします。',
     prompt:'このサイトの改善の案を10個出して、効き目・確かさ・やりやすさを10点満点で付け、かけ算の高い順に並べて。点を付けた理由を1行ずつ。確かさが4点より低い案は、作る前に何を調べれば点が上がるかも書いて。上の2つだけ、今週の作業に分けて。',
     h:360, demo:`<div class="kt">${sliders(ICE)}<div class="kt-verdict res"></div></div>`,
     init:(el) => { const run = () => { const v = readS(el, ICE), s = v.i * v.c * v.e, low = v.c < 4;
