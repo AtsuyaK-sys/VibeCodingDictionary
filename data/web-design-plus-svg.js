@@ -181,11 +181,16 @@ WD.item({
   html:`
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
       <filter id="fe-koi-wave" x="0" y="0" width="100%" height="100%">
-        <feTurbulence type="fractalNoise" baseFrequency=".011 .03" numOctaves="2" seed="4" result="wave"/>
-        <feDisplacementMap in="SourceGraphic" in2="wave" scale="24" xChannelSelector="R" yChannelSelector="G"/>
+        <!-- 大きな波の模様で、絵をずらす -->
+        <feTurbulence type="fractalNoise" baseFrequency=".012 .032" numOctaves="1" seed="4" result="wave"/>
+        <feDisplacementMap in="SourceGraphic" in2="wave" scale="30" xChannelSelector="R" yChannelSelector="G" result="water"/>
+        <!-- 水面で光る、細い網の目 -->
+        <feTurbulence type="turbulence" baseFrequency=".014 .03" numOctaves="1" seed="8"/>
+        <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -5 0 0 0 .3" result="light"/>
+        <feMerge><feMergeNode in="water"/><feMergeNode in="light"/></feMerge>
       </filter>
     </svg>
-    <div class="wave"><div class="under">
+    <div class="pond"><div class="wave"><div class="under">
       <svg class="bed" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <g fill="#0b4a50"><ellipse cx="60" cy="70" rx="34" ry="22"/><ellipse cx="150" cy="240" rx="42" ry="24"/><ellipse cx="300" cy="60" rx="46" ry="26"/><ellipse cx="350" cy="210" rx="38" ry="26"/><ellipse cx="230" cy="150" rx="30" ry="18"/></g>
         <g fill="#1d7472"><ellipse cx="100" cy="96" rx="22" ry="14"/><ellipse cx="38" cy="200" rx="30" ry="18"/><ellipse cx="210" cy="50" rx="26" ry="15"/><ellipse cx="270" cy="236" rx="34" ry="18"/><ellipse cx="340" cy="130" rx="20" ry="13"/><ellipse cx="110" cy="180" rx="18" ry="11"/></g>
@@ -204,29 +209,30 @@ WD.item({
         <path fill="none" stroke="#c87b0c" stroke-width="2" stroke-linecap="round" d="M128 40H72"/>
         <circle cx="173" cy="25" r="3" fill="#1a1a1a"/><circle cx="173" cy="55" r="3" fill="#1a1a1a"/>
       </svg>
-    </div></div>
+    </div></div></div>
     <svg class="leaf" viewBox="0 0 120 90" aria-hidden="true"><path fill="#08363a" opacity=".5" d="M66 50l44-12a46 30 0 1 1-16-18z"/><path fill="#8fc24a" d="M60 40l44-12a46 30 0 1 1-16-18z"/><path fill="none" stroke="#5f9430" stroke-width="2" d="M60 40L18 32M60 40L28 58M60 40l2 26M60 40l30 14M60 40L46 14"/></svg>
     <h5>錦鯉の品評会<span>十月二十四日　日曜</span></h5>
-    <label>波の強さ<input type="range" min="0" max="48" value="24"></label>`,
+    <label>波の強さ<input type="range" min="0" max="60" value="30"></label>`,
   css:`
-    .fe-koi{ --deep:#0f5f60; --leaf:#8fc24a; background:var(--deep); color:#fff; }
+    .fe-koi{ --deep:#0f5f60; --shade:#08363a; --leaf:#8fc24a; background:var(--deep); color:#fff; }
 
     /* ここが主役：模様の付いた外側を動かし、中の絵は反対へ同じだけ動かす。絵は止まったまま、波だけが流れる */
+    .fe-koi .pond{ position:absolute; inset:0; overflow:hidden; }
     .fe-koi .wave{ position:absolute; inset:-70px; filter:url(#fe-koi-wave); animation:fe-koi-x 8s ease-in-out infinite alternate, fe-koi-y 5s ease-in-out -2s infinite alternate; }
     .fe-koi .under{ position:absolute; inset:0; animation:fe-koi-x 8s ease-in-out infinite alternate, fe-koi-y 5s ease-in-out -2s infinite alternate; --x:-1; }
     @keyframes fe-koi-x{ from{ translate:calc(var(--x, 1) * -48px); } to{ translate:calc(var(--x, 1) * 48px); } }
     @keyframes fe-koi-y{ from{ transform:translateY(calc(var(--x, 1) * -40px)); } to{ transform:translateY(calc(var(--x, 1) * 40px)); } }
 
     .fe-koi .bed{ position:absolute; inset:0; width:100%; height:100%; }
-    .fe-koi .koi{ position:absolute; width:176px; overflow:visible; filter:drop-shadow(6px 12px 3px rgb(3 34 38/.45)); }
-    .fe-koi .one{ left:76px; top:142px; rotate:-24deg; animation:fe-koi-swim 9s ease-in-out infinite alternate; }
-    .fe-koi .two{ left:calc(50% - 30px); top:206px; width:132px; rotate:-158deg; animation:fe-koi-swim 11s ease-in-out -4s infinite alternate; }
+    .fe-koi .koi{ position:absolute; width:190px; overflow:visible; filter:drop-shadow(6px 12px 3px rgb(3 34 38/.45)); }
+    .fe-koi .one{ left:calc(50% - 142px); top:168px; rotate:-14deg; animation:fe-koi-swim 9s ease-in-out infinite alternate; }
+    .fe-koi .two{ left:calc(50% - 90px); top:92px; width:134px; rotate:172deg; animation:fe-koi-swim 11s ease-in-out -4s infinite alternate; }
     @keyframes fe-koi-swim{ to{ transform:translateX(58px) rotate(-7deg); } }
 
     .fe-koi .leaf{ position:absolute; left:-26px; top:-16px; width:120px; }
-    .fe-koi h5{ position:absolute; right:14px; top:14px; margin:0; font:600 23px/1.3 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:.1em; writing-mode:vertical-rl; }
+    .fe-koi h5{ position:absolute; right:0; top:0; bottom:0; margin:0; padding:16px 14px; background:var(--shade); font:600 23px/1.3 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:.1em; writing-mode:vertical-rl; }
     .fe-koi h5 span{ display:block; font-size:13px; letter-spacing:.12em; }
-    .fe-koi label{ position:absolute; left:0; bottom:0; display:flex; align-items:center; gap:10px; height:44px; padding:0 14px; background:#08363a; font-size:13px; font-weight:700; }
+    .fe-koi label{ position:absolute; left:0; bottom:0; display:flex; align-items:center; gap:10px; width:100%; height:44px; padding:0 14px; background:var(--shade); font-size:13px; font-weight:700; }
     .fe-koi input{ width:120px; height:44px; margin:0; accent-color:var(--leaf); cursor:pointer; }
     .fe-koi input:focus-visible{ outline:3px solid #fff; outline-offset:-3px; }
     @media (prefers-reduced-motion:reduce){ .fe-koi *{ animation:none !important; } }`,
