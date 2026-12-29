@@ -237,6 +237,7 @@ WD.item({
     canvas.addEventListener('pointerdown', (e) => { if (e.button || now) return; canvas.setPointerCapture(e.pointerId); start(); keep(); if (typed){ typed = field.value = ''; ink = []; } now = []; ink.push(now); write(e); });
     canvas.addEventListener('pointermove', (e) => { if (now) write(e); });
     ['pointerup', 'pointercancel'].forEach((type) => canvas.addEventListener(type, () => { now = null; }));
+    canvas.addEventListener('touchstart', (e) => e.preventDefault(), { passive:false });   // 指ではやく払ったすぐあとに押したボタンを、ブラウザが無視しないようにする
     field.addEventListener('input', () => {
       start(); if (!typed !== !field.value) keep(); typed = field.value; if (typed && ink.length) say.textContent = '手書きは残してあります';
       draw(); document.fonts.load('600 48px "Klee One"', typed).then(() => draw(), () => 0);
