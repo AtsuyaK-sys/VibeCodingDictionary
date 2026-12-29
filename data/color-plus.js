@@ -189,10 +189,10 @@ WD.item({
 
     .fe-aki fieldset{ position:absolute; inset:auto 20px 0; display:flex; gap:22px; min-width:0; margin:0; padding:0; border:0; border-top:1px solid #11191d40; font-size:13px; }
     .fe-aki legend{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-    .fe-aki label{ position:relative; cursor:pointer; }
+    .fe-aki label{ position:relative; margin:0 -8px; cursor:pointer; }
     .fe-aki input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
-    .fe-aki label span{ display:grid; place-items:center; height:44px; margin-top:-1px; border-top:2px solid transparent; }
-    .fe-aki input:checked + span{ border-color:var(--ink); font-weight:700; }
+    .fe-aki label span{ display:grid; place-items:center; height:44px; margin-top:-1px; padding:0 8px; }
+    .fe-aki input:checked + span{ background:linear-gradient(var(--ink) 0 0) 8px 0 / calc(100% - 16px) 2px no-repeat; font-weight:700; }
     .fe-aki input:focus-visible + span{ outline:2px solid var(--glow); outline-offset:-4px; }
     @container (min-width:380px){ .fe-aki p{ margin-top:32px; font-size:8.6cqw; } }
     @media (prefers-reduced-motion:reduce){ .fe-aki mark{ animation:none; } }`,
@@ -334,6 +334,66 @@ WD.item({
     inputs.forEach((x) => { x.checked = x.value === now; });
   },
   source:[['MDN 段組みレイアウト', 'https://developer.mozilla.org/ja/docs/Web/CSS/Guides/Multicol_layout'], ['Web Platform Status（段組み）', 'https://webstatus.dev/features/multi-column']], checked:SEEN,
+}),
+
+] });
+
+/* ==================== 色 ==================== */
+WD.add('theory', { title:'色を、画面の中で働かせる', note:'色は、1色だけで見る時と、画面に置いた時で、見え方が変わります。明るさ・写真・となりの色・見る人の目まで入れて、決め方を6つの場面で試せます。', items:[
+
+/* ---------- 7. OKLCH ---------- */
+WD.item({
+  cls:'fe-oklch', name:'明るさをそろえて、色を選ぶ（OKLCH）', en:'OKLCH perceptual lightness', tags:['OKLCH','色数の多い画面'], hint:'左下を押す',
+  desc:'HSL の「明るさ」は、数字が同じでも、<b>黄や水色は明るく、青は暗く見える</b>。OKLCH の1つ目の数字は、見た目の明るさに近い。そろえておけば、色を何色に増やしても、上の白い字が同じように読める。分類の色や、色ちがいの商品に。',
+  prompt:'絹糸の色見本を、24色ならべて。上の段は hsl(色相 60% 60%)、下の段は oklch(60% 0.1 色相) で、色相だけを15度ずつ変えて。どちらの段にも、同じ大きな白い字を重ねて、読みやすさを比べられるようにして。ボタンを押すと、色を抜いて「明るさだけ」にして見せて。',
+  html:`
+    <section class="one"><h5>HSL<span>明るさ 60%</span></h5><p>きぬいと</p></section>
+    <section class="two"><h5>OKLCH<span>明るさ 60%</span></h5><p>きぬいと</p></section>
+    <button type="button" aria-pressed="false">明るさだけ</button>`,
+  css:`
+    .fe-oklch{ --ground:#16171b; --text:#e4e4de; }
+
+    /* ここが主役：色相（--h）だけを変える。1つ目の数字（明るさ）は、全部同じ */
+    .fe-oklch .one i{ --c:hsl(var(--h) 60% 60%); }
+    .fe-oklch .two i{ --c:oklch(60% .1 var(--h)); }
+
+    .fe-oklch i{ background-color:var(--c); transition:background-color .7s cubic-bezier(.65,0,.35,1); }
+    .fe-oklch.gray i{ background-color:oklch(from var(--c) l 0 0); }   /* 色を抜いて、明るさだけ残す */
+
+    /* 巻いた絹糸：まるみの陰と、ななめの細い糸 */
+    .fe-oklch i{ flex:1; background-image:repeating-linear-gradient(6deg, #0000002e 0 .6px, #0000 .6px 2.2px), linear-gradient(90deg, #00000052, #0000 34%, #ffffff30 50%, #0000 66%, #0000005c); }
+    .fe-oklch p{ position:relative; display:flex; height:64px; margin:0; overflow:hidden; }
+    .fe-oklch p b{ position:absolute; inset:0; display:grid; place-items:center; color:#fff; font:500 56px/1 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:.06em; }
+
+    .fe-oklch{ background:var(--ground); color:var(--text); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif; font-weight:500; }
+    .fe-oklch h5{ display:flex; justify-content:space-between; margin:0; padding:0 18px; font:inherit; font-size:12px; line-height:28px; }
+    .fe-oklch button{ position:absolute; left:8px; bottom:0; height:44px; padding:0 10px; border:0; background:none; color:inherit; font-size:13px; font-weight:500; cursor:pointer; }
+    .fe-oklch button::before{ content:""; display:inline-block; width:12px; height:12px; margin-right:9px; border:1px solid; border-radius:50%; vertical-align:-1px; background:linear-gradient(90deg, currentColor 50%, #0000 0); transition:transform .4s cubic-bezier(.2,.7,.1,1); }
+    .fe-oklch button[aria-pressed=true]::before{ transform:rotate(180deg); }
+    .fe-oklch button:focus-visible{ outline:2px solid var(--text); outline-offset:-5px; }
+    @media (prefers-reduced-motion:reduce){ .fe-oklch :is(i, button::before){ transition:none; } }`,
+  js:(root) => {
+    const button = root.querySelector('button'), COLORS = 24;
+    root.querySelectorAll('p').forEach((p) => {
+      const word = document.createElement('b');
+      word.textContent = p.textContent;
+      const bars = Array.from({ length:COLORS }, (_, k) => {
+        const bar = document.createElement('i');
+        bar.style.setProperty('--h', k * 360 / COLORS);
+        return bar;
+      });
+      p.replaceChildren(...bars, word);
+    });
+    const gray = (on) => { root.classList.toggle('gray', on); button.setAttribute('aria-pressed', String(on)); };
+
+    // 見本のため：開いた時に1回だけ、色を抜いて、もどす
+    const quiet = matchMedia('(prefers-reduced-motion:reduce)').matches, timers = quiet ? [] : [setTimeout(gray, 900, true), setTimeout(gray, 2700, false)];
+    const stop = () => timers.forEach(clearTimeout);
+    button.addEventListener('click', () => { stop(); gray(button.getAttribute('aria-pressed') !== 'true'); });
+    return stop;
+  },
+  source:[['MDN oklch()', 'https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Values/color_value/oklch'], ['Web Platform Status（Oklab と OkLCh）', 'https://webstatus.dev/features/oklab']], checked:SEEN,
+  meta:[['使えるブラウザ', 'oklch() は、2023年5月から、主なブラウザの全部で使える。色を抜くのに使った oklch(from …) は、2024年9月から']],
 }),
 
 ] });
