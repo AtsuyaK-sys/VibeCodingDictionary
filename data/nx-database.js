@@ -20,7 +20,7 @@ const CSS = `<style>
 .nx-database-line{ position:relative; height:96px; border-radius:4px; background:var(--surface); overflow:hidden; }
 .nx-database-line i{ position:absolute; top:0; bottom:0; width:1px; background:var(--border); }
 .nx-database-line small{ position:absolute; bottom:3px; padding-left:4px; color:var(--muted); font:500 12px/1.3 var(--mono); }
-.nx-database-line b{ position:absolute; height:26px; padding:0 8px; border-radius:3px; overflow:hidden; font:700 12px/26px var(--font); white-space:nowrap; background:var(--accent); color:var(--accent-ink); }
+.nx-database-line b{ position:absolute; height:26px; padding:0; text-align:center; border-radius:3px; overflow:hidden; font:700 12px/26px var(--font); white-space:nowrap; background:var(--accent); color:var(--accent-ink); }
 .nx-database-line b.b{ top:42px; background:var(--ok); color:var(--surface); } .nx-database-line b.a{ top:8px; } .nx-database-line b.ng{ background:var(--bad); }
 .nx-database-ord{ margin:0; padding:0; list-style:none; border-radius:4px; background:var(--surface); color:var(--text); }
 .nx-database-ord li{ display:flex; align-items:center; gap:10px; padding:4px 8px 4px 14px; font-size:13px; }
@@ -269,7 +269,7 @@ NX.add('design', { before:'設計のコツ', title:'つまずきやすい設計�
     init:(el) => { box(el, '<div class="nx-database-line" aria-hidden="true"></div><div class="nx-database-f"><label>新しい予約の始まり<input class="s" type="range" min="540" max="720" step="15" value="630"><output></output></label><label>長さ<input class="l" type="range" min="15" max="120" step="15" value="60"><output></output></label></div><div class="nx-database-x cond"></div><div class="kt-verdict nt" role="status"></div>');
       const A = [600, 660], X = (m) => (m - 540) / 300 * 100, line = $(el, '.nx-database-line');
       const run = () => { const s = +$(el, '.s').value, e = s + +$(el, '.l').value, c1 = A[0] < e, c2 = s < A[1], hit = c1 && c2, o = $$(el, 'output'); o[0].textContent = hm(s); o[1].textContent = `${e - s}分（${hm(e)}まで）`;
-        line.innerHTML = [540, 600, 660, 720, 780].map((m) => `<i style="left:${X(m)}%"></i><small style="left:${X(m)}%">${hm(m)}</small>`).join('') + `<b class="a" style="left:${X(A[0])}%;width:${X(A[1]) - X(A[0])}%">先の予約</b><b class="b${hit ? ' ng' : ''}" style="left:${X(s)}%;width:${X(e) - X(s)}%">新しい予約</b>`;
+        line.innerHTML = [540, 600, 660, 720, 780].map((m) => `<i style="left:${X(m)}%"></i><small style="left:${X(m)}%">${hm(m)}</small>`).join('') + `<b class="a" style="left:${X(A[0])}%;width:${X(A[1]) - X(A[0])}%">先</b><b class="b${hit ? ' ng' : ''}" style="left:${X(s)}%;width:${X(e) - X(s)}%">新</b>`;
         $(el, '.cond').innerHTML = tbl(['条件', '今の値', '答え'], [['先の始まり < 新しい終わり', `${hm(A[0])} < ${hm(e)}`, c1 ? 'はい' : 'いいえ'], ['新しい始まり < 先の終わり', `${hm(s)} < ${hm(A[1])}`, c2 ? 'はい' : 'いいえ']]);
         const v = $(el, '.nt'); v.className = 'kt-verdict nt ' + (hit ? 'bad' : 'ok'); v.innerHTML = hit ? '<b>✗ 重なっています。</b>両方とも「はい」なので、この予約は入れられません。' : `<b>✓ 重なっていません。</b>${s === A[1] || e === A[0] ? 'ちょうど入れ替わる時刻です。「&lt;」なら重なりになりません。「&lt;=」にすると、ここがはじかれます。' : '片方が「いいえ」なので、入れられます。'}`; };
       $$(el, 'input').forEach((x) => { x.oninput = run; }); run(); },
