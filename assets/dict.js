@@ -822,7 +822,7 @@ function render(cfg){
       let pHit = false;
       p.panel.querySelectorAll('.sec').forEach(sec => {
         let sHit = false;
-        sec.querySelectorAll('.item, tbody tr').forEach(it => {
+        sec.querySelectorAll('.item[data-s], tbody tr[data-s]').forEach(it => {   // 見本の中の表の行には data-s が無い。入れると、検索が途中で止まる
           const ok = terms.every(t => it.dataset.s.includes(t)) && (!lvf || lvf.shows(it)) && (!fcf || fcf.shows(it));
           it.classList.toggle('nohit', !ok);
           if (ok) sHit = true;
