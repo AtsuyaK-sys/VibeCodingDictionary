@@ -201,7 +201,7 @@ WD.item({
 
     /* 底のタイルと、大きな字 */
     .fe-pool .floor{ background:linear-gradient(var(--tile) 1.5px, #0000 0) 0 0 / 23px 23px, linear-gradient(90deg, var(--tile) 1.5px, #0000 0) 0 0 / 23px 23px, linear-gradient(170deg, #2f7f88 25%, #7cc4c2 70%); }
-    .fe-pool h5{ position:absolute; left:82px; right:70px; top:calc(50% - min(17cqi, 78px)); margin:0; font:500 min(33cqi, 150px)/1 "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; letter-spacing:-.05em; white-space:nowrap; }
+    .fe-pool h5{ position:absolute; left:86px; right:70px; top:calc(50% - min(15.5cqi, 78px)); margin:0; font:500 min(30cqi, 150px)/1 "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; letter-spacing:-.05em; white-space:nowrap; }
 
     .fe-pool p{ position:absolute; inset:auto 14px 44px; display:flex; justify-content:space-between; margin:0; font-size:12px; line-height:20px; white-space:nowrap; }
     .fe-pool label{ position:absolute; inset:auto 0 0; display:flex; align-items:center; gap:14px; height:44px; padding:0 14px; font-size:12px; }
@@ -445,13 +445,14 @@ WD.item({
   head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@500&display=swap&text=%E5%B7%9D%E3%81%AB%E6%B2%BF%E3%81%A3%E3%81%A6%E3%80%81%E6%AD%A9%E3%81%8F%E3%80%82">`,
   html:`
-    <svg class="river"></svg>
+    <svg class="river"></svg><i class="bend"></i>
     <p>川の芸術祭　5月1日（土）—3日（月）</p>
     <label>川の曲がり<input type="range" min="0" max="100" value="70"></label>`,
   css:`
     .fe-river{ --ground:#20352d; --water:#cbdccf; background:var(--ground); color:var(--water); }
     .fe-river .river{ position:absolute; inset:0 0 66px; width:100%; height:calc(100% - 66px); }
     .fe-river path{ fill:none; }
+    .fe-river .bend{ position:absolute; width:70px; height:1px; visibility:hidden; }   /* 見えない棒。幅が、曲がりの強さ（0〜100） */
     .fe-river text{ fill:var(--water); font-size:12px; letter-spacing:.06em; }
     .fe-river .title{ fill:#fff; font:500 clamp(29px, 10cqi, 48px)/1 "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:.02em; }
 
@@ -462,7 +463,7 @@ WD.item({
     .fe-river input::-moz-range-thumb{ width:16px; height:16px; border:0; border-radius:50%; background:#fff; }
     .fe-river input:focus-visible{ outline:2px solid #fff; outline-offset:-6px; }`,
   js:(root) => {
-    const svg = root.querySelector('svg'), range = root.querySelector('input');
+    const svg = root.querySelector('svg'), range = root.querySelector('input'), bar = root.querySelector('.bend');
     const lines = ['上の橋から河口まで、十二の作品をめぐる。', '柳の土手で、靴をぬいで休む。', '水車の跡に、音だけの部屋がある。', '石の上に、夜だけ見える詩を置いた。', '中州の舞台は、潮が引くと現れる。'];
 
     // ここが主役：道（path）を書き、文字（textPath）に、その道の名前をわたす
@@ -474,40 +475,35 @@ WD.item({
     svg.innerHTML = html;
     const paths = [...svg.querySelectorAll('path')];
 
-    // bend は曲がりの強さ（0〜1）。真ん中の線から、上下へ gap だけずらした道を作る
-    const draw = (bend) => {
+    // i 番目の行の道。bend は曲がりの強さ（0〜1）。真ん中の線から、上下へ gap だけずらす
+    const line = (i, bend) => {
       const w = svg.clientWidth, h = svg.clientHeight, big = parseFloat(getComputedStyle(svg.querySelector('.title')).fontSize);
       const y = (x) => h / 2 + Math.sin(x / w * 5.6 + .5) * h * .3 * bend;
-      paths.forEach((path, i) => {
-        const side = i % 2 ? -1 : 1, step = Math.ceil(i / 2);
-        const gap = i ? side * (step - 1) * 16 + (side < 0 ? -big * .66 : big * .84) : big * .33;
-        let d = '';
-        for (let x = -60; x <= w + 60; x += 6){
-          const slope = (y(x + 1) - y(x - 1)) / 2;   // 急な所ほど広くずらすと、行と行の間が同じ広さに見える
-          d += (d ? 'L' : 'M') + x + ' ' + (y(x) + gap * Math.hypot(1, slope)).toFixed(1);
-        }
-        path.setAttribute('d', d);
-      });
+      const side = i % 2 ? -1 : 1, step = Math.ceil(i / 2);
+      const gap = i ? side * (step - 1) * 16 + (side < 0 ? -big * .66 : big * .84) : big * .33;
+      let d = '';
+      for (let x = -60; x <= w + 60; x += 6){
+        const slope = (y(x + 1) - y(x - 1)) / 2;   // 急な所ほど広くずらすと、行と行の間が同じ広さに見える
+        d += (d ? 'L' : 'M') + x + ' ' + (y(x) + gap * Math.hypot(1, slope)).toFixed(1);
+      }
+      return d;
     };
-
-    let bend = 0, frame = 0;
-    range.addEventListener('input', () => { cancelAnimationFrame(frame); draw(bend = range.value / 100); });
-    const size = new ResizeObserver(() => draw(bend));
+    // 棒の幅か、絵の大きさが変わるたびに、道を書き直す（文字は、書き直した道に並び直す）
+    const size = new ResizeObserver(() => {
+      const bend = bar.getBoundingClientRect().width;
+      range.value = bend;
+      paths.forEach((path, i) => path.setAttribute('d', line(i, bend / 100)));
+    });
     size.observe(svg);
+    size.observe(bar);
+
     // 開いた時に1回だけ、まっすぐな行が川の形に曲がる
-    if (matchMedia('(prefers-reduced-motion:reduce)').matches) bend = .7;
-    else {
-      let start;
-      const flow = (now) => {
-        start ??= now;
-        const t = Math.min(Math.max(0, now - start - 400) / 1400, 1);
-        draw(bend = (t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2) * .7);
-        range.value = bend * 100;
-        if (t < 1) frame = requestAnimationFrame(flow);
-      };
-      frame = requestAnimationFrame(flow);
-    }
-    return () => { cancelAnimationFrame(frame); size.disconnect(); };
+    const intro = matchMedia('(prefers-reduced-motion:reduce)').matches ? null
+      : bar.animate({ width:['0px', '70px'] }, { duration:1400, delay:400, fill:'backwards', easing:'cubic-bezier(.65,0,.35,1)' });
+    // つまみにさわったら、開いた時の動きはすぐやめて、手に合わせる
+    const follow = () => { bar.style.width = range.value + 'px'; intro?.cancel(); };
+    ['pointerdown', 'keydown', 'input'].forEach((type) => range.addEventListener(type, follow));
+    return () => size.disconnect();
   },
 }),
 
@@ -531,11 +527,11 @@ WD.item({
         <g class="grip"><path class="body" d="M98-8.4Q99.5-9.6 101-9.4Q110-7.8 122-10.2V-8.4H136V8.4H122V10.2Q110 7.8 101 9.4Q99.5 9.6 98 8.4z"/><path d="M101 -9.4V9.4M122 -8.4V8.4M125-8.4L124 8.4M127.2-8.4L126.2 8.4M129.4-8.4L128.4 8.4M131.6-8.4L130.6 8.4M133.8-8.4L132.8 8.4M136-8.4L135 8.4M102 3.6H121M102 5.4H121M103 6.8H120M105 7.8H118"/></g>
         <g class="tube"><path class="body" d="M206-10.6H210V-12.2L268-9.4Q277-8.4 278 0Q277 8.4 268 9.4L210 12.2V10.6H206z"/><path d="M210 -10.6V10.6M214 -12V12M216 -11.9V11.9M212 4.1L269.3 3.1M212 6.1L268 4.6M212 7.6L267 5.7M212 8.8L266.2 6.6M212 9.8L265.6 7.4M212 10.6L265 8M212 11.3L264.6 8.6"/></g>
       </g></svg>
-      <label style="--w:48"><input type="radio" name="fe-parts" value="nib" checked aria-label="ペン先"></label>
-      <label style="--w:48"><input type="radio" name="fe-parts" value="feed" aria-label="ペン芯"></label>
-      <label style="--w:48"><input type="radio" name="fe-parts" value="grip" aria-label="首軸"></label>
-      <label style="--w:62"><input type="radio" name="fe-parts" value="pump" aria-label="吸入器"></label>
-      <label style="--w:78"><input type="radio" name="fe-parts" value="tube" aria-label="胴軸"></label>
+      <label style="--w:49"><input type="radio" name="fe-parts" value="nib" checked aria-label="ペン先"></label>
+      <label style="--w:49"><input type="radio" name="fe-parts" value="feed" aria-label="ペン芯"></label>
+      <label style="--w:49"><input type="radio" name="fe-parts" value="grip" aria-label="首軸"></label>
+      <label style="--w:58"><input type="radio" name="fe-parts" value="pump" aria-label="吸入器"></label>
+      <label style="--w:74"><input type="radio" name="fe-parts" value="tube" aria-label="胴軸"></label>
     </fieldset>
     <small>万年筆の修理室　部品ごとの修理代</small>`,
   css:`
@@ -839,8 +835,8 @@ WD.item({
 /* ---------- 12. 大きさで変わる印 ---------- */
 WD.item({
   cls:'fe-logo', name:'大きさで、細かさが変わる印', en:'responsive logo (container queries)', tags:['SVG','印・ロゴ'], hint:'つまみを動かす',
-  desc:'看板用の細かい印を、そのまま小さくすると、線も字もつぶれる。<b>置き場所の幅を見て、細かい所から順に省く</b>。1つのSVGで、大きな表紙からブラウザのタブまで、同じ店だと分かる形を保てる。',
-  prompt:'和紙の工房「朝霧」の印を、置く幅で細かさが変わるSVGにして。細い横線を重ねた朝日の絵、名前、ローマ字、小さい説明の4つで組む。幅が210pxより狭いと説明、190pxより狭いとローマ字、100pxより狭いと名前が消える。線の数も25本→13本→6本と減らす。切りかえは @container で。つまみで32〜232pxまで試せるように。',
+  desc:'看板用の細かい印を、そのまま小さくすると、線も字もつぶれる。<b>置き場所の幅を見て、細かい所から順に省く</b>。大きな表紙からブラウザのタブまで、つぶれずに、同じ店だと分かる形を保てる。',
+  prompt:'和紙の工房「朝霧」の印を、置く幅で細かさが変わるようにして。細い横線を重ねた朝日のSVG、名前、ローマ字、小さい説明の4つで組む。幅が210pxより狭いと説明、190pxより狭いとローマ字、100pxより狭いと名前が消える。線の数も25本→13本→6本と減らす。切りかえは @container で。つまみで32〜232pxまで試せるように。',
   head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaisei+Tokumin:wght@500&display=swap&text=%E6%9C%9D%E9%9C%A7AGIRS">`,
   html:`
@@ -911,7 +907,9 @@ WD.item({
     // 開いた時に1回だけ、せまくして、もとへもどして見せる
     const show = matchMedia('(prefers-reduced-motion:reduce)').matches ? null
       : place.animate({ width:['232px', '36px', '36px', '232px'], offset:[0, .45, .6, 1] }, { duration:4200, delay:500, easing:'linear' });
-    range.addEventListener('input', () => { const w = range.value; show?.cancel(); place.style.width = w + 'px'; });
+    // つまみにさわったら、その動きはすぐやめて、手に合わせる
+    const follow = () => { place.style.width = range.value + 'px'; show?.cancel(); };
+    ['pointerdown', 'keydown', 'input'].forEach((type) => range.addEventListener(type, follow));
     return () => size.disconnect();
   },
 }),
