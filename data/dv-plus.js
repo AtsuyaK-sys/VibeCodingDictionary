@@ -184,5 +184,171 @@ WD.item({
   },
 }),
 
+/* ---------- 3. リッジライン ---------- */
+WD.item({
+  cls:'fe-ridge', h:H, name:'山を重ねて、分かれ方をくらべる（リッジライン）', en:'ridgeline plot (joyplot)', tags:['分布','曜日'], hint:'線にさわる',
+  desc:'「どの時間に多いか」のような<b>分かれ方の山を、少しずつずらして重ねる</b>グラフ。何十日ぶん並べても、山の数や位置の違いが模様になって見える。曜日・月・店の比べっこに。細かい値を読む目的には向かないので、さわった線にだけ数字を出す。',
+  prompt:'市民プールの30日分の混み方を、リッジラインで見せて。1日を1本の細い線にして、横は9時〜21時、縦に日付の順に重ねる。線の下は地の色で塗り、後ろの山をかくす。平日は深い青緑、土日は朱色。題の「平日」「土日」の字も同じ色にして、凡例の代わりに。線にさわると、その日付と、いちばん混む時刻と人数を出して。高さの目盛りは全部同じに。',
+  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@500&display=swap&text=%E3%80%81%E3%80%82%E3%81%8E%E3%81%99%E3%81%A8%E3%81%AF%E5%9C%9F%E5%A4%95%E5%B9%B3%E6%96%B9%E6%97%A5%E6%98%BC%E6%9C%9D">`,
+  html:`
+    <h5>平日は、朝と夕方。<span>土日は、昼すぎ。</span></h5>
+    <p></p>
+    <div class="read" role="slider" tabindex="0" aria-label="読む日" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="29" aria-valuenow="0"><svg role="img"></svg></div>
+    <div class="days"><button type="button" value="all">30日全部</button><button type="button" value="week">平日</button><button type="button" value="rest">土日</button></div>`,
+  css:`
+    .fe-ridge{ --water:#d0dfdd; --ink:#113a41; --sun:#a83415; display:grid; grid-template:auto minmax(0, 1fr) 45px / 1fr auto; padding:12px 16px 0; background:var(--water); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .fe-ridge h5{ margin:0; font:500 clamp(19px, 6.9cqw, 25px)/1.35 "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.04em; white-space:nowrap; }
+    .fe-ridge h5 span{ display:block; color:var(--sun); }
+    .fe-ridge p{ margin:4px 0 0; font-size:12px; font-weight:500; line-height:1.6; text-align:right; white-space:pre; font-variant-numeric:tabular-nums; }
+    .fe-ridge :is(.read, .days){ grid-column:1 / -1; }
+    .fe-ridge .read{ min-height:0; cursor:ns-resize; touch-action:pan-y; }
+    .fe-ridge svg{ display:block; width:100%; height:100%; }
+    .fe-ridge text{ fill:var(--ink); font-size:12px; font-weight:500; font-variant-numeric:tabular-nums; }
+
+    /* ここが主役：線の下を地の色で塗ると、手前の山が後ろの山をかくして、重なりが読める */
+    .fe-ridge .day{ fill:var(--water); stroke:var(--ink); stroke-width:1; stroke-linejoin:round; transition:stroke .3s; }
+    .fe-ridge .rest{ stroke:var(--sun); }
+    .fe-ridge .only-week .rest, .fe-ridge .only-rest .day:not(.rest){ stroke:#b3c8c6; }
+    .fe-ridge .pick path{ fill:none; stroke:var(--ink); stroke-width:2.25; }
+    .fe-ridge .pick circle{ fill:var(--ink); }
+    .fe-ridge .pick.sun path{ stroke:var(--sun); } .fe-ridge .pick.sun circle{ fill:var(--sun); }
+
+    .fe-ridge .days{ display:flex; gap:6px; margin:0 -8px; }
+    .fe-ridge button{ min-width:44px; padding:0 8px; border:0; background:none; font-size:13px; font-weight:500; cursor:pointer; }
+    .fe-ridge button[value=rest]{ color:var(--sun); }
+    .fe-ridge button[aria-pressed=true]{ font-weight:700; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:6px; }
+    .fe-ridge :is(button, .read):focus-visible{ outline:2px solid var(--ink); outline-offset:-4px; }
+    .fe-ridge .read:focus-visible{ outline-offset:0; }
+    @media (prefers-reduced-motion:reduce){ .fe-ridge .day{ transition:none; } }`,
+  js:(root) => {
+    // 曜日ごとの、混む時間の山 [何時, 広がり（時間）, 人数]。本物では、30分ごとの人数をそのまま使ってよい
+    const week = { 火:[[10, .9, 52], [18, 1.1, 64]], 水:[[10.2, 1, 44], [17.5, 1.2, 70]], 木:[[9.9, .8, 58], [18.2, 1.1, 60]], 金:[[10, 1, 42], [19, 1.4, 78]], 土:[[10.5, 1, 26], [14, 2.1, 92]], 日:[[13.5, 2.2, 98]] };
+    const OPEN = 9, CLOSE = 21, days = [];
+    let seed = 9; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647 - .5;   // 日ごとの、小さなばらつき
+    for (let d = 1; days.length < 30; d++){
+      const date = new Date(2027, 5, d), name = '日月火水木金土'[date.getDay()]; if (name === '月') continue;   // 月曜は休み
+      days.push({ label:`${date.getMonth() + 1}月${date.getDate()}日（${name}）`, short:name === '火' ? `${date.getMonth() + 1}/${date.getDate()}` : '', rest:'土日'.includes(name),
+        hills:week[name].map(([c, s, n]) => [c + rnd() * .8, s * (1 + rnd() * .3), n * (1 + rnd() * .5)]) });
+    }
+    const people = (d, t) => d.hills.reduce((n, [c, s, h]) => n + h * Math.exp(-(((t - c) / s) ** 2) / 2), 0);
+    days.forEach((d) => { d.top = OPEN; for (let t = OPEN; t <= CLOSE; t += .1) if (people(d, t) > people(d, d.top)) d.top = t; });
+
+    const $ = (q) => root.querySelector(q), svg = $('svg'), read = $('.read'), note = $('p'), buttons = [...root.querySelectorAll('button')], clamp = (i) => Math.max(0, Math.min(29, i));
+    let line, base, step = 1, first = true;
+    svg.setAttribute('aria-label', '市民プールの30日分の混み方。平日は朝と夕方に山が2つ、土日は昼すぎに山が1つ');
+
+    const say = (i) => {   // i を渡すと、その日の線を太くして、いちばん混む時刻を出す
+      const d = days[i], pick = svg.querySelector('.pick'), text = d && `${d.label}\n${Math.round(d.top)}時に${Math.round(people(d, d.top))}人`;
+      note.textContent = text || '線1本が、1日\n人数を高さに';
+      if (!d) return pick.replaceChildren();
+      pick.setAttribute('class', `pick ${d.rest ? 'sun' : ''}`);
+      pick.innerHTML = `<path d="${line(d, i)}"/><circle cx="${line.x(d.top)}" cy="${base(i) + line.y(people(d, d.top))}" r="4"/>`;
+      read.setAttribute('aria-valuenow', i); read.setAttribute('aria-valuetext', text);
+    };
+    const draw = () => {
+      const W = svg.clientWidth, H = svg.clientHeight, up = H * .175;            // up：100人の高さ
+      step = (H - 17 - up) / 29; base = (i) => up + i * step;
+      line = (d, i) => { let p = ''; for (let t = OPEN; t <= CLOSE + .01; t += .2) p += `${p ? 'L' : 'M'}${line.x(t).toFixed(1)} ${(base(i) + line.y(people(d, t))).toFixed(1)}`; return p; };
+      line.x = (t) => 34 + (t - OPEN) / (CLOSE - OPEN) * (W - 36); line.y = (n) => -n / 100 * up;
+      svg.innerHTML = days.map((d, i) => `<path class="day${d.rest ? ' rest' : ''}" d="${line(d, i)}"/>${d.short ? `<text y="${base(i) + 4}">${d.short}</text>` : ''}`).join('')
+        + [9, 12, 15, 18, 21].map((t) => `<text x="${line.x(t)}" y="${H - 1}" text-anchor="${t === 21 ? 'end' : 'middle'}">${t}${t === 21 ? '時' : ''}</text>`).join('') + '<g class="pick"></g>';
+      say();
+    };
+    const only = (v) => { svg.setAttribute('class', `only-${v}`); buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.value === v))); };
+    const pick = (e) => say(clamp(Math.round((e.clientY - svg.getBoundingClientRect().top + 5 - base(0)) / step)));
+    ['pointermove', 'pointerdown'].forEach((t) => read.addEventListener(t, pick));
+    read.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') say(); });
+    read.addEventListener('blur', () => say());
+    read.addEventListener('keydown', (e) => {
+      const d = { ArrowUp:-1, ArrowLeft:-1, ArrowDown:1, ArrowRight:1, PageUp:-6, PageDown:6 }[e.key]; if (!d) return;
+      e.preventDefault(); say(clamp(+read.getAttribute('aria-valuenow') + d));
+    });
+    buttons.forEach((b) => b.addEventListener('click', () => only(b.value)));
+    note.textContent = '線1本が、1日\n人数を高さに'; only('all');
+    const ro = new ResizeObserver(() => {
+      draw();
+      if (first && !matchMedia('(prefers-reduced-motion: reduce)').matches)   // 開いた時に、上の日から順に、平らな線がもり上がる
+        svg.querySelectorAll('.day').forEach((p, i) => { p.style.transformOrigin = `0 ${base(i)}px`; p.animate([{ transform:'scaleY(0)' }, { transform:'none' }], { duration:900, delay:i * 30, easing:'cubic-bezier(.2, .7, .1, 1)', fill:'backwards' }); });
+      first = false;
+    });
+    ro.observe(svg);
+    return () => ro.disconnect();
+  },
+}),
+
+/* ---------- 4. ビースウォーム ---------- */
+WD.item({
+  cls:'fe-swarm', h:H, name:'1人を1つの点で並べる（ビースウォーム）', en:'beeswarm plot', tags:['分布','自分の位置'], hint:'つまみを動かす',
+  desc:'平均や棒にまとめず、<b>1人を1つの点にして、重ならないように寄せて並べる</b>グラフ。人数の多い所がふくらみ、はずれた人も消えない。大会の記録、テストの点、給料の分かれ方に。点が多すぎると形が見えなくなるので、数百人までに。',
+  prompt:'10km走の320人の記録を、1人1点のビースウォームにして。紺の地に小さな点、横は35〜85分、重ならないように上下へ寄せる。下のつまみで自分の記録を選ぶと、同じ位置に細い縦線が動き、先にゴールした人だけ明るく、後の人は暗くして、順位を大きな数字で出して。開いた時は、速い人から順に点が並んでいくように。',
+  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Extra+Condensed:wght@200;400&display=swap&text=0123456789">`,
+  html:`
+    <h5><b>1</b><i>位</i><span></span></h5>
+    <svg role="img"></svg>
+    <input type="range" min="35" max="85" value="54" aria-label="あなたの記録（分）">`,
+  css:`
+    .fe-swarm{ --night:#141d30; --sand:#ece4d2; --dim:#5c6986; --me:#f0ae45; display:grid; grid-template-rows:86px minmax(0, 1fr) 44px; padding:14px 16px 0; background:var(--night); color:var(--sand); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .fe-swarm h5{ display:flex; align-items:flex-end; margin:0; font-size:12px; font-weight:500; line-height:1.6; white-space:pre-line; }
+    .fe-swarm h5 b{ font:200 112px/82px "Saira Extra Condensed", "Arial Narrow", sans-serif; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+    .fe-swarm h5 i{ margin:0 14px 0 5px; font-size:22px; font-style:normal; line-height:26px; }
+    .fe-swarm svg{ display:block; width:100%; height:100%; min-height:0; overflow:visible; cursor:ew-resize; touch-action:pan-y; }
+    .fe-swarm text{ fill:#a9b3c9; font:400 14px "Saira Extra Condensed", "Arial Narrow", sans-serif; }
+    .fe-swarm .dot{ fill:var(--dim); transition:fill .2s; }
+    .fe-swarm .dot.fast{ fill:var(--sand); }
+    .fe-swarm .me{ stroke:var(--me); stroke-width:1.25; }
+
+    /* つまみの通り道を、上の図の目盛りと同じ幅にする。線の真下に、つまみが来る */
+    .fe-swarm input{ width:100%; height:44px; margin:0; background:none; cursor:pointer; -webkit-appearance:none; appearance:none; }
+    .fe-swarm input::-webkit-slider-runnable-track{ height:1px; background:#46526e; }
+    .fe-swarm input::-moz-range-track{ height:1px; background:#46526e; }
+    .fe-swarm input::-webkit-slider-thumb{ -webkit-appearance:none; width:16px; height:16px; margin-top:-8px; border:0; border-radius:50%; background:var(--me); }
+    .fe-swarm input::-moz-range-thumb{ width:16px; height:16px; border:0; border-radius:50%; background:var(--me); }
+    .fe-swarm input:focus-visible{ outline:2px solid var(--me); outline-offset:-5px; }
+    @media (prefers-reduced-motion:reduce){ .fe-swarm .dot{ transition:none; } }`,
+  js:(root) => {
+    // 319人の記録（分）。見本なので、決まった種から作った数。本物では、1人ずつの記録を入れる
+    let seed = 5; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const times = Array.from({ length:319 }, () => { const z = Math.sqrt(-2 * Math.log(rnd())) * Math.cos(6.283 * rnd()); return Math.min(84, Math.max(36, 56 + z * 7.6 + z * z * 1.1)); }).sort((a, b) => a - b);
+    const $ = (q) => root.querySelector(q), svg = $('svg'), range = $('input'), MIN = 35, MAX = 85, THUMB = 16;
+    let x, first = true;
+
+    const show = () => {
+      const mine = +range.value, faster = times.filter((t) => t < mine).length;
+      $('h5 b').textContent = faster + 1; $('h5 span').textContent = `${mine}分でゴール\n320人の10km走`;
+      range.setAttribute('aria-valuetext', `${mine}分、320人中${faster + 1}位`);
+      if (!x) return;   // まだ図を描いていない時は、数字だけ
+      svg.querySelectorAll('.dot').forEach((c, i) => c.classList.toggle('fast', i < faster));
+      $('.me').setAttribute('transform', `translate(${x(mine)} 0)`);
+      svg.setAttribute('aria-label', `320人の10km走の記録。50分台に多く集まる。${mine}分なら${faster + 1}位`);
+    };
+    const draw = () => {
+      const W = svg.clientWidth, H = svg.clientHeight, gap = Math.min(W / 48, H / 29, 6.5), mid = (H - 16) / 2, put = [];   // gap：点と点の間（中心から中心）
+      x = (t) => THUMB / 2 + (t - MIN) / (MAX - MIN) * (W - THUMB);
+      // ここが主役：速い人から順に、まん中に近くて、先に置いた点と重ならない高さをさがす
+      times.forEach((t) => {
+        const cx = x(t), near = put.filter((p) => cx - p[0] < gap);
+        for (let k = 0; ; k++){ const cy = mid + (k % 2 ? -.5 : .5) * Math.ceil(k / 2); if (near.every((p) => Math.hypot(cx - p[0], cy - p[1]) >= gap)){ put.push([cx, cy]); break; } }
+      });
+      svg.innerHTML = `<path class="me" d="M0 3V${H + 16}"/>` + put.map(([cx, cy]) => `<circle class="dot" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(gap * .36).toFixed(2)}"/>`).join('')
+        + [40, 50, 60, 70, 80].map((t) => `<text x="${x(t)}" y="${H - 1}" text-anchor="middle">${t}${t === 80 ? '分' : ''}</text>`).join('');
+      show();
+    };
+    show();
+    range.addEventListener('input', show);
+    const drag = (e) => { if (e.type === 'pointermove' && !e.buttons) return; range.value = MIN + (e.clientX - svg.getBoundingClientRect().left - THUMB / 2) / (svg.clientWidth - THUMB) * (MAX - MIN); show(); };
+    ['pointerdown', 'pointermove'].forEach((t) => svg.addEventListener(t, drag));
+    const ro = new ResizeObserver(() => {
+      draw();
+      if (first && !matchMedia('(prefers-reduced-motion: reduce)').matches){   // 速い人から順に、左から入って並ぶ
+        svg.querySelectorAll('.dot').forEach((c, i) => c.animate([{ opacity:0, transform:'translateX(-60px)' }, { opacity:1, transform:'none' }], { duration:700, delay:(times[i] - 36) * 24, easing:'cubic-bezier(.2, .7, .1, 1)', fill:'backwards' }));
+        $('.me').animate([{ opacity:0 }, { opacity:1 }], { duration:400, delay:1100, fill:'backwards' });
+      }
+      first = false;
+    });
+    ro.observe(svg);
+    return () => ro.disconnect();
+  },
+}),
+
 ] });
 })();
