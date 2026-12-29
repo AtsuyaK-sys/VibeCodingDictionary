@@ -67,14 +67,14 @@ wait({
     let now = [0, 0, 0], light = .82, done = false;
 
     const roll = (to, ms, gap) => Promise.all(reels.map((r, i) => {
-      const move = r.animate([{ transform:`translateY(${-now[i] * 100}%)` }, { transform:`translateY(${-to[i] * 100}%)` }], { duration:done ? 1 : ms, delay:done ? 0 : (2 - i) * gap, easing:'cubic-bezier(.65,0,.2,1)', fill:'both' });
+      const move = r.animate([{ transform:`translateY(${-now[i] * 100}%)` }, { transform:`translateY(${-to[i] * 100}%)` }], { duration:done || calm ? 1 : ms, delay:done || calm ? 0 : (2 - i) * gap, easing:'cubic-bezier(.65,0,.2,1)', fill:'both' });
       return move.finished;
     })).then(() => { now = to; });
     // 0〜100 をわたすと、その数まで転がす。100は、9の次の0まで進める
     const show = (percent) => {
       count.setAttribute('aria-valuenow', percent);
       const next = .82 * (1 - percent / 100);
-      dim.animate([{ opacity:light }, { opacity:next }], { duration:done ? 1 : 700, fill:'both' }); light = next;
+      dim.animate([{ opacity:light }, { opacity:next }], { duration:done || calm ? 1 : 700, fill:'both' }); light = next;
       return roll(percent === 100 ? [1, 10, 10] : [...String(percent).padStart(3, '0')].map(Number), 700, 60);
     };
     const open = async () => {
@@ -151,7 +151,7 @@ wait({
 
     .fx-washi article{ color:var(--pale); }
     .fx-washi article[hidden]{ display:none; }
-    .fx-washi h5{ position:absolute; right:-6px; top:20px; margin:0; font:400 min(70cqi, 224px)/1 "Yuji Syuku", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+    .fx-washi h5{ position:absolute; right:0; top:17px; margin:0; font:400 min(66cqi, 202px)/1 "Yuji Syuku", "Hiragino Mincho ProN", "Yu Mincho", serif; }
     .fx-washi p{ position:absolute; left:18px; bottom:14px; margin:0; font-size:12.5px; line-height:1.65; }
     .fx-washi h5 + p{ top:38px; bottom:auto; font-size:15px; font-weight:700; }
 
@@ -363,7 +363,7 @@ wait({
     root.querySelector('svg').innerHTML = `<path d="M4 4h122v142H4zM8 8h114v134H8zM8 58h70V8M78 58h44M78 58v84M8 122h70M78 100h44M90 58v-6h22v6M98 8v-4M20 142v4M58 142v4"/><path opacity=".42" d="${mat}"/><path d="M8 62h70M8 118h70M43 62v28M8 90h70M60 90v28"/><path opacity=".7" d="M88 108h24v26H88zM92 112h16v18H92zM18 16h22v34H18zM48 16h22v34H48zM18 24h22M48 24h22"/>`;
 
     // 見本なので、開いた時に1回だけ、部屋のページを出して見せる
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) root.animate([], 900).finished.then(() => open(true, false)).catch(() => {});
+    root.animate([], matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 900).finished.then(() => open(true, false)).catch(() => {});
 
     // 絵：しっくいの壁と、葉の影。自分のサイトでは、.sk-wall を1枚の写真（<img>）に替える
     const w = root.clientWidth, d = Math.min(2, devicePixelRatio), [wall, far, near] = [...root.querySelectorAll('canvas')].map((c) => { c.width = w * d; c.height = 230 * d; const g = c.getContext('2d'); g.scale(d, d); return g; });
@@ -531,7 +531,7 @@ wait({
     const start = () => {
       root.classList.remove('rg-done'); say.innerHTML = '<b>彫っています</b>内がわに、おふたりの名前を';
       if (run) run.cancel();
-      run = path.animate(calm ? [] : frames, { duration:LOOP, iterations:Infinity, fill:'both' });
+      run = path.animate(calm ? { strokeDashoffset:[-355.4, -355.4] } : frames, { duration:LOOP, iterations:Infinity, fill:'both' });
       say.animate([], 4000).finished.then(ready).catch(() => {});   // 見本なので、4秒で用意ができたことにする
     };
     button.addEventListener('click', () => { start(); say.focus(); });
@@ -793,13 +793,13 @@ wait({
     <h5>一字一<span class="pf-slot"><i class="pf-wrong">区</i><i class="pf-right">句</i></span></h5>
     <svg viewBox="0 0 100 150" aria-hidden="true"><path pathLength="1" d="M12 138 92 58"/><path pathLength="1" d="M52 97C56 74 57 56 55 42"/></svg>
     <span class="pf-pen" aria-hidden="true">句</span>
-    <p class="pf-how">3人が、3回読みます。<br>1ページ 880円から</p>
+    <p class="pf-how">3人が、3回読みます。 <br>1ページ 880円から</p>
     <button type="button">直す</button>`,
   css:`
-    .fx-proof{ --paper:#f3bfa8; --ink:#17110f; --red:#a3140a; --size:min(24.2cqi, 124px); background:var(--paper); color:var(--ink); }
+    .fx-proof{ --paper:#f3bfa8; --ink:#17110f; --red:#a3140a; --size:min(24.2cqi, 112px); --foot:62px; background:var(--paper); color:var(--ink); }
 
     /* ここが主役：4文字を、画面の幅いっぱいに。--size を cqi（箱の幅の1%）で決めるので、どの幅でも1行に収まる */
-    .fx-proof h5{ position:absolute; left:calc(50% - var(--size) * 2); bottom:62px; margin:0; font:900 var(--size)/1 "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif; letter-spacing:0; white-space:nowrap; }
+    .fx-proof h5{ position:absolute; left:calc(50% - var(--size) * 2); bottom:var(--foot); margin:0; font:900 var(--size)/1 "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif; letter-spacing:0; white-space:nowrap; }
     .fx-proof .pf-slot{ position:relative; display:inline-block; width:1em; height:1em; overflow:hidden; vertical-align:bottom; }
     .fx-proof .pf-slot i{ position:absolute; inset:0; font-style:normal; transition:transform .6s cubic-bezier(.7,0,.15,1); }
     .fx-proof .pf-right{ transform:translateY(105%); }
@@ -807,11 +807,11 @@ wait({
     .fx-proof.pf-fixed .pf-right{ transform:none; }
 
     /* 赤字：線はのびて、字はあとから書かれる。直すと、消える */
-    .fx-proof svg{ position:absolute; left:calc(50% + var(--size)); bottom:62px; width:var(--size); height:calc(var(--size) * 1.5); overflow:visible; }
+    .fx-proof svg{ position:absolute; left:calc(50% + var(--size)); bottom:var(--foot); width:var(--size); height:calc(var(--size) * 1.5); overflow:visible; }
     .fx-proof path{ fill:none; stroke:var(--red); stroke-width:2; vector-effect:non-scaling-stroke; stroke-dasharray:1; animation:fx-proof-line .35s .5s cubic-bezier(.5,0,.2,1) backwards; }
     .fx-proof path + path{ animation-delay:.95s; animation-duration:.3s; }
     @keyframes fx-proof-line{ from{ stroke-dashoffset:1; } }
-    .fx-proof .pf-pen{ position:absolute; left:calc(50% + var(--size) * 1.36); bottom:calc(62px + var(--size) * 1.12); color:var(--red); font:600 calc(var(--size) * .44)/1 "Klee One", "Hiragino Maru Gothic ProN", cursive; rotate:-4deg; animation:fx-proof-write .5s 1.3s ease-in-out backwards; }
+    .fx-proof .pf-pen{ position:absolute; left:calc(50% + var(--size) * 1.36); bottom:calc(var(--foot) + var(--size) * 1.12); color:var(--red); font:600 calc(var(--size) * .44)/1 "Klee One", "Hiragino Maru Gothic ProN", cursive; rotate:-4deg; animation:fx-proof-write .5s 1.3s ease-in-out backwards; }
     @keyframes fx-proof-write{ from{ clip-path:inset(0 100% 0 0); } to{ clip-path:inset(0); } }
     .fx-proof :is(svg, .pf-pen){ transition:opacity .4s; }
     .fx-proof.pf-fixed :is(svg, .pf-pen){ opacity:0; }
@@ -821,6 +821,7 @@ wait({
     .fx-proof .pf-how{ bottom:12px; }
     .fx-proof button{ position:absolute; right:5px; bottom:5px; min-width:44px; min-height:44px; padding:0 10px; border:0; background:none; color:inherit; font:inherit; font-size:13px; font-weight:700; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:6px; cursor:pointer; }
     .fx-proof button:focus-visible{ outline:2px solid var(--ink); outline-offset:-4px; }
+    @container (min-width:430px){ .fx-proof > *{ --foot:40px; } .fx-proof .pf-how br{ display:none; } }
     @media (prefers-reduced-motion:reduce){ .fx-proof :is(path, .pf-pen){ animation:none; } .fx-proof :is(.pf-slot i, svg, .pf-pen){ transition:none; } }`,
   js:(root) => {
     const button = root.querySelector('button'), [wrong, right] = root.querySelectorAll('.pf-slot i');
