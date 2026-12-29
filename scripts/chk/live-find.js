@@ -1,0 +1,6 @@
+// 本番のトップの検索に、足した項目が出るかを見る。 bash u.sh chk/live-find <作業フォルダ> 言葉 …
+const path = require('path'), root = path.resolve(process.argv[2]), words = process.argv.slice(3), { open, sleep } = require(path.join(root, 'tools/headless.js'));
+(async () => { const B = await open({ limitMin:10 }); try{
+  const { targetId } = await B.send('Target.createTarget', { url:'https://atsuyak-sys.github.io/VibeCodingDictionary/' }), S = (await B.send('Target.attachToTarget', { targetId, flatten:true })).sessionId; await sleep(4000);
+  for (const q of words){ const r = await B.send('Runtime.evaluate', { awaitPromise:true, returnByValue:true, expression:`(async()=>{ const i = document.querySelector('#find'); i.focus(); i.value = ${JSON.stringify(q)}; i.dispatchEvent(new Event('input', { bubbles:true })); await new Promise((r) => setTimeout(r, 1500)); const a = [...document.querySelectorAll('a[href*=".html"]')].find((a) => a.offsetParent && a.textContent.includes(${JSON.stringify(q)}) && a.href.includes('#')); return a ? a.getAttribute('href') + '｜' + a.textContent.trim().slice(0, 50) : '出ない'; })()` }, S); console.log(q, '→', r.result.value ?? JSON.stringify(r.exceptionDetails)?.slice(0, 200)); }
+} finally { await B.close(); } process.exit(0); })().catch((e) => { console.error('失敗', e.message); process.exit(1); });
