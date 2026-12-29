@@ -102,7 +102,7 @@ NX.add('perms', { title:'出した後の権限と、つながる相手', note:'�
 const fmt = (n) => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : n >= 1024 ? (n / 1024).toFixed(1) + ' KB' : n + ' B';
 NX.add('worker', { title:'止まる前提で作る道具', note:'service worker が止まっても、データと予定が残るようにする道具です。', layout:'cards', items:[
   { name:'その保存、入りきる？', en:'Storage quotas', tags:['体験','最重要'], h:470, hw:360, wide:true,
-    init:(el) => { box(el, `<div class="nx-extension-g"><label class="nx-extension-l">件数 <output class="no"></output><input type="range" class="n" min="0" max="100" value="45"></label><label class="nx-extension-l">1件の大きさ <output class="so"></output><input type="range" class="s" min="0" max="100" value="35"></label></div><div class="nx-extension-b bs"></div><div class="kt-verdict res" aria-live="polite"></div>`);
+    init:(el) => { box(el, `<div class="nx-extension-g"><label class="nx-extension-l">件数 <output class="no"></output><input type="range" class="n" aria-label="件数" min="0" max="100" value="45"></label><label class="nx-extension-l">1件の大きさ <output class="so"></output><input type="range" class="s" aria-label="1件の大きさ" min="0" max="100" value="35"></label></div><div class="nx-extension-b bs"></div><div class="kt-verdict res" aria-live="polite"></div>`);
       const n = $(el, '.n'), s = $(el, '.s'), MB = 1048576;
       const run = () => { const c = Math.round(Math.pow(10, n.value / 25)), z = Math.round(20 * Math.pow(10, s.value / 25)), all = c * z; $(el, '.no').textContent = c.toLocaleString() + ' 件'; $(el, '.so').textContent = fmt(z);
         const syncNg = z > 8192 ? `1件が 8 KB を超えています` : c > 512 ? `512 件を超えています` : all > 102400 ? '全部で 100 KB を超えています' : '';
