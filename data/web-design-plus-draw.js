@@ -8,81 +8,261 @@ WD.add('svg', { title:'Canvasで、数の多い絵と、指に合わせて変わ
 WD.item({
   cls:'fe-kuse', name:'流れに沿って線を引く（フローフィールド）', en:'flow field', tags:['たくさんの線','髪・風・水'], hint:'髪をなでる',
   desc:'画面のどこにも「進む向き」を決めておき、<b>向きに沿って少しずつ進みながら線をのばす</b>。何百本引いても流れがそろうので、髪・風・水・木目に見える。美容室、天気、音楽のページの背景に。',
-  prompt:'美容室のトップに、横顔の人の、長い髪を canvas で描いて。髪は230本の線で、場所ごとに向きを返す関数（フローフィールド）に沿って、4pxずつ進めてのばす。頭の近くでは頭の丸みに沿い、離れると左へなびく。「まっすぐ・ゆるい波・強いくせ」のボタンで、向きのゆれの大きさを0.5秒で変えて。カーソルでなでると、その向きに髪がなびいて、1秒ほどでもどるように。',
+  prompt:'美容室のトップに、ひと束の栗色の髪を canvas で描いて。髪は420本の細い線で、場所ごとに向きを返す関数（フローフィールド）に沿って、5pxずつ進めて右から左へのばす。線の向きが光と直角に近い所ほど明るい色にして、つやを出す。「まっすぐ・ゆるい波・強いくせ」で、向きのゆれを0.5秒で変えて。カーソルでなでると、その向きになびいて、1秒ほどでもどるように。',
   html:`
     <canvas aria-hidden="true"></canvas>
-    <h5>くせ毛が、<br>いい。</h5><p>美容室なみうち</p>
+    <h5>くせを、<br>読む。</h5><p>美容室 なみうち</p>
     <div class="pick" role="group" aria-label="髪のくせ">
-      <button type="button" aria-pressed="false">まっすぐ</button>
-      <button type="button" aria-pressed="true">ゆるい波</button>
-      <button type="button" aria-pressed="false">強いくせ</button>
+      <button type="button" aria-pressed="false"><span>まっすぐ</span></button>
+      <button type="button" aria-pressed="true"><span>ゆるい波</span></button>
+      <button type="button" aria-pressed="false"><span>強いくせ</span></button>
     </div>`,
   css:`
-    .fe-kuse{ --wall:#7fbcae; --ink:#2a1416; background:var(--wall); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .fe-kuse{ --wall:#d3dadb; --ink:#241512; background:linear-gradient(200deg, #e4e9e9, var(--wall) 60%, #c3cccd); color:var(--ink); font-family:"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; }
     .fe-kuse canvas{ position:absolute; inset:0 0 44px; width:100%; height:calc(100% - 44px); touch-action:pan-y; }
-    .fe-kuse h5{ position:absolute; left:16px; top:12px; margin:0; font-size:25px; font-weight:900; line-height:1.25; pointer-events:none; }
-    .fe-kuse p{ position:absolute; right:7px; top:12px; margin:0; font-size:13px; font-weight:700; line-height:1.3; letter-spacing:.04em; writing-mode:vertical-rl; pointer-events:none; }
-    .fe-kuse .pick{ position:absolute; inset:auto 0 0; display:grid; grid-template-columns:repeat(3, 1fr); height:44px; background:var(--ink); }
-    .fe-kuse button{ border:0; background:none; color:#fff; font-size:14px; font-weight:700; cursor:pointer; }
-    .fe-kuse button[aria-pressed=true]{ background:#b5431d; font-weight:900; }
-    .fe-kuse button:focus-visible{ outline:3px solid #fff; outline-offset:-5px; }`,
+    .fe-kuse h5{ position:absolute; left:16px; top:12px; margin:0; font-size:41px; font-weight:400; line-height:1.1; letter-spacing:-.04em; pointer-events:none; }
+    .fe-kuse p{ position:absolute; right:16px; top:15px; margin:0; font-size:12px; line-height:1.4; letter-spacing:.06em; pointer-events:none; }
+    .fe-kuse .pick{ position:absolute; inset:auto 16px 0; display:flex; justify-content:space-between; height:45px; border-top:1px solid #24151259; }
+    .fe-kuse button{ min-width:70px; padding:0; border:0; background:none; font-size:14px; cursor:pointer; }
+    .fe-kuse span{ padding-bottom:3px; background:linear-gradient(var(--ink), var(--ink)) 0 100% / 0 1px no-repeat; transition:background-size .4s cubic-bezier(.2,.7,.1,1); }
+    .fe-kuse [aria-pressed=true] span{ background-size:100% 1px; }
+    @media (prefers-reduced-motion:reduce){ .fe-kuse span{ transition:none; } }
+    .fe-kuse button:focus-visible{ outline:2px solid var(--ink); outline-offset:-5px; }`,
   js:(root) => {
     const canvas = root.querySelector('canvas'), pen = canvas.getContext('2d'), buttons = [...root.querySelectorAll('button')];
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const COLORS = ['#2a1416', '#3d1b1a', '#5a2619', '#a8461f'], HEAD = [212, 80], R = 46;   // 頭の中心と半径（高さ186の絵の中の場所）
-    const CURL = [.1, .8, 2.1];                                                              // まっすぐ・ゆるい波・強いくせ
-    let k = 1, left = 0, curl = CURL[1], want = curl, wind = [0, 0], hand = null, last = 0, frame = 0, seen = true;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches, STEP = 5, LIGHT = 1.15;   // 1回に進む長さと、光の向き
+    const TONES = ['#1d0d0a', '#2b140e', '#3a1c13', '#4b2618', '#613320', '#7c472c', '#9a5f3d', '#bb8059', '#d9a884', '#f0d0b2'];
+    const CURL = [[.03, 0], [.46, 0], [.12, .92]];               // [大きな波, 小さな波] の強さ。まっすぐ・ゆるい波・強いくせ
+    let k = 1, W = 290, curl = CURL[1], want = curl, wind = [0, 0], hand = null, last = 0, frame = 0, seen = true;
 
-    // ここが主役：その場所（x, y）で、線がどちらへ進むかを返す
+    // ここが主役：その場所（x, y）で、線がどちらへ進むかを返す。x は右の端を0として、左へマイナス
     const flow = (x, y, t) => {
-      const dx = (x - HEAD[0]) / R, dy = (y - HEAD[1]) / R, near = 1 / (1 + Math.exp((-dx - .95) * 9));   // 頭の上なら1、後ろへ離れると0
-      const along = y * .6 - x * .8, side = x * .6 + y * .8;                                 // 毛先へ向かう長さと、束の横の位置
-      const wave = Math.sin(along * .05 - t * .9) + .5 * Math.sin(side * .07 + along * .02 - t * .6) + Math.max(0, curl - 1) * 1.3 * Math.sin(along * .19 + side * .03 - t * .5);
-      const a = Math.PI * (.8 - curl * .035) + wave * Math.min(curl, 1.1) * .5;                              // なびく向き：左の、少し下
-      let vx = Math.cos(a) * (1 - near) - near, vy = Math.sin(a) * (1 - near) - dx * Math.max(.1, .5 - dy) * near;   // 頭の上では、丸みに沿う
-      if (hand){ const touch = Math.exp(-((x - hand[0]) ** 2 + (y - hand[1]) ** 2) / 1800); vx += wind[0] * touch; vy += wind[1] * touch; }
+      const far = y * .4 - x * .92;                            // 毛先へ向かって、どれだけ来たか
+      const big = Math.sin(1.5 - far * .026 + t * .8) + .45 * Math.sin(y * .03 - far * .01 - t * .5), small = Math.sin(far * -.125 + y * .01 + t * .7);
+      const a = Math.PI * .87 - curl[1] * .12 + big * curl[0] + small * curl[1];   // 左の、少し下へ
+      let vx = Math.cos(a), vy = Math.sin(a);
+      if (hand){ const touch = Math.exp(-((x - hand[0]) ** 2 + (y - hand[1]) ** 2) / 1500); vx += wind[0] * touch; vy += wind[1] * touch; }
       return Math.atan2(vy, vx);
     };
-    const hairs = Array.from({ length:230 }, (_, i) => { const p = i / 230, r = (n) => { const s = Math.sin((i + 1) * n) * 43758.5; return s - Math.floor(s); };
-      return { x:243 - 34 * p ** .8 - 14 * p ** 4 + r(12.9) * 4, y:47 + 84 * p + r(78.2) * 4, length:46 + r(39.4) * 22, lag:r(61.3) * .7, color:COLORS[Math.floor(r(93.9) ** 1.6 * 4)], width:1 + r(27.1) * 1.3 }; });
+    const rand = (n) => { const s = Math.sin(n) * 43758.5; return s - Math.floor(s); };
+    const hairs = Array.from({ length:420 }, (_, i) => ({ y:42 + 70 * ((i % 60 + rand(i * 7.1)) / 60), lag:(rand(i * 3.7) - .5) * .5, long:.66 + rand(i * 9.3) ** .6 * .42, tone:rand(i * 5.3) * 2.6 }));
 
     const draw = (t, grow) => {
-      pen.setTransform(k, 0, 0, k, left, 0); pen.clearRect(-left / k, 0, canvas.width / k, 186);
-      pen.fillStyle = '#f0b08c'; pen.fill(new Path2D('M205 40C236 36 250 50 253 68C254 74 253 77 255 81L266 97C267 100 265 102 260 102L262 108L258 111L261 115C261 119 257 120 257 124C258 133 251 138 238 136C233 143 233 150 237 158C246 166 270 170 276 186H180C190 172 194 160 190 136Z'));
-      pen.fillStyle = '#2a1416'; pen.fill(new Path2D('M246 50C236 30 196 26 176 52C162 76 168 116 186 136L200 132C198 110 214 104 216 90C218 76 232 66 246 50Z'));
-      pen.strokeStyle = '#2a1416'; pen.lineWidth = 2; pen.lineCap = 'round'; pen.stroke(new Path2D('M239 84Q244 88 250 85M237 74Q244 69 251 73'));
+      pen.setTransform(k, 0, 0, k, canvas.width, 0); pen.clearRect(-W, 0, W, 186);
+      const paths = TONES.map(() => new Path2D());             // 明るさごとに線をまとめて、10回だけで塗る
       for (const h of hairs){
-        let { x, y } = h; pen.beginPath(); pen.moveTo(x, y);
-        for (let i = 0; i < h.length * grow; i++){ const a = flow(x, y, t - h.lag); x += Math.cos(a) * 4; y += Math.sin(a) * 4; pen.lineTo(x, y); }
-        pen.strokeStyle = h.color; pen.lineWidth = h.width; pen.stroke();
+        let x = 6, y = h.y, before = -1;
+        for (let i = (W + 6) / STEP * h.long * grow; i > 0; i--){
+          const a = flow(x, y, t - h.lag), shine = Math.abs(Math.sin(a - LIGHT + .6 * Math.sin(x * .021 + 1.2))) ** 11;   // 光と直角に近い所ほど、つやが出る
+          const n = Math.min(9, Math.floor(shine * 6.6 + h.tone));
+          if (n !== before) paths[n].moveTo(x, y);
+          x += Math.cos(a) * STEP; y += Math.sin(a) * STEP; paths[n].lineTo(x, y); before = n;
+        }
       }
+      pen.lineWidth = .75; pen.lineJoin = 'round';
+      paths.forEach((path, i) => { pen.strokeStyle = TONES[i]; pen.stroke(path); });
     };
 
-    const clock = canvas.animate(null, { duration:1e7, iterations:Infinity });               // 時計。止める・遅くするが、これ1つで済む
+    const clock = canvas.animate(null, { duration:1e7, iterations:Infinity });   // 時計。止める・遅くするが、これ1つで済む
     const tick = () => {
-      if (!still) frame = requestAnimationFrame(tick);                                       // 動きを減らす設定では、くり返さずに1枚だけ描く
+      if (!still) frame = requestAnimationFrame(tick);         // 動きを減らす設定では、くり返さずに1枚だけ描く
       if (!seen && !still) return;
-      const t = still ? 3.6 : clock.currentTime / 1000, d = Math.min(.05, Math.max(0, t - last)); last = t;
-      curl += (want - curl) * (still ? 1 : 1 - Math.exp(-d * 7)); wind = wind.map((v) => v * Math.exp(-d * 2.4));
-      draw(t, still ? 1 : 1 - .75 * (1 - Math.min(1, t / 1.4)) ** 3);
+      const t = still ? 3 : clock.currentTime / 1000, d = Math.min(.05, Math.max(0, t - last)); last = t;
+      curl = curl.map((c, i) => c + (want[i] - c) * (still ? 1 : 1 - Math.exp(-d * 7))); wind = wind.map((v) => v * Math.exp(-d * 2.4));
+      draw(t, still ? 1 : 1 - .8 * (1 - Math.min(1, t / 1.4)) ** 4);
     };
     const size = new ResizeObserver(() => {
       const dpr = Math.min(devicePixelRatio || 1, 2);
       canvas.width = canvas.clientWidth * dpr; canvas.height = canvas.clientHeight * dpr;
-      k = canvas.height / 186; left = canvas.width - 298 * k;                                // 右にそろえる
-      if (!frame) tick();
+      k = canvas.height / 186; W = canvas.width / k; if (!frame) tick();
     });
     const watch = new IntersectionObserver(([e]) => { seen = e.isIntersecting; });
     size.observe(canvas); watch.observe(canvas);
 
-    canvas.addEventListener('pointermove', (e) => {                                          // なでた向きと速さを、風として足す
+    canvas.addEventListener('pointermove', (e) => {            // なでた向きと速さを、風として足す
       if (still) return;
-      const b = canvas.getBoundingClientRect(), s = 186 / b.height, p = [(e.clientX - b.right) * s + 298, (e.clientY - b.top) * s];
-      if (hand) wind = [0, 1].map((i) => Math.max(-3, Math.min(3, wind[i] * .8 + (p[i] - hand[i]) * .25)));
+      const b = canvas.getBoundingClientRect(), s = 186 / b.height, p = [(e.clientX - b.right) * s, (e.clientY - b.top) * s];
+      if (hand) wind = [0, 1].map((i) => Math.max(-2.5, Math.min(2.5, wind[i] * .8 + (p[i] - hand[i]) * .2)));
       hand = p;
     });
     buttons.forEach((b, i) => b.addEventListener('click', () => { want = CURL[i]; buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); if (still) tick(); }));
     return () => { cancelAnimationFrame(frame); size.disconnect(); watch.disconnect(); clock.cancel(); };
+  },
+}),
+
+/* ---------- 2. 文字で描き直す ---------- */
+WD.item({
+  cls:'fe-tsuki', name:'写真を、文字で描き直す（アスキーアート）', en:'ASCII art from image', tags:['写真','文字'], hint:'月をなぞる',
+  desc:'写真を小さなます目に分け、<b>明るいますには画数の多い字、暗いますには少ない字</b>を置く。離れると絵、近くでは文字に見える。本・音楽・プログラミングの催しに。字が小さすぎると、ただの点になる。',
+  prompt:'夜の古本市の告知に、大きな月を文字だけで描いて。canvas に月の写真を8pxのます目まで縮めて明るさを読み、「・ノくの人本古市夜読書」の字を、先にインクの量をはかってうすい順に並べ、明るいますほどこい字を置く。開いた時は写真のまま出し、1.6秒で上から順に文字へ置きかえる。カーソルの方から光が当たり、欠け方が変わるように。字の大きさは6〜18pxのつまみで。',
+  html:`
+    <canvas role="img" aria-label="文字で描いた月"></canvas>
+    <h5>夜の<br>古本市</h5>
+    <p>10月9日（土）<br>19時から翌1時</p>
+    <label>字の大きさ<input type="range" min="6" max="18" value="8"></label>`,
+  css:`
+    .fe-tsuki{ --night:#10151d; --moon:#e9e4d4; background:var(--night); color:var(--moon); font-family:"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+    .fe-tsuki canvas{ position:absolute; inset:0; width:100%; height:100%; touch-action:pan-y; }
+    .fe-tsuki h5{ position:absolute; left:16px; top:12px; margin:0; font-size:44px; font-weight:400; line-height:1.08; letter-spacing:-.03em; pointer-events:none; }
+    .fe-tsuki p{ position:absolute; left:18px; top:116px; margin:0; font-size:12px; line-height:1.7; pointer-events:none; }
+    .fe-tsuki label{ position:absolute; left:18px; bottom:4px; font-size:12px; line-height:1; }
+    .fe-tsuki input{ display:block; width:104px; height:32px; margin:0; appearance:none; background:linear-gradient(var(--moon), var(--moon)) 50% / 100% 1px no-repeat; cursor:pointer; }
+    .fe-tsuki input::-webkit-slider-thumb{ appearance:none; width:11px; height:11px; border-radius:50%; background:var(--moon); }
+    .fe-tsuki input::-moz-range-thumb{ width:11px; height:11px; border:0; border-radius:50%; background:var(--moon); }
+    .fe-tsuki input:focus-visible{ outline:2px solid var(--moon); outline-offset:-4px; }`,
+  js:(root) => {
+    const canvas = root.querySelector('canvas'), pen = canvas.getContext('2d'), range = root.querySelector('input');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches, FONT = '"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif';
+    const REST = [-.5, -.24]; let light = REST, aim = REST, moon = [0, 0, 1], shot = null, before = '', frame = 0, seen = true;
+
+    // 使う字のインクの量をはかって、うすい順に並べる
+    const ruler = Object.assign(document.createElement('canvas'), { width:20, height:20 }).getContext('2d', { willReadFrequently:true });
+    const ink = (c) => { ruler.clearRect(0, 0, 20, 20); ruler.font = '900 18px ' + FONT; ruler.fillText(c, 1, 16); return ruler.getImageData(0, 0, 20, 20).data.reduce((n, v) => n + v, 0); };
+    const chars = ['　', ...'・ノくの人本古市夜読書'].map((c) => [ink(c), c]).sort((a, b) => a[0] - b[0]).map((c) => c[1]);
+
+    const draw = (edge) => {                                   // edge：上からどこまでを文字にするか（0〜1）
+      const W = canvas.width, H = canvas.height, k = H / 230, px = range.value * k, R = 106 * k, cx = Math.max(W - 114 * k, 258 * k), cy = 116 * k; moon = [cx, cy, R];
+      pen.clearRect(0, 0, W, H); pen.font = '900 ' + px + 'px ' + FONT; pen.textAlign = 'center'; pen.textBaseline = 'middle';
+      for (let y = cy % px - px; y < H * edge; y += px) for (let x = cx % px - px; x < W + px; x += px){
+        const l = photo((x - cx) / R, (y - cy) / R); if (l <= 0) continue;
+        // ここが主役：明るさ（0〜1）で、並べた字の何番目を置くかを決める
+        pen.fillStyle = `rgba(233, 228, 212, ${Math.min(1, .3 + l * .85)})`;
+        pen.fillText(chars[Math.min(chars.length - 1, Math.floor(l * chars.length))], x, y);
+      }
+      if (edge < 1){                                           // まだの所は、写真のまま見せる
+        if (!shot){ shot = pen.createImageData(W, H); for (let i = 0; i < W * H; i++) shot.data.set([233, 228, 212, 255 * photo((i % W - cx) / R, (Math.floor(i / W) - cy) / R)], i * 4); }
+        const top = Math.round(H * edge); pen.putImageData(shot, 0, 0, 0, top, W, H - top);
+        pen.fillStyle = '#e9e4d4'; pen.fillRect(0, top, W, k);
+      }
+    };
+
+    // 絵：月。中心を0・ふちを1とした場所の明るさを返す。自分のサイトでは、ここを写真の明るさに替える（drawImage で縮めて、getImageData で読む）
+    const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5; return s - Math.floor(s); };
+    const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (hash(i, j) * (1 - a) + hash(i + 1, j) * a) * (1 - b) + (hash(i, j + 1) * (1 - a) + hash(i + 1, j + 1) * a) * b; };
+    const grain = (x, y, s) => noise((x * .8 - y * .6) * s, (x * .6 + y * .8) * s);
+    const photo = (x, y) => {
+      const r = x * x + y * y; if (r > 1) return 0;
+      const z = Math.sqrt(1 - r), lx = light[0], ly = light[1], lz = Math.sqrt(Math.max(.05, 1 - lx * lx - ly * ly));
+      const u = x + (grain(x + 5, y, 4) - .5) * .3, v = y + (grain(x, y + 5, 4) - .5) * .3;
+      const sea = noise(u * 2.3 + 7, v * 2.3 + 3) * .6 + grain(u, v, 5.3) * .24 + noise(x * 13, y * 13) * .1 + grain(x, y, 31) * .06;   // 海とよばれる、暗い所
+      const sun = Math.max(0, x * lx + y * ly + z * lz + (grain(x, y, 19) - .5) * .16 + (noise(x * 41, y * 41) - .5) * .1);          // 光の当たる向き
+      return sun ** .62 * (1 - Math.max(0, Math.min(1, (sea - .47) * 5)) * .56) * Math.min(1, (1 - r) * 40);
+    };
+
+    const clock = canvas.animate(null, { duration:1e7, iterations:Infinity });   // 時計。止める・遅くするが、これ1つで済む
+    const tick = () => {
+      if (!still) frame = requestAnimationFrame(tick);         // 動きを減らす設定では、くり返さずに1枚だけ描く
+      if (!seen && !still) return;
+      const edge = still ? 1 : Math.min(1, Math.max(0, clock.currentTime - 300) / 1600);   // はじめの0.3秒は、写真だけ
+      light = light.map((v, i) => still || Math.abs(aim[i] - v) < .002 ? aim[i] : v + (aim[i] - v) * .1);
+      const now = [edge, light, range.value, canvas.width].join(); if (now === before) return;   // 変わった時だけ描く
+      before = now; draw(edge);
+    };
+    const size = new ResizeObserver(() => { const dpr = Math.min(devicePixelRatio || 1, 2); canvas.width = canvas.clientWidth * dpr; canvas.height = canvas.clientHeight * dpr; shot = null; before = ''; if (!frame) tick(); });
+    const watch = new IntersectionObserver(([e]) => { seen = e.isIntersecting; });
+    size.observe(canvas); watch.observe(canvas);
+
+    canvas.addEventListener('pointermove', (e) => {            // カーソルのある側から、光を当てる
+      const b = canvas.getBoundingClientRect(), s = canvas.width / b.width, x = ((e.clientX - b.left) * s - moon[0]) / moon[2], y = ((e.clientY - b.top) * s - moon[1]) / moon[2], far = Math.max(1, Math.hypot(x, y) / .93);
+      aim = [x / far, y / far]; if (still) tick();
+    });
+    canvas.addEventListener('pointerleave', () => { aim = REST; if (still) tick(); });
+    range.addEventListener('input', () => { if (still) tick(); });
+    return () => { cancelAnimationFrame(frame); size.disconnect(); watch.disconnect(); clock.cancel(); };
+  },
+}),
+
+/* ---------- 3. 署名欄 ---------- */
+WD.item({
+  cls:'fe-shomei', name:'書く速さで、太さが変わる署名欄', en:'signature pad with variable stroke width', tags:['手書き','申しこみ'], hint:'線の上に書く',
+  desc:'指やマウスで名前を書く欄。<b>ゆっくり書くと太く、速く払うと細く</b>なり、本物のペンの線に近づく。受け渡し、申しこみ、同意の確認に。書きまちがえた時の「書き直す」「1つもどす」と、手で書けない人が名前を打つ欄も置く。',
+  prompt:'画廊の作品受け渡し証に、手書きの署名欄を付けて。深い緑の地に、銀色の線で。canvas に指・マウス・ペンで書け、動かす速さが速いほど線を細く（10pxから1pxまで）して、点と点はなめらかな曲線でつないで。「書き直す」「1つもどす」「画像で保存（PNG）」のボタンと、手で書けない人が名前を打つ欄も付けて。何も書いていない時は、ボタンを押せないように。書いている間は、ページがスクロールしないようにして。',
+  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&display=swap">`,
+  html:`
+    <h5>作品受け渡し証</h5><span>画廊 みぎわ</span>
+    <canvas role="img" aria-label="署名を書く欄"></canvas>
+    <div class="row"><p role="status">これは見本の署名です</p><input type="text" maxlength="8" autocomplete="name" aria-label="名前を打って書く" placeholder="打って書く"></div>
+    <div class="bar"><button type="button" data-do="clear">書き直す</button><button type="button" data-do="undo">1つもどす</button><button type="button" data-do="save">画像で保存</button></div>`,
+  css:`
+    .fe-shomei{ --cloth:#1f342e; --silver:#e6e8dd; background:var(--cloth); color:var(--silver); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .fe-shomei h5{ position:absolute; right:14px; top:14px; margin:0; font:400 19px/1.2 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:.06em; writing-mode:vertical-rl; }
+    .fe-shomei span{ position:absolute; right:42px; top:15px; font-size:12px; line-height:1.2; letter-spacing:.04em; writing-mode:vertical-rl; }
+    .fe-shomei canvas{ position:absolute; left:0; top:8px; width:calc(100% - 64px); height:130px; cursor:crosshair; touch-action:none; }   /* none：書いている間、ページを動かさない */
+    .fe-shomei canvas + div::before{ content:""; position:absolute; left:0; right:48px; top:-11px; height:1px; background:#e6e8dd80; }
+    .fe-shomei .row{ position:absolute; left:16px; right:16px; top:149px; display:flex; justify-content:space-between; align-items:center; }
+    .fe-shomei p{ margin:0; font-size:12px; line-height:32px; }
+    .fe-shomei input{ width:96px; height:32px; padding:0; border:0; border-bottom:1px solid #e6e8dd80; background:none; color:inherit; font-size:14px; }
+    .fe-shomei input::placeholder{ color:#a9b7ae; font-size:12px; opacity:1; }
+    .fe-shomei .bar{ position:absolute; inset:auto 16px 0; display:grid; grid-template-columns:auto auto 1fr; gap:20px; height:50px; }
+    .fe-shomei button{ margin:3px -6px; padding:0 6px; border:0; background:none; font-size:13px; font-weight:500; text-align:left; cursor:pointer; }
+    .fe-shomei button[data-do=save]{ text-align:right; }
+    .fe-shomei button:disabled{ color:#8fa098; cursor:default; }
+    .fe-shomei button:focus-visible{ outline:2px solid var(--silver); outline-offset:-1px; }
+    .fe-shomei input:focus-visible{ outline:2px solid var(--silver); outline-offset:4px; }`,
+  js:(root) => {
+    const canvas = root.querySelector('canvas'), pen = canvas.getContext('2d'), say = root.querySelector('p'), field = root.querySelector('input'), buttons = [...root.querySelectorAll('button')];
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches, THICK = 10, THIN = .9;
+    let lines = [], now = null, sample = true, frame = 0;
+
+    // 1つの点を足す。x・y は、欄の左上からの px。t はミリ秒
+    const add = (line, x, y, t) => {
+      const last = line[line.length - 1]; if (!last) return line.push({ x, y, t, w:THICK * .45 });
+      const far = Math.hypot(x - last.x, y - last.y), speed = far / Math.max(1, t - last.t); if (far < 1.2) return;
+      // ここが主役：速いほど細く。前の太さから少しずつ近づけると、太さがなめらかに変わる
+      const want = Math.max(THIN, THICK / (1 + speed * 3));
+      line.push({ x, y, t, w:last.w + (want - last.w) * Math.min(1, far / 14) });
+    };
+    const draw = (color = '#e6e8dd') => {
+      const dpr = canvas.width / canvas.clientWidth; pen.setTransform(dpr, 0, 0, dpr, 0, 0); pen.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+      pen.strokeStyle = pen.fillStyle = color; pen.lineCap = 'round';
+      for (const line of lines){
+        if (line.text){ pen.font = '600 48px "Klee One", "Yu Kyokasho", cursive'; pen.fillText(line.text, 16, 98, canvas.clientWidth - 24); continue; }
+        if (line.length === 1){ pen.beginPath(); pen.arc(line[0].x, line[0].y, line[0].w / 2, 0, 7); pen.fill(); }
+        for (let i = 1; i < line.length; i++){                 // 点と点のまん中どうしを、曲線でつなぐ
+          const a = line[Math.max(0, i - 2)], b = line[i - 1], c = line[i];
+          pen.beginPath(); pen.lineWidth = (b.w + c.w) / 2; pen.moveTo((a.x + b.x) / 2, (a.y + b.y) / 2); pen.quadraticCurveTo(b.x, b.y, (b.x + c.x) / 2, (b.y + c.y) / 2); pen.stroke();
+        }
+      }
+      buttons.forEach((b) => { b.disabled = sample || !lines.length; });
+    };
+    const start = () => { if (sample){ sample = false; lines = []; clock.cancel(); say.textContent = ''; } };
+
+    const write = (e) => { const b = canvas.getBoundingClientRect(), all = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const p of all.length ? all : [e]) add(now, p.clientX - b.left, p.clientY - b.top, p.timeStamp); draw(); };
+    canvas.addEventListener('pointerdown', (e) => { if (e.button || now) return; canvas.setPointerCapture(e.pointerId); start(); if (field.value){ field.value = ''; lines = []; } say.textContent = ''; now = []; lines.push(now); write(e); });
+    canvas.addEventListener('pointermove', (e) => { if (now) write(e); });
+    ['pointerup', 'pointercancel'].forEach((type) => canvas.addEventListener(type, () => { now = null; }));
+    field.addEventListener('input', () => { start(); say.textContent = ''; lines = field.value ? [{ text:field.value }] : []; draw(); document.fonts.load('600 48px "Klee One"', field.value).then(() => draw(), () => 0); });
+    const save = () => { draw('#16223a'); canvas.toBlob((file) => {   // 画像は、白い紙に置けるように、こい色で書き出す
+      const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = 'shomei.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      say.textContent = '保存しました';
+    }); draw(); };
+    buttons.forEach((b) => b.addEventListener('click', () => {
+      if (b.dataset.do === 'save') return save();
+      if (b.dataset.do === 'undo' && !field.value) lines.pop(); else { lines = []; field.value = ''; }
+      say.textContent = lines.length ? '' : '上に書いてください'; draw(); if (b.disabled) field.focus();   // 押せなくなったボタンに、キーの位置を残さない
+    }));
+
+    // 見本の署名。開いた時に、同じしくみで1回だけ書いてみせる。通る点を曲線でつなぎ、曲がる所ほどゆっくり進む
+    const DEMO = [[[70, 14], [60, 44], [44, 82], [26, 112]], [[122, 6], [92, 34], [50, 64], [64, 68], [80, 88], [98, 104], [112, 86], [126, 62], [124, 78], [122, 92], [136, 76], [148, 62], [146, 76], [146, 88], [158, 74], [166, 66], [166, 78], [172, 82], [182, 72], [196, 56], [212, 32]], [[36, 122], [112, 114], [208, 88]]];
+    let when = 250;
+    const strokes = DEMO.map((P) => {
+      const out = []; let turn = 0;
+      for (let i = 0; i < P.length - 1; i++) for (let u = 0; u < 1; u += .1){
+        const [a, b, c, d] = [P[i - 1] || P[i], P[i], P[i + 1], P[i + 2] || P[i + 1]], at = (j) => .5 * (2 * b[j] + (c[j] - a[j]) * u + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * u * u + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * u ** 3);
+        const p = { x:at(0), y:at(1) }, last = out[out.length - 1], far = last ? Math.hypot(p.x - last.x, p.y - last.y) : 0, way = last ? Math.atan2(p.y - last.y, p.x - last.x) : 0;
+        turn = turn * .6 + (out.length > 1 ? Math.abs(Math.atan2(Math.sin(way - last.way), Math.cos(way - last.way))) : 0); when += far * (.6 + Math.min(3.4, turn * 2.6)); out.push({ ...p, way, t:when });
+      }
+      when += 90; return out;
+    });
+    const clock = canvas.animate(null, { duration:when + 200 });
+    const demo = () => {
+      const t = still ? 1e9 : clock.currentTime ?? 1e9;
+      lines = strokes.map((s) => { const line = []; for (const p of s) if (p.t <= t) add(line, p.x, p.y, p.t); return line; }).filter((line) => line.length);
+      draw(); if (sample && t < when) frame = requestAnimationFrame(demo);
+    };
+    const size = new ResizeObserver(() => { const dpr = Math.min(devicePixelRatio || 1, 2); canvas.width = canvas.clientWidth * dpr; canvas.height = canvas.clientHeight * dpr; if (sample){ cancelAnimationFrame(frame); demo(); } else draw(); });
+    size.observe(canvas);
+    return () => { cancelAnimationFrame(frame); size.disconnect(); clock.cancel(); sample = false; };
   },
 }),
 
