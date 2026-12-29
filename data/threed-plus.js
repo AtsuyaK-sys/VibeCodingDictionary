@@ -34,7 +34,7 @@ WD.item({
         vec2 p = uv * size, push = .1 * vec2(sin(p.y * .045 + time * 1.4), cos(p.x * .038 + time * 1.1));   // いつもの小さなゆれ
         for (int i = 0; i < 8; i++){
           vec2 to = p - drops[i].xy; float far = length(to), age = time - drops[i].z, front = far - age * 110.;
-          push += to / max(far, 1.) * sin(front * .17) * exp(-front * front / 700. - age * 1.7) * drops[i].w * step(0., age);
+          push += to / (far + 12.) * sin(front * .17) * exp(-front * front / 700. - age * .95) * drops[i].w * smoothstep(0., .25, age);   // はじめはゆっくり立ち上げる（急だと、字のふちが毛羽立つ）
         }
         vec3 color = texture2D(photo, uv + push * 10. / size).rgb;
         gl_FragColor = vec4(color + (push.y - push.x) * .22, 1.);   // 波の斜面の、光と影
@@ -87,7 +87,7 @@ WD.item({
     const watch = new IntersectionObserver(([e]) => { seen = e.isIntersecting; });
     size.observe(root); watch.observe(root);
     const at = (e) => { const b = root.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
-    root.addEventListener('pointermove', (e) => { const p = at(e); if (still || Math.hypot(p[0] - from[0], p[1] - from[1]) < 26) return; from = p; drop(...p, .8); });
+    root.addEventListener('pointermove', (e) => { const p = at(e); if (still || Math.hypot(p[0] - from[0], p[1] - from[1]) < 26) return; from = p; drop(...p, .62); });
     root.addEventListener('pointerdown', (e) => { drop(...at(e), 1.2); if (still && gl) tick(); });
     view.addEventListener('webglcontextlost', () => view.remove());
     return () => { cancelAnimationFrame(frame); size.disconnect(); watch.disconnect(); clock.cancel(); document.fonts.removeEventListener('loadingdone', resize); gl?.getExtension('WEBGL_lose_context')?.loseContext(); };
@@ -103,25 +103,23 @@ WD.item({
   html:`
     <canvas class="photo" role="img"></canvas>
     <canvas class="view" aria-hidden="true"></canvas>
-    <h5 aria-live="polite"><span></span><small></small></h5>
+    <p aria-live="polite"></p>
     <div role="group" aria-label="布の種類"><button type="button">サテン</button><button type="button">プリーツ</button><button type="button">リネン</button></div>`,
   css:`
-    .fe-nuno{ --bar:#17100f; --white:#f6efe9; background:var(--bar); color:var(--white); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
-    .fe-nuno canvas{ position:absolute; left:0; top:0; width:100%; height:calc(100% - 44px); cursor:pointer; }
-    .fe-nuno h5{ position:absolute; left:14px; right:16px; top:14px; bottom:50px; display:flex; flex-direction:column; justify-content:space-between; margin:0; white-space:nowrap; pointer-events:none; }
-    .fe-nuno h5 span{ order:1; font:400 62px/1 "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.1em; }
-    .fe-nuno small{ font-size:12px; font-weight:500; line-height:1.55; }
-    .fe-nuno div{ position:absolute; inset:auto 0 0; display:flex; height:44px; }
-    .fe-nuno button{ position:relative; flex:1; padding:0; border:0; background:none; color:#b9aca6; font-size:13px; font-weight:500; cursor:pointer; }
-    .fe-nuno button::before{ content:""; position:absolute; inset:0 0 auto; height:2px; background:var(--white); scale:0 1; transform-origin:0 0; transition:scale 1.1s cubic-bezier(.65,0,.35,1); }
-    .fe-nuno button[aria-pressed=true]{ color:var(--white); }
-    .fe-nuno button[aria-pressed=true]::before{ scale:1; }
-    .fe-nuno button:focus-visible{ outline:2px solid var(--white); outline-offset:-6px; }
-    @media (prefers-reduced-motion:reduce){ .fe-nuno button::before{ transition:none; } }`,
+    .fe-nuno{ --shade:#17100f; --white:#f6efe9; background:var(--shade); color:var(--white); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .fe-nuno canvas{ position:absolute; inset:0; width:100%; height:100%; cursor:pointer; }
+    .fe-nuno p{ position:absolute; left:16px; top:14px; margin:0; font-size:12px; font-weight:500; line-height:1.55; pointer-events:none; }
+    .fe-nuno div{ position:absolute; left:8px; bottom:8px; }
+    .fe-nuno button{ position:relative; display:block; height:46px; padding:0 8px; border:0; background:none; color:#d8cbc3; font:400 24px/46px "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.06em; white-space:nowrap; cursor:pointer; transition:font-size .5s cubic-bezier(.2,.7,.1,1), color .5s; }
+    .fe-nuno button::after{ content:""; position:absolute; left:calc(100% + 4px); top:50%; width:64px; height:1px; background:var(--white); scale:0 1; transform-origin:0 0; pointer-events:none; }
+    .fe-nuno button[aria-pressed=true]{ color:var(--white); font-size:46px; }
+    .fe-nuno button[aria-pressed=true]::after{ scale:1; transition:scale 1.1s .2s cubic-bezier(.65,0,.35,1); }
+    .fe-nuno button:focus-visible{ outline:2px solid var(--white); outline-offset:-3px; }
+    @media (prefers-reduced-motion:reduce){ .fe-nuno button, .fe-nuno button::after{ transition:none !important; } }`,
   js:(root) => {
-    const [photo, view] = root.querySelectorAll('canvas'), pen = photo.getContext('2d'), gl = view.getContext('webgl'), buttons = [...root.querySelectorAll('button')], [name, note] = root.querySelector('h5').children;
+    const [photo, view] = root.querySelectorAll('canvas'), pen = photo.getContext('2d'), gl = view.getContext('webgl'), buttons = [...root.querySelectorAll('button')], note = root.querySelector('p');
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches, TIME = 1400, NOTE = ['幅148cm<br>1m 2,200円', '幅110cm<br>1m 3,400円', '幅140cm<br>1m 1,850円'];
-    let photos = [], now = 0, clock, frame = 0, W = 0, H = 0;
+    let photos = [], now = 0, clock, frame = 0, W = 0, H = 0, k = 1;
 
     // ここが主役：ノイズ＋押した所からの遠さを「替わる順番」にして、時間が追いこした所から次の写真にする
     const FRAG = `precision highp float;
@@ -152,7 +150,7 @@ WD.item({
     const part = () => clock.playState === 'finished' ? 1 : (clock.currentTime || 0) / TIME;
 
     const go = (i, x = (i + .5) / 3 * W, y = H) => {
-      now = i; buttons.forEach((b, n) => b.setAttribute('aria-pressed', String(n === i))); name.textContent = buttons[i].textContent; note.innerHTML = NOTE[i]; photo.setAttribute('aria-label', name.textContent + 'の布の写真');
+      now = i; buttons.forEach((b, n) => b.setAttribute('aria-pressed', String(n === i))); note.innerHTML = NOTE[i]; photo.setAttribute('aria-label', buttons[i].textContent + 'の布の写真');
       if (!photos.length) return;
       if (gl && !still){
         cancelAnimationFrame(frame); draw(clock ? part() : 1);
@@ -161,7 +159,6 @@ WD.item({
         clock = view.animate(null, { duration:TIME });         // 時計。止める・遅くするが、これ1つで済む
         const tick = () => { const t = part(); draw(t); if (t < 1) frame = requestAnimationFrame(tick); };
         clock.ready.then(tick, () => 0);
-        name.animate({ opacity:[0, 1], translate:['0 .2em', '0 0'] }, { duration:900, easing:'cubic-bezier(.2,.7,.1,1)' });
       } else if (gl){ load(1, photos[i]); draw(1); }
       pen.drawImage(photos[i], 0, 0);
     };
@@ -170,25 +167,25 @@ WD.item({
     const TABLE = Float32Array.from({ length:65536 }, (_, n) => { const s = Math.sin((n & 255) * 127.1 + (n >> 8) * 311.7) * 43758.5; return s - Math.floor(s); });   // でたらめな数は、先に表にしておく。点ごとに計算するより、ずっと速い
     const hash = (i, j) => TABLE[(j & 255) << 8 | i & 255];
     const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), a = (x - i) ** 2 * (3 - 2 * (x - i)), b = (y - j) ** 2 * (3 - 2 * (y - j)); return (hash(i, j) * (1 - a) + hash(i + 1, j) * a) * (1 - b) + (hash(i, j + 1) * (1 - a) + hash(i + 1, j + 1) * a) * b; };
-    const pleat = (v) => Math.sin(Math.PI * (v - Math.floor(v)) ** .55);   // 片がわだけ急な山
     const CLOTH = [                                            // [高さの式, 暗い色, 明るい色, つやの色, つやの強さ, つやのするどさ]
       [(x, y) => { const w = noise(x * .014, y * .011) * 5.4; return 19 * Math.sin((x * .55 + y * .8) * .042 + w) + 9 * Math.sin((x * .9 - y * .3) * .046 + w * 1.7) + 5 * Math.sin(x * .02 + y * .085 + w * 2.2); }, [34, 4, 14], [150, 28, 50], [255, 196, 190], .72, 14],
-      [(x, y) => { const u = x + 20 * Math.sin(y * .012 + .6) + 9 * noise(x * .01, y * .02); return 13 * pleat(u / 27) + 7 * Math.sin(x * .021 + y * .008); }, [5, 22, 27], [58, 122, 120], [206, 236, 226], .34, 9],
+      [(x, y) => { const u = (x + 20 * Math.sin(y * .012 + .6) + 9 * noise(x * .01, y * .02)) * .2327; return 6.2 * Math.sin(u + .86 * Math.cos(u)) + 7 * Math.sin(x * .021 + y * .008); }, [5, 22, 27], [58, 122, 120], [206, 236, 226], .34, 9],
       [(x, y) => 30 * noise(x * .011 + y * .012, y * .009 - x * .004) + 15 * noise(x * .034 - y * .022, y * .03 + 5) + .5 * noise(x * .9, y * .07) + .5 * noise(x * .07, y * .9) + .28 * ((x & 1) ^ (y & 1)), [48, 36, 22], [152, 126, 88], [255, 240, 214], .1, 5],
     ];
     const paint = ([height, dark, light, shine, power, sharp]) => {
-      const c = document.createElement('canvas'), g = c.getContext('2d'), image = g.createImageData(W, H); c.width = W; c.height = H;
-      for (let n = 0; n < W * H; n++){
-        const x = n % W, y = Math.floor(n / W), dx = height(x + .7, y) - height(x - .7, y), dy = height(x, y + .7) - height(x, y - .7), lit = Math.max(0, (dx * .5 + dy * .44 + 1.35) / Math.hypot(dx, dy, 1.9));
-        const t = Math.min(1, lit * 1.05) ** 1.5, s = lit ** sharp * power * 1.1, foot = (1 - Math.max(0, y / H - .5) * .75) * (1 - Math.max(0, 1 - Math.hypot(x / 190, y / 90)) * .6), dust = (hash(x, y) - .5) * 9;
-        image.data.set([0, 1, 2].map((k) => ((dark[k] + (light[k] - dark[k]) * t) * (1 - s) + shine[k] * s) * foot + dust).concat(255), n * 4);
+      const w = photo.width, h = photo.height, row = w + 2, high = Float32Array.from({ length:row * (h + 2) }, (_, n) => height((n % row - 1) / k, (Math.floor(n / row) - 1) / k));   // 先に高さだけを全部出しておくと、かたむきは、となりとの差で済む
+      const c = document.createElement('canvas'), g = c.getContext('2d'), image = g.createImageData(w, h); c.width = w; c.height = h;
+      for (let n = 0; n < w * h; n++){
+        const x = n % w, y = Math.floor(n / w), at = (y + 1) * row + x + 1, dx = (high[at + 1] - high[at - 1]) * k * .7, dy = (high[at + row] - high[at - row]) * k * .7, lit = Math.max(0, (dx * .5 + dy * .44 + 1.35) / Math.hypot(dx, dy, 1.9));
+        const t = Math.min(1, lit * 1.05) ** 1.5, s = lit ** sharp * power * 1.1, foot = (1 - Math.max(0, y / h - .5) * .5) * (1 - Math.max(0, 1 - x / k / 230) * .62), dust = (hash(x, y) - .5) * 9;   // foot：字のある左を暗く
+        image.data.set([0, 1, 2].map((i) => ((dark[i] + (light[i] - dark[i]) * t) * (1 - s) + shine[i] * s) * foot + dust).concat(255), n * 4);
       }
       g.putImageData(image, 0, 0); return c;
     };
     const size = new ResizeObserver(() => {
-      W = photo.clientWidth; H = photo.clientHeight; if (!W) return; const first = !photos.length;
-      [photo, view].forEach((c) => { c.width = W; c.height = H; }); photos = CLOTH.map(paint); pen.drawImage(photos[now], 0, 0);
-      if (gl){ gl.viewport(0, 0, W, H); gl.uniform2f(uniform('size'), W, H); load(0, photos[now]); load(1, photos[now]); draw(1); }
+      W = photo.clientWidth; H = photo.clientHeight; if (!W) return; const first = !photos.length; k = Math.min(devicePixelRatio || 1, 2);
+      [photo, view].forEach((c) => { c.width = W * k; c.height = H * k; }); photos = CLOTH.map(paint); pen.drawImage(photos[now], 0, 0);
+      if (gl){ gl.viewport(0, 0, view.width, view.height); gl.uniform2f(uniform('size'), W, H); load(0, photos[now]); load(1, photos[now]); draw(1); }
       if (first && !still) root.animate(null, 700).finished.then(() => { if (now === 0) go(1, W * .85, H * .2); }, () => 0);   // 見本なので、開いた時に1回だけ、ひとりでに替える
     });
     size.observe(photo); go(0); view.addEventListener('webglcontextlost', () => view.remove());
@@ -202,7 +199,7 @@ WD.item({
 WD.item({
   cls:'fe-beni', name:'色がゆっくり混ざる背景', en:'fluid gradient background (domain warping)', tags:['背景','色'], hint:'なでる・色を選ぶ',
   desc:'ノイズで場所をずらし、その場所のノイズをもう一度読む（<b>ドメインワーピング</b>）と、かき混ぜたクリームのような流れになる。店の色を4つ渡すだけで、写真が無くても質感のある背景ができる。字が読めるように、濃い色も暗くしすぎない。',
-  prompt:'練り紅の店のトップの背景を、色がゆっくり混ざるシェーダーにして。ノイズで場所をずらし、もう一度ノイズを読んで、うすいクリーム色から濃い色まで4色を混ぜる。表面に細い光も付けて、つやのある練りに見せる。カーソルの所は、へらで回したように渦を巻かせて。杏・桃・蜜の3つの色を選ぶと、1秒ほどでなめらかに替わる。上の字は濃い茶で、どの色の上でも読めるように。',
+  prompt:'練り紅の店のトップの背景を、色がゆっくり混ざるシェーダーにして。ノイズで場所をずらし、もう一度ノイズを読んで、うすいクリーム色から濃い色まで4色を混ぜる。表面に細い光も付けて、つやのある練りに見せる。カーソルの所は、へらで回したように渦を巻かせて。杏・桃・蜜の3つの色を選ぶと、1秒ほどでなめらかに替わる。見出しは右に縦書きで。字は濃い茶で、どの色の上でも読めるように。',
   html:`
     <canvas aria-hidden="true"></canvas>
     <h5>混ぜたての色を、<br>そのまま唇へ。</h5>
@@ -211,9 +208,9 @@ WD.item({
   css:`
     .fe-beni{ --ink:#2c070c; --a:#fbe3cc; --b:#f5b78c; --c:#ec946a; --d:#e07b58; background:radial-gradient(90% 80% at 80% 20%, var(--a), transparent 60%), radial-gradient(80% 90% at 20% 90%, var(--d), transparent 70%), linear-gradient(120deg, var(--b), var(--c)); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
     .fe-beni canvas{ position:absolute; inset:0; width:100%; height:100%; touch-action:pan-y; }
-    .fe-beni h5{ position:absolute; left:16px; top:18px; margin:0; font-size:33px; font-weight:500; line-height:1.24; letter-spacing:-.05em; pointer-events:none; }
-    .fe-beni p{ position:absolute; left:16px; bottom:15px; margin:0; font-size:12px; font-weight:500; line-height:1.4; pointer-events:none; }
-    .fe-beni div{ position:absolute; right:8px; bottom:2px; display:flex; }
+    .fe-beni h5{ position:absolute; right:12px; top:16px; margin:0; font-size:26px; font-weight:500; line-height:1.5; letter-spacing:-.02em; writing-mode:vertical-rl; pointer-events:none; }
+    .fe-beni p{ position:absolute; left:16px; top:17px; margin:0; font-size:12px; font-weight:500; line-height:1.4; pointer-events:none; }
+    .fe-beni div{ position:absolute; left:6px; bottom:4px; display:flex; }
     .fe-beni button{ width:44px; height:44px; padding:0; border:0; background:linear-gradient(var(--ink), var(--ink)) 50% 34px / 0 1px no-repeat; color:inherit; font-size:17px; font-weight:500; cursor:pointer; transition:background-size .6s cubic-bezier(.2,.7,.1,1); }
     .fe-beni button[aria-pressed=true]{ background-size:24px 1px; }
     .fe-beni button:focus-visible{ outline:2px solid var(--ink); outline-offset:-4px; }
@@ -299,8 +296,10 @@ WD.item({
     .fe-mizo input::-webkit-slider-runnable-track{ height:100%; }
     .fe-mizo input::-webkit-slider-thumb{ appearance:none; width:44px; height:100%; }
     .fe-mizo input::-moz-range-thumb{ width:44px; height:100%; border:0; }
-    .fe-mizo i{ position:absolute; top:0; bottom:0; left:calc(var(--x) * 1%); width:1px; background:#fff; pointer-events:none; }
-    .fe-mizo i::after{ content:""; position:absolute; left:-2px; bottom:14px; width:5px; height:34px; background:#fff; }
+    .fe-mizo i{ position:absolute; inset:0; pointer-events:none; }
+    .fe-mizo i::before, .fe-mizo i::after{ content:""; position:absolute; background:#fff; }
+    .fe-mizo i::before{ top:0; bottom:0; left:calc(var(--x) * 1%); width:1px; }
+    .fe-mizo i::after{ left:clamp(8px, calc(var(--x) * 1% - 2px), calc(100% - 13px)); bottom:14px; width:5px; height:34px; }   /* 持ち手は、端でも切れない所で止める */
     .fe-mizo input:focus-visible + i::after{ outline:2px solid #fff; outline-offset:4px; }
     .fe-mizo canvas:only-of-type ~ :is(input, i){ display:none; }   /* ガラスを描けない時は、線も出さない */
     .fe-mizo h5{ position:absolute; left:15px; bottom:7px; margin:0; font-size:22px; font-weight:700; line-height:1.1; letter-spacing:-.05em; }
@@ -384,20 +383,20 @@ WD.item({
 WD.item({
   cls:'fe-suna', name:'2色の点だけで濃淡を出す（ディザ）', en:'ordered dithering (Bayer matrix)', tags:['写真','2色'], hint:'時刻を動かす',
   desc:'決まった並びの「しきい値の表」と写真の明るさを1点ずつ比べ、<b>暗ければ点を打ち、明るければ打たない</b>。使う色は2つだけなのに、離れて見ると濃淡に見える。版画や昔の画面のような手ざわりが出て、ばらばらな写真の調子もそろう。',
-  prompt:'砂丘の写真帖のページで、写真を2色の点だけで描いて。朝の光と夕方の光の写真を2枚シェーダーに渡し、時刻のつまみで混ぜ合わせる。明るさを8×8のしきい値の表（Bayer）と比べ、暗い所だけ赤茶の点を打つ。地はうすい桃色。点の大きさは1pxと3pxから選べ、ぼかさずくっきり見せる。開いた時に5時から16時30分まで2.6秒で進め、砂の陰が動く所を見せて。',
+  prompt:'砂丘の写真帖のページで、写真を2色の点だけで描いて。朝・昼・夕方の光の写真を3枚シェーダーに渡し、時刻のつまみで混ぜる。明るさを8×8のしきい値の表（Bayer）と比べ、暗い所だけ赤茶の点を打つ。地はうすい桃色。点の大きさは1pxと3pxから選べ、ぼかさずくっきり見せる。開いた時に5時から16時30分まで2.6秒で進め、砂の陰が動く所を見せて。',
   head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&text=0123456789%3A%E7%A0%82%E3%81%AE%E4%B8%80%E6%97%A5&display=swap">`,
   html:`
-    <div><canvas role="img" aria-label="風のもようが残る砂丘。時刻で、陰になる側が変わる"></canvas><canvas aria-hidden="true"></canvas></div>
+    <div><canvas role="img" aria-label="S字の稜線が頂上へのびる砂丘。時刻で、陰になる側が変わる"></canvas><canvas aria-hidden="true"></canvas></div>
     <h5>砂の一日</h5><output></output>
     <p><input type="range" min="5" max="18" step=".25" value="16.5" aria-label="時刻">
       <span role="group" aria-label="点の大きさ"><button type="button">細かい</button><button type="button">粗い</button></span></p>`,
   css:`
-    .fe-suna{ --ink:#a01f1c; --paper:#f5dfd3; background:var(--paper); color:var(--ink); font-family:"DotGothic16", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
-    .fe-suna h5, .fe-suna output{ position:absolute; top:15px; margin:0; font-size:38px; font-weight:400; line-height:1; letter-spacing:-.04em; }
+    .fe-suna{ --ink:#a01f1c; --paper:#f5dfd3; background:var(--ink); color:var(--ink); font-family:"DotGothic16", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .fe-suna h5, .fe-suna output{ position:absolute; top:13px; margin:0; color:var(--paper); font-size:38px; font-weight:400; line-height:1; letter-spacing:-.04em; }
     .fe-suna h5{ left:14px; } .fe-suna output{ right:14px; }
-    .fe-suna div{ position:absolute; inset:34px 0 46px; }
+    .fe-suna div{ position:absolute; inset:0 0 46px; }
     .fe-suna canvas{ position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated; }
-    .fe-suna p{ position:absolute; inset:auto 6px 0 16px; display:flex; align-items:center; gap:14px; height:46px; margin:0; }
+    .fe-suna p{ position:absolute; inset:auto 0 0; box-sizing:border-box; display:flex; align-items:center; gap:14px; height:46px; margin:0; padding:0 6px 0 16px; background:var(--paper); }
     .fe-suna input{ flex:1; min-width:0; height:44px; margin:0; appearance:none; background:linear-gradient(var(--ink), var(--ink)) 50% / 100% 2px no-repeat; cursor:pointer; }
     .fe-suna input::-webkit-slider-thumb{ appearance:none; width:14px; height:14px; border-radius:50%; background:var(--ink); }
     .fe-suna input::-moz-range-thumb{ width:14px; height:14px; border:0; border-radius:50%; background:var(--ink); }
@@ -411,12 +410,15 @@ WD.item({
 
     // ここが主役：8×8のしきい値の表（Bayer）を式で作り、写真の明るさと比べて、点を打つか打たないかだけを決める
     const FRAG = `precision highp float;
-      uniform sampler2D morning, evening; uniform vec3 ink, paper; uniform float hour; varying vec2 uv;
+      uniform sampler2D morning, noon, evening; uniform vec3 ink, paper; uniform vec2 grid; uniform float hour; varying vec2 uv;
       float table2(vec2 p){ p = floor(p); return fract(p.x / 2. + p.y * p.y * .75); }
       float table4(vec2 p){ return table2(p * .5) * .25 + table2(p); }
       float table8(vec2 p){ return table4(p * .5) * .25 + table2(p); }
       void main(){
-        float light = texture2D(morning, uv).r * smoothstep(17., 8., hour) + texture2D(evening, uv).r * smoothstep(6., 15., hour);   // 朝の光と夕方の光を、時刻で混ぜる
+        vec3 all = vec3(0.);                                     // 点1つ分の広さを9か所で読んで、平均する
+        for (int i = 0; i < 9; i++){ vec2 at = uv + (vec2(mod(float(i), 3.), floor(float(i) / 3.)) - 1.) / 3. / grid; all += vec3(texture2D(morning, at).r, texture2D(noon, at).r, texture2D(evening, at).r) / 9.; }
+        float toNoon = smoothstep(8., 11.5, hour), toEvening = smoothstep(11.5, 15., hour), low = abs(hour - 11.5) / 6.5;
+        float light = mix(mix(all.x, all.y, toNoon), all.z, toEvening) - .18 * low * low * low;   // 朝から昼、昼から夕方へ。日が低いほど、暗く
         gl_FragColor = vec4(light > table8(gl_FragCoord.xy) + .008 ? paper : ink, 1.);
       }`;
     const start = () => {
@@ -425,14 +427,14 @@ WD.item({
       gl.linkProgram(program); gl.useProgram(program);
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);   // 画面をおおう、大きな三角形1枚
       gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-      [0, 1].forEach((n) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v)); });
+      [0, 1, 2].forEach((n) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v)); });
       const at = (name) => gl.getUniformLocation(program, name), rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-      gl.uniform1i(at('evening'), 1); gl.uniform3fv(at('ink'), rgb(INK)); gl.uniform3fv(at('paper'), rgb(PAPER)); return at;
+      gl.uniform1i(at('noon'), 1); gl.uniform1i(at('evening'), 2); gl.uniform3fv(at('ink'), rgb(INK)); gl.uniform3fv(at('paper'), rgb(PAPER)); return at;
     };
     const uniform = gl ? start() : view.remove();              // WebGL が使えない時は、2色でぬった下の写真が見える
     const draw = () => {
       const h = Number(range.value); out.value = Math.floor(h) + ':' + String(h % 1 * 60).padStart(2, '0'); range.setAttribute('aria-valuetext', out.value);
-      if (gl && W){ view.width = Math.ceil(W / dot); view.height = Math.ceil(H / dot); gl.viewport(0, 0, view.width, view.height); gl.uniform1f(uniform('hour'), h); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+      if (gl && W){ view.width = Math.ceil(W / dot); view.height = Math.ceil(H / dot); gl.viewport(0, 0, view.width, view.height); gl.uniform2f(uniform('grid'), view.width, view.height); gl.uniform1f(uniform('hour'), h); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     };
     const play = () => {                                       // 見本なので、開いた時に1回だけ、朝から夕方まで進める
       clock = view.animate(null, { duration:TIME });          // 時計。止める・遅くするが、これ1つで済む
@@ -440,28 +442,29 @@ WD.item({
       clock.ready.then(tick, () => 0);
     };
 
-    // 絵：自分のサイトでは、ここを写真（<img>）に替える。砂の高さを式で決め、手前から奥へ順に見て、面のかたむきに右（朝）と左（夕方）から光を当てる
+    // 絵：自分のサイトでは、ここを写真（<img>）に替える。砂の高さを式で決め、手前から奥へ順に見て、面のかたむきに右（朝）・上（昼）・左（夕方）から光を当てる
+    const join = (a, b, soft) => { const h = Math.max(0, soft - Math.abs(a - b)) / soft; return Math.max(a, b) + h * h * soft * .25; };   // 2つの山を、なめらかにつなぐ
     const sand = (x, z) => {
-      const d = x - (70 * Math.sin(z / 118 - 1.35) - z * .05 + 34), side = Math.max(0, 1 - Math.abs(d) / (d < 0 ? 150 + z * .12 : 96 + z * .1));   // 曲がった山の線からの遠さ
-      const top = 74 * Math.exp(-(((z - 430) / 250) ** 2)) + 16 * Math.exp(-(((z - 150) / 110) ** 2));
-      return top * side ** 1.35 + 3 * Math.sin(x / 70 + z / 90) + 34 * Math.max(0, Math.sin(x / 190 + z / 330 + .6)) ** 1.6 * Math.min(1, Math.max(0, (z - 560) / 500)) * (1 - Math.abs(Math.sin(x / 300 + z / 500)));
+      const u = (1 / Math.min(z, 560) - 1 / 520) / (1 / 170 - 1 / 520), d = x - Math.min(z, 560) / 1.75 * (.25 - .2 * u + .1 * Math.sin(u * 6.4 - 1.3));   // 稜線：頂上から手前へ、S字に下りる。d は、そこからの遠さ
+      const top = 128 * Math.max(0, 1 - (z < 520 ? (520 - z) / 470 : (z - 520) / 330)); let h = join(4 * Math.sin(x / 90 + z / 70) + 5, top - Math.abs(d) * (d < 0 ? .56 : .6), 6);
+      for (const [px, pz, tall, slope] of [[-470, 1150, 175, .42], [520, 1300, 170, .45], [60, 2300, 215, .4]]) h = join(h, tall - Math.hypot((x - px) * slope, (z - pz) * .35) - 14 * Math.sin(z / 160 + px), 8);   // 奥の砂丘
+      return h;
     };
-    const paint = () => {
-      const both = [-1, 1].map(() => { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); return { c, g, image:g.getImageData(0, 0, W, H) }; });
-      for (let sx = 0; sx < W; sx++) for (let z = 84, low = H; z < 1700 && low > 0; z *= 1.006){
-        const x = (sx - W * .5) * z / (H * 1.75) + 20, h = sand(x, z), y = Math.max(0, Math.ceil(H * .27 + (66 - h) * H * 1.75 / z)); if (y >= low) continue;
-        const wind = .26 * Math.sin((x * .3 + z + 12 * Math.sin(x / 31)) * .27) * Math.exp(-z / 330), dx = (sand(x + 1, z) - sand(x - 1, z)) / 2, dz = (sand(x, z + 1) - sand(x, z - 1)) / 2;   // wind：風のもよう
-        both.forEach(({ image }, n) => {
-          const lit = Math.max(0, (dx + wind) * (n ? .9 : -.9) + .5 + dz * .1) / Math.hypot(dx, dz, 1), v = 255 * (.07 + lit * .86 + (1 - lit) * (.24 * Math.exp(-h / 16) + z / 3000) - .17) / .62;
-          for (let row = low; row > y; row--) image.data.set([v, v, v], ((row - 1) * W + sx) * 4);
-        });
-        low = y;
+    const paint = () => [-1, 0, 1].map((sun) => {
+      const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = W; c.height = H; const image = g.createImageData(W, H), put = (x, y, v) => image.data.set([v * 255, v * 255, v * 255, 255], (y * W + x) * 4);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){ const t = Math.max(0, Math.min(1, (y / H - .28) / .24)); put(x, y, t * t * (3 - 2 * t) * (sun ? .55 + .4 * (sun < 0 ? x : W - x) / W : .32)); }   // 空：地平線の近くだけ明るい
+      for (let sx = 0; sx < W; sx++) for (let z = 70, low = H; z < 2800 && low > 0; z *= 1.005){
+        const x = (sx - W * .5) * z / (H * 1.75), h = sand(x, z), y = Math.max(0, Math.ceil(H * .6 + (52 - h) * H * 1.75 / z)); if (y >= low) continue;
+        const e = .6 + z / 400, wind = .11 * Math.sin((z + x * .35 + 16 * Math.sin(x / 37)) * .2) * Math.exp(-z / 300), dx = (sand(x + e, z) - sand(x - e, z)) / e / 2 + wind, dz = (sand(x, z + e) - sand(x, z - e)) / e / 2;   // wind：風のもよう
+        const lit = Math.max(0, dx * sun * .86 + .36 - dz * .18) / Math.hypot(dx, dz, 1), up = Math.max(0, Math.min(1, h / 130)), r = z / 140;
+        const v = sun ? lit * (.92 + .4 * up) + (1 - lit) * .16 * (1 - up) ** 2 + (1 - Math.exp(-z / 2200)) * .1 : lit * 1.5 + .36 - Math.max(0, 2 * h - sand(x - r, z) - sand(x + r, z)) / r * 1.1;   // 昼は陰が消えるので、とがった稜線だけを細く残す
+        while (low > y) put(sx, --low, v);
       }
-      return both.map(({ c, g, image }) => { g.putImageData(image, 0, 0); return c; });
-    };
+      g.putImageData(image, 0, 0); return c;
+    });
     const size = new ResizeObserver(() => {
       const first = !W, box = photo.parentNode; W = box.clientWidth; H = box.clientHeight; if (!W) return;
-      const pictures = paint(), pen = photo.getContext('2d'); photo.width = W; photo.height = H; pen.drawImage(pictures[1], 0, 0);
+      const pictures = paint(), pen = photo.getContext('2d'); photo.width = W; photo.height = H; pen.drawImage(pictures[2], 0, 0);
       pen.globalCompositeOperation = 'screen'; pen.fillStyle = INK; pen.fillRect(0, 0, W, H); pen.globalCompositeOperation = 'multiply'; pen.fillStyle = PAPER; pen.fillRect(0, 0, W, H);
       if (gl) pictures.forEach((c, n) => { gl.activeTexture(gl.TEXTURE0 + n); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); });
       first && gl && !still ? play() : draw();
@@ -496,13 +499,13 @@ WD.item({
     .fe-odori button:focus-visible{ outline:2px solid var(--ink); outline-offset:-5px; }`,
   js:(root) => {
     const band = root.querySelector('.band'), [photo, view] = band.children, gl = view.getContext('webgl'), note = root.querySelector('p'), [back, ahead] = root.querySelectorAll('button');
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches, NAMES = ['ほどく', 'たわむ', 'ひらく'], DAYS = ['10月8日（金）19時', '10月9日（土）18時', '10月10日（日）15時'];
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches, NAMES = ['ほどく', 'たわむ', 'ひらく'], DAYS = ['10月8日（金）19時', '10月9日（土）18時', '10月10日（日）15時'], MORE = 90;   // 帯の両端の余分（px）。端より先へ引いた時に見える所
     let W = 0, H = 0, page = 0, x = 0, shift = 0, hold = null, frame = 0, last = 0, seen = true;
 
     // ここが主役：赤・緑・青を、送る速さの分だけ離れた3か所から読む。止まれば shift が0になり、ぴたりと重なる
     const FRAG = `precision highp float;
       uniform sampler2D strip; uniform vec2 size; uniform float x, shift; varying vec2 uv;
-      vec3 at(float px){ float end = size.x * 3.; return texture2D(strip, vec2((end - abs(end - abs(px))) / end, uv.y)).rgb; }   // 端の先は、折り返して読む
+      vec3 at(float px){ return texture2D(strip, vec2((px + 90.) / (size.x * 3. + 180.), uv.y)).rgb; }   // 帯は、両端に90pxずつ余分がある
       void main(){
         float bend = shift * (.35 + .65 * sin(uv.y * 3.14)), px = uv.x * size.x + x - bend * .8;   // 中ほどほど大きく遅れて、布のようにたわむ
         gl_FragColor = vec4(at(px - bend).r, at(px).g, at(px + bend).b, 1.);
@@ -526,32 +529,32 @@ WD.item({
       const t = clock.currentTime / 1000, d = Math.min(.05, t - last), old = x; last = t; if (!still && !(d > 0)) return;
       const goal = hold ? hold.x : page * W, ease = (speed) => still ? 1 : 1 - Math.exp(-d * speed);
       x += (goal - x) * ease(hold ? 26 : 4.4);
-      shift += ((still ? 5 : Math.max(-24, Math.min(24, (x - old) / d * .03))) - shift) * ease(14);   // 1秒に800px送ると、24pxずれる
-      if (!gl) return void (photo.style.translate = -x + 'px 0');
+      shift = still ? 0 : shift + (Math.max(-24, Math.min(24, (x - old) / d * .03)) - shift) * ease(14);   // 1秒に800px送ると、24pxずれる。止まれば0
+      if (!gl) return void (photo.style.translate = -x - MORE + 'px 0');
       gl.uniform2f(uniform('size'), W, H); gl.uniform1f(uniform('x'), x); gl.uniform1f(uniform('shift'), shift); gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
-    const turn = (n) => { page = Math.max(0, Math.min(2, n)); note.textContent = DAYS[page]; photo.setAttribute('aria-label', '演目「' + NAMES[page] + '」。細い絹の糸が、大きな字の前と後ろを通る'); back.setAttribute('aria-disabled', page === 0); ahead.setAttribute('aria-disabled', page === 2); if (still && W) tick(); };
+    const turn = (n) => { page = Math.max(0, Math.min(2, n)); note.textContent = DAYS[page]; photo.setAttribute('aria-label', '演目「' + NAMES[page] + '」。大きな字の上を、細い絹の糸が流れる'); back.setAttribute('aria-disabled', page === 0); ahead.setAttribute('aria-disabled', page === 2); if (still && W) tick(); };
 
     // 絵：自分のサイトでは、ここを写真（<img>）に替える。細い線を少しずつずらして重ね、ねじれた絹に見せる
     const silk = (pen, count, color, y0, spread, s) => {
-      pen.strokeStyle = color; const L = W * 3;
+      pen.strokeStyle = color;
       for (let i = 0; i < count; i++){
         const t = i / count; pen.beginPath();
-        for (let px = -8; px <= L + 8; px += 6){ const u = px / W; pen.lineTo(px, H * (y0 + spread * Math.sin(u * 2.3 + t * 2.5 + s) * Math.cos(u * 1.27 - t * 1.4 + s) + (t - .5) * spread * 1.5 * Math.sin(u * 1.9 + s * 1.7))); }
+        for (let px = -MORE - 6; px <= W * 3 + MORE + 6; px += 6){ const u = px / W; pen.lineTo(px, H * (y0 + spread * Math.sin(u * 2.3 + t * 2.5 + s) * Math.cos(u * 1.27 - t * 1.4 + s) + (t - .5) * spread * 1.5 * Math.sin(u * 1.9 + s * 1.7))); }
         pen.stroke();
       }
     };
     const paint = (k) => {
-      const pen = photo.getContext('2d'); pen.setTransform(k, 0, 0, k, 0, 0); pen.fillStyle = '#dcdedb'; pen.fillRect(0, 0, W * 3, H); pen.lineWidth = .7;
-      silk(pen, 260, 'rgba(20,24,30,.17)', .48, .42, .4);
-      const px = Math.min((W - 18) / 3, H * .74); pen.fillStyle = '#14161a'; pen.font = `900 ${px}px "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif`;
+      const pen = photo.getContext('2d'), px = Math.min((W - 18) / 3, H * .62), above = (H - px * 1.12) / H; pen.setTransform(k, 0, 0, k, MORE * k, 0); pen.fillStyle = '#dcdedb'; pen.fillRect(-MORE, 0, W * 3 + MORE * 2, H); pen.lineWidth = .7;
+      silk(pen, 260, 'rgba(20,24,30,.15)', Math.max(.21, above * .5), Math.max(.2, above * .42), .4);   // 糸は、字の上の空いた所を通し、字には重ねない
+      silk(pen, 90, 'rgba(240,242,238,.5)', .66, .3, 2.1);
+      const foot = pen.createLinearGradient(0, H - 34, 0, H); foot.addColorStop(0, '#dcdedb00'); foot.addColorStop(1, '#dcdedb'); pen.fillStyle = foot; pen.fillRect(-MORE, H - 34, W * 3 + MORE * 2, 34);   // 下の文字の地へ、なじませる
+      pen.fillStyle = '#14161a'; pen.font = `900 ${px}px "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif`;
       NAMES.forEach((name, i) => pen.fillText(name, W * i + 7, H - px * .3));
-      silk(pen, 90, 'rgba(236,238,234,.34)', .66, .3, 2.1);
-      const foot = pen.createLinearGradient(0, H - 34, 0, H); foot.addColorStop(0, '#dcdedb00'); foot.addColorStop(1, '#dcdedb'); pen.fillStyle = foot; pen.fillRect(0, H - 34, W * 3, 34);   // 下の文字の地へ、なじませる
     };
     const resize = () => {
-      const old = W, k = Math.min(devicePixelRatio || 1, 2, 4000 / (band.clientWidth * 3 || 1)); W = band.clientWidth; H = band.clientHeight; if (!W) return;
-      photo.width = W * 3 * k; photo.height = H * k; photo.style.width = W * 3 + 'px'; paint(k); x = old ? x * W / old : still ? 0 : W * 2;   // 開いた時は、終わりから始めへ、一気にすべらせる
+      const old = W, k = Math.min(devicePixelRatio || 1, 2, 4000 / (band.clientWidth * 3 + MORE * 2)); W = band.clientWidth; H = band.clientHeight; if (!W) return;
+      photo.width = (W * 3 + MORE * 2) * k; photo.height = H * k; photo.style.width = W * 3 + MORE * 2 + 'px'; paint(k); x = old ? x * W / old : still ? 0 : W * 2;   // 開いた時は、終わりから始めへ、一気にすべらせる
       if (gl){ view.width = W * k; view.height = H * k; gl.viewport(0, 0, view.width, view.height); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, photo); }
       if (!frame) tick();
     };
@@ -559,7 +562,7 @@ WD.item({
     size.observe(band); watch.observe(root); document.fonts.addEventListener('loadingdone', resize); view.addEventListener('webglcontextlost', () => view.remove());
 
     band.addEventListener('pointerdown', (e) => { band.setPointerCapture(e.pointerId); hold = { from:e.clientX, base:x, x }; });
-    band.addEventListener('pointermove', (e) => { if (!hold) return; const to = hold.base + (hold.from - e.clientX) * 1.3, end = Math.max(0, Math.min(W * 2, to)); hold.x = end + (to - end) * .1; if (still) tick(); });   // 端から先は、重く
+    band.addEventListener('pointermove', (e) => { if (!hold) return; const to = hold.base + (hold.from - e.clientX) * 1.3, end = Math.max(0, Math.min(W * 2, to)); hold.x = end + (to - end) / (1 + Math.abs(to - end) / 40); if (still) tick(); });   // 端から先は重くして、40pxで止める
     const drop = () => { if (!hold) return; const moved = hold.x - hold.base; hold = null; turn(Math.abs(moved) > 40 ? Math.round((x + moved * .35) / W) : page); };
     band.addEventListener('pointerup', drop); band.addEventListener('pointercancel', drop);
     back.addEventListener('click', () => turn(page - 1)); ahead.addEventListener('click', () => turn(page + 1)); turn(0);
