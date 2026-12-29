@@ -8,7 +8,7 @@ WD.add('svg', { title:'Canvasで、数の多い絵と、指に合わせて変わ
 WD.item({
   cls:'fe-kuse', name:'流れに沿って線を引く（フローフィールド）', en:'flow field', tags:['たくさんの線','髪・風・水'], hint:'髪をなでる',
   desc:'画面のどこにも「進む向き」を決めておき、<b>向きに沿って少しずつ進みながら線をのばす</b>。何百本引いても流れがそろうので、髪・風・水・木目に見える。美容室、天気、音楽のページの背景に。',
-  prompt:'美容室のトップに、ひと束の栗色の髪を canvas で描いて。髪は420本の細い線で、場所ごとに向きを返す関数（フローフィールド）に沿って、5pxずつ進めて右から左へのばす。線の向きが光と直角に近い所ほど明るい色にして、つやを出す。「まっすぐ・ゆるい波・強いくせ」で、向きのゆれを0.5秒で変えて。カーソルでなでると、その向きになびいて、1秒ほどでもどるように。',
+  prompt:'美容室のトップに、ひと束の栗色の髪を canvas で描いて。髪は420本の細い線で、場所ごとに向きを返す関数（フローフィールド）に沿って、5pxずつ進めて右から左へのばす。線の向きが光と直角に近い所ほど明るい色にして、つやを出す。「まっすぐ・ゆるい波・強いくせ」で、向きのゆれを0.5秒で変えて。カーソルでなでると、その向きになびいて、1秒ほどでもどるように。髪は見出しに重ねない。',
   html:`
     <canvas aria-hidden="true"></canvas>
     <h5>くせを、<br>読む。</h5><p>美容室 なみうち</p>
@@ -37,12 +37,12 @@ WD.item({
 
     // ここが主役：その場所（x, y）で、線がどちらへ進むかを返す。x は右の端を0として、左へマイナス
     const flow = (x, y, t) => {
-      const far = y * .4 - x * .92;                            // 毛先へ向かって、どれだけ来たか
-      const big = Math.sin(1.5 - far * .026 + t * .8) + .45 * Math.sin(y * .03 - far * .01 - t * .5), small = Math.sin(far * -.125 + y * .01 + t * .7);
+      const far = y * .4 - x * .92, sway = Math.sin(t * .7);   // 毛先へどれだけ来たかと、行って帰るゆれ（進み続けると、髪が見出しに重なる）
+      const big = Math.sin(3.4 - far * .026 + sway * .4) + .45 * Math.sin(y * .03 - far * .01 - 1.5 - sway * .3), small = Math.sin(far * -.125 + y * .01 + t * .7);
       const a = Math.PI * .87 - curl[1] * .12 + big * curl[0] + small * curl[1];   // 左の、少し下へ
-      let vx = Math.cos(a), vy = Math.sin(a);
-      if (hand){ const touch = Math.exp(-((x - hand[0]) ** 2 + (y - hand[1]) ** 2) / 1500); vx += wind[0] * touch; vy += wind[1] * touch; }
-      return Math.atan2(vy, vx);
+      if (!hand) return a;
+      const turn = Math.cos(a) * wind[1] - Math.sin(a) * wind[0], touch = Math.exp(-((x - hand[0]) ** 2 + (y - hand[1]) ** 2) / 6000);
+      return a + Math.max(-.55, Math.min(.15, turn * .4)) * touch;   // なでた方へ、向きを曲げる。上へは少しだけ（見出しがあるため）
     };
     const rand = (n) => { const s = Math.sin(n) * 43758.5; return s - Math.floor(s); };
     const hairs = Array.from({ length:420 }, (_, i) => ({ y:42 + 70 * ((i % 60 + rand(i * 7.1)) / 60), lag:(rand(i * 3.7) - .5) * .5, long:.66 + rand(i * 9.3) ** .6 * .42, tone:rand(i * 5.3) * 2.6 }));

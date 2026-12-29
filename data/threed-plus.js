@@ -302,6 +302,7 @@ WD.item({
     .fe-mizo i{ position:absolute; top:0; bottom:0; left:calc(var(--x) * 1%); width:1px; background:#fff; pointer-events:none; }
     .fe-mizo i::after{ content:""; position:absolute; left:-2px; bottom:14px; width:5px; height:34px; background:#fff; }
     .fe-mizo input:focus-visible + i::after{ outline:2px solid #fff; outline-offset:4px; }
+    .fe-mizo canvas:only-of-type ~ :is(input, i){ display:none; }   /* ガラスを描けない時は、線も出さない */
     .fe-mizo h5{ position:absolute; left:15px; bottom:7px; margin:0; font-size:22px; font-weight:700; line-height:1.1; letter-spacing:-.05em; }
     .fe-mizo small{ position:absolute; right:146px; bottom:33px; font-size:12px; font-weight:500; line-height:1; }
     .fe-mizo .ribs{ position:absolute; right:9px; bottom:6px; display:flex; }
