@@ -10,7 +10,7 @@ WD.add('svg', { title:'絵と字に、手ざわりを出す（SVGフィルター
 WD.item({
   cls:'fe-boil', name:'手で描いたように、ふちがゆれる線', en:'line boil (feTurbulence + feDisplacementMap)', tags:['SVGフィルター','手描き'], hint:'ボタンで比べる',
   desc:'まっすぐな線や字のふちを、細かい模様でずらして<b>手描きの線</b>にし、ずれ方を1秒に6回ほど替える。紙に何枚も描いたアニメのように、線が生きて見える。展覧会や絵本、手仕事の店に。',
-  prompt:'陶芸展のトップで、細い線だけで描いた壺と大きな題字「ろくろ」を、手描きのようにゆらして。SVGフィルターの feTurbulence と feDisplacementMap（scale 7）を、seed だけ変えて3つ作り、CSSの animation で0.16秒ごとに切りかえて。日付など小さい字にはかけず、ゆれない線ともボタンで比べられるように。',
+  prompt:'陶芸展のトップで、細い線だけで描いた壺と大きな題字「ろくろ」を、手描きのようにゆらして。SVGフィルターの feTurbulence と feDisplacementMap（scale 7）を seed だけ変えて3つ作り、CSSで0.16秒ごとに切りかえる。日付など小さい字にはかけず、ゆれない線ともボタンで比べられるように。',
   head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600&display=swap&text=%E3%82%8D%E3%81%8F">`,
   html:`
@@ -69,7 +69,7 @@ WD.item({
 WD.item({
   cls:'fe-duo', w:420, name:'写真を2色にそろえる（デュオトーン）', en:'duotone (feColorMatrix + feComponentTransfer)', tags:['SVGフィルター','写真'], hint:'色の組を選ぶ',
   desc:'写真を白黒にしてから、<b>暗い所と明るい所を、決めた2色に置きかえる</b>。色のばらばらな写真が、ひと組に見える。催しや作品集で、写真を店の色にそろえたい時に。料理や服など、色が大事な写真には向かない。',
-  prompt:'建材の展示のページで、水面・木目・土壁の3枚の写真を、デュオトーンで2色にそろえて。SVGフィルターの feColorMatrix で白黒にし、feComponentTransfer の tableValues で、暗い所と明るい所を指定の2色へ。色の組は3つと「もとの色」から選べて、替わる時は左から0.6秒で塗りかわる。文字と地も同じ2色で。',
+  prompt:'建材の展示のページで、水面・木目・土壁の3枚の写真を、デュオトーンで2色にそろえて。SVGフィルターの feColorMatrix で白黒にし、feComponentTransfer の tableValues で、暗い所と明るい所を指定の2色へ。色の組は3つと「もとの色」から選べ、左から0.6秒で塗りかわる。文字と地も同じ2色で。',
   head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400&display=swap&text=%E6%B0%B4%E6%9C%A8%E5%9C%9F">`,
   html:`
@@ -137,7 +137,7 @@ WD.item({
 
     .fe-duo fieldset{ display:flex; justify-content:space-between; min-width:0; margin:0; padding:0; border:0; }
     .fe-duo legend{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-    .fe-duo label{ display:flex; align-items:center; gap:7px; min-height:44px; font-size:13px; cursor:pointer; }
+    .fe-duo label{ display:flex; align-items:center; gap:7px; min-width:44px; min-height:44px; font-size:13px; cursor:pointer; }
     .fe-duo input{ appearance:none; width:22px; height:12px; margin:0; background:linear-gradient(90deg, var(--a) 50%, var(--b) 50%); outline:1px solid var(--light); cursor:pointer; }
     .fe-duo .own input{ background:linear-gradient(90deg, #2f6f78 33%, #b8763f 0 66%, #d9a68c 0); }
     .fe-duo label:has(:checked){ text-decoration:underline; text-underline-offset:5px; }
@@ -370,7 +370,7 @@ WD.item({
 WD.item({
   cls:'fe-brush', name:'筆でぬった所から、絵が出てくる', en:'brush reveal (SVG mask + stroke-dashoffset)', tags:['mask','写真の出し方'], hint:'下のボタンを押す',
   desc:'写真に太い線の形の<b>窓（mask）</b>をかけ、その線を筆のように端から描いていく。線の通った所だけ写真が見え、ふちには筆のかすれが残る。写真を、手仕事のような始まり方で見せたい時に。',
-  prompt:'植物園のダリア展のトップで、写真が、4本の太い筆の線で塗ったように現れるようにして。SVGの mask の中に太さ66pxの線を4本置き、stroke-dashoffset を1から0へ動かして、左右交互に0.5秒ずつ、0.3秒の時間差で描く。線には feTurbulence と feDisplacementMap をかけ、筆のかすれを付ける。「塗り直す」でもう一度。',
+  prompt:'植物園のダリア展のトップで、写真が、4本の太い筆の線で塗ったように現れるようにして。SVGの mask に太さ66pxの線を4本置き、stroke-dashoffset を1から0へ。左右交互に0.5秒ずつ、0.3秒の時間差で描く。feTurbulence と feDisplacementMap で、筆のかすれも付ける。',
   head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400&display=swap&text=%E3%83%80%E3%83%AA%E3%82%A2">`,
   html:`
@@ -755,7 +755,7 @@ WD.item({
 WD.item({
   cls:'fe-dye', name:'1つの絵を、色ちがいで使い回す', en:'reusable SVG (symbol + use, inherited color)', tags:['SVG','配色'], hint:'下の葉を押す',
   desc:'絵は1回だけ描き、<code>&lt;use&gt;</code> で何枚でも置く。絵の中に色を書かないでおくと、<b>置いた所ごとに、CSSで色を決められる</b>。柄、アイコン、季節ごとの色替えに。形を直す時も、1か所で済む。',
-  prompt:'手ぬぐいの柄のページで、いちょうの葉を、葉脈まで細い線で SVG の symbol に1枚だけ描いて。それを use で向きと大きさを変えて一面に散らし、色の組は「朝・夜・紅・墨」の4つ。symbol の中には色を書かず、use の fill と stroke を CSS変数で替える。選ぶと、色が左から右へ順に染まる。選ぶボタンにも同じ葉を使う。',
+  prompt:'手ぬぐいの柄のページで、いちょうの葉を、葉脈まで細い線で SVG の symbol に1枚だけ描いて。use で向きと大きさを変えて一面に散らし、色の組は「朝・夜・紅・墨」の4つ。symbol には色を書かず、use の fill と stroke を CSS変数で替える。選ぶと左から右へ順に染まる。選ぶボタンにも同じ葉を使う。',
   head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Antique&display=swap&text=%E3%81%84%E3%81%A1%E3%82%87%E3%81%86">`,
   html:`
@@ -833,6 +833,86 @@ WD.item({
     say();
     const first = setTimeout(night, calm ? 0 : 900);
     return () => clearTimeout(first);
+  },
+}),
+
+/* ---------- 12. 大きさで変わる印 ---------- */
+WD.item({
+  cls:'fe-logo', name:'大きさで、細かさが変わる印', en:'responsive logo (container queries)', tags:['SVG','印・ロゴ'], hint:'つまみを動かす',
+  desc:'看板用の細かい印を、そのまま小さくすると、線も字もつぶれる。<b>置き場所の幅を見て、細かい所から順に省く</b>。1つのSVGで、大きな表紙からブラウザのタブまで、同じ店だと分かる形を保てる。',
+  prompt:'和紙の工房「朝霧」の印を、置く幅で細かさが変わるSVGにして。細い横線を重ねた朝日の絵、名前、ローマ字、小さい説明の4つで組む。幅が210pxより狭いと説明、190pxより狭いとローマ字、100pxより狭いと名前が消える。線の数も25本→13本→6本と減らす。切りかえは @container で。つまみで32〜232pxまで試せるように。',
+  head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaisei+Tokumin:wght@500&display=swap&text=%E6%9C%9D%E9%9C%A7AGIRS">`,
+  html:`
+    <div class="place">
+      <div class="logo" role="img" aria-label="朝霧">
+        <svg viewBox="-50 -50 100 100"><path class="n25"/><path class="n13"/><path class="n6"/></svg>
+        <b>朝霧</b><i>ASAGIRI</i><small>手すき和紙と製本</small>
+      </div>
+    </div>
+    <p></p>
+    <label>印の幅<input type="range" min="32" max="232" value="232"></label>`,
+  css:`
+    .fe-logo{ --ground:#c8c7d6; --ink:#28264d; background:var(--ground); color:var(--ink); }
+    /* 印を置く場所。この幅を、中の印が見ている */
+    .fe-logo .place{ container-type:inline-size; position:absolute; left:20px; top:18px; width:232px; height:124px; border-bottom:1px solid; }
+    .fe-logo .place::before, .fe-logo .place::after{ content:""; position:absolute; bottom:-4px; left:0; height:7px; border-left:1px solid; }
+    .fe-logo .place::after{ left:auto; right:0; }
+
+    .fe-logo .logo{ --size:104px; position:absolute; left:0; bottom:14px; display:flex; height:var(--size); white-space:nowrap; }
+    .fe-logo .logo svg{ flex:none; width:var(--size); height:var(--size); }
+    .fe-logo path{ fill:var(--ink); transition:opacity .25s; }
+    .fe-logo b, .fe-logo i, .fe-logo small{ writing-mode:vertical-rl; line-height:1; transition:opacity .25s, visibility .25s; }
+    .fe-logo b, .fe-logo i{ font-family:"Kaisei Tokumin", "Hiragino Mincho ProN", "Yu Mincho", serif; font-weight:500; font-style:normal; }
+    .fe-logo b{ margin-left:calc(var(--size) * .1); font-size:calc(var(--size) * .49); }
+    .fe-logo i{ margin-left:10px; font-size:12px; letter-spacing:.36em; }
+    .fe-logo small{ margin-left:8px; font-size:12px; letter-spacing:.06em; }
+
+    /* ここが主役：場所がせまくなるほど、細かい所から順に消す */
+    .fe-logo .n13, .fe-logo .n6{ opacity:0; }
+    @container (width < 210px){ .fe-logo small{ opacity:0; visibility:hidden; } }
+    @container (width < 190px){ .fe-logo i{ opacity:0; visibility:hidden; } }
+    @container (width < 166px){ .fe-logo .logo{ --size:calc(100cqw / 1.6); } }   /* 縦書きの中では cqi が高さになるので、cqw を使う */
+    @container (width < 150px){ .fe-logo .n25{ opacity:0; } .fe-logo .n13{ opacity:1; } }
+    @container (width < 100px){
+      .fe-logo b{ opacity:0; visibility:hidden; }
+      .fe-logo .logo{ --size:min(100cqw, 62px); }
+      .fe-logo .n13{ opacity:0; } .fe-logo .n6{ opacity:1; }
+    }
+
+    .fe-logo p{ position:absolute; left:20px; top:152px; margin:0; font-size:13px; line-height:1.5; font-variant-numeric:tabular-nums; }
+    .fe-logo label{ position:absolute; inset:auto 20px 2px; display:flex; align-items:center; gap:14px; height:44px; font-size:12px; }
+    .fe-logo input{ appearance:none; flex:1; min-width:0; height:44px; margin:0; background:linear-gradient(var(--ink) 0 0) center / 100% 1px no-repeat; cursor:pointer; }
+    .fe-logo input::-webkit-slider-thumb{ appearance:none; width:16px; height:16px; border-radius:50%; background:var(--ink); }
+    .fe-logo input::-moz-range-thumb{ width:16px; height:16px; border:0; border-radius:50%; background:var(--ink); }
+    .fe-logo input:focus-visible{ outline:2px solid var(--ink); outline-offset:-6px; }`,
+  js:(root) => {
+    const place = root.querySelector('.place'), range = root.querySelector('input'), note = root.querySelector('p');
+    // 絵：n 本の横線で、霧の中の朝日を描く。下ほど太く、2か所だけ円からはみ出させる
+    [25, 13, 6].forEach((n) => {
+      let d = '';
+      for (let i = 0; i < n; i++){
+        const y = (i + .5) / n * 2 - 1, half = Math.sqrt(1 - y * y) * 43, h = 86 / n * (.14 + .56 * (i / n));
+        const left = -half - (y > .46 && y < .68 ? 9 : 0), right = half + (y > .1 && y < .34 ? 7 : 0);
+        d += 'M' + left.toFixed(1) + ' ' + (y * 43 - h / 2).toFixed(1) + 'H' + right.toFixed(1) + 'v' + h.toFixed(1) + 'H' + left.toFixed(1) + 'z';
+      }
+      root.querySelector('.n' + n).setAttribute('d', d);
+    });
+
+    const use = (w) => w >= 210 ? '看板や表紙に' : w >= 150 ? 'ページの見出しに' : w >= 100 ? '名刺や封筒に' : w >= 48 ? '箱のふたに' : 'ブラウザのタブに';
+    const size = new ResizeObserver(() => {
+      const w = Math.round(place.clientWidth);
+      note.textContent = w + 'px　' + use(w);
+      range.value = w;
+      range.setAttribute('aria-valuetext', note.textContent);
+    });
+    size.observe(place);
+
+    // 開いた時に1回だけ、せまくして、もとへもどして見せる
+    const show = matchMedia('(prefers-reduced-motion:reduce)').matches ? null
+      : place.animate({ width:['232px', '36px', '36px', '232px'], offset:[0, .45, .6, 1] }, { duration:4200, delay:500, easing:'linear' });
+    range.addEventListener('input', () => { const w = range.value; show?.cancel(); place.style.width = w + 'px'; });
+    return () => size.disconnect();
   },
 }),
 ] });
