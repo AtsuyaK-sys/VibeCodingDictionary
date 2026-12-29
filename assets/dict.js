@@ -423,6 +423,31 @@ function nextBook(){
     h('p', { class:'nb-sub' }, h('a', { href:'index.html#' + p.id }, partBadge(p), ' ' + p.name + 'の一覧へ'), h('a', { href:'progress.html' }, '学習の記録'))));
 }
 
+/* ---- 画面に近づいた見本から、1件ずつ作る ----
+   絵を描く見本が多いタブを開いた時に、全部を一度に作ると画面が固まる。lazy の付いた項目（WD.item）は、近づくまで待たせ、1件作るごとに手を空ける。 */
+const WAITING = new Map(), LINE = new Set();   // 枠 → 作る関数／いま近くにあって、順番を待つ枠
+let lineOn = false;
+const nearObs = 'IntersectionObserver' in window ? new IntersectionObserver(es => {
+  es.forEach(e => e.isIntersecting ? LINE.add(e.target) : LINE.delete(e.target));   // 通りすぎた枠は、列から外す
+  if (LINE.size && !lineOn){ lineOn = true; setTimeout(nextInLine); }
+}, { rootMargin:'300px 0px' }) : null;
+function wake(el){
+  const fn = WAITING.get(el);
+  LINE.delete(el); if (!fn) return;
+  WAITING.delete(el); nearObs.unobserve(el);
+  try{ fn(); }catch(e){ console.error(e); }
+}
+function nextInLine(){
+  const seen = [...LINE].find(el => { const b = el.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; });   // 見えている物が先
+  const el = seen || [...LINE][0];
+  if (el) wake(el);
+  LINE.size ? setTimeout(nextInLine, 16) : lineOn = false;
+}
+function mountNear(el, fn){ if (!nearObs) return fn(); WAITING.set(el, fn); nearObs.observe(el); }
+// 開いているタブの見本を、待たずに全部作る（印刷の前と、点検の道具から使う）
+const wakeAll = () => [...WAITING.keys()].filter(el => el.offsetParent).forEach(wake);
+addEventListener('beforeprint', wakeAll);
+
 /* ---- 項目 ---- */
 // 並びの最後などに1つだけ残った見本は、横長（左に見本、右に説明）にして、右の空きを残さない
 function soloMark(grid){
@@ -537,7 +562,7 @@ function renderItem(it, layout){
   if (links.length) A.append(h('div', { class:'links' }, links.map(l => h('a', { href:l[1], target:'_blank', rel:'noopener' }, l[0]))));
   body.append(A); if (B.childNodes.length) body.append(B);
   art.append(body);
-  return { el: art, mount };
+  return { el: art, mount: mount && it.lazy ? () => mountNear(art.querySelector(':scope > .stage, :scope > * > .stage') || art, mount) : mount };
 }
 
 async function runTry(t, out){
@@ -1343,6 +1368,6 @@ function facetFilter(ctx){
   paint();
   return { bar, shows:(el) => !active() || shows(el), searched, set };
 }
-window.VD = { UPDATED, META, fmtDate, REPO, REPORT_URL, render, switcher, h, copyText, copyBtn, codeBlock, toast, loop, canvas, annotate, DICTS, EXTRA, GROUPS, PARTS, partOf, dictOf, partBadge, toggleTheme, tone, cover, coverOf, paint, toneStyle, contrast, setAccent, assignLevels, assignFacets, facetFilter, LEVEL_NAME, levelBadge, readLevel, saveLevel,
+window.VD = { UPDATED, META, fmtDate, REPO, REPORT_URL, render, switcher, h, copyText, copyBtn, codeBlock, toast, loop, canvas, annotate, DICTS, EXTRA, GROUPS, PARTS, partOf, dictOf, partBadge, wakeAll, toggleTheme, tone, cover, coverOf, paint, toneStyle, contrast, setAccent, assignLevels, assignFacets, facetFilter, LEVEL_NAME, levelBadge, readLevel, saveLevel,
   FAV_KEY, favList, favSave, favClean, favKey, favHref, favTopLink };
 })();
