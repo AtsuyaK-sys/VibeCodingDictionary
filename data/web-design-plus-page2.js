@@ -848,13 +848,13 @@ wait({
     </div>`,
   css:`
     .fx-stone{ --wall:#cdcec9; background:var(--wall); color:#1b1c1b; }
-    .fx-stone .sn-view{ display:grid; grid-template-columns:38% 1fr; height:100%; overflow-y:auto; scrollbar-width:none; }
+    .fx-stone .sn-view{ isolation:isolate; display:grid; grid-template-columns:38% 1fr; height:100%; overflow-y:auto; scrollbar-width:none; }
     .fx-stone .sn-view::-webkit-scrollbar{ display:none; }
 
     /* ここが主役：左の列は、枠の高さのまま上にくっつく（sticky）。右の列だけが、長く流れる */
     .fx-stone .sn-word{ position:sticky; top:0; height:230px; padding:14px 0 14px 16px; z-index:1; pointer-events:none; }
     .fx-stone .sn-works canvas{ display:block; width:100%; height:230px; object-fit:cover; }
-    .fx-stone .sn-works{ margin-left:-14%; mask:linear-gradient(90deg, #0000, #000 30%); }   /* 写真の左を、地にとけこませる */
+    .fx-stone .sn-works{ position:relative; z-index:-1; margin-left:-14%; mask:linear-gradient(90deg, #0000, #000 30%); }   /* 写真の左を、地にとけこませる。z-index は、選んだ時の枠を写真の上に出すため */
 
     .fx-stone p{ margin:0; }
     .fx-stone .sn-no{ display:flex; align-items:baseline; font-size:13px; font-variant-numeric:tabular-nums; }
@@ -862,8 +862,7 @@ wait({
     .fx-stone .sn-name{ position:absolute; left:16px; right:0; bottom:16px; }
     .fx-stone h5{ margin:0 0 7px; font:400 clamp(26px, 8.6cqi, 40px)/1.2 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.03em; white-space:nowrap; }
     .fx-stone .sn-name p{ font-size:12.5px; line-height:1.6; }
-    .fx-stone .sn-view:focus-visible{ outline:0; }
-    .fx-stone:has(.sn-view:focus-visible)::after{ content:""; position:absolute; z-index:2; inset:3px; border:2px solid #1b1c1b; pointer-events:none; }   /* 選んだ時の枠は、写真の上に重ねる */
+    .fx-stone .sn-view:focus-visible{ outline:2px solid #1b1c1b; outline-offset:-5px; }
     @container (max-width:339px){ .fx-stone .sn-name p + p{ display:none; } }`,
   js:(root) => {
     const view = root.querySelector('.sn-view'), photos = [...root.querySelectorAll('canvas')], number = root.querySelector('.sn-no b'), name = root.querySelector('.sn-name'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
