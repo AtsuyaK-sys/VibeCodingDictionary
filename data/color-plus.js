@@ -43,7 +43,7 @@ WD.item({
       color:var(--moss);
       animation:fe-dropcap-grow 1s .3s cubic-bezier(.2,.7,.1,1) backwards;
     }
-    @keyframes fe-dropcap-grow{ from{ font-size:var(--size); color:var(--ink); } }
+    @keyframes fe-dropcap-grow{ from{ top:calc((1 - var(--n)) * var(--line) / 2 + .38em); font-size:var(--size); color:var(--ink); } }   /* 1行目の、ふつうの字から始める */
     .fe-dropcap.n1 :is(.cap, .cap b){ float:none; top:0; margin:0; font-size:var(--size); line-height:inherit; }
 
     .fe-dropcap{ padding:0 22px; background:var(--paper); color:var(--ink); font-family:"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; font-weight:500; }
