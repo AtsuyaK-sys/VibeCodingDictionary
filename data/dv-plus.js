@@ -10,7 +10,7 @@ WD.item({
   cls:'fe-dumbbell', h:H, name:'2つの時点の差を、線で結ぶ（ダンベルチャート）', en:'dumbbell chart', tags:['前と後','比較'], hint:'並べ方を選ぶ',
   desc:'前の値と後の値を<b>2つの点で置き、間を線で結ぶ</b>グラフ。線の長さが、そのまま変わった大きさになる。工事の前後、去年と今年、2つの店の比較に。いちばん言いたい1行だけを大きくすると、題と図がつながる。',
   prompt:'内窓を付ける前と後の、部屋ごとの室温をダンベルチャートにして。前は中が空いた小さな丸、後は銅色の丸、間を細い線で結び、名前は点の横に直接書く。いちばん上の1行だけ数字を大きくして主役に。開いた時に、前から後へ線がのびるように。「上がった順」「寒かった順」で並べかえ、題も結論に合わせて変えて。目盛りは0〜20℃。',
-  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=swap&text=0123456789">`,
+  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=swap&text=0123456789">`,
   html:`
     <h5>洗面所が、8度あがった</h5>
     <p>朝6時の室温（℃）<span><i></i>付ける前<i class="now"></i>付けた後</span></p>
@@ -95,7 +95,7 @@ WD.item({
   cls:'fe-pyramid', h:H, name:'左右に開く、人口ピラミッド', en:'population pyramid', tags:['年代','分布'], hint:'年を選ぶ',
   desc:'まん中に年齢を置き、<b>男女の人数を左右へのばした線</b>を、下から若い順に積む。町の若さや、これから増える年代が、形で分かる。会員や患者の年代にも使える。左右の目盛りは、必ず同じにする。',
   prompt:'町の百年誌に載せる人口ピラミッドを作って。2歳きざみで48段、左が男、右が女の細い線、まん中に年齢。深い緑の地に、うすい緑の線。1985・2025・2055年の数字を押すと、線の長さが0.8秒で変わり、1985年の形は輪郭の線で残す。男女合わせていちばん多い年代の線だけ朱色にして題に書き、さわった年代の人数も出して。左右の目盛りは同じに。',
-  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&display=swap&text=0123456789">`,
+  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&display=swap&text=0123456789">`,
   html:`
     <div class="year" aria-hidden="true"><b>19</b><b>85</b><i></i></div>
     <h5>男女合わせて34〜35歳がいちばん</h5>
@@ -191,7 +191,7 @@ WD.item({
   cls:'fe-ridge', h:H, name:'山を重ねて、分かれ方をくらべる（リッジライン）', en:'ridgeline plot (joyplot)', tags:['分布','曜日'], hint:'線にさわる',
   desc:'「どの時間に多いか」のような<b>分かれ方の山を、少しずつずらして重ねる</b>グラフ。何十日ぶん並べても、山の位置の違いが模様に見える。曜日・月・店の比べっこに。細かい値を読む目的には向かないので、さわった線にだけ数字を出す。',
   prompt:'市民プールの30日分の混み方を、リッジラインで見せて。1日を1本の細い線にして、横は9時〜21時、縦に日付の順に重ねる。線の下は地の色で塗り、後ろの山をかくす。平日は深い青緑、土日は朱色。題の「平日」「土日」の字も同じ色にして、凡例の代わりに。線にさわると、その日付と、いちばん混む時刻と人数を出して。「土日」を選んだら、土日の線だけを拾う。月曜は休みと書いて。',
-  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@500&display=swap&text=%E3%80%81%E3%80%82%E3%81%8E%E3%81%99%E3%81%A8%E3%81%AF%E5%9C%9F%E5%A4%95%E5%B9%B3%E6%96%B9%E6%97%A5%E6%98%BC%E6%9C%9D">`,
+  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@500&display=swap&text=%E3%80%81%E3%80%82%E3%81%8E%E3%81%99%E3%81%A8%E3%81%AF%E5%9C%9F%E5%A4%95%E5%B9%B3%E6%96%B9%E6%97%A5%E6%98%BC%E6%9C%9D">`,
   html:`
     <h5>平日は、朝と夕方。<span>土日は、昼すぎ。</span></h5>
     <p></p>
@@ -291,7 +291,7 @@ WD.item({
   cls:'fe-swarm', h:H, name:'1人を1つの点で並べる（ビースウォーム）', en:'beeswarm plot', tags:['分布','自分の位置'], hint:'つまみを動かす',
   desc:'平均や棒にまとめず、<b>1人を1つの点にして、重ならないように寄せて並べる</b>グラフ。人数の多い所がふくらみ、はずれた人も消えない。大会の記録、テストの点、給料の分かれ方に。点が多すぎると形が見えなくなるので、数百人までに。',
   prompt:'10km走の320人の記録を、1人1点のビースウォームにして。紺の地に小さな点、横は35〜85分、まん中に近い所から順に、重ならないように上下へ寄せる。下のつまみで自分の記録を選ぶと、同じ位置に細い縦線が動き、先にゴールした人だけ明るく、後の人は暗くして、順位を大きな数字で出して。開いた時は、速い人から順に点が並んでいくように。',
-  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Extra+Condensed:wght@200;400&display=swap&text=0123456789">`,
+  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Extra+Condensed:wght@200;400&display=swap&text=0123456789">`,
   html:`
     <h5><b>1<i>位</i></b><span></span></h5>
     <svg role="img"></svg>
@@ -368,7 +368,7 @@ WD.item({
   cls:'fe-fan', h:H, name:'先の見こみを、幅で見せる（ファンチャート）', en:'fan chart (forecast with uncertainty)', tags:['予測','時系列'], hint:'場所を選ぶ',
   desc:'今日までは1本の線、<b>先の見こみは、扇のように広がる幅</b>で見せるグラフ。先ほど分からなくなる事が、形で伝わる。売上や在庫、天気の予想に。「10回に9回は、この間」のように、幅がどのくらい確かかも必ず書く。',
   prompt:'スキー場の積雪の見こみを、ファンチャートにして。今日までの深さは1本の線、今日から6週間先までは、まん中の見こみを濃い線、そのまわりを細い線19本で扇形に広げて。扇の幅は、10回に9回入る所まで。「ふもと40cm・中腹60cm・山頂90cm」を選ぶと、その高さの横線を引き、届く日を大きな数字で見せ、「10回に9回は 12/11〜1/9の間」と書き、同じ幅を太い線で引いて。',
-  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@28,400&display=swap&text=0123456789/">`,
+  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@28,400&display=swap&text=0123456789/">`,
   html:`
     <h5><span></span><b></b></h5>
     <p></p>
@@ -451,7 +451,7 @@ WD.item({
   cls:'fe-radar', h:H, name:'5つの面をくらべる（レーダーチャート）', en:'radar chart (spider chart)', tags:['比較','個性'], hint:'香りを選ぶ',
   desc:'まん中から5本の軸をのばし、点数を結んで<b>「どこがとがっているか」を形で見せる</b>グラフ。香りや味、選手の得意など、1つの物の個性に。軸の順番で広さも変わるので、広さで優劣は決められない。3つより多くを重ねるのにも向かない。',
   prompt:'香水の店のページに、香りのレーダーチャートを作って。軸は花・木・柑橘・甘さ・煙の5本、0〜5点。1点ごとに細い五角形の目盛りを引き、軸の名前の横に点数を大きく書く。選んだ香りは、外ほど明るくなるばら色の面にして、目盛りの線を上に重ねる。ほかの2つは点線だけ。名前を選ぶと、形が0.7秒で次の香りに変わる。地は深いえんじ色で。',
-  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Antique+Soft&display=swap&text=012345%E3%81%82%E3%81%84%E3%81%8B%E3%81%A8%E3%81%AE%E3%81%BF%E3%82%93%E5%8F%A4%E5%A4%8F%E5%BA%AB%E6%9B%B8%E9%9B%A8">`,
+  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Antique+Soft&display=swap&text=012345%E3%81%82%E3%81%84%E3%81%8B%E3%81%A8%E3%81%AE%E3%81%BF%E3%82%93%E5%8F%A4%E5%A4%8F%E5%BA%AB%E6%9B%B8%E9%9B%A8">`,
   html:`
     <h5><b></b><span></span></h5>
     <p></p>
@@ -537,7 +537,7 @@ WD.item({
   cls:'fe-gantt', h:H, name:'作業の重なりを見せる（ガントチャート）', en:'gantt chart', tags:['予定','工程表'], hint:'＋でのばす',
   desc:'横を日付にして、<b>作業ごとの始まりと終わりを線で引く</b>表。同時に進む作業と、前が終わらないと始められない作業が分かる。1つのびた時に、どこまで影響するかを見せられる。作業が10をこえたら、大きなまとまりだけにする。',
   prompt:'小さな本屋が開くまでの工程表を、ガントチャートで作って。建築図面の寸法線のように、細い線の両はしに斜めの印、線の上に作業の名前と日数。前の作業の終わりから次の始まりへ細い線をつなぎ、今日は赤い縦線で、済んだ分は太い線に。「＋」で「床と壁をぬる」を1日ずつのばすと、後ろの作業と開店の日も0.5秒でずれ、もとの位置はうすく残して。関係のない看板づくりは動かさない。',
-  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@200;400&display=swap&text=0123456789/">`,
+  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@200;400&display=swap&text=0123456789/">`,
   html:`
     <h5><span></span><b></b></h5>
     <svg role="img"></svg>
@@ -631,7 +631,7 @@ WD.item({
   cls:'fe-clock', h:H, name:'24時間を、丸くならべる（円形の時計グラフ）', en:'24-hour radial clock chart', tags:['1日','くり返し'], hint:'円にさわる',
   desc:'0時を上にして、<b>24時間を時計のように丸くならべる</b>グラフ。夜から朝へのつながりが切れず、1日のくり返しが見える。仕事の一日、店の混む時間、睡眠の記録に。12時間の時計とまちがえないように、0・6・12・18時を書く。',
   prompt:'酪農家の一日を、24時間の円で見せて。5分ごとに1本、全部で288本の細い線を放射状にならべ、乳しぼりは長く明るく、ほかの仕事・休み・睡眠の順に短く暗くする。0時が上、時計回り。円をなぞると、地の色でふちどった針が動き、まん中に時刻と、していることを出して。左に縦書きの明朝で結論を書いて。矢印キーでも10分ずつ動くように。',
-  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;500&display=swap&text=0123456789:"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500&display=swap&text=%E3%80%81%E3%80%82%E3%81%97%E3%81%9A%E3%81%A4%E3%81%A8%E3%81%AB%E3%81%AF%E3%81%BC%E3%82%8A%E4%B8%89%E4%B9%B3%E5%A4%95%E6%96%B9%E6%99%82%E6%9C%9D%E9%96%93">`,
+  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;500&display=swap&text=0123456789:"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500&display=swap&text=%E3%80%81%E3%80%82%E3%81%97%E3%81%9A%E3%81%A4%E3%81%A8%E3%81%AB%E3%81%AF%E3%81%BC%E3%82%8A%E4%B8%89%E4%B9%B3%E5%A4%95%E6%96%B9%E6%99%82%E6%9C%9D%E9%96%93">`,
   html:`
     <h5>乳しぼりは、<br>朝と夕方に三時間ずつ。</h5>
     <div class="dial" role="slider" tabindex="0" aria-label="時刻" aria-valuemin="0" aria-valuemax="1435" aria-valuenow="0"><svg role="img" aria-label="酪農家の24時間。乳しぼりは5時から8時と、16時から19時。ねむるのは21時から4時半"></svg></div>`,
@@ -707,7 +707,7 @@ WD.item({
   cls:'fe-leaf', h:H, name:'絵の数で見せる（アイソタイプ）', en:'isotype (pictogram chart)', tags:['数の実感','お知らせ'], hint:'大きさと比べる',
   desc:'同じ大きさの絵をならべて、<b>絵の数で量を伝える</b>グラフ。「1枚＝10本」のように、1つがいくつかを必ず書く。活動の報告や、子どもも読むお知らせに。絵を大きくして量を表すと、高さ4倍で広さは16倍になり、増えすぎに見える。',
   prompt:'植えたいちょうの本数を、絵の数で見せて。いちょうの葉の影1枚を10本として、2024年100本、2025年230本、2026年310本、2027年400本を、下から積み上げる。うすい緑の地に深い緑1色。「大きさで見せる」を押すと、葉が0.8秒で1枚に重なって大きくなり、高さ4倍の葉は広さが16倍で、増えすぎに見えると分かるようにして。',
-  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaisei+Tokumin:wght@400&display=swap&text=0123456789%E5%80%8D">`,
+  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaisei+Tokumin:wght@400&display=swap&text=0123456789%E5%80%8D">`,
   html:`
     <h5><span></span><b></b></h5>
     <p></p>
@@ -781,7 +781,7 @@ WD.item({
   cls:'fe-race', h:H, name:'順位が入れかわる棒（バーチャートレース）', en:'bar chart race', tags:['順位','年の変化'], hint:'年をえらぶ',
   desc:'年が進むと棒がのび、<b>追いこした物が上へ入れかわる</b>グラフ。順位の逆転が見せ場になる。動画や発表の1場面に。動いている間は細かく読めないので、止めるボタンと、好きな年へ行けるつまみを必ず付ける。',
   prompt:'図書館で借りられた本の、分野ごとの順位を、2018年から2027年まで動く棒グラフにして。6つの分野を、線の上に名前と冊数をのせて上から順にならべ、線の長さで冊数を表す。追いこしたら0.45秒で上下を入れかえ、その間は下がる方をうすく。1位だけ字を大きくする。右下に年を大きく。1年は0.7秒で進み、「止める」と年のつまみを付けて。赤土色の地に、象牙色1色で。',
-  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@300;500&display=swap&text=0123456789,">`,
+  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@300;500&display=swap&text=0123456789,">`,
   html:`
     <h5>図書館で、1年に借りられた本（冊）</h5>
     <svg role="img"></svg>
@@ -868,7 +868,7 @@ WD.item({
   cls:'fe-net', h:H, name:'つながりを、点と線で見せる（ネットワーク図）', en:'network graph (chord-style node-link diagram)', tags:['関係','つながり'], hint:'名前にさわる',
   desc:'人や物を点、関係を線にして、<b>「何と何がつながるか」を見せる</b>図。線が多いと読めなくなるので、1つを選ぶと、つながる相手だけが残るようにする。円にならべると名前が重ならない。材料の組み合わせ、文書どうしのつながりに。',
   prompt:'小料理屋の献立16品から、いっしょに使う材料の組み合わせを、ネットワーク図にして。20の材料を円にならべ、名前は放射状に。いっしょに使う材料どうしを、円の内側へ曲がる細い線でつなぎ、2品以上で組む線は太く。名前にさわると、つながる線だけ紅色で残り、左下に筆の字で材料の名前、右下に相手の数を出して。矢印キーでも選べるように。',
-  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&display=swap&text=0123456789%E3%81%82%E3%81%84%E3%81%86%E3%81%8B%E3%81%8C%E3%81%8E%E3%81%91%E3%81%93%E3%81%94%E3%81%95%E3%81%97%E3%81%98%E3%81%9A%E3%81%9D%E3%81%9F%E3%81%A4%E3%81%A8%E3%81%AB%E3%81%AD%E3%81%B0%E3%81%B5%E3%81%B6%E3%81%BC%E3%81%BE%E3%81%BF%E3%82%86%E3%82%87%E3%82%8A%E3%82%8C%E3%82%93%E5%8D%B5%E5%A4%A7%E6%A0%B9%E7%B5%84%E8%82%89%E8%8F%9C%E9%9D%92">`,
+  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&display=swap&text=0123456789%E3%81%82%E3%81%84%E3%81%86%E3%81%8B%E3%81%8C%E3%81%8E%E3%81%91%E3%81%93%E3%81%94%E3%81%95%E3%81%97%E3%81%98%E3%81%9A%E3%81%9D%E3%81%9F%E3%81%A4%E3%81%A8%E3%81%AB%E3%81%AD%E3%81%B0%E3%81%B5%E3%81%B6%E3%81%BC%E3%81%BE%E3%81%BF%E3%82%86%E3%82%87%E3%82%8A%E3%82%8C%E3%82%93%E5%8D%B5%E5%A4%A7%E6%A0%B9%E7%B5%84%E8%82%89%E8%8F%9C%E9%9D%92">`,
   html:`
     <div class="wheel" role="slider" tabindex="0" aria-label="材料" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0"><svg role="img" aria-label="20の材料を円にならべ、同じ料理に使う物どうしを線でつないだ図"></svg></div>
     <h5></h5>
@@ -965,7 +965,7 @@ WD.item({
   cls:'fe-sun', h:H, name:'中から外へ分かれる輪（サンバースト）', en:'sunburst chart', tags:['内わけ','階層'], hint:'輪を押す',
   desc:'まん中から外へ、<b>大きな分け方から細かい分け方へ</b>と輪を重ねる図。どれが多いか、その中身は何かを続けて見られる。押した所を広げ、まん中を押すともどる形にすると、外の細い部分も読める。4段より深いと、外が細くなりすぎる。',
   prompt:'登山の荷物9.2kgの内わけを、サンバーストにして。内側の輪は「寝る・食べる・着る・小物」、その外に道具、さらに外に部品。名前は、入る所にだけ輪に沿って書く。まん中に重さを細い大きな数字で、まわりに0.1kgごとの細い目もり。輪にさわると、その名前と重さ、全体の何%かを出す。中身がある所を押すと、0.65秒で広がって1周になり、まん中を押すと1つ上へもどる。青灰の地に、砂の色を4段で。',
-  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200&display=swap&text=0123456789.kg%25">`,
+  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200&display=swap&text=0123456789.kg%25">`,
   html:`
     <h5>登山の荷物</h5>
     <svg tabindex="0" role="group" aria-label="荷物の内わけ。左右の矢印キーで選び、Enter で中へ入る"></svg>
