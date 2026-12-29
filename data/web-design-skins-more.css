@@ -514,15 +514,15 @@
 .skin-grunge .m-card:nth-child(3) b{ font-size:22px; }
 @container (max-width:530px){ .skin-grunge .m-title{ font-size:58px; } }
 @container (max-width:460px){
-  .skin-grunge .mock{ background-position:right -122px bottom, 0 0; padding-inline:18px; }
-  .skin-grunge .mock::before{ right:-4px; bottom:94px; font-size:92px; writing-mode:vertical-rl; rotate:none; }
-  .skin-grunge .m-title{ font-size:50px; margin-left:-4px; mask-position:-120px 30px; }
+  .skin-grunge .mock{ background-position:right -146px bottom, 0 0; padding-inline:18px; }
+  .skin-grunge .mock::before{ right:6px; bottom:108px; font-size:74px; writing-mode:vertical-rl; rotate:none; mix-blend-mode:difference; }
+  .skin-grunge .m-title{ font-size:46px; margin-left:-4px; mask-position:-120px 30px; }
   .skin-grunge .m-title::first-line{ font-size:33px; }
   .skin-grunge .m-sub{ margin-left:0; }
   .skin-grunge .m-btn{ min-height:44px; }
 }
 @container (max-width:330px){
-  .skin-grunge .mock{ background-position:right -128px bottom, 0 0; padding-inline:14px; }
-  .skin-grunge .mock::before{ right:-10px; font-size:72px; }
-  .skin-grunge .m-title{ font-size:43px; }
+  .skin-grunge .mock{ background-position:right -158px bottom, 0 0; padding-inline:14px; }
+  .skin-grunge .mock::before{ right:3px; font-size:54px; }
+  .skin-grunge .m-title{ font-size:40px; }
 }
