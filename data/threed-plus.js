@@ -93,5 +93,475 @@ WD.item({
   },
 }),
 
+/* ---------- 8. ノイズの形でほどける ---------- */
+WD.item({
+  cls:'fe-nuno', name:'ノイズの形でほどけて、次の写真へ', en:'noise dissolve transition', tags:['写真','切りかえ'], hint:'写真を押す',
+  desc:'もやもやしたノイズの値を「替わる順番」に使うと、<b>布がほつれるような、いびつな形で次の写真に替わる</b>。押した所からの遠さを足せば、そこから広がる。左右にすべる切りかえより、質感を見せたい写真に向く。',
+  prompt:'生地の店のトップで、3つの布の写真を切りかえて。写真を2枚シェーダーに渡し、横に長いノイズの値＋押した所からの遠さを「替わる順番」にして、1.4秒で小さい順に次の写真へ。糸がほつれるような境目にし、境目だけ少し明るくする。布の名のボタンでも、写真を押しても替わるように。途中で押された時は、その時の見た目から続けて。WebGL が使えない時は、そのまま写真だけ替えて。',
+  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400&text=%E3%82%B5%E3%83%86%E3%83%B3%E3%83%97%E3%83%AA%E3%83%BC%E3%83%84%E3%83%8D&display=swap">`,
+  html:`
+    <canvas class="photo" role="img"></canvas>
+    <canvas class="view" aria-hidden="true"></canvas>
+    <h5 aria-live="polite"><span></span><small></small></h5>
+    <div role="group" aria-label="布の種類"><button type="button">サテン</button><button type="button">プリーツ</button><button type="button">リネン</button></div>`,
+  css:`
+    .fe-nuno{ --bar:#17100f; --white:#f6efe9; background:var(--bar); color:var(--white); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .fe-nuno canvas{ position:absolute; left:0; top:0; width:100%; height:calc(100% - 44px); cursor:pointer; }
+    .fe-nuno h5{ position:absolute; left:14px; right:16px; top:14px; bottom:50px; display:flex; flex-direction:column; justify-content:space-between; margin:0; white-space:nowrap; pointer-events:none; }
+    .fe-nuno h5 span{ order:1; font:400 62px/1 "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.1em; }
+    .fe-nuno small{ font-size:12px; font-weight:500; line-height:1.55; }
+    .fe-nuno div{ position:absolute; inset:auto 0 0; display:flex; height:44px; }
+    .fe-nuno button{ position:relative; flex:1; padding:0; border:0; background:none; color:#b9aca6; font-size:13px; font-weight:500; cursor:pointer; }
+    .fe-nuno button::before{ content:""; position:absolute; inset:0 0 auto; height:2px; background:var(--white); scale:0 1; transform-origin:0 0; transition:scale 1.1s cubic-bezier(.65,0,.35,1); }
+    .fe-nuno button[aria-pressed=true]{ color:var(--white); }
+    .fe-nuno button[aria-pressed=true]::before{ scale:1; }
+    .fe-nuno button:focus-visible{ outline:2px solid var(--white); outline-offset:-6px; }
+    @media (prefers-reduced-motion:reduce){ .fe-nuno button::before{ transition:none; } }`,
+  js:(root) => {
+    const [photo, view] = root.querySelectorAll('canvas'), pen = photo.getContext('2d'), gl = view.getContext('webgl'), buttons = [...root.querySelectorAll('button')], [name, note] = root.querySelector('h5').children;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches, TIME = 1400, NOTE = ['幅148cm<br>1m 2,200円', '幅110cm<br>1m 3,400円', '幅140cm<br>1m 1,850円'];
+    let photos = [], now = 0, clock, frame = 0, W = 0, H = 0;
+
+    // ここが主役：ノイズ＋押した所からの遠さを「替わる順番」にして、時間が追いこした所から次の写真にする
+    const FRAG = `precision highp float;
+      uniform sampler2D before, after; uniform vec2 size, from; uniform float time; varying vec2 uv;
+      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); }
+      float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+      void main(){
+        vec2 p = uv * size;
+        float cloud = noise(p * .015) * .5 + noise(p * vec2(.022, .16)) * .3 + noise(p * vec2(.05, .5)) * .2;   // 横に長いノイズを足すと、糸がほつれた形になる
+        float turn = cloud * .7 + distance(p, from) / length(size) * .6;      // 小さい所から替わる
+        float past = time * 1.35 + .05 - turn;
+        float next = smoothstep(0., .012, past), rim = next * (1. - smoothstep(.012, .1, past));
+        vec3 color = mix(texture2D(before, uv).rgb * (1. - .45 * smoothstep(-.05, 0., past)), texture2D(after, uv + rim * .03).rgb, next);   // 境目の手前は、めくれた布の影
+        gl_FragColor = vec4(color + rim * rim * vec3(.24, .22, .2), 1.);
+      }`;
+    const start = () => {
+      const program = gl.createProgram(), add = (type, code) => { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); gl.attachShader(program, s); };
+      add(gl.VERTEX_SHADER, 'attribute vec2 p; varying vec2 uv; void main(){ uv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }'); add(gl.FRAGMENT_SHADER, FRAG);
+      gl.linkProgram(program); gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);   // 画面をおおう、大きな三角形1枚
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      [0, 1].forEach((n) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v)); });
+      const at = (name) => gl.getUniformLocation(program, name); gl.uniform1i(at('after'), 1); return at;
+    };
+    const uniform = gl ? start() : view.remove();              // WebGL が使えない時は、下の写真だけを替える
+    const load = (n, picture) => { gl.activeTexture(gl.TEXTURE0 + n); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture); };
+    const draw = (time) => { gl.uniform1f(uniform('time'), time); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+    const part = () => clock.playState === 'finished' ? 1 : (clock.currentTime || 0) / TIME;
+
+    const go = (i, x = (i + .5) / 3 * W, y = H) => {
+      now = i; buttons.forEach((b, n) => b.setAttribute('aria-pressed', String(n === i))); name.textContent = buttons[i].textContent; note.innerHTML = NOTE[i]; photo.setAttribute('aria-label', name.textContent + 'の布の写真');
+      if (!photos.length) return;
+      if (gl && !still){
+        cancelAnimationFrame(frame); draw(clock ? part() : 1);
+        const seen = document.createElement('canvas'); seen.width = view.width; seen.height = view.height; seen.getContext('2d').drawImage(view, 0, 0);   // いまの見た目を写しておくと、途中で押されても続きから替わる
+        load(0, seen); load(1, photos[i]); gl.uniform2f(uniform('from'), x, H - y);
+        clock = view.animate(null, { duration:TIME });         // 時計。止める・遅くするが、これ1つで済む
+        const tick = () => { const t = part(); draw(t); if (t < 1) frame = requestAnimationFrame(tick); };
+        clock.ready.then(tick, () => 0);
+        name.animate({ opacity:[0, 1], translate:['0 .2em', '0 0'] }, { duration:900, easing:'cubic-bezier(.2,.7,.1,1)' });
+      } else if (gl){ load(1, photos[i]); draw(1); }
+      pen.drawImage(photos[i], 0, 0);
+    };
+
+    // 絵：自分のサイトでは、ここを写真（<img>）に替える。布の「高さ」を式で決め、かたむきに光を当てる
+    const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5; return s - Math.floor(s); };
+    const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), a = (x - i) ** 2 * (3 - 2 * (x - i)), b = (y - j) ** 2 * (3 - 2 * (y - j)); return (hash(i, j) * (1 - a) + hash(i + 1, j) * a) * (1 - b) + (hash(i, j + 1) * (1 - a) + hash(i + 1, j + 1) * a) * b; };
+    const pleat = (v) => Math.sin(Math.PI * (v - Math.floor(v)) ** .55);   // 片がわだけ急な山
+    const CLOTH = [                                            // [高さの式, 暗い色, 明るい色, つやの色, つやの強さ, つやのするどさ]
+      [(x, y) => { const w = noise(x * .014, y * .011) * 5.4; return 19 * Math.sin((x * .55 + y * .8) * .042 + w) + 9 * Math.sin((x * .9 - y * .3) * .046 + w * 1.7) + 5 * Math.sin(x * .02 + y * .085 + w * 2.2); }, [34, 4, 14], [150, 28, 50], [255, 196, 190], .72, 14],
+      [(x, y) => { const u = x + 20 * Math.sin(y * .012 + .6) + 9 * noise(x * .01, y * .02); return 13 * pleat(u / 27) + 7 * Math.sin(x * .021 + y * .008); }, [5, 22, 27], [58, 122, 120], [206, 236, 226], .34, 9],
+      [(x, y) => 30 * noise(x * .011 + y * .012, y * .009 - x * .004) + 15 * noise(x * .034 - y * .022, y * .03 + 5) + .5 * noise(x * .9, y * .07) + .5 * noise(x * .07, y * .9) + .28 * ((x & 1) ^ (y & 1)), [48, 36, 22], [152, 126, 88], [255, 240, 214], .1, 5],
+    ];
+    const paint = ([height, dark, light, shine, power, sharp]) => {
+      const c = document.createElement('canvas'), g = c.getContext('2d'), image = g.createImageData(W, H); c.width = W; c.height = H;
+      for (let n = 0; n < W * H; n++){
+        const x = n % W, y = Math.floor(n / W), dx = height(x + .7, y) - height(x - .7, y), dy = height(x, y + .7) - height(x, y - .7), lit = Math.max(0, (dx * .5 + dy * .44 + 1.35) / Math.hypot(dx, dy, 1.9));
+        const t = Math.min(1, lit * 1.05) ** 1.5, s = lit ** sharp * power * 1.1, foot = (1 - Math.max(0, y / H - .5) * .75) * (1 - Math.max(0, 1 - Math.hypot(x / 190, y / 90)) * .6), dust = (hash(x, y) - .5) * 9;
+        image.data.set([0, 1, 2].map((k) => ((dark[k] + (light[k] - dark[k]) * t) * (1 - s) + shine[k] * s) * foot + dust).concat(255), n * 4);
+      }
+      g.putImageData(image, 0, 0); return c;
+    };
+    const size = new ResizeObserver(() => {
+      W = photo.clientWidth; H = photo.clientHeight; if (!W) return; const first = !photos.length;
+      [photo, view].forEach((c) => { c.width = W; c.height = H; }); photos = CLOTH.map(paint); pen.drawImage(photos[now], 0, 0);
+      if (gl){ gl.viewport(0, 0, W, H); gl.uniform2f(uniform('size'), W, H); load(0, photos[now]); load(1, photos[now]); draw(1); }
+      if (first && !still) root.animate(null, 700).finished.then(() => { if (now === 0) go(1, W * .85, H * .2); }, () => 0);   // 見本なので、開いた時に1回だけ、ひとりでに替える
+    });
+    size.observe(photo); go(0); view.addEventListener('webglcontextlost', () => view.remove());
+    buttons.forEach((b, i) => b.addEventListener('click', () => { if (i !== now) go(i); }));
+    const press = (e) => { const b = photo.getBoundingClientRect(); go((now + 1) % 3, e.clientX - b.left, e.clientY - b.top); }; [photo, view].forEach((c) => c.addEventListener('click', press));
+    return () => { cancelAnimationFrame(frame); size.disconnect(); now = -1; root.getAnimations({ subtree:true }).forEach((a) => a.cancel()); gl?.getExtension('WEBGL_lose_context')?.loseContext(); };
+  },
+}),
+
+/* ---------- 9. ゆっくり混ざる背景 ---------- */
+WD.item({
+  cls:'fe-beni', name:'色がゆっくり混ざる背景', en:'fluid gradient background (domain warping)', tags:['背景','色'], hint:'なでる・色を選ぶ',
+  desc:'ノイズで場所をずらし、その場所のノイズをもう一度読む（<b>ドメインワーピング</b>）と、かき混ぜたクリームのような流れになる。店の色を4つ渡すだけで、写真が無くても質感のある背景ができる。字が読めるように、濃い色も暗くしすぎない。',
+  prompt:'練り紅の店のトップの背景を、色がゆっくり混ざるシェーダーにして。ノイズで場所をずらし、もう一度ノイズを読んで、うすいクリーム色から濃い色まで4色を混ぜる。表面に細い光も付けて、つやのある練りに見せる。カーソルの所は、へらで回したように渦を巻かせて。杏・桃・蜜の3つの色を選ぶと、1秒ほどでなめらかに替わる。上の字は濃い茶で、どの色の上でも読めるように。',
+  html:`
+    <canvas aria-hidden="true"></canvas>
+    <h5>混ぜたての色を、<br>そのまま唇へ。</h5>
+    <p>練り紅　はまなす堂</p>
+    <div role="group" aria-label="練り紅の色"><button type="button">杏</button><button type="button">桃</button><button type="button">蜜</button></div>`,
+  css:`
+    .fe-beni{ --ink:#2c070c; --a:#fbe3cc; --b:#f5b78c; --c:#ec946a; --d:#e07b58; background:radial-gradient(90% 80% at 80% 20%, var(--a), transparent 60%), radial-gradient(80% 90% at 20% 90%, var(--d), transparent 70%), linear-gradient(120deg, var(--b), var(--c)); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .fe-beni canvas{ position:absolute; inset:0; width:100%; height:100%; touch-action:pan-y; }
+    .fe-beni h5{ position:absolute; left:16px; top:18px; margin:0; font-size:33px; font-weight:500; line-height:1.24; letter-spacing:-.05em; pointer-events:none; }
+    .fe-beni p{ position:absolute; left:16px; bottom:15px; margin:0; font-size:12px; font-weight:500; line-height:1.4; pointer-events:none; }
+    .fe-beni div{ position:absolute; right:8px; bottom:2px; display:flex; }
+    .fe-beni button{ width:44px; height:44px; padding:0; border:0; background:linear-gradient(var(--ink), var(--ink)) 50% 34px / 0 1px no-repeat; color:inherit; font-size:17px; font-weight:500; cursor:pointer; transition:background-size .6s cubic-bezier(.2,.7,.1,1); }
+    .fe-beni button[aria-pressed=true]{ background-size:24px 1px; }
+    .fe-beni button:focus-visible{ outline:2px solid var(--ink); outline-offset:-4px; }
+    @media (prefers-reduced-motion:reduce){ .fe-beni button{ transition:none; } }`,
+  js:(root) => {
+    const canvas = root.querySelector('canvas'), gl = canvas.getContext('webgl'), buttons = [...root.querySelectorAll('button')];
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const SHADES = [['#fbe3cc', '#f5b78c', '#ec946a', '#e07b58'], ['#fdeae6', '#f6c4be', '#ee9f9f', '#e08288'], ['#fdf0d0', '#f3d08a', '#e4aa55', '#cf8b3c']];   // 店の色。うすい順に4つ
+    let goal = SHADES[0], frame = 0, seen = true, last = 0, W = 0, H = 0, hand = null, stir = [0, 0, 0];
+    const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255), color = new Float32Array(goal.flatMap(rgb));
+
+    // ここが主役：ノイズで場所をずらし（warp）、ずらした先のノイズをもう一度読む。この「2度読み」で、混ぜたような流れになる
+    const FRAG = `precision highp float;
+      uniform vec2 size; uniform float time; uniform vec3 color[4], stir; varying vec2 uv;
+      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); }
+      float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6. - 15.) + 10.); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+      float cream(vec2 p, out vec2 warp){
+        warp = vec2(noise(p + time * .16), noise(p + vec2(5.2, 1.3) - time * .13));
+        warp += .5 * vec2(noise(p * 2.1 + warp * 2. + 8.), noise(p * 2.1 - warp * 2. + time * .1));
+        return noise(p * vec2(.9, 1.5) + warp * 2.7) * .72 + noise(p * 2.2 + warp * 4.4) * .28;
+      }
+      void main(){
+        vec2 p = uv * size, to = p - stir.xy; float turn = stir.z * 3.4 * exp(-dot(to, to) / 4200.);   // カーソルの所は、へらで回したように渦を巻く
+        p = (stir.xy + mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * to) / 105.;
+        vec2 w, skip; float h = cream(p, w), e = .012;
+        vec3 face = normalize(vec3(h - cream(p + vec2(e, 0), skip), h - cream(p + vec2(0, e), skip), e * 1.7));   // 高さの差から、面の向きを出す
+        vec3 c = mix(color[0], color[1], smoothstep(.22, .5, h)); c = mix(c, color[2], smoothstep(.55, 1., w.x)); c = mix(c, color[3], smoothstep(.5, .78, h) * .9);
+        c += .5 * pow(max(dot(face, normalize(vec3(-.5, .62, .75))), 0.), 38.) + .08 * (face.y - face.x);   // つや
+        gl_FragColor = vec4(c, 1.);
+      }`;
+    const start = () => {
+      const program = gl.createProgram(), add = (type, code) => { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); gl.attachShader(program, s); };
+      add(gl.VERTEX_SHADER, 'attribute vec2 p; varying vec2 uv; void main(){ uv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }'); add(gl.FRAGMENT_SHADER, FRAG);
+      gl.linkProgram(program); gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);   // 画面をおおう、大きな三角形1枚
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      return (name) => gl.getUniformLocation(program, name);
+    };
+    const uniform = gl ? start() : canvas.remove();            // WebGL が使えない時は、CSS のグラデーションが見える
+
+    const clock = root.animate(null, { duration:1e7, iterations:Infinity });   // 時計。止める・遅くするが、これ1つで済む
+    const tick = () => {
+      if (!still) frame = requestAnimationFrame(tick);         // 動きを減らす設定では、くり返さずに1枚だけ描く
+      if (!seen && !still) return;
+      const t = clock.currentTime / 1000, d = Math.min(.05, Math.max(0, t - last)), ease = (v, to, speed) => v + (to - v) * (still ? 1 : 1 - Math.exp(-d * speed)); last = t;
+      const at = hand || [W * (.68 + .12 * Math.cos(t * .7)), H * (.45 + .2 * Math.sin(t * .7))];   // さわる前は、ひとりでにゆっくり回す
+      stir = [ease(stir[0], at[0], 4), ease(stir[1], at[1], 4), ease(stir[2], hand ? 1 : .6, 1.6)];
+      goal.flatMap(rgb).forEach((v, i) => { color[i] = ease(color[i], v, 4); });
+      gl.uniform2f(uniform('size'), W, H); gl.uniform1f(uniform('time'), still ? 4 : t); gl.uniform3fv(uniform('color'), color); gl.uniform3f(uniform('stir'), stir[0], H - stir[1], stir[2]); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+    const size = new ResizeObserver(() => {
+      const k = Math.min(devicePixelRatio || 1, 1.5); W = root.clientWidth; H = root.clientHeight; canvas.width = W * k; canvas.height = H * k;
+      if (gl && W){ gl.viewport(0, 0, canvas.width, canvas.height); if (!stir[0]) stir = [W * .8, H * .45, 0]; if (!frame) tick(); }
+    });
+    const watch = new IntersectionObserver(([e]) => { seen = e.isIntersecting; });
+    size.observe(root); watch.observe(root); canvas.addEventListener('webglcontextlost', () => canvas.remove());
+
+    const pick = (i) => { goal = SHADES[i]; buttons.forEach((b, n) => b.setAttribute('aria-pressed', String(n === i))); goal.forEach((c, n) => root.style.setProperty('--' + 'abcd'[n], c)); if (still && gl && W) tick(); };
+    buttons.forEach((b, i) => b.addEventListener('click', () => pick(i))); pick(0);
+    root.addEventListener('pointermove', (e) => { const b = root.getBoundingClientRect(); if (!still) hand = [e.clientX - b.left, e.clientY - b.top]; });
+    root.addEventListener('pointerleave', () => { hand = null; });
+    return () => { cancelAnimationFrame(frame); size.disconnect(); watch.disconnect(); clock.cancel(); gl?.getExtension('WEBGL_lose_context')?.loseContext(); };
+  },
+}),
+
+/* ---------- 10. 溝のガラス越し ---------- */
+WD.item({
+  cls:'fe-mizo', name:'細い溝のガラス越しに見る（リブガラス）', en:'fluted glass / reeded glass effect', tags:['写真','質感'], hint:'線を左右に動かす',
+  desc:'写真をたての溝に区切り、<b>溝の1本ごとに、まわりを縮めて映す</b>と、型板ガラスの向こうにあるように見える。ただのぼかしとちがって、色と気配は残る。人や商品を少しだけ隠したい所に。後ろがゆっくり動くと、ガラスらしさがぐっと増す。',
+  prompt:'建具屋のページで、葉の写真の左側に、たて溝の型板ガラスをかけて。WebGL で写真を幅12pxの溝に区切り、溝ごとに中央からの位置を3.4倍して写真を読む。溝の片側に細い光、境目に細い影を付ける。葉は風で3pxほどゆっくりゆらす。たての線を左右に動かすと、ガラスのある所と無い所を比べられるように。溝の幅は6・12・24pxから選べる。線は矢印キーでも動くように。',
+  html:`
+    <div class="pane">
+      <canvas role="img" aria-label="日の光がすける、大きな葉"></canvas><canvas aria-hidden="true"></canvas>
+      <input type="range" min="0" max="100" value="62" aria-label="ガラスをかける幅"><i></i>
+    </div>
+    <h5>姿は、<br>ぼかす。</h5>
+    <small>溝 mm</small><div class="ribs" role="group" aria-label="溝の幅（ミリ）"><button type="button">6</button><button type="button">12</button><button type="button">24</button></div>`,
+  css:`
+    .fe-mizo{ --paper:#eef1e8; --ink:#14251a; --x:0; background:var(--paper); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .fe-mizo .pane{ position:absolute; inset:0 0 62px; overflow:hidden; }
+    .fe-mizo canvas{ position:absolute; inset:0; width:100%; height:100%; }
+    .fe-mizo input{ position:absolute; inset:0 -22px; width:calc(100% + 44px); height:100%; margin:0; appearance:none; background:none; opacity:0; cursor:ew-resize; touch-action:pan-y; }
+    .fe-mizo input::-webkit-slider-runnable-track{ height:100%; }
+    .fe-mizo input::-webkit-slider-thumb{ appearance:none; width:44px; height:100%; }
+    .fe-mizo input::-moz-range-thumb{ width:44px; height:100%; border:0; }
+    .fe-mizo i{ position:absolute; top:0; bottom:0; left:calc(var(--x) * 1%); width:1px; background:#fff; pointer-events:none; }
+    .fe-mizo i::after{ content:""; position:absolute; left:-2px; bottom:14px; width:5px; height:34px; background:#fff; }
+    .fe-mizo input:focus-visible + i::after{ outline:2px solid #fff; outline-offset:4px; }
+    .fe-mizo h5{ position:absolute; left:15px; bottom:7px; margin:0; font-size:22px; font-weight:700; line-height:1.1; letter-spacing:-.05em; }
+    .fe-mizo small{ position:absolute; right:146px; bottom:33px; font-size:12px; font-weight:500; line-height:1; }
+    .fe-mizo .ribs{ position:absolute; right:9px; bottom:6px; display:flex; }
+    .fe-mizo button{ --rib:3px; position:relative; width:44px; height:50px; padding:0 0 14px; border:0; background:none; color:inherit; font-size:14px; font-weight:500; line-height:1; opacity:.68; cursor:pointer; }
+    .fe-mizo button:nth-child(2){ --rib:6px; } .fe-mizo button:nth-child(3){ --rib:12px; }
+    .fe-mizo button::after{ content:""; position:absolute; inset:auto 7px 9px; height:9px; background:repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 0 var(--rib)); }
+    .fe-mizo button[aria-pressed=true]{ font-weight:900; opacity:1; }
+    .fe-mizo button:focus-visible{ outline:2px solid var(--ink); outline-offset:-3px; }`,
+  js:(root) => {
+    const pane = root.querySelector('.pane'), [photo, view] = pane.querySelectorAll('canvas'), gl = view.getContext('webgl'), range = root.querySelector('input'), buttons = [...root.querySelectorAll('button')];
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches, WIDTH = [6, 12, 24];
+    let W = 0, H = 0, frame = 0, seen = true, rib = 12, touched = still;
+
+    // ここが主役：溝の中での位置（-1〜1）を3.4倍して読む。1本の溝に、まわりの3本分ほどが縮んで映る
+    const FRAG = `precision highp float;
+      uniform sampler2D photo; uniform vec2 size; uniform float time, glass, rib; varying vec2 uv;
+      vec3 leaf(vec2 p){ p.x += sin(time * .8 + p.y * .016) * 3. + sin(time * 1.7 + p.x * .02) * 1.2; return texture2D(photo, p / size).rgb; }   // 風のゆれ
+      void main(){
+        vec2 p = uv * size;
+        float mid = (floor(p.x / rib) + .5) * rib, across = (p.x - mid) / (rib * .5);
+        vec3 color = vec3(0.);
+        for (int i = -3; i <= 3; i++) color += leaf(vec2(mid + (across + float(i) * .09) * rib * .5 * 3.4, p.y + float(i) * .9)) / 7.;   // 少しずつずらして7回読み、やわらかくする
+        color = color * (1.02 - .3 * pow(abs(across), 7.)) + vec3(.9, 1., .92) * (.05 + .17 * exp(-pow((across + .55) / .2, 2.)));   // 溝の境目の影と、片側の光
+        gl_FragColor = vec4(mix(leaf(p), color, step(p.x, glass)), 1.);
+      }`;
+    const start = () => {
+      const program = gl.createProgram(), add = (type, code) => { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); gl.attachShader(program, s); };
+      add(gl.VERTEX_SHADER, 'attribute vec2 p; varying vec2 uv; void main(){ uv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }'); add(gl.FRAGMENT_SHADER, FRAG);
+      gl.linkProgram(program); gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);   // 画面をおおう、大きな三角形1枚
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
+      return (name) => gl.getUniformLocation(program, name);
+    };
+    const uniform = gl ? start() : view.remove();              // WebGL が使えない時は、下の写真がそのまま見える
+
+    const clock = root.animate(null, { duration:1e7, iterations:Infinity });   // 時計。止める・遅くするが、これ1つで済む
+    const tick = () => {
+      if (!still) frame = requestAnimationFrame(tick);         // 動きを減らす設定では、くり返さずに1枚だけ描く
+      if (!seen && !still) return;
+      const t = clock.currentTime / 1000, slide = touched ? 1 : 1 - (1 - Math.min(1, Math.max(0, t - .3) / 1.7)) ** 4, x = range.value * slide;   // 開いた時に、ガラスを左からすべらせて入れる
+      root.style.setProperty('--x', x); gl.uniform2f(uniform('size'), W, H); gl.uniform1f(uniform('time'), t); gl.uniform1f(uniform('glass'), W * x / 100); gl.uniform1f(uniform('rib'), rib); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+
+    // 絵：自分のサイトでは、ここを写真（<img>）に替える。太い葉脈からの遠さで、すじと光を決める
+    const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5; return s - Math.floor(s); };
+    const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), a = (x - i) ** 2 * (3 - 2 * (x - i)), b = (y - j) ** 2 * (3 - 2 * (y - j)); return (hash(i, j) * (1 - a) + hash(i + 1, j) * a) * (1 - b) + (hash(i, j + 1) * (1 - a) + hash(i + 1, j + 1) * a) * b; };
+    const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * Math.max(0, Math.min(1, t)));
+    const paint = () => {
+      const g = photo.getContext('2d'), image = g.createImageData(W, H);
+      for (let n = 0; n < W * H; n++){
+        const x = n % W - W * .52, y = Math.floor(n / W) - H * .56, u = x * .86 - y * .51, v = x * .51 + y * .86 + u * u * .0011, side = Math.abs(v), far = side + 9 * noise(u * .03, 4);
+        const vein = Math.sin((u - side * .72 + side * side * .0012 + 5 * noise(u * .02, v * .02)) * .5), glow = noise(u * .011 + 3, v * .014), fine = noise(x * .8, y * .8) - .5;
+        let c = mix([9, 44, 28], [122, 164, 66], (v < 0 ? .62 : .3) + glow * .5 - side * .0022 + vein * (.1 + glow * .1) + fine * .07);
+        c = mix(c, [226, 236, 168], Math.max(0, vein) ** 14 * .34 + Math.exp(-((v / 2.6) ** 2)) * .85); c = mix(c, [5, 26, 18], Math.exp(-(((v - 5.5) / 3) ** 2)) * .5);
+        const out = Math.min(1, Math.max(0, (far - 96 + u * u * .0009) / 2.4)); if (out) c = mix(c, mix([4, 20, 17], [70, 104, 70], noise(x * .02, y * .02) ** 2 * 1.3 - .1), out);   // 葉の外は、ぼけた奥の緑
+        image.data.set(c.concat(255), n * 4);
+      }
+      g.putImageData(image, 0, 0);
+    };
+
+    const size = new ResizeObserver(() => {
+      const k = Math.min(devicePixelRatio || 1, 2); W = pane.clientWidth; H = pane.clientHeight; if (!W) return;
+      photo.width = W; photo.height = H; paint(); if (!gl) return;
+      view.width = W * k; view.height = H * k; gl.viewport(0, 0, view.width, view.height); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, photo); if (!frame) tick();
+    });
+    const watch = new IntersectionObserver(([e]) => { seen = e.isIntersecting; });
+    size.observe(pane); watch.observe(root); view.addEventListener('webglcontextlost', () => view.remove());
+    range.addEventListener('input', () => { touched = true; if (still && gl) tick(); });
+    const pick = (i) => { rib = WIDTH[i]; buttons.forEach((b, n) => b.setAttribute('aria-pressed', String(n === i))); if (still && gl && W) tick(); };
+    buttons.forEach((b, i) => b.addEventListener('click', () => pick(i))); pick(1);
+    return () => { cancelAnimationFrame(frame); size.disconnect(); watch.disconnect(); clock.cancel(); gl?.getExtension('WEBGL_lose_context')?.loseContext(); };
+  },
+}),
+
+/* ---------- 11. 2色の点だけの濃淡 ---------- */
+WD.item({
+  cls:'fe-suna', name:'2色の点だけで濃淡を出す（ディザ）', en:'ordered dithering (Bayer matrix)', tags:['写真','2色'], hint:'時刻を動かす',
+  desc:'決まった並びの「しきい値の表」と写真の明るさを1点ずつ比べ、<b>暗ければ点を打ち、明るければ打たない</b>。使う色は2つだけなのに、離れて見ると濃淡に見える。版画や昔の画面のような手ざわりが出て、ばらばらな写真の調子もそろう。',
+  prompt:'砂丘の写真帖のページで、写真を2色の点だけで描いて。朝の光と夕方の光の写真を2枚シェーダーに渡し、時刻のつまみで混ぜ合わせる。明るさを8×8のしきい値の表（Bayer）と比べ、暗い所だけ赤茶の点を打つ。地はうすい桃色。点の大きさは1pxと3pxから選べ、ぼかさずくっきり見せる。開いた時に5時から16時30分まで2.6秒で進め、砂の陰が動く所を見せて。',
+  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&text=0123456789%3A%E7%A0%82%E3%81%AE%E4%B8%80%E6%97%A5&display=swap">`,
+  html:`
+    <div><canvas role="img" aria-label="風のもようが残る砂丘。時刻で、陰になる側が変わる"></canvas><canvas aria-hidden="true"></canvas></div>
+    <h5>砂の一日</h5><output></output>
+    <p><input type="range" min="5" max="18" step=".25" value="16.5" aria-label="時刻">
+      <span role="group" aria-label="点の大きさ"><button type="button">細かい</button><button type="button">粗い</button></span></p>`,
+  css:`
+    .fe-suna{ --ink:#a01f1c; --paper:#f5dfd3; background:var(--paper); color:var(--ink); font-family:"DotGothic16", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .fe-suna h5, .fe-suna output{ position:absolute; top:15px; margin:0; font-size:38px; font-weight:400; line-height:1; letter-spacing:-.04em; }
+    .fe-suna h5{ left:14px; } .fe-suna output{ right:14px; }
+    .fe-suna div{ position:absolute; inset:34px 0 46px; }
+    .fe-suna canvas{ position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated; }
+    .fe-suna p{ position:absolute; inset:auto 6px 0 16px; display:flex; align-items:center; gap:14px; height:46px; margin:0; }
+    .fe-suna input{ flex:1; min-width:0; height:44px; margin:0; appearance:none; background:linear-gradient(var(--ink), var(--ink)) 50% / 100% 2px no-repeat; cursor:pointer; }
+    .fe-suna input::-webkit-slider-thumb{ appearance:none; width:14px; height:14px; border-radius:50%; background:var(--ink); }
+    .fe-suna input::-moz-range-thumb{ width:14px; height:14px; border:0; border-radius:50%; background:var(--ink); }
+    .fe-suna button{ width:50px; height:44px; padding:0; border:0; background:none; color:inherit; font:700 13px/1 "Zen Kaku Gothic New", "Hiragino Sans", sans-serif; cursor:pointer; }
+    .fe-suna button[aria-pressed=true]{ background:linear-gradient(var(--ink), var(--ink)) 50% 32px / 26px 2px no-repeat; }
+    .fe-suna input:focus-visible, .fe-suna button:focus-visible{ outline:2px solid var(--ink); outline-offset:-5px; }`,
+  js:(root) => {
+    const [photo, view] = root.querySelectorAll('canvas'), gl = view.getContext('webgl'), range = root.querySelector('input'), out = root.querySelector('output');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches, TIME = 2600, INK = '#a01f1c', PAPER = '#f5dfd3', DOTS = [1, 3];   // 点の大きさ（px）
+    let W = 0, H = 0, dot = 1, frame = 0, clock;
+
+    // ここが主役：8×8のしきい値の表（Bayer）を式で作り、写真の明るさと比べて、点を打つか打たないかだけを決める
+    const FRAG = `precision highp float;
+      uniform sampler2D morning, evening; uniform vec3 ink, paper; uniform float hour; varying vec2 uv;
+      float table2(vec2 p){ p = floor(p); return fract(p.x / 2. + p.y * p.y * .75); }
+      float table4(vec2 p){ return table2(p * .5) * .25 + table2(p); }
+      float table8(vec2 p){ return table4(p * .5) * .25 + table2(p); }
+      void main(){
+        float light = texture2D(morning, uv).r * smoothstep(17., 8., hour) + texture2D(evening, uv).r * smoothstep(6., 15., hour);   // 朝の光と夕方の光を、時刻で混ぜる
+        gl_FragColor = vec4(light > table8(gl_FragCoord.xy) + .008 ? paper : ink, 1.);
+      }`;
+    const start = () => {
+      const program = gl.createProgram(), add = (type, code) => { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); gl.attachShader(program, s); };
+      add(gl.VERTEX_SHADER, 'attribute vec2 p; varying vec2 uv; void main(){ uv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }'); add(gl.FRAGMENT_SHADER, FRAG);
+      gl.linkProgram(program); gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);   // 画面をおおう、大きな三角形1枚
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      [0, 1].forEach((n) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v)); });
+      const at = (name) => gl.getUniformLocation(program, name), rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+      gl.uniform1i(at('evening'), 1); gl.uniform3fv(at('ink'), rgb(INK)); gl.uniform3fv(at('paper'), rgb(PAPER)); return at;
+    };
+    const uniform = gl ? start() : view.remove();              // WebGL が使えない時は、2色でぬった下の写真が見える
+    const draw = () => {
+      const h = Number(range.value); out.value = Math.floor(h) + ':' + String(h % 1 * 60).padStart(2, '0'); range.setAttribute('aria-valuetext', out.value);
+      if (gl && W){ view.width = Math.ceil(W / dot); view.height = Math.ceil(H / dot); gl.viewport(0, 0, view.width, view.height); gl.uniform1f(uniform('hour'), h); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    };
+    const play = () => {                                       // 見本なので、開いた時に1回だけ、朝から夕方まで進める
+      clock = view.animate(null, { duration:TIME });          // 時計。止める・遅くするが、これ1つで済む
+      const tick = () => { const p = clock.playState === 'finished' ? 1 : (clock.currentTime || 0) / TIME; range.value = 5 + 11.5 * p * p * (3 - 2 * p); draw(); if (p < 1) frame = requestAnimationFrame(tick); };
+      clock.ready.then(tick, () => 0);
+    };
+
+    // 絵：自分のサイトでは、ここを写真（<img>）に替える。砂の高さを式で決め、手前から奥へ順に見て、面のかたむきに右（朝）と左（夕方）から光を当てる
+    const sand = (x, z) => {
+      const d = x - (70 * Math.sin(z / 118 - 1.35) - z * .05 + 34), side = Math.max(0, 1 - Math.abs(d) / (d < 0 ? 150 + z * .12 : 96 + z * .1));   // 曲がった山の線からの遠さ
+      const top = 74 * Math.exp(-(((z - 430) / 250) ** 2)) + 16 * Math.exp(-(((z - 150) / 110) ** 2));
+      return top * side ** 1.35 + 3 * Math.sin(x / 70 + z / 90) + 34 * Math.max(0, Math.sin(x / 190 + z / 330 + .6)) ** 1.6 * Math.min(1, Math.max(0, (z - 560) / 500)) * (1 - Math.abs(Math.sin(x / 300 + z / 500)));
+    };
+    const paint = () => {
+      const both = [-1, 1].map(() => { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); return { c, g, image:g.getImageData(0, 0, W, H) }; });
+      for (let sx = 0; sx < W; sx++) for (let z = 84, low = H; z < 1700 && low > 0; z *= 1.006){
+        const x = (sx - W * .5) * z / (H * 1.75) + 20, h = sand(x, z), y = Math.max(0, Math.ceil(H * .27 + (66 - h) * H * 1.75 / z)); if (y >= low) continue;
+        const wind = .26 * Math.sin((x * .3 + z + 12 * Math.sin(x / 31)) * .27) * Math.exp(-z / 330), dx = (sand(x + 1, z) - sand(x - 1, z)) / 2, dz = (sand(x, z + 1) - sand(x, z - 1)) / 2;   // wind：風のもよう
+        both.forEach(({ image }, n) => {
+          const lit = Math.max(0, (dx + wind) * (n ? .9 : -.9) + .5 + dz * .1) / Math.hypot(dx, dz, 1), v = 255 * (.07 + lit * .86 + (1 - lit) * (.24 * Math.exp(-h / 16) + z / 3000) - .17) / .62;
+          for (let row = low; row > y; row--) image.data.set([v, v, v], ((row - 1) * W + sx) * 4);
+        });
+        low = y;
+      }
+      return both.map(({ c, g, image }) => { g.putImageData(image, 0, 0); return c; });
+    };
+    const size = new ResizeObserver(() => {
+      const first = !W, box = photo.parentNode; W = box.clientWidth; H = box.clientHeight; if (!W) return;
+      const pictures = paint(), pen = photo.getContext('2d'); photo.width = W; photo.height = H; pen.drawImage(pictures[1], 0, 0);
+      pen.globalCompositeOperation = 'screen'; pen.fillStyle = INK; pen.fillRect(0, 0, W, H); pen.globalCompositeOperation = 'multiply'; pen.fillStyle = PAPER; pen.fillRect(0, 0, W, H);
+      if (gl) pictures.forEach((c, n) => { gl.activeTexture(gl.TEXTURE0 + n); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); });
+      first && gl && !still ? play() : draw();
+    });
+    size.observe(photo.parentNode); view.addEventListener('webglcontextlost', () => view.remove());
+    const buttons = [...root.querySelectorAll('button')], pick = (i) => { dot = DOTS[i]; buttons.forEach((b, n) => b.setAttribute('aria-pressed', String(n === i))); if (W) draw(); };
+    buttons.forEach((b, i) => b.addEventListener('click', () => pick(i))); pick(0);
+    range.addEventListener('input', () => { cancelAnimationFrame(frame); clock?.cancel(); draw(); });
+    return () => { cancelAnimationFrame(frame); size.disconnect(); clock?.cancel(); gl?.getExtension('WEBGL_lose_context')?.loseContext(); };
+  },
+}),
+
+/* ---------- 12. 動いた分だけ色がずれる ---------- */
+WD.item({
+  cls:'fe-odori', name:'動いた分だけ色がずれる（RGBずれ）', en:'RGB shift on scroll velocity', tags:['横に送る','速さ'], hint:'左右に引く',
+  desc:'赤・緑・青を別々の場所から読むと、版がずれた印刷のように色がにじむ。<b>ずらす幅を、送る速さに合わせる</b>と、はやく引いた時だけ色がほどけ、止まるとぴたりと重なる。止まっている間はずらさないので、字は読みやすい。',
+  prompt:'ダンス公演のトップで、3つの演目を横に引いて送れるようにして。帯の絵を WebGL で描き、送る速さに比例して、赤は後ろ・青は前から読んで最大24pxずらす。上下の中ほどほど大きくずらし、布がたわむように。指を離すと近い演目に止まり、ずれも0にもどる。開いた時は、3つを一度にすべらせて見せる。「前」「次」のボタンでも送れるように。動きを減らす設定では、すべらせずに替えて。',
+  html:`
+    <div class="band"><canvas role="img"></canvas><canvas aria-hidden="true"></canvas></div>
+    <p aria-live="polite"></p>
+    <div class="turn"><button type="button">前</button><button type="button">次</button></div>`,
+  css:`
+    .fe-odori{ --ground:#dcdedb; --ink:#14161a; background:var(--ground); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .fe-odori .band{ position:absolute; inset:0 0 46px; overflow:hidden; cursor:grab; touch-action:pan-y; user-select:none; }
+    .fe-odori .band:active{ cursor:grabbing; }
+    .fe-odori canvas{ position:absolute; left:0; top:0; height:100%; }
+    .fe-odori canvas + canvas{ width:100%; }
+    .fe-odori p{ position:absolute; left:15px; bottom:0; margin:0; font-size:13px; font-weight:700; line-height:46px; font-variant-numeric:tabular-nums; }
+    .fe-odori .turn{ position:absolute; right:5px; bottom:1px; display:flex; }
+    .fe-odori button{ width:44px; height:44px; padding:0; border:0; background:none; color:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+    .fe-odori button[aria-disabled=true]{ color:#8b8e8f; cursor:default; }
+    .fe-odori button:focus-visible{ outline:2px solid var(--ink); outline-offset:-5px; }`,
+  js:(root) => {
+    const band = root.querySelector('.band'), [photo, view] = band.children, gl = view.getContext('webgl'), note = root.querySelector('p'), [back, ahead] = root.querySelectorAll('button');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches, NAMES = ['ほどく', 'たわむ', 'ひらく'], DAYS = ['10月8日（金）19時', '10月9日（土）18時', '10月10日（日）15時'];
+    let W = 0, H = 0, page = 0, x = 0, shift = 0, hold = null, frame = 0, last = 0, seen = true;
+
+    // ここが主役：赤・緑・青を、送る速さの分だけ離れた3か所から読む。止まれば shift が0になり、ぴたりと重なる
+    const FRAG = `precision highp float;
+      uniform sampler2D strip; uniform vec2 size; uniform float x, shift; varying vec2 uv;
+      vec3 at(float px){ float end = size.x * 3.; return texture2D(strip, vec2((end - abs(end - abs(px))) / end, uv.y)).rgb; }   // 端の先は、折り返して読む
+      void main(){
+        float bend = shift * (.35 + .65 * sin(uv.y * 3.14)), px = uv.x * size.x + x - bend * .8;   // 中ほどほど大きく遅れて、布のようにたわむ
+        gl_FragColor = vec4(at(px - bend).r, at(px).g, at(px + bend).b, 1.);
+      }`;
+    const start = () => {
+      const program = gl.createProgram(), add = (type, code) => { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); gl.attachShader(program, s); };
+      add(gl.VERTEX_SHADER, 'attribute vec2 p; varying vec2 uv; void main(){ uv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }'); add(gl.FRAGMENT_SHADER, FRAG);
+      gl.linkProgram(program); gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);   // 画面をおおう、大きな三角形1枚
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
+      return (name) => gl.getUniformLocation(program, name);
+    };
+    const uniform = gl ? start() : view.remove();              // WebGL が使えない時は、下の帯の絵を、そのまま横に送る
+
+    const clock = root.animate(null, { duration:1e7, iterations:Infinity });   // 時計。止める・遅くするが、これ1つで済む
+    const tick = () => {
+      if (!still) frame = requestAnimationFrame(tick);         // 動きを減らす設定では、くり返さずに1枚だけ描く
+      if (!seen && !still) return;
+      const t = clock.currentTime / 1000, d = Math.min(.05, t - last), old = x; last = t; if (!still && !(d > 0)) return;
+      const goal = hold ? hold.x : page * W, ease = (speed) => still ? 1 : 1 - Math.exp(-d * speed);
+      x += (goal - x) * ease(hold ? 26 : 4.4);
+      shift += ((still ? 5 : Math.max(-24, Math.min(24, (x - old) / d * .03))) - shift) * ease(14);   // 1秒に800px送ると、24pxずれる
+      if (!gl) return void (photo.style.translate = -x + 'px 0');
+      gl.uniform2f(uniform('size'), W, H); gl.uniform1f(uniform('x'), x); gl.uniform1f(uniform('shift'), shift); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+    const turn = (n) => { page = Math.max(0, Math.min(2, n)); note.textContent = DAYS[page]; photo.setAttribute('aria-label', '演目「' + NAMES[page] + '」。細い絹の糸が、大きな字の前と後ろを通る'); back.setAttribute('aria-disabled', page === 0); ahead.setAttribute('aria-disabled', page === 2); if (still && W) tick(); };
+
+    // 絵：自分のサイトでは、ここを写真（<img>）に替える。細い線を少しずつずらして重ね、ねじれた絹に見せる
+    const silk = (pen, count, color, y0, spread, s) => {
+      pen.strokeStyle = color; const L = W * 3;
+      for (let i = 0; i < count; i++){
+        const t = i / count; pen.beginPath();
+        for (let px = -8; px <= L + 8; px += 6){ const u = px / W; pen.lineTo(px, H * (y0 + spread * Math.sin(u * 2.3 + t * 2.5 + s) * Math.cos(u * 1.27 - t * 1.4 + s) + (t - .5) * spread * 1.5 * Math.sin(u * 1.9 + s * 1.7))); }
+        pen.stroke();
+      }
+    };
+    const paint = (k) => {
+      const pen = photo.getContext('2d'); pen.setTransform(k, 0, 0, k, 0, 0); pen.fillStyle = '#dcdedb'; pen.fillRect(0, 0, W * 3, H); pen.lineWidth = .7;
+      silk(pen, 260, 'rgba(20,24,30,.17)', .48, .42, .4);
+      const px = Math.min((W - 18) / 3, H * .74); pen.fillStyle = '#14161a'; pen.font = `900 ${px}px "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif`;
+      NAMES.forEach((name, i) => pen.fillText(name, W * i + 7, H - px * .3));
+      silk(pen, 90, 'rgba(236,238,234,.34)', .66, .3, 2.1);
+      const foot = pen.createLinearGradient(0, H - 34, 0, H); foot.addColorStop(0, '#dcdedb00'); foot.addColorStop(1, '#dcdedb'); pen.fillStyle = foot; pen.fillRect(0, H - 34, W * 3, 34);   // 下の文字の地へ、なじませる
+    };
+    const resize = () => {
+      const old = W, k = Math.min(devicePixelRatio || 1, 2, 4000 / (band.clientWidth * 3 || 1)); W = band.clientWidth; H = band.clientHeight; if (!W) return;
+      photo.width = W * 3 * k; photo.height = H * k; photo.style.width = W * 3 + 'px'; paint(k); x = old ? x * W / old : still ? 0 : W * 2;   // 開いた時は、終わりから始めへ、一気にすべらせる
+      if (gl){ view.width = W * k; view.height = H * k; gl.viewport(0, 0, view.width, view.height); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, photo); }
+      if (!frame) tick();
+    };
+    const size = new ResizeObserver(resize), watch = new IntersectionObserver(([e]) => { seen = e.isIntersecting; });
+    size.observe(band); watch.observe(root); document.fonts.addEventListener('loadingdone', resize); view.addEventListener('webglcontextlost', () => view.remove());
+
+    band.addEventListener('pointerdown', (e) => { band.setPointerCapture(e.pointerId); hold = { from:e.clientX, base:x, x }; });
+    band.addEventListener('pointermove', (e) => { if (!hold) return; const to = hold.base + (hold.from - e.clientX) * 1.3, end = Math.max(0, Math.min(W * 2, to)); hold.x = end + (to - end) * .1; if (still) tick(); });   // 端から先は、重く
+    const drop = () => { if (!hold) return; const moved = hold.x - hold.base; hold = null; turn(Math.abs(moved) > 40 ? Math.round((x + moved * .35) / W) : page); };
+    band.addEventListener('pointerup', drop); band.addEventListener('pointercancel', drop);
+    back.addEventListener('click', () => turn(page - 1)); ahead.addEventListener('click', () => turn(page + 1)); turn(0);
+    return () => { cancelAnimationFrame(frame); size.disconnect(); watch.disconnect(); clock.cancel(); document.fonts.removeEventListener('loadingdone', resize); gl?.getExtension('WEBGL_lose_context')?.loseContext(); };
+  },
+}),
+
 ] });
 })();
