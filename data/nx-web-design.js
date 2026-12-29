@@ -316,7 +316,7 @@ WD.item({
     .nx-web-design-cos p span{ font-size:12px; line-height:1.5; text-wrap:balance; }
     @media (prefers-reduced-motion:reduce){ .nx-web-design-cos :is(.ring, .months, button){ transition:none; } }`,
   js:(root) => {
-    const foods = [['小松菜', '霜にあたって、甘くなる'], ['芽キャベツ', '1本の茎に、50こ'], ['菜の花', 'つぼみのうちに摘む'], ['たけのこ', '掘った日に、ゆでる'], ['そら豆', 'さやが上を向く'], ['新しょうが', 'つけ根が桃色'], ['きゅうり', '朝、いぼの痛いうちに'], ['なす', '皮に、はりがあるうちに'], ['里いも', '洗わず、土のまま'], ['かぼちゃ', '収穫して、1か月ねかせる'], ['れんこん', '水の中から、手で掘る'], ['大根', '葉のついたまま届く']];
+    const foods = [['小松菜', '霜にあたって、甘くなる'], ['芽キャベツ', '1本の茎に、50こ'], ['菜の花', 'つぼみのうちに摘む'], ['たけのこ', '掘った日に、ゆでる'], ['そら豆', 'さやが上を向く'], ['新しょうが', 'つけ根が桃色'], ['きゅうり', '朝、いぼの痛いうちに'], ['なす', '皮に、はりがあるうちに'], ['里いも', '洗わず、土のまま'], ['かぼちゃ', '切らずに、冬至まで'], ['れんこん', '水の中から、手で掘る'], ['大根', '葉のついたまま届く']];
     const box = root.querySelector('.months'), [name, note] = root.querySelectorAll('p > *');
     box.innerHTML = foods.map((f, i) => `<button type="button" role="radio" style="--i:${i}" aria-label="${i + 1}月、${f[0]}">${i + 1}</button>`).join('');
     const all = [...box.children]; let now = 0, turn = 0;
