@@ -62,7 +62,7 @@ NX.add('store', { title:'Google Play に出す前の条件', note:'2026年12月2
     desc:'2023年11月13日より後に作った<b>個人のアカウント</b>は、クローズドテストで<b>12人以上に、14日続けて</b>参加してもらわないと、本番に出せません。途中でやめた人は数えません。余裕を見て、15人から20人に声をかけます。会社などの組織のアカウントには、この条件はありません。',
     prompt:'Google Play のクローズドテストを始めたい。12人以上が14日続けるための予定を作って。頼む文、入れ方の案内、3日ごとに送る短いお礼と質問、直した事の記録の表も用意して。',
     ...by(GP('個人の新しいアカウントのテストの条件', '14151465')) },
-  { name:'Google Play の新しい手数料（日本）', en:'Google Play service fees', tags:['体験','手数料'], h:470, hw:370, wide:true,
+  { name:'Google Play の新しい手数料（日本）', en:'Google Play service fees', tags:['体験','手数料'], h:480, hw:450, wide:true,
     init:(el) => { let sub = 0; box(el, `<div class="nx-app-distribution-g"><label>1年の売上（万円）<input class="kt-in pr" type="number" min="0" step="10" value="300" inputmode="numeric"></label></div><div class="sw"></div><div class="ap-bars br"></div><div class="kt-verdict res" aria-live="polite"></div>`);
       const run = () => { const r = $(el, '.res'); if (!r) return; const y = Math.max(0, +$(el, '.pr').value || 0) * 10000, big = y > 150000000;
         if (big) return verdict(r, 'warn', '売上が100万ドル（ここでは1億5千万円と置きました）を超える分は、別の率です。この見本では、超えない人の目安だけを出します。');
