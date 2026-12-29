@@ -79,7 +79,7 @@ WD.item({
     // 布の高さ：右上の1点から放射状にのびる波。遠くなるほど平らに
     const height = (x, y) => {
       const dx = W + 26 - x, dy = y + 78, far = Math.hypot(dx, dy), q = Math.atan2(dy, dx) * 15, wave = q + 1.1 * Math.sin(far / 58 + q / 5) + .6 * Math.sin(q * .6 + far / 90);
-      return far * (.13 * Math.sin(wave) + .056 * Math.sin(wave * 2.1 + far / 70) + .025 * Math.sin(wave * 4.3 + 1)) * ramp(Math.min(304, W * 1.02), 100, far) + 5 * Math.sin((x * .7 + y) / 64);
+      return far * (.13 * Math.sin(wave) + .056 * Math.sin(wave * 2.1 + far / 70) + .025 * Math.sin(wave * 4.3 + 1)) * ramp(Math.min(304, W * .96), 100, far) + 5 * Math.sin((x * .7 + y) / 64);
     };
     const fold = () => {                                       // 1点ごとのかたむきを、先に計算しておく（大きさが変わった時だけ）
       W = root.clientWidth; H = root.clientHeight;
@@ -200,8 +200,8 @@ WD.item({
     .fx-fog{ --ink:#1b2d2e; background:linear-gradient(#cfd9d9, #e6ebe8 60%); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
     .fx-fog canvas{ position:absolute; inset:0; width:100%; height:100%; }
 
-    /* ここが主役：つなぎ目の無い霧の絵を横に2枚ならべ、1枚ぶん動いたら元へもどす */
-    .fx-fog i{ position:absolute; left:0; top:0; width:1800px; height:100%; pointer-events:none; opacity:.95; transition:opacity 1.2s;
+    /* ここが主役：つなぎ目の無い霧の絵（はば900px）を横にならべ、1枚ぶん動いたら元へもどす */
+    .fx-fog i{ position:absolute; left:0; top:0; width:calc(100% + 900px); height:100%; pointer-events:none; opacity:.95; transition:opacity 1.2s;
       background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='230'><filter id='f' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='.0045 .013' numOctaves='5' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .9 0 0 0 0 .93 0 0 0 0 .92 2.8 0 0 0 -.95'/></filter><rect width='900' height='230' filter='url(%23f)'/></svg>") 0 0 / 900px 100%;
       mask:linear-gradient(transparent 22%, #000 62%); animation:fx-fog-drift 90s linear infinite; }
     .fx-fog i:nth-of-type(2){ animation-duration:62s; animation-direction:reverse; animation-delay:-20s; }
@@ -267,7 +267,7 @@ WD.item({
     @keyframes fx-sea-one{ to{ transform:translate(380px, 380px); } }
     @keyframes fx-sea-two{ from{ transform:translate(253.33px, 253.33px); } to{ transform:none; } }
 
-    .fx-sea h5{ position:absolute; left:14px; top:24px; margin:0; font-size:clamp(84px, 30cqi, 128px); font-weight:800; line-height:1; letter-spacing:-.06em; white-space:nowrap; color:#bfe9e2; }
+    .fx-sea h5{ position:absolute; left:14px; top:24px; margin:0; font-size:clamp(84px, 30cqi, 116px); font-weight:800; line-height:1; letter-spacing:-.06em; white-space:nowrap; color:#bfe9e2; }
     .fx-sea div{ position:absolute; left:0; right:0; bottom:0; padding:11px 16px 2px; background:#04303f; }
     .fx-sea p{ margin:0; font-size:14px; font-weight:500; line-height:1.4; }
     .fx-sea label{ display:flex; align-items:center; gap:12px; font-size:14px; font-weight:500; }
@@ -334,7 +334,7 @@ WD.item({
     .fx-strings span{ padding:0 2px 5px; border-bottom:2px solid #0000; }
     .fx-strings input:checked + span{ border-color:var(--ink); }
     .fx-strings input:focus-visible + span{ outline:2px solid var(--ink); outline-offset:3px; }
-    @media (prefers-reduced-motion:reduce){ .fx-strings g{ animation:none !important; transition:none !important; } }`,
+    @media (prefers-reduced-motion:reduce){ .fx-strings g, .fx-strings path{ animation:none !important; transition:none !important; } }`,
   js:(root) => {
     const TURN = Math.PI * 2 / 640;                              // 640 でちょうど1周
     const lines = (count, shape) => Array.from({ length:count }, (_, i) => {
