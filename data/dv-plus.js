@@ -498,4 +498,316 @@ WD.item({
 }),
 
 ] });
+
+WD.add('more', { before:BEFORE, title:'時間・数・つながりを、形にする', note:'予定、1日の過ごし方、量、順位、つながり、内訳。表では追いにくいことを、ひと目で分かる形にします。見本の店・名前・数字は、すべて架空です。', items:[
+
+/* ---------- 7. ガントチャート ---------- */
+WD.item({
+  cls:'fe-gantt', h:H, name:'作業の重なりを見せる（ガントチャート）', en:'gantt chart', tags:['予定','工程表'], hint:'＋でのばす',
+  desc:'横を日付にして、<b>作業ごとの始まりと終わりを線で引く</b>表。同時に進む作業と、前が終わらないと始められない作業が分かる。1つのびた時に、どこまで影響するかを見せられる。作業が10をこえたら、大きなまとまりだけにする。',
+  prompt:'小さな本屋が開くまでの工程表を、ガントチャートで作って。建築図面の寸法線のように、細い線の両はしに斜めの印、線の上に作業の名前と日数。前の作業の終わりから次の始まりへ細い線をつなぎ、今日は赤い縦線。「＋」で「床と壁をぬる」を1日ずつのばすと、後ろの作業と開店の日も0.5秒でずれ、もとの位置はうすく残して。関係のない看板づくりは動かさない。',
+  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@200;400&display=swap&text=0123456789./">`,
+  html:`
+    <h5><span></span><b></b></h5>
+    <svg role="img"></svg>
+    <div class="slip"><span>ぬるのが、のびたら</span><button type="button" value="-1" aria-label="1日へらす">−</button><output></output><button type="button" value="1" aria-label="1日のばす">＋</button></div>`,
+  css:`
+    .fe-gantt{ --paper:#eaece6; --ink:#1f2526; --soft:#5d6662; --red:#c22a1c; display:grid; grid-template-rows:minmax(0, 1fr) 45px; padding:14px 16px 0; background:var(--paper); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .fe-gantt h5{ position:absolute; right:16px; top:9px; margin:0; font-size:12.5px; font-weight:500; line-height:18px; text-align:right; }
+    .fe-gantt h5 b{ display:block; font:200 60px/48px "IBM Plex Sans Condensed", "Arial Narrow", sans-serif; letter-spacing:-.05em; }
+    .fe-gantt .late b{ color:var(--red); }
+    .fe-gantt svg{ display:block; width:100%; height:100%; min-height:0; overflow:visible; }
+    .fe-gantt text{ fill:var(--ink); font-size:13px; font-weight:500; paint-order:stroke; stroke:var(--paper); stroke-width:4px; }
+    .fe-gantt .num{ fill:var(--soft); font:400 13px "IBM Plex Sans Condensed", "Arial Narrow", sans-serif; }
+    .fe-gantt path{ fill:none; stroke:var(--ink); vector-effect:non-scaling-stroke; }
+    .fe-gantt .rule{ stroke:#a9b0aa; }
+    .fe-gantt .done{ stroke-width:3; }
+    .fe-gantt .plan{ stroke:#a9b0aa; }
+    .fe-gantt .today{ stroke:var(--red); }
+    .fe-gantt .today-t{ fill:var(--red); font-size:12px; }
+    /* ここが主役：前の作業がのびた分だけ、後ろの作業が右へずれる。順に少し遅れて動かす */
+    .fe-gantt .move{ transition:transform .5s cubic-bezier(.65, 0, .35, 1) var(--wait, 0s); }
+
+    .fe-gantt .slip{ display:flex; align-items:center; border-top:1px solid #c6cbc4; font-size:13px; font-weight:500; }
+    .fe-gantt .slip span{ margin-right:auto; }
+    .fe-gantt output{ min-width:34px; text-align:center; font-variant-numeric:tabular-nums; }
+    .fe-gantt button{ width:44px; height:44px; padding:0; border:0; background:none; font-size:18px; font-weight:500; cursor:pointer; }
+    .fe-gantt button:last-child{ margin-right:-14px; }
+    .fe-gantt button[aria-disabled=true]{ color:#9da59f; cursor:default; }
+    .fe-gantt button:focus-visible{ outline:2px solid var(--red); outline-offset:-6px; }
+    @media (prefers-reduced-motion:reduce){ .fe-gantt .move{ transition:none; } }`,
+  js:(root) => {
+    // 作業の名前、始まる日（4月10日から数えて）、日数、前の作業（この作業が終わらないと始められない）
+    const tasks = [['床と壁をぬる', 0, 5, null], ['本だなを付ける', 5, 4, 0], ['本をならべる', 9, 5, 1], ['看板をつくる', 2, 6, null]];
+    const START = new Date(2027, 3, 10), TODAY = 3, DAYS = 20, MOST = 4;
+    const $ = (q) => root.querySelector(q), svg = $('svg'), buttons = [...root.querySelectorAll('button')];
+    const date = (d) => { const t = new Date(START); t.setDate(t.getDate() + d); return t; };
+    let slip = 0, x, first = true;
+
+    const plan = (n) => {   // n日のびた時の、始まりと終わり
+      const out = [];
+      tasks.forEach(([, from, days, after], i) => { const a = after == null ? from : out[after][1]; out[i] = [a, a + days + (i === 0 ? n : 0)]; });
+      return out;
+    };
+    const show = () => {
+      const p = plan(slip), open = Math.max(...p.map(([, b]) => b)), t = date(open), day = '日月火水木金土'[t.getDay()];
+      $('h5').className = slip ? 'late' : ''; $('h5 span').textContent = slip ? `${slip}日おくれて、${day}曜に開店` : `${day}曜に、開店`; $('h5 b').textContent = `${t.getMonth() + 1}.${t.getDate()}`;
+      $('output').textContent = `${slip}日`;
+      buttons.forEach((b) => b.setAttribute('aria-disabled', String(slip === (+b.value < 0 ? 0 : MOST))));
+      if (!x) return;
+      p.forEach(([a, b], i) => {
+        const g = svg.querySelectorAll('.task')[i], put = (q, v) => { g.querySelector(q).style.transform = v; };
+        put('.from', `translateX(${x(a)}px)`); put('.line', `translateX(${x(a)}px) scaleX(${(x(b) - x(a)) / 100})`); put('.to', `translateX(${x(b)}px)`);
+        g.querySelector('.num').textContent = `${b - a}日`;
+        put('text', `translateX(${Math.min(x(a) + (i ? 5 : 0), svg.clientWidth - g.querySelector('text').getBBox().width)}px)`);   // 右のはしから、はみ出さない
+      });
+      svg.setAttribute('aria-label', `本屋が開くまでの工程表。${tasks.map(([n], i) => `${n}は${date(p[i][0]).getDate()}日から${p[i][1] - p[i][0]}日間`).join('、')}。開店は${t.getMonth() + 1}月${t.getDate()}日`);
+    };
+    const draw = () => {
+      const W = svg.clientWidth, H = svg.clientHeight, base = H - 28, step = (base - 46) / 3.35, y = (i) => 46 + i * step; x = (d) => d / DAYS * W;
+      const slash = 'M-3.5 3.5L3.5 -3.5M0 -5V5', old = plan(0);
+      svg.innerHTML = `<path class="rule" d="M0 ${base}H${W}${Array.from({ length:DAYS + 1 }, (_, d) => `M${x(d)} ${base}v${date(d).getDate() % 5 ? 4 : 8}`).join('')}"/>`
+        + [0, 5, 10, 15].map((d) => `<text class="num" x="${x(d) + (d ? 0 : -1)}" y="${H - 7}" text-anchor="${d ? 'middle' : 'start'}">${d ? date(d).getDate() : '4/10'}</text>`).join('')
+        + `<path class="today" d="M${x(TODAY)} 0V${base}"/><text class="today-t" x="${x(TODAY) + 5}" y="9">今日</text>`
+        + old.map(([a, b], i) => `<path class="plan" d="M${x(a)} ${y(i)}H${x(b)}"/>`).join('')
+        + tasks.map(([name, , days, after], i) => `<g class="task" transform="translate(0 ${y(i)})" style="--wait:${after == null ? 0 : (after + 1) * .07}s">
+            <path class="move line" d="M0 0H100"/>${i ? '' : `<path class="done" d="M0 0H${x(TODAY)}"/>`}
+            <g class="move from">${after == null ? '' : `<path class="rule" d="M0 ${-step}V0"/>`}<path d="${slash}"/></g>
+            <text class="move" y="-9">${name}<tspan class="num" dx="6">${days}日</tspan></text>
+            <g class="move to"><path d="${slash}"/></g></g>`).join('');
+      show();
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => { slip = Math.max(0, Math.min(MOST, slip + +b.value)); show(); }));
+    show();
+    const ro = new ResizeObserver(() => {
+      draw();
+      if (first && !matchMedia('(prefers-reduced-motion: reduce)').matches)   // 開いた時に、線を始まりから終わりへ引く
+        svg.querySelectorAll('.task').forEach((g, i) => { const n = [0, 1, 2, .4][i]; g.animate([{ clipPath:'inset(-30px 100% -10px -6px)' }, { clipPath:'inset(-30px -40px -10px -6px)' }], { duration:700, delay:200 + n * 260, easing:'cubic-bezier(.65, 0, .35, 1)', fill:'backwards' }); });
+      first = false;
+    });
+    ro.observe(svg);
+    return () => ro.disconnect();
+  },
+}),
+
+/* ---------- 8. 24時間の円 ---------- */
+WD.item({
+  cls:'fe-clock', h:H, name:'24時間を、丸くならべる（円形の時計グラフ）', en:'24-hour radial clock chart', tags:['1日','くり返し'], hint:'円にさわる',
+  desc:'0時を上にして、<b>24時間を時計のように丸くならべる</b>グラフ。夜から朝へのつながりが切れず、1日のくり返しが見える。仕事の一日、店の混む時間、睡眠の記録に。12時間の時計とまちがえないように、0・6・12・18時を書く。',
+  prompt:'酪農家の一日を、24時間の円で見せて。5分ごとに1本、全部で288本の細い線を放射状にならべ、乳しぼりは長く明るく、ほかの仕事・休み・睡眠の順に短く暗くする。0時が上、時計回り。円をなぞると細い針が動き、まん中に時刻と、していることを出して。左に縦書きの明朝で結論を書いて。矢印キーでも10分ずつ動くように。',
+  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;500&display=swap&text=0123456789:"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500&display=swap&text=%E3%80%81%E3%80%82%E3%81%97%E3%81%9A%E3%81%A4%E3%81%A8%E3%81%AB%E3%81%AF%E3%81%BC%E3%82%8A%E4%B8%89%E4%B9%B3%E5%A4%95%E6%96%B9%E6%99%82%E6%9C%9D%E9%96%93">`,
+  html:`
+    <h5>乳しぼりは、<br>朝と夕方に三時間ずつ。</h5>
+    <div class="dial" role="slider" tabindex="0" aria-label="時刻" aria-valuemin="0" aria-valuemax="1435" aria-valuenow="0"><svg role="img" aria-label="酪農家の24時間。乳しぼりは5時から8時と、16時から19時。ねむるのは21時から4時半"></svg></div>`,
+  css:`
+    .fe-clock{ --night:#1d1a18; --milk:#fbf3e4; --hand:#e79d86; background:var(--night); color:var(--milk); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .fe-clock h5{ position:absolute; left:14px; top:18px; margin:0; font:500 17px/1.75 "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:.06em; writing-mode:vertical-rl; white-space:nowrap; }
+    .fe-clock .dial{ position:absolute; inset:0 0 0 64px; cursor:pointer; touch-action:pan-y; }
+    .fe-clock svg{ display:block; width:100%; height:100%; }
+    .fe-clock text{ fill:var(--milk); font-size:13px; font-weight:500; text-anchor:middle; }
+    .fe-clock .hour{ fill:#a99d8e; font:500 12px Manrope, "Helvetica Neue", sans-serif; }
+    .fe-clock .time{ font:200 38px Manrope, "Helvetica Neue", sans-serif; letter-spacing:-.05em; }
+
+    /* ここが主役：1本＝5分。することの種類で、長さと明るさを変える */
+    .fe-clock .ray{ stroke-width:1; transition:opacity .25s; }
+    .fe-clock .milk{ stroke:var(--milk); } .fe-clock .work{ stroke:#b3a797; } .fe-clock .rest{ stroke:#85796c; } .fe-clock .sleep{ stroke:#685d53; }
+    .fe-clock .hand{ stroke:var(--hand); stroke-width:1.5; }
+    .fe-clock .dial:focus-visible{ outline:2px solid var(--hand); outline-offset:-6px; }`,
+  js:(root) => {
+    // 始まる時刻（分）、していること、種類。24時間でひと回り
+    const day = [[0, 'ねむる', 'sleep'], [270, '身じたく', 'rest'], [300, '朝の乳しぼり', 'milk'], [480, '朝ごはん', 'rest'], [540, '牛舎のそうじ', 'work'], [690, '昼の休み', 'rest'], [870, '牧草地の見回り', 'work'], [960, '夕方の乳しぼり', 'milk'], [1140, '夕ごはん', 'rest'], [1260, 'ねむる', 'sleep']];
+    const LONG = { milk:.42, work:.2, rest:.11, sleep:.055 };   // 半径に対する、線の長さ
+    const dial = root.querySelector('.dial'), svg = root.querySelector('svg'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const now = (m) => day.findLast(([from]) => from <= m), clock = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+    let at = 330, cx, cy, R, first = true;
+
+    const show = (m) => {
+      at = (m + 1440) % 1440; const [, name] = now(at);
+      svg.querySelector('.hand').setAttribute('transform', `rotate(${at / 4} ${cx} ${cy})`);
+      svg.querySelector('.time').textContent = clock(at); svg.querySelector('.what').textContent = name;
+      dial.setAttribute('aria-valuenow', at); dial.setAttribute('aria-valuetext', `${clock(at)}、${name}`);
+    };
+    const draw = () => {
+      const W = svg.clientWidth, H = svg.clientHeight; R = Math.min(W / 2 - 22, H / 2 - 24); cx = W - R - 22; cy = Math.max(H / 2, H - R - 30);
+      const ray = (m) => { const kind = now(m)[2], a = (m + 2.5) / 720 * Math.PI, p = (r) => `${(cx + Math.sin(a) * r).toFixed(2)} ${(cy - Math.cos(a) * r).toFixed(2)}`; return `<path class="ray ${kind}" d="M${p(R)}L${p(R * (1 - LONG[kind]))}"/>`; };
+      svg.innerHTML = Array.from({ length:288 }, (_, i) => ray(i * 5)).join('')
+        + [0, 6, 12, 18].map((h) => { const a = h / 12 * Math.PI; return `<text class="hour" x="${cx + Math.sin(a) * (R + 12)}" y="${cy - Math.cos(a) * (R + 12) + 4}">${h}</text>`; }).join('')
+        + `<path class="hand" d="M${cx} ${cy - R * .58}V${cy - R - 4}"/><text class="time" x="${cx}" y="${cy + 6}">0:00</text><text class="what" x="${cx}" y="${cy + 28}"></text>`;
+      show(at);
+    };
+    const point = (e) => {
+      const b = svg.getBoundingClientRect(), dx = e.clientX - b.left - cx, dy = e.clientY - b.top - cy; if (Math.hypot(dx, dy) < R * .3) return;   // まん中の字の上では、動かさない
+      show(Math.round((Math.atan2(dx, -dy) / Math.PI * 720 + 1440) % 1440 / 10) * 10);
+    };
+    ['pointermove', 'pointerdown'].forEach((t) => dial.addEventListener(t, point));
+    dial.addEventListener('keydown', (e) => {
+      const d = { ArrowRight:10, ArrowUp:10, ArrowLeft:-10, ArrowDown:-10, PageUp:60, PageDown:-60 }[e.key]; if (!d) return;
+      e.preventDefault(); show(at + d);
+    });
+    const ro = new ResizeObserver(() => {
+      draw();
+      if (first && !still){   // 0時から時計回りに、線がならんでいく
+        svg.querySelectorAll('.ray').forEach((r, i) => r.animate([{ opacity:0 }, { opacity:1 }], { duration:400, delay:i * 4.5, fill:'backwards' }));
+        svg.querySelectorAll('.hand, .time, .what').forEach((n) => n.animate([{ opacity:0 }, { opacity:1 }], { duration:500, delay:900, fill:'backwards' }));
+      }
+      first = false;
+    });
+    ro.observe(svg);
+    return () => ro.disconnect();
+  },
+}),
+
+/* ---------- 9. 絵の数で見せる ---------- */
+WD.item({
+  cls:'fe-leaf', h:H, name:'絵の数で見せる（アイソタイプ）', en:'isotype (pictogram chart)', tags:['数の実感','お知らせ'], hint:'大きさと比べる',
+  desc:'同じ大きさの絵をならべて、<b>絵の数で量を伝える</b>グラフ。「1枚＝10本」のように、1つがいくつかを必ず書く。活動の報告や、子どもも読むお知らせに。絵を大きくして量を表すと、高さ4倍で広さは16倍になり、増えすぎに見える。',
+  prompt:'植えたいちょうの本数を、絵の数で見せて。いちょうの葉の影1枚を10本として、2024年100本、2025年230本、2026年310本、2027年400本を、下から積み上げる。うすい緑の地に深い緑1色。「大きさで見せる」を押すと、葉が0.8秒で1枚に重なって大きくなり、高さ4倍の葉は広さが16倍で、増えすぎに見えると分かるようにして。',
+  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaisei+Tokumin:wght@400&display=swap&text=0123456789%E5%80%8D">`,
+  html:`
+    <h5><span></span><b></b></h5>
+    <p></p>
+    <svg role="img"></svg>
+    <div class="ways"><button type="button">数で見せる</button><button type="button">大きさで見せる</button></div>`,
+  css:`
+    .fe-leaf{ --sage:#d5dfcf; --leaf:#1d4a33; --ink:#18271e; --warn:#a0341a; display:grid; grid-template-rows:84px minmax(0, 1fr) 45px; padding:13px 16px 0; background:var(--sage); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .fe-leaf h5{ margin:0; font-size:12.5px; font-weight:500; line-height:18px; white-space:nowrap; }
+    .fe-leaf h5 b{ display:block; margin-left:-2px; font:400 54px/54px "Kaisei Tokumin", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.03em; }
+    .fe-leaf .wrong b{ color:var(--warn); }
+    .fe-leaf p{ position:absolute; right:16px; top:58px; display:flex; align-items:center; gap:3px; margin:0; font-size:12.5px; font-weight:500; }
+    .fe-leaf p svg{ width:17px; height:17px; }
+    .fe-leaf svg{ display:block; width:100%; height:100%; min-height:0; overflow:visible; }
+    .fe-leaf path{ fill:var(--leaf); }
+    .fe-leaf text{ fill:var(--ink); font-size:12.5px; font-weight:500; font-variant-numeric:tabular-nums; }
+    .fe-leaf .year{ fill:#4d5f52; font-size:12px; }
+    .fe-leaf .ready :is(path, text){ transition:transform .8s cubic-bezier(.65, 0, .35, 1) var(--wait, 0s); }
+
+    .fe-leaf .ways{ display:flex; gap:10px; margin:0 -8px; }
+    .fe-leaf button{ padding:0 8px; border:0; background:none; color:#4d5f52; font-size:13px; font-weight:500; cursor:pointer; }
+    .fe-leaf button[aria-pressed=true]{ color:var(--ink); font-weight:700; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:6px; }
+    .fe-leaf button:focus-visible{ outline:2px solid var(--leaf); outline-offset:-4px; }
+    @media (prefers-reduced-motion:reduce){ .fe-leaf .ready :is(path, text){ transition:none; } }`,
+  js:(root) => {
+    const data = [[2024, 100], [2025, 230], [2026, 310], [2027, 400]], ONE = 10;   // 年と本数。葉1枚＝10本
+    const LEAF = 'M9.1 20C9.7 17.6 9.8 15.6 9.6 13.6C7.6 10.6 4.2 8.8 .2 8.6C.2 5.8 1.3 3.5 3.1 2C3.7 2.4 4.2 2.2 4.6 1.2C6.2 .4 7.8 .2 9.2 .7C9.5 2.8 9.7 4.8 10 7C10.3 4.8 10.6 2.8 11 .7C12.4 .2 14 .5 15.4 1.3C15.8 2.2 16.3 2.4 16.9 2C18.7 3.5 19.8 5.8 19.8 8.6C15.8 8.8 12.4 10.6 10.5 13.6C10.3 15.8 10.5 17.8 11.2 19.6Z';   // 20×20 の中に描いた、いちょうの葉
+    const $ = (q) => root.querySelector(q), chart = $('p + svg'), buttons = [...root.querySelectorAll('button')];
+    let big = false, first = true;
+
+    const place = () => {
+      const W = chart.clientWidth, H = chart.clientHeight, base = H - 20, across = H > 175 ? 4 : 5;   // across＝横にならべる枚数
+      const colW = (W - 36) / 4, step = colW / across, rows = 40 / across, rise = Math.min(step * 1.2, (base - 20) / rows), size = Math.min(step, rise) * .92;
+      const unit = Math.min((W - 30) / 10.4, (base - 20) / 4); let left = 0;                          // unit＝大きさで見せる時の、2024年の葉の大きさ
+      data.forEach(([, n], k) => {
+        const times = n / data[0][1], x = big ? left : k * (colW + 12), tall = big ? unit * times : Math.ceil(n / ONE / across) * rise; left += unit * times + 10;
+        // ここが主役：葉の大きさは変えず、枚数だけで量を表す。大きさで表すと、横と縦の両方が増えてしまう
+        chart.querySelectorAll(`.c${k}`).forEach((p, i) => {
+          p.style.transform = big ? `translate(${x}px, ${base - tall}px) scale(${tall / 20})` : `translate(${x + (i % across) * step}px, ${base - (Math.floor(i / across) + 1) * rise}px) scale(${size / 20})`;
+        });
+        chart.querySelector(`.n${k}`).style.transform = `translate(${x}px, ${base - tall - 7}px)`; chart.querySelector(`.y${k}`).style.transform = `translate(${x}px, ${H - 3}px)`;
+      });
+    };
+    const show = (b) => {
+      big = b; $('h5').className = big ? 'wrong' : '';
+      $('h5 span').textContent = big ? '高さを4倍にした葉は、広さが' : '3年で、植えたいちょうは'; $('h5 b').textContent = big ? '16倍' : '4倍';
+      $('p').innerHTML = big ? '増えすぎに見える' : `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${LEAF}"/></svg>＝${ONE}本`;
+      buttons.forEach((n, i) => n.setAttribute('aria-pressed', String(big === !!i)));
+      chart.setAttribute('aria-label', `植えたいちょうの本数。${data.map(([y, n]) => `${y}年${n}本`).join('、')}`);
+      if (!first) place();
+    };
+    chart.innerHTML = data.map(([year, n], k) => Array.from({ length:n / ONE }, (_, i) => `<path class="c${k}" d="${LEAF}" style="--wait:${(i / 40 * .2).toFixed(3)}s"/>`).join('') + `<text class="n${k}">${n}本</text><text class="year y${k}">${year}</text>`).join('');
+    buttons.forEach((b, i) => b.addEventListener('click', () => show(!!i)));
+    show(false);
+    const ro = new ResizeObserver(() => {
+      place();
+      if (first && !matchMedia('(prefers-reduced-motion: reduce)').matches)   // 開いた時に、下の葉から順にならべる
+        data.forEach((_, k) => chart.querySelectorAll(`.c${k}, .n${k}`).forEach((p, i) => p.animate([{ opacity:0 }, { opacity:1 }], { duration:240, delay:150 + k * 120 + i * 18, fill:'backwards' })));
+      first = false; chart.getBoundingClientRect(); chart.classList.add('ready');   // 最初の位置が決まってから、動きを付ける
+    });
+    ro.observe(chart);
+    return () => ro.disconnect();
+  },
+}),
+
+/* ---------- 10. 順位が入れかわる棒 ---------- */
+WD.item({
+  cls:'fe-race', h:H, name:'順位が入れかわる棒（バーチャートレース）', en:'bar chart race', tags:['順位','年の変化'], hint:'年をえらぶ',
+  desc:'年が進むと棒がのび、<b>追いこした物が上へ入れかわる</b>グラフ。順位の逆転が見せ場になる。動画や発表の1場面に。動いている間は細かく読めないので、止めるボタンと、好きな年へ行けるつまみを必ず付ける。',
+  prompt:'図書館で借りられた本の、分野ごとの順位を、2018年から2027年まで動く棒グラフにして。6つの分野を、線の上に名前と冊数をのせて上から順にならべ、線の長さで冊数を表す。追いこしたら0.45秒で上下を入れかえ、1位だけ字を大きくする。右下に年を大きく。1年は0.7秒で進み、「止める」と年のつまみを付けて。赤土色の地に、象牙色1色で。',
+  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@300;500&display=swap&text=0123456789,">`,
+  html:`
+    <h5>図書館で、1年に借りられた本（冊）</h5>
+    <svg role="img"></svg>
+    <div class="play"><button type="button">止める</button><input type="range" min="2018" max="2027" step="1" value="2018" aria-label="年"></div>`,
+  css:`
+    .fe-race{ --clay:#8a301d; --ivory:#f8ebd5; display:grid; grid-template-rows:auto minmax(0, 1fr) 45px; padding:13px 16px 0; background:var(--clay); color:var(--ivory); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .fe-race h5{ margin:0; font-size:12.5px; font-weight:500; line-height:18px; }
+    .fe-race svg{ display:block; width:100%; height:100%; min-height:0; overflow:visible; }
+    .fe-race text{ fill:var(--ivory); }
+    .fe-race .name{ font-size:13px; font-weight:700; }
+    .fe-race .num{ font:500 14px "Big Shoulders Display", "Arial Narrow", sans-serif; text-anchor:end; letter-spacing:.02em; }
+    .fe-race .year{ font:300 64px "Big Shoulders Display", "Arial Narrow", sans-serif; text-anchor:end; letter-spacing:-.02em; }
+    .fe-race .bar{ fill:var(--ivory); }
+
+    /* ここが主役：上下の入れかわりだけを transition にまかせ、線の長さと冊数は毎回そのまま書く */
+    .fe-race .live .row{ transition:translate .45s cubic-bezier(.65, 0, .35, 1); }
+    .fe-race .live .row *{ transition:scale .45s cubic-bezier(.65, 0, .35, 1); }
+
+    .fe-race .play{ display:flex; align-items:center; gap:12px; margin-left:-8px; }
+    .fe-race button{ min-width:72px; height:44px; padding:0 8px; border:0; background:none; color:inherit; font-size:13px; font-weight:700; text-align:left; cursor:pointer; }
+    .fe-race input{ flex:1; min-width:0; height:44px; margin:0; appearance:none; background:linear-gradient(var(--ivory), var(--ivory)) center / 100% 1px no-repeat; cursor:pointer; touch-action:pan-y; }
+    .fe-race input::-webkit-slider-thumb{ appearance:none; width:6px; height:22px; background:var(--ivory); }
+    .fe-race input::-moz-range-thumb{ width:6px; height:22px; border:0; border-radius:0; background:var(--ivory); }
+    .fe-race :is(button, input):focus-visible{ outline:2px solid var(--ivory); outline-offset:-5px; }
+    @media (prefers-reduced-motion:reduce){ .fe-race .live :is(.row, .row *){ transition:none; } }`,
+  js:(root) => {
+    const FROM = 2018, TO = 2027, MAX = 10600;
+    const data = {   // 2018年から2027年までの、借りられた冊数（10冊きざみ）
+      '小説':[920, 900, 880, 850, 830, 840, 820, 800, 790, 780], 'まんが':[410, 480, 560, 650, 740, 830, 900, 960, 1010, 1060], '料理':[520, 540, 560, 690, 760, 700, 650, 620, 600, 590],
+      '旅行':[640, 660, 700, 300, 260, 340, 480, 610, 690, 740], '絵本':[480, 500, 530, 560, 600, 640, 690, 740, 800, 850], '科学':[300, 330, 350, 400, 440, 470, 500, 540, 570, 610],
+    };
+    const $ = (q) => root.querySelector(q), svg = $('svg'), button = $('button'), range = $('input'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let t = still ? TO : FROM, run = null, playing = false, W = 0, H = 0;
+
+    svg.innerHTML = Object.keys(data).map((n) => `<g class="row"><rect class="bar" y="-1" height="2"/><text class="name" y="-7">${n}</text><g class="tip"><text class="num" y="-7"></text></g></g>`).join('') + '<text class="year"></text>';
+    const rows = [...svg.querySelectorAll('.row')].map((el, i) => ({ el, name:Object.keys(data)[i], values:Object.values(data)[i], bar:el.querySelector('.bar'), label:el.querySelector('.name'), tip:el.querySelector('.tip'), num:el.querySelector('.num') }));
+
+    const draw = () => {
+      const i = Math.min(Math.floor(t - FROM), TO - FROM - 1), k = t - FROM - i, top = 55, step = (H - top - 6) / 5;
+      rows.forEach((r) => { r.v = (r.values[i] + (r.values[i + 1] - r.values[i]) * k) * 10; });   // 年と年の間は、まっすぐつなぐ
+      [...rows].sort((a, b) => b.v - a.v).forEach((r, rank) => {
+        const big = rank === 0, x = r.v / MAX * W;
+        r.el.style.translate = `0 ${big ? top - 4 : top + rank * step}px`; r.bar.setAttribute('width', x); r.bar.style.scale = `1 ${big ? 2.5 : .75}`;
+        r.label.style.scale = big ? 2.4 : 1; r.num.style.scale = big ? 2.4 : 1; r.tip.setAttribute('transform', `translate(${x} 0)`); r.num.textContent = Math.round(r.v).toLocaleString('en-US');
+      });
+      const year = $('.year'), now = Math.round(t); year.textContent = now; year.setAttribute('x', W); year.setAttribute('y', H - 5); if (playing) range.value = now;
+      svg.setAttribute('aria-label', `${now}年の順位。${[...rows].sort((a, b) => b.v - a.v).map((r) => r.name).join('、')}の順`);
+    };
+    const stop = () => { run?.cancel(); run = null; playing = false; button.textContent = t >= TO ? 'もう一度' : '進める'; };
+    const go = async (to, ms, play) => {   // 今の年から to 年まで、ms かけて進む
+      stop(); const from = t; playing = !!play; if (play) button.textContent = '止める'; else range.value = to;
+      run = root.animate([], { duration:Math.max(ms, 1), fill:'forwards' });
+      for (let me = run, p = 0; p < 1;){                   // 進みぐあい（0〜1）を毎回読んで、描き直す
+        await new Promise(requestAnimationFrame); if (run !== me) return;
+        p = run.effect.getComputedTiming().progress ?? 1; t = from + (to - from) * p; if (still && p < 1) t = Math.floor(t); draw();
+      }
+      stop();
+    };
+    button.addEventListener('click', () => {
+      if (playing) return go(Math.round(t), 200);          // 止める時は、いちばん近い年にそろえる
+      if (t >= TO) t = FROM;
+      go(TO, (TO - t) * 700, true);
+    });
+    range.addEventListener('pointerdown', () => { if (playing) go(Math.round(t), 200); });   // つまみにさわったら、止める
+    range.addEventListener('input', () => go(+range.value, still ? 0 : 400));
+    let first = true;
+    const ro = new ResizeObserver(() => { 
+      W = svg.clientWidth; H = svg.clientHeight; draw(); if (!first) return; first = false;
+      svg.getBoundingClientRect(); svg.classList.add('live');   // 最初の位置が決まってから、動きを付ける
+      if (still){ range.value = t; stop(); } else go(TO, (TO - t) * 700, true);
+    });
+    ro.observe(svg);
+    return () => { stop(); ro.disconnect(); };
+  },
+}),
+
+] });
 })();
