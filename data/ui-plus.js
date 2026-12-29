@@ -751,7 +751,7 @@ WD.item({
       if (!still) tip.animate([{ opacity:0 }, { opacity:1 }], { delay:now ? 480 : 0, duration:220, fill:'backwards' });   // 光が着いてから、説明を出す
     };
     // 暗い所を押した後でも効くように、Esc は、案内の間だけページ全体で受ける（ほかの所を使っている時は、受けない）
-    const esc = (e) => { const r = root.getBoundingClientRect(), f = document.activeElement; if (e.key === 'Escape' && r.bottom > 0 && r.top < innerHeight && (f.contains(root) || root.contains(f))) quit(); };
+    const esc = (e) => { const r = root.getBoundingClientRect(), f = document.activeElement; if (e.key === 'Escape' && r.bottom > 0 && r.top < innerHeight && (f.parentElement?.contains(root) || root.contains(f))) quit(); };
     const start = () => { spot.hidden = tip.hidden = false; app.inert = true; document.addEventListener('keydown', esc); step(0); };
     const quit = () => {
       if (now < 0) return;
@@ -821,7 +821,7 @@ WD.item({
     .fe-news summary::-webkit-details-marker{ display:none; }
     .fe-news small{ display:block; font-size:12px; font-weight:500; }
     .fe-news summary::before{ content:""; position:absolute; left:-5px; top:19px; width:5px; height:5px; border-radius:50%; background:#b5470f; }
-    .fe-news details p{ margin:-4px 0 12px; font-size:13px; line-height:1.6; }
+    .fe-news details p{ margin:4px 0 8px; font-size:13px; line-height:1.6; }
 
     /* ここが主役：読んだ物は、点を消して、字を細く・うすくする */
     .fe-news .read summary{ color:#46605a; font-weight:500; }
@@ -868,7 +868,7 @@ WD.item({
       $('.say').textContent = before ? '全部読んだことにしました' : '元にもどしました';
     });
     // ひとりでに開いた後でも効くように、Esc はページ全体で受ける（見えていて、ほかの所を使っていない時だけ）
-    const esc = (e) => { const r = root.getBoundingClientRect(), f = document.activeElement; if (e.key === 'Escape' && r.bottom > 0 && r.top < innerHeight && (f.contains(root) || root.contains(f))) open(false); };
+    const esc = (e) => { const r = root.getBoundingClientRect(), f = document.activeElement; if (e.key === 'Escape' && r.bottom > 0 && r.top < innerHeight && (f.parentElement?.contains(root) || root.contains(f))) open(false); };
     document.addEventListener('keydown', esc);
     const outside = (e) => { if (!panel.contains(e.target) && !bell.contains(e.target)) open(false, false); };
     document.addEventListener('pointerdown', outside);
@@ -1011,10 +1011,10 @@ WD.item({
       e.preventDefault(); show(a.dataset.item);
       const back = heads[now]; open(-1); back.focus({ preventScroll:true, focusVisible:false });
     });
-    const outside = (e) => { if (!nav.contains(e.target)) open(-1); };
+    const outside = (e) => { if (!nav.contains(e.target)){ stop(); open(-1); } };
     const esc = (e) => {   // カーソルで開いた時も、Esc で閉じる（ほかの所を使っている時は、受けない）
       const f = document.activeElement, r = root.getBoundingClientRect(), back = heads[now];
-      if (e.key !== 'Escape' || !back || r.bottom < 0 || r.top > innerHeight || !(f.contains(root) || root.contains(f))) return;
+      if (e.key !== 'Escape' || !back || r.bottom < 0 || r.top > innerHeight || !(f.parentElement?.contains(root) || root.contains(f))) return;
       stop(); open(-1); if (nav.contains(f)) back.focus({ preventScroll:true });
     };
     document.addEventListener('pointerdown', outside); document.addEventListener('keydown', esc);
@@ -1050,7 +1050,7 @@ WD.item({
       }
       g.putImageData(im, 0, 0); return cv;
     };
-    const show = (item) => { const [name, , photo] = item.split('|'), w = root.clientWidth, cv = paint(w, 280, photo, w < 640 ? 62 + 14 * photo.split(' ').length : 200), old = $('.page canvas'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', `${name}の写真`); old.replaceWith(cv); $('.name').textContent = name; };
+    const show = (item) => { const [name, , photo] = item.split('|'), w = root.clientWidth, cv = paint(w, 280, photo, w < 640 ? [76, 90, 124][photo.split(' ').length - 1] : 200), old = $('.page canvas'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', `${name}の写真`); old.replaceWith(cv); $('.name').textContent = name; };
     show(menu[0][2]);
 
     // 開いた時に1回だけ：「贈り物」から左下へ、となりの分類の上を斜めに通る動きを見せる
@@ -1134,8 +1134,9 @@ WD.item({
       strip.classList.toggle('up', p.length > 0 || !!last); strip.inert = !p.length && !last;
       if (wasIn) (!strip.inert ? strip.querySelector('button:not([hidden])') : all.disabled ? $('.empty') : all).focus({ preventScroll:true });   // 押したボタンが消えても、次の所へ
     };
-    // 「元に戻す」の帯は、8秒で片づける。カーソルかフォーカスがある間は、待つ
-    const wait = () => { clearTimeout(timer); timer = setTimeout(() => { if (!last) return; if (strip.matches(':hover, :focus-within')) return wait(); last = null; update(); }, 8000); };
+    // 「元に戻す」の帯は、8秒で片づける。カーソルをのせている間と、キーで使っている間は、待つ（押した後に移ったフォーカスと、指でさわった跡は、数えない）
+    const busy = () => strip.querySelector(':focus-visible') || (matchMedia('(hover:hover)').matches && strip.matches(':hover'));
+    const wait = () => { clearTimeout(timer); timer = setTimeout(() => { if (!last) return; if (busy()) return wait(); last = null; update(); }, 8000); };
     // 行をたたむ・もどす
     const fold = (li, out) => {
       if (out) li.dataset.out = 1; else { delete li.dataset.out; li.hidden = false; }
