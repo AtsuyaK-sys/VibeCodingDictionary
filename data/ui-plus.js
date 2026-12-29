@@ -7,8 +7,8 @@ WD.add('input', { title:'範囲・順番・書き直しを、その場で', note
 /* ---------- 1. 値段の範囲 ---------- */
 WD.item({
   cls:'fe-price', h:H, name:'両はしを動かして、値段の範囲をしぼる', en:'dual-thumb range slider (price filter)', tags:['しぼりこみ','予約'], hint:'丸を動かす',
-  desc:'<b>つまみが2つあるスライダー</b>。安い方と高い方のはしを動かすと、範囲に入る部屋の数がすぐ変わる。2つのつまみは、すれちがわない。後ろに件数の山を敷くと、どのあたりに多いかも分かる。値段・日数・広さなど、「だいたいこの間」で探す時に。',
-  prompt:'ホテルの空室検索に、一泊の料金をしぼるスライダーを付けて。つまみは2つで、2万円から12万円まで2,000円きざみ。片方がもう片方を追いこさないよう、1万円手前で止めて。後ろに、料金ごとの部屋数を細い棒の山で敷き、範囲の中だけ濃い色にして。動かしている間に、上の大きな料金と部屋数もすぐ変えて。押した所に近い方のつまみが動き、矢印キーや読み上げでも使えるように、値は input type="range" 2つで持って。',
+  desc:'<b>つまみが2つあるスライダー</b>。安い方と高い方のはしを動かすと、範囲に入る部屋の数がすぐ変わる。2つのつまみは、すれちがわない。後ろに件数の山を敷くと、どのあたりに多いかも分かる。値段や広さを、だいたいの間で探す時に。',
+  prompt:'ホテルの空室検索に、一泊の料金をしぼるスライダーを付けて。つまみは2つで、2万円から12万円まで2,000円きざみ。1万円手前で止めて、追いこさせないで。後ろに部屋数を細い棒の山で敷き、範囲の中だけ濃い色に。動かす間に、上の料金と部屋数もすぐ変えて。押した所に近いつまみが動くように。値は input type="range" 2つで持って。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&text=0123456789%2C&display=swap">',
   html:`
     <header><span>一泊の料金（円）　2名</span><span role="status"><b class="count"></b>室</span></header>
@@ -45,7 +45,7 @@ WD.item({
     .fe-price .end::after{ content:""; position:absolute; left:-10px; bottom:-11px; width:21px; height:21px; border:1px solid var(--ink); border-radius:50%; background:#fff; }
     .fe-price .pull + .end::after{ background:var(--ink); }
     .fe-price input:focus-visible + .end::after{ box-shadow:0 0 0 3px var(--ground), 0 0 0 5px var(--sea); }
-    .fe-price footer{ margin-top:25px; line-height:1.4; }
+    .fe-price .chart + footer{ margin-top:13px; line-height:1.4; }
     @keyframes fe-price-open{ from{ --fe-price-a:0; --fe-price-b:1; } }
     @media (prefers-reduced-motion:reduce){ .fe-price{ animation:none; } }`,
   js:(root) => {
@@ -91,7 +91,7 @@ WD.item({
 WD.item({
   cls:'fe-order', h:H, name:'つかんで並べかえる一覧', en:'drag-and-drop reorderable list', tags:['順番','ドラッグ'], hint:'右の印をつかむ',
   desc:'行をつかんで上下に動かすと、<b>ほかの行がよけて、入る場所を空ける</b>。順番を決める一覧に。引けない人もいるので、右の印を選んで <kbd>↑</kbd><kbd>↓</kbd> でも動かせて、何番目になったかを読み上げにも伝える。',
-  prompt:'アルバムの曲順を、行を引いて並べかえられる一覧にして。曲名を大きな明朝で、番号と長さは小さく。つかんだ行は地を1段明るくして、ほかの行は0.25秒ですべってよけて。放したら、空いた場所へ収めて。指では右の印だけでつかみ、ほかの所ではページを送れるように。印にフォーカスがある時は上下の矢印キーで動かし、「汽水、3番目へ」と aria-live で伝えて。Esc でつかむ前にもどして。',
+  prompt:'アルバムの曲順を、行を引いて並べかえられる一覧にして。曲名は大きな明朝で。つかんだ行は地を1段明るくし、ほかの行は0.25秒ですべってよけて。指では右の印だけでつかみ、ほかの所ではページを送れるように。印にフォーカスがある時は上下の矢印キーで動かし、「汽水、3番目へ」と aria-live で伝えて。Esc でつかむ前にもどして。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500&text=遠い灯汽水白坂十月の窓&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&text=A0123456789%3A&display=swap">',
   html:`
     <header><b>A</b><span>遠い灯</span><time>21:40</time></header>
@@ -185,7 +185,7 @@ WD.item({
 WD.item({
   cls:'fe-edit', h:H, name:'その場で書き直す（インライン編集）', en:'inline editing (click to edit)', tags:['書き直し','写真'], hint:'題や日付を押す',
   desc:'見えている字を押すと、<b>同じ場所・同じ大きさのまま、書きこめる欄に変わる</b>。<kbd>Enter</kbd> で決まり、<kbd>Esc</kbd> で前の字にもどる。題や日付を1つだけ直したい時に。ふだんから細い下線を付けて、書き直せる字だと分かるようにしておく。',
-  prompt:'写真集の管理画面で、写真の下の題・場所・日付を、その場で書き直せるようにして。字を押すと、同じ書体と大きさの入力欄に変わり、中の字を全部選んで。Enter か「決める」で保存、Esc か「やめる」で元の字にもどして。空のまま決めたら、元の字を残して。終わったら、押した字にフォーカスをもどして。ふだんは灰色の細い下線、書いている間は青い線にして。',
+  prompt:'写真集の画面で、題・場所・日付を、その場で書き直せるようにして。字を押すと、同じ書体と大きさの入力欄に変わり、中の字を全部選んで。Enter か「決める」で保存、Esc か「やめる」で元の字にもどして。空のまま決めたら、元の字を残して。終わったら、押した字にフォーカスをもどして。ふだんは灰色の細い下線、書いている間は青い線にして。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500&display=swap">',
   html:`
     <canvas role="img" aria-label="朝の光がさす、アーチの回廊の写真"></canvas>
@@ -275,7 +275,7 @@ WD.item({
 WD.item({
   cls:'fe-mention', h:H, name:'@で人を呼ぶ入力欄（メンション）', en:'@mention autocomplete', tags:['書きこみ','知らせる'], hint:'名前を選ぶ',
   desc:'文の途中で<b>「@」を打つと、呼べる人の候補が出る</b>。続けて読みを打つとしぼられ、<kbd>↑</kbd><kbd>↓</kbd> と <kbd>Enter</kbd> で選べる。選んだ名前には色が付き、その人に知らせが届く。図面や書類の横の書きこみ、チームの日誌に。',
-  prompt:'設計事務所の図面に付ける書きこみ欄で、@ を打ったら、担当の4人の候補をすぐ下に出して。続けて打った字で、名前と読みがなの両方からしぼって。上下の矢印キーで選び、Enter か Tab で決まり、Esc で閉じるように。選んだ名前にはうすい朱色の地を付け、消す時は1回で名前ごと消して。変換している途中の Enter では決めないで。書きこんだら、だれに届いたかを出して。',
+  prompt:'設計事務所の図面への書きこみ欄で、@ を打ったら、担当の4人の候補をすぐ下に出して。続けて打った字で、名前と読みがなからしぼって。上下の矢印で選び、Enter か Tab で決まり、Esc で閉じて。選んだ名前にはうすい朱色の地を付け、1回で名前ごと消えるように。変換中の Enter では決めないで。書きこんだら、だれに届いたかを出して。',
   html:`
     <svg class="plan" viewBox="0 80 520 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <g fill="none" stroke="currentColor">
@@ -403,7 +403,7 @@ WD.item({
 WD.item({
   cls:'fe-crop', h:H, name:'写真の切り抜き枠（クロップ）', en:'image cropper', tags:['写真','登録'], hint:'枠と角を引く',
   desc:'写真の上の枠を<b>つかんで動かし、角を引いて大きさを変える</b>と、使う所だけを切り抜ける。外側は暗くして、でき上がりの小さな絵をいつも横に見せる。表紙・顔写真・商品の写真を登録する時に。',
-  prompt:'旅の記録の表紙に使う写真を、切り抜く画面を作って。写真の上に正方形の枠を置き、中を引くと動き、四すみを引くと、向かいの角を止めたまま大きさが変わるように。枠は写真の外に出さず、72pxより小さくしないで。外側は暗くし、枠の中に三分割の細い線を引いて。丸と四角を選べて、でき上がりを左下にすぐ映して。矢印キーで動き、Shift と上下で大きさが変わるように。',
+  prompt:'旅の記録の写真を、切り抜く画面を作って。写真の上に正方形の枠を置き、中を引くと動き、四すみを引くと、向かいの角を止めたまま大きさが変わるように。枠は写真の外に出さず、72pxより小さくしないで。外側は暗くし、枠の中に三分割の細い線を。丸と四角を選べて、でき上がりを左下にすぐ映して。矢印キーで動き、Shift と上下で大きさが変わるように。',
   html:`
     <div class="photo">
       <canvas class="whole" role="img" aria-label="夕方の砂丘の写真"></canvas>
@@ -525,7 +525,7 @@ WD.item({
 WD.item({
   cls:'fe-vase', h:H, name:'色とサイズの見本から選ぶ', en:'variant selector (color swatches and sizes)', tags:['通販','在庫'], hint:'色と高さを選ぶ',
   desc:'色は<b>丸い見本</b>、サイズは<b>並んだ数字</b>から選ぶ。選ぶたびに写真も替わり、その色で売り切れのサイズは、斜めの線で<b>選ぶ前に分かる</b>。器・服・家具の商品ページに。見本の色だけでは伝わらないので、色の名前も字で出す。',
-  prompt:'花器の商品ページで、釉薬の色4つと高さ4つを選べるようにして。色は丸い見本、高さは大きな数字で、どちらも本物の radio で作って。選んだら0.5秒で写真をなめらかに替え、高さに合わせて花器の大きさも変えて。その色に無い高さは、数字をうすくして斜めの線を引き、押せなくして。選んでいた高さが無くなったら、選び直しを頼む文を出して。両方決まるまで、かごのボタンは押せないように。',
+  prompt:'花器の商品ページで、釉薬の色4つと高さ4つを選べるようにして。色は丸い見本、高さは大きな数字で、どちらも本物の radio で作って。選んだら0.5秒で写真をなめらかに替えて。その色に無い高さは、数字をうすくして斜めの線を引き、押せなくして。選んでいた高さが無くなったら、選び直しを頼んで。両方決まるまで、かごのボタンは押せないように。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho&text=朝の花器&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&text=0123456789%2C&display=swap">',
   html:`
     <div class="photo" role="img" aria-label="ろくろ目のある花器の写真"></div>
@@ -637,7 +637,7 @@ WD.add('complex', { before:'作るときの言葉と注意', title:'案内する
 WD.item({
   cls:'fe-guide', h:H, name:'はじめての人への案内（コーチマーク）', en:'coach marks (guided product tour)', tags:['はじめて','使い方'], hint:'つぎへ進む',
   desc:'画面を暗くして、<b>説明したい所だけに光を当て、短い文で1つずつ教える</b>。3つくらいまでにして、いつでもやめられて、後から見直せるようにする。読ませるより、使う場所を指して見せたい時に。',
-  prompt:'スピーカーの操作画面に、はじめて開いた人への案内を付けて。音の大きさ・聞くもの・夜の音の3か所を、順に四角く明るく残し、ほかは暗くして。明るい所は0.5秒でなめらかに次へ移して。説明は1つ15字くらいで、「1/3」と「やめる」「つぎへ」を付けて。Esc でもやめられ、終わった後は「使い方」からもう一度見られるように。案内の間は、後ろの画面を押せないように。',
+  prompt:'スピーカーの操作画面に、はじめて開いた人への案内を付けて。音の大きさ・聞くもの・夜の音の3か所を、順に四角く明るく残し、ほかは暗くして。明るい所は0.5秒で次へ移して。説明は1つ15字くらいで、「1/3」「やめる」「つぎへ」を付けて。Esc でもやめられ、後から「使い方」でもう一度見られて。案内の間は、後ろの画面を押せないように。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300&text=0123456789%2F&display=swap">',
   html:`
     <div class="app">
@@ -739,7 +739,7 @@ WD.item({
 WD.item({
   cls:'fe-news', h:H, name:'お知らせの一覧（ベルと未読の数）', en:'notification center with unread badge', tags:['お知らせ','未読'], hint:'お知らせを押す',
   desc:'ベルの印に<b>まだ読んでいない数</b>を付け、押すと一覧が開く。読んだ物は字がうすくなり、数がへる。「全部読んだ」を押しまちがえても、その場で元にもどせる。新しい順に並べ、いつの話かも必ず書く。',
-  prompt:'音楽ホールのサイトの右上に、ベルの印と未読の数を付けて。新しいお知らせが届いたらベルを1回だけ小さくゆらし、押すと0.5秒で一覧を上から開いて。左に未読の数を大きく出し、お知らせを押すと中身が開いて数が1つへるように。読んだ物は点を消して字をうすく。「全部読んだ」と、その取り消しも付けて。Esc と、外を押した時に閉じて、ベルへフォーカスをもどして。',
+  prompt:'音楽ホールのサイトの右上に、ベルの印と未読の数を付けて。新しいお知らせが届いたらベルを1回だけゆらし、押すと0.5秒で一覧を上から開いて。左に数を大きく出し、お知らせを押すと中身が開いて数が1つへるように。読んだ物は点を消して字をうすく。「全部読んだ」と取り消しも付けて。外を押すか Esc で閉じ、Esc ではベルへフォーカスをもどして。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@28,400&text=0123456789%3A&display=swap">',
   html:`
     <header><b>北の音楽堂</b>
@@ -842,7 +842,7 @@ WD.item({
 WD.item({
   cls:'fe-mega', h:H, name:'大きく開くメニュー（メガメニュー）', en:'mega menu with safe triangle', tags:['ナビゲーション','品ぞろえ'], hint:'分類にのせる',
   desc:'上の分類にのせると、<b>中の品目がまとめて大きく開く</b>。カーソルが斜めに動いて、となりの分類の上を通っても、下へ向かっている間は切りかわらない。品ぞろえの多い店に。指では押して、キーでは <kbd>↓</kbd> と <kbd>Esc</kbd> で使える。',
-  prompt:'香りの店のヘッダーに、大きく開くメニューを付けて。「香水・部屋・湯・贈り物」にのせると、下に4つの品目が大きな明朝で開くように。カーソルの進む向きを前へのばし、開いた面に当たる時は、となりの分類の上を通っても0.25秒待ってから切りかえて。外れたら0.3秒後に閉じて。押しても開き、左右の矢印で分類を、下の矢印で中へ移り、Esc で閉じてフォーカスをもどして。',
+  prompt:'香りの店に、大きく開くメニューを付けて。「香水・部屋・湯・贈り物」にのせると、4つの品目が大きな明朝で開くように。カーソルの進む向きを前へのばし、開いた面に当たる時は、となりの分類の上でも0.25秒待ってから切りかえて。外れたら0.3秒後に閉じて。押しても開き、左右の矢印で分類を、下の矢印で中へ移り、Esc で閉じてフォーカスをもどして。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho&text=あいおぐけさせっとなぬのみりれん三体入券包古名小屋庫庭手料方書朝本水油浴湯灯煙物白石蜜贈部雨霧香&display=swap">',
   html:`
     <div class="photo"><canvas role="img" aria-label="うすい赤の香水びんの写真"></canvas></div>
@@ -943,7 +943,7 @@ WD.item({
     // 絵：自分のサイトでは、ここを写真（<img>）に替える。輪かくの半径 r(y) だけを決めて、すき通った回転体にする
     const cv = $('canvas'), g = cv.getContext('2d'), d = Math.min(2, devicePixelRatio), W = 520 * d, HT = 280 * d, im = g.createImageData(W, HT);
     const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * Math.min(1, Math.max(0, t))), soft = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, bell = (x, w) => Math.exp(-((x / w) ** 2));
-    const cx = 467, r = (y) => y < 118 || y > 246 ? 0 : y < 132 ? 11 : y < 150 ? 11 + 35 * soft(132, 150, y) : y > 240 ? 46 - (y - 240) * .7 : 46;
+    const cx = 469, r = (y) => y < 118 || y > 246 ? 0 : y < 132 ? 11 : y < 150 ? 11 + 35 * soft(132, 150, y) : y > 240 ? 46 - (y - 240) * .7 : 46;
     for (let i = 0; i < W * HT; i++){
       const x = (i % W) / d, y = Math.floor(i / W) / d, R = r(y), nx = (x - cx) / (R || 1), e = Math.abs(nx), n = (Math.random() - .5) * 8;
       let c = y < 222 ? mix([190, 178, 182], [222, 212, 213], (x - 180) / 420 + y / 900) : mix([164, 150, 155], [196, 184, 187], (y - 222) / 58);
@@ -968,7 +968,7 @@ WD.item({
 WD.item({
   cls:'fe-bulk', h:H, name:'まとめて選んで、操作する帯（一括操作バー）', en:'bulk action bar with undo', tags:['一覧','管理画面'], hint:'行を選ぶ',
   desc:'行を1つでも選ぶと、<b>下から帯が出て、選んだ数と、できる事だけ</b>を見せる。上のチェックは、全部・一部・無しの3通り。消すような操作は、確かめる窓を出すより、すぐ行って<b>「元に戻す」</b>を残す方が速い。',
-  prompt:'ワイン庫の一覧に、まとめて操作する帯を付けて。行を選ぶと、下から0.4秒で帯が出て「2種　14本」と「出庫」「取り置き」を見せて。上のチェックは、一部だけ選んだ時は横線の印（indeterminate）に。出庫した行は0.35秒でたたんで消し、帯を「2種を出庫」「元に戻す」に替えて。Esc で選ぶのをやめられて、押したボタンが消えても、フォーカスは次のボタンへ移して。',
+  prompt:'ワイン庫の一覧に、まとめて操作する帯を付けて。行を選ぶと、下から0.4秒で「2種　14本」「出庫」「取り置き」の帯を出して。上のチェックは、一部の時は横線の印（indeterminate）に。出庫した行は0.35秒でたたみ、帯を「2種を出庫」「元に戻す」に替えて。Esc で選択を外して。押したボタンが消えたら、フォーカスは次のボタンへ。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Italiana&text=0123456789&display=swap">',
   html:`
     <header><label><input type="checkbox" class="all"><span>全部</span></label><p></p></header>
@@ -1059,7 +1059,7 @@ WD.item({
 WD.item({
   cls:'fe-split', h:H, name:'2つの欄の境目を動かす（分割パネル）', en:'resizable split pane', tags:['左右に並べる','編集画面'], hint:'境目を引く',
   desc:'2つの欄の間の線をつかむと、<b>片方が広がった分だけ、もう片方がせまくなる</b>。原稿と仕上がり、一覧と中身など、見くらべながら使う画面に。どちらも細くなりすぎない所で止め、<b>ダブルクリックで元の幅</b>にもどせるようにする。',
-  prompt:'雑誌の記事の画面を、左に写真、右に文の2つに分けて、境目を動かせるようにして。境目は1pxの線と小さな取っ手で、つかめる幅は44pxに。25%から64%の間だけ動き、右の見出しは欄の幅に合わせて大きさを変えて（コンテナの幅の単位 cqi）。ダブルクリックか Enter で0.5秒で半分へもどし、左右の矢印キーで4%ずつ、Home と End ではしまで動くように。role="separator" と、いまの割合も付けて。',
+  prompt:'雑誌の記事を、左の写真と右の文に分けて、境目を動かせるようにして。線は1px、つかめる幅は44pxに。25%から64%の間だけ動き、見出しは欄の幅に合わせて大きさを変えて（単位は cqi）。ダブルクリックで0.5秒で半分へもどし、矢印キーで4%ずつ、Home と End ではしへ。role="separator" と、いまの割合も付けて。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Antique&text=灯りを、低く置く&display=swap">',
   html:`
     <div class="photo"><canvas role="img" aria-label="暗い部屋で、低い台に置かれた灯り"></canvas></div>
@@ -1141,8 +1141,8 @@ WD.item({
 /* ---------- 12. スプリットボタン ---------- */
 WD.item({
   cls:'fe-ticket', h:H, name:'主なボタンと、横の小さな▼（スプリットボタン）', en:'split button', tags:['ボタン','選びなおす'], hint:'右の印を押す',
-  desc:'いちばんよく使う操作は<b>1回で押せる大きなボタン</b>にして、似た操作は横の小さな印の中へしまう。選ぶと、主なボタンの言葉が替わるだけで、まだ実行はしない。<b>押しまちがえが起きにくい</b>。送る・保存・買うなど、やり方が2〜4通りある時に。',
-  prompt:'展覧会のページの下に、入場券のスプリットボタンを付けて。左は「入場券を買う　1,800円」、右は下向きの細い山形だけのボタンで、間を1pxの線で分けて。右を押すと、上へ0.3秒で「入場券を買う・取り置きする・贈り物にする」が開き、いま選んでいる物に印を付けて。選んだら左のボタンの言葉だけを替え、左を押した時に初めて実行して。上下の矢印で選び、Esc と外を押した時に閉じて、右のボタンへフォーカスをもどして。',
+  desc:'いちばんよく使う操作は<b>1回で押せる大きなボタン</b>にして、似た操作は横の小さな印の中へしまう。選ぶと、主なボタンの言葉が替わるだけで、まだ実行はしない。<b>押しまちがえが起きにくい</b>。買う・送るなど、やり方が2〜4通りある時に。',
+  prompt:'展覧会のページの下に、入場券のスプリットボタンを付けて。左は「入場券を買う　1,800円」、右は下向きの山形だけ、間は1pxの線で。右を押すと上へ0.3秒で「入場券を買う・取り置きする・贈り物にする」が開き、いまの物に印を。選んだら左の言葉だけを替え、左を押した時に初めて実行して。上下の矢印で選び、外を押すか Esc で閉じて。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500&text=0123456789.%2C&display=swap">',
   html:`
     <p class="dates" aria-label="4月17日から6月27日まで"><b>4.17</b><b>6.27</b></p>
@@ -1159,10 +1159,10 @@ WD.item({
   css:`
     .fe-ticket{ --ground:#e4572f; --ink:#1b0f0c; --line:#6b4a41; --ease:cubic-bezier(.2, .7, .1, 1); background:var(--ground); color:var(--ink); }
     .fe-ticket :is(p, h5){ margin:0; }
-    /* 会期の数字を、枠いっぱいに。はみ出る所は切る */
-    .fe-ticket .dates{ position:absolute; inset:0 0 100px; overflow:hidden; }
-    .fe-ticket .dates b{ position:absolute; left:10px; top:2px; font:500 clamp(104px, 37cqw, 190px)/.8 "Inter Tight", "Helvetica Neue", Arial, sans-serif; letter-spacing:-.075em; }
-    .fe-ticket .dates b + b{ left:auto; right:14px; top:calc(2px + clamp(84px, 30cqw, 154px)); color:#fff; }
+    /* 会期の数字を、左上と右下に大きく置く */
+    .fe-ticket .dates{ position:absolute; inset:0 0 56px; overflow:hidden; }
+    .fe-ticket .dates b{ position:absolute; left:10px; top:2px; font:500 clamp(100px, 34.5cqw, 118px)/.8 "Inter Tight", "Helvetica Neue", Arial, sans-serif; letter-spacing:-.075em; }
+    .fe-ticket .dates b + b{ left:auto; right:14px; top:calc(2px + clamp(78px, 27.5cqw, 95px)); color:#fff; }
     .fe-ticket .about{ position:absolute; left:16px; right:16px; bottom:66px; }
     .fe-ticket h5{ font-size:21px; font-weight:900; line-height:1.3; letter-spacing:-.02em; }
     .fe-ticket .about p{ font-size:13px; font-weight:700; line-height:1.6; }
