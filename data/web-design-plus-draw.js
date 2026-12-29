@@ -185,7 +185,7 @@ WD.item({
     <div class="bar"><button type="button" data-do="clear">書き直す</button><button type="button" data-do="undo">1つもどす</button><button type="button" data-do="save">画像で保存</button></div>`,
   css:`
     .fe-shomei{ --cloth:#1f342e; --silver:#e6e8dd; background:var(--cloth); color:var(--silver); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
-    .fe-shomei h5{ position:absolute; right:14px; top:14px; margin:0; font:400 19px/1.2 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:.06em; writing-mode:vertical-rl; }
+    .fe-shomei h5{ position:absolute; right:14px; top:14px; margin:0; font:400 18px/1.2 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:.01em; writing-mode:vertical-rl; }
     .fe-shomei span{ position:absolute; right:42px; top:15px; font-size:12px; line-height:1.2; letter-spacing:.04em; writing-mode:vertical-rl; }
     .fe-shomei canvas{ position:absolute; left:0; top:8px; width:calc(100% - 64px); height:130px; cursor:crosshair; touch-action:none; }   /* none：書いている間、ページを動かさない */
     .fe-shomei canvas + div::before{ content:""; position:absolute; left:0; right:48px; top:-11px; height:1px; background:#e6e8dd80; }
@@ -263,6 +263,100 @@ WD.item({
     const size = new ResizeObserver(() => { const dpr = Math.min(devicePixelRatio || 1, 2); canvas.width = canvas.clientWidth * dpr; canvas.height = canvas.clientHeight * dpr; if (sample){ cancelAnimationFrame(frame); demo(); } else draw(); });
     size.observe(canvas);
     return () => { cancelAnimationFrame(frame); size.disconnect(); clock.cancel(); sample = false; };
+  },
+}),
+
+/* ---------- 4. 四角にほどける切りかえ ---------- */
+WD.item({
+  cls:'fe-kaori', name:'四角にほどけて、次の写真へ（ピクセルトランジション）', en:'pixel transition', tags:['写真','切りかえ'], hint:'右の字を押す',
+  desc:'写真を小さなます目に分け、<b>ますごとに少しずつ時間をずらして、次の写真に替える</b>。替わる直前に、次の写真の平均の色で1回ぬると、画素がほどけるように見える。香水・音楽・映画のページの見せ場に。全部で1秒ほどまでに。',
+  prompt:'香水の店のトップで、「霧・墨・杉」の3枚の写真を切りかえて。canvas に描き、写真を19pxのます目に分けて、押したボタンに近い右側から左へ、ますごとに時間をばらつかせて替える。1つのますは、まず次の写真の平均の色で0.14秒ぬり、それから写真を出す。全部で1.1秒。写真には大きな漢字を1字重ねて、いっしょにほどけるように。途中で別の香りを押しても、そこから続けて替わるように。',
+  html:`
+    <canvas role="img"></canvas>
+    <div class="side"><div role="group" aria-label="香り">
+      <button type="button" aria-pressed="true">霧</button><button type="button" aria-pressed="false">墨</button><button type="button" aria-pressed="false">杉</button>
+    </div><h5>香房ことのは</h5></div>`,
+  css:`
+    .fe-kaori{ --side:62px; --black:#131718; --white:#eceae4; background:var(--black); color:var(--white); font-family:"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+    .fe-kaori canvas{ position:absolute; left:0; top:0; width:calc(100% - var(--side)); height:100%; }
+    .fe-kaori .side{ position:absolute; inset:0 0 0 auto; width:var(--side); display:flex; flex-direction:column; justify-content:space-between; }
+    .fe-kaori button{ position:relative; display:block; width:100%; height:46px; padding:0; border:0; background:none; color:#a3aaa8; font-size:21px; cursor:pointer; transition:color .3s; }
+    .fe-kaori button::before{ content:""; position:absolute; left:0; top:50%; width:11px; height:1px; background:var(--white); scale:0 1; transform-origin:0 0; transition:scale .5s cubic-bezier(.2,.7,.1,1); }
+    .fe-kaori button[aria-pressed=true]{ color:var(--white); }
+    .fe-kaori button[aria-pressed=true]::before{ scale:1; }
+    .fe-kaori button:focus-visible{ outline:2px solid var(--white); outline-offset:-5px; }
+    .fe-kaori h5{ align-self:center; margin:0 0 12px; font-size:12px; font-weight:400; line-height:1; letter-spacing:.02em; writing-mode:vertical-rl; }
+    @media (prefers-reduced-motion:reduce){ .fe-kaori :is(button, button::before){ transition:none; } }`,
+  js:(root) => {
+    const canvas = root.querySelector('canvas'), pen = canvas.getContext('2d'), buttons = [...root.querySelectorAll('button')];
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches, CELL = 19, TIME = 1100, FLAT = 140;   // ますの大きさ（px）、全部の時間、平均の色で見せる時間（ミリ秒）
+    const LABEL = ['霧。谷に下りる朝の香り', '墨。水にほどける香り', '杉。雨あがりの木の香り'];
+    let photos = [], now = 0, base, clock, frame = 0, W = 0, H = 0, k = 1;
+    const copy = (from, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d', { willReadFrequently:true }).drawImage(from, 0, 0, w, h); return c; };
+
+    const go = (i) => {
+      buttons.forEach((b, n) => b.setAttribute('aria-pressed', String(n === i))); canvas.setAttribute('aria-label', LABEL[i]); now = i;
+      if (!photos.length) return;
+      cancelAnimationFrame(frame); base = copy(canvas, W, H);   // いまの見た目を残しておくと、途中で押されても続きから替わる
+      const next = photos[i], cols = Math.ceil(W / k / CELL), rows = Math.ceil(H / k / CELL), px = CELL * k;
+      const flat = copy(next, cols, rows).getContext('2d').getImageData(0, 0, cols, rows).data;   // ます目の数まで縮めると、平均の色になる
+      // ここが主役：ますごとの、替わり始める時刻。右からの遠さ＋でたらめなずれ
+      const start = Array.from({ length:cols * rows }, (_, n) => ((1 - n % cols / cols) * .62 + Math.random() * .38) * (TIME - FLAT));
+      clock = canvas.animate(null, { duration:TIME });          // 時計。止める・遅くするが、これ1つで済む
+      const tick = () => {
+        const t = still ? TIME : clock.playState === 'finished' ? TIME : clock.currentTime || 0;
+        pen.drawImage(base, 0, 0);
+        start.forEach((s, n) => {
+          if (t < s) return;
+          const x = Math.round(n % cols * px), y = Math.round(Math.floor(n / cols) * px), w = Math.ceil(px);
+          if (t < s + FLAT && t < TIME){ pen.fillStyle = `rgb(${flat[n * 4]}, ${flat[n * 4 + 1]}, ${flat[n * 4 + 2]})`; pen.fillRect(x, y, w, w); }
+          else pen.drawImage(next, x, y, w, w, x, y, w, w);
+        });
+        if (t < TIME) frame = requestAnimationFrame(tick);
+      };
+      still ? tick() : clock.ready.then(tick, () => 0);
+    };
+
+    // 絵：自分のサイトでは、ここを写真（<img>）に替える。1点ずつ色を決めて、3枚の風景を描く
+    const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5; return s - Math.floor(s); };
+    const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), a = (x - i) ** 2 * (3 - 2 * (x - i)), b = (y - j) ** 2 * (3 - 2 * (y - j)); return (hash(i, j) * (1 - a) + hash(i + 1, j) * a) * (1 - b) + (hash(i, j + 1) * (1 - a) + hash(i + 1, j + 1) * a) * b; };
+    const fbm = (x, y, n = 4) => { let s = 0, a = .5; while (n--){ s += a * noise(x, y); [x, y] = [x * 1.6 - y * 1.2 + 3, x * 1.2 + y * 1.6 + 7]; a *= .5; } return s; };
+    const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * Math.max(0, Math.min(1, t)));
+    const PAINT = [
+      (x, y) => {                                               // 霧：手前から順に、尾根の下かどうかを調べる
+        for (let n = 5; n >= 0; n--){
+          const z = n / 5, top = .3 + z * .52 - (fbm(x * (1.1 + z) + n * 7.3, n * 3.1) - .47) * (.5 + z * .3) - noise(x * 95, n) * .02 * z;
+          if (y > top) return mix(mix([150, 170, 172], [16, 32, 34], z ** 1.2), mix([196, 206, 203], [44, 66, 68], z), (y - top) * (3.4 - z * 2));
+        }
+        return mix([112, 137, 144], [208, 212, 204], y * 2.2 + fbm(x * 2, y * 5, 3) * .3 - .1);
+      },
+      (x, y) => {                                               // 墨：ゆがめた雲の形を、もう一度ゆがめる
+        const a = fbm(x * 1.6 + 4, y * 1.6), b = fbm(x * 1.6 + a * 2.6, y * 1.6 - a * 1.9 + 9), d = fbm(x * 1.4 + b * 3.1, y * 1.4 + a * 2.4, 5);
+        return mix(mix([214, 219, 217], [92, 104, 110], (d - .28) * 3.2), [13, 16, 20], (d + (y - x) * .2 + b * .3 - .6) * 4.2);
+      },
+      (x, y) => {                                               // 杉：年輪は、だんだんこくなって急にうすくなる
+        const bend = (y - .42 + (fbm(x * .7, y * 1.3, 3) - .5) * .34), r = Math.hypot(bend * 2.3, (x + .5) * .24) * 15, ring = (r % 1) ** 2.4;
+        const fiber = noise(x * 5, y * 190) * .5 + noise(x * 17, y * 420) * .3;
+        return mix(mix([176, 112, 66], [92, 46, 24], ring * .85 + fiber * .3 - .1), [34, 15, 9], (y - x * .45) * .62 + .12);
+      },
+    ];
+    const paint = (i) => {
+      const w = Math.round(W / k), c = document.createElement('canvas'); c.width = w; c.height = 230; const g = c.getContext('2d'), image = g.createImageData(w, 230);
+      for (let n = 0; n < w * 230; n++){ const v = PAINT[i]((n % w) / 230, Math.floor(n / w) / 230), dust = (Math.random() - .5) * 11; image.data.set([v[0] + dust, v[1] + dust, v[2] + dust, 255], n * 4); }
+      g.putImageData(image, 0, 0); const big = copy(c, W, H), ink = big.getContext('2d');
+      ink.fillStyle = '#eceae4'; ink.font = `400 ${150 * k}px "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif`; ink.fillText('霧墨杉'[i], 8 * k, 208 * k);
+      return big;
+    };
+
+    const size = new ResizeObserver(async () => {
+      await document.fonts.load('400 40px "Shippori Mincho"', '霧墨杉').catch(() => 0);
+      k = Math.min(devicePixelRatio || 1, 2); W = canvas.width = canvas.clientWidth * k; H = canvas.height = canvas.clientHeight * k; if (!W) return;
+      const first = !photos.length; photos = [0, 1, 2].map(paint); pen.drawImage(photos[now], 0, 0);
+      if (first && !still) root.animate(null, 700).finished.then(() => { if (now === 0) go(1); }, () => 0);   // 見本なので、開いた時に1回だけ、ひとりでに替える
+    });
+    size.observe(canvas); go(0);
+    buttons.forEach((b, i) => b.addEventListener('click', () => { if (i !== now) go(i); }));
+    return () => { cancelAnimationFrame(frame); size.disconnect(); now = -1; root.getAnimations({ subtree:true }).forEach((a) => a.cancel()); };
   },
 }),
 
