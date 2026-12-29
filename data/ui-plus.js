@@ -1106,7 +1106,8 @@ WD.item({
     .fe-bulk li span{ flex:1; white-space:nowrap; }
     .fe-bulk li small{ font-size:12.5px; white-space:nowrap; }
     .fe-bulk .hold small::before{ content:"取り置き"; margin-right:6px; color:var(--wine); font-size:12px; font-weight:700; }
-    .fe-bulk .empty{ padding:40px 20px; outline:none; }   /* 押す物ではないので、枠は出さない */
+    .fe-bulk .empty{ padding:40px 20px; }
+    .fe-bulk .empty:focus-visible{ outline:none; }   /* 押す物ではないので、枠は出さない */
 
     /* ここが主役：ふだんは枠の下に隠れていて、選んだ時だけ上がってくる */
     .fe-bulk .strip{ position:absolute; inset:auto 0 0; display:flex; align-items:center; height:52px; padding-left:20px; background:var(--wine); color:#fff; transform:translateY(101%); transition:transform .4s var(--ease); }
