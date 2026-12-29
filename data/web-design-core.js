@@ -1,4 +1,4 @@
-/* Webデザイン・アニメーション辞典 — あとから足した項目（data/web-design-plus-*.js）で共通に使う型（WD）
+/* あとから足した項目で共通に使う型（WD）。Webデザイン辞典（data/web-design-plus-*.js）のほか、UIコンポーネント・グラフ・配色・3Dの辞典（data/*-plus.js）でも使う
    HTML・CSS・JavaScript を1回だけ書くと、画面の見本も「そのまま動くコード」（1つのHTMLファイル）も、同じ元から作る。見本とコードが食いちがわない。
 
    WD.add('hover', { title:'節の題名', note:'節の説明', items:[
