@@ -648,7 +648,7 @@ shown({
   css:`
     .fx-window{ --wall:#e3e5e1; --ink:#26302e; background:var(--wall); color:var(--ink); }
     .fx-window .view{ position:relative; height:calc(100% - 44px); padding:14px 18px 22px; overflow-y:auto; }
-    .fx-window h5{ position:absolute; left:18px; top:14px; z-index:1; margin:0; font:200 min(17cqi, 62px)/1.08 "M PLUS 1", "Hiragino Sans", "Noto Sans JP", sans-serif; letter-spacing:-.04em; }
+    .fx-window h5{ position:absolute; left:18px; top:14px; z-index:2; margin:0; font:200 min(17cqi, 62px)/1.08 "M PLUS 1", "Hiragino Sans", "Noto Sans JP", sans-serif; letter-spacing:-.04em; }
 
     /* 窓：はみ出した写真をかくす */
     .fx-window .win{ position:relative; overflow:hidden; view-timeline:--fx-window-w block; }
@@ -669,8 +669,9 @@ shown({
     .fx-window .west{ margin-top:44px; grid-template-columns:1fr 42%; align-items:end; gap:12px; direction:rtl; } .fx-window .west .win{ height:178px; } .fx-window .west figcaption{ direction:ltr; }
     .fx-window label{ display:flex; align-items:center; gap:7px; height:44px; margin:0 18px; border-top:1px solid rgb(38 48 46 / .35); font-size:12px; cursor:pointer; }
     .fx-window input{ width:15px; height:15px; margin:0; accent-color:var(--ink); }
-    .fx-window :is(.view, input):focus-visible{ outline:2px solid var(--ink); outline-offset:-4px; }
-    .fx-window input:focus-visible{ outline-offset:3px; }
+    .fx-window .view:focus-visible{ outline:2px solid var(--ink); outline-offset:-6px; }   /* 写真の下にかくれるので、同じ枠を上にも描く */
+    .fx-window:has(.view:focus-visible)::after{ content:""; position:absolute; inset:4px 4px 48px; z-index:3; border:2px solid var(--ink); outline:2px solid var(--wall); pointer-events:none; }
+    .fx-window input:focus-visible{ outline:2px solid var(--ink); outline-offset:3px; }
     @media (prefers-reduced-motion:reduce){ .fx-window:has(:checked) canvas{ animation:none; } }`,
   js:(root) => {
     // 絵：自分のサイトでは、canvas を写真（img）に替える
@@ -976,7 +977,7 @@ shown({
     .fx-left .done strong{ font:400 min(13.4cqi, 54px)/1.3 "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.04em; }
     .fx-left .done span{ display:none; }
 
-    .fx-left article{ max-width:22em; padding:16px 16px 0 18px; font-size:14px; line-height:2; }
+    .fx-left article{ max-width:22em; padding:16px 16px 0 18px; font-size:14px; line-height:2; line-break:strict; }   /* strict：行の頭に「ー」や「っ」が来ない */
     .fx-left footer{ height:125px; padding-top:14px; font-size:12px; }   /* 枠の半分の高さ。最後の行が、画面の真ん中まで来る */
     .fx-left h5{ margin:0 0 12px; font-size:22px; font-weight:400; line-height:1.4; }
     .fx-left article p{ margin:0; text-indent:1em; }
