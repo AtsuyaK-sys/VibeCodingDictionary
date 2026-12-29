@@ -293,7 +293,7 @@ WD.item({
     .fe-suuji button::after{ content:""; position:absolute; left:10px; top:calc(50% + 10px); width:7px; height:7px; border-radius:50%; background:currentColor; transition:transform .3s cubic-bezier(.2,.7,.1,1); }
     .fe-suuji button[aria-pressed=true]::after{ transform:translateX(19px); }
     .fe-suuji button:focus-visible{ outline:2px solid var(--ink); outline-offset:-2px; }
-    @container (min-width:400px){ .fe-suuji{ padding:0 36px; } .fe-suuji section{ grid-template-columns:130px 1fr; } }
+    @container (min-width:400px){ .fe-suuji section{ grid-template-columns:130px 1fr; margin:0 16px; } }
     @media (prefers-reduced-motion:reduce){ .fe-suuji button::after{ transition:none; } }`,
   js:(root) => {
     const rows = [...root.querySelectorAll('section')], timers = [];
