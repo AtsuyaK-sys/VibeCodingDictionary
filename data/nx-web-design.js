@@ -71,7 +71,7 @@ WD.item({
     <fieldset aria-label="並べ方">
       <label><input type="radio" name="nx-web-design-lanes" value="lanes" checked>積む</label>
       <label><input type="radio" name="nx-web-design-lanes" value="columns">段組み</label>
-      <label><input type="radio" name="nx-web-design-lanes" value="grid">ふつうの格子</label>
+      <label><input type="radio" name="nx-web-design-lanes" value="even">ふつうの格子</label>
     </fieldset>`,
   css:`
     .nx-web-design-lanes{ --gap:6px; background:#f0f1ef; color:#131c28; }
@@ -85,7 +85,7 @@ WD.item({
     .nx-web-design-lanes .lanes.by-hand{ grid-auto-rows:1px; row-gap:0; }   /* 使えない時：1pxの行を作り、JavaScript が置く場所を決める */
     .nx-web-design-lanes .columns{ columns:3; column-gap:var(--gap); }
     .nx-web-design-lanes .columns li{ margin-bottom:var(--gap); break-inside:avoid; }
-    .nx-web-design-lanes .grid{ display:grid; grid-template-columns:repeat(3, 1fr); align-items:start; gap:var(--gap); }
+    .nx-web-design-lanes .even{ display:grid; grid-template-columns:repeat(3, 1fr); align-items:start; gap:var(--gap); }
 
     .nx-web-design-lanes li{ height:var(--h); padding:9px 10px; color:#fff; font:500 13px/1 "Space Grotesk", system-ui, sans-serif; font-variant-numeric:tabular-nums; }
     .nx-web-design-lanes .day{ color:#0b1622; }
@@ -463,7 +463,7 @@ WD.item({
   desc:'字の行を<b>見えない筒に巻きつけ</b>、送ると筒が回って、次の行が下から起き上がる。真ん中の行だけが正面を向くので、目が自然にそこへ行く。作品名・人名・言葉の一覧など、短い語を大きく見せたい時に。長い文や、早くさがしたい一覧には向かない。',
   prompt:'風の名前18個を、大きな明朝で円筒に巻いた一覧にして。1行20度ずつ rotateX で回し、translateZ で半径150pxの筒の表に置く。縦に送ると CSS の scroll-timeline で筒が回る。裏側の字は backface-visibility で消し、上下は地の色へとかして。1行ごとに scroll-snap で止める。動きを減らす設定では、ふつうの縦の一覧に。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@700&text=東風春一番貝寄花嵐薫青黒南白山背涼野分雁渡し金木枯ら空っ隙間朔北&display=swap">',
-  html:`<div class="view" tabindex="0" role="region" aria-label="風の名前。縦に送れます"><div class="stage"><ul></ul></div></div>`,
+  html:`<div class="view" tabindex="0" role="region" aria-label="風の名前。縦に送れます"><div class="frame"><ul></ul></div></div>`,
   css:`
     .nx-web-design-drum{ --ground:#c7dbe2; --ink:#0c2836; background:var(--ground); color:var(--ink); }
     .nx-web-design-drum .view{ position:relative; height:100%; overflow:hidden auto; scrollbar-width:none; }
@@ -476,8 +476,8 @@ WD.item({
       .nx-web-design-drum .view{ scroll-timeline:--nx-web-design-drum block; scroll-snap-type:y proximity; }
       .nx-web-design-drum .view::after{ content:""; display:block; height:918px; }              /* 17行 × 54px。送れる長さ */
       .nx-web-design-drum .stop{ position:absolute; top:calc(var(--i) * 54px); height:54px; scroll-snap-align:start; }
-      .nx-web-design-drum .stage{ position:sticky; top:0; height:300px; overflow:hidden; perspective:760px; mask:linear-gradient(transparent 2%, #000 38% 62%, transparent 98%); }
-      .nx-web-design-drum .stage::before{ content:""; position:absolute; inset:calc(50% - 33px) 22px; border-block:1px solid rgb(12 40 54 / .4); }
+      .nx-web-design-drum .frame{ position:sticky; top:0; height:300px; overflow:hidden; perspective:760px; mask:linear-gradient(transparent 2%, #000 38% 62%, transparent 98%); }
+      .nx-web-design-drum .frame::before{ content:""; position:absolute; inset:calc(50% - 33px) 22px; border-block:1px solid rgb(12 40 54 / .4); }
       .nx-web-design-drum ul{ position:absolute; inset:50% 0 auto; height:0; transform-style:preserve-3d; animation:nx-web-design-drum-spin linear both; animation-timeline:--nx-web-design-drum; }
       /* ここが主役：1行ずつ20度まわしてから、手前へ150px。これで、筒の表に貼りつく */
       .nx-web-design-drum li{ position:absolute; inset:-27px 0 auto; transform:rotateX(calc(var(--i) * -20deg)) translateZ(150px); backface-visibility:hidden; }
@@ -501,7 +501,7 @@ WD.item({
   prompt:'サイトの最初の画面を、桃色の地に「TIDE」の字の形の穴があき、海の写真が見えるようにして。縦に送ると、「I」の縦線の真ん中へ向かって字が1倍から40倍まで大きくなり、字の中を通りぬけたら写真が画面いっぱいになる。Canvas の destination-out でくりぬき、大きさは送った割合の指数で決める。動きを減らす設定では、拡大せずに切りかえて。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&text=TIDE&display=swap">',
   html:`
-    <div class="view" tabindex="0" role="region" aria-label="縦に送ると、字の中を通りぬけます"><div class="stage">
+    <div class="view" tabindex="0" role="region" aria-label="縦に送ると、字の中を通りぬけます"><div class="frame">
       <canvas class="photo" role="img" aria-label="空から見た、砂浜へ寄せる波"></canvas>
       <p class="after">引き潮　14:20<b>島まで、歩いて渡れます</b></p>
       <canvas class="cut" role="img" aria-label="TIDE"></canvas>
@@ -512,7 +512,7 @@ WD.item({
     .nx-web-design-through .view{ height:100%; overflow:hidden auto; scrollbar-width:none; }
     .nx-web-design-through .view::after{ content:""; display:block; height:900px; }
     .nx-web-design-through .view:focus-visible{ outline:2px solid var(--ink); outline-offset:-4px; }
-    .nx-web-design-through .stage{ position:sticky; top:0; height:100%; min-height:300px; overflow:hidden; }
+    .nx-web-design-through .frame{ position:sticky; top:0; height:100%; min-height:300px; overflow:hidden; }
     .nx-web-design-through canvas{ position:absolute; inset:0; width:100%; height:100%; }
     .nx-web-design-through .photo{ object-fit:cover; }
     .nx-web-design-through p{ position:absolute; margin:0; font-size:12.5px; }
