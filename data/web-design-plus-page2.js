@@ -445,17 +445,18 @@ wait({
     let shown = 0, left = 0, busy = false;
 
     const put = (i) => { shown = i; photos.forEach((p, k) => p.classList.toggle('ir-on', k === i)); [stop.textContent, title.textContent] = SHOTS[i]; };
-    // 羽根の位置：out＝開き（中心から先までの長さ）、twist＝回した角度。先を70度の向きへずらすと、となりの羽根とすき間なくつながり、穴が九角形になる
-    const at = (n, out, twist) => `rotate(${n * 40 + twist}deg) translate(${out * .342}px, ${out * -.94}px)`;
+    // 羽根の位置：out＝開き（中心から先までの長さ）、twist＝回した角度。先を70度の向きへずらすと、となりの羽根とすき間なくつながり、穴が九角形になる。
+    // 先は、中心を少し（5px）行きすぎた所まで入れて、閉じ切った時に、まん中の穴を残さない
+    const at = (n, out, twist) => `rotate(${n * 40 + twist}deg) translate(${out * .342 - 5}px, ${out * -.94 - 2}px)`;
     const turn = (from, to, time) => Promise.all([...blades.children].map((b, n) => b.animate([{ transform:at(n, ...from) }, { transform:at(n, ...to) }], { ...time, fill:'forwards' }).finished));
     const wide = () => Math.hypot(root.clientWidth / 2, 125) * 1.07 + 6;   // 羽根が画面から出切る長さ
     const fire = async () => {
       left = Math.min(left + 1, busy ? 1 : 2); if (busy) return; busy = true;
       for (let rate = 1; left && root.isConnected; rate = 1.5){                      // rate＝続けて切る時の速さ
         const next = (shown + 1) % photos.length; left--; await ready[next];
-        if (!calm) await turn([wide(), -46], [-3, 0], { duration:450 / rate, easing:'cubic-bezier(.6,0,.4,1)' });
+        if (!calm) await turn([wide(), -46], [0, 0], { duration:450 / rate, easing:'cubic-bezier(.6,0,.4,1)' });
         put(next);
-        if (!calm) await turn([-3, 0], [wide(), -46], { duration:700 / rate, delay:70, easing:'cubic-bezier(.4,0,.1,1)' });
+        if (!calm) await turn([0, 0], [wide(), -46], { duration:700 / rate, delay:70, easing:'cubic-bezier(.4,0,.1,1)' });
       }
       busy = false;
     };
