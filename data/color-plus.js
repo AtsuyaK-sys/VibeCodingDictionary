@@ -96,8 +96,8 @@ WD.item({
     .fe-tcy.lie .n{ text-combine-upright:none; }   /* 比べるため：何もしない縦書き */
 
     /* 開いた時に、寝ていた数字が起き上がる */
-    .fe-tcy:not(.lie) .n{ display:inline-block; animation:fe-tcy-rise .7s .5s cubic-bezier(.65,0,.35,1) backwards; }
-    .fe-tcy:not(.lie) .n + .n{ animation-delay:.7s; }
+    .fe-tcy:not(.lie) .n{ display:inline-block; animation:fe-tcy-rise .7s var(--wait, .5s) cubic-bezier(.65,0,.35,1) backwards; }
+    .fe-tcy:not(.lie) .n + .n{ animation-delay:calc(var(--wait, .5s) + .2s); }
     @keyframes fe-tcy-rise{ from{ transform:rotate(90deg); } }
 
     .fe-tcy{ background:var(--wine); color:var(--skin); font-family:"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; font-weight:500; }
@@ -118,7 +118,10 @@ WD.item({
     @container (min-width:400px){ .fe-tcy article{ right:56px; } .fe-tcy .day{ margin-right:44px; } .fe-tcy .day + p{ margin-right:36px; } }
     @media (prefers-reduced-motion:reduce){ .fe-tcy .n{ animation:none !important; } }`,
   js:(root) => {
-    root.addEventListener('change', (e) => root.classList.toggle('lie', e.target.value === 'lie'));
+    root.addEventListener('change', (e) => {
+      root.style.setProperty('--wait', '0s');   // 押した時は、待たずに起き上がる
+      root.classList.toggle('lie', e.target.value === 'lie');
+    });
   },
   source:[['Web Platform Status（text-combine-upright）', 'https://webstatus.dev/features/text-combine-upright'], ['MDN text-combine-upright', 'https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/text-combine-upright']], checked:SEEN,
   meta:[['使えるブラウザ', '2022年3月から、主なブラウザの全部で使える']],
@@ -385,7 +388,7 @@ WD.add('theory', { title:'色を、画面の中で働かせる', note:'色は、
 /* ---------- 7. OKLCH ---------- */
 WD.item({
   cls:'fe-oklch', name:'明るさをそろえて、色を選ぶ（OKLCH）', en:'OKLCH perceptual lightness', tags:['OKLCH','色数の多い画面'], hint:'左下を押す',
-  desc:'HSL の「明るさ」は、数字が同じでも、<b>黄や水色は明るく、青は暗く見える</b>。OKLCH の1つ目の数字は、見た目の明るさに近い。そろえておけば、色を何色に増やしても、上の白い字が同じように読める。小さい本文をのせるなら、明るさは55%以下に。分類の色や、色ちがいの商品に。',
+  desc:'HSL の「明るさ」は、数字が同じでも、<b>黄や水色は明るく、青は暗く見える</b>。OKLCH の1つ目の数字は、見た目の明るさに近い。そろえておけば、色を何色に増やしても、上の白い字が同じように読める。小さい本文をのせる時は、明るさ55%以下・あざやかさ0.1以下が目安。分類の色や、色ちがいの商品に。',
   prompt:'絹糸の色見本を、24色ならべて。上の段は hsl(色相 60% 60%)、下の段は oklch(60% 0.1 色相) で、色相だけを15度ずつ変えて。どちらの段にも、同じ大きな白い字を重ねて、読みやすさを比べられるようにして。ボタンを押すと、色を抜いて「明るさだけ」にして見せて。',
   html:`
     <section class="one"><h5>HSL<span>明るさ 60%</span></h5><p>きぬいと</p></section>
@@ -773,6 +776,7 @@ WD.item({
       root.querySelector('p').textContent = text;
       root.querySelector(`[value="${name}"]`).checked = true;
       const base = root.getBoundingClientRect(), names = ['title', 'ink', 'ground'];
+      root.querySelectorAll('li i').forEach((dot) => dot.getAnimations().forEach((a) => a.cancel()));   // 動いている途中で替えた時も、もとの場所から測る
       palette().forEach(([color, [x, y]], k) => {
         const row = root.querySelectorAll('li')[k], dot = row.firstChild, at = dot.getBoundingClientRect();
         root.style.setProperty('--' + names[k], hex(color));
