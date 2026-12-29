@@ -26,11 +26,11 @@ WD.item({
     .fe-price :is(header, footer, .yen){ display:flex; justify-content:space-between; align-items:baseline; margin:0; }
     .fe-price .count{ margin-right:2px; font:400 22px/1 "Instrument Serif", "Times New Roman", serif; }
     .fe-price .yen{ align-items:center; gap:14px; margin-top:2px; }
-    .fe-price .yen b{ font:400 clamp(42px, 14cqw, 62px)/1.15 "Instrument Serif", "Times New Roman", serif; letter-spacing:-.03em; }
+    .fe-price .yen b{ font:400 clamp(42px, 14cqw, 54px)/1.15 "Instrument Serif", "Times New Roman", serif; letter-spacing:-.03em; }
     .fe-price .yen i{ flex:1; height:1px; background:var(--ink); }
 
     /* --fe-price-a と -b は、2つのつまみの場所（0〜1） */
-    .fe-price .chart{ position:relative; height:134px; margin-top:10px; border-bottom:1px solid var(--faint); cursor:ew-resize; touch-action:pan-y; user-select:none; -webkit-user-select:none; }
+    .fe-price .chart{ position:relative; height:130px; margin-top:10px; border-bottom:1px solid var(--faint); cursor:ew-resize; touch-action:pan-y; user-select:none; -webkit-user-select:none; }
     .fe-price .rooms{ position:absolute; inset:0; display:flex; align-items:flex-end; color:var(--faint); pointer-events:none; }
     .fe-price .rooms.in{ color:var(--sea); clip-path:inset(0 calc(100% - 100% * var(--fe-price-b)) 0 calc(100% * var(--fe-price-a))); }
     .fe-price .rooms i{ flex:1; background:linear-gradient(currentColor, currentColor) 50% / 2px 100% no-repeat; }
@@ -990,7 +990,7 @@ WD.item({
     .fe-bulk header{ display:flex; justify-content:space-between; align-items:center; height:44px; padding-right:20px; font-size:12.5px; }
     .fe-bulk label{ display:flex; align-items:center; height:100%; padding:0 20px; cursor:pointer; }
 
-    .fe-bulk input{ flex:none; position:relative; width:17px; height:17px; margin:0 17px 0 0; appearance:none; border:1px solid var(--ink); border-radius:0; background:none; cursor:pointer; }
+    .fe-bulk input{ flex:none; position:relative; width:17px; height:17px; margin:0 13px 0 0; appearance:none; border:1px solid var(--ink); border-radius:0; background:none; cursor:pointer; }
     .fe-bulk input:is(:checked, :indeterminate){ border-color:var(--wine); background:var(--wine); }
     .fe-bulk input:checked::after{ content:""; position:absolute; left:5px; top:1px; width:4px; height:9px; border:solid #fff; border-width:0 1.5px 1.5px 0; rotate:42deg; }
     /* 一部だけ選んでいる時の、横線の印 */
@@ -999,10 +999,10 @@ WD.item({
     .fe-bulk li{ height:46px; overflow:hidden; box-shadow:inset 0 1px 0 var(--line); transition:background-color .25s; }
     .fe-bulk li:has(:checked){ background:#e8dde0; }
     .fe-bulk li label{ height:46px; }
-    .fe-bulk li b{ width:78px; font:400 31px/1 "Italiana", Didot, "Times New Roman", serif; letter-spacing:-.02em; translate:0 -2px; }
+    .fe-bulk li b{ width:75px; font:400 31px/1 "Italiana", Didot, "Times New Roman", serif; letter-spacing:-.02em; translate:0 -2px; }
     .fe-bulk li span{ flex:1; white-space:nowrap; }
     .fe-bulk li small{ font-size:12.5px; white-space:nowrap; }
-    .fe-bulk .hold small::before{ content:"取り置き"; margin-right:8px; color:var(--wine); font-weight:700; }
+    .fe-bulk .hold small::before{ content:"取り置き"; margin-right:6px; color:var(--wine); font-size:12px; font-weight:700; }
     .fe-bulk .empty{ padding:40px 20px; }
 
     /* ここが主役：ふだんは枠の下に隠れていて、選んだ時だけ上がってくる */
