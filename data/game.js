@@ -217,7 +217,7 @@ TABS.push({
   sections:[
     { title:'Webゲーム向け（JavaScript）', layout:'rows', items:[
       { name:'素のCanvas＋JavaScript', en:'HTML5 Canvas', tags:['依存なし','学習向き'], desc:'ライブラリなしでも1ファイルのHTMLでゲームが作れる。この辞典の見本もすべて素のCanvas。小さなゲームならこれが一番手軽。', prompt:'外部ライブラリを使わず、1つのHTMLファイル（Canvas＋JavaScript）だけで動く〇〇ゲームを作って。' },
-      { name:'Phaser', en:'phaser.io', tags:['2D定番','物理入り'], url:'https://phaser.io/', desc:'2Dゲームの定番フレームワーク。シーン管理・スプライト・アニメーション・物理（Arcade/Matter）・タイルマップ・音・入力がすべて揃う。', prompt:'Phaser 3でプラットフォーマーを作って。Arcade物理、タイルマップ（Tiled）、プレイヤーアニメーション、コイン収集、カメラ追従。' },
+      { name:'Phaser', en:'phaser.io', tags:['2D定番','物理入り'], url:'https://phaser.io/', desc:'2Dゲームの定番フレームワーク。シーン管理・スプライト・アニメーション・物理（Arcade/Matter）・タイルマップ・音・入力がすべて揃う。', prompt:'Phaser 4でプラットフォーマーを作って。Arcade物理、タイルマップ（Tiled）、プレイヤーアニメーション、コイン収集、カメラ追従。', source:[['Phaser：v4.3.0（2026年12月10日）', 'https://phaser.io/download/release/v4.3.0']], checked:'2026年12月29日' },
       { name:'KAPLAY（旧Kaboom.js）', en:'kaplayjs.com', tags:['超簡単','初心者向け'], url:'https://kaplayjs.com/', desc:'短いコードでゲームが作れる初心者向けライブラリ。ゲームジャムやプロトタイプに。' },
       { name:'PixiJS', en:'pixijs.com', tags:['高速2D描画'], url:'https://pixijs.com/', desc:'WebGL/WebGPUによる高速な2D描画エンジン。大量のスプライトやエフェクトに強い（ゲームの仕組みは自分で書く）。' },
       { name:'Three.js / Babylon.js', en:'3D', tags:['3D'], url:'https://threejs.org/', desc:'ブラウザで3Dゲーム。Three.jsは描画中心、Babylon.jsはゲームエンジン寄りで物理やGUIも内蔵。' },
