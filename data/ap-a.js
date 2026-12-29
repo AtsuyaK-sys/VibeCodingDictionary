@@ -190,7 +190,7 @@ TABS.push({ id:'store', label:'ストア公開', icon:'🏪',
     C('触って理解する', [
       { name:'App Store に出すまで', en:'App Store release steps', h:440, tags:['流れ','iPhone'],
         init:(el) => stepper(el, APPLE_STEPS, { title:'App Store 公開の流れ（Google Play もほぼ同じ）' }),
-        desc:'ストアに出すには、<b>開発者登録 → アプリの情報 → スクリーンショット → プライバシーの申告 → テスト配信 → 審査 → 公開</b>の順に進みます。一番時間がかかるのは情報と画像の準備。Google Play は登録料が1回25ドルで、<b>個人の新しいアカウントは一定人数・一定期間のクローズドテスト</b>が必要です（条件は公式で確認）。',
+        desc:'ストアに出すには、<b>開発者登録 → アプリの情報 → スクリーンショット → プライバシーの申告 → テスト配信 → 審査 → 公開</b>の順に進みます。一番時間がかかるのは情報と画像の準備。Google Play は登録料が1回25ドルで、<b>2023年11月13日より後に作った個人のアカウントは、12人以上・14日続けてのクローズドテスト</b>が必要です。',
         prompt:'Expo で作ったアプリを App Store と Google Play に初めて出したい。EAS Build と EAS Submit を使った手順、必要な画像サイズ、プライバシーポリシーに書くこと、審査で落ちないためのチェックリストを順番に教えて。' },
       { name:'審査で落ちやすいポイント', en:'Common rejection reasons', h:470, tags:['審査','体験','チェック'],
         demo:'<div class="kt"><span class="kt-lbl">対策済みの項目にチェック</span><div class="cks ap-cks col"></div><div class="kt-verdict res"></div></div>',
@@ -210,7 +210,7 @@ TABS.push({ id:'store', label:'ストア公開', icon:'🏪',
         prompt:'日本向けのiPhoneアプリでサブスク（月額500円）を売りたい。スマホ新法の施行後に選べる方法（App Store の決済・代替決済・Webの購入ページへのリンク）それぞれの手数料と手取り、実装の手間、利用者の使いやすさを最新の公式情報で比較して。' },
     ], null, true),
     { title:'App Store と Google Play の違い', note:'料金・ルールは変わることがあります。<b>最新は各公式（App Store Connect・Play Console のヘルプ）</b>で確認しましょう。',
-      table:{ head:['', 'App Store（Apple）', 'Google Play'], rows:[['開発者登録', '年額99ドル', '1回だけ25ドル'], ['必要なもの', 'iPhone アプリのビルドに Mac（EAS なら不要）', 'Windows・Mac どちらでも'], ['テスト配信', 'TestFlight', '内部テスト・クローズドテスト（個人の新規アカウントは条件あり）'], ['審査', '人による審査。多くは1〜2日', '自動＋人。数時間〜数日'], ['手数料（デジタル商品）', '日本は経路により5〜26%（条件で低い率あり）', '15%または30%が基本（条件・地域で異なる）'], ['プライバシー', 'プライバシーラベル・トラッキングの許可（ATT）', 'データセーフティ セクション'], ['公開の方法', '手動・自動・段階的', '段階的公開（％を指定）']] } },
+      table:{ head:['', 'App Store（Apple）', 'Google Play'], rows:[['開発者登録', '年額99ドル', '1回だけ25ドル'], ['必要なもの', 'iPhone アプリのビルドに Mac（EAS なら不要）', 'Windows・Mac どちらでも'], ['テスト配信', 'TestFlight', '内部テスト・クローズドテスト（個人の新規アカウントは条件あり）'], ['審査', '人による審査。多くは1〜2日', '自動＋人。数時間〜数日'], ['手数料（デジタル商品）', '日本は経路により5〜26%（条件で低い率あり）', '日本は2026年9月30日から、年100万ドルまで10%＋Play の決済5%（超える分や、ほかの地域は異なる）'], ['プライバシー', 'プライバシーラベル・トラッキングの許可（ATT）', 'データセーフティ セクション'], ['公開の方法', '手動・自動・段階的', '段階的公開（％を指定）']] } },
     S('ストア公開の用語', [
       T('App Store Connect', 'App Store Connect', 'Apple のアプリ管理画面。情報の登録・審査の提出・売上の確認。'),
       T('Google Play Console', 'Play Console', 'Google のアプリ管理画面。'),
@@ -228,6 +228,6 @@ TABS.push({ id:'store', label:'ストア公開', icon:'🏪',
   ]});
 
 VD.annotate(TABS, {
-  'App Store に出すまで': { source:[['Google Play Console への登録（ヘルプ）', 'https://support.google.com/googleplay/android-developer/answer/6112435?hl=en']], checked:'2026年12月21日', verify:'確かめたのは Google Play の登録料（1回25ドル）と、個人のアカウントにテストの条件があることです。テストの人数・期間は確かめていません。' },
+  'App Store に出すまで': { source:[['Google Play Console への登録（ヘルプ）', 'https://support.google.com/googleplay/android-developer/answer/6112435?hl=en'], ['個人の新しいアカウントのテストの条件（ヘルプ）', 'https://support.google.com/googleplay/android-developer/answer/14151465?hl=en'], ['Google Play のサービス手数料（ヘルプ）', 'https://support.google.com/googleplay/android-developer/answer/112622?hl=en'], ['Google Play の手数料の変更と開始日（ヘルプ）', 'https://support.google.com/googleplay/android-developer/answer/16954621?hl=en']], checked:'2026年12月29日' },
 });
 })();
