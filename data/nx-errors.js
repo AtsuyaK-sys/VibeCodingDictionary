@@ -24,7 +24,7 @@ const CSS = `<style>
 .nx-errors-rows code, .nx-errors .kt-verdict code{ font:13px/1.6 var(--mono); overflow-wrap:anywhere; }
 .nx-errors-rows .bad{ background:color-mix(in srgb, var(--bad) 9%, var(--surface)); }
 .nx-errors-rows .good{ background:color-mix(in srgb, var(--ok) 10%, var(--surface)); }
-.nx-errors-term{ margin:0; padding:12px 16px; border-radius:4px; background:#1f2328; color:#e8ebee; font:13px/1.75 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere; }
+.nx-errors pre.nx-errors-term{ max-height:none; margin:0; padding:12px 16px; border-radius:4px; background:#1f2328; color:#e8ebee; font:13px/1.75 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere; }
 .nx-errors-term mark{ background:#efbb35; color:#1f2328; border-radius:2px; padding:0 3px; }
 @media (max-width:480px){ .nx-errors.kt{ padding:12px; } .nx-errors-rows > div{ grid-template-columns:minmax(0, 1fr); } }
 </style>`;

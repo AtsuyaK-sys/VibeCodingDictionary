@@ -10,7 +10,7 @@ const css = (more = '') => `<style>.nx-git-terminal .kt-btn, .nx-git-terminal .k
 /* ================= Gitの基本 ================= */
 NX.add('git', { title:'調べる：いつ・だれが・なぜ変えたか', note:'「前は動いていたのに」という時に使う道具です。どれも読むだけなので、ファイルは変わりません（bisect は、調べる間だけ過去の状態を開きます）。', layout:'cards lg', items:[
   { name:'壊れたコミットを、半分ずつ探す（bisect）', en:'git bisect', wide:true, h:380, tags:['体験', '原因さがし'],
-    hint:'画面を見て「動く」「壊れている」を押す',
+    hint:'動くか、壊れているかを押す',
     demo:css(`.nx-git-terminal-bis{ display:grid; grid-template-columns:repeat(8, minmax(0, 1fr)); gap:4px; }
 .nx-git-terminal-bis span{ display:grid; place-items:center; min-height:38px; border-radius:4px; background:var(--surface); color:var(--text); font:700 13px var(--mono); }
 .nx-git-terminal-bis .now{ outline:3px solid var(--accent); outline-offset:-3px; }
