@@ -188,8 +188,8 @@ WD.item({
     /* ここが主役：閉じた欄と、開いた中身（::picker）の両方を、自分のCSSで描く */
     @supports (appearance:base-select){
       .fe-ink select, .fe-ink ::picker(select){ appearance:base-select; }
-      .fe-ink ::picker(select){ display:grid; grid-template-columns:repeat(4, 1fr); gap:0 10px; width:anchor-size(width); padding:14px 0 0; border:0; background:#f1f4f3; opacity:0; transition:opacity .25s, display .25s allow-discrete, overlay .25s allow-discrete; }
-      .fe-ink ::picker(select):popover-open{ opacity:1; }
+      .fe-ink ::picker(select){ grid-template-columns:repeat(4, 1fr); gap:0 10px; width:anchor-size(width); padding:14px 0 0; border:0; background:#f1f4f3; opacity:0; transition:opacity .25s, display .25s allow-discrete, overlay .25s allow-discrete; }
+      .fe-ink ::picker(select):popover-open{ display:grid; opacity:1; }   /* display は、開いている時だけ。いつも付けると、透明な中身が欄をふさぐ */
       @starting-style{ .fe-ink ::picker(select):popover-open{ opacity:0; } }
       .fe-ink ::picker-icon{ content:""; width:9px; height:9px; margin:0 4px 5px 0; border:solid var(--text); border-width:0 1px 1px 0; rotate:45deg; }
       .fe-ink option::checkmark{ display:none; }
@@ -211,7 +211,7 @@ WD.item({
     .fe-ink [value=budo], .fe-ink:has([value=budo]:checked){ --ink:#5a1f4c; }
 
     .fe-ink label{ display:block; font-size:12px; line-height:1.5; }
-    .fe-ink .letter{ margin:14px 0 6px -4px; background:linear-gradient(100deg, var(--ink), color-mix(in oklab, var(--ink) 62%, #f1f4f3) 42%, var(--ink) 70%); background-clip:text; -webkit-background-clip:text; color:var(--ink); -webkit-text-fill-color:transparent; font:600 88px/1.05 "Klee One", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.02em; }
+    .fe-ink .letter{ margin:14px 0 6px; background:linear-gradient(100deg, var(--ink), color-mix(in oklab, var(--ink) 62%, #f1f4f3) 42%, var(--ink) 70%); background-clip:text; -webkit-background-clip:text; color:var(--ink); -webkit-text-fill-color:transparent; font:600 88px/1.05 "Klee One", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.02em; }
     .fe-ink small{ font-size:12px; }
     .fe-ink select:focus-visible{ outline:2px solid var(--text); outline-offset:0; }
     @media (prefers-reduced-motion:reduce){ .fe-ink option i, .fe-ink ::picker(select){ transition:none; } }`,
@@ -585,7 +585,7 @@ WD.item({
     const list = root.querySelector('ul'), sheet = root.querySelector('figure'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const put = (at, text) => { sheet.querySelector(at).textContent = text; };
     const real = list.offsetWidth - list.clientWidth;   // この端末の帯の幅。0なら、浮いて出る帯
-    put('small', real ? `実物は幅${real}px` : 'この画面では浮く帯');
+    put('small', real ? `実物は幅${real}px` : 'この画面では動かない');
 
     // 見本のため：いま送った所と、つまみの長さを測って、拡大図に写す
     const draw = () => {
@@ -638,7 +638,7 @@ WD.item({
     .fe-print ol{ position:relative; margin:0; padding:0 0 0 36px; font-size:13px; line-height:1.5; }
     .fe-print .link{ position:absolute; left:18px; bottom:5px; margin:0; font-size:13px; }
     .fe-print a{ display:inline-block; color:inherit; line-height:44px; text-underline-offset:4px; }
-    .fe-print article button{ position:absolute; left:108px; bottom:5px; min-height:44px; padding:0 18px; border:solid transparent; border-width:6px 0; border-radius:2px / 8px; background:#14211d padding-box; color:#fff; font-size:13px; font-weight:700; cursor:pointer; }
+    .fe-print article button{ position:absolute; left:108px; bottom:5px; min-height:44px; padding:0 12px; border:solid transparent; border-width:6px 0; border-radius:2px / 8px; background:#14211d padding-box; color:#fff; font-size:13px; font-weight:700; cursor:pointer; }
 
     /* ここが主役：印刷する時だけ効く。消す物・黒い字・リンクの住所 */
     @media print{
