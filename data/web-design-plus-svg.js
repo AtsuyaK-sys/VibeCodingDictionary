@@ -587,5 +587,84 @@ WD.item({
     return () => size.disconnect();
   },
 }),
+
+/* ---------- 9. アイソメトリック ---------- */
+WD.item({
+  cls:'fe-iso', name:'ななめ上から見た立体の絵（アイソメトリック）', en:'isometric illustration (SVG symbol + use)', tags:['SVG','図解'], hint:'階を選ぶ',
+  desc:'遠くの物も小さくしない、<b>建築の図のような立体の描き方</b>。1階ぶんの絵を1つ描き、<code>&lt;use&gt;</code> で同じ絵を積めば建物になる。どの階も同じ形なので、数や色を後から替えられる。館内の案内、製品の中身、しくみの説明に。',
+  prompt:'図書館の館内案内で、6階建ての建物を、ななめ上から見た細い線の図（アイソメトリック）で描いて。1階ぶんの床・間取り・ガラスを symbol に1回だけ描き、use で16pxずつ上へ6つ積む。階を選ぶと、それより上が0.6秒で持ち上がり、選んだ階だけ明るい色になって、大きな階の数字と部屋の名前が出る。',
+  head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300&display=swap&text=123456">`,
+  html:`
+    <svg class="house" viewBox="-12 -34 176 226" role="img" aria-label="6階建ての図書館を、ななめ上から見た図">
+      <!-- 1階ぶんの絵。描くのは、この1回だけ -->
+      <symbol id="fe-iso-floor" overflow="visible">
+        <path class="fe-iso-line fe-iso-slab" d="M66 0L138.7 42L86.8 72L14 30zM138.7 42L86.8 72L14 30L14 32.4L86.8 74.4L138.7 44.4zM86.8 72L86.8 74.4"/>
+        <path class="fe-iso-line fe-iso-thin" d="M67.7 7L93.7 22L81.6 29L55.6 14zM71.2 9L59.1 16M74.3 10.8L62.2 17.8M77.4 12.6L65.3 19.6M80.5 14.4L68.4 21.4M83.7 16.2L71.5 23.2M86.8 18L74.7 25M89.9 19.8L77.8 26.8M65.1 12.5L87.7 25.5M40 15L64.3 29M74.7 35L85.1 41M111 26L95.4 35M86.8 40L85.1 41M111 34L119.7 39L114.5 42L105.8 37zM100.6 40L109.3 45L104.1 48L95.4 43zM40 25L48.7 30L43.5 33L34.8 28zM53.9 33L62.5 38L57.3 41L48.7 36zM69.5 42L78.1 47L72.9 50L64.3 45zM85.1 51L93.7 56L88.5 59L79.9 54zM66 0L66 -17M66 -17L138.7 25M66 -17L14 13"/>
+        <path class="fe-iso-line fe-iso-glass" d="M138.7 42L86.8 72L86.8 55L138.7 25zM86.8 72L14 30L14 13L86.8 55z"/>
+        <path class="fe-iso-line fe-iso-thin" d="M138.7 42L138.7 25M134.4 44.5L134.4 27.5M130.1 47L130.1 30M125.8 49.5L125.8 32.5M121.4 52L121.4 35M117.1 54.5L117.1 37.5M112.8 57L112.8 40M108.4 59.5L108.4 42.5M104.1 62L104.1 45M99.8 64.5L99.8 47.5M95.4 67L95.4 50M91.1 69.5L91.1 52.5M86.8 72L86.8 55M14 30L14 13M19.2 33L19.2 16M24.4 36L24.4 19M29.6 39L29.6 22M34.8 42L34.8 25M40 45L40 28M45.2 48L45.2 31M50.4 51L50.4 34M55.6 54L55.6 37M60.8 57L60.8 40M66 60L66 43M71.2 63L71.2 46M76.4 66L76.4 49M81.6 69L81.6 52M138.7 36.9L86.8 66.9M86.8 66.9L14 24.9"/>
+      </symbol>
+      <path class="fe-iso-line fe-iso-thin" transform="translate(0 100)" d="M133.5 47L86.8 74M134.7 48.6L88.7 75.1M135.8 50.1L90.6 76.2M136.9 51.6L92.5 77.3M138.1 53.2L94.4 78.4M139.2 54.8L96.3 79.5M140.3 56.3L98.2 80.6M141.4 57.9L100.1 81.7M142.6 59.4L102 82.8M143.7 61L103.9 83.9M144.8 62.5L105.8 85M145.9 64L107.7 86.1M147.1 65.6L109.6 87.2M148.2 67.2L111.6 88.3M149.3 68.7L113.5 89.4M150.4 70.2L115.4 90.5"/>
+      <g class="floors"></g>
+    </svg>
+    <div class="say" aria-live="polite"><b></b><p></p></div>
+    <fieldset><legend>階</legend></fieldset>`,
+  css:`
+    .fe-iso{ --brick:#a4442d; --cream:#fbeee3; background:var(--brick); color:var(--cream); }
+    .fe-iso .house{ position:absolute; left:0; top:0; width:178px; height:230px; }
+
+    /* ここが主役：use は同じ絵を置くだけ。色は CSS変数で、置いた所ごとに替えられる */
+    .fe-iso .floor{ --fill:var(--brick); --line:var(--cream); cursor:pointer; transition:translate .6s cubic-bezier(.65,0,.35,1); animation:fe-iso-pile .5s cubic-bezier(.2,.7,.1,1) calc(var(--i) * 90ms) backwards; }
+    .fe-iso .floor.on{ --fill:var(--cream); --line:var(--brick); }
+    .fe-iso .floor.up{ translate:0 -30px; }
+    @keyframes fe-iso-pile{ from{ opacity:0; transform:translateY(-26px); } }
+
+    /* use の中の絵には「.fe-iso path」のような、親をたどる書き方は届かない。1つの名前だけで指す */
+    .fe-iso-line{ fill:none; stroke:var(--line, var(--cream)); stroke-width:.8; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+    .fe-iso-thin{ stroke-width:.5; }
+    .fe-iso-slab{ fill:var(--fill); }
+    .fe-iso-glass{ fill:var(--fill); fill-opacity:.45; }
+
+    .fe-iso .say{ position:absolute; left:min(182px, 62%); top:10px; }
+    .fe-iso .say b{ display:block; font:300 112px/1 Jost, "Century Gothic", "Yu Gothic UI", sans-serif; letter-spacing:-.05em; }
+    .fe-iso .say p{ margin:2px 0 0 4px; font-size:13px; line-height:1.6; white-space:nowrap; }
+    .fe-iso fieldset{ position:absolute; left:calc(min(182px, 62%) - 4px); right:8px; bottom:6px; display:grid; grid-template-columns:repeat(3, 1fr); min-width:0; max-width:170px; margin:0; padding:0; border:0; }
+    .fe-iso legend{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .fe-iso label{ position:relative; display:grid; place-items:center start; padding-left:8px; height:38px; font-size:13px; cursor:pointer; }
+    .fe-iso input{ appearance:none; position:absolute; inset:0; margin:0; cursor:pointer; }
+    .fe-iso label:has(:checked) span{ border-bottom:1px solid; }
+    .fe-iso input:focus-visible{ outline:2px solid var(--cream); outline-offset:-3px; }
+    @media (prefers-reduced-motion:reduce){ .fe-iso *{ transition:none !important; animation:none !important; } }`,
+  js:(root) => {
+    const rooms = ['受付・喫茶', '雑誌・新聞', '小説・詩', '学習室', '音の資料', '眺めのいい席'];
+    const NS = 'http://www.w3.org/2000/svg', box = root.querySelector('.floors'), list = root.querySelector('fieldset');
+    // 同じ絵を、16ずつ上へずらして積む（下の階から順に）
+    const floors = rooms.map((name, i) => {
+      const g = document.createElementNS(NS, 'g'), use = document.createElementNS(NS, 'use');
+      use.setAttribute('href', '#fe-iso-floor');
+      use.setAttribute('y', 100 - i * 16);
+      g.setAttribute('class', 'floor');
+      g.style.setProperty('--i', i);
+      g.append(use);
+      box.append(g);
+      list.insertAdjacentHTML('beforeend', '<label><input type="radio" name="fe-iso" value="' + (i + 1) + '" aria-label="' + (i + 1) + '階　' + name + '"><span>' + (i + 1) + '階</span></label>');
+      g.addEventListener('click', () => pick(i));
+      return g;
+    });
+    const pick = (n) => {
+      root.querySelectorAll('input')[n].checked = true;
+      floors.forEach((g, i) => { g.classList.toggle('on', i === n); g.classList.toggle('up', i > n); });
+      root.querySelector('.say b').textContent = n + 1;
+      root.querySelector('.say p').textContent = rooms[n];
+    };
+    list.addEventListener('change', (e) => { clearTimeout(first); pick(e.target.value - 1); });
+
+    // 開いた時は、積み上がってから3階を開いて見せる
+    const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    pick(5);
+    const first = setTimeout(() => pick(2), calm ? 0 : 1200);
+    return () => clearTimeout(first);
+  },
+}),
 ] });
 })();
