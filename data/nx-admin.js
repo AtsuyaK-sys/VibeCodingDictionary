@@ -78,7 +78,7 @@ const CITY = [['東京', 'Asia/Tokyo'], ['シンガポール', 'Asia/Singapore']
 const local = (t, tz) => { const p = {}; new Intl.DateTimeFormat('en-US', { timeZone:tz, year:'numeric', month:'numeric', day:'numeric', hour:'numeric', minute:'2-digit', hourCycle:'h23' }).formatToParts(new Date(t)).forEach((x) => { p[x.type] = x.value; }); return { mo:+p.month, d:+p.day, h:+p.hour, mi:p.minute }; };
 NX.add('schedule', { title:'日数と時差を数える', note:'AI が数えまちがえやすい所を、計算で出します。', layout:'cards lg', items:[
   { name:'「5営業日以内」はいつまで？', en:'Business-day deadline', wide:true, stage:'free', tags:['体験','最重要'],
-    demo:D('<div class="nx-admin-f"><label>始まりの日<input class="kt-in d" type="date" value="2027-04-26"></label><label><span>営業日の数<output class="no"></output></span><input type="range" class="n" min="1" max="20" value="5"></label><label>会社の休み（例：4/30, 5/6）<input class="kt-in o" type="text" value="4/30"></label></div><ul class="nx-admin-l ls"></ul>'),
+    demo:D('<div class="nx-admin-f"><label>始まりの日<input class="kt-in d" type="date" value="2027-04-26"></label><label><span>営業日の数<output class="no"></output></span><input aria-label="営業日の数" type="range" class="n" min="1" max="20" value="5"></label><label>会社の休み（例：4/30, 5/6）<input class="kt-in o" type="text" value="4/30"></label></div><ul class="nx-admin-l ls"></ul>'),
     init:(el) => { const d = $(el, '.d'), n = $(el, '.n'), o = $(el, '.o'), ls = $(el, '.ls'); if (!d || !n || !o || !ls) return () => {};
       return watch(el, 'input', () => { const t0 = parseDay(d.value), N = +n.value; $(el, '.no').textContent = N + ' 日'; if (isNaN(t0)) return verdict($(el, '.res'), 'warn', '始まりの日を入れてください。');
         const own = new Set((o.value.normalize('NFKC').match(/\d{1,2}\/\d{1,2}/g) || [])), skip = []; let t = t0, k = 0;
@@ -90,7 +90,7 @@ NX.add('schedule', { title:'日数と時差を数える', note:'AI が数えま�
     prompt:'（日付）から数えて（数）営業日目を計算して。始まりの日は数えない。土日と日本の祝日、会社の休み（日付）を飛ばす。頭の中で数えず、プログラムで計算して、飛ばした日の一覧も見せて。最後に「〇月〇日（曜日）まで」の1行にして。',
     source:[['内閣府：「国民の祝日」について', 'https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html']], checked:CK },
   { name:'海外の人とそろう時間をさがす', en:'Overlap across time zones', wide:true, stage:'free', tags:['体験'],
-    demo:D('<div class="nx-admin-f"><label>日本の日付<input class="kt-in d" type="date" value="2027-01-20"></label><label><span>日本の時刻<output class="ho"></output></span><input type="range" class="h" min="0" max="23" value="17"></label></div><ul class="nx-admin-l ls"></ul>'),
+    demo:D('<div class="nx-admin-f"><label>日本の日付<input class="kt-in d" type="date" value="2027-01-20"></label><label><span>日本の時刻<output class="ho"></output></span><input aria-label="日本の時刻" type="range" class="h" min="0" max="23" value="17"></label></div><ul class="nx-admin-l ls"></ul>'),
     init:(el) => { const d = $(el, '.d'), h = $(el, '.h'), ls = $(el, '.ls'); if (!d || !h || !ls) return () => {}; const on = new Set([0, 1, 2]);
       const run = () => { const day = parseDay(d.value); $(el, '.ho').textContent = h.value + ':00'; if (isNaN(day)) return verdict($(el, '.res'), 'warn', '日付を入れてください。');
         const at = (hour) => day + (hour - 9) * 3600000, work = (x) => x.h >= 9 && x.h < 18;
@@ -114,7 +114,7 @@ NX.into('schedule', '日程調整の要点', [
 const JOBS = [['見積もりの返事', 30, 1, 1], ['企画書の下書き', 120, 0, 1], ['備品の注文', 20, 1, 0], ['週報を書く', 40, 1, 1], ['机の引き出しの整理', 45, 0, 0], ['新人への説明の準備', 60, 0, 1]];
 NX.add('priority', { title:'時間に入るかを見る', note:'順番を決めても、1日の時間に入らなければ終わりません。', layout:'cards lg', items:[
   { name:'今日の時間に入る分だけ', en:'Fit tasks into a day', wide:true, stage:'free', tags:['体験','最重要'],
-    demo:D('<div class="nx-admin-f"><label><span>今日、使える時間<output class="ho"></output></span><input type="range" class="h" min="1" max="8" step="0.5" value="4"></label><label><span>見積もりより長くかかる分<output class="po"></output></span><input type="range" class="p" min="0" max="100" step="10" value="30"></label></div><ul class="nx-admin-l ls"></ul>'),
+    demo:D('<div class="nx-admin-f"><label><span>今日、使える時間<output class="ho"></output></span><input aria-label="今日、使える時間" type="range" class="h" min="1" max="8" step="0.5" value="4"></label><label><span>見積もりより長くかかる分<output class="po"></output></span><input aria-label="見積もりより長くかかる分" type="range" class="p" min="0" max="100" step="10" value="30"></label></div><ul class="nx-admin-l ls"></ul>'),
     init:(el) => { const h = $(el, '.h'), p = $(el, '.p'), ls = $(el, '.ls'); if (!h || !p || !ls) return () => {}; const t = JOBS.map(([n, m, u, i]) => ({ n, m, u:!!u, i:!!i }));
       const run = () => { const cap = +h.value * 60, k = 1 + +p.value / 100; $(el, '.ho').textContent = h.value + ' 時間'; $(el, '.po').textContent = '＋' + p.value + ' %'; let used = 0, left = [];
         const row = t.map((x, i) => ({ ...x, i0:i, q:OFC.quad(x.u, x.i) })).sort((a, b) => a.q - b.q || a.m - b.m); row.forEach((x) => { const need = Math.round(x.m * k); x.need = need; x.fit = x.q < 3 && used + need <= cap; if (x.fit) used += need; else left.push(x.n); });

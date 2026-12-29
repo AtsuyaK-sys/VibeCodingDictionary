@@ -53,7 +53,7 @@ const DISH = [
 ];
 NX.add('cook', { title:'買い物と食品の安全', note:'買う前に計算し、保存と加熱の目安は公的な情報で確かめます。', layout:'cards lg', items:[
   { name:'献立から買い物リスト', en:'Shopping list from a menu', wide:true, stage:'free', tags:['体験'],
-    demo:D('<div class="nx-life-b dishes" role="group" aria-label="作る料理"></div><div class="nx-life-f"><label><span>作る人数<output class="no"></output></span><input type="range" class="n" min="1" max="8" value="4"></label></div><ul class="nx-life-l ls"></ul>'),
+    demo:D('<div class="nx-life-b dishes" role="group" aria-label="作る料理"></div><div class="nx-life-f"><label><span>作る人数<output class="no"></output></span><input aria-label="作る人数" type="range" class="n" min="1" max="8" value="4"></label></div><ul class="nx-life-l ls"></ul>'),
     init:(el) => { const box = $(el, '.dishes'), ls = $(el, '.ls'), n = $(el, '.n'); if (!box || !ls || !n) return () => {};
       const on = new Set([0, 1]), have = new Set(['しょうゆ']);
       box.innerHTML = DISH.map(([d], i) => `<button type="button" data-i="${i}">${d}</button>`).join('');
@@ -71,7 +71,7 @@ NX.add('cook', { title:'買い物と食品の安全', note:'買う前に計算�
     desc:'料理と人数を選ぶと、<b>同じ材料を足し合わせた</b>買い物リストになります。家にある物に印を付けると、買う数が減ります。AI に頼む時は、献立だけでなく<b>人数・日数・家にある物</b>を一緒に渡すと、買いすぎを防げます。',
     prompt:'平日5日分の夕食の献立と、買い物リストを作って。大人2人と小学生1人。家にあるのは（材料）。食べられない物は（食品）。同じ材料は1行にまとめ、野菜・肉と魚・調味料の順に並べて、どの料理で使うかも書いて。' },
   { name:'100g あたりの値段をくらべる', en:'Unit price', wide:true, stage:'free', tags:['体験'],
-    demo:D('<div class="nx-life-f"><label>小さい袋の値段（円）<input class="kt-in p1" type="number" min="1" value="198" inputmode="numeric"></label><label>小さい袋の量（g）<input class="kt-in g1" type="number" min="1" value="200" inputmode="numeric"></label><label>大きい袋の値段（円）<input class="kt-in p2" type="number" min="1" value="398" inputmode="numeric"></label><label>大きい袋の量（g）<input class="kt-in g2" type="number" min="1" value="500" inputmode="numeric"></label><label><span>大きい袋を捨てる分<output class="wo"></output></span><input type="range" class="w" min="0" max="60" step="5" value="25"></label></div><div class="lf-est es"></div>'),
+    demo:D('<div class="nx-life-f"><label>小さい袋の値段（円）<input class="kt-in p1" type="number" min="1" value="198" inputmode="numeric"></label><label>小さい袋の量（g）<input class="kt-in g1" type="number" min="1" value="200" inputmode="numeric"></label><label>大きい袋の値段（円）<input class="kt-in p2" type="number" min="1" value="398" inputmode="numeric"></label><label>大きい袋の量（g）<input class="kt-in g2" type="number" min="1" value="500" inputmode="numeric"></label><label><span>大きい袋を捨てる分<output class="wo"></output></span><input aria-label="大きい袋を捨てる分" type="range" class="w" min="0" max="60" step="5" value="25"></label></div><div class="lf-est es"></div>'),
     init:(el) => { const v = (s) => +($(el, s) || {}).value || 0; if (!$(el, '.es')) return () => {};
       return watch(el, 'input', () => { const w = v('.w') / 100, a = v('.p1') / v('.g1') * 100, b = v('.p2') / v('.g2') * 100, c = v('.p2') / (v('.g2') * (1 - w)) * 100; $(el, '.wo').textContent = v('.w') + ' %';
         if (![a, b, c].every((x) => isFinite(x) && x > 0)) return verdict($(el, '.res'), 'warn', '値段と量に、1 以上の数を入れてください。');
@@ -93,7 +93,7 @@ const LEG = [['家から駅', 12], ['電車（待つ時間も）', 38], ['駅か
 const clock = (m) => { m = ((m % 1440) + 1440) % 1440; return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
 NX.add('trip', { title:'出発の前に計算する', note:'時刻と、飛行機に持ちこめる電池は、出かける前に数字で確かめます。', layout:'cards lg', items:[
   { name:'家を出る時刻を逆算する', en:'When to leave', wide:true, stage:'free', tags:['体験'],
-    demo:D(`<div class="nx-life-f"><label>集合の時刻<input class="kt-in at" type="time" value="10:00"></label>${LEG.map(([a, m], i) => `<label>${a}（分）<input class="kt-in lg" data-i="${i}" type="number" min="0" max="600" value="${m}" inputmode="numeric"></label>`).join('')}<label><span>ゆとり<output class="yo"></output></span><input type="range" class="y" min="0" max="60" step="5" value="15"></label></div><ul class="nx-life-l ls"></ul>`),
+    demo:D(`<div class="nx-life-f"><label>集合の時刻<input class="kt-in at" type="time" value="10:00"></label>${LEG.map(([a, m], i) => `<label>${a}（分）<input class="kt-in lg" data-i="${i}" type="number" min="0" max="600" value="${m}" inputmode="numeric"></label>`).join('')}<label><span>ゆとり<output class="yo"></output></span><input aria-label="ゆとり" type="range" class="y" min="0" max="60" step="5" value="15"></label></div><ul class="nx-life-l ls"></ul>`),
     init:(el) => { const at = $(el, '.at'), ls = $(el, '.ls'), y = $(el, '.y'); if (!at || !ls || !y) return () => {};
       return watch(el, 'input', () => { const m = String(at.value).match(/^(\d{1,2}):(\d{2})/), legs = $$(el, '.lg').map((x) => Math.max(0, Math.round(+x.value || 0))), gap = +y.value; $(el, '.yo').textContent = gap + ' 分';
         if (!m) return verdict($(el, '.res'), 'warn', '集合の時刻を入れてください。');
@@ -138,7 +138,7 @@ NX.add('money', { title:'払う前に計算する', note:'金額はどれも例�
     desc:'立てかえた金額を入れると、<b>だれがだれに、いくら渡すか</b>が、少ない回数で出ます。人によって食べた物がちがう時や、とちゅうで帰った人がいる時は、AI に条件を文で伝えて、<b>合計が元の金額と合うか</b>を確かめます。',
     prompt:'4人の旅行の精算をして。立てかえは（だれが・何に・いくら）。2日目の昼食は（名前）を除いた3人で割る。だれがだれにいくら渡すかを、やり取りが少ない形で。最後に、全員の負担の合計が、払った合計と合うかを確かめる計算も見せて。' },
   { name:'リボ払いの手数料をたしかめる', en:'Revolving payment cost', wide:true, stage:'free', tags:['体験','最重要'],
-    demo:D('<div class="nx-life-f"><label><span>使った金額<output class="bo"></output></span><input type="range" class="b" min="50000" max="500000" step="10000" value="200000"></label><label><span>毎月払う額<output class="po"></output></span><input type="range" class="p" min="3000" max="50000" step="1000" value="5000"></label><label><span>手数料の率（年）<output class="ro"></output></span><input type="range" class="r" min="5" max="18" step="0.5" value="15"></label></div><div class="lf-est es"></div>'),
+    demo:D('<div class="nx-life-f"><label><span>使った金額<output class="bo"></output></span><input aria-label="使った金額" type="range" class="b" min="50000" max="500000" step="10000" value="200000"></label><label><span>毎月払う額<output class="po"></output></span><input aria-label="毎月払う額" type="range" class="p" min="3000" max="50000" step="1000" value="5000"></label><label><span>手数料の率（年）<output class="ro"></output></span><input aria-label="手数料の率（年）" type="range" class="r" min="5" max="18" step="0.5" value="15"></label></div><div class="lf-est es"></div>'),
     init:(el) => { const g = (s) => +($(el, s) || {}).value || 0; if (!$(el, '.es')) return () => {};
       return watch(el, 'input', () => { const b = g('.b'), p = g('.p'), rt = g('.r'), r = revolve(b, p, rt), r2 = revolve(b, p * 2, rt);
         $(el, '.bo').textContent = yen(b); $(el, '.po').textContent = yen(p); $(el, '.ro').textContent = rt + ' %';
@@ -149,7 +149,7 @@ NX.add('money', { title:'払う前に計算する', note:'金額はどれも例�
     prompt:'残高（金額）、年率（%）、毎月の支払い（金額・手数料をふくむ）で、支払いが終わるまでの表を、最初の6か月と最後の1か月だけ見せて。月の手数料＝残高×年率÷12。毎月の額を1.5倍・2倍にした時の、合計の差も出して。どうするかは私が決めるので、すすめないで。',
     source:[['日本クレジット協会：クレジットの支払方法', 'https://www.j-credit.or.jp/customer/basis/payment.html']], checked:CK },
   { name:'電気代の目安を計算する', en:'Electricity cost', wide:true, stage:'free', tags:['体験'],
-    demo:D('<div class="nx-life-f"><label>消費電力（W）<input class="kt-in w" type="number" min="1" step="10" value="1000" inputmode="numeric"></label><label><span>1日に使う時間<output class="ho"></output></span><input type="range" class="h" min="0.5" max="24" step="0.5" value="4"></label><label><span>1か月に使う日<output class="do"></output></span><input type="range" class="d" min="1" max="30" value="30"></label><label>1kWh の単価（円）<input class="kt-in u" type="number" min="1" step="0.1" value="31" inputmode="decimal"></label></div><div class="lf-est es"></div>'),
+    demo:D('<div class="nx-life-f"><label>消費電力（W）<input class="kt-in w" type="number" min="1" step="10" value="1000" inputmode="numeric"></label><label><span>1日に使う時間<output class="ho"></output></span><input aria-label="1日に使う時間" type="range" class="h" min="0.5" max="24" step="0.5" value="4"></label><label><span>1か月に使う日<output class="do"></output></span><input aria-label="1か月に使う日" type="range" class="d" min="1" max="30" value="30"></label><label>1kWh の単価（円）<input class="kt-in u" type="number" min="1" step="0.1" value="31" inputmode="decimal"></label></div><div class="lf-est es"></div>'),
     init:(el) => { const g = (s) => +($(el, s) || {}).value || 0; if (!$(el, '.es')) return () => {};
       return watch(el, 'input', () => { const h = g('.h'), d = g('.d'), day = g('.w') * h / 1000 * g('.u'); $(el, '.ho').textContent = h + ' 時間'; $(el, '.do').textContent = d + ' 日';
         $(el, '.es').innerHTML = est([['1時間', yen(h ? day / h : 0)], ['1日', yen(day)], ['1か月', yen(day * d)]]);
@@ -215,7 +215,7 @@ NX.add('read', { title:'住まいと片づけの手続き', layout:'rows', items
 /* ================= 相談先（もしもの備え） ================= */
 NX.add('ai', { before:'触って理解する', title:'もしもの備え', note:'災害の時は、AI より先に、公式の情報と家族の約束が役に立ちます。', layout:'cards lg', items:[
   { name:'家の備蓄を数える', en:'Emergency stock', wide:true, stage:'free', tags:['体験','最重要'],
-    demo:D('<div class="nx-life-f"><label><span>家族の人数<output class="no"></output></span><input type="range" class="n" min="1" max="8" value="3"></label><label><span>備える日数<output class="do"></output></span><input type="range" class="d" min="1" max="7" value="3"></label><label>今ある水（2L のボトルの本数）<input class="kt-in w" type="number" min="0" value="6" inputmode="numeric"></label><label>今ある食料（食分）<input class="kt-in f" type="number" min="0" value="12" inputmode="numeric"></label></div><div class="lf-est es"></div>'),
+    demo:D('<div class="nx-life-f"><label><span>家族の人数<output class="no"></output></span><input aria-label="家族の人数" type="range" class="n" min="1" max="8" value="3"></label><label><span>備える日数<output class="do"></output></span><input aria-label="備える日数" type="range" class="d" min="1" max="7" value="3"></label><label>今ある水（2L のボトルの本数）<input class="kt-in w" type="number" min="0" value="6" inputmode="numeric"></label><label>今ある食料（食分）<input class="kt-in f" type="number" min="0" value="12" inputmode="numeric"></label></div><div class="lf-est es"></div>'),
     init:(el) => { const g = (s) => +($(el, s) || {}).value || 0; if (!$(el, '.es')) return () => {};
       return watch(el, 'input', () => { const n = g('.n'), d = g('.d'), L = n * d * 3, bt = Math.ceil(L / 2), food = n * d * 3, lw = Math.max(0, bt - g('.w')), lf = Math.max(0, food - g('.f')), days = Math.floor(Math.min(g('.w') * 2 / (n * 3), g('.f') / (n * 3)) * 10) / 10;
         $(el, '.no').textContent = n + ' 人'; $(el, '.do').textContent = d + ' 日'; $(el, '.es').innerHTML = est([['水', `${L} L（${bt} 本）`], ['食料', `${food} 食`], ['今の備えで', `${days} 日分`]]);
