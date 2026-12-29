@@ -43,7 +43,7 @@ const STORES = [
   ['Chrome ウェブストア', '開発者の登録に、1回だけ登録料がかかる。審査は多くが数日、長いと数週間。目的がひとつの拡張であることが求められる。'],
   ['Microsoft Edge アドオン', '開発者の登録料はかからない。Chrome 向けの拡張が、ほぼそのまま出せる。'],
   ['Firefox（AMO）', '正式版の Firefox に入れるには、Mozilla の署名が要る。ストアに出さない配り方でも、署名は受ける。'],
-  ['Safari', 'Mac の Xcode で、アプリの形に包んでから出す。Apple の開発者の登録が要る。'],
+  ['Safari', 'アプリの形に包んでから出す。Mac の Xcode を使う方法と、Mac なしで App Store Connect に送って包んでもらう方法がある。Apple の開発者の登録が要る。'],
   ['自分やチームだけで使う', 'ストアに出さず「読み込む」で使うか、Chrome ウェブストアの「限定公開」（リンクを知っている人だけ）にする。'],
 ];
 TABS.push({ id:'publish', label:'公開', icon:'🚀',
@@ -61,7 +61,7 @@ TABS.push({ id:'publish', label:'公開', icon:'🚀',
     S('公開の要点', [
       T('更新の出し方', 'Updates', 'manifest の <code>version</code> を上げて、zip にしてアップロードします。審査が終わると、利用者のブラウザに自動で届きます。', null, ['最重要']),
       T('ひとつのコードで何か所にも', 'Cross-browser', 'WXT などの作りの道具を使うと、Chrome・Firefox・Edge 向けを、ひとつのコードから作れます。'),
-      T('作りの道具', 'WXT / Plasmo', 'WXT や Plasmo は、拡張づくりを速くする道具です。ファイルを保存すると自動で読みこみ直す、TypeScript や React を使える、などの機能があります。'),
+      T('作りの道具', 'WXT / Plasmo', 'WXT や Plasmo は、拡張づくりを速くする道具です。ファイルを保存すると自動で読みこみ直す、TypeScript や React を使える、などの機能があります。Plasmo は、2025年5月の版の後、新しい版が出ていません（2026年12月の時点）。これから作るなら、更新の続いている WXT が無難です。'),
       T('利用者の声を見る', 'Reviews', 'ストアの評価やレビューに、動かないサイトの報告が来ます。サイトの変更で壊れやすいので、定期的に確かめます。'),
     ]),
   ]});
@@ -104,6 +104,6 @@ TABS.push({ id:'ai', label:'AI に頼む', icon:'🤖',
 
 VD.annotate(TABS, {
   'ストアに出す前に': { source:[['Chrome for Developers：審査の流れ', 'https://developer.chrome.com/docs/webstore/review-process'], ['Chrome ウェブストア：品質のガイドライン（目的はひとつ）', 'https://developer.chrome.com/docs/webstore/program-policies/quality-guidelines']], checked:'2026年12月15日' },
-  '作りの道具': { source:[['WXT', 'https://wxt.dev/'], ['Plasmo', 'https://docs.plasmo.com/']], checked:'2026年12月15日' },
+  '作りの道具': { source:[['WXT', 'https://wxt.dev/'], ['Plasmo', 'https://docs.plasmo.com/'], ['Plasmo の公開の記録', 'https://github.com/PlasmoHQ/plasmo/releases'], ['WXT の公開の記録', 'https://github.com/wxt-dev/wxt/releases']], checked:'2026年12月29日' },
 });
 })();

@@ -37,7 +37,7 @@ TABS.push({
         demo:'<div class="cc"><div class="pv">この文字は読みやすいですか？<small>小さな文字は特にコントラストが必要です（14px）</small></div><div class="ctrl"><label>文字 <input type="color" value="#7c8a99" data-k="fg"></label><label>背景 <input type="color" value="#ffffff" data-k="bg"></label><span class="ratio"></span><span class="res"></span></div></div>',
         init:(el) => { const fg = $(el, '[data-k=fg]'), bg = $(el, '[data-k=bg]'), pv = $(el, '.pv'), r = $(el, '.ratio'), res = $(el, '.res'); const up = () => { pv.style.color = fg.value; pv.style.background = bg.value; const x = ratio(fg.value, bg.value); r.textContent = x.toFixed(2) + ' : 1'; const p = (ok, t) => `<span class="pass ${ok ? 'y' : 'n'}">${t} ${ok ? '合格' : '不合格'}</span>`; res.innerHTML = p(x >= 4.5, 'AA') + p(x >= 7, 'AAA') + p(x >= 3, '大きな文字AA'); }; fg.oninput = bg.oninput = up; up(); },
         tags:['アクセシビリティ','超重要'],
-        desc:'文字と背景の明るさの差。<b>本文は4.5:1以上（WCAG AA）</b>、大きな文字（18px以上の太字等）は3:1以上が基準。薄いグレーの文字はおしゃれに見えても読めない人が多い。見本の色を変えて確かめられる。', prompt:'サイト全体の文字色と背景色の組み合わせが、WCAG AAのコントラスト比（本文4.5:1以上）を満たしているかチェックして、満たしていない箇所を修正して。' },
+        desc:'文字と背景の明るさの差。<b>本文は4.5:1以上（WCAG AA）</b>、大きな文字（約24px以上、太字なら約19px以上）は3:1以上が基準。薄いグレーの文字はおしゃれに見えても読めない人が多い。見本の色を変えて確かめられる。', prompt:'サイト全体の文字色と背景色の組み合わせが、WCAG AAのコントラスト比（本文4.5:1以上）を満たしているかチェックして、満たしていない箇所を修正して。' },
       { name:'トーン（色の調子）', en:'Tone: Vivid / Pastel / Dull / Dark', h:180, replay:false, demo:'<div class="tones">' + [['ビビッド', 90, 50], ['パステル', 70, 85], ['ダル（くすみ）', 25, 55], ['ダーク', 60, 25]].map(t => `<div><b>${t[0]}</b>${[0, 45, 160, 220, 280].map(h => `<span style="background:${hsl2hex(h, t[1], t[2])}"></span>`).join('')}</div>`).join('') + '</div>', tags:['雰囲気'],
         desc:'彩度と明度の組み合わせ（トーン）を揃えると、色相が違ってもまとまる。<b>ビビッド</b>＝元気、<b>パステル</b>＝やさしい、<b>ダル（くすみ）</b>＝落ち着き・大人っぽい、<b>ダーク</b>＝重厚。', prompt:'くすみカラー（彩度を落としたダルトーン）で統一した、大人っぽく落ち着いた配色にして。' },
       { name:'色が与える印象', en:'Color Psychology', layout:'rows', h:0, tags:['ブランド'],
@@ -92,7 +92,7 @@ TABS.push({
       { name:'Coolors', en:'coolors.co', url:'https://coolors.co/', tags:['定番'], desc:'スペースキーで次々にパレットを生成。気に入った色をロックして残りを変えられる。' },
       { name:'Adobe Color', en:'color.adobe.com', url:'https://color.adobe.com/', desc:'色相環で補色・トライアドなどのハーモニーを作れる。写真から配色を抽出する機能も。' },
       { name:'Realtime Colors', en:'realtimecolors.com', url:'https://www.realtimecolors.com/', tags:['実際のサイトで確認'], desc:'選んだ色をその場でWebサイトのモックに当てはめて確認できる。CSS変数も出力。' },
-      { name:'Tailwind CSS のカラーパレット', en:'tailwindcss.com/docs/colors', url:'https://tailwindcss.com/docs/colors', desc:'よく調整された22色×11段階の色見本。「slate-900」「emerald-500」のように名前で指定できるのでAIとの会話で便利。', prompt:'色はTailwindの標準パレットから選んで。メインはemerald-600、背景はstone-50、文字はstone-900で。' },
+      { name:'Tailwind CSS のカラーパレット', en:'tailwindcss.com/docs/colors', url:'https://tailwindcss.com/docs/colors', desc:'よく調整された26色×11段階の色見本。「slate-900」「emerald-500」のように名前で指定できるのでAIとの会話で便利。', prompt:'色はTailwindの標準パレットから選んで。メインはemerald-600、背景はstone-50、文字はstone-900で。' },
       { name:'uicolors.app / tints.dev', en:'カラースケール生成', url:'https://uicolors.app/', desc:'1色から50〜950の段階のスケールを自動生成し、Tailwindの設定やCSS変数で出力できる。' },
     ]},
   ]

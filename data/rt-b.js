@@ -63,7 +63,7 @@ TABS.push({ id:'presence', label:'プレゼンス', icon:'●',
 
 /* ================= 8. 動かす場所と規模 ================= */
 const RUNQ = [
-  ['Vercel や Netlify の関数で、WebSocket のサーバーを作りたい', 1, 'Vercel は 2026年から関数で WebSocket を受けられるようになりました（公開ベータ）。ほかのサービスでは、つなぎっぱなしができない物が多いので、確かめてから選びます。'],
+  ['Vercel や Netlify の関数で、WebSocket のサーバーを作りたい', 1, 'Vercel の関数は、2026年10月から WebSocket を正式に受けられます。ただし、関数の最大時間が来ると切れます。ほかのサービスでは、つなぎっぱなしができない物が多いので、確かめてから選びます。'],
   ['チャットのサーバーを2台に増やしたら、別の台につないだ人にメッセージが届かない', 2, '台の間でメッセージを配る仕組み（Redis の Pub/Sub など）か、配る部分をサービスに任せます。'],
   ['初めてのチャット機能を、なるべく早く安全に作りたい', 0, 'Supabase Realtime・Firebase・Ably などのサービスなら、つなぎっぱなし・規模・合図を任せられます。'],
 ];
@@ -89,7 +89,7 @@ TABS.push({ id:'run', label:'動かす場所と規模', icon:'☁',
         ['Firebase（Firestore・Realtime Database）', 'データの同期', 'データを変えると、見ている全員の画面が変わる'],
         ['Ably・Pusher', '配信（Pub/Sub）', 'つなぎっぱなしと規模を丸ごと任せる'],
         ['Cloudflare Durable Objects', '部屋ごとの状態と WebSocket', '使わない間は眠らせて（ハイバネーション）費用を下げられる'],
-        ['Vercel Functions', 'WebSocket（公開ベータ）', '2026年から関数で WebSocket を受けられる'],
+        ['Vercel Functions', '関数での WebSocket', '2026年10月に正式版。関数の最大時間が来ると切れるので、つなぎ直しが要る'],
         ['LiveKit など', 'WebRTC の映像・音声', '3人以上の通話や配信の中継（SFU）'],
       ]}},
     S('規模の言葉', [
@@ -139,6 +139,6 @@ VD.annotate(TABS, {
   '2人の変更を合わせる': { source:[['Yjs ドキュメント', 'https://docs.yjs.dev/']], checked:'2026年12月15日' },
   'ローカルファースト': { source:[['Automerge', 'https://automerge.org/']], checked:'2026年12月15日' },
   'Supabase の Presence': { source:[['Supabase Realtime', 'https://supabase.com/docs/guides/realtime']], checked:'2026年12月15日' },
-  'どうする？': { source:[['Vercel：Functions と WebSocket', 'https://vercel.com/kb/guide/do-vercel-serverless-functions-support-websocket-connections'], ['Cloudflare Durable Objects と WebSocket', 'https://developers.cloudflare.com/durable-objects/best-practices/websockets/']], checked:'2026年12月15日', verify:'Vercel の WebSocket は 2026年12月時点で公開ベータです。料金と上限は公式の案内で確かめてください。' },
+  'どうする？': { source:[['Vercel：WebSocket の正式版の知らせ', 'https://vercel.com/changelog/websocket-support-is-now-generally-available'], ['Vercel：Functions と WebSocket', 'https://vercel.com/docs/functions/websockets'], ['Cloudflare Durable Objects と WebSocket', 'https://developers.cloudflare.com/durable-objects/best-practices/websockets/']], checked:'2026年12月29日', verify:'関数の最大時間と料金は、プランで変わります。公式の案内で確かめてください。' },
 });
 })();

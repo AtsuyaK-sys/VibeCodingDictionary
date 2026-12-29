@@ -78,7 +78,7 @@ TABS.push({
         code:"addEventListener('scroll', () => {\n  const h = document.documentElement;\n  bar.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + '%';\n});" },
       { name:'CSSだけの進捗バー・出現', en:'scroll-driven animations', stage:'free', h:210, hint:'枠内をスクロール', tags:['新しいCSS','animation-timeline'],
         demo:`<div class="s-box"><div class="s-cssprog"></div><div class="s-pad"><div class="s-tip" data-support></div>${Array.from({length:8}, (_, i) => `<div class="s-blk s-cssview ${i % 2 ? 'alt' : ''}"></div>`).join('')}</div></div>`,
-        init:(el) => { el.querySelector('[data-support]').textContent = CSS.supports('animation-timeline: scroll()') ? '↓ JSなし・CSSだけで動いています' : '※このブラウザは未対応（Chrome/Edge 115+で動作）'; },
+        init:(el) => { el.querySelector('[data-support]').textContent = CSS.supports('animation-timeline: scroll()') ? '↓ JSなし・CSSだけで動いています' : '※このブラウザは、まだ対応していません（新しくすると動きます）'; },
         desc:'<code>animation-timeline: scroll()</code> と <code>view()</code> で、<b>JavaScriptなしで</b>スクロール連動アニメーションが書ける。2026年10月に、主なブラウザの全部がそろった。まだ新しいので、古いブラウザでは普通に表示されるようにしておく。',
         source:[['Web Platform Status（scroll-driven animations）', 'https://webstatus.dev/features/scroll-driven-animations']], checked:'2026年12月28日',
         prompt:'CSSのスクロール駆動アニメーション（animation-timeline: scroll() と view()）で、上部の読書進捗バーと、要素のフェードインを実装して。未対応ブラウザでも内容は普通に見えるように@supportsで分けて。',

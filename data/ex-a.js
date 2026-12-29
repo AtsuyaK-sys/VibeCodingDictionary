@@ -43,7 +43,7 @@ TABS.push({ id:'start', label:'はじめる', icon:'▶',
         prompt:'見ているページの本文を、ツールバーのボタンを押したら3行で要約する Chrome 拡張を、Manifest V3 で作って。権限は activeTab と scripting だけにして、ファイルの構成と、読みこんで試す手順も書いて。' },
     ], null, true),
     S('言葉', [
-      T('Manifest V3', 'MV3', '今の拡張の決まり（第3版）。Chrome では古い Manifest V2 の拡張は、2025年に止められました。AI が V2 の書き方を出したら、V3 に直してもらいます。', null, ['最重要']),
+      T('Manifest V3', 'MV3', '今の拡張の決まり（第3版）。Chrome では古い Manifest V2 の拡張は、2025年に止められ、2026年8月にはウェブストアからも全部消えました。AI が V2 の書き方を出したら、V3 に直してもらいます。', null, ['最重要']),
       T('manifest.json', 'Manifest', '拡張の名前・版・使う部品・権限を書くファイル。拡張のフォルダの一番上に置きます。'),
       T('権限', 'Permissions', '拡張ができることの範囲。入れるときに、利用者に警告として見せられます。少ないほど安心されます。'),
       T('Chromium の仲間', 'Chromium browsers', 'Chrome・Edge・Brave・Opera などは同じ仕組み（Chromium）なので、同じ拡張がほぼそのまま動きます。Firefox も多くは同じ書き方で動きます。'),
@@ -164,7 +164,7 @@ TABS.push({ id:'worker', label:'service worker', icon:'⏱',
   ]});
 
 VD.annotate(TABS, {
-  'Manifest V3': { source:[['Chrome for Developers：Manifest V2 の終了の予定', 'https://developer.chrome.com/docs/extensions/develop/migrate/mv2-deprecation-timeline']], checked:'2026年12月15日' },
+  'Manifest V3': { source:[['Chrome for Developers：Manifest V2 の終了の予定', 'https://developer.chrome.com/docs/extensions/develop/migrate/mv2-deprecation-timeline']], checked:'2026年12月29日' },
   '外のコードは読みこめない': { source:[['Chrome for Developers：Remote hosted code', 'https://developer.chrome.com/docs/extensions/develop/migrate/remote-hosted-code']], checked:'2026年12月15日' },
   'サイドパネル': { source:[['Chrome for Developers：chrome.sidePanel', 'https://developer.chrome.com/docs/extensions/reference/api/sidePanel']], checked:'2026年12月15日' },
   '権限を選ぶと、警告が変わる': { source:[['Chrome for Developers：権限の宣言', 'https://developer.chrome.com/docs/extensions/develop/concepts/declare-permissions']], checked:'2026年12月15日', verify:'警告の文はブラウザの版と言語で変わるため、ここでは意味だけを書いています。' },

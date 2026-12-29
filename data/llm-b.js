@@ -92,8 +92,8 @@ TABS.push({ id:'cost', label:'速さ・コスト・キャッシュ', icon:'¥',
         prompt:'このAI機能の月額費用を見積もって。1回あたりの入力・出力トークン数を実際のプロンプトから数え（messages.countTokens）、1日の想定回数から月額を計算し、モデルの使い分け・キャッシュ・出力の短縮・バッチでどこまで下げられるか試算して。' },
       { name:'プロンプトキャッシュの仕組み', en:'Prompt caching (prefix match)', h:420, tags:['体験','仕組み'],
         demo:'<div class="kt"><span class="sw"></span><div class="lm-blocks bk"></div><div class="lm-key"><span><i class="hit"></i>キャッシュから読む（安い）</span><span><i class="miss"></i>書き込む（少し高い）</span><span><i class="new"></i>通常</span></div><div class="lm-total tt"></div><div class="kt-verdict res"></div></div>',
-        init:(el) => { const P = 4, R = .2, W = 5; // Opus 5.5：入力$4、キャッシュ読み出し$0.20、5分キャッシュの書き込み$5（1.25倍）
-          const S = [['1回目', 'write', -1, '最初の1回は、共通部分をキャッシュに<b>書き込みます</b>（通常の1.25倍）。'], ['2回目（5分以内）', 'read', -1, '前回と<b>先頭から同じ部分</b>はキャッシュから読みます（Opus 5.5では通常の1/20）。新しい質問だけが通常料金。'], ['途中を変えてしまった', 'read', 1, '✗ システムプロンプトに「現在時刻」を入れていたため、<b>そこから後ろが全部キャッシュ外れ</b>に。先頭から1文字でも変わると、それ以降は使えません。']];
+        init:(el) => { const P = 4, R = .2, W = 5; // Opus 5.6：入力$4、キャッシュ読み出し$0.20、5分キャッシュの書き込み$5（1.25倍）
+          const S = [['1回目', 'write', -1, '最初の1回は、共通部分をキャッシュに<b>書き込みます</b>（通常の1.25倍）。'], ['2回目（5分以内）', 'read', -1, '前回と<b>先頭から同じ部分</b>はキャッシュから読みます（Opus 5.6では通常の1/20）。新しい質問だけが通常料金。'], ['途中を変えてしまった', 'read', 1, '✗ システムプロンプトに「現在時刻」を入れていたため、<b>そこから後ろが全部キャッシュ外れ</b>に。先頭から1文字でも変わると、それ以降は使えません。']];
           $(el, '.sw').replaceWith(seg(S.map(s => s[0]), i => { const [, mode, chg, note] = S[i]; let cost = 0, base = 0;
             $(el, '.bk').innerHTML = BLOCKS.map(([n, k], j) => { const last = j === BLOCKS.length - 1; let cls; if (last) cls = 'new'; else if (mode === 'write') cls = 'miss'; else cls = chg >= 0 && j >= chg ? 'miss' : 'hit';
               const price = cls === 'hit' ? R : cls === 'miss' ? W : P; cost += k * price; base += k * P; return `<span class="${cls}${j === chg ? ' chg' : ''}" style="min-height:${Math.round(33 + k * 3)}px"><b>${n}</b><b>${k}k</b></span>`; }).join('');
@@ -101,7 +101,7 @@ TABS.push({ id:'cost', label:'速さ・コスト・キャッシュ', icon:'¥',
             verdict($(el, '.res'), i === 2 ? 'bad' : i === 1 ? 'ok' : '', note); }).el); },
         desc:'<b>プロンプトキャッシュ</b>は、毎回送る<b>先頭の共通部分</b>（ツールの定義・システムプロンプト・資料・過去の会話）を一時的に保存し、次から安く速く読み込む仕組みです。ルールは「<b>先頭から完全に同じ部分だけ</b>」。変わるもの（現在時刻・利用者ごとの情報・新しい質問）は必ず後ろに置きます。有効期間は標準5分（1時間も選べる）で、使うたびに延長されます。',
         prompt:'このAI機能にプロンプトキャッシュを設定して。ツール定義とシステムプロンプトは変えずに先頭に固定し、日時や利用者ごとの情報は後ろに移して。2回目以降のレスポンスの usage.cache_read_input_tokens が0より大きくなっているか確認するログも入れて。',
-        code:'// いちばん簡単：リクエスト全体に自動キャッシュ\nconst response = await client.messages.create({\n  model: "claude-opus-5-5",\n  max_tokens: 16000,\n  cache_control: { type: "ephemeral" }, // 最後のブロックまでを自動でキャッシュ\n  system: LONG_FIXED_SYSTEM_PROMPT,     // ← 毎回まったく同じ内容にする（日時などを入れない）\n  messages,\n});\nconsole.log(response.usage.cache_read_input_tokens); // 2回目以降に0より大きければ成功' },
+        code:'// いちばん簡単：リクエスト全体に自動キャッシュ\nconst response = await client.messages.create({\n  model: "claude-opus-5-6",\n  max_tokens: 16000,\n  cache_control: { type: "ephemeral" }, // 最後のブロックまでを自動でキャッシュ\n  system: LONG_FIXED_SYSTEM_PROMPT,     // ← 毎回まったく同じ内容にする（日時などを入れない）\n  messages,\n});\nconsole.log(response.usage.cache_read_input_tokens); // 2回目以降に0より大きければ成功' },
       { name:'待ち時間の内訳', en:'Latency: TTFT vs generation', h:330, tags:['体験','速さ'],
         demo:'<div class="kt"><div class="kt-row"><span class="kt-lbl">返事の長さ</span><input type="range" min="50" max="3000" step="50" value="600" class="len" aria-label="返事の長さ"><b class="kt-mono lv"></b></div><div class="lm-lat bs"></div><div class="kt-verdict res"></div><div class="kt-note">※数値は仕組みを示すための<b>イメージ</b>です。実際の速さはモデル・混雑・入力の長さで変わります。</div></div>',
         init:(el) => { const run = () => { const L = +$(el, '.len').value, ttft = .8, gen = L / 70, tot = ttft + gen; $(el, '.lv').textContent = L + 'トークン';
@@ -116,7 +116,7 @@ TABS.push({ id:'cost', label:'速さ・コスト・キャッシュ', icon:'¥',
       T('出力を短く', 'Shorter outputs', '出力の単価は入力の5倍。「3行で」「箇条書き3つ」「JSONだけ」と指定する。前置きや繰り返しをやめさせる。', null, ['効果大']),
       T('モデルを使い分ける', 'Model routing', '分類・抽出・短い返事は軽いモデル（Haiku）、難しい判断だけ高性能なモデル。ただしまずは1つのモデルで effort を下げて試すのが簡単。'),
       T('考える深さ（effort）を下げる', 'Lower effort', 'チャットや分類は low〜medium で十分なことが多い。深く考えるほどトークンを使う。'),
-      T('プロンプトキャッシュ', 'Prompt caching', '先頭の共通部分を保存して安く・速くする。書き込みは通常の1.25倍（5分）または2倍（1時間）、読み出しは約1/10（Opus 5.5・Sonnet 5.5 は1/20、Fable 5.2 は1/40）。最低限の長さ（モデルにより512〜4,096トークン）より短いとキャッシュされない。', null, ['効果大']),
+      T('プロンプトキャッシュ', 'Prompt caching', '先頭の共通部分を保存して安く・速くする。書き込みは通常の1.25倍（5分）または2倍（1時間）、読み出しは約1/10（Opus 5.6 と Sonnet 5.6 は1/20、Fable 5.2 は1/40）。最低限の長さ（モデルにより512〜4,096トークン。今の主なモデルは512）より短いとキャッシュされない。', null, ['効果大']),
       T('キャッシュを壊さない', 'Cache invalidation', '現在時刻・ランダムなID・並び順が毎回変わるJSONをプロンプトの前半に入れると、キャッシュが毎回外れる。<code>usage.cache_read_input_tokens</code> で効いているか確認。'),
       T('バッチで半額', 'Batch API', '急がない処理（夜間の要約・大量の分類・翻訳）はまとめて送ると50%引き。'),
       T('入力を減らす', 'Trim inputs', '不要な会話履歴・長すぎる資料・使わないツールの定義を削る。RAGで必要な部分だけ渡す。'),
@@ -125,7 +125,7 @@ TABS.push({ id:'cost', label:'速さ・コスト・キャッシュ', icon:'¥',
       T('予算アラート', 'Budget alerts', 'APIの管理画面で月の上限・通知を設定する。'),
       T('1件あたりの費用で考える', 'Cost per task', '1回のリクエストではなく「1つの作業を終えるまで」の費用で比べる。安いモデルで何度もやり直すと、結局高くつくことがある。'),
       T('結果をキャッシュする', 'Cache responses', '同じ質問に同じ答えでよいもの（FAQ・固定の要約）は、AIを呼ばずに保存した答えを返す。'),
-      T('速度優先のモード', 'Fast mode', '一部の高性能モデル（Opus 5.5・Fable 5.2 など）には、料金が2倍になる代わりに出力が速いモードもある。待ち時間が重要な場面で検討。'),
+      T('速度優先のモード', 'Fast mode', '一部の高性能モデル（Opus 5.6・Fable 5.2 など）には、料金が2倍になる代わりに出力が速いモードもある。待ち時間が重要な場面で検討。'),
     ]),
   ]});
 
@@ -236,12 +236,12 @@ TABS.push({ id:'ux', label:'AI機能のUX', icon:'✨',
   ]});
 
 VD.annotate(TABS, {
-  '料金計算機': { source:[['Claude 料金（公式ドキュメント）', 'https://platform.claude.com/docs/en/about-claude/pricing']], checked:'2026年12月21日', verify:'キャッシュの書き込み料金は省いた目安です。' },
-  'プロンプトキャッシュの仕組み': { source:[['プロンプトキャッシュ（公式ドキュメント）', 'https://platform.claude.com/docs/en/build-with-claude/prompt-caching'], ['Claude 料金（公式ドキュメント）', 'https://platform.claude.com/docs/en/about-claude/pricing']], checked:'2026年12月21日' },
-  '出力を短く': { source:[['Claude 料金（公式ドキュメント）', 'https://platform.claude.com/docs/en/about-claude/pricing']], checked:'2026年12月21日' },
-  'プロンプトキャッシュ': { source:[['プロンプトキャッシュ（公式ドキュメント）', 'https://platform.claude.com/docs/en/build-with-claude/prompt-caching'], ['Claude 料金（公式ドキュメント）', 'https://platform.claude.com/docs/en/about-claude/pricing']], checked:'2026年12月21日' },
-  'バッチで半額': { source:[['バッチ処理（公式ドキュメント）', 'https://platform.claude.com/docs/en/build-with-claude/batch-processing']], checked:'2026年12月21日' },
-  '速度優先のモード': { source:[['Claude 料金（公式ドキュメント）', 'https://platform.claude.com/docs/en/about-claude/pricing']], checked:'2026年12月21日' },
-  'AIを使えるAPI・サービス': { source:[['Claude のモデル一覧（公式ドキュメント）', 'https://platform.claude.com/docs/en/models/overview']], checked:'2026年12月21日', verify:'確かめたのは Anthropic（Claude）の行だけです。ほかの会社の行は、使う前に各社の公式ページで確かめてください。' },
+  '料金計算機': { source:[['Claude 料金（公式ドキュメント）', 'https://platform.claude.com/docs/en/about-claude/pricing']], checked:'2026年12月29日', verify:'キャッシュの書き込み料金は省いた目安です。' },
+  'プロンプトキャッシュの仕組み': { source:[['プロンプトキャッシュ（公式ドキュメント）', 'https://platform.claude.com/docs/en/build-with-claude/prompt-caching'], ['Claude 料金（公式ドキュメント）', 'https://platform.claude.com/docs/en/about-claude/pricing']], checked:'2026年12月29日' },
+  '出力を短く': { source:[['Claude 料金（公式ドキュメント）', 'https://platform.claude.com/docs/en/about-claude/pricing']], checked:'2026年12月29日' },
+  'プロンプトキャッシュ': { source:[['プロンプトキャッシュ（公式ドキュメント）', 'https://platform.claude.com/docs/en/build-with-claude/prompt-caching'], ['Claude 料金（公式ドキュメント）', 'https://platform.claude.com/docs/en/about-claude/pricing']], checked:'2026年12月29日' },
+  'バッチで半額': { source:[['バッチ処理（公式ドキュメント）', 'https://platform.claude.com/docs/en/build-with-claude/batch-processing']], checked:'2026年12月29日' },
+  '速度優先のモード': { source:[['Claude 料金（公式ドキュメント）', 'https://platform.claude.com/docs/en/about-claude/pricing']], checked:'2026年12月29日' },
+  'AIを使えるAPI・サービス': { source:[['Claude のモデル一覧（公式ドキュメント）', 'https://platform.claude.com/docs/en/models/overview']], checked:'2026年12月29日', verify:'確かめたのは Anthropic（Claude）の行だけです。ほかの会社の行は、使う前に各社の公式ページで確かめてください。' },
 });
 })();

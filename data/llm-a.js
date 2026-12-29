@@ -7,8 +7,8 @@ const T = (name, en, desc, prompt, tags, more) => Object.assign({ name, en, desc
 const verdict = (el, cls, html) => { el.classList.remove('ok', 'bad', 'warn'); if (cls) el.classList.add(cls); el.innerHTML = html; };
 // 料金（Anthropic API・2026年12月時点の公式価格。1Mトークンあたりのドル）
 const MODELS = [
-  { id:'claude-opus-5-5', n:'Claude Opus 5.5', inP:4, outP:20, cache:.20, note:'標準のおすすめ。賢さと価格のバランス' },
-  { id:'claude-sonnet-5-5', n:'Claude Sonnet 5.5', inP:2, outP:10, cache:.10, note:'速くて安い。日常的な処理・チャット' },
+  { id:'claude-opus-5-6', n:'Claude Opus 5.6', inP:4, outP:20, cache:.20, note:'標準のおすすめ。賢さと価格のバランス' },
+  { id:'claude-sonnet-5-6', n:'Claude Sonnet 5.6', inP:2, outP:10, cache:.10, note:'速くて安い。日常的な処理・チャット' },
   { id:'claude-haiku-5-5', n:'Claude Haiku 5.5', inP:.10, outP:.50, cache:.01, note:'とても速く安い。分類・抽出・大量処理（入力10万トークン以下の価格）' },
   { id:'claude-fable-5-2', n:'Claude Fable 5.2', inP:8, outP:40, cache:.20, note:'最も高性能。難しい推論・長い自律作業' },
 ];
@@ -31,7 +31,7 @@ TABS.push({ id:'basics', label:'LLMの基本', icon:'🧠',
       { name:'トークンとは', en:'Tokens', h:380, tags:['基本','体験'],
         demo:'<div class="kt"><textarea class="kt-in tx" rows="3" aria-label="文章">バイブコーディングで、AIにアプリを作ってもらう。Vibe coding is building software by talking to AI.</textarea><div class="lm-tok kt-grow tk"></div><div class="lm-stats st"></div><div class="kt-note">※色分けは<b>見た目の目安</b>です。実際の分け方はモデルごとに違うので、正確な数はAPIの「トークン数を数える」機能で確認します。</div></div>',
         init:(el) => { const run = () => { const t = $(el, '.tx').value, toks = roughTokens(t); $(el, '.tk').innerHTML = toks.map(x => `<span>${esc(x)}</span>`).join('');
-            const cost = toks.length / 1e6 * 4; $(el, '.st').innerHTML = `<div>文字数<b>${[...t].length}</b></div><div>トークン（目安）<b>${toks.length}</b></div><div>入力料金（Opus 5.5）<b>¥${(cost * 150).toFixed(3)}</b></div>`; };
+            const cost = toks.length / 1e6 * 4; $(el, '.st').innerHTML = `<div>文字数<b>${[...t].length}</b></div><div>トークン（目安）<b>${toks.length}</b></div><div>入力料金（Opus 5.6）<b>¥${(cost * 150).toFixed(3)}</b></div>`; };
           $(el, '.tx').oninput = run; run(); },
         desc:'LLMは文章を<b>トークン</b>という小さな単位に区切って扱います。英語はだいたい1単語＝1〜数トークン、日本語は1〜2文字で1トークン前後になることが多く、<b>同じ内容でも日本語の方がトークンが多め</b>になりがちです。料金・速さ・入れられる量の上限は、すべてトークンで数えます。',
         prompt:'このアプリでAIに送る文章（システムプロンプト・資料・会話）が、1回あたり何トークンくらいになるか見積もって、1日100回使ったときの月額の目安を計算して。正確な数は messages.countTokens で測るコードも付けて。' },
@@ -50,12 +50,12 @@ TABS.push({ id:'basics', label:'LLMの基本', icon:'🧠',
         init:(el) => { const v = CTXP.map(x => x[1]), CAP = 200;
           $(el, '.sl').innerHTML = CTXP.map(([n, , c], i) => `<span><i style="background:${c}"></i>${n}</span><input type="range" min="0" max="${i === 2 ? 180 : i === 3 ? 120 : 30}" value="${v[i]}" data-i="${i}" aria-label="${n}"><b class="kt-mono" data-o="${i}"></b>`).join('');
           const run = () => { const used = v.reduce((a, b) => a + b, 0); $(el, '.bar').innerHTML = CTXP.map(([n, , c], i) => `<i style="width:${v[i] / Math.max(CAP, used) * 100}%;background:${c}" title="${n}"></i>`).join(''); v.forEach((x, i) => $(el, `[data-o="${i}"]`).textContent = x + 'k');
-            const inTok = used - v[5], cost = (inTok * 4 + v[5] * 20) / 1000; verdict($(el, '.res'), used > CAP ? 'bad' : used > CAP * .7 ? 'warn' : 'ok', `合計 <b>${used}k</b> / ${CAP}k トークン（例として20万で表示）　1回の料金の目安（Opus 5.5）：<b>約${(cost * 150).toFixed(1)}円</b>` + (used > CAP ? '<br>✗ 入りきりません。資料を絞る（RAG）・会話を要約する・古いやりとりを捨てる。' : '')); };
+            const inTok = used - v[5], cost = (inTok * 4 + v[5] * 20) / 1000; verdict($(el, '.res'), used > CAP ? 'bad' : used > CAP * .7 ? 'warn' : 'ok', `合計 <b>${used}k</b> / ${CAP}k トークン（例として20万で表示）　1回の料金の目安（Opus 5.6）：<b>約${(cost * 150).toFixed(1)}円</b>` + (used > CAP ? '<br>✗ 入りきりません。資料を絞る（RAG）・会話を要約する・古いやりとりを捨てる。' : '')); };
           $$(el, '.sl input').forEach(x => x.oninput = () => { v[+x.dataset.i] = +x.value; run(); }); run(); },
         desc:'AIへの1回のリクエストには、<b>システムプロンプト・ツールの定義・資料・これまでの会話・今回の質問</b>が全部入り、そこに<b>返事（出力）</b>が足されます。これを入れられる上限が<b>コンテキストウィンドウ</b>（最新のClaudeは100万トークン）。入れれば入れるほど料金が上がり、注意も散らばるので、必要なものだけを入れるのが基本です。',
         prompt:'このAI機能で毎回送っているもの（システムプロンプト・資料・会話履歴）のトークン数を内訳で出して、減らせる部分（会話の要約・資料の絞り込み・プロンプトキャッシュ）を提案して。' },
     ], null, true),
-    { title:'Claude のモデルの選び方', note:'料金はAnthropic APIの公式価格（1Mトークン＝100万トークンあたり、2026年12月時点）。<b>最新の情報は公式の料金ページで確認</b>してください。迷ったら Opus 5.5 で作り、速さや費用が気になる部分だけ Sonnet・Haiku に切り替えるのがおすすめです。',
+    { title:'Claude のモデルの選び方', note:'料金はAnthropic APIの公式価格（1Mトークン＝100万トークンあたり、2026年12月時点）。<b>最新の情報は公式の料金ページで確認</b>してください。迷ったら Opus 5.6 で作り、速さや費用が気になる部分だけ Sonnet・Haiku に切り替えるのがおすすめです。',
       table:{ head:['モデル', 'モデルID', '入力', '出力', '向いている用途'], rows:MODELS.map(m => [m.n, `<code>${m.id}</code>`, `$${m.inP}`, `$${m.outP}`, m.note]) }},
     S('LLMの基本用語', [
       T('LLM（大規模言語モデル）', 'Large Language Model', '大量の文章から学習し、文章の続きを予測するAI。Claude・GPT・Gemini など。'),
@@ -75,7 +75,7 @@ TABS.push({ id:'basics', label:'LLMの基本', icon:'🧠',
   ]});
 
 /* ================= 2. APIの呼び方 ================= */
-const ANAT = [['await client.messages.create({', ''], ['  model: "claude-opus-5-5",', 'model', '使うモデルのID。モデルによって賢さ・速さ・料金が違う。'], ['  max_tokens: 16000,', 'max_tokens', '<b>返事の長さの上限</b>（トークン）。小さすぎると途中で切れる（stop_reason が max_tokens）。長い出力ではストリーミングを使う。'], ['  system: "あなたはレシピの専門家です。日本語で簡潔に答えてください。",', 'system', '<b>システムプロンプト</b>。役割・口調・ルール・守ってほしいこと。会話の前提として毎回送る。'], ['  output_config: { effort: "medium" },', 'output_config', '出力の設定。<code>effort</code>＝考える深さ（low / medium / high / xhigh / max）。構造化出力の <code>format</code> もここ。'], ['  messages: [', 'messages', '会話の履歴。<b>APIは前の会話を覚えていない</b>ので、毎回全部送る。'], ['    { role: "user", content: "冷蔵庫に卵と玉ねぎがあります" },', 'role', '発言者。<code>user</code>（利用者）と <code>assistant</code>（AI）が交互に並ぶ。'], ['    { role: "assistant", content: "親子丼はいかがでしょう…" },', ''], ['    { role: "user", content: "鶏肉がない場合は？" },', 'content', '中身。文字のほか、画像・PDF・ツールの結果などのブロックの配列も入れられる。'], ['  ],', ''], ['  tools: [ /* 使わせる道具 */ ],', 'tools', 'AIに使わせるツール（関数）の一覧。（「ツールとエージェント」タブ参照）'], ['});', '']];
+const ANAT = [['await client.messages.create({', ''], ['  model: "claude-opus-5-6",', 'model', '使うモデルのID。モデルによって賢さ・速さ・料金が違う。'], ['  max_tokens: 16000,', 'max_tokens', '<b>返事の長さの上限</b>（トークン）。小さすぎると途中で切れる（stop_reason が max_tokens）。長い出力ではストリーミングを使う。'], ['  system: "あなたはレシピの専門家です。日本語で簡潔に答えてください。",', 'system', '<b>システムプロンプト</b>。役割・口調・ルール・守ってほしいこと。会話の前提として毎回送る。'], ['  output_config: { effort: "medium" },', 'output_config', '出力の設定。<code>effort</code>＝考える深さ（low / medium / high / xhigh / max）。構造化出力の <code>format</code> もここ。'], ['  messages: [', 'messages', '会話の履歴。<b>APIは前の会話を覚えていない</b>ので、毎回全部送る。'], ['    { role: "user", content: "冷蔵庫に卵と玉ねぎがあります" },', 'role', '発言者。<code>user</code>（利用者）と <code>assistant</code>（AI）が交互に並ぶ。'], ['    { role: "assistant", content: "親子丼はいかがでしょう…" },', ''], ['    { role: "user", content: "鶏肉がない場合は？" },', 'content', '中身。文字のほか、画像・PDF・ツールの結果などのブロックの配列も入れられる。'], ['  ],', ''], ['  tools: [ /* 使わせる道具 */ ],', 'tools', 'AIに使わせるツール（関数）の一覧。（「ツールとエージェント」タブ参照）'], ['});', '']];
 const REPLIES = ['いいですね！ 卵と玉ねぎなら、かき玉スープや玉子丼が作れます。', '玉ねぎを甘く炒めてから卵でとじると、ごはんが進みますよ。', '鶏肉がなければ、ツナ缶やちくわでも代用できます。', '冷蔵庫に残りそうなら、オムレツにして冷凍もできます。'];
 const STREAM_TEXT = '親子丼の作り方です。まず玉ねぎを薄切りにして、だし・しょうゆ・みりんで煮ます。鶏肉を加えて火が通ったら、溶き卵を2回に分けて回し入れ、ふたをして半熟で火を止めます。ごはんにのせて完成です。';
 const STOPS = [['end_turn', 'ok', '返事が自然に終わった', '普通に表示する。'], ['max_tokens', 'warn', '上限（max_tokens）で途中で切れた', '<b>max_tokens を増やす</b>か、続きを頼む。途中で切れたJSONをそのまま使わない。'], ['stop_sequence', '', '指定した区切り文字が出たので止めた', '区切りまでの内容を使う。'], ['tool_use', '', 'AIがツールを使いたがっている', 'ツールを実行して、結果（tool_result）を返して続きを頼む。'], ['pause_turn', 'warn', 'サーバー側のツール（Web検索など）の途中で一時停止', '返ってきた内容をそのまま会話に追加して、もう一度送ると続きから再開する。'], ['refusal', 'bad', '安全上の理由で応答を断った', '内容（content）を表示する前に必ず確認。利用者には丁寧に伝える。別モデルへの自動切り替え（fallbacks）も設定できる。']];
@@ -89,8 +89,8 @@ TABS.push({ id:'api', label:'APIの呼び方', icon:'⇄',
         init:(el) => { $(el, '.an').innerHTML = ANAT.map(([l, k]) => { let h = esc(l).replace(/(&quot;[^&]*?&quot;)/g, '<span class="s">$1</span>').replace(/(\/\*.*\*\/)/, '<span class="c">$1</span>'); if (k) h = h.replace(new RegExp(`\\b${k}\\b`), `<span class="k" data-k="${k}">${k}</span>`); return h; }).join('\n');
           $$(el, '.k').forEach(s => s.onclick = () => { $$(el, '.k').forEach(x => x.classList.toggle('on', x === s)); $(el, '.res').innerHTML = `<b>${s.dataset.k}</b>：${ANAT.find(a => a[1] === s.dataset.k)[2]}`; }); },
         desc:'Claude の API（Messages API）への1回のお願いは、<b>モデル・返事の上限・システムプロンプト・会話の履歴</b>が基本です。必要に応じて、考える深さ（effort）、ツール、出力の形（format）を足します。返事には、本文・止まった理由（stop_reason）・使ったトークン数（usage）が入っています。',
-        prompt:'Next.js の Route Handler（app/api/chat/route.ts）で、Anthropic の TypeScript SDK を使って Claude を呼ぶ最小のコードを書いて。モデルは claude-opus-5-5、APIキーは環境変数から読み、ログイン中のユーザーだけが使えるようにして。',
-        code:'import Anthropic from "@anthropic-ai/sdk";\nconst client = new Anthropic(); // 環境変数 ANTHROPIC_API_KEY を自動で読む\n\nconst response = await client.messages.create({\n  model: "claude-opus-5-5",\n  max_tokens: 16000,\n  system: "あなたはレシピの専門家です。日本語で簡潔に答えてください。",\n  messages: [{ role: "user", content: "卵と玉ねぎで作れる料理は？" }],\n});\nfor (const block of response.content) {\n  if (block.type === "text") console.log(block.text);\n}\nconsole.log(response.stop_reason, response.usage); // 止まった理由・使ったトークン数' },
+        prompt:'Next.js の Route Handler（app/api/chat/route.ts）で、Anthropic の TypeScript SDK を使って Claude を呼ぶ最小のコードを書いて。モデルは claude-opus-5-6、APIキーは環境変数から読み、ログイン中のユーザーだけが使えるようにして。',
+        code:'import Anthropic from "@anthropic-ai/sdk";\nconst client = new Anthropic(); // 環境変数 ANTHROPIC_API_KEY を自動で読む\n\nconst response = await client.messages.create({\n  model: "claude-opus-5-6",\n  max_tokens: 16000,\n  system: "あなたはレシピの専門家です。日本語で簡潔に答えてください。",\n  messages: [{ role: "user", content: "卵と玉ねぎで作れる料理は？" }],\n});\nfor (const block of response.content) {\n  if (block.type === "text") console.log(block.text);\n}\nconsole.log(response.stop_reason, response.usage); // 止まった理由・使ったトークン数' },
       { name:'会話は毎回ぜんぶ送る', en:'Stateless conversation', h:430, tags:['体験','最重要'],
         demo:'<div class="kt"><div class="lm-send"><div class="lm-chat ch"></div><div class="lm-req rq"></div></div><div class="lm-row"><input class="kt-in ip" value="鶏肉がない場合は？" aria-label="メッセージ"><button type="button" class="kt-btn pri sd">送信</button></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const msgs = [], SYS = 'あなたはレシピの専門家です。'; let n = 0;
@@ -114,7 +114,7 @@ TABS.push({ id:'api', label:'APIの呼び方', icon:'⇄',
           return clear; },
         desc:'長い返事は、全部できあがるまで待つと何秒も画面が止まって見えます。<b>ストリーミング</b>にすると、できた部分から少しずつ届くので、体感がずっと速くなります。チャット画面ではほぼ必須。届く順番は <code>message_start</code> → <code>content_block_delta</code>（文字の断片）… → <code>message_stop</code>。長い出力ではタイムアウト防止のためにも使います。',
         prompt:'AIの返事をストリーミングで画面に表示して。Next.js の Route Handler で Anthropic SDK の messages.stream を使い、テキストの断片をブラウザに順番に送る。画面側は届いた分から表示し、「停止」ボタンで途中で止められるようにして。',
-        code:'const stream = client.messages.stream({\n  model: "claude-opus-5-5",\n  max_tokens: 64000,\n  messages: [{ role: "user", content: "親子丼の作り方を教えて" }],\n});\nfor await (const event of stream) {\n  if (event.type === "content_block_delta" && event.delta.type === "text_delta") {\n    send(event.delta.text); // 届いた断片を画面へ\n  }\n}\nconst message = await stream.finalMessage(); // 最後に全体（usage なども）' },
+        code:'const stream = client.messages.stream({\n  model: "claude-opus-5-6",\n  max_tokens: 64000,\n  messages: [{ role: "user", content: "親子丼の作り方を教えて" }],\n});\nfor await (const event of stream) {\n  if (event.type === "content_block_delta" && event.delta.type === "text_delta") {\n    send(event.delta.text); // 届いた断片を画面へ\n  }\n}\nconst message = await stream.finalMessage(); // 最後に全体（usage なども）' },
       { name:'止まった理由（stop_reason）', en:'Handling stop reasons', h:340, tags:['実装の注意'],
         demo:'<div class="kt"><span class="sw"></span><div class="kt-code c"></div><div class="kt-verdict res"></div></div>',
         init:(el) => { $(el, '.sw').replaceWith(seg(STOPS.map(s => s[0]), i => { const [k, v, mean, todo] = STOPS[i]; $(el, '.c').textContent = `response.stop_reason === "${k}"`; verdict($(el, '.res'), v, `<b>意味：</b>${mean}<br><b>アプリの対応：</b>${todo}`); }).el); },
@@ -142,11 +142,11 @@ TABS.push({ id:'api', label:'APIの呼び方', icon:'⇄',
       T('使ったトークン数（usage）', 'usage', '返事に、入力・出力・キャッシュのトークン数が入っている。<b>ログに残して</b>、利用者ごとの費用を把握する。'),
       T('トークン数を事前に数える', 'Token counting', '<code>client.messages.countTokens({...})</code> で、送る前に入力トークン数を正確に数えられる。長い資料を入れる前の確認に。'),
       T('画像を読ませる', 'Vision', 'content に画像のブロックを入れる。URL か Base64。レシートの読み取り・画面の説明・図の解説などに。', null, null, { code:'messages: [{ role: "user", content: [\n  { type: "image", source: { type: "url", url: "https://example.com/receipt.png" } },\n  { type: "text", text: "このレシートの店名・日付・合計金額を読み取って" },\n] }]' }),
-      T('PDFを読ませる', 'PDF input', 'document ブロックでPDFを渡せる（目安：32MB・600ページまで）。図や表も読める。'),
+      T('PDFを読ませる', 'PDF input', 'document ブロックでPDFを渡せる（Claude API では、1回に送る全体で128MB・600ページまで）。図や表も読める。'),
       T('バッチ処理', 'Message Batches', '急がない大量の処理は、まとめて送ると<b>料金が半額</b>。結果は後で受け取る（数分〜最大24時間）。夜間の要約・分類・翻訳に。'),
       T('再試行とバックオフ', 'Retries / backoff', '429・500・529 は少し待って再試行。待ち時間を徐々に伸ばす（指数バックオフ）。SDKが自動で行うので、回数とタイムアウトだけ設定する。'),
       T('タイムアウト', 'Timeouts', '長い返事は数十秒〜数分かかることがある。サーバーレスの実行時間の上限（Vercel など）に注意し、ストリーミングやバックグラウンド処理を使う。'),
-      T('安全上の拒否への備え', 'Refusals', '<code>stop_reason: "refusal"</code> を確認する。Claude の新しいモデルでは、拒否されたときに別のモデルで自動的に再試行するサーバー側のフォールバック（<code>fallbacks</code>）も使える。', null, null, { code:'const response = await client.beta.messages.create({\n  model: "claude-opus-5-5",\n  max_tokens: 16000,\n  betas: ["server-side-fallback-2026-07-01"],\n  fallbacks: "default", // 拒否されたら適切なモデルで自動再試行\n  messages: [{ role: "user", content: "…" }],\n});\nif (response.stop_reason === "refusal") {\n  // 本文を使わず、利用者に丁寧に伝える\n}' }),
+      T('安全上の拒否への備え', 'Refusals', '<code>stop_reason: "refusal"</code> を確認する。Claude の新しいモデルでは、拒否されたときに別のモデルで自動的に再試行するサーバー側のフォールバック（<code>fallbacks</code>）も使える。', null, null, { code:'const response = await client.beta.messages.create({\n  model: "claude-opus-5-6",\n  max_tokens: 16000,\n  betas: ["server-side-fallback-2026-07-01"],\n  fallbacks: "default", // 拒否されたら適切なモデルで自動再試行\n  messages: [{ role: "user", content: "…" }],\n});\nif (response.stop_reason === "refusal") {\n  // 本文を使わず、利用者に丁寧に伝える\n}' }),
       T('他社のAPI・共通化', 'Other providers', 'OpenAI・Google（Gemini）なども似た形のAPIを提供。複数を切り替えたいなら Vercel AI SDK などの共通化ライブラリもある。ただし細かい機能（キャッシュ・ツール・構造化出力）は各社で違う。'),
     ]),
   ]});
@@ -169,7 +169,7 @@ TABS.push({ id:'output', label:'出力を形にする', icon:'{}',
           $(el, '.ps').onclick = () => { try{ const o = JSON.parse($(el, '.o').textContent); const okk = ['name', 'email', 'order_id', 'category', 'urgency'].every(x => x in o); verdict($(el, '.res'), okk ? 'ok' : 'warn', okk ? `✓ 読み取り成功。<code>urgency === "高"</code> なら担当者に通知、<code>category</code> で振り分け…と、<b>プログラムで扱えます</b>。` : '⚠ 必要な項目が足りません。'); }catch(e){ verdict($(el, '.res'), 'bad', `✗ <b>${esc(e.message.slice(0, 60))}</b> — 文章なので読み取れません。正規表現で無理やり抜き出すと、書き方が変わったときに壊れます。`); } }; },
         desc:'自由な文章は人が読むには良いですが、プログラムで扱うには不向きです。<b>構造化出力</b>（Claudeでは <code>output_config.format</code>）でJSONスキーマを指定すると、<b>必ずその形のJSON</b>で返ってきます。TypeScriptなら zod でスキーマを書き、<code>messages.parse</code> で検証済みのデータを受け取れます。',
         prompt:'問い合わせメールから、名前・メール・注文番号・分類（配送／返品／支払い／その他）・緊急度（高／中／低）・要約を抽出する処理を、Anthropic SDK の構造化出力（zod のスキーマと messages.parse）で実装して。',
-        code:'import { z } from "zod";\nimport { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";\n\nconst Inquiry = z.object({\n  name: z.string(),\n  email: z.string(),\n  order_id: z.string().nullable(),\n  category: z.enum(["配送", "返品", "支払い", "その他"]),\n  urgency: z.enum(["高", "中", "低"]),\n  summary: z.string(),\n});\n\nconst response = await client.messages.parse({\n  model: "claude-opus-5-5",\n  max_tokens: 16000,\n  messages: [{ role: "user", content: `次のメールから情報を抽出して：\\n${mail}` }],\n  output_config: { format: zodOutputFormat(Inquiry) },\n});\nconst data = response.parsed_output; // 型付きのデータ（失敗時は null）' },
+        code:'import { z } from "zod";\nimport { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";\n\nconst Inquiry = z.object({\n  name: z.string(),\n  email: z.string(),\n  order_id: z.string().nullable(),\n  category: z.enum(["配送", "返品", "支払い", "その他"]),\n  urgency: z.enum(["高", "中", "低"]),\n  summary: z.string(),\n});\n\nconst response = await client.messages.parse({\n  model: "claude-opus-5-6",\n  max_tokens: 16000,\n  messages: [{ role: "user", content: `次のメールから情報を抽出して：\\n${mail}` }],\n  output_config: { format: zodOutputFormat(Inquiry) },\n});\nconst data = response.parsed_output; // 型付きのデータ（失敗時は null）' },
       { name:'スキーマを組み立てる', en:'Schema builder', h:480, wide:true, tags:['体験'],
         demo:'<div class="kt"><div class="lm-split"><div><div class="fs"></div><button type="button" class="kt-btn sm add">＋ 項目を追加</button></div><div><span class="sw"></span><div class="kt-code o"></div></div></div></div>',
         init:(el) => { let view = 0; const F0 = [['title', 'string', true, 'レシピ名'], ['minutes', 'number', true, '調理時間（分）'], ['difficulty', 'enum', true, 'かんたん,ふつう,むずかしい'], ['ingredients', 'array', true, '材料の名前'], ['vegetarian', 'boolean', false, '肉・魚を使わないか']];
@@ -236,7 +236,7 @@ TABS.push({ id:'tools', label:'ツールとエージェント', icon:'🛠',
         ]}),
         desc:'ツール呼び出し（function calling / tool use）では、<b>AIは「このツールをこの引数で使いたい」と頼むだけ</b>で、実行するのはあなたのアプリです。だからこそ、実行前に権限や内容を確認できます。ツールの<b>説明文</b>が、AIがいつ・どう使うかを決める一番大事な情報です。',
         prompt:'このアプリに「注文状況を調べる」ツールを持つAIアシスタントを実装して。ツールの定義（name・description・input_schema）を書き、AIが tool_use を返したらサーバーでログイン中のユーザーの注文だけを検索して tool_result を返し、最終的な答えを表示するループを Anthropic SDK で作って。',
-        code:'const tools: Anthropic.Tool[] = [{\n  name: "get_weather",\n  description: "指定した都市の明日の天気と降水確率を返す。天気や傘の必要性を聞かれたときに使う。",\n  input_schema: {\n    type: "object",\n    properties: { city: { type: "string", description: "都市名（例：東京）" } },\n    required: ["city"],\n  },\n}];\n\nlet messages: Anthropic.MessageParam[] = [{ role: "user", content: question }];\nwhile (true) {\n  const res = await client.messages.create({ model: "claude-opus-5-5", max_tokens: 16000, tools, messages });\n  if (res.stop_reason !== "tool_use") break; // end_turn などで終了\n  messages.push({ role: "assistant", content: res.content });\n  const results = [];\n  for (const b of res.content) if (b.type === "tool_use") {\n    results.push({ type: "tool_result", tool_use_id: b.id, content: await runTool(b.name, b.input) });\n  }\n  messages.push({ role: "user", content: results }); // 結果はまとめて1つのメッセージで\n}' },
+        code:'const tools: Anthropic.Tool[] = [{\n  name: "get_weather",\n  description: "指定した都市の明日の天気と降水確率を返す。天気や傘の必要性を聞かれたときに使う。",\n  input_schema: {\n    type: "object",\n    properties: { city: { type: "string", description: "都市名（例：東京）" } },\n    required: ["city"],\n  },\n}];\n\nlet messages: Anthropic.MessageParam[] = [{ role: "user", content: question }];\nwhile (true) {\n  const res = await client.messages.create({ model: "claude-opus-5-6", max_tokens: 16000, tools, messages });\n  if (res.stop_reason !== "tool_use") break; // end_turn などで終了\n  messages.push({ role: "assistant", content: res.content });\n  const results = [];\n  for (const b of res.content) if (b.type === "tool_use") {\n    results.push({ type: "tool_result", tool_use_id: b.id, content: await runTool(b.name, b.input) });\n  }\n  messages.push({ role: "user", content: results }); // 結果はまとめて1つのメッセージで\n}' },
       { name:'エージェントのループ', en:'Agent loop', h:440, tags:['体験'],
         demo:'<div class="kt lm-loop"><div class="kt-row"><label class="kt-lbl"><input type="checkbox" class="gt" checked>メール送信は人の承認が必要</label><span class="kt-lbl lp" style="margin-left:auto"></span></div><div class="lm-chat ch"></div><div class="kt-verdict res"></div><div class="kt-row btns"><button type="button" class="kt-btn pri nx">次へ ▶</button><button type="button" class="kt-btn sm ok" style="display:none">✓ 承認する</button><button type="button" class="kt-btn sm bad ng" style="display:none">✕ 却下する</button><button type="button" class="kt-btn sm rs">最初から</button></div></div>',
         init:(el) => { let k = 0, loops = 0; const ch = $(el, '.ch');
@@ -274,10 +274,15 @@ TABS.push({ id:'tools', label:'ツールとエージェント', icon:'🛠',
   ]});
 
 VD.annotate(TABS, {
-  'Claude のモデルの選び方': { source:[['Claude のモデル一覧（公式ドキュメント）', 'https://platform.claude.com/docs/en/models/overview'], ['Claude 料金（公式ドキュメント）', 'https://platform.claude.com/docs/en/about-claude/pricing']], checked:'2026年12月21日' },
-  '1回のリクエストの中身': { source:[['Claude のモデル一覧（公式ドキュメント）', 'https://platform.claude.com/docs/en/models/overview']], checked:'2026年12月21日', verify:'料金の目安は Opus 5.5 の入力・出力の単価と、1ドル150円で計算した物です。' },
-  'トークン': { source:[['Claude 料金（公式ドキュメント）', 'https://platform.claude.com/docs/en/about-claude/pricing']], checked:'2026年12月21日' },
-  'コンテキストウィンドウ': { source:[['Claude のモデル一覧（公式ドキュメント）', 'https://platform.claude.com/docs/en/models/overview']], checked:'2026年12月21日' },
-  'バッチ処理': { source:[['バッチ処理（公式ドキュメント）', 'https://platform.claude.com/docs/en/build-with-claude/batch-processing'], ['Claude 料金（公式ドキュメント）', 'https://platform.claude.com/docs/en/about-claude/pricing']], checked:'2026年12月21日' },
+  'PDFを読ませる': { source:[['PDFの読み取り（公式ドキュメント）', 'https://platform.claude.com/docs/en/build-with-claude/pdf-support']], checked:'2026年12月29日' },
+  '温度（temperature）について': { source:[['APIのバージョン（公式ドキュメント）', 'https://platform.claude.com/docs/en/api/versioning']], checked:'2026年12月29日' },
+  '考える深さ（effort）': { source:[['考える深さ effort（公式ドキュメント）', 'https://platform.claude.com/docs/en/build-with-claude/effort']], checked:'2026年12月29日' },
+  '安全上の拒否への備え': { source:[['拒否された時の再試行（公式ドキュメント）', 'https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback']], checked:'2026年12月29日' },
+  'APIのエラーと対処': { source:[['エラーの一覧（公式ドキュメント）', 'https://platform.claude.com/docs/en/api/errors']], checked:'2026年12月29日' },
+  'Claude のモデルの選び方': { source:[['Claude のモデル一覧（公式ドキュメント）', 'https://platform.claude.com/docs/en/models/overview'], ['Claude 料金（公式ドキュメント）', 'https://platform.claude.com/docs/en/about-claude/pricing']], checked:'2026年12月29日' },
+  '1回のリクエストの中身': { source:[['Claude のモデル一覧（公式ドキュメント）', 'https://platform.claude.com/docs/en/models/overview']], checked:'2026年12月29日', verify:'料金の目安は Opus 5.6 の入力・出力の単価と、1ドル150円で計算した物です。' },
+  'トークン': { source:[['Claude 料金（公式ドキュメント）', 'https://platform.claude.com/docs/en/about-claude/pricing']], checked:'2026年12月29日' },
+  'コンテキストウィンドウ': { source:[['Claude のモデル一覧（公式ドキュメント）', 'https://platform.claude.com/docs/en/models/overview']], checked:'2026年12月29日' },
+  'バッチ処理': { source:[['バッチ処理（公式ドキュメント）', 'https://platform.claude.com/docs/en/build-with-claude/batch-processing'], ['Claude 料金（公式ドキュメント）', 'https://platform.claude.com/docs/en/about-claude/pricing']], checked:'2026年12月29日' },
 });
 })();

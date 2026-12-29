@@ -11,7 +11,7 @@ const KPIS = [
   ['解約率', [2.5, 2.1], (v) => v.toFixed(1) + '%', true, [3.1, 2.9, 2.8, 2.7, 2.5, 2.4, 2.2, 2.1]],
   ['平均単価', [3850, 3760], (v) => '¥' + nf(v), false, [3600, 3700, 3820, 3900, 3850, 3800, 3790, 3760]],
 ];
-const KPIDEF = [['PV（ページビュー）', '表示されたページの数', '多い＝良いとは限らない（迷って何ページも見ている場合も）'], ['UU（ユニークユーザー）', '訪れた人の数（重複なし）', '期間の決め方で数が変わる'], ['CVR（コンバージョン率）', '訪問のうち、購入・登録などに至った割合', '何を「成果」とするかを決めておく'], ['直帰率・離脱率', '1ページだけで帰った割合／そのページで去った割合', 'ページの役割によって良し悪しが違う'], ['CPA・ROAS', '1件の成果にかかった広告費／広告費に対する売上', '広告の効率を見る'], ['MRR・ARR', '毎月・毎年くり返し入る売上（サブスク）', '決済・収益化辞典も参照'], ['チャーン率（解約率）', '一定期間に解約した会員の割合', '<b>下がる方が良い</b>（色の向きに注意）'], ['LTV', '1人のお客さまが生涯でもたらす売上', 'LTV ＞ 獲得コスト になっているか'], ['ARPU', '1人あたりの平均売上', '値上げ・プラン構成の効果を見る'], ['DAU / MAU', '1日・1か月に使った人の数。DAU÷MAU で「毎日使われ度」', 'アプリ・SNSでよく使う'], ['継続率（リテンション）', '登録から◯日後・◯か月後に使い続けている割合', 'コホート表で見る'], ['NPS', '「人にすすめたいか」0〜10点で聞く満足度の指標', '推奨者−批判者の割合']];
+const KPIDEF = [['PV（ページビュー）', '表示されたページの数', '多い＝良いとは限らない（迷って何ページも見ている場合も）'], ['UU（ユニークユーザー）', '訪れた人の数（重複なし）', '期間の決め方で数が変わる'], ['CVR（コンバージョン率）', '訪問のうち、購入・登録などに至った割合', '何を「成果」とするかを決めておく'], ['直帰率・離脱率', 'すぐに帰った訪問の割合／そのページで去った割合', 'ページの役割によって良し悪しが違う。Google アナリティクス4の直帰率は「エンゲージメントが無かったセッションの割合」で、昔の「1ページだけで帰った割合」とは数え方が違う'], ['CPA・ROAS', '1件の成果にかかった広告費／広告費に対する売上', '広告の効率を見る'], ['MRR・ARR', '毎月・毎年くり返し入る売上（サブスク）', '決済・収益化辞典も参照'], ['チャーン率（解約率）', '一定期間に解約した会員の割合', '<b>下がる方が良い</b>（色の向きに注意）'], ['LTV', '1人のお客さまが生涯でもたらす売上', 'LTV ＞ 獲得コスト になっているか'], ['ARPU', '1人あたりの平均売上', '値上げ・プラン構成の効果を見る'], ['DAU / MAU', '1日・1か月に使った人の数。DAU÷MAU で「毎日使われ度」', 'アプリ・SNSでよく使う'], ['継続率（リテンション）', '登録から◯日後・◯か月後に使い続けている割合', 'コホート表で見る'], ['NPS', '「人にすすめたいか」0〜10点で聞く満足度の指標', '推奨者−批判者の割合']];
 
 TABS.push({ id:'dashboard', label:'ダッシュボード', icon:'🧭',
   intro:'ダッシュボードは「<b>状況を一目で判断して、次の行動を決める</b>」ための画面です。一番上に大事な数字（KPI）、次に推移、下に詳細、という<b>読む順番</b>が基本。目標との比較・継続率（コホート）・ファネルなど、サービス運営でよく使う見せ方をまとめます。',
@@ -192,15 +192,15 @@ const LIBCODE = [
   ['Observable Plot', 'import * as Plot from "@observablehq/plot";\n\nconst chart = Plot.plot({\n  y: { grid: true, label: "売上" },\n  marks: [\n    Plot.lineY(data, { x: "month", y: "sales", stroke: "#2a78d6" }),\n    Plot.ruleY([0]),\n    Plot.tip(data, Plot.pointerX({ x: "month", y: "sales" })),\n  ],\n});\ndocument.getElementById("c").append(chart);', 'D3 の作者たちによる短く書ける版。分析・試作に'],
   ['Vega-Lite', '{\n  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",\n  "data": { "values": [{ "m": "1月", "v": 120 }, { "m": "2月", "v": 135 }] },\n  "mark": { "type": "line", "tooltip": true },\n  "encoding": {\n    "x": { "field": "m", "type": "ordinal", "title": "月" },\n    "y": { "field": "v", "type": "quantitative", "title": "売上" }\n  }\n}', 'JSONでグラフを宣言。AIに作らせやすく、保存・共有も簡単'],
 ];
-const LIBS = [['Chart.js', 'JS', 'Canvas', '設定だけで手軽。基本のグラフはひと通り', '◎ 入門'], ['Recharts', 'React', 'SVG', 'React部品。Next.js・shadcn/ui と相性◎', '◎ React'], ['Nivo / Victory / visx', 'React', 'SVG・Canvas', 'デザイン性が高い・細かく作り込める', '○'], ['Apache ECharts', 'JS', 'Canvas・SVG', '高機能。大量データ・地図・ズーム', '◎ 大規模'], ['ApexCharts', 'JS', 'SVG', 'ダッシュボード向けの見た目がそろっている', '○'], ['uPlot', 'JS', 'Canvas', '<b>とても速い</b>時系列グラフ（数十万点）', '○ 性能'], ['D3.js', 'JS', 'SVG・Canvas', '部品から自由に組み立てる。学習コスト高', '△ 上級'], ['Observable Plot', 'JS', 'SVG', 'D3 を短く書ける。分析向け', '○'], ['Vega-Lite', 'JSON', 'SVG・Canvas', '宣言型。AIに書かせやすい', '○'], ['Plotly', 'JS・Python', 'SVG・WebGL', '科学・分析向け。Python と同じ書き方', '○'], ['Highcharts', 'JS', 'SVG', '高機能・高品質。<b>商用は有料ライセンス</b>', '△ 有料'], ['Tremor / shadcn Charts', 'React', 'SVG', 'ダッシュボード部品がそろった Tailwind 製', '◎ 管理画面']];
-const BI = [['Looker Studio', '無料', 'Googleのサービス・スプレッドシートと連携。共有が簡単'], ['Metabase', '無料（自分で設置）', 'データベースにつないで質問形式でグラフ。社内向け'], ['Grafana', '無料あり', 'サーバー監視・時系列。アラートも'], ['Tableau', '有料', '本格的な分析・可視化。表現力が高い'], ['Power BI', '有料（無料版あり）', 'Excel・Microsoft 製品と連携'], ['Evidence', '無料', 'SQL と Markdown でレポートサイトを作る'], ['Streamlit', '無料', 'Python だけでデータアプリ・ダッシュボード']];
+const LIBS = [['Chart.js', 'JS', 'Canvas', '設定だけで手軽。基本のグラフはひと通り', '◎ 入門'], ['Recharts', 'React', 'SVG', 'React部品。Next.js・shadcn/ui と相性◎', '◎ React'], ['Nivo / Victory / visx', 'React', 'SVG・Canvas', 'デザイン性が高い・細かく作り込める', '○'], ['Apache ECharts', 'JS', 'Canvas・SVG', '高機能。大量データ・地図・ズーム', '◎ 大規模'], ['ApexCharts', 'JS', 'SVG', 'ダッシュボード向けの見た目がそろっている。年間の売上などが基準より大きい組織は有料', '○'], ['uPlot', 'JS', 'Canvas', '<b>とても速い</b>時系列グラフ（数十万点）', '○ 性能'], ['D3.js', 'JS', 'SVG・Canvas', '部品から自由に組み立てる。学習コスト高', '△ 上級'], ['Observable Plot', 'JS', 'SVG', 'D3 を短く書ける。分析向け', '○'], ['Vega-Lite', 'JSON', 'SVG・Canvas', '宣言型。AIに書かせやすい', '○'], ['Plotly', 'JS・Python', 'SVG・WebGL', '科学・分析向け。Python と同じ書き方', '○'], ['Highcharts', 'JS', 'SVG', '高機能・高品質。<b>商用は有料ライセンス</b>', '△ 有料'], ['Tremor / shadcn Charts', 'React', 'SVG', 'ダッシュボード部品がそろった Tailwind 製', '◎ 管理画面']];
+const BI = [['Looker Studio', '無料', 'Googleのサービス・スプレッドシートと連携。共有が簡単。2026年4月に、名前が Data Studio にもどった'], ['Metabase', '無料（自分で設置）', 'データベースにつないで質問形式でグラフ。社内向け'], ['Grafana', '無料あり', 'サーバー監視・時系列。アラートも'], ['Tableau', '有料', '本格的な分析・可視化。表現力が高い'], ['Power BI', '有料（無料版あり）', 'Excel・Microsoft 製品と連携'], ['Evidence', '無料', 'SQL と Markdown でレポートサイトを作る'], ['Streamlit', '無料', 'Python だけでデータアプリ・ダッシュボード']];
 function lttb(d, th){ const n = d.length; if (th >= n || th < 3) return d; const out = [d[0]], every = (n - 2) / (th - 2); let a = 0;
   for (let i = 0; i < th - 2; i++){ const s = Math.floor((i + 1) * every) + 1, e = Math.min(n, Math.floor((i + 2) * every) + 1); let ax = 0, ay = 0; for (let j = s; j < e; j++){ ax += d[j][0]; ay += d[j][1]; } ax /= (e - s) || 1; ay /= (e - s) || 1;
     const rs = Math.floor(i * every) + 1, re = Math.floor((i + 1) * every) + 1; let best = -1, nx = rs; for (let j = rs; j < re; j++){ const ar = Math.abs((d[a][0] - ax) * (d[j][1] - d[a][1]) - (d[a][0] - d[j][0]) * (ay - d[a][1])); if (ar > best){ best = ar; nx = j; } } out.push(d[nx]); a = nx; }
   out.push(d[n - 1]); return out; }
 
 TABS.push({ id:'libs', label:'ライブラリとツール', icon:'📚',
-  intro:'Webでグラフを描く方法は、<b>ライブラリを使う</b>（Chart.js・Recharts・ECharts など）か、<b>BIツールを使う</b>（Looker Studio など）かの大きく2つ。描き方（SVG / Canvas）による速さの違い、データが多いときの<b>間引き</b>、スマホでの見せ方も押さえましょう。',
+  intro:'Webでグラフを描く方法は、<b>ライブラリを使う</b>（Chart.js・Recharts・ECharts など）か、<b>BIツールを使う</b>（Data Studio〈もとの Looker Studio〉など）かの大きく2つ。描き方（SVG / Canvas）による速さの違い、データが多いときの<b>間引き</b>、スマホでの見せ方も押さえましょう。',
   sections:[
     C('触って理解する', [
       { name:'同じグラフを各ライブラリで', en:'Same chart, six libraries', h:520, tags:['ライブラリ','比較'], wide:true,
@@ -251,7 +251,7 @@ TABS.push({ id:'libs', label:'ライブラリとツール', icon:'📚',
       T('テーマ', 'Theming', '色・文字・線の太さをまとめて設定。ダークモードに合わせて切り替える。'),
       T('アクセシビリティ', 'Accessible charts', 'グラフに説明文（aria-label）、データの表、キーボード操作。Highcharts などは機能が充実。'),
       T('画像として書き出す', 'Export', 'Canvas は toDataURL で PNG に。SVG はそのまま保存できる。資料に貼る用途に。'),
-      T('ライセンス', 'License', 'Chart.js・ECharts・Recharts は MIT/Apache で無料。Highcharts・amCharts は商用有料。', null, ['注意']),
+      T('ライセンス', 'License', 'Chart.js・ECharts・Recharts は MIT/Apache で無料。Highcharts・amCharts は商用有料。ApexCharts は、年間の売上などが200万ドル（2027年2月からは100万ドル）以上の組織で有料。', null, ['注意']),
     ]),
   ]});
 
@@ -337,7 +337,7 @@ TABS.push({ id:'more', label:'地図と応用', icon:'🗾',
       T('タイルグリッド地図', 'Tile grid map', '地域を同じ大きさのマスで並べた地図。面積の差に引っぱられない。'),
       T('バブルマップ', 'Bubble map', '地図上に、量に比例した大きさの円を置く。実数を見せたいときに。'),
       T('GeoJSON / TopoJSON', 'Geo data formats', '地図の形のデータ形式。都道府県・市区町村の境界データが公開されている。TopoJSON は軽い。'),
-      T('地図ライブラリ', 'Map libraries', '<b>Leaflet</b>（軽い）、<b>MapLibre</b>（無料のベクター地図）、Mapbox・Google Maps（有料枠あり）、deck.gl（大量データ）。'),
+      T('地図ライブラリ', 'Map libraries', '<b>Leaflet</b>（軽い）、<b>MapLibre</b>（無料のベクター地図）、Mapbox・Google Maps（使う量がふえると有料）、deck.gl（大量データ）。'),
       T('ツリーマップ', 'Treemap', '内訳を面積で表す。階層のある大量の項目に。'),
       T('サンキー図', 'Sankey', '流れを帯の太さで表す。お金・人・エネルギーの流れ。'),
       T('ウォーターフォール', 'Waterfall', '増減の積み重ねで、最初から最後への変化の内訳を見せる。'),

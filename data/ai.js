@@ -9,21 +9,21 @@ TABS.push({
   intro:'コードを書く・直す・説明するAIツール。<b>エディタ型</b>（画面を見ながら一緒に書く）と、<b>エージェント型</b>（指示するとファイルを読んで自分で作業を進める）があります。',
   sections:[
     S('エージェント型（ターミナル・自律作業）', [
-      A('Claude Code', 'Anthropic', 'ターミナル・デスクトップアプリ・IDE・Webで動く、<b>プロジェクト全体を読んで自分で作業を進める</b>コーディングエージェント。計画→実装→テスト→コミットまで任せられる。CLAUDE.mdにプロジェクトのルールを書いておける。', ['エージェント','おすすめ'], 'https://docs.anthropic.com/en/docs/claude-code/overview', 'まずこのリポジトリの構成を調べて、CLAUDE.mdに概要・使っている技術・コマンド・コーディング規約をまとめて。'),
+      A('Claude Code', 'Anthropic', 'ターミナル・デスクトップアプリ・IDE・Webで動く、<b>プロジェクト全体を読んで自分で作業を進める</b>コーディングエージェント。計画→実装→テスト→コミットまで任せられる。CLAUDE.mdにプロジェクトのルールを書いておける。', ['エージェント','おすすめ'], 'https://code.claude.com/docs/en/overview', 'まずこのリポジトリの構成を調べて、CLAUDE.mdに概要・使っている技術・コマンド・コーディング規約をまとめて。'),
       A('OpenAI Codex', 'OpenAI', 'ターミナル（CLI）やクラウドで動くOpenAIのコーディングエージェント。タスクを並列でクラウド実行することもできる。', ['エージェント'], 'https://openai.com/codex/'),
-      A('Gemini CLI', 'Google', 'ターミナルで動くGoogleのオープンソースのAIエージェント。', ['エージェント','オープンソース'], 'https://github.com/google-gemini/gemini-cli'),
-      A('Cline / Roo Code', 'VS Code拡張（オープンソース）', 'VS Codeの中で動くエージェント。好きなAIモデル（APIキー）を選んで使える。', ['オープンソース'], 'https://cline.bot/'),
+      A('Gemini CLI', 'Google', 'ターミナルで動くGoogleのオープンソースのAIエージェント。2026年6月18日からは、個人の無料利用と Google AI Pro / Ultra では使えず、<b>後継の Antigravity CLI</b>（<code>agy</code>）へ移るよう案内されています。有料の API キーや、会社向けの契約では続けて使えます。', ['エージェント','オープンソース'], 'https://github.com/google-gemini/gemini-cli'),
+      A('Cline / Roo Code', 'VS Code拡張（オープンソース）', 'VS Codeの中で動くエージェント。好きなAIモデル（APIキー）を選んで使える。<b>Roo Code は2026年5月15日に提供が終わりました</b>（有志が続きを作る Zoo Code があります）。Cline は2026年12月に Replit に加わると発表しました。オープンソースとしては残り、Cline が売っていた利用枠は2027年1月15日で終わります。', ['オープンソース'], 'https://cline.bot/'),
       A('Aider', 'オープンソースCLI', 'ターミナルでGitと連携しながらコードを編集する老舗ツール。変更ごとに自動でコミット。', ['オープンソース'], 'https://aider.chat/'),
     ]),
     S('エディタ型（IDE）', [
       A('Cursor', 'AIエディタ', 'VS Codeをベースに、AIでの補完・チャット・複数ファイル編集・エージェントを統合したエディタ。拡張機能もVS Codeのものが使える。', ['人気'], 'https://cursor.com/'),
-      A('GitHub Copilot', 'GitHub / Microsoft', 'VS Code・JetBrainsなど多くのエディタで使える補完・チャット・エージェント。GitHubのIssueから作業を任せることもできる。回数制限付きの無料プラン（Copilot Free）がある。認証を受けた学生は学生向けの無料プラン、教員や人気のオープンソースの管理者は上位のプラン（Copilot Pro）を無料で使える場合がある。', ['定番'], 'https://github.com/features/copilot'),
-      A('Windsurf', 'AIエディタ', 'エージェント機能を中心にしたAIエディタ。', [], 'https://windsurf.com/'),
+      A('GitHub Copilot', 'GitHub / Microsoft', 'VS Code・JetBrainsなど多くのエディタで使える補完・チャット・エージェント。GitHubのIssueから作業を任せることもできる。使える量に限りのある無料プラン（Copilot Free）がある。2026年6月からは、使った量を「AIクレジット」で数える形になった。認証を受けた学生は学生向けの無料プラン、教員や人気のオープンソースの管理者は上位のプラン（Copilot Pro）を無料で使える場合がある。', ['定番'], 'https://github.com/features/copilot'),
+      A('Windsurf', 'AIエディタ', 'エージェント機能を中心にしたAIエディタ。2026年6月2日に名前が変わり、<b>今の名前は Devin Desktop</b> です。', [], 'https://devin.ai/desktop'),
       A('Kiro', 'AWS', '仕様（要件・設計・タスク）を先に作ってから実装する「仕様駆動」型のAI IDE。', [], 'https://kiro.dev/'),
       A('Zed / JetBrains AI', 'エディタ', '高速エディタZedや、IntelliJ・PyCharmなどJetBrains製品に組み込まれたAI機能。'),
     ]),
     { title:'使い分け', table:{ head:['やりたいこと','向いているツール'], rows:[
-      ['既存プロジェクトを大きく改修・調査したい','Claude Code、Codex、Gemini CLI などのエージェント型'],
+      ['既存プロジェクトを大きく改修・調査したい','Claude Code、Codex、Antigravity CLI などのエージェント型'],
       ['画面を見ながら少しずつ書きたい・補完がほしい','Cursor、GitHub Copilot'],
       ['プログラミング環境なしで試作したい','v0、Bolt、Lovable、Claudeのアーティファクト（次のタブ）'],
       ['好きなモデルを選びたい・費用を管理したい','Cline、Aider（APIキー方式）'],
@@ -42,7 +42,7 @@ TABS.push({
       A('Replit Agent', 'Replit', 'クラウド開発環境Replitの中で、エージェントがアプリを作ってホスティングまで行う。', [], 'https://replit.com/'),
       A('Google AI Studio', 'Google', 'Geminiで試作アプリを生成。以前の Firebase Studio は終了が決まり（2026年6月に新規作成を停止、2027年3月22日に終了）、AI Studio や Google Antigravity へ移行するよう案内されています。', [], 'https://aistudio.google.com/'),
       A('Claude（アーティファクト）', 'Anthropic', 'Claudeとの会話の中で、HTMLやReactのアプリ・図・文書を生成して、その場で動かしたり共有したりできる。', [], 'https://claude.ai/'),
-      A('ChatGPT（Canvas）', 'OpenAI', 'ChatGPTの中でコードや文書を並べて編集できる作業画面。'),
+      A('ChatGPT（Canvas）', 'OpenAI', 'ChatGPTの中でコードや文書を並べて編集する作業画面。<b>新しいモデルでは使えなくなりました</b>（2026年5月の更新から）。今は、返事の中に出る文章用・コード用の枠で直接編集します。'),
     ]),
     S('ここから先へ進むには', [
       A('ダウンロードしてローカルで続ける', 'Export to local', '生成サービスで作ったものが大きくなってきたら、GitHubに連携・ダウンロードして、Claude CodeやCursorで続けるのが定番の流れ。', [], null, 'v0で作ったこのプロジェクトをローカルに持ってきました。構成を把握して、README（起動方法）を書いてから、次の機能追加に進もう。'),
@@ -59,12 +59,12 @@ TABS.push({
       A('ChatGPT（GPT）', 'OpenAI', '最も利用者の多いAIアシスタント。画像生成・音声会話・検索・エージェント機能など多機能。', ['多機能'], 'https://chatgpt.com/'),
       A('Gemini', 'Google', 'Googleのサービス（Gmail・ドキュメント・検索）と連携。長い資料・動画の理解に強い。API無料枠が大きい。', ['Google連携'], 'https://gemini.google.com/'),
       A('Microsoft Copilot', 'Microsoft', 'WindowsやOffice（Word・Excel・PowerPoint）と統合されたAI。'),
-      A('Grok', 'xAI', 'X（旧Twitter）と連携したAI。'),
+      A('Grok', 'xAI（今は SpaceX Super Intelligence）', 'X（旧Twitter）と連携したAI。会社の公式サイトの名前は、xAI から SpaceX Super Intelligence に変わっています。', [], 'https://grok.com/'),
       A('Perplexity', '検索AI', '<b>出典付き</b>でWeb検索結果をまとめて答えるAI検索。調べ物に。', ['調べ物'], 'https://www.perplexity.ai/'),
-      A('NotebookLM', 'Google', 'アップロードした資料（PDF・文書・動画）だけを根拠に答えるAIノート。資料の要約や、音声での解説生成も。', ['資料の理解'], 'https://notebooklm.google.com/'),
+      A('NotebookLM', 'Google（今の名前は Gemini Notebook）', 'アップロードした資料（PDF・文書・動画）だけを根拠に答えるAIノート。資料の要約や、音声での解説生成も。2026年7月に名前が変わり、<b>今の名前は Gemini Notebook</b> です。前のリンクもそのまま開けます。', ['資料の理解'], 'https://notebooklm.google.com/'),
     ]),
     S('オープンモデル（自分で動かせる）', [
-      A('Llama', 'Meta', '代表的なオープンモデル。ライセンス条件付きで商用利用も可。'),
+      A('Llama', 'Meta', '広く使われてきたオープンモデル。ライセンス条件付きで商用利用も可。Meta の新しいモデルは <b>Muse</b> という名前に変わり、開発者向けの公式ページも Muse が中心です。'),
       A('Qwen', 'Alibaba', '多言語・日本語にも強いオープンモデル群。テキスト・画像（Qwen-Image）・コード向けなど種類が豊富。'),
       A('DeepSeek', 'DeepSeek', '高性能で推論（じっくり考える）に強いオープンモデル。'),
       A('Gemma', 'Google', 'Googleの軽量オープンモデル。普通のPCやスマホでも動かしやすい。'),
@@ -85,7 +85,7 @@ TABS.push({
     S('サービス・モデル', [
       A('Midjourney', 'Midjourney', '芸術的で美しい画像に定評。Web版（midjourney.com）と Discord で利用（有料）。', ['アート'], 'https://www.midjourney.com/'),
       A('ChatGPTの画像生成（GPT Image）', 'OpenAI', '会話しながら画像を作り、指示で修正できる。文字の描画や、指示への忠実さが強み。APIでも利用可能。', ['会話で修正'], 'https://chatgpt.com/'),
-      A('Gemini / Imagen', 'Google', 'Geminiアプリなどで画像生成・編集。画像の一部を言葉で編集するのが得意（「Nano Banana」の愛称で話題になった画像モデルなど）。', ['画像編集'], 'https://gemini.google.com/'),
+      A('Gemini / Imagen', 'Google', 'Geminiアプリなどで画像生成・編集。画像の一部を言葉で編集するのが得意（「Nano Banana」の愛称で呼ばれる画像モデル）。もう一方の <b>Imagen は2026年8月17日に終わり</b>、API でも Nano Banana への乗りかえが案内されています。', ['画像編集'], 'https://gemini.google.com/'),
       A('Stable Diffusion', 'Stability AI ほか（オープン）', '自分のPCで動かせるオープンな画像生成モデル。追加学習モデル（LoRA）やControlNetで細かく制御できる。', ['ローカル','カスタマイズ'], 'https://stability.ai/'),
       A('FLUX', 'Black Forest Labs', '高品質なオープン／商用の画像生成モデル。指示への忠実さとリアルさ。', [], 'https://bfl.ai/'),
       A('Qwen-Image', 'Alibaba（オープン）', '文字の描画（日本語・中国語を含む）や画像編集に強いオープンモデル。2.1 では背景が透明な画像も作れる。書き方は画像・イラスト表現辞典で。', ['文字に強い'], null),
@@ -111,10 +111,10 @@ TABS.push({
   intro:'テキストや画像から動画を生成するAI。プロンプトの語彙は <a href="video.html#ai">動画制作辞典の「AI動画プロンプト」</a> を参照。数秒〜十数秒のカットを作って、編集でつなぐのが基本です。',
   sections:[
     S('サービス・モデル', [
-      A('Sora', 'OpenAI', 'リアルな映像と物理表現、音声付きの動画生成。アプリとWebで利用。', [], 'https://openai.com/sora/'),
-      A('Veo', 'Google', '高品質な映像に加え、<b>効果音・セリフなどの音声も同時に生成</b>できる。GeminiやFlowで利用。', ['音声付き'], 'https://deepmind.google/models/veo/'),
-      A('Kling', 'Kuaishou', '人物の動きの自然さに定評。画像から動画、最初と最後のフレーム指定など。', [], 'https://klingai.com/'),
-      A('Runway', 'Runway', '映像クリエイター向けの総合AIツール。動画生成に加えて、編集・合成・カメラ制御が豊富。', ['プロ向け'], 'https://runwayml.com/'),
+      A('Sora', 'OpenAI', 'OpenAIの動画生成AI。<b>提供は終わりました</b>。Web とアプリは2026年4月26日、API は2026年9月24日に終了しています。代わりは、下の Veo（Gemini Omni）・Kling・Runway などから選びます。', ['提供終了'], 'https://help.openai.com/en/articles/20001152-what-to-know-about-the-sora-discontinuation'),
+      A('Veo', 'Google', '高品質な映像に加え、<b>効果音・セリフなどの音声も同時に生成</b>できる。GeminiやFlowで利用。Gemini アプリでは、後継の <b>Gemini Omni</b> に置きかわっています。', ['音声付き'], 'https://gemini.google/overview/video-generation/'),
+      A('Kling', 'Kuaishou', '人物の動きの自然さに定評。画像から動画、最初と最後のフレーム指定など。', [], 'https://kling.ai/'),
+      A('Runway', 'Runway', '映像クリエイター向けの総合AIツール。動画生成に加えて、編集・合成・カメラ制御が豊富。', ['プロ向け'], 'https://runway.com/'),
       A('Hailuo（MiniMax）', 'MiniMax', 'ダイナミックな動きの表現に強い動画生成。', [], 'https://hailuoai.video/'),
       A('Pika / Luma Dream Machine', 'Pika Labs / Luma AI', '手軽な動画生成と、楽しいエフェクト。', [], 'https://lumalabs.ai/'),
       A('Wan / HunyuanVideo など', 'オープンモデル', '自分のPC（高性能GPU）やComfyUIで動かせるオープンな動画生成モデル。', ['ローカル']),
@@ -155,14 +155,14 @@ TABS.push({
   intro:'自分のPCでAIを動かすツール。<b>無料・回数無制限・オフライン・データが外に出ない</b>のが利点。快適に動かすには、メモリ（RAM）やGPU（VRAM）の容量が重要です。',
   sections:[
     S('テキスト（LLM）', [
-      A('Ollama', 'ollama.com', 'コマンド1つでモデルをダウンロードして実行。ローカルにAPIサーバーが立つので、自作アプリから呼べる。', ['定番'], 'https://ollama.com/', 'Ollamaでgemma3を動かして、ローカルのAPI（localhost:11434）を呼ぶ簡単なチャット画面をHTMLで作って。'),
-      A('LM Studio', 'lmstudio.ai', '画面操作でモデルを探して実行できるアプリ。OpenAI互換のローカルサーバー機能。', ['GUI'], 'https://lmstudio.ai/'),
+      A('Ollama', 'ollama.com', 'コマンド1つでモデルをダウンロードして実行。クラウドで動くモデルも選べるので、外に出したくない時は手元のモデルを使う。ローカルにAPIサーバーが立つので、自作アプリから呼べる。', ['定番'], 'https://ollama.com/', 'Ollamaでgemma3を動かして、ローカルのAPI（localhost:11434）を呼ぶ簡単なチャット画面をHTMLで作って。'),
+      A('LM Studio', 'lmstudio.ai', '画面操作でモデルを探して実行できるアプリ。OpenAI互換のローカルサーバー機能。今の公式サイトでは、仕事やコードを任せるエージェントのアプリ「Bionic」を前面に出しています。', ['GUI'], 'https://lmstudio.ai/'),
       A('Open WebUI', 'オープンソース', 'ChatGPTのような画面で、ローカルのモデル（Ollama等）と会話できるWebアプリ。', [], 'https://openwebui.com/'),
       A('Jan / llama.cpp', 'オープンソース', 'Janはオフラインで使えるチャットアプリ。llama.cppは多くのツールの土台になっている高速な実行エンジン。'),
     ]),
     S('画像・動画', [
       A('ComfyUI', 'オープンソース', 'ノード（箱）をつないで画像・動画生成の手順を組み立てるツール。自由度が非常に高く、最新モデルへの対応も早い。', ['上級者向け'], 'https://www.comfy.org/'),
-      A('Stable Diffusion WebUI（Forge など）', 'オープンソース', 'ブラウザの画面でStable Diffusion系の画像生成を操作するツール。'),
+      A('Stable Diffusion WebUI（Forge など）', 'オープンソース', 'ブラウザの画面でStable Diffusion系の画像生成を操作するツール。Forge の本体は2025年7月から更新が止まっています。新しいモデルを使うなら ComfyUI が向いています。'),
     ]),
     S('動かすための目安', [
       A('必要なスペックの目安', 'Hardware', 'テキストAI：小型モデルならメモリ16GBのPCでも動く。画像生成：NVIDIAのGPU（VRAM 8GB以上）が快適。動画生成：さらに大きなVRAMが必要。Apple シリコンのMacも統合メモリで比較的動かしやすい。'),
@@ -200,7 +200,21 @@ TABS.push({
 });
 
 VD.annotate(TABS, {
-  'GitHub Copilot': { source:[['GitHub Copilot のプラン（GitHub Docs）', 'https://docs.github.com/en/copilot/get-started/plans']], checked:'2026年12月21日' },
+  'GitHub Copilot': { source:[['GitHub Copilot のプラン（GitHub Docs）', 'https://docs.github.com/en/copilot/get-started/plans'], ['使った量で払う形への変更（GitHub Blog）', 'https://github.blog/news-insights/company-news/github-copilot-is-moving-to-usage-based-billing/']], checked:'2026年12月29日' },
+  'Gemini CLI': { source:[['Antigravity CLI への移行（Google Developers Blog）', 'https://developers.googleblog.com/en/an-important-update-transitioning-gemini-cli-to-antigravity-cli/'], ['Gemini CLI（GitHub）', 'https://github.com/google-gemini/gemini-cli']], checked:'2026年12月29日' },
+  'Cline / Roo Code': { source:[['Cline の発表', 'https://cline.bot/'], ['Roo Code（GitHub）', 'https://github.com/RooCodeInc/Roo-Code']], checked:'2026年12月29日' },
+  'Windsurf': { source:[['Devin Desktop のよくある質問', 'https://docs.devin.ai/desktop/devin-desktop-faq']], checked:'2026年12月29日' },
+  'ChatGPT（Canvas）': { source:[['ChatGPT の更新の記録（OpenAI）', 'https://help.openai.com/en/articles/6825453-chatgpt-release-notes']], checked:'2026年12月29日' },
+  'NotebookLM': { source:[['名前の変更のお知らせ（Google）', 'https://blog.google/innovation-and-ai/products/gemini-notebook/notebooklm-gemini-notebook/']], checked:'2026年12月29日' },
+  'Grok': { source:[['SpaceX Super Intelligence', 'https://spacexsi.com/']], checked:'2026年12月29日' },
+  'Llama': { source:[['Meta の開発者向けページ', 'https://dev.meta.ai/']], checked:'2026年12月29日' },
+  'Gemini / Imagen': { source:[['Imagen からの移行（Firebase）', 'https://firebase.google.com/docs/ai-logic/imagen-models-migration']], checked:'2026年12月29日' },
+  'Sora': { source:[['Sora の終了について（OpenAI）', 'https://help.openai.com/en/articles/20001152-what-to-know-about-the-sora-discontinuation']], checked:'2026年12月29日' },
+  'Veo': { source:[['Gemini の動画生成（Google）', 'https://gemini.google/overview/video-generation/']], checked:'2026年12月29日' },
+  'Google AI Studio': { source:[['Firebase Studio の終了と移行（Google）', 'https://firebase.google.com/docs/studio']], checked:'2026年12月29日' },
+  'Stable Diffusion WebUI（Forge など）': { source:[['Forge（GitHub）', 'https://github.com/lllyasviel/stable-diffusion-webui-forge']], checked:'2026年12月29日' },
+  'LM Studio': { source:[['LM Studio', 'https://lmstudio.ai/']], checked:'2026年12月29日' },
+  'Ollama': { source:[['Ollama のクラウド', 'https://docs.ollama.com/cloud']], checked:'2026年12月29日' },
   'Gemini': { source:[['Gemini API の料金（Google AI Studio）', 'https://aistudio.google.com/docs/pricing']], checked:'2026年12月21日', verify:'確かめたのは、API に無料枠があることです。' },
 });
 })();

@@ -198,7 +198,7 @@ TABS.push({
         desc:'人物・住所・会社・テキストなどの偽データ。<code>_locale=ja_JP</code> で<b>日本語の名前や住所</b>が生成できる。' }),
       API({ name:'httpbin（リクエスト確認）', host:'httpbin.org', free:'無料', cors:true, url:'https://httpbin.org/', ep:'https://httpbin.org/get?hello=world',
         desc:'送ったリクエスト（ヘッダー・パラメータ・ボディ）をそのまま返す。<b>自分のコードが正しく送れているか</b>の確認や、遅延・エラーの再現に。', code:"// 3秒遅れて返す / 500エラーを返す\nfetch('https://httpbin.org/delay/3');\nfetch('https://httpbin.org/status/500');" }),
-      API({ name:'ReqRes', host:'reqres.in', key:'無料のAPIキーをヘッダーに付ける方式に変更', free:'無料', cors:'○', url:'https://reqres.in/', try:false, desc:'ユーザー一覧・ログイン・登録のダミーAPI。古い記事のコードはキーなしで書かれていて動かないことがある。' }),
+      API({ name:'ReqRes', host:'reqres.in', free:'無料（キーなしはIPごとの回数制限。無料登録で自分のキー）', cors:true, url:'https://reqres.in/', ep:'https://reqres.in/api/users?page=1', desc:'ユーザー一覧・ログイン・登録のダミーAPI。一覧の取得は<b>キーなしでも呼べる</b>。データを自分用に残したい時は、無料のアカウントでキーを作る。' }),
     ]},
     { title:'自分でモックを作る', layout:'rows', items:[
       { name:'json-server', en:'npm i -D json-server', tags:['ローカル','保存もされる'], desc:'<code>db.json</code> を用意するだけで、<b>本当に保存されるREST API</b>がローカルに立つ。フロントエンドを先に作るときに最強。', prompt:'json-serverでdb.jsonを作って、商品のCRUD APIをローカルで動かし、Reactの画面から呼ぶようにして。', code:'npx json-server db.json --port 3001\n# → GET/POST/PUT/DELETE http://localhost:3001/products' },
