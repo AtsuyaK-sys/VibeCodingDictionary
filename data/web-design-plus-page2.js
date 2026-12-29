@@ -488,7 +488,7 @@ wait({
 wait({
   cls:'fx-ring', name:'細い線がのびて、輪になる待ち', en:'line-to-circle loader (stroke-dashoffset)', tags:['待ち時間','SVG'], hint:'できるまで待つ',
   desc:'横から来た<b>1本の細い線が、くるりと曲がって輪になり、また1本にもどる</b>。くるくる回る印より静かで、店の品物の形に合わせられる。指輪・時計・器の店の待ち時間に。終わったら、その輪を本物の写真へつなぐと忘れにくい。',
-  prompt:'指輪の工房で、注文を待つ間の印を作って。1本の細い線が左から来て輪になり、少し止まって、右へほどけて出ていく動きを3.2秒でくり返す。SVGの1本の道（横線・円・横線）に stroke-dasharray と stroke-dashoffset を使う。用意ができたら、輪になった所で止め、0.8秒で同じ大きさの指輪の写真に替えて「できました」と伝えて。',
+  prompt:'指輪の工房で、注文を待つ間の印を作って。1本の細い線が左から来て輪になり、少し止まって、右へほどけて出ていく動きを3.2秒でくり返す。SVGの1本の道（横線・円・横線）に stroke-dashoffset を使う。用意ができたら、輪になった所で止め、0.8秒で同じ大きさの指輪の写真に替えて「できました」と伝えて。',
   html:`
     <canvas role="img" aria-label="台に立つ、金の指輪"></canvas>
     <svg viewBox="0 0 640 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path pathLength="1000" d="M-120 142H320A57 57 0 1 0 319.9 142H760"/></svg>
@@ -862,7 +862,8 @@ wait({
     .fx-stone .sn-name{ position:absolute; left:16px; right:0; bottom:16px; }
     .fx-stone h5{ margin:0 0 7px; font:400 clamp(26px, 8.6cqi, 40px)/1.2 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.03em; white-space:nowrap; }
     .fx-stone .sn-name p{ font-size:12.5px; line-height:1.6; }
-    .fx-stone .sn-view:focus-visible{ outline:2px solid #1b1c1b; outline-offset:-4px; }
+    .fx-stone .sn-view:focus-visible{ outline:0; }
+    .fx-stone:has(.sn-view:focus-visible)::after{ content:""; position:absolute; z-index:2; inset:3px; border:2px solid #1b1c1b; pointer-events:none; }   /* 選んだ時の枠は、写真の上に重ねる */
     @container (max-width:339px){ .fx-stone .sn-name p + p{ display:none; } }`,
   js:(root) => {
     const view = root.querySelector('.sn-view'), photos = [...root.querySelectorAll('canvas')], number = root.querySelector('.sn-no b'), name = root.querySelector('.sn-name'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
