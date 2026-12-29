@@ -289,7 +289,7 @@ WD.item({
     </div><h5>香房ことのは</h5></div>`,
   css:`
     .fe-kaori{ --side:62px; --black:#131718; --white:#eceae4; background:var(--black); color:var(--white); font-family:"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; }
-    .fe-kaori canvas{ position:absolute; left:0; top:0; width:calc(100% - var(--side)); height:100%; }
+    .fe-kaori canvas{ position:absolute; left:0; top:0; width:calc(100% - var(--side)); height:100%; background:linear-gradient(#70898f, #c4cbc5 45%, #20373a); }   /* 写真ができるまでの一瞬も、黒く見せない */
     .fe-kaori .side{ position:absolute; inset:0 0 0 auto; width:var(--side); display:flex; flex-direction:column; justify-content:space-between; }
     .fe-kaori button{ position:relative; display:block; width:100%; height:46px; padding:0; border:0; background:none; color:#a3aaa8; font-size:21px; cursor:pointer; transition:color .3s; }
     .fe-kaori button::before{ content:""; position:absolute; left:0; top:50%; width:11px; height:1px; background:var(--white); scale:0 1; transform-origin:0 0; transition:scale .5s cubic-bezier(.2,.7,.1,1); }
@@ -302,15 +302,15 @@ WD.item({
     const canvas = root.querySelector('canvas'), pen = canvas.getContext('2d'), buttons = [...root.querySelectorAll('button')];
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches, CELL = 19, TIME = 1100, FLAT = 140;   // ますの大きさ（px）、全部の時間、平均の色で見せる時間（ミリ秒）
     const LABEL = ['霧。谷に下りる朝の香り', '墨。水にほどける香り', '杉。雨あがりの木の香り'];
-    let photos = [], tops = [], now = 0, base, clock, frame = 0, W = 0, H = 0, k = 1;
+    let photos = [], now = 0, job = 0, base, clock, frame = 0, W = 0, H = 0, k = 1;
     const copy = (from, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d', { willReadFrequently:true }).drawImage(from, 0, 0, w, h); return c; };
 
     const go = (i) => {
       buttons.forEach((b, n) => b.setAttribute('aria-pressed', String(n === i))); canvas.setAttribute('aria-label', LABEL[i]); now = i;
       if (!photos.length) return;
       cancelAnimationFrame(frame); base = copy(canvas, W, H);   // いまの見た目を残しておくと、途中で押されても続きから替わる
-      const next = photos[i], cols = Math.ceil(W / k / CELL), rows = Math.ceil(H / k / CELL), px = CELL * k;
-      const flat = copy(next, cols, rows).getContext('2d').getImageData(0, 0, cols, rows).data;   // ます目の数まで縮めると、平均の色になる
+      const cols = Math.ceil(W / k / CELL), rows = Math.ceil(H / k / CELL), px = CELL * k;
+      const flat = copy(photos[i], cols, rows).getContext('2d').getImageData(0, 0, cols, rows).data;   // ます目の数まで縮めると、平均の色になる
       // ここが主役：ますごとの、替わり始める時刻。右からの遠さ＋でたらめなずれ
       const start = Array.from({ length:cols * rows }, (_, n) => ((1 - n % cols / cols) * .62 + Math.random() * .38) * (TIME - FLAT));
       clock = canvas.animate(null, { duration:TIME });          // 時計。止める・遅くするが、これ1つで済む
@@ -321,7 +321,7 @@ WD.item({
           if (t < s) return;
           const x = Math.round(n % cols * px), y = Math.round(Math.floor(n / cols) * px), w = Math.ceil(px);
           if (t < s + FLAT && t < TIME){ pen.fillStyle = `rgb(${flat[n * 4]}, ${flat[n * 4 + 1]}, ${flat[n * 4 + 2]})`; pen.fillRect(x, y, w, w); }
-          else pen.drawImage(next, x, y, w, w, x, y, w, w);
+          else pen.drawImage(photos[i], x, y, w, w, x, y, w, w);
         });
         if (t < TIME) frame = requestAnimationFrame(tick);
       };
@@ -335,7 +335,7 @@ WD.item({
     const fbm = (x, y, n = 4) => { let s = 0, a = .5; while (n--){ s += a * noise(x, y); [x, y] = [x * 1.6 - y * 1.2 + 3, x * 1.2 + y * 1.6 + 7]; a *= .5; } return s; };
     const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * Math.max(0, Math.min(1, t)));
     const PAINT = [
-      (x, y, px, col) => {                                      // 霧：奥から順に、尾根を重ねる。尾根の下へ入った深さ（画素）で混ぜると、ふちが階段にならない
+      (x, y, px, col, tops) => {                                // 霧：奥から順に、尾根を重ねる。尾根の下へ入った深さ（画素）で混ぜると、ふちが階段にならない
         const top = tops[col] ??= [0, 1, 2, 3, 4, 5].map((n) => { const z = n / 5; return .3 + z * .52 - (fbm(x * (1.1 + z) + n * 7.3, n * 3.1) - .47) * (.5 + z * .3) - (noise(x * 60, n) + noise(x * 130, n)) * .012 * z; });
         let c = mix([112, 137, 144], [208, 212, 204], y * 2.2 + fbm(x * 2, y * 5, 3) * .3 - .1);
         top.forEach((at, n) => { const z = n / 5; if (y * px > at * px - .5) c = mix(c, mix(mix([150, 170, 172], [16, 32, 34], z ** 1.2), mix([196, 206, 203], [44, 66, 68], z), (y - at) * (3.4 - z * 2)), (y - at) * px + .5); });
@@ -351,24 +351,27 @@ WD.item({
         return mix(mix([176, 112, 66], [92, 46, 24], ring * .85 + fiber * .3 - .1), [34, 15, 9], (y - x * .45) * .62 + .12);
       },
     ];
-    const paint = (i) => {
-      const fine = i === 1 ? 1 : k, h = Math.round(230 * fine), w = Math.round(W / k * fine), c = document.createElement('canvas'); c.width = w; c.height = h; tops = [];   // 線のある絵は、画面と同じ細かさで。ぼんやりした墨は、その半分で足りる
-      const g = c.getContext('2d'), image = g.createImageData(w, h);
-      for (let n = 0; n < w * h; n++){ const v = PAINT[i]((n % w) / h, Math.floor(n / w) / h, h, n % w), dust = (Math.random() - .5) * 11; image.data.set([v[0] + dust, v[1] + dust, v[2] + dust, 255], n * 4); }
+    const paint = async (i, fine, rests) => {                   // fine：1pxを何点で描くか。rests：8ミリ秒ごとに手を空ける。1枚を続けて描くと、その間ページが固まる
+      const mine = job, h = Math.round(230 * fine), w = Math.round(W / k * fine), c = document.createElement('canvas'), g = c.getContext('2d'), image = g.createImageData(w, h), tops = []; c.width = w; c.height = h;
+      for (let y = 0, from = performance.now(); y < h; y++){
+        for (let x = 0; x < w; x++){ const v = PAINT[i](x / h, y / h, h, x, tops), dust = (Math.random() - .5) * 11; image.data.set([v[0] + dust, v[1] + dust, v[2] + dust, 255], (y * w + x) * 4); }
+        if (rests && performance.now() - from > 8){ await new Promise((next) => setTimeout(next)); from = performance.now(); if (mine !== job) return; }   // 大きさが変わったら、古い絵はそこでやめる
+      }
       g.putImageData(image, 0, 0); const big = copy(c, W, H), ink = big.getContext('2d');
       ink.fillStyle = '#eceae4'; ink.font = `400 ${150 * k}px "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif`; ink.fillText('霧墨杉'[i], 8 * k, 208 * k);
-      return big;
+      photos[i] = big; if (i === now && (still || clock?.playState !== 'running')) pen.drawImage(big, 0, 0);
     };
 
     const size = new ResizeObserver(async () => {
-      await document.fonts.load('400 40px "Shippori Mincho"', '霧墨杉').catch(() => 0);
+      const mine = ++job; await document.fonts.load('400 40px "Shippori Mincho"', '霧墨杉').catch(() => 0); if (mine !== job) return;
       k = Math.min(devicePixelRatio || 1, 2); W = canvas.width = canvas.clientWidth * k; H = canvas.height = canvas.clientHeight * k; if (!W) return;
-      const first = !photos.length; photos = [0, 1, 2].map(paint); pen.drawImage(photos[now], 0, 0);
+      cancelAnimationFrame(frame); clock?.cancel(); const first = !photos.length; [0, 1, 2].forEach((i) => paint(i, .25));   // まず粗く、すぐに出す。それから1枚ずつ、細かく描き直す
       if (first && !still) root.animate(null, 700).finished.then(() => { if (now === 0) go(1); }, () => 0);   // 見本なので、開いた時に1回だけ、ひとりでに替える
+      for (const i of [now, (now + 1) % 3, (now + 2) % 3]) if (mine === job) await paint(i, i === 1 ? 1 : k, true);   // 線のある絵は、画面と同じ細かさで。ぼんやりした墨は、その半分で足りる
     });
     size.observe(canvas); go(0);
     buttons.forEach((b, i) => b.addEventListener('click', () => { if (i !== now) go(i); }));
-    return () => { cancelAnimationFrame(frame); size.disconnect(); now = -1; root.getAnimations({ subtree:true }).forEach((a) => a.cancel()); };
+    return () => { cancelAnimationFrame(frame); size.disconnect(); now = -1; job = 0; root.getAnimations({ subtree:true }).forEach((a) => a.cancel()); };
   },
 }),
 
@@ -480,7 +483,7 @@ WD.item({
           [pick(26, 44), oval(104, .3 + soft * .35)],                                                                                       // だ円を、少しずつ回す
           [pick(22, 34), (a, i) => { const s = TURN / (3 + n % 4), b = ((a - i * lap) % s + s) % s - s / 2; return 8 + 103 * (1 - i * .76) * Math.cos(s / 2) / Math.cos(b); }],   // 多角形を、回しながら縮める
           [pick(22, 30), (a, i) => 28 + i * 76 + (6 + soft * 10) * Math.sin(n * a + i * TURN * lap) * Math.sqrt(Math.sin(i * Math.PI))],     // ゆれる輪
-          [pick(26, 36), (a, i) => 40 + i * 8 + 62 * Math.abs(Math.cos((2 + n % 4) * a / 2 + i * Math.PI)) ** (.5 + soft)]],                 // 糸車
+          [pick(26, 36), (a, i) => 44 - 4 * Math.cos(i * TURN) + 62 * Math.abs(Math.cos((2 + n % 4) * a / 2 + i * Math.PI)) ** (.5 + soft)]],                 // 糸車
         [[pick(14, 24), wave(128, n * pick(3, 6) + pick(0, 3), 6 + soft * 8)], [pick(5, 9), (a, i) => 116 + i * 22 + 2.5 * Math.sin(40 * a + i * 9)], [2, (a, i) => 120 + i * 36 + 9 * Math.abs(Math.sin(a * (18 + n)))]],   // 外の輪
         [[pick(5, 8), wave(18, n + pick(1, 4), 4 + soft * 5)], [pick(8, 12), oval(24, .42)], [0]],                                           // 中心
       ];
