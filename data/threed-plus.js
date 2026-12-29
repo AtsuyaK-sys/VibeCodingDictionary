@@ -119,7 +119,7 @@ WD.item({
   js:(root) => {
     const [photo, view] = root.querySelectorAll('canvas'), pen = photo.getContext('2d'), gl = view.getContext('webgl'), buttons = [...root.querySelectorAll('button')], note = root.querySelector('p');
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches, TIME = 1400, NOTE = ['幅148cm<br>1m 2,200円', '幅110cm<br>1m 3,400円', '幅140cm<br>1m 1,850円'];
-    let photos = [], now = 0, clock, frame = 0, W = 0, H = 0, k = 1;
+    let photos = [], now = 0, job = 0, clock, frame = 0, W = 0, H = 0;
 
     // ここが主役：ノイズ＋押した所からの遠さを「替わる順番」にして、時間が追いこした所から次の写真にする
     const FRAG = `precision highp float;
@@ -160,7 +160,7 @@ WD.item({
         const tick = () => { const t = part(); draw(t); if (t < 1) frame = requestAnimationFrame(tick); };
         clock.ready.then(tick, () => 0);
       } else if (gl){ load(1, photos[i]); draw(1); }
-      pen.drawImage(photos[i], 0, 0);
+      pen.drawImage(photos[i], 0, 0, photo.width, photo.height);
     };
 
     // 絵：自分のサイトでは、ここを写真（<img>）に替える。布の「高さ」を式で決め、かたむきに光を当てる
@@ -172,26 +172,32 @@ WD.item({
       [(x, y) => { const u = (x + 20 * Math.sin(y * .012 + .6) + 9 * noise(x * .01, y * .02)) * .2327; return 6.2 * Math.sin(u + .86 * Math.cos(u)) + 7 * Math.sin(x * .021 + y * .008); }, [5, 22, 27], [58, 122, 120], [206, 236, 226], .34, 9],
       [(x, y) => 30 * noise(x * .011 + y * .012, y * .009 - x * .004) + 15 * noise(x * .034 - y * .022, y * .03 + 5) + .5 * noise(x * .9, y * .07) + .5 * noise(x * .07, y * .9) + .28 * ((x & 1) ^ (y & 1)), [48, 36, 22], [152, 126, 88], [255, 240, 214], .1, 5],
     ];
-    const paint = ([height, dark, light, shine, power, sharp]) => {
-      const w = photo.width, h = photo.height, row = w + 2, high = Float32Array.from({ length:row * (h + 2) }, (_, n) => height((n % row - 1) / k, (Math.floor(n / row) - 1) / k));   // 先に高さだけを全部出しておくと、かたむきは、となりとの差で済む
-      const c = document.createElement('canvas'), g = c.getContext('2d'), image = g.createImageData(w, h); c.width = w; c.height = h;
-      for (let n = 0; n < w * h; n++){
-        const x = n % w, y = Math.floor(n / w), at = (y + 1) * row + x + 1, dx = (high[at + 1] - high[at - 1]) * k * .7, dy = (high[at + row] - high[at - row]) * k * .7, lit = Math.max(0, (dx * .5 + dy * .44 + 1.35) / Math.hypot(dx, dy, 1.9));
-        const t = Math.min(1, lit * 1.05) ** 1.5, s = lit ** sharp * power * 1.1, foot = (1 - Math.max(0, y / h - .5) * .5) * (1 - Math.max(0, 1 - x / k / 230) * .62), dust = (hash(x, y) - .5) * 9;   // foot：字のある左を暗く
-        image.data.set([0, 1, 2].map((i) => ((dark[i] + (light[i] - dark[i]) * t) * (1 - s) + shine[i] * s) * foot + dust).concat(255), n * 4);
+    const paint = async (i, k, rests) => {                      // k：1pxを何点で描くか。rests：8ミリ秒ごとに手を空ける。1枚を続けて描くと、その間ページが固まる
+      const mine = job, [height, dark, light, shine, power, sharp] = CLOTH[i], w = Math.floor(W * k), h = Math.floor(H * k), row = w + 2, high = new Float32Array(row * (h + 2)), c = document.createElement('canvas'), g = c.getContext('2d'), image = g.createImageData(w, h); c.width = w; c.height = h;
+      for (let y = -2, from = performance.now(); y < h; y++){
+        for (let x = 0; x < row; x++) high[(y + 2) * row + x] = height((x - 1) / k, y / k + 1 / k);   // 高さは1行先まで出しておく。かたむきは、となりとの差で済む
+        for (let x = 0; x < w && y >= 0; x++){
+          const at = (y + 1) * row + x + 1, dx = (high[at + 1] - high[at - 1]) * k * .7, dy = (high[at + row] - high[at - row]) * k * .7, lit = Math.max(0, (dx * .5 + dy * .44 + 1.35) / Math.hypot(dx, dy, 1.9));
+          const t = Math.min(1, lit * 1.05) ** 1.5, s = lit ** sharp * power * 1.1, foot = (1 - Math.max(0, y / h - .5) * .5) * (1 - Math.max(0, 1 - x / k / 230) * .62), dust = (hash(x, y) - .5) * 9;   // foot：字のある左を暗く
+          image.data.set([0, 1, 2].map((i) => ((dark[i] + (light[i] - dark[i]) * t) * (1 - s) + shine[i] * s) * foot + dust).concat(255), (y * w + x) * 4);
+        }
+        if (rests && performance.now() - from > 8){ await new Promise((next) => setTimeout(next)); from = performance.now(); if (mine !== job) return; }   // 大きさが変わったら、古い絵はそこでやめる
       }
-      g.putImageData(image, 0, 0); return c;
+      g.putImageData(image, 0, 0); photos[i] = c; if (i !== now) return;
+      pen.drawImage(c, 0, 0, photo.width, photo.height); if (gl){ load(1, c); draw(clock ? part() : 1); }
     };
-    const size = new ResizeObserver(() => {
-      W = photo.clientWidth; H = photo.clientHeight; if (!W) return; const first = !photos.length; k = Math.min(devicePixelRatio || 1, 2);
-      [photo, view].forEach((c) => { c.width = W * k; c.height = H * k; }); photos = CLOTH.map(paint); pen.drawImage(photos[now], 0, 0);
-      if (gl){ gl.viewport(0, 0, view.width, view.height); gl.uniform2f(uniform('size'), W, H); load(0, photos[now]); load(1, photos[now]); draw(1); }
+    const size = new ResizeObserver(async () => {
+      W = photo.clientWidth; H = photo.clientHeight; if (!W) return; const mine = ++job, first = !photos.length, k = Math.min(devicePixelRatio || 1, 2);
+      [photo, view].forEach((c) => { c.width = W * k; c.height = H * k; }); if (gl){ gl.viewport(0, 0, view.width, view.height); gl.uniform2f(uniform('size'), W, H); }
+      [0, 1, 2].forEach((i) => paint(i, .4));                   // まず粗く、すぐに出す。それから1枚ずつ、細かく描き直す
+      if (gl) load(0, photos[now]);
       if (first && !still) root.animate(null, 700).finished.then(() => { if (now === 0) go(1, W * .85, H * .2); }, () => 0);   // 見本なので、開いた時に1回だけ、ひとりでに替える
+      for (const i of [now, (now + 1) % 3, (now + 2) % 3]) if (mine === job) await paint(i, k, true);
     });
     size.observe(photo); go(0); view.addEventListener('webglcontextlost', () => view.remove());
     buttons.forEach((b, i) => b.addEventListener('click', () => { if (i !== now) go(i); }));
     const press = (e) => { const b = photo.getBoundingClientRect(); go((now + 1) % 3, e.clientX - b.left, e.clientY - b.top); }; [photo, view].forEach((c) => c.addEventListener('click', press));
-    return () => { cancelAnimationFrame(frame); size.disconnect(); now = -1; root.getAnimations({ subtree:true }).forEach((a) => a.cancel()); gl?.getExtension('WEBGL_lose_context')?.loseContext(); };
+    return () => { cancelAnimationFrame(frame); size.disconnect(); now = -1; job = 0; root.getAnimations({ subtree:true }).forEach((a) => a.cancel()); gl?.getExtension('WEBGL_lose_context')?.loseContext(); };
   },
 }),
 
@@ -219,12 +225,12 @@ WD.item({
     const canvas = root.querySelector('canvas'), gl = canvas.getContext('webgl'), buttons = [...root.querySelectorAll('button')];
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const SHADES = [['#fbe3cc', '#f5b78c', '#ec946a', '#e07b58'], ['#fdeae6', '#f6c4be', '#ee9f9f', '#e08288'], ['#fdf0d0', '#f3d08a', '#e4aa55', '#cf8b3c']];   // 店の色。うすい順に4つ
-    let goal = SHADES[0], frame = 0, seen = true, last = 0, W = 0, H = 0, hand = null, stir = [0, 0, 0];
+    let goal = SHADES[0], frame = 0, seen = true, last = 0, W = 0, H = 0, hand = null, stir = [0, 0, 0], taps = [];   // taps：さわった所の渦。新しい順に3つまで
     const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255), color = new Float32Array(goal.flatMap(rgb));
 
     // ここが主役：ノイズで場所をずらし（warp）、ずらした先のノイズをもう一度読む。この「2度読み」で、混ぜたような流れになる
     const FRAG = `precision highp float;
-      uniform vec2 size; uniform float time; uniform vec3 color[4], stir; varying vec2 uv;
+      uniform vec2 size; uniform float time; uniform vec3 color[4], stir[4]; varying vec2 uv;
       float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); }
       float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6. - 15.) + 10.); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
       float cream(vec2 p, out vec2 warp){
@@ -233,8 +239,12 @@ WD.item({
         return noise(p * vec2(.9, 1.5) + warp * 2.7) * .72 + noise(p * 2.2 + warp * 4.4) * .28;
       }
       void main(){
-        vec2 p = uv * size, to = p - stir.xy; float turn = stir.z * 3.4 * exp(-dot(to, to) / 4200.);   // カーソルの所は、へらで回したように渦を巻く
-        p = (stir.xy + mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * to) / 105.;
+        vec2 p = uv * size;
+        for (int i = 0; i < 4; i++){                             // カーソルの所と、さわった所は、へらで回したように渦を巻く
+          vec2 to = p - stir[i].xy; float turn = stir[i].z * 3.4 * exp(-dot(to, to) / 4200.);
+          p = stir[i].xy + mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * to;
+        }
+        p /= 105.;
         vec2 w, skip; float h = cream(p, w), e = .012;
         vec3 face = normalize(vec3(h - cream(p + vec2(e, 0), skip), h - cream(p + vec2(0, e), skip), e * 1.7));   // 高さの差から、面の向きを出す
         vec3 c = mix(color[0], color[1], smoothstep(.22, .5, h)); c = mix(c, color[2], smoothstep(.55, 1., w.x)); c = mix(c, color[3], smoothstep(.5, .78, h) * .9);
@@ -258,8 +268,9 @@ WD.item({
       const t = clock.currentTime / 1000, d = Math.min(.05, Math.max(0, t - last)), ease = (v, to, speed) => v + (to - v) * (still ? 1 : 1 - Math.exp(-d * speed)); last = t;
       const at = hand || [W * (.68 + .12 * Math.cos(t * .7)), H * (.45 + .2 * Math.sin(t * .7))];   // さわる前は、ひとりでにゆっくり回す
       stir = [ease(stir[0], at[0], 4), ease(stir[1], at[1], 4), ease(stir[2], hand ? 1 : .6, 1.6)];
+      const spins = [0, 1, 2].flatMap((n) => { if (!taps[n]) return [0, 0, 0]; const [x, y, born] = taps[n], age = t - born; return [x, H - y, still ? .8 : (1 - Math.exp(-age * 4)) * Math.exp(-age * .6)]; });   // すっと巻いて、ゆっくりもどる
       goal.flatMap(rgb).forEach((v, i) => { color[i] = ease(color[i], v, 4); });
-      gl.uniform2f(uniform('size'), W, H); gl.uniform1f(uniform('time'), still ? 4 : t); gl.uniform3fv(uniform('color'), color); gl.uniform3f(uniform('stir'), stir[0], H - stir[1], stir[2]); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.uniform2f(uniform('size'), W, H); gl.uniform1f(uniform('time'), still ? 4 : t); gl.uniform3fv(uniform('color'), color); gl.uniform3fv(uniform('stir'), [stir[0], H - stir[1], stir[2], ...spins]); gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     const size = new ResizeObserver(() => {
       const k = Math.min(devicePixelRatio || 1, 1.5); W = root.clientWidth; H = root.clientHeight; canvas.width = W * k; canvas.height = H * k;
@@ -272,6 +283,7 @@ WD.item({
     buttons.forEach((b, i) => b.addEventListener('click', () => pick(i))); pick(0);
     root.addEventListener('pointermove', (e) => { const b = root.getBoundingClientRect(); if (!still) hand = [e.clientX - b.left, e.clientY - b.top]; });
     root.addEventListener('pointerleave', () => { hand = null; });
+    canvas.addEventListener('pointerdown', (e) => { const b = root.getBoundingClientRect(); taps = [[e.clientX - b.left, e.clientY - b.top, clock.currentTime / 1000], ...taps].slice(0, 3); if (still && gl) tick(); });
     return () => { cancelAnimationFrame(frame); size.disconnect(); watch.disconnect(); clock.cancel(); gl?.getExtension('WEBGL_lose_context')?.loseContext(); };
   },
 }),
@@ -406,7 +418,7 @@ WD.item({
   js:(root) => {
     const [photo, view] = root.querySelectorAll('canvas'), gl = view.getContext('webgl'), range = root.querySelector('input'), out = root.querySelector('output');
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches, TIME = 2600, INK = '#a01f1c', PAPER = '#f5dfd3', DOTS = [1, 3];   // 点の大きさ（px）
-    let W = 0, H = 0, dot = 1, frame = 0, clock;
+    let W = 0, H = 0, dot = 1, job = 0, frame = 0, clock;
 
     // ここが主役：8×8のしきい値の表（Bayer）を式で作り、写真の明るさと比べて、点を打つか打たないかだけを決める
     const FRAG = `precision highp float;
@@ -418,7 +430,8 @@ WD.item({
         vec3 all = vec3(0.);                                     // 点1つ分の広さを9か所で読んで、平均する
         for (int i = 0; i < 9; i++){ vec2 at = uv + (vec2(mod(float(i), 3.), floor(float(i) / 3.)) - 1.) / 3. / grid; all += vec3(texture2D(morning, at).r, texture2D(noon, at).r, texture2D(evening, at).r) / 9.; }
         float toNoon = smoothstep(8., 11.5, hour), toEvening = smoothstep(11.5, 15., hour), low = abs(hour - 11.5) / 6.5;
-        float light = mix(mix(all.x, all.y, toNoon), all.z, toEvening) - .18 * low * low * low;   // 朝から昼、昼から夕方へ。日が低いほど、暗く
+        float side = 1. - 2. * smoothstep(11.5, 11.75, hour), high = all.y + (all.x - all.z) * side * .32;   // 昼も、午前は左、午後は右の面を少し暗く残す
+        float light = mix(mix(all.x, high, toNoon), all.z, toEvening) - .18 * low * low * low;   // 朝から昼、昼から夕方へ。日が低いほど、暗く
         gl_FragColor = vec4(light > table8(gl_FragCoord.xy) + .008 ? paper : ink, 1.);
       }`;
     const start = () => {
@@ -450,30 +463,33 @@ WD.item({
       for (const [px, pz, tall, slope] of [[-470, 1150, 175, .42], [520, 1300, 170, .45], [60, 2300, 215, .4]]) h = join(h, tall - Math.hypot((x - px) * slope, (z - pz) * .35) - 14 * Math.sin(z / 160 + px), 8);   // 奥の砂丘
       return h;
     };
-    const paint = () => [-1, 0, 1].map((sun) => {
-      const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = W; c.height = H; const image = g.createImageData(W, H), put = (x, y, v) => image.data.set([v * 255, v * 255, v * 255, 255], (y * W + x) * 4);
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){ const t = Math.max(0, Math.min(1, (y / H - .28) / .24)); put(x, y, t * t * (3 - 2 * t) * (sun ? .55 + .4 * (sun < 0 ? x : W - x) / W : .32)); }   // 空：地平線の近くだけ明るい
-      for (let sx = 0; sx < W; sx++) for (let z = 70, low = H; z < 2800 && low > 0; z *= 1.005){
-        const x = (sx - W * .5) * z / (H * 1.75), h = sand(x, z), y = Math.max(0, Math.ceil(H * .6 + (52 - h) * H * 1.75 / z)); if (y >= low) continue;
-        const e = .6 + z / 400, wind = .11 * Math.sin((z + x * .35 + 16 * Math.sin(x / 37)) * .2) * Math.exp(-z / 300), dx = (sand(x + e, z) - sand(x - e, z)) / e / 2 + wind, dz = (sand(x, z + e) - sand(x, z - e)) / e / 2;   // wind：風のもよう
-        const lit = Math.max(0, dx * sun * .86 + .36 - dz * .18) / Math.hypot(dx, dz, 1), up = Math.max(0, Math.min(1, h / 130)), r = z / 140;
-        const v = sun ? lit * (.92 + .4 * up) + (1 - lit) * .16 * (1 - up) ** 2 + (1 - Math.exp(-z / 2200)) * .1 : lit * 1.5 + .36 - Math.max(0, 2 * h - sand(x - r, z) - sand(x + r, z)) / r * 1.1;   // 昼は陰が消えるので、とがった稜線だけを細く残す
-        while (low > y) put(sx, --low, v);
+    const paint = async (k, rests) => {                         // k：1pxを何点で描くか。rests：8ミリ秒ごとに手を空ける。続けて描くと、その間ページが固まる
+      const mine = job, w = Math.ceil(W * k), h = Math.ceil(H * k), pictures = [-1, 0, 1].map(() => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }), images = pictures.map((c) => c.getContext('2d').createImageData(w, h));
+      const put = (n, x, y, v) => images[n].data.set([v * 255, v * 255, v * 255, 255], (y * w + x) * 4);
+      for (let sx = 0, from = performance.now(); sx < w; sx++){
+        for (let y = 0; y < h; y++){ const t = Math.max(0, Math.min(1, (y / h - .28) / .24)), glow = t * t * (3 - 2 * t); put(0, sx, y, glow * (.55 + .4 * sx / w)); put(1, sx, y, glow * .32); put(2, sx, y, glow * (.95 - .4 * sx / w)); }   // 空：地平線の近くだけ明るい
+        for (let z = 70, low = h; z < 2800 && low > 0; z *= 1 + .005 / k){
+          const x = (sx / w - .5) * W / H * z / 1.75, tall = sand(x, z), y = Math.max(0, Math.ceil(h * (.6 + (52 - tall) * 1.75 / z))); if (y >= low) continue;
+          const e = .6 + z / 400, wind = .11 * Math.sin((z + x * .35 + 16 * Math.sin(x / 37)) * .2) * Math.exp(-z / 300), dx = (sand(x + e, z) - sand(x - e, z)) / e / 2 + wind, dz = (sand(x, z + e) - sand(x, z - e)) / e / 2;   // wind：風のもよう
+          const face = (sun) => Math.max(0, dx * sun * .86 + .36 - dz * .18) / Math.hypot(dx, dz, 1), up = Math.max(0, Math.min(1, tall / 130)), r = z / 140;
+          const side = (lit) => lit * (.92 + .4 * up) + (1 - lit) * .16 * (1 - up) ** 2 + (1 - Math.exp(-z / 2200)) * .1, edge = Math.max(0, 2 * tall - sand(x - r, z) - sand(x + r, z)) / r;   // edge：とがった稜線。昼だけ、細く暗くする
+          const all = [side(face(-1)), face(0) * 1.5 + .27 - edge * .6, side(face(1))]; while (low > y){ low--; all.forEach((v, n) => put(n, sx, low, v)); }
+        }
+        if (rests && performance.now() - from > 8){ await new Promise((next) => setTimeout(next)); from = performance.now(); if (mine !== job) return; }   // 大きさが変わったら、古い絵はそこでやめる
       }
-      g.putImageData(image, 0, 0); return c;
-    });
+      pictures.forEach((c, n) => { c.getContext('2d').putImageData(images[n], 0, 0); if (gl){ gl.activeTexture(gl.TEXTURE0 + n); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); } });
+      const pen = photo.getContext('2d'); photo.width = W; photo.height = H; pen.drawImage(pictures[2], 0, 0, W, H);
+      pen.globalCompositeOperation = 'screen'; pen.fillStyle = INK; pen.fillRect(0, 0, W, H); pen.globalCompositeOperation = 'multiply'; pen.fillStyle = PAPER; pen.fillRect(0, 0, W, H); draw();
+    };
     const size = new ResizeObserver(() => {
-      const first = !W, box = photo.parentNode; W = box.clientWidth; H = box.clientHeight; if (!W) return;
-      const pictures = paint(), pen = photo.getContext('2d'); photo.width = W; photo.height = H; pen.drawImage(pictures[2], 0, 0);
-      pen.globalCompositeOperation = 'screen'; pen.fillStyle = INK; pen.fillRect(0, 0, W, H); pen.globalCompositeOperation = 'multiply'; pen.fillStyle = PAPER; pen.fillRect(0, 0, W, H);
-      if (gl) pictures.forEach((c, n) => { gl.activeTexture(gl.TEXTURE0 + n); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); });
-      first && gl && !still ? play() : draw();
+      const first = !W && gl && !still, box = photo.parentNode; W = box.clientWidth; H = box.clientHeight; if (!W) return; job++;
+      if (first) range.value = 5; paint(.25); paint(1, true); if (first) play();   // まず粗く、すぐに出す。それから、細かく描き直す
     });
     size.observe(photo.parentNode); view.addEventListener('webglcontextlost', () => view.remove());
     const buttons = [...root.querySelectorAll('button')], pick = (i) => { dot = DOTS[i]; buttons.forEach((b, n) => b.setAttribute('aria-pressed', String(n === i))); if (W) draw(); };
     buttons.forEach((b, i) => b.addEventListener('click', () => pick(i))); pick(0);
     range.addEventListener('input', () => { cancelAnimationFrame(frame); clock?.cancel(); draw(); });
-    return () => { cancelAnimationFrame(frame); size.disconnect(); clock?.cancel(); gl?.getExtension('WEBGL_lose_context')?.loseContext(); };
+    return () => { job = 0; cancelAnimationFrame(frame); size.disconnect(); clock?.cancel(); gl?.getExtension('WEBGL_lose_context')?.loseContext(); };
   },
 }),
 
@@ -546,7 +562,7 @@ WD.item({
     };
     const paint = (k) => {
       const pen = photo.getContext('2d'), px = Math.min((W - 18) / 3, H * .62), above = (H - px * 1.12) / H; pen.setTransform(k, 0, 0, k, MORE * k, 0); pen.fillStyle = '#dcdedb'; pen.fillRect(-MORE, 0, W * 3 + MORE * 2, H); pen.lineWidth = .7;
-      silk(pen, 260, 'rgba(20,24,30,.15)', Math.max(.21, above * .5), Math.max(.2, above * .42), .4);   // 糸は、字の上の空いた所を通し、字には重ねない
+      silk(pen, 260, 'rgba(20,24,30,.15)', above * .4, above * .35, .4);   // 糸は、字の上の空いた所を通し、字には重ねない
       silk(pen, 90, 'rgba(240,242,238,.5)', .66, .3, 2.1);
       const foot = pen.createLinearGradient(0, H - 34, 0, H); foot.addColorStop(0, '#dcdedb00'); foot.addColorStop(1, '#dcdedb'); pen.fillStyle = foot; pen.fillRect(-MORE, H - 34, W * 3 + MORE * 2, 34);   // 下の文字の地へ、なじませる
       pen.fillStyle = '#14161a'; pen.font = `900 ${px}px "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif`;
