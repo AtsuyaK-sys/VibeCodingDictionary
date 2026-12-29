@@ -42,7 +42,8 @@ const CSS = `
 .nx-motion-why .lack{ box-shadow:0 0 0 2px var(--bad); }
 .nx-motion-why .msg{ min-height:22px; font-size:13px; font-weight:700; color:var(--bad); }
 .nx-motion-why .go{ position:relative; overflow:hidden; height:50px; border:1px solid var(--border-strong); border-radius:3px; background:var(--surface-2); color:var(--text); font:700 15px var(--font); cursor:pointer; }
-.nx-motion-why .go i{ position:absolute; inset:0; background:var(--accent); transform:scaleX(0); transform-origin:0 50%; transition:transform .45s ${EZ}; }
+.nx-motion-why .go i{ position:absolute; inset:0; background:color-mix(in srgb, var(--accent) 24%, var(--surface)); transform:scaleX(0); transform-origin:0 50%; transition:transform .45s ${EZ}, background .2s .3s; }
+.nx-motion-why .go.full i{ background:var(--accent); }
 .nx-motion-why .go span{ position:relative; }
 .nx-motion-why .go.full{ color:var(--accent-ink); border-color:transparent; transition:color .1s .25s; }
 
@@ -497,7 +498,7 @@ NX.add('enter', { before:'文字を動かすとき', title:'指で動かして�
 ] });
 NX.into('enter', 'リスト・切り替え', [
   { name:'details を、CSSだけでなめらかに開く', en:'::details-content + interpolate-size', tags:['新しいCSS','JS不要'], h:320, stage:'free', hint:'見出しを押す',
-    demo:'<div class="nx-motion-w nx-motion-det"><details open><summary>持ち物はありますか</summary><p>手ぶらで来てください。前かけと道具は、教室にあります。</p></details><details><summary>作った物は、いつ届きますか</summary><p>焼き上がりまで、ひと月ほどかかります。箱に入れて送ります。</p></details><details><summary>子どもと一緒でもよいですか</summary><p>小学生から参加できます。大人の人と、2人1組で作ります。</p></details><p class="nx-motion-n sup" style="margin:10px 0 0"></p></div>',
+    demo:'<div class="nx-motion-w nx-motion-det"><details name="nx-motion-faq" open><summary>持ち物はありますか</summary><p>手ぶらで来てください。前かけと道具は、教室にあります。</p></details><details name="nx-motion-faq"><summary>作った物は、いつ届きますか</summary><p>焼き上がりまで、ひと月ほどかかります。箱に入れて送ります。</p></details><details name="nx-motion-faq"><summary>子どもと一緒でもよいですか</summary><p>小学生から参加できます。大人の人と、2人1組で作ります。</p></details><p class="nx-motion-n sup" style="margin:10px 0 0"></p></div>',
     init:demo((el) => { $(el, '.sup').textContent = CSS_OK() ? 'このブラウザでは、高さもすべります' : 'このブラウザでは、高さはすぐ変わり、文だけがフェードします'; }),
     desc:'HTML の <code>details</code> は、JavaScript なしで開け閉めできる。<code>::details-content</code> で中身を指定し、<code>interpolate-size</code> を足すと<b>高さ auto までなめらかに</b>動く。高さの方は、まだ Chrome と Edge だけ。ほかのブラウザでも<b>開け閉めは同じようにでき</b>、フェードだけになる。',
     prompt:'よくある質問を details と summary で作り、JavaScript を使わずに、開け閉めをアニメーションさせて。親に interpolate-size: allow-keywords、::details-content に block-size 0 → auto（340ms）と opacity（240ms）の transition、content-visibility の allow-discrete を付けて。対応していないブラウザでは、ふつうに開けばよい。prefers-reduced-motion では transition を消して。',

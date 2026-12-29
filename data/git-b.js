@@ -197,7 +197,7 @@ TABS.push({ id:'packages', label:'パッケージ・実行環境', icon:'⬢',
       ['実行', '<code>python main.py</code>', '<code>uv run main.py</code>'],
     ]}},
     S('パッケージと実行環境の用語', [
-      T('Node.js', 'Node.js', 'ブラウザの外（PC・サーバー）でJavaScriptを動かす実行環境。npm も一緒に入る。<b>LTS（長期サポート版）</b>の偶数バージョンを使うのが無難。', null, ['基本']),
+      T('Node.js', 'Node.js', 'ブラウザの外（PC・サーバー）でJavaScriptを動かす実行環境。npm も一緒に入る。<b>LTS（長期サポート版）</b>を使うのが無難。26 までは偶数の番号だけが LTS になり、27 からは、どの番号も LTS になる決まりに変わった。', null, ['基本'], { source:[['Node.js 公式：リリースの状況', 'https://nodejs.org/en/about/previous-releases']], checked:'2026年12月29日' }),
       T('npm と npx', 'npm / npx', 'npm＝パッケージを入れる・scriptsを実行する。npx＝パッケージを<b>インストールせずに1回だけ</b>実行する（<code>npx create-next-app@latest</code>）。'),
       T('node_modules', 'node_modules', 'インストールした部品の置き場。巨大になるが、package.json と lockファイルから再現できるので<b>Gitに入れない</b>。調子が悪いときは消して <code>npm install</code> し直すと直ることがある。'),
       T('lockファイル', 'package-lock.json など', '実際に入ったバージョンを正確に記録したファイル。<b>Gitにコミットする</b>。手で編集しない。'),

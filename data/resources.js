@@ -65,7 +65,7 @@ TABS.push({ id:'audio', label:'音楽・効果音', icon:'♪', intro:'BGMと効
   S('日本の音素材', [
     R('効果音ラボ', 'soundeffect-lab.info', '定番の効果音サイト。ボタン・バラエティ・アニメ・環境音。', ['日本','商用可'], 'https://soundeffect-lab.info/'),
     R('OtoLogic', 'otologic.jp', '効果音とBGM。クレジット表記で商用可。', ['日本'], 'https://otologic.jp/'),
-    R('DOVA-SYNDROME', 'dova-s.jp', '多数の作曲者によるフリーBGM。曲ごとに規約を確認。', ['日本','BGM'], 'https://dova-s.jp/'),
+    R('DOVA-SYNDROME', 'opentracks.com', '多数の作曲者によるフリーBGMと効果音。<b>2026年9月15日に「OpenTracks（オープントラックス）」へ名前が変わりました</b>。登録なしで、仕事でも無料で使えます。曲だけを配る・作業用BGM集にするなどは禁止です。', ['日本','BGM'], 'https://opentracks.com/'),
     R('魔王魂', 'maou.audio', 'ゲーム・動画向けのBGMと効果音。', ['日本'], 'https://maou.audio/'),
     R('甘茶の音楽工房', 'amachamusic.chagasi.com', 'やさしい雰囲気のBGM。', ['日本','BGM'], 'https://amachamusic.chagasi.com/'),
   ]),
@@ -126,7 +126,7 @@ TABS.push({ id:'tool', label:'便利ツール', icon:'⚒', intro:'素材を加�
   S('画像の加工・最適化', [
     R('Squoosh', 'squoosh.app', 'ブラウザで画像を圧縮・WebP/AVIF変換。画質を見比べながら調整できる（Google製）。', ['無料'], 'https://squoosh.app/'),
     R('TinyPNG', 'tinypng.com', 'PNG/JPEG/WebPを見た目そのままに軽量化。', [], 'https://tinypng.com/'),
-    R('remove.bg / Photoroom', 'remove.bg', '写真の背景を自動で除去。', [], 'https://www.remove.bg/'),
+    R('remove.bg / Photoroom', 'photoroom.com', '写真の背景を自動で除去。remove.bg は Canva にまとめられ、いまは開くと Canva の背景除去のページに移ります（Canva のヘルプでは有料プランの機能）。Photoroom はそのまま使えます。', [], 'https://www.photoroom.com/tools/background-remover'),
     R('SVGOMG', 'jakearchibald.github.io/svgomg', 'SVGファイルの不要なデータを削って軽量化。', [], 'https://jakearchibald.github.io/svgomg/'),
     R('RealFaviconGenerator', 'realfavicongenerator.net', 'ファビコン一式（各サイズ・manifest）を生成。', [], 'https://realfavicongenerator.net/'),
   ]),
@@ -147,5 +147,7 @@ TABS.push({ id:'tool', label:'便利ツール', icon:'⚒', intro:'素材を加�
 
 VD.annotate(TABS, {
   'Figma': { source:[['Figma の料金', 'https://www.figma.com/pricing/']], checked:'2026年12月21日' },
+  'DOVA-SYNDROME': { source:[['OpenTracks（旧DOVA-SYNDROME）', 'https://opentracks.com/'], ['音源利用ライセンス', 'https://opentracks.com/help/articles/license/']], checked:'2026年12月29日' },
+  'remove.bg / Photoroom': { source:[['Canva ヘルプ：背景の除去（英語）', 'https://www.canva.com/help/background-remover/'], ['Leonardo.Ai：remove.bg の API からの移り方（英語）', 'https://docs.leonardo.ai/docs/migrate-from-the-removebg-api-to-leonardoai']], checked:'2026年12月29日' },
 });
 })();

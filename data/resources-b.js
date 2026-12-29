@@ -14,7 +14,7 @@ add('font', S('もっと探す', [
 ], 'フォントもライセンスで使える範囲が決まります（Web・アプリへの埋め込み・ロゴなど）。'));
 
 add('video', S('もっと探す', [
-  R('Videvo', 'videvo.net', '動画素材と効果音。無料の素材と有料の素材が混ざっていて、無料の中にもクレジット表記が必要なものがあります。', ['要確認'], 'https://www.videvo.net/'),
+  R('Videvo', 'videvo.net', '動画素材と効果音。いまは videvo.net を開くと、<b>Magnific（旧 Freepik）の動画素材</b>のページに移ります。無料の素材と有料の素材が混ざるので、使う前に1つずつ条件を確かめます。', ['要確認'], 'https://www.videvo.net/'),
   R('動画AC', 'video-ac.com', '日本の動画素材サイト。日本の風景や人物の素材が見つけやすい。無料会員はダウンロード数に制限あり。', ['日本'], 'https://video-ac.com/'),
   R('Internet Archive', 'archive.org', '古い映画やニュース映像など、パブリックドメインの映像も多い。ただし資料ごとに権利の状態がちがうので、説明欄を確認。', ['パブリックドメイン','要確認'], 'https://archive.org/details/movies'),
   R('Wikimedia Commons（動画）', 'commons.wikimedia.org', '自由なライセンスの動画も多数。CC BY・CC BY-SA が多いので、クレジット表記の条件に従う。', ['CC'], 'https://commons.wikimedia.org/'),
@@ -52,4 +52,7 @@ TABS.push({ id:'ai', label:'AI生成素材の扱い', icon:'✨', intro:'画像�
     T('画像の作り方の言葉', 'Prompt vocabulary', '狙った画像を作るための言葉（光・構図・画風）は <a href="image-prompts.html">画像・イラスト表現辞典</a> にまとまっています。'),
   ]),
 ] });
+VD.annotate(TABS, {
+  'Videvo': { source:[['Magnific：Freepik is now Magnific（英語）', 'https://www.magnific.com/ai/docs/freepik-is-now-magnific']], checked:'2026年12月29日' },
+});
 })();
