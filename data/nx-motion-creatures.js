@@ -1,4 +1,189 @@
-/* motion-creatures — 2026年12月29日の拡充で足す項目（試作）。入れ方は data/nx-core.js の先頭 */
+/* motion-creatures — 2026年12月29日の拡充で足す項目（試作）。入れ方は data/nx-core.js の先頭
+   体の波・ひびの広がりは、式と小さな計算から出す。形を写した絵は使わない */
 (function(){
+const { TAU, clamp, lerp, damp, mod, ease, rng, noise, fbm } = MX, PI = Math.PI, DAY = '2026年12月29日', C = 'nx-motion-creatures-';
+const F = (px, w = 500) => `${w} ${px}px "Noto Sans JP", system-ui, sans-serif`;
+const layer = (w, h, d, draw) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w * d)); c.height = Math.max(1, Math.ceil(h * d)); const q = c.getContext('2d'); q.scale(d, d); if (draw) draw(q); return c; };
+const line = (g, P, c, w = 1, close) => { g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); if (close) g.closePath(); g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
+const disc = (g, x, y, r, c) => { g.beginPath(); g.arc(x, y, Math.max(0, r), 0, TAU); g.fillStyle = c; g.fill(); };
+const text = (g, t, x, y, px, c, w = 500, al = 'left') => { g.font = F(px, w); g.fillStyle = c; g.textAlign = al; g.fillText(t, x, y); };
+const cap = (g, S, t, c, x = 16, px = S.w < 600 ? 13 : 15) => { const n = Math.floor((S.w - 58 - x) / px); let y = 27; g.font = F(px, 600); while (t){ let k = t.length; if (g.measureText(t).width > S.w - 58 - x){ k = Math.min(n, t.length); const c1 = Math.max(t.lastIndexOf('、', k), t.lastIndexOf('。', k)) + 1; if (c1 > 4) k = c1; } text(g, t.slice(0, k), x, y, px, c, 600); t = t.slice(k); y += px * 1.5; } };
+const lin = (g, a, b, ...st) => { const q = g.createLinearGradient(...a, ...b); st.forEach(([o, c]) => q.addColorStop(o, c)); return q; };
+// 1点ずつ色を決める絵。最初に1回だけ使う（k：何画素ごとに計算するか）
+const plot = (w, h, k, f) => { const W = Math.ceil(w / k), H = Math.ceil(h / k); return layer(W, H, 1, (q) => { const im = q.createImageData(W, H), d = im.data; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){ const c = f(x * k, y * k), i = (y * W + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; } q.putImageData(im, 0, 0); }); };
+const css = () => { if (document.querySelector('style[data-nx="motion-creatures"]')) return; const s = document.createElement('style'); s.setAttribute('data-nx', 'motion-creatures'); s.textContent = '@media (max-width:640px){' + [360, 400, 440].map((n) => `.stage.${C}h${n}{ --stage-h:${n}px !important; }`).join('') + '}'; document.head.append(s); };
+const it = (o) => ({ wide:true, checked:DAY, ...o, stage:o.nh ? `${C}h${o.nh}` : '', init:(el) => { css(); return o.init(el); } });
 
+/* ---------- 横ばいのヘビ ---------- 地面にふれている所は止まり、浮いた所だけが前へ動く */
+function sidewinder(el){ return MX.view2(el, (S) => {
+  const { g, w, h, dpr } = S, nar = w < 600, A = nar ? 26 : 40, K = TAU / (nar ? 118 : 178), om = 2.7, len = nar ? 260 : 430, ang = -.42, N = 150, V = A * om;
+  const H = (x, y) => 9 * fbm(x * .006 + .3 * noise(x * .004, y * .012), y * .017, 2, 4) + 1.1 * Math.sin(y * .55 + 5 * noise(x * .012, y * .012) + x * .06), sand = plot(w, h, 1, (x, y) => { const e = H(x + 1, y) - H(x - 1, y), f = H(x, y + 1) - H(x, y - 1), s = clamp(.62 - e * .5 - f * .34), n = noise(x * 1.9, y * 1.9) * 7; return [lerp(120, 240, s) + n, lerp(74, 196, s) + n, lerp(58, 146, s) + n]; });
+  const tr = layer(w, h, dpr), q = tr.getContext('2d'); let ph = 0, y0 = h * .9, x0 = 0;
+  const ca = Math.cos(ang), sa = Math.sin(ang), W = (s, v) => [w * .5 + x0 + (s - len / 2) * ca - v * sa, y0 + (s - len / 2) * sa + v * ca], at = (i) => { const s = i / N * len, f = K * s + ph; return { s, f, p:W(s, A * Math.sin(f)), z:Math.max(0, .25 - Math.cos(f)), on:Math.cos(f) > .55 }; };
+  S.sim = (dt) => { ph += om * dt; const d = V * dt; x0 += d * sa; y0 -= d * ca;
+    q.lineCap = 'round'; for (const [dx, dy, c, lw] of [[1.6, 2, 'rgba(255,226,178,.16)', nar ? 7 : 10], [0, 0, 'rgba(92,48,38,.16)', nar ? 5.5 : 8]]){ q.strokeStyle = c; q.lineWidth = lw; q.beginPath(); let pen = 0; for (let i = 0; i <= N; i += 2){ const a = at(i); if (a.on){ pen ? q.lineTo(a.p[0] + dx, a.p[1] + dy) : q.moveTo(a.p[0] + dx, a.p[1] + dy); pen = 1; } else pen = 0; } q.stroke(); }
+    if (y0 < -A * 2 - len * .3){ y0 = h + A * 2 + len * .24; x0 = -(h + len * .5) * sa * -.5; q.clearRect(0, 0, w, h); } };
+  S.frame = () => { g.drawImage(sand, 0, 0, w, h); g.drawImage(tr, 0, 0, w, h); const B = Array.from({ length:N + 1 }, (_, i) => at(i)), wid = (i) => (nar ? 5.6 : 8.6) * Math.min(1, .28 + i / 30) * (i > N - 14 ? .82 + .3 * Math.sin((i - N + 14) / 14 * PI) : 1);
+    const ribbon = (dx, dy, sc) => { const L = [], R = []; B.forEach((b, i) => { const a = B[Math.max(0, i - 1)].p, c = B[Math.min(N, i + 1)].p, d = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1, nx = -(c[1] - a[1]) / d, ny = (c[0] - a[0]) / d, r = wid(i) * sc * (1 + b.z * .12), x = b.p[0] + dx * b.z, y = b.p[1] + dy * b.z; L.push([x + nx * r, y + ny * r]); R.unshift([x - nx * r, y - ny * r]); }); g.beginPath(); [...L, ...R].forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); };
+    ribbon(9, 11, .95); g.fillStyle = 'rgba(58,28,30,.42)'; g.fill(); ribbon(0, -5, 1); g.fillStyle = '#c08a5c'; g.fill(); g.save(); g.clip(); for (let i = 2; i < N; i += 5){ const b = B[i]; g.save(); g.translate(b.p[0], b.p[1] - 5 * b.z); const c = B[Math.min(N, i + 1)].p, a = B[i - 1].p; g.rotate(Math.atan2(c[1] - a[1], c[0] - a[0])); g.beginPath(); const r = wid(i); g.ellipse(0, 0, 4.4 * (nar ? .7 : 1), r * .62, 0, 0, TAU); g.fillStyle = 'rgba(84,46,32,.78)'; g.fill(); g.restore(); } g.restore();
+    g.beginPath(); for (let i = 0; i <= N; i++){ const b = B[i], x = b.p[0] - wid(i) * .32, y = b.p[1] - 5 * b.z - wid(i) * .34; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.strokeStyle = 'rgba(255,232,196,.5)'; g.lineWidth = nar ? 1.5 : 2.4; g.stroke();
+    g.fillStyle = 'rgba(62,30,28,.62)'; g.fillRect(0, 0, w, nar ? 58 : 42); cap(g, S, '砂にふれた所は動かない。浮いた所だけが、前へ進む', '#fff3dc'); };
+}, { still:1.9, label:'夕方の砂の上を、ヘビが横向きに進み、ななめの短い跡を残していく絵' }); }
+
+/* ---------- ミミズ ---------- 太く縮んだ所が土をつかみ、その波が後ろへ流れる */
+function worm(el){ const P = MX.panel(el, [['a', '伸び縮みの大きさ', .1, .6, .05, .45, (v) => Math.round(v * 100) + '%']]); return MX.view2(el, (S) => {
+  const { g, w, h, dpr } = S, nar = w < 600, L = nar ? 230 : 560, n = nar ? 74 : 120, wl = nar ? 150 : 250, K = TAU / wl, om = 2.1, cy = h * .56, r0 = nar ? 15 : 23, bend = (x) => cy + (nar ? 16 : 26) * Math.sin(x * .0075 + .6) + 9 * noise(x * .011, 4); let t = 0, a = .45, X = 0;
+  const soil = plot(w, h, 1, (x, y) => { const d = Math.abs(y - bend(x)), v = noise(x * .05, y * .05, 1.5) * .5 + noise(x * .16, y * .16, 3.5) * .35 + noise(x * .7, y * .7) * .3, hole = clamp((r0 * 1.42 + 3 * noise(x * .06, 9) - d) / 3.5), s = clamp(.42 + v * .55 + (.2 - y / h * .25)) * (1 - .82 * hole); return [lerp(26, 128, s), lerp(17, 88, s), lerp(14, 62, s)]; });
+  const stone = layer(w, h, dpr, (q) => { const rn = rng(7); for (let i = 0; i < (nar ? 26 : 70); i++){ const x = rn() * w, y = rn() * h, r = 2 + rn() * rn() * 13; if (Math.abs(y - bend(x)) < r0 * 1.5 + r + 3) continue; const e = q.createRadialGradient(x - r * .4, y - r * .5, r * .1, x, y, r * 1.2); e.addColorStop(0, '#a89a8b'); e.addColorStop(.6, '#5f5348'); e.addColorStop(1, '#241a14'); q.beginPath(); for (let j = 0; j <= 16; j++){ const b = j / 16 * TAU, R = r * (1 + .2 * noise(i * 3 + Math.cos(b), Math.sin(b))); q.lineTo(x + Math.cos(b) * R, y + Math.sin(b) * R * .78); } q.closePath(); q.fillStyle = e; q.fill(); } for (let i = 0; i < 9; i++){ let x = rn() * w, y = 0; const P = [[x, y]]; for (let j = 0; j < 22; j++){ x += noise(i * 9, j * .4) * 12; y += h * .017; P.push([x, y]); } line(q, P, 'rgba(206,184,150,.34)', 1); } });
+  // もとの長さ s の点は、x = s + (a/K)·sin(K s + ωt) ＋ 進んだ量。いちばん縮んだ所の速さが 0 になる
+  S.sim = (dt) => { a = damp(a, P.a, 4, dt); t += dt; X += a * om / K * dt; if (X > w + L * .62) X = -L * .1; };
+  S.frame = () => { g.drawImage(soil, 0, 0, w, h); g.drawImage(stone, 0, 0, w, h); const up = [], dn = [], R = []; for (let i = 0; i <= n; i++){ const s = i / n * L, f = K * s + om * t, x = s - L * .62 + X + a / K * Math.sin(f), e = 1 + a * Math.cos(f), end = Math.min(1, Math.sqrt(Math.min(i, n - i) / 7) * .98 + .12), r = r0 / Math.sqrt(e) * end, y = bend(x), sl = (bend(x + 2) - bend(x - 2)) / 4, m = Math.hypot(1, sl); up.push([x + sl / m * r, y - r / m]); dn.unshift([x - sl / m * r, y + r / m]); R.push([x, y, r, e]); }
+    g.beginPath(); [...up, ...dn].forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.fillStyle = lin(g, [0, cy - r0 * 1.7], [0, cy + r0 * 1.9], [0, '#e9a79a'], [.35, '#c56c63'], [1, '#5b2430']); g.fill(); g.save(); g.clip();
+    for (let i = 1; i < n; i++){ const [x, y, r, e] = R[i]; g.beginPath(); g.ellipse(x, y, r * .2, r, 0, -PI / 2, PI / 2); g.strokeStyle = `rgba(70,20,30,${clamp(.75 - e * .3, .16, .6)})`; g.lineWidth = 1; g.stroke(); } const m = Math.round(n * .74), k = Math.round(n * .81); g.beginPath(); for (let i = m; i <= k; i++) g.lineTo(R[i][0], R[i][1] - R[i][2] * 1.02); for (let i = k; i >= m; i--) g.lineTo(R[i][0], R[i][1] + R[i][2] * 1.02); g.closePath(); g.fillStyle = 'rgba(244,190,172,.55)'; g.fill(); g.restore();
+    g.beginPath(); R.forEach(([x, y, r], i) => { const p = [x, y - r * .46]; i ? g.lineTo(...p) : g.moveTo(...p); }); g.strokeStyle = 'rgba(255,236,226,.55)'; g.lineWidth = nar ? 2 : 3; g.stroke();
+    // つかんでいる所の、短い毛
+    g.beginPath(); for (let i = 3; i < n - 3; i += 2){ const [x, y, r, e] = R[i]; if (e > 1 - a * .55) continue; for (const d of [-1, 1]){ g.moveTo(x, y + d * r); g.lineTo(x - 3, y + d * (r + 7)); } } g.strokeStyle = '#ffe2b8'; g.lineWidth = 1.25; g.stroke();
+    g.fillStyle = 'rgba(24,14,11,.72)'; g.fillRect(0, 0, w, nar ? 58 : 42); cap(g, S, '太く縮んだ所が土をつかみ、細い所が前へのびる', '#ffeadb'); };
+}, { still:4.4, label:'土の中の穴を、ミミズが太い所と細い所の波で進む断面の絵' }); }
+
+/* ---------- イカの色の袋 ---------- 色の袋が1つずつ、筋肉で引かれて広がる */
+function chroma(el){ const P = MX.panel(el, [['m', '模様', ['流れる雲', 'まだら', 'しま'], 0]]); return MX.view2(el, (S) => {
+  const { g, w, h, dpr } = S, nar = w < 600, sp = nar ? 13 : 15.5, rn = rng(31), D = []; for (let y = 0, r = 0; y < h + sp; y += sp * .82, r++) for (let x = (r % 2) * sp / 2; x < w + sp; x += sp) D.push({ x:x + (rn() - .5) * sp * .7, y:y + (rn() - .5) * sp * .7, k:rn() < .4 ? 0 : rn() < .55 ? 1 : 2, s:.72 + rn() * .5, a:.1, v:0, d:rn() });
+  const COL = ['#2c1410', '#9c3b1c', '#e0a13a'], skin = plot(w, h, 2, (x, y) => { const n = fbm(x * .006, y * .008, 5, 4), m = noise(x * .02, y * .02, 8); return [214 + 26 * n + 12 * m, 208 + 20 * n - 10 * m, 200 + 26 * m - 12 * n]; });
+  let mode = 0, waves = [], hit = 0; const want = (d, t) => { const u = d.x / Math.max(w, 500), v = d.y / 400; if (mode === 0){ const q = Math.sin((u * 1.5 + v * .55 + .25 * noise(u * 3, v * 3)) * TAU - t * 1.9); return ease.inOutSine(clamp(q * .9 + .1)); } if (mode === 1) return clamp(fbm(u * 5, v * 4, 2.5 + t * .03, 3) * 3.4 + .1); return clamp(Math.sin((v * 2.6 + .5 * noise(u * 2.4, v * 1.5, 4)) * TAU) * 1.8 - .1); };
+  S.sim = (dt, t) => { mode = P.m; if (S.ptr.hit !== hit){ hit = S.ptr.hit; waves.push([S.ptr.px, S.ptr.py, t]); if (waves.length > 3) waves.shift(); } waves = waves.filter((q) => t - q[2] < 2.4);
+    for (const d of D){ let to = want(d, t); for (const q of waves){ const r = Math.hypot(d.x - q[0], d.y - q[1]), f = (t - q[2]) * 300; if (r < f) to = Math.max(to, clamp(1.5 - (f - r) / 150)); } d.v += ((to - d.a) * (to > d.a ? 190 : 90) - d.v * 17) * dt; d.a = clamp(d.a + d.v * dt, .04, 1.1); } };
+  S.frame = () => { g.drawImage(skin, 0, 0, w, h); for (const k of [2, 1, 0]){ g.beginPath(); for (const d of D) if (d.k === k){ const r = sp * (.075 + .56 * d.a) * d.s; g.moveTo(d.x + r, d.y); if (r < 3) g.arc(d.x, d.y, r, 0, TAU); else { const n = 9; for (let i = 1; i <= n; i++){ const b = i / n * TAU, R = r * (1 + .1 * Math.sin(i * 4 + d.d * 9)); g.lineTo(d.x + Math.cos(b) * R, d.y + Math.sin(b) * R); } } } g.globalAlpha = k ? .8 : .88; g.fillStyle = COL[k]; g.fill(); } g.globalAlpha = 1;
+    // 拡大：1つの袋を、まわりの筋肉が引く
+    const R = nar ? 52 : 84, X = w - R - (nar ? 12 : 26), Y = h - R - (nar ? 12 : 22), d = D.find((q) => q.k === 1 && q.x > w * .5 && q.y > h * .4), a = d.a, r = R * (.13 + .46 * a); g.save(); g.beginPath(); g.arc(X, Y, R, 0, TAU); g.fillStyle = '#efe8dc'; g.fill(); g.clip(); g.beginPath(); for (let i = 0; i < 22; i++){ const b = i / 22 * TAU + .1; g.moveTo(X + Math.cos(b - .035) * r * .94, Y + Math.sin(b - .035) * r * .94); g.quadraticCurveTo(X + Math.cos(b) * (r + R) * .5, Y + Math.sin(b) * (r + R) * .5, X + Math.cos(b) * R, Y + Math.sin(b) * R); g.lineTo(X + Math.cos(b + .035) * r * .94, Y + Math.sin(b + .035) * r * .94); } g.fillStyle = 'rgba(120,60,58,.5)'; g.fill(); g.beginPath(); for (let i = 0; i <= 88; i++){ const b = i / 88 * TAU + .1, q = r * (1 + .07 * a * Math.cos((b - .1) * 22)); g.lineTo(X + Math.cos(b) * q, Y + Math.sin(b) * q); } g.closePath(); g.fillStyle = COL[1]; g.fill(); g.fillStyle = 'rgba(60,16,8,.5)'; for (let i = 0; i < 120; i++){ const b = i * 2.399, q = Math.sqrt(i / 120) * r * .9; g.fillRect(X + Math.cos(b) * q, Y + Math.sin(b) * q, 1.6, 1.6); } g.restore(); g.beginPath(); g.arc(X, Y, R, 0, TAU); g.strokeStyle = '#2c1410'; g.lineWidth = 1.25; g.stroke();
+    g.fillStyle = 'rgba(38,18,14,.88)'; g.fillRect(0, 0, w, nar ? 58 : 42); cap(g, S, 'まわりの筋肉が引くと、色の袋が広がる。押すと、そこから広がる', '#ffeedd'); };
+}, { still:2.3, label:'細かい色の点が大きくなったり小さくなったりして、皮ふの上を暗い雲が流れる絵' }); }
+
+/* ---------- 尺取り虫 ---------- 体の長さは変わらない。足の間がせまいほど、高い弓になる */
+function inch(el){ return MX.view2(el, (S) => {
+  const { g, w, h } = S, nar = w < 600, L = nar ? 104 : 190, gy = (x) => h * (nar ? .7 : .72) + (nar ? 8 : 14) * Math.sin(x * .006 + .5) - x * .02, INK = '#22301f', near = L * .2, far = L * .93, step = far - near; let k = 0, base = -L * .2, d = far, tt = 0, lift = 0; const marks = [];
+  S.sim = (dt) => { tt += dt; const T = 2.1; let u = tt / T; if (u >= 1){ tt -= T; u -= 1; base += step; if (base > w){ base = -L; marks.length = 0; } } if (u < .06 && marks[marks.length - 1] !== base) marks.push(base); lift = 0;
+    if (u < .42){ const q = ease.inOutSine(u / .42); d = lerp(far, near, q); k = base + far - d; } else if (u < .5){ d = near; k = base + step; } else if (u < .93){ const q = ease.inOutCubic((u - .5) / .43); d = lerp(near, far, q); k = base + step; lift = Math.sin(q * PI); } else { d = far; k = base + step; } if (u >= .42) S.hold = 1; else S.hold = 0; };
+  // 弦 d に、長さ L の弓をかける：sin(θ)/θ = d/L を解く
+  const arch = (d) => { let a = .01, b = PI * .985; for (let i = 0; i < 30; i++){ const m = (a + b) / 2; Math.sin(m) / m > d / L ? a = m : b = m; } return (a + b) / 2; };
+  S.frame = (dt, t) => { g.fillStyle = '#dfe6cf'; g.fillRect(0, 0, w, h);
+    // 奥の枝と葉脈：細い線だけ
+    g.beginPath(); for (let i = 0; i < 46; i++){ const x = i / 46 * w * 1.1, b = .5 + .2 * noise(i * .3); g.moveTo(x, h); g.quadraticCurveTo(x + h * .24 * b, h * .55, x + h * .7 * b, h * (.02 + .12 * Math.abs(noise(i * .7, 2)))); } g.strokeStyle = 'rgba(34,48,31,.1)'; g.lineWidth = 1; g.stroke();
+    g.beginPath(); for (let j = 0; j < 15; j++){ const o = (j / 14) * (nar ? 15 : 24); for (let x = -10; x <= w + 10; x += 10){ const y = gy(x) + o + 1.6 * noise(x * .02, j * .8); x < 0 ? g.moveTo(x, y) : g.lineTo(x, y); } } g.strokeStyle = 'rgba(34,48,31,.62)'; g.stroke(); line(g, Array.from({ length:Math.ceil(w / 10) + 2 }, (_, i) => [i * 10, gy(i * 10)]), INK, 1.25);
+    for (const m of marks){ const x = m + far, y = gy(m) + (nar ? 26 : 42); line(g, [[m, y - 5], [m, y + 5]], '#a3401c', 1.25); line(g, [[m + 3, y], [Math.min(m + step - 3, w), y]], '#a3401c', 1); }
+    const th = arch(Math.max(d, L * .06)), R = L / (2 * th), x0 = k, x1 = k + d, tilt = Math.atan2(gy(x1) - gy(x0), d), n = 64, pts = []; const r0 = nar ? 6.4 : 10.5;
+    for (let i = 0; i <= n; i++){ const f = -th + 2 * th * i / n, mx = d / 2 + R * Math.sin(f), my = -(R * Math.cos(f) - R * Math.cos(th)), up = lift * (nar ? 20 : 40) * Math.pow(i / n, 2.2), x = x0 + mx * Math.cos(tilt) + my * -Math.sin(tilt) * -1, y = gy(x0) + mx * Math.sin(tilt) + my - up; pts.push([x, y]); }
+    const A = [], B = [], wd = (i) => r0 * (i < 4 ? .7 + i * .075 : i > n - 6 ? 1.02 : .9 + .05 * Math.sin(i * PI / 3.2)); pts.forEach((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n, i + 1)], m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (b[1] - a[1]) / m, ny = -(b[0] - a[0]) / m, r = wd(i); A.push([p[0] + nx * r * 1.5, p[1] + ny * r * 1.5]); B.unshift([p[0] - nx * r * .35, p[1] - ny * r * .35]); });
+    g.beginPath(); [...A, ...B].forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.fillStyle = '#6f9a3c'; g.fill(); g.save(); g.clip(); for (let j = 0; j < 7; j++){ g.beginPath(); for (let i = 0; i <= n; i++){ const o = j / 7, p = [lerp(A[i][0], B[n - i][0], .34 + o * .66), lerp(A[i][1], B[n - i][1], .34 + o * .66)]; i ? g.lineTo(...p) : g.moveTo(...p); } g.strokeStyle = `rgba(24,48,16,${.12 + j * .07})`; g.lineWidth = 1; g.stroke(); } g.beginPath(); for (let i = 5; i < n; i += 5.4){ const q = Math.floor(i); g.moveTo(...A[q]); g.lineTo(...B[n - q]); } g.strokeStyle = 'rgba(24,48,16,.4)'; g.stroke(); g.beginPath(); for (let i = 0; i <= n; i++){ const p = [lerp(A[i][0], B[n - i][0], .2), lerp(A[i][1], B[n - i][1], .2)]; i ? g.lineTo(...p) : g.moveTo(...p); } g.strokeStyle = 'rgba(236,250,190,.85)'; g.lineWidth = nar ? 1.5 : 2.4; g.stroke(); g.restore(); line(g, [...A, ...B], INK, 1.25, 1);
+    // 足：後ろは太いつかむ足、前は細い足
+    g.beginPath(); for (const i of [2, 6]){ const p = B[n - i]; g.moveTo(...p); g.lineTo(p[0] + (i - 4) * .6, gy(p[0]) + 1); } g.strokeStyle = INK; g.lineWidth = nar ? 4 : 6; g.stroke(); g.beginPath(); for (const i of [n - 12, n - 8, n - 4]){ const p = B[n - i]; g.moveTo(...p); g.lineTo(p[0] + 3, lift > .05 ? p[1] + (nar ? 7 : 11) : Math.max(p[1] + 3, gy(p[0]) + 1)); } g.lineWidth = nar ? 1.5 : 2; g.stroke();
+    cap(g, S, S.hold && lift > .02 ? '後ろの足でつかまり、前へのびる' : S.hold ? '前の足で、次の場所をさがす' : '後ろを引きよせる。体の長さは同じ', INK); if (!nar){ text(g, `${marks.length}`, w - 34, h * .5, 104, 'rgba(34,48,31,.9)', 200, 'right'); text(g, '歩目。1歩の長さは、いつも同じ', w - 34, h * .5 + 28, 13, INK, 500, 'right'); } };
+}, { still:5.6, label:'細い線で描いた枝の上を、緑の尺取り虫が弓の形になって進む絵' }); }
+
+/* ---------- 年輪 ---------- 春は速く淡く、夏の終わりは遅く濃い。雨の多い年は幅が広い */
+function rings(el){ let touched = false; const P = MX.panel(el, [['y', '木の年れい', 1, 80, 1, 80, (v) => v + '年']], () => { touched = true; }); return MX.view2(el, (S) => {
+  const { g, w, h, dpr } = S, nar = w < 600, N = 80, cx = nar ? w * .5 : w * .36, cy = nar ? h * .53 : h * .66, rn = rng(17), rain = Array.from({ length:N }, (_, i) => clamp(.55 + .45 * noise(i * .42, 3) + (rn() - .5) * .35 - (i > 44 && i < 50 ? .42 : 0), .1, 1.1)), R = [nar ? 3 : 5], RM = nar ? Math.min(w * .47, h * .4) : h * .92; for (let i = 0; i < N; i++) R.push(R[i] + (.35 + rain[i]) * lerp(1.35, .75, i / N)); const sc = RM / R[N]; for (let i = 0; i <= N; i++) R[i] *= sc;
+  const sh = (b, i) => 1 + .05 * noise(Math.cos(b) * 1.1 + 5, Math.sin(b) * 1.1, i * .012) + .016 * noise(Math.cos(b) * 4, Math.sin(b) * 4, i * .03 + 7), ringAt = (q, r, i, c, lw) => { q.beginPath(); for (let j = 0; j <= 150; j++){ const b = j / 150 * TAU, s = r * sh(b, i); q.lineTo(cx + Math.cos(b) * s, cy + Math.sin(b) * s); } q.closePath(); if (lw){ q.strokeStyle = c; q.lineWidth = lw; q.stroke(); } else { q.fillStyle = c; q.fill(); } };
+  // 1年ずつ描き足す板。1度描いた年は、描き直さない
+  const wood = layer(w, h, dpr), q = wood.getContext('2d'); let drawn = 0, age = 0; const year = (i) => { const a = R[i], b = R[i + 1], n = Math.max(3, Math.round((b - a) / (nar ? .7 : .95))); for (let j = 0; j < n; j++){ const u = j / (n - 1); ringAt(q, lerp(a, b, u), i + u, `rgba(${Math.round(lerp(206, 92, u * u))},${Math.round(lerp(158, 46, u * u))},${Math.round(lerp(104, 24, u * u))},${lerp(.5, .95, u * u)})`, (b - a) / n * 1.25 + .2); } };
+  const reset = () => { q.clearRect(0, 0, w, h); ringAt(q, R[0], 0, '#7a4a26', 0); drawn = 0; };
+  reset(); S.sim = (dt, t) => { if (touched) age = damp(age, P.y, 5, dt); else { age += dt * 9; if (age > N + 26) age = 0; P.y = Math.round(clamp(age, 1, N)); } const to = Math.floor(clamp(age, 0, N) + .02); if (to < drawn) reset(); while (drawn < to){ year(drawn); drawn++; } };
+  const bg = plot(w, h, 2, (x, y) => { const v = .5 + .12 * noise(x * .01, y * .01, 2) + .05 * noise(x * .5, y * .5); return [34 * v * 2, 44 * v * 2, 40 * v * 2]; });
+  S.frame = (dt, t) => { g.drawImage(bg, 0, 0, w, h); g.save(); g.translate(5, 8); ringAt(g, R[drawn] + (nar ? 4 : 7), drawn, 'rgba(0,0,0,.3)', 0); g.restore(); ringAt(g, R[drawn] + (nar ? 4 : 7), drawn, '#4a2c1b', 0); ringAt(g, R[drawn], drawn, '#e0b27c', 0); g.drawImage(wood, 0, 0, w, h);
+    // 中心から外へ走る、細い線
+    g.save(); g.beginPath(); for (let i = 0; i < 90; i++){ const b = i * 2.399 + noise(i) * .1, r = R[drawn], a = r * (.1 + .5 * mod(i * .618, 1)), e = a + r * .22; if (e > r * .96) continue; g.moveTo(cx + Math.cos(b) * a, cy + Math.sin(b) * a); g.lineTo(cx + Math.cos(b) * e, cy + Math.sin(b) * e); } g.strokeStyle = 'rgba(88,46,22,.22)'; g.lineWidth = 1; g.stroke(); g.restore();
+    const PALE = '#f3e6d0', gx = nar ? 16 : w * .66, gw = nar ? w - 32 : w * .3, gy = h - (nar ? 18 : 44), gh = nar ? 40 : h * .26, now = Math.max(0, drawn - 1); if (nar){ g.fillStyle = 'rgba(24,32,29,.86)'; g.fillRect(0, h - 72, w, 72); } else { g.fillStyle = 'rgba(24,32,29,.82)'; g.fillRect(gx - 26, 0, w, h); text(g, `${drawn}`, gx + gw, h * .4, 108, PALE, 200, 'right'); text(g, '年目', gx + gw, h * .4 + 26, 14, PALE, 500, 'right'); }
+    g.beginPath(); for (let i = 0; i < N; i++){ const x = gx + (i + .5) / N * gw; g.moveTo(x, gy); g.lineTo(x, gy - (i < drawn ? rain[i] * gh : 2)); } g.strokeStyle = 'rgba(243,230,208,.6)'; g.lineWidth = Math.max(1, gw / N * .5); g.stroke(); const x = gx + (now + .5) / N * gw; line(g, [[x, gy], [x, gy - rain[now] * gh]], '#ffb14e', 2.5); if (!nar) text(g, 'その年の、育ちやすさ', gx, gy + 20, 12, PALE);
+    const lo = rain[now] < .32; g.fillStyle = 'rgba(24,32,29,.8)'; g.fillRect(0, 0, nar ? w : gx - 26, nar ? 40 : 42); cap(g, S, lo ? 'きびしい年は、輪の幅がせまい' : drawn >= N ? '輪を数えると、木の年れいが分かる' : '春は淡く広く、夏の終わりは濃く細い', PALE); };
+}, { still:7.4, label:'木の切り口。淡い線と濃い線の輪が、中心から1年ずつふえていく' }); }
+
+/* ---------- 泥のひび割れ ---------- かわいて縮む。ひびは走って、別のひびに当たると止まる */
+function mud(el){ return MX.view2(el, (S) => {
+  const { g, w, h, dpr } = S, nar = w < 600, GR = 3, gw = Math.ceil(w / GR), gh = Math.ceil(h / GR); let seg, tips, own, dry, seed = 3, rn, hit = 0;
+  const reset = () => { rn = rng(seed += 7); seg = []; tips = []; own = new Int16Array(gw * gh); dry = 0; for (let i = 0; i < (nar ? 5 : 9); i++) spawn(rn() * w, h * .12 + rn() * h * .86, rn() * TAU, 0); };
+  const spawn = (x, y, a, gen) => { const id = seg.length + 1; seg.push({ P:[[x, y]], w:0, gen, id }); tips.push({ x, y, a, id, n:0, gen, turn:(rn() - .5) * .5, next:(nar ? 26 : 38) + rn() * 40 }); if (gen === 0){ const id2 = seg.length + 1; seg.push({ P:[[x, y]], w:0, gen, id:id2, sib:id }); tips.push({ x, y, a:a + PI, id:id2, sib:id, n:0, gen, turn:0, next:(nar ? 26 : 38) + rn() * 40 }); } };
+  const cell = (x, y) => { const i = Math.floor(x / GR), j = Math.floor(y / GR); return i < 0 || j < 0 || i >= gw || j >= gh ? -1 : j * gw + i; };
+  const base = plot(w, h, 1, (x, y) => { const v = fbm(x * .012, y * .012, 3, 5), f = noise(x * .8, y * .8), e = fbm(x * .05 + .05, y * .05, 1, 3) - fbm(x * .05 - .05, y * .05 - .06, 1, 3), s = clamp(.6 + v * .3 + f * .07 + e * 1.4); return [lerp(96, 206, s), lerp(80, 184, s), lerp(68, 158, s)]; });
+  reset(); S.sim = (dt) => { if (S.ptr.hit !== hit){ hit = S.ptr.hit; reset(); return; } dry += dt; const V = 74 * dt; if (dry > .5) for (const t of [...tips]){ if (t.dead) continue; t.a += (noise(t.x * .02, t.y * .02, t.id) * 1.6 + t.turn * .3) * dt; t.x += Math.cos(t.a) * V; t.y += Math.sin(t.a) * V; t.n += V; const c = cell(t.x, t.y), s = seg[t.id - 1]; s.P.push([t.x, t.y]); if (c < 0){ t.dead = 1; continue; } const o = own[c]; if (o && o !== t.id && o !== t.sib && t.n > 9){ t.dead = 1; continue; } if (!o) own[c] = t.id; if (t.n > t.next && seg.length < (nar ? 90 : 210)){ t.next = t.n + (nar ? 30 : 42) + rn() * 46; const a = t.a + (rn() < .5 ? 1 : -1) * (PI / 2 + (rn() - .5) * .5); spawn(t.x + Math.cos(a) * 4, t.y + Math.sin(a) * 4, a, t.gen + 1); } } tips = tips.filter((t) => !t.dead);
+    if (!tips.length || dry > 9){ S.done = (S.done || 0) + dt; if (S.done > 5){ S.done = 0; reset(); } } else S.done = 0; for (const s of seg) s.w = damp(s.w, (nar ? 3.4 : 5) * Math.pow(.86, s.gen), .32, dt); };
+  S.frame = () => { g.drawImage(base, 0, 0, w, h); g.fillStyle = `rgba(52,40,36,${.5 * Math.exp(-dry * .32)})`; g.fillRect(0, 0, w, h); g.lineCap = g.lineJoin = 'round'; const each = (dx, dy, k, c, m = 0) => { g.strokeStyle = c; for (const s of seg){ if (s.P.length < 2) continue; g.lineWidth = Math.max(.6, s.w * k + m); g.beginPath(); g.moveTo(s.P[0][0] + dx, s.P[0][1] + dy); for (let i = 2; i < s.P.length; i += 3) g.lineTo(s.P[i][0] + dx, s.P[i][1] + dy); const e = s.P[s.P.length - 1]; g.lineTo(e[0] + dx, e[1] + dy); g.stroke(); } };
+    // そり返ったふち：光の当たる側と、影の側
+    each(2.4, 3, 1.5, 'rgba(255,244,222,.34)', 1); each(-1.4, -1.8, 1.3, 'rgba(70,46,36,.32)', 1.5); each(0, 0, 1, '#2a1b17'); each(1, 1.2, .35, '#120a08'); g.lineCap = 'butt'; g.lineJoin = 'miter';
+    g.fillStyle = 'rgba(36,24,20,.82)'; g.fillRect(0, 0, w, nar ? 58 : 42); cap(g, S, tips.length > 3 ? 'かわいて縮み、ひびが走る。別のひびに当たると止まる' : '多角形に分かれた。押すと、ぬれて元にもどる', '#fbeedd'); };
+}, { still:6.6, label:'かわいた泥の地面をひびが走り、たくさんの多角形に分かれていく絵' }); }
+
+/* ---------- 蚕の繭 ---------- 頭を8の字にふりながら、1本の糸を重ねる */
+function cocoon(el){ let touched = false; const P = MX.panel(el, [['n', 'はいた糸', 0, 100, 1, 0, (v) => v + '%']], () => { touched = true; }); return MX.view2(el, (S) => {
+  const { g, w, h, dpr } = S, nar = w < 600, cx = w * (nar ? .5 : .42), cy = h * .54, a = nar ? w * .39 : Math.min(w * .27, 230), b = a * .54, TOT = nar ? 15000 : 26000, silk = layer(w, h, dpr), q = silk.getContext('2d'), tilt = -.16, ct = Math.cos(tilt), st = Math.sin(tilt); let n = 0, last = null;
+  // 糸の道：だ円の面の上で、小さな8の字をえがきながら、中心がゆっくり動く
+  const at = (i) => { const c = i * .00115, u0 = Math.sin(c * 1.7) * .8 + .16 * noise(c * 3, 1), v0 = c * 2.3 + .5 * noise(c * 2, 5), f = i * .115, A = .2 * (1 + .3 * noise(i * .01, 9)), r = f * .037, du = A * Math.sin(f), dv = A * 1.25 * Math.sin(f * 2) * .5, u = clamp(u0 + du * Math.cos(r) - dv * Math.sin(r), -.997, .997), v = v0 + (du * Math.sin(r) + dv * Math.cos(r)) * 1.5, R = Math.sqrt(1 - u * u) * (1 - .07 * Math.exp(-u * u * 9)); const x = a * u, y = b * R * Math.sin(v), z = Math.cos(v) * R; return [cx + x * ct - y * st, cy + x * st + y * ct, z, y / b]; };
+  const bg = plot(w, h, 2, (x, y) => { const d = Math.hypot((x - cx) / a, (y - cy) / b), v = clamp(1.15 - d * .42), m = noise(x * .4, y * .4) * 3; return [18 + 38 * v + m, 26 + 40 * v + m, 38 + 44 * v + m]; });
+  const add = (to) => { q.lineWidth = nar ? .7 : .8; for (let k = 0; k < 2; k++){ q.beginPath(); let pen = 0; for (let i = n; i <= to; i++){ const p = at(i), front = p[2] > 0; if (front === !!k){ pen ? q.lineTo(p[0], p[1]) : q.moveTo(p[0], p[1]); pen = 1; } else pen = 0; } const y = at(to)[3], lit = clamp(.62 - y * .5); q.strokeStyle = k ? `rgba(${Math.round(lerp(196, 255, lit))},${Math.round(lerp(190, 250, lit))},${Math.round(lerp(176, 236, lit))},.5)` : 'rgba(168,170,176,.2)'; q.stroke(); } n = to; };
+  S.sim = (dt, t) => { const to = touched ? Math.floor(P.n / 100 * TOT) : Math.floor(TOT * clamp(ease.inOutSine(clamp(mod(t, 26) / 21)))); if (to < n - 60){ q.clearRect(0, 0, w, h); n = 0; } let c = 0; while (n < to && c++ < 24) add(Math.min(to, n + 26)); if (!touched) P.n = Math.round(n / TOT * 100); last = at(n); };
+  S.frame = (dt, t) => { g.drawImage(bg, 0, 0, w, h); g.drawImage(silk, 0, 0, w, h); const k = n / TOT;
+    // いま糸をはいている先：最近の8の字だけを明るくする
+    if (n > 130){ g.beginPath(); for (let i = Math.max(0, n - 120); i <= n; i++){ const p = at(i); i === Math.max(0, n - 120) ? g.moveTo(p[0], p[1]) : g.lineTo(p[0], p[1]); } g.strokeStyle = '#ffd487'; g.lineWidth = 1.4; g.stroke(); } if (last) disc(g, last[0], last[1], nar ? 3 : 4, '#fff1cf');
+    const X = nar ? w - 14 : w - 34; text(g, `${Math.round(k * 900 / 10) * 10}m`, X, h - (nar ? 34 : 62), nar ? 34 : 72, '#f4eddf', 200, 'right'); text(g, 'とちゅうで切れない、1本の糸', X, h - (nar ? 14 : 34), nar ? 12 : 13, '#f4eddf', 500, 'right');
+    cap(g, S, k < .12 ? 'まず、うすい足場をかける' : k < .9 ? '頭を8の字にふり、同じ所へ何度も重ねる' : '重なった線が、厚い壁になる', '#f4eddf'); };
+}, { still:15, label:'暗い地の上で、8の字に重なる細い白い糸が、だ円の繭の形になっていく絵' }); }
+NX.add('small', { before:'ためる・はじける・ほどける', title:'体の波と、体のものさしで進む', note:'足の無い生き物や、足の少ない虫は、体の形を変えて進みます。どれも「地面をつかんで動かない所」と「動く所」が分かれています。', layout:'cards lg', items:[
+  it({ name:'ヘビの横ばい：ふれた所は動かない', en:'Sidewinding', h:400, nh:400, init:sidewinder, tags:['2D', '砂の質感', '体の波', '跡が残る'],
+    desc:'すべりやすい砂の上を、横向きに進むヘビです。体の波は頭から尾へ流れますが、<b>砂にふれている所は止まったまま</b>で、浮いた所だけが前へ運ばれます。そのため、引きずった線ではなく、ななめの短い跡が何本も残ります。うすい影が離れている所が、浮いている所です。大きな物を引きずらずに運ぶ動きや、画面の要素が順に着地する表現の見本になります。',
+    recipe:[['体の波', '横のずれ ＝ 40px × sin(尾からの長さ ＋ 時間)。波の長さ178px'], ['進む速さ', '40px × 2.7 ＝ 毎秒108px。ふれた所の速さがちょうど0になる値'], ['浮く所', '波の位相の cos が 0.55 より大きい所だけ、砂に跡を付ける'], ['影', '浮いた高さに合わせて、右下へずらす']],
+    reduce:'跡が何本か残った、進んでいる途中の1枚で止めます。',
+    prompt:'Canvasで、砂の上を横ばいで進むヘビを、真上から見た見本を作ってください。砂は、ノイズの傾きから陰を付けた、夕方の赤茶と淡い黄土色で、最初に1回だけ描きます。ヘビは黄土色の体に焦げ茶のだ円の模様を並べ、頭のほうを少し太く、尾を細くします。体の中心線は「横のずれ＝40×sin(k×尾からの長さ＋2.7×秒)」の波にし、全体を毎秒108pxで横へ進めます。位相の cos が0.55より大きい所は砂にふれているとして、別のCanvasに濃い線と明るいふちの跡を残します。cos が小さい所は浮いているとして、影を体から離します。体が画面を出たら、跡を消して下からもう一度始めてください。',
+    code:'const phase = k * s + omega * t;          // s：尾からの長さ\nconst side = A * Math.sin(phase);\nconst speed = A * omega;                  // この速さで進むと…\n// ふれている所（cos(phase) = 1）の速さは speed - A*omega*1 = 0\nconst touching = Math.cos(phase) > .55, lift = Math.max(0, .25 - Math.cos(phase));',
+    source:[['Sidewinding（Wikipedia。ふれている所はすべらず、浮いた所が前へ運ばれ、J の字の跡が並ぶ。英語）', 'https://en.wikipedia.org/wiki/Sidewinding']], verify:'ふれた所がすべらないこと、ななめの跡が並ぶことは資料のとおりです。体の波は簡単な式で、実際のヘビの速さや体の長さを測った物ではありません。' }),
+  it({ name:'ミミズの波：太い所でつかみ、細い所をのばす', en:'Earthworm peristalsis', h:380, nh:360, init:worm, tags:['2D', '土の断面', '伸び縮み', 'つまみ'],
+    desc:'体の節が順番に縮んだりのびたりして、太い所と細い所の波になります。<b>縮んで太くなった所は、短い毛で土をつかんで動かず</b>、細くのびた所が前へ進みます。波そのものは、進む向きと逆の、後ろへ流れます。つまみで伸び縮みを大きくすると、1つの波で進む長さが長くなります。せまい所を通る進み具合や、順番に手わたす表現に使えます。',
+    recipe:[['伸び縮み', '節の長さ ＝ 1 ＋ 0.45 × cos(波)。太さは、その平方根の逆数'], ['進む速さ', '伸び縮み × 2.1 ÷ 波の細かさ。いちばん縮んだ所の速さが0になる値'], ['波', '長さ250px（せまい画面は150px）。約3秒で1つ流れる'], ['毛', '縮んだ所だけ、短い線を出す']],
+    reduce:'太い所が2つ見える1枚で止めます。',
+    prompt:'Canvasで、土の中の穴を進むミミズの断面を作ってください。土は、ノイズで作った焦げ茶のざらつきに、小さな石と細い根を散らし、最初に1回だけ描きます。ミミズは、上が明るい桃色、下が暗い赤茶の体に、節の細い線を100本ほど入れます。節の長さを「1＋0.45×cos(波)」で変え、体積が変わらないように、太さは長さの平方根の逆数にします。いちばん縮んだ所が土の上で動かない速さで、全体を右へ進めます。縮んで太い所だけ、体の上下に短い毛を出して、穴の壁につけます。伸び縮みの大きさを変えるつまみを付けてください。',
+    code:'// もとの長さ s の点の位置と、節の伸び\nx = s + a / k * Math.sin(k * s + w * t) + a * w / k * t;\nconst stretch = 1 + a * Math.cos(k * s + w * t);\nradius = r0 / Math.sqrt(stretch);     // のびると細く、縮むと太く\n// stretch が最小（いちばん太い）の所は、速さがちょうど 0',
+    source:[['Earthworm（Wikipedia。輪と縦の2種類の筋肉と、体を止めておく短い毛。英語）', 'https://en.wikipedia.org/wiki/Earthworm']], verify:'輪の筋肉と縦の筋肉で動くこと、短い毛で体を止めることは資料のとおりです。波の長さと速さは、見えるように決めた数です。' }),
+  it({ name:'尺取り虫：体の長さで、測って進む', en:'Inchworm locomotion', h:380, nh:360, init:inch, tags:['2D', '細い線の絵', '1歩ずつ', '弓の形'],
+    desc:'前の足でつかまって後ろを引きよせ、後ろの足でつかまって前へのびます。この間、<b>体の長さはずっと同じ</b>なので、足の間がせまいほど、背中が高い弓になります。下の赤い印が1歩分で、間かくはいつもそろいます。引きよせる、さがす、のびる、の3つに間があるのが、生き物らしく見えるこつです。1つずつ確かめながら進む、手順の表示に向いています。',
+    recipe:[['時間', '1歩2.1秒。引きよせる42%・止まる8%・のびる43%・止まる7%'], ['形', '長さの決まった円弧。足の間 ÷ 体の長さ ＝ sin(θ)÷θ を解く'], ['イージング', '引きよせはゆっくり始まりゆっくり止まる。のびる時は、中ほどが速い'], ['頭', 'のびる間だけ、枝から少し持ち上げる']],
+    reduce:'前へのびている途中の1枚で止めます。',
+    prompt:'Canvasで、枝の上を進む尺取り虫を作ってください。地はうすい黄緑（#dfe6cf）、枝は細い線を15本重ねた濃淡、虫は緑（#6f9a3c）で、上のふちに明るい線、体の節に細い線を入れます。体の長さは変えず、前と後ろの足の間を「体の長さの93%」と「20%」の間で変え、背中の形は、その間にちょうど収まる円弧を2分探索で求めます。1歩は2.1秒で、後ろを引きよせる→少し止まる→前へのびる→少し止まる、の順です。のびる時は頭を少し持ち上げます。1歩ごとに、枝の下に赤茶の印と、間をつなぐ線を残し、歩数を大きな細い数字で出してください。',
+    code:'// 長さ L の弓を、間かく d の2つの足にかける\nlet a = .01, b = Math.PI * .985;\nfor (let i = 0; i < 30; i++){\n  const m = (a + b) / 2;\n  Math.sin(m) / m > d / L ? a = m : b = m;\n}\nconst radius = L / (2 * a);   // 弓の半径。a は角度の半分',
+    source:[['Geometer moth（Wikipedia。尺取り虫の、前と後ろの足だけで体を引きよせてのばす歩き方。英語）', 'https://en.wikipedia.org/wiki/Geometer_moth']], verify:'前と後ろにだけ足があり、つかまって引きよせ、のびて進むことは資料のとおりです。1歩の時間は見本のために決めました。' }),
+] });
+
+NX.into('swim', '大きさと数：重さと、群れのよけ方', [
+  it({ name:'イカの色の袋：点が広がって、模様が走る', en:'Chromatophores', h:420, nh:440, init:chroma, tags:['2D', '数の多い点', '波が走る', '押してためす'],
+    desc:'皮ふには、色の入った小さな袋が並んでいます。袋のまわりの<b>筋肉が引くと、袋が広がって色が見え</b>、ゆるむと小さな点にもどります。1つ1つは広がるか縮むかだけなのに、順番をずらすと、暗い雲が体の上を流れて見えます。右下は、袋1つを大きく見せた図です。絵を押すと、そこから広がります。点の大きさだけで濃淡を変える、背景や切り替えの表現に使えます。',
+    recipe:[['袋の数', '約15pxおき。焦げ茶40%・赤茶33%・黄土27%'], ['大きさ', '半径は、間かくの約12%〜60%。大きくなる時は速く、もどる時はゆっくり'], ['流れる雲', 'ななめの波が約3.3秒で1つ流れる'], ['押した時', '輪が毎秒300pxで広がり、0.8秒ほどで元へもどる']],
+    reduce:'暗い帯が、体のまん中を通っている1枚で止めます。',
+    prompt:'Canvasで、イカの皮ふの色が変わる見本を作ってください。地は、真珠のような明るい灰桃色のむらを、最初に1回だけ描きます。その上に、焦げ茶・赤茶・黄土色の点を、約15pxおきに少しずらして数百〜千個ほど並べます。点は1つずつ、目ざす大きさへばねで近づけ、広がる時は速く、縮む時は遅くします。目ざす大きさは「流れる雲（ななめに走る波）」「まだら（ノイズ）」「しま」の3つの模様をボタンで選びます。押した所からは、毎秒300pxで輪が広がるように大きくします。右下に丸い拡大図を置き、1つの袋を、まわりの22本の筋肉が引いて広げる様子を、同じ時刻で見せてください。',
+    code:'// 点ごとに、目ざす大きさへ、ばねで近づける\nconst k = target > size ? 190 : 90;       // 広がる時は強く引く\nvel += ((target - size) * k - vel * 17) * dt;\nsize += vel * dt;\n// 流れる雲：場所で、始まる時刻をずらす\ntarget = wave((x * 1.5 + y * .55) * TAU - t * 1.9);',
+    source:[['Cuttlefish（Wikipedia。色の袋と、そのまわりの何百もの筋肉。英語）', 'https://en.wikipedia.org/wiki/Cuttlefish']], verify:'袋のまわりに筋肉が放射状に付き、袋が広がると色が見えることは資料のとおりです。拡大図の筋肉は、見やすいように22本に減らしました。模様の速さは見本のために決めた数です。' }),
+]);
+NX.into('small', '順番と合図', [
+  it({ name:'蚕の繭：1本の糸を、8の字に重ねる', en:'Silkworm cocoon spinning', h:420, nh:440, init:cocoon, tags:['2D', '細い線の重なり', '少しずつ育つ', 'つまみ'],
+    desc:'蚕は、頭を<b>8の字にふりながら</b>、1本の糸を内側から重ねて繭を作ります。はじめは透けて見える足場だけですが、同じ所へ何度も重なるうちに、厚い壁になります。黄色い線が、いまはいている糸です。つまみで、とちゅうの好きな所へもどれます。糸の長さは300〜900mほどと言われ、見本は900mとして数えています。小さな作業が重なって形になる、長い進み具合の表現に使えます。',
+    recipe:[['糸の道', 'だ円の面の上で、8の字を約470回。中心もゆっくり動かす'], ['時間', '21秒で1つ。5秒見せてから、はじめにもどる'], ['線', '太さ0.8px・濃さ50%。裏側の糸は濃さ20%の灰色'], ['いまの糸', '最近の8の字2つ分だけ、黄色の1.4px']],
+    reduce:'壁が半分より厚くなった1枚で止めます。',
+    prompt:'Canvasで、蚕が繭を作る様子を、細い線の重なりだけで描いてください。地は濃い紺で、中央だけ少し明るくします。だ円の面の上で、小さな8の字をくり返しながら中心がゆっくり動く1本の道を作り、21秒かけて線をのばします。手前の線は白から淡い生成りの0.8px・濃さ50%、裏側の線は灰色で濃さ20%にし、上のほうほど明るくします。描いた線は別のCanvasに残し、毎回は描き直しません。最近の120点だけを黄色で重ね、先に小さな光の点を置きます。右下に「450m」のように、はいた糸の長さを大きな細い数字で出します。進み具合を0〜100%で動かすつまみを付けてください。',
+    code:'// 8の字：横は1回、縦は2回ゆれる\nconst du = A * Math.sin(f), dv = A * .6 * Math.sin(2 * f);\nconst u = centerU + du, v = centerV + dv;       // だ円の面の上の場所\nx = a * u;  y = b * Math.sqrt(1 - u*u) * Math.sin(v);\nconst front = Math.cos(v) > 0;                 // 手前か、裏側か',
+    source:[['Bombyx mori（Wikipedia。1本の糸の長さは約300〜900m。英語）', 'https://en.wikipedia.org/wiki/Bombyx_mori'], ['Cocoon-Spinning Behavior in the Silkworm（Zoological Science 1999。体の後ろを止め、前の半分を動かして糸をはく。英語）', 'https://bioone.org/journals/zoological-science/volume-16/issue-2/zsj.16.215/Cocoon-Spinning-Behavior-in-the-Silkworm-Bombyx-mori/10.2108/zsj.16.215.short']], verify:'糸の長さと、体の前の半分を動かして糸をはくことは資料のとおりです。8の字の大きさ・回数・動く順番は、見本のために決めた数で、本物よりずっと少ない回数です。' }),
+]);
+NX.into('plant', '咲く', [
+  it({ name:'年輪：速い春と、遅い夏が線になる', en:'Tree rings', h:440, nh:440, init:rings, tags:['2D', '木目の線', '1年ずつ', 'つまみ'],
+    desc:'木は、外側へ1年に1つずつ輪をふやします。春は速く育つので<b>淡くて広い</b>部分、あとの季節は遅くなるので<b>濃くて細い</b>部分になり、その境目が線に見えます。育ちにくい年は、輪の幅がせまくなります。つまみで木の年れいを変えて、右の棒と見くらべてください。続けた記録や、長い年月の積み重ねを、円の広がりで見せる時に使えます。',
+    recipe:[['時間', '1秒に9年。80年まで育つと、3秒ほど見せてもどる'], ['色', '淡い黄土 → 焦げ茶。1年の終わりへ、2乗で濃くする'], ['幅', '「0.35＋育ちやすさ」。外側の年ほど少しせまい'], ['形', '真円にせず、ゆるいノイズで5%ほどゆがめる']],
+    reduce:'60年を少しこえた切り口の1枚で止めます。',
+    prompt:'Canvasで、木の切り口に年輪が1年ずつふえていく見本を作ってください。地は深い灰緑、木は黄土から焦げ茶です。1年分の輪を、細い線を何本も重ねてかき、内側は淡く、外側へ向かって2乗で濃くします。輪の形は真円にせず、ノイズで5%ほどゆがめ、となりの年と少しずつ変えます。80年分の「育ちやすさ」を、種を決めた乱数とノイズで作り、幅を変えます。45〜50年目あたりは、きびしい年が続いたことにして、せまくします。描いた年は別のCanvasに残し、新しい年だけを足します。右（せまい画面では下）に、年ごとの育ちやすさの棒と、「63年目」のような大きな細い数字を出します。年れいのつまみも付けてください。',
+    code:'// 1年分：内側（春）は淡く、外側（夏の終わり）は濃い\nfor (let j = 0; j < n; j++){\n  const u = j / (n - 1), dark = u * u;\n  drawRing(lerp(inner, outer, u), mix("#ce9e68", "#5c2e18", dark), lerp(.5, .95, dark));\n}\ninner += .35 + rain[year];       // きびしい年は、幅がせまい',
+    source:[['Dendrochronology（Wikipedia。速く育つ淡い部分と、遅く育つ濃い部分。1年に1つとは限らない例。英語）', 'https://en.wikipedia.org/wiki/Dendrochronology']], verify:'育つ季節のはじめは速く育って密度が低く、あとの部分は密度が高いことは資料のとおりです。日照りなどで、1年に複数の輪ができることもあると書かれています。80年分の育ちやすさは、乱数で作った数です。' }),
+]);
+NX.into('weather', '育つ・積もる・ほどける', [
+  it({ name:'泥のひび割れ：走って、当たって、止まる', en:'Mud cracks', h:420, nh:400, init:mud, tags:['2D', '土の質感', '広がる線', '押してやり直す'],
+    desc:'ぬれた泥がかわくと、表面だけが縮もうとして、ひびが入ります。ひびは走りながら枝を出し、<b>別のひびに当たると止まる</b>ので、最後は多角形のつながった模様になります。先にできたひびほど太く育ちます。絵を押すと、ぬれた所からもう一度始まります。割れる・分かれる場面や、面を自然に分ける背景の作り方として使えます。',
+    recipe:[['ひびの速さ', '毎秒74px。向きはノイズで少しずつ曲げる'], ['枝', '42〜88pxごとに、だいたい直角（90°±14°）に出す'], ['止まる条件', '3px四方のます目に、ほかのひびがあった時'], ['太さ', '先のひびは5pxまで。枝は、1段ごとに86%']],
+    reduce:'大きなひびがつながり、細い枝が走っている1枚で止めます。',
+    prompt:'Canvasで、かわいた泥の地面にひびが広がる見本を作ってください。地面は、ノイズの傾きから陰を付けた灰茶色を最初に1回だけ描き、はじめはぬれた濃い色を重ねて、かわくほど明るくします。9か所から、反対向きに2本ずつ、ひびを毎秒74pxで走らせます。向きはノイズで少し曲げ、42〜88pxごとに、だいたい直角の枝を出します。3px四方のます目に、どのひびが通ったかを記録し、ほかのひびに当たったら止めます。ひびは、先にできた物ほど太くし、右下に明るい線、左上に暗い線をずらして重ね、ふちがそり返って見えるようにします。全部止まったら5秒見せて、別の形でやり直します。押した時も、はじめからやり直してください。',
+    code:'const cell = grid[Math.floor(y/3) * cols + Math.floor(x/3)];\nif (cell && cell !== crack.id) crack.stop = true;   // ほかのひびに当たった\nelse grid[...] = crack.id;\nif (crack.length > crack.next)                       // 直角に、枝を出す\n  spawn(x, y, crack.angle + (Math.random() < .5 ? 1 : -1) * Math.PI / 2);',
+    source:[['Mudcrack（Wikipedia。上の層だけが縮み、ひびが広がってつながり、多角形になる。英語）', 'https://en.wikipedia.org/wiki/Mudcrack']], verify:'上の層だけが縮むこと、ひびがつながって多角形になることは資料のとおりです。ひびの速さと枝の間かくは、見本のために決めた数です。' }),
+]);
 })();

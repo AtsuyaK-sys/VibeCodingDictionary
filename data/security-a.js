@@ -245,7 +245,7 @@ function strength(pw){
   const common = COMMON.includes(pw.toLowerCase()); if (common) e = Math.min(e, 8);
   if (/(.)\1{2,}/.test(pw)) e *= .75; if (/(0123|1234|2345|3456|4567|5678|6789|abcd|bcde|qwer|asdf)/i.test(pw)) e *= .8; if (/(19|20)\d\d/.test(pw)) e -= 6;
   e = Math.max(0, e); const s = e < 28 ? 0 : e < 36 ? 1 : e < 60 ? 2 : e < 80 ? 3 : 4;
-  return { e, s, common, checks:[[...pw].length >= 12, lo && up, di, sy || jp, !common] };
+  return { e, s, common, checks:[[...pw].length >= 15, lo && up, di, sy || jp, !common] };
 }
 const human = (sec) => sec < 1 ? '一瞬' : sec < 60 ? Math.round(sec) + '秒' : sec < 3600 ? Math.round(sec / 60) + '分' : sec < 86400 ? Math.round(sec / 3600) + '時間' : sec < 31536000 ? Math.round(sec / 86400) + '日' : sec < 31536000 * 1e4 ? Math.round(sec / 31536000).toLocaleString() + '年' : '1万年以上';
 const COOKIE_RISK = (c) => [
@@ -283,7 +283,7 @@ TABS.push({ id:'auth', label:'認証（ログイン）', icon:'🪪',
         prompt:'パスワードの保存に bcrypt（コスト12）または Argon2id を使うように実装して。平文・MD5・SHA-256 で保存している箇所があれば置き換え、既存ユーザーは次回ログイン時に新しい方式で保存し直して。',
         code:'import bcrypt from "bcryptjs";\n// 登録時\nconst hash = await bcrypt.hash(password, 12);   // ソルトは自動で含まれる\n// ログイン時\nconst ok = await bcrypt.compare(password, user.password_hash);' },
       { name:'パスワードの強さ', en:'Password strength', h:300, tags:['体験'],
-        demo:'<div class="kt"><input class="kt-in mono pw" value="Sakura2024!" aria-label="パスワード"><div class="sc-meter bar"><i></i><i></i><i></i><i></i><i></i></div><div class="kt-row"><b class="lv"></b><span class="kt-lbl ent"></span></div><div class="sc-checks chk"><span>12文字以上</span><span>大文字と小文字</span><span>数字</span><span>記号・日本語など</span><span>よくあるパスワードではない</span></div><div class="kt-verdict res"></div></div>',
+        demo:'<div class="kt"><input class="kt-in mono pw" value="Sakura2024!" aria-label="パスワード"><div class="sc-meter bar"><i></i><i></i><i></i><i></i><i></i></div><div class="kt-row"><b class="lv"></b><span class="kt-lbl ent"></span></div><div class="sc-checks chk"><span>15文字以上</span><span>大文字と小文字</span><span>数字</span><span>記号・日本語など</span><span>よくあるパスワードではない</span></div><div class="kt-verdict res"></div></div>',
         init:(el) => { const COL = ['var(--bad)', 'var(--bad)', 'var(--warn)', 'var(--ok)', 'var(--ok)'], LV = ['とても弱い', '弱い', 'ふつう', '強い', 'とても強い'];
           const run = () => { const pw = $(el, '.pw').value, r = strength(pw);
             $$(el, '.bar i').forEach((b, i) => b.style.background = pw && i <= r.s ? COL[r.s] : '');
@@ -291,8 +291,8 @@ TABS.push({ id:'auth', label:'認証（ログイン）', icon:'🪪',
             $$(el, '.chk span').forEach((s, i) => s.classList.toggle('on', !!r.checks[i]));
             const g = 2 ** r.e / 2; verdict($(el, '.res'), r.s >= 3 ? 'ok' : r.s >= 2 ? 'warn' : 'bad', r.common ? '✗ <b>漏えいリストに載っている定番のパスワード</b>です。一瞬で破られます。' : `総当たりにかかる時間の目安：<b>流出したハッシュを高速PCで解析 → ${human(g / 1e10)}</b>／回数制限ありのログイン画面 → ${human(g / 10)}`); };
           $(el, '.pw').addEventListener('input', run); run(); },
-        desc:'強さを決めるのは<b>長さ</b>です。記号を1つ足すより、文字数を増やす方が効きます。今のガイドライン（NIST）では「定期的な変更の強制」「複雑さのルールの強制」より、<b>長さ（8文字以上、できれば15文字以上）と、漏えい済みパスワードの拒否</b>が推奨されています。',
-        prompt:'新規登録のパスワードを、最低12文字・最大128文字、空白や日本語も可、Have I Been Pwned の漏えいパスワードと一致したら拒否する、という条件で検証して。強さメーターも表示して。' },
+        desc:'強さを決めるのは<b>長さ</b>です。記号を1つ足すより、文字数を増やす方が効きます。今のガイドライン（NIST）では「定期的な変更の強制」「複雑さのルールの強制」より、<b>長さ（パスワードだけで守るなら15文字以上、2段階認証といっしょなら8文字以上）と、漏えい済みパスワードの拒否</b>が求められています。', source:[['NIST SP 800-63B-4', 'https://pages.nist.gov/800-63-4/sp800-63b.html']], checked:'2026年12月29日',
+        prompt:'新規登録のパスワードを、最低15文字・最大128文字（2段階認証を必ず使うなら最低8文字）、空白や日本語も可、Have I Been Pwned の漏えいパスワードと一致したら拒否する、という条件で検証して。強さメーターも表示して。' },
       { name:'セッション方式とトークン方式', en:'Session vs JWT', h:400, tags:['仕組み'],
         demo:'<div class="kt"><div class="kt-row c sw"></div><div class="kt-grow host" style="position:relative"></div></div>',
         init:(el) => { let stop = null; const host = $(el, '.host');

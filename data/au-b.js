@@ -38,7 +38,7 @@ function cronJa(f){
   return `分「${m}」時「${h}」日「${d}」月「${mo}」曜日「${w}」に一致する時刻`;
 }
 const fmtT = (t, off) => { const d = new Date(t + off * 3600e3); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}（${WD[d.getUTCDay()]}）${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
-const WHERE = [['GAS の時間主導型トリガー', 'プロジェクトの設定（日本時間にできる）', '無料。「9時台」のように幅がある'], ['GitHub Actions（schedule）', '<b>UTC</b>', '無料枠あり。混雑時は数分〜遅れる。長く更新のないリポジトリでは止まることも'], ['Vercel Cron Jobs', '<b>UTC</b>', '<code>vercel.json</code> に書く。プランで回数・精度に制限'], ['Cloudflare Workers（Cron Triggers）', '<b>UTC</b>', 'Workers のコードを定期実行'], ['Supabase（pg_cron）', 'データベースの設定（多くはUTC）', 'DBの中でSQLや関数を定期実行'], ['サーバーの crontab', 'サーバーの設定', '自分のサーバーで。止まっても気づきにくい'], ['ノーコード（Schedule トリガー）', 'ツールの設定', 'Zapier・Make・n8n の「毎日◯時」']];
+const WHERE = [['GAS の時間主導型トリガー', 'プロジェクトの設定（日本時間にできる）', '無料。「9時台」のように幅がある'], ['GitHub Actions（schedule）', '<b>UTC</b>（<code>timezone</code> を書けば日本時間にできる）', '無料枠あり。混雑時は数分〜遅れる。長く更新のないリポジトリでは止まることも'], ['Vercel Cron Jobs', '<b>UTC</b>', '<code>vercel.json</code> に書く。プランで回数・精度に制限'], ['Cloudflare Workers（Cron Triggers）', '<b>UTC</b>', 'Workers のコードを定期実行'], ['Supabase（pg_cron）', 'データベースの設定（多くはUTC）', 'DBの中でSQLや関数を定期実行'], ['サーバーの crontab', 'サーバーの設定', '自分のサーバーで。止まっても気づきにくい'], ['ノーコード（Schedule トリガー）', 'ツールの設定', 'Zapier・Make・n8n の「毎日◯時」']];
 
 TABS.push({ id:'schedule', label:'定期実行（cron）', icon:'⏰',
   intro:'「毎朝9時に」「15分ごとに」のような定期実行は、<b>cron（クーロン）</b>という5つの欄の書き方で指定するのが共通ルールです。そして最大の落とし穴が<b>タイムゾーン</b>。多くのクラウドの cron は<b>UTC（日本より9時間遅い）</b>で動きます。',

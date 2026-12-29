@@ -109,7 +109,7 @@ TABS.push({ id:'format', label:'日付・数・お金', icon:'¥',
       T('相対的な時刻', 'RelativeTimeFormat', '「3分前」「明日」は <code>Intl.RelativeTimeFormat</code> で言語に合わせます。'),
       T('並べるときの「と」', 'ListFormat', '「りんご、みかん、ぶどう」「apples, oranges, and grapes」の区切りと最後の「and」は、<code>Intl.ListFormat</code> で作れます。'),
       T('お金は通貨を決めて', 'Currency', '表示の言語と、払うお金の種類（通貨）は別です。英語で表示しても円で払うなら <code>currency:"JPY"</code>。小数点以下の桁も通貨で変わります（円は0桁）。'),
-      T('Temporal', 'Temporal', '日付と時刻を正しく扱うための新しい JavaScript の道具。主なブラウザが対応を始めましたが、まだ全員の環境にあるとは限りません。今は date-fns などのライブラリと Intl の組み合わせが無難です。'),
+      T('Temporal', 'Temporal', '日付と時刻を正しく扱うための新しい JavaScript の道具。2026年12月に、<b>主なブラウザの最新版で使えるように</b>なりました。古い端末やブラウザには、まだありません。長く使う人が多いサイトでは、代わりの部品（polyfill）か date-fns などのライブラリも用意します。'),
       T('名前と住所の形', 'Names & addresses', '「姓・名」の順や、ふりがなの有無、住所の書く順は国でちがいます。入力欄を「姓」「名」に分けるかは、使う国に合わせて決めます。'),
     ]),
   ]});
@@ -174,7 +174,7 @@ VD.annotate(TABS, {
   '見た目の1文字を数える': { source:[['MDN Intl.Segmenter', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter']], checked:'2026年12月15日' },
   '数の区分は言語で決まる': { source:[['Unicode CLDR 複数形の決まり', 'https://www.unicode.org/cldr/charts/latest/supplemental/language_plural_rules.html']], checked:'2026年12月15日' },
   'MessageFormat 2': { source:[['Unicode UTS #35 Part 9（MessageFormat）', 'https://unicode.org/reports/tr35/tr35-messageFormat.html'], ['TC39 Intl.MessageFormat の提案', 'https://github.com/tc39/proposal-intl-messageformat']], checked:'2026年12月15日' },
-  'Temporal': { source:[['MDN Temporal', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal']], checked:'2026年12月15日' },
+  'Temporal': { source:[['MDN Temporal', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal'], ['Temporal の提案（TC39）', 'https://github.com/tc39/proposal-temporal']], checked:'2026年12月29日' },
   '左右ではなく、始まりと終わり': { source:[['MDN CSS logical properties', 'https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_logical_properties_and_values']], checked:'2026年12月15日' },
   'dir は HTML に書く': { source:[['W3C Structural markup and right-to-left text in HTML', 'https://www.w3.org/International/questions/qa-html-dir']], checked:'2026年12月15日' },
 });

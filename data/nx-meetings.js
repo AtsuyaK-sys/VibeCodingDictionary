@@ -78,7 +78,7 @@ NX.into('record', '録音の要点', [
     '会議の録音を仕事で扱う時の、社内の確認表を作って。使う目的を知らせたか・見られる人・置く場所・消す日・外の AI に入れてよいか、の5つ。法律の判断が要る所は「担当に確認」と書き、自分で決めないで。', ['最重要','決まり'], src(['個人情報保護委員会：Q1-10 通話内容の録音', 'https://www.ppc.go.jp/all_faq_index/faq1-q1-10/'])),
   T('予備をもう1つ録る', 'Backup recording', '電池切れ、容量不足、押し忘れは、だれにでも起きます。取材や大事な話では、<b>スマホと会議の道具の2つ</b>で録ります。始めて1分たったら、止まっていないかを1回見ます。録り直しができない話ほど、この1分が効きます。',
     '1時間の取材を録音する日の、持ち物と手順の確認表を作って。録る道具は2つ。前の日・始まる5分前・始めて1分後・終わった直後の4つに分けて、1つ15字以内で。', ['準備']),
-  T('人ごとに、別々に録る', 'Separate tracks', '1人に1つのマイクで、<b>別々のファイル</b>に録る方法です。声が重なっても混ざらないので、だれの言葉かの取りちがえが減ります。オンライン会議の道具や録音アプリに、この設定があることが多いので、会議の前に探しておきます。',
+  T('人ごとに、別々に録る', 'Separate tracks', '話す人にそれぞれマイクを付け、<b>別々のファイル</b>に録る方法です。声が重なっても混ざらないので、だれの言葉かの取りちがえが減ります。オンライン会議の道具や録音アプリに、この設定があることが多いので、会議の前に探しておきます。',
     '3人の対談を、1人ずつ別のファイルで録音した（a.wav・b.wav・c.wav）。始まりの時刻がそろっているか確かめる方法と、それぞれを文字起こしして、時刻の順に1つの会話へまとめる手順を教えて。', ['音']),
   T('小さい声と雑音を整える', 'Loudness & noise reduction', '文字起こしの前に、<b>声の大きさをそろえ、低いうなりを弱める</b>と、聞き取りが安定することがあります。FFmpeg の <code>loudnorm</code> は音の大きさをそろえ、<code>afftdn</code> は雑音を弱める部品です。強くかけると声までこもるので、1分だけ試して聞き比べます。',
     'この録音は、遠くの人の声が小さく、空調のうなりも入っている。FFmpeg の loudnorm と afftdn で整えた版を、最初の1分だけ作って。元の版・弱めにかけた版・強めにかけた版の3つを聞き比べられるようにして。', ['音'], Object.assign({ code:'ffmpeg -i kaigi.wav -t 60 -af "afftdn=nr=10,loudnorm" test.wav', codeLabel:'ターミナル' }, src(['FFmpeg Filters Documentation', 'https://ffmpeg.org/ffmpeg-filters.html']))),
@@ -141,7 +141,7 @@ NX.into('transcribe', '文字起こしの要点', [
     'この会議に出てくる名前と言葉（貼る）から、Whisper の initial_prompt に入れる文を作って。一覧ではなく、実際の会話にありそうな自然な2文にして。表記は正しい漢字で。使う命令も、日本語の指定を入れて書いて。', ['精度'], Object.assign({ code:'whisper kaigi.mp3 --language Japanese --model turbo \\\n  --initial_prompt "春ノ樹の導入について、斎藤さんと小川さんが話します。"', codeLabel:'ターミナル' }, src(WHISPER, ['whisper：transcribe.py の引数', 'https://github.com/openai/whisper/blob/main/whisper/transcribe.py']))),
   T('静かな所に出てくる、言っていない文', 'Hallucination in silence', '音声認識の AI は、<b>だれも話していない所に、それらしい文を書く</b>ことがあります。会議の前後の無音や、休憩の間に出やすく、同じ文のくり返しも目印です。長い無音を先に切り取り、不自然な文は時刻を見て聞き直します。',
     'この文字起こし（時刻つき。貼る）から、だれも話していないのに書かれたらしい所を探して。目印は、同じ文のくり返し・前後と関係の無いあいさつ・無音の後の1文。消さずに、時刻と理由の一覧にして。', ['気をつける'], src(['whisper：transcribe.py の引数（hallucination_silence_threshold）', 'https://github.com/openai/whisper/blob/main/whisper/transcribe.py'])),
-  T('速いモデルと、正確なモデル', 'Model size', 'Whisper には大きさのちがうモデルがあり、<b>大きいほど正確で、遅く、メモリも要ります</b>。turbo は large を速くした物で、正確さの落ち方は小さいとされています。ただし、turbo は英語への翻訳には使えません。まず turbo で試し、大事な所だけ large で録り直します。',
+  T('速いモデルと、正確なモデル', 'Model size', 'Whisper には大きさのちがうモデルがあり、<b>大きいほど正確で、遅く、メモリも要ります</b>。turbo は large を速くした物で、正確さの落ち方は小さいとされています。ただし、turbo は英語への翻訳には使えません。まず turbo で試し、大事な所だけ large でもう一度文字にします。',
     '自分のパソコン（メモリとグラフィックの部品を書く）で Whisper を動かしたい。使えるモデルを大きさの順に並べ、60分の日本語の会議なら、どれから試すとよいかを理由と一緒に教えて。3分だけ切り出して試す命令も書いて。', ['道具'], src(WHISPER)),
   T('音声だけの番組にも、文字を付ける', 'Transcript', '話した言葉を文字にしたページ（<b>トランスクリプト</b>）は、耳が聞こえない人・聞こえにくい人のほか、音を出せない人や、読むほうが早い人にも役立ちます。笑い声や拍手のような、<b>中身に関わる音</b>も［拍手］のように書きます。',
     'この番組の文字起こし（貼る）を、公開するページ用に整えて。見出しを話題ごとに付け、話す人の名前を太字に。中身に関わる音は［ ］で残し、言いまちがいの直しは最小限に。最初に、内容が分かる3行を付けて。', ['公開'], src(['W3C WAI：Transcripts', 'https://www.w3.org/WAI/media/av/transcripts/'])),
@@ -187,7 +187,7 @@ NX.into('voice', '触って理解する', [
       const run = () => { const r = gloss(a.value, b.value), v = +sp.value; sp.nextElementSibling.textContent = v + '字/分'; const say = r.out.map(x => Array.isArray(x) ? x[1] : x).join(''), n = [...say.replace(/[\s、。]/g, '')].length, stop = (say.match(/。/g) || []).length, sec = n / v * 60;
         $(el, '.out').textContent = '<speak>\n' + r.out.map(x => Array.isArray(x) ? `<sub alias="${esc(x[1])}">${esc(x[0])}</sub>` : esc(x)).join('').split('\n').map(l => '  ' + l).join('\n  <break time="500ms"/>\n') + '\n</speak>';
         const left = [...new Set(r.out.filter(x => !Array.isArray(x)).join('').match(/\d+[^\d\s、。]?|[A-Za-z]+|人気|今日|明日|行った|辛い|上手/g) || [])];
-        verdict($(el, '.res'), left.length ? 'warn' : 'ok', `読むと、およそ <b>${Math.round(sec + stop * .5)} 秒</b>（かなで数えて ${n} 字、文の切れ目 ${stop} か所）。` + (left.length ? `<br>読み方が分かれやすい所が残っています：<b>${left.map(esc).join('・')}</b>。聞いて確かめるか、右の欄に足します。` : '<br>✓ 数字・英字に、読み方が付いています。')); };
+        verdict($(el, '.res'), left.length ? 'warn' : 'ok', `読むと、およそ <b>${Math.round(sec + stop * .5)} 秒</b>（${n} 字、文の切れ目 ${stop} か所）。漢字も1字と数えているので、実際は少し長くなります。` + (left.length ? `<br>読み方が分かれやすい所が残っています：<b>${left.map(esc).join('・')}</b>。聞いて確かめるか、右の欄に足します。` : '<br>✓ 数字・英字に、読み方が付いています。')); };
       a.oninput = b.oninput = sp.oninput = run; run(); }),
     desc:'<b>SSML</b> は、読み上げの声に「ここは、こう読む」「ここで間を取る」と伝える書き方です。<code>&lt;sub alias="よみ"&gt;</code> が読みかえ、<code>&lt;break&gt;</code> が間。字幕には元の漢字を残せるので、全部をひらがなに直すより扱いやすくなります。使える命令は、読み上げの道具ごとにちがいます。',
     prompt:'この原稿（貼る）を、読み上げ用の SSML にして。日付・数字・英字・読みが2つある漢字（人気、生物など）には <sub alias> で読みを付け、段落の間は0.5秒空けて。読みに自信が無い言葉は、一覧にして私に聞いて。使う道具は（名前）なので、使える命令だけで書いて。', ...src(['W3C：Speech Synthesis Markup Language (SSML) 1.1', 'https://www.w3.org/TR/speech-synthesis11/']) },
@@ -206,7 +206,7 @@ NX.add('tools', { before:'道具の要点', title:'触って理解する', layou
   { name:'時刻つきの記録を、字幕のファイルにする', en:'Transcript to SRT / WebVTT', h:470, wide:true, tags:['体験'],
     demo:kt('<div class="kt-row"><b class="mt-k">形</b><span class="s1"></span></div><textarea class="kt-in src" spellcheck="false" aria-label="時刻つきの文字起こし"></textarea><div class="mt-ctl"><b>1行の字数</b><input type="range" class="w" min="12" max="30" step="1" value="20" aria-label="字幕1行の字数"><em></em><b>1秒に読む字数</b><input type="range" class="v" min="3" max="12" step="0.5" value="6" aria-label="1秒に読める字数の上限"><em></em></div><pre class="kt-code out" aria-label="できた字幕"></pre><div class="kt-verdict res"></div>'),
     init:mount((el) => { let vtt = false; const ta = $(el, '.src'), w = $(el, '.w'), v = $(el, '.v'); ta.value = VT0;
-      const run = () => { const W = +w.value, V = +v.value; w.nextElementSibling.textContent = W + '字'; v.nextElementSibling.textContent = V + '字';
+      const run = () => { const W = Math.max(1, +w.value || 20), V = Math.max(1, +v.value || 6); w.nextElementSibling.textContent = W + '字'; v.nextElementSibling.textContent = V + '字';
         const L = ta.value.split('\n').map(l => l.match(/^\s*(?:(\d+):)?(\d{1,2}):(\d{2})\s+(.+)$/)).filter(Boolean).map(m => ({ t:(+(m[1] || 0)) * 3600 + +m[2] * 60 + +m[3], s:m[4].trim() })), back = L.some((x, i) => i && x.t <= L[i - 1].t), fast = [], tall = [];
         const cues = L.map((x, i) => { const end = i < L.length - 1 ? L[i + 1].t : x.t + Math.max(2, [...x.s].length / V), c = [...x.s], rows = []; for (let k = 0; k < c.length; k += W) rows.push(c.slice(k, k + W).join('')); if (c.length / Math.max(.1, end - x.t) > V) fast.push(i + 1); if (rows.length > 2) tall.push(i + 1); return `${vtt ? '' : i + 1 + '\n'}${stamp(x.t, vtt ? '.' : ',')} --> ${stamp(end, vtt ? '.' : ',')}\n${rows.join('\n')}`; });
         $(el, '.out').textContent = (vtt ? 'WEBVTT\n\n' : '') + cues.join('\n\n');

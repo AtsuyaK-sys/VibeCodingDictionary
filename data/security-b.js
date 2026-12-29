@@ -274,7 +274,7 @@ TABS.push({ id:'browser', label:'通信・ブラウザの守り', icon:'🌐',
     ], null, true),
     { title:'入れておきたいセキュリティヘッダー', note:'<a href="https://securityheaders.com" target="_blank" rel="noopener">securityheaders.com</a> や Mozilla Observatory にURLを入れると、設定状況を採点してくれます。',
       table:{ head:['ヘッダー', '役割', 'よく使う値'], rows:[
-        ['Strict-Transport-Security', 'HTTPSを強制（HSTS）', '<code>max-age=63072000; includeSubDomains; preload</code>'],
+        ['Strict-Transport-Security', 'HTTPSを強制（HSTS）', '<code>max-age=63072000; includeSubDomains</code>（短い時間から延ばす。preload は、登録の公式の案内も今はすすめていない）'],
         ['Content-Security-Policy', '読み込んでよい場所を限定（XSSの被害を防ぐ）', "<code>default-src 'self'; …</code>（サイトに合わせて）"],
         ['X-Frame-Options', '他サイトへの埋め込み禁止（クリックジャッキング）', '<code>DENY</code>（CSPの frame-ancestors と併用）'],
         ['X-Content-Type-Options', 'ファイルの種類の推測を禁止', '<code>nosniff</code>'],
