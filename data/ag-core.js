@@ -61,7 +61,7 @@ function decide(rules, call, mode){
     }
   }
   if (READS.includes(call.tool)) return { v:'allow', by:null, why:'読むだけの道具は、どのモードでも確認なしで使える' };
-  if (mode === 'plan') return EDITS.includes(call.tool) ? { v:'plan', by:null, why:'計画モードでは、ファイルを変えない（計画を見せて、あなたの承認を待つ）' } : { v:'ask', by:null, why:'計画モードでも、コマンドは確認してから' };
+  if (mode === 'plan') return EDITS.includes(call.tool) ? { v:'plan', by:null, why:'計画モードでは、ファイルを変えない（計画を見せて、あなたの承認を待つ）' } : { v:'ask', by:null, why:'計画モードのコマンドは、見張り役のAIかあなたが確かめてから動く' };
   if (mode === 'acceptEdits' && (EDITS.includes(call.tool) || (call.tool === 'Bash' && FS.test(String(call.arg || '').trim())))) return { v:'allow', by:null, why:'このモードでは、作業フォルダの中の編集と、mkdir・touch・mv・cp は自動' };
   if (mode === 'dontAsk') return { v:'deny', by:null, why:'確認が必要な操作は、聞かずに断る（許可ルールにある物だけ動く）' };
   return { v:'ask', by:null, why:'どのルールにも当たらないので、あなたに確認する' };

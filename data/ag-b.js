@@ -62,7 +62,7 @@ TABS.push({ id:'hooks', label:'フック', icon:'⚡',
       T('JSON で細かく答える', 'permissionDecision', '<code>PreToolUse</code> では、標準出力に <code>{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"…"}}</code> を出すと、許可・確認・禁止を決められます。'),
       T('置き場所', 'Where hooks live', '<code>~/.claude/settings.json</code>（自分のすべて）、<code>.claude/settings.json</code>（チーム）、<code>.claude/settings.local.json</code>（自分だけ）。プラグインやスキルの中にも書けます。'),
       T('確かめる', '/hooks', '今どのフックが登録されているかを見られます。動かないときは、手でスクリプトに JSON を渡して試します。', 'このフックのスクリプトに、PreToolUse の見本の JSON を標準入力で渡して試すコマンドを作って。止まるべき場合と通るべき場合の両方で。'),
-      T('Windows で動かす', 'shell: powershell', 'フックは標準では bash で動きます。Windows では、Node.js のスクリプトにするか、フックに <code>"shell": "powershell"</code> を指定します。'),
+      T('Windows で動かす', 'shell: powershell', 'フックは標準では bash で動きます。Windows では Git Bash が使われ、入っていなければ PowerShell で動きます。はっきり決めるなら、Node.js のスクリプトにするか、フックに <code>"shell": "powershell"</code> を指定します。'),
       T('フックは確認なしで動く', 'Hooks run as you', 'フックは<b>あなたの権限で、確認なしに</b>実行されます。人からもらった設定やプラグインのフックは、中身を読んでから使います。', null, ['注意']),
       T('CLAUDE.md とのちがい', 'Hook vs instruction', 'CLAUDE.md は「お願い」で、AIが判断して守ります。フックは「仕組み」で、毎回必ず動きます。守られない決まりが続いたら、フックにするか考えます。'),
     ]),
@@ -244,6 +244,7 @@ TABS.push({ id:'trouble', label:'困ったとき', icon:'⚑',
   ]});
 
 VD.annotate(TABS, {
+  'Windows で動かす': { source:[['Claude Code ドキュメント（Hooks）', 'https://code.claude.com/docs/en/hooks']], checked:'2026年12月29日' },
   'フックが動く場面': { source:[['Claude Code ドキュメント（Hooks）', 'https://code.claude.com/docs/en/hooks']], checked:'2026年12月14日', verify:'イベントは主な物だけを選んでいます。全部の一覧はドキュメントにあります。' },
   '危ないコマンドを止める': { source:[['Claude Code ドキュメント（Hooks）', 'https://code.claude.com/docs/en/hooks']], checked:'2026年12月14日' },
   'フックの設定をつくる': { source:[['Claude Code ドキュメント（Hooks）', 'https://code.claude.com/docs/en/hooks']], checked:'2026年12月14日' },
