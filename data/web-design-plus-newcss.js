@@ -1,6 +1,6 @@
 /* Webデザイン・アニメーション辞典 — あとから足した項目：新しいCSSと、知っていると頼み方が変わるCSS（WD は data/web-design-core.js） */
 (function(){
-const SEEN = '2026-12-29';   // 出典と、使えるブラウザを確かめた日
+const SEEN = '2026年12月29日';   // 出典と、使えるブラウザを確かめた日
 
 WD.add('css', { title:'新しいCSSで、JavaScriptを減らす', note:'前は長い JavaScript を書いていた動きや見た目を、CSSの数行で済ませる新しい道具です。使えるブラウザが限られる物は、使えない時にどう見えるかも書いてあります。', items:[
 
