@@ -52,7 +52,7 @@ WD.item({
     .fx-bloom button[aria-pressed=true]::before{ content:""; position:absolute; inset:-1px 0 auto; height:1px; background:var(--paper); transform-origin:0 0; animation:fx-bloom-line var(--time) linear both; }
     @keyframes fx-bloom-line{ from{ transform:scaleX(0); } }
     .fx-bloom button:focus-visible{ outline:2px solid var(--paper); outline-offset:2px; }
-    @media (prefers-reduced-motion:reduce){ .fx-bloom .shot, .fx-bloom button::before{ animation:none; } }`,
+    @media (prefers-reduced-motion:reduce){ .fx-bloom .shot, .fx-bloom button[aria-pressed=true]::before{ animation:none; } }`,
   js:(root) => {
     const shots = [...root.querySelectorAll('.shot')], buttons = [...root.querySelectorAll('button')];
     const show = (k) => {
@@ -317,7 +317,7 @@ WD.item({
     .fx-layers button{ position:absolute; right:calc(50% - 143px); bottom:0; width:92px; height:44px; padding:0 0 0 8px; border:0; background:none; font-size:13px; font-weight:700; text-align:left; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:6px; cursor:pointer; }
     .fx-layers button:focus-visible{ outline:2px solid var(--ink); outline-offset:-4px; }
     @container (min-width:430px){   /* 幅がある時は、間を広げて、題を左にたて書きで大きく */
-      .fx-layers{ --gap:33px; } .fx-layers .stack{ left:calc(50% - 78px); top:71px; transform:none; } .fx-layers ul{ left:calc(50% + 114px); top:95px; } .fx-layers button{ right:auto; left:calc(50% + 135px); }
+      .fx-layers :is(.layer, li, .stack){ --gap:33px; } .fx-layers .stack{ left:calc(50% - 78px); top:71px; transform:none; } .fx-layers ul{ left:calc(50% + 114px); top:95px; } .fx-layers button{ right:auto; left:calc(50% + 135px); }
       .fx-layers h5{ left:calc(50% - 205px); top:18px; font-size:36px; writing-mode:vertical-rl; } .fx-layers br{ display:inline; }
     }
     @media (prefers-reduced-motion:reduce){ .fx-layers *, .fx-layers *::before{ transition:none !important; } }`,
@@ -945,7 +945,7 @@ WD.item({
       const k = (END - TURN * .36 - t - .42 * (1 - v * v) + .1 * v) / .232, i = Math.round(k), near = Math.abs(k - i) * .232 * r;        // いちばん近い仕切りまでの遠さ
       if (i >= 0 && i < 28) white += .75 * soft(1.5, .25, near) + .16 * Math.exp(-near / 6);
       if (k > 0 && k < 28) white += .2 * soft(1.7, .6, Math.abs(q - .4) * wide);                                                         // 部屋をつなぐ細い管
-      return mix(ground, [222, 241, 252], (white + (noise(x * 1.2, y * 1.2) - .5) * .05) * soft(1, .98, q));
+      return mix(ground, [222, 241, 252], (white + (noise(x * 1.2, y * 1.2) - .5) * .05) * (t > END - TURN ? soft(1, .98, q) : 1));   // 地にとけこませるのは、いちばん外の1周だけ
     };
     // 2枚を、1行ずつ交互に描き、8ミリ秒ごとに休む（ページの動きを止めないため）。描き終わったら、見えるのを待つ
     const rows = []; let rest = 0;
@@ -990,7 +990,7 @@ WD.item({
     .fx-orbit small{ right:16px; bottom:12px; font-size:12px; transition:opacity .3s; }
     .fx-orbit .on small{ opacity:0; }
     .fx-orbit .row:focus-visible{ outline:2px solid #14161c; outline-offset:-4px; }
-    .fx-orbit .on:focus-visible{ outline-color:#fff; }
+    .fx-orbit .on:focus-visible::after{ content:""; position:absolute; inset:4px; border:2px solid #fff; }   /* 開いた行は、写真の上に枠を描く */
     @media (prefers-reduced-motion:reduce){ .fx-orbit *{ transition:none !important; } }`,
   js:(root) => {
     const rows = [...root.querySelectorAll('.row')];
