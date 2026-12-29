@@ -758,5 +758,163 @@ WD.item({
   meta:[['気をつける事', 'ほかのサイトにある写真は、画素を読めないことがある。写真を自分のサイトに置いておく']],
 }),
 
+/* ---------- 11. となりの色 ---------- */
+WD.item({
+  cls:'fe-tonari', name:'となりの色で、同じ色が違って見える', en:'simultaneous contrast', tags:['色の見え方'], hint:'丸を動かす',
+  desc:'「昼」と「夜」は、<b>まったく同じ灰色</b>。明るい所では暗く、暗い所では明るく見える。色は、いつもとなりの色と比べて見えるから。色見本だけで決めずに、置く場所の地の色の上で見て決める。ライトとダークの両方で使うロゴや、うすい灰色の字を決める時に。',
+  prompt:'同じ色が、まわりの色で違って見えることを、体験できる画面を作って。左は明るく右は暗い、カーテンの写真の上に、大きな「昼」と「夜」を、どちらも #858585 で置いて。同じ灰色の丸を、つまみで左から右へ動かせるようにして。「まわりを消す」を押すと、写真が1秒で消えて、全部が同じ色だと分かるようにして。色の番号も出して。',
+  head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Murecho:wght@900&text=%E6%98%BC%E5%A4%9C&display=swap">',
+  html:`
+    <canvas width="780" height="345" role="img" aria-label="左から光が当たる、カーテンの写真。右へ行くほど暗い"></canvas>
+    <h5><span>昼</span><span>夜</span></h5>
+    <input type="range" min="0" max="100" value="0" step=".5" aria-label="灰色の丸の位置（左が明るい所、右が暗い所）">
+    <button type="button" aria-pressed="false">まわりを消す</button>
+    <p>どれも #858585</p>`,
+  css:`
+    /* ここが主役：字も丸も、この1色だけ */
+    .fe-tonari{ --gray:#858585; }
+    .fe-tonari h5{ color:var(--gray); }
+    .fe-tonari [type=range]::-webkit-slider-thumb{ background-color:var(--gray); }
+    .fe-tonari [type=range]::-moz-range-thumb{ background-color:var(--gray); }
+
+    /* まわりを消す */
+    .fe-tonari canvas{ transition:opacity 1s cubic-bezier(.65,0,.35,1); }
+    .fe-tonari.plain canvas{ opacity:0; }
+
+    .fe-tonari{ position:relative; background:#f0eee8; color:#17181c; font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif; font-size:13px; font-weight:500; }
+    .fe-tonari canvas{ position:absolute; inset:0; width:100%; height:100%; }
+    .fe-tonari h5{ position:relative; display:flex; justify-content:space-between; margin:0; padding:12px min(5cqw, 28px) 0; font:900 min(37cqw, 122px)/1 "Murecho", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+    .fe-tonari [type=range]{ position:absolute; left:0; right:0; bottom:48px; width:100%; height:44px; margin:0; padding:0 min(5cqw, 28px); box-sizing:border-box; appearance:none; background:none; cursor:grab; }
+    .fe-tonari [type=range]::-webkit-slider-thumb{ appearance:none; width:44px; height:44px; border:0; border-radius:50%; background-image:var(--arrows); }
+    .fe-tonari [type=range]::-moz-range-thumb{ width:44px; height:44px; border:0; border-radius:50%; background-image:var(--arrows); }
+    .fe-tonari{ --arrows:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Cpath d='M17 17l-5 5 5 5M27 17l5 5-5 5'/%3E%3C/svg%3E"); }
+    .fe-tonari button{ position:absolute; left:calc(min(5cqw, 28px) - 10px); bottom:0; height:44px; padding:0 10px; border:0; background:none; color:inherit; font:inherit; text-decoration:underline 1px; text-underline-offset:6px; cursor:pointer; }
+    .fe-tonari p{ position:absolute; right:min(5cqw, 28px); bottom:0; margin:0; line-height:44px; opacity:0; visibility:hidden; transition:opacity .6s .5s; }
+    .fe-tonari.plain p{ opacity:1; visibility:visible; }
+    .fe-tonari button:focus-visible{ outline:2px solid; outline-offset:-5px; }
+    .fe-tonari [type=range]:focus-visible{ outline:0; }
+    .fe-tonari [type=range]:focus-visible::-webkit-slider-thumb{ outline:2px solid #fff; box-shadow:0 0 0 4px #17181c; }
+    .fe-tonari [type=range]:focus-visible::-moz-range-thumb{ outline:2px solid #fff; box-shadow:0 0 0 4px #17181c; }
+    @media (prefers-reduced-motion:reduce){ .fe-tonari :is(canvas, p){ transition:none; } }`,
+  js:(root) => {
+    const range = root.querySelector('input'), button = root.querySelector('button');
+    button.addEventListener('click', () => {
+      const on = root.classList.toggle('plain');
+      button.setAttribute('aria-pressed', String(on));
+    });
+
+    // 見本のため：開いた時に1回だけ、丸が左から右へ動く
+    let frame = 0;
+    const start = performance.now() + 500;
+    const glide = (now) => {
+      const t = Math.max(0, Math.min(1, (now - start) / 2200));
+      range.value = 100 * t * t * (3 - 2 * t);
+      if (t < 1) frame = requestAnimationFrame(glide);
+    };
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) range.value = 100;
+    else frame = requestAnimationFrame(glide);
+    const stop = () => cancelAnimationFrame(frame);
+    ['pointerdown', 'keydown'].forEach((type) => range.addEventListener(type, stop));
+
+    // 絵：自分のサイトでは、ここを写真に替える（カーテンのひだ。面のかたむきで、日なたと日かげを付ける）
+    const canvas = root.querySelector('canvas'), g = canvas.getContext('2d'), W = 780, H = 345, image = g.createImageData(W, H);
+    const ease = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const slope = (x) => .5 * Math.sin(x * 38 + 2.2 * Math.sin(x * 9)) + .32 * Math.sin(x * 83 + 1.7 * Math.sin(x * 21 + 1)) + .18 * Math.sin(x * 171 + 2 * Math.sin(x * 34));
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
+      const u = x / W, v = y / H, fold = slope(u + .012 * Math.sin(v * 2.6 + u * 11) + .01 * v * Math.sin(u * 40)), dusk = ease(.3, .72, u + .03 * v + fold * .035);
+      const deep = .07 + .42 * Math.exp(-(((u - .5) / .17) ** 2)), weave = ((x + y) % 2 - .5) * .012 + (Math.random() - .5) * .03, k = (y * W + x) * 4;
+      const lit = 1 + fold * deep * (1 + dusk) + weave * (1 + dusk * 2);
+      [[238, 20], [235, 21], [226, 27]].forEach(([day, night], i) => { image.data[k + i] = (day + (night - day) * dusk) * lit + fold * 11 * dusk; });
+      image.data[k + 3] = 255;
+    }
+    g.putImageData(image, 0, 0);
+    return stop;
+  },
+  source:[['Wikipedia：Contrast effect（英語）', 'https://en.wikipedia.org/wiki/Contrast_effect']], checked:SEEN,
+}),
+
+/* ---------- 12. 成功・注意・エラーの色 ---------- */
+WD.item({
+  cls:'fe-shirase', name:'成功・注意・エラーの色を、形といっしょに決める', en:'status color and shape', tags:['アクセシビリティ','管理画面'], hint:'見え方をかえる',
+  desc:'緑・黄・赤だけで伝えると、<b>色の見え方がちがう人や、白黒の印刷では、区別できない</b>。この緑と赤も、白黒にすると、ほとんど同じ灰色になる。色ごとに、輪かくのちがう印（丸・三角・四角）と、短い言葉を付ける。下の字を押すと、1型・2型の見え方と、白黒を試せる。',
+  prompt:'美術館の収蔵庫3室の湿度を、大きな数字で見せる画面を作って。状態は、良い（緑）・注意（黄）・要確認（赤）の3つ。色だけにしないで、丸にチェック、三角に「！」、四角に「×」の細い線の印と、言葉もいっしょに出して。SVG の feColorMatrix で、1型・2型の見え方と白黒を切りかえて、確かめられるようにして。',
+  head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300&text=0123456789%25&display=swap">',
+  html:`
+    <dl>
+      <div class="good"><dt>第一室の湿度</dt><dd>52<small>%</small></dd><dd class="state"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="12"/><path d="M8.5 14.5l4 4 7.5-8.5"/></svg>良い</dd></div>
+      <div class="warn"><dt>第二室の湿度</dt><dd>58<small>%</small></dd><dd class="state"><svg viewBox="0 0 28 28"><path d="M14 2.5L26.5 25h-25z"/><path d="M14 10.5v7M14 20.3v1.8"/></svg>注意</dd></div>
+      <div class="error"><dt>第三室の湿度</dt><dd>67<small>%</small></dd><dd class="state"><svg viewBox="0 0 28 28"><path d="M3 3h22v22H3z"/><path d="M9 9l10 10M19 9L9 19"/></svg>要確認</dd></div>
+    </dl>
+    <form>
+      <fieldset>
+        <legend>見え方</legend>
+        <label><input type="radio" name="fe-shirase" value="none" checked><span>ふつう</span></label>
+        <label><input type="radio" name="fe-shirase" value="p"><span>1型</span></label>
+        <label><input type="radio" name="fe-shirase" value="d"><span>2型</span></label>
+        <label><input type="radio" name="fe-shirase" value="g"><span>白黒</span></label>
+      </fieldset>
+      <button type="button" aria-pressed="true">印と言葉</button>
+    </form>
+    <svg width="0" height="0" aria-hidden="true">
+      <filter id="fe-shirase-p"><feColorMatrix values=".152286 1.052583 -.204868 0 0  .114503 .786281 .099216 0 0  -.003882 -.048116 1.051998 0 0  0 0 0 1 0"/></filter>
+      <filter id="fe-shirase-d"><feColorMatrix values=".367322 .860646 -.227968 0 0  .280085 .672501 .047413 0 0  -.01182 .04294 .968881 0 0  0 0 0 1 0"/></filter>
+      <filter id="fe-shirase-g"><feColorMatrix type="saturate" values="0"/></filter>
+    </svg>`,
+  css:`
+    /* ここが主役：状態ごとの、地の色と字の色。印の形も、状態ごとに変える（丸・三角・四角） */
+    .fe-shirase .good{ background:#1f6e52; color:#fff; }
+    .fe-shirase .warn{ background:#efb32f; color:#17130a; }
+    .fe-shirase .error{ background:#b5321f; color:#fff; }
+
+    /* 見え方を試す：画面の色を、まとめて変える */
+    .fe-shirase dl{ filter:var(--view, none); }
+
+    .fe-shirase{ background:#f3f4f2; color:#1a1d1c; font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif; font-size:13px; font-weight:500; }
+    .fe-shirase dl{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); height:186px; margin:0; }
+    .fe-shirase dl > div{ position:relative; padding:12px 0 0 min(3.6cqw, 18px); }
+    .fe-shirase dd{ margin:0; font:300 min(30cqw, 118px)/.94 "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing:-.03em; white-space:nowrap; }
+    .fe-shirase small{ margin-left:.1em; font-size:.26em; letter-spacing:0; }
+    .fe-shirase .state{ position:absolute; bottom:16px; display:flex; align-items:center; gap:7px; font:inherit; font-weight:700; letter-spacing:0; transition:opacity .4s; }
+    .fe-shirase dl svg{ flex:none; width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:1.8; }
+    .fe-shirase path, .fe-shirase circle{ stroke-dasharray:90; transition:stroke-dashoffset .8s cubic-bezier(.65,0,.35,1); }
+    .fe-shirase.bare .state{ opacity:0; }
+    .fe-shirase.bare :is(path, circle){ stroke-dashoffset:90; }
+    .fe-shirase > svg{ position:absolute; }
+    .fe-shirase form{ display:flex; justify-content:space-between; padding:0 6px; }
+    .fe-shirase fieldset{ display:flex; min-width:0; margin:0; padding:0; border:0; }
+    .fe-shirase legend{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .fe-shirase label{ position:relative; cursor:pointer; }
+    .fe-shirase input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+    .fe-shirase label span{ display:grid; place-items:center; min-width:28px; height:44px; padding:0 6px; }
+    .fe-shirase input:checked + span{ text-decoration:underline 2px; text-underline-offset:7px; }
+    .fe-shirase button{ height:44px; padding:0 8px; border:0; background:none; color:inherit; font:inherit; cursor:pointer; }
+    .fe-shirase button::before{ content:""; display:inline-block; width:9px; height:9px; margin-right:7px; border:1.5px solid; }
+    .fe-shirase button[aria-pressed=true]::before{ background:currentColor; }
+    .fe-shirase :is(button:focus-visible, input:focus-visible + span){ outline:2px solid; outline-offset:-5px; }
+    @media (prefers-reduced-motion:reduce){ .fe-shirase :is(path, circle, .state){ transition:none; } }`,
+  js:(root) => {
+    const button = root.querySelector('button');
+    const view = (name) => {
+      root.style.setProperty('--view', name === 'none' ? 'none' : `url(#fe-shirase-${name})`);
+      root.querySelector(`[value=${name}]`).checked = true;
+    };
+    const marks = (on) => {
+      root.classList.toggle('bare', !on);
+      button.setAttribute('aria-pressed', String(on));
+    };
+
+    // 見本のため：開いた時は、色だけで始める。2型の見え方にして、印と言葉を足して、もどす
+    const quiet = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    if (!quiet) marks(false);
+    const timers = quiet ? [] : [setTimeout(view, 1100, 'd'), setTimeout(marks, 2400, true), setTimeout(view, 4200, 'none')];
+    const stop = () => timers.forEach(clearTimeout);
+    root.addEventListener('change', (e) => { stop(); view(e.target.value); });
+    button.addEventListener('click', () => { stop(); marks(root.classList.contains('bare')); });
+    return stop;
+  },
+  source:[['WCAG 2.1 解説書の日本語訳（色の使用）', 'https://waic.jp/translations/WCAG21/Understanding/use-of-color.html'], ['Machado ほか：色覚の見え方の計算（英語）', 'https://www.inf.ufrgs.br/~oliveira/pubs_files/CVD_Simulation/CVD_Simulation.html']], checked:SEEN,
+  meta:[['試す時の注意', '見え方は、計算したおおよその色。人によって、見え方の強さはちがう']],
+}),
+
 ] });
 })();
