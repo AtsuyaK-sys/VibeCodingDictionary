@@ -631,4 +631,603 @@ WD.item({
 
 ] });
 
+WD.add('complex', { before:'作るときの言葉と注意', title:'案内する・まとめて動かす', note:'画面が大きくなり、できる事がふえた時に、迷わせないための部品です。どれも Esc で閉じるか元へもどり、キーボードだけでも最後まで使えます。', items:[
+
+/* ---------- 7. はじめての人への案内 ---------- */
+WD.item({
+  cls:'fe-guide', h:H, name:'はじめての人への案内（コーチマーク）', en:'coach marks (guided product tour)', tags:['はじめて','使い方'], hint:'つぎへ進む',
+  desc:'画面を暗くして、<b>説明したい所だけに光を当て、短い文で1つずつ教える</b>。3つくらいまでにして、いつでもやめられて、後から見直せるようにする。読ませるより、使う場所を指して見せたい時に。',
+  prompt:'スピーカーの操作画面に、はじめて開いた人への案内を付けて。音の大きさ・聞くもの・夜の音の3か所を、順に四角く明るく残し、ほかは暗くして。明るい所は0.5秒でなめらかに次へ移して。説明は1つ15字くらいで、「1/3」と「やめる」「つぎへ」を付けて。Esc でもやめられ、終わった後は「使い方」からもう一度見られるように。案内の間は、後ろの画面を押せないように。',
+  head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300&text=0123456789%2F&display=swap">',
+  html:`
+    <div class="app">
+      <header><b>居間</b><button class="help" type="button">使い方</button></header>
+      <div class="level">
+        <output>38</output>
+        <input type="range" min="0" max="100" value="38" aria-label="音の大きさ">
+      </div>
+      <fieldset class="source"><legend>聞くもの</legend>
+        <label><input type="radio" name="fe-guide-source" checked>レコード</label><label><input type="radio" name="fe-guide-source">配信</label><label><input type="radio" name="fe-guide-source">テレビ</label>
+      </fieldset>
+      <button class="night" type="button" aria-pressed="false">夜の音</button>
+    </div>
+    <div class="spot" hidden></div>
+    <div class="tip" role="dialog" aria-label="使い方の案内" hidden>
+      <p aria-live="polite"></p>
+      <div><span></span><button class="quit" type="button">やめる</button><button class="next" type="button">つぎへ</button></div>
+    </div>`,
+  css:`
+    .fe-guide{ --silver:#d6dad9; --ink:#17191a; --amber:#f3b32c; --ease:cubic-bezier(.65, 0, .35, 1); background:var(--silver); color:var(--ink); }
+    .fe-guide header{ display:flex; justify-content:space-between; align-items:center; height:44px; padding:0 0 0 20px; font-size:13px; }
+    .fe-guide button{ border:0; border-radius:0; background:none; font-size:13px; cursor:pointer; }
+    .fe-guide .help{ height:44px; padding:0 20px; text-decoration:underline; text-underline-offset:5px; text-decoration-thickness:1px; }
+
+    /* 音の大きさ：大きな数字と、100本の細い目もり */
+    .fe-guide .level{ position:relative; height:118px; margin:0 20px; }
+    .fe-guide output{ display:block; margin-left:-5px; font:300 112px/88px "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing:-.03em; }
+    .fe-guide .level::before{ content:""; position:absolute; inset:auto 0 0; height:28px; background:repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px calc((100% - 1px) / 50)) 0 100% / 100% 12px no-repeat, repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px calc((100% - 1px) / 10)) 0 100% / 100% 20px no-repeat; }
+    .fe-guide .level::after{ content:""; position:absolute; bottom:0; left:calc((100% - 3px) * var(--at)); width:3px; height:34px; background:#d7480f; }
+    .fe-guide .level input{ position:absolute; inset:auto -8px -8px; width:calc(100% + 16px); height:50px; margin:0; opacity:0; cursor:ew-resize; }
+    .fe-guide .level:has(:focus-visible){ outline:2px solid var(--ink); outline-offset:6px; }
+
+    .fe-guide fieldset{ position:absolute; left:20px; bottom:20px; display:flex; margin:0; padding:0; border:0; }
+    .fe-guide legend{ position:absolute; clip-path:inset(50%); }
+    .fe-guide label{ position:relative; margin-right:14px; font-size:13.5px; line-height:44px; cursor:pointer; }
+    .fe-guide label:last-child{ margin-right:0; }
+    .fe-guide label input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+    .fe-guide label::after{ content:""; position:absolute; inset:auto 0 9px; height:1px; background:currentColor; opacity:0; }
+    .fe-guide label:has(:checked)::after{ opacity:1; }
+    .fe-guide .night{ position:absolute; right:20px; bottom:20px; height:44px; padding:0 14px; border:1px solid var(--ink); }
+    .fe-guide .night[aria-pressed=true]{ background:var(--ink); color:#fff; }
+    .fe-guide :is(button, label):is(:focus-visible, :has(:focus-visible)){ outline:2px solid var(--ink); outline-offset:-4px; }
+
+    /* ここが主役：明るい所は、1枚の透明な四角。外側へ広がる大きな影が、ほかを暗くする */
+    .fe-guide .spot{ position:absolute; box-shadow:0 0 0 1px var(--amber), 0 0 0 700px rgb(18 20 22 / .8); transition:left .5s var(--ease), top .5s var(--ease), width .5s var(--ease), height .5s var(--ease); }
+    .fe-guide .tip{ position:absolute; left:20px; right:20px; max-width:340px; padding:12px 0 0 16px; background:var(--amber); }
+    .fe-guide .tip p{ margin:0; padding-right:14px; font-size:16px; font-weight:700; line-height:1.5; }
+    .fe-guide .tip div{ display:flex; align-items:center; }
+    .fe-guide .tip span{ margin-right:auto; font:300 24px/1 "Barlow Condensed", "Arial Narrow", sans-serif; }
+    .fe-guide .tip button{ height:44px; padding:0 14px; }
+    .fe-guide .next{ width:84px; background:var(--ink); color:#fff; font-weight:700; }
+    .fe-guide .tip .next:focus-visible{ outline-color:#fff; }
+    .fe-guide [hidden]{ display:none; }
+    @media (prefers-reduced-motion:reduce){ .fe-guide .spot{ transition:none; } }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), app = $('.app'), spot = $('.spot'), tip = $('.tip'), next = $('.next');
+    const steps = [['.level', '左右に引くと、音量が変わる'], ['.source', '聞くものを、切りかえる'], ['.night', '夜は、低い音を小さくする']];
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let now = -1;
+    const place = () => {
+      if (now < 0) return;
+      const box = root.getBoundingClientRect(), r = $(steps[now][0]).getBoundingClientRect(), gap = 8, top = r.top - box.top - gap;
+      Object.assign(spot.style, { left:r.left - box.left - gap + 'px', top:top + 'px', width:r.width + gap * 2 + 'px', height:r.height + gap * 2 + 'px' });
+      // 説明は、明るい所にかぶらない側（下か上）へ置く
+      const below = top + r.height / 2 < box.height / 2;
+      tip.style.top = below ? top + r.height + gap * 2 + 10 + 'px' : 'auto';
+      tip.style.bottom = below ? 'auto' : box.height - top + 10 + 'px';
+    };
+    const step = (n) => {
+      now = n;
+      $('.tip p').textContent = steps[n][1]; $('.tip span').textContent = `${n + 1}/${steps.length}`;
+      next.textContent = n === steps.length - 1 ? 'はじめる' : 'つぎへ';
+      place();
+      if (!still) tip.animate([{ opacity:0 }, { opacity:0, offset:.45 }, { opacity:1 }], { duration:550, easing:'ease-out' });   // 光が着くころに、説明を出す
+    };
+    const start = () => { spot.hidden = tip.hidden = false; app.inert = true; step(0); };
+    const quit = () => {
+      if (now < 0) return;
+      const inside = tip.contains(document.activeElement);
+      now = -1; spot.hidden = tip.hidden = true; app.inert = false;
+      if (inside) $('.help').focus({ preventScroll:true });   // 消えるボタンから、次に押せる所へ
+      // 本物では、ここで localStorage に「見た」と残し、次からは出さない
+    };
+    next.addEventListener('click', () => now < steps.length - 1 ? step(now + 1) : quit());
+    $('.quit').addEventListener('click', quit);
+    $('.help').addEventListener('click', () => { start(); next.focus({ preventScroll:true }); });
+    root.addEventListener('keydown', (e) => { if (e.key === 'Escape') quit(); });
+
+    const level = $('.level input'), show = () => { $('output').textContent = level.value; $('.level').style.setProperty('--at', level.value / 100); };
+    level.addEventListener('input', show); show();
+    $('.night').addEventListener('click', (e) => { const b = e.currentTarget; b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); });
+    const resize = new ResizeObserver(place); resize.observe(root);   // 幅が変わっても、光がずれないように
+    start();
+    return () => resize.disconnect();
+  },
+}),
+
+/* ---------- 8. お知らせの一覧 ---------- */
+WD.item({
+  cls:'fe-news', h:H, name:'お知らせの一覧（ベルと未読の数）', en:'notification center with unread badge', tags:['お知らせ','未読'], hint:'お知らせを押す',
+  desc:'ベルの印に<b>まだ読んでいない数</b>を付け、押すと一覧が開く。読んだ物は字がうすくなり、数がへる。「全部読んだ」を押しまちがえても、その場で元にもどせる。新しい順に並べ、いつの話かも必ず書く。',
+  prompt:'音楽ホールのサイトの右上に、ベルの印と未読の数を付けて。新しいお知らせが届いたらベルを1回だけ小さくゆらし、押すと0.5秒で一覧を上から開いて。左に未読の数を大きく出し、お知らせを押すと中身が開いて数が1つへるように。読んだ物は点を消して字をうすく。「全部読んだ」と、その取り消しも付けて。Esc と、外を押した時に閉じて、ベルへフォーカスをもどして。',
+  head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@28,400&text=0123456789%3A&display=swap">',
+  html:`
+    <header><b>北の音楽堂</b>
+      <button class="bell" type="button" aria-expanded="false" aria-controls="fe-news-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 17.500V11a6.5 6.5 0 0 1 13 0v6.500M3.5 17.500h17M10 20.500a2 2 0 0 0 4 0M12 4.500v-2"/></svg><i></i></button>
+    </header>
+    <main><span>今夜</span><b>19:00</b><p>弦楽四重奏の夕べ　全席指定</p></main>
+    <section id="fe-news-panel" aria-label="お知らせ" hidden>
+      <div class="sum"><b></b><span>未読</span><button class="all" type="button">全部読んだ</button></div>
+      <ul>
+        <li><details name="fe-news"><summary>開場を、18:20に早めます<small>いま</small></summary><p>雨のため、ロビーを先に開けます。</p></details></li>
+        <li><details name="fe-news"><summary>秋の公演の受付を開始<small>昨日</small></summary><p>9月11日（土）から、3つの公演です。</p></details></li>
+        <li><details name="fe-news"><summary>手袋を預かっています<small>3日前</small></summary><p>灰色の、左手だけ。受付へどうぞ。</p></details></li>
+        <li class="read"><details name="fe-news"><summary>北の駐車場が使えます<small>先週</small></summary><p>夜は22時まで開いています。</p></details></li>
+      </ul>
+    </section>
+    <p class="say" role="status"></p>`,
+  css:`
+    .fe-news{ --green:#0f2f29; --panel:#dce6df; --ink:#0f2a25; --gold:#e8bf63; --ease:cubic-bezier(.2, .7, .1, 1); background:var(--green); color:#e4eee7; }
+    .fe-news header{ display:flex; justify-content:space-between; align-items:center; height:48px; padding-left:20px; font-size:13.5px; }
+    .fe-news button{ border:0; border-radius:0; background:none; cursor:pointer; }
+    .fe-news .bell{ position:relative; width:64px; height:48px; padding:0; }
+    .fe-news .bell svg{ width:26px; height:26px; margin:auto; fill:none; stroke:currentColor; stroke-width:1.25; transform-origin:50% 10%; }
+    .fe-news .bell i{ position:absolute; left:34px; top:7px; min-width:18px; padding:0 5px; border-radius:9px; background:var(--gold); color:var(--ink); font:700 12px/18px "Zen Kaku Gothic New", "Hiragino Sans", sans-serif; }
+    .fe-news .bell i:empty{ display:none; }
+
+    .fe-news main{ padding:24px 20px 0; }
+    .fe-news main span{ font-size:13.5px; }
+    .fe-news main b{ display:block; margin-left:-4px; font:400 clamp(96px, 35cqw, 150px)/.98 "Bodoni Moda", Didot, "Times New Roman", serif; letter-spacing:-.055em; }
+    .fe-news main p{ margin:14px 0 0; font-size:13.5px; }
+
+    /* 一覧は、上のはしから開く */
+    .fe-news section{ position:absolute; inset:48px 0 0; display:grid; grid-template-columns:92px 1fr; background:var(--panel); color:var(--ink); }
+    .fe-news section[hidden]{ display:none; }
+    .fe-news .sum{ display:flex; flex-direction:column; align-items:flex-start; padding:8px 0 0 20px; font-size:12.5px; }
+    .fe-news .sum b{ margin-left:-3px; font:400 84px/84px "Bodoni Moda", Didot, "Times New Roman", serif; letter-spacing:-.05em; }
+    .fe-news .all{ height:52px; margin:auto 0 0; padding:0; font-size:12.5px; line-height:1.4; text-align:left; text-decoration:underline; text-underline-offset:5px; text-decoration-thickness:1px; white-space:nowrap; }
+    .fe-news .all:disabled{ visibility:hidden; }
+    .fe-news ul{ margin:0; padding:0 16px 0 14px; overflow-y:auto; scrollbar-width:thin; overscroll-behavior:contain; list-style:none; }
+    .fe-news li + li{ border-top:1px solid #aebfb5; }
+    .fe-news summary{ position:relative; display:block; margin:0 -6px; padding:11px 6px 10px; font-size:14.5px; font-weight:700; line-height:1.45; cursor:pointer; }
+    .fe-news summary::-webkit-details-marker{ display:none; }
+    .fe-news small{ display:block; font-size:12px; font-weight:500; }
+    .fe-news summary::before{ content:""; position:absolute; left:-5px; top:19px; width:5px; height:5px; border-radius:50%; background:#b5470f; }
+    .fe-news details p{ margin:-4px 0 12px; font-size:13px; line-height:1.6; }
+
+    /* ここが主役：読んだ物は、点を消して、字を細く・うすくする */
+    .fe-news .read summary{ color:#46605a; font-weight:500; }
+    .fe-news .read summary::before{ display:none; }
+    .fe-news .say{ position:absolute; clip-path:inset(50%); }
+    .fe-news button:focus-visible{ outline:2px solid var(--gold); outline-offset:-5px; }
+    .fe-news :is(summary, .all):focus-visible{ outline:2px solid var(--ink); outline-offset:-2px; }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), bell = $('.bell'), panel = $('section'), items = [...root.querySelectorAll('li')], all = $('.all');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches, EASE = 'cubic-bezier(.2, .7, .1, 1)';
+    let before = null, late = [items[0]];   // before：「全部読んだ」の前に未読だった物。late：まだ届いていない物
+
+    const count = () => {
+      const n = items.filter((x) => !x.matches('.read') && !late.includes(x)).length;
+      $('.bell i').textContent = n || ''; $('.sum b').textContent = n;
+      bell.setAttribute('aria-label', `お知らせ、未読${n}件`);
+      all.textContent = before ? '元にもどす' : '全部読んだ'; all.disabled = !n && !before;
+    };
+    const open = (on, back = true) => {
+      if (panel.hidden !== on) return;
+      const inside = panel.contains(document.activeElement);
+      panel.hidden = !on; bell.setAttribute('aria-expanded', String(on));
+      if (on && !still) panel.animate([{ clipPath:'inset(0 0 100% 0)' }, { clipPath:'inset(0)' }], { duration:500, easing:EASE });
+      if (!on && inside && back) bell.focus({ preventScroll:true });
+    };
+    const arrive = () => { late = []; count(); $('.say').textContent = '新しいお知らせが1件'; };
+    // 開いた時に1回だけ：新しいお知らせが届いて、ベルがゆれ、一覧が開くまでを見せる
+    const wait = (ms) => root.animate([], ms).finished;
+    const show = async () => {
+      await wait(500); if (!late.length) return;
+      arrive();
+      await $('.bell svg').animate([0, 14, -11, 7, -4, 0].map((d) => ({ rotate:`${d}deg` })), { duration:800, easing:'ease-in-out' }).finished;
+      if (!touched) open(true);
+    };
+    let touched = false;
+
+    bell.addEventListener('click', () => { touched = true; if (late.length) arrive(); open(panel.hidden); });
+    items.forEach((li) => li.firstElementChild.addEventListener('toggle', (e) => { if (e.target.open && !li.matches('.read')){ li.classList.add('read'); before = null; count(); } }));
+    all.addEventListener('click', () => {
+      if (before) before.forEach((x) => x.classList.remove('read'));
+      const unread = items.filter((x) => !x.matches('.read'));
+      if (!before) unread.forEach((x) => x.classList.add('read'));
+      before = before ? null : unread; count();
+      $('.say').textContent = before ? '全部読んだことにしました' : '元にもどしました';
+    });
+    root.addEventListener('keydown', (e) => { if (e.key === 'Escape') open(false); });
+    const outside = (e) => { if (!panel.contains(e.target) && !bell.contains(e.target)) open(false, false); };
+    document.addEventListener('pointerdown', outside);
+    count();
+    if (still){ arrive(); open(true); } else show();
+    return () => document.removeEventListener('pointerdown', outside);
+  },
+}),
+
+/* ---------- 9. メガメニュー ---------- */
+WD.item({
+  cls:'fe-mega', h:H, name:'大きく開くメニュー（メガメニュー）', en:'mega menu with safe triangle', tags:['ナビゲーション','品ぞろえ'], hint:'分類にのせる',
+  desc:'上の分類にのせると、<b>中の品目がまとめて大きく開く</b>。カーソルが斜めに動いて、となりの分類の上を通っても、下へ向かっている間は切りかわらない。品ぞろえの多い店に。指では押して、キーでは <kbd>↓</kbd> と <kbd>Esc</kbd> で使える。',
+  prompt:'香りの店のヘッダーに、大きく開くメニューを付けて。「香水・部屋・湯・贈り物」にのせると、下に4つの品目が大きな明朝で開くように。カーソルの進む向きを前へのばし、開いた面に当たる時は、となりの分類の上を通っても0.25秒待ってから切りかえて。外れたら0.3秒後に閉じて。押しても開き、左右の矢印で分類を、下の矢印で中へ移り、Esc で閉じてフォーカスをもどして。',
+  head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho&text=あいおぐけさせっとなぬのみりれん三体入券包古名小屋庫庭手料方書朝本水油浴湯灯煙物白石蜜贈部雨霧香&display=swap">',
+  html:`
+    <div class="photo"><canvas role="img" aria-label="うすい赤の香水びんの写真"></canvas></div>
+    <p class="name">雨のあとの庭</p>
+    <nav aria-label="品目">
+      <div class="heads">
+        <button type="button" aria-expanded="false" aria-controls="fe-mega-drop">香水</button><button type="button" aria-expanded="false" aria-controls="fe-mega-drop">部屋</button><button type="button" aria-expanded="false" aria-controls="fe-mega-drop">湯</button><button type="button" aria-expanded="false" aria-controls="fe-mega-drop">贈り物</button><i></i>
+      </div>
+      <div class="drop" id="fe-mega-drop" hidden></div>
+    </nav>
+    <svg class="ghost" viewBox="0 0 16 22" aria-hidden="true"><path d="M1.5 1.500v16l4-3.8 2.6 6 2.7-1.2-2.6-5.800h5.600z"/></svg>`,
+  css:`
+    .fe-mega{ --ink:#2c1a20; --paper:#e9e2e3; --rose:#8c2f45; --ease:cubic-bezier(.2, .7, .1, 1); --mincho:"Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; background:#cfc6c8; color:var(--ink); }
+    .fe-mega .photo{ position:absolute; inset:0; overflow:hidden; }
+    .fe-mega canvas{ position:absolute; right:0; top:0; width:520px; height:280px; }
+    .fe-mega .name{ position:absolute; left:24px; top:72px; margin:0; writing-mode:vertical-rl; font:400 27px/1.2 var(--mincho); letter-spacing:.06em; white-space:nowrap; }
+    .fe-mega button, .fe-mega a{ color:inherit; font-family:var(--mincho); text-decoration:none; }
+    .fe-mega .heads{ position:relative; z-index:2; display:flex; padding:0 8px; background:var(--paper); }
+    .fe-mega .heads button{ flex:1; height:50px; padding:0; border:0; border-radius:0; background:none; font-size:16px; cursor:pointer; }
+    /* いま開いている分類の下を、細い線がすべって移る */
+    .fe-mega .heads i{ position:absolute; left:0; bottom:0; width:100px; height:1px; background:var(--rose); transform-origin:0 0; transform:translateX(var(--x, 0px)) scaleX(var(--w, 0)); transition:transform .4s var(--ease); }
+
+    .fe-mega .drop{ position:absolute; z-index:1; inset:50px 0 0; padding:0; border:0; }
+    .fe-mega .drop[hidden]{ display:none; }
+    .fe-mega ul{ width:min(66%, 290px); height:100%; margin:0; padding:10px 0 0 24px; list-style:none; background:var(--paper); }
+    .fe-mega a{ display:block; height:50px; border-bottom:1px solid #c3b4b8; font-size:21px; line-height:49px; transition:padding .3s var(--ease), color .2s; }
+    .fe-mega li:last-child a{ border:0; }
+    .fe-mega a:hover, .fe-mega a:focus-visible{ padding-left:10px; color:var(--rose); }
+    .fe-mega :is(button, a):focus-visible{ outline:2px solid var(--rose); outline-offset:-4px; }
+    .fe-mega .ghost{ position:absolute; z-index:3; left:0; top:0; width:16px; height:22px; fill:var(--ink); stroke:#fff; stroke-width:1.2; opacity:0; pointer-events:none; }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), nav = $('nav'), heads = [...root.querySelectorAll('.heads button')], panel = $('.drop'), line = $('.heads i');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches, EASE = 'cubic-bezier(.2, .7, .1, 1)';
+    const goods = [['雨のあとの庭', '古い書庫', '白い朝', '煙と蜜'], ['灯り', '霧', 'お香', '石の香り'], ['入浴料', 'せっけん', '体の油', '手ぬぐい'], ['小さな三本', '名入れ', '包み方', '香りの券']];
+    let now = -1, timer = 0, openedAt = 0, path = [];
+
+    const open = (n) => {
+      clearTimeout(timer);
+      if (n === now) return;
+      const first = now < 0; now = n; openedAt = performance.now();
+      heads.forEach((b, i) => b.setAttribute('aria-expanded', String(i === n)));
+      panel.hidden = n < 0;
+      line.style.setProperty('--w', n < 0 ? 0 : (heads[n].offsetWidth - 24) / 100);
+      if (n < 0) return;
+      line.style.setProperty('--x', heads[n].offsetLeft + 12 + 'px');
+      panel.innerHTML = `<ul>${goods[n].map((x) => `<li><a href="#">${x}</a></li>`).join('')}</ul>`;
+      if (still) return;
+      if (first) panel.firstChild.animate([{ clipPath:'inset(0 0 100% 0)' }, { clipPath:'inset(0)' }], { duration:450, easing:EASE });
+      panel.querySelectorAll('a').forEach((a, i) => a.animate([{ opacity:0, transform:'translateY(8px)' }, { opacity:1, transform:'none' }], { delay:i * 35, duration:350, easing:EASE, fill:'backwards' }));
+    };
+    const later = (n, ms) => { clearTimeout(timer); timer = setTimeout(() => open(n), ms); };
+
+    // ここが主役：少し前の位置から、いまの位置への向きを前へのばす。開いた面の上のふちに当たれば、「中へ向かっている」
+    const aiming = () => {
+      const [a, b] = [path[0], path.at(-1)], r = panel.getBoundingClientRect();
+      if (now < 0 || !a || b.y - a.y < 1) return false;
+      const x = b.x + (b.x - a.x) * (r.top - b.y) / (b.y - a.y);
+      return x > r.left && x < r.right;
+    };
+    nav.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      stop(); path = [...path.slice(-4), { x:e.clientX, y:e.clientY }];
+      const n = heads.indexOf(e.target.closest('.heads button'));
+      if (n < 0 || n === now) return clearTimeout(timer);
+      if (aiming()) later(n, 250); else open(n);   // 止まったら、0.25秒後に切りかわる
+    });
+    nav.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse'){ path = []; later(-1, 300); } });
+
+    heads.forEach((b, i) => b.addEventListener('click', () => { stop(); if (now !== i) open(i); else if (performance.now() - openedAt > 400) open(-1); }));   // のせて開いた直後に押しても、閉じない
+    nav.addEventListener('keydown', (e) => {
+      const links = [...panel.querySelectorAll('a')], h = heads.indexOf(document.activeElement), l = links.indexOf(document.activeElement);
+      const go = (el) => { e.preventDefault(); el?.focus({ preventScroll:true }); };
+      stop();
+      if (e.key === 'Escape' && now >= 0){ const back = heads[now]; open(-1); go(back); }
+      if (h >= 0 && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')){ const n = (h + (e.key === 'ArrowRight' ? 1 : heads.length - 1)) % heads.length; if (now >= 0) open(n); go(heads[n]); }
+      if (h >= 0 && e.key === 'ArrowDown'){ open(h); go(panel.querySelector('a')); }
+      if (l >= 0 && e.key === 'ArrowDown') go(links[Math.min(l + 1, links.length - 1)]);
+      if (l >= 0 && e.key === 'ArrowUp') go(links[l - 1] || heads[now]);
+    });
+    nav.addEventListener('focusout', (e) => { if (e.relatedTarget && !nav.contains(e.relatedTarget)) open(-1); });
+    panel.addEventListener('click', (e) => {   // 見本なので、ページは移らずに、題だけ替える
+      const a = e.target.closest('a'); if (!a) return;
+      e.preventDefault(); $('.name').textContent = a.textContent;
+      const back = heads[now]; open(-1); back.focus({ preventScroll:true, focusVisible:false });
+    });
+    const outside = (e) => { if (!nav.contains(e.target)) open(-1); };
+    document.addEventListener('pointerdown', outside);
+
+    // 開いた時に1回だけ：「贈り物」から左下へ、となりの分類の上を斜めに通る動きを見せる
+    const ghost = $('.ghost'); let show = null;
+    const stop = () => { show?.cancel(); show = null; };
+    open(3);
+    if (!still){
+      const w = root.clientWidth, at = (x, y) => `translate(${x}px, ${y}px)`;
+      show = ghost.animate([{ transform:at(w - 42, 22), opacity:0 }, { transform:at(w - 42, 22), opacity:1, offset:.2 }, { transform:at(w - 42, 22), opacity:1, offset:.35, easing:'cubic-bezier(.4, 0, .3, 1)' }, { transform:at(76, 126), opacity:1, offset:.8 }, { transform:at(76, 126), opacity:0 }], { delay:500, duration:2200 });
+    }
+
+    // 絵：自分のサイトでは、ここを写真（<img>）に替える。輪かくの半径 r(y) だけを決めて、すき通った回転体にする
+    const cv = $('canvas'), g = cv.getContext('2d'), d = Math.min(2, devicePixelRatio), W = 520 * d, HT = 280 * d, im = g.createImageData(W, HT);
+    const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * Math.min(1, Math.max(0, t))), soft = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, bell = (x, w) => Math.exp(-((x / w) ** 2));
+    const cx = 467, r = (y) => y < 118 || y > 246 ? 0 : y < 132 ? 11 : y < 150 ? 11 + 35 * soft(132, 150, y) : y > 240 ? 46 - (y - 240) * .7 : 46;
+    for (let i = 0; i < W * HT; i++){
+      const x = (i % W) / d, y = Math.floor(i / W) / d, R = r(y), nx = (x - cx) / (R || 1), e = Math.abs(nx), n = (Math.random() - .5) * 8;
+      let c = y < 222 ? mix([190, 178, 182], [222, 212, 213], (x - 180) / 420 + y / 900) : mix([164, 150, 155], [196, 184, 187], (y - 222) / 58);
+      c = mix(c, [176, 60, 82], .55 * bell(x - cx + 78, 72) * bell(y - 247, 8)); c = mix(c, [92, 74, 82], .5 * bell(x - cx + 40, 50) * bell(y - 246, 4));   // すき通って、床に落ちる赤い光
+      if (R && e < 1 + .5 / R){
+        const full = y > 164;
+        let k = full ? mix([206, 96, 112], [92, 20, 42], e ** 3) : mix(c, [150, 134, 140], .14 + e ** 4 * .7);
+        if (full) k = mix(k, [246, 184, 180], bell(nx + .4, .24) * soft(164, 236, y) * .75);
+        k = mix(k, [255, 252, 250], bell(nx - .68, .055) * .85 + bell(nx + .82, .03) * .4);
+        if (Math.abs(y - 164.5) < .9) k = mix(k, [255, 214, 210], .6);
+        c = mix(c, k, soft(0, 1.2, R + .5 - Math.abs(x - cx)));
+      }
+      if (y > 78 && y < 121 && Math.abs(x - cx) < 17) c = mix([40, 28, 32], [150, 132, 138], bell((x - cx) / 17 - .42, .26));   // ふた
+      im.data[i * 4] = c[0] + n; im.data[i * 4 + 1] = c[1] + n; im.data[i * 4 + 2] = c[2] + n; im.data[i * 4 + 3] = 255;
+    }
+    cv.width = W; cv.height = HT; g.putImageData(im, 0, 0);
+    return () => { clearTimeout(timer); document.removeEventListener('pointerdown', outside); };
+  },
+}),
+
+/* ---------- 10. まとめて操作する帯 ---------- */
+WD.item({
+  cls:'fe-bulk', h:H, name:'まとめて選んで、操作する帯（一括操作バー）', en:'bulk action bar with undo', tags:['一覧','管理画面'], hint:'行を選ぶ',
+  desc:'行を1つでも選ぶと、<b>下から帯が出て、選んだ数と、できる事だけ</b>を見せる。上のチェックは、全部・一部・無しの3通り。消すような操作は、確かめる窓を出すより、すぐ行って<b>「元に戻す」</b>を残す方が速い。',
+  prompt:'ワイン庫の一覧に、まとめて操作する帯を付けて。行を選ぶと、下から0.4秒で帯が出て「2種　14本」と「出庫」「取り置き」を見せて。上のチェックは、一部だけ選んだ時は横線の印（indeterminate）に。出庫した行は0.35秒でたたんで消し、帯を「2種を出庫」「元に戻す」に替えて。Esc で選ぶのをやめられて、押したボタンが消えても、フォーカスは次のボタンへ移して。',
+  head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Italiana&text=0123456789&display=swap">',
+  html:`
+    <header><label><input type="checkbox" class="all"><span>全部</span></label><p></p></header>
+    <ul>
+      <li><label><input type="checkbox" value="6"><b>2009</b><span>北の斜面</span><small>6本</small></label></li>
+      <li><label><input type="checkbox" value="8" checked><b>2014</b><span>川霧の白</span><small>8本</small></label></li>
+      <li><label><input type="checkbox" value="6" checked><b>2017</b><span>石灰の丘</span><small>6本</small></label></li>
+      <li><label><input type="checkbox" value="4"><b>2021</b><span>遅摘み</span><small>4本</small></label></li>
+    </ul>
+    <p class="empty" hidden>棚は、空です</p>
+    <div class="strip" inert>
+      <p role="status"></p>
+      <button class="do" type="button" value="out">出庫</button><button class="do" type="button" value="hold">取り置き</button><button class="undo" type="button" hidden>元に戻す</button>
+    </div>`,
+  css:`
+    .fe-bulk{ --ink:#241c1e; --wine:#6f1a33; --line:#cfcaca; --ease:cubic-bezier(.2, .7, .1, 1); background:#f1f1ef; color:var(--ink); font-size:14px; }
+    .fe-bulk :is(p, ul){ margin:0; padding:0; list-style:none; }
+    .fe-bulk [hidden]{ display:none; }
+    .fe-bulk header{ display:flex; justify-content:space-between; align-items:center; height:44px; padding-right:20px; font-size:12.5px; }
+    .fe-bulk label{ display:flex; align-items:center; height:100%; padding:0 20px; cursor:pointer; }
+
+    .fe-bulk input{ flex:none; position:relative; width:17px; height:17px; margin:0 17px 0 0; appearance:none; border:1px solid var(--ink); border-radius:0; background:none; cursor:pointer; }
+    .fe-bulk input:is(:checked, :indeterminate){ border-color:var(--wine); background:var(--wine); }
+    .fe-bulk input:checked::after{ content:""; position:absolute; left:5px; top:1px; width:4px; height:9px; border:solid #fff; border-width:0 1.5px 1.5px 0; rotate:42deg; }
+    /* 一部だけ選んでいる時の、横線の印 */
+    .fe-bulk input:indeterminate::after{ content:""; position:absolute; inset:7px 3px auto; height:1.5px; background:#fff; }
+
+    .fe-bulk li{ height:46px; overflow:hidden; box-shadow:inset 0 1px 0 var(--line); transition:background-color .25s; }
+    .fe-bulk li:has(:checked){ background:#e8dde0; }
+    .fe-bulk li label{ height:46px; }
+    .fe-bulk li b{ width:78px; font:400 31px/1 "Italiana", Didot, "Times New Roman", serif; letter-spacing:-.02em; translate:0 -2px; }
+    .fe-bulk li span{ flex:1; white-space:nowrap; }
+    .fe-bulk li small{ font-size:12.5px; white-space:nowrap; }
+    .fe-bulk .hold small::before{ content:"取り置き"; margin-right:8px; color:var(--wine); font-weight:700; }
+    .fe-bulk .empty{ padding:40px 20px; }
+
+    /* ここが主役：ふだんは枠の下に隠れていて、選んだ時だけ上がってくる */
+    .fe-bulk .strip{ position:absolute; inset:auto 0 0; display:flex; align-items:center; height:52px; padding-left:20px; background:var(--wine); color:#fff; transform:translateY(101%); transition:transform .4s var(--ease); }
+    .fe-bulk .strip.up{ transform:none; }
+    .fe-bulk .strip p{ flex:1; font-size:14px; font-weight:700; }
+    .fe-bulk .strip button{ align-self:stretch; min-width:64px; padding:0 14px; border:0; border-left:1px solid #92495c; border-radius:0; background:none; color:#fff; font-size:13.5px; cursor:pointer; transition:background-color .2s; }
+    .fe-bulk .strip button:hover{ background:#8a2c47; }
+    .fe-bulk .strip button:focus-visible{ outline:2px solid #fff; outline-offset:-5px; }
+    .fe-bulk input:focus-visible{ outline:2px solid var(--wine); outline-offset:3px; }
+    @media (prefers-reduced-motion:reduce){ .fe-bulk .strip{ transition:none; } }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), rows = [...root.querySelectorAll('li')], all = $('.all'), strip = $('.strip'), undo = $('.undo'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const box = (li) => li.querySelector('input'), here = () => rows.filter((li) => !li.dataset.out), picked = () => here().filter((li) => box(li).checked);
+    const sum = (list) => list.reduce((n, li) => n + +box(li).value, 0);
+    let last = null;   // すぐ前にした事 { list, kind, text }
+
+    const update = () => {
+      const p = picked(), h = here();
+      all.checked = h.length > 0 && p.length === h.length; all.indeterminate = p.length > 0 && p.length < h.length; all.disabled = !h.length;
+      $('header p').textContent = `${h.length}種　${sum(h)}本`; $('.empty').hidden = h.length > 0;
+      const wasIn = strip.contains(document.activeElement);
+      root.querySelectorAll('.do').forEach((b) => { b.hidden = !p.length; }); undo.hidden = p.length > 0 || !last;
+      if (p.length || last) strip.querySelector('p').textContent = p.length ? `${p.length}種　${sum(p)}本` : last.text;
+      strip.classList.toggle('up', p.length > 0 || !!last); strip.inert = !p.length && !last;
+      if (wasIn) (strip.inert ? all : strip.querySelector('button:not([hidden])')).focus({ preventScroll:true });   // 押したボタンが消えても、次の所へ
+    };
+    // 行をたたむ・もどす
+    const fold = (li, out) => {
+      if (out) li.dataset.out = 1; else { delete li.dataset.out; li.hidden = false; }
+      const move = li.animate([{ height:'46px' }, { height:'0px' }], { duration:still ? 0 : 350, easing:'cubic-bezier(.65, 0, .35, 1)', direction:out ? 'normal' : 'reverse' });
+      move.onfinish = () => { li.hidden = !!li.dataset.out; };
+    };
+    root.addEventListener('change', () => { last = null; update(); });
+    all.addEventListener('change', () => { here().forEach((li) => { box(li).checked = all.checked; }); update(); });
+    root.querySelectorAll('.do').forEach((b) => b.addEventListener('click', () => {
+      const list = picked(), out = b.value === 'out';
+      list.forEach((li) => { box(li).checked = false; if (out) fold(li, true); });
+      const marked = out ? list : list.filter((li) => !li.matches('.hold'));
+      if (!out) marked.forEach((li) => li.classList.add('hold'));
+      last = { list:marked, out, text:`${list.length}種を${b.textContent}` };
+      update();
+    }));
+    undo.addEventListener('click', () => {
+      last.list.forEach((li) => { box(li).checked = true; if (last.out) fold(li, false); else li.classList.remove('hold'); });
+      last = null; update();
+    });
+    root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && picked().length){ here().forEach((li) => { box(li).checked = false; }); update(); } });
+    requestAnimationFrame(() => requestAnimationFrame(update));   // はじめの帯も、下から上がって見えるように
+  },
+}),
+
+/* ---------- 11. 分割パネル ---------- */
+WD.item({
+  cls:'fe-split', h:H, name:'2つの欄の境目を動かす（分割パネル）', en:'resizable split pane', tags:['左右に並べる','編集画面'], hint:'境目を引く',
+  desc:'2つの欄の間の線をつかむと、<b>片方が広がった分だけ、もう片方がせまくなる</b>。原稿と仕上がり、一覧と中身など、見くらべながら使う画面に。どちらも細くなりすぎない所で止め、<b>ダブルクリックで元の幅</b>にもどせるようにする。',
+  prompt:'雑誌の記事の画面を、左に写真、右に文の2つに分けて、境目を動かせるようにして。境目は1pxの線と小さな取っ手で、つかめる幅は44pxに。25%から64%の間だけ動き、右の見出しは欄の幅に合わせて大きさを変えて（コンテナの幅の単位 cqi）。ダブルクリックか Enter で0.5秒で半分へもどし、左右の矢印キーで4%ずつ、Home と End ではしまで動くように。role="separator" と、いまの割合も付けて。',
+  head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Antique&text=灯りを、低く置く&display=swap">',
+  html:`
+    <div class="photo"><canvas role="img" aria-label="暗い部屋で、低い台に置かれた灯り"></canvas></div>
+    <div class="edge" role="separator" tabindex="0" aria-orientation="vertical" aria-label="写真と文の境目" aria-valuemin="25" aria-valuemax="64"></div>
+    <article>
+      <h5>灯りを、<br>低く置く</h5>
+      <p>天井の明かりを消して、床に近い所へ、ひとつだけ。部屋のすみが、静かになる。</p>
+    </article>`,
+  css:`
+    @property --fe-split-at{ syntax:"<number>"; inherits:true; initial-value:50; }
+    .fe-split{ --night:#12161b; --paper:#e3e6e4; --lamp:#f2b775; display:grid; grid-template-columns:calc(var(--fe-split-at) * 1%) minmax(0, 1fr); background:var(--night); color:#1d2326; }
+    /* 引いている間は、そのまま付いてくる。もどす時だけ、なめらかに */
+    .fe-split.glide{ transition:--fe-split-at .5s cubic-bezier(.65, 0, .35, 1); }
+
+    .fe-split .photo{ position:relative; overflow:hidden; }
+    .fe-split canvas{ position:absolute; left:50%; top:0; width:520px; height:280px; margin-left:-260px; }
+
+    /* ここが主役：見える線は1px。つかめる所は、左右に広げて44px */
+    .fe-split .edge{ position:absolute; z-index:1; top:0; bottom:0; left:calc(var(--fe-split-at) * 1% - 22px); width:44px; cursor:col-resize; touch-action:none; }
+    .fe-split .edge::before{ content:""; position:absolute; left:22px; top:0; bottom:0; width:1px; background:var(--lamp); }
+    .fe-split .edge::after{ content:""; position:absolute; left:14px; top:50%; width:17px; height:44px; margin-top:-22px; border:1px solid var(--lamp); border-radius:9px; background:linear-gradient(90deg, var(--lamp) 1px, transparent 0 4px, var(--lamp) 0 5px, transparent 0) 5px 50% / 5px 14px no-repeat var(--night); transition:background-color .2s; }
+    .fe-split .edge:is(:hover, .hold)::after{ background-color:#4a3a2a; }
+    .fe-split .edge:focus-visible{ outline:none; }
+    .fe-split .edge:focus-visible::after{ box-shadow:0 0 0 2px var(--night), 0 0 0 4px var(--lamp), 0 0 0 5px var(--night); }
+
+    /* 見出しの大きさは、右の欄の幅から決まる */
+    .fe-split article{ container-type:inline-size; padding:22px 14px 0 22px; overflow:hidden; background:var(--paper); }
+    .fe-split h5{ margin:0 0 12px; font:400 clamp(14px, 23cqi, 58px)/1.25 "Zen Antique", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.04em; white-space:nowrap; }
+    .fe-split p{ margin:0; font-size:13px; line-height:1.85; }
+    @media (prefers-reduced-motion:reduce){ .fe-split.glide{ transition:none; } }`,
+  js:(root) => {
+    const edge = root.querySelector('.edge'), MIN = 25, MAX = 64, HOME = 50;
+    let at = HOME, grip = null;
+    const put = (v, glide = false) => {
+      at = Math.min(MAX, Math.max(MIN, v));
+      root.classList.toggle('glide', glide); root.style.setProperty('--fe-split-at', at);
+      edge.setAttribute('aria-valuenow', Math.round(at)); edge.setAttribute('aria-valuetext', `写真が${Math.round(at)}パーセント`);
+    };
+    edge.addEventListener('pointerdown', (e) => {
+      if (e.button || grip !== null) return;
+      clearTimeout(show); grip = e.clientX - root.clientWidth * at / 100;   // つかんだ所と、線のずれ
+      edge.setPointerCapture(e.pointerId); edge.classList.add('hold');
+    });
+    edge.addEventListener('pointermove', (e) => { if (grip !== null) put((e.clientX - grip) / root.clientWidth * 100); });
+    ['pointerup', 'pointercancel'].forEach((type) => edge.addEventListener(type, () => { grip = null; edge.classList.remove('hold'); }));
+    edge.addEventListener('dblclick', () => put(HOME, true));
+    edge.addEventListener('keydown', (e) => {
+      const to = { ArrowLeft:at - 4, ArrowRight:at + 4, Home:MIN, End:MAX, Enter:HOME }[e.key];
+      if (to === undefined) return;
+      e.preventDefault(); clearTimeout(show); put(to, true);
+    });
+    put(HOME);
+    // 開いた時に1回だけ、境目が動いて、引けることを知らせる
+    let show = 0;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) show = setTimeout(() => { put(62, true); show = setTimeout(() => put(HOME, true), 900); }, 500);
+
+    // 絵：自分のサイトでは、ここを写真（<img>）に替える。かさ・柱・台の輪かくと、壁に広がる光だけで描く
+    const cv = root.querySelector('canvas'), g = cv.getContext('2d'), d = Math.min(2, devicePixelRatio), W = 520 * d, HT = 280 * d, im = g.createImageData(W, HT);
+    const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * Math.min(1, Math.max(0, t))), soft = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const cx = 260, desk = 226, r = (y) => y > 92 && y < 162 ? 33 + (y - 92) * .33 : y >= 162 && y < 218 ? 2.4 : y >= 218 && y < 228 ? 25 + (y - 218) * .5 : 0;
+    for (let i = 0; i < W * HT; i++){
+      const x = (i % W) / d, y = Math.floor(i / W) / d, dx = x - cx, R = r(y), nx = dx / (R || 1), n = (Math.random() - .5) * 7;
+      const up = soft(1.15, .5, Math.abs(dx) / (40 + (92 - y) * .85)) * soft(-60, 92, y) * (y < 92 ? 1 : 0), down = soft(1.15, .55, Math.abs(dx) / (56 + (y - 162) * .8)) * soft(280, 162, y) * (y > 162 ? 1 : 0);
+      let c = y < desk ? mix([17, 21, 27], [236, 158, 88], .5 * Math.exp(-Math.hypot(dx, (y - 128) * 1.1) / 78) + .62 * up + .5 * down)
+        : mix([20, 18, 20], [226, 146, 80], .85 * Math.exp(-((dx / 88) ** 2) - ((y - desk) / 26) ** 2));
+      if (R && Math.abs(dx) < R + .5){
+        const e = Math.abs(nx); let k;
+        if (y < 162){ k = mix([255, 226, 176], [196, 106, 50], e ** 2.2 * .9 + ((y - 134) / 80) ** 2 * .9); k = mix(k, [120, 60, 28], .1 + .1 * Math.sin(Math.asin(Math.min(1, e)) * 34)); if (y < 94 || y > 160) k = mix(k, [90, 48, 26], .55); }   // 布のかさ。中の光で、真ん中が明るい
+        else { k = mix([176, 122, 74], [30, 22, 20], soft(-.5, .9, nx)); if (y < 218) k = mix(k, [255, 206, 140], soft(218, 162, y) * .5); }
+        c = mix(c, k, soft(0, 1.2, R + .5 - Math.abs(dx)));
+      }
+      im.data[i * 4] = c[0] + n; im.data[i * 4 + 1] = c[1] + n; im.data[i * 4 + 2] = c[2] + n; im.data[i * 4 + 3] = 255;
+    }
+    cv.width = W; cv.height = HT; g.putImageData(im, 0, 0);
+    return () => clearTimeout(show);
+  },
+}),
+
+/* ---------- 12. スプリットボタン ---------- */
+WD.item({
+  cls:'fe-ticket', h:H, name:'主なボタンと、横の小さな▼（スプリットボタン）', en:'split button', tags:['ボタン','選びなおす'], hint:'右の印を押す',
+  desc:'いちばんよく使う操作は<b>1回で押せる大きなボタン</b>にして、似た操作は横の小さな印の中へしまう。選ぶと、主なボタンの言葉が替わるだけで、まだ実行はしない。<b>押しまちがえが起きにくい</b>。送る・保存・買うなど、やり方が2〜4通りある時に。',
+  prompt:'展覧会のページの下に、入場券のスプリットボタンを付けて。左は「入場券を買う　1,800円」、右は下向きの細い山形だけのボタンで、間を1pxの線で分けて。右を押すと、上へ0.3秒で「入場券を買う・取り置きする・贈り物にする」が開き、いま選んでいる物に印を付けて。選んだら左のボタンの言葉だけを替え、左を押した時に初めて実行して。上下の矢印で選び、Esc と外を押した時に閉じて、右のボタンへフォーカスをもどして。',
+  head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500&text=0123456789.%2C&display=swap">',
+  html:`
+    <p class="dates" aria-label="4月17日から6月27日まで"><b>4.17</b><b>6.27</b></p>
+    <div class="about"><h5>余白の彫刻</h5><p role="status">10:00から18:00　月曜は休み</p></div>
+    <div class="split">
+      <button class="main" type="button"><span>入場券を買う</span><b>1,800円</b></button>
+      <button class="more" type="button" aria-label="ほかの買い方" aria-haspopup="menu" aria-expanded="false" aria-controls="fe-ticket-menu"></button>
+      <ul id="fe-ticket-menu" role="menu" aria-label="ほかの買い方" hidden>
+        <li role="menuitemradio" tabindex="-1" aria-checked="true" data-yen="1,800円" data-done="入場券を1枚、買いました"><b>入場券を買う</b><span>その場で届く</span></li>
+        <li role="menuitemradio" tabindex="-1" aria-checked="false" data-yen="当日払い" data-done="1枚、取り置きました"><b>取り置きする</b><span>入口で払う</span></li>
+        <li role="menuitemradio" tabindex="-1" aria-checked="false" data-yen="2,000円" data-done="贈り物を1つ、用意します"><b>贈り物にする</b><span>紙の券と封筒</span></li>
+      </ul>
+    </div>`,
+  css:`
+    .fe-ticket{ --ground:#e4572f; --ink:#1b0f0c; --line:#6b4a41; --ease:cubic-bezier(.2, .7, .1, 1); background:var(--ground); color:var(--ink); }
+    .fe-ticket :is(p, h5){ margin:0; }
+    /* 会期の数字を、枠いっぱいに。はみ出る所は切る */
+    .fe-ticket .dates{ position:absolute; inset:0 0 100px; overflow:hidden; }
+    .fe-ticket .dates b{ position:absolute; left:10px; top:2px; font:500 clamp(104px, 37cqw, 190px)/.8 "Inter Tight", "Helvetica Neue", Arial, sans-serif; letter-spacing:-.075em; }
+    .fe-ticket .dates b + b{ left:auto; right:14px; top:calc(2px + clamp(84px, 30cqw, 154px)); color:#fff; }
+    .fe-ticket .about{ position:absolute; left:16px; right:16px; bottom:66px; }
+    .fe-ticket h5{ font-size:21px; font-weight:900; line-height:1.3; letter-spacing:-.02em; }
+    .fe-ticket .about p{ font-size:13px; font-weight:700; line-height:1.6; }
+
+    /* ここが主役：2つのボタンを、1つの帯に見せる。間は1pxの線だけ */
+    .fe-ticket .split{ position:absolute; inset:auto 0 0; display:grid; grid-template-columns:1fr 60px; height:56px; background:var(--ink); color:#fff; }
+    .fe-ticket button{ padding:0; border:0; border-radius:0; background:none; color:inherit; cursor:pointer; transition:background-color .2s; }
+    .fe-ticket button:hover{ background:#3a2620; }
+    .fe-ticket .main{ display:flex; justify-content:space-between; align-items:center; padding:0 16px; font-size:16px; font-weight:700; }
+    .fe-ticket .main b{ font-size:13.5px; font-weight:500; }
+    .fe-ticket .more{ border-left:1px solid var(--line); }
+    .fe-ticket .more::before{ content:""; display:block; width:9px; height:9px; margin:-5px auto 0; border:solid currentColor; border-width:0 1.5px 1.5px 0; rotate:45deg; transition:rotate .3s var(--ease), translate .3s var(--ease); }
+    .fe-ticket .more[aria-expanded=true]::before{ rotate:225deg; translate:0 5px; }
+    .fe-ticket button:focus-visible{ outline:2px solid #fff; outline-offset:-5px; }
+
+    .fe-ticket ul{ position:absolute; right:0; bottom:56px; width:min(100%, 340px); margin:0; padding:0; list-style:none; border-bottom:1px solid var(--line); background:var(--ink); }
+    .fe-ticket ul[hidden]{ display:none; }
+    .fe-ticket li{ position:relative; display:flex; justify-content:space-between; align-items:center; height:50px; padding:0 16px 0 36px; cursor:pointer; }
+    .fe-ticket li + li{ border-top:1px solid var(--line); }
+    .fe-ticket li b{ font-size:15px; }
+    .fe-ticket li span{ font-size:12.5px; color:#e8d3cc; }
+    .fe-ticket li[aria-checked=true]::before{ content:""; position:absolute; left:18px; top:18px; width:4px; height:9px; border:solid var(--ground); border-width:0 2px 2px 0; rotate:42deg; }
+    .fe-ticket li:is(:hover, :focus){ outline:none; background:#4a2f27; }
+    .fe-ticket li:focus-visible{ outline:2px solid #fff; outline-offset:-3px; }
+    @media (prefers-reduced-motion:reduce){ .fe-ticket .more::before{ transition:none; } }`,
+  js:(root) => {
+    const $ = (q) => root.querySelector(q), main = $('.main'), more = $('.more'), menu = $('ul'), items = [...menu.children], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let picked = items[0], show = 0;
+
+    const open = (on, focus) => {
+      clearTimeout(show);
+      if (menu.hidden === on){
+        menu.hidden = !on; more.setAttribute('aria-expanded', String(on));
+        if (on && !still) menu.animate([{ clipPath:'inset(100% 0 0 0)' }, { clipPath:'inset(0)' }], { duration:300, easing:'cubic-bezier(.2, .7, .1, 1)' });
+      }
+      focus?.focus({ preventScroll:true });
+    };
+    const choose = (li) => {
+      picked = li;
+      items.forEach((x) => x.setAttribute('aria-checked', String(x === li)));
+      // 選んだだけでは実行しない。主なボタンの言葉を替える
+      main.firstChild.textContent = li.firstChild.textContent; main.lastChild.textContent = li.dataset.yen;
+      if (!still) main.animate([{ opacity:.2 }, { opacity:1 }], { duration:300 });
+      open(false, main);
+    };
+    main.addEventListener('click', () => { open(false); $('[role=status]').textContent = picked.dataset.done; });
+    more.addEventListener('click', () => open(menu.hidden, menu.hidden ? picked : more));
+    more.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); open(true, picked); } });
+    menu.addEventListener('click', (e) => { const li = e.target.closest('li'); if (li) choose(li); });
+    menu.addEventListener('keydown', (e) => {
+      const i = items.indexOf(document.activeElement), to = { ArrowDown:i + 1, ArrowUp:i - 1 + items.length, Home:0, End:items.length - 1 }[e.key];
+      if (to !== undefined) items[to % items.length].focus({ preventScroll:true });
+      else if (e.key === 'Enter' || e.key === ' ') choose(items[i]);
+      else { if (e.key === 'Tab') open(false); return; }   // Tab は、閉じてから次へ
+      e.preventDefault();
+    });
+    root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) open(false, more); });
+    const outside = (e) => { if (!$('.split').contains(e.target)) open(false); };
+    document.addEventListener('pointerdown', outside);
+
+    // 開いた時に1回だけ、開いて閉じるまでを見せる
+    if (!still) show = setTimeout(() => { open(true); show = setTimeout(() => open(false), 1500); }, 600);
+    return () => { clearTimeout(show); document.removeEventListener('pointerdown', outside); };
+  },
+}),
+
+] });
 })();
