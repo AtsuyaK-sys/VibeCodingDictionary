@@ -25,9 +25,9 @@ WD.item({
     .fe-price{ --ground:#e6eae9; --ink:#14242a; --sea:#0b6170; --faint:#a9b6b8; padding:14px 24px 0; background:var(--ground); color:var(--ink); font-size:12.5px; animation:fe-price-open 1.1s .25s cubic-bezier(.65, 0, .35, 1) backwards; }
     .fe-price :is(header, footer, .yen){ display:flex; justify-content:space-between; align-items:baseline; margin:0; }
     .fe-price .count{ margin-right:2px; font:400 22px/1 "Instrument Serif", "Times New Roman", serif; }
-    .fe-price .yen{ align-items:center; gap:14px; margin-top:2px; }
-    .fe-price .yen b{ font:400 clamp(42px, 14cqw, 54px)/1.15 "Instrument Serif", "Times New Roman", serif; letter-spacing:-.03em; }
-    .fe-price .yen i{ flex:1; height:1px; background:var(--ink); }
+    .fe-price .yen{ align-items:center; gap:12px; margin-top:2px; }
+    .fe-price .yen b{ font:400 calc(clamp(38px, 14cqw, 54px) * var(--fit, 1))/56px "Instrument Serif", "Times New Roman", serif; letter-spacing:-.03em; }
+    .fe-price .yen i{ flex:1; min-width:16px; height:1px; background:var(--ink); }
 
     /* --fe-price-a と -b は、2つのつまみの場所（0〜1） */
     .fe-price .chart{ position:relative; height:130px; margin-top:10px; border-bottom:1px solid var(--faint); cursor:ew-resize; touch-action:pan-y; user-select:none; -webkit-user-select:none; }
@@ -62,6 +62,7 @@ WD.item({
       if (moved === high) high.value = Math.max(high.value, +low.value + GAP);
       const from = +low.value, to = +high.value;
       root.style.setProperty('--fe-price-a', at(from)); root.style.setProperty('--fe-price-b', at(to));
+      root.style.setProperty('--fit', from >= 100000 ? .84 : 1);   // どちらも6けたの時だけ、字を少し小さくして、間の線を残す
       $('.from').textContent = yen(from); $('.to').textContent = yen(to);
       low.setAttribute('aria-valuetext', yen(from) + '円から'); high.setAttribute('aria-valuetext', yen(to) + '円まで');
       $('.count').textContent = rooms.slice((from - MIN) / STEP, (to - MIN) / STEP).reduce((a, b) => a + b, 0);
@@ -127,12 +128,12 @@ WD.item({
     const say = (row) => { root.querySelector('p').textContent = `${row.querySelector('b').textContent}、${rows().indexOf(row) + 1}番目へ`; };
 
     // ここが主役：row を to 番目へ。row は動かさずに、となりの行を反対側へ移す（つかんだ手と、キーの位置が切れない）
-    const place = (row, to) => {
+    const place = (row, to, quick = still) => {
       const all = rows(), from = all.indexOf(row), top = new Map(all.map((x) => [x, x.offsetTop]));
       if (to === from || to < 0 || to >= all.length) return false;
       if (to > from) row.before(...all.slice(from + 1, to + 1)); else row.after(...all.slice(to, from));
       // 前の場所から、いまの場所まで、すべらせる
-      for (const x of all) if (!still && !x.matches('.held') && top.get(x) !== x.offsetTop) x.animate([{ transform:`translateY(${top.get(x) - x.offsetTop}px)` }, { transform:'none' }], { duration:250, easing:EASE });
+      for (const x of all) if (!quick && !x.matches('.held') && top.get(x) !== x.offsetTop) x.animate([{ transform:`translateY(${top.get(x) - x.offsetTop}px)` }, { transform:'none' }], { duration:250, easing:EASE });
       return true;
     };
 
@@ -169,10 +170,11 @@ WD.item({
 
     // 開いた時に1回だけ、いちばん下の行を1つ上へ動かして見せる
     const show = async () => {
-      const row = list.lastElementChild;
-      intro = row.animate([{ transform:'none' }, { transform:'translateY(-100%)' }], { delay:500, duration:800, easing:'cubic-bezier(.65, 0, .35, 1)' });
+      const row = list.lastElementChild, move = (x, to, delay, duration) => x.animate([{ transform:'none' }, { transform:`translateY(${to}%)` }], { delay, duration, easing:'cubic-bezier(.65, 0, .35, 1)', fill:'forwards' });
+      const both = [move(row, -100, 700, 900), move(row.previousElementSibling, 100, 1000, 350)];   // 半分まで来たら、となりの行がよけて、空いた所へ入る
+      intro = { cancel:() => both.forEach((x) => x.cancel()) };
       row.classList.add('held');
-      try { await intro.finished; place(row, 2); } catch { /* 途中で触られた時 */ }
+      try { await both[0].finished; place(row, 2, true); intro.cancel(); } catch { /* 途中で触られた時 */ }
       if (held?.row !== row) row.classList.remove('held');
       intro = null;
     };
@@ -185,52 +187,63 @@ WD.item({
 WD.item({
   cls:'fe-edit', h:H, name:'その場で書き直す（インライン編集）', en:'inline editing (click to edit)', tags:['書き直し','写真'], hint:'題や日付を押す',
   desc:'見えている字を押すと、<b>同じ場所・同じ大きさのまま、書きこめる欄に変わる</b>。<kbd>Enter</kbd> で決まり、<kbd>Esc</kbd> で前の字にもどる。題や日付を1つだけ直したい時に。ふだんから細い下線を付けて、書き直せる字だと分かるようにしておく。',
-  prompt:'写真集の画面で、題・場所・日付を、その場で書き直せるようにして。字を押すと、同じ書体と大きさの入力欄に変わり、中の字を全部選んで。Enter か「決める」で保存、Esc か「やめる」で元の字にもどして。空のまま決めたら、元の字を残して。終わったら、押した字にフォーカスをもどして。ふだんは灰色の細い下線、書いている間は青い線にして。',
+  prompt:'写真集の画面で、題・場所・日付を、その場で書き直せるようにして。字を押すと、同じ書体と大きさの入力欄に変わり、中の字を全部選んで。Enter か「決める」で保存、Esc か「やめる」で元の字にもどして。空のまま決めたら、元の字を残して。長い題は字を小さくして1行に収め、残りの字数も出して。ふだんは灰色の細い線、書く間は青い線に。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500&display=swap">',
   html:`
     <canvas role="img" aria-label="朝の光がさす、アーチの回廊の写真"></canvas>
     <div class="words">
-      <p class="title" data-label="題" data-max="8"><button type="button">回廊、朝</button></p>
+      <p class="title" data-label="題" data-max="14"><button type="button">回廊、朝</button></p>
       <p data-label="場所" data-max="8"><button type="button">西の修道院</button></p>
-      <p data-label="日付" data-max="10"><button type="button">2027年6月5日</button></p>
+      <p data-label="日付" data-max="12"><button type="button">2027年6月5日</button></p>
     </div>
     <p class="credit">午前の建物　全12点のうち3</p>
-    <div class="act" hidden><button class="no" type="button">やめる</button><button class="ok" type="button">決める</button></div>`,
+    <div class="act" hidden><span aria-live="polite"></span><button class="no" type="button">やめる</button><button class="ok" type="button">決める</button></div>`,
   css:`
     .fe-edit{ --ink:#1c2630; --blue:#1d5f8a; --line:#b4bfc6; background:#f6f8f9; color:var(--ink); }
     .fe-edit canvas{ display:block; width:100%; height:126px; object-fit:cover; }
-    .fe-edit .words{ display:grid; grid-template-columns:1fr 1fr; gap:0 20px; padding:4px 20px 0; }
-    .fe-edit .words p{ margin:0; }
+    .fe-edit .words{ display:grid; grid-template-columns:1fr 126px; gap:0 16px; padding:4px 20px 0; }
+    .fe-edit .words p{ position:relative; margin:0; }
     .fe-edit .title{ grid-column:1 / -1; }
 
-    /* ここが主役：ふだんの字（button）と、書きこむ欄（input）を、同じ書体・大きさ・高さ・余白にする。替わっても、字が動かない */
-    .fe-edit .words :is(button, input){ display:block; width:100%; height:44px; margin:0; padding:0; border:0; border-bottom:1px solid var(--line); border-radius:0; background:none; color:inherit; font:500 14px/43px "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; text-align:left; }
-    .fe-edit .title :is(button, input){ height:52px; font:500 31px/51px "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.02em; }
-    .fe-edit .words button{ cursor:text; transition:border-color .2s; }
+    /* ここが主役：ふだんの字（button）と、書きこむ欄（input）を、同じ書体・大きさ・高さ・余白にする。替わっても、字は動かず、線だけが横へのびる */
+    .fe-edit .words :is(button, input){ display:block; width:100%; height:44px; margin:0; padding:0; overflow:hidden; border:0; border-bottom:1px solid var(--line); border-radius:0; background:none; color:inherit; font:500 min(16px, calc((100cqw - 182px) / var(--n, 6)))/43px "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; text-align:left; white-space:nowrap; }
+    .fe-edit .words p:last-child :is(button, input){ font-size:16px; }
+    .fe-edit .title :is(button, input){ height:52px; font:500 min(31px, calc((100cqw - 40px) / var(--n, 8)))/51px "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.02em; }
+    .fe-edit .words button{ width:fit-content; cursor:text; transition:border-color .2s; }
     .fe-edit .words button:hover{ border-color:var(--blue); }
     .fe-edit .words button[hidden]{ display:none; }
-    .fe-edit .words input{ border-color:var(--blue); box-shadow:0 1px 0 var(--blue); caret-color:var(--blue); }
+    .fe-edit .words input{ border-color:transparent; caret-color:var(--blue); }
     .fe-edit .words input::selection{ background:#c6dfee; }
+    .fe-edit .words p:has(input)::after{ content:""; position:absolute; inset:auto 0 0; height:2px; background:var(--blue); transform-origin:0 0; animation:fe-edit-line .5s cubic-bezier(.2, .7, .1, 1) backwards; }
+    @keyframes fe-edit-line{ from{ transform:scaleX(.3); } }
+    .fe-edit .words .show:not(:focus){ background:linear-gradient(#c6dfee, #c6dfee) 0 50% / var(--mark) 74% no-repeat; animation:fe-edit-mark .5s cubic-bezier(.65, 0, .35, 1) backwards; }   /* 見本で、ひとりでに開いた時の「全部選んだ」印 */
+    @keyframes fe-edit-mark{ from{ background-size:0 74%; } }
     .fe-edit .words .saved{ animation:fe-edit-saved .9s cubic-bezier(.2, .7, .1, 1); }
     @keyframes fe-edit-saved{ from{ color:var(--blue); border-color:var(--blue); } }
 
     .fe-edit :is(.credit, .act){ position:absolute; left:20px; right:20px; bottom:6px; height:44px; margin:0; }
     .fe-edit .credit{ font-size:12px; line-height:44px; color:#52626d; }
-    .fe-edit .act{ display:flex; justify-content:flex-end; gap:4px; background:#f6f8f9; }
+    .fe-edit .act{ display:flex; align-items:center; gap:4px; background:#f6f8f9; }
+    .fe-edit .act span{ flex:1; font-size:12.5px; }
+    .fe-edit .full span{ color:#a5381b; font-weight:700; }
     .fe-edit .act[hidden]{ display:none; }
     .fe-edit .act button{ width:88px; height:44px; padding:0; border:0; border-radius:0; background:none; font-size:13.5px; font-weight:700; cursor:pointer; }
     .fe-edit .act .ok{ background:var(--blue); color:#fff; }
-    .fe-edit .words input:focus-visible{ outline:none; }   /* 青い線と、えらばれた字で分かる */
+    .fe-edit .words input:focus-visible{ outline:none; }   /* 枠の代わりに、青い線を太くする */
+    .fe-edit .words p:has(input:focus-visible)::after{ height:4px; }
     .fe-edit button:focus-visible{ outline:2px solid var(--blue); outline-offset:2px; }
-    @media (prefers-reduced-motion:reduce){ .fe-edit .words .saved{ animation:none; } }`,
+    @media (prefers-reduced-motion:reduce){ .fe-edit .words :is(.saved, .show, p)::after, .fe-edit .words :is(.saved, .show){ animation:none !important; } }`,
   js:(root) => {
     const act = root.querySelector('.act'), words = root.querySelector('.words');
-    let now = null;   // 書き直している所 { text, input }
+    let now = null, timer = 0;   // now：書き直している所 { text, input }
+    // 長い題は、字を小さくして1行に収める。残りの字数も出す
+    const fit = (p, text) => { p.style.setProperty('--n', Math.max(p.matches('.title') ? 8 : 6, text.length)); const left = p.dataset.max - text.length; act.firstChild.textContent = left ? `あと${left}字` : `${p.dataset.max}字まで`; act.classList.toggle('full', !left); };
     const open = (text, focus = true) => {
-      close(true);
+      close(true); clearTimeout(timer);
       const input = document.createElement('input'), p = text.parentElement;
       input.value = text.textContent; input.maxLength = p.dataset.max; input.setAttribute('aria-label', p.dataset.label);
-      text.hidden = true; text.classList.remove('saved'); p.append(input); act.hidden = false;
+      text.hidden = true; text.classList.remove('saved'); p.append(input); act.hidden = false; fit(p, input.value);
+      input.addEventListener('input', () => fit(p, input.value));
       now = { text, input };
       if (focus){ input.focus({ preventScroll:true }); input.select(); }
     };
@@ -238,6 +251,7 @@ WD.item({
       if (!now) return;
       const { text, input } = now, value = input.value.trim(); now = null;
       if (save && value && value !== text.textContent){ text.textContent = value; text.classList.add('saved'); }
+      fit(text.parentElement, text.textContent);
       text.hidden = false; input.remove(); act.hidden = true;
       if (back) text.focus({ preventScroll:true });
     };
@@ -251,7 +265,9 @@ WD.item({
     act.addEventListener('click', (e) => { if (e.target.matches('button')) close(e.target.matches('.ok'), true); });
     // ほかの所を押した時は、書いた字を残して閉じる
     root.addEventListener('focusout', (e) => { if (now && document.hasFocus() && !root.contains(e.relatedTarget)) close(true); });
-    open(words.querySelector('button'), false);   // 見本なので、はじめから題を開いておく
+    // 開いた時に1回だけ：字が、その場で欄に変わるところを見せる
+    const show = () => { const text = words.querySelector('button'), wide = text.offsetWidth; open(text, false); now.input.classList.add('show'); now.input.style.setProperty('--mark', wide + 'px'); };
+    timer = setTimeout(show, 900);
 
     // 絵：自分のサイトでは、ここを写真（<img>）に替える。奥へ重なるアーチを、うすい階調の面だけで描く
     const cv = root.querySelector('canvas'), g = cv.getContext('2d'), W = 520, HT = 126;
@@ -268,6 +284,7 @@ WD.item({
       if (k === 7){ const s = g.createLinearGradient(0, top, 0, HT); s.addColorStop(0, '#fbe3b4'); s.addColorStop(1, '#fff6e2'); arch(0); g.fillStyle = s; g.fill(); }
     }
     for (let i = 0; i < 14000; i++){ g.fillStyle = `rgba(${i % 2 ? '0, 0, 0' : '255, 255, 255'}, ${Math.random() * .06})`; g.fillRect(Math.random() * W, Math.random() * HT, 1, 1); }   // 写真の粒
+    return () => clearTimeout(timer);
   },
 }),
 
@@ -275,7 +292,7 @@ WD.item({
 WD.item({
   cls:'fe-mention', h:H, name:'@で人を呼ぶ入力欄（メンション）', en:'@mention autocomplete', tags:['書きこみ','知らせる'], hint:'名前を選ぶ',
   desc:'文の途中で<b>「@」を打つと、呼べる人の候補が出る</b>。続けて読みを打つとしぼられ、<kbd>↑</kbd><kbd>↓</kbd> と <kbd>Enter</kbd> で選べる。選んだ名前には色が付き、その人に知らせが届く。図面や書類の横の書きこみ、チームの日誌に。',
-  prompt:'設計事務所の図面への書きこみ欄で、@ を打ったら、担当の4人の候補をすぐ下に出して。続けて打った字で、名前と読みがなからしぼって。上下の矢印で選び、Enter か Tab で決まり、Esc で閉じて。選んだ名前にはうすい朱色の地を付け、1回で名前ごと消えるように。変換中の Enter では決めないで。書きこんだら、だれに届いたかを出して。',
+  prompt:'図面への書きこみ欄で、@ を打ったら、担当の4人が下からせり上がるように。2列2段で、名字を大きく、名前と担当を小さく。続けて打った字で、名前と読みがなからしぼって。上下の矢印で選び、Enter か Tab で決まり、Esc で閉じて。選んだ名前はうすい朱色の地で、途中で行を分けず、1回で丸ごと消えるように。変換中の Enter では決めないで。',
   html:`
     <svg class="plan" viewBox="0 80 520 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <g fill="none" stroke="currentColor">
@@ -287,86 +304,93 @@ WD.item({
         <circle cx="196" cy="100" r="15" stroke-width=".8"/>
       </g>
     </svg>
-    <div class="pin" aria-hidden="true">3</div>
+    <i class="pin" aria-hidden="true">3</i>
     <div class="sheet">
       <div class="field">
         <div class="paint" aria-hidden="true"></div>
         <textarea role="combobox" aria-label="図面への書きこみ。@で担当の人を呼ぶ" aria-autocomplete="list" aria-expanded="false" aria-controls="fe-mention-list" placeholder="@ で、担当を呼ぶ"></textarea>
       </div>
-      <p role="status"></p><button class="send" type="button">書きこむ</button>
       <ul id="fe-mention-list" role="listbox" aria-label="担当の人" hidden>
-        <li role="option" id="fe-mention-1" data-yomi="ほしのみつき"><b>星野みつき</b><span>構造</span></li>
-        <li role="option" id="fe-mention-2" data-yomi="はやかわけい"><b>早川けい</b><span>設備</span></li>
-        <li role="option" id="fe-mention-3" data-yomi="もりたあおい"><b>森田あおい</b><span>照明</span></li>
-        <li role="option" id="fe-mention-4" data-yomi="みうらなお"><b>三浦なお</b><span>庭</span></li>
+        <li role="option" id="fe-mention-1" data-yomi="ほしのみつき"><b>星野</b><span>みつき</span><small>構造</small></li>
+        <li role="option" id="fe-mention-2" data-yomi="はやかわけい"><b>早川</b><span>けい</span><small>設備</small></li>
+        <li role="option" id="fe-mention-3" data-yomi="もりたあおい"><b>森田</b><span>あおい</span><small>照明</small></li>
+        <li role="option" id="fe-mention-4" data-yomi="みうらなお"><b>三浦</b><span>なお</span><small>庭</small></li>
       </ul>
+      <div class="send"><p role="status"></p><button type="button">書きこむ</button></div>
     </div>`,
   css:`
-    .fe-mention{ --paper:#dfe4e4; --ink:#13262e; --line:#b9c4c6; --mark:#d2411f; background:var(--paper); color:var(--ink); }
+    .fe-mention{ --paper:#d9dfdf; --ink:#13262e; --line:#c2cbcc; --mark:#d2411f; --size:clamp(21px, 7.4cqw, 28px); background:var(--paper); color:var(--ink); }
     .fe-mention .plan{ position:absolute; inset:0; width:100%; height:100%; color:#4d626b; }
-    .fe-mention .pin{ position:absolute; left:calc(50% - 31px); top:46px; display:grid; place-items:center; width:24px; height:24px; margin:-12px; border-radius:50%; background:var(--mark); color:#fff; font-size:12.5px; font-weight:700; line-height:1; }
-    .fe-mention .pin::after{ content:""; position:absolute; left:50%; top:100%; width:1px; height:22px; background:var(--mark); }
-    .fe-mention .sheet{ position:absolute; left:14px; right:14px; top:80px; height:128px; background:#fff; }
+    /* 図面の1か所から、書きこみまで、朱色の線を下ろす */
+    .fe-mention .pin{ position:absolute; left:20px; top:22px; width:26px; height:26px; border-radius:50%; background:var(--mark); color:#fff; font:700 13px/26px "Zen Kaku Gothic New", "Hiragino Sans", sans-serif; text-align:center; }
+    .fe-mention .pin::after{ content:""; position:absolute; left:12.5px; top:100%; width:1px; height:240px; background:var(--mark); }
 
+    .fe-mention .sheet{ position:absolute; inset:auto 0 0; background:#fff; box-shadow:0 200px 0 #fff; }
     /* ここが主役：入力欄の後ろに、同じ書体・同じ大きさの字をすき通らせて重ね、名前の所だけ地の色を付ける */
-    .fe-mention .field{ position:relative; height:76px; }
-    .fe-mention :is(.paint, textarea){ position:absolute; inset:0; width:100%; height:100%; margin:0; padding:6px 14px; border:0; border-radius:0; overflow:hidden auto; scrollbar-width:none; background:none; font:500 20px/32px "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; letter-spacing:-.01em; white-space:pre-wrap; overflow-wrap:anywhere; resize:none; }
-    .fe-mention .paint{ color:transparent; pointer-events:none; }
-    .fe-mention mark{ padding:2px 0; background:linear-gradient(var(--mark), var(--mark)) 0 100% / 100% 1px no-repeat #fbdcd2; color:transparent; }
-    .fe-mention textarea{ color:var(--ink); caret-color:var(--mark); }
+    .fe-mention .field{ position:relative; overflow:hidden; }
+    .fe-mention :is(.paint, textarea){ width:100%; margin:0; padding:12px 20px 8px; border:0; border-radius:0; background:none; font:500 var(--size)/1.4 "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; letter-spacing:-.02em; white-space:pre-wrap; word-break:keep-all; overflow-wrap:anywhere; }   /* keep-all：言葉の途中で行を分けない */
+    .fe-mention .paint{ position:absolute; inset:0 0 auto; color:transparent; pointer-events:none; }
+    .fe-mention mark{ padding:3px 0; background:linear-gradient(var(--mark), var(--mark)) 0 100% / 100% 2px no-repeat #fbdcd2; color:transparent; }
+    .fe-mention textarea{ position:absolute; inset:0; height:100%; overflow:hidden auto; scrollbar-width:none; color:var(--ink); caret-color:var(--mark); resize:none; }
     .fe-mention textarea::placeholder{ color:#5a6a70; }
-    .fe-mention textarea:focus-visible{ outline:2px solid var(--ink); outline-offset:0; }
+    .fe-mention .field::before{ content:""; position:absolute; z-index:1; inset:0 0 auto; height:12px; background:#fff; }   /* 4行目から先で、上のはしに切れた字を見せない */
+    .fe-mention textarea:focus-visible{ outline:none; }
+    .fe-mention .field:has(:focus-visible)::after{ content:""; position:absolute; z-index:1; inset:0; border:2px solid var(--ink); pointer-events:none; }
 
-    .fe-mention p{ position:absolute; left:14px; bottom:0; margin:0; font-size:12.5px; font-weight:700; line-height:44px; }
-    .fe-mention .send{ position:absolute; right:0; bottom:0; width:96px; height:44px; padding:0; border:0; border-radius:0; background:var(--ink); color:#fff; font-size:13.5px; font-weight:700; cursor:pointer; }
-    .fe-mention .send:focus-visible{ outline:2px solid var(--mark); outline-offset:2px; }
+    .fe-mention ul{ display:grid; grid-template-rows:repeat(2, 60px); grid-auto-flow:column; grid-auto-columns:1fr; margin:0; padding:0; list-style:none; }
+    .fe-mention :is(ul, li, .send)[hidden]{ display:none; }
+    .fe-mention li{ display:grid; grid-template-columns:auto 1fr; align-content:center; column-gap:8px; padding:0 0 0 20px; border-top:1px solid var(--line); cursor:pointer; }
+    .fe-mention li:nth-child(n + 3){ border-left:1px solid var(--line); }
+    .fe-mention li b{ grid-row:span 2; font-size:30px; font-weight:900; line-height:36px; letter-spacing:-.04em; }
+    .fe-mention li :is(span, small){ font-size:12px; font-weight:700; line-height:17px; }
+    .fe-mention li small{ font-weight:500; }
+    .fe-mention li[aria-selected=true]{ border-color:var(--mark); background:var(--mark); color:#fff; }
 
-    .fe-mention .field:has([aria-expanded=true]) ~ :is(p, .send){ visibility:hidden; }   /* 候補の後ろから、はみ出て見えないように */
-
-    .fe-mention ul{ position:absolute; z-index:1; inset:76px 0 auto; max-height:120px; margin:0; padding:0; overflow-y:auto; scrollbar-width:thin; list-style:none; border-top:1px solid var(--ink); background:#fff; box-shadow:0 18px 30px -14px rgb(19 38 46 / .4); }
-    .fe-mention ul[hidden], .fe-mention li[hidden]{ display:none; }
-    .fe-mention li{ display:flex; align-items:center; justify-content:space-between; height:44px; padding:0 14px; border-bottom:1px solid var(--line); cursor:pointer; }
-    .fe-mention li b{ font-size:15.5px; font-weight:500; }
-    .fe-mention li span{ font-size:12.5px; }
-    .fe-mention li[aria-selected=true]{ background:var(--ink); color:#fff; }`,
+    .fe-mention .send{ display:flex; justify-content:space-between; height:52px; padding-left:20px; border-top:1px solid var(--line); }
+    .fe-mention p{ margin:0; font-size:15px; font-weight:700; line-height:51px; }
+    .fe-mention button{ width:112px; padding:0; border:0; border-radius:0; background:var(--ink); color:#fff; font-size:14px; font-weight:700; cursor:pointer; }
+    .fe-mention button:focus-visible{ outline:2px solid #fff; outline-offset:-5px; }`,
   js:(root) => {
-    const $ = (q) => root.querySelector(q), area = $('textarea'), paint = $('.paint'), list = $('ul'), note = $('p');
-    const people = [...list.children], nameOf = (li) => li.querySelector('b').textContent;
-    const called = `@(?:${people.map(nameOf).join('|')})`;
-    let found = [], on = 0, at = 0;
+    const $ = (q) => root.querySelector(q), area = $('textarea'), paint = $('.paint'), list = $('ul'), note = $('p'), sheet = $('.sheet'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const people = [...list.children], nameOf = (li) => li.children[0].textContent + li.children[1].textContent;
+    const called = `@\u2060?(?:${people.map(nameOf).join('|')})`;   // \u2060：@ と名前の間で行を分けない、幅の無い字
+    let found = [], on = 0, at = 0, tall = 0;
 
-    // 呼んだ名前の後ろに、色を付ける
-    const color = () => {
+    const update = () => {
+      // 呼んだ名前の後ろに、色を付ける
       paint.replaceChildren(...area.value.split(new RegExp(`(${called})`)).map((text, i) => {
         if (i % 2 === 0) return text;
         const m = document.createElement('mark'); m.textContent = text; return m;
       }), '\u200b');
-      paint.scrollTop = area.scrollTop;
-    };
-    const show = () => {
+      // 欄は、2行から3行まで、字に合わせてのびる。4行目からは、中で送る
+      const line = parseFloat(getComputedStyle(paint).lineHeight);
+      $('.field').style.height = 20 + Math.min(3, Math.max(2, Math.round((paint.offsetHeight - 20) / line))) * line + 'px';
+      if (area.selectionStart === area.value.length) area.scrollTop = area.scrollHeight;
+      follow();
+      // 候補
       people.forEach((li) => { li.hidden = !found.includes(li); li.setAttribute('aria-selected', String(li === found[on])); });
-      list.hidden = !found.length; area.setAttribute('aria-expanded', String(!!found.length));
-      if (!found.length) return area.removeAttribute('aria-activedescendant');
-      const li = found[on], end = li.offsetTop + li.offsetHeight;
-      area.setAttribute('aria-activedescendant', li.id);
-      if (li.offsetTop < list.scrollTop) list.scrollTop = li.offsetTop;   // 選んでいる人が見える所まで、候補の中だけを送る
-      if (end > list.scrollTop + list.clientHeight) list.scrollTop = end - list.clientHeight;
+      list.hidden = !found.length; $('.send').hidden = !!found.length; area.setAttribute('aria-expanded', String(!!found.length));
+      if (found.length) area.setAttribute('aria-activedescendant', found[on].id); else area.removeAttribute('aria-activedescendant');
+      // 高さが変わった分だけ、下からせり上がる
+      const before = tall; tall = sheet.offsetHeight;
+      if (before && before !== tall && !still) sheet.animate([{ transform:`translateY(${tall - before}px)` }, { transform:'none' }], { duration:350, easing:'cubic-bezier(.2, .7, .1, 1)' });
     };
-    const close = () => { found = []; show(); };
+    const follow = () => { paint.style.transform = `translateY(${-area.scrollTop}px)`; };
+    const close = () => { if (found.length){ found = []; update(); } };
     // カーソルのすぐ前が「@…」なら、名前か読みが合う人を出す
     const look = () => {
       const m = area.value.slice(0, area.selectionStart).match(/@([^\s@]*)$/), word = m ? m[1] : '';
       found = m && !people.some((li) => nameOf(li) === word) ? people.filter((li) => nameOf(li).includes(word) || li.dataset.yomi.startsWith(word)) : [];
-      on = 0; at = m ? m.index : 0; list.scrollTop = 0; show();
+      on = 0; at = m ? m.index : 0; update();
     };
     const choose = (li) => {
       area.focus({ preventScroll:true });
-      area.setRangeText(`@${nameOf(li)} `, at, area.selectionStart, 'end');
-      close(); color();
+      area.setRangeText(`@\u2060${nameOf(li)} `, at, area.selectionStart, 'end');
+      found = []; update();
     };
 
-    area.addEventListener('input', () => { note.textContent = ''; color(); look(); });
-    area.addEventListener('scroll', () => { paint.scrollTop = area.scrollTop; });
+    area.addEventListener('input', () => { note.textContent = ''; look(); });
+    area.addEventListener('scroll', follow);
     area.addEventListener('click', look);
     area.addEventListener('blur', close);
     area.addEventListener('keydown', (e) => {
@@ -381,21 +405,23 @@ WD.item({
       else if (e.key === 'Enter' || e.key === 'Tab') return e.preventDefault(), choose(found[on]);
       else if (e.key === 'Escape') return close();
       else return;
-      e.preventDefault(); show();
+      e.preventDefault(); update();
     });
     list.addEventListener('pointerdown', (e) => e.preventDefault());   // 候補を押しても、入力欄からフォーカスを外さない
     list.addEventListener('click', (e) => { const li = e.target.closest('li'); if (li) choose(li); });
-    $('.send').addEventListener('click', () => {
-      const names = [...new Set(area.value.match(new RegExp(called, 'g')))].map((x) => x.slice(1));
+    $('button').addEventListener('click', () => {
+      const names = [...new Set(area.value.match(new RegExp(called, 'g')))].map((x) => x.replace(/^@\u2060?/, ''));
       if (!area.value.trim()) return area.focus({ preventScroll:true });
       note.textContent = names.length > 1 ? `${names.length}人に通知しました` : names.length ? `${names[0]}さんに通知` : '書きこみました';
-      area.value = ''; color(); close();
+      area.value = ''; update();
     });
 
-    // 見本なので、@ を打った所から始める
+    // 見本なので、@ を打った所から始める。候補は、少し待ってからせり上がる
     area.value = '壁を30cm下げたい。@';
     area.setSelectionRange(area.value.length, area.value.length);
-    color(); look();
+    update();
+    const timer = setTimeout(look, still ? 0 : 600), resize = new ResizeObserver(update); resize.observe(root);
+    return () => { clearTimeout(timer); resize.disconnect(); };
   },
 }),
 
@@ -429,9 +455,9 @@ WD.item({
     .fe-crop .frame i{ position:absolute; z-index:1; width:44px; height:44px; margin:-22px; touch-action:none; cursor:nwse-resize; }
     .fe-crop .frame i[data-x="1"]{ left:100%; } .fe-crop .frame i[data-y="1"]{ top:100%; }
     .fe-crop .frame i:nth-child(2), .fe-crop .frame i:nth-child(3){ cursor:nesw-resize; }
-    .fe-crop .frame i::after{ content:""; position:absolute; inset:19px 5px 5px 19px; border:solid #fff; border-width:3px 0 0 3px; }
+    .fe-crop .frame i::after{ content:""; position:absolute; inset:22px 4px 4px 22px; border:solid #fff; border-width:3px 0 0 3px; }
     .fe-crop .frame i:nth-child(2){ rotate:90deg; } .fe-crop .frame i:nth-child(3){ rotate:-90deg; } .fe-crop .frame i:nth-child(4){ rotate:180deg; }
-    .fe-crop .frame:focus-visible{ outline:2px solid var(--sand); outline-offset:5px; }
+    .fe-crop .frame:focus-visible{ outline:3px solid var(--sand); outline-offset:-6px; box-shadow:inset 0 0 0 3px var(--dark); }   /* 写真のはしでも切れないよう、枠の内側に */
 
     .fe-crop .mini{ position:absolute; left:14px; bottom:9px; width:46px; height:46px; border-radius:var(--round); transition:transform .5s var(--ease), border-radius .3s var(--ease); }
     .fe-crop .tool{ display:flex; align-items:center; gap:4px; height:64px; padding:0 14px 0 72px; }
@@ -525,7 +551,7 @@ WD.item({
 WD.item({
   cls:'fe-vase', h:H, name:'色とサイズの見本から選ぶ', en:'variant selector (color swatches and sizes)', tags:['通販','在庫'], hint:'色と高さを選ぶ',
   desc:'色は<b>丸い見本</b>、サイズは<b>並んだ数字</b>から選ぶ。選ぶたびに写真も替わり、その色で売り切れのサイズは、斜めの線で<b>選ぶ前に分かる</b>。器・服・家具の商品ページに。見本の色だけでは伝わらないので、色の名前も字で出す。',
-  prompt:'花器の商品ページで、釉薬の色4つと高さ4つを選べるようにして。色は丸い見本、高さは大きな数字で、どちらも本物の radio で作って。選んだら0.5秒で写真をなめらかに替えて。その色に無い高さは、数字をうすくして斜めの線を引き、押せなくして。選んでいた高さが無くなったら、選び直しを頼んで。両方決まるまで、かごのボタンは押せないように。',
+  prompt:'花器の商品ページで、釉薬の色4つと高さ4つを選べるようにして。色は丸い見本、高さは大きな数字で、どちらも本物の radio で作って。選んだら0.5秒で写真をなめらかに替え、花器の大きさは高さと同じ割合に。その色に無い高さは、うすい数字に斜めの線を引き、押せなくして。入れた後のボタンは「かごを見る」に替え、取り消しは別に。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho&text=朝の花器&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&text=0123456789%2C&display=swap">',
   html:`
     <div class="photo" role="img" aria-label="ろくろ目のある花器の写真"></div>
@@ -540,13 +566,13 @@ WD.item({
       </fieldset>
       <p class="color"></p>
     </div>
-    <fieldset class="sizes"><legend>高さ（cm）</legend>
-      <label><input type="radio" name="fe-vase-size" value="12"><b>12</b></label>
-      <label><input type="radio" name="fe-vase-size" value="18"><b>18</b></label>
-      <label><input type="radio" name="fe-vase-size" value="24" checked><b>24</b></label>
-      <label><input type="radio" name="fe-vase-size" value="30"><b>30</b></label>
+    <fieldset class="sizes"><legend>高さ</legend><span aria-hidden="true">高さ</span>
+      <label><input type="radio" name="fe-vase-size" value="12"><b>12</b>cm</label>
+      <label><input type="radio" name="fe-vase-size" value="18"><b>18</b>cm</label>
+      <label><input type="radio" name="fe-vase-size" value="24" checked><b>24</b>cm</label>
+      <label><input type="radio" name="fe-vase-size" value="30"><b>30</b>cm</label>
     </fieldset>
-    <div class="buy"><p role="status"></p><button type="button">かごに入れる</button></div>`,
+    <div class="buy"><p role="status"></p><button class="undo" type="button" hidden>取り消す</button><button class="go" type="button">かごに入れる</button></div>`,
   css:`
     .fe-vase{ --ink:#23282b; --ease:cubic-bezier(.2, .7, .1, 1); background:#e4e7e6; color:var(--ink); }
     .fe-vase .photo{ position:relative; height:172px; overflow:hidden; }
@@ -567,7 +593,9 @@ WD.item({
     .fe-vase .color{ line-height:1.4; }
 
     .fe-vase .sizes{ position:absolute; left:18px; right:18px; top:172px; }
-    .fe-vase .sizes label{ flex:1; height:52px; font:400 27px/1 "Instrument Serif", "Times New Roman", serif; }
+    .fe-vase .sizes > span{ width:34px; font-size:12.5px; line-height:52px; }
+    .fe-vase .sizes label{ flex:1; grid-auto-flow:column; place-content:center; align-items:baseline; gap:2px; height:52px; font-size:12px; line-height:52px; }
+    .fe-vase .sizes b{ font:400 27px/52px "Instrument Serif", "Times New Roman", serif; }
     .fe-vase .sizes label::before{ content:""; position:absolute; left:0; right:0; top:0; height:3px; background:var(--ink); transform:scaleX(0); transition:transform .35s var(--ease); }
     .fe-vase .sizes label:has(:checked)::before{ transform:none; }
 
@@ -577,14 +605,16 @@ WD.item({
     .fe-vase .sizes :disabled{ cursor:not-allowed; }
     .fe-vase label:has(:focus-visible){ outline:2px solid var(--ink); outline-offset:-2px; }
 
-    .fe-vase .buy{ position:absolute; inset:auto 0 0; display:flex; align-items:center; justify-content:space-between; height:56px; padding:0 0 0 18px; background:var(--ink); color:#eef1f0; }
-    .fe-vase button{ align-self:stretch; width:124px; padding:0; border:0; border-left:1px solid #596164; border-radius:0; background:none; color:#fff; font-size:13.5px; font-weight:700; cursor:pointer; transition:background-color .2s; }
+    .fe-vase .buy{ position:absolute; inset:auto 0 0; display:flex; align-items:center; justify-content:space-between; height:56px; padding:0 0 0 18px; background:var(--ink); color:#eef1f0; white-space:nowrap; }
+    .fe-vase button[hidden]{ display:none; }
+    .fe-vase .buy .undo{ width:auto; margin-right:auto; padding:0 8px; border:0; font-weight:500; text-decoration:underline; text-underline-offset:5px; }
+    .fe-vase button{ align-self:stretch; flex:none; width:112px; padding:0; border:0; border-left:1px solid #596164; border-radius:0; background:none; color:#fff; font-size:13.5px; font-weight:700; cursor:pointer; transition:background-color .2s; }
     .fe-vase button:enabled:hover{ background:#3c4448; }
     .fe-vase button:disabled{ color:#a9b1b2; cursor:not-allowed; }
     .fe-vase button:focus-visible{ outline:2px solid #fff; outline-offset:-5px; }
     @media (prefers-reduced-motion:reduce){ .fe-vase *, .fe-vase ::before{ transition:none !important; } }`,
   js:(root) => {
-    const $ = (q) => root.querySelector(q), button = $('button'), note = $('[role=status]'), cart = new Set(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const $ = (q) => root.querySelector(q), button = $('.go'), undo = $('.undo'), note = $('[role=status]'), cart = new Map(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const price = { 12:9800, 18:16500, 24:24000, 30:36000 };
     const stock = { 青磁:{ 12:3, 18:2, 24:5 }, 白磁:{ 12:6, 18:4, 24:1, 30:2 }, 辰砂:{ 18:1, 30:1 }, 黒釉:{ 12:2, 24:3, 30:1 } };   // 書いていない高さは売り切れ
     const now = () => [$('.colors :checked').value, $('.sizes :checked')?.value];
@@ -594,18 +624,24 @@ WD.item({
       root.querySelectorAll('.sizes input').forEach((x) => { x.disabled = !stock[color][x.value]; if (x.disabled) x.checked = false; });
       const size = now()[1], inCart = cart.has(color + size); height = size || height;
       $('.price b').textContent = price[height].toLocaleString('ja-JP'); $('.color').textContent = color;
-      note.textContent = inCart ? 'かごに入れました' : size ? `${size}cm　残り${stock[color][size]}点` : lost ? `${lost.value}cmは、売り切れです` : '高さを選んでください';
-      button.disabled = !size; button.textContent = inCart ? 'かごから出す' : size ? 'かごに入れる' : '高さを選ぶ';
+      note.textContent = inCart ? '入れました' : size ? `${size}cm　残り${stock[color][size]}点` : lost ? `${lost.value}cmは、売り切れです` : '高さを選んでください';
+      undo.hidden = !inCart;
+      button.disabled = !size; button.textContent = inCart ? 'かごを見る' : size ? 'かごに入れる' : '高さを選ぶ';
     };
     root.addEventListener('change', () => { update(); draw(); });
-    button.addEventListener('click', () => { const key = now().join(''); if (!cart.delete(key)) cart.add(key); update(); });
+    button.addEventListener('click', () => {
+      const key = now().join('');
+      if (!cart.has(key)){ cart.set(key, price[now()[1]]); return update(); }   // 続けて2回押しても、取り消しにはならない
+      note.textContent = `${cart.size}点 ${[...cart.values()].reduce((a, b) => a + b).toLocaleString('ja-JP')}円`;
+    });
+    undo.addEventListener('click', () => { cart.delete(now().join('')); update(); button.focus({ preventScroll:true, focusVisible:false }); });
 
     // 絵：自分のサイトでは、ここを、色ごとの写真（<img>）に替える。輪かくの半径 r(y) だけを決めて、回した形に光を当てる
     const glaze = { 青磁:[[44, 62, 60], [186, 206, 194]], 白磁:[[104, 106, 108], [240, 238, 232]], 辰砂:[[38, 10, 14], [168, 58, 46]], 黒釉:[[14, 14, 18], [82, 82, 86]] };
     const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * Math.min(1, Math.max(0, t)));
     const soft = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
     const draw = () => {
-      const [dark, light] = glaze[now()[0]], d = Math.min(2, devicePixelRatio), W = 520 * d, HT = 172 * d, k = .5 + height / 60, cx = 188, foot = 160, tall = 148 * k;
+      const [dark, light] = glaze[now()[0]], d = Math.min(2, devicePixelRatio), W = 520 * d, HT = 172 * d, k = height / 30, cx = 188, foot = 160, tall = 148 * k;
       const r = (t) => t < 0 || t > 1 ? 0 : k * (t < .16 ? 15 + 9 * (1 - t / .16) ** 2 : 15 + 38 * Math.sin(Math.min(1, (t - .16) / .84) * 2.3) ** 1.3);
       const cv = document.createElement('canvas'), g = cv.getContext('2d'), im = g.createImageData(W, HT); cv.width = W; cv.height = HT;
       for (let i = 0; i < W * HT; i++){
@@ -679,7 +715,8 @@ WD.item({
     .fe-guide label:has(:checked)::after{ opacity:1; }
     .fe-guide .night{ position:absolute; right:20px; bottom:20px; height:44px; padding:0 14px; border:1px solid var(--ink); }
     .fe-guide .night[aria-pressed=true]{ background:var(--ink); color:#fff; }
-    .fe-guide :is(button, label):is(:focus-visible, :has(:focus-visible)){ outline:2px solid var(--ink); outline-offset:-4px; }
+    .fe-guide button:focus-visible{ outline:2px solid var(--ink); outline-offset:-4px; }
+    .fe-guide label:has(:focus-visible){ outline:2px solid var(--ink); outline-offset:3px; }
 
     /* ここが主役：明るい所は、1枚の透明な四角。外側へ広がる大きな影が、ほかを暗くする */
     .fe-guide .spot{ position:absolute; box-shadow:0 0 0 1px var(--amber), 0 0 0 700px rgb(18 20 22 / .8); transition:left .5s var(--ease), top .5s var(--ease), width .5s var(--ease), height .5s var(--ease); }
@@ -711,27 +748,28 @@ WD.item({
       $('.tip p').textContent = steps[n][1]; $('.tip span').textContent = `${n + 1}/${steps.length}`;
       next.textContent = n === steps.length - 1 ? 'はじめる' : 'つぎへ';
       place();
-      if (!still) tip.animate([{ opacity:0 }, { opacity:0, offset:.45 }, { opacity:1 }], { duration:550, easing:'ease-out' });   // 光が着くころに、説明を出す
+      if (!still) tip.animate([{ opacity:0 }, { opacity:1 }], { delay:now ? 480 : 0, duration:220, fill:'backwards' });   // 光が着いてから、説明を出す
     };
-    const start = () => { spot.hidden = tip.hidden = false; app.inert = true; step(0); };
+    // 暗い所を押した後でも効くように、Esc は、案内の間だけページ全体で受ける（ほかの所を使っている時は、受けない）
+    const esc = (e) => { const r = root.getBoundingClientRect(), f = document.activeElement; if (e.key === 'Escape' && r.bottom > 0 && r.top < innerHeight && (f.contains(root) || root.contains(f))) quit(); };
+    const start = () => { spot.hidden = tip.hidden = false; app.inert = true; document.addEventListener('keydown', esc); step(0); };
     const quit = () => {
       if (now < 0) return;
       const inside = tip.contains(document.activeElement);
-      now = -1; spot.hidden = tip.hidden = true; app.inert = false;
+      now = -1; spot.hidden = tip.hidden = true; app.inert = false; document.removeEventListener('keydown', esc);
       if (inside) $('.help').focus({ preventScroll:true });   // 消えるボタンから、次に押せる所へ
       // 本物では、ここで localStorage に「見た」と残し、次からは出さない
     };
     next.addEventListener('click', () => now < steps.length - 1 ? step(now + 1) : quit());
     $('.quit').addEventListener('click', quit);
     $('.help').addEventListener('click', () => { start(); next.focus({ preventScroll:true }); });
-    root.addEventListener('keydown', (e) => { if (e.key === 'Escape') quit(); });
 
     const level = $('.level input'), show = () => { $('output').textContent = level.value; $('.level').style.setProperty('--at', level.value / 100); };
     level.addEventListener('input', show); show();
     $('.night').addEventListener('click', (e) => { const b = e.currentTarget; b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); });
     const resize = new ResizeObserver(place); resize.observe(root);   // 幅が変わっても、光がずれないように
     start();
-    return () => resize.disconnect();
+    return () => { resize.disconnect(); document.removeEventListener('keydown', esc); };
   },
 }),
 
@@ -767,7 +805,7 @@ WD.item({
 
     .fe-news main{ padding:24px 20px 0; }
     .fe-news main span{ font-size:13.5px; }
-    .fe-news main b{ display:block; margin-left:-4px; font:400 clamp(96px, 35cqw, 150px)/.98 "Bodoni Moda", Didot, "Times New Roman", serif; letter-spacing:-.055em; }
+    .fe-news main b{ display:block; margin-left:-4px; font:400 clamp(96px, 35cqw, 126px)/.98 "Bodoni Moda", Didot, "Times New Roman", serif; letter-spacing:-.055em; }
     .fe-news main p{ margin:14px 0 0; font-size:13.5px; }
 
     /* 一覧は、上のはしから開く */
@@ -775,7 +813,7 @@ WD.item({
     .fe-news section[hidden]{ display:none; }
     .fe-news .sum{ display:flex; flex-direction:column; align-items:flex-start; padding:8px 0 0 20px; font-size:12.5px; }
     .fe-news .sum b{ margin-left:-3px; font:400 84px/84px "Bodoni Moda", Didot, "Times New Roman", serif; letter-spacing:-.05em; }
-    .fe-news .all{ height:52px; margin:auto 0 0; padding:0; font-size:12.5px; line-height:1.4; text-align:left; text-decoration:underline; text-underline-offset:5px; text-decoration-thickness:1px; white-space:nowrap; }
+    .fe-news .all{ height:52px; margin:auto 0 0 -8px; padding:0 8px; font-size:12.5px; line-height:1.4; text-align:left; text-decoration:underline; text-underline-offset:5px; text-decoration-thickness:1px; white-space:nowrap; }
     .fe-news .all:disabled{ visibility:hidden; }
     .fe-news ul{ margin:0; padding:0 16px 0 14px; overflow-y:auto; scrollbar-width:thin; overscroll-behavior:contain; list-style:none; }
     .fe-news li + li{ border-top:1px solid #aebfb5; }
@@ -829,138 +867,203 @@ WD.item({
       before = before ? null : unread; count();
       $('.say').textContent = before ? '全部読んだことにしました' : '元にもどしました';
     });
-    root.addEventListener('keydown', (e) => { if (e.key === 'Escape') open(false); });
+    // ひとりでに開いた後でも効くように、Esc はページ全体で受ける（見えていて、ほかの所を使っていない時だけ）
+    const esc = (e) => { const r = root.getBoundingClientRect(), f = document.activeElement; if (e.key === 'Escape' && r.bottom > 0 && r.top < innerHeight && (f.contains(root) || root.contains(f))) open(false); };
+    document.addEventListener('keydown', esc);
     const outside = (e) => { if (!panel.contains(e.target) && !bell.contains(e.target)) open(false, false); };
     document.addEventListener('pointerdown', outside);
     count();
     if (still){ arrive(); open(true); } else show();
-    return () => document.removeEventListener('pointerdown', outside);
+    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', esc); };
   },
 }),
 
 /* ---------- 9. メガメニュー ---------- */
 WD.item({
-  cls:'fe-mega', h:H, name:'大きく開くメニュー（メガメニュー）', en:'mega menu with safe triangle', tags:['ナビゲーション','品ぞろえ'], hint:'分類にのせる',
-  desc:'上の分類にのせると、<b>中の品目がまとめて大きく開く</b>。カーソルが斜めに動いて、となりの分類の上を通っても、下へ向かっている間は切りかわらない。品ぞろえの多い店に。指では押して、キーでは <kbd>↓</kbd> と <kbd>Esc</kbd> で使える。',
-  prompt:'香りの店に、大きく開くメニューを付けて。「香水・部屋・湯・贈り物」にのせると、4つの品目が大きな明朝で開くように。カーソルの進む向きを前へのばし、開いた面に当たる時は、となりの分類の上でも0.25秒待ってから切りかえて。外れたら0.3秒後に閉じて。押しても開き、左右の矢印で分類を、下の矢印で中へ移り、Esc で閉じてフォーカスをもどして。',
-  head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho&text=あいおぐけさせっとなぬのみりれん三体入券包古名小屋庫庭手料方書朝本水油浴湯灯煙物白石蜜贈部雨霧香&display=swap">',
+  cls:'fe-mega', h:H, w:1000, name:'大きく開くメニュー（メガメニュー）', en:'mega menu with safe triangle', tags:['ナビゲーション','品ぞろえ'], hint:'分類にのせる',
+  desc:'上の分類にのせると、<b>見出しで分けた品目と写真が、横いっぱいにまとめて開く</b>。品目にのせると写真と一言が替わる。カーソルが斜めに動いて、となりの分類の上を通っても切りかわらない。品ぞろえの多い店に。指では押して、キーでは矢印と <kbd>Esc</kbd> で使える。',
+  prompt:'香りの店に、横いっぱいに開くメニューを付けて。「香水・部屋・湯・贈り物」にのせると、見出しで分けた6つの品目と写真が開き、品目にのせると写真と一言が替わるように。カーソルの向きを前へのばし、開いた面に当たる時は、となりの分類の上でも0.25秒待って。面から外れたら0.3秒後に閉じて。押しても開き、矢印で移り、Esc で閉じて。',
+  head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho&text=あいうくけさそつでとなのまりれろんアィイオデヘボル一万三二五入円千古名塩夜子小屋布庫庭書朝本柚梨檜水海湯灯煙物白石組苔蜜贈赤道部雨霧青香&display=swap">',
   html:`
-    <div class="photo"><canvas role="img" aria-label="うすい赤の香水びんの写真"></canvas></div>
-    <p class="name">雨のあとの庭</p>
+    <div class="page"><canvas role="img" aria-label="選んだ品物の写真"></canvas><p class="name">雨のあとの庭</p></div>
     <nav aria-label="品目">
       <div class="heads">
         <button type="button" aria-expanded="false" aria-controls="fe-mega-drop">香水</button><button type="button" aria-expanded="false" aria-controls="fe-mega-drop">部屋</button><button type="button" aria-expanded="false" aria-controls="fe-mega-drop">湯</button><button type="button" aria-expanded="false" aria-controls="fe-mega-drop">贈り物</button><i></i>
       </div>
-      <div class="drop" id="fe-mega-drop" hidden></div>
+      <div class="drop" id="fe-mega-drop" hidden>
+        <div class="lead"><b></b><p></p></div>
+        <div class="lists"></div>
+        <p class="word"></p>
+        <div class="photo" aria-hidden="true"></div>
+      </div>
     </nav>
-    <svg class="ghost" viewBox="0 0 16 22" aria-hidden="true"><path d="M1.5 1.500v16l4-3.8 2.6 6 2.7-1.2-2.6-5.800h5.600z"/></svg>`,
+    <svg class="ghost" viewBox="0 0 16 22" aria-hidden="true"><path d="M1.5 1.5v16l4-3.8 2.6 6 2.7-1.2-2.6-5.8h5.6z"/></svg>`,
   css:`
-    .fe-mega{ --ink:#2c1a20; --paper:#e9e2e3; --rose:#8c2f45; --ease:cubic-bezier(.2, .7, .1, 1); --mincho:"Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; background:#cfc6c8; color:var(--ink); }
-    .fe-mega .photo{ position:absolute; inset:0; overflow:hidden; }
-    .fe-mega canvas{ position:absolute; right:0; top:0; width:520px; height:280px; }
-    .fe-mega .name{ position:absolute; left:24px; top:72px; margin:0; writing-mode:vertical-rl; font:400 27px/1.2 var(--mincho); letter-spacing:.06em; white-space:nowrap; }
-    .fe-mega button, .fe-mega a{ color:inherit; font-family:var(--mincho); text-decoration:none; }
-    .fe-mega .heads{ position:relative; z-index:2; display:flex; padding:0 8px; background:var(--paper); }
-    .fe-mega .heads button{ flex:1; height:50px; padding:0; border:0; border-radius:0; background:none; font-size:16px; cursor:pointer; }
-    /* いま開いている分類の下を、細い線がすべって移る */
-    .fe-mega .heads i{ position:absolute; left:0; bottom:0; width:100px; height:1px; background:var(--rose); transform-origin:0 0; transform:translateX(var(--x, 0px)) scaleX(var(--w, 0)); transition:transform .4s var(--ease); }
+    .fe-mega{ --ink:#2c1a20; --paper:#ece5e5; --rose:#8c2f45; --line:#cdbfc2; --ease:cubic-bezier(.2, .7, .1, 1); --mincho:"Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; background:#c9bfc2; color:var(--ink); }
+    .fe-mega .page{ position:absolute; inset:0; }
+    .fe-mega .page canvas{ width:100%; height:100%; object-fit:cover; object-position:100% 50%; }
+    .fe-mega .page::after{ content:""; position:absolute; inset:0; background:var(--ink); opacity:0; transition:opacity .45s; }
+    .fe-mega.open .page::after{ opacity:.4; } .fe-mega.open .name{ visibility:hidden; }
+    .fe-mega .name{ position:absolute; left:22px; top:66px; margin:0; writing-mode:vertical-rl; font:400 28px/1.2 var(--mincho); letter-spacing:.04em; white-space:nowrap; }
+    .fe-mega :is(button, a, .lead b){ color:inherit; font-family:var(--mincho); font-weight:400; text-decoration:none; }
 
-    .fe-mega .drop{ position:absolute; z-index:1; inset:50px 0 0; padding:0; border:0; }
-    .fe-mega .drop[hidden]{ display:none; }
-    .fe-mega ul{ width:min(66%, 290px); height:100%; margin:0; padding:10px 0 0 24px; list-style:none; background:var(--paper); }
-    .fe-mega a{ display:block; height:50px; border-bottom:1px solid #c3b4b8; font-size:21px; line-height:49px; transition:padding .3s var(--ease), color .2s; }
-    .fe-mega li:last-child a{ border:0; }
-    .fe-mega a:hover, .fe-mega a:focus-visible{ padding-left:10px; color:var(--rose); }
-    .fe-mega :is(button, a):focus-visible{ outline:2px solid var(--rose); outline-offset:-4px; }
-    .fe-mega .ghost{ position:absolute; z-index:3; left:0; top:0; width:16px; height:22px; fill:var(--ink); stroke:#fff; stroke-width:1.2; opacity:0; pointer-events:none; }`,
+    .fe-mega nav{ position:absolute; inset:0 0 auto; background:var(--paper); }
+    .fe-mega .heads{ position:relative; display:flex; border-bottom:1px solid var(--line); }
+    .fe-mega .heads button{ flex:1; height:44px; padding:0; border:0; border-radius:0; background:none; font-size:16px; cursor:pointer; }
+    /* いま開いている分類の下を、細い線がすべって移る */
+    .fe-mega .heads i{ position:absolute; left:0; bottom:-1px; width:100px; height:2px; background:var(--rose); transform-origin:0 0; transform:translateX(var(--x, 0px)) scaleX(var(--w, 0)); transition:transform .4s var(--ease); }
+
+    /* 開く面：横いっぱい。高さは中身の分だけにして、下のページを残す（そこへ出れば閉じる） */
+    .fe-mega .drop{ position:absolute; inset:100% 0 auto; display:grid; grid-template:"lists photo" 166px "word photo" 34px / 1fr 30cqw; column-gap:6px; padding-left:16px; background:var(--paper); }
+    .fe-mega .drop[hidden], .fe-mega .lead{ display:none; }
+    .fe-mega .lists{ grid-area:lists; display:grid; grid-template-columns:1fr 1fr; column-gap:8px; }
+    .fe-mega .lists p{ margin:0; font-size:12px; font-weight:700; line-height:34px; color:var(--rose); }
+    .fe-mega ul{ margin:0; padding:0; list-style:none; }
+    .fe-mega a{ display:block; height:44px; border-top:1px solid var(--line); font-size:clamp(13.5px, 4.7cqw, 19px); line-height:43px; white-space:nowrap; transition:color .2s; }
+    .fe-mega a.on{ color:var(--rose); box-shadow:inset 0 1px 0 var(--rose); }
+    .fe-mega .word{ grid-area:word; margin:0; border-top:1px solid var(--line); font-size:12.5px; line-height:33px; white-space:nowrap; }
+    .fe-mega .photo{ grid-area:photo; position:relative; overflow:hidden; }
+    .fe-mega .photo canvas{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+    .fe-mega button:focus-visible{ outline:2px solid var(--rose); outline-offset:-3px; }
+    .fe-mega a:focus-visible{ outline:2px solid var(--rose); outline-offset:2px; }
+    .fe-mega .ghost{ position:absolute; left:0; top:0; width:16px; height:22px; fill:var(--ink); stroke:#fff; stroke-width:1.2; opacity:0; pointer-events:none; }
+
+    /* 広い画面：分類の名前を大きく出して、品目を2列、写真を1枚 */
+    @container (min-width:760px){
+      .fe-mega .heads{ padding-left:28px; } .fe-mega .heads button{ flex:none; width:112px; }
+      .fe-mega .drop{ grid-template:"lead lists photo" 166px "word lists photo" 34px / minmax(0, 1fr) 38cqw 28cqw; column-gap:24px; padding-left:40px; }
+      .fe-mega .lead{ grid-area:lead; display:block; } .fe-mega .lead b{ display:block; margin:18px 0 0 -4px; font-size:min(76px, 7.6cqw); line-height:1.1; letter-spacing:-.04em; white-space:nowrap; } .fe-mega .lead p{ margin:10px 0 0; font-size:13px; white-space:nowrap; }
+      .fe-mega .lists{ column-gap:24px; } .fe-mega .word{ border:0; font-weight:700; color:var(--rose); }
+      .fe-mega .name{ left:40px; top:auto; bottom:28px; writing-mode:horizontal-tb; font-size:60px; line-height:1; letter-spacing:-.03em; }
+    }
+    @media (prefers-reduced-motion:reduce){ .fe-mega .heads i, .fe-mega .page::after, .fe-mega a{ transition:none; } }`,
   js:(root) => {
-    const $ = (q) => root.querySelector(q), nav = $('nav'), heads = [...root.querySelectorAll('.heads button')], panel = $('.drop'), line = $('.heads i');
+    const $ = (q) => root.querySelector(q), nav = $('nav'), heads = [...root.querySelectorAll('.heads button')], drop = $('.drop'), line = $('.heads i');
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches, EASE = 'cubic-bezier(.2, .7, .1, 1)';
-    const goods = [['雨のあとの庭', '古い書庫', '白い朝', '煙と蜜'], ['灯り', '霧', 'お香', '石の香り'], ['入浴料', 'せっけん', '体の油', '手ぬぐい'], ['小さな三本', '名入れ', '包み方', '香りの券']];
+    // 分類ごとに：一言、見出し、品目3つ、見出し、品目3つ。品目は「名前|一言|写真に置く物:色」
+    const menu = [
+      ['肌の上で、ゆっくり変わる。', '葉と木', '雨のあとの庭|ぬれた葉と、冷たい石|bottle:c85a6c', '古い書庫|革の背と、かわいた紙|bottle:b8702c', '苔の道|土と、朝のしめり気|bottle:6f8a52', '花と果実', '白い朝|洗った布と、白い花|bottle:d8cba0', '煙と蜜|消した火と、濃い蜜|bottle:c98a24', '青い梨|かじった時の、青さ|bottle:a8b24c'],
+      ['帰った時の、部屋の空気。', '火をともす', '夜のろうそく|四十時間、静かに燃える|candle:e6d8c4', '赤いろうそく|冬の、樹脂と丁子|candle:9c3a3a', '灯りの二つ組|食卓と、枕もとに|candle:e6d8c4 candle:8a94a0', '吹きかける', '部屋の霧|三吹きで、ひと部屋|tall:b9c6c4', '布の霧|カーテンと、寝具に|tall:cfa9b0', '香りの石|火を使わず、玄関に|stone:d6cec6'],
+      ['湯気に、香りをとかす。', '湯に入れる', '檜の湯|けずりたての、木の香り|tall:c2b36a', '柚子の湯|冬至の夜の、一本|tall:dba83a', '海の塩|ひとつかみで、よくとける|jar:e8e2dc', '洗う・ぬる', '石けん|泡が細かく、すぐ流れる|stone:e2dac8', 'ボディオイル|湯上がりの、ぬれた肌に|bottle:cf9440', 'ヘアオイル|毛先に、二てき|vial:b98a4a'],
+      ['箱を開けた時に、まず香る。', '組み合わせ', '小さな三本|はじめての人へ|vial:c85a6c vial:b8702c vial:6f8a52', '灯りと香り|引っこしの祝いに|candle:e6d8c4 vial:c85a6c', '湯の二本|檜と柚子を、ひと箱に|tall:c2b36a tall:dba83a', 'えらび方', '五千円まで|小さなびんから|vial:a8b24c', '一万円まで|びんと、ろうそく|bottle:d8cba0', '名入れ|びんの底に、細い字で|bottle:c85a6c'],
+    ];
     let now = -1, timer = 0, openedAt = 0, path = [];
 
+    const look = (a) => {   // 品目にのせると、写真と一言が替わる
+      if (!a || a.matches('.on')) return;
+      const [, word, photo] = a.dataset.item.split('|'), box = $('.photo'), old = [...box.children];
+      root.querySelectorAll('a.on').forEach((x) => x.classList.remove('on')); a.classList.add('on');
+      $('.word').textContent = word;
+      const cv = paint(box.clientWidth, box.clientHeight, photo); box.append(cv);
+      cv.animate([{ opacity:0 }, { opacity:1 }], { duration:old.length && !still ? 400 : 0 }).onfinish = () => old.forEach((x) => x.remove());
+    };
     const open = (n) => {
-      clearTimeout(timer);
+      clearTimeout(timer); timer = 0;
       if (n === now) return;
       const first = now < 0; now = n; openedAt = performance.now();
       heads.forEach((b, i) => b.setAttribute('aria-expanded', String(i === n)));
-      panel.hidden = n < 0;
+      drop.hidden = n < 0; root.classList.toggle('open', n >= 0);
       line.style.setProperty('--w', n < 0 ? 0 : (heads[n].offsetWidth - 24) / 100);
       if (n < 0) return;
       line.style.setProperty('--x', heads[n].offsetLeft + 12 + 'px');
-      panel.innerHTML = `<ul>${goods[n].map((x) => `<li><a href="#">${x}</a></li>`).join('')}</ul>`;
+      const [lead, ...rest] = menu[n], list = (k) => `<div><p>${rest[k]}</p><ul>${rest.slice(k + 1, k + 4).map((x) => `<li><a href="#" data-item="${x}">${x.split('|')[0]}</a></li>`).join('')}</ul></div>`;
+      $('.lead b').textContent = heads[n].textContent; $('.lead p').textContent = lead; $('.lists').innerHTML = list(0) + list(4);
+      look($('a'));
       if (still) return;
-      if (first) panel.firstChild.animate([{ clipPath:'inset(0 0 100% 0)' }, { clipPath:'inset(0)' }], { duration:450, easing:EASE });
-      panel.querySelectorAll('a').forEach((a, i) => a.animate([{ opacity:0, transform:'translateY(8px)' }, { opacity:1, transform:'none' }], { delay:i * 35, duration:350, easing:EASE, fill:'backwards' }));
+      if (first) drop.animate([{ clipPath:'inset(0 0 100% 0)' }, { clipPath:'inset(0)' }], { duration:500, easing:EASE });
+      drop.querySelectorAll('.lead, .lists > div').forEach((x, i) => x.animate([{ opacity:0, transform:'translateY(10px)' }, { opacity:1, transform:'none' }], { delay:i * 60, duration:400, easing:EASE, fill:'backwards' }));
     };
     const later = (n, ms) => { clearTimeout(timer); timer = setTimeout(() => open(n), ms); };
 
     // ここが主役：少し前の位置から、いまの位置への向きを前へのばす。開いた面の上のふちに当たれば、「中へ向かっている」
     const aiming = () => {
-      const [a, b] = [path[0], path.at(-1)], r = panel.getBoundingClientRect();
+      const [a, b] = [path[0], path.at(-1)], r = drop.getBoundingClientRect();
       if (now < 0 || !a || b.y - a.y < 1) return false;
       const x = b.x + (b.x - a.x) * (r.top - b.y) / (b.y - a.y);
       return x > r.left && x < r.right;
     };
-    nav.addEventListener('pointermove', (e) => {
+    root.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;
-      stop(); path = [...path.slice(-4), { x:e.clientX, y:e.clientY }];
+      stop();
+      if (!nav.contains(e.target)){ path = []; if (now >= 0 && !timer) later(-1, 300); return; }   // 面の外へ出たら、0.3秒後に閉じる
+      path = [...path.slice(-4), { x:e.clientX, y:e.clientY }]; look(e.target.closest('a'));
       const n = heads.indexOf(e.target.closest('.heads button'));
-      if (n < 0 || n === now) return clearTimeout(timer);
-      if (aiming()) later(n, 250); else open(n);   // 止まったら、0.25秒後に切りかわる
+      if (n < 0 || n === now){ clearTimeout(timer); timer = 0; }
+      else if (aiming()) later(n, 250); else open(n);   // 止まったら、0.25秒後に切りかわる
     });
-    nav.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse'){ path = []; later(-1, 300); } });
+    root.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse'){ path = []; later(-1, 300); } });
 
     heads.forEach((b, i) => b.addEventListener('click', () => { stop(); if (now !== i) open(i); else if (performance.now() - openedAt > 400) open(-1); }));   // のせて開いた直後に押しても、閉じない
     nav.addEventListener('keydown', (e) => {
-      const links = [...panel.querySelectorAll('a')], h = heads.indexOf(document.activeElement), l = links.indexOf(document.activeElement);
-      const go = (el) => { e.preventDefault(); el?.focus({ preventScroll:true }); };
+      const links = [...drop.querySelectorAll('a')], h = heads.indexOf(document.activeElement), l = links.indexOf(document.activeElement);
+      const go = (el) => { e.preventDefault(); el?.focus({ preventScroll:true }); }, side = { ArrowRight:1, ArrowLeft:-1 }[e.key];
       stop();
-      if (e.key === 'Escape' && now >= 0){ const back = heads[now]; open(-1); go(back); }
-      if (h >= 0 && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')){ const n = (h + (e.key === 'ArrowRight' ? 1 : heads.length - 1)) % heads.length; if (now >= 0) open(n); go(heads[n]); }
-      if (h >= 0 && e.key === 'ArrowDown'){ open(h); go(panel.querySelector('a')); }
-      if (l >= 0 && e.key === 'ArrowDown') go(links[Math.min(l + 1, links.length - 1)]);
+      if (h >= 0 && side){ const n = (h + side + heads.length) % heads.length; if (now >= 0) open(n); go(heads[n]); }
+      if (h >= 0 && e.key === 'ArrowDown'){ open(h); go($('a')); }
+      if (l >= 0 && side) go(links[l + side * 3]);   // となりの列へ
+      if (l >= 0 && e.key === 'ArrowDown') go(links[l + 1]);
       if (l >= 0 && e.key === 'ArrowUp') go(links[l - 1] || heads[now]);
     });
+    drop.addEventListener('focusin', (e) => look(e.target.closest('a')));
     nav.addEventListener('focusout', (e) => { if (e.relatedTarget && !nav.contains(e.relatedTarget)) open(-1); });
-    panel.addEventListener('click', (e) => {   // 見本なので、ページは移らずに、題だけ替える
+    drop.addEventListener('click', (e) => {   // 見本なので、ページは移らずに、後ろの品物だけ替える
       const a = e.target.closest('a'); if (!a) return;
-      e.preventDefault(); $('.name').textContent = a.textContent;
+      e.preventDefault(); show(a.dataset.item);
       const back = heads[now]; open(-1); back.focus({ preventScroll:true, focusVisible:false });
     });
     const outside = (e) => { if (!nav.contains(e.target)) open(-1); };
-    document.addEventListener('pointerdown', outside);
+    const esc = (e) => {   // カーソルで開いた時も、Esc で閉じる（ほかの所を使っている時は、受けない）
+      const f = document.activeElement, r = root.getBoundingClientRect(), back = heads[now];
+      if (e.key !== 'Escape' || !back || r.bottom < 0 || r.top > innerHeight || !(f.contains(root) || root.contains(f))) return;
+      stop(); open(-1); if (nav.contains(f)) back.focus({ preventScroll:true });
+    };
+    document.addEventListener('pointerdown', outside); document.addEventListener('keydown', esc);
+
+    // 絵：自分のサイトでは、ここを写真（<img>）に替える。輪かくの半径 r(v) だけを決めて、すき通った回転体にする
+    const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * Math.min(1, Math.max(0, t))), soft = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, bell = (x, w) => Math.exp(-((x / w) ** 2));
+    const glass = (tall, full, neck, body, from, to, cap) => ({ tall, full, cap, r:(v) => v < 0 || v > tall ? 0 : v < from ? neck : neck + (body - neck) * soft(from, to, v) - Math.max(0, v - tall + 6) * .7 });
+    const shapes = { bottle:glass(128, 46, 11, 46, 14, 32, [40, 17]), vial:glass(104, 38, 9, 28, 12, 26, [30, 13]), tall:glass(150, 60, 8, 26, 16, 58, [22, 11]), jar:glass(80, 22, 38, 38, 0, 1), candle:{ ...glass(80, 30, 38, 38, 0, 1), fire:1 }, stone:{ tall:42, full:0, r:(v) => 44 * Math.max(0, 1 - Math.abs((v - 21) / 21) ** 2.4) ** .5, dull:1 } };
+    const paint = (w, h, photo, right = 0) => {
+      const cv = document.createElement('canvas'), g = cv.getContext('2d'), d = Math.min(2, devicePixelRatio), W = cv.width = Math.round(w * d), HT = cv.height = Math.round(h * d), im = g.createImageData(W, HT), all = photo.split(' ');
+      const s = right ? 1 : Math.min(.94, w / [104, 156, 188][all.length - 1]), gap = Math.min(w / (all.length + .35), 84 * s), floor = h - 58, foot = h - 32;
+      const set = all.map((x, i) => { const [k, c] = x.split(':'); return { ...shapes[k], cx:(right ? w - right : w / 2) + (i - (all.length - 1) / 2) * gap, c:[0, 2, 4].map((n) => parseInt(c.slice(n, n + 2), 16)) }; });
+      for (let i = 0; i < W * HT; i++){
+        const x = (i % W) / d, y = Math.floor(i / W) / d, n = (Math.random() - .5) * 8;
+        let c = y < floor ? mix([188, 176, 180], [224, 214, 215], x / w * .6 + y / h * .4) : mix([164, 150, 155], [198, 186, 189], (y - floor) / 58);
+        for (const o of set){   // 床に落ちる、すき通った色と影。火のある物は、壁も明るく
+          const q = (x - o.cx) / s; c = mix(c, o.c, (o.dull ? 0 : .5) * bell(q + 74, 66) * bell(y - foot, 8)); c = mix(c, [84, 68, 76], .55 * bell(q + 34, 48) * bell(y - foot - 1, 4));
+          if (o.fire) c = mix(c, [255, 214, 150], .62 * Math.exp(-Math.hypot(q, (y - foot) / s + 68) / 52));
+        }
+        for (const o of set){
+          const v = (y - foot) / s + o.tall, q = (x - o.cx) / s, R = o.r(v), e = Math.abs(q / (R || 1)), nx = q / (R || 1), full = v > o.full;
+          if (R && Math.abs(q) < R + .5){
+            let k = full ? mix(o.c, o.c.map((z) => z * .36), o.dull ? soft(-.5, 1, nx) * .7 + soft(20, 38, v) * .3 : e ** 3) : mix(c, [150, 134, 140], .14 + e ** 4 * .7);
+            if (full) k = mix(k, o.dull ? [255, 252, 246] : o.c.map((z) => z * .4 + 153), bell(nx + .4, .26) * (o.dull ? soft(24, 4, v) * .6 : soft(o.full, o.tall - 8, v) * .7));
+            if (o.fire) k = mix(k, [255, 236, 190], bell(q, 26) * bell(v - 30, 26) * .75 + bell(q, 2.6) * bell(v - 17, 8) * (full ? 0 : 3));   // 炎と、その下のすけた明るさ
+            if (!o.dull){ k = mix(k, [255, 252, 250], bell(nx - .68, .055) * .8 + bell(nx + .82, .03) * .4); if (Math.abs(v - o.full) < .9) k = mix(k, [255, 240, 236], .55); }
+            c = mix(c, k, soft(0, 1.2, (R - Math.abs(q)) * s + .5));
+          }
+          if (o.cap && v > -o.cap[0] && v < 3 && Math.abs(q) < o.cap[1]) c = mix([40, 28, 32], [150, 132, 138], bell(q / o.cap[1] - .42, .26));   // ふた
+        }
+        for (let j = 0; j < 3; j++) im.data[i * 4 + j] = c[j] + n;
+        im.data[i * 4 + 3] = 255;
+      }
+      g.putImageData(im, 0, 0); return cv;
+    };
+    const show = (item) => { const [name, , photo] = item.split('|'), w = root.clientWidth, cv = paint(w, 280, photo, w < 640 ? 62 + 14 * photo.split(' ').length : 200), old = $('.page canvas'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', `${name}の写真`); old.replaceWith(cv); $('.name').textContent = name; };
+    show(menu[0][2]);
 
     // 開いた時に1回だけ：「贈り物」から左下へ、となりの分類の上を斜めに通る動きを見せる
-    const ghost = $('.ghost'); let show = null;
-    const stop = () => { show?.cancel(); show = null; };
+    const ghost = $('.ghost'); let demo = null;
+    const stop = () => { demo?.cancel(); demo = null; };
     open(3);
     if (!still){
-      const w = root.clientWidth, at = (x, y) => `translate(${x}px, ${y}px)`;
-      show = ghost.animate([{ transform:at(w - 42, 22), opacity:0 }, { transform:at(w - 42, 22), opacity:1, offset:.2 }, { transform:at(w - 42, 22), opacity:1, offset:.35, easing:'cubic-bezier(.4, 0, .3, 1)' }, { transform:at(76, 126), opacity:1, offset:.8 }, { transform:at(76, 126), opacity:0 }], { delay:500, duration:2200 });
+      const box = root.getBoundingClientRect(), at = (el, x, y) => { const r = el.getBoundingClientRect(); return { transform:`translate(${r.left - box.left + r.width * x}px, ${r.top - box.top + r.height * y}px)` }; }, goal = root.querySelectorAll('a')[1];
+      const from = at(heads[3], .5, .4), to = at(goal, .5, .4);
+      demo = ghost.animate([{ ...from, opacity:0 }, { ...from, opacity:1, offset:.15 }, { ...from, opacity:1, offset:.3, easing:'cubic-bezier(.4, 0, .8, .8)' }, { ...at(heads[2], .1, .85), opacity:1, offset:.48, easing:'cubic-bezier(.2, .4, .3, 1)' }, { ...to, opacity:1, offset:.72 }, { ...to, opacity:0 }], { delay:500, duration:2200 });
+      setTimeout(() => demo && look(goal), 2100);
     }
-
-    // 絵：自分のサイトでは、ここを写真（<img>）に替える。輪かくの半径 r(y) だけを決めて、すき通った回転体にする
-    const cv = $('canvas'), g = cv.getContext('2d'), d = Math.min(2, devicePixelRatio), W = 520 * d, HT = 280 * d, im = g.createImageData(W, HT);
-    const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * Math.min(1, Math.max(0, t))), soft = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, bell = (x, w) => Math.exp(-((x / w) ** 2));
-    const cx = 469, r = (y) => y < 118 || y > 246 ? 0 : y < 132 ? 11 : y < 150 ? 11 + 35 * soft(132, 150, y) : y > 240 ? 46 - (y - 240) * .7 : 46;
-    for (let i = 0; i < W * HT; i++){
-      const x = (i % W) / d, y = Math.floor(i / W) / d, R = r(y), nx = (x - cx) / (R || 1), e = Math.abs(nx), n = (Math.random() - .5) * 8;
-      let c = y < 222 ? mix([190, 178, 182], [222, 212, 213], (x - 180) / 420 + y / 900) : mix([164, 150, 155], [196, 184, 187], (y - 222) / 58);
-      c = mix(c, [176, 60, 82], .55 * bell(x - cx + 78, 72) * bell(y - 247, 8)); c = mix(c, [92, 74, 82], .5 * bell(x - cx + 40, 50) * bell(y - 246, 4));   // すき通って、床に落ちる赤い光
-      if (R && e < 1 + .5 / R){
-        const full = y > 164;
-        let k = full ? mix([206, 96, 112], [92, 20, 42], e ** 3) : mix(c, [150, 134, 140], .14 + e ** 4 * .7);
-        if (full) k = mix(k, [246, 184, 180], bell(nx + .4, .24) * soft(164, 236, y) * .75);
-        k = mix(k, [255, 252, 250], bell(nx - .68, .055) * .85 + bell(nx + .82, .03) * .4);
-        if (Math.abs(y - 164.5) < .9) k = mix(k, [255, 214, 210], .6);
-        c = mix(c, k, soft(0, 1.2, R + .5 - Math.abs(x - cx)));
-      }
-      if (y > 78 && y < 121 && Math.abs(x - cx) < 17) c = mix([40, 28, 32], [150, 132, 138], bell((x - cx) / 17 - .42, .26));   // ふた
-      im.data[i * 4] = c[0] + n; im.data[i * 4 + 1] = c[1] + n; im.data[i * 4 + 2] = c[2] + n; im.data[i * 4 + 3] = 255;
-    }
-    cv.width = W; cv.height = HT; g.putImageData(im, 0, 0);
-    return () => { clearTimeout(timer); document.removeEventListener('pointerdown', outside); };
+    return () => { clearTimeout(timer); stop(); document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', esc); };
   },
 }),
 
@@ -968,7 +1071,7 @@ WD.item({
 WD.item({
   cls:'fe-bulk', h:H, name:'まとめて選んで、操作する帯（一括操作バー）', en:'bulk action bar with undo', tags:['一覧','管理画面'], hint:'行を選ぶ',
   desc:'行を1つでも選ぶと、<b>下から帯が出て、選んだ数と、できる事だけ</b>を見せる。上のチェックは、全部・一部・無しの3通り。消すような操作は、確かめる窓を出すより、すぐ行って<b>「元に戻す」</b>を残す方が速い。',
-  prompt:'ワイン庫の一覧に、まとめて操作する帯を付けて。行を選ぶと、下から0.4秒で「2種　14本」「出庫」「取り置き」の帯を出して。上のチェックは、一部の時は横線の印（indeterminate）に。出庫した行は0.35秒でたたみ、帯を「2種を出庫」「元に戻す」に替えて。Esc で選択を外して。押したボタンが消えたら、フォーカスは次のボタンへ。',
+  prompt:'ワイン庫の一覧に、まとめて操作する帯を付けて。行を選ぶと、下から0.4秒で「2種　14本」「出庫」「取り置き」の帯を出して。上のチェックは、一部の時は横線の印（indeterminate）に。出庫した行は0.35秒でたたみ、帯を「2種を出庫」「元に戻す」に替えて。Esc か8秒で片づけて。押したボタンが消えたら、フォーカスは次のボタンへ。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Italiana&text=0123456789&display=swap">',
   html:`
     <header><label><input type="checkbox" class="all"><span>全部</span></label><p></p></header>
@@ -978,7 +1081,7 @@ WD.item({
       <li><label><input type="checkbox" value="6" checked><b>2017</b><span>石灰の丘</span><small>6本</small></label></li>
       <li><label><input type="checkbox" value="4"><b>2021</b><span>遅摘み</span><small>4本</small></label></li>
     </ul>
-    <p class="empty" hidden>棚は、空です</p>
+    <p class="empty" tabindex="-1" hidden>棚は、空です</p>
     <div class="strip" inert>
       <p role="status"></p>
       <button class="do" type="button" value="out">出庫</button><button class="do" type="button" value="hold">取り置き</button><button class="undo" type="button" hidden>元に戻す</button>
@@ -1003,7 +1106,7 @@ WD.item({
     .fe-bulk li span{ flex:1; white-space:nowrap; }
     .fe-bulk li small{ font-size:12.5px; white-space:nowrap; }
     .fe-bulk .hold small::before{ content:"取り置き"; margin-right:6px; color:var(--wine); font-size:12px; font-weight:700; }
-    .fe-bulk .empty{ padding:40px 20px; }
+    .fe-bulk .empty{ padding:40px 20px; outline:none; }   /* 押す物ではないので、枠は出さない */
 
     /* ここが主役：ふだんは枠の下に隠れていて、選んだ時だけ上がってくる */
     .fe-bulk .strip{ position:absolute; inset:auto 0 0; display:flex; align-items:center; height:52px; padding-left:20px; background:var(--wine); color:#fff; transform:translateY(101%); transition:transform .4s var(--ease); }
@@ -1018,7 +1121,7 @@ WD.item({
     const $ = (q) => root.querySelector(q), rows = [...root.querySelectorAll('li')], all = $('.all'), strip = $('.strip'), undo = $('.undo'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const box = (li) => li.querySelector('input'), here = () => rows.filter((li) => !li.dataset.out), picked = () => here().filter((li) => box(li).checked);
     const sum = (list) => list.reduce((n, li) => n + +box(li).value, 0);
-    let last = null;   // すぐ前にした事 { list, kind, text }
+    let last = null, timer = 0;   // last：すぐ前にした事 { list, out, text }
 
     const update = () => {
       const p = picked(), h = here();
@@ -1028,8 +1131,10 @@ WD.item({
       root.querySelectorAll('.do').forEach((b) => { b.hidden = !p.length; }); undo.hidden = p.length > 0 || !last;
       if (p.length || last) strip.querySelector('p').textContent = p.length ? `${p.length}種　${sum(p)}本` : last.text;
       strip.classList.toggle('up', p.length > 0 || !!last); strip.inert = !p.length && !last;
-      if (wasIn) (strip.inert ? all : strip.querySelector('button:not([hidden])')).focus({ preventScroll:true });   // 押したボタンが消えても、次の所へ
+      if (wasIn) (!strip.inert ? strip.querySelector('button:not([hidden])') : all.disabled ? $('.empty') : all).focus({ preventScroll:true });   // 押したボタンが消えても、次の所へ
     };
+    // 「元に戻す」の帯は、8秒で片づける。カーソルかフォーカスがある間は、待つ
+    const wait = () => { clearTimeout(timer); timer = setTimeout(() => { if (!last) return; if (strip.matches(':hover, :focus-within')) return wait(); last = null; update(); }, 8000); };
     // 行をたたむ・もどす
     const fold = (li, out) => {
       if (out) li.dataset.out = 1; else { delete li.dataset.out; li.hidden = false; }
@@ -1044,14 +1149,15 @@ WD.item({
       const marked = out ? list : list.filter((li) => !li.matches('.hold'));
       if (!out) marked.forEach((li) => li.classList.add('hold'));
       last = { list:marked, out, text:`${list.length}種を${b.textContent}` };
-      update();
+      update(); wait();
     }));
     undo.addEventListener('click', () => {
       last.list.forEach((li) => { box(li).checked = true; if (last.out) fold(li, false); else li.classList.remove('hold'); });
       last = null; update();
     });
-    root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && picked().length){ here().forEach((li) => { box(li).checked = false; }); update(); } });
+    root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (last || picked().length)){ last = null; here().forEach((li) => { box(li).checked = false; }); update(); } });
     requestAnimationFrame(() => requestAnimationFrame(update));   // はじめの帯も、下から上がって見えるように
+    return () => clearTimeout(timer);
   },
 }),
 
@@ -1100,7 +1206,8 @@ WD.item({
     };
     edge.addEventListener('pointerdown', (e) => {
       if (e.button || grip !== null) return;
-      clearTimeout(show); grip = e.clientX - root.clientWidth * at / 100;   // つかんだ所と、線のずれ
+      clearTimeout(show); put(+getComputedStyle(root).getPropertyValue('--fe-split-at'));   // 動いている途中でつかんでも、見えている所から
+      grip = e.clientX - root.clientWidth * at / 100;   // つかんだ所と、線のずれ
       edge.setPointerCapture(e.pointerId); edge.classList.add('hold');
     });
     edge.addEventListener('pointermove', (e) => { if (grip !== null) put((e.clientX - grip) / root.clientWidth * 100); });
@@ -1142,7 +1249,7 @@ WD.item({
 WD.item({
   cls:'fe-ticket', h:H, name:'主なボタンと、横の小さな▼（スプリットボタン）', en:'split button', tags:['ボタン','選びなおす'], hint:'右の印を押す',
   desc:'いちばんよく使う操作は<b>1回で押せる大きなボタン</b>にして、似た操作は横の小さな印の中へしまう。選ぶと、主なボタンの言葉が替わるだけで、まだ実行はしない。<b>押しまちがえが起きにくい</b>。買う・送るなど、やり方が2〜4通りある時に。',
-  prompt:'展覧会のページの下に、入場券のスプリットボタンを付けて。左は「入場券を買う　1,800円」、右は下向きの山形だけ、間は1pxの線で。右を押すと上へ0.3秒で「入場券を買う・取り置きする・贈り物にする」が開き、いまの物に印を。選んだら左の言葉だけを替え、左を押した時に初めて実行して。上下の矢印で選び、外を押すか Esc で閉じて。',
+  prompt:'展覧会のページの下に、入場券のスプリットボタンを付けて。左は「入場券を買う　1,800円」、右は下向きの山形だけ、間は1pxの線で。右を押すと上へ0.3秒で「入場券を買う・取り置きする・贈り物にする」が開き、いまの物に印を。選んだら左の言葉だけを替え、左を押した時に初めて実行して。上下の矢印で選び、外か Esc で閉じて。知らせは大きく。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500&text=0123456789.%2C&display=swap">',
   html:`
     <p class="dates" aria-label="4月17日から6月27日まで"><b>4.17</b><b>6.27</b></p>
@@ -1166,6 +1273,8 @@ WD.item({
     .fe-ticket .about{ position:absolute; left:16px; right:16px; bottom:66px; }
     .fe-ticket h5{ font-size:21px; font-weight:900; line-height:1.3; letter-spacing:-.02em; }
     .fe-ticket .about p{ font-size:13px; font-weight:700; line-height:1.6; }
+    /* 実行した後は、題と知らせの大きさを入れかえて、知らせを主役にする */
+    .fe-ticket .about.done h5{ font-size:13px; line-height:1.6; letter-spacing:0; } .fe-ticket .about.done p{ font-size:21px; font-weight:900; line-height:1.3; letter-spacing:-.02em; }
 
     /* ここが主役：2つのボタンを、1つの帯に見せる。間は1pxの線だけ */
     .fe-ticket .split{ position:absolute; inset:auto 0 0; display:grid; grid-template-columns:1fr 60px; height:56px; background:var(--ink); color:#fff; }
@@ -1185,30 +1294,34 @@ WD.item({
     .fe-ticket li b{ font-size:15px; }
     .fe-ticket li span{ font-size:12.5px; color:#e8d3cc; }
     .fe-ticket li[aria-checked=true]::before{ content:""; position:absolute; left:18px; top:18px; width:4px; height:9px; border:solid var(--ground); border-width:0 2px 2px 0; rotate:42deg; }
-    .fe-ticket li:is(:hover, :focus){ outline:none; background:#4a2f27; }
+    .fe-ticket li:is(:hover, :focus, .on){ outline:none; background:#4a2f27; }
     .fe-ticket li:focus-visible{ outline:2px solid #fff; outline-offset:-3px; }
     @media (prefers-reduced-motion:reduce){ .fe-ticket .more::before{ transition:none; } }`,
   js:(root) => {
     const $ = (q) => root.querySelector(q), main = $('.main'), more = $('.more'), menu = $('ul'), items = [...menu.children], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const hours = $('[role=status]').textContent;
     let picked = items[0], show = 0;
 
     const open = (on, focus) => {
-      clearTimeout(show);
+      clearTimeout(show); items.forEach((x) => x.classList.remove('on'));
       if (menu.hidden === on){
         menu.hidden = !on; more.setAttribute('aria-expanded', String(on));
         if (on && !still) menu.animate([{ clipPath:'inset(100% 0 0 0)' }, { clipPath:'inset(0)' }], { duration:300, easing:'cubic-bezier(.2, .7, .1, 1)' });
       }
       focus?.focus({ preventScroll:true });
     };
-    const choose = (li) => {
-      picked = li;
+    const choose = (li, focus = main) => {
+      picked = li; $('.about').classList.remove('done'); $('[role=status]').textContent = hours;
       items.forEach((x) => x.setAttribute('aria-checked', String(x === li)));
       // 選んだだけでは実行しない。主なボタンの言葉を替える
       main.firstChild.textContent = li.firstChild.textContent; main.lastChild.textContent = li.dataset.yen;
-      if (!still) main.animate([{ opacity:.2 }, { opacity:1 }], { duration:300 });
-      open(false, main);
+      if (!still) main.firstChild.animate([{ clipPath:'inset(0 100% 0 0)' }, { clipPath:'inset(0)' }], { duration:400, easing:'cubic-bezier(.2, .7, .1, 1)' });
+      open(false, focus);
     };
-    main.addEventListener('click', () => { open(false); $('[role=status]').textContent = picked.dataset.done; });
+    main.addEventListener('click', () => {
+      open(false); $('[role=status]').textContent = picked.dataset.done; $('.about').classList.add('done');
+      if (!still) $('[role=status]').animate([{ clipPath:'inset(0 0 100% 0)', transform:'translateY(12px)' }, { clipPath:'inset(0)', transform:'none' }], { duration:450, easing:'cubic-bezier(.2, .7, .1, 1)' });
+    });
     more.addEventListener('click', () => open(menu.hidden, menu.hidden ? picked : more));
     more.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); open(true, picked); } });
     menu.addEventListener('click', (e) => { const li = e.target.closest('li'); if (li) choose(li); });
@@ -1223,8 +1336,9 @@ WD.item({
     const outside = (e) => { if (!$('.split').contains(e.target)) open(false); };
     document.addEventListener('pointerdown', outside);
 
-    // 開いた時に1回だけ、開いて閉じるまでを見せる
-    if (!still) show = setTimeout(() => { open(true); show = setTimeout(() => open(false), 1500); }, 600);
+    // 開いた時に1回だけ：開いて、2つ目を選ぶと、左の言葉が替わるまでを見せる
+    const then = (ms, f) => { show = setTimeout(f, ms); };
+    if (!still) then(500, () => { open(true); then(800, () => { items[1].classList.add('on'); then(500, () => choose(items[1], null)); }); });
     return () => { clearTimeout(show); document.removeEventListener('pointerdown', outside); };
   },
 }),
