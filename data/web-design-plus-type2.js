@@ -387,8 +387,8 @@ WD.item({
 
     .fx-one h5{ position:absolute; left:16px; right:0; top:14px; margin:0; font-size:min(19.4cqi, 54px); font-weight:900; line-height:1.2; letter-spacing:-.03em; white-space:nowrap; }
     .fx-one h5 > span{ display:block; }
-    .fx-one input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
-    .fx-one input:focus-visible{ opacity:1; appearance:none; outline:2px solid var(--red); outline-offset:-3px; }
+    .fx-one input{ position:absolute; inset:0; width:100%; height:100%; margin:0; font-size:inherit; opacity:0; cursor:pointer; }
+    .fx-one input:focus-visible{ top:.1em; height:calc(100% - .1em); opacity:1; appearance:none; outline:2px solid var(--red); outline-offset:.1em; }   /* 大きくした字にかからない枠 */
     .fx-one p{ position:absolute; left:18px; bottom:13px; display:flex; flex-direction:column; margin:0; font-size:12px; font-weight:500; line-height:1.7; }
 
     .fx-one .scene{ position:absolute; inset:0; overflow:hidden; }
@@ -396,7 +396,7 @@ WD.item({
     .fx-one .stick{ position:absolute; right:0; bottom:0; width:min(60cqi, 158px); aspect-ratio:270 / 170; filter:drop-shadow(-8px 12px 9px rgb(96 34 30 / .42)); }
     /* 広い画面：題を大きく、口紅は題の右へ */
     @container (min-width:380px){ .fx-one h5{ font-size:62px; } .fx-one .stick{ width:min(120cqi - 311px, 310px); } }
-    @container (min-width:480px){ .fx-one h5{ top:10px; font-size:74px; } .fx-one p{ flex-direction:row; gap:1.5em; } .fx-one .stick{ width:min(120cqi - 364px, 310px); } }
+    @container (min-width:480px){ .fx-one h5{ top:10px; font-size:74px; } .fx-one p{ flex-direction:row; gap:1.5em; } .fx-one .stick{ width:max(min(120cqi - 364px, 240px), min(120cqi - 412px, 310px)); } }
     @media (prefers-reduced-motion:reduce){ .fx-one label, .fx-one label :is(b, i){ transition:none; } }`,
   js:(root) => {
     // 見出しを1字ずつに分け、どれか1つを選べる印（ラジオボタン）にする
@@ -410,7 +410,7 @@ WD.item({
     const watch = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       watch.disconnect();
-      timer = setTimeout(() => { if (!letters.some((x) => x.checked)) letters[4].checked = true; }, 700);
+      timer = setTimeout(() => { if (!letters.some((x) => x.checked)) letters[4].checked = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 700);
     }, { threshold:.6 });
     watch.observe(root);
 
@@ -494,7 +494,7 @@ WD.item({
     /* キーボードの枠は、いまの字の並びに合わせる */
     .fx-bend button:focus-visible{ outline:none; }
     .fx-bend button:focus-visible::after{ content:""; position:absolute; inset:0 0 auto calc(var(--s) * -.9); height:var(--s); outline:2px solid var(--sand); }
-    .fx-bend.bent button:focus-visible::after{ inset:-2px -9px -9px calc(var(--s) * 2 - 6px); height:auto; }
+    .fx-bend.bent button:focus-visible::after{ inset:-2px -9px max(-9px, calc(var(--s) * 3 - 219px)) calc(var(--s) * 2 - 6px); height:auto; }
     @media (prefers-reduced-motion:reduce){ .fx-bend :is(span, canvas){ transition:none; } }`,
   js:(root) => {
     const bend = (on) => root.classList.toggle('bent', on);
@@ -843,7 +843,7 @@ shown({
         c = mix(c, mix(mix(color, [186, 197, 214], load * (.18 + near * .5)), [132, 140, 156], (y - base + 34) / 34 * (1.15 - near)), fir(x, y, k + 1, base, tall, gap) * near + .5);
       });
       if (y < top - 1) return c; const soft = (cloud(x / 110 + 3, y / 26) - .47) * .9 + (cloud(x / 26, y / 8) - .46) * .16, slant = x + (y - top) * 1.6, cast = Math.min(.45, noise(slant / 40, 40) * noise(slant / 15, 60) * 1.2) * Math.min(1, (y - top) / 7);
-      return mix(c, mix(mix(mix([150, 162, 184], [70, 86, 118], (y - top) / 39 - soft), [62, 78, 110], cast), mix([90, 106, 138], [24, 34, 56], bank / 36 - soft * .5), bank / 1.8 + .5), (y - top) / 1.6 + .5);
+      return mix(c, mix(mix(mix([150, 162, 184], [70, 86, 118], (y - top) / 39 - soft), [62, 78, 110], cast), mix([72, 88, 121], [24, 34, 56], bank / 36 - soft * .5), bank / 1.8 + .5), (y - top) / 1.6 + .5);
     });
     for (let k = 0; k < 260; k++){ const near = random(k, 3) ** 10, y = random(k, 2) * H; if (y < 164) dot(s, random(k, 1) * W, y, .6 + near * 8, 'rgba(236,241,248,' + (.75 - near * .52) + ')'); }
     // 月：表面の高さ（くぼみと、ざらつき）のかたむきから、光を計算する
@@ -968,7 +968,7 @@ shown({
     .fx-left aside::after{ content:""; position:absolute; inset:0; background:linear-gradient(rgb(12 20 14 / .52) 46%, transparent 78%); }   /* 字の後ろを、少し暗く */
 
     /* 苔は、読んだ分（--read）だけ下からのびる */
-    .fx-left .moss{ transform:translateY(calc(228px - var(--read, 0) * 290px)); transition:transform .25s cubic-bezier(.2,.7,.1,1); }
+    .fx-left .moss{ transform:translateY(calc(228px - var(--read, 0) * 284px)); transition:transform .25s cubic-bezier(.2,.7,.1,1); }
 
     .fx-left aside p{ position:absolute; z-index:1; left:14px; top:12px; margin:0; font-size:14px; line-height:1.4; }
     .fx-left aside span{ display:block; }
