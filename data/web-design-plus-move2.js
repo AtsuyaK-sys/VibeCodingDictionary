@@ -168,7 +168,7 @@ WD.item({
     watch.observe(root);
 
     // 絵：自分のサイトでは、canvas を写真（<img>）に替える
-    const mix = (a, b, t) => { t = Math.max(0, Math.min(1, t)); return a.map((v, i) => v + (b[i] - v) * t); };
+    const mix = (a, b, t) => { t = Math.max(0, Math.min(1, t)); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; };
     const soft = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
     const glow = (x, w) => Math.exp(-((x / w) ** 2));
     const random = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -207,7 +207,7 @@ WD.item({
 /* ---------- 3. 罫線・題・本文の順に幕が開く ---------- */
 WD.item({
   cls:'fx-bow', name:'罫線・題・本文の順に、幕が開く', en:'orchestrated entrance (staggered sequence)', tags:['最初の画面','順番'], hint:'出し方を比べる',
-  desc:'画面の部品を<b>「線→題→本文」の順に、少しずつ重ねながら出す</b>。目が線を追い、題で止まり、本文へ進む。写真が無くても、最初の画面が見せ場になる。前の動きが終わる前に次を始め、全部で2秒までにおさめる。',
+  desc:'画面の部品を<b>「線・題・本文」の順に、少しずつ重ねながら出す</b>。目が線を追い、題で止まり、本文へ進む。写真が無くても、最初の画面が見せ場になる。前の動きが終わる前に次を始め、全部で2秒までにおさめる。',
   prompt:'弦楽四重奏の演奏会の案内を、写真なしで、線と字だけで組んで。太さのちがう4本の横線を弦に見立て、左から1秒でのばす（0.12秒ずつ遅らせる）。0.5秒たったら題の「四つの弦」を、1字ずつ線の下からせり上げる。0.95秒から日時と会場を1行ずつ。全部で2秒以内に。いっぺんに出した時と比べられるように。',
   html:`
     <p class="who"><span style="--at:0">欅弦楽四重奏団</span></p>
@@ -239,7 +239,7 @@ WD.item({
     .fx-bow i:nth-of-type(2){ height:2px; }
     .fx-bow :is(h5, p){ display:flex; margin:0; overflow:hidden; }   /* はみ出した分をかくすので、線の下から出てくる */
     .fx-bow span{ display:block; }
-    .fx-bow h5{ height:80px; font-size:min(22cqi, 84px); font-weight:900; line-height:76px; letter-spacing:-.02em; }
+    .fx-bow h5{ height:80px; font-size:min(22cqi, 74px); font-weight:900; line-height:76px; letter-spacing:-.02em; }
     .fx-bow p{ justify-content:space-between; height:32px; font-size:13px; font-weight:500; line-height:32px; font-variant-numeric:tabular-nums; }
     .fx-bow .who{ height:34px; font-size:12px; line-height:36px; }
     .fx-bow .how{ display:flex; gap:22px; }
@@ -332,7 +332,7 @@ WD.item({
     watch.observe(root);
 
     // 絵：自分のサイトでは、同じ角度からとった部品の写真（背景が透明なPNG）に替える
-    const mix = (a, b, t) => { t = Math.max(0, Math.min(1, t)); return a.map((v, i) => v + (b[i] - v) * t); };
+    const mix = (a, b, t) => { t = Math.max(0, Math.min(1, t)); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; };
     const soft = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
     const glow = (x, w) => Math.exp(-((x / w) ** 2));
     const random = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -414,7 +414,7 @@ WD.item({
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) button.click();   // 動きをへらす設定の人には、止めて見せる
 
     // 絵：自分のサイトでは、.body を器の写真に替える。陰（.light）は、このまま重ねられる
-    const mix = (a, b, t) => { t = Math.max(0, Math.min(1, t)); return a.map((v, i) => v + (b[i] - v) * t); };
+    const mix = (a, b, t) => { t = Math.max(0, Math.min(1, t)); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; };
     const soft = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
     const random = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
     const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), s = soft(0, 1, x - i), t = soft(0, 1, y - j); return (random(i, j) * (1 - s) + random(i + 1, j) * s) * (1 - t) + (random(i, j + 1) * (1 - s) + random(i + 1, j + 1) * s) * t; };
@@ -447,11 +447,13 @@ WD.item({
       return Math.max(-.85, Math.min(1, Math.min(v * 1.15, r < .97 ? .2 : 1) * (1 - dark) - dark * .5 + (dark || r > .985 ? 0 : spark * .8))) * soft(1.004, .988, r);
     };
     paint(root.querySelector('.table'), root.clientWidth, root.clientHeight, Math.min(2, devicePixelRatio), (x, y) => [...mix([152, 168, 168], [130, 147, 149], noise(x / 60, y / 60) + (noise(x / 1.3, y / 1.3) - .5) * .5), 255]);
-    root.querySelectorAll('.dish').forEach((dish) => {
+    const jobs = [], later = (job) => jobs.push(setTimeout(job, jobs.length * 25));   // 1枚ずつ描いて、画面を止めない
+    [...root.querySelectorAll('.dish')].reverse().forEach((dish) => {
       const R = dish.clientWidth / 2, [look, form] = dish.dataset.look.split(',');
-      paint(dish.querySelector('.body'), R * 2, R * 2, 2, (i, j) => { const x = i / R - 1, y = j / R - 1, r = Math.hypot(x, y); return r > 1.02 ? [0, 0, 0, 0] : [...glaze[look](x, y, r), 255 * soft(1, .985, r)]; });
-      paint(dish.querySelector('.light'), R * 4, R * 4, 1.5, (i, j) => { const v = shade(forms[form], i / R - 2, j / R - 2); return v > 0 ? [255, 252, 244, v * 255] : [16, 24, 30, -v * 255]; });
+      later(() => paint(dish.querySelector('.body'), R * 2, R * 2, 2, (i, j) => { const x = i / R - 1, y = j / R - 1, r = Math.hypot(x, y); return r > 1.02 ? [0, 0, 0, 0] : [...glaze[look](x, y, r), 255 * soft(1, .985, r)]; }));
+      later(() => paint(dish.querySelector('.light'), R * 4, R * 4, 1.25, (i, j) => { const v = shade(forms[form], i / R - 2, j / R - 2); return v > 0 ? [255, 252, 244, v * 255] : [16, 24, 30, -v * 255]; }));
     });
+    return () => jobs.forEach(clearTimeout);
   },
   source:[['Web Platform Status（@property）', 'https://webstatus.dev/features/registered-custom-properties']], checked:SEEN,
 }),
@@ -460,7 +462,7 @@ WD.item({
 WD.item({
   cls:'fx-focus', name:'ピントが、手前から奥へ移る', en:'rack focus (depth of field)', tags:['商品','奥ゆき'], hint:'見たい品を押す',
   desc:'奥ゆきのちがう物を何枚かに分けて重ね、<b>1枚だけをはっきり、ほかをぼかす</b>。はっきりする1枚を手前から奥へ移すと、映画のように目が運ばれる。商品を順に見せたい所に。ぼかしは重いので、同時に動かすのは4枚くらいまで。',
-  prompt:'蒸留所の最初の画面で、暗いカウンターに3本のびんを奥ゆきを変えて並べ、ピントを手前・まんなか・奥の順に移して。変数 --focus を0→1→2と動かし、各びんの filter: blur() を「ピントからの遠さ×3.6px」で計算する。1本ごとに2秒ほど止め、移る時は1.3秒。品名を押すと、0.9秒でそのびんに合うように。',
+  prompt:'蒸留所の最初の画面で、暗いカウンターに3本のびんを奥ゆきを変えて並べ、ピントを手前・まんなか・奥の順に移して。変数 --focus を0、1、2と動かし、各びんの filter: blur() を「ピントからの遠さ×3.6px」で計算する。1本ごとに2秒ほど止め、移る時は1.3秒。品名を押すと、0.9秒でそのびんに合うように。',
   head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600&display=swap&text=%E6%9F%9A%E6%AA%9C%E6%A4%92">`,
   html:`
@@ -502,7 +504,7 @@ WD.item({
     }));
 
     // 絵：自分のサイトでは、背景の写真1枚と、切り抜いた商品の写真（背景が透明なPNG）に替える
-    const mix = (a, b, t) => { t = Math.max(0, Math.min(1, t)); return a.map((v, i) => v + (b[i] - v) * t); };
+    const mix = (a, b, t) => { t = Math.max(0, Math.min(1, t)); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; };
     const soft = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
     const glow = (x, w) => Math.exp(-((x / w) ** 2));
     const random = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -608,6 +610,12 @@ WD.item({
       if (step){ e.preventDefault(); root.classList.remove('tour'); put(x + step[0], y + step[1]); }
     });
 
+    // 始まりの場所と、止まる場所
+    root.style.setProperty('--from-x', W - 54 + 'px'); root.style.setProperty('--from-y', '96px');
+    put(W - 152, 180);
+    const watch = new IntersectionObserver(([e]) => { if (e.isIntersecting){ watch.disconnect(); root.classList.add('tour'); } }, { threshold:.6 });   // 見えたら、1回だけ見せる
+    watch.observe(root);
+
     // 絵：自分のサイトでは、2つの canvas を、同じ大きな写真（<img>）に替える
     const S = 3.2 * Math.min(1.5, devicePixelRatio), g = photo.getContext('2d'), turn = Math.PI * 2, cx = W - 60, cy = 146, R = 142;
     photo.width = W * S; photo.height = H * S;
@@ -641,10 +649,9 @@ WD.item({
     copy.width = photo.width; copy.height = photo.height; copy.style.width = W + 'px'; copy.style.height = H + 'px';
     document.fonts.load('500 11px Jost', 'HIBARI').then(finish, finish);
 
-    root.style.setProperty('--from-x', cx + 6 + 'px'); root.style.setProperty('--from-y', cy - 50 + 'px');
-    put(cx - 92, cy + 34);
-    root.classList.add('tour');
+    return () => watch.disconnect();
   },
+  source:[['Web Platform Status（@property）', 'https://webstatus.dev/features/registered-custom-properties']], checked:SEEN,
 }),
 
 /* ---------- 8. 横になぞると、商品が回る ---------- */
@@ -700,6 +707,10 @@ WD.item({
     root.addEventListener('pointermove', (e) => { if (from) show(from.frame - (e.clientX - from.x) / 7); });   // 7pxで1コマ
     ['pointerup', 'pointercancel'].forEach((type) => root.addEventListener(type, () => { from = null; }));
 
+    // 見えたら、1周だけ回して見せる
+    const watch = new IntersectionObserver(([e]) => { if (e.isIntersecting){ watch.disconnect(); root.classList.add('spin'); } }, { threshold:.6 });
+    watch.observe(root);
+
     // 絵：自分のサイトでは、.film を「36枚の写真をたてにつないだ1枚の画像」に、.room を背景の色か写真に替える
     const mix = (a, b, t) => { t = Math.max(0, Math.min(1, t)); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; };
     const soft = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -719,28 +730,28 @@ WD.item({
       for (const [bu, bt, size] of birds){ const q = Math.abs(u - bu) / size; if (q < 1) ink = Math.max(ink, .9 * soft(.006, .002, Math.abs(t - bt + size * 1.7 * (q - q * q * 1.3)))); }
       return mix(mix([238, 241, 240], [28, 62, 150], ink * (.94 + .12 * random(i, t * 300))), [226, 170, 58], .96 * soft(.128, .118, Math.hypot(Math.abs(u - .1) * 5.4, (t - .33) * 2.1)));
     });
-    const paint = (canvas, w, h, d, color) => {
-      canvas.width = w * d; canvas.height = h * d;
-      const g = canvas.getContext('2d'), image = g.createImageData(canvas.width, canvas.height);
-      for (let j = 0; j < canvas.height; j++) for (let i = 0; i < canvas.width; i++){ const c = color(i / d, j / d); if (c) image.data.set(c, (j * canvas.width + i) * 4); }
-      g.putImageData(image, 0, 0);
-    };
-    paint(film, 140, 208 * COUNT, Math.min(1.5, Math.max(1.25, devicePixelRatio)), (px, py) => {
-      const k = Math.floor(py / 208), x = px - 70, y = py - k * 208 - 2, t = y / H, r = radius(y);
-      if (!r || Math.abs(x) > r + 1) return null;
-      const nx = Math.max(-1, Math.min(1, x / r)), slope = (radius(y - 1) - radius(y + 1)) / 2, light = (-nx * .6 + Math.sqrt(1 - nx * nx) * .62 - slope * .4) / Math.sqrt(1 + slope * slope);
-      let c = map[Math.floor(y) * MAP + Math.floor(((Math.asin(nx) / Math.PI / 2 + k / COUNT + 1) % 1) * MAP)];
-      c = mix([c[0] * .3, c[1] * .3, c[2] * .4], c, soft(-.35, .85, light));
-      c = mix(c, [230, 140, 110], soft(.55, 1, nx) * .3);                                  // 地の色の照りかえし
-      c = mix(c, [255, 255, 255], .85 * soft(.085, .055, Math.abs(nx + .5 + .02 * Math.sin(t * 6))) * soft(.14, .2, t) * soft(.56, .44, t));   // 窓の光
-      return [...c, 255 * soft(0, 1.2, r + .6 - Math.abs(x))];
-    });
-    const W = root.clientWidth, foot = W / 2 + 58;
-    paint(root.querySelector('.room'), W, 230, 1, (x, y) => {
+    // 光と形は、どのコマでも同じ。1回だけ計算して（[明るさ, 足す光]）、下の絵だけを10度ずつ回す
+    const d = Math.min(1.5, Math.max(1.25, devicePixelRatio)), w = 140 * d, h = 208 * d, pen = film.getContext('2d'), still = [];
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++){
+      const x = i / d - 70, y = j / d - 2, t = y / H, r = radius(y);
+      if (!r || Math.abs(x) > r + 1) continue;
+      const nx = Math.max(-1, Math.min(1, x / r)), slope = (radius(y - 1) - radius(y + 1)) / 2, lit = soft(-.35, .85, (-nx * .6 + Math.sqrt(1 - nx * nx) * .62 - slope * .4) / Math.sqrt(1 + slope * slope));
+      const warm = soft(.55, 1, nx) * .3, shine = .85 * soft(.085, .055, Math.abs(nx + .5 + .02 * Math.sin(t * 6))) * soft(.14, .2, t) * soft(.56, .44, t);   // 地の色の照りかえしと、窓の光
+      still.push([(j * w + i) * 4, Math.floor(y) * MAP, Math.asin(nx) / Math.PI / 2 + 1, [[.3, 230], [.3, 140], [.4, 110]].map(([low, back]) => [(low + (1 - low) * lit) * (1 - warm) * (1 - shine), back * warm * (1 - shine) + 255 * shine]), 255 * soft(0, 1.2, r + .6 - Math.abs(x))]);
+    }
+    film.width = w; film.height = h * COUNT;
+    for (let k = 0; k < COUNT; k++){
+      const image = pen.createImageData(w, h);
+      for (const [at, row, u, tone, alpha] of still){ const c = map[row + Math.floor((u + k / COUNT) % 1 * MAP)]; for (let n = 0; n < 3; n++) image.data[at + n] = c[n] * tone[n][0] + tone[n][1]; image.data[at + 3] = alpha; }
+      pen.putImageData(image, 0, k * h);
+    }
+    const room = root.querySelector('.room'), W = room.width = root.clientWidth, foot = W / 2 + 58, g = room.getContext('2d'), wall = g.createImageData(W, room.height = 230);
+    for (let y = 0; y < 230; y++) for (let x = 0; x < W; x++){
       const c = y > 194 ? mix([150, 52, 32], [178, 70, 44], (y - 194) / 36) : mix([184, 70, 43], [160, 56, 34], y / 230 + (x - W / 2) / 700), n = (random(x, y) - .5) * 5;
-      return [...mix(c, [70, 18, 12], .62 * Math.exp(-(((x - foot - 46) / 62) ** 2 + ((y - 210) / 9) ** 2))).map((v) => v + n), 255];
-    });
-    root.classList.add('spin');
+      wall.data.set([...mix(c, [70, 18, 12], .62 * Math.exp(-(((x - foot - 46) / 62) ** 2 + ((y - 210) / 9) ** 2))).map((v) => v + n), 255], (y * W + x) * 4);
+    }
+    g.putImageData(wall, 0, 0);
+    return () => watch.disconnect();
   },
 }),
 
@@ -805,13 +816,14 @@ WD.item({
       if (step){ e.preventDefault(); root.classList.remove('tour'); put(x + step[0], y + step[1]); }
     });
     put(root.clientWidth * .3, 128);
-    root.classList.add('tour');
+    const watch = new IntersectionObserver(([e]) => { if (e.isIntersecting){ watch.disconnect(); root.classList.add('tour'); } }, { threshold:.6 });   // 見えたら、1回だけ見せる
+    watch.observe(root);
     measure();
     document.fonts.load('400 30px "M PLUS 1"', text).then(measure, measure);   // 書体が届くと、場所が変わる
     addEventListener('resize', measure);
-    return () => removeEventListener('resize', measure);
+    return () => { watch.disconnect(); removeEventListener('resize', measure); };
   },
-  source:[['Web Platform Status（hypot() など）', 'https://webstatus.dev/features/exp-functions'], ['MDN hypot()', 'https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Values/hypot']], checked:SEEN,
+  source:[['Web Platform Status（hypot() など）', 'https://webstatus.dev/features/exp-functions'], ['Web Platform Status（@property）', 'https://webstatus.dev/features/registered-custom-properties'], ['MDN hypot()', 'https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Values/hypot']], checked:SEEN,
 }),
 
 /* ---------- 10. カーソルの明かりの中だけ、別の絵が見える ---------- */
@@ -872,8 +884,12 @@ WD.item({
       button.setAttribute('aria-pressed', String(all));
     });
 
+    put(root.clientWidth / 2 - 3, 138);
+    const watch = new IntersectionObserver(([e]) => { if (e.isIntersecting){ watch.disconnect(); root.classList.add('tour'); } }, { threshold:.6 });   // 見えたら、1回だけ見せる
+    watch.observe(root);
+
     // 絵：自分のサイトでは、2つの canvas を、同じ角度からとった2枚の写真（<img>）に替える
-    const mix = (a, b, t) => { t = Math.max(0, Math.min(1, t)); return a.map((v, i) => v + (b[i] - v) * t); };
+    const mix = (a, b, t) => { t = Math.max(0, Math.min(1, t)); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; };
     const soft = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
     const random = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
     const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), s = soft(0, 1, x - i), t = soft(0, 1, y - j); return (random(i, j) * (1 - s) + random(i + 1, j) * s) * (1 - t) + (random(i, j + 1) * (1 - s) + random(i + 1, j + 1) * s) * t; };
@@ -912,8 +928,7 @@ WD.item({
       for (let j = 0; j < canvas.height; j++) for (let i = 0; i < canvas.width; i++) image.data.set([...(n ? xray : outside)(i / d - cx, j / d - cy), 255], (j * canvas.width + i) * 4);
       g.putImageData(image, 0, 0);
     });
-    put(cx - 30, cy + 12);
-    root.classList.add('tour');
+    return () => watch.disconnect();
   },
   source:[['Web Platform Status（mask）', 'https://webstatus.dev/features/masks'], ['Web Platform Status（@property）', 'https://webstatus.dev/features/registered-custom-properties']], checked:SEEN,
 }),
@@ -933,7 +948,7 @@ WD.item({
   css:`
     .fx-orbit{ --closed:44px; --opened:98px; --time:.6s; --ease:cubic-bezier(.3,.7,.1,1); background:#dfe1e5; color:#14161c; }
 
-    /* ここが主役：高さと、写真の切り取り（まんなかの線→全体）を、同時に動かす */
+    /* ここが主役：高さと、写真の切り取り（まんなかの線から全体へ）を、同時に動かす */
     .fx-orbit .row{ height:var(--closed); background-color:transparent; transition:height var(--time) var(--ease), color .3s; }
     .fx-orbit canvas{ clip-path:inset(50% 0); transition:clip-path var(--time) var(--ease); }
     .fx-orbit .on{ height:var(--opened); color:#f4f5f7; background-color:#08090c; }
@@ -1087,10 +1102,12 @@ WD.item({
     measure();
     document.fonts.ready.then(measure);
     put(root.clientWidth * .74, 34);
-    root.classList.add('tour');
+    const watch = new IntersectionObserver(([e]) => { if (e.isIntersecting){ watch.disconnect(); root.classList.add('tour'); } }, { threshold:.6 });   // 見えたら、1回だけ見せる
+    watch.observe(root);
     addEventListener('resize', measure);
-    return () => removeEventListener('resize', measure);
+    return () => { watch.disconnect(); removeEventListener('resize', measure); };
   },
+  source:[['Web Platform Status（@property）', 'https://webstatus.dev/features/registered-custom-properties']], checked:SEEN,
 }),
 
 ] });
