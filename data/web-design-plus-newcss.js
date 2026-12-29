@@ -8,7 +8,7 @@ WD.add('css', { title:'新しいCSSで、JavaScriptを減らす', note:'前は�
 WD.item({
   cls:'fe-corner', w:460, name:'corner-shape（角の形を選ぶ）', en:'corner-shape', tags:['角','ラベル'], hint:'角の形を選ぶ',
   desc:'<code>border-radius</code> で丸めた角を、<b>くぼみ・斜め・切り欠き・ふっくら</b>の形に変える。切り抜きと違い、枠の線も影も同じ形に付いてくる。まだ使えない Firefox では、ふつうの丸い角になる。',
-  prompt:'香水のラベルを、四すみが内側へ丸くくぼんだ形にして。border-radius: 34px と corner-shape: scoop を使い、外の細い線と8px内側の細い線も、同じ形に付いてくるように。斜め（bevel）・切り欠き（notch）・ふっくら（squircle）にも、0.6秒でなめらかに切りかえて。使えないブラウザでは、ただの丸い角でよい。',
+  prompt:'香水のラベルを、四すみが内側へ丸くくぼんだ形にして。border-radius: 34px と corner-shape: scoop を使い、外の細い線と8px内側の細い線も、同じ形に。斜め（bevel、34px）・切り欠き（notch、22px）・ふっくら（squircle、72px）にも、0.6秒でなめらかに切りかえて。使えないブラウザでは、ただの丸い角でよい。',
   html:`
     <article class="plate">
       <b>霧</b>
@@ -31,7 +31,7 @@ WD.item({
     .fe-corner:has([value=bevel]:checked), .fe-corner [value=bevel] + i{ --corner:bevel; --size:34px; }
     .fe-corner:has([value=notch]:checked), .fe-corner [value=notch] + i{ --corner:notch; --size:22px; }
     .fe-corner:has([value=squircle]:checked), .fe-corner [value=squircle] + i{ --corner:squircle; --size:72px; }
-    .fe-corner:has([value=round]:checked), .fe-corner [value=round] + i{ --corner:round; --size:34px; }
+    .fe-corner:has([value=round]:checked), .fe-corner [value=round] + i{ --corner:round; --size:75px; }
 
     .fe-corner .plate{ position:relative; height:150px; background:linear-gradient(115deg, #eef2ea, var(--paper) 45%, #c4cec2); color:var(--ink); }
     .fe-corner b{ position:absolute; left:calc(50% - 102px); top:50%; translate:0 -53%; font:400 88px/1 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; }
@@ -41,11 +41,11 @@ WD.item({
     .fe-corner fieldset{ display:grid; grid-template-columns:repeat(5, 1fr); min-width:0; height:64px; margin:0 -8px; padding:0; border:0; }
     .fe-corner label{ position:relative; display:grid; align-content:center; justify-items:center; gap:5px; color:#a9b8ae; font-size:12px; line-height:1.3; white-space:nowrap; cursor:pointer; }
     .fe-corner input{ position:absolute; inset:6px 2px; appearance:none; margin:0; cursor:pointer; }
-    .fe-corner i{ width:24px; height:20px; border:1px solid currentColor; border-radius:calc(var(--size) * .24); corner-shape:var(--corner); transition:background .2s; }
+    .fe-corner i{ width:28px; height:20px; border:1px solid currentColor; border-radius:calc(var(--size) * .24); corner-shape:var(--corner); transition:background .2s; }
     .fe-corner label:has(:checked), .fe-corner label:hover{ color:#fff; }
     .fe-corner :checked + i{ background:#fff; }
     .fe-corner input:focus-visible{ outline:2px solid #fff; outline-offset:0; }
-    @media (prefers-reduced-motion:reduce){ .fe-corner .plate{ transition:none; } }`,
+    @media (prefers-reduced-motion:reduce){ .fe-corner .plate, .fe-corner i{ transition:none; } }`,
   source:[['Web Platform Status（corner-shape）', 'https://webstatus.dev/features/corner-shape'], ['MDN corner-shape', 'https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/corner-shape']], checked:SEEN,
   meta:[['使えるブラウザ', 'Chrome と Edge は2025年8月から、Safari は2026年12月から。Firefox はまだ']],
 }),
@@ -90,8 +90,9 @@ WD.item({
     .fe-stuck p{ display:grid; grid-template-columns:58px 1fr; align-items:center; min-height:36px; margin:0 18px; border-top:1px solid #161a1d38; font-size:14px; }
     .fe-stuck time{ font:500 13px/1 "Space Grotesk", "Helvetica Neue", Arial, sans-serif; }
     .fe-stuck section{ padding-bottom:14px; }
+    .fe-stuck section:last-child{ min-height:calc(100% + 32px); }   /* 最後の見出しも、上まで来て張り付けるように */
     .fe-stuck .list:focus-visible{ outline:2px solid var(--ink); outline-offset:-3px; }
-    @media (prefers-reduced-motion:reduce){ .fe-stuck h5 *{ transition:none; } }`,
+    @media (prefers-reduced-motion:reduce){ .fe-stuck h5 span, .fe-stuck h5 b{ transition:none; } }`,
   js:(root) => {
     // 見本のため：はじめに少しだけ送って、張り付いた時の姿を見せる
     const list = root.querySelector('.list'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -100,8 +101,8 @@ WD.item({
     }, still ? 0 : 900);
     return () => clearTimeout(timer);
   },
-  source:[['Web Platform Status（scroll-state queries）', 'https://webstatus.dev/features/container-scroll-state-queries'], ['MDN コンテナースクロール状態クエリー', 'https://developer.mozilla.org/ja/docs/Web/CSS/Guides/Conditional_rules/Container_scroll-state_queries']], checked:SEEN,
-  meta:[['使えるブラウザ', 'Chrome と Edge だけ（2026年1月から）。Safari と Firefox はまだ']],
+  source:[['MDN @container（使えるブラウザの表）', 'https://developer.mozilla.org/ja/docs/Web/CSS/Reference/At-rules/@container'], ['MDN コンテナースクロール状態クエリー', 'https://developer.mozilla.org/ja/docs/Web/CSS/Guides/Conditional_rules/Container_scroll-state_queries']], checked:SEEN,
+  meta:[['使えるブラウザ', 'Chrome と Edge だけ。張り付きの判定（stuck）は2025年2月から。Safari と Firefox はまだ']],
 }),
 
 /* ---------- 3. ::scroll-button と ::scroll-marker ---------- */
@@ -143,39 +144,40 @@ WD.item({
 
     .fe-sky ul::scroll-button(*){ position:absolute; bottom:0; width:44px; height:48px; padding:0; border:0; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 12h19M15 6l6 6-6 6' fill='none' stroke='white' stroke-width='1.2'/%3E%3C/svg%3E") center / 22px no-repeat; cursor:pointer; }
     .fe-sky ul::scroll-button(*):disabled{ opacity:.3; cursor:default; }
-    .fe-sky ul::scroll-marker-group{ position:absolute; left:20px; bottom:0; display:flex; height:48px; }
-    .fe-sky li::scroll-marker{ min-width:44px; border-top:1px solid #ffffff40; color:#a6abb5; font-size:13px; line-height:47px; text-decoration:none; transition:color .3s, border-color .3s; }
+    .fe-sky ul::scroll-marker-group{ position:absolute; left:12px; bottom:0; display:flex; height:48px; }
+    .fe-sky li::scroll-marker{ min-width:28px; padding:0 8px; border-top:1px solid #ffffff40; color:#a6abb5; font-size:13px; line-height:47px; text-decoration:none; transition:color .3s, border-color .3s; }
     .fe-sky li::scroll-marker:focus-visible, .fe-sky ul::scroll-button(*):focus-visible{ outline:2px solid #fff; outline-offset:-3px; }
     .fe-sky ul:focus-visible{ outline:0; }
     .fe-sky ul:focus-visible li::after{ outline:2px solid #fff; outline-offset:-3px; }
 
     .fe-sky li::after{ content:""; position:absolute; inset:0; background:linear-gradient(68deg, #05070b 12%, #05070bb0 34%, #05070b00 58%); }
     .fe-sky li svg{ position:absolute; right:-62px; top:-46px; width:270px; height:270px; }
-    .fe-sky li svg.wide{ right:-92px; top:-84px; width:350px; height:350px; }
+    .fe-sky li svg.wide{ right:-118px; top:-122px; width:350px; height:350px; }
+    .fe-sky li:has(.wide)::after{ background:radial-gradient(150px 90px at 84px 112px, #05070bd9 40%, #05070b00), linear-gradient(68deg, #05070b 12%, #05070bb0 34%, #05070b00 58%); }   /* 題の後ろの輪だけ、暗くする */
     .fe-sky h5{ position:absolute; z-index:1; left:18px; bottom:84px; margin:0; font:400 68px/1 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.04em; }
     .fe-sky li p{ position:absolute; z-index:1; left:20px; bottom:58px; margin:0; font-size:13px; line-height:1.4; }
 
     /* 使えないブラウザ：となりを少し見せて、横に送れると分かるようにする */
-    @supports not (scroll-marker-group:after){ .fe-sky ul{ scrollbar-width:auto; } .fe-sky li{ flex-basis:86%; } .fe-sky li svg{ right:-14px; } .fe-sky li svg.wide{ right:-55px; } }
-    @media (prefers-reduced-motion:reduce){ .fe-sky ul{ scroll-behavior:auto; } }`,
+    @supports not (scroll-marker-group:after){ .fe-sky ul{ scrollbar-width:auto; } .fe-sky li{ flex-basis:86%; } .fe-sky li svg{ right:-14px; } .fe-sky li svg.wide{ right:-80px; } }
+    @media (prefers-reduced-motion:reduce){ .fe-sky ul{ scroll-behavior:auto; } .fe-sky li::scroll-marker{ transition:none; } }`,
   source:[['Web Platform Status（scroll markers）', 'https://webstatus.dev/features/scroll-markers'], ['MDN CSS によるカルーセルの作成', 'https://developer.mozilla.org/ja/docs/Web/CSS/Guides/Overflow/Carousels']], checked:SEEN,
   meta:[['使えるブラウザ', 'Chrome と Edge だけ（2025年4月から）。Safari と Firefox はまだ']],
 }),
 
 /* ---------- 4. appearance: base-select ---------- */
 WD.item({
-  cls:'fe-ink', w:460, name:'base-select（プルダウンの中身を着せ替える）', en:'customizable select (appearance: base-select)', tags:['プルダウン','フォーム'], hint:'色の名前を押す',
-  desc:'本物の <code>&lt;select&gt;</code> のまま、開いた中身を<b>色見本や写真の並び</b>に変える。矢印キー・Esc・送信のしくみは、ブラウザの物がそのまま使える。まだ使えない Firefox では、ふつうのプルダウンになる。',
+  cls:'fe-ink', w:460, name:'base-select（プルダウンの中身を着せ替える）', en:'customizable select (appearance: base-select)', tags:['プルダウン','フォーム'], hint:'「朝の藍」を押す',
+  desc:'本物の <code>&lt;select&gt;</code> のまま、開いた中身を<b>色見本や写真の並び</b>に変える。上下の矢印キー・Esc・送信のしくみは、ブラウザの物がそのまま使える。まだ使えない Firefox では、ふつうのプルダウンになる。',
   prompt:'インクの色をえらぶプルダウンを作って。本物の select と ::picker(select) に appearance: base-select を付け、開いた中身は、縦長に塗った色の見本を4つ横に並べて。選んだ名前は閉じた欄（selectedcontent）に出し、下の「拝啓」の字の色も変えて。使えないブラウザでは、ふつうのプルダウンで選べるように。',
   html:`
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="fe-ink-edge" x="-10%" y="-5%" width="120%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".03 .06" numOctaves="4" seed="9"/><feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="fe-ink-edge" x="-10%" y="-5%" width="120%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".03 .06" numOctaves="4" seed="9"/><feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="fe-ink-dab" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".05 .12" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
     <label for="fe-ink-color">インクの色</label>
     <select id="fe-ink-color">
       <button><selectedcontent></selectedcontent></button>
-      <option value="sumi"><i></i>雨の墨</option>
-      <option value="ai" selected><i></i>朝の藍</option>
-      <option value="koke"><i></i>庭の苔</option>
-      <option value="budo"><i></i>夜の葡萄</option>
+      <option value="sumi"><i></i><span>雨の墨</span></option>
+      <option value="ai" selected><i></i><span>朝の藍</span></option>
+      <option value="koke"><i></i><span>庭の苔</span></option>
+      <option value="budo"><i></i><span>夜の葡萄</span></option>
     </select>
     <p class="letter">拝啓</p>
     <small>万年筆インク　30 ml　2,200円</small>`,
@@ -194,13 +196,14 @@ WD.item({
     }
 
     /* インクを塗った見本。上は濃く、下へ行くほどかすれる */
-    .fe-ink option{ display:grid; gap:0; min-height:0; padding:0 0 8px; background:none; color:var(--text); font-size:13px; font-weight:500; line-height:28px; text-align:center; white-space:nowrap; cursor:pointer; }
-    .fe-ink option i{ display:block; height:106px; background:linear-gradient(176deg, var(--ink) 8%, color-mix(in oklab, var(--ink) 74%, #f1f4f3) 46%, color-mix(in oklab, var(--ink) 38%, #f1f4f3) 92%, color-mix(in oklab, var(--ink) 80%, #f1f4f3)); clip-path:inset(0); filter:url(#fe-ink-edge); transform-origin:top; transition:scale .35s cubic-bezier(.2,.7,.1,1); }
+    .fe-ink option{ display:grid; gap:0; min-height:0; padding:0 0 8px; background:none; color:var(--text); font-size:13px; font-weight:500; line-height:28px; letter-spacing:-.04em; text-align:center; white-space:nowrap; cursor:pointer; }
+    .fe-ink option i{ display:block; height:106px; background:linear-gradient(176deg, var(--ink) 8%, color-mix(in oklab, var(--ink) 74%, #f1f4f3) 46%, color-mix(in oklab, var(--ink) 38%, #f1f4f3) 92%, color-mix(in oklab, var(--ink) 80%, #f1f4f3)); clip-path:inset(0); filter:url(#fe-ink-edge); transform-origin:bottom; transition:scale .35s cubic-bezier(.2,.7,.1,1); }
     .fe-ink option:is(:hover, :focus-visible) i{ scale:1 1.06; }
     .fe-ink option:checked{ box-shadow:inset 0 -1px var(--text); font-weight:700; }
-    .fe-ink option:focus-visible{ outline:2px solid var(--text); outline-offset:-2px; }
-    .fe-ink selectedcontent{ flex:1; }
-    .fe-ink selectedcontent i{ display:none; }
+    .fe-ink option:focus-visible{ outline:0; }
+    .fe-ink option:focus-visible span{ outline:2px solid var(--text); outline-offset:-1px; }   /* 枠は、名前の所だけに出す */
+    .fe-ink selectedcontent{ display:flex; flex:1; align-items:center; gap:14px; }
+    .fe-ink selectedcontent i{ width:46px; height:15px; background:linear-gradient(94deg, var(--ink) 30%, color-mix(in oklab, var(--ink) 45%, #f1f4f3)); filter:url(#fe-ink-dab); }
 
     .fe-ink [value=sumi], .fe-ink:has([value=sumi]:checked){ --ink:#2b2f36; }
     .fe-ink [value=ai], .fe-ink:has([value=ai]:checked){ --ink:#123f73; }
@@ -211,7 +214,7 @@ WD.item({
     .fe-ink .letter{ margin:14px 0 6px -4px; background:linear-gradient(100deg, var(--ink), color-mix(in oklab, var(--ink) 62%, #f1f4f3) 42%, var(--ink) 70%); background-clip:text; -webkit-background-clip:text; color:var(--ink); -webkit-text-fill-color:transparent; font:600 88px/1.05 "Klee One", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.02em; }
     .fe-ink small{ font-size:12px; }
     .fe-ink select:focus-visible{ outline:2px solid var(--text); outline-offset:0; }
-    @media (prefers-reduced-motion:reduce){ .fe-ink *, .fe-ink ::picker(select){ transition:none; } }`,
+    @media (prefers-reduced-motion:reduce){ .fe-ink option i, .fe-ink ::picker(select){ transition:none; } }`,
   source:[['Web Platform Status（customizable select）', 'https://webstatus.dev/features/customizable-select'], ['MDN カスタマイズ可能な select 要素', 'https://developer.mozilla.org/ja/docs/Learn_web_development/Extensions/Forms/Customizable_select']], checked:SEEN,
   meta:[['使えるブラウザ', 'Chrome と Edge は2025年4月から、Safari は2026年9月から。Firefox はまだ']],
 }),
@@ -252,7 +255,7 @@ WD.item({
 
     .fe-find .script{ padding:16px 18px 14px; overflow-x:auto; writing-mode:vertical-rl; font:400 14px/1.95 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; }
     .fe-find .script:focus-visible{ outline:2px solid var(--ink); outline-offset:-4px; }
-    .fe-find h5{ margin:0; padding-left:22px; font:400 36px/1.15 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.02em; }
+    .fe-find h5{ margin:0; padding-left:12px; font:400 36px/1.55 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.02em; }
     .fe-find p{ display:grid; grid-template-columns:46px minmax(0, 1fr); margin:0; padding-left:10px; }
     .fe-find p b{ font-size:12px; font-weight:600; }`,
   js:(root) => {
@@ -267,7 +270,7 @@ WD.item({
 
     const show = (move) => {
       now.clear();
-      count.textContent = hits.length ? `${at + 1}/${hits.length}` : 'なし';
+      count.textContent = hits.length ? `${at + 1}/${hits.length}` : input.value.trim() ? 'なし' : '';
       root.querySelectorAll('button').forEach((b) => { b.disabled = hits.length < 2; });
       if (!hits.length) return;
       now.add(hits[at]);
@@ -302,7 +305,7 @@ WD.item({
 WD.item({
   cls:'fe-string', w:460, name:'sibling-index()（順番のずれを、自動で付ける）', en:'sibling-index() / sibling-count()', tags:['時間差','並び'], hint:'本数を選ぶ',
   desc:'自分が<b>兄弟の中で何番目か、全部で何個か</b>をCSSが数えてくれる。少しずつ遅らせる動きも、向きや色のふり分けも、番号を1つずつ書かずに済む。数が増えても減っても、式はそのまま。',
-  prompt:'演奏会の告知に、細い線を放射状に並べた輪を作って。24本・72本・180本のどれでも、1周に等しく並び、1.2秒かけて時計回りに1本ずつのびるように。向きは360度に、遅れは1.2秒に、sibling-index() ÷ sibling-count() を掛けて、CSSだけで決めて。番号を1つずつ書いたり、JavaScript で遅らせたりしないで。',
+  prompt:'演奏会の告知に、細い線を放射状に並べた輪を作って。24・72・180本のどれでも1周に等しく並び、1.2秒で、真下から時計回りに1本ずつのびるように。向きと遅れは sibling-index() ÷ sibling-count() から、CSSだけで決めて。線の長さは78pxに、sin() の波で1周に3回、22pxずつ足し引きし、色も同じ波で桃色から金色に。',
   html:`
     <ul aria-hidden="true"></ul>
     <h5>弦の夜</h5>
@@ -316,12 +319,12 @@ WD.item({
     .fe-string{ background:radial-gradient(90% 110% at 84% 32%, #5b1c30, #2f0d1b 70%) #2f0d1b; color:#f6e6de; }
 
     /* ここが主役：何番目か（index）と全部の数（count）から、向きと遅れを決める */
-    .fe-string li{ --part:calc(sibling-index() / sibling-count()); rotate:calc(360deg * var(--part)); }
+    .fe-string li{ --part:calc(sibling-index() / sibling-count()); --turn:calc(180deg + 360deg * var(--part)); rotate:var(--turn); }
     .fe-string li::before{ animation:fe-string-draw .9s cubic-bezier(.2,.7,.1,1) backwards; animation-delay:calc(1.2s * var(--part)); }
     @keyframes fe-string-draw{ from{ transform:scaleY(0); opacity:0; } }
 
-    /* 線の長さと色も、同じ --part から。sin() で、ゆるい波を付ける */
-    .fe-string li{ --wave:sin(1080deg * var(--part)); position:absolute; left:50%; bottom:50%; width:1px; height:calc(104px + 22px * var(--wave)); transform-origin:50% 100%; }
+    /* 線の長さと色も、向き（--turn）から。sin() で、1周に3回の波を付ける */
+    .fe-string li{ --wave:sin(3 * var(--turn)); position:absolute; left:50%; bottom:50%; width:1px; height:calc(104px + 22px * var(--wave)); transform-origin:50% 100%; }
     .fe-string li::before{ content:""; position:absolute; inset:0 0 26px; background:linear-gradient(to top, #f6e6de00, oklch(.86 .08 calc(48deg + 26deg * var(--wave)))); transform-origin:50% 100%; }
     .fe-string ul{ position:absolute; right:-80px; top:-54px; width:256px; height:256px; margin:0; padding:0; list-style:none; }
 
@@ -376,7 +379,7 @@ WD.item({
       <label><input type="radio" name="fe-lamp" value="light"><span>明るい</span></label>
       <label><input type="radio" name="fe-lamp" value="half" checked><span>半分ずつ</span></label>
       <label><input type="radio" name="fe-lamp" value="dark"><span>暗い</span></label>
-      <label><input type="radio" name="fe-lamp" value="auto"><span>端末</span></label>
+      <label><input type="radio" name="fe-lamp" value="auto"><span>端末に合わせる</span></label>
     </fieldset>`,
   css:`
     /* ここが主役：左が明るい時、右が暗い時の色。書くのは1回だけ */
@@ -395,7 +398,7 @@ WD.item({
     .fe-lamp h5{ position:absolute; left:50%; top:34px; translate:-50% 0; margin:0; font:400 82px/1.1 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.05em; white-space:nowrap; }
     .fe-lamp p{ position:absolute; left:0; right:0; bottom:14px; margin:0; font-size:13px; text-align:center; }
 
-    .fe-lamp fieldset{ position:absolute; inset:auto 0 0; display:grid; grid-template-columns:repeat(4, 1fr); height:46px; min-width:0; margin:0; padding:0 8px; border:0; background:#1d2024; color:#c9ced1; }
+    .fe-lamp fieldset{ position:absolute; inset:auto 0 0; display:grid; grid-template-columns:1fr 1.2fr 1fr 1.8fr; height:46px; min-width:0; margin:0; padding:0 6px; border:0; background:#1d2024; color:#c9ced1; }
     .fe-lamp label{ position:relative; display:grid; place-items:center; font-size:13px; cursor:pointer; }
     .fe-lamp input{ position:absolute; inset:0; appearance:none; margin:0; cursor:pointer; }
     .fe-lamp label span{ border-bottom:1px solid #0000; line-height:1.7; }
@@ -417,7 +420,7 @@ WD.item({
 WD.item({
   cls:'fe-count', w:460, name:'件数で、並び方が変わる（:has() で数える）', en:'quantity queries with :has()', tags:['写真の一覧','並び'], hint:'枚数を選ぶ',
   desc:'写真が<b>1枚なら大きく、2枚なら半分ずつ、5枚なら1枚を大きく残りを小さく</b>。何枚あるかをCSSが数えて、並べ方を変える。投稿によって枚数が違うお知らせや日記に。クラスを付け分ける手間がいらない。',
-  prompt:'写真の投稿欄を、枚数で並べ方が変わるように作って。1枚なら全面、2枚なら左右に半分ずつ、5枚なら左に大きく1枚、右に4枚を2列2段で。JavaScript でクラスを付けず、ul:has(> li:nth-child(5):last-child) のように、CSSの :has() で枚数を数えて。すき間は2px、替わる時は0.6秒でふわっと出して。',
+  prompt:'写真の投稿欄を、枚数で並べ方が変わるように作って。1枚なら全面、2枚なら半分ずつ、3枚なら左に大きく1枚と右に2枚、4枚なら2列2段、5枚なら左に大きく1枚と右に2列2段。クラスは付けず、ul:has(> li:nth-child(5):last-child) のように、:has() で枚数を数えて。すき間は2px、0.6秒でふわっと替えて。',
   html:`
     <!-- 絵：海の写真の代わり。自分のサイトでは、li の中を写真（img）に替える -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -426,16 +429,17 @@ WD.item({
       <symbol id="fe-count-sea" viewBox="0 0 300 100" preserveAspectRatio="none"><path fill="url(#fe-count-path)" filter="url(#fe-count-wave)" d="M0 0h300v100H0z"/></symbol>
     </svg>
     <ul>
-      <li style="--top:#2b3854; --mid:#b98a86; --glow:#ffd9a4; --near:#4a5166; --deep:#141c2c; --line:56%; --sun:62%"><svg aria-hidden="true"><use href="#fe-count-sea"/></svg><time>17:48</time></li>
+      <li style="--top:#2b3854; --mid:#b98a86; --glow:#ffd9a4; --near:#4a5166; --deep:#141c2c; --line:56%; --sun:62%"><h5>北の海で</h5><svg aria-hidden="true"><use href="#fe-count-sea"/></svg><time>17:48</time></li>
       <li style="--top:#7d95a1; --mid:#bccbcc; --glow:#f2efe2; --near:#7f9aa0; --deep:#2d4a54; --line:44%; --sun:30%"><svg aria-hidden="true"><use href="#fe-count-sea"/></svg><time>6:12</time></li>
       <li style="--top:#0b1220; --mid:#22324a; --glow:#93a8bd; --near:#1c2a3d; --deep:#060a12; --line:62%; --sun:48%"><svg aria-hidden="true"><use href="#fe-count-sea"/></svg><time>21:30</time></li>
       <li style="--top:#4d7f98; --mid:#a5c8cf; --glow:#e8f0ea; --near:#3f8a90; --deep:#0f4450; --line:36%; --sun:70%"><svg aria-hidden="true"><use href="#fe-count-sea"/></svg><time>11:05</time></li>
       <li style="--top:#4a4a5e; --mid:#d08c6c; --glow:#ffc48a; --near:#7a5a58; --deep:#221a26; --line:66%; --sun:36%"><svg aria-hidden="true"><use href="#fe-count-sea"/></svg><time>18:20</time></li>
     </ul>
-    <fieldset>
-      <legend>北の海で</legend>
+    <fieldset aria-label="枚数">
       <label><input type="radio" name="fe-count" value="1"><span>1枚</span></label>
       <label><input type="radio" name="fe-count" value="2"><span>2枚</span></label>
+      <label><input type="radio" name="fe-count" value="3"><span>3枚</span></label>
+      <label><input type="radio" name="fe-count" value="4"><span>4枚</span></label>
       <label><input type="radio" name="fe-count" value="5" checked><span>5枚</span></label>
     </fieldset>`,
   css:`
@@ -444,8 +448,11 @@ WD.item({
 
     /* ここが主役：「最後の1枚が、何番目か」で、枚数が分かる */
     .fe-count ul:has(> li:nth-child(2):last-child){ grid-template-columns:1fr 1fr; }
+    .fe-count ul:has(> li:nth-child(3):last-child){ grid-template:1fr 1fr / 2fr 1fr; }
+    .fe-count ul:has(> li:nth-child(4):last-child){ grid-template:1fr 1fr / 1fr 1fr; }
     .fe-count ul:has(> li:nth-child(5):last-child){ grid-template:1fr 1fr / 2fr 1fr 1fr; }
-    .fe-count ul:has(> li:nth-child(5):last-child) li:first-child{ grid-row:span 2; }
+    .fe-count ul:has(> li:nth-child(6)){ grid-template-columns:repeat(3, 1fr); }   /* 6枚以上は、3列でくり返す */
+    .fe-count ul:has(> li:is(:nth-child(3), :nth-child(5)):last-child) li:first-child{ grid-row:span 2; }
 
     /* 海の写真に見える絵：空・水平線の光・海を重ねる */
     .fe-count li{
@@ -458,9 +465,10 @@ WD.item({
     .fe-count time{ position:absolute; z-index:1; left:9px; bottom:6px; color:#fff; font-size:12px; line-height:1.4; font-variant-numeric:tabular-nums; }
     @keyframes fe-count-in{ from{ opacity:0; scale:1.04; } }
 
-    .fe-count fieldset{ display:flex; align-items:center; min-width:0; margin:0; padding:0 6px 0 16px; border:0; }
-    .fe-count legend{ float:left; flex:1; padding:0; font-size:17px; font-weight:700; letter-spacing:-.01em; }
-    .fe-count label{ position:relative; display:grid; place-items:center; min-width:46px; height:44px; font-size:13px; font-variant-numeric:tabular-nums; cursor:pointer; }
+    .fe-count li:first-child::before{ content:""; position:absolute; z-index:1; inset:0 0 auto; height:66px; background:linear-gradient(#141c2ca6, #141c2c00); }
+    .fe-count h5{ position:absolute; z-index:1; left:14px; top:12px; margin:0; color:#fff; font-size:19px; font-weight:700; line-height:1.2; letter-spacing:.02em; }
+    .fe-count fieldset{ display:grid; grid-template-columns:repeat(5, 1fr); align-items:center; min-width:0; margin:0; padding:0 4px; border:0; }
+    .fe-count label{ position:relative; display:grid; place-items:center; height:44px; font-size:13px; font-variant-numeric:tabular-nums; cursor:pointer; }
     .fe-count input{ position:absolute; inset:0; appearance:none; margin:0; cursor:pointer; }
     .fe-count label span{ border-bottom:1px solid #0000; line-height:1.7; }
     .fe-count :checked + span{ border-color:currentColor; font-weight:700; }
@@ -482,7 +490,7 @@ WD.item({
   prompt:'建築事務所の「よくある質問」を3つ、details と summary で作って。同じ name を付けて、1つ開いたら前のが閉じるように。閉じた質問は16px、開いた質問は枠の幅の9%ほど（大きくても36px）の太い字に、0.4秒で大きくして、答えの高さも同じ速さで。箱や影は使わず、細い線だけで区切って。はじめは1つ目を開けて。',
   html:`
     <details name="fe-ask" open><summary>相談だけでもいい？</summary><p>はい。最初の1時間は無料です。図面も、決まった予算も、まだ要りません。</p></details>
-    <details name="fe-ask"><summary>どのくらいかかる？</summary><p>家1軒なら、最初の相談から住みはじめるまで、およそ1年半です。</p></details>
+    <details name="fe-ask"><summary>何か月かかる？</summary><p>家1軒なら、最初の相談から住みはじめるまで、およそ18か月です。</p></details>
     <details name="fe-ask"><summary>遠くても頼める？</summary><p>船か電車で行ける所なら、どこへでも。はじめの1回は、こちらが伺います。</p></details>`,
   css:`
     .fe-ask{ --ink:#2b1610; interpolate-size:allow-keywords; padding:8px 20px 0; background:#d8a189; color:var(--ink); }
@@ -502,14 +510,14 @@ WD.item({
     .fe-ask ::details-content{ height:0; overflow:clip; transition:height .4s cubic-bezier(.2,.7,.1,1), content-visibility .4s allow-discrete; }
     .fe-ask [open]::details-content{ height:auto; }
     .fe-ask summary:focus-visible{ outline:2px solid var(--ink); outline-offset:-2px; }
-    @media (prefers-reduced-motion:reduce){ .fe-ask *, .fe-ask ::before, .fe-ask ::after, .fe-ask ::details-content{ transition:none; } }`,
+    @media (prefers-reduced-motion:reduce){ .fe-ask summary, .fe-ask summary::before, .fe-ask summary::after, .fe-ask ::details-content{ transition:none; } }`,
   source:[['Web Platform Status（details name）', 'https://webstatus.dev/features/details-name'], ['MDN details 要素', 'https://developer.mozilla.org/ja/docs/Web/HTML/Reference/Elements/details']], checked:SEEN,
   meta:[['使えるブラウザ', '2024年9月に、主なブラウザの全部がそろった。古いブラウザでは、いくつも開けるだけ']],
 }),
 
 /* ---------- 10. scrollbar-color ---------- */
 WD.item({
-  cls:'fe-bar', w:460, name:'scrollbar-color（スクロールバーを、店の色にする）', en:'scrollbar-color / scrollbar-gutter', tags:['スクロール','配色'], hint:'ふつうと見くらべる',
+  cls:'fe-bar', w:460, name:'scrollbar-color（スクロールバーを、店の色にする）', en:'scrollbar-color / scrollbar-gutter', tags:['スクロール','配色'], hint:'「ふつう」を押す',
   desc:'枠の中を送る帯を、<b>つまみと溝の2色で、店の色にそろえる</b>。<code>scrollbar-gutter: stable</code> も足すと、帯が出たり消えたりしても、中身の幅が動かない。スマホのように、帯が浮いて出る画面では、場所は取らない。',
   prompt:'織物工房の糸見本の一覧で、枠の中のスクロールバーを、つまみを麦わら色 #d9bf82、溝を濃い紺 #101d2a にして。scrollbar-color で書いて。「青だけ」でしぼって帯が消えた時も、右の番号の位置が動かないように、scrollbar-gutter: stable で帯の場所をいつも空けておいて。',
   html:`
@@ -525,35 +533,79 @@ WD.item({
       <li style="--c:#7a4d2c">土かべ<span>311</span></li>
       <li style="--c:#6a3a2c">柿しぶ<span>316</span></li>
     </ul>
+    <!-- 見本のため：上の一覧の帯を、大きくかいた図。帯が見えないスマホでも、色と場所がくらべられる。自分のサイトには要らない -->
+    <figure>
+      <figcaption>パソコンの帯の図<small></small></figcaption>
+      <div class="bar"><i></i></div>
+      <p class="thumb"><b>つまみ</b><span></span></p>
+      <p class="track"><b></b><span></span></p>
+    </figure>
     <fieldset aria-label="糸の数"><label><input type="radio" name="fe-bar-n" value="all" checked><span>全部</span></label><label><input type="radio" name="fe-bar-n" value="blue"><span>青だけ</span></label></fieldset>
     <fieldset aria-label="スクロールバー"><label><input type="radio" name="fe-bar-c" value="shop" checked><span>店の色</span></label><label><input type="radio" name="fe-bar-c" value="plain"><span>ふつう</span></label></fieldset>`,
   css:`
-    .fe-bar{ --thumb:#d9bf82; --track:#101d2a; color-scheme:light; display:grid; grid-template:minmax(0, 1fr) 46px / 1fr 1fr; background:var(--track); color:#fff; }
+    .fe-bar{ --thumb:#d9bf82; --track:#101d2a; color-scheme:light; display:grid; grid-template:minmax(0, 1fr) 46px / minmax(0, 1fr) clamp(136px, 45%, 200px); background:var(--track); color:#fff; }
 
     /* ここが主役：つまみの色、溝の色の順。2行目は、帯の場所をいつも空けておく */
     .fe-bar ul{ scrollbar-color:var(--thumb) var(--track); scrollbar-gutter:stable; }
     /* 比べるため：何も書かない時 */
     .fe-bar:has([value=plain]:checked) ul{ scrollbar-color:auto; scrollbar-gutter:auto; }
 
-    .fe-bar ul{ grid-column:span 2; margin:0; padding:0; overflow-y:auto; list-style:none; }
+    .fe-bar ul{ margin:0; padding:0; overflow-y:auto; list-style:none; }
     .fe-bar:has([value=blue]:checked) li:not(.blue){ display:none; }
 
     /* 糸を並べて織ったような、細かいたて線とよこ線 */
-    .fe-bar li{ display:flex; justify-content:space-between; align-items:end; height:58px; padding:0 14px 9px 18px; font-size:22px; font-weight:500; line-height:1; letter-spacing:-.01em; background:repeating-linear-gradient(90deg, #0003 0 1px, #0000 1px 3px), repeating-linear-gradient(#ffffff14 0 1px, #0000 1px 3px), linear-gradient(100deg, #ffffff1c, #0000 40%, #0003), var(--c); }
-    .fe-bar li span{ font-size:13px; font-variant-numeric:tabular-nums; }
+    .fe-bar li{ display:flex; justify-content:space-between; align-items:end; height:58px; padding:0 12px 9px 18px; font-size:20px; font-weight:500; line-height:1; letter-spacing:-.02em; white-space:nowrap; background:repeating-linear-gradient(90deg, #0003 0 1px, #0000 1px 3px), repeating-linear-gradient(#ffffff14 0 1px, #0000 1px 3px), linear-gradient(100deg, #ffffff1c, #0000 40%, #0003), var(--c); }
+    .fe-bar li span{ font-size:13px; letter-spacing:0; font-variant-numeric:tabular-nums; }
+
+    /* 帯の拡大図：--at は送った割合、--long はつまみの長さ（どちらも 0〜1。下の JavaScript が測る） */
+    .fe-bar figure{ --ink:#1a2932; --wide:25%; position:relative; margin:0; overflow:hidden; background:#dde4e6; color:var(--ink); }
+    .fe-bar:has([value=plain]:checked) figure{ --thumb:#8b8b8b; --track:#fcfcfc; }
+    .fe-bar figcaption{ position:absolute; left:14px; top:9px; font-size:12px; font-weight:700; line-height:1.4; white-space:nowrap; }
+    .fe-bar small{ display:block; font-size:12px; font-weight:400; }
+    .fe-bar .bar{ position:absolute; left:14px; top:50px; bottom:0; width:var(--wide); background:var(--track); border-left:1px solid #1a293259; box-shadow:inset -1px 0 #1a293233, inset 0 1px #1a293233; transition:width .4s cubic-bezier(.65,0,.35,1); }
+    .fe-bar i{ position:absolute; left:26%; right:26%; top:calc(100% * var(--at) * (1 - var(--long))); height:calc(100% * var(--long)); border-radius:99px; background:var(--thumb); }
+    .fe-bar p{ position:absolute; left:calc(var(--wide) + 36px); top:calc(50px + (100% - 50px) * var(--y)); translate:0 -50%; margin:0; font-size:12px; line-height:1.4; white-space:pre; transition:left .4s cubic-bezier(.65,0,.35,1); }
+    .fe-bar p b, .fe-bar p span{ display:block; }
+    .fe-bar p span{ font-variant-numeric:tabular-nums; }
+    .fe-bar p::before{ content:""; position:absolute; right:calc(100% + 5px); top:50%; width:16px; height:1px; background:var(--ink); }   /* 引き出し線 */
+    .fe-bar .thumb{ --y:calc(var(--at) * (1 - var(--long)) + var(--long) / 2); }
+    .fe-bar .track{ --y:var(--free); }
+    .fe-bar .fit i, .fe-bar .fit .thumb{ display:none; }                              /* 送る物が無い時は、つまみが消える */
+    .fe-bar:has([value=plain]:checked) .fit{ --wide:0%; }
 
     .fe-bar fieldset{ display:flex; min-width:0; margin:0; padding:0 6px; border:0; }
-    .fe-bar fieldset + fieldset{ justify-content:end; }
+    .fe-bar fieldset + fieldset{ justify-content:end; padding:0 4px 0 0; }
     .fe-bar label{ position:relative; display:grid; place-items:center; min-width:52px; padding:0 6px; color:#c3cbd1; font-size:13px; white-space:nowrap; cursor:pointer; }
     .fe-bar input{ position:absolute; inset:0; appearance:none; margin:0; cursor:pointer; }
     .fe-bar label span{ border-bottom:1px solid #0000; line-height:1.7; }
     .fe-bar :checked + span{ border-color:var(--thumb); color:var(--thumb); font-weight:700; }
-    .fe-bar :is(input, ul):focus-visible{ outline:2px solid #fff; outline-offset:-4px; }`,
+    .fe-bar :is(input, ul):focus-visible{ outline:2px solid #fff; outline-offset:-4px; }
+    @media (prefers-reduced-motion:reduce){ .fe-bar .bar, .fe-bar p{ transition:none; } }`,
   js:(root) => {
-    // 見本のため：はじめに少しだけ送って、帯が動く所を見せる
-    const list = root.querySelector('ul'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const timer = setTimeout(() => { if (list.scrollTop === 0) list.scrollTo({ top:88, behavior:still ? 'auto' : 'smooth' }); }, still ? 0 : 700);
-    return () => clearTimeout(timer);
+    const list = root.querySelector('ul'), sheet = root.querySelector('figure'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const put = (at, text) => { sheet.querySelector(at).textContent = text; };
+    const real = list.offsetWidth - list.clientWidth;   // この端末の帯の幅。0なら、浮いて出る帯
+    put('small', real ? `実物は幅${real}px` : 'この画面では浮く帯');
+
+    // 見本のため：いま送った所と、つまみの長さを測って、拡大図に写す
+    const draw = () => {
+      const shop = root.querySelector('[value=shop]').checked, long = Math.min(1, list.clientHeight / list.scrollHeight), fit = long > .99;
+      const at = fit ? 0 : list.scrollTop / (list.scrollHeight - list.clientHeight), top = at * (1 - long);
+      const free = fit ? .5 : at < .5 ? (top + long + 1) / 2 : top / 2;   // 溝の名前は、つまみの無い広い方に置く
+      Object.entries({ '--at':at, '--long':long, '--free':free }).forEach(([k, v]) => sheet.style.setProperty(k, v));
+      sheet.classList.toggle('fit', fit);
+      put('.thumb span', shop ? '#d9bf82' : '端末の灰色');
+      put('.track b', fit ? (shop ? '場所は残る' : '場所も消える') : '溝');
+      put('.track span', fit ? (shop ? '番号は\n動かない' : '番号が右へ動く') : shop ? '#101d2a' : '端末の白');
+    };
+    list.addEventListener('scroll', draw);
+    root.addEventListener('change', draw);
+    const watch = new ResizeObserver(draw);
+    watch.observe(list);
+
+    // はじめに2段だけ送って、帯が動く所を見せる
+    const timer = setTimeout(() => { if (list.scrollTop === 0) list.scrollTo({ top:116, behavior:still ? 'auto' : 'smooth' }); }, still ? 0 : 700);
+    return () => { clearTimeout(timer); watch.disconnect(); };
   },
   source:[['Web Platform Status（scrollbar-color）', 'https://webstatus.dev/features/scrollbar-color'], ['MDN scrollbar-gutter', 'https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/scrollbar-gutter']], checked:SEEN,
   meta:[['使えるブラウザ', '色は2025年12月に、場所を空ける指定は2024年12月に、主なブラウザの全部がそろった']],
@@ -582,18 +634,18 @@ WD.item({
     .fe-print article{ position:relative; height:calc(100% - 46px); overflow:hidden; }
     .fe-print .news{ position:relative; z-index:1; margin:0; padding:0 18px; background:#14211d; color:#e9efec; font-size:12px; line-height:26px; }
     .fe-print canvas{ position:absolute; right:-12px; top:26px; width:300px; height:158px; mask-image:linear-gradient(90deg, #0000, #000 45%); }
-    .fe-print h5{ position:relative; margin:9px 0 2px 17px; font:900 35px/1.15 "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; letter-spacing:-.05em; }
-    .fe-print ol{ position:relative; margin:0; padding:0 0 0 36px; font-size:13px; line-height:1.55; }
-    .fe-print .link{ position:absolute; left:18px; bottom:0; margin:0; font-size:13px; }
+    .fe-print h5{ position:relative; margin:8px 0 6px 17px; font:900 31px/1.1 "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; letter-spacing:-.05em; }
+    .fe-print ol{ position:relative; margin:0; padding:0 0 0 36px; font-size:13px; line-height:1.5; }
+    .fe-print .link{ position:absolute; left:18px; bottom:5px; margin:0; font-size:13px; }
     .fe-print a{ display:inline-block; color:inherit; line-height:44px; text-underline-offset:4px; }
-    .fe-print article button{ position:absolute; left:104px; bottom:0; min-height:44px; padding:0 18px; border:0; border-radius:2px; background:#14211d; color:#fff; font-size:13px; font-weight:700; cursor:pointer; }
+    .fe-print article button{ position:absolute; left:108px; bottom:5px; min-height:44px; padding:0 18px; border:solid transparent; border-width:6px 0; border-radius:2px / 8px; background:#14211d padding-box; color:#fff; font-size:13px; font-weight:700; cursor:pointer; }
 
     /* ここが主役：印刷する時だけ効く。消す物・黒い字・リンクの住所 */
     @media print{
       .fe-print{ height:auto; max-width:none; overflow:visible; background:#fff; }
       .fe-print article{ height:auto; color:#000; }
       .fe-print :is(.news, canvas, article button, fieldset){ display:none; }
-      .fe-print h5{ margin-top:0; font-size:30px; }
+      .fe-print h5{ margin:0 0 2px 17px; font-size:30px; }
       .fe-print ol{ font-size:14px; }
       .fe-print li{ break-inside:avoid; }
       .fe-print .link{ position:static; margin:4px 0 0 18px; }
@@ -670,8 +722,8 @@ WD.item({
 /* ---------- 12. border-image ---------- */
 WD.item({
   cls:'fe-frame', w:460, name:'border-image（ふち飾りを、1枚の絵から作る）', en:'border-image', tags:['枠','飾り'], hint:'幅を動かす',
-  desc:'正方形の飾り絵を1枚用意すると、CSSが<b>四すみ・辺・真ん中の9つに切り分けて、枠にはる</b>。箱がどんな大きさでも、すみの飾りの形は変わらず、辺の模様だけが数を増やす。賞状・メニュー・蔵書票のような枠に。',
-  prompt:'蔵書票の枠を、細い線の唐草の絵1枚（120×120pxのSVG）から作って。border: 38px solid transparent と border-image: url(…) 40 round で、四すみはのばさず、辺の波の模様だけをくり返して。幅は180pxから枠いっぱいまで、つまみで変えて。同じ絵を、背景としてのばした時とも見くらべられるように。',
+  desc:'正方形の飾り絵を1枚用意すると、CSSが<b>四すみ・辺・真ん中の9つに切り分けて、枠にはる</b>。箱がどんな大きさでも、すみの形は変わらず、辺の模様だけが数を増やす。真ん中の絵は、<code>fill</code> と書いた時だけ出る。賞状やメニューの枠に。',
+  prompt:'蔵書票の枠を、細い線の唐草の絵1枚（120×120pxのSVG）から作って。border: 38px solid transparent と border-image: url(…) 40 round で、四すみはのばさず、辺の波の模様だけをくり返して。幅は200pxから枠いっぱいまで、つまみで変えて。同じ絵を、背景としてのばした時とも見くらべられるように。',
   html:`
     <article><h5>Ex Libris</h5><p>みぎわ文庫　第284冊</p></article>
     <form>
@@ -691,7 +743,7 @@ WD.item({
     .fe-frame:has([type=checkbox]:not(:checked)) article{ border-image:none; background:var(--art) border-box 0 0 / 100% 100% no-repeat; }
 
     .fe-frame{ background:#ccd8de; color:var(--ink); }
-    .fe-frame article{ display:grid; align-content:center; justify-items:center; width:calc(180px + (100% - 208px) * var(--fe-frame-w) / 100); height:162px; margin:12px auto 0; white-space:nowrap; }
+    .fe-frame article{ display:grid; align-content:center; justify-items:center; width:calc(200px + (100% - 228px) * var(--fe-frame-w) / 100); height:162px; margin:12px auto 0; white-space:nowrap; }
     .fe-frame h5{ margin:0; font:italic 400 calc(28px + 10px * var(--fe-frame-w) / 100)/1.1 "Playfair Display", "Times New Roman", serif; letter-spacing:-.03em; }
     .fe-frame p{ margin:6px 0 0; font-size:12px; line-height:1.4; }
 
@@ -702,9 +754,10 @@ WD.item({
 
     .fe-frame form{ position:absolute; inset:auto 0 0; display:flex; align-items:center; gap:14px; height:46px; margin:0; padding:0 14px 0 18px; font-size:13px; }
     .fe-frame .wide{ display:flex; flex:1; align-items:center; gap:12px; min-width:0; }
-    .fe-frame [type=range]{ flex:1; min-width:0; height:44px; margin:0; appearance:none; background:linear-gradient(var(--ink) 0 0) center / 100% 1px no-repeat; cursor:pointer; }
-    .fe-frame [type=range]::-webkit-slider-thumb{ appearance:none; width:9px; height:24px; border:0; border-radius:0; background:var(--ink); }
-    .fe-frame [type=range]::-moz-range-thumb{ width:9px; height:24px; border:0; border-radius:0; background:var(--ink); }
+    /* つまみは、枠と同じ --fe-frame-w の所に、背景としてかく。だから、はじめの動きにも付いていく */
+    .fe-frame [type=range]{ flex:1; min-width:0; height:44px; margin:0; appearance:none; background:linear-gradient(var(--ink) 0 0) calc(1% * var(--fe-frame-w)) 50% / 9px 24px no-repeat, linear-gradient(var(--ink) 0 0) center / 100% 1px no-repeat; cursor:pointer; }
+    .fe-frame [type=range]::-webkit-slider-thumb{ appearance:none; width:9px; height:24px; background:none; }
+    .fe-frame [type=range]::-moz-range-thumb{ width:9px; height:24px; border:0; background:none; }
     .fe-frame .way{ position:relative; display:flex; align-items:center; height:44px; white-space:nowrap; cursor:pointer; }
     .fe-frame [type=checkbox]{ appearance:none; width:14px; height:14px; margin:0 8px 0 0; border:1px solid var(--ink); background:linear-gradient(var(--ink) 0 0) center / 0 0 no-repeat; cursor:pointer; }
     .fe-frame [type=checkbox]:checked{ background-size:8px 8px; }
