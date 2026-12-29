@@ -506,5 +506,257 @@ WD.item({
   source:[['WCAG 2.2 日本語訳（コントラスト 最低限）', 'https://waic.jp/translations/WCAG22/']], checked:SEEN,
 }),
 
+/* ---------- 9. 地の色で、字の色が決まる ---------- */
+WD.item({
+  cls:'fe-utsuwa', name:'地の色で、字の色が決まる（contrast-color）', en:'contrast-color()', tags:['contrast-color','色を選べる画面'], hint:'明るさを動かす',
+  desc:'地の色を変えると、<b>字が白か黒に、自動で入れかわる</b>。決めているのは、CSS の <code>contrast-color(地の色)</code> の1行だけで、色ごとに字の色を書いておかなくてよい。お客さんが色を選べる商品ページや、分類ごとに色がちがうカードに。',
+  prompt:'焼き物の店の商品ページを作って。釉薬の名前を選ぶと、画面の地と壺が同じ色に、0.7秒でなめらかに変わるようにして。字の色は、CSS の contrast-color(地の色) で白か黒に自動で決めて。使えないブラウザには、oklch(from …) の式で同じ結果になる代わりを書いて。明るさのつまみも付けて。',
+  head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Antique+Soft&text=%E7%91%A0%E7%92%83%E7%B9%94%E9%83%A8%E9%BB%84%E7%80%AC%E6%88%B8%E7%B2%89%E5%BC%95&display=swap">',
+  html:`
+    <div class="photo"><canvas width="620" height="372" role="img" aria-label="口の開いた、丸い壺の写真"></canvas></div>
+    <h5>瑠璃</h5>
+    <p role="status"></p>
+    <form>
+      <fieldset><legend>釉薬を選ぶ</legend></fieldset>
+      <input type="range" min="20" max="95" value="38" aria-label="地の色の明るさ">
+    </form>`,
+  css:`
+    /* 明るさ・あざやかさ・色相を、CSS が「数」として動かせるようにする */
+    @property --fe-utsuwa-l{ syntax:"<number>"; inherits:true; initial-value:.38; }
+    @property --fe-utsuwa-c{ syntax:"<number>"; inherits:true; initial-value:.12; }
+    @property --fe-utsuwa-h{ syntax:"<number>"; inherits:true; initial-value:262; }
+
+    /* ここが主役：字の色は、地の色から決まる */
+    .fe-utsuwa{
+      --ground:oklch(var(--fe-utsuwa-l) var(--fe-utsuwa-c) var(--fe-utsuwa-h));
+      background-color:var(--ground);
+      color:oklch(from var(--ground) clamp(0, (.57 - l) * 1000, 1) 0 0);   /* 使えないブラウザの代わり：暗い地なら白、明るい地なら黒 */
+      transition:--fe-utsuwa-l .7s, --fe-utsuwa-c .7s, --fe-utsuwa-h .7s;
+    }
+    @supports (color:contrast-color(red)){ .fe-utsuwa{ color:contrast-color(var(--ground)); } }
+
+    .fe-utsuwa{ position:relative; font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif; font-size:13px; font-weight:500; }
+    .fe-utsuwa.drag{ transition:none; }
+    .fe-utsuwa .photo{ position:absolute; inset:0; overflow:hidden; }
+    .fe-utsuwa canvas{ position:absolute; left:calc(100% - 240px - clamp(0px, 35cqw - 119px, 68px)); top:0; width:310px; height:186px; }
+    .fe-utsuwa h5{ position:absolute; left:14px; top:16px; margin:0; writing-mode:vertical-rl; font:400 54px/1 "Zen Antique Soft", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.04em; }
+    .fe-utsuwa p{ position:absolute; left:82px; top:18px; margin:0; font-size:12.5px; line-height:1.6; font-variant-numeric:tabular-nums; }
+    .fe-utsuwa form{ position:absolute; inset:auto 0 0; display:flex; gap:10px; padding:0 14px 0 8px; }
+    .fe-utsuwa fieldset{ display:flex; flex:none; min-width:0; margin:0; padding:0; border:0; }
+    .fe-utsuwa legend{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .fe-utsuwa label{ position:relative; cursor:pointer; }
+    .fe-utsuwa label input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+    .fe-utsuwa label span{ display:grid; place-items:center; height:44px; padding:0 7px; }
+    .fe-utsuwa label input:checked + span{ text-decoration:underline 2px; text-underline-offset:7px; }
+    .fe-utsuwa input:focus-visible + span, .fe-utsuwa [type=range]:focus-visible{ outline:2px solid; outline-offset:-5px; }
+    .fe-utsuwa [type=range]{ flex:1; min-width:0; max-width:220px; height:44px; margin:0 0 0 auto; appearance:none; background:linear-gradient(currentColor 0 0) center / 100% 1px no-repeat; color:inherit; cursor:pointer; }
+    .fe-utsuwa [type=range]::-webkit-slider-thumb{ appearance:none; width:9px; height:26px; background:currentColor; }
+    .fe-utsuwa [type=range]::-moz-range-thumb{ width:9px; height:26px; border:0; border-radius:0; background:currentColor; }
+    @media (prefers-reduced-motion:reduce){ .fe-utsuwa{ transition:none; } }`,
+  js:(root) => {
+    // 釉薬の名前と、[明るさ, あざやかさ, 色相]
+    const GLAZES = { '瑠璃':[.38, .12, 262], '織部':[.47, .08, 155], '黄瀬戸':[.79, .11, 82], '粉引':[.91, .015, 85] };
+    const range = root.querySelector('[type=range]'), title = root.querySelector('h5'), status = root.querySelector('p');
+    const set = (key, value) => root.style.setProperty('--fe-utsuwa-' + key, value);
+    const show = () => {
+      const white = Number(getComputedStyle(root).color.match(/[\d.]+/)[0]) > .5;
+      status.innerHTML = `明るさ ${range.value}%<br>字は${white ? '白' : '黒'}`;
+    };
+    const pick = (name) => {
+      const [l, c, h] = GLAZES[name];
+      root.classList.remove('drag');
+      set('l', l); set('c', c); set('h', h);
+      range.value = l * 100;
+      title.textContent = name;
+      root.querySelector(`[value="${name}"]`).checked = true;
+      show();
+    };
+    root.querySelector('fieldset').insertAdjacentHTML('beforeend', Object.keys(GLAZES).map((name) => `<label><input type="radio" name="fe-utsuwa" value="${name}"><span>${name}</span></label>`).join(''));
+    root.addEventListener('transitionend', show);
+    root.addEventListener('input', (e) => {
+      clearTimeout(timer);
+      if (e.target !== range) return pick(e.target.value);
+      root.classList.add('drag');
+      set('l', range.value / 100);
+      show();
+    });
+
+    // 見本のため：開いた時に1回だけ、暗い色から明るい色へ替える
+    pick('瑠璃');
+    const timer = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : setTimeout(pick, 1100, '黄瀬戸');
+
+    // 絵：自分のサイトでは、背景をぬいた写真に替える（壺の陰と光だけを、すける黒と白で描く。だから、地の色を変えるだけで壺の色も変わる）
+    const canvas = root.querySelector('canvas'), g = canvas.getContext('2d'), W = 620, H = 372, SIZE = 158, TILT = .27, TOP = 1.76, sin = Math.sin(TILT), cos = Math.cos(TILT);
+    const radius = (h) => Math.log(Math.exp(16 * Math.sqrt(Math.max(0, 1 - ((h - .88) / (h < .88 ? 1 : .7)) ** 2))) + Math.exp(16 * (.36 + 4 * Math.max(0, h - 1.58) ** 2))) / 16;
+    const R = Array.from({ length:401 }, (_, i) => radius(i / 200)), at = (h) => R[Math.round(h * 200)];
+    const unit = (v) => { const m = Math.hypot(...v); return v.map((x) => x / m); }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const LIGHT = unit([-.62, .7, .5]), HALF = unit([LIGHT[0], LIGHT[1] + sin, LIGHT[2] + cos]);
+    const image = g.createImageData(W, H);
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++){
+      const X = (i - 326) / SIZE, Y = (330 - j) / SIZE;
+      let dark = 0, shine = 0, inside = false, hit = false;
+      for (let s = Math.min(1.5, (TOP - Y * cos) / sin), end = Math.max(-1.1, -Y * cos / sin); s > end && Math.abs(X) < 1.04; s -= .012){
+        const h = Y * cos + s * sin, z = s * cos - Y * sin;
+        const d = Math.hypot(X, z), r = at(h);
+        if (d < r - .06){ inside = true; continue; }
+        if (d > r) continue;
+        const slope = (at(Math.min(TOP, h + .02)) - at(Math.max(0, h - .02))) / .04, turn = Math.atan2(X, z), n = h > TOP - .025 ? [0, 1, 0] : unit([X / d, -slope + .05 * Math.sin(h * 62 + Math.sin(turn * 2)), z / d]);
+        const lit = Math.max(0, dot(n, LIGHT)), face = Math.max(0, n[1] * sin + n[2] * cos);
+        const light = inside && h < TOP - .025 ? .1 + Math.max(0, h - 1.35) * (.7 + X) : (.2 + .86 * lit ** .9 + .14 * Math.max(0, n[0]) * (1 - face)) * (.72 + .28 * Math.min(1, h * 3)) * (h < .06 ? .6 : 1);
+        dark = 1 - Math.min(1, light + (Math.random() - .5) * .035);
+        if (!inside) shine = Math.max(0, dot(n, HALF)) ** 90 * .75 + Math.max(0, dot(n, HALF)) ** 9 * .16;
+        hit = true;
+        break;
+      }
+      if (!hit){   // 床に落ちる影：高い所の影ほど、遠くで、ぼける
+        const z = -Y / sin;
+        for (let h = 0; h < TOP; h += .11){ const d = Math.hypot(X + h * LIGHT[0] / LIGHT[1], z + h * LIGHT[2] / LIGHT[1]) - at(h), blur = .05 + h * .5; dark = Math.max(dark, .5 * Math.min(1, Math.max(0, .5 - d / blur)) / (1 + h * .5)); }
+      }
+      const alpha = 1 - (1 - dark) * (1 - shine), k = (j * W + i) * 4;
+      image.data[k] = image.data[k + 1] = image.data[k + 2] = alpha ? 255 * shine / alpha : 0;
+      image.data[k + 3] = alpha * 255;
+    }
+    g.putImageData(image, 0, 0);
+    return () => clearTimeout(timer);
+  },
+  source:[['MDN contrast-color()', 'https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Values/color_value/contrast-color'], ['Web Platform Status（contrast-color）', 'https://webstatus.dev/features/contrast-color']], checked:SEEN,
+  meta:[['使えるブラウザ', '2026年4月に、主なブラウザの最新版がそろったばかり。前の版のために、代わりの式をいっしょに書いておく']],
+}),
+
+/* ---------- 10. 写真から色を拾う ---------- */
+WD.item({
+  cls:'fe-hiroi', name:'写真から色を拾って、まわりの色を決める', en:'palette from image', tags:['写真','配色'], hint:'写真をかえる',
+  desc:'写真の中の色だけで、<b>まわりの地・題・本文の色</b>を決める。いちばん広い色を地に、あざやかな色を題に、地といちばん明るさがちがう色を本文に。写真と画面が1枚にまとまり、写真を差しかえても合う。読める明るさの差（4.5:1以上）になるまで、字の色だけを少し寄せる。',
+  prompt:'写真を1枚わたしたら、まわりの色が自動で決まるページを作って。canvas で写真の画素を数えて、いちばん多い色を地の色、あざやかな色を題の色、地とのコントラストがいちばん高い色を本文の色にして。題は4.5:1、本文は7:1に足りなければ、白か黒に少しずつ寄せて。拾った場所から、3つの色の丸が、0.8秒で色見本の場所へ動くようにして。',
+  head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@300&text=%E6%B5%B7%E3%81%B8%E9%9C%A7%E3%81%AE%E8%B0%B7%E8%8A%B1%E4%B8%AD&display=swap">',
+  html:`
+    <div class="photo"><canvas width="390" height="345" role="img"></canvas></div>
+    <article>
+      <h5></h5>
+      <p></p>
+      <ul><li><i></i>題<span></span></li><li><i></i>本文<span></span></li><li><i></i>地<span></span></li></ul>
+      <fieldset><legend>写真を選ぶ</legend></fieldset>
+    </article>`,
+  css:`
+    /* ここが主役：3つの色は、JavaScript が写真から拾って入れる */
+    .fe-hiroi{ --ground:#3f4560; --title:#f4c69a; --ink:#fff; background:var(--ground); color:var(--ink); transition:background-color .8s, color .8s; }
+    .fe-hiroi h5{ color:var(--title); transition:color .8s; }
+
+    .fe-hiroi{ display:grid; grid-template-columns:46% 1fr; font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif; font-size:12.5px; font-weight:500; }
+    .fe-hiroi .photo{ position:relative; overflow:hidden; }
+    .fe-hiroi canvas{ position:absolute; left:0; top:0; width:260px; height:230px; }
+    .fe-hiroi article{ position:relative; padding:14px 0 0 min(6cqw, 28px); }
+    .fe-hiroi h5{ margin:0 0 0 -2px; font:300 min(14.4cqw, 60px)/1.15 "IBM Plex Sans JP", "Hiragino Sans", "Noto Sans JP", sans-serif; letter-spacing:-.04em; white-space:nowrap; }
+    .fe-hiroi p{ margin:3px 0 0; line-height:1.5; white-space:nowrap; }
+    .fe-hiroi ul{ position:absolute; bottom:50px; margin:0; padding:0; list-style:none; line-height:21px; }
+    .fe-hiroi li{ display:grid; grid-template-columns:23px 36px auto; align-items:center; }
+    .fe-hiroi i{ position:relative; width:13px; height:13px; border:1px solid var(--ink); border-radius:50%; }
+    .fe-hiroi li:nth-child(1) i{ background:var(--title); }
+    .fe-hiroi li:nth-child(2) i{ background:var(--ink); }
+    .fe-hiroi li:nth-child(3) i{ background:var(--ground); }
+    .fe-hiroi fieldset{ position:absolute; bottom:0; display:flex; min-width:0; margin:0 0 0 -15px; padding:0; border:0; font-size:14px; }
+    .fe-hiroi legend{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .fe-hiroi label{ position:relative; cursor:pointer; }
+    .fe-hiroi input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+    .fe-hiroi label span{ display:grid; place-items:center; width:44px; height:44px; }
+    .fe-hiroi input:checked + span{ text-decoration:underline 2px; text-underline-offset:7px; }
+    .fe-hiroi input:focus-visible + span{ outline:2px solid; outline-offset:-5px; }
+    @media (prefers-reduced-motion:reduce){ .fe-hiroi, .fe-hiroi h5{ transition:none; } }`,
+  js:(root) => {
+    const canvas = root.querySelector('canvas'), g = canvas.getContext('2d', { willReadFrequently:true }), W = 390, H = 345, SHOWN = 1.5;   // SHOWN：画面の1px が、画素いくつ分か
+    const quiet = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+    const light = (c) => { const [r, g, b] = c.map((v) => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+    const contrast = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+    const vivid = (c) => Math.max(...c) - Math.min(...c);
+    const hex = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+
+    // 足りない時は、白か黒（地と反対の方）へ、少しずつ寄せる
+    const readable = (color, ground, need) => {
+      const goal = light(ground) < .18 ? 255 : 0;
+      for (let n = 0; n < 60 && contrast(color, ground) < need; n++) color = color.map((v) => v + (goal - v) * .08);
+      return color;
+    };
+
+    // 写真の色を数えて、3つ決める
+    const palette = () => {
+      const { data } = g.getImageData(0, 0, W, H), boxes = new Map();
+      for (let k = 0; k < data.length; k += 12){
+        const key = (data[k] >> 5) * 64 + (data[k + 1] >> 5) * 8 + (data[k + 2] >> 5), box = boxes.get(key) || boxes.set(key, { n:0, sum:[0, 0, 0] }).get(key);
+        box.n++;
+        for (let i = 0; i < 3; i++) box.sum[i] += data[k + i];
+      }
+      const all = [...boxes.values()].filter((b) => b.n > data.length / 12 * .006).map((b) => ({ n:b.n, color:b.sum.map((v) => v / b.n) }));
+      // 地は、いちばん多い色。ただし、明るくも暗くもない色は、字が読みにくいので外す
+      const best = (score) => all.reduce((a, b) => score(b) > score(a) ? b : a).color;
+      const far = (a, b) => a.reduce((sum, v, i) => sum + Math.abs(v - b[i]), 0) > 100;
+      const ground = best((b) => b.n * (light(b.color) < .1 || light(b.color) > .3 ? 1 : .01)), ink = best((b) => contrast(b.color, ground)), title = best((b) => far(b.color, ink) * vivid(b.color) * Math.min(3, contrast(b.color, ground)) ** 1.5);
+      const place = (color) => {   // 写真の、見えている所から、その色にいちばん近い点をさがす
+        let near = 1e9, spot = [0, 0];
+        for (let y = 24; y < H - 24; y += 3) for (let x = 24; x < 170; x += 3){
+          const k = (y * W + x) * 4, d = Math.abs(data[k] - color[0]) + Math.abs(data[k + 1] - color[1]) + Math.abs(data[k + 2] - color[2]);
+          if (d < near){ near = d; spot = [x / SHOWN, y / SHOWN]; }
+        }
+        return spot;
+      };
+      return [[readable(title, ground, 4.5), place(title)], [readable(ink, ground, 7), place(ink)], [ground, place(ground)]];
+    };
+
+    const show = (name, move) => {
+      const [title, text, label, paint] = PHOTOS[name];
+      paint();
+      canvas.setAttribute('aria-label', label);
+      root.querySelector('h5').textContent = title;
+      root.querySelector('p').textContent = text;
+      root.querySelector(`[value="${name}"]`).checked = true;
+      const base = root.getBoundingClientRect(), names = ['title', 'ink', 'ground'];
+      palette().forEach(([color, [x, y]], k) => {
+        const row = root.querySelectorAll('li')[k], dot = row.firstChild, at = dot.getBoundingClientRect();
+        root.style.setProperty('--' + names[k], hex(color));
+        row.lastChild.textContent = hex(color);
+        if (move && !quiet) dot.animate([{ transform:`translate(${x - (at.left - base.left)}px, ${y - (at.top - base.top)}px) scale(1.7)` }, { transform:'none' }], { duration:800, delay:350 + k * 140, fill:'backwards', easing:'cubic-bezier(.65,0,.35,1)' });
+      });
+    };
+
+    // 絵：自分のサイトでは、ここを写真に替える（g.drawImage(写真, 0, 0, W, H)。点ごとに色を決めて、光と霧を描いている）
+    const seed = Array.from({ length:4096 }, (_, i) => { const v = Math.sin(i * 91.7 + 4.1) * 43758.5453; return v - Math.floor(v); });
+    const at = (x, y) => seed[(x * 57 + y * 131) & 4095], ease = (t) => t * t * (3 - 2 * t), clamp = (t) => Math.max(0, Math.min(1, t)), mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * clamp(t));
+    const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = ease(x - i), v = ease(y - j); return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v; };
+    const cloud = (x, y, n = 5) => { let sum = 0, a = .5; for (; n--; a *= .5){ sum += a * noise(x, y); x = x * 2.03 + 17; y = y * 2.03 + 9; } return sum; };
+    const plot = (pixel) => () => {
+      const image = g.createImageData(W, H);
+      for (let y = 0, k = 0; y < H; y++) for (let x = 0; x < W; x++, k += 4){ const c = pixel(x / SHOWN, y / SHOWN), grain = (at(x * 3, y * 5) - .5) * 8; for (let i = 0; i < 3; i++) image.data[k + i] = c[i] + grain; image.data[k + 3] = 255; }
+      g.putImageData(image, 0, 0);
+    };
+    const sea = plot((x, y) => {
+      const line = 118, sun = Math.exp(-(((x - 78) / 95) ** 2) - ((y - line) / 46) ** 2);
+      if (y < line){
+        const t = y / line, sky = mix(mix([52, 62, 96], [150, 116, 132], t * 1.5), [240, 170, 122], (t - .55) * 2.2);
+        return mix(mix(sky, [92, 74, 104], (cloud(x / 74, y / 9) - .5) * 3.4 * t), [255, 224, 168], sun * .9);
+      }
+      const d = y - line, wave = cloud(x / (7 + d * .3) + d * .1, d / (1.1 + d * .045) + 3, 3), road = Math.exp(-(((x - 78 - (wave - .4) * 26) / (13 + d * .42)) ** 2));
+      return mix(mix(mix([146, 112, 124], [30, 38, 66], (d / 88) ** .6), [20, 26, 48], (wave - .4) * 1.6), [255, 206, 148], (road * (wave - .24) * 4.4) * (1 - d / 190));
+    });
+    const ridges = Array.from({ length:6 }, (_, k) => Array.from({ length:262 }, (_, x) => 62 + k * 27 - (46 + k * 9) * (cloud(x / (96 - k * 6) + k * 7.3, k * 3.1, 6) - .42)));
+    const valley = plot((x, y) => {
+      let c = mix([214, 222, 206], [246, 240, 214], y / 110);
+      ridges.forEach((r, k) => { const top = r[Math.floor(x)] * (1 - x % 1) + r[Math.floor(x) + 1] * (x % 1), t = k / 5; if (y > top - 1) c = mix(c, mix(mix([176, 194, 172], [24, 42, 26], t ** .8), mix([232, 232, 208], [92, 116, 82], t), (y - top) / (46 + 26 * t) + (cloud(x / 60 + k, y / 26, 3) - .45) * .5), y - top + 1); });
+      return c;
+    });
+    const petal = plot((x, y) => {
+      const dx = x + 26, dy = 262 - y, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx) + .06 * Math.sin(r / 38), fold = cloud(a * 9, r / 230 + 2, 3), vein = cloud(a * 74, r / 120, 3), slope = fold - cloud(a * 9 + .16, r / 230 + 2, 3);
+      const c = mix(mix([86, 6, 26], [214, 44, 40], (r - 30) / 170 + (fold - .45) * .9), [255, 152, 112], (r - 190) / 210 + slope * 3.2 + (vein - .5) * .34);
+      return mix(c, [58, 2, 22], -slope * 3 + (vein - .55) * .4);
+    });
+    const PHOTOS = { '海':['海へ', '日没まで、あと十分', '夕日が光の道をのばす、海の写真', sea], '霧':['霧の谷', '谷から、霧が上がる', '霧の中に山が重なる、朝の写真', valley], '花':['花の中', '花びら一枚の、内がわ', '赤い花びらを、すぐ近くで見た写真', petal] };
+
+    root.querySelector('fieldset').insertAdjacentHTML('beforeend', Object.keys(PHOTOS).map((name) => `<label><input type="radio" name="fe-hiroi" value="${name}"><span>${name}</span></label>`).join(''));
+    root.addEventListener('change', (e) => show(e.target.value, true));
+    show('海', true);
+  },
+  source:[['MDN getImageData()', 'https://developer.mozilla.org/ja/docs/Web/API/CanvasRenderingContext2D/getImageData'], ['WCAG 2.2 日本語訳（コントラスト 最低限）', 'https://waic.jp/translations/WCAG22/']], checked:SEEN,
+  meta:[['気をつける事', 'ほかのサイトにある写真は、画素を読めないことがある。写真を自分のサイトに置いておく']],
+}),
+
 ] });
 })();
