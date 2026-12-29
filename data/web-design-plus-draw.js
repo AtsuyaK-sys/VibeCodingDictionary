@@ -286,7 +286,7 @@ WD.item({
     .fe-kaori button[aria-pressed=true]::before{ scale:1; }
     .fe-kaori button:focus-visible{ outline:2px solid var(--white); outline-offset:-5px; }
     .fe-kaori h5{ align-self:center; margin:0 0 12px; font-size:12px; font-weight:400; line-height:1; letter-spacing:.02em; writing-mode:vertical-rl; }
-    @media (prefers-reduced-motion:reduce){ .fe-kaori :is(button, button::before){ transition:none; } }`,
+    @media (prefers-reduced-motion:reduce){ .fe-kaori button, .fe-kaori button::before{ transition:none; } }`,
   js:(root) => {
     const canvas = root.querySelector('canvas'), pen = canvas.getContext('2d'), buttons = [...root.querySelectorAll('button')];
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches, CELL = 19, TIME = 1100, FLAT = 140;   // ますの大きさ（px）、全部の時間、平均の色で見せる時間（ミリ秒）
@@ -357,6 +357,140 @@ WD.item({
     size.observe(canvas); go(0);
     buttons.forEach((b, i) => b.addEventListener('click', () => { if (i !== now) go(i); }));
     return () => { cancelAnimationFrame(frame); size.disconnect(); now = -1; root.getAnimations({ subtree:true }).forEach((a) => a.cancel()); };
+  },
+}),
+
+/* ---------- 5. 点の格子 ---------- */
+WD.item({
+  cls:'fe-oto', name:'カーソルのまわりだけ動く、点の格子', en:'interactive dot grid', tags:['点の模様','背景'], hint:'点の上を動かす',
+  desc:'小さな点をきちんと並べ、<b>カーソルのまわりの点だけを、波のように大きく・小さくする</b>。遠くの点は動かさないので、静かなまま、さわった所だけが返事をする。音響、時計、通信などの製品のページに。',
+  prompt:'据え置きスピーカーの製品ページに、アルミの板にあけた細かい穴のような、点の格子を canvas で描いて。点は6pxおき、半径1.2px。カーソルから70pxほどまでの点だけ、波の形で半径を変え、輪が外へ広がるように。離れるほど弱く。カーソルが外に出たら、右上の決まった所で小さく鳴り続けて。つまみで40〜4000Hzを選ぶと、波の幅と速さが変わる。左下の文字の所は、点をだんだん小さくして消して。',
+  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500&display=swap">`,
+  html:`
+    <canvas aria-hidden="true"></canvas>
+    <h5><output>120</output>Hz</h5>
+    <label>低い<input type="range" min="0" max="100" value="24" aria-label="音の高さ">高い</label>`,
+  css:`
+    .fe-oto{ --metal:#c9cccc; --ink:#1f2426; --red:#c8401a; background:linear-gradient(155deg, #dcdedd, var(--metal) 45%, #adb2b3); color:var(--ink); font-family:"Space Grotesk", "Zen Kaku Gothic New", "Hiragino Sans", sans-serif; }
+    .fe-oto canvas{ position:absolute; inset:0; width:100%; height:100%; touch-action:pan-y; }
+    .fe-oto h5{ position:absolute; left:14px; bottom:44px; margin:0; font-size:17px; font-weight:500; line-height:1; pointer-events:none; }
+    .fe-oto output{ margin-right:6px; font-size:70px; letter-spacing:-.06em; line-height:.8; font-variant-numeric:tabular-nums; }
+    .fe-oto label{ position:absolute; left:16px; bottom:0; display:flex; align-items:center; gap:10px; height:40px; font-size:12px; font-weight:500; }
+    .fe-oto input{ width:112px; height:36px; margin:0; appearance:none; background:linear-gradient(var(--ink), var(--ink)) 50% / 100% 1px no-repeat; cursor:pointer; }
+    .fe-oto input::-webkit-slider-thumb{ appearance:none; width:3px; height:20px; background:var(--red); }
+    .fe-oto input::-moz-range-thumb{ width:3px; height:20px; border:0; border-radius:0; background:var(--red); }
+    .fe-oto input:focus-visible{ outline:2px solid var(--ink); outline-offset:1px; }`,
+  js:(root) => {
+    const canvas = root.querySelector('canvas'), pen = canvas.getContext('2d'), range = root.querySelector('input'), out = root.querySelector('output');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches, GAP = 6, DOT = 1.15, REACH = 48;   // 点の間、点の半径、波がとどく広さ（px）
+    let k = 1, W = 290, H = 230, at = [0, 0], to = null, power = 0, phase = 0, last = 0, frame = 0, seen = true;
+    const pitch = () => range.value / 100;                     // 0（低い）〜1（高い）
+
+    const draw = () => {
+      pen.setTransform(k, 0, 0, k, 0, 0); pen.clearRect(0, 0, W, H);
+      const holes = new Path2D(), edges = new Path2D(), wave = Math.PI * 2 / (74 * .27 ** pitch());   // 低い音ほど、波の幅を広く
+      for (let y = GAP / 2; y < H; y += GAP) for (let x = W - GAP / 2; x > 0; x -= GAP){
+        const far = Math.hypot(x - at[0], y - at[1]);
+        // ここが主役：カーソルからの遠さで波を作り、離れるほど弱くする
+        const push = Math.sin(far * wave - phase) * Math.exp(-((far / REACH) ** 2) / 2) * power;
+        const fade = Math.min(1, Math.hypot(Math.max(0, x - 200), Math.max(0, H - y - 96)) / 80);   // 左下は、文字のためにあける
+        const r = Math.max(0, (DOT + push * 1.8) * fade); if (r < .12) continue;
+        holes.moveTo(x + r, y); holes.arc(x, y, r, 0, 7);
+        edges.moveTo(x + .4 + r, y + .7); edges.arc(x + .4, y + .7, r, 0, 7);
+      }
+      pen.fillStyle = '#f3f4f3'; pen.fill(edges);              // 穴のふちに当たる光
+      pen.fillStyle = '#23292c'; pen.fill(holes);
+    };
+
+    const clock = canvas.animate(null, { duration:1e7, iterations:Infinity });   // 時計。止める・遅くするが、これ1つで済む
+    const tick = () => {
+      if (!still) frame = requestAnimationFrame(tick);         // 動きを減らす設定では、くり返さずに1枚だけ描く
+      if (!seen && !still) return;
+      const t = clock.currentTime / 1000, d = Math.min(.05, Math.max(0, t - last)), home = [W * .7, 78]; last = t;
+      at = at.map((v, i) => v + ((to || home)[i] - v) * (still ? 1 : 1 - Math.exp(-d * 11)));
+      power += ((to ? 1 : .62) - power) * (still ? 1 : 1 - Math.exp(-d * 5));
+      phase = still ? 1.2 : phase + d * (3.4 + pitch() * 6);
+
+      draw();
+    };
+    const size = new ResizeObserver(() => {
+      k = Math.min(devicePixelRatio || 1, 2); W = canvas.clientWidth; H = canvas.clientHeight; canvas.width = W * k; canvas.height = H * k;
+      if (!to) at = [W * .7, 78]; if (!frame) tick();
+    });
+    const watch = new IntersectionObserver(([e]) => { seen = e.isIntersecting; });
+    size.observe(canvas); watch.observe(canvas);
+
+    root.addEventListener('pointermove', (e) => { const b = canvas.getBoundingClientRect(); to = e.target === canvas ? [e.clientX - b.left, e.clientY - b.top] : null; if (still) tick(); });
+    root.addEventListener('pointerleave', () => { to = null; if (still) tick(); });
+    const show = () => { const hz = 40 * 100 ** pitch(); out.value = (hz < 1000 ? Math.round(hz / 5) * 5 : Math.round(hz / 100) * 100); range.setAttribute('aria-valuetext', out.value + 'ヘルツ'); if (still && k) tick(); };
+    range.addEventListener('input', show); show();
+    return () => { cancelAnimationFrame(frame); size.disconnect(); watch.disconnect(); clock.cancel(); };
+  },
+}),
+
+/* ---------- 6. 名前から決まる模様 ---------- */
+WD.item({
+  cls:'fe-namae', name:'名前から決まる、自分だけの模様', en:'generative guilloche pattern from name (seeded random)', tags:['会員証','同じ名前は同じ模様'], hint:'名前を打ちかえる',
+  desc:'名前の字を数に変え、その数で<b>花びらの数や線の重なりを決めて</b>、お札のような細かい線の模様を描く。同じ名前なら、いつでも同じ模様になる。会員証、チケット、写真の無い人の印に。本人の確かめには使えない。',
+  prompt:'音楽堂の友の会の会員証を作って。名前を打つと、その字から数（ハッシュ）を1つ作り、それを種にした乱数で、お札の飾りのような細い線の模様（ギロシェ）を canvas に描く。線は0.6px、外の輪・花びら・中心の3つを重ね、花びらの数・線の本数・重なり方を数で決める。1字打つごとに、0.9秒でぐるりと描き直す。同じ名前なら必ず同じ模様と番号に。Math.random は使わないで。',
+  html:`
+    <canvas role="img" aria-label="名前から作った、細い線の模様"></canvas>
+    <label>川辺音楽堂 友の会<input type="text" aria-label="お名前" value="佐伯みお" maxlength="10" autocomplete="off"></label>
+    <div class="base"><output></output><button type="button">ほかの名前</button></div>`,
+  css:`
+    .fe-namae{ --mustard:#d2a535; --ink:#2a1b0b; background:var(--mustard); color:var(--ink); font-family:"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+    .fe-namae canvas{ position:absolute; inset:0; width:100%; height:100%; }
+    .fe-namae label{ position:absolute; inset:auto 16px 46px; font-size:12px; line-height:1.3; }
+    .fe-namae input{ display:block; width:100%; height:48px; margin-top:4px; padding:0; border:0; border-bottom:1px solid var(--ink); border-radius:0; background:none; color:inherit; font-family:inherit; font-size:38px; letter-spacing:-.02em; }
+    .fe-namae .base{ position:absolute; inset:auto 16px 0; display:flex; justify-content:space-between; align-items:center; height:46px; font-size:13px; }
+    .fe-namae button{ min-height:44px; margin-right:-8px; padding:0 8px; border:0; background:none; color:inherit; font-size:13px; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:5px; cursor:pointer; }
+    .fe-namae input:focus-visible{ outline:2px solid var(--ink); outline-offset:1px; }
+    .fe-namae button:focus-visible{ outline:2px solid var(--ink); outline-offset:-5px; }`,
+  js:(root) => {
+    const canvas = root.querySelector('canvas'), pen = canvas.getContext('2d'), field = root.querySelector('input'), out = root.querySelector('output');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches, TURN = Math.PI * 2, OTHERS = ['真鍋圭', '大槻千早', '森あき', '佐伯みお'];
+    let clock, frame = 0, bands = [], next = 0;
+
+    // ここが主役：名前から数を1つ作り、その数を種にして、いつも同じ順に出る乱数を作る
+    const seedOf = (name) => { let n = 2166136261; for (const c of name.normalize('NFKC').replace(/\s/g, '')) n = Math.imul(n ^ c.codePointAt(0), 16777619) >>> 0; return n; };
+    const dice = (n) => () => { n = n + 0x6d2b79f5 | 0; let t = Math.imul(n ^ n >>> 15, 1 | n); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+    const plan = () => {
+      const seed = seedOf(field.value), roll = dice(seed), pick = (a, b) => a + Math.floor(roll() * (b - a + 1));
+      const petals = pick(5, 13), knots = pick(2, 5), twist = pick(1, 3);
+      bands = [                                                // [線の本数, 半径を返す関数(角度, 何本目か 0〜1)]
+        [pick(16, 26), ((n, w) => (a, i) => 124 + w * Math.sin(n * a + i * TURN) + 4 * Math.sin(petals * a))(petals * pick(2, 4), 7 + roll() * 9)],
+        [pick(24, 34), ((d, e) => (a, i) => 34 + i * 58 + (8 + i * 20 * d) * Math.cos(petals * a + i * twist) + e * Math.sin(petals * knots * a - i * 3))(.6 + roll() * .4, 2 + roll() * 5)],
+        [pick(5, 8), ((n, w) => (a, i) => 20 + w * Math.sin(n * a + i * TURN))(petals + pick(1, 4), 5 + roll() * 7)],
+      ];
+      out.value = 'No. ' + String(seed % 1000000).padStart(6, '0').replace(/(\d{2})/, '$1-');
+    };
+    const draw = (part) => {
+      const dpr = Math.min(devicePixelRatio || 1, 2), W = canvas.width / dpr, H = canvas.height / dpr;
+      pen.setTransform(dpr, 0, 0, dpr, 0, 0); pen.clearRect(0, 0, W, H); pen.save(); pen.translate(W - 128, 54);
+      pen.strokeStyle = '#2a1b0b'; pen.lineWidth = .6;
+      bands.forEach(([count, radius], n) => {
+        pen.beginPath();
+        for (let i = 0; i < count; i++) for (let s = 0, end = 360 * part; s <= end; s++){
+          const a = s / 360 * TURN * (n % 2 ? -1 : 1) - TURN / 4, r = radius(a, i / count);
+          pen[s ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r);
+        }
+        pen.stroke();
+      });
+      pen.restore(); const fade = pen.createLinearGradient(0, 80, 0, 116); fade.addColorStop(0, '#0000'); fade.addColorStop(1, '#000');
+      pen.globalCompositeOperation = 'destination-out'; pen.fillStyle = fade; pen.fillRect(0, 80, W, H); pen.globalCompositeOperation = 'source-over';   // 下は、名前のためにだんだん消す
+    };
+    const show = () => {
+      cancelAnimationFrame(frame); clock?.cancel(); plan(); if (still) return draw(1);
+      clock = canvas.animate(null, { duration:900 });          // 時計。止める・遅くするが、これ1つで済む
+      const tick = () => { const p = clock.playState === 'finished' ? 1 : (clock.currentTime || 0) / 900; draw(p * p * (3 - 2 * p)); if (p < 1) frame = requestAnimationFrame(tick); };
+      clock.ready.then(tick, () => 0);
+    };
+    const size = new ResizeObserver(() => { const dpr = Math.min(devicePixelRatio || 1, 2); canvas.width = canvas.clientWidth * dpr; canvas.height = canvas.clientHeight * dpr; clock ? draw(1) : show(); });
+    size.observe(canvas);
+    field.addEventListener('input', show);
+    root.querySelector('button').addEventListener('click', () => { field.value = OTHERS[next++ % OTHERS.length]; show(); });
+    return () => { cancelAnimationFrame(frame); size.disconnect(); clock?.cancel(); };
   },
 }),
 
