@@ -163,7 +163,7 @@ wait({
     @keyframes fx-washi-up{ from{ transform:translateY(100%); } }
 
     .fx-washi article{ color:var(--pale); }
-    .fx-washi h5{ position:absolute; right:0; top:17px; margin:0; font:400 min(66cqi, 202px)/1 "Yuji Syuku", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+    .fx-washi h5{ position:absolute; right:0; top:22px; margin:0; font:400 min(63cqi, 190px)/1 "Yuji Syuku", "Hiragino Mincho ProN", "Yu Mincho", serif; }
     .fx-washi p{ position:absolute; left:18px; bottom:14px; margin:0; font-size:12.5px; line-height:1.65; }
     .fx-washi h5 + p{ top:38px; bottom:auto; font-size:15px; font-weight:700; }
 
@@ -690,7 +690,7 @@ wait({
     <div class="rw-keys" role="group" aria-label="並べかえ"><button type="button" data-key="year">年</button><button type="button" data-key="name">名前</button><button type="button" data-key="size">長さ</button></div>
     <ol></ol>`,
   css:`
-    .fx-rows{ --ink:#e6eeec; --mark:#f2a384; --ground:#12333f; --cols:38px 1fr 50px 42px; background:var(--ground); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+    .fx-rows{ --ink:#e6eeec; --mark:#f2a384; --ground:#12333f; --cols:36px 1fr 48px 36px; background:var(--ground); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif; }
     .fx-rows .rw-keys, .fx-rows li{ display:grid; grid-template-columns:var(--cols); align-items:center; }
     .fx-rows .rw-keys{ height:44px; padding:0 14px; }
     .fx-rows ol{ margin:0; padding:0 14px; list-style:none; }
