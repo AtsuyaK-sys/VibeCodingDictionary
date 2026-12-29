@@ -744,7 +744,7 @@ shown({
     @keyframes fx-dissolve-in{ from{ opacity:0; } }
     @keyframes fx-dissolve-out{ to{ opacity:0; } }
 
-    .fx-dissolve nav{ position:absolute; right:10px; bottom:4px; display:flex; }
+    .fx-dissolve nav{ position:absolute; right:18px; bottom:4px; display:flex; }
     .fx-dissolve button{ width:44px; height:44px; padding:0; border:0; background:none; font-size:15px; opacity:.75; cursor:pointer; }
     .fx-dissolve button[aria-current]{ opacity:1; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:7px; }
     .fx-dissolve button:focus-visible{ outline:2px solid var(--text); outline-offset:-4px; opacity:1; }
