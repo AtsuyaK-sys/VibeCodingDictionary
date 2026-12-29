@@ -144,7 +144,7 @@ NX.into('ws', '触って理解する', [
     demo:wrap(`${ctl([['mk', '1秒に作る数', 10, 200, 10, 120], ['sd', '1秒に送れる数', 10, 200, 10, 80]])}<div class="kt-row"><b class="rt-k">あふれた時</b><span class="s1"></span></div><div class="kt-lbl">手元にたまっている数（2〜10秒後）</div><div class="rt-hist hs" role="img"></div>${RES}`),
     init:(el) => { let m = 0;
       const run = () => { const a = val(el, 'mk', (v) => v + ' 通'), b = val(el, 'sd', (v) => v + ' 通'), q = [2, 4, 6, 8, 10].map((t) => m ? 0 : calc.queue(a, b, t).left), top = Math.max(1, ...q), e = calc.queue(a, b, 10), over = Math.max(0, a - b);
-        $(el, '.hs').innerHTML = q.map((n, i) => `<div><em>${n || 0}</em><i style="height:${n / top * 100}%"></i><small>${i * 2 + 2}秒</small></div>`).join(''); $(el, '.hs').setAttribute('aria-label', `10秒後にたまる数は ${q[4]} 通`);
+        $(el, '.hs').innerHTML = q.map((n, i) => `<div><em>${n || 0}</em><i style="height:${n / top * 72}%"></i><small>${i * 2 + 2}秒</small></div>`).join(''); $(el, '.hs').setAttribute('aria-label', `10秒後にたまる数は ${q[4]} 通`);
         verdict($(el, '.res'), !over ? 'ok' : m ? 'ok' : 'bad', !over ? '✓ 作る数より送れる数が多いので、たまりません。' : m === 0 ? `毎秒 ${over} 通ずつたまります。10秒後には、<b>${e.delay.toFixed(1)} 秒前</b>の情報を送っている事になります。メモリーも増え続けます。` : m === 1 ? `✓ 新しい位置が来たら、送る前の古い位置を捨てます。毎秒 ${over} 通を捨てますが、<b>いつも最新</b>が届きます。` : `✓ 作る側を毎秒 ${b} 通まで下げます。1通も捨てないので、<b>落とせない記録</b>に向きます。`); };
       $(el, '.s1').replaceWith(seg(['全部ためる', '古い物を捨てる', '作る側を遅くする'], (i) => { m = i; run(); }, 0).el); live(el, run); },
     desc:'回線が細い相手に送り続けると、手元に<b>送り残し</b>がたまります。位置や点数のように最新だけでよい物は<b>古い物を捨て</b>、記録のように全部要る物は<b>作る側を遅くします</b>。ブラウザの WebSocket には、これを自動で行うしくみがありません。',
