@@ -187,7 +187,7 @@ WD.item({
 /* ---------- 3. リッジライン ---------- */
 WD.item({
   cls:'fe-ridge', h:H, name:'山を重ねて、分かれ方をくらべる（リッジライン）', en:'ridgeline plot (joyplot)', tags:['分布','曜日'], hint:'線にさわる',
-  desc:'「どの時間に多いか」のような<b>分かれ方の山を、少しずつずらして重ねる</b>グラフ。何十日ぶん並べても、山の数や位置の違いが模様になって見える。曜日・月・店の比べっこに。細かい値を読む目的には向かないので、さわった線にだけ数字を出す。',
+  desc:'「どの時間に多いか」のような<b>分かれ方の山を、少しずつずらして重ねる</b>グラフ。何十日ぶん並べても、山の位置の違いが模様に見える。曜日・月・店の比べっこに。細かい値を読む目的には向かないので、さわった線にだけ数字を出す。',
   prompt:'市民プールの30日分の混み方を、リッジラインで見せて。1日を1本の細い線にして、横は9時〜21時、縦に日付の順に重ねる。線の下は地の色で塗り、後ろの山をかくす。平日は深い青緑、土日は朱色。題の「平日」「土日」の字も同じ色にして、凡例の代わりに。線にさわると、その日付と、いちばん混む時刻と人数を出して。高さの目盛りは全部同じに。',
   head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@500&display=swap&text=%E3%80%81%E3%80%82%E3%81%8E%E3%81%99%E3%81%A8%E3%81%AF%E5%9C%9F%E5%A4%95%E5%B9%B3%E6%96%B9%E6%97%A5%E6%98%BC%E6%9C%9D">`,
   html:`
@@ -268,7 +268,10 @@ WD.item({
     const ro = new ResizeObserver(() => {
       draw();
       if (first && !matchMedia('(prefers-reduced-motion: reduce)').matches)   // 開いた時に、上の日から順に、平らな線がもり上がる
-        svg.querySelectorAll('.day').forEach((p, i) => { p.style.transformOrigin = `0 ${base(i)}px`; p.animate([{ transform:'scaleY(0)' }, { transform:'none' }], { duration:900, delay:i * 30, easing:'cubic-bezier(.2, .7, .1, 1)', fill:'backwards' }); });
+        svg.querySelectorAll('.day').forEach((p, i) => {
+          p.style.transformOrigin = `0 ${base(i)}px`;
+          p.animate([{ transform:'scaleY(0)' }, { transform:'none' }], { duration:900, delay:i * 30, easing:'cubic-bezier(.2, .7, .1, 1)', fill:'backwards' });
+        });
       first = false;
     });
     ro.observe(svg);
@@ -436,7 +439,7 @@ WD.item({
 /* ---------- 6. レーダーチャート ---------- */
 WD.item({
   cls:'fe-radar', h:H, name:'5つの面をくらべる（レーダーチャート）', en:'radar chart (spider chart)', tags:['比較','個性'], hint:'香りを選ぶ',
-  desc:'まん中から5本の軸をのばし、点数を結んで<b>「どこがとがっているか」を形で見せる</b>グラフ。香り、味、選手の得意など、1つの物の個性に。軸の順番で形も広さも変わるので、広さで優劣は決められない。3つより多くを重ねるのにも向かない。',
+  desc:'まん中から5本の軸をのばし、点数を結んで<b>「どこがとがっているか」を形で見せる</b>グラフ。香りや味、選手の得意など、1つの物の個性に。軸の順番で広さも変わるので、広さで優劣は決められない。3つより多くを重ねるのにも向かない。',
   prompt:'香水の店のページに、香りのレーダーチャートを作って。軸は花・木・柑橘・甘さ・煙の5本、0〜5点。選んだ香りは、まん中から外の形まで細い線を14本重ねて等高線のように描き、ほかの2つは外の形だけをうすく残す。名前を選ぶと、線がまん中から0.7秒で広がって替わる。香りの名前は大きな明朝、地は深いえんじ色で。',
   head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Antique+Soft&display=swap&text=%E3%81%82%E3%81%84%E3%81%8B%E3%81%A8%E3%81%AE%E3%81%BF%E3%82%93%E5%8F%A4%E5%A4%8F%E5%BA%AB%E6%9B%B8%E9%9B%A8">`,
   html:`
@@ -481,7 +484,10 @@ WD.item({
       svg.querySelector('.others').innerHTML = scents.map(([, p], k) => k === i ? '' : `<path class="rest" d="${shape(p)}"/>`).join('');
       // ここが主役：同じ形を少しずつ縮めて14本重ねる。軸の点数がひと目で分かり、面を塗るより下の線が見える
       svg.querySelector('.rings').innerHTML = Array.from({ length:LINES }, (_, k) => `<path class="ring" d="${shape(points, (k + 1) / LINES)}"/>`).join('');
-      if (move && !still) svg.querySelectorAll('.ring').forEach((r, k) => { r.style.transformOrigin = `${cx}px ${cy}px`; r.animate([{ transform:'scale(0)', opacity:0 }, { transform:'none', opacity:1 }], { duration:700, delay:k * 25, easing:'cubic-bezier(.2, .7, .1, 1)', fill:'backwards' }); });
+      if (move && !still) svg.querySelectorAll('.ring').forEach((r, k) => {
+        r.style.transformOrigin = `${cx}px ${cy}px`;
+        r.animate([{ transform:'scale(0)', opacity:0 }, { transform:'none', opacity:1 }], { duration:700, delay:k * 25, easing:'cubic-bezier(.2, .7, .1, 1)', fill:'backwards' });
+      });
     };
     const draw = () => {
       const W = svg.clientWidth, H = svg.clientHeight; R = Math.min(W * .355, (H - 52) / 1.84); cx = W * .5 + Math.min(26, W * .06); cy = H / 2 + R * .09;
@@ -582,7 +588,10 @@ WD.item({
     const ro = new ResizeObserver(() => {
       draw();
       if (first && !matchMedia('(prefers-reduced-motion: reduce)').matches)   // 開いた時に、線を始まりから終わりへ引く
-        svg.querySelectorAll('.task').forEach((g, i) => { const n = [0, 1, 2, .4][i]; g.animate([{ clipPath:'inset(-30px 100% -10px -6px)' }, { clipPath:'inset(-30px -40px -10px -6px)' }], { duration:700, delay:200 + n * 260, easing:'cubic-bezier(.65, 0, .35, 1)', fill:'backwards' }); });
+        svg.querySelectorAll('.task').forEach((g, i) => {
+          const n = [0, 1, 2, .4][i];
+          g.animate([{ clipPath:'inset(-30px 100% -10px -6px)' }, { clipPath:'inset(-30px -40px -10px -6px)' }], { duration:700, delay:200 + n * 260, easing:'cubic-bezier(.65, 0, .35, 1)', fill:'backwards' });
+        });
       first = false;
     });
     ro.observe(svg);
@@ -602,7 +611,7 @@ WD.item({
   css:`
     .fe-clock{ --night:#1d1a18; --milk:#fbf3e4; --hand:#e79d86; background:var(--night); color:var(--milk); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
     .fe-clock h5{ position:absolute; left:14px; top:18px; margin:0; font:500 17px/1.75 "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:.06em; writing-mode:vertical-rl; white-space:nowrap; }
-    .fe-clock .dial{ position:absolute; inset:0 0 0 64px; cursor:pointer; touch-action:pan-y; }
+    .fe-clock .dial{ position:absolute; inset:0; padding-left:64px; cursor:pointer; touch-action:pan-y; }
     .fe-clock svg{ display:block; width:100%; height:100%; }
     .fe-clock text{ fill:var(--milk); font-size:13px; font-weight:500; text-anchor:middle; }
     .fe-clock .hour{ fill:#a99d8e; font:500 12px Manrope, "Helvetica Neue", sans-serif; }
@@ -615,7 +624,11 @@ WD.item({
     .fe-clock .dial:focus-visible{ outline:2px solid var(--hand); outline-offset:-6px; }`,
   js:(root) => {
     // 始まる時刻（分）、していること、種類。24時間でひと回り
-    const day = [[0, 'ねむる', 'sleep'], [270, '身じたく', 'rest'], [300, '朝の乳しぼり', 'milk'], [480, '朝ごはん', 'rest'], [540, '牛舎のそうじ', 'work'], [690, '昼の休み', 'rest'], [870, '牧草地の見回り', 'work'], [960, '夕方の乳しぼり', 'milk'], [1140, '夕ごはん', 'rest'], [1260, 'ねむる', 'sleep']];
+    const day = [
+      [0, 'ねむる', 'sleep'], [270, '身じたく', 'rest'], [300, '朝の乳しぼり', 'milk'], [480, '朝ごはん', 'rest'],
+      [540, '牛舎のそうじ', 'work'], [690, '昼の休み', 'rest'], [870, '牧草地の見回り', 'work'], [960, '夕方の乳しぼり', 'milk'],
+      [1140, '夕ごはん', 'rest'], [1260, 'ねむる', 'sleep'],
+    ];
     const LONG = { milk:.42, work:.2, rest:.11, sleep:.055 };   // 半径に対する、線の長さ
     const dial = root.querySelector('.dial'), svg = root.querySelector('svg'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const now = (m) => day.findLast(([from]) => from <= m), clock = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
@@ -629,7 +642,10 @@ WD.item({
     };
     const draw = () => {
       const W = svg.clientWidth, H = svg.clientHeight; R = Math.min(W / 2 - 22, H / 2 - 24); cx = W - R - 22; cy = Math.max(H / 2, H - R - 30);
-      const ray = (m) => { const kind = now(m)[2], a = (m + 2.5) / 720 * Math.PI, p = (r) => `${(cx + Math.sin(a) * r).toFixed(2)} ${(cy - Math.cos(a) * r).toFixed(2)}`; return `<path class="ray ${kind}" d="M${p(R)}L${p(R * (1 - LONG[kind]))}"/>`; };
+      const ray = (m) => {
+        const kind = now(m)[2], a = (m + 2.5) / 720 * Math.PI, p = (r) => `${(cx + Math.sin(a) * r).toFixed(2)} ${(cy - Math.cos(a) * r).toFixed(2)}`;
+        return `<path class="ray ${kind}" d="M${p(R)}L${p(R * (1 - LONG[kind]))}"/>`;
+      };
       svg.innerHTML = Array.from({ length:288 }, (_, i) => ray(i * 5)).join('')
         + [0, 6, 12, 18].map((h) => { const a = h / 12 * Math.PI; return `<text class="hour" x="${cx + Math.sin(a) * (R + 12)}" y="${cy - Math.cos(a) * (R + 12) + 4}">${h}</text>`; }).join('')
         + `<path class="hand" d="M${cx} ${cy - R * .58}V${cy - R - 4}"/><text class="time" x="${cx}" y="${cy + 6}">0:00</text><text class="what" x="${cx}" y="${cy + 28}"></text>`;
@@ -713,7 +729,9 @@ WD.item({
       chart.setAttribute('aria-label', `植えたいちょうの本数。${data.map(([y, n]) => `${y}年${n}本`).join('、')}`);
       if (!first) place();
     };
-    chart.innerHTML = data.map(([year, n], k) => Array.from({ length:n / ONE }, (_, i) => `<path class="c${k}" d="${LEAF}" style="--wait:${(i / 40 * .2).toFixed(3)}s"/>`).join('') + `<text class="n${k}">${n}本</text><text class="year y${k}">${year}</text>`).join('');
+    chart.innerHTML = data.map(([year, n], k) =>
+      Array.from({ length:n / ONE }, (_, i) => `<path class="c${k}" d="${LEAF}" style="--wait:${(i / 40 * .2).toFixed(3)}s"/>`).join('')
+      + `<text class="n${k}">${n}本</text><text class="year y${k}">${year}</text>`).join('');
     buttons.forEach((b, i) => b.addEventListener('click', () => show(!!i)));
     show(false);
     const ro = new ResizeObserver(() => {
@@ -768,7 +786,10 @@ WD.item({
     let t = still ? TO : FROM, run = null, playing = false, W = 0, H = 0;
 
     svg.innerHTML = Object.keys(data).map((n) => `<g class="row"><rect class="bar" y="-1" height="2"/><text class="name" y="-7">${n}</text><g class="tip"><text class="num" y="-7"></text></g></g>`).join('') + '<text class="year"></text>';
-    const rows = [...svg.querySelectorAll('.row')].map((el, i) => ({ el, name:Object.keys(data)[i], values:Object.values(data)[i], bar:el.querySelector('.bar'), label:el.querySelector('.name'), tip:el.querySelector('.tip'), num:el.querySelector('.num') }));
+    const rows = [...svg.querySelectorAll('.row')].map((el, i) => ({
+      el, name:Object.keys(data)[i], values:Object.values(data)[i],
+      bar:el.querySelector('.bar'), label:el.querySelector('.name'), tip:el.querySelector('.tip'), num:el.querySelector('.num'),
+    }));
 
     const draw = () => {
       const i = Math.min(Math.floor(t - FROM), TO - FROM - 1), k = t - FROM - i, top = 55, step = (H - top - 6) / 5;
@@ -894,7 +915,10 @@ WD.item({
     const ro = new ResizeObserver(() => {
       draw(); pick(now);
       if (first && !matchMedia('(prefers-reduced-motion: reduce)').matches)   // 開いた時に、線を1本ずつ引く
-        svg.querySelectorAll('path').forEach((p, i) => { p.setAttribute('pathLength', 1); p.animate([{ strokeDasharray:'1 1', strokeDashoffset:1 }, { strokeDasharray:'1 1', strokeDashoffset:0 }], { duration:600, delay:100 + i * 9, easing:'cubic-bezier(.65, 0, .35, 1)', fill:'backwards' }); });
+        svg.querySelectorAll('path').forEach((p, i) => {
+          p.setAttribute('pathLength', 1);
+          p.animate([{ strokeDasharray:'1 1', strokeDashoffset:1 }, { strokeDasharray:'1 1', strokeDashoffset:0 }], { duration:600, delay:100 + i * 9, easing:'cubic-bezier(.65, 0, .35, 1)', fill:'backwards' });
+        });
       first = false;
     });
     ro.observe(svg);
@@ -905,7 +929,7 @@ WD.item({
 /* ---------- 12. 中から外へ分かれる輪 ---------- */
 WD.item({
   cls:'fe-sun', h:H, name:'中から外へ分かれる輪（サンバースト）', en:'sunburst chart', tags:['内わけ','階層'], hint:'輪を押す',
-  desc:'まん中から外へ、<b>大きな分け方から細かい分け方へ</b>と輪を重ねる図。全体のうちどれが多いか、その中身は何かを続けて見られる。押した所を広げ、まん中を押すともどる形にすると、外の細い部分も読める。4段より深いと、外が細くなりすぎる。',
+  desc:'まん中から外へ、<b>大きな分け方から細かい分け方へ</b>と輪を重ねる図。どれが多いか、その中身は何かを続けて見られる。押した所を広げ、まん中を押すともどる形にすると、外の細い部分も読める。4段より深いと、外が細くなりすぎる。',
   prompt:'登山の荷物9.2kgの内わけを、サンバーストにして。内側の輪は「寝る・食べる・着る・小物」、その外に道具、さらに外に部品。まん中に重さを細い大きな数字で、まわりに0.1kgごとの細い目もり。輪にさわると、その名前と重さ、全体の何%かを出す。中身がある所を押すと、0.65秒で広がって1周になり、まん中を押すと1つ上へもどる。青灰の地に、砂の色を4段で。',
   head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200&display=swap&text=0123456789.kg%25">`,
   html:`
@@ -933,7 +957,8 @@ WD.item({
     .fe-sun .hub span{ font-size:12.5px; font-weight:500; }
     .fe-sun .hub i{ margin-top:3px; font-size:12px; font-style:normal; text-decoration:underline; text-underline-offset:4px; }
     .fe-sun .hub.back{ cursor:pointer; }
-    .fe-sun .hub:focus-visible{ outline:2px solid var(--sand); outline-offset:-5px; }`,
+    .fe-sun .hub:focus-visible{ outline:2px solid var(--sand); outline-offset:-5px; }
+    @media (prefers-reduced-motion:reduce){ .fe-sun .arc{ transition:none; } }`,
   js:(root) => {
     const pack = ['荷物ぜんぶ', [   // 名前と、重さ（kg）か、中身の一覧
       ['寝る', [['テント', [['本体', .9], ['骨組み', .5], ['くい', .3]]], ['寝ぶくろ', 1.1], ['マット', .6]]],
@@ -952,19 +977,23 @@ WD.item({
     const top = build(pack, 0, 0, null, 0), kg = (n) => (Math.round(n.kg * 10) / 10).toFixed(1);
     let open = top, on = null, view = { a:0, b:top.kg, d:0 }, run = null, cx, cy, R, first = true;
 
-    svg.innerHTML = nodes.slice(1).map((n, i) => `<path class="arc${n.kids.length ? ' more' : ''}" fill="${TONES[n.tone]}"/><path id="fe-sun-${i}" fill="none"/><text fill="${n.tone > 2 ? '#fff6e6' : '#1c252c'}"><textPath href="#fe-sun-${i}" startOffset="50%">${n.name}</textPath></text>`).join('') + '<path class="ticks"/>';
+    svg.innerHTML = nodes.slice(1).map((n, i) => `<path class="arc${n.kids.length ? ' more' : ''}" fill="${TONES[n.tone]}"/>`
+      + `<path id="fe-sun-${i}" fill="none"/><text fill="${n.tone > 2 ? '#fff6e6' : '#1c252c'}"><textPath href="#fe-sun-${i}" startOffset="50%">${n.name}</textPath></text>`).join('') + '<path class="ticks"/>';
     const arcs = [...svg.querySelectorAll('.arc')]; nodes.slice(1).forEach((n, i) => { n.arc = arcs[i]; n.line = n.arc.nextElementSibling; n.text = n.line.nextElementSibling; });
 
     const radius = (d) => { const i = Math.max(0, Math.min(3, d)), k = Math.floor(i); return (RINGS[k] + ((RINGS[k + 1] ?? 1) - RINGS[k]) * (i - k)) * R; };
     const draw = () => {
       const p = (t, r) => { const a = t * Math.PI * 2; return `${(cx + Math.sin(a) * r).toFixed(2)} ${(cy - Math.cos(a) * r).toFixed(2)}`; };
       nodes.slice(1).forEach((n) => {
-        const clamp = (v) => Math.max(0, Math.min(1, (v - view.a) / (view.b - view.a))), a = clamp(n.from), b = Math.min(clamp(n.from + n.kg), a + .9999), r1 = radius(n.depth - 1 - view.d), r2 = radius(n.depth - view.d), big = b - a > .5 ? 1 : 0, show = b - a > .001 && r2 - r1 > .5;
+        const clamp = (v) => Math.max(0, Math.min(1, (v - view.a) / (view.b - view.a))), a = clamp(n.from), b = Math.min(clamp(n.from + n.kg), a + .9999);
+        const r1 = radius(n.depth - 1 - view.d), r2 = radius(n.depth - view.d), big = b - a > .5 ? 1 : 0, show = b - a > .001 && r2 - r1 > .5;
         n.arc.setAttribute('d', show ? `M${p(a, r1)}L${p(a, r2)}A${r2} ${r2} 0 ${big} 1 ${p(b, r2)}L${p(b, r1)}A${r1} ${r1} 0 ${big} 0 ${p(a, r1)}Z` : '');
-        const mid = (a + b) / 2, under = mid > .25 && mid < .75, r = (r1 + r2) / 2 + (under ? 4.5 : -4.5), long = (b - a) * Math.PI * 2 * r, fits = show && n.depth - view.d < 1.5 && r2 - r1 > 16 && long > n.name.length * 13 + 4;   // 名前が入る所にだけ書く
+        const mid = (a + b) / 2, under = mid > .25 && mid < .75, r = (r1 + r2) / 2 + (under ? 4.5 : -4.5), long = (b - a) * Math.PI * 2 * r;
+        const fits = show && n.depth - view.d < 1.5 && r2 - r1 > 16 && long > n.name.length * 13 + 4;   // 名前が入る所にだけ書く
         n.line.setAttribute('d', !fits ? '' : under ? `M${p(b, r)}A${r} ${r} 0 ${big} 0 ${p(a, r)}` : `M${p(a, r)}A${r} ${r} 0 ${big} 1 ${p(b, r)}`); n.text.style.display = fits ? '' : 'none';
       });
-      $('.ticks').setAttribute('d', Array.from({ length:Math.round(top.kg * 10) }, (_, i) => [(i / 10 - view.a) / (view.b - view.a), i % 10]).filter(([t]) => t > -.0001 && t < .9999).map(([t, i]) => `M${p(t, R * (i ? .975 : .958))}L${p(t, R)}`).join(''));   // まわりの目もり。1本＝0.1kg
+      const marks = Array.from({ length:Math.round(top.kg * 10) }, (_, i) => [(i / 10 - view.a) / (view.b - view.a), i % 10]).filter(([t]) => t > -.0001 && t < .9999);
+      $('.ticks').setAttribute('d', marks.map(([t, i]) => `M${p(t, R * (i ? .975 : .958))}L${p(t, R)}`).join(''));   // まわりの目もり。1本＝0.1kg
     };
     const tell = () => {
       const n = on || open;
@@ -1002,7 +1031,8 @@ WD.item({
     const ro = new ResizeObserver(() => {
       const W = svg.clientWidth, H = svg.clientHeight, tall = H > W + 50; R = Math.min(W / 2 - 8, H / 2 - 8); cx = W - R - 8; cy = H - R - (tall ? 34 : 8); $('h5').className = tall ? 'tall' : '';
       hub.style.cssText = `left:${cx}px; top:${cy}px; width:${R * RINGS[0] * 2 - 4}px; height:${R * RINGS[0] * 2 - 4}px`; draw();
-      if (first && !still) svg.animate([{ clipPath:`circle(${R * RINGS[0]}px at ${cx}px ${cy}px)` }, { clipPath:`circle(${R + 4}px at ${cx}px ${cy}px)` }], { duration:900, delay:150, easing:'cubic-bezier(.2, .7, .1, 1)', fill:'backwards' });   // 中から外へ、輪が広がる
+      if (first && !still) svg.animate([{ clipPath:`circle(${R * RINGS[0]}px at ${cx}px ${cy}px)` }, { clipPath:`circle(${R + 4}px at ${cx}px ${cy}px)` }],
+        { duration:900, delay:150, easing:'cubic-bezier(.2, .7, .1, 1)', fill:'backwards' });   // 中から外へ、輪が広がる
       first = false;
     });
     ro.observe(svg);
