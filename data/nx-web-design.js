@@ -639,7 +639,7 @@ WD.item({
     };
     const drop = (c) => c.animate([{ scale:1, opacity:1 }, { scale:.3, opacity:0 }], { duration:450, easing:'cubic-bezier(.6,0,.8,.3)', fill:'both' }).finished.then(() => c.remove(), () => {});
     // はじめは、ゆるい曲線の上に5枚を置いておく
-    const w = root.clientWidth; [.4, .53, .66, .79, .9].forEach((t, i) => still.push(put(w * t, 212 - 128 * Math.sin((t - .3) * 2.6) + i * 4)));
+    const w = root.clientWidth; [.5, .62, .74, .85, .94].forEach((t) => still.push(put(w * t, 200 - 140 * Math.sin((t - .4) * 2.6))));
     const move = (e) => {
       const box = root.getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top;
       // ここが主役：前の1枚から58px動いたら、次の1枚を置く
@@ -732,9 +732,9 @@ WD.item({
     scale.innerHTML = Array.from({ length:49 }, (_, n) => `<i style="--n:${n}"></i>`).join(''); const ticks = [...scale.children];
     let near = null;   // カーソルの場所（0〜1）。無い時は、いま読んでいる所
     const draw = () => {
-      const now = view.scrollTop / (view.scrollHeight - view.clientHeight || 1), at = (near ?? now) * 48;
+      const now = view.scrollTop / (view.scrollHeight - view.clientHeight || 1), read = 4 + now * 40, at = near == null ? read : near * 48;   // 6つの章の真ん中が、4・12・20…本目
       // ここが主役：近い線ほど長く。つりがね形の山を、近づいた所に置く
-      ticks.forEach((t, n) => { t.style.setProperty('--long', Math.max(n % 8 === 0 ? .44 : .22, Math.exp(-(((n - at) / 3.2) ** 2)))); t.classList.toggle('now', n === Math.round(now * 48)); });
+      ticks.forEach((t, n) => { t.style.setProperty('--long', Math.max(n % 8 === 4 ? .44 : .22, Math.exp(-(((n - at) / 3.2) ** 2)))); t.classList.toggle('now', n === Math.round(read)); });
     };
     parts.forEach(([km, name], i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = km + 'km'; b.setAttribute('aria-label', `${km}km ${name}へ`); b.addEventListener('click', () => view.scrollTo({ top:i * view.clientHeight, behavior:calm ? 'instant' : 'smooth' })); nav.append(b); });
     nav.addEventListener('pointermove', (e) => { const box = nav.getBoundingClientRect(); near = Math.max(0, Math.min(1, (e.clientY - box.top) / box.height)); draw(); });
@@ -800,7 +800,7 @@ WD.item({
   cls:'nx-web-design-leader', h:H, name:'品名と値段を、点線でつなぐ（リーダー罫）', en:'dot leaders (menu / table of contents)', tags:['お品書き','目次'], hint:'行に乗せる・選ぶ',
   desc:'品名と値段、題とページ番号のように、<b>離れた2つを点線でつないで、目を横へ案内する</b>組み方。はなれた数字を、となりの行と読みまちがえない。点を文字で打つと長さがそろわず、読み上げでも「てん、てん」と読まれるので、余った幅いっぱいに背景の点を引く。',
   prompt:'そば屋のお品書きを、品名と値段の間を点線でつないだ組み方にして。点は文字で打たず、間の要素を flex: 1 でのばして、radial-gradient の1.5pxの点を7pxおきに並べて。点の列は、字の足もとの高さにそろえる。値段は右ぞろえで、数字の幅をそろえて。品名が長い時は2行に折り返し、点線は最後の行に付くように。',
-  head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&text=せいろ鴨南ばんとろ天そ湯葉冷かけ&display=swap">',
+  head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&text=せいろ鴨南ばんとの湯葉冷かけ&display=swap">',
   html:`
     <ul>
       <li><b>せいろ</b><i></i><span>950</span></li>
@@ -871,7 +871,7 @@ WD.item({
     <button type="button" aria-expanded="false" aria-controls="nx-web-design-more-text">つづきを読む</button>`,
   css:`
     @property --nx-web-design-more-end{ syntax:"<number>"; inherits:false; initial-value:1; }
-    .nx-web-design-more{ overflow:hidden auto !important; scrollbar-width:none; padding:22px 24px 0; background:linear-gradient(120deg, #e9dcef, #cfd9f0); color:#231c3a; }
+    .nx-web-design-more{ overflow:hidden auto; scrollbar-width:none; padding:22px 24px 0; background:linear-gradient(120deg, #e9dcef, #cfd9f0); color:#231c3a; }
     .nx-web-design-more h5{ margin:0 0 14px; font:700 clamp(27px, 8cqi, 36px)/1.18 "Noto Serif JP", "Hiragino Mincho ProN", serif; letter-spacing:-.04em; }
 
     /* ここが主役：下の62pxで、文がとう明になる。--nx-web-design-more-end が1になると、終わりまで見える */
@@ -900,8 +900,8 @@ WD.item({
 /* ---------- 4. ぶら下げ ---------- */
 WD.item({
   cls:'nx-web-design-hang', h:H, name:'行の頭のかぎかっこを、外へ出す（ぶら下げ）', en:'hanging punctuation / optical alignment', tags:['日本語組版','見出し'], hint:'「外へ」「そのまま」を押す',
-  desc:'「で始まる見出しは、かっこの左が空いているので、<b>その行だけ右へずれて見える</b>。かっこの分だけ行を左へ出すと、字の左はしが1本の線にそろう。大きな字ほど、ちがいが目立つ。専用のCSSはまだ Safari だけなので、<code>text-indent</code> で半字ぶん左へ出すのが確実。',
-  prompt:'「で始まる大きな見出しを、かぎかっこだけ左の外へ出して、字の頭を下の行とそろえて。見出しに text-indent: -0.5em を付け、かっこが画面の外へ切れないように、左の余白を0.5字ぶんより広く取って。font-feature-settings: "halt" で、かっこの幅を半分にする。左はしに1pxの線を引いて、そろったかを見せてから、線を消して。',
+  desc:'「で始まる見出しは、かっこの左が空いているので、<b>その行だけ右へずれて見える</b>。かっこの分だけ行を左へ出すと、字の左はしが1本の線にそろう。大きな字ほど、ちがいが目立つ。専用のCSSはまだ Safari だけなので、<code>text-indent</code> で1字ぶん左へ出すのが確実。',
+  prompt:'「で始まる大きな見出しを、かぎかっこだけ左の外へ出して、字の頭を下の行とそろえて。見出しに text-indent: -1em を付け、かっこが画面の外へ切れないように、左の余白を1字ぶん取って。字の左はしに1pxの線を引いて、そろったかを見せてから、線を消して。',
   html:`
     <h5>「急がない」<br>と決めた日の、<br>道のり。</h5>
     <p>歩く旅の手帖　第7号</p>
@@ -910,9 +910,9 @@ WD.item({
     .nx-web-design-hang{ --ink:#0f2420; --line:#d23c1e; padding:26px 0 0 46px; background:#e3eceb; color:var(--ink); }
     .nx-web-design-hang::before{ content:""; position:absolute; left:46px; top:0; height:calc(100% - 76px); border-left:1px solid var(--line); }
 
-    /* ここが主役：かっこの幅を半分に詰め（halt）、その半字ぶんを左へ出す */
-    .nx-web-design-hang h5{ margin:0 0 0 -.035em; font:900 clamp(33px, 10.4cqi, 49px)/1.3 "Noto Sans JP", "Hiragino Sans", sans-serif; font-feature-settings:"halt"; letter-spacing:0; white-space:nowrap; transition:text-indent .5s cubic-bezier(.65,0,.2,1); }
-    .nx-web-design-hang.out h5{ text-indent:-.5em; }
+    /* ここが主役：かっこは1字ぶんの幅を持つので、その1字ぶんを左へ出す */
+    .nx-web-design-hang h5{ margin:0 0 0 -.035em; font:900 clamp(33px, 10.4cqi, 49px)/1.3 "Noto Sans JP", "Hiragino Sans", sans-serif; letter-spacing:0; white-space:nowrap; transition:text-indent .5s cubic-bezier(.65,0,.2,1); }
+    .nx-web-design-hang.out h5{ text-indent:-1em; }
 
     .nx-web-design-hang p{ position:absolute; left:46px; bottom:28px; margin:0; font-size:12.5px; }
     .nx-web-design-hang button{ position:absolute; right:16px; bottom:14px; display:flex; align-items:center; gap:10px; height:48px; padding:0 4px; border:0; background:none; color:inherit; font-size:13px; cursor:pointer; }

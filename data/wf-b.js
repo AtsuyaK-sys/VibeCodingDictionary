@@ -111,9 +111,10 @@ TABS.push({ id:'agents', label:'AIエージェントの使いこなし', icon:'�
         prompt:'このプロジェクトで繰り返している作業（デプロイ前の確認・記事の追加・レビュー）を洗い出して、CLAUDE.md に書くもの・スキルにするもの・フックで自動化するものに分けて提案して。' },
       { name:'権限モードの違い', en:'Permission modes', h:340, tags:['安全','比較'],
         demo:'<div class="kt"><span class="sw"></span><div class="kt-tblwrap t"></div><div class="kt-verdict res"></div></div>',
-        init:(el) => { const M = ['毎回確認（標準）', '編集は自動', 'プラン（計画のみ）', '確認なし'], N = ['基本の設定。編集やコマンドの前に確認されるので安全。慣れるまではこれで。', 'ファイルの編集は自動、コマンドは確認。ブランチで作業していれば、編集はGitで戻せる。', '読むだけで、変更はしない。計画を立てさせるときに使う。', '⚠ すべて自動。<b>隔離された環境（コンテナ・使い捨てのブランチ）以外では使わない</b>。git push や削除まで止まらない。'];
+        init:(el) => { const M = ['毎回確認', '編集は自動', 'プラン（計画のみ）', '確認なし'], N = ['編集やコマンドの前に確認されるので安全。慣れるまではこれで。', 'ファイルの編集は自動、コマンドは確認。ブランチで作業していれば、編集はGitで戻せる。', '読むだけで、変更はしない。計画を立てさせるときに使う。', '⚠ すべて自動。<b>隔離された環境（コンテナ・使い捨てのブランチ）以外では使わない</b>。git push や削除まで止まらない。'];
           $(el, '.sw').replaceWith(seg(M, i => { $(el, '.t').innerHTML = tbl(['操作', M[i]], PERM.map(r => [r[0], r[i + 1]]), { cls:(r) => /不可/.test(r[1]) ? 'dim' : /⚠/.test(r[1]) ? 'bad' : r[1] === '自動' ? 'ok' : '' }); verdict($(el, '.res'), i === 3 ? 'bad' : i === 0 ? 'ok' : '', N[i]); }).el); },
-        desc:'エージェントに<b>どこまで自動で任せるか</b>の設定です。自由にさせるほど速いですが、間違えたときの被害も大きくなります。「よく使う安全なコマンド（テスト・型チェック）だけ自動許可」「git push と削除は必ず確認」のように、設定で細かく決められます。（モードの名前と切り替え方はツールごとに違います）',
+        desc:'エージェントに<b>どこまで自動で任せるか</b>の設定です。自由にさせるほど速いですが、間違えたときの被害も大きくなります。「よく使う安全なコマンド（テスト・型チェック）だけ自動許可」「git push と削除は必ず確認」のように、設定で細かく決められます。（モードの名前と切り替え方はツールごとに違います）<br>Claude Code には、危ない操作でないかを別のAIが見ながら進める<b>自動モード</b>もあります。新しい版（v2.1.283 以降）のターミナルと VS Code は、設定を変えなければこのモードで始まります。毎回確かめたい時は、<kbd>Shift</kbd>＋<kbd>Tab</kbd> で切り替えます。',
+        source:[['Choose a permission mode（Claude Code Docs）', 'https://code.claude.com/docs/en/permission-modes']], checked:'2026年12月29日',
         prompt:'Claude Code の権限設定（.claude/settings.json）を作って。npm test・npm run lint・npm run typecheck・git status・git diff は自動許可、git push・rm -rf・.env の読み書きは禁止、それ以外は確認する設定にして。' },
       { name:'MCP でつなげる道具', en:'Model Context Protocol', h:360, tags:['体験','拡張'],
         demo:'<div class="kt"><div class="wf-where ms"></div><div class="kt-verdict res"></div></div>',
@@ -124,7 +125,7 @@ TABS.push({ id:'agents', label:'AIエージェントの使いこなし', icon:'�
     ], null, true),
     { title:'ツールごとの「約束事ファイル」', note:'AIコーディングツールは、プロジェクトのルールをファイルから読み込みます。複数のツールを使うなら、<code>AGENTS.md</code>（複数のツールが読む共通形式）にまとめて、他から参照する方法もあります。',
       table:{ head:['ツール', 'ルールを書く場所', 'メモ'], rows:[
-        ['Claude Code', '<code>CLAUDE.md</code>（ルートやサブフォルダ）、<code>.claude/</code>（設定・スキル・エージェント）', '<code>/init</code> で雛形を作れる'],
+        ['Claude Code', '<code>CLAUDE.md</code>（ルートやサブフォルダ）、<code>.claude/</code>（設定・スキル・エージェント）', '<code>/init</code> で雛形を作れる。<code>CLAUDE.md</code> が無ければ <code>AGENTS.md</code> を読む（v2.1.277 以降）'],
         ['Cursor', '<code>.cursor/rules/</code>', 'ファイルの種類ごとにルールを分けられる'],
         ['OpenAI Codex など', '<code>AGENTS.md</code>', 'ほかのツールも対応が広がっている共通形式'],
         ['GitHub Copilot', '<code>.github/copilot-instructions.md</code>', 'リポジトリ全体への指示'],
