@@ -42,7 +42,7 @@ WD.item({
     .fe-boil .drawn{ position:absolute; inset:0; }
     .fe-boil .drawn svg{ position:absolute; right:-30px; top:14px; width:200px; height:230px; overflow:visible; }
     .fe-boil path{ fill:none; stroke:var(--ink); stroke-width:1.7; }
-    .fe-boil h5{ position:absolute; left:14px; top:12px; margin:0; font:600 clamp(50px, 18.4cqi, 92px)/1 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.06em; }
+    .fe-boil h5{ position:absolute; left:14px; top:12px; margin:0; font:600 clamp(50px, 18.4cqi, 80px)/1 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.06em; }
     .fe-boil p{ position:absolute; left:18px; bottom:68px; margin:0; font-size:12px; line-height:1.6; }
     .fe-boil button{ position:absolute; left:18px; bottom:14px; min-height:44px; padding:0; border:0; border-bottom:1px solid var(--ink); background:none; font-size:13px; cursor:pointer; }
     .fe-boil button:focus-visible{ outline:2px solid var(--ink); outline-offset:4px; }
@@ -51,8 +51,8 @@ WD.item({
     // 壺を、手前がわの弧を36本重ねて描く。radius は、上から t（0〜1）の所の半径
     const radius = (t) => 24 + 5 * Math.exp(-t * 26) + 60 * Math.sin(Math.PI * Math.max(0, (t - .1) / .9) ** .82) ** 1.5 + 6 * t;
     let d = 'M71 22a29 6.4 0 0 1 58 0';
-    for (let i = 0; i <= 36; i++){
-      const t = i / 36, r = radius(t), y = 22 + t * 182;
+    for (let i = 0; i <= 28; i++){
+      const t = i / 28, r = radius(t), y = 22 + t * 182;
       d += 'M' + (100 - r) + ' ' + y + 'a' + r + ' ' + r * .22 + ' 0 0 0 ' + r * 2 + ' 0';
     }
     root.querySelector('path').setAttribute('d', d);
@@ -347,7 +347,7 @@ WD.item({
           '<feTurbulence type="fractalNoise" baseFrequency=".03 .05" numOctaves="2" seed="' + Math.floor(rnd(999)) + '" result="blot"/>' +
           '<feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" seed="' + Math.floor(rnd(999)) + '" result="grit"/>' +
           '<feComposite in="blot" in2="grit" operator="arithmetic" k2=".5" k3=".5"/>' +
-          '<feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -14 0 0 0 ' + 14 * (.515 + .145 * ink) + '" result="touch"/>' +
+          '<feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -14 0 0 0 ' + 14 * (.54 + .12 * ink) + '" result="touch"/>' +
           '<feDisplacementMap in="SourceGraphic" in2="grit" scale="3" xChannelSelector="R" yChannelSelector="G"/>' +
           '<feComposite in2="touch" operator="in"/>' +
         '</filter></svg>' +
@@ -516,7 +516,7 @@ WD.item({
     // i 番目の行の道。bend は曲がりの強さ（0〜1）。真ん中の線から、上下へ gap だけずらす
     const line = (i, bend) => {
       const w = svg.clientWidth, h = svg.clientHeight, big = parseFloat(getComputedStyle(svg.querySelector('.title')).fontSize);
-      const y = (x) => h / 2 + Math.sin(x / w * 5.6 + .5) * h * .3 * bend;
+      const y = (x) => h / 2 + Math.sin(x / w * 5.6 + .5) * h * .26 * bend;
       const side = i % 2 ? -1 : 1, step = Math.ceil(i / 2);
       const gap = i ? side * (step - 1) * 16 + (side < 0 ? -big * .66 : big * .84) : 0;   // 題は、字の真ん中の高さに線を通す。谷でも山でも、字の間がそろう
       let d = '';
