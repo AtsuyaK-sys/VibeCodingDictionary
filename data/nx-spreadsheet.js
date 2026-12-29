@@ -12,6 +12,7 @@ const CSS = `<style>
 .nx-spreadsheet-two{ display:flex; flex-wrap:wrap; gap:12px 20px; align-items:flex-start; }
 .nx-spreadsheet-two > div{ min-width:0; max-width:100%; }
 .nx-spreadsheet-ar{ align-self:center; font:700 18px/1 var(--mono); color:var(--stage-ink); }
+@media (max-width:640px){ .nx-spreadsheet-w .ss-kv:not(.kv){ grid-template-columns:minmax(0, 1fr); } .nx-spreadsheet-w .ss-kv:not(.kv) > b{ padding-top:0; border-top:0; } }
 </style>`;
 const box = (el, html) => { el.innerHTML = `<div class="kt nx-spreadsheet-w">${html}</div>${CSS}`; };
 const say = (v, k, h) => { v.className = 'kt-verdict nt' + (k ? ' ' + k : ''); v.innerHTML = h; };
