@@ -350,5 +350,152 @@ WD.item({
   },
 }),
 
+/* ---------- 5. ファンチャート ---------- */
+WD.item({
+  cls:'fe-fan', h:H, name:'先の見こみを、幅で見せる（ファンチャート）', en:'fan chart (forecast with uncertainty)', tags:['予測','時系列'], hint:'場所を選ぶ',
+  desc:'今日までは1本の線、<b>先の見こみは、扇のように広がる幅</b>で見せるグラフ。先ほど分からなくなる事が、形で伝わる。売上、在庫、天気の予想に。見こみを1本の線だけで描くと、決まった事のように読まれてしまう。',
+  prompt:'スキー場の積雪の見こみを、ファンチャートにして。今日までの深さは1本の線、今日から6週間先までは、まん中の見こみを濃い線、そのまわりを細い線19本で扇形に広げて。「ふもと40cm・中腹60cm・山頂90cm」を選ぶと、その高さの横線を引き、届く日を大きな数字で、早い時と遅い時の幅を太い線で見せて。',
+  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@28,400&display=swap&text=0123456789.">`,
+  html:`
+    <h5><span></span><b></b></h5>
+    <p></p>
+    <svg role="img"></svg>
+    <div class="slope"><button type="button" value="40">ふもと</button><button type="button" value="60">中腹</button><button type="button" value="90">山頂</button></div>`,
+  css:`
+    .fe-fan{ --snow:#e6ecf1; --ink:#15213a; --soft:#53617a; --blue:#0c46b8; display:grid; grid-template-rows:82px minmax(0, 1fr) 45px; padding:12px 16px 0; background:var(--snow); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .fe-fan h5{ margin:0; font-size:12.5px; font-weight:500; line-height:18px; white-space:nowrap; }
+    .fe-fan h5 b{ display:block; margin-left:-3px; font:400 60px/56px "Bodoni Moda", "Bodoni 72", Didot, serif; letter-spacing:-.045em; }
+    .fe-fan p{ position:absolute; right:16px; top:42px; margin:0; color:var(--soft); font-size:12px; font-weight:500; line-height:1.55; text-align:right; white-space:pre; }
+    .fe-fan svg{ display:block; width:100%; height:100%; min-height:0; }
+    .fe-fan text{ fill:var(--soft); font-size:12px; font-weight:500; }
+    .fe-fan path{ fill:none; }
+    .fe-fan .rule{ stroke:#c5d0db; }
+    .fe-fan .past{ stroke:var(--ink); stroke-width:1.5; stroke-linejoin:round; }
+
+    /* ここが主役：同じ確からしさの線を19本。まん中ほど混み、外ほどまばらになる */
+    .fe-fan .ray{ stroke:var(--blue); stroke-width:.75; opacity:.5; }
+    .fe-fan .mid{ stroke:var(--blue); stroke-width:2; opacity:1; }
+    .fe-fan .goal{ stroke:var(--ink); stroke-dasharray:1 4; stroke-linecap:round; }
+    .fe-fan .range{ stroke:var(--ink); stroke-width:3; }
+    .fe-fan .hit{ fill:var(--snow); stroke:var(--ink); stroke-width:2; }
+    .fe-fan .aim{ transition:transform .6s cubic-bezier(.65, 0, .35, 1); }
+
+    .fe-fan .slope{ display:flex; gap:10px; margin:0 -8px; }
+    .fe-fan button{ min-width:44px; padding:0 8px; border:0; background:none; color:var(--soft); font-size:13px; font-weight:500; cursor:pointer; }
+    .fe-fan button[aria-pressed=true]{ color:var(--ink); font-weight:700; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:6px; }
+    .fe-fan button:focus-visible{ outline:2px solid var(--blue); outline-offset:-4px; }
+    @media (prefers-reduced-motion:reduce){ .fe-fan .aim{ transition:none; } }`,
+  js:(root) => {
+    const past = [0, 0, 0, 3, 8, 7, 6, 5, 5, 9, 14, 13, 12, 11, 10, 10, 16, 21, 20, 19, 18, 18, 22, 28, 31, 30, 29, 33, 34];   // 11月7日から今日（12月5日）までの深さ（cm）
+    const TODAY = new Date(2027, 11, 5), AHEAD = 42, MAX = 165;
+    const mid = (d) => 34 + 2.1 * d - .0035 * d * d;            // d日後の、まん中の見こみ
+    const half = (d) => 4.4 * d ** .64;                          // 10回に9回は、この幅の中に入る。先ほど広い
+    const Z = [0, .13, .25, .39, .52, .67, .84, 1.04, 1.28, 1.64];   // 5%きざみの線の位置（正規分布）
+    const $ = (q) => root.querySelector(q), svg = $('svg'), buttons = [...root.querySelectorAll('button')];
+    const day = (d) => { const t = new Date(TODAY); t.setDate(t.getDate() + d); return [t.getMonth() + 1, t.getDate()]; };
+    const reach = (cm, z) => { for (let d = 1; d <= AHEAD; d++) if (mid(d) + z * half(d) >= cm) return d; return null; };   // cm に届くのは、何日後か
+    let cm = 60, x, y, first = true;
+
+    const show = () => {
+      const [early, hit, late] = [1, 0, -1].map((z) => reach(cm, z)), name = buttons.find((b) => +b.value === cm).textContent, end = late ?? AHEAD;
+      $('h5 span').textContent = `${name}のコース（${cm}cm）が開く日`; $('h5 b').textContent = day(hit).join('.');
+      $('p').textContent = `早ければ ${day(early).join('/')}\n遅いと ${late ? day(late).join('/') : day(AHEAD).join('/') + 'より後'}`;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(+b.value === cm)));
+      if (!x) return;
+      $('.goal').style.transform = `translateY(${y(cm)}px)`;
+      $('.range').style.transform = `translate(${x(early)}px, ${y(cm)}px) scaleX(${(x(end) - x(early)) / 100})`;
+      $('.hit').style.transform = `translate(${x(hit)}px, ${y(cm)}px)`;
+      svg.setAttribute('aria-label', `積雪の見こみ。今日は34cm。${name}の${cm}cmに届くのは${day(hit).join('月')}日ごろ、早ければ${day(early).join('月')}日`);
+    };
+    const draw = () => {
+      const W = svg.clientWidth, H = svg.clientHeight, B = H - 18; x = (d) => 2 + (d + 28) / (28 + AHEAD) * (W - 4); y = (v) => B - v / MAX * (B - 2);
+      const ray = (z) => 'M' + Array.from({ length:AHEAD + 1 }, (_, d) => `${x(d).toFixed(1)} ${y(mid(d) + z * half(d) / 1.64).toFixed(1)}`).join('L');
+      svg.innerHTML = [0, 50, 100, 150].map((v) => `<path class="rule" d="M0 ${y(v)}H${W}"/>${v ? `<text y="${y(v) - 4}">${v}${v === 150 ? 'cm' : ''}</text>` : ''}`).join('')
+        + `<path class="rule" d="M${x(0)} ${B}V${y(100)}"/><path class="past" d="M${past.map((v, i) => `${x(i - 28)} ${y(v)}`).join('L')}"/>`
+        + '<g class="fan">' + Z.flatMap((z) => z ? [z, -z] : [0]).map((z) => `<path class="ray${z ? '' : ' mid'}" d="${ray(z)}"/>`).join('') + '</g>'
+        + `<path class="aim goal" d="M${x(0)} 0H${W}"/><path class="aim range" d="M0 0H100"/><circle class="aim hit" r="5"/>`
+        + `<text x="0" y="${H - 3}">11/7</text><text x="${x(0)}" y="${H - 3}" text-anchor="middle">今日 12/5</text><text x="${W}" y="${H - 3}" text-anchor="end">1/16</text>`;
+      show();
+    };
+    show();
+    buttons.forEach((b) => b.addEventListener('click', () => { cm = +b.value; show(); }));
+    const ro = new ResizeObserver(() => {
+      draw();
+      if (first && !matchMedia('(prefers-reduced-motion: reduce)').matches){   // 今日の点から、扇が開く
+        const fan = $('.fan'), t = { duration:1300, delay:250, easing:'cubic-bezier(.2, .7, .1, 1)', fill:'backwards' }; fan.style.transformOrigin = `${x(0)}px ${y(34)}px`;
+        fan.animate([{ transform:'scaleX(0)' }, { transform:'none' }], t);
+        svg.querySelectorAll('.range, .hit').forEach((n) => n.animate([{ opacity:0 }, { opacity:1 }], { duration:400, delay:1200, fill:'backwards' }));
+      }
+      first = false;
+    });
+    ro.observe(svg);
+    return () => ro.disconnect();
+  },
+}),
+
+/* ---------- 6. レーダーチャート ---------- */
+WD.item({
+  cls:'fe-radar', h:H, name:'5つの面をくらべる（レーダーチャート）', en:'radar chart (spider chart)', tags:['比較','個性'], hint:'香りを選ぶ',
+  desc:'まん中から5本の軸をのばし、点数を結んで<b>「どこがとがっているか」を形で見せる</b>グラフ。香り、味、選手の得意など、1つの物の個性に。軸の順番で形も広さも変わるので、広さで優劣は決められない。3つより多くを重ねるのにも向かない。',
+  prompt:'香水の店のページに、香りのレーダーチャートを作って。軸は花・木・柑橘・甘さ・煙の5本、0〜5点。選んだ香りは、まん中から外の形まで細い線を14本重ねて等高線のように描き、ほかの2つは外の形だけをうすく残す。名前を選ぶと、線がまん中から0.7秒で広がって替わる。香りの名前は大きな明朝、地は深いえんじ色で。',
+  head:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Antique+Soft&display=swap&text=%E3%81%82%E3%81%84%E3%81%8B%E3%81%A8%E3%81%AE%E3%81%BF%E3%82%93%E5%8F%A4%E5%A4%8F%E5%BA%AB%E6%9B%B8%E9%9B%A8">`,
+  html:`
+    <h5><b></b><span></span></h5>
+    <p>点線は
+ほかの2つ</p>
+    <svg role="img"></svg>
+    <div class="scents"></div>`,
+  css:`
+    .fe-radar{ --wine:#36131d; --rose:#e6c6c0; --dim:#a77f82; display:grid; grid-template-rows:minmax(0, 1fr) 45px; background:var(--wine); color:var(--rose); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .fe-radar h5{ position:absolute; left:15px; top:14px; margin:0; font-size:12px; font-weight:500; line-height:1.6; }
+    .fe-radar h5 b{ display:block; margin-bottom:3px; font:400 33px/1.15 "Zen Antique Soft", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.02em; }
+    .fe-radar p{ position:absolute; left:16px; bottom:56px; margin:0; color:#c69c9b; font-size:12px; font-weight:500; line-height:1.6; white-space:pre-line; }
+    .fe-radar svg{ display:block; width:100%; height:100%; min-height:0; }
+    .fe-radar text{ fill:var(--rose); font-size:13px; font-weight:500; }
+    .fe-radar .max{ fill:#c69c9b; font-size:12px; }
+    .fe-radar path{ fill:none; }
+    .fe-radar .axis{ stroke:#6d3a44; }
+    .fe-radar .rest{ stroke:var(--dim); stroke-width:.75; stroke-dasharray:2 3; }
+    .fe-radar .ring{ stroke:var(--rose); stroke-width:.8; }
+    .fe-radar .ring:last-child{ stroke-width:1.75; }
+
+    .fe-radar .scents{ display:flex; gap:8px; margin:0 8px; border-top:1px solid #57262f; }
+    .fe-radar button{ min-width:44px; padding:0 8px; border:0; background:none; color:#c69c9b; font-size:13px; font-weight:500; cursor:pointer; }
+    .fe-radar button[aria-pressed=true]{ color:#fff; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:6px; }
+    .fe-radar button:focus-visible{ outline:2px solid var(--rose); outline-offset:-4px; }`,
+  js:(root) => {
+    const axes = ['花', '木', '柑橘', '甘さ', '煙'];
+    const scents = [['雨のあと', [4, 5, 2, 2, 3]], ['古い書庫', [1, 4, 2, 3, 5]], ['夏みかん', [4, 2, 5, 3, 1]]];   // 名前と、軸の順の点数（0〜5）
+    const $ = (q) => root.querySelector(q), svg = $('svg'), bar = $('.scents'), LINES = 14;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let on = 0, cx, cy, R, first = true;
+    const at = (i, v) => { const a = (i / 5 - .25) * Math.PI * 2; return [cx + Math.cos(a) * R * v / 5, cy + Math.sin(a) * R * v / 5]; };
+    const shape = (points, k = 1) => `M${points.map((v, i) => at(i, v * k).map((n) => n.toFixed(1)).join(' ')).join('L')}Z`;
+
+    const show = (i, move) => {
+      on = i; const [name, points] = scents[i], strong = axes.filter((_, k) => points[k] > 3);
+      $('h5 b').textContent = name; $('h5 span').textContent = `${strong.join('と')}が強い`;
+      svg.setAttribute('aria-label', `${name}。${axes.map((a, k) => `${a}${points[k]}点`).join('、')}`);
+      [...bar.children].forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+      if (!R) return;
+      svg.querySelector('.others').innerHTML = scents.map(([, p], k) => k === i ? '' : `<path class="rest" d="${shape(p)}"/>`).join('');
+      // ここが主役：同じ形を少しずつ縮めて14本重ねる。軸の点数がひと目で分かり、面を塗るより下の線が見える
+      svg.querySelector('.rings').innerHTML = Array.from({ length:LINES }, (_, k) => `<path class="ring" d="${shape(points, (k + 1) / LINES)}"/>`).join('');
+      if (move && !still) svg.querySelectorAll('.ring').forEach((r, k) => { r.style.transformOrigin = `${cx}px ${cy}px`; r.animate([{ transform:'scale(0)', opacity:0 }, { transform:'none', opacity:1 }], { duration:700, delay:k * 25, easing:'cubic-bezier(.2, .7, .1, 1)', fill:'backwards' }); });
+    };
+    const draw = () => {
+      const W = svg.clientWidth, H = svg.clientHeight; R = Math.min(W * .355, (H - 52) / 1.84); cx = W * .5 + Math.min(26, W * .06); cy = H / 2 + R * .09;
+      svg.innerHTML = axes.map((name, i) => { const [x1, y1] = at(i, 5), [tx, ty] = at(i, 5 + 62 / R); return `<path class="axis" d="M${cx} ${cy}L${x1} ${y1}"/><text x="${tx}" y="${ty + 5}" text-anchor="middle">${name}</text>`; }).join('')
+        + `<text class="max" x="${cx + 9}" y="${cy - R + 4}">5点</text><path class="axis" d="${shape([5, 5, 5, 5, 5])}"/><g class="others"></g><g class="rings"></g>`;
+      show(on, first); first = false;
+    };
+    bar.innerHTML = scents.map(([name]) => `<button type="button">${name}</button>`).join('');
+    [...bar.children].forEach((b, i) => b.addEventListener('click', () => show(i, true)));
+    show(0);
+    const ro = new ResizeObserver(draw); ro.observe(svg);
+    return () => ro.disconnect();
+  },
+}),
+
 ] });
 })();
