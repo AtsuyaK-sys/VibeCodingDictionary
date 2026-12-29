@@ -168,7 +168,7 @@ WD.item({
 WD.item({
   cls:'fe-ink', w:460, name:'base-select（プルダウンの中身を着せ替える）', en:'customizable select (appearance: base-select)', tags:['プルダウン','フォーム'], hint:'「朝の藍」を押す',
   desc:'本物の <code>&lt;select&gt;</code> のまま、開いた中身を<b>色見本や写真の並び</b>に変える。上下の矢印キー・Esc・送信のしくみは、ブラウザの物がそのまま使える。まだ使えない Firefox では、ふつうのプルダウンになる。',
-  prompt:'インクの色をえらぶプルダウンを作って。本物の select と ::picker(select) に appearance: base-select を付け、開いた中身は、縦長に塗った色の見本を4つ横に並べて。選んだ名前は閉じた欄（selectedcontent）に出し、下の「拝啓」の字の色も変えて。使えないブラウザでは、ふつうのプルダウンで選べるように。',
+  prompt:'インクの色をえらぶプルダウンを作って。本物の select と ::picker(select) に appearance: base-select を付け、開いた中身は、縦長に塗った色の見本を4つ横に並べて（display:grid は、開いている時の :popover-open だけに付ける）。選んだ名前は閉じた欄（selectedcontent）に出し、下の「拝啓」の字の色も変えて。使えないブラウザでは、ふつうのプルダウンで選べるように。',
   html:`
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="fe-ink-edge" x="-10%" y="-5%" width="120%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".03 .06" numOctaves="4" seed="9"/><feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="fe-ink-dab" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".05 .12" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
     <label for="fe-ink-color">インクの色</label>
@@ -183,7 +183,7 @@ WD.item({
     <small>万年筆インク　30 ml　2,200円</small>`,
   css:`
     .fe-ink{ --text:#23282b; color-scheme:light; padding:12px 20px; background:#f1f4f3; color:var(--text); }
-    .fe-ink select{ display:flex; align-items:center; width:100%; height:44px; padding:0; border:0; border-bottom:1px solid var(--text); border-radius:0; background:none; color:var(--text); font-size:17px; font-weight:500; text-align:left; cursor:pointer; }
+    .fe-ink select{ position:relative; display:flex; align-items:center; width:100%; height:44px; padding:0; border:0; border-bottom:1px solid var(--text); border-radius:0; background:none; color:var(--text); font-size:17px; font-weight:500; text-align:left; cursor:pointer; }
 
     /* ここが主役：閉じた欄と、開いた中身（::picker）の両方を、自分のCSSで描く */
     @supports (appearance:base-select){
@@ -211,7 +211,7 @@ WD.item({
     .fe-ink [value=budo], .fe-ink:has([value=budo]:checked){ --ink:#5a1f4c; }
 
     .fe-ink label{ display:block; font-size:12px; line-height:1.5; }
-    .fe-ink .letter{ margin:14px 0 6px; background:linear-gradient(100deg, var(--ink), color-mix(in oklab, var(--ink) 62%, #f1f4f3) 42%, var(--ink) 70%); background-clip:text; -webkit-background-clip:text; color:var(--ink); -webkit-text-fill-color:transparent; font:600 88px/1.05 "Klee One", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.02em; }
+    .fe-ink .letter{ margin:14px 0 -4px; padding-bottom:10px; background:linear-gradient(100deg, var(--ink), color-mix(in oklab, var(--ink) 62%, #f1f4f3) 42%, var(--ink) 70%); background-clip:text; -webkit-background-clip:text; color:var(--ink); -webkit-text-fill-color:transparent; font:600 88px/1.05 "Klee One", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.02em; }
     .fe-ink small{ font-size:12px; }
     .fe-ink select:focus-visible{ outline:2px solid var(--text); outline-offset:0; }
     @media (prefers-reduced-motion:reduce){ .fe-ink option i, .fe-ink ::picker(select){ transition:none; } }`,
@@ -585,7 +585,6 @@ WD.item({
     const list = root.querySelector('ul'), sheet = root.querySelector('figure'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const put = (at, text) => { sheet.querySelector(at).textContent = text; };
     const real = list.offsetWidth - list.clientWidth;   // この端末の帯の幅。0なら、浮いて出る帯
-    put('small', real ? `実物は幅${real}px` : 'この画面では動かない');
 
     // 見本のため：いま送った所と、つまみの長さを測って、拡大図に写す
     const draw = () => {
@@ -594,6 +593,7 @@ WD.item({
       const free = fit ? .5 : at < .5 ? (top + long + 1) / 2 : top / 2;   // 溝の名前は、つまみの無い広い方に置く
       Object.entries({ '--at':at, '--long':long, '--free':free }).forEach(([k, v]) => sheet.style.setProperty(k, v));
       sheet.classList.toggle('fit', fit);
+      put('small', real ? `実物は幅${real}px` : fit ? 'ここでは動かない' : '実物は浮いて出る');   // 帯の幅が0の端末では、番号も動かない
       put('.thumb span', shop ? '#d9bf82' : '端末の灰色');
       put('.track b', fit ? (shop ? '場所は残る' : '場所も消える') : '溝');
       put('.track span', fit ? (shop ? '番号は\n動かない' : '番号が右へ動く') : shop ? '#101d2a' : '端末の白');
