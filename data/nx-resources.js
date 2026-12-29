@@ -7,7 +7,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&':'&amp;', '<':'&lt;
 const opts = (a) => a.map((x, i) => `<option value="${i}">${x}</option>`).join('');
 const CSS = `<style>
 .stage:has(.nx-resources-k){ height:auto; } .stage:has(.nx-resources-k) > .stage-inner{ position:static; display:block; }
-.nx-resources-k{ display:grid; gap:14px; padding:16px; font-size:14px; line-height:1.7; color:var(--stage-ink); min-width:0; }
+.nx-resources-k{ display:grid; grid-template-columns:minmax(0, 1fr); gap:14px; padding:16px; font-size:14px; line-height:1.7; color:var(--stage-ink); min-width:0; }
 .nx-resources-f{ display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap:10px 16px; }
 .nx-resources-f label{ display:grid; gap:4px; font-size:13px; font-weight:700; min-width:0; }
 .nx-resources-f select, .nx-resources-f input:not([type=range]):not([type=checkbox]){ width:100%; min-width:0; min-height:44px; box-sizing:border-box; padding:6px 10px; border:1px solid var(--border-strong); border-radius:4px; background:var(--surface); color:var(--text); font:14px/1.5 var(--font); }
@@ -54,7 +54,7 @@ const QUIZ = [
   ['会社のパンフレット1冊に、15点を無料で使う', 1, '第1条。11点からは有料です。'],
 ];
 const PUB = [
-  ['国土地理院', '国土地理院ウェブサイト', 'https://www.gsi.go.jp/'], ['国土数値情報（国土交通省）', '国土交通省国土数値情報ダウンロードサイト', 'https://nlftp.mlit.go.jp/ksj/'],
+  ['国土数値情報（国土交通省）', '国土交通省国土数値情報ダウンロードサイト', 'https://nlftp.mlit.go.jp/ksj/'], ['国土地理院', '国土地理院ウェブサイト', 'https://www.gsi.go.jp/'],
   ['気象庁', '気象庁ホームページ', 'https://www.jma.go.jp/'], ['e-Gov データポータル', 'e-Govデータポータル', 'https://data.e-gov.go.jp/'], ['3D都市モデル PLATEAU', '国土交通省 PLATEAUウェブサイト', 'https://www.mlit.go.jp/plateau/'],
 ];
 
