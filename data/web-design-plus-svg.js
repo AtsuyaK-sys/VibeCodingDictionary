@@ -666,5 +666,89 @@ WD.item({
     return () => clearTimeout(first);
   },
 }),
+
+/* ---------- 10. 流れる点線 ---------- */
+WD.item({
+  cls:'fe-wire', name:'流れる点線で、つながりを見せる', en:'animated connector lines (stroke-dashoffset)', tags:['SVG','図解'], hint:'左の3つを選ぶ',
+  desc:'名前と名前を細い線で結び、その上に<b>小さな点を流して、向きを見せる</b>。矢印を並べるより静かで、いま動いている道が一目で分かる。サービスのつながり、注文から届くまで、機械の配線の図に。',
+  prompt:'オーディオの説明ページで、レコード・ラジオ・テープから、アンプを通って左右のスピーカーへ行く音の道を見せて。名前は字だけで置き、SVGの細い線を5本ずつの束にして結ぶ。選んだ道だけ、だいだい色の小さな点が左から右へ流れ続ける。選び直すと、0.9秒で左から点が満ちていく。幅が変わったら、線を引き直して。',
+  head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@100&display=swap&text=%E5%A2%97%E5%B9%85%E5%B7%A6%E5%8F%B3">`,
+  html:`
+    <svg class="rest" aria-hidden="true"></svg>
+    <svg class="live" aria-hidden="true"></svg>
+    <fieldset>
+      <legend>音のもと</legend>
+      <label><input type="radio" name="fe-wire" value="レコード" checked><span>レコード</span></label>
+      <label><input type="radio" name="fe-wire" value="ラジオ"><span>ラジオ</span></label>
+      <label><input type="radio" name="fe-wire" value="テープ"><span>テープ</span></label>
+    </fieldset>
+    <b class="amp">増<br>幅</b>
+    <b class="out">左</b>
+    <b class="out">右</b>
+    <p aria-live="polite"></p>`,
+  css:`
+    .fe-wire{ --ground:#2c212b; --ink:#eadfe0; --signal:#f5a77f; background:var(--ground); color:var(--ink); }
+    .fe-wire svg{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+    .fe-wire path{ fill:none; }
+    .fe-wire .rest path{ stroke:var(--ink); stroke-width:.6; opacity:.38; }
+
+    /* ここが主役：長さ0の点線＋丸い端＝小さな点。点線の始まりをずらし続けると、流れて見える */
+    .fe-wire .live path{ stroke:var(--signal); stroke-width:2.4; stroke-linecap:round; stroke-dasharray:0 9; animation:fe-wire-flow 1.2s linear infinite; }
+    @keyframes fe-wire-flow{ to{ stroke-dashoffset:-45; } }   /* 点の間かく（9）の倍数にすると、つぎ目が出ない */
+
+    .fe-wire b{ position:absolute; font:100 58px/1 "M PLUS 1p", "Yu Gothic UI", "Hiragino Sans", sans-serif; }
+    .fe-wire .amp{ left:52%; top:24px; line-height:1.24; translate:-50% 0; }
+    .fe-wire .out{ right:14px; top:39px; font-size:42px; }
+    .fe-wire .out ~ .out{ top:111px; }
+
+    .fe-wire fieldset{ position:absolute; left:14px; top:21px; min-width:0; margin:0; padding:0; border:0; }
+    .fe-wire legend{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .fe-wire label{ position:relative; display:flex; align-items:center; height:50px; font-size:13px; cursor:pointer; }
+    .fe-wire input{ appearance:none; position:absolute; inset:2px -6px; width:auto; margin:0; cursor:pointer; }
+    .fe-wire input:checked + span{ color:var(--signal); }
+    .fe-wire input:focus-visible{ outline:2px solid var(--ink); }
+    .fe-wire p{ position:absolute; left:14px; bottom:14px; margin:0; font-size:12px; line-height:1.5; white-space:nowrap; }
+    @media (prefers-reduced-motion:reduce){ .fe-wire .live path{ animation:none; } }`,
+  js:(root) => {
+    const rest = root.querySelector('.rest'), live = root.querySelector('.live'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const inputs = [...root.querySelectorAll('input')], outs = [...root.querySelectorAll('.out')], amp = root.querySelector('.amp');
+    let wires = [];
+
+    // 字の置かれた所を測り、端から端へ、なめらかな線を引く
+    const box = (el) => { const a = el.getBoundingClientRect(), b = root.getBoundingClientRect(); return { left:a.left - b.left, right:a.right - b.left, top:a.top - b.top, h:a.height }; };
+    const curve = (x1, y1, x2, y2) => '<path d="M' + x1 + ' ' + y1 + 'C' + (x1 + x2) / 2 + ' ' + y1 + ' ' + (x1 + x2) / 2 + ' ' + y2 + ' ' + x2 + ' ' + y2 + '"/>';
+    // 細い線を5本ずつの束にして、アンプの側だけ広げる（線は、音が進む向きに引く）
+    const five = (line) => [0, 1, 2, 3, 4].map(line).join('');
+
+    const draw = () => {
+      const m = box(amp);
+      wires = inputs.map((el, i) => {
+        const a = box(el.parentNode);
+        return five((k) => curve(a.right + 9, a.top + a.h / 2 + (k - 2) * 1.9, m.left - 5, m.top + m.h * (i + (k + .5) / 5) / 3));
+      });
+      wires.out = outs.map((el, i) => {
+        const a = box(el);
+        return five((k) => curve(m.right + 5, m.top + m.h * (i + (k + .5) / 5) / 2, a.left - 4, a.top + a.h / 2 + (k - 2) * 1.9));
+      }).join('');
+      rest.innerHTML = wires.join('') + wires.out;
+      show();
+    };
+    const show = () => {
+      const i = inputs.findIndex((el) => el.checked);
+      live.innerHTML = wires[i] + wires.out;
+      root.querySelector('p').textContent = inputs[i].value + 'の音を、アンプで大きくして、左右へ。';
+    };
+    const fill = () => calm || live.animate({ clipPath:['inset(0 100% 0 0)', 'inset(0)'] }, { duration:900, easing:'cubic-bezier(.65,0,.35,1)' });
+
+    root.addEventListener('change', () => { show(); fill(); });
+    const size = new ResizeObserver(draw);
+    size.observe(root);
+    size.observe(inputs[0].parentNode);   // 書体が後から入って字の幅が変わった時も、引き直す
+    draw();
+    fill();
+    return () => size.disconnect();
+  },
+}),
 ] });
 })();
