@@ -141,7 +141,7 @@ WD.item({
     .fe-duo input{ appearance:none; width:22px; height:12px; margin:0; background:linear-gradient(90deg, var(--a) 50%, var(--b) 50%); outline:1px solid var(--light); cursor:pointer; }
     .fe-duo .own input{ background:linear-gradient(90deg, #2f6f78 33%, #b8763f 0 66%, #d9a68c 0); }
     .fe-duo label:has(:checked){ text-decoration:underline; text-underline-offset:5px; }
-    .fe-duo input:focus-visible{ outline:2px solid var(--light); outline-offset:4px; }
+    .fe-duo input:focus-visible{ outline:2px solid var(--light); outline-offset:3px; }
     @media (prefers-reduced-motion:reduce){ .fe-duo{ transition:none; } }`,
   js:(root) => {
     const photos = [...root.querySelectorAll('li div')], calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -201,7 +201,7 @@ WD.item({
 
     /* 底のタイルと、大きな字 */
     .fe-pool .floor{ background:linear-gradient(var(--tile) 1.5px, #0000 0) 0 0 / 23px 23px, linear-gradient(90deg, var(--tile) 1.5px, #0000 0) 0 0 / 23px 23px, linear-gradient(170deg, #2f7f88 25%, #7cc4c2 70%); }
-    .fe-pool h5{ position:absolute; left:86px; right:70px; top:calc(50% - min(15.5cqi, 78px)); margin:0; font:500 min(30cqi, 150px)/1 "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; letter-spacing:-.05em; white-space:nowrap; }
+    .fe-pool h5{ position:absolute; left:86px; right:70px; top:calc(50% - min(15.5cqi, 68px)); margin:0; font:500 min(30cqi, 132px)/1 "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; letter-spacing:-.05em; white-space:nowrap; }
 
     .fe-pool p{ position:absolute; inset:auto 14px 44px; display:flex; justify-content:space-between; margin:0; font-size:12px; line-height:20px; white-space:nowrap; }
     .fe-pool label{ position:absolute; inset:auto 0 0; display:flex; align-items:center; gap:14px; height:44px; padding:0 14px; font-size:12px; }
@@ -234,7 +234,7 @@ WD.item({
         <feGaussianBlur in="SourceAlpha" stdDeviation="2.4" result="press"/>
         <feComposite in="press" in2="grain" operator="arithmetic" k2=".6" k3=".2" result="height"/>
         <!-- ここが主役：濃さを高さとみなして、azimuth の向きから照らす -->
-        <feDiffuseLighting in="height" surfaceScale="7" diffuseConstant="1.18" lighting-color="#eceae4"><feDistantLight azimuth="225" elevation="52"/></feDiffuseLighting>
+        <feDiffuseLighting in="height" surfaceScale="7" diffuseConstant="1.18" lighting-color="#eceae4"><feDistantLight azimuth="300" elevation="52"/></feDiffuseLighting>
       </filter>
       <text x="50%" y="54%" filter="url(#fe-emboss-light)">余白</text>
     </svg>
@@ -243,10 +243,11 @@ WD.item({
     <form>
       <label><input type="radio" name="fe-emboss" value="paper" checked>紙</label>
       <label><input type="radio" name="fe-emboss" value="linen">麻布</label>
-      <label class="turn">光の向き<input type="range" min="0" max="360" value="225"></label>
+      <label class="turn">光の向き<input type="range" min="0" max="360" value="300"></label>
+      <i class="angle"></i>
     </form>`,
   css:`
-    .fe-emboss{ --ink:#24292b; --light:225; background:#e7e6e1; color:var(--ink); }
+    .fe-emboss{ --ink:#24292b; --light:300; background:#e7e6e1; color:var(--ink); }
     .fe-emboss .sheet, .fe-emboss .shade{ position:absolute; inset:0; width:100%; height:calc(100% - 44px); }
     .fe-emboss text{ font:800 min(41cqi, 160px)/1 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.04em; text-anchor:middle; dominant-baseline:central; }
     /* 光から遠い側を、少し暗くする */
@@ -260,22 +261,30 @@ WD.item({
     .fe-emboss .turn{ flex:1; gap:10px; }
     .fe-emboss .turn input{ appearance:none; flex:1; min-width:0; height:44px; margin:0; background:linear-gradient(var(--ink) 0 0) center / 100% 1px no-repeat; cursor:pointer; }
     .fe-emboss .turn input::-webkit-slider-thumb{ appearance:none; width:16px; height:16px; border-radius:50%; background:var(--ink); }
+    .fe-emboss .angle{ position:absolute; width:75px; height:1px; visibility:hidden; }   /* 見えない棒。幅の4倍が、光の角度 */
     .fe-emboss .turn input::-moz-range-thumb{ width:16px; height:16px; border:0; border-radius:50%; background:var(--ink); }
     .fe-emboss input:focus-visible{ outline:2px solid var(--ink); outline-offset:4px; }
     .fe-emboss .turn input:focus-visible{ outline-offset:-6px; }`,
   js:(root) => {
     const sun = root.querySelector('feDistantLight'), range = root.querySelector('.turn input'), sheet = root.querySelector('.sheet');
     const grain = { paper:['.05', '.4'], linen:['.55 .04', '.04 .55'] };   // 素材ごとの、凹凸の細かさ（横 たて）
-    let frame = 0;
-    const shine = (deg) => {
+    const bar = root.querySelector('.angle');
+    // 棒の幅が変わるたびに、光の向きを合わせる
+    const size = new ResizeObserver(() => {
+      const deg = Math.round(bar.getBoundingClientRect().width * 4);
       sun.setAttribute('azimuth', deg);
       root.style.setProperty('--light', deg);
       range.value = deg;
-    };
-    range.addEventListener('input', () => { cancelAnimationFrame(frame); shine(+range.value); });
+    });
+    size.observe(bar);
+    // 開いた時に1回だけ、光を左から右上へ回して見せる。さわったら、すぐやめて手に合わせる
+    const intro = matchMedia('(prefers-reduced-motion:reduce)').matches ? null
+      : bar.animate({ width:['42.5px', '75px'] }, { duration:1800, easing:'cubic-bezier(.65,0,.35,1)' });
+    const shine = (deg) => { bar.style.width = deg / 4 + 'px'; intro?.cancel(); };
+    ['pointerdown', 'keydown', 'input'].forEach((type) => range.addEventListener(type, () => shine(+range.value)));
+
     // 紙の上では、カーソル（指）のある側から照らす
     sheet.addEventListener('pointermove', (e) => {
-      cancelAnimationFrame(frame);
       const r = sheet.getBoundingClientRect(), deg = Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI;
       shine(Math.round((deg + 360) % 360));
     });
@@ -283,17 +292,7 @@ WD.item({
       ['.warp', '.weft'].forEach((k, i) => root.querySelector(k).setAttribute('baseFrequency', grain[x.value][i]));
     }));
 
-    // 開いた時に1回だけ、光を左から右上へ回して見せる
-    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-    let start;
-    const turn = (now) => {
-      start ??= now;
-      const t = Math.min((now - start) / 1800, 1), ease = t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
-      shine(Math.round(170 + ease * 130));
-      if (t < 1) frame = requestAnimationFrame(turn);
-    };
-    frame = requestAnimationFrame(turn);
-    return () => cancelAnimationFrame(frame);
+    return () => size.disconnect();
   },
 }),
 
