@@ -73,7 +73,7 @@ WD.item({
     <svg role="img"></svg>
     <label>縦長<input type="range" min="0" max="100" value="12" aria-label="枠の縦横の比">横長</label>`,
   css:`
-    .nx-dataviz-aspect{ --ground:#f4f5f6; --ink:#0d0e10; --soft:#575b61; display:grid; grid-template-rows:minmax(0, 1fr) 45px; padding:14px 16px 0; background:var(--ground); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .nx-dataviz-aspect{ --ground:#f4f5f6; --ink:#0d0e10; --soft:#575b61; display:grid; grid-template-columns:minmax(0, 1fr); grid-template-rows:minmax(0, 1fr) 45px; padding:14px 16px 0; background:var(--ground); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
     .nx-dataviz-aspect h5{ position:absolute; right:16px; top:12px; margin:0; font-size:14px; font-weight:700; line-height:1.5; text-align:right; }
     .nx-dataviz-aspect h5 b{ display:block; font:300 58px/58px Archivo, "Arial", sans-serif; font-stretch:125%; letter-spacing:-.06em; }
     .nx-dataviz-aspect svg{ display:block; width:100%; height:100%; min-height:0; }
@@ -159,7 +159,7 @@ WD.item({
     <svg role="img"></svg>
     <label>帰る時刻<input type="range" min="0" max="16" step="1" value="5"><output></output></label>`,
   css:`
-    .nx-dataviz-todoke{ --ground:#f3c08c; --ink:#3a1a05; --soft:#66391a; --main:#3a1a05; display:grid; grid-template-rows:auto minmax(0, 1fr) 45px; padding:13px 16px 0; background:var(--ground); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .nx-dataviz-todoke{ --ground:#f3c08c; --ink:#3a1a05; --soft:#66391a; --main:#3a1a05; display:grid; grid-template-columns:minmax(0, 1fr); grid-template-rows:auto minmax(0, 1fr) 45px; padding:13px 16px 0; background:var(--ground); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
     .nx-dataviz-todoke h5{ margin:0; font-size:14px; font-weight:500; line-height:1.25; }
     .nx-dataviz-todoke h5 b{ display:block; font-size:clamp(25px, 10cqw, 44px); font-weight:900; letter-spacing:-.06em; white-space:nowrap; }
     .nx-dataviz-todoke svg{ display:block; width:100%; height:100%; min-height:0; }
@@ -215,7 +215,7 @@ WD.item({
     <h5><span></span><b></b></h5>
     <div class="read" role="slider" tabindex="0" aria-label="見る分野" aria-orientation="vertical" aria-valuemin="1" aria-valuemax="7"><svg role="img"></svg></div>`,
   css:`
-    .nx-dataviz-bump{ --ground:#e6e5ec; --ink:#23213a; --soft:#5a586e; --line:#a9a7ba; --main:#4a35b8; display:grid; grid-template-rows:74px minmax(0, 1fr); padding:12px 16px 10px; background:var(--ground); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .nx-dataviz-bump{ --ground:#e6e5ec; --ink:#23213a; --soft:#5a586e; --line:#a9a7ba; --main:#4a35b8; display:grid; grid-template-columns:minmax(0, 1fr); grid-template-rows:74px minmax(0, 1fr); padding:12px 16px 10px; background:var(--ground); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
     .nx-dataviz-bump h5{ display:flex; justify-content:space-between; align-items:flex-end; margin:0; font-size:13px; font-weight:500; line-height:1.55; }
     .nx-dataviz-bump h5 span{ padding-bottom:7px; white-space:pre-line; }
     .nx-dataviz-bump h5 b{ color:var(--main); font:300 clamp(50px, 19cqw, 72px)/64px Jost, "Century Gothic", sans-serif; letter-spacing:-.05em; white-space:nowrap; }
@@ -283,7 +283,7 @@ WD.item({
     <svg role="img"></svg>
     <div class="pick"></div>`,
   css:`
-    .nx-dataviz-stream{ --ground:#d6e6dc; --ink:#0f2f2c; --soft:#41605a; --main:#b2350f; display:grid; grid-template-rows:auto minmax(0, 1fr) 45px; padding:13px 0 0; background:var(--ground); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .nx-dataviz-stream{ --ground:#d6e6dc; --ink:#0f2f2c; --soft:#41605a; --main:#b2350f; display:grid; grid-template-columns:minmax(0, 1fr); grid-template-rows:auto minmax(0, 1fr) 45px; padding:13px 0 0; background:var(--ground); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
     .nx-dataviz-stream h5{ margin:0 16px; font:500 clamp(19px, 7.2cqw, 32px)/1.35 "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.03em; white-space:nowrap; }
     .nx-dataviz-stream svg{ display:block; width:100%; height:100%; min-height:0; }
     .nx-dataviz-stream text{ fill:var(--soft); font-size:12px; font-weight:500; }
@@ -338,7 +338,7 @@ WD.item({
     <svg role="img"></svg>
     <label>年<input type="range" min="2016" max="2027" value="2027"></label>`,
   css:`
-    .nx-dataviz-season{ --ground:#eef0e9; --ink:#1a231f; --soft:#59635c; --line:#a8b0a7; --main:#0060a8; display:grid; grid-template-rows:66px minmax(0, 1fr) 45px; padding:12px 16px 0; background:var(--ground); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .nx-dataviz-season{ --ground:#eef0e9; --ink:#1a231f; --soft:#59635c; --line:#a8b0a7; --main:#0060a8; display:grid; grid-template-columns:minmax(0, 1fr); grid-template-rows:66px minmax(0, 1fr) 45px; padding:12px 16px 0; background:var(--ground); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
     .nx-dataviz-season h5{ display:flex; align-items:flex-end; gap:12px; margin:0; font-size:12.5px; font-weight:500; line-height:1.5; }
     .nx-dataviz-season h5 b{ color:var(--main); font:300 60px/58px Fraunces, Georgia, serif; font-optical-sizing:auto; letter-spacing:-.05em; }
     .nx-dataviz-season h5 span{ padding-bottom:3px; white-space:pre-line; }
@@ -440,7 +440,7 @@ WD.item({
     <svg role="img"></svg>
     <label>1日に終える数<input type="range" min="1" max="4" step=".25" value="1.5"><output></output></label>`,
   css:`
-    .nx-dataviz-burn{ --ground:#10201c; --pale:#d5e5dc; --dim:#8fa99c; --main:#ffb23e; display:grid; grid-template-rows:auto minmax(0, 1fr) 45px; padding:13px 16px 0; background:var(--ground); color:var(--pale); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .nx-dataviz-burn{ --ground:#10201c; --pale:#d5e5dc; --dim:#8fa99c; --main:#ffb23e; display:grid; grid-template-columns:minmax(0, 1fr); grid-template-rows:auto minmax(0, 1fr) 45px; padding:13px 16px 0; background:var(--ground); color:var(--pale); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
     .nx-dataviz-burn h5{ margin:0 0 4px; font-size:13px; font-weight:500; line-height:1.3; }
     .nx-dataviz-burn h5 b{ display:block; color:var(--main); font-size:clamp(28px, 10.6cqw, 42px); font-weight:700; letter-spacing:-.05em; white-space:nowrap; }
     .nx-dataviz-burn svg{ display:block; width:100%; height:100%; min-height:0; }
@@ -487,7 +487,7 @@ WD.item({
     <div class="hundred" role="img"></div>
     <div class="pick"></div>`,
   css:`
-    .nx-dataviz-waffle{ --ground:#0e3a3d; --pale:#8dbab6; --main:#ffe28a; --white:#eef6f3; display:grid; grid-template-rows:80px minmax(0, 1fr) 45px; padding:12px 16px 0; background:var(--ground); color:var(--white); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .nx-dataviz-waffle{ --ground:#0e3a3d; --pale:#8dbab6; --main:#ffe28a; --white:#eef6f3; display:grid; grid-template-columns:minmax(0, 1fr); grid-template-rows:80px minmax(0, 1fr) 45px; padding:12px 16px 0; background:var(--ground); color:var(--white); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
     .nx-dataviz-waffle h5{ display:flex; align-items:flex-end; gap:12px; margin:0; font-size:13px; font-weight:500; line-height:1.55; }
     .nx-dataviz-waffle h5 b{ color:var(--main); font-size:clamp(46px, 17cqw, 68px); font-weight:500; line-height:66px; white-space:nowrap; letter-spacing:-.05em; }
     .nx-dataviz-waffle h5 span{ padding-bottom:5px; white-space:pre-line; }
@@ -530,7 +530,7 @@ WD.item({
     <svg role="img"></svg>
     <div class="pick"></div>`,
   css:`
-    .nx-dataviz-mekko{ --ground:#efd8d0; --ink:#3b1620; --soft:#6e424c; --main:#8a1247; display:grid; grid-template-rows:auto minmax(0, 1fr) 45px; padding:12px 16px 0; background:var(--ground); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .nx-dataviz-mekko{ --ground:#efd8d0; --ink:#3b1620; --soft:#6e424c; --main:#8a1247; display:grid; grid-template-columns:minmax(0, 1fr); grid-template-rows:auto minmax(0, 1fr) 45px; padding:12px 16px 0; background:var(--ground); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
     .nx-dataviz-mekko h5{ margin:0 0 6px; font-size:14px; font-weight:500; line-height:1.25; white-space:nowrap; }
     .nx-dataviz-mekko h5 b{ color:var(--main); font-size:clamp(30px, 10.5cqw, 42px); font-weight:500; letter-spacing:-.04em; }
     .nx-dataviz-mekko svg{ display:block; width:100%; height:100%; min-height:0; }
@@ -581,7 +581,7 @@ WD.item({
     <svg role="img"></svg>
     <label>かたづけたい割合<input type="range" min="50" max="95" step="5" value="75"><output></output></label>`,
   css:`
-    .nx-dataviz-pareto{ --ground:#d9d4cc; --ink:#27231d; --soft:#565047; --main:#0a5a41; display:grid; grid-template-rows:auto minmax(0, 1fr) 45px; padding:12px 16px 0; background:var(--ground); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .nx-dataviz-pareto{ --ground:#d9d4cc; --ink:#27231d; --soft:#565047; --main:#0a5a41; display:grid; grid-template-columns:minmax(0, 1fr); grid-template-rows:auto minmax(0, 1fr) 45px; padding:12px 16px 0; background:var(--ground); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
     .nx-dataviz-pareto h5{ margin:0 0 8px; font-size:14px; font-weight:500; line-height:1.3; white-space:nowrap; }
     .nx-dataviz-pareto h5 b{ color:var(--main); font-size:clamp(27px, 9.6cqw, 38px); font-weight:700; letter-spacing:-.05em; }
     .nx-dataviz-pareto svg{ display:block; width:100%; height:100%; min-height:0; }
@@ -617,7 +617,7 @@ WD.item({
       svg.querySelector('.goal')?.setAttribute('d', `M28 ${y(goal)}H${svg.clientWidth}`);
     };
     const draw = () => {
-      const W = svg.clientWidth, H = svg.clientHeight, FOOT = 64, step = (W - 28) / why.length, x = (i) => 28 + i * step; y = (v) => H - FOOT - v / 100 * (H - FOOT - 8);
+      const W = svg.clientWidth, H = svg.clientHeight, FOOT = 74, step = (W - 28) / why.length, x = (i) => 28 + i * step; y = (v) => H - FOOT - v / 100 * (H - FOOT - 8);
       const lines = (i, v) => Array.from({ length:Math.round(v / all * 100) }, (_, k) => `M${x(i) + 2} ${y(k + .5)}H${x(i) + step - 3}`).join('');
       svg.innerHTML = [0, 50, 100].map((v) => `<text x="0" y="${y(v) + 4}">${v}</text>`).join('')
         + why.map(([n, v], i) => `<path class="bar" d="${lines(i, v)}"/><text class="name" x="${x(i) + step / 2}" y="${H - FOOT + 7}">${n}</text>`).join('')
@@ -641,7 +641,7 @@ WD.item({
     <svg role="img"></svg>
     <div class="scale"><button type="button" value="log">対数（10倍ずつ）</button><button type="button" value="flat">ふつうの目盛り</button></div>`,
   css:`
-    .nx-dataviz-log{ --ground:#e3e8c9; --ink:#23290f; --soft:#565d3c; --main:#1d3fb0; display:grid; grid-template-rows:auto minmax(0, 1fr) 45px; padding:13px 16px 0; background:var(--ground); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .nx-dataviz-log{ --ground:#e3e8c9; --ink:#23290f; --soft:#565d3c; --main:#1d3fb0; display:grid; grid-template-columns:minmax(0, 1fr); grid-template-rows:auto minmax(0, 1fr) 45px; padding:13px 16px 0; background:var(--ground); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
     .nx-dataviz-log h5{ margin:0 0 6px; font-size:clamp(20px, 7.4cqw, 29px); font-weight:500; line-height:1.3; letter-spacing:-.03em; white-space:nowrap; }
     .nx-dataviz-log svg{ display:block; width:100%; height:100%; min-height:0; }
     .nx-dataviz-log text{ fill:var(--ink); font-size:12px; font-weight:500; }
@@ -666,12 +666,12 @@ WD.item({
     svg.setAttribute('aria-label', '動画が見られた回数。' + films.map(([n, v]) => `${n}は${v.toLocaleString()}回`).join('、'));
     let way = 'log', W = 300;
     const at = { log:(v) => Math.log10(v) / 6, flat:(v) => v / TOP };   // 0〜1 の位置。対数は、けたの数で決まる
-    const x = (v) => 2 + at[way](v) * (W - 4);
+    const x = (v) => 5 + at[way](v) * (W - 10);
     const show = () => {
       const H = svg.clientHeight, marks = way === 'log' ? [0, 1, 2, 3, 4, 5].flatMap((p) => [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => [n * 10 ** p, n === 1 ? 12 : n === 5 ? 8 : 5])).concat([[TOP, 12]]) : Array.from({ length:51 }, (_, i) => [i * 2e4, i % 25 ? i % 5 ? 5 : 8 : 12]);
       const names = way === 'log' ? [[1, '1'], [100, '100'], [1e4, '1万'], [TOP, '100万']] : [[0, '0'], [5e5, '50万'], [TOP, '100万回']];
       svg.querySelector('.tick').innerHTML = marks.map(([v, h]) => `<path d="M${x(v)} 0v${h}M${x(v)} ${H}v${-h}"/>`).join('') + names.map(([v, t], i) => `<text x="${x(v)}" y="${H - 17}" text-anchor="${i === 0 ? 'start' : i === names.length - 1 ? 'end' : 'middle'}">${t}</text>`).join('');
-      svg.querySelectorAll('.row').forEach((g, i) => { g.style.transform = `translate(${x(films[i][1])}px, ${30 + i * (H - 72) / 4}px)`; });
+      svg.querySelectorAll('.row').forEach((g, i) => { g.style.transform = `translate(${x(films[i][1])}px, ${28 + i * (H - 82) / 4}px)`; });
       title.textContent = way === 'log' ? '1目盛りで、10倍。' : '4つが、左でつぶれる。';
       buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.value === way)));
     };
@@ -699,7 +699,7 @@ WD.item({
     <canvas role="img"></canvas>
     <label>ますの大きさ<input type="range" min="0" max="20" step="2" value="10" aria-label="六角形の大きさ"><output></output></label>`,
   css:`
-    .nx-dataviz-hexbin{ --ground:#0e1822; --pale:#e8e3c8; --dim:#9fb0bd; --main:#ffe37a; display:grid; grid-template-rows:auto minmax(0, 1fr) 45px; background:var(--ground); color:var(--pale); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .nx-dataviz-hexbin{ --ground:#0e1822; --pale:#e8e3c8; --dim:#9fb0bd; --main:#ffe37a; display:grid; grid-template-columns:minmax(0, 1fr); grid-template-rows:auto minmax(0, 1fr) 45px; background:var(--ground); color:var(--pale); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
     .nx-dataviz-hexbin h5{ margin:0; padding:13px 16px 4px; font-size:clamp(18px, 6.6cqw, 25px); font-weight:500; line-height:1.35; letter-spacing:-.03em; white-space:nowrap; }
     .nx-dataviz-hexbin canvas{ display:block; width:100%; height:100%; min-height:0; }
     .nx-dataviz-hexbin label{ display:flex; align-items:center; gap:10px; margin:0 16px; border-top:1px solid #33424e; font-size:12.5px; font-weight:500; white-space:nowrap; }
@@ -714,7 +714,7 @@ WD.item({
     const draw = () => {
       const W = canvas.clientWidth, H = canvas.clientHeight, dpr = devicePixelRatio || 1, size = +range.value; if (!W || !H) return;
       canvas.width = W * dpr; canvas.height = H * dpr; g.scale(dpr, dpr);
-      const x = (m) => 16 + (m - 5) / 70 * (W - 32), y = (yen) => H - 22 - (yen - 2) / 15 * (H - 26);
+      const x = (m) => 58 + (m - 8) / 82 * (W - 66), y = (yen) => H - 22 - (yen - 2) / 17 * (H - 26);
       g.font = '500 12px "Zen Kaku Gothic New", "Hiragino Sans", sans-serif'; g.fillStyle = '#9fb0bd'; g.textAlign = 'center';
       [20, 40, 60].forEach((m) => g.fillText(`${m}㎡`, x(m), H - 5)); g.textAlign = 'left'; [5, 10, 15].forEach((v) => g.fillText(`${v}万円`, 16, y(v) + 4));
       if (!size){ g.fillStyle = '#ffe37a'; g.globalAlpha = .55; rooms.forEach(([m, yen]) => g.fillRect(x(m), y(yen), 1.6, 1.6)); g.globalAlpha = 1; }
@@ -755,7 +755,7 @@ WD.item({
     <div class="read" role="slider" tabindex="0" aria-label="値段を見る日" aria-valuemin="0" aria-valuemax="364"><svg role="img"></svg></div>
     <div class="way"><button type="button" value="step">階段の線</button><button type="button" value="slope">ななめの線</button></div>`,
   css:`
-    .nx-dataviz-step{ --ground:#c9a98a; --ink:#24140a; --soft:#4b3120; --main:#7a1710; display:grid; grid-template-rows:74px minmax(0, 1fr) 45px; padding:10px 16px 0; background:var(--ground); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .nx-dataviz-step{ --ground:#c9a98a; --ink:#24140a; --soft:#4b3120; --main:#7a1710; display:grid; grid-template-columns:minmax(0, 1fr); grid-template-rows:74px minmax(0, 1fr) 45px; padding:10px 16px 0; background:var(--ground); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
     .nx-dataviz-step h5{ display:flex; align-items:flex-end; gap:12px; margin:0; font-size:13px; font-weight:500; line-height:1.5; }
     .nx-dataviz-step h5 b{ font:300 62px/62px Oswald, "Arial Narrow", sans-serif; letter-spacing:-.03em; }
     .nx-dataviz-step h5 span{ padding-bottom:4px; white-space:pre-line; }
@@ -824,7 +824,7 @@ WD.item({
     <div class="box"><svg role="img"></svg><table role="table"><caption>公園に来た人の数（例の数）</caption><tbody role="rowgroup"></tbody></table></div>
     <button type="button" aria-pressed="false">表で見る</button>`,
   css:`
-    .nx-dataviz-table{ --ground:#dedfd9; --ink:#1d211c; --soft:#545a50; --main:#b03a00; display:grid; grid-template-rows:auto minmax(0, 1fr) 45px; padding:13px 16px 0; background:var(--ground); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .nx-dataviz-table{ --ground:#dedfd9; --ink:#1d211c; --soft:#545a50; --main:#b03a00; display:grid; grid-template-columns:minmax(0, 1fr); grid-template-rows:auto minmax(0, 1fr) 45px; padding:13px 16px 0; background:var(--ground); color:var(--ink); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
     .nx-dataviz-table h5{ margin:0 0 4px; font-size:clamp(23px, 8.6cqw, 34px); font-weight:500; line-height:1.3; letter-spacing:-.04em; white-space:nowrap; }
     .nx-dataviz-table .box{ position:relative; min-height:0; }
     .nx-dataviz-table svg{ position:absolute; inset:0; display:block; width:100%; height:100%; transition:opacity .4s; }

@@ -9,7 +9,7 @@ NX.add('input', { title:'打つ手間と、打ちまちがいを減らす', note
 
 /* ---------- 1. 金額 ---------- */
 WD.item({
-  cls:'nx-ui-components-money', h:H, name:'金額の欄（3けたごとの点・全角・「3万5千」も受ける）', en:'currency input (formatting and normalization)', tags:['お金','全角'], hint:'「3万5千」と打って Enter',
+  cls:'nx-ui-components-money', h:H, name:'金額の欄（3けたごとの点・全角・「3万5千」も受ける）', en:'currency input (formatting and normalization)', tags:['お金','全角'], hint:'3万5千と打つ',
   desc:'打つそばから3けたごとに点を付け、<b>全角の数字も「3万5千」も、同じ数として受け取る</b>欄。下に「3万5,000円」と読みを出すと、0が1つ多いまちがいに気づける。直させるより、こちらで直す。<code>type="number"</code> は、点が打てず、ホイールで数が変わる事があるので使わない。',
   prompt:'立てかえた金額の入力欄を作って。打つそばから3けたごとにカンマを付け、カーソルの場所は動かさない。全角の数字・カンマ・「円」・「3万5千」も受けて、Enter か欄を出た時に「35,000」に直す。変換中は手を出さない。下に「3万5,000円」と読みを出し、50万円をこえたら理由を書いて知らせる。type="text" と inputmode="numeric" を使い、送る値はカンマ無しの整数に。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&text=0123456789%2C%C2%A5&display=swap">',
@@ -68,7 +68,7 @@ WD.item({
 
 /* ---------- 2. 生年月日 ---------- */
 WD.item({
-  cls:'nx-ui-components-birth', h:H, name:'生年月日の欄（西暦と和暦を、選んで打つ）', en:'date of birth input (three fields, Japanese era)', tags:['日付','和暦'], hint:'年を打つ。元号を替える',
+  cls:'nx-ui-components-birth', h:H, name:'生年月日の欄（西暦と和暦を、選んで打つ）', en:'date of birth input (three fields, Japanese era)', tags:['日付','和暦'], hint:'元号を替える',
   desc:'覚えている日は、カレンダーで何十年ももどらせず、<b>年・月・日の3つの欄に打ってもらう</b>のが速い。書類を見ながら打つ人のために、昭和・平成・令和でも受ける。打つと、もう一方の年と年れいが出て、まちがいに気づける。欄が埋まっても、勝手に次の欄へ動かさない。',
   prompt:'申しこみフォームの生年月日を、年・月・日の3つの数字の欄にして。上で「西暦・昭和・平成・令和」を選べるようにし、打つたびに「1984年＝昭和59年、42歳」と出す。無い日（2月30日、昭和70年など）は、理由を1文で書く。欄が埋まっても自動で次へ動かさない。fieldset と legend でまとめ、autocomplete は bday-year、bday-month、bday-day に。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gilda+Display&text=0123456789&display=swap">',
@@ -126,7 +126,7 @@ WD.item({
 
 /* ---------- 3. 電話番号 ---------- */
 WD.item({
-  cls:'nx-ui-components-tel', h:H, name:'国番号つきの電話番号の欄', en:'international phone number input (E.164)', tags:['電話','海外'], hint:'国を替える。番号を打つ',
+  cls:'nx-ui-components-tel', h:H, name:'国番号つきの電話番号の欄', en:'international phone number input (E.164)', tags:['電話','海外'], hint:'国を替える',
   desc:'国を選ぶと国番号が付き、<b>はじめの0を外した世界共通の形（E.164）に直して保存する</b>欄。打つ人は、ふだんの番号のまま、ハイフンも全角もそのままでよい。海外からの予約や、SMSの確認コードを送るサービスで要る。はじめの0を外すかどうかは、国によってちがう。',
   prompt:'予約フォームの電話番号を、国を選ぶ select と、type="tel" の欄の2つに分けて。はじめは日本（+81）。打った番号から全角・ハイフン・空白を取り、日本などははじめの0を外して「+819000000000」の形（E.164、数字は15けたまで）で保存する。欄の下に、保存される形をいつも出す。短すぎる時は、欄を出た後に知らせて。本番の番号の確かめには libphonenumber を使って。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@300&text=%2B0123456789&display=swap">',
@@ -139,7 +139,7 @@ WD.item({
     .nx-ui-components-tel .land{ position:relative; display:flex; align-items:end; justify-content:space-between; gap:12px; }
     .nx-ui-components-tel .land b{ margin-left:-.05em; font:300 clamp(58px, calc(38cqi - 52px), 128px)/1 "Funnel Display", "Helvetica Neue", Arial, sans-serif; letter-spacing:-.07em; }
     .nx-ui-components-tel label{ font-size:12.5px; }
-    .nx-ui-components-tel select{ appearance:none; display:block; width:124px; height:48px; padding:0 22px 0 0; border:0; border-bottom:1px solid rgb(228 235 243 / .5); border-radius:0; background:linear-gradient(45deg, transparent 50%, currentColor 0 58%, transparent 0) 100% 20px / 9px 9px no-repeat; color:inherit; font-size:15px; cursor:pointer; }
+    .nx-ui-components-tel select{ appearance:none; display:block; width:124px; height:48px; padding:0 22px 0 0; border:0; border-bottom:1px solid rgb(228 235 243 / .5); border-radius:0; background:linear-gradient(45deg, transparent 46%, currentColor 0 60%, transparent 0) calc(100% - 6px) 20px / 6px 6px no-repeat, linear-gradient(-45deg, transparent 46%, currentColor 0 60%, transparent 0) 100% 20px / 6px 6px no-repeat; color:inherit; font-size:15px; cursor:pointer; }
     .nx-ui-components-tel option{ background:#122338; color:#e4ebf3; }
     .nx-ui-components-tel .num{ display:block; margin-top:16px; }
     .nx-ui-components-tel input{ display:block; width:100%; height:56px; padding:0; border:0; border-bottom:1px solid var(--ink); border-radius:0; outline:0; background:none; color:inherit; font:500 26px/56px "Zen Kaku Gothic New", system-ui, sans-serif; letter-spacing:.03em; }
@@ -166,7 +166,7 @@ WD.item({
 
 /* ---------- 4. 期間 ---------- */
 WD.item({
-  cls:'nx-ui-components-span', h:H, name:'期間の早押しと、前後へのずらし', en:'date range presets with previous / next period', tags:['期間','集計'], hint:'期間を選ぶ。← で前の期間へ',
+  cls:'nx-ui-components-span', h:H, name:'期間の早押しと、前後へのずらし', en:'date range presets with previous / next period', tags:['期間','集計'], hint:'期間を選ぶ',
   desc:'集計やグラフの画面で、<b>「過去30日」「前の月」のような、よく使う期間を1回で選べる</b>部品。← → を押すと、同じ長さのまま前後へずれるので、先月とのくらべが速い。1年の細い線の上に、選んだ所の色が付く。細かく決めたい人には、日付の欄も残す。',
   prompt:'売り上げの画面に、期間を選ぶ部品を付けて。早押しは「7日・30日・今月・前の月・1年」の5つ。左右の矢印で、同じ長さのまま前後へずらす。きょうより先へは行けない。始めと終わりの日は type="date" でも直せて、逆になったら入れかえる。過去1年を細い線で並べ、選んだ期間だけ色を付けて。選んだ期間はURLにも残して、開き直しても同じに。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Condensed&text=0123456789.&display=swap">',
@@ -231,7 +231,7 @@ WD.item({
 
 /* ---------- 5. 空いている時間 ---------- */
 WD.item({
-  cls:'nx-ui-components-free', h:H, name:'空いている時間を、なぞって塗る（日程の調整）', en:'availability picker (drag to paint time slots)', tags:['日程','表'], hint:'ますを押す・なぞる',
+  cls:'nx-ui-components-free', h:H, name:'空いている時間を、なぞって塗る（日程の調整）', en:'availability picker (drag to paint time slots)', tags:['日程','表'], hint:'ますをなぞる',
   desc:'曜日と時刻の表を<b>なぞって、出られる時間をまとめて塗る</b>部品。ますの濃さはほかの人の数、全員がそろう所だけ色が変わる。1ますずつ選ぶより速い。塗り始めたますが空なら塗り、塗ってあれば消す。なぞれない人のために、矢印キーと Space でも同じ事ができる。',
   prompt:'4人の打ち合わせの日を決める表を作って。横が月〜金、縦が13時〜17時。ますをマウスで押したまま動かすと続けて塗れ、塗ってあるますから始めると消える。ほかの3人の空きは数と濃さで見せ、4人そろうますだけ朱色に。role="grid" にして、Tab は1回、中は矢印キー、Space で塗る、Shift+矢印で続けて塗る。そろった時間を、下に文で出して。',
   html:`
@@ -249,7 +249,7 @@ WD.item({
     .nx-ui-components-free .all button{ background:var(--hot); color:#fff; font-weight:700; }
     .nx-ui-components-free button:hover{ box-shadow:inset 0 0 0 1px var(--ink); }
     .nx-ui-components-free button:focus-visible{ outline:2px solid var(--ink); outline-offset:1px; }
-    .nx-ui-components-free p{ margin:9px 0 0 12px; font-size:14px; font-weight:700; }
+    .nx-ui-components-free p{ margin:8px 0 0 8px; font-size:12.5px; font-weight:700; }
     @media (prefers-reduced-motion:reduce){ .nx-ui-components-free button::after{ transition:none; } }`,
   js:(root) => {
     const days = '月火水木金', hours = [13, 14, 15, 16, 17], others = [[1, 2, 0, 3, 1], [2, 3, 1, 3, 2], [3, 1, 2, 2, 0], [2, 0, 3, 1, 3], [0, 1, 3, 2, 2]], mine = new Set(['1-1', '1-2', '1-3', '0-3', '3-4']);
@@ -260,11 +260,11 @@ WD.item({
     const draw = () => {
       const good = [];
       cells.forEach((b) => {
-        const { r, c } = b.dataset, on = mine.has(`${r}-${c}`), n = others[r][c], all = on && n === 3; if (all) good.push(`${days[c]}曜 ${hours[r]}時`);
+        const { r, c } = b.dataset, on = mine.has(`${r}-${c}`), n = others[r][c], all = on && n === 3; if (all) good.push(`${days[c]}曜${hours[r]}時`);
         b.parentNode.setAttribute('aria-selected', on); b.parentNode.className = all ? 'all' : ''; b.textContent = n + (on ? 1 : 0);
         b.setAttribute('aria-label', `${days[c]}曜 ${hours[r]}時、4人中${n + (on ? 1 : 0)}人`);
       });
-      say.textContent = good.length ? `4人そろう：${good.slice(0, 3).join('、')}` : '4人そろう時間は、まだありません';
+      say.textContent = good.length ? `4人そろう：${good.slice(0, 2).join('、')}${good.length > 2 ? `、ほか${good.length - 2}つ` : ''}` : '4人そろう時間は、まだありません';
     };
     const put = (b, on) => { const k = `${b.dataset.r}-${b.dataset.c}`; on ? mine.add(k) : mine.delete(k); draw(); };
     const has = (b) => mine.has(`${b.dataset.r}-${b.dataset.c}`);
@@ -286,7 +286,7 @@ WD.item({
 
 /* ---------- 6. AIへ頼む欄 ---------- */
 WD.item({
-  cls:'nx-ui-components-ask', h:H, name:'AIへ頼む欄（送る・止める・変換の Enter）', en:'AI prompt composer (send / stop, IME-safe Enter)', tags:['AI','チャット'], hint:'文を打って Enter',
+  cls:'nx-ui-components-ask', h:H, name:'AIへ頼む欄（送る・止める・変換の Enter）', en:'AI prompt composer (send / stop, IME-safe Enter)', tags:['AI','チャット'], hint:'文を打つ',
   desc:'AIに文で頼む画面の入力欄。書いた分だけ高さがのび、<b>答えが出ている間は「送る」が「止める」に変わる</b>。日本語で多い失敗は、漢字を決める Enter で送られてしまう事。<code>isComposing</code> を見て、変換中は送らない。止めても、そこまでの答えと、打った文は残す。',
   prompt:'AIに質問する入力欄を作って。textarea は1行から4行まで自動でのび、Enter で送り、Shift+Enter で改行。日本語の変換を決める Enter では送らない（event.isComposing を見る）。答えが出ている間は、送るボタンを「止める」に替え、押すと途中の答えを残して止まる。空の時は送れない。読み上げには、1文字ずつでなく、終わってから答え全部を伝えて。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400&display=swap">',
@@ -335,7 +335,7 @@ WD.item({
 
 /* ---------- 7. 色を選ぶ面 ---------- */
 WD.item({
-  cls:'nx-ui-components-color', h:H, name:'色を選ぶ面と帯（カラーピッカー）', en:'color picker (saturation / brightness area + hue slider)', tags:['色','つまみ'], hint:'面をなぞる。下の帯で色みを替える',
+  cls:'nx-ui-components-color', h:H, name:'色を選ぶ面と帯（カラーピッカー）', en:'color picker (saturation / brightness area + hue slider)', tags:['色','つまみ'], hint:'面をなぞる',
   desc:'四角い面で<b>あざやかさ（横）と明るさ（縦）、帯で色み</b>を決める部品。店の色やテーマの色を選ばせる画面に。色は見た目だけでなく、数字（#から始まる6けた）でも打てるようにする。白い字と黒い字のどちらが読めるかも、いっしょに出すと、あとで困らない。',
   prompt:'店のテーマ色を選ぶカラーピッカーを作って。四角い面の横があざやかさ、縦が明るさ、下の帯が色み。面は指とマウスでなぞれ、矢印キーで1ずつ、Shift+矢印で10ずつ動く。#から始まる6けたの欄に打っても、つまみが動く。選んだ色を画面の地に使い、白い字と黒い字のコントラスト比を出して、4.5より低い方に「読みにくい」と書いて。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders:wght@700&text=0123456789ABCDEF%23&display=swap">',
@@ -395,7 +395,7 @@ NX.add('complex', { before:'作るときの言葉と注意', title:'表・条件
 
 /* ---------- 1. その場で打てる表 ---------- */
 WD.item({
-  cls:'nx-ui-components-sheet', h:H, name:'矢印キーで動いて、その場で打てる表（データグリッド）', en:'editable data grid (spreadsheet-like)', tags:['表','入力'], hint:'ますを押して、矢印キーと数字',
+  cls:'nx-ui-components-sheet', h:H, name:'矢印キーで動いて、その場で打てる表（データグリッド）', en:'editable data grid (spreadsheet-like)', tags:['表','入力'], hint:'ますを押す',
   desc:'表計算ソフトのように、<b>矢印キーでますを動き、数字を打てばそのまま書きかわる</b>表。Enter で直し始め、もう一度 Enter で決まって下へ、Esc で前の値にもどる。表計算ソフトから写した何行かも、まとめて貼れる。見積もり・棚おろし・点数の入力に。',
   prompt:'見積もりの表を、その場で打てるデータグリッドにして。品名・単価・数・小計の4列で、小計と合計は自動。Tab は表に1回だけ止まり、中は矢印キーで動く。数字を打つか Enter で書き始め、Enter で決まって下のますへ、Esc で前の値へ。表計算ソフトから写した「タブと改行で区切った文字」も、選んだますから右下へ貼れるように。role="grid" と aria-readonly も付けて。',
   html:`<table role="grid" aria-label="見積もり"><thead><tr><th scope="col">品名</th><th scope="col">単価</th><th scope="col">数</th><th scope="col">小計</th></tr></thead><tbody></tbody></table><footer><span>合計</span><output></output></footer>`,
@@ -444,7 +444,7 @@ WD.item({
 
 /* ---------- 2. 内わけが開く表 ---------- */
 WD.item({
-  cls:'nx-ui-components-rows', h:H, name:'行を開くと、内わけが出る表', en:'expandable table rows (master / detail)', tags:['表','内わけ'], hint:'行を押して開く',
+  cls:'nx-ui-components-rows', h:H, name:'行を開くと、内わけが出る表', en:'expandable table rows (master / detail)', tags:['表','内わけ'], hint:'行を開く',
   desc:'合計の行だけを先に見せ、<b>押した行のすぐ下に、内わけの行がのびる</b>表。列の位置は合計とそろったままなので、足すとどうなるかが目で追える。別の画面へ移らないので、2つを開いて見くらべる事もできる。家計・売り上げ・電気代の画面に。',
   prompt:'家計の表を、分け方ごとの合計だけ見せて、行を押すと下に内わけの行が開くようにして。内わけは合計と同じ列にそろえ、字を1段小さく、左を1字ぶん下げる。開け閉めは0.35秒で高さをのばし、いくつでも同時に開ける。押せるのは行の頭のボタンで、aria-expanded を付ける。印は ＋ から − に替え、動きを減らす設定では、すぐ開く。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&text=0123456789%2C&display=swap">',
@@ -473,7 +473,7 @@ WD.item({
     @media (prefers-reduced-motion:reduce){ .nx-ui-components-rows .inner{ transition:none; } }`,
   js:(root) => {
     const yen = (n) => n.toLocaleString('ja-JP'), more = (n) => n ? (n > 0 ? '＋' : '−') + yen(Math.abs(n)) : '同じ';
-    const groups = [['食べ物', [['米・野菜', 21400, -1800], ['外で食べた', 14200, 5200], ['お茶・菓子', 6300, 900]]], ['家', [['家賃', 78000, 0], ['電気', 9800, 3100], ['水道', 4100, -200]]], ['移動', [['電車', 8600, 0], ['自転車の修理', 5400, 5400]]], ['本・学び', [['本', 7200, 2400], ['習い事', 11000, 0]]]];
+    const groups = [['食べ物', [['米・野菜', 21400, -1800], ['外食', 14200, 5200], ['おやつ', 6300, 900]]], ['家', [['家賃', 78000, 0], ['電気', 9800, 3100], ['水道', 4100, -200]]], ['移動', [['電車', 8600, 0], ['自転車', 5400, 5400]]], ['本・学び', [['本', 7200, 2400], ['習い事', 11000, 0]]]];
     const total = (list, k) => list.reduce((s, x) => s + x[k], 0);
     root.querySelector('.list').innerHTML = groups.map(([name, list], i) => `<button type="button" class="row${i ? '' : ' open'}" aria-expanded="${!i}"><b>${name}</b><small>${more(total(list, 2))}</small><i>${yen(total(list, 1))}</i></button><div class="inner"><ul>${list.map(([n, v, d]) => `<li><span>${n}</span><small>${more(d)}</small><i>${yen(v)}</i></li>`).join('')}</ul></div>`).join('');
     root.addEventListener('click', (e) => { const b = e.target.closest('.row'); if (b) b.setAttribute('aria-expanded', b.classList.toggle('open')); });
@@ -483,7 +483,7 @@ WD.item({
 
 /* ---------- 3. 文のちがい ---------- */
 WD.item({
-  cls:'nx-ui-components-diff', h:H, name:'文のちがいを見せて、1か所ずつ決める（差分）', en:'inline diff with accept / reject', tags:['AI','文の直し'], hint:'色の付いた所を押して、新旧を替える',
+  cls:'nx-ui-components-diff', h:H, name:'文のちがいを見せて、1か所ずつ決める（差分）', en:'inline diff with accept / reject', tags:['AI','文の直し'], hint:'色の所を押す',
   desc:'直す前と後の文を言葉ごとにくらべ、<b>消えた所に線、足された所に色</b>を付けて重ねる。押すと、その1か所だけ前の言い方にもどせる。AIに文を直してもらう画面では、全部をそのまま受け取らせず、どこが変わったかを見せる事が大事。色だけでなく、線でも分かるように。',
   prompt:'AIが直した文を、元の文と言葉ごとにくらべて見せて。Intl.Segmenter で言葉に分け、同じ言葉のいちばん長い並びをさがして差分を出す。消えた言葉は del で取り消し線、足された言葉は ins で色と下線。1か所ごとに押すと新・旧が入れかわり、「全部新しく」「全部もとのまま」もある。最後に、選んだ通りの文を写せるボタンを付けて。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500&display=swap">',
@@ -504,7 +504,7 @@ WD.item({
     .nx-ui-components-diff footer span{ flex:1; }
     .nx-ui-components-diff footer button{ height:48px; padding:0 10px; border:0; background:none; color:inherit; font-size:13px; text-decoration:underline; text-underline-offset:6px; white-space:nowrap; cursor:pointer; }`,
   js:(root) => {
-    const before = '次回の会議は、来週の火曜日に行う予定です。資料は各自で読んでおいてください。', after = '次の会議は、1月12日（火）の10時からです。資料は前の日までに読んでおいてください。';
+    const before = '次回の会議は、来週の火曜日です。資料は各自で読んでください。', after = '次の会議は、1月12日（火）です。資料は前の日までに読んでください。';
     const cut = (s) => 'Segmenter' in Intl ? [...new Intl.Segmenter('ja', { granularity:'word' }).segment(s)].map((x) => x.segment) : [...s];
     // ここが主役：2つの文で共通に出てくる言葉の、いちばん長い並びを表で数え、そこに無い言葉を「消えた・足された」にする
     const compare = (a, b) => {
@@ -517,7 +517,7 @@ WD.item({
     const box = root.querySelector('.text'), say = root.querySelector('span');
     box.innerHTML = compare(cut(before), cut(after)).map((x) => x.same != null ? `<span>${x.same}</span>` : `<button type="button">${x.del && `<del>${x.del}</del>`}${x.ins && `<ins>${x.ins}</ins>`}</button>`).join('');
     const spots = [...box.querySelectorAll('button')], name = (b, q) => b.querySelector(q)?.textContent || 'なし';
-    const show = () => { spots.forEach((b) => b.setAttribute('aria-label', `前：${name(b, 'del')}、新：${name(b, 'ins')}。いまは${b.matches('.old') ? '前' : '新しい方'}`)); const n = spots.filter((b) => !b.matches('.old')).length; say.textContent = `${spots.length}か所のうち ${n}か所`; };
+    const show = () => { spots.forEach((b) => b.setAttribute('aria-label', `前：${name(b, 'del')}、新：${name(b, 'ins')}。いまは${b.matches('.old') ? '前' : '新しい方'}`)); const n = spots.filter((b) => !b.matches('.old')).length; say.textContent = `新 ${n}／${spots.length}`; };
     root.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.all) spots.forEach((x) => x.classList.toggle('old', b.dataset.all === '0')); else b.classList.toggle('old'); show(); });
     show();
   },
@@ -526,7 +526,7 @@ WD.item({
 
 /* ---------- 4. 条件を組み立てる ---------- */
 WD.item({
-  cls:'nx-ui-components-rule', h:H, name:'条件を足して組み立てるしぼりこみ', en:'filter builder (all / any conditions)', tags:['しぼりこみ','条件'], hint:'条件を替える・足す',
+  cls:'nx-ui-components-rule', h:H, name:'条件を足して組み立てるしぼりこみ', en:'filter builder (all / any conditions)', tags:['しぼりこみ','条件'], hint:'条件を足す',
   desc:'「何が・どうで・いくつ」を1行にして、<b>条件を足したり消したりして組み立てる</b>しぼりこみ。行どうしを「すべて」に合うか「どれか」に合うかも選べる。件数は、替えるたびにすぐ出す。顧客・在庫・問い合わせの一覧に。条件が3つを越える使い方が多いなら、名前を付けて残せるように。',
   prompt:'在庫の一覧に、条件を組み立てるしぼりこみを付けて。1行は「項目・くらべ方・値」の3つの select。項目が文字なら「〜である／〜でない」、数なら「以上／以下」に替わる。行は足せて、×で消せて、3行まで。上で「すべてに合う／どれかに合う」を選ぶ。当てはまる件数を大きな数字ですぐ出し、0件の時は、どの条件をゆるめるとよいかを書いて。条件はURLにも残して。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200&text=0123456789&display=swap">',
@@ -541,7 +541,7 @@ WD.item({
     .nx-ui-components-rule header label{ font-size:14px; white-space:nowrap; }
     .nx-ui-components-rule header p{ margin:0; font-size:13px; }
     .nx-ui-components-rule header b{ margin-right:4px; font:200 88px/.74 "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif; letter-spacing:-.07em; }
-    .nx-ui-components-rule select{ appearance:none; min-width:0; height:46px; padding:0 16px 0 0; border:0; border-bottom:1px solid #0f2b2d80; border-radius:0; background:linear-gradient(45deg, transparent 50%, currentColor 0 60%, transparent 0) 100% 19px / 8px 8px no-repeat; color:inherit; font-size:15px; cursor:pointer; }
+    .nx-ui-components-rule select{ appearance:none; min-width:0; height:46px; padding:0 16px 0 0; border:0; border-bottom:1px solid #0f2b2d80; border-radius:0; background:linear-gradient(45deg, transparent 46%, currentColor 0 60%, transparent 0) calc(100% - 5px) 20px / 5px 5px no-repeat, linear-gradient(-45deg, transparent 46%, currentColor 0 60%, transparent 0) 100% 20px / 5px 5px no-repeat; color:inherit; font-size:15px; cursor:pointer; }
     .nx-ui-components-rule .mode{ margin:0 8px; font-weight:700; }
     .nx-ui-components-rule option{ background:#fff; color:#0f2b2d; }
     .nx-ui-components-rule .rules{ min-height:102px; margin-top:12px; }
@@ -576,7 +576,7 @@ WD.item({
 
 /* ---------- 5. 件数つきのしぼりこみ ---------- */
 WD.item({
-  cls:'nx-ui-components-facet', h:H, name:'件数つきのしぼりこみ（ファセット検索）', en:'faceted search with live counts', tags:['検索','件数'], hint:'条件を選ぶと、ほかの件数も変わる',
+  cls:'nx-ui-components-facet', h:H, name:'件数つきのしぼりこみ（ファセット検索）', en:'faceted search with live counts', tags:['検索','件数'], hint:'条件を選ぶ',
   desc:'選べる条件の横に、<b>「それを選ぶと何件になるか」をいつも出す</b>しぼりこみ。0件になる組み合わせを、押す前にさけられる。同じ組の中は「どれか」、組と組の間は「両方」で数えるのがふつう。件数は、その組で選んだ物を外してから数えないと、まちがえる。',
   prompt:'宿をさがす画面に、件数つきのしぼりこみを付けて。組は「場所・湯・食事」の3つ。同じ組の中は「どれか」、組と組の間は「両方」で合わせる。それぞれの選び肢の件数は、その組の選びを外して、ほかの組だけでしぼって数える。0件になる物は薄くして、選んである時以外は押せない。選んだ条件は上に札で並べ、×で1つずつ外せて、「全部外す」もある。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Condensed&text=0123456789&display=swap">',
@@ -622,7 +622,7 @@ WD.item({
 
 /* ---------- 6. 親子のチェック ---------- */
 WD.item({
-  cls:'nx-ui-components-tree', h:H, name:'親と子がつながるチェックの木（一部だけの印）', en:'checkbox tree with mixed (indeterminate) state', tags:['階層','チェック'], hint:'親を押す。矢印キーでも動く',
+  cls:'nx-ui-components-tree', h:H, name:'親と子がつながるチェックの木（一部だけの印）', en:'checkbox tree with mixed (indeterminate) state', tags:['階層','チェック'], hint:'親を押す',
   desc:'親を選ぶと子が全部選ばれ、<b>子の一部だけを選ぶと、親は「一部」の横線になる</b>木。バックアップする物・見せる相手・権限の設定に。印は「あり・なし・一部」の3通りで、読み上げには <code>aria-checked="mixed"</code> で伝える。矢印キーの右で開き、左で閉じる。',
   prompt:'バックアップする物を選ぶ木を作って。親を選ぶと子が全部選ばれ、子の一部だけなら親は横線（一部）になる。もう一度親を押すと全部選ぶ。role="tree" と treeitem を使い、上下の矢印で動き、右で開く・左で閉じる、Space で選ぶ、Home と End ではしへ。選んだ数と合計の大きさを、下にいつも出す。Tab は木の中に1回だけ止まるように。',
   html:`<ul role="tree" aria-label="バックアップする物" aria-multiselectable="true"></ul><footer role="status"><b></b><span></span></footer>`,

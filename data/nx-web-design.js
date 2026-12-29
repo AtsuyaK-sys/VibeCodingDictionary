@@ -9,7 +9,7 @@ NX.add('css', { before:'知っていると、頼み方が変わるCSS', title:'�
 
 /* ---------- 1. text-box ---------- */
 WD.item({
-  cls:'nx-web-design-textbox', h:H, name:'text-box（字の上下の、見えないすき間を切る）', en:'text-box (text-box-trim / text-box-edge)', tags:['文字','余白'], hint:'「切る」「切らない」を押す',
+  cls:'nx-web-design-textbox', h:H, name:'text-box（字の上下の、見えないすき間を切る）', en:'text-box (text-box-trim / text-box-edge)', tags:['文字','余白'], hint:'切って見くらべる',
   desc:'文字の箱には、字の上と下に<b>目に見えないすき間</b>が付いている。余白を同じ数にしたのに、字が真ん中に見えないのは、このため。<code>text-box</code> で英字の頭と足もとまで切ると、数どおりの余白になる。使えないブラウザでは、すき間が残るだけ。',
   prompt:'英字の見出しとボタンに、text-box: trim-both cap alphabetic を付けて、字の上下の見えないすき間を切って。ボタンの余白は上下とも16pxにして、字が上下の真ん中に見えるか、線を引いた図で確かめて。使えない古いブラウザでは、そのままの見た目でよい。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&text=HumListen0123456789&display=swap">',
@@ -123,7 +123,7 @@ WD.item({
 
 /* ---------- 3. shape() ---------- */
 WD.item({
-  cls:'nx-web-design-shape', h:H, name:'shape()（ふちがしなって開く、曲線の切り抜き）', en:'clip-path: shape() (elastic drawer edge)', tags:['切り抜き','メニュー'], hint:'右上のボタンを押す',
+  cls:'nx-web-design-shape', h:H, name:'shape()（ふちがしなって開く、曲線の切り抜き）', en:'clip-path: shape() (elastic drawer edge)', tags:['切り抜き','メニュー'], hint:'右上を押す',
   desc:'<code>clip-path</code> に、<b>％や calc() を使って曲線を書ける</b>関数。画面の幅が変わっても、曲がりが付いてくる。点の数が同じなら、形から形へなめらかに変わる。ここでは、メニューのふちが弓のようにしなってから落ち着く。使えない時は、まっすぐなふちになる。',
   prompt:'左から出るメニューの右のふちを、CSS の clip-path: shape() で曲線にして。開く0.8秒の間に、ふちが外へ大きくふくらみ、少しもどって、ゆるい弓の形で止まるように。曲がりの大きさは @property で登録した変数1つで動かして。Esc でも閉じ、閉じている間は中の項目に Tab で入れないようにして。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Antique&text=露煎茶玉ほうじ紅番&display=swap">',
@@ -174,7 +174,7 @@ WD.item({
 
 /* ---------- 4. gap decorations ---------- */
 WD.item({
-  cls:'nx-web-design-gap', h:H, name:'すき間の線（row-rule と column-rule）', en:'CSS gap decorations', tags:['罫線','格子'], hint:'線の引き方を選ぶ',
+  cls:'nx-web-design-gap', h:H, name:'すき間の線（row-rule と column-rule）', en:'CSS gap decorations', tags:['罫線','格子'], hint:'線を選ぶ',
   desc:'格子に並べた物の<b>「間」にだけ線を引く</b>書き方。物の1つ1つに枠線を付けると、外側にも線が出たり、二重になったりする。すき間に引けば、列の数が変わっても線が付いてくる。まだ Chrome と Edge だけなので、ほかでは疑似要素の線で同じ形にする。',
   prompt:'宿の案内の6つの数字を、3列2段の格子に並べて、間にだけ細い線を引いて。CSS の row-rule と column-rule を使い、線が交わる所は10px手前で切る（rule-break: intersection、rule-inset-junction: 10px）。外側には線を出さない。使えないブラウザでは、::before と ::after の線で近い見た目に。幅が狭い時は2列3段に。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300&text=0123456789%3A%2C&display=swap">',
@@ -234,7 +234,7 @@ WD.item({
 
 /* ---------- 5. command / commandfor ---------- */
 WD.item({
-  cls:'nx-web-design-command', h:H, name:'commandfor（ボタンだけで、窓を開け閉めする）', en:'Invoker Commands (command / commandfor)', tags:['HTML','ダイアログ'], hint:'「あらすじ」を押す',
+  cls:'nx-web-design-command', h:H, name:'commandfor（ボタンだけで、窓を開け閉めする）', en:'Invoker Commands (command / commandfor)', tags:['HTML','ダイアログ'], hint:'あらすじを押す',
   desc:'ボタンに <code>commandfor="窓のid"</code> と <code>command="show-modal"</code> を書くだけで、<b>JavaScriptなしで窓が開く</b>。閉じる方は <code>command="close"</code>。Esc で閉じる事も、キーの位置がボタンへもどる事も、ブラウザがやってくれる。外側を押して閉じるには <code>closedby="any"</code> を足す。',
   prompt:'映画の紹介ページに「あらすじ」のボタンを付け、押すと dialog の窓が右から出るようにして。JavaScript は書かず、button の commandfor と command="show-modal"、閉じるボタンは command="close" を使う。窓の外を押しても閉じるように closedby="any" も。出る時は @starting-style で0.5秒すべらせ、動きを減らす設定では、すぐ出して。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaisei+Opti&text=沈む庭&display=swap">',
@@ -283,7 +283,7 @@ WD.item({
 
 /* ---------- 6. sin() / cos() ---------- */
 WD.item({
-  cls:'nx-web-design-cos', h:H, name:'円の上に、等しく並べる輪（sin() と cos()）', en:'CSS trigonometric functions, radial layout', tags:['円','並べ方'], hint:'月を押す。矢印キーでも回る',
+  cls:'nx-web-design-cos', h:H, name:'円の上に、等しく並べる輪（sin() と cos()）', en:'CSS trigonometric functions, radial layout', tags:['円','並べ方'], hint:'月を押す',
   desc:'CSS の三角関数で、<b>角度と半径から置き場所を計算</b>して、物を円の上に並べる。場所だけを決めるので、字はまっすぐ立ったまま。角度の変数を1つ動かせば、輪がまるごと回る。月・時刻・色の見本など、くり返す物を選ばせる時に。',
   prompt:'12か月の数字を、CSS の cos() と sin() で円の上に等しく並べて。押した月が、近い方へ回っていちばん上に来るように。回る角度は @property で登録した変数1つにして、0.9秒でなめらかに。字はいつもまっすぐに。上に来た月だけ大きく、その月の野菜を真ん中に出して。左右の矢印キーでも選べるように。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@144,300&text=0123456789&display=swap">',
@@ -293,7 +293,7 @@ WD.item({
     <p role="status"><b></b><span></span></p>`,
   css:`
     @property --nx-web-design-cos-turn{ syntax:"<number>"; inherits:true; initial-value:0; }
-    .nx-web-design-cos{ --ink:#241a3e; --hot:#b3261e; --r:clamp(122px, 42cqi, 196px); --y:calc(var(--r) + 58px); background:linear-gradient(#e4e1ec, #d2cfe0); color:var(--ink); }
+    .nx-web-design-cos{ --ink:#241a3e; --hot:#b3261e; --r:108px; --y:calc(var(--r) + 58px); background:linear-gradient(#e4e1ec, #d2cfe0); color:var(--ink); }
 
     /* 60本の細い目盛り。輪の外側だけを残す */
     .nx-web-design-cos .ring{ position:absolute; left:50%; top:var(--y); width:calc(var(--r) * 2 - 62px); aspect-ratio:1; translate:-50% -50%; border-radius:50%; background:repeating-conic-gradient(from -.35deg, var(--ink) 0 .7deg, transparent 0 6deg); mask:radial-gradient(closest-side, transparent calc(100% - 9px), #000 calc(100% - 8px)); rotate:calc(var(--nx-web-design-cos-turn) * 30deg); transition:--nx-web-design-cos-turn .9s cubic-bezier(.65,0,.2,1); }
@@ -307,16 +307,16 @@ WD.item({
       translate:calc(cos(var(--angle)) * var(--r)) calc(sin(var(--angle)) * var(--r));
       transition:font-size .5s, color .3s;
     }
-    .nx-web-design-cos button[aria-checked=true]{ color:var(--hot); font-size:54px; letter-spacing:-.05em; }
+    .nx-web-design-cos button[aria-checked=true]{ color:var(--hot); font-size:48px; letter-spacing:-.05em; }
     .nx-web-design-cos button:hover{ color:var(--hot); }
     .nx-web-design-cos button:focus-visible{ outline:2px solid var(--hot); outline-offset:-2px; }
 
-    .nx-web-design-cos p{ position:absolute; left:50%; top:calc(var(--r) * .46 + 58px); display:grid; justify-items:center; gap:8px; width:70%; margin:0; translate:-50% 0; text-align:center; pointer-events:none; }
-    .nx-web-design-cos p b{ font:400 clamp(38px, 13cqi, 56px)/1.1 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.02em; white-space:nowrap; }
-    .nx-web-design-cos p span{ font-size:12.5px; line-height:1.6; }
+    .nx-web-design-cos p{ position:absolute; left:50%; top:calc(var(--y) - 36px); display:grid; justify-items:center; gap:6px; width:124px; margin:0; translate:-50% 0; text-align:center; pointer-events:none; }
+    .nx-web-design-cos p b{ font:400 27px/1.1 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.02em; white-space:nowrap; }
+    .nx-web-design-cos p span{ font-size:12px; line-height:1.5; text-wrap:balance; }
     @media (prefers-reduced-motion:reduce){ .nx-web-design-cos :is(.ring, .months, button){ transition:none; } }`,
   js:(root) => {
-    const foods = [['小松菜', '霜にあたって、甘くなる'], ['芽キャベツ', '1本の茎に、50こ'], ['菜の花', 'つぼみのうちに摘む'], ['たけのこ', '掘った日に、ゆでる'], ['そら豆', 'さやが上を向く'], ['新しょうが', 'つけ根が桃色'], ['きゅうり', '朝、いぼの痛いうちに'], ['とうもろこし', '湯をわかしてから、もぐ'], ['里いも', '洗わず、土のまま'], ['かぼちゃ', '収穫して、1か月ねかせる'], ['れんこん', '水の中から、手で掘る'], ['大根', '葉のついたまま届く']];
+    const foods = [['小松菜', '霜にあたって、甘くなる'], ['芽キャベツ', '1本の茎に、50こ'], ['菜の花', 'つぼみのうちに摘む'], ['たけのこ', '掘った日に、ゆでる'], ['そら豆', 'さやが上を向く'], ['新しょうが', 'つけ根が桃色'], ['きゅうり', '朝、いぼの痛いうちに'], ['なす', '皮に、はりがあるうちに'], ['里いも', '洗わず、土のまま'], ['かぼちゃ', '収穫して、1か月ねかせる'], ['れんこん', '水の中から、手で掘る'], ['大根', '葉のついたまま届く']];
     const box = root.querySelector('.months'), [name, note] = root.querySelectorAll('p > *');
     box.innerHTML = foods.map((f, i) => `<button type="button" role="radio" style="--i:${i}" aria-label="${i + 1}月、${f[0]}">${i + 1}</button>`).join('');
     const all = [...box.children]; let now = 0, turn = 0;
@@ -338,7 +338,7 @@ WD.item({
 
 /* ---------- 7. ミシン目の付いたチケット ---------- */
 WD.item({
-  cls:'nx-web-design-ticket', h:H, name:'切り欠きとミシン目のチケット（丸い穴のマスク）', en:'ticket shape with notches and perforation (radial-gradient mask)', tags:['切り抜き','券'], hint:'「もぎる」を押す',
+  cls:'nx-web-design-ticket', h:H, name:'切り欠きとミシン目のチケット（丸い穴のマスク）', en:'ticket shape with notches and perforation (radial-gradient mask)', tags:['切り抜き','券'], hint:'半券をもぎる',
   desc:'<code>radial-gradient</code> で作った丸い穴を <code>mask</code> に重ねると、<b>両はしの切り欠きと、点線の穴が本当に抜ける</b>。白い丸を上に置く作り方とちがい、後ろの色や写真が透けて見え、影も穴の形に付く。入場券・クーポン・予約の控えに。',
   prompt:'公演の入場券を、CSSだけで本物のチケットの形にして。本体と半券の境目に、上下の半径12pxの丸い切り欠きと、10pxおきの小さなミシン穴を、radial-gradient の mask で抜く。3つの穴は mask-composite: intersect で重ねる。「もぎる」を押すと、半券が0.9秒で少し傾いて離れ、「入場済み」に替わるように。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&text=0123456789BSATURD%3A.-&display=swap">',
@@ -386,7 +386,7 @@ NX.add('scroll', { title:'奥行きの中を、送って進む', note:'平らな
 
 /* ---------- 1. カバーフロー ---------- */
 WD.item({
-  cls:'nx-web-design-flow', h:H, name:'カバーフロー（左右の表紙が、斜めに立つ）', en:'cover flow (scroll-driven 3D carousel)', tags:['横スクロール','表紙'], hint:'横に送る。下の矢印でも動く',
+  cls:'nx-web-design-flow', h:H, name:'カバーフロー（左右の表紙が、斜めに立つ）', en:'cover flow (scroll-driven 3D carousel)', tags:['横スクロール','表紙'], hint:'横に送る',
   desc:'真ん中の1枚だけが正面を向き、<b>左右の表紙は斜めに立って重なる</b>並べ方。せまい幅に、たくさんの表紙を見せられる。音楽・本・映画の棚に。1枚ずつの傾きは、横に送った位置とつながるので、指を止めれば途中でも止まる。題は真ん中の1枚だけに出す。',
   prompt:'レコード7枚を、カバーフローで横に並べて。真ん中は正面、左右は rotateY で58度かたむけ、前の物ほど手前に重ねる。傾きは CSS の view-timeline（横向き）で、送った位置とつなげて。scroll-snap で1枚ずつ真ん中に止め、前へ・次への44pxのボタンも付ける。使えないブラウザと、動きを減らす設定では、平らに並べて。',
   html:`
@@ -459,7 +459,7 @@ WD.item({
 
 /* ---------- 2. 円筒 ---------- */
 WD.item({
-  cls:'nx-web-design-drum', h:H, name:'円筒に巻いた一覧（送ると回る）', en:'3D cylinder list (scroll-driven rotateX)', tags:['一覧','3D'], hint:'枠の中を、縦に送る',
+  cls:'nx-web-design-drum', h:H, name:'円筒に巻いた一覧（送ると回る）', en:'3D cylinder list (scroll-driven rotateX)', tags:['一覧','3D'], hint:'縦に送る',
   desc:'字の行を<b>見えない筒に巻きつけ</b>、送ると筒が回って、次の行が下から起き上がる。真ん中の行だけが正面を向くので、目が自然にそこへ行く。作品名・人名・言葉の一覧など、短い語を大きく見せたい時に。長い文や、早くさがしたい一覧には向かない。',
   prompt:'風の名前18個を、大きな明朝で円筒に巻いた一覧にして。1行20度ずつ rotateX で回し、translateZ で半径150pxの筒の表に置く。縦に送ると CSS の scroll-timeline で筒が回る。裏側の字は backface-visibility で消し、上下は地の色へとかして。1行ごとに scroll-snap で止める。動きを減らす設定では、ふつうの縦の一覧に。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@700&text=東風春一番貝寄花嵐薫青黒南白山背涼野分雁渡し金木枯ら空っ隙間朔北&display=swap">',
@@ -496,7 +496,7 @@ WD.item({
 
 /* ---------- 3. 字の穴を通りぬける ---------- */
 WD.item({
-  cls:'nx-web-design-through', h:H, name:'字の穴を通りぬけて、次の場面へ', en:'text mask zoom (scroll through the letters)', tags:['オープニング','切り抜き'], hint:'枠の中を、縦に送る',
+  cls:'nx-web-design-through', h:H, name:'字の穴を通りぬけて、次の場面へ', en:'text mask zoom (scroll through the letters)', tags:['オープニング','切り抜き'], hint:'縦に送る',
   desc:'題の字が<b>窓になっていて、送ると字がどんどん大きくなり、その中を通りぬける</b>と、向こうの写真が画面いっぱいになる。旅・映画・新しい街のサイトの入口に。通りぬける1点は、線の太い字の真ん中に合わせる。字の細い所をねらうと、最後に枠が残る。',
   prompt:'サイトの最初の画面を、桃色の地に「TIDE」の字の形の穴があき、海の写真が見えるようにして。縦に送ると、「I」の縦線の真ん中へ向かって字が1倍から40倍まで大きくなり、字の中を通りぬけたら写真が画面いっぱいになる。Canvas の destination-out でくりぬき、大きさは送った割合の指数で決める。動きを減らす設定では、拡大せずに切りかえて。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&text=TIDE&display=swap">',
@@ -564,7 +564,7 @@ WD.item({
 
 /* ---------- 4. 差の絶対値 ---------- */
 WD.item({
-  cls:'nx-web-design-diff', h:H, name:'下の色で、白黒が入れかわる固定の字', en:'mix-blend-mode: difference (inverting fixed header)', tags:['ヘッダー','描画モード'], hint:'枠の中を、縦に送る',
+  cls:'nx-web-design-diff', h:H, name:'下の色で、白黒が入れかわる固定の字', en:'mix-blend-mode: difference (inverting fixed header)', tags:['ヘッダー','描画モード'], hint:'縦に送る',
   desc:'画面に止めた字の<b>下を明るい場面と暗い場面が流れると、重なった所だけ色が逆になる</b>。境目では、1つの字が上下で白と黒に分かれる。白い字に <code>mix-blend-mode: difference</code> を付けるだけ。下がちょうど中くらいの明るさだと字が消えて見えるので、地は明るいか暗いかのどちらかに。',
   prompt:'画面の上に止めた店の名前と「予約」、真ん中の大きな字に、白い字と mix-blend-mode: difference を付けて。明るい場面（#f1efe8）と暗い場面（#101512）が下を流れ、重なった所だけ色が逆になるように。中くらいの明るさの地や写真は、下に置かない。固定の字は、押せる所だけを押せるようにして、ほかはスクロールのじゃまをしないで。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&text=Halfway&display=swap">',
@@ -605,7 +605,7 @@ NX.add('hover', { title:'手の動きに、画面が付いてくる', note:'カ�
 
 /* ---------- 1. イメージトレイル ---------- */
 WD.item({
-  cls:'nx-web-design-trail', h:H, name:'通った道に、写真が残る（イメージトレイル）', en:'image trail effect', tags:['カーソル','写真'], hint:'画面の上を、なぞる',
+  cls:'nx-web-design-trail', h:H, name:'通った道に、写真が残る（イメージトレイル）', en:'image trail effect', tags:['カーソル','写真'], hint:'画面をなぞる',
   desc:'カーソルや指を動かすと、<b>通った道に写真が1枚ずつ置かれ、古い物から消えていく</b>。写真が主役の展覧会・ファッション・撮影者のサイトの、最初の画面に。飾りなので、大事な情報はここにだけ置かない。次の1枚は、時間でなく動いた長さで出すと、ゆっくり動かしても重なりすぎない。',
   prompt:'展覧会の最初の画面に、イメージトレイルを付けて。カーソルが58px動くたびに、その場所へ写真を1枚置き、0.25秒でふくらんで出て、0.9秒後に小さくなって消える。写真5枚をくり返し使い、画面に出るのは8枚まで。指でも横になぞれば同じ動きに。動きを減らす設定では、はじめに並べた写真を止めたまま見せて。',
   html:`
@@ -657,7 +657,7 @@ WD.item({
 
 /* ---------- 2. 端の無い面 ---------- */
 WD.item({
-  cls:'nx-web-design-plane', h:H, name:'つかんで動かす、端の無い面（インフィニットキャンバス）', en:'infinite canvas / draggable endless grid', tags:['ドラッグ','一覧'], hint:'つかんで、どの向きへも引く',
+  cls:'nx-web-design-plane', h:H, name:'つかんで動かす、端の無い面（インフィニットキャンバス）', en:'infinite canvas / draggable endless grid', tags:['ドラッグ','一覧'], hint:'つかんで引く',
   desc:'地図のように、<b>上下左右のどこまで引いても続く</b>一覧。端まで行った物を反対側へ回すので、20こでも終わりが無い。作品集・写真集・書体の見本など、目当てを決めずに見て回る所に。さがす人のために、ふつうの一覧や検索も別に用意する。',
   prompt:'魚へんの漢字20字を、1ます132pxの格子に並べ、つかんでどの向きへも動かせる、終わりの無い面にして。位置は割り算の余りで計算し、画面の外へ出たますは反対側へ回す。離したら勢いで少しすべり、近いますが真ん中で止まる。真ん中の字の読みを下に出し、矢印キーで1ますずつ、ますを押すとその字が真ん中へ来るように。',
   html:`
@@ -703,7 +703,7 @@ WD.item({
 
 /* ---------- 3. 定規の目次 ---------- */
 WD.item({
-  cls:'nx-web-design-ruler', h:H, name:'定規の目盛りの目次（ミニマップ）', en:'ruler minimap navigation (proximity tick marks)', tags:['目次','長いページ'], hint:'右の目盛りに近づく・押す',
+  cls:'nx-web-design-ruler', h:H, name:'定規の目盛りの目次（ミニマップ）', en:'ruler minimap navigation (proximity tick marks)', tags:['目次','長いページ'], hint:'目盛りを押す',
   desc:'長いページの横に細い目盛りを立て、<b>近づいた所の線だけが長くのびる</b>目次。いま読んでいる所の線にも、色が付く。本文のじゃまをせずに、全体の長さと、いまの場所が分かる。年表・長い記事・旅の記録に。細い線は押しにくいので、押せる所は見えない44px以上の帯にする。',
   prompt:'川の源流から河口までの長い記事の右はしに、49本の目盛りの目次を付けて。ふだんの線は10px、章の線は20px。カーソルが近い線ほど46pxまでのび、離れるとなめらかにもどる。いま読んでいる所の線は朱色に。章ごとに高さ50pxの見えないボタンを重ね、押すとその章へ送る。ボタンには「47km 渡し場へ」と読み上げの名前を付けて。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300&text=0123456789km&display=swap">',
@@ -746,7 +746,7 @@ WD.item({
 
 /* ---------- 4. 形の変わるカーソル ---------- */
 WD.item({
-  cls:'nx-web-design-morph', h:H, name:'カーソルの丸が、乗せた物の枠になる', en:'morphing cursor (cursor snaps to element shape)', tags:['カーソル','メニュー'], hint:'字や印の上へ、動かす',
+  cls:'nx-web-design-morph', h:H, name:'カーソルの丸が、乗せた物の枠になる', en:'morphing cursor (cursor snaps to element shape)', tags:['カーソル','メニュー'], hint:'字に乗せる',
   desc:'小さな丸が付いて回り、<b>押せる物に近づくと、その大きさ・角の丸みまで広がって枠になる</b>。どこからどこまでが押せるのかが、文字の説明なしで伝わる。ふだんの矢印は消さずに残すと、細かい所もねらえる。キーで選んだ時も、同じ枠がそこへ移る。',
   prompt:'メニューの画面で、直径14pxの丸をカーソルに付いて回らせて。リンクやボタンに乗ったら、丸を0.35秒でその物の大きさ・角の丸みの枠に変え、中へ3pxだけカーソルの方へ引き寄せる。離れたら丸にもどす。元の矢印は消さない。Tab キーで選んだ時も同じ枠を出し、指だけの端末では、押した物にだけ枠を出して。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Condensed&text=SeasonFilmLetters&display=swap">',
@@ -797,7 +797,7 @@ NX.add('text', { title:'読む所を、もう1段よくする', note:'大きな�
 
 /* ---------- 1. リーダー罫 ---------- */
 WD.item({
-  cls:'nx-web-design-leader', h:H, name:'品名と値段を、点線でつなぐ（リーダー罫）', en:'dot leaders (menu / table of contents)', tags:['お品書き','目次'], hint:'行に乗せる・選ぶ',
+  cls:'nx-web-design-leader', h:H, name:'品名と値段を、点線でつなぐ（リーダー罫）', en:'dot leaders (menu / table of contents)', tags:['お品書き','目次'], hint:'行に乗せる',
   desc:'品名と値段、題とページ番号のように、<b>離れた2つを点線でつないで、目を横へ案内する</b>組み方。はなれた数字を、となりの行と読みまちがえない。点を文字で打つと長さがそろわず、読み上げでも「てん、てん」と読まれるので、余った幅いっぱいに背景の点を引く。',
   prompt:'そば屋のお品書きを、品名と値段の間を点線でつないだ組み方にして。点は文字で打たず、間の要素を flex: 1 でのばして、radial-gradient の1.5pxの点を7pxおきに並べて。点の列は、字の足もとの高さにそろえる。値段は右ぞろえで、数字の幅をそろえて。品名が長い時は2行に折り返し、点線は最後の行に付くように。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&text=せいろ鴨南ばんとの湯葉冷かけ&display=swap">',
@@ -827,7 +827,7 @@ WD.item({
 
 /* ---------- 2. 下線 ---------- */
 WD.item({
-  cls:'nx-web-design-under', h:H, name:'下線の位置と太さを、字に合わせる', en:'text-underline-offset / text-decoration-thickness / skip-ink', tags:['リンク','下線'], hint:'2つのつまみを動かす',
+  cls:'nx-web-design-under', h:H, name:'下線の位置と太さを、字に合わせる', en:'text-underline-offset / text-decoration-thickness / skip-ink', tags:['リンク','下線'], hint:'つまみを動かす',
   desc:'ふつうの下線は、字にくっつきすぎて「g」や「y」のしっぽとぶつかる。<b>離す量・太さ・しっぽをよけるか</b>は、CSSで別々に決められる。離して細くすると静かに、太くして字に重ねるとマーカーのようになる。リンクの下線は、色だけで見分けにくい人のためにも残しておく。',
   prompt:'本文のリンクの下線を、text-underline-offset: 0.18em、text-decoration-thickness: 1px にして、字のしっぽは skip-ink: auto でよけて。マウスを乗せたら太さを0.5emにし、位置を-0.35emに上げて、0.3秒でマーカーのように字の下へ重ねる。文字との明るさの差が足りるかも確かめて。',
   head:'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@1,72,300&text=Slowly&display=swap">',
@@ -859,7 +859,7 @@ WD.item({
 
 /* ---------- 3. 続きを読む ---------- */
 WD.item({
-  cls:'nx-web-design-more', h:H, name:'つづきを読む（終わりが、うすれて消える）', en:'read more with fade-out mask', tags:['長い文','開閉'], hint:'「つづきを読む」を押す',
+  cls:'nx-web-design-more', h:H, name:'つづきを読む（終わりが、うすれて消える）', en:'read more with fade-out mask', tags:['長い文','開閉'], hint:'続きを開く',
   desc:'長い文の<b>はじめの数行だけを見せ、終わりをうすくして「まだ続きがある」と伝える</b>作り方。ぷつんと切るより、続きに気づきやすい。うすくするのは、上に白い板を重ねず、文そのものに <code>mask</code> を付ける。地に色や写真があっても、きれいに消える。',
   prompt:'プロフィールの長い文を、はじめの5行だけ見せて、下の2行ぶんを mask-image の linear-gradient でうすく消して。「つづきを読む」を押すと、0.6秒で全部の高さまで開き、うすい所も同時にはっきりする。もう一度押すとたたむ。ボタンは aria-expanded で状態を伝え、文が5行より短い時は、ボタンもうすい所も出さないで。',
   html:`
@@ -899,7 +899,7 @@ WD.item({
 
 /* ---------- 4. ぶら下げ ---------- */
 WD.item({
-  cls:'nx-web-design-hang', h:H, name:'行の頭のかぎかっこを、外へ出す（ぶら下げ）', en:'hanging punctuation / optical alignment', tags:['日本語組版','見出し'], hint:'「外へ」「そのまま」を押す',
+  cls:'nx-web-design-hang', h:H, name:'行の頭のかぎかっこを、外へ出す（ぶら下げ）', en:'hanging punctuation / optical alignment', tags:['日本語組版','見出し'], hint:'切りかえる',
   desc:'「で始まる見出しは、かっこの左が空いているので、<b>その行だけ右へずれて見える</b>。かっこの分だけ行を左へ出すと、字の左はしが1本の線にそろう。大きな字ほど、ちがいが目立つ。専用のCSSはまだ Safari だけなので、<code>text-indent</code> で1字ぶん左へ出すのが確実。',
   prompt:'「で始まる大きな見出しを、かぎかっこだけ左の外へ出して、字の頭を下の行とそろえて。見出しに text-indent: -1em を付け、かっこが画面の外へ切れないように、左の余白を1字ぶん取って。字の左はしに1pxの線を引いて、そろったかを見せてから、線を消して。',
   html:`
@@ -914,7 +914,7 @@ WD.item({
     .nx-web-design-hang h5{ margin:0 0 0 -.035em; font:900 clamp(33px, 10.4cqi, 49px)/1.3 "Noto Sans JP", "Hiragino Sans", sans-serif; letter-spacing:0; white-space:nowrap; transition:text-indent .5s cubic-bezier(.65,0,.2,1); }
     .nx-web-design-hang.out h5{ text-indent:-1em; }
 
-    .nx-web-design-hang p{ position:absolute; left:46px; bottom:28px; margin:0; font-size:12.5px; }
+    .nx-web-design-hang p{ position:absolute; left:46px; bottom:18px; max-width:calc(100% - 206px); margin:0; font-size:12.5px; line-height:1.6; }
     .nx-web-design-hang button{ position:absolute; right:16px; bottom:14px; display:flex; align-items:center; gap:10px; height:48px; padding:0 4px; border:0; background:none; color:inherit; font-size:13px; cursor:pointer; }
     .nx-web-design-hang button::before{ content:""; width:34px; height:18px; border:1px solid; border-radius:9px; background:radial-gradient(circle at 8px 50%, currentColor 5px, transparent 5.6px); transition:background-position .3s; }
     .nx-web-design-hang.out button::before{ background:radial-gradient(circle at 24px 50%, var(--line) 5px, transparent 5.6px); }
