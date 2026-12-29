@@ -750,5 +750,90 @@ WD.item({
     return () => size.disconnect();
   },
 }),
+
+/* ---------- 11. 1つの絵を色ちがいで ---------- */
+WD.item({
+  cls:'fe-dye', name:'1つの絵を、色ちがいで使い回す', en:'reusable SVG (symbol + use, inherited color)', tags:['SVG','配色'], hint:'下の葉を押す',
+  desc:'絵は1回だけ描き、<code>&lt;use&gt;</code> で何枚でも置く。絵の中に色を書かないでおくと、<b>置いた所ごとに、CSSで色を決められる</b>。柄、アイコン、季節ごとの色替えに。形を直す時も、1か所で済む。',
+  prompt:'手ぬぐいの柄のページで、いちょうの葉を、葉脈まで細い線で SVG の symbol に1枚だけ描いて。それを use で向きと大きさを変えて一面に散らし、色の組は「朝・夜・紅・墨」の4つ。symbol の中には色を書かず、use の fill と stroke を CSS変数で替える。選ぶと、色が左から右へ順に染まる。選ぶボタンにも同じ葉を使う。',
+  head:`<!-- 書体。使う字だけを読む（字を替えたら、&text= より後を消す） -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Antique&display=swap&text=%E3%81%84%E3%81%A1%E3%82%87%E3%81%86">`,
+  html:`
+    <svg class="cloth" role="img" aria-label="いちょうの葉を散らした柄">
+      <symbol id="fe-dye-leaf" overflow="visible"><path class="fe-dye-shape"/><path class="fe-dye-vein"/></symbol>
+    </svg>
+    <h5>いちょう</h5>
+    <p aria-live="polite"></p>
+    <fieldset>
+      <legend>色の組</legend>
+      <label class="asa"><input type="radio" name="fe-dye" value="朝" checked aria-label="朝"><svg viewBox="-29 -28 58 58" aria-hidden="true"><use href="#fe-dye-leaf"/></svg></label>
+      <label class="yoru"><input type="radio" name="fe-dye" value="夜" aria-label="夜"><svg viewBox="-29 -28 58 58" aria-hidden="true"><use href="#fe-dye-leaf"/></svg></label>
+      <label class="beni"><input type="radio" name="fe-dye" value="紅" aria-label="紅"><svg viewBox="-29 -28 58 58" aria-hidden="true"><use href="#fe-dye-leaf"/></svg></label>
+      <label class="sumi"><input type="radio" name="fe-dye" value="墨" aria-label="墨"><svg viewBox="-29 -28 58 58" aria-hidden="true"><use href="#fe-dye-leaf"/></svg></label>
+    </fieldset>`,
+  css:`
+    /* 色の組。全体にも、ボタン1つずつにも、同じ組を使う */
+    .fe-dye .asa,  .fe-dye:has([value="朝"]:checked){ --cloth:#d5dfe1; --ground:#bccbcf; --text:#1d353b; --a:#2d5a60; --b:#a87a1c; --c:#7d99a1; }
+    .fe-dye .yoru, .fe-dye:has([value="夜"]:checked){ --cloth:#16323a; --ground:#0e252c; --text:#e6ddc4; --a:#d6ae45; --b:#e6ddc4; --c:#6f9a92; }
+    .fe-dye .beni, .fe-dye:has([value="紅"]:checked){ --cloth:#5b1f2c; --ground:#451520; --text:#f3d9cd; --a:#e39680; --b:#f3d9cd; --c:#a94a55; }
+    .fe-dye .sumi, .fe-dye:has([value="墨"]:checked){ --cloth:#d0cfcb; --ground:#b9b7b2; --text:#2a292c; --a:#38373a; --b:#a84a26; --c:#8d8a86; }
+
+    .fe-dye{ background:var(--ground); color:var(--text); transition:background 1s, color .6s; }
+    .fe-dye .cloth{ position:absolute; left:0; top:0; width:calc(100% - 82px); height:178px; background:var(--cloth); transition:background 1s; }
+
+    /* ここが主役：絵（symbol）には色を書かない。置いた use の fill と stroke が、中の線へ受けつがれる */
+    .fe-dye use{ fill:var(--a); stroke:var(--cloth); transition:fill .5s var(--d, 0s), stroke .5s var(--d, 0s); }
+    .fe-dye use.line{ fill:var(--cloth); stroke:var(--b); }
+    .fe-dye use.pale{ fill:var(--c); }
+    .fe-dye-shape{ stroke-width:.8; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+    .fe-dye-vein{ fill:none; stroke-width:.6; stroke-linecap:round; vector-effect:non-scaling-stroke; }
+
+    .fe-dye h5{ position:absolute; right:22px; top:14px; margin:0; font:400 41px/1 "Zen Antique", "Hiragino Mincho ProN", "Yu Mincho", serif; writing-mode:vertical-rl; letter-spacing:-.06em; }
+    .fe-dye p{ position:absolute; right:14px; bottom:14px; margin:0; font-size:12px; line-height:1.5; text-align:right; }
+    .fe-dye fieldset{ position:absolute; left:8px; bottom:3px; display:flex; min-width:0; margin:0; padding:0; border:0; }
+    .fe-dye legend{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .fe-dye label{ position:relative; display:grid; place-items:center; width:46px; height:46px; cursor:pointer; }
+    .fe-dye label svg{ width:34px; height:34px; border-radius:50%; background:var(--cloth); }
+    .fe-dye label use{ stroke:var(--a); }   /* 小さい時は、葉脈を同じ色にして影の形だけ見せる */
+    .fe-dye input{ appearance:none; position:absolute; inset:0; margin:0; border-radius:50%; cursor:pointer; }
+    .fe-dye input:checked{ box-shadow:inset 0 0 0 1px var(--ring); }
+    .fe-dye input:focus-visible{ outline:2px solid var(--ring); outline-offset:-1px; }
+    .fe-dye fieldset{ --ring:var(--text); }
+    @media (prefers-reduced-motion:reduce){ .fe-dye, .fe-dye .cloth, .fe-dye use{ transition:none; } }`,
+  js:(root) => {
+    const cloth = root.querySelector('.cloth'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    // 絵：いちょうの葉を1枚だけ描く。付け根から、向き a の先までの長さが reach
+    const reach = (a) => 22 + 3 * Math.cos(a * 2) + .7 * Math.sin(a * 19) + .4 * Math.sin(a * 41) - 9 * Math.exp(-((a / .07) ** 2));
+    const at = (a, r) => (Math.sin(a) * r).toFixed(1) + ' ' + (4 - Math.cos(a) * r).toFixed(1);
+    const wide = 1.32;
+    let edge = '', vein = '';
+    for (let a = -wide; a <= wide; a += .03) edge += 'L' + at(a, reach(a));
+    for (let i = 0; i <= 44; i++){
+      const a = (i / 22 - 1) * wide * .97, r = reach(a) - 1.2;
+      // 1本おきに、とちゅうから枝分かれさせる
+      vein += i % 2 ? 'M' + at(a * .93, r * .5) + 'L' + at(a, r) : 'M' + at(a * .6, 1.5) + 'Q' + at(a * .86, r * .4) + ' ' + at(a, r);
+    }
+    root.querySelector('.fe-dye-shape').setAttribute('d', 'M-.7 4Q-9 3 ' + at(-wide, reach(-wide)) + edge + 'Q9 3 .7 4Q1 12 4.6 19L3.4 19.6Q-.6 12 -.7 4z');
+    root.querySelector('.fe-dye-vein').setAttribute('d', vein);
+
+    // 同じ葉を、向き・大きさ・色の役を変えて散らす（毎回同じ並びになる、決まったでたらめ）
+    const rnd = (n) => { const v = Math.sin(n * 127.1) * 43758.5; return v - Math.floor(v); };
+    let html = '';
+    for (let n = 0; n < 50; n++){
+      const col = n % 10, row = Math.floor(n / 10);
+      const x = col * 48 + (row % 2) * 24 + rnd(n) * 12 - 4, y = row * 43 + rnd(n + 60) * 12 - 2;
+      html += '<use href="#fe-dye-leaf" class="' + ['', 'line', 'pale'][Math.floor(rnd(n + 7) * 3)] + '" style="--d:' + (x / 700).toFixed(2) + 's" transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + Math.round(rnd(n + 30) * 360) + ') scale(' + (.86 + rnd(n + 90) * .36).toFixed(2) + ')"/>';
+    }
+    cloth.insertAdjacentHTML('beforeend', html);
+
+    const say = () => { root.querySelector('p').textContent = root.querySelector('input:checked').value + 'の組'; };
+    root.addEventListener('change', () => { clearTimeout(first); say(); });
+    // 開いた時に1回だけ、朝から夜へ染めかえて見せる
+    const night = () => { root.querySelector('[value="夜"]').checked = true; say(); };
+    say();
+    const first = setTimeout(night, calm ? 0 : 900);
+    return () => clearTimeout(first);
+  },
+}),
 ] });
 })();
