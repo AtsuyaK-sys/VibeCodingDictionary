@@ -555,7 +555,7 @@ WD.item({
     .fe-gantt .done{ stroke-width:3; }
     .fe-gantt .plan{ stroke:#a9b0aa; }
     .fe-gantt .today{ stroke:var(--red); }
-    .fe-gantt .note{ fill:var(--soft); font-size:12px; }
+    .fe-gantt .done-t{ fill:var(--soft); font-size:12px; }
     .fe-gantt .today-t{ fill:var(--red); font-size:12px; }
     /* ここが主役：前の作業がのびた分だけ、後ろの作業が右へずれる。順に少し遅れて動かす */
     .fe-gantt .move{ transition:transform .5s cubic-bezier(.65, 0, .35, 1) var(--wait, 0s); }
@@ -602,7 +602,7 @@ WD.item({
         + [0, 5, 10, 15].map((d) => `<text class="num" x="${x(d) + (d ? 0 : -1)}" y="${H - 7}" text-anchor="${d ? 'middle' : 'start'}">${d ? date(d).getDate() : '4/10'}</text>`).join('')
         + `<path class="today" d="M${x(TODAY)} 0V${base}"/><text class="today-t" x="${x(TODAY) + 5}" y="9">今日</text>`
         + old.map(([a, b], i) => `<path class="plan" d="M${x(a)} ${y(i)}H${x(b)}"/>`).join('')
-        + `<path class="done" d="M${W - 68} ${y(3)}h13"/><text class="note" x="${W}" y="${y(3) + 4}" text-anchor="end">済んだ分</text>`
+        + `<path class="done" d="M${W - 68} ${y(3)}h13"/><text class="done-t" x="${W}" y="${y(3) + 4}" text-anchor="end">済んだ分</text>`
         + tasks.map(([name, , days, after], i) => `<g class="task" transform="translate(0 ${y(i)})" style="--wait:${after == null ? 0 : (after + 1) * .07}s">
             <path class="move line" d="M0 0H100"/>${old[i][0] < TODAY ? `<path class="done" d="M${x(old[i][0])} 0H${x(Math.min(TODAY, old[i][1]))}"/>` : ''}
             <g class="move from">${after == null ? '' : `<path class="rule" d="M0 ${-step}V0"/>`}<path d="${slash}"/></g>
