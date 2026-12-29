@@ -230,7 +230,7 @@ WD.item({
       }
       buttons.forEach((b) => { b.disabled = sample || !(b.dataset.do === 'undo' ? past.length : typed || ink.length); });
     };
-    const start = () => { if (sample){ sample = false; ink = []; clock.cancel(); } say.textContent = ''; };
+    const start = () => { if (sample){ sample = false; ink = []; cancelAnimationFrame(frame); clock.cancel(); } say.textContent = ''; };   // 見本を書いている途中でも、そこで止めて消す
     const keep = () => past.push([ink.slice(), typed]);        // 変える前の姿を控えておくと、「書き直す」も「打つ」も、あとからもどせる
 
     const write = (e) => { const b = canvas.getBoundingClientRect(), all = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const p of all.length ? all : [e]) add(now, p.clientX - b.left, p.clientY - b.top, p.timeStamp); draw(); };
@@ -247,7 +247,7 @@ WD.item({
     }); draw(); };
     buttons.forEach((b) => b.addEventListener('click', () => {
       if (b.dataset.do === 'save') return save();
-      const undo = b.dataset.do === 'undo'; if (undo) [ink, typed] = past.pop(); else { keep(); ink = []; typed = ''; }
+      start(); const undo = b.dataset.do === 'undo'; if (undo) [ink, typed] = past.pop(); else { keep(); ink = []; typed = ''; }
       field.value = typed; say.textContent = typed || ink.length ? '' : '上に書いてください'; draw();
       if (b.disabled) canvas.focus({ preventScroll:true });    // 押せなくなったボタンに、キーの位置を残さない。打つ欄へは移さない（スマホで、キーボードが開くため）
     }));
@@ -266,13 +266,14 @@ WD.item({
     });
     const clock = canvas.animate(null, { duration:when + 200 });
     const demo = () => {
+      if (!sample) return;                                     // 書き始めたあとに、見本の線を入れ直さない
       const t = still ? 1e9 : clock.currentTime ?? 1e9;
       ink = strokes.map((s) => { const line = []; for (const p of s) if (p.t <= t) add(line, p.x, p.y, p.t); return line; }).filter((line) => line.length);
-      draw(); if (sample && t < when) frame = requestAnimationFrame(demo);
+      draw(); if (t < when) frame = requestAnimationFrame(demo);
     };
     const size = new ResizeObserver(() => { const dpr = Math.min(devicePixelRatio || 1, 2); canvas.width = canvas.clientWidth * dpr; canvas.height = canvas.clientHeight * dpr; if (sample){ cancelAnimationFrame(frame); demo(); } else draw(); });
     size.observe(canvas);
-    return () => { cancelAnimationFrame(frame); size.disconnect(); clock.cancel(); sample = false; };
+    return () => { cancelAnimationFrame(frame); sample = false; size.disconnect(); clock.cancel(); };
   },
 }),
 
