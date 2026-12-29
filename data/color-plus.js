@@ -396,5 +396,115 @@ WD.item({
   meta:[['使えるブラウザ', 'oklch() は、2023年5月から、主なブラウザの全部で使える。色を抜くのに使った oklch(from …) は、2024年9月から']],
 }),
 
+/* ---------- 8. 写真の上の字 ---------- */
+WD.item({
+  cls:'fe-scrim', name:'写真の上の字を、読めるようにする', en:'text over image, scrim', tags:['写真','コントラスト'], hint:'方法を選ぶ',
+  desc:'明るい雲の上に白い字を置くと、字が溶ける。<b>写真と字の間に、暗い色をうすくはさむ</b>と読めるようになる。はさみ方は、全体・下から・ぼかした帯・色の帯の4つ。写真の良さが残るのは、字のまわりだけを暗くする方法。大きい字は3:1、本文は4.5:1を、いちばん明るい所で確かめる。',
+  prompt:'山の宿のトップの写真に、白い大きな字「雲の上で眠る」を重ねて、どこでも読めるようにして。字のある高さにだけ、上下をぼかした暗い紺の帯（linear-gradient で、濃さを0→0.62→0.62→0.5）を写真と字の間にはさんで。字のうしろのいちばん明るい所とのコントラスト比を計算して、3:1以上になっているか確かめて。',
+  html:`
+    <div class="photo">
+      <canvas width="520" height="150" role="img" aria-label="朝の光が当たる、雲の海の写真"></canvas>
+      <h5>雲の上で眠る</h5>
+    </div>
+    <p role="status"><b></b><span></span></p>
+    <fieldset>
+      <legend>写真と字の間に、はさむ物</legend>
+      <label><input type="radio" name="fe-scrim" value="none"><span>なし</span></label>
+      <label><input type="radio" name="fe-scrim" value="all"><span>全体</span></label>
+      <label><input type="radio" name="fe-scrim" value="up"><span>下から</span></label>
+      <label><input type="radio" name="fe-scrim" value="soft" checked><span>ぼかし</span></label>
+      <label><input type="radio" name="fe-scrim" value="band"><span>帯</span></label>
+    </fieldset>`,
+  css:`
+    .fe-scrim{ --night:#101d2b; --text:#e6ebee; display:grid; grid-template-rows:150px 36px 44px; background:var(--night); color:var(--text); font-family:"Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif; font-weight:500; }
+    .fe-scrim .photo{ position:relative; overflow:hidden; background:#4d6f92; }   /* 写真が届く前も、白い字が読める色 */
+    .fe-scrim canvas{ position:absolute; left:50%; top:0; width:520px; height:150px; margin-left:-260px; }
+
+    /* ここが主役：写真と字の間にはさむ、暗い色（濃さは、下の JavaScript の WAYS で決める） */
+    .fe-scrim .photo i{ position:absolute; inset:0; opacity:0; transition:opacity .5s cubic-bezier(.2,.7,.1,1); }
+    .fe-scrim .photo i.on{ opacity:1; }
+
+    .fe-scrim h5{ position:absolute; left:17px; bottom:15px; margin:0; color:#fff; font-size:min(14.6cqw, 58px); font-weight:500; line-height:1.1; letter-spacing:-.04em; white-space:nowrap; }
+    .fe-scrim p{ display:flex; align-items:baseline; gap:12px; margin:0; padding:4px 18px 0; font-size:12.5px; line-height:1; white-space:nowrap; }
+    .fe-scrim b{ min-width:74px; font-size:27px; font-weight:500; font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+    .fe-scrim fieldset{ display:grid; grid-template-columns:repeat(5, 1fr); min-width:0; margin:0; padding:0 8px; border:0; font-size:13px; }
+    .fe-scrim legend{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .fe-scrim label{ position:relative; cursor:pointer; }
+    .fe-scrim input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+    .fe-scrim label span{ display:grid; place-items:center; height:44px; color:#a9b6c0; }
+    .fe-scrim input:checked + span{ color:#fff; }
+    .fe-scrim input:checked + span::after{ content:""; position:absolute; bottom:0; width:26px; height:2px; background:#fff; }
+    .fe-scrim input:focus-visible + span{ outline:2px solid #fff; outline-offset:-6px; }
+    @media (prefers-reduced-motion:reduce){ .fe-scrim .photo i{ transition:none; } }`,
+  js:(root) => {
+    // はさむ色と、[上からの位置, 濃さ] の並び（どちらも 0〜1）
+    const SHADE = [12, 28, 44], WAYS = {
+      none:[[0, 0], [1, 0]],
+      all:[[0, .5], [1, .5]],
+      up:[[0, 0], [.2, .06], [.46, .54], [1, .82]],
+      soft:[[.18, 0], [.46, .62], [.9, .62], [1, .5]],
+      band:[[.44, 0], [.44, .86], [1, .86]],
+    };
+    const canvas = root.querySelector('canvas'), g = canvas.getContext('2d'), title = root.querySelector('h5'), W = 520, H = 150;
+
+    // 絵：自分のサイトでは、ここを写真に替える（雲の海。ノイズの高さの差で、日なたと日かげを付ける）
+    const seed = Array.from({ length:4096 }, (_, i) => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); });
+    const at = (x, y) => seed[(x * 57 + y * 131) & 4095];
+    const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), s = (t) => t * t * (3 - 2 * t), u = s(x - i), v = s(y - j); return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v; };
+    const cloud = (x, y) => { let sum = 0, a = .5; for (let k = 0; k < 5; k++){ sum += a * noise(x, y); x = x * 2.03 + 17; y = y * 2.03 + 9; a *= .5; } return sum; };
+    const mix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * Math.max(0, Math.min(1, t)));
+    const image = g.createImageData(W, H), data = image.data;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
+      const sky = mix([62, 98, 134], [232, 222, 204], (y / 62) ** 1.6);
+      const far = 330 / (y - 26), u = (x - 210) * far / 130 + 40, v = far * 1.9, h = cloud(u, v), edge = 50 + 34 * (.5 - cloud(x / 46, 3));
+      const lit = .6 + (h - cloud(u - .3, v + .24)) * 3.2 + (h - .5) * 1.1;
+      let c = y > edge ? mix([134, 153, 176], [255, 250, 240], lit) : sky;
+      if (y > edge) c = mix(sky, c, (y - edge) / 16);
+      const grain = (seed[(x * 7 + y * 613) & 4095] - .5) * 7, k = (y * W + x) * 4;
+      data[k] = c[0] + grain; data[k + 1] = c[1] + grain; data[k + 2] = c[2] + grain; data[k + 3] = 255;
+    }
+    g.putImageData(image, 0, 0);
+
+    // はさむ物を、1つずつ重ねて置いておく
+    const layers = Object.entries(WAYS).map(([name, stops]) => {
+      const layer = document.createElement('i');
+      layer.dataset.way = name;
+      layer.style.background = `linear-gradient(${stops.map(([y, a]) => `rgb(${SHADE.join(' ')} / ${a}) ${y * 100}%`).join(', ')})`;
+      title.before(layer);
+      return layer;
+    });
+
+    // 字のうしろで、いちばん明るい点とのコントラスト比（WCAG の式）
+    const linear = (v) => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+    const ratio = (stops) => {
+      const a = title.getBoundingClientRect(), b = canvas.getBoundingClientRect(), left = Math.round(a.left - b.left), top = Math.round(a.top - b.top);
+      let light = 0;
+      for (let y = top; y < top + a.height; y++){
+        const at = y / H, i = Math.max(1, stops.findIndex((s) => s[0] > at)), [y0, a0] = stops[i - 1], [y1, a1] = stops[i], alpha = a0 + (a1 - a0) * Math.max(0, Math.min(1, (at - y0) / (y1 - y0)));
+        for (let x = left; x < left + a.width; x++){
+          const k = (y * W + x) * 4, c = SHADE.map((s, n) => linear(data[k + n] * (1 - alpha) + s * alpha));
+          light = Math.max(light, .2126 * c[0] + .7152 * c[1] + .0722 * c[2]);
+        }
+      }
+      return 1.05 / (light + .05);
+    };
+    const show = (way) => {
+      layers.forEach((x) => x.classList.toggle('on', x.dataset.way === way));
+      root.querySelector(`[value=${way}]`).checked = true;
+      const r = Math.floor(ratio(WAYS[way]) * 10) / 10;
+      root.querySelector('b').textContent = r.toFixed(1) + ':1';
+      root.querySelector('p span').textContent = r < 3 ? '3に足りない。字が溶ける' : r < 4.5 ? '大きい字なら読める' : '本文の大きさでも読める';
+    };
+    root.addEventListener('change', (e) => { clearTimeout(timer); show(e.target.value); });
+
+    // 見本のため：開いた時は「なし」から始めて、ぼかしの帯をはさむ
+    const quiet = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    show(quiet ? 'soft' : 'none');
+    const timer = quiet ? 0 : setTimeout(show, 1100, 'soft');
+    return () => clearTimeout(timer);
+  },
+  source:[['WCAG 2.2 日本語訳（コントラスト 最低限）', 'https://waic.jp/translations/WCAG22/']], checked:SEEN,
+}),
+
 ] });
 })();
