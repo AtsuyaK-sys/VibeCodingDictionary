@@ -15,7 +15,7 @@ NX.into('interp', '触って理解する', [
       return VD.loop(c.box, (dt) => { if (!dt) return; idle += dt; if (idle > 2.6){ to = to > .5 ? .12 : .85; idle = 0; }
         const a0 = a; a += (to - a) * (1 - Math.exp(-2 / st.T * dt)); const w = 2 / st.T, d = b - to, k = (vb + w * d) * dt, e = Math.exp(-w * dt); b = to + (d + k) * e; vb = (vb - w * k) * e;
         H.push([Math.abs(a - a0) / dt, Math.abs(vb)]); if (H.length > 260) H.shift();
-        g.clearRect(0, 0, c.w, c.h); const y1 = 52, y2 = 104, X = to * c.w; path(g, [[X, 26], [X, 122]], c.mut, 1, [4, 4]); txt(g, 'ふつうの lerp', 10, y1 - 14, c.ink); txt(g, 'SmoothDamp', 10, y2 - 14, c.ink); dot(g, a * c.w, y1, 9, c.mut); dot(g, b * c.w, y2, 9, c.acc);
+        g.clearRect(0, 0, c.w, c.h); const y1 = 52, y2 = 104, X = to * c.w; path(g, [[X, 43], [X, 62]], c.mut, 1, [4, 4]); path(g, [[X, 95], [X, 114]], c.mut, 1, [4, 4]); txt(g, 'ふつうの lerp', 10, y1 - 14, c.ink); txt(g, 'SmoothDamp', 10, y2 - 14, c.ink); dot(g, a * c.w, y1, 9, c.mut); dot(g, b * c.w, y2, 9, c.acc);
         const y0 = c.h - 12, hh = c.h - 150, m = Math.max(1.2, ...H.map((h) => Math.max(h[0], h[1]))), P = (i) => H.map((h, n) => [10 + n / 260 * (c.w - 20), y0 - h[i] / m * hh]); path(g, [[10, y0], [c.w - 10, y0]], c.bd, 1); path(g, P(0), c.mut, 2); path(g, P(1), c.acc, 3); txt(g, '速さ', 10, y0 - hh - 2, c.ink);
         out.innerHTML = `灰：動き出しの速さが、いきなり最大になる（いま ${f2(H[H.length - 1][0])}）\n<b>色：0 から速くなり、0 へ戻る</b>（いま ${f2(Math.abs(vb))}）`; }); },
     desc:'<code>lerp</code> の追いかけは、目標が変わった瞬間に<b>いきなり最高の速さ</b>で動き出す。SmoothDamp は、いまの<b>速さも覚えておいて</b>なめらかにつなぐので、カメラや、目標がよく変わる物に向く。行きすぎずに一番早く着く「臨界減衰」のばねと同じ式。',
