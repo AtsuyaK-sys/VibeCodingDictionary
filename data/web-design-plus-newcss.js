@@ -8,7 +8,7 @@ WD.add('css', { title:'新しいCSSで、JavaScriptを減らす', note:'前は�
 WD.item({
   cls:'fe-corner', w:460, name:'corner-shape（角の形を選ぶ）', en:'corner-shape', tags:['角','ラベル'], hint:'角の形を選ぶ',
   desc:'<code>border-radius</code> で丸めた角を、<b>くぼみ・斜め・切り欠き・ふっくら</b>の形に変える。切り抜きと違い、枠の線も影も同じ形に付いてくる。まだ使えない Firefox では、ふつうの丸い角になる。',
-  prompt:'香水のラベルを、四すみが内側へ丸くくぼんだ形にして。border-radius: 34px と corner-shape: scoop を使い、外の細い線と、7px内側の細い線の両方が、同じ形に付いてくるように。斜め（bevel）・切り欠き（notch）・ふっくら（squircle）・丸（round）にも切りかえられ、0.6秒でなめらかに変わるように。使えないブラウザでは、ただの丸い角でよい。',
+  prompt:'香水のラベルを、四すみが内側へ丸くくぼんだ形にして。border-radius: 34px と corner-shape: scoop を使い、外の細い線と、8px内側の細い線の両方が、同じ形に付いてくるように。斜め（bevel）・切り欠き（notch）・ふっくら（squircle）・丸（round）にも切りかえられ、0.6秒でなめらかに変わるように。使えないブラウザでは、ただの丸い角でよい。',
   html:`
     <article class="plate">
       <b>霧</b>
@@ -34,9 +34,9 @@ WD.item({
     .fe-corner:has([value=round]:checked), .fe-corner [value=round] + i{ --corner:round; --size:34px; }
 
     .fe-corner .plate{ position:relative; height:150px; background:linear-gradient(115deg, #eef2ea, var(--paper) 45%, #c4cec2); color:var(--ink); }
-    .fe-corner b{ position:absolute; left:42px; top:50%; translate:0 -53%; font:400 88px/1 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; }
-    .fe-corner h5{ position:absolute; left:148px; top:34px; margin:0; font:400 30px/1 "Cormorant Garamond", "Times New Roman", serif; letter-spacing:-.01em; }
-    .fe-corner p{ position:absolute; left:149px; bottom:33px; margin:0; font-size:12px; line-height:1.7; white-space:nowrap; }
+    .fe-corner b{ position:absolute; left:36px; top:50%; translate:0 -53%; font:400 88px/1 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+    .fe-corner h5{ position:absolute; left:139px; top:34px; margin:0; font:400 30px/1 "Cormorant Garamond", "Times New Roman", serif; letter-spacing:-.01em; }
+    .fe-corner p{ position:absolute; left:140px; bottom:33px; margin:0; font-size:12px; line-height:1.7; white-space:nowrap; }
 
     .fe-corner fieldset{ display:grid; grid-template-columns:repeat(5, 1fr); min-width:0; height:64px; margin:0 -8px; padding:0; border:0; }
     .fe-corner label{ position:relative; display:grid; align-content:center; justify-items:center; gap:5px; color:#a9b8ae; font-size:12px; line-height:1.3; white-space:nowrap; cursor:pointer; }
@@ -207,7 +207,7 @@ WD.item({
     .fe-ink [value=budo], .fe-ink:has([value=budo]:checked){ --ink:#5a1f4c; }
 
     .fe-ink label{ display:block; font-size:12px; line-height:1.5; }
-    .fe-ink .letter{ margin:14px 0 6px -4px; background:linear-gradient(100deg, var(--ink), color-mix(in oklab, var(--ink) 62%, #f1f4f3) 42%, var(--ink) 70%); background-clip:text; -webkit-background-clip:text; color:transparent; font:600 88px/1.05 "Klee One", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.02em; }
+    .fe-ink .letter{ margin:14px 0 6px -4px; background:linear-gradient(100deg, var(--ink), color-mix(in oklab, var(--ink) 62%, #f1f4f3) 42%, var(--ink) 70%); background-clip:text; -webkit-background-clip:text; color:var(--ink); -webkit-text-fill-color:transparent; font:600 88px/1.05 "Klee One", "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing:-.02em; }
     .fe-ink small{ font-size:12px; }
     .fe-ink select:focus-visible{ outline:2px solid var(--text); outline-offset:0; }
     @media (prefers-reduced-motion:reduce){ .fe-ink *, .fe-ink ::picker(select){ transition:none; } }`,
@@ -453,7 +453,8 @@ WD.item({
       animation:fe-count-in .6s cubic-bezier(.2,.7,.1,1) backwards;
     }
     .fe-count li svg{ position:absolute; left:calc(var(--sun) - 100%); top:var(--line); width:200%; height:calc(100% - var(--line)); opacity:.6; mix-blend-mode:screen; }
-    .fe-count time{ position:absolute; inset:auto 0 0; padding:26px 0 6px 9px; background:linear-gradient(#0000, #000a); color:#fff; font-size:12px; line-height:1.4; font-variant-numeric:tabular-nums; }
+    .fe-count li::after{ content:""; position:absolute; inset:auto 0 0; height:48px; background:linear-gradient(#0000, #000a); }
+    .fe-count time{ position:absolute; z-index:1; left:9px; bottom:6px; color:#fff; font-size:12px; line-height:1.4; font-variant-numeric:tabular-nums; }
     @keyframes fe-count-in{ from{ opacity:0; scale:1.04; } }
 
     .fe-count fieldset{ display:flex; align-items:center; min-width:0; margin:0; padding:0 6px 0 16px; border:0; }
@@ -633,19 +634,27 @@ WD.item({
     const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * Math.max(0, Math.min(1, t)));
     const ease = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
     const bump = (x, at, w) => Math.exp(-(((x - at) / w) ** 2));
-    const radius = (y) => y < 26 ? 0 : y < 36 ? 17 : y < 104 ? 13 + ease(70, 104, y) * 4 : y < 150 ? 17 + 41 * ease(104, 150, y) : 58;   // びんの輪かく
+    const radius = (y) => y < 24 ? 0 : y < 34 ? 17 : y < 100 ? 13 + ease(66, 100, y) * 5 : 18 + 42 * ease(98, 156, y) ** .8 - 9 * ease(272, 294, y) ** 2;   // びんの輪かく
     const image = pen.createImageData(W, H);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
-      let c = y < 286 ? mix([176, 188, 193], [150, 163, 169], (W - x) / 700 + y / 900) : mix([128, 141, 147], [160, 172, 176], (y - 286) / 40);
-      c = mix(c, [70, 128, 92], bump(x, 360, 76) * bump(y, 296, 12) * .7);   // 床に落ちた、緑の光
-      const r = radius(y), n = (x - 470) / r, e = Math.abs(n);
-      if (r && y < 298 && e < 1){
-        let g = mix([58, 122, 78], [6, 22, 16], e ** 2.2);
-        g = mix(g, [150, 206, 140], bump(n, -.34, .24) * ease(90, 280, y) * .75);           // 向こうから通る光
-        g = mix(g, [240, 250, 244], bump(n, .62, .05) * .85 + bump(n, -.84, .035) * .4);     // 窓の映りこみ
-        if (y < 62) g = mix([26, 24, 22], [104, 98, 90], bump(n, .4, .3));                   // 封
-        if (y > 184 && y < 256) g = mix(mix([232, 234, 226], [120, 126, 122], e ** 3 + (n < 0 ? .12 : 0)), [30, 40, 36], (y > 208 && y < 210 && e < .5) || (y > 222 && y < 223 && e < .3) ? .8 : 0);   // ラベル
-        c = mix(c, g, (1 - e) * r);
+      const light = bump(x, 330, 250) * bump(y, 120, 170);   // 後ろの壁に当たる光
+      let c = mix(mix([112, 126, 133], [198, 207, 209], light), mix([92, 104, 110], [168, 178, 180], bump(x, 330, 190)), ease(262, 274, y));
+      c = mix(c, [44, 84, 60], bump(x, 372, 92) * bump(y, 290, 11) * .62);                 // 床に落ちた、緑の影
+      c = mix(c, [150, 206, 134], bump(x, 352, 44) * bump(y, 289, 4) * .7);                // その中を通る光
+      c = mix(c, [18, 28, 26], bump(x, 466, 62) * bump(y, 295, 6) * .85);                  // びんのすぐ下の影
+      const r = radius(y), n = (x - 470) / r, e = Math.abs(n), round = Math.sqrt(1 - Math.min(1, e) ** 2) * 7;   // round＝手前ほど下がる、筒の丸み
+      if (r && e < 1 && y < 288 + round){
+        const Y = y - round, body = ease(104, 170, y);
+        let g = mix([52, 112, 66], [5, 20, 14], e ** 2.6);
+        g = mix(g, [168, 214, 132], bump(n, -.36, .3) * (.18 + .6 * body) * (1 - ease(262, 280, Y) * .8));   // 向こうから通る光
+        g = mix(g, [8, 30, 20], bump(n, .2, .3) * .5 * body + ease(276, 284, Y) * .55);                        // 中の濃い所と、厚い底
+        g = mix(g, [186, 226, 160], bump(Y, 280, 2.2) * bump(n, -.3, .5) * .8);                                // 底のふちの光
+        g = mix(g, [226, 240, 232], bump(n, .66, .07) * .8 * (1 - ease(258, 282, Y)) + bump(n, -.86, .04) * .35);   // 窓の映りこみ
+        let paper = mix([236, 235, 224], [70, 78, 74], e ** 2.4 * .8 + ease(-.1, 1, n) * .28);                // ラベルの紙と、細い字の線
+        paper = mix(paper, [28, 40, 34], bump(Y, 207, 1.3) * ease(.44, .4, e) * .8 + bump(Y, 226, .9) * ease(.27, .23, e) * .7);
+        g = mix(g, paper, ease(183, 185, Y) * ease(251, 249, Y));
+        g = mix(g, mix(mix([24, 26, 25], [128, 124, 114], bump(n, .5, .22) + bump(n, -.6, .16) * .5), [8, 10, 10], bump(Y, 27, 1.6) * .7), ease(61, 59, Y));   // 封
+        c = mix(c, g, Math.min((1 - e) * r * .9, (288 + round - y) / 2));
       }
       const k = (y * W + x) * 4, grain = (Math.random() - .5) * 7;
       for (let i = 0; i < 3; i++) image.data[k + i] = c[i] + grain;
