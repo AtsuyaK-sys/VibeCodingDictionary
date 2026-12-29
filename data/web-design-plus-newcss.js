@@ -8,7 +8,7 @@ WD.add('css', { title:'新しいCSSで、JavaScriptを減らす', note:'前は�
 WD.item({
   cls:'fe-corner', w:460, name:'corner-shape（角の形を選ぶ）', en:'corner-shape', tags:['角','ラベル'], hint:'角の形を選ぶ',
   desc:'<code>border-radius</code> で丸めた角を、<b>くぼみ・斜め・切り欠き・ふっくら</b>の形に変える。切り抜きと違い、枠の線も影も同じ形に付いてくる。まだ使えない Firefox では、ふつうの丸い角になる。',
-  prompt:'香水のラベルを、四すみが内側へ丸くくぼんだ形にして。border-radius: 34px と corner-shape: scoop を使い、外の細い線と、8px内側の細い線の両方が、同じ形に付いてくるように。斜め（bevel）・切り欠き（notch）・ふっくら（squircle）・丸（round）にも切りかえられ、0.6秒でなめらかに変わるように。使えないブラウザでは、ただの丸い角でよい。',
+  prompt:'香水のラベルを、四すみが内側へ丸くくぼんだ形にして。border-radius: 34px と corner-shape: scoop を使い、外の細い線と8px内側の細い線も、同じ形に付いてくるように。斜め（bevel）・切り欠き（notch）・ふっくら（squircle）にも、0.6秒でなめらかに切りかえて。使えないブラウザでは、ただの丸い角でよい。',
   html:`
     <article class="plate">
       <b>霧</b>
@@ -34,9 +34,9 @@ WD.item({
     .fe-corner:has([value=round]:checked), .fe-corner [value=round] + i{ --corner:round; --size:34px; }
 
     .fe-corner .plate{ position:relative; height:150px; background:linear-gradient(115deg, #eef2ea, var(--paper) 45%, #c4cec2); color:var(--ink); }
-    .fe-corner b{ position:absolute; left:36px; top:50%; translate:0 -53%; font:400 88px/1 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; }
-    .fe-corner h5{ position:absolute; left:139px; top:34px; margin:0; font:400 30px/1 "Cormorant Garamond", "Times New Roman", serif; letter-spacing:-.01em; }
-    .fe-corner p{ position:absolute; left:140px; bottom:33px; margin:0; font-size:12px; line-height:1.7; white-space:nowrap; }
+    .fe-corner b{ position:absolute; left:calc(50% - 102px); top:50%; translate:0 -53%; font:400 88px/1 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+    .fe-corner h5{ position:absolute; left:calc(50% + 2px); top:34px; margin:0; font:400 30px/1 "Cormorant Garamond", "Times New Roman", serif; letter-spacing:-.01em; }
+    .fe-corner p{ position:absolute; left:calc(50% + 3px); bottom:33px; margin:0; font-size:12px; line-height:1.7; white-space:nowrap; }
 
     .fe-corner fieldset{ display:grid; grid-template-columns:repeat(5, 1fr); min-width:0; height:64px; margin:0 -8px; padding:0; border:0; }
     .fe-corner label{ position:relative; display:grid; align-content:center; justify-items:center; gap:5px; color:#a9b8ae; font-size:12px; line-height:1.3; white-space:nowrap; cursor:pointer; }
@@ -53,8 +53,8 @@ WD.item({
 /* ---------- 2. scroll-state(stuck) ---------- */
 WD.item({
   cls:'fe-stuck', w:460, name:'scroll-state（くっついた時だけ変わる見出し）', en:'container scroll-state queries (stuck)', tags:['見出し','スクロール'], hint:'枠の中を送る',
-  desc:'<code>position: sticky</code> の見出しが<b>上に張り付いた時だけ</b>、大きさや色を変える。流れている間は大きな題、張り付いたら細い帯、と使い分けられる。まだ使えない Safari と Firefox では、大きい見出しのまま上に残る。',
-  prompt:'ラジオ局の番組表を「朝・昼・夜」に分けて縦に並べ、大きな時刻の見出しは position: sticky で上に張り付くようにして。張り付いている間だけ、見出しを高さ84pxから38pxの朱色の帯に縮め、時刻の字も64pxから19pxにして、0.35秒でなめらかに。JavaScript は使わず、見出しに container-type: scroll-state、中身に @container scroll-state(stuck: top) で書いて。',
+  desc:'<code>position: sticky</code> の見出しが<b>上に張り付いた時だけ</b>、大きさや色を変える。流れている間は大きな題、張り付いたら細い帯になる。まだ使えない Safari と Firefox では、大きい見出しのまま残る。',
+  prompt:'番組表を朝・昼・夜に分け、大きな時刻の見出しを position: sticky で上に張り付けて。張り付いている間だけ、見出しを高さ84pxから38pxの朱色の帯に、0.35秒で縮めて。JavaScript は使わず、見出しに container-type: scroll-state、中身は @container scroll-state(stuck: top) で。',
   html:`
     <div class="list" tabindex="0" role="region" aria-label="番組表">
       <header>みさきラジオ<span>1月18日（月）</span></header>
@@ -108,7 +108,7 @@ WD.item({
 WD.item({
   cls:'fe-sky', w:460, name:'::scroll-marker（送りボタンと印を、CSSだけで付ける）', en:'CSS carousel (::scroll-button / ::scroll-marker)', tags:['カルーセル','横スクロール'], hint:'横に送る',
   desc:'横に送る一覧に、<b>前へ・次へのボタンと、いまの位置の印</b>をCSSだけで付ける。端まで来たボタンは、ひとりでに押せなくなる。まだ使えない Safari と Firefox では、指で送るふつうの横並びになる。',
-  prompt:'プラネタリウムの番組4つ（月・火星・木星・土星）を、画面いっぱいの星の写真と大きな題で、1つずつ横に送る一覧にして。JavaScript は使わず、前へ・次へのボタンは ::scroll-button()、下に並ぶ星の名前は scroll-marker-group: after と ::scroll-marker で作って。いま見ている番組の名前だけ白くして、上に細い線を引いて。scroll-snap で1つずつ止めて。使えないブラウザでは、となりの番組が少し見える横スクロールにして。',
+  prompt:'番組4つを、星の写真と大きな題で、1つずつ横に送る一覧にして。JavaScript は使わず、前へ・次へは ::scroll-button()、下の名前は scroll-marker-group: after と ::scroll-marker で作って。いま見ている名前だけ白く。使えないブラウザでは、となりが少し見える横スクロールに。',
   html:`
     <!-- 絵：星の表面を、SVGのノイズと光で作っている。自分のサイトでは、下の svg を写真（img）に替える -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" color-interpolation-filters="sRGB">
@@ -146,7 +146,8 @@ WD.item({
     .fe-sky ul::scroll-marker-group{ position:absolute; left:20px; bottom:0; display:flex; height:48px; }
     .fe-sky li::scroll-marker{ min-width:44px; border-top:1px solid #ffffff40; color:#a6abb5; font-size:13px; line-height:47px; text-decoration:none; transition:color .3s, border-color .3s; }
     .fe-sky li::scroll-marker:focus-visible, .fe-sky ul::scroll-button(*):focus-visible{ outline:2px solid #fff; outline-offset:-3px; }
-    .fe-sky ul:focus-visible{ outline:2px solid #fff; outline-offset:-3px; }
+    .fe-sky ul:focus-visible{ outline:0; }
+    .fe-sky ul:focus-visible li::after{ outline:2px solid #fff; outline-offset:-3px; }
 
     .fe-sky li::after{ content:""; position:absolute; inset:0; background:linear-gradient(68deg, #05070b 12%, #05070bb0 34%, #05070b00 58%); }
     .fe-sky li svg{ position:absolute; right:-62px; top:-46px; width:270px; height:270px; }
@@ -155,7 +156,7 @@ WD.item({
     .fe-sky li p{ position:absolute; z-index:1; left:20px; bottom:58px; margin:0; font-size:13px; line-height:1.4; }
 
     /* 使えないブラウザ：となりを少し見せて、横に送れると分かるようにする */
-    @supports not (scroll-marker-group:after){ .fe-sky ul{ scrollbar-width:auto; } .fe-sky li{ flex-basis:86%; } }
+    @supports not (scroll-marker-group:after){ .fe-sky ul{ scrollbar-width:auto; } .fe-sky li{ flex-basis:86%; } .fe-sky li svg{ right:-14px; } .fe-sky li svg.wide{ right:-55px; } }
     @media (prefers-reduced-motion:reduce){ .fe-sky ul{ scroll-behavior:auto; } }`,
   source:[['Web Platform Status（scroll markers）', 'https://webstatus.dev/features/scroll-markers'], ['MDN CSS によるカルーセルの作成', 'https://developer.mozilla.org/ja/docs/Web/CSS/Guides/Overflow/Carousels']], checked:SEEN,
   meta:[['使えるブラウザ', 'Chrome と Edge だけ（2025年4月から）。Safari と Firefox はまだ']],
@@ -165,7 +166,7 @@ WD.item({
 WD.item({
   cls:'fe-ink', w:460, name:'base-select（プルダウンの中身を着せ替える）', en:'customizable select (appearance: base-select)', tags:['プルダウン','フォーム'], hint:'色の名前を押す',
   desc:'本物の <code>&lt;select&gt;</code> のまま、開いた中身を<b>色見本や写真の並び</b>に変える。矢印キー・Esc・送信のしくみは、ブラウザの物がそのまま使える。まだ使えない Firefox では、ふつうのプルダウンになる。',
-  prompt:'万年筆のインクの店で、色をえらぶプルダウンを作って。本物の select を使い、select と ::picker(select) に appearance: base-select を付けて、開いた中身を、縦長に塗ったインクの見本が4つ横に並ぶ一覧にして。選んだ色の名前は、閉じた欄（selectedcontent）に出て、下の「拝啓」の字の色も変わるように。使えないブラウザでは、ふつうのプルダウンのまま選べるようにして。',
+  prompt:'インクの色をえらぶプルダウンを作って。本物の select と ::picker(select) に appearance: base-select を付け、開いた中身は、縦長に塗った色の見本を4つ横に並べて。選んだ名前は閉じた欄（selectedcontent）に出し、下の「拝啓」の字の色も変えて。使えないブラウザでは、ふつうのプルダウンで選べるように。',
   html:`
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="fe-ink-edge" x="-10%" y="-5%" width="120%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".03 .06" numOctaves="4" seed="9"/><feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
     <label for="fe-ink-color">インクの色</label>
@@ -180,7 +181,7 @@ WD.item({
     <small>万年筆インク　30 ml　2,200円</small>`,
   css:`
     .fe-ink{ --text:#23282b; color-scheme:light; padding:12px 20px; background:#f1f4f3; color:var(--text); }
-    .fe-ink select{ display:flex; align-items:center; width:100%; height:44px; padding:0; border:0; border-bottom:1px solid var(--text); border-radius:0; background:none; color:var(--text); font-size:17px; font-weight:500; cursor:pointer; }
+    .fe-ink select{ display:flex; align-items:center; width:100%; height:44px; padding:0; border:0; border-bottom:1px solid var(--text); border-radius:0; background:none; color:var(--text); font-size:17px; font-weight:500; text-align:left; cursor:pointer; }
 
     /* ここが主役：閉じた欄と、開いた中身（::picker）の両方を、自分のCSSで描く */
     @supports (appearance:base-select){
@@ -219,7 +220,7 @@ WD.item({
 WD.item({
   cls:'fe-find', w:520, name:'::highlight()（見つかった言葉に、色を付ける）', en:'CSS Custom Highlight API', tags:['ページ内検索','目印'], hint:'次を押す、書きかえる',
   desc:'探した言葉の場所だけに、<b>文章のHTMLを書きかえずに色を付ける</b>。前は、言葉を1つずつタグで囲み直す必要があった。説明書・議事録・台本など、長い文の中を探す画面に。付けられるのは、色・地の色・下線など。',
-  prompt:'縦書きの台本に、言葉を探す欄を付けて。打った言葉と同じ所を全部黄色に、いま見ている1か所だけ墨色の地に白い字にして、「1/5」のように件数も出して。「次」と「前」で順に移り、その場所まで横に送って。文のHTMLは書きかえず、CSS Custom Highlight API（Range・Highlight・CSS.highlights と ::highlight()）で色を付けて。',
+  prompt:'縦書きの台本に、言葉を探す欄を付けて。見つかった所は全部黄色に、いま見ている1か所だけ墨色の地に白い字にして、「1/5」と件数も出して。「次」「前」で、その場所まで横に送って。文のHTMLは書きかえず、CSS Custom Highlight API（CSS.highlights と ::highlight()）で色を付けて。',
   html:`
     <form>
       <label for="fe-find-word">探す</label><input id="fe-find-word" type="text" value="月" autocomplete="off" enterkeyhint="search">
@@ -301,7 +302,7 @@ WD.item({
 WD.item({
   cls:'fe-string', w:460, name:'sibling-index()（順番のずれを、自動で付ける）', en:'sibling-index() / sibling-count()', tags:['時間差','並び'], hint:'本数を選ぶ',
   desc:'自分が<b>兄弟の中で何番目か、全部で何個か</b>をCSSが数えてくれる。少しずつ遅らせる動きも、向きや色のふり分けも、番号を1つずつ書かずに済む。数が増えても減っても、式はそのまま。',
-  prompt:'弦楽の演奏会の告知に、細い線を放射状に並べた輪を作って。24本・72本・180本を切りかえても、いつも1周に等しく並び、1.2秒かけて時計回りに、1本ずつ順にのびるように。向きは 360度 × sibling-index() ÷ sibling-count()、遅れは 1.2秒 × sibling-index() ÷ sibling-count() と、CSSだけで決めて。番号を1つずつ書いたり、JavaScript で遅れを付けたりしないで。',
+  prompt:'演奏会の告知に、細い線を放射状に並べた輪を作って。24本・72本・180本のどれでも、1周に等しく並び、1.2秒かけて時計回りに1本ずつのびるように。向きは360度に、遅れは1.2秒に、sibling-index() ÷ sibling-count() を掛けて、CSSだけで決めて。番号を1つずつ書いたり、JavaScript で遅らせたりしないで。',
   html:`
     <ul aria-hidden="true"></ul>
     <h5>弦の夜</h5>
@@ -416,7 +417,7 @@ WD.item({
 WD.item({
   cls:'fe-count', w:460, name:'件数で、並び方が変わる（:has() で数える）', en:'quantity queries with :has()', tags:['写真の一覧','並び'], hint:'枚数を選ぶ',
   desc:'写真が<b>1枚なら大きく、2枚なら半分ずつ、5枚なら1枚を大きく残りを小さく</b>。何枚あるかをCSSが数えて、並べ方を変える。投稿によって枚数が違うお知らせや日記に。クラスを付け分ける手間がいらない。',
-  prompt:'写真の投稿欄を、枚数で並べ方が変わるように作って。1枚なら全面、2枚なら左右に半分ずつ、5枚なら左に1枚を大きく、右に4枚を2列2段で小さく。JavaScript でクラスを付けず、ul:has(> li:nth-child(5):last-child) のように、CSSの :has() で枚数を数えて変えて。すき間は2px、替わる時は0.6秒でふわっと出して。',
+  prompt:'写真の投稿欄を、枚数で並べ方が変わるように作って。1枚なら全面、2枚なら左右に半分ずつ、5枚なら左に大きく1枚、右に4枚を2列2段で。JavaScript でクラスを付けず、ul:has(> li:nth-child(5):last-child) のように、CSSの :has() で枚数を数えて。すき間は2px、替わる時は0.6秒でふわっと出して。',
   html:`
     <!-- 絵：海の写真の代わり。自分のサイトでは、li の中を写真（img）に替える -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -477,8 +478,8 @@ WD.item({
 /* ---------- 9. details name ---------- */
 WD.item({
   cls:'fe-ask', w:460, name:'1つだけ開く、よくある質問（details の name）', en:'exclusive accordion (details name)', tags:['よくある質問','開閉'], hint:'別の質問を押す',
-  desc:'<code>&lt;details&gt;</code> に<b>同じ <code>name</code> を付けると、1つ開いた時に、ほかがひとりでに閉じる</b>。JavaScript は要らず、キーボードでも開ける。2つを見くらべたい内容なら、name を付けずに、いくつも開けるようにする。',
-  prompt:'建築事務所の「よくある質問」を3つ、details と summary で作って。同じ name を付けて、1つ開いたら前の1つが閉じるように。閉じた質問は16px、開いた質問は枠の幅の9%ほど（大きくても36px）の太い字に、0.4秒でなめらかに大きくして、答えの高さも同じ速さで開いて。箱や影は使わず、細い線だけで区切って。はじめは1つ目を開けておいて。',
+  desc:'<code>&lt;details&gt;</code> に<b>同じ <code>name</code> を付けると、1つ開いた時に、ほかがひとりでに閉じる</b>。JavaScript は要らず、キーボードでも開ける。見くらべたい内容なら、name を付けずに、いくつも開けるようにする。',
+  prompt:'建築事務所の「よくある質問」を3つ、details と summary で作って。同じ name を付けて、1つ開いたら前のが閉じるように。閉じた質問は16px、開いた質問は枠の幅の9%ほど（大きくても36px）の太い字に、0.4秒で大きくして、答えの高さも同じ速さで。箱や影は使わず、細い線だけで区切って。はじめは1つ目を開けて。',
   html:`
     <details name="fe-ask" open><summary>相談だけでもいい？</summary><p>はい。最初の1時間は無料です。図面も、決まった予算も、まだ要りません。</p></details>
     <details name="fe-ask"><summary>どのくらいかかる？</summary><p>家1軒なら、最初の相談から住みはじめるまで、およそ1年半です。</p></details>
@@ -497,7 +498,7 @@ WD.item({
     .fe-ask summary::after{ rotate:90deg; }
     .fe-ask [open] > summary::after{ rotate:180deg; }
 
-    .fe-ask p{ max-width:26em; margin:0; padding:0 0 16px; font-size:13px; line-height:1.75; }
+    .fe-ask p{ max-width:30em; margin:0; padding:0 0 16px; font-size:13px; line-height:1.75; word-break:auto-phrase; }
     .fe-ask ::details-content{ height:0; overflow:clip; transition:height .4s cubic-bezier(.2,.7,.1,1), content-visibility .4s allow-discrete; }
     .fe-ask [open]::details-content{ height:auto; }
     .fe-ask summary:focus-visible{ outline:2px solid var(--ink); outline-offset:-2px; }
@@ -509,7 +510,7 @@ WD.item({
 /* ---------- 10. scrollbar-color ---------- */
 WD.item({
   cls:'fe-bar', w:460, name:'scrollbar-color（スクロールバーを、店の色にする）', en:'scrollbar-color / scrollbar-gutter', tags:['スクロール','配色'], hint:'ふつうと見くらべる',
-  desc:'枠の中を送る帯を、<b>つまみと溝の2色で、店の色にそろえる</b>。<code>scrollbar-gutter: stable</code> も足すと、帯が出たり消えたりしても、中身の幅が動かない。スマホなど、送る間だけ帯が浮いて出る画面では、場所は取らない。',
+  desc:'枠の中を送る帯を、<b>つまみと溝の2色で、店の色にそろえる</b>。<code>scrollbar-gutter: stable</code> も足すと、帯が出たり消えたりしても、中身の幅が動かない。スマホのように、帯が浮いて出る画面では、場所は取らない。',
   prompt:'織物工房の糸見本の一覧で、枠の中のスクロールバーを、つまみを麦わら色 #d9bf82、溝を濃い紺 #101d2a にして。scrollbar-color で書いて。「青だけ」でしぼって帯が消えた時も、右の番号の位置が動かないように、scrollbar-gutter: stable で帯の場所をいつも空けておいて。',
   html:`
     <ul tabindex="0" aria-label="糸見本">
@@ -562,7 +563,7 @@ WD.item({
 WD.item({
   cls:'fe-print', w:460, name:'@media print（印刷すると、紙向きに変わる）', en:'print stylesheet (@media print)', tags:['印刷','案内ページ'], hint:'「紙」を押す',
   desc:'印刷する時だけ効くCSSで、<b>写真・ボタン・お知らせの帯を消し、白い紙に黒い字で、要る事だけを出す</b>。紙では押せないリンクは、住所を字で書き出す。道順・レシピ・申込書のページに。写したコードは、本当に印刷しても同じ形になる。',
-  prompt:'蒸留所の「見学の道順」のページに、印刷用のCSSを付けて。@media print の中で、写真・予約ボタン・お知らせの帯を消し、地を白、字を黒にして、道順の字を13pxから14pxに大きくして。リンクの後ろには a::after と attr(href) で住所を字で出して。1つの手順が、ページの境目で切れないように break-inside: avoid も付けて。',
+  prompt:'蒸留所の「見学の道順」に、印刷用のCSSを付けて。@media print の中で、写真・予約ボタン・お知らせの帯を消し、地を白、字を黒にして、道順の字を13pxから14pxに。リンクの後ろには a::after と attr(href) で住所を字で出して。1つの手順がページの境目で切れないように、break-inside: avoid も付けて。',
   html:`
     <article>
       <p class="news">冬の限定びん、1月25日（月）から</p>
@@ -670,7 +671,7 @@ WD.item({
 WD.item({
   cls:'fe-frame', w:460, name:'border-image（ふち飾りを、1枚の絵から作る）', en:'border-image', tags:['枠','飾り'], hint:'幅を動かす',
   desc:'正方形の飾り絵を1枚用意すると、CSSが<b>四すみ・辺・真ん中の9つに切り分けて、枠にはる</b>。箱がどんな大きさでも、すみの飾りの形は変わらず、辺の模様だけが数を増やす。賞状・メニュー・蔵書票のような枠に。',
-  prompt:'蔵書票の枠を、細い線の唐草の絵1枚（120×120pxのSVG）から作って。border: 38px solid transparent と border-image: url(…) 40 round で、四すみの飾りはのばさず、辺の波の模様だけをくり返して。幅は180pxから枠いっぱいまで、つまみで変えられるように。くらべるために、同じ絵を背景としてのばした時も見られるようにして。',
+  prompt:'蔵書票の枠を、細い線の唐草の絵1枚（120×120pxのSVG）から作って。border: 38px solid transparent と border-image: url(…) 40 round で、四すみはのばさず、辺の波の模様だけをくり返して。幅は180pxから枠いっぱいまで、つまみで変えて。同じ絵を、背景としてのばした時とも見くらべられるように。',
   html:`
     <article><h5>Ex Libris</h5><p>みぎわ文庫　第284冊</p></article>
     <form>
