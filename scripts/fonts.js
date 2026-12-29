@@ -1,0 +1,11 @@
+// 使い方: node fonts.js <repo>   新しい型（WD.item）の見本で、CSS に書いた書体が head で読みこまれているか調べる
+const [,, W] = process.argv; const fs=require('fs'), vm=require('vm'), path=require('path');
+const sys=/^(serif|sans-serif|monospace|cursive|fantasy|system-ui|ui-[a-z-]+|inherit|initial|-apple-system|BlinkMacSystemFont|Segoe UI|Helvetica Neue|Helvetica|Arial|Georgia|Times New Roman|Courier New|Consolas|Menlo|Impact|Hiragino [A-Za-z ]+|Yu [A-Za-z ]+|YuMincho|YuGothic|Meiryo|MS P?(Gothic|Mincho)|Palatino[A-Za-z ]*|Didot|Bodoni MT|Cambria|Garamond|Baskerville|SFMono-Regular|Cascadia[A-Za-z ]*|BIZ UDP?(Gothic|Mincho)|Apple Color Emoji|Noto Color Emoji|Segoe UI Symbol|Arial Narrow|Trebuchet MS|Verdana|Tahoma|var\(.*|emoji|math)$/i;
+const pages=['web-design.html','ui-components.html','dataviz.html','color-typography.html','3d.html']; let bad=0, all=0;
+for(const p of pages){ const html=fs.readFileSync(path.join(W,p),'utf8'); const srcs=[...html.matchAll(/<script src="(data\/[^"]+plus[^"]*\.js)"/g)].map(m=>m[1]);
+ for(const f of srcs){ const got=[]; const any=new Proxy(function(){}, {get:(t,k)=>k===Symbol.toPrimitive?()=>'':k===Symbol.iterator?function*(){}:any, apply:()=>any, construct:()=>any});
+  const WD={H:230,item:(x)=>{got.push(x);return x;},add(){}}; const sb={WD,VD:any,WD_STYLES:[],WD_STYLE_ROWS:[],console,document:any,location:{},matchMedia:()=>({matches:false}),PAGE:{tabs:new Proxy([],{get:(t,k)=>k==='find'?()=>({sections:[]}):t[k]})},navigator:{}}; sb.window=sb; 
+  try{ vm.runInNewContext(fs.readFileSync(path.join(W,f),'utf8'), sb);}catch(e){ if(!got.length) console.log('読めない',f,e.message); }
+  for(const x of got){ all++; const css=(x.css||'')+(x.js?String(x.js):'')+(x.html||''); const fam=new Set(); for(const m of css.matchAll(/(?:font-family:|--[a-z-]+:|font:[^;"'}]*?(?:px|em|rem|cqi|cqw|cqh|\)|%)(?:\/[^ ;]+)? )([^;}]*)/g)){ for(const q of m[1].matchAll(/["']([A-Z][A-Za-z0-9 ]+)["']/g)) fam.add(q[1]); }
+   const head=decodeURIComponent((x.head||'').replace(/\+/g,' ')); const miss=[...fam].filter(n=>!sys.test(n)&&!head.includes(n)); if(miss.length){bad++; console.log(f.replace('data/',''),'｜',x.name,'｜',miss.join('、'),x.head?'（head はある）':'（head なし）');} } } }
+console.log('調べた',all,'件・足りない',bad,'件');

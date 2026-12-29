@@ -37,7 +37,7 @@ const KEYS = { Tab:9, Enter:13, Escape:27, ' ':32, Space:32, ArrowLeft:37, Arrow
     const FIND = `const L=[...document.querySelectorAll('.panel.on article')].map((a)=>({a,st:a.querySelector('.stage'),el:a.querySelector('.stage-inner')})).filter((x)=>x.el&&x.el.wdItem);`;
     for (const w of W){
       const small = w < 600, size = () => B.send('Emulation.setDeviceMetricsOverride', { width:w, height:900, deviceScaleFactor:Z, mobile:small }, S), rows = [];
-      await size(); await go(page + '#' + tab); await js(`for(let y=0;y<document.documentElement.scrollHeight;y+=700){ scrollTo({top:y,behavior:'instant'}); await new Promise(r=>setTimeout(r,60)); }`);
+      await size(); await go(page + '#' + tab); await js(`for(let y=0;y<document.documentElement.scrollHeight;y+=700){ scrollTo({top:y,behavior:'instant'}); await new Promise(r=>setTimeout(r,60)); } window.VD&&VD.wakeAll&&VD.wakeAll();`);
       const over = await js('return document.documentElement.scrollWidth-innerWidth'); if (over > 0) say('✗', `ページが横にはみ出す +${over}px（${w}px）`);
       const list = await js(`${FIND} return L.map((x,i)=>({i,n:x.el.wdItem.name,code:${flag('alone')}?WD.file(x.el.wdItem):''}))`); if (!list.length) say('✗', 'WD.item の項目が見つからない（#' + tab + '）');
       for (const it of list){
