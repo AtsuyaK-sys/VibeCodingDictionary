@@ -151,11 +151,12 @@ wait({
     </div>
     <nav aria-label="紙の色"><button type="button" aria-current="true">藍</button><button type="button">茜</button><button type="button">墨</button></nav>`,
   css:`
-    .fx-washi{ --time:.85s; background:#15191b; color:#eef1ef; }
+    .fx-washi{ --time:.85s; --over:max(22px, 3.93cqi, 9.57cqb); --sheet:max(560px, 100cqi, 243.5cqb) auto; container-type:size; background:#15191b; color:#eef1ef; }
     .fx-washi .ws-pages{ position:absolute; inset:0 0 46px; overflow:hidden; }
 
-    /* 紙：色（--c）に、JavaScript で作った紙の地（--paper）を重ね、上のふちを切りぬく（--edge） */
-    .fx-washi :is(article, i){ position:absolute; inset:-22px 0 0; background:var(--paper) 0 0 / 560px 250px var(--c); background-blend-mode:hard-light; mask:var(--edge) 0 0 / 560px 250px; }
+    /* 紙：色（--c）に、JavaScript で作った紙の地（--paper）を重ね、上のふちを切りぬく（--edge）。
+       紙の大きさ（--sheet）と、ふちが上へはみ出す長さ（--over）は、箱の幅（cqi）と高さ（cqb）に合わせて大きくなる */
+    .fx-washi :is(article, i){ position:absolute; inset:calc(var(--over) * -1) 0 0; background:var(--paper) 0 0 / var(--sheet) var(--c); background-blend-mode:hard-light; mask:var(--edge) 0 0 / var(--sheet); }
     .fx-washi i{ background-position:-190px 0; mask-position:-190px 0; background-blend-mode:soft-light; }
 
     /* ここが主役：3枚に同じ動きを付け、始まりだけを 0.12秒ずつおくらせる（--late は JavaScript が 0・1・2 と入れる） */
@@ -163,9 +164,9 @@ wait({
     @keyframes fx-washi-up{ from{ transform:translateY(100%); } }
 
     .fx-washi article{ color:var(--pale); }
-    .fx-washi h5{ position:absolute; right:0; top:22px; margin:0; font:400 min(63cqi, 190px)/1 "Yuji Syuku", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+    .fx-washi h5{ position:absolute; right:0; top:var(--over); margin:0; font:400 min(63cqi, 82.6cqb)/1 "Yuji Syuku", "Hiragino Mincho ProN", "Yu Mincho", serif; }
     .fx-washi p{ position:absolute; left:18px; bottom:14px; margin:0; font-size:12.5px; line-height:1.65; }
-    .fx-washi h5 + p{ top:38px; bottom:auto; font-size:15px; font-weight:700; }
+    .fx-washi h5 + p{ top:calc(var(--over) + 16px); bottom:auto; font-size:15px; font-weight:700; }
 
     .fx-washi nav{ position:absolute; inset:auto 0 0; display:flex; height:46px; padding:0 6px; }
     .fx-washi button{ min-width:56px; padding:0 12px; border:0; background:none; font:inherit; font-size:15px; text-align:left; color:inherit; cursor:pointer; }
@@ -387,7 +388,7 @@ wait({
     root.animate([], matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 900).finished.then(() => open(true, false)).catch(() => {});
 
     // 絵：しっくいの壁と、葉の影。自分のサイトでは、.sk-wall を1枚の写真（<img>）に替える
-    const w = root.clientWidth, [wall, far, near] = [...root.querySelectorAll('canvas')].map((c, i) => { const d = i ? 1 : 1.5, g = c.getContext('2d'); c.width = w * d; c.height = 230 * d; g.scale(d, d); return g; });   // ぼかす2枚は、あらくてよい
+    const w = root.clientWidth * 230 / (root.clientHeight || 230), [wall, far, near] = [...root.querySelectorAll('canvas')].map((c, i) => { const d = i ? 1 : 1.5, g = c.getContext('2d'); c.width = w * d; c.height = 230 * d; g.scale(d, d); return g; });   // ぼかす2枚は、あらくてよい
     const light = wall.createLinearGradient(0, 0, w, 230); light.addColorStop(0, '#dfe1cc'); light.addColorStop(1, '#a9b096'); wall.fillStyle = light; wall.fillRect(0, 0, w, 230);
     const spot = (n) => { const s = Math.sin(n * 127.1 + 3) * 43758.5453; return s - Math.floor(s); };
     const leaf = (g, x, y, a, size, fat) => { g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(size * .25, -fat, size * .7, -fat * .9, size, 0); g.bezierCurveTo(size * .7, fat * .75, size * .25, fat, 0, 0); g.fill(); g.restore(); };
@@ -417,7 +418,7 @@ wait({
     <p class="ir-stop" aria-live="polite"><b></b><span></span></p>
     <button type="button" aria-label="シャッターを切る"></button>`,
   css:`
-    .fx-iris{ --close:.45s; --open:.7s; background:#0b0c0e; color:#f3f1ec; }
+    .fx-iris{ --close:.45s; --open:.7s; --far:max(460px, 80cqmax); container-type:size; background:#0b0c0e; color:#f3f1ec; }
     .fx-iris .ir-view{ position:absolute; inset:0; overflow:hidden; }
     .fx-iris canvas{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; visibility:hidden; }
     .fx-iris canvas.ir-on{ visibility:visible; }
@@ -425,7 +426,7 @@ wait({
     /* ここが主役：羽根1枚は、とがった先が中心にある、40度と少しのくさび形（となりと重ねて、すき間をなくす）。9枚を40度ずつ回して並べ、
        開いている時は外へずらしておく。閉じる時は、回しながら中心へもどす（JavaScript） */
     .fx-iris .ir-blades{ position:absolute; left:50%; top:46%; }
-    .fx-iris .ir-blades i{ position:absolute; left:0; top:0; width:760px; height:640px; transform-origin:0 0; transform:rotate(calc(var(--n) * 40deg)) translate(157px, -432px);
+    .fx-iris .ir-blades i{ position:absolute; left:0; top:0; width:max(760px, 100cqmax); height:max(640px, 84.2cqmax); transform-origin:0 0; transform:rotate(calc(var(--n) * 40deg)) translate(calc(var(--far) * .342), calc(var(--far) * -.94));
       clip-path:polygon(0 0, 100% 0, 100% 100%, 95% 100%); background:radial-gradient(circle at 0 0, rgb(255 255 255 / .16), #0000 210px), repeating-radial-gradient(circle at 120px -260px, #0000 0 2px, rgb(255 255 255 / .035) 2px 3px), linear-gradient(calc(110deg - var(--n) * 40deg), #0f1114, #3b4047 34%, #15171a 62%, #2b2f35); }
     .fx-iris .ir-blades i::after{ content:""; position:absolute; inset:0; background:linear-gradient(rgb(255 255 255 / .5) 0 1px, rgb(255 255 255 / .1) 1px 2px, #0000 9px); }
 
@@ -449,7 +450,7 @@ wait({
     // 先は、中心を少し（5px）行きすぎた所まで入れて、閉じ切った時に、まん中の穴を残さない
     const at = (n, out, twist) => `rotate(${n * 40 + twist}deg) translate(${out * .342 - 5}px, ${out * -.94 - 2}px)`;
     const turn = (from, to, time) => Promise.all([...blades.children].map((b, n) => b.animate([{ transform:at(n, ...from) }, { transform:at(n, ...to) }], { ...time, fill:'forwards' }).finished));
-    const wide = () => Math.hypot(root.clientWidth / 2, 125) * 1.07 + 6;   // 羽根が画面から出切る長さ
+    const wide = () => Math.hypot(root.clientWidth / 2, root.clientHeight * .54) * 1.07 + 6;   // 羽根が画面から出切る長さ
     const fire = async () => {
       left = Math.min(left + 1, busy ? 1 : 2); if (busy) return; busy = true;
       for (let rate = 1; left && root.isConnected; rate = 1.5){                      // rate＝続けて切る時の速さ
@@ -648,30 +649,34 @@ WD.item({
     const spot = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
     const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = soft(0, 1, x - i), v = soft(0, 1, y - j), top = spot(i, j) + (spot(i + 1, j) - spot(i, j)) * u; return top + (spot(i, j + 1) + (spot(i + 1, j + 1) - spot(i, j + 1)) * u - top) * v; };
     const arch = (x, y) => y > .55 ? Math.hypot(x, y - .55) - .95 : Math.abs(x) - .95;   // 口のふちまで。中はマイナス
+    // 1点の色。[赤, 緑, 青, 何に当たったか（0＝床、1＝壁、2＝口の下、3＝口の内がわ、4＝外の景色）]
     const color = (x, y, o) => {
       const dx = (x - 260) / 214, dy = (122 - y) / 214, px = dx * 4.2, py = dy * 4.2, low = -1.35;
       if (py < low){                                                                      // 床：日の来る方へもどって、口を通れば明るい
         const z = low / dy, fx = dx * z, k = (4.5 - z) / o.sun[2], blur = .02 + .05 * k, lit = soft(blur, -blur, arch(fx + o.sun[0] * k, low + o.sun[1] * k));
-        return mix(mix(o.floor, o.glow, .5 * Math.exp((z - 4.2) / 1.1) * bell(fx / 1.6)), o.light, lit * o.power * (.8 + .2 * noise(fx * 9, z * 3)));
+        return [...mix(mix(o.floor, o.glow, .5 * Math.exp((z - 4.2) / 1.1) * bell(fx / 1.6)), o.light, lit * o.power * (.8 + .2 * noise(fx * 9, z * 3))), 0];
       }
       const e = arch(px, py);
-      if (e > 0) return mix(mix(o.wall[0], o.wall[1], (px + 2.4) / 5 + (py + 1.3) * .08), o.glow, .35 * soft(1.9, 0, py - low) * bell(px / 1.7)).map((v) => v * (1 - .05 * noise(px * 40, py * 40) - .05 * noise(px * 3, py * 3) - .1 * soft(.05, 0, py - low)));
+      if (e > 0) return [...mix(mix(o.wall[0], o.wall[1], (px + 2.4) / 5 + (py + 1.3) * .08), o.glow, .35 * soft(1.9, 0, py - low) * bell(px / 1.7)).map((v) => v * (1 - .05 * noise(px * 40, py * 40) - .05 * noise(px * 3, py * 3) - .1 * soft(.05, 0, py - low))), 1];
       const qx = dx * 4.75, qy = dy * 4.75;
-      if (qy < low) return mix(o.floor, o.light, o.power * .7);
-      if (arch(qx, qy) > 0) return mix(o.jamb[0], o.jamb[1], (px / 1.9 + .5) * (1 - .25 * soft(.2, 1.5, py)));
+      if (qy < low) return [...mix(o.floor, o.light, o.power * .7), 2];
+      if (arch(qx, qy) > 0) return [...mix(o.jamb[0], o.jamb[1], (px / 1.9 + .5) * (1 - .25 * soft(.2, 1.5, py))), 3];
       const up = dy + .035, wave = up < 0 ? noise(dx * 26 / (.12 - up * 9), 2.2 / (.012 - up)) : 0;   // 水平線から上は空、下は海
       let c = up > 0 ? mix(o.sky[0], o.sky[1], soft(0, .55, up)) : mix(mix(o.sea[1], o.sea[0], .12 - .02 / Math.min(up, -.02)), o.sky[0], .42 * soft(.55, .95, wave));
       if (o.disc) c = mix(c, o.disc[2], up > 0 ? .9 * bell(Math.hypot(dx - o.disc[0], dy - o.disc[1]) / .11) : soft(.5, .8, wave) * bell((dx - o.disc[0]) / .06));
-      return c;
+      return [...c, 4];
     };
     // 1行ずつ描き、8ミリ秒ごとに手を空けるので、画面は固まらない。1度描いた絵は、しまっておいて使い回す
     const kept = window.fxEdges ??= [];
     const draw = async (o) => {
-      const d = 1.5, c = document.createElement('canvas'), g = c.getContext('2d'), image = g.createImageData(520 * d, 230 * d), p = image.data; c.width = image.width; c.height = image.height;
-      for (let j = 0, k = 0, clock = performance.now(); j < c.height; j++){
-        for (let i = 0; i < c.width; i++, k += 4){ const v = color(i / d, j / d, o), n = Math.random() * 8 - 4; p[k] = v[0] + n; p[k + 1] = v[1] + n; p[k + 2] = v[2] + n; p[k + 3] = 255; }
-        if (performance.now() - clock > 8){ await new Promise((go) => setTimeout(go)); clock = performance.now(); }
-      }
+      const d = 1.5, c = document.createElement('canvas'), g = c.getContext('2d'), image = g.createImageData(520 * d, 230 * d), p = image.data, W = c.width = image.width, H = c.height = image.height, kind = new Uint8Array(W * H);
+      const put = (k, v) => { const n = Math.random() * 8 - 4; p[k * 4] = v[0] + n; p[k * 4 + 1] = v[1] + n; p[k * 4 + 2] = v[2] + n; p[k * 4 + 3] = 255; };
+      const rows = async (work) => { for (let j = 0, clock = performance.now(); j < H; j++){ for (let i = 0; i < W; i++) work(i, j, j * W + i); if (performance.now() - clock > 8){ await new Promise((go) => setTimeout(go)); clock = performance.now(); } } };
+      await rows((i, j, k) => { const v = color(i / d, j / d, o); put(k, v); kind[k] = v[3]; });
+      await rows((i, j, k) => {                                                   // 輪かく：となりと当たった物がちがう所だけ、まわりの9点を平均して、なめらかにする
+        if (!i || !j || i === W - 1 || j === H - 1 || (kind[k] === kind[k - 1] && kind[k] === kind[k + 1] && kind[k] === kind[k - W] && kind[k] === kind[k + W])) return;
+        const sum = [0, 0, 0]; for (const a of [-.33, 0, .33]) for (const b of [-.33, 0, .33]) color((i + a) / d, (j + b) / d, o).forEach((v, n) => { if (n < 3) sum[n] += v / 9; }); put(k, sum);
+      });
       g.putImageData(image, 0, 0); return c;
     };
     const ready = LIGHT.map(async (o, i) => {
@@ -817,7 +822,8 @@ wait({
     // 1行ずつ描き、8ミリ秒ごとに手を空けるので、画面は固まらない。1度描いた絵は、しまっておいて使い回す
     const kept = window.fxPillar ??= {};
     const paint = async (canvas, name, sun) => {
-      const w = canvas.clientWidth; if (!w) return;
+      if (!canvas.clientWidth) return;
+      const w = Math.round(230 * canvas.clientWidth / canvas.clientHeight);   // 高さを230と数えた時の幅。箱を大きくしても、窓の形がのびない
       const made = await (kept[`${name}-${w}`] ??= (async () => {
         const d = 1.5, c = document.createElement('canvas'), g = c.getContext('2d'), image = g.createImageData(w * d, 230 * d); c.width = image.width; c.height = image.height;
         for (let j = 0, k = 0, clock = performance.now(); j < c.height; j++){
@@ -860,6 +866,7 @@ wait({
     <button type="button">直す</button>`,
   css:`
     .fx-proof{ --paper:#f3bfa8; --ink:#17110f; --red:#b3160a; --size:min(24.2cqi, 126px); --foot:62px; --up:1.12; background:var(--paper); color:var(--ink); }
+    /* --size の 126px は、高さ230pxの箱に収めるための上限。箱を高くしたら、いっしょに大きくする */
 
     /* ここが主役：4文字を、画面の幅いっぱいに。--size を cqi（箱の幅の1%）で決めるので、どの幅でも1行に収まる */
     .fx-proof h5{ position:absolute; left:calc(50% - var(--size) * 2); bottom:var(--foot); margin:0; font:900 var(--size)/1 "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif; letter-spacing:0; white-space:nowrap; }
@@ -911,13 +918,13 @@ wait({
       <div class="sn-works"><canvas role="img" aria-label="中をまるくくぼませて、みがいた黒い石"></canvas><canvas role="img" aria-label="まん中に穴のあいた、つやのある石の輪"></canvas><canvas role="img" aria-label="正面をまっすぐ切って、みがいた白い石"></canvas></div>
     </div>`,
   css:`
-    .fx-stone{ --wall:#cdcec9; background:var(--wall); color:#1b1c1b; }
+    .fx-stone{ --wall:#cdcec9; container-type:size; background:var(--wall); color:#1b1c1b; }
     .fx-stone .sn-view{ isolation:isolate; display:grid; grid-template-columns:38% 1fr; height:100%; overflow-y:auto; scrollbar-width:none; }
     .fx-stone .sn-view::-webkit-scrollbar{ display:none; }
 
     /* ここが主役：左の列は、枠の高さのまま上にくっつく（sticky）。右の列だけが、長く流れる */
-    .fx-stone .sn-word{ position:sticky; top:0; height:230px; padding:14px 0 14px 16px; z-index:1; pointer-events:none; }
-    .fx-stone .sn-works canvas{ display:block; width:100%; height:230px; object-fit:cover; object-position:40% 50%;
+    .fx-stone .sn-word{ position:sticky; top:0; height:100cqb; padding:14px 0 14px 16px; z-index:1; pointer-events:none; }
+    .fx-stone .sn-works canvas{ display:block; width:100%; height:100cqb; object-fit:cover; object-position:40% 50%;
       mask:linear-gradient(90deg, #0000, #000 16%), linear-gradient(#0000, #000 17%, #000 83%, #0000); mask-composite:intersect; }   /* 写真のふちを、地にとけこませる */
     .fx-stone .sn-works{ position:relative; z-index:-1; margin-left:-16%; }   /* z-index は、選んだ時の枠を写真の上に出すため */
 
@@ -941,7 +948,7 @@ wait({
       if (!calm) [number, ...name.children].forEach((e, i) => e.animate([{ opacity:0, transform:`translateY(${up * 16}px)` }, { opacity:1, transform:'none' }], { duration:450, delay:i * 45, easing:'cubic-bezier(.2,.7,.1,1)', fill:'backwards' }));
     };
     view.addEventListener('scroll', () => {
-      show(Math.min(2, Math.round(view.scrollTop / 230)));
+      show(Math.min(2, Math.round(view.scrollTop / view.clientHeight)));
     }, { passive:true });
     show(0);
 
@@ -1012,7 +1019,7 @@ WD.item({
     /* ここが主役：写真は、上・左・下の端まで届かせ（裁ち落とし）、まん中のとじ目（50%）をこえて置く */
     .fx-bleed figure{ position:absolute; inset:0 calc(100% - var(--photo)) 0 0; margin:0; overflow:hidden; background:#5d3f26; transition:inset .7s cubic-bezier(.6,0,.1,1); }
     .fx-bleed.bl-framed figure{ inset:18px calc(50% + 14px) 34px 18px; }
-    .fx-bleed canvas{ position:absolute; left:0; top:50%; width:auto; height:230px; translate:0 -50%; }
+    .fx-bleed canvas{ position:absolute; left:0; top:50%; min-width:100%; height:100%; min-height:230px; object-fit:cover; object-position:0 50%; translate:0 -50%; }   /* 箱を大きくしても、写真がすみまで届く */
 
     .fx-bleed figure::after{ content:""; position:absolute; inset:auto 0 0; height:64px; background:linear-gradient(#0000, rgb(34 18 8 / .72)); }   /* ページ番号のための、足もとの影 */
 
@@ -1027,7 +1034,8 @@ WD.item({
     /* スマホ：見開きにならない幅なので、写真を上、文を下に。画面そのものの幅で決めるので @media */
     @media (max-width:480px){
       .fx-bleed figure{ inset:0 0 104px; } .fx-bleed.bl-framed figure{ inset:14px 14px 104px; }
-      .fx-bleed canvas{ width:max(100%, 360px); height:auto; top:auto; bottom:-34px; translate:none; }
+      .fx-bleed canvas{ top:38%; translate:0 -38%; }   /* 低い枠では、少し上を見せて、夕日の明るみを入れる */
+      .fx-bleed figure::after{ background:linear-gradient(#0000, rgb(34 18 8 / .92)); }   /* 明るい所が下に来るので、影を濃くして、ページ番号を読めるように */
       .fx-bleed::after{ content:none; }
       .fx-bleed .bl-text{ top:auto; right:14px; bottom:10px; left:14px; gap:5px; writing-mode:horizontal-tb; }
       .fx-bleed h5{ font-size:38px; } .fx-bleed p{ margin:0; line-height:1.6; }
