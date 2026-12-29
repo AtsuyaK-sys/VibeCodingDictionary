@@ -84,7 +84,7 @@ NX.add('buttons', { before:'ボタン・ラベルの用語', title:'聞く前と
     init:(root) => { let k = '通知', m = 0, step = 0, ready = 0; const K = Object.keys(PERM);
       const sys = () => `<div class="sys"><b>「みなと便」が${k}を求めています</b><span aria-hidden="true"><i style="font-style:normal">許可しない</i><i style="font-style:normal">許可</i></span></div>`;
       const run = () => { if (!ready) return; const [h, d, b] = PERM[k], sc = $(root, '.sc');
-        if (!m){ sc.innerHTML = sys(); verdict($(root, '.note'), 'bad', '開いたとたんに聞かれました。<b>何に使うのか分からない</b>ので、多くの人は断ります。一度断られると、もう一度この窓は出せません。'); return; }
+        if (!m){ sc.innerHTML = sys(); verdict($(root, '.note'), 'bad', '開いたとたんに聞かれました。<b>何に使うのか分からない</b>ので、断られやすくなります。一度断られると、もう一度この窓は出せないのがふつうです。'); return; }
         if (step === 1){ sc.innerHTML = sys(); verdict($(root, '.note'), 'ok', '理由が分かった後で、端末の本物の窓が出ます。'); return; } if (step === 2){ sc.innerHTML = `<h5>あとでも使えます</h5><p>${k}は、設定の画面からいつでもオンにできます。</p>`; verdict($(root, '.note'), 'ok', '端末の窓を出さずに引きました。<b>後でもう一度頼めます</b>。'); return; }
         sc.innerHTML = `<div><h5>${h}</h5><p>${d}</p><div class="bt"><button type="button" class="kt-btn pri y">${b}</button><button type="button" class="kt-btn n">今はしない</button></div></div>`; verdict($(root, '.note'), '', '自分の画面で、使い道と、しない事を先に書きます。ボタンを押してみてください。'); $(sc, '.y').onclick = () => { step = 1; run(); }; $(sc, '.n').onclick = () => { step = 2; run(); }; };
       $(root, '.s1').append(seg(K, (i) => { k = K[i]; step = 0; run(); }, 0).el); $(root, '.s2').append(seg(['いきなり聞く', '先に、ひとこと書く'], (i) => { m = i; step = 0; run(); }, 0).el); ready = 1; run(); },
