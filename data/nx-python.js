@@ -56,7 +56,7 @@ NX.into('env', '触って理解する', [
         const rows = REL.map(([v, y0, m0, y1, m1]) => { const a = y0 * 12 + m0 - 1, z = y1 * 12 + m1 - 1, left = z - now; return { v, a, z, left }; });
         $(el, '.bars').innerHTML = rows.map(r => `<div class="${r.left < 0 ? 'end' : ''}"><b>${r.v}</b><i aria-hidden="true"><u style="left:${(r.a - M0) / (M1 - M0) * 100}%;width:${(r.z - r.a) / (M1 - M0) * 100}%"></u><s style="left:calc(${(now - M0) / (M1 - M0) * 100}% - 1px)"></s></i><span>${r.left < 0 ? '終わった' : r.left < 12 ? `あと${r.left}か月` : `あと約${Math.floor(r.left / 12)}年`}</span></div>`).join('');
         const end = rows.filter(r => r.left < 0).map(r => r.v), near = rows.filter(r => r.left >= 0 && r.left < 12).map(r => r.v);
-        verdict($(el, '.res'), near.length ? 'warn' : 'ok', `${label}：${end.length ? `<b>${end.join('・')}</b> は、安全の直しも出ません。` : ''}${near.length ? `<b>${near.join('・')}</b> は1年以内に終わります。新しい版へ移す準備をします。` : '残りの版は、まだ1年以上あります。'}`); };
+        verdict($(el, '.res'), near.length ? 'warn' : 'ok', `${label}：${end.length ? `<b>${end.join('・')}</b> は、安全の直しも出ません。` : ''}${near.length ? `<b>${near.join('・')}</b> は1年以内に終わります。新しい版へ移す準備をします。` : end.length === rows.length ? 'この表の版は、全部終わっています。' : '残りの版は、まだ1年以上あります。'}`); };
       W.oninput = run; run(); },
     desc:'Python の1つの版は、出てから<b>約5年</b>で終わります。終わった版には、安全の直しも出ません。棒の右の端が終わりの時期、たての線が選んだ年月です。3.10 は2026年10月に終わりました。会社のパソコンや借りているサーバーの版を、ときどき確かめます。',
     prompt:'このプロジェクトが使っている Python の版を調べて。サポートがいつ終わるかを公式の表で確かめ、1年以内に終わるなら、新しい版へ上げる手順と、動かなくなりそうな所を挙げて。',

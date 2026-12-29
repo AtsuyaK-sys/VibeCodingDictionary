@@ -10,7 +10,7 @@ const disc = (g, x, y, r, c) => { g.beginPath(); g.arc(x, y, Math.max(0, r), 0, 
 const ring = (g, x, y, r, c, w = 1) => { g.beginPath(); g.arc(x, y, Math.max(0, r), 0, TAU); g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
 const text = (g, t, x, y, px, c, w = 500, al = 'left') => { g.font = F(px, w); g.fillStyle = c; g.textAlign = al; g.fillText(t, x, y); };
 // 左上の1行（せまい時は折り返す）。右上の「もう一度」のボタンの分をあける
-const cap = (g, S, t, c, x = 16, px = S.w < 600 ? 13 : 15) => { const n = Math.floor((S.w - 58 - x) / px); let y = 27; g.letterSpacing = '0px'; g.font = F(px, 600); while (t){ let k = t.length; if (g.measureText(t).width > S.w - 58 - x){ k = Math.min(n, t.length); const c1 = Math.max(t.lastIndexOf('、', k - 1), t.lastIndexOf('。', k - 1)) + 1; if (c1 > 4) k = c1; } text(g, t.slice(0, k), x, y, px, c, 600); t = t.slice(k); y += px * 1.5; } return y; };
+const cap = (g, S, t, c, x = 16, px = S.w < 600 ? 13 : 15) => { const n = Math.floor((S.w - 58 - x) / px); let y = 27; g.letterSpacing = '0px'; g.font = F(px, 600); while (t){ let k = t.length; if (g.measureText(t).width > S.w - 58 - x){ k = Math.min(n, t.length); const c1 = Math.max(t.lastIndexOf('、', k), t.lastIndexOf('。', k)) + 1; if (c1 > 4) k = c1; } text(g, t.slice(0, k), x, y, px, c, 600); t = t.slice(k); y += px * 1.5; } return y; };
 const lin = (g, a, b, ...st) => { const q = g.createLinearGradient(...a, ...b); st.forEach(([o, c]) => q.addColorStop(o, c)); return q; };
 const css = () => { if (document.querySelector('style[data-nx="motion-machines"]')) return; const s = document.createElement('style'); s.setAttribute('data-nx', 'motion-machines'); s.textContent = '@media (max-width:640px){' + [360, 400, 440, 480].map((n) => `.stage.${C}h${n}{ --stage-h:${n}px !important; }`).join('') + '}'; document.head.append(s); };
 const it = (o) => ({ wide:true, checked:DAY, ...o, stage:o.nh ? `${C}h${o.nh}` : '', init:(el) => { css(); return o.init(el); } });
@@ -26,7 +26,7 @@ const trace = (g, B) => { g.beginPath(); B.seg.forEach((q, i) => { if (q.c) g.ar
 
 /* ---------- ウォームギア ---------- 歯 24 枚。ねじが1回まわると、輪は条数ぶんの歯だけ進む */
 function worm(el){ const P = MX.panel(el, [['z', 'ねじの山の本数', ['1本巻き', '2本巻き', '3本巻き'], 0]]); return MX.view2(el, (S) => {
-  const { g, w, h, dpr } = S, nar = w < 600, INK = '#10222c', HOT = '#d9480f', N = 24, Rw = nar ? 132 : 190, r = Rw * .3, p = TAU * Rw / N, a = p * .3, cx = w * (nar ? .5 : .56), wy = h - r - a - (nar ? 16 : 22), cy = wy - r - Rw, x0 = nar ? 16 : cx - Rw * 1.28, x1 = nar ? w - 16 : cx + Rw * 1.28;
+  const { g, w, h, dpr } = S, nar = w < 600, INK = '#10222c', HOT = '#d9480f', N = 24, Rw = nar ? 108 : 190, r = Rw * .3, p = TAU * Rw / N, a = p * .3, cx = w * (nar ? .5 : .56), wy = h - r - a - (nar ? 16 : 22), cy = wy - r - Rw, x0 = nar ? 16 : cx - Rw * 1.28, x1 = nar ? w - 16 : cx + Rw * 1.28;
   const tooth = (q, j) => { const b = PI / 2 - (j + .5) * TAU / N, k = TAU / N; for (const [f, d] of [[-.3, -1], [-.23, -.2], [-.13, .9], [.13, .9], [.23, -.2], [.3, -1]]) q.lineTo(Math.cos(b + f * k) * (Rw + d * a) + Rw + 30, Math.sin(b + f * k) * (Rw + d * a) + Rw + 30); };
   // 輪は1回だけ描いて、回して貼る
   const wheel = layer(Rw * 2 + 60, Rw * 2 + 60, dpr, (q) => { const o = Rw + 30; q.beginPath(); for (let j = 0; j < N; j++) tooth(q, j); q.closePath(); q.fillStyle = '#cfdade'; q.fill(); q.strokeStyle = INK; q.lineWidth = 1.25; q.stroke();
@@ -290,7 +290,7 @@ function sorter(el){ const P = MX.panel(el, [['v', 'ラインの速さ', .6, 2.6
   S.frame = () => { g.drawImage(floor, 0, 0, w, h); for (const c of cars){ const x = c.s - pitch / 2, W = pitch - 3, off = c.p && c.p.st ? c.p.y : 0; g.fillStyle = '#5a666f'; g.fillRect(x, cy - half, W, half * 2); g.beginPath(); for (let y = -half + mod(off, 8); y < half; y += 8){ g.moveTo(x, cy + y); g.lineTo(x + W, cy + y); } g.strokeStyle = c.p && c.p.st ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.13)'; g.lineWidth = 1; g.stroke(); }
     // 放す線から受け口まで、荷がたどる斜めの道
     ch.forEach((q, i) => { const c = COL[q[2]], x = marks[i], e = q[0] * w; g.globalAlpha = .5 + .5 * lamp[i]; g.setLineDash([5, 5]); line(g, [[x, cy], [e, cy + q[1] * half]], c, 2); g.setLineDash([]); line(g, [[x, cy - half - 5], [x, cy + half + 5]], c, 1.25); g.globalAlpha = 1; disc(g, x, cy + q[1] * (half + 5), 4, c); });
-    for (const c of cars) if (c.p) parcel(c.p, c.s, cy + c.p.y); for (const o of out) parcel(o.p, o.x, o.y);
+    for (const c of cars) if (c.p) parcel(c.p, c.s, cy + c.p.y); for (const o of out) parcel(o.p, o.x, cy + o.y);
     const lead = v * half / M / cross; g.fillStyle = 'rgba(34,41,47,.86)'; g.fillRect(0, 0, nar ? w : 372, nar ? 56 : 42); cap(g, S, `${lead.toFixed(2)}m 手前で放すと、受け口に入る`, '#f4f1ea'); };
 }, { still:4.6, label:'上から見た仕分け機。荷が流れながら横へ動き、斜めの道を通って受け口に入る' }); }
 

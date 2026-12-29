@@ -8,7 +8,7 @@ const hrs = (n) => `${Math.round(n * 10) / 10}時間`;
 
 /* 見本で使う見た目。色は assets/dict.css の変数だけ */
 const STY = `<style>
-.nx-ai-workflow-k{ font-size:14px; }
+.nx-ai-workflow-k{ font-size:14px; } .nx-ai-workflow-k [hidden]{ display:none; }
 .nx-ai-workflow-k .kt-btn, .nx-ai-workflow-k .kt-seg button{ min-height:44px; font-size:14px; white-space:normal; }
 .nx-ai-workflow-cks{ display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap:6px; }
 .nx-ai-workflow-ck{ display:flex; gap:10px; align-items:center; min-height:44px; padding:8px 12px; border-radius:4px; background:var(--surface); color:var(--text); font-size:14px; line-height:1.5; cursor:pointer; }
@@ -111,7 +111,7 @@ NX.add('req', { before:'要件定義の用語', title:'書き方の工夫', layo
   { name:'【要確認】の印を残す', en:'Mark open questions', tags:['最重要'],
     desc:'決まっていない所を、AIが「たぶんこうだろう」と埋めると、あとで見つけにくくなります。<b>【要確認：何が分からないか】</b>と書かせ、印が全部消えるまで作り始めません。GitHub の仕様駆動開発の道具でも、同じ印を使う決まりになっています。',
     prompt:'この仕様で決まっていない所を、想像で埋めずに【要確認：〇〇が書かれていない】と印を付けて。最後に印だけを一覧にして、答えを選びやすいように案を2つずつ付けて。印が残っている間は、コードを書かないで。',
-    source:[['Spec Kit（GitHub）', 'https://github.com/github/spec-kit']], checked:DAY },
+    source:[['Specification-Driven Development（GitHub Spec Kit）', 'https://github.com/github/spec-kit/blob/main/spec-driven.md']], checked:DAY },
   { name:'「やらない」を3つに分ける', en:'Three kinds of out-of-scope',
     desc:'範囲外を1つの一覧にすると、あとで足したい物と、足してはいけない物がまざります。<b>①今回はやらない（次に見直す）②ほかの道具にまかせる ③この先もやらない</b>に分け、理由を1行付けます。AIには③を特にはっきり伝えます。',
     prompt:'この企画の範囲外を3つに分けて。①今回はやらない（見直す時期も書く）②ほかの道具にまかせる（道具の種類も書く）③この先もやらない（理由も書く）。私が書いていない物は、案として分けて出して。\n【企画】' },
